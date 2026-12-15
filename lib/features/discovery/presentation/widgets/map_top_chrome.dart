@@ -117,6 +117,7 @@ class MapTopChrome extends ConsumerWidget {
     required this.onModeSelected,
     this.onCityTap,
     this.onCompassTap,
+    this.compassLabelKey = 'map.myLocation',
     this.bearingDegrees = 0,
     this.isCompassDead = false,
     this.tourReady = false,
@@ -186,6 +187,11 @@ class MapTopChrome extends ConsumerWidget {
 
   /// Kurzer Tipp auf den Kompass, in der Quelle Neuzentrieren (`:3175-3185`).
   final VoidCallback? onCompassTap;
+
+  /// Schlüssel der Kompass-Beschriftung (P26e): `map.myLocation`, wenn der
+  /// Tipp zurückholt, sonst `map.compass.toNorth` oder `toHeading`
+  /// (`translations.jsx:147-149`).
+  final String compassLabelKey;
 
   /// Blickrichtung der Karte in Grad. Die Nadel dreht dagegen, `:1792`
   /// (`rotate(${-map.getBearing()}deg)`).
@@ -291,10 +297,7 @@ class MapTopChrome extends ConsumerWidget {
                     bearingDegrees: bearingDegrees,
                     isCompassDead: isCompassDead,
                     onCompassTap: onCompassTap,
-                    // P26d: ohne den Hinweis auf den langen Druck, den es
-                    // nicht mehr gibt. Die Beschriftungen je Ausrichtung
-                    // kommen mit den neuen Texten (P37).
-                    compassTooltip: strings.text('map.myLocation'),
+                    compassTooltip: strings.text(compassLabelKey),
                   ),
                 ),
               ],
