@@ -37,6 +37,10 @@ class FakeMapHost implements MapHost {
   @override
   Stream<MapCameraView> get cameraChanges => _controller.stream;
 
+  /// Niemand schiebt in diesem Test (P27e).
+  @override
+  Stream<void> get cameraFreedByUser => const Stream<void>.empty();
+
   @override
   void submitIntent(MapCameraIntent intent) => submitted.add(intent);
 

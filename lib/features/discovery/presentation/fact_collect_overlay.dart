@@ -73,8 +73,10 @@ import 'package:fact_app/features/discovery/presentation/fact_proximity.dart';
 import 'package:fact_app/features/discovery/presentation/fact_teaser_card.dart';
 import 'package:fact_app/features/discovery/presentation/fact_way_target_pin.dart';
 import 'package:fact_app/features/discovery/presentation/map_camera_intents.dart';
+import 'package:fact_app/features/discovery/presentation/map_mode.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/fact_overlay_providers.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/fact_way_providers.dart';
+import 'package:fact_app/features/discovery/presentation/notifiers/map_mode_providers.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/user_location_providers.dart';
 import 'package:fact_app/features/facts/application/collected_facts_providers.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_id.dart';
@@ -158,6 +160,10 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
   /// Die Kamerameldungen, für den Rücksprung aus der Übersicht über den
   /// Kompass (P27d), siehe [_onCameraChange].
   StreamSubscription<MapCameraView>? _cameraSubscription;
+
+  /// „Vom Nutzer freigeschoben“, für das Löschen beim Verschieben (P27e),
+  /// siehe [_onUserPan].
+  StreamSubscription<void>? _userPanSubscription;
 
   /// Der Karten-Host, einmal gelesen. Gebraucht wird er auch in [dispose],
   /// und dort ist `ref` nicht mehr zu benutzen.
@@ -266,10 +272,18 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
     _host = ref.read(mapHostProvider);
     _pointTapSubscription = _host.pointTaps.listen(_onPointTap);
     _cameraSubscription = _host.cameraChanges.listen(_onCameraChange);
+    _userPanSubscription = _host.cameraFreedByUser.listen((_) => _onUserPan());
+
+    // P27e: der Wechsel Entdecken/Rundgang, siehe [_onModeChange].
+    ref.listenManual<MapMode>(
+      mapModeProvider,
+      (MapMode? previous, MapMode next) => _onModeChange(),
+    );
 
     // P27d: jede Änderung des Wegs zieht die Linie nach. Ein Hörer statt
-    // eines Aufrufs an jeder Stelle, die den Weg ändert: es sind fünf
-    // (zeigen, ausblenden, Ankunft, Einklappen, Wechsel des Fakts), und eine
+    // eines Aufrufs an jeder Stelle, die den Weg ändert: es sind sieben
+    // (zeigen, ausblenden, Ankunft, Einklappen, Wechsel des Fakts, seit P27e
+    // Verschieben und Moduswechsel), und eine
     // vergessene ließe eine Linie ohne Weg liegen. Er hält den Provider
     // nebenbei am Leben, der sonst als `autoDispose` mit dem letzten
     // Beobachter verschwände.
@@ -365,6 +379,8 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
     _pointTapSubscription = null;
     unawaited(_cameraSubscription?.cancel());
     _cameraSubscription = null;
+    unawaited(_userPanSubscription?.cancel());
+    _userPanSubscription = null;
     // Der Weg stirbt mit diesem Widget (`factWayProvider` ist `autoDispose`),
     // die Linie liegt aber beim Host, und die Registry hebt sie auf. Ohne
     // diese Zeile stünde sie beim nächsten Kartenbildschirm wieder da, ohne
@@ -939,6 +955,49 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
       return;
     }
     setState(() => _teaser = teaser.withOverview(inOverview: false));
+  }
+
+  /// Der Nutzer hat die Karte freigeschoben, `dragstart` in
+  /// `screen-map.jsx:2948-2952` (P27e).
+  ///
+  /// Weg weg und aus der Übersicht heraus, **ohne Kamerafahrt**: „Karte
+  /// bleibt, wo du sie hingeschoben hast (auch aus der Übersicht heraus)“
+  /// (`:2947`). **Die Karte zum Ballon bleibt**, `mapClearOverview` fasst
+  /// `teaserFactId` nicht an; sie bietet danach wieder „Weg zeigen“ an.
+  ///
+  /// Wann das kommt, entscheidet der Host (`MapHost.cameraFreedByUser`):
+  /// aus dem Folgen und aus der Übersicht ja, auf einer schon
+  /// freigeschobenen Kamera nicht, wie die Sperre `camMode === 'free'` der
+  /// Quelle. Ein Weg, der auf freigeschobener Kamera bis 250 m angelegt
+  /// wurde, übersteht deshalb ein weiteres Schieben, wie dort.
+  void _onUserPan() {
+    if (ref.read(factWayProvider) != null) {
+      _clearWay();
+    }
+    final _FactTeaser? teaser = _teaser;
+    if (teaser != null && teaser.inOverview) {
+      setState(() => _teaser = teaser.withOverview(inOverview: false));
+    }
+  }
+
+  /// Entdecken und Rundgang wurden gewechselt, `useEffect(..., [mode])` in
+  /// `screen-map.jsx:4476-4483` (P27e).
+  ///
+  /// **Nur aus der Übersicht**: „eine offene Übersicht gehört nicht mehr
+  /// dazu“. Ein Weg ohne Übersicht bleibt stehen, wie in der Quelle.
+  ///
+  /// Die Quelle setzt dort nur `camMode` auf `follow` und das Padding
+  /// zurück, die Kamera holt erst der nächste GPS-Takt, und zwar auf dem
+  /// Zoom der Übersicht. Hier ist es [_leaveOverview], also `recenter` mit
+  /// dem Zoom von vorher, derselbe Rückweg wie bei Ankunft und anderem
+  /// Ballon; ein Folgen ohne Fahrt gibt der Host nicht her.
+  void _onModeChange() {
+    final _FactTeaser? teaser = _teaser;
+    if (teaser == null || !teaser.inOverview) {
+      return;
+    }
+    _clearWay();
+    _leaveOverview(teaser);
   }
 }
 

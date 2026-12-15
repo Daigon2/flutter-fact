@@ -381,6 +381,182 @@ void main() {
     });
   });
 
+  group('Verschieben meldet sich (P27e, screen-map.jsx:2948-2952)', () {
+    const MapViewport phone = MapViewport(
+      widthInScreenPixels: 400,
+      heightInScreenPixels: 900,
+    );
+
+    /// Die Meldungen „vom Nutzer freigeschoben“, gezählt.
+    late int pans;
+
+    setUp(() {
+      pans = 0;
+    });
+
+    Future<void> listen() async {
+      final StreamSubscription<void> subscription = host.cameraFreedByUser
+          .listen((_) => pans++);
+      addTearDown(subscription.cancel);
+    }
+
+    void showOverview() => host.submitIntent(
+      wayOverviewIntent(
+        user: munich,
+        target: northOf(munich, 1200),
+        viewport: phone,
+        currentPitch: 58,
+      ),
+    );
+
+    test('aus dem Folgen: einmal je Geste, nicht je Bild', () async {
+      bind();
+      await listen();
+
+      host.handleCameraMove(viewAt(center: northOf(munich, 50)));
+      host.handleCameraMove(viewAt(center: northOf(munich, 100)));
+      host.handleCameraMove(viewAt(center: northOf(munich, 150)));
+      host.handleCameraIdle();
+      await pumpEventQueue();
+
+      expect(pans, 1);
+    });
+
+    test('auf schon freigeschobener Kamera nicht noch einmal', () async {
+      // `if (... camModeRef.current === 'free') return;` (`:2950`).
+      bind();
+      await listen();
+      host.handleCameraMove(viewAt(center: northOf(munich, 100)));
+      host.handleCameraIdle();
+
+      clock.advance(const Duration(seconds: 3));
+      host.handleCameraMove(viewAt(center: northOf(munich, 300)));
+      host.handleCameraIdle();
+      await pumpEventQueue();
+
+      expect(pans, 1);
+    });
+
+    test('aus der Übersicht meldet es sich, obwohl die Kamera schon frei '
+        'steht', () async {
+      // Die Übersicht ist `camMode === 'overview'` und nicht `'free'`; der
+      // Host stellt beide gleich frei, unterscheidet aber, wer es war.
+      bind();
+      await listen();
+      showOverview();
+      final MapCameraView overview = driver.calls.single.target;
+      // Das SDK meldet das letzte Bild der Fahrt, wie auf dem Gerät; ohne
+      // diese Zeile stünde im Host noch die Startkamera, und das Schieben
+      // unten sähe aus wie ein Zoom.
+      clock.advance(const Duration(milliseconds: 650));
+      host.handleCameraMove(overview);
+      clock.advance(const Duration(seconds: 2));
+      host.handleCameraIdle();
+      await pumpEventQueue();
+      expect(pans, 0, reason: 'die Übersicht selbst ist kein Verschieben');
+      // Der Stillstand nach dem Zoomwechsel gibt die Auto-Neigung ab
+      // (300 ms); ein Schieben in dieser Fahrt verschluckte der Host.
+      clock.advance(const Duration(seconds: 1));
+
+      host.handleCameraMove(
+        MapCameraView(
+          center: northOf(overview.center, 200),
+          zoom: overview.zoom,
+          bearing: overview.bearing,
+          pitch: overview.pitch,
+        ),
+      );
+      await pumpEventQueue();
+
+      expect(pans, 1);
+    });
+
+    test('wer erst schiebt, dann „Weg zeigen“ tippt, meldet sich beim '
+        'nächsten Schieben wieder', () async {
+      // `setCamMode('overview')` überschreibt `'free'` (`:4779`); danach
+      // greift die Sperre von `dragstart` nicht mehr. Hier muss die
+      // Übersicht vergessen, dass die Kamera vorher freigeschoben war.
+      bind();
+      await listen();
+      host.handleCameraMove(viewAt(center: northOf(munich, 100)));
+      host.handleCameraIdle();
+      await pumpEventQueue();
+      expect(pans, 1, reason: 'Vorbedingung');
+      clock.advance(const Duration(seconds: 2));
+
+      showOverview();
+      final MapCameraView overview = driver.calls.single.target;
+      clock.advance(const Duration(milliseconds: 650));
+      host.handleCameraMove(overview);
+      clock.advance(const Duration(seconds: 2));
+      host.handleCameraIdle();
+      clock.advance(const Duration(seconds: 1));
+      host.handleCameraMove(
+        MapCameraView(
+          center: northOf(overview.center, 200),
+          zoom: overview.zoom,
+          bearing: overview.bearing,
+          pitch: overview.pitch,
+        ),
+      );
+      await pumpEventQueue();
+
+      expect(pans, 2);
+    });
+
+    test('die Fahrt in die Übersicht zählt nicht, auch wenn ein Bild wie '
+        'ein Verschieben aussieht', () async {
+      // Ein Zwischenbild mit unverändertem Zoom und versetzter Mitte erfüllt
+      // `isManualPan`. Dass es nicht zählt, liegt allein daran, dass der
+      // Host gerade selbst steuert.
+      bind();
+      await listen();
+      showOverview();
+
+      clock.advance(const Duration(milliseconds: 300));
+      host.handleCameraMove(viewAt(center: northOf(munich, 300)));
+      clock.advance(const Duration(milliseconds: 300));
+      host.handleCameraMove(viewAt(center: northOf(munich, 600)));
+      await pumpEventQueue();
+
+      expect(pans, 0);
+    });
+
+    test('„Zurück zu mir“ zählt nicht, danach zählt ein neues Verschieben '
+        'wieder', () async {
+      bind();
+      await listen();
+      host.handleCameraMove(viewAt(center: northOf(munich, 300)));
+      host.handleCameraIdle();
+      clock.advance(const Duration(seconds: 2));
+
+      host.submitIntent(recenterIntent(target: munich, currentZoom: 15));
+      clock.advance(const Duration(milliseconds: 200));
+      host.handleCameraMove(viewAt(center: northOf(munich, 150)));
+      clock.advance(const Duration(seconds: 1));
+      host.handleCameraIdle();
+      await pumpEventQueue();
+      expect(pans, 1, reason: 'die Rückfahrt ist die des Hosts');
+
+      clock.advance(const Duration(seconds: 2));
+      host.handleCameraMove(viewAt(center: northOf(munich, 80)));
+      await pumpEventQueue();
+
+      expect(pans, 2);
+    });
+
+    test('Zoomen mit zwei Fingern meldet sich nicht', () async {
+      bind();
+      await listen();
+
+      host.handleCameraMove(viewAt(center: northOf(munich, 30), zoom: 16));
+      host.handleCameraIdle();
+      await pumpEventQueue();
+
+      expect(pans, 0);
+    });
+  });
+
   group('Kompass, kurzer Druck', () {
     test('zentriert neu und löst das Einrasten', () {
       bind();

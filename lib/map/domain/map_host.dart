@@ -79,6 +79,30 @@ abstract interface class MapHost {
   /// Aufbau der Oberfläche.
   Stream<MapCameraView> get cameraChanges;
 
+  /// Meldet, wenn der Nutzer die Kamera durch **Verschieben** freistellt.
+  /// P27e.
+  ///
+  /// Das Gegenstück zu `map.on('dragstart', ...)` mit `e.originalEvent` in
+  /// `screen-map.jsx:2948-2952`, samt dessen Sperre `camModeRef.current ===
+  /// 'free'`: gemeldet wird einmal, wenn die Kamera **vorher gefolgt** hat
+  /// oder von einer Absicht freigestellt war (die Übersicht von „Weg
+  /// zeigen“), und nicht noch einmal, solange sie vom letzten Verschieben
+  /// her frei steht. Ein Zoomen mit zwei Fingern ist kein Verschieben, und
+  /// die eigene Bewegung des Hosts auch nicht.
+  ///
+  /// ## Warum das hier steht und nicht aus [cameraChanges] folgt
+  ///
+  /// Weil `maplibre_gl` die Ursache einer Bewegung wegwirft und nur der Host
+  /// weiß, ob er gerade selbst steuert (`MapCameraHost.handleCameraMove`).
+  /// Ein Feature, das aus [cameraChanges] und [followsUser] selbst ableitete,
+  /// „der Nutzer hat geschoben“, sähe eine Übersicht-Fahrt genauso wie eine
+  /// Geste: beide bewegen die Kamera, und in beiden folgt sie danach nicht.
+  ///
+  /// [Stream] aus demselben Grund wie bei [cameraChanges]. `void`, weil das
+  /// Ereignis selbst die ganze Aussage ist; wo die Kamera steht, sagt
+  /// [camera].
+  Stream<void> get cameraFreedByUser;
+
   /// Wie groß die Kartenfläche gerade ist, oder `null`, solange sie nicht
   /// gemessen ist.
   ///

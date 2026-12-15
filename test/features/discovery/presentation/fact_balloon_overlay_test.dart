@@ -1169,6 +1169,10 @@ class FakeMapHost implements MapHost {
   @override
   Stream<MapCameraView> get cameraChanges => _cameras.stream;
 
+  /// Niemand schiebt in diesem Test (P27e).
+  @override
+  Stream<void> get cameraFreedByUser => const Stream<void>.empty();
+
   /// Ob überhaupt noch jemand am Kamerastrom hängt.
   ///
   /// **Das ist die einzige Stelle, an der ein fehlendes `cancel()` sichtbar

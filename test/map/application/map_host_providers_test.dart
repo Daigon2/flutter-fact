@@ -105,6 +105,15 @@ class FakeMapHost implements MapHost {
     _controller.add(view);
   }
 
+  final StreamController<void> _freedByUser =
+      StreamController<void>.broadcast();
+
+  @override
+  Stream<void> get cameraFreedByUser => _freedByUser.stream;
+
+  /// Tut so, als hätte der Nutzer die Kamera freigeschoben (P27e).
+  void panByUser() => _freedByUser.add(null);
+
   MapViewport? _viewport;
 
   @override
@@ -132,6 +141,7 @@ class FakeMapHost implements MapHost {
 
   Future<void> close() => Future.wait(<Future<void>>[
     _controller.close(),
+    _freedByUser.close(),
     _groupTaps.close(),
     _pointTaps.close(),
   ]);
@@ -468,6 +478,71 @@ void main() {
 
       expect(seen, <MapCameraView>[viewAt(munich)]);
     });
+  });
+
+  group('Die Meldung „vom Nutzer freigeschoben“ (P27e)', () {
+    test('überlebt einen Wechsel des Hosts', () async {
+      // Dieselbe Bauart wie der Kamerastrom: wer am Host abonniert hätte,
+      // hörte nach dem Wechsel still nichts mehr.
+      int pans = 0;
+      final StreamSubscription<void> subscription = registry.cameraFreedByUser
+          .listen((_) => pans++);
+      addTearDown(subscription.cancel);
+
+      registry.attach(host);
+      host.panByUser();
+      await pumpEventQueue();
+
+      registry.detach(host);
+      final FakeMapHost second = FakeMapHost();
+      addTearDown(second.close);
+      registry.attach(second);
+      second.panByUser();
+      await pumpEventQueue();
+
+      expect(pans, 2);
+    });
+
+    test('meldet nach dem Ausklinken nichts mehr vom alten Host', () async {
+      int pans = 0;
+      final StreamSubscription<void> subscription = registry.cameraFreedByUser
+          .listen((_) => pans++);
+      addTearDown(subscription.cancel);
+
+      registry.attach(host);
+      registry.detach(host);
+      host.panByUser();
+      await pumpEventQueue();
+
+      expect(pans, 0);
+    });
+
+    test(
+      'kommt vom echten Host an, auch nach attach, detach, attach',
+      () async {
+        // Ein echter `MapCameraHost`, aus dem Grund am gleichnamigen Test des
+        // Kamerastroms: ein Einzelabonnement-Strom würfe beim zweiten
+        // `listen`, und der Doppelgänger verschleierte das.
+        final MapCameraHost realHost = MapCameraHost(diagnostics: sink);
+        addTearDown(realHost.dispose);
+        int pans = 0;
+        final StreamSubscription<void> subscription = registry.cameraFreedByUser
+            .listen((_) => pans++);
+        addTearDown(subscription.cancel);
+
+        registry.attach(realHost);
+        registry.detach(realHost);
+        registry.attach(realHost);
+        realHost.bindSurface(
+          driver: _NoopCameraDriver(),
+          camera: viewAt(munich),
+        );
+        realHost.handleCameraMove(viewAt(rome));
+        await pumpEventQueue();
+
+        expect(pans, 1);
+      },
+    );
   });
 
   group('Der Gruppen-Tipp-Strom', () {

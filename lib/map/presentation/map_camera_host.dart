@@ -207,6 +207,11 @@ class MapCameraHost implements MapHost {
   final StreamController<MapCameraView> _cameraChanges =
       StreamController<MapCameraView>.broadcast();
 
+  /// Meldet „vom Nutzer freigeschoben“. Siehe [cameraFreedByUser].
+  /// `broadcast` aus dem Grund an [_cameraChanges].
+  final StreamController<void> _cameraFreedByUser =
+      StreamController<void>.broadcast();
+
   MapCameraDriver? _driver;
   MapCameraView? _camera;
 
@@ -243,6 +248,17 @@ class MapCameraHost implements MapHost {
   Duration? _lastUnexplainedMoveAt;
   bool _bearingLocked = false;
   bool _cameraFree = false;
+
+  /// Ob [_cameraFree] vom **Verschieben** kommt und nicht von einer Absicht
+  /// (P27e).
+  ///
+  /// Damit steckt in zwei Feldern, was die Quelle in `camMode` führt:
+  /// `follow` (nicht frei), `overview` (frei durch „Weg zeigen“) und `free`
+  /// (frei durch Verschieben). Gebraucht wird der Unterschied allein für
+  /// [cameraFreedByUser]: `dragstart` kehrt in `screen-map.jsx:2950` nur
+  /// bei `free` zurück, aus der Übersicht heraus meldet es sich.
+  bool _freedByUser = false;
+
   double? _zoomAtLastRest;
 
   final Map<MapCameraFollowKind, _FollowRun> _followRuns =
@@ -359,6 +375,7 @@ class MapCameraHost implements MapHost {
     unbindSurface();
     _overlays.dispose();
     unawaited(_cameraChanges.close());
+    unawaited(_cameraFreedByUser.close());
   }
 
   // ---------------------------------------------------------------------------
@@ -402,7 +419,16 @@ class MapCameraHost implements MapHost {
       _bearingLocked = true;
     }
     if (previous != null && isManualPan(previous: previous, next: view)) {
+      // P27e: gemeldet nur beim Übergang, wie `dragstart` mit der Sperre
+      // `camModeRef.current === 'free'` (`screen-map.jsx:2948-2952`). Damit
+      // genau einmal je Geste und nicht bei jedem Bild, und auf einer schon
+      // freigeschobenen Kamera gar nicht.
+      final bool alreadyFreedByUser = _cameraFree && _freedByUser;
       _cameraFree = true;
+      _freedByUser = true;
+      if (!alreadyFreedByUser) {
+        _cameraFreedByUser.add(null);
+      }
     }
   }
 
@@ -504,6 +530,9 @@ class MapCameraHost implements MapHost {
 
   @override
   Stream<MapCameraView> get cameraChanges => _cameraChanges.stream;
+
+  @override
+  Stream<void> get cameraFreedByUser => _cameraFreedByUser.stream;
 
   @override
   MapViewport? get viewport => _viewport;
@@ -728,12 +757,14 @@ class MapCameraHost implements MapHost {
     }
     if (intent.resumesFollow) {
       _cameraFree = false;
+      _freedByUser = false;
     }
     // P27b: „Weg zeigen“ stellt die Kamera frei, damit der nächste Fix die
     // Übersicht nicht zurückzieht. Erst hier und nicht beim Eingang: eine
     // Absicht, die das Gate verwirft, hat auch nichts freigestellt.
     if (intent.freesCamera) {
       _cameraFree = true;
+      _freedByUser = false;
     }
     if (clearsFollowAnchor(intent)) {
       _clearFollowAnchors();
