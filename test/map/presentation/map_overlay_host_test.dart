@@ -5,6 +5,7 @@ import 'package:fact_app/core/diagnostics/diagnostic_sink.dart';
 import 'package:fact_app/map/domain/map_overlay.dart';
 import 'package:fact_app/map/domain/map_overlay_tap.dart';
 import 'package:fact_app/map/domain/map_position.dart';
+import 'package:fact_app/map/domain/map_route_line.dart';
 import 'package:fact_app/map/presentation/map_overlay_driver.dart';
 import 'package:fact_app/map/presentation/map_overlay_host.dart';
 import 'package:flutter/foundation.dart'
@@ -794,6 +795,186 @@ void main() {
       );
     });
 
+    group('Linien (P27d)', () {
+      const MapPosition target = MapPosition(latitude: 48.14, longitude: 11.59);
+      final MapRouteLine way = MapRouteLine(
+        id: 'discovery.way',
+        path: const <MapPosition>[munich, target],
+      );
+
+      test(
+        'ohne Karte bleibt die Linie liegen und kommt beim Binden',
+        () async {
+          host.setRouteLine(way);
+          await host.debugSettled;
+          expect(driver.calls, isEmpty);
+
+          host.bindSurface(driver);
+          await host.debugSettled;
+
+          expect(driver.calls, <String>[
+            'addSource:discovery.way.line-source',
+            'addLineLayer:discovery.way.line-casing',
+            'addLineLayer:discovery.way.line-dots',
+          ]);
+          expect(host.debugInstalledRouteLineIds, <String>['discovery.way']);
+        },
+      );
+
+      test('die Quelle trägt einen LineString, Länge vor Breite', () async {
+        host
+          ..bindSurface(driver)
+          ..setRouteLine(way);
+        await host.debugSettled;
+
+        final GeojsonSourceProperties source =
+            driver.sources['discovery.way.line-source']!
+                as GeojsonSourceProperties;
+        final Map<String, dynamic> data = source.data as Map<String, dynamic>;
+        final Map<String, dynamic> geometry =
+            data['geometry'] as Map<String, dynamic>;
+        expect(geometry['type'], 'LineString');
+        expect(geometry['coordinates'], <List<double>>[
+          <double>[11.582, 48.1351],
+          <double>[11.59, 48.14],
+        ]);
+        // Keine Gruppierung: eine Linie ist kein Punkt.
+        expect(source.cluster, isFalse);
+      });
+
+      test('Rand und Punkte wie MAP_ROUTE_CASING_PAINT und '
+          'MAP_ROUTE_DOT_PAINT, runde Enden, kein Tipp', () async {
+        host
+          ..bindSurface(driver)
+          ..setRouteLine(way);
+        await host.debugSettled;
+
+        final RecordedLineLayer casing = driver.lineLayers.first;
+        final RecordedLineLayer dots = driver.lineLayers.last;
+        // `screen-map.jsx:773`.
+        expect(casing.properties.lineColor, '#FFFFFF');
+        expect(casing.properties.lineWidth, 16);
+        expect(casing.properties.lineDasharray, <double>[0, 1.8]);
+        expect(casing.properties.lineOpacity, 0.95);
+        // `screen-map.jsx:774`.
+        expect(dots.properties.lineColor, '#E8380D');
+        expect(dots.properties.lineWidth, 10);
+        expect(dots.properties.lineDasharray, <double>[0, 2.88]);
+        expect(dots.properties.lineOpacity, 1);
+        // `screen-map.jsx:2637`, `:2639`.
+        for (final RecordedLineLayer layer in driver.lineLayers) {
+          expect(layer.properties.lineCap, 'round');
+          expect(layer.properties.lineJoin, 'round');
+          // Sonst meldete jeder Tipp auf die Linie einen unbekannten Layer.
+          expect(layer.enableInteraction, isFalse);
+        }
+      });
+
+      test('eine neue Ortung tauscht nur die Daten aus', () async {
+        host
+          ..bindSurface(driver)
+          ..setRouteLine(way);
+        await host.debugSettled;
+        driver.calls.clear();
+
+        const MapPosition moved = MapPosition(
+          latitude: 48.137,
+          longitude: 11.584,
+        );
+        host.setRouteLine(
+          MapRouteLine(
+            id: 'discovery.way',
+            path: const <MapPosition>[moved, target],
+          ),
+        );
+        await host.debugSettled;
+
+        expect(driver.calls, <String>[
+          'setGeoJsonSource:discovery.way.line-source',
+        ]);
+        final Map<String, dynamic> geometry =
+            driver.geoJsonUpdates.single['geometry'] as Map<String, dynamic>;
+        expect((geometry['coordinates'] as List<List<double>>).first, <double>[
+          11.584,
+          48.137,
+        ]);
+      });
+
+      test('liegt eine Überlagerung, kommt die Linie unter sie', () async {
+        // In der Quelle liegen die Ballons als DOM-Marker über jeder Linie.
+        // Hier sind die fernen Ballons Symbole in der Karte; obenauf zöge die
+        // Linie ihre Punkte über sie.
+        host
+          ..setOverlay(grouped)
+          ..setRouteLine(way)
+          ..bindSurface(driver);
+        await host.debugSettled;
+
+        for (final RecordedLineLayer layer in driver.lineLayers) {
+          expect(layer.belowLayerId, 'discovery.facts.groups');
+        }
+        expect(
+          driver.calls.indexOf('addSymbolLayer:discovery.facts.points'),
+          lessThan(driver.calls.indexOf('addSource:discovery.way.line-source')),
+        );
+      });
+
+      test('ohne Gruppierung unter den Punkt-Layer, ohne Überlagerung '
+          'obenauf', () async {
+        host
+          ..bindSurface(driver)
+          ..setRouteLine(way);
+        await host.debugSettled;
+        expect(driver.lineLayers.first.belowLayerId, isNull);
+
+        host
+          ..removeRouteLine('discovery.way')
+          ..setOverlay(
+            const MapOverlay(
+              id: 'nur.punkte',
+              points: <MapOverlayPoint>[point],
+            ),
+          )
+          ..setRouteLine(way);
+        await host.debugSettled;
+        expect(driver.lineLayers.last.belowLayerId, 'nur.punkte.points');
+      });
+
+      test('das Entfernen nimmt erst die Ebenen, dann die Quelle', () async {
+        host
+          ..bindSurface(driver)
+          ..setRouteLine(way);
+        await host.debugSettled;
+        driver.calls.clear();
+
+        host.removeRouteLine('discovery.way');
+        await host.debugSettled;
+
+        expect(driver.calls, <String>[
+          'removeLayer:discovery.way.line-dots',
+          'removeLayer:discovery.way.line-casing',
+          'removeSource:discovery.way.line-source',
+        ]);
+        expect(host.debugInstalledRouteLineIds, isEmpty);
+      });
+
+      test('eine entfernte Linie kommt beim nächsten Binden nicht wieder', () {
+        host
+          ..setRouteLine(way)
+          ..removeRouteLine('discovery.way')
+          ..bindSurface(driver);
+
+        expect(host.debugInstalledRouteLineIds, isEmpty);
+      });
+
+      test('eine Linie braucht zwei Punkte', () {
+        expect(
+          () => MapRouteLine(id: 'x', path: const <MapPosition>[munich]),
+          throwsArgumentError,
+        );
+      });
+    });
+
     group('handleFeatureTapped', () {
       const LatLng tapAt = LatLng(48.1351, 11.582);
 
@@ -941,6 +1122,21 @@ class RecordedLayer {
   final Object? filter;
 }
 
+/// Ein Aufruf von `addLineLayer`, wie er ankam (P27d).
+class RecordedLineLayer {
+  RecordedLineLayer({
+    required this.layerId,
+    required this.properties,
+    required this.belowLayerId,
+    required this.enableInteraction,
+  });
+
+  final String layerId;
+  final LineLayerProperties properties;
+  final String? belowLayerId;
+  final bool enableInteraction;
+}
+
 /// Ein [MapOverlayDriver], der jeden Aufruf in der Reihenfolge mitschreibt.
 ///
 /// `implements` und nicht `extends`: [MapOverlayDriver] ist eine
@@ -954,6 +1150,12 @@ class RecordingOverlayDriver implements MapOverlayDriver {
 
   /// Die angelegten Layer, in der Reihenfolge des Eingangs.
   final List<RecordedLayer> layers = <RecordedLayer>[];
+
+  /// Die angelegten Linien-Layer, in der Reihenfolge des Eingangs (P27d).
+  final List<RecordedLineLayer> lineLayers = <RecordedLineLayer>[];
+
+  /// Die Daten jedes `setGeoJsonSource`, in der Reihenfolge des Eingangs.
+  final List<Map<String, dynamic>> geoJsonUpdates = <Map<String, dynamic>>[];
 
   @override
   Future<void> addImage(String name, Uint8List bytes) async =>
@@ -969,7 +1171,10 @@ class RecordingOverlayDriver implements MapOverlayDriver {
   Future<void> setGeoJsonSource(
     String sourceId,
     Map<String, dynamic> geoJson,
-  ) async => calls.add('setGeoJsonSource:$sourceId');
+  ) async {
+    calls.add('setGeoJsonSource:$sourceId');
+    geoJsonUpdates.add(geoJson);
+  }
 
   @override
   Future<void> addCircleLayer(
@@ -998,6 +1203,25 @@ class RecordingOverlayDriver implements MapOverlayDriver {
     calls.add('addSymbolLayer:$layerId');
     layers.add(
       RecordedLayer(layerId: layerId, minzoom: minzoom, filter: filter),
+    );
+  }
+
+  @override
+  Future<void> addLineLayer(
+    String sourceId,
+    String layerId,
+    LineLayerProperties properties, {
+    String? belowLayerId,
+    required bool enableInteraction,
+  }) async {
+    calls.add('addLineLayer:$layerId');
+    lineLayers.add(
+      RecordedLineLayer(
+        layerId: layerId,
+        properties: properties,
+        belowLayerId: belowLayerId,
+        enableInteraction: enableInteraction,
+      ),
     );
   }
 

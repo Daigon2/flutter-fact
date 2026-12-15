@@ -89,3 +89,47 @@ und kein Zielpin in `lib/` (`maplibre_gl ^0.26.1`).
 - Der Pfeil zum Einklappen bleibt auch nah dran, weil die Karte sonst nicht
   zu schließen wäre.
 - Münzen ohne Abzug für Hinweise, weil es noch keine Hinweise gibt.
+
+## Abweichungen in P27d (gebaut 15.12.2026)
+
+Gebaut: Weg ab „Weg zeigen“ für jede Entfernung (`factWayProvider`),
+Luftlinie über `MapHost.setRouteLine` mit jeder Ortung neu, Zielpin,
+Ankunft, Löschen bei „Weg ausblenden“, Einklappen und Wechsel des Fakts.
+Die drei offenen Punkte aus P27b sind zu: die Entfernung läuft mit der
+Ortung mit, ein anderer Ballon holt aus der Übersicht zurück, und wer über
+den Kompass zurückkehrt, sieht nicht mehr „Zurück zu mir“.
+
+- **Die Linie liegt unter den Ballons, nicht obenauf.** Die Quelle legt sie
+  zuoberst in die Karte, ihre Ballons sind aber DOM-Marker darüber. Hier
+  sind die fernen Ballons Symbole in der Karte, also kommt die Linie unter
+  die unterste Überlagerung (`belowLayerId`). Sichtbar ist das Ergebnis
+  dasselbe.
+- **Ob die Punkte am Gerät rund erscheinen, ist ungeprüft.**
+  `line-dasharray: [0, 1.8]` mit runden Enden ist eins zu eins übernommen;
+  dass MapLibre Native einen Strich der Länge null so zeichnet wie GL JS im
+  Browser, sagt erst ein Gerät.
+- **Zielpin als Flutter-Widget** über der Karte, per Projektion, wie die
+  nahen Ballons. Die Ringe sind `BoxShadow`s statt CSS-`box-shadow`, sonst
+  Maße und Farben der Quelle.
+- **Ankunft mit `<` 50 m statt `<=`**, dieselbe Grenze wie beim Sammeln
+  (E-67). Sonst sagte die Karte bei genau 50,0 m „Einsammeln“, und der Tipp
+  darauf entschiede anders.
+- **Ankommen zeigt jetzt `map.teaser.here`.** Die Karte rechnet Entfernung,
+  „nah“ und „GPS zu ungenau“ mit jeder Ortung neu, nicht mehr mit dem Stand
+  beim Tipp.
+- **„Zurück zu mir“ endet, sobald der Host wieder folgt** (`followsUser` bei
+  einer Kamerameldung), egal über welchen Knopf.
+- **Nicht gebaut: weitere Löschgründe der Quelle.** Die Quelle löscht den Weg
+  auch beim Verschieben der Karte (`sm:2948-2952`), beim Anfliegen eines
+  Fakts von außen (`:4201-4203`), beim Flug in eine Stadt (`:4711`) und beim
+  Wechsel Entdecken/Rundgang (`:4476-4483`). Für das Verschieben liefert der
+  Host kein Ereignis „Nutzer hat geschoben“; in der Übersicht ist
+  `followsUser` ohnehin falsch, ein Schieben dort ist also nicht von der
+  Übersicht selbst zu unterscheiden. Ob die Linie beim Schieben wirklich
+  verschwinden soll, ist eine Produktfrage an Janek. Die anderen drei
+  Auslöser gibt es im Neubau an dieser Stelle noch nicht.
+- **Fund in P27b, behoben:** `_startOverview` las `followsUser` **nach** der
+  Übersicht-Absicht. Der echte Host stellt die Kamera dabei sofort frei,
+  „Zurück zu mir“ landete also immer auf dem Heimatzoom statt auf dem Zoom
+  von vorher. Der Testdoppelgänger änderte `followsUser` nicht und sah es
+  deshalb nicht. Jetzt wird vor der Absicht gelesen.

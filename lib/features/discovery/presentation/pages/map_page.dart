@@ -19,6 +19,7 @@ import 'package:fact_app/features/discovery/presentation/fact_proximity.dart';
 import 'package:fact_app/features/discovery/presentation/map_camera_intents.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/fact_beacon_providers.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/fact_overlay_providers.dart';
+import 'package:fact_app/features/discovery/presentation/notifiers/fact_way_providers.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/map_mode_providers.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/user_location_providers.dart';
 import 'package:fact_app/features/discovery/presentation/widgets/map_top_chrome.dart';
@@ -563,6 +564,40 @@ class _MapPageState extends ConsumerState<MapPage> {
     // Der leere Rückruf ist Absicht: an seiner Zählung hängt hier nichts,
     // und ein `watch` baute diesen Bildschirm bei jedem Hinweiston neu.
     ref.listenManual(factBeaconProvider, (int? previous, int next) {});
+
+    // P27d: das Ziel eines Wegs verlässt die native Liste, siehe
+    // [_nativeHiddenIds]. Ein Hörer und kein `watch`, aus demselben Grund
+    // wie bei den Fakten: es ändert an diesem Bildschirm nichts, es geht an
+    // den Host.
+    ref.listenManual<FactWay?>(factWayProvider, (
+      FactWay? previous,
+      FactWay? next,
+    ) {
+      final String? id = next?.factId;
+      if (id == _wayTargetId) {
+        return;
+      }
+      _wayTargetId = id;
+      _deliverOverlay();
+    });
+  }
+
+  /// Der Fakt, zu dem gerade ein Weg führt, oder `null` (P27d).
+  String? _wayTargetId;
+
+  /// Was nicht nativ liegt: die lebenden Ballons und das Ziel eines Wegs.
+  ///
+  /// Das Ziel trägt seinen eigenen Pin (`fact_way_target_pin.dart`), und die
+  /// Quelle blendet seinen Marker aus, solange der Weg steht
+  /// (`screen-map.jsx:2672-2674`). Ohne das stünde er doppelt da, und bei
+  /// weiten Wegen läge er obendrein in einer Gruppe, aus der der Pin ihn
+  /// gerade herausholen soll (`sm:2654-2656`).
+  Set<String> get _nativeHiddenIds {
+    final String? wayTarget = _wayTargetId;
+    if (wayTarget == null) {
+      return _animatedIds;
+    }
+    return <String>{..._animatedIds, wayTarget};
   }
 
   @override
@@ -684,7 +719,7 @@ class _MapPageState extends ConsumerState<MapPage> {
     }
     ref
         .read(mapHostProvider)
-        .setOverlay(factOverlayWithout(overlay, _animatedIds));
+        .setOverlay(factOverlayWithout(overlay, _nativeHiddenIds));
   }
 
   @override
@@ -814,7 +849,7 @@ class _MapPageState extends ConsumerState<MapPage> {
   /// ## Die Kandidaten sind die wirklich nativ liegenden Punkte
   ///
   /// Nicht `_latestOverlay` selbst, sondern
-  /// `factOverlayWithout(_latestOverlay!, _animatedIds).points`, dieselbe
+  /// `factOverlayWithout(_latestOverlay!, _nativeHiddenIds).points`, dieselbe
   /// Übersetzung, die [_deliverOverlay] auch an den Host schickt. Die
   /// ausgeblendeten, lebenden Ballons sind Flutter-Widgets über der Karte und
   /// stecken in **keiner** nativen Gruppe; die volle Liste zöge Punkte ins
@@ -875,7 +910,7 @@ class _MapPageState extends ConsumerState<MapPage> {
     }
     final List<MapOverlayPoint> candidates = factOverlayWithout(
       overlay,
-      _animatedIds,
+      _nativeHiddenIds,
     ).points;
     if (candidates.isEmpty) {
       return;

@@ -88,6 +88,7 @@ import 'package:fact_app/features/discovery/presentation/fact_balloon_motion.dar
 import 'package:fact_app/features/discovery/presentation/fact_categories.dart';
 import 'package:fact_app/features/discovery/presentation/fact_overlay.dart';
 import 'package:fact_app/features/discovery/presentation/fact_proximity.dart';
+import 'package:fact_app/features/discovery/presentation/notifiers/fact_way_providers.dart';
 import 'package:fact_app/map/application/map_host_providers.dart';
 import 'package:fact_app/map/domain/map_camera.dart';
 import 'package:fact_app/map/domain/map_host.dart';
@@ -390,6 +391,12 @@ class _FactBalloonOverlayState extends ConsumerState<FactBalloonOverlay>
 
     final double scale = factBalloonZoomScale(zoom);
     final String? nearestId = proximity.nearest?.id;
+    // P27d: das Ziel eines Wegs trägt seinen eigenen Pin
+    // (`fact_way_target_pin.dart`), sein Ballon wird so lange ausgeblendet,
+    // wie in der Quelle mit `visibility:hidden` (`sm:2672-2674`). Nur nicht
+    // gezeichnet: Drehwinkel und Projektion laufen weiter, damit er nach dem
+    // Weg ohne Sprung wieder dasteht.
+    final String? wayTargetId = ref.watch(factWayProvider)?.factId;
     // Die Projektion liefert Gerätepixel, `Positioned` rechnet in logischen.
     // Begründung und Messung stehen an [_balloonAt].
     final double pixelRatio = MediaQuery.devicePixelRatioOf(context);
@@ -407,14 +414,15 @@ class _FactBalloonOverlayState extends ConsumerState<FactBalloonOverlay>
         // damit obenauf liegt: `FactProximity.points` ist aufsteigend nach
         // Entfernung sortiert.
         for (final FactProximityPoint point in points.reversed)
-          if (_screen[point.id] case final MapScreenPoint at)
-            _balloonAt(
-              point,
-              at,
-              scale,
-              isNearest: point.id == nearestId,
-              pixelRatio: pixelRatio,
-            ),
+          if (point.id != wayTargetId)
+            if (_screen[point.id] case final MapScreenPoint at)
+              _balloonAt(
+                point,
+                at,
+                scale,
+                isNearest: point.id == nearestId,
+                pixelRatio: pixelRatio,
+              ),
       ],
     );
     if (widget.onBalloonTap == null) {

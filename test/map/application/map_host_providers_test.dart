@@ -10,6 +10,7 @@ import 'package:fact_app/map/domain/map_host.dart';
 import 'package:fact_app/map/domain/map_overlay.dart';
 import 'package:fact_app/map/domain/map_overlay_tap.dart';
 import 'package:fact_app/map/domain/map_position.dart';
+import 'package:fact_app/map/domain/map_route_line.dart';
 import 'package:fact_app/map/domain/map_screen_point.dart';
 import 'package:fact_app/map/domain/map_viewport.dart';
 import 'package:fact_app/map/presentation/map_camera_driver.dart';
@@ -71,6 +72,21 @@ class FakeMapHost implements MapHost {
 
   @override
   void removeOverlay(String overlayId) => removedOverlays.add(overlayId);
+
+  /// Die gesetzten Linien, in der Reihenfolge des Eingangs (P27d).
+  final List<MapRouteLine> routeLines = <MapRouteLine>[];
+
+  /// Die entfernten Linien, in der Reihenfolge des Eingangs (P27d).
+  final List<String> removedRouteLines = <String>[];
+
+  @override
+  void setRouteLine(MapRouteLine line) {
+    order.add('line');
+    routeLines.add(line);
+  }
+
+  @override
+  void removeRouteLine(String lineId) => removedRouteLines.add(lineId);
 
   /// Die Anfragen an die Projektion, in der Reihenfolge des Eingangs.
   final List<List<MapPosition>> projected = <List<MapPosition>>[];
@@ -170,6 +186,15 @@ class _NoopOverlayDriver implements MapOverlayDriver {
     double? minzoom,
     double? maxzoom,
     Object? filter,
+  }) async {}
+
+  @override
+  Future<void> addLineLayer(
+    String sourceId,
+    String layerId,
+    LineLayerProperties properties, {
+    String? belowLayerId,
+    required bool enableInteraction,
   }) async {}
 
   @override
@@ -755,6 +780,35 @@ void main() {
         expect(host.registeredImages, isNotEmpty);
         expect(host.overlays, isNotEmpty);
         expect(host.order, <String>['images', 'overlay']);
+        await host.close();
+      },
+    );
+
+    test(
+      'Linien warten wie Überlagerungen und kommen nach ihnen (P27d)',
+      () async {
+        final MapHostRegistry registry = MapHostRegistry(diagnostics: sink);
+        addTearDown(registry.dispose);
+        final MapRouteLine way = MapRouteLine(
+          id: 'discovery.way',
+          path: const <MapPosition>[munich, munich],
+        );
+
+        registry
+          ..setRouteLine(way)
+          ..setRouteLine(
+            MapRouteLine(id: 'weg', path: const <MapPosition>[munich, munich]),
+          )
+          ..removeRouteLine('weg')
+          ..setOverlay(overlayNamed('discovery.facts'))
+          ..attach(host);
+
+        expect(host.routeLines, <MapRouteLine>[way]);
+        expect(host.order, <String>['overlay', 'line']);
+        expect(sink.events, isEmpty);
+
+        registry.removeRouteLine('discovery.way');
+        expect(host.removedRouteLines, <String>['discovery.way']);
         await host.close();
       },
     );

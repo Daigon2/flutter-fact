@@ -43,6 +43,7 @@ import 'package:fact_app/core/diagnostics/diagnostic_sink.dart';
 import 'package:fact_app/map/domain/map_overlay.dart';
 import 'package:fact_app/map/domain/map_overlay_tap.dart';
 import 'package:fact_app/map/domain/map_position.dart';
+import 'package:fact_app/map/domain/map_route_line.dart';
 import 'package:fact_app/map/presentation/map_overlay_driver.dart';
 import 'package:flutter/foundation.dart';
 import 'package:maplibre_gl/maplibre_gl.dart';
@@ -93,6 +94,12 @@ class MapOverlayHost {
   /// eine installierte Überlagerung hat wirklich Layer im SDK, die einen Tipp
   /// auslösen könnten.
   final Set<String> _installed = <String>{};
+
+  /// Die gesetzten Linien, nach [MapRouteLine.id] (P27d). Siehe [_overlays].
+  final Map<String, MapRouteLine> _routeLines = <String, MapRouteLine>{};
+
+  /// Für welche Linien Quelle und Ebenen im SDK stehen. Siehe [_installed].
+  final Set<String> _installedRouteLines = <String>{};
 
   /// Meldet jeden Tipp auf eine Gruppe. Siehe [groupTaps].
   ///
@@ -174,17 +181,68 @@ class MapOverlayHost {
     for (final MapOverlay overlay in _overlays.values) {
       _install(overlay);
     }
+    // Linien zuletzt: sie legen sich unter die unterste Überlagerung, und
+    // deren Ebenen müssen dafür in der Kette vor ihnen stehen.
+    for (final MapRouteLine line in _routeLines.values) {
+      _installRouteLine(line);
+    }
   }
 
   /// Die Karte ist weg. Bilder und Überlagerungen bleiben, das SDK nicht.
   ///
   /// [_installed] wird geleert, weil die Quellen mit der Karte verschwinden.
   /// Bliebe der Eintrag stehen, hielte der nächste [setOverlay] die Quelle für
-  /// vorhanden und schöbe Daten in etwas, das es nicht gibt.
+  /// vorhanden und schöbe Daten in etwas, das es nicht gibt. Dasselbe gilt
+  /// für [_installedRouteLines].
   void unbindSurface() {
     _driver = null;
     _surfaceGeneration++;
     _installed.clear();
+    _installedRouteLines.clear();
+  }
+
+  /// Welche Linien im SDK stehen. Nur für Tests.
+  @visibleForTesting
+  List<String> get debugInstalledRouteLineIds => _installedRouteLines.toList();
+
+  /// Zeichnet [line] oder tauscht die Punkte einer schon liegenden aus.
+  ///
+  /// Dieselbe Bauart wie [setOverlay]: ohne Karte wird nur gemerkt, eine
+  /// liegende Linie bekommt nur neue Daten. Das ist der Normalfall, denn
+  /// „Weg zeigen“ setzt die Linie mit jeder Ortung neu
+  /// (`screen-map.jsx:4008-4017`, `src.setData(data)` in `:2633`).
+  void setRouteLine(MapRouteLine line) {
+    _routeLines[line.id] = line;
+    if (_driver == null) {
+      return;
+    }
+    if (_installedRouteLines.contains(line.id)) {
+      _enqueue('map.route_line.update', (MapOverlayDriver driver) async {
+        await driver.setGeoJsonSource(
+          routeLineSourceId(line.id),
+          routeLineGeoJson(line),
+        );
+      });
+      return;
+    }
+    _installRouteLine(line);
+  }
+
+  /// Nimmt die Linie [lineId] herunter. Unbekannt heißt: nichts tun.
+  ///
+  /// Erst die Ebenen, dann die Quelle, wie bei [removeOverlay] und wie in
+  /// `mapClearOverview` (`screen-map.jsx:2686-2688`).
+  void removeRouteLine(String lineId) {
+    _routeLines.remove(lineId);
+    if (!_installedRouteLines.remove(lineId)) {
+      return;
+    }
+    _enqueue('map.route_line.remove', (MapOverlayDriver driver) async {
+      for (final String layerId in routeLineLayerIds(lineId).reversed) {
+        await driver.removeLayer(layerId);
+      }
+      await driver.removeSource(routeLineSourceId(lineId));
+    });
   }
 
   /// Registriert Bilder und schiebt sie zur Karte, wenn eine steht.
@@ -286,6 +344,7 @@ class MapOverlayHost {
     unbindSurface();
     _images.clear();
     _overlays.clear();
+    _routeLines.clear();
     unawaited(_groupTaps.close());
     unawaited(_pointTaps.close());
   }
@@ -373,6 +432,81 @@ class MapOverlayHost {
         filter: singlePointFilter,
       );
     });
+  }
+
+  /// Legt Quelle und beide Ebenen einer Linie an, Rand unter Punkten.
+  ///
+  /// ## Unter die unterste Überlagerung, und warum das beim Einreihen gefragt
+  /// wird
+  ///
+  /// In der Quelle liegen die Ballons als DOM-Marker **über** der Karte und
+  /// damit über jeder Linie. Hier sind die fernen Ballons Symbole in der
+  /// Karte; eine obenauf gelegte Linie zöge ihre Punkte über jeden Ballon,
+  /// der auf ihrem Weg steht. Deshalb kommt sie unter die unterste liegende
+  /// Überlagerung.
+  ///
+  /// **Gefragt wird beim Einreihen und nicht beim Ausführen.** Was in diesem
+  /// Augenblick in [_installed] steht, ist in der Kette **vor** diesem Schritt
+  /// angelegt worden, seine Ebenen stehen also, wenn er läuft. Beim Ausführen
+  /// gefragt, könnte [_installed] schon eine Überlagerung enthalten, deren
+  /// Anlegen erst **hinter** diesem Schritt eingereiht ist; `belowLayerId`
+  /// zeigte dann auf eine Ebene, die es noch nicht gibt.
+  ///
+  /// Die Markierung als installiert und ihr Zurücknehmen folgen [_install].
+  void _installRouteLine(MapRouteLine line) {
+    _installedRouteLines.add(line.id);
+    final int generation = _surfaceGeneration;
+    final String? below = _lowestOverlayLayerId();
+    _enqueue('map.route_line.install', (MapOverlayDriver driver) async {
+      if (generation != _surfaceGeneration) {
+        return;
+      }
+      final String sourceId = routeLineSourceId(line.id);
+      try {
+        await driver.addSource(
+          sourceId,
+          GeojsonSourceProperties(data: routeLineGeoJson(line)),
+        );
+      } on Object {
+        if (generation == _surfaceGeneration) {
+          _installedRouteLines.remove(line.id);
+        }
+        rethrow;
+      }
+      await driver.addLineLayer(
+        sourceId,
+        routeLineCasingLayerId(line.id),
+        routeLineCasingProperties,
+        belowLayerId: below,
+        enableInteraction: false,
+      );
+      await driver.addLineLayer(
+        sourceId,
+        routeLineDotsLayerId(line.id),
+        routeLineDotsProperties,
+        belowLayerId: below,
+        enableInteraction: false,
+      );
+    });
+  }
+
+  /// Die unterste Ebene der zuerst installierten Überlagerung, oder `null`.
+  ///
+  /// [_installed] ist eine Menge mit Einfügereihenfolge, und die zuerst
+  /// angelegte Überlagerung liegt im SDK zuunterst. Ihre unterste Ebene ist
+  /// der Grundkreis der Gruppen, ohne Gruppierung der Punkt-Layer, siehe
+  /// [_install].
+  String? _lowestOverlayLayerId() {
+    for (final String overlayId in _installed) {
+      final MapOverlay? overlay = _overlays[overlayId];
+      if (overlay == null) {
+        continue;
+      }
+      return overlay.grouping != null
+          ? overlayGroupCircleLayerIds(overlayId).first
+          : overlayPointLayerId(overlayId);
+    }
+    return null;
   }
 
   /// Meldet jeden Punkt, dessen Bild niemand registriert hat.
@@ -918,4 +1052,75 @@ SymbolLayerProperties overlayPointProperties() => const SymbolLayerProperties(
   iconSize: overlayPointSizeExpression,
   iconAnchor: 'bottom',
   iconAllowOverlap: true,
+);
+
+// -----------------------------------------------------------------------------
+// Linien (P27d)
+// -----------------------------------------------------------------------------
+
+/// Die Kennung der Quelle einer Linie.
+///
+/// Mit eigenem Zusatz und nicht [overlaySourceId]: eine Linie und eine
+/// Überlagerung mit derselben Kennung bekämen sonst dieselbe Quelle, und das
+/// zweite `addSource` scheiterte.
+String routeLineSourceId(String lineId) => '$lineId.line-source';
+
+/// Der weiße Rand unter den Punkten (`fact-way-line-casing`,
+/// `screen-map.jsx:2636`).
+String routeLineCasingLayerId(String lineId) => '$lineId.line-casing';
+
+/// Die orangen Punkte (`fact-way-line`, `screen-map.jsx:2638`).
+String routeLineDotsLayerId(String lineId) => '$lineId.line-dots';
+
+/// Beide Ebenen einer Linie, in Zeichenreihenfolge.
+List<String> routeLineLayerIds(String lineId) => <String>[
+  routeLineCasingLayerId(lineId),
+  routeLineDotsLayerId(lineId),
+];
+
+/// Übersetzt eine Linie in ein GeoJSON-`Feature` mit `LineString`, wie
+/// `mapDrawWayLine` (`screen-map.jsx:2631`). Länge vor Breite, siehe
+/// [overlayGeoJson].
+Map<String, dynamic> routeLineGeoJson(MapRouteLine line) => <String, dynamic>{
+  'type': 'Feature',
+  'properties': <String, dynamic>{},
+  'geometry': <String, dynamic>{
+    'type': 'LineString',
+    'coordinates': <List<double>>[
+      for (final MapPosition position in line.path)
+        <double>[position.longitude, position.latitude],
+    ],
+  },
+};
+
+/// Der Rand: `MAP_ROUTE_CASING_PAINT` (`screen-map.jsx:773`) mit dem Layout
+/// aus `:2637`, alles eins zu eins.
+///
+/// **Die Punkte entstehen aus einem Strich der Länge null mit runden
+/// Enden.** `line-dasharray` zählt in Linienbreiten; `[0, 1.8]` heißt „kein
+/// Strich, dann 1,8 Breiten Lücke“, und `line-cap: round` setzt an jedes
+/// Strichende einen Halbkreis, zusammen also einen Kreis je Takt. Ob MapLibre
+/// Native einen Strich der Länge null genauso zeichnet wie MapLibre GL JS im
+/// Browser, ist **ohne Gerät nicht geprüft**; die Eigenschaften selbst bildet
+/// `LineLayerProperties` vollständig ab.
+const LineLayerProperties routeLineCasingProperties = LineLayerProperties(
+  lineColor: '#FFFFFF',
+  lineWidth: 16,
+  lineDasharray: <double>[0, 1.8],
+  lineOpacity: 0.95,
+  lineCap: 'round',
+  lineJoin: 'round',
+);
+
+/// Die Punkte: `MAP_ROUTE_DOT_PAINT` (`screen-map.jsx:774`), runde Enden wie
+/// beim Rand. Der längere Takt (2,88 bei Breite 10 gegen 1,8 bei Breite 16)
+/// ergibt denselben Abstand in Pixeln, 28,8, damit jeder orange Punkt auf
+/// einem weißen sitzt.
+const LineLayerProperties routeLineDotsProperties = LineLayerProperties(
+  lineColor: '#E8380D',
+  lineWidth: 10,
+  lineDasharray: <double>[0, 2.88],
+  lineOpacity: 1,
+  lineCap: 'round',
+  lineJoin: 'round',
 );

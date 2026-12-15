@@ -10,6 +10,7 @@ import 'package:fact_app/map/domain/map_camera_intent.dart';
 import 'package:fact_app/map/domain/map_overlay.dart';
 import 'package:fact_app/map/domain/map_overlay_tap.dart';
 import 'package:fact_app/map/domain/map_position.dart';
+import 'package:fact_app/map/domain/map_route_line.dart';
 import 'package:fact_app/map/domain/map_screen_point.dart';
 import 'package:fact_app/map/domain/map_viewport.dart';
 import 'package:fact_app/map/presentation/map_auto_pitch.dart';
@@ -209,6 +210,17 @@ class RecordingOverlayDriver implements MapOverlayDriver {
     double? maxzoom,
     Object? filter,
   }) async => calls.add('addSymbolLayer:$layerId');
+
+  @override
+  Future<void> addLineLayer(
+    String sourceId,
+    String layerId,
+    LineLayerProperties properties, {
+    String? belowLayerId,
+    required bool enableInteraction,
+  }) async {
+    calls.add('addLineLayer:$layerId');
+  }
 
   @override
   Future<void> removeLayer(String layerId) async =>
@@ -868,6 +880,31 @@ void main() {
       expect(overlays.calls.first, 'removeLayer:discovery.facts.groups');
       expect(overlays.calls.last, 'removeSource:discovery.facts.source');
     });
+
+    test(
+      'setRouteLine und removeRouteLine kommen wirklich an (P27d)',
+      () async {
+        bindBoth();
+        host.setRouteLine(
+          MapRouteLine(
+            id: 'discovery.way',
+            path: <MapPosition>[viewAt().center, viewAt().center],
+          ),
+        );
+        await host.debugOverlays.debugSettled;
+        expect(overlays.calls, <String>[
+          'addSource:discovery.way.line-source',
+          'addLineLayer:discovery.way.line-casing',
+          'addLineLayer:discovery.way.line-dots',
+        ]);
+        overlays.calls.clear();
+
+        host.removeRouteLine('discovery.way');
+        await host.debugOverlays.debugSettled;
+
+        expect(overlays.calls.last, 'removeSource:discovery.way.line-source');
+      },
+    );
 
     test('bindSurface reicht die Überlagerungsnaht weiter', () async {
       // Die Umkehrung: alles vor der Karte gesetzt, und erst das Binden

@@ -89,6 +89,21 @@ abstract interface class MapOverlayDriver {
     Object? filter,
   });
 
+  /// Legt einen Linien-Layer an (P27d).
+  ///
+  /// [belowLayerId] legt ihn unter einen bestehenden Layer, `null` heißt
+  /// obenauf. [enableInteraction] ist der Schalter des Pakets
+  /// (`controller.dart:663`); er steht hier ausdrücklich, weil sein Standard
+  /// `true` ist und ein Tipp auf eine Linie sonst als Tipp auf einen
+  /// unbekannten Layer gemeldet würde.
+  Future<void> addLineLayer(
+    String sourceId,
+    String layerId,
+    LineLayerProperties properties, {
+    String? belowLayerId,
+    required bool enableInteraction,
+  });
+
   /// Entfernt den Layer [layerId].
   Future<void> removeLayer(String layerId);
 
@@ -153,6 +168,21 @@ class MapLibreOverlayDriver implements MapOverlayDriver {
     minzoom: minzoom,
     maxzoom: maxzoom,
     filter: filter,
+  );
+
+  @override
+  Future<void> addLineLayer(
+    String sourceId,
+    String layerId,
+    LineLayerProperties properties, {
+    String? belowLayerId,
+    required bool enableInteraction,
+  }) => _controller.addLineLayer(
+    sourceId,
+    layerId,
+    properties,
+    belowLayerId: belowLayerId,
+    enableInteraction: enableInteraction,
   );
 
   @override

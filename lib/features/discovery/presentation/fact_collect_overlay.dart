@@ -71,8 +71,10 @@ import 'package:fact_app/features/discovery/presentation/fact_collect_decision.d
 import 'package:fact_app/features/discovery/presentation/fact_overlay.dart';
 import 'package:fact_app/features/discovery/presentation/fact_proximity.dart';
 import 'package:fact_app/features/discovery/presentation/fact_teaser_card.dart';
+import 'package:fact_app/features/discovery/presentation/fact_way_target_pin.dart';
 import 'package:fact_app/features/discovery/presentation/map_camera_intents.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/fact_overlay_providers.dart';
+import 'package:fact_app/features/discovery/presentation/notifiers/fact_way_providers.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/user_location_providers.dart';
 import 'package:fact_app/features/facts/application/collected_facts_providers.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_id.dart';
@@ -82,6 +84,7 @@ import 'package:fact_app/map/domain/map_host.dart';
 import 'package:fact_app/map/domain/map_overlay.dart';
 import 'package:fact_app/map/domain/map_overlay_tap.dart';
 import 'package:fact_app/map/domain/map_position.dart';
+import 'package:fact_app/map/domain/map_route_line.dart';
 import 'package:fact_app/map/domain/map_screen_point.dart';
 import 'package:fact_app/map/domain/map_viewport.dart';
 import 'package:fact_app/services/location/device_position.dart';
@@ -151,6 +154,21 @@ class FactCollectOverlay extends ConsumerStatefulWidget {
 
 class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
   StreamSubscription<MapOverlayPointTap>? _pointTapSubscription;
+
+  /// Die Kamerameldungen, für den Rücksprung aus der Übersicht über den
+  /// Kompass (P27d), siehe [_onCameraChange].
+  StreamSubscription<MapCameraView>? _cameraSubscription;
+
+  /// Der Karten-Host, einmal gelesen. Gebraucht wird er auch in [dispose],
+  /// und dort ist `ref` nicht mehr zu benutzen.
+  late final MapHost _host;
+
+  /// Ob die Linie des Wegs gerade beim Host liegt (P27d).
+  ///
+  /// Damit ein Löschen ohne Linie nicht `removeRouteLine` ruft. Der Host
+  /// verkraftet das, aber ein Aufruf ohne Anlass wäre in jeder Auswertung
+  /// der Aufrufe ein falscher Befund.
+  bool _lineShown = false;
 
   /// Ob gerade gesammelt wird.
   ///
@@ -245,10 +263,20 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
     // Vor der Kartenfläche im Baum, aus demselben Grund wie in `map_page.dart`
     // und `fact_balloon_overlay.dart`: ein Tipp, der vor diesem Aufruf
     // einträfe, wäre für immer verpasst.
-    _pointTapSubscription = ref
-        .read(mapHostProvider)
-        .pointTaps
-        .listen(_onPointTap);
+    _host = ref.read(mapHostProvider);
+    _pointTapSubscription = _host.pointTaps.listen(_onPointTap);
+    _cameraSubscription = _host.cameraChanges.listen(_onCameraChange);
+
+    // P27d: jede Änderung des Wegs zieht die Linie nach. Ein Hörer statt
+    // eines Aufrufs an jeder Stelle, die den Weg ändert: es sind fünf
+    // (zeigen, ausblenden, Ankunft, Einklappen, Wechsel des Fakts), und eine
+    // vergessene ließe eine Linie ohne Weg liegen. Er hält den Provider
+    // nebenbei am Leben, der sonst als `autoDispose` mit dem letzten
+    // Beobachter verschwände.
+    ref.listenManual<FactWay?>(
+      factWayProvider,
+      (FactWay? previous, FactWay? next) => _syncRouteLine(),
+    );
 
     // **`listenManual` mit `fireImmediately` und nicht `ref.listen` im
     // `build`.** `ref.listen` kennt den Schalter in `flutter_riverpod 3.4.2`
@@ -281,6 +309,16 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
       UserLocationState next,
     ) {
       _fix = next.fix;
+      // P27d, der GPS-Takt des Wegs (`screen-map.jsx:4008-4017`): Ankunft
+      // oder neue Linie. Vor dem Scan, damit ein Fakt, der gleich von selbst
+      // gesammelt wird, keinen Weg mehr hat.
+      _onFixForWay();
+      // Die Karte rechnet Entfernung und „nah dran“ mit der jetzigen Ortung,
+      // also braucht sie ein neues Bild. Nur wenn sie steht: ohne Karte gibt
+      // es nichts neu zu bauen, und das ist der Normalfall beim Gehen.
+      if (_teaser != null) {
+        setState(() {});
+      }
       // Der zweite Auslöser: die Nähe selbst, `scanAutoOpenRef.current?.(pos)`
       // im Ortungs-Handler der Quelle (`screen-map.jsx:2650`). Er hängt hier
       // **im** Hörer und nicht in `build`, weil `UserLocationState` bewusst
@@ -325,6 +363,16 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
   void dispose() {
     unawaited(_pointTapSubscription?.cancel());
     _pointTapSubscription = null;
+    unawaited(_cameraSubscription?.cancel());
+    _cameraSubscription = null;
+    // Der Weg stirbt mit diesem Widget (`factWayProvider` ist `autoDispose`),
+    // die Linie liegt aber beim Host, und die Registry hebt sie auf. Ohne
+    // diese Zeile stünde sie beim nächsten Kartenbildschirm wieder da, ohne
+    // Karte zum Ballon und ohne Zielpin.
+    if (_lineShown) {
+      _host.removeRouteLine(factWayLineId);
+      _lineShown = false;
+    }
     _revealTimer?.cancel();
     _revealTimer = null;
     _rescanTimer?.cancel();
@@ -397,21 +445,45 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
       // `setTeaserFactRef.current?.(null)` vor `triggerCollect` (`:2132`):
       // wer sammelt, soll nicht gleichzeitig die Vorschau eines anderen
       // Fakts vor sich haben.
+      _onCardFactChange(null);
       setState(() => _teaser = null);
       _startCollect(factId: factId, factPosition: factPosition);
       return;
     }
+    if (_teaser?.factId == factId) {
+      // Derselbe Fakt: die Karte bleibt, wie sie ist, samt Übersicht und Weg.
+      // Entfernung und „zu ungenau“ rechnet sie ohnehin mit jeder Ortung neu
+      // (P27d), eine neue Karte hätte nichts Neues zu sagen.
+      return;
+    }
+    _onCardFactChange(factId);
     setState(() {
       _teaser = _FactTeaser(
         factId: factId,
         position: factPosition,
-        distanceInMeters: decision.distanceInMeters,
-        gpsTooInaccurate: decision.gpsTooInaccurate,
         // `CAT[teaserFact.catKey] || CAT['hist']` (`:3850`): derselbe
         // Rückfall wie in der Quelle, und derselbe wie in `factOverlayOf`.
         style: style ?? factCategoryStylesByKey[fallbackFactCategoryKey]!,
       );
     });
+  }
+
+  /// Die Karte zeigt gleich [nextFactId] statt des bisherigen Fakts, oder
+  /// gar keinen. P27d, `screen-map.jsx:4969-4974`: gehört der Weg zu einem
+  /// anderen Fakt, geht er weg, und aus der Übersicht geht es zurück zu dir.
+  ///
+  /// **Das Zurück hängt an der Übersicht der bisherigen Karte**, nicht am Weg:
+  /// in der Quelle ruft der Effekt `recenter` nur bei `camMode ===
+  /// 'overview'`, und hier ist das [_FactTeaser.inOverview].
+  void _onCardFactChange(String? nextFactId) {
+    final FactWay? way = ref.read(factWayProvider);
+    if (way != null && way.factId != nextFactId) {
+      _clearWay();
+    }
+    final _FactTeaser? teaser = _teaser;
+    if (teaser != null && teaser.factId != nextFactId && teaser.inOverview) {
+      _recenter(teaser);
+    }
   }
 
   /// Die Suche nach einem Fakt, der von selbst eingesammelt wird,
@@ -567,6 +639,9 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
       fit: StackFit.expand,
       children: <Widget>[
         FactBalloonOverlay(onBalloonTap: _onBalloonTap),
+        // Über den Ballons, wie in der Quelle (`z-index: MAP_AVATAR_Z - 50`,
+        // `sm:2664`), und unter Münzflug und Karte.
+        const FactWayTargetPin(),
         if (burst != null)
           FactCollectBurst(
             // Ein Schlüssel je Fakt: ein zweiter Sammelvorgang bekommt eine
@@ -591,66 +666,98 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
     );
   }
 
-  /// Setzt die Karte zum Ballon aus Sprache und Entscheidung zusammen, P27b.
+  /// Die Lage der Karte, gerechnet mit der **jetzigen** Ortung (P27d).
   ///
-  /// Zeile und Handlung nach `screen-map.jsx:5947-5952` und `:5999-6003`,
-  /// mit den Lagen, die dieser Bau wirklich erreicht:
+  /// Bis P27b stand hier der Stand beim Tipp. Die Quelle rechnet Entfernung
+  /// und „nah“ mit jeder Ortung neu (`sm:5921-5925`), und seit es den Weg
+  /// gibt, ist das keine Feinheit mehr: wer der Linie folgt, kommt an, und
+  /// die Karte muss dann „Einsammeln“ sagen. Dieselbe Regel wie beim Tipp,
+  /// [decideFactTap], damit Karte und Tipp sich nie widersprechen.
+  FactTapDecision _liveDecision(_FactTeaser teaser) {
+    final DevicePosition? fix = _fix;
+    return decideFactTap(
+      user: fix == null ? null : mapPositionOf(fix),
+      accuracyInMeters: fix?.accuracyInMeters,
+      fact: teaser.position,
+    );
+  }
+
+  /// Setzt die Karte zum Ballon aus Sprache und Entscheidung zusammen, P27b
+  /// und P27d.
+  ///
+  /// Zeile und Handlung nach `screen-map.jsx:5947-5952`, `:5999-6003` und
+  /// `mapCardCta` (`:4979-4983`):
   ///
   /// | Lage | Zeile | Handlung |
   /// |---|---|---|
   /// | fern oder ohne Ortung | `map.teaser.fallback` | `320 m · Weg zeigen` |
+  /// | fern, Weg aktiv | `map.teaser.fallback` | `320 m · Weg ausblenden` |
   /// | fern, Übersicht aktiv | `map.teaser.fallback` | `Zurück zu mir` |
+  /// | nah, GPS genau genug | `map.teaser.here` | `Einsammeln` |
   /// | nah, GPS zu ungenau | `map.teaser.gpsTooInaccurate` | `Einsammeln` |
   ///
-  /// **`map.teaser.here` kommt nicht vor.** Die Quelle zeigt ihn nah dran;
-  /// hier sammelt ein Tipp in der Sammelzone mit gutem GPS sofort und öffnet
-  /// diese Karte gar nicht. Nah dran ist sie nur bei schlechtem GPS, und dann
-  /// sagt die Zeile den Grund (E2). Hooks hat noch kein Fakt (J8, P28), also
-  /// steht fern immer der Rückfall.
+  /// **`map.teaser.here` kommt seit P27d vor**, und zwar so: ein Tipp in der
+  /// Sammelzone mit gutem GPS sammelt sofort und öffnet diese Karte gar
+  /// nicht, wer aber mit offener Karte ankommt, behält sie (`sm:4011`,
+  /// „Karte unten bleibt auf dem Fakt“). Hooks hat noch kein Fakt (J8, P28),
+  /// also steht fern immer der Rückfall.
   Widget _teaserCard(_FactTeaser teaser) {
     final AppStrings strings = ref.watch(appStringsProvider);
-    final double? distance = teaser.distanceInMeters;
-    final String showWay = strings.text('tour.cta.showWay');
-    final String cta = teaser.gpsTooInaccurate
+    final bool wayActive = ref.watch(factWayProvider)?.factId == teaser.factId;
+    final FactTapDecision decision = _liveDecision(teaser);
+    final bool near = decision.collects || decision.gpsTooInaccurate;
+    final double? distance = decision.distanceInMeters;
+    final String verb = strings.text(
+      wayActive ? 'map.cta.hideWay' : 'tour.cta.showWay',
+    );
+    final String cta = near
         ? strings.text('map.nfb.collect')
         : teaser.inOverview
         // In der Übersicht ohne Entfernung (`mapCardCta`, `:4979-4983`).
         ? strings.text('map.cta.backToMe')
         : distance == null
-        ? showWay
-        : '${formatFactTeaserDistance(distance)} · $showWay';
+        ? verb
+        : '${formatFactTeaserDistance(distance)} · $verb';
     return FactTeaserCard(
       style: teaser.style,
       categoryName: strings.text(factCategoryNameKey(teaser.style.key)),
       coins: widget.coinAmount,
       line: strings.text(
-        teaser.gpsTooInaccurate
+        decision.collects
+            ? 'map.teaser.here'
+            : decision.gpsTooInaccurate
             ? 'map.teaser.gpsTooInaccurate'
             : 'map.teaser.fallback',
       ),
       cta: cta,
       collapseLabel: strings.text('map.nfb.collapse'),
       onOpen: () => _onTeaserAction(teaser),
-      // Einklappen schließt hier die Karte. Die eingeklappte Pille kommt mit
-      // P27c; die Kamera bleibt, wo sie ist, auch in der Übersicht, wie in
-      // der Quelle (`mapClearOverview` fasst `camMode` nicht an).
-      onCollapse: () => setState(() => _teaser = null),
+      // Einklappen schließt hier die Karte und löscht den Weg (`sm:6000`).
+      // Die eingeklappte Pille kommt mit P27c; die Kamera bleibt, wo sie ist,
+      // auch in der Übersicht, wie in der Quelle (`mapClearOverview` fasst
+      // `camMode` nicht an).
+      onCollapse: () {
+        _clearWay();
+        setState(() => _teaser = null);
+      },
     );
   }
 
-  /// Ein Tipp auf die Karte zum Ballon: die Handlung (`onOpen`, `:6004`).
+  /// Ein Tipp auf die Karte zum Ballon: die Handlung (`onOpen`, `:6004`),
+  /// und fern `mapToggleOverview` (`:4984-4988`).
   void _onTeaserAction(_FactTeaser teaser) {
     if (_collecting) {
       return;
     }
-    if (teaser.gpsTooInaccurate) {
-      // „Einsammeln“ bei schlechtem GPS. **Die Regel wird mit der jetzigen
-      // Ortung neu gefragt**, statt blind zu sammeln oder gar nichts zu tun:
-      // ist die Ortung weiter ungenauer als 30 m, sammelt nichts, und die
-      // Karte bleibt stehen, denn `collect_fact` lehnte genau diese Messung
-      // ab, und ein Münzflug ohne Gutschrift wäre ein Versprechen, das der
-      // Server bricht (E2). Ist sie inzwischen genau genug, sammelt der Tipp
-      // wie jeder andere in der Sammelzone, mit derselben Buchung.
+    final FactTapDecision decision = _liveDecision(teaser);
+    if (decision.collects || decision.gpsTooInaccurate) {
+      // „Einsammeln“. **Die Regel wird mit der jetzigen Ortung neu
+      // gefragt**, statt blind zu sammeln oder gar nichts zu tun: ist die
+      // Ortung weiter ungenauer als 30 m, sammelt nichts, und die Karte bleibt
+      // stehen, denn `collect_fact` lehnte genau diese Messung ab, und ein
+      // Münzflug ohne Gutschrift wäre ein Versprechen, das der Server bricht
+      // (E2). Ist sie genau genug, sammelt der Tipp wie jeder andere in der
+      // Sammelzone, mit derselben Buchung.
       _handleTap(
         factId: teaser.factId,
         factPosition: teaser.position,
@@ -659,15 +766,39 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
       return;
     }
     if (teaser.inOverview) {
+      // „Kamera zurück, Weg bleibt“ (`:4985`).
       _leaveOverview(teaser);
       return;
     }
-    _startOverview(teaser);
+    if (ref.read(factWayProvider)?.factId == teaser.factId) {
+      // „Weg ausblenden“ (`:4986`): Weg weg und Karte zu.
+      _clearWay();
+      setState(() => _teaser = null);
+      return;
+    }
+    _startWay(teaser);
   }
 
-  /// „Weg zeigen“, `mapStartOverview` (`screen-map.jsx:4752-4785`), ohne die
-  /// Linie und den Zielpin: beide kommen mit P27d.
-  void _startOverview(_FactTeaser teaser) {
+  /// „Weg zeigen“, `mapStartOverview` (`screen-map.jsx:4752-4785`).
+  ///
+  /// **Der Weg entsteht immer, die Übersicht nur über 250 m.** Bis P27b hing
+  /// beides zusammen, und bis 250 m tat der Tipp sichtbar nichts. In der
+  /// Quelle ist der nahe Fall gerade der, für den die Linie da ist: „die
+  /// Punkte führen hin, der Blick bleibt“ (`:4774-4776`).
+  ///
+  /// Auch **ohne Ortung** entsteht der Weg, wie `overviewTargetRef` in der
+  /// Quelle: Zielpin sofort, die Linie mit dem ersten Fix
+  /// (`mapDrawWayLine` kehrt ohne Position zurück, `:2629`).
+  void _startWay(_FactTeaser teaser) {
+    ref
+        .read(factWayProvider.notifier)
+        .show(
+          FactWay(
+            factId: teaser.factId,
+            target: teaser.position,
+            style: teaser.style,
+          ),
+        );
     final DevicePosition? fix = _fix;
     if (fix == null) {
       // Ohne Ortung gibt es kein Rechteck aus Nutzer und Ziel. Die Quelle
@@ -677,19 +808,19 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
     }
     final MapPosition user = mapPositionOf(fix);
     if (!wayOverviewMovesCameraAt(user.distanceInMetersTo(teaser.position))) {
-      // Bis 250 m bleibt die Kamera (`:4774-4776`): „die Punkte führen hin,
-      // der Blick bleibt.“ Die Punkte sind die Linie aus P27d; bis dahin tut
-      // dieser Tipp sichtbar nichts, und die Handlung bleibt „Weg zeigen“.
+      // Bis 250 m bleibt die Kamera (`:4774-4776`).
       return;
     }
-    final MapHost host = ref.read(mapHostProvider);
-    final MapCameraView? camera = host.camera;
-    final MapViewport? viewport = host.viewport;
+    final MapCameraView? camera = _host.camera;
+    final MapViewport? viewport = _host.viewport;
     if (camera == null || viewport == null) {
       // Vor dem ersten Bild der Karte gibt es nichts einzupassen.
       return;
     }
-    host.submitIntent(
+    // Vor der Absicht gelesen: der Host stellt die Kamera beim Ausführen
+    // frei, danach folgte sie nie.
+    final bool wasFollowing = _host.followsUser;
+    _host.submitIntent(
       wayOverviewIntent(
         user: user,
         target: teaser.position,
@@ -703,18 +834,26 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
         // Nur aus dem Folgen gemerkt (`if (camModeRef.current === 'follow')`,
         // `:4778`): wer vorher selbst verschoben hat, kehrt auf den
         // Heimatzoom zurück.
-        zoomBeforeOverview: host.followsUser ? camera.zoom : null,
+        zoomBeforeOverview: wasFollowing ? camera.zoom : null,
       );
     });
   }
 
-  /// „Zurück zu mir“ aus der Übersicht, `recenter` (`:4717-4734`).
+  /// „Zurück zu mir“ aus der Übersicht, `recenter` (`:4717-4734`). Der Weg
+  /// bleibt.
   void _leaveOverview(_FactTeaser teaser) {
+    _recenter(teaser);
+    setState(() {
+      _teaser = teaser.withOverview(inOverview: false);
+    });
+  }
+
+  /// Gibt `recenter` als Absicht ab, mit dem Zoom von vor der Übersicht.
+  void _recenter(_FactTeaser teaser) {
     final DevicePosition? fix = _fix;
-    final MapHost host = ref.read(mapHostProvider);
-    final MapCameraView? camera = host.camera;
+    final MapCameraView? camera = _host.camera;
     if (fix != null && camera != null) {
-      host.submitIntent(
+      _host.submitIntent(
         recenterIntent(
           target: mapPositionOf(fix),
           currentZoom: camera.zoom,
@@ -722,9 +861,84 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
         ),
       );
     }
-    setState(() {
-      _teaser = teaser.withOverview(inOverview: false);
-    });
+  }
+
+  /// Löscht den Weg, `mapClearOverview` (`:2676-2689`). Die Linie geht über
+  /// den Hörer in `initState` mit, der Zielpin über seinen eigenen.
+  void _clearWay() => ref.read(factWayProvider.notifier).clear();
+
+  /// Der GPS-Takt des Wegs, `screen-map.jsx:4008-4017`.
+  ///
+  /// Im Sammelradius des Ziels: Weg weg, und aus der Übersicht zurück zu
+  /// dir. Die Karte bleibt auf dem Fakt und sagt jetzt „Einsammeln“, weil
+  /// [_teaserCard] mit derselben Ortung rechnet. Sonst: Linie neu ab hier.
+  ///
+  /// **Der Radius ist der des Sammelns, mit demselben `<`**
+  /// ([factTapCollectsAt]), nicht das `<=` der Quelle. Bei genau 50,0 m
+  /// sagte die Karte sonst „Einsammeln“ ohne Weg, und ein Tipp darauf zeigte
+  /// wieder „Weg zeigen“; der Fall ist über Koordinaten ohnehin kaum zu
+  /// treffen (E-67).
+  void _onFixForWay() {
+    final FactWay? way = ref.read(factWayProvider);
+    final DevicePosition? fix = _fix;
+    if (way == null || fix == null) {
+      return;
+    }
+    final MapPosition user = mapPositionOf(fix);
+    if (!factTapCollectsAt(user.distanceInMetersTo(way.target))) {
+      _syncRouteLine();
+      return;
+    }
+    _clearWay();
+    final _FactTeaser? teaser = _teaser;
+    if (teaser != null && teaser.inOverview) {
+      _leaveOverview(teaser);
+    }
+  }
+
+  /// Zieht die Linie beim Host nach: Luftlinie Nutzer → Ziel, solange es
+  /// einen Weg und eine Ortung gibt, sonst keine.
+  ///
+  /// Mit Ortung und ohne Weg ist die Linie weg; mit Weg und ohne Ortung
+  /// bleibt sie, wo sie ist, bis zum ersten Fix. Der Fußweg (ORS, J7) ersetzt
+  /// die Luftlinie erst mit P41.
+  void _syncRouteLine() {
+    final FactWay? way = ref.read(factWayProvider);
+    if (way == null) {
+      if (_lineShown) {
+        _host.removeRouteLine(factWayLineId);
+        _lineShown = false;
+      }
+      return;
+    }
+    final DevicePosition? fix = _fix;
+    if (fix == null) {
+      return;
+    }
+    _host.setRouteLine(
+      MapRouteLine(
+        id: factWayLineId,
+        path: <MapPosition>[mapPositionOf(fix), way.target],
+      ),
+    );
+    _lineShown = true;
+  }
+
+  /// Die Karte hat sich bewegt (P27d).
+  ///
+  /// **Folgt die Kamera wieder, ist die Übersicht vorbei**, egal wer sie
+  /// zurückgeholt hat: der Kompass, die Stadt-Pille oder diese Karte. In der
+  /// Quelle hängt „Zurück zu mir“ an `camMode === 'overview'`
+  /// (`mapInOverview`, `:4977`), und `recenter` setzt `camMode` auf
+  /// `follow`. Hier sagt das der Host mit `followsUser`, den die
+  /// Übersicht-Absicht auf `false` stellt; ein eigener Rückweg je Knopf wäre
+  /// eine zweite Wahrheit.
+  void _onCameraChange(MapCameraView view) {
+    final _FactTeaser? teaser = _teaser;
+    if (teaser == null || !teaser.inOverview || !_host.followsUser) {
+      return;
+    }
+    setState(() => _teaser = teaser.withOverview(inOverview: false));
   }
 }
 
@@ -737,12 +951,13 @@ class _FactBurst {
 }
 
 /// Die stehende Karte zum Ballon.
+///
+/// **Ohne Entfernung und ohne „zu ungenau“**, seit P27d: beides rechnet
+/// [_FactCollectOverlayState._liveDecision] mit jeder Ortung neu.
 class _FactTeaser {
   const _FactTeaser({
     required this.factId,
     required this.position,
-    required this.distanceInMeters,
-    required this.gpsTooInaccurate,
     required this.style,
     this.inOverview = false,
     this.zoomBeforeOverview,
@@ -753,15 +968,6 @@ class _FactTeaser {
   /// Die Koordinate des Fakts aus der Überlagerung, das Ziel von „Weg
   /// zeigen“.
   final MapPosition position;
-
-  /// `null` heißt **ohne Ortung**, siehe [FactTapDecision.distanceInMeters].
-  ///
-  /// Der Stand beim Tipp. Die Quelle rechnet die Entfernung mit jeder Ortung
-  /// neu; das kommt mit der ständigen Karte aus P27c.
-  final double? distanceInMeters;
-
-  /// Nah genug, aber die Ortung ist zu ungenau.
-  final bool gpsTooInaccurate;
 
   final FactCategoryStyle style;
 
@@ -778,8 +984,6 @@ class _FactTeaser {
   }) => _FactTeaser(
     factId: factId,
     position: position,
-    distanceInMeters: distanceInMeters,
-    gpsTooInaccurate: gpsTooInaccurate,
     style: style,
     inOverview: inOverview,
     zoomBeforeOverview: inOverview ? zoomBeforeOverview : null,

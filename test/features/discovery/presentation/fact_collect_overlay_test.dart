@@ -14,8 +14,10 @@ import 'package:fact_app/features/discovery/presentation/fact_collect_overlay.da
 import 'package:fact_app/features/discovery/presentation/fact_overlay.dart';
 import 'package:fact_app/features/discovery/presentation/fact_proximity.dart';
 import 'package:fact_app/features/discovery/presentation/fact_teaser_card.dart';
+import 'package:fact_app/features/discovery/presentation/fact_way_target_pin.dart';
 import 'package:fact_app/features/discovery/presentation/map_camera_intents.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/fact_overlay_providers.dart';
+import 'package:fact_app/features/discovery/presentation/notifiers/fact_way_providers.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/user_location_providers.dart';
 import 'package:fact_app/features/facts/application/collected_facts_providers.dart';
 import 'package:fact_app/features/facts/application/fact_providers.dart';
@@ -31,6 +33,7 @@ import 'package:fact_app/map/domain/map_host.dart';
 import 'package:fact_app/map/domain/map_overlay.dart';
 import 'package:fact_app/map/domain/map_overlay_tap.dart';
 import 'package:fact_app/map/domain/map_position.dart';
+import 'package:fact_app/map/domain/map_route_line.dart';
 import 'package:fact_app/map/domain/map_screen_point.dart';
 import 'package:fact_app/map/domain/map_viewport.dart';
 import 'package:fact_app/services/location/device_position.dart';
@@ -593,6 +596,7 @@ void main() {
     final AppStrings de = AppStrings.of(AppLanguage.de);
     final String showWay = de.text('tour.cta.showWay').toUpperCase();
     final String backToMe = de.text('map.cta.backToMe').toUpperCase();
+    final String hideWay = de.text('map.cta.hideWay').toUpperCase();
     const MapViewport phone = MapViewport(
       widthInScreenPixels: 400,
       heightInScreenPixels: 900,
@@ -651,7 +655,10 @@ void main() {
       // `zoomBeforeOverviewRef` (`:4778`): der Zoom, auf dem die Karte vor
       // der Übersicht stand, nicht der Heimatzoom.
       expect(back.change.zoom, 16.2);
-      expect(find.text('1.2 KM · $showWay'), findsOneWidget);
+      // P27d: „Kamera zurück, Weg bleibt“ (`:4985`). Die Handlung blendet
+      // den Weg jetzt aus, statt ihn noch einmal zu zeigen.
+      expect(find.text('1.2 KM · $hideWay'), findsOneWidget);
+      expect(host.removedRouteLines, isEmpty);
     });
 
     testWidgets('wer vorher selbst verschoben hat, kehrt auf den Heimatzoom '
@@ -669,16 +676,19 @@ void main() {
       expect(host.submitted.last.change.zoom, mapHomeZoom);
     });
 
-    testWidgets('bis 250 m bewegt sich die Kamera nicht', (tester) async {
+    testWidgets('bis 250 m bewegt sich die Kamera nicht, aber die Linie '
+        'kommt', (tester) async {
       // „Nahe Ziele (bis 250 m) nie anfliegen: die Punkte führen hin, der
-      // Blick bleibt“ (`:4774-4776`). Die Punkte kommen mit P27d.
+      // Blick bleibt“ (`:4774-4776`). Die Punkte sind seit P27d da.
       await cardAt(tester, 200);
 
       await tester.tap(find.text('200 M · $showWay'));
       await tester.pump();
 
       expect(host.submitted, isEmpty);
-      expect(find.text('200 M · $showWay'), findsOneWidget);
+      expect(host.routeLines.single.id, factWayLineId);
+      expect(host.routeLines.single.path, <MapPosition>[user, northOf(200)]);
+      expect(find.text('200 M · $hideWay'), findsOneWidget);
       expect(find.text(backToMe), findsNothing);
     });
 
@@ -696,6 +706,312 @@ void main() {
       await tester.pump();
 
       expect(host.submitted, isEmpty);
+    });
+  });
+
+  group('Linie, Zielpin und Ankunft (P27d)', () {
+    final AppStrings de = AppStrings.of(AppLanguage.de);
+    final String showWay = de.text('tour.cta.showWay').toUpperCase();
+    final String hideWay = de.text('map.cta.hideWay').toUpperCase();
+    final String backToMe = de.text('map.cta.backToMe').toUpperCase();
+    const MapViewport phone = MapViewport(
+      widthInScreenPixels: 400,
+      heightInScreenPixels: 900,
+    );
+    const MapScreenPoint onScreen = MapScreenPoint(
+      xInScreenPixels: 300,
+      yInScreenPixels: 600,
+      isInFrontOfCamera: true,
+    );
+
+    /// Eine angenommene Ortung bei [at].
+    Future<void> locateAt(
+      WidgetTester tester,
+      MapPosition at, {
+      double accuracy = 10,
+    }) async {
+      location.emit(
+        DevicePosition(
+          latitude: at.latitude,
+          longitude: at.longitude,
+          accuracyInMeters: accuracy,
+          measuredAtUtc: DateTime.utc(2026, 12, 15, 18),
+        ),
+      );
+      await tester.pump();
+    }
+
+    /// Karte lebt, Nutzer geortet, Karte zum Ballon [id] in [meters] offen.
+    Future<ProviderContainer> cardAt(
+      WidgetTester tester,
+      double meters, {
+      List<MapOverlayPoint>? points,
+      FactProximity proximity = FactProximity.empty,
+    }) async {
+      host.viewport = phone;
+      final ProviderContainer container = newContainer(
+        points: points ?? <MapOverlayPoint>[pointAt('7', meters)],
+        facts: <Fact>[factWith(7, 'Alter Peter'), factWith(8, 'Neues Rathaus')],
+        proximity: proximity,
+      );
+      await pumpOverlay(tester, container: container);
+      await mapComesAlive(tester, zoom: 16.2);
+      await locateUser(tester);
+      await tap(tester, tapOn('7', meters));
+      return container;
+    }
+
+    testWidgets('„Weg zeigen“ legt den Weg an und zeichnet die Luftlinie', (
+      tester,
+    ) async {
+      final ProviderContainer container = await cardAt(tester, 200);
+
+      await tester.tap(find.text('200 M · $showWay'));
+      await tester.pump();
+
+      expect(
+        container.read(factWayProvider),
+        FactWay(
+          factId: '7',
+          target: northOf(200),
+          style: factCategoryStylesByKey['hist']!,
+        ),
+      );
+      expect(host.routeLines.single.path, <MapPosition>[user, northOf(200)]);
+    });
+
+    testWidgets('die Linie folgt jeder neuen Ortung, die Entfernung auch', (
+      tester,
+    ) async {
+      await cardAt(tester, 200);
+      await tester.tap(find.text('200 M · $showWay'));
+      await tester.pump();
+
+      await locateAt(tester, northOf(100));
+      await tester.pump();
+
+      expect(host.routeLines, hasLength(2));
+      expect(host.routeLines.last.path, <MapPosition>[
+        northOf(100),
+        northOf(200),
+      ]);
+      expect(find.text('100 M · $hideWay'), findsOneWidget);
+      expect(host.removedRouteLines, isEmpty);
+    });
+
+    testWidgets('„Weg ausblenden“ nimmt die Linie und schließt die Karte', (
+      tester,
+    ) async {
+      final ProviderContainer container = await cardAt(tester, 200);
+      await tester.tap(find.text('200 M · $showWay'));
+      await tester.pump();
+
+      await tester.tap(find.text('200 M · $hideWay'));
+      await tester.pump();
+
+      expect(host.removedRouteLines, <String>[factWayLineId]);
+      expect(container.read(factWayProvider), isNull);
+      expect(find.byType(FactTeaserCard), findsNothing);
+      expect(host.submitted, isEmpty);
+    });
+
+    testWidgets('Ankunft im Sammelradius löscht den Weg, die Karte bietet '
+        '„Einsammeln“', (tester) async {
+      final ProviderContainer container = await cardAt(tester, 200);
+      await tester.tap(find.text('200 M · $showWay'));
+      await tester.pump();
+
+      // 30 m vor dem Ziel: drinnen bei 50 m, aber außerhalb der 18 m, ab
+      // denen von selbst gesammelt würde.
+      await locateAt(tester, northOf(170));
+      await tester.pump();
+
+      expect(host.removedRouteLines, <String>[factWayLineId]);
+      expect(container.read(factWayProvider), isNull);
+      expect(host.routeLines, hasLength(1), reason: 'kein Neuzeichnen mehr');
+      expect(find.text(de.text('map.teaser.here')), findsOneWidget);
+      expect(find.text(de.text('map.nfb.collect')), findsOneWidget);
+      expect(collected, isEmpty);
+
+      await tester.tap(find.text(de.text('map.nfb.collect')));
+      await tester.pump();
+
+      expect(collected, <String>['7']);
+    });
+
+    testWidgets('kurz vor dem Radius bleibt der Weg und wird neu gezeichnet', (
+      tester,
+    ) async {
+      final ProviderContainer container = await cardAt(tester, 200);
+      await tester.tap(find.text('200 M · $showWay'));
+      await tester.pump();
+
+      await locateAt(tester, northOf(140));
+      await tester.pump();
+
+      expect(container.read(factWayProvider), isNotNull);
+      expect(host.removedRouteLines, isEmpty);
+      expect(find.text('60 M · $hideWay'), findsOneWidget);
+    });
+
+    testWidgets('Ankunft aus der Übersicht holt die Kamera zurück zu mir', (
+      tester,
+    ) async {
+      await cardAt(tester, 1200);
+      await tester.tap(find.text('1.2 KM · $showWay'));
+      await tester.pump();
+      // Wie der echte Host: die Übersicht stellt die Kamera frei.
+      host.followsUser = false;
+      expect(host.submitted, hasLength(1));
+
+      await locateAt(tester, northOf(1170));
+      await tester.pump();
+
+      expect(host.removedRouteLines, <String>[factWayLineId]);
+      expect(host.submitted, hasLength(2));
+      expect(host.submitted.last.resumesFollow, isTrue);
+      expect(host.submitted.last.change.center, northOf(1170));
+      expect(find.text(backToMe), findsNothing);
+      expect(find.text(de.text('map.nfb.collect')), findsOneWidget);
+    });
+
+    testWidgets('Einklappen löscht den Weg, die Kamera bleibt', (tester) async {
+      // `onCollapse` in `:6000`: `mapClearOverview()` und Karte zu, kein
+      // `recenter`.
+      final ProviderContainer container = await cardAt(tester, 1200);
+      await tester.tap(find.text('1.2 KM · $showWay'));
+      await tester.pump();
+
+      await tester.tap(find.byKey(FactTeaserCard.collapseTargetKey));
+      await tester.pump();
+
+      expect(host.removedRouteLines, <String>[factWayLineId]);
+      expect(container.read(factWayProvider), isNull);
+      expect(host.submitted, hasLength(1));
+    });
+
+    testWidgets('ein anderer Ballon löscht den Weg und verlässt die '
+        'Übersicht', (tester) async {
+      // `sm:4969-4974`: zeigt die Karte einen anderen Fakt als der Weg, geht
+      // es zurück zu dir.
+      final ProviderContainer container = await cardAt(
+        tester,
+        1200,
+        points: <MapOverlayPoint>[pointAt('7', 1200), pointAt('8', 600)],
+      );
+      await tester.tap(find.text('1.2 KM · $showWay'));
+      await tester.pump();
+
+      await tap(tester, tapOn('8', 600));
+
+      expect(host.removedRouteLines, <String>[factWayLineId]);
+      expect(container.read(factWayProvider), isNull);
+      expect(host.submitted, hasLength(2));
+      expect(host.submitted.last.resumesFollow, isTrue);
+      expect(find.text('600 M · $showWay'), findsOneWidget);
+    });
+
+    testWidgets('wer über den Kompass zurückkehrt, sieht nicht mehr „Zurück '
+        'zu mir“', (tester) async {
+      await cardAt(tester, 1200);
+      await tester.tap(find.text('1.2 KM · $showWay'));
+      await tester.pump();
+      host.followsUser = false;
+      // Eine Kamerabewegung, während sie frei steht, ändert nichts.
+      host.bind(MapCameraView(center: user, zoom: 14, bearing: 0, pitch: 25));
+      await tester.pump();
+      await tester.pump();
+      expect(find.text(backToMe), findsOneWidget);
+
+      // Der Kompass holt das Folgen zurück, der Host meldet die Bewegung.
+      host.followsUser = true;
+      host.bind(MapCameraView(center: user, zoom: 16, bearing: 0, pitch: 58));
+      await tester.pump();
+      await tester.pump();
+
+      expect(find.text(backToMe), findsNothing);
+      expect(find.text('1.2 KM · $hideWay'), findsOneWidget);
+      expect(host.removedRouteLines, isEmpty);
+    });
+
+    testWidgets('ohne Ortung wartet die Linie auf den ersten Fix', (
+      tester,
+    ) async {
+      host.viewport = phone;
+      final ProviderContainer container = newContainer(
+        points: <MapOverlayPoint>[pointAt('7', 1200)],
+        facts: <Fact>[factWith(7, 'Alter Peter')],
+      );
+      await pumpOverlay(tester, container: container);
+      await mapComesAlive(tester);
+      await tap(tester, tapOn('7', 1200));
+
+      await tester.tap(find.text(showWay));
+      await tester.pump();
+
+      expect(container.read(factWayProvider), isNotNull);
+      expect(host.routeLines, isEmpty);
+      expect(find.text(hideWay), findsOneWidget);
+
+      await locateUser(tester);
+      await tester.pump();
+
+      expect(host.routeLines.single.path, <MapPosition>[user, northOf(1200)]);
+    });
+
+    testWidgets('der Zielpin steht am Ziel, der Ballon des Ziels nicht mehr', (
+      tester,
+    ) async {
+      host.projectionAnswer = <MapScreenPoint?>[onScreen];
+      await cardAt(
+        tester,
+        100,
+        proximity: FactProximity(
+          points: <FactProximityPoint>[
+            FactProximityPoint(
+              id: '7',
+              position: northOf(100),
+              style: factCategoryStylesByKey['hist']!,
+              distanceInMeters: 100,
+            ),
+          ],
+        ),
+      );
+      expect(find.byKey(const ValueKey<String>('7')), findsOneWidget);
+      expect(find.byKey(FactWayTargetPin.pinKey), findsNothing);
+
+      await tester.tap(find.text('100 M · $showWay'));
+      await tester.pump();
+      await tester.pump();
+
+      expect(find.byKey(const ValueKey<String>('7')), findsNothing);
+      expect(find.byKey(FactWayTargetPin.pinKey), findsOneWidget);
+      // `anchor: 'bottom'`: die Spitze des Stiels auf dem Ziel, in
+      // logischen Pixeln (Testfläche mit Faktor 3).
+      final Rect pin = tester.getRect(find.byKey(FactWayTargetPin.pinKey));
+      final double ratio = tester.view.devicePixelRatio;
+      expect(pin.bottomCenter.dx, closeTo(300 / ratio, 0.01));
+      expect(pin.bottomCenter.dy, closeTo(600 / ratio, 0.01));
+      expect(host.projected.last, <MapPosition>[northOf(100)]);
+
+      await tester.tap(find.text('100 M · $hideWay'));
+      await tester.pump();
+      await tester.pump();
+
+      expect(find.byKey(FactWayTargetPin.pinKey), findsNothing);
+      expect(find.byKey(const ValueKey<String>('7')), findsOneWidget);
+    });
+
+    testWidgets('verschwindet die Karte vom Bildschirm, geht die Linie mit', (
+      tester,
+    ) async {
+      await cardAt(tester, 200);
+      await tester.tap(find.text('200 M · $showWay'));
+      await tester.pump();
+
+      await tester.pumpWidget(const SizedBox.shrink());
+
+      expect(host.removedRouteLines, <String>[factWayLineId]);
     });
   });
 
@@ -1402,8 +1718,20 @@ class _FakeCollectMapHost implements MapHost {
   @override
   Stream<MapOverlayPointTap> get pointTaps => _pointTaps.stream;
 
+  /// Schreibt mit und stellt die Kamera frei oder zurück, wie
+  /// `MapCameraHost._execute` es **synchron** tut. Ohne das sah dieser
+  /// Doppelgänger nicht, dass P27b `followsUser` erst nach der
+  /// Übersicht-Absicht las und damit immer `false` bekam (P27d).
   @override
-  void submitIntent(MapCameraIntent intent) => submitted.add(intent);
+  void submitIntent(MapCameraIntent intent) {
+    submitted.add(intent);
+    if (intent.resumesFollow) {
+      followsUser = true;
+    }
+    if (intent.freesCamera) {
+      followsUser = false;
+    }
+  }
 
   @override
   void registerOverlayImages(List<MapOverlayImage> images) {}
@@ -1413,6 +1741,18 @@ class _FakeCollectMapHost implements MapHost {
 
   @override
   void removeOverlay(String overlayId) {}
+
+  /// Die gesetzten Linien, in der Reihenfolge des Eingangs (P27d).
+  final List<MapRouteLine> routeLines = <MapRouteLine>[];
+
+  /// Die entfernten Linien, in der Reihenfolge des Eingangs (P27d).
+  final List<String> removedRouteLines = <String>[];
+
+  @override
+  void setRouteLine(MapRouteLine line) => routeLines.add(line);
+
+  @override
+  void removeRouteLine(String lineId) => removedRouteLines.add(lineId);
 
   @override
   Future<List<MapScreenPoint?>> projectToScreen(List<MapPosition> positions) {

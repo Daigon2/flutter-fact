@@ -162,9 +162,12 @@ Stand in `lib/`, bevor es baut.
   Schritte 13, 14. PWA: `7e9be61`, `a93995f`, `168abf0`, `89921fd`,
   `cd5b640`, `b22338b`.
 - [ ] **P27 Fakten-Karte und Ballon-Tipp** (Spezifikation
-  `docs/rebuild/p27-ballon-tipp.md`; P27a erledigt; P27b Karte wie
-  `NextFactBadge` mit „Einsammeln“/„Weg zeigen“, P27d Linie und Zielpin,
-  P27c Karte „Nächster Fakt“ offen). Aufgeteilt: P27a Teaser-Zeile
+  `docs/rebuild/p27-ballon-tipp.md`; P27a, P27b und P27d erledigt; offen
+  P27e: der Weg verschwindet wie in der PWA auch beim Verschieben der Karte
+  (`screen-map.jsx:2948-2952`), beim Anfliegen eines Fakts, beim Flug in
+  eine Stadt und beim Moduswechsel; dafür meldet der Host eine Verschiebung
+  von Hand, die er seit P26b schon erkennt. Danach P27c Karte „Nächster
+  Fakt“). Aufgeteilt: P27a Teaser-Zeile
   wie `screen-map.jsx:5947-5952` (im Radius `map.teaser.here`, sonst Hook,
   sonst `map.teaser.fallback`; Kategorie mit Namen statt Titel), P27b Knopf
   „Einsammeln“/„Weg zeigen“, P27c einklappbare Karte „Nächster Fakt“.

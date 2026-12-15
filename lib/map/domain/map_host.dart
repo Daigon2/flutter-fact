@@ -33,6 +33,7 @@ import 'package:fact_app/map/domain/map_camera_intent.dart';
 import 'package:fact_app/map/domain/map_overlay.dart';
 import 'package:fact_app/map/domain/map_overlay_tap.dart';
 import 'package:fact_app/map/domain/map_position.dart';
+import 'package:fact_app/map/domain/map_route_line.dart';
 import 'package:fact_app/map/domain/map_screen_point.dart';
 import 'package:fact_app/map/domain/map_viewport.dart';
 
@@ -152,6 +153,22 @@ abstract interface class MapHost {
   /// eines Bildschirms, der nie eine Überlagerung gesetzt hat, soll nicht
   /// melden müssen, ob er es getan hat.
   void removeOverlay(String overlayId);
+
+  /// Zeichnet [line] oder ersetzt die Punkte einer gleichnamigen. P27d.
+  ///
+  /// Dieselbe Zusage wie [setOverlay]: **Zustand, der wartet.** Kommt die
+  /// Linie vor der Karte, zeichnet der Host sie beim Binden. Sie liegt
+  /// **unter** den Überlagerungen, damit die Ballons über ihren Punkten
+  /// stehen, wie die DOM-Marker der Quelle über ihrer Linie.
+  ///
+  /// Warum das ohne die Karte nicht geht und deshalb hier steht: Quelle und
+  /// Ebenen gibt es nur im SDK, und ein Feature darf `lib/map/presentation/`
+  /// nicht sehen (Regel 18).
+  void setRouteLine(MapRouteLine line);
+
+  /// Nimmt die Linie [lineId] wieder herunter. Unbekannt heißt: nichts tun,
+  /// aus demselben Grund wie bei [removeOverlay].
+  void removeRouteLine(String lineId);
 
   /// Meldet jeden Tipp auf eine **Gruppe** einer Überlagerung.
   ///
