@@ -1,0 +1,34 @@
+# Offene Fragen
+
+Jede Frage trägt ihren Zusammenhang selbst, damit sie ohne Repo beantwortbar
+ist (auch per Codex). Beantwortete Fragen wandern mit Antwort und Datum nach
+unten in „Beantwortet".
+
+## An Dairen
+
+### D1 Testprojekt wieder starten?
+**Lage:** Die Produktionsdatenbank (`ulnhwlynoecztcykbqtj`) ist absichtlich
+leer, Janek generiert die Fakten später neu. Zum Testen auf dem Handy braucht
+die App aber Daten. Janek hat entschieden: Testdaten nicht in die Produktion.
+**Frage:** Kannst du das pausierte Projekt „FACT disposable database tests"
+wieder starten und Janek als Owner eintragen? Dann spielen wir dort die zwölf
+Migrationen plus einen Seed (eine Teststadt, Fakten aus dem Altbackup) ein.
+**Wenn nein:** eine Teststadt in der Produktion, die sich mit einem Befehl
+wieder entfernen lässt.
+
+### D2 Deployt die GitHub-Integration `main` automatisch?
+**Lage:** Im Supabase-Dashboard ist ein Projekt mit `Daigon2/flutter-fact`
+verbunden. Ab jetzt kommen Datenbankänderungen als Migration per PR nach
+`main` (Janek merged).
+**Frage:** Welches Projekt ist verbunden (Ref), und ist „Deploy to
+production" an? Wenn ja, landet jede gemergte Migration sofort live, und wir
+behandeln Datenbank-PRs entsprechend vorsichtig.
+
+## An Janek
+
+(keine offen)
+
+## Beantwortet
+
+- 15.12.2026, Janek: Runde 1 und 2 nach Empfehlung, siehe
+  `docs/rebuild/queue.md`, Abschnitt „Entscheidungen".

@@ -1,0 +1,119 @@
+# Arbeitswarteschlange
+
+Stand 15.12.2026. Diese Datei steuert den Dauerlauf (`/loop`). Jede Sitzung
+nimmt das **oberste offene** Paket, arbeitet es vollständig ab und hakt es hier
+ab, im selben Commit.
+
+## Regeln für jedes Paket
+
+1. Vorher `git status` sauber, Zweig `claude/<paket-kurzname>` von `main`.
+2. Testgetrieben: erst ein roter Test, dann der Code. Mutationsprobe bei
+   Domain, Sync, Belohnung und Mapper.
+3. Gates aus `docs/engineering/quality-gates.md`, mit echten Exit-Codes.
+   Datenbankpakete zusätzlich: `supabase db reset` und `supabase test db` lokal.
+4. Datenbank nur als Migration in `supabase/migrations/`. Dairens Schema
+   (`app`, `private`, `fact_runtime`, `public` als Vertrag) ist der Rahmen.
+   Nie direkt in die Live-Datenbank schreiben. Supabase-MCP nur lesend.
+5. Ende: Pull Request nach `main`, CI grün abwarten. Janek merged.
+6. Taucht eine Entscheidung auf, die Janek oder Dairen gehört: in
+   `docs/rebuild/fragen.md` eintragen (mit Lage, Optionen, Empfehlung) und mit
+   der Empfehlung als Annahme weiterarbeiten, wenn sie rückholbar ist. Sonst
+   das Paket als `[?]` markieren und das nächste nehmen.
+7. Nie committen: `env.json`, Backups, `.deck/`, PDFs, Daten aus dem
+   Altbackup jenseits des kleinen Seeds.
+
+Legende: `[ ]` offen, `[~]` in Arbeit, `[x]` fertig (PR offen oder gemergt),
+`[?]` wartet auf Entscheidung.
+
+## Entscheidungen vom 15.12.2026 (Janek)
+
+- E1 Server zuerst: vorhandene Funktionen an Dairens RPCs anschließen, bevor
+  neue Bildschirme entstehen.
+- E2 Nähe: 150 m bleibt Hinweis „in der Nähe", gesammelt wird ab 50 m und bei
+  GPS-Genauigkeit ≤ 30 m, wie der Server prüft. Die App zeigt die Restdistanz.
+- E3 Version 1 ohne Gruppen-Jagd, Teams, Touren, KI-Guide, Kommentare,
+  Bewertungen, Rallye. Bleiben im Plan, nach v1.
+- E4 Testdaten in einem eigenen Supabase-Projekt (Dairen startet
+  „FACT disposable database tests" wieder). Ersatzweise eine löschbare
+  Teststadt in der Produktion.
+- E5 Docker Desktop auf Janeks Rechner, Migrationen werden lokal getestet.
+- E6 Janek merged alle PRs selbst, Dairen schaut bei Bedarf.
+- E7 Doku-Neuaufbau: HANDOFF kurz, Plan als Tabelle, Geschichte ins Archiv.
+- E8 Deutsch und Englisch sind beide Grundsprachen jedes Fakts.
+- Runde 2, nach Empfehlung: Gäste dürfen entdecken und lokal sammeln, Münzen
+  gibt es erst mit Konto (Schema-Semantik). Benutzername einmalig, wie im
+  Schema. Foto-Rätsel nicht in v1. Konto löschen ist Pflicht für v1.
+
+## Pakete
+
+### Fundament
+
+- [~] **P01 CI repariert.** Der Job `schema` in `.github/workflows/gates.yml`
+  baut Dairens zwölf Migrationen von null (`supabase/config.toml` neu, passend
+  zu `app`/`private`), Gate 5c durch pgTAP ersetzt.
+  *Fertig, wenn* ein Push auf `claude/**` grün ist.
+- [ ] **P02 Doku-Neuaufbau.** HANDOFF unter 150 Zeilen; ADR-010 `superseded`,
+  ADR-011 „Backend gehört Dairens Schema, Änderungen nur über Git";
+  `docs/rebuild/steps.md` mit einer Zeile je Schritt (Status, Server-Funktion,
+  Besitzer); Protokoll nach `docs/protocol/`; die Entscheidungen oben in die
+  Entscheidungsliste. *Fertig, wenn* kein Dokument mehr das alte Schema als
+  gültig beschreibt.
+- [ ] **P03 Testdaten.** `tool/import_legacy_facts.dart` übersetzt das
+  Altbackup (nur `public.facts`) in Dairens Schema: Städte, Kategorien, Fakten,
+  Texte de/en, Quellen, Rätsel. Ausgabe lokal und gitignored; ins Repo kommt
+  nur `supabase/seed.sql` mit einer Stadt und rund zehn Fakten.
+  *Fertig, wenn* `supabase db reset` den Seed lädt und die App lokal Ballons zeigt.
+- [ ] **P04 Datenbanktests.** pgTAP unter `supabase/tests/database/`, die 23
+  Zusicherungen aus dem Prüfbericht vom 15.12. (Rechte, `collect_fact`,
+  Idempotenz, Lösungen privat, Rangliste, Benutzername, Daily, Redaktion).
+  *Fertig, wenn* `supabase test db` lokal und in CI grün ist.
+- [ ] **P05 Spaltenvertrag.** Dart-Test, der die Spalten von `public.facts`
+  aus der letzten Migration liest und gegen die Schlüssel des Mappers prüft;
+  Fixtures aus echten View-Zeilen statt PWA-Handbau.
+  *Fertig, wenn* eine fehlende Spalte den Test rot macht.
+
+### Server zuerst (E1)
+
+- [ ] **P06 Benutzername.** App-Regel = DB-Regel (3–24, a-z0-9_), 22023 als
+  „ungültig", Registrierung mit E-Mail-Bestätigung setzt den Namen nach dem
+  ersten Login. Heimatort über `set_account_preferences`.
+- [ ] **P07 Sammeln online, Domäne.** `collection/domain`: `CollectAttempt`,
+  `CollectOutcome`, Repository-Port, Operation-UUID; Supabase-Adapter auf
+  `collect_fact`; Fehlercodes auf Domänenfehler.
+- [ ] **P08 Sammeln online, Oberfläche.** Restdistanz, „GPS zu ungenau",
+  Belohnung aus der Server-Antwort; lokale Liste wird Cache. Offline über
+  `record_offline_collection`.
+- [ ] **P09 Merken, Münzen, Fortschritt vom Server.** `set_saved`,
+  `wallet_balance`, `progress_totals`; keine lokale Münzsumme mehr.
+- [ ] **P10 Rangliste** über `get_leaderboard` und `get_player_card`.
+- [ ] **P11 Stadt bekommt ein Zuhause.** `CityId`, `currentCityProvider`,
+  Mapper liest `city_id`/`city_slug`, die Platzhalter „München" verschwinden.
+
+### Datenbank-Lücken (auf Dairens Schema, je eine Migration mit pgTAP)
+
+- [ ] **P12 Öffentliche Städteliste** (View oder RPC: id, slug, Name je Sprache, Mittelpunkt).
+- [ ] **P13 Rätsel-Auswertung** `submit_puzzle_answer`, Belohnung als eigener Anlass.
+- [ ] **P14 Konto löschen** (Store-Pflicht).
+- [ ] **P15 Hinweise** lesen und kaufen, Kosten als Wallet-Buchung.
+- [ ] **P16 Englisch als Grundsprache (E8)** prüfen: Veröffentlichung verlangt
+  de **und** en, View und `get_fact_puzzles` entsprechend.
+
+### Struktur
+
+- [ ] **P17 Nähe-Regeln als Domäne.** `discovery/domain` ohne Widget und Overlay
+  (Radien, nächstes Fakt, Tipp-Entscheidung), Vorbereitung Hintergrund-Ortung.
+- [ ] **P18 Import-Zyklus.** Theme und Strings nach `lib/core/`, Navigation über
+  Callbacks, Regel „nichts außerhalb von `lib/app` importiert `lib/app`" im
+  Architektur-Check.
+- [ ] **P19 `productionOverrides`** aus dem Widget-Baum lösen.
+- [ ] **P20 Prüfer ergänzen.** i18n-Scan (jeder `t('…')`-Schlüssel existiert,
+  kein hartes Deutsch), `meetsGuideline` auf den Hauptseiten, Fakes nach
+  `test/support/`.
+
+### Danach
+
+- [ ] **P21 Rätsel in der App gegen P13.**
+- [ ] **P22 Daily in der App.**
+- [ ] **P23 Medaillen-Vergabe** (DB) und Anzeige.
+- [ ] **P24 Rangliste je Stadt und Woche** (DB).
+- [ ] **P25 Kommentar-Abbau.** Datierte Geschichte aus dem Code in die Doku.
