@@ -5,6 +5,7 @@ import 'package:fact_app/features/discovery/presentation/map_camera_intents.dart
 import 'package:fact_app/map/application/map_host_providers.dart';
 import 'package:fact_app/map/domain/map_camera.dart';
 import 'package:fact_app/map/domain/map_position.dart';
+import 'package:fact_app/map/domain/map_viewport.dart';
 import 'package:fact_app/map/presentation/map_camera_driver.dart';
 import 'package:fact_app/map/presentation/map_camera_host.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -307,6 +308,78 @@ void main() {
       });
     },
   );
+
+  group('Weg zeigen (P27b, screen-map.jsx:4752-4785)', () {
+    const MapViewport phone = MapViewport(
+      widthInScreenPixels: 400,
+      heightInScreenPixels: 900,
+    );
+
+    test('fährt in 700 ms in die Übersicht und stellt die Kamera frei', () {
+      bind();
+      expect(host.followsUser, isTrue, reason: 'Vorbedingung');
+
+      host.submitIntent(
+        wayOverviewIntent(
+          user: munich,
+          target: northOf(munich, 1200),
+          viewport: phone,
+          currentPitch: 58,
+        ),
+      );
+
+      final DriverCall call = driver.calls.single;
+      expect(call.duration, wayOverviewDuration);
+      expect(call.target.pitch, wayOverviewMaxPitch);
+      expect(call.target.zoom, lessThanOrEqualTo(wayOverviewMaxZoom));
+      expect(host.debugCameraFree, isTrue);
+      expect(host.followsUser, isFalse);
+    });
+
+    test('der nächste GPS-Fix zieht die Übersicht nicht zurück', () {
+      // **Der Grund für `freesCamera`.** Eine Einmal-Absicht stellte die
+      // Kamera bis P27b nie frei, und das GPS-Folgen fuhr nach 900 ms zurück
+      // auf den Nutzer: die Übersicht wäre ein Aufblitzen gewesen.
+      bind();
+      host.submitIntent(
+        wayOverviewIntent(
+          user: munich,
+          target: northOf(munich, 1200),
+          viewport: phone,
+          currentPitch: 58,
+        ),
+      );
+      // Die Fahrt ist vorbei, die Mindestpause auch.
+      clock.advance(const Duration(seconds: 2));
+      host.handleCameraIdle();
+
+      host.submitIntent(userPositionFollowIntent(northOf(munich, 40)));
+
+      expect(driver.calls, hasLength(1));
+      expect(lastSuppression(), 'cameraFree');
+    });
+
+    test('„zurück zu mir“ holt das Folgen zurück', () {
+      bind();
+      host.submitIntent(
+        wayOverviewIntent(
+          user: munich,
+          target: northOf(munich, 1200),
+          viewport: phone,
+          currentPitch: 58,
+        ),
+      );
+      clock.advance(const Duration(seconds: 2));
+      host.handleCameraIdle();
+
+      host.submitIntent(
+        recenterIntent(target: munich, currentZoom: 14, zoomBeforeOverview: 15),
+      );
+
+      expect(host.debugCameraFree, isFalse);
+      expect(driver.calls.last.target.zoom, 15);
+    });
+  });
 
   group('Kompass, kurzer Druck', () {
     test('zentriert neu und löst das Einrasten', () {

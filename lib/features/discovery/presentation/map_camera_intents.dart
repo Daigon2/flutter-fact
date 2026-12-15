@@ -2,7 +2,8 @@
 ///
 /// Sechs Anlässe, keine Zeile Oberfläche: Sky-Fall, GPS-Folgen, Neuzentrieren,
 /// der harte Reset, seit Schritt 15 Block 3 der Tipp auf eine Gruppe, und seit
-/// Schritt 14 Teil 2 das Folgen der Kompass-Blickrichtung. Jede Funktion
+/// Schritt 14 Teil 2 das Folgen der Kompass-Blickrichtung. Seit P27b kommt
+/// die Übersicht von „Weg zeigen“ dazu ([wayOverviewIntent]). Jede Funktion
 /// nimmt entgegen, was sie wissen muss, und gibt eine Absicht zurück. Ob sie
 /// ausgeführt wird, entscheidet der Karten-Host mit `decideMapCameraIntent`.
 ///
@@ -211,9 +212,13 @@ MapCameraFollow compassBearingFollowIntent({required double bearing}) =>
 
 /// Was das Neuzentrieren an der Kamera ändert, `screen-map.jsx:4717-4734`.
 ///
-/// Immer der Heimatzoom und Norden oben. Früher galt `max(zoom, 15)` ohne
-/// Richtung. [currentZoom] bleibt im Vertrag, weil die Übersicht von „Weg
-/// zeigen“ (P27) den Zoom davor zurückholt.
+/// Der Heimatzoom und Norden oben. Früher galt `max(zoom, 15)` ohne
+/// Richtung. [currentZoom] bleibt im Vertrag, aus der Zeit vor P26a.
+///
+/// **Die eine Ausnahme ist [zoomBeforeOverview]** (P27b): wer aus der
+/// Übersicht von „Weg zeigen“ zurückkehrt, landet auf dem Zoom von vorher,
+/// `zoomBeforeOverviewRef` in `screen-map.jsx:4724-4725`. Ohne ihn der
+/// Heimatzoom.
 ///
 /// Eigene Funktion, weil zwei Absichten sie teilen: die Stadt-Pille
 /// ([recenterIntent]) und der kurze Druck auf den Kompass
@@ -222,7 +227,12 @@ MapCameraFollow compassBearingFollowIntent({required double bearing}) =>
 MapCameraChange recenterChange({
   required MapPosition target,
   required double currentZoom,
-}) => MapCameraChange(center: target, zoom: mapHomeZoom, bearing: 0);
+  double? zoomBeforeOverview,
+}) => MapCameraChange(
+  center: target,
+  zoom: zoomBeforeOverview ?? mapHomeZoom,
+  bearing: 0,
+);
 
 /// Neuzentrieren, ausgelöst von der Stadt-Pille (`screen-map.jsx:3106`).
 ///
@@ -243,8 +253,13 @@ MapCameraChange recenterChange({
 MapCameraOneShot recenterIntent({
   required MapPosition target,
   required double currentZoom,
+  double? zoomBeforeOverview,
 }) => MapCameraOneShot(
-  change: recenterChange(target: target, currentZoom: currentZoom),
+  change: recenterChange(
+    target: target,
+    currentZoom: currentZoom,
+    zoomBeforeOverview: zoomBeforeOverview,
+  ),
   motion: const MapCameraAnimated(recenterDuration),
   origin: MapCameraIntentOrigin.discovery,
   resumesFollow: true,
@@ -377,3 +392,126 @@ MapCameraOneShot groupExpandIntent({
   motion: const MapCameraAnimated(groupExpandDuration),
   origin: MapCameraIntentOrigin.discovery,
 );
+
+/// Ab welcher Entfernung „Weg zeigen“ die Kamera bewegt, in Metern.
+///
+/// `screen-map.jsx:4774-4776`: „Nahe Ziele (bis 250 m) nie anfliegen: die
+/// Punkte führen hin, der Blick bleibt.“ Bis einschließlich 250 m bleibt die
+/// Kamera, wo sie ist.
+const double wayOverviewMinDistanceMeters = 250;
+
+/// Ob „Weg zeigen“ bei [distanceInMeters] die Kamera in die Übersicht fährt.
+///
+/// **Nur die Entfernung, nicht die zweite Bedingung der Quelle.** Dort fährt
+/// die Kamera außerdem nur, wenn das Ziel nicht frei im Bild steht
+/// (`:4767-4772`). In P27b öffnet die Karte aber nur ein Tipp auf den Ballon,
+/// das Ziel steht also praktisch immer im Bild, und mit dieser Bedingung
+/// täte „Weg zeigen“ ohne die Linie aus P27d sichtbar nichts. Sie gehört zu
+/// P27c, wo die Karte den nächsten Fakt auch ungefragt zeigt.
+bool wayOverviewMovesCameraAt(double distanceInMeters) =>
+    distanceInMeters > wayOverviewMinDistanceMeters;
+
+/// Wie lange die Fahrt in die Übersicht dauert, `mapFitOverview(…, 700)`
+/// (`screen-map.jsx:4779`).
+const Duration wayOverviewDuration = Duration(milliseconds: 700);
+
+/// Höchster Zoom der Übersicht, `maxZoom: 17.5` (`screen-map.jsx:2620`).
+const double wayOverviewMaxZoom = 17.5;
+
+/// Höchste Neigung der Übersicht, `MAP_OVERVIEW_MAX_PITCH`
+/// (`screen-map.jsx:2621`).
+const double wayOverviewMaxPitch = 25;
+
+/// Die Ränder der Übersicht in Stilpixeln, `screen-map.jsx:2620`: oben
+/// Kopfzeile und Knöpfe, unten die Karte zum Ballon und die Tab-Leiste.
+const double wayOverviewPaddingTop = 290;
+
+/// Siehe [wayOverviewPaddingTop].
+const double wayOverviewPaddingBottom = 250;
+
+/// Siehe [wayOverviewPaddingTop], links und rechts gleich.
+const double wayOverviewPaddingSide = 70;
+
+/// Die Übersicht von „Weg zeigen“, `mapFitOverview` in
+/// `screen-map.jsx:2610-2622`: Nutzer und Ziel zusammen ins Bild.
+///
+/// ## `fitBounds` nachgebaut
+///
+/// `maplibre_gl 0.26.2` kann `newLatLngBounds`, setzt dabei aber Neigung und
+/// Blickrichtung auf 0, dieselbe Lücke wie bei [groupExpandIntent]. Die Quelle
+/// behält die Blickrichtung ausdrücklich („fitBounds würde sonst nach Norden
+/// drehen“) und deckelt die Neigung auf 25. Gerechnet wird deshalb selbst:
+///
+/// * **Zoom** mit [rectFitZoom] auf die Fläche **ohne** die Ränder, also
+///   Breite minus 140 und Höhe minus 540, höchstens [wayOverviewMaxZoom].
+/// * **Mittelpunkt** so, dass die Mitte des Rechtecks in der Mitte der
+///   beschnittenen Fläche liegt. Oben 290 und unten 250 sind ungleich, die
+///   Mitte der Fläche liegt also 20 Pixel unter der Bildmitte; die Kamera
+///   sieht deshalb um 20 Pixel (beim errechneten Zoom) nördlich der Mitte des
+///   Rechtecks hin. Gerechnet ohne Neigung, wie [rectFitZoom] auch; bei
+///   höchstens 25° bleibt der Fehler klein.
+/// * **Neigung** `min(jetzt, 25)`, **Blickrichtung** unverändert.
+///
+/// **Ein Bildschirm, der kleiner ist als die Ränder** (Höhe unter 540, etwa
+/// quer gehalten), bekommt in dieser Richtung die ganze Fläche und keine
+/// Verschiebung. MapLibre GL JS bricht `fitBounds` dann mit einer Warnung ab;
+/// eine Übersicht mit zu knappem Rand ist hier die nützlichere Antwort als
+/// ein Knopf, der nichts tut.
+///
+/// **[MapCameraIntent.freesCamera]**, damit der nächste GPS-Fix die Übersicht
+/// nicht zurückzieht; erst „zurück zu mir“ ([recenterIntent]) holt das
+/// Folgen zurück.
+MapCameraOneShot wayOverviewIntent({
+  required MapPosition user,
+  required MapPosition target,
+  required MapViewport viewport,
+  required double currentPitch,
+}) {
+  final MapPositionRect rect = MapPositionRect.enclosingOrNull(<MapPosition>[
+    user,
+    target,
+  ])!;
+  final double paddedWidth =
+      viewport.widthInScreenPixels - 2 * wayOverviewPaddingSide;
+  final double paddedHeight =
+      viewport.heightInScreenPixels -
+      wayOverviewPaddingTop -
+      wayOverviewPaddingBottom;
+  final bool heightFits = paddedHeight > 0;
+  final double zoom = rectFitZoom(
+    rect: rect,
+    viewport: MapViewport(
+      widthInScreenPixels: paddedWidth > 0
+          ? paddedWidth
+          : viewport.widthInScreenPixels,
+      heightInScreenPixels: heightFits
+          ? paddedHeight
+          : viewport.heightInScreenPixels,
+    ),
+    maxZoom: wayOverviewMaxZoom,
+  );
+  final MapPosition middle = rect.center;
+  // Stilpixel nach Breitengrad: eine Welt von 512 · 2^zoom Pixeln umfasst
+  // 360 Längengrad; in Nord-Süd-Richtung schrumpft ein Grad mit dem Kosinus
+  // der Breite. Dieselbe Kachelgröße wie in [rectFitZoom].
+  final double shiftInPixels = heightFits
+      ? (wayOverviewPaddingTop - wayOverviewPaddingBottom) / 2
+      : 0;
+  final double degreesPerPixel =
+      360 *
+      math.cos(middle.latitude * math.pi / 180) /
+      (512 * math.pow(2, zoom));
+  return MapCameraOneShot(
+    change: MapCameraChange(
+      center: MapPosition(
+        latitude: middle.latitude + shiftInPixels * degreesPerPixel,
+        longitude: middle.longitude,
+      ),
+      zoom: zoom,
+      pitch: math.min(currentPitch, wayOverviewMaxPitch),
+    ),
+    motion: const MapCameraAnimated(wayOverviewDuration),
+    origin: MapCameraIntentOrigin.discovery,
+    freesCamera: true,
+  );
+}

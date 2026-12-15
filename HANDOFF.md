@@ -16,14 +16,13 @@ steht in den Dokumenten der Tabelle.
 
 ## Stand
 
-**Zuletzt aktualisiert:** 15.12.2026 spätabends, nach P08.
+**Zuletzt aktualisiert:** 15.12.2026 nachts, nach P27a.
 
 - **35 von 50 Schritten** stehen auf `[x]`: 1 bis 22, 25 bis 27, 31, 33 bis 37,
   39 und 45 bis 47. Davon sind **20, 22 und 31 nur lokal fertig.**
-- **Sammeln schreibt seit P08 auf den Server** (`collect_fact`, angemeldet).
-  Merken und Münzstand leben noch im Gerät, das ist P09. „Server zuerst" (E1)
-  gilt weiter: erst die vorhandenen Funktionen an Dairens RPCs, dann neue
-  Bildschirme.
+- **Sammeln, Münzen, Level und Sammlung kommen vom Server** (P07 bis P09b).
+- **E9: die PWA vom 25.10.2026 ist der Zielstand.** Ihre Oktober-Änderungen
+  sind P26 bis P44; Kamera, Texte und Ballon-Tipp sind nachgezogen.
 - **Die Datenbank ist Dairens Schema** (ADR-011): zwölf Migrationen in
   `supabase/migrations/`, per md5 wortgleich mit dem Live-Projekt
   `ulnhwlynoecztcykbqtj`. Daten in `app` und `private`, `public` nur Views und
@@ -35,9 +34,10 @@ steht in den Dokumenten der Tabelle.
 ## Als Nächstes
 
 Die Reihenfolge steht in `docs/rebuild/queue.md` und wird nur dort gepflegt.
-Das oberste offene Paket ist dran. Stand 15.12.2026 spätabends: P01 bis P08
-erledigt, als Nächstes P09 (Merken, Münzen, Fortschritt vom Server, dabei der
-Abgleich der lokalen Sammlung mit `record_offline_collection`). Docker läuft;
+Das oberste offene Paket ist dran. Stand 15.12.2026 nachts: als Nächstes
+P27b (Knopf „Einsammeln“/„Weg zeigen“ im Ballon-Tipp), danach P27c und P29.
+Offene Fragen an Janek J1 bis J8 sind nach Empfehlung gebaut oder
+zurückgestellt, Wortlaut in `docs/rebuild/fragen.md`. Docker läuft;
 `npx supabase@2.116.0 db start` und `… test db` gehen lokal.
 
 Zwei Fragen an Dairen blockieren nichts, prägen aber den Ablauf (Wortlaut in
@@ -89,6 +89,13 @@ Die letzten fünf Einträge, neueste zuerst. Wer einen neuen einträgt, streicht
 den ältesten; die vollständigen Einträge bis zum 04.09.2026 stehen im Archiv
 `docs/protocol/2026-08-bis-12.md`, neuere werden dort angehängt.
 
+### 15.12.2026 nachts, die PWA ist weitergelaufen (P09 bis P27a)
+
+Münzen, Level und Sammlung kommen vom Server, jedes Konto hat seine eigene
+Liste. Dann der Abgleich mit der PWA vom Oktober (E9). **Überraschend:**
+der Textgenerator las zwei von neun Textdateien, 714 statt 2514 Texte, und
+den Hook des Ballon-Tipps hat kein einziger Fakt (J8).
+
 ### 15.12.2026, Sammeln bucht auf dem Server (P07, P08)
 
 Die Karte schickt jedes Sammeln eines Kontos an `collect_fact`, erst unter
@@ -139,11 +146,3 @@ Rolle `fact_runtime`, `public` als Vertrag) und es am 09.–12.12.2026 um
 Belohnungsarten, Daily, Rätselkatalog, Redaktionsentwürfe,
 Kontoeinstellungen und eigene Einreichungen erweitert. ADR-010 war
 damit gegenstandslos, bevor es angenommen wurde.
-
-### 04.09.2026, Schritt 18: die Karte zeigt, wo man ist
-
-3D-Tourist aus Three.js im durchsichtigen WebView, geografisch verankert, mit
-Pulsring. **Überraschend:** es gab vorher gar keinen eigenen Standort auf der
-Karte. Der Pulsring lief endlos und ließ 88 Tests in `pumpAndSettle` hängen;
-er läuft jetzt nur, solange der Marker sichtbar ist. Eine Byte-Größe im
-Assettest scheiterte in CI an CRLF gegen LF.

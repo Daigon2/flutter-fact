@@ -111,7 +111,11 @@ sealed class MapCameraIntent {
     required this.motion,
     required this.origin,
     this.resumesFollow = false,
-  });
+    this.freesCamera = false,
+  }) : assert(
+         !(resumesFollow && freesCamera),
+         'Eine Absicht kann das Folgen nicht zugleich zurückholen und beenden.',
+       );
 
   /// Ob diese Absicht die freie Kamera beendet und das Folgen zurückholt.
   ///
@@ -120,6 +124,21 @@ sealed class MapCameraIntent {
   /// gestellt hat. Nur „zurück zu mir“ tut das; jede andere Absicht lässt
   /// den Modus stehen (P26b).
   final bool resumesFollow;
+
+  /// Ob diese Absicht die Kamera freistellt, sobald sie ausgeführt wird.
+  ///
+  /// Das Gegenstück zu [resumesFollow], seit P27b. Bis dahin stellte nur das
+  /// Verschieben mit dem Finger die Kamera frei, und eine Absicht des
+  /// Programms tat es nie. „Weg zeigen“ braucht genau das: die Übersicht
+  /// (`mapStartOverview`, `screen-map.jsx:4752-4785`) setzt den Modus auf
+  /// `overview`, und in dem folgt die Kamera dem GPS nicht. Ohne dieses Feld
+  /// zöge der nächste Fix die Karte nach 800 ms zurück auf den Nutzer, und die
+  /// Übersicht wäre ein Aufblitzen.
+  ///
+  /// Der Host unterscheidet `overview` nicht von `free`: beide halten das
+  /// Folgen an, und beide beendet erst „zurück zu mir“. Beides zugleich zu
+  /// setzen ist ein Widerspruch und scheitert an der Zusicherung.
+  final bool freesCamera;
 
   /// Was sich ändern soll.
   final MapCameraChange change;
@@ -210,6 +229,7 @@ final class MapCameraOneShot extends MapCameraIntent {
     required super.origin,
     this.yieldsToRunningAnimation = false,
     super.resumesFollow,
+    super.freesCamera,
   });
 
   /// Ob diese Absicht einer laufenden Animation weicht.

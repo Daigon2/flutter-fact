@@ -3,19 +3,25 @@ import 'package:fact_app/features/discovery/presentation/fact_teaser_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-/// Die Mini-Vorschau als reines Widget, ohne Provider.
+/// Die Karte zum angetippten Ballon als reines Widget, ohne Provider.
 ///
-/// Was aus einem Tipp überhaupt eine Vorschau macht, prüft
-/// `fact_collect_overlay_test.dart`. Hier stehen die Maße, die Texte und die
-/// eine Produktregel: **nichts ist anklickbar außer dem Schließen.**
+/// Seit P27b (15.12.2026) im Aussehen von `NextFactBadge`
+/// (`screen-map.jsx:2000-2054`, `tone='orange'`). Was aus einem Tipp
+/// überhaupt eine Karte macht und was ihre Handlung auslöst, prüft
+/// `fact_collect_overlay_test.dart`. Hier stehen Aufbau, Texte und die
+/// beiden Tippflächen.
 void main() {
-  Future<List<int>> pumpCard(
+  /// Was die Rückrufe der Karte gemeldet haben.
+  final List<String> calls = <String>[];
+
+  setUp(calls.clear);
+
+  Future<void> pumpCard(
     WidgetTester tester, {
-    String title = 'Alter Peter',
-    String distanceLine = '🔒 320 m entfernt',
-    String hint = 'Hingehen zum Einsammeln',
+    String line = 'Was hier passiert ist, erfährst du erst vor Ort.',
+    String cta = '320 m · Weg zeigen',
+    int coins = 50,
   }) async {
-    final List<int> closes = <int>[];
     await tester.pumpWidget(
       MaterialApp(
         home: Stack(
@@ -24,13 +30,16 @@ void main() {
             Positioned(
               left: FactTeaserCard.horizontalInset,
               right: FactTeaserCard.horizontalInset,
-              bottom: FactTeaserCard.bottomOffset,
+              bottom: FactTeaserCard.bottomOffsetFor(0),
               child: FactTeaserCard(
                 style: factCategoryStylesByKey['hist']!,
-                title: title,
-                distanceLine: distanceLine,
-                hint: hint,
-                onClose: () => closes.add(1),
+                categoryName: 'Historisch',
+                coins: coins,
+                line: line,
+                cta: cta,
+                collapseLabel: 'Karte einklappen',
+                onOpen: () => calls.add('open'),
+                onCollapse: () => calls.add('collapse'),
               ),
             ),
           ],
@@ -40,7 +49,6 @@ void main() {
     // Über die Einblendung hinweg, sonst steht die Karte auf Deckkraft 0 und
     // ein Tipp ginge daneben.
     await tester.pump(FactTeaserCard.fadeIn);
-    return closes;
   }
 
   group('Die Entfernung', () {
@@ -67,38 +75,82 @@ void main() {
     });
   });
 
-  group('Was auf der Karte steht', () {
-    testWidgets('Zeichen, Entfernungszeile, Titel und Hinweis', (tester) async {
+  group('Was auf der Karte steht, `NextFactBadge`', () {
+    testWidgets('Kopfzeile: Zeichen und Kategorie in Großbuchstaben, rechts '
+        'die Münzen', (tester) async {
       await pumpCard(tester);
 
       // Das Zeichen kommt aus der Kategorietabelle und steht hier nicht als
       // abgeschriebene Zeichenkette: sonst prüfte der Test die Tabelle gegen
-      // sich selbst.
-      expect(find.text(factCategoryStylesByKey['hist']!.emoji), findsOneWidget);
-      // `textTransform: 'uppercase'` am Element, `:3887`.
-      expect(find.text('🔒 320 M ENTFERNT'), findsOneWidget);
-      expect(find.text('Alter Peter'), findsOneWidget);
-      expect(find.text('Hingehen zum Einsammeln'), findsOneWidget);
-      expect(find.text('×'), findsOneWidget);
+      // sich selbst. `textTransform: 'uppercase'` am Element (`:2018`).
+      final String emoji = factCategoryStylesByKey['hist']!.emoji;
+      expect(find.text('$emoji HISTORISCH'), findsOneWidget);
+      // `{points} 🪙` (`:2023`), die Zahl kommt herein.
+      expect(find.text('50 🪙'), findsOneWidget);
     });
 
-    testWidgets('der Titel wird abgeschnitten und bricht nicht um', (
+    testWidgets('die Münzzahl ist die übergebene und keine feste', (
       tester,
     ) async {
-      // `whiteSpace:'nowrap', overflow:'hidden', textOverflow:'ellipsis'`,
-      // `:3890`. Ohne das wächst die Karte mit einem langen Titel in die Höhe
-      // und schiebt sich über die Tab-Leiste.
+      await pumpCard(tester, coins: 12);
+
+      expect(find.text('12 🪙'), findsOneWidget);
+      expect(find.text('50 🪙'), findsNothing);
+    });
+
+    testWidgets('kein „ד mehr, stattdessen der Pfeil zum Einklappen', (
+      tester,
+    ) async {
+      final SemanticsHandle handle = tester.ensureSemantics();
+      await pumpCard(tester);
+
+      expect(find.text('×'), findsNothing);
+      expect(find.bySemanticsLabel('Karte einklappen'), findsOneWidget);
+      handle.dispose();
+    });
+
+    testWidgets('Ballonkopf 40 × 40 mit dem Zeichen der Kategorie', (
+      tester,
+    ) async {
+      await pumpCard(tester);
+
+      // Das Zeichen steht zweimal: in der Kopfzeile als Teil des Labels und
+      // allein im Ballonkopf.
+      final Finder head = find.byKey(FactTeaserCard.balloonHeadKey);
+      expect(tester.getSize(head), const Size(40, 40));
+      expect(
+        find.descendant(
+          of: head,
+          matching: find.text(factCategoryStylesByKey['hist']!.emoji),
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('die Handlung steht in Großbuchstaben in der Pille', (
+      tester,
+    ) async {
+      await pumpCard(tester);
+
+      expect(find.text('320 M · WEG ZEIGEN'), findsOneWidget);
+    });
+
+    testWidgets('die Zeile hat höchstens zwei Zeilen und endet mit …', (
+      tester,
+    ) async {
+      // `WebkitLineClamp: 2` (`:2045`). Begrenzt, sonst wächst die Karte in
+      // die Höhe und schiebt sich über die Tab-Leiste.
       await pumpCard(
         tester,
-        title:
-            'Ein sehr langer Fakt-Titel, der auf keinen Fall in eine Zeile '
-            'passt und deshalb abgeschnitten werden muss',
+        line:
+            'Ein sehr langer Anreißer, der auf keinen Fall in eine Zeile '
+            'passt und deshalb nach zwei Zeilen abgeschnitten werden muss, '
+            'weil sonst die Karte wächst',
       );
 
-      final Text title = tester.widget<Text>(find.textContaining('sehr lang'));
-      expect(title.maxLines, 1);
-      expect(title.softWrap, isFalse);
-      expect(title.overflow, TextOverflow.ellipsis);
+      final Text line = tester.widget<Text>(find.textContaining('sehr lang'));
+      expect(line.maxLines, 2);
+      expect(line.overflow, TextOverflow.ellipsis);
       expect(tester.takeException(), isNull);
     });
 
@@ -112,61 +164,70 @@ void main() {
       tester.platformDispatcher.textScaleFactorTestValue = 2;
       addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
 
-      await pumpCard(tester);
+      await pumpCard(
+        tester,
+        cta: '1.2 km · Weg zeigen',
+        line:
+            'Was hier passiert ist, erfährst du erst vor Ort, und zwar '
+            'ausführlich.',
+      );
 
       expect(tester.takeException(), isNull);
     });
   });
 
-  group('Die Produktregel: nur das Schließen ist anklickbar', () {
-    testWidgets('das × schließt', (tester) async {
-      final List<int> closes = await pumpCard(tester);
-
-      await tester.tap(find.text('×'));
-      await tester.pump();
-
-      expect(closes, hasLength(1));
-    });
-
-    testWidgets('auch die Fläche neben dem × schließt', (tester) async {
-      // **`HitTestBehavior.opaque`**, eine bezahlte Lehre aus der Jagd-Pille:
-      // ohne sie reagiert nur das Zeichen selbst und nicht die 32 Pixel
-      // Fläche, obwohl in der Quelle das ganze `div` klickbar ist.
-      final List<int> closes = await pumpCard(tester);
-
-      final Rect box = tester.getRect(
-        find.ancestor(
-          of: find.text('×'),
-          matching: find.byType(GestureDetector),
-        ),
-      );
-      await tester.tapAt(Offset(box.left + 2, box.top + 2));
-      await tester.pump();
-
-      expect(closes, hasLength(1));
-    });
-
-    testWidgets('ein Tipp auf den Titel schließt nichts und öffnet nichts', (
+  group('Die Tippflächen', () {
+    testWidgets('ein Tipp irgendwo auf die Karte ist die Handlung', (
       tester,
     ) async {
-      // Der Kommentar der Quelle, `:3882-3885`: „KEIN onClick mehr. Die
-      // Vorschau IST das Erlebnis fuer entfernte Fakten; der Detail-Screen
-      // darf nur vor Ort geoeffnet werden, sonst kann man die Stadt vom Sofa
-      // aus durchlesen."
-      final List<int> closes = await pumpCard(tester);
+      // `onClick={onOpen}` am äußeren `div` (`:2010`): **die ganze Karte**
+      // ist die Tippfläche, auch die Zeile und die Kopfzeile.
+      await pumpCard(tester);
 
-      await tester.tap(find.text('Alter Peter'), warnIfMissed: false);
+      await tester.tap(find.textContaining('erfährst du'));
+      await tester.pump();
+      await tester.tap(find.textContaining('HISTORISCH'));
+      await tester.pump();
+      await tester.tap(find.text('320 M · WEG ZEIGEN'));
       await tester.pump();
 
-      expect(closes, isEmpty);
-      expect(find.byType(FactTeaserCard), findsOneWidget);
+      expect(calls, <String>['open', 'open', 'open']);
     });
 
-    testWidgets('es gibt genau einen Gesten-Empfänger in der Karte', (
+    testWidgets('der Pfeil klappt ein und löst die Handlung nicht aus', (
       tester,
     ) async {
-      // Die Gegenprobe zur Regel: ein zweiter wäre der Einstieg in die Akte,
-      // den es hier nicht geben darf.
+      // `e.stopPropagation()` am Knopf (`:2028`).
+      await pumpCard(tester);
+
+      await tester.tap(find.byKey(FactTeaserCard.collapseTargetKey));
+      await tester.pump();
+
+      expect(calls, <String>['collapse']);
+    });
+
+    testWidgets('die Fläche des Pfeils ist 44 × 44 und reicht über den '
+        'Pfeil hinaus', (tester) async {
+      // `width:44, height:44` mit negativem Rand (`:2030`): die Tippfläche
+      // ragt unsichtbar über den Rand der Kopfzeile.
+      await pumpCard(tester);
+
+      final Finder target = find.byKey(FactTeaserCard.collapseTargetKey);
+      expect(tester.getSize(target), const Size(44, 44));
+      final Rect box = tester.getRect(target);
+      await tester.tapAt(Offset(box.left + 3, box.bottom - 3));
+      await tester.pump();
+
+      expect(calls, <String>['collapse']);
+    });
+
+    testWidgets('es gibt genau zwei Gesten-Empfänger: Karte und Pfeil', (
+      tester,
+    ) async {
+      // **Die Vor-Ort-Regel lebt weiter.** Die Karte öffnet nie das
+      // Fakt-Blatt; ihre Handlung zeigt den Weg oder sammelt. Ein dritter
+      // Empfänger wäre der naheliegende Einstieg in die Akte, und den darf
+      // es hier nicht geben.
       await pumpCard(tester);
 
       expect(
@@ -174,7 +235,7 @@ void main() {
           of: find.byType(FactTeaserCard),
           matching: find.byType(GestureDetector),
         ),
-        findsOneWidget,
+        findsNWidgets(2),
       );
     });
   });

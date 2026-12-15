@@ -14,6 +14,7 @@ import 'package:fact_app/features/discovery/presentation/fact_collect_overlay.da
 import 'package:fact_app/features/discovery/presentation/fact_overlay.dart';
 import 'package:fact_app/features/discovery/presentation/fact_proximity.dart';
 import 'package:fact_app/features/discovery/presentation/fact_teaser_card.dart';
+import 'package:fact_app/features/discovery/presentation/map_camera_intents.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/fact_overlay_providers.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/user_location_providers.dart';
 import 'package:fact_app/features/facts/application/collected_facts_providers.dart';
@@ -300,7 +301,8 @@ void main() {
       // „nichts" nicht von „etwas anderes"; daran ist in diesem Projekt schon
       // ein Test blind gewesen (Muster 25).
       expect(find.byType(FactTeaserCard), findsOneWidget);
-      expect(find.text('Alter Peter'), findsOneWidget);
+      // P27a: der Titel bleibt bis vor Ort geheim.
+      expect(find.text('Alter Peter'), findsNothing);
       expect(opened, isEmpty);
       expect(find.byType(FactCollectBurst), findsNothing);
     });
@@ -324,24 +326,6 @@ void main() {
       expect(opened, isEmpty);
       expect(find.byType(FactCollectBurst), findsNothing);
       expect(find.byType(FactTeaserCard), findsOneWidget);
-    });
-
-    testWidgets('ohne Ortung zeigt die Vorschau keine Entfernung, sondern '
-        'die eigene Zeile', (tester) async {
-      final ProviderContainer container = newContainer(
-        points: <MapOverlayPoint>[pointAt('7', 0)],
-        facts: <Fact>[factWith(7, 'Alter Peter')],
-      );
-      await pumpOverlay(tester, container: container);
-
-      await tap(tester, tapOn('7', 0));
-
-      // `screen-map.jsx:3856-3858`, über die Ergänzungs-Map.
-      final String expected = AppStrings.of(
-        AppLanguage.de,
-      ).text('map.teaser.locationUnknown').toUpperCase();
-      expect(find.text(expected), findsOneWidget);
-      expect(find.textContaining('0 m'), findsNothing);
     });
 
     testWidgets('ein Tipp auf eine fremde Überlagerung geht diesen '
@@ -422,51 +406,86 @@ void main() {
     });
   });
 
-  group('Die Vorschau', () {
-    testWidgets('zeigt Entfernung, Titel und den Hinweis', (tester) async {
+  group('Die Karte zum Ballon (P27b, NextFactBadge)', () {
+    final AppStrings de = AppStrings.of(AppLanguage.de);
+
+    testWidgets('fern: Kategorie, Münzen, Anreißer und die Entfernung in der '
+        'Handlung', (tester) async {
       final ProviderContainer container = newContainer(
         points: <MapOverlayPoint>[pointAt('7', 320)],
         facts: <Fact>[factWith(7, 'Alter Peter')],
+      );
+      await pumpOverlay(tester, container: container, coinAmount: 50);
+      await locateUser(tester);
+
+      await tap(tester, tapOn('7', 320));
+
+      final String emoji = factCategoryStylesByKey['hist']!.emoji;
+      expect(
+        find.text('$emoji ${de.text('cat.hist').toUpperCase()}'),
+        findsOneWidget,
+      );
+      // Die Zahl kommt vom Aufrufer, `MapPage.collectCoinAmount`.
+      expect(find.text('50 🪙'), findsOneWidget);
+      // P27a: der Titel bleibt geheim, bis man vor Ort ist. Die PWA zeigt
+      // den Hook des Fakts, und weil keiner einen hat, den festen Satz
+      // `map.teaser.fallback` (`screen-map.jsx:5947-5952`, J8).
+      expect(find.text('Alter Peter'), findsNothing);
+      expect(find.text(de.text('map.teaser.fallback')), findsOneWidget);
+      expect(
+        find.text('320 M · ${de.text('tour.cta.showWay').toUpperCase()}'),
+        findsOneWidget,
+      );
+      // Die alte Entfernungszeile und der alte Hinweis sind weg.
+      expect(find.textContaining(de.text('map.away')), findsNothing);
+      expect(find.text(de.text('map.walkToCollect')), findsNothing);
+    });
+
+    testWidgets('ohne Ortung: „Weg zeigen“ ohne Zahl', (tester) async {
+      // `d != null ? formatDist(d) + ' · ' + verb : verb` (`:4982`). Die
+      // eigene Zeile „Standort unbekannt“ der alten Vorschau gibt es nicht
+      // mehr.
+      final ProviderContainer container = newContainer(
+        points: <MapOverlayPoint>[pointAt('7', 0)],
+        facts: <Fact>[factWith(7, 'Alter Peter')],
+      );
+      await pumpOverlay(tester, container: container);
+
+      await tap(tester, tapOn('7', 0));
+
+      expect(
+        find.text(de.text('tour.cta.showWay').toUpperCase()),
+        findsOneWidget,
+      );
+      expect(find.text(de.text('map.teaser.fallback')), findsOneWidget);
+      expect(find.textContaining('0 m'), findsNothing);
+    });
+
+    testWidgets('auf Englisch steht alles auf Englisch', (tester) async {
+      final ProviderContainer container = newContainer(
+        points: <MapOverlayPoint>[pointAt('7', 320)],
+        facts: <Fact>[factWith(7, 'Alter Peter')],
+        language: AppLanguage.en,
       );
       await pumpOverlay(tester, container: container);
       await locateUser(tester);
 
       await tap(tester, tapOn('7', 320));
 
-      final AppStrings strings = AppStrings.of(AppLanguage.de);
+      final AppStrings en = AppStrings.of(AppLanguage.en);
       expect(
-        find.text('🔒 320 M ${strings.text('map.away').toUpperCase()}'),
+        find.textContaining(en.text('cat.hist').toUpperCase()),
         findsOneWidget,
       );
-      expect(find.text('Alter Peter'), findsOneWidget);
-      // E2: statt „Hingehen zum Einsammeln" der Rest bis zur Sammelzone,
-      // 320 m minus 50 m.
+      expect(find.text(en.text('map.teaser.fallback')), findsOneWidget);
       expect(
-        find.text(
-          strings.text(
-            'map.teaser.metersToCollect',
-            params: <String, String>{'meters': '270 m'},
-          ),
-        ),
+        find.text('320 M · ${en.text('tour.cta.showWay').toUpperCase()}'),
         findsOneWidget,
       );
-      expect(find.text(strings.text('map.walkToCollect')), findsNothing);
+      expect(find.text(de.text('map.teaser.fallback')), findsNothing);
     });
 
-    testWidgets('ohne Ortung bleibt der allgemeine Hinweis', (tester) async {
-      final ProviderContainer container = newContainer(
-        points: <MapOverlayPoint>[pointAt('7', 320)],
-        facts: <Fact>[factWith(7, 'Alter Peter')],
-      );
-      await pumpOverlay(tester, container: container);
-
-      await tap(tester, tapOn('7', 320));
-
-      final AppStrings strings = AppStrings.of(AppLanguage.de);
-      expect(find.text(strings.text('map.walkToCollect')), findsOneWidget);
-    });
-
-    testWidgets('nah dran, aber GPS zu ungenau: Hinweis statt Sammeln', (
+    testWidgets('nah dran, aber GPS zu ungenau: der Grund und „Einsammeln“', (
       tester,
     ) async {
       final ProviderContainer container = newContainer(
@@ -480,34 +499,57 @@ void main() {
 
       await tap(tester, tapOn('7', 20));
 
-      final AppStrings strings = AppStrings.of(AppLanguage.de);
       expect(collected, isEmpty);
-      expect(
-        find.text(strings.text('map.teaser.gpsTooInaccurate')),
-        findsOneWidget,
-      );
+      expect(find.text(de.text('map.teaser.gpsTooInaccurate')), findsOneWidget);
+      expect(find.text(de.text('map.nfb.collect')), findsOneWidget);
     });
 
-    testWidgets('der Schließen-Knopf nimmt sie weg', (tester) async {
+    testWidgets('„Einsammeln“ bei weiter ungenauem GPS sammelt nicht und '
+        'lässt die Karte stehen', (tester) async {
+      // `collect_fact` lehnte diese Messung ab. Ein Münzflug ohne Gutschrift
+      // wäre ein Versprechen, das der Server bricht (E2).
       final ProviderContainer container = newContainer(
-        points: <MapOverlayPoint>[pointAt('7', 320)],
+        points: <MapOverlayPoint>[pointAt('7', 20)],
         facts: <Fact>[factWith(7, 'Alter Peter')],
       );
       await pumpOverlay(tester, container: container);
-      await locateUser(tester);
-      await tap(tester, tapOn('7', 320));
+      await locateUser(tester, accuracy: 32);
+      await tap(tester, tapOn('7', 20));
 
-      await tester.tap(find.text('×'));
+      await tester.tap(find.text(de.text('map.nfb.collect')));
+      await tester.pump(const Duration(seconds: 2));
+
+      expect(collected, isEmpty);
+      expect(opened, isEmpty);
+      expect(host.submitted, isEmpty);
+      expect(find.byType(FactTeaserCard), findsOneWidget);
+    });
+
+    testWidgets('„Einsammeln“ sammelt, sobald die Ortung genau genug ist', (
+      tester,
+    ) async {
+      // Die Regel wird beim Tipp mit der jetzigen Ortung neu gefragt. 20 m
+      // liegen außerhalb der 18 m des automatischen Sammelns, sonst sammelte
+      // schon die genauere Ortung selbst und dieser Test prüfte die Handlung
+      // nicht.
+      final ProviderContainer container = newContainer(
+        points: <MapOverlayPoint>[pointAt('7', 20)],
+        facts: <Fact>[factWith(7, 'Alter Peter')],
+      );
+      await pumpOverlay(tester, container: container);
+      await locateUser(tester, accuracy: 32);
+      await tap(tester, tapOn('7', 20));
+      await locateUser(tester, accuracy: 10);
+      expect(collected, isEmpty, reason: 'Vorbedingung: kein Auto-Sammeln');
+
+      await tester.tap(find.text(de.text('map.nfb.collect')));
       await tester.pump();
 
+      expect(collected, <String>['7']);
       expect(find.byType(FactTeaserCard), findsNothing);
     });
 
-    testWidgets('ein Tipp auf den Titel öffnet nichts', (tester) async {
-      // **Das ist die Produktregel und keine Kosmetik.** Der Kommentar der
-      // Quelle sagt wörtlich „KEIN onClick mehr. Die Vorschau IST das
-      // Erlebnis fuer entfernte Fakten; der Detail-Screen darf nur vor Ort
-      // geoeffnet werden, sonst kann man die Stadt vom Sofa aus durchlesen."
+    testWidgets('der Pfeil klappt sie weg', (tester) async {
       final ProviderContainer container = newContainer(
         points: <MapOverlayPoint>[pointAt('7', 320)],
         facts: <Fact>[factWith(7, 'Alter Peter')],
@@ -516,42 +558,144 @@ void main() {
       await locateUser(tester);
       await tap(tester, tapOn('7', 320));
 
-      await tester.tap(find.text('Alter Peter'), warnIfMissed: false);
+      await tester.tap(find.byKey(FactTeaserCard.collapseTargetKey));
+      await tester.pump();
+
+      expect(find.byType(FactTeaserCard), findsNothing);
+      expect(host.submitted, isEmpty);
+    });
+
+    testWidgets('ein Tipp auf den Anreißer öffnet nie die Akte', (
+      tester,
+    ) async {
+      // **Das ist die Produktregel und keine Kosmetik.** Die ganze Karte ist
+      // seit P27b die Tippfläche, aber ihre Handlung zeigt den Weg. Der
+      // Detail-Screen darf nur vor Ort geöffnet werden, sonst kann man die
+      // Stadt vom Sofa aus durchlesen.
+      final ProviderContainer container = newContainer(
+        points: <MapOverlayPoint>[pointAt('7', 320)],
+        facts: <Fact>[factWith(7, 'Alter Peter')],
+      );
+      await pumpOverlay(tester, container: container);
+      await locateUser(tester);
+      await tap(tester, tapOn('7', 320));
+
+      await tester.tap(find.text(de.text('map.teaser.fallback')));
       await tester.pump(const Duration(seconds: 2));
 
       expect(opened, isEmpty);
       expect(collected, isEmpty);
       expect(find.byType(FactTeaserCard), findsOneWidget);
     });
+  });
 
-    testWidgets('auf Englisch steht die Zeile ohne Ortung auf Englisch', (
-      tester,
-    ) async {
+  group('Weg zeigen (P27b, screen-map.jsx:4752-4785)', () {
+    final AppStrings de = AppStrings.of(AppLanguage.de);
+    final String showWay = de.text('tour.cta.showWay').toUpperCase();
+    final String backToMe = de.text('map.cta.backToMe').toUpperCase();
+    const MapViewport phone = MapViewport(
+      widthInScreenPixels: 400,
+      heightInScreenPixels: 900,
+    );
+
+    /// Karte lebt, Nutzer geortet, Karte zum Ballon in [meters] offen.
+    Future<void> cardAt(WidgetTester tester, double meters) async {
+      host.viewport = phone;
       final ProviderContainer container = newContainer(
-        points: <MapOverlayPoint>[pointAt('7', 0)],
+        points: <MapOverlayPoint>[pointAt('7', meters)],
         facts: <Fact>[factWith(7, 'Alter Peter')],
-        language: AppLanguage.en,
       );
       await pumpOverlay(tester, container: container);
+      await mapComesAlive(tester, zoom: 16.2);
+      await locateUser(tester);
+      await tap(tester, tapOn('7', meters));
+    }
 
-      await tap(tester, tapOn('7', 0));
+    testWidgets('über 250 m: Übersicht aus Nutzer und Ziel, dann „Zurück zu '
+        'mir“', (tester) async {
+      await cardAt(tester, 1200);
 
-      expect(
-        find.text(
-          AppStrings.of(
-            AppLanguage.en,
-          ).text('map.teaser.locationUnknown').toUpperCase(),
-        ),
-        findsOneWidget,
+      await tester.tap(find.text('1.2 KM · $showWay'));
+      await tester.pump();
+
+      final MapCameraIntent intent = host.submitted.single;
+      final MapCameraOneShot expected = wayOverviewIntent(
+        user: user,
+        target: northOf(1200),
+        viewport: phone,
+        currentPitch: 58,
       );
-      expect(
-        find.text(
-          AppStrings.of(
-            AppLanguage.de,
-          ).text('map.teaser.locationUnknown').toUpperCase(),
-        ),
-        findsNothing,
+      expect(intent, isA<MapCameraOneShot>());
+      expect(intent.change, expected.change);
+      expect(intent.motion, expected.motion);
+      // Die Kamera bleibt in der Übersicht, das GPS zieht sie nicht zurück.
+      expect(intent.freesCamera, isTrue);
+      expect(find.text(backToMe), findsOneWidget);
+      expect(find.text('1.2 KM · $showWay'), findsNothing);
+      expect(opened, isEmpty);
+    });
+
+    testWidgets('„Zurück zu mir“ holt das Folgen und den Zoom von vorher '
+        'zurück', (tester) async {
+      await cardAt(tester, 1200);
+      await tester.tap(find.text('1.2 KM · $showWay'));
+      await tester.pump();
+
+      await tester.tap(find.text(backToMe));
+      await tester.pump();
+
+      expect(host.submitted, hasLength(2));
+      final MapCameraIntent back = host.submitted.last;
+      expect(back.resumesFollow, isTrue);
+      expect(back.change.center, user);
+      // `zoomBeforeOverviewRef` (`:4778`): der Zoom, auf dem die Karte vor
+      // der Übersicht stand, nicht der Heimatzoom.
+      expect(back.change.zoom, 16.2);
+      expect(find.text('1.2 KM · $showWay'), findsOneWidget);
+    });
+
+    testWidgets('wer vorher selbst verschoben hat, kehrt auf den Heimatzoom '
+        'zurück', (tester) async {
+      // Gemerkt wird nur aus dem Folgen (`if (camModeRef.current ===
+      // 'follow')`, `:4778`).
+      host.followsUser = false;
+      await cardAt(tester, 1200);
+      await tester.tap(find.text('1.2 KM · $showWay'));
+      await tester.pump();
+
+      await tester.tap(find.text(backToMe));
+      await tester.pump();
+
+      expect(host.submitted.last.change.zoom, mapHomeZoom);
+    });
+
+    testWidgets('bis 250 m bewegt sich die Kamera nicht', (tester) async {
+      // „Nahe Ziele (bis 250 m) nie anfliegen: die Punkte führen hin, der
+      // Blick bleibt“ (`:4774-4776`). Die Punkte kommen mit P27d.
+      await cardAt(tester, 200);
+
+      await tester.tap(find.text('200 M · $showWay'));
+      await tester.pump();
+
+      expect(host.submitted, isEmpty);
+      expect(find.text('200 M · $showWay'), findsOneWidget);
+      expect(find.text(backToMe), findsNothing);
+    });
+
+    testWidgets('ohne Ortung bewegt sich nichts', (tester) async {
+      host.viewport = phone;
+      final ProviderContainer container = newContainer(
+        points: <MapOverlayPoint>[pointAt('7', 1200)],
+        facts: <Fact>[factWith(7, 'Alter Peter')],
       );
+      await pumpOverlay(tester, container: container);
+      await mapComesAlive(tester);
+      await tap(tester, tapOn('7', 1200));
+
+      await tester.tap(find.text(showWay));
+      await tester.pump();
+
+      expect(host.submitted, isEmpty);
     });
   });
 
@@ -1218,8 +1362,16 @@ Future<void> _popSheet(WidgetTester tester) async {
 /// **Er muss ein Doppelgänger sein:** der echte bekommt seine Kamera erst aus
 /// `onMapCreated`, und das läuft ohne Plattformkanal nie.
 class _FakeCollectMapHost implements MapHost {
+  /// Ob die Kamera dem Nutzer folgt; ein Test stellt sie frei.
   @override
-  bool get followsUser => true;
+  bool followsUser = true;
+
+  /// Die Fläche der Karte; `null`, bis ein Test sie setzt.
+  @override
+  MapViewport? viewport;
+
+  /// Die abgegebenen Kameraabsichten, in der Reihenfolge des Eingangs.
+  final List<MapCameraIntent> submitted = <MapCameraIntent>[];
 
   final StreamController<MapCameraView> _cameras =
       StreamController<MapCameraView>.broadcast();
@@ -1245,16 +1397,13 @@ class _FakeCollectMapHost implements MapHost {
   Stream<MapCameraView> get cameraChanges => _cameras.stream;
 
   @override
-  MapViewport? get viewport => null;
-
-  @override
   Stream<MapOverlayGroupTap> get groupTaps => const Stream.empty();
 
   @override
   Stream<MapOverlayPointTap> get pointTaps => _pointTaps.stream;
 
   @override
-  void submitIntent(MapCameraIntent intent) {}
+  void submitIntent(MapCameraIntent intent) => submitted.add(intent);
 
   @override
   void registerOverlayImages(List<MapOverlayImage> images) {}
