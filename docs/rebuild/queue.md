@@ -67,10 +67,12 @@ Legende: `[ ]` offen, `[~]` in Arbeit, `[x]` fertig (PR offen oder gemergt),
   Zusicherungen aus dem Prüfbericht vom 15.12. (Rechte, `collect_fact`,
   Idempotenz, Lösungen privat, Rangliste, Benutzername, Daily, Redaktion).
   *Fertig, wenn* `supabase test db` lokal und in CI grün ist.
-- [ ] **P05 Spaltenvertrag.** Dart-Test, der die Spalten von `public.facts`
+- [x] **P05 Spaltenvertrag.** (Teil echte View-Fixtures: siehe P05b.) Dart-Test, der die Spalten von `public.facts`
   aus der letzten Migration liest und gegen die Schlüssel des Mappers prüft;
   Fixtures aus echten View-Zeilen statt PWA-Handbau.
   *Fertig, wenn* eine fehlende Spalte den Test rot macht.
+
+- [ ] **P05b Fixtures aus echten View-Zeilen.** Nach dem Docker-Neustart: `public.facts` und `get_fact_puzzles` aus dem lokalen Stack mit Seed als JSON erfassen, die echten Mapper dagegen testen; Werkzeug mit `--check`.
 
 ### Server zuerst (E1)
 
