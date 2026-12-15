@@ -248,9 +248,11 @@ void main() {
         // Hero.
         '+50 XP BEIM ERSTEN LOGIN',
         'Leg los.',
-        'Dein Konto ist kostenlos und deine Fakten bleiben für immer.',
+        // `signup.heroBody` und `username.label` tragen seit P37 den
+        // Oktober-Stand der PWA (`translations.jsx`).
+        'Mit Konto hast du deine Fakten auf jedem Gerät. Was du als Gast gesammelt hast, kommt mit.',
         // Username-Block.
-        'Username',
+        'Benutzername',
         'z.B. stadtfuchs_m',
         'Sichtbar in der Rangliste, 3 bis 24 Zeichen. Lässt sich später nicht ändern.',
         // Formular.
@@ -305,7 +307,7 @@ void main() {
         'CREATE ACCOUNT',
         '+50 XP ON FIRST LOGIN',
         'Get started.',
-        'Your account is free and your facts stay forever.',
+        'With an account your facts are on every device. Anything you collected as a guest comes along.',
         'e.g. cityfox_m',
         'Shown in the leaderboard, 3 to 24 characters. It can’t be changed later.',
         'Min. 6 characters',
@@ -736,8 +738,10 @@ void main() {
       await fillForm(tester, acceptTerms: false);
       await submit(tester);
 
+      // `signup.errAcceptTerms`, seit P37 ohne AGB: die PWA verlangt nur
+      // noch die Zustimmung zur Datenschutzerklärung.
       expect(
-        find.text('Bitte AGB und Datenschutz akzeptieren.'),
+        find.text('Bitte stimm der Datenschutzerklärung zu.'),
         findsOneWidget,
       );
       expect(auth.signUpCount, 0);
@@ -754,7 +758,7 @@ void main() {
       await submit(tester);
 
       expect(
-        find.text('Bitte AGB und Datenschutz akzeptieren.'),
+        find.text('Bitte stimm der Datenschutzerklärung zu.'),
         findsOneWidget,
       );
       expect(find.text('Pflichtfeld'), findsNothing);
@@ -824,7 +828,8 @@ void main() {
 
       expect(find.byType(AuthNoticeBox), findsOneWidget);
       expect(find.byType(AuthErrorBox), findsNothing);
-      expect(find.textContaining('Bitte E-Mail bestätigen'), findsOneWidget);
+      // `signup.confirmEmailHint`, Wortlaut seit P37.
+      expect(find.textContaining('Bestätige deine Adresse'), findsOneWidget);
       // Auf dem Formular geblieben, kein Routenwechsel, kein Merken.
       expect(find.byType(SignupPage), findsOneWidget);
       expect(find.byType(MapPage), findsNothing);

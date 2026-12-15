@@ -241,9 +241,22 @@ Map<String, _LanguageTable> _readTables(
   final translations = _readSourceFile(
     '${sourceDir.path}${separator}translations.jsx',
   );
-  final audio = _readSourceFile(
-    '${sourceDir.path}${separator}audio-strings.jsx',
-  );
+  // Zusatztabellen: jede `*-strings*.jsx` hängt sich per
+  // `Object.assign(window.I18n.strings.<code>, a, b, …)` an die Tabellen an
+  // (audio-strings.jsx seit jeher, daily- und rally-strings seit Oktober
+  // 2026). Gelesen wird genau diese Verdrahtung, damit eine neue Datei ohne
+  // Änderung hier mitkommt (P37).
+  final extras =
+      sourceDir
+          .listSync()
+          .whereType<File>()
+          .where((file) {
+            final name = file.uri.pathSegments.last;
+            return name.endsWith('.jsx') && name.contains('-strings');
+          })
+          .map((file) => _readSourceFile(file.path))
+          .toList()
+        ..sort((a, b) => a.path.compareTo(b.path));
 
   final tables = <String, _LanguageTable>{};
 
@@ -266,21 +279,31 @@ Map<String, _LanguageTable> _readTables(
       report,
     );
 
-    // audio-strings.jsx hängt sich per Object.assign an dieselben Tabellen.
-    final variable = 'audio${code[0].toUpperCase()}${code.substring(1)}';
-    final audioBlock = _findObjectAfter(
-      audio,
-      RegExp('const\\s+$variable\\s*=\\s*\\{'),
-    );
-    if (audioBlock == null) {
-      report.note('audio-strings.jsx: `$variable` nicht gefunden.');
-    } else {
-      _absorb(
-        _parseObjectLiteral(audio, audioBlock, 'audio-strings.jsx'),
-        table,
-        'audio-strings.jsx',
-        report,
-      );
+    for (final extra in extras) {
+      final name = extra.path.split(separator).last;
+      final assign = RegExp(
+        'Object\\.assign\\(\\s*window\\.I18n\\.strings\\.$code\\s*,([^)]*)\\)',
+      ).firstMatch(extra.text);
+      if (assign == null) {
+        report.note('$name: kein Object.assign für Sprache "$code".');
+        continue;
+      }
+      final variables = assign
+          .group(1)!
+          .split(',')
+          .map((part) => part.trim())
+          .where((part) => part.isNotEmpty);
+      for (final variable in variables) {
+        final block = _findObjectAfter(
+          extra,
+          RegExp('const\\s+$variable\\s*=\\s*\\{'),
+        );
+        if (block == null) {
+          report.note('$name: `$variable` nicht gefunden.');
+          continue;
+        }
+        _absorb(_parseObjectLiteral(extra, block, name), table, name, report);
+      }
     }
 
     tables[code] = table;
@@ -558,7 +581,8 @@ const _knownMissingSourceKeys = <String>{
   // `app_strings_supplement.dart`, damit ist er keine Lücke mehr und der
   // Eintrag war tot. Genau dafür gibt es die Veraltungsmeldung: eine Liste,
   // die niemand zwingt, aktuell zu bleiben, bewacht irgendwann nichts mehr.
-  'group.join.title', // E-63
+  // `group.join.title` (E-63) stand hier bis P37 (15.12.2026); die PWA
+  // führt den Schlüssel inzwischen oder benutzt ihn nicht mehr.
 };
 
 /// Entfernt Zeilen- und Blockkommentare aus JS-Quelltext, ohne Zustände in

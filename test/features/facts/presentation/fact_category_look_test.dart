@@ -98,28 +98,36 @@ void main() {
       }
     });
 
-    test('von den vier Lücken sind seit dem 03.09.2026 zwei geschlossen', () {
-      // **Dieser Test war ein Stolperdraht und hat ausgelöst.** Er stand hier
-      // mit der Ansage: „Bekommt die PWA die Schlüssel nachträglich, fällt
-      // dieser Test und die Tabelle darf wachsen."
+    test('seit P37 haben alle vier Lücken Text aus der Quelle', () {
+      // **Dieser Test war ein Stolperdraht und hat zweimal ausgelöst.** Er
+      // stand hier mit der Ansage: „Bekommt die PWA die Schlüssel
+      // nachträglich, fällt dieser Test und die Tabelle darf wachsen."
       //
-      // Ausgelöst hat ihn nicht die PWA, sondern die Entscheidung zu E-78:
-      // der Reiseführer bekam eigene Kapitel für Kultur und Dunkel &
-      // Kriminell, und weil die PWA für beide den nackten Schlüssel anzeigt,
-      // sind sie in `app_strings_supplement.dart` gelandet. Damit haben sie
-      // Text, nur nicht aus den erzeugten Tabellen.
+      // Das erste Mal am 03.09.2026, nicht durch die PWA, sondern durch die
+      // Entscheidung zu E-78: der Reiseführer bekam eigene Kapitel für
+      // Kultur und Dunkel & Kriminell, und `cat.kult` und `cat.dark` landeten
+      // in `app_strings_supplement.dart`.
+      //
+      // Das zweite Mal mit P37 (15.12.2026), diesmal durch die PWA selbst:
+      // ihr Oktober-Stand führt `cat.kult`, `cat.dark`
+      // (`translations.jsx:935-936`) und auch `cat.kirche`
+      // (`translations.jsx:972`, derselbe Wortlaut wie `cat.chr`). Alle drei
+      // kommen jetzt aus den erzeugten Tabellen, die Ergänzung führt sie
+      // nicht mehr.
       final AppStrings strings = AppStrings.of(AppLanguage.de);
 
-      expect(strings.hasText('cat.kult'), isTrue);
-      expect(strings.hasText('cat.dark'), isTrue);
-
-      // **`kirche` bleibt die Lücke**, und zwar aus einem anderen Grund als
-      // vorher: das Wörterbuch führt „Kirche & Glaube" unter `cat.chr`,
-      // während die Kategorietabelle den Schlüssel `kirche` benutzt. Es fehlt
-      // kein Text, es fehlt die Abbildung. Der Reiseführer hat sie in
-      // `libraryChapterNameKey`; die Akte hätte sie noch nicht.
-      expect(strings.hasText('cat.kirche'), isFalse);
+      for (final String key in <String>['cat.kult', 'cat.dark', 'cat.kirche']) {
+        expect(strings.hasText(key), isTrue, reason: key);
+        expect(strings.textKeys.contains(key), isTrue, reason: key);
+      }
       expect(strings.hasText('cat.chr'), isTrue);
+      expect(strings.text('cat.kirche'), strings.text('cat.chr'));
+
+      // **Die Tabelle wächst trotzdem nicht in diesem Schritt.** Dass der
+      // Text da ist, erlaubt es; ob die Akte die drei Kategorien zeigt, ist
+      // eine sichtbare Verhaltensänderung in einem fertigen Bildschirm und
+      // gehört zu E-81 (siehe den Test unten), nicht zu einer
+      // Texterneuerung.
 
       // `pers` war schon immer der Sonderfall: den Schlüssel gibt es, die
       // Akte erreicht ihn trotzdem nicht, weil ihre eigene Zuordnungstabelle

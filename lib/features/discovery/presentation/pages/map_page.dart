@@ -720,6 +720,26 @@ class _MapPageState extends ConsumerState<MapPage> {
     if (view.bearing != _bearingDegrees) {
       setState(() => _bearingDegrees = view.bearing);
     }
+    // P26e: ob die Kamera folgt, entscheidet über die Beschriftung des
+    // Kompass. Der Host setzt den Zustand, bevor dieser Strom ankommt.
+    final bool follows = ref.read(mapHostProvider).followsUser;
+    if (follows != _cameraFollows) {
+      setState(() => _cameraFollows = follows);
+    }
+  }
+
+  /// Ob die Kamera zuletzt dem Nutzer folgte, für die Beschriftung (P26e).
+  bool _cameraFollows = true;
+
+  /// Was ein Tipp auf den Kompass gerade tut, `screen-map.jsx:4738-4749`:
+  /// folgt die Kamera, schaltet er die Ausrichtung um, sonst holt er zurück.
+  String _compassLabelKey({required bool hasFix}) {
+    if (!hasFix || !_cameraFollows) {
+      return 'map.myLocation';
+    }
+    return ref.watch(mapOrientationProvider) == MapOrientation.north
+        ? 'map.compass.toHeading'
+        : 'map.compass.toNorth';
   }
 
   /// Ein roher Kopfwert des Kompasses ist da, `screen-map.jsx:2817-2843`.
@@ -1262,11 +1282,10 @@ class _MapPageState extends ConsumerState<MapPage> {
           // `screen-map.jsx:3112`), und `recenter` kehrte ohnehin sofort
           // zurück (`:2978-2979`).
           onCityTap: hasFix ? _onCityTap : null,
-          // Der Kompass ist immer bedienbar, auch ohne Ortung: beide Gesten
-          // lösen unbedingt das Einrasten der Blickrichtung (`:3166`, `:3182`),
-          // und der lange Druck stellt zusätzlich Neigung und Blickrichtung
-          // zurück, auch ohne Position (`:3170`).
+          // Der Kompass ist immer bedienbar, auch ohne Ortung: der Tipp löst
+          // unbedingt das Einrasten der Blickrichtung (`:3182`).
           onCompassTap: _onCompassTap,
+          compassLabelKey: _compassLabelKey(hasFix: hasFix),
           // Die Nadel dreht weiterhin gegen die **Kartenblickrichtung**
           // (`:1792`) und nicht gegen den Rohwert des Kompasses; das ist ein
           // Unterschied und keine Doppelung mit dem Kompass-Folgen seit

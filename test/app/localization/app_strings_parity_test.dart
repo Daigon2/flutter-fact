@@ -5,8 +5,8 @@ import 'package:flutter_test/flutter_test.dart';
 
 /// Nagelt die erzeugten Sprachtabellen auf die PWA-Quelle fest.
 ///
-/// Quelle sind `02_Frontend/app/translations.jsx` und
-/// `02_Frontend/app/audio-strings.jsx`, erzeugt von
+/// Quelle sind `02_Frontend/app/translations.jsx` und jede
+/// `02_Frontend/app/*-strings*.jsx` (audio, daily, rally-*), erzeugt von
 /// `tool/generate_i18n.dart`. Wer hier einen Wert ändert, muss diesen Test
 /// anfassen und begründet damit die Abweichung von der Verhaltensquelle.
 void main() {
@@ -23,12 +23,14 @@ void main() {
     });
 
     test('Schlüsselzahl entspricht dem Stand der PWA-Quelle', () {
-      // Stand 26.08.2026: 714 Texte plus 2 Listen, also 716 Schlüssel je
-      // Sprache. Die Zahl bewegt sich nur, wenn die PWA Schlüssel bekommt oder
-      // verliert. Dann ist der Generator gelaufen und diese Zahl wird bewusst
-      // mitgezogen.
-      expect(de.textKeys.length, 714);
-      expect(en.textKeys.length, 714);
+      // Stand 15.12.2026 (P37): 2514 Texte plus 2 Listen je Sprache. Der
+      // Sprung von 714 kommt aus dem Oktober-Stand der PWA: `translations.jsx`
+      // ist gewachsen, und der Generator liest seither jede `*-strings*.jsx`
+      // (audio, daily, rally-*) statt nur `audio-strings.jsx`. Die Zahl
+      // bewegt sich nur, wenn die PWA Schlüssel bekommt oder verliert. Dann
+      // ist der Generator gelaufen und diese Zahl wird bewusst mitgezogen.
+      expect(de.textKeys.length, 2514);
+      expect(en.textKeys.length, 2514);
       expect(de.textListKeys.length, 2);
       expect(en.textListKeys.length, 2);
     });
@@ -63,7 +65,7 @@ void main() {
     final placeholder = RegExp(r'\{[A-Za-z_][A-Za-z0-9_]*\}');
 
     test('jeder Platzhalter der Quelle lässt sich auflösen', () {
-      // Läuft über alle 714 Schlüssel. Bleibt eine Klammer stehen, passt der
+      // Läuft über alle 2514 Schlüssel. Bleibt eine Klammer stehen, passt der
       // Platzhalter-Namensraum nicht zu dem, was `text()` ersetzt.
       for (final key in de.textKeys) {
         final resolved = de.text(key, params: _dummyParams(key, de));
@@ -252,12 +254,20 @@ void main() {
     //   screen-auth.jsx:334   Deutsch / Weiter auf Deutsch
     // Diese Konvention bleibt. Wer eine dieser Stellen doch übersetzt, ändert
     // Verhalten und braucht dafür eine Entscheidung.
+    //
+    // **Ausnahme seit dem Oktober-Stand der PWA (P37, E9):** die
+    // Passwort-Stärke-Labels sind dort jetzt übersetzt. `AuthPwStrength`
+    // rendert `window.t('auth.pw.s' + score, lang)` (`screen-auth.jsx:116`),
+    // die Werte stehen in `translations.jsx:1057-1061` (DE, „Zu schwach" bis
+    // „Stark", Stufe 2 heißt jetzt „Geht so") und `:2484-2488` (EN). „Zu
+    // schwach" ist deshalb aus der Liste unten genommen. Die übrigen
+    // Zeilennummern oben gelten für den alten Stand; im heutigen
+    // `screen-auth.jsx` kommen diese Texte gar nicht mehr vor.
     test('kein Schlüssel trägt einen dieser Werte', () {
       const hardcoded = <String>[
         'Stadtführer · Urban Explorer',
         'Weiter auf Deutsch',
         'Continue in English',
-        'Zu schwach',
         'oder',
         'ODER',
         '— Goethe',

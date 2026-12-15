@@ -245,7 +245,9 @@ void main() {
       onBack: () => backs++,
     );
 
-    expect(find.text('‹ Meine Reisebibliothek'), findsOneWidget);
+    // `wallet.libraryKicker`, seit P37 „Mein Reisebuch“
+    // (`translations.jsx:217`, gelesen in `screen-wallet.jsx:510`).
+    expect(find.text('‹ Mein Reisebuch'), findsOneWidget);
 
     await tester.tap(find.byKey(LibraryChaptersView.backKey));
     await tester.pump();
@@ -286,6 +288,6 @@ void main() {
     expect(find.text('Historical'), findsOneWidget);
     expect(find.text('2 Stories'), findsOneWidget);
     expect(find.text('~7 total'), findsOneWidget);
-    expect(find.text('‹ My Travel Library'), findsOneWidget);
+    expect(find.text('‹ My Travel Book'), findsOneWidget);
   });
 }

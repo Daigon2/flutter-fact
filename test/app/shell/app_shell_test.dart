@@ -68,8 +68,11 @@ void main() {
     testWidgets('zeigt die vier Beschriftungen aus chrome.jsx', (tester) async {
       await pumpApp(tester);
 
+      // Seit dem Oktober-Stand der PWA (P37): `tab.facts` heißt
+      // „Reisebuch", `tab.challenge` „Spielen" (`translations.jsx:13-16`,
+      // gelesen in `chrome.jsx:65-66`).
       expect(find.byType(FloatingTabBar), findsOneWidget);
-      for (final label in <String>['Karte', 'Fakten', 'Challenge', 'Profil']) {
+      for (final label in <String>['Karte', 'Reisebuch', 'Spielen', 'Profil']) {
         expect(tabLabel(label), findsOneWidget, reason: label);
       }
     });
@@ -80,7 +83,8 @@ void main() {
       await pumpApp(tester, language: AppLanguage.en);
 
       expect(tabLabel('Map'), findsOneWidget);
-      expect(tabLabel('Facts'), findsOneWidget);
+      expect(tabLabel('Travel Book'), findsOneWidget);
+      expect(tabLabel('Play'), findsOneWidget);
       expect(tabLabel('Profile'), findsOneWidget);
       expect(tabLabel('Karte'), findsNothing);
     });
@@ -97,7 +101,7 @@ void main() {
       expect(styleOf('Karte').fontFamily, 'Nunito');
       expect(styleOf('Karte').fontSize, 10);
 
-      for (final label in <String>['Fakten', 'Challenge', 'Profil']) {
+      for (final label in <String>['Reisebuch', 'Spielen', 'Profil']) {
         expect(styleOf(label).fontWeight, FontWeight.w600, reason: label);
         expect(styleOf(label).color, const Color(0x59000000), reason: label);
       }

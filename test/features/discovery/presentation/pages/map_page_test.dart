@@ -836,6 +836,42 @@ void main() {
       expect(intent.change.bearing, isNotNull);
     });
 
+    testWidgets('die Beschriftung sagt, was der Tipp gerade tut (P26e)', (
+      tester,
+    ) async {
+      final container = newContainer(mapOrientation: MapOrientation.north);
+      await pumpPage(tester, container: container);
+      await mapComesAlive(tester, zoom: 17);
+      expect(
+        tester.widget<MapTopChrome>(find.byType(MapTopChrome)).compassLabelKey,
+        'map.myLocation',
+        reason: 'ohne Ortung holt der Tipp zurück',
+      );
+
+      await emitFix(tester, fixAt());
+      expect(
+        tester.widget<MapTopChrome>(find.byType(MapTopChrome)).compassLabelKey,
+        'map.compass.toHeading',
+      );
+
+      await tester.tap(anchorOf(DiscoveryAnchors.compass));
+      await tester.pump();
+      expect(
+        tester.widget<MapTopChrome>(find.byType(MapTopChrome)).compassLabelKey,
+        'map.compass.toNorth',
+      );
+
+      // Verschoben: der Tipp holt zurück, die Beschriftung sagt das.
+      host.following = false;
+      // Ein neuer Kamerastand, sonst kommt kein Ereignis an.
+      await mapComesAlive(tester, zoom: 17.5);
+      await tester.pump();
+      expect(
+        tester.widget<MapTopChrome>(find.byType(MapTopChrome)).compassLabelKey,
+        'map.myLocation',
+      );
+    });
+
     testWidgets('zurück auf Norden dreht in 500 ms auf 0', (tester) async {
       final container = newContainer();
       await pumpPage(tester, container: container);

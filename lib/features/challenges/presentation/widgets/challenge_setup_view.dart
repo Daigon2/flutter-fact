@@ -440,11 +440,17 @@ class _ChallengeSetupViewState extends ConsumerState<ChallengeSetupView> {
           children: <Widget>[
             Text(icon, style: const TextStyle(fontSize: 12)),
             const SizedBox(width: 5),
-            Text(
-              label,
-              style: FactTypography.bodyText.copyWith(
-                fontSize: 11,
-                color: const Color.fromRGBO(245, 240, 232, 0.65),
+            // `Flexible`, damit ein langer Text in der Pille umbricht, statt
+            // über den Rand zu laufen. Seit P37 heißt `challenge.pills.modes`
+            // „👥 Allein oder gemeinsam" und ist bei doppelter Systemschrift
+            // auf 320 Pixel Breite breiter als die Zeile.
+            Flexible(
+              child: Text(
+                label,
+                style: FactTypography.bodyText.copyWith(
+                  fontSize: 11,
+                  color: const Color.fromRGBO(245, 240, 232, 0.65),
+                ),
               ),
             ),
           ],

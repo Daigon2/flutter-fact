@@ -154,10 +154,9 @@ Jedes Paket liest zuerst die genannten PWA-Commits im Diff (die
 Bestandsaufnahme kennt meist nur die Commit-Texte) und misst den heutigen
 Stand in `lib/`, bevor es baut.
 
-- [ ] **P26 Kamera** (Spezifikation `docs/rebuild/p26-kamera.md`; P26a Werte
-  bis P26d erledigt. Rest: Beschriftungen `map.compass.toNorth`/`toHeading`
-  mit P37, „Kompass aus“-Knopf mit P36, Antippen der Figur holt zurück mit
-  P30). Zoom 17,4 für Start und „zurück zu mir“, Start mit
+- [x] **P26 Kamera** (Spezifikation `docs/rebuild/p26-kamera.md`; P26a Werte
+  bis P26e erledigt, auch die Beschriftungen. Rest: „Kompass aus“-Knopf mit
+  P36, Antippen der Figur holt zurück mit P30). Zoom 17,4 für Start und „zurück zu mir“, Start mit
   Norden oben, Kompass-Knopf schaltet zurück zu mir, Norden oben und
   Mitdrehen (Wahl je Gerät), GPS reißt die Karte nicht nach 12 m zurück.
   Schritte 13, 14. PWA: `7e9be61`, `a93995f`, `168abf0`, `89921fd`,
@@ -200,7 +199,8 @@ Stand in `lib/`, bevor es baut.
   Systemabfrage, GPS-Status-Pille, gesperrter Sammelknopf mit Grund,
   Nachtkarte im Dark Mode, Avatar und GPS pausieren im Hintergrund.
   Schritte 12, 18, 20.
-- [ ] **P37 Texte.** Die 368 neuen oder geänderten Schlüssel DE/EN
+- [x] **P37 Texte** (Generator liest alle `*-strings*.jsx`, 2514 Texte je
+  Sprache; Tests auf die neuen Wortlaute). Ursprünglich: Die 368 neuen oder geänderten Schlüssel DE/EN
   übernehmen (`12f154f`, `7c2daec`, `70314b3`, `c94ef69`, `cc9b223`),
   dabei P20 (i18n-Scan) zuerst, damit fehlende Schlüssel auffallen.
 - [ ] **P38 Akte.** Ehrliche Münzanzeige, mehr/weniger Text, ferne Fakten
@@ -216,6 +216,11 @@ Stand in `lib/`, bevor es baut.
   Bereichen, Tutorial erneut, Rechtliches, Schriftgröße Normal/Groß. Der
   Benutzername bleibt einmalig (Runde 2), das Inline-Ändern der PWA
   kommt nicht. Schritte 4, 9, 10; Konto löschen bleibt P14.
+  Aus P37 dazu: die Passwortstärke steht noch fest auf Deutsch
+  (`password_strength_meter.dart`), die PWA übersetzt sie über
+  `auth.pw.s0` bis `s4`; die Registrierung nutzt noch die alte Einwilligung
+  (AGB plus Datenschutz), die PWA hat `signup.consent` mit `{privacy}`, und
+  `signup.errAcceptTerms` nennt nur noch den Datenschutz.
 
 ### PWA-Nachzug, nach P12
 

@@ -54,7 +54,9 @@ void main() {
   testWidgets('die Karte zeigt Zahl, Städte und Trophäen', (tester) async {
     await pumpCard(tester, collectedCount: 7, cityCount: 2, trophiesEarned: 1);
 
-    expect(find.text('MEINE REISEBIBLIOTHEK'), findsOneWidget);
+    // `wallet.libraryKicker`, seit P37 „Mein Reisebuch“
+    // (`translations.jsx:217`, gelesen in `screen-wallet.jsx:877`).
+    expect(find.text('MEIN REISEBUCH'), findsOneWidget);
     expect(find.text('7 Geschichten\naus deinen Städten'), findsOneWidget);
     expect(find.text('2 Städte'), findsOneWidget);
     expect(find.text('1 Trophäen'), findsOneWidget);
@@ -114,7 +116,7 @@ void main() {
   ) async {
     await pumpCard(tester, language: AppLanguage.en, cityCount: 3);
 
-    expect(find.text('MY TRAVEL LIBRARY'), findsOneWidget);
+    expect(find.text('MY TRAVEL BOOK'), findsOneWidget);
     expect(find.text('Collector rank coming soon ↗'), findsOneWidget);
     expect(find.text('3 Cities'), findsOneWidget);
     expect(find.text('0 Trophies'), findsOneWidget);
