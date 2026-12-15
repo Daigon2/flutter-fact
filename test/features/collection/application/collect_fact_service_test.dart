@@ -10,9 +10,16 @@ class _RecordingRepository implements CollectionRepository {
   final List<CollectAttempt> attempts = <CollectAttempt>[];
   CollectFailure? failure;
 
+  /// So viele Aufrufe scheitern zuerst mit [CollectUnavailable].
+  int unavailableTimes = 0;
+
   @override
   Future<CollectOutcome> collect(CollectAttempt attempt) async {
     attempts.add(attempt);
+    if (unavailableTimes > 0) {
+      unavailableTimes--;
+      throw const CollectUnavailable(code: 'SocketException');
+    }
     final problem = failure;
     if (problem != null) {
       throw problem;
@@ -33,9 +40,14 @@ class _RecordingRepository implements CollectionRepository {
 }
 
 void main() {
-  final DateTime now = DateTime.utc(2026, 12, 15, 18, 0, 10);
+  late DateTime now;
   late _RecordingRepository repository;
-  setUp(() => repository = _RecordingRepository());
+  late List<Duration> waited;
+  setUp(() {
+    now = DateTime.utc(2026, 12, 15, 18, 0, 10);
+    repository = _RecordingRepository();
+    waited = <Duration>[];
+  });
 
   ProviderContainer scope({required bool signedIn}) {
     final container = ProviderContainer(
@@ -43,6 +55,12 @@ void main() {
         collectionRepositoryProvider.overrideWithValue(repository),
         collectionSignedInProvider.overrideWithValue(signedIn),
         collectClockProvider.overrideWithValue(() => now),
+        // Die Uhr läuft mit dem Warten mit, sonst ließe sich das Ende des
+        // Messfensters nicht prüfen.
+        collectWaitProvider.overrideWithValue((Duration d) async {
+          waited.add(d);
+          now = now.add(d);
+        }),
       ],
     );
     addTearDown(container.dispose);
@@ -120,10 +138,70 @@ void main() {
     );
   });
 
+  group('Ohne Netz (P08d)', () {
+    test('ein Netzfehler wird mit derselben Kennung wiederholt', () async {
+      // Dieselbe Operationskennung macht die Wiederholung sicher: kam der
+      // erste Aufruf doch an, antwortet der Server aus seinem Journal und
+      // bucht nicht zweimal.
+      repository.unavailableTimes = 2;
+
+      final outcome = await collect(scope(signedIn: true));
+
+      expect(outcome?.creditedCoins, 50);
+      expect(repository.attempts, hasLength(3));
+      expect(
+        repository.attempts.map((CollectAttempt a) => a.operationId).toSet(),
+        hasLength(1),
+      );
+      expect(waited, CollectFactService.retryDelays.take(2).toList());
+    });
+
+    test('nach dem Messfenster wird nicht mehr wiederholt', () async {
+      // 25 s alt: Versuch 1 bei 25 s, nach 2 s Pause Versuch 2 bei 27 s,
+      // nach 4 s Pause wären es 31 s. Der Server nähme die Messung nicht
+      // mehr, also kein dritter Aufruf. Was ankommt, ist der Netzfehler und
+      // nicht „Messung zu alt": der Grund für den Nutzer ist das Netz.
+      repository.unavailableTimes = 99;
+
+      await expectLater(
+        collect(scope(signedIn: true), age: const Duration(seconds: 25)),
+        throwsA(isA<CollectUnavailable>()),
+      );
+      expect(repository.attempts, hasLength(2));
+    });
+
+    test('scheitert jede Wiederholung, kommt CollectUnavailable an', () async {
+      repository.unavailableTimes = 99;
+
+      await expectLater(
+        collect(scope(signedIn: true)),
+        throwsA(isA<CollectUnavailable>()),
+      );
+      expect(
+        repository.attempts,
+        hasLength(CollectFactService.retryDelays.length + 1),
+      );
+    });
+
+    test('eine Ablehnung des Servers wird nicht wiederholt', () async {
+      repository.failure = const CollectOutOfRange(code: '22023');
+
+      await expectLater(
+        collect(scope(signedIn: true)),
+        throwsA(isA<CollectOutOfRange>()),
+      );
+      expect(repository.attempts, hasLength(1));
+      expect(waited, isEmpty);
+    });
+  });
+
   test('ohne Verdrahtung ist der Server nicht erreichbar', () async {
     // Der Standard des Providers, solange `bootstrap()` ihn nicht ersetzt.
     final container = ProviderContainer(
-      overrides: [collectionSignedInProvider.overrideWithValue(true)],
+      overrides: [
+        collectionSignedInProvider.overrideWithValue(true),
+        collectWaitProvider.overrideWithValue((Duration _) async {}),
+      ],
     );
     addTearDown(container.dispose);
 

@@ -16,13 +16,14 @@ steht in den Dokumenten der Tabelle.
 
 ## Stand
 
-**Zuletzt aktualisiert:** 15.12.2026, HEAD `a108a79`.
+**Zuletzt aktualisiert:** 15.12.2026 spätabends, nach P08.
 
 - **35 von 50 Schritten** stehen auf `[x]`: 1 bis 22, 25 bis 27, 31, 33 bis 37,
   39 und 45 bis 47. Davon sind **20, 22 und 31 nur lokal fertig.**
-- **Nichts schreibt bisher auf den Server.** Sammeln, Merken und Münzen leben im
-  Gerät. Deshalb gilt „Server zuerst" (E1): erst die vorhandenen Funktionen an
-  Dairens RPCs, dann neue Bildschirme.
+- **Sammeln schreibt seit P08 auf den Server** (`collect_fact`, angemeldet).
+  Merken und Münzstand leben noch im Gerät, das ist P09. „Server zuerst" (E1)
+  gilt weiter: erst die vorhandenen Funktionen an Dairens RPCs, dann neue
+  Bildschirme.
 - **Die Datenbank ist Dairens Schema** (ADR-011): zwölf Migrationen in
   `supabase/migrations/`, per md5 wortgleich mit dem Live-Projekt
   `ulnhwlynoecztcykbqtj`. Daten in `app` und `private`, `public` nur Views und
@@ -34,9 +35,9 @@ steht in den Dokumenten der Tabelle.
 ## Als Nächstes
 
 Die Reihenfolge steht in `docs/rebuild/queue.md` und wird nur dort gepflegt.
-Das oberste offene Paket ist dran. Stand 15.12.2026 abends: P01 bis P06
-erledigt, als Nächstes P05b (Fixtures aus echten View-Zeilen, braucht den
-lokalen Stack) und P07 (Sammeln online). Docker läuft seit dem Neustart;
+Das oberste offene Paket ist dran. Stand 15.12.2026 spätabends: P01 bis P08
+erledigt, als Nächstes P09 (Merken, Münzen, Fortschritt vom Server, dabei der
+Abgleich der lokalen Sammlung mit `record_offline_collection`). Docker läuft;
 `npx supabase@2.116.0 db start` und `… test db` gehen lokal.
 
 Zwei Fragen an Dairen blockieren nichts, prägen aber den Ablauf (Wortlaut in
@@ -88,6 +89,14 @@ Die letzten fünf Einträge, neueste zuerst. Wer einen neuen einträgt, streicht
 den ältesten; die vollständigen Einträge bis zum 04.09.2026 stehen im Archiv
 `docs/protocol/2026-08-bis-12.md`, neuere werden dort angehängt.
 
+### 15.12.2026, Sammeln bucht auf dem Server (P07, P08)
+
+Die Karte schickt jedes Sammeln eines Kontos an `collect_fact`, erst unter
+50 m und bei GPS bis 30 m (E2). **Überraschend:** der Münzflug zeigte „+10“
+als angebliche Server-Zahl; Dairens Regel `discover` schreibt 50 gut, ein
+Test bindet sie jetzt an die Migration. Und offline nützt keine
+Warteschlange: der Server nimmt eine Messung nur 30 s an.
+
 ### 15.12.2026, die Registrierung hätte am letzten Schritt versagt (P03 bis P06)
 
 Seed aus dem Altbackup (20 Fakten, 35 Rätsel) läuft durch alle Guards von
@@ -138,12 +147,3 @@ Pulsring. **Überraschend:** es gab vorher gar keinen eigenen Standort auf der
 Karte. Der Pulsring lief endlos und ließ 88 Tests in `pumpAndSettle` hängen;
 er läuft jetzt nur, solange der Marker sichtbar ist. Eine Byte-Größe im
 Assettest scheiterte in CI an CRLF gegen LF.
-
-### 03.09.2026, Schritt 47 ist fertig: die Buchseite
-
-Der Reiseführer hat vier Zustände in einem Reiter: Regal, Cover, Kapitel,
-Lesemodus. Die Hochziffern `[3]` verschwinden auf der Buchseite, weil sie dort
-auf keine Quellenliste zeigen (Defekt der Quelle). **Überraschend:** die
-Wisch-Schwelle von 50 stand als Konstante da und wurde nie gelesen, die erste
-Fassung entschied nach Geschwindigkeit. Gefunden beim Vorbereiten der
-Mutationsliste, nicht durch einen Test. „Frag Claude" (E-83) ist nicht gebaut.
