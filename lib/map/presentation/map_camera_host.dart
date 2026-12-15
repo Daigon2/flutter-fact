@@ -241,6 +241,7 @@ class MapCameraHost implements MapHost {
   bool _userIsGesturing = false;
   Duration? _lastUnexplainedMoveAt;
   bool _bearingLocked = false;
+  bool _cameraFree = false;
   double? _zoomAtLastRest;
 
   final Map<MapCameraFollowKind, _FollowRun> _followRuns =
@@ -249,6 +250,10 @@ class MapCameraHost implements MapHost {
   /// Ob die Blickrichtung eingerastet ist. Nur für Tests.
   @visibleForTesting
   bool get debugBearingLocked => _bearingLocked;
+
+  /// Ob die Kamera nach einem Verschieben frei steht (P26b). Nur für Tests.
+  @visibleForTesting
+  bool get debugCameraFree => _cameraFree;
 
   /// Ob der Nutzer die Karte gerade anfasst. Nur für Tests.
   @visibleForTesting
@@ -390,6 +395,9 @@ class MapCameraHost implements MapHost {
           hostIsSteering: false,
         )) {
       _bearingLocked = true;
+    }
+    if (previous != null && isManualPan(previous: previous, next: view)) {
+      _cameraFree = true;
     }
   }
 
@@ -705,6 +713,9 @@ class MapCameraHost implements MapHost {
     if (releasesBearingLock(intent)) {
       _bearingLocked = false;
     }
+    if (intent.resumesFollow) {
+      _cameraFree = false;
+    }
     if (clearsFollowAnchor(intent)) {
       _clearFollowAnchors();
     }
@@ -822,6 +833,7 @@ class MapCameraHost implements MapHost {
       userIsGesturing: _userIsGesturing,
       lastUnexplainedMoveAt: _lastUnexplainedMoveAt,
       bearingLocked: _bearingLocked,
+      cameraFree: _cameraFree,
       lastFollowAt: run?.at,
       lastFollowCenter: run?.center,
     );

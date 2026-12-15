@@ -155,7 +155,7 @@ Bestandsaufnahme kennt meist nur die Commit-Texte) und misst den heutigen
 Stand in `lib/`, bevor es baut.
 
 - [ ] **P26 Kamera** (Spezifikation `docs/rebuild/p26-kamera.md`; P26a Werte
-  erledigt, P26b Modus `free`, P26c Ausrichtung offen). Zoom 17,4 für Start und „zurück zu mir“, Start mit
+  und P26b Modus `free` erledigt, P26c Ausrichtung offen). Zoom 17,4 für Start und „zurück zu mir“, Start mit
   Norden oben, Kompass-Knopf schaltet zurück zu mir, Norden oben und
   Mitdrehen (Wahl je Gerät), GPS reißt die Karte nicht nach 12 m zurück.
   Schritte 13, 14. PWA: `7e9be61`, `a93995f`, `168abf0`, `89921fd`,

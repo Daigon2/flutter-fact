@@ -256,6 +256,7 @@ MapCameraOneShot recenterIntent({
   change: recenterChange(target: target, currentZoom: currentZoom),
   motion: const MapCameraAnimated(recenterDuration),
   origin: MapCameraIntentOrigin.discovery,
+  resumesFollow: true,
 );
 
 /// Kurzer Druck auf den Kompass, `screen-map.jsx:3175-3185`.
@@ -306,6 +307,8 @@ MapCameraCommand compassTapIntent({
   origin: MapCameraIntentOrigin.discovery,
   releasesBearingLock: true,
   clearsFollowAnchor: false,
+  // Ohne Position bewegt der Tipp nichts und die Kamera bleibt frei.
+  resumesFollow: target != null,
 );
 
 /// Langer Druck auf den Kompass, der harte Reset, `screen-map.jsx:3158-3172`.

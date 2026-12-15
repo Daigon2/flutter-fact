@@ -249,6 +249,66 @@ void main() {
     });
   });
 
+  group(
+    'Freie Kamera nach dem Verschieben (P26b, screen-map.jsx:4008-4028)',
+    () {
+      // Seit `89921fd` reißt das GPS die Karte nicht mehr zurück, wenn der
+      // Nutzer sie verschoben hat. Erst „zurück zu mir“ holt sie zurück.
+      void userPansTo(MapPosition center) {
+        host.handleCameraMove(viewAt(center: center));
+        host.handleCameraIdle();
+      }
+
+      test('nach dem Verschieben folgt die Kamera dem GPS nicht mehr', () {
+        bind();
+        userPansTo(northOf(munich, 300));
+        driver.calls.clear();
+
+        host.submitIntent(userPositionFollowIntent(northOf(munich, 40)));
+
+        expect(driver.calls, isEmpty);
+        expect(host.debugCameraFree, isTrue);
+      });
+
+      test('Zoomen mit zwei Fingern ist kein Verschieben', () {
+        // Die PWA schaltet nur bei `dragstart` auf frei (`:2949`), nicht beim
+        // Zoomen. Ein Pinch verschiebt die Mitte mit, ändert aber den Zoom.
+        bind();
+        host.handleCameraMove(viewAt(center: northOf(munich, 30), zoom: 16));
+        host.handleCameraIdle();
+
+        expect(host.debugCameraFree, isFalse);
+      });
+
+      test('„zurück zu mir“ über die Stadt-Pille holt das Folgen zurück', () {
+        bind();
+        userPansTo(northOf(munich, 300));
+
+        host.submitIntent(recenterIntent(target: munich, currentZoom: 15));
+
+        expect(host.debugCameraFree, isFalse);
+      });
+
+      test('der Kompass-Tipp holt das Folgen zurück', () {
+        bind();
+        userPansTo(northOf(munich, 300));
+
+        host.submitIntent(compassTapIntent(currentZoom: 15, target: munich));
+
+        expect(host.debugCameraFree, isFalse);
+      });
+
+      test('ohne Ortung bleibt die Kamera frei, der Tipp bewegt ja nichts', () {
+        bind();
+        userPansTo(northOf(munich, 300));
+
+        host.submitIntent(compassTapIntent(currentZoom: 15));
+
+        expect(host.debugCameraFree, isTrue);
+      });
+    },
+  );
+
   group('Kompass, kurzer Druck', () {
     test('zentriert neu und löst das Einrasten', () {
       bind();

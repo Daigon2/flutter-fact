@@ -176,6 +176,7 @@ final class MapCameraSituation {
     this.userIsGesturing = false,
     this.lastUnexplainedMoveAt,
     this.bearingLocked = false,
+    this.cameraFree = false,
     this.lastFollowAt,
     this.lastFollowCenter,
   });
@@ -256,6 +257,14 @@ final class MapCameraSituation {
   /// einem [MapCameraCommand] mit `releasesBearingLock`.
   final bool bearingLocked;
 
+  /// Ob der Nutzer die Karte verschoben hat und die Kamera frei steht.
+  ///
+  /// `camMode === 'free'` in `screen-map.jsx:2116`. Solange es gilt, läuft
+  /// keine Dauerabsicht: das GPS reißt die Karte nicht zurück (`:4008-4028`,
+  /// seit `89921fd`), und die Blickrichtung dreht nicht mit (`:4335`). Gelöst
+  /// wird es allein von einer Absicht mit `resumesFollow`.
+  final bool cameraFree;
+
   /// Wann die bewertete Dauerabsicht zuletzt ausgeführt wurde, sonst `null`.
   final Duration? lastFollowAt;
 
@@ -314,6 +323,9 @@ enum MapCameraSuppressionReason {
 
   /// Die Blickrichtung ist eingerastet und die Absicht betrifft sie.
   bearingLocked,
+
+  /// Der Nutzer hat die Karte verschoben, Dauerabsichten ruhen (P26b).
+  cameraFree,
 
   /// Die Karenzzeit nach der letzten unerklärten Bewegung läuft noch.
   manualMoveGrace,
@@ -471,6 +483,14 @@ MapCameraVerdict _decideFollow(
     );
   }
 
+  // 2b. Die Kamera steht frei, weil der Nutzer die Karte verschoben hat.
+  //    Dauerabsichten ruhen, bis „zurück zu mir“ sie zurückholt.
+  if (situation.cameraFree) {
+    return const MapCameraVerdict.suppressed(
+      MapCameraSuppressionReason.cameraFree,
+    );
+  }
+
   // 3. Die Blickrichtung ist eingerastet. Trifft nur Absichten, die sie
   //    anfassen: das GPS-Folgen verschiebt bloß den Mittelpunkt und läuft
   //    weiter, auch wenn der Nutzer die Karte gedreht hat.
@@ -625,6 +645,21 @@ MapCameraVerdict _decideFollow(
 /// bewusst **nicht** [MapCameraThresholds.bearingDeadZoneDegrees]: die Quelle
 /// hat für diese Frage überhaupt keine Schwelle, und eine geteilte Zahl würde
 /// zwei unabhängige Regeln aneinanderbinden.
+/// Ob eine unerklärte Bewegung ein Verschieben mit dem Finger war (P26b).
+///
+/// Die PWA schaltet bei `dragstart` auf `free` (`screen-map.jsx:2949`), beim
+/// Zoomen nicht. `maplibre_gl` meldet keine Ursache, also gilt: die Mitte hat
+/// sich bewegt und der Zoom nicht. Ein Pinch verschiebt die Mitte mit, ändert
+/// aber den Zoom und zählt damit nicht.
+bool isManualPan({
+  required MapCameraView previous,
+  required MapCameraView next,
+  double zoomToleranceLevels = 0.001,
+  double minShiftMeters = 0.5,
+}) =>
+    (next.zoom - previous.zoom).abs() <= zoomToleranceLevels &&
+    previous.center.distanceInMetersTo(next.center) > minShiftMeters;
+
 bool isManualBearingChange({
   required double previousBearing,
   required double newBearing,
