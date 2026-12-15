@@ -672,6 +672,72 @@ void main() {
       );
     });
 
+    test('scheitert das Anlegen der Quelle, versucht der nächste setOverlay '
+        'es erneut', () async {
+      // Galt die Überlagerung schon vor dem Anlegen als installiert, nahm
+      // jeder spätere `setOverlay` den Weg über `setGeoJsonSource`, also in
+      // eine Quelle, die es nicht gibt. Die Fakt-Ballons fehlten dann bis zum
+      // nächsten Binden der Karte.
+      final FlutterExceptionHandler? previous = FlutterError.onError;
+      final List<FlutterErrorDetails> reported = <FlutterErrorDetails>[];
+      FlutterError.onError = reported.add;
+      addTearDown(() => FlutterError.onError = previous);
+
+      final FailingOnceOverlayDriver flaky = FailingOnceOverlayDriver();
+      host
+        ..setOverlay(grouped)
+        ..bindSurface(flaky);
+      await host.debugSettled;
+
+      expect(host.debugInstalledOverlayIds, isEmpty);
+
+      flaky.calls.clear();
+      host.setOverlay(grouped);
+      await host.debugSettled;
+
+      expect(
+        flaky.calls,
+        isNot(contains('setGeoJsonSource:discovery.facts.source')),
+      );
+      expect(flaky.calls.first, 'addSource:discovery.facts.source');
+      expect(flaky.calls.last, 'addSymbolLayer:discovery.facts.points');
+      expect(host.debugInstalledOverlayIds, <String>['discovery.facts']);
+      expect(reported, hasLength(1));
+    });
+
+    test('eine veraltete Installation aus einer gelösten Karte läuft nicht '
+        'gegen die neue', () async {
+      // Lösen und neu Binden, bevor die Kette leer ist: die erste
+      // Installation gehört zur verschwundenen Karte. Liefe sie trotzdem,
+      // stünde die Quelle doppelt an, der zweite Versuch scheiterte, und
+      // weil ein gescheitertes Anlegen die Überlagerung wieder freigibt,
+      // versuchte jeder weitere `setOverlay` erneut, sie anzulegen.
+      final FlutterExceptionHandler? previous = FlutterError.onError;
+      final List<FlutterErrorDetails> reported = <FlutterErrorDetails>[];
+      FlutterError.onError = reported.add;
+      addTearDown(() => FlutterError.onError = previous);
+
+      final StrictOverlayDriver strict = StrictOverlayDriver();
+      host
+        ..setOverlay(grouped)
+        ..bindSurface(strict)
+        ..unbindSurface()
+        ..bindSurface(strict);
+      await host.debugSettled;
+
+      expect(reported, isEmpty);
+      expect(
+        strict.calls.where((String c) => c.startsWith('addSource:')),
+        hasLength(1),
+      );
+
+      strict.calls.clear();
+      host.setOverlay(grouped);
+      await host.debugSettled;
+
+      expect(strict.calls, <String>['setGeoJsonSource:discovery.facts.source']);
+    });
+
     test('dispose vergisst alles', () async {
       host
         ..registerImages(<MapOverlayImage>[imageFor('fact.hist.uncollected')])
@@ -921,6 +987,33 @@ class FailingOverlayDriver extends RecordingOverlayDriver {
   Future<void> addSource(String sourceId, SourceProperties properties) async {
     await super.addSource(sourceId, properties);
     throw StateError('Quelle $sourceId ließ sich nicht anlegen');
+  }
+}
+
+/// Ein Treiber, dessen erstes `addSource` wirft und jedes weitere gelingt.
+class FailingOnceOverlayDriver extends RecordingOverlayDriver {
+  bool _failed = false;
+
+  @override
+  Future<void> addSource(String sourceId, SourceProperties properties) async {
+    if (!_failed) {
+      _failed = true;
+      calls.add('addSource:$sourceId');
+      throw StateError('Quelle $sourceId ließ sich nicht anlegen');
+    }
+    await super.addSource(sourceId, properties);
+  }
+}
+
+/// Ein Treiber, der wie das SDK eine schon vorhandene Quelle ablehnt.
+class StrictOverlayDriver extends RecordingOverlayDriver {
+  @override
+  Future<void> addSource(String sourceId, SourceProperties properties) async {
+    if (sources.containsKey(sourceId)) {
+      calls.add('addSource:$sourceId');
+      throw StateError('Quelle $sourceId gibt es schon');
+    }
+    await super.addSource(sourceId, properties);
   }
 }
 

@@ -50,6 +50,7 @@ import 'package:fact_app/app/localization/app_strings.dart';
 import 'package:fact_app/app/localization/localization_providers.dart';
 import 'package:fact_app/app/theme/fact_colors.dart';
 import 'package:fact_app/app/theme/fact_typography.dart';
+import 'package:fact_app/core/async/detached_work.dart';
 import 'package:fact_app/features/challenges/application/active_hunt_providers.dart';
 import 'package:fact_app/features/challenges/application/hunt_run.dart';
 import 'package:fact_app/features/challenges/domain/hunt_arrow.dart';
@@ -438,9 +439,14 @@ class _HuntPillState extends ConsumerState<HuntPill> {
                       )
                     : GestureDetector(
                         behavior: HitTestBehavior.opaque,
-                        onTap: () => ref
-                            .read(huntRunProvider.notifier)
-                            .unlockHint(index),
+                        // Die Oberfläche folgt sofort, gespeichert wird
+                        // im Hintergrund. Ein Fehlschlag dabei wird über
+                        // [reportDetached] gemeldet statt verworfen
+                        // (`docs/engineering/flutter.md` §7).
+                        onTap: () => reportDetached(
+                          ref.read(huntRunProvider.notifier).unlockHint(index),
+                          origin: 'challenges.hunt_pill.unlock_hint',
+                        ),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: <Widget>[

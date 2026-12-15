@@ -62,6 +62,28 @@ void main() {
       ]);
     });
 
+    test('hängt eine Stapelspur Zeile für Zeile mit Präfix an', () {
+      // Jede Zeile trägt das Präfix, sonst fiele die Spur durch den
+      // Logcat-Filter und nur die Kopfzeile käme an. Die Kopfzeile selbst
+      // bleibt unverändert, damit bestehende Filter auf den Namen weiter
+      // greifen.
+      final lines = <String>[];
+      final StackTrace trace = StackTrace.fromString(
+        '#0      a (package:fact_app/a.dart:1:1)\n'
+        '#1      b (package:fact_app/b.dart:2:2)\n',
+      );
+
+      ConsoleDiagnosticSink(write: lines.add).report(
+        DiagnosticEvent('a.b.c', const <String, String>{'k': 'v'}, trace),
+      );
+
+      expect(lines, <String>[
+        'FACT-DIAG a.b.c k=v',
+        'FACT-DIAG   #0      a (package:fact_app/a.dart:1:1)',
+        'FACT-DIAG   #1      b (package:fact_app/b.dart:2:2)',
+      ]);
+    });
+
     test('meldet jedes Ereignis, auch dasselbe zweimal', () {
       // Kein Entprellen und kein Zusammenfassen: eine Senke, deren Zweck das
       // Finden eines Fehlers ist, darf nicht selbst entscheiden, welche

@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:fact_app/features/challenges/application/active_hunt_providers.dart';
 import 'package:fact_app/features/challenges/application/hunt_plan.dart';
 import 'package:fact_app/features/challenges/application/hunt_run.dart';
+import 'package:fact_app/features/challenges/data/key_value_active_hunt_store.dart';
 import 'package:fact_app/features/challenges/domain/active_hunt_store.dart';
 import 'package:fact_app/features/challenges/domain/entities/active_hunt.dart';
 import 'package:fact_app/features/challenges/domain/value_objects/hunt_duration.dart';
@@ -10,8 +13,10 @@ import 'package:fact_app/features/facts/domain/value_objects/fact_coordinates.da
 import 'package:fact_app/features/facts/domain/value_objects/fact_id.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_text.dart';
 import 'package:fact_app/kernel/puzzle_difficulty.dart';
+import 'package:fact_app/services/preferences/shared_preferences_key_value_store.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 /// Der Lesezugang zur laufenden Jagd, wie `discovery` ihn bekommt.
 void main() {
@@ -207,6 +212,63 @@ void main() {
       expect(store.readActiveHunt(), isNull);
     });
 
+    group('ein nicht abgewartetes Speichern und end()', () {
+      // Die Vermutung aus der Prüfung vom 15.12.2026: `HuntPill` wartet nicht
+      // auf `unlockHint`, `end()` löscht danach. Liefe das Schreiben erst nach
+      // dem Löschen an, stünde die beendete Jagd nach einem Neustart wieder im
+      // Speicher. Beide Proben unten zeigen, dass das nicht passiert.
+
+      test('das Schreiben geht vor dem Löschen beim Speicher ein, auch wenn '
+          'es noch nicht fertig ist', () async {
+        final _SlowWriteActiveHuntStore store = _SlowWriteActiveHuntStore();
+        final ProviderContainer container = containerWith(store);
+        final HuntRunNotifier notifier = container.read(
+          huntRunProvider.notifier,
+        );
+        final Future<void> started = notifier.start(_plan(2));
+        store.release();
+        await started;
+        store.operations.clear();
+
+        final Future<void> pendingWrite = notifier.unlockHint(1);
+        await notifier.end();
+
+        // Das Schreiben ist noch offen und trotzdem schon vor dem Löschen
+        // eingegangen. Der Speicher arbeitet in Eingangsreihenfolge
+        // (`SharedPreferences` setzt seinen Zwischenspeicher im Aufruf selbst,
+        // die Plattformkanäle sind geordnet), also gewinnt das Löschen.
+        expect(store.operations, <String>['write', 'clear']);
+        store.release();
+        await pendingWrite;
+      });
+
+      test('über den echten Speicher bleibt nach einem Neustart nichts '
+          'stehen', () async {
+        SharedPreferences.setMockInitialValues(<String, Object>{});
+        final SharedPreferences preferences =
+            await SharedPreferences.getInstance();
+        final ProviderContainer container = containerWith(
+          KeyValueActiveHuntStore(SharedPreferencesKeyValueStore(preferences)),
+        );
+        final HuntRunNotifier notifier = container.read(
+          huntRunProvider.notifier,
+        );
+        await notifier.start(_plan(2));
+
+        final Future<void> pendingWrite = notifier.unlockHint(1);
+        await notifier.end();
+        await pendingWrite;
+
+        // `reload` liest neu von der Plattform statt aus dem Zwischenspeicher,
+        // also das, was ein Neustart sähe.
+        await preferences.reload();
+        expect(
+          preferences.getString(KeyValueActiveHuntStore.storageKey),
+          isNull,
+        );
+      });
+    });
+
     test(
       'ein Befehl ohne laufende Jagd tut nichts und schreibt nicht',
       () async {
@@ -327,6 +389,40 @@ class _RecordingActiveHuntStore implements ActiveHuntStore {
   Future<void> clearActiveHunt() async {
     clears++;
     _hunt = null;
+  }
+}
+
+/// Nimmt jeden Aufruf sofort entgegen und schreibt ihn in [operations], hält
+/// aber jedes Schreiben offen, bis [release] es freigibt.
+///
+/// So steht ein Schreibvorgang noch aus, während `end()` schon löscht: genau
+/// der Wettlauf, um den es geht.
+class _SlowWriteActiveHuntStore implements ActiveHuntStore {
+  final List<String> operations = <String>[];
+  final List<Completer<void>> _pending = <Completer<void>>[];
+
+  /// Schließt alle offenen Schreibvorgänge ab.
+  void release() {
+    for (final Completer<void> completer in _pending) {
+      completer.complete();
+    }
+    _pending.clear();
+  }
+
+  @override
+  ActiveHunt? readActiveHunt() => null;
+
+  @override
+  Future<void> writeActiveHunt(ActiveHunt hunt) {
+    operations.add('write');
+    final Completer<void> completer = Completer<void>();
+    _pending.add(completer);
+    return completer.future;
+  }
+
+  @override
+  Future<void> clearActiveHunt() async {
+    operations.add('clear');
   }
 }
 

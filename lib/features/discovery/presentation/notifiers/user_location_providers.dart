@@ -130,7 +130,7 @@ class UserLocationNotifier extends Notifier<UserLocationState> {
         .report(
           DiagnosticEvent(streamErrorEvent, <String, String>{
             'type': error.runtimeType.toString(),
-          }),
+          }, stackTrace),
         );
   }
 }

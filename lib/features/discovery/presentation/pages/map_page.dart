@@ -148,6 +148,7 @@ class MapPage extends ConsumerStatefulWidget {
     required this.mapSurface,
     this.huntOverlay,
     this.now,
+    this.buildBalloonImages = buildFactBalloonImages,
     super.key,
   });
 
@@ -181,6 +182,13 @@ class MapPage extends ConsumerStatefulWidget {
   /// verstrichene Zeit ohne echtes Warten vorzuspulen, dasselbe Muster wie
   /// `now` bei `MapCameraHost`.
   final Duration Function()? now;
+
+  /// Zeichnet die Ballonbilder, im echten Betrieb [buildFactBalloonImages].
+  ///
+  /// Eine Naht für Tests, dasselbe Muster wie [now]: ob ein gescheitertes
+  /// Zeichnen beim nächsten Anlass wiederholt wird, lässt sich nur mit einem
+  /// Zeichnen prüfen, das auf Zuruf scheitert.
+  final BalloonImageBuilder buildBalloonImages;
 
   /// Münzstand ohne `features/progression`.
   static const int placeholderCoins = 0;
@@ -392,7 +400,8 @@ class _MapPageState extends ConsumerState<MapPage> {
   ///
   /// `null` heißt „noch keine". Gemerkt, weil [didChangeDependencies] bei jeder
   /// Änderung der Umgebung erneut läuft, auch bei einem Tabwechsel: ohne diese
-  /// Marke entstünden zwölf Bilder je Wechsel.
+  /// Marke entstünden zwölf Bilder je Wechsel. Scheitert das Zeichnen, wird
+  /// die Marke zurückgenommen, damit der nächste Lauf es erneut versucht.
   double? _balloonPixelRatio;
 
   /// Ob die Ballonbilder beim Host angemeldet sind.
@@ -552,16 +561,31 @@ class _MapPageState extends ConsumerState<MapPage> {
     // dieselbe.
     final MapHost host = ref.read(mapHostProvider);
     reportDetached(
-      buildFactBalloonImages(pixelRatio: pixelRatio).then((
-        List<MapOverlayImage> drawn,
-      ) {
-        if (!mounted) {
-          return;
-        }
-        host.registerOverlayImages(drawn);
-        _balloonImagesRegistered = true;
-        _deliverOverlay();
-      }),
+      widget
+          .buildBalloonImages(pixelRatio: pixelRatio)
+          .then(
+            (List<MapOverlayImage> drawn) {
+              if (!mounted) {
+                return;
+              }
+              host.registerOverlayImages(drawn);
+              _balloonImagesRegistered = true;
+              _deliverOverlay();
+            },
+            onError: (Object error, StackTrace stackTrace) {
+              // Die Marke wieder freigeben, sonst gälte dieses
+              // Bildverhältnis als erledigt, und der nächste
+              // [didChangeDependencies] zeichnete nicht erneut. Nur wenn
+              // sie noch auf diesem Verhältnis steht: hat sich das Gerät
+              // inzwischen umgestellt, läuft schon ein neuer Versuch.
+              // Weitergeworfen, damit [reportDetached] den Fehlschlag
+              // meldet.
+              if (_balloonPixelRatio == pixelRatio) {
+                _balloonPixelRatio = null;
+              }
+              Error.throwWithStackTrace(error, stackTrace);
+            },
+          ),
       origin: 'discovery.fact_balloons',
     );
   }

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:fact_app/app/localization/language_preference_store.dart';
 import 'package:fact_app/app/localization/localization_providers.dart';
@@ -9,6 +10,7 @@ import 'package:fact_app/core/anchors/anchor_target.dart';
 import 'package:fact_app/core/diagnostics/diagnostic_sink.dart';
 import 'package:fact_app/core/diagnostics/diagnostics_providers.dart';
 import 'package:fact_app/features/discovery/presentation/discovery_anchors.dart';
+import 'package:fact_app/features/discovery/presentation/fact_balloon_images.dart';
 import 'package:fact_app/features/discovery/presentation/fact_categories.dart';
 import 'package:fact_app/features/discovery/presentation/fact_group_expand.dart';
 import 'package:fact_app/features/discovery/presentation/fact_overlay.dart';
@@ -176,6 +178,7 @@ void main() {
     bool branchIsActive = true,
     Duration Function()? now,
     Widget? huntOverlay,
+    BalloonImageBuilder? buildBalloonImages,
   }) {
     return tester.pumpWidget(
       UncontrolledProviderScope(
@@ -198,6 +201,8 @@ void main() {
                   mapSurface: mapSurfaceStandIn,
                   huntOverlay: huntOverlay,
                   now: now,
+                  buildBalloonImages:
+                      buildBalloonImages ?? buildFactBalloonImages,
                 ),
               ),
             ),
@@ -1099,6 +1104,51 @@ void main() {
             .toSet(),
         <double>{3},
       );
+    });
+
+    testWidgets('scheitert das Zeichnen, wird beim gleichen Bildverhältnis '
+        'erneut gezeichnet', (tester) async {
+      // Bis zum 15.12.2026 merkte sich der Bildschirm das Bildverhältnis
+      // **vor** dem Zeichnen. Scheiterte es einmal, galt es trotzdem als
+      // erledigt, und auf demselben Gerät gab es keinen zweiten Versuch: die
+      // Fakt-Ballons fehlten für den Rest der Sitzung.
+      int calls = 0;
+      Future<List<MapOverlayImage>> flaky({required double pixelRatio}) {
+        calls++;
+        if (calls == 1) {
+          return Future<List<MapOverlayImage>>.error(
+            StateError('Zeichnen gescheitert'),
+          );
+        }
+        return Future<List<MapOverlayImage>>.value(<MapOverlayImage>[
+          MapOverlayImage(
+            styleId: 'fact.hist.uncollected',
+            bytes: Uint8List.fromList(const <int>[137, 80, 78, 71]),
+            pixelRatio: pixelRatio,
+          ),
+        ]);
+      }
+
+      final ProviderContainer container = newContainer();
+      await pumpPage(tester, container: container, buildBalloonImages: flaky);
+      await tester.pump();
+      expect(tester.takeException(), isA<StateError>());
+      expect(host.registeredImages, isEmpty);
+
+      // Ein Tabwechsel hin und zurück: dasselbe Bildverhältnis, aber ein neuer
+      // Lauf von `didChangeDependencies`.
+      await pumpPage(
+        tester,
+        container: container,
+        branchIsActive: false,
+        buildBalloonImages: flaky,
+      );
+      await pumpPage(tester, container: container, buildBalloonImages: flaky);
+      await tester.pump();
+
+      expect(calls, 2);
+      expect(host.registeredImages, hasLength(1));
+      expect(tester.takeException(), isNull);
     });
 
     testWidgets('solange nichts geladen ist, geht nichts an den Host', (

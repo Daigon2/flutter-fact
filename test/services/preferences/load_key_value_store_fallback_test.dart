@@ -49,6 +49,9 @@ void main() {
     // „ging nicht" und niemand weiß, ob ein Plugin fehlt oder die Platte voll
     // ist.
     expect(sink.events.single.attributes['error'], isNotEmpty);
+    // Und die Stapelspur, damit sich die Stelle wiederfinden lässt
+    // (`docs/engineering/flutter.md` §7).
+    expect(sink.events.single.stackTrace, isNotNull);
   });
 
   test('der Rückfall ist benutzbar und nicht bloß vorhanden', () async {

@@ -164,6 +164,7 @@ void main() {
       final event = diagnostics.events.single;
       expect(event.name, UserLocationNotifier.streamErrorEvent);
       expect(event.attributes['type'], 'FormatException');
+      expect(event.stackTrace, isNotNull);
       expect(
         event.attributes.values.join(' '),
         isNot(contains('48.1351')),

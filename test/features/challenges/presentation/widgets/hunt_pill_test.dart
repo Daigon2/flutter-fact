@@ -6,6 +6,8 @@ import 'package:fact_app/app/theme/fact_theme.dart';
 import 'package:fact_app/features/challenges/application/active_hunt_providers.dart';
 import 'package:fact_app/features/challenges/application/hunt_plan.dart';
 import 'package:fact_app/features/challenges/application/hunt_run.dart';
+import 'package:fact_app/features/challenges/domain/active_hunt_store.dart';
+import 'package:fact_app/features/challenges/domain/entities/active_hunt.dart';
 import 'package:fact_app/features/challenges/domain/hunt_hints.dart';
 import 'package:fact_app/features/challenges/domain/value_objects/hunt_duration.dart';
 import 'package:fact_app/features/challenges/presentation/widgets/hunt_pill.dart';
@@ -16,6 +18,7 @@ import 'package:fact_app/features/facts/domain/value_objects/fact_id.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_text.dart';
 import 'package:fact_app/kernel/puzzle_difficulty.dart';
 import 'package:fact_app/map/domain/map_position.dart';
+import 'package:flutter/foundation.dart' show FlutterExceptionHandler;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -41,6 +44,7 @@ void main() {
     WidgetTester tester, {
     HuntRun? initialRun,
     MapPosition? userPosition,
+    ActiveHuntStore? store,
   }) async {
     final ProviderContainer container = ProviderContainer(
       overrides: [
@@ -48,6 +52,7 @@ void main() {
           InMemoryLanguagePreferenceStore(),
         ),
         huntRunProvider.overrideWith(() => _SeededHuntRunNotifier(initialRun)),
+        if (store != null) activeHuntStoreProvider.overrideWithValue(store),
       ],
     );
     addTearDown(container.dispose);
@@ -226,6 +231,39 @@ void main() {
       },
     );
 
+    testWidgets(
+      'scheitert das Speichern nach dem Freischalten, wird es gemeldet und '
+      'nicht verschluckt',
+      (tester) async {
+        // Der Tipp stößt einen Schreibvorgang an, auf den niemand wartet.
+        // `docs/engineering/flutter.md` §7 verlangt für abgekoppelte Arbeit
+        // einen Helfer mit Fehlermeldung; ein verworfenes `Future` landete
+        // als unbehandelter Fehler in der Zone, ohne Herkunft.
+        final List<FlutterErrorDetails> reported = <FlutterErrorDetails>[];
+        final HuntRun run = HuntRun.start(_plan(stopCount: 2));
+
+        await pumpPill(tester, initialRun: run, store: _FailingWriteStore());
+        await tester.tap(find.byType(HuntPill));
+        await tester.pumpAndSettle();
+
+        final FlutterExceptionHandler? previous = FlutterError.onError;
+        FlutterError.onError = reported.add;
+        try {
+          await tester.tap(find.textContaining('Tipp freischalten (−20'));
+          await tester.pump();
+        } finally {
+          FlutterError.onError = previous;
+        }
+
+        expect(reported, hasLength(1));
+        expect(reported.single.exception, isA<StateError>());
+        expect(
+          reported.single.context.toString(),
+          contains('challenges.hunt_pill.unlock_hint'),
+        );
+      },
+    );
+
     testWidgets('ein Hinweis ohne Text und gesperrt wird nicht gezeigt', (
       tester,
     ) async {
@@ -337,6 +375,19 @@ FactPuzzle _puzzle() => const FactPuzzle(
   difficulty: PuzzleDifficulty.leicht,
   confidence: 'curated',
 );
+
+/// Ein Speicher, dessen Schreiben scheitert.
+class _FailingWriteStore implements ActiveHuntStore {
+  @override
+  ActiveHunt? readActiveHunt() => null;
+
+  @override
+  Future<void> writeActiveHunt(ActiveHunt hunt) =>
+      Future<void>.error(StateError('Speichern gescheitert'));
+
+  @override
+  Future<void> clearActiveHunt() async {}
+}
 
 /// Liefert [initial] als Startwert statt `null`, siehe den Dateikopf.
 class _SeededHuntRunNotifier extends HuntRunNotifier {

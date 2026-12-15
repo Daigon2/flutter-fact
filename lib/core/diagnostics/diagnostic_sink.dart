@@ -20,18 +20,34 @@ library;
 ///
 /// [name] ist ein stabiler, punktierter Bezeichner wie
 /// `facts.mapping_defects`. [attributes] trägt kurze Kennwerte, typischerweise
-/// Zähler und Feldnamen.
+/// Zähler und Feldnamen. [stackTrace] trägt die Stapelspur, wenn das Ereignis
+/// aus einem abgefangenen Fehler entsteht.
 class DiagnosticEvent {
   /// [attributes] wird kopiert und unveränderlich gemacht, damit ein Aufrufer
   /// das Ereignis nach dem Absenden nicht mehr verändern kann.
-  DiagnosticEvent(this.name, [Map<String, String> attributes = const {}])
-    : attributes = Map<String, String>.unmodifiable(attributes);
+  DiagnosticEvent(
+    this.name, [
+    Map<String, String> attributes = const {},
+    this.stackTrace,
+  ]) : attributes = Map<String, String>.unmodifiable(attributes);
 
   /// Stabiler Bezeichner des Ereignisses.
   final String name;
 
   /// Kennwerte des Ereignisses, unveränderlich.
   final Map<String, String> attributes;
+
+  /// Die Stapelspur des Fehlers, aus dem das Ereignis entstand, sonst `null`.
+  ///
+  /// Gibt es, weil `docs/engineering/flutter.md` §7 und §10 verlangen, dass
+  /// eine Stapelspur erhalten bleibt. Ohne sie trägt ein abgefangener Fehler
+  /// nur seinen Typnamen, und "StateError" allein sagt nicht, woher er kam.
+  ///
+  /// **Keine Ausnahme vom Verbot oben.** Eine Stapelspur besteht aus Dateien,
+  /// Zeilen und Funktionsnamen des eigenen Codes, nicht aus Nutzdaten. Die
+  /// Fehlermeldung selbst gehört weiterhin nicht hierher: sie kann Interna
+  /// eines Vendors oder Koordinaten tragen.
+  final StackTrace? stackTrace;
 
   @override
   String toString() => 'DiagnosticEvent($name, $attributes)';

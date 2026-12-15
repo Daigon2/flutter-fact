@@ -603,12 +603,12 @@ class MapCameraHost implements MapHost {
               LatLng(position.latitude, position.longitude),
         ),
       );
-    } on Object catch (error) {
+    } on Object catch (error, stackTrace) {
       _diagnostics.report(
         DiagnosticEvent(projectionFailedEvent, <String, String>{
           'count': '${positions.length}',
           'reason': error.runtimeType.toString(),
-        }),
+        }, stackTrace),
       );
       return nothing;
     }

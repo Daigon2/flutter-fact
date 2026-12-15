@@ -447,6 +447,13 @@ final class FactBalloonMetrics {
 // Fabrik
 // -----------------------------------------------------------------------------
 
+/// Die Gestalt von [buildFactBalloonImages].
+///
+/// Benannt, damit `MapPage` sie als Naht annehmen kann: ein Test braucht ein
+/// Zeichnen, das einmal scheitert, und das echte scheitert nicht auf Zuruf.
+typedef BalloonImageBuilder =
+    Future<List<MapOverlayImage>> Function({required double pixelRatio});
+
 /// Zeichnet je Kategorie einen Ballon, für ein Gerät mit [pixelRatio].
 ///
 /// Der Reihe nach und nicht nebenläufig: zwölf kleine Bilder sind in Summe

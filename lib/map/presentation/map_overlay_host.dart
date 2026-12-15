@@ -123,6 +123,15 @@ class MapOverlayHost {
 
   MapOverlayDriver? _driver;
 
+  /// Zählt jedes Binden und Lösen der Karte mit.
+  ///
+  /// Eine Installation merkt sich den Stand beim Einreihen. Ist er beim
+  /// Ausführen ein anderer, gehört sie zu einer Karte, die es nicht mehr gibt:
+  /// [bindSurface] hat für die neue schon eine eigene eingereiht. Liefe die
+  /// alte trotzdem, legte sie die Quelle ein zweites Mal an, und das zweite
+  /// Anlegen scheiterte.
+  int _surfaceGeneration = 0;
+
   /// Die Kette der SDK-Aufrufe, siehe [_enqueue].
   Future<void> _work = Future<void>.value();
 
@@ -149,6 +158,7 @@ class MapOverlayHost {
   /// ein Symbol-Layer ohne sein Bild zeichnet nichts.
   void bindSurface(MapOverlayDriver driver) {
     _driver = driver;
+    _surfaceGeneration++;
     _installed.clear();
     for (final MapOverlayImage image in _images.values) {
       _pushImage(image);
@@ -165,6 +175,7 @@ class MapOverlayHost {
   /// vorhanden und schöbe Daten in etwas, das es nicht gibt.
   void unbindSurface() {
     _driver = null;
+    _surfaceGeneration++;
     _installed.clear();
   }
 
@@ -272,11 +283,33 @@ class MapOverlayHost {
   /// (`screen-map.jsx:1954-2029`): Grundkreis, weicher Mittelkreis, Glanz,
   /// Zahl. Die einzelnen Punkte kommen zuletzt, damit ein Ballon nicht hinter
   /// einer Gruppe verschwindet.
+  ///
+  /// **Als installiert gilt die Überlagerung sofort**, damit ein zweiter
+  /// [setOverlay], der vor dem Ende der Kette kommt, nicht ein zweites Mal
+  /// anlegt. Scheitert das Anlegen der Quelle, wird die Markierung wieder
+  /// zurückgenommen: sonst nähme jeder spätere [setOverlay] den Weg über
+  /// `setGeoJsonSource` in eine Quelle, die es nicht gibt, und die
+  /// Überlagerung fehlte bis zum nächsten Binden. Scheitert erst ein Layer,
+  /// steht die Quelle, und die Markierung bleibt.
   void _install(MapOverlay overlay) {
     _installed.add(overlay.id);
+    final int generation = _surfaceGeneration;
     _enqueue('map.overlay.install', (MapOverlayDriver driver) async {
+      if (generation != _surfaceGeneration) {
+        return;
+      }
       final String sourceId = overlaySourceId(overlay.id);
-      await driver.addSource(sourceId, overlaySourceProperties(overlay));
+      try {
+        await driver.addSource(sourceId, overlaySourceProperties(overlay));
+      } on Object {
+        // Nur zurücknehmen, wenn die Karte noch dieselbe ist. Wurde während
+        // des Wartens neu gebunden, gehört die Markierung schon der neuen
+        // Installation.
+        if (generation == _surfaceGeneration) {
+          _installed.remove(overlay.id);
+        }
+        rethrow;
+      }
 
       if (overlay.grouping != null) {
         for (final MapOverlayGroupLayer layer in overlayGroupCircleLayers(

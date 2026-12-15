@@ -1068,6 +1068,7 @@ void main() {
       expect(located, <MapScreenPoint?>[null]);
       expect(sink.names, <String>[MapCameraHost.projectionFailedEvent]);
       expect(sink.events.single.attributes['reason'], 'StateError');
+      expect(sink.events.single.stackTrace, isNotNull);
     });
 
     test('eine leere Anfrage geht gar nicht erst hinaus', () async {
