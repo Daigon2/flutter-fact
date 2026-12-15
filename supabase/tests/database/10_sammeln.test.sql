@@ -6,7 +6,7 @@
 
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(14);
+select plan(15);
 
 insert into auth.users (instance_id, id, aud, role, email, created_at,
   updated_at, is_anonymous, raw_app_meta_data, raw_user_meta_data)
@@ -111,9 +111,15 @@ select is(
 select set_config('request.jwt.claims',
   '{"sub":"22222222-2222-4222-8222-222222222222","role":"authenticated","is_anonymous":false}', true);
 select is(
-  (select count(*) from public.collected_facts) +
-  (select count(*) from public.wallet_balance),
-  0::bigint, 'Konto B sieht weder Sammlung noch Kontostand von A'
+  (select count(*) from public.collected_facts),
+  0::bigint, 'Konto B sieht die Sammlung von A nicht'
+);
+-- Die View ist profiles left join wallet_balances: jedes Konto sieht immer
+-- genau seine eigene Zeile, ohne Buchung mit 0.
+select results_eq(
+  $$ select user_id::text, coin_balance from public.wallet_balance $$,
+  $$ values ('22222222-2222-4222-8222-222222222222', 0::bigint) $$,
+  'Konto B sieht nur den eigenen Kontostand, und der steht bei 0'
 );
 
 -- Direkt schreiben geht an keiner Stelle.
