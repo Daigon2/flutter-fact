@@ -110,7 +110,16 @@ sealed class MapCameraIntent {
     required this.change,
     required this.motion,
     required this.origin,
+    this.resumesFollow = false,
   });
+
+  /// Ob diese Absicht die freie Kamera beendet und das Folgen zurückholt.
+  ///
+  /// In der PWA setzt `recenter` den Modus wieder auf `follow`
+  /// (`screen-map.jsx:4717-4734`), nachdem Verschieben ihn auf `free`
+  /// gestellt hat. Nur „zurück zu mir“ tut das; jede andere Absicht lässt
+  /// den Modus stehen (P26b).
+  final bool resumesFollow;
 
   /// Was sich ändern soll.
   final MapCameraChange change;
@@ -148,6 +157,7 @@ final class MapCameraCommand extends MapCameraIntent {
     required super.origin,
     required this.releasesBearingLock,
     required this.clearsFollowAnchor,
+    super.resumesFollow,
   });
 
   /// Ob dieser Befehl das Einrasten der Blickrichtung wieder löst.
@@ -199,6 +209,7 @@ final class MapCameraOneShot extends MapCameraIntent {
     required super.motion,
     required super.origin,
     this.yieldsToRunningAnimation = false,
+    super.resumesFollow,
   });
 
   /// Ob diese Absicht einer laufenden Animation weicht.

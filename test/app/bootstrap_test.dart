@@ -17,6 +17,9 @@ import 'package:fact_app/features/challenges/domain/active_hunt_store.dart';
 import 'package:fact_app/features/challenges/domain/entities/active_hunt.dart';
 import 'package:fact_app/features/challenges/domain/value_objects/hunt_duration.dart';
 import 'package:fact_app/features/collection/application/collect_fact_service.dart';
+import 'package:fact_app/features/discovery/application/map_orientation_providers.dart';
+import 'package:fact_app/features/discovery/data/key_value_map_orientation_store.dart';
+import 'package:fact_app/features/discovery/domain/map_orientation.dart';
 import 'package:fact_app/features/facts/application/collected_facts_providers.dart';
 import 'package:fact_app/features/facts/application/fact_providers.dart';
 import 'package:fact_app/features/facts/data/key_value_collected_facts_store.dart';
@@ -383,6 +386,22 @@ void main() {
       addTearDown(container.dispose);
 
       expect(container.read(audioModeStoreProvider).isEnabled(), isTrue);
+    });
+
+    test('bindet die Ausrichtung der Karte an den Speicher (P26c)', () {
+      final container = ProviderContainer(
+        overrides: _scope(
+          preferences: InMemoryKeyValueStore(<String, Object>{
+            KeyValueMapOrientationStore.storageKey: 'heading',
+          }),
+        ).overrides,
+      );
+      addTearDown(container.dispose);
+
+      expect(
+        container.read(mapOrientationStoreProvider).read(),
+        MapOrientation.heading,
+      );
     });
 
     test(

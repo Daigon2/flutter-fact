@@ -30,7 +30,6 @@ class MapTopRightColumn extends StatelessWidget {
     required this.isCompassDead,
     required this.compassTooltip,
     required this.onCompassTap,
-    required this.onCompassLongPress,
     super.key,
   });
 
@@ -64,9 +63,6 @@ class MapTopRightColumn extends StatelessWidget {
   /// Kurzer Tipp auf den Kompass.
   final VoidCallback? onCompassTap;
 
-  /// Langer Druck auf den Kompass.
-  final VoidCallback? onCompassLongPress;
-
   @override
   Widget build(BuildContext context) {
     return Column(
@@ -84,7 +80,6 @@ class MapTopRightColumn extends StatelessWidget {
           isDead: isCompassDead,
           tooltip: compassTooltip,
           onTap: onCompassTap,
-          onLongPress: onCompassLongPress,
         ),
       ],
     );

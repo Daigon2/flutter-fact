@@ -117,7 +117,6 @@ class MapTopChrome extends ConsumerWidget {
     required this.onModeSelected,
     this.onCityTap,
     this.onCompassTap,
-    this.onCompassLongPress,
     this.bearingDegrees = 0,
     this.isCompassDead = false,
     this.tourReady = false,
@@ -146,20 +145,6 @@ class MapTopChrome extends ConsumerWidget {
 
   /// Kantenlänge des Kompass-Knopfes, `btnStyle` in `screen-map.jsx:3027`.
   static const double compassSize = 44;
-
-  /// Wie lange gedrückt werden muss, damit aus dem Tipp ein langer Druck wird.
-  ///
-  /// `screen-map.jsx:3173`: der `setTimeout` im `onPointerDown` läuft **700
-  /// Millisekunden**, und `onPointerUp` behandelt alles davor als kurzen Druck
-  /// (`:3175-3185`).
-  ///
-  /// **Flutters Standard ist ein anderer**, `kLongPressTimeout` steht auf 500
-  /// (`flutter/lib/src/gestures/constants.dart:29`). Bis Schritt 13 fiel das
-  /// nicht auf, weil beide Rückrufe `null` waren und keine Geste irgendwo
-  /// ankam. `GestureDetector` lässt die Dauer nicht einstellen, deshalb steht
-  /// im Kompass-Knopf ein `RawGestureDetector` mit
-  /// `LongPressGestureRecognizer(duration: ...)`.
-  static const Duration compassLongPressDuration = Duration(milliseconds: 700);
 
   /// Wie viel Platz die rechte Spalte dem Umschalter links und rechts frei
   /// hält.
@@ -201,10 +186,6 @@ class MapTopChrome extends ConsumerWidget {
 
   /// Kurzer Tipp auf den Kompass, in der Quelle Neuzentrieren (`:3175-3185`).
   final VoidCallback? onCompassTap;
-
-  /// Langer Druck auf den Kompass, in der Quelle der harte Reset der Kamera
-  /// (`:3158-3174`).
-  final VoidCallback? onCompassLongPress;
 
   /// Blickrichtung der Karte in Grad. Die Nadel dreht dagegen, `:1792`
   /// (`rotate(${-map.getBearing()}deg)`).
@@ -310,14 +291,10 @@ class MapTopChrome extends ConsumerWidget {
                     bearingDegrees: bearingDegrees,
                     isCompassDead: isCompassDead,
                     onCompassTap: onCompassTap,
-                    onCompassLongPress: onCompassLongPress,
-                    compassTooltip:
-                        strings.text('map.myLocation') +
-                        strings.text(
-                          isCompassDead
-                              ? 'map.compassOffLongPress'
-                              : 'map.longPressReset',
-                        ),
+                    // P26d: ohne den Hinweis auf den langen Druck, den es
+                    // nicht mehr gibt. Die Beschriftungen je Ausrichtung
+                    // kommen mit den neuen Texten (P37).
+                    compassTooltip: strings.text('map.myLocation'),
                   ),
                 ),
               ],

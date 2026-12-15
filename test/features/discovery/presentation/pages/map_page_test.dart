@@ -14,6 +14,8 @@ import 'package:fact_app/features/collection/domain/entities/collect_attempt.dar
 import 'package:fact_app/features/collection/domain/entities/collect_outcome.dart';
 import 'package:fact_app/features/collection/domain/failures/collect_failure.dart';
 import 'package:fact_app/features/collection/domain/repositories/collection_repository.dart';
+import 'package:fact_app/features/discovery/application/map_orientation_providers.dart';
+import 'package:fact_app/features/discovery/domain/map_orientation.dart';
 import 'package:fact_app/features/discovery/presentation/discovery_anchors.dart';
 import 'package:fact_app/features/discovery/presentation/fact_balloon_images.dart';
 import 'package:fact_app/features/discovery/presentation/fact_categories.dart';
@@ -152,6 +154,9 @@ void main() {
     MapOverlay overlay = factOverlay,
     CollectionRepository? collection,
     ProgressSnapshot? serverProgress,
+    // Die alten Tests setzen voraus, dass die Karte mitdreht; der Standard
+    // der App ist seit P26c Norden oben und hat eigene Tests.
+    MapOrientation mapOrientation = MapOrientation.heading,
   }) {
     // **Mit `addTearDown`, und das ist seit Schritt 12 keine Kosmetik mehr:**
     // an diesem Container hängen jetzt eine `MapHostRegistry` und ein
@@ -166,6 +171,9 @@ void main() {
           diagnosticSinkProvider.overrideWithValue(diagnostics),
         locationServiceProvider.overrideWithValue(location),
         orientationServiceProvider.overrideWithValue(orientation),
+        mapOrientationStoreProvider.overrideWithValue(
+          InMemoryMapOrientationStore(mapOrientation),
+        ),
         // **Ohne diesen Override endet jeder Test hier in „A Timer is still
         // pending".** Der Standard `unavailableFactRepository` wirft, und
         // Riverpod 3 wiederholt einen gescheiterten Provider von sich aus bis
@@ -285,23 +293,6 @@ void main() {
   Future<void> emitFix(WidgetTester tester, DevicePosition position) async {
     location.emit(position);
     await tester.pump();
-    await tester.pump();
-  }
-
-  /// Ein langer Druck, der lang genug ist.
-  ///
-  /// **`tester.longPress` reicht dafür nicht.** Es hält
-  /// `kLongPressTimeout + kPressTimeout`, also 600 Millisekunden, und der
-  /// Kompass wartet seit Schritt 13 auf die **700** der Quelle
-  /// (`screen-map.jsx:3173`). Mit dem eingebauten Helfer wäre daraus ein
-  /// kurzer Druck geworden, und die Prüfung hätte den falschen Rückruf
-  /// gemessen. Die beiden Grenzen selbst stehen im Test des Chrome.
-  Future<void> longPress(WidgetTester tester, Finder finder) async {
-    final gesture = await tester.startGesture(tester.getCenter(finder));
-    await tester.pump(
-      MapTopChrome.compassLongPressDuration + const Duration(milliseconds: 50),
-    );
-    await gesture.up();
     await tester.pump();
   }
 
@@ -698,31 +689,25 @@ void main() {
         intent.change.center,
         const MapPosition(latitude: 48.2, longitude: 11.7),
       );
-      expect(intent.change.zoom, 15, reason: 'max(12, 15)');
+      expect(intent.change.zoom, mapHomeZoom);
       expect(releasesBearingLock(intent), isFalse);
     });
 
-    testWidgets('die Stadt-Pille rechnet mit dem Live-Zoom der Karte', (
+    testWidgets('die Stadt-Pille holt auch von weit drin auf den Heimatzoom', (
       tester,
     ) async {
-      // **Der Spiegeltest zum Kompass-Tipp, und genau er hat gefehlt.** Der
-      // Test darüber mountet mit Zoom 12 und erwartet 15, und das erfüllt jede
-      // Konstante <= 15. Nachgemessen am 29.08.2026: `currentZoom:
-      // camera.zoom` durch `currentZoom: 0` zu ersetzen, überlebte alle 1177
-      // Tests. Zwei Stellen, gleiches Muster, nur eine geprüft.
+      // P26a: die PWA rechnet nicht mehr mit dem Live-Zoom (`max(zoom, 15)`),
+      // sondern fliegt immer auf MAP_HOME_ZOOM (`screen-map.jsx:4717-4734`).
+      // Von 18,5 aus muss es also hinausgehen, das alte `max` bliebe drin.
       await pumpPage(tester, container: newContainer());
-      await mapComesAlive(tester, zoom: 17);
+      await mapComesAlive(tester, zoom: 18.5);
       await emitFix(tester, fixAt());
       host.intents.clear();
 
       await tester.tap(find.text('München'));
       await tester.pump();
 
-      expect(
-        host.intents.single.change.zoom,
-        17,
-        reason: 'max(17, 15), der Nutzer behält seinen Zoom',
-      );
+      expect(host.intents.single.change.zoom, mapHomeZoom);
     });
 
     testWidgets('der kurze Druck auf den Kompass zentriert neu und löst das '
@@ -731,57 +716,17 @@ void main() {
       await mapComesAlive(tester, zoom: 17);
       await emitFix(tester, fixAt());
       host.intents.clear();
+      // Von Hand gedreht oder verschoben: die Kamera folgt nicht (P26c).
+      host.following = false;
 
       await tester.tap(anchorOf(DiscoveryAnchors.compass));
       await tester.pump();
 
       final intent = host.intents.single;
       expect(intent, isA<MapCameraCommand>());
-      expect(intent.change.zoom, 17, reason: 'max(17, 15)');
+      expect(intent.change.zoom, mapHomeZoom);
       expect(releasesBearingLock(intent), isTrue);
       expect(clearsFollowAnchor(intent), isFalse);
-    });
-
-    testWidgets('der lange Druck setzt zurück und leert den Anker', (
-      tester,
-    ) async {
-      await pumpPage(tester, container: newContainer());
-      await mapComesAlive(tester, zoom: 17);
-      await emitFix(tester, fixAt());
-      host.intents.clear();
-
-      await longPress(tester, anchorOf(DiscoveryAnchors.compass));
-      await tester.pump();
-
-      final intent = host.intents.single;
-      expect(intent, isA<MapCameraCommand>());
-      expect(
-        intent.change.zoom,
-        15,
-        reason: 'der harte Reset setzt, nicht max',
-      );
-      expect(intent.change.bearing, 0);
-      expect(intent.change.pitch, 30);
-      expect(intent.motion, const MapCameraImmediate());
-      expect(releasesBearingLock(intent), isTrue);
-      expect(clearsFollowAnchor(intent), isTrue);
-    });
-
-    testWidgets('der Kompass bleibt ohne Ortung bedienbar', (tester) async {
-      // Beide Gesten lösen das Einrasten unbedingt (`:3166`, `:3182`), und der
-      // lange Druck stellt zusätzlich Neigung und Blickrichtung zurück, auch
-      // ohne Position (`:3170`).
-      await pumpPage(tester, container: newContainer());
-      await mapComesAlive(tester);
-
-      await longPress(tester, anchorOf(DiscoveryAnchors.compass));
-      await tester.pump();
-
-      final intent = host.intents.single;
-      expect(intent.change.center, isNull);
-      expect(intent.change.zoom, isNull);
-      expect(intent.change.pitch, 30);
-      expect(releasesBearingLock(intent), isTrue);
     });
 
     testWidgets('der kurze Druck ohne Ortung löst nur das Einrasten', (
@@ -829,7 +774,6 @@ void main() {
 
       await tester.tap(anchorOf(DiscoveryAnchors.compass));
       await tester.pump();
-      await longPress(tester, anchorOf(DiscoveryAnchors.compass));
 
       expect(
         sink.events
@@ -850,10 +794,65 @@ void main() {
 
       await tester.tap(anchorOf(DiscoveryAnchors.compass));
       await tester.pump();
-      await longPress(tester, anchorOf(DiscoveryAnchors.compass));
       await tester.pump();
 
       expect(host.intents, isEmpty);
+    });
+  });
+
+  group('Ausrichtung Norden oder Blickrichtung (P26c)', () {
+    testWidgets('bei Norden oben dreht ein Kopfwert die Karte nicht', (
+      tester,
+    ) async {
+      await pumpPage(
+        tester,
+        container: newContainer(mapOrientation: MapOrientation.north),
+      );
+      await mapComesAlive(tester, zoom: 17);
+      await emitFix(tester, fixAt());
+      host.intents.clear();
+
+      orientation.emit(headingAt(90));
+      await tester.pump();
+
+      expect(host.intents.where((i) => i.change.changesBearing), isEmpty);
+    });
+
+    testWidgets('folgt die Kamera, schaltet der Kompass auf Mitdrehen um', (
+      tester,
+    ) async {
+      final container = newContainer(mapOrientation: MapOrientation.north);
+      await pumpPage(tester, container: container);
+      await mapComesAlive(tester, zoom: 17);
+      await emitFix(tester, fixAt());
+      host.intents.clear();
+
+      await tester.tap(anchorOf(DiscoveryAnchors.compass));
+      await tester.pump();
+
+      expect(container.read(mapOrientationProvider), MapOrientation.heading);
+      final intent = host.intents.single;
+      expect(intent.change.zoom, isNull, reason: 'kein Zurückholen');
+      expect(intent.change.bearing, isNotNull);
+    });
+
+    testWidgets('zurück auf Norden dreht in 500 ms auf 0', (tester) async {
+      final container = newContainer();
+      await pumpPage(tester, container: container);
+      await mapComesAlive(tester, zoom: 17);
+      await emitFix(tester, fixAt());
+      host.intents.clear();
+
+      await tester.tap(anchorOf(DiscoveryAnchors.compass));
+      await tester.pump();
+
+      expect(container.read(mapOrientationProvider), MapOrientation.north);
+      final intent = host.intents.single;
+      expect(intent.change.bearing, 0);
+      expect(
+        intent.motion,
+        const MapCameraAnimated(Duration(milliseconds: 500)),
+      );
     });
   });
 
@@ -2173,6 +2172,12 @@ void main() {
 /// `onMapCreated`, und das läuft ohne Plattformkanal nie
 /// (`maplibre_map.dart:390-418`).
 class FakeMapHost implements MapHost {
+  /// Ob die Kamera folgt (P26c); Tests stellen es um.
+  bool following = true;
+
+  @override
+  bool get followsUser => following;
+
   final StreamController<MapCameraView> _cameras =
       StreamController<MapCameraView>.broadcast();
 

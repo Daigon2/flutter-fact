@@ -385,6 +385,9 @@ void main() {
 
 /// Ein Karten-Host, der nur die Projektion und die Kamera kann.
 class FakeMarkerMapHost implements MapHost {
+  @override
+  bool get followsUser => true;
+
   final StreamController<MapCameraView> _cameras =
       StreamController<MapCameraView>.broadcast();
 

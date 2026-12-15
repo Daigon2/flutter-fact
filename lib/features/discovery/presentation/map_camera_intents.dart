@@ -51,11 +51,16 @@ import 'package:fact_app/map/domain/map_position.dart';
 import 'package:fact_app/map/domain/map_position_rect.dart';
 import 'package:fact_app/map/domain/map_viewport.dart';
 
-/// Zoomstufe, auf die der Sky-Fall zufliegt. `screen-map.jsx:1734`.
+/// Der Heimatzoom der Karte, `MAP_HOME_ZOOM` in `screen-map.jsx:753`.
 ///
-/// Der Kommentar dort: „PoGo-Parität: weiter raus, ganzes Straßen-Raster
-/// sichtbar".
-const double skyFallZoom = 16.5;
+/// Sky-Fall und „zurück zu mir“ landen beide hier. Die PWA kam in drei
+/// Schritten von 16,5 dorthin (`7e9be61`, `a93995f`, `168abf0`), siehe
+/// `docs/rebuild/p26-kamera.md`.
+const double mapHomeZoom = 17.4;
+
+/// Zoomstufe, auf die der Sky-Fall zufliegt: der Heimatzoom
+/// (`screen-map.jsx:2989-3004`).
+const double skyFallZoom = mapHomeZoom;
 
 /// Neigung am Ende des Sky-Falls, in Grad. `screen-map.jsx:1735`.
 ///
@@ -97,24 +102,8 @@ const Duration skyFallDuration = Duration(milliseconds: 900);
 /// `screen-map.jsx:2673`: `duration: 900` am `easeTo`.
 const Duration followDuration = Duration(milliseconds: 900);
 
-/// Zoomstufe, unter die das Neuzentrieren nicht geht.
-///
-/// `screen-map.jsx:2985`: `zoom: Math.max(m.getZoom(), 15)`. Wer weiter drin
-/// steht als 15, behält seinen Zoom; wer weiter draußen steht, wird
-/// herangeholt.
-const double recenterMinZoom = 15;
-
-/// Wie lange das Neuzentrieren dauert. `screen-map.jsx:2986`.
-const Duration recenterDuration = Duration(milliseconds: 400);
-
-/// Zoomstufe des harten Resets. `screen-map.jsx:3168`.
-const double hardResetZoom = 15;
-
-/// Neigung des harten Resets, in Grad. `screen-map.jsx:3168` und `:3170`.
-const double hardResetPitch = 30;
-
-/// Blickrichtung des harten Resets, in Grad. `screen-map.jsx:3168` und `:3170`.
-const double hardResetBearing = 0;
+/// Wie lange das Neuzentrieren dauert, `screen-map.jsx:4717-4734`.
+const Duration recenterDuration = Duration(milliseconds: 500);
 
 /// Die Eröffnungsanimation auf den ersten Fix, `screen-map.jsx:1731-1739`.
 ///
@@ -220,7 +209,11 @@ MapCameraFollow compassBearingFollowIntent({required double bearing}) =>
       bearingDeadZoneDegrees: MapCameraThresholds.bearingDeadZoneDegrees,
     );
 
-/// Was das Neuzentrieren an der Kamera ändert, `screen-map.jsx:2983-2987`.
+/// Was das Neuzentrieren an der Kamera ändert, `screen-map.jsx:4717-4734`.
+///
+/// Immer der Heimatzoom und Norden oben. Früher galt `max(zoom, 15)` ohne
+/// Richtung. [currentZoom] bleibt im Vertrag, weil die Übersicht von „Weg
+/// zeigen“ (P27) den Zoom davor zurückholt.
 ///
 /// Eigene Funktion, weil zwei Absichten sie teilen: die Stadt-Pille
 /// ([recenterIntent]) und der kurze Druck auf den Kompass
@@ -229,10 +222,7 @@ MapCameraFollow compassBearingFollowIntent({required double bearing}) =>
 MapCameraChange recenterChange({
   required MapPosition target,
   required double currentZoom,
-}) => MapCameraChange(
-  center: target,
-  zoom: math.max(currentZoom, recenterMinZoom),
-);
+}) => MapCameraChange(center: target, zoom: mapHomeZoom, bearing: 0);
 
 /// Neuzentrieren, ausgelöst von der Stadt-Pille (`screen-map.jsx:3106`).
 ///
@@ -257,6 +247,7 @@ MapCameraOneShot recenterIntent({
   change: recenterChange(target: target, currentZoom: currentZoom),
   motion: const MapCameraAnimated(recenterDuration),
   origin: MapCameraIntentOrigin.discovery,
+  resumesFollow: true,
 );
 
 /// Kurzer Druck auf den Kompass, `screen-map.jsx:3175-3185`.
@@ -307,42 +298,21 @@ MapCameraCommand compassTapIntent({
   origin: MapCameraIntentOrigin.discovery,
   releasesBearingLock: true,
   clearsFollowAnchor: false,
+  // Ohne Position bewegt der Tipp nichts und die Kamera bleibt frei.
+  resumesFollow: target != null,
 );
 
-/// Langer Druck auf den Kompass, der harte Reset, `screen-map.jsx:3158-3172`.
-///
-/// Vier Wirkungen, davon drei unbedingt:
-///
-/// 1. Der Abbruch der laufenden Animation (`:3164`). **Den gibt es in
-///    `maplibre_gl 0.26.2` nicht.** Er entsteht daraus, dass ein
-///    [MapCameraCommand] immer ausgeführt wird und der Host dabei seinen
-///    Animationszustand verwirft; das ist in
-///    `map/domain/map_camera_intent.dart` festgehalten und wird hier nicht
-///    umgangen.
-/// 2. `lastCameraPosRef.current = null` (`:3165`), also
-///    `clearsFollowAnchor: true`. Ohne das unterdrückte die Strecken-Totzone
-///    den nächsten GPS-Fix, während die Quelle ihn ausführt.
-/// 3. `manualBearingRef.current = false` (`:3166`), also
-///    `releasesBearingLock: true`.
-/// 4. Der Sprung, und **hier unterscheidet die Quelle zwei Fälle**: mit
-///    Position `{ center, bearing: 0, pitch: 30, zoom: 15 }` (`:3168`), ohne
-///    Position nur `{ bearing: 0, pitch: 30 }` (`:3170`). Mittelpunkt und Zoom
-///    bleiben dann, wo sie sind. Genau das drücken die `null`-Felder von
-///    [MapCameraChange] aus.
-///
-/// [MapCameraImmediate] und keine Animation: die Quelle springt.
-MapCameraCommand compassLongPressIntent({MapPosition? target}) =>
+/// Der Kompass-Knopf schaltet die Ausrichtung um, während die Kamera folgt
+/// (P26c, `screen-map.jsx:4738-4749`): in 500 ms auf [bearing], also 0 für
+/// Norden oder die geglättete Blickrichtung. Ein Nutzerbefehl, der das
+/// Einrasten löst, sonst bliebe die neue Wahl wirkungslos.
+MapCameraCommand orientationToggleIntent({required double bearing}) =>
     MapCameraCommand(
-      change: MapCameraChange(
-        center: target,
-        zoom: target == null ? null : hardResetZoom,
-        bearing: hardResetBearing,
-        pitch: hardResetPitch,
-      ),
-      motion: const MapCameraImmediate(),
+      change: MapCameraChange(bearing: bearing),
+      motion: const MapCameraAnimated(recenterDuration),
       origin: MapCameraIntentOrigin.discovery,
       releasesBearingLock: true,
-      clearsFollowAnchor: true,
+      clearsFollowAnchor: false,
     );
 
 /// Wie lange die Fahrt auf eine angetippte Gruppe dauert.

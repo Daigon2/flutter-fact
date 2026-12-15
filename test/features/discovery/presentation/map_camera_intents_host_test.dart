@@ -4,7 +4,6 @@ import 'package:fact_app/core/diagnostics/diagnostic_sink.dart';
 import 'package:fact_app/features/discovery/presentation/map_camera_intents.dart';
 import 'package:fact_app/map/application/map_host_providers.dart';
 import 'package:fact_app/map/domain/map_camera.dart';
-import 'package:fact_app/map/domain/map_camera_intent.dart';
 import 'package:fact_app/map/domain/map_position.dart';
 import 'package:fact_app/map/presentation/map_camera_driver.dart';
 import 'package:fact_app/map/presentation/map_camera_host.dart';
@@ -233,7 +232,7 @@ void main() {
       final DriverCall call = driver.calls.last;
       expect(call.duration, recenterDuration);
       expect(call.target.center, munich);
-      expect(call.target.zoom, 15, reason: 'max(14, 15)');
+      expect(call.target.zoom, mapHomeZoom);
     });
 
     test('lässt das Einrasten der Blickrichtung stehen', () {
@@ -244,10 +243,70 @@ void main() {
 
       host.submitIntent(recenterIntent(target: munich, currentZoom: 17));
 
-      expect(driver.calls.last.target.zoom, 17);
+      expect(driver.calls.last.target.zoom, mapHomeZoom);
       expect(host.debugBearingLocked, isTrue);
     });
   });
+
+  group(
+    'Freie Kamera nach dem Verschieben (P26b, screen-map.jsx:4008-4028)',
+    () {
+      // Seit `89921fd` reißt das GPS die Karte nicht mehr zurück, wenn der
+      // Nutzer sie verschoben hat. Erst „zurück zu mir“ holt sie zurück.
+      void userPansTo(MapPosition center) {
+        host.handleCameraMove(viewAt(center: center));
+        host.handleCameraIdle();
+      }
+
+      test('nach dem Verschieben folgt die Kamera dem GPS nicht mehr', () {
+        bind();
+        userPansTo(northOf(munich, 300));
+        driver.calls.clear();
+
+        host.submitIntent(userPositionFollowIntent(northOf(munich, 40)));
+
+        expect(driver.calls, isEmpty);
+        expect(host.debugCameraFree, isTrue);
+      });
+
+      test('Zoomen mit zwei Fingern ist kein Verschieben', () {
+        // Die PWA schaltet nur bei `dragstart` auf frei (`:2949`), nicht beim
+        // Zoomen. Ein Pinch verschiebt die Mitte mit, ändert aber den Zoom.
+        bind();
+        host.handleCameraMove(viewAt(center: northOf(munich, 30), zoom: 16));
+        host.handleCameraIdle();
+
+        expect(host.debugCameraFree, isFalse);
+      });
+
+      test('„zurück zu mir“ über die Stadt-Pille holt das Folgen zurück', () {
+        bind();
+        userPansTo(northOf(munich, 300));
+
+        host.submitIntent(recenterIntent(target: munich, currentZoom: 15));
+
+        expect(host.debugCameraFree, isFalse);
+      });
+
+      test('der Kompass-Tipp holt das Folgen zurück', () {
+        bind();
+        userPansTo(northOf(munich, 300));
+
+        host.submitIntent(compassTapIntent(currentZoom: 15, target: munich));
+
+        expect(host.debugCameraFree, isFalse);
+      });
+
+      test('ohne Ortung bleibt die Kamera frei, der Tipp bewegt ja nichts', () {
+        bind();
+        userPansTo(northOf(munich, 300));
+
+        host.submitIntent(compassTapIntent(currentZoom: 15));
+
+        expect(host.debugCameraFree, isTrue);
+      });
+    },
+  );
 
   group('Kompass, kurzer Druck', () {
     test('zentriert neu und löst das Einrasten', () {
@@ -260,7 +319,7 @@ void main() {
       final DriverCall call = driver.calls.single;
       expect(call.duration, recenterDuration);
       expect(call.target.center, munich);
-      expect(call.target.zoom, 17);
+      expect(call.target.zoom, mapHomeZoom);
     });
 
     test('lässt ohne Ortung eine laufende Auto-Neigung zu Ende laufen', () {
@@ -297,56 +356,6 @@ void main() {
         isFalse,
         reason: 'gelöst wird das Einrasten trotzdem, unbedingt (:3182)',
       );
-    });
-  });
-
-  group('Kompass, langer Druck', () {
-    test('springt mit Ortung auf die Werte des harten Resets', () {
-      bind(camera: viewAt(zoom: 12, pitch: 58, bearing: 90));
-
-      host.submitIntent(compassLongPressIntent(target: munich));
-
-      final DriverCall call = driver.calls.single;
-      expect(call.duration, isNull, reason: 'die Quelle springt');
-      expect(call.target.center, munich);
-      expect(call.target.zoom, hardResetZoom);
-      expect(call.target.pitch, hardResetPitch);
-      expect(call.target.bearing, hardResetBearing);
-    });
-
-    test('versetzt die Karte ohne Ortung nicht', () {
-      // Hier ist die Änderung **nicht** leer, und deshalb wird gesprungen: der
-      // Zweig `:3170` setzt Blickrichtung und Neigung. Mittelpunkt und Zoom
-      // füllt der Host aus dem Ist-Zustand auf.
-      bind(camera: viewAt(center: northOf(munich, 500), zoom: 12, bearing: 90));
-
-      host.submitIntent(compassLongPressIntent());
-
-      final DriverCall call = driver.calls.single;
-      expect(call.target.center, northOf(munich, 500));
-      expect(call.target.zoom, 12);
-      expect(call.target.pitch, hardResetPitch);
-      expect(call.target.bearing, hardResetBearing);
-    });
-
-    test('leert den Anker, und der nächste Fix folgt trotz Totzone', () {
-      // `lastCameraPosRef.current = null` (`:3165`). Ohne das unterdrückte die
-      // Strecken-Totzone den nächsten GPS-Fix, während die Quelle ihn
-      // ausführt.
-      bind();
-      host.submitIntent(userPositionFollowIntent(northOf(munich, 100)));
-      clock.advance(const Duration(milliseconds: 1000));
-      host.submitIntent(userPositionFollowIntent(northOf(munich, 102)));
-      expect(driver.calls, hasLength(1), reason: 'die Totzone greift');
-
-      host.submitIntent(compassLongPressIntent(target: munich));
-      expect(driver.calls, hasLength(2));
-      expect(host.debugFollowAnchor(MapCameraFollowKind.userPosition), isNull);
-
-      clock.advance(const Duration(milliseconds: 1000));
-      host.submitIntent(userPositionFollowIntent(northOf(munich, 102)));
-
-      expect(driver.calls, hasLength(3));
     });
   });
 }

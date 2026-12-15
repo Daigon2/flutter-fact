@@ -48,6 +48,11 @@ abstract interface class MapHost {
   /// entsteht erst, wenn das Widget gebaut und das SDK bereit ist.
   MapCameraView? get camera;
 
+  /// Ob die Kamera dem Nutzer gerade folgt: weder verschoben (P26b) noch von
+  /// Hand gedreht. `camMode === 'follow'` ohne `manualBearingRef` in
+  /// `screen-map.jsx:4738-4749`; davon hängt ab, was der Kompass-Knopf tut.
+  bool get followsUser;
+
   /// Meldet jede Kamerabewegung, sobald die Karte steht.
   ///
   /// [Stream] ist hier die **einzige** erlaubte reaktive Primitive. Ein

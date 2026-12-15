@@ -818,6 +818,9 @@ final NotifierProvider<ProbeProximity, FactProximity> probeProximityProvider =
 /// Zusammenfassungsverhalten dieser Auswahl wiederzuverwenden zu prüfen, wäre
 /// dieselbe Sache zweimal getestet.
 class FakeAnchorMapHost implements MapHost {
+  @override
+  bool get followsUser => true;
+
   final StreamController<MapCameraView> _cameras =
       StreamController<MapCameraView>.broadcast();
 

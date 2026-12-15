@@ -208,6 +208,9 @@ final class MapHostRegistry implements MapHost {
   }
 
   @override
+  bool get followsUser => _host?.followsUser ?? false;
+
+  @override
   MapCameraView? get camera {
     final MapHost? host = _host;
     if (host == null) {
