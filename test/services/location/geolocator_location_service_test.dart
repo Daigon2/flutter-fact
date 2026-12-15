@@ -174,5 +174,68 @@ void main() {
       expect(converted.measuredAtUtc.isUtc, isTrue);
       expect(converted.measuredAtUtc, local.toUtc());
     });
+
+    group('die Geschwindigkeit (P29)', () {
+      Position withSpeed(double speed, {required bool hasSpeed}) => Position(
+        latitude: 1,
+        longitude: 2,
+        timestamp: DateTime.utc(2026, 12, 16),
+        accuracy: 3,
+        altitude: 0,
+        altitudeAccuracy: 0,
+        heading: 0,
+        headingAccuracy: 0,
+        speed: speed,
+        speedAccuracy: 0,
+        hasSpeed: hasSpeed,
+      );
+
+      test('eine gemeldete Geschwindigkeit kommt an', () {
+        expect(
+          devicePositionOf(
+            withSpeed(1.4, hasSpeed: true),
+          ).speedInMetersPerSecond,
+          1.4,
+        );
+        expect(
+          devicePositionOf(withSpeed(0, hasSpeed: true)).speedInMetersPerSecond,
+          0,
+          reason: 'ein echter Stillstand ist eine Messung',
+        );
+      });
+
+      test('ohne Meldung ist sie unbekannt und nicht der Platzhalter 0', () {
+        // Android setzt ohne `hasSpeed()` 0,0 ein. Als Wert genommen, hieße
+        // das „steht still“; hier ist es „weiß nicht“.
+        expect(
+          devicePositionOf(
+            withSpeed(0, hasSpeed: false),
+          ).speedInMetersPerSecond,
+          isNull,
+        );
+      });
+
+      test('negativ oder nicht endlich ist unbekannt', () {
+        // CoreLocation meldet eine ungültige Geschwindigkeit als −1.
+        expect(
+          devicePositionOf(
+            withSpeed(-1, hasSpeed: true),
+          ).speedInMetersPerSecond,
+          isNull,
+        );
+        expect(
+          devicePositionOf(
+            withSpeed(double.nan, hasSpeed: true),
+          ).speedInMetersPerSecond,
+          isNull,
+        );
+        expect(
+          devicePositionOf(
+            withSpeed(double.infinity, hasSpeed: true),
+          ).speedInMetersPerSecond,
+          isNull,
+        );
+      });
+    });
   });
 }

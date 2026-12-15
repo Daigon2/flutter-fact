@@ -50,6 +50,7 @@ final class DevicePosition {
     required this.longitude,
     required this.accuracyInMeters,
     required this.measuredAtUtc,
+    this.speedInMetersPerSecond,
   }) {
     if (!measuredAtUtc.isUtc) {
       throw ArgumentError.value(
@@ -80,17 +81,35 @@ final class DevicePosition {
   /// die neuere nicht als „unverändert" verwerfen.
   final DateTime measuredAtUtc;
 
+  /// Die Geschwindigkeit, die das Gerät meldet, in m/s, oder `null`, wenn es
+  /// keine gültige meldet.
+  ///
+  /// Für die Schrittgrenze der Ankunftsregeln (P29, `isWalkingSpeed`). Wie
+  /// `coords.speed` im Browser (`screen-map.jsx:4121-4122`) und bewusst nicht
+  /// aus zwei Ortungen gerechnet: bei einigen Metern GPS-Rauschen je Sekunde
+  /// läge eine solche Differenz auch im Stehen oft über 2 m/s.
+  ///
+  /// In der Gleichheit, aus demselben Grund wie die übrigen Felder: zwei
+  /// Messungen, die sich in einer Größe unterscheiden, sind verschiedene.
+  final double? speedInMetersPerSecond;
+
   @override
   bool operator ==(Object other) =>
       other is DevicePosition &&
       other.latitude == latitude &&
       other.longitude == longitude &&
       other.accuracyInMeters == accuracyInMeters &&
-      other.measuredAtUtc == measuredAtUtc;
+      other.measuredAtUtc == measuredAtUtc &&
+      other.speedInMetersPerSecond == speedInMetersPerSecond;
 
   @override
-  int get hashCode =>
-      Object.hash(latitude, longitude, accuracyInMeters, measuredAtUtc);
+  int get hashCode => Object.hash(
+    latitude,
+    longitude,
+    accuracyInMeters,
+    measuredAtUtc,
+    speedInMetersPerSecond,
+  );
 
   /// Bewusst ohne die Zahlen.
   ///

@@ -80,6 +80,20 @@ void main() {
     );
   });
 
+  test('die Geschwindigkeit ist optional und trägt zur Gleichheit bei', () {
+    expect(position().speedInMetersPerSecond, isNull);
+    final DevicePosition walking = DevicePosition(
+      latitude: 48.1351,
+      longitude: 11.582,
+      accuracyInMeters: 8,
+      measuredAtUtc: DateTime.utc(2026, 12, 15, 18),
+      speedInMetersPerSecond: 1.4,
+    );
+    expect(walking.speedInMetersPerSecond, 1.4);
+    expect(walking, isNot(position()));
+    expect(walking.hashCode, isNot(position().hashCode));
+  });
+
   test('ungleiche Ortungen streuen ungleich', () {
     // **Der Vertrag „gleich streut gleich" allein lässt einen konstanten
     // `hashCode` durch**, und der ist formal richtig und praktisch wertlos:

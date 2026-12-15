@@ -187,7 +187,8 @@ Stand in `lib/`, bevor es baut.
   woher die PWA ihn nimmt; dann Spalte per Migration mit pgTAP, Spalte in
   `public.facts`, Import im Seed. Bis dahin zeigt P27 Kategorie und
   Entfernung ohne Hook.
-- [ ] **P29 Ankunftsregeln.** Fakten öffnen sich nur beim Ankommen: nicht
+- [x] **P29 Ankunftsregeln** (erledigt 16.12.2026, Spezifikation
+  `docs/rebuild/p29-ankunft.md`; offen J9 und die Tempo-Sperre beim Tipp). Fakten öffnen sich nur beim Ankommen: nicht
   beim App-Start, nicht als Kette am selben Fleck, nur wenn sichtbar, ohne
   laufende Jagd und im Schritttempo. Schritt 20. PWA: `68566b7`,
   `d555f66`.

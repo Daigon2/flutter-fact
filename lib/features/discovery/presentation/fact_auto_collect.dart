@@ -58,103 +58,56 @@
 /// Neubau hat für das Sammeln überhaupt keine Anmeldeschranke, und ob es eine
 /// geben soll, ist die offene Hälfte von E-68. Die schlechteste der
 /// Möglichkeiten ist jedenfalls die der Quelle.
+///
+/// ## Seit P29: nur beim Ankommen
+///
+/// Die Regel selbst, mit Radius, Schrittgrenze, Scharfschalten und
+/// Vormerkung, steht seit P29 rein in
+/// `lib/features/discovery/domain/fact_arrival.dart`; der PWA-Stand mit
+/// Fundstellen in `docs/rebuild/p29-ankunft.md`. Diese Datei hält nur noch,
+/// was Koordinaten oder Zeit braucht.
 library;
 
+import 'package:fact_app/features/discovery/domain/fact_arrival.dart';
 import 'package:fact_app/features/discovery/presentation/fact_proximity.dart';
 import 'package:fact_app/map/domain/map_overlay.dart';
 import 'package:fact_app/map/domain/map_position.dart';
 
-/// Bis zu welcher Entfernung ohne Zutun gesammelt wird, `d <= 18` in
-/// `screen-map.jsx:1483`.
-///
-/// **18 und nicht 30**, obwohl der Kommentar drei Zeilen darüber „30m" sagt.
-/// Das Verhalten ist die Referenz, siehe den Kopf dieser Datei.
-///
-/// ## Der Vergleich ist `<=`, anders als beim Tipp
-///
-/// Und das ist kein Versehen. E-67 hält für die **150** fest, dass die Quelle
-/// sich an derselben Zahl dreimal widerspricht und der Neubau sich deshalb auf
-/// das ausschließende `<` festlegen musste. Diese 18 hat genau **eine**
-/// Fundstelle, und die ist einschließend. Es gibt hier nichts zu vereinheitlichen,
-/// also folgt der Neubau ihr. Wer die beiden Zeichen angleicht, weil sie
-/// nebeneinander ungleich aussehen, ändert eine gemessene Regel.
-const double factAutoCollectRadiusInMeters = 18;
-
-/// Ob bei [distanceInMeters] von selbst gesammelt wird.
-///
-/// ## Eine eigene Funktion, und der Grund ist gemessen
-///
-/// Dieselbe Falle wie bei `factTapCollectsAt`, und sie ist beim Schreiben der
-/// Tests dieser Datei ein zweites Mal aufgeschlagen. **Genau 18,0 Meter sind
-/// über zwei Koordinaten nicht erreichbar.** Eine Bisektion über die
-/// Breitendifferenz landet auf dem Wert direkt darunter und springt von dort
-/// über 18 hinweg; `2 * R * asin(sqrt(a))` hat dort keine feinere Auflösung.
-///
-/// Ein Test, der den Rand über Koordinaten anfährt, ist deshalb **blind
-/// gegenüber der Wahl zwischen `<=` und `<`**: beide nehmen den erreichbaren
-/// Wert an. Er sieht aus, als prüfe er den Rand, und prüft ihn nicht. Genau
-/// diese Zusicherung hat `fact_proximity_test.dart` bei der 150 verloren, und
-/// dort steht sie bis heute nicht (der offene Rest von E-67).
-///
-/// Mit einer Zahl statt zwei Koordinaten ist der Rand exakt prüfbar.
-bool factAutoCollectsAt(double distanceInMeters) =>
-    distanceInMeters <= factAutoCollectRadiusInMeters;
-
 /// Wie lange nach dem Schließen des Fakt-Blatts erneut gesucht wird,
-/// `setTimeout(..., 600)` in `screen-map.jsx:1544`.
+/// `setTimeout(..., 600)` in `screen-map.jsx:2450`.
 ///
 /// Der Kommentar dort nennt den Grund: „small delay so the close animation
-/// finishes before the next pop". **Ohne diese zweite Suche wäre die Mechanik
-/// nicht kaputt, nur langsamer**: die nächste Ortung löst sie ohnehin aus. Die
-/// Quelle will den Fall nicht abwarten, dass jemand vor zwei Fakten steht,
-/// das erste Blatt schließt und dann auf ein GPS-Signal warten müsste.
+/// finishes before the next pop". Seit `68566b7` findet diese zweite Suche
+/// die Nachbarn des gerade gesammelten Fakts **nicht** mehr, sie sind
+/// vorgemerkt (keine Kette, P29). Sie fängt nur noch einen Fakt, an den man
+/// herangekommen ist, während das Blatt offen war.
 const Duration factAutoCollectRescanDelay = Duration(milliseconds: 600);
 
-/// Der Fakt, der bei [user] von selbst eingesammelt wird, oder `null`.
+/// Die Kandidaten für [FactArrivals.scan] aus den Punkten der
+/// Fakt-Überlagerung, mit ihrer Entfernung von [user].
 ///
-/// [candidates] sind die Punkte der Fakt-Überlagerung, [isEligible] sagt für
-/// eine Kennung, ob sie überhaupt in Frage kommt: die Quelle schließt hier die
-/// schon gesammelten und die in dieser Sitzung schon ausgelösten aus
-/// (`:1479-1480`).
+/// [isEligible] sagt für eine Kennung, ob sie überhaupt in Frage kommt (noch
+/// nicht gesammelt, lesbare Kennung). **Gefragt wird vor dem Rechnen**, wie
+/// in der Quelle (`screen-map.jsx:2379-2381` vor `haversine`): der Scan läuft
+/// bei jeder Ortung über alle Fakten, und für ausgeschlossene wäre jede
+/// Wurzel umsonst.
 ///
-/// ## Warum eine reine Funktion und kein Zweig im Widget
-///
-/// Aus dem Grund, den `factTapCollectsAt` teuer gelernt hat: eine Regel, die
-/// nur über zwei Koordinaten und ein Widget erreichbar ist, hat einen Rand,
-/// den kein Test sehen kann. Hier sind es sogar drei Entscheidungen in einer
-/// Zeile (der Rand, die Auswahl des Nächstgelegenen und die Reihenfolge bei
-/// Gleichstand), und jede einzelne ist so prüfbar.
-///
-/// **Der Nächstgelegene und nicht der erste im Radius.** Die Quelle sucht mit
-/// `d <= 18 && d < nearestD` weiter, auch wenn sie schon einen hat. Bei
-/// Gleichstand gewinnt der **frühere** in [candidates], weil `<` den späteren
-/// nicht durchlässt; das ist bei zwei Fakten an derselben Stelle die einzige
-/// Stelle, an der die Reihenfolge der Liste durchschlägt.
-///
-/// Punkte ohne Koordinate gibt es hier nicht. Die Quelle prüft `if (!f.lat ||
-/// !f.lng) continue` (`:1478`), weil `window.FACTS` Rohdaten sind; eine
-/// [MapOverlayPoint] hat ihre Lage im Typ.
-///
-/// Zurück kommt der **Punkt** und nicht seine Kennung, weil der Aufrufer die
-/// Lage sofort wieder braucht: der Münzflug startet an der Bildschirmstelle
-/// des Ballons. Die Kennung allein zwänge ihn, die Liste ein zweites Mal zu
-/// durchsuchen.
-MapOverlayPoint? pickAutomaticCollect({
+/// Punkte ohne Koordinate gibt es hier nicht; eine [MapOverlayPoint] hat
+/// ihre Lage im Typ. Die Reihenfolge bleibt die der Überlagerung, weil bei
+/// gleicher Entfernung der frühere gewinnt. Zur Abgrenzung vom Tipp-Radius
+/// [factProximityRadiusInMeters] siehe den Kopf dieser Datei.
+Iterable<FactArrivalCandidate> arrivalCandidatesOf({
   required MapPosition user,
-  required Iterable<MapOverlayPoint> candidates,
+  required Iterable<MapOverlayPoint> points,
   required bool Function(String factId) isEligible,
-}) {
-  MapOverlayPoint? nearest;
-  double nearestDistance = double.infinity;
-  for (final MapOverlayPoint point in candidates) {
+}) sync* {
+  for (final MapOverlayPoint point in points) {
     if (!isEligible(point.id)) {
       continue;
     }
-    final double distance = user.distanceInMetersTo(point.position);
-    if (factAutoCollectsAt(distance) && distance < nearestDistance) {
-      nearest = point;
-      nearestDistance = distance;
-    }
+    yield FactArrivalCandidate(
+      factId: point.id,
+      distanceInMeters: user.distanceInMetersTo(point.position),
+    );
   }
-  return nearest;
 }

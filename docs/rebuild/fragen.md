@@ -126,6 +126,18 @@ Damit kommt P28 (Spalte in `app.fact_texts`, View, Import) in die
 Warteschlange zurück. Die Länge bleibt offen; bis dahin gilt, was der
 Linter der Pipeline prüft (25 bis 60 Zeichen).
 
+### J9 Springt ein Fakt beim Wiederkommen wieder auf?
+**Lage:** Seit P29 öffnet sich ein Fakt nur beim Ankommen. Wer beim Start
+schon neben einem steht, und die Nachbarn eines gerade gesammelten, werden
+für die Sitzung vorgemerkt. Die PWA hebt das nie auf
+(`screen-map.jsx:2152`): geht man weg und kommt eine Stunde später zurück,
+springt der Fakt trotzdem nicht auf. Antippen sammelt ihn weiterhin.
+**Empfehlung:** Die Vormerkung fällt, sobald man den Radius (18 m) mit etwa
+10 m Abstand verlassen hat. Dann ist Wiederkommen wieder ein Ankommen, und
+GPS-Zittern am Rand löst nichts aus.
+**Gebaut:** wie die PWA, bis du entscheidest. Einzelheiten in
+`docs/rebuild/p29-ankunft.md`.
+
 ## Beantwortet
 
 - 15.12.2026, Janek: Runde 1 und 2 nach Empfehlung, siehe
