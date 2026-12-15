@@ -37,7 +37,7 @@ select is_empty(
 
 -- 4. anon darf genau diese Funktionen in public ausführen.
 select results_eq(
-  $$ select distinct p.proname::text
+  $$ select distinct p.proname::text collate "default"
        from pg_proc p join pg_namespace n on n.oid = p.pronamespace
       where n.nspname = 'public'
         and has_function_privilege('anon', p.oid, 'execute')
@@ -50,7 +50,7 @@ select results_eq(
 
 -- 5. anon liest in public genau die Fakten-View.
 select results_eq(
-  $$ select c.relname::text
+  $$ select c.relname::text collate "default"
        from pg_class c join pg_namespace n on n.oid = c.relnamespace
       where n.nspname = 'public'
         and c.relkind in ('r', 'v', 'm')
