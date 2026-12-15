@@ -161,10 +161,10 @@ void main() {
       expect(const FactText(caption: '[ x ]').isEmpty, isFalse);
     });
 
-    test('die Schlüsselliste deckt alle neun Felder ab', () {
+    test('die Schlüsselliste deckt alle zehn Felder ab', () {
       // Hält die Liste und die Felder zusammen: wer ein Feld ergänzt, ohne den
       // Schlüssel nachzutragen, fällt hier durch.
-      expect(FactText.sourceKeys, hasLength(9));
+      expect(FactText.sourceKeys, hasLength(10));
       expect(
         FactText.sourceKeys,
         orderedEquals(<String>[
@@ -177,6 +177,7 @@ void main() {
           'kategorie',
           'quelle',
           'caption',
+          'hook',
         ]),
       );
       const full = FactText(
@@ -189,9 +190,37 @@ void main() {
         category: 'g',
         source: 'h',
         caption: 'i',
+        hook: 'j',
       );
       expect(full.toString(), contains('caption'));
       expect(full.toString(), contains('text4'));
+      expect(full.toString(), contains('hook'));
+    });
+
+    test('der Hook gehört zum Bündel: Gleichheit, leer, copyWith', () {
+      // P28: ohne diese drei fiele ein Fakt, der sich nur im Hook
+      // unterscheidet, als gleich durch, und ein Bündel nur mit Hook gälte
+      // als leer und verschwände aus den Übersetzungen.
+      const withHook = FactText(
+        title: 'a',
+        hook: 'Ein Satz mit genug Zeichen.',
+      );
+      expect(withHook == const FactText(title: 'a'), isFalse);
+      expect(const FactText(hook: 'x').isEmpty, isFalse);
+      expect(const FactText(title: 'a').copyWith(hook: 'neu').hook, 'neu');
+    });
+
+    test('der Hook fällt feldweise zurück wie jeder andere Text', () {
+      const german = FactText(title: 'Deutsch', hook: 'Deutscher Anreißer.');
+      expect(
+        german.overriddenBy(const FactText(hook: 'English teaser.')).hook,
+        'English teaser.',
+      );
+      // Leer zählt als nicht übersetzt, wie `pickFact` (`api.jsx:33`).
+      expect(
+        german.overriddenBy(const FactText(title: 'English', hook: '')).hook,
+        'Deutscher Anreißer.',
+      );
     });
 
     test('copyWith ändert genau ein Feld', () {

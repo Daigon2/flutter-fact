@@ -518,6 +518,116 @@ void main() {
       expect(find.text(de.text('map.teaser.fallback')), findsNothing);
     });
 
+    group('mit Hook (P28)', () {
+      const String deHook = 'Hier stand einst das höchste Bierzelt.';
+      const String enHook = 'The tallest beer tent once stood here.';
+
+      Fact hooked({String? hook = deHook, String? englishHook = enHook}) =>
+          factWith(7, 'Alter Peter').copyWith(
+            content: FactText(
+              title: 'Alter Peter',
+              category: 'Historisch',
+              hook: hook,
+            ),
+            translations: <String, FactText>{
+              'en': FactText(title: 'Old Peter', hook: englishHook),
+            },
+          );
+
+      Future<void> tapFar(
+        WidgetTester tester, {
+        required Fact fact,
+        AppLanguage language = AppLanguage.de,
+      }) async {
+        final ProviderContainer container = newContainer(
+          points: <MapOverlayPoint>[pointAt('7', 320)],
+          facts: <Fact>[fact],
+          language: language,
+        );
+        await pumpOverlay(tester, container: container);
+        await locateUser(tester);
+        await tap(tester, tapOn('7', 320));
+      }
+
+      testWidgets('fern steht der Hook statt des festen Satzes', (
+        tester,
+      ) async {
+        // `(hook && hook.trim()) || … map.teaser.fallback`
+        // (`screen-map.jsx:5947-5952`).
+        await tapFar(tester, fact: hooked());
+
+        expect(find.text(deHook), findsOneWidget);
+        expect(find.text(de.text('map.teaser.fallback')), findsNothing);
+        // Der Titel bleibt weiter geheim.
+        expect(find.text('Alter Peter'), findsNothing);
+      });
+
+      testWidgets('auf Englisch der englische Hook', (tester) async {
+        await tapFar(tester, fact: hooked(), language: AppLanguage.en);
+
+        expect(find.text(enHook), findsOneWidget);
+        expect(find.text(deHook), findsNothing);
+      });
+
+      testWidgets('ohne englischen Hook der feste englische Satz, kein '
+          'deutscher Hook', (tester) async {
+        // Bewusst anders als `factField` (`storage.jsx:326-329`), das auf
+        // den deutschen Hook zurückfiele: wer Englisch eingestellt hat, sieht
+        // Englisch (`CLAUDE.md`), und `map.teaser.fallback` gibt es in
+        // beiden Sprachen.
+        await tapFar(
+          tester,
+          fact: hooked(englishHook: null),
+          language: AppLanguage.en,
+        );
+
+        final AppStrings en = AppStrings.of(AppLanguage.en);
+        expect(find.text(en.text('map.teaser.fallback')), findsOneWidget);
+        expect(find.text(deHook), findsNothing);
+      });
+
+      testWidgets('ein Hook nur aus Leerraum gilt als keiner', (tester) async {
+        await tapFar(tester, fact: hooked(hook: '   ', englishHook: null));
+
+        expect(find.text(de.text('map.teaser.fallback')), findsOneWidget);
+      });
+
+      testWidgets('ohne Fakt in der Liste bleibt der feste Satz', (
+        tester,
+      ) async {
+        // Überlagerung und Faktenliste sind zwei Provider; fehlt der Fakt,
+        // ist der feste Satz die ehrliche Zeile.
+        final ProviderContainer container = newContainer(
+          points: <MapOverlayPoint>[pointAt('7', 320)],
+        );
+        await pumpOverlay(tester, container: container);
+        await locateUser(tester);
+        await tap(tester, tapOn('7', 320));
+
+        expect(find.text(de.text('map.teaser.fallback')), findsOneWidget);
+      });
+
+      testWidgets('nah zeigt die Zeile der Lage, nicht den Hook', (
+        tester,
+      ) async {
+        // `near ? t('map.teaser.here') : hook || fallback`: im Sammelradius
+        // sagt die Karte, was zu tun ist, nicht worum es geht.
+        final ProviderContainer container = newContainer(
+          points: <MapOverlayPoint>[pointAt('7', 20)],
+          facts: <Fact>[hooked()],
+        );
+        await pumpOverlay(tester, container: container);
+        await locateUser(tester, accuracy: 32);
+        await tap(tester, tapOn('7', 20));
+
+        expect(
+          find.text(de.text('map.teaser.gpsTooInaccurate')),
+          findsOneWidget,
+        );
+        expect(find.text(deHook), findsNothing);
+      });
+    });
+
     testWidgets('nah dran, aber GPS zu ungenau: der Grund und „Einsammeln“', (
       tester,
     ) async {

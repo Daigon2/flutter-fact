@@ -19,6 +19,16 @@
 /// | `kategorie` | [category] | Anzeigename der Kategorie |
 /// | `quelle` | [source] | Quellenangabe |
 /// | `caption` | [caption] | Bildunterschrift |
+/// | `hook` | [hook] | Anreißer im Ballon-Tipp der Karte (P28) |
+///
+/// `hook` steht nicht in `pickFact`; die PWA liest ihn über
+/// `factField(pick, 'hook', lang)` (`screen-map.jsx:5947`), und das fällt
+/// genauso zurück: `_i18n[lang].hook`, sonst die flache Spalte
+/// (`storage.jsx:326-329`). Die Karte nimmt diesen Rückfall bewusst nicht
+/// und zeigt ohne Hook in der App-Sprache ihren festen Satz, siehe
+/// `_hookOf` in `fact_collect_overlay.dart`. In Dairens Schema ist es
+/// `app.fact_texts.hook`, 1 bis 60 Zeichen, Migration
+/// `20261216090000_fact_text_hook.sql`.
 ///
 /// Alle Felder sind nullbar, weil eine Übersetzung nur einzelne davon
 /// überschreiben darf. `text3` und `text4` sind selbst in der Standardsprache
@@ -46,12 +56,14 @@ class FactText {
     this.category,
     this.source,
     this.caption,
+    this.hook,
   });
 
   /// Nichts gesetzt.
   static const FactText empty = FactText();
 
-  /// Die Schlüssel in `_i18n`, in der Reihenfolge aus `api.jsx:25`.
+  /// Die Schlüssel in `_i18n`, in der Reihenfolge aus `api.jsx:25`, dahinter
+  /// `hook` (P28).
   ///
   /// Steht hier, damit der Mapper und die Tests dieselbe Liste benutzen und
   /// ein vergessenes Feld auffällt.
@@ -65,6 +77,7 @@ class FactText {
     'kategorie',
     'quelle',
     'caption',
+    'hook',
   ];
 
   /// `titel`
@@ -94,6 +107,12 @@ class FactText {
   /// `caption`
   final String? caption;
 
+  /// `hook`, der kurze Anreißer, den die Karte statt des Titels zeigt.
+  ///
+  /// `null` ist der Normalfall, solange die Faktenpipeline keine Hooks
+  /// liefert (J8); dann steht `map.teaser.fallback`.
+  final String? hook;
+
   /// Ist kein einziges Feld gesetzt?
   bool get isEmpty =>
       title == null &&
@@ -104,7 +123,8 @@ class FactText {
       place == null &&
       category == null &&
       source == null &&
-      caption == null;
+      caption == null &&
+      hook == null;
 
   /// Legt [override] über dieses Bündel.
   ///
@@ -127,6 +147,7 @@ class FactText {
       category: _pick(override.category, category),
       source: _pick(override.source, source),
       caption: _pick(override.caption, caption),
+      hook: _pick(override.hook, hook),
     );
   }
 
@@ -141,7 +162,7 @@ class FactText {
   ///
   /// Bewusst ohne Möglichkeit, ein Feld auf `null` zurückzusetzen. Wer das
   /// braucht, baut ein neues Objekt; die Alternative wäre für jedes Feld ein
-  /// Sentinel, und das trägt bei neun Feldern mehr Verwirrung als Nutzen.
+  /// Sentinel, und das trägt bei zehn Feldern mehr Verwirrung als Nutzen.
   FactText copyWith({
     String? title,
     String? body,
@@ -152,6 +173,7 @@ class FactText {
     String? category,
     String? source,
     String? caption,
+    String? hook,
   }) {
     return FactText(
       title: title ?? this.title,
@@ -163,6 +185,7 @@ class FactText {
       category: category ?? this.category,
       source: source ?? this.source,
       caption: caption ?? this.caption,
+      hook: hook ?? this.hook,
     );
   }
 
@@ -178,6 +201,7 @@ class FactText {
     category,
     source,
     caption,
+    hook,
   ];
 
   @override

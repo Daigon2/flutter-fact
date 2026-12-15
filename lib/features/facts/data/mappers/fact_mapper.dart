@@ -192,6 +192,7 @@ class FactMapper {
       category: reader.optionalString('kategorie') ?? defaultCategory,
       source: reader.optionalString('quelle'),
       caption: reader.optionalString('caption'),
+      hook: reader.optionalString('hook'),
     );
 
     final puzzles = _readPuzzles(
@@ -381,6 +382,7 @@ class FactMapper {
         category: language.optionalString('kategorie'),
         source: language.optionalString('quelle'),
         caption: language.optionalString('caption'),
+        hook: language.optionalString('hook'),
       );
       for (final defect in language.defects) {
         reader.recordDefect(

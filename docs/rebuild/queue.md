@@ -175,8 +175,10 @@ Stand in `lib/`, bevor es baut.
   nur Luftlinie). Schritte 16, 19, 20. PWA: `7f8bb85`, `f6264f0`,
   `3f95994`, `55b3755`, `70314b3`, `03959e1`, `a18fecf`, `35d734b`.
   Braucht P28 für den Hook.
-- [ ] **P28 Hook-Feld (DB).** J8 beantwortet: die Faktenpipeline erzeugt
-  die Hooks. Spalte, View und Import vorbereiten, damit sie ankommen. Gemessen am
+- [x] **P28 Hook-Feld (DB).** J8 beantwortet: die Faktenpipeline erzeugt
+  die Hooks. Erledigt 16.12.2026: Spalte `app.fact_texts.hook` (1 bis 60
+  Zeichen), in `public.facts`, App zeigt ihn in der App-Sprache. Der
+  Schreibweg der Pipeline ist D3 an Dairen. Gemessen am
   15.12.2026: die PWA liest `factField(pick, 'hook', lang)`
   (`screen-map.jsx:5947`, EN aus `_i18n.en.hook`), aber kein Fakt in Repo
   oder Pipeline hat ein `hook`, also zeigt jeder Ballon den festen Satz

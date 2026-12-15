@@ -66,6 +66,7 @@ library;
 
 import 'dart:async';
 
+import 'package:fact_app/app/localization/app_language.dart';
 import 'package:fact_app/app/localization/app_strings.dart';
 import 'package:fact_app/app/localization/localization_providers.dart';
 import 'package:fact_app/core/async/detached_work.dart';
@@ -90,6 +91,8 @@ import 'package:fact_app/features/discovery/presentation/notifiers/fact_way_prov
 import 'package:fact_app/features/discovery/presentation/notifiers/map_mode_providers.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/user_location_providers.dart';
 import 'package:fact_app/features/facts/application/collected_facts_providers.dart';
+import 'package:fact_app/features/facts/application/fact_providers.dart';
+import 'package:fact_app/features/facts/domain/entities/fact.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_id.dart';
 import 'package:fact_app/map/application/map_host_providers.dart';
 import 'package:fact_app/map/domain/map_camera.dart';
@@ -908,17 +911,18 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
   ///
   /// | Lage | Zeile | Handlung |
   /// |---|---|---|
-  /// | fern oder ohne Ortung | `map.teaser.fallback` | `320 m · Weg zeigen` |
-  /// | fern, Weg aktiv | `map.teaser.fallback` | `320 m · Weg ausblenden` |
-  /// | fern, Übersicht aktiv | `map.teaser.fallback` | `Zurück zu mir` |
+  /// | fern oder ohne Ortung | Hook oder `map.teaser.fallback` | `320 m · Weg zeigen` |
+  /// | fern, Weg aktiv | Hook oder `map.teaser.fallback` | `320 m · Weg ausblenden` |
+  /// | fern, Übersicht aktiv | Hook oder `map.teaser.fallback` | `Zurück zu mir` |
   /// | nah, GPS genau genug | `map.teaser.here` | `Einsammeln` |
   /// | nah, GPS zu ungenau | `map.teaser.gpsTooInaccurate` | `Einsammeln` |
   ///
   /// **`map.teaser.here` kommt seit P27d vor**, und zwar so: ein Tipp in der
   /// Sammelzone mit gutem GPS sammelt sofort und öffnet diese Karte gar
   /// nicht, wer aber mit offener Karte ankommt, behält sie (`sm:4011`,
-  /// „Karte unten bleibt auf dem Fakt“). Hooks hat noch kein Fakt (J8, P28),
-  /// also steht fern immer der Rückfall.
+  /// „Karte unten bleibt auf dem Fakt“). Den Hook liefert seit P28 die
+  /// Datenbank, siehe [_hookOf]; solange die Pipeline keine schreibt (J8),
+  /// steht fern der Rückfall.
   ///
   /// **Seit P27c ohne Pfeil im Sammelradius** (`onCollapse={near ? null :
   /// …}`, `:6000`). Bis dahin blieb er, weil die Karte sonst nicht zu
@@ -944,13 +948,11 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
       style: teaser.style,
       categoryName: strings.text(factCategoryNameKey(teaser.style.key)),
       coins: widget.coinAmount,
-      line: strings.text(
-        decision.collects
-            ? 'map.teaser.here'
-            : decision.gpsTooInaccurate
-            ? 'map.teaser.gpsTooInaccurate'
-            : 'map.teaser.fallback',
-      ),
+      line: decision.collects
+          ? strings.text('map.teaser.here')
+          : decision.gpsTooInaccurate
+          ? strings.text('map.teaser.gpsTooInaccurate')
+          : _hookOf(teaser.factId) ?? strings.text('map.teaser.fallback'),
       cta: cta,
       collapseLabel: strings.text('map.nfb.collapse'),
       onOpen: () => _onTeaserAction(teaser),
@@ -960,6 +962,51 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
           : FactTeaserEntrance.fade,
     );
   }
+
+  /// Der Hook zu [factId] **nur** in der Sprache der App, oder `null` (P28).
+  ///
+  /// **Bewusst anders als die PWA.** `factField(pick, 'hook', lang)`
+  /// (`screen-map.jsx:5947`) fällt von `_i18n[lang].hook` auf die flache,
+  /// deutsche Spalte zurück (`storage.jsx:326-329`); wer Englisch eingestellt
+  /// hat, läse also einen deutschen Anreißer. Hier gibt es keinen Rückfall in
+  /// eine andere Sprache: `CLAUDE.md` sagt „English-speaking users see
+  /// English“, und `map.teaser.fallback` gibt es in beiden Sprachen. Ohne
+  /// Hook in der App-Sprache steht also der feste Satz. Anders als beim
+  /// Titel, der ohne Übersetzung deutsch bleiben muss, weil es keinen Ersatz
+  /// gibt.
+  ///
+  /// Quelle ist `_i18n[Sprache].hook`; die flachen Spalten tragen die
+  /// Standardsprache, also zählen sie nur, wenn die App in
+  /// [AppLanguage.fallback] läuft. Nur Leerraum gilt als kein Hook, wie
+  /// `hook.trim()` in der Quelle.
+  ///
+  /// `null` auch dann, wenn der Fakt nicht in [allFactsProvider] steht:
+  /// Überlagerung und Faktenliste sind zwei Provider, und der feste Satz ist
+  /// dann die ehrliche Zeile.
+  String? _hookOf(String factId) {
+    final int? numeric = int.tryParse(factId);
+    if (numeric == null) {
+      return null;
+    }
+    final List<Fact> facts =
+        ref.watch(allFactsProvider).value ?? const <Fact>[];
+    final AppLanguage language = ref.watch(appLanguageProvider);
+    for (final Fact fact in facts) {
+      if (fact.id.value != numeric) {
+        continue;
+      }
+      final String? hook =
+          _nonBlank(fact.translations[language.code]?.hook) ??
+          (language == AppLanguage.fallback
+              ? _nonBlank(fact.content.hook)
+              : null);
+      return hook?.trim();
+    }
+    return null;
+  }
+
+  static String? _nonBlank(String? value) =>
+      value == null || value.trim().isEmpty ? null : value;
 
   /// Ein Tipp auf die Karte zum Ballon: die Handlung (`onOpen`, `:6004`),
   /// und fern `mapToggleOverview` (`:4984-4988`).
