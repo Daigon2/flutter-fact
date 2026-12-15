@@ -100,8 +100,10 @@ Satz als Rückfall (P27a). Die Spalte in der Datenbank (P28) kommt erst,
 wenn Hooks geschrieben werden, dann mit der Länge, die du festlegst. Mein
 Vorschlag dafür: 25 bis 60 Zeichen, weil die Zeile auf dem Handy einzeilig
 bleiben muss.
-**Offen für dich:** ob und wann die Hooks geschrieben werden (Pipeline oder
-von Hand) und welche Länge gilt.
+**Antwort Janek, 15.12.2026:** Die Hooks erzeugt die Faktenpipeline neu.
+Damit kommt P28 (Spalte in `app.fact_texts`, View, Import) in die
+Warteschlange zurück. Die Länge bleibt offen; bis dahin gilt, was der
+Linter der Pipeline prüft (25 bis 60 Zeichen).
 
 ## Beantwortet
 
