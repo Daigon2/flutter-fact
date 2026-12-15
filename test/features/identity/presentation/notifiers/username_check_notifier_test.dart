@@ -92,12 +92,12 @@ void main() {
       expect(repository.checkedUsernames, isEmpty);
     });
 
-    testWidgets('ein einzelnes Zeichen ist invalid, mindestens sind zwei', (
+    testWidgets('zwei Zeichen sind invalid, mindestens sind drei (Regel der Datenbank)', (
       tester,
     ) async {
       openField();
 
-      type('a');
+      type('ab');
 
       expect(status(), UsernameStatus.invalid);
       expect(repository.checkedUsernames, isEmpty);
@@ -119,22 +119,22 @@ void main() {
       expect(repository.checkedUsernames, isEmpty);
     });
 
-    testWidgets('mehr als zwanzig Zeichen sind invalid', (tester) async {
+    testWidgets('mehr als vierundzwanzig Zeichen sind invalid', (tester) async {
       // Über das Feld nicht erreichbar (`maxLength`), über die Regex schon. Der
       // Test hält die Obergrenze fest, damit sie beim Umbau nicht verlorengeht.
       openField();
 
-      type('a' * 20);
+      type('a' * 24);
       expect(status(), UsernameStatus.checking);
 
-      type('a' * 21);
+      type('a' * 25);
       expect(status(), UsernameStatus.invalid);
     });
 
     testWidgets('Ziffern und Unterstrich sind erlaubt', (tester) async {
       openField();
 
-      type('_1');
+      type('_1x');
       expect(status(), UsernameStatus.checking);
 
       // Bis zum Ende gepumpt, nicht nur bis `checking`: ein Test, der einen
@@ -143,7 +143,7 @@ void main() {
       // vermutet.
       await tester.pump(UsernameCheckNotifier.checkDelay);
       expect(status(), UsernameStatus.ok);
-      expect(repository.checkedUsernames, <String>['_1']);
+      expect(repository.checkedUsernames, <String>['_1x']);
     });
   });
 

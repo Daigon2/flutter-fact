@@ -83,7 +83,7 @@ class UsernameCheckNotifier extends Notifier<UsernameStatus> {
   /// kein Bindestrich, kein Punkt. Das Feld begrenzt zusätzlich auf zwanzig
   /// Zeichen (`maxLength`), die Obergrenze wird also normalerweise nicht
   /// verletzt.
-  static final RegExp syntax = RegExp(r'^[a-zA-Z0-9_]{2,20}$');
+  static final RegExp syntax = RegExp(r'^[a-zA-Z0-9_]{3,24}$');
 
   /// Die Verzögerung vor der Prüfung, `setTimeout(..., 500)`.
   ///

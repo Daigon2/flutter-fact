@@ -87,7 +87,7 @@ class UsernameField extends StatelessWidget {
   static const double badgeInset = 12;
 
   /// `maxLength: 20` der Eingabe.
-  static const int maxLength = 20;
+  static const int maxLength = 24;
 
   /// Dauer von `transition: border-color 0.2s`.
   static const Duration borderDuration = Duration(milliseconds: 200);

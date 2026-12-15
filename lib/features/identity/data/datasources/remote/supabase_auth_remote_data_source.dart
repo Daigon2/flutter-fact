@@ -1,3 +1,4 @@
+import 'package:fact_app/core/types/operation_id.dart';
 import 'package:fact_app/features/identity/data/datasources/remote/auth_remote_data_source.dart';
 import 'package:fact_app/features/identity/domain/entities/auth_session.dart';
 import 'package:fact_app/features/identity/domain/failures/auth_failure.dart';
@@ -93,14 +94,26 @@ class SupabaseAuthRemoteDataSource implements AuthRemoteDataSource {
   /// characters".
   static const String weakPasswordMessage = 'Password should';
 
-  /// Die Tabelle, in die [setUsername] schreibt.
-  static const String profilesTable = 'profiles';
+  /// Die View, aus der [setUsername] die Profilversion liest.
+  ///
+  /// In Dairens Schema ist `public.profiles` eine View über `app.profiles`
+  /// mit reinem Leserecht (Migration `20261021225153_foundation.sql:175`).
+  /// Bis 15.12.2026 schrieb diese Klasse per `update` hinein; das scheitert
+  /// gegen das neue Schema mit `42501`, die Registrierung bräche am Ende ab.
+  static const String profilesView = 'profiles';
 
-  /// Spalte des Usernames in [profilesTable].
-  static const String usernameColumn = 'username';
+  /// Versionsspalte in [profilesView], Grundlage der optimistischen Sperre.
+  static const String versionColumn = 'version';
 
-  /// Primärschlüssel von [profilesTable], gleich `auth.users.id`.
+  /// Primärschlüssel von [profilesView], gleich `auth.users.id`.
   static const String profileIdColumn = 'id';
+
+  /// Die RPC, die den Namen setzt, `public.set_username`.
+  ///
+  /// Sie normalisiert auf Kleinbuchstaben, verlangt `^[a-z0-9_]{3,24}$`,
+  /// setzt den Namen genau einmal (`55000` beim zweiten Mal) und meldet einen
+  /// vergebenen Namen mit `23505`, eine veraltete Version mit `40001`.
+  static const String setUsernameFunction = 'set_username';
 
   /// Name der RPC hinter [checkUsernameTaken],
   /// `03_Backend/supabase-schema.sql:521`.
@@ -322,14 +335,27 @@ class SupabaseAuthRemoteDataSource implements AuthRemoteDataSource {
     required String userId,
     required String username,
   }) async {
+    // Eine Kennung pro Aufruf. Ein erneuter Versuch nach einem Fehlschlag
+    // ist ein neuer Aufruf mit frisch gelesener Version; die Kennung schützt
+    // hier vor dem doppelten Senden innerhalb des Clients, nicht vor einem
+    // Wiederholen durch den Nutzer, das der Server mit `55000` beantwortet.
+    final String operation = newOperationId();
     await _translateDataFailures(() async {
-      // Der Rückgabewert ist `dynamic` und interessiert nicht: PostgREST
-      // antwortet ohne `select()` mit einem leeren Rumpf. Explizit `null`
-      // zurückgeben, statt den `dynamic`-Wert durchzureichen.
-      await _client
-          .from(profilesTable)
-          .update(<String, Object?>{usernameColumn: username})
+      final List<Map<String, dynamic>> rows = await _client
+          .from(profilesView)
+          .select(versionColumn)
           .eq(profileIdColumn, userId);
+      if (rows.isEmpty) {
+        throw const AuthRequestRejected(code: 'profile_missing');
+      }
+      await _client.rpc<Object?>(
+        setUsernameFunction,
+        params: <String, dynamic>{
+          checkUsernameParameter: username,
+          'p_expected_version': rows.single[versionColumn],
+          'p_operation': operation,
+        },
+      );
       return null;
     });
   }
@@ -358,6 +384,9 @@ class SupabaseAuthRemoteDataSource implements AuthRemoteDataSource {
       return await request();
     } on PostgrestException catch (error, stackTrace) {
       throw AuthRequestRejected(code: error.code, stackTrace: stackTrace);
+    } on AuthFailure {
+      // Schon übersetzt, etwa die fehlende Profilzeile.
+      rethrow;
     } catch (error, stackTrace) {
       throw translateError(error, stackTrace);
     }

@@ -471,7 +471,7 @@ void main() {
       expect(auth.checkedUsernames, <String>['stadtfuchs_m']);
     });
 
-    testWidgets('das Feld nimmt höchstens zwanzig Zeichen', (tester) async {
+    testWidgets('das Feld nimmt höchstens vierundzwanzig Zeichen', (tester) async {
       await pumpSignup(tester);
 
       await tester.enterText(usernameInput(), 'a' * 30);
@@ -479,7 +479,7 @@ void main() {
 
       expect(
         tester.widget<TextField>(usernameInput()).controller!.text,
-        'a' * 20,
+        'a' * 24,
       );
       await tester.pump(UsernameCheckNotifier.checkDelay);
     });
