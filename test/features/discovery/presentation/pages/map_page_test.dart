@@ -2081,6 +2081,14 @@ void main() {
       ],
     );
 
+    /// Erst ein Fix gut 300 m südlich, dann einer neben dem Fakt: seit P29
+    /// springt ein Fakt nur beim Ankommen auf, nicht beim ersten Fix
+    /// (`docs/rebuild/p29-ankunft.md`).
+    Future<void> arriveAtFact(WidgetTester tester) async {
+      await emitFix(tester, fixAt(latitude: 48.1351 - 0.003));
+      await emitFix(tester, fixAt());
+    }
+
     testWidgets('ein Fakt direkt neben dem Nutzer landet in der Sammlung', (
       tester,
     ) async {
@@ -2088,7 +2096,7 @@ void main() {
       await pumpPage(tester, container: container);
       await mapComesAlive(tester, zoom: 16);
 
-      await emitFix(tester, fixAt());
+      await arriveAtFact(tester);
 
       expect(container.read(collectedFactsProvider), const <FactId>[FactId(7)]);
     });
@@ -2117,7 +2125,7 @@ void main() {
       await pumpPage(tester, container: container);
       await mapComesAlive(tester, zoom: 16);
 
-      await emitFix(tester, fixAt());
+      await arriveAtFact(tester);
 
       expect(container.read(collectedFactsProvider), isEmpty);
       expect(tester.takeException(), isNull);
@@ -2136,7 +2144,7 @@ void main() {
       await pumpPage(tester, container: container);
       await mapComesAlive(tester, zoom: 16);
 
-      await emitFix(tester, fixAt());
+      await arriveAtFact(tester);
       await tester.pump();
 
       final CollectAttempt sent = collection.attempts.single;
@@ -2181,7 +2189,7 @@ void main() {
       await pumpPage(tester, container: container);
       await mapComesAlive(tester, zoom: 16);
 
-      await emitFix(tester, fixAt());
+      await arriveAtFact(tester);
       await tester.pump();
 
       // `_RecordingCollection` meldet nach der Buchung 50 Münzen.
@@ -2199,7 +2207,7 @@ void main() {
       await pumpPage(tester, container: container);
       await mapComesAlive(tester, zoom: 16);
 
-      await emitFix(tester, fixAt());
+      await arriveAtFact(tester);
       await tester.pump();
 
       // Lokal gesammelt ist trotzdem, Runde 2: Gäste sammeln auf dem Gerät.
@@ -2220,7 +2228,7 @@ void main() {
       await pumpPage(tester, container: container);
       await mapComesAlive(tester, zoom: 16);
 
-      await emitFix(tester, fixAt());
+      await arriveAtFact(tester);
       await tester.pump();
 
       final DiagnosticEvent rejected = sink.events.singleWhere(

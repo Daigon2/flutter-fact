@@ -73,6 +73,7 @@ import 'package:fact_app/core/async/detached_work.dart';
 import 'package:fact_app/features/challenges/application/active_hunt_providers.dart';
 import 'package:fact_app/features/collection/domain/entities/collect_attempt.dart';
 import 'package:fact_app/features/discovery/application/next_fact.dart';
+import 'package:fact_app/features/discovery/domain/fact_arrival.dart';
 import 'package:fact_app/features/discovery/presentation/fact_auto_collect.dart';
 import 'package:fact_app/features/discovery/presentation/fact_balloon_images.dart';
 import 'package:fact_app/features/discovery/presentation/fact_balloon_overlay.dart';
@@ -274,19 +275,26 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
   /// also bis zu fünfmal je Sekunde, obwohl sich nichts Sichtbares ändert.
   DevicePosition? _fix;
 
-  /// Die Fakten, die in dieser Sitzung schon **automatisch** ausgelöst wurden.
+  /// Das Gedächtnis der Ankunftsregeln (P29): scharf oder nicht, und welche
+  /// Fakten in dieser Sitzung nicht mehr von selbst aufspringen.
   ///
-  /// `autoOpenedRef` aus `screen-map.jsx:1344`, und die Lebensdauer ist
-  /// dieselbe: sie hängt am Bildschirm und nicht am Gerätespeicher. Die Menge
-  /// beantwortet eine andere Frage als die Sammlung. „Schon gesammelt" ist
-  /// dauerhaft und gehört dem Server; „in dieser Sitzung schon von selbst
-  /// aufgesprungen" verhindert nur, dass ein Fakt beim Herumstehen wieder und
-  /// wieder aufspringt, wenn die Buchung ins Leere lief.
+  /// `autoScanArmedRef` und `autoOpenedRef` aus `screen-map.jsx:2152-2153`,
+  /// mit derselben Lebensdauer: sie hängt am Bildschirm und nicht am
+  /// Gerätespeicher. Die Vormerkung beantwortet eine andere Frage als die
+  /// Sammlung. „Schon gesammelt" ist dauerhaft und gehört dem Server;
+  /// „vorgemerkt" heißt nur: springt nicht von selbst auf, weil man beim Start
+  /// schon daneben stand, weil er Nachbar eines gerade gesammelten war, oder
+  /// weil er selbst schon aufsprang und die Buchung ins Leere lief.
   ///
-  /// **Sie ist damit die zweite Absicherung und nicht die erste.** Fiele sie
-  /// weg, wäre die Sammlung immer noch die Sperre; fiele die Sammlung weg,
-  /// hielte diese Menge wenigstens die laufende Sitzung ruhig.
-  final Set<String> _automaticallyTriggered = <String>{};
+  /// **Sie ist damit auch die zweite Absicherung gegen doppeltes Sammeln.**
+  /// Fiele sie weg, wäre die Sammlung immer noch die Sperre; fiele die
+  /// Sammlung weg, hielte die Vormerkung wenigstens die Sitzung ruhig.
+  FactArrivals _arrivals = const FactArrivals.unarmed();
+
+  /// Ob die Karte der sichtbare Reiter ist (P29, `isVisibleRef`,
+  /// `screen-map.jsx:2364`), aus `TickerMode`, siehe
+  /// [didChangeDependencies].
+  bool _mapTabVisible = true;
 
   /// Ob dieser Bildschirm oben liegt, oder `true` außerhalb einer Route.
   ///
@@ -425,6 +433,11 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    // P29, „nur wenn sichtbar“: im Reiter-Zweig, der nicht oben liegt,
+    // schaltet die `StatefulShellRoute` `TickerMode` ab. Dieselbe Quelle wie
+    // `MapPage._branchIsActive`. Kein Rescan beim Zurückwechseln, wie in der
+    // PWA: der nächste Fix sucht.
+    _mapTabVisible = TickerMode.valuesOf(context).enabled;
     final bool isCurrent = ModalRoute.isCurrentOf(context) ?? true;
     final bool wasCurrent = _routeIsCurrent;
     _routeIsCurrent = isCurrent;
@@ -584,71 +597,102 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
   }
 
   /// Die Suche nach einem Fakt, der von selbst eingesammelt wird,
-  /// `scanAutoOpenRef`, `screen-map.jsx:1471-1489`.
+  /// `scanAutoOpenRef`, `screen-map.jsx:2362-2391`.
   ///
-  /// Drei Sperren stehen vor der Suche, alle aus der Quelle: eine laufende
-  /// Animation (`:1475`), ein offenes Fakt-Blatt (`:1474`, hier
-  /// [_routeIsCurrent]) und eine fehlende Ortung (`:1472`).
+  /// Seit P29 mit den Ankunftsregeln aus `fact_arrival.dart`: erst die
+  /// Sperren ([factArrivalHoldOf]), dann das Gedächtnis ([FactArrivals.scan]),
+  /// das beim ersten durchgelassenen Scan nur scharfschaltet und beim
+  /// Aufspringen alle Nachbarn im Radius vormerkt. Der PWA-Stand steht in
+  /// `docs/rebuild/p29-ankunft.md`.
   ///
   /// **Die Vorschau wird nicht weggeräumt**, anders als beim Tipp. Die Quelle
-  /// leert `teaserFact` nur im Tipp-Zweig (`:2132`) und ruft aus dem Scan
-  /// direkt `triggerCollect`. Wer also die Vorschau eines fernen Fakts vor
-  /// sich hat und dabei an einen nahen herantritt, behält sie. Gemessenes
-  /// Verhalten der Quelle, und die harmlosere der beiden Möglichkeiten: die
-  /// Vorschau verschwindet ohnehin mit dem Fakt-Blatt, das 1400
+  /// leert `teaserFact` nur im Tipp-Zweig und ruft aus dem Scan direkt
+  /// `triggerCollect`. Wer also die Vorschau eines fernen Fakts vor sich hat
+  /// und dabei an einen nahen herantritt, behält sie, bis das Fakt-Blatt 1400
   /// Millisekunden später aufgeht.
   void _scanForAutomaticCollect() {
-    if (_collecting || !_routeIsCurrent) {
-      return;
-    }
+    // `if (!pos) return` (`:2363`): ohne Ortung gibt es nichts zu prüfen,
+    // auch kein Scharfschalten.
     final DevicePosition? fix = _fix;
+    if (fix == null) {
+      return;
+    }
     final MapOverlay? overlay = _latestOverlay;
-    if (fix == null || overlay == null) {
-      return;
-    }
-    // E2: dieselbe Genauigkeitsgrenze wie beim Tipp und wie in
-    // `collect_fact`. Ein Fix zwischen 30 und 35 m kommt durch die Schranke
-    // des Ortungsdienstes, würde vom Server aber abgelehnt.
-    if (fix.accuracyInMeters > CollectAttempt.maxAccuracyMeters) {
-      return;
-    }
     // `read` und nicht `watch`: dieser Aufruf ist ein Ereignis am
-    // Ortungsstrom und keine Abhängigkeit eines Bildes. Ein `watch` hier
-    // wäre ohnehin nicht möglich, ein Hörer ist kein `build`.
-    final List<FactId> collected = ref.read(collectedFactsProvider);
-    final MapOverlayPoint? target = pickAutomaticCollect(
-      user: mapPositionOf(fix),
-      candidates: overlay.points,
-      isEligible: (String factId) =>
-          _isEligibleForAutomaticCollect(factId, collected),
+    // Ortungsstrom und keine Abhängigkeit eines Bildes.
+    final FactArrivalHold? hold = factArrivalHoldOf(
+      mapVisible: _mapTabVisible && _appInForeground,
+      factOpen: !_routeIsCurrent,
+      collecting: _collecting,
+      huntRunning: ref.read(activeHuntProvider) != null,
+      speedInMetersPerSecond: fix.speedInMetersPerSecond,
+      factsLoaded: overlay != null,
+      // E2: dieselbe Genauigkeitsgrenze wie beim Tipp und wie in
+      // `collect_fact`. Ein Fix zwischen 30 und 35 m kommt durch die Schranke
+      // des Ortungsdienstes, würde vom Server aber abgelehnt.
+      accurateEnough: fix.accuracyInMeters <= CollectAttempt.maxAccuracyMeters,
     );
-    if (target == null) {
+    if (hold != null || overlay == null) {
       return;
     }
-    _automaticallyTriggered.add(target.id);
-    _startCollect(factId: target.id, factPosition: target.position);
+    final List<FactId> collected = ref.read(collectedFactsProvider);
+    final FactArrivalStep step = _arrivals.scan(
+      arrivalCandidatesOf(
+        user: mapPositionOf(fix),
+        points: overlay.points,
+        isEligible: (String factId) =>
+            _isEligibleForAutomaticCollect(factId, collected),
+      ),
+    );
+    _arrivals = step.arrivals;
+    final String? arrived = step.arrivedFactId;
+    if (arrived == null) {
+      return;
+    }
+    for (final MapOverlayPoint point in overlay.points) {
+      if (point.id == arrived) {
+        _startCollect(factId: point.id, factPosition: point.position);
+        return;
+      }
+    }
   }
 
-  /// Ob [factId] von selbst eingesammelt werden darf.
+  /// Ob die App im Vordergrund ist (P29, „nur wenn sichtbar“).
   ///
-  /// Zwei Ausschlüsse der Quelle (`:1479-1480`) und einer, der dazugehört:
+  /// Die PWA braucht diese Frage nicht, sie stoppt die Ortung bei
+  /// `document.hidden` (`screen-map.jsx:4138-4139`). `geolocator` liefert
+  /// unter Android weiter, solange der Prozess lebt; ohne diese Zeile
+  /// sammelte die App in der Hosentasche. `inactive` zählt als Vordergrund
+  /// (unter iOS etwa die heruntergezogene Mitteilungszentrale), `null` auch:
+  /// vor der ersten Meldung ist nichts bekannt, und ein `false` schaltete den
+  /// Scan beim Start ab.
+  static bool get _appInForeground {
+    final AppLifecycleState? state = WidgetsBinding.instance.lifecycleState;
+    return state == null ||
+        state == AppLifecycleState.resumed ||
+        state == AppLifecycleState.inactive;
+  }
+
+  /// Ob [factId] von selbst eingesammelt werden darf, vor der Vormerkung.
   ///
-  ///  * schon in dieser Sitzung ausgelöst, siehe [_automaticallyTriggered];
-  ///  * schon gesammelt, [collected];
+  /// Zwei Ausschlüsse:
+  ///
+  ///  * schon gesammelt, [collected] (`:2380`);
   ///  * **die Kennung ist keine Zahl.**
   ///
-  /// Der dritte ist neu und behandelt denselben Fall strenger als der Tipp.
+  /// Der zweite ist neu und behandelt denselben Fall strenger als der Tipp.
   /// Ein Tipp auf einen Ballon mit unlesbarer Kennung sammelt sichtbar und
   /// wird nicht dauerhaft vermerkt, weil hinter ihm eine Absicht steht, die
   /// man nicht ins Leere laufen lassen will. Ein automatisches Sammeln, das
   /// niemand vermerken kann, hat diese Absicht nicht: es wäre eine Buchung,
-  /// die die Sammlung nie erreicht, und nur [_automaticallyTriggered] hielte
-  /// sie von der Wiederholung ab. Solche Kennungen entstehen ohnehin nur bei
+  /// die die Sammlung nie erreicht. Solche Kennungen entstehen ohnehin nur bei
   /// einem Verdrahtungsfehler, `factOverlayOf` setzt sie aus `Fact.id`.
-  bool _isEligibleForAutomaticCollect(String factId, List<FactId> collected) {
-    if (_automaticallyTriggered.contains(factId)) {
-      return false;
-    }
+  ///
+  /// Was in dieser Sitzung schon vorgemerkt ist, prüft [FactArrivals.scan].
+  static bool _isEligibleForAutomaticCollect(
+    String factId,
+    List<FactId> collected,
+  ) {
     final int? numeric = int.tryParse(factId);
     if (numeric == null) {
       return false;

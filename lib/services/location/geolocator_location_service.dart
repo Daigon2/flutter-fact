@@ -150,4 +150,20 @@ DevicePosition devicePositionOf(Position position) => DevicePosition(
   longitude: position.longitude,
   accuracyInMeters: position.accuracy,
   measuredAtUtc: position.timestamp.toUtc(),
+  speedInMetersPerSecond: _reportedSpeedOf(position),
 );
+
+/// Die gemeldete Geschwindigkeit, oder `null`, wenn keine gültige vorliegt
+/// (P29).
+///
+/// Ohne `hasSpeed` steht in [Position.speed] der Platzhalter 0,0 (Android
+/// ohne `Location.hasSpeed()`), und der hieße sonst „steht still“. iOS meldet
+/// eine ungültige als −1, `geolocator_apple` lässt sie dann ganz weg.
+/// Negativ und nicht endlich gelten deshalb ebenfalls als unbekannt.
+double? _reportedSpeedOf(Position position) {
+  final double speed = position.speed;
+  if (!position.hasSpeed || !speed.isFinite || speed < 0) {
+    return null;
+  }
+  return speed;
+}

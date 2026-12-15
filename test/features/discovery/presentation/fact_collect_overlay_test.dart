@@ -70,11 +70,16 @@ void main() {
   late List<String> collected;
   late List<String> opened;
 
+  /// Ob der Karten-Zweig der sichtbare Reiter ist, über `TickerMode` wie in
+  /// der `StatefulShellRoute` (P29).
+  late ValueNotifier<bool> mapVisible;
+
   setUp(() {
     host = _FakeCollectMapHost();
     location = _FakeLocationService();
     collected = <String>[];
     opened = <String>[];
+    mapVisible = ValueNotifier<bool>(true);
   });
 
   tearDown(() async {
@@ -105,6 +110,7 @@ void main() {
     AppLanguage language = AppLanguage.de,
     List<FactId> collectedFacts = const <FactId>[],
     ActiveHunt? activeHunt,
+    Completer<MapOverlay>? overlayGate,
   }) {
     final ProviderContainer container = ProviderContainer(
       overrides: [
@@ -125,7 +131,11 @@ void main() {
         // zehnmal; der erste Timer überlebt den Widget-Baum. Dieselbe
         // Begründung wie in `map_page_test.dart`.
         factOverlayProvider.overrideWith(
-          (ref) async => MapOverlay(id: factOverlayId, points: points),
+          (ref) =>
+              overlayGate?.future ??
+              Future<MapOverlay>.value(
+                MapOverlay(id: factOverlayId, points: points),
+              ),
         ),
         allFactsProvider.overrideWith((ref) async => facts),
         // Die Näherungsrechnung hat ihren eigenen Test, siehe
@@ -151,25 +161,30 @@ void main() {
           home: Stack(
             fit: StackFit.expand,
             children: <Widget>[
-              FactCollectOverlay(
-                coinAmount: coinAmount,
-                onCollected: (String id, _) {
-                  collected.add(id);
-                  // Wie `MapPage._onFactCollected`: der Fakt geht sofort in
-                  // die Sammlung. Seit P27c hängt daran, welcher Fakt unten
-                  // als nächster steht; ohne diese Zeile zeigte die Karte
-                  // nach dem Sammeln weiter „Einsammeln“ für denselben.
-                  final int? numeric = int.tryParse(id);
-                  if (numeric != null) {
-                    unawaited(
-                      container
-                          .read(collectedFactsProvider.notifier)
-                          .collect(FactId(numeric)),
-                    );
-                  }
-                },
-                onOpenFact: opened.add,
-                nextDouble: nextDouble ?? () => 0.5,
+              ValueListenableBuilder<bool>(
+                valueListenable: mapVisible,
+                builder: (BuildContext context, bool visible, Widget? child) =>
+                    TickerMode(enabled: visible, child: child!),
+                child: FactCollectOverlay(
+                  coinAmount: coinAmount,
+                  onCollected: (String id, _) {
+                    collected.add(id);
+                    // Wie `MapPage._onFactCollected`: der Fakt geht sofort in
+                    // die Sammlung. Seit P27c hängt daran, welcher Fakt unten
+                    // als nächster steht; ohne diese Zeile zeigte die Karte
+                    // nach dem Sammeln weiter „Einsammeln“ für denselben.
+                    final int? numeric = int.tryParse(id);
+                    if (numeric != null) {
+                      unawaited(
+                        container
+                            .read(collectedFactsProvider.notifier)
+                            .collect(FactId(numeric)),
+                      );
+                    }
+                  },
+                  onOpenFact: opened.add,
+                  nextDouble: nextDouble ?? () => 0.5,
+                ),
               ),
             ],
           ),
@@ -181,20 +196,34 @@ void main() {
     await tester.pump();
   }
 
-  /// Eine angenommene Ortung am Standort des Nutzers.
-  Future<void> locateUser(WidgetTester tester, {double accuracy = 10}) async {
+  /// Eine angenommene Ortung am Standort des Nutzers, oder [metersNorth]
+  /// Meter nördlich davon.
+  Future<void> locateUser(
+    WidgetTester tester, {
+    double accuracy = 10,
+    double metersNorth = 0,
+    double? speed,
+  }) async {
+    final MapPosition at = northOf(metersNorth);
     location.emit(
       DevicePosition(
-        latitude: user.latitude,
-        longitude: user.longitude,
+        latitude: at.latitude,
+        longitude: at.longitude,
         // Unter der 35-Meter-Schranke von `UserLocationNotifier`, sonst wird
         // die Ortung verworfen und der Test messe etwas anderes.
         accuracyInMeters: accuracy,
         measuredAtUtc: DateTime.utc(2026, 12, 15, 18),
+        speedInMetersPerSecond: speed,
       ),
     );
     await tester.pump();
   }
+
+  /// Der erste Fix, weit weg von jedem Fakt der Tests: er schaltet den Scan
+  /// scharf, ohne etwas vorzumerken (P29, „nicht beim App-Start“). Wer
+  /// danach an einen Fakt herangeht, kommt an.
+  Future<void> startFarAway(WidgetTester tester) =>
+      locateUser(tester, metersNorth: -300);
 
   /// Die Karte meldet sich, wie `bindSurface` es tut.
   Future<void> mapComesAlive(WidgetTester tester, {double zoom = 16}) async {
@@ -2053,6 +2082,7 @@ void main() {
         facts: <Fact>[factWith(7, 'Alter Peter')],
       );
       await pumpOverlay(tester, container: container);
+      await startFarAway(tester);
 
       await locateUser(tester);
 
@@ -2070,6 +2100,7 @@ void main() {
         facts: <Fact>[factWith(7, 'Alter Peter')],
       );
       await pumpOverlay(tester, container: container);
+      await startFarAway(tester);
 
       await locateUser(tester);
       expect(opened, isEmpty);
@@ -2088,6 +2119,7 @@ void main() {
         facts: <Fact>[factWith(7, 'Alter Peter')],
       );
       await pumpOverlay(tester, container: container);
+      await startFarAway(tester);
 
       await locateUser(tester, accuracy: 32);
 
@@ -2100,6 +2132,7 @@ void main() {
         facts: <Fact>[factWith(7, 'Alter Peter')],
       );
       await pumpOverlay(tester, container: container);
+      await startFarAway(tester);
 
       await locateUser(tester);
 
@@ -2129,6 +2162,7 @@ void main() {
         collectedFacts: const <FactId>[FactId(7)],
       );
       await pumpOverlay(tester, container: container);
+      await startFarAway(tester);
 
       await locateUser(tester);
 
@@ -2145,6 +2179,7 @@ void main() {
         points: <MapOverlayPoint>[pointAt('keine-zahl', 5)],
       );
       await pumpOverlay(tester, container: container);
+      await startFarAway(tester);
 
       await locateUser(tester);
 
@@ -2159,6 +2194,7 @@ void main() {
         facts: <Fact>[factWith(17, 'Weiter'), factWith(3, 'Näher')],
       );
       await pumpOverlay(tester, container: container);
+      await startFarAway(tester);
 
       await locateUser(tester);
 
@@ -2171,13 +2207,14 @@ void main() {
       // **Und hier hängt es allein an der Sitzungsmenge**, nicht an der
       // Sammlung: `onCollected` schreibt in diesem Test nur in eine Liste,
       // der Speicher bleibt leer. Genau so ist es auch am Gerät, wenn der
-      // Schreibvorgang ins Leere läuft. Wer `_automaticallyTriggered`
+      // Schreibvorgang ins Leere läuft. Wer die Vormerkung (`_arrivals`)
       // entfernt, bekommt hier zwei Einträge.
       final ProviderContainer container = newContainer(
         points: <MapOverlayPoint>[pointAt('7', 5)],
         facts: <Fact>[factWith(7, 'Alter Peter')],
       );
       await pumpOverlay(tester, container: container);
+      await startFarAway(tester);
 
       await locateUser(tester);
       // Erst den Ablauf zu Ende laufen lassen, sonst prüfte dieser Test die
@@ -2200,36 +2237,41 @@ void main() {
         // **Zahlen als Kennungen, und das ist kein Zufall.** Ein Punkt mit
         // einer nicht lesbaren Kennung wird vom Scan bewusst übersprungen,
         // siehe den Test darüber; mit 'nah' und 'mittel' war dieser Test rot.
-        points: <MapOverlayPoint>[pointAt('5', 5), pointAt('15', 15)],
-        facts: <Fact>[factWith(5, 'Nah'), factWith(15, 'Mittel')],
+        // Seit P29 liegt der zweite 40 m weiter: ein Nachbar im Radius des
+        // ersten würde mit ihm vorgemerkt (keine Kette), und dann prüfte
+        // dieser Test die Vormerkung statt der Sperre.
+        points: <MapOverlayPoint>[pointAt('5', 5), pointAt('45', 45)],
+        facts: <Fact>[factWith(5, 'Nah'), factWith(45, 'Weiter')],
       );
       await pumpOverlay(tester, container: container);
+      await startFarAway(tester);
       await locateUser(tester);
       expect(collected, <String>['5']);
 
-      // Eine zweite Ortung, mitten in der Animation.
-      await locateUser(tester);
+      // Eine Ortung neben dem zweiten, mitten in der Animation.
+      await locateUser(tester, metersNorth: 40);
 
       expect(collected, <String>['5']);
 
       // Und danach ist der zweite fällig, damit dieser Test nicht auch dann
       // grün wäre, wenn der Scan gar nichts mehr täte.
       await tester.pump(factCollectRevealDelay);
-      await locateUser(tester);
+      await locateUser(tester, metersNorth: 40);
 
-      expect(collected, <String>['5', '15']);
+      expect(collected, <String>['5', '45']);
     });
 
-    testWidgets('eine Ortung, die schon vorlag, sammelt beim Entstehen', (
-      tester,
-    ) async {
-      // Derselbe Fall wie beim Tipp-Weg eine Gruppe weiter oben, nur für den
-      // Scan: nach einem Tabwechsel entsteht dieses Widget neu, während eine
-      // Ortung längst vorliegt. Ohne `fireImmediately` am Hörer sammelte
-      // hier **nie** etwas von selbst, bis das nächste GPS-Signal kommt.
+    testWidgets('eine Ortung, die schon vorlag, schaltet beim Entstehen '
+        'scharf, ohne zu sammeln', (tester) async {
+      // Bis P29 sammelte dieser Fall beim Entstehen. Seit `68566b7` ist er
+      // der App-Start neben einem Fakt: kein Aufpoppen, der Fakt ist
+      // vorgemerkt. **Dass die Ortung trotzdem gelesen wird**, zeigt der
+      // Fakt 45 m weiter: der nächste Fix dort kommt an. Ohne
+      // `fireImmediately` am Hörer wäre jener Fix erst der scharfschaltende,
+      // und es käme nichts an.
       final ProviderContainer container = newContainer(
-        points: <MapOverlayPoint>[pointAt('7', 5)],
-        facts: <Fact>[factWith(7, 'Alter Peter')],
+        points: <MapOverlayPoint>[pointAt('7', 5), pointAt('47', 45)],
+        facts: <Fact>[factWith(7, 'Alter Peter'), factWith(47, 'Weiter')],
       );
       container.read<UserLocationState>(userLocationProvider);
       location.emit(
@@ -2244,8 +2286,13 @@ void main() {
       await tester.pump();
 
       await pumpOverlay(tester, container: container);
+      expect(collected, isEmpty, reason: 'App-Start, nicht Ankunft');
 
-      expect(collected, <String>['7']);
+      await locateUser(tester);
+      expect(collected, isEmpty, reason: 'vorgemerkt, auch beim zweiten Fix');
+
+      await locateUser(tester, metersNorth: 40);
+      expect(collected, <String>['47']);
     });
 
     group('solange ein Blatt darüber liegt', () {
@@ -2258,6 +2305,7 @@ void main() {
           facts: <Fact>[factWith(7, 'Alter Peter')],
         );
         await pumpOverlay(tester, container: container);
+        await startFarAway(tester);
         await _pushSheet(tester);
 
         await locateUser(tester);
@@ -2275,6 +2323,7 @@ void main() {
           facts: <Fact>[factWith(7, 'Alter Peter')],
         );
         await pumpOverlay(tester, container: container);
+        await startFarAway(tester);
         await _pushSheet(tester);
         await locateUser(tester);
         expect(collected, isEmpty);
@@ -2289,6 +2338,197 @@ void main() {
 
         expect(collected, <String>['7']);
       });
+    });
+  });
+
+  group('Ankunftsregeln (P29, screen-map.jsx:2358-2391)', () {
+    // Die Regeln selbst prüft `fact_arrival_test.dart` samt Rändern; hier
+    // steht die Verdrahtung: woher die Sperren ihre Werte bekommen und dass
+    // das Gedächtnis über mehrere Ortungen lebt.
+
+    List<MapOverlayPoint> oneFact() => <MapOverlayPoint>[pointAt('7', 5)];
+    List<Fact> oneFactData() => <Fact>[factWith(7, 'Alter Peter')];
+
+    testWidgets('wer beim Start neben einem Fakt steht, sieht ihn nicht '
+        'aufpoppen, auch nicht beim nächsten Fix', (tester) async {
+      final ProviderContainer container = newContainer(
+        points: oneFact(),
+        facts: oneFactData(),
+      );
+      await pumpOverlay(tester, container: container);
+
+      await locateUser(tester);
+      await locateUser(tester);
+
+      expect(collected, isEmpty);
+      await tester.pump(factCollectRevealDelay);
+      expect(opened, isEmpty);
+    });
+
+    testWidgets('wer ankommt, bekommt ihn', (tester) async {
+      final ProviderContainer container = newContainer(
+        points: oneFact(),
+        facts: oneFactData(),
+      );
+      await pumpOverlay(tester, container: container);
+
+      await startFarAway(tester);
+      await locateUser(tester);
+
+      expect(collected, <String>['7']);
+    });
+
+    testWidgets('kommen die Fakten nach dem ersten Fix, ist das noch der '
+        'Start', (tester) async {
+      // Neu im Neubau: die Überlagerung ist ein `FutureProvider`. Schaltete
+      // schon der Fix ohne Fakten scharf, poppte der Fakt auf, sobald sie
+      // da sind, also doch beim Start.
+      final Completer<MapOverlay> gate = Completer<MapOverlay>();
+      final ProviderContainer container = newContainer(
+        points: oneFact(),
+        facts: oneFactData(),
+        overlayGate: gate,
+      );
+      await pumpOverlay(tester, container: container);
+      await locateUser(tester);
+
+      gate.complete(MapOverlay(id: factOverlayId, points: oneFact()));
+      await tester.pump();
+      await tester.pump();
+      await locateUser(tester);
+
+      expect(collected, isEmpty);
+    });
+
+    testWidgets('keine Kette am selben Fleck: der Nachbar springt nicht '
+        'nach, auch nicht nach dem Blatt oder nach Weggehen', (tester) async {
+      final ProviderContainer container = newContainer(
+        points: <MapOverlayPoint>[pointAt('5', 5), pointAt('15', 15)],
+        facts: <Fact>[factWith(5, 'Nah'), factWith(15, 'Nachbar')],
+      );
+      await pumpOverlay(tester, container: container);
+      await startFarAway(tester);
+      await locateUser(tester);
+      expect(collected, <String>['5']);
+      await tester.pump(factCollectRevealDelay);
+
+      // Blatt auf und zu: der Rescan nach 600 ms findet den Nachbarn nicht.
+      await _pushSheet(tester);
+      await _popSheet(tester);
+      await tester.pump(factAutoCollectRescanDelay);
+      await locateUser(tester);
+      expect(collected, <String>['5']);
+
+      // Weggehen und wiederkommen hebt die Vormerkung nicht auf (J9).
+      await locateUser(tester, metersNorth: -300);
+      await locateUser(tester);
+      expect(collected, <String>['5']);
+
+      // Antippen sammelt ihn weiterhin.
+      await tap(tester, tapOn('15', 15));
+      expect(collected, <String>['5', '15']);
+    });
+
+    testWidgets('nur wenn die Karte der sichtbare Reiter ist', (tester) async {
+      final ProviderContainer container = newContainer(
+        points: oneFact(),
+        facts: oneFactData(),
+      );
+      await pumpOverlay(tester, container: container);
+      await startFarAway(tester);
+
+      mapVisible.value = false;
+      await tester.pump();
+      await locateUser(tester);
+      expect(collected, isEmpty);
+
+      mapVisible.value = true;
+      await tester.pump();
+      await locateUser(tester);
+      expect(collected, <String>['7']);
+    });
+
+    testWidgets('nur wenn die App im Vordergrund ist', (tester) async {
+      // Die PWA stoppt die Ortung bei `document.hidden` (`sm:4138-4139`);
+      // `geolocator` liefert unter Android weiter, solange der Prozess lebt.
+      final ProviderContainer container = newContainer(
+        points: oneFact(),
+        facts: oneFactData(),
+      );
+      await pumpOverlay(tester, container: container);
+      await startFarAway(tester);
+      addTearDown(
+        () => tester.binding.handleAppLifecycleStateChanged(
+          AppLifecycleState.resumed,
+        ),
+      );
+
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+      await locateUser(tester);
+      expect(collected, isEmpty);
+
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await locateUser(tester);
+      expect(collected, <String>['7']);
+    });
+
+    testWidgets('nicht während einer laufenden Jagd', (tester) async {
+      final ProviderContainer container = newContainer(
+        points: oneFact(),
+        facts: oneFactData(),
+        activeHunt: ActiveHunt.tryFrom(
+          stationOrdinal: 1,
+          stationCount: 7,
+          stationTitle: 'Station 1',
+          stationLatitude: 48.1467,
+          stationLongitude: 11.5661,
+          unlockedHintIndices: const <int>[],
+          difficulty: null,
+          duration: HuntDuration.sixty,
+        ),
+      );
+      await pumpOverlay(tester, container: container);
+      await startFarAway(tester);
+
+      await locateUser(tester);
+
+      expect(collected, isEmpty);
+    });
+
+    testWidgets('nur im Schritttempo, die Grenze 2 m/s eingeschlossen', (
+      tester,
+    ) async {
+      final ProviderContainer container = newContainer(
+        points: oneFact(),
+        facts: oneFactData(),
+      );
+      await pumpOverlay(tester, container: container);
+      await startFarAway(tester);
+
+      await locateUser(tester, speed: 2.5);
+      expect(collected, isEmpty, reason: 'im Bus nichts aufpoppen lassen');
+
+      // Gesperrt heißt nicht vorgemerkt: wer aussteigt, kommt an.
+      await locateUser(tester, speed: 2);
+      expect(collected, <String>['7']);
+    });
+
+    testWidgets('zu schnell beim Start schaltet nicht scharf', (tester) async {
+      // Jede Sperre kehrt vor dem Scharfschalten zurück (`sm:2369` vor
+      // `:2387`). Wer im Auto an einem Fakt vorbeifährt, hat damit noch
+      // nichts vorgemerkt; der erste Fix zu Fuß ist der Start.
+      final ProviderContainer container = newContainer(
+        points: <MapOverlayPoint>[pointAt('7', 5), pointAt('47', 45)],
+        facts: <Fact>[factWith(7, 'Alter Peter'), factWith(47, 'Weiter')],
+      );
+      await pumpOverlay(tester, container: container);
+
+      await locateUser(tester, speed: 12);
+      await locateUser(tester, metersNorth: 40, speed: 1);
+      expect(collected, isEmpty, reason: 'der erste Fix zu Fuß ist der Start');
+
+      await locateUser(tester, speed: 1);
+      expect(collected, <String>['7']);
     });
   });
 }
