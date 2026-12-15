@@ -23,6 +23,10 @@ ab, im selben Commit.
    das Paket als `[?]` markieren und das nächste nehmen.
 7. Nie committen: `env.json`, Backups, `.deck/`, PDFs, Daten aus dem
    Altbackup jenseits des kleinen Seeds.
+8. Nutzungsgrenze (Janek, 15.12.2026): bei jedem Schleifendurchlauf die
+   Wochennutzung prüfen (`get_usage`, „Weekly · all models“). Ab 75 %
+   das laufende Paket committen und pushen, die Schleife anhalten und
+   Janek Bescheid geben.
 
 Legende: `[ ]` offen, `[~]` in Arbeit, `[x]` fertig (PR offen oder gemergt),
 `[?]` wartet auf Entscheidung.

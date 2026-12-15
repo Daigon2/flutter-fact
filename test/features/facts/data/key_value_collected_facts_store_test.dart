@@ -145,6 +145,93 @@ void main() {
     });
   });
 
+  group('je Konto eine eigene Liste (P09b)', () {
+    test('ein Gast schreibt unter dem Schlüssel der Quelle', () async {
+      final preferences = InMemoryKeyValueStore();
+
+      await KeyValueCollectedFactsStore(
+        preferences,
+      ).collectFact(const FactId(7));
+
+      expect(
+        preferences.readString(KeyValueCollectedFactsStore.storageKey),
+        '[7]',
+      );
+    });
+
+    test('ein Konto schreibt unter seinem eigenen Schlüssel', () async {
+      final preferences = InMemoryKeyValueStore();
+
+      await KeyValueCollectedFactsStore(
+        preferences,
+        account: 'konto-a',
+      ).collectFact(const FactId(7));
+
+      expect(
+        preferences.readString(KeyValueCollectedFactsStore.storageKey),
+        isNull,
+      );
+      expect(
+        preferences.readString(
+          KeyValueCollectedFactsStore.storageKeyFor('konto-a'),
+        ),
+        '[7]',
+      );
+    });
+
+    test('Konto B sieht die Sammlung von Konto A nicht', () async {
+      final preferences = InMemoryKeyValueStore();
+      await KeyValueCollectedFactsStore(
+        preferences,
+        account: 'konto-a',
+      ).collectFact(const FactId(7));
+
+      expect(
+        KeyValueCollectedFactsStore(
+          preferences,
+          account: 'konto-b',
+        ).readCollectedFacts(),
+        isEmpty,
+      );
+    });
+  });
+
+  group('ersetzen', () {
+    test('schreibt die Liste in ihrer Reihenfolge', () async {
+      final preferences = InMemoryKeyValueStore(<String, Object>{
+        KeyValueCollectedFactsStore.storageKey: '[1, 2]',
+      });
+      final store = KeyValueCollectedFactsStore(preferences);
+
+      await store.replaceCollectedFacts(const <FactId>[FactId(9), FactId(3)]);
+
+      expect(store.readCollectedFacts(), const <FactId>[FactId(9), FactId(3)]);
+    });
+
+    test('verwirft doppelte Einträge und behält den ersten', () async {
+      final store = KeyValueCollectedFactsStore(InMemoryKeyValueStore());
+
+      await store.replaceCollectedFacts(const <FactId>[
+        FactId(3),
+        FactId(9),
+        FactId(3),
+      ]);
+
+      expect(store.readCollectedFacts(), const <FactId>[FactId(3), FactId(9)]);
+    });
+
+    test('eine leere Liste leert die Sammlung', () async {
+      final preferences = InMemoryKeyValueStore(<String, Object>{
+        KeyValueCollectedFactsStore.storageKey: '[1, 2]',
+      });
+      final store = KeyValueCollectedFactsStore(preferences);
+
+      await store.replaceCollectedFacts(const <FactId>[]);
+
+      expect(store.readCollectedFacts(), isEmpty);
+    });
+  });
+
   group('ein defekter Eintrag kostet nicht die ganze Sammlung', () {
     test('behält, was lesbar ist, und meldet den Rest', () {
       final sink = RecordingDiagnosticSink();

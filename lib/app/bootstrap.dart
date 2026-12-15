@@ -265,11 +265,18 @@ ProviderScope productionProviderScope({
           sink: ref.watch(diagnosticSinkProvider),
         ),
       ),
-      collectedFactsStoreProvider.overrideWith(
-        (ref) => KeyValueCollectedFactsStore(
+      // P09b: je Konto eine eigene Liste, der Gast unter dem Schlüssel der
+      // Quelle. Der Kontoschlüssel kommt aus der Sitzung; ein Wechsel liest
+      // die Liste des neuen Kontos, nichts vom vorigen bleibt sichtbar.
+      collectedFactsStoreForAccountProvider.overrideWith(
+        (ref, String? account) => KeyValueCollectedFactsStore(
           preferences,
           sink: ref.watch(diagnosticSinkProvider),
+          account: account,
         ),
+      ),
+      collectedFactsAccountProvider.overrideWith(
+        (ref) => ref.watch(authSessionProvider).userId,
       ),
     ],
     child: child,

@@ -480,17 +480,40 @@ void main() {
       // Sammlung nach einem Neustart weg, und das trifft die Kernhandlung der
       // App. Man geht hin, sammelt, und am nächsten Tag war man nie dort.
       final container = ProviderContainer(
-        overrides: _scope(
-          preferences: InMemoryKeyValueStore(<String, Object>{
-            KeyValueCollectedFactsStore.storageKey: '[7,3]',
-          }),
-        ).overrides,
+        overrides: [
+          ..._scope(
+            preferences: InMemoryKeyValueStore(<String, Object>{
+              KeyValueCollectedFactsStore.storageKey: '[7,3]',
+            }),
+          ).overrides,
+          authSessionProvider.overrideWith(_SignedOutSession.new),
+        ],
       );
       addTearDown(container.dispose);
 
       expect(
         container.read(collectedFactsStoreProvider).readCollectedFacts(),
         const <FactId>[FactId(7), FactId(3)],
+      );
+    });
+
+    test('ein angemeldetes Konto liest seine eigene Liste (P09b)', () {
+      final container = ProviderContainer(
+        overrides: [
+          ..._scope(
+            preferences: InMemoryKeyValueStore(<String, Object>{
+              KeyValueCollectedFactsStore.storageKey: '[7,3]',
+              KeyValueCollectedFactsStore.storageKeyFor('u-1'): '[5]',
+            }),
+          ).overrides,
+          authSessionProvider.overrideWith(_SignedInSession.new),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      expect(
+        container.read(collectedFactsStoreProvider).readCollectedFacts(),
+        const <FactId>[FactId(5)],
       );
     });
 
@@ -501,11 +524,14 @@ void main() {
       // selbst gebaute, und ein verworfener Eintrag wäre auf dem Gerät nicht
       // zu sehen.
       final container = ProviderContainer(
-        overrides: _scope(
-          preferences: InMemoryKeyValueStore(<String, Object>{
-            KeyValueCollectedFactsStore.storageKey: 'kein json',
-          }),
-        ).overrides,
+        overrides: [
+          ..._scope(
+            preferences: InMemoryKeyValueStore(<String, Object>{
+              KeyValueCollectedFactsStore.storageKey: 'kein json',
+            }),
+          ).overrides,
+          authSessionProvider.overrideWith(_SignedOutSession.new),
+        ],
       );
       addTearDown(container.dispose);
       final lines = <String?>[];
@@ -603,4 +629,9 @@ void main() {
 class _SignedInSession extends AuthSessionNotifier {
   @override
   AuthSession build() => const AuthSession.signedIn(userId: 'u-1');
+}
+
+class _SignedOutSession extends AuthSessionNotifier {
+  @override
+  AuthSession build() => const AuthSession.signedOut();
 }

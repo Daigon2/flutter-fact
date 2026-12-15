@@ -28,8 +28,25 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// sieht heil aus und hat nach dem Neustart nichts gesammelt. Genau deshalb
 /// steht der Eintrag auch in `test/app/bootstrap_test.dart`.
 final collectedFactsStoreProvider = Provider<CollectedFactsStore>(
-  (ref) => InMemoryCollectedFactsStore(),
+  (ref) => ref.watch(
+    collectedFactsStoreForAccountProvider(
+      ref.watch(collectedFactsAccountProvider),
+    ),
+  ),
 );
+
+/// Wer angemeldet ist, `null` für Gäste (P09b).
+///
+/// Eigener Provider statt eines Imports aus `identity` (Regel 10); die
+/// App-Komposition verbindet ihn mit der Sitzung. Ändert er sich, liest
+/// [collectedFactsProvider] die Liste des neuen Kontos.
+final collectedFactsAccountProvider = Provider<String?>((ref) => null);
+
+/// Der Speicher je Konto. `bootstrap()` setzt den Gerätespeicher ein.
+final collectedFactsStoreForAccountProvider =
+    Provider.family<CollectedFactsStore, String?>(
+      (ref, String? account) => InMemoryCollectedFactsStore(),
+    );
 
 /// Die eingesammelten Fakten dieses Nutzers, in der Reihenfolge des
 /// Einsammelns.
@@ -89,5 +106,14 @@ class CollectedFactsNotifier extends Notifier<List<FactId>> {
     }
     state = List<FactId>.unmodifiable(<FactId>[...state, factId]);
     await ref.read(collectedFactsStoreProvider).collectFact(factId);
+  }
+
+  /// Ersetzt die Sammlung nach dem Abgleich mit dem Server (P09b).
+  ///
+  /// Doppelte Einträge fallen weg, der erste bleibt. Die Oberfläche folgt
+  /// sofort, wie bei [collect].
+  Future<void> replaceAll(List<FactId> factIds) async {
+    state = List<FactId>.unmodifiable(factIds.toSet());
+    await ref.read(collectedFactsStoreProvider).replaceCollectedFacts(factIds);
   }
 }
