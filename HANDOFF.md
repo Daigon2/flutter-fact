@@ -34,8 +34,10 @@ steht in den Dokumenten der Tabelle.
 ## Als Nächstes
 
 Die Reihenfolge steht in `docs/rebuild/queue.md` und wird nur dort gepflegt.
-Das oberste offene Paket ist dran. Am 15.12.2026: P01 (CI) und P02 (Doku) in
-Arbeit, danach P03 Testdaten und P04 pgTAP.
+Das oberste offene Paket ist dran. Stand 15.12.2026 abends: P01 bis P06
+erledigt, als Nächstes P05b (Fixtures aus echten View-Zeilen, braucht den
+lokalen Stack) und P07 (Sammeln online). Docker läuft seit dem Neustart;
+`npx supabase@2.116.0 db start` und `… test db` gehen lokal.
 
 Zwei Fragen an Dairen blockieren nichts, prägen aber den Ablauf (Wortlaut in
 `docs/rebuild/fragen.md`): D1 Testprojekt wieder starten, D2 ob die
@@ -85,6 +87,18 @@ Kurzfassung, Einzelheiten in `docs/operations/dev-setup.md`:
 Die letzten fünf Einträge, neueste zuerst. Wer einen neuen einträgt, streicht
 den ältesten; die vollständigen Einträge bis zum 04.09.2026 stehen im Archiv
 `docs/protocol/2026-08-bis-12.md`, neuere werden dort angehängt.
+
+### 15.12.2026, die Registrierung hätte am letzten Schritt versagt (P03 bis P06)
+
+Seed aus dem Altbackup (20 Fakten, 35 Rätsel) läuft durch alle Guards von
+Dairens Schema; pgTAP mit 38 Zusicherungen grün, lokal und in CI. Der
+Spaltenvertrag prüft den Mapper gegen die View aus den Migrationen.
+**Überraschend:** die App schrieb den Benutzernamen per `update` in
+`profiles`, das im neuen Schema eine reine Lese-View ist. Jede Registrierung
+wäre nach dem Anlegen des Kontos mit 42501 abgebrochen, und kein Test hat es
+gemerkt, weil alle gegen das alte PWA-Schema gebaut waren. Jetzt
+`set_username`. Zweitens: `public.wallet_balance` zeigt jedem Konto immer
+eine eigene Zeile (left join), auch ohne Buchung.
 
 ### 15.12.2026, die Doku zeigt wieder auf das richtige Schema (P02)
 

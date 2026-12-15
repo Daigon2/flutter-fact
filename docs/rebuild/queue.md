@@ -63,10 +63,16 @@ Legende: `[ ]` offen, `[~]` in Arbeit, `[x]` fertig (PR offen oder gemergt),
   Texte de/en, Quellen, Rätsel. Ausgabe lokal und gitignored; ins Repo kommt
   nur `supabase/seed.sql` mit einer Stadt und rund zehn Fakten.
   *Fertig, wenn* `supabase db reset` den Seed lädt und die App lokal Ballons zeigt.
-- [~] **P04 Datenbanktests.** pgTAP unter `supabase/tests/database/`, die 23
-  Zusicherungen aus dem Prüfbericht vom 15.12. (Rechte, `collect_fact`,
-  Idempotenz, Lösungen privat, Rangliste, Benutzername, Daily, Redaktion).
-  *Fertig, wenn* `supabase test db` lokal und in CI grün ist.
+- [x] **P04 Datenbanktests.** pgTAP unter `supabase/tests/database/`:
+  Katalog, `collect_fact` (Belohnung, Idempotenz, 50 m, 30 m, 30 s, Gast,
+  Isolation), Rätsel ohne Lösungen, Sprache, Benutzername, Rangliste,
+  Redaktion. 3 Dateien, 38 Zusicherungen, lokal gegen Docker grün.
+- [ ] **P04b Restliche Zusicherungen.** Aus dem Prüfbericht noch offen:
+  `record_offline_collection` vor `collect_fact` (Nr. 10), `set_saved` auf
+  Entwurf und Entwurfsstadt (11), exakte Spaltenliste von `public.facts`
+  (12), `set_account_preferences` (16), Daily ohne Lösung und
+  Doppelabgabe (17, 18), Einreichungen fremder Nutzer (19), Invariante
+  Projektion gleich Journalsumme (22).
 - [x] **P05 Spaltenvertrag.** (Teil echte View-Fixtures: siehe P05b.) Dart-Test, der die Spalten von `public.facts`
   aus der letzten Migration liest und gegen die Schlüssel des Mappers prüft;
   Fixtures aus echten View-Zeilen statt PWA-Handbau.
@@ -76,9 +82,11 @@ Legende: `[ ]` offen, `[~]` in Arbeit, `[x]` fertig (PR offen oder gemergt),
 
 ### Server zuerst (E1)
 
-- [ ] **P06 Benutzername.** App-Regel = DB-Regel (3–24, a-z0-9_), 22023 als
-  „ungültig", Registrierung mit E-Mail-Bestätigung setzt den Namen nach dem
-  ersten Login. Heimatort über `set_account_preferences`.
+- [x] **P06 Benutzername.** App-Regel = DB-Regel (3–24), Schreiben über
+  `set_username` statt `update` auf die View (gefundener Fehler: hätte jede
+  Registrierung mit 42501 beendet), Name nach E-Mail-Bestätigung beim ersten
+  Login. **Heimatort ausgelagert nach P12b**, weil `set_account_preferences`
+  eine Stadt-ID verlangt und die App nur den Namen kennt.
 - [ ] **P07 Sammeln online, Domäne.** `collection/domain`: `CollectAttempt`,
   `CollectOutcome`, Repository-Port, Operation-UUID; Supabase-Adapter auf
   `collect_fact`; Fehlercodes auf Domänenfehler.
@@ -90,6 +98,10 @@ Legende: `[ ]` offen, `[~]` in Arbeit, `[x]` fertig (PR offen oder gemergt),
 - [ ] **P10 Rangliste** über `get_leaderboard` und `get_player_card`.
 - [ ] **P11 Stadt bekommt ein Zuhause.** `CityId`, `currentCityProvider`,
   Mapper liest `city_id`/`city_slug`, die Platzhalter „München" verschwinden.
+
+- [ ] **P12b Heimatort auf den Server.** Nach P11 und P12: die Auswahl bei
+  der Registrierung liefert eine Stadt-ID, der erste Login schreibt sie über
+  `set_account_preferences`, wie den Namen in P06.
 
 ### Datenbank-Lücken (auf Dairens Schema, je eine Migration mit pgTAP)
 
@@ -111,6 +123,16 @@ Legende: `[ ]` offen, `[~]` in Arbeit, `[x]` fertig (PR offen oder gemergt),
 - [ ] **P20 Prüfer ergänzen.** i18n-Scan (jeder `t('…')`-Schlüssel existiert,
   kein hartes Deutsch), `meetsGuideline` auf den Hauptseiten, Fakes nach
   `test/support/`.
+
+### Funde unterwegs
+
+- [ ] **F1 Windows-Sperre im Werkzeugtest.** Nach dem Neustart am
+  15.12.2026 scheitert `test/tool/generate_curated_data_test.dart` lokal
+  reproduzierbar mit `errno 1224` beim Schreiben von `hunt-hotspots.js` in
+  den Temp-Ordner (eine andere Anwendung hält die Datei gemappt, vermutlich
+  der Virenscanner). Unabhängig von P06. Prüfen, ob die CI grün bleibt;
+  dann den Test auf ein Verzeichnis unterhalb des Projekts umstellen oder
+  den Temp-Ordner vom Scan ausnehmen.
 
 ### Danach
 
