@@ -62,6 +62,7 @@ import 'package:fact_app/app/localization/app_language.dart';
 import 'package:fact_app/app/localization/app_strings.dart';
 import 'package:fact_app/app/localization/localization_providers.dart';
 import 'package:fact_app/core/async/detached_work.dart';
+import 'package:fact_app/features/collection/domain/entities/collect_attempt.dart';
 import 'package:fact_app/features/discovery/presentation/fact_auto_collect.dart';
 import 'package:fact_app/features/discovery/presentation/fact_balloon_images.dart';
 import 'package:fact_app/features/discovery/presentation/fact_balloon_overlay.dart';
@@ -383,6 +384,7 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
     final DevicePosition? fix = _fix;
     final FactTapDecision decision = decideFactTap(
       user: fix == null ? null : mapPositionOf(fix),
+      accuracyInMeters: fix?.accuracyInMeters,
       fact: factPosition,
     );
     if (decision.collects) {
@@ -397,6 +399,8 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
       _teaser = _FactTeaser(
         factId: factId,
         distanceInMeters: decision.distanceInMeters,
+        metersToCollect: decision.metersToCollect,
+        gpsTooInaccurate: decision.gpsTooInaccurate,
         // `CAT[teaserFact.catKey] || CAT['hist']` (`:3850`): derselbe
         // Rückfall wie in der Quelle, und derselbe wie in `factOverlayOf`.
         style: style ?? factCategoryStylesByKey[fallbackFactCategoryKey]!,
@@ -425,6 +429,12 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
     final DevicePosition? fix = _fix;
     final MapOverlay? overlay = _latestOverlay;
     if (fix == null || overlay == null) {
+      return;
+    }
+    // E2: dieselbe Genauigkeitsgrenze wie beim Tipp und wie in
+    // `collect_fact`. Ein Fix zwischen 30 und 35 m kommt durch die Schranke
+    // des Ortungsdienstes, würde vom Server aber abgelehnt.
+    if (fix.accuracyInMeters > CollectAttempt.maxAccuracyMeters) {
       return;
     }
     // `read` und nicht `watch`: dieser Aufruf ist ein Ereignis am
@@ -605,7 +615,19 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
           ? strings.text('map.teaser.locationUnknown')
           : '🔒 ${formatFactTeaserDistance(distance)} '
                 '${strings.text('map.away')}',
-      hint: strings.text('map.walkToCollect'),
+      // E2: ohne Ortung der allgemeine Satz der Quelle, mit Ortung der
+      // Rest bis zur Sammelzone, nah dran mit schlechtem GPS der Grund,
+      // warum nicht gesammelt wird.
+      hint: teaser.gpsTooInaccurate
+          ? strings.text('map.teaser.gpsTooInaccurate')
+          : teaser.metersToCollect == null
+          ? strings.text('map.walkToCollect')
+          : strings.text(
+              'map.teaser.metersToCollect',
+              params: <String, String>{
+                'meters': formatFactTeaserDistance(teaser.metersToCollect!),
+              },
+            ),
       onClose: () => setState(() => _teaser = null),
     );
   }
@@ -624,6 +646,8 @@ class _FactTeaser {
   const _FactTeaser({
     required this.factId,
     required this.distanceInMeters,
+    required this.metersToCollect,
+    required this.gpsTooInaccurate,
     required this.style,
   });
 
@@ -631,6 +655,12 @@ class _FactTeaser {
 
   /// `null` heißt **ohne Ortung**, siehe [FactTapDecision.distanceInMeters].
   final double? distanceInMeters;
+
+  /// Rest bis zur Sammelzone, siehe [FactTapDecision.metersToCollect].
+  final double? metersToCollect;
+
+  /// Nah genug, aber die Ortung ist zu ungenau.
+  final bool gpsTooInaccurate;
 
   final FactCategoryStyle style;
 }

@@ -35,7 +35,7 @@ void main() {
       }
     });
 
-    test('die Ergänzung trägt genau die dreiundsiebzig belegten Schlüssel', () {
+    test('die Ergänzung trägt genau die fünfundsiebzig belegten Schlüssel', () {
       // Wächst diese Menge, gehört jeder neue Eintrag zu einem Text, den die
       // PWA sichtbar anzeigt, ohne ihn als Schlüssel zu führen. Alles andere
       // gehört in die Quelle. Die beiden Meta-Zeilen kamen am 28.08.2026 mit
@@ -103,7 +103,13 @@ void main() {
       // `username.hint`, dessen Aussage „später änderbar" seit der
       // Entscheidung „Name einmal setzen" falsch ist. Wie
       // `audio.dialog.volumeHint` ein eigener Wortlaut, kein abgeschriebener.
+      //
+      // **Die beiden `map.teaser.`-Schlüssel kamen am 15.12.2026 mit P08b**:
+      // Restdistanz bis zur Sammelzone und „GPS zu ungenau" (E2). Eigener
+      // Wortlaut, die PWA kennt beide Lagen nicht.
       expect(supplementTextsFor(AppLanguage.de).keys.toSet(), {
+        'map.teaser.metersToCollect',
+        'map.teaser.gpsTooInaccurate',
         'username.hintOnce',
         'audio.dialog.volumeHint',
         'tour.stepCounter',

@@ -40,6 +40,13 @@ import 'package:fact_app/app/localization/app_language.dart';
 const Map<AppLanguage, Map<String, String>>
 supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
   AppLanguage.de: <String, String>{
+    // Vorschau auf der Karte, E2 vom 15.12.2026: gesammelt wird erst
+    // unter 50 m und mit GPS-Genauigkeit bis 30 m (`collect_fact`). Die PWA
+    // sammelte bei 150 m und hat für beide Lagen keinen Text. Eigener
+    // Wortlaut nach Empfehlung, Einspruch in `docs/rebuild/fragen.md`.
+    'map.teaser.metersToCollect': 'Noch {meters} bis zum Einsammeln',
+    'map.teaser.gpsTooInaccurate':
+        'GPS noch zu ungenau. Kurz warten oder unter freien Himmel gehen.',
     // Hinweis unter dem Benutzernamen. Ersetzt `username.hint` der PWA
     // ("Sichtbar in der Rangliste — später änderbar"), der seit dem
     // 15.12.2026 falsch ist: der Name wird genau einmal gesetzt
@@ -610,6 +617,10 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'cat.dark': 'Dunkel & Kriminell',
   },
   AppLanguage.en: <String, String>{
+    // Siehe die deutschen Einträge `map.teaser.*`.
+    'map.teaser.metersToCollect': '{meters} more to collect',
+    'map.teaser.gpsTooInaccurate':
+        'GPS not precise enough yet. Wait a moment or step into the open.',
     // Siehe den deutschen Eintrag `username.hintOnce`.
     'username.hintOnce':
         'Shown in the leaderboard, 3 to 24 characters. It can’t be changed later.',

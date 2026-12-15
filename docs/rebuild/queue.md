@@ -105,8 +105,10 @@ Legende: `[ ]` offen, `[~]` in Arbeit, `[x]` fertig (PR offen oder gemergt),
 - [ ] **P08 Sammeln online, Oberfläche.** Aufgeteilt:
   - [x] P08a Messzeitpunkt in `DevicePosition` (aus `Position.timestamp`,
     UTC, Teil der Gleichheit, sonst veraltet er beim Stillstehen).
-  - [ ] P08b Sammelradius 50 m beim Tipp (E2), 50 bis 150 m Vorschau mit
-    Restdistanz, „GPS zu ungenau" ab 30 m.
+  - [x] P08b Sammelradius 50 m beim Tipp (E2), 50 bis 150 m Vorschau mit
+    Restdistanz („Noch 70 m bis zum Einsammeln"), „GPS zu ungenau" über
+    30 m, auch für das automatische Sammeln bei 18 m. Zwei neue Texte nach
+    Empfehlung in der Ergänzung.
   - [ ] P08c Buchung: angemeldet über `CollectionRepository`, abgemeldet
     nur lokal; Münzflug und Betrag aus `CollectOutcome`; lokale Liste ist
     Cache.
