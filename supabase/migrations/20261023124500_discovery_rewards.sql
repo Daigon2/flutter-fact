@@ -155,6 +155,5 @@ begin
    'credited_score',case when is_new_claim then rule.score else 0 end,'coin_balance',balance.coin_balance,'xp',progress.xp,'score',progress.score));
 end $$;
 reset role;
-revoke create on schema private to fact_runtime;
+revoke create on schema private from fact_runtime;
 commit;
-;

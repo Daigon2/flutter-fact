@@ -1,3 +1,4 @@
+
 -- Preserve the existing own-profile column order; append the readable visibility toggle.
 create or replace view public.profiles with(security_invoker=true) as
  select id,public_handle,username,version,created_at,updated_at,show_in_rankings from app.profiles;
@@ -210,4 +211,3 @@ grant create on schema private to fact_public_reader;
 alter function private.get_leaderboard(integer) owner to fact_public_reader;
 alter function private.get_player_card(uuid) owner to fact_public_reader;
 revoke create on schema private from fact_public_reader;
-;
