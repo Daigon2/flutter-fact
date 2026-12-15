@@ -161,14 +161,23 @@ Stand in `lib/`, bevor es baut.
   Mitdrehen (Wahl je Gerät), GPS reißt die Karte nicht nach 12 m zurück.
   Schritte 13, 14. PWA: `7e9be61`, `a93995f`, `168abf0`, `89921fd`,
   `cd5b640`, `b22338b`.
-- [ ] **P27 Fakten-Karte und Ballon-Tipp.** Die Karte „Nächster Fakt“
+- [ ] **P27 Fakten-Karte und Ballon-Tipp.** Aufgeteilt: P27a Teaser-Zeile
+  wie `screen-map.jsx:5947-5952` (im Radius `map.teaser.here`, sonst Hook,
+  sonst `map.teaser.fallback`; Kategorie mit Namen statt Titel), P27b Knopf
+  „Einsammeln“/„Weg zeigen“, P27c einklappbare Karte „Nächster Fakt“.
+  Ursprünglich: Die Karte „Nächster Fakt“
   klappt zu einem Knopf mit Ballonkopf und Entfernung ein und startet
   eingeklappt; der Tipp auf einen Ballon zeigt Kategorie, Entfernung und
   einen Hook; Knopf „Einsammeln“ unter 50 m, „Weg zeigen“ darüber (bis P41
   nur Luftlinie). Schritte 16, 19, 20. PWA: `7f8bb85`, `f6264f0`,
   `3f95994`, `55b3755`, `70314b3`, `03959e1`, `a18fecf`, `35d734b`.
   Braucht P28 für den Hook.
-- [ ] **P28 Hook-Feld (DB).** `app.fact_texts` hat keinen Hook. Prüfen,
+- [ ] **P28 Hook-Feld (DB), zurückgestellt bis J8.** Gemessen am
+  15.12.2026: die PWA liest `factField(pick, 'hook', lang)`
+  (`screen-map.jsx:5947`, EN aus `_i18n.en.hook`), aber kein Fakt in Repo
+  oder Pipeline hat ein `hook`, also zeigt jeder Ballon den festen Satz
+  `map.teaser.fallback`. Eine Spalte ohne Inhalt wäre Vorrat (ADR-002).
+  Ursprünglich: `app.fact_texts` hat keinen Hook. Prüfen,
   woher die PWA ihn nimmt; dann Spalte per Migration mit pgTAP, Spalte in
   `public.facts`, Import im Seed. Bis dahin zeigt P27 Kategorie und
   Entfernung ohne Hook.

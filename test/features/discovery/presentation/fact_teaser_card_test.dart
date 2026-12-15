@@ -27,7 +27,7 @@ void main() {
               bottom: FactTeaserCard.bottomOffset,
               child: FactTeaserCard(
                 style: factCategoryStylesByKey['hist']!,
-                title: title,
+                line: title,
                 distanceLine: distanceLine,
                 hint: hint,
                 onClose: () => closes.add(1),
@@ -82,11 +82,11 @@ void main() {
       expect(find.text('×'), findsOneWidget);
     });
 
-    testWidgets('der Titel wird abgeschnitten und bricht nicht um', (
+    testWidgets('die Zeile hat höchstens zwei Zeilen und endet mit …', (
       tester,
     ) async {
-      // `whiteSpace:'nowrap', overflow:'hidden', textOverflow:'ellipsis'`,
-      // `:3890`. Ohne das wächst die Karte mit einem langen Titel in die Höhe
+      // P27a: dort steht jetzt der Anreißer statt des Titels, zwei Zeilen
+      // statt einer. Begrenzt bleibt sie, sonst wächst die Karte in die Höhe
       // und schiebt sich über die Tab-Leiste.
       await pumpCard(
         tester,
@@ -96,8 +96,7 @@ void main() {
       );
 
       final Text title = tester.widget<Text>(find.textContaining('sehr lang'));
-      expect(title.maxLines, 1);
-      expect(title.softWrap, isFalse);
+      expect(title.maxLines, 2);
       expect(title.overflow, TextOverflow.ellipsis);
       expect(tester.takeException(), isNull);
     });

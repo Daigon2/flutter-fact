@@ -88,6 +88,21 @@ ORS, die App spricht nur mit ihr. ORS hat einen kostenlosen Rahmen; die
 genaue Grenze und die Kosten darüber prüfe ich vor dem Bau. Bis zur Freigabe zeigt „Weg zeigen“ die Luftlinie.
 **Alternative:** Nur Luftlinie in v1.
 
+### J8 Wer schreibt die Hooks für den Ballon-Tipp?
+**Lage:** Beim Antippen eines Ballons zeigt die PWA statt des Titels einen
+kurzen Anreißer (`hook`, Grill-Runde 9, R9-5). Kein einziger Fakt hat
+einen. Deshalb steht heute bei jedem Ballon derselbe Satz: „Was hier
+passiert ist, erfährst du erst vor Ort.“ Außerdem widersprechen sich die
+Längen: die Spezifikation sagt 50 bis 110 Zeichen, der Linter
+`lint_facts.py` erlaubt 25 bis 60.
+**Empfehlung:** Die App baut den Teaser jetzt wie die PWA, mit dem festen
+Satz als Rückfall (P27a). Die Spalte in der Datenbank (P28) kommt erst,
+wenn Hooks geschrieben werden, dann mit der Länge, die du festlegst. Mein
+Vorschlag dafür: 25 bis 60 Zeichen, weil die Zeile auf dem Handy einzeilig
+bleiben muss.
+**Offen für dich:** ob und wann die Hooks geschrieben werden (Pipeline oder
+von Hand) und welche Länge gilt.
+
 ## Beantwortet
 
 - 15.12.2026, Janek: Runde 1 und 2 nach Empfehlung, siehe

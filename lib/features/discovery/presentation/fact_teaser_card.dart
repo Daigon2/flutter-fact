@@ -99,7 +99,7 @@ class FactTeaserCard extends StatelessWidget {
   /// Erzeugt die Vorschau.
   const FactTeaserCard({
     required this.style,
-    required this.title,
+    required this.line,
     required this.distanceLine,
     required this.hint,
     required this.onClose,
@@ -139,8 +139,9 @@ class FactTeaserCard extends StatelessWidget {
   /// Farbe und Zeichen der Kategorie, für die Blase links.
   final FactCategoryStyle style;
 
-  /// Der Titel des Fakts, `factField(teaserFact, 'titel', lang)`, `:3888`.
-  final String title;
+  /// Die Zeile, wo früher der Titel stand: der Hook des Fakts oder der
+  /// feste Satz `map.teaser.fallback` (`screen-map.jsx:5947-5952`, P27a).
+  final String line;
 
   /// Die Zeile darüber, entweder `🔒 320 m entfernt` oder die Zeile ohne
   /// Ortung. Fertig zusammengesetzt, siehe Klassenkommentar.
@@ -250,11 +251,10 @@ class FactTeaserCard extends StatelessWidget {
       // `marginBottom: 2` der Zeile darüber, `:3887`.
       const SizedBox(height: 2),
       Text(
-        title,
-        // `whiteSpace:'nowrap', overflow:'hidden', textOverflow:'ellipsis'`,
-        // `:3890`.
-        maxLines: 1,
-        softWrap: false,
+        line,
+        // P27a: zwei Zeilen statt einer, weil der feste Satz länger ist als
+        // ein Titel und auf schmalen Geräten sonst mitten im Wort endet.
+        maxLines: 2,
         overflow: TextOverflow.ellipsis,
         // `fontFamily:'Nunito', fontWeight:900, fontSize:15,
         // lineHeight:1.2`, `:3890`.

@@ -300,7 +300,8 @@ void main() {
       // „nichts" nicht von „etwas anderes"; daran ist in diesem Projekt schon
       // ein Test blind gewesen (Muster 25).
       expect(find.byType(FactTeaserCard), findsOneWidget);
-      expect(find.text('Alter Peter'), findsOneWidget);
+      // P27a: der Titel bleibt bis vor Ort geheim.
+      expect(find.text('Alter Peter'), findsNothing);
       expect(opened, isEmpty);
       expect(find.byType(FactCollectBurst), findsNothing);
     });
@@ -423,7 +424,7 @@ void main() {
   });
 
   group('Die Vorschau', () {
-    testWidgets('zeigt Entfernung, Titel und den Hinweis', (tester) async {
+    testWidgets('zeigt Entfernung, Anreißer und den Hinweis', (tester) async {
       final ProviderContainer container = newContainer(
         points: <MapOverlayPoint>[pointAt('7', 320)],
         facts: <Fact>[factWith(7, 'Alter Peter')],
@@ -438,7 +439,11 @@ void main() {
         find.text('🔒 320 M ${strings.text('map.away').toUpperCase()}'),
         findsOneWidget,
       );
-      expect(find.text('Alter Peter'), findsOneWidget);
+      // P27a: der Titel bleibt geheim, bis man vor Ort ist. Die PWA zeigt
+      // den Hook des Fakts, und weil keiner einen hat, den festen Satz
+      // `map.teaser.fallback` (`screen-map.jsx:5947-5952`, J8).
+      expect(find.text('Alter Peter'), findsNothing);
+      expect(find.text(strings.text('map.teaser.fallback')), findsOneWidget);
       // E2: statt „Hingehen zum Einsammeln" der Rest bis zur Sammelzone,
       // 320 m minus 50 m.
       expect(
@@ -503,7 +508,7 @@ void main() {
       expect(find.byType(FactTeaserCard), findsNothing);
     });
 
-    testWidgets('ein Tipp auf den Titel öffnet nichts', (tester) async {
+    testWidgets('ein Tipp auf den Anreißer öffnet nichts', (tester) async {
       // **Das ist die Produktregel und keine Kosmetik.** Der Kommentar der
       // Quelle sagt wörtlich „KEIN onClick mehr. Die Vorschau IST das
       // Erlebnis fuer entfernte Fakten; der Detail-Screen darf nur vor Ort
@@ -516,7 +521,10 @@ void main() {
       await locateUser(tester);
       await tap(tester, tapOn('7', 320));
 
-      await tester.tap(find.text('Alter Peter'), warnIfMissed: false);
+      await tester.tap(
+        find.text(AppStrings.of(AppLanguage.de).text('map.teaser.fallback')),
+        warnIfMissed: false,
+      );
       await tester.pump(const Duration(seconds: 2));
 
       expect(opened, isEmpty);

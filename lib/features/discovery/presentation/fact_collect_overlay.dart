@@ -58,7 +58,6 @@ library;
 
 import 'dart:async';
 
-import 'package:fact_app/app/localization/app_language.dart';
 import 'package:fact_app/app/localization/app_strings.dart';
 import 'package:fact_app/app/localization/localization_providers.dart';
 import 'package:fact_app/core/async/detached_work.dart';
@@ -75,8 +74,6 @@ import 'package:fact_app/features/discovery/presentation/fact_teaser_card.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/fact_overlay_providers.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/user_location_providers.dart';
 import 'package:fact_app/features/facts/application/collected_facts_providers.dart';
-import 'package:fact_app/features/facts/application/fact_providers.dart';
-import 'package:fact_app/features/facts/domain/entities/fact.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_id.dart';
 import 'package:fact_app/map/application/map_host_providers.dart';
 import 'package:fact_app/map/domain/map_host.dart';
@@ -585,30 +582,18 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
     );
   }
 
-  /// Setzt die Vorschau aus Sprache, Faktenliste und Entscheidung zusammen.
-  ///
-  /// Der Titel kommt aus [allFactsProvider] und nicht aus einem eigenen
-  /// Abruf: die Überlagerung stammt aus derselben Liste, sie liegt also
-  /// bereits im Speicher. Ein `FutureProvider.family` je angetipptem Fakt
-  /// fragte dieselben Daten ein zweites Mal.
+  /// Setzt die Vorschau aus Sprache und Entscheidung zusammen.
   Widget _teaserCard(_FactTeaser teaser) {
     final AppStrings strings = ref.watch(appStringsProvider);
-    final AppLanguage language = ref.watch(appLanguageProvider);
-    final List<Fact>? facts = ref.watch(allFactsProvider).value;
-    final Fact? fact = facts
-        ?.where((Fact f) => '${f.id.value}' == teaser.factId)
-        .firstOrNull;
     final double? distance = teaser.distanceInMeters;
     return FactTeaserCard(
       style: teaser.style,
-      title:
-          fact
-              ?.contentFor(
-                language.code,
-                fallbackLanguageCode: AppLanguage.fallback.code,
-              )
-              .title ??
-          '',
+      // P27a, `screen-map.jsx:5947-5952`: statt des Titels der Hook des
+      // Fakts, sonst der feste Satz. Der Titel bleibt geheim, bis man vor
+      // Ort ist. Kein Fakt hat bisher einen Hook (J8, P28), also steht hier
+      // immer der Rückfall. `map.teaser.here` braucht es nicht: ein Tipp in
+      // der Sammelzone mit gutem GPS sammelt, statt diese Karte zu öffnen.
+      line: strings.text('map.teaser.fallback'),
       // `🔒 ${dist} ${t('map.away', lang)}` gegen die Zeile ohne Ortung
       // (`:3855-3858`). Das Schlosszeichen steht in der Quelle in beiden
       // Zweigen, im zweiten als Teil des Textes selbst, siehe die
