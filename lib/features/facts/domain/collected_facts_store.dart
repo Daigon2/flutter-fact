@@ -78,6 +78,13 @@ abstract interface class CollectedFactsStore {
   /// Schreibvorgang kostet, dass derselbe Fakt beim nächsten Start noch einmal
   /// eingesammelt werden kann; er nimmt keinen Spielzug zurück.
   Future<void> collectFact(FactId factId);
+
+  /// Ersetzt die ganze Liste durch [factIds], in dieser Reihenfolge.
+  ///
+  /// Für den Abgleich mit dem Server (P09b): der Server ist die Wahrheit,
+  /// diese Liste sein Zwischenspeicher. Doppelte Einträge werden verworfen,
+  /// der erste bleibt. Wirft nicht, aus demselben Grund wie [collectFact].
+  Future<void> replaceCollectedFacts(List<FactId> factIds);
 }
 
 /// Flüchtige Umsetzung für Tests und als Standard, solange `bootstrap()` den
@@ -106,5 +113,12 @@ class InMemoryCollectedFactsStore implements CollectedFactsStore {
       return;
     }
     _collected.add(factId);
+  }
+
+  @override
+  Future<void> replaceCollectedFacts(List<FactId> factIds) async {
+    _collected
+      ..clear()
+      ..addAll(factIds.toSet());
   }
 }

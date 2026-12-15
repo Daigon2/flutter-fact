@@ -28,6 +28,9 @@ import 'package:fact_app/features/discovery/presentation/pages/map_page.dart';
 import 'package:fact_app/features/discovery/presentation/widgets/map_top_chrome.dart';
 import 'package:fact_app/features/facts/application/collected_facts_providers.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_id.dart';
+import 'package:fact_app/features/progression/application/progress_providers.dart';
+import 'package:fact_app/features/progression/domain/entities/progress_snapshot.dart';
+import 'package:fact_app/features/progression/domain/repositories/progress_repository.dart';
 import 'package:fact_app/map/application/map_host_providers.dart';
 import 'package:fact_app/map/domain/map_camera.dart';
 import 'package:fact_app/map/domain/map_camera_gate.dart';
@@ -148,6 +151,7 @@ void main() {
     DiagnosticSink? diagnostics,
     MapOverlay overlay = factOverlay,
     CollectionRepository? collection,
+    ProgressSnapshot? serverProgress,
   }) {
     // **Mit `addTearDown`, und das ist seit Schritt 12 keine Kosmetik mehr:**
     // an diesem Container hängen jetzt eine `MapHostRegistry` und ein
@@ -180,6 +184,13 @@ void main() {
         if (collection != null) ...[
           collectionRepositoryProvider.overrideWithValue(collection),
           collectionSignedInProvider.overrideWithValue(true),
+        ],
+        // P09: mit einem Stand ist ein Konto angemeldet, ohne ein Gast.
+        if (serverProgress != null) ...[
+          progressRepositoryProvider.overrideWithValue(
+            _FixedProgress(serverProgress),
+          ),
+          progressionAccountProvider.overrideWithValue('konto-1'),
         ],
         collectClockProvider.overrideWithValue(
           () => DateTime.utc(2026, 12, 15, 18, 0, 1),
@@ -2066,6 +2077,53 @@ void main() {
       expect(sent.measuredAtUtc, DateTime.utc(2026, 12, 15, 18));
     });
 
+    testWidgets('die Münzpille zeigt den Stand des Servers', (tester) async {
+      final ProviderContainer container = newContainer(
+        serverProgress: const ProgressSnapshot(
+          coinBalance: 150,
+          xp: 85,
+          score: 30,
+        ),
+      );
+      await pumpPage(tester, container: container);
+      await tester.pump();
+
+      expect(
+        find.descendant(
+          of: find.byType(MapCoinPill),
+          matching: find.text('150'),
+        ),
+        findsOneWidget,
+      );
+      // 85 XP ist Level 2 bei 50 Prozent, siehe `level_test.dart`.
+      final MapLevelBadge badge = tester.widget(find.byType(MapLevelBadge));
+      expect(badge.level, 2);
+    });
+
+    testWidgets('nach dem Sammeln steht der neue Stand in der Pille', (
+      tester,
+    ) async {
+      final ProviderContainer container = newContainer(
+        overlay: numericOverlay,
+        collection: _RecordingCollection(),
+        serverProgress: ProgressSnapshot.zero,
+      );
+      await pumpPage(tester, container: container);
+      await mapComesAlive(tester, zoom: 16);
+
+      await emitFix(tester, fixAt());
+      await tester.pump();
+
+      // `_RecordingCollection` meldet nach der Buchung 50 Münzen.
+      expect(
+        find.descendant(
+          of: find.byType(MapCoinPill),
+          matching: find.text('50'),
+        ),
+        findsOneWidget,
+      );
+    });
+
     testWidgets('als Gast geht nichts an den Server', (tester) async {
       final ProviderContainer container = newContainer(overlay: numericOverlay);
       await pumpPage(tester, container: container);
@@ -2354,4 +2412,23 @@ class _RecordingCollection implements CollectionRepository {
       score: 10,
     );
   }
+
+  @override
+  Future<List<int>> collectedFactIds(String userId) async => <int>[];
+
+  @override
+  Future<void> recordOffline({
+    required int factId,
+    required String operationId,
+  }) async {}
+}
+
+/// Antwortet immer mit demselben Stand.
+class _FixedProgress implements ProgressRepository {
+  const _FixedProgress(this.snapshot);
+
+  final ProgressSnapshot snapshot;
+
+  @override
+  Future<ProgressSnapshot> read(String userId) async => snapshot;
 }

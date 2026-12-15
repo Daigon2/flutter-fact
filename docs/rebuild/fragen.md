@@ -36,6 +36,16 @@ anzulegen.
 **Alternative:** für Gäste der Flug ohne Zahl, oder mit dem Hinweis
 „Mit Konto: +50 🪙“. Das wäre ein kleiner Umbau am Münzflug.
 
+### J2 Was wird aus der Gast-Sammlung beim Anmelden?
+**Lage:** Seit P09b hat jedes Konto auf dem Handy seine eigene Liste. Wer
+als Gast sammelt und dann ein Konto anlegt, hätte sonst plötzlich eine
+leere Sammlung.
+**Empfehlung, so gebaut:** Die Gast-Funde gehen beim ersten Anmelden ins
+Konto über, als „offline gesammelt“, also ohne Münzen (so will es Dairens
+Schema). Danach ist die Gast-Liste leer, damit ein zweites Konto auf
+demselben Handy sie nicht noch einmal bekommt.
+**Alternative:** Gast-Funde bleiben beim Gast und gehen nicht mit.
+
 ## Beantwortet
 
 - 15.12.2026, Janek: Runde 1 und 2 nach Empfehlung, siehe

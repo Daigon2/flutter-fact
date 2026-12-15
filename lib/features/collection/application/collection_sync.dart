@@ -1,0 +1,81 @@
+import 'package:fact_app/core/types/operation_id.dart';
+import 'package:fact_app/features/collection/application/collect_fact_service.dart';
+import 'package:fact_app/features/collection/domain/failures/collect_failure.dart';
+import 'package:fact_app/features/collection/domain/repositories/collection_repository.dart';
+import 'package:fact_app/features/facts/application/collected_facts_providers.dart';
+import 'package:fact_app/features/facts/domain/collected_facts_store.dart';
+import 'package:fact_app/features/facts/domain/value_objects/fact_id.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+/// Gleicht die Sammlung auf dem Gerät mit dem Server ab (P09b).
+///
+/// Läuft, sobald ein Konto angemeldet ist, und erneut bei jedem
+/// Kontowechsel, weil der Provider am Kontoschlüssel hängt. Die App-Wurzel
+/// hält ihn wach (`lib/app/app.dart`).
+///
+/// 1. Die Sammlung des Servers (`collected_facts`) ist die Wahrheit.
+/// 2. Was das Gerät für dieses Konto **oder als Gast** gesammelt hat und
+///    der Server nicht kennt, geht über `record_offline_collection` nach
+///    oben, ohne Münzen, so will es das Schema.
+/// 3. Ein Fakt, den der Server nicht mehr veröffentlicht, fällt weg.
+/// 4. Ohne Netz bleibt der Rest lokal und wird beim nächsten Abgleich
+///    nachgetragen. Aus der Gast-Liste verschwindet nur, was angekommen ist,
+///    damit ein zweites Konto die Gast-Funde nicht noch einmal bekommt.
+///
+/// Scheitert schon das Lesen, endet der Provider im Fehler, und Riverpod
+/// versucht es mit wachsender Pause erneut.
+final collectionSyncProvider = FutureProvider<void>((ref) async {
+  final String? account = ref.watch(collectedFactsAccountProvider);
+  if (account == null) {
+    return;
+  }
+  final CollectionRepository repository = ref.watch(
+    collectionRepositoryProvider,
+  );
+  final List<int> server = await repository.collectedFactIds(account);
+  if (!ref.mounted) {
+    return;
+  }
+
+  final CollectedFactsStore guestStore = ref.read(
+    collectedFactsStoreForAccountProvider(null),
+  );
+  final List<int> guest = <int>[
+    for (final FactId id in guestStore.readCollectedFacts()) id.value,
+  ];
+  final Set<int> known = server.toSet();
+  final List<int> candidates = <int>[
+    for (final FactId id in ref.read(collectedFactsProvider)) id.value,
+    ...guest,
+  ].where((int id) => !known.contains(id)).toSet().toList();
+
+  final List<int> recorded = <int>[];
+  final Set<int> dropped = <int>{};
+  List<int> pending = const <int>[];
+  for (int i = 0; i < candidates.length; i++) {
+    try {
+      await repository.recordOffline(
+        factId: candidates[i],
+        operationId: newOperationId(),
+      );
+      recorded.add(candidates[i]);
+    } on CollectFactUnavailable {
+      dropped.add(candidates[i]);
+    } on CollectFailure {
+      pending = candidates.sublist(i);
+      break;
+    }
+  }
+  if (!ref.mounted) {
+    return;
+  }
+
+  await ref.read(collectedFactsProvider.notifier).replaceAll(<FactId>[
+    for (final int id in <int>[...server, ...recorded, ...pending]) FactId(id),
+  ]);
+  final Set<int> settled = <int>{...known, ...recorded, ...dropped};
+  await guestStore.replaceCollectedFacts(<FactId>[
+    for (final int id in guest)
+      if (!settled.contains(id)) FactId(id),
+  ]);
+});

@@ -207,6 +207,90 @@ void main() {
     });
   });
 
+  group('Abgleich (P09b)', () {
+    test(
+      'liest die Sammlung des Kontos in der Reihenfolge des Eintrags',
+      () async {
+        final ids = await repository(
+          (r) => reply(r, <Object>[
+            <String, Object>{'fact_id': 12},
+            <String, Object>{'fact_id': 3},
+          ]),
+        ).collectedFactIds('11111111-1111-4111-8111-111111111111');
+
+        expect(ids, <int>[12, 3]);
+        final http.Request sent = requests.single;
+        expect(sent.method, 'GET');
+        expect(
+          sent.url.path,
+          endsWith('/${SupabaseCollectionRepository.collectedView}'),
+        );
+        expect(
+          sent.url.queryParameters['user_id'],
+          'eq.11111111-1111-4111-8111-111111111111',
+        );
+        expect(
+          sent.url.queryParameters['order'],
+          startsWith('first_recorded_at.asc'),
+        );
+      },
+    );
+
+    test(
+      'eine unlesbare Kennung wird ein Fehler, nicht übersprungen',
+      () async {
+        await expectLater(
+          repository(
+            (r) => reply(r, <Object>[
+              <String, Object>{'fact_id': 'elf'},
+            ]),
+          ).collectedFactIds('u'),
+          throwsA(isA<CollectUnavailable>()),
+        );
+      },
+    );
+
+    test('trägt offline Gesammeltes mit beiden Argumenten nach', () async {
+      await repository(
+        (r) => reply(r, <String, Object?>{'data': <String, Object>{}}),
+      ).recordOffline(
+        factId: 11,
+        operationId: 'aaaaaaaa-0000-4000-8000-000000000002',
+      );
+
+      final http.Request sent = requests.single;
+      expect(
+        sent.url.path,
+        endsWith('/rpc/${SupabaseCollectionRepository.recordOfflineFunction}'),
+      );
+      expect(jsonDecode(sent.body), <String, Object>{
+        'p_fact_id': 11,
+        'p_operation': 'aaaaaaaa-0000-4000-8000-000000000002',
+      });
+    });
+
+    test(
+      'ein nicht mehr veröffentlichter Fakt wird CollectFactUnavailable',
+      () async {
+        await expectLater(
+          repository(
+            (r) => rejection(r, '22023', 'published fact required'),
+          ).recordOffline(factId: 11, operationId: 'x'),
+          throwsA(isA<CollectFactUnavailable>()),
+        );
+      },
+    );
+
+    test('ohne Netz wird CollectUnavailable', () async {
+      await expectLater(
+        repository(
+          (r) => throw const SocketException('offline'),
+        ).recordOffline(factId: 11, operationId: 'x'),
+        throwsA(isA<CollectUnavailable>()),
+      );
+    });
+  });
+
   test('jede Meldung, auf die der Adapter hört, steht so in der Migration', () {
     // Der Adapter unterscheidet 22023-Fälle über den Meldungstext. Ändert
     // Dairen einen Text, fiele der Fall still in CollectUnavailable. Dieser

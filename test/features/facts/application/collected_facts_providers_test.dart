@@ -131,6 +131,53 @@ void main() {
     });
   });
 
+  group('je Konto eine eigene Sammlung (P09b)', () {
+    test('der Kontowechsel liest die Liste des neuen Kontos', () async {
+      // `.claude/rules/supabase.md`: nach einem Wechsel darf nichts vom
+      // vorigen Konto sichtbar bleiben.
+      final Map<String?, InMemoryCollectedFactsStore> stores =
+          <String?, InMemoryCollectedFactsStore>{
+            null: InMemoryCollectedFactsStore(const <FactId>[FactId(1)]),
+            'a': InMemoryCollectedFactsStore(const <FactId>[FactId(7)]),
+            'b': InMemoryCollectedFactsStore(),
+          };
+      String? account = 'a';
+      final container = ProviderContainer(
+        overrides: [
+          collectedFactsAccountProvider.overrideWith((ref) => account),
+          collectedFactsStoreForAccountProvider.overrideWith(
+            (ref, String? key) => stores[key]!,
+          ),
+        ],
+      );
+      addTearDown(container.dispose);
+      expect(container.read(collectedFactsProvider), const <FactId>[FactId(7)]);
+
+      account = 'b';
+      container.invalidate(collectedFactsAccountProvider);
+      expect(container.read(collectedFactsProvider), isEmpty);
+
+      account = null;
+      container.invalidate(collectedFactsAccountProvider);
+      expect(container.read(collectedFactsProvider), const <FactId>[FactId(1)]);
+    });
+
+    test('replaceAll setzt Liste und Speicher', () async {
+      final store = InMemoryCollectedFactsStore(const <FactId>[FactId(1)]);
+      final container = containerWith(store);
+
+      await container.read(collectedFactsProvider.notifier).replaceAll(
+        const <FactId>[FactId(4), FactId(1)],
+      );
+
+      expect(container.read(collectedFactsProvider), const <FactId>[
+        FactId(4),
+        FactId(1),
+      ]);
+      expect(store.readCollectedFacts(), const <FactId>[FactId(4), FactId(1)]);
+    });
+  });
+
   group('isFactCollectedProvider', () {
     test('sagt für einen gesammelten Fakt wahr', () {
       final container = containerWith(
@@ -187,6 +234,10 @@ class SlowCollectedFactsStore implements CollectedFactsStore {
 
   @override
   Future<void> collectFact(FactId factId) => Completer<void>().future;
+
+  @override
+  Future<void> replaceCollectedFacts(List<FactId> factIds) =>
+      Completer<void>().future;
 }
 
 /// Zählt Schreibvorgänge mit.
@@ -203,5 +254,13 @@ class CountingCollectedFactsStore implements CollectedFactsStore {
   Future<void> collectFact(FactId factId) async {
     writes++;
     _collected.add(factId);
+  }
+
+  @override
+  Future<void> replaceCollectedFacts(List<FactId> factIds) async {
+    writes++;
+    _collected
+      ..clear()
+      ..addAll(factIds);
   }
 }

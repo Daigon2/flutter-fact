@@ -23,6 +23,10 @@ ab, im selben Commit.
    das Paket als `[?]` markieren und das nächste nehmen.
 7. Nie committen: `env.json`, Backups, `.deck/`, PDFs, Daten aus dem
    Altbackup jenseits des kleinen Seeds.
+8. Nutzungsgrenze (Janek, 15.12.2026): bei jedem Schleifendurchlauf die
+   Wochennutzung prüfen (`get_usage`, „Weekly · all models“). Ab 75 %
+   das laufende Paket committen und pushen, die Schleife anhalten und
+   Janek Bescheid geben.
 
 Legende: `[ ]` offen, `[~]` in Arbeit, `[x]` fertig (PR offen oder gemergt),
 `[?]` wartet auf Entscheidung.
@@ -44,6 +48,11 @@ Legende: `[ ]` offen, `[~]` in Arbeit, `[x]` fertig (PR offen oder gemergt),
   Ergebnisse geprüft sind.
 - E7 Doku-Neuaufbau: HANDOFF kurz, Plan als Tabelle, Geschichte ins Archiv.
 - E8 Deutsch und Englisch sind beide Grundsprachen jedes Fakts.
+- E9 (Janek, 15.12.2026 spätabends): **Die aktuelle PWA (Stand 25.10.2026)
+  ist der Zielstand.** Alle A-Punkte aus `docs/rebuild/pwa-delta-2026-10.md`
+  werden an den gebauten Schritten nachgezogen. Was in v1 kommt und
+  Datenbank braucht, baue ich als Migration auf Dairens Schema. B- und
+  D-Punkte nach Empfehlung, Wortlaut in `fragen.md`.
 - Runde 2, nach Empfehlung: Gäste dürfen entdecken und lokal sammeln, Münzen
   gibt es erst mit Konto (Schema-Semantik). Benutzername einmalig, wie im
   Schema. Foto-Rätsel nicht in v1. Konto löschen ist Pflicht für v1.
@@ -120,10 +129,23 @@ Legende: `[ ]` offen, `[~]` in Arbeit, `[x]` fertig (PR offen oder gemergt),
     und 8 s mit derselben Operationskennung, solange die Messung im Fenster
     liegt. `record_offline_collection` für lokal Gesammeltes folgt mit dem
     Abgleich in P09.
-- [ ] **P09 Merken, Münzen, Fortschritt vom Server.** `set_saved`,
-  `wallet_balance`, `progress_totals`; keine lokale Münzsumme mehr. Dazu der
-  Abgleich der Sammlung: lokal Gesammeltes, das der Server nicht kennt, als
-  `record_offline_collection` nachtragen (aus P08d).
+- [ ] **P09 Merken, Münzen, Fortschritt vom Server.** Aufgeteilt:
+  - [x] P09a Münzen, XP, Level: `features/progression` liest
+    `wallet_balance` und `progress_totals`, die Karte zeigt sie statt der
+    Platzhalter; nach dem Sammeln gilt der Stand aus `collect_fact`. Level
+    nach `FACT_LEVELS`/`getLevelInfo` der Quelle. Kontowechsel liest neu.
+  - [x] P09b Abgleich der Sammlung (`collectionSyncProvider`, Gast-Funde
+    gehen beim Anmelden ins Konto über, Frage J2): Server-Sammlung (`collected_facts`) in
+    die lokale Liste, lokal Gesammeltes ohne Server-Eintrag als
+    `record_offline_collection` nachtragen (aus P08d). Dabei die lokale
+    Liste je Konto trennen (heute ein Schlüssel für das ganze Gerät).
+  - [ ] P09c Merken: `set_saved` und `saved_facts` erst mit dem Knopf. Die
+    App hat noch keinen Merken-Knopf (`fact_page.dart:58`); Daten ohne
+    Oberfläche wären Vorrat (ADR-002).
+- [ ] **P09d PWA-Delta einreihen (E9).** Aus `pwa-delta-2026-10.md` je
+  Punkt ein Paket anlegen: A-Punkte an ihre Schritte, B/D nach Empfehlung
+  (Entscheidungen in `fragen.md`), Datenbankbedarf als eigene Pakete.
+  Danach steht die Reihenfolge neu.
 - [ ] **P10 Rangliste** über `get_leaderboard` und `get_player_card`.
 - [ ] **P11 Stadt bekommt ein Zuhause.** `CityId`, `currentCityProvider`,
   Mapper liest `city_id`/`city_slug`, die Platzhalter „München" verschwinden.

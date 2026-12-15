@@ -29,6 +29,7 @@ import 'package:fact_app/features/identity/domain/first_launch_store.dart';
 import 'package:fact_app/features/identity/domain/repositories/auth_repository.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/auth_providers.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/first_launch_providers.dart';
+import 'package:fact_app/features/progression/application/progress_providers.dart';
 import 'package:fact_app/features/settings/application/audio_mode_providers.dart';
 import 'package:fact_app/features/settings/data/key_value_audio_mode_store.dart';
 import 'package:fact_app/features/settings/data/key_value_language_preference_store.dart';
@@ -158,6 +159,43 @@ void main() {
       addTearDown(container.dispose);
 
       expect(container.read(collectionSignedInProvider), isTrue);
+    });
+
+    test('bindet progressRepositoryProvider an die Supabase-Umsetzung', () {
+      final scope = _scope();
+      final container = ProviderContainer(
+        overrides: [
+          ...scope.overrides,
+          supabaseConfigProvider.overrideWithValue(
+            const SupabaseConfig(url: '', publishableKey: ''),
+          ),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      expect(
+        () => container.read(progressRepositoryProvider),
+        throwsA(
+          isA<Object>().having(
+            (error) => error.toString(),
+            'toString',
+            contains('Supabase ist nicht konfiguriert'),
+          ),
+        ),
+      );
+    });
+
+    test('verbindet progressionAccountProvider mit der Sitzung', () {
+      final scope = _scope();
+      final container = ProviderContainer(
+        overrides: [
+          ...scope.overrides,
+          authSessionProvider.overrideWith(_SignedInSession.new),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      expect(container.read(progressionAccountProvider), 'u-1');
     });
 
     test('ohne die Overrides bleibt der untätige Standard', () {
@@ -442,17 +480,40 @@ void main() {
       // Sammlung nach einem Neustart weg, und das trifft die Kernhandlung der
       // App. Man geht hin, sammelt, und am nächsten Tag war man nie dort.
       final container = ProviderContainer(
-        overrides: _scope(
-          preferences: InMemoryKeyValueStore(<String, Object>{
-            KeyValueCollectedFactsStore.storageKey: '[7,3]',
-          }),
-        ).overrides,
+        overrides: [
+          ..._scope(
+            preferences: InMemoryKeyValueStore(<String, Object>{
+              KeyValueCollectedFactsStore.storageKey: '[7,3]',
+            }),
+          ).overrides,
+          authSessionProvider.overrideWith(_SignedOutSession.new),
+        ],
       );
       addTearDown(container.dispose);
 
       expect(
         container.read(collectedFactsStoreProvider).readCollectedFacts(),
         const <FactId>[FactId(7), FactId(3)],
+      );
+    });
+
+    test('ein angemeldetes Konto liest seine eigene Liste (P09b)', () {
+      final container = ProviderContainer(
+        overrides: [
+          ..._scope(
+            preferences: InMemoryKeyValueStore(<String, Object>{
+              KeyValueCollectedFactsStore.storageKey: '[7,3]',
+              KeyValueCollectedFactsStore.storageKeyFor('u-1'): '[5]',
+            }),
+          ).overrides,
+          authSessionProvider.overrideWith(_SignedInSession.new),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      expect(
+        container.read(collectedFactsStoreProvider).readCollectedFacts(),
+        const <FactId>[FactId(5)],
       );
     });
 
@@ -463,11 +524,14 @@ void main() {
       // selbst gebaute, und ein verworfener Eintrag wäre auf dem Gerät nicht
       // zu sehen.
       final container = ProviderContainer(
-        overrides: _scope(
-          preferences: InMemoryKeyValueStore(<String, Object>{
-            KeyValueCollectedFactsStore.storageKey: 'kein json',
-          }),
-        ).overrides,
+        overrides: [
+          ..._scope(
+            preferences: InMemoryKeyValueStore(<String, Object>{
+              KeyValueCollectedFactsStore.storageKey: 'kein json',
+            }),
+          ).overrides,
+          authSessionProvider.overrideWith(_SignedOutSession.new),
+        ],
       );
       addTearDown(container.dispose);
       final lines = <String?>[];
@@ -565,4 +629,9 @@ void main() {
 class _SignedInSession extends AuthSessionNotifier {
   @override
   AuthSession build() => const AuthSession.signedIn(userId: 'u-1');
+}
+
+class _SignedOutSession extends AuthSessionNotifier {
+  @override
+  AuthSession build() => const AuthSession.signedOut();
 }

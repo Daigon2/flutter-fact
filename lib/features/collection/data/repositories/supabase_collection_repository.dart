@@ -15,6 +15,12 @@ class SupabaseCollectionRepository implements CollectionRepository {
   /// Name der RPC.
   static const String collectFunction = 'collect_fact';
 
+  /// Die RPC für offline Gesammeltes, P09b.
+  static const String recordOfflineFunction = 'record_offline_collection';
+
+  /// Die View mit der Sammlung des eigenen Kontos.
+  static const String collectedView = 'collected_facts';
+
   /// `22023` heißt bei `collect_fact` sechs verschiedene Dinge. Unterschieden
   /// wird über den Text, den die Migration festlegt; ein Test liest jeden
   /// Schlüssel dieser Tabelle aus den Migrationen nach. Ein Text, der hier
@@ -30,6 +36,9 @@ class SupabaseCollectionRepository implements CollectionRepository {
     'finite latitude/longitude required': (c, s) =>
         CollectInvalidPosition(code: c, stackTrace: s),
     'published located fact required': (c, s) =>
+        CollectFactUnavailable(code: c, stackTrace: s),
+    // `record_offline_collection` sagt es ohne „located".
+    'published fact required': (c, s) =>
         CollectFactUnavailable(code: c, stackTrace: s),
     'live city required': (c, s) =>
         CollectFactUnavailable(code: c, stackTrace: s),
@@ -63,6 +72,57 @@ class SupabaseCollectionRepository implements CollectionRepository {
       );
     }
     return _outcome(answer);
+  }
+
+  @override
+  Future<List<int>> collectedFactIds(String userId) async {
+    final List<Map<String, dynamic>> rows;
+    try {
+      rows = await _client
+          .from(collectedView)
+          .select('fact_id')
+          .eq('user_id', userId)
+          .order('first_recorded_at', ascending: true);
+    } on PostgrestException catch (error, stackTrace) {
+      throw _translate(error, stackTrace);
+    } catch (error, stackTrace) {
+      throw CollectUnavailable(
+        code: error.runtimeType.toString(),
+        stackTrace: stackTrace,
+      );
+    }
+    final List<int> ids = <int>[];
+    for (final Map<String, dynamic> row in rows) {
+      final Object? id = row['fact_id'];
+      if (id is! int) {
+        throw const CollectUnavailable(code: 'unreadable_fact_id');
+      }
+      ids.add(id);
+    }
+    return ids;
+  }
+
+  @override
+  Future<void> recordOffline({
+    required int factId,
+    required String operationId,
+  }) async {
+    try {
+      await _client.rpc<Object?>(
+        recordOfflineFunction,
+        params: <String, dynamic>{
+          'p_fact_id': factId,
+          'p_operation': operationId,
+        },
+      );
+    } on PostgrestException catch (error, stackTrace) {
+      throw _translate(error, stackTrace);
+    } catch (error, stackTrace) {
+      throw CollectUnavailable(
+        code: error.runtimeType.toString(),
+        stackTrace: stackTrace,
+      );
+    }
   }
 
   static CollectFailure _translate(PostgrestException error, StackTrace s) {

@@ -3,6 +3,7 @@ import 'package:fact_app/app/localization/localization_providers.dart';
 import 'package:fact_app/app/routing/app_router.dart';
 import 'package:fact_app/app/theme/fact_theme.dart';
 import 'package:fact_app/core/anchors/anchor_scope.dart';
+import 'package:fact_app/features/collection/application/collection_sync.dart';
 import 'package:fact_app/features/discovery/presentation/discovery_anchors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -23,6 +24,10 @@ class FactApp extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final router = ref.watch(appRouterProvider);
     final language = ref.watch(appLanguageProvider);
+    // P09b: hält den Abgleich der Sammlung wach. `listen` statt `watch`,
+    // damit sein Ende die App nicht neu baut. Er läuft beim Anmelden und bei
+    // jedem Kontowechsel; ein Fehler wiederholt sich von selbst.
+    ref.listen<AsyncValue<void>>(collectionSyncProvider, (_, _) {});
 
     return MaterialApp.router(
       title: 'FACT',

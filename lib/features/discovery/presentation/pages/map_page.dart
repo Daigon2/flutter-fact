@@ -6,6 +6,7 @@ import 'package:fact_app/core/async/detached_work.dart';
 import 'package:fact_app/core/diagnostics/diagnostic_sink.dart';
 import 'package:fact_app/core/diagnostics/diagnostics_providers.dart';
 import 'package:fact_app/features/collection/application/collect_fact_service.dart';
+import 'package:fact_app/features/collection/domain/entities/collect_outcome.dart';
 import 'package:fact_app/features/collection/domain/failures/collect_failure.dart';
 import 'package:fact_app/features/discovery/presentation/discovery_balloon_anchor.dart';
 import 'package:fact_app/features/discovery/presentation/fact_balloon_images.dart';
@@ -21,6 +22,7 @@ import 'package:fact_app/features/discovery/presentation/notifiers/user_location
 import 'package:fact_app/features/discovery/presentation/widgets/map_top_chrome.dart';
 import 'package:fact_app/features/facts/application/collected_facts_providers.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_id.dart';
+import 'package:fact_app/features/progression/application/progress_providers.dart';
 import 'package:fact_app/map/application/map_host_providers.dart';
 import 'package:fact_app/map/domain/bearing_smoothing.dart';
 import 'package:fact_app/map/domain/map_camera.dart';
@@ -134,20 +136,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 ///
 /// ## Die Platzhalterwerte, und warum sie so und nicht anders lauten
 ///
-/// Drei Zahlen und ein Name gehören Domänen, die es noch nicht gibt. Keine
-/// davon ist erfunden; jede ist der Wert, den die PWA bei frischem Zustand
-/// selbst anzeigt:
-///
-/// | Wert | Herkunft |
-/// |---|---|
-/// | [placeholderCoins] | `storage.jsx:45`, `load('coins', 0)` |
-/// | [placeholderLevel] | `storage.jsx:229-236` mit XP 0 ergibt `FACT_LEVELS[0]` |
-/// | [placeholderLevelPercent] | dieselbe Rechnung: `(0 - 0) / (50 - 0) * 100` |
-/// | [placeholderCityName] | `screen-map.jsx:3008`, `CITIES[0]` ohne Kartenmitte |
-///
-/// Sie verschwinden, sobald `features/progression` und `features/city`
-/// entstehen. Bis dahin steht hier ausdrücklich ein Platzhalter und keine
-/// stille Annahme. **Die Stadt-Pille bewegt in Schritt 13 nur die Kamera**,
+/// Der Name der Stadt gehört einer Domäne, die es noch nicht gibt:
+/// [placeholderCityName] ist `CITIES[0]` ohne Kartenmitte
+/// (`screen-map.jsx:3008`) und verschwindet mit `features/city`. Münzen,
+/// Level und Fortschritt kommen seit P09 (15.12.2026) vom Server, über
+/// `shownProgressProvider` und `shownLevelProvider`. **Die Stadt-Pille bewegt in Schritt 13 nur die Kamera**,
 /// ihren Text zieht sie weiterhin aus dem Platzhalter: `detectCity` über die
 /// Kartenmitte (`screen-map.jsx:310-322`, `:2992-3008`) gehört `features/city`.
 class MapPage extends ConsumerStatefulWidget {
@@ -206,15 +199,6 @@ class MapPage extends ConsumerStatefulWidget {
   /// Zeichnen beim nächsten Anlass wiederholt wird, lässt sich nur mit einem
   /// Zeichnen prüfen, das auf Zuruf scheitert.
   final BalloonImageBuilder buildBalloonImages;
-
-  /// Münzstand ohne `features/progression`.
-  static const int placeholderCoins = 0;
-
-  /// Levelnummer ohne `features/progression`.
-  static const int placeholderLevel = 1;
-
-  /// Fortschritt im Level ohne `features/progression`, in Prozent.
-  static const double placeholderLevelPercent = 0;
 
   /// Die Zahl, die der Münzflug beim Sammeln anzeigt.
   ///
@@ -1092,7 +1076,19 @@ class _MapPageState extends ConsumerState<MapPage> {
             measuredAtUtc: fix.measuredAtUtc,
           )
           .then<void>(
-            (_) {},
+            (CollectOutcome? outcome) {
+              // Der Stand aus derselben Transaktion wie die Buchung. Ein
+              // Gast bekommt `null` und behält seine 0.
+              if (outcome != null && mounted) {
+                ref
+                    .read(progressProvider.notifier)
+                    .applyServerTotals(
+                      coinBalance: outcome.coinBalance,
+                      xp: outcome.xp,
+                      score: outcome.score,
+                    );
+              }
+            },
             onError: (Object error) {
               if (error is! CollectFailure) {
                 throw error;
@@ -1250,9 +1246,9 @@ class _MapPageState extends ConsumerState<MapPage> {
           ),
         MapTopChrome(
           cityName: MapPage.placeholderCityName,
-          coins: MapPage.placeholderCoins,
-          level: MapPage.placeholderLevel,
-          levelPercent: MapPage.placeholderLevelPercent,
+          coins: ref.watch(shownProgressProvider).coinBalance,
+          level: ref.watch(shownLevelProvider).level,
+          levelPercent: ref.watch(shownLevelProvider).percent,
           mode: mode,
           onModeSelected: ref.read(mapModeProvider.notifier).select,
           // `null`, solange es keine Ortung gibt: dann zeigt die Quelle nicht

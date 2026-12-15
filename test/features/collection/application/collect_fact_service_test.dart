@@ -37,6 +37,15 @@ class _RecordingRepository implements CollectionRepository {
       score: 10,
     );
   }
+
+  @override
+  Future<List<int>> collectedFactIds(String userId) async => <int>[];
+
+  @override
+  Future<void> recordOffline({
+    required int factId,
+    required String operationId,
+  }) async {}
 }
 
 void main() {

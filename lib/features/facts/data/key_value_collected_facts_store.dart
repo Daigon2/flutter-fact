@@ -34,13 +34,22 @@ import 'package:fact_app/features/facts/domain/value_objects/fact_id.dart';
 final class KeyValueCollectedFactsStore implements CollectedFactsStore {
   /// [store] ist der geladene Gerätespeicher aus `bootstrap()`, [sink] nimmt
   /// verworfene Einträge auf.
+  ///
+  /// [account] trennt die Listen (P09b): `null` ist der Gast und schreibt
+  /// unter dem Schlüssel der Quelle, ein Konto unter [storageKeyFor].
   const KeyValueCollectedFactsStore(
     this._store, {
     this._sink = const SilentDiagnosticSink(),
+    this._account,
   });
 
-  /// Schlüssel im Gerätespeicher, wie in der Quelle.
+  /// Schlüssel im Gerätespeicher für Gäste, wie in der Quelle.
   static const String storageKey = 'fact_collected';
+
+  /// Schlüssel für [account]. Ohne Trennung sähe ein zweites Konto auf
+  /// demselben Gerät die Sammlung des ersten (`security.md`, Kontowechsel).
+  static String storageKeyFor(String? account) =>
+      account == null ? storageKey : '$storageKey.$account';
 
   /// Name des Ereignisses, mit dem verworfene Einträge gemeldet werden.
   ///
@@ -53,6 +62,9 @@ final class KeyValueCollectedFactsStore implements CollectedFactsStore {
 
   final KeyValueStore _store;
   final DiagnosticSink _sink;
+  final String? _account;
+
+  String get _key => storageKeyFor(_account);
 
   /// Die gespeicherte Sammlung, in der Reihenfolge des Einsammelns.
   ///
@@ -65,7 +77,7 @@ final class KeyValueCollectedFactsStore implements CollectedFactsStore {
   /// Verbraucher ist ohnehin ein Riverpod-Notifier, der den Wert hält.
   @override
   List<FactId> readCollectedFacts() {
-    final String? raw = _store.readString(storageKey);
+    final String? raw = _store.readString(_key);
     if (raw == null) {
       // Der Normalzustand jedes neuen Nutzers. Ihn zu melden hieße, die Senke
       // bei jedem Start mit einer Nichtmeldung zu füllen, genau wie beim
@@ -114,11 +126,19 @@ final class KeyValueCollectedFactsStore implements CollectedFactsStore {
       return;
     }
     await _store.writeString(
-      storageKey,
+      _key,
       jsonEncode(<int>[
         ...collected.map((FactId id) => id.value),
         factId.value,
       ]),
+    );
+  }
+
+  @override
+  Future<void> replaceCollectedFacts(List<FactId> factIds) async {
+    await _store.writeString(
+      _key,
+      jsonEncode(<int>[...factIds.toSet().map((FactId id) => id.value)]),
     );
   }
 
