@@ -46,6 +46,7 @@ void main() {
     latitude: latitude,
     longitude: longitude,
     accuracyInMeters: accuracy,
+    measuredAtUtc: DateTime.utc(2026, 12, 15, 18),
   );
 
   test('der Standard ist der untätige Dienst', () {

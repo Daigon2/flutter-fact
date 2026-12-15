@@ -137,6 +137,7 @@ void main() {
         longitude: user.longitude,
         // Unter der 35-Meter-Schranke, sonst verwirft `UserLocationNotifier`.
         accuracyInMeters: 10,
+        measuredAtUtc: DateTime.utc(2026, 12, 15, 18),
       ),
     );
     await pumpEventQueue();

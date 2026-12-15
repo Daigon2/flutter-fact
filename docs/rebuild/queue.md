@@ -102,9 +102,16 @@ Legende: `[ ]` offen, `[~]` in Arbeit, `[x]` fertig (PR offen oder gemergt),
   `collect_fact`, der 22023 über die Meldungstexte der Migration trennt (ein
   Test liest sie dort nach). Fakt-Nummer als `int`, weil eine Feature-Domäne
   `FactId` aus `facts` nicht importieren darf. Noch nicht verdrahtet: P08.
-- [ ] **P08 Sammeln online, Oberfläche.** Restdistanz, „GPS zu ungenau",
-  Belohnung aus der Server-Antwort; lokale Liste wird Cache. Offline über
-  `record_offline_collection`.
+- [ ] **P08 Sammeln online, Oberfläche.** Aufgeteilt:
+  - [x] P08a Messzeitpunkt in `DevicePosition` (aus `Position.timestamp`,
+    UTC, Teil der Gleichheit, sonst veraltet er beim Stillstehen).
+  - [ ] P08b Sammelradius 50 m beim Tipp (E2), 50 bis 150 m Vorschau mit
+    Restdistanz, „GPS zu ungenau" ab 30 m.
+  - [ ] P08c Buchung: angemeldet über `CollectionRepository`, abgemeldet
+    nur lokal; Münzflug und Betrag aus `CollectOutcome`; lokale Liste ist
+    Cache.
+  - [ ] P08d Offline: bei `CollectUnavailable` `record_offline_collection`
+    oder später derselbe Versuch mit derselben Operationskennung.
 - [ ] **P09 Merken, Münzen, Fortschritt vom Server.** `set_saved`,
   `wallet_balance`, `progress_totals`; keine lokale Münzsumme mehr.
 - [ ] **P10 Rangliste** über `get_leaderboard` und `get_player_card`.

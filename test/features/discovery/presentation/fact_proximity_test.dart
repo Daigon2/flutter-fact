@@ -259,10 +259,11 @@ void main() {
     test('Breite bleibt Breite und Länge bleibt Länge', () {
       // **Vertauscht sähe das in jedem Widget-Test gleich aus.** Deshalb zwei
       // deutlich verschiedene Zahlen und eine eigene Prüfung.
-      const DevicePosition fix = DevicePosition(
+      final DevicePosition fix = DevicePosition(
         latitude: 48.1351,
         longitude: 11.582,
         accuracyInMeters: 8,
+        measuredAtUtc: DateTime.utc(2026, 12, 15, 18),
       );
 
       expect(
@@ -274,15 +275,17 @@ void main() {
     test('die Genauigkeit bleibt beim Ortungsdienst', () {
       // `MapPosition` trägt sie nicht, und das ist Absicht: die Karte hat mit
       // der Güte einer Ortung nichts zu tun, den Filter zieht der Dienst.
-      const DevicePosition sharp = DevicePosition(
+      final DevicePosition sharp = DevicePosition(
         latitude: 48.1351,
         longitude: 11.582,
         accuracyInMeters: 3,
+        measuredAtUtc: DateTime.utc(2026, 12, 15, 18),
       );
-      const DevicePosition blurry = DevicePosition(
+      final DevicePosition blurry = DevicePosition(
         latitude: 48.1351,
         longitude: 11.582,
         accuracyInMeters: 30,
+        measuredAtUtc: DateTime.utc(2026, 12, 15, 18),
       );
 
       expect(mapPositionOf(sharp), mapPositionOf(blurry));
@@ -371,6 +374,7 @@ void main() {
           latitude: user.latitude,
           longitude: user.longitude,
           accuracyInMeters: 8,
+          measuredAtUtc: DateTime.utc(2026, 12, 15, 18),
         ),
       );
       await pumpEventQueue();
@@ -395,6 +399,7 @@ void main() {
           latitude: user.latitude,
           longitude: user.longitude,
           accuracyInMeters: 200,
+          measuredAtUtc: DateTime.utc(2026, 12, 15, 18),
         ),
       );
       await pumpEventQueue();

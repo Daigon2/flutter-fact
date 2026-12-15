@@ -226,6 +226,7 @@ void main() {
     latitude: latitude,
     longitude: longitude,
     accuracyInMeters: accuracy,
+    measuredAtUtc: DateTime.utc(2026, 12, 15, 18),
   );
 
   /// Ein geprüfter Kopfwert des Kompasses.

@@ -41,12 +41,24 @@
 /// vierten Feld wäre nach diesem `==` gleich einer [DevicePosition], umgekehrt
 /// aber nicht, und `a == b` hinge an der Reihenfolge der Operanden.
 final class DevicePosition {
-  /// Erzeugt eine Ortung ohne Prüfung.
-  const DevicePosition({
+  /// Erzeugt eine Ortung. Prüft nur, dass [measuredAtUtc] UTC ist.
+  ///
+  /// Nicht mehr `const`: die Prüfung braucht `isUtc`, und das ist kein
+  /// konstanter Ausdruck.
+  DevicePosition({
     required this.latitude,
     required this.longitude,
     required this.accuracyInMeters,
-  });
+    required this.measuredAtUtc,
+  }) {
+    if (!measuredAtUtc.isUtc) {
+      throw ArgumentError.value(
+        measuredAtUtc,
+        'measuredAtUtc',
+        'muss UTC sein',
+      );
+    }
+  }
 
   /// Breitengrad in Dezimalgrad.
   final double latitude;
@@ -60,15 +72,25 @@ final class DevicePosition {
   /// `Position.accuracy` in `geolocator`. Kleiner ist besser.
   final double accuracyInMeters;
 
+  /// Wann das Gerät diese Position gemessen hat, UTC.
+  ///
+  /// `collect_fact` nimmt nur Messungen, die höchstens 30 s alt sind. Der
+  /// Zeitpunkt gehört deshalb zur Gleichheit: zwei Messungen am selben Ort
+  /// zu verschiedenen Zeiten sind verschiedene Messungen, und Riverpod darf
+  /// die neuere nicht als „unverändert" verwerfen.
+  final DateTime measuredAtUtc;
+
   @override
   bool operator ==(Object other) =>
       other is DevicePosition &&
       other.latitude == latitude &&
       other.longitude == longitude &&
-      other.accuracyInMeters == accuracyInMeters;
+      other.accuracyInMeters == accuracyInMeters &&
+      other.measuredAtUtc == measuredAtUtc;
 
   @override
-  int get hashCode => Object.hash(latitude, longitude, accuracyInMeters);
+  int get hashCode =>
+      Object.hash(latitude, longitude, accuracyInMeters, measuredAtUtc);
 
   /// Bewusst ohne die Zahlen.
   ///

@@ -164,6 +164,7 @@ void main() {
         // Unter der 35-Meter-Schranke von `UserLocationNotifier`, sonst wird
         // die Ortung verworfen und der Test messe etwas anderes.
         accuracyInMeters: 10,
+        measuredAtUtc: DateTime.utc(2026, 12, 15, 18),
       ),
     );
     await tester.pump();
@@ -249,6 +250,7 @@ void main() {
           latitude: user.latitude,
           longitude: user.longitude,
           accuracyInMeters: 10,
+          measuredAtUtc: DateTime.utc(2026, 12, 15, 18),
         ),
       );
       // Ein leeres Bild, damit der Halter die Meldung verarbeitet, **bevor**
@@ -1052,6 +1054,7 @@ void main() {
           latitude: user.latitude,
           longitude: user.longitude,
           accuracyInMeters: 10,
+          measuredAtUtc: DateTime.utc(2026, 12, 15, 18),
         ),
       );
       await tester.pumpWidget(const SizedBox.shrink());
