@@ -14,7 +14,9 @@ ab, im selben Commit.
 4. Datenbank nur als Migration in `supabase/migrations/`. Dairens Schema
    (`app`, `private`, `fact_runtime`, `public` als Vertrag) ist der Rahmen.
    Nie direkt in die Live-Datenbank schreiben. Supabase-MCP nur lesend.
-5. Ende: Pull Request nach `main`, CI grün abwarten. Janek merged.
+5. Ende: Pull Request nach `main`, CI grün abwarten, jedes Ergebnis ansehen
+   (auch übersprungene oder abgebrochene Jobs). Dann merged Claude selbst
+   (Janek, 15.12.2026 abends). Nie mit rotem oder ungelesenem Check.
 6. Taucht eine Entscheidung auf, die Janek oder Dairen gehört: in
    `docs/rebuild/fragen.md` eintragen (mit Lage, Optionen, Empfehlung) und mit
    der Empfehlung als Annahme weiterarbeiten, wenn sie rückholbar ist. Sonst
@@ -37,7 +39,9 @@ Legende: `[ ]` offen, `[~]` in Arbeit, `[x]` fertig (PR offen oder gemergt),
   „FACT disposable database tests" wieder). Ersatzweise eine löschbare
   Teststadt in der Produktion.
 - E5 Docker Desktop auf Janeks Rechner, Migrationen werden lokal getestet.
-- E6 Janek merged alle PRs selbst, Dairen schaut bei Bedarf.
+- E6 Janek merged alle PRs selbst, Dairen schaut bei Bedarf. **Geändert am
+  15.12.2026 abends:** Claude merged selbst, nachdem die CI grün ist und die
+  Ergebnisse geprüft sind.
 - E7 Doku-Neuaufbau: HANDOFF kurz, Plan als Tabelle, Geschichte ins Archiv.
 - E8 Deutsch und Englisch sind beide Grundsprachen jedes Fakts.
 - Runde 2, nach Empfehlung: Gäste dürfen entdecken und lokal sammeln, Münzen
@@ -78,7 +82,12 @@ Legende: `[ ]` offen, `[~]` in Arbeit, `[x]` fertig (PR offen oder gemergt),
   Fixtures aus echten View-Zeilen statt PWA-Handbau.
   *Fertig, wenn* eine fehlende Spalte den Test rot macht.
 
-- [ ] **P05b Fixtures aus echten View-Zeilen.** Nach dem Docker-Neustart: `public.facts` und `get_fact_puzzles` aus dem lokalen Stack mit Seed als JSON erfassen, die echten Mapper dagegen testen; Werkzeug mit `--check`.
+- [x] **P05b Fixtures aus echten View-Zeilen.** Drei Zeilen aus `public.facts`
+  (lokaler Stack, `anon`) in `test/features/facts/data/view_rows/`, der echte
+  Mapper dagegen: 7 Tests grün. Kein `--check`-Werkzeug: der Seed vergibt
+  Rätsel-IDs per `gen_random_uuid()`, jeder Reset ergäbe andere Fixtures.
+  **Fund:** `FactPuzzle` hat kein Feld für `puzzle_id`, `puzzle_version_id`
+  und `choice_ids`; der Mapper wirft sie weg. Vorbedingung für P13/P21.
 
 ### Server zuerst (E1)
 
@@ -136,7 +145,9 @@ Legende: `[ ]` offen, `[~]` in Arbeit, `[x]` fertig (PR offen oder gemergt),
 
 ### Danach
 
-- [ ] **P21 Rätsel in der App gegen P13.**
+- [ ] **P21 Rätsel in der App gegen P13.** Zuerst `FactPuzzle` um
+  Rätsel-, Versions- und Choice-IDs erweitern (Fund aus P05b; der Test
+  „bekannte Lücke" in `fact_mapper_view_rows_test.dart` fällt dann um).
 - [ ] **P22 Daily in der App.**
 - [ ] **P23 Medaillen-Vergabe** (DB) und Anzeige.
 - [ ] **P24 Rangliste je Stadt und Woche** (DB).

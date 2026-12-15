@@ -1,0 +1,256 @@
+[
+    {
+        "id": 1,
+        "lat": 48.0392,
+        "lng": 11.5297,
+        "ort": "Burg Grünwald · Grünwald",
+        "city": "München",
+        "hero": [
+            "#2C1810",
+            "#0E0A06"
+        ],
+        "text": "Burg Grünwald, südlich von München auf einem Isarhöhenrücken gelegen, ist eine der besterhaltenen mittelalterlichen Burganlagen Bayerns. Gegründet im 13. Jahrhundert von den Wittelsbachern als Grenzfestung, war sie zeitweise Gefängnis für politische Gefangene. Heute beherbergt sie ein archäologisches Museum.[1]",
+        "zone": 2,
+        "_i18n": {
+            "de": {
+                "ort": "Burg Grünwald · Grünwald",
+                "text": "Burg Grünwald, südlich von München auf einem Isarhöhenrücken gelegen, ist eine der besterhaltenen mittelalterlichen Burganlagen Bayerns. Gegründet im 13. Jahrhundert von den Wittelsbachern als Grenzfestung, war sie zeitweise Gefängnis für politische Gefangene. Heute beherbergt sie ein archäologisches Museum.[1]",
+                "text2": null,
+                "text3": null,
+                "text4": null,
+                "titel": "Grünwald hat eine mittelalterliche Burg – und ist heute Münchens reichste Gemeinde",
+                "quelle": "Archäologische Staatssammlung München",
+                "caption": "[ Burg Grünwald · Grünwald ]"
+            }
+        },
+        "genre": null,
+        "text2": null,
+        "text3": null,
+        "text4": null,
+        "titel": "Grünwald hat eine mittelalterliche Burg – und ist heute Münchens reichste Gemeinde",
+        "quelle": "Archäologische Staatssammlung München",
+        "caption": "[ Burg Grünwald · Grünwald ]",
+        "city_id": "995c4087-82e1-4a80-8b47-b25a6a07bb18",
+        "version": 1,
+        "city_slug": "muenchen",
+        "kategorie": "Geschichte",
+        "puzzle_fit": [
+        ],
+        "category_id": "hist",
+        "is_approved": true,
+        "quality_score": 2,
+        "is_user_created": false,
+        "content_language": "de",
+        "is_language_fallback": false
+    },
+    {
+        "id": 11,
+        "lat": 51.5367,
+        "lng": 9.92694,
+        "ort": "Bahnhof Göttingen",
+        "city": "Göttingen",
+        "hero": [
+            "#001A1A",
+            "#000A0A"
+        ],
+        "text": "Zwischen Bahnhof und Universitätsviertel liegen drei Kilometer Asphalt, die in der Physikgeschichte eine eigene Adresse haben. Über diesen Weg pendelten Max Born, James Franck und Werner Heisenberg. Sie trugen oft einen Notizblock in der Hand und eine halbe Theorie im Kopf. Wer in Göttingen aus dem Zug stieg, betrat in den 1920er-Jahren das Zentrum der Quantenphysik. Die Stadt zählt heute über 40 Nobelpreisträger, die hier lehrten, studierten oder forschten. Manche kehrten nach 1933 nie zurück. Heisenberg blieb in Deutschland. Born floh nach Edinburgh und Franck nach Chicago. Wer den Bahnhof verlässt und Richtung Innenstadt blickt, schaut auf einen schmalen Korridor aus Häusern. Er beherbergte einst die dichteste Konzentration physikalischen Genies in Europa.",
+        "zone": 2,
+        "_i18n": {
+            "de": {
+                "ort": "Bahnhof Göttingen",
+                "text": "Zwischen Bahnhof und Universitätsviertel liegen drei Kilometer Asphalt, die in der Physikgeschichte eine eigene Adresse haben. Über diesen Weg pendelten Max Born, James Franck und Werner Heisenberg. Sie trugen oft einen Notizblock in der Hand und eine halbe Theorie im Kopf. Wer in Göttingen aus dem Zug stieg, betrat in den 1920er-Jahren das Zentrum der Quantenphysik. Die Stadt zählt heute über 40 Nobelpreisträger, die hier lehrten, studierten oder forschten. Manche kehrten nach 1933 nie zurück. Heisenberg blieb in Deutschland. Born floh nach Edinburgh und Franck nach Chicago. Wer den Bahnhof verlässt und Richtung Innenstadt blickt, schaut auf einen schmalen Korridor aus Häusern. Er beherbergte einst die dichteste Konzentration physikalischen Genies in Europa.",
+                "text2": null,
+                "text3": null,
+                "text4": null,
+                "titel": "Drei Kilometer, die mehr Nobelpreise produzierten als viele Länder",
+                "quelle": "Wikipedia: Göttingen Hauptbahnhof; Wikipedia: Göttingen #Wissenschaft",
+                "caption": "[ Bahnhof Göttingen ]"
+            },
+            "en": {
+                "ort": "Bahnhof Göttingen",
+                "text": "Three kilometres of asphalt link the station to the university quarter. Max Born, James Franck and Werner Heisenberg walked this route with half a theory in their heads and a notepad in hand. Step off a train in the 1920s and you entered the centre of quantum physics. Göttingen now counts over 40 Nobel laureates who taught, studied or researched here. Some never came back after 1933. Heisenberg stayed in Germany. Born fled to Edinburgh, Franck to Chicago. Leave the station and look towards the city centre: you're staring down a narrow corridor of buildings that once held the densest concentration of physical genius in Europe.",
+                "text2": null,
+                "text3": null,
+                "text4": null,
+                "titel": "Three kilometres that produced more Nobel laureates than most countries",
+                "quelle": "Wikipedia: Göttingen Hauptbahnhof; Wikipedia: Göttingen #Wissenschaft",
+                "caption": "[ Bahnhof Göttingen ]"
+            }
+        },
+        "genre": null,
+        "text2": null,
+        "text3": null,
+        "text4": null,
+        "titel": "Drei Kilometer, die mehr Nobelpreise produzierten als viele Länder",
+        "quelle": "Wikipedia: Göttingen Hauptbahnhof; Wikipedia: Göttingen #Wissenschaft",
+        "caption": "[ Bahnhof Göttingen ]",
+        "city_id": "225eae89-090b-4e8f-8525-b6192ea69ba6",
+        "version": 1,
+        "city_slug": "goettingen",
+        "kategorie": "Fun-Fact",
+        "puzzle_fit": [
+            {
+                "type": "mcq",
+                "choices": [
+                    "Max Born",
+                    "Werner Heisenberg",
+                    "James Franck"
+                ],
+                "quality": null,
+                "language": "de",
+                "question": "Welcher der drei berühmten Göttinger Quantenphysiker blieb nach 1933 in Deutschland?\n\n→ fragen",
+                "gpsRadius": 150,
+                "puzzle_id": "42cf8304-0ca0-495d-bd71-8f07d022a34b",
+                "choice_ids": [
+                    "c1",
+                    "c2",
+                    "c3"
+                ],
+                "difficulty": "schwer",
+                "findability": null,
+                "puzzle_version_id": "ba38017c-d8a4-4f40-8ea9-67b46e667051"
+            },
+            {
+                "type": "mcq",
+                "choices": [
+                    "Norden",
+                    "Osten",
+                    "Süden"
+                ],
+                "quality": null,
+                "language": "de",
+                "question": "In welche Himmelsrichtung musst du vom Bahnhof gehen, um zur Universität zu kommen?\n\n→ schauen",
+                "gpsRadius": 150,
+                "puzzle_id": "638afa32-50bf-4d61-abf9-74a60c2ffff5",
+                "choice_ids": [
+                    "c1",
+                    "c2",
+                    "c3"
+                ],
+                "difficulty": "mittel",
+                "findability": null,
+                "puzzle_version_id": "33005eae-2639-4bc6-a6df-e44d2303c8cb"
+            },
+            {
+                "type": "vor-ort",
+                "choices": [
+                ],
+                "quality": null,
+                "language": "de",
+                "question": "Wie viele Gleise hat der Bahnhof Göttingen?\n\n→ zählen",
+                "gpsRadius": 150,
+                "puzzle_id": "ed0a8f4d-fa6e-42c9-b505-5bb750eaa0ab",
+                "choice_ids": [
+                ],
+                "difficulty": "leicht",
+                "findability": null,
+                "puzzle_version_id": "4a7dfe4b-7c6b-4358-a3de-99e2aecfe6bd"
+            }
+        ],
+        "category_id": "fun",
+        "is_approved": true,
+        "quality_score": 2,
+        "is_user_created": false,
+        "content_language": "de",
+        "is_language_fallback": false
+    },
+    {
+        "id": 12,
+        "lat": 51.530307,
+        "lng": 9.94016,
+        "ort": "Julius Robert Oppenheimer",
+        "city": "Göttingen",
+        "hero": [
+            "#14071A",
+            "#08041A"
+        ],
+        "text": "An der Bunsenstraße 16 lebte von 1922 bis 1925 ein junger Doktorand, der später die Atombombe bauen sollte: J. Robert Oppenheimer. Der Amerikaner kam nach Göttingen, um bei Max Born Quantenphysik zu studieren. Seine Dissertation schrieb er in nur einem Jahr, mit summa cum laude. Doch schon während des Studiums zeigte sich sein schwieriges Temperament. Einmal vergiftete er einen Apfel mit Chemikalien und legte ihn auf den Schreibtisch seines Doktorvaters Patrick Blackett in Cambridge. Nur durch Zufall wurde der Apfel nicht gegessen. Die Universitätsleitung wollte Oppenheimer relegieren, seine Eltern verhinderten es durch Intervention. Nach der Promotion verließ er Göttingen Richtung USA. 20 Jahre später leitete er das Manhattan-Projekt in Los Alamos. Nach dem Abwurf der Bomben auf Hiroshima und Nagasaki zitierte er die Bhagavad Gita: Jetzt bin ich der Tod geworden, der Zerstörer der Welten. 1947 kam er ein letztes Mal nach Göttingen, um einen Vortrag zu halten. Das Haus in der Bunsenstraße steht noch, eine Gedenktafel erinnert an den berühmtesten und umstrittensten Bewohner.",
+        "zone": 1,
+        "_i18n": {
+            "de": {
+                "ort": "Julius Robert Oppenheimer",
+                "text": "An der Bunsenstraße 16 lebte von 1922 bis 1925 ein junger Doktorand, der später die Atombombe bauen sollte: J. Robert Oppenheimer. Der Amerikaner kam nach Göttingen, um bei Max Born Quantenphysik zu studieren. Seine Dissertation schrieb er in nur einem Jahr, mit summa cum laude. Doch schon während des Studiums zeigte sich sein schwieriges Temperament. Einmal vergiftete er einen Apfel mit Chemikalien und legte ihn auf den Schreibtisch seines Doktorvaters Patrick Blackett in Cambridge. Nur durch Zufall wurde der Apfel nicht gegessen. Die Universitätsleitung wollte Oppenheimer relegieren, seine Eltern verhinderten es durch Intervention. Nach der Promotion verließ er Göttingen Richtung USA. 20 Jahre später leitete er das Manhattan-Projekt in Los Alamos. Nach dem Abwurf der Bomben auf Hiroshima und Nagasaki zitierte er die Bhagavad Gita: Jetzt bin ich der Tod geworden, der Zerstörer der Welten. 1947 kam er ein letztes Mal nach Göttingen, um einen Vortrag zu halten. Das Haus in der Bunsenstraße steht noch, eine Gedenktafel erinnert an den berühmtesten und umstrittensten Bewohner.",
+                "text2": null,
+                "text3": null,
+                "text4": null,
+                "titel": "Der Physiker, der zweimal Göttingen verließ",
+                "quelle": "Wikipedia: J. Robert Oppenheimer, Kai Bird/Martin J. Sherwin: American Prometheus (2005)",
+                "caption": "[ Julius Robert Oppenheimer ]"
+            },
+            "en": {
+                "ort": "Julius Robert Oppenheimer",
+                "text": "A young doctoral student lived at Bunsenstraße 16 from 1922 to 1925. Later he would build the atomic bomb: J. Robert Oppenheimer. The American came to Göttingen to study quantum physics under Max Born. He wrote his dissertation in just one year, summa cum laude. But his difficult temperament showed early. Once he poisoned an apple with chemicals and left it on his supervisor Patrick Blackett's desk in Cambridge. Only by chance was the apple not eaten. The university wanted to expel Oppenheimer; his parents stopped them through intervention. After graduation he left Göttingen for the USA. Twenty years later he ran the Manhattan Project in Los Alamos. After the bombs dropped on Hiroshima and Nagasaki, he quoted the Bhagavad Gita: Now I am become Death, the destroyer of worlds. In 1947 he came to Göttingen one last time to give a lecture. The house on Bunsenstraße still stands. A plaque marks its most famous and most controversial resident.",
+                "text2": null,
+                "text3": null,
+                "text4": null,
+                "titel": "The physicist who left Göttingen twice",
+                "quelle": "Wikipedia: J. Robert Oppenheimer, Kai Bird/Martin J. Sherwin: American Prometheus (2005)",
+                "caption": "[ Julius Robert Oppenheimer ]"
+            }
+        },
+        "genre": null,
+        "text2": null,
+        "text3": null,
+        "text4": null,
+        "titel": "Der Physiker, der zweimal Göttingen verließ",
+        "quelle": "Wikipedia: J. Robert Oppenheimer, Kai Bird/Martin J. Sherwin: American Prometheus (2005)",
+        "caption": "[ Julius Robert Oppenheimer ]",
+        "city_id": "225eae89-090b-4e8f-8525-b6192ea69ba6",
+        "version": 1,
+        "city_slug": "goettingen",
+        "kategorie": "Persönlichkeiten",
+        "puzzle_fit": [
+            {
+                "type": "inschrift",
+                "choices": [
+                ],
+                "quality": null,
+                "language": "de",
+                "question": "Welche Hausnummer trägt das Gebäude, in dem Oppenheimer wohnte?\n\n→ ablesen",
+                "gpsRadius": 150,
+                "puzzle_id": "2b4207eb-0c8c-4064-a60e-259fdd006971",
+                "choice_ids": [
+                ],
+                "difficulty": "leicht",
+                "findability": null,
+                "puzzle_version_id": "06c156c3-b3ec-45bb-b603-2c8b5bf3fd0a"
+            },
+            {
+                "type": "zaehlen",
+                "choices": [
+                ],
+                "quality": null,
+                "language": "de",
+                "question": "Wie viele Stockwerke hat das Gebäude, in dem Oppenheimer seine Dissertation schrieb?\n\n→ zählen",
+                "gpsRadius": 150,
+                "puzzle_id": "96010c58-fa24-40a9-9e72-564fdc126986",
+                "choice_ids": [
+                ],
+                "difficulty": "schwer",
+                "findability": null,
+                "puzzle_version_id": "899df68d-bd6c-4713-b058-9ba662e036da"
+            },
+            {
+                "type": "vor-ort",
+                "choices": [
+                ],
+                "quality": null,
+                "language": "de",
+                "question": "Aus welchem Material besteht die Fassade des Oppenheimer-Hauses hauptsächlich?\n\n→ schauen",
+                "gpsRadius": 150,
+                "puzzle_id": "db887df5-7b81-406f-b97d-8c91a12245d3",
+                "choice_ids": [
+                ],
+                "difficulty": "mittel",
+                "findability": null,
+                "puzzle_version_id": "bb2c9c4f-92a4-40fc-b85a-ef763ca2d479"
+            }
+        ],
+        "category_id": "pers",
+        "is_approved": true,
+        "quality_score": 2,
+        "is_user_created": false,
+        "content_language": "de",
+        "is_language_fallback": false
+    }
+]
