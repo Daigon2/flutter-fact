@@ -96,6 +96,12 @@ final class MapHostRegistry implements MapHost {
   final StreamController<MapCameraView> _cameraChanges =
       StreamController<MapCameraView>.broadcast();
 
+  /// Die Meldung „vom Nutzer freigeschoben“ (P27e), aus demselben Grund
+  /// bei der Registry wie [_cameraChanges]: sie überlebt den Wechsel des
+  /// Hosts.
+  final StreamController<void> _cameraFreedByUser =
+      StreamController<void>.broadcast();
+
   /// Der Strom der Gruppen-Tipps, aus demselben Grund wie [_cameraChanges]:
   /// er gehört der Registry und überlebt einen Wechsel des Hosts.
   final StreamController<MapOverlayGroupTap> _groupTaps =
@@ -108,6 +114,7 @@ final class MapHostRegistry implements MapHost {
 
   MapHost? _host;
   StreamSubscription<MapCameraView>? _subscription;
+  StreamSubscription<void>? _freedByUserSubscription;
   StreamSubscription<MapOverlayGroupTap>? _groupTapsSubscription;
   StreamSubscription<MapOverlayPointTap>? _pointTapsSubscription;
 
@@ -153,10 +160,14 @@ final class MapHostRegistry implements MapHost {
       return;
     }
     unawaited(_subscription?.cancel());
+    unawaited(_freedByUserSubscription?.cancel());
     unawaited(_groupTapsSubscription?.cancel());
     unawaited(_pointTapsSubscription?.cancel());
     _host = host;
     _subscription = host.cameraChanges.listen(_cameraChanges.add);
+    _freedByUserSubscription = host.cameraFreedByUser.listen(
+      _cameraFreedByUser.add,
+    );
     _groupTapsSubscription = host.groupTaps.listen(_groupTaps.add);
     _pointTapsSubscription = host.pointTaps.listen(_pointTaps.add);
     // Bilder vor Überlagerungen: ein Symbol-Layer ohne sein Bild zeichnet
@@ -191,9 +202,11 @@ final class MapHostRegistry implements MapHost {
       return false;
     }
     unawaited(_subscription?.cancel());
+    unawaited(_freedByUserSubscription?.cancel());
     unawaited(_groupTapsSubscription?.cancel());
     unawaited(_pointTapsSubscription?.cancel());
     _subscription = null;
+    _freedByUserSubscription = null;
     _groupTapsSubscription = null;
     _pointTapsSubscription = null;
     _host = null;
@@ -203,9 +216,11 @@ final class MapHostRegistry implements MapHost {
   /// Schließt den Strom. Ruft der Provider beim Entsorgen seines Scopes.
   void dispose() {
     unawaited(_subscription?.cancel());
+    unawaited(_freedByUserSubscription?.cancel());
     unawaited(_groupTapsSubscription?.cancel());
     unawaited(_pointTapsSubscription?.cancel());
     _subscription = null;
+    _freedByUserSubscription = null;
     _groupTapsSubscription = null;
     _pointTapsSubscription = null;
     _host = null;
@@ -213,6 +228,7 @@ final class MapHostRegistry implements MapHost {
     _overlays.clear();
     _routeLines.clear();
     unawaited(_cameraChanges.close());
+    unawaited(_cameraFreedByUser.close());
     unawaited(_groupTaps.close());
     unawaited(_pointTaps.close());
   }
@@ -240,6 +256,11 @@ final class MapHostRegistry implements MapHost {
   /// niemand mehr.
   @override
   Stream<MapCameraView> get cameraChanges => _cameraChanges.stream;
+
+  /// Reicht die Meldung des eingeklinkten Hosts durch (P27e). Ohne Host
+  /// still und ohne Meldung, aus demselben Grund wie [cameraChanges].
+  @override
+  Stream<void> get cameraFreedByUser => _cameraFreedByUser.stream;
 
   /// Reicht die Größe der Kartenfläche durch. **Ohne Host meldet das genau
   /// wie [camera] einen fehlenden Host**, aus demselben Grund: `null` wäre

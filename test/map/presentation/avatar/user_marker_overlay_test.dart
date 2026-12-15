@@ -436,6 +436,10 @@ class FakeMarkerMapHost implements MapHost {
   @override
   Stream<MapCameraView> get cameraChanges => _cameras.stream;
 
+  /// Niemand schiebt in diesem Test (P27e).
+  @override
+  Stream<void> get cameraFreedByUser => const Stream<void>.empty();
+
   @override
   MapViewport? get viewport => null;
 

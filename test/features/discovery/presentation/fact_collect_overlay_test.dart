@@ -16,8 +16,10 @@ import 'package:fact_app/features/discovery/presentation/fact_proximity.dart';
 import 'package:fact_app/features/discovery/presentation/fact_teaser_card.dart';
 import 'package:fact_app/features/discovery/presentation/fact_way_target_pin.dart';
 import 'package:fact_app/features/discovery/presentation/map_camera_intents.dart';
+import 'package:fact_app/features/discovery/presentation/map_mode.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/fact_overlay_providers.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/fact_way_providers.dart';
+import 'package:fact_app/features/discovery/presentation/notifiers/map_mode_providers.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/user_location_providers.dart';
 import 'package:fact_app/features/facts/application/collected_facts_providers.dart';
 import 'package:fact_app/features/facts/application/fact_providers.dart';
@@ -1015,6 +1017,129 @@ void main() {
     });
   });
 
+  group('Verschieben und Moduswechsel löschen den Weg (P27e)', () {
+    final AppStrings de = AppStrings.of(AppLanguage.de);
+    final String showWay = de.text('tour.cta.showWay').toUpperCase();
+    final String backToMe = de.text('map.cta.backToMe').toUpperCase();
+    const MapViewport phone = MapViewport(
+      widthInScreenPixels: 400,
+      heightInScreenPixels: 900,
+    );
+
+    /// Karte lebt, Nutzer geortet, Karte zum Ballon in [meters] offen und
+    /// „Weg zeigen“ getippt.
+    Future<ProviderContainer> wayTo(WidgetTester tester, double meters) async {
+      host.viewport = phone;
+      final ProviderContainer container = newContainer(
+        points: <MapOverlayPoint>[pointAt('7', meters)],
+        facts: <Fact>[factWith(7, 'Alter Peter')],
+      );
+      await pumpOverlay(tester, container: container);
+      await mapComesAlive(tester, zoom: 16.2);
+      await locateUser(tester);
+      await tap(tester, tapOn('7', meters));
+      await tester.tap(find.textContaining(showWay));
+      await tester.pump();
+      expect(
+        container.read(factWayProvider),
+        isNotNull,
+        reason: 'Vorbedingung',
+      );
+      return container;
+    }
+
+    /// Der Host meldet „vom Nutzer freigeschoben“; zwei Bilder aus dem Grund
+    /// an [tap].
+    Future<void> userPans(WidgetTester tester) async {
+      host.panByUser();
+      await tester.pump();
+      await tester.pump();
+    }
+
+    testWidgets('Verschieben löscht den Weg, die Karte bleibt und bietet ihn '
+        'wieder an', (tester) async {
+      // `dragstart` (`:2948-2952`) ruft `mapClearOverview` und fasst
+      // `teaserFactId` nicht an: die Karte bleibt auf dem Fakt.
+      final ProviderContainer container = await wayTo(tester, 200);
+
+      await userPans(tester);
+
+      expect(container.read(factWayProvider), isNull);
+      expect(host.removedRouteLines, <String>[factWayLineId]);
+      expect(find.byType(FactTeaserCard), findsOneWidget);
+      expect(find.text('200 M · $showWay'), findsOneWidget);
+      expect(host.submitted, isEmpty, reason: 'die Kamera bleibt, wo sie ist');
+    });
+
+    testWidgets('Verschieben aus der Übersicht verlässt sie ohne Rückfahrt', (
+      tester,
+    ) async {
+      // `setCamMode('free')` und kein `recenter`: „Karte bleibt, wo du sie
+      // hingeschoben hast (auch aus der Übersicht heraus)“ (`:2947`).
+      final ProviderContainer container = await wayTo(tester, 1200);
+      expect(find.text(backToMe), findsOneWidget, reason: 'Vorbedingung');
+
+      await userPans(tester);
+
+      expect(container.read(factWayProvider), isNull);
+      expect(host.removedRouteLines, <String>[factWayLineId]);
+      expect(find.text(backToMe), findsNothing);
+      expect(find.text('1.2 KM · $showWay'), findsOneWidget);
+      expect(host.submitted, hasLength(1), reason: 'nur die Übersicht');
+    });
+
+    testWidgets('Verschieben ohne Weg lässt die Karte, wie sie ist', (
+      tester,
+    ) async {
+      host.viewport = phone;
+      final ProviderContainer container = newContainer(
+        points: <MapOverlayPoint>[pointAt('7', 200)],
+        facts: <Fact>[factWith(7, 'Alter Peter')],
+      );
+      await pumpOverlay(tester, container: container);
+      await mapComesAlive(tester);
+      await locateUser(tester);
+      await tap(tester, tapOn('7', 200));
+
+      await userPans(tester);
+
+      expect(host.removedRouteLines, isEmpty);
+      expect(find.text('200 M · $showWay'), findsOneWidget);
+    });
+
+    testWidgets('der Moduswechsel aus der Übersicht löscht den Weg und holt '
+        'die Kamera zurück', (tester) async {
+      // `useEffect(..., [mode])` in `:4476-4483`: nur bei `camMode ===
+      // 'overview'`.
+      final ProviderContainer container = await wayTo(tester, 1200);
+
+      container.read(mapModeProvider.notifier).select(MapMode.tour);
+      await tester.pump();
+
+      expect(container.read(factWayProvider), isNull);
+      expect(host.removedRouteLines, <String>[factWayLineId]);
+      expect(host.submitted, hasLength(2));
+      expect(host.submitted.last.resumesFollow, isTrue);
+      expect(host.submitted.last.change.center, user);
+      expect(host.submitted.last.change.zoom, 16.2);
+      expect(find.text(backToMe), findsNothing);
+      expect(find.text('1.2 KM · $showWay'), findsOneWidget);
+    });
+
+    testWidgets('der Moduswechsel ohne Übersicht lässt den Weg stehen', (
+      tester,
+    ) async {
+      final ProviderContainer container = await wayTo(tester, 200);
+
+      container.read(mapModeProvider.notifier).select(MapMode.tour);
+      await tester.pump();
+
+      expect(container.read(factWayProvider), isNotNull);
+      expect(host.removedRouteLines, isEmpty);
+      expect(host.submitted, isEmpty);
+    });
+  });
+
   group('Der Ablauf des Sammelns', () {
     Future<ProviderContainer> readyToCollect(WidgetTester tester) async {
       host.projectionAnswer = <MapScreenPoint?>[
@@ -1712,6 +1837,19 @@ class _FakeCollectMapHost implements MapHost {
   @override
   Stream<MapCameraView> get cameraChanges => _cameras.stream;
 
+  final StreamController<void> _freedByUser =
+      StreamController<void>.broadcast();
+
+  @override
+  Stream<void> get cameraFreedByUser => _freedByUser.stream;
+
+  /// Der Nutzer schiebt die Karte frei, wie `MapCameraHost` es meldet
+  /// (P27e). Die Kamera folgt danach nicht mehr.
+  void panByUser() {
+    followsUser = false;
+    _freedByUser.add(null);
+  }
+
   @override
   Stream<MapOverlayGroupTap> get groupTaps => const Stream.empty();
 
@@ -1779,6 +1917,7 @@ class _FakeCollectMapHost implements MapHost {
     pendingProjection = null;
     return Future.wait<void>(<Future<void>>[
       _cameras.close(),
+      _freedByUser.close(),
       _pointTaps.close(),
     ]);
   }

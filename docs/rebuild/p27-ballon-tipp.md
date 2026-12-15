@@ -133,3 +133,36 @@ den Kompass zurückkehrt, sieht nicht mehr „Zurück zu mir“.
   „Zurück zu mir“ landete also immer auf dem Heimatzoom statt auf dem Zoom
   von vorher. Der Testdoppelgänger änderte `followsUser` nicht und sah es
   deshalb nicht. Jetzt wird vor der Absicht gelesen.
+
+## Abweichungen in P27e (gebaut 15.12.2026)
+
+Gebaut: Verschieben löscht den Weg (`sm:2948-2952`), der Wechsel
+Entdecken/Rundgang aus der Übersicht auch (`sm:4476-4483`). Der Host meldet
+dafür `MapHost.cameraFreedByUser`; er allein weiß, ob eine Bewegung seine
+eigene war.
+
+- **Die Sperre der Quelle ist mitgebaut.** `dragstart` kehrt bei `camMode
+  === 'free'` sofort zurück. Der Host führt deshalb, ob die Kamera vom
+  Schieben oder von einer Absicht frei steht, und meldet nur aus dem
+  Folgen und aus der Übersicht. Folge, wie in der Quelle: ein Weg bis
+  250 m, angelegt auf schon verschobener Karte, übersteht das nächste
+  Schieben; derselbe Weg aus dem Folgen nicht. Das ist uneinheitlich und
+  eine Frage an Janek, ob Schieben den Weg immer löschen soll.
+- **Die Karte bleibt beim Schieben stehen** (`mapClearOverview` fasst
+  `teaserFactId` nicht an) und bietet wieder „{Entfernung} · Weg zeigen“
+  an. Aus der Übersicht geht es ohne Kamerafahrt heraus.
+- **Moduswechsel holt die Kamera mit `recenter` zurück**, mit dem Zoom von
+  vor der Übersicht. Die Quelle setzt nur `camMode` auf `follow`, die
+  Kamera kommt mit dem nächsten GPS-Takt auf dem Zoom der Übersicht. Ohne
+  Übersicht bleibt der Weg beim Moduswechsel stehen, wie dort.
+- **Nicht gebaut, weil es den Auslöser im Neubau nicht gibt:** der Flug zu
+  einem Fakt (`fact-focus`, `sm:4193-4211`, ausgelöst aus
+  `screen-fact.jsx:269` und `screen-city-intro.jsx:465`) und der Flug in
+  eine Stadt aus dem Städte-Blatt (`mapFlyToCity`, `sm:4707-4714`). Die
+  Stadt-Pille des Neubaus ist `recenter` (`sm:3106`), und `recenter` lässt
+  den Weg ausdrücklich stehen.
+- **Fund in der Quelle:** der Kommentar in `recenter` (`sm:4719-4720`) zählt
+  als Löschgründe nur „Weg ausblenden, Ankunft, anderen Ballon, Modus- oder
+  Stadtwechsel“. Der Code löscht zusätzlich beim Schieben und beim Flug zu
+  einem Fakt, und beim Moduswechsel nur aus der Übersicht. Gebaut ist der
+  Code, nicht der Kommentar.

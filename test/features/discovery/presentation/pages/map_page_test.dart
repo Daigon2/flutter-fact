@@ -2263,6 +2263,10 @@ class FakeMapHost implements MapHost {
   @override
   Stream<MapCameraView> get cameraChanges => _cameras.stream;
 
+  /// Niemand schiebt in diesem Test (P27e).
+  @override
+  Stream<void> get cameraFreedByUser => const Stream<void>.empty();
+
   /// `null`, bis ein Test [viewport] setzt: genau der Zustand vor dem ersten
   /// Layout der Kartenfläche.
   @override
