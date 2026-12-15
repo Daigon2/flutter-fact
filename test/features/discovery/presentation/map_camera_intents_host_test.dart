@@ -233,7 +233,7 @@ void main() {
       final DriverCall call = driver.calls.last;
       expect(call.duration, recenterDuration);
       expect(call.target.center, munich);
-      expect(call.target.zoom, 15, reason: 'max(14, 15)');
+      expect(call.target.zoom, mapHomeZoom);
     });
 
     test('lässt das Einrasten der Blickrichtung stehen', () {
@@ -244,7 +244,7 @@ void main() {
 
       host.submitIntent(recenterIntent(target: munich, currentZoom: 17));
 
-      expect(driver.calls.last.target.zoom, 17);
+      expect(driver.calls.last.target.zoom, mapHomeZoom);
       expect(host.debugBearingLocked, isTrue);
     });
   });
@@ -260,7 +260,7 @@ void main() {
       final DriverCall call = driver.calls.single;
       expect(call.duration, recenterDuration);
       expect(call.target.center, munich);
-      expect(call.target.zoom, 17);
+      expect(call.target.zoom, mapHomeZoom);
     });
 
     test('lässt ohne Ortung eine laufende Auto-Neigung zu Ende laufen', () {

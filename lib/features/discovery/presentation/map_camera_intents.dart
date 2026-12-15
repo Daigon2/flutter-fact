@@ -51,11 +51,16 @@ import 'package:fact_app/map/domain/map_position.dart';
 import 'package:fact_app/map/domain/map_position_rect.dart';
 import 'package:fact_app/map/domain/map_viewport.dart';
 
-/// Zoomstufe, auf die der Sky-Fall zufliegt. `screen-map.jsx:1734`.
+/// Der Heimatzoom der Karte, `MAP_HOME_ZOOM` in `screen-map.jsx:753`.
 ///
-/// Der Kommentar dort: „PoGo-Parität: weiter raus, ganzes Straßen-Raster
-/// sichtbar".
-const double skyFallZoom = 16.5;
+/// Sky-Fall und „zurück zu mir“ landen beide hier. Die PWA kam in drei
+/// Schritten von 16,5 dorthin (`7e9be61`, `a93995f`, `168abf0`), siehe
+/// `docs/rebuild/p26-kamera.md`.
+const double mapHomeZoom = 17.4;
+
+/// Zoomstufe, auf die der Sky-Fall zufliegt: der Heimatzoom
+/// (`screen-map.jsx:2989-3004`).
+const double skyFallZoom = mapHomeZoom;
 
 /// Neigung am Ende des Sky-Falls, in Grad. `screen-map.jsx:1735`.
 ///
@@ -97,15 +102,8 @@ const Duration skyFallDuration = Duration(milliseconds: 900);
 /// `screen-map.jsx:2673`: `duration: 900` am `easeTo`.
 const Duration followDuration = Duration(milliseconds: 900);
 
-/// Zoomstufe, unter die das Neuzentrieren nicht geht.
-///
-/// `screen-map.jsx:2985`: `zoom: Math.max(m.getZoom(), 15)`. Wer weiter drin
-/// steht als 15, behält seinen Zoom; wer weiter draußen steht, wird
-/// herangeholt.
-const double recenterMinZoom = 15;
-
-/// Wie lange das Neuzentrieren dauert. `screen-map.jsx:2986`.
-const Duration recenterDuration = Duration(milliseconds: 400);
+/// Wie lange das Neuzentrieren dauert, `screen-map.jsx:4717-4734`.
+const Duration recenterDuration = Duration(milliseconds: 500);
 
 /// Zoomstufe des harten Resets. `screen-map.jsx:3168`.
 const double hardResetZoom = 15;
@@ -220,7 +218,11 @@ MapCameraFollow compassBearingFollowIntent({required double bearing}) =>
       bearingDeadZoneDegrees: MapCameraThresholds.bearingDeadZoneDegrees,
     );
 
-/// Was das Neuzentrieren an der Kamera ändert, `screen-map.jsx:2983-2987`.
+/// Was das Neuzentrieren an der Kamera ändert, `screen-map.jsx:4717-4734`.
+///
+/// Immer der Heimatzoom und Norden oben. Früher galt `max(zoom, 15)` ohne
+/// Richtung. [currentZoom] bleibt im Vertrag, weil die Übersicht von „Weg
+/// zeigen“ (P27) den Zoom davor zurückholt.
 ///
 /// Eigene Funktion, weil zwei Absichten sie teilen: die Stadt-Pille
 /// ([recenterIntent]) und der kurze Druck auf den Kompass
@@ -229,10 +231,7 @@ MapCameraFollow compassBearingFollowIntent({required double bearing}) =>
 MapCameraChange recenterChange({
   required MapPosition target,
   required double currentZoom,
-}) => MapCameraChange(
-  center: target,
-  zoom: math.max(currentZoom, recenterMinZoom),
-);
+}) => MapCameraChange(center: target, zoom: mapHomeZoom, bearing: 0);
 
 /// Neuzentrieren, ausgelöst von der Stadt-Pille (`screen-map.jsx:3106`).
 ///

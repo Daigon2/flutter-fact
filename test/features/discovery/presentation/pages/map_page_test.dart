@@ -698,31 +698,25 @@ void main() {
         intent.change.center,
         const MapPosition(latitude: 48.2, longitude: 11.7),
       );
-      expect(intent.change.zoom, 15, reason: 'max(12, 15)');
+      expect(intent.change.zoom, mapHomeZoom);
       expect(releasesBearingLock(intent), isFalse);
     });
 
-    testWidgets('die Stadt-Pille rechnet mit dem Live-Zoom der Karte', (
+    testWidgets('die Stadt-Pille holt auch von weit drin auf den Heimatzoom', (
       tester,
     ) async {
-      // **Der Spiegeltest zum Kompass-Tipp, und genau er hat gefehlt.** Der
-      // Test darüber mountet mit Zoom 12 und erwartet 15, und das erfüllt jede
-      // Konstante <= 15. Nachgemessen am 29.08.2026: `currentZoom:
-      // camera.zoom` durch `currentZoom: 0` zu ersetzen, überlebte alle 1177
-      // Tests. Zwei Stellen, gleiches Muster, nur eine geprüft.
+      // P26a: die PWA rechnet nicht mehr mit dem Live-Zoom (`max(zoom, 15)`),
+      // sondern fliegt immer auf MAP_HOME_ZOOM (`screen-map.jsx:4717-4734`).
+      // Von 18,5 aus muss es also hinausgehen, das alte `max` bliebe drin.
       await pumpPage(tester, container: newContainer());
-      await mapComesAlive(tester, zoom: 17);
+      await mapComesAlive(tester, zoom: 18.5);
       await emitFix(tester, fixAt());
       host.intents.clear();
 
       await tester.tap(find.text('München'));
       await tester.pump();
 
-      expect(
-        host.intents.single.change.zoom,
-        17,
-        reason: 'max(17, 15), der Nutzer behält seinen Zoom',
-      );
+      expect(host.intents.single.change.zoom, mapHomeZoom);
     });
 
     testWidgets('der kurze Druck auf den Kompass zentriert neu und löst das '
@@ -737,7 +731,7 @@ void main() {
 
       final intent = host.intents.single;
       expect(intent, isA<MapCameraCommand>());
-      expect(intent.change.zoom, 17, reason: 'max(17, 15)');
+      expect(intent.change.zoom, mapHomeZoom);
       expect(releasesBearingLock(intent), isTrue);
       expect(clearsFollowAnchor(intent), isFalse);
     });

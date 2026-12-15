@@ -22,7 +22,8 @@ void main() {
       final intent = skyFallIntent(target);
 
       expect(intent.change.center, target);
-      expect(intent.change.zoom, 16.5);
+      // PWA heute: MAP_HOME_ZOOM = 17.4 (`screen-map.jsx:753`, `168abf0`).
+      expect(intent.change.zoom, 17.4);
       expect(intent.change.pitch, 58, reason: 'nicht 65 und nicht 75');
       expect(
         intent.change.bearing,
@@ -172,31 +173,25 @@ void main() {
   });
 
   group('Neuzentrieren, screen-map.jsx:2983-2987', () {
-    test('der Zoom ist das Maximum aus aktuellem Zoom und 15', () {
-      // Beide Seiten der Rechnung, sonst käme ein `min` ebenso durch wie ein
-      // fest gesetztes 15.
-      expect(
-        recenterIntent(target: target, currentZoom: 17).change.zoom,
-        17,
-        reason: 'wer weiter drin steht, behält seinen Zoom',
-      );
-      expect(
-        recenterIntent(target: target, currentZoom: 12).change.zoom,
-        15,
-        reason: 'wer weiter draußen steht, wird herangeholt',
-      );
-      expect(recenterIntent(target: target, currentZoom: 15).change.zoom, 15);
+    test('fliegt immer auf den Heimatzoom 17,4, egal wo man steht', () {
+      // PWA heute (`screen-map.jsx:4717-4734`): früher `max(zoom, 15)`, seit
+      // `7e9be61` immer MAP_HOME_ZOOM. Beide Seiten, damit weder das alte
+      // `max` noch ein `min` durchkommt.
+      expect(recenterIntent(target: target, currentZoom: 18).change.zoom, 17.4);
+      expect(recenterIntent(target: target, currentZoom: 12).change.zoom, 17.4);
     });
 
-    test('animiert 400 Millisekunden auf die Position', () {
+    test('animiert 500 Millisekunden auf die Position, Norden oben', () {
       final intent = recenterIntent(target: target, currentZoom: 14);
 
       expect(intent.change.center, target);
       expect(
         intent.motion,
-        const MapCameraAnimated(Duration(milliseconds: 400)),
+        const MapCameraAnimated(Duration(milliseconds: 500)),
       );
-      expect(intent.change.bearing, isNull);
+      // Ausrichtung Norden ist der Standard der PWA (`cd5b640`); die Wahl
+      // Blickrichtung kommt mit P26c.
+      expect(intent.change.bearing, 0);
       expect(intent.change.pitch, isNull);
     });
 
@@ -247,11 +242,13 @@ void main() {
     });
 
     test('zentriert mit derselben Rechnung neu wie die Stadt-Pille', () {
-      expect(compassTapIntent(currentZoom: 17, target: target).change.zoom, 17);
-      expect(compassTapIntent(currentZoom: 12, target: target).change.zoom, 15);
+      expect(
+        compassTapIntent(currentZoom: 18, target: target).change.zoom,
+        17.4,
+      );
       expect(
         compassTapIntent(currentZoom: 12, target: target).motion,
-        const MapCameraAnimated(Duration(milliseconds: 400)),
+        const MapCameraAnimated(Duration(milliseconds: 500)),
       );
     });
 
