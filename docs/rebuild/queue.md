@@ -142,11 +142,98 @@ Legende: `[ ]` offen, `[~]` in Arbeit, `[x]` fertig (PR offen oder gemergt),
   - [ ] P09c Merken: `set_saved` und `saved_facts` erst mit dem Knopf. Die
     App hat noch keinen Merken-Knopf (`fact_page.dart:58`); Daten ohne
     Oberfläche wären Vorrat (ADR-002).
-- [ ] **P09d PWA-Delta einreihen (E9).** Aus `pwa-delta-2026-10.md` je
-  Punkt ein Paket anlegen: A-Punkte an ihre Schritte, B/D nach Empfehlung
-  (Entscheidungen in `fragen.md`), Datenbankbedarf als eigene Pakete.
-  Danach steht die Reihenfolge neu.
+- [x] **P09d PWA-Delta einreihen (E9).** Die Punkte aus
+  `pwa-delta-2026-10.md` stehen unten als P26 bis P44, die Fragen als J3
+  bis J7 in `fragen.md`.
+
+### PWA-Nachzug (E9), vor P10
+
+Die gebauten Schritte folgen der PWA von vor Oktober. Zuerst kommt der
+Kern, den jeder Nutzer in der ersten Minute sieht: Karte, Ballon, Akte.
+Jedes Paket liest zuerst die genannten PWA-Commits im Diff (die
+Bestandsaufnahme kennt meist nur die Commit-Texte) und misst den heutigen
+Stand in `lib/`, bevor es baut.
+
+- [ ] **P26 Kamera.** Zoom 17,4 für Start und „zurück zu mir“, Start mit
+  Norden oben, Kompass-Knopf schaltet zurück zu mir, Norden oben und
+  Mitdrehen (Wahl je Gerät), GPS reißt die Karte nicht nach 12 m zurück.
+  Schritte 13, 14. PWA: `7e9be61`, `a93995f`, `168abf0`, `89921fd`,
+  `cd5b640`, `b22338b`.
+- [ ] **P27 Fakten-Karte und Ballon-Tipp.** Die Karte „Nächster Fakt“
+  klappt zu einem Knopf mit Ballonkopf und Entfernung ein und startet
+  eingeklappt; der Tipp auf einen Ballon zeigt Kategorie, Entfernung und
+  einen Hook; Knopf „Einsammeln“ unter 50 m, „Weg zeigen“ darüber (bis P41
+  nur Luftlinie). Schritte 16, 19, 20. PWA: `7f8bb85`, `f6264f0`,
+  `3f95994`, `55b3755`, `70314b3`, `03959e1`, `a18fecf`, `35d734b`.
+  Braucht P28 für den Hook.
+- [ ] **P28 Hook-Feld (DB).** `app.fact_texts` hat keinen Hook. Prüfen,
+  woher die PWA ihn nimmt; dann Spalte per Migration mit pgTAP, Spalte in
+  `public.facts`, Import im Seed. Bis dahin zeigt P27 Kategorie und
+  Entfernung ohne Hook.
+- [ ] **P29 Ankunftsregeln.** Fakten öffnen sich nur beim Ankommen: nicht
+  beim App-Start, nicht als Kette am selben Fleck, nur wenn sichtbar, ohne
+  laufende Jagd und im Schritttempo. Schritt 20. PWA: `68566b7`,
+  `d555f66`.
+- [ ] **P30 Avatar-Verhalten.** Gedämpftes Wachsen mit dem Zoom, vor den
+  Pins, kein Entfernungsschild, Lichtkegel für die Blickrichtung, Jubel
+  beim Sammeln und Antippen, kein zweiter Sky-Fall beim Tabwechsel.
+  Schritt 18. PWA: siehe Bestandsaufnahme, Zeile „Avatar auf der Karte“.
+- [ ] **P31 Spielfigur „Großkopf-Entdecker“.** Neues Modell aus
+  `tourist-character.js`, Stadt-Aufnäher ab 10 Geschichten. Schritt 18.
+  PWA: `8631979`.
+- [ ] **P32 Tab-Leiste und Modi.** Tabs Karte, Reisebuch, Spielen, Profil;
+  Glas-Leiste mit gleitender Linse; Überblenden; aktiver Tab erneut
+  antippen führt zur Übersicht. Modus-Umschalter nach J6. Schritt 6.
+- [ ] **P33 Tutorial neu.** Vier Schritte mit Spotlight, erst nach dem
+  Sky-Fall, nur für Neulinge; Schritt 3 nach J6. Schritt 11. PWA:
+  `f1265cf`, `7ec853f`, `35d734b`, `178702c`.
+- [ ] **P34 Startbildschirm und App-Icon** mit „!“ statt F-Pin, Splash ohne
+  Blinken, Zahlen aus den Daten. Schritte 3, 7.
+- [ ] **P35 Münz- und Level-Blase.** Münzen antippen: Blase mit „Zum
+  Kiosk“ (Knopf erst mit dem Kiosk, J3); Level antippen: „Noch N
+  Geschichten bis …“ und „Alle Level ansehen“ (Level-Pfad als Anzeige,
+  J4). Schritt 19.
+- [ ] **P36 Standort und GPS-Zustände.** Erklärkarte vor der
+  Systemabfrage, GPS-Status-Pille, gesperrter Sammelknopf mit Grund,
+  Nachtkarte im Dark Mode, Avatar und GPS pausieren im Hintergrund.
+  Schritte 12, 18, 20.
+- [ ] **P37 Texte.** Die 368 neuen oder geänderten Schlüssel DE/EN
+  übernehmen (`12f154f`, `7c2daec`, `70314b3`, `c94ef69`, `cc9b223`),
+  dabei P20 (i18n-Scan) zuerst, damit fehlende Schlüssel auffallen.
+- [ ] **P38 Akte.** Ehrliche Münzanzeige, mehr/weniger Text, ferne Fakten
+  zeigen den ersten Absatz, Bild der Geschichte, Vorlesen-Knopf. Teilen
+  per Link erst mit App-Links (eigene Frage, wenn es so weit ist).
+  Schritte 21, 23.
+- [ ] **P39 Audio.** Vorlesen in der App-Sprache, deutscher Fakt mit
+  deutscher Stimme, beste Gerätestimme. Kein Schlüssel im Client.
+  Schritte 25, 26.
+- [ ] **P40 Anmeldung und Profil.** Verständliche Fehler mit Timeout,
+  Neues-Passwort-Bildschirm (Deep Link), Zurück führt an den Ausgangsort,
+  Abmelden löscht kontobezogene Daten am Gerät; Profil mit aufklappbaren
+  Bereichen, Tutorial erneut, Rechtliches, Schriftgröße Normal/Groß. Der
+  Benutzername bleibt einmalig (Runde 2), das Inline-Ändern der PWA
+  kommt nicht. Schritte 4, 9, 10; Konto löschen bleibt P14.
+
+### PWA-Nachzug, nach P12
+
+- [ ] **P41 „Weg zeigen“ mit Fußweg.** Nach J7 (Routendienst über den
+  Server). Bis dahin reicht die Luftlinie aus P27.
+- [ ] **P42 Städte-Blatt** am Stadtnamen: „FACT gibt es in N Städten“,
+  Antippen fliegt hin. Braucht P11, P12.
+- [ ] **P43 Stadt-Intro** bei Ankunft in einer Stadt (12 Städte, DE/EN).
+  Inhalte ins Bundle, solange `city_texts` sie nicht trägt (nach
+  Empfehlung, betrifft nur die Ablage).
+- [ ] **P44 Kiosk und Level-Belohnungen (DB und App).** Nach J3 und J4:
+  Kauf-RPC auf `cosmetic_items`, Preise aus der PWA, Anprobieren an der
+  Figur; Level-Aufstieg zahlt Münzen über eine eigene `reward_rule`.
+
+Was in bestehende Pakete einfließt, steht dort: Rätsel-Toleranzen in P13
+und P21, Medaillen-Stufen in P23, Daily als Feed in P22 (nach J5),
+Spielerkarte mit Geschichten und Titel in P10, Reisebuch-Bereiche in P09c,
+Jagd-Feinschliff und Creator bei ihren Schritten nach v1.
 - [ ] **P10 Rangliste** über `get_leaderboard` und `get_player_card`.
+  Spielerkarte wie in der PWA (`b54d859`); Geschichten-Zahl und Leveltitel
+  liefert `get_player_card` nicht, also die RPC erweitern oder ableiten.
 - [ ] **P11 Stadt bekommt ein Zuhause.** `CityId`, `currentCityProvider`,
   Mapper liest `city_id`/`city_slug`, die Platzhalter „München" verschwinden.
 
@@ -190,7 +277,9 @@ Legende: `[ ]` offen, `[~]` in Arbeit, `[x]` fertig (PR offen oder gemergt),
 - [ ] **P21 Rätsel in der App gegen P13.** Zuerst `FactPuzzle` um
   Rätsel-, Versions- und Choice-IDs erweitern (Fund aus P05b; der Test
   „bekannte Lücke" in `fact_mapper_view_rows_test.dart` fällt dann um).
-- [ ] **P22 Daily in der App.**
-- [ ] **P23 Medaillen-Vergabe** (DB) und Anzeige.
+- [ ] **P22 Daily in der App.** Als Feed nach J5 (Schema plant heute eine
+  Geschichte je Tag).
+- [ ] **P23 Medaillen-Vergabe** (DB) und Anzeige. Sieben Medaillen in vier
+  Stufen (`daf6dc0`): Stufen-Spalte fehlt im Schema.
 - [ ] **P24 Rangliste je Stadt und Woche** (DB).
 - [ ] **P25 Kommentar-Abbau.** Datierte Geschichte aus dem Code in die Doku.

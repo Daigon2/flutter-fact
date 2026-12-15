@@ -46,6 +46,48 @@ Schema). Danach ist die Gast-Liste leer, damit ein zweites Konto auf
 demselben Handy sie nicht noch einmal bekommt.
 **Alternative:** Gast-Funde bleiben beim Gast und gehen nicht mit.
 
+### J3 Kiosk in v1?
+**Lage:** Die PWA verkauft Avatar-Kleidung gegen Münzen (100 bis 2500).
+Dairens Schema hat die Tabellen, aber ausdrücklich keine Kauf- und
+Preislogik. Das ist eine Entscheidung über die Münz-Ökonomie.
+**Empfehlung:** In v1, mit den Preisen der PWA (P44). Ohne Kiosk haben
+Münzen in v1 keinen Zweck. Gebaut wird es erst nach dem Kern (P26 bis
+P40), bis dahin ist Zeit, Nein zu sagen.
+**Alternative:** Kiosk nach v1, Münzen bleiben bis dahin ein Zähler.
+
+### J4 Zahlt ein Level-Aufstieg Münzen?
+**Lage:** Die PWA zahlt je Aufstieg 50 bis 1000 Münzen und zahlt schon
+erreichte Level einmal nach. Im Schema gibt es dafür keine Regel.
+**Empfehlung:** Ja, zusammen mit dem Kiosk (P44), über eine eigene
+Belohnungsregel auf dem Server. Die Anzeige „Dein Weg“ kommt schon vorher
+ohne Münzen (P35).
+**Alternative:** Nur die Anzeige, keine Münzen.
+
+### J5 Daily: eine Geschichte am Tag oder ein Feed?
+**Lage:** Dairens Schema plant eine Geschichte je Tag, nur Konten dürfen
+antworten. Die PWA zeigt danach beliebig viele weitere aus allen Städten
+und lässt Gäste antworten (Upload beim Login).
+**Empfehlung:** Wie die PWA (E9): Feed, Gäste dürfen raten, Münzen gibt es
+beim Daily ohnehin keine. Das Schema erweitere ich in P22 per Migration.
+**Alternative:** Bei einer Geschichte je Tag bleiben.
+
+### J6 Rundgang-Knopf und Modus-Umschalter in v1?
+**Lage:** Rundgang ist nach E3 nicht in v1. Die PWA hat aber auf der Karte
+den Umschalter Entdecken/Rundgang, und Tutorial-Schritt 3 zeigt darauf.
+**Empfehlung:** Umschalter in v1 ausblenden, Tutorial-Schritt 3 zeigt
+stattdessen auf den Spielen-Tab. Ein Knopf, der „kommt bald“ sagt,
+enttäuscht beim ersten Start.
+**Alternative:** Umschalter zeigen, Rundgang als „bald“ markieren.
+
+### J7 Fußweg für „Weg zeigen“: Routendienst über den Server?
+**Lage:** Die PWA fragt OpenRouteService mit einem Schlüssel, der im
+Klartext im Code steht (`screen-map.jsx:156`). Der Schlüssel sollte in der
+PWA ausgetauscht werden. Im Neubau darf er nicht in die App.
+**Empfehlung:** Eine Supabase Edge Function hält den Schlüssel und fragt
+ORS, die App spricht nur mit ihr. ORS hat einen kostenlosen Rahmen; die
+genaue Grenze und die Kosten darüber prüfe ich vor dem Bau. Bis zur Freigabe zeigt „Weg zeigen“ die Luftlinie.
+**Alternative:** Nur Luftlinie in v1.
+
 ## Beantwortet
 
 - 15.12.2026, Janek: Runde 1 und 2 nach Empfehlung, siehe
