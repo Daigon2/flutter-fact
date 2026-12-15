@@ -18,6 +18,8 @@ import 'package:fact_app/features/identity/data/key_value_first_launch_store.dar
 import 'package:fact_app/features/identity/data/repositories/supabase_auth_repository.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/auth_providers.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/first_launch_providers.dart';
+import 'package:fact_app/features/progression/application/progress_providers.dart';
+import 'package:fact_app/features/progression/data/supabase_progress_repository.dart';
 import 'package:fact_app/features/settings/application/audio_mode_providers.dart';
 import 'package:fact_app/features/settings/data/key_value_audio_mode_store.dart';
 import 'package:fact_app/features/settings/data/key_value_language_preference_store.dart';
@@ -182,6 +184,15 @@ ProviderScope productionProviderScope({
       // Komposition reicht ihr nur, ob jemand angemeldet ist.
       collectionSignedInProvider.overrideWith(
         (ref) => ref.watch(authSessionProvider).isSignedIn,
+      ),
+      // P09: Münzen, XP und Level vom Server. Der Kontoschlüssel kommt aus der
+      // Sitzung; ändert er sich, liest `progressProvider` neu und vergisst
+      // den Stand des vorigen Kontos.
+      progressRepositoryProvider.overrideWith(
+        (ref) => SupabaseProgressRepository(ref.watch(supabaseClientProvider)),
+      ),
+      progressionAccountProvider.overrideWith(
+        (ref) => ref.watch(authSessionProvider).userId,
       ),
       // Der Sprachdienst, und ohne diesen Override ist der Audio-Modus
       // wieder ein Schalter ohne Wirkung: `unavailableSpeechService`

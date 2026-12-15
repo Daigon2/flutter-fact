@@ -29,6 +29,7 @@ import 'package:fact_app/features/identity/domain/first_launch_store.dart';
 import 'package:fact_app/features/identity/domain/repositories/auth_repository.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/auth_providers.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/first_launch_providers.dart';
+import 'package:fact_app/features/progression/application/progress_providers.dart';
 import 'package:fact_app/features/settings/application/audio_mode_providers.dart';
 import 'package:fact_app/features/settings/data/key_value_audio_mode_store.dart';
 import 'package:fact_app/features/settings/data/key_value_language_preference_store.dart';
@@ -158,6 +159,43 @@ void main() {
       addTearDown(container.dispose);
 
       expect(container.read(collectionSignedInProvider), isTrue);
+    });
+
+    test('bindet progressRepositoryProvider an die Supabase-Umsetzung', () {
+      final scope = _scope();
+      final container = ProviderContainer(
+        overrides: [
+          ...scope.overrides,
+          supabaseConfigProvider.overrideWithValue(
+            const SupabaseConfig(url: '', publishableKey: ''),
+          ),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      expect(
+        () => container.read(progressRepositoryProvider),
+        throwsA(
+          isA<Object>().having(
+            (error) => error.toString(),
+            'toString',
+            contains('Supabase ist nicht konfiguriert'),
+          ),
+        ),
+      );
+    });
+
+    test('verbindet progressionAccountProvider mit der Sitzung', () {
+      final scope = _scope();
+      final container = ProviderContainer(
+        overrides: [
+          ...scope.overrides,
+          authSessionProvider.overrideWith(_SignedInSession.new),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      expect(container.read(progressionAccountProvider), 'u-1');
     });
 
     test('ohne die Overrides bleibt der untätige Standard', () {

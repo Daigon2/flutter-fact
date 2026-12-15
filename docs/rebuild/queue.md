@@ -120,10 +120,18 @@ Legende: `[ ]` offen, `[~]` in Arbeit, `[x]` fertig (PR offen oder gemergt),
     und 8 s mit derselben Operationskennung, solange die Messung im Fenster
     liegt. `record_offline_collection` für lokal Gesammeltes folgt mit dem
     Abgleich in P09.
-- [ ] **P09 Merken, Münzen, Fortschritt vom Server.** `set_saved`,
-  `wallet_balance`, `progress_totals`; keine lokale Münzsumme mehr. Dazu der
-  Abgleich der Sammlung: lokal Gesammeltes, das der Server nicht kennt, als
-  `record_offline_collection` nachtragen (aus P08d).
+- [ ] **P09 Merken, Münzen, Fortschritt vom Server.** Aufgeteilt:
+  - [x] P09a Münzen, XP, Level: `features/progression` liest
+    `wallet_balance` und `progress_totals`, die Karte zeigt sie statt der
+    Platzhalter; nach dem Sammeln gilt der Stand aus `collect_fact`. Level
+    nach `FACT_LEVELS`/`getLevelInfo` der Quelle. Kontowechsel liest neu.
+  - [ ] P09b Abgleich der Sammlung: Server-Sammlung (`collected_facts`) in
+    die lokale Liste, lokal Gesammeltes ohne Server-Eintrag als
+    `record_offline_collection` nachtragen (aus P08d). Dabei die lokale
+    Liste je Konto trennen (heute ein Schlüssel für das ganze Gerät).
+  - [ ] P09c Merken: `set_saved` und `saved_facts` erst mit dem Knopf. Die
+    App hat noch keinen Merken-Knopf (`fact_page.dart:58`); Daten ohne
+    Oberfläche wären Vorrat (ADR-002).
 - [ ] **P10 Rangliste** über `get_leaderboard` und `get_player_card`.
 - [ ] **P11 Stadt bekommt ein Zuhause.** `CityId`, `currentCityProvider`,
   Mapper liest `city_id`/`city_slug`, die Platzhalter „München" verschwinden.
