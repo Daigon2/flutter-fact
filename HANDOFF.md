@@ -15,7 +15,68 @@ und Fundstellen stehen in `REBUILD_STATUS.md`, nicht hier.
 
 ---
 
-## Eine Sache liegt vor allem anderen, seit dem 02.09.2026
+## Erledigt am 03.09.2026: der ausgelieferte OpenAI-Schlüssel ist deaktiviert
+
+Janek: „api key ist deaktiviert bei open AI". Damit ist die einzige Zeile
+erledigt, die in dieser Datei je eine Handlung am selben Tag verlangt hat. Der
+Fund bleibt stehen, weil er begründet, warum der Neubau nie einen Schlüssel in
+den Client legt.
+
+Gefunden am 02.09.2026 beim Zuschnitt von Schritt 25.
+`02_Frontend/app/audio-player.jsx:12` hielt eine Konstante `OPENAI_KEY` mit
+einem vollständigen `sk-proj-…`-Schlüssel. Die Datei wird **nicht** gebündelt,
+sondern im Quelltext ausgeliefert: `index.html:180` lädt sie als
+`<script type="text/babel" src="audio-player.jsx?v=5">`. Wer die Seite offen
+hatte, konnte den Schlüssel lesen.
+
+**Vier Fundstellen, und die erste Zählung hier war falsch.** Sie stand kurz
+als „genau eine", weil meine Suche auf `02_Frontend` begrenzt war und gebaute
+Artefakte übersprungen hat. Tatsächlich:
+
+1. `02_Frontend/app/audio-player.jsx:12`, die Quelle.
+2. `02_Frontend/dist/assets/index-4JDjuKco.js`, das **gebaute Web-Bündel**.
+3. `02_Frontend/android/app/src/main/assets/public/assets/index-4JDjuKco.js`,
+   dasselbe Bündel **in den Android-Assets**. Wenn dieses Paket je verteilt
+   wurde, ist der Schlüssel mitgegangen.
+4. `06_Planung/plans/2026-05-14-openai-tts.md:275`, das Planungsdokument.
+
+Nicht im Backend und nicht im eingefrorenen Flutter-Port. **Der Schlüssel
+steht bewusst nirgends in diesem Repository**, auch nicht in
+`REBUILD_STATUS.md`; dieses Repository ist öffentlich.
+
+**Es war eine bewusste Entscheidung, nicht ein Versehen.** Punkt 4 sagt es im
+Wortlaut: der Schlüssel werde im Quelltext sichtbar sein, das sei „acceptable
+for a personal project at this scale", und man solle rotieren, falls
+unerwartete Kosten auftauchen. Das war am 14.05.2026. Seither gibt es einen
+DACH-Rollout-Plan und den Weg in die App Stores, und „personal project at this
+scale" trifft es nicht mehr. **Am 03.09.2026 hat der Eigentümer die Abwägung
+umgestoßen und den Schlüssel deaktiviert.**
+
+**Deaktivieren war die richtige Behebung, Löschen wäre es nicht gewesen.** Der
+Schlüssel steht in der Versionsgeschichte des anderen Repositories und war
+ausgeliefert; nur der Widerruf bei OpenAI nimmt ihm die Wirkung. Die vier
+Dateien tragen jetzt einen toten Schlüssel; sie aufzuräumen ist Kosmetik im
+Lese-Repo und keine Sicherheitsarbeit mehr.
+
+**Die laufende PWA bricht dadurch nicht, und das ist nachgesehen und nicht
+angenommen.** `audio-player.jsx:171` wirft bei jeder Antwort, die nicht `ok`
+ist, und der `catch` zwei Zeilen weiter liest den Text über
+`SpeechSynthesisUtterance` vor, mit gespeicherter Vorlesegeschwindigkeit und
+gewählter Stimme. Ein 401 fällt also auf die Browserstimme zurück statt zu
+schweigen. Nutzer verlieren die Qualität von `tts-1-hd`/`nova`, nicht die
+Funktion. Zwei Nebenwirkungen gehören dazu: jedes Vorlesen macht erst einen
+vergeblichen HTTP-Weg, und der Blob-Zwischenspeicher füllt sich nie, der
+vergebliche Weg fällt also bei **jedem** Abspielen an.
+
+**Nebenbei bestätigt das die Wahl von Schritt 25.** Was die PWA seit heute
+tatsächlich tut, ist die Gerätestimme, und genau die baut `flutter_tts`.
+
+Für den Neubau ändert der Fund nichts, er bestätigt E-15 („Gerät zuerst"): die
+Cloud-Variante läuft laut derselben Entscheidung über Edge Function und Proxy,
+nie über einen Schlüssel im Client. **Falls je ein neuer Schlüssel ausgestellt
+wird, gehört er dorthin und nicht in die PWA.**
+
+## Was heute offen bleibt: dieses Repository ist öffentlich
 
 **Dieses Repository ist öffentlich.** Nachgesehen, nicht angenommen:
 `gh repo view` meldet für `Daigon2/flutter-fact` die Sichtbarkeit `PUBLIC`.
@@ -59,14 +120,32 @@ getroffen.** Steht als E-64 im Register, Stufe 4.
 
 ## Stand
 
-**Zuletzt aktualisiert:** 02.09.2026
+**Zuletzt aktualisiert:** 03.09.2026
+
+**Seit dem 03.09.2026 liegt die Datenbank in diesem Repository, und zwar neu
+gebaut.** Acht Migrationen in `supabase/migrations/` bauen das Schema von null:
+15 Tabellen, 2 Sichten, 8 Funktionen. **Gate 5 ist neu** und wendet in der CI
+alle Migrationen auf ein leeres Postgres an, danach läuft der Linter darüber
+und danach **Gate 5c**, die sechs inhaltlichen Zusicherungen aus
+`supabase/tests/zusicherungen.sql`.
+Lokal geht das nicht, auf dieser Maschine ist kein Docker; Gate 5 ist deshalb
+CI-only. Die Begründung steht in
+`docs/decisions/adr/ADR-010-database-rebuild-in-repository.md`, und die ist
+**`proposed`**: es fehlt die Annahme von Maestro Dairen. Das Paket für ihn
+liegt in `docs/handover/dairen-schema-2026-09-03.md`.
 
 Phase 0 und Phase 1 sind abgeschlossen. Aus Phase 2 sind laut Protokoll die
 Schritte 12 bis 17 und 19 fertig, offen bleiben dort nur noch 18 und 20.
 Phase 3 hat mit Schritt 21 begonnen, Phase 4 mit Schritt 27, Phase 5 mit
 den Schritten 33 bis 37 und 39.
 
-**Fertig sind 26 von 50:** 1 bis 17, dazu 19, 21, 27, 33 bis 37 und 39. Schritt 14 ist
+**Am 03.09.2026 ist Schritt 47 zu Ende gebaut**, mit der Buchseite. Damit sind
+es 34, und der Reiseführer ist bis auf die Trophäen vollständig.
+
+**Am 04.09.2026 ist Schritt 18 gebaut**, der 3D-Avatar, und damit ist Phase 2
+abgeschlossen. Die Karte zeigt zum ersten Mal den eigenen Standort.
+
+**Fertig sind 35 von 50:** 1 bis 17, dazu 19 bis 22, 25, 26, 27, 31, 33 bis 37, 39, 45 und 46. Schritt 14 ist
 am 31.08.2026 dazugekommen, in zwei Teilen. Der
 Zählwiderspruch vom 29.08.2026 ist geklärt: `REBUILD_STATUS.md` führte Schritt
 19 als offen, obwohl `map_top_chrome.dart` mit neun Teildateien und 34 Tests
@@ -80,7 +159,7 @@ fertig. **An der Zahl 22 ändert das nichts**, er war schon vorher so gezählt.
 Wer aufaddiert, zählt also keinen Fortschritt, sondern bekommt eine Zahl, die
 jetzt stimmt.
 
-**Kennzahlen:** 2315 Tests grün, alle vier Gates auf Exit-Code 0 und der Analysator seit dem 02.09.2026 auf **null Meldungen**, mit `--fatal-infos` festgenagelt, dazu die
+**Kennzahlen:** 2890 Tests grün, alle vier Gates auf Exit-Code 0 und der Analysator seit dem 02.09.2026 auf **null Meldungen**, mit `--fatal-infos` festgenagelt, dazu die
 **drei** Drift-Werkzeuge `generate_i18n`, `bake_map_style` und
 `generate_curated_data`, alle mit `--check` auf Exit-Code 0.
 
@@ -168,6 +247,46 @@ siehe „Rechner einrichten".
 ---
 
 ## Als Nächstes
+
+**Am 03.09.2026 ist die Datenbank dazugekommen, und damit hängt der nächste
+Schritt an einer Annahme, nicht an Arbeit.** ADR-010 ist `proposed`. Sechs
+Punkte darin sind entschieden, damit es weitergeht, und brauchen eine zweite
+Meinung; sie stehen mit ihrem jeweiligen Preis in
+`docs/handover/dairen-schema-2026-09-03.md`, Abschnitt 5.
+
+- **Was im Schema fehlt, und zwar bewusst:** Trophäen, Gruppen- und Team-Jagd,
+  Creator-Bildablage. **Die Zusicherungen sind seit dem 03.09.2026 gebaut**,
+  sechs statt vier, und laufen als Gate 5c.
+- **Was der Client nachziehen muss:** aufhören, den Stadtschlüssel abzuleiten,
+  und `facts.city_id` lesen. Und die **eine** `sort_order` aus
+  `fact_categories` übernehmen. Letzteres verschiebt die Kapitelfolge und die
+  römischen Zahlen im Reiseführer, ist also eine sichtbare Änderung und gehört
+  in einen eigenen Schritt.
+- **Offen bei Supabase:** von welchem Branch die GitHub-Integration deployen
+  soll. Standard ist `main`.
+
+**Am 02.09.2026 sind drei Schritte auf einmal frei geworden, und zwar durch
+zwei Sätze.** Janek: „ja 1. passt und dann mach webview gern".
+
+- **`flutter_tts` und `audioplayers` sind aufgenommen, Schritt 25 und 26 sind
+  gebaut.** Der Audio-Modus hat einen Abnehmer, und der Hinweiston kommt bei
+  Nähe. Offen ist aus diesem Bereich nur noch der Tour-Zweig des Beacons, und
+  der gehört zu Phase 6.
+- **`webview_flutter` ist wieder freigegeben, und die 3D-Laufzeit ist
+  entschieden: WebView mit Three.js.** Damit ist **Schritt 18** (Avatar) frei.
+  Der Grund für diese Wahl steht in `REBUILD_STATUS.md`: in `08_Flutter/` ist
+  dort die geografische Verankerung auf der bewegten Karte schon gelöst.
+  Beachten: das Paket war am 31.08.2026 ausdrücklich **aus** der Liste
+  gefallen, weil der Avatar 2D werden sollte. Diese Entscheidung ist am selben
+  Abend aufgehoben worden.
+
+**Der zweite Ballon-Bildsatz stand hier bis zum 03.09.2026 als „unmittelbar
+fällig" und ist am selben Tag gebaut worden.** Der goldene Ballon hat seine
+Farben, den grünen Haken, die Entfärbung des Emojis und den eigenen
+Bodenschatten; `factCollectedState` ist gezeichnet und geprüft. Wer auf der
+Karte steht, sieht jetzt, wo er schon war. Der Eintrag bleibt als Hinweis
+stehen, dass diese Liste altert: er war zwei Stunden nach seiner eigenen
+Fälligkeit erledigt und stand danach noch einen Tag da.
 
 **Am 31.08.2026 hat Janek den ganzen Stapel Produkt-, UX- und Kostenfragen an
 einem Stück beantwortet.** Wortlaut, Folgen und meine zwei Widersprüche stehen
@@ -345,6 +464,528 @@ ist die Reihenfolge danach.
 Neueste zuerst. Ein Eintrag je abgeschlossenem Schritt oder größerem Block, zwei
 bis vier Sätze: was entstanden ist, und was daran überraschend war. Alle Belege
 dazu stehen in `REBUILD_STATUS.md`.
+
+### 04.09.2026, Schritt 18: die Karte zeigt, wo man ist
+
+Ein 3D-Tourist aus Three.js in einem durchsichtigen WebView, geografisch auf
+der Karte verankert, mit Pulsring darunter. Damit ist Phase 2 zu Ende.
+
+**Der erste Fund war die Ausgangslage.** Ich wollte eine 2D-Figur durch eine 3D
+ersetzen und habe nachgesehen: es gab keine. Kein `myLocationEnabled`, kein
+Nutzermarker, und der Tutorial-Anker `userMarker` zeigte seit Tagen auf nichts.
+Der Avatar ist der **erste** eigene Standort auf dieser Karte, nicht der
+zweite.
+
+**Was überraschend war und 88 Tests gekostet hat.** Der Pulsring läuft über
+`AnimationController.repeat()`, und das wird nie fertig. `pumpAndSettle` wartet
+darauf, dass nichts mehr aussteht — ein Ring, der immer läuft, lässt also
+**jeden** Test hängen, der die App aufbaut. 88 Fehlschläge, alle mit
+„pumpAndSettle timed out", keiner mit einem Hinweis auf den Avatar. Behoben mit
+derselben Sperre, die die Ballons für den Akku haben: der Taktgeber läuft nur,
+solange der Marker sichtbar ist.
+
+**Und die Mutation dazu hat zuerst überlebt**, was der eigentliche Lehrsatz
+ist: der naheliegende Test „ohne Ortung läuft nichts" tötet sie nicht, weil die
+geprüfte Zeile ohne Ortung gar nicht läuft. Erst der Weg sichtbar → unsichtbar
+prüft beide Richtungen.
+
+**Und einen Fund hat erst die CI gemacht.** Der Assettest verlangte eine
+Byte-Größe für `tourist-character.js`, lokal 30.893; der Linux-Läufer sah
+29.962. Die Differenz von 931 sind genau die 931 CRLF-Zeilen, die Git beim
+Einchecken auf LF normalisiert. Eine Byte-Größe ist bei einer Textdatei eine
+Aussage über den Checkout. Der zweite Anlauf lag auch daneben, um 46 Zeichen,
+weil `readAsStringSync().length` Zeichen zählt und nicht Bytes. Blindheitsmuster
+29.
+
+**Zwei Architekturregeln haben den Entwurf umgestellt, und beide zu Recht.**
+Der Marker lag zuerst im Feature; Regel 18 lässt einem Feature vom Karten-Host
+nur `map/domain/` sehen, und die Figur liegt wegen Regel 19 in
+`map/presentation/avatar/`. Jetzt liegt der Marker dort und bekommt die
+Koordinate von `app_routes.dart` hereingereicht, genau wie `mapSurface`. Er
+kennt damit keinen Provider für den Standort und kein Feature.
+
+**Nebenbei zwei Zahlen berichtigt.** Die Assets sind 704 KB und nicht 270, wie
+`REBUILD_STATUS.md` behauptete; `three.min.js` allein wiegt 670. Und es ist die
+**letzte** UMD-Fassung, die three.js ausgeliefert hat: r160, deren erste Zeile
+ihre eigene Abkündigung ist.
+
+### 03.09.2026, Gate 5c: das Schema wird jetzt auf Inhalt geprüft
+
+Gate 5 sagte bisher, **dass** die acht Migrationen von null durchlaufen. Das
+ist die halbe Antwort; ein Schema kann fehlerfrei entstehen und trotzdem jedem
+alles zeigen. `supabase/tests/zusicherungen.sql` liest den Katalog der
+entstandenen Datenbank und prüft sechs Sätze, darunter „kein Tisch ohne RLS",
+„keine öffentliche Funktion nimmt eine Nutzerkennung", „jede Sicht läuft als
+Aufrufer" und „wo eine Belohnung hängt, schreibt kein Client". Alle sechs
+liefen im CI durch, gegen ein echtes Postgres.
+
+**Der Einwand aus ADR-010 galt nur für eine der vier**, nämlich die gegen
+doppeltes Gutschreiben: die wäre an einer leeren Datenbank grün, ohne etwas
+geprüft zu haben. Sie legt ihr Testkonto deshalb selbst an und rollt am Ende
+zurück. Die anderen lesen den Katalog, und der ist ohne eine Zeile Nutzdaten
+vollständig. Aus vier Zusicherungen sind dabei sechs geworden.
+
+**Was überraschend war: die Prüfung hätte fast die richtige Funktion
+angeschwärzt.** `pg_proc.proargnames` führt auch die Ausgabe-Parameter, und
+`get_leaderboard` gibt `username` heraus. Der Ausdruck, der nach
+Identitäts-Parametern sucht, traf darin das Wort `user` — die Prüfung hätte
+also genau die Funktion gemeldet, die E-16b behebt. Ein Test, der das Richtige
+anschwärzt, ist schlimmer als keiner: der Nächste hängt eine Ausnahme dran und
+hat damit die Regel entschärft.
+
+**Und ein Widerspruch in der Projektdatei, der vorher niemandem aufgefallen
+ist.** `auto_expose_new_tables` steht in `config.toml` mit dem Kommentar, die
+Voreinstellung `true` mache neue Tabellen in `public` für die API-Rollen
+erreichbar, **ohne** ausdrückliches `grant`. Migration 1 entzieht genau diese
+Rechte, bevor die erste Tabelle existiert. Beides zusammen heißt: das Schema
+meint es ernst, und die Plattform hält sich nicht daran. Jetzt auf `false`, und
+das ist sicher, weil alle 15 Tabellen und beide Sichten ein ausdrückliches
+`grant` haben. **Der Kommentar sagt, `true` sei die Cloud-Voreinstellung** —
+dann ist die gehostete Datenbank großzügiger als diese hier, und der Schalter
+gehört dort genauso gesetzt. Das ist eine Frage an das Backend.
+
+### 03.09.2026, Schritt 47 ist fertig: die Buchseite
+
+Die Kapitelkarte hat ein Ziel. Der Reiseführer hält jetzt vier Zustände in
+einem Reiter, und vier ist die richtige Zahl: der Kopf der Quelldatei zählt
+drei, ihr `view` kennt `library`, `cover`, `chapters` und `reader`. Blättern
+geht über Wischen, über das linke und rechte Seitendrittel und über zwei
+Knöpfe; alle drei rufen dasselbe, nämlich „öffne den Nachbarn".
+
+**Zwei Seitenzahlen sehen wie ein Widerspruch aus und sind keiner.** Die
+Kapitelliste zeigt „S. 7", die Buchseite darunter „1 / 4": die erste ist die
+Seite im Band über alle Kapitel, die zweite die Position im Kapitel. Beide
+stehen so in der Quelle.
+
+**Ein Defekt der Quelle ist dabei behoben.** Die Buchseite gibt den Rohtext aus
+und zeigt damit `[3]` mitten im Fließtext, obwohl sie **keine Quellenliste**
+hat, sondern nur den Link „Mehr erfahren". In der Akte ist die Hochziffer
+richtig, dort steht die Liste darunter; auf der Buchseite verweist sie auf
+nichts. Das Entfernen gab es schon für die Sprachausgabe, als private Funktion;
+es liegt jetzt als `factTextWithoutReferences` in der Domäne, mit einer
+Definition und zwei Verbrauchern. Dasselbe gilt für `isRealProse`.
+
+**Was überraschend war: eine abgeschriebene Konstante, die niemand liest.**
+`libraryReaderSwipeThreshold = 50` stand mit Fundstelle da, und die erste
+Fassung des Wischens entschied über die **Geschwindigkeit** statt über die
+Strecke, las die Konstante also nie. Zwei Schäden: ein langsamer langer Zug
+blätterte nicht, obwohl die Quelle ihn nimmt, und eine Mutation an dieser Zahl
+hätte nichts töten können. Gefunden hat es nicht ein Test, sondern das
+**Vorbereiten** der Mutationsliste. Neues Blindheitsmuster 28, und die Regel
+daraus ist billig: jede Konstante aus dem Grundsatzteil kommt in die
+Mutationsliste.
+
+**Zwei Dinge sind nicht gebaut und liegen beim Eigentümer.** Die Frage-Leiste
+„Frag Claude" (laufende Kosten, ein Geheimnis, ausgehende Nutzerdaten) als
+**E-83**, und dass die Reiterleiste im Lesemodus stehen bleibt, während die
+Quelle sie ausblendet, als **E-82**.
+
+### 03.09.2026, die Datenbank zieht um und wird von null neu gebaut
+
+Acht Migrationen, 1578 Zeilen, und der Umzug aus dem PWA-Monorepo war der
+kleinere Teil daran. Die Absicht war nicht, Befunde zu beheben, sondern Familien
+von Befunden **unmöglich** zu machen: `unique (user_id, kind, ref)` auf dem
+Buchungsjournal erledigt doppeltes Gutschreiben, keine Funktion nimmt eine
+Nutzerkennung als Parameter, und die Default-Privilegien sind entzogen, bevor
+die erste Tabelle existiert.
+
+**Die Hälfte der bekannten Befunde sind keine Fehler in Funktionen, sondern
+fehlende Spalten.** Die Stadt wurde geraten, weil es keine Stadtspalte gab; das
+Kapitel wurde aus einem Präfix abgeleitet, weil es keine Kapitelspalte gab. Fünf
+Befunde verschwinden, indem man zwei Spalten hinzufügt.
+
+**Beim Aufschreiben der zwanzig Fremdschlüssel ist eine Produktfrage
+aufgetaucht, die vorher niemand gestellt hat.** `reward_ledger.ref` ist
+absichtlich kein Fremdschlüssel, also lässt ein gelöschter Fakt seine Buchung
+über 50 Münzen stehen, während die Zeile in `collected_facts` mitgelöscht wird.
+Sammelzahl und Journal sagen danach Verschiedenes. Beim geplanten Löschen aller
+Fakten vor dem Start gleichgültig, im Betrieb nicht.
+
+**Der moderne Weg war der falsche.** Deklarative Schemas (`supabase/schemas/`
+plus `db diff`) sind die aktuelle Supabase-Empfehlung, und sie taugen hier
+nicht: `db diff` zieht RLS-Policies, Grants und Spaltenrechte nicht mit, und
+genau die sind hier die Substanz.
+
+### 03.09.2026, Schritt 47 zur Hälfte: das Inhaltsverzeichnis
+
+Der Reiseführer hat jetzt drei Zustände in einem Reiter: Regal,
+Buchdeckel, Inhaltsverzeichnis. **Schritt 47 ist damit nicht fertig**,
+sondern wie Schritt 49 aufgeteilt; der Lesemodus ist der Rest, und eine
+Kapitelkarte ist deshalb tippbar und ohne Ziel.
+
+**Zwei Unterschiede, die gleich aussehen und keine sind:** ein Kapitel,
+für das die Stadt keine Fakten hat, fehlt ganz; ein Kapitel ohne
+gesammelten Fakt steht da, abgeblendet, mit „noch nicht entdeckt"
+statt seines Namens und ohne Tipp. Das ist das „Lücken-Counter auf
+jeder Ebene" aus dem Kopf der Quelldatei.
+
+**Zwei Zahlen sehen nach Fehlern aus und sind keine.** Die römische Zahl
+zählt über alle sechs Kapitel, nicht über die sichtbaren; eine Stadt mit
+nur Mythos-Fakten zeigt also ein einzelnes „III". Und die
+Seitenzahl läuft über die **gesammelten** Fakten: ein Kapitel ohne
+Gesammeltes verbraucht keine Seite. Beide sind mit einer Mutation
+festgenagelt.
+
+**Nebenbei ist die Kategorietabelle vom Handabschreiben ins Erzeugen
+gewandert.** `libraryCategoryOrder` stand seit Schritt 46 von Hand da und
+wäre bei einer siebten Kategorie stumm veraltet.
+
+### 03.09.2026, elf Kapitel statt sechs, und ein Stolperdraht hat ausgelöst
+
+Der Reiseführer sortierte fünf der zwölf Kartenkategorien still in
+„Historisch": Kulinarik, Persönlichkeiten, Kultur, Dunkel & Kriminell,
+Kirche & Glaube. Ein Fakt über ein Restaurant stand unter Geschichte. Der
+Eigentümer hat am 03.09.2026 entschieden, dass die fünf ihr eigenes Kapitel
+bekommen (E-78).
+
+**Kein Wortlaut war nötig, und beim Fragen sah das anders aus.** Drei der fünf
+Namen stehen zweisprachig in den erzeugten Tabellen, und für Kultur und Dunkel
+& Kriminell liefert die Aliastabelle der Karte beide Sprachen als Paar mit. Wer
+eine Textentscheidung erbittet, sollte vorher nachsehen, was schon dasteht.
+
+**Die Reihenfolge der Prüfungen ist der schwierige Teil**, und alle drei
+heiklen Stellen haben jetzt eine Mutation: `historical figures` muss vor `hist`
+stehen, sonst landet eine Person unter Geschichte; `arch` muss vor `art`
+stehen, weil ein Buchstabe sie trennt; `kulinar` muss vor `kultur` stehen, weil
+sie drei teilen. Der Test nagelt **jeden** der zweiunddreißig Kategorietexte
+einzeln fest, statt Stichproben zu nehmen.
+
+**Die fünf neuen Kapitel stehen hinten und nicht einsortiert.** Die
+Kapitelliste nummeriert römisch nach der Position in der Folge, und wer
+einsortiert, verschiebt jedem bestehenden Nutzer die Nummern seiner Kapitel.
+Angehängt bleibt I bis VI stehen, und es kommt VII bis XI dazu.
+
+**Überraschend war die Nebenwirkung, und sie kam von einem Test aus Schritt
+21.** `fact_category_look_test.dart` trug den Satz „bekommt die PWA die
+Schlüssel nachträglich, fällt dieser Test und die Tabelle darf wachsen". Er
+ist rot geworden, ausgelöst nicht von der PWA, sondern von der eigenen
+Entscheidung: `cat.kult` und `cat.dark` haben jetzt Text. Damit heißt derselbe
+Fakt an drei Stellen dreierlei, und die Akte könnte es richtig zeigen.
+**Nicht mitgeändert**, weil das eine sichtbare Verhaltensänderung in einem
+fertigen Bildschirm ist und als eigener Schritt entschieden gehört. Steht als
+E-81, und ein Test hält die Dreierlei-Benennung sichtbar.
+
+### 03.09.2026, Schritt 46, das Cover, und zwei Städte haben keine Silhouette
+
+Aus dem Regal führt ein Tipp jetzt in den Buchdeckel: Illustration,
+Titelblock, drei Kennzahlen, zurück ins Regal. **33 von 50.** Der Knopf „Alle
+Kapitel" bleibt ohne Ziel, das ist Schritt 47. Regal und Deckel sind zwei
+Zustände **eines** Reiters und keine zweite Route, wie bei `ChallengesPage`.
+
+**Der größte Fund:** `WltCityIllustration` hat drei Zweige, für München, Rom
+und Regensburg. **Passau und Weimar bekommen den allgemeinen Rückfall**,
+obwohl sie eine eigene Palette haben und im Regal stehen. Stand der Quelle,
+kein Versäumnis hier.
+
+**Die Paketfrage ist bewusst nicht gestellt.** Die Vorlage ist SVG, und
+`flutter_svg` ist nicht freigegeben; für vier Zeichnungen aus Rechtecken,
+Kreisen und quadratischen Kurven braucht es keins. **Wo die Frage wieder
+aufkommt, steht im Kopf von `library_illustrations.dart`:** bei einer sechsten
+Stadt mit eigener Silhouette. Eine SVG-Datei je Stadt ist besser zu pflegen als
+ein Painter je Stadt.
+
+**Dazu ein Fund für den Eigentümer, E-78:** fünf Kartenkategorien landen im
+Reiseführer im Kapitel „Historisch", darunter Kulinarik. `walletKatToKey` hat
+sechs Ziele und fällt sonst auf `hist` zurück. Ein Fakt über ein Restaurant
+steht damit unter Geschichte. Nachgebaut wie es ist, weil sechs Kapitel eine
+gestalterische Entscheidung sind; die richtige Antwort ist ein Inhaltsentscheid
+und keine Codeänderung.
+
+**Eine Pflichtmutation hat überlebt**, und zwar an Muster 18: die Zusicherung
+für die 58 Prozent Bildhöhe las auf beiden Seiten dieselbe Konstante. Das
+Muster stand seit Schritt 27 im Katalog und ist trotzdem wieder passiert; es
+trägt jetzt einen zweiten Beleg.
+
+### 03.09.2026, Schritt 45, und der Reiseführer gruppiert nach Luftlinie
+
+Der Wallet-Reiter zeigt statt einer Zeichenkette ein Bücherregal: Kopfkarte,
+Bände je Stadt mit Zähler, Trophäenzeile. **31 von 50 sind damit 32.** Stadt-Band
+und Lesemodus sind Schritt 46 und 47, ein Buchrücken ist deshalb tippbar und
+ohne Ziel, wie die Fakt-Akte in Schritt 21.
+
+**Der Kern ist eine Abweichung, nicht der Nachbau.** `wltCityKey` fragt
+`detectCity(lat, lng)`, und das ist eine Nächster-Nachbar-Suche über zwölf
+Stadtmitten **ohne Entfernungsgrenze**: ein Fakt in Paris landet im Heidelberger
+Band, `f.ort` wird nie erreicht, und die Stadt-Trophäen kommen aus `facts.city`,
+also aus einer anderen Quelle als die Bände. Gruppiert wird deshalb nach
+`FactCity.slug`. **Und das ist wichtiger als es klingt:** damit entsteht keine
+sechste Stadtschlüssel-Variante, und genau das ist die Falle von E-56.
+
+**Vier weitere Funde in derselben Datei**, alle gemessen: dreißig von
+sechsunddreißig Trophäen zeigen ihren rohen i18n-Schlüssel (E-73), die
+Schlagzeile zeigt das Doppelte der gesammelten Fakten, weil eine Menge jede
+Kennung zweimal enthält (E-74), 410 Zeilen sind toter Code, darunter ein
+Buchrücken, der **nicht** der gebaute ist (E-76), und im dunklen Theme ist keine
+einzige Trophäen-Beschriftung lesbar (E-77).
+
+**Überraschend war der eigene Werkzeugkasten.** Der JS-Leser des
+Datengenerators konnte den Objektschlüssel `münchen` nicht lesen, weil
+`_identifier()` nur `[A-Za-z0-9_$]` nahm. Er hat laut abgebrochen und nicht
+geraten, das war richtig. Und der gestrichelte Rahmen des Leerplatzes existierte
+seit Schritt 34 schon einmal, privat in `challenge_setup_view.dart`; er liegt
+jetzt in `core/widgets/dashed_border_painter.dart`, weil eine zweite Abschrift
+genau das Muster wäre, an dem dieses Repository sonst zu suchen anfängt.
+
+### 03.09.2026, der goldene Ballon, und damit sieht man das Sammeln
+
+Nicht Teil der 50 Schritte, aber er schließt die Lücke, die Schritt 22
+aufgemacht hat: die App wusste seit dem Sammel-Speicher, welcher Fakt
+gesammelt ist, und auf der Karte sah man es nicht. Der Auslöser stand seit
+Schritt 16 in `fact_balloon_images.dart` und ist am 02.09.2026 eingetreten.
+
+Die Vorlage war vollständig belegt und musste nicht erfunden werden.
+**Zwei Stellen sind bei der Übersetzung von CSS nach Canvas nicht wörtlich:**
+`saturate(0.62)` am Kopf ist ein `Paint.colorFilter` und keine eigene Ebene,
+weil ein Kreis genau ein Zeichenbefehl ist; beim Emoji geht das nicht, ein
+`TextPainter` malt mehrere, dort ist eine `saveLayer` nötig. Und der grüne
+Haken ist 17 statt 14 Pixel breit, weil CSS mit `box-sizing: content-box`
+rechnet und der weiße Rahmen obendrauf kommt.
+
+**Der Zustand entscheidet über zwei Dinge, und sie müssen zusammenpassen:** das
+Bild über die Stil-Kennung und das Feld `state`, das `factProximityOf` liest,
+um gesammelte Fakten von der Näherungsanimation auszunehmen. Genau so macht es
+die Quelle („gold coins animate via CSS only"). Ein halber Umbau ergäbe einen
+goldenen Ballon, der trotzdem wächst; ein Test hält beide Richtungen zusammen.
+
+### 03.09.2026, Schritt 31 war schon gebaut, Schritt 32 ist gesperrt
+
+Beim Suchen nach dem nächsten freien Schritt nachgemessen. **31 von 50.**
+
+**Die Hinweis-Ökonomie steht vollständig**, mitgekommen mit den Schritten 36
+und 37: `huntHintCosts` hält `[0, 20, 30]`, `unlockHint` addiert den Betrag auf
+die Station statt ihn vom Konto abzuziehen, `solveStop` rechnet
+`max(0, punkte - kosten)`, und der Knopf in der Jagd-Pille hängt daran.
+Fünfter Fall, in dem Kästchen und Wirklichkeit auseinanderliegen.
+
+**Schritt 32 ist an einer Antwort gefallen, die es beim Zuschnitt noch nicht
+gab.** Er besteht in der Quelle aus drei Zeilen, und alle drei bestimmen im
+Client einen gutgeschriebenen Betrag: der Umtauschkurs am Jagdende
+(`Math.floor(score / 8)`), die Münzen nach einem gelösten Rätsel und eine
+negative Gutschrift beim Ausgeben. **Genau das verwirft E-19.** Am 31.08.2026
+stand der Schritt als frei in der Liste; die Antwort kam am selben Abend.
+
+Baubar wird er mit einem serverseitigen Jagdabschluss, der den Umtauschkurs
+kennt und selbst bucht, also mit demselben Buchungsjournal, das J-C für das
+Sammeln verlangt. **Das ist eine Entscheidung und keine Umsetzungsfrage.**
+
+### 03.09.2026, Schritt 26, der Audio-Beacon, und die Hysterese ist der Kern
+
+2593 Tests, vierzehn Mutationen, alle gefallen. **30 von 50.** Wer im
+Fakt-Finder-Modus mit eingeschaltetem Audio-Guide an einem Fakt vorbeikommt,
+hört einen Ton und danach „Alter Peter, 80 Meter, auf 2 Uhr".
+
+**Die Hysterese ist der eigentliche Inhalt und leicht zu übersehen.** Der Ton
+kommt unter 150 Metern, der Merkzustand fällt erst über 200, und dazwischen
+passiert nichts. Wer die zweite Zahl auf die erste zieht, weil zwei Grenzen für
+dieselbe Sache wie ein Versehen aussehen, baut genau das, was sie verhindert:
+wer an der Grenze steht und sich zwei Meter bewegt, bekäme alle fünf Sekunden
+denselben Ton. Dazu die Fünf-Sekunden-Sperre, und die steht **vor** der Suche.
+
+**Die Ansage läuft am Fakt-Vorleser vorbei, und dafür war die Trennung aus
+Schritt 25 da.** Die Quelle schiebt für Ansagen eine Fakt-Attrappe mit leerem
+Titel in ihren Spieler; ihr eigener Kommentar nennt die Folge, „made MiniPlayer
+pop up with an empty title for every beacon". Hier hält `factSpeechProvider`
+den Fakt, der Dienst spricht nur Text, und der Beacon spricht über den Dienst.
+Der Kopfhörer-Knopf in der Akte bekommt vom Hinweiston nichts mit.
+
+**Drei Eigenheiten von `audioplayers`, wieder im Quelltext nachgelesen:** der
+Pfad trägt kein `assets/`, `play` nimmt die Verteilung als Parameter mit, und
+die Bedeutung von `balance` passt **genau** auf die Quelle, hier ist also
+nichts umzurechnen. Das ist der Grund, jede Eigenheit einzeln nachzulesen statt
+von Schritt 25 auf Schritt 26 zu schließen: dort war die Umrechnung der Fund,
+hier wäre sie der Fehler.
+
+**Eine vierte hat einen Testlauf gekostet.** Der Konstruktor von `AudioPlayer`
+greift sofort auf den Plattformkanal zu; `bootstrap_test` wurde daran rot,
+**ohne jede Fehlermeldung**. Der Adapter legt seinen Spieler jetzt erst beim
+ersten Ton an, was auch die bessere Bauform ist: beim Start belegt die App
+keine Audio-Ressourcen für ein Merkmal, das die meisten nie einschalten.
+
+**Gebaut, aber nicht einschaltbar:** die Kopfhörer-Verteilung. Sie hängt am
+Einstellungs-Bildschirm wie die Sprechgeschwindigkeit, jetzt als dritter Punkt
+in E-71. Der Weg ist durchgezogen und geprüft, der Schalter fehlt.
+
+### 02.09.2026, Schritt 25, und die Zahl der Quelle wäre die schnellste Stufe
+
+2539 Tests, vierzehn Mutationen. **29 von 50.** Der Audio-Modus hat nach vier
+Tagen seinen ersten Abnehmer: die Fakt-Akte hat einen Kopfhörer-Knopf, und wer
+den Modus eingeschaltet hat, bekommt den Fakt beim Öffnen vorgelesen.
+
+**Der teuerste Fund steckt im Paket, nicht in der Quelle.** „Normal" ist bei
+`flutter_tts` **0,5** und nicht 1,0: die Doku sagt „0.0 (slowest) to 1.0
+(fastest)", der Android-Teil rechnet `rate * 2.0f` mit dem eigenen Kommentar
+„Android 1.0 is mapped to flutter 0.5", und auf iOS ist der Normalwert von
+`AVSpeechUtterance.rate` ebenfalls 0,5. Die Quelle rechnet umgekehrt, dort ist
+1,0 normal. **Wer die Zahl unbesehen übernimmt, lässt die App in der
+schnellsten Stufe vorlesen.** Der Vertrag trägt deshalb die menschliche
+Einheit, der Adapter rechnet um.
+
+Drei weitere Eigenheiten des Pakets stehen im Kopf von
+`flutter_tts_speech_service.dart`, alle im Quelltext nachgelesen: es gibt kein
+`resume()` (fortgesetzt wird durch ein erneutes `speak`, auf Android nur mit
+**demselben** Text), Anhalten ist auf Android nachgebaut und erst ab SDK 26
+zuverlässig, und `awaitSpeakCompletion` bleibt aus.
+
+**Zwei Defekte der Quelle sind nicht mitgebaut.** Der Vorlesetext enthält dort
+die Zitat-Hochziffern als `[3]`, und die Sprachausgabe macht daraus „Der Turm
+drei wurde". `audio.dialog.body` sagt, für wen der Modus gebaut ist: für
+blinde und sehbehinderte Nutzer, für die der Vortrag der Text ist und nicht
+die Beigabe. Und ein fehlender Titel wird mitgesprochen, wörtlich als
+„undefined". Dazu ein dritter: die Akte vergleicht „läuft dieser Fakt gerade"
+über den **Titel** statt über die Kennung.
+
+**Die iOS-Gestensperre der Quelle wird nicht nachgebaut.** Sie hängt zwei
+globale Lauscher auf, nur um zu wissen, ob sie sprechen darf, weil iOS Safari
+`speechSynthesis.speak()` ohne Nutzergeste verwirft. Das ist eine Regel des
+Browsers; `AVSpeechSynthesizer` und `TextToSpeech` verlangen keine Geste.
+
+**Zwei Mutationen haben überlebt, und beide lagen an blinden Tests von mir.**
+Die zweite ist die lehrreichere und steht als Muster 27 im Blindheitskatalog:
+ein Provider, der mit einem **festen** Wert überschrieben ist, meldet genau
+einmal, und damit kann eine Zusicherung über die zweite Meldung nicht falsch
+werden. Der Test „liest genau einmal vor" blieb grün, als der Vermerk dagegen
+entfernt wurde. Erst ein Override mit einem echten `Future` plus `invalidate`
+stellt den Fall her.
+
+Beim Nachsehen, warum diese Mutation überlebte, fiel noch ein Abonnement-Leck
+auf: `didUpdateWidget` legte bei jedem Wechsel der Kennung ein weiteres
+`listenManual` an, ohne das vorige zu schließen.
+
+**Zwei Umzüge gehören dazu.** Der Audio-Modus ist von
+`settings/presentation/notifiers/` nach `settings/application/` gewandert, weil
+sein erster Verbraucher in einem anderen Feature sitzt und Regel 8 den Import
+aus fremdem `presentation` verbietet. Und `flutter_tts` hat mit **Regel 25**
+ein Heimatverzeichnis bekommen, wie das Karten-, Geo-, Speicher- und
+Sensor-SDK vor ihm.
+
+### 02.09.2026, Schritt 22 war schon fertig, und dafür fehlte das Gedächtnis
+
+2468 Tests, neun Mutationen, alle gefallen. **28 von 50.**
+
+**„Collect-Reveal-Overlay" hatte keinen eigenen Bauteil mehr.** Nachgemessen
+vor dem Zuschnitt: in der Quelle ist das `CollectAnimOverlay`
+(`screen-map.jsx:1157-1200`), also der Münzflug plus `+12 🪙`, und der
+Aufrufer legt danach mit `setTimeout(..., 1400)` das Fakt-Blatt auf. Genau das
+steht seit Schritt 20 als `FactCollectBurst`. Vierter Fall, in dem Kästchen
+und Wirklichkeit auseinanderliegen, nach 19, 15 und 23.
+
+**Dafür fehlten zwei Dinge, und das erste war größer als der Schritt.**
+
+1. **Es gab keinen Speicher für gesammelte Fakten.** Seit Schritt 20 kann man
+   sammeln, und es überlebte den nächsten Start nicht: `MapPage` meldete das
+   Ereignis an die Diagnosesenke, und das war alles. Jetzt gibt es
+   `CollectedFactsStore` als sechsten Speicher am `KeyValueStore`, unter dem
+   Schlüssel `fact_collected` wie in der Quelle. **Münzen bucht dabei weiter
+   nichts**, das bleibt beim Server (E-19), und die Meldung
+   `discovery.collect.unbooked` markiert nur noch diese halbe Naht.
+
+   Eine Entscheidung darin ist die Umkehrung der Regel vom Jagd-Speicher: ein
+   **einzelner** unlesbarer Eintrag verwirft nicht die ganze Sammlung. Bei der
+   Jagd ist die halbe Nutzlast keine Jagd, hier sind die Einträge unabhängig,
+   und wer wegen einer kaputten Zahl zwei Wochen Sammlung verliert, hat den
+   schlechteren Tausch gemacht.
+
+2. **Man sammelt in der Quelle auch ohne jeden Tipp, und davon stand hier
+   nichts.** `scanAutoOpenRef` (`:1471-1489`) läuft bei jeder Ortung und löst
+   innerhalb von 18 Metern von selbst `triggerCollect` aus. **Das verschiebt,
+   was Schritt 20 überhaupt ist:** der Tipp ist nur für die mittlere
+   Entfernung nötig. Gebaut in `fact_auto_collect.dart`, aufgenommen als E-68.
+
+   Drei Angaben stimmen an der Fundstelle nicht: der Kommentar sagt 30 Meter
+   und der Code prüft 18; der Kommentar sagt „pop a fact's full sheet" und der
+   Code **sammelt**, bucht also; und die 20-Meter-Meldung wird gerendert,
+   während `setAutoToast` in der **ganzen PWA nie** aufgerufen wird. Gebaut
+   sind die 18 Meter, die tote Meldung nicht.
+
+**Ein Fund als Nebenwirkung, und er ist die scharfe Fassung von E-06.**
+`onCollectFact` hat keine Prüfung auf „schon gesammelt" (`app.jsx:680-716`).
+Die Liste entdoppelt sich, aber `Storage.addCoins(50)` und
+`Api.addCoins(userId, 50)` laufen bei **jedem** Aufruf, und ein gesammelter
+Fakt lässt sich beliebig oft antippen. **50 Münzen je Tipp, lokal und auf dem
+Server.** Steht als E-69, Stufe 3. Der Neubau ist davon durch Bauweise frei.
+
+**Und ein Muster für den Blindheitskatalog, Nummer 26, das mich fast erwischt
+hat.** Das automatische Sammeln machte drei bestehende Tests derselben Datei
+kaputt, zwei davon sichtbar rot. Der dritte blieb **grün und verlor dabei
+seine Aussage**: er prüfte, dass die Entfernung aus der Punktkoordinate kommt
+und nicht aus der Fingerstelle, mit einem Fakt in 10 Metern. Den sammelte die
+Ortung ab jetzt ohnehin ein, und damit wäre er auch bei einem falschen
+Empfänger grün gewesen. Eine grüne Suite sagt nach so einer Änderung nur, dass
+nichts bricht.
+
+**Was mich am meisten gekostet hat, war mein eigenes Mutations-Skript.** Es
+setzte jede Mutation mit `git checkout -- <datei>` zurück. Für die **neuen**
+Dateien tut das gar nichts (unverfolgt), und für die eine verfolgte setzt es
+auf **HEAD** zurück, also auf den Stand vor dieser Arbeit: es hat mitten im
+Durchgang meine Änderungen an `fact_collect_overlay.dart` verworfen. Die drei
+folgenden Mutationen „fielen" danach, weil das ganze Merkmal weg war, und nicht
+weil ein Test sie fing. Wiederhergestellt, mit Sicherungskopien statt
+`git checkout` wiederholt, und danach fielen alle neun einzeln und jede auf
+ihren eigenen Test. **Regel daraus: eine Mutationsschleife sichert per
+Dateikopie, nie über die Versionsverwaltung.**
+
+### 02.09.2026, Schritt 20, und der Kern-Griff der App hatte keinen Empfänger
+
+2315 → 2400 Tests. Ein Tipp auf einen einzelnen Fakt-Ballon tut jetzt etwas:
+innerhalb von 150 Metern sammeln, sonst nur die Vorschau, und **ohne Ortung nie
+die Detailseite**. Das ist die Vor-Ort-Mechanik der App, in der Quelle mit
+einem `FIX (Daniel + Janek)`-Kommentar versehen, der einen früheren Schlupf
+nennt, über den ein Nutzer in Italien einen Münchner Fakt vollständig lesen
+konnte.
+
+Fünf Pflichtmutationen, alle gefallen. Danach zwei eigene Gegenproben auf genau
+die zwei Funde, die **nicht** im Auftrag standen; die erste fiel, die zweite
+überlebte.
+
+**Der Fund, ohne den der ganze Schritt wirkungslos gewesen wäre**, stand nicht
+in meinem Auftrag. Fakten innerhalb von 150 Metern nimmt `map_page.dart` aus
+der nativen Ebene heraus und zeichnet sie als Flutter-Widgets, und die lagen
+komplett in einem `IgnorePointer`. `MapHost.pointTaps` meldet sie also **nie**,
+und das sind genau die Fakten, bei denen gesammelt wird. Mit nur dem
+beauftragten Empfänger hätte der Sammelweg ausschliesslich unterhalb der
+Gruppierungsgrenze funktioniert. Gemeldet, gebaut, und ein Test heisst jetzt
+„der Tipp auf einen lebenden Ballon sammelt, obwohl der Punkt nicht mehr nativ
+liegt".
+
+**Eine Mutation hat überlebt, und die Lücke war eine Frage der Reihenfolge.**
+Das Widget hält die Ortung mit `listenManual(..., fireImmediately: true)`, und
+der Kommentar daran nennt den Grund: nach einem Tabwechsel entsteht das Widget
+neu, während längst eine Ortung vorliegt. Ohne die Flagge bliebe sie ungelesen,
+die Regel entschiede „ohne Ortung", und es gäbe **nie** ein Sammeln. Die Flagge
+zu entfernen brach trotzdem keinen Test: **alle Tests der Datei ordnen erst das
+Widget und dann die Ortung an**, und in dieser Richtung feuert der Hörer
+ohnehin. Der neue Test dreht die Reihenfolge um. Muster 25, nur andersherum:
+nicht die Zusicherung war zu schwach, sondern der Aufbau prüfte den Fall nie.
+
+### Meine Auftragsprämisse war falsch, und sie betrifft eine Migration
+
+Ich hatte geschrieben, der Server buche beim Sammeln 10 Coins. **Es sind drei
+Zahlen an drei Stellen**, alle am 02.09.2026 nachgemessen:
+
+* `app.jsx:712-714` bucht im **Solo-Sammelweg 50**, client-seitig. Das ist der
+  Weg, der heute läuft.
+* `collect_fact_validated` bucht **10** und hat in der **ganzen Referenz keinen
+  einzigen Aufrufer**. Toter Code.
+* Die Animation zeigt **12**.
+
+**Folge für Migration 3a, und die gehört gelesen, bevor sie läuft:** sie
+schliesst den direkten Insert und zwingt damit auf `collect_fact_validated`.
+Sobald die PWA dorthin umgestellt wird, **fällt die Belohnung von 50 auf 10**,
+ohne dass es jemand entschieden hat. Eine Balance-Änderung, versteckt in einer
+Sicherheitsmigration. Sie blockiert die Migration nicht, weil bis zur
+Umstellung dort ohnehin niemand sammelt, muss aber vor dem PWA-Release
+entschieden sein. Steht als Warnblock im Kopf von
+`03-e23-collected-facts.sql`.
+
+**Und eine vierte Fundstelle für die 150, die einzige serverseitige:**
+`collect_fact_validated` prüft `> 150`, nimmt genau 150,0 also an. Der Server
+ist einschliessend, der Neubau ausschliessend; die Richtung ist die harmlose.
+Nebenfund zur Prüfbarkeit: genau 150,0 Meter sind über Koordinaten gar nicht
+erreichbar, per Bisektion gemessen. `fact_proximity_test.dart` hatte dieselbe
+Beobachtung und daraus geschlossen, den Rand **nicht** zu prüfen. Schritt 20
+zieht den Vergleich als eigenes Prädikat heraus, erst damit ist E-67 prüfbar.
+Der blinde Fleck in `fact_proximity_test.dart` bleibt.
+
 
 ### 02.09.2026, Englisch ist jetzt Englisch, und E-16 hat eine Migration
 

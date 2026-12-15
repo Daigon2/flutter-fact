@@ -16,21 +16,31 @@ import 'package:fact_app/features/challenges/data/key_value_active_hunt_store.da
 import 'package:fact_app/features/challenges/domain/active_hunt_store.dart';
 import 'package:fact_app/features/challenges/domain/entities/active_hunt.dart';
 import 'package:fact_app/features/challenges/domain/value_objects/hunt_duration.dart';
+import 'package:fact_app/features/facts/application/collected_facts_providers.dart';
 import 'package:fact_app/features/facts/application/fact_providers.dart';
+import 'package:fact_app/features/facts/data/key_value_collected_facts_store.dart';
+import 'package:fact_app/features/facts/domain/collected_facts_store.dart';
 import 'package:fact_app/features/facts/domain/repositories/fact_repository.dart';
+import 'package:fact_app/features/facts/domain/value_objects/fact_id.dart';
 import 'package:fact_app/features/identity/data/key_value_first_launch_store.dart';
 import 'package:fact_app/features/identity/domain/first_launch_store.dart';
 import 'package:fact_app/features/identity/domain/repositories/auth_repository.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/auth_providers.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/first_launch_providers.dart';
+import 'package:fact_app/features/settings/application/audio_mode_providers.dart';
 import 'package:fact_app/features/settings/data/key_value_audio_mode_store.dart';
 import 'package:fact_app/features/settings/data/key_value_language_preference_store.dart';
 import 'package:fact_app/features/settings/domain/audio_mode_store.dart';
-import 'package:fact_app/features/settings/presentation/notifiers/audio_mode_providers.dart';
+import 'package:fact_app/services/audio/audioplayers_tone_service.dart';
+import 'package:fact_app/services/audio/tone_providers.dart';
+import 'package:fact_app/services/audio/tone_service.dart';
 import 'package:fact_app/services/diagnostics/console_diagnostic_sink.dart';
 import 'package:fact_app/services/location/geolocator_location_service.dart';
 import 'package:fact_app/services/location/location_providers.dart';
 import 'package:fact_app/services/location/location_service.dart';
+import 'package:fact_app/services/speech/flutter_tts_speech_service.dart';
+import 'package:fact_app/services/speech/speech_providers.dart';
+import 'package:fact_app/services/speech/speech_service.dart';
 import 'package:fact_app/services/supabase/supabase_config.dart';
 import 'package:fact_app/services/supabase/supabase_providers.dart';
 import 'package:flutter/widgets.dart';
@@ -58,6 +68,17 @@ ProviderScope _scope({
 /// kein Log, ein Bildschirm, der einfach "Fehler beim Anmelden" sagt. Fehlt der
 /// Override in `bootstrap.dart`, fällt genau das erst auf einem Gerät auf.
 void main() {
+  // **Der Sprachdienst baut im Konstruktor einen Methodenkanal-Handler**,
+  // und der verlangt eine initialisierte Bindung. Ohne diese Zeile
+  // scheitert allein der Test, der ihn liest, mit "Cannot set the method
+  // call handler before the binary messenger has been initialized".
+  //
+  // **Im Betrieb entsteht das Problem nicht**, und zwar aus zwei Gründen:
+  // `bootstrap()` ruft `WidgetsFlutterBinding.ensureInitialized()` als erste
+  // Zeile, und der Provider ist faul, der Adapter entsteht also erst beim
+  // ersten Lesen und damit lange danach.
+  TestWidgetsFlutterBinding.ensureInitialized();
+
   group('productionProviderScope', () {
     test('bindet authRepositoryProvider an die Supabase-Umsetzung', () {
       // Nachgewiesen über die Wirkung statt über die Identität des
@@ -328,8 +349,103 @@ void main() {
       expect(container.read(activeHuntStoreProvider).readActiveHunt(), hunt);
     });
 
-    test('ohne die Overrides bleiben alle fünf Speicher flüchtig', () {
-      // Die Gegenprobe zu den fünf Tests darüber, in einem. Ohne sie könnten
+    test('bindet toneServiceProvider an die Tonwiedergabe', () {
+      // Ohne diesen Override bleibt der Audio-Beacon stumm und spricht nur.
+      final container = ProviderContainer(overrides: _scope().overrides);
+      addTearDown(container.dispose);
+
+      expect(
+        container.read(toneServiceProvider),
+        isA<AudioplayersToneService>(),
+      );
+    });
+
+    test('ohne den Override bleibt die Tonwiedergabe still', () {
+      final container = ProviderContainer();
+      addTearDown(container.dispose);
+
+      expect(container.read(toneServiceProvider), same(unavailableToneService));
+    });
+
+    test('bindet speechServiceProvider an die Sprachausgabe des Geräts', () {
+      // Ohne diesen Override ist der Audio-Modus wieder ein Schalter ohne
+      // Wirkung: `unavailableSpeechService` schweigt, ohne Fehler und ohne
+      // Meldung. Geprüft wird der Typ und nicht die Wirkung, denn sprechen
+      // kann er hier nicht: `flutter test` hat keinen Plattformkanal.
+      final container = ProviderContainer(overrides: _scope().overrides);
+      addTearDown(container.dispose);
+
+      expect(
+        container.read(speechServiceProvider),
+        isA<FlutterTtsSpeechService>(),
+      );
+    });
+
+    test('ohne den Override schweigt die Sprachausgabe', () {
+      // Die Gegenprobe. Ohne sie könnte der Test darüber auch grün sein, wenn
+      // der Standard selbst schon der Geräte-Adapter wäre, und dann fiele
+      // jeder Widget-Test über eine `MissingPluginException`.
+      final container = ProviderContainer();
+      addTearDown(container.dispose);
+
+      expect(
+        container.read(speechServiceProvider),
+        same(unavailableSpeechService),
+      );
+    });
+
+    test('bindet collectedFactsStoreProvider an den übergebenen Speicher', () {
+      // Der zweite echte Schaden neben der Jagd: ohne diesen Override ist die
+      // Sammlung nach einem Neustart weg, und das trifft die Kernhandlung der
+      // App. Man geht hin, sammelt, und am nächsten Tag war man nie dort.
+      final container = ProviderContainer(
+        overrides: _scope(
+          preferences: InMemoryKeyValueStore(<String, Object>{
+            KeyValueCollectedFactsStore.storageKey: '[7,3]',
+          }),
+        ).overrides,
+      );
+      addTearDown(container.dispose);
+
+      expect(
+        container.read(collectedFactsStoreProvider).readCollectedFacts(),
+        const <FactId>[FactId(7), FactId(3)],
+      );
+    });
+
+    test('der Sammel-Speicher meldet an die überschriebene Senke', () {
+      // Der zweite von zwei Einträgen mit `overrideWith` statt
+      // `overrideWithValue`, aus demselben Grund wie der Jagd-Speicher: er
+      // liest die Diagnosesenke. Ohne `ref.watch` bekäme er eine zweite,
+      // selbst gebaute, und ein verworfener Eintrag wäre auf dem Gerät nicht
+      // zu sehen.
+      final container = ProviderContainer(
+        overrides: _scope(
+          preferences: InMemoryKeyValueStore(<String, Object>{
+            KeyValueCollectedFactsStore.storageKey: 'kein json',
+          }),
+        ).overrides,
+      );
+      addTearDown(container.dispose);
+      final lines = <String?>[];
+
+      final List<FactId> restored = runZoned(
+        () => container.read(collectedFactsStoreProvider).readCollectedFacts(),
+        zoneSpecification: ZoneSpecification(
+          print: (Zone self, ZoneDelegate parent, Zone zone, String line) =>
+              lines.add(line),
+        ),
+      );
+
+      expect(restored, isEmpty);
+      final String expected =
+          'FACT-DIAG ${KeyValueCollectedFactsStore.discardedEventName} '
+          '${KeyValueCollectedFactsStore.discardedCountField}=1';
+      expect(lines, <String>[expected]);
+    });
+
+    test('ohne die Overrides bleiben alle sechs Speicher flüchtig', () {
+      // Die Gegenprobe zu den sechs Tests darüber, in einem. Ohne sie könnten
       // sie auch grün sein, wenn die Standards selbst schon persistierten.
       final container = ProviderContainer();
       addTearDown(container.dispose);
@@ -350,6 +466,10 @@ void main() {
       expect(
         container.read(activeHuntStoreProvider),
         isA<InMemoryActiveHuntStore>(),
+      );
+      expect(
+        container.read(collectedFactsStoreProvider),
+        isA<InMemoryCollectedFactsStore>(),
       );
     });
 

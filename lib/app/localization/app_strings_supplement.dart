@@ -137,6 +137,28 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     // bei `fact.fileNumber`; übernommen ist genau dieser Wortlaut.
     'fact.sourceMissing': 'Quelle fehlt',
 
+    // Die Entfernungszeile der Mini-Vorschau **ohne Ortung**,
+    // `screen-map.jsx:3856-3858`:
+    // `lang === 'en' ? '🔒 Location unknown — too far' : '🔒 Standort
+    // unbekannt — zu weit weg'`. Ein Ternär im JSX, kein `t()`-Aufruf, also
+    // kein Schlüssel in der PWA.
+    //
+    // **Beide Sprachen stehen wörtlich in der Quelle**, wie bei
+    // `fact.sourceMissing` und anders als bei `fact.fileNumber`. Hier ist
+    // also nichts erfunden und nichts entschieden, nur abgeschrieben.
+    //
+    // **Ausdrücklich nicht der E-28-Fall.** Dort zeigt die PWA dem Nutzer den
+    // nackten Schlüsselnamen, weil der Schlüssel fehlt; hier zeigt sie
+    // fertigen Text und führt ihn bloß nicht als Schlüssel. Der Unterschied
+    // entscheidet, ob ein Eintrag hierher darf, siehe den Kopf dieser Datei.
+    //
+    // Das Schlosszeichen gehört zum Text und nicht zum Widget, weil es in
+    // der Quelle in derselben Zeichenkette steht wie das Wort. Der
+    // Gedankenstrich bleibt, wie bei `puzzle.photoCaption`: die Schreibregel
+    // gegen Gedankenstriche gilt für selbst formulierten Text, nicht für eine
+    // Abschrift.
+    'map.teaser.locationUnknown': '🔒 Standort unbekannt — zu weit weg',
+
     // ── Rätsel-Sheet, `puzzle-sheet.jsx` ───────────────────────────────
     //
     // Vier sichtbare Texte, keiner davon mit Schlüssel in der PWA. Alle
@@ -516,6 +538,67 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'challenge.huntResult.timePlaceholder': '—',
 
     'challenge.huntResult.close': 'Fertig',
+
+    // Die Vorlesehilfe eines Buchrückens im Reiseführer,
+    // `screen-wallet.jsx:968`:
+    // `aria-label={`${cityObj.name} öffnen, ${collected} von ${total}`}`.
+    //
+    // **Ein hartcodierter deutscher Satz für Screenreader**, ohne `t()` und
+    // damit ohne Schlüssel. Er trifft genau die Nutzer, die ihn am wenigsten
+    // umgehen können: wer die Seite auf Englisch liest und einen Screenreader
+    // benutzt, hört Deutsch. Nach E-61 ist das ein Defekt und keine Parität,
+    // deshalb steht der englische Wert übersetzt in der anderen Karte.
+    //
+    // Sichtbar ist auf dem Rücken selbst nur `3/12`. Diese Zeile ist die
+    // einzige Stelle, an der die Zahlen als Satz vorkommen, und sie steht
+    // deshalb in der Ergänzung und nicht bei der Zählerplatte.
+    'wallet.shelfVolumeLabel': '{city} öffnen, {collected} von {total}',
+
+    // Das Abzeichen oben auf dem Stadt-Cover,
+    // `screen-wallet.jsx:531`: der Text `FACT Reiseführer` steht
+    // dort **hartcodiert im JSX**, ohne `t()` und ohne
+    // Schlüssel. Nach E-61 ist das ein Defekt und keine
+    // Parität, deshalb steht der englische Wert übersetzt in der
+    // anderen Karte.
+    'wallet.coverBrand': 'FACT Reiseführer',
+
+    // Der Platzhalter der Kachel „seit" auf dem Cover,
+    // `screen-wallet.jsx:551`:
+    // `firstFoundTs ? wltFormatDateShort(firstFoundTs) : '—'`.
+    // **Er steht heute immer da**, weil es keinen Leseverlauf mit
+    // Zeitstempeln gibt; `CollectedFactsStore` speichert
+    // Kennungen in Sammelreihenfolge, ohne Zeit. Die Quelle zeigt
+    // an dieser Stelle dasselbe Zeichen, wenn ihr Verlauf leer
+    // ist, das ist also kein Platzhalter für fehlenden Code.
+    // Eigener Schlüssel und nicht der aus `challenge.huntPause.`:
+    // dieser steht für ein fehlendes Datum und nicht für eine
+    // fehlende Dauer, und ein Test soll das benennen können.
+    'wallet.statSincePlaceholder': '—',
+
+    // Der dritte Chip im Kopf der Kapitelliste,
+    // `screen-wallet.jsx:780`:
+    // `~{total} {lang === 'de' ? 'gesamt' : 'total'}`. Ein Ternär im
+    // JSX, also kein `t()`-Aufruf und kein Schlüssel; **beide Sprachen
+    // stehen aber wörtlich in der Quelle**, wie bei
+    // `fact.sourceMissing`, und genau die sind übernommen.
+    //
+    // Die Tilde ist mit übernommen. Sie sagt „etwa“, obwohl die
+    // Zahl exakt ist: `total` ist `cityFacts.length`. Eine Eigenart der
+    // Quelle und keine Ungenauigkeit von uns.
+    'wallet.chaptersTotal': '~{total} gesamt',
+
+    // Die Namen der zwei Kapitel, die der Eigentümer am 03.09.2026
+    // dazubestellt hat (E-78) und für die das Wörterbuch der PWA keinen
+    // Schlüssel führt. Es gibt dreizehn `cat.*`-Schlüssel, und `cat.kult`
+    // und `cat.dark` sind nicht darunter.
+    //
+    // **Beide Wortlaute sind abgeschrieben und nicht erfunden.** Die
+    // Aliastabelle der Karte (`screen-map.jsx:211-256`) führt für diese
+    // zwei Kategorien je ein deutsches und ein englisches Paar:
+    // `Kunst & Kultur` neben `Art & Culture`, `Dunkel & Kriminell` neben
+    // `Dark & Criminal`. Genau die stehen hier.
+    'cat.kult': 'Kunst & Kultur',
+    'cat.dark': 'Dunkel & Kriminell',
   },
   AppLanguage.en: <String, String>{
     // Siehe den deutschen Eintrag: dieser Schlüssel trägt als einziger einen
@@ -535,6 +618,8 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     // Test und ist dort je einzeln begründet.
     'fact.fileNumber': 'File #{nr}',
     'fact.sourceMissing': 'Source missing',
+    // Wörtlich aus der Quelle, `screen-map.jsx:3857`. Siehe die DE-Karte.
+    'map.teaser.locationUnknown': '🔒 Location unknown — too far',
     // Derselbe deutsche Wert wie in der DE-Karte: der Ternär in
     // `puzzle-sheet.jsx:150` schreibt in beiden Zweigen „Station".
     'puzzle.stationCounter': 'Station {station}',
@@ -658,6 +743,12 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'challenge.huntResult.timeLine': 'Time: {time}',
     'challenge.huntResult.timePlaceholder': '—',
     'challenge.huntResult.close': 'Done',
+    'wallet.shelfVolumeLabel': 'Open {city}, {collected} of {total}',
+    'wallet.coverBrand': 'FACT Travel Guide',
+    'wallet.statSincePlaceholder': '—',
+    'wallet.chaptersTotal': '~{total} total',
+    'cat.kult': 'Art & Culture',
+    'cat.dark': 'Dark & Criminal',
   },
 };
 

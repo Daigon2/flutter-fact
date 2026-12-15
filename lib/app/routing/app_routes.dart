@@ -57,6 +57,7 @@ import 'package:fact_app/features/identity/presentation/pages/splash_page.dart';
 import 'package:fact_app/features/profile/presentation/pages/profile_page.dart';
 import 'package:fact_app/features/settings/presentation/widgets/audio_activation_dialog.dart';
 import 'package:fact_app/map/domain/map_position.dart';
+import 'package:fact_app/map/presentation/avatar/user_marker_overlay.dart';
 import 'package:fact_app/map/presentation/map_surface.dart';
 import 'package:fact_app/services/location/device_position.dart';
 import 'package:flutter/widgets.dart';
@@ -176,6 +177,16 @@ class MapRoute extends GoRouteData with $MapRoute {
           // besteht. Ein Feature, das diese Zeile bei sich nachbaut, bricht
           // den Architektur-Check.
           mapSurface: MapSurface(initialCamera: MapPage.placeholderCamera),
+          // Schritt 18, und derselbe Kompositions-Grund wie eine Zeile
+          // darüber: die Figur liegt wegen Regel 19 in
+          // `map/presentation/avatar/`, und Regel 18 lässt `discovery` von
+          // dort nur `map/domain/` sehen. Die Ortung, die schon für
+          // `HuntPill` gelesen wird, geht hier ein zweites Mal hinein.
+          userMarker: UserMarkerOverlay(
+            position: fix == null
+                ? null
+                : MapPosition(latitude: fix.latitude, longitude: fix.longitude),
+          ),
           // Derselbe Kompositions-Grund wie bei `mapSurface`, nur für Regel 8
           // statt Regel 18: `challenges/presentation` ist für `discovery`
           // unerreichbar. `HuntPill` bekommt die Nutzerposition hier
@@ -203,12 +214,19 @@ class MapRoute extends GoRouteData with $MapRoute {
 /// genau dieses Loch geoeffnet hat (Italien-User bekam Muenchen-Fakt voll
 /// angezeigt)."
 ///
-/// Ein Ballon-Tipp führt deshalb **nicht** hierher: innerhalb von 150 Metern
-/// löst er das Sammeln aus, außerhalb zeigt er nur eine Mini-Kachel
-/// (`:2129-2145`). Der Weg in die Akte führt über das Sammeln, und das ist
-/// Schritt 20. Wer hier oder anderswo eine Navigation auf diese Route legt,
-/// muss die Näherungsbedingung mitbringen; ohne sie ist die Vor-Ort-Mechanik
-/// der ganzen App umgangen.
+/// Ein Ballon-Tipp führt deshalb **nicht** unmittelbar hierher: innerhalb von
+/// 150 Metern löst er das Sammeln aus, außerhalb zeigt er nur eine
+/// Mini-Kachel (`:2129-2145`). Der Weg in die Akte führt über das Sammeln.
+///
+/// **Seit Schritt 20 gibt es genau einen Einstieg, und er trägt die
+/// Bedingung.** `_MapPageState._onOpenFact` in
+/// `features/discovery/presentation/pages/map_page.dart` navigiert hierher,
+/// und zwar 1400 Millisekunden nach einem Tipp, der `decideFactTap` passiert
+/// hat: also nur mit Ortung und nur innerhalb des Sammelradius. Der Test
+/// „genau ein Einstieg im Bestand, und er liegt hinter der
+/// Näherungsbedingung" in `test/app/routing/app_routes_test.dart` nagelt
+/// beides fest. Wer einen **zweiten** legt, muss die Bedingung mitbringen;
+/// ohne sie ist die Vor-Ort-Mechanik der ganzen App umgangen.
 ///
 /// ## Warum unterhalb von `/map` und nicht daneben
 ///

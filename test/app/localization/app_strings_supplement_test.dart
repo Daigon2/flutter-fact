@@ -35,7 +35,7 @@ void main() {
       }
     });
 
-    test('die Ergänzung trägt genau die fünfundsechzig belegten Schlüssel', () {
+    test('die Ergänzung trägt genau die zweiundsiebzig belegten Schlüssel', () {
       // Wächst diese Menge, gehört jeder neue Eintrag zu einem Text, den die
       // PWA sichtbar anzeigt, ohne ihn als Schlüssel zu führen. Alles andere
       // gehört in die Quelle. Die beiden Meta-Zeilen kamen am 28.08.2026 mit
@@ -56,6 +56,19 @@ void main() {
       // Schritt 37 dazu, `screen-map.jsx:1036-1130`. Die zweiundzwanzig
       // `challenge.huntPause.`- und `challenge.huntResult.`-Schlüssel kamen
       // mit Schritt 39 dazu, `screen-challenge.jsx:2797-2980`.
+      // **`wallet.shelfVolumeLabel` kam am 03.09.2026 mit Schritt 45 dazu**,
+      // `screen-wallet.jsx:968`. Die Vorlesehilfe eines Buchrückens steht
+      // dort als hartcodierter deutscher Satz im `aria-label`, ohne `t()`,
+      // und trifft damit genau die Nutzer, die sie am wenigsten umgehen
+      // können. Der englische Wert ist deshalb nach E-61 übersetzt.
+      // Mit dem Cover kamen am selben Tag `wallet.coverBrand`
+      // (`screen-wallet.jsx:531`, ein hartcodiertes „FACT
+      // Reiseführer") und `wallet.statSincePlaceholder`
+      // (`:551`) dazu. `wallet.chaptersTotal` kam mit der
+      // Kapitelliste (`:780`), und dort stehen **beide** Sprachen
+      // wörtlich in der Quelle. `cat.kult` und `cat.dark` kamen mit
+      // den elf Kapiteln aus E-78 dazu; beide Wortlaute stehen als
+      // Sprachpaar in der Aliastabelle der Karte.
       //
       // **`audio.dialog.volumeHint` kam am 02.09.2026 dazu und ist von allen
       // anderen verschieden** (E-28, `screen-auth.jsx:251`). Alle übrigen
@@ -80,6 +93,11 @@ void main() {
       // englisch hergeleiteten `challenge.hotspot.`-Werte aus E-46 warten
       // weiterhin auf Freigabe; diese Zählprobe prüft ohnehin nur den
       // Bestand und keine Werte.
+      //
+      // **`map.teaser.locationUnknown` kam am 02.09.2026 mit Schritt 20 dazu**,
+      // `screen-map.jsx:3856-3858`. Er gehört zur ersten Gruppe und nicht zu
+      // `audio.dialog.volumeHint`: beide Sprachen stehen wörtlich in der
+      // Quelle, sie führt den Text nur nicht als Schlüssel.
       expect(supplementTextsFor(AppLanguage.de).keys.toSet(), {
         'audio.dialog.volumeHint',
         'tour.stepCounter',
@@ -87,6 +105,7 @@ void main() {
         'tour.step9.meta',
         'fact.fileNumber',
         'fact.sourceMissing',
+        'map.teaser.locationUnknown',
         'puzzle.stationCounter',
         'puzzle.riddleCounter',
         'puzzle.taskLabel',
@@ -146,6 +165,12 @@ void main() {
         'challenge.huntResult.timeLine',
         'challenge.huntResult.timePlaceholder',
         'challenge.huntResult.close',
+        'wallet.shelfVolumeLabel',
+        'wallet.coverBrand',
+        'wallet.statSincePlaceholder',
+        'wallet.chaptersTotal',
+        'cat.kult',
+        'cat.dark',
       });
     });
 
@@ -180,6 +205,7 @@ void main() {
         'challenge.huntPill.missingTitle': 'ein Gedankenstrich, sprachfrei',
         'challenge.huntResult.timePlaceholder':
             'ein Gedankenstrich, sprachfrei',
+        'wallet.statSincePlaceholder': 'ein Gedankenstrich, sprachfrei',
         'tour.step1.meta': 'eine Namensnennung, Goethe heißt in beiden so',
       };
 
