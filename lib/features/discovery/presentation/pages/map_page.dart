@@ -1281,26 +1281,18 @@ class _MapPageState extends ConsumerState<MapPage> {
         // die Maße der schwebenden Tab-Leiste nicht, und beide sind
         // unabhängig voneinander gegen die sichere Fläche bemessen.
         //
-        // **Eine gemessene Abweichung in der Malreihenfolge, und sie ist
-        // bewusst offen gelassen.** Die Quelle staffelt: Ballons im
+        // **Eine gemessene Abweichung in der Malreihenfolge, seit P27c ohne
+        // sichtbare Folge.** Die Quelle staffelt: Ballons im
         // Kartencontainer auf `zIndex:0` (`:3086`), Jagd-Pille auf 50
         // (`:1074`), Mini-Vorschau auf 60 (`:3845`), Münzflug auf 70
-        // (`:1183`). Hier liegt die Pille **über** Vorschau und Münzflug,
+        // (`:1183`). Hier liegt die Pille **über** Karte und Münzflug,
         // weil `FactCollectOverlay` beide zusammen mit den Ballons trägt und
-        // die Ballons unten bleiben müssen. Sichtbar wird der Unterschied nur,
-        // wenn eine Jagd läuft **und** der Nutzer einen fernen Ballon
-        // antippt: die Karte zum Ballon sitzt seit P27b auf derselben Höhe
-        // wie die Pille (unten 94, `FactTeaserCard.bottomOffsetFor`), und
-        // die Pille verdeckt sie. Die Quelle zeigt diese Karte während einer
-        // Jagd gar nicht (`!activeHunt`, `screen-map.jsx:5924`); das gehört
-        // zu P27c, wenn die Karte ständig steht.
-        //
-        // Jede der drei Auflösungen kostet mehr, als sie hier einbringt: ein
-        // dritter Registry-Zwischenspeicher für den Ballon-Tipp, ein
-        // `GlobalKey` auf einen öffentlichen `State`, oder ein Widget-Schlitz
-        // in `FactCollectOverlay`, dessen einziger Zweck die Malreihenfolge
-        // wäre. Die Behebung ist später ein Parameter; solange steht sie
-        // hier, gemessen, statt unbemerkt zu sein.
+        // die Ballons unten bleiben müssen. Die Karte zum Ballon sitzt auf
+        // derselben Höhe wie die Pille (unten 94,
+        // `FactTeaserCard.bottomOffsetFor`), aber seit P27c zeigt
+        // `FactCollectOverlay` sie während einer Jagd gar nicht, wie die
+        // Quelle (`!activeHunt`, `screen-map.jsx:5924`). Übrig bleibt der
+        // Münzflug unter der Pille, wenn während einer Jagd gesammelt wird.
         if (widget.huntOverlay != null)
           Positioned(
             left: 12,

@@ -400,16 +400,46 @@ MapCameraOneShot groupExpandIntent({
 /// Kamera, wo sie ist.
 const double wayOverviewMinDistanceMeters = 250;
 
-/// Ob „Weg zeigen“ bei [distanceInMeters] die Kamera in die Übersicht fährt.
+/// Ob „Weg zeigen“ bei [distanceInMeters] die Kamera in die Übersicht fahren
+/// **darf**.
 ///
-/// **Nur die Entfernung, nicht die zweite Bedingung der Quelle.** Dort fährt
-/// die Kamera außerdem nur, wenn das Ziel nicht frei im Bild steht
-/// (`:4767-4772`). In P27b öffnet die Karte aber nur ein Tipp auf den Ballon,
-/// das Ziel steht also praktisch immer im Bild, und mit dieser Bedingung
-/// täte „Weg zeigen“ ohne die Linie aus P27d sichtbar nichts. Sie gehört zu
-/// P27c, wo die Karte den nächsten Fakt auch ungefragt zeigt.
+/// Die erste der beiden Bedingungen der Quelle. Die zweite, ob das Ziel
+/// schon frei im Bild steht, ist [wayTargetFreeInView]; die Kamera fährt nur,
+/// wenn beide es verlangen (`:4767-4776`). Bis P27b galt hier allein die
+/// Entfernung, weil nur ein Tipp auf den Ballon die Karte öffnete und das
+/// Ziel damit fast immer im Bild stand. Seit P27c steht die Karte auch
+/// ungefragt, und das Ziel kann außerhalb liegen.
 bool wayOverviewMovesCameraAt(double distanceInMeters) =>
     distanceInMeters > wayOverviewMinDistanceMeters;
+
+/// Ränder, innerhalb derer ein Ziel als „frei im Bild“ gilt, in Stilpixeln:
+/// seitlich 24, oben 150 (Kopfzeile), unten 280 (Karte und Tab-Leiste).
+/// `screen-map.jsx:4771`.
+const double wayTargetInViewSide = 24;
+
+/// Siehe [wayTargetInViewSide].
+const double wayTargetInViewTop = 150;
+
+/// Siehe [wayTargetInViewSide].
+const double wayTargetInViewBottom = 280;
+
+/// Ob das Ziel von „Weg zeigen“ frei im Bild steht, `screen-map.jsx:4766-4772`:
+/// `pt.x > 24 && pt.x < w - 24 && pt.y > 150 && pt.y < h - 280`.
+///
+/// [x] und [y] in **Stilpixeln**, also die Projektion schon durch das
+/// Pixelverhältnis geteilt; [viewport] ist ohnehin in Stilpixeln. Wie
+/// `MapScreenPoint` in Gerätepixeln umzurechnen ist, steht an
+/// `FactBalloonOverlay._balloonAt`. Alle Grenzen ausschließend, wie in der
+/// Quelle.
+bool wayTargetFreeInView({
+  required double x,
+  required double y,
+  required MapViewport viewport,
+}) =>
+    x > wayTargetInViewSide &&
+    x < viewport.widthInScreenPixels - wayTargetInViewSide &&
+    y > wayTargetInViewTop &&
+    y < viewport.heightInScreenPixels - wayTargetInViewBottom;
 
 /// Wie lange die Fahrt in die Übersicht dauert, `mapFitOverview(…, 700)`
 /// (`screen-map.jsx:4779`).

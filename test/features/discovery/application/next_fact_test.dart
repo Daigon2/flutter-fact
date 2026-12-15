@@ -1,0 +1,94 @@
+import 'dart:math' as math;
+
+import 'package:fact_app/features/discovery/application/next_fact.dart';
+import 'package:fact_app/map/domain/map_overlay.dart';
+import 'package:fact_app/map/domain/map_position.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+/// Welcher Fakt auf der Karte „Nächster Fakt“ steht, `nearbyFact` in
+/// `screen-map.jsx:2477-2485` (P27c).
+void main() {
+  const MapPosition user = MapPosition(latitude: 48.1351, longitude: 11.582);
+
+  /// Ein Punkt in [meters] Metern nördlich des Nutzers.
+  MapPosition northOf(double meters) => MapPosition(
+    latitude: user.latitude + meters * 180 / (math.pi * 6371000),
+    longitude: user.longitude,
+  );
+
+  MapOverlayPoint pointAt(String id, double meters) => MapOverlayPoint(
+    id: id,
+    position: northOf(meters),
+    styleId: 'hist-uncollected',
+    state: 'uncollected',
+  );
+
+  test('nimmt den nächsten offenen Fakt, nicht den ersten der Liste', () {
+    // `factsWithDist` ist nach Entfernung sortiert (`:2469-2474`), `find`
+    // nimmt den ersten offenen. Ohne den Vergleich stünde hier '1'.
+    final MapOverlayPoint? next = pickNextFact(
+      user: user,
+      candidates: <MapOverlayPoint>[
+        pointAt('1', 900),
+        pointAt('2', 300),
+        pointAt('3', 600),
+      ],
+      isOpen: (_) => true,
+    );
+
+    expect(next?.id, '2');
+  });
+
+  test('ein gesammelter Fakt zählt nicht, auch wenn er am nächsten liegt', () {
+    final MapOverlayPoint? next = pickNextFact(
+      user: user,
+      candidates: <MapOverlayPoint>[pointAt('1', 10), pointAt('2', 400)],
+      isOpen: (String id) => id != '1',
+    );
+
+    expect(next?.id, '2');
+  });
+
+  test('es gibt keinen Höchstabstand: auch 40 km weit weg ist der nächste', () {
+    // Die Quelle filtert nicht nach Entfernung. Was „zu weit“ ist, entscheidet
+    // dort erst die Geschichte des Tages (`MAP_DAILY_FAR_M`), und die gibt es
+    // im Neubau noch nicht.
+    final MapOverlayPoint? next = pickNextFact(
+      user: user,
+      candidates: <MapOverlayPoint>[pointAt('weit', 40000)],
+      isOpen: (_) => true,
+    );
+
+    expect(next?.id, 'weit');
+  });
+
+  test('gleich weit: der erste in der Liste gewinnt', () {
+    // `Array.prototype.sort` ist stabil, `find` nimmt dann den früheren.
+    final MapOverlayPoint? next = pickNextFact(
+      user: user,
+      candidates: <MapOverlayPoint>[pointAt('a', 200), pointAt('b', 200)],
+      isOpen: (_) => true,
+    );
+
+    expect(next?.id, 'a');
+  });
+
+  test('ohne offenen Fakt gibt es keinen nächsten', () {
+    expect(
+      pickNextFact(
+        user: user,
+        candidates: <MapOverlayPoint>[pointAt('1', 100)],
+        isOpen: (_) => false,
+      ),
+      isNull,
+    );
+    expect(
+      pickNextFact(
+        user: user,
+        candidates: const <MapOverlayPoint>[],
+        isOpen: (_) => true,
+      ),
+      isNull,
+    );
+  });
+}

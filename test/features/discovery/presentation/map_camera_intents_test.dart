@@ -457,6 +457,33 @@ void main() {
       expect(wayOverviewMovesCameraAt(1200), isTrue);
     });
 
+    group('Ziel frei im Bild (P27c, `sm:4767-4772`)', () {
+      const MapViewport phone = MapViewport(
+        widthInScreenPixels: 400,
+        heightInScreenPixels: 900,
+      );
+
+      test('die Ränder der Quelle: 24 seitlich, 150 oben, 280 unten', () {
+        expect(wayTargetFreeInView(x: 200, y: 400, viewport: phone), isTrue);
+        // Jede Grenze ist ausschließend (`pt.x > 24`, `pt.y < h - 280`).
+        expect(wayTargetFreeInView(x: 24, y: 400, viewport: phone), isFalse);
+        expect(wayTargetFreeInView(x: 24.5, y: 400, viewport: phone), isTrue);
+        expect(wayTargetFreeInView(x: 376, y: 400, viewport: phone), isFalse);
+        expect(wayTargetFreeInView(x: 375.5, y: 400, viewport: phone), isTrue);
+        expect(wayTargetFreeInView(x: 200, y: 150, viewport: phone), isFalse);
+        expect(wayTargetFreeInView(x: 200, y: 150.5, viewport: phone), isTrue);
+        expect(wayTargetFreeInView(x: 200, y: 620, viewport: phone), isFalse);
+        expect(wayTargetFreeInView(x: 200, y: 619.5, viewport: phone), isTrue);
+      });
+
+      test('unter der Karte unten zählt nicht als im Bild', () {
+        // Der Streifen, den die Karte „Nächster Fakt“ und die Tab-Leiste
+        // verdecken.
+        expect(wayTargetFreeInView(x: 200, y: 800, viewport: phone), isFalse);
+        expect(wayTargetFreeInView(x: -50, y: 400, viewport: phone), isFalse);
+      });
+    });
+
     test('der Zoom passt das Rechteck in die Fläche ohne die Ränder', () {
       // Nutzer und Ziel 1 km auseinander, senkrecht: die Höhe entscheidet.
       // Ohne Ränder wären es 900 Pixel, mit Rändern 360.

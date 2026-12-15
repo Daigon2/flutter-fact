@@ -238,5 +238,102 @@ void main() {
         findsNWidgets(2),
       );
     });
+
+    testWidgets('ohne Einklappen kein Pfeil und nur die Karte als Empfänger', (
+      tester,
+    ) async {
+      // P27c: `onCollapse={near ? null : …}` (`:6000`), und `NextFactBadge`
+      // zeichnet den Pfeil nur mit `onCollapse` (`:2028`). Im Sammelradius
+      // lässt sich die Karte nicht wegklappen.
+      final SemanticsHandle handle = tester.ensureSemantics();
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Center(
+            child: FactTeaserCard(
+              style: factCategoryStylesByKey['hist']!,
+              categoryName: 'Historisch',
+              coins: 50,
+              line: 'Du bist da',
+              cta: 'Einsammeln',
+              collapseLabel: 'Karte einklappen',
+              onOpen: () => calls.add('open'),
+            ),
+          ),
+        ),
+      );
+      await tester.pump(FactTeaserCard.fadeIn);
+
+      expect(find.byKey(FactTeaserCard.collapseTargetKey), findsNothing);
+      expect(find.bySemanticsLabel('Karte einklappen'), findsNothing);
+      expect(
+        find.descendant(
+          of: find.byType(FactTeaserCard),
+          matching: find.byType(GestureDetector),
+        ),
+        findsOneWidget,
+      );
+      handle.dispose();
+    });
+  });
+
+  group('Die Einblendung', () {
+    Widget cardWith(
+      FactTeaserEntrance entrance, {
+      bool reducedMotion = false,
+    }) => MaterialApp(
+      home: Builder(
+        builder: (BuildContext context) => MediaQuery(
+          data: MediaQuery.of(
+            context,
+          ).copyWith(disableAnimations: reducedMotion),
+          child: Center(
+            child: FactTeaserCard(
+              style: factCategoryStylesByKey['hist']!,
+              categoryName: 'Historisch',
+              coins: 50,
+              line: 'Zeile',
+              cta: 'Weg zeigen',
+              collapseLabel: 'Karte einklappen',
+              entrance: entrance,
+              onOpen: () {},
+              onCollapse: () {},
+            ),
+          ),
+        ),
+      ),
+    );
+
+    testWidgets('nach dem Aufklappen: `nfbCardIn`, 14 Pixel und 0,96', (
+      tester,
+    ) async {
+      // `from { transform: translateY(14px) scale(0.96); opacity: 0 }`,
+      // `0.28s`, `index.html:83` und `screen-map.jsx:5991`.
+      await tester.pumpWidget(cardWith(FactTeaserEntrance.expand));
+
+      final Finder transform = find.byKey(FactTeaserCard.entranceKey);
+      final Matrix4 start = tester.widget<Transform>(transform).transform;
+      expect(start.getTranslation().y, greaterThan(13));
+      expect(start.entry(0, 0), closeTo(0.96, 0.001));
+
+      await tester.pump(FactTeaserCard.expandIn);
+      final Matrix4 end = tester.widget<Transform>(transform).transform;
+      expect(end.getTranslation().y, closeTo(0, 0.001));
+      expect(end.entry(0, 0), closeTo(1, 0.001));
+      expect(FactTeaserCard.expandIn, const Duration(milliseconds: 280));
+    });
+
+    testWidgets('mit reduzierter Bewegung steht sie sofort', (tester) async {
+      // `@media (prefers-reduced-motion: reduce) { .nfb-anim { animation:
+      // none } }`, `index.html:84`.
+      await tester.pumpWidget(
+        cardWith(FactTeaserEntrance.expand, reducedMotion: true),
+      );
+
+      expect(find.byKey(FactTeaserCard.entranceKey), findsNothing);
+      expect(
+        find.ancestor(of: find.text('Zeile'), matching: find.byType(Opacity)),
+        findsNothing,
+      );
+    });
   });
 }

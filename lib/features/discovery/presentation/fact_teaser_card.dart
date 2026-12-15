@@ -29,9 +29,10 @@
 ///   ganzen Karte oben rechts darüber.
 /// * **Die inneren Lichtkanten** (`inset 0 1px 0 …`, `:2013`) fehlen:
 ///   `BoxShadow` kennt kein `inset`.
-/// * **Die Einblendung** ist die der alten Vorschau, 250 ms, Aufsteigen um
-///   zehn Pixel. `NextFactBadge` selbst erscheint ohne Animation, nur das
-///   Aufklappen nach dem Einklappen hat eine (`nfbCardIn`, P27c).
+/// * **Die Einblendung** ist beim Tipp die der alten Vorschau, 250 ms,
+///   Aufsteigen um zehn Pixel. `NextFactBadge` selbst erscheint ohne
+///   Animation; nur das Aufklappen aus der Pille hat eine (`nfbCardIn`,
+///   seit P27c [FactTeaserEntrance.expand]).
 library;
 
 import 'dart:math' as math;
@@ -115,6 +116,16 @@ abstract final class FactTeaserPalette {
   static const Color headSoftShadow = Color.fromRGBO(0, 0, 0, 0.18);
 }
 
+/// Wie die Karte erscheint.
+enum FactTeaserEntrance {
+  /// Die Einblendung der alten Vorschau, siehe den Bibliothekskopf.
+  fade,
+
+  /// `nfbCardIn` (`index.html:83`, `screen-map.jsx:5991`): direkt nach dem
+  /// Aufklappen aus der Pille „Nächster Fakt“ (P27c).
+  expand,
+}
+
 /// Die Karte selbst.
 ///
 /// Bekommt fertige Texte herein und liest keinen Provider: Kategoriename,
@@ -130,7 +141,8 @@ class FactTeaserCard extends StatelessWidget {
     required this.cta,
     required this.collapseLabel,
     required this.onOpen,
-    required this.onCollapse,
+    this.onCollapse,
+    this.entrance = FactTeaserEntrance.fade,
     super.key,
   });
 
@@ -161,6 +173,15 @@ class FactTeaserCard extends StatelessWidget {
   /// Dauer der Einblendung, siehe den Bibliothekskopf.
   static const Duration fadeIn = Duration(milliseconds: 250);
 
+  /// Dauer von `nfbCardIn`, `0.28s` (`screen-map.jsx:5991`).
+  static const Duration expandIn = Duration(milliseconds: 280);
+
+  /// `cubic-bezier(.2,.8,.2,1)`, die Kurve von `nfbCardIn` und `nfbPillIn`.
+  static const Curve nfbCurve = Cubic(0.2, 0.8, 0.2, 1);
+
+  /// Schlüssel der Verschiebung beim Erscheinen, für den Test.
+  static const Key entranceKey = ValueKey<String>('fact-teaser-entrance');
+
   /// Schlüssel des Ballonkopfs, für Maßprüfungen im Test.
   static const Key balloonHeadKey = ValueKey<String>('fact-teaser-head');
 
@@ -189,7 +210,13 @@ class FactTeaserCard extends StatelessWidget {
   final VoidCallback onOpen;
 
   /// Tipp auf den Pfeil, `onCollapse` (`:2028`).
-  final VoidCallback onCollapse;
+  ///
+  /// **`null` heißt: kein Pfeil.** Die Quelle übergibt im Sammelradius `null`
+  /// (`:6000`), und `NextFactBadge` zeichnet ihn dann nicht (P27c).
+  final VoidCallback? onCollapse;
+
+  /// Wie die Karte erscheint, siehe [FactTeaserEntrance].
+  final FactTeaserEntrance entrance;
 
   @override
   Widget build(BuildContext context) {
@@ -242,32 +269,56 @@ class FactTeaserCard extends StatelessWidget {
               ),
             ),
             content,
-            Positioned(top: 0, right: 1, child: _collapseTarget()),
+            if (onCollapse != null)
+              Positioned(top: 0, right: 1, child: _collapseTarget()),
           ],
         ),
       ),
     );
+    final Widget tappable = Semantics(
+      button: true,
+      child: GestureDetector(
+        // Opak, damit auch die Lücken zwischen den Texten treffen: die
+        // ganze Karte ist die Tippfläche.
+        behavior: HitTestBehavior.opaque,
+        onTap: onOpen,
+        child: card,
+      ),
+    );
+    // `.nfb-anim` fällt bei `prefers-reduced-motion: reduce` weg
+    // (`index.html:84`). Hier gilt das für beide Einblendungen.
+    if (MediaQuery.disableAnimationsOf(context)) {
+      return tappable;
+    }
+    // **Ein Baum für beide Einblendungen**, nur Dauer, Kurve und Matrix
+    // wechseln. Wechselt [entrance] an einer stehenden Karte (der Aufrufer
+    // nimmt `expand` nach 400 ms zurück, wie `nfbJustExpanded`), bleibt der
+    // Zustand erhalten und nichts spielt noch einmal ab; zwei getrennte
+    // Bäume ließen die Karte dabei neu einblenden.
+    final bool expand = entrance == FactTeaserEntrance.expand;
     return TweenAnimationBuilder<double>(
       tween: Tween<double>(begin: 0, end: 1),
-      duration: fadeIn,
-      curve: Curves.ease,
+      duration: expand ? expandIn : fadeIn,
+      curve: expand ? nfbCurve : Curves.ease,
       builder: (BuildContext context, double t, Widget? child) => Opacity(
-        opacity: t,
-        child: Transform.translate(
-          offset: Offset(0, 10 * (1 - t)),
+        // Die Kurve schießt nicht über, die Deckkraft bleibt trotzdem
+        // sicher in ihrem Bereich.
+        opacity: t.clamp(0, 1),
+        child: Transform(
+          key: entranceKey,
+          // `transformOrigin: '100% 100%'`, rechts unten, wo die Pille
+          // stand. Für das reine Aufsteigen ohne Bedeutung.
+          alignment: Alignment.bottomRight,
+          transform: expand
+              // `nfbCardIn`: `translateY(14px) scale(0.96)`.
+              ? (Matrix4.translationValues(0, 14 * (1 - t), 0)
+                  ..scaleByDouble(0.96 + 0.04 * t, 0.96 + 0.04 * t, 1, 1))
+              // Die alte Vorschau: zehn Pixel Aufsteigen.
+              : Matrix4.translationValues(0, 10 * (1 - t), 0),
           child: child,
         ),
       ),
-      child: Semantics(
-        button: true,
-        child: GestureDetector(
-          // Opak, damit auch die Lücken zwischen den Texten treffen: die
-          // ganze Karte ist die Tippfläche.
-          behavior: HitTestBehavior.opaque,
-          onTap: onOpen,
-          child: card,
-        ),
-      ),
+      child: tappable,
     );
   }
 
@@ -304,18 +355,21 @@ class FactTeaserCard extends StatelessWidget {
         ),
       ),
       // `gap: 2`, dann der Platz, den der Pfeil in der Zeile belegt. Gezeichnet
-      // wird er hier, getroffen wird er über [_collapseTarget].
-      const SizedBox(width: 2),
-      const SizedBox(
-        width: collapseSlotWidth,
-        child: Align(
-          alignment: Alignment(0.4, 0),
-          child: CustomPaint(
-            size: Size(16, 16),
-            painter: _ChevronDownPainter(),
+      // wird er hier, getroffen wird er über [_collapseTarget]. Ohne
+      // [onCollapse] gibt es ihn nicht (`{onCollapse && …}`, `:2028`).
+      if (onCollapse != null) ...const <Widget>[
+        SizedBox(width: 2),
+        SizedBox(
+          width: collapseSlotWidth,
+          child: Align(
+            alignment: Alignment(0.4, 0),
+            child: CustomPaint(
+              size: Size(16, 16),
+              painter: _ChevronDownPainter(),
+            ),
           ),
         ),
-      ),
+      ],
     ],
   );
 
