@@ -21,11 +21,8 @@ steht in den Dokumenten der Tabelle.
 - **35 von 50 Schritten** stehen auf `[x]`: 1 bis 22, 25 bis 27, 31, 33 bis 37,
   39 und 45 bis 47. Davon sind **20, 22 und 31 nur lokal fertig.**
 - **Sammeln, Münzen, Level und Sammlung kommen vom Server** (P07 bis P09b).
-  Gast-Funde gehen beim Anmelden ins Konto über (J2). Merken wartet auf
-  seinen Knopf (P09c).
-- **E9: die PWA vom 25.10.2026 ist der Zielstand.** Die Oktober-Änderungen
-  stehen als P26 bis P44 in der Warteschlange; Kamera (P26), Texte (P37)
-  und der Ballon-Tipp (P27a) sind nachgezogen.
+- **E9: die PWA vom 25.10.2026 ist der Zielstand.** Ihre Oktober-Änderungen
+  sind P26 bis P44; Kamera, Texte und Ballon-Tipp sind nachgezogen.
 - **Die Datenbank ist Dairens Schema** (ADR-011): zwölf Migrationen in
   `supabase/migrations/`, per md5 wortgleich mit dem Live-Projekt
   `ulnhwlynoecztcykbqtj`. Daten in `app` und `private`, `public` nur Views und
@@ -96,10 +93,8 @@ den ältesten; die vollständigen Einträge bis zum 04.09.2026 stehen im Archiv
 
 Münzen, Level und Sammlung kommen vom Server, jedes Konto hat seine eigene
 Liste. Dann der Abgleich mit der PWA vom Oktober (E9). **Überraschend:**
-der Textgenerator las zwei von neun Textdateien der PWA, 714 statt 2514
-Texte. Und der neue Ballon-Tipp zeigt einen Hook, den kein einziger Fakt
-hat; jeder Ballon zeigt deshalb denselben Satz (J8). Der ORS-Schlüssel steht
-in der PWA im Klartext (J7).
+der Textgenerator las zwei von neun Textdateien, 714 statt 2514 Texte, und
+den Hook des Ballon-Tipps hat kein einziger Fakt (J8).
 
 ### 15.12.2026, Sammeln bucht auf dem Server (P07, P08)
 
