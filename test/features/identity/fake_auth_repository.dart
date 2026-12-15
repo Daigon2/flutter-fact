@@ -193,6 +193,21 @@ class FakeAuthRepository implements AuthRepository {
     return usernameTaken;
   }
 
+  /// Was [claimPendingUsername] wirft, oder `null` für Erfolg.
+  AuthFailure? claimPendingUsernameFailure;
+
+  /// Wie oft [claimPendingUsername] gerufen wurde.
+  int claimPendingUsernameCount = 0;
+
+  @override
+  Future<void> claimPendingUsername() async {
+    claimPendingUsernameCount++;
+    final problem = claimPendingUsernameFailure;
+    if (problem != null) {
+      throw problem;
+    }
+  }
+
   @override
   Future<void> setUsername({
     required String userId,

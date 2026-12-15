@@ -99,7 +99,8 @@ Load the smallest sufficient context packet. Start with the task and code; add d
 |---|---|---|---|
 | Small Flutter UI change | Flutter rule, affected feature code/tests | Flutter standard, navigation/state ADR | Product roadmap, backend, release, AI metrics |
 | New Flutter feature | Implement-feature skill, feature/product spec, owning domain, relevant ADRs, Flutter/testing standards | Offline, security, navigation, data flow | Unrelated feature docs and all ADRs |
-| Supabase migration/RLS | Supabase rule, affected schema, ADR-001, security, data contract tests | Offline/sync, operations | Flutter UI standards |
+| Supabase migration/RLS | Supabase rule, affected schema, ADR-001, ADR-011, security, data contract tests, `supabase/tests/database/` | Offline/sync, operations | Flutter UI standards, ADR-010 and `docs/handover/dairen-schema-2026-09-03.md` (historical) |
+| Rebuild work package | `docs/rebuild/queue.md`, the package's row in `docs/rebuild/steps.md`, `docs/rebuild/fragen.md` | `REBUILD_STATUS.md` section of the step, relevant ADRs | `docs/protocol/` archive unless history is the question |
 | Bug fix | Fix-bug skill, affected code/tests, expected behavior source | relevant ADR/standard | Broad architecture unless root cause crosses boundaries |
 | Refactor | Refactor skill, dependency rules, affected contracts/tests | architecture overview, ADR | Product docs unless behavior might change |
 | Code review | Review skill, actual diff, affected standards/tests | security, ADR, offline | Full product and AI system docs |

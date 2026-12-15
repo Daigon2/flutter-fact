@@ -1,4 +1,5 @@
-# Die vier Gates aus `docs/engineering/quality-gates.md`, maschinell.
+# Die Gates aus `docs/engineering/quality-gates.md`, maschinell. Vier fuer den
+# Client, seit dem 03.09.2026 ein fuenftes fuer das Datenbankschema.
 #
 # Warum es das gibt: bis zum 31.08.2026 lief kein einziges Gate automatisch.
 # Alle vier hingen daran, dass jemand vier Befehle startet, und `HANDOFF.md`
@@ -111,3 +112,53 @@ jobs:
         run: |
           dart run build_runner build --delete-conflicting-outputs
           git diff --exit-code -- lib/app/routing/app_routes.g.dart
+
+  # ── Gate 5, die Datenbank baut von null und hält ihren Vertrag ─────────────
+  #
+  # Das Schema gehört Dairen (ADR-011): `app` und `private` für die Daten,
+  # `public` nur mit Views und RPCs als Vertrag zur App. Seit 15.12.2026 liegen
+  # alle Migrationen der Live-Datenbank wortgleich in `supabase/migrations/`.
+  # Dieser Job beweist bei jedem PR zweierlei:
+  #
+  # - **Gate 5:** alle Migrationen laufen von einer leeren Datenbank aus durch.
+  #   Am 15.12.2026 wäre das an einer Repo-Datei gescheitert
+  #   (`revoke … to` statt `from` in discovery_rewards), ohne dass es jemand
+  #   gemerkt hätte, weil niemand von null aufbaute.
+  # - **Gate 5c:** die pgTAP-Tests unter `supabase/tests/database/` halten:
+  #   Rechte von anon und authenticated, private Lösungen, Sammelregeln,
+  #   Idempotenz. Form allein reicht nicht, ein Schema kann fehlerfrei
+  #   entstehen und trotzdem jedem alles zeigen.
+  #
+  # **Ein eigener Job.** Er braucht Docker und kein Flutter, der erste braucht
+  # Flutter und kein Docker. So bremst ein kaputtes Schema die Client-Gates
+  # nicht aus und umgekehrt.
+  #
+  # **Lokal:** `npx supabase@2.116.0 db start`, dann `… test db`. Docker
+  # Desktop ist auf Janeks Rechner seit 15.12.2026 installiert.
+  schema:
+    name: Gate 5, Datenbank von null mit Vertragstests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Quelltext holen
+        uses: actions/checkout@v4
+
+      # Die CLI kommt über npm und nicht über eine Fremd-Action, aus demselben
+      # Grund wie beim Flutter-SDK weiter oben: eine Action ist eine
+      # Abhängigkeit wie jede andere. Die Fassung ist festgenagelt, damit hier
+      # und lokal dasselbe Werkzeug läuft.
+      - name: Supabase-CLI auf 2.116.0 festnageln
+        run: npm install --global supabase@2.116.0
+
+      - name: Stand ausgeben
+        run: supabase --version
+
+      - name: Gate 5, alle Migrationen von null anwenden
+        run: supabase db start
+
+      - name: Gate 5b, Linter über das entstandene Schema
+        run: supabase db lint --level warning
+
+      - name: Gate 5c, pgTAP-Vertragstests
+        run: supabase test db

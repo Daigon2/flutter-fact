@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import 'package:fact_app/features/identity/presentation/notifiers/username_check_notifier.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/username_suggestion.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -49,7 +50,7 @@ void main() {
       // sind sicher: eine Stadt, die mit einem Umlaut beginnt, ergäbe einen
       // ungültigen Namen. In der Liste gibt es keine, und ein Test dafür wäre
       // eine Zusicherung über Daten, die hier nicht entstehen.
-      final syntax = RegExp(r'^[a-zA-Z0-9_]{2,20}$');
+      final syntax = UsernameCheckNotifier.syntax;
       for (var index = 0; index < usernameSuggestionWords.length; index++) {
         for (final city in <String>['München', 'Rom', 'Passau', 'Regensburg']) {
           final suggestion = suggestUsername(city, randomIndex: (_) => index);

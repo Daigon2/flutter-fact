@@ -7,20 +7,26 @@ import 'package:fact_app/core/diagnostics/diagnostics_providers.dart';
 import 'package:fact_app/core/preferences/key_value_store.dart';
 import 'package:fact_app/features/challenges/application/active_hunt_providers.dart';
 import 'package:fact_app/features/challenges/data/key_value_active_hunt_store.dart';
+import 'package:fact_app/features/facts/application/collected_facts_providers.dart';
 import 'package:fact_app/features/facts/application/fact_providers.dart';
+import 'package:fact_app/features/facts/data/key_value_collected_facts_store.dart';
 import 'package:fact_app/features/facts/data/repositories/supabase_fact_repository.dart';
 import 'package:fact_app/features/identity/data/datasources/remote/supabase_auth_remote_data_source.dart';
 import 'package:fact_app/features/identity/data/key_value_first_launch_store.dart';
 import 'package:fact_app/features/identity/data/repositories/supabase_auth_repository.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/auth_providers.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/first_launch_providers.dart';
+import 'package:fact_app/features/settings/application/audio_mode_providers.dart';
 import 'package:fact_app/features/settings/data/key_value_audio_mode_store.dart';
 import 'package:fact_app/features/settings/data/key_value_language_preference_store.dart';
-import 'package:fact_app/features/settings/presentation/notifiers/audio_mode_providers.dart';
+import 'package:fact_app/services/audio/audioplayers_tone_service.dart';
+import 'package:fact_app/services/audio/tone_providers.dart';
 import 'package:fact_app/services/diagnostics/console_diagnostic_sink.dart';
 import 'package:fact_app/services/location/geolocator_location_service.dart';
 import 'package:fact_app/services/location/location_providers.dart';
 import 'package:fact_app/services/preferences/shared_preferences_key_value_store.dart';
+import 'package:fact_app/services/speech/flutter_tts_speech_service.dart';
+import 'package:fact_app/services/speech/speech_providers.dart';
 import 'package:fact_app/services/supabase/supabase_config.dart';
 import 'package:fact_app/services/supabase/supabase_initializer.dart';
 import 'package:fact_app/services/supabase/supabase_providers.dart';
@@ -164,6 +170,29 @@ ProviderScope productionProviderScope({
       locationServiceProvider.overrideWith(
         (ref) => const GeolocatorLocationService(),
       ),
+      // Der Sprachdienst, und ohne diesen Override ist der Audio-Modus
+      // wieder ein Schalter ohne Wirkung: `unavailableSpeechService`
+      // schweigt, ohne Fehler und ohne Meldung. Dasselbe Muster wie beim
+      // Ortungsdienst zwei Zeilen darüber, deshalb steht auch dieser Eintrag
+      // in `test/app/bootstrap_test.dart`.
+      //
+      // **Mit `ref.onDispose`**, anders als die Dienste davor. Die beiden
+      // anderen halten nichts, was aufzuräumen wäre; dieser hält einen
+      // Ereignisstrom und die laufende Sprachausgabe. Ohne das Aufräumen
+      // spricht die App nach dem Entsorgen ihrer Scope weiter.
+      speechServiceProvider.overrideWith((ref) {
+        final FlutterTtsSpeechService service = FlutterTtsSpeechService();
+        ref.onDispose(service.dispose);
+        return service;
+      }),
+      // Der Hinweiston des Audio-Modus. Ohne diesen Override bleibt der
+      // Beacon stumm und spricht nur; mit `ref.onDispose` aus demselben
+      // Grund wie beim Sprachdienst, der Adapter hält einen Plattform-Spieler.
+      toneServiceProvider.overrideWith((ref) {
+        final AudioplayersToneService service = AudioplayersToneService();
+        ref.onDispose(service.dispose);
+        return service;
+      }),
       // Der Standard `unavailableFactRepository` wirft, statt eine leere Liste
       // zu liefern, und genau deshalb ist dieser Override kein stiller Ausfall
       // mehr, sondern ein sichtbarer. Er steht trotzdem im Test, weil ohne ihn
@@ -175,14 +204,16 @@ ProviderScope productionProviderScope({
       factRepositoryProvider.overrideWith(
         (ref) => ref.watch(supabaseFactRepositoryProvider),
       ),
-      // Die fünf Speicher. Ohne diese Overrides bleiben die flüchtigen
+      // Die sechs Speicher. Ohne diese Overrides bleiben die flüchtigen
       // Standards stehen, und dann tut die App vier Unbequemlichkeiten und
-      // einen echten Schaden: Startbildschirm, Tutorial, Sprachauswahl und
-      // Audio-Modus kämen bei jedem Start zurück, und **eine laufende Jagd
-      // wäre nach einem Neustart weg**. Genau diesen letzten Fall schließt
-      // ADR-007 als Produktvorgabe aus.
+      // **zwei** echte Schäden: Startbildschirm, Tutorial, Sprachauswahl und
+      // Audio-Modus kämen bei jedem Start zurück, eine laufende Jagd wäre
+      // nach einem Neustart weg, und **die eingesammelten Fakten wären es
+      // auch**. Den Jagd-Fall schließt ADR-007 als Produktvorgabe aus, und
+      // der Sammel-Fall ist derselbe Schaden an der Kernhandlung der App:
+      // man geht hin, sammelt, und am nächsten Tag war man nie dort.
       //
-      // Jeder der fünf Verträge hat diesen Weg vorgeschrieben: „Wer später
+      // Jeder der sechs Verträge hat diesen Weg vorgeschrieben: „Wer später
       // persistiert, lädt in `bootstrap()` vor und überschreibt den Provider
       // mit einer gefüllten Implementierung." Dies ist diese Stelle.
       //
@@ -199,12 +230,19 @@ ProviderScope productionProviderScope({
       languagePreferenceStoreProvider.overrideWithValue(
         KeyValueLanguagePreferenceStore(preferences),
       ),
-      // Der fünfte braucht `overrideWith`, und zwar nicht aus Faulheit, sondern
-      // weil er die Diagnosesenke braucht. Über `ref.watch` bekommt er die
-      // **überschriebene** Senke aus dem Eintrag ganz oben; eine hier direkt
-      // gebaute wäre eine zweite Wahrheit darüber, wohin Meldungen gehen.
+      // Die letzten zwei brauchen `overrideWith`, und zwar nicht aus
+      // Faulheit, sondern weil sie die Diagnosesenke brauchen. Über
+      // `ref.watch` bekommen sie die **überschriebene** Senke aus dem Eintrag
+      // ganz oben; eine hier direkt gebaute wäre eine zweite Wahrheit
+      // darüber, wohin Meldungen gehen.
       activeHuntStoreProvider.overrideWith(
         (ref) => KeyValueActiveHuntStore(
+          preferences,
+          sink: ref.watch(diagnosticSinkProvider),
+        ),
+      ),
+      collectedFactsStoreProvider.overrideWith(
+        (ref) => KeyValueCollectedFactsStore(
           preferences,
           sink: ref.watch(diagnosticSinkProvider),
         ),

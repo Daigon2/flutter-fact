@@ -1068,6 +1068,7 @@ void main() {
       expect(located, <MapScreenPoint?>[null]);
       expect(sink.names, <String>[MapCameraHost.projectionFailedEvent]);
       expect(sink.events.single.attributes['reason'], 'StateError');
+      expect(sink.events.single.stackTrace, isNotNull);
     });
 
     test('eine leere Anfrage geht gar nicht erst hinaus', () async {
@@ -1280,6 +1281,7 @@ void main() {
       final Future<MapOverlayGroupTap> seen = host.groupTaps.first;
 
       host.handleFeatureTapped(
+        featureId: '7',
         layerId: 'discovery.facts.groups',
         at: const LatLng(48.1351, 11.582),
       );

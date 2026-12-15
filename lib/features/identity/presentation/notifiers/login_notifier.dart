@@ -1,3 +1,4 @@
+import 'package:fact_app/core/async/detached_work.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/auth_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -94,10 +95,11 @@ class LoginNotifier extends AsyncNotifier<void> {
     }
 
     state = const AsyncLoading<void>();
+    // Vor dem ersten `await` gelesen: danach kann der Notifier entsorgt sein,
+    // und `ref` wirft.
+    final repository = ref.read(authRepositoryProvider);
     try {
-      await ref
-          .read(authRepositoryProvider)
-          .signInWithPassword(email: address, password: password);
+      await repository.signInWithPassword(email: address, password: password);
     } catch (error, stackTrace) {
       // Breit gefangen, aber nichts verschluckt: der Vertrag wirft eine
       // `AuthFailure`, und alles darüber hinaus ist ein unerwarteter Fehler, der
@@ -108,6 +110,14 @@ class LoginNotifier extends AsyncNotifier<void> {
       }
       return false;
     }
+    // Nach der Anmeldung und unabhängig vom Bildschirm: der Name aus einer
+    // Registrierung mit E-Mail-Bestätigung. Abgekoppelt, weil ein Fehlschlag
+    // (vergeben, kein Netz) keine gescheiterte Anmeldung ist; der Nutzer wählt
+    // dann im Profil.
+    reportDetached(
+      repository.claimPendingUsername(),
+      origin: 'login.claim_pending_username',
+    );
     if (!ref.mounted) {
       // Der Bildschirm ist weg. Die Anmeldung selbst ist trotzdem passiert; der
       // Sitzungsstrom trägt sie in `authSessionProvider`.

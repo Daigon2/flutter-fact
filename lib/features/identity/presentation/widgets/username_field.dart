@@ -86,8 +86,9 @@ class UsernameField extends StatelessWidget {
   /// `right: 12` des Abzeichens.
   static const double badgeInset = 12;
 
-  /// `maxLength: 20` der Eingabe.
-  static const int maxLength = 20;
+  /// Längste Eingabe, gleich der Obergrenze von `set_username`. Die PWA hatte
+  /// `maxLength: 20`.
+  static const int maxLength = 24;
 
   /// Dauer von `transition: border-color 0.2s`.
   static const Duration borderDuration = Duration(milliseconds: 200);

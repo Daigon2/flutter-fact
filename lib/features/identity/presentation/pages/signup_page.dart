@@ -331,7 +331,7 @@ class _SignupPageState extends ConsumerState<SignupPage> {
             onChanged: _onUsernameChanged,
             label: strings.text('username.label'),
             placeholder: strings.text('username.placeholder'),
-            hint: strings.text('username.hint'),
+            hint: strings.text('username.hintOnce'),
             checkingBadge: strings.text('username.checking'),
             takenBadge: strings.text('username.taken'),
           ),

@@ -321,6 +321,7 @@ void main() {
       // `lng` gingen sonst durch jede Suite und fielen erst am Gerät auf, als
       // Ballon-Tipp mit einer Stelle in Somalia.
       final MapOverlayLayerTap result = mapOverlayLayerTapOf(
+        featureId: '7',
         layerId: 'discovery.facts.groups-mid',
         coordinates: tapAt,
         installedOverlayIds: <String>['discovery.facts'],
@@ -337,6 +338,7 @@ void main() {
 
     test('die Beschriftung einer Gruppe zählt genauso als Gruppen-Tipp', () {
       final MapOverlayLayerTap result = mapOverlayLayerTapOf(
+        featureId: '7',
         layerId: 'discovery.facts.group-count',
         coordinates: tapAt,
         installedOverlayIds: <String>['discovery.facts'],
@@ -347,6 +349,7 @@ void main() {
 
     test('der Punkt-Layer einer installierten Überlagerung bleibt still', () {
       final MapOverlayLayerTap result = mapOverlayLayerTapOf(
+        featureId: '7',
         layerId: 'discovery.facts.points',
         coordinates: tapAt,
         installedOverlayIds: <String>['discovery.facts'],
@@ -358,6 +361,7 @@ void main() {
     test('eine Kennung, die keine installierte Überlagerung kennt, ist '
         'unbekannt', () {
       final MapOverlayLayerTap result = mapOverlayLayerTapOf(
+        featureId: '7',
         layerId: 'discovery.facts.points',
         coordinates: tapAt,
         // Die Überlagerung ist gesetzt, aber nicht installiert: ohne Karte
@@ -372,6 +376,7 @@ void main() {
     test('eine Kennung, die zu keiner installierten Überlagerung gehört, ist '
         'unbekannt', () {
       final MapOverlayLayerTap result = mapOverlayLayerTapOf(
+        featureId: '7',
         layerId: 'irgendein.anderer.layer',
         coordinates: tapAt,
         installedOverlayIds: <String>['discovery.facts'],
@@ -405,6 +410,7 @@ void main() {
 
         for (final String layerId in secondGroupLayerIds) {
           final MapOverlayLayerTap result = mapOverlayLayerTapOf(
+            featureId: '7',
             layerId: layerId,
             coordinates: tapAt,
             installedOverlayIds: installed,
@@ -423,6 +429,7 @@ void main() {
       test('der Punkt-Layer der zweiten Überlagerung bleibt still, auch mit '
           'zwei installierten Überlagerungen', () {
         final MapOverlayLayerTap result = mapOverlayLayerTapOf(
+          featureId: '7',
           layerId: overlayPointLayerId('events.today'),
           coordinates: tapAt,
           installedOverlayIds: installed,
@@ -672,6 +679,72 @@ void main() {
       );
     });
 
+    test('scheitert das Anlegen der Quelle, versucht der nächste setOverlay '
+        'es erneut', () async {
+      // Galt die Überlagerung schon vor dem Anlegen als installiert, nahm
+      // jeder spätere `setOverlay` den Weg über `setGeoJsonSource`, also in
+      // eine Quelle, die es nicht gibt. Die Fakt-Ballons fehlten dann bis zum
+      // nächsten Binden der Karte.
+      final FlutterExceptionHandler? previous = FlutterError.onError;
+      final List<FlutterErrorDetails> reported = <FlutterErrorDetails>[];
+      FlutterError.onError = reported.add;
+      addTearDown(() => FlutterError.onError = previous);
+
+      final FailingOnceOverlayDriver flaky = FailingOnceOverlayDriver();
+      host
+        ..setOverlay(grouped)
+        ..bindSurface(flaky);
+      await host.debugSettled;
+
+      expect(host.debugInstalledOverlayIds, isEmpty);
+
+      flaky.calls.clear();
+      host.setOverlay(grouped);
+      await host.debugSettled;
+
+      expect(
+        flaky.calls,
+        isNot(contains('setGeoJsonSource:discovery.facts.source')),
+      );
+      expect(flaky.calls.first, 'addSource:discovery.facts.source');
+      expect(flaky.calls.last, 'addSymbolLayer:discovery.facts.points');
+      expect(host.debugInstalledOverlayIds, <String>['discovery.facts']);
+      expect(reported, hasLength(1));
+    });
+
+    test('eine veraltete Installation aus einer gelösten Karte läuft nicht '
+        'gegen die neue', () async {
+      // Lösen und neu Binden, bevor die Kette leer ist: die erste
+      // Installation gehört zur verschwundenen Karte. Liefe sie trotzdem,
+      // stünde die Quelle doppelt an, der zweite Versuch scheiterte, und
+      // weil ein gescheitertes Anlegen die Überlagerung wieder freigibt,
+      // versuchte jeder weitere `setOverlay` erneut, sie anzulegen.
+      final FlutterExceptionHandler? previous = FlutterError.onError;
+      final List<FlutterErrorDetails> reported = <FlutterErrorDetails>[];
+      FlutterError.onError = reported.add;
+      addTearDown(() => FlutterError.onError = previous);
+
+      final StrictOverlayDriver strict = StrictOverlayDriver();
+      host
+        ..setOverlay(grouped)
+        ..bindSurface(strict)
+        ..unbindSurface()
+        ..bindSurface(strict);
+      await host.debugSettled;
+
+      expect(reported, isEmpty);
+      expect(
+        strict.calls.where((String c) => c.startsWith('addSource:')),
+        hasLength(1),
+      );
+
+      strict.calls.clear();
+      host.setOverlay(grouped);
+      await host.debugSettled;
+
+      expect(strict.calls, <String>['setGeoJsonSource:discovery.facts.source']);
+    });
+
     test('dispose vergisst alles', () async {
       host
         ..registerImages(<MapOverlayImage>[imageFor('fact.hist.uncollected')])
@@ -709,6 +782,7 @@ void main() {
       );
 
       host.handleFeatureTapped(
+        featureId: '7',
         layerId: 'nicht.installiert.groups',
         at: const LatLng(48.1351, 11.582),
       );
@@ -738,7 +812,11 @@ void main() {
       test('ein Gruppen-Layer meldet einen Tipp über groupTaps', () async {
         final Future<MapOverlayGroupTap> seen = host.groupTaps.first;
 
-        host.handleFeatureTapped(layerId: 'discovery.facts.groups', at: tapAt);
+        host.handleFeatureTapped(
+          featureId: '7',
+          layerId: 'discovery.facts.groups',
+          at: tapAt,
+        );
 
         final MapOverlayGroupTap tap = await seen;
         expect(tap.overlayId, 'discovery.facts');
@@ -749,22 +827,40 @@ void main() {
         expect(tap.position.longitude, closeTo(11.582, 1e-9));
       });
 
-      test('der Punkt-Layer meldet nichts und bleibt still', () async {
-        final List<MapOverlayGroupTap> seen = <MapOverlayGroupTap>[];
-        final StreamSubscription<MapOverlayGroupTap> subscription = host
-            .groupTaps
-            .listen(seen.add);
-        addTearDown(subscription.cancel);
+      test(
+        'der Punkt-Layer meldet über pointTaps und nicht über groupTaps',
+        () async {
+          final List<MapOverlayGroupTap> groups = <MapOverlayGroupTap>[];
+          final StreamSubscription<MapOverlayGroupTap> subscription = host
+              .groupTaps
+              .listen(groups.add);
+          addTearDown(subscription.cancel);
+          final Future<MapOverlayPointTap> seen = host.pointTaps.first;
 
-        host.handleFeatureTapped(layerId: 'discovery.facts.points', at: tapAt);
-        await pumpEventQueue();
+          host.handleFeatureTapped(
+            featureId: '7',
+            layerId: 'discovery.facts.points',
+            at: tapAt,
+          );
 
-        expect(seen, isEmpty);
-        expect(diagnostics.events, isEmpty);
-      });
+          final MapOverlayPointTap tap = await seen;
+          expect(tap.overlayId, 'discovery.facts');
+          expect(tap.pointId, '7');
+          // **Beides geprüft.** Ein Test, der nur „groupTaps bleibt still"
+          // prüfte, unterscheidet „nichts" nicht von „etwas anderes"; genau
+          // dieser Fall stand hier bis Schritt 20 als „bleibt still" und war
+          // richtig, jetzt wäre er blind.
+          expect(groups, isEmpty);
+          expect(diagnostics.events, isEmpty);
+        },
+      );
 
       test('eine unbekannte Kennung wird gemeldet', () async {
-        host.handleFeatureTapped(layerId: 'gibt.es.nicht.points', at: tapAt);
+        host.handleFeatureTapped(
+          featureId: '7',
+          layerId: 'gibt.es.nicht.points',
+          at: tapAt,
+        );
 
         expect(diagnostics.events, hasLength(1));
         final DiagnosticEvent event = diagnostics.events.single;
@@ -781,6 +877,7 @@ void main() {
         final Future<MapOverlayGroupTap> seen = host.groupTaps.first;
 
         host.handleFeatureTapped(
+          featureId: '7',
           layerId: 'discovery.facts.groups',
           at: const LatLng(0, 0),
         );
@@ -819,6 +916,7 @@ void main() {
         final Future<MapOverlayGroupTap> seen = host.groupTaps.first;
 
         host.handleFeatureTapped(
+          featureId: '7',
           layerId: 'events.today.groups-mid',
           at: const LatLng(48.1351, 11.582),
         );
@@ -921,6 +1019,33 @@ class FailingOverlayDriver extends RecordingOverlayDriver {
   Future<void> addSource(String sourceId, SourceProperties properties) async {
     await super.addSource(sourceId, properties);
     throw StateError('Quelle $sourceId ließ sich nicht anlegen');
+  }
+}
+
+/// Ein Treiber, dessen erstes `addSource` wirft und jedes weitere gelingt.
+class FailingOnceOverlayDriver extends RecordingOverlayDriver {
+  bool _failed = false;
+
+  @override
+  Future<void> addSource(String sourceId, SourceProperties properties) async {
+    if (!_failed) {
+      _failed = true;
+      calls.add('addSource:$sourceId');
+      throw StateError('Quelle $sourceId ließ sich nicht anlegen');
+    }
+    await super.addSource(sourceId, properties);
+  }
+}
+
+/// Ein Treiber, der wie das SDK eine schon vorhandene Quelle ablehnt.
+class StrictOverlayDriver extends RecordingOverlayDriver {
+  @override
+  Future<void> addSource(String sourceId, SourceProperties properties) async {
+    if (sources.containsKey(sourceId)) {
+      calls.add('addSource:$sourceId');
+      throw StateError('Quelle $sourceId gibt es schon');
+    }
+    await super.addSource(sourceId, properties);
   }
 }
 

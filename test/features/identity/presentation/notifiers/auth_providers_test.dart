@@ -122,6 +122,7 @@ void main() {
       expect(event.name, AuthSessionNotifier.streamErrorEvent);
       // Nur der Typname, nicht die Meldung: sie könnte Backend-Interna tragen.
       expect(event.attributes['type'], 'StateError');
+      expect(event.stackTrace, isNotNull);
       expect(event.attributes.values.join(), isNot(contains('kein Netz')));
     });
   });

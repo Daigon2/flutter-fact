@@ -129,7 +129,7 @@ class AuthSessionNotifier extends Notifier<AuthSession> {
         .report(
           DiagnosticEvent(streamErrorEvent, <String, String>{
             'type': error.runtimeType.toString(),
-          }),
+          }, stackTrace),
         );
   }
 }

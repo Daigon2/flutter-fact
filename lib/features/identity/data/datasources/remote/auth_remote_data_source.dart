@@ -46,4 +46,8 @@ abstract interface class AuthRemoteDataSource {
 
   /// Schreibt den Username in das Profil. Wirft [AuthFailure].
   Future<void> setUsername({required String userId, required String username});
+
+  /// Setzt den bei der Registrierung gewählten Namen, falls das Profil noch
+  /// keinen hat. Wirft [AuthFailure].
+  Future<void> claimPendingUsername();
 }

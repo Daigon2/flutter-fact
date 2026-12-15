@@ -1,3 +1,4 @@
+
 -- Initial username assignment remains compatible with the existing Flutter view UPDATE.
 -- Only the username column is granted; the trigger derives timestamps/version and rejects renames.
 create function private.guard_initial_username() returns trigger language plpgsql security definer set search_path='' as $$
@@ -98,4 +99,3 @@ grant create on schema private to fact_runtime;
 alter function private.guard_initial_username() owner to fact_runtime;
 alter function private.approve_new_fact_submission(uuid,bigint,smallint,text,uuid) owner to fact_runtime;
 revoke create on schema private from fact_runtime;
-;

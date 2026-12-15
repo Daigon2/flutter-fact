@@ -121,6 +121,7 @@ void main() {
         'preferences.read_failed',
       ]);
       expect(sink.events.single.attributes['key'], 'flag');
+      expect(sink.events.single.stackTrace, isNotNull);
     },
   );
 

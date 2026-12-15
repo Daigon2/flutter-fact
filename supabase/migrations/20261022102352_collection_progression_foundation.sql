@@ -1,3 +1,4 @@
+
 -- Paket B foundation. No active reward rule, online award engine or production seed data.
 create table app.collected_facts (
  user_id uuid not null references app.profiles on delete restrict,
@@ -164,4 +165,3 @@ alter function private.record_offline_collection(bigint,uuid) owner to fact_runt
 alter function private.set_saved(bigint,boolean,uuid) owner to fact_runtime;
 alter function private.collect_fact(bigint,double precision,double precision,double precision,timestamptz,uuid) owner to fact_runtime;
 revoke create on schema private from fact_runtime;
-;

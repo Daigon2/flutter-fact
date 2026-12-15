@@ -48,7 +48,7 @@ Future<KeyValueStore> loadKeyValueStore({
       await SharedPreferences.getInstance(),
       sink: sink,
     );
-  } on Object catch (error) {
+  } on Object catch (error, stackTrace) {
     // Absichtlich `Object` und nicht `Exception`: die Plattformkanäle melden
     // ihre Fehler als `PlatformException`, ältere Fassungen auch als
     // `MissingPluginException`, und ein `Error` aus der Bindung wäre hier
@@ -56,7 +56,7 @@ Future<KeyValueStore> loadKeyValueStore({
     sink.report(
       DiagnosticEvent('preferences.load_failed', <String, String>{
         'error': error.runtimeType.toString(),
-      }),
+      }, stackTrace),
     );
     return InMemoryKeyValueStore();
   }
@@ -109,12 +109,12 @@ final class SharedPreferencesKeyValueStore implements KeyValueStore {
   T? _read<T>(String key, T? Function(String key) getter) {
     try {
       return getter(key);
-    } on Object catch (error) {
+    } on Object catch (error, stackTrace) {
       _sink.report(
         DiagnosticEvent('preferences.read_failed', <String, String>{
           'key': key,
           'error': error.runtimeType.toString(),
-        }),
+        }, stackTrace),
       );
       return null;
     }
@@ -135,12 +135,12 @@ final class SharedPreferencesKeyValueStore implements KeyValueStore {
           'key': key,
         }),
       );
-    } on Object catch (error) {
+    } on Object catch (error, stackTrace) {
       _sink.report(
         DiagnosticEvent('preferences.write_failed', <String, String>{
           'key': key,
           'error': error.runtimeType.toString(),
-        }),
+        }, stackTrace),
       );
     }
   }

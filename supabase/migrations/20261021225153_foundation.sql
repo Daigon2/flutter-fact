@@ -174,4 +174,3 @@ revoke create on schema private from fact_runtime;
 -- Only migration owner controls role assignments until a separately reviewed admin command exists.
 create view public.profiles with(security_invoker=true) as select id,public_handle,username,version,created_at,updated_at from app.profiles;
 grant select on public.profiles to authenticated;
-;

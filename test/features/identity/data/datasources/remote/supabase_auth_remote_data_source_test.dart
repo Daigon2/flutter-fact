@@ -242,9 +242,10 @@ void main() {
       // unbekannter Parametername kommt als `null` an.
       //
       // Belegt gegen `03_Backend/supabase-schema.sql:201` und `:521-526`.
-      expect(SupabaseAuthRemoteDataSource.profilesTable, 'profiles');
-      expect(SupabaseAuthRemoteDataSource.usernameColumn, 'username');
+      expect(SupabaseAuthRemoteDataSource.profilesView, 'profiles');
+      expect(SupabaseAuthRemoteDataSource.versionColumn, 'version');
       expect(SupabaseAuthRemoteDataSource.profileIdColumn, 'id');
+      expect(SupabaseAuthRemoteDataSource.setUsernameFunction, 'set_username');
       expect(
         SupabaseAuthRemoteDataSource.checkUsernameFunction,
         'check_username',
@@ -576,35 +577,89 @@ void main() {
   });
 
   group('setUsername', () {
-    test('schreibt genau eine Spalte in genau eine Zeile', () async {
-      final source = dataSource((request) => reply(request, null, status: 204));
+    /// Antwortet auf das Lesen der Profilversion mit [version] und auf die RPC
+    /// mit [rpc]. Alles andere ist ein Testfehler.
+    http.Response Function(http.Request) profileThenRpc({
+      int version = 1,
+      http.Response Function(http.Request)? rpc,
+    }) {
+      return (request) {
+        if (request.method == 'GET' &&
+            request.url.path.endsWith(
+              '/${SupabaseAuthRemoteDataSource.profilesView}',
+            )) {
+          return reply(request, <Map<String, dynamic>>[
+            <String, dynamic>{'version': version},
+          ]);
+        }
+        if (request.url.path.endsWith(
+          '/rpc/${SupabaseAuthRemoteDataSource.setUsernameFunction}',
+        )) {
+          return rpc?.call(request) ??
+              reply(request, <String, dynamic>{
+                'data': <String, dynamic>{'username': 'jan'},
+              });
+        }
+        fail('unerwartete Anfrage ${request.method} ${request.url}');
+      };
+    }
 
-      await source.setUsername(userId: 'u-77', username: 'jan');
+    test('liest die Profilversion und ruft set_username mit ihr', () async {
+      // Dairens Schema lässt kein direktes Schreiben in public.profiles zu
+      // (eine View, nur SELECT). Der Name geht über die RPC, die eine
+      // erwartete Version und eine Operationskennung verlangt.
+      final source = dataSource(profileThenRpc(version: 3));
 
-      final sent = requests.single;
-      expect(sent.method, 'PATCH');
+      await source.setUsername(userId: 'u-77', username: 'Jan');
+
+      expect(requests, hasLength(2));
+      final read = requests.first;
+      expect(read.method, 'GET');
+      expect(read.url.queryParameters['id'], 'eq.u-77');
+      expect(read.url.queryParameters['select'], 'version');
+
+      final call = requests.last;
+      expect(call.method, 'POST');
+      final body = jsonDecode(call.body) as Map<String, dynamic>;
+      expect(body['p_username'], 'Jan');
+      expect(body['p_expected_version'], 3);
       expect(
-        sent.url.path,
-        endsWith('/${SupabaseAuthRemoteDataSource.profilesTable}'),
+        body['p_operation'],
+        matches(RegExp(r'^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-')),
       );
-      // Der Filter steht in der Abfrage, nicht im Rumpf. Ohne ihn schriebe das
-      // `update` jede Zeile der Tabelle.
-      expect(sent.url.query, 'id=eq.u-77');
-      expect(jsonDecode(sent.body), <String, dynamic>{
-        SupabaseAuthRemoteDataSource.usernameColumn: 'jan',
-      });
     });
 
-    test(
-      'ein Verstoß gegen den Eindeutigkeitsindex wird AuthRequestRejected',
-      () async {
+    test('ohne Profilzeile wird nicht gerufen, sondern abgelehnt', () async {
+      // Ein Gastkonto oder ein Konto, dessen Profil der Trigger nicht angelegt
+      // hat. Die RPC würde 40001 melden; die klare Ursache ist besser.
+      final source = dataSource(
+        (request) => reply(request, <Map<String, dynamic>>[]),
+      );
+
+      await expectLater(
+        source.setUsername(userId: 'u-77', username: 'jan'),
+        throwsA(
+          isA<AuthRequestRejected>().having(
+            (failure) => failure.code,
+            'code',
+            'profile_missing',
+          ),
+        ),
+      );
+      expect(requests, hasLength(1));
+    });
+
+    for (final code in <String>['23505', '22023', '55000', '40001']) {
+      test('$code aus der RPC wird AuthRequestRejected mit Code', () async {
         final source = dataSource(
-          (request) => reply(request, <String, dynamic>{
-            'code': '23505',
-            'message': 'duplicate key value violates unique constraint',
-            'details': null,
-            'hint': null,
-          }, status: 409),
+          profileThenRpc(
+            rpc: (request) => reply(request, <String, dynamic>{
+              'code': code,
+              'message': 'username already occupied',
+              'details': null,
+              'hint': null,
+            }, status: 400),
+          ),
         );
 
         await expectLater(
@@ -613,26 +668,23 @@ void main() {
             isA<AuthRequestRejected>().having(
               (failure) => failure.code,
               'code',
-              '23505',
+              code,
             ),
           ),
         );
-      },
-    );
+      });
+    }
 
     test('die Meldung des Backends geht nicht mit', () async {
-      // Sie trägt hier einen Indexnamen und damit einen Spaltennamen.
-      // `cross-cutting-concerns.md` verlangt, dass so etwas den Nutzer nicht
-      // erreicht.
       final source = dataSource(
-        (request) => reply(request, <String, dynamic>{
-          'code': '23505',
-          'message':
-              'duplicate key value violates unique constraint '
-              '"profiles_username_key"',
-          'details': null,
-          'hint': null,
-        }, status: 409),
+        profileThenRpc(
+          rpc: (request) => reply(request, <String, dynamic>{
+            'code': '23505',
+            'message': 'duplicate key "profiles_username_key"',
+            'details': null,
+            'hint': null,
+          }, status: 409),
+        ),
       );
 
       await expectLater(
@@ -646,6 +698,83 @@ void main() {
         ),
       );
     });
+  });
+
+  group('claimPendingUsername', () {
+    /// Meldet erst [userId] mit [name] in den Metadaten an und beantwortet
+    /// danach das Profil mit [profileUsername] und die RPC mit Erfolg.
+    Future<SupabaseAuthRemoteDataSource> signedIn({
+      required String? name,
+      required String? profileUsername,
+      String userId = 'u-77',
+    }) async {
+      final source = dataSource((request) {
+        if (request.url.path.endsWith('/token')) {
+          final json = sessionJson(userId);
+          (json['user'] as Map<String, dynamic>)['user_metadata'] =
+              <String, dynamic>{'name': ?name};
+          return reply(request, json);
+        }
+        if (request.method == 'GET') {
+          return reply(request, <Map<String, dynamic>>[
+            <String, dynamic>{'username': profileUsername, 'version': 2},
+          ]);
+        }
+        return reply(request, <String, dynamic>{
+          'data': <String, dynamic>{'username': name},
+        });
+      });
+      await source.signInWithPassword(email: 'a@b.de', password: 'x');
+      requests.clear();
+      return source;
+    }
+
+    test('ohne Anmeldung passiert nichts', () async {
+      final source = dataSource((request) => fail('keine Anfrage erwartet'));
+
+      await source.claimPendingUsername();
+
+      expect(requests, isEmpty);
+    });
+
+    test('ohne Namen in den Metadaten passiert nichts', () async {
+      final source = await signedIn(name: null, profileUsername: null);
+
+      await source.claimPendingUsername();
+
+      expect(requests, isEmpty);
+    });
+
+    test('hat das Profil schon einen Namen, wird nur gelesen', () async {
+      final source = await signedIn(name: 'jan', profileUsername: 'jan');
+
+      await source.claimPendingUsername();
+
+      expect(requests.single.method, 'GET');
+      expect(requests.single.url.queryParameters['id'], 'eq.u-77');
+    });
+
+    test(
+      'fehlt der Name im Profil, wird der aus der Registrierung gesetzt',
+      () async {
+        final source = await signedIn(
+          name: 'Stadtfuchs',
+          profileUsername: null,
+        );
+
+        await source.claimPendingUsername();
+
+        expect(requests, hasLength(2));
+        final call = requests.last;
+        expect(
+          call.url.path,
+          endsWith('/rpc/${SupabaseAuthRemoteDataSource.setUsernameFunction}'),
+        );
+        final body = jsonDecode(call.body) as Map<String, dynamic>;
+        expect(body['p_username'], 'Stadtfuchs');
+        expect(body['p_expected_version'], 2);
+      },
+    );
   });
 
   group('currentSession und sessionChanges', () {

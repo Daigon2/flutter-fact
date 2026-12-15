@@ -1,3 +1,4 @@
+
 create table app.fact_submissions (
  id uuid primary key default gen_random_uuid(), author_id uuid not null references app.profiles on delete restrict,
  target_fact_id bigint references app.facts on delete restrict, base_version bigint,
@@ -504,4 +505,3 @@ do $$ declare r record; begin
  end loop;
 end $$;
 revoke create on schema private from fact_runtime;
-;

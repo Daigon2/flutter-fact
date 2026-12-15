@@ -92,6 +92,10 @@ class ConsoleDiagnosticSink implements DiagnosticSink {
     // schlechteste denkbare Zeitpunkt.
     try {
       _write(formatDiagnosticLine(event));
+      final StackTrace? stackTrace = event.stackTrace;
+      if (stackTrace != null) {
+        formatDiagnosticStackLines(stackTrace).forEach(_write);
+      }
     } on Object catch (_) {
       // Bewusst leer. Es gibt keinen zweiten Kanal, über den ein Fehler der
       // Ausgabe gemeldet werden könnte.
@@ -123,6 +127,21 @@ String formatDiagnosticLine(DiagnosticEvent event) {
   }
   return buffer.toString();
 }
+
+/// Baut die Zeilen der Stapelspur [stackTrace], je Rahmen eine.
+///
+/// **Jede Zeile trägt das Präfix**, eingerückt unter die Kopfzeile aus
+/// [formatDiagnosticLine]. Ohne Präfix fiele die Spur durch den Filter aus dem
+/// Abschnitt "Filtern auf dem Gerät", und auf dem Gerät käme nur die Kopfzeile
+/// an. Die Kopfzeile selbst bleibt unverändert, damit jeder Filter auf den
+/// Ereignisnamen weiter greift.
+///
+/// Eine eigene Zeile je Rahmen statt eines Blocks, weil Logcat sehr lange
+/// Einträge abschneidet.
+List<String> formatDiagnosticStackLines(StackTrace stackTrace) => <String>[
+  for (final String frame in stackTrace.toString().split('\n'))
+    if (frame.trim().isNotEmpty) '$diagnosticLinePrefix   $frame',
+];
 
 /// Schreibt [line] auf die Konsole des Prozesses.
 ///

@@ -1,0 +1,101 @@
+# Die 50 Schritte auf einen Blick
+
+Stand 15.12.2026. Eine Zeile je Schritt. Diese Tabelle ist die Übersicht;
+**was als Nächstes gebaut wird, steht in `docs/rebuild/queue.md`**, nicht hier.
+Belege, Messungen und Abweichungen je Schritt stehen weiter in
+`REBUILD_STATUS.md` im Abschnitt der jeweiligen Phase.
+
+## Wie die Spalten zu lesen sind
+
+- **Status** übernimmt die Kästchen aus `REBUILD_STATUS.md`
+  (`[x]` fertig, `[~]` in Arbeit, `[ ]` offen, `[!]` gesperrt). Zwei Zusätze:
+  - **lokal fertig, Server fehlt:** Oberfläche und Logik stehen, aber nichts
+    davon erreicht die Datenbank. Betrifft 20, 22 und 31.
+  - **nach v1:** geparkt nach Entscheidung E3 (15.12.2026): keine Gruppen-Jagd,
+    keine Teams, Touren, KI-Guide, Kommentare, Bewertungen und Rallye in
+    Version 1. Das ursprüngliche Kästchen steht in Klammern dahinter.
+- **Server-Schnittstelle** nennt die View oder RPC aus Dairens Schema
+  (`supabase/migrations/`, ADR-011), an die der Schritt gehört. „keine" heißt:
+  der Schritt braucht keinen Server. „fehlt: …" heißt: das Schema hat dafür
+  noch nichts, die Lücke ist ein Paket in der Warteschlange.
+- **Besitzer** ist der Ort im Code, dem der Schritt gehört
+  (`lib/features/<name>` oder ein anderer Baum unter `lib/`), nach
+  `docs/architecture/domain-map.md` und `lib/features/README.md`.
+
+## Der Stand in einem Satz
+
+35 von 50 Kästchen stehen auf `[x]`. Davon sind drei nur lokal fertig, und
+**kein einziger Schritt schreibt bisher auf den Server**: Sammeln, Merken und
+Münzen leben im Gerät. Deshalb gilt seit dem 15.12.2026 „Server zuerst" (E1),
+Pakete P06 bis P11.
+
+## Tabelle
+
+| Schritt | Titel | Status | Server-Schnittstelle | Besitzer |
+|---|---|---|---|---|
+| 1 | Projekt-Gerüst | fertig | keine | `lib/app` |
+| 2 | Pakete festgenagelt | fertig | keine | `pubspec.yaml` |
+| 3 | Design-Tokens | fertig | keine | `lib/app/theme` |
+| 4 | i18n-Fundament | fertig | keine | `lib/app`, `tool/generate_i18n.dart` |
+| 5 | Datenmodell und Supabase-Client | fertig | `public.facts` (Spaltenvertrag gegen den Mapper: P05) | `facts` |
+| 6 | App-Shell | fertig | keine | `lib/app` |
+| 7 | Startbildschirm | fertig | keine | `identity` |
+| 8 | Audio-Aktivierungsdialog | fertig | keine | `settings` |
+| 9 | Anmeldung | fertig | Supabase Auth, `public.profiles` | `identity` |
+| 10 | Registrierung | fertig | `check_username`, `set_username`, `set_account_preferences` (Regeln angleichen: P06) | `identity` |
+| 11 | Tutorial-Overlay | fertig | keine | `lib/app/onboarding` |
+| 12 | MapLibre mit gebackenem Stil | fertig | keine | `lib/map` |
+| 13 | Kamera-Verhalten | fertig | keine | `lib/map` |
+| 14 | Kompass-Rotation | fertig (am Gerät ungeprüft) | keine | `lib/map`, `lib/services/orientation` |
+| 15 | Cluster-Layer und Antippen | fertig | `public.facts` | `discovery` |
+| 16 | Einzel-Marker | fertig | `public.facts` | `discovery` |
+| 17 | Münz-Proximity-Animation | fertig | keine | `discovery` |
+| 18 | 3D-Avatar | fertig | keine | `lib/map/presentation/avatar` |
+| 19 | Top-Chrome | fertig | keine | `discovery` |
+| 20 | Sammel-Erlebnis | **lokal fertig, Server fehlt** | `collect_fact`, offline `record_offline_collection` (P07, P08) | heute `facts` (`collected_facts_store.dart`), Ziel `collection` |
+| 21 | Fakt-Akte | fertig | `public.facts` | `facts` |
+| 22 | Sammel-Enthüllung | **lokal fertig, Server fehlt** | `collect_fact`, `record_offline_collection`; Belohnung aus der Server-Antwort (P08) | heute `facts`, Ziel `collection` |
+| 23 | Akte-Interaktion | gesperrt `[!]`; Zitat-Tipp fertig, Kommentare **nach v1** | `set_saved`, `public.saved_facts` (P09); Kommentare: keine (nach v1) | `facts` |
+| 24 | Damals/Heute | offen | keine im Schema; Daten kuratiert aus `damals-heute.jsx` | `facts` |
+| 25 | Audio-Dienst | fertig | keine | `lib/services/speech` |
+| 26 | Karten-Audio-Kopplung | fertig | keine | `discovery`, `lib/services/audio` |
+| 27 | Rätsel-Sheet mit vollem Mapping | fertig | `get_fact_puzzles`; fehlt: Auswerter (P13) | `puzzles` |
+| 28 | Alle Rätseltypen | gesperrt `[!]` (E-08); Foto-Rätsel nicht in v1 | `get_fact_puzzles`; fehlt: Auswerter `submit_puzzle_answer` (P13) | `puzzles` |
+| 29 | Hinweis im Rätsel | offen | `get_fact_puzzles`; fehlt: Auswerter (P13) | `puzzles` |
+| 30 | Auflösungs-Bildschirm | offen | `get_fact_puzzles`; fehlt: Auswerter (P13) | `puzzles` |
+| 31 | Hinweis-Ökonomie | **lokal fertig, Server fehlt** | fehlt: Hinweis-Kauf als Wallet-Buchung (P15) | `challenges`, `progression` |
+| 32 | Punkte gegen Münzen | gesperrt `[!]` (E-19) | fehlt: Hinweis-Kauf (P15); Betrag bestimmt nie der Client | `progression` |
+| 33 | Assistent | fertig | keine | `challenges` |
+| 34 | Solo-Setup | fertig | keine | `challenges` |
+| 35 | Hotspot-Auswahl | fertig | keine | `challenges` |
+| 36 | Phasen-Maschine | fertig | keine (Jagd lokal, ADR-007) | `challenges` |
+| 37 | Active-UI, Jagd-Pille | fertig | keine | `challenges` |
+| 38 | Rätsel und Ökonomie in der Jagd | gesperrt `[!]` (E-08 über Schritt 28) | `get_fact_puzzles`; fehlt: Auswerter (P13) | `challenges`, `puzzles` |
+| 39 | Pause und Ergebnis | fertig | keine; Gutschrift am Jagdende fehlt (E-19: Zeit rechnet der Server) | `challenges` |
+| 40 | Gruppen-Flow | **nach v1** (`[ ]`) | keine im Schema (ADR-009 beschreibt Realtime) | `challenges` |
+| 41 | Tour-Setup | **nach v1** (`[!]`) | keine im Schema | `tours` |
+| 42 | Route (OpenRouteService) | **nach v1** (`[!]`) | keine im Schema | `tours` |
+| 43 | Tour-HUD | **nach v1** (`[ ]`) | keine im Schema | `tours` |
+| 44 | Hinweis und Rätsel in der Tour | **nach v1** (`[!]`) | keine im Schema | `tours`, `puzzles` |
+| 45 | Bibliothek | fertig | `public.collected_facts`, `public.facts` (noch nicht angeschlossen) | `collection` |
+| 46 | Cover und Illustrationen | fertig | keine | `collection` |
+| 47 | Kapitel und Lesemodus | fertig; „Frag Claude" (E-83) **nach v1** | `public.collected_facts`, `public.facts` (noch nicht angeschlossen) | `collection` |
+| 48 | Rangliste | offen | `get_leaderboard`, `get_player_card` (P10); je Stadt und Woche fehlt (P24) | `progression` |
+| 49 | Trophäen | in Arbeit `[~]`; Liste steht | `app.medal_definitions`, lesend über `get_my_customization`, `get_player_card`; fehlt: Vergabe (P23) | `progression` |
+| 50 | Creator und Paritäts-Sweep | gesperrt `[!]` | `save_submission`, `transition_submission`, `list_my_submissions`, `get_my_submission`; fehlt: Storage für Fotos | `creator` (Vorschlag) |
+
+## Was nicht in dieser Tabelle steht
+
+- **Pakete ohne eigenen Schritt:** Konto löschen (P14, Pflicht für v1),
+  öffentliche Städteliste (P12), Englisch als Grundsprache (P16), Daily
+  (P22, RPCs `get_daily_today`, `get_daily_story`, `submit_daily_action`,
+  `get_daily_history`). Sie stehen nur in `docs/rebuild/queue.md`.
+- **Die Titel** sind die aus `REBUILD_STATUS.md`, wo nötig ins Deutsche
+  übertragen. Der Wortlaut des Plans steht in `08_Flutter/REBUILD_PLAN.md` im
+  Lese-Repo.
+
+## Pflege
+
+Wer einen Schritt oder ein Paket abschließt, ändert hier die Zeile und in
+`REBUILD_STATUS.md` das Kästchen, im selben Commit. Weichen beide voneinander
+ab, ist das ein Fehler in der Doku und kein zweiter Stand.
