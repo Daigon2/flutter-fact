@@ -668,6 +668,82 @@ void main() {
       expect(result.defects.single.field, '_i18n');
     });
 
+    test('der Hook kommt flach und aus _i18n an (P28)', () {
+      // Spalte `hook` und `_i18n.<lang>.hook` aus der Migration
+      // `20261216090000_fact_text_hook.sql`.
+      final result = mapper.mapRecords(<Object?>[
+        factRow(
+          overrides: <String, Object?>{
+            'hook': 'Hier stand einst das höchste Bierzelt.',
+            '_i18n': <String, dynamic>{
+              'en': <String, dynamic>{
+                'titel': 'The Glyptothek',
+                'hook': 'The tallest beer tent once stood here.',
+              },
+            },
+          },
+        ),
+      ]);
+
+      final fact = result.facts.single;
+      expect(result.defects, isEmpty);
+      expect(fact.content.hook, 'Hier stand einst das höchste Bierzelt.');
+      expect(
+        fact.contentFor('en', fallbackLanguageCode: 'de').hook,
+        'The tallest beer tent once stood here.',
+      );
+      expect(
+        fact.contentFor('de', fallbackLanguageCode: 'de').hook,
+        'Hier stand einst das höchste Bierzelt.',
+      );
+    });
+
+    test('ohne Hook bleibt er null, ohne Mangel', () {
+      // Der Normalfall heute: kein Fakt hat einen (J8). Auch eine Zeile aus
+      // der View vor P28, ganz ohne die Spalte, ist kein Defekt.
+      final result = mapper.mapRecords(<Object?>[
+        factRow(overrides: <String, Object?>{'hook': null}),
+        factRow(overrides: <String, Object?>{'id': 1002}),
+      ]);
+
+      expect(result.defects, isEmpty);
+      for (final fact in result.facts) {
+        expect(fact.content.hook, isNull);
+        expect(fact.contentFor('en', fallbackLanguageCode: 'de').hook, isNull);
+      }
+    });
+
+    test('ein Hook, der kein Text ist, kostet nur das Feld', () {
+      final result = mapWithNeighbours(
+        factRow(
+          overrides: <String, Object?>{'id': 1002, 'nr': 'MUC_002', 'hook': 42},
+        ),
+      );
+
+      expect(idsOf(result), orderedEquals(<int>[1001, 1002, 1003]));
+      expect(result.facts[1].content.hook, isNull);
+      expect(result.defects.single.field, 'hook');
+    });
+
+    test('ein Sprachblock nur mit Hook zählt als Übersetzung', () {
+      final result = mapper.mapRecords(<Object?>[
+        factRow(
+          overrides: <String, Object?>{
+            '_i18n': <String, dynamic>{
+              'en': <String, dynamic>{
+                'hook': 'The tallest beer tent was here.',
+              },
+            },
+          },
+        ),
+      ]);
+
+      expect(
+        result.facts.single.translatedLanguageCodes,
+        orderedEquals(<String>['en']),
+      );
+    });
+
     test('ein leerer Sprachblock wird nicht als Sprache geführt', () {
       final result = mapper.mapRecords(<Object?>[
         factRow(

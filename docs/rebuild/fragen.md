@@ -24,6 +24,27 @@ verbunden. Ab jetzt kommen Datenbankänderungen als Migration per PR nach
 production" an? Wenn ja, landet jede gemergte Migration sofort live, und wir
 behandeln Datenbank-PRs entsprechend vorsichtig.
 
+### D3 Wie kommen die Anreißer (Hooks) in die Datenbank?
+
+Stand 16.12.2026, P28. Die Migration `20261216090000_fact_text_hook.sql`
+legt `app.fact_texts.hook` an (leer erlaubt, sonst 1 bis 60 Zeichen) und
+zeigt die Spalte in `public.facts`. Drei Dinge brauchen dich:
+
+1. **Es gibt keinen Schreibweg von der Faktenpipeline in dein Schema.**
+   `save_editor_fact_draft` und `approve_new_fact_submission` führen eine
+   Positivliste der Felder und lehnen `hook` ab. Über welchen Weg soll die
+   Pipeline Fakten samt Hook einspielen?
+2. `validate_fact` vergleicht jede freigegebene Übersetzung mit dem
+   deutschen Text. Hat der deutsche Text einen Hook, muss ihn auch jede
+   freigegebene Übersetzung haben, sonst wird nicht veröffentlicht. So
+   gewollt?
+3. `public.get_fact_text` liefert den Hook nicht. Die App ruft die
+   Funktion nicht auf; soll sie ihn trotzdem liefern?
+
+**Empfehlung:** 1 klärt sich mit dem Import-Weg der Pipeline (eigene RPC
+mit Dienstrolle); 2 so lassen, das ist dieselbe Regel wie für jedes Feld;
+3 ergänzen, sobald jemand die Funktion braucht.
+
 ## An Janek
 
 ### J1 Sehen Gäste im Münzflug „+50 🪙“?
