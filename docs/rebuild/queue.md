@@ -96,9 +96,12 @@ Legende: `[ ]` offen, `[~]` in Arbeit, `[x]` fertig (PR offen oder gemergt),
   Registrierung mit 42501 beendet), Name nach E-Mail-Bestätigung beim ersten
   Login. **Heimatort ausgelagert nach P12b**, weil `set_account_preferences`
   eine Stadt-ID verlangt und die App nur den Namen kennt.
-- [ ] **P07 Sammeln online, Domäne.** `collection/domain`: `CollectAttempt`,
-  `CollectOutcome`, Repository-Port, Operation-UUID; Supabase-Adapter auf
-  `collect_fact`; Fehlercodes auf Domänenfehler.
+- [x] **P07 Sammeln online, Domäne.** `collection/domain`: `CollectAttempt`
+  mit Vorprüfung (30 m, 30 s, 5 s Vorlauf, gültige Koordinaten),
+  `CollectOutcome`, acht `CollectFailure`-Fälle, Port; Adapter auf
+  `collect_fact`, der 22023 über die Meldungstexte der Migration trennt (ein
+  Test liest sie dort nach). Fakt-Nummer als `int`, weil eine Feature-Domäne
+  `FactId` aus `facts` nicht importieren darf. Noch nicht verdrahtet: P08.
 - [ ] **P08 Sammeln online, Oberfläche.** Restdistanz, „GPS zu ungenau",
   Belohnung aus der Server-Antwort; lokale Liste wird Cache. Offline über
   `record_offline_collection`.
