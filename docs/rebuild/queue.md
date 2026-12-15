@@ -48,6 +48,11 @@ Legende: `[ ]` offen, `[~]` in Arbeit, `[x]` fertig (PR offen oder gemergt),
   Ergebnisse geprüft sind.
 - E7 Doku-Neuaufbau: HANDOFF kurz, Plan als Tabelle, Geschichte ins Archiv.
 - E8 Deutsch und Englisch sind beide Grundsprachen jedes Fakts.
+- E9 (Janek, 15.12.2026 spätabends): **Die aktuelle PWA (Stand 25.10.2026)
+  ist der Zielstand.** Alle A-Punkte aus `docs/rebuild/pwa-delta-2026-10.md`
+  werden an den gebauten Schritten nachgezogen. Was in v1 kommt und
+  Datenbank braucht, baue ich als Migration auf Dairens Schema. B- und
+  D-Punkte nach Empfehlung, Wortlaut in `fragen.md`.
 - Runde 2, nach Empfehlung: Gäste dürfen entdecken und lokal sammeln, Münzen
   gibt es erst mit Konto (Schema-Semantik). Benutzername einmalig, wie im
   Schema. Foto-Rätsel nicht in v1. Konto löschen ist Pflicht für v1.
@@ -137,6 +142,10 @@ Legende: `[ ]` offen, `[~]` in Arbeit, `[x]` fertig (PR offen oder gemergt),
   - [ ] P09c Merken: `set_saved` und `saved_facts` erst mit dem Knopf. Die
     App hat noch keinen Merken-Knopf (`fact_page.dart:58`); Daten ohne
     Oberfläche wären Vorrat (ADR-002).
+- [ ] **P09d PWA-Delta einreihen (E9).** Aus `pwa-delta-2026-10.md` je
+  Punkt ein Paket anlegen: A-Punkte an ihre Schritte, B/D nach Empfehlung
+  (Entscheidungen in `fragen.md`), Datenbankbedarf als eigene Pakete.
+  Danach steht die Reihenfolge neu.
 - [ ] **P10 Rangliste** über `get_leaderboard` und `get_player_card`.
 - [ ] **P11 Stadt bekommt ein Zuhause.** `CityId`, `currentCityProvider`,
   Mapper liest `city_id`/`city_slug`, die Platzhalter „München" verschwinden.
