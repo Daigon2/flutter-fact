@@ -109,9 +109,12 @@ Legende: `[ ]` offen, `[~]` in Arbeit, `[x]` fertig (PR offen oder gemergt),
     Restdistanz („Noch 70 m bis zum Einsammeln"), „GPS zu ungenau" über
     30 m, auch für das automatische Sammeln bei 18 m. Zwei neue Texte nach
     Empfehlung in der Ergänzung.
-  - [ ] P08c Buchung: angemeldet über `CollectionRepository`, abgemeldet
-    nur lokal; Münzflug und Betrag aus `CollectOutcome`; lokale Liste ist
-    Cache.
+  - [x] P08c Buchung: angemeldet über `CollectFactService` an
+    `collect_fact` mit der auslösenden Ortung, abgemeldet nur lokal; lokale
+    Liste ist Cache. Münzflug zeigt 50 (Regel `discover`, per Test an die
+    Migration gebunden), weil er vor der Antwort läuft. Ablehnung meldet
+    `discovery.collect.rejected` ohne Fakt-Kennung. Ob Gäste die Zahl
+    sehen: Frage J1 in `fragen.md`.
   - [ ] P08d Offline: bei `CollectUnavailable` `record_offline_collection`
     oder später derselbe Versuch mit derselben Operationskennung.
 - [ ] **P09 Merken, Münzen, Fortschritt vom Server.** `set_saved`,

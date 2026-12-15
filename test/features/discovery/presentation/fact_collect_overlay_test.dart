@@ -141,7 +141,7 @@ void main() {
             children: <Widget>[
               FactCollectOverlay(
                 coinAmount: coinAmount,
-                onCollected: collected.add,
+                onCollected: (String id, _) => collected.add(id),
                 onOpenFact: opened.add,
                 nextDouble: nextDouble ?? () => 0.5,
               ),

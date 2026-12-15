@@ -9,6 +9,11 @@ import 'package:fact_app/core/anchors/anchor_scope.dart';
 import 'package:fact_app/core/anchors/anchor_target.dart';
 import 'package:fact_app/core/diagnostics/diagnostic_sink.dart';
 import 'package:fact_app/core/diagnostics/diagnostics_providers.dart';
+import 'package:fact_app/features/collection/application/collect_fact_service.dart';
+import 'package:fact_app/features/collection/domain/entities/collect_attempt.dart';
+import 'package:fact_app/features/collection/domain/entities/collect_outcome.dart';
+import 'package:fact_app/features/collection/domain/failures/collect_failure.dart';
+import 'package:fact_app/features/collection/domain/repositories/collection_repository.dart';
 import 'package:fact_app/features/discovery/presentation/discovery_anchors.dart';
 import 'package:fact_app/features/discovery/presentation/fact_balloon_images.dart';
 import 'package:fact_app/features/discovery/presentation/fact_categories.dart';
@@ -142,6 +147,7 @@ void main() {
     bool withFakeHost = true,
     DiagnosticSink? diagnostics,
     MapOverlay overlay = factOverlay,
+    CollectionRepository? collection,
   }) {
     // **Mit `addTearDown`, und das ist seit Schritt 12 keine Kosmetik mehr:**
     // an diesem Container hängen jetzt eine `MapHostRegistry` und ein
@@ -168,6 +174,16 @@ void main() {
         // vom Fakt zur Überlagerung steht vollständig in
         // `fact_overlay_test.dart`.
         factOverlayProvider.overrideWith((ref) async => overlay),
+        // P08c: mit einem Repository ist jemand angemeldet, ohne ist es ein
+        // Gast. Die Uhr steht eine Sekunde nach `fixAt()`, sonst wäre jede
+        // Testortung für die Vorprüfung uralt.
+        if (collection != null) ...[
+          collectionRepositoryProvider.overrideWithValue(collection),
+          collectionSignedInProvider.overrideWithValue(true),
+        ],
+        collectClockProvider.overrideWithValue(
+          () => DateTime.utc(2026, 12, 15, 18, 0, 1),
+        ),
       ],
     );
     addTearDown(container.dispose);
@@ -2026,37 +2042,65 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('die Münzen bucht dabei niemand, und das ist gemeldet', (
+    testWidgets('angemeldet geht das Sammeln mit der Ortung an den Server', (
       tester,
     ) async {
-      // `MapPage.unbookedCollectEvent`. Die Naht ist absichtlich sichtbar:
-      // die Belohnungsregel aus J-C verlangt ein Buchungsjournal, das es
-      // nicht gibt. Wer die Buchung anschließt, löscht diese Meldung, und
-      // dieser Test ist die Stelle, an der er es merkt.
-      final RecordingSink sink = RecordingSink();
+      // P08c. Gesammelt wird lokal **und** auf dem Server; die lokale Liste
+      // ist der Zwischenspeicher, `collect_fact` die Wahrheit.
+      final _RecordingCollection collection = _RecordingCollection();
       final ProviderContainer container = newContainer(
         overlay: numericOverlay,
-        diagnostics: sink,
+        collection: collection,
       );
       await pumpPage(tester, container: container);
       await mapComesAlive(tester, zoom: 16);
 
       await emitFix(tester, fixAt());
+      await tester.pump();
 
-      expect(
-        sink.events
-            .map((DiagnosticEvent event) => event.name)
-            .where((String name) => name == MapPage.unbookedCollectEvent),
-        <String>[MapPage.unbookedCollectEvent],
+      final CollectAttempt sent = collection.attempts.single;
+      expect(sent.factId, 7);
+      expect(sent.latitude, 48.1351);
+      expect(sent.longitude, 11.582);
+      expect(sent.accuracyMeters, 8);
+      expect(sent.measuredAtUtc, DateTime.utc(2026, 12, 15, 18));
+    });
+
+    testWidgets('als Gast geht nichts an den Server', (tester) async {
+      final ProviderContainer container = newContainer(overlay: numericOverlay);
+      await pumpPage(tester, container: container);
+      await mapComesAlive(tester, zoom: 16);
+
+      await emitFix(tester, fixAt());
+      await tester.pump();
+
+      // Lokal gesammelt ist trotzdem, Runde 2: Gäste sammeln auf dem Gerät.
+      expect(container.read(collectedFactsProvider), isNotEmpty);
+    });
+
+    testWidgets('lehnt der Server ab, wird das ohne Fakt-Kennung gemeldet', (
+      tester,
+    ) async {
+      final RecordingSink sink = RecordingSink();
+      final _RecordingCollection collection = _RecordingCollection()
+        ..failure = const CollectOutOfRange(code: '22023');
+      final ProviderContainer container = newContainer(
+        overlay: numericOverlay,
+        diagnostics: sink,
+        collection: collection,
+      );
+      await pumpPage(tester, container: container);
+      await mapComesAlive(tester, zoom: 16);
+
+      await emitFix(tester, fixAt());
+      await tester.pump();
+
+      final DiagnosticEvent rejected = sink.events.singleWhere(
+        (DiagnosticEvent e) => e.name == MapPage.collectRejectedEvent,
       );
       expect(
-        sink.events
-            .where(
-              (DiagnosticEvent e) => e.name == MapPage.unbookedCollectEvent,
-            )
-            .single
-            .attributes,
-        isEmpty,
+        rejected.attributes,
+        <String, String>{'failure': 'CollectOutOfRange'},
         reason:
             'die Fakt-Kennung darf nicht mitgehen, sie wäre zusammen mit der '
             'öffentlichen Koordinate eine Standortspur (security.md §6)',
@@ -2283,4 +2327,31 @@ class TestClock {
   Duration call() => now;
 
   void advance(Duration by) => now += by;
+}
+
+/// Nimmt Sammelversuche auf und antwortet wie `collect_fact`.
+class _RecordingCollection implements CollectionRepository {
+  final List<CollectAttempt> attempts = <CollectAttempt>[];
+  CollectFailure? failure;
+
+  @override
+  Future<CollectOutcome> collect(CollectAttempt attempt) async {
+    attempts.add(attempt);
+    final CollectFailure? problem = failure;
+    if (problem != null) {
+      throw problem;
+    }
+    return CollectOutcome(
+      factId: attempt.factId,
+      confirmedAtUtc: DateTime.utc(2026, 12, 15, 18),
+      rewarded: true,
+      alreadyClaimed: false,
+      creditedCoins: 50,
+      creditedXp: 10,
+      creditedScore: 10,
+      coinBalance: 50,
+      xp: 10,
+      score: 10,
+    );
+  }
 }

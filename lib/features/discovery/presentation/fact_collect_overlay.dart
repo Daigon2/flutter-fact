@@ -123,9 +123,11 @@ class FactCollectOverlay extends ConsumerStatefulWidget {
   /// in dieser Sekunde den Bildschirm wechseln, die App könnte abgeschossen
   /// werden, und ein Sammeln, das erst danach zählte, wäre verloren.
   ///
-  /// Was daran hängt, entscheidet der Aufrufer. Heute hängt daran keine
-  /// Buchung, siehe den Bibliothekskopf.
-  final void Function(String factId) onCollected;
+  /// Was daran hängt, entscheidet der Aufrufer. Seit P08c (15.12.2026)
+  /// bucht er damit auf dem Server, deshalb geht die Ortung mit, die das
+  /// Sammeln ausgelöst hat: `collect_fact` prüft genau diese Messung, nicht
+  /// eine spätere.
+  final void Function(String factId, DevicePosition? fix) onCollected;
 
   /// Öffnet das Fakt-Blatt, [factCollectRevealDelay] nach dem Tipp.
   ///
@@ -503,7 +505,7 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
     required MapPosition factPosition,
   }) {
     _collecting = true;
-    widget.onCollected(factId);
+    widget.onCollected(factId, _fix);
     _revealTimer?.cancel();
     _revealTimer = Timer(factCollectRevealDelay, () => _reveal(factId));
 

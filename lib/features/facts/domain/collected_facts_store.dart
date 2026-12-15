@@ -4,8 +4,9 @@
 ///
 /// Seit Schritt 20 kann man auf der Karte sammeln, und seither passierte
 /// dabei **nichts, das den nächsten Start überlebt**. `MapPage` meldete das
-/// Ereignis an die Diagnosesenke und das war alles, nachzulesen an
-/// `MapPage.unbookedCollectEvent`. Zwei Dinge hingen daran:
+/// Ereignis an die Diagnosesenke und das war alles (das Ereignis
+/// `discovery.collect.unbooked`, seit P08c ersetzt durch die Buchung über
+/// `collect_fact`). Zwei Dinge hingen daran:
 ///
 ///  1. **Das automatische Sammeln der Quelle war nicht baubar.**
 ///     `scanAutoOpenRef` (`screen-map.jsx:1471-1489`) sucht den nächsten Fakt,

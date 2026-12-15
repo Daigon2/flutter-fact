@@ -26,7 +26,15 @@ behandeln Datenbank-PRs entsprechend vorsichtig.
 
 ## An Janek
 
-(keine offen)
+### J1 Sehen Gäste im Münzflug „+50 🪙“?
+**Lage:** Seit P08c bucht nur ein angemeldetes Konto Münzen auf dem Server
+(Runde 2: Gäste sammeln lokal). Der Münzflug läuft aber für alle und zeigt
+„+50 🪙“, auch für Gäste, die nichts gutgeschrieben bekommen.
+**Empfehlung, so gebaut:** vorerst unverändert lassen. Der Flug ist das
+Belohnungsgefühl des Sammelns, und die Münzen sind ein Anreiz, ein Konto
+anzulegen.
+**Alternative:** für Gäste der Flug ohne Zahl, oder mit dem Hinweis
+„Mit Konto: +50 🪙“. Das wäre ein kleiner Umbau am Münzflug.
 
 ## Beantwortet
 
