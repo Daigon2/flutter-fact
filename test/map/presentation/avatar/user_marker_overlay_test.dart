@@ -7,6 +7,7 @@ import 'package:fact_app/map/domain/map_host.dart';
 import 'package:fact_app/map/domain/map_overlay.dart';
 import 'package:fact_app/map/domain/map_overlay_tap.dart';
 import 'package:fact_app/map/domain/map_position.dart';
+import 'package:fact_app/map/domain/map_route_line.dart';
 import 'package:fact_app/map/domain/map_screen_point.dart';
 import 'package:fact_app/map/domain/map_viewport.dart';
 import 'package:fact_app/map/presentation/avatar/avatar_look.dart';
@@ -455,6 +456,18 @@ class FakeMarkerMapHost implements MapHost {
 
   @override
   void removeOverlay(String overlayId) {}
+
+  /// Die gesetzten Linien, in der Reihenfolge des Eingangs (P27d).
+  final List<MapRouteLine> routeLines = <MapRouteLine>[];
+
+  /// Die entfernten Linien, in der Reihenfolge des Eingangs (P27d).
+  final List<String> removedRouteLines = <String>[];
+
+  @override
+  void setRouteLine(MapRouteLine line) => routeLines.add(line);
+
+  @override
+  void removeRouteLine(String lineId) => removedRouteLines.add(lineId);
 
   @override
   Future<List<MapScreenPoint?>> projectToScreen(List<MapPosition> positions) {

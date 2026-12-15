@@ -24,6 +24,7 @@ import 'package:fact_app/features/discovery/presentation/fact_overlay.dart';
 import 'package:fact_app/features/discovery/presentation/map_camera_intents.dart';
 import 'package:fact_app/features/discovery/presentation/map_mode.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/fact_overlay_providers.dart';
+import 'package:fact_app/features/discovery/presentation/notifiers/fact_way_providers.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/map_mode_providers.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/user_location_providers.dart';
 import 'package:fact_app/features/discovery/presentation/pages/map_page.dart';
@@ -42,6 +43,7 @@ import 'package:fact_app/map/domain/map_overlay.dart';
 import 'package:fact_app/map/domain/map_overlay_tap.dart';
 import 'package:fact_app/map/domain/map_position.dart';
 import 'package:fact_app/map/domain/map_position_rect.dart';
+import 'package:fact_app/map/domain/map_route_line.dart';
 import 'package:fact_app/map/domain/map_screen_point.dart';
 import 'package:fact_app/map/domain/map_viewport.dart';
 import 'package:fact_app/services/location/device_position.dart';
@@ -1339,6 +1341,39 @@ void main() {
       expect(idsOfLastOverlay(), <String>['fern']);
     });
 
+    testWidgets('das Ziel eines Wegs fehlt, solange der Weg steht (P27d)', (
+      tester,
+    ) async {
+      // Am Ziel steht der eigene Zielpin; der normale Ballon wird so lange
+      // ausgeblendet, sonst stünde er doppelt da (`sm:2672-2674`).
+      final ProviderContainer container = newContainer(
+        overlay: overlayWithNearbyFact,
+      );
+      await tester.runAsync(() async {
+        await pumpPage(tester, container: container);
+        await tester.pump();
+        await awaitBalloons(tester);
+      });
+      await mapComesAlive(tester, zoom: 16);
+      expect(idsOfLastOverlay(), <String>['nah', 'fern']);
+
+      container
+          .read(factWayProvider.notifier)
+          .show(
+            FactWay(
+              factId: 'fern',
+              target: overlayWithNearbyFact.points.last.position,
+              style: factCategoryStylesByKey['hist']!,
+            ),
+          );
+      await tester.pump();
+      expect(idsOfLastOverlay(), <String>['nah']);
+
+      container.read(factWayProvider.notifier).clear();
+      await tester.pump();
+      expect(idsOfLastOverlay(), <String>['nah', 'fern']);
+    });
+
     testWidgets('bei zu kleinem Zoom ist er wieder drin', (tester) async {
       // **Parität und keine Sparmaßnahme.** Die Quelle animiert nur, was als
       // DOM-Marker existiert, und das sind allein die ungruppierten Features
@@ -2283,6 +2318,18 @@ class FakeMapHost implements MapHost {
 
   @override
   void removeOverlay(String overlayId) => removedOverlays.add(overlayId);
+
+  /// Die gesetzten Linien, in der Reihenfolge des Eingangs (P27d).
+  final List<MapRouteLine> routeLines = <MapRouteLine>[];
+
+  /// Die entfernten Linien, in der Reihenfolge des Eingangs (P27d).
+  final List<String> removedRouteLines = <String>[];
+
+  @override
+  void setRouteLine(MapRouteLine line) => routeLines.add(line);
+
+  @override
+  void removeRouteLine(String lineId) => removedRouteLines.add(lineId);
 
   /// Die Anfragen an die Projektion, in der Reihenfolge des Eingangs.
   final List<List<MapPosition>> projected = <List<MapPosition>>[];

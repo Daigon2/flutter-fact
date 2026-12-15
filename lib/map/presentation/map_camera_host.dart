@@ -31,6 +31,7 @@ import 'package:fact_app/map/domain/map_host.dart';
 import 'package:fact_app/map/domain/map_overlay.dart';
 import 'package:fact_app/map/domain/map_overlay_tap.dart';
 import 'package:fact_app/map/domain/map_position.dart';
+import 'package:fact_app/map/domain/map_route_line.dart';
 import 'package:fact_app/map/domain/map_screen_point.dart';
 import 'package:fact_app/map/domain/map_viewport.dart';
 import 'package:fact_app/map/presentation/map_auto_pitch.dart';
@@ -573,6 +574,14 @@ class MapCameraHost implements MapHost {
   /// Reicht durch, siehe Klassenkommentar.
   @override
   void removeOverlay(String overlayId) => _overlays.removeOverlay(overlayId);
+
+  /// Reicht durch, siehe Klassenkommentar.
+  @override
+  void setRouteLine(MapRouteLine line) => _overlays.setRouteLine(line);
+
+  /// Reicht durch, siehe Klassenkommentar.
+  @override
+  void removeRouteLine(String lineId) => _overlays.removeRouteLine(lineId);
 
   /// Rechnet Koordinaten in Bildschirmlagen um. Siehe `MapHost`.
   ///

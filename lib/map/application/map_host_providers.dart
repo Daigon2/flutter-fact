@@ -48,6 +48,7 @@ import 'package:fact_app/map/domain/map_host.dart';
 import 'package:fact_app/map/domain/map_overlay.dart';
 import 'package:fact_app/map/domain/map_overlay_tap.dart';
 import 'package:fact_app/map/domain/map_position.dart';
+import 'package:fact_app/map/domain/map_route_line.dart';
 import 'package:fact_app/map/domain/map_screen_point.dart';
 import 'package:fact_app/map/domain/map_viewport.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -138,6 +139,9 @@ final class MapHostRegistry implements MapHost {
   /// Die zuletzt gesetzten Überlagerungen, nach Kennung. Siehe [_images].
   final Map<String, MapOverlay> _overlays = <String, MapOverlay>{};
 
+  /// Die zuletzt gesetzten Linien, nach Kennung. Siehe [_images].
+  final Map<String, MapRouteLine> _routeLines = <String, MapRouteLine>{};
+
   /// Klinkt [host] ein. Ein bereits eingeklinkter wird ersetzt.
   ///
   /// „Der letzte gewinnt" ist dieselbe Antwort wie in
@@ -162,6 +166,11 @@ final class MapHostRegistry implements MapHost {
     }
     for (final MapOverlay overlay in _overlays.values) {
       host.setOverlay(overlay);
+    }
+    // Linien nach den Überlagerungen: der Host legt sie unter die zuerst
+    // liegende Überlagerung, und die muss dafür schon da sein.
+    for (final MapRouteLine line in _routeLines.values) {
+      host.setRouteLine(line);
     }
   }
 
@@ -202,6 +211,7 @@ final class MapHostRegistry implements MapHost {
     _host = null;
     _images.clear();
     _overlays.clear();
+    _routeLines.clear();
     unawaited(_cameraChanges.close());
     unawaited(_groupTaps.close());
     unawaited(_pointTaps.close());
@@ -298,6 +308,20 @@ final class MapHostRegistry implements MapHost {
   void removeOverlay(String overlayId) {
     _overlays.remove(overlayId);
     _host?.removeOverlay(overlayId);
+  }
+
+  /// Merkt sich die Linie und reicht sie durch. Siehe [setOverlay]: eine
+  /// Linie ist Zustand und wartet, also wird ohne Host nichts gemeldet.
+  @override
+  void setRouteLine(MapRouteLine line) {
+    _routeLines[line.id] = line;
+    _host?.setRouteLine(line);
+  }
+
+  @override
+  void removeRouteLine(String lineId) {
+    _routeLines.remove(lineId);
+    _host?.removeRouteLine(lineId);
   }
 
   /// Reicht durch. **Ohne Host kommt lauter `null` zurück, ohne Meldung.**
