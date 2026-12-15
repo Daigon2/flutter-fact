@@ -5,6 +5,8 @@ import 'package:fact_app/app/routing/app_routes.dart';
 import 'package:fact_app/core/async/detached_work.dart';
 import 'package:fact_app/core/diagnostics/diagnostic_sink.dart';
 import 'package:fact_app/core/diagnostics/diagnostics_providers.dart';
+import 'package:fact_app/features/collection/application/collect_fact_service.dart';
+import 'package:fact_app/features/collection/domain/failures/collect_failure.dart';
 import 'package:fact_app/features/discovery/presentation/discovery_balloon_anchor.dart';
 import 'package:fact_app/features/discovery/presentation/fact_balloon_images.dart';
 import 'package:fact_app/features/discovery/presentation/fact_collect_overlay.dart';
@@ -224,52 +226,32 @@ class MapPage extends ConsumerStatefulWidget {
   /// Voreinstellung erbt; entschieden wird die Zahl also hier, an derselben
   /// Stelle wie die anderen Platzhalter dieser Domäne.
   ///
-  /// ## Woher die 10 kommt, und was daran unangenehm ist
+  /// ## Woher die 50 kommt
   ///
-  /// Gemessen am 02.09.2026, drei Zahlen für dasselbe Ereignis:
+  /// Seit P08c (15.12.2026) ist es die Regel `discover` auf dem Server:
+  /// `configure_discovery_reward_rule(50, 10, 10, …)` in
+  /// `20261023124500_discovery_rewards.sql`. Ein Test liest die Zahl aus
+  /// der Migration und vergleicht sie mit dieser Konstante.
   ///
-  /// | Zahl | Fundstelle |
-  /// |---|---|
-  /// | 12 | die Anzeige der Quelle, `screen-map.jsx:1196` |
-  /// | 50 | was der Solo-Sammelweg wirklich bucht, `app.jsx:712` und `:714` |
-  /// | 10 | `collect_fact_validated`, `supabase-schema.sql:125` und `:127` |
+  /// Vorher stand hier die 10 aus `collect_fact_validated` der PWA-Datenbank.
+  /// Die Quelle zeigte 12 und buchte im Solo-Weg 50 (E-06); diese drei
+  /// Zahlen gibt es mit Dairens Schema nicht mehr.
   ///
-  /// **Gewählt ist die 10**, und zwar nicht, weil sie die Anzeige der Quelle
-  /// wäre (die ist 12 und stimmt mit keiner Buchung überein, das ist die
-  /// Anzeigehälfte von E-06), sondern weil sie die einzige **serverseitig**
-  /// entschiedene ist. Die 50 kommt aus dem Zweig, in dem der Client den
-  /// Betrag selbst bestimmt, und genau diesen Zweig verwirft der Neubau
-  /// ausdrücklich („der Client bestimmt nie einen gutgeschriebenen Betrag",
-  /// E-06, und „der Server ist die einzige Wahrheit", E-49).
-  ///
-  /// **Die Wahl ist damit nicht abgeschlossen.** `collect_fact_validated` hat
-  /// in der ganzen Referenz **keinen Aufrufer**; die 10 ist heute toter Code.
-  /// Welche Zahl der Neubau gutschreibt, hängt am Belohnungsjournal (J-C) und
-  /// ist eine offene Entscheidung. Bis sie fällt, zeigt diese Zeile die
-  /// serverseitige Zahl an und keine erfundene.
-  static const int collectCoinAmount = 10;
+  /// **Die Animation läuft vor der Antwort des Servers**, deshalb steht die
+  /// Zahl hier fest. Gutgeschrieben wird, was `collect_fact` sagt; bei einem
+  /// zweiten Sammeln desselben Fakts sind das 0 Münzen.
+  static const int collectCoinAmount = 50;
 
-  /// Gemeldet, wenn gesammelt wurde und **die Münzen** niemand verbucht hat.
+  /// Gemeldet, wenn `collect_fact` ein Sammeln ablehnt (P08c).
   ///
-  /// ## Warum ein Diagnose-Ereignis und nicht schlicht nichts
+  /// Das Attribut `failure` trägt nur die Art der Ablehnung, etwa
+  /// `CollectOutOfRange`. **Keine Fakt-Kennung**: zusammen mit der
+  /// öffentlichen Koordinate des Fakts wäre sie eine Standortspur
+  /// (`security.md` §6).
   ///
-  /// Weil „nichts" von „vergessen" nicht zu unterscheiden wäre. Der
-  /// Sammel-Rückruf feuert an der richtigen Stelle und zur richtigen Zeit,
-  /// nur nimmt die Buchung niemand an: das Buchungsjournal aus J-C ist eine
-  /// Entscheidung der Stufe 3, es gibt weder Tabelle noch RPC dafür. Dieses
-  /// Ereignis ist die ehrliche Markierung dieser Naht, und es ist die Stelle,
-  /// an der die Buchung angeschlossen wird.
-  ///
-  /// **Seit dem 02.09.2026 ist es nur noch die halbe Naht.** Bis dahin
-  /// passierte beim Sammeln überhaupt nichts, was den Start überlebt; seit
-  /// `CollectedFactsStore` geht der Fakt in die Sammlung. Offen ist allein
-  /// die Gutschrift. Wer den Namen dieses Ereignisses liest, soll nicht mehr
-  /// glauben, das Sammeln selbst käme nicht an.
-  ///
-  /// **Es feuert nicht im Sekundentakt**, anders als die Ereignisse, die
-  /// dieses Repository sonst bewusst vermeidet: höchstens einmal je
-  /// gesammeltem Fakt.
-  static const String unbookedCollectEvent = 'discovery.collect.unbooked';
+  /// Die lokale Sammlung bleibt dabei unverändert. Sie ist der
+  /// Zwischenspeicher; den Abgleich mit dem Server bringt P09.
+  static const String collectRejectedEvent = 'discovery.collect.rejected';
 
   /// Gemeldet, wenn eine Fakt-Kennung aus der Überlagerung keine Zahl ist.
   ///
@@ -1067,42 +1049,63 @@ class _MapPageState extends ConsumerState<MapPage> {
 
   /// Es wurde gesammelt, `onCollectFact` in `screen-map.jsx:3069`.
   ///
-  /// Zwei Dinge sind hier eine Zeile auseinander und im Neubau ausdrücklich
-  /// getrennt, genau wie in `app.jsx:709-712`:
+  /// Zwei Dinge passieren, unabhängig voneinander:
   ///
-  ///  1. **Der Fakt geht in die Sammlung**, dauerhaft. Das ist der Teil, den
-  ///     der Client entscheiden darf: *was* er gefunden hat.
-  ///  2. **Die Münzen werden nicht verbucht.** Das ist der Teil, den er nicht
-  ///     entscheiden darf, siehe [MapPage.unbookedCollectEvent].
+  ///  1. **Der Fakt geht in die lokale Sammlung**, für Gäste und Angemeldete.
+  ///     Sie ist der Zwischenspeicher, aus dem Karte und Reiseführer lesen.
+  ///  2. **Angemeldet geht das Sammeln an `collect_fact`** (P08c), mit der
+  ///     Ortung, die es ausgelöst hat. Der Server prüft Abstand, Genauigkeit
+  ///     und Alter der Messung und bucht die Münzen; der Client bestimmt nie
+  ///     einen Betrag (E-06). Als Gast passiert hier nichts (Runde 2).
   ///
   /// **Eine nicht lesbare Kennung sammelt nichts**, dieselbe Regel wie in
   /// [_onOpenFact] und aus demselben Grund: die Kennungen setzt
   /// `factOverlayOf` selbst aus `Fact.id`, ein Fehlschlag wäre also ein
   /// Verdrahtungsfehler. Er wird dort gemeldet, wo er auffällt, und nicht
-  /// zweimal; deshalb steht hier keine eigene Meldung. Der Rückfall ist
-  /// unterschiedlich: die Akte bleibt zu, die Sammlung bleibt unverändert,
-  /// und die Animation läuft in beiden Fällen, weil sie schon lief.
-  void _onFactCollected(String factId) {
+  /// zweimal; deshalb steht hier keine eigene Meldung.
+  void _onFactCollected(String factId, DevicePosition? fix) {
     final int? id = int.tryParse(factId);
-    if (id != null) {
-      // `read` und nicht `watch`: das ist ein Befehl aus einem Rückruf und
-      // keine Abhängigkeit dieses Bildes. Das Ergebnis wird bewusst nicht
-      // abgewartet, der Vertrag verspricht, dass es nicht wirft.
-      reportDetached(
-        ref.read(collectedFactsProvider.notifier).collect(FactId(id)),
-        origin: 'discovery.collect.persist',
-      );
+    if (id == null) {
+      return;
     }
-    ref
-        .read(diagnosticSinkProvider)
-        .report(
-          // **Ohne die Fakt-Kennung**, und das ist keine Sparsamkeit:
-          // zusammen mit der öffentlich bekannten Koordinate dieses Fakts
-          // wäre sie eine genaue Standortspur, und `security.md` §6 verbietet
-          // genau das. Dass gesammelt wurde, ist die ganze Aussage, die
-          // dieses Ereignis tragen muss.
-          DiagnosticEvent(MapPage.unbookedCollectEvent),
-        );
+    // `read` und nicht `watch`: das ist ein Befehl aus einem Rückruf und
+    // keine Abhängigkeit dieses Bildes. Das Ergebnis wird bewusst nicht
+    // abgewartet, der Vertrag verspricht, dass es nicht wirft.
+    reportDetached(
+      ref.read(collectedFactsProvider.notifier).collect(FactId(id)),
+      origin: 'discovery.collect.persist',
+    );
+    if (fix == null) {
+      // Ohne Ortung kann der Server nichts prüfen. Das Sammeln selbst setzt
+      // eine Ortung voraus (`decideFactTap`), der Fall ist also theoretisch.
+      return;
+    }
+    final DiagnosticSink sink = ref.read(diagnosticSinkProvider);
+    reportDetached(
+      ref
+          .read(collectFactServiceProvider)
+          .collect(
+            factId: id,
+            latitude: fix.latitude,
+            longitude: fix.longitude,
+            accuracyMeters: fix.accuracyInMeters,
+            measuredAtUtc: fix.measuredAtUtc,
+          )
+          .then<void>(
+            (_) {},
+            onError: (Object error) {
+              if (error is! CollectFailure) {
+                throw error;
+              }
+              sink.report(
+                DiagnosticEvent(MapPage.collectRejectedEvent, <String, String>{
+                  'failure': error.runtimeType.toString(),
+                }),
+              );
+            },
+          ),
+      origin: 'discovery.collect.server',
+    );
   }
 
   /// Das Fakt-Blatt öffnen, `onSelectFact` in `screen-map.jsx:3075`.

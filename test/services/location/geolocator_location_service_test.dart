@@ -136,7 +136,7 @@ void main() {
       final position = Position(
         latitude: 48.1351,
         longitude: 11.582,
-        timestamp: DateTime.utc(2026, 8, 29),
+        timestamp: DateTime.utc(2026, 8, 29, 10, 11, 12),
         accuracy: 7.5,
         altitude: 519,
         altitudeAccuracy: 3,
@@ -151,6 +151,28 @@ void main() {
       expect(converted.latitude, 48.1351);
       expect(converted.longitude, 11.582);
       expect(converted.accuracyInMeters, 7.5);
+      expect(converted.measuredAtUtc, DateTime.utc(2026, 8, 29, 10, 11, 12));
+    });
+
+    test('eine lokale Zeit des Pakets wird nach UTC umgerechnet', () {
+      final local = DateTime(2026, 8, 29, 12);
+      final position = Position(
+        latitude: 1,
+        longitude: 2,
+        timestamp: local,
+        accuracy: 3,
+        altitude: 0,
+        altitudeAccuracy: 0,
+        heading: 0,
+        headingAccuracy: 0,
+        speed: 0,
+        speedAccuracy: 0,
+      );
+
+      final converted = devicePositionOf(position);
+
+      expect(converted.measuredAtUtc.isUtc, isTrue);
+      expect(converted.measuredAtUtc, local.toUtc());
     });
   });
 }

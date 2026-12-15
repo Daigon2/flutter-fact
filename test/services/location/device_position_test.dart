@@ -16,10 +16,12 @@ void main() {
     double latitude = 48.1351,
     double longitude = 11.582,
     double accuracy = 8,
+    DateTime? measuredAt,
   }) => DevicePosition(
     latitude: latitude,
     longitude: longitude,
     accuracyInMeters: accuracy,
+    measuredAtUtc: measuredAt ?? DateTime.utc(2026, 12, 15, 18),
   );
 
   test('gleiche Werte sind gleich, ohne dasselbe Objekt zu sein', () {
@@ -33,6 +35,34 @@ void main() {
     );
     expect(a, b);
     expect(a.hashCode, b.hashCode);
+  });
+
+  test('der Messzeitpunkt trägt zur Gleichheit bei', () {
+    // Sonst verwirft Riverpod eine neue Messung am selben Ort als „gleich",
+    // der gespeicherte Zeitpunkt veraltet, und `collect_fact` lehnt nach 30 s
+    // ab, obwohl der Nutzer seit einer Minute vor dem Fakt steht.
+    expect(
+      position(),
+      isNot(position(measuredAt: DateTime.utc(2026, 12, 15, 18, 0, 1))),
+    );
+    expect(
+      position().hashCode,
+      isNot(
+        position(measuredAt: DateTime.utc(2026, 12, 15, 18, 0, 1)).hashCode,
+      ),
+    );
+  });
+
+  test('eine lokale Uhrzeit wird abgelehnt', () {
+    expect(
+      () => DevicePosition(
+        latitude: 0,
+        longitude: 0,
+        accuracyInMeters: 1,
+        measuredAtUtc: DateTime(2026),
+      ),
+      throwsArgumentError,
+    );
   });
 
   test('jedes der drei Felder trägt zur Gleichheit bei', () {

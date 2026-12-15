@@ -28,7 +28,7 @@
 /// Nächster-Fakt-Knopf (`:3775`, `:3781`), aber `dist <= 150` beim Tipp auf
 /// einen Ballon (`:2131`). Zwei von drei Fundstellen und der Name der
 /// Konstante sagen „ausschließend", und
-/// [factProximityRadiusInMeters] hält seit Schritt 17 fest, dass 150 Meter
+/// `factProximityRadiusInMeters` hält seit Schritt 17 fest, dass 150 Meter
 /// **außen** liegen. Ein eigener Radius für den Tipp wäre eine vierte
 /// Wahrheit.
 ///
@@ -86,7 +86,7 @@
 /// Verbraucher außerhalb von `discovery`.
 library;
 
-import 'package:fact_app/features/discovery/presentation/fact_proximity.dart';
+import 'package:fact_app/features/collection/domain/entities/collect_attempt.dart';
 import 'package:fact_app/map/domain/map_position.dart';
 
 /// Was ein Tipp auf einen Fakt auslöst.
@@ -101,7 +101,11 @@ enum FactTapAction {
 /// Das Ergebnis der Regel: was passiert, und wie weit es war.
 final class FactTapDecision {
   /// Erzeugt eine Entscheidung.
-  const FactTapDecision({required this.action, required this.distanceInMeters});
+  const FactTapDecision({
+    required this.action,
+    required this.distanceInMeters,
+    this.gpsTooInaccurate = false,
+  });
 
   /// Sammeln oder Vorschau.
   final FactTapAction action;
@@ -112,6 +116,22 @@ final class FactTapDecision {
   /// eigene Zeile („Standort unbekannt") und keine Zahl, genau wie
   /// `screen-map.jsx:3856-3858`.
   final double? distanceInMeters;
+
+  /// Nah genug, aber die Ortung ist ungenauer als
+  /// [CollectAttempt.maxAccuracyMeters]. Die Vorschau sagt das, statt einen
+  /// Münzflug zu zeigen, auf den der Server keine Gutschrift folgen ließe.
+  final bool gpsTooInaccurate;
+
+  /// Wie viele Meter bis zur Sammelzone fehlen, `0` innerhalb, `null` ohne
+  /// Ortung. E2: die Vorschau nennt diese Zahl statt nur die Entfernung.
+  double? get metersToCollect {
+    final double? distance = distanceInMeters;
+    if (distance == null) {
+      return null;
+    }
+    final double rest = distance - CollectAttempt.collectRadiusMeters;
+    return rest > 0 ? rest : 0;
+  }
 
   /// Kurzform für den Verbraucher, der nur die Verzweigung braucht.
   bool get collects => action == FactTapAction.collect;
@@ -145,16 +165,25 @@ final class FactTapDecision {
 /// die die eigene Entscheidung nicht sehen kann, ist keine. Als eigene
 /// Funktion mit einer Zahl statt zwei Koordinaten ist der Rand prüfbar, und
 /// er ist es exakt.
+///
+/// **Seit E2 (15.12.2026) ist der Radius der des Servers**, 50 m aus
+/// `collect_fact`, und nicht mehr die 150 m der Ballons. Die bleiben der
+/// Hinweis „in der Nähe". Das `<` aus E-67 gilt weiter.
 bool factTapCollectsAt(double distanceInMeters) =>
-    distanceInMeters < factProximityRadiusInMeters;
+    distanceInMeters < CollectAttempt.collectRadiusMeters;
 
 /// Die Regel selbst, `screen-map.jsx:2129-2145`.
 ///
 /// [user] ist `null`, solange keine Ortung vorliegt, und **dann wird nie
 /// gesammelt**. Siehe den Kopf dieser Datei; das ist der Kern der Regel und
 /// kein Randfall.
+///
+/// [accuracyInMeters] ist die Genauigkeit derselben Ortung. Innerhalb der
+/// Sammelzone entscheidet sie zwischen Sammeln und dem Hinweis „GPS zu
+/// ungenau" (E2); außerhalb spielt sie keine Rolle.
 FactTapDecision decideFactTap({
   required MapPosition? user,
+  required double? accuracyInMeters,
   required MapPosition fact,
 }) {
   if (user == null) {
@@ -164,10 +193,24 @@ FactTapDecision decideFactTap({
     );
   }
   final double distance = user.distanceInMetersTo(fact);
+  if (!factTapCollectsAt(distance)) {
+    return FactTapDecision(
+      action: FactTapAction.teaser,
+      distanceInMeters: distance,
+    );
+  }
+  final double? accuracy = accuracyInMeters;
+  if (accuracy == null ||
+      !accuracy.isFinite ||
+      accuracy > CollectAttempt.maxAccuracyMeters) {
+    return FactTapDecision(
+      action: FactTapAction.teaser,
+      distanceInMeters: distance,
+      gpsTooInaccurate: true,
+    );
+  }
   return FactTapDecision(
-    action: factTapCollectsAt(distance)
-        ? FactTapAction.collect
-        : FactTapAction.teaser,
+    action: FactTapAction.collect,
     distanceInMeters: distance,
   );
 }

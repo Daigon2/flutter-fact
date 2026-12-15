@@ -16,6 +16,7 @@ import 'package:fact_app/features/challenges/data/key_value_active_hunt_store.da
 import 'package:fact_app/features/challenges/domain/active_hunt_store.dart';
 import 'package:fact_app/features/challenges/domain/entities/active_hunt.dart';
 import 'package:fact_app/features/challenges/domain/value_objects/hunt_duration.dart';
+import 'package:fact_app/features/collection/application/collect_fact_service.dart';
 import 'package:fact_app/features/facts/application/collected_facts_providers.dart';
 import 'package:fact_app/features/facts/application/fact_providers.dart';
 import 'package:fact_app/features/facts/data/key_value_collected_facts_store.dart';
@@ -23,6 +24,7 @@ import 'package:fact_app/features/facts/domain/collected_facts_store.dart';
 import 'package:fact_app/features/facts/domain/repositories/fact_repository.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_id.dart';
 import 'package:fact_app/features/identity/data/key_value_first_launch_store.dart';
+import 'package:fact_app/features/identity/domain/entities/auth_session.dart';
 import 'package:fact_app/features/identity/domain/first_launch_store.dart';
 import 'package:fact_app/features/identity/domain/repositories/auth_repository.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/auth_providers.dart';
@@ -115,6 +117,47 @@ void main() {
           ),
         ),
       );
+    });
+
+    test('bindet collectionRepositoryProvider an die Supabase-Umsetzung', () {
+      // P08c. Ohne den Override antwortet jedes Sammeln mit
+      // CollectUnavailable, und die Münzen blieben still aus.
+      final scope = _scope();
+      final container = ProviderContainer(
+        overrides: [
+          ...scope.overrides,
+          supabaseConfigProvider.overrideWithValue(
+            const SupabaseConfig(url: '', publishableKey: ''),
+          ),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      expect(
+        () => container.read(collectionRepositoryProvider),
+        throwsA(
+          isA<Object>().having(
+            (error) => error.toString(),
+            'toString',
+            contains('Supabase ist nicht konfiguriert'),
+          ),
+        ),
+      );
+    });
+
+    test('verbindet collectionSignedInProvider mit der Sitzung', () {
+      // Die Sitzung wird fest gesetzt, nicht das Repository: das ersetzt
+      // `_scope()` schon, ein zweiter Override wäre ein Fehler.
+      final scope = _scope();
+      final container = ProviderContainer(
+        overrides: [
+          ...scope.overrides,
+          authSessionProvider.overrideWith(_SignedInSession.new),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      expect(container.read(collectionSignedInProvider), isTrue);
     });
 
     test('ohne die Overrides bleibt der untätige Standard', () {
@@ -517,4 +560,9 @@ void main() {
       expect(_scope(child: child).child, same(child));
     });
   });
+}
+
+class _SignedInSession extends AuthSessionNotifier {
+  @override
+  AuthSession build() => const AuthSession.signedIn(userId: 'u-1');
 }

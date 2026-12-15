@@ -198,10 +198,11 @@ void main() {
       );
 
       location.emit(
-        const DevicePosition(
+        DevicePosition(
           latitude: 48.2,
           longitude: 11.7,
           accuracyInMeters: 8,
+          measuredAtUtc: DateTime.utc(2026, 12, 15, 18),
         ),
       );
       // Zweimal gepumpt, wie bei jeder Ortung in diesem Projekt: der erste

@@ -7,6 +7,8 @@ import 'package:fact_app/core/diagnostics/diagnostics_providers.dart';
 import 'package:fact_app/core/preferences/key_value_store.dart';
 import 'package:fact_app/features/challenges/application/active_hunt_providers.dart';
 import 'package:fact_app/features/challenges/data/key_value_active_hunt_store.dart';
+import 'package:fact_app/features/collection/application/collect_fact_service.dart';
+import 'package:fact_app/features/collection/data/repositories/supabase_collection_repository.dart';
 import 'package:fact_app/features/facts/application/collected_facts_providers.dart';
 import 'package:fact_app/features/facts/application/fact_providers.dart';
 import 'package:fact_app/features/facts/data/key_value_collected_facts_store.dart';
@@ -169,6 +171,17 @@ ProviderScope productionProviderScope({
       // Eintrag.
       locationServiceProvider.overrideWith(
         (ref) => const GeolocatorLocationService(),
+      ),
+      // P08c: Sammeln bucht auf dem Server. Ohne diesen Override antwortet
+      // jedes Sammeln mit `CollectUnavailable`, und Münzen blieben aus.
+      collectionRepositoryProvider.overrideWith(
+        (ref) =>
+            SupabaseCollectionRepository(ref.watch(supabaseClientProvider)),
+      ),
+      // Die Sammlung darf `identity` nicht importieren (Regel 10); die
+      // Komposition reicht ihr nur, ob jemand angemeldet ist.
+      collectionSignedInProvider.overrideWith(
+        (ref) => ref.watch(authSessionProvider).isSignedIn,
       ),
       // Der Sprachdienst, und ohne diesen Override ist der Audio-Modus
       // wieder ein Schalter ohne Wirkung: `unavailableSpeechService`

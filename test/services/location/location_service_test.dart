@@ -12,6 +12,7 @@ void main() {
     latitude: 48.1351,
     longitude: 11.582,
     accuracyInMeters: accuracy,
+    measuredAtUtc: DateTime.utc(2026, 12, 15, 18),
   );
 
   group('Der 35-Meter-Filter', () {

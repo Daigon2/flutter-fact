@@ -11,3 +11,19 @@ abstract interface class CollectionRepository {
   /// bucht dank der Operationskennung höchstens einmal.
   Future<CollectOutcome> collect(CollectAttempt attempt);
 }
+
+/// Der Standard, solange `bootstrap()` keinen Adapter einsetzt: jedes
+/// Sammeln endet sichtbar in [CollectUnavailable], nie still.
+const CollectionRepository unavailableCollectionRepository =
+    _UnavailableCollectionRepository();
+
+class _UnavailableCollectionRepository implements CollectionRepository {
+  const _UnavailableCollectionRepository();
+
+  @override
+  Future<CollectOutcome> collect(CollectAttempt attempt) async {
+    throw const CollectUnavailable(
+      code: 'collection_repository_not_configured',
+    );
+  }
+}

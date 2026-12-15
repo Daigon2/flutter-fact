@@ -149,4 +149,5 @@ DevicePosition devicePositionOf(Position position) => DevicePosition(
   latitude: position.latitude,
   longitude: position.longitude,
   accuracyInMeters: position.accuracy,
+  measuredAtUtc: position.timestamp.toUtc(),
 );

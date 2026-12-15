@@ -141,7 +141,7 @@ void main() {
             children: <Widget>[
               FactCollectOverlay(
                 coinAmount: coinAmount,
-                onCollected: collected.add,
+                onCollected: (String id, _) => collected.add(id),
                 onOpenFact: opened.add,
                 nextDouble: nextDouble ?? () => 0.5,
               ),
@@ -156,14 +156,15 @@ void main() {
   }
 
   /// Eine angenommene Ortung am Standort des Nutzers.
-  Future<void> locateUser(WidgetTester tester) async {
+  Future<void> locateUser(WidgetTester tester, {double accuracy = 10}) async {
     location.emit(
       DevicePosition(
         latitude: user.latitude,
         longitude: user.longitude,
         // Unter der 35-Meter-Schranke von `UserLocationNotifier`, sonst wird
         // die Ortung verworfen und der Test messe etwas anderes.
-        accuracyInMeters: 10,
+        accuracyInMeters: accuracy,
+        measuredAtUtc: DateTime.utc(2026, 12, 15, 18),
       ),
     );
     await tester.pump();
@@ -207,7 +208,25 @@ void main() {
   );
 
   group('Die Regel am Punkt-Tipp', () {
-    testWidgets('innerhalb des Radius wird gesammelt', (tester) async {
+    testWidgets('innerhalb von 50 m wird gesammelt', (tester) async {
+      final ProviderContainer container = newContainer(
+        points: <MapOverlayPoint>[pointAt('7', 40)],
+        facts: <Fact>[factWith(7, 'Alter Peter')],
+      );
+      await pumpOverlay(tester, container: container);
+      await locateUser(tester);
+
+      await tap(tester, tapOn('7', 40));
+
+      expect(collected, <String>['7']);
+      expect(find.byType(FactTeaserCard), findsNothing);
+    });
+
+    testWidgets('bei 100 m leuchtet der Ballon, der Tipp zeigt die Vorschau', (
+      tester,
+    ) async {
+      // E2: bis 15.12.2026 sammelte dieser Tipp. Seitdem sammelt erst die
+      // Sammelzone des Servers, 50 m.
       final ProviderContainer container = newContainer(
         points: <MapOverlayPoint>[pointAt('7', 100)],
         facts: <Fact>[factWith(7, 'Alter Peter')],
@@ -217,8 +236,8 @@ void main() {
 
       await tap(tester, tapOn('7', 100));
 
-      expect(collected, <String>['7']);
-      expect(find.byType(FactTeaserCard), findsNothing);
+      expect(collected, isEmpty);
+      expect(find.byType(FactTeaserCard), findsOneWidget);
     });
 
     testWidgets('eine Ortung, die schon vorlag, wird beim Entstehen gelesen', (
@@ -237,7 +256,7 @@ void main() {
       // 25 aus dem Blindheitskatalog, nur andersherum: nicht die Zusicherung
       // war zu schwach, sondern der Aufbau prüfte den Fall nie.
       final ProviderContainer container = newContainer(
-        points: <MapOverlayPoint>[pointAt('7', 100)],
+        points: <MapOverlayPoint>[pointAt('7', 40)],
         facts: <Fact>[factWith(7, 'Alter Peter')],
       );
 
@@ -249,6 +268,7 @@ void main() {
           latitude: user.latitude,
           longitude: user.longitude,
           accuracyInMeters: 10,
+          measuredAtUtc: DateTime.utc(2026, 12, 15, 18),
         ),
       );
       // Ein leeres Bild, damit der Halter die Meldung verarbeitet, **bevor**
@@ -257,7 +277,7 @@ void main() {
       await tester.pump();
 
       await pumpOverlay(tester, container: container);
-      await tap(tester, tapOn('7', 100));
+      await tap(tester, tapOn('7', 40));
 
       expect(collected, <String>['7']);
       expect(find.byType(FactTeaserCard), findsNothing);
@@ -419,7 +439,53 @@ void main() {
         findsOneWidget,
       );
       expect(find.text('Alter Peter'), findsOneWidget);
+      // E2: statt „Hingehen zum Einsammeln" der Rest bis zur Sammelzone,
+      // 320 m minus 50 m.
+      expect(
+        find.text(
+          strings.text(
+            'map.teaser.metersToCollect',
+            params: <String, String>{'meters': '270 m'},
+          ),
+        ),
+        findsOneWidget,
+      );
+      expect(find.text(strings.text('map.walkToCollect')), findsNothing);
+    });
+
+    testWidgets('ohne Ortung bleibt der allgemeine Hinweis', (tester) async {
+      final ProviderContainer container = newContainer(
+        points: <MapOverlayPoint>[pointAt('7', 320)],
+        facts: <Fact>[factWith(7, 'Alter Peter')],
+      );
+      await pumpOverlay(tester, container: container);
+
+      await tap(tester, tapOn('7', 320));
+
+      final AppStrings strings = AppStrings.of(AppLanguage.de);
       expect(find.text(strings.text('map.walkToCollect')), findsOneWidget);
+    });
+
+    testWidgets('nah dran, aber GPS zu ungenau: Hinweis statt Sammeln', (
+      tester,
+    ) async {
+      final ProviderContainer container = newContainer(
+        points: <MapOverlayPoint>[pointAt('7', 20)],
+        facts: <Fact>[factWith(7, 'Alter Peter')],
+      );
+      await pumpOverlay(tester, container: container);
+      // 32 m: noch unter der 35-m-Schranke der Ortung, aber über den 30 m,
+      // die `collect_fact` annimmt.
+      await locateUser(tester, accuracy: 32);
+
+      await tap(tester, tapOn('7', 20));
+
+      final AppStrings strings = AppStrings.of(AppLanguage.de);
+      expect(collected, isEmpty);
+      expect(
+        find.text(strings.text('map.teaser.gpsTooInaccurate')),
+        findsOneWidget,
+      );
     });
 
     testWidgets('der Schließen-Knopf nimmt sie weg', (tester) async {
@@ -909,6 +975,22 @@ void main() {
       expect(opened, <String>['7']);
     });
 
+    testWidgets('mit zu ungenauem GPS sammelt nichts von selbst', (
+      tester,
+    ) async {
+      // E2: dieselbe Grenze wie beim Tipp. Ohne sie sähe der Nutzer einen
+      // Münzflug, den der Server mit 22023 ablehnt.
+      final ProviderContainer container = newContainer(
+        points: <MapOverlayPoint>[pointAt('7', 5)],
+        facts: <Fact>[factWith(7, 'Alter Peter')],
+      );
+      await pumpOverlay(tester, container: container);
+
+      await locateUser(tester, accuracy: 32);
+
+      expect(collected, isEmpty);
+    });
+
     testWidgets('ein Fakt außerhalb des Radius bleibt liegen', (tester) async {
       final ProviderContainer container = newContainer(
         points: <MapOverlayPoint>[pointAt('7', 50)],
@@ -1052,6 +1134,7 @@ void main() {
           latitude: user.latitude,
           longitude: user.longitude,
           accuracyInMeters: 10,
+          measuredAtUtc: DateTime.utc(2026, 12, 15, 18),
         ),
       );
       await tester.pumpWidget(const SizedBox.shrink());

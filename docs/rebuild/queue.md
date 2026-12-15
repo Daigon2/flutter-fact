@@ -102,11 +102,28 @@ Legende: `[ ]` offen, `[~]` in Arbeit, `[x]` fertig (PR offen oder gemergt),
   `collect_fact`, der 22023 über die Meldungstexte der Migration trennt (ein
   Test liest sie dort nach). Fakt-Nummer als `int`, weil eine Feature-Domäne
   `FactId` aus `facts` nicht importieren darf. Noch nicht verdrahtet: P08.
-- [ ] **P08 Sammeln online, Oberfläche.** Restdistanz, „GPS zu ungenau",
-  Belohnung aus der Server-Antwort; lokale Liste wird Cache. Offline über
-  `record_offline_collection`.
+- [x] **P08 Sammeln online, Oberfläche.** Aufgeteilt:
+  - [x] P08a Messzeitpunkt in `DevicePosition` (aus `Position.timestamp`,
+    UTC, Teil der Gleichheit, sonst veraltet er beim Stillstehen).
+  - [x] P08b Sammelradius 50 m beim Tipp (E2), 50 bis 150 m Vorschau mit
+    Restdistanz („Noch 70 m bis zum Einsammeln"), „GPS zu ungenau" über
+    30 m, auch für das automatische Sammeln bei 18 m. Zwei neue Texte nach
+    Empfehlung in der Ergänzung.
+  - [x] P08c Buchung: angemeldet über `CollectFactService` an
+    `collect_fact` mit der auslösenden Ortung, abgemeldet nur lokal; lokale
+    Liste ist Cache. Münzflug zeigt 50 (Regel `discover`, per Test an die
+    Migration gebunden), weil er vor der Antwort läuft. Ablehnung meldet
+    `discovery.collect.rejected` ohne Fakt-Kennung. Ob Gäste die Zahl
+    sehen: Frage J1 in `fragen.md`.
+  - [x] P08d Offline: `collect_fact` nimmt eine Messung nur 30 s an, eine
+    Warteschlange über den Neustart wäre nutzlos. Wiederholt wird nach 2, 4
+    und 8 s mit derselben Operationskennung, solange die Messung im Fenster
+    liegt. `record_offline_collection` für lokal Gesammeltes folgt mit dem
+    Abgleich in P09.
 - [ ] **P09 Merken, Münzen, Fortschritt vom Server.** `set_saved`,
-  `wallet_balance`, `progress_totals`; keine lokale Münzsumme mehr.
+  `wallet_balance`, `progress_totals`; keine lokale Münzsumme mehr. Dazu der
+  Abgleich der Sammlung: lokal Gesammeltes, das der Server nicht kennt, als
+  `record_offline_collection` nachtragen (aus P08d).
 - [ ] **P10 Rangliste** über `get_leaderboard` und `get_player_card`.
 - [ ] **P11 Stadt bekommt ein Zuhause.** `CityId`, `currentCityProvider`,
   Mapper liest `city_id`/`city_slug`, die Platzhalter „München" verschwinden.

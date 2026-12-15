@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:fact_app/features/collection/domain/entities/collect_attempt.dart';
 import 'package:fact_app/features/discovery/presentation/fact_collect_decision.dart';
 import 'package:fact_app/features/discovery/presentation/fact_proximity.dart';
 import 'package:fact_app/map/domain/map_position.dart';
@@ -42,6 +43,7 @@ void main() {
       // angezeigt.
       final FactTapDecision decision = decideFactTap(
         user: null,
+        accuracyInMeters: null,
         // Direkt auf dem Fakt: **die Entfernung ist nicht das Argument**,
         // sondern die fehlende Ortung. Ein Aufbau mit einem weit entfernten
         // Fakt wäre aus dem falschen Grund grün.
@@ -55,36 +57,41 @@ void main() {
         isNull,
         reason: 'ohne Ortung gibt es keine Entfernung, auch nicht null Meter',
       );
+      expect(decision.metersToCollect, isNull);
     });
 
-    test('innerhalb des Radius wird gesammelt', () {
+    test('innerhalb von 50 m wird gesammelt', () {
       final FactTapDecision decision = decideFactTap(
         user: user,
-        fact: northOf(149),
+        accuracyInMeters: 8,
+        fact: northOf(49),
       );
 
       expect(decision.action, FactTapAction.collect);
-      expect(decision.distanceInMeters, closeTo(149, 0.001));
+      expect(decision.distanceInMeters, closeTo(49, 0.001));
     });
 
-    test('außerhalb des Radius wird nicht gesammelt', () {
+    test('zwischen 50 und 150 m leuchtet der Ballon, sammelt aber nicht', () {
+      // E2 vom 15.12.2026: 150 m bleiben der Hinweis „in der Nähe",
+      // gesammelt wird erst unter 50 m, wie es `collect_fact` verlangt. Die
+      // Vorschau nennt den Rest bis zur Sammelzone.
       final FactTapDecision decision = decideFactTap(
         user: user,
-        fact: northOf(151),
+        accuracyInMeters: 8,
+        fact: northOf(120),
       );
 
       expect(decision.action, FactTapAction.teaser);
-      expect(
-        decision.distanceInMeters,
-        closeTo(151, 0.001),
-        reason: 'die Entfernung geht in die Vorschau und muss echt sein',
-      );
+      expect(decision.distanceInMeters, closeTo(120, 0.001));
+      expect(decision.metersToCollect, closeTo(70, 0.001));
+      expect(decision.gpsTooInaccurate, isFalse);
     });
 
     test('weit weg wird nicht gesammelt', () {
       // Der Fall aus dem Kommentar der Quelle: 1000 Kilometer entfernt.
       final FactTapDecision decision = decideFactTap(
         user: user,
+        accuracyInMeters: 8,
         fact: northOf(1000000),
       );
 
@@ -94,49 +101,104 @@ void main() {
     test('auf dem Fakt selbst wird gesammelt', () {
       // Null Meter: der naheliegendste übersehene Rückgabe-Zweig, weil 0 der
       // Nullwert vieler Typen ist.
-      expect(decideFactTap(user: user, fact: user).collects, isTrue);
+      expect(
+        decideFactTap(user: user, accuracyInMeters: 8, fact: user).collects,
+        isTrue,
+      );
+    });
+  });
+
+  group('Die Genauigkeit, E2', () {
+    test('30 m Genauigkeit sammeln', () {
+      expect(
+        decideFactTap(
+          user: user,
+          accuracyInMeters: 30,
+          fact: northOf(10),
+        ).collects,
+        isTrue,
+      );
+    });
+
+    test('schlechter als 30 m: Vorschau mit Hinweis statt Sammeln', () {
+      // Der Server lehnt solche Messungen ab. Ein Münzflug, auf den keine
+      // Gutschrift folgt, wäre schlimmer als ein ehrlicher Hinweis.
+      final FactTapDecision decision = decideFactTap(
+        user: user,
+        accuracyInMeters: 30.5,
+        fact: northOf(10),
+      );
+
+      expect(decision.action, FactTapAction.teaser);
+      expect(decision.gpsTooInaccurate, isTrue);
+      expect(decision.metersToCollect, 0);
+    });
+
+    test('außerhalb der Sammelzone zählt die Genauigkeit nicht', () {
+      // Dort ist die Restdistanz die nützlichere Auskunft.
+      expect(
+        decideFactTap(
+          user: user,
+          accuracyInMeters: 34,
+          fact: northOf(120),
+        ).gpsTooInaccurate,
+        isFalse,
+      );
     });
   });
 
   group('Der Rand, E-67', () {
-    test('genau am Radius wird nicht gesammelt', () {
+    test('genau am Sammelradius wird nicht gesammelt', () {
       // **Das ist der Test, ohne den `<` von `<=` nicht unterscheidbar
-      // ist**, und er geht bewusst nicht über Koordinaten: dort ist genau
-      // 150,0 nicht erreichbar, gemessen mit einer Bisektion, siehe
-      // `factTapCollectsAt`. Die Entscheidung aus E-67 hängt an genau diesem
-      // einen Zeichen.
-      expect(factProximityRadiusInMeters, 150);
-      expect(factTapCollectsAt(150), isFalse);
+      // ist**, und er geht bewusst nicht über Koordinaten, siehe
+      // `factTapCollectsAt`. E-67 legt „ausschließend" fest; mit E2 gilt das
+      // für 50 m statt für 150 m.
+      expect(CollectAttempt.collectRadiusMeters, 50);
+      expect(factTapCollectsAt(50), isFalse);
     });
 
     test('einen Millimeter davor wird gesammelt', () {
       // Die Gegenprobe: ohne sie wäre auch ein `false` für alles grün.
-      expect(factTapCollectsAt(149.999), isTrue);
+      expect(factTapCollectsAt(49.999), isTrue);
     });
 
     test('einen Millimeter dahinter nicht', () {
-      expect(factTapCollectsAt(150.001), isFalse);
+      expect(factTapCollectsAt(50.001), isFalse);
     });
 
     test('der Rand über Koordinaten liegt zwischen den beiden Millimetern', () {
-      // Der Weg, den `decideFactTap` wirklich nimmt. Genau 150,0 fehlt hier,
-      // und das ist der Grund für die drei Prüfungen darüber.
       expect(
-        decideFactTap(user: user, fact: northOf(149.999)).collects,
+        decideFactTap(
+          user: user,
+          accuracyInMeters: 8,
+          fact: northOf(49.999),
+        ).collects,
         isTrue,
       );
       expect(
-        decideFactTap(user: user, fact: northOf(150.001)).collects,
+        decideFactTap(
+          user: user,
+          accuracyInMeters: 8,
+          fact: northOf(50.001),
+        ).collects,
         isFalse,
       );
     });
 
-    test('die Regel benutzt denselben Radius wie die Näherungsrechnung', () {
-      // **Keine vierte Wahrheit**, E-67. Fällt dieser Test, hat jemand einen
-      // eigenen Radius für den Tipp eingeführt, und dann gibt es Ballons, die
-      // leuchten, aber nicht sammeln.
-      expect(factTapCollectsAt(factProximityRadiusInMeters - 0.001), isTrue);
-      expect(factTapCollectsAt(factProximityRadiusInMeters), isFalse);
+    test('die Regel benutzt den Radius des Servers, nicht den der Ballons', () {
+      // **Bis E2 stand hier das Gegenteil**: „keine vierte Wahrheit, sonst
+      // gibt es Ballons, die leuchten, aber nicht sammeln". Seit E2 ist genau
+      // das gewollt. Die eine Wahrheit für das Sammeln ist jetzt die des
+      // Servers (`st_dwithin(..., 50)`), gespiegelt in `CollectAttempt`.
+      expect(
+        factTapCollectsAt(CollectAttempt.collectRadiusMeters - 0.001),
+        isTrue,
+      );
+      expect(factTapCollectsAt(CollectAttempt.collectRadiusMeters), isFalse);
+      expect(
+        factProximityRadiusInMeters,
+        greaterThan(CollectAttempt.collectRadiusMeters),
+      );
     });
   });
 
@@ -146,6 +208,7 @@ void main() {
       // bekannten Fakt-Koordinate den Aufenthaltsort auf einen Kreis fest.
       final FactTapDecision decision = decideFactTap(
         user: user,
+        accuracyInMeters: 8,
         fact: northOf(37),
       );
 

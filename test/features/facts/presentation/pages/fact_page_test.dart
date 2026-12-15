@@ -839,6 +839,7 @@ void main() {
       latitude: latitude,
       longitude: longitude,
       accuracyInMeters: 5,
+      measuredAtUtc: DateTime.utc(2026, 12, 15, 18),
     );
 
     testWidgets('mit Ortung steht die gerundete Entfernung in Metern da', (
@@ -1165,6 +1166,7 @@ void main() {
           latitude: 48,
           longitude: 11,
           accuracyInMeters: 5,
+          measuredAtUtc: DateTime.utc(2026, 12, 15, 18),
         ),
       );
 
