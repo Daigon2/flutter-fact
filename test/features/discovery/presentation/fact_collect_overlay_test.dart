@@ -1218,6 +1218,9 @@ Future<void> _popSheet(WidgetTester tester) async {
 /// **Er muss ein Doppelgänger sein:** der echte bekommt seine Kamera erst aus
 /// `onMapCreated`, und das läuft ohne Plattformkanal nie.
 class _FakeCollectMapHost implements MapHost {
+  @override
+  bool get followsUser => true;
+
   final StreamController<MapCameraView> _cameras =
       StreamController<MapCameraView>.broadcast();
 

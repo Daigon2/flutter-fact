@@ -14,6 +14,8 @@ import 'package:fact_app/features/collection/domain/entities/collect_attempt.dar
 import 'package:fact_app/features/collection/domain/entities/collect_outcome.dart';
 import 'package:fact_app/features/collection/domain/failures/collect_failure.dart';
 import 'package:fact_app/features/collection/domain/repositories/collection_repository.dart';
+import 'package:fact_app/features/discovery/application/map_orientation_providers.dart';
+import 'package:fact_app/features/discovery/domain/map_orientation.dart';
 import 'package:fact_app/features/discovery/presentation/discovery_anchors.dart';
 import 'package:fact_app/features/discovery/presentation/fact_balloon_images.dart';
 import 'package:fact_app/features/discovery/presentation/fact_categories.dart';
@@ -152,6 +154,9 @@ void main() {
     MapOverlay overlay = factOverlay,
     CollectionRepository? collection,
     ProgressSnapshot? serverProgress,
+    // Die alten Tests setzen voraus, dass die Karte mitdreht; der Standard
+    // der App ist seit P26c Norden oben und hat eigene Tests.
+    MapOrientation mapOrientation = MapOrientation.heading,
   }) {
     // **Mit `addTearDown`, und das ist seit Schritt 12 keine Kosmetik mehr:**
     // an diesem Container hängen jetzt eine `MapHostRegistry` und ein
@@ -166,6 +171,9 @@ void main() {
           diagnosticSinkProvider.overrideWithValue(diagnostics),
         locationServiceProvider.overrideWithValue(location),
         orientationServiceProvider.overrideWithValue(orientation),
+        mapOrientationStoreProvider.overrideWithValue(
+          InMemoryMapOrientationStore(mapOrientation),
+        ),
         // **Ohne diesen Override endet jeder Test hier in „A Timer is still
         // pending".** Der Standard `unavailableFactRepository` wirft, und
         // Riverpod 3 wiederholt einen gescheiterten Provider von sich aus bis
@@ -725,6 +733,8 @@ void main() {
       await mapComesAlive(tester, zoom: 17);
       await emitFix(tester, fixAt());
       host.intents.clear();
+      // Von Hand gedreht oder verschoben: die Kamera folgt nicht (P26c).
+      host.following = false;
 
       await tester.tap(anchorOf(DiscoveryAnchors.compass));
       await tester.pump();
@@ -848,6 +858,62 @@ void main() {
       await tester.pump();
 
       expect(host.intents, isEmpty);
+    });
+  });
+
+  group('Ausrichtung Norden oder Blickrichtung (P26c)', () {
+    testWidgets('bei Norden oben dreht ein Kopfwert die Karte nicht', (
+      tester,
+    ) async {
+      await pumpPage(
+        tester,
+        container: newContainer(mapOrientation: MapOrientation.north),
+      );
+      await mapComesAlive(tester, zoom: 17);
+      await emitFix(tester, fixAt());
+      host.intents.clear();
+
+      orientation.emit(headingAt(90));
+      await tester.pump();
+
+      expect(host.intents.where((i) => i.change.changesBearing), isEmpty);
+    });
+
+    testWidgets('folgt die Kamera, schaltet der Kompass auf Mitdrehen um', (
+      tester,
+    ) async {
+      final container = newContainer(mapOrientation: MapOrientation.north);
+      await pumpPage(tester, container: container);
+      await mapComesAlive(tester, zoom: 17);
+      await emitFix(tester, fixAt());
+      host.intents.clear();
+
+      await tester.tap(anchorOf(DiscoveryAnchors.compass));
+      await tester.pump();
+
+      expect(container.read(mapOrientationProvider), MapOrientation.heading);
+      final intent = host.intents.single;
+      expect(intent.change.zoom, isNull, reason: 'kein Zurückholen');
+      expect(intent.change.bearing, isNotNull);
+    });
+
+    testWidgets('zurück auf Norden dreht in 500 ms auf 0', (tester) async {
+      final container = newContainer();
+      await pumpPage(tester, container: container);
+      await mapComesAlive(tester, zoom: 17);
+      await emitFix(tester, fixAt());
+      host.intents.clear();
+
+      await tester.tap(anchorOf(DiscoveryAnchors.compass));
+      await tester.pump();
+
+      expect(container.read(mapOrientationProvider), MapOrientation.north);
+      final intent = host.intents.single;
+      expect(intent.change.bearing, 0);
+      expect(
+        intent.motion,
+        const MapCameraAnimated(Duration(milliseconds: 500)),
+      );
     });
   });
 
@@ -2167,6 +2233,12 @@ void main() {
 /// `onMapCreated`, und das läuft ohne Plattformkanal nie
 /// (`maplibre_map.dart:390-418`).
 class FakeMapHost implements MapHost {
+  /// Ob die Kamera folgt (P26c); Tests stellen es um.
+  bool following = true;
+
+  @override
+  bool get followsUser => following;
+
   final StreamController<MapCameraView> _cameras =
       StreamController<MapCameraView>.broadcast();
 

@@ -27,6 +27,9 @@ MapCameraView viewAt(MapPosition center) =>
 
 /// Ein Host ohne Karte, wie ihn `map/presentation/` liefert.
 class FakeMapHost implements MapHost {
+  @override
+  bool get followsUser => true;
+
   final StreamController<MapCameraView> _controller =
       StreamController<MapCameraView>.broadcast();
   final List<MapCameraIntent> submitted = <MapCameraIntent>[];

@@ -311,6 +311,19 @@ MapCameraCommand compassTapIntent({
   resumesFollow: target != null,
 );
 
+/// Der Kompass-Knopf schaltet die Ausrichtung um, während die Kamera folgt
+/// (P26c, `screen-map.jsx:4738-4749`): in 500 ms auf [bearing], also 0 für
+/// Norden oder die geglättete Blickrichtung. Ein Nutzerbefehl, der das
+/// Einrasten löst, sonst bliebe die neue Wahl wirkungslos.
+MapCameraCommand orientationToggleIntent({required double bearing}) =>
+    MapCameraCommand(
+      change: MapCameraChange(bearing: bearing),
+      motion: const MapCameraAnimated(recenterDuration),
+      origin: MapCameraIntentOrigin.discovery,
+      releasesBearingLock: true,
+      clearsFollowAnchor: false,
+    );
+
 /// Langer Druck auf den Kompass, der harte Reset, `screen-map.jsx:3158-3172`.
 ///
 /// Vier Wirkungen, davon drei unbedingt:

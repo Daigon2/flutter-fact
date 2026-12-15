@@ -255,6 +255,9 @@ class MapCameraHost implements MapHost {
   @visibleForTesting
   bool get debugCameraFree => _cameraFree;
 
+  @override
+  bool get followsUser => !_cameraFree && !_bearingLocked;
+
   /// Ob der Nutzer die Karte gerade anfasst. Nur für Tests.
   @visibleForTesting
   bool get debugUserIsGesturing => _userIsGesturing;

@@ -1154,6 +1154,9 @@ final NotifierProvider<ProbeProximity, FactProximity> probeProximityProvider =
 /// **Er muss ein Doppelgänger sein:** der echte bekommt seine Kamera erst aus
 /// `onMapCreated`, und das läuft ohne Plattformkanal nie.
 class FakeMapHost implements MapHost {
+  @override
+  bool get followsUser => true;
+
   final StreamController<MapCameraView> _cameras =
       StreamController<MapCameraView>.broadcast();
 

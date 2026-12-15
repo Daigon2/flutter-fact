@@ -9,6 +9,8 @@ import 'package:fact_app/features/challenges/application/active_hunt_providers.d
 import 'package:fact_app/features/challenges/data/key_value_active_hunt_store.dart';
 import 'package:fact_app/features/collection/application/collect_fact_service.dart';
 import 'package:fact_app/features/collection/data/repositories/supabase_collection_repository.dart';
+import 'package:fact_app/features/discovery/application/map_orientation_providers.dart';
+import 'package:fact_app/features/discovery/data/key_value_map_orientation_store.dart';
 import 'package:fact_app/features/facts/application/collected_facts_providers.dart';
 import 'package:fact_app/features/facts/application/fact_providers.dart';
 import 'package:fact_app/features/facts/data/key_value_collected_facts_store.dart';
@@ -250,6 +252,10 @@ ProviderScope productionProviderScope({
       tourStoreProvider.overrideWithValue(KeyValueTourStore(preferences)),
       audioModeStoreProvider.overrideWithValue(
         KeyValueAudioModeStore(preferences),
+      ),
+      // P26c: Norden oben oder Mitdrehen, je Gerät wie in der PWA.
+      mapOrientationStoreProvider.overrideWithValue(
+        KeyValueMapOrientationStore(preferences),
       ),
       languagePreferenceStoreProvider.overrideWithValue(
         KeyValueLanguagePreferenceStore(preferences),

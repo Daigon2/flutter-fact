@@ -8,6 +8,8 @@ import 'package:fact_app/core/diagnostics/diagnostics_providers.dart';
 import 'package:fact_app/features/collection/application/collect_fact_service.dart';
 import 'package:fact_app/features/collection/domain/entities/collect_outcome.dart';
 import 'package:fact_app/features/collection/domain/failures/collect_failure.dart';
+import 'package:fact_app/features/discovery/application/map_orientation_providers.dart';
+import 'package:fact_app/features/discovery/domain/map_orientation.dart';
 import 'package:fact_app/features/discovery/presentation/discovery_balloon_anchor.dart';
 import 'package:fact_app/features/discovery/presentation/fact_balloon_images.dart';
 import 'package:fact_app/features/discovery/presentation/fact_collect_overlay.dart';
@@ -750,7 +752,9 @@ class _MapPageState extends ConsumerState<MapPage> {
       setState(() => _isCompassDead = false);
     }
     _smoothedBearing = _smoothedBearing.towards(heading.degrees);
-    if (!_canSteer) {
+    // P26c: nur bei der Ausrichtung „Blickrichtung“ dreht die Karte mit.
+    if (!_canSteer ||
+        ref.read(mapOrientationProvider) != MapOrientation.heading) {
       return;
     }
     ref
@@ -1024,11 +1028,23 @@ class _MapPageState extends ConsumerState<MapPage> {
     if (camera == null) {
       return;
     }
-    ref
-        .read(mapHostProvider)
-        .submitIntent(
-          compassTapIntent(currentZoom: camera.zoom, target: _target),
-        );
+    final MapHost host = ref.read(mapHostProvider);
+    final MapPosition? target = _target;
+    // P26c, `screen-map.jsx:4738-4749`: folgt die Kamera, schaltet der Knopf
+    // die Ausrichtung um; sonst holt er sie zurück.
+    if (target == null || !host.followsUser) {
+      host.submitIntent(
+        compassTapIntent(currentZoom: camera.zoom, target: target),
+      );
+      return;
+    }
+    final MapOrientation next = ref.read(mapOrientationProvider).toggled;
+    unawaited(ref.read(mapOrientationProvider.notifier).toggle());
+    host.submitIntent(
+      orientationToggleIntent(
+        bearing: next == MapOrientation.north ? 0 : _smoothedBearing.degrees,
+      ),
+    );
   }
 
   /// Es wurde gesammelt, `onCollectFact` in `screen-map.jsx:3069`.

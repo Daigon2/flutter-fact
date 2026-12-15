@@ -19,6 +19,9 @@ const MapPosition rome = MapPosition(latitude: 41.896, longitude: 12.4822);
 /// `abstract interface class`, ein `extends` wäre ein Übersetzungsfehler.
 /// Genau dafür ist der Vertrag so deklariert.
 class FakeMapHost implements MapHost {
+  @override
+  bool get followsUser => true;
+
   final StreamController<MapCameraView> _controller =
       StreamController<MapCameraView>.broadcast();
 
