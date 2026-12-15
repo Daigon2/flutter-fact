@@ -155,8 +155,9 @@ Bestandsaufnahme kennt meist nur die Commit-Texte) und misst den heutigen
 Stand in `lib/`, bevor es baut.
 
 - [ ] **P26 Kamera** (Spezifikation `docs/rebuild/p26-kamera.md`; P26a Werte
-  bis P26c erledigt; P26d offen: langer Druck entfällt, Beschriftungen
-  `map.compass.toNorth`/`toHeading`, Antippen der Figur holt zurück). Zoom 17,4 für Start und „zurück zu mir“, Start mit
+  bis P26d erledigt. Rest: Beschriftungen `map.compass.toNorth`/`toHeading`
+  mit P37, „Kompass aus“-Knopf mit P36, Antippen der Figur holt zurück mit
+  P30). Zoom 17,4 für Start und „zurück zu mir“, Start mit
   Norden oben, Kompass-Knopf schaltet zurück zu mir, Norden oben und
   Mitdrehen (Wahl je Gerät), GPS reißt die Karte nicht nach 12 m zurück.
   Schritte 13, 14. PWA: `7e9be61`, `a93995f`, `168abf0`, `89921fd`,

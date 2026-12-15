@@ -4,7 +4,6 @@ import 'package:fact_app/core/diagnostics/diagnostic_sink.dart';
 import 'package:fact_app/features/discovery/presentation/map_camera_intents.dart';
 import 'package:fact_app/map/application/map_host_providers.dart';
 import 'package:fact_app/map/domain/map_camera.dart';
-import 'package:fact_app/map/domain/map_camera_intent.dart';
 import 'package:fact_app/map/domain/map_position.dart';
 import 'package:fact_app/map/presentation/map_camera_driver.dart';
 import 'package:fact_app/map/presentation/map_camera_host.dart';
@@ -357,56 +356,6 @@ void main() {
         isFalse,
         reason: 'gelöst wird das Einrasten trotzdem, unbedingt (:3182)',
       );
-    });
-  });
-
-  group('Kompass, langer Druck', () {
-    test('springt mit Ortung auf die Werte des harten Resets', () {
-      bind(camera: viewAt(zoom: 12, pitch: 58, bearing: 90));
-
-      host.submitIntent(compassLongPressIntent(target: munich));
-
-      final DriverCall call = driver.calls.single;
-      expect(call.duration, isNull, reason: 'die Quelle springt');
-      expect(call.target.center, munich);
-      expect(call.target.zoom, hardResetZoom);
-      expect(call.target.pitch, hardResetPitch);
-      expect(call.target.bearing, hardResetBearing);
-    });
-
-    test('versetzt die Karte ohne Ortung nicht', () {
-      // Hier ist die Änderung **nicht** leer, und deshalb wird gesprungen: der
-      // Zweig `:3170` setzt Blickrichtung und Neigung. Mittelpunkt und Zoom
-      // füllt der Host aus dem Ist-Zustand auf.
-      bind(camera: viewAt(center: northOf(munich, 500), zoom: 12, bearing: 90));
-
-      host.submitIntent(compassLongPressIntent());
-
-      final DriverCall call = driver.calls.single;
-      expect(call.target.center, northOf(munich, 500));
-      expect(call.target.zoom, 12);
-      expect(call.target.pitch, hardResetPitch);
-      expect(call.target.bearing, hardResetBearing);
-    });
-
-    test('leert den Anker, und der nächste Fix folgt trotz Totzone', () {
-      // `lastCameraPosRef.current = null` (`:3165`). Ohne das unterdrückte die
-      // Strecken-Totzone den nächsten GPS-Fix, während die Quelle ihn
-      // ausführt.
-      bind();
-      host.submitIntent(userPositionFollowIntent(northOf(munich, 100)));
-      clock.advance(const Duration(milliseconds: 1000));
-      host.submitIntent(userPositionFollowIntent(northOf(munich, 102)));
-      expect(driver.calls, hasLength(1), reason: 'die Totzone greift');
-
-      host.submitIntent(compassLongPressIntent(target: munich));
-      expect(driver.calls, hasLength(2));
-      expect(host.debugFollowAnchor(MapCameraFollowKind.userPosition), isNull);
-
-      clock.advance(const Duration(milliseconds: 1000));
-      host.submitIntent(userPositionFollowIntent(northOf(munich, 102)));
-
-      expect(driver.calls, hasLength(3));
     });
   });
 }

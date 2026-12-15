@@ -1153,16 +1153,6 @@ class _MapPageState extends ConsumerState<MapPage> {
     FactRoute(factId: id).go(context);
   }
 
-  /// Langer Druck auf den Kompass: harter Reset (`screen-map.jsx:3158-3172`).
-  void _onCompassLongPress() {
-    if (_camera == null) {
-      return;
-    }
-    ref
-        .read(mapHostProvider)
-        .submitIntent(compassLongPressIntent(target: _target));
-  }
-
   @override
   Widget build(BuildContext context) {
     final mode = ref.watch(mapModeProvider);
@@ -1277,7 +1267,6 @@ class _MapPageState extends ConsumerState<MapPage> {
           // und der lange Druck stellt zusätzlich Neigung und Blickrichtung
           // zurück, auch ohne Position (`:3170`).
           onCompassTap: _onCompassTap,
-          onCompassLongPress: _onCompassLongPress,
           // Die Nadel dreht weiterhin gegen die **Kartenblickrichtung**
           // (`:1792`) und nicht gegen den Rohwert des Kompasses; das ist ein
           // Unterschied und keine Doppelung mit dem Kompass-Folgen seit

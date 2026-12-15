@@ -296,23 +296,6 @@ void main() {
     await tester.pump();
   }
 
-  /// Ein langer Druck, der lang genug ist.
-  ///
-  /// **`tester.longPress` reicht dafür nicht.** Es hält
-  /// `kLongPressTimeout + kPressTimeout`, also 600 Millisekunden, und der
-  /// Kompass wartet seit Schritt 13 auf die **700** der Quelle
-  /// (`screen-map.jsx:3173`). Mit dem eingebauten Helfer wäre daraus ein
-  /// kurzer Druck geworden, und die Prüfung hätte den falschen Rückruf
-  /// gemessen. Die beiden Grenzen selbst stehen im Test des Chrome.
-  Future<void> longPress(WidgetTester tester, Finder finder) async {
-    final gesture = await tester.startGesture(tester.getCenter(finder));
-    await tester.pump(
-      MapTopChrome.compassLongPressDuration + const Duration(milliseconds: 50),
-    );
-    await gesture.up();
-    await tester.pump();
-  }
-
   group('Aufbau', () {
     testWidgets('zeigt das Top-Chrome über der Kartenfläche', (tester) async {
       await pumpPage(tester, container: newContainer());
@@ -746,48 +729,6 @@ void main() {
       expect(clearsFollowAnchor(intent), isFalse);
     });
 
-    testWidgets('der lange Druck setzt zurück und leert den Anker', (
-      tester,
-    ) async {
-      await pumpPage(tester, container: newContainer());
-      await mapComesAlive(tester, zoom: 17);
-      await emitFix(tester, fixAt());
-      host.intents.clear();
-
-      await longPress(tester, anchorOf(DiscoveryAnchors.compass));
-      await tester.pump();
-
-      final intent = host.intents.single;
-      expect(intent, isA<MapCameraCommand>());
-      expect(
-        intent.change.zoom,
-        15,
-        reason: 'der harte Reset setzt, nicht max',
-      );
-      expect(intent.change.bearing, 0);
-      expect(intent.change.pitch, 30);
-      expect(intent.motion, const MapCameraImmediate());
-      expect(releasesBearingLock(intent), isTrue);
-      expect(clearsFollowAnchor(intent), isTrue);
-    });
-
-    testWidgets('der Kompass bleibt ohne Ortung bedienbar', (tester) async {
-      // Beide Gesten lösen das Einrasten unbedingt (`:3166`, `:3182`), und der
-      // lange Druck stellt zusätzlich Neigung und Blickrichtung zurück, auch
-      // ohne Position (`:3170`).
-      await pumpPage(tester, container: newContainer());
-      await mapComesAlive(tester);
-
-      await longPress(tester, anchorOf(DiscoveryAnchors.compass));
-      await tester.pump();
-
-      final intent = host.intents.single;
-      expect(intent.change.center, isNull);
-      expect(intent.change.zoom, isNull);
-      expect(intent.change.pitch, 30);
-      expect(releasesBearingLock(intent), isTrue);
-    });
-
     testWidgets('der kurze Druck ohne Ortung löst nur das Einrasten', (
       tester,
     ) async {
@@ -833,7 +774,6 @@ void main() {
 
       await tester.tap(anchorOf(DiscoveryAnchors.compass));
       await tester.pump();
-      await longPress(tester, anchorOf(DiscoveryAnchors.compass));
 
       expect(
         sink.events
@@ -854,7 +794,6 @@ void main() {
 
       await tester.tap(anchorOf(DiscoveryAnchors.compass));
       await tester.pump();
-      await longPress(tester, anchorOf(DiscoveryAnchors.compass));
       await tester.pump();
 
       expect(host.intents, isEmpty);

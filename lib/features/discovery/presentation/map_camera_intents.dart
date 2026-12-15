@@ -105,15 +105,6 @@ const Duration followDuration = Duration(milliseconds: 900);
 /// Wie lange das Neuzentrieren dauert, `screen-map.jsx:4717-4734`.
 const Duration recenterDuration = Duration(milliseconds: 500);
 
-/// Zoomstufe des harten Resets. `screen-map.jsx:3168`.
-const double hardResetZoom = 15;
-
-/// Neigung des harten Resets, in Grad. `screen-map.jsx:3168` und `:3170`.
-const double hardResetPitch = 30;
-
-/// Blickrichtung des harten Resets, in Grad. `screen-map.jsx:3168` und `:3170`.
-const double hardResetBearing = 0;
-
 /// Die Eröffnungsanimation auf den ersten Fix, `screen-map.jsx:1731-1739`.
 ///
 /// Einmal-Absicht und kein Befehl: sie ist keine Nutzergeste, sondern die
@@ -322,42 +313,6 @@ MapCameraCommand orientationToggleIntent({required double bearing}) =>
       origin: MapCameraIntentOrigin.discovery,
       releasesBearingLock: true,
       clearsFollowAnchor: false,
-    );
-
-/// Langer Druck auf den Kompass, der harte Reset, `screen-map.jsx:3158-3172`.
-///
-/// Vier Wirkungen, davon drei unbedingt:
-///
-/// 1. Der Abbruch der laufenden Animation (`:3164`). **Den gibt es in
-///    `maplibre_gl 0.26.2` nicht.** Er entsteht daraus, dass ein
-///    [MapCameraCommand] immer ausgeführt wird und der Host dabei seinen
-///    Animationszustand verwirft; das ist in
-///    `map/domain/map_camera_intent.dart` festgehalten und wird hier nicht
-///    umgangen.
-/// 2. `lastCameraPosRef.current = null` (`:3165`), also
-///    `clearsFollowAnchor: true`. Ohne das unterdrückte die Strecken-Totzone
-///    den nächsten GPS-Fix, während die Quelle ihn ausführt.
-/// 3. `manualBearingRef.current = false` (`:3166`), also
-///    `releasesBearingLock: true`.
-/// 4. Der Sprung, und **hier unterscheidet die Quelle zwei Fälle**: mit
-///    Position `{ center, bearing: 0, pitch: 30, zoom: 15 }` (`:3168`), ohne
-///    Position nur `{ bearing: 0, pitch: 30 }` (`:3170`). Mittelpunkt und Zoom
-///    bleiben dann, wo sie sind. Genau das drücken die `null`-Felder von
-///    [MapCameraChange] aus.
-///
-/// [MapCameraImmediate] und keine Animation: die Quelle springt.
-MapCameraCommand compassLongPressIntent({MapPosition? target}) =>
-    MapCameraCommand(
-      change: MapCameraChange(
-        center: target,
-        zoom: target == null ? null : hardResetZoom,
-        bearing: hardResetBearing,
-        pitch: hardResetPitch,
-      ),
-      motion: const MapCameraImmediate(),
-      origin: MapCameraIntentOrigin.discovery,
-      releasesBearingLock: true,
-      clearsFollowAnchor: true,
     );
 
 /// Wie lange die Fahrt auf eine angetippte Gruppe dauert.

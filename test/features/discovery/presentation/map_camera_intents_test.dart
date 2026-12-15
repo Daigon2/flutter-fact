@@ -267,48 +267,6 @@ void main() {
     });
   });
 
-  group('Kompass lang, screen-map.jsx:3158-3172', () {
-    test('springt mit Position auf Zoom 15, Norden und Neigung 30', () {
-      final intent = compassLongPressIntent(target: target);
-
-      expect(intent.change.center, target);
-      expect(intent.change.zoom, 15);
-      expect(intent.change.bearing, 0);
-      expect(intent.change.pitch, 30);
-      expect(
-        intent.motion,
-        const MapCameraImmediate(),
-        reason: 'die Quelle springt, sie animiert nicht',
-      );
-    });
-
-    test('ohne Position bleiben Mittelpunkt und Zoom, wo sie sind', () {
-      // Die Quelle hat dafür einen eigenen Zweig: `:3170` setzt nur
-      // `{ bearing: 0, pitch: 30 }`. Wer den übersieht, zieht die Karte ohne
-      // Ortung auf Zoom 15 an einen Ort, den niemand gewählt hat.
-      final intent = compassLongPressIntent();
-
-      expect(intent.change.center, isNull);
-      expect(intent.change.zoom, isNull);
-      expect(intent.change.bearing, 0);
-      expect(intent.change.pitch, 30);
-    });
-
-    test('ist ein Nutzerbefehl, löst das Einrasten und leert den Anker', () {
-      final intent = compassLongPressIntent(target: target);
-
-      expect(intent.rank, 1);
-      expect(releasesBearingLock(intent), isTrue);
-      expect(
-        clearsFollowAnchor(intent),
-        isTrue,
-        reason:
-            'ohne das unterdrückte die Strecken-Totzone den nächsten GPS-Fix, '
-            'während die Quelle ihn ausführt (:3165, :2660-2662)',
-      );
-    });
-  });
-
   group('Gruppe aufklappen, screen-map.jsx:2439-2459', () {
     test('die beiden Zahlen der Quelle sind 700 ms und Obergrenze 18', () {
       // Gegen die Quelle geprüft, nicht gegen sich selbst: `zoom: Math.min(

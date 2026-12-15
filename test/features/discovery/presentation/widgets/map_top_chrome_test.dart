@@ -54,13 +54,11 @@ void main() {
   final selected = <MapMode>[];
   var cityTaps = 0;
   var compassTaps = 0;
-  var compassLongPresses = 0;
 
   setUp(() {
     selected.clear();
     cityTaps = 0;
     compassTaps = 0;
-    compassLongPresses = 0;
   });
 
   Future<void> pumpChrome(
@@ -93,7 +91,6 @@ void main() {
       onModeSelected: selected.add,
       onCityTap: withCallbacks ? () => cityTaps++ : null,
       onCompassTap: withCallbacks ? () => compassTaps++ : null,
-      onCompassLongPress: withCallbacks ? () => compassLongPresses++ : null,
     );
     await tester.pumpWidget(
       ProviderScope(
@@ -142,20 +139,6 @@ void main() {
   Finder anchorOf(AnchorId id) => find.byWidgetPredicate(
     (widget) => widget is AnchorTarget && widget.anchorId == id,
   );
-
-  /// Drückt den Kompass [hold] lang und lässt wieder los.
-  ///
-  /// **`tester.longPress` taugt hier nicht**, es hält fest
-  /// `kLongPressTimeout + kPressTimeout`, also 600 Millisekunden, und genau
-  /// diese Zahl ist eine der Grenzen, die hier geprüft werden.
-  Future<void> pressCompass(WidgetTester tester, Duration hold) async {
-    final gesture = await tester.startGesture(
-      tester.getCenter(anchorOf(DiscoveryAnchors.compass)),
-    );
-    await tester.pump(hold);
-    await gesture.up();
-    await tester.pump();
-  }
 
   AnchorRegistry registryOf(WidgetTester tester) {
     final scope = tester.element(find.byType(AnchorScope));
@@ -578,10 +561,6 @@ void main() {
       await tester.tap(anchorOf(DiscoveryAnchors.compass));
       await tester.pump();
       expect(compassTaps, 1);
-
-      await pressCompass(tester, MapTopChrome.compassLongPressDuration);
-      expect(compassLongPresses, 1);
-      expect(compassTaps, 1, reason: 'ein langer Druck ist kein kurzer Tipp');
     });
 
     testWidgets('ohne Rückrufe sagt die Sprachausgabe keine Bedienung an', (
@@ -612,51 +591,9 @@ void main() {
           .getSemantics(find.byType(MapCompassButton).first)
           .getSemanticsData();
       expect(bedienbar.hasAction(SemanticsAction.tap), isTrue);
-      expect(bedienbar.hasAction(SemanticsAction.longPress), isTrue);
-    });
-
-    group('Der lange Druck dauert 700 Millisekunden', () {
-      // **Flutters Standard ist ein anderer.** `kLongPressTimeout` steht auf
-      // 500 (`flutter/lib/src/gestures/constants.dart:29`), die Quelle wartet
-      // 700 (`screen-map.jsx:3173`). Bis Schritt 13 fiel der Unterschied nicht
-      // auf, weil beide Rückrufe `null` waren. Geprüft werden **beide**
-      // Grenzen: eine Prüfung nur oberhalb wäre auch mit den 500 grün.
-      testWidgets('eine Millisekunde davor ist es ein kurzer Tipp', (
-        tester,
-      ) async {
-        await pumpChrome(tester, withCallbacks: true);
-
-        await pressCompass(
-          tester,
-          MapTopChrome.compassLongPressDuration -
-              const Duration(milliseconds: 1),
-        );
-
-        expect(compassTaps, 1);
-        expect(compassLongPresses, 0);
-      });
-
-      testWidgets('genau bei 700 ist es ein langer Druck', (tester) async {
-        await pumpChrome(tester, withCallbacks: true);
-
-        await pressCompass(tester, MapTopChrome.compassLongPressDuration);
-
-        expect(compassLongPresses, 1);
-        expect(compassTaps, 0);
-      });
-
-      testWidgets('bei 600 noch nicht, und genau das ist die Abweichung von '
-          'Flutters Standard', (tester) async {
-        // 600 ist, was `tester.longPress` hält
-        // (`kLongPressTimeout + kPressTimeout`). Mit Flutters Standard von 500
-        // wäre das ein langer Druck; hier ist es ein Tipp.
-        await pumpChrome(tester, withCallbacks: true);
-
-        await pressCompass(tester, const Duration(milliseconds: 600));
-
-        expect(compassTaps, 1);
-        expect(compassLongPresses, 0);
-      });
+      // P26d: den langen Druck gibt es nicht mehr, also wird er auch nicht
+      // angesagt.
+      expect(bedienbar.hasAction(SemanticsAction.longPress), isFalse);
     });
   });
 
@@ -676,17 +613,22 @@ void main() {
       final semantics = tester.getSemantics(
         find.byType(MapCompassButton).first,
       );
-      expect(semantics.label, contains('My location'));
-      expect(semantics.label, contains('long-press to reset'));
+      // Die zweite Zeile ist die Kompassnadel selbst (Text-Kind).
+      expect(semantics.label.split('\n').first, 'My location');
     });
 
-    testWidgets('ein stummer Kompass sagt das auch an', (tester) async {
+    testWidgets('der Kompass-Titel verspricht keinen langen Druck mehr', (
+      tester,
+    ) async {
+      // P26d: die PWA hat den langen Druck abgeschafft; ihr Titel heißt
+      // `map.myLocation`, „Kompass aus“ zeigt sie als eigenen Knopf
+      // (`screen-map.jsx:5138-5152`, kommt mit P36).
       await pumpChrome(tester, isCompassDead: true, withCallbacks: true);
 
       final semantics = tester.getSemantics(
         find.byType(MapCompassButton).first,
       );
-      expect(semantics.label, contains('Kompass aus'));
+      expect(semantics.label.split('\n').first, 'Mein Standort');
     });
   });
 
