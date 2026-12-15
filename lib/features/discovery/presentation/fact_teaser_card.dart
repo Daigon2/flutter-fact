@@ -1,46 +1,46 @@
-/// Die Mini-Vorschau eines Fakts, der zu weit weg ist,
-/// `02_Frontend/app/screen-map.jsx:3844-3901`.
+/// Die Karte zum angetippten Ballon, seit P27b im Aussehen von
+/// `NextFactBadge` (`02_Frontend/app/screen-map.jsx:2000-2054`) mit
+/// `tone='orange'` (`:1927-1932`). Der PWA-Stand steht in
+/// `docs/rebuild/p27-ballon-tipp.md`.
 ///
-/// ## Sie ist das Erlebnis, nicht ein Ersatz für die Akte
+/// ## Die ganze Karte ist die Tippfläche, und sie öffnet trotzdem keine Akte
 ///
-/// Der Kommentar an der Fundstelle sagt es wörtlich: „KEIN onClick mehr. Die
-/// Vorschau IST das Erlebnis fuer entfernte Fakten; der Detail-Screen darf nur
-/// vor Ort geoeffnet werden, sonst kann man die Stadt vom Sofa aus
-/// durchlesen." Deshalb ist hier **nichts** anklickbar außer dem Schließen.
-/// Wer der Zeile mit dem Titel ein `onTap` gibt, hebt die Vor-Ort-Mechanik
-/// wieder aus, und zwar an der unauffälligsten denkbaren Stelle.
+/// `onClick={onOpen}` sitzt am äußeren `div` (`:2010`), der Handlungsknopf
+/// unten hat keinen eigenen Handler. Was die Handlung **ist**, entscheidet
+/// der Aufrufer (`fact_collect_overlay.dart`): fern den Weg zeigen, nah
+/// einsammeln. Das Fakt-Blatt öffnet sie nie. Die alte Vorschau trug dazu
+/// den Satz der Quelle „KEIN onClick mehr. Die Vorschau IST das Erlebnis fuer
+/// entfernte Fakten; der Detail-Screen darf nur vor Ort geoeffnet werden"
+/// (`:3882-3885` alt), und die Regel gilt weiter: wer hier einen dritten
+/// Gesten-Empfänger einbaut, der die Akte öffnet, hebt die Vor-Ort-Mechanik
+/// an der unauffälligsten Stelle auf. Der Test zählt die Empfänger.
 ///
-/// ## Die Zeile ohne Ortung hat in der PWA keinen Schlüssel
+/// ## Abweichungen von der Quelle
 ///
-/// `:3856-3858` schreibt beide Sprachen direkt ins JSX
-/// (`lang === 'en' ? '🔒 Location unknown — too far' : '🔒 Standort unbekannt
-/// — zu weit weg'`). Der Neubau nimmt beide wörtlich über die
-/// Ergänzungs-Map (E-39, `map.teaser.locationUnknown`). **Das ist nicht der
-/// E-28-Fall**: dort zeigt die PWA den nackten Schlüsselnamen, weil der
-/// Schlüssel fehlt, hier zeigt sie fertigen Text in beiden Sprachen und führt
-/// ihn nur nicht als Schlüssel.
-///
-/// ## Eine Abweichung: die Einblendung ohne den Sprung am Ende
-///
-/// `animation:'factToastIn 0.25s ease'` (`:3846`), und `factToastIn` beginnt
-/// mit `translateX(-50%)` (`index.html:45`). Die Karte sitzt aber auf
-/// `left:14; right:14` und **nicht** auf `left:50%`; das Keyframe stammt von
-/// den mittigen Toasts. Ohne `forwards` fällt die Verschiebung am Ende der 250
-/// Millisekunden weg, die Karte springt also um die halbe eigene Breite nach
-/// rechts, sobald die Einblendung durch ist. Das ist ein gemessener Fehler der
-/// Quelle und keine Vorlage; übernommen sind Dauer, Kurve, das Aufsteigen um
-/// zehn Pixel, der Maßstab und das Aufblenden, genau wie in
-/// `challenges/presentation/widgets/challenge_toast.dart`, das dieselbe
-/// Entscheidung schon getroffen hat.
+/// * **Keine feste Höchsthöhe.** `maxHeight:150` mit `overflow:hidden`
+///   (`:2015`) schneidet im Browser still ab. Flutter meldet einen Überlauf,
+///   und bei Schriftgröße 2,0 wäre er sicher. Die Zeile ist ohnehin auf zwei
+///   Zeilen begrenzt und die Handlung auf eine, die Karte bleibt also kurz.
+/// * **Die Pfeilfläche liegt über der Karte und nicht in der Kopfzeile.** Die
+///   Quelle zieht den 44-Pixel-Knopf mit negativem Rand über die Zeile
+///   (`:2030`). In Flutter trifft ein Tipp nur, was innerhalb seines
+///   Elternteils liegt; eine überstehende Fläche wäre sichtbar und tot. Der
+///   Pfeil steht deshalb in der Zeile, die Tippfläche liegt im Stapel der
+///   ganzen Karte oben rechts darüber.
+/// * **Die inneren Lichtkanten** (`inset 0 1px 0 …`, `:2013`) fehlen:
+///   `BoxShadow` kennt kein `inset`.
+/// * **Die Einblendung** ist die der alten Vorschau, 250 ms, Aufsteigen um
+///   zehn Pixel. `NextFactBadge` selbst erscheint ohne Animation, nur das
+///   Aufklappen nach dem Einklappen hat eine (`nfbCardIn`, P27c).
 library;
 
-import 'dart:ui' show ImageFilter;
+import 'dart:math' as math;
 
 import 'package:fact_app/app/theme/fact_typography.dart';
 import 'package:fact_app/features/discovery/presentation/fact_categories.dart';
 import 'package:flutter/widgets.dart';
 
-/// Wie die Entfernung in der Vorschau geschrieben wird, `screen-map.jsx:305`.
+/// Wie die Entfernung geschrieben wird, `formatDist` in `screen-map.jsx:305`.
 ///
 /// `m < 1000 ? Math.round(m) + ' m' : (m / 1000).toFixed(1) + ' km'`.
 ///
@@ -60,248 +60,432 @@ String formatFactTeaserDistance(double meters) {
   return '${(meters / 1000).toStringAsFixed(1)} km';
 }
 
-/// Die Farben der Vorschau im hellen Zustand, `:3859-3862`.
+/// Die Farben des Tons `orange`, `NFB_TONES.orange` in `screen-map.jsx:1927`.
 ///
-/// **Nur die helle Fassung**, aus demselben Grund wie bei
-/// `MapChromePalette`: `mapDark` wird in der Quelle nie `true`, siehe
-/// `MapTopChrome.isDark`. Die dunklen Werte stehen dort trotzdem, weil sie
-/// dort vollständig sind; hier wären sie Vorrat (ADR-002).
+/// Nur dieser Ton: die Karte zum Ballon benutzt keinen anderen, und die
+/// übrigen drei wären Vorrat (ADR-002).
 abstract final class FactTeaserPalette {
-  /// `rgba(255,248,238,0.97)`, `:3859`.
-  static const Color background = Color.fromRGBO(255, 248, 238, 0.97);
-
-  /// `rgba(140,100,40,0.18)`, `:3860`.
-  static const Color border = Color.fromRGBO(140, 100, 40, 0.18);
-
-  /// `#1A1208`, `:3861`.
-  static const Color title = Color(0xFF1A1208);
-
-  /// `rgba(90,70,40,0.55)`, `:3862`.
-  static const Color meta = Color.fromRGBO(90, 70, 40, 0.55);
-
-  /// `0 8px 32px rgba(0,0,0,0.12)`, `:3873`.
-  static const BoxShadow shadow = BoxShadow(
-    color: Color.fromRGBO(0, 0, 0, 0.12),
-    offset: Offset(0, 8),
-    blurRadius: 32,
+  /// `linear-gradient(135deg,#C82A06 0%,#E8430D 40%,#FF7A2E 100%)`.
+  static const LinearGradient gradient = LinearGradient(
+    // 135° in CSS läuft von links oben nach rechts unten.
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: <Color>[Color(0xFFC82A06), Color(0xFFE8430D), Color(0xFFFF7A2E)],
+    stops: <double>[0, 0.4, 1],
   );
 
-  /// `rgba(0,0,0,0.06)`, Fläche des Schließen-Knopfes, `:3895`.
-  static const Color closeBackground = Color.fromRGBO(0, 0, 0, 0.06);
+  /// `glow: rgba(255,196,120,0.35)`, der Lichtfleck oben rechts.
+  static const Color glow = Color.fromRGBO(255, 196, 120, 0.35);
+
+  /// `shadow: 0 10px 26px rgba(168,37,8,0.42)`.
+  static const BoxShadow shadow = BoxShadow(
+    color: Color.fromRGBO(168, 37, 8, 0.42),
+    offset: Offset(0, 10),
+    blurRadius: 26,
+  );
+
+  /// `accent: #FFE066`, die Münzzahl.
+  static const Color accent = Color(0xFFFFE066);
+
+  /// `rgba(255,255,255,0.88)`, die Kategorie in der Kopfzeile (`:2018`).
+  static const Color label = Color.fromRGBO(255, 255, 255, 0.88);
+
+  /// `rgba(255,255,255,0.92)`, der Pfeil zum Einklappen (`:2032`).
+  static const Color chevron = Color.fromRGBO(255, 255, 255, 0.92);
+
+  /// `0 1px 0 rgba(120,20,2,0.45)` unter der Münzzahl (`:2022`).
+  static const Shadow coinShadow = Shadow(
+    color: Color.fromRGBO(120, 20, 2, 0.45),
+    offset: Offset(0, 1),
+  );
+
+  /// `0 1px 0 rgba(120,20,2,0.35)` unter der Zeile (`:2045`).
+  static const Shadow lineShadow = Shadow(
+    color: Color.fromRGBO(120, 20, 2, 0.35),
+    offset: Offset(0, 1),
+  );
+
+  /// `background: rgba(0,0,0,0.22)` der Handlungspille (`:2050`).
+  static const Color pillBackground = Color.fromRGBO(0, 0, 0, 0.22);
+
+  /// `border: 1px solid rgba(255,255,255,0.22)` der Pille (`:2050`).
+  static const Color pillBorder = Color.fromRGBO(255, 255, 255, 0.22);
+
+  /// `rgba(0,0,0,0.18)`, der weiche Schatten des Ballonkopfs (`:1986`).
+  static const Color headSoftShadow = Color.fromRGBO(0, 0, 0, 0.18);
 }
 
-/// Die Vorschau selbst.
+/// Die Karte selbst.
 ///
-/// Bekommt fertige Texte herein und liest keinen Provider: die Auflösung von
-/// Titel, Entfernungszeile und Hinweis hängt an Sprache und Faktenliste, und
-/// beides gehört dem Aufrufer. So ist diese Datei ohne Riverpod prüfbar.
+/// Bekommt fertige Texte herein und liest keinen Provider: Kategoriename,
+/// Zeile und Handlung hängen an Sprache, Ortung und Kamerazustand, und das
+/// gehört dem Aufrufer. So ist diese Datei ohne Riverpod prüfbar.
 class FactTeaserCard extends StatelessWidget {
-  /// Erzeugt die Vorschau.
+  /// Erzeugt die Karte.
   const FactTeaserCard({
     required this.style,
+    required this.categoryName,
+    required this.coins,
     required this.line,
-    required this.distanceLine,
-    required this.hint,
-    required this.onClose,
+    required this.cta,
+    required this.collapseLabel,
+    required this.onOpen,
+    required this.onCollapse,
     super.key,
   });
 
-  /// `bottom: 110`, `:3845`.
-  static const double bottomOffset = 110;
+  /// `left: 10, right: 10` des Halters, `screen-map.jsx:5990`.
+  static const double horizontalInset = 10;
 
-  /// `left: 14, right: 14`, `:3845`.
-  static const double horizontalInset = 14;
+  /// `bottom: calc(max(24px, env(safe-area-inset-bottom, 0px)) + 70px)`,
+  /// `:5990`. Dieselbe Rechnung wie die Jagd-Pille in `map_page.dart`.
+  static double bottomOffsetFor(double safeAreaBottom) =>
+      math.max(24, safeAreaBottom) + 70;
 
-  /// `borderRadius: 22`, `:3870`.
-  static const double cornerRadius = 22;
+  /// `borderRadius: 16`, `:2012`.
+  static const double cornerRadius = 16;
 
-  /// `backdropFilter: 'blur(20px)'`, `:3869`.
-  static const double blurSigma = 20;
+  /// Durchmesser des Ballonkopfs, `size={40}` (`:6001`).
+  static const double headSize = 40;
 
-  /// `gap: 12`, `:3867`.
-  static const double gap = 12;
+  /// `gap: 10` zwischen Ballonkopf und Zeile, `:2036`.
+  static const double bodyGap = 10;
 
-  /// Maße der Kategorie-Blase, `width:48, height:48`, `:3877`.
-  static const double bubbleSize = 48;
+  /// Die Tippfläche des Pfeils, `width:44, height:44` (`:2030`).
+  static const double collapseTargetSize = 44;
 
-  /// `borderRadius: 14` der Blase, `:3877`.
-  static const double bubbleRadius = 14;
+  /// Was der Pfeil in der Kopfzeile wirklich belegt: 44 minus die negativen
+  /// Ränder links 6 und rechts 12 (`margin:'-14px -12px -14px -6px'`).
+  static const double collapseSlotWidth = 26;
 
-  /// Maße des Schließen-Knopfes, `width:32, height:32`, `:3894`.
-  static const double closeSize = 32;
-
-  /// `borderRadius: 10` des Knopfes, `:3894`.
-  static const double closeRadius = 10;
-
-  /// Dauer der Einblendung, `factToastIn 0.25s`, `:3846`.
+  /// Dauer der Einblendung, siehe den Bibliothekskopf.
   static const Duration fadeIn = Duration(milliseconds: 250);
 
-  /// Farbe und Zeichen der Kategorie, für die Blase links.
+  /// Schlüssel des Ballonkopfs, für Maßprüfungen im Test.
+  static const Key balloonHeadKey = ValueKey<String>('fact-teaser-head');
+
+  /// Schlüssel der Tippfläche zum Einklappen, für Maßprüfungen im Test.
+  static const Key collapseTargetKey = ValueKey<String>('fact-teaser-collapse');
+
+  /// Farbe und Zeichen der Kategorie.
   final FactCategoryStyle style;
 
-  /// Die Zeile, wo früher der Titel stand: der Hook des Fakts oder der
-  /// feste Satz `map.teaser.fallback` (`screen-map.jsx:5947-5952`, P27a).
+  /// Der Name der Kategorie in der Sprache des Nutzers, `t('cat.'+…)`.
+  final String categoryName;
+
+  /// Die Münzen rechts oben, `{points} 🪙` (`:2023`).
+  final int coins;
+
+  /// Die Zeile neben dem Ballonkopf, `title` (`:2045`).
   final String line;
 
-  /// Die Zeile darüber, entweder `🔒 320 m entfernt` oder die Zeile ohne
-  /// Ortung. Fertig zusammengesetzt, siehe Klassenkommentar.
-  final String distanceLine;
+  /// Die Beschriftung der Handlungspille, `cta` (`:2050`).
+  final String cta;
 
-  /// Die Zeile darunter, `t('map.walkToCollect', lang)`, `:3891`.
-  final String hint;
+  /// Die Vorlesehilfe des Pfeils, `map.nfb.collapse`.
+  final String collapseLabel;
 
-  /// Das `×` rechts, `:3894`.
-  final VoidCallback onClose;
+  /// Tipp auf die Karte, `onOpen` (`:2010`).
+  final VoidCallback onOpen;
+
+  /// Tipp auf den Pfeil, `onCollapse` (`:2028`).
+  final VoidCallback onCollapse;
 
   @override
   Widget build(BuildContext context) {
-    final BorderRadius radius = const BorderRadius.all(
-      Radius.circular(cornerRadius),
-    );
-    Widget card = Container(
-      // `padding: '12px 14px 12px 12px'`, `:3871`.
-      padding: const EdgeInsets.only(left: 12, top: 12, right: 14, bottom: 12),
-      decoration: BoxDecoration(
-        color: FactTeaserPalette.background,
-        borderRadius: radius,
-        border: Border.all(color: FactTeaserPalette.border),
-      ),
-      child: Row(
-        // `alignItems: 'center'`, `:3867`.
-        crossAxisAlignment: CrossAxisAlignment.center,
+    const BorderRadius radius = BorderRadius.all(Radius.circular(cornerRadius));
+    final Widget content = Padding(
+      // `padding: '11px 13px'`, `:2012`.
+      padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 11),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
         children: <Widget>[
-          _bubble(),
-          const SizedBox(width: gap),
-          // `flex: 1, minWidth: 0`, `:3886`.
-          Expanded(child: _text()),
-          const SizedBox(width: gap),
-          _close(),
+          _header(),
+          // `marginBottom: 8` der Kopfzeile, `:2016`.
+          const SizedBox(height: 8),
+          _body(),
+          _pill(),
         ],
       ),
     );
-    card = ClipRRect(
-      borderRadius: radius,
-      // Sigma gleich dem CSS-Wert, siehe die Begründung in
-      // `map_top_chrome/map_chrome_surface.dart`.
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: blurSigma, sigmaY: blurSigma),
-        child: card,
-      ),
-    );
-    // Der Schatten außerhalb des Clips, sonst schneidet ihn derselbe Clip
-    // weg. Dieselbe Reihenfolge wie in `_Blurred`.
-    card = DecoratedBox(
-      decoration: BoxDecoration(
+    final Widget card = DecoratedBox(
+      decoration: const BoxDecoration(
         borderRadius: radius,
-        boxShadow: const <BoxShadow>[FactTeaserPalette.shadow],
+        gradient: FactTeaserPalette.gradient,
+        boxShadow: <BoxShadow>[FactTeaserPalette.shadow],
       ),
-      child: card,
+      child: ClipRRect(
+        borderRadius: radius,
+        child: Stack(
+          children: <Widget>[
+            // Der Lichtfleck, `top:-45, right:-35, 140 × 140` (`:2015`).
+            const Positioned(
+              top: -45,
+              right: -35,
+              width: 140,
+              height: 140,
+              child: IgnorePointer(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    gradient: RadialGradient(
+                      colors: <Color>[
+                        FactTeaserPalette.glow,
+                        Color(0x00FFC478),
+                      ],
+                      // `transparent 70%`.
+                      stops: <double>[0, 0.7],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            content,
+            Positioned(top: 0, right: 1, child: _collapseTarget()),
+          ],
+        ),
+      ),
     );
     return TweenAnimationBuilder<double>(
       tween: Tween<double>(begin: 0, end: 1),
       duration: fadeIn,
-      // `ease`, nicht `ease-out`: `:3846` gegen `:4417` in der Quelle.
       curve: Curves.ease,
       builder: (BuildContext context, double t, Widget? child) => Opacity(
         opacity: t,
         child: Transform.translate(
           offset: Offset(0, 10 * (1 - t)),
-          child: Transform.scale(scale: 0.92 + 0.08 * t, child: child),
+          child: child,
         ),
       ),
-      child: card,
+      child: Semantics(
+        button: true,
+        child: GestureDetector(
+          // Opak, damit auch die Lücken zwischen den Texten treffen: die
+          // ganze Karte ist die Tippfläche.
+          behavior: HitTestBehavior.opaque,
+          onTap: onOpen,
+          child: card,
+        ),
+      ),
     );
   }
 
-  /// Die Kategorie-Blase links, `:3876-3880`.
-  Widget _bubble() => Container(
-    width: bubbleSize,
-    height: bubbleSize,
-    alignment: Alignment.center,
-    decoration: BoxDecoration(
-      // `${c.color}22`, also die Kategoriefarbe mit Alpha 0x22.
-      color: style.color.withAlpha(0x22),
-      borderRadius: const BorderRadius.all(Radius.circular(bubbleRadius)),
-      // `1.5px solid ${c.color}55`.
-      border: Border.all(color: style.color.withAlpha(0x55), width: 1.5),
-    ),
-    // `fontSize: 22`, `:3879`.
-    child: Text(style.emoji, style: const TextStyle(fontSize: 22)),
-  );
-
-  /// Die drei Zeilen in der Mitte, `:3886-3893`.
-  Widget _text() => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    mainAxisSize: MainAxisSize.min,
+  /// Kopfzeile: Kategorie links, Münzen und Pfeil rechts (`:2016-2034`).
+  Widget _header() => Row(
     children: <Widget>[
+      Expanded(
+        child: Text(
+          // `textTransform: 'uppercase'`. Wie überall im Neubau am Widget und
+          // nicht im Wörterbuch.
+          '${style.emoji} $categoryName'.toUpperCase(),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          // `JetBrains Mono, 11, 600, letterSpacing .2em`.
+          style: FactTypography.mono.copyWith(
+            fontSize: 11,
+            fontWeight: FontWeight.w600,
+            letterSpacing: 11 * 0.2,
+            color: FactTeaserPalette.label,
+          ),
+        ),
+      ),
+      const SizedBox(width: 6),
       Text(
-        // `textTransform: 'uppercase'`, `:3887`. Wie überall im Neubau am
-        // Widget und nicht im Wörterbuch.
-        distanceLine.toUpperCase(),
+        '$coins 🪙',
         maxLines: 1,
-        // `fontFamily:'JetBrains Mono', fontSize:9, fontWeight:600,
-        // letterSpacing:0.2`, `:3887`.
+        // `JetBrains Mono, 9.5, 700, letterSpacing .18em`, Akzentfarbe.
         style: FactTypography.mono.copyWith(
-          fontSize: 9,
-          fontWeight: FontWeight.w600,
-          letterSpacing: 0.2,
-          color: FactTeaserPalette.meta,
+          fontSize: 9.5,
+          fontWeight: FontWeight.w700,
+          letterSpacing: 9.5 * 0.18,
+          color: FactTeaserPalette.accent,
+          shadows: const <Shadow>[FactTeaserPalette.coinShadow],
         ),
       ),
-      // `marginBottom: 2` der Zeile darüber, `:3887`.
-      const SizedBox(height: 2),
-      Text(
-        line,
-        // P27a: zwei Zeilen statt einer, weil der feste Satz länger ist als
-        // ein Titel und auf schmalen Geräten sonst mitten im Wort endet.
-        maxLines: 2,
-        overflow: TextOverflow.ellipsis,
-        // `fontFamily:'Nunito', fontWeight:900, fontSize:15,
-        // lineHeight:1.2`, `:3890`.
-        style: FactTypography.emphasis.copyWith(
-          fontSize: 15,
-          height: 1.2,
-          color: FactTeaserPalette.title,
-        ),
-      ),
-      // `marginTop: 2` der Zeile darunter, `:3891`.
-      const SizedBox(height: 2),
-      Text(
-        hint,
-        // `fontFamily:'DM Sans', fontSize:11`, `:3891`.
-        style: FactTypography.bodyText.copyWith(
-          fontSize: 11,
-          color: FactTeaserPalette.meta,
+      // `gap: 2`, dann der Platz, den der Pfeil in der Zeile belegt. Gezeichnet
+      // wird er hier, getroffen wird er über [_collapseTarget].
+      const SizedBox(width: 2),
+      const SizedBox(
+        width: collapseSlotWidth,
+        child: Align(
+          alignment: Alignment(0.4, 0),
+          child: CustomPaint(
+            size: Size(16, 16),
+            painter: _ChevronDownPainter(),
+          ),
         ),
       ),
     ],
   );
 
-  /// Der Schließen-Knopf, `:3894-3899`.
+  /// Die unsichtbare 44-Pixel-Fläche über dem Pfeil, siehe Bibliothekskopf.
   ///
-  /// **`HitTestBehavior.opaque`**, und das ist eine bezahlte Lehre aus der
-  /// Jagd-Pille: ohne sie reagiert der Knopf nur auf das `×` selbst und nicht
-  /// auf die 32 Pixel Fläche daneben, obwohl in der Quelle das ganze `div`
-  /// klickbar ist.
-  Widget _close() => GestureDetector(
-    onTap: onClose,
-    behavior: HitTestBehavior.opaque,
-    child: Container(
-      width: closeSize,
-      height: closeSize,
-      alignment: Alignment.center,
-      decoration: const BoxDecoration(
-        color: FactTeaserPalette.closeBackground,
-        borderRadius: BorderRadius.all(Radius.circular(closeRadius)),
-      ),
-      child: Text(
-        '×',
-        // `fontSize: 16`, `:3898`.
-        style: FactTypography.bodyText.copyWith(
-          fontSize: 16,
-          color: FactTeaserPalette.meta,
+  /// **`HitTestBehavior.opaque`**, eine bezahlte Lehre aus der Jagd-Pille:
+  /// ohne sie träfe nur, was gezeichnet ist, und hier ist nichts gezeichnet.
+  /// Als innerster Empfänger gewinnt sie gegen die Karte, das ist das
+  /// `e.stopPropagation()` der Quelle.
+  ///
+  /// **`container: true`**, gemessen: ohne eigenen Knoten verschmilzt die
+  /// Beschriftung mit dem Tipp-Knoten der Karte, und eine Vorlesehilfe fände
+  /// den Knopf „Karte einklappen“ nicht als eigenen Knopf.
+  Widget _collapseTarget() => Semantics(
+    container: true,
+    button: true,
+    label: collapseLabel,
+    excludeSemantics: true,
+    child: GestureDetector(
+      key: collapseTargetKey,
+      behavior: HitTestBehavior.opaque,
+      onTap: onCollapse,
+      child: const SizedBox.square(dimension: collapseTargetSize),
+    ),
+  );
+
+  /// Ballonkopf und Zeile, `:2036-2047`.
+  Widget _body() => Row(
+    children: <Widget>[
+      _balloonHead(),
+      const SizedBox(width: bodyGap),
+      Expanded(
+        child: Text(
+          line,
+          // `WebkitLineClamp: 2`.
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+          // `Nunito, 900, 14, lineHeight 1.25, letterSpacing -0.005em`.
+          style: FactTypography.emphasis.copyWith(
+            fontSize: 14,
+            height: 1.25,
+            letterSpacing: 14 * -0.005,
+            color: const Color(0xFFFFFFFF),
+            shadows: const <Shadow>[FactTeaserPalette.lineShadow],
+          ),
         ),
+      ),
+    ],
+  );
+
+  /// `NFBBalloonHead` mit `size={40} ring={false}` (`:1981-1991`, `:6001`):
+  /// Kreis in Kategoriefarbe, 2 px Rand in der dunklen Kategoriefarbe,
+  /// Emoji in 0,52 der Größe.
+  Widget _balloonHead() => Container(
+    key: balloonHeadKey,
+    width: headSize,
+    height: headSize,
+    alignment: Alignment.center,
+    decoration: BoxDecoration(
+      shape: BoxShape.circle,
+      color: style.color,
+      border: Border.all(color: style.darkColor, width: 2),
+      boxShadow: <BoxShadow>[
+        // `0 2px 0 ${dk}, 0 3px 8px rgba(0,0,0,0.18)`.
+        BoxShadow(color: style.darkColor, offset: const Offset(0, 2)),
+        const BoxShadow(
+          color: FactTeaserPalette.headSoftShadow,
+          offset: Offset(0, 3),
+          blurRadius: 8,
+        ),
+      ],
+    ),
+    child: Text(
+      style.emoji,
+      // `Math.round(40 * 0.52)`, `lineHeight: 1`. Ohne Skalierung, damit
+      // das Zeichen bei großer Schrift nicht aus dem Kreis wächst.
+      textScaler: TextScaler.noScaling,
+      style: const TextStyle(fontSize: 21, height: 1),
+    ),
+  );
+
+  /// Die Handlungspille, `:2050-2053`.
+  Widget _pill() => Padding(
+    // `marginTop: 9, marginLeft: 50`.
+    padding: const EdgeInsets.only(top: 9, left: 50),
+    child: Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      decoration: BoxDecoration(
+        color: FactTeaserPalette.pillBackground,
+        borderRadius: const BorderRadius.all(Radius.circular(999)),
+        border: Border.all(color: FactTeaserPalette.pillBorder),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          Flexible(
+            child: Text(
+              cta.toUpperCase(),
+              // `whiteSpace: nowrap, textOverflow: ellipsis`.
+              maxLines: 1,
+              softWrap: false,
+              overflow: TextOverflow.ellipsis,
+              // `JetBrains Mono, 11, 700, letterSpacing .18em`.
+              style: FactTypography.mono.copyWith(
+                fontSize: 11,
+                fontWeight: FontWeight.w700,
+                letterSpacing: 11 * 0.18,
+                color: const Color(0xFFFFFFFF),
+              ),
+            ),
+          ),
+          // `gap: 5`, dann der Pfeil nach rechts.
+          const SizedBox(width: 5),
+          const CustomPaint(size: Size(11, 11), painter: _ArrowRightPainter()),
+        ],
       ),
     ),
   );
+}
+
+/// `<path d="M4 6l4 4 4-4"/>` in einem 16er-Feld, Strich 2, runde Enden.
+class _ChevronDownPainter extends CustomPainter {
+  const _ChevronDownPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final double s = size.width / 16;
+    final Path path = Path()
+      ..moveTo(4 * s, 6 * s)
+      ..lineTo(8 * s, 10 * s)
+      ..lineTo(12 * s, 6 * s);
+    canvas.drawPath(
+      path,
+      Paint()
+        ..color = FactTeaserPalette.chevron
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2 * s
+        ..strokeCap = StrokeCap.round
+        ..strokeJoin = StrokeJoin.round,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_ChevronDownPainter oldDelegate) => false;
+}
+
+/// `<path d="M5 12h14M13 6l6 6-6 6"/>` in einem 24er-Feld, Strich 2,4.
+class _ArrowRightPainter extends CustomPainter {
+  const _ArrowRightPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final double s = size.width / 24;
+    final Path path = Path()
+      ..moveTo(5 * s, 12 * s)
+      ..lineTo(19 * s, 12 * s)
+      ..moveTo(13 * s, 6 * s)
+      ..lineTo(19 * s, 12 * s)
+      ..lineTo(13 * s, 18 * s);
+    canvas.drawPath(
+      path,
+      Paint()
+        ..color = const Color(0xFFFFFFFF)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2.4 * s
+        ..strokeCap = StrokeCap.round
+        ..strokeJoin = StrokeJoin.round,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_ArrowRightPainter oldDelegate) => false;
 }

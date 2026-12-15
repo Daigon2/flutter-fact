@@ -251,7 +251,8 @@ class MapCameraHost implements MapHost {
   @visibleForTesting
   bool get debugBearingLocked => _bearingLocked;
 
-  /// Ob die Kamera nach einem Verschieben frei steht (P26b). Nur für Tests.
+  /// Ob die Kamera nach einem Verschieben (P26b) oder „Weg zeigen“ (P27b)
+  /// frei steht. Nur für Tests.
   @visibleForTesting
   bool get debugCameraFree => _cameraFree;
 
@@ -718,6 +719,12 @@ class MapCameraHost implements MapHost {
     }
     if (intent.resumesFollow) {
       _cameraFree = false;
+    }
+    // P27b: „Weg zeigen“ stellt die Kamera frei, damit der nächste Fix die
+    // Übersicht nicht zurückzieht. Erst hier und nicht beim Eingang: eine
+    // Absicht, die das Gate verwirft, hat auch nichts freigestellt.
+    if (intent.freesCamera) {
+      _cameraFree = true;
     }
     if (clearsFollowAnchor(intent)) {
       _clearFollowAnchors();

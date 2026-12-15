@@ -71,3 +71,21 @@ und kein Zielpin in `lib/` (`maplibre_gl ^0.26.1`).
 - **P27d** Linie und Zielpin auf der Karte (Luftlinie), Ankunft löscht den
   Weg. Fußweg erst mit J7 (P41).
 - **P27c** einklappbare Karte „Nächster Fakt“.
+
+## Abweichungen in P27b (gebaut 15.12.2026)
+
+- **„Ziel außerhalb des Bildes“ fehlt** (`sm:4767-4772`). Die Karte öffnet
+  in P27b nur ein Tipp auf den Ballon, das Ziel steht also fast immer im
+  Bild; mit der Bedingung täte „Weg zeigen“ sichtbar nichts. Es gilt nur
+  „über 250 m“. Kommt die Karte „Nächster Fakt“ (P27c), wird die Bedingung
+  dort nachgezogen.
+- Die Entfernung im Knopf ist der Stand beim Tipp, sie läuft nicht mit der
+  Ortung mit (P27c).
+- Kein Rücksprung aus der Übersicht beim Wechsel auf einen anderen Ballon
+  (`sm:4969-4974`); wer über Kompass oder Stadt-Pille zurückkehrt, sieht
+  „Zurück zu mir“ bis zum nächsten Tipp. Beides P27d.
+- „Einsammeln“ bei ungenauem GPS fragt die Regel mit der aktuellen Ortung
+  neu: inzwischen genau genug, dann wird gesammelt, sonst bleibt die Karte.
+- Der Pfeil zum Einklappen bleibt auch nah dran, weil die Karte sonst nicht
+  zu schließen wäre.
+- Münzen ohne Abzug für Hinweise, weil es noch keine Hinweise gibt.

@@ -1,5 +1,8 @@
+import 'dart:math' as math;
+
 import 'package:fact_app/features/discovery/presentation/map_camera_intents.dart';
 import 'package:fact_app/map/domain/map_camera.dart';
+import 'package:fact_app/map/domain/map_camera_fit.dart';
 import 'package:fact_app/map/domain/map_camera_gate.dart';
 import 'package:fact_app/map/domain/map_camera_intent.dart';
 import 'package:fact_app/map/domain/map_position.dart';
@@ -393,6 +396,204 @@ void main() {
         reason: 'ein Tipp auf eine Gruppe ist keine der beiden Kompass-Gesten',
       );
       expect(clearsFollowAnchor(intent), isFalse);
+    });
+  });
+
+  group('Zurück aus der Übersicht, screen-map.jsx:4724-4725', () {
+    test('landet auf dem Zoom von vor der Übersicht', () {
+      final intent = recenterIntent(
+        target: target,
+        currentZoom: 13.2,
+        zoomBeforeOverview: 16.1,
+      );
+
+      expect(intent.change.zoom, 16.1);
+      expect(intent.resumesFollow, isTrue);
+    });
+
+    test('ohne gemerkten Zoom bleibt es der Heimatzoom', () {
+      expect(
+        recenterIntent(
+          target: target,
+          currentZoom: 13.2,
+          zoomBeforeOverview: null,
+        ).change.zoom,
+        mapHomeZoom,
+      );
+    });
+  });
+
+  group('Weg zeigen, mapFitOverview in screen-map.jsx:2610-2622', () {
+    /// Meter je Grad Breite, unabhängig hergeleitet in
+    /// `map_position_test.dart`.
+    const double metersPerDegreeLatitude = 111194.92664455873;
+
+    MapPosition northOf(double meters) => MapPosition(
+      latitude: target.latitude + meters / metersPerDegreeLatitude,
+      longitude: target.longitude,
+    );
+
+    const MapViewport phone = MapViewport(
+      widthInScreenPixels: 400,
+      heightInScreenPixels: 900,
+    );
+
+    test('die Zahlen der Quelle', () {
+      expect(wayOverviewDuration, const Duration(milliseconds: 700));
+      expect(wayOverviewMaxZoom, 17.5);
+      expect(wayOverviewMaxPitch, 25);
+      expect(wayOverviewPaddingTop, 290);
+      expect(wayOverviewPaddingBottom, 250);
+      expect(wayOverviewPaddingSide, 70);
+      expect(wayOverviewMinDistanceMeters, 250);
+    });
+
+    test('bis einschließlich 250 m bewegt sich die Kamera nicht', () {
+      // `haversine(...) <= 250` heißt in der Quelle „im Bild“, also keine
+      // Fahrt (`:4776`). Beide Seiten der Grenze.
+      expect(wayOverviewMovesCameraAt(100), isFalse);
+      expect(wayOverviewMovesCameraAt(250), isFalse);
+      expect(wayOverviewMovesCameraAt(250.5), isTrue);
+      expect(wayOverviewMovesCameraAt(1200), isTrue);
+    });
+
+    test('der Zoom passt das Rechteck in die Fläche ohne die Ränder', () {
+      // Nutzer und Ziel 1 km auseinander, senkrecht: die Höhe entscheidet.
+      // Ohne Ränder wären es 900 Pixel, mit Rändern 360.
+      final MapPosition far = northOf(1000);
+      final intent = wayOverviewIntent(
+        user: target,
+        target: far,
+        viewport: phone,
+        currentPitch: 58,
+      );
+
+      final MapPositionRect rect = MapPositionRect(
+        southWest: target,
+        northEast: far,
+      );
+      final double padded = rectFitZoom(
+        rect: rect,
+        viewport: const MapViewport(
+          widthInScreenPixels: 260,
+          heightInScreenPixels: 360,
+        ),
+        maxZoom: 17.5,
+      );
+      final double unpadded = rectFitZoom(
+        rect: rect,
+        viewport: phone,
+        maxZoom: 17.5,
+      );
+      expect(intent.change.zoom, closeTo(padded, 1e-9));
+      // Gegenprobe: ohne Ränder läge der Zoom eine Stufe höher, 900 zu 360
+      // Pixel sind log2(2,5) = 1,32 Stufen.
+      expect(unpadded - intent.change.zoom!, closeTo(1.3219, 1e-3));
+    });
+
+    test('nah beieinander deckelt 17,5 den Zoom', () {
+      final intent = wayOverviewIntent(
+        user: target,
+        target: northOf(260),
+        viewport: const MapViewport(
+          widthInScreenPixels: 2000,
+          heightInScreenPixels: 3000,
+        ),
+        currentPitch: 58,
+      );
+
+      expect(intent.change.zoom, 17.5);
+    });
+
+    test('die Mitte liegt 20 Pixel nördlich der Rechteckmitte', () {
+      // Oben 290, unten 250: die Mitte der freien Fläche liegt 20 Pixel
+      // unter der Bildmitte, also sieht die Kamera 20 Pixel weiter nördlich
+      // hin. Unabhängig gerechnet über Meter je Pixel am Äquatorumfang.
+      final MapPosition far = northOf(1000);
+      final intent = wayOverviewIntent(
+        user: target,
+        target: far,
+        viewport: phone,
+        currentPitch: 58,
+      );
+
+      final double zoom = intent.change.zoom!;
+      final double middleLatitude = (target.latitude + far.latitude) / 2;
+      final double metersPerPixel =
+          40075016.686 *
+          math.cos(middleLatitude * math.pi / 180) /
+          (512 * math.pow(2, zoom));
+      // Grad je Meter auf derselben Kugel wie der Umfang oben, sonst mischt
+      // die Rechnung zwei Erdradien (6378137 gegen 6371000 m).
+      const double metersPerDegreeOnMercatorSphere = 40075016.686 / 360;
+      final double expectedLatitude =
+          middleLatitude +
+          20 * metersPerPixel / metersPerDegreeOnMercatorSphere;
+      expect(intent.change.center!.latitude, closeTo(expectedLatitude, 1e-6));
+      expect(intent.change.center!.longitude, target.longitude);
+    });
+
+    test('Neigung höchstens 25, die Blickrichtung bleibt', () {
+      final MapPosition far = northOf(1000);
+      MapCameraChange at(double pitch) => wayOverviewIntent(
+        user: target,
+        target: far,
+        viewport: phone,
+        currentPitch: pitch,
+      ).change;
+
+      expect(at(58).pitch, 25);
+      expect(at(10).pitch, 10);
+      // `bearing: map.getBearing()`: `null` heißt hier „nicht anfassen“.
+      expect(at(58).bearing, isNull);
+    });
+
+    test('ein Bildschirm kleiner als die Ränder nimmt die ganze Höhe', () {
+      // Quer gehalten: 400 Pixel Höhe, die Ränder brauchen 540. Ohne den
+      // Rückfall rechnete `rectFitZoom` mit einer Fläche ≤ 0 und gäbe die
+      // Obergrenze zurück, also die engste statt der weitesten Ansicht.
+      final MapPosition far = northOf(2000);
+      final intent = wayOverviewIntent(
+        user: target,
+        target: far,
+        viewport: const MapViewport(
+          widthInScreenPixels: 900,
+          heightInScreenPixels: 400,
+        ),
+        currentPitch: 30,
+      );
+
+      final double expected = rectFitZoom(
+        rect: MapPositionRect(southWest: target, northEast: far),
+        viewport: const MapViewport(
+          widthInScreenPixels: 760,
+          heightInScreenPixels: 400,
+        ),
+        maxZoom: 17.5,
+      );
+      expect(intent.change.zoom, closeTo(expected, 1e-9));
+      expect(intent.change.zoom, lessThan(17.5));
+      // Keine Verschiebung, wenn die Ränder nicht passen.
+      expect(
+        intent.change.center!.latitude,
+        closeTo((target.latitude + far.latitude) / 2, 1e-12),
+      );
+    });
+
+    test('stellt die Kamera frei und holt das Folgen nicht zurück', () {
+      final intent = wayOverviewIntent(
+        user: target,
+        target: northOf(1000),
+        viewport: phone,
+        currentPitch: 58,
+      );
+
+      expect(intent, isA<MapCameraOneShot>());
+      expect(intent.freesCamera, isTrue);
+      expect(intent.resumesFollow, isFalse);
+      expect(intent.yieldsToRunningAnimation, isFalse);
+      expect(intent.motion, const MapCameraAnimated(wayOverviewDuration));
+      expect(releasesBearingLock(intent), isFalse);
     });
   });
 }

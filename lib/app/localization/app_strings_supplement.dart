@@ -40,11 +40,12 @@ import 'package:fact_app/app/localization/app_language.dart';
 const Map<AppLanguage, Map<String, String>>
 supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
   AppLanguage.de: <String, String>{
-    // Vorschau auf der Karte, E2 vom 15.12.2026: gesammelt wird erst
-    // unter 50 m und mit GPS-Genauigkeit bis 30 m (`collect_fact`). Die PWA
-    // sammelte bei 150 m und hat für beide Lagen keinen Text. Eigener
-    // Wortlaut nach Empfehlung, Einspruch in `docs/rebuild/fragen.md`.
-    'map.teaser.metersToCollect': 'Noch {meters} bis zum Einsammeln',
+    // Karte zum Ballon, E2 vom 15.12.2026: gesammelt wird erst unter 50 m
+    // und mit GPS-Genauigkeit bis 30 m (`collect_fact`). Die PWA sammelte
+    // bei 150 m und hat für diese Lage keinen Text. Eigener Wortlaut nach
+    // Empfehlung, Einspruch in `docs/rebuild/fragen.md`. Der Nachbar
+    // `map.teaser.metersToCollect` fiel mit P27b weg: die Entfernung steht
+    // seitdem in der Handlung („320 m · Weg zeigen“).
     'map.teaser.gpsTooInaccurate':
         'GPS noch zu ungenau. Kurz warten oder unter freien Himmel gehen.',
     // Hinweis unter dem Benutzernamen. Ersetzt `username.hint` der PWA
@@ -122,28 +123,6 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     // Wert im Regelfall kommt. Ist sie leer, setzt die Aufrufstelle die
     // Kennung ein, wie `|| fact.id` in der Quelle.
     'fact.fileNumber': 'Akte #{nr}',
-
-    // Die Entfernungszeile der Mini-Vorschau **ohne Ortung**,
-    // `screen-map.jsx:3856-3858`:
-    // `lang === 'en' ? '🔒 Location unknown — too far' : '🔒 Standort
-    // unbekannt — zu weit weg'`. Ein Ternär im JSX, kein `t()`-Aufruf, also
-    // kein Schlüssel in der PWA.
-    //
-    // **Beide Sprachen stehen wörtlich in der Quelle**, wie bei
-    // `fact.sourceMissing` und anders als bei `fact.fileNumber`. Hier ist
-    // also nichts erfunden und nichts entschieden, nur abgeschrieben.
-    //
-    // **Ausdrücklich nicht der E-28-Fall.** Dort zeigt die PWA dem Nutzer den
-    // nackten Schlüsselnamen, weil der Schlüssel fehlt; hier zeigt sie
-    // fertigen Text und führt ihn bloß nicht als Schlüssel. Der Unterschied
-    // entscheidet, ob ein Eintrag hierher darf, siehe den Kopf dieser Datei.
-    //
-    // Das Schlosszeichen gehört zum Text und nicht zum Widget, weil es in
-    // der Quelle in derselben Zeichenkette steht wie das Wort. Der
-    // Gedankenstrich bleibt, wie bei `puzzle.photoCaption`: die Schreibregel
-    // gegen Gedankenstriche gilt für selbst formulierten Text, nicht für eine
-    // Abschrift.
-    'map.teaser.locationUnknown': '🔒 Standort unbekannt — zu weit weg',
 
     // ── Rätsel-Sheet, `puzzle-sheet.jsx` ───────────────────────────────
     //
@@ -574,8 +553,7 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'wallet.chaptersTotal': '~{total} gesamt',
   },
   AppLanguage.en: <String, String>{
-    // Siehe die deutschen Einträge `map.teaser.*`.
-    'map.teaser.metersToCollect': '{meters} more to collect',
+    // Siehe den deutschen Eintrag `map.teaser.gpsTooInaccurate`.
     'map.teaser.gpsTooInaccurate':
         'GPS not precise enough yet. Wait a moment or step into the open.',
     // Siehe den deutschen Eintrag `username.hintOnce`.
@@ -592,8 +570,6 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     // Was noch in beiden Karten gleich ist, steht auf der Ausnahmeliste im
     // Test und ist dort je einzeln begründet.
     'fact.fileNumber': 'File #{nr}',
-    // Wörtlich aus der Quelle, `screen-map.jsx:3857`. Siehe die DE-Karte.
-    'map.teaser.locationUnknown': '🔒 Location unknown — too far',
     // Derselbe deutsche Wert wie in der DE-Karte: der Ternär in
     // `puzzle-sheet.jsx:150` schreibt in beiden Zweigen „Station".
     'puzzle.stationCounter': 'Station {station}',

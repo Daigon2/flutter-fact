@@ -156,6 +156,32 @@ void main() {
       expect(autoPitch.yieldsToRunningAnimation, isTrue);
       expect(autoPitch.origin, MapCameraIntentOrigin.mapHost);
     });
+
+    test('stellt die Kamera im Standard nicht frei', () {
+      // P27b: nur „Weg zeigen“ stellt frei. Ein Standard `true` hielte nach
+      // jedem Sky-Fall und jedem Gruppen-Tipp das GPS-Folgen an.
+      const MapCameraOneShot skyFall = MapCameraOneShot(
+        change: MapCameraChange(zoom: 16.5),
+        motion: MapCameraAnimated(Duration(milliseconds: 1200)),
+        origin: MapCameraIntentOrigin.discovery,
+      );
+
+      expect(skyFall.freesCamera, isFalse);
+      expect(skyFall.resumesFollow, isFalse);
+    });
+
+    test('freistellen und zurückholen zugleich ist ein Widerspruch', () {
+      expect(
+        () => MapCameraOneShot(
+          change: const MapCameraChange(zoom: 16.5),
+          motion: const MapCameraImmediate(),
+          origin: MapCameraIntentOrigin.discovery,
+          resumesFollow: true,
+          freesCamera: true,
+        ),
+        throwsAssertionError,
+      );
+    });
   });
 
   group('Die Dauerabsicht trägt ihre eigenen Schwellen', () {

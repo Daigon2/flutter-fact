@@ -262,7 +262,9 @@ final class MapCameraSituation {
   /// `camMode === 'free'` in `screen-map.jsx:2116`. Solange es gilt, läuft
   /// keine Dauerabsicht: das GPS reißt die Karte nicht zurück (`:4008-4028`,
   /// seit `89921fd`), und die Blickrichtung dreht nicht mit (`:4335`). Gelöst
-  /// wird es allein von einer Absicht mit `resumesFollow`.
+  /// wird es allein von einer Absicht mit `resumesFollow`. Gesetzt wird es
+  /// vom Verschieben und, seit P27b, von einer Absicht mit `freesCamera`
+  /// (die Übersicht von „Weg zeigen“, `camMode === 'overview'`).
   final bool cameraFree;
 
   /// Wann die bewertete Dauerabsicht zuletzt ausgeführt wurde, sonst `null`.

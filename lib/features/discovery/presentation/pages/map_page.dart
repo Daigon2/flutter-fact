@@ -1254,8 +1254,11 @@ class _MapPageState extends ConsumerState<MapPage> {
         // weil `FactCollectOverlay` beide zusammen mit den Ballons trägt und
         // die Ballons unten bleiben müssen. Sichtbar wird der Unterschied nur,
         // wenn eine Jagd läuft **und** der Nutzer einen fernen Ballon
-        // antippt: die Vorschau (unten 110, Höhe rund 72) und die Pille
-        // (unten 94, Höhe 60) überlappen dann, und die Pille verdeckt sie.
+        // antippt: die Karte zum Ballon sitzt seit P27b auf derselben Höhe
+        // wie die Pille (unten 94, `FactTeaserCard.bottomOffsetFor`), und
+        // die Pille verdeckt sie. Die Quelle zeigt diese Karte während einer
+        // Jagd gar nicht (`!activeHunt`, `screen-map.jsx:5924`); das gehört
+        // zu P27c, wenn die Karte ständig steht.
         //
         // Jede der drei Auflösungen kostet mehr, als sie hier einbringt: ein
         // dritter Registry-Zwischenspeicher für den Ballon-Tipp, ein

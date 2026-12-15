@@ -236,3 +236,13 @@ const Map<String, String> factCategoryAliases = <String, String>{
 /// von `catStyle` in der Quelle. Den Rückfall setzt `fact_overlay.dart`, und
 /// dort wird er auch gemeldet.
 String? factCategoryKeyOrNull(String category) => factCategoryAliases[category];
+
+/// Der i18n-Schlüssel für den Namen der Kategorie [categoryKey].
+///
+/// `t('cat.' + KAT_MAP[kategorie])` in `screen-map.jsx:5945`: die Karte
+/// nimmt den Kategorieschlüssel unverändert. Alle zwölf Schlüssel dieser
+/// Tabelle haben einen Eintrag in beiden Sprachen, auch `kult`, `dark` und
+/// `kirche` (P37); `fact_categories_test.dart` hält das fest. Die Bibliothek
+/// liest `kirche` dagegen als `cat.chr` (`libraryChapterNameKey`), beide
+/// Einträge tragen denselben Text.
+String factCategoryNameKey(String categoryKey) => 'cat.$categoryKey';

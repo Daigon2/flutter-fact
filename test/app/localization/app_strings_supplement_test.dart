@@ -94,10 +94,10 @@ void main() {
       // weiterhin auf Freigabe; diese Zählprobe prüft ohnehin nur den
       // Bestand und keine Werte.
       //
-      // **`map.teaser.locationUnknown` kam am 02.09.2026 mit Schritt 20 dazu**,
-      // `screen-map.jsx:3856-3858`. Er gehört zur ersten Gruppe und nicht zu
-      // `audio.dialog.volumeHint`: beide Sprachen stehen wörtlich in der
-      // Quelle, sie führt den Text nur nicht als Schlüssel.
+      // **`map.teaser.locationUnknown` kam am 02.09.2026 mit Schritt 20 dazu**
+      // und ging mit P27b (15.12.2026) wieder: die Karte zum Ballon im
+      // Aussehen von `NextFactBadge` hat keine Entfernungszeile mehr, ohne
+      // Ortung steht dort „Weg zeigen“ ohne Zahl.
       //
       // **`username.hintOnce` kam am 15.12.2026 mit P06 dazu.** Er ersetzt
       // `username.hint`, dessen Aussage „später änderbar" seit der
@@ -106,19 +106,19 @@ void main() {
       //
       // **Die beiden `map.teaser.`-Schlüssel kamen am 15.12.2026 mit P08b**:
       // Restdistanz bis zur Sammelzone und „GPS zu ungenau" (E2). Eigener
-      // Wortlaut, die PWA kennt beide Lagen nicht.
+      // Wortlaut, die PWA kennt beide Lagen nicht. Die Restdistanz
+      // (`map.teaser.metersToCollect`) ging am selben Tag mit P27b wieder,
+      // die Entfernung steht seitdem in der Handlung der Karte.
       // **P37, 15.12.2026:** `audio.dialog.volumeHint`, `fact.sourceMissing`,
       // `cat.kult` und `cat.dark` stehen jetzt in der PWA und kommen aus
       // der Quelle; ihre Einträge hier sind gelöscht.
       expect(supplementTextsFor(AppLanguage.de).keys.toSet(), {
-        'map.teaser.metersToCollect',
         'map.teaser.gpsTooInaccurate',
         'username.hintOnce',
         'tour.stepCounter',
         'tour.step1.meta',
         'tour.step9.meta',
         'fact.fileNumber',
-        'map.teaser.locationUnknown',
         'puzzle.stationCounter',
         'puzzle.riddleCounter',
         'puzzle.taskLabel',

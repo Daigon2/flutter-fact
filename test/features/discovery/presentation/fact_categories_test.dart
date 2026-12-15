@@ -1,3 +1,5 @@
+import 'package:fact_app/app/localization/app_language.dart';
+import 'package:fact_app/app/localization/app_strings.dart';
 import 'package:fact_app/features/discovery/presentation/fact_categories.dart';
 import 'package:flutter/painting.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -177,6 +179,31 @@ void main() {
     test('der Rückfall ist hist', () {
       expect(fallbackFactCategoryKey, 'hist');
       expect(factCategoryStylesByKey, contains(fallbackFactCategoryKey));
+    });
+  });
+
+  group('Der Name der Kategorie, screen-map.jsx:5945', () {
+    test('jede der zwölf hat einen Namen in beiden Sprachen', () {
+      // Die Karte zum Ballon schreibt den Namen in die Kopfzeile (P27b). Ein
+      // fehlender Eintrag zeigte dem Nutzer den nackten Schlüssel, derselbe
+      // Fehler wie E-28.
+      for (final AppLanguage language in AppLanguage.values) {
+        final AppStrings strings = AppStrings.of(language);
+        for (final FactCategoryStyle style in factCategoryStyles) {
+          final String key = factCategoryNameKey(style.key);
+          expect(
+            strings.hasText(key),
+            isTrue,
+            reason: '$key fehlt in ${language.name}',
+          );
+        }
+      }
+    });
+
+    test('der Schlüssel ist cat. plus der Kategorieschlüssel', () {
+      expect(factCategoryNameKey('hist'), 'cat.hist');
+      expect(factCategoryNameKey('kirche'), 'cat.kirche');
+      expect(AppStrings.of(AppLanguage.en).text('cat.dark'), 'Dark & Criminal');
     });
   });
 }

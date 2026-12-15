@@ -71,16 +71,19 @@ import 'package:fact_app/features/discovery/presentation/fact_collect_decision.d
 import 'package:fact_app/features/discovery/presentation/fact_overlay.dart';
 import 'package:fact_app/features/discovery/presentation/fact_proximity.dart';
 import 'package:fact_app/features/discovery/presentation/fact_teaser_card.dart';
+import 'package:fact_app/features/discovery/presentation/map_camera_intents.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/fact_overlay_providers.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/user_location_providers.dart';
 import 'package:fact_app/features/facts/application/collected_facts_providers.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_id.dart';
 import 'package:fact_app/map/application/map_host_providers.dart';
+import 'package:fact_app/map/domain/map_camera.dart';
 import 'package:fact_app/map/domain/map_host.dart';
 import 'package:fact_app/map/domain/map_overlay.dart';
 import 'package:fact_app/map/domain/map_overlay_tap.dart';
 import 'package:fact_app/map/domain/map_position.dart';
 import 'package:fact_app/map/domain/map_screen_point.dart';
+import 'package:fact_app/map/domain/map_viewport.dart';
 import 'package:fact_app/services/location/device_position.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -104,10 +107,14 @@ class FactCollectOverlay extends ConsumerStatefulWidget {
     super.key,
   });
 
-  /// Die Zahl, die im Münzflug aufsteigt.
+  /// Die Zahl, die im Münzflug aufsteigt und rechts oben auf der Karte zum
+  /// Ballon steht (P27b, `{points} 🪙`).
   ///
   /// **Erforderlich**, und die Begründung samt der drei gemessenen,
-  /// widersprüchlichen Zahlen steht an [FactCollectBurst.coinAmount].
+  /// widersprüchlichen Zahlen steht an [FactCollectBurst.coinAmount]. Die
+  /// Quelle zieht auf der Karte noch die Hinweis-Ausgaben ab
+  /// (`max(0, COLLECT_COINS − Storage.getHintSpend(id))`, `screen-map.jsx:5998`);
+  /// Hinweise gibt es im Neubau noch nicht, also steht hier die volle Zahl.
   final int coinAmount;
 
   /// Feuert, sobald gesammelt wird, **vor** der Animation und vor dem Blatt.
@@ -397,8 +404,8 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
     setState(() {
       _teaser = _FactTeaser(
         factId: factId,
+        position: factPosition,
         distanceInMeters: decision.distanceInMeters,
-        metersToCollect: decision.metersToCollect,
         gpsTooInaccurate: decision.gpsTooInaccurate,
         // `CAT[teaserFact.catKey] || CAT['hist']` (`:3850`): derselbe
         // Rückfall wie in der Quelle, und derselbe wie in `factOverlayOf`.
@@ -575,48 +582,149 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
           Positioned(
             left: FactTeaserCard.horizontalInset,
             right: FactTeaserCard.horizontalInset,
-            bottom: FactTeaserCard.bottomOffset,
+            bottom: FactTeaserCard.bottomOffsetFor(
+              MediaQuery.paddingOf(context).bottom,
+            ),
             child: _teaserCard(teaser),
           ),
       ],
     );
   }
 
-  /// Setzt die Vorschau aus Sprache und Entscheidung zusammen.
+  /// Setzt die Karte zum Ballon aus Sprache und Entscheidung zusammen, P27b.
+  ///
+  /// Zeile und Handlung nach `screen-map.jsx:5947-5952` und `:5999-6003`,
+  /// mit den Lagen, die dieser Bau wirklich erreicht:
+  ///
+  /// | Lage | Zeile | Handlung |
+  /// |---|---|---|
+  /// | fern oder ohne Ortung | `map.teaser.fallback` | `320 m · Weg zeigen` |
+  /// | fern, Übersicht aktiv | `map.teaser.fallback` | `Zurück zu mir` |
+  /// | nah, GPS zu ungenau | `map.teaser.gpsTooInaccurate` | `Einsammeln` |
+  ///
+  /// **`map.teaser.here` kommt nicht vor.** Die Quelle zeigt ihn nah dran;
+  /// hier sammelt ein Tipp in der Sammelzone mit gutem GPS sofort und öffnet
+  /// diese Karte gar nicht. Nah dran ist sie nur bei schlechtem GPS, und dann
+  /// sagt die Zeile den Grund (E2). Hooks hat noch kein Fakt (J8, P28), also
+  /// steht fern immer der Rückfall.
   Widget _teaserCard(_FactTeaser teaser) {
     final AppStrings strings = ref.watch(appStringsProvider);
     final double? distance = teaser.distanceInMeters;
+    final String showWay = strings.text('tour.cta.showWay');
+    final String cta = teaser.gpsTooInaccurate
+        ? strings.text('map.nfb.collect')
+        : teaser.inOverview
+        // In der Übersicht ohne Entfernung (`mapCardCta`, `:4979-4983`).
+        ? strings.text('map.cta.backToMe')
+        : distance == null
+        ? showWay
+        : '${formatFactTeaserDistance(distance)} · $showWay';
     return FactTeaserCard(
       style: teaser.style,
-      // P27a, `screen-map.jsx:5947-5952`: statt des Titels der Hook des
-      // Fakts, sonst der feste Satz. Der Titel bleibt geheim, bis man vor
-      // Ort ist. Kein Fakt hat bisher einen Hook (J8, P28), also steht hier
-      // immer der Rückfall. `map.teaser.here` braucht es nicht: ein Tipp in
-      // der Sammelzone mit gutem GPS sammelt, statt diese Karte zu öffnen.
-      line: strings.text('map.teaser.fallback'),
-      // `🔒 ${dist} ${t('map.away', lang)}` gegen die Zeile ohne Ortung
-      // (`:3855-3858`). Das Schlosszeichen steht in der Quelle in beiden
-      // Zweigen, im zweiten als Teil des Textes selbst, siehe die
-      // Ergänzungs-Map.
-      distanceLine: distance == null
-          ? strings.text('map.teaser.locationUnknown')
-          : '🔒 ${formatFactTeaserDistance(distance)} '
-                '${strings.text('map.away')}',
-      // E2: ohne Ortung der allgemeine Satz der Quelle, mit Ortung der
-      // Rest bis zur Sammelzone, nah dran mit schlechtem GPS der Grund,
-      // warum nicht gesammelt wird.
-      hint: teaser.gpsTooInaccurate
-          ? strings.text('map.teaser.gpsTooInaccurate')
-          : teaser.metersToCollect == null
-          ? strings.text('map.walkToCollect')
-          : strings.text(
-              'map.teaser.metersToCollect',
-              params: <String, String>{
-                'meters': formatFactTeaserDistance(teaser.metersToCollect!),
-              },
-            ),
-      onClose: () => setState(() => _teaser = null),
+      categoryName: strings.text(factCategoryNameKey(teaser.style.key)),
+      coins: widget.coinAmount,
+      line: strings.text(
+        teaser.gpsTooInaccurate
+            ? 'map.teaser.gpsTooInaccurate'
+            : 'map.teaser.fallback',
+      ),
+      cta: cta,
+      collapseLabel: strings.text('map.nfb.collapse'),
+      onOpen: () => _onTeaserAction(teaser),
+      // Einklappen schließt hier die Karte. Die eingeklappte Pille kommt mit
+      // P27c; die Kamera bleibt, wo sie ist, auch in der Übersicht, wie in
+      // der Quelle (`mapClearOverview` fasst `camMode` nicht an).
+      onCollapse: () => setState(() => _teaser = null),
     );
+  }
+
+  /// Ein Tipp auf die Karte zum Ballon: die Handlung (`onOpen`, `:6004`).
+  void _onTeaserAction(_FactTeaser teaser) {
+    if (_collecting) {
+      return;
+    }
+    if (teaser.gpsTooInaccurate) {
+      // „Einsammeln“ bei schlechtem GPS. **Die Regel wird mit der jetzigen
+      // Ortung neu gefragt**, statt blind zu sammeln oder gar nichts zu tun:
+      // ist die Ortung weiter ungenauer als 30 m, sammelt nichts, und die
+      // Karte bleibt stehen, denn `collect_fact` lehnte genau diese Messung
+      // ab, und ein Münzflug ohne Gutschrift wäre ein Versprechen, das der
+      // Server bricht (E2). Ist sie inzwischen genau genug, sammelt der Tipp
+      // wie jeder andere in der Sammelzone, mit derselben Buchung.
+      _handleTap(
+        factId: teaser.factId,
+        factPosition: teaser.position,
+        style: teaser.style,
+      );
+      return;
+    }
+    if (teaser.inOverview) {
+      _leaveOverview(teaser);
+      return;
+    }
+    _startOverview(teaser);
+  }
+
+  /// „Weg zeigen“, `mapStartOverview` (`screen-map.jsx:4752-4785`), ohne die
+  /// Linie und den Zielpin: beide kommen mit P27d.
+  void _startOverview(_FactTeaser teaser) {
+    final DevicePosition? fix = _fix;
+    if (fix == null) {
+      // Ohne Ortung gibt es kein Rechteck aus Nutzer und Ziel. Die Quelle
+      // fährt dann allein auf das Ziel, aber nur, wenn es nicht im Bild
+      // steht, und ein gerade angetippter Ballon steht im Bild.
+      return;
+    }
+    final MapPosition user = mapPositionOf(fix);
+    if (!wayOverviewMovesCameraAt(user.distanceInMetersTo(teaser.position))) {
+      // Bis 250 m bleibt die Kamera (`:4774-4776`): „die Punkte führen hin,
+      // der Blick bleibt.“ Die Punkte sind die Linie aus P27d; bis dahin tut
+      // dieser Tipp sichtbar nichts, und die Handlung bleibt „Weg zeigen“.
+      return;
+    }
+    final MapHost host = ref.read(mapHostProvider);
+    final MapCameraView? camera = host.camera;
+    final MapViewport? viewport = host.viewport;
+    if (camera == null || viewport == null) {
+      // Vor dem ersten Bild der Karte gibt es nichts einzupassen.
+      return;
+    }
+    host.submitIntent(
+      wayOverviewIntent(
+        user: user,
+        target: teaser.position,
+        viewport: viewport,
+        currentPitch: camera.pitch,
+      ),
+    );
+    setState(() {
+      _teaser = teaser.withOverview(
+        inOverview: true,
+        // Nur aus dem Folgen gemerkt (`if (camModeRef.current === 'follow')`,
+        // `:4778`): wer vorher selbst verschoben hat, kehrt auf den
+        // Heimatzoom zurück.
+        zoomBeforeOverview: host.followsUser ? camera.zoom : null,
+      );
+    });
+  }
+
+  /// „Zurück zu mir“ aus der Übersicht, `recenter` (`:4717-4734`).
+  void _leaveOverview(_FactTeaser teaser) {
+    final DevicePosition? fix = _fix;
+    final MapHost host = ref.read(mapHostProvider);
+    final MapCameraView? camera = host.camera;
+    if (fix != null && camera != null) {
+      host.submitIntent(
+        recenterIntent(
+          target: mapPositionOf(fix),
+          currentZoom: camera.zoom,
+          zoomBeforeOverview: teaser.zoomBeforeOverview,
+        ),
+      );
+    }
+    setState(() {
+      _teaser = teaser.withOverview(inOverview: false);
+    });
   }
 }
 
@@ -628,26 +736,52 @@ class _FactBurst {
   final Offset origin;
 }
 
-/// Die stehende Vorschau.
+/// Die stehende Karte zum Ballon.
 class _FactTeaser {
   const _FactTeaser({
     required this.factId,
+    required this.position,
     required this.distanceInMeters,
-    required this.metersToCollect,
     required this.gpsTooInaccurate,
     required this.style,
+    this.inOverview = false,
+    this.zoomBeforeOverview,
   });
 
   final String factId;
 
-  /// `null` heißt **ohne Ortung**, siehe [FactTapDecision.distanceInMeters].
-  final double? distanceInMeters;
+  /// Die Koordinate des Fakts aus der Überlagerung, das Ziel von „Weg
+  /// zeigen“.
+  final MapPosition position;
 
-  /// Rest bis zur Sammelzone, siehe [FactTapDecision.metersToCollect].
-  final double? metersToCollect;
+  /// `null` heißt **ohne Ortung**, siehe [FactTapDecision.distanceInMeters].
+  ///
+  /// Der Stand beim Tipp. Die Quelle rechnet die Entfernung mit jeder Ortung
+  /// neu; das kommt mit der ständigen Karte aus P27c.
+  final double? distanceInMeters;
 
   /// Nah genug, aber die Ortung ist zu ungenau.
   final bool gpsTooInaccurate;
 
   final FactCategoryStyle style;
+
+  /// Ob „Weg zeigen“ die Kamera in die Übersicht gefahren hat, `camMode ===
+  /// 'overview'`. Dann heißt die Handlung „Zurück zu mir“.
+  final bool inOverview;
+
+  /// Der Zoom vor der Übersicht, `zoomBeforeOverviewRef` (`:4778`).
+  final double? zoomBeforeOverview;
+
+  _FactTeaser withOverview({
+    required bool inOverview,
+    double? zoomBeforeOverview,
+  }) => _FactTeaser(
+    factId: factId,
+    position: position,
+    distanceInMeters: distanceInMeters,
+    gpsTooInaccurate: gpsTooInaccurate,
+    style: style,
+    inOverview: inOverview,
+    zoomBeforeOverview: inOverview ? zoomBeforeOverview : null,
+  );
 }
