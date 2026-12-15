@@ -106,7 +106,9 @@ void main() {
 
     expect(find.text('Master Chronicler'), findsOneWidget);
     expect(find.text('Globetrotter'), findsOneWidget);
-    expect(find.text('Recently earned'.toUpperCase()), findsOneWidget);
+    // `wallet.trophiesLabel`, seit P37 „Trophies“ statt „Recently
+    // earned“ (`translations.jsx:1654`).
+    expect(find.text('Trophies'.toUpperCase()), findsOneWidget);
   });
 
   testWidgets('eine verdiente Trophäe trägt den Creme-Verlauf', (tester) async {

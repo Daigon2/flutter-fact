@@ -107,16 +107,17 @@ void main() {
       // **Die beiden `map.teaser.`-Schlüssel kamen am 15.12.2026 mit P08b**:
       // Restdistanz bis zur Sammelzone und „GPS zu ungenau" (E2). Eigener
       // Wortlaut, die PWA kennt beide Lagen nicht.
+      // **P37, 15.12.2026:** `audio.dialog.volumeHint`, `fact.sourceMissing`,
+      // `cat.kult` und `cat.dark` stehen jetzt in der PWA und kommen aus
+      // der Quelle; ihre Einträge hier sind gelöscht.
       expect(supplementTextsFor(AppLanguage.de).keys.toSet(), {
         'map.teaser.metersToCollect',
         'map.teaser.gpsTooInaccurate',
         'username.hintOnce',
-        'audio.dialog.volumeHint',
         'tour.stepCounter',
         'tour.step1.meta',
         'tour.step9.meta',
         'fact.fileNumber',
-        'fact.sourceMissing',
         'map.teaser.locationUnknown',
         'puzzle.stationCounter',
         'puzzle.riddleCounter',
@@ -181,8 +182,6 @@ void main() {
         'wallet.coverBrand',
         'wallet.statSincePlaceholder',
         'wallet.chaptersTotal',
-        'cat.kult',
-        'cat.dark',
       });
     });
 
@@ -371,13 +370,12 @@ void main() {
       // `screen-fact.jsx:474`, beide Wortlaute stehen dort. Gegenprobe zu
       // einer Abschrift, die beide Karten gleich füllt wie bei der
       // Aktennummer.
+      // Seit P37 aus der Quelle erzeugt, nicht mehr aus der Ergänzung:
+      // `translations.jsx:929` (DE) und `:2356` (EN), gelesen in
+      // `screen-fact.jsx:674`.
       expect(
-        supplementTextsFor(AppLanguage.de)['fact.sourceMissing'],
+        AppStrings.of(AppLanguage.de).text('fact.sourceMissing'),
         'Quelle fehlt',
-      );
-      expect(
-        supplementTextsFor(AppLanguage.en)['fact.sourceMissing'],
-        'Source missing',
       );
       expect(
         AppStrings.of(AppLanguage.en).text('fact.sourceMissing'),
@@ -385,16 +383,21 @@ void main() {
       );
     });
 
-    test('beide Schlüssel bleiben aus der PWA-Fläche heraus', () {
+    test('die Aktennummer bleibt aus der PWA-Fläche heraus', () {
+      // Bis P37 galt das für beide Schlüssel. `fact.sourceMissing` führt die
+      // PWA seit ihrem Oktober-Stand selbst (siehe oben); der Schlüssel
+      // gehört deshalb jetzt zur erzeugten Fläche. `fact.fileNumber` hat
+      // die Quelle weiterhin nicht.
       for (final language in AppLanguage.values) {
-        for (final key in <String>['fact.fileNumber', 'fact.sourceMissing']) {
-          expect(AppStrings.of(language).hasText(key), isTrue, reason: key);
-          expect(
-            AppStrings.of(language).textKeys.contains(key),
-            isFalse,
-            reason: key,
-          );
-        }
+        expect(AppStrings.of(language).hasText('fact.fileNumber'), isTrue);
+        expect(
+          AppStrings.of(language).textKeys.contains('fact.fileNumber'),
+          isFalse,
+        );
+        expect(
+          AppStrings.of(language).textKeys.contains('fact.sourceMissing'),
+          isTrue,
+        );
       }
     });
   });

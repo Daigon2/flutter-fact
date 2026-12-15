@@ -183,7 +183,11 @@ void main() {
 
       expect(rendered, contains('\n\n'));
       expect(rendered.split('\n\n'), hasLength(3));
-      expect(rendered.split('\n\n')[1], startsWith('Hinweis:'));
+      // Seit P37 beginnt der mittlere Absatz mit „Tipp für blinde Nutzer:"
+      // statt „Hinweis:" (`audio-strings.jsx:5`, Oktober-Stand der PWA). Er
+      // ist weiterhin der Screenreader-Hinweis.
+      expect(rendered.split('\n\n')[1], startsWith('Tipp für blinde Nutzer:'));
+      expect(rendered.split('\n\n')[1], contains('Screen-Reader'));
     });
 
     testWidgets('der Startbildschirm bleibt hinter dem Dialog stehen', (

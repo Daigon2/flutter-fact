@@ -201,7 +201,9 @@ void main() {
     var backs = 0;
     await pumpCover(tester, volume: volumeWith(), onBack: () => backs++);
 
-    expect(find.text('‹ Meine Reisebibliothek'), findsOneWidget);
+    // `wallet.libraryKicker`, seit P37 „Mein Reisebuch“
+    // (`translations.jsx:217`, gelesen in `screen-wallet.jsx:510`).
+    expect(find.text('‹ Mein Reisebuch'), findsOneWidget);
 
     await tester.tap(find.byKey(LibraryCoverView.backKey));
     await tester.pump();
@@ -302,7 +304,7 @@ void main() {
     expect(find.text('VOL. 1 · BAYERN · HAUPTSTADT'), findsOneWidget);
     expect(find.text('MY JOURNEY · 2026'), findsOneWidget);
     expect(find.text('All Chapters'), findsOneWidget);
-    expect(find.text('‹ My Travel Library'), findsOneWidget);
+    expect(find.text('‹ My Travel Book'), findsOneWidget);
   });
 
   testWidgets('die Vorlesehilfe des Deckels benennt sein Ziel', (tester) async {

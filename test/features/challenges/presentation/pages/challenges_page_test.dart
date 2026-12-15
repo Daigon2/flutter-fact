@@ -466,7 +466,8 @@ void main() {
 
       expect(find.text('Solo or with friends?'), findsOneWidget);
       expect(find.text('Play together with friends'), findsOneWidget);
-      expect(find.text('Join with code'), findsOneWidget);
+      // `group.join.cta`, seit P37 `translations.jsx:2006`.
+      expect(find.text('Join with invite code'), findsOneWidget);
     });
 
     testWidgets('auch die Beschriftungen aus der Ergänzung', (

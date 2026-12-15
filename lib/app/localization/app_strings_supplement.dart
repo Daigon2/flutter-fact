@@ -56,30 +56,6 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     // `docs/rebuild/fragen.md`.
     'username.hintOnce':
         'Sichtbar in der Rangliste, 3 bis 24 Zeichen. Lässt sich später nicht ändern.',
-    // Der Lautstärke-Hinweis im Audio-Guide-Dialog, `screen-auth.jsx:251`.
-    //
-    // **Der erste Eintrag dieser Map, der einen Text trägt, den die Quelle
-    // nicht hat.** Alle anderen schreiben ab, was die PWA anzeigt, ohne es
-    // als Schlüssel zu führen. Hier zeigt die PWA gar keinen Text, sondern
-    // wörtlich `🔊 audio.dialog.volumeHint`, weil `window.t` bei einem
-    // fehlenden Schlüssel den Schlüsselnamen zurückgibt. Das ist E-28, und es
-    // ist ein Defekt der Quelle und keine Vorlage.
-    //
-    // Der Wortlaut ist am 02.09.2026 vom Eigentümer freigegeben. Er sagt, was
-    // der Kommentar an der Fundstelle als Absicht nennt
-    // (`// A2 (Daniel-Feedback): expliziter Lautstaerke-Hinweis vor
-    // Aktivierung`) und was der Dialog braucht: er schaltet den Modus für
-    // blinde und sehbehinderte Nutzer ein, ab dem alles gesprochen wird.
-    //
-    // **Englisch ist hier echtes Englisch und nicht derselbe deutsche Satz.**
-    // Das unterscheidet diesen Eintrag von den Blöcken `challenge.huntPill.*`
-    // und Verwandten, die den deutschen Wert doppelt tragen. Der Grund steht
-    // in `CLAUDE.md` unter „The PWA is a reference, not a gold standard":
-    // hartcodiertes Deutsch ist ein Defekt und keine Parität, und wo die
-    // Quelle überhaupt keinen Text hat, gibt es auch nichts nachzuahmen.
-    'audio.dialog.volumeHint':
-        'Stell vorher die Lautstärke deines Geräts ein. Ab der Aktivierung '
-        'wird alles gesprochen.',
     // Schrittanzeige des Tutorials, `screen-tour.jsx:483`. Die Quelle baut
     // sie als hartcodierten Ternär
     // (`lang === 'en' ? `STEP ${step + 1} OF ${STEPS.length}` : ...`) und
@@ -146,12 +122,6 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     // Wert im Regelfall kommt. Ist sie leer, setzt die Aufrufstelle die
     // Kennung ein, wie `|| fact.id` in der Quelle.
     'fact.fileNumber': 'Akte #{nr}',
-
-    // Die Platzhalterzeile der Quellenliste, `screen-fact.jsx:474`:
-    // `{ name: lang === 'en' ? 'Source missing' : 'Quelle fehlt', … }`.
-    // **Hier stehen beide Sprachen wörtlich in der Quelle**, anders als
-    // bei `fact.fileNumber`; übernommen ist genau dieser Wortlaut.
-    'fact.sourceMissing': 'Quelle fehlt',
 
     // Die Entfernungszeile der Mini-Vorschau **ohne Ortung**,
     // `screen-map.jsx:3856-3858`:
@@ -602,19 +572,6 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     // Zahl exakt ist: `total` ist `cityFacts.length`. Eine Eigenart der
     // Quelle und keine Ungenauigkeit von uns.
     'wallet.chaptersTotal': '~{total} gesamt',
-
-    // Die Namen der zwei Kapitel, die der Eigentümer am 03.09.2026
-    // dazubestellt hat (E-78) und für die das Wörterbuch der PWA keinen
-    // Schlüssel führt. Es gibt dreizehn `cat.*`-Schlüssel, und `cat.kult`
-    // und `cat.dark` sind nicht darunter.
-    //
-    // **Beide Wortlaute sind abgeschrieben und nicht erfunden.** Die
-    // Aliastabelle der Karte (`screen-map.jsx:211-256`) führt für diese
-    // zwei Kategorien je ein deutsches und ein englisches Paar:
-    // `Kunst & Kultur` neben `Art & Culture`, `Dunkel & Kriminell` neben
-    // `Dark & Criminal`. Genau die stehen hier.
-    'cat.kult': 'Kunst & Kultur',
-    'cat.dark': 'Dunkel & Kriminell',
   },
   AppLanguage.en: <String, String>{
     // Siehe die deutschen Einträge `map.teaser.*`.
@@ -624,11 +581,6 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     // Siehe den deutschen Eintrag `username.hintOnce`.
     'username.hintOnce':
         'Shown in the leaderboard, 3 to 24 characters. It can’t be changed later.',
-    // Siehe den deutschen Eintrag: dieser Schlüssel trägt als einziger einen
-    // echt übersetzten Wert und nicht denselben deutschen Satz, weil die
-    // Quelle hier keinen Text hat, den man nachahmen könnte.
-    'audio.dialog.volumeHint':
-        'Turn up your device volume first. From here on, everything is spoken.',
     'tour.stepCounter': 'STEP {step} OF {total}',
     'tour.step1.meta': '— GOETHE',
     'tour.step9.meta': 'A PUSH FROM YOUR POCKET',
@@ -640,7 +592,6 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     // Was noch in beiden Karten gleich ist, steht auf der Ausnahmeliste im
     // Test und ist dort je einzeln begründet.
     'fact.fileNumber': 'File #{nr}',
-    'fact.sourceMissing': 'Source missing',
     // Wörtlich aus der Quelle, `screen-map.jsx:3857`. Siehe die DE-Karte.
     'map.teaser.locationUnknown': '🔒 Location unknown — too far',
     // Derselbe deutsche Wert wie in der DE-Karte: der Ternär in
@@ -770,8 +721,6 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'wallet.coverBrand': 'FACT Travel Guide',
     'wallet.statSincePlaceholder': '—',
     'wallet.chaptersTotal': '~{total} total',
-    'cat.kult': 'Art & Culture',
-    'cat.dark': 'Dark & Criminal',
   },
 };
 

@@ -21,15 +21,11 @@
 // als Kartenkopf, `'schluessel': 'wert',` als Zeile), aber nicht wirklich
 // gültiges Dart sein.
 //
-// **Die Liste bekannter Lücken bleibt echt.** `_knownMissingSourceKeys` im
-// Werkzeug ist eine feste Konstante mit den beiden echten Einträgen
-// `group.join.title` (E-63) und wird von
-// hier aus nicht parametrisiert. Jeder Testfall, der ohne Fund durchlaufen
-// soll, braucht deshalb einen Aufruf für **beide** Schlüssel irgendwo im
-// JSX, sonst meldet das Werkzeug die Liste selbst als veraltet. `setUp`
-// schreibt dafür `known-gaps.jsx` mit genau diesem Aufruf; einzelne
-// Tests lassen die Datei unverändert, außer der Test, der die
-// Veraltungs-Meldung selbst prüft.
+// **Die Liste bekannter Lücken ist seit P37 leer.** `_knownMissingSourceKeys`
+// im Werkzeug ist eine feste Konstante; ihr letzter Eintrag
+// `group.join.title` (E-63) fiel am 15.12.2026 heraus. Solange sie leer ist,
+// gibt es für die Veraltungsmeldung keinen Fall, den ein Test von hier aus
+// auslösen könnte; der Test dafür kommt mit dem nächsten Eintrag zurück.
 //
 // **Was diese Datei nicht abdeckt:** `_checkParity` (Paritäts- und
 // Platzhalterprüfung über mehrere Sprachen, hier läuft nur `de`),
@@ -82,15 +78,6 @@ const Map<AppLanguage, Map<String, String>> supplementTextsByLanguage =
 };
 ''';
 
-  // Hält die beiden echten Einträge aus `_knownMissingSourceKeys` frisch,
-  // siehe Kopfkommentar. Ohne diese Datei würde jeder sonst stille Testfall
-  // an der Veraltungsprüfung scheitern.
-  const knownGapsSource = '''
-function irrelevant(lang) {
-  t('group.join.title', lang);
-}
-''';
-
   void writeSource(String name, String content) {
     File(
       '${pwa.path}${Platform.pathSeparator}$name',
@@ -107,7 +94,6 @@ function irrelevant(lang) {
     writeSource('i18n-config.jsx', configSource);
     writeTranslations(defaultTranslations);
     writeSource('audio-strings.jsx', audioSource);
-    writeSource('known-gaps.jsx', knownGapsSource);
 
     final supplementFile = File(
       '${project.path}/lib/app/localization/app_strings_supplement.dart',
@@ -148,6 +134,30 @@ function irrelevant(lang) {
       final result = run(<String>[]);
       expect(result.exitCode, 0, reason: result.stderr);
     });
+
+    test(
+      'ein Schlüssel aus einer weiteren -strings-Datei bleibt still (P37)',
+      () {
+        // Seit Oktober 2026 verteilt die PWA ihre Texte auf mehrere Dateien,
+        // die sich per Object.assign anhängen (daily-strings.jsx,
+        // rally-strings-*.jsx). Das Werkzeug liest genau diese Verdrahtung,
+        // auch mehrere Tabellen in einem Aufruf.
+        writeSource('daily-strings.jsx', '''
+(function() {
+  const dailyDe = { 'daily.kicker': 'Geschichte des Tages' };
+  const extraDe = { 'daily.extra': 'Noch eine' };
+  Object.assign(window.I18n.strings.de, dailyDe, extraDe);
+})();
+''');
+        writeSource(
+          'screen-test.jsx',
+          "t('daily.kicker', lang); t('daily.extra', lang);\n",
+        );
+
+        final result = run(<String>[]);
+        expect(result.exitCode, 0, reason: result.stderr);
+      },
+    );
 
     test('derselbe Schlüssel in der Ergänzung bleibt still', () {
       writeSource(
@@ -333,30 +343,6 @@ function irrelevant(lang) {
     expect(result.stderr, contains('form.window'));
     expect(result.stderr, contains('form.windowopt'));
   });
-
-  test(
-    'ein veralteter Eintrag in der Liste bekannter Lücken wird gemeldet',
-    () {
-      // group.join.title (E-63) steht jetzt im Wörterbuch: der Eintrag in
-      // `_knownMissingSourceKeys` ist damit tot, obwohl `known-gaps.jsx`
-      // (aus setUp) den Schlüssel weiterhin aufruft.
-      writeTranslations('''
-window.I18n = {
-  strings: {
-    de: {
-      'vorhanden.schluessel': 'Wert',
-      'group.join.title': 'Session-Code eingeben',
-    },
-  },
-};
-''');
-
-      final result = run(<String>[]);
-      expect(result.exitCode, isNot(0));
-      expect(result.stderr, contains('group.join.title'));
-      expect(result.stderr, contains('veraltet'));
-    },
-  );
 
   group('Bestehendes Verhalten, unverändert durch die neue Prüfung', () {
     test(

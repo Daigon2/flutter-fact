@@ -200,7 +200,8 @@ Stand in `lib/`, bevor es baut.
   Systemabfrage, GPS-Status-Pille, gesperrter Sammelknopf mit Grund,
   Nachtkarte im Dark Mode, Avatar und GPS pausieren im Hintergrund.
   Schritte 12, 18, 20.
-- [ ] **P37 Texte.** Die 368 neuen oder geänderten Schlüssel DE/EN
+- [x] **P37 Texte** (Generator liest alle `*-strings*.jsx`, 2514 Texte je
+  Sprache; Tests auf die neuen Wortlaute). Ursprünglich: Die 368 neuen oder geänderten Schlüssel DE/EN
   übernehmen (`12f154f`, `7c2daec`, `70314b3`, `c94ef69`, `cc9b223`),
   dabei P20 (i18n-Scan) zuerst, damit fehlende Schlüssel auffallen.
 - [ ] **P38 Akte.** Ehrliche Münzanzeige, mehr/weniger Text, ferne Fakten
@@ -216,6 +217,11 @@ Stand in `lib/`, bevor es baut.
   Bereichen, Tutorial erneut, Rechtliches, Schriftgröße Normal/Groß. Der
   Benutzername bleibt einmalig (Runde 2), das Inline-Ändern der PWA
   kommt nicht. Schritte 4, 9, 10; Konto löschen bleibt P14.
+  Aus P37 dazu: die Passwortstärke steht noch fest auf Deutsch
+  (`password_strength_meter.dart`), die PWA übersetzt sie über
+  `auth.pw.s0` bis `s4`; die Registrierung nutzt noch die alte Einwilligung
+  (AGB plus Datenschutz), die PWA hat `signup.consent` mit `{privacy}`, und
+  `signup.errAcceptTerms` nennt nur noch den Datenschutz.
 
 ### PWA-Nachzug, nach P12
 

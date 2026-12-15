@@ -1041,9 +1041,10 @@ void main() {
       'werden',
       (tester) async {
         // Wortwörtlich `tour.step3.body` auf Deutsch, dieselbe Kombination
-        // wie in der Sonde der Review.
+        // wie in der Sonde der Review. Stand P37: `translations.jsx:58`, der
+        // Gedankenstrich ist dort einem Punkt gewichen.
         const body =
-            'Die kleine Figur ist dein Avatar — sie schaut dorthin, wo du '
+            'Die kleine Figur ist dein Avatar. Sie schaut dorthin, wo du '
             'dein Handy hinhältst. Wie ein lebender Kompass.';
 
         useTextScale(tester, 2.0);

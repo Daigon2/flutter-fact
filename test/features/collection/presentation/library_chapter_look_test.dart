@@ -82,8 +82,9 @@ void main() {
       // den sechs der Quelle richtet das keinen Schaden an, weil ihre
       // Schlüssel existieren. **Bei den fünf neuen wäre genau das der Fehler
       // geworden**, deshalb läuft der Name über `libraryChapterNameKey` und
-      // nicht über `'cat.$key'`: `kirche` heißt im Wörterbuch `cat.chr`, und
-      // `kult` und `dark` stehen in der handgepflegten Ergänzung.
+      // nicht über `'cat.$key'`: `kirche` heißt im Wörterbuch `cat.chr`.
+      // `kult` und `dark` standen bis P37 in der handgepflegten Ergänzung;
+      // seit dem Oktober-Stand führt die PWA sie selbst.
       for (final String key in libraryCategoryOrder) {
         final String nameKey = libraryChapterNameKey(key);
         for (final AppLanguage language in AppLanguage.values) {
@@ -104,32 +105,47 @@ void main() {
       expect(libraryChapterNameKey('kirche'), 'cat.chr');
       expect(libraryChapterNameKey('hist'), 'cat.hist');
       expect(libraryChapterNameKey('kult'), 'cat.kult');
-      // Und der Beleg, dass die Abbildung nötig ist: die Kartentabelle nennt
-      // den Schlüssel `kirche`, das Wörterbuch führt ihn als `chr`.
-      expect(appTextsDe.containsKey('cat.kirche'), isFalse);
+      // Die Kartentabelle nennt den Schlüssel `kirche`, das Wörterbuch führt
+      // ihn historisch als `chr`, und die PWA bildet genauso ab
+      // (`SF_CAT_LABEL_KEY = { kirche:'cat.chr' }`, `screen-fact.jsx:88-89`).
+      //
+      // **Seit P37 führt die PWA zusätzlich `cat.kirche`**
+      // (`translations.jsx:972` DE, `:2399` EN) mit demselben Wortlaut wie
+      // `cat.chr`. Die Abbildung ist damit nicht mehr zwingend, aber
+      // weiterhin richtig, solange beide Schlüssel dasselbe sagen. Genau das
+      // nagelt die Gegenprobe fest: laufen die zwei Werte auseinander, muss
+      // jemand entscheiden, welcher gilt.
       expect(appTextsDe.containsKey('cat.chr'), isTrue);
+      expect(appTextsDe['cat.kirche'], appTextsDe['cat.chr']);
+      expect(appTextsEn['cat.kirche'], appTextsEn['cat.chr']);
     });
 
-    test('drei Namen kamen aus der Quelle, zwei aus der Ergänzung', () {
-      // Das war beim Fragen zu E-78 das Argument, das die Entscheidung billig
-      // gemacht hat: drei der fünf Namen lagen schon zweisprachig vor. Für
-      // `kult` und `dark` liefert die Aliastabelle der Karte beide Sprachen
-      // als Paar, deshalb stehen sie in der Ergänzung und **nicht** in den
-      // erzeugten Tabellen.
-      for (final String key in <String>['kul', 'pers', 'chr']) {
+    test('alle fünf neuen Namen kommen inzwischen aus der Quelle', () {
+      // Bis P37 lagen drei der fünf Namen zweisprachig in der Quelle (das war
+      // beim Fragen zu E-78 das Argument, das die Entscheidung billig gemacht
+      // hat), `kult` und `dark` standen in der Ergänzung. Seit dem
+      // Oktober-Stand führt die PWA auch diese zwei
+      // (`translations.jsx:935-936` DE, `:2362-2363` EN), mit genau dem
+      // Wortlaut, den die Ergänzung aus der Aliastabelle der Karte
+      // abgeschrieben hatte. Die Ergänzung darf sie deshalb nicht mehr
+      // führen, sonst gäbe es zwei Quellen für denselben Text.
+      for (final String key in <String>['kul', 'pers', 'chr', 'kult', 'dark']) {
         expect(appTextsDe.containsKey('cat.$key'), isTrue, reason: key);
         expect(appTextsEn.containsKey('cat.$key'), isTrue, reason: key);
       }
       for (final String key in <String>['kult', 'dark']) {
-        expect(appTextsDe.containsKey('cat.$key'), isFalse, reason: key);
-        expect(
-          supplementTextsFor(AppLanguage.de).containsKey('cat.$key'),
-          isTrue,
-          reason: key,
-        );
+        for (final AppLanguage language in AppLanguage.values) {
+          expect(
+            supplementTextsFor(language).containsKey('cat.$key'),
+            isFalse,
+            reason: '${language.code}: cat.$key',
+          );
+        }
       }
-      expect(supplementTextsFor(AppLanguage.de)['cat.kult'], 'Kunst & Kultur');
-      expect(supplementTextsFor(AppLanguage.en)['cat.kult'], 'Art & Culture');
+      expect(appTextsDe['cat.kult'], 'Kunst & Kultur');
+      expect(appTextsEn['cat.kult'], 'Art & Culture');
+      expect(appTextsDe['cat.dark'], 'Dunkel & Kriminell');
+      expect(appTextsEn['cat.dark'], 'Dark & Criminal');
     });
 
     test('die Kapitelnamen sind in beiden Sprachen verschieden', () {

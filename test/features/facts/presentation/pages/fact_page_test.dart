@@ -1173,6 +1173,13 @@ void main() {
       final AppStrings strings = stringsOf();
       // Auch bei null Metern Entfernung: der Sammeln-Knopf gehört zu Schritt
       // 20 und ist an E-06 blockiert.
+      //
+      // Seit P37 tragen `fact.collect` und `fact.xpCoins` die Platzhalter
+      // `{coins}` und `{xp}` (`translations.jsx:166`, vorher feste Zahlen).
+      // Geprüft wird deshalb, wie bei `fact.tooFar` unten, der längste feste
+      // Teil zwischen den Platzhaltern, etwa „✓ Fakt sammeln · +". Schlüssel
+      // ohne Platzhalter bleiben dabei ganz.
+      const String gap = '\u0000';
       for (final String key in <String>[
         'fact.collect',
         'fact.discovered',
@@ -1180,11 +1187,19 @@ void main() {
         'fact.comments',
         'fact.addComment',
       ]) {
-        expect(
-          find.textContaining(strings.text(key)),
-          findsNothing,
-          reason: key,
-        );
+        final String fixed =
+            (strings
+                    .text(
+                      key,
+                      params: const <String, String>{'coins': gap, 'xp': gap},
+                    )
+                    .split(gap)
+                    .map((String part) => part.trim())
+                    .toList()
+                  ..sort((String a, String b) => b.length - a.length))
+                .first;
+        expect(fixed, isNotEmpty, reason: key);
+        expect(find.textContaining(fixed), findsNothing, reason: key);
       }
       // `fact.tooFar` trägt einen Platzhalter; geprüft wird der feste Teil
       // davor. Er gehört zum Sammeln-Knopf und darf hier nirgends stehen.
