@@ -8,7 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// Der Server-Vertrag fürs Sammeln. `bootstrap()` ersetzt den Standard durch
 /// den Supabase-Adapter; `test/app/bootstrap_test.dart` prüft das.
 final collectionRepositoryProvider = Provider<CollectionRepository>(
-  (ref) => const _UnconfiguredCollectionRepository(),
+  (ref) => unavailableCollectionRepository,
 );
 
 /// Ob ein Konto angemeldet ist.
@@ -76,16 +76,5 @@ class CollectFactService {
       throw rejected;
     }
     return _repository.collect(attempt);
-  }
-}
-
-class _UnconfiguredCollectionRepository implements CollectionRepository {
-  const _UnconfiguredCollectionRepository();
-
-  @override
-  Future<CollectOutcome> collect(CollectAttempt attempt) async {
-    throw const CollectUnavailable(
-      code: 'collection_repository_not_configured',
-    );
   }
 }
