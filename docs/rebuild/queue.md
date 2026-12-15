@@ -161,9 +161,9 @@ Stand in `lib/`, bevor es baut.
   Mitdrehen (Wahl je Gerät), GPS reißt die Karte nicht nach 12 m zurück.
   Schritte 13, 14. PWA: `7e9be61`, `a93995f`, `168abf0`, `89921fd`,
   `cd5b640`, `b22338b`.
-- [ ] **P27 Fakten-Karte und Ballon-Tipp** (Spezifikation
-  `docs/rebuild/p27-ballon-tipp.md`; P27a, P27b, P27d und P27e erledigt;
-  offen P27c Karte „Nächster Fakt“; Flug zu einem Fakt und in eine Stadt
+- [x] **P27 Fakten-Karte und Ballon-Tipp** (Spezifikation
+  `docs/rebuild/p27-ballon-tipp.md`; P27a bis P27e erledigt
+  (P27c am 16.12.2026); Flug zu einem Fakt und in eine Stadt
   löschen den Weg, sobald es beides gibt, P42). Aufgeteilt: P27a Teaser-Zeile
   wie `screen-map.jsx:5947-5952` (im Radius `map.teaser.here`, sonst Hook,
   sonst `map.teaser.fallback`; Kategorie mit Namen statt Titel), P27b Knopf

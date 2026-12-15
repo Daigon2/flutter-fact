@@ -57,6 +57,62 @@ Gelesen am 15.12.2026 im Lese-Repo, `02_Frontend/app/screen-map.jsx` (kurz
 - Weg gelöscht bei: Ankunft, „Weg ausblenden“, Einklappen oder Wischen,
   Wechsel des Fakts der Karte (`sm:4969-4974`, `:2676-2689`).
 
+## P27c Karte „Nächster Fakt“ (PWA-Stand)
+
+Gelesen am 15.12.2026, `sm` wie oben, `index.html` im selben Ordner.
+
+- **Wann sie steht** (`sm:5921-5944`): nur ohne laufende Jagd und im Modus
+  Entdecken (`!activeHunt && mode === 'fact-finder'`). Der Fakt ist
+  `pick = tf || nearbyFact`: ein angetippter oder vom Weg festgehaltener
+  Ballon geht vor, sonst der nächste. Ohne Tipp und ohne Ortung steht
+  nichts (`if (!tf && !userPos) return null`). Im Rundgang hat die laufende
+  Tour eine eigene, blaue Karte (`:5895-5915`), sie gehört nicht zu P27c.
+- **Welcher der nächste ist** (`nearbyFact`, `sm:2477-2485`): der erste aus
+  `factsWithDist`, also nach Entfernung sortiert (`:2469-2474`), mit
+  Koordinaten, nicht `is_approved === false`, im Pool einer Gruppe (falls
+  eine aktiv ist) und nicht gesammelt. **Kein Höchstabstand.** Er wird mit
+  jeder Ortung neu gerechnet, weil `factsWithDist` an `userPos` hängt.
+- **Eingeklappt** (`sm:2224-2236`): `nfbCollapsed` startet seit dem
+  25.10.2026 immer `true`. `setNfbCollapsedPersist` schreibt
+  `fact_nfb_collapsed` in den `localStorage`, gelesen wird der Schlüssel
+  nirgends (Suche über `02_Frontend/app`: ein Treffer, der Schreibzugriff).
+  Faktisch gibt es also keine Speicherung.
+- **Die Pille** (`sm:5953-5980`): nur wenn eingeklappt, kein Tipp und nicht
+  im Sammelradius. Knopf rechts unten, `bottom: max(24, safe) + 74`,
+  `right: 12`, Mindesthöhe 48, Innenabstand 6/12/6/7, Radius 999, hell
+  `rgba(255,253,249,.96)`, Rand 1,5 px in Kategoriefarbe, Schrift `#1A1208`,
+  Schatten `0 6 18 rgba(0,0,0,.22)`, Unschärfe 8. Inhalt: Ballonkopf 34 mit
+  weißem Ring, Entfernung (Mono 13, w700, Sperrung .04em), Pfeil nach oben.
+  Vorlesehilfe `map.nfb.expand` mit `{d}`. Animation `nfbPillIn` (Skalierung
+  0,6 → 1, Deckkraft, 260 ms, `cubic-bezier(.2,.8,.2,1)`, Ursprung rechts
+  unten, `index.html:82`). Tipp: aufklappen.
+- **Aufgeklappt** (`sm:5981-6005`): `NextFactBadge` wie beim Tipp, an
+  `bottom: max(24, safe) + 70`, links und rechts 10. Direkt nach dem
+  Aufklappen 400 ms lang `nfbCardIn` (14 px Aufsteigen, Skalierung 0,96,
+  280 ms, `index.html:83`). Beide Animationen entfallen bei reduzierter
+  Bewegung (`index.html:84`).
+- **Im Sammelradius** öffnet sie sich von selbst, auch eingeklappt, ohne
+  `nfbCollapsed` zu ändern; dort gibt es keinen Pfeil (`onCollapse={near ?
+  null : …}`) und kein Wischen. Wer weitergeht, sieht wieder die Pille.
+- **Einklappen** (Pfeil oder Wischen über 40 px nach unten, `:5982-5987`,
+  `:6000`): Weg löschen (`mapClearOverview`), angetippten Ballon vergessen,
+  eingeklappt. Die Kamera bleibt.
+- **Tipp auf einen Ballon** setzt `teaserFactId` und geht damit vor; die
+  Karte steht dann auch eingeklappt. **„Weg zeigen“ hält den Fakt fest**
+  (`setTeaserFactIdRef` in `mapStartOverview`, `:4763-4764`), auch wenn ein
+  anderer näher rückt.
+- **Nach dem Sammeln** (`sm:2205-2211`): ist der festgehaltene Fakt
+  gesammelt, wird `teaserFactId` geleert und die Karte springt auf den
+  nächsten offenen. Ein Weg zu ihm geht mit, aus der Übersicht zurück zu dir
+  (`:4969-4974`).
+- **„Ziel außerhalb des Bildes“** (`sm:4766-4776`) gilt bei jedem „Weg
+  zeigen“, nicht nur bei der Karte ohne Tipp: die Kamera fährt nur, wenn das
+  Ziel über 250 m weg ist **und** nicht frei im Bild steht (`x > 24`,
+  `x < w − 24`, `y > 150`, `y < h − 280`).
+- **Geschichte des Tages** (`sm:5929-5942`) ersetzt die Karte, wenn nichts in
+  Reichweite ist; eine eingeklappte Karte bleibt eingeklappt. Gibt es im
+  Neubau noch nicht.
+
 ## Neubau vorher (15.12.2026)
 
 `FactTeaserCard` ist die ältere helle Vorschau (`sm:3844-3901` alt): Emoji,
@@ -166,3 +222,39 @@ eigene war.
   Stadtwechsel“. Der Code löscht zusätzlich beim Schieben und beim Flug zu
   einem Fakt, und beim Moduswechsel nur aus der Übersicht. Gebaut ist der
   Code, nicht der Kommentar.
+
+## Abweichungen in P27c (gebaut 15.12.2026)
+
+Gebaut: Pille `FactNextPill`, Karte zum nächsten offenen Fakt
+(`pickNextFact` in `discovery/application/next_fact.dart`), Aufklappen,
+Einklappen per Pfeil und Wischen, Selbstöffnen im Sammelradius, Vorrang des
+Tipps, Festhalten durch „Weg zeigen“, Sprung auf den nächsten nach dem
+Sammeln, ausgeblendet bei Jagd und im Rundgang. Die beiden offenen Punkte
+aus P27b sind zu: „Ziel außerhalb des Bildes“ gilt jetzt für jedes „Weg
+zeigen“, und nah dran gibt es keinen Pfeil mehr, wie in der Quelle.
+
+- **Keine Speicherung.** Der Schreibzugriff auf `fact_nfb_collapsed` ist
+  tot, weil ihn niemand liest; er ist nicht nachgebaut. Fund in der Quelle,
+  harmlos. Ob die Wahl über Neustarts halten soll, ist eine Produktfrage an
+  Janek; gebaut ist „startet immer eingeklappt“.
+- **Freigabe und Gruppen-Pool fehlen** in der Regel, weil es beides im
+  Neubau nicht gibt. Dafür gilt eine Kennung, die keine Zahl ist, nie als
+  nächster Fakt, aus demselben Grund wie beim automatischen Sammeln.
+- **Im Rundgang zeigt auch ein Ballon-Tipp keine Karte mehr.** Das ist die
+  Quelle (`:5924`); bis P27c stand sie im Neubau in beiden Modi. Die blaue
+  Tour-Karte gibt es noch nicht.
+- **Nicht gebaut:** der Ring um den Marker des Fakts, der unten steht
+  (`fact-target-style`, `sm:4955-4966`), und die Geschichte des Tages
+  (`:5929-5942`). Beides fehlt im Neubau auch sonst.
+- **Die Fahrt in die Übersicht kommt einen Umlauf später.** Ob das Ziel im
+  Bild steht, sagt hier die asynchrone Projektion des Hosts, in der Quelle
+  ein synchrones `project`. Ändert sich in der Lücke der Fakt oder der Weg,
+  fährt nichts.
+- **Reduzierte Bewegung** schaltet auch die alte Einblendung der Karte beim
+  Tipp ab, nicht nur `nfbPillIn` und `nfbCardIn`. Sonst wechselte der Baum
+  der Karte, wenn `nfbCardIn` nach 400 ms endet, und sie blendete neu ein.
+- **Wischen über einen `Listener`** statt eines Wisch-Erkenners, wie
+  `touchstart`/`touchend` der Quelle; er konkurriert nicht mit dem Tipp.
+- **Nur die helle Pille**, `mapDark` wird in der Quelle nie wahr.
+- **Die Karte baut sich mit jeder Ortung neu**, nicht mehr nur, wenn eine
+  Karte steht: Pille und nächster Fakt hängen an der Ortung.

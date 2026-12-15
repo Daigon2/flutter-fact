@@ -54,6 +54,14 @@
 /// `fact_auto_collect.dart`, und was sie an der Quelle gefunden hat, steht
 /// dort: drei widersprüchliche Angaben und eine Anzeige, die nie erscheinen
 /// kann (E-68).
+///
+/// ## Die Karte unten steht seit P27c auch ohne Tipp
+///
+/// Ohne angetippten Ballon zeigt sie den nächsten offenen Fakt
+/// (`pickNextFact` in `discovery/application/next_fact.dart`), eingeklappt
+/// als Pille ([FactNextPill]) und im Sammelradius von selbst aufgeklappt.
+/// Was wann unten steht, ordnet `_bottomCard`; der PWA-Stand steht in
+/// `docs/rebuild/p27-ballon-tipp.md`.
 library;
 
 import 'dart:async';
@@ -61,13 +69,16 @@ import 'dart:async';
 import 'package:fact_app/app/localization/app_strings.dart';
 import 'package:fact_app/app/localization/localization_providers.dart';
 import 'package:fact_app/core/async/detached_work.dart';
+import 'package:fact_app/features/challenges/application/active_hunt_providers.dart';
 import 'package:fact_app/features/collection/domain/entities/collect_attempt.dart';
+import 'package:fact_app/features/discovery/application/next_fact.dart';
 import 'package:fact_app/features/discovery/presentation/fact_auto_collect.dart';
 import 'package:fact_app/features/discovery/presentation/fact_balloon_images.dart';
 import 'package:fact_app/features/discovery/presentation/fact_balloon_overlay.dart';
 import 'package:fact_app/features/discovery/presentation/fact_categories.dart';
 import 'package:fact_app/features/discovery/presentation/fact_collect_burst.dart';
 import 'package:fact_app/features/discovery/presentation/fact_collect_decision.dart';
+import 'package:fact_app/features/discovery/presentation/fact_next_pill.dart';
 import 'package:fact_app/features/discovery/presentation/fact_overlay.dart';
 import 'package:fact_app/features/discovery/presentation/fact_proximity.dart';
 import 'package:fact_app/features/discovery/presentation/fact_teaser_card.dart';
@@ -191,8 +202,35 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
   /// Der laufende Münzflug, oder `null`.
   _FactBurst? _burst;
 
-  /// Die stehende Vorschau, oder `null`.
+  /// Die angetippte oder festgehaltene Karte, `teaserFactId`, oder `null`.
+  ///
+  /// Ohne sie zeigt die Karte unten den nächsten offenen Fakt (P27c,
+  /// [_nextCard]). „Weg zeigen“ hält diesen hier fest, wie
+  /// `setTeaserFactIdRef.current?.(…)` in `mapStartOverview`
+  /// (`screen-map.jsx:4763-4764`).
   _FactTeaser? _teaser;
+
+  /// Ob die Karte „Nächster Fakt“ eingeklappt ist, `nfbCollapsed`
+  /// (`screen-map.jsx:2227`).
+  ///
+  /// **Startet immer eingeklappt, gespeichert wird nichts.** Die
+  /// Quelle schreibt `fact_nfb_collapsed` in den `localStorage` (`:2234`),
+  /// liest den Schlüssel aber nie; seit dem 25.10.2026 beginnt sie mit
+  /// Absicht eingeklappt (`:2224-2226`). Der tote Schreibzugriff ist hier
+  /// nicht nachgebaut. Im Sammelradius und mit einem angetippten Ballon geht
+  /// die Karte trotzdem auf, ohne diesen Wert zu ändern.
+  bool _nextCollapsed = true;
+
+  /// Ob die Karte gerade aus der Pille aufgeklappt wurde, `nfbJustExpanded`
+  /// (`:2229-2233`): nur dann erscheint sie mit `nfbCardIn`.
+  bool _justExpanded = false;
+
+  /// Nimmt [_justExpanded] nach 400 ms zurück, wie `setTimeout(…, 400)`.
+  Timer? _justExpandedTimer;
+
+  /// Wo ein Finger auf der Karte aufgesetzt hat, `nfbTouchY` (`:2236`), für
+  /// das Wegwischen nach unten.
+  double? _swipeStartY;
 
   Timer? _revealTimer;
 
@@ -298,11 +336,32 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
     // Fakten längst geladen sind, bekäme also nie eine Ausgabe. Dieselbe
     // Begründung wie in `map_page.dart`, dort ausführlich. `listenManual`
     // räumt sich beim Entsorgen selbst auf.
+    // P27c: wird der Fakt der festgehaltenen Karte gesammelt, springt sie
+    // auf den nächsten offenen (`screen-map.jsx:2205-2211`, „Gesammelt =
+    // erledigt“). Ein Weg zu ihm geht mit, aus der Übersicht geht es zurück
+    // zu dir (`:4969-4974`).
+    ref.listenManual<List<FactId>>(collectedFactsProvider, (
+      List<FactId>? previous,
+      List<FactId> next,
+    ) {
+      final _FactTeaser? teaser = _teaser;
+      if (teaser == null || !_isCollected(teaser.factId, next)) {
+        return;
+      }
+      _onCardFactChange(null);
+      setState(() => _teaser = null);
+    });
+
     ref.listenManual(factOverlayProvider, (
       AsyncValue<MapOverlay>? previous,
       AsyncValue<MapOverlay> next,
     ) {
       _latestOverlay = next.value ?? _latestOverlay;
+      // Die Karte „Nächster Fakt“ wählt aus diesen Punkten (P27c). Nicht beim
+      // sofortigen Feuern in `initState`, dort folgt das erste Bild ohnehin.
+      if (previous != null) {
+        setState(() {});
+      }
       // **Auch hier gesucht, und das ist gemessen.** Die Quelle sucht nur am
       // Ortungsstrom (`screen-map.jsx:2650`), weil `window.FACTS` dort längst
       // geladen ist, bevor der Kartenbildschirm entsteht. Hier ist es ein
@@ -328,9 +387,11 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
       // gesammelt wird, keinen Weg mehr hat.
       _onFixForWay();
       // Die Karte rechnet Entfernung und „nah dran“ mit der jetzigen Ortung,
-      // also braucht sie ein neues Bild. Nur wenn sie steht: ohne Karte gibt
-      // es nichts neu zu bauen, und das ist der Normalfall beim Gehen.
-      if (_teaser != null) {
+      // also braucht sie ein neues Bild. Seit P27c steht sie fast immer,
+      // als Karte oder als Pille, und welcher Fakt der nächste ist, hängt
+      // ebenfalls an der Ortung (`nearbyFact`, `sm:2480`). Nicht beim
+      // sofortigen Feuern in `initState`, dort folgt das erste Bild ohnehin.
+      if (previous != null) {
         setState(() {});
       }
       // Der zweite Auslöser: die Nähe selbst, `scanAutoOpenRef.current?.(pos)`
@@ -393,8 +454,25 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
     _revealTimer = null;
     _rescanTimer?.cancel();
     _rescanTimer = null;
+    _justExpandedTimer?.cancel();
+    _justExpandedTimer = null;
     super.dispose();
   }
+
+  /// Ob [factId] in [collected] steht. Eine Kennung, die keine Zahl ist,
+  /// steht nie darin.
+  static bool _isCollected(String factId, List<FactId> collected) {
+    final int? numeric = int.tryParse(factId);
+    return numeric != null && collected.contains(FactId(numeric));
+  }
+
+  /// Ob [factId] als „Nächster Fakt“ in Frage kommt (P27c): noch nicht
+  /// gesammelt und eine lesbare Kennung. Die zweite Bedingung aus demselben
+  /// Grund wie in [_isEligibleForAutomaticCollect]: eine Karte, deren
+  /// „Einsammeln“ nie in der Sammlung ankäme, zeigte immer wieder denselben
+  /// Fakt an.
+  static bool _isNextCandidate(String factId, List<FactId> collected) =>
+      int.tryParse(factId) != null && !_isCollected(factId, collected);
 
   /// Ein Tipp auf einen nativen Punkt.
   ///
@@ -647,7 +725,7 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
   @override
   Widget build(BuildContext context) {
     final _FactBurst? burst = _burst;
-    final _FactTeaser? teaser = _teaser;
+    final Widget? bottomCard = _bottomCard(context);
     return Stack(
       // **`expand` und nicht der Standard**, aus demselben Grund wie in
       // `fact_balloon_overlay.dart`: ein Stapel mit lauter gesetzten Kindern
@@ -669,17 +747,141 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
             coinAmount: widget.coinAmount,
             nextDouble: widget.nextDouble,
           ),
-        if (teaser != null)
-          Positioned(
-            left: FactTeaserCard.horizontalInset,
-            right: FactTeaserCard.horizontalInset,
-            bottom: FactTeaserCard.bottomOffsetFor(
-              MediaQuery.paddingOf(context).bottom,
-            ),
-            child: _teaserCard(teaser),
-          ),
+        ?bottomCard,
       ],
     );
+  }
+
+  /// Die Karte unten, `screen-map.jsx:5918-6006`, als gesetztes Kind des
+  /// Stapels, oder `null`.
+  ///
+  /// | Lage | unten steht |
+  /// |---|---|
+  /// | Jagd läuft oder Modus Rundgang | nichts (`!activeHunt && mode === 'fact-finder'`, `:5924`) |
+  /// | Ballon angetippt oder Weg festgehalten | die Karte zu diesem Fakt |
+  /// | ohne Ortung | nichts (`if (!tf && !userPos) return null`, `:5944`) |
+  /// | kein offener Fakt | nichts |
+  /// | nächster Fakt im Sammelradius | die Karte, auch eingeklappt |
+  /// | eingeklappt | die Pille |
+  /// | aufgeklappt | die Karte zum nächsten Fakt |
+  ///
+  /// Den Rundgang mit seiner eigenen, blauen Karte (`:5895-5915`) und die
+  /// Geschichte des Tages (`:5934-5942`) gibt es im Neubau noch nicht.
+  Widget? _bottomCard(BuildContext context) {
+    final bool huntActive = ref.watch(
+      activeHuntProvider.select((hunt) => hunt != null),
+    );
+    final MapMode mode = ref.watch(mapModeProvider);
+    final List<FactId> collected = ref.watch(collectedFactsProvider);
+    if (huntActive || mode != MapMode.factFinder) {
+      return null;
+    }
+    final double safeBottom = MediaQuery.paddingOf(context).bottom;
+    final _FactTeaser? card = _teaser ?? _nextCard(collected);
+    if (card == null) {
+      return null;
+    }
+    final FactTapDecision decision = _liveDecision(card);
+    final bool near = decision.collects || decision.gpsTooInaccurate;
+    if (_teaser == null && _nextCollapsed && !near) {
+      // Eingeklappt: „Von selbst wieder auf geht die Karte nur im
+      // Sammelradius oder wenn ein Ballon angetippt wird“ (`:5953-5954`).
+      final double? distance = decision.distanceInMeters;
+      final String distanceText = distance == null
+          ? ''
+          : formatFactTeaserDistance(distance);
+      final AppStrings strings = ref.watch(appStringsProvider);
+      return Positioned(
+        right: FactNextPill.rightInset,
+        bottom: FactNextPill.bottomOffsetFor(safeBottom),
+        child: FactNextPill(
+          style: card.style,
+          distance: distanceText,
+          semanticLabel: strings.text(
+            'map.nfb.expand',
+            params: <String, String>{'d': distanceText},
+          ),
+          onTap: _expandNext,
+        ),
+      );
+    }
+    Widget child = _teaserCard(card, decision: decision);
+    if (!near) {
+      // Wegwischen nach unten, über 40 Pixel (`:5982-5987`). Ein `Listener`
+      // und kein Wisch-Erkenner, wie `touchstart`/`touchend` der Quelle:
+      // er tritt nicht gegen den Tipp der Karte an, und ein Tipp bewegt den
+      // Finger nie um 40 Pixel.
+      child = Listener(
+        onPointerDown: (PointerDownEvent event) =>
+            _swipeStartY = event.position.dy,
+        onPointerUp: (PointerUpEvent event) {
+          final double? start = _swipeStartY;
+          _swipeStartY = null;
+          if (start != null && event.position.dy - start > 40) {
+            _collapseCard();
+          }
+        },
+        onPointerCancel: (_) => _swipeStartY = null,
+        child: child,
+      );
+    }
+    return Positioned(
+      left: FactTeaserCard.horizontalInset,
+      right: FactTeaserCard.horizontalInset,
+      bottom: FactTeaserCard.bottomOffsetFor(safeBottom),
+      child: child,
+    );
+  }
+
+  /// Der nächste offene Fakt als Karte, `nearbyFact` (`sm:2477-2485`), oder
+  /// `null` ohne Ortung, ohne Fakten oder ohne offenen Fakt.
+  _FactTeaser? _nextCard(List<FactId> collected) {
+    final DevicePosition? fix = _fix;
+    final MapOverlay? overlay = _latestOverlay;
+    if (fix == null || overlay == null) {
+      return null;
+    }
+    final MapOverlayPoint? next = pickNextFact(
+      user: mapPositionOf(fix),
+      candidates: overlay.points,
+      isOpen: (String factId) => _isNextCandidate(factId, collected),
+    );
+    if (next == null) {
+      return null;
+    }
+    return _FactTeaser(
+      factId: next.id,
+      position: next.position,
+      style:
+          factBalloonCategoryOf(next.styleId) ??
+          factCategoryStylesByKey[fallbackFactCategoryKey]!,
+    );
+  }
+
+  /// Die Pille wurde angetippt, `setNfbCollapsedPersist(false)` (`:5960`).
+  void _expandNext() {
+    _justExpandedTimer?.cancel();
+    // Ohne `setState`: der Wert gilt erst beim nächsten Bild, und an einer
+    // stehenden Karte ändert er nichts Sichtbares mehr.
+    _justExpandedTimer = Timer(
+      const Duration(milliseconds: 400),
+      () => _justExpanded = false,
+    );
+    setState(() {
+      _nextCollapsed = false;
+      _justExpanded = true;
+    });
+  }
+
+  /// Pfeil oder Wischen: Weg weg, Karte zu, eingeklappt (`:5986`, `:6000`).
+  /// Die Kamera bleibt, wo sie ist, auch in der Übersicht, wie in der
+  /// Quelle (`mapClearOverview` fasst `camMode` nicht an).
+  void _collapseCard() {
+    _clearWay();
+    setState(() {
+      _teaser = null;
+      _nextCollapsed = true;
+    });
   }
 
   /// Die Lage der Karte, gerechnet mit der **jetzigen** Ortung (P27d).
@@ -717,10 +919,14 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
   /// nicht, wer aber mit offener Karte ankommt, behält sie (`sm:4011`,
   /// „Karte unten bleibt auf dem Fakt“). Hooks hat noch kein Fakt (J8, P28),
   /// also steht fern immer der Rückfall.
-  Widget _teaserCard(_FactTeaser teaser) {
+  ///
+  /// **Seit P27c ohne Pfeil im Sammelradius** (`onCollapse={near ? null :
+  /// …}`, `:6000`). Bis dahin blieb er, weil die Karte sonst nicht zu
+  /// schließen war; jetzt stünde nach dem Einklappen ohnehin wieder die
+  /// Karte da, denn ein Fakt im Sammelradius öffnet sie von selbst.
+  Widget _teaserCard(_FactTeaser teaser, {required FactTapDecision decision}) {
     final AppStrings strings = ref.watch(appStringsProvider);
     final bool wayActive = ref.watch(factWayProvider)?.factId == teaser.factId;
-    final FactTapDecision decision = _liveDecision(teaser);
     final bool near = decision.collects || decision.gpsTooInaccurate;
     final double? distance = decision.distanceInMeters;
     final String verb = strings.text(
@@ -748,14 +954,10 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
       cta: cta,
       collapseLabel: strings.text('map.nfb.collapse'),
       onOpen: () => _onTeaserAction(teaser),
-      // Einklappen schließt hier die Karte und löscht den Weg (`sm:6000`).
-      // Die eingeklappte Pille kommt mit P27c; die Kamera bleibt, wo sie ist,
-      // auch in der Übersicht, wie in der Quelle (`mapClearOverview` fasst
-      // `camMode` nicht an).
-      onCollapse: () {
-        _clearWay();
-        setState(() => _teaser = null);
-      },
+      onCollapse: near ? null : _collapseCard,
+      entrance: _justExpanded
+          ? FactTeaserEntrance.expand
+          : FactTeaserEntrance.fade,
     );
   }
 
@@ -805,6 +1007,15 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
   /// Auch **ohne Ortung** entsteht der Weg, wie `overviewTargetRef` in der
   /// Quelle: Zielpin sofort, die Linie mit dem ersten Fix
   /// (`mapDrawWayLine` kehrt ohne Position zurück, `:2629`).
+  ///
+  /// **Seit P27c hält der Weg die Karte fest** (`setTeaserFactIdRef`,
+  /// `:4763-4764`): kam sie als „Nächster Fakt“, bleibt sie auf diesem
+  /// Fakt, auch wenn mit dem Gehen ein anderer näher rückt.
+  ///
+  /// **Und die Kamera fährt nur, wenn das Ziel nicht frei im Bild steht**
+  /// (`:4766-4772`), die Bedingung, die P27b ausgelassen hatte. Die
+  /// Projektion ist hier ein Umlauf über den Plattformkanal, die Fahrt kommt
+  /// also einen Augenblick nach dem Tipp; die Quelle rechnet synchron.
   void _startWay(_FactTeaser teaser) {
     ref
         .read(factWayProvider.notifier)
@@ -815,11 +1026,16 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
             style: teaser.style,
           ),
         );
+    if (_teaser?.factId != teaser.factId) {
+      setState(() => _teaser = teaser);
+    }
     final DevicePosition? fix = _fix;
     if (fix == null) {
       // Ohne Ortung gibt es kein Rechteck aus Nutzer und Ziel. Die Quelle
       // fährt dann allein auf das Ziel, aber nur, wenn es nicht im Bild
-      // steht, und ein gerade angetippter Ballon steht im Bild.
+      // steht. Ohne Ortung öffnet nur ein Tipp die Karte (`if (!tf &&
+      // !userPos) return null`, `:5944`), und ein angetippter Ballon steht
+      // im Bild.
       return;
     }
     final MapPosition user = mapPositionOf(fix);
@@ -827,32 +1043,68 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
       // Bis 250 m bleibt die Kamera (`:4774-4776`).
       return;
     }
-    final MapCameraView? camera = _host.camera;
-    final MapViewport? viewport = _host.viewport;
-    if (camera == null || viewport == null) {
+    if (_host.camera == null || _host.viewport == null) {
       // Vor dem ersten Bild der Karte gibt es nichts einzupassen.
       return;
     }
-    // Vor der Absicht gelesen: der Host stellt die Kamera beim Ausführen
-    // frei, danach folgte sie nie.
-    final bool wasFollowing = _host.followsUser;
-    _host.submitIntent(
-      wayOverviewIntent(
-        user: user,
-        target: teaser.position,
-        viewport: viewport,
-        currentPitch: camera.pitch,
-      ),
+    reportDetached(
+      _host.projectToScreen(<MapPosition>[teaser.position]).then((
+        List<MapScreenPoint?> located,
+      ) {
+        if (!mounted) {
+          return;
+        }
+        // Inzwischen ausgeblendet, eingeklappt oder ein anderer Fakt: dann
+        // gehört die Fahrt zu nichts mehr.
+        final _FactTeaser? current = _teaser;
+        if (current == null ||
+            current.factId != teaser.factId ||
+            ref.read(factWayProvider)?.factId != teaser.factId) {
+          return;
+        }
+        final MapCameraView? camera = _host.camera;
+        final MapViewport? viewport = _host.viewport;
+        if (camera == null || viewport == null) {
+          return;
+        }
+        final MapScreenPoint? at = located.isEmpty ? null : located.first;
+        // Keine Antwort oder ein gespiegelter Punkt zählt als „nicht im
+        // Bild“, wie der `catch` der Quelle `onScreen` auf `false` lässt.
+        if (at != null && at.isInFrontOfCamera) {
+          // Gerätepixel in Stilpixel, Begründung an
+          // `FactBalloonOverlay._balloonAt`.
+          final double pixelRatio = MediaQuery.devicePixelRatioOf(context);
+          if (wayTargetFreeInView(
+            x: at.xInScreenPixels / pixelRatio,
+            y: at.yInScreenPixels / pixelRatio,
+            viewport: viewport,
+          )) {
+            return;
+          }
+        }
+        // Vor der Absicht gelesen: der Host stellt die Kamera beim Ausführen
+        // frei, danach folgte sie nie.
+        final bool wasFollowing = _host.followsUser;
+        _host.submitIntent(
+          wayOverviewIntent(
+            user: user,
+            target: teaser.position,
+            viewport: viewport,
+            currentPitch: camera.pitch,
+          ),
+        );
+        setState(() {
+          _teaser = current.withOverview(
+            inOverview: true,
+            // Nur aus dem Folgen gemerkt (`if (camModeRef.current ===
+            // 'follow')`, `:4778`): wer vorher selbst verschoben hat, kehrt
+            // auf den Heimatzoom zurück.
+            zoomBeforeOverview: wasFollowing ? camera.zoom : null,
+          );
+        });
+      }),
+      origin: 'discovery.way.projection',
     );
-    setState(() {
-      _teaser = teaser.withOverview(
-        inOverview: true,
-        // Nur aus dem Folgen gemerkt (`if (camModeRef.current === 'follow')`,
-        // `:4778`): wer vorher selbst verschoben hat, kehrt auf den
-        // Heimatzoom zurück.
-        zoomBeforeOverview: wasFollowing ? camera.zoom : null,
-      );
-    });
   }
 
   /// „Zurück zu mir“ aus der Übersicht, `recenter` (`:4717-4734`). Der Weg
