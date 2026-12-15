@@ -161,7 +161,10 @@ Stand in `lib/`, bevor es baut.
   Mitdrehen (Wahl je Gerät), GPS reißt die Karte nicht nach 12 m zurück.
   Schritte 13, 14. PWA: `7e9be61`, `a93995f`, `168abf0`, `89921fd`,
   `cd5b640`, `b22338b`.
-- [ ] **P27 Fakten-Karte und Ballon-Tipp.** Aufgeteilt: P27a Teaser-Zeile
+- [ ] **P27 Fakten-Karte und Ballon-Tipp** (Spezifikation
+  `docs/rebuild/p27-ballon-tipp.md`; P27a erledigt; P27b Karte wie
+  `NextFactBadge` mit „Einsammeln“/„Weg zeigen“, P27d Linie und Zielpin,
+  P27c Karte „Nächster Fakt“ offen). Aufgeteilt: P27a Teaser-Zeile
   wie `screen-map.jsx:5947-5952` (im Radius `map.teaser.here`, sonst Hook,
   sonst `map.teaser.fallback`; Kategorie mit Namen statt Titel), P27b Knopf
   „Einsammeln“/„Weg zeigen“, P27c einklappbare Karte „Nächster Fakt“.
