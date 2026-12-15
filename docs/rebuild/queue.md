@@ -129,7 +129,8 @@ Legende: `[ ]` offen, `[~]` in Arbeit, `[x]` fertig (PR offen oder gemergt),
     `wallet_balance` und `progress_totals`, die Karte zeigt sie statt der
     Platzhalter; nach dem Sammeln gilt der Stand aus `collect_fact`. Level
     nach `FACT_LEVELS`/`getLevelInfo` der Quelle. Kontowechsel liest neu.
-  - [ ] P09b Abgleich der Sammlung: Server-Sammlung (`collected_facts`) in
+  - [x] P09b Abgleich der Sammlung (`collectionSyncProvider`, Gast-Funde
+    gehen beim Anmelden ins Konto über, Frage J2): Server-Sammlung (`collected_facts`) in
     die lokale Liste, lokal Gesammeltes ohne Server-Eintrag als
     `record_offline_collection` nachtragen (aus P08d). Dabei die lokale
     Liste je Konto trennen (heute ein Schlüssel für das ganze Gerät).
