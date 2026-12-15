@@ -92,16 +92,17 @@ void main() {
       expect(repository.checkedUsernames, isEmpty);
     });
 
-    testWidgets('zwei Zeichen sind invalid, mindestens sind drei (Regel der Datenbank)', (
-      tester,
-    ) async {
-      openField();
+    testWidgets(
+      'zwei Zeichen sind invalid, mindestens sind drei (Regel der Datenbank)',
+      (tester) async {
+        openField();
 
-      type('ab');
+        type('ab');
 
-      expect(status(), UsernameStatus.invalid);
-      expect(repository.checkedUsernames, isEmpty);
-    });
+        expect(status(), UsernameStatus.invalid);
+        expect(repository.checkedUsernames, isEmpty);
+      },
+    );
 
     testWidgets('verbotene Zeichen sind invalid', (tester) async {
       openField();

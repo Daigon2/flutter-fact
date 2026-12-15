@@ -40,6 +40,15 @@ import 'package:fact_app/app/localization/app_language.dart';
 const Map<AppLanguage, Map<String, String>>
 supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
   AppLanguage.de: <String, String>{
+    // Hinweis unter dem Benutzernamen. Ersetzt `username.hint` der PWA
+    // ("Sichtbar in der Rangliste — später änderbar"), der seit dem
+    // 15.12.2026 falsch ist: der Name wird genau einmal gesetzt
+    // (Entscheidung Runde 2, `docs/rebuild/queue.md`), und `set_username`
+    // lehnt ein zweites Setzen mit 55000 ab. Die Länge 3 bis 24 ist die Regel
+    // der Datenbank. Wortlaut nach Empfehlung, Einspruch in
+    // `docs/rebuild/fragen.md`.
+    'username.hintOnce':
+        'Sichtbar in der Rangliste, 3 bis 24 Zeichen. Lässt sich später nicht ändern.',
     // Der Lautstärke-Hinweis im Audio-Guide-Dialog, `screen-auth.jsx:251`.
     //
     // **Der erste Eintrag dieser Map, der einen Text trägt, den die Quelle
@@ -601,6 +610,9 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'cat.dark': 'Dunkel & Kriminell',
   },
   AppLanguage.en: <String, String>{
+    // Siehe den deutschen Eintrag `username.hintOnce`.
+    'username.hintOnce':
+        'Shown in the leaderboard, 3 to 24 characters. It can’t be changed later.',
     // Siehe den deutschen Eintrag: dieser Schlüssel trägt als einziger einen
     // echt übersetzten Wert und nicht denselben deutschen Satz, weil die
     // Quelle hier keinen Text hat, den man nachahmen könnte.

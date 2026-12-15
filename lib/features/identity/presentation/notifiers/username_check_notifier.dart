@@ -77,12 +77,17 @@ final usernameCheckProvider =
 /// Netz darf keine Registrierung verhindern, und die Eindeutigkeit entscheidet
 /// am Ende ohnehin der Eindeutigkeitsindex der Datenbank, nicht der Client.
 class UsernameCheckNotifier extends Notifier<UsernameStatus> {
-  /// Die Syntaxregel der Quelle, unverändert.
+  /// Die Syntaxregel der Datenbank, nicht mehr die der PWA.
   ///
-  /// Zwei bis zwanzig Zeichen aus `a-z`, `A-Z`, `0-9` und `_`. Keine Umlaute,
-  /// kein Bindestrich, kein Punkt. Das Feld begrenzt zusätzlich auf zwanzig
-  /// Zeichen (`maxLength`), die Obergrenze wird also normalerweise nicht
-  /// verletzt.
+  /// Drei bis vierundzwanzig Zeichen aus `a-z`, `A-Z`, `0-9` und `_`. Keine
+  /// Umlaute, kein Bindestrich, kein Punkt. Die PWA ließ zwei bis zwanzig zu
+  /// (`/^[a-zA-Z0-9_]{2,20}$/`); Dairens `set_username` verlangt nach dem
+  /// Kleinschreiben `^[a-z0-9_]{3,24}$` und lehnt alles andere mit `22023` ab.
+  /// Ein Name aus zwei Zeichen bekäme hier ein Häkchen und scheiterte erst
+  /// beim Speichern. Großbuchstaben bleiben erlaubt, der Server schreibt sie
+  /// klein, und `check_username` prüft ebenfalls klein geschrieben.
+  ///
+  /// Das Feld begrenzt zusätzlich auf vierundzwanzig Zeichen (`maxLength`).
   static final RegExp syntax = RegExp(r'^[a-zA-Z0-9_]{3,24}$');
 
   /// Die Verzögerung vor der Prüfung, `setTimeout(..., 500)`.

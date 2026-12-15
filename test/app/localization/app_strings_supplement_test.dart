@@ -35,7 +35,7 @@ void main() {
       }
     });
 
-    test('die Ergänzung trägt genau die zweiundsiebzig belegten Schlüssel', () {
+    test('die Ergänzung trägt genau die dreiundsiebzig belegten Schlüssel', () {
       // Wächst diese Menge, gehört jeder neue Eintrag zu einem Text, den die
       // PWA sichtbar anzeigt, ohne ihn als Schlüssel zu führen. Alles andere
       // gehört in die Quelle. Die beiden Meta-Zeilen kamen am 28.08.2026 mit
@@ -98,7 +98,13 @@ void main() {
       // `screen-map.jsx:3856-3858`. Er gehört zur ersten Gruppe und nicht zu
       // `audio.dialog.volumeHint`: beide Sprachen stehen wörtlich in der
       // Quelle, sie führt den Text nur nicht als Schlüssel.
+      //
+      // **`username.hintOnce` kam am 15.12.2026 mit P06 dazu.** Er ersetzt
+      // `username.hint`, dessen Aussage „später änderbar" seit der
+      // Entscheidung „Name einmal setzen" falsch ist. Wie
+      // `audio.dialog.volumeHint` ein eigener Wortlaut, kein abgeschriebener.
       expect(supplementTextsFor(AppLanguage.de).keys.toSet(), {
+        'username.hintOnce',
         'audio.dialog.volumeHint',
         'tour.stepCounter',
         'tour.step1.meta',

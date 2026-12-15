@@ -245,10 +245,7 @@ void main() {
       expect(SupabaseAuthRemoteDataSource.profilesView, 'profiles');
       expect(SupabaseAuthRemoteDataSource.versionColumn, 'version');
       expect(SupabaseAuthRemoteDataSource.profileIdColumn, 'id');
-      expect(
-        SupabaseAuthRemoteDataSource.setUsernameFunction,
-        'set_username',
-      );
+      expect(SupabaseAuthRemoteDataSource.setUsernameFunction, 'set_username');
       expect(
         SupabaseAuthRemoteDataSource.checkUsernameFunction,
         'check_username',
@@ -701,6 +698,83 @@ void main() {
         ),
       );
     });
+  });
+
+  group('claimPendingUsername', () {
+    /// Meldet erst [userId] mit [name] in den Metadaten an und beantwortet
+    /// danach das Profil mit [profileUsername] und die RPC mit Erfolg.
+    Future<SupabaseAuthRemoteDataSource> signedIn({
+      required String? name,
+      required String? profileUsername,
+      String userId = 'u-77',
+    }) async {
+      final source = dataSource((request) {
+        if (request.url.path.endsWith('/token')) {
+          final json = sessionJson(userId);
+          (json['user'] as Map<String, dynamic>)['user_metadata'] =
+              <String, dynamic>{'name': ?name};
+          return reply(request, json);
+        }
+        if (request.method == 'GET') {
+          return reply(request, <Map<String, dynamic>>[
+            <String, dynamic>{'username': profileUsername, 'version': 2},
+          ]);
+        }
+        return reply(request, <String, dynamic>{
+          'data': <String, dynamic>{'username': name},
+        });
+      });
+      await source.signInWithPassword(email: 'a@b.de', password: 'x');
+      requests.clear();
+      return source;
+    }
+
+    test('ohne Anmeldung passiert nichts', () async {
+      final source = dataSource((request) => fail('keine Anfrage erwartet'));
+
+      await source.claimPendingUsername();
+
+      expect(requests, isEmpty);
+    });
+
+    test('ohne Namen in den Metadaten passiert nichts', () async {
+      final source = await signedIn(name: null, profileUsername: null);
+
+      await source.claimPendingUsername();
+
+      expect(requests, isEmpty);
+    });
+
+    test('hat das Profil schon einen Namen, wird nur gelesen', () async {
+      final source = await signedIn(name: 'jan', profileUsername: 'jan');
+
+      await source.claimPendingUsername();
+
+      expect(requests.single.method, 'GET');
+      expect(requests.single.url.queryParameters['id'], 'eq.u-77');
+    });
+
+    test(
+      'fehlt der Name im Profil, wird der aus der Registrierung gesetzt',
+      () async {
+        final source = await signedIn(
+          name: 'Stadtfuchs',
+          profileUsername: null,
+        );
+
+        await source.claimPendingUsername();
+
+        expect(requests, hasLength(2));
+        final call = requests.last;
+        expect(
+          call.url.path,
+          endsWith('/rpc/${SupabaseAuthRemoteDataSource.setUsernameFunction}'),
+        );
+        final body = jsonDecode(call.body) as Map<String, dynamic>;
+        expect(body['p_username'], 'Stadtfuchs');
+        expect(body['p_expected_version'], 2);
+      },
+    );
   });
 
   group('currentSession und sessionChanges', () {

@@ -114,6 +114,18 @@ abstract interface class AuthRepository {
   /// (`.catch(() => {})`, `screen-auth.jsx:632`), und der Nutzer führt danach
   /// einen Namen im Kopf, den niemand gespeichert hat.
   Future<void> setUsername({required String userId, required String username});
+
+  /// Holt das Setzen des Namens nach, das bei der Registrierung mit
+  /// E-Mail-Bestätigung ausfallen musste.
+  ///
+  /// Ohne Sitzung gibt es dort nichts zu schreiben; der gewählte Name steht
+  /// nur in den Metadaten des Kontos. Nach dem ersten Login setzt diese
+  /// Methode ihn, **wenn** das Profil noch keinen Namen hat und die Metadaten
+  /// einen tragen. Sonst tut sie nichts.
+  ///
+  /// Wirft [AuthFailure], etwa `23505`, wenn der Name inzwischen vergeben ist.
+  /// Der Aufrufer darf das nicht als gescheiterte Anmeldung werten.
+  Future<void> claimPendingUsername();
 }
 
 /// Der Standard, solange niemand eine echte Anmeldung eingesetzt hat:
@@ -202,6 +214,11 @@ final class _UnavailableAuthRepository implements AuthRepository {
     required String userId,
     required String username,
   }) async {
+    throw _notConfigured;
+  }
+
+  @override
+  Future<void> claimPendingUsername() async {
     throw _notConfigured;
   }
 

@@ -252,7 +252,7 @@ void main() {
         // Username-Block.
         'Username',
         'z.B. stadtfuchs_m',
-        'Sichtbar in der Rangliste — später änderbar',
+        'Sichtbar in der Rangliste, 3 bis 24 Zeichen. Lässt sich später nicht ändern.',
         // Formular.
         'E-MAIL',
         'name@beispiel.de',
@@ -307,7 +307,7 @@ void main() {
         'Get started.',
         'Your account is free and your facts stay forever.',
         'e.g. cityfox_m',
-        'Visible in the leaderboard — changeable later',
+        'Shown in the leaderboard, 3 to 24 characters. It can’t be changed later.',
         'Min. 6 characters',
         'HOME CITY · OPTIONAL',
         'Search city…',
@@ -471,7 +471,9 @@ void main() {
       expect(auth.checkedUsernames, <String>['stadtfuchs_m']);
     });
 
-    testWidgets('das Feld nimmt höchstens vierundzwanzig Zeichen', (tester) async {
+    testWidgets('das Feld nimmt höchstens vierundzwanzig Zeichen', (
+      tester,
+    ) async {
       await pumpSignup(tester);
 
       await tester.enterText(usernameInput(), 'a' * 30);

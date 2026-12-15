@@ -102,6 +102,9 @@ class SupabaseAuthRemoteDataSource implements AuthRemoteDataSource {
   /// gegen das neue Schema mit `42501`, die Registrierung bräche am Ende ab.
   static const String profilesView = 'profiles';
 
+  /// Namensspalte in [profilesView].
+  static const String usernameColumn = 'username';
+
   /// Versionsspalte in [profilesView], Grundlage der optimistischen Sperre.
   static const String versionColumn = 'version';
 
@@ -352,6 +355,42 @@ class SupabaseAuthRemoteDataSource implements AuthRemoteDataSource {
         setUsernameFunction,
         params: <String, dynamic>{
           checkUsernameParameter: username,
+          'p_expected_version': rows.single[versionColumn],
+          'p_operation': operation,
+        },
+      );
+      return null;
+    });
+  }
+
+  /// Metadaten-Schlüssel des Namens aus [signUpWithPassword].
+  static const String pendingUsernameMetadataKey = 'name';
+
+  /// Setzt den Namen aus den Metadaten, wenn das Profil noch keinen hat.
+  ///
+  /// Die Metadaten sind vom Client frei beschreibbar. Das ist hier kein
+  /// Problem: sie stammen vom selben Nutzer, und `set_username` prüft Form,
+  /// Eindeutigkeit und Einmaligkeit auf dem Server.
+  @override
+  Future<void> claimPendingUsername() async {
+    final User? user = _auth.currentUser;
+    final Object? wanted = user?.userMetadata?[pendingUsernameMetadataKey];
+    if (user == null || wanted is! String || wanted.isEmpty) {
+      return;
+    }
+    final String operation = newOperationId();
+    await _translateDataFailures(() async {
+      final List<Map<String, dynamic>> rows = await _client
+          .from(profilesView)
+          .select('$usernameColumn,$versionColumn')
+          .eq(profileIdColumn, user.id);
+      if (rows.isEmpty || rows.single[usernameColumn] != null) {
+        return null;
+      }
+      await _client.rpc<Object?>(
+        setUsernameFunction,
+        params: <String, dynamic>{
+          checkUsernameParameter: wanted,
           'p_expected_version': rows.single[versionColumn],
           'p_operation': operation,
         },
