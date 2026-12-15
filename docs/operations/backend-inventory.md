@@ -12,6 +12,12 @@ load_when:
 
 # Aufnahme des Backends: was liegt drin, und was davon weiß man wirklich
 
+> **Historisch, Stand 15.12.2026.** Diese Aufnahme beschreibt das **alte**
+> Supabase-Projekt der PWA, Stand 31.08.2026. Das Backend der Flutter-App ist
+> Dairens neues Schema (`supabase/migrations/`, ADR-011). Die Befunde hier
+> bleiben als Beschreibung des alten Projekts gültig, sie beschreiben nicht das
+> Schema, an das die App angeschlossen wird.
+
 **Zweck.** Am 31.08.2026 ist der Auftrag erweitert worden: das Backend des
 Monorepos gehört perspektivisch mit zum Neubau. Vorher stand die Frage im Raum,
 was überhaupt dazugehört, denn eine Aufnahme existierte nicht. Dies ist sie.

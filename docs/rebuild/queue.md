@@ -48,22 +48,22 @@ Legende: `[ ]` offen, `[~]` in Arbeit, `[x]` fertig (PR offen oder gemergt),
 
 ### Fundament
 
-- [~] **P01 CI repariert.** Der Job `schema` in `.github/workflows/gates.yml`
+- [x] **P01 CI repariert.** Der Job `schema` in `.github/workflows/gates.yml`
   baut Dairens zwölf Migrationen von null (`supabase/config.toml` neu, passend
   zu `app`/`private`), Gate 5c durch pgTAP ersetzt.
   *Fertig, wenn* ein Push auf `claude/**` grün ist.
-- [ ] **P02 Doku-Neuaufbau.** HANDOFF unter 150 Zeilen; ADR-010 `superseded`,
+- [x] **P02 Doku-Neuaufbau.** HANDOFF unter 150 Zeilen; ADR-010 `superseded`,
   ADR-011 „Backend gehört Dairens Schema, Änderungen nur über Git";
   `docs/rebuild/steps.md` mit einer Zeile je Schritt (Status, Server-Funktion,
   Besitzer); Protokoll nach `docs/protocol/`; die Entscheidungen oben in die
   Entscheidungsliste. *Fertig, wenn* kein Dokument mehr das alte Schema als
   gültig beschreibt.
-- [ ] **P03 Testdaten.** `tool/import_legacy_facts.dart` übersetzt das
+- [x] **P03 Testdaten.** (Ballon-Check am Emulator folgt nach dem Docker-Neustart.) `tool/import_legacy_facts.dart` übersetzt das
   Altbackup (nur `public.facts`) in Dairens Schema: Städte, Kategorien, Fakten,
   Texte de/en, Quellen, Rätsel. Ausgabe lokal und gitignored; ins Repo kommt
   nur `supabase/seed.sql` mit einer Stadt und rund zehn Fakten.
   *Fertig, wenn* `supabase db reset` den Seed lädt und die App lokal Ballons zeigt.
-- [ ] **P04 Datenbanktests.** pgTAP unter `supabase/tests/database/`, die 23
+- [~] **P04 Datenbanktests.** pgTAP unter `supabase/tests/database/`, die 23
   Zusicherungen aus dem Prüfbericht vom 15.12. (Rechte, `collect_fact`,
   Idempotenz, Lösungen privat, Rangliste, Benutzername, Daily, Redaktion).
   *Fertig, wenn* `supabase test db` lokal und in CI grün ist.

@@ -1,5 +1,20 @@
 # Neubau-Status
 
+> **Seit dem 15.12.2026 ist dies das Nachschlagewerk, nicht mehr der Plan.**
+> Die Übersicht der 50 Schritte (Status, Server-Schnittstelle, Besitzer) steht
+> in `docs/rebuild/steps.md`, die Arbeitsreihenfolge in
+> `docs/rebuild/queue.md`, offene Fragen in `docs/rebuild/fragen.md`, die
+> Entscheidungen vom 15.12.2026 in `docs/decisions/open-decisions.md`.
+>
+> **Alles hier über das Datenbankschema vom 03.09.2026 ist Geschichte:** die
+> acht Migrationen, ADR-010, `supabase/tests/zusicherungen.sql` als „Gate 5c",
+> `reward_ledger` und die Übergabe in `docs/handover/dairen-schema-2026-09-03.md`.
+> Gültig ist Dairens Schema in `supabase/migrations/` (zwölf Migrationen, live
+> seit 21.–23.10.2026, erweitert 09.–12.12.2026) nach ADR-011, geprüft durch
+> den Job `schema` in `.github/workflows/gates.yml` (Gate 5, 5b, 5c mit pgTAP).
+> Die Befunde E-xx über das **alte** PWA-Backend bleiben als Beschreibung des
+> alten Projekts richtig.
+
 Fortschritt des Flutter-Neubaus. Diese Datei ist die dauerhafte Quelle, nicht der
 Gesprächsverlauf. Wer nach einem Kontextverlust weiterarbeitet, liest zuerst hier.
 
@@ -1063,10 +1078,11 @@ abhängt. Damit wurden **sieben von neun Tutorial-Schritten** voll baubar statt
 vier (Korrektur 13 beschreibt den Stand davor). Dazu kamen vier neue Regeln ins
 Prüfskript, die `lib/map/` bewachen, bevor es entsteht.
 
-**Widerspruch, nicht geglättet:** das Kästchen in der Liste unten steht trotzdem
-auf offen, `HANDOFF.md` meldet den Schritt seit dem 28.08.2026 als fertig. Wer
-das nächste Mal an Phase 2 arbeitet, prüft, ob noch etwas fehlt, und setzt genau
-eine der beiden Stellen richtig.
+**Der Widerspruch, der hier stand, ist aufgelöst.** Dieser Absatz meldete bis
+zum 15.12.2026, das Kästchen in der Liste unten stehe auf offen. Es steht dort
+auf `[x]` („D-5 am 29.08.2026 abgeschlossen"), und das alte `HANDOFF.md`
+(jetzt `docs/protocol/2026-08-bis-12.md`) zählt ihn ebenfalls als fertig.
+Falsch war der Absatz, nicht das Kästchen.
 
 - [x] 12. MapLibre mit gebackenem Style · [x] 13. Kamera-Verhalten
 - [x] 14. Kompass-Rotation (am 31.08.2026 in zwei Teilen gebaut; am Gerät ungeprüft wie alles seit dem 29.08.2026) ·
@@ -5055,6 +5071,12 @@ strikt mehr Information bei gleicher Größe. Das Feld heißt damit weder
 
 
 ## Offene Entscheidungen
+
+> **Entscheidungen vom 15.12.2026 (E1 bis E8 und Runde 2)** stehen in
+> `docs/decisions/open-decisions.md`, Abschnitt „Accepted decisions,
+> 2026-12-15". Ihre Kennungen E1 bis E8 stammen aus `docs/rebuild/queue.md` und
+> sind **nicht** Einträge dieses Registers (E-01 bis E-83). E6 ersetzt die Regel
+> „Grün heißt hochladen": Janek merged jeden Pull Request selbst.
 
 > **Hinweis zur Öffentlichkeit dieses Dokuments.** Das Repository ist öffentlich.
 > Die Einträge E-06, E-07, E-16, E-21, E-23 und E-24 beschreiben offene

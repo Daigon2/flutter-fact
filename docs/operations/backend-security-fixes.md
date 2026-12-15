@@ -13,6 +13,11 @@ load_when:
 
 # Backend-Sicherheitslücken E-24, E-06, E-23: Analyse und Migrations-SQL
 
+> **Historisch, Stand 15.12.2026.** Alles hier betrifft das **alte**
+> Supabase-Projekt der PWA. Die Flutter-App bekommt ihr Backend aus Dairens
+> neuem Schema (`supabase/migrations/`, ADR-011); die Migrations-SQL unten ist
+> dafür nicht gedacht und wird nicht angewendet.
+
 **Zweck.** Dieses Dokument ist eine Übergabe an jemanden mit Backend-Zugang zum
 geteilten Supabase-Projekt. Es enthält den geprüften Ist-Zustand, die
 Wirkungsanalyse gegen die laufende PWA, fertige Migrations-SQL und zu jedem

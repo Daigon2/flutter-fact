@@ -144,7 +144,44 @@ flutter test
 dart run tool/check_architecture.dart
 ```
 
-Critical backend migrations additionally run Supabase policy/function tests.
+### Database gates (job `schema`)
+
+Every push to `main` or `claude/**` and every pull request also runs the job
+`schema` in `.github/workflows/gates.yml`. It needs Docker and no Flutter, so
+it runs separately from the client gates and neither blocks the other. Schema
+ownership and the change workflow are in ADR-011.
+
+```text
+npm install --global supabase@2.116.0   # pinned, same version locally
+supabase db start                       # Gate 5: all migrations from an empty database
+supabase db lint --level warning        # Gate 5b: linter over the resulting schema
+supabase test db                        # Gate 5c: pgTAP tests in supabase/tests/database/
+```
+
+- **Gate 5** applies the twelve migrations in `supabase/migrations/`
+  (Dairen's schema, identical to the live database as of 2026-12-15) to an
+  empty database. It exists because one repository migration did not build
+  from zero on 2026-12-15 and nobody had noticed.
+- **Gate 5b** fails on linter warnings in the resulting schema.
+- **Gate 5c** runs pgTAP. Today that is `00_katalog.test.sql` with six
+  catalogue assertions: RLS on every table in `app` and `private`, no table in
+  `public`, no `SECURITY DEFINER` function in `public`, the exact list of
+  functions `anon` may execute, `anon` reads only `facts`, and `authenticated`
+  has no table write privilege in `public`. Behavioural tests are work package
+  P04 in `docs/rebuild/queue.md`.
+
+**Locally:** Docker Desktop is installed on the maintainer's machine since
+2026-12-15 (a reboot is needed after the WSL install). Database work packages
+run `supabase db reset` and `supabase test db` locally before pushing.
+
+**Historical, not current:** until 2026-12-15 "Gate 5c" meant the catalogue
+script `supabase/tests/zusicherungen.sql` against the September schema of
+ADR-010. Both were removed. Any document that still describes that script or
+"eight migrations" as current is stale.
+
+**Not built yet:** a drift check between `supabase/migrations/` and the live
+`supabase_migrations.schema_migrations` table (ADR-011, decision 5). Do not
+report it as running.
 
 ### Drift checks for generated files
 
@@ -221,7 +258,9 @@ Conditional jobs:
 - integration tests for critical-flow changes;
 - Android build for native/config changes;
 - iOS build for native/config changes;
-- Supabase migration/RLS tests for backend changes;
+- Supabase migration/RLS tests: built as the job `schema` (Gates 5, 5b, 5c,
+  see "Database gates" above); it runs on every push and pull request, not
+  only for backend changes;
 - golden tests for design-system changes;
 - dependency/security scan;
 - release artifact build on protected tags/branches.

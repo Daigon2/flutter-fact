@@ -1,5 +1,14 @@
 # Übergabe: das neue FACT-Datenbankschema
 
+> **Historisch, Stand 15.12.2026.** Dieses Paket beschreibt das Schema vom
+> 03.09.2026 (acht Migrationen, `supabase/tests/zusicherungen.sql` als
+> „Gate 5c") und ADR-010. Beides gilt nicht mehr. Dairen hat die Datenbank am
+> 21.–23.10.2026 selbst neu gebaut und am 09.–12.12.2026 erweitert; die zwölf
+> Migrationen dazu liegen in `supabase/migrations/`. Das September-Schema ist
+> mit dem Merge `f978c84` am 15.12.2026 aus dem Repository entfernt worden.
+> Gültig sind `docs/decisions/adr/ADR-011-backend-schema-dairen.md` und die
+> Migrationen selbst. Der Text unten bleibt unverändert als Beleg stehen.
+
 **An:** Maestro Dairen
 **Von:** Janek, geschrieben von Claude Code am 03.09.2026
 **Gegenstand:** acht Migrationen, die die Datenbank von null neu aufbauen

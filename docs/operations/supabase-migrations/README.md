@@ -1,5 +1,13 @@
 # Supabase-Migrationen zum Kopieren, in Reihenfolge
 
+> **Historisch, Stand 15.12.2026.** Diese Dateien waren Reparaturen für das
+> **alte** Supabase-Projekt der PWA und sind nie Teil des Neubaus geworden.
+> ADR-010 hatte sie schon im September zur reinen Befundliste herabgestuft; seit
+> ADR-011 gilt Dairens Schema in `supabase/migrations/`, und Änderungen daran
+> entstehen nur als neue Migration per Pull Request. Nichts hier in einen SQL
+> Editor kopieren. Als Beschreibung, was im alten Backend falsch war, bleiben
+> die Dateien lesbar.
+
 Diese Dateien sind ein **Auszug**, keine eigene Quelle. Sie sind Zeichen für
 Zeichen aus `docs/operations/backend-security-fixes.md` geschnitten. Wo Dokument
 und Datei sich unterscheiden würden, gilt das Dokument, und dann ist der Auszug

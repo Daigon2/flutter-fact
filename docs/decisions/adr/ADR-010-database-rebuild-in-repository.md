@@ -1,6 +1,7 @@
 ---
 id: ADR-010
-status: proposed
+status: superseded
+superseded_by: ADR-011
 owner: architecture
 scope:
   - decision
@@ -13,8 +14,18 @@ load_when:
 
 # ADR-010: The Database Moves Into This Repository And Is Rebuilt
 
-Status: **Proposed**
+Status: **Superseded by [ADR-011](ADR-011-backend-schema-dairen.md)** on 2026-12-15
+(was: Proposed, never accepted)
 Date: 2026-09-03
+
+> **Historical.** This ADR was never accepted. Its schema (eight migrations
+> dated 2026-09-03, `supabase/tests/zusicherungen.sql` as "Gate 5c") was
+> replaced by Maestro Dairen's rebuild of the database (21.–23.10.2026,
+> extended 09.–12.12.2026) and removed from this repository with the merge
+> `f978c84` on 2026-12-15. The findings it cites (E-16, E-52 to E-58 and
+> others) remain valid as a description of what was wrong with the old PWA
+> backend. Nothing below describes the current schema, the current gates or
+> the current workflow. Read ADR-011 for those.
 
 Requested by the owner on 2026-09-03: *„ja dann verschieb die Datenbank bitte in
 das git hier. dann binden wir das Git hier mit Supabase aber eben Dairens git.

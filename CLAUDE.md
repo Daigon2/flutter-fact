@@ -51,7 +51,7 @@ Run applicable checks from `docs/engineering/quality-gates.md`, self-review the 
 
 Never claim an unexecuted check passed.
 
-When a rebuild step is finished, update `HANDOFF.md` in the same change: current state, what comes next, and one protocol entry. Record what was **surprising**, because that is the part nobody can read back out of the code. Detail belongs in `REBUILD_STATUS.md`, which tracks all 50 steps, the open decisions and the data contract traps. Keep the two apart: `HANDOFF.md` is the entry point, `REBUILD_STATUS.md` is the reference. Two documents repeating each other will drift, and a stale document is worse than none.
+When a rebuild step is finished, update `HANDOFF.md` in the same change: current state, what comes next, and one protocol entry. Record what was **surprising**, because that is the part nobody can read back out of the code. The work order lives in `docs/rebuild/queue.md`, the one-line-per-step overview in `docs/rebuild/steps.md`. Detail belongs in `REBUILD_STATUS.md`: evidence per step, the findings register and the data contract traps. Keep the two apart: `HANDOFF.md` is the entry point, `REBUILD_STATUS.md` is the reference. Two documents repeating each other will drift, and a stale document is worse than none.
 
 ## Reference repository (read-only)
 
