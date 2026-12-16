@@ -2,6 +2,7 @@ import 'package:fact_app/app/onboarding/tour_steps.dart';
 import 'package:fact_app/app/shell/shell_tab.dart';
 import 'package:fact_app/core/anchors/anchor_id.dart';
 import 'package:fact_app/features/discovery/presentation/discovery_anchors.dart';
+import 'package:fact_app/features/discovery/presentation/map_mode.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// Die neun Schritte gegen `02_Frontend/app/screen-tour.jsx:140-169`.
@@ -121,8 +122,11 @@ void main() {
           .map((step) => step.number)
           .toList();
 
-      // Übrig ist der Avatar-Marker, Schritt 18 und E-10.
-      expect(degrading, <int>[3]);
+      // Übrig ist der Avatar-Marker, Schritt 18 und E-10. Dazu Schritt 6,
+      // solange der Modus-Umschalter aus ist (J6, P32): sein Ziel, der
+      // Tour-Knopf, ist in v1 absichtlich nicht da. Den neuen Inhalt des
+      // Schritts baut P33.
+      expect(degrading, <int>[3, if (!MapMode.switcherVisible) 6]);
       expect(
         anchored()
             .where(
@@ -130,7 +134,7 @@ void main() {
             )
             .map((step) => step.number)
             .toList(),
-        <int>[2, 4, 5, 6, 7, 8],
+        <int>[2, 4, 5, if (MapMode.switcherVisible) 6, 7, 8],
       );
     });
   });

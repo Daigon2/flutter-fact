@@ -70,7 +70,18 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// Startknopf betraf.
 class ChallengesPage extends ConsumerStatefulWidget {
   /// Erzeugt die Seite.
-  const ChallengesPage({super.key});
+  const ChallengesPage({this.overviewRequests = 0, super.key});
+
+  /// Wie oft der Spielen-Tab erneut angetippt wurde, während er aktiv war.
+  ///
+  /// Steigt der Wert, steht wieder Schritt 1 des Assistenten da: der
+  /// Startpunkt-Picker schließt, der Assistent beginnt vorn. Eine laufende
+  /// Jagd bleibt, wie die laufende Rallye der Quelle
+  /// (`screen-challenge.jsx:2595-2601`). Die Quelle verlässt beim erneuten
+  /// Tipp nur die Rallye, die es nach E3 in v1 nicht gibt; gebaut ist ihre
+  /// Regel „zurück an dessen Anfang“ (`app.jsx:868-869`), siehe
+  /// `docs/rebuild/p32-tabs.md`. Nur die Änderung zählt, nicht der Wert.
+  final int overviewRequests;
 
   /// Die Stadt, für die Hotspots und Fakten gesucht werden.
   ///
@@ -125,6 +136,16 @@ class _ChallengesPageState extends ConsumerState<ChallengesPage> {
   String? _toast;
 
   Timer? _toastTimer;
+
+  @override
+  void didUpdateWidget(ChallengesPage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.overviewRequests != widget.overviewRequests) {
+      // Der Picker schließt. Kein `setState`: `didUpdateWidget` läuft
+      // unmittelbar vor `build`.
+      _choice = null;
+    }
+  }
 
   @override
   void dispose() {
@@ -290,6 +311,9 @@ class _ChallengesPageState extends ConsumerState<ChallengesPage> {
 
   Widget _setup() {
     return ChallengeSetupView(
+      // Der Assistent hält seinen Schritt selbst. Ein neuer Schlüssel je
+      // erneutem Tipp auf den Tab baut ihn frisch auf, also auf Schritt 1.
+      key: ValueKey<int>(widget.overviewRequests),
       onStart: _onSetupDone,
       onGroupSelected: () {
         // Der Gruppenpfad braucht Koop-Sitzungen in Supabase.

@@ -208,7 +208,12 @@ Stand in `lib/`, bevor es baut.
   dieselbe Spezifikation; am Gerät offen: Drehrichtung gegen den Kegel)
   (`setYaw`, PWA `cd5b640`) und `wave` mit dem Fix aus `3c92372`. Nach P31,
   weil beides am neuen Modell hängt.
-- [ ] **P32 Tab-Leiste und Modi.** Tabs Karte, Reisebuch, Spielen, Profil;
+- [x] **P32 Tab-Leiste und Modi** (erledigt 16.12.2026, Spezifikation
+  `docs/rebuild/p32-tabs.md`; Glas-Leiste mit Linse, Überblenden 240 ms,
+  erneuter Tipp führt Reisebuch und Spielen an den Anfang, Umschalter nach
+  J6 hinter `MapMode.switcherVisible` aus; am Gerät offen: Sättigung im
+  Weichzeichner, Überblenden über Karte und WebView auf Android).
+  Tabs Karte, Reisebuch, Spielen, Profil;
   Glas-Leiste mit gleitender Linse; Überblenden; aktiver Tab erneut
   antippen führt zur Übersicht. Modus-Umschalter nach J6. Schritt 6.
 - [ ] **P33 Tutorial neu.** Vier Schritte mit Spotlight, erst nach dem

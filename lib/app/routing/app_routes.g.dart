@@ -14,6 +14,7 @@ List<RouteBase> get $appRoutes => [
 ];
 
 RouteBase get $appShellRoute => StatefulShellRouteData.$route(
+  navigatorContainerBuilder: AppShellRoute.$navigatorContainerBuilder,
   factory: $AppShellRouteExtension._fromState,
   branches: [
     StatefulShellBranchData.$branch(

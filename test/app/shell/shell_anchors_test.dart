@@ -12,6 +12,7 @@ import 'package:fact_app/core/anchors/anchor_registry.dart';
 import 'package:fact_app/core/anchors/anchor_scope.dart';
 import 'package:fact_app/core/anchors/anchor_target.dart';
 import 'package:fact_app/features/discovery/presentation/discovery_anchors.dart';
+import 'package:fact_app/features/discovery/presentation/map_mode.dart';
 import 'package:fact_app/features/identity/domain/first_launch_store.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/first_launch_providers.dart';
 import 'package:flutter/material.dart';
@@ -78,8 +79,12 @@ void main() {
         const AnchorId('tab-profil'),
         const AnchorId('balloon'),
         const AnchorId('coins'),
-        const AnchorId('mode-fact-finder'),
-        const AnchorId('mode-tour'),
+        // Der Modus-Umschalter ist in v1 aus (J6, P32), seine Knöpfe melden
+        // sich nur an, wenn `MapMode.switcherVisible` ihn einschaltet.
+        if (MapMode.switcherVisible) ...<AnchorId>[
+          const AnchorId('mode-fact-finder'),
+          const AnchorId('mode-tour'),
+        ],
         const AnchorId('compass'),
       });
     });
@@ -186,8 +191,10 @@ void main() {
       for (final anchor in <AnchorId>[
         DiscoveryAnchors.balloon,
         DiscoveryAnchors.coins,
-        DiscoveryAnchors.modeFactFinder,
-        DiscoveryAnchors.modeTour,
+        if (MapMode.switcherVisible) ...<AnchorId>[
+          DiscoveryAnchors.modeFactFinder,
+          DiscoveryAnchors.modeTour,
+        ],
         DiscoveryAnchors.compass,
       ]) {
         expect(

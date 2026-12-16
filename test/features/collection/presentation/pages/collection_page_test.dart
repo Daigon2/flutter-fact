@@ -623,4 +623,113 @@ void main() {
       expect(find.byKey(LibraryChaptersView.headerKey), findsOneWidget);
     });
   });
+
+  // P32: der Reisebuch-Tab wird erneut angetippt. Die Shell zählt das und
+  // reicht die Zahl als `overviewRequests` herein; die Seite kennt die Shell
+  // nicht. `screen-wallet.jsx:1744-1754`: Leser zu, `view = 'library'`.
+  group('Erneuter Tipp auf den Tab führt in die Bibliothek', () {
+    late _OverviewCounter requests;
+
+    Future<void> pumpCounted(WidgetTester tester) async {
+      requests = _OverviewCounter();
+      addTearDown(requests.dispose);
+      tester.view
+        ..physicalSize = const Size(390, 1800) * 3
+        ..devicePixelRatio = 3;
+      addTearDown(tester.view.reset);
+
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            languagePreferenceStoreProvider.overrideWithValue(
+              InMemoryLanguagePreferenceStore(AppLanguage.de),
+            ),
+            allFactsProvider.overrideWith(
+              (ref) async => <Fact>[factWith(id: 1, city: 'München')],
+            ),
+            collectedFactsStoreProvider.overrideWithValue(
+              InMemoryCollectedFactsStore(<FactId>[FactId(1)]),
+            ),
+          ],
+          child: MaterialApp(
+            theme: FactTheme.light(),
+            home: Scaffold(
+              body: ListenableBuilder(
+                listenable: requests,
+                builder: (context, _) =>
+                    CollectionPage(overviewRequests: requests.value),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('vom Deckel', (tester) async {
+      await pumpCounted(tester);
+      await tester.tap(find.byKey(LibraryBookSpine.spineKey('muenchen')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(LibraryCoverView.coverKey), findsOneWidget);
+
+      requests.bump();
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(LibraryCoverView.coverKey), findsNothing);
+      expect(find.byKey(LibraryShelfView.boxKey), findsOneWidget);
+    });
+
+    testWidgets('aus dem Lesemodus, und der nächste Band beginnt vorn', (
+      tester,
+    ) async {
+      await pumpCounted(tester);
+      await tester.tap(find.byKey(LibraryBookSpine.spineKey('muenchen')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(LibraryCoverView.chaptersKey));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(LibraryChaptersView.chapterKey('hist')));
+      await tester.pumpAndSettle();
+      expect(find.byType(LibraryReaderView), findsOneWidget);
+
+      requests.bump();
+      await tester.pumpAndSettle();
+
+      expect(find.byType(LibraryReaderView), findsNothing);
+      expect(find.byKey(LibraryShelfView.boxKey), findsOneWidget);
+
+      // Der Leser ist ganz zu, nicht nur verdeckt: derselbe Band öffnet
+      // wieder auf dem Deckel.
+      await tester.tap(find.byKey(LibraryBookSpine.spineKey('muenchen')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(LibraryCoverView.coverKey), findsOneWidget);
+    });
+
+    testWidgets('ein Neuaufbau mit demselben Zähler lässt den Band offen', (
+      tester,
+    ) async {
+      await pumpCounted(tester);
+      await tester.tap(find.byKey(LibraryBookSpine.spineKey('muenchen')));
+      await tester.pumpAndSettle();
+
+      // Derselbe Wert, also kein erneuter Tipp: zum Beispiel ein Neuaufbau
+      // nach einem Sprachwechsel.
+      requests.rebuild();
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(LibraryCoverView.coverKey), findsOneWidget);
+    });
+  });
+}
+
+/// Der Zähler der Shell im Kleinen: [bump] ist ein erneuter Tipp, [rebuild]
+/// ein Neuaufbau ohne Tipp.
+class _OverviewCounter extends ChangeNotifier {
+  int value = 0;
+
+  void bump() {
+    value++;
+    notifyListeners();
+  }
+
+  void rebuild() => notifyListeners();
 }

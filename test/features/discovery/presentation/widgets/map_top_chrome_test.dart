@@ -76,6 +76,10 @@ void main() {
     double bearingDegrees = 0,
     bool withCallbacks = false,
     bool withAnchorScope = true,
+    // Eingeschaltet, obwohl der Umschalter in v1 aus ist (J6, P32): diese
+    // Datei prüft ihn, damit er beim Einschalten noch trägt. Den Zustand von
+    // v1 prüft die Gruppe „Modus-Umschalter in v1“.
+    bool? showModeToggle = true,
   }) async {
     useSurface(tester, size: size);
     final chrome = MapTopChrome(
@@ -91,6 +95,7 @@ void main() {
       onModeSelected: selected.add,
       onCityTap: withCallbacks ? () => cityTaps++ : null,
       onCompassTap: withCallbacks ? () => compassTaps++ : null,
+      showModeToggle: showModeToggle ?? MapMode.switcherVisible,
     );
     await tester.pumpWidget(
       ProviderScope(
@@ -154,6 +159,48 @@ void main() {
   /// `top`-Zusicherungen still um denselben Betrag verschoben.
   double safeTop(WidgetTester tester) =>
       tester.view.padding.top / tester.view.devicePixelRatio;
+
+  group('Modus-Umschalter in v1', () {
+    // J6, Empfehlung gebaut: der Rundgang ist nach E3 nicht in v1, also ist
+    // der Umschalter aus. Der Code bleibt, `MapMode.switcherVisible` schaltet
+    // ihn ein. Steht der Schalter einmal auf `true`, kehrt sich diese Gruppe
+    // von selbst um.
+    testWidgets('folgt in der Vorgabe dem Schalter', (tester) async {
+      await pumpChrome(tester, showModeToggle: null);
+
+      expect(
+        find.byType(MapModeToggle),
+        MapMode.switcherVisible ? findsOneWidget : findsNothing,
+      );
+      for (final anchor in <AnchorId>[
+        DiscoveryAnchors.modeFactFinder,
+        DiscoveryAnchors.modeTour,
+      ]) {
+        expect(
+          anchorOf(anchor),
+          MapMode.switcherVisible ? findsOneWidget : findsNothing,
+          reason: anchor.value,
+        );
+      }
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('ohne Umschalter bleiben Münzen, Stadt und Kompass', (
+      tester,
+    ) async {
+      await pumpChrome(tester, showModeToggle: false);
+
+      expect(find.byType(MapModeToggle), findsNothing);
+      expect(anchorOf(DiscoveryAnchors.coins), findsOneWidget);
+      expect(anchorOf(DiscoveryAnchors.compass), findsOneWidget);
+      expect(find.text('München'), findsOneWidget);
+    });
+
+    test('ist in v1 aus', () {
+      // Die Zusicherung, die beim Einschalten bewusst angefasst werden muss.
+      expect(MapMode.switcherVisible, isFalse);
+    });
+  });
 
   group('Die vier Anker melden sich an', () {
     testWidgets('coins, mode-fact-finder, mode-tour und compass lösen auf', (

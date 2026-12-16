@@ -24,6 +24,7 @@ import 'package:fact_app/core/anchors/anchor_registry.dart';
 import 'package:fact_app/core/anchors/anchor_scope.dart';
 import 'package:fact_app/core/anchors/anchor_target.dart';
 import 'package:fact_app/features/discovery/presentation/discovery_anchors.dart';
+import 'package:fact_app/features/discovery/presentation/map_mode.dart';
 import 'package:fact_app/features/identity/domain/entities/auth_session.dart';
 import 'package:fact_app/features/identity/domain/first_launch_store.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/auth_providers.dart';
@@ -281,7 +282,10 @@ void main() {
       // hier ohne Karte über das Ersatzrechteck, siehe dort. Die Schritte 4,
       // 6 und 8 zeigen auf Coin-Pille, Tour-Knopf und Kompass, und die meldet
       // das Top-Chrome des Kartenbildschirms seit Schritt 19 an.
-      const degrading = <int>[3];
+      //
+      // Schritt 6 degradiert zusätzlich, solange der Modus-Umschalter aus ist
+      // (J6, P32): Blase ja, Ring und Pfeil nein, und kein `assert`.
+      const degrading = <int>[3, if (!MapMode.switcherVisible) 6];
       const withAnchor = <int>[2, 3, 4, 5, 6, 7, 8];
       await pumpApp(tester);
 
@@ -352,8 +356,10 @@ void main() {
       for (final anchor in <AnchorId>[
         DiscoveryAnchors.balloon,
         DiscoveryAnchors.coins,
-        DiscoveryAnchors.modeFactFinder,
-        DiscoveryAnchors.modeTour,
+        if (MapMode.switcherVisible) ...<AnchorId>[
+          DiscoveryAnchors.modeFactFinder,
+          DiscoveryAnchors.modeTour,
+        ],
         DiscoveryAnchors.compass,
       ]) {
         expect(
@@ -393,7 +399,8 @@ void main() {
 
       const targets = <int, AnchorId>{
         4: DiscoveryAnchors.coins,
-        6: DiscoveryAnchors.modeTour,
+        // Nur mit eingeschaltetem Umschalter (J6, P32: in v1 aus).
+        if (MapMode.switcherVisible) 6: DiscoveryAnchors.modeTour,
         8: DiscoveryAnchors.compass,
       };
       var current = 1;

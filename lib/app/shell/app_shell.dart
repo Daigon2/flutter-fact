@@ -2,8 +2,10 @@ import 'package:fact_app/app/shell/floating_tab_bar.dart';
 import 'package:fact_app/app/shell/mini_player_slot.dart';
 import 'package:fact_app/app/shell/shell_anchors.dart';
 import 'package:fact_app/app/shell/shell_tab.dart';
+import 'package:fact_app/app/shell/tab_overview_requests.dart';
 import 'package:fact_app/core/anchors/anchor_target.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 /// Der Rahmen, in dem jede Tab-Seite läuft: Inhalt, Mini-Player-Platz und die
@@ -36,7 +38,7 @@ import 'package:go_router/go_router.dart';
 /// Eine Seite, die trotzdem `padding: EdgeInsets.zero` setzt, hebelt das aus.
 /// Das ist die einzige verbleibende Stelle, an der jemand aktiv etwas falsch
 /// machen kann, und sie fällt in der Prüfung auf.
-class AppShell extends StatelessWidget {
+class AppShell extends ConsumerWidget {
   /// [navigationShell] kommt von `StatefulShellRoute` und hält je Tab einen
   /// eigenen `Navigator`.
   const AppShell({required this.navigationShell, super.key});
@@ -45,7 +47,7 @@ class AppShell extends StatelessWidget {
   final StatefulNavigationShell navigationShell;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     assert(
       navigationShell.route.branches.length == ShellTab.values.length,
       'Die Zweige in app/routing/app_routes.dart und die Werte von ShellTab '
@@ -68,7 +70,7 @@ class AppShell extends StatelessWidget {
             const MiniPlayerSlot(),
             FloatingTabBar(
               current: ShellTab.values[navigationShell.currentIndex],
-              onSelected: _select,
+              onSelected: (ShellTab tab) => _select(ref, tab),
             ),
           ],
         ),
@@ -76,14 +78,19 @@ class AppShell extends StatelessWidget {
     );
   }
 
-  void _select(ShellTab tab) {
+  void _select(WidgetRef ref, ShellTab tab) {
+    final bool reselect = tab.index == navigationShell.currentIndex;
     // `initialLocation: true` nur beim erneuten Tipp auf den aktiven Tab: dann
     // fällt dessen Stapel auf die Wurzel zurück. Bei einem Wechsel bleibt der
     // Stapel des Ziels stehen, wo der Nutzer ihn verlassen hat. Das ist die
     // Bedingung aus `architecture-overview.md` §11.
-    navigationShell.goBranch(
-      tab.index,
-      initialLocation: tab.index == navigationShell.currentIndex,
-    );
+    navigationShell.goBranch(tab.index, initialLocation: reselect);
+    if (reselect) {
+      // P32, `app.jsx:868-873`: der erneute Tipp führt zur Übersicht. Den
+      // Stapel räumt `goBranch` oben, den Zustand **innerhalb** der Wurzelseite
+      // (Buchdeckel, Lesemodus, Assistent) räumt die Seite selbst, sobald
+      // dieser Zähler steigt. Siehe `docs/rebuild/p32-tabs.md`.
+      ref.read(tabOverviewRequestsProvider.notifier).request(tab);
+    }
   }
 }

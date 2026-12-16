@@ -75,7 +75,16 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// Der Reiter mit den gesammelten Fakten.
 class CollectionPage extends ConsumerStatefulWidget {
   /// Erzeugt den Reiseführer.
-  const CollectionPage({super.key});
+  const CollectionPage({this.overviewRequests = 0, super.key});
+
+  /// Wie oft der Reisebuch-Tab erneut angetippt wurde, während er aktiv war.
+  ///
+  /// Steigt der Wert, geht die Seite in die Bibliothek zurück: Lesemodus und
+  /// Band zu, wie `screen-wallet.jsx:1744-1754` auf `fact-tab-reselect`
+  /// reagiert (P32). Die Zahl selbst bedeutet nichts, nur ihre Änderung. Ein
+  /// Neuaufbau mit demselben Wert, etwa nach einem Sprachwechsel, lässt den
+  /// offenen Band stehen.
+  final int overviewRequests;
 
   /// Die Kennung des Ladekreises, für Tests.
   static const Key loadingKey = Key('library-loading');
@@ -127,6 +136,18 @@ class _CollectionPageState extends ConsumerState<CollectionPage> {
   /// Getrennt von [_readerFactId], weil Blättern den Fakt ändert und den
   /// Zusammenhang nicht.
   String? _readerCategoryKey;
+
+  @override
+  void didUpdateWidget(CollectionPage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.overviewRequests != widget.overviewRequests) {
+      // Kein `setState`: `didUpdateWidget` läuft unmittelbar vor `build`.
+      _openCityKey = null;
+      _view = _LibraryView.library;
+      _readerFactId = null;
+      _readerCategoryKey = null;
+    }
+  }
 
   @override
   Widget build(BuildContext context) {

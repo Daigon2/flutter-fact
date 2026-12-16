@@ -159,6 +159,11 @@ class AnchorRegistry {
   /// und `_RenderVisibility` (`widgets/visibility.dart:591`) überschreibt
   /// `paintsChild` **nicht**. Erkennbar ist der inaktive Zweig hier nur, weil
   /// go_router zusätzlich ein eigenes `Offstage` darum legt.
+  ///
+  /// Seit P32 legt dieses `Offstage` nicht mehr go_router, sondern der eigene
+  /// Zweig-Behälter der Shell (`BranchCrossFade`, Überblenden statt
+  /// `IndexedStack`). Er hält dieselbe Bedingung ein: jeder inaktive Zweig
+  /// liegt in einem `Offstage`, der Lauf hier bleibt gleich.
   Rect? rectOf(AnchorId id) {
     final target = _targets[id];
     // Ein fehlender Anker degradiert lautlos, und genau das ist gefährlich:
