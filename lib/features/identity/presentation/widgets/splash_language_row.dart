@@ -160,7 +160,7 @@ class SplashLanguageRow extends StatelessWidget {
             BorderSide(
               color: selected
                   ? const Color.fromRGBO(232, 56, 13, 0.55)
-                  : const Color.fromRGBO(255, 255, 255, 0.12),
+                  : const Color.fromRGBO(255, 255, 255, 0.18),
               width: fieldBorderWidth,
             ),
           ),
@@ -198,7 +198,7 @@ class SplashLanguageRow extends StatelessWidget {
                     subtitle,
                     style: FactTypography.bodyText.copyWith(
                       fontSize: 11,
-                      color: const Color.fromRGBO(255, 255, 255, 0.45),
+                      color: const Color.fromRGBO(255, 255, 255, 0.65),
                     ),
                   ),
                 ],
@@ -229,7 +229,7 @@ class SplashLanguageRow extends StatelessWidget {
           borderRadius: BorderRadius.all(Radius.circular(cornerRadius)),
           border: Border.fromBorderSide(
             BorderSide(
-              color: Color.fromRGBO(255, 255, 255, 0.12),
+              color: Color.fromRGBO(255, 255, 255, 0.18),
               width: fieldBorderWidth,
             ),
           ),
@@ -250,7 +250,7 @@ class SplashLanguageRow extends StatelessWidget {
                 textAlign: TextAlign.center,
                 style: FactTypography.bodyText.copyWith(
                   fontSize: 11,
-                  color: const Color.fromRGBO(255, 255, 255, 0.45),
+                  color: const Color.fromRGBO(255, 255, 255, 0.7),
                 ),
               ),
             ),

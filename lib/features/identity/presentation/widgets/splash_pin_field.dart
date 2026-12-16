@@ -4,12 +4,14 @@ import 'package:fact_app/features/identity/presentation/widgets/bubble_pin.dart'
 import 'package:flutter/widgets.dart';
 
 /// Ein schwebender Pin des Startbildschirms, wie ihn
-/// `02_Frontend/app/screen-auth.jsx:285-291` beschreibt.
+/// `02_Frontend/app/screen-auth.jsx:385-399` beschreibt.
 ///
-/// [left] ist ein Anteil der Breite (CSS `left: '12%'`), [top] ein Pixelwert von
-/// oben. Bezugsfläche ist der Bildschirm innerhalb der Safe Area, siehe
-/// [SplashPinField]. Beide beziehen sich auf die **linke obere Ecke der Blase**,
-/// nicht auf ihren Mittelpunkt: CSS positioniert die Kanten.
+/// [left] ist ein Anteil der Breite (CSS `left: '30%'`), [top] ein Pixelwert von
+/// oben. Bezugsfläche ist seit P34b der Block der Wortmarke (`.splash-mark`,
+/// `position: relative`), nicht mehr der Bildschirm, siehe [SplashPinField].
+/// Beide beziehen sich auf die **linke obere Ecke der Blase**, nicht auf ihren
+/// Mittelpunkt: CSS positioniert die Kanten. Negative Werte liegen links
+/// neben oder über dem Block.
 @immutable
 class SplashPinSpec {
   /// Erzeugt eine Pin-Beschreibung.
@@ -41,61 +43,70 @@ class SplashPinSpec {
   final Duration delay;
 }
 
-/// Die fünf Pins des Startbildschirms in der Reihenfolge der Quelle.
+/// Die fünf Pins des Startbildschirms in der Reihenfolge der Quelle,
+/// `screen-auth.jsx:386-390` (Stand 25.10.2026).
 ///
 /// Diese Tabelle ist der einzige Ort, an dem die Zahlen stehen, und sie ist per
 /// Test gegen die Quelle festgenagelt: fünf Zeilen mal sechs Werte sind der
 /// größte Block abgetippter Zahlen auf diesem Bildschirm, und ein Zahlendreher
 /// darin fällt beim Ansehen niemandem auf.
+///
+/// Bis P34b standen hier die Werte vom Juni (`top` 70 bis 185 ab der Safe
+/// Area). Die Quelle hat die Pins im Oktober an die Wortmarke gehängt, mit dem
+/// Grund im Kommentar `screen-auth.jsx:381-383`: auf kleinen Handys schob sich
+/// der Schriftzug beim Scrollen in die fest stehenden Ballons.
 const List<SplashPinSpec> splashPins = <SplashPinSpec>[
   SplashPinSpec(
-    left: 0.12,
-    top: 110,
+    left: 0.02,
+    top: -52,
     category: BubblePinCategory.hist,
-    size: 36,
+    size: 34,
     duration: Duration(milliseconds: 1600),
     delay: Duration.zero,
   ),
   SplashPinSpec(
-    left: 0.74,
-    top: 90,
-    category: BubblePinCategory.myth,
-    size: 32,
-    duration: Duration(milliseconds: 1850),
-    delay: Duration(milliseconds: 300),
-  ),
-  SplashPinSpec(
-    left: 0.40,
-    top: 70,
+    left: 0.30,
+    top: -88,
     category: BubblePinCategory.fun,
-    size: 28,
+    size: 26,
     duration: Duration(milliseconds: 2100),
     delay: Duration(milliseconds: 600),
   ),
   SplashPinSpec(
-    left: 0.82,
-    top: 170,
+    left: 0.62,
+    top: -78,
+    category: BubblePinCategory.myth,
+    size: 30,
+    duration: Duration(milliseconds: 1850),
+    delay: Duration(milliseconds: 300),
+  ),
+  SplashPinSpec(
+    left: 0.88,
+    top: -40,
     category: BubblePinCategory.geo,
     size: 26,
     duration: Duration(milliseconds: 1950),
     delay: Duration(milliseconds: 900),
   ),
   SplashPinSpec(
-    left: 0.20,
-    top: 185,
+    left: -0.02,
+    top: 44,
     category: BubblePinCategory.arch,
-    size: 24,
+    size: 22,
     duration: Duration(milliseconds: 2200),
     delay: Duration(milliseconds: 1200),
   ),
 ];
 
-/// Die fünf dekorativen Pins über dem Hintergrund des Startbildschirms.
+/// Die fünf dekorativen Pins rings um die Wortmarke.
 ///
-/// [SplashPinSpec.top] zählt von der Oberkante der Fläche, die `SplashPage`
-/// vorgibt, also von der Safe Area. Genauso rechnet die Quelle: das Inset ist
-/// dort ein `padding` des `body`, in dem `ScreenFrame` und mit ihm die absolut
-/// positionierten Pins liegen.
+/// [SplashPinSpec.top] und [SplashPinSpec.left] zählen von der linken oberen
+/// Ecke der Fläche, die `SplashPage` vorgibt: der Block der Wortmarke in voller
+/// Spaltenbreite. Die Pins hängen damit an der Wortmarke und scrollen mit ihr,
+/// wie in der Quelle seit Oktober. Sie ragen über den Block hinaus, deshalb
+/// schneidet der `Stack` nicht ab. Antippbar sind sie nicht
+/// (`pointerEvents: 'none'`), und Screenreader überspringen sie
+/// (`aria-hidden`).
 ///
 /// ## Die Animation
 ///
@@ -197,22 +208,28 @@ class _SplashPinFieldState extends State<SplashPinField>
 
   @override
   Widget build(BuildContext context) {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        return Stack(
-          children: <Widget>[
-            for (var i = 0; i < splashPins.length; i++)
-              Positioned(
-                left: constraints.maxWidth * splashPins[i].left,
-                top: splashPins[i].top,
-                child: _FloatingPin(
-                  progress: _controllers[i],
-                  spec: splashPins[i],
-                ),
-              ),
-          ],
-        );
-      },
+    // `pointerEvents: 'none'` und `aria-hidden` der Quelle.
+    return IgnorePointer(
+      child: ExcludeSemantics(
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            return Stack(
+              clipBehavior: Clip.none,
+              children: <Widget>[
+                for (var i = 0; i < splashPins.length; i++)
+                  Positioned(
+                    left: constraints.maxWidth * splashPins[i].left,
+                    top: splashPins[i].top,
+                    child: _FloatingPin(
+                      progress: _controllers[i],
+                      spec: splashPins[i],
+                    ),
+                  ),
+              ],
+            );
+          },
+        ),
+      ),
     );
   }
 }

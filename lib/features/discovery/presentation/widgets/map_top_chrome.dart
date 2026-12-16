@@ -37,14 +37,18 @@
 /// jeweils in derselben Datei wie ihr einziger Nutzer.)
 library;
 
+import 'dart:async';
 import 'dart:math' as math;
 import 'dart:ui' show ImageFilter;
 
+import 'package:fact_app/app/localization/app_language.dart';
+import 'package:fact_app/app/localization/app_strings.dart';
 import 'package:fact_app/app/localization/localization_providers.dart';
 import 'package:fact_app/app/theme/fact_typography.dart';
 import 'package:fact_app/core/anchors/anchor_target.dart';
 import 'package:fact_app/features/discovery/presentation/discovery_anchors.dart';
 import 'package:fact_app/features/discovery/presentation/map_mode.dart';
+import 'package:fact_app/features/progression/domain/level.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -54,6 +58,7 @@ part 'map_top_chrome/map_chrome_surface.dart';
 part 'map_top_chrome/map_city_pill.dart';
 part 'map_top_chrome/map_coin_pill.dart';
 part 'map_top_chrome/map_compass_button.dart';
+part 'map_top_chrome/map_info_bubble.dart';
 part 'map_top_chrome/map_level_badge.dart';
 part 'map_top_chrome/map_mode_toggle.dart';
 part 'map_top_chrome/map_notification_dot.dart';
@@ -68,6 +73,7 @@ part 'map_top_chrome/map_top_right_column.dart';
 /// | Stadt-Pille | `:3105-3116` | 50 | keiner |
 /// | Coin-Pille | `:707-728` | 40 | `coins` |
 /// | Level-Ring | `:730-742` | 40 | keiner |
+/// | Münz- und Level-Blase (P35) | `:814-833`, `:5046-5081` | 60 | keiner |
 /// | Kompass-Knopf | `:3152-3199` | 30 | `compass` |
 /// | Modus-Umschalter | `:3203-3240` | 30 | `mode-fact-finder`, `mode-tour` |
 ///
@@ -106,7 +112,7 @@ part 'map_top_chrome/map_top_right_column.dart';
 ///   `slideUp` in Schritt 7.
 /// - **Das Verstecken des Umschalters während einer laufenden Jagd**
 ///   (`:3203`, `{!activeHunt && ...}`). Den Zustand gibt es im Neubau nicht.
-class MapTopChrome extends ConsumerWidget {
+class MapTopChrome extends ConsumerStatefulWidget {
   /// Erzeugt das Top-Chrome.
   const MapTopChrome({
     required this.cityName,
@@ -115,6 +121,8 @@ class MapTopChrome extends ConsumerWidget {
     required this.levelPercent,
     required this.mode,
     required this.onModeSelected,
+    this.xp = 0,
+    this.onShowAllLevels,
     this.onCityTap,
     this.onCompassTap,
     this.compassLabelKey = 'map.myLocation',
@@ -173,6 +181,17 @@ class MapTopChrome extends ConsumerWidget {
   /// Fortschritt im Level in Prozent, `screen-map.jsx:732`.
   final double levelPercent;
 
+  /// Die XP-Zahl, aus der die Level-Blase „Noch N Geschichten“ rechnet
+  /// (P35). [level] und [levelPercent] kommen aus derselben Zahl.
+  final int xp;
+
+  /// Ziel von „Alle Level ansehen“ in der Level-Blase, `fact-open-levels`
+  /// in der Quelle (`screen-map.jsx:5075`). `null` heißt: kein Knopf.
+  ///
+  /// Von außen gesetzt, weil das Blatt „Dein Weg“ zu `progression` gehört
+  /// und dieses Feature dessen Oberfläche nicht sehen darf (Regel 8).
+  final VoidCallback? onShowAllLevels;
+
   /// Der gerade aktive Modus.
   final MapMode mode;
 
@@ -223,9 +242,61 @@ class MapTopChrome extends ConsumerWidget {
   final bool showModeToggle;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<MapTopChrome> createState() => _MapTopChromeState();
+}
+
+/// Hält, welche Blase offen ist, und die beiden Verankerungen.
+///
+/// Der Zustand gehört hierher und nicht in den Kartenbildschirm: er betrifft
+/// nur Pille, Ring und Blase, und die Quelle setzt ihn nur von dort
+/// (`screen-map.jsx:5043-5044`, `:4694-4704`).
+class _MapTopChromeState extends ConsumerState<MapTopChrome> {
+  final LayerLink _coinsLink = LayerLink();
+  final LayerLink _levelLink = LayerLink();
+
+  /// Eine Gruppe für Pille, Ring und Blase: ein Tipp auf eins davon gilt nicht
+  /// als „daneben“. Das ist `closest('[data-tour-anchor="coins"],
+  /// [data-map-pop-anchor]')` der Quelle (`:4699`); ohne die Gruppe schlösse
+  /// der Tipp auf die Pille die Blase und öffnete sie im selben Zug wieder.
+  final Object _tapGroup = Object();
+
+  _MapInfoTopic? _topic;
+
+  /// Gleiches Element schließt, anderes wechselt, `:5043-5044`.
+  void _toggle(_MapInfoTopic topic) {
+    setState(() => _topic = _topic == topic ? null : topic);
+  }
+
+  void _dismiss() {
+    if (_topic != null) {
+      setState(() => _topic = null);
+    }
+  }
+
+  void _showAllLevels() {
+    setState(() => _topic = null);
+    widget.onShowAllLevels?.call();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final strings = ref.watch(appStringsProvider);
+    final isDark = widget.isDark;
     final palette = isDark ? MapChromePalette.dark : MapChromePalette.light;
+    final cityName = widget.cityName;
+    final coins = widget.coins;
+    final level = widget.level;
+    final levelPercent = widget.levelPercent;
+    final mode = widget.mode;
+    final tourReady = widget.tourReady;
+    final onModeSelected = widget.onModeSelected;
+    final onCityTap = widget.onCityTap;
+    final onCompassTap = widget.onCompassTap;
+    final bearingDegrees = widget.bearingDegrees;
+    final isCompassDead = widget.isCompassDead;
+    final compassLabelKey = widget.compassLabelKey;
+    final showModeToggle = widget.showModeToggle;
+    const sideInset = MapTopChrome.sideInset;
 
     return SafeArea(
       left: false,
@@ -239,9 +310,9 @@ class MapTopChrome extends ConsumerWidget {
           // Stadt-Pille, genau wie im Browser.
           if (showModeToggle)
             Positioned(
-              top: modeToggleTop,
-              left: modeToggleSideBand,
-              right: modeToggleSideBand,
+              top: MapTopChrome.modeToggleTop,
+              left: MapTopChrome.modeToggleSideBand,
+              right: MapTopChrome.modeToggleSideBand,
               child: Center(
                 // `BoxFit.scaleDown` und nicht Kürzen: der Umschalter wächst mit
                 // der Systemschrift, bis er an das freie Band stößt, und wird
@@ -264,7 +335,7 @@ class MapTopChrome extends ConsumerWidget {
               ),
             ),
           Positioned(
-            top: cityTop,
+            top: MapTopChrome.cityTop,
             left: sideInset,
             right: sideInset,
             child: Row(
@@ -295,7 +366,7 @@ class MapTopChrome extends ConsumerWidget {
                 Padding(
                   // Die Stadt-Pille beginnt bei 54, die rechte Spalte bei 60.
                   padding: const EdgeInsets.only(
-                    top: topRightColumnTop - cityTop,
+                    top: MapTopChrome.topRightColumnTop - MapTopChrome.cityTop,
                   ),
                   child: MapTopRightColumn(
                     palette: palette,
@@ -306,12 +377,73 @@ class MapTopChrome extends ConsumerWidget {
                     isCompassDead: isCompassDead,
                     onCompassTap: onCompassTap,
                     compassTooltip: strings.text(compassLabelKey),
+                    coinsLabel: strings.text(
+                      'map.coinsAria',
+                      params: <String, String>{'n': '$coins'},
+                    ),
+                    levelLabel: strings.text(
+                      'map.levelAria',
+                      params: <String, String>{'n': '$level'},
+                    ),
+                    onCoinsTap: () => _toggle(_MapInfoTopic.coins),
+                    onLevelTap: () => _toggle(_MapInfoTopic.level),
+                    coinsLink: _coinsLink,
+                    levelLink: _levelLink,
+                    tapGroup: _tapGroup,
                   ),
                 ),
               ],
             ),
           ),
+          // Zuletzt, also zuoberst: `zIndex: 60` in der Quelle (`:819`).
+          if (_topic != null) _bubble(context, strings, isDark),
         ],
+      ),
+    );
+  }
+
+  Widget _bubble(BuildContext context, AppStrings strings, bool isDark) {
+    final _MapInfoTopic topic = _topic!;
+    final bool coinsOpen = topic == _MapInfoTopic.coins;
+    final double width = math.min(
+      MapInfoBubble.maxWidth,
+      MediaQuery.sizeOf(context).width - 2 * 12,
+    );
+    // Oben links an den Ursprung gelegt; wo sie erscheint, bestimmt allein der
+    // Folger: ihre rechte obere Ecke an der rechten unteren des Elements.
+    return Positioned(
+      left: 0,
+      top: 0,
+      width: width,
+      child: CompositedTransformFollower(
+        link: coinsOpen ? _coinsLink : _levelLink,
+        showWhenUnlinked: false,
+        targetAnchor: Alignment.bottomRight,
+        followerAnchor: Alignment.topRight,
+        offset: const Offset(MapInfoBubble.rightOverhang, MapInfoBubble.gap),
+        child: TapRegion(
+          groupId: _tapGroup,
+          onTapOutside: (_) => _dismiss(),
+          child: MapInfoBubble(
+            // Ein neuer Schlüssel je Thema: der Wechsel spielt das Einblenden
+            // neu ab, wie das Neumontieren in der Quelle.
+            key: ValueKey<_MapInfoTopic>(topic),
+            isDark: isDark,
+            arrowRight: coinsOpen
+                ? MapInfoBubble.coinsArrowRight
+                : MapInfoBubble.levelArrowRight,
+            child: coinsOpen
+                ? _MapCoinInfo(text: strings.text('map.coinsExplain'))
+                : _MapLevelInfo(
+                    xp: widget.xp,
+                    strings: strings,
+                    isDark: isDark,
+                    onShowAll: widget.onShowAllLevels == null
+                        ? null
+                        : _showAllLevels,
+                  ),
+          ),
+        ),
       ),
     );
   }

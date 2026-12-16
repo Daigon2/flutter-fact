@@ -21,9 +21,12 @@ import 'package:fact_app/features/identity/presentation/pages/splash_page.dart';
 import 'package:fact_app/features/identity/presentation/widgets/bubble_pin.dart';
 import 'package:fact_app/features/identity/presentation/widgets/fact_wordmark.dart';
 import 'package:fact_app/features/identity/presentation/widgets/flag_mark.dart';
+import 'package:fact_app/features/identity/presentation/widgets/splash_ghost_button.dart';
 import 'package:fact_app/features/identity/presentation/widgets/splash_language_row.dart';
 import 'package:fact_app/features/identity/presentation/widgets/splash_pin_field.dart';
 import 'package:fact_app/features/identity/presentation/widgets/splash_pressable.dart';
+import 'package:fact_app/features/identity/presentation/widgets/splash_quote.dart';
+import 'package:fact_app/features/identity/presentation/widgets/splash_stats_strip.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -134,6 +137,16 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  /// „Schon ein Konto? Anmelden“ ist seit P34b eine Textzeile aus zwei
+  /// Teilen; getippt wird die ganze Zeile, wie der `<button>` der Quelle.
+  Future<void> tapLogin(WidgetTester tester) async {
+    final finder = find.byType(SplashLoginLink);
+    await tester.ensureVisible(finder);
+    await tester.pumpAndSettle();
+    await tester.tap(finder);
+    await tester.pumpAndSettle();
+  }
+
   Future<void> tapButton(WidgetTester tester, String label) async {
     final finder = find.text(label);
     await tester.ensureVisible(finder);
@@ -187,20 +200,27 @@ void main() {
   });
 
   group('Texte', () {
-    testWidgets('zeigt die sechs Texte aus den Sprachdateien auf Deutsch', (
+    testWidgets('zeigt die Texte aus den Sprachdateien auf Deutsch', (
       tester,
     ) async {
       await pumpSplash(tester);
 
-      // Die beiden Kennzahlen-Beschriftungen erscheinen großgeschrieben:
-      // `text-transform: uppercase` steht am Element, nicht in der Übersetzung.
+      // Die Kennzahlen-Beschriftungen und der Untertitel erscheinen
+      // großgeschrieben: `text-transform: uppercase` steht am Element, nicht in
+      // der Übersetzung.
       for (final text in <String>[
+        'STADTFÜHRER',
+        'Geschichten über die Orte um dich herum. Geh hin und sammle sie.',
+        '„Man sieht nur, was man weiß.“',
+        'frei nach Goethe',
         'FAKTEN',
         'STÄDTE',
         'Audio-Guide',
         'Jetzt registrieren →',
-        'Anmelden',
         'Ohne Konto erkunden',
+        ('Dein Fortschritt bleibt auf diesem Gerät gespeichert. Mit einem '
+            'Konto kannst du ihn später sichern.'),
+        'Schon ein Konto? Anmelden',
       ]) {
         expect(find.text(text), findsOneWidget, reason: text);
       }
@@ -214,16 +234,25 @@ void main() {
       await tapButton(tester, 'English');
 
       for (final text in <String>[
+        'CITY GUIDE',
+        'Stories about the places around you. Walk over and collect them.',
+        '“We only see what we know.”',
+        'after Goethe',
         'FACTS',
         'CITIES',
         'Audio Guide',
         'Create account →',
-        'Sign in',
         'Explore without account',
+        ('Your progress is saved on this device. You can back it up with an '
+            'account later.'),
+        'Already have an account? Sign in',
       ]) {
         expect(find.text(text), findsOneWidget, reason: text);
       }
       expect(find.text('Ohne Konto erkunden'), findsNothing);
+      // Kein deutscher Rest auf Englisch, auch nicht im Zitat (P34b).
+      expect(find.textContaining('Man sieht nur'), findsNothing);
+      expect(find.textContaining('Stadtführer'), findsNothing);
     });
 
     testWidgets('die Sprachkarten bleiben in ihrer eigenen Sprache', (
@@ -241,21 +270,6 @@ void main() {
       ]) {
         expect(find.text(text), findsOneWidget, reason: text);
       }
-    });
-
-    testWidgets('das Goethe-Zitat steht hartcodiert und ungeteilt', (
-      tester,
-    ) async {
-      // Es gibt für diesen Text keinen i18n-Schlüssel, siehe `SplashQuote`.
-      // Auf Englisch steht deshalb derselbe deutsche Satz, genau wie in der PWA.
-      await pumpSplash(tester, language: AppLanguage.en);
-
-      expect(
-        find.textContaining('Man sieht nur, was man'),
-        findsOneWidget,
-        reason: 'Zitat',
-      );
-      expect(find.text('— Goethe'), findsOneWidget);
     });
   });
 
@@ -305,6 +319,203 @@ void main() {
     });
   });
 
+  group('Aufbau wie im Oktober (P34b)', () {
+    /// Oberkante eines Elements, für den Vergleich der Reihenfolge.
+    double topOf(WidgetTester tester, Finder finder) =>
+        tester.getTopLeft(finder).dy;
+
+    Future<void> pumpAt(
+      WidgetTester tester,
+      Size size, {
+      AppLanguage language = AppLanguage.de,
+      double scale = 1,
+    }) async {
+      tester.view
+        ..physicalSize = size * 3
+        ..devicePixelRatio = 3;
+      addTearDown(tester.view.reset);
+      useReducedMotion(tester);
+      useTextScale(tester, scale);
+      await tester.pumpWidget(app(language: language));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('von oben: Wortmarke, Satz, Zitat, Zahlen, Sprachen, '
+        'Konto, Gast mit Hinweis, Anmelden', (tester) async {
+      await pumpSplash(tester);
+
+      final order = <Finder>[
+        find.byType(FactWordmark),
+        find.textContaining('Geschichten über die Orte'),
+        find.byType(SplashQuote),
+        find.byType(SplashStatsStrip),
+        find.byType(SplashLanguageRow),
+        find.text('Jetzt registrieren →'),
+        find.byType(SplashGhostButton),
+        find.textContaining('Dein Fortschritt bleibt'),
+        find.byType(SplashLoginLink),
+      ];
+      for (var i = 1; i < order.length; i++) {
+        expect(
+          topOf(tester, order[i]),
+          greaterThan(topOf(tester, order[i - 1])),
+          reason: '${order[i]} nach ${order[i - 1]}',
+        );
+      }
+      // Der Gast-Weg ist ein Knopf, die Anmeldung keiner mehr: es gibt genau
+      // einen durchscheinenden Knopf, und das ist „Ohne Konto erkunden“.
+      expect(
+        find.descendant(
+          of: find.byType(SplashGhostButton),
+          matching: find.text('Ohne Konto erkunden'),
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('die Ballons hängen an der Wortmarke und scrollen mit ihr', (
+      tester,
+    ) async {
+      // Der Grund der Quelle für den Umbau (`screen-auth.jsx:381-383`): fest
+      // stehende Ballons schoben sich beim Scrollen in den Schriftzug.
+      await pumpAt(tester, const Size(320, 480), scale: 2);
+
+      double gap() =>
+          topOf(tester, find.byType(FactWordmark)) -
+          topOf(tester, find.byType(BubblePin).first);
+      final before = gap();
+      final wordmarkBefore = topOf(tester, find.byType(FactWordmark));
+
+      await tester.drag(find.byType(FactWordmark), const Offset(0, -150));
+      await tester.pumpAndSettle();
+
+      expect(
+        topOf(tester, find.byType(FactWordmark)),
+        lessThan(wordmarkBefore),
+        reason: 'der Bildschirm hat gescrollt',
+      );
+      expect(gap(), closeTo(before, 0.01));
+      expect(before, closeTo(-splashPins.first.top, 0.01));
+    });
+
+    testWidgets('die Ballons sind weder antippbar noch ansagbar', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      await pumpSplash(tester);
+
+      expect(
+        find.ancestor(
+          of: find.byType(BubblePin).first,
+          matching: find.byType(IgnorePointer),
+        ),
+        findsWidgets,
+      );
+      expect(
+        find.ancestor(
+          of: find.byType(BubblePin).first,
+          matching: find.byType(ExcludeSemantics),
+        ),
+        findsWidgets,
+      );
+      // Ein Tipp auf einen Ballon trifft nichts, was ihn auswertet: das
+      // Pin-Feld steht nicht im Trefferpfad.
+      final hits = tester.hitTestOnBinding(
+        tester.getCenter(find.byType(BubblePin).at(1)),
+      );
+      final pinField = tester.renderObject(find.byType(SplashPinField));
+      expect(
+        hits.path.where((entry) => identical(entry.target, pinField)),
+        isEmpty,
+      );
+
+      handle.dispose();
+    });
+
+    testWidgets(
+      '„Schon ein Konto? Anmelden“ ist ein Knopf mit dem ganzen Satz',
+      (tester) async {
+        final handle = tester.ensureSemantics();
+        await pumpSplash(tester);
+
+        final node = tester.getSemantics(find.byType(SplashLoginLink));
+        expect(node.label, 'Schon ein Konto? Anmelden');
+        expect(node.flagsCollection.isButton, isTrue);
+        expect(
+          tester.getSize(find.byType(SplashLoginLink)).height,
+          greaterThanOrEqualTo(SplashLoginLink.minHeight),
+        );
+        expect(
+          tester.getSize(find.byType(SplashGhostButton)).height,
+          greaterThanOrEqualTo(SplashGhostButton.minHeight),
+        );
+
+        handle.dispose();
+      },
+    );
+
+    test('die Abstände folgen der Fensterhöhe wie die Media Queries', () {
+      expect(SplashLayout.forHeight(844), same(SplashLayout.regular));
+      expect(SplashLayout.forHeight(761), same(SplashLayout.regular));
+      // `max-height: 760px` schließt 760 ein.
+      expect(SplashLayout.forHeight(760), same(SplashLayout.compact));
+      expect(SplashLayout.forHeight(691), same(SplashLayout.compact));
+      expect(SplashLayout.forHeight(690), same(SplashLayout.short));
+      expect(SplashLayout.regular.showsQuote, isTrue);
+      expect(SplashLayout.compact.showsQuote, isTrue);
+      expect(SplashLayout.short.showsQuote, isFalse);
+    });
+
+    testWidgets('auf 360 x 700 enger, mit Zitat', (tester) async {
+      await pumpAt(tester, const Size(360, 700));
+
+      const layout = SplashLayout.compact;
+      expect(
+        topOf(tester, find.byType(FactWordmark)),
+        layout.contentPadding.top + layout.markTop,
+      );
+      expect(find.byType(SplashQuote), findsOneWidget);
+    });
+
+    testWidgets('auf 360 x 640 ohne Zitat, alles andere bleibt', (
+      tester,
+    ) async {
+      await pumpAt(tester, const Size(360, 640));
+
+      expect(find.byType(SplashQuote), findsNothing);
+      expect(find.textContaining('Geschichten über die Orte'), findsOneWidget);
+      expect(find.textContaining('Dein Fortschritt bleibt'), findsOneWidget);
+      expect(find.byType(SplashLoginLink), findsOneWidget);
+    });
+
+    for (final language in AppLanguage.values) {
+      testWidgets('320 Pixel bei doppelter Schrift auf ${language.code}: kein '
+          'Überlauf, alle Wege erreichbar', (tester) async {
+        // Ein Overflow liefe als `FlutterError` auf, `testWidgets` lässt
+        // keinen durch. Darüber hinaus muss jeder Ausgang per Scrollen
+        // erreichbar und antippbar sein.
+        await pumpAt(
+          tester,
+          const Size(320, 568),
+          language: language,
+          scale: 2,
+        );
+
+        for (final finder in <Finder>[
+          find.byType(SplashGhostButton),
+          find.byType(SplashLoginLink),
+        ]) {
+          await tester.ensureVisible(finder);
+          await tester.pumpAndSettle();
+          final rect = tester.getRect(finder);
+          expect(rect.left, greaterThanOrEqualTo(0));
+          expect(rect.right, lessThanOrEqualTo(320));
+          expect(rect.bottom, lessThanOrEqualTo(568));
+        }
+      });
+    }
+  });
+
   group('Die drei Ausgänge', () {
     testWidgets('"Ohne Konto erkunden" merkt den Start und öffnet die Karte', (
       tester,
@@ -347,7 +558,7 @@ void main() {
         'zurück', (tester) async {
       await pumpSplash(tester);
 
-      await tapButton(tester, 'Anmelden');
+      await tapLogin(tester);
 
       expect(find.byType(LoginPage), findsOneWidget);
       expect(find.byType(SignupPage), findsNothing);
@@ -411,34 +622,32 @@ void main() {
   });
 
   group('Maße der Inhaltsspalte', () {
-    testWidgets('die Wortmarke sitzt 60 plus 110 Pixel unter der Safe Area', (
+    testWidgets('die Wortmarke sitzt 56 plus 64 Pixel unter der Safe Area', (
       tester,
     ) async {
-      // Nagelt `contentPadding.top` und `wordmarkTopInset` geometrisch fest
-      // statt als Zahlenvergleich. Vorher ließ sich `wordmarkTopInset` von 110
-      // auf 11 setzen, ohne dass ein Gate anschlug.
-      //
-      // Ohne Geräte-Inset in der Testumgebung ist die Safe Area die
-      // Bildschirmkante, die erwartete Höhe also 170.
+      // `.splash-content { padding-top: 56px }` und `.splash-mark
+      // { margin-top: 64px }` (`styles.css:195-196`), geometrisch statt als
+      // Zahlenvergleich festgenagelt.
       await pumpSplash(tester);
 
+      const layout = SplashLayout.regular;
       expect(
         tester.getTopLeft(find.byType(FactWordmark)).dy,
-        SplashPage.contentPadding.top + SplashPage.wordmarkTopInset,
+        layout.contentPadding.top + layout.markTop,
       );
-      expect(SplashPage.contentPadding.top, 60);
-      expect(SplashPage.wordmarkTopInset, 110);
+      expect(layout.contentPadding.top, 56);
+      expect(layout.markTop, 64);
     });
 
     testWidgets('der Inhalt hält seitlich 22 Pixel Abstand', (tester) async {
       await pumpSplash(tester);
 
       expect(
-        tester.getTopLeft(find.text('Ohne Konto erkunden')).dx,
-        greaterThanOrEqualTo(SplashPage.contentPadding.left),
+        tester.getTopLeft(find.byType(SplashGhostButton)).dx,
+        SplashLayout.regular.contentPadding.left,
       );
-      expect(SplashPage.contentPadding.left, 22);
-      expect(SplashPage.contentPadding.bottom, 40);
+      expect(SplashLayout.regular.contentPadding.left, 22);
+      expect(SplashLayout.regular.contentPadding.bottom, 28);
     });
   });
 
@@ -460,15 +669,17 @@ void main() {
       await tester.pumpWidget(app(language: AppLanguage.de));
       await tester.pumpAndSettle();
 
+      const layout = SplashLayout.regular;
+      final markTop = inset + layout.contentPadding.top + layout.markTop;
       expect(
         tester.getTopLeft(find.byType(FactWordmark)).dy,
-        inset + SplashPage.contentPadding.top + SplashPage.wordmarkTopInset,
-        reason: 'Wortmarke: 47 + 60 + 110',
+        markTop,
+        reason: 'Wortmarke: 47 + 56 + 64',
       );
       expect(
         tester.getTopLeft(find.byType(BubblePin).first).dy,
-        inset + splashPins.first.top,
-        reason: 'Pin 1: 47 + 110',
+        markTop + splashPins.first.top,
+        reason: 'Pin 1: 52 über der Wortmarke',
       );
     });
   });
@@ -845,7 +1056,7 @@ void main() {
           audio.getMinIntrinsicWidth(double.infinity) +
           2 * 8;
 
-      expect(row, 360 - SplashPage.contentPadding.horizontal);
+      expect(row, 360 - SplashLayout.regular.contentPadding.horizontal);
       expect(needed, lessThan(row));
       expect(
         row - needed,
@@ -903,7 +1114,7 @@ void main() {
           audio.getMinIntrinsicWidth(double.infinity) +
           2 * 8;
 
-      expect(row, 320 - SplashPage.contentPadding.horizontal);
+      expect(row, 320 - SplashLayout.regular.contentPadding.horizontal);
       expect(needed, greaterThan(row));
       expect(renderedLines(tester, 'Deutsch'), greaterThan(1));
     });

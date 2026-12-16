@@ -96,7 +96,7 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  /// Startbildschirm, dann der Knopf "Anmelden".
+  /// Startbildschirm, dann die Zeile "Schon ein Konto? Anmelden".
   Future<void> pumpLogin(
     WidgetTester tester, {
     AppLanguage language = AppLanguage.de,
@@ -105,7 +105,13 @@ void main() {
     useReducedMotion(tester);
     await tester.pumpWidget(app(language: language));
     await tester.pumpAndSettle();
-    await tapText(tester, language == AppLanguage.de ? 'Anmelden' : 'Sign in');
+    // Seit P34b eine Textzeile "Schon ein Konto? Anmelden" statt eines Knopfes.
+    await tapText(
+      tester,
+      language == AppLanguage.de
+          ? 'Schon ein Konto? Anmelden'
+          : 'Already have an account? Sign in',
+    );
     expect(find.byType(LoginPage), findsOneWidget);
   }
 
@@ -531,7 +537,7 @@ void main() {
       addTearDown(tester.view.reset);
       await tester.pumpWidget(app(language: AppLanguage.de));
       await tester.pumpAndSettle();
-      await tapText(tester, 'Anmelden');
+      await tapText(tester, 'Schon ein Konto? Anmelden');
 
       // Der Formularblock scrollt, die Fußzeile bleibt stehen. Ohne den
       // Scrollbereich wäre das ein Overflow-Fehler.

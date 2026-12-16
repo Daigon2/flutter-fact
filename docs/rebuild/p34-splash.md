@@ -152,16 +152,39 @@ samt Abstand, ein Neuladen behält die alten Zahlen.
    `FactWordmark` rechnen 145 Grad. Kleiner Widerspruch in der Quelle, nur im
    Favicon sichtbar.
 
-## Nicht in P34, aber gesehen
+## P34b: Aufbau wie im Oktober (gebaut 16.12.2026)
 
-Der Startbildschirm der PWA hat sich in denselben Commits auch im Aufbau
-geändert: Satz `splash.pitch` unter der Wortmarke, Zitat jetzt
-`splash.quote` mit `splash.quoteAuthor`, Gast-Hinweis `splash.guestHint`,
-Reihenfolge der Knöpfe (Konto, ohne Konto, „Schon ein Konto? Anmelden“), Pins
-hängen an der Wortmarke statt fest im Hintergrund, Beschriftungen des
-Streifens 11 statt 8 Punkt und 65 statt 45 Prozent Deckkraft. Die Texte gibt
-es in beiden Sprachen schon (`app_strings_*.g.dart`). Das ist ein eigenes
-Paket für Schritt 7 und steht nicht in der Warteschlange.
+Quelle `screen-auth.jsx:357-528` und `styles.css:192-219` am Stand HEAD.
+Umgestellt hatten es `7ec853f` (Startbildschirm scrollt nicht mehr, Ballons an
+der Wortmarke) und `12f154f` (Texte, Reihenfolge der Knöpfe).
+
+| Was | Vorher (Juni) | Jetzt |
+|---|---|---|
+| Satz unter der Wortmarke | fehlte | `splash.pitch`, Nunito 800, 18 pt (`:404-407`) |
+| Zitat | hartcodiert deutsch, „weiß.“ hervorgehoben, `— Goethe` | `splash.quote` und `splash.quoteAuthor`, 15 pt, 75 Prozent (`:409-414`) |
+| Untertitel der Wortmarke | hartcodiert „Stadtführer · Urban Explorer“, 10 pt, 40 Prozent | `splash.subtitle`, 12 pt, 60 Prozent (`:28,49-50`) |
+| Ballons | fest im Hintergrund, `top` 70 bis 185 | am Block der Wortmarke, `top` -88 bis 44, scrollen mit (`:384-399`) |
+| Knöpfe | Konto, „Anmelden“ als Knopf, „Ohne Konto erkunden“ blass | Konto, „Ohne Konto erkunden“ als zweiter Knopf mit Hinweis `splash.guestHint`, „Schon ein Konto? Anmelden“ als Textzeile (`:483-512`) |
+| Zahlen-Streifen | Beschriftung 8 pt, 45 Prozent | 11 pt, 65 Prozent (`:424`) |
+| Sprachzeile | Rahmen 12, Untertitel 45, Audio 45 Prozent | Rahmen 18, Untertitel 65, Audio 70 Prozent |
+| Abstände | fest | `SplashLayout`: drei Fassungen nach Fensterhöhe, unter 760 enger, ab 690 ohne Zitat |
+
+Englische Nutzer sahen bis hier das deutsche Zitat und den deutschen
+Untertitel. Mit den Schlüsseln ist das behoben.
+
+**Nicht umgestellt, mit Grund:** die Maße der Sprachzeile (Innenabstand
+`10px 12px` statt `11px 14px`, `minHeight: 52`, Untertitel 12 statt 11 pt,
+Kopfhörer 24 statt 28 pt, `minWidth: 56`). An diesen Maßen hängen die
+gemessenen Breiten aus E-36 und E-38 samt Tests; sie gehören in einen eigenen
+Schritt mit neuer Messung, nicht nebenbei in diesen.
+
+Tests: `splash_page_test.dart`, Gruppe „Aufbau wie im Oktober (P34b)“:
+Reihenfolge von oben nach unten, Ballons scrollen mit der Wortmarke, Ballons
+weder antippbar noch ansagbar, Anmelde-Zeile als ein Knopf mit dem ganzen
+Satz, die drei Fassungen von `SplashLayout` an ihren Grenzen (760, 690),
+360 x 700 mit und 360 x 640 ohne Zitat, 320 x 568 bei Schrift 2.0 auf
+Deutsch und Englisch ohne Überlauf mit erreichbaren Ausgängen. Gruppe
+„Texte“ prüft alle neuen Wortlaute in beiden Sprachen.
 
 ## Tests
 

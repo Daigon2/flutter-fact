@@ -174,6 +174,25 @@ App-Symbol und Startbild gemeinsam.
 `tool/generate_launcher_icon.py` und ein Neulauf. Einzelheiten in
 `docs/rebuild/p34-splash.md`.
 
+### J12 Was sagen Münz-Blase und „Dein Weg“, bis es Kiosk und Level-Münzen gibt?
+**Lage:** Seit P35 öffnet ein Tipp auf die Münzen eine Blase mit dem Text
+der PWA: „Coins bekommst du für jede gesammelte Geschichte. Du gibst sie für
+Tipps bei Rätseln und im Kiosk im Profil aus. …“. Den Kiosk gibt es erst mit
+P44 (J3), einen Knopf „Zum Kiosk“ deshalb noch nicht. Das Blatt „Dein Weg“
+zeigt in der PWA je Level „+50“ bis „+1000“ Münzen und darüber den Satz
+„Jedes Level bringt Coins, einen Titel und manchmal ein neues Kiosk-Teil.“
+Ein Aufstieg zahlt im Neubau noch nichts (J4).
+**Empfehlung, so gebaut:** Die Münz-Blase behält den Text der PWA, weil er
+nach J3 mit P44 wahr wird und sonst nichts in der Blase stünde. „Dein Weg“
+zeigt bis P44 nur Level, Namen, Stand und Titel, ohne Münzen, ohne Kiosk und
+ohne den Satz über Coins. Mit P44 kommen alle drei dazu.
+**Alternative:** Für die Zeit bis P44 ein kürzerer Untertitel für „Dein
+Weg“, etwa „Jede gesammelte Geschichte bringt 10 XP.“ (englisch „Every story
+you collect earns 10 XP.“). Das ist der erste Satz des vorhandenen Textes und
+bräuchte nur dein Ja. Sagst du bei J3 oder J4 Nein, braucht die Münz-Blase
+einen neuen Text.
+Einzelheiten in `docs/rebuild/p35-muenz-level.md`.
+
 ## Beantwortet
 
 - 15.12.2026, Janek: Runde 1 und 2 nach Empfehlung, siehe

@@ -155,6 +155,7 @@ class MapPage extends ConsumerStatefulWidget {
     required this.mapSurface,
     this.userMarker,
     this.huntOverlay,
+    this.onShowLevelPath,
     this.now,
     this.buildBalloonImages = buildFactBalloonImages,
     super.key,
@@ -194,6 +195,14 @@ class MapPage extends ConsumerStatefulWidget {
   /// laufende Jagd, trotzdem ein Widget zu bauen (und via `challenges`
   /// aufzulösen), nur um es sofort nichts zeichnen zu lassen.
   final Widget? huntOverlay;
+
+  /// Öffnet „Dein Weg“, das Ziel von „Alle Level ansehen“ in der
+  /// Level-Blase (P35).
+  ///
+  /// Nullbar aus demselben Grund wie [huntOverlay]: das Blatt gehört
+  /// `progression/presentation`, und dieses Feature darf es nicht sehen
+  /// (Regel 8). Ohne Ziel zeigt die Blase den Knopf nicht.
+  final VoidCallback? onShowLevelPath;
 
   /// Die Uhr des Kompass-Wachhunds, siehe `_MapPageState._now`.
   ///
@@ -1426,6 +1435,10 @@ class _MapPageState extends ConsumerState<MapPage> {
           coins: ref.watch(shownProgressProvider).coinBalance,
           level: ref.watch(shownLevelProvider).level,
           levelPercent: ref.watch(shownLevelProvider).percent,
+          // P35: die Level-Blase rechnet „Noch N Geschichten“ aus der
+          // XP-Zahl, die auch Level und Prozent liefert.
+          xp: ref.watch(shownProgressProvider).xp,
+          onShowAllLevels: widget.onShowLevelPath,
           mode: mode,
           onModeSelected: ref.read(mapModeProvider.notifier).select,
           // `null`, solange es keine Ortung gibt: dann zeigt die Quelle nicht

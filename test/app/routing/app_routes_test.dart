@@ -11,6 +11,7 @@ import 'package:fact_app/features/challenges/presentation/widgets/hunt_pill.dart
 import 'package:fact_app/features/discovery/presentation/fact_overlay.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/fact_overlay_providers.dart';
 import 'package:fact_app/features/discovery/presentation/pages/map_page.dart';
+import 'package:fact_app/features/discovery/presentation/widgets/map_top_chrome.dart';
 import 'package:fact_app/features/facts/application/collected_facts_providers.dart';
 import 'package:fact_app/features/facts/application/fact_providers.dart';
 import 'package:fact_app/features/facts/domain/collected_facts_store.dart';
@@ -18,6 +19,7 @@ import 'package:fact_app/features/facts/domain/entities/fact.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_city.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_id.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_text.dart';
+import 'package:fact_app/features/progression/presentation/widgets/level_path_sheet.dart';
 import 'package:fact_app/map/domain/map_overlay.dart';
 import 'package:fact_app/map/domain/map_position.dart';
 import 'package:fact_app/map/presentation/avatar/user_marker_overlay.dart';
@@ -188,6 +190,19 @@ void main() {
     expect(marker.tapLabel, 'Deine Figur jubeln lassen');
     // P31: und die Stadt-Aufnäher aus dem Regal, München in seinem Blau.
     expect(marker.patchColors, const <int>[0x1E5FAD]);
+
+    // P35: „Alle Level ansehen“ in der Level-Blase öffnet „Dein Weg“. Nur
+    // dieser Adapter kennt beide Seiten; ohne ihn fehlte der Knopf still.
+    expect(
+      tester.widget<MapPage>(find.byType(MapPage)).onShowLevelPath,
+      isNotNull,
+    );
+    await tester.tap(find.byType(MapLevelBadge));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Alle Level ansehen ›'));
+    await tester.pumpAndSettle();
+    expect(find.byType(LevelPathSheet), findsOneWidget);
+    expect(find.byType(MapInfoBubble), findsNothing);
   });
 
   testWidgets(

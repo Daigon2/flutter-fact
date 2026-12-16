@@ -30,6 +30,13 @@ class MapTopRightColumn extends StatelessWidget {
     required this.isCompassDead,
     required this.compassTooltip,
     required this.onCompassTap,
+    this.coinsLabel,
+    this.levelLabel,
+    this.onCoinsTap,
+    this.onLevelTap,
+    this.coinsLink,
+    this.levelLink,
+    this.tapGroup,
     super.key,
   });
 
@@ -63,6 +70,54 @@ class MapTopRightColumn extends StatelessWidget {
   /// Kurzer Tipp auf den Kompass.
   final VoidCallback? onCompassTap;
 
+  /// Ansage der Münz-Pille, `map.coinsAria`.
+  final String? coinsLabel;
+
+  /// Ansage des Level-Rings, `map.levelAria`.
+  final String? levelLabel;
+
+  /// Tipp auf die Münz-Pille, öffnet oder schließt die Münz-Blase (P35).
+  final VoidCallback? onCoinsTap;
+
+  /// Tipp auf den Level-Ring, öffnet oder schließt die Level-Blase (P35).
+  final VoidCallback? onLevelTap;
+
+  /// Woran die Münz-Blase hängt.
+  final LayerLink? coinsLink;
+
+  /// Woran die Level-Blase hängt.
+  final LayerLink? levelLink;
+
+  /// Die Tipp-Gruppe von Pille, Ring und Blase, siehe `MapTopChrome`.
+  final Object? tapGroup;
+
+  /// Macht [child] zu einem Knopf, der die Blase verankert. Ohne [onTap]
+  /// bleibt das Element, was es vor P35 war: eine reine Anzeige.
+  Widget _tappable({
+    required Widget child,
+    required VoidCallback? onTap,
+    required String? label,
+    required LayerLink? link,
+  }) {
+    if (onTap == null) {
+      return child;
+    }
+    Widget result = Semantics(
+      button: true,
+      label: label,
+      excludeSemantics: label != null,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: child,
+      ),
+    );
+    if (link != null) {
+      result = CompositedTransformTarget(link: link, child: result);
+    }
+    return TapRegion(groupId: tapGroup, child: result);
+  }
+
   @override
   Widget build(BuildContext context) {
     return Column(
@@ -70,9 +125,23 @@ class MapTopRightColumn extends StatelessWidget {
       // `alignItems: 'flex-end'`, `screen-map.jsx:705`.
       crossAxisAlignment: CrossAxisAlignment.end,
       children: <Widget>[
-        MapCoinPill(palette: palette, coins: coins),
+        _tappable(
+          onTap: onCoinsTap,
+          label: coinsLabel,
+          link: coinsLink,
+          child: MapCoinPill(palette: palette, coins: coins),
+        ),
         const SizedBox(height: coinToLevelGap),
-        MapLevelBadge(palette: palette, level: level, percent: levelPercent),
+        _tappable(
+          onTap: onLevelTap,
+          label: levelLabel,
+          link: levelLink,
+          child: MapLevelBadge(
+            palette: palette,
+            level: level,
+            percent: levelPercent,
+          ),
+        ),
         const SizedBox(height: levelToCompassGap),
         MapCompassButton(
           palette: palette,
