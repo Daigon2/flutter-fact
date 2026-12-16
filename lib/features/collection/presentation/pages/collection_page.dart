@@ -56,6 +56,7 @@ library;
 
 import 'package:fact_app/app/theme/fact_colors.dart';
 import 'package:fact_app/features/collection/application/library_categories.dart';
+import 'package:fact_app/features/collection/application/library_city_key.dart';
 import 'package:fact_app/features/collection/application/library_providers.dart';
 import 'package:fact_app/features/collection/application/library_reader.dart';
 import 'package:fact_app/features/collection/application/library_shelf.dart';
@@ -63,6 +64,7 @@ import 'package:fact_app/features/collection/presentation/widgets/library_chapte
 import 'package:fact_app/features/collection/presentation/widgets/library_cover_view.dart';
 import 'package:fact_app/features/collection/presentation/widgets/library_header_card.dart';
 import 'package:fact_app/features/collection/presentation/widgets/library_reader_view.dart';
+import 'package:fact_app/features/collection/presentation/widgets/library_saved_section.dart';
 import 'package:fact_app/features/collection/presentation/widgets/library_shelf_view.dart';
 import 'package:fact_app/features/collection/presentation/widgets/library_trophy_row.dart';
 import 'package:fact_app/features/facts/domain/entities/fact.dart';
@@ -77,6 +79,7 @@ class CollectionPage extends ConsumerStatefulWidget {
     this.overviewRequests = 0,
     this.ownRank,
     this.onOpenRanking,
+    this.onOpenUncollected,
     super.key,
   });
 
@@ -94,6 +97,10 @@ class CollectionPage extends ConsumerStatefulWidget {
 
   /// Der Tipp auf den Platz.
   final VoidCallback? onOpenRanking;
+
+  /// Öffnet einen gemerkten, noch nicht gesammelten Fakt (P09c). Das Reisebuch
+  /// zeigt nur Gesammeltes, der Rest steht in der Akte über der Karte.
+  final ValueChanged<FactId>? onOpenUncollected;
 
   /// Die Kennung des Ladekreises, für Tests.
   static const Key loadingKey = Key('library-loading');
@@ -146,6 +153,25 @@ class _CollectionPageState extends ConsumerState<CollectionPage> {
   /// Zusammenhang nicht.
   String? _readerCategoryKey;
 
+  /// Kam der Lesemodus aus „Gemerkt“? Dann führt Zurück in die Bibliothek.
+  /// `readerReturn` der Quelle.
+  bool _readerFromSaved = false;
+
+  void _openSaved(Fact fact, {required bool isCollected}) {
+    final String? cityKey = libraryCityKeyOf(fact);
+    if (!isCollected || cityKey == null) {
+      widget.onOpenUncollected?.call(fact.id);
+      return;
+    }
+    setState(() {
+      _openCityKey = cityKey;
+      _readerCategoryKey = null;
+      _readerFactId = fact.id.value;
+      _readerFromSaved = true;
+      _view = _LibraryView.reader;
+    });
+  }
+
   @override
   void didUpdateWidget(CollectionPage oldWidget) {
     super.didUpdateWidget(oldWidget);
@@ -155,6 +181,7 @@ class _CollectionPageState extends ConsumerState<CollectionPage> {
       _view = _LibraryView.library;
       _readerFactId = null;
       _readerCategoryKey = null;
+      _readerFromSaved = false;
     }
   }
 
@@ -218,6 +245,7 @@ class _CollectionPageState extends ConsumerState<CollectionPage> {
                   }),
                 ),
                 const LibraryTrophyRow(),
+                LibrarySavedSection(onOpen: _openSaved),
               ],
             ),
           ),
@@ -305,7 +333,13 @@ class _CollectionPageState extends ConsumerState<CollectionPage> {
       onBack: () => setState(() {
         _readerFactId = null;
         _readerCategoryKey = null;
-        _view = _LibraryView.chapters;
+        if (_readerFromSaved) {
+          _readerFromSaved = false;
+          _openCityKey = null;
+          _view = _LibraryView.library;
+        } else {
+          _view = _LibraryView.chapters;
+        }
       }),
       onOpenFact: (FactId id) => setState(() => _readerFactId = id.value),
     );

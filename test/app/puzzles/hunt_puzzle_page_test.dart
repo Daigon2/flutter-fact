@@ -22,9 +22,11 @@ import 'package:fact_app/features/facts/domain/value_objects/fact_text.dart';
 import 'package:fact_app/features/progression/application/progress_providers.dart';
 import 'package:fact_app/features/progression/domain/entities/progress_snapshot.dart';
 import 'package:fact_app/features/progression/domain/repositories/progress_repository.dart';
+import 'package:fact_app/features/puzzles/application/puzzle_progress_providers.dart';
 import 'package:fact_app/features/puzzles/application/puzzle_providers.dart';
 import 'package:fact_app/features/puzzles/application/puzzle_session.dart';
 import 'package:fact_app/features/puzzles/domain/entities/puzzle.dart';
+import 'package:fact_app/features/puzzles/domain/entities/puzzle_progress.dart';
 import 'package:fact_app/features/puzzles/presentation/puzzle_view.dart';
 import 'package:fact_app/features/puzzles/presentation/widgets/puzzle_answer_input.dart';
 import 'package:fact_app/kernel/puzzle_difficulty.dart';
@@ -204,6 +206,21 @@ void main() {
     expect(run().coinsEarned, 0);
     expect(collection.factIds, isEmpty, reason: 'schon gesammelt');
     expect(find.textContaining('+10'), findsNothing);
+  });
+
+  testWidgets('erst unterwegs erfahren, dass es gelöst ist: Station erledigt, '
+      'ohne Coins', (tester) async {
+    newContainer();
+    await container.read(huntRunProvider.notifier).start(_plan);
+    await container.read(collectedFactsProvider.notifier).collect(FactId(1));
+    container.read(puzzleProgressProvider('anna').notifier).complete(
+      const <PuzzleProgress>[PuzzleProgress(puzzleId: 'p1', isSolved: true)],
+    );
+    await pumpStop(tester, 0);
+    await tester.pump(const Duration(milliseconds: 1));
+
+    expect(run().stops[0].status, HuntStopStatus.solved);
+    expect(run().coinsEarned, 0);
   });
 
   testWidgets('zu weit weg: kein Sammeln, dafür der Grund', (tester) async {

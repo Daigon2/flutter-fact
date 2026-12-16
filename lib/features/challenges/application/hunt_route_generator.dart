@@ -144,6 +144,9 @@ double huntDistanceScore(double distanceInMeters) {
 /// einzige Möglichkeit, den Generator ohne Startpunkt-Picker überhaupt zu
 /// prüfen, und der Picker ist Schritt 35.
 ///
+/// [isPlayable] nimmt einzelne Rätsel heraus, siehe `hunt_playable_puzzles.dart`.
+/// Ein Fakt ohne spielbares Rätsel wird keine Station.
+///
 /// `null` heißt: keine einzige Station bildbar, weil kein Fakt der Liste ein
 /// Rätsel, eine Koordinate und die gewählte Kategorie hat (`:226`). Eine **zu kurze** Jagd ist
 /// dagegen kein Fehlschlag: die Greedy-Schleife bricht ab, sobald kein
@@ -171,6 +174,7 @@ HuntPlan? generateHuntRoute({
   required HuntDuration duration,
   MapPosition? startNear,
   Set<FactCategory> categories = const <FactCategory>{},
+  bool Function(FactPuzzle puzzle) isPlayable = _always,
   String? seed,
 }) {
   // Die einzige Stelle, an der aus der Ansage eine Länge wird.
@@ -179,7 +183,9 @@ HuntPlan? generateHuntRoute({
   // `:155-159`, ohne den Stadt-Teil: nur Fakten mit mindestens einem Rätsel
   // und einer Koordinate sind spielbar.
   List<Fact> pool = facts
-      .where((Fact fact) => fact.hasPuzzles && fact.coordinates != null)
+      .where(
+        (Fact fact) => fact.coordinates != null && fact.puzzles.any(isPlayable),
+      )
       .toList();
 
   // Ein **harter** Filter, anders als `:169-175`. Die Quelle ließ ihn still
@@ -233,6 +239,7 @@ HuntPlan? generateHuntRoute({
   List<_Candidate> candidates = _candidates(
     pool,
     (FactPuzzle puzzle) =>
+        isPlayable(puzzle) &&
         puzzle.difficulty == difficulty &&
         puzzle.quality != null &&
         puzzle.quality! >= 2,
@@ -249,6 +256,7 @@ HuntPlan? generateHuntRoute({
     candidates = _candidates(
       pool,
       (FactPuzzle puzzle) =>
+          isPlayable(puzzle) &&
           puzzle.difficulty == difficulty &&
           (puzzle.confidence == 'verified' || puzzle.confidence == null),
     );
@@ -259,7 +267,8 @@ HuntPlan? generateHuntRoute({
   if (candidates.length < stopCount) {
     candidates = _candidates(
       pool,
-      (FactPuzzle puzzle) => puzzle.difficulty == difficulty,
+      (FactPuzzle puzzle) =>
+          isPlayable(puzzle) && puzzle.difficulty == difficulty,
     );
   }
 
@@ -267,7 +276,7 @@ HuntPlan? generateHuntRoute({
   // Rätsel. Anders als die Stufen davor greift sie erst bei **null**
   // Kandidaten, nicht schon bei zu wenigen.
   if (candidates.isEmpty) {
-    candidates = _candidates(pool, (FactPuzzle puzzle) => true);
+    candidates = _candidates(pool, isPlayable);
   }
 
   if (candidates.isEmpty) {
@@ -390,6 +399,8 @@ HuntPlan? generateHuntRoute({
 
   return HuntPlan(stops: stops, difficulty: difficulty, duration: duration);
 }
+
+bool _always(FactPuzzle puzzle) => true;
 
 /// Die Auffindbarkeit eines Fakts, `hunt-generator.jsx:185`.
 ///

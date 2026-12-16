@@ -7,6 +7,7 @@ import 'package:fact_app/features/challenges/application/active_hunt_providers.d
 import 'package:fact_app/features/challenges/application/hunt_city.dart';
 import 'package:fact_app/features/challenges/application/hunt_hotspot.dart';
 import 'package:fact_app/features/challenges/application/hunt_plan.dart';
+import 'package:fact_app/features/challenges/application/hunt_playable_puzzles.dart';
 import 'package:fact_app/features/challenges/application/hunt_route_generator.dart';
 import 'package:fact_app/features/challenges/application/hunt_run.dart';
 import 'package:fact_app/features/challenges/application/hunt_start_options.dart';
@@ -22,7 +23,11 @@ import 'package:fact_app/features/city/domain/entities/city.dart';
 import 'package:fact_app/features/facts/application/fact_category.dart';
 import 'package:fact_app/features/facts/application/fact_providers.dart';
 import 'package:fact_app/features/facts/domain/entities/fact.dart';
+import 'package:fact_app/features/facts/domain/entities/fact_puzzle.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_city.dart';
+import 'package:fact_app/features/progression/application/progress_providers.dart';
+import 'package:fact_app/features/puzzles/application/puzzle_progress_providers.dart';
+import 'package:fact_app/features/puzzles/application/puzzle_providers.dart';
 import 'package:fact_app/kernel/puzzle_difficulty.dart';
 import 'package:fact_app/map/domain/map_position.dart';
 import 'package:flutter/material.dart';
@@ -179,26 +184,42 @@ class _ChallengesPageState extends ConsumerState<ChallengesPage> {
   /// [cityFacts] sind die Fakten **einer** Stadt, siehe [factsInCity].
   void _startHunt(_HuntChoice choice, MapPosition point, List<Fact> cityFacts) {
     final AppStrings strings = ref.read(appStringsProvider);
+    final String languageCode = strings.language.code;
+    final PuzzleProgressBook progress = ref.read(
+      puzzleProgressProvider(ref.read(progressionAccountProvider)),
+    );
+    final DateTime now = ref.read(puzzleClockProvider)();
     final HuntPlan? plan = generateHuntRoute(
       facts: cityFacts,
       difficulty: choice.difficulty,
       duration: choice.duration,
       startNear: point,
       categories: choice.categories,
+      isPlayable: (FactPuzzle puzzle) => isPuzzleWorthAStation(
+        puzzle,
+        languageCode: languageCode,
+        progress: progress.byPuzzleId,
+        now: now,
+      ),
     );
 
     if (plan == null) {
       // `:4347`: die Quelle prüft `!generated || !generated.stops ||
       // generated.stops.length === 0`. [generateHuntRoute] fasst alle drei zu
-      // `null` zusammen. Liegt es nur an den Themen, muss der Nutzer das
-      // erfahren, sonst hält er die ganze Stadt für leer (E-131).
-      final bool onlyThemesMissing =
-          choice.categories.isNotEmpty &&
-          cityFacts.any((Fact f) => f.hasPuzzles);
+      // `null` zusammen. Der Nutzer muss erfahren, woran es liegt, sonst hält
+      // er die ganze Stadt für leer (E-131, E-136).
+      final NoHuntReason reason = whyNoHunt(
+        facts: cityFacts,
+        categories: choice.categories,
+        languageCode: languageCode,
+      );
       _showToast(
-        strings.text(
-          onlyThemesMissing ? 'challenge.genre.noMatch' : 'hunt.gen.noFacts',
-        ),
+        strings.text(switch (reason) {
+          NoHuntReason.noPuzzles => 'hunt.gen.noFacts',
+          NoHuntReason.noneForThemes => 'challenge.genre.noMatch',
+          NoHuntReason.noneInLanguage => 'hunt.gen.noneInLanguage',
+          NoHuntReason.allDone => 'hunt.gen.allDone',
+        }),
       );
       setState(() => _choice = null);
       return;
@@ -206,8 +227,15 @@ class _ChallengesPageState extends ConsumerState<ChallengesPage> {
 
     // Eine zu kurze Jagd ist kein Fehlschlag, aber sie wird gesagt, wie in der
     // PWA vom Oktober (`hunt.gen.fewer`).
-    if (plan.stops.length < choice.duration.stopCount) {
-      _showToast(strings.plural('hunt.gen.fewer', plan.stops.length));
+    // Dasselbe gilt, wenn der Stand des Kontos nie ankam: dann sind womöglich
+    // gelöste Rätsel dabei.
+    final List<String> notes = <String>[
+      if (plan.stops.length < choice.duration.stopCount)
+        strings.plural('hunt.gen.fewer', plan.stops.length),
+      if (!progress.isComplete) strings.text('hunt.gen.progressUnknown'),
+    ];
+    if (notes.isNotEmpty) {
+      _showToast(notes.join('\n'));
     }
 
     // `unawaited` und keine `async`-Methode: `HuntRunNotifier._apply` setzt
@@ -251,10 +279,12 @@ class _ChallengesPageState extends ConsumerState<ChallengesPage> {
             onBackToMap: () => const MapRoute().go(context),
             onAbort: _endHunt,
           )
-        else if (choice == null)
-          _setup()
-        else
-          _picker(choice),
+        else ...<Widget>[
+          // Bleibt unsichtbar stehen, solange der Picker offen ist. So ist die
+          // Auswahl noch da, wenn es zu ihr keine Jagd gibt (E-137).
+          Offstage(offstage: choice != null, child: _setup()),
+          if (choice != null) _picker(choice),
+        ],
         if (toast != null)
           Positioned(
             top: ChallengeToast.topOffset,

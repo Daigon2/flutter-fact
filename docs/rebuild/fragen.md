@@ -19,11 +19,12 @@ Migrationen. Der Merge hat sie also nicht ausgespielt. Ob die Integration aus
 ist, an einem anderen Projekt hängt oder gescheitert ist, sieht man nur im
 Dashboard.
 **Damit offen:** Wer spielt die wartenden Migrationen live ein, und auf welchem
-Weg? Stand 16.12.2026 nachmittags sind es sieben: `20261216090000_fact_text_hook`,
+Weg? Stand 16.12.2026 abends sind es acht: `20261216090000_fact_text_hook`,
 `20261216100000_public_cities`, `20261216110000_puzzle_answers` (vorher D9),
 `20261216120000_delete_account` (vorher D10), `20261216130000_puzzle_hints`,
-`20261216140000_base_languages` (vorher D11) und `20261216150000_puzzle_reward`
-(10 Münzen je gelöstem Rätsel, J24). Ohne sie läuft die App, zeigt aber
+`20261216140000_base_languages` (vorher D11), `20261216150000_puzzle_reward`
+(10 Münzen je gelöstem Rätsel, J24) und `20261216160000_read_access` (P52: gelöste
+Rätsel, Sprachen, Themennamen, erster Weg-Hinweis; siehe D14, D16, D17). Ohne sie läuft die App, zeigt aber
 keine Hooks, statt der Stadt „Unterwegs“, und „Konto löschen“ meldet, dass das
 Konto noch besteht.
 
@@ -241,8 +242,9 @@ deutsches Wort.
 1. `kategorie` je Sprache in `_i18n` aufnehmen. Die App liest es dort schon.
 2. So lassen und neue Kategorien erst nach einem App-Update freischalten.
 
-**Empfehlung:** 1, ein Feld in einer View, ohne Änderung an der App. **Bis dahin
-gebaut:** unbekannte Kategorien sind grau und tragen das deutsche Label.
+**Empfehlung:** 1, ein Feld in einer View, ohne Änderung an der App.
+**So gebaut mit P52 (16.12.2026):** 1, in `20261216160000_read_access`. Zu deiner
+Information, bitte beim Einspielen einmal ansehen.
 
 ### D15 Was steht künftig in `app.genres`?
 **Lage, im Code gesehen mit P50 (E-131):** In der Schnitzeljagd kann man acht Themen
@@ -274,8 +276,12 @@ vorliegt. Ein englischer Nutzer merkt es erst an der Station.
 3. So lassen.
 
 **Empfehlung:** 1. Die Funktion liest nur und ist klein. Coins kann niemand doppelt
-bekommen, es geht allein darum, was die App anzeigt. **Bis dahin gebaut:** 3. Fehlt ein
-Rätsel auf Englisch, steht das da, und man kann die Station überspringen.
+bekommen, es geht allein darum, was die App anzeigt.
+**So gebaut mit P52 (16.12.2026):** 1. Die Funktion liefert je versuchtem Rätsel
+`puzzle_id`, `solved`, `locked_until` und `attempts_left`, keine Antwort und keine Lösung.
+Die Sperre rechnet `private.puzzle_state`, und `submit_puzzle_answer` benutzt seither
+dieselbe Funktion. Dafür ist `private.submit_puzzle_answer` ersetzt, ihr Verhalten ist
+gleich geblieben. Zu deiner Information, bitte beim Einspielen einmal ansehen.
 
 ### D17 Soll es Hinweise auf den Weg zur nächsten Station geben?
 **Lage, gemessen mit P21 (E-135):** In der PWA hat jede Station der Schnitzeljagd drei
@@ -291,10 +297,41 @@ denselben Satz: „Schau dich in der Umgebung aufmerksam um.“
 3. Ganz ohne, und der Knopf „Tipps“ verschwindet aus der Pille.
 
 **Empfehlung:** 2 für den Start. Die Generierung der neuen Fakten kann einen Satz je Ort
-mitliefern, und Münzen abziehen lohnt sich erst mit dem Kiosk. **Bis dahin gebaut:** der
-feste Satz, ohne Preis und ohne Versprechen.
+mitliefern, und Münzen abziehen lohnt sich erst mit dem Kiosk.
+**So gebaut mit P52 (16.12.2026):** 2. `next_hints` und `_i18n.<Sprache>.next_hints`
+tragen den Hinweis mit der kleinsten Nummer und `kind = 'station'`. Fehlt er in einer
+Sprache, zeigt die App den festen Satz. Offen ist nur der Inhalt: die Tabelle ist leer,
+und Hinweise lassen sich nur an Entwürfe hängen, nicht an veröffentlichte Fakten. Sie
+müssen also mit den neuen Fakten zusammen kommen.
+
+### D18 Soll man die Erklärung zu einem gelösten Rätsel später noch lesen können?
+**Lage, gesehen mit P52 (E-140):** Die Erklärung kommt mit der richtigen Antwort, weil sie
+die Lösung verrät. Nach einem Neustart kennt die App nur noch „gelöst“. Auch wer noch
+einmal dieselbe Antwort schickt, hat dafür kein Feld mehr.
+**Möglichkeiten:**
+1. `get_my_puzzle_progress()` liefert die Erklärung mit, aber nur für gelöste Rätsel.
+2. Eine eigene Funktion für ein einzelnes Rätsel, die die App beim Öffnen fragt.
+3. So lassen.
+
+**Empfehlung:** 2. Die Erklärung ist oft das Interessanteste am Rätsel. In der Liste wären
+die Texte bei jedem Start dabei, obwohl sie fast nie jemand öffnet. **Bis dahin gebaut:** 3,
+dort steht „Gelöst“ ohne Erklärung.
 
 ## An Janek
+
+### J40 Soll die Karte zu einem gemerkten Fakt fahren?
+**Lage, gesehen mit P09c (E-138):** Im Reisebuch steht jetzt „Gemerkt“. Tippst du dort auf
+einen Fakt, den du noch nicht hast, öffnet sich seine Akte über der Karte. Schließt du sie,
+zeigt die Karte deinen eigenen Standort. Wo der Fakt liegt, siehst du nicht.
+**Möglichkeiten:**
+1. Die Karte fährt beim Öffnen zum Fakt und bleibt dort, bis du sie bewegst oder auf
+   den Standort-Knopf tippst.
+2. Zusätzlich steht in der Akte „Auf der Karte zeigen“.
+3. So lassen. Zum Hinlaufen gibt es in der Akte schon den Knopf.
+
+**Empfehlung:** 1. Wer sich etwas merkt, will meistens hin, und dann ist die erste Frage,
+wo es liegt. Es kostet einen neuen Befehl an die Karte, deshalb ein eigenes kleines Paket.
+**Bis dahin gebaut:** 3.
 
 ### J39 Wo stehen die Rätsel zu einem Fakt?
 **Lage:** In der PWA gibt es Rätsel nur in der Schnitzeljagd. Seit P21 kann man sie auch

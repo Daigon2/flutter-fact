@@ -55,10 +55,15 @@ void main() {
   final String otherCollection = KeyValueCollectedFactsStore.storageKeyFor(
     'user-2',
   );
+  String savedOf(String? account) => KeyValueCollectedFactsStore.storageKeyFor(
+    account,
+    baseKey: KeyValueCollectedFactsStore.savedStorageKey,
+  );
 
   /// Was dem Gerät gehört und das Abmelden überlebt.
   final Map<String, Object> deviceValues = <String, Object>{
     KeyValueCollectedFactsStore.storageKey: '[9]',
+    KeyValueCollectedFactsStore.savedStorageKey: '[8]',
     KeyValueTourStore.storageKey: true,
     KeyValueTourStore.deviceSeenKey: true,
     KeyValueTourStore.firstLaunchAtKey: '1760000000000',
@@ -78,6 +83,8 @@ void main() {
       KeyValueActiveHuntStore.storageKey: '{}',
       accountCollection: '[1,2]',
       otherCollection: '[3]',
+      savedOf('user-1'): '[1]',
+      savedOf('user-2'): '[4]',
     });
     auth = FakeAuthRepository(
       initial: const AuthSession.signedIn(userId: 'user-1'),
@@ -125,6 +132,8 @@ void main() {
 
     expect(auth.signOutCount, 1);
     expect(stored(accountCollection), isNull);
+    expect(stored(savedOf('user-1')), isNull);
+    expect(stored(savedOf('user-2')), '[4]');
     expect(stored(KeyValueActiveHuntStore.storageKey), isNull);
     expect(stored(KeyValueFirstLaunchStore.storageKey), isNull);
     // Das Gerät und das andere Konto bleiben unberührt. Die Gast-Liste hat der

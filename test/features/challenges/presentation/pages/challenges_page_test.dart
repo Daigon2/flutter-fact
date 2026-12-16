@@ -30,6 +30,9 @@ import 'package:fact_app/features/facts/domain/value_objects/fact_city.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_coordinates.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_id.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_text.dart';
+import 'package:fact_app/features/progression/application/progress_providers.dart';
+import 'package:fact_app/features/puzzles/application/puzzle_progress_providers.dart';
+import 'package:fact_app/features/puzzles/domain/entities/puzzle_progress.dart';
 import 'package:fact_app/kernel/city_id.dart';
 import 'package:fact_app/kernel/puzzle_difficulty.dart';
 import 'package:fact_app/services/location/device_position.dart';
@@ -78,6 +81,9 @@ void main() {
     Future<List<City>> Function()? cities,
     DevicePosition? position,
     double statusBar = 0,
+    String? account,
+    // `null` heißt: der Server hat noch nicht geantwortet.
+    List<PuzzleProgress>? progress = const <PuzzleProgress>[],
   }) async {
     tester.view
       ..physicalSize = size * 3
@@ -108,6 +114,8 @@ void main() {
           if (position != null)
             locationServiceProvider.overrideWithValue(_FixedLocation(position)),
           huntRunProvider.overrideWith(() => _SeededHuntRunNotifier(seededRun)),
+          if (account != null)
+            progressionAccountProvider.overrideWithValue(account),
         ],
         child: MaterialApp(
           theme: FactTheme.light(),
@@ -123,6 +131,11 @@ void main() {
         ),
       ),
     );
+    if (account != null && progress != null) {
+      ProviderScope.containerOf(
+        tester.element(find.byType(ChallengesPage)),
+      ).read(puzzleProgressProvider(account).notifier).complete(progress);
+    }
     await tester.pumpAndSettle();
   }
 
@@ -914,18 +927,20 @@ void main() {
       expect(find.textContaining('Rom'), findsNothing);
     });
 
-    testWidgets('„Zurück" führt in den Assistenten und setzt ihn zurück', (
-      WidgetTester tester,
-    ) async {
-      // `onBack={() => setView('setup')}`, `:4444`. Der Assistent wird dabei
-      // neu aufgebaut und steht wieder ohne Auswahl da, wie in der Quelle.
-      await pump(tester);
-      await goToPicker(tester);
-      await tapAt(tester, find.byKey(HuntStartPointView.backKey));
+    testWidgets(
+      '„Zurück" führt in den Assistenten, die Auswahl bleibt (E-137)',
+      (WidgetTester tester) async {
+        // `onBack={() => setView('setup')}`, `:4444`. Die Quelle baut den
+        // Assistenten dabei neu auf und verliert die Auswahl. Hier nicht.
+        await pump(tester);
+        await goToPicker(tester);
+        await tapAt(tester, find.byKey(HuntStartPointView.backKey));
 
-      expect(find.byType(HuntStartPointView), findsNothing);
-      expect(find.text('1/2'), findsOneWidget);
-    });
+        expect(find.byType(HuntStartPointView), findsNothing);
+        expect(find.text('1/2'), findsOneWidget);
+        expect(_startEnabled(tester), isTrue, reason: 'die Auswahl bleibt');
+      },
+    );
 
     testWidgets('ohne Fakten meldet der Picker und schickt zurück', (
       WidgetTester tester,
@@ -940,6 +955,110 @@ void main() {
       expect(find.text(stringsOf().text('hunt.gen.noFacts')), findsOneWidget);
       expect(find.byType(HuntStartPointView), findsNothing);
       expect(find.text('1/2'), findsOneWidget);
+    });
+
+    group('Gelöst, gesperrt, andere Sprache (P52)', () {
+      List<Fact> withPuzzles({List<String>? languages}) => <Fact>[
+        for (final Fact fact in _munichFacts())
+          fact.copyWith(
+            puzzles: <FactPuzzle>[
+              FactPuzzle(
+                question: 'Wie viele Löwen?',
+                type: 'inschrift',
+                confidence: 'curated',
+                id: 'p${fact.id.value}',
+                languageCodes: languages,
+              ),
+            ],
+          ),
+      ];
+
+      List<PuzzleProgress> solved(Iterable<int> ids) => <PuzzleProgress>[
+        for (final int id in ids)
+          PuzzleProgress(puzzleId: 'p$id', isSolved: true),
+      ];
+
+      Future<void> start(WidgetTester tester) async {
+        await goToPicker(tester);
+        await tapAt(tester, find.byKey(HuntStartPointView.startKey));
+      }
+
+      testWidgets('ist alles gelöst oder gesperrt, steht genau das da', (
+        WidgetTester tester,
+      ) async {
+        await pump(
+          tester,
+          facts: withPuzzles(),
+          account: 'anna',
+          progress: <PuzzleProgress>[
+            ...solved(<int>[for (int i = 2; i <= 25; i++) i]),
+            PuzzleProgress(
+              puzzleId: 'p1',
+              isSolved: false,
+              lockedUntilUtc: DateTime.now().toUtc().add(
+                const Duration(hours: 5),
+              ),
+            ),
+          ],
+        );
+        await start(tester);
+
+        expect(find.text(stringsOf().text('hunt.gen.allDone')), findsOneWidget);
+        expect(find.byType(HuntPauseView), findsNothing);
+      });
+
+      testWidgets('die Jagd nimmt nur, was offen ist', (
+        WidgetTester tester,
+      ) async {
+        await pump(
+          tester,
+          facts: withPuzzles(),
+          account: 'anna',
+          progress: solved(<int>[for (int i = 4; i <= 25; i++) i]),
+        );
+        final ProviderContainer container = ProviderScope.containerOf(
+          tester.element(find.byType(ChallengesPage)),
+        );
+        await start(tester);
+
+        final HuntRun run = container.read(huntRunProvider)!;
+        expect(
+          run.stops.map((HuntRunStop stop) => stop.stop.fact.id.value),
+          everyElement(lessThan(4)),
+        );
+      });
+
+      testWidgets('gibt es sie nur auf Deutsch, sagt die App das auf '
+          'Englisch', (WidgetTester tester) async {
+        await pump(
+          tester,
+          facts: withPuzzles(languages: const <String>['de']),
+          language: AppLanguage.en,
+        );
+        await start(tester);
+        expect(
+          find.text(stringsOf(AppLanguage.en).text('hunt.gen.noneInLanguage')),
+          findsOneWidget,
+        );
+      });
+
+      testWidgets('kam der Stand nie an, geht es los, mit Vorbehalt', (
+        WidgetTester tester,
+      ) async {
+        await pump(
+          tester,
+          facts: withPuzzles(),
+          account: 'anna',
+          progress: null,
+        );
+        await start(tester);
+
+        expect(find.byType(HuntPauseView), findsOneWidget);
+        expect(
+          find.text(stringsOf().text('hunt.gen.progressUnknown')),
+          findsOneWidget,
+        );
+      });
     });
 
     group('Themenwahl, E-131', () {
@@ -979,6 +1098,11 @@ void main() {
           findsOneWidget,
         );
         expect(find.byType(ChallengeSetupView), findsOneWidget);
+        expect(
+          _startEnabled(tester),
+          isTrue,
+          reason: 'man ändert nur das Thema (E-137)',
+        );
       });
 
       testWidgets('reicht es, steht keine Meldung da', (

@@ -2,6 +2,7 @@ import 'package:fact_app/features/facts/domain/entities/fact_puzzle.dart';
 import 'package:fact_app/features/puzzles/domain/entities/puzzle.dart';
 import 'package:fact_app/features/puzzles/domain/entities/puzzle_answer_result.dart';
 import 'package:fact_app/features/puzzles/domain/entities/puzzle_hint.dart';
+import 'package:fact_app/features/puzzles/domain/entities/puzzle_progress.dart';
 import 'package:fact_app/features/puzzles/domain/failures/puzzle_failure.dart';
 import 'package:fact_app/features/puzzles/domain/repositories/puzzle_repository.dart';
 import 'package:fact_app/kernel/puzzle_difficulty.dart';
@@ -17,6 +18,9 @@ class SupabasePuzzleRepository implements PuzzleRepository {
 
   /// Rätsel eines Fakts je Sprache.
   static const String listFunction = 'get_fact_puzzles';
+
+  /// Gelöst und gesperrt, nur das eigene Konto (P52).
+  static const String progressFunction = 'get_my_puzzle_progress';
 
   /// Antwort auswerten.
   static const String submitFunction = 'submit_puzzle_answer';
@@ -52,6 +56,30 @@ class SupabasePuzzleRepository implements PuzzleRepository {
   }
 
   @override
+  Future<List<PuzzleProgress>> myProgress() async {
+    final Object? answer = await _call(
+      progressFunction,
+      const <String, dynamic>{},
+    );
+    return _read(progressFunction, () {
+      return <PuzzleProgress>[
+        for (final Object? row in answer! as List<Object?>)
+          if (row case {
+            'puzzle_id': final String puzzleId,
+            'solved': final bool solved,
+          })
+            PuzzleProgress(
+              puzzleId: puzzleId,
+              isSolved: solved,
+              lockedUntilUtc: _time(row['locked_until']),
+            )
+          else
+            throw const FormatException('progress'),
+      ];
+    });
+  }
+
+  @override
   Future<PuzzleAnswerResult> submitAnswer({
     required String versionId,
     required String languageCode,
@@ -66,7 +94,6 @@ class SupabasePuzzleRepository implements PuzzleRepository {
     });
     return _read(submitFunction, () {
       final Map<String, Object?> data = _data(response);
-      final String? lockedUntil = data['locked_until'] as String?;
       return PuzzleAnswerResult(
         correct: data['correct']! as bool,
         alreadySolved: data['already_solved']! as bool,
@@ -75,9 +102,7 @@ class SupabasePuzzleRepository implements PuzzleRepository {
         xp: (data['xp']! as num).toInt(),
         score: (data['score']! as num).toInt(),
         attemptsLeft: (data['attempts_left'] as num?)?.toInt(),
-        lockedUntilUtc: lockedUntil == null
-            ? null
-            : DateTime.parse(lockedUntil).toUtc(),
+        lockedUntilUtc: _time(data['locked_until']),
         explanation: data['explanation'] as String?,
       );
     });
@@ -164,6 +189,9 @@ class SupabasePuzzleRepository implements PuzzleRepository {
       );
     }
   }
+
+  static DateTime? _time(Object? value) =>
+      value == null ? null : DateTime.parse(value as String).toUtc();
 
   static Map<String, Object?> _data(Object? response) =>
       (response! as Map<String, Object?>)['data']! as Map<String, Object?>;

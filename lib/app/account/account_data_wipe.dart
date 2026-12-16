@@ -27,10 +27,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 ///
 /// * `fact_collected.<Konto>`: die Sammlung des Kontos (P09b). Die Wahrheit
 ///   liegt auf dem Server, der Abgleich holt sie beim nächsten Anmelden.
+/// * `fact_saved.<Konto>`: die Merkliste des Kontos (P09c). Am Gerät liegt davon
+///   nur, was der Server bestätigt hat.
 /// * `fact_active_challenge`: die laufende Jagd, PWA `active_challenge`.
 ///
-/// **Nicht** hier, mit Absicht: die Gast-Sammlung `fact_collected` (gehört
-/// dem Gast), Sprache, Audio, Kartenausrichtung, Standort-Erklärkarte,
+/// **Nicht** hier, mit Absicht: die Gast-Listen `fact_collected` und
+/// `fact_saved` (gehören dem Gast), Sprache, Audio, Kartenausrichtung, Standort-Erklärkarte,
 /// Tutorial- und Neulingsmerkung und Schriftgröße (alle Gerät, wie
 /// `storage.jsx:97-98` und `:143`). Ebenso `fact_seen_city_intros` (P43): die
 /// Quelle nennt „gesehene Intros“ unter dem, was bleibt, und die Einladung
@@ -40,6 +42,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// Server, wie in der PWA.
 List<String> accountScopedKeys(String userId) => <String>[
   KeyValueCollectedFactsStore.storageKeyFor(userId),
+  KeyValueCollectedFactsStore.storageKeyFor(
+    userId,
+    baseKey: KeyValueCollectedFactsStore.savedStorageKey,
+  ),
   KeyValueActiveHuntStore.storageKey,
 ];
 

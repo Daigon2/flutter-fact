@@ -125,6 +125,9 @@ die anderen sieben an der Tabelle, gezahlt wird auch dann nur einmal.
   Wiederholung einen Versuch.
 - Der Server prüft nicht, ob jemand vor Ort ist. Die PWA tut es auch nicht.
 
+- **Seit P52** rechnet `private.puzzle_state` die Sperre, für `submit_puzzle_answer` und
+  für `get_my_puzzle_progress()`. Wer die 24 Stunden ändert, ändert sie nur dort.
+
 ## 7. Offen
 
 - D9 an Dairen. J24 und J25 sind entschieden und gebaut.

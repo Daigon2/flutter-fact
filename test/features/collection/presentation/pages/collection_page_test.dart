@@ -11,10 +11,12 @@ import 'package:fact_app/features/collection/presentation/widgets/library_cover_
 import 'package:fact_app/features/collection/presentation/widgets/library_header_card.dart';
 import 'package:fact_app/features/collection/presentation/widgets/library_reader_footer.dart';
 import 'package:fact_app/features/collection/presentation/widgets/library_reader_view.dart';
+import 'package:fact_app/features/collection/presentation/widgets/library_saved_section.dart';
 import 'package:fact_app/features/collection/presentation/widgets/library_shelf_view.dart';
 import 'package:fact_app/features/collection/presentation/widgets/library_trophy_row.dart';
 import 'package:fact_app/features/facts/application/collected_facts_providers.dart';
 import 'package:fact_app/features/facts/application/fact_providers.dart';
+import 'package:fact_app/features/facts/application/saved_facts_providers.dart';
 import 'package:fact_app/features/facts/domain/collected_facts_store.dart';
 import 'package:fact_app/features/facts/domain/entities/fact.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_city.dart';
@@ -51,6 +53,8 @@ void main() {
     WidgetTester tester, {
     List<Fact> facts = const <Fact>[],
     List<int> collected = const <int>[],
+    List<int> saved = const <int>[],
+    ValueChanged<FactId>? onOpenUncollected,
     AppLanguage language = AppLanguage.de,
   }) async {
     tester.view
@@ -68,10 +72,16 @@ void main() {
           collectedFactsStoreProvider.overrideWithValue(
             InMemoryCollectedFactsStore(collected.map(FactId.new).toList()),
           ),
+          savedFactsStoreForAccountProvider.overrideWith(
+            (ref, String? account) =>
+                InMemoryCollectedFactsStore(saved.map(FactId.new).toList()),
+          ),
         ],
         child: MaterialApp(
           theme: FactTheme.light(),
-          home: const Scaffold(body: CollectionPage()),
+          home: Scaffold(
+            body: CollectionPage(onOpenUncollected: onOpenUncollected),
+          ),
         ),
       ),
     );
@@ -111,6 +121,95 @@ void main() {
 
     expect(find.byKey(CollectionPage.loadingKey), findsOneWidget);
     expect(find.byType(LibraryShelfView), findsNothing);
+  });
+
+  group('Gemerkt (P09c)', () {
+    final List<Fact> facts = <Fact>[
+      factWith(id: 1, city: 'München', title: 'Der Löwe'),
+      factWith(id: 2, city: 'München', title: 'Das Tor'),
+      factWith(id: 3, city: 'Rom', title: 'Die Wölfin'),
+    ];
+
+    testWidgets('ohne Gemerktes steht da, wie es geht', (tester) async {
+      await pumpPage(tester, facts: facts);
+      expect(find.byKey(LibrarySavedSection.emptyKey), findsOneWidget);
+    });
+
+    testWidgets('die Reihenfolge ist die des Merkens, Unbekanntes fehlt '
+        'still', (tester) async {
+      await pumpPage(tester, facts: facts, saved: <int>[3, 99, 1]);
+
+      expect(find.byKey(LibrarySavedSection.emptyKey), findsNothing);
+      expect(find.byKey(LibrarySavedSection.rowKey(99)), findsNothing);
+      expect(
+        tester.getTopLeft(find.byKey(LibrarySavedSection.rowKey(3))).dy,
+        lessThan(
+          tester.getTopLeft(find.byKey(LibrarySavedSection.rowKey(1))).dy,
+        ),
+      );
+    });
+
+    testWidgets('auf Englisch heißt die Stadt Munich', (tester) async {
+      await pumpPage(
+        tester,
+        facts: facts,
+        saved: <int>[1],
+        language: AppLanguage.en,
+      );
+      expect(
+        find.descendant(
+          of: find.byKey(LibrarySavedSection.rowKey(1)),
+          matching: find.textContaining('Munich · '),
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('gesammelt öffnet das Buch, zurück geht es in die '
+        'Bibliothek', (tester) async {
+      await pumpPage(
+        tester,
+        facts: facts,
+        saved: <int>[2],
+        collected: <int>[1, 2],
+        onOpenUncollected: (_) => fail('gehört ins Buch'),
+      );
+      await tester.tap(find.byKey(LibrarySavedSection.rowKey(2)));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(LibraryReaderView), findsOneWidget);
+      expect(
+        tester
+            .widget<LibraryReaderView>(find.byType(LibraryReaderView))
+            .page
+            .fact
+            .id,
+        const FactId(2),
+      );
+      tester
+          .widget<LibraryReaderView>(find.byType(LibraryReaderView))
+          .onBack!();
+      await tester.pumpAndSettle();
+      expect(find.byType(LibraryShelfView), findsOneWidget);
+    });
+
+    testWidgets('nicht gesammelt öffnet die Akte über der Karte', (
+      tester,
+    ) async {
+      final List<FactId> opened = <FactId>[];
+      await pumpPage(
+        tester,
+        facts: facts,
+        saved: <int>[2],
+        collected: <int>[1],
+        onOpenUncollected: opened.add,
+      );
+      await tester.tap(find.byKey(LibrarySavedSection.rowKey(2)));
+      await tester.pumpAndSettle();
+
+      expect(opened, const <FactId>[FactId(2)]);
+      expect(find.byType(LibraryReaderView), findsNothing);
+    });
   });
 
   testWidgets('danach stehen Kopfkarte, Regal und Trophäenzeile', (

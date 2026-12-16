@@ -24,7 +24,7 @@ ab, im selben Commit.
 7. Nie committen: `env.json`, Backups, `.deck/`, PDFs, Daten aus dem
    Altbackup jenseits des kleinen Seeds.
 8. Nutzungsgrenze (Janek, 16.12.2026): bei jedem Schleifendurchlauf die
-   Wochennutzung prüfen (`get_usage`, „Weekly · all models“). Ab 80 %
+   Wochennutzung prüfen (`get_usage`, „Weekly · all models“). Ab 75 %
    das laufende Paket committen und pushen, die Schleife anhalten und
    Janek Bescheid geben.
 
@@ -128,7 +128,7 @@ Legende: `[ ]` offen, `[~]` in Arbeit, `[x]` fertig (PR offen oder gemergt),
     und 8 s mit derselben Operationskennung, solange die Messung im Fenster
     liegt. `record_offline_collection` für lokal Gesammeltes folgt mit dem
     Abgleich in P09.
-- [ ] **P09 Merken, Münzen, Fortschritt vom Server.** Aufgeteilt:
+- [x] **P09 Merken, Münzen, Fortschritt vom Server.** Aufgeteilt:
   - [x] P09a Münzen, XP, Level: `features/progression` liest
     `wallet_balance` und `progress_totals`, die Karte zeigt sie statt der
     Platzhalter; nach dem Sammeln gilt der Stand aus `collect_fact`. Level
@@ -138,9 +138,8 @@ Legende: `[ ]` offen, `[~]` in Arbeit, `[x]` fertig (PR offen oder gemergt),
     die lokale Liste, lokal Gesammeltes ohne Server-Eintrag als
     `record_offline_collection` nachtragen (aus P08d). Dabei die lokale
     Liste je Konto trennen (heute ein Schlüssel für das ganze Gerät).
-  - [ ] P09c Merken: `set_saved` und `saved_facts` erst mit dem Knopf. Die
-    App hat noch keinen Merken-Knopf (`fact_page.dart:58`); Daten ohne
-    Oberfläche wären Vorrat (ADR-002).
+  - [x] P09c Merken. Erledigt am 16.12.2026: Knopf in der Akte, „Gemerkt“ im
+    Reisebuch, je Konto, Gast-Liste geht beim Anmelden mit. E-138, Frage J40.
 - [x] **P09d PWA-Delta einreihen (E9).** Die Punkte aus
   `pwa-delta-2026-10.md` stehen unten als P26 bis P44, die Fragen als J3
   bis J7 in `fragen.md`.
@@ -454,13 +453,15 @@ Jagd-Feinschliff und Creator bei ihren Schritten nach v1.
      dazu führt die PWA (`hunt.resumed`). ADR-007 schließt den Plan aus der Nutzlast
      aus, das braucht vorher ein Folge-ADR. Tests: Neustart mitten in der Jagd,
      zwischen letzter Station und Ergebnis, Abmelden, anderes Konto.
-  2. **Weg-Hinweise** nach D17. Aufgedeckte Hinweise müssen einen Neustart
+  2. **Weg-Hinweise** nach D17. Den ersten, kostenlosen gibt es seit P52. Aufgedeckte Hinweise müssen einen Neustart
      überstehen (ADR-007, Janek am 31.08.2026).
-- [ ] **P52 Drei Lesezugriffe nach Empfehlung** (D14, D16, D17, DB und App).
-  `get_my_puzzle_progress()` für das eigene Konto, Sprachen je Rätsel,
-  Kategorienamen in `_i18n` und der erste Weg-Hinweis als `next_hints` in
-  `public.facts`. Nur lesend, keine Tabelle ändert sich. Danach kennt die
-  App gelöste und gesperrte Rätsel auch nach einem Neustart.
+- [x] **P52 Drei Lesezugriffe nach Empfehlung** (D14, D16, D17, DB und App).
+  Erledigt am 16.12.2026, Migration `20261216160000_read_access`: gelöste und
+  gesperrte Rätsel überleben den Neustart, die Jagd lässt sie aus. E-139 bis E-141, D18.
+- [ ] **P53 Akte ohne Netz, Karte zum gemerkten Fakt** (E-141, E-138).
+  Zuerst E-141: eine Akte, deren Fakt schon da ist, öffnet auch ohne Netz.
+  Dann fährt die Karte beim Öffnen eines gemerkten Fakts dorthin
+  (Empfehlung J40). Dazu E-139 prüfen, Listen über 1000 Einträge.
 - [ ] **P22 Daily in der App.** Als Feed nach J5 (Schema plant heute eine
   Geschichte je Tag).
 - [ ] **P23 Medaillen-Vergabe** (DB) und Anzeige. Sieben Medaillen in vier

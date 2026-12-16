@@ -66,8 +66,15 @@ bekommt einmalig 10 Coins.
 - **An der Akte gelöst, dann in der Jagd wieder dran:** die Station zählt als gelöst, die
   Coins von vorher zählen nicht zur Jagd.
 - **Nur ein Weg-Hinweis je Station, kostenlos.** Für die Hinweise zu 20 und 30 Münzen gibt
-  es auf dem Server weder Preis noch Abzug, und die Texte darf die App nicht lesen (D17). Der Satz „Pro Station kannst
-  du Hinweise kaufen“ ist beim Einstellen der Jagd deshalb weg.
+  es auf dem Server weder Preis noch Abzug (D17). Der Satz „Pro Station kannst du
+  Hinweise kaufen“ ist beim Einstellen der Jagd deshalb weg. Den kostenlosen liefert seit
+  P52 der Server, in der Sprache der App oder gar nicht.
+- **Gelöst und gesperrt kommen vom Server** (P52), beim Start, nach dem Anmelden und bei
+  jedem Kontowechsel. Scheitert das, gilt der Stand als unbekannt: alles bleibt spielbar,
+  und beim Start einer Jagd steht ein Satz dazu. Was die App selbst gerade erfahren hat,
+  nimmt eine späte Antwort nicht zurück.
+- **In die Jagd kommt nur, was offen ist und was es in der Sprache der App gibt** (P52).
+  Bleibt nichts übrig, nennt die App den Grund: Stadt, Themen, Sprache oder alles erledigt.
 - **Der Hinweis gilt dem Ort, den man gerade sucht.** So macht es die PWA seit Oktober,
   E-60 ist damit erledigt.
 - **Ohne passende Themen keine Jagd** (P51). Früher fiel die Auswahl still weg. „Geschichte“
@@ -87,6 +94,16 @@ bekommt einmalig 10 Coins.
 | Englisch: Thema, Auswahl-Rätsel, Tipp, Ergebnis | alles englisch, 60 Coins, Konto 190 |
 | Fakt-Text auf Deutsch | linksbündig, keine Lücken |
 
+Am selben Abend mit P52 und P09c:
+
+| Schritt | Ergebnis |
+|---|---|
+| ein Rätsel gelöst, eins gesperrt, App beendet und neu gestartet | „Gelöst!“ in der Liste und am Rätsel, beim zweiten die Sperre mit Uhrzeit |
+| alles gelöst außer an zwei Fakten (Zeilen von Hand angelegt) | Jagd mit genau 2 Stationen und dem Satz dazu |
+| alles gelöst | „Hier ist gerade kein Rätsel für dich offen“, die Auswahl bleibt stehen |
+| als Gast gemerkt, dann angemeldet | Zeile in `app.saved_facts`, nach dem Neustart unter „Gemerkt“ |
+| Merken zurücknehmen ohne Netz | Zeichen springt zurück, Meldung, Zeile unverändert |
+
 Dabei aufgefallen und gleich behoben: in der Jagd stand bei einem vorher gelösten Rätsel
 noch einmal „+10 Coins“, die Rätsel waren ungeordnet, und der Satz vom Hinweiskauf stand
 noch da.
@@ -94,8 +111,8 @@ noch da.
 ## 5. Was fehlt
 
 - **P21b:** eine Jagd überlebt keinen Neustart (E-65), und die Weg-Hinweise zum Kaufen.
-- Nach einem Neustart weiß die App nicht, was schon gelöst oder gesperrt ist (D16). Sie
-  erfährt es erst mit der nächsten Antwort.
+- Nach einem Neustart steht an einem gelösten Rätsel „Gelöst“, aber nicht mehr die
+  Erklärung (E-140, D18).
 - Sammelt jemand den Fakt während der Jagd über die Karte statt am Rätsel, stehen diese
   Coins im Konto, aber nicht in der Summe der Jagd.
 

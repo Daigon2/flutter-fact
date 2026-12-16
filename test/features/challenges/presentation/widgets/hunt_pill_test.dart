@@ -264,6 +264,23 @@ void main() {
       expect(find.textContaining('Coins'), findsNothing);
     });
 
+    testWidgets('der Hinweis steht in der Sprache der App, wenn es ihn dort '
+        'gibt (E-135)', (tester) async {
+      final Fact fact = _fact(1, hints: const <String>['Hinweis 1.1']).copyWith(
+        stationHintByLanguage: const <String, String>{
+          'de': 'Hinweis 1.1',
+          'en': 'Look up.',
+        },
+      );
+      expect(fact.stationHintIn('en'), 'Look up.');
+      expect(fact.stationHintIn('de'), 'Hinweis 1.1');
+      expect(fact.stationHintIn('it'), isNull);
+      expect(
+        _fact(1, hints: const <String>['Nur flach']).stationHintIn('de'),
+        'Nur flach',
+      );
+    });
+
     testWidgets('auf Englisch kein deutscher Hinweis', (tester) async {
       await pumpPill(
         tester,

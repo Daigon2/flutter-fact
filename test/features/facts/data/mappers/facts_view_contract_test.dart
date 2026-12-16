@@ -21,7 +21,6 @@ const Map<String, String> knownAbsent = <String, String>{
   'created_by': 'Autor ist per Spaltenrecht verborgen',
   'created_at': 'die View liefert published_at',
   'hint_media': 'Medien-Finalisierung fehlt im Schema',
-  'next_hints': 'Stationshinweise ohne öffentlichen Lesezugriff (P15)',
   'next_station_hint': 'Stationshinweise ohne öffentlichen Lesezugriff (P15)',
 };
 

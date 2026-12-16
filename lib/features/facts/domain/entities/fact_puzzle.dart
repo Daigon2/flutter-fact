@@ -78,7 +78,18 @@ class FactPuzzle {
     this.id,
     this.versionId,
     this.choiceIds = const <String>[],
+    this.languageCodes,
   });
+
+  /// `languages`, in welchen Sprachen es dieses Rätsel gibt (P52).
+  ///
+  /// `null` heißt: der Server sagt es nicht. Dann gilt es als vorhanden, und die
+  /// Rätsel-Seite klärt es.
+  final List<String>? languageCodes;
+
+  /// Gibt es das Rätsel in [languageCode], soweit bekannt?
+  bool isAvailableIn(String languageCode) =>
+      languageCodes?.contains(languageCode) ?? true;
 
   /// `puzzle_id`, die Kennung des Rätsels über alle Fassungen hinweg.
   ///
@@ -294,7 +305,8 @@ class FactPuzzle {
       other.photoUrl == photoUrl &&
       other.id == id &&
       other.versionId == versionId &&
-      listsEqual(other.choiceIds, choiceIds);
+      listsEqual(other.choiceIds, choiceIds) &&
+      listsEqual(other.languageCodes, languageCodes);
 
   @override
   int get hashCode => Object.hashAll(<Object?>[
@@ -322,6 +334,7 @@ class FactPuzzle {
     id,
     versionId,
     hashList(choiceIds),
+    hashList(languageCodes),
   ]);
 
   @override
