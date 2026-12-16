@@ -79,12 +79,10 @@ Legende: `[ ]` offen, `[~]` in Arbeit, `[x]` fertig (PR offen oder gemergt),
   Katalog, `collect_fact` (Belohnung, Idempotenz, 50 m, 30 m, 30 s, Gast,
   Isolation), Rätsel ohne Lösungen, Sprache, Benutzername, Rangliste,
   Redaktion. 3 Dateien, 38 Zusicherungen, lokal gegen Docker grün.
-- [ ] **P04b Restliche Zusicherungen.** Aus dem Prüfbericht noch offen:
-  `record_offline_collection` vor `collect_fact` (Nr. 10), `set_saved` auf
-  Entwurf und Entwurfsstadt (11), exakte Spaltenliste von `public.facts`
-  (12), `set_account_preferences` (16), Daily ohne Lösung und
-  Doppelabgabe (17, 18), Einreichungen fremder Nutzer (19), Invariante
-  Projektion gleich Journalsumme (22).
+- [x] **P04b Restliche Zusicherungen.** Nr. 10 und 11 in `10_sammeln`, 12 in
+  `00_katalog`, 16 in `92_einstellungen`, 17 und 18 in `93_daily`, 19 in
+  `94_einreichungen`, 22 in `95_bilanz`. 23 absichtlich kaputte Fassungen der
+  Regeln wurden alle rot, am Schema war nichts zu reparieren.
 - [x] **P05 Spaltenvertrag.** (Teil echte View-Fixtures: siehe P05b.) Dart-Test, der die Spalten von `public.facts`
   aus der letzten Migration liest und gegen die Schlüssel des Mappers prüft;
   Fixtures aus echten View-Zeilen statt PWA-Handbau.
