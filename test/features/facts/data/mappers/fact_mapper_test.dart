@@ -63,6 +63,51 @@ void main() {
       expect(fact.content.caption, '[ Glyptothek · Königsplatz ]');
     });
 
+    test('Hinweis, Themenname und Rätselsprachen kommen je Sprache (P52)', () {
+      final result = mapper.mapRecords(<Object?>[
+        factRow(
+          overrides: <String, Object?>{
+            'next_hints': <dynamic>['Schau hoch.'],
+            '_i18n': <String, dynamic>{
+              'de': <String, dynamic>{
+                'titel': 'Die Glyptothek',
+                'kategorie': 'Architektur',
+                'next_hints': <dynamic>['Schau hoch.'],
+              },
+              'en': <String, dynamic>{
+                'titel': 'The Glyptothek',
+                'kategorie': 'Architecture',
+                'next_hints': <dynamic>['Look up.'],
+              },
+              'it': <String, dynamic>{'titel': 'La Gliptoteca'},
+            },
+            'puzzle_fit': <dynamic>[
+              <String, dynamic>{
+                'id': 'a',
+                'question': 'Welche Zahl?',
+                'languages': <dynamic>['de'],
+              },
+              <String, dynamic>{'id': 'b', 'question': 'Welches Tier?'},
+            ],
+          },
+        ),
+      ]);
+
+      expect(result.defects, isEmpty);
+      final fact = result.facts.single;
+      expect(fact.contentFor('en').category, 'Architecture');
+      expect(fact.stationHintIn('en'), 'Look up.');
+      expect(fact.stationHintIn('de'), 'Schau hoch.');
+      expect(fact.stationHintIn('it'), isNull);
+      expect(fact.puzzles[0].isAvailableIn('de'), isTrue);
+      expect(fact.puzzles[0].isAvailableIn('en'), isFalse);
+      expect(
+        fact.puzzles[1].isAvailableIn('en'),
+        isTrue,
+        reason: 'sagt der Server nichts, entscheidet die Rätselseite',
+      );
+    });
+
     test('ein fehlender Kategoriename bleibt leer, die Kennung gilt', () {
       // Bis P48 stand hier „Fun-Fact“, die Vorgabe einer Spalte, die es in
       // `public.facts` nicht mehr gibt.

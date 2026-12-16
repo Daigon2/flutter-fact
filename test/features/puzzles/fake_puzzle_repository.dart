@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:fact_app/features/puzzles/domain/entities/puzzle.dart';
 import 'package:fact_app/features/puzzles/domain/entities/puzzle_answer_result.dart';
 import 'package:fact_app/features/puzzles/domain/entities/puzzle_hint.dart';
+import 'package:fact_app/features/puzzles/domain/entities/puzzle_progress.dart';
 import 'package:fact_app/features/puzzles/domain/repositories/puzzle_repository.dart';
 
 typedef SentAnswer = ({
@@ -32,6 +33,12 @@ class FakePuzzleRepository implements PuzzleRepository {
 
   Future<PuzzleHintPurchase> Function(SentReveal sent)? onReveal;
   final List<SentReveal> reveals = <SentReveal>[];
+
+  Future<List<PuzzleProgress>> Function() onProgress = () async =>
+      const <PuzzleProgress>[];
+
+  @override
+  Future<List<PuzzleProgress>> myProgress() => onProgress();
 
   @override
   Future<List<Puzzle>> puzzlesOfFact(int factId, String languageCode) async {

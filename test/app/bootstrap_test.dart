@@ -30,6 +30,7 @@ import 'package:fact_app/features/discovery/domain/map_orientation.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/user_location_providers.dart';
 import 'package:fact_app/features/facts/application/collected_facts_providers.dart';
 import 'package:fact_app/features/facts/application/fact_providers.dart';
+import 'package:fact_app/features/facts/application/saved_facts_providers.dart';
 import 'package:fact_app/features/facts/data/key_value_collected_facts_store.dart';
 import 'package:fact_app/features/facts/domain/collected_facts_store.dart';
 import 'package:fact_app/features/facts/domain/repositories/fact_repository.dart';
@@ -737,6 +738,31 @@ void main() {
       expect(
         container.read(collectedFactsStoreProvider).readCollectedFacts(),
         const <FactId>[FactId(7), FactId(3)],
+      );
+    });
+
+    test('die Merkliste liegt je Konto im übergebenen Speicher (P09c)', () {
+      const String base = KeyValueCollectedFactsStore.savedStorageKey;
+      final container = ProviderContainer(
+        overrides: _scope(
+          preferences: InMemoryKeyValueStore(<String, Object>{
+            base: '[7,3]',
+            KeyValueCollectedFactsStore.storageKeyFor('u-1', baseKey: base):
+                '[5]',
+          }),
+        ).overrides,
+      );
+      addTearDown(container.dispose);
+
+      List<FactId> read(String? account) => container
+          .read(savedFactsStoreForAccountProvider(account))
+          .readCollectedFacts();
+      expect(read(null), const <FactId>[FactId(7), FactId(3)]);
+      expect(read('u-1'), const <FactId>[FactId(5)]);
+      expect(
+        () => container.read(savedFactsRepositoryProvider),
+        throwsA(anything),
+        reason: 'hängt am echten Supabase-Client, den der Test nicht startet',
       );
     });
 

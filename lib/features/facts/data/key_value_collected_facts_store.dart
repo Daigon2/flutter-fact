@@ -41,6 +41,7 @@ final class KeyValueCollectedFactsStore implements CollectedFactsStore {
     this._store, {
     this._sink = const SilentDiagnosticSink(),
     this._account,
+    this._baseKey = storageKey,
   });
 
   /// Schlüssel im Gerätespeicher für Gäste, wie in der Quelle.
@@ -48,8 +49,11 @@ final class KeyValueCollectedFactsStore implements CollectedFactsStore {
 
   /// Schlüssel für [account]. Ohne Trennung sähe ein zweites Konto auf
   /// demselben Gerät die Sammlung des ersten (`security.md`, Kontowechsel).
-  static String storageKeyFor(String? account) =>
-      account == null ? storageKey : '$storageKey.$account';
+  static String storageKeyFor(String? account, {String baseKey = storageKey}) =>
+      account == null ? baseKey : '$baseKey.$account';
+
+  /// Die Merkliste (P09c), für Gäste unter dem Schlüssel der PWA.
+  static const String savedStorageKey = 'fact_saved';
 
   /// Name des Ereignisses, mit dem verworfene Einträge gemeldet werden.
   ///
@@ -63,8 +67,9 @@ final class KeyValueCollectedFactsStore implements CollectedFactsStore {
   final KeyValueStore _store;
   final DiagnosticSink _sink;
   final String? _account;
+  final String _baseKey;
 
-  String get _key => storageKeyFor(_account);
+  String get _key => storageKeyFor(_account, baseKey: _baseKey);
 
   /// Die gespeicherte Sammlung, in der Reihenfolge des Einsammelns.
   ///

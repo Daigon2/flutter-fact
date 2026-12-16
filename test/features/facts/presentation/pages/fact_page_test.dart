@@ -10,9 +10,11 @@ import 'package:fact_app/features/facts/application/collected_facts_providers.da
 import 'package:fact_app/features/facts/application/fact_category.dart';
 import 'package:fact_app/features/facts/application/fact_providers.dart';
 import 'package:fact_app/features/facts/application/fact_speech_providers.dart';
+import 'package:fact_app/features/facts/application/saved_facts_providers.dart';
 import 'package:fact_app/features/facts/domain/collected_facts_store.dart';
 import 'package:fact_app/features/facts/domain/entities/fact.dart';
 import 'package:fact_app/features/facts/domain/entities/fact_media.dart';
+import 'package:fact_app/features/facts/domain/failures/save_fact_failure.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_coordinates.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_id.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_text.dart';
@@ -32,6 +34,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../support/app_fonts.dart';
+import '../../fake_saved_facts_repository.dart';
 
 /// Die Fakt-Akte, `02_Frontend/app/screen-fact.jsx`.
 ///
@@ -147,6 +150,8 @@ void main() {
     VoidCallback? onCollect,
     FactCollectReward reward = testReward,
     Widget? puzzles,
+    // Gesetzt heißt: angemeldet, und dieser Server antwortet.
+    FakeSavedFactsRepository? savedOnServer,
   }) async {
     useSurface(tester, size: size);
     final GoRouter router = GoRouter(
@@ -197,6 +202,10 @@ void main() {
           // sagt nichts. Für den Knopf reicht das nicht: geprüft wird, dass
           // er den Befehl **abgibt**.
           if (speech != null) speechServiceProvider.overrideWithValue(speech),
+          if (savedOnServer != null) ...[
+            savedFactsRepositoryProvider.overrideWithValue(savedOnServer),
+            collectedFactsAccountProvider.overrideWithValue('anna'),
+          ],
           audioModeStoreProvider.overrideWithValue(
             InMemoryAudioModeStore(enabled: audioMode),
           ),
@@ -261,6 +270,91 @@ void main() {
     visit(tester.renderObject(find.byType(FactPage)));
     return found;
   }
+
+  group('Merken (P09c)', () {
+    Finder labelled(String key, [AppLanguage language = AppLanguage.de]) =>
+        find.bySemanticsLabel(stringsOf(language).text(key));
+
+    testWidgets('als Gast: Zeichen, Satz und wieder zurück', (tester) async {
+      final SemanticsHandle semantics = tester.ensureSemantics();
+      await pumpFact(tester, fact: factFixture());
+      expect(labelled('fact.saveAria'), findsOneWidget);
+
+      await tester.tap(find.byKey(FactPage.saveButtonKey));
+      await tester.pump();
+      expect(labelled('fact.unsaveAria'), findsOneWidget);
+      expect(
+        find.text(stringsOf().text('fact.savedToBookmarks')),
+        findsOneWidget,
+      );
+
+      await tester.pump(FactPage.noticeDuration);
+      expect(find.byKey(FactPage.noticeKey), findsNothing);
+
+      await tester.tap(find.byKey(FactPage.saveButtonKey));
+      await tester.pump();
+      expect(labelled('fact.saveAria'), findsOneWidget);
+      expect(
+        find.text(stringsOf().text('fact.removedFromBookmarks')),
+        findsOneWidget,
+      );
+      await tester.pump(FactPage.noticeDuration);
+      semantics.dispose();
+    });
+
+    testWidgets('mit Konto: der Satz kommt erst mit der Bestätigung', (
+      tester,
+    ) async {
+      final SemanticsHandle semantics = tester.ensureSemantics();
+      final Completer<void> answer = Completer<void>();
+      final FakeSavedFactsRepository server = FakeSavedFactsRepository()
+        ..onSet = (_) => answer.future;
+      await pumpFact(tester, fact: factFixture(), savedOnServer: server);
+
+      await tester.tap(find.byKey(FactPage.saveButtonKey));
+      await tester.pump();
+      expect(labelled('fact.unsaveAria'), findsOneWidget);
+      expect(find.byKey(FactPage.noticeKey), findsNothing);
+
+      answer.complete();
+      await tester.pump();
+      await tester.pump();
+      expect(
+        find.text(stringsOf().text('fact.savedToBookmarks')),
+        findsOneWidget,
+      );
+      await tester.pump(FactPage.noticeDuration);
+      semantics.dispose();
+    });
+
+    testWidgets('scheitert es, springt das Zeichen zurück und sagt warum', (
+      tester,
+    ) async {
+      final SemanticsHandle semantics = tester.ensureSemantics();
+      for (final (SaveFactFailure failure, String text)
+          in <(SaveFactFailure, String)>[
+            (const SaveFactUnavailable(code: 'x'), 'fact.saveFailed'),
+            (const SaveFactGone(code: 'x'), 'fact.saveGone'),
+          ]) {
+        await tester.pumpWidget(const SizedBox());
+        await pumpFact(
+          tester,
+          fact: factFixture(),
+          language: AppLanguage.en,
+          savedOnServer: FakeSavedFactsRepository()
+            ..onSet = (_) async => throw failure,
+        );
+        await tester.tap(find.byKey(FactPage.saveButtonKey));
+        await tester.pump();
+        await tester.pump();
+
+        expect(labelled('fact.saveAria', AppLanguage.en), findsOneWidget);
+        expect(find.text(stringsOf(AppLanguage.en).text(text)), findsOneWidget);
+        await tester.pump(FactPage.noticeDuration);
+      }
+      semantics.dispose();
+    });
+  });
 
   group('Der Lesekern steht', () {
     testWidgets('Titel, Kategorie, Ort und Fakttext erscheinen', (
@@ -1337,7 +1431,7 @@ void main() {
   });
 
   group('Was hier nicht steht', () {
-    testWidgets('keine Kommentare, kein Teilen, kein Merken', (tester) async {
+    testWidgets('keine Kommentare, kein Teilen', (tester) async {
       // **Das Sammeln ist mit P38 aus diesem Test herausgefallen**, wie am
       // 02.09.2026 schon das Vorlesen. Seine Zusicherungen stehen in der
       // Gruppe „Ehrliche Münzanzeige". Teilen braucht App-Links und bleibt
@@ -2513,7 +2607,10 @@ void main() {
       expect(safeTop, greaterThan(0), reason: 'sonst prüft der Test nichts');
       expect(back.top, closeTo(safeTop + FactPage.navigationRowTop, 0.01));
       expect(back.left, closeTo(FactPage.navigationRowInset, 0.01));
-      expect(back.size, const Size(40, 40));
+      expect(back.size, const Size(44, 44));
+      final Rect save = tester.getRect(find.byKey(FactPage.saveButtonKey));
+      expect(save.size, back.size);
+      expect(save.top, back.top);
     });
   });
 

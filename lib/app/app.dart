@@ -11,7 +11,9 @@ import 'package:fact_app/core/anchors/anchor_scope.dart';
 import 'package:fact_app/core/lifecycle/app_foreground.dart';
 import 'package:fact_app/features/collection/application/collection_sync.dart';
 import 'package:fact_app/features/discovery/presentation/discovery_anchors.dart';
+import 'package:fact_app/features/facts/application/saved_facts_providers.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/home_city_claim_provider.dart';
+import 'package:fact_app/features/puzzles/application/puzzle_progress_providers.dart';
 import 'package:fact_app/features/settings/application/text_size_providers.dart';
 import 'package:fact_app/features/settings/domain/text_size.dart';
 import 'package:flutter/material.dart';
@@ -44,6 +46,11 @@ class FactApp extends ConsumerWidget {
     // damit sein Ende die App nicht neu baut. Er läuft beim Anmelden und bei
     // jedem Kontowechsel; ein Fehler wiederholt sich von selbst.
     ref.listen<AsyncValue<void>>(collectionSyncProvider, (_, _) {});
+
+    // P52: was dieses Konto schon gelöst hat, ebenso.
+    ref.listen<AsyncValue<void>>(puzzleProgressSyncProvider, (_, _) {});
+    // P09c: die Merkliste.
+    ref.listen<AsyncValue<void>>(savedFactsSyncProvider, (_, _) {});
 
     // P40: löscht die Daten eines Kontos am Gerät, sobald es nicht mehr
     // angemeldet ist.

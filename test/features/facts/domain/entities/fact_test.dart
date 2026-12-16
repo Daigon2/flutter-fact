@@ -284,6 +284,7 @@ void main() {
         createdAtUtc: DateTime.utc(2026),
         media: const FactMedia(imageUrl: 'https://a.test/b.jpg'),
         stationHints: const <String>['a'],
+        stationHintByLanguage: const <String, String>{'en': 'a'},
         nextStationHint: 'weiter',
         puzzles: const <FactPuzzle>[FactPuzzle(question: 'q')],
       );
@@ -314,13 +315,16 @@ void main() {
           media: const FactMedia(imageUrl: 'https://c.test/d.jpg'),
         ),
         'stationHints': base.copyWith(stationHints: const <String>['b']),
+        'stationHintByLanguage': base.copyWith(
+          stationHintByLanguage: const <String, String>{'en': 'b'},
+        ),
         'nextStationHint': base.copyWith(nextStationHint: 'anders'),
         'puzzles': base.copyWith(
           puzzles: const <FactPuzzle>[FactPuzzle(question: 'anders')],
         ),
       };
 
-      expect(variants, hasLength(21));
+      expect(variants, hasLength(22));
       variants.forEach((field, variant) {
         expect(
           variant,

@@ -10,6 +10,7 @@ import 'package:fact_app/features/collection/application/library_reader.dart';
 import 'package:fact_app/features/collection/application/library_shelf.dart';
 import 'package:fact_app/features/facts/application/collected_facts_providers.dart';
 import 'package:fact_app/features/facts/application/fact_providers.dart';
+import 'package:fact_app/features/facts/application/saved_facts_providers.dart';
 import 'package:fact_app/features/facts/domain/entities/fact.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_id.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -82,6 +83,24 @@ final Provider<List<int>> avatarPatchColorsProvider = Provider<List<int>>(
     ref.watch(libraryShelfProvider).value ?? const <LibraryVolume>[],
   ),
 );
+
+/// Die gemerkten Fakten, das Älteste zuerst (P09c).
+///
+/// `null`, wenn etwas gemerkt ist, die Fakten dazu aber nicht geladen sind.
+final librarySavedFactsProvider = Provider.autoDispose<List<Fact>?>((ref) {
+  final List<FactId> saved = ref.watch(savedFactsProvider);
+  if (saved.isEmpty) {
+    return const <Fact>[];
+  }
+  final List<Fact>? facts = ref.watch(allFactsProvider).value;
+  if (facts == null) {
+    return null;
+  }
+  final Map<FactId, Fact> byId = <FactId, Fact>{
+    for (final Fact fact in facts) fact.id: fact,
+  };
+  return <Fact>[for (final FactId id in saved) ?byId[id]];
+});
 
 /// Wie viele Fakten insgesamt gesammelt sind.
 ///

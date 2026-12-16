@@ -55,6 +55,7 @@ class Fact {
     this.createdAtUtc,
     this.media,
     this.stationHints = const <String>[],
+    this.stationHintByLanguage = const <String, String>{},
     this.nextStationHint,
     this.puzzles = const <FactPuzzle>[],
   });
@@ -165,6 +166,18 @@ class Fact {
   /// Ersatz für `next_station_hint`. Das ist falsch, es sind zwei Spalten mit
   /// zwei Bedeutungen, und beide existieren.
   final List<String> stationHints;
+
+  /// `_i18n.<Sprache>.next_hints`, der erste Hinweis je Sprache (P52).
+  final Map<String, String> stationHintByLanguage;
+
+  /// Der erste Hinweis auf den Ort in [languageCode], sonst `null`.
+  ///
+  /// Ohne Rückfall auf eine andere Sprache. [stationHints] ist wie jede flache
+  /// Spalte deutsch und zählt deshalb nur für Deutsch.
+  String? stationHintIn(String languageCode) {
+    final String? own = stationHintByLanguage[languageCode];
+    return own ?? (languageCode == 'de' ? stationHints.firstOrNull : null);
+  }
 
   /// `next_station_hint`, ein Satz Vorfreude auf die **nächste** Station.
   final String? nextStationHint;
@@ -279,6 +292,7 @@ class Fact {
     DateTime? createdAtUtc,
     FactMedia? media,
     List<String>? stationHints,
+    Map<String, String>? stationHintByLanguage,
     String? nextStationHint,
     List<FactPuzzle>? puzzles,
   }) {
@@ -302,6 +316,8 @@ class Fact {
       createdAtUtc: createdAtUtc ?? this.createdAtUtc,
       media: media ?? this.media,
       stationHints: stationHints ?? this.stationHints,
+      stationHintByLanguage:
+          stationHintByLanguage ?? this.stationHintByLanguage,
       nextStationHint: nextStationHint ?? this.nextStationHint,
       puzzles: puzzles ?? this.puzzles,
     );
@@ -329,6 +345,7 @@ class Fact {
       other.createdAtUtc == createdAtUtc &&
       other.media == media &&
       listsEqual(other.stationHints, stationHints) &&
+      mapsEqual(other.stationHintByLanguage, stationHintByLanguage) &&
       other.nextStationHint == nextStationHint &&
       listsEqual(other.puzzles, puzzles);
 
@@ -353,6 +370,7 @@ class Fact {
     createdAtUtc,
     media,
     hashList(stationHints),
+    hashMap(stationHintByLanguage),
     nextStationHint,
     hashList(puzzles),
   ]);

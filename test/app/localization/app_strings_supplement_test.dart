@@ -170,6 +170,14 @@ void main() {
         'challenge.setup.topicsClear',
         // Kein Fakt zu den gewählten Themen (P51).
         'challenge.genre.noMatch',
+        // Nichts Offenes oder nichts in der Sprache, Stand unbekannt (P52).
+        'hunt.gen.noneInLanguage',
+        'hunt.gen.allDone',
+        'hunt.gen.progressUnknown',
+        // Merken hat nicht geklappt (P09c). Die PWA schweigt dann.
+        'fact.saveFailed',
+        'fact.unsaveFailed',
+        'fact.saveGone',
         'challenge.setup.startCta',
         'challenge.hotspot.here',
         'challenge.hotspot.densityLocalHigh',

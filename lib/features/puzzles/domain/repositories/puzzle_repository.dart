@@ -1,6 +1,7 @@
 import 'package:fact_app/features/puzzles/domain/entities/puzzle.dart';
 import 'package:fact_app/features/puzzles/domain/entities/puzzle_answer_result.dart';
 import 'package:fact_app/features/puzzles/domain/entities/puzzle_hint.dart';
+import 'package:fact_app/features/puzzles/domain/entities/puzzle_progress.dart';
 import 'package:fact_app/features/puzzles/domain/failures/puzzle_failure.dart';
 
 /// Der Weg zu den Rätseln auf dem Server.
@@ -9,6 +10,10 @@ import 'package:fact_app/features/puzzles/domain/failures/puzzle_failure.dart';
 abstract interface class PuzzleRepository {
   /// Die Rätsel eines Fakts in [languageCode], leer, wenn es dort keine gibt.
   Future<List<Puzzle>> puzzlesOfFact(int factId, String languageCode);
+
+  /// Was das angemeldete Konto schon gelöst hat und was gesperrt ist. Rätsel
+  /// ohne Versuch fehlen.
+  Future<List<PuzzleProgress>> myProgress();
 
   /// Lässt [answer] auswerten.
   ///
@@ -52,6 +57,9 @@ class _UnavailablePuzzleRepository implements PuzzleRepository {
   @override
   Future<List<Puzzle>> puzzlesOfFact(int factId, String languageCode) async =>
       throw _failure;
+
+  @override
+  Future<List<PuzzleProgress>> myProgress() async => throw _failure;
 
   @override
   Future<PuzzleAnswerResult> submitAnswer({

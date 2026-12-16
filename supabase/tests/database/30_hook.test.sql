@@ -101,8 +101,8 @@ select results_eq(
             ('category_id'), ('genre'), ('zone'), ('lat'), ('lng'), ('quality_score'),
             ('hero'), ('is_user_created'), ('is_approved'), ('version'), ('published_at'),
             ('content_language'), ('is_language_fallback'), ('_i18n'), ('puzzle_fit'),
-            ('hook') $$,
-  'public.facts: 28 alte Spalten in alter Reihenfolge, hook als 29.'
+            ('hook'), ('next_hints') $$,
+  'public.facts: 28 alte Spalten in alter Reihenfolge, hook als 29., next_hints als 30. (P52)'
 );
 select ok(
   (select coalesce('security_invoker=true' = any(c.reloptions), false)

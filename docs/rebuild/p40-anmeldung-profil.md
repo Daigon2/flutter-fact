@@ -169,6 +169,8 @@ Liste, mit Fundstelle:
 | `fact_collected.<Konto>` | `key_value_collected_facts_store.dart:47`, `:51-52` | ja | Liste des Kontos; der Server hat sie. Gelöscht wird nur, was der Server bestätigt hat (`confirmedCollectionProvider`); der Rest bleibt für das nächste Anmelden liegen. Abweichung von der PWA, die solche Funde verliert. |
 | `fact_active_challenge` | `key_value_active_hunt_store.dart:49` | ja | PWA `active_challenge` |
 | `fact_has_launched` | `key_value_first_launch_store.dart:20` | ja, nur beim Abmelden über den Knopf | `app:1013`; danach Startbildschirm |
+| `fact_saved.<Konto>` | `key_value_collected_facts_store.dart`, `savedStorageKey` | ja | Merkliste des Kontos (P09c). Am Gerät liegt nur, was der Server bestätigt hat, deshalb geht nichts verloren |
+| `fact_saved` (Gast) | ebenso | nein | gehört dem Gast; der Abgleich leert sie beim Anmelden |
 | `fact_collected` (Gast) | `key_value_collected_facts_store.dart:47` | nein | gehört dem Gast, nicht dem Konto; der Abgleich leert sie beim Anmelden |
 | `fact_tour_shown`, `fact_device_seen`, `fact_first_launch_at` | `key_value_tour_store.dart:21`, `:27`, `:30` | nein | Gerät (`app:85`) |
 | `fact_audio_mode` | `key_value_audio_mode_store.dart:22` | nein | Audio-Einstellung (`st:98`) |

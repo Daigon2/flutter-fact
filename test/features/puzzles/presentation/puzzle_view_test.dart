@@ -8,11 +8,13 @@ import 'package:fact_app/app/theme/fact_theme.dart';
 import 'package:fact_app/features/progression/application/progress_providers.dart';
 import 'package:fact_app/features/progression/domain/entities/progress_snapshot.dart';
 import 'package:fact_app/features/progression/domain/repositories/progress_repository.dart';
+import 'package:fact_app/features/puzzles/application/puzzle_progress_providers.dart';
 import 'package:fact_app/features/puzzles/application/puzzle_providers.dart';
 import 'package:fact_app/features/puzzles/application/puzzle_session.dart';
 import 'package:fact_app/features/puzzles/domain/entities/puzzle.dart';
 import 'package:fact_app/features/puzzles/domain/entities/puzzle_answer_result.dart';
 import 'package:fact_app/features/puzzles/domain/entities/puzzle_hint.dart';
+import 'package:fact_app/features/puzzles/domain/entities/puzzle_progress.dart';
 import 'package:fact_app/features/puzzles/domain/failures/puzzle_failure.dart';
 import 'package:fact_app/features/puzzles/presentation/puzzle_sheet.dart';
 import 'package:fact_app/features/puzzles/presentation/puzzle_view.dart';
@@ -157,6 +159,29 @@ void main() {
         findsOneWidget,
       );
       expect(find.textContaining('+'), findsNothing);
+    });
+
+    testWidgets('früher gelöst: steht sofort da, ohne Eingabe und ohne '
+        'Coins (E-134)', (tester) async {
+      await pumpView(tester);
+      expect(find.byKey(PuzzleView.submitKey), findsOneWidget);
+
+      container.read(puzzleProgressProvider('anna').notifier).complete(
+        const <PuzzleProgress>[PuzzleProgress(puzzleId: 'p1', isSolved: true)],
+      );
+      await tester.pump();
+
+      expect(
+        find.textContaining(strings.text('puzzle.solved')),
+        findsOneWidget,
+      );
+      expect(
+        find.textContaining(strings.text('puzzle.alreadySolved')),
+        findsOneWidget,
+      );
+      expect(find.textContaining('+'), findsNothing);
+      expect(find.byKey(PuzzleView.submitKey), findsNothing);
+      expect(find.text('Ausgang: gelöst'), findsOneWidget);
     });
 
     testWidgets('falsch mit Rest: noch einmal, die Eingabe bleibt', (

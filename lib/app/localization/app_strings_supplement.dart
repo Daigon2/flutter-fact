@@ -274,6 +274,23 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'challenge.setup.topicsClear': 'Alle',
 
     // Kein Fakt passt zu den gewählten Themen (P51). Eigener Wortlaut.
+    // Merken (P09c), wenn der Server nicht mitmacht.
+    'fact.saveFailed':
+        'Das Merken hat nicht geklappt. Prüf deine Verbindung und versuch es '
+        'noch einmal.',
+    'fact.unsaveFailed':
+        'Der Fakt ist noch gemerkt. Prüf deine Verbindung und versuch es noch '
+        'einmal.',
+    'fact.saveGone': 'Diesen Fakt gibt es nicht mehr.',
+    // Warum es gerade keine Jagd gibt oder nur eine mit Vorbehalt (P52).
+    'hunt.gen.noneInLanguage':
+        'Auf Deutsch gibt es hier noch keine passenden Rätsel.',
+    'hunt.gen.allDone':
+        'Hier ist gerade kein Rätsel für dich offen. Du hast sie gelöst oder '
+        'musst bis morgen warten.',
+    'hunt.gen.progressUnknown':
+        'Wir konnten nicht nachsehen, was du schon gelöst hast. Vielleicht '
+        'kommt dir etwas bekannt vor.',
     'challenge.genre.noMatch':
         'Zu deinen Themen gibt es hier noch keine Rätsel. Wähl andere Themen '
         'oder lass die Auswahl leer.',
@@ -533,6 +550,19 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'challenge.setup.stopsSuffix': 'stops',
     'challenge.setup.topicsLabel': 'Topics (optional)',
     'challenge.setup.topicsClear': 'All',
+    'fact.saveFailed':
+        'Saving didn’t work. Check your connection and try again.',
+    'fact.unsaveFailed':
+        'This fact is still saved. Check your connection and try again.',
+    'fact.saveGone': 'This fact no longer exists.',
+    'hunt.gen.noneInLanguage':
+        'There are no matching riddles in English here yet.',
+    'hunt.gen.allDone':
+        'No riddle here is open for you right now. You’ve solved them or have '
+        'to wait until tomorrow.',
+    'hunt.gen.progressUnknown':
+        'We couldn’t check which riddles you’ve already solved. Some may look '
+        'familiar.',
     'challenge.genre.noMatch':
         'There are no riddles for your topics here yet. Pick other topics or '
         'leave the selection empty.',

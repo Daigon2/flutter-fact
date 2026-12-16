@@ -217,6 +217,7 @@ class FactMapper {
       createdAtUtc: reader.optionalUtcTimestamp('created_at'),
       media: _readMedia(reader),
       stationHints: reader.stringList('next_hints'),
+      stationHintByLanguage: _readStationHints(reader),
       nextStationHint: reader.optionalString('next_station_hint'),
       puzzles: puzzles,
     );
@@ -392,6 +393,22 @@ class FactMapper {
       }
     }
     return Map<String, FactText>.unmodifiable(translations);
+  }
+
+  /// `_i18n.<Sprache>.next_hints`. Eine kaputte `_i18n` meldet schon
+  /// [_readTranslations].
+  static Map<String, String> _readStationHints(RawRecordReader reader) {
+    final Object? raw = reader.rawValue('_i18n');
+    if (raw is! Map<Object?, Object?>) {
+      return const <String, String>{};
+    }
+    return Map<String, String>.unmodifiable(<String, String>{
+      for (final MapEntry<Object?, Object?>(:key, :value) in raw.entries)
+        if (key is String && value is Map<Object?, Object?>)
+          if (RawRecordReader(value).stringList('next_hints').firstOrNull
+              case final String hint)
+            key.trim(): hint,
+    });
   }
 
   /// `puzzle_fit`.

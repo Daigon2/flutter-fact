@@ -187,7 +187,7 @@ class _Answering extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
           _Solved(
-            result: session.result!,
+            result: session.wasSolvedBefore ? null : session.result,
             isEarlier:
                 view.coinsSince != null &&
                 (session.resultAt?.isBefore(view.coinsSince!) ?? false),
@@ -280,26 +280,30 @@ class _Answering extends ConsumerWidget {
 class _Solved extends ConsumerWidget {
   const _Solved({required this.result, required this.isEarlier});
 
-  final PuzzleAnswerResult result;
+  /// `null`, wenn die Lösung von früher ist und nur der Server sie kennt.
+  final PuzzleAnswerResult? result;
   final bool isEarlier;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final AppStrings strings = ref.watch(appStringsProvider);
     final FactColors colors = context.factColors;
+    final PuzzleAnswerResult? result = this.result;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         _Message(
           text: <String>[
-            strings.text('puzzle.resultRight'),
-            if (result.creditedCoins > 0 && !isEarlier)
+            strings.text(
+              result == null ? 'puzzle.solved' : 'puzzle.resultRight',
+            ),
+            if (result != null && result.creditedCoins > 0 && !isEarlier)
               strings.plural('hunt.coinsPlus', result.creditedCoins)
-            else if (result.alreadySolved || isEarlier)
+            else if (result == null || result.alreadySolved || isEarlier)
               strings.text('puzzle.alreadySolved'),
           ].join('\n'),
         ),
-        if (result.explanation case final String explanation)
+        if (result?.explanation case final String explanation)
           Padding(
             padding: const EdgeInsets.only(bottom: 20),
             child: Text(

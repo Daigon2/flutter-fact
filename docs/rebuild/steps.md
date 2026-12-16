@@ -55,7 +55,7 @@ Pakete P06 bis P11.
 | 20 | Sammel-Erlebnis | **lokal fertig, Server fehlt** | `collect_fact`, offline `record_offline_collection` (P07, P08) | heute `facts` (`collected_facts_store.dart`), Ziel `collection` |
 | 21 | Fakt-Akte | fertig | `public.facts` | `facts` |
 | 22 | Sammel-Enthüllung | **lokal fertig, Server fehlt** | `collect_fact`, `record_offline_collection`; Belohnung aus der Server-Antwort (P08) | heute `facts`, Ziel `collection` |
-| 23 | Akte-Interaktion | gesperrt `[!]`; Zitat-Tipp fertig, Kommentare **nach v1** | `set_saved`, `public.saved_facts` (P09); Kommentare: keine (nach v1) | `facts` |
+| 23 | Akte-Interaktion | gesperrt `[!]`; Zitat-Tipp und Merken fertig (P09c), Kommentare **nach v1** | `set_saved`, `public.saved_facts` (P09); Kommentare: keine (nach v1) | `facts` |
 | 24 | Damals/Heute | offen | keine im Schema; Daten kuratiert aus `damals-heute.jsx` | `facts` |
 | 25 | Audio-Dienst | fertig | keine | `lib/services/speech` |
 | 26 | Karten-Audio-Kopplung | fertig | keine | `discovery`, `lib/services/audio` |
@@ -63,7 +63,7 @@ Pakete P06 bis P11.
 | 28 | Alle Rätseltypen | fertig (P21); Foto-Rätsel nicht in v1 | `submit_puzzle_answer` (P13), seit P21 angebunden | `puzzles` |
 | 29 | Hinweis im Rätsel | fertig (P21) | `get_puzzle_hints`, `buy_puzzle_hint` (P15) | `puzzles` |
 | 30 | Auflösungs-Bildschirm | fertig (P21) | `submit_puzzle_answer` liefert Erklärung und Coins | `puzzles` |
-| 31 | Hinweis-Ökonomie | fertig für Rätsel-Tipps (P21); Weg-Hinweise P21b | `get_puzzle_hints`, `buy_puzzle_hint`; für Weg-Hinweise fehlt der Server (D17) | `challenges`, `progression` |
+| 31 | Hinweis-Ökonomie | fertig für Rätsel-Tipps (P21) und den ersten Weg-Hinweis (P52); gekaufte Weg-Hinweise P21b | `get_puzzle_hints`, `buy_puzzle_hint`; `facts.next_hints`; für weitere Weg-Hinweise fehlt der Server (D17) | `challenges`, `progression` |
 | 32 | Punkte gegen Münzen | gesperrt `[!]` (E-19) | `buy_puzzle_hint` (P15); Betrag bestimmt nie der Client | `progression` |
 | 33 | Assistent | fertig | keine | `challenges` |
 | 34 | Solo-Setup | fertig | keine | `challenges` |

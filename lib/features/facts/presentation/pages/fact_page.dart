@@ -13,8 +13,10 @@ import 'package:fact_app/features/facts/application/collected_facts_providers.da
 import 'package:fact_app/features/facts/application/fact_category.dart';
 import 'package:fact_app/features/facts/application/fact_providers.dart';
 import 'package:fact_app/features/facts/application/fact_speech_providers.dart';
+import 'package:fact_app/features/facts/application/saved_facts_providers.dart';
 import 'package:fact_app/features/facts/domain/entities/fact.dart';
 import 'package:fact_app/features/facts/domain/entities/fact_media.dart';
+import 'package:fact_app/features/facts/domain/failures/save_fact_failure.dart';
 import 'package:fact_app/features/facts/domain/spoken_fact_text.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_coordinates.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_id.dart';
@@ -55,8 +57,7 @@ import 'package:go_router/go_router.dart';
 ///   Datenvertrag, keine Entscheidung.
 /// * **Damals/Heute** (`:701-715`). Schritt 24, braucht die
 ///   Kamera-Berechtigung (E-20).
-/// * **Merken und Teilen** (`:302-326`). Teilen braucht App-Links und ist
-///   eine eigene Frage.
+/// * **Teilen** (`:302-326`). Braucht App-Links und ist eine eigene Frage.
 /// * **Das Reveal nach dem Sammeln in der Akte** (`:764-871`). Heute führt
 ///   jeder Weg hierher über den Münzflug der Karte; wer in der Akte sammelt,
 ///   sieht das Banner.
@@ -151,14 +152,14 @@ class FactPage extends ConsumerStatefulWidget {
   /// `left: 16` und `right: 16` der Navigationszeile, `:302`.
   static const double navigationRowInset = 16;
 
-  /// `width/height: 40` des Zurück-Knopfes, `:304`.
-  static const double backButtonSize = 40;
+  /// `width/height: 44` beider Knöpfe, `screen-fact.jsx:439` am Stand `e24d67d`.
+  static const double backButtonSize = 44;
 
-  /// `borderRadius: 13` des Zurück-Knopfes, `:304`.
+  /// `borderRadius: 13` beider Knöpfe, ebenda.
   static const double backButtonRadius = 13;
 
-  /// `width/height: 20` des Chevrons, `:309`.
-  static const double chevronSize = 20;
+  /// `width/height: 22` des Chevrons, ebenda `:444`.
+  static const double chevronSize = 22;
 
   /// `height: 96` der Verdunkelung am oberen Hero-Rand, `:280`.
   static const double heroTopDimHeight = 96;
@@ -192,6 +193,15 @@ class FactPage extends ConsumerStatefulWidget {
   /// Der Zurück-Knopf.
   @visibleForTesting
   static const Key backButtonKey = Key('fact-back');
+
+  /// Der Knopf zum Merken, für Tests (P09c).
+  static const Key saveButtonKey = Key('fact-save');
+
+  /// Die kurze Rückmeldung nach dem Merken, für Tests.
+  static const Key noticeKey = Key('fact-notice');
+
+  /// So lange steht sie da, `screen-fact.jsx` am Stand `e24d67d`.
+  static const Duration noticeDuration = Duration(milliseconds: 2600);
 
   /// Die Hero-Fläche.
   @visibleForTesting
@@ -288,6 +298,13 @@ class _FactPageState extends ConsumerState<FactPage> {
 
   final GlobalKey _sourcesAnchor = GlobalKey();
 
+  /// Die Rückmeldung zum Merken, solange sie sichtbar ist.
+  String? _notice;
+  Timer? _noticeTimer;
+
+  /// Zählt die Tipps auf „Merken“. Nur der letzte meldet sich zurück.
+  int _saveTaps = 0;
+
   /// Für welchen Fakt und welche Sprache schon von selbst vorgelesen wurde.
   ///
   /// Das Gegenstück zur Abhängigkeitsliste `[fact && fact.id, lang]` der
@@ -354,12 +371,50 @@ class _FactPageState extends ConsumerState<FactPage> {
       // `_showMore` schon abfängt: go_router baut dieselbe Seite mit einer
       // anderen Kennung neu.
       _autoSpokenFor = null;
+      _saveTaps++;
+      _noticeTimer?.cancel();
+      _notice = null;
       _listenToFact();
     }
   }
 
+  /// Merkt den Fakt oder nimmt es zurück (P09c).
+  ///
+  /// Das Zeichen wechselt sofort. Der Satz dazu kommt erst, wenn es stimmt.
+  Future<void> _toggleSaved(FactId factId, {required bool saved}) async {
+    final String? account = ref.read(collectedFactsAccountProvider);
+    final SavedFactsNotifier notifier = ref.read(
+      savedFactsForAccountProvider(account).notifier,
+    );
+    final int tap = ++_saveTaps;
+    String message = saved
+        ? 'fact.savedToBookmarks'
+        : 'fact.removedFromBookmarks';
+    try {
+      await notifier.setSaved(factId, saved: saved);
+    } on SaveFactGone {
+      message = 'fact.saveGone';
+    } on SaveFactFailure {
+      message = saved ? 'fact.saveFailed' : 'fact.unsaveFailed';
+    }
+    // Ein Kontowechsel dazwischen macht die Meldung gegenstandslos.
+    if (!mounted ||
+        tap != _saveTaps ||
+        account != ref.read(collectedFactsAccountProvider)) {
+      return;
+    }
+    _noticeTimer?.cancel();
+    setState(() => _notice = ref.read(appStringsProvider).text(message));
+    _noticeTimer = Timer(FactPage.noticeDuration, () {
+      if (mounted) {
+        setState(() => _notice = null);
+      }
+    });
+  }
+
   @override
   void dispose() {
+    _noticeTimer?.cancel();
     _factSubscription?.close();
     _factSubscription = null;
     // **Wer die Akte verlässt, beendet ihren Vortrag** (P39), aber nur ihren
@@ -658,6 +713,13 @@ class _FactPageState extends ConsumerState<FactPage> {
               bottom: safeBottom + FactPage.collectButtonBottomGap,
               child: _collectButton(context, fact, look, palette, strings),
             ),
+          if (_notice case final String notice)
+            Positioned(
+              top: MediaQuery.paddingOf(context).top + 110,
+              left: 20,
+              right: 20,
+              child: Center(child: _noticePill(notice)),
+            ),
         ],
       ),
     );
@@ -945,7 +1007,8 @@ class _FactPageState extends ConsumerState<FactPage> {
             ),
             ?_heroCaption(content, media, strings, imageUrl != null),
             if (media?.sourceUrl != null) _heroAttribution(media!),
-            _navigationRow(context),
+            _navigationRow(context, strings),
+            _saveButton(fact.id, strings),
           ],
         ),
       ),
@@ -1066,14 +1129,82 @@ class _FactPageState extends ConsumerState<FactPage> {
     );
   }
 
-  /// `:302-326`, ohne die beiden rechten Knöpfe.
-  Widget _navigationRow(BuildContext context) {
+  Widget _noticePill(String text) => Semantics(
+    liveRegion: true,
+    child: Container(
+      key: FactPage.noticeKey,
+      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+      decoration: BoxDecoration(
+        // `rgba(20,8,6,0.92)`.
+        color: const Color(0xEB140806),
+        borderRadius: BorderRadius.circular(22),
+      ),
+      child: Text(
+        text,
+        textAlign: TextAlign.center,
+        style: FactTypography.heading.copyWith(
+          fontSize: 13,
+          color: const Color(0xFFFDF5E8),
+        ),
+      ),
+    ),
+  );
+
+  /// Das Lesezeichen oben rechts, `screen-fact.jsx` am Stand `e24d67d`.
+  Widget _saveButton(FactId factId, AppStrings strings) {
+    final bool isSaved = ref.watch(
+      savedFactsProvider.select((List<FactId> ids) => ids.contains(factId)),
+    );
+    return Positioned(
+      top: FactPage.navigationRowTop,
+      right: FactPage.navigationRowInset,
+      child: Semantics(
+        button: true,
+        label: strings.text(isSaved ? 'fact.unsaveAria' : 'fact.saveAria'),
+        child: GestureDetector(
+          key: FactPage.saveButtonKey,
+          onTap: () => reportDetached(
+            _toggleSaved(factId, saved: !isSaved),
+            origin: 'facts.save',
+          ),
+          child: Container(
+            width: FactPage.backButtonSize,
+            height: FactPage.backButtonSize,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              // Gemerkt `rgba(232,56,13,0.55)`, sonst `rgba(0,0,0,0.28)`.
+              color: isSaved
+                  ? const Color(0x8CE8380D)
+                  : const Color(0x47000000),
+              borderRadius: BorderRadius.circular(FactPage.backButtonRadius),
+              border: Border.all(
+                color: isSaved
+                    ? const Color(0xB3E8380D)
+                    : const Color(0x33FFFFFF),
+              ),
+            ),
+            child: SvgPicture.string(
+              '<svg width="20" height="20" viewBox="0 0 24 24" '
+              'fill="${isSaved ? '#fff' : 'none'}">'
+              '<path d="M6 3h12v18l-6-4.5L6 21z" stroke="#fff" '
+              'stroke-width="2" stroke-linejoin="round"/></svg>',
+              width: 20,
+              height: 20,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// `:302-326`, nur der linke Knopf. Der rechte ist [_saveButton].
+  Widget _navigationRow(BuildContext context, AppStrings strings) {
     return Positioned(
       top: FactPage.navigationRowTop,
       left: FactPage.navigationRowInset,
-      right: FactPage.navigationRowInset,
-      child: Align(
-        alignment: Alignment.centerLeft,
+      child: Semantics(
+        button: true,
+        label: strings.text('fact.back'),
         child: GestureDetector(
           key: FactPage.backButtonKey,
           // `context.pop()` und nicht `Navigator.pop`: ADR-004, Navigation
@@ -1084,26 +1215,14 @@ class _FactPageState extends ConsumerState<FactPage> {
             height: FactPage.backButtonSize,
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              // `rgba(255,255,255,0.1)`, `:305`. 0.1 * 255 = 25.5.
-              color: const Color(0x1AFFFFFF),
-              borderRadius: const BorderRadius.all(
-                Radius.circular(FactPage.backButtonRadius),
-              ),
-              // `1px solid rgba(255,255,255,0.15)`, `:306`. 0.15 * 255 = 38.25.
-              border: Border.fromBorderSide(
-                BorderSide(color: const Color(0x26FFFFFF)),
-              ),
+              // `rgba(0,0,0,0.28)`, Rand `rgba(255,255,255,0.2)`, wie rechts.
+              color: const Color(0x47000000),
+              borderRadius: BorderRadius.circular(FactPage.backButtonRadius),
+              border: Border.all(color: const Color(0x33FFFFFF)),
             ),
-            // Der Pfad kommt unverändert aus `:309`. Warum SVG und kein
-            // `CustomPainter`: die Pfaddaten sind die Verhaltensquelle,
-            // dieselbe Begründung wie in `AuthHeader`.
-            //
-            // Ohne Ansagetext, ebenfalls wie dort: die Quelle ist ein `<div>`
-            // ohne `aria-label`, und einen Text zu erfinden bräuchte einen
-            // i18n-Schlüssel.
             child: SvgPicture.string(
-              '<svg width="20" height="20" viewBox="0 0 24 24" fill="none">'
-              '<path d="M15 6l-6 6 6 6" stroke="#fff" stroke-width="2" '
+              '<svg width="22" height="22" viewBox="0 0 24 24" fill="none">'
+              '<path d="M15 6l-6 6 6 6" stroke="#fff" stroke-width="2.2" '
               'stroke-linecap="round"/></svg>',
               width: FactPage.chevronSize,
               height: FactPage.chevronSize,

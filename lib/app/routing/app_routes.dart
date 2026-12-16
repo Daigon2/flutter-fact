@@ -408,6 +408,8 @@ class CollectionRoute extends GoRouteData with $CollectionRoute {
           overviewRequests: overviewRequests,
           ownRank: ref.watch(ownRankProvider),
           onOpenRanking: () => const ProfileRoute().go(context),
+          onOpenUncollected: (FactId id) =>
+              FactRoute(factId: id.value).go(context),
         ),
   );
 }

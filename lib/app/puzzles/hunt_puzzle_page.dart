@@ -153,7 +153,7 @@ class _HuntPuzzlePageState extends ConsumerState<HuntPuzzlePage> {
       session.isSolved
           ? hunt.solveStop(
               widget.stopIndex,
-              coins: belongsToHunt ? session.result!.creditedCoins : 0,
+              coins: belongsToHunt ? session.result?.creditedCoins ?? 0 : 0,
             )
           : hunt.missStop(widget.stopIndex),
       origin: 'app.hunt_puzzle.settle',

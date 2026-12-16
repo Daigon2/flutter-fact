@@ -16,7 +16,7 @@ steht in den Dokumenten der Tabelle.
 
 ## Stand
 
-**Zuletzt aktualisiert:** 16.12.2026, nach P21 und P51.
+**Zuletzt aktualisiert:** 16.12.2026, nach P52 und P09c.
 
 - **35 von 50 Schritten** stehen auf `[x]`: 1 bis 22, 25 bis 27, 31, 33 bis 37,
   39 und 45 bis 47. Davon sind **20, 22 und 31 nur lokal fertig.**
@@ -26,10 +26,10 @@ steht in den Dokumenten der Tabelle.
   Ankunftsregeln, Spielfigur, Tab-Leiste, Tutorial, Startbild, GPS-Zustände,
   Akte, Audio, Anmeldung und Profil (P26 bis P40) sind nachgezogen. Der Link
   aus der Passwort-Mail wartet auf D5.
-- **Die Datenbank ist Dairens Schema** (ADR-011): neunzehn Migrationen in
+- **Die Datenbank ist Dairens Schema** (ADR-011): zwanzig Migrationen in
   `supabase/migrations/`. Die ersten zwölf sind per md5 wortgleich mit dem
-  Live-Projekt `ulnhwlynoecztcykbqtj`, **die sieben vom 16.12. (Hook bis
-  Rätsel-Lohn) sind dort noch nicht ausgespielt** (gemessen 16.12.2026, D2). Daten in `app` und `private`, `public` nur Views und
+  Live-Projekt `ulnhwlynoecztcykbqtj`, **die acht vom 16.12. (Hook bis
+  Lesezugriffe) sind dort noch nicht ausgespielt** (gemessen 16.12.2026, D2). Daten in `app` und `private`, `public` nur Views und
   RPCs als Vertrag. Die Live-Datenbank ist absichtlich leer.
 - **CI:** Job `schema` baut die Migrationen von null (Gate 5), lintet (5b) und
   führt pgTAP aus (5c). Die Septemberarbeit ist gemergt (`f978c84`), 2897
@@ -38,12 +38,12 @@ steht in den Dokumenten der Tabelle.
 ## Als Nächstes
 
 Die Reihenfolge steht in `docs/rebuild/queue.md` und wird nur dort gepflegt.
-Das oberste offene Paket ist dran. Stand 16.12.2026 nach P21: als Nächstes P52
-(Lesezugriffe für Rätsel) und P09c (Merken), dann P22 bis P24. Die Teststadt ist gebaut und
+Das oberste offene Paket ist dran. Stand 16.12.2026 nach P52: als Nächstes P53
+(Akte ohne Netz, Karte zum gemerkten Fakt), dann P22 bis P24. Die Teststadt ist gebaut und
 wartet auf D2, D12 und Janeks Ja. P14b (Webseite zum Löschen) gehört nicht in
 dieses Repo. Janek hat J1 bis J29 nach Empfehlung entschieden, offen sind J20
-(Bilder der Stadt-Intros), J30, J31, J33, J37 bis J39; was noch zu bauen ist, steht in P41 und P44.
-An Dairen offen: D2 bis D17, Wortlaut in
+(Bilder der Stadt-Intros), J30, J31, J33, J37 bis J40; was noch zu bauen ist, steht in P41 und P44.
+An Dairen offen: D2 bis D18, Wortlaut in
 `docs/rebuild/fragen.md`. Am Gerät zu prüfen steht je Paket in der
 Warteschlange (Figur, Linie). Docker läuft;
 `npx supabase@2.116.0 db start` und `… test db` gehen lokal.
@@ -98,6 +98,13 @@ Die letzten fünf Einträge, neueste zuerst. Wer einen neuen einträgt, streicht
 den ältesten; die vollständigen Einträge bis zum 04.09.2026 stehen im Archiv
 `docs/protocol/2026-08-bis-12.md`, neuere werden dort angehängt.
 
+### 16.12.2026, Rätselstand nach Neustart, Geschichten merken (P52, P09c)
+
+`get_my_puzzle_progress()` sagt, was gelöst und gesperrt ist, mit derselben
+Rechnung wie beim Antworten (`private.puzzle_state`). Die Jagd lässt gelöste
+Rätsel aus. Merken geht mit und ohne Konto. **Überraschend:** ohne Netz lädt
+eine Akte endlos, obwohl der Fakt schon auf dem Gerät liegt (E-141, P53).
+
 ### 16.12.2026, Rätsel und Schnitzeljagd bis zum Ende (P21, P51)
 
 Rätsel lösen an der Akte und in der Jagd, Urteil und Münzen kommen nur vom
@@ -130,12 +137,3 @@ zahlen 10 Münzen, der Standort-Satz stimmt (E-85). **Überraschend:** der Text
 „Hier gibt es FACT noch nicht“ stünde ohne Netz mitten in München, deshalb
 erscheint er nur mit geladener Städteliste. Und P41 macht den Standort-Satz
 wieder falsch, weil der Fußweg den Standort verschickt: dort mit ändern.
-
-### 16.12.2026, Rätsel-Hinweise und zwei Grundsprachen (P15, P16)
-
-Hinweise deckt der Server der Reihe nach auf, der Preis steht auf 0 (J30).
-Veröffentlichen geht nur noch auf Deutsch und Englisch. **Überraschend:** vom
-Altbestand erfüllen das 17 von 710 Fakten und kein einziges Rätsel (E-106).
-München ist im Seed deshalb Entwurf, lokal zeigt nur Göttingen Ballons. Wer
-etwas Kontobezogenes anlegt, muss `delete_my_account` in derselben Migration
-erweitern, sonst wird pgTAP rot.

@@ -5,6 +5,7 @@ import 'package:fact_app/features/puzzles/data/repositories/supabase_puzzle_repo
 import 'package:fact_app/features/puzzles/domain/entities/puzzle.dart';
 import 'package:fact_app/features/puzzles/domain/entities/puzzle_answer_result.dart';
 import 'package:fact_app/features/puzzles/domain/entities/puzzle_hint.dart';
+import 'package:fact_app/features/puzzles/domain/entities/puzzle_progress.dart';
 import 'package:fact_app/features/puzzles/domain/failures/puzzle_failure.dart';
 import 'package:fact_app/kernel/puzzle_difficulty.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -267,6 +268,65 @@ void main() {
           throwsA(isA<PuzzleUnavailable>()),
         );
       }
+    });
+  });
+
+  group('get_my_puzzle_progress', () {
+    Map<String, Object?> entry(String id, {Object? solved, String? until}) =>
+        <String, Object?>{
+          'puzzle_id': id,
+          'solved': solved ?? false,
+          'locked_until': until,
+          'attempts_left': 1,
+        };
+
+    test('liest gelöst und gesperrt, die Zeit in UTC', () async {
+      final List<PuzzleProgress> progress = await repository(
+        () => (
+          200,
+          <Object?>[
+            entry('p1', solved: true),
+            entry('p2', until: '2026-12-17T14:30:00+01:00'),
+          ],
+        ),
+      ).myProgress();
+
+      expect(requests.single.url.path, endsWith('/get_my_puzzle_progress'));
+      expect(progress, <PuzzleProgress>[
+        const PuzzleProgress(puzzleId: 'p1', isSolved: true),
+        PuzzleProgress(
+          puzzleId: 'p2',
+          isSolved: false,
+          lockedUntilUtc: DateTime.utc(2026, 12, 17, 13, 30),
+        ),
+      ]);
+    });
+
+    test(
+      'ein unlesbarer Eintrag ist ein Fehlschlag, kein „ungelöst“',
+      () async {
+        for (final Object? body in <Object?>[
+          null,
+          <Object?>[entry('p1', solved: 'ja')],
+          <Object?>['p1'],
+        ]) {
+          await expectLater(
+            repository(() => (200, body)).myProgress(),
+            throwsA(isA<PuzzleUnavailable>()),
+            reason: '$body',
+          );
+        }
+      },
+    );
+
+    test('fehlt die Funktion noch, ebenso', () async {
+      // Die echte Datenbank, solange die Migration dort wartet.
+      await expectLater(
+        repository(
+          () => (404, error('PGRST202', 'function not found')),
+        ).myProgress(),
+        throwsA(isA<PuzzleUnavailable>()),
+      );
     });
   });
 

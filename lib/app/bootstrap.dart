@@ -26,8 +26,10 @@ import 'package:fact_app/features/discovery/data/key_value_map_orientation_store
 import 'package:fact_app/features/discovery/presentation/notifiers/user_location_providers.dart';
 import 'package:fact_app/features/facts/application/collected_facts_providers.dart';
 import 'package:fact_app/features/facts/application/fact_providers.dart';
+import 'package:fact_app/features/facts/application/saved_facts_providers.dart';
 import 'package:fact_app/features/facts/data/key_value_collected_facts_store.dart';
 import 'package:fact_app/features/facts/data/repositories/supabase_fact_repository.dart';
+import 'package:fact_app/features/facts/data/repositories/supabase_saved_facts_repository.dart';
 import 'package:fact_app/features/identity/data/datasources/remote/supabase_auth_remote_data_source.dart';
 import 'package:fact_app/features/identity/data/key_value_first_launch_store.dart';
 import 'package:fact_app/features/identity/data/repositories/supabase_auth_repository.dart';
@@ -412,6 +414,19 @@ ProviderScope productionProviderScope({
           sink: ref.watch(diagnosticSinkProvider),
           account: account,
         ),
+      ),
+      // P09c: die Merkliste, am Gerät und auf dem Server.
+      savedFactsStoreForAccountProvider.overrideWith(
+        (ref, String? account) => KeyValueCollectedFactsStore(
+          preferences,
+          sink: ref.watch(diagnosticSinkProvider),
+          account: account,
+          baseKey: KeyValueCollectedFactsStore.savedStorageKey,
+        ),
+      ),
+      savedFactsRepositoryProvider.overrideWith(
+        (ref) =>
+            SupabaseSavedFactsRepository(ref.watch(supabaseClientProvider)),
       ),
       collectedFactsAccountProvider.overrideWith(
         (ref) => ref.watch(authSessionProvider).userId,

@@ -1,10 +1,12 @@
 import 'package:fact_app/core/types/operation_id.dart';
 import 'package:fact_app/features/progression/application/progress_providers.dart';
 import 'package:fact_app/features/progression/domain/entities/progress_snapshot.dart';
+import 'package:fact_app/features/puzzles/application/puzzle_progress_providers.dart';
 import 'package:fact_app/features/puzzles/application/puzzle_providers.dart';
 import 'package:fact_app/features/puzzles/domain/entities/puzzle.dart';
 import 'package:fact_app/features/puzzles/domain/entities/puzzle_answer_result.dart';
 import 'package:fact_app/features/puzzles/domain/entities/puzzle_hint.dart';
+import 'package:fact_app/features/puzzles/domain/entities/puzzle_progress.dart';
 import 'package:fact_app/features/puzzles/domain/failures/puzzle_failure.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -17,8 +19,8 @@ typedef PuzzleSessionKey = ({String? account, String puzzleId});
 /// Kontos, nie den eigenen unter fremdem Namen, und eine Antwort, die erst nach
 /// dem Wechsel eintrifft, landet bei dem Konto, das gefragt hat.
 ///
-/// Ein gelöstes Rätsel weiß die App nur aus dieser Sitzung: eine Schnittstelle,
-/// die es nach einem Neustart sagt, gibt es nicht (D16).
+/// Gelöst und gesperrt kommen auch aus [puzzleProgressProvider], also vom Server.
+/// Antwortet der nicht, sieht das Rätsel offen aus und lässt sich spielen.
 final puzzleSessionProvider =
     NotifierProvider.family<
       PuzzleSessionNotifier,
@@ -32,6 +34,7 @@ final class PuzzleSession {
   const PuzzleSession({
     this.draft = '',
     this.isSubmitting = false,
+    this.wasSolvedBefore = false,
     this.result,
     this.resultAt,
     this.failure,
@@ -47,6 +50,10 @@ final class PuzzleSession {
 
   /// Läuft gerade eine Auswertung?
   final bool isSubmitting;
+
+  /// War es schon gelöst, bevor die App gestartet ist oder auf einem anderen
+  /// Gerät? Dann gibt es hier kein [result] und keine Erklärung.
+  final bool wasSolvedBefore;
 
   /// Die letzte Auswertung des Servers.
   final PuzzleAnswerResult? result;
@@ -76,7 +83,7 @@ final class PuzzleSession {
   final PuzzleFailure? hintFailure;
 
   /// Hat der Server eine richtige Antwort bestätigt?
-  bool get isSolved => result?.correct ?? false;
+  bool get isSolved => wasSolvedBefore || (result?.correct ?? false);
 
   /// Nimmt der Server gerade keine Antwort an?
   bool isLockedAt(DateTime now) =>
@@ -125,7 +132,43 @@ class PuzzleSessionNotifier extends Notifier<PuzzleSession> {
   _OpenPurchase? _openPurchase;
 
   @override
-  PuzzleSession build() => const PuzzleSession();
+  PuzzleSession build() {
+    final String? account = key.account;
+    if (account == null) {
+      return const PuzzleSession();
+    }
+    ref.listen<PuzzleProgress?>(
+      puzzleProgressProvider(
+        account,
+      ).select((PuzzleProgressBook book) => book.byPuzzleId[key.puzzleId]),
+      (_, PuzzleProgress? next) {
+        if (next != null) {
+          _emit(
+            wasSolvedBefore: next.isSolved && !(state.result?.correct ?? false),
+            lockedUntilUtc: next.lockedUntilUtc,
+          );
+        }
+      },
+    );
+    final PuzzleProgress? start = ref
+        .read(puzzleProgressProvider(account))
+        .byPuzzleId[key.puzzleId];
+    return PuzzleSession(
+      wasSolvedBefore: start?.isSolved ?? false,
+      lockedUntilUtc: start?.lockedUntilUtc,
+    );
+  }
+
+  /// Auch die Schnitzeljagd soll wissen, was diese Antwort ergeben hat.
+  void _remember({required bool isSolved, DateTime? lockedUntilUtc}) => ref
+      .read(puzzleProgressProvider(key.account).notifier)
+      .record(
+        PuzzleProgress(
+          puzzleId: key.puzzleId,
+          isSolved: isSolved,
+          lockedUntilUtc: lockedUntilUtc,
+        ),
+      );
 
   /// Merkt sich die Eingabe. Sie übersteht Funkloch und Schließen.
   void setDraft(String draft) {
@@ -186,6 +229,10 @@ class PuzzleSessionNotifier extends Notifier<PuzzleSession> {
             score: result.score,
           );
       _emit(result: result, lockedUntilUtc: result.lockedUntilUtc);
+      _remember(
+        isSolved: result.correct || result.alreadySolved,
+        lockedUntilUtc: result.lockedUntilUtc,
+      );
     } on PuzzleFailure catch (failure) {
       if (failure is! PuzzleUnavailable) {
         _openAttempt = null;
@@ -202,6 +249,9 @@ class PuzzleSessionNotifier extends Notifier<PuzzleSession> {
             ? failure.lockedUntilUtc
             : null,
       );
+      if (failure is PuzzleAttemptsExhausted) {
+        _remember(isSolved: false, lockedUntilUtc: failure.lockedUntilUtc);
+      }
     } finally {
       if (ref.mounted && state.isSubmitting) {
         _emit(isSubmitting: false);
@@ -345,6 +395,7 @@ class PuzzleSessionNotifier extends Notifier<PuzzleSession> {
   void _emit({
     String? draft,
     bool? isSubmitting,
+    bool? wasSolvedBefore,
     PuzzleAnswerResult? result,
     PuzzleFailure? failure,
     DateTime? lockedUntilUtc,
@@ -362,6 +413,7 @@ class PuzzleSessionNotifier extends Notifier<PuzzleSession> {
       isSubmitting:
           isSubmitting ??
           (state.isSubmitting && result == null && failure == null),
+      wasSolvedBefore: wasSolvedBefore ?? state.wasSolvedBefore,
       result: result ?? (clearResult ? null : state.result),
       resultAt: result != null
           ? ref.read(puzzleClockProvider)()

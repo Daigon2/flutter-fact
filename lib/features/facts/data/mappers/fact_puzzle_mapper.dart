@@ -87,6 +87,9 @@ class FactPuzzleMapper {
       id: element.optionalString('puzzle_id'),
       versionId: element.optionalString('puzzle_version_id'),
       choiceIds: element.stringList('choice_ids'),
+      languageCodes: element.rawValue('languages') == null
+          ? null
+          : element.stringList('languages'),
     );
 
     _forward(element, reader, path);

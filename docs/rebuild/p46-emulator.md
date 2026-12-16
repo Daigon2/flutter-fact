@@ -41,7 +41,7 @@ Datenbank-Zeile dazugehört, steht sie dabei.
 
 ## 2. Was nicht ging
 
-- **Merken:** den Knopf gibt es noch nicht (P09c). Für die Prüfung beim Löschen stand
+- **Merken:** den Knopf gab es noch nicht, seit P09c ist er da. Für die Prüfung beim Löschen stand
   eine von Hand angelegte Zeile in `app.saved_facts`.
 - **Jagd zu Ende spielen, Rätsel beantworten:** ging noch nicht, seit P21 geht es
   (`p21-raetsel.md`). Nach einem Neustart ist die Jagd weiter weg (E-65, P21b).

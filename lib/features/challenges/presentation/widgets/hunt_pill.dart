@@ -446,12 +446,8 @@ class _HuntPillState extends ConsumerState<HuntPill> {
 
 /// Der freie erste Hinweis zur aktuellen Station, sonst der Rückfallsatz.
 ///
-/// Die Hinweise liegen nur auf Deutsch vor. Auf Englisch steht deshalb der
-/// Rückfallsatz da statt eines deutschen.
-String _stationHint(HuntRun run, AppStrings strings) {
-  final List<String> hints = run.currentStop.stop.fact.stationHints;
-  final String own = hints.isEmpty ? '' : hints.first.trim();
-  return own.isEmpty || strings.language.code != 'de'
-      ? strings.text('hunt.pill.fallbackHint')
-      : own;
-}
+/// Fehlt er in der Sprache der App, steht der Rückfallsatz da und kein Hinweis
+/// in einer anderen Sprache.
+String _stationHint(HuntRun run, AppStrings strings) =>
+    run.currentStop.stop.fact.stationHintIn(strings.language.code) ??
+    strings.text('hunt.pill.fallbackHint');
