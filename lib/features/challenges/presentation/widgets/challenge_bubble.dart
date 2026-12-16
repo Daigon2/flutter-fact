@@ -8,25 +8,19 @@ import 'package:flutter/material.dart';
 /// Die Marken-Blase über dem Schnitzeljagd-Assistenten, `ChalBubble` in
 /// `02_Frontend/app/screen-challenge.jsx:964-1041`.
 ///
-/// ## Sie bleibt über allen Schritten stehen
+/// ## Der Zähler steht auf zwei
 ///
-/// Das ist der Grund, warum der Assistent keine eigene Route je Schritt hat:
-/// `SnjdSetupView` rendert diese Blase einmal (`:1659-1666`) und tauscht
-/// darunter den Inhalt. Ein Routenwechsel würde sie mit austauschen.
-///
-/// ## Der Zähler steht immer auf drei
-///
-/// `stepTotal = 3` ist fest, auch im Solo-Pfad, der nur zwei Schritte hat. Die
-/// Quelle begründet das an Ort und Stelle (`:1631-1634`): vorher wechselte die
-/// Gesamtzahl zwischen 2 und 3, und der Zähler sprang „1/3" → „2/2" → „3/3".
-/// Solo benutzt jetzt die ersten beiden Positionen, die dritte bleibt grau.
+/// Einstellen, dann Startpunkt. Die Quelle zählt fest bis drei (`:1634`), weil
+/// davor die Frage „Alleine oder mit Freunden?“ steht. Die fällt bis zur
+/// Gruppen-Jagd weg (J35).
 ///
 /// ## Was von der Quelle fehlt
 ///
 /// Der `kicker` (`:1001-1007`), die kleine Zeile über dem Titel. Der Assistent
 /// setzt ihn nicht, damit ist in der Quelle auch `marginTop` des Titels 0
 /// (`:1010`). Ein Parameter, den der einzige Aufrufer nie füllt, wäre hier
-/// ungeprüfter Code.
+/// ungeprüfter Code. Aus demselben Grund fehlt seit P50 der Zurück-Knopf
+/// (`:989-1000`): es gibt keinen Schritt davor.
 class ChallengeBubble extends StatelessWidget {
   /// Erzeugt die Blase.
   const ChallengeBubble({
@@ -34,12 +28,11 @@ class ChallengeBubble extends StatelessWidget {
     required this.subtitle,
     required this.step,
     this.totalSteps = defaultTotalSteps,
-    this.onBack,
     super.key,
   });
 
-  /// `totalSteps = 3`, `:964` und `:1634`.
-  static const int defaultTotalSteps = 3;
+  /// Siehe den Klassenkopf.
+  static const int defaultTotalSteps = 2;
 
   /// `margin: '8px 16px 0'`, `:967`.
   static const EdgeInsets margin = EdgeInsets.only(left: 16, top: 8, right: 16);
@@ -90,18 +83,6 @@ class ChallengeBubble extends StatelessWidget {
   /// `rgba(255,224,102,0.30)` im Schimmer, `:984`.
   static const Color glowColor = Color.fromRGBO(255, 224, 102, 0.30);
 
-  /// `width/height: 30`, `borderRadius: 10` am Zurück-Knopf, `:991`.
-  static const double backButtonSize = 30;
-
-  /// Siehe [backButtonSize].
-  static const double backButtonRadius = 10;
-
-  /// `background: 'rgba(0,0,0,0.22)'` am Zurück-Knopf, `:992`.
-  static const Color backButtonBackground = Color.fromRGBO(0, 0, 0, 0.22);
-
-  /// `border: '1px solid rgba(255,255,255,0.20)'` am Zurück-Knopf, `:992`.
-  static const Color backButtonBorder = Color.fromRGBO(255, 255, 255, 0.20);
-
   /// `textShadow: '0 2px 0 rgba(120,20,2,0.4)'` am Titel, `:1014`.
   static const Shadow titleShadow = Shadow(
     color: Color.fromRGBO(120, 20, 2, 0.4),
@@ -130,9 +111,6 @@ class ChallengeBubble extends StatelessWidget {
   /// Siehe [progressHeight].
   static const double progressTopSpacing = 14;
 
-  /// Der Zurück-Knopf, für Tests.
-  static const Key backButtonKey = Key('challenge-bubble-back');
-
   /// Der Zähler „1/3", für Tests.
   static const Key counterKey = Key('challenge-bubble-counter');
 
@@ -151,18 +129,8 @@ class ChallengeBubble extends StatelessWidget {
   /// Wie viele Positionen der Zähler zeigt.
   final int totalSteps;
 
-  /// Was der Zurück-Knopf auslöst, oder `null`, wenn keiner gezeigt wird.
-  ///
-  /// Die Quelle steuert das mit `showBack={step > 1}` (`:1664`) und einem
-  /// eigenen `onBack`. Ein Rückruf statt `context.pop()`: der Assistent ist
-  /// **eine** Route, und Zurück setzt dort Felder zurück (`:1622-1625`), statt
-  /// einen Bildschirm zu verlassen.
-  final VoidCallback? onBack;
-
   @override
   Widget build(BuildContext context) {
-    final VoidCallback? onBack = this.onBack;
-
     return Padding(
       padding: margin,
       child: DecoratedBox(
@@ -197,7 +165,6 @@ class ChallengeBubble extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   mainAxisSize: MainAxisSize.min,
                   children: <Widget>[
-                    if (onBack != null) _backButton(onBack),
                     _titleRow(),
                     Padding(
                       padding: const EdgeInsets.only(top: 4),
@@ -297,40 +264,6 @@ class ChallengeBubble extends StatelessWidget {
           child: const ColoredBox(color: innerHighlight),
         ),
       ],
-    );
-  }
-
-  /// `:989-1000`.
-  Widget _backButton(VoidCallback onBack) {
-    return Align(
-      alignment: Alignment.centerLeft,
-      child: Semantics(
-        button: true,
-        child: GestureDetector(
-          key: backButtonKey,
-          behavior: HitTestBehavior.opaque,
-          onTap: onBack,
-          child: Container(
-            width: backButtonSize,
-            height: backButtonSize,
-            decoration: BoxDecoration(
-              color: backButtonBackground,
-              borderRadius: const BorderRadius.all(
-                Radius.circular(backButtonRadius),
-              ),
-              border: Border.all(color: backButtonBorder),
-            ),
-            alignment: Alignment.center,
-            // `<path d="M14 6l-6 6 6 6" />` in einem 24er-Feld auf 16 Pixel,
-            // `:996-998`. Materials `chevron_left` zeichnet dieselbe Form.
-            child: const Icon(
-              Icons.chevron_left,
-              size: 16,
-              color: Color(0xFFFFFFFF),
-            ),
-          ),
-        ),
-      ),
     );
   }
 

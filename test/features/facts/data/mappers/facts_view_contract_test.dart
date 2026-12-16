@@ -53,6 +53,7 @@ void main() {
         'lng',
         'city',
         'kategorie',
+        'category_id',
         '_i18n',
         'puzzle_fit',
       ]),

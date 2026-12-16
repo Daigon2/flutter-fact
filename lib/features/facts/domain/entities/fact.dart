@@ -43,6 +43,7 @@ class Fact {
     this.coordinates,
     this.city,
     this.zone,
+    this.categoryId,
     this.genre,
     this.qualityScore,
     this.heroColors = defaultHeroColors,
@@ -96,6 +97,14 @@ class Fact {
   /// `zone`: 1 Altstadt-Ring, 2 innerer Ring, 3 Außenring
   /// (`2026-05-14_add_zone_and_next_station_hint.sql`).
   final int? zone;
+
+  /// `category_id`, die feste Kennung der Kategorie (`app.categories.id`).
+  ///
+  /// An ihr hängen Farbe, Zeichen, Name und Kapitel (`FactCategory`), nicht am
+  /// Anzeigenamen in `content.category`: den darf die Redaktion ändern (P48).
+  /// Als `String` aus demselben Grund wie [genre]: eine Kennung, die diese
+  /// Version nicht kennt, soll ankommen und gemeldet werden.
+  final String? categoryId;
 
   /// `genre`, eine von acht redaktionellen Klassen.
   ///
@@ -172,15 +181,6 @@ class Fact {
   /// nie leer. Der Ausfallwert steht trotzdem hier, weil ein leerer Titel eine
   /// leere Zeile ist und kein Absturz sein soll.
   String get canonicalTitle => content.title ?? '';
-
-  /// Kategorie in der Standardsprache.
-  ///
-  /// Das ist der **logische** Wert, nicht der Anzeigetext: an ihm hängen die
-  /// Kategoriefarbe und die Trophäen-Auswertung im Backend, die mit
-  /// `lower(f.kategorie) LIKE 'hist%'` arbeitet. Der übersetzte Anzeigetext
-  /// steht in `contentFor(...).category`, weil `kategorie` in `_i18n`
-  /// mitübersetzt wird (`api.jsx:25`).
-  String get canonicalCategory => content.category ?? '';
 
   /// Liegt der Fakt auf der Karte?
   bool get hasLocation => coordinates != null;
@@ -267,6 +267,7 @@ class Fact {
     FactCoordinates? coordinates,
     FactCity? city,
     int? zone,
+    String? categoryId,
     String? genre,
     int? qualityScore,
     List<String>? heroColors,
@@ -289,6 +290,7 @@ class Fact {
       coordinates: coordinates ?? this.coordinates,
       city: city ?? this.city,
       zone: zone ?? this.zone,
+      categoryId: categoryId ?? this.categoryId,
       genre: genre ?? this.genre,
       qualityScore: qualityScore ?? this.qualityScore,
       heroColors: heroColors ?? this.heroColors,
@@ -315,6 +317,7 @@ class Fact {
       other.coordinates == coordinates &&
       other.city == city &&
       other.zone == zone &&
+      other.categoryId == categoryId &&
       other.genre == genre &&
       other.qualityScore == qualityScore &&
       listsEqual(other.heroColors, heroColors) &&
@@ -338,6 +341,7 @@ class Fact {
     coordinates,
     city,
     zone,
+    categoryId,
     genre,
     qualityScore,
     hashList(heroColors),

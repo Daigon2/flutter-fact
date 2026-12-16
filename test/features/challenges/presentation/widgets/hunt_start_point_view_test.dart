@@ -90,7 +90,7 @@ void main() {
       await pump(tester, options: _twoOptions);
 
       // `:3055`, in Großbuchstaben durch `textTransform` am Element (`:3054`).
-      expect(find.text('SCHRITT 3 VON 3'), findsOneWidget);
+      expect(find.text('SCHRITT 2 VON 2'), findsOneWidget);
       expect(
         find.text(stringsOf().text('challenge.hotspot.title')),
         findsOneWidget,
@@ -106,7 +106,7 @@ void main() {
     ) async {
       await pump(tester, options: _twoOptions, language: AppLanguage.en);
 
-      expect(find.text('STEP 3 OF 3'), findsOneWidget);
+      expect(find.text('STEP 2 OF 2'), findsOneWidget);
       expect(find.text('Where do you start?'), findsOneWidget);
     });
   });
@@ -264,7 +264,7 @@ void main() {
         findsOneWidget,
       );
       expect(find.byKey(HuntStartPointView.startKey), findsNothing);
-      expect(find.text('SCHRITT 3 VON 3'), findsNothing);
+      expect(find.text('SCHRITT 2 VON 2'), findsNothing);
     });
 
     testWidgets('nimmt den Text, den der Aufrufer nennt (J18)', (

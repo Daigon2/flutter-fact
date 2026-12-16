@@ -16,7 +16,7 @@ steht in den Dokumenten der Tabelle.
 
 ## Stand
 
-**Zuletzt aktualisiert:** 16.12.2026, nach P46.
+**Zuletzt aktualisiert:** 16.12.2026, nach P48 und P50.
 
 - **35 von 50 Schritten** stehen auf `[x]`: 1 bis 22, 25 bis 27, 31, 33 bis 37,
   39 und 45 bis 47. Davon sind **20, 22 und 31 nur lokal fertig.**
@@ -38,12 +38,12 @@ steht in den Dokumenten der Tabelle.
 ## Als Nächstes
 
 Die Reihenfolge steht in `docs/rebuild/queue.md` und wird nur dort gepflegt.
-Das oberste offene Paket ist dran. Stand 16.12.2026 nach P46: als Nächstes P48
-und P50 (Funde vom Emulator), dann die App-Pakete P21 bis P24. Die Teststadt ist gebaut und
+Das oberste offene Paket ist dran. Stand 16.12.2026 nach P50: als Nächstes P51
+(zwei kleine Funde) und P21 (Rätsel in der App), dann P22 bis P24. Die Teststadt ist gebaut und
 wartet auf D2, D12 und Janeks Ja. P14b (Webseite zum Löschen) gehört nicht in
 dieses Repo. Janek hat J1 bis J29 nach Empfehlung entschieden, offen sind J20
-(Bilder der Stadt-Intros), J30, J31, J33 und J37; was noch zu bauen ist, steht in P41 und P44.
-An Dairen offen: D2 bis D13, Wortlaut in
+(Bilder der Stadt-Intros), J30, J31, J33, J37 und J38; was noch zu bauen ist, steht in P41 und P44.
+An Dairen offen: D2 bis D15, Wortlaut in
 `docs/rebuild/fragen.md`. Am Gerät zu prüfen steht je Paket in der
 Warteschlange (Figur, Linie). Docker läuft;
 `npx supabase@2.116.0 db start` und `… test db` gehen lokal.
@@ -98,6 +98,14 @@ Die letzten fünf Einträge, neueste zuerst. Wer einen neuen einträgt, streicht
 den ältesten; die vollständigen Einträge bis zum 04.09.2026 stehen im Archiv
 `docs/protocol/2026-08-bis-12.md`, neuere werden dort angehängt.
 
+### 16.12.2026, eine Tabelle für Kategorien, keine toten Knöpfe (P48, P50)
+
+Farbe, Zeichen und Name hängen an `category_id`, für Karte, Akte und Reisebuch
+in `fact_category.dart`. „Gruppe“ und Einladungscode sind bis zur Gruppen-Jagd
+weg. **Überraschend:** die Themenwahl der Jagd wirkte nie, weil auch sie
+deutsche Wörter mit Kennungen vergleicht (E-131). Die CI fiel einmal um, weil
+Port 54322 auf dem GitHub-Rechner belegt war; die Ports sind jetzt reserviert.
+
 ### 16.12.2026, erster Durchlauf am Android-Emulator (P46)
 
 20 Funde, 17 behoben (`docs/rebuild/p46-emulator.md`). **Überraschend:** fast
@@ -132,12 +140,3 @@ Personenbezug. Die Append-only-Wächter gelten für alle außer der Rolle
 nie gab (E-103). Auth-Protokoll, Refresh-Tokens und `flow_state` hängen an
 keinem Fremdschlüssel. Und ein fehlendes Profil beweist nicht, dass der Login
 weg ist: „gelöscht“ steht nur da, wenn der Server es bestätigt.
-
-### 16.12.2026, Rätsel-Auswertung und Ranglisten-Schalter (P10b, P13)
-
-`submit_puzzle_answer` prüft Antworten auf dem Server, in der gefragten
-Sprache. Die Belohnung ist eingebaut und steht auf 0 (J24).
-**Überraschend:** bei 6 von 35 Seed-Rätseln steht die Lösung im Fragetext und
-ist ohne Konto lesbar (E-101, D9). Und `value` behält nach einem gescheiterten
-Neuladen den alten Wert: wer sich ausblendete, sähe ohne Netz weiter seinen
-Platz. Deshalb `valueIfCurrent`.

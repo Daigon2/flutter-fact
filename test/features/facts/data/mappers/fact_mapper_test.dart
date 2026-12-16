@@ -41,7 +41,8 @@ void main() {
       expect(fact.id.value, 1004);
       expect(fact.number, 'MUC_004');
       expect(fact.canonicalTitle, startsWith('Die Glyptothek'));
-      expect(fact.canonicalCategory, 'Architektur');
+      expect(fact.content.category, 'Architektur');
+      expect(fact.categoryId, 'arch');
       expect(fact.genre, 'Architektur');
       expect(fact.qualityScore, 2);
       expect(fact.zone, 1);
@@ -62,13 +63,40 @@ void main() {
       expect(fact.content.caption, '[ Glyptothek · Königsplatz ]');
     });
 
-    test('fehlende Kategorie fällt auf den Vorgabewert der Spalte', () {
+    test('ein fehlender Kategoriename bleibt leer, die Kennung gilt', () {
+      // Bis P48 stand hier „Fun-Fact“, die Vorgabe einer Spalte, die es in
+      // `public.facts` nicht mehr gibt.
       final result = mapper.mapRecords(<Object?>[
         factRow(without: <String>{'kategorie'}),
       ]);
 
-      expect(result.facts.single.canonicalCategory, FactMapper.defaultCategory);
+      expect(result.facts.single.content.category, isNull);
+      expect(result.facts.single.categoryId, 'arch');
       expect(result.defects, isEmpty);
+    });
+
+    test('eine fremde Kategorie-Kennung kommt unverändert an', () {
+      final result = mapper.mapRecords(<Object?>[
+        factRow(overrides: <String, Object?>{'category_id': 'raumfahrt'}),
+      ]);
+
+      expect(result.facts.single.categoryId, 'raumfahrt');
+      expect(result.defects, isEmpty);
+    });
+
+    test('eine fehlende oder kaputte Kennung kostet den Fakt nicht', () {
+      final result = mapper.mapRecords(<Object?>[
+        factRow(without: <String>{'category_id'}),
+        factRow(
+          overrides: <String, Object?>{
+            'category_id': <Object?>[1],
+          },
+        ),
+      ]);
+
+      expect(result.facts, hasLength(2));
+      expect(result.facts.map((f) => f.categoryId), <String?>[null, null]);
+      expect(result.defects.single.field, 'category_id');
     });
 
     test('ein leerer Datensatz ohne Rätsel ist kein Mangel', () {
@@ -630,7 +658,7 @@ void main() {
       expect(english.category, 'Architecture');
 
       // Der kanonische Wert bleibt deutsch: an ihm hängen Farbe und Trophäen.
-      expect(fact.canonicalCategory, 'Architektur');
+      expect(fact.content.category, 'Architektur');
       expect(fact.canonicalTitle, startsWith('Die Glyptothek'));
 
       // Deutsch bleibt unberührt.

@@ -64,20 +64,17 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// ist weiterhin nicht gebaut, aber jetzt aus dem richtigen Grund: weil die
 /// Entscheidung darüber offen ist und nicht, weil es woanders schon ginge.
 ///
-/// ## Die zwei Gruppen-Rückrufe sind weiterhin leer
+/// ## Ohne Gruppen-Jagd
 ///
-/// „Gruppe" und „Mit Code beitreten" führen in den Koop-Unterbau, von dem im
-/// Neubau nichts existiert: kein Repository, keine RPC-Anbindung, keine
-/// Domäne. Das ist Schritt 40. Der dritte, „Starten", führt seit diesem
-/// Schritt in den Picker, womit sich der Teil von E-47 erledigt, der den
-/// Startknopf betraf.
+/// „Gruppe“ und „Mit Einladungscode beitreten“ sind ausgeblendet, bis es die
+/// Koop-Sitzungen gibt (E3, J35), siehe `ChallengeSetupView`.
 class ChallengesPage extends ConsumerStatefulWidget {
   /// Erzeugt die Seite.
   const ChallengesPage({this.overviewRequests = 0, super.key});
 
   /// Wie oft der Spielen-Tab erneut angetippt wurde, während er aktiv war.
   ///
-  /// Steigt der Wert, steht wieder Schritt 1 des Assistenten da: der
+  /// Steigt der Wert, steht wieder der leere Assistent da: der
   /// Startpunkt-Picker schließt, der Assistent beginnt vorn. Eine laufende
   /// Jagd bleibt, wie die laufende Rallye der Quelle
   /// (`screen-challenge.jsx:2595-2601`). Die Quelle verlässt beim erneuten
@@ -274,19 +271,13 @@ class _ChallengesPageState extends ConsumerState<ChallengesPage> {
 
   Widget _setup() {
     return ChallengeSetupView(
-      // Der Assistent hält seinen Schritt selbst. Ein neuer Schlüssel je
-      // erneutem Tipp auf den Tab baut ihn frisch auf, also auf Schritt 1.
+      // Der Assistent hält seine Auswahl selbst. Ein neuer Schlüssel je
+      // erneutem Tipp auf den Tab baut ihn frisch auf.
       key: ValueKey<int>(widget.overviewRequests),
       cityName: ref
           .watch(huntCityProvider)
           ?.nameIn(ref.watch(appLanguageProvider).code),
       onStart: _onSetupDone,
-      onGroupSelected: () {
-        // Der Gruppenpfad braucht Koop-Sitzungen in Supabase.
-      },
-      onJoinRequested: () {
-        // Der Beitritt mit Code prüft ihn gegen den Server.
-      },
     );
   }
 

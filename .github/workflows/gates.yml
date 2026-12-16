@@ -141,6 +141,12 @@ jobs:
     timeout-minutes: 20
 
     steps:
+      # Am 16.12.2026 fiel ein Lauf um, weil Port 54322 schon belegt war. Die
+      # Supabase-Ports liegen in dem Bereich, aus dem Linux ausgehenden
+      # Verbindungen zufällige Ports gibt. Reservierte vergibt es nicht mehr.
+      - name: Supabase-Ports reservieren
+        run: sudo sysctl -w net.ipv4.ip_local_reserved_ports=54320-54329
+
       - name: Quelltext holen
         uses: actions/checkout@v4
 

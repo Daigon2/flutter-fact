@@ -25,12 +25,13 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   Fact factWith({
     int id = 1,
-    String category = 'Historisch',
+    String category = 'hist',
     double? latitude = 48.1351,
     double? longitude = 11.582,
   }) => Fact(
     id: FactId(id),
-    content: FactText(title: 'Titel $id', category: category),
+    categoryId: category,
+    content: FactText(title: 'Titel $id'),
     coordinates: latitude == null || longitude == null
         ? null
         : FactCoordinates(latitude: latitude, longitude: longitude),
@@ -66,43 +67,68 @@ void main() {
     ]);
   });
 
-  test('eine unbekannte Kategorie fällt auf hist und wird gemeldet', () {
-    // Der Rückfall ist Parität (`screen-map.jsx:260`), die Meldung ist es
-    // nicht: ohne sie würde eine neu eingeführte Kategorie in den Daten
-    // stillschweigend rot, und niemand zöge die Aliastabelle nach.
+  test('eine unbekannte Kategorie wird grau und gemeldet', () {
+    // Nicht `hist` wie in der PWA (`screen-map.jsx:260`): rot mit Tempel hieße
+    // „Historisch“. Der Fakt bleibt auf der Karte.
     final RecordingSink diagnostics = RecordingSink();
     final MapOverlay overlay = factOverlayOf(<Fact>[
-      factWith(category: 'Raumfahrt'),
+      factWith(category: 'raumfahrt'),
     ], diagnostics: diagnostics);
 
-    expect(overlay.points.single.styleId, 'fact.hist.uncollected');
+    expect(overlay.points.single.styleId, 'fact.unknown.uncollected');
     expect(diagnostics.events, hasLength(1));
     expect(diagnostics.events.single.name, unknownFactCategoryEvent);
-    expect(diagnostics.events.single.attributes['categories'], 'Raumfahrt');
+    expect(diagnostics.events.single.attributes['categories'], 'raumfahrt');
   });
 
-  test('gemeldet wird je unbekanntem Text einmal, nicht je Fakt', () {
+  test('gemeldet wird je unbekannter Kennung einmal, nicht je Fakt', () {
     // 600 Fakten derselben unbekannten Kategorie sind ein Fehler, nicht 600.
     final RecordingSink diagnostics = RecordingSink();
     factOverlayOf(<Fact>[
-      factWith(id: 1, category: 'Raumfahrt'),
-      factWith(id: 2, category: 'Raumfahrt'),
-      factWith(id: 3, category: 'Sport'),
+      factWith(id: 1, category: 'raumfahrt'),
+      factWith(id: 2, category: 'raumfahrt'),
+      factWith(id: 3, category: 'sport'),
     ], diagnostics: diagnostics);
 
     expect(diagnostics.events, hasLength(1));
     expect(
       diagnostics.events.single.attributes['categories'],
-      'Raumfahrt,Sport',
+      'raumfahrt,sport',
     );
     expect(diagnostics.events.single.attributes['count'], '2');
+  });
+
+  test('ein Fakt ohne Kennung bleibt auf der Karte und wird gemeldet', () {
+    final RecordingSink diagnostics = RecordingSink();
+    final MapOverlay overlay = factOverlayOf(<Fact>[
+      Fact(
+        id: const FactId(1),
+        content: const FactText(title: 'Titel', category: 'Historisch'),
+        coordinates: FactCoordinates(latitude: 48.1, longitude: 11.5),
+      ),
+    ], diagnostics: diagnostics);
+
+    expect(overlay.points.single.styleId, 'fact.unknown.uncollected');
+    expect(diagnostics.events.single.attributes['categories'], '(ohne)');
+  });
+
+  test('ein umbenannter Anzeigename ändert den Ballon nicht (E-112)', () {
+    final RecordingSink diagnostics = RecordingSink();
+    final MapOverlay overlay = factOverlayOf(<Fact>[
+      factWith(category: 'kul').copyWith(
+        content: const FactText(title: 'Titel', category: 'Essen und Trinken'),
+      ),
+    ], diagnostics: diagnostics);
+
+    expect(overlay.points.single.styleId, 'fact.kul.uncollected');
+    expect(diagnostics.events, isEmpty);
   });
 
   test('bekannte Kategorien melden nichts', () {
     final RecordingSink diagnostics = RecordingSink();
     factOverlayOf(<Fact>[
-      factWith(id: 1, category: 'Kirche & Glaube'),
-      factWith(id: 2, category: 'Food & Drink'),
+      factWith(id: 1, category: 'kirche'),
+      factWith(id: 2, category: 'kul'),
     ], diagnostics: diagnostics);
 
     expect(diagnostics.events, isEmpty);
@@ -110,8 +136,8 @@ void main() {
 
   test('die Kategorie bestimmt das Bild', () {
     final MapOverlay overlay = factOverlayOf(<Fact>[
-      factWith(id: 1, category: 'Kirche & Glaube'),
-      factWith(id: 2, category: 'Food & Drink'),
+      factWith(id: 1, category: 'kirche'),
+      factWith(id: 2, category: 'kul'),
     ], diagnostics: const SilentDiagnosticSink());
 
     expect(
@@ -296,7 +322,7 @@ void main() {
       // Der naheliegende Fehler wäre, den Zustand an die Stelle der Kategorie
       // zu schreiben.
       final MapOverlay overlay = factOverlayOf(
-        <Fact>[factWith(id: 7, category: 'Natur')],
+        <Fact>[factWith(id: 7, category: 'nat')],
         diagnostics: const SilentDiagnosticSink(),
         collected: <int>{7},
       );

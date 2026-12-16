@@ -30,6 +30,7 @@ Map<String, dynamic> factRow({
     'text3': null,
     'text4': null,
     'kategorie': 'Architektur',
+    'category_id': 'arch',
     'genre': 'Architektur',
     'quality_score': 2,
     'lat': 48.14682,

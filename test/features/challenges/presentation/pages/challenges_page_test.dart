@@ -15,7 +15,6 @@ import 'package:fact_app/features/challenges/presentation/challenge_genre.dart';
 import 'package:fact_app/features/challenges/presentation/pages/challenges_page.dart';
 import 'package:fact_app/features/challenges/presentation/widgets/challenge_bubble.dart';
 import 'package:fact_app/features/challenges/presentation/widgets/challenge_genre_filter.dart';
-import 'package:fact_app/features/challenges/presentation/widgets/challenge_player_badge.dart';
 import 'package:fact_app/features/challenges/presentation/widgets/challenge_setup_view.dart';
 import 'package:fact_app/features/challenges/presentation/widgets/hunt_pause_view.dart';
 import 'package:fact_app/features/challenges/presentation/widgets/hunt_result_view.dart';
@@ -141,12 +140,8 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  Future<void> goToStepTwo(WidgetTester tester) =>
-      tapAt(tester, find.byKey(ChallengeSetupView.soloKey));
-
   /// Bedient den Assistenten bis zum Startpunkt-Picker.
   Future<void> goToPicker(WidgetTester tester) async {
-    await goToStepTwo(tester);
     await tapAt(
       tester,
       find.byKey(ChallengeSetupView.difficultyKey(PuzzleDifficulty.leicht)),
@@ -161,16 +156,8 @@ void main() {
   group('E-114: unter der Statusleiste', () {
     // Gesehen am Emulator (P46): die Uhr stand im Titel der Kopfblase und im
     // Zähler des Startpunkt-Bildschirms.
-    testWidgets('Schritt 1 und 2 beginnen darunter', (
-      WidgetTester tester,
-    ) async {
+    testWidgets('der Assistent beginnt darunter', (WidgetTester tester) async {
       await pump(tester, statusBar: 50);
-      expect(
-        tester.getTopLeft(find.byType(ChallengeBubble)).dy,
-        greaterThanOrEqualTo(50),
-      );
-
-      await goToStepTwo(tester);
       expect(
         tester.getTopLeft(find.byType(ChallengeBubble)).dy,
         greaterThanOrEqualTo(50),
@@ -181,7 +168,6 @@ void main() {
       WidgetTester tester,
     ) async {
       await pump(tester, statusBar: 50);
-      await goToStepTwo(tester);
 
       expect(tester.getTopLeft(find.byType(SingleChildScrollView)).dy, 50);
     });
@@ -218,40 +204,52 @@ void main() {
     }
   });
 
-  group('Schritt 1', () {
-    testWidgets('zeigt den Hero, beide Abzeichen und den Beitritt', (
+  group('Der Kopf', () {
+    testWidgets('zeigt den dunklen Kasten mit drei Pillen', (
       WidgetTester tester,
     ) async {
       await pump(tester);
 
-      // `:1686-1690`, der dunkle Kasten.
       expect(find.text('SCHNITZELJAGD IN MÜNCHEN'), findsOneWidget);
       expect(
-        find.text(stringsOf().text('challenge.hero.desc')),
+        find.text(stringsOf().text('challenge.hero.descSolo')),
         findsOneWidget,
       );
-      // `:1696-1701`, die vier Pillen.
       for (final String key in <String>[
         'challenge.pills.routes',
         'challenge.pills.stops',
-        'challenge.pills.modes',
         'challenge.pills.photo',
       ]) {
         expect(find.text(stringsOf().text(key)), findsOneWidget, reason: key);
       }
-      // `:1719-1721`, die beiden Kacheln mit ihren gezeichneten Abzeichen.
-      expect(find.byType(ChallengePlayerBadge), findsNWidgets(2));
-      expect(
-        find.text(stringsOf().text('challenge.select.solo')),
-        findsOneWidget,
-      );
-      expect(
-        find.text(stringsOf().text('challenge.select.group')),
-        findsOneWidget,
-      );
-      // `:1749`.
-      expect(find.text(stringsOf().text('group.join.cta')), findsOneWidget);
     });
+
+    for (final AppLanguage language in AppLanguage.values) {
+      testWidgets('E-127: weder Gruppe noch Einladungscode noch Freunde, '
+          '${language.code}', (WidgetTester tester) async {
+        await pump(tester, language: language);
+
+        for (final String key in <String>[
+          'challenge.select.solo',
+          'challenge.select.group',
+          'challenge.step.friends',
+          'challenge.pills.modes',
+          'group.join.cta',
+        ]) {
+          expect(
+            find.text(stringsOf(language).text(key)),
+            findsNothing,
+            reason: key,
+          );
+        }
+        expect(
+          find.textContaining(
+            RegExp('freund|friend|gemeinsam', caseSensitive: false),
+          ),
+          findsNothing,
+        );
+      });
+    }
 
     testWidgets('der Kopf nennt die Stadt in der Sprache der App', (
       WidgetTester tester,
@@ -271,52 +269,22 @@ void main() {
       expect(find.textContaining('MÜNCHEN'), findsNothing);
     });
 
-    testWidgets('der Zähler steht auf 1/3 und hat keinen Zurück-Knopf', (
-      WidgetTester tester,
-    ) async {
+    testWidgets('der Zähler steht auf 1/2', (WidgetTester tester) async {
       await pump(tester);
 
-      // `stepTotal = 3` auch im Solo-Pfad, `:1631-1634`.
+      // Einstellen, dann Startpunkt. Die Frage nach der Gesellschaft fehlt
+      // bis zur Gruppen-Jagd (J35).
       expect(find.byKey(ChallengeBubble.counterKey), findsOneWidget);
-      expect(find.text('1/3'), findsOneWidget);
-      // `showBack={step > 1}`, `:1664`.
-      expect(find.byKey(ChallengeBubble.backButtonKey), findsNothing);
-    });
-
-    testWidgets('die Unterzeile fragt nach der Gesellschaft', (
-      WidgetTester tester,
-    ) async {
-      await pump(tester);
-
-      // `subForStep()`, `:1645`.
-      expect(
-        find.text(stringsOf().text('challenge.step.friends')),
-        findsOneWidget,
-      );
-    });
-
-    testWidgets('nichts vom Solo-Setup ist schon sichtbar', (
-      WidgetTester tester,
-    ) async {
-      await pump(tester);
-
-      expect(find.byKey(ChallengeSetupView.startKey), findsNothing);
-      expect(
-        find.byKey(ChallengeSetupView.difficultyKey(PuzzleDifficulty.leicht)),
-        findsNothing,
-      );
-      expect(find.byType(ChallengeGenreFilter), findsNothing);
+      expect(find.text('1/2'), findsOneWidget);
     });
   });
 
-  group('Schritt 2, Solo', () {
-    testWidgets('Solo führt zu Schwierigkeit, Dauer, Route und Themen', (
+  group('Die Einstellungen', () {
+    testWidgets('Schwierigkeit, Dauer, Route und Themen stehen sofort da', (
       WidgetTester tester,
     ) async {
       await pump(tester);
-      await goToStepTwo(tester);
 
-      expect(find.text('2/3'), findsOneWidget);
       expect(
         find.text(stringsOf().text('challenge.step.time')),
         findsOneWidget,
@@ -347,7 +315,6 @@ void main() {
       WidgetTester tester,
     ) async {
       await pump(tester);
-      await goToStepTwo(tester);
 
       // `:1851-1853`. Die kürzere `challenge.easyDesc` gehört zum alten
       // Demo-Pfad und darf hier gerade nicht stehen.
@@ -362,7 +329,6 @@ void main() {
       WidgetTester tester,
     ) async {
       await pump(tester);
-      await goToStepTwo(tester);
 
       // `:1910-1913`. Die erwarteten Zahlen stehen hier ausgeschrieben, damit
       // die Zusicherung nicht über dieselbe Aufzählung läuft wie der Code.
@@ -376,30 +342,6 @@ void main() {
       expect(find.text('90 min'), findsOneWidget);
       expect(find.text('9 $suffix'), findsOneWidget);
     });
-
-    testWidgets('der Zurück-Knopf führt zurück und setzt die Auswahl zurück', (
-      WidgetTester tester,
-    ) async {
-      await pump(tester);
-      await goToStepTwo(tester);
-      await tapAt(
-        tester,
-        find.byKey(ChallengeSetupView.difficultyKey(PuzzleDifficulty.leicht)),
-      );
-      await tapAt(
-        tester,
-        find.byKey(ChallengeSetupView.durationKey(HuntDuration.thirty)),
-      );
-      expect(_startEnabled(tester), isTrue);
-
-      await tapAt(tester, find.byKey(ChallengeBubble.backButtonKey));
-      expect(find.text('1/3'), findsOneWidget);
-
-      // `goBack()` löscht `diff` und `duration`, `:1624`. Ohne das stünde der
-      // Startknopf beim Wiedereintritt scharf, ohne dass etwas gewählt ist.
-      await goToStepTwo(tester);
-      expect(_startEnabled(tester), isFalse);
-    });
   });
 
   group('Der Startknopf', () {
@@ -407,7 +349,6 @@ void main() {
       WidgetTester tester,
     ) async {
       await pump(tester);
-      await goToStepTwo(tester);
       expect(_startEnabled(tester), isFalse);
 
       await tapAt(
@@ -428,7 +369,6 @@ void main() {
       WidgetTester tester,
     ) async {
       await pump(tester);
-      await goToStepTwo(tester);
 
       // `opacity: (!diff || !duration) ? 0.4 : 1`, `:1982`.
       expect(_startOpacity(tester), 0.4);
@@ -453,19 +393,7 @@ void main() {
       expect(tester.takeException(), isNull);
       expect(find.byType(HuntStartPointView), findsOneWidget);
       expect(find.byKey(ChallengeSetupView.startKey), findsNothing);
-      expect(find.text('SCHRITT 3 VON 3'), findsOneWidget);
-    });
-
-    testWidgets('Gruppe und Beitritt führen heute nirgendwohin', (
-      WidgetTester tester,
-    ) async {
-      await pump(tester);
-      await tapAt(tester, find.byKey(ChallengeSetupView.groupKey));
-      expect(find.text('1/3'), findsOneWidget);
-
-      await tapAt(tester, find.byKey(ChallengeSetupView.joinKey));
-      expect(find.text('1/3'), findsOneWidget);
-      expect(tester.takeException(), isNull);
+      expect(find.text('SCHRITT 2 VON 2'), findsOneWidget);
     });
   });
 
@@ -474,7 +402,6 @@ void main() {
       WidgetTester tester,
     ) async {
       await pump(tester);
-      await goToStepTwo(tester);
 
       expect(ChallengeGenre.values, hasLength(8));
       for (final ChallengeGenre genre in ChallengeGenre.values) {
@@ -495,7 +422,6 @@ void main() {
       WidgetTester tester,
     ) async {
       await pump(tester);
-      await goToStepTwo(tester);
 
       // `allClear`, `:1540`.
       expect(find.byKey(ChallengeGenreFilter.hintKey), findsNothing);
@@ -506,7 +432,6 @@ void main() {
       WidgetTester tester,
     ) async {
       await pump(tester);
-      await goToStepTwo(tester);
 
       await tapAt(
         tester,
@@ -532,7 +457,6 @@ void main() {
       WidgetTester tester,
     ) async {
       await pump(tester);
-      await goToStepTwo(tester);
 
       final Finder tile = find.byKey(
         ChallengeGenreFilter.tileKey(ChallengeGenre.nature),
@@ -547,7 +471,6 @@ void main() {
       WidgetTester tester,
     ) async {
       await pump(tester);
-      await goToStepTwo(tester);
 
       await tapAt(
         tester,
@@ -570,17 +493,20 @@ void main() {
     ) async {
       await pump(tester, language: AppLanguage.en);
 
-      expect(find.text('Solo or with friends?'), findsOneWidget);
-      expect(find.text('Play together with friends'), findsOneWidget);
-      // `group.join.cta`, seit P37 `translations.jsx:2006`.
-      expect(find.text('Join with invite code'), findsOneWidget);
+      expect(find.text('How long do you have?'), findsOneWidget);
+      expect(
+        find.text(
+          'Crack the clues, solve riddles on the spot and collect facts as '
+          'you go.',
+        ),
+        findsOneWidget,
+      );
     });
 
     testWidgets('auch die Beschriftungen aus der Ergänzung', (
       WidgetTester tester,
     ) async {
       await pump(tester, language: AppLanguage.en);
-      await goToStepTwo(tester);
 
       expect(find.text('DURATION'), findsOneWidget);
       expect(find.text('5 STOPS'), findsOneWidget);
@@ -602,10 +528,7 @@ void main() {
     ///
     /// `toImage()` **muss** in `tester.runAsync` laufen, sonst hängt es bis
     /// zur Zeitüberschreitung (Muster 19).
-    Future<(ByteData pixels, int width)> paintPage(
-      WidgetTester tester, {
-      bool stepTwo = false,
-    }) async {
+    Future<(ByteData pixels, int width)> paintPage(WidgetTester tester) async {
       const Key boundaryKey = Key('challenge-paint-boundary');
       tester.view
         ..physicalSize = const Size(390 * 3, 844 * 3)
@@ -628,9 +551,6 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      if (stepTwo) {
-        await goToStepTwo(tester);
-      }
 
       final RenderRepaintBoundary boundary = tester
           .renderObject<RenderRepaintBoundary>(find.byKey(boundaryKey));
@@ -664,7 +584,7 @@ void main() {
       );
     }
 
-    /// Die Mitte des [index]-ten von drei Fortschrittsbalken.
+    /// Die Mitte des [index]-ten von zwei Fortschrittsbalken.
     ({int r, int g, int b}) progressSegment(
       WidgetTester tester,
       ByteData pixels,
@@ -675,7 +595,7 @@ void main() {
       return pixelAt(
         pixels,
         width,
-        bar.left + bar.width * (index * 2 + 1) / 6,
+        bar.left + bar.width * (index * 2 + 1) / 4,
         // Der Balken ist 3 Pixel hoch und sitzt am unteren Rand des
         // Innenabstands von 14.
         bar.bottom - 1.5,
@@ -699,25 +619,6 @@ void main() {
         lessThan(150),
         reason: 'der zweite Balken ist auf Schritt 1 schon voll',
       );
-      expect(progressSegment(tester, pixels, width, 2).g, lessThan(150));
-    });
-
-    testWidgets('auf Schritt 2 sind zwei von drei Balken voll', (
-      WidgetTester tester,
-    ) async {
-      final (ByteData pixels, int width) = await paintPage(
-        tester,
-        stepTwo: true,
-      );
-
-      expect(progressSegment(tester, pixels, width, 0).g, greaterThan(200));
-      expect(progressSegment(tester, pixels, width, 1), (
-        r: 255,
-        g: 224,
-        b: 102,
-      ));
-      // Der dritte bleibt grau, obwohl der Solo-Pfad hier endet, `:1633`.
-      expect(progressSegment(tester, pixels, width, 2).g, lessThan(150));
     });
 
     testWidgets('der Verlauf der Blase läuft schräg', (
@@ -763,103 +664,6 @@ void main() {
       final ({int r, int g, int b}) kante = pixelAt(pixels, width, 300, 8);
       final ({int r, int g, int b}) darunter = pixelAt(pixels, width, 300, 9);
       expect(kante.g, greaterThan(darunter.g + 10));
-    });
-
-    testWidgets('die beiden Abzeichen sind rot und violett', (
-      WidgetTester tester,
-    ) async {
-      // `:1139` gegen `:1171`. Der Verlauf ist der einzige Farbunterschied,
-      // den man ohne die Figur sieht.
-      final (ByteData pixels, int width) = await paintPage(tester);
-      final List<Rect> badges = tester
-          .widgetList(find.byType(ChallengePlayerBadge))
-          .map((Widget widget) => tester.getRect(find.byWidget(widget)))
-          .toList();
-      expect(badges, hasLength(2));
-
-      // Vier Pixel unter der Oberkante, mittig: dort liegt der Verlauf frei.
-      final ({int r, int g, int b}) solo = pixelAt(
-        pixels,
-        width,
-        badges.first.left + 32,
-        badges.first.top + 8,
-      );
-      final ({int r, int g, int b}) gruppe = pixelAt(
-        pixels,
-        width,
-        badges.last.left + 32,
-        badges.last.top + 8,
-      );
-      expect(solo.b, lessThan(100));
-      expect(solo.r, greaterThan(200));
-      expect(gruppe.b, greaterThan(150));
-      expect(gruppe.r, lessThan(200));
-    });
-
-    /// Ein Punkt im `viewBox` des Abzeichens, umgerechnet in Bildpunkte.
-    ///
-    /// Die Umrechnung steht in `_BadgePainter`: das Solo-Feld ist 52 mal 60
-    /// groß, wird mit dem Faktor 49,92/60 = 0,832 skaliert und sitzt unten
-    /// bündig (Ursprung (10,368 | 14,08) in der Kachel), das Gruppenfeld ist
-    /// 60 mal 60 und mittig (Ursprung (7,04 | 7,04)). Sie steht hier noch
-    /// einmal, weil eine falsche Abtaststelle einen grünen Test über die
-    /// falsche Stelle ergibt.
-    Offset inBadge(Rect badge, double vx, double vy, {required bool group}) {
-      const double skala = 0.832;
-      final double x0 = group ? 7.04 : 10.368;
-      final double y0 = group ? 7.04 : 14.08;
-      return Offset(badge.left + x0 + vx * skala, badge.top + y0 + vy * skala);
-    }
-
-    List<Rect> badgeRects(WidgetTester tester) => tester
-        .widgetList(find.byType(ChallengePlayerBadge))
-        .map((Widget widget) => tester.getRect(find.byWidget(widget)))
-        .toList();
-
-    testWidgets('das Solo-Abzeichen zeichnet Gesicht, Mützenpunkt und Arm', (
-      WidgetTester tester,
-    ) async {
-      // Drei Formen aus `:1148`, `:1152` und `:1156`, jede an ihrer eigenen
-      // Stelle. Ein Test, der nur den Rumpf abtastet, lässt ein Abzeichen
-      // ohne Kopf durchgehen; und weil alle drei Punkte an der Skalierung
-      // hängen, fällt mit ihnen auch ein geändertes `figureScale` auf.
-      final (ByteData pixels, int width) = await paintPage(tester);
-      final Rect solo = badgeRects(tester).first;
-
-      ({int r, int g, int b}) probe(double vx, double vy) {
-        final Offset at = inBadge(solo, vx, vy, group: false);
-        return pixelAt(pixels, width, at.dx, at.dy);
-      }
-
-      // Gesicht, `circle cx="26" cy="14" r="9" fill="#f5c9a0"`. Abgetastet
-      // unterhalb der Mütze, die den oberen Teil des Kreises verdeckt.
-      expect(probe(26, 20), (r: 245, g: 201, b: 160), reason: 'Gesicht');
-      // Der goldene Punkt auf der Mütze,
-      // `circle cx="26" cy="10" r="2" fill="#F5C518"`.
-      expect(probe(26, 10), (r: 245, g: 197, b: 24), reason: 'Mützenpunkt');
-      // Der linke Arm, `rect x="5" y="26" width="9" height="16" fill="#FF6B3D"`.
-      expect(probe(9.5, 34), (r: 255, g: 107, b: 61), reason: 'Arm');
-    });
-
-    testWidgets('das Gruppen-Abzeichen zeichnet beide Figuren', (
-      WidgetTester tester,
-    ) async {
-      // Das Abzeichen zeigt zwei Personen (`:1180-1192`). Ein Test, der nur
-      // einen Rumpf abtastet, lässt die zweite Figur ersatzlos verschwinden.
-      final (ByteData pixels, int width) = await paintPage(tester);
-      final Rect gruppe = badgeRects(tester).last;
-
-      ({int r, int g, int b}) probe(double vx, double vy) {
-        final Offset at = inBadge(gruppe, vx, vy, group: true);
-        return pixelAt(pixels, width, at.dx, at.dy);
-      }
-
-      // Erste Figur: roter Rumpf `:1183` und dunkle Mütze `:1181`.
-      expect(probe(39.6, 37.2), (r: 232, g: 56, b: 13), reason: 'Rumpf 1');
-      expect(probe(39.6, 14.4), (r: 26, g: 18, b: 8), reason: 'Mütze 1');
-      // Zweite Figur: gelber Rumpf `:1189` und heller Latz `:1192`.
-      expect(probe(22.8, 51.6), (r: 245, g: 197, b: 24), reason: 'Rumpf 2');
-      expect(probe(20, 39), (r: 255, g: 224, b: 102), reason: 'Latz');
     });
 
     testWidgets('die Zierkreise der Blase bleiben hauchdünn', (
@@ -997,7 +801,7 @@ void main() {
       expect(find.text('Marienplatz'), findsNothing);
 
       await tapAt(tester, find.byKey(HuntStartPointView.backKey));
-      expect(find.text('1/3'), findsOneWidget);
+      expect(find.text('1/2'), findsOneWidget);
     });
 
     group('mit Ortung außerhalb jeder Stadt (J18)', () {
@@ -1114,13 +918,13 @@ void main() {
       WidgetTester tester,
     ) async {
       // `onBack={() => setView('setup')}`, `:4444`. Der Assistent wird dabei
-      // neu aufgebaut und steht wieder auf Schritt 1, wie in der Quelle.
+      // neu aufgebaut und steht wieder ohne Auswahl da, wie in der Quelle.
       await pump(tester);
       await goToPicker(tester);
       await tapAt(tester, find.byKey(HuntStartPointView.backKey));
 
       expect(find.byType(HuntStartPointView), findsNothing);
-      expect(find.text('1/3'), findsOneWidget);
+      expect(find.text('1/2'), findsOneWidget);
     });
 
     testWidgets('ohne Fakten meldet der Picker und schickt zurück', (
@@ -1138,7 +942,7 @@ void main() {
         findsOneWidget,
       );
       expect(find.byType(HuntStartPointView), findsNothing);
-      expect(find.text('1/3'), findsOneWidget);
+      expect(find.text('1/2'), findsOneWidget);
     });
 
     testWidgets('die Meldung verschwindet nach 2800 Millisekunden', (
@@ -1306,7 +1110,7 @@ void main() {
   // gibt. Gebaut ist die Regel aus `app.jsx:868-869`, „zurück an dessen
   // Anfang“, siehe `docs/rebuild/p32-tabs.md`.
   group('Erneuter Tipp auf den Tab', () {
-    testWidgets('holt aus dem Startpunkt-Picker zurück auf Schritt 1', (
+    testWidgets('holt aus dem Startpunkt-Picker zurück in den Assistenten', (
       WidgetTester tester,
     ) async {
       final _OverviewCounter overview = _OverviewCounter();
@@ -1320,37 +1124,47 @@ void main() {
 
       expect(find.byType(HuntStartPointView), findsNothing);
       expect(find.byType(ChallengeSetupView), findsOneWidget);
-      expect(find.text('1/3'), findsOneWidget);
+      expect(find.text('1/2'), findsOneWidget);
     });
 
-    testWidgets('holt aus Schritt 2 zurück auf Schritt 1', (
+    Future<void> choose(WidgetTester tester) async {
+      await tapAt(
+        tester,
+        find.byKey(ChallengeSetupView.difficultyKey(PuzzleDifficulty.leicht)),
+      );
+      await tapAt(
+        tester,
+        find.byKey(ChallengeSetupView.durationKey(HuntDuration.thirty)),
+      );
+      expect(_startEnabled(tester), isTrue);
+    }
+
+    testWidgets('leert die Auswahl im Assistenten', (
       WidgetTester tester,
     ) async {
       final _OverviewCounter overview = _OverviewCounter();
       addTearDown(overview.dispose);
       await pump(tester, overview: overview);
-      await goToStepTwo(tester);
-      expect(find.text('2/3'), findsOneWidget);
+      await choose(tester);
 
       overview.bump();
       await tester.pumpAndSettle();
 
-      expect(find.text('1/3'), findsOneWidget);
-      expect(find.text('2/3'), findsNothing);
+      expect(_startEnabled(tester), isFalse);
     });
 
-    testWidgets('ein Neuaufbau ohne Tipp lässt den Schritt stehen', (
+    testWidgets('ein Neuaufbau ohne Tipp lässt die Auswahl stehen', (
       WidgetTester tester,
     ) async {
       final _OverviewCounter overview = _OverviewCounter();
       addTearDown(overview.dispose);
       await pump(tester, overview: overview);
-      await goToStepTwo(tester);
+      await choose(tester);
 
       overview.rebuild();
       await tester.pumpAndSettle();
 
-      expect(find.text('2/3'), findsOneWidget);
+      expect(_startEnabled(tester), isTrue);
     });
 
     testWidgets('eine laufende Jagd bleibt stehen', (
@@ -1386,21 +1200,10 @@ void main() {
     ]) {
       for (final double scale in <double>[1, 2]) {
         testWidgets(
-          'Schritt 1 auf ${size.width.toInt()} bei Schrift $scale läuft nicht '
+          'der Assistent auf ${size.width.toInt()} bei Schrift $scale läuft nicht '
           'über',
           (WidgetTester tester) async {
             await pump(tester, size: size, textScale: scale);
-            expect(tester.takeException(), isNull);
-            _expectInsideScreen(tester, size);
-          },
-        );
-
-        testWidgets(
-          'Schritt 2 auf ${size.width.toInt()} bei Schrift $scale läuft nicht '
-          'über',
-          (WidgetTester tester) async {
-            await pump(tester, size: size, textScale: scale);
-            await goToStepTwo(tester);
             expect(tester.takeException(), isNull);
             _expectInsideScreen(tester, size);
           },

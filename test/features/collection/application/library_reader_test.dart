@@ -15,10 +15,11 @@ void main() {
   Fact factWith({
     required int id,
     String city = 'München',
-    String category = 'Historisch',
+    String category = 'hist',
   }) => Fact(
     id: FactId(id),
-    content: FactText(title: 'Titel $id', category: category),
+    categoryId: category,
+    content: FactText(title: 'Titel $id'),
     city: FactCity(city),
   );
 
@@ -71,7 +72,7 @@ void main() {
       final List<Fact> order = libraryReaderOrder(
         facts: <Fact>[
           factWith(id: 1),
-          factWith(id: 2, category: 'Mythos'),
+          factWith(id: 2, category: 'myth'),
         ],
         cityKey: 'muenchen',
         collected: <int>{1, 2},
@@ -84,7 +85,7 @@ void main() {
       final List<Fact> order = libraryReaderOrder(
         facts: <Fact>[
           factWith(id: 1),
-          factWith(id: 2, category: 'Mythos'),
+          factWith(id: 2, category: 'myth'),
           factWith(id: 3),
         ],
         cityKey: 'muenchen',
@@ -95,19 +96,18 @@ void main() {
       expect(order.map((Fact f) => f.id.value), <int>[1, 3]);
     });
 
-    test('der Kapitelfilter geht über den Kategorieschlüssel, nicht den '
-        'Rohtext', () {
-      // `Historical` ist der englische Kategorietext derselben Kategorie.
-      // Verglichen wird nach `libraryCategoryKeyOf`, sonst fiele ein
-      // englischer Datensatz aus seinem eigenen Kapitel heraus.
+    test('Natur steht im Kapitel Geografie', () {
+      // Verglichen wird nach `libraryCategoryKeyOf` und nicht nach der rohen
+      // Kennung, sonst zählt das Kapitel einen Fakt, den man beim Blättern
+      // nicht findet.
       final List<Fact> order = libraryReaderOrder(
         facts: <Fact>[
-          factWith(id: 1, category: 'Historisch'),
-          factWith(id: 2, category: 'Historical'),
+          factWith(id: 1, category: 'geo'),
+          factWith(id: 2, category: 'nat'),
         ],
         cityKey: 'muenchen',
         collected: <int>{1, 2},
-        categoryKey: 'hist',
+        categoryKey: 'geo',
       );
 
       expect(order.map((Fact f) => f.id.value), <int>[1, 2]);

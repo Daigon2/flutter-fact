@@ -74,8 +74,8 @@ const Map<String, LegacyCity> legacyCities = <String, LegacyCity>{
 };
 
 /// Eine Kategorie in Dairens Schema. Die IDs sind die Kapitelschlüssel der
-/// App (`libraryCategoryKeyOf`), die Labels fangen so an, wie die App sie
-/// per Präfix erkennt.
+/// App (`FactCategory`). Die Labels liest die App nur noch als Rückfall für
+/// eine Kategorie, die sie nicht kennt.
 class LegacyCategory {
   const LegacyCategory(this.sortOrder, this.labelDe, this.labelEn);
 
@@ -147,8 +147,8 @@ String? _cityCodeOf(String? nr) =>
 
 LegacyCity? cityOfNr(String? nr) => legacyCities[_cityCodeOf(nr)];
 
-/// Ordnet ein Altlabel einer Kategorie zu, in derselben Reihenfolge wie
-/// `libraryCategoryKeyOf` in der App. Unbekanntes wird Geschichte.
+/// Ordnet ein Altlabel einer Kategorie zu. Die Reihenfolge zählt, weil nach
+/// dem Wortanfang gesucht wird. Unbekanntes wird Geschichte.
 String categoryIdOf(String? label) {
   final String key = (label ?? '').toLowerCase();
   const List<(String, String)> prefixes = <(String, String)>[

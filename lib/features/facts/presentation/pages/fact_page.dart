@@ -10,6 +10,7 @@ import 'package:fact_app/core/lifecycle/app_foreground.dart';
 import 'package:fact_app/core/widgets/css_gradient_geometry.dart';
 import 'package:fact_app/core/widgets/primary_button.dart';
 import 'package:fact_app/features/facts/application/collected_facts_providers.dart';
+import 'package:fact_app/features/facts/application/fact_category.dart';
 import 'package:fact_app/features/facts/application/fact_providers.dart';
 import 'package:fact_app/features/facts/application/fact_speech_providers.dart';
 import 'package:fact_app/features/facts/domain/entities/fact.dart';
@@ -558,7 +559,7 @@ class _FactPageState extends ConsumerState<FactPage> {
       language.code,
       fallbackLanguageCode: AppLanguage.fallback.code,
     );
-    final FactCategoryLook look = factCategoryLookOf(fact.canonicalCategory);
+    final FactCategory look = FactCategory.ofId(fact.categoryId);
     // `:457` und `:472-475`: die Liste wird bis zur höchsten Hochziffer aller
     // vier Textfelder mit Platzhaltern aufgefüllt, damit jedes `[n]` eine
     // Zeile findet. Gezählt wird über alle vier, auch über die noch
@@ -677,7 +678,7 @@ class _FactPageState extends ConsumerState<FactPage> {
   Widget _collectButton(
     BuildContext context,
     Fact fact,
-    FactCategoryLook look,
+    FactCategory look,
     FactDetailPalette palette,
     AppStrings strings,
   ) {
@@ -743,7 +744,7 @@ class _FactPageState extends ConsumerState<FactPage> {
   Widget _walkThereButton(
     BuildContext context,
     String label,
-    FactCategoryLook look,
+    FactCategory look,
     FactDetailPalette palette,
   ) {
     final bool light = palette == FactDetailPalette.light;
@@ -828,7 +829,7 @@ class _FactPageState extends ConsumerState<FactPage> {
     BuildContext context,
     Fact fact,
     FactText content,
-    FactCategoryLook look,
+    FactCategory look,
     FactDetailPalette palette,
     AppStrings strings,
     double height,
@@ -1113,7 +1114,7 @@ class _FactPageState extends ConsumerState<FactPage> {
     BuildContext context,
     Fact fact,
     FactText content,
-    FactCategoryLook look,
+    FactCategory look,
     FactDetailPalette palette,
     AppStrings strings,
     AppLanguage language,
@@ -1201,7 +1202,7 @@ class _FactPageState extends ConsumerState<FactPage> {
   Widget _categoryRow(
     Fact fact,
     FactText content,
-    FactCategoryLook look,
+    FactCategory look,
     FactDetailPalette palette,
     AppStrings strings,
   ) {
@@ -1215,7 +1216,7 @@ class _FactPageState extends ConsumerState<FactPage> {
         // sich den freien Platz mit Nummer und Ort, und der Kategoriename
         // bekäme ein Auslassungszeichen, obwohl er Platz hätte. Der
         // Skalierungstest sichert die Messung zu.
-        _categoryChip(look, strings),
+        _categoryChip(fact, look, palette, strings),
         // `gap: 8` an der Zeile, `:353`.
         const SizedBox(width: 8),
         _fileNumber(fact, palette, strings),
@@ -1295,12 +1296,18 @@ class _FactPageState extends ConsumerState<FactPage> {
   }
 
   /// `:354-366`.
-  Widget _categoryChip(FactCategoryLook look, AppStrings strings) {
+  Widget _categoryChip(
+    Fact fact,
+    FactCategory look,
+    FactDetailPalette palette,
+    AppStrings strings,
+  ) {
+    final Color fill = look.color.withAlpha(factCategoryChipFillAlpha);
     return Container(
       padding: const EdgeInsets.fromLTRB(7, 4, 10, 4),
       decoration: BoxDecoration(
         // `${cat.color}18` und `1px solid ${cat.color}44`, `:357`.
-        color: look.color.withAlpha(0x18),
+        color: fill,
         border: Border.fromBorderSide(
           BorderSide(color: look.color.withAlpha(0x44)),
         ),
@@ -1313,13 +1320,23 @@ class _FactPageState extends ConsumerState<FactPage> {
           const SizedBox(width: 5),
           Flexible(
             child: Text(
-              // `t('cat.' + catKey, lang)`, `:365`.
-              strings.text('cat.${look.key}'),
+              // `t('cat.' + catKey, lang)`, `:365`. Bei einer unbekannten
+              // Kategorie der Name vom Server.
+              unlistedCategoryLabel(
+                    fact,
+                    languageCode: strings.language.code,
+                    fallbackLanguageCode: AppLanguage.fallback.code,
+                  ) ??
+                  strings.text(look.nameKey),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: FactTypography.heading.copyWith(
                 fontSize: 12,
-                color: look.color,
+                color: readableCategoryColor(
+                  look,
+                  surface: Color.alphaBlend(fill, palette.background),
+                  ink: palette.ink,
+                ),
               ),
             ),
           ),
@@ -1330,7 +1347,7 @@ class _FactPageState extends ConsumerState<FactPage> {
 
   /// `:359-364`: 20 mal 20, Radius 6, Verlauf `145deg`, harter Schatten
   /// `0 2px 0 ${cat.dk}`, Zeichen in Größe 11.
-  Widget _categoryGlyph(FactCategoryLook look) {
+  Widget _categoryGlyph(FactCategory look) {
     const Size box = Size.square(20);
     final ({Alignment begin, Alignment end}) gradient = cssLinearGradientEnds(
       angleDegrees: 145,
@@ -1391,7 +1408,7 @@ class _FactPageState extends ConsumerState<FactPage> {
   /// Fern liest er nur den Anfang, siehe [_speak].
   Widget _listenButton(
     Fact fact,
-    FactCategoryLook look,
+    FactCategory look,
     FactDetailPalette palette,
     AppStrings strings,
     AppLanguage language,
@@ -1578,7 +1595,7 @@ class _FactPageState extends ConsumerState<FactPage> {
   List<Widget> _body(
     Fact fact,
     FactText content,
-    FactCategoryLook look,
+    FactCategory look,
     FactDetailPalette palette,
     AppStrings strings,
     AppLanguage language,
@@ -1620,7 +1637,7 @@ class _FactPageState extends ConsumerState<FactPage> {
         widgets.add(_paragraph(part, palette, sourceCount));
       }
     }
-    widgets.add(_moreToggle(look, strings));
+    widgets.add(_moreToggle(look, palette, strings));
     return widgets;
   }
 
@@ -1631,7 +1648,7 @@ class _FactPageState extends ConsumerState<FactPage> {
   /// Standort einzuschalten. 🚶 mit Ortung, 📍 ohne.
   Widget _teaserNote(
     Fact fact,
-    FactCategoryLook look,
+    FactCategory look,
     FactDetailPalette palette,
     AppStrings strings,
     AppLanguage language, {
@@ -1707,7 +1724,11 @@ class _FactPageState extends ConsumerState<FactPage> {
   ///
   /// Ein Knopf an derselben Stelle unter dem letzten sichtbaren Absatz, mit
   /// `aria-expanded` als `expanded` und der Mindesthöhe 44 der Quelle.
-  Widget _moreToggle(FactCategoryLook look, AppStrings strings) {
+  Widget _moreToggle(
+    FactCategory look,
+    FactDetailPalette palette,
+    AppStrings strings,
+  ) {
     final bool expanded = _showMore;
     return Semantics(
       button: true,
@@ -1726,7 +1747,11 @@ class _FactPageState extends ConsumerState<FactPage> {
             strings.text(expanded ? 'fact.showLess' : 'fact.showMore'),
             style: FactTypography.heading.copyWith(
               fontSize: 15,
-              color: look.color,
+              color: readableCategoryColor(
+                look,
+                surface: palette.background,
+                ink: palette.ink,
+              ),
             ),
           ),
         ),
@@ -1741,7 +1766,7 @@ class _FactPageState extends ConsumerState<FactPage> {
   /// gebucht wurde. Was gutgeschrieben ist, zeigt die Münzpille der Karte
   /// mit dem Stand des Servers.
   Widget _discoveredBanner(
-    FactCategoryLook look,
+    FactCategory look,
     FactDetailPalette palette,
     AppStrings strings,
   ) {

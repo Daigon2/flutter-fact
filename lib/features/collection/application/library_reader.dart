@@ -119,7 +119,7 @@ List<Fact> libraryReaderOrder({
       if (collected.contains(fact.id.value) &&
           libraryCityKeyOf(fact) == cityKey &&
           (categoryKey == null ||
-              libraryCategoryKeyOf(fact.canonicalCategory) == categoryKey))
+              libraryCategoryKeyOf(fact.categoryId) == categoryKey))
         fact,
   ];
   order.sort((Fact a, Fact b) => a.id.value.compareTo(b.id.value));

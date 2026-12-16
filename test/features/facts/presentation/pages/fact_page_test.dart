@@ -7,6 +7,7 @@ import 'package:fact_app/app/localization/localization_providers.dart';
 import 'package:fact_app/app/theme/fact_theme.dart';
 import 'package:fact_app/core/lifecycle/app_foreground.dart';
 import 'package:fact_app/features/facts/application/collected_facts_providers.dart';
+import 'package:fact_app/features/facts/application/fact_category.dart';
 import 'package:fact_app/features/facts/application/fact_providers.dart';
 import 'package:fact_app/features/facts/application/fact_speech_providers.dart';
 import 'package:fact_app/features/facts/domain/collected_facts_store.dart';
@@ -97,7 +98,7 @@ void main() {
     String? bodyExtra,
     String? bodyBackground,
     String? bodyToday,
-    String category = 'Architektur',
+    String category = 'arch',
     String? place = 'Glyptothek · Koenigsplatz',
     String? source = 'Wikipedia · Stadtarchiv Muenchen',
     String? caption,
@@ -107,6 +108,7 @@ void main() {
   }) {
     return Fact(
       id: factId,
+      categoryId: category,
       number: number,
       content: FactText(
         title: title,
@@ -115,7 +117,6 @@ void main() {
         bodyBackground: bodyBackground,
         bodyToday: bodyToday,
         place: place,
-        category: category,
         source: source,
         caption: caption,
       ),
@@ -277,13 +278,75 @@ void main() {
     ) async {
       // Gegenprobe zu einer fest verdrahteten Kategorie: "Natur" ist grün mit
       // Blatt, "Architektur" blau mit Turm.
-      await pumpFact(tester, fact: factFixture(category: 'Natur'));
+      await pumpFact(tester, fact: factFixture(category: 'nat'));
 
       expect(find.text('🌿'), findsOneWidget);
       final Text label = tester.widget<Text>(
         find.text(stringsOf().text('cat.nat')),
       );
-      expect(label.style!.color, factCategoryLookOf('Natur').color);
+      expect(
+        label.style!.color,
+        readableCategoryColor(
+          FactCategory.nat,
+          surface: Color.alphaBlend(
+            FactCategory.nat.color.withAlpha(factCategoryChipFillAlpha),
+            FactDetailPalette.light.background,
+          ),
+          ink: FactDetailPalette.light.ink,
+        ),
+      );
+    });
+
+    for (final (AppLanguage language, String name) in <(AppLanguage, String)>[
+      (AppLanguage.de, 'Persönlichkeiten'),
+      (AppLanguage.en, 'People'),
+    ]) {
+      testWidgets('E-81: ein Fakt über eine Person heißt $name und nicht '
+          'Historisch, ${language.code}', (tester) async {
+        await pumpFact(
+          tester,
+          fact: factFixture(category: 'pers'),
+          language: language,
+        );
+
+        expect(find.text(name), findsOneWidget);
+        expect(find.text('👤'), findsOneWidget);
+        expect(find.text('🏛'), findsNothing);
+        expect(
+          find.text(AppStrings.of(language).text('cat.hist')),
+          findsNothing,
+        );
+      });
+    }
+
+    testWidgets('eine unbekannte Kategorie zeigt den Namen vom Server', (
+      tester,
+    ) async {
+      await pumpFact(
+        tester,
+        fact: factFixture(category: 'raumfahrt').copyWith(
+          content: const FactText(title: 'Titel', category: 'Raumfahrt'),
+        ),
+      );
+
+      expect(tester.takeException(), isNull);
+      expect(find.text('Raumfahrt'), findsOneWidget);
+      expect(find.text('📍'), findsWidgets);
+    });
+
+    testWidgets('ohne Kennung und ohne Namen steht „Weitere“ da', (
+      tester,
+    ) async {
+      await pumpFact(
+        tester,
+        fact: const Fact(
+          id: factId,
+          content: FactText(title: 'Titel'),
+        ),
+      );
+
+      expect(tester.takeException(), isNull);
+      expect(find.text('Weitere'), findsOneWidget);
     });
 
     testWidgets('der Hero trägt die Hero-Farben des Fakts', (tester) async {
@@ -845,7 +908,7 @@ void main() {
       await pumpFact(
         tester,
         fact: factFixture(
-          category: 'Natur',
+          category: 'nat',
           bodyExtra: 'Der zweite Absatz mit genug Text fuer den Filter.',
         ),
       );
@@ -853,7 +916,14 @@ void main() {
       final Text button = tester.widget<Text>(
         find.text(stringsOf().text('fact.showMore')),
       );
-      expect(button.style!.color, factCategoryLookOf('Natur').color);
+      expect(
+        button.style!.color,
+        readableCategoryColor(
+          FactCategory.nat,
+          surface: FactDetailPalette.light.background,
+          ink: FactDetailPalette.light.ink,
+        ),
+      );
     });
   });
 

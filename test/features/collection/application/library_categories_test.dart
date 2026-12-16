@@ -1,171 +1,54 @@
 import 'package:fact_app/features/collection/application/library_categories.dart';
+import 'package:fact_app/features/facts/application/fact_category.dart';
 import 'package:fact_app/features/facts/domain/entities/fact.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_city.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_id.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_text.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-/// Die elf Kapitel eines Bands.
-///
-/// Der wichtigste Block ist der mittlere: er nagelt **jeden** der
-/// zweiunddreißig Kategorietexte der Karte auf sein Kapitel fest. Vor dem
-/// 03.09.2026 fielen vierzehn davon auf „Historisch", weil die Abbildung
-/// nur sechs Ziele kannte (E-78). Ohne diesen Block ließe sich eine Zeile
-/// der Abbildung entfernen, und die Kapitel auf jedem Cover verschoben
-/// sich, ohne dass ein Test rot wird.
+/// Die elf Kapitel eines Bands und das zwölfte für Unbekanntes.
 void main() {
   Fact factWith({
     required int id,
     String city = 'München',
-    String category = 'Historisch',
+    String category = 'hist',
   }) => Fact(
     id: FactId(id),
-    content: FactText(title: 'Titel $id', category: category),
+    categoryId: category,
+    content: FactText(title: 'Titel $id'),
     city: FactCity(city),
   );
 
   group('Abbildung', () {
-    test('die elf Schlüssel treffen sich selbst', () {
-      expect(libraryCategoryKeyOf('Historisch'), 'hist');
-      expect(libraryCategoryKeyOf('Architektur'), 'arch');
-      expect(libraryCategoryKeyOf('Mythos'), 'myth');
-      expect(libraryCategoryKeyOf('Fun-Fact'), 'fun');
-      expect(libraryCategoryKeyOf('Geografie'), 'geo');
-      expect(libraryCategoryKeyOf('Stadt heute'), 'heute');
+    test('jede Kennung hat ihr Kapitel, nur Natur steht unter Geografie', () {
+      // Ausgeschrieben, damit keine Zeile still wegfällt: vor E-78 landeten
+      // fünf Kategorien unter Geschichte.
+      const Map<String, String> chapters = <String, String>{
+        'hist': 'hist',
+        'arch': 'arch',
+        'myth': 'myth',
+        'fun': 'fun',
+        'geo': 'geo',
+        'nat': 'geo',
+        'kul': 'kul',
+        'pers': 'pers',
+        'kult': 'kult',
+        'dark': 'dark',
+        'kirche': 'kirche',
+        'heute': 'heute',
+        'unknown': 'unknown',
+      };
+      expect(chapters.keys, <String>{
+        for (final FactCategory category in FactCategory.values) category.id,
+      });
+      chapters.forEach((String id, String chapter) {
+        expect(libraryCategoryKeyOf(id), chapter, reason: id);
+      });
     });
 
-    test('die Groß- und Kleinschreibung ist gleichgültig', () {
-      expect(libraryCategoryKeyOf('HISTORISCH'), 'hist');
-      expect(libraryCategoryKeyOf('architektur'), 'arch');
-    });
-
-    test('Geschichte trifft dieselbe Zeile wie Historisch', () {
-      // `k.startsWith('hist') || k.startsWith('gesch')`.
-      expect(libraryCategoryKeyOf('Geschichte'), 'hist');
-    });
-
-    test('Natur fällt bewusst auf Geografie und nicht auf den Rückfall', () {
-      // Eigene Zeile in der Quelle, deshalb keine Folge des Rückfalls.
-      expect(libraryCategoryKeyOf('Natur'), 'geo');
-      expect(libraryCategoryKeyOf('Nature'), 'geo');
-    });
-
-    test('die vier Schreibweisen von „Stadt heute" treffen alle', () {
-      expect(libraryCategoryKeyOf('Stadt heute'), 'heute');
-      expect(libraryCategoryKeyOf('heute'), 'heute');
-      expect(libraryCategoryKeyOf('Aktuell'), 'heute');
-      expect(libraryCategoryKeyOf('City Today'), 'heute');
-      expect(libraryCategoryKeyOf('Today'), 'heute');
-    });
-
-    test('„today" trifft nur als ganzes Wort, nicht als Anfang', () {
-      // In der Quelle steht dort `k === 'today'` und nicht `startsWith`.
-      // Alles andere, was mit „today" anfängt, fällt auf den Rückfall.
-      expect(libraryCategoryKeyOf('Todays Special'), 'hist');
-    });
-
-    test('ein leerer Text fällt auf den Rückfall', () {
-      expect(libraryCategoryKeyOf(''), 'hist');
-    });
-  });
-
-  group('E-78: jeder Kategorietext der Karte trifft sein Kapitel', () {
-    // **Die vollständige Aliastabelle der Karte**, abgeschrieben aus
-    // `features/discovery/presentation/fact_categories.dart`, und daneben das
-    // Kapitel, in dem der Text im Reiseführer landen muss.
-    //
-    // Warum abgeschrieben und nicht importiert: Regel 8 lässt `collection`
-    // nicht in die Presentation von `discovery`. Diese Liste ist damit die
-    // zweite, unabhängige Abschrift, genau wie die Kategorietabelle selbst.
-    // Läuft sie auseinander, wird dieser Test rot, und das ist sein Zweck.
-    //
-    // **`nat` ist der einzige Kartenschlüssel ohne eigenes Kapitel**, mit
-    // Absicht: `walletKatToKey` hat für Natur eine Zeile auf `geo`.
-    const Map<String, String> expectedChapter = <String, String>{
-      'Historisch': 'hist',
-      'Historical': 'hist',
-      'Historical Figures': 'pers',
-      'Architektur': 'arch',
-      'Architecture': 'arch',
-      'Fun-Fact': 'fun',
-      'Fun Fact': 'fun',
-      'Geografie': 'geo',
-      'Geographie': 'geo',
-      'Mythos': 'myth',
-      'Mythen': 'myth',
-      'Myth & Legend': 'myth',
-      'Natur': 'geo',
-      'Nature': 'geo',
-      'Kulinarik': 'kul',
-      'Kulinarisch': 'kul',
-      'Food & Drink': 'kul',
-      'Persönlichkeiten': 'pers',
-      'Personalities': 'pers',
-      'Kultur': 'kult',
-      'Kunst & Kultur': 'kult',
-      'Art & Culture': 'kult',
-      'Dunkel & Kriminell': 'dark',
-      'Dark & Criminal': 'dark',
-      'Dark History': 'dark',
-      'Kirche & Glaube': 'kirche',
-      'Church & Faith': 'kirche',
-      'Stadt heute': 'heute',
-      'Stadt Heute': 'heute',
-      'City Today': 'heute',
-      'Today': 'heute',
-      'Aktuell': 'heute',
-    };
-
-    test('alle zweiunddreißig Texte treffen', () {
-      expect(expectedChapter.length, 32);
-      for (final MapEntry<String, String> entry in expectedChapter.entries) {
-        expect(
-          libraryCategoryKeyOf(entry.key),
-          entry.value,
-          reason: '"${entry.key}" erwartet Kapitel "${entry.value}"',
-        );
-      }
-    });
-
-    test('kein Text landet mehr im Rückfall, außer er ist unbekannt', () {
-      // Vor dem 03.09.2026 fielen vierzehn dieser Texte auf `hist`. Wären es
-      // wieder mehr als die vier echten `hist`-Texte, hätte jemand eine Zeile
-      // der Abbildung entfernt.
-      final Iterable<String> toHistory = expectedChapter.entries
-          .where((MapEntry<String, String> e) => e.value == 'hist')
-          .map((MapEntry<String, String> e) => e.key);
-
-      expect(toHistory, <String>['Historisch', 'Historical']);
-    });
-
-    test('Historical Figures war der auffälligste Fall und ist behoben', () {
-      // Die Karte führt es als `pers`, ausdrücklich nicht als `hist`. Weil der
-      // Text mit „hist" anfängt, gewinnt in der Quelle die Reihenfolge der
-      // Prüfungen. Deshalb steht die `pers`-Zeile jetzt **vor** der
-      // `hist`-Zeile, und dieser Test hält genau das fest.
-      expect(libraryCategoryKeyOf('Historical Figures'), 'pers');
-      expect(libraryCategoryKeyOf('Historisch'), 'hist');
-    });
-
-    test('Architektur gewinnt gegen Kunst, ein Buchstabe Unterschied', () {
-      // `arch` muss vor `art` geprüft werden. „architektur" fängt mit „arc"
-      // an, nicht mit „art", aber wer die Zeilen sortiert, merkt es nicht.
-      expect(libraryCategoryKeyOf('Architektur'), 'arch');
-      expect(libraryCategoryKeyOf('Art & Culture'), 'kult');
-    });
-
-    test('Kulinarik gewinnt gegen Kultur, drei Buchstaben Überschneidung', () {
-      expect(libraryCategoryKeyOf('Kulinarik'), 'kul');
-      expect(libraryCategoryKeyOf('Kultur'), 'kult');
-      expect('kulinarik'.startsWith('kul'), isTrue);
-      expect('kultur'.startsWith('kul'), isTrue);
-    });
-
-    test('ein unbekannter Text fällt weiter auf hist', () {
-      // Der Rückfall der Quelle bleibt. Er fängt jetzt aber nur noch, was
-      // wirklich niemand kennt.
-      expect(libraryCategoryKeyOf('Quantenphysik'), 'hist');
-      expect(libraryCategoryKeyOf(''), 'hist');
+    test('eine fremde oder fehlende Kennung fällt nicht auf Geschichte', () {
+      expect(libraryCategoryKeyOf('raumfahrt'), 'unknown');
+      expect(libraryCategoryKeyOf(null), 'unknown');
     });
   });
 
@@ -184,11 +67,57 @@ void main() {
       expect(chapters.length, 11);
     });
 
+    test('„Weitere“ kommt nur dazu, wenn die Stadt so einen Fakt hat', () {
+      List<String> keysFor(List<Fact> facts) => <String>[
+        for (final LibraryChapter chapter in libraryChaptersOf(
+          facts: facts,
+          cityKey: 'muenchen',
+          collected: const <int>{2},
+        ))
+          chapter.categoryKey,
+      ];
+
+      expect(
+        keysFor(<Fact>[
+          factWith(id: 1),
+          factWith(id: 2, category: 'raumfahrt'),
+        ]),
+        <String>[...libraryCategoryOrder, 'unknown'],
+      );
+      expect(
+        keysFor(<Fact>[
+          factWith(id: 1),
+          factWith(id: 2, category: 'raumfahrt', city: 'Rom'),
+        ]),
+        libraryCategoryOrder,
+      );
+    });
+
+    test('kein Fakt geht verloren: die Kapitel zählen alle', () {
+      final List<LibraryChapter> chapters = libraryChaptersOf(
+        facts: <Fact>[
+          for (final (int i, String id) in <String>[
+            for (final FactCategory category in FactCategory.values)
+              category.id,
+            'raumfahrt',
+          ].indexed)
+            factWith(id: i + 1, category: id),
+        ],
+        cityKey: 'muenchen',
+        collected: const <int>{},
+      );
+
+      expect(
+        chapters.fold(0, (int sum, LibraryChapter c) => sum + c.total),
+        FactCategory.values.length + 1,
+      );
+    });
+
     test('gezählt werden Fakten der eigenen Stadt', () {
       final List<LibraryChapter> chapters = libraryChaptersOf(
         facts: <Fact>[
-          factWith(id: 1, category: 'Architektur'),
-          factWith(id: 2, category: 'Architektur', city: 'Rom'),
+          factWith(id: 1, category: 'arch'),
+          factWith(id: 2, category: 'arch', city: 'Rom'),
         ],
         cityKey: 'muenchen',
         collected: const <int>{1, 2},
@@ -205,7 +134,7 @@ void main() {
       // Die Kapitelliste aus Schritt 47 zeichnet „0 von 12" anders als ein
       // Kapitel, das es nicht gibt.
       final List<LibraryChapter> chapters = libraryChaptersOf(
-        facts: <Fact>[factWith(id: 1, category: 'Mythos')],
+        facts: <Fact>[factWith(id: 1, category: 'myth')],
         cityKey: 'muenchen',
         collected: const <int>{},
       );
@@ -221,9 +150,9 @@ void main() {
     test('angefangen heißt mindestens ein gesammelter Fakt', () {
       final List<LibraryChapter> chapters = libraryChaptersOf(
         facts: <Fact>[
-          factWith(id: 1, category: 'Mythos'),
-          factWith(id: 2, category: 'Fun-Fact'),
-          factWith(id: 3, category: 'Fun-Fact'),
+          factWith(id: 1, category: 'myth'),
+          factWith(id: 2, category: 'fun'),
+          factWith(id: 3, category: 'fun'),
         ],
         cityKey: 'muenchen',
         collected: const <int>{2},
@@ -240,7 +169,8 @@ void main() {
         facts: <Fact>[
           Fact(
             id: FactId(1),
-            content: const FactText(title: 'Ohne Stadt', category: 'Mythos'),
+            categoryId: 'myth',
+            content: const FactText(title: 'Ohne Stadt'),
           ),
         ],
         cityKey: 'muenchen',

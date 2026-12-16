@@ -1,56 +1,20 @@
-/// Die elf Kapitel eines Reiseführer-Bands und die Tabelle, die eine
-/// Fakt-Kategorie darauf abbildet.
+/// Die Kapitel eines Reiseführer-Bands.
 ///
 /// ## Quelle
 ///
-/// `02_Frontend/app/wallet-colors.jsx:75-100`: `window.WalletCats` (sechs
-/// Einträge), `window.WalletCatOrder` (ihre Reihenfolge) und
-/// `window.walletKatToKey` (die Abbildung). Der Kommentar dort sagt, warum es
-/// diese Tabelle überhaupt gibt: „Wird benutzt, weil die Reiseführer-Optik
-/// andere Glyphen will als das normale `window.CAT`."
+/// `02_Frontend/app/wallet-colors.jsx:75-100`. Dort sind es sechs Kapitel, und
+/// alles andere fällt auf Geschichte. **Der Eigentümer hat am 03.09.2026
+/// entschieden, dass Kulinarik, Persönlichkeiten, Kultur, Dunkles und Kirche
+/// eigene Kapitel bekommen** (E-78), damit sind es elf.
 ///
-/// ## Warum das eine zweite, unabhängige Abschrift ist
-///
-/// `features/discovery/presentation/fact_categories.dart` hält **zwölf**
-/// Kategorien mit Emoji und Farbe, aus `screen-map.jsx`. Diese hier hielt
-/// bis zum 03.09.2026 **sechs**, aus `wallet-colors.jsx`, und hält seit der
-/// Entscheidung zu E-78 **elf**. Das sind zwei Tabellen der Quelle mit
-/// verschiedenen Zwecken, und Regel 8 lässt `collection` ohnehin nicht in
-/// die Presentation von `discovery`.
-///
-/// **Die elf sind eine Teilmenge der zwölf**, das ist geprüft: es fehlt
-/// allein `nat`, und zwar mit Absicht, siehe unten.
-///
-/// ## Elf Kapitel, und warum es vorher fünf zu wenig waren
-///
-/// Am 03.09.2026 gemessen: `walletKatToKey` kennt nur sechs Ziele und
-/// fällt sonst auf `hist` zurück. Von den Kategorietexten, die
-/// `factCategoryAliases` kennt, trafen deshalb **vierzehn** auf `hist`,
-/// nämlich alle Schreibweisen von Kulinarik, Persönlichkeiten, Kultur,
-/// Dunkel & Kriminell und Kirche & Glaube. Ein Fakt über ein Restaurant
-/// stand im Reiseführer unter Geschichte, und `Historical Figures`, das
-/// die Karte ausdrücklich als `pers` führt, ebenfalls.
-///
-/// **Der Eigentümer hat am 03.09.2026 entschieden, dass die fünf ihr
-/// eigenes Kapitel bekommen** (E-78). Die Abbildung unten ist damit keine
-/// wörtliche Abschrift von `walletKatToKey` mehr, sondern die Quelle plus
-/// fünf Zeilen. Welche Reihenfolge die Prüfungen haben, ist dabei nicht
-/// gleichgültig, und `library_categories_test.dart` nagelt jeden der
-/// zweiunddreißig Kategorietexte einzeln fest.
-///
-/// **Kein Wortlaut war nötig, und das war beim Fragen noch nicht klar.**
-/// `cat.kul`, `cat.pers` und `cat.chr` stehen zweisprachig in den
-/// erzeugten Tabellen. Für `kult` und `dark` liefert die Aliastabelle der
-/// Karte beide Sprachen als Paar mit, siehe die beiden Ergänzungs-Einträge
-/// in `app_strings_supplement.dart`. Erfunden ist nichts.
-///
-/// **Eine Ausnahme ist ausdrücklich gewollt:** `Natur` und `Nature` fallen auf
-/// `geo`, weil `walletKatToKey` dafür eine eigene Zeile hat
-/// (`if (k.startsWith('natur')) return 'geo'`). Das ist keine Rückfall-Folge.
+/// Seit P48 entscheidet die feste Kennung aus der Datenbank und nicht mehr der
+/// Anfang des deutschen Namens. Dazu kommt ein zwölftes Kapitel „Weitere“, aber
+/// nur in einer Stadt, die Fakten einer unbekannten Kategorie hat.
 library;
 
 import 'package:fact_app/features/collection/application/generated/wallet_categories.g.dart';
 import 'package:fact_app/features/collection/application/library_city_key.dart';
+import 'package:fact_app/features/facts/application/fact_category.dart';
 import 'package:fact_app/features/facts/domain/entities/fact.dart';
 
 /// Die fünf Kapitel, die es in der Quelle nicht gibt.
@@ -89,95 +53,14 @@ final List<String> libraryCategoryOrder = <String>[
   ...libraryExtraCategories,
 ];
 
-/// Der i18n-Schlüssel für den Namen von [categoryKey].
+/// In welchem Kapitel ein Fakt der Kategorie [categoryId] steht.
 ///
-/// Zehn der elf heißen `cat.<schlüssel>`. **Die Ausnahme ist `kirche`:** das
-/// Wörterbuch führt „Kirche & Glaube" unter `cat.chr`, während die
-/// Kategorietabelle der Karte den Schlüssel `kirche` benutzt. Zwei Namen für
-/// dieselbe Sache, und `t('cat.kirche')` fände nichts. Dieselbe Sorte
-/// Stolperstelle wie E-28 und E-63, hier einmal abgefangen statt an jeder
-/// Aufrufstelle.
-String libraryChapterNameKey(String categoryKey) =>
-    categoryKey == 'kirche' ? 'cat.chr' : 'cat.$categoryKey';
-
-/// Auf welches Kapitel [category] fällt.
-///
-/// **Bis zum 03.09.2026 war das die wörtliche Abschrift von
-/// `walletKatToKey` (`wallet-colors.jsx:88-100`). Jetzt ist es die Quelle
-/// plus fünf Zeilen**, weil die fünf zusammengefalteten Kategorien ihr
-/// eigenes Kapitel bekommen haben (E-78).
-///
-/// **Die Reihenfolge der Prüfungen ist der schwierige Teil**, und drei
-/// Stellen sind heikel:
-///
-/// * `historical figures` muss **vor** `hist` stehen, sonst gewinnt der
-///   Anfang des Wortes und eine Person landet unter Geschichte. Genau das
-///   tut die Quelle.
-/// * `arch` muss **vor** `art` stehen: `architektur` und `architecture`
-///   fangen mit `arc` an, nicht mit `art`, und der Unterschied ist ein
-///   Buchstabe.
-/// * `kulinar` muss **vor** `kultur` stehen. Beide fangen mit `kul` an,
-///   und eine Prüfung auf drei Buchstaben machte aus Kulinarik Kultur.
-///
-/// Der Rückfall bleibt `hist` und nicht `null`, wie in der Quelle. Er
-/// fängt jetzt aber nur noch wirklich unbekannte Texte und nicht mehr fünf
-/// ganze Kategorien.
-String libraryCategoryKeyOf(String category) {
-  final String key = category.toLowerCase();
-  // **Steht vor der `hist`-Zeile, und das ist der Kern der Erweiterung.**
-  // `Historical Figures` führt die Karte als `pers`, und der Text fängt mit
-  // „hist" an. Bei der Quelle gewinnt deshalb `hist`, und eine Person landet
-  // unter Geschichte. Genau dieser Fall war der auffälligste Beleg in E-78.
-  if (key.startsWith('historical figures')) {
-    return 'pers';
-  }
-  if (key.startsWith('hist') || key.startsWith('gesch')) {
-    return 'hist';
-  }
-  // Vor `art`: `architektur` und `architecture` fangen mit „arc" an, nicht
-  // mit „art", der Unterschied ist ein Buchstabe.
-  if (key.startsWith('arch')) {
-    return 'arch';
-  }
-  if (key.startsWith('myth')) {
-    return 'myth';
-  }
-  if (key.startsWith('fun')) {
-    return 'fun';
-  }
-  if (key.startsWith('geo')) {
-    return 'geo';
-  }
-  if (key.startsWith('natur')) {
-    return 'geo';
-  }
-  // `kulinar` vor `kultur`: beide fangen mit „kul" an, und ein `startsWith`
-  // auf drei Buchstaben würde Kulinarik zu Kultur machen.
-  if (key.startsWith('kulinar') || key.startsWith('food')) {
-    return 'kul';
-  }
-  if (key.startsWith('kultur') ||
-      key.startsWith('kunst') ||
-      key.startsWith('art')) {
-    return 'kult';
-  }
-  if (key.startsWith('persön') || key.startsWith('person')) {
-    return 'pers';
-  }
-  if (key.startsWith('dunkel') || key.startsWith('dark')) {
-    return 'dark';
-  }
-  if (key.startsWith('kirche') || key.startsWith('church')) {
-    return 'kirche';
-  }
-  if (key.startsWith('stadt heute') ||
-      key.startsWith('heute') ||
-      key.startsWith('aktuell') ||
-      key.startsWith('city today') ||
-      key == 'today') {
-    return 'heute';
-  }
-  return 'hist';
+/// Das Kapitel heißt wie die Kategorie. Nur `nat` steht unter `geo`: die Quelle
+/// hat dafür eine eigene Zeile (`wallet-colors.jsx:94`). Eine fremde Kennung
+/// landet in `unknown` und nicht wie in der Quelle unter Geschichte.
+String libraryCategoryKeyOf(String? categoryId) {
+  final FactCategory category = FactCategory.ofId(categoryId);
+  return category == FactCategory.nat ? FactCategory.geo.id : category.id;
 }
 
 /// Ein Kapitel eines Bands: wie viele Fakten es hat und wie viele davon
@@ -190,7 +73,7 @@ final class LibraryChapter {
     required this.total,
   });
 
-  /// Der Kapitelschlüssel, einer aus [libraryCategoryOrder].
+  /// Der Kapitelschlüssel, einer aus [libraryCategoryOrder] oder `unknown`.
   final String categoryKey;
 
   /// Wie viele Fakten dieses Kapitels gesammelt sind.
@@ -221,8 +104,12 @@ final class LibraryChapter {
   String toString() => 'LibraryChapter($categoryKey, $collected/$total)';
 }
 
-/// Die sechs Kapitel der Stadt [cityKey], immer alle sechs und immer in der
+/// Die Kapitel der Stadt [cityKey], immer alle elf und immer in der
 /// Reihenfolge von [libraryCategoryOrder].
+///
+/// Dahinter „Weitere“, falls die Stadt Fakten einer unbekannten Kategorie hat.
+/// Hinten, damit sich keine römische Zahl verschiebt, und nur dann, weil ein
+/// leeres „Weitere“ niemandem etwas sagt.
 ///
 /// **Auch leere Kapitel kommen mit**, genau wie in der Quelle:
 /// `wltCityCats` legt für jeden Schlüssel eine Zeile an und zählt danach hoch
@@ -241,7 +128,7 @@ List<LibraryChapter> libraryChaptersOf({
     if (libraryCityKeyOf(fact) != cityKey) {
       continue;
     }
-    final String key = libraryCategoryKeyOf(fact.canonicalCategory);
+    final String key = libraryCategoryKeyOf(fact.categoryId);
     totals[key] = (totals[key] ?? 0) + 1;
     if (collected.contains(fact.id.value)) {
       collectedCounts[key] = (collectedCounts[key] ?? 0) + 1;
@@ -249,7 +136,10 @@ List<LibraryChapter> libraryChaptersOf({
   }
 
   return <LibraryChapter>[
-    for (final String key in libraryCategoryOrder)
+    for (final String key in <String>[
+      ...libraryCategoryOrder,
+      if (totals.containsKey(FactCategory.unknown.id)) FactCategory.unknown.id,
+    ])
       LibraryChapter(
         categoryKey: key,
         collected: collectedCounts[key] ?? 0,

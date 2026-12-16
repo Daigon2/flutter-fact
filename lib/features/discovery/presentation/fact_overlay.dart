@@ -10,7 +10,7 @@ library;
 
 import 'package:fact_app/core/diagnostics/diagnostic_sink.dart';
 import 'package:fact_app/features/discovery/presentation/fact_balloon_images.dart';
-import 'package:fact_app/features/discovery/presentation/fact_categories.dart';
+import 'package:fact_app/features/facts/application/fact_category.dart';
 import 'package:fact_app/features/facts/domain/entities/fact.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_coordinates.dart';
 import 'package:fact_app/map/domain/map_overlay.dart';
@@ -22,12 +22,11 @@ import 'package:fact_app/map/domain/map_position.dart';
 /// teilen: zwei gleiche Kennungen überschreiben sich, und zwar lautlos.
 const String factOverlayId = 'discovery.facts';
 
-/// Gemeldet, wenn ein Fakt eine Kategorie trägt, die die Tabelle nicht kennt.
+/// Gemeldet, wenn ein Fakt eine Kategorie-Kennung trägt, die `FactCategory`
+/// nicht kennt.
 ///
-/// Der Rückfall auf `hist` ist Parität (`screen-map.jsx:260`) und wird nicht
-/// angetastet. Ohne diese Meldung würde eine neu eingeführte Kategorie in den
-/// Daten aber stillschweigend rot, und niemand erführe, dass die Aliastabelle
-/// nachzuziehen ist.
+/// Der Ballon wird dann grau. Ohne diese Meldung erführe niemand, dass die
+/// Redaktion eine neue Kategorie angelegt hat und die App sie braucht.
 const String unknownFactCategoryEvent = 'discovery.facts.unknown_category';
 
 /// Wie eng Fakten zu einer Gruppe zusammengefasst werden.
@@ -84,8 +83,8 @@ const double factOverlayMinZoom = 11;
 ///    nullfähig (`Fact.coordinates`), die Quelle filtert genauso
 ///    (`screen-map.jsx:1892`: `f.lat != null && f.lng != null`), und im Backend
 ///    tut es `_team_generate_orders` auch.
-/// 2. **Die Kategorie wird über die Aliastabelle abgebildet**, mit Rückfall auf
-///    `hist` und einer Meldung, siehe [unknownFactCategoryEvent].
+/// 2. **Die Kategorie kommt aus `Fact.categoryId`**, eine unbekannte wird grau
+///    und gemeldet, siehe [unknownFactCategoryEvent].
 /// 3. **Der Sammelzustand kommt als Parameter herein, nicht aus einem
 ///    Provider.** [collected] hält die Kennungen der gesammelten Fakten;
 ///    diese Funktion bleibt rein und ohne Riverpod. Wer den Zustand liest,
@@ -112,10 +111,9 @@ MapOverlay factOverlayOf(
     if (coordinates == null) {
       continue;
     }
-    final String category = fact.canonicalCategory;
-    final String? key = factCategoryKeyOrNull(category);
-    if (key == null) {
-      unknownCategories.add(category);
+    final FactCategory category = FactCategory.ofId(fact.categoryId);
+    if (category == FactCategory.unknown) {
+      unknownCategories.add(fact.categoryId ?? '(ohne)');
     }
     // Der Sammelzustand entscheidet über Bild **und** über das Feld `state`,
     // und beide müssen zusammenpassen: `factProximityOf` liest das Feld, um
@@ -132,7 +130,7 @@ MapOverlay factOverlayOf(
           latitude: coordinates.latitude,
           longitude: coordinates.longitude,
         ),
-        styleId: factBalloonStyleId(key ?? fallbackFactCategoryKey, state),
+        styleId: factBalloonStyleId(category.id, state),
         state: state,
       ),
     );
@@ -143,8 +141,8 @@ MapOverlay factOverlayOf(
     diagnostics.report(
       DiagnosticEvent(unknownFactCategoryEvent, <String, String>{
         'count': '${sorted.length}',
-        // Die Kategorietexte selbst, nicht die Fakt-Kennungen: gebraucht wird
-        // der fehlende Eintrag in der Aliastabelle, und der steht hier.
+        // Die Kategorie-Kennungen selbst, nicht die der Fakten: gebraucht wird
+        // der fehlende Eintrag in `FactCategory`, und der steht hier.
         'categories': sorted.join(','),
       }),
     );

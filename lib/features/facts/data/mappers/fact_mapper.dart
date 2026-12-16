@@ -67,11 +67,6 @@ class FactMapper {
   /// Zustandslos, [puzzleMapper] ist austauschbar.
   const FactMapper({this.puzzleMapper = const FactPuzzleMapper()});
 
-  /// Vorgabewert der Spalte `kategorie`: `text not null default 'Fun-Fact'`.
-  ///
-  /// Nur Ausfallwert, kein Ersatz für fehlende Redaktionsarbeit.
-  static const String defaultCategory = 'Fun-Fact';
-
   /// Baut die Rätsel eines Fakts.
   final FactPuzzleMapper puzzleMapper;
 
@@ -190,7 +185,7 @@ class FactMapper {
       bodyBackground: reader.optionalString('text3'),
       bodyToday: reader.optionalString('text4'),
       place: reader.optionalString('ort'),
-      category: reader.optionalString('kategorie') ?? defaultCategory,
+      category: reader.optionalString('kategorie'),
       source: reader.optionalString('quelle'),
       caption: reader.optionalString('caption'),
       hook: reader.optionalString('hook'),
@@ -210,6 +205,7 @@ class FactMapper {
       coordinates: _readCoordinates(reader),
       city: _readCity(reader),
       zone: reader.optionalInt('zone'),
+      categoryId: reader.optionalString('category_id'),
       genre: reader.optionalString('genre'),
       qualityScore: reader.optionalIntInRange('quality_score', min: 1, max: 3),
       heroColors: _readHeroColors(reader),

@@ -40,11 +40,10 @@ void main() {
   }
 
   group('kanonische Werte', () {
-    test('Titel und Kategorie kommen aus der Standardsprache', () {
+    test('der Titel kommt aus der Standardsprache', () {
       final fact = factWith();
 
       expect(fact.canonicalTitle, 'Die Glyptothek');
-      expect(fact.canonicalCategory, 'Architektur');
     });
 
     test('eine Übersetzung verschiebt den kanonischen Wert nicht', () {
@@ -54,10 +53,6 @@ void main() {
         },
       );
 
-      // An canonicalCategory hängen Kategoriefarbe und die Trophäen-Regeln des
-      // Backends (`lower(f.kategorie) LIKE 'hist%'`). Würde hier die Übersetzung
-      // gewinnen, wären beide auf Englisch kaputt.
-      expect(fact.canonicalCategory, 'Architektur');
       expect(fact.canonicalTitle, 'Die Glyptothek');
       expect(fact.contentFor('en').category, 'Architecture');
     });
@@ -277,6 +272,7 @@ void main() {
         coordinates: FactCoordinates.tryFrom(latitude: 1, longitude: 2),
         city: const FactCity('München'),
         zone: 1,
+        categoryId: 'arch',
         genre: 'Architektur',
         qualityScore: 2,
         heroColors: const <String>['#000000'],
@@ -304,6 +300,7 @@ void main() {
         ),
         'city': base.copyWith(city: const FactCity('Passau')),
         'zone': base.copyWith(zone: 3),
+        'categoryId': base.copyWith(categoryId: 'myth'),
         'genre': base.copyWith(genre: 'Mythos'),
         'qualityScore': base.copyWith(qualityScore: 3),
         'heroColors': base.copyWith(heroColors: const <String>['#ffffff']),
@@ -323,7 +320,7 @@ void main() {
         ),
       };
 
-      expect(variants, hasLength(20));
+      expect(variants, hasLength(21));
       variants.forEach((field, variant) {
         expect(
           variant,
