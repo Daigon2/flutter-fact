@@ -16,7 +16,7 @@ steht in den Dokumenten der Tabelle.
 
 ## Stand
 
-**Zuletzt aktualisiert:** 16.12.2026, nach P10.
+**Zuletzt aktualisiert:** 16.12.2026, nach P10b und P13.
 
 - **35 von 50 Schritten** stehen auf `[x]`: 1 bis 22, 25 bis 27, 31, 33 bis 37,
   39 und 45 bis 47. Davon sind **20, 22 und 31 nur lokal fertig.**
@@ -26,10 +26,10 @@ steht in den Dokumenten der Tabelle.
   Ankunftsregeln, Spielfigur, Tab-Leiste, Tutorial, Startbild, GPS-Zustände,
   Akte, Audio, Anmeldung und Profil (P26 bis P40) sind nachgezogen. Der Link
   aus der Passwort-Mail wartet auf D5.
-- **Die Datenbank ist Dairens Schema** (ADR-011): vierzehn Migrationen in
+- **Die Datenbank ist Dairens Schema** (ADR-011): fünfzehn Migrationen in
   `supabase/migrations/`. Die ersten zwölf sind per md5 wortgleich mit dem
-  Live-Projekt `ulnhwlynoecztcykbqtj`, **Hook und Städteliste sind dort noch
-  nicht ausgespielt** (gemessen 16.12.2026, D2). Daten in `app` und `private`, `public` nur Views und
+  Live-Projekt `ulnhwlynoecztcykbqtj`, **Hook, Städteliste und Rätsel-Auswertung
+  sind dort noch nicht ausgespielt** (gemessen 16.12.2026, D2). Daten in `app` und `private`, `public` nur Views und
   RPCs als Vertrag. Die Live-Datenbank ist absichtlich leer.
 - **CI:** Job `schema` baut die Migrationen von null (Gate 5), lintet (5b) und
   führt pgTAP aus (5c). Die Septemberarbeit ist gemergt (`f978c84`), 2897
@@ -38,10 +38,10 @@ steht in den Dokumenten der Tabelle.
 ## Als Nächstes
 
 Die Reihenfolge steht in `docs/rebuild/queue.md` und wird nur dort gepflegt.
-Das oberste offene Paket ist dran. Stand 16.12.2026 nach P10: als Nächstes P10b
-(Schalter für die Rangliste) und P13 (Rätsel-Auswertung). P41 wartet auf
-den Routendienst, P44 auf J3 und J4. Offene Fragen: J3, J4 und J9 bis J23 an
-Janek (J13, J20 und J22 vor der Veröffentlichung), D2 bis D8 an Dairen, Wortlaut in
+Das oberste offene Paket ist dran. Stand 16.12.2026 nach P13: als Nächstes P14
+(Konto löschen). P41 wartet auf den Routendienst, P44 auf J3 und J4. Offene
+Fragen: J3, J4 und J9 bis J25 an Janek (J13, J20, J22 und J24 vor der
+Veröffentlichung), D2 bis D9 an Dairen, Wortlaut in
 `docs/rebuild/fragen.md`. Am Gerät zu prüfen steht je Paket in der
 Warteschlange (Figur, Linie). Docker läuft;
 `npx supabase@2.116.0 db start` und `… test db` gehen lokal.
@@ -96,6 +96,15 @@ Die letzten fünf Einträge, neueste zuerst. Wer einen neuen einträgt, streicht
 den ältesten; die vollständigen Einträge bis zum 04.09.2026 stehen im Archiv
 `docs/protocol/2026-08-bis-12.md`, neuere werden dort angehängt.
 
+### 16.12.2026, Rätsel-Auswertung und Ranglisten-Schalter (P10b, P13)
+
+`submit_puzzle_answer` prüft Antworten auf dem Server, in der gefragten
+Sprache. Die Belohnung ist eingebaut und steht auf 0 (J24).
+**Überraschend:** bei 6 von 35 Seed-Rätseln steht die Lösung im Fragetext und
+ist ohne Konto lesbar (E-101, D9). Und `value` behält nach einem gescheiterten
+Neuladen den alten Wert: wer sich ausblendete, sähe ohne Netz weiter seinen
+Platz. Deshalb `valueIfCurrent`.
+
 ### 16.12.2026, Rangliste und ein Stand je Konto (P10, E-100)
 
 Die Rangliste steht im Profil, ein Tipp öffnet die Spielerkarte.
@@ -131,12 +140,3 @@ nächste an der Kartenmitte (höchstens 30 km), sonst „Unterwegs“. Die feste
 außerhalb jeder Stadt dauerhaft um einen Standort, den sie längst hat
 (E-89). Und die Registrierung schickt München mit, auch wenn niemand etwas
 gewählt hat; das behebt P12b.
-
-### 16.12.2026, Anmeldung und Profil (P40)
-
-Verständliche Fehler mit Zeitlimit, Bildschirm für das neue Passwort,
-Rückweg ins Profil, Schrift „Groß“. Abmelden löscht die Kontodaten am
-Gerät. **Überraschend:** auch ein Abmelden durch den Server hätte Funde
-aus dem Funkloch gelöscht, ganz ohne Abgleich. Jetzt fällt am Gerät nur
-weg, was der Server bestätigt hat. Und `router.refresh()` hob das `pop`
-nach der Anmeldung auf, man blieb angemeldet vor dem Formular stehen.

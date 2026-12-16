@@ -335,9 +335,12 @@ Jagd-Feinschliff und Creator bei ihren Schritten nach v1.
 - [x] **P12 Öffentliche Städteliste.** View `public.cities` (id, slug, Name je
   Sprache, Land, Mittelpunkt), nur freigeschaltete Städte, 21 pgTAP-Prüfungen.
   Nur lokal ausgespielt, live erst mit D2.
-- [ ] **P10b Schalter „In der Rangliste zeigen“** (J22, nach Empfehlung):
-  im Profil, anfangs an, über `set_rankings_visibility`.
-- [ ] **P13 Rätsel-Auswertung** `submit_puzzle_answer`, Belohnung als eigener Anlass.
+- [x] **P10b Schalter „In der Rangliste zeigen“** (J22, nach Empfehlung):
+  im Profil, anfangs an, über `set_rankings_visibility`. Erledigt am 16.12.2026
+  (`docs/rebuild/p10-rangliste.md`, Abschnitt 3).
+- [x] **P13 Rätsel-Auswertung** `submit_puzzle_answer`, Belohnung als eigener Anlass.
+  Erledigt am 16.12.2026 (`docs/rebuild/p13-raetsel-auswertung.md`), nur lokal
+  ausgespielt. Die Belohnung steht auf 0 bis J24; Versuche J25, Dairen D9.
 - [ ] **P14 Konto löschen** (Store-Pflicht).
 - [ ] **P15 Hinweise** lesen und kaufen, Kosten als Wallet-Buchung.
 - [ ] **P16 Englisch als Grundsprache (E8)** prüfen: Veröffentlichung verlangt

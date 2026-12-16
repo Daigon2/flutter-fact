@@ -32,7 +32,9 @@ class LeaderboardSection extends ConsumerWidget {
     final AsyncValue<List<RankedPlayer>> top = ref.watch(
       leaderboardProvider(account),
     );
-    final RankedPlayer? own = ref.watch(ownRankedPlayerProvider(account)).value;
+    final RankedPlayer? own = ref
+        .watch(ownRankedPlayerProvider(account))
+        .valueIfCurrent;
     final List<RankedPlayer>? players = top.value;
     final Leaderboard? board = players == null
         ? null

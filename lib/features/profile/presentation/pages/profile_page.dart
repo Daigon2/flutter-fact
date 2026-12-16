@@ -34,6 +34,7 @@ class ProfilePage extends ConsumerWidget {
     required this.onSignOut,
     required this.onReplayTutorial,
     required this.ranking,
+    required this.rankingVisibility,
     super.key,
   });
 
@@ -64,6 +65,9 @@ class ProfilePage extends ConsumerWidget {
   /// Die Rangliste. Nur mit Konto zu sehen (`screen-profil.jsx:1830`), und
   /// erst im Baum, wenn der Bereich offen ist.
   final Widget ranking;
+
+  /// Der Schalter zu „In der Rangliste zeigen“ (P10b). Nur mit Konto.
+  final Widget rankingVisibility;
 
   Future<void> _askSignOut(BuildContext context, AppStrings strings) async {
     if (await confirmSignOut(context, strings)) {
@@ -167,6 +171,14 @@ class ProfilePage extends ConsumerWidget {
             ),
           ),
           divider,
+          if (isSignedIn) ...<Widget>[
+            ProfileSettingRow(
+              icon: '👀',
+              label: strings.text('ranking.showMe'),
+              trailing: rankingVisibility,
+            ),
+            divider,
+          ],
           ProfileSettingRow(
             icon: '↻',
             label: strings.text('profil.replayTutorial'),

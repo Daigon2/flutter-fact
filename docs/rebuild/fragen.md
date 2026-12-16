@@ -134,6 +134,23 @@ Liste enthält auch Konten mit 0 Punkten, etwa das Redaktionskonto; die App
 blendet sie aus, über die RPC sind ihre Namen trotzdem lesbar.
 Einzelheiten in `docs/rebuild/p10-rangliste.md`.
 
+### D9 Rätsel: Anlass geöffnet, und die Lösung steht im Fragetext
+**Lage 1, so gebaut:** `submit_puzzle_answer` wertet Antworten aus
+(`20261216110000_puzzle_answers.sql`). Die Belohnung läuft über deine
+`reward_causes`. Dafür habe ich `source_kind = 'puzzle'` erlaubt, `submission_id`
+darf bei Rätseln leer sein, es gibt einen Zeiger `reward_cause_current`, und drei
+deiner Trigger lassen genau diesen Anlass durch. Einreichungen bleiben gesperrt.
+Die Regel steht auf 0, bezahlt wird nichts.
+**Frage 1:** Einverstanden, oder hattest du für Rätsel etwas anderes vor?
+**Lage 2:** Im Seed endet die Frage bei 6 von 35 Rätseln auf
+„→ ANTWORT_KURZ: 4“ oder ähnlich, also mit der Lösung. Das liest jeder, auch
+ohne Konto, über `public.facts.puzzle_fit` und `get_fact_puzzles` (E-101). Die
+App zeigt solche Rätsel nicht an, die Daten verlassen den Server trotzdem. Es
+kommt aus dem Altbestand, `tool/import_legacy_facts.dart` übernimmt den Text so.
+**Frage 2:** Soll der Import den Teil ab „→ ANTWORT_KURZ“ abschneiden, und soll
+`validate_puzzle` solche Fragen ablehnen?
+**Empfehlung:** beides, bevor echte Fakten in die Datenbank kommen.
+
 ## An Janek
 
 ### J1 Sehen Gäste im Münzflug „+50 🪙“?
@@ -401,9 +418,8 @@ Einzelheiten in `docs/rebuild/p12b-heimatort.md`.
 **Sollte vor der Veröffentlichung entschieden sein**, es geht um Privatsphäre.
 **Lage:** Wer einen Benutzernamen wählt, ist sofort für alle sichtbar, mit Name,
 Punkten und Platz. Technisch lesbar ist das auch ohne Konto. Bei der
-Registrierung steht „Sichtbar in der Rangliste“ am Namen. Die Datenbank kann
-ein Konto ausblenden, die App hat dafür aber keinen Schalter, und die PWA auch
-nicht. Einen Text gibt es nirgends, deshalb habe ich keinen gebaut.
+Registrierung steht „Sichtbar in der Rangliste“ am Namen. Die PWA hat keinen
+Schalter zum Ausblenden und keinen Text dafür.
 **Möglichkeiten:**
 1. Schalter im Profil unter „Einstellungen“, anfangs an. DE „In der Rangliste
    zeigen“, EN „Show me on the leaderboard“.
@@ -414,7 +430,8 @@ nicht. Einen Text gibt es nirgends, deshalb habe ich keinen gebaut.
 
 **Empfehlung:** 1. Der Hinweis bei der Registrierung informiert vorher, und wer
 nicht mehr will, kommt mit einem Tipp heraus.
-**Bis dahin gebaut:** 3, wie in der PWA.
+**So gebaut** am 16.12.2026 (P10b), mit den Texten aus Möglichkeit 1. Du kannst
+es noch umwerfen: 3 heißt eine Zeile weniger im Profil, 2 braucht eine Migration.
 Einzelheiten in `docs/rebuild/p10-rangliste.md`.
 
 ### J23 Rangliste: Texte, und sehen Gäste sie?
@@ -432,6 +449,43 @@ die ist seit dem 15.12.2026 der Zielstand.
 **Empfehlung, so gebaut:** Texte wie oben, Liste nur mit Konto.
 **Alternative:** Gäste sehen die Liste ohne eigenen Platz. Der Server erlaubt es
 schon, es sind wenige Zeilen in der App.
+
+### J24 Was bringt ein gelöstes Rätsel?
+**Lage:** Der Server kann Rätsel jetzt auswerten und belohnen, einmal je Konto
+und Rätsel. In der PWA gibt es dafür keinen eigenen Betrag: die 50 Münzen nach
+einem gelösten Rätsel sind der Lohn für den gesammelten Fakt, und den zahlt die
+App beim Sammeln schon. Wer falsch liegt, bekommt dort 10 statt 50. Ob jemand
+vor Ort ist, prüft niemand, man kann Rätsel also auch vom Sofa aus lösen.
+**Möglichkeiten:**
+1. 10 Münzen zusätzlich, keine XP und keine Ranglistenpunkte.
+2. Mehr, zum Beispiel 25 Münzen, oder auch XP.
+3. Nichts, wie in der PWA. Das Rätsel ist dann reiner Spaß.
+
+**Empfehlung:** 1. Ein gelöstes Rätsel soll sich lohnen, aber klar weniger als
+der Weg zum Fakt. Ohne XP und Punkte bleiben Level und Rangliste ein Maß für
+gesammelte Geschichten, und Raten vom Sofa bringt dort nichts. Die 10 habe ich
+gewählt, weil die PWA mit 50 und 10 rechnet.
+**Einen Trostpreis für falsche Antworten** würde ich nicht bauen: der Fakt zahlt
+hier immer voll, auch wenn das Rätsel danebengeht.
+**Bis dahin gebaut:** 3. Einschalten ist ein SQL-Befehl. Wer vorher ein Rätsel
+löst, bekommt nichts nachgezahlt, deshalb am besten vor dem Start entscheiden.
+Einzelheiten in `docs/rebuild/p13-raetsel-auswertung.md`.
+
+### J25 Wie oft darf man raten, und was steht nach einer falschen Antwort da?
+**Lage:** In der PWA hat man bei getippten Antworten zwei Versuche, bei Auswahl
+und Kompass einen. Danach ist die Station vorbei, und die Erklärung mit der
+Lösung erscheint. In einer neuen Jagd geht es von vorn los. Der Server kennt
+keine Jagd, er braucht eine Zeitgrenze.
+**Möglichkeiten:**
+1. Gleich viele Versuche, nach 24 Stunden wieder frei. Die Erklärung kommt nur,
+   wenn die Antwort stimmt.
+2. Gleich viele Versuche und danach für immer vorbei. Dann darf die Erklärung
+   auch nach dem letzten Fehler erscheinen, wie in der PWA.
+3. Versuche wie 1, Erklärung auch nach Fehlern. Wer wartet, kennt dann die
+   Lösung. Harmlos, solange Rätsel nichts zahlen.
+
+**Empfehlung, so gebaut:** 1. Niemand verliert ein Rätsel für immer wegen eines
+Tippfehlers, und die Lösung bleibt etwas wert.
 
 ## Beantwortet
 

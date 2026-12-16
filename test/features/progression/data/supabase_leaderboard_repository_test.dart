@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -237,6 +238,177 @@ void main() {
           ),
         ).own(userId),
         isNull,
+      );
+    });
+  });
+
+  group('Sichtbarkeit (P10b)', () {
+    /// Meldet [signedInAs] an und stellt dieses Profil davor.
+    Future<SupabaseLeaderboardRepository> signedIn({
+      String signedInAs = userId,
+      Map<String, Object?>? profile = const <String, Object?>{
+        'show_in_rankings': true,
+        'version': 4,
+      },
+      Object? answer = const <String, Object?>{
+        'api_version': 1,
+        'data': <String, Object?>{'visible': false},
+      },
+      int status = 200,
+    }) async {
+      final client = SupabaseClient(
+        'https://projekt.test',
+        'sb_publishable_test',
+        authOptions: AuthClientOptions(
+          autoRefreshToken: false,
+          pkceAsyncStorage: _InMemoryPkceStorage(),
+        ),
+        httpClient: MockClient((request) async {
+          if (request.url.path.endsWith('/token')) {
+            return reply(request, <String, Object?>{
+              'access_token': signedInAs,
+              'token_type': 'bearer',
+              'expires_in': 3600,
+              'refresh_token': 'r',
+              'user': <String, Object?>{
+                'id': signedInAs,
+                'aud': 'authenticated',
+                'created_at': '2026-01-01T00:00:00Z',
+                'app_metadata': <String, Object?>{},
+                'user_metadata': <String, Object?>{},
+              },
+            });
+          }
+          requests.add(request);
+          return request.url.path.endsWith('/profiles')
+              ? reply(request, <Object?>[?profile])
+              : reply(request, answer, status: status);
+        }),
+      );
+      addTearDown(client.dispose);
+      await client.auth.signInWithPassword(email: 'a@b.de', password: 'x');
+      return SupabaseLeaderboardRepository(client, diagnostics: sink);
+    }
+
+    test('liest den Stand aus der eigenen Profilzeile', () async {
+      final repository = await signedIn(
+        profile: <String, Object?>{'show_in_rankings': false, 'version': 4},
+      );
+
+      expect(await repository.isVisible(userId), isFalse);
+      expect(requests.single.url.queryParameters['id'], 'eq.$userId');
+    });
+
+    test('schreibt mit frisch gelesener Version und eigener Kennung', () async {
+      final repository = await signedIn();
+
+      expect(await repository.setVisible(userId, visible: false), isFalse);
+      await repository.setVisible(userId, visible: false);
+
+      expect(requests[1].url.path, endsWith('/rpc/set_rankings_visibility'));
+      final List<Map<String, Object?>> bodies = <Map<String, Object?>>[
+        for (final int i in <int>[1, 3])
+          jsonDecode(requests[i].body) as Map<String, Object?>,
+      ];
+      expect(bodies.first['p_visible'], isFalse);
+      expect(bodies.first['p_expected_version'], 4);
+      expect(bodies.first['p_operation'], isNot(bodies.last['p_operation']));
+    });
+
+    test('liefert, was der Server bestätigt, nicht den Wunsch', () async {
+      final repository = await signedIn(
+        answer: <String, Object?>{
+          'data': <String, Object?>{'visible': true},
+        },
+      );
+
+      expect(await repository.setVisible(userId, visible: false), isTrue);
+    });
+
+    test('nach einem Kontowechsel schreibt es nicht ins neue Konto', () async {
+      final repository = await signedIn(signedInAs: 'jemand-anderes');
+
+      await expectLater(
+        repository.setVisible(userId, visible: false),
+        throwsA(isA<LeaderboardUnavailable>()),
+      );
+      expect(requests.map((r) => r.url.path), everyElement(endsWith('files')));
+    });
+
+    test('veraltete Version, fehlende Zeile und unlesbare Antwort sind '
+        'Fehler', () async {
+      final conflict = await signedIn(
+        status: 400,
+        answer: <String, Object?>{
+          'code': '40001',
+          'message': 'profile version conflict',
+          'details': null,
+          'hint': null,
+        },
+      );
+      final missing = await signedIn(profile: null);
+      final unreadable = await signedIn(
+        profile: <String, Object?>{'version': 1},
+      );
+      final noAnswer = await signedIn(answer: <String, Object?>{});
+
+      for (final (SupabaseLeaderboardRepository repository, String code)
+          in <(SupabaseLeaderboardRepository, String)>[
+            (conflict, '40001'),
+            (missing, 'profile_missing'),
+            (unreadable, 'unreadable_visibility'),
+            (noAnswer, 'unreadable_visibility'),
+          ]) {
+        await expectLater(
+          repository.setVisible(userId, visible: false),
+          throwsA(
+            isA<LeaderboardUnavailable>().having((e) => e.code, 'code', code),
+          ),
+        );
+      }
+      expect(sink.events, hasLength(4));
+    });
+
+    test('antwortet niemand, endet der Versuch', () async {
+      final client = SupabaseClient(
+        'https://projekt.test',
+        'sb_publishable_test',
+        authOptions: const AuthClientOptions(autoRefreshToken: false),
+        httpClient: MockClient((r) => Completer<http.Response>().future),
+      );
+      addTearDown(client.dispose);
+
+      await expectLater(
+        SupabaseLeaderboardRepository(
+          client,
+          visibilityTimeout: const Duration(milliseconds: 20),
+        ).isVisible(userId),
+        throwsA(isA<LeaderboardUnavailable>()),
+      );
+    });
+
+    test('Namen und Antwort stehen so in den Migrationen', () {
+      final String write = File(
+        'supabase/migrations/20261021225158_editorial_puzzles.sql',
+      ).readAsStringSync();
+      expect(
+        write,
+        contains(
+          'create function public.'
+          '${SupabaseLeaderboardRepository.visibilityFunction}'
+          '(p_visible boolean,p_expected_version bigint,p_operation uuid)',
+        ),
+      );
+      expect(
+        write,
+        contains("jsonb_build_object('visible',p.show_in_rankings)"),
+      );
+      expect(
+        File(
+          'supabase/migrations/'
+          '20261023094152_public_progression_foundation.sql',
+        ).readAsStringSync(),
+        contains('updated_at,show_in_rankings from app.profiles'),
       );
     });
   });
