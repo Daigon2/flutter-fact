@@ -86,7 +86,7 @@ Pakete P06 bis P11.
 
 ## Was nicht in dieser Tabelle steht
 
-- **Pakete ohne eigenen Schritt:** Konto löschen (P14, Pflicht für v1),
+- **Pakete ohne eigenen Schritt:** Konto löschen (P14, fertig, live erst mit D2),
   öffentliche Städteliste (P12), Englisch als Grundsprache (P16), Daily
   (P22, RPCs `get_daily_today`, `get_daily_story`, `submit_daily_action`,
   `get_daily_history`). Sie stehen nur in `docs/rebuild/queue.md`.

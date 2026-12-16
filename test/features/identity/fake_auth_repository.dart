@@ -273,6 +273,54 @@ class FakeAuthRepository implements AuthRepository {
     }
   }
 
+  /// Ob es das Konto auf dem Server noch gibt.
+  bool accountIsThere = true;
+
+  /// Was [accountExists] nacheinander wirft; `null` heißt: antworten. Ist die
+  /// Liste leer, antwortet es immer.
+  final List<Object?> accountExistsFailures = <Object?>[];
+
+  /// Wie oft [accountExists] gerufen wurde.
+  int accountExistsCount = 0;
+
+  @override
+  Future<bool> accountExists() async {
+    accountExistsCount++;
+    if (accountExistsFailures.isNotEmpty) {
+      final Object? problem = accountExistsFailures.removeAt(0);
+      if (problem != null) {
+        throw problem;
+      }
+    }
+    return accountIsThere;
+  }
+
+  /// Was [deleteAccount] wirft, oder `null` für Erfolg.
+  AuthFailure? deleteAccountFailure;
+
+  /// Ob das Konto trotz [deleteAccountFailure] gelöscht ist: die Antwort ging
+  /// verloren.
+  bool deletesDespiteFailure = false;
+
+  /// Hält [deleteAccount] an, bis der Test ihn freigibt.
+  Completer<void>? deleteAccountGate;
+
+  /// Wie oft [deleteAccount] gerufen wurde.
+  int deleteAccountCount = 0;
+
+  @override
+  Future<void> deleteAccount() async {
+    deleteAccountCount++;
+    await deleteAccountGate?.future;
+    final problem = deleteAccountFailure;
+    if (problem == null || deletesDespiteFailure) {
+      accountIsThere = false;
+    }
+    if (problem != null) {
+      throw problem;
+    }
+  }
+
   /// Wie oft [signOut] gerufen wurde.
   int signOutCount = 0;
 

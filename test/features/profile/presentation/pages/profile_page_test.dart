@@ -16,6 +16,7 @@ import 'package:fact_app/features/discovery/presentation/pages/map_page.dart';
 import 'package:fact_app/features/facts/application/fact_providers.dart';
 import 'package:fact_app/features/facts/domain/entities/fact.dart';
 import 'package:fact_app/features/identity/domain/entities/auth_session.dart';
+import 'package:fact_app/features/identity/domain/failures/auth_failure.dart';
 import 'package:fact_app/features/identity/domain/first_launch_store.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/auth_providers.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/first_launch_providers.dart';
@@ -400,6 +401,207 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(shown(tester), isTrue);
+      });
+    }
+  });
+
+  group('Konto löschen (P14)', () {
+    Future<void> openDialog(WidgetTester tester) async {
+      await openProfile(tester);
+      await tapText(tester, 'Rechtliches & Konto');
+      await tapText(tester, 'Konto löschen');
+      expect(find.text('Konto wirklich löschen?'), findsOneWidget);
+    }
+
+    Finder confirm() => find.widgetWithText(PrimaryButton, 'Endgültig löschen');
+
+    Future<void> confirmDeletion(WidgetTester tester) async {
+      await tester.ensureVisible(find.byType(CheckboxListTile));
+      await tester.tap(find.byType(CheckboxListTile));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(confirm());
+      await tester.tap(confirm());
+    }
+
+    testWidgets('ein Gast sieht den Eintrag nicht', (
+      WidgetTester tester,
+    ) async {
+      await pumpApp(tester);
+      await openProfile(tester);
+      await tapText(tester, 'Rechtliches & Konto');
+
+      expect(find.text('Datenschutz'), findsOneWidget);
+      expect(find.text('Konto löschen'), findsNothing);
+    });
+
+    testWidgets('sagt, was verloren geht und was bleibt, und löscht nicht ohne '
+        'den zweiten Schritt', (WidgetTester tester) async {
+      await pumpApp(tester, session: signedIn);
+      await openDialog(tester);
+
+      expect(find.textContaining('nicht rückgängig'), findsOneWidget);
+      expect(find.textContaining('Sammlung'), findsOneWidget);
+      expect(
+        find.textContaining('Veröffentlichte Geschichten'),
+        findsOneWidget,
+      );
+
+      expect(tester.widget<PrimaryButton>(confirm()).onPressed, isNull);
+      await tester.ensureVisible(confirm());
+      await tester.tap(confirm(), warnIfMissed: false);
+      await tester.pumpAndSettle();
+      expect(find.text('Konto wirklich löschen?'), findsOneWidget);
+
+      await tapText(tester, 'Abbrechen');
+      expect(auth.accountExistsCount, 0);
+      expect(auth.deleteAccountCount, 0);
+      expect(auth.signOutCount, 0);
+      expect(find.byType(ProfilePage), findsOneWidget);
+    });
+
+    testWidgets('das Kästchen ist beim nächsten Öffnen wieder leer', (
+      WidgetTester tester,
+    ) async {
+      await pumpApp(tester, session: signedIn);
+      await openDialog(tester);
+      await tester.tap(find.byType(CheckboxListTile));
+      await tester.pumpAndSettle();
+      expect(tester.widget<PrimaryButton>(confirm()).onPressed, isNotNull);
+      await tapText(tester, 'Abbrechen');
+      await tapText(tester, 'Konto löschen');
+
+      expect(tester.widget<PrimaryButton>(confirm()).onPressed, isNull);
+    });
+
+    testWidgets('bestätigt sperrt es die App, meldet ab und sagt es auf dem '
+        'Startbildschirm', (WidgetTester tester) async {
+      await pumpApp(tester, session: signedIn);
+      await openDialog(tester);
+      auth.deleteAccountGate = Completer<void>();
+      await confirmDeletion(tester);
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+
+      expect(find.text('Konto wird gelöscht …'), findsOneWidget);
+      expect(find.text('Schließen'), findsNothing);
+      await tester.tap(find.text('Abmelden'), warnIfMissed: false);
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.text('Wirklich abmelden?'), findsNothing);
+
+      auth.deleteAccountGate!.complete();
+      await tester.pumpAndSettle();
+
+      expect(find.text('Dein Konto ist gelöscht'), findsOneWidget);
+      expect(find.byType(SplashPage), findsOneWidget);
+      expect(auth.deleteAccountCount, 1);
+      expect(auth.signOutCount, 1);
+
+      await tapText(tester, 'Schließen');
+      expect(find.text('Dein Konto ist gelöscht'), findsNothing);
+      expect(find.byType(SplashPage), findsOneWidget);
+    });
+
+    testWidgets('ohne Netz bleibt man angemeldet und erfährt es', (
+      WidgetTester tester,
+    ) async {
+      await pumpApp(tester, session: signedIn);
+      await openDialog(tester);
+      auth.accountExistsFailures.add(const AuthBackendUnavailable());
+      await confirmDeletion(tester);
+      await tester.pumpAndSettle();
+
+      expect(find.text('Dein Konto besteht noch'), findsOneWidget);
+      expect(find.textContaining('Keine Verbindung'), findsOneWidget);
+      await tapText(tester, 'Schließen');
+      expect(auth.signOutCount, 0);
+      expect(find.byType(ProfilePage), findsOneWidget);
+    });
+
+    testWidgets('eine Redaktionsrolle wird erklärt', (
+      WidgetTester tester,
+    ) async {
+      await pumpApp(tester, session: signedIn);
+      await openDialog(tester);
+      auth.deleteAccountFailure = const AuthAccountHasRole();
+      await confirmDeletion(tester);
+      await tester.pumpAndSettle();
+
+      expect(find.textContaining('Redaktionsrechte'), findsOneWidget);
+    });
+
+    testWidgets('ein unklarer Ausgang behauptet nichts', (
+      WidgetTester tester,
+    ) async {
+      await pumpApp(tester, session: signedIn);
+      await openDialog(tester);
+      auth
+        ..deleteAccountFailure = const AuthBackendUnavailable()
+        ..accountExistsFailures.addAll(<Object?>[
+          null,
+          const AuthBackendUnavailable(),
+        ]);
+      await confirmDeletion(tester);
+      await tester.pumpAndSettle();
+
+      expect(find.text('Noch nicht sicher'), findsOneWidget);
+      expect(find.text('Dein Konto ist gelöscht'), findsNothing);
+      expect(auth.signOutCount, 0);
+    });
+
+    testWidgets('ein Screenreader hört die Meldung und nichts darunter', (
+      WidgetTester tester,
+    ) async {
+      await pumpApp(tester, session: signedIn);
+      await openDialog(tester);
+      auth.accountExistsFailures.add(const AuthBackendUnavailable());
+      await confirmDeletion(tester);
+      await tester.pumpAndSettle();
+
+      expect(
+        tester.getSemantics(find.text('Dein Konto besteht noch')),
+        isSemantics(isLiveRegion: true, isHeader: true),
+      );
+      expect(find.semantics.byLabel('Rechtliches & Konto'), findsNothing);
+    });
+
+    for (final AppLanguage language in AppLanguage.values) {
+      testWidgets('passt bei 320 px und doppelter Schrift (${language.code})', (
+        WidgetTester tester,
+      ) async {
+        final bool german = language == AppLanguage.de;
+        tester.platformDispatcher.textScaleFactorTestValue = 2;
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+        await pumpApp(
+          tester,
+          session: signedIn,
+          language: language,
+          screen: const Size(320, 568),
+        );
+        await openProfile(tester);
+        await tapText(
+          tester,
+          german ? 'Rechtliches & Konto' : 'Legal & account',
+        );
+        await tapText(tester, german ? 'Konto löschen' : 'Delete account');
+        auth.deleteAccountFailure = const AuthBackendUnavailable();
+        auth.accountExistsFailures.addAll(<Object?>[
+          null,
+          const AuthBackendUnavailable(),
+        ]);
+        await tester.ensureVisible(find.byType(CheckboxListTile));
+        await tester.tap(find.byType(CheckboxListTile));
+        await tester.pumpAndSettle();
+        final Finder button = find.widgetWithText(
+          PrimaryButton,
+          german ? 'Endgültig löschen' : 'Delete for good',
+        );
+        await tester.ensureVisible(button);
+        await tester.pumpAndSettle();
+        await tester.tap(button);
+        await tester.pumpAndSettle();
+
+        await tapText(tester, german ? 'Schließen' : 'Close');
+        expect(find.byType(ProfilePage), findsOneWidget);
       });
     }
   });

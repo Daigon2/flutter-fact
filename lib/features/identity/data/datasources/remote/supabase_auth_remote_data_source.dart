@@ -438,6 +438,68 @@ class SupabaseAuthRemoteDataSource implements AuthRemoteDataSource {
     }
   }
 
+  /// Löscht das Konto aus dem Token, ohne Parameter
+  /// (`20261216120000_delete_account.sql`). Die PWA ruft denselben Namen, hatte
+  /// dahinter aber nie eine Funktion (E-103).
+  static const String deleteAccountFunction = 'delete_my_account';
+
+  /// SQLSTATE, solange das Konto eine aktive Rolle hat.
+  static const String activeRoleCode = '55000';
+
+  /// Mit dem langen Zeitlimit: die Datenbank bricht nach 8 Sekunden ab, danach
+  /// steht ihr Ergebnis fest und [accountExists] antwortet verlässlich.
+  @override
+  Future<void> deleteAccount() async {
+    _signedInUserId();
+    final Object? answer;
+    try {
+      answer = await _translateDataFailures(
+        () => _client.rpc<Object?>(
+          deleteAccountFunction,
+          // Ohne diese Angabe schickt der Client `null` als Rumpf.
+          params: const <String, dynamic>{},
+        ),
+        _timeout,
+      );
+    } on AuthRequestRejected catch (error) {
+      if (error.code == activeRoleCode) {
+        throw AuthAccountHasRole(
+          code: error.code,
+          stackTrace: error.stackTrace,
+        );
+      }
+      rethrow;
+    }
+    if (answer case {'data': {'deleted': true}}) {
+      return;
+    }
+    throw const AuthBackendUnavailable(code: 'delete_account_unconfirmed');
+  }
+
+  @override
+  Future<bool> accountExists() async {
+    final String userId = _signedInUserId();
+    bool exists = true;
+    await _translateDataFailures(() async {
+      final List<Map<String, dynamic>> rows = await _client
+          .from(profilesView)
+          .select(profileIdColumn)
+          .eq(profileIdColumn, userId);
+      exists = rows.isNotEmpty;
+      return null;
+    }, _shortTimeout);
+    // Endete die Sitzung währenddessen, fragte der Client ohne Konto, und
+    // keine Zeile heißt dann nichts.
+    if (!_isSignedInAs(userId)) {
+      throw const AuthRequestRejected(code: 'not_signed_in');
+    }
+    return exists;
+  }
+
+  String _signedInUserId() =>
+      _auth.currentUser?.id ??
+      (throw const AuthRequestRejected(code: 'not_signed_in'));
+
   /// Die RPC [checkUsernameFunction], `api.jsx:246-249`.
   ///
   /// Die Funktion ist `SECURITY DEFINER` und vergleicht

@@ -154,6 +154,24 @@ abstract interface class AuthRepository {
   /// oder unveränderten Passwort.
   Future<void> updatePassword(String password);
 
+  /// Löscht das angemeldete Konto endgültig auf dem Server, P14.
+  ///
+  /// Welches Konto, sagt allein die Sitzung. Meldet nicht ab und räumt am Gerät
+  /// nichts auf, das tut `lib/app/account/account_deletion.dart`. Wiederholen
+  /// ist harmlos.
+  ///
+  /// Wirft [AuthAccountHasRole], solange das Konto eine Rolle hat, sonst eine
+  /// andere [AuthFailure]. Nach jeder anderen ist **offen**, ob das Konto noch
+  /// besteht; [accountExists] klärt das.
+  Future<void> deleteAccount();
+
+  /// Ob es das angemeldete Konto auf dem Server noch gibt, P14.
+  ///
+  /// Ein Token gilt nach dem Löschen noch bis zu seinem Ablauf, die Sitzung am
+  /// Gerät beweist also nichts. Wirft [AuthFailure], wenn keine sichere Antwort
+  /// kam oder niemand angemeldet ist.
+  Future<bool> accountExists();
+
   /// Meldet ab, `app.jsx:1010-1015`.
   ///
   /// **Wirft nie.** Die Sitzung am Gerät ist weg, bevor der Server gefragt
@@ -267,6 +285,16 @@ final class _UnavailableAuthRepository implements AuthRepository {
 
   @override
   Future<void> updatePassword(String password) async {
+    throw _notConfigured;
+  }
+
+  @override
+  Future<void> deleteAccount() async {
+    throw _notConfigured;
+  }
+
+  @override
+  Future<bool> accountExists() async {
     throw _notConfigured;
   }
 

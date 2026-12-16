@@ -105,6 +105,16 @@ final class AuthInvalidEmail extends AuthFailure {
   String get kind => 'invalidEmail';
 }
 
+/// Das Konto hat noch eine Redaktionsrolle und lässt sich so nicht löschen,
+/// P14. Erst muss jemand die Rolle entziehen.
+final class AuthAccountHasRole extends AuthFailure {
+  /// Siehe [AuthFailure].
+  const AuthAccountHasRole({super.code, super.stackTrace});
+
+  @override
+  String get kind => 'accountHasRole';
+}
+
 /// Es kam gar keine brauchbare Antwort.
 ///
 /// Kein Netz, Zeitüberschreitung (Code `timeout`, seit P40 nach 15 bzw. 8

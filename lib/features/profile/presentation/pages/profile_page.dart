@@ -7,6 +7,7 @@ import 'package:fact_app/app/theme/fact_colors.dart';
 import 'package:fact_app/app/theme/fact_typography.dart';
 import 'package:fact_app/core/async/detached_work.dart';
 import 'package:fact_app/core/widgets/primary_button.dart';
+import 'package:fact_app/features/profile/presentation/widgets/delete_account_dialog.dart';
 import 'package:fact_app/features/profile/presentation/widgets/profile_section.dart';
 import 'package:fact_app/features/profile/presentation/widgets/profile_setting_row.dart';
 import 'package:fact_app/features/profile/presentation/widgets/sign_out_dialog.dart';
@@ -32,6 +33,7 @@ class ProfilePage extends ConsumerWidget {
     required this.isSigningOut,
     required this.onSignIn,
     required this.onSignOut,
+    required this.onDeleteAccount,
     required this.onReplayTutorial,
     required this.ranking,
     required this.rankingVisibility,
@@ -59,6 +61,9 @@ class ProfilePage extends ConsumerWidget {
   /// Das Abmelden ist bestätigt.
   final VoidCallback onSignOut;
 
+  /// Das Löschen des Kontos ist bestätigt (P14).
+  final VoidCallback onDeleteAccount;
+
   /// „Einführung noch einmal zeigen“.
   final VoidCallback onReplayTutorial;
 
@@ -72,6 +77,12 @@ class ProfilePage extends ConsumerWidget {
   Future<void> _askSignOut(BuildContext context, AppStrings strings) async {
     if (await confirmSignOut(context, strings)) {
       onSignOut();
+    }
+  }
+
+  Future<void> _askDelete(BuildContext context, AppStrings strings) async {
+    if (await confirmDeleteAccount(context, strings)) {
+      onDeleteAccount();
     }
   }
 
@@ -108,7 +119,7 @@ class ProfilePage extends ConsumerWidget {
               ProfileSection(
                 icon: '§',
                 title: strings.text('profil.legalSection'),
-                child: _legal(strings, colors),
+                child: _legal(context, strings, colors),
               ),
               const SizedBox(height: 20),
               if (isSignedIn)
@@ -189,24 +200,44 @@ class ProfilePage extends ConsumerWidget {
     );
   }
 
-  /// `screen-profil.jsx:2155-2179`, ohne „Konto löschen“ (P14).
-  Widget _legal(AppStrings strings, FactColors colors) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: <Widget>[
-      Text(
-        strings.text('profil.privacy'),
-        style: FactTypography.heading.copyWith(fontSize: 14, color: colors.ink),
-      ),
-      const SizedBox(height: 4),
-      SelectableText(
-        privacyAddress,
-        style: FactTypography.bodyText.copyWith(
-          fontSize: 14,
-          color: colors.ink2,
-        ),
-      ),
-    ],
-  );
+  /// `screen-profil.jsx:2155-2179`.
+  Widget _legal(BuildContext context, AppStrings strings, FactColors colors) =>
+      Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Text(
+            strings.text('profil.privacy'),
+            style: FactTypography.heading.copyWith(
+              fontSize: 14,
+              color: colors.ink,
+            ),
+          ),
+          const SizedBox(height: 4),
+          SelectableText(
+            privacyAddress,
+            style: FactTypography.bodyText.copyWith(
+              fontSize: 14,
+              color: colors.ink2,
+            ),
+          ),
+          if (isSignedIn) ...<Widget>[
+            const SizedBox(height: 8),
+            TextButton(
+              onPressed: isSigningOut
+                  ? null
+                  : () => unawaited(_askDelete(context, strings)),
+              style: TextButton.styleFrom(
+                minimumSize: const Size(48, 48),
+                padding: EdgeInsets.zero,
+                alignment: Alignment.centerLeft,
+                foregroundColor: colors.red,
+                textStyle: FactTypography.heading.copyWith(fontSize: 14),
+              ),
+              child: Text(strings.text('profil.deleteAccount')),
+            ),
+          ],
+        ],
+      );
 
   /// `screen-profil.jsx:2195-2204`.
   Widget _signOutButton(
