@@ -48,6 +48,8 @@ import 'package:fact_app/app/city/city_flows.dart';
 import 'package:fact_app/app/city/city_intro_host.dart';
 import 'package:fact_app/app/onboarding/onboarding_host.dart';
 import 'package:fact_app/app/onboarding/onboarding_providers.dart';
+import 'package:fact_app/app/puzzles/fact_puzzle_page.dart';
+import 'package:fact_app/app/puzzles/hunt_puzzle_page.dart';
 import 'package:fact_app/app/routing/fact_detail_composition.dart';
 import 'package:fact_app/app/shell/app_shell.dart';
 import 'package:fact_app/app/shell/branch_cross_fade.dart';
@@ -81,6 +83,8 @@ import 'package:fact_app/features/progression/application/leaderboard_providers.
 import 'package:fact_app/features/progression/presentation/widgets/leaderboard_section.dart';
 import 'package:fact_app/features/progression/presentation/widgets/level_path_sheet.dart';
 import 'package:fact_app/features/progression/presentation/widgets/ranking_visibility_switch.dart';
+import 'package:fact_app/features/puzzles/domain/entities/puzzle.dart';
+import 'package:fact_app/features/puzzles/presentation/widgets/fact_puzzle_section.dart';
 import 'package:fact_app/features/settings/presentation/widgets/audio_activation_dialog.dart';
 import 'package:fact_app/map/domain/map_position.dart';
 import 'package:fact_app/map/presentation/avatar/user_marker_overlay.dart';
@@ -258,6 +262,11 @@ class MapRoute extends GoRouteData with $MapRoute {
             userPosition: fix == null
                 ? null
                 : MapPosition(latitude: fix.latitude, longitude: fix.longitude),
+            // P21: das Rätsel der Station und das Ergebnis im Reiter.
+            onOpenPuzzle: (int stopIndex) => unawaited(
+              HuntPuzzleRoute(stopIndex: stopIndex).push<void>(context),
+            ),
+            onShowResult: () => const ChallengesRoute().go(context),
           ),
           // P35: „Alle Level ansehen“ in der Level-Blase. Das Blatt gehört
           // `progression`, die Blase `discovery`; Regel 8 lässt nur diesen
@@ -364,6 +373,18 @@ class FactRoute extends GoRouteData with $FactRoute {
             factId: factId,
             fix: fix,
             isMounted: () => context.mounted,
+          ),
+          // P21: die Rätsel zum Fakt. Die Akte zeigt sie erst, wenn er
+          // gesammelt ist, der Zugang bleibt also hinter dem Besuch vor Ort.
+          puzzles: FactPuzzleSection(
+            factId: factId,
+            onOpen: (Puzzle puzzle, {required int number}) => unawaited(
+              FactPuzzleRoute(
+                factId: factId,
+                puzzleId: puzzle.id,
+                number: number,
+              ).push<void>(context),
+            ),
           ),
         );
       },
@@ -502,6 +523,67 @@ class SplashRoute extends GoRouteData with $SplashRoute {
     // Schreibvorgang, dessen Scheitern zu melden wäre.
     onAudioGuidePressed: () => unawaited(showAudioActivationDialog(context)),
   );
+}
+
+/// Ein Rätsel aus der Fakt-Akte, P21.
+///
+/// Neben der Shell wie die Anmeldung: beim Antworten wäre die Tab-Leiste über
+/// der Tastatur im Weg.
+@TypedGoRoute<FactPuzzleRoute>(path: '/puzzle/:factId/:puzzleId')
+class FactPuzzleRoute extends GoRouteData with $FactPuzzleRoute {
+  /// Erzeugt die Route.
+  const FactPuzzleRoute({
+    required this.factId,
+    required this.puzzleId,
+    this.number = 1,
+  });
+
+  /// `facts.id`, ein `int` aus demselben Grund wie bei [FactRoute].
+  final int factId;
+
+  /// Die Kennung des Rätsels.
+  final String puzzleId;
+
+  /// Die Stelle in der Liste der Akte, ab 1.
+  final int number;
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) => FactPuzzlePage(
+    factId: factId,
+    puzzleId: puzzleId,
+    number: number,
+    onClose: () => _closeToMap(context),
+    onSignIn: () =>
+        unawaited(const LoginRoute(returnToOrigin: true).push<void>(context)),
+  );
+}
+
+/// Das Rätsel einer Station der Schnitzeljagd, P21.
+@TypedGoRoute<HuntPuzzleRoute>(path: '/hunt/:stopIndex')
+class HuntPuzzleRoute extends GoRouteData with $HuntPuzzleRoute {
+  /// Erzeugt die Route.
+  const HuntPuzzleRoute({required this.stopIndex});
+
+  /// Die Station, ab 0.
+  final int stopIndex;
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) => HuntPuzzlePage(
+    stopIndex: stopIndex,
+    onClose: () => _closeToMap(context),
+    onSignIn: () =>
+        unawaited(const LoginRoute(returnToOrigin: true).push<void>(context)),
+    onShowResult: () => const ChallengesRoute().go(context),
+  );
+}
+
+/// Zurück, oder auf die Karte, wenn darunter nichts liegt.
+void _closeToMap(BuildContext context) {
+  if (context.canPop()) {
+    context.pop();
+  } else {
+    const MapRoute().go(context);
+  }
 }
 
 /// Die Anmeldung, `/login`.

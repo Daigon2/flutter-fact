@@ -10,60 +10,22 @@ import 'package:fact_app/features/puzzles/presentation/puzzle_type_look.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// Der Rahmen des Rätsel-Sheets, `02_Frontend/app/puzzle-sheet.jsx:113-196`.
+/// Der Rahmen eines Rätsels, `02_Frontend/app/puzzle-sheet.jsx:204-283`:
+/// Marken-Blase, Überschrift, Aufgabe und darunter [child].
 ///
-/// ## Dieses Widget hat keinen Einstieg, und das ist Absicht
-///
-/// Es gibt keine Route, keinen Provider und kein `showModalBottomSheet`, das
-/// es öffnet. Der Grund ist nicht Unfertigkeit, sondern Eigentümerschaft: der
-/// Öffner ist der Besitzer der **Rätsel-Sitzung**, und die entsteht erst in
-/// Phase 5. In der Quelle hängt das Sheet an einer laufenden Schnitzeljagd
-/// (`screen-map.jsx:3909`), es braucht also einen Stopp, einen Stationsindex,
-/// einen Fortschritt und einen Ort, an den das Ergebnis zurückfließt. Wer hier
-/// vorher einen Öffner verdrahtet, muss sich diese vier Dinge ausdenken.
-/// Dieselbe Bauform wie die Fakt-Akte in Schritt 21.
-///
-/// `test/features/puzzles/presentation/puzzle_sheet_test.dart` bewacht das mit
-/// einer Textsuche über `lib/`, und dort steht auch, was diese Suche **nicht**
-/// kann.
-///
-/// ## Was hier bewusst fehlt
-///
-/// * **Der Rätselkörper** (`:198-199`, `PuzzleBody`). Die sechs Eingabemasken
-///   und ihre Auswertung sind Schritt 28 und hängen an E-08. An seiner Stelle
-///   steht nichts, nicht ein leerer Platzhalter: ein Feld, das nichts
-///   annimmt, wäre gegenüber dem Nutzer eine Unwahrheit (E-33).
-/// * **Tipp, Ergebniszeile und Überspringen** (`:201-238`). Schritt 29 bis 32,
-///   blockiert an E-06 und E-08.
-/// * **Der Reveal-Bildschirm** (`:100-111`). Schritt 30.
-/// * **Wisch-nach-unten zum Schließen** (`:59-62`) und die Einblend-Animation
-///   `factRevealSlideUp` (`:118`). Beide gehören dem Öffner: das eine ist eine
-///   Geste auf dem Blatt, das andere sein Auftritt, und es gibt kein Blatt,
-///   solange niemand es aufmacht.
-///
-/// ## Die vier Texte ohne Schlüssel in der PWA
-///
-/// Stationszeile (`:150`), Überschrift (`:165`), Aufgaben-Beschriftung
-/// (`:194`) und Foto-Leiste (`:176`) zeigt die Quelle sichtbar an, ohne sie
-/// als i18n-Schlüssel zu führen. Sie liegen als `puzzle.stationCounter`,
-/// `puzzle.riddleCounter`, `puzzle.taskLabel` und `puzzle.photoCaption` in
-/// `app/localization/app_strings_supplement.dart` (E-39); Wortlaut und
-/// Namenswahl sind dort begründet, hier stehen nur die Aufrufe.
+/// Er weiß nichts von Auswertung, Konto oder Jagd. Was unter der Aufgabe
+/// steht, baut `PuzzleView`, auch die Anzeigen, solange es noch keine Aufgabe
+/// gibt ([puzzle] ist dann `null`).
 class PuzzleSheet extends ConsumerWidget {
-  /// Erzeugt das Sheet zu [puzzle].
+  /// Erzeugt den Rahmen.
   const PuzzleSheet({
     required this.puzzle,
-    required this.stopIndex,
+    required this.number,
     required this.onClose,
+    required this.child,
+    this.stationNumber,
     super.key,
   });
-
-  /// `paddingTop: 44` am Blatt, `:117`.
-  ///
-  /// Eine feste Zahl der Quelle und **keine** sichere Fläche: das Sheet liegt
-  /// dort absolut über dem Kartenbildschirm, dessen Systemleiste schon
-  /// abgezogen ist.
-  static const double topPadding = 44;
 
   /// `margin: '8px 16px 0'` an der Marken-Blase, `:124`.
   static const EdgeInsets headerMargin = EdgeInsets.only(
@@ -84,26 +46,14 @@ class PuzzleSheet extends ConsumerWidget {
   /// `gap: 12` in der Marken-Blase, `:129`.
   static const double headerGap = 12;
 
-  /// `width/height: 32` am Schließknopf, `:144`.
-  static const double closeButtonSize = 32;
+  /// Die Quelle zeichnet 32 Pixel (`:144`), zu wenig für einen Daumen.
+  static const double closeButtonSize = 44;
 
   /// `padding: '20px 20px 100px'` am Inhalt, `:159`.
   static const EdgeInsets contentPadding = EdgeInsets.fromLTRB(20, 20, 20, 100);
 
   /// `margin: '0 0 16px'` an der Überschrift, `:164`.
   static const double headingBottomSpacing = 16;
-
-  /// `marginBottom: 14` am Foto-Block, `:169`.
-  static const double photoBottomSpacing = 14;
-
-  /// `borderRadius: 12` am Foto-Block, `:169`.
-  static const double photoRadius = 12;
-
-  /// `padding: '6px 10px'` an der Foto-Leiste, `:173`.
-  static const EdgeInsets photoCaptionPadding = EdgeInsets.symmetric(
-    horizontal: 10,
-    vertical: 6,
-  );
 
   /// `borderRadius: 14` an der Aufgaben-Karte, `:184`.
   static const double taskCardRadius = 14;
@@ -143,12 +93,6 @@ class PuzzleSheet extends ConsumerWidget {
 
   /// Die Überschrift „Rätsel N", `:163-165`.
   static const Key headingKey = Key('puzzle-sheet-heading');
-
-  /// Der Foto-Block, `:168-178`.
-  static const Key photoKey = Key('puzzle-sheet-photo');
-
-  /// Die Leiste unter dem Foto, `:172-176`.
-  static const Key photoCaptionKey = Key('puzzle-sheet-photo-caption');
 
   /// Die Aufgaben-Karte, `:181-196`.
   static const Key taskCardKey = Key('puzzle-sheet-task-card');
@@ -202,7 +146,7 @@ class PuzzleSheet extends ConsumerWidget {
   );
 
   /// `color: 'rgba(255,255,255,0.78)'` an der Stationszeile, `:149`.
-  static const Color stationLineColor = Color.fromRGBO(255, 255, 255, 0.78);
+  static const Color stationLineColor = Color.fromRGBO(255, 255, 255, 0.85);
 
   /// `textShadow: '0 2px 0 rgba(120,20,2,0.4)'` an der Typbeschriftung,
   /// `:152`.
@@ -236,24 +180,17 @@ class PuzzleSheet extends ConsumerWidget {
     blurRadius: 6,
   );
 
-  /// `rgba(255,255,255,0.06)` hinter der Foto-Leiste im dunklen Zustand,
-  /// `:174`.
-  static const Color photoCaptionDark = Color.fromRGBO(255, 255, 255, 0.06);
+  /// Die Aufgabe, `null`, solange sie lädt oder es sie nicht gibt.
+  final Puzzle? puzzle;
 
-  /// `rgba(0,0,0,0.05)` hinter der Foto-Leiste im hellen Zustand, `:174`.
-  static const Color photoCaptionLight = Color.fromRGBO(0, 0, 0, 0.05);
+  /// Die Zahl in der Überschrift, ab 1.
+  final int number;
 
-  /// Das Rätsel in seiner typisierten Form.
-  ///
-  /// Kommt aus `puzzles/application/puzzle_from_fact_puzzle.dart`. Die
-  /// Presentation kennt `FactPuzzle` bewusst nicht.
-  final Puzzle puzzle;
+  /// Die Station der Schnitzeljagd, ab 1. `null` außerhalb einer Jagd.
+  final int? stationNumber;
 
-  /// Der nullbasierte Index der Station, `stopIdx` in der Quelle.
-  ///
-  /// Station und Rätsel werden **beide** als `stopIdx + 1` angezeigt
-  /// (`:150` und `:165`), es ist also eine Zahl und nicht zwei.
-  final int stopIndex;
+  /// Was unter der Aufgabe steht.
+  final Widget child;
 
   /// Was der Schließknopf auslöst, `:140`.
   ///
@@ -270,8 +207,8 @@ class PuzzleSheet extends ConsumerWidget {
     // `background: bg` mit `bg = 'var(--surface)'`, `:74` und `:115`.
     return ColoredBox(
       color: colors.surface,
-      child: Padding(
-        padding: const EdgeInsets.only(top: topPadding),
+      child: SafeArea(
+        bottom: false,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
@@ -286,7 +223,7 @@ class PuzzleSheet extends ConsumerWidget {
   /// Die Marken-Blase, `:123-157`.
   Widget _header(FactColors colors, AppStrings strings) {
     final ({String icon, String label}) meta = puzzleTypeMetaOf(
-      puzzle.type,
+      puzzle?.type,
       strings,
     );
 
@@ -332,7 +269,7 @@ class PuzzleSheet extends ConsumerWidget {
                 padding: headerPadding,
                 child: Row(
                   children: <Widget>[
-                    _closeButton(),
+                    _closeButton(strings),
                     const SizedBox(width: headerGap),
                     Expanded(child: _headerTexts(meta.label, strings)),
                     const SizedBox(width: headerGap),
@@ -440,23 +377,27 @@ class PuzzleSheet extends ConsumerWidget {
   }
 
   /// Der Schließknopf, `:140-147`.
-  Widget _closeButton() {
-    return GestureDetector(
-      key: closeButtonKey,
+  Widget _closeButton(AppStrings strings) {
+    return Semantics(
+      button: true,
+      label: strings.text('puzzle.close'),
+      excludeSemantics: true,
       onTap: onClose,
-      child: Container(
-        width: closeButtonSize,
-        height: closeButtonSize,
-        alignment: Alignment.center,
-        decoration: const BoxDecoration(
-          color: closeButtonBackground,
-          shape: BoxShape.circle,
-        ),
-        // Das Zeichen ist `×` (U+00D7) wie in der Quelle und nicht der
-        // Buchstabe x. `fontSize: 18`, `:143`, Farbe `#fff`, `:142`.
-        child: const Text(
-          '×',
-          style: TextStyle(fontSize: 18, color: Color(0xFFFFFFFF)),
+      child: GestureDetector(
+        key: closeButtonKey,
+        onTap: onClose,
+        child: Container(
+          width: closeButtonSize,
+          height: closeButtonSize,
+          alignment: Alignment.center,
+          decoration: const BoxDecoration(
+            color: closeButtonBackground,
+            shape: BoxShape.circle,
+          ),
+          child: const Text(
+            '×',
+            style: TextStyle(fontSize: 22, color: Color(0xFFFFFFFF)),
+          ),
         ),
       ),
     );
@@ -472,20 +413,21 @@ class PuzzleSheet extends ConsumerWidget {
           // `textTransform: 'uppercase'`, `:149`. Die Großschreibung steht in
           // der Quelle am Element und nicht im Text, deshalb hier und nicht
           // in der Ergänzungs-Map.
-          strings
-              .text(
-                'puzzle.stationCounter',
-                params: <String, String>{'station': '${stopIndex + 1}'},
-              )
+          (stationNumber == null
+                  ? strings.text('puzzle.section.title')
+                  : strings.text(
+                      'puzzle.station',
+                      params: <String, String>{'n': '$stationNumber'},
+                    ))
               .toUpperCase(),
           key: stationLineKey,
           style: FactTypography.mono.copyWith(
-            fontSize: 9,
+            fontSize: 11,
             fontWeight: FontWeight.w600,
             color: stationLineColor,
-            // `letterSpacing: '0.22em'` bei 9 Pixeln, `:149`. Flutter zählt
+            // `letterSpacing: '0.22em'` , `:149`, hier etwas enger bei größerer Schrift. Flutter zählt
             // absolut.
-            letterSpacing: 9 * 0.22,
+            letterSpacing: 11 * 0.18,
           ),
         ),
         // `marginTop: 2`, `:152`.
@@ -526,8 +468,8 @@ class PuzzleSheet extends ConsumerWidget {
         children: <Widget>[
           Text(
             strings.text(
-              'puzzle.riddleCounter',
-              params: <String, String>{'number': '${stopIndex + 1}'},
+              'puzzle.riddleN',
+              params: <String, String>{'n': '$number'},
             ),
             key: headingKey,
             style: FactTypography.emphasis.copyWith(
@@ -540,9 +482,9 @@ class PuzzleSheet extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: headingBottomSpacing),
-          if (puzzle.photoUrl case final String url)
-            _photo(url, colors, strings, isDark: isDark),
-          _taskCard(colors, strings, isDark: isDark),
+          if (puzzle case final Puzzle puzzle)
+            _taskCard(puzzle, colors, strings, isDark: isDark),
+          child,
           // Hier stünde `PuzzleBody`, `:198-199`. Siehe den Kopf dieser Datei:
           // die sechs Eingabemasken sind Schritt 28 und hängen an E-08.
         ],
@@ -550,58 +492,9 @@ class PuzzleSheet extends ConsumerWidget {
     );
   }
 
-  /// Der Foto-Block, `:168-178`.
-  Widget _photo(
-    String url,
-    FactColors colors,
-    AppStrings strings, {
-    required bool isDark,
-  }) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: photoBottomSpacing),
-      child: ClipRRect(
-        key: photoKey,
-        borderRadius: const BorderRadius.all(Radius.circular(photoRadius)),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: <Widget>[
-            // `width: '100%', height: 'auto'`, `:171`: die Breite kommt aus
-            // dem Elternelement, die Höhe aus dem Seitenverhältnis.
-            Image.network(
-              url,
-              width: double.infinity,
-              // Wie in der Fakt-Akte: ohne diesen Zweig wirft `Image` im
-              // Debug-Build bei jedem Ladefehler, und in `flutter test`
-              // scheitert **jede** Netzanfrage. Die Quelle zeigt bei einem
-              // kaputten Bild nur die Leiste darunter, also tut es das hier
-              // auch.
-              errorBuilder: (_, _, _) => const SizedBox.shrink(),
-            ),
-            ColoredBox(
-              color: isDark ? photoCaptionDark : photoCaptionLight,
-              child: Padding(
-                padding: photoCaptionPadding,
-                child: Text(
-                  strings.text('puzzle.photoCaption'),
-                  key: photoCaptionKey,
-                  style: FactTypography.mono.copyWith(
-                    fontSize: 10,
-                    // `color: inkSoft` mit `inkSoft = 'var(--ink-soft)'`,
-                    // `:76` und `:175`. `--ink-soft` ist der Alias von
-                    // `--ink-2`, siehe `FactColors.ink2`.
-                    color: colors.ink2,
-                  ),
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
   /// Die Aufgaben-Karte, `:181-196`.
   Widget _taskCard(
+    Puzzle puzzle,
     FactColors colors,
     AppStrings strings, {
     required bool isDark,
@@ -625,10 +518,10 @@ class PuzzleSheet extends ConsumerWidget {
         children: <Widget>[
           Text(
             // `textTransform: 'uppercase'`, `:192`.
-            strings.text('puzzle.taskLabel').toUpperCase(),
+            strings.text('puzzle.task').toUpperCase(),
             key: taskLabelKey,
             style: FactTypography.emphasis.copyWith(
-              fontSize: 10,
+              fontSize: 11,
               // `letterSpacing: 1.5`, `:192`. React hängt an eine Zahl bei
               // `letterSpacing` ein `px` an, der Wert ist also absolut und
               // wird nicht mit der Schriftgröße multipliziert.

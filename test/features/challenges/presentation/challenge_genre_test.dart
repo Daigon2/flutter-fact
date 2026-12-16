@@ -1,10 +1,12 @@
 import 'package:fact_app/features/challenges/presentation/challenge_genre.dart';
+import 'package:fact_app/features/facts/application/fact_category.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-/// Die acht Themen des Assistenten, `screen-challenge.jsx:1518-1536`.
+/// Die Themen des Assistenten, `screen-challenge.jsx:1518-1536`, gefiltert
+/// nach `category_id` (P51, E-131).
 void main() {
-  test('die acht Werte stehen in der Reihenfolge der Quelle', () {
-    expect(ChallengeGenre.values, hasLength(8));
+  test('sieben Themen in der Reihenfolge der Quelle, ohne Wissenschaft', () {
+    // „Wissenschaft“ hat keine Kategorie und könnte nie etwas finden (D15).
     expect(
       ChallengeGenre.values.map((ChallengeGenre genre) => genre.name),
       <String>[
@@ -14,55 +16,72 @@ void main() {
         'myth',
         'curious',
         'nature',
-        'science',
         'arts',
       ],
     );
   });
 
-  test('jeder Code steht wörtlich so in der Spalte facts.genre', () {
-    // **Der einzige datenwirksame Wert dieser Klasse.** Der Generator
-    // vergleicht ihn gegen `Fact.genre` (`hunt-generator.jsx:172`), und die
-    // erlaubten Werte stehen als `CHECK`-Bedingung `facts_genre_check` im
-    // geteilten Backend. Ein Tippfehler fällt nirgends auf: der Filter findet
-    // nichts, der Generator lockert ihn weich (`:171-175`), und der Nutzer
-    // bekommt eine Jagd ohne sein Thema.
-    //
-    // Die Werte stehen hier als Literale und nicht als Ausdruck über die
-    // Aufzählung: eine Zusicherung gegen die Konstante, die sie festnageln
-    // soll, ist immer wahr.
-    expect(ChallengeGenre.history.code, 'Geschichte');
-    expect(ChallengeGenre.people.code, 'Persönlichkeit');
-    expect(ChallengeGenre.architecture.code, 'Architektur');
-    expect(ChallengeGenre.myth.code, 'Mythos');
-    expect(ChallengeGenre.curious.code, 'Kurioses');
-    expect(ChallengeGenre.nature.code, 'Natur');
-    expect(ChallengeGenre.science.code, 'Wissenschaft');
-    expect(ChallengeGenre.arts.code, 'Kunst');
-  });
-
-  test('kein Code kommt zweimal vor', () {
+  test('jedes Thema steht für genau diese Kategorien', () {
     expect(
-      ChallengeGenre.values.map((ChallengeGenre genre) => genre.code).toSet(),
-      hasLength(ChallengeGenre.values.length),
+      <String, List<String>>{
+        for (final ChallengeGenre genre in ChallengeGenre.values)
+          genre.name: <String>[
+            for (final FactCategory category in genre.categories) category.id,
+          ],
+      },
+      <String, List<String>>{
+        'history': <String>['hist', 'dark'],
+        'people': <String>['pers'],
+        'architecture': <String>['arch', 'kirche'],
+        'myth': <String>['myth'],
+        'curious': <String>['fun', 'kul'],
+        'nature': <String>['nat', 'geo'],
+        'arts': <String>['kult'],
+      },
     );
   });
 
+  test('jede Kategorie der Datenbank ist über genau ein Thema erreichbar', () {
+    // `app.categories` aus den Migrationen. Fehlt eine, sind ihre Fakten bei
+    // jeder Themenwahl unsichtbar, und niemand merkt es.
+    const List<String> inDatabase = <String>[
+      'hist',
+      'arch',
+      'pers',
+      'kult',
+      'myth',
+      'fun',
+      'geo',
+      'kirche',
+      'dark',
+      'kul',
+    ];
+    for (final String id in inDatabase) {
+      expect(
+        ChallengeGenre.values.where(
+          (ChallengeGenre genre) =>
+              genre.categories.contains(FactCategory.ofId(id)),
+        ),
+        hasLength(1),
+        reason: id,
+      );
+    }
+  });
+
+  test('kein Thema nimmt unbekannte Kategorien mit', () {
+    for (final ChallengeGenre genre in ChallengeGenre.values) {
+      expect(genre.categories, isNot(contains(FactCategory.unknown)));
+    }
+  });
+
   test('die Sinnbilder sind die der Quelle', () {
-    // `:1528-1535`. Dieselbe Spalte wie im Tour-Planer
-    // (`screen-map.jsx:770-777`), deshalb fällt eine Abweichung sonst
-    // nirgends auf.
     expect(
       ChallengeGenre.values.map((ChallengeGenre genre) => genre.emoji),
-      <String>['📜', '👤', '🏛', '🐉', '🎯', '🌳', '🔬', '🎨'],
+      <String>['📜', '👤', '🏛', '🐉', '🎯', '🌳', '🎨'],
     );
   });
 
   test('die Beschriftungen kommen aus dem Tour-Wörterbuch', () {
-    // Der Challenge-Filter schreibt seine Beschriftungen als Literal ins JSX
-    // (`:1518-1536`), der Tour-Planer holt dieselben acht über
-    // `tour.genre.<stamm>.label`. Weil beide dasselbe meinen, gewinnt hier
-    // die Fassung mit Schlüssel; die Begründung steht an der Aufzählung.
     expect(
       ChallengeGenre.values.map((ChallengeGenre genre) => genre.labelKey),
       <String>[
@@ -72,7 +91,6 @@ void main() {
         'tour.genre.myth.label',
         'tour.genre.curious.label',
         'tour.genre.nature.label',
-        'tour.genre.science.label',
         'tour.genre.arts.label',
       ],
     );

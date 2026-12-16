@@ -160,48 +160,50 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     // demselben Wörterbuch wie ihre Nachbarn und nicht in einem
     // eigenen.
 
-    // Die Stationszeile in der Marken-Blase, `puzzle-sheet.jsx:150`:
-    // `(lang === 'de' ? 'Station ' : 'Station ') + (stopIdx + 1)`.
-    //
-    // **Der Ternär hat in beiden Zweigen dasselbe Wort.** Das sieht nach
-    // einem vergessenen englischen Wortlaut aus, ist aber das, was die
-    // Quelle zeigt, und wird deshalb wortgleich übernommen, wie
-    // `fact.fileNumber` es vormacht. Kommt eine englische Fassung, wird
-    // hier eine Zeichenkette getauscht, sonst nichts.
-    //
-    // `stationCounter` und nicht `station`: der Wert ist eine Zeile mit
-    // laufender Nummer, dasselbe Muster wie `challenge.hotspot.stepCounter`.
-    // Die Großschreibung der Quelle steckt nicht im Text, sondern
-    // in `textTransform: 'uppercase'` am Element, deshalb steht hier
-    // gemischt geschriebener Text.
-    'puzzle.stationCounter': 'Station {station}',
+    // ── Rätsel mit Auswertung auf dem Server (P21) ─────────────────────
+    // Eigener Wortlaut. Die PWA wertet im Gerät aus und kennt weder Konto
+    // noch Sperre noch einen Server, der nicht antwortet. Was sie schon
+    // sagt, kommt aus ihrer Tabelle (`puzzle.*`).
+    'puzzle.section.title': 'Rätsel zu diesem Ort',
+    'puzzle.signInHint':
+        'Mit einem Konto kannst du Rätsel lösen und Coins verdienen.',
+    'puzzle.checking': 'Wird geprüft …',
+    'puzzle.wrongFinal': 'Leider nicht richtig.',
+    'puzzle.lockedToday': 'Ab {time} Uhr darfst du es wieder versuchen.',
+    'puzzle.lockedTomorrow':
+        'Morgen ab {time} Uhr darfst du es wieder versuchen.',
+    'puzzle.lockedUnknown':
+        'Deine Versuche sind aufgebraucht. Morgen darfst du wieder raten.',
+    'puzzle.alreadySolved':
+        'Das hattest du schon gelöst. Coins gibt es dafür nur einmal.',
+    'puzzle.outdated':
+        'Das Rätsel wurde gerade überarbeitet. Hier ist die neue Fassung, '
+        'dein Versuch zählt nicht.',
+    'puzzle.gone': 'Dieses Rätsel gibt es gerade nicht.',
+    'puzzle.unreadable':
+        'Damit können wir nichts anfangen. Ist eine Zahl gefragt? Dann tipp '
+        'sie als Ziffer ein. Der Versuch zählt nicht.',
+    'puzzle.noReply':
+        'Keine Antwort vom Server. Deine Eingabe bleibt stehen. Tipp noch '
+        'einmal auf „Antworten“, doppelt gezählt wird nichts.',
+    'puzzle.loadFailed':
+        'Die Rätsel ließen sich nicht laden. Hast du gerade Netz?',
+    'puzzle.notInLanguage': 'Dieses Rätsel gibt es noch nicht auf Deutsch.',
+    'puzzle.hint.ask': 'Tipp anzeigen',
+    'puzzle.hint.next': 'Noch einen Tipp anzeigen (kostenlos)',
+    'puzzle.hint.buy': 'Tipp anzeigen (🪙 {price})',
+    'puzzle.hint.none': 'Zu diesem Rätsel gibt es keinen Tipp.',
+    'puzzle.hint.priceChanged':
+        'Der Preis hat sich gerade geändert. Bezahlt hast du nichts.',
+    'puzzle.hint.tooExpensive': 'Dafür hast du noch nicht genug Coins.',
 
-    // Die Überschrift über der Aufgabe, `puzzle-sheet.jsx:165`:
-    // ``lang === 'en' ? `Riddle ${stopIdx + 1}` : `Rätsel ${stopIdx + 1}` ``.
-    // Anders als die Stationszeile sind die Sprachen hier wirklich
-    // verschieden, beide Wortlaute stehen in der Quelle.
-    'puzzle.riddleCounter': 'Rätsel {number}',
-
-    // Die Beschriftung in der Aufgaben-Karte, `puzzle-sheet.jsx:194`:
-    // ein nackter Textknoten `Aufgabe`, ohne Ternär und ohne `t()`. Die
-    // Quelle zeigt ihn deshalb auch im englischen Modus deutsch.
-    //
-    // **Der Neubau übersetzt, seit dem 02.09.2026** („Task"), derselbe Fall
-    // wie `fact.fileNumber` und aus demselben Grund.
-    // Das Widget schreibt die Beschriftung groß, auf Englisch steht dort also
-    // `TASK`.
-    'puzzle.taskLabel': 'Aufgabe',
-
-    // Die Leiste unter dem historischen Foto, `puzzle-sheet.jsx:176`,
-    // ebenfalls ein nackter Textknoten. In der Quelle in beiden Sprachen
-    // deutsch, im Neubau seit dem 02.09.2026 übersetzt. Der Gedankenstrich
-    // der Quelle wird dabei nicht mitgenommen, die englische Fassung setzt
-    // einen Doppelpunkt.
-    //
-    // **Der Gedankenstrich bleibt.** Er steht so in der
-    // Verhaltensquelle; die Schreibregel gegen Gedankenstriche gilt für
-    // Text, den wir selbst formulieren, nicht für eine Abschrift.
-    'puzzle.photoCaption': 'Damals — was hat sich verändert?',
+    // Nach dem Rätsel einer Station.
+    'hunt.station.total.one': 'An dieser Station: +1 Coin',
+    'hunt.station.total.other': 'An dieser Station: +{n} Coins',
+    'hunt.station.factHere': 'Der Fakt dieser Station liegt noch hier.',
+    // Wenn der Fakt einer verpassten Station nicht gesammelt ist.
+    'hunt.result.missedOnly.one': '1 verpasst',
+    'hunt.result.missedOnly.other': '{n} verpasst',
 
     // ── Schnitzeljagd-Assistent, `screen-challenge.jsx` ────────────────
     //
@@ -242,9 +244,10 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
         'Erkundung.',
     'challenge.setup.mediumDesc':
         'Nur Distanz, kein Pfeil. Für neugierige Stadtkenner.',
+    // Ohne „Pro Station kannst du Hinweise kaufen“ aus der Quelle: der Server
+    // verkauft keine Weg-Hinweise (P21, D16).
     'challenge.setup.hardDesc':
-        'Nur das Rätsel, keine Navi. Pro Station kannst du Hinweise '
-        'kaufen. Nur für echte Locals.',
+        'Nur das Rätsel, keine Navi. Nur für echte Locals.',
 
     // Die Überschrift über den drei Dauer-Karten, `:1896`.
     'challenge.setup.durationLabel': 'Dauer',
@@ -270,14 +273,10 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     // danach wieder alle Themen gelten, nicht weil er alle auswählt.
     'challenge.setup.topicsClear': 'Alle',
 
-    // Die Zeile unter dem Themen-Gitter, `:1574-1576`. Die Quelle
-    // unterscheidet Einzahl und Mehrzahl mit `selected.length > 1`,
-    // deshalb zwei Schlüssel statt eines mit Platzhalter-Grammatik.
-    // Der Gedankenstrich steht so in der Quelle.
-    'challenge.setup.topicsHintOne':
-        '{count} Thema ausgewählt — weniger Fakten verfügbar',
-    'challenge.setup.topicsHintMany':
-        '{count} Themen ausgewählt — weniger Fakten verfügbar',
+    // Kein Fakt passt zu den gewählten Themen (P51). Eigener Wortlaut.
+    'challenge.genre.noMatch':
+        'Zu deinen Themen gibt es hier noch keine Rätsel. Wähl andere Themen '
+        'oder lass die Auswahl leer.',
 
     // Der Startknopf des Solo-Pfads, `:1986`.
     //
@@ -298,9 +297,7 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     // **Die englischen Fassungen unten warten auf Janeks Bestätigung.**
     // Sie sind hergeleitet und nicht freigegeben, wie bei E-28. Bis dahin
     // ist der Bildschirm in beiden Sprachen vollständig und der erfundene
-    // Anteil als solcher markiert. Die einzige Ausnahme ist
-    // `challenge.hotspot.noFacts`: dafür stehen **beide** Sprachen in der
-    // Quelle (`:4348-4350`), der Wert ist also Abschrift.
+    // Anteil als solcher markiert.
     //
     // Zum Präfix `challenge.hotspot.`: der Picker heißt in der Quelle
     // `HotspotPickView` und wird über `view === 'hotspot'` eingeblendet
@@ -370,140 +367,6 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'challenge.hotspot.empty':
         'Für diese Stadt sind noch keine Hotspots vorhanden.',
 
-    // Der Hinweis, wenn der Generator nichts liefert, `:4348-4350`.
-    // **Beide Sprachen stehen in der Quelle**, hier ist nichts erfunden.
-    'challenge.hotspot.noFacts':
-        'Für diese Stadt sind noch keine klassifizierten Fakten verfügbar.',
-
-    // ── Jagd-Pille, `HuntPill` in `screen-map.jsx:1011-1135` ───────────
-    //
-    // Sechs sichtbare Texte der laufenden Solo-Jagd, keiner mit Schlüssel in
-    // der PWA. **Alle sechs stehen nur auf Deutsch da, und das ist Absicht,
-    // nicht ein vergessenes Englisch:** die Quelle zeigt diese Pille auch im
-    // englischen Modus deutsch, sie hat für keinen der sechs Texte einen
-    // zweiten Wortlaut. Übernommen ist deshalb genau das, was `fact.fileNumber`,
-    // `puzzle.taskLabel` und `puzzle.photoCaption` schon
-    // vormachen: derselbe deutsche Wert steht in beiden Sprachkarten, damit
-    // `AppStrings` in beiden Sprachen dasselbe Ergebnis liefert wie die Quelle,
-    // ohne dass irgendwo eine erfundene englische Fassung stünde.
-    //
-    // Zum Präfix: nicht `challenge.pill.`, obwohl das dem Muster von
-    // `challenge.setup.` und `challenge.hotspot.` am nächsten läge. Die
-    // erzeugten Tabellen führen bereits `challenge.pills.*` (Mehrzahl, die vier
-    // Marketing-Kacheln des Startbildschirms, `screen-onboarding.jsx`), und ein
-    // fast gleich geschriebenes zweites Präfix wäre eine Falle für den nächsten
-    // Blick in die Tabelle. `challenge.huntPill.` trägt denselben Namen wie die
-    // Quellfunktion `HuntPill` und ist von `challenge.pills.` unverwechselbar.
-    //
-    // Zu den Emoji: wo die Quelle ein Zeichen als **eigenständiges Präfix**
-    // vor einen Text setzt (💡 vor „Tipps", 🔒 vor „Tipp freischalten…", ▲ vor
-    // „Schließen"), steht es hier **nicht** im Wert. Dasselbe Muster wie beim
-    // `icon`-Feld von `AuthField` (`signup_page.dart:352`) und wie es der
-    // Kopfkommentar dieser Datei für `audio.dialog.volumeHint` (E-28) vorführt:
-    // ein Icon ist Bildschmuck des Widgets, kein Bestandteil des Lesetexts.
-    // 🪙 dagegen steht **im** Wert von `hintLocked`, weil es mitten im Satz
-    // sitzt und zur Aussage „vom Fakt-Lohn" gehört, nicht davor.
-    // **Nachtrag vom 02.09.2026: diese Begründung ist aufgehoben.** Der
-    // Eigentümer hat E-61 grundsätzlich entschieden: englischsprachige Nutzer
-    // sehen Englisch, und hartcodiertes Deutsch in der Quelle ist ein Defekt
-    // und keine Parität. Die englischen Werte stehen deshalb übersetzt da.
-    // Was noch in beiden Karten gleich ist, steht auf der Ausnahmeliste im
-    // Test und ist dort je einzeln begründet.
-
-    // Die Stationszeile, `:1086`: `Station {activeHunt.currentStopIdx + 1} /
-    // {activeHunt.stops.length}`. Nicht `challenge.hotspot.stepCounter`
-    // („Schritt {step} von {total}"), das ist ein anderer Wortlaut für einen
-    // anderen Bildschirm, und nicht `puzzle.stationCounter` („Station
-    // {station}"), dem hier das zweite Zahlenfeld fehlt.
-    'challenge.huntPill.stationCounter': 'Station {station} / {total}',
-
-    // Die Beschriftung des Tipp-Knopfs, `:1103`. Das 💡 steht davor und wird
-    // vom Widget gezeichnet, siehe oben.
-    'challenge.huntPill.hintsLabel': 'Tipps',
-
-    // Der gesperrte Hinweis, `:1121`: `🔒 Tipp freischalten (−{HINT_COSTS[idx]}
-    // 🪙 vom Fakt-Lohn)`. Nachgeprüft, welches Zeichen wo steht: `−` ist U+2212
-    // (Minuszeichen, keine Ziffernsatz-Auszeichnung und kein Gedankenstrich),
-    // 🔒 ist das abtrennbare Präfix (siehe oben, außerhalb des Werts), 🪙 sitzt
-    // mitten im Satz und bleibt deshalb hier stehen.
-    'challenge.huntPill.hintLocked':
-        'Tipp freischalten (−{cost} 🪙 vom Fakt-Lohn)',
-
-    // Der Einklapp-Text, `:1130`: `▲ Schließen`. Das ▲ ist derselbe Fall wie
-    // 💡 und 🔒 oben.
-    'challenge.huntPill.close': 'Schließen',
-
-    // Der Rückfalltext ohne Hinweis aus der Datenbank, `:1036` und `:1040`
-    // wortgleich: `stop.nextHint || 'Schau dich in der Umgebung aufmerksam
-    // um.'`. Kein Emoji, keine Interpunktion außerhalb des Punkts am Ende.
-    'challenge.huntPill.hintFallback':
-        'Schau dich in der Umgebung aufmerksam um.',
-
-    // Der Platzhalter für einen fehlenden Stationstitel, `:1089`:
-    // `stop.factTitle || stop.title || '—'`. Das Zeichen ist U+2014
-    // (Gedankenstrich); er steht hier als **Abschrift** eines Platzhalters der
-    // Quelle und nicht als selbst gesetzte Pause in eigener Prosa, dieselbe
-    // Ausnahme wie bei `puzzle.photoCaption` weiter oben.
-    'challenge.huntPill.missingTitle': '—',
-
-    // ── Pause- und Ergebnisbildschirm der Jagd, `screen-challenge.jsx:2797-
-    // 2980` ───────────────────────────────────────────────────────────────
-    //
-    // Zweiundzwanzig sichtbare Texte, keiner mit Schlüssel in der PWA, aus
-    // `HuntPauseScreen` (`:2797-2895`), `HuntStatTile` (`:2896-2909`),
-    // `HuntStopRow` (`:2911-2950`) und `HuntResultScreen` (`:2952-2980`).
-    // **E-61 wie bei der Jagd-Pille**: die Quelle zeigt jeden dieser Texte
-    // auch im englischen Modus deutsch, für keinen gibt es eine zweite
-    // Fassung. Deshalb steht in beiden Sprachkarten derselbe deutsche Wert.
-    //
-    // Zum Präfix: `challenge.huntPause.` für den Pausebildschirm,
-    // `challenge.huntResult.` für den Ergebnisbildschirm, nach demselben
-    // Muster wie `challenge.huntPill.` weiter oben: eigene Namen für die
-    // jeweilige Quellfunktion, nicht `challenge.pause.` oder
-    // `challenge.result.`, die zu leicht mit anderen Bildschirmen
-    // verwechselt würden.
-    // **Nachtrag vom 02.09.2026: diese Begründung ist aufgehoben.** Der
-    // Eigentümer hat E-61 grundsätzlich entschieden: englischsprachige Nutzer
-    // sehen Englisch, und hartcodiertes Deutsch in der Quelle ist ein Defekt
-    // und keine Parität. Die englischen Werte stehen deshalb übersetzt da.
-    // Was noch in beiden Karten gleich ist, steht auf der Ausnahmeliste im
-    // Test und ist dort je einzeln begründet.
-
-    // Die drei Kachel-Beschriftungen, `:2832-2834`.
-    'challenge.huntPause.stopsLabel': 'Stops',
-    'challenge.huntPause.pointsLabel': 'Punkte',
-    'challenge.huntPause.timeLabel': 'Zeit',
-
-    // Der Platzhalter der Zeit-Kachel. **Kein `DateTime.now()`, kein
-    // `Timer`**: E-19 verbietet dem Client, eine Dauer zu rechnen, an der
-    // eine Belohnung hängt, siehe den Kopfkommentar von `hunt_run.dart` und
-    // von `hunt_pause_view.dart`. Dasselbe Zeichen wie
-    // `challenge.huntPill.missingTitle` (U+2014), hier aber ein eigener
-    // Schlüssel: er steht für eine fehlende Zeit und nicht für einen
-    // fehlenden Titel, und ein Test soll das benennen können.
-    'challenge.huntPause.timePlaceholder': '—',
-
-    // Der Abschnittstitel über der Stationsliste, `:2838`.
-    'challenge.huntPause.stationsHeading': 'Stationen',
-
-    // Die beiden Knöpfe unten, `:2849-2863`.
-    'challenge.huntPause.backToMap': 'Zurück zur Karte',
-    'challenge.huntPause.abort': 'Hunt abbrechen',
-
-    // Die Rückfrage, `:2877-2889`.
-    'challenge.huntPause.abortConfirmMessage':
-        'Punkte gehen verloren. Wirklich abbrechen?',
-    'challenge.huntPause.abortConfirmYes': 'Ja, abbrechen',
-    'challenge.huntPause.abortConfirmNo': 'Doch weiterspielen',
-
-    // Die drei Ersatztexte einer Station ohne enthüllten Titel,
-    // `:2930-2933`. Der Kommentar der Quelle nennt den Grund, `:2925-2926`:
-    // ein Titel vorab würde verraten, wohin die Jagd führt. Eins-basiert wie
-    // in der Quelle (`idx + 1`).
-    'challenge.huntPause.stopSkipped': 'Station {station} · übersprungen',
-    'challenge.huntPause.stopCurrent': 'Station {station} · aktuell',
-    'challenge.huntPause.stopPending': 'Station {station}',
-
     // Die drei Schwierigkeitsstufen, Entscheidung 3 von Schritt 39:
     // `hunt.difficulty` steht in der Quelle als roher Datenwert da (`:2828`),
     // und `puzzle_difficulty.dart` verlangt ausdrücklich, dass eine Anzeige
@@ -514,20 +377,6 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'challenge.huntPause.difficulty.leicht': 'leicht',
     'challenge.huntPause.difficulty.mittel': 'mittel',
     'challenge.huntPause.difficulty.schwer': 'schwer',
-
-    // ── Ergebnisbildschirm, `HuntResultScreen`, `:2952-2977` ──────────────
-    'challenge.huntResult.title': 'Hunt beendet!',
-    'challenge.huntResult.pointsLabel': 'Punkte erspielt',
-    'challenge.huntResult.solvedCount': '{solved} von {total} Stationen gelöst',
-
-    // Die Zeitzeile, `:2967`. Derselbe Platzhaltergrund wie bei
-    // `challenge.huntPause.timePlaceholder`, siehe dort und E-19; eigener
-    // Schlüssel, weil dieser Bildschirm eine eigene Ergänzungs-Familie
-    // trägt.
-    'challenge.huntResult.timeLine': 'Zeit: {time}',
-    'challenge.huntResult.timePlaceholder': '—',
-
-    'challenge.huntResult.close': 'Fertig',
 
     // Die Vorlesehilfe eines Buchrückens im Reiseführer,
     // `screen-wallet.jsx:968`:
@@ -632,15 +481,41 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     // Was noch in beiden Karten gleich ist, steht auf der Ausnahmeliste im
     // Test und ist dort je einzeln begründet.
     'fact.fileNumber': 'File #{nr}',
-    // Derselbe deutsche Wert wie in der DE-Karte: der Ternär in
-    // `puzzle-sheet.jsx:150` schreibt in beiden Zweigen „Station".
-    'puzzle.stationCounter': 'Station {station}',
-    // Der einzige der vier, den die Quelle wirklich übersetzt, `:165`.
-    'puzzle.riddleCounter': 'Riddle {number}',
-    // Nackter Textknoten, `:194`, auch auf Englisch deutsch.
-    'puzzle.taskLabel': 'Task',
-    // Nackter Textknoten, `:176`, auch auf Englisch deutsch.
-    'puzzle.photoCaption': 'Back then: what has changed?',
+    'puzzle.section.title': 'Riddles for this place',
+    'puzzle.signInHint':
+        'With an account you can solve riddles and earn coins.',
+    'puzzle.checking': 'Checking …',
+    'puzzle.wrongFinal': 'Sorry, that’s not it.',
+    'puzzle.lockedToday': 'You can try again from {time} today.',
+    'puzzle.lockedTomorrow': 'You can try again from {time} tomorrow.',
+    'puzzle.lockedUnknown':
+        'You’ve used up your tries. You can guess again tomorrow.',
+    'puzzle.alreadySolved':
+        'You had already solved this one. It only pays coins once.',
+    'puzzle.outdated':
+        'This riddle has just been revised. Here is the new version, and '
+        'your try doesn’t count.',
+    'puzzle.gone': 'This riddle isn’t available right now.',
+    'puzzle.unreadable':
+        'We can’t make sense of that. If the question asks for a number, '
+        'type it in digits. This try doesn’t count.',
+    'puzzle.noReply':
+        'No reply from the server. We’ve kept what you entered. Tap “Answer” '
+        'again, nothing gets counted twice.',
+    'puzzle.loadFailed': 'The riddles couldn’t be loaded. Are you online?',
+    'puzzle.notInLanguage': 'This riddle isn’t available in English yet.',
+    'puzzle.hint.ask': 'Show a tip',
+    'puzzle.hint.next': 'Show another tip (free)',
+    'puzzle.hint.buy': 'Show a tip (🪙 {price})',
+    'puzzle.hint.none': 'There’s no tip for this riddle.',
+    'puzzle.hint.priceChanged':
+        'The price has just changed. You haven’t paid anything.',
+    'puzzle.hint.tooExpensive': 'You don’t have enough coins for that yet.',
+    'hunt.station.total.one': 'At this stop: +1 coin',
+    'hunt.station.total.other': 'At this stop: +{n} coins',
+    'hunt.station.factHere': 'This stop’s fact is still here to collect.',
+    'hunt.result.missedOnly.one': '1 missed',
+    'hunt.result.missedOnly.other': '{n} missed',
 
     // ── Schnitzeljagd-Assistent ────────────────────────────────────────
     // Begründungen stehen in der DE-Karte. Bis auf den Titel der Blase
@@ -652,17 +527,15 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'challenge.setup.mediumDesc':
         'Distance only, no arrow. For the curious city-savvy.',
     'challenge.setup.hardDesc':
-        'Riddles only, no navigation. Buy hints per stop if stuck. Only '
-        'for true locals.',
+        'Riddles only, no navigation. Only for true locals.',
     'challenge.setup.durationLabel': 'Duration',
     'challenge.setup.durationCard': '{minutes} min',
     'challenge.setup.stopsSuffix': 'stops',
     'challenge.setup.topicsLabel': 'Topics (optional)',
     'challenge.setup.topicsClear': 'All',
-    'challenge.setup.topicsHintOne':
-        'Filtering by {count} topic — fewer facts available',
-    'challenge.setup.topicsHintMany':
-        'Filtering by {count} topics — fewer facts available',
+    'challenge.genre.noMatch':
+        'There are no riddles for your topics here yet. Pick other topics or '
+        'leave the selection empty.',
     'challenge.setup.startCta': 'Start',
 
     // ── Startpunkt-Picker ──────────────────────────────────────────────
@@ -699,62 +572,9 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
         'We place the first riddles near your starting point.',
     'challenge.hotspot.startCta': 'Start hunt →', // am freiesten formuliert
     'challenge.hotspot.empty': 'No hotspots available for this city yet.',
-    // Der einzige Wert dieses Blocks, den die Quelle selbst auf Englisch
-    // hat, `:4349`. Abschrift, keine Herleitung.
-    'challenge.hotspot.noFacts':
-        'No classified facts available for this city yet.',
-
-    // ── Jagd-Pille ───────────────────────────────────────────────────────
-    // Bewusst derselbe deutsche Wert wie in der DE-Karte, siehe dort: die
-    // Quelle hat für diese Pille keinen englischen Wortlaut und zeigt sie auch
-    // im englischen Modus deutsch.
-    // **Nachtrag vom 02.09.2026: diese Begründung ist aufgehoben.** Der
-    // Eigentümer hat E-61 grundsätzlich entschieden: englischsprachige Nutzer
-    // sehen Englisch, und hartcodiertes Deutsch in der Quelle ist ein Defekt
-    // und keine Parität. Die englischen Werte stehen deshalb übersetzt da.
-    // Was noch in beiden Karten gleich ist, steht auf der Ausnahmeliste im
-    // Test und ist dort je einzeln begründet.
-    'challenge.huntPill.stationCounter': 'Station {station} / {total}',
-    'challenge.huntPill.hintsLabel': 'Hints',
-    'challenge.huntPill.hintLocked':
-        'Unlock hint (−{cost} 🪙 off the fact reward)',
-    'challenge.huntPill.close': 'Close',
-    'challenge.huntPill.hintFallback': 'Take a careful look around you.',
-    'challenge.huntPill.missingTitle': '—',
-
-    // ── Pause- und Ergebnisbildschirm der Jagd ────────────────────────────
-    // Bewusst derselbe deutsche Wert wie in der DE-Karte, siehe dort: die
-    // Quelle hat für diese beiden Bildschirme keinen englischen Wortlaut und
-    // zeigt sie auch im englischen Modus deutsch (E-61).
-    // **Nachtrag vom 02.09.2026: diese Begründung ist aufgehoben.** Der
-    // Eigentümer hat E-61 grundsätzlich entschieden: englischsprachige Nutzer
-    // sehen Englisch, und hartcodiertes Deutsch in der Quelle ist ein Defekt
-    // und keine Parität. Die englischen Werte stehen deshalb übersetzt da.
-    // Was noch in beiden Karten gleich ist, steht auf der Ausnahmeliste im
-    // Test und ist dort je einzeln begründet.
-    'challenge.huntPause.stopsLabel': 'Stops',
-    'challenge.huntPause.pointsLabel': 'Points',
-    'challenge.huntPause.timeLabel': 'Time',
-    'challenge.huntPause.timePlaceholder': '—',
-    'challenge.huntPause.stationsHeading': 'Stations',
-    'challenge.huntPause.backToMap': 'Back to the map',
-    'challenge.huntPause.abort': 'Abandon hunt',
-    'challenge.huntPause.abortConfirmMessage':
-        'You will lose your points. Abandon the hunt?',
-    'challenge.huntPause.abortConfirmYes': 'Yes, abandon',
-    'challenge.huntPause.abortConfirmNo': 'Keep playing',
-    'challenge.huntPause.stopSkipped': 'Station {station} · skipped',
-    'challenge.huntPause.stopCurrent': 'Station {station} · current',
-    'challenge.huntPause.stopPending': 'Station {station}',
     'challenge.huntPause.difficulty.leicht': 'easy',
     'challenge.huntPause.difficulty.mittel': 'medium',
     'challenge.huntPause.difficulty.schwer': 'hard',
-    'challenge.huntResult.title': 'Hunt complete!',
-    'challenge.huntResult.pointsLabel': 'Points earned',
-    'challenge.huntResult.solvedCount': '{solved} of {total} stations solved',
-    'challenge.huntResult.timeLine': 'Time: {time}',
-    'challenge.huntResult.timePlaceholder': '—',
-    'challenge.huntResult.close': 'Done',
     'wallet.shelfVolumeLabel': 'Open {city}, {collected} of {total}',
     'wallet.coverBrand': 'FACT Travel Guide',
     'wallet.statSincePlaceholder': '—',

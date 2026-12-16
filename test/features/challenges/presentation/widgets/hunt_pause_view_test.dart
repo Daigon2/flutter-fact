@@ -101,73 +101,44 @@ void main() {
     });
   });
 
-  group('Die drei Kacheln', () {
-    testWidgets('zählen nur gelöste Stationen, nicht eingesammelte und nicht '
-        'übersprungene', (WidgetTester tester) async {
-      // Fünf Stationen, drei verschiedene Nicht-Ausgangszustände auf
-      // einmal: gelöst, übersprungen und eingesammelt. Ohne diese
-      // Mischung wäre der Test blind für die Verwechslung von `solved`
-      // mit `collected`, siehe die Mutationsprobe im Bericht.
+  testWidgets('die Kacheln zählen erledigte Stationen und gebuchte Coins', (
+    WidgetTester tester,
+  ) async {
+    await pumpPause(tester, run: _mixedRun());
+
+    // Gelöst und verpasst zählen, übersprungen nicht.
+    expect(find.text('2/5'), findsOneWidget);
+    expect(find.text('20'), findsOneWidget);
+    expect(find.text('COINS'), findsOneWidget);
+    // Keine Punkte (E-44) und keine laufende Uhr.
+    expect(find.textContaining('PUNKTE'), findsNothing);
+    expect(find.text('ZEIT'), findsNothing);
+  });
+
+  group('Die Stationsliste', () {
+    testWidgets('nur erledigte Stationen zeigen ihren Titel, die anderen einen '
+        'Ersatztext', (WidgetTester tester) async {
       final HuntRun run = _mixedRun();
 
       await pumpPause(tester, run: run);
 
-      expect(find.text('1/5'), findsOneWidget, reason: 'Stops-Kachel');
-      expect(find.text('100'), findsOneWidget, reason: 'Punkte-Kachel');
-      expect(
-        find.text(strings.text('challenge.huntPause.timePlaceholder')),
-        findsOneWidget,
-        reason: 'Zeit-Kachel',
-      );
+      // Anwesenheit des Titels an der gelösten Station …
+      expect(find.text('Fakt 1'), findsOneWidget);
+      // … und Abwesenheit an jeder anderen, **plus** der jeweils richtige
+      // Ersatztext: ein Test, der nur die Abwesenheit des Titels prüft,
+      // unterscheidet „nichts" nicht von „etwas anderem".
+      expect(find.text('Fakt 2'), findsNothing);
+      expect(find.text('Fakt 3'), findsOneWidget, reason: 'verpasst');
+      expect(find.text('Fakt 4'), findsNothing);
+      expect(find.text('Fakt 5'), findsNothing);
+      expect(find.text('Station 2 · übersprungen'), findsOneWidget);
+      expect(find.text('Station 4 · aktuell'), findsOneWidget);
+      // Der Fakt von Station 3 ist nicht gesammelt, also steht das auch
+      // nicht da.
+      expect(find.text('Station verpasst'), findsOneWidget);
+      expect(find.text('Rätsel verpasst, Fakt gesammelt'), findsNothing);
+      expect(find.text('Station 5'), findsOneWidget);
     });
-
-    testWidgets('zeigen die Beschriftungen Stops, Punkte und Zeit', (
-      WidgetTester tester,
-    ) async {
-      await pumpPause(tester, run: _mixedRun());
-
-      expect(
-        find.text(strings.text('challenge.huntPause.stopsLabel').toUpperCase()),
-        findsOneWidget,
-      );
-      expect(
-        find.text(
-          strings.text('challenge.huntPause.pointsLabel').toUpperCase(),
-        ),
-        findsOneWidget,
-      );
-      expect(
-        find.text(strings.text('challenge.huntPause.timeLabel').toUpperCase()),
-        findsOneWidget,
-      );
-    });
-  });
-
-  group('Die Stationsliste', () {
-    testWidgets(
-      'nur die gelöste Station zeigt ihren echten Titel, die anderen einen '
-      'Ersatztext',
-      (WidgetTester tester) async {
-        final HuntRun run = _mixedRun();
-
-        await pumpPause(tester, run: run);
-
-        // Anwesenheit des Titels an der gelösten Station …
-        expect(find.text('Fakt 1'), findsOneWidget);
-        // … und Abwesenheit an jeder anderen, **plus** der jeweils richtige
-        // Ersatztext: ein Test, der nur die Abwesenheit des Titels prüft,
-        // unterscheidet „nichts" nicht von „etwas anderem".
-        expect(find.text('Fakt 2'), findsNothing);
-        expect(find.text('Fakt 3'), findsNothing);
-        expect(find.text('Fakt 4'), findsNothing);
-        expect(find.text('Fakt 5'), findsNothing);
-        expect(find.text('Station 2 · übersprungen'), findsOneWidget);
-        expect(find.text('Station 3 · aktuell'), findsOneWidget);
-        // Station 4 ist „collected", visuell wie eine ausstehende Station.
-        expect(find.text('Station 4'), findsOneWidget);
-        expect(find.text('Station 5'), findsOneWidget);
-      },
-    );
 
     testWidgets('auf Englisch trägt die gelöste Station ihren englischen '
         'Titel', (WidgetTester tester) async {
@@ -178,12 +149,12 @@ void main() {
       expect(find.text('Fakt 1'), findsNothing);
     });
 
-    testWidgets('nur die gelöste Station zeigt +N Punkte', (
+    testWidgets('nur gebuchte Coins stehen an der Station', (
       WidgetTester tester,
     ) async {
       await pumpPause(tester, run: _mixedRun());
 
-      expect(find.text('+100'), findsOneWidget);
+      expect(find.text('+20 Coins'), findsOneWidget);
       expect(find.textContaining('+'), findsOneWidget);
     });
   });
@@ -195,7 +166,7 @@ void main() {
       bool tapped = false;
       await pumpPause(
         tester,
-        run: HuntRun.start(_plan(stopCount: 1)),
+        run: HuntRun.start(_plan(stopCount: 1), startedAt: _start),
         onBackToMap: () => tapped = true,
       );
 
@@ -206,23 +177,20 @@ void main() {
     });
 
     testWidgets(
-      '„Hunt abbrechen" ruft onAbort nicht sofort, sondern erst nach der '
+      '„Schnitzeljagd beenden“ ruft onAbort nicht sofort, sondern erst nach der '
       'Rückfrage',
       (WidgetTester tester) async {
         bool aborted = false;
         await pumpPause(
           tester,
-          run: HuntRun.start(_plan(stopCount: 1)),
+          run: HuntRun.start(_plan(stopCount: 1), startedAt: _start),
           onAbort: () => aborted = true,
         );
 
         await tester.tap(find.byKey(HuntPauseView.abortButtonKey));
         await tester.pump();
         expect(aborted, isFalse, reason: 'noch keine Bestätigung');
-        expect(
-          find.text(strings.text('challenge.huntPause.abortConfirmMessage')),
-          findsOneWidget,
-        );
+        expect(find.text(strings.text('hunt.abort.confirm')), findsOneWidget);
 
         await tester.tap(find.byKey(HuntPauseView.confirmAbortKey));
         await tester.pump();
@@ -231,13 +199,13 @@ void main() {
       },
     );
 
-    testWidgets('„Doch weiterspielen" schließt die Rückfrage ohne onAbort', (
+    testWidgets('„Weiterspielen“ schließt die Rückfrage ohne onAbort', (
       WidgetTester tester,
     ) async {
       bool aborted = false;
       await pumpPause(
         tester,
-        run: HuntRun.start(_plan(stopCount: 1)),
+        run: HuntRun.start(_plan(stopCount: 1), startedAt: _start),
         onAbort: () => aborted = true,
       );
 
@@ -247,24 +215,19 @@ void main() {
       await tester.pump();
 
       expect(aborted, isFalse);
-      expect(
-        find.text(strings.text('challenge.huntPause.abortConfirmMessage')),
-        findsNothing,
-      );
+      expect(find.text(strings.text('hunt.abort.confirm')), findsNothing);
     });
   });
 }
 
-/// Ein [HuntRun] über fünf Stationen mit vier verschiedenen Zuständen:
-/// Station 1 gelöst (100 Punkte), Station 2 übersprungen, Station 3 die
-/// aktuelle (noch ausstehend), Station 4 eingesammelt (aber nicht gelöst),
-/// Station 5 schlicht ausstehend.
+/// Fünf Stationen: gelöst mit 20 Coins, übersprungen, verpasst, die aktuelle,
+/// offen.
 HuntRun _mixedRun() {
-  HuntRun run = HuntRun.start(_plan(stopCount: 5));
-  run = run.solveStop(0, pointsAwarded: 100, hintUsed: false);
-  run = run.skipStop(1);
-  run = run.collectStop(3);
-  expect(run.currentStopIndex, 2, reason: 'Vorbedingung der Testdaten');
+  HuntRun run = HuntRun.start(_plan(stopCount: 5), startedAt: _start);
+  run = run.solveStop(0, coins: 20, at: _start);
+  run = run.skipStop(1, at: _start);
+  run = run.missStop(2, at: _start);
+  expect(run.currentStopIndex, 3, reason: 'Vorbedingung der Testdaten');
   return run;
 }
 
@@ -292,3 +255,5 @@ FactPuzzle _puzzle() => const FactPuzzle(
   type: 'inschrift',
   confidence: 'curated',
 );
+
+final DateTime _start = DateTime(2026, 12, 16, 12);

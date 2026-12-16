@@ -37,11 +37,6 @@ class FactPuzzleMapper {
   /// Zustandslos.
   const FactPuzzleMapper();
 
-  /// Marker des Generierungs-Artefakts in `question`.
-  static const String answerLeakMarker = 'ANTWORT_KURZ';
-
-  static final RegExp _trailingArrow = RegExp(r'[\s\u2192\r\n]+$');
-
   /// Baut ein Rätsel aus [raw].
   ///
   /// Gibt `null` zurück, wenn das Element unbrauchbar ist: kein Objekt, oder
@@ -58,7 +53,9 @@ class FactPuzzleMapper {
       return null;
     }
 
-    final question = _cleanQuestion(element.optionalString('question'));
+    final question = puzzleQuestionWithoutAnswer(
+      element.optionalString('question'),
+    );
     if (question == null) {
       reader.recordDefect('$path.question', 'fehlt');
       _forward(element, reader, path);
@@ -87,28 +84,13 @@ class FactPuzzleMapper {
       formula: element.optionalString('formula'),
       expectedResult: element.optionalNum('expectedResult'),
       photoUrl: element.optionalString('puzzle_photo'),
+      id: element.optionalString('puzzle_id'),
+      versionId: element.optionalString('puzzle_version_id'),
+      choiceIds: element.stringList('choice_ids'),
     );
 
     _forward(element, reader, path);
     return puzzle;
-  }
-
-  /// Schneidet das Artefakt ab, das die Lösung verrät.
-  ///
-  /// Abgeschnitten wird ab dem Marker, danach fallen der davor stehende Pfeil
-  /// und alle Leerzeichen weg. Der übrige Beobachtungshinweis nach `→` bleibt
-  /// stehen: er ist gewollter Inhalt und steht in der PWA genauso in der
-  /// Aufgabe.
-  static String? _cleanQuestion(String? raw) {
-    if (raw == null) {
-      return null;
-    }
-    final cut = raw.indexOf(answerLeakMarker);
-    final text = cut < 0
-        ? raw
-        : raw.substring(0, cut).replaceAll(_trailingArrow, '');
-    final trimmed = text.trim();
-    return trimmed.isEmpty ? null : trimmed;
   }
 
   static PuzzleDifficulty? _difficulty(

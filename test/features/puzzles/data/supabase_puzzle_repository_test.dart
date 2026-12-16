@@ -1,0 +1,336 @@
+import 'dart:async';
+import 'dart:convert';
+
+import 'package:fact_app/features/puzzles/data/repositories/supabase_puzzle_repository.dart';
+import 'package:fact_app/features/puzzles/domain/entities/puzzle.dart';
+import 'package:fact_app/features/puzzles/domain/entities/puzzle_answer_result.dart';
+import 'package:fact_app/features/puzzles/domain/entities/puzzle_hint.dart';
+import 'package:fact_app/features/puzzles/domain/failures/puzzle_failure.dart';
+import 'package:fact_app/kernel/puzzle_difficulty.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+typedef _Respond = FutureOr<(int, Object?)> Function();
+
+/// Der Adapter auf die RPCs aus P13 und P15, ohne ein Byte im Netz.
+void main() {
+  late List<http.Request> requests;
+  setUp(() => requests = <http.Request>[]);
+
+  SupabasePuzzleRepository repository(_Respond respond) {
+    final SupabaseClient client = SupabaseClient(
+      'https://projekt.test',
+      'sb_publishable_test',
+      authOptions: const AuthClientOptions(
+        autoRefreshToken: false,
+        authFlowType: AuthFlowType.implicit,
+      ),
+      httpClient: MockClient((http.Request request) async {
+        requests.add(request);
+        final (int status, Object? body) = await respond();
+        return http.Response.bytes(
+          utf8.encode(jsonEncode(body)),
+          status,
+          headers: <String, String>{'content-type': 'application/json'},
+          request: request,
+        );
+      }),
+    );
+    addTearDown(client.dispose);
+    return SupabasePuzzleRepository(
+      client,
+      timeout: const Duration(milliseconds: 200),
+    );
+  }
+
+  Map<String, Object?> error(String code, String message, [String? details]) =>
+      <String, Object?>{
+        'code': code,
+        'message': message,
+        'details': details,
+        'hint': null,
+      };
+
+  Future<PuzzleAnswerResult> submit(SupabasePuzzleRepository repo) =>
+      repo.submitAnswer(
+        versionId: 'v1',
+        languageCode: 'de',
+        answer: '16',
+        operationId: 'op-1',
+      );
+
+  final Map<String, Object?> row = <String, Object?>{
+    'puzzle_id': 'p1',
+    'puzzle_version_id': 'v1',
+    'language': 'de',
+    'question': 'Wer blieb?\n\n→ ANTWORT_KURZ: Heisenberg',
+    'type': 'mcq',
+    'difficulty': 'schwer',
+    'quality': null,
+    'findability': null,
+    'gpsRadius': 150,
+    'choices': <String>['Born', 'Heisenberg'],
+    'choice_ids': <String>['c1', 'c2'],
+  };
+
+  group('get_fact_puzzles', () {
+    test('fragt mit Fakt und Sprache und liest alles mit', () async {
+      final List<Puzzle> puzzles = await repository(
+        () => (200, <Object?>[row]),
+      ).puzzlesOfFact(11, 'de');
+
+      expect(requests.single.url.path, endsWith('/rpc/get_fact_puzzles'));
+      expect(jsonDecode(requests.single.body), <String, Object?>{
+        'p_fact_id': 11,
+        'p_language': 'de',
+      });
+      final Puzzle puzzle = puzzles.single;
+      expect(puzzle.id, 'p1');
+      expect(puzzle.versionId, 'v1');
+      expect(puzzle.difficulty, PuzzleDifficulty.schwer);
+      expect(puzzle.form, PuzzleForm.choice);
+      expect(
+        puzzle.choices.map((PuzzleChoice c) => (c.id, c.label)),
+        <(String, String)>[('c1', 'Born'), ('c2', 'Heisenberg')],
+      );
+    });
+
+    test('schneidet die mitgelieferte Lösung aus der Frage (E-101)', () async {
+      final List<Puzzle> puzzles = await repository(
+        () => (200, <Object?>[row]),
+      ).puzzlesOfFact(11, 'de');
+      expect(puzzles.single.question, 'Wer blieb?');
+    });
+
+    test('ein defektes Rätsel reißt die anderen nicht mit', () async {
+      final List<Puzzle> puzzles = await repository(
+        () => (
+          200,
+          <Object?>[
+            <String, Object?>{...row, 'question': null},
+            <String, Object?>{
+              ...row,
+              'choice_ids': <String>['c1'],
+            },
+            row,
+          ],
+        ),
+      ).puzzlesOfFact(11, 'de');
+      expect(puzzles, hasLength(1));
+    });
+
+    test('ohne Rätsel in der Sprache kommt eine leere Liste', () async {
+      expect(
+        await repository(
+          () => (200, const <Object?>[]),
+        ).puzzlesOfFact(11, 'en'),
+        isEmpty,
+      );
+    });
+  });
+
+  group('submit_puzzle_answer', () {
+    test('schickt Fassung, Sprache, Antwort und Kennung', () async {
+      final PuzzleAnswerResult result = await submit(
+        repository(
+          () => (
+            200,
+            <String, Object?>{
+              'api_version': 1,
+              'data': <String, Object?>{
+                'puzzle_id': 'p1',
+                'correct': true,
+                'already_solved': false,
+                'attempts_left': null,
+                'locked_until': null,
+                'explanation': 'Darum.',
+                'rewarded': true,
+                'credited_coins': 10,
+                'credited_xp': 0,
+                'credited_score': 0,
+                'coin_balance': 60,
+                'xp': 25,
+                'score': 25,
+              },
+            },
+          ),
+        ),
+      );
+
+      expect(requests.single.url.path, endsWith('/rpc/submit_puzzle_answer'));
+      expect(jsonDecode(requests.single.body), <String, Object?>{
+        'p_puzzle_version_id': 'v1',
+        'p_language': 'de',
+        'p_answer': '16',
+        'p_operation': 'op-1',
+      });
+      expect(result.correct, isTrue);
+      expect(result.creditedCoins, 10);
+      expect(result.coinBalance, 60);
+      expect(result.xp, 25);
+      expect(result.score, 25);
+      expect(result.explanation, 'Darum.');
+    });
+
+    test('falsch mit Sperrzeit', () async {
+      final PuzzleAnswerResult result = await submit(
+        repository(
+          () => (
+            200,
+            <String, Object?>{
+              'data': <String, Object?>{
+                'correct': false,
+                'already_solved': false,
+                'attempts_left': 0,
+                'locked_until': '2026-12-17T12:00:00.5+02:00',
+                'credited_coins': 0,
+                'coin_balance': 0,
+                'xp': 0,
+                'score': 0,
+              },
+            },
+          ),
+        ),
+      );
+      expect(result.correct, isFalse);
+      expect(result.attemptsLeft, 0);
+      expect(result.lockedUntilUtc, DateTime.utc(2026, 12, 17, 10, 0, 0, 500));
+    });
+  });
+
+  group('Fehler', () {
+    final Map<(String, String), Type> expected = <(String, String), Type>{
+      ('42501', 'registered account required'): PuzzleSignInRequired,
+      ('22023', 'published puzzle required'): PuzzleNotAvailable,
+      ('22023', 'puzzle not available in this language'): PuzzleNotAvailable,
+      ('22023', 'answer does not fit this puzzle'): PuzzleAnswerUnreadable,
+      ('22023', 'puzzle version, language and bounded answer required'):
+          PuzzleAnswerUnreadable,
+      ('22023', 'hint not available'): PuzzleNotAvailable,
+      ('40001', 'puzzle version is no longer current'): PuzzleOutdated,
+      ('40001', 'hint price changed'): PuzzleHintPriceChanged,
+      ('55000', 'puzzle attempts exhausted'): PuzzleAttemptsExhausted,
+      ('55000', 'not enough coins'): PuzzleHintTooExpensive,
+      ('0A000', 'evaluation type not activated'): PuzzleNotAvailable,
+      // Ein Serialisierungsfehler der Datenbank trägt denselben Code wie die
+      // überholte Fassung. Nur der Wortlaut unterscheidet beide.
+      ('40001', 'could not serialize access'): PuzzleUnavailable,
+      ('57014', 'canceling statement'): PuzzleUnavailable,
+    };
+    for (final MapEntry<(String, String), Type> entry in expected.entries) {
+      final (String code, String message) = entry.key;
+      test('$code „$message“', () async {
+        await expectLater(
+          submit(repository(() => (400, error(code, message)))),
+          throwsA(
+            predicate<Object>((Object e) => e.runtimeType == entry.value),
+          ),
+        );
+      });
+    }
+
+    test('die Sperre nennt ihr Ende', () async {
+      await expectLater(
+        submit(
+          repository(
+            () => (
+              400,
+              error(
+                '55000',
+                'puzzle attempts exhausted',
+                '2026-12-17T10:00:00Z',
+              ),
+            ),
+          ),
+        ),
+        throwsA(
+          isA<PuzzleAttemptsExhausted>().having(
+            (PuzzleAttemptsExhausted f) => f.lockedUntilUtc,
+            'lockedUntilUtc',
+            DateTime.utc(2026, 12, 17, 10),
+          ),
+        ),
+      );
+    });
+
+    test('ohne Netz, zu spät und unlesbar heißt: Ausgang offen', () async {
+      final List<_Respond> cases = <_Respond>[
+        () => throw http.ClientException('offline'),
+        () => Completer<(int, Object?)>().future,
+        () => (200, <String, Object?>{'data': null}),
+      ];
+      for (final _Respond respond in cases) {
+        await expectLater(
+          submit(repository(respond)),
+          throwsA(isA<PuzzleUnavailable>()),
+        );
+      }
+    });
+  });
+
+  group('Tipps', () {
+    test('die Liste trägt Preis und Text nur für aufgedeckte', () async {
+      final List<PuzzleHint> hints = await repository(
+        () => (
+          200,
+          <Object?>[
+            <String, Object?>{
+              'number': 1,
+              'price': 0,
+              'bought': true,
+              'text': 'Schau hoch.',
+            },
+            <String, Object?>{
+              'number': 2,
+              'price': 3,
+              'bought': false,
+              'text': null,
+            },
+          ],
+        ),
+      ).hints(versionId: 'v1', languageCode: 'de');
+
+      expect(hints[0].text, 'Schau hoch.');
+      expect(hints[0].isOpen, isTrue);
+      expect(hints[1].price, 3);
+      expect(hints[1].isOpen, isFalse);
+    });
+
+    test('das Aufdecken nennt den gezeigten Preis', () async {
+      final PuzzleHintPurchase purchase =
+          await repository(
+            () => (
+              200,
+              <String, Object?>{
+                'data': <String, Object?>{
+                  'number': 2,
+                  'text': 'Norden.',
+                  'already_bought': false,
+                  'paid_coins': 3,
+                  'coin_balance': 7,
+                },
+              },
+            ),
+          ).revealHint(
+            versionId: 'v1',
+            languageCode: 'de',
+            number: 2,
+            shownPrice: 3,
+            operationId: 'op-2',
+          );
+
+      expect(requests.single.url.path, endsWith('/rpc/buy_puzzle_hint'));
+      expect(jsonDecode(requests.single.body), <String, Object?>{
+        'p_puzzle_version_id': 'v1',
+        'p_language': 'de',
+        'p_number': 2,
+        'p_shown_price': 3,
+        'p_operation': 'op-2',
+      });
+      expect(purchase.paidCoins, 3);
+      expect(purchase.coinBalance, 7);
+    });
+  });
+}

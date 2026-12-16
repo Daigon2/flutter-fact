@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:fact_app/features/challenges/application/hunt_plan.dart';
 import 'package:fact_app/features/challenges/application/hunt_route_generator.dart';
 import 'package:fact_app/features/challenges/domain/value_objects/hunt_duration.dart';
+import 'package:fact_app/features/facts/application/fact_category.dart';
 import 'package:fact_app/features/facts/domain/entities/fact.dart';
 import 'package:fact_app/features/facts/domain/entities/fact_puzzle.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_coordinates.dart';
@@ -116,70 +117,71 @@ void main() {
     });
   });
 
-  group('Genre-Filter', () {
-    test('greift, solange genug Fakten übrig bleiben', () {
-      final List<Fact> facts = <Fact>[
-        for (final Fact fact in _gridFacts())
-          // Nur die Fakten mit gerader Kennung tragen das gesuchte Thema.
-          fact.copyWith(genre: fact.id.value.isEven ? 'Geschichte' : 'Natur'),
-      ];
+  group('Themen-Filter nach category_id (E-131)', () {
+    HuntPlan? hunt(List<Fact> facts) => generateHuntRoute(
+      facts: facts,
+      difficulty: PuzzleDifficulty.leicht,
+      duration: HuntDuration.thirty,
+      categories: const <FactCategory>{FactCategory.hist, FactCategory.dark},
+      startNear: const MapPosition(latitude: _lat0, longitude: _lng0),
+    );
 
-      final HuntPlan? plan = generateHuntRoute(
-        facts: facts,
-        difficulty: PuzzleDifficulty.leicht,
-        duration: HuntDuration.thirty,
-        genres: const <String>['Geschichte'],
-        startNear: const MapPosition(latitude: _lat0, longitude: _lng0),
-      );
+    Set<String?> categoriesOf(HuntPlan plan) =>
+        plan.stops.map((HuntStop stop) => stop.fact.categoryId).toSet();
+
+    test('nimmt nur Fakten der gewählten Kategorien', () {
+      final HuntPlan? plan = hunt(<Fact>[
+        for (final Fact fact in _gridFacts())
+          fact.copyWith(categoryId: fact.id.value.isEven ? 'hist' : 'geo'),
+      ]);
 
       expect(plan!.stops.length, 5);
+      expect(categoriesOf(plan), <String>{'hist'});
+    });
+
+    test('reicht das Thema nicht, wird die Jagd kürzer, nicht beliebig', () {
+      // Anders als die PWA (`:171-175`): die ließ den Filter still fallen. Wer
+      // Geschichte wählt und Geografie bekommt, hält die Auswahl für kaputt.
+      final HuntPlan? plan = hunt(<Fact>[
+        for (final Fact fact in _gridFacts())
+          fact.copyWith(categoryId: fact.id.value <= 3 ? 'dark' : 'geo'),
+      ]);
+
+      expect(plan!.stops.length, 3);
+      expect(categoriesOf(plan), <String>{'dark'});
+    });
+
+    test('passt gar nichts, gibt es keine Jagd', () {
       expect(
-        plan.stops.map((HuntStop stop) => stop.fact.genre).toSet(),
-        <String>{'Geschichte'},
+        hunt(<Fact>[
+          for (final Fact fact in _gridFacts())
+            fact.copyWith(categoryId: 'geo'),
+        ]),
+        isNull,
       );
     });
 
-    test('wird gelockert, wenn danach zu wenige übrig blieben', () {
-      // `:171-175`: der Filter fällt weg, sobald weniger als `stopCount`
-      // Fakten ihn überstehen. Sonst bekäme eine Stadt mit wenigen
-      // klassifizierten Fakten gar keine Jagd.
-      final List<Fact> facts = <Fact>[
+    test('ein Fakt ohne oder mit fremder Kategorie fällt heraus', () {
+      final HuntPlan? plan = hunt(<Fact>[
         for (final Fact fact in _gridFacts())
-          fact.copyWith(genre: fact.id.value <= 3 ? 'Geschichte' : 'Natur'),
-      ];
+          if (fact.id.value <= 8)
+            fact.copyWith(categoryId: 'hist')
+          else if (fact.id.value.isEven)
+            fact.copyWith(categoryId: 'neu')
+          else
+            fact,
+      ]);
 
-      final HuntPlan? plan = generateHuntRoute(
-        facts: facts,
-        difficulty: PuzzleDifficulty.leicht,
-        duration: HuntDuration.thirty,
-        genres: const <String>['Geschichte'],
-        startNear: const MapPosition(latitude: _lat0, longitude: _lng0),
-      );
-
-      expect(plan!.stops.length, 5);
-      expect(
-        plan.stops.map((HuntStop stop) => stop.fact.genre).toSet(),
-        contains('Natur'),
-      );
+      expect(categoriesOf(plan!), <String>{'hist'});
     });
 
-    test('ein Fakt ohne Thema fällt bei gesetztem Filter heraus', () {
-      final List<Fact> facts = <Fact>[
-        for (final Fact fact in _gridFacts())
-          if (fact.id.value <= 8) fact.copyWith(genre: 'Geschichte') else fact,
-      ];
-
-      final HuntPlan? plan = generateHuntRoute(
-        facts: facts,
-        difficulty: PuzzleDifficulty.leicht,
-        duration: HuntDuration.thirty,
-        genres: const <String>['Geschichte'],
-        startNear: const MapPosition(latitude: _lat0, longitude: _lng0),
-      );
-
+    test('das deutsche Wort in genre zählt nicht mehr', () {
       expect(
-        plan!.stops.every((HuntStop stop) => stop.fact.genre == 'Geschichte'),
-        isTrue,
+        hunt(<Fact>[
+          for (final Fact fact in _gridFacts())
+            fact.copyWith(genre: 'Geschichte', categoryId: 'geo'),
+        ]),
+        isNull,
       );
     });
   });
@@ -860,7 +862,6 @@ Fact _fact(
   required double east,
   List<FactPuzzle>? puzzles,
   int? qualityScore,
-  String? genre,
 }) {
   final double latitude = _lat0 + north / _metersPerDegreeLatitude;
   final double longitude =
@@ -871,7 +872,6 @@ Fact _fact(
     content: FactText(title: 'Fakt $id'),
     coordinates: FactCoordinates(latitude: latitude, longitude: longitude),
     qualityScore: qualityScore,
-    genre: genre,
     puzzles: puzzles ?? <FactPuzzle>[_puzzle()],
   );
 }

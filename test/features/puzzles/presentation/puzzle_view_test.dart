@@ -1,0 +1,606 @@
+import 'dart:async';
+
+import 'package:fact_app/app/localization/app_language.dart';
+import 'package:fact_app/app/localization/app_strings.dart';
+import 'package:fact_app/app/localization/language_preference_store.dart';
+import 'package:fact_app/app/localization/localization_providers.dart';
+import 'package:fact_app/app/theme/fact_theme.dart';
+import 'package:fact_app/features/progression/application/progress_providers.dart';
+import 'package:fact_app/features/progression/domain/entities/progress_snapshot.dart';
+import 'package:fact_app/features/progression/domain/repositories/progress_repository.dart';
+import 'package:fact_app/features/puzzles/application/puzzle_providers.dart';
+import 'package:fact_app/features/puzzles/application/puzzle_session.dart';
+import 'package:fact_app/features/puzzles/domain/entities/puzzle.dart';
+import 'package:fact_app/features/puzzles/domain/entities/puzzle_answer_result.dart';
+import 'package:fact_app/features/puzzles/domain/entities/puzzle_hint.dart';
+import 'package:fact_app/features/puzzles/domain/failures/puzzle_failure.dart';
+import 'package:fact_app/features/puzzles/presentation/puzzle_sheet.dart';
+import 'package:fact_app/features/puzzles/presentation/puzzle_view.dart';
+import 'package:fact_app/features/puzzles/presentation/widgets/fact_puzzle_section.dart';
+import 'package:fact_app/features/puzzles/presentation/widgets/puzzle_answer_input.dart';
+import 'package:fact_app/features/puzzles/presentation/widgets/puzzle_hint_panel.dart';
+import 'package:fact_app/kernel/puzzle_difficulty.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import '../../../support/app_fonts.dart';
+import '../fake_puzzle_repository.dart';
+
+const Puzzle _text = Puzzle(
+  id: 'p1',
+  versionId: 'v1',
+  languageCode: 'de',
+  question: 'Welche Hausnummer steht über der Tür?',
+  type: 'inschrift',
+);
+
+const Puzzle _choice = Puzzle(
+  id: 'p1',
+  versionId: 'v1',
+  languageCode: 'de',
+  question: 'Wer wohnte hier?',
+  type: 'mcq',
+  choices: <PuzzleChoice>[
+    PuzzleChoice(id: 'c1', label: 'Eine Bäckerin'),
+    PuzzleChoice(id: 'c2', label: 'Ein Physiker'),
+  ],
+);
+
+/// Das Rätsel auf dem Bildschirm: was der Nutzer sieht, wenn der Server so oder
+/// so antwortet.
+void main() {
+  late FakePuzzleRepository repository;
+  late String? account;
+  late DateTime now;
+  late ProviderContainer container;
+  final AppStrings strings = AppStrings.of(AppLanguage.de);
+
+  setUpAll(loadAppFonts);
+  setUpAll(() => WidgetController.hitTestWarningShouldBeFatal = true);
+  tearDownAll(() => WidgetController.hitTestWarningShouldBeFatal = false);
+
+  setUp(() {
+    repository = FakePuzzleRepository();
+    account = 'anna';
+    now = DateTime(2026, 12, 16, 12);
+  });
+
+  Future<void> pumpBody(WidgetTester tester, Widget body) async {
+    container = ProviderContainer(
+      overrides: [
+        puzzleRepositoryProvider.overrideWithValue(repository),
+        progressRepositoryProvider.overrideWithValue(const _Progress()),
+        progressionAccountProvider.overrideWith((ref) => account),
+        puzzleClockProvider.overrideWith(
+          (ref) =>
+              () => now,
+        ),
+        languagePreferenceStoreProvider.overrideWithValue(
+          InMemoryLanguagePreferenceStore(AppLanguage.de),
+        ),
+      ],
+    );
+    addTearDown(container.dispose);
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: MaterialApp(
+          theme: FactTheme.light(),
+          home: Scaffold(body: body),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+  }
+
+  Future<void> pumpView(
+    WidgetTester tester, {
+    Puzzle puzzle = _text,
+    VoidCallback? onSignIn,
+    VoidCallback? onSkip,
+  }) {
+    repository.puzzles.putIfAbsent('de', () => <Puzzle>[puzzle]);
+    return pumpBody(
+      tester,
+      PuzzleView(
+        factId: 7,
+        puzzleId: 'p1',
+        number: 1,
+        onClose: () {},
+        onSignIn: onSignIn ?? () {},
+        onSkip: onSkip,
+        outcome: (BuildContext context, {required bool solved}) =>
+            Text(solved ? 'Ausgang: gelöst' : 'Ausgang: gesperrt'),
+      ),
+    );
+  }
+
+  Future<void> tapSubmit(WidgetTester tester) async {
+    await tester.ensureVisible(find.byKey(PuzzleView.submitKey));
+    await tester.tap(find.byKey(PuzzleView.submitKey));
+    await tester.pump();
+    await tester.pump();
+  }
+
+  Future<void> answer(WidgetTester tester, String text) async {
+    await tester.enterText(find.byKey(PuzzleAnswerInput.fieldKey), text);
+    await tester.pump();
+    await tapSubmit(tester);
+  }
+
+  String typed(WidgetTester tester) =>
+      tester.widget<EditableText>(find.byType(EditableText)).controller.text;
+
+  group('Antworten', () {
+    testWidgets('richtig: Coins und Erklärung des Servers', (tester) async {
+      repository.onSubmit = (_) async =>
+          right(explanation: 'Seit 1920 steht sie dort.');
+      await pumpView(tester);
+      await answer(tester, '16');
+
+      expect(find.textContaining('Richtig!'), findsOneWidget);
+      expect(find.textContaining('+10 Coins'), findsOneWidget);
+      expect(find.text('Seit 1920 steht sie dort.'), findsOneWidget);
+      expect(find.text('Ausgang: gelöst'), findsOneWidget);
+      expect(find.byKey(PuzzleView.submitKey), findsNothing);
+    });
+
+    testWidgets('schon gelöst: keine Coins versprochen', (tester) async {
+      repository.onSubmit = (_) async => right(coins: 0, already: true);
+      await pumpView(tester);
+      await answer(tester, '16');
+
+      expect(
+        find.textContaining(strings.text('puzzle.alreadySolved')),
+        findsOneWidget,
+      );
+      expect(find.textContaining('+'), findsNothing);
+    });
+
+    testWidgets('falsch mit Rest: noch einmal, die Eingabe bleibt', (
+      tester,
+    ) async {
+      repository.onSubmit = (_) async => wrong();
+      await pumpView(tester);
+      await answer(tester, '17');
+
+      expect(find.text(strings.text('puzzle.tryAgain')), findsOneWidget);
+      expect(typed(tester), '17');
+      expect(find.textContaining('Ausgang'), findsNothing);
+    });
+
+    testWidgets('falsch ohne Rest: gesperrt mit Uhrzeit', (tester) async {
+      final DateTime until = DateTime(2026, 12, 17, 12, 5);
+      repository.onSubmit = (_) async =>
+          wrong(left: 0, lockedUntil: until.toUtc());
+      await pumpView(tester);
+      await answer(tester, '17');
+
+      expect(find.textContaining('Leider nicht richtig.'), findsOneWidget);
+      expect(find.textContaining('Morgen ab 12:05 Uhr'), findsOneWidget);
+      expect(find.text('Ausgang: gesperrt'), findsOneWidget);
+      expect(find.byKey(PuzzleView.submitKey), findsNothing);
+    });
+
+    testWidgets('nach der Sperre verspricht nichts einen Restversuch', (
+      tester,
+    ) async {
+      repository.onSubmit = (_) async =>
+          wrong(left: 0, lockedUntil: DateTime(2026, 12, 16, 13).toUtc());
+      await pumpView(tester);
+      await answer(tester, '17');
+      now = DateTime(2026, 12, 16, 14);
+      container.invalidate(puzzleClockProvider);
+      await tester.pump();
+
+      expect(find.byKey(PuzzleView.submitKey), findsOneWidget);
+      expect(find.text(strings.text('puzzle.tryAgain')), findsNothing);
+    });
+
+    testWidgets('während der Auswertung steht kein Urteil da', (tester) async {
+      final Completer<PuzzleAnswerResult> pending =
+          Completer<PuzzleAnswerResult>();
+      repository.onSubmit = (_) => pending.future;
+      await pumpView(tester);
+      await answer(tester, '16');
+
+      expect(find.text(strings.text('puzzle.checking')), findsOneWidget);
+      expect(find.byKey(PuzzleView.messageKey), findsNothing);
+      await tester.tap(find.byKey(PuzzleView.submitKey));
+      expect(repository.answers, hasLength(1));
+      pending.complete(right());
+      await tester.pump();
+    });
+
+    testWidgets('ohne Netz: Meldung, Eingabe bleibt, dieselbe Kennung', (
+      tester,
+    ) async {
+      repository.onSubmit = (_) async => throw const PuzzleUnavailable();
+      await pumpView(tester);
+      await answer(tester, '16');
+
+      expect(find.text(strings.text('puzzle.noReply')), findsOneWidget);
+      expect(typed(tester), '16');
+
+      repository.onSubmit = (_) async => right();
+      await tapSubmit(tester);
+      expect(find.textContaining('Richtig!'), findsOneWidget);
+      expect(
+        repository.answers[0].operationId,
+        repository.answers[1].operationId,
+      );
+    });
+
+    testWidgets('überholte Fassung: neue Frage und ein Satz dazu', (
+      tester,
+    ) async {
+      repository.onSubmit = (_) async {
+        repository.puzzles['de'] = const <Puzzle>[
+          Puzzle(
+            id: 'p1',
+            versionId: 'v2',
+            languageCode: 'de',
+            question: 'Welche Zahl steht über der linken Tür?',
+            type: 'inschrift',
+          ),
+        ];
+        throw const PuzzleOutdated();
+      };
+      await pumpView(tester);
+      await answer(tester, '16');
+      await tester.pump();
+
+      expect(
+        find.text('Welche Zahl steht über der linken Tür?'),
+        findsOneWidget,
+      );
+      expect(find.text(strings.text('puzzle.outdated')), findsOneWidget);
+    });
+
+    testWidgets('Auswahl: geschickt wird die Kennung, nicht der Text', (
+      tester,
+    ) async {
+      repository.onSubmit = (_) async => right();
+      await pumpView(tester, puzzle: _choice);
+
+      await tester.tap(find.byKey(PuzzleView.submitKey));
+      expect(repository.answers, isEmpty, reason: 'nichts gewählt');
+
+      await tester.tap(find.text('Ein Physiker'));
+      await tester.pump();
+      await tapSubmit(tester);
+      expect(repository.answers.single.answer, 'c2');
+    });
+
+    testWidgets('Zähler und Kompass schicken Zahl und Richtung', (
+      tester,
+    ) async {
+      repository.onSubmit = (_) async => wrong();
+      await pumpView(
+        tester,
+        puzzle: const Puzzle(
+          id: 'p1',
+          versionId: 'v1',
+          languageCode: 'de',
+          question: 'Wie viele?',
+          type: 'tap-counter',
+        ),
+      );
+      await tester.tap(find.byKey(PuzzleAnswerInput.tapKey));
+      await tester.pump();
+      await tester.tap(find.byKey(PuzzleAnswerInput.tapKey));
+      await tester.pump();
+      await tapSubmit(tester);
+      expect(repository.answers.last.answer, '2');
+
+      repository.puzzles['de'] = const <Puzzle>[
+        Puzzle(
+          id: 'p1',
+          versionId: 'v3',
+          languageCode: 'de',
+          question: 'Wohin?',
+          type: 'kompass',
+        ),
+      ];
+      container.invalidate(factPuzzlesProvider);
+      await tester.pump();
+      await tester.pump();
+      await tester.ensureVisible(find.byKey(PuzzleAnswerInput.optionKey('NE')));
+      await tester.tap(find.byKey(PuzzleAnswerInput.optionKey('NE')));
+      await tester.pump();
+      await tapSubmit(tester);
+      expect(repository.answers.last.answer, 'NE');
+    });
+  });
+
+  group('Konto', () {
+    testWidgets('ein Gast sieht die Frage und den Weg zur Anmeldung', (
+      tester,
+    ) async {
+      account = null;
+      int signIns = 0;
+      await pumpView(tester, onSignIn: () => signIns++);
+
+      expect(find.text(_text.question), findsOneWidget);
+      expect(find.byKey(PuzzleAnswerInput.fieldKey), findsNothing);
+      expect(find.byKey(PuzzleHintPanel.buttonKey), findsNothing);
+      await tester.tap(find.byKey(PuzzleView.signInKey));
+      expect(signIns, 1);
+    });
+
+    testWidgets('nach dem Kontowechsel ist nichts vom anderen Konto zu sehen', (
+      tester,
+    ) async {
+      repository
+        ..onSubmit = ((_) async => right(explanation: 'Annas Erklärung'))
+        ..hintList = const <PuzzleHint>[
+          PuzzleHint(number: 1, price: 0, isOpen: true, text: 'Annas Tipp'),
+        ];
+      await pumpView(tester);
+      await answer(tester, '16');
+      expect(find.text('Annas Erklärung'), findsOneWidget);
+
+      account = 'ben';
+      container.invalidate(progressionAccountProvider);
+      await tester.pump();
+
+      expect(find.text('Annas Erklärung'), findsNothing);
+      expect(find.byKey(PuzzleView.messageKey), findsNothing);
+      expect(typed(tester), isEmpty);
+    });
+  });
+
+  group('Tipps', () {
+    testWidgets('der erste kostenlose kommt mit einem Tipp', (tester) async {
+      repository
+        ..hintList = const <PuzzleHint>[
+          PuzzleHint(number: 1, price: 0, isOpen: false),
+        ]
+        ..onReveal = (_) async => const PuzzleHintPurchase(
+          number: 1,
+          text: 'Schau nach oben.',
+          paidCoins: 0,
+          coinBalance: 0,
+        );
+      await pumpView(tester);
+      await tester.ensureVisible(find.byKey(PuzzleHintPanel.buttonKey));
+      await tester.tap(find.byKey(PuzzleHintPanel.buttonKey));
+      await tester.pump();
+      await tester.pump();
+
+      expect(find.text('Schau nach oben.'), findsOneWidget);
+      expect(find.byKey(PuzzleHintPanel.buttonKey), findsNothing);
+    });
+
+    testWidgets('kostet er etwas, steht erst der Preis da', (tester) async {
+      repository
+        ..hintList = const <PuzzleHint>[
+          PuzzleHint(number: 1, price: 5, isOpen: false),
+        ]
+        ..onReveal = (_) async => const PuzzleHintPurchase(
+          number: 1,
+          text: 'Schau nach oben.',
+          paidCoins: 5,
+          coinBalance: 45,
+        );
+      await pumpView(tester);
+      await tester.ensureVisible(find.byKey(PuzzleHintPanel.buttonKey));
+      await tester.tap(find.byKey(PuzzleHintPanel.buttonKey));
+      await tester.pump();
+      await tester.pump();
+
+      expect(repository.reveals, isEmpty);
+      expect(find.textContaining('🪙 5'), findsOneWidget);
+
+      await tester.tap(find.byKey(PuzzleHintPanel.buttonKey));
+      await tester.pump();
+      await tester.pump();
+      expect(repository.reveals.single.shownPrice, 5);
+      expect(find.text('Schau nach oben.'), findsOneWidget);
+    });
+  });
+
+  group('Laden und Sprache', () {
+    testWidgets('umschalten lädt die andere Fassung', (tester) async {
+      repository.puzzles['en'] = const <Puzzle>[
+        Puzzle(
+          id: 'p1',
+          versionId: 'v1',
+          languageCode: 'en',
+          question: 'Which number is above the door?',
+          type: 'inschrift',
+        ),
+      ];
+      await pumpView(tester);
+      unawaited(
+        container.read(appLanguageProvider.notifier).select(AppLanguage.en),
+      );
+      await tester.pump();
+      await tester.pump();
+
+      expect(repository.loads, <(int, String)>[(7, 'de'), (7, 'en')]);
+      expect(find.text('Which number is above the door?'), findsOneWidget);
+      expect(find.text(_text.question), findsNothing);
+    });
+
+    testWidgets('gibt es sie nicht, steht das da, und die Jagd geht weiter', (
+      tester,
+    ) async {
+      repository.puzzles['de'] = const <Puzzle>[];
+      int skips = 0;
+      await pumpView(tester, onSkip: () => skips++);
+
+      expect(find.text(strings.text('puzzle.notInLanguage')), findsOneWidget);
+      await tester.tap(find.byKey(PuzzleView.skipKey));
+      expect(skips, 1);
+    });
+
+    testWidgets('Ladefehler: Knopf lädt noch einmal', (tester) async {
+      repository.loadError = const PuzzleUnavailable();
+      await pumpView(tester);
+      expect(find.text(strings.text('puzzle.loadFailed')), findsOneWidget);
+
+      repository.loadError = null;
+      await tester.tap(find.byKey(PuzzleView.retryKey));
+      await tester.pump();
+      await tester.pump();
+      expect(find.text(_text.question), findsOneWidget);
+    });
+  });
+
+  group('Bedienbarkeit', () {
+    for (final Puzzle puzzle in <Puzzle>[_text, _choice]) {
+      testWidgets('große Schrift, ${puzzle.type}: alles erreichbar', (
+        tester,
+      ) async {
+        tester.view
+          ..physicalSize = const Size(360, 640)
+          ..devicePixelRatio = 1;
+        tester.platformDispatcher.textScaleFactorTestValue = 2;
+        addTearDown(tester.view.reset);
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+        await pumpView(tester, puzzle: puzzle, onSkip: () {});
+        for (final Key key in <Key>[
+          PuzzleView.submitKey,
+          PuzzleHintPanel.buttonKey,
+          PuzzleView.skipKey,
+        ]) {
+          await tester.ensureVisible(find.byKey(key));
+          await tester.tap(find.byKey(key), warnIfMissed: true);
+          await tester.pump();
+        }
+        expect(tester.takeException(), isNull);
+      });
+    }
+
+    testWidgets('die Tastatur verdeckt weder Feld noch Knopf', (tester) async {
+      tester.view
+        ..physicalSize = const Size(360, 640)
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await pumpView(tester);
+      await tester.ensureVisible(find.byKey(PuzzleAnswerInput.fieldKey));
+      await tester.tap(find.byKey(PuzzleAnswerInput.fieldKey));
+      await tester.pump();
+      tester.view.viewInsets = const FakeViewPadding(bottom: 300);
+      await tester.pumpAndSettle();
+
+      const double keyboardTop = 640 - 300;
+      expect(
+        tester.getRect(find.byKey(PuzzleAnswerInput.fieldKey)).bottom,
+        lessThanOrEqualTo(keyboardTop),
+      );
+      expect(
+        tester.getRect(find.byKey(PuzzleView.submitKey)).bottom,
+        lessThanOrEqualTo(keyboardTop),
+      );
+    });
+
+    testWidgets('eine Auswahl ist für die Sprachausgabe eine Auswahl', (
+      tester,
+    ) async {
+      final SemanticsHandle handle = tester.ensureSemantics();
+      await pumpView(tester, puzzle: _choice);
+      await tester.tap(find.text('Ein Physiker'));
+      await tester.pump();
+
+      expect(
+        tester.getSemantics(find.byKey(PuzzleAnswerInput.optionKey('c2'))),
+        isSemantics(
+          label: 'Ein Physiker',
+          isButton: true,
+          hasCheckedState: true,
+          isChecked: true,
+          isInMutuallyExclusiveGroup: true,
+        ),
+      );
+      handle.dispose();
+    });
+  });
+
+  group('Abschnitt in der Akte', () {
+    Future<void> pumpSection(
+      WidgetTester tester, {
+      void Function(Puzzle, {required int number})? onOpen,
+    }) => pumpBody(
+      tester,
+      FactPuzzleSection(factId: 7, onOpen: onOpen ?? (_, {required number}) {}),
+    );
+
+    testWidgets('nennt Art und öffnet, verrät die Frage aber nicht', (
+      tester,
+    ) async {
+      repository.puzzles['de'] = const <Puzzle>[_text];
+      (String, int)? opened;
+      await pumpSection(
+        tester,
+        onOpen: (Puzzle puzzle, {required int number}) =>
+            opened = (puzzle.id, number),
+      );
+
+      expect(find.text(_text.question), findsNothing);
+      await tester.tap(find.byKey(FactPuzzleSection.rowKey('p1')));
+      expect(opened, ('p1', 1));
+    });
+
+    testWidgets('leicht steht oben, ohne Stufe zuletzt', (tester) async {
+      Puzzle of(String id, PuzzleDifficulty? difficulty) => Puzzle(
+        id: id,
+        versionId: id,
+        languageCode: 'de',
+        question: 'Frage',
+        difficulty: difficulty,
+      );
+      repository.puzzles['de'] = <Puzzle>[
+        of('ohne', null),
+        of('schwer', PuzzleDifficulty.schwer),
+        of('leicht', PuzzleDifficulty.leicht),
+      ];
+      await pumpSection(tester);
+      double top(String id) =>
+          tester.getTopLeft(find.byKey(FactPuzzleSection.rowKey(id))).dy;
+      expect(top('leicht'), lessThan(top('schwer')));
+      expect(top('schwer'), lessThan(top('ohne')));
+    });
+
+    testWidgets('ohne Rätsel bleibt er weg', (tester) async {
+      await pumpSection(tester);
+      expect(find.byType(Text), findsNothing);
+    });
+
+    testWidgets('gelöst gilt nur für das Konto, das gelöst hat', (
+      tester,
+    ) async {
+      repository
+        ..puzzles['de'] = const <Puzzle>[_text]
+        ..onSubmit = (_) async => right();
+      await pumpSection(tester);
+      final PuzzleSessionNotifier notifier = container.read(
+        puzzleSessionProvider((account: 'anna', puzzleId: 'p1')).notifier,
+      )..setDraft('16');
+      await notifier.submit(_text);
+      await tester.pump();
+      expect(find.text(strings.text('puzzle.solved')), findsOneWidget);
+
+      account = 'ben';
+      container.invalidate(progressionAccountProvider);
+      await tester.pump();
+      expect(find.text(strings.text('puzzle.solved')), findsNothing);
+    });
+  });
+
+  testWidgets('geschlossen wird über den Knopf im Kopf', (tester) async {
+    await pumpView(tester);
+    expect(find.byKey(PuzzleSheet.closeButtonKey), findsOneWidget);
+  });
+}
+
+class _Progress implements ProgressRepository {
+  const _Progress();
+
+  @override
+  Future<ProgressSnapshot> read(String userId) async =>
+      const ProgressSnapshot(coinBalance: 50, xp: 0, score: 0);
+}

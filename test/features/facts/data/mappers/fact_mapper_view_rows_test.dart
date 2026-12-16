@@ -16,6 +16,7 @@ import 'dart:io';
 
 import 'package:fact_app/features/facts/data/mappers/fact_mapper.dart';
 import 'package:fact_app/features/facts/domain/entities/fact.dart';
+import 'package:fact_app/features/facts/domain/entities/fact_puzzle.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_city.dart';
 import 'package:fact_app/kernel/city_id.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -92,20 +93,18 @@ void main() {
     expect(counting.expectedCount, isNull);
   });
 
-  test('bekannte Lücke: die Kennungen der Rätsel gehen verloren', () {
-    // `get_fact_puzzles` liefert puzzle_id, puzzle_version_id und choice_ids.
-    // Die Antwortprüfung auf dem Server (P13) braucht alle drei, FactPuzzle
-    // hat dafür kein Feld. Wird eins ergänzt, fällt dieser Test um, und er
-    // gehört dann durch eine echte Zusicherung ersetzt.
-    final Map<String, Object?> raw =
-        ((rows[1]! as Map<String, Object?>)['puzzle_fit']! as List<Object?>)
-                .first!
-            as Map<String, Object?>;
-    expect(
-      raw.keys,
-      containsAll(<String>['puzzle_id', 'puzzle_version_id', 'choice_ids']),
-    );
-    final String mapped = fact(11).puzzles.first.toString();
-    expect(mapped, isNot(contains(raw['puzzle_id']! as String)));
+  test('Rätsel, Fassung und Antworten behalten ihre Kennungen (P21)', () {
+    // Ohne sie lässt sich auf dem Server nichts beantworten (P13).
+    final List<Object?> raw =
+        (rows[1]! as Map<String, Object?>)['puzzle_fit']! as List<Object?>;
+    final List<FactPuzzle> puzzles = fact(11).puzzles;
+    for (int i = 0; i < raw.length; i++) {
+      final Map<String, Object?> row = raw[i]! as Map<String, Object?>;
+      expect(puzzles[i].id, row['puzzle_id']);
+      expect(puzzles[i].versionId, row['puzzle_version_id']);
+      expect(puzzles[i].choiceIds, row['choice_ids']);
+      expect(puzzles[i].choiceIds, hasLength(puzzles[i].choices.length));
+    }
+    expect(puzzles.where((FactPuzzle p) => p.choiceIds.isNotEmpty), isNotEmpty);
   });
 }

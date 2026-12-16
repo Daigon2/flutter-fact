@@ -146,6 +146,7 @@ void main() {
     FactCollectGate gate = FactCollectGate.noLocation,
     VoidCallback? onCollect,
     FactCollectReward reward = testReward,
+    Widget? puzzles,
   }) async {
     useSurface(tester, size: size);
     final GoRouter router = GoRouter(
@@ -165,6 +166,7 @@ void main() {
                   collectGate: gate,
                   collectReward: reward,
                   onCollect: onCollect ?? () {},
+                  puzzles: puzzles,
                 ),
               ),
             ),
@@ -1359,6 +1361,23 @@ void main() {
       );
     });
   });
+
+  for (final bool collected in <bool>[true, false]) {
+    testWidgets('Rätsel stehen da, sobald der Fakt gesammelt ist: $collected', (
+      tester,
+    ) async {
+      await pumpFact(
+        tester,
+        fact: factFixture(),
+        collected: collected,
+        puzzles: const Text('Rätsel hier'),
+      );
+      expect(
+        find.text('Rätsel hier', skipOffstage: false),
+        collected ? findsOneWidget : findsNothing,
+      );
+    });
+  }
 
   group('Der Vorlesen-Knopf', () {
     // `screen-fact.jsx:543-562`, seit `d7474cf` beschriftet und unter dem

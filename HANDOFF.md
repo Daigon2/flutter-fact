@@ -16,7 +16,7 @@ steht in den Dokumenten der Tabelle.
 
 ## Stand
 
-**Zuletzt aktualisiert:** 16.12.2026, nach P48 und P50.
+**Zuletzt aktualisiert:** 16.12.2026, nach P21 und P51.
 
 - **35 von 50 Schritten** stehen auf `[x]`: 1 bis 22, 25 bis 27, 31, 33 bis 37,
   39 und 45 bis 47. Davon sind **20, 22 und 31 nur lokal fertig.**
@@ -38,12 +38,12 @@ steht in den Dokumenten der Tabelle.
 ## Als Nächstes
 
 Die Reihenfolge steht in `docs/rebuild/queue.md` und wird nur dort gepflegt.
-Das oberste offene Paket ist dran. Stand 16.12.2026 nach P50: als Nächstes P51
-(zwei kleine Funde) und P21 (Rätsel in der App), dann P22 bis P24. Die Teststadt ist gebaut und
+Das oberste offene Paket ist dran. Stand 16.12.2026 nach P21: als Nächstes P52
+(Lesezugriffe für Rätsel) und P09c (Merken), dann P22 bis P24. Die Teststadt ist gebaut und
 wartet auf D2, D12 und Janeks Ja. P14b (Webseite zum Löschen) gehört nicht in
 dieses Repo. Janek hat J1 bis J29 nach Empfehlung entschieden, offen sind J20
-(Bilder der Stadt-Intros), J30, J31, J33, J37 und J38; was noch zu bauen ist, steht in P41 und P44.
-An Dairen offen: D2 bis D15, Wortlaut in
+(Bilder der Stadt-Intros), J30, J31, J33, J37 bis J39; was noch zu bauen ist, steht in P41 und P44.
+An Dairen offen: D2 bis D17, Wortlaut in
 `docs/rebuild/fragen.md`. Am Gerät zu prüfen steht je Paket in der
 Warteschlange (Figur, Linie). Docker läuft;
 `npx supabase@2.116.0 db start` und `… test db` gehen lokal.
@@ -98,6 +98,14 @@ Die letzten fünf Einträge, neueste zuerst. Wer einen neuen einträgt, streicht
 den ältesten; die vollständigen Einträge bis zum 04.09.2026 stehen im Archiv
 `docs/protocol/2026-08-bis-12.md`, neuere werden dort angehängt.
 
+### 16.12.2026, Rätsel und Schnitzeljagd bis zum Ende (P21, P51)
+
+Rätsel lösen an der Akte und in der Jagd, Urteil und Münzen kommen nur vom
+Server (`docs/rebuild/p21-raetsel.md`). Am Emulator einmal ganz durchgespielt.
+**Überraschend:** der Server prüft bei Rätseln keinen Standort, man kann sie
+also über die Schnittstelle vom Sofa lösen. Und nach einem Neustart weiß die
+App nicht, was gelöst ist (D16), die Jagd selbst ist dann weg (P21b).
+
 ### 16.12.2026, eine Tabelle für Kategorien, keine toten Knöpfe (P48, P50)
 
 Farbe, Zeichen und Name hängen an `category_id`, für Karte, Akte und Reisebuch
@@ -131,12 +139,3 @@ Altbestand erfüllen das 17 von 710 Fakten und kein einziges Rätsel (E-106).
 München ist im Seed deshalb Entwurf, lokal zeigt nur Göttingen Ballons. Wer
 etwas Kontobezogenes anlegt, muss `delete_my_account` in derselben Migration
 erweitern, sonst wird pgTAP rot.
-
-### 16.12.2026, Konto löschen (P14)
-
-`delete_my_account()` löscht das Konto samt Login; Veröffentlichtes bleibt ohne
-Personenbezug. Die Append-only-Wächter gelten für alle außer der Rolle
-`fact_eraser` (D10). **Überraschend:** die PWA ruft eine Löschfunktion, die es
-nie gab (E-103). Auth-Protokoll, Refresh-Tokens und `flow_state` hängen an
-keinem Fremdschlüssel. Und ein fehlendes Profil beweist nicht, dass der Login
-weg ist: „gelöscht“ steht nur da, wenn der Server es bestätigt.

@@ -44,12 +44,14 @@ const String factCollectRejectedEvent = 'discovery.collect.rejected';
 ///     einen Betrag (E-06). Als Gast passiert hier nichts (Runde 2).
 ///
 /// [isMounted] fragt, ob der Aufrufer noch steht, wenn die Antwort kommt;
-/// erst dann wird der Stand des Servers übernommen.
+/// erst dann wird der Stand des Servers übernommen. [onConfirmed] bekommt die
+/// Bestätigung auf jeden Fall; die Schnitzeljagd zählt damit ihre Coins.
 void bookFactCollect(
   WidgetRef ref, {
   required int factId,
   required DevicePosition? fix,
   required bool Function() isMounted,
+  void Function(CollectOutcome outcome)? onConfirmed,
 }) {
   // `read` und nicht `watch`: das ist ein Befehl aus einem Rückruf und
   // keine Abhängigkeit eines Bildes. Das Ergebnis wird bewusst nicht
@@ -79,6 +81,9 @@ void bookFactCollect(
         )
         .then<void>(
           (CollectOutcome? outcome) {
+            if (outcome != null) {
+              onConfirmed?.call(outcome);
+            }
             // Der Stand aus derselben Transaktion wie die Buchung. Ein
             // Gast bekommt `null` und behält seine 0.
             if (outcome != null && isMounted()) {

@@ -56,12 +56,12 @@ void main() {
   String branchPath(StatefulShellBranch branch) =>
       (branch.routes.single as GoRoute).path;
 
-  test('der Routenbaum besteht aus einer Shell und vier Seiten daneben', () {
-    expect($appRoutes, hasLength(5));
+  test('der Routenbaum besteht aus einer Shell und sechs Seiten daneben', () {
+    expect($appRoutes, hasLength(7));
     expect($appRoutes.whereType<StatefulShellRoute>(), hasLength(1));
   });
 
-  test('Splash und Anmeldeseiten liegen außerhalb der Shell', () {
+  test('Splash, Anmeldung und Rätsel liegen außerhalb der Shell', () {
     // Innerhalb der Shell hätten sie die Tab-Leiste über sich, und ein
     // Tabwechsel wäre vom Startbildschirm aus möglich. Die PWA kennt in diesem
     // Zustand keine Leiste.
@@ -72,6 +72,8 @@ void main() {
 
     const List<String> outside = <String>[
       '/splash',
+      '/puzzle/:factId/:puzzleId',
+      '/hunt/:stopIndex',
       '/login',
       '/new-password',
       '/signup',
@@ -113,6 +115,11 @@ void main() {
     expect(const LoginRoute().location, '/login');
     expect(const SignupRoute().location, '/signup');
     expect(const NewPasswordRoute().location, '/new-password');
+    expect(
+      const FactPuzzleRoute(factId: 7, puzzleId: 'a-b', number: 2).location,
+      '/puzzle/7/a-b?number=2',
+    );
+    expect(const HuntPuzzleRoute(stopIndex: 3).location, '/hunt/3');
   });
 
   testWidgets('die Karten-Route baut den Bildschirm samt Kartenfläche', (

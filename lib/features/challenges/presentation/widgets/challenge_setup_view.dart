@@ -8,6 +8,7 @@ import 'package:fact_app/features/challenges/domain/value_objects/hunt_duration.
 import 'package:fact_app/features/challenges/presentation/challenge_genre.dart';
 import 'package:fact_app/features/challenges/presentation/widgets/challenge_bubble.dart';
 import 'package:fact_app/features/challenges/presentation/widgets/challenge_genre_filter.dart';
+import 'package:fact_app/features/facts/application/fact_category.dart';
 import 'package:fact_app/kernel/puzzle_difficulty.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -73,7 +74,7 @@ class ChallengeSetupView extends ConsumerStatefulWidget {
   final void Function(
     PuzzleDifficulty difficulty,
     HuntDuration duration,
-    List<String> genreCodes,
+    Set<FactCategory> categories,
   )
   onStart;
 
@@ -98,10 +99,9 @@ class _ChallengeSetupViewState extends ConsumerState<ChallengeSetupView> {
     if (difficulty == null || duration == null) {
       return;
     }
-    widget.onStart(difficulty, duration, <String>[
-      for (final ChallengeGenre genre in ChallengeGenre.values)
-        if (_genres.contains(genre)) genre.code,
-    ]);
+    widget.onStart(difficulty, duration, <FactCategory>{
+      for (final ChallengeGenre genre in _genres) ...genre.categories,
+    });
   }
 
   @override

@@ -1,0 +1,190 @@
+import 'package:fact_app/app/localization/app_strings.dart';
+import 'package:fact_app/app/localization/localization_providers.dart';
+import 'package:fact_app/app/theme/fact_colors.dart';
+import 'package:fact_app/app/theme/fact_typography.dart';
+import 'package:fact_app/features/progression/application/progress_providers.dart';
+import 'package:fact_app/features/puzzles/application/puzzle_providers.dart';
+import 'package:fact_app/features/puzzles/application/puzzle_session.dart';
+import 'package:fact_app/features/puzzles/domain/entities/puzzle.dart';
+import 'package:fact_app/features/puzzles/presentation/puzzle_type_look.dart';
+import 'package:fact_app/kernel/puzzle_difficulty.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+/// Die Rätsel eines Fakts, unten in seiner Akte (J39).
+///
+/// Nennt Art und Stufe, nicht die Frage. Ohne Rätsel in der Sprache der App
+/// steht hier nichts, statt einer Ankündigung ohne Inhalt.
+class FactPuzzleSection extends ConsumerWidget {
+  /// Erzeugt den Abschnitt.
+  const FactPuzzleSection({
+    required this.factId,
+    required this.onOpen,
+    super.key,
+  });
+
+  /// Die Zeile zu einem Rätsel.
+  static Key rowKey(String puzzleId) => Key('fact-puzzle-row-$puzzleId');
+
+  /// Lädt noch einmal.
+  static const Key retryKey = Key('fact-puzzle-retry');
+
+  static const Map<PuzzleDifficulty, String> _difficultyKeys =
+      <PuzzleDifficulty, String>{
+        PuzzleDifficulty.leicht: 'challenge.huntPause.difficulty.leicht',
+        PuzzleDifficulty.mittel: 'challenge.huntPause.difficulty.mittel',
+        PuzzleDifficulty.schwer: 'challenge.huntPause.difficulty.schwer',
+      };
+
+  /// Zu welchem Fakt.
+  final int factId;
+
+  /// Öffnet ein Rätsel. [number] ist seine Stelle in der Liste, ab 1.
+  final void Function(Puzzle puzzle, {required int number}) onOpen;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final AppStrings strings = ref.watch(appStringsProvider);
+    final FactColors colors = context.factColors;
+    final ({int factId, String languageCode}) key = (
+      factId: factId,
+      languageCode: strings.language.code,
+    );
+    final AsyncValue<List<Puzzle>> loaded = ref.watch(factPuzzlesProvider(key));
+    // Von leicht nach schwer, ohne Stufe zuletzt. Der Server sagt keine
+    // Reihenfolge zu.
+    final List<Puzzle> puzzles = <Puzzle>[
+      for (final PuzzleDifficulty? level in <PuzzleDifficulty?>[
+        ...PuzzleDifficulty.values,
+        null,
+      ])
+        ...?loaded.value?.where((Puzzle puzzle) => puzzle.difficulty == level),
+    ];
+    final bool failed = loaded.hasError && !loaded.isLoading;
+    if (puzzles.isEmpty && !failed) {
+      return const SizedBox.shrink();
+    }
+    final bool signedIn = ref.watch(progressionAccountProvider) != null;
+    final TextStyle body = FactTypography.bodyText.copyWith(
+      fontSize: 14,
+      height: 1.45,
+      color: colors.ink2,
+    );
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          Text(
+            '🧩 ${strings.text('puzzle.section.title')}',
+            style: FactTypography.heading.copyWith(
+              fontSize: 17,
+              color: colors.ink,
+            ),
+          ),
+          const SizedBox(height: 8),
+          if (failed) ...<Widget>[
+            Text(strings.text('puzzle.loadFailed'), style: body),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton(
+                key: retryKey,
+                onPressed: () => ref.invalidate(factPuzzlesProvider(key)),
+                child: Text(strings.text('creator.locationRetry')),
+              ),
+            ),
+          ] else if (!signedIn)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: Text(strings.text('puzzle.signInHint'), style: body),
+            ),
+          for (final (int index, Puzzle puzzle) in puzzles.indexed)
+            _row(context, ref, strings, puzzle, index + 1),
+        ],
+      ),
+    );
+  }
+
+  Widget _row(
+    BuildContext context,
+    WidgetRef ref,
+    AppStrings strings,
+    Puzzle puzzle,
+    int number,
+  ) {
+    final FactColors colors = context.factColors;
+    final bool isDark = Theme.of(context).brightness == Brightness.dark;
+    final String? account = ref.watch(progressionAccountProvider);
+    final bool solved =
+        account != null &&
+        ref.watch(
+          puzzleSessionProvider((
+            account: account,
+            puzzleId: puzzle.id,
+          )).select((PuzzleSession session) => session.isSolved),
+        );
+    final ({String icon, String label}) look = puzzleTypeMetaOf(
+      puzzle.type,
+      strings,
+    );
+    final String? difficulty = _difficultyKeys[puzzle.difficulty];
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Semantics(
+        button: true,
+        child: GestureDetector(
+          key: rowKey(puzzle.id),
+          behavior: HitTestBehavior.opaque,
+          onTap: () => onOpen(puzzle, number: number),
+          child: Container(
+            constraints: const BoxConstraints(minHeight: 56),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+            decoration: BoxDecoration(
+              color: isDark
+                  ? const Color.fromRGBO(255, 255, 255, 0.05)
+                  : const Color.fromRGBO(0, 0, 0, 0.04),
+              borderRadius: const BorderRadius.all(Radius.circular(14)),
+            ),
+            child: Row(
+              children: <Widget>[
+                Text(look.icon, style: const TextStyle(fontSize: 22)),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: <Widget>[
+                      Text(
+                        look.label,
+                        style: FactTypography.heading.copyWith(
+                          fontSize: 15,
+                          color: colors.ink,
+                        ),
+                      ),
+                      if (difficulty != null)
+                        Text(
+                          strings.text(difficulty),
+                          style: FactTypography.bodyText.copyWith(
+                            fontSize: 13,
+                            color: colors.ink2,
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Text(
+                  solved ? strings.text('puzzle.solved') : '›',
+                  style: FactTypography.heading.copyWith(
+                    fontSize: solved ? 13 : 22,
+                    color: solved ? colors.ink2 : colors.red,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

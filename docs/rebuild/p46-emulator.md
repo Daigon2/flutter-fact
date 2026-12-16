@@ -43,9 +43,8 @@ Datenbank-Zeile dazugehört, steht sie dabei.
 
 - **Merken:** den Knopf gibt es noch nicht (P09c). Für die Prüfung beim Löschen stand
   eine von Hand angelegte Zeile in `app.saved_facts`.
-- **Jagd zu Ende spielen:** keine Stelle der App löst eine Station (P21). Nach einem
-  Neustart ist die Jagd weg (E-65).
-- **Rätsel beantworten, Hinweise kaufen:** P21.
+- **Jagd zu Ende spielen, Rätsel beantworten:** ging noch nicht, seit P21 geht es
+  (`p21-raetsel.md`). Nach einem Neustart ist die Jagd weiter weg (E-65, P21b).
 - **Passwort vergessen:** D5. **Datenschutzerklärung öffnen:** D6, das Wort schaltet
   bei der Registrierung nur das Kästchen um.
 - **iPhone:** kein Mac. Das Hochformat dort prüft nur ein Test der Datei.

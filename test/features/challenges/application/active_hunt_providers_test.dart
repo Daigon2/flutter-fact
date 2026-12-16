@@ -168,36 +168,30 @@ void main() {
       ).read(huntRunProvider.notifier);
 
       await notifier.start(_plan(3));
-      await notifier.solveStop(0, pointsAwarded: 10, hintUsed: false);
+      await notifier.solveStop(0, coins: 10);
 
       expect(store.writes, hasLength(2));
       expect(store.writes[0].stationOrdinal, 1);
       expect(store.writes[1].stationOrdinal, 2);
     });
 
-    test(
-      'unlockHint schreibt ebenfalls erneut, aber mit einem anderen Ergebnis '
-      'als solveStop: die Station bleibt stehen, nur die Hinweisliste ändert '
-      'sich',
-      () async {
-        // Der Gegenpunkt zum Test darüber, siehe Auftrag: „schreibt
-        // irgendwas" darf hier nicht durchgehen, deshalb zwei Befehle mit
-        // unterschiedlich geformtem Ergebnis und nicht zweimal derselbe.
-        final _RecordingActiveHuntStore store = _RecordingActiveHuntStore();
-        final HuntRunNotifier notifier = containerWith(
-          store,
-        ).read(huntRunProvider.notifier);
+    test('Beginn und Ende kommen von der Uhr', () async {
+      DateTime now = DateTime(2026, 12, 16, 12);
+      final ProviderContainer container = ProviderContainer(
+        overrides: [huntClockProvider.overrideWithValue(() => now)],
+      );
+      addTearDown(container.dispose);
+      final HuntRunNotifier notifier = container.read(huntRunProvider.notifier);
+      await notifier.start(_plan(2));
+      await notifier.solveStop(0, coins: 10);
+      await notifier.addFactCoins(1, 10);
+      now = now.add(const Duration(minutes: 40));
+      await notifier.missStop(1);
 
-        await notifier.start(_plan(3));
-        await notifier.unlockHint(1);
-
-        expect(store.writes, hasLength(2));
-        expect(store.writes[0].unlockedHintIndices, isEmpty);
-        expect(store.writes[0].stationOrdinal, 1);
-        expect(store.writes[1].unlockedHintIndices, <int>[1]);
-        expect(store.writes[1].stationOrdinal, 1);
-      },
-    );
+      final HuntRun run = container.read(huntRunProvider)!;
+      expect(run.duration, const Duration(minutes: 40));
+      expect(run.coinsEarned, 20);
+    });
 
     test('end() setzt den Zustand auf null und löscht im Speicher', () async {
       final _RecordingActiveHuntStore store = _RecordingActiveHuntStore();
@@ -214,7 +208,7 @@ void main() {
 
     group('ein nicht abgewartetes Speichern und end()', () {
       // Die Vermutung aus der Prüfung vom 15.12.2026: `HuntPill` wartet nicht
-      // auf `unlockHint`, `end()` löscht danach. Liefe das Schreiben erst nach
+      // auf `skipStop`, `end()` löscht danach. Liefe das Schreiben erst nach
       // dem Löschen an, stünde die beendete Jagd nach einem Neustart wieder im
       // Speicher. Beide Proben unten zeigen, dass das nicht passiert.
 
@@ -230,7 +224,7 @@ void main() {
         await started;
         store.operations.clear();
 
-        final Future<void> pendingWrite = notifier.unlockHint(1);
+        final Future<void> pendingWrite = notifier.skipStop(0);
         await notifier.end();
 
         // Das Schreiben ist noch offen und trotzdem schon vor dem Löschen
@@ -255,7 +249,7 @@ void main() {
         );
         await notifier.start(_plan(2));
 
-        final Future<void> pendingWrite = notifier.unlockHint(1);
+        final Future<void> pendingWrite = notifier.skipStop(0);
         await notifier.end();
         await pendingWrite;
 
@@ -279,10 +273,11 @@ void main() {
         );
 
         // Alle sechs Befehle, keiner darf werfen und keiner darf schreiben.
-        await notifier.unlockHint(1);
-        await notifier.solveStop(0, pointsAwarded: 10, hintUsed: false);
         await notifier.skipStop(0);
-        await notifier.collectStop(0);
+        await notifier.solveStop(0, coins: 10);
+        await notifier.skipStop(0);
+        await notifier.missStop(0);
+        await notifier.addFactCoins(1, 10);
         await notifier.end();
 
         expect(container.read(huntRunProvider), isNull);
@@ -358,7 +353,7 @@ void main() {
       expect(updates, 1);
       expect(container.read(activeHuntProvider)!.stationOrdinal, 1);
 
-      await notifier.solveStop(0, pointsAwarded: 5, hintUsed: false);
+      await notifier.solveStop(0, coins: 5);
       await container.pump();
       expect(updates, 2);
       expect(container.read(activeHuntProvider)!.stationOrdinal, 2);
