@@ -61,12 +61,23 @@ Beide Schlüssel stehen in `translations.jsx` in beiden Sprachen und kommen
 über den Generator. Es ist also kein neuer Text erfunden und kein
 Ergänzungsschlüssel nötig.
 
-Der Haken: Schritt 4 nennt Spielen ein zweites Mal. Das ist eine Frage an
-Janek, J10 in `docs/rebuild/fragen.md`.
+Der Haken war: Schritt 4 der Quelle nennt Spielen ein zweites Mal. Seit P47 (J10,
+16.12.2026) heißt er `TourSteps.journal` und handelt nur vom Reisebuch:
+
+| | DE | EN |
+|---|---|---|
+| Loch | nur der Reiter Reisebuch | |
+| Titel `tab.facts` | Reisebuch | Travel Book |
+| Text `tour.journal.body` | Im Reisebuch findest du jede Geschichte wieder, die du gesammelt hast. | Your Travel Book keeps every story you've collected. |
+
+Den Text hat Janek entschieden. Der Titel ist der vorhandene Name des Reiters, weil
+der alte („Reisebuch und Spiele“) nicht mehr passte. Im Englischen heißt der Reiter
+„Travel Book“ und der Satz sagt „travel journal“: Frage J32.
 
 Schaltet jemand `MapMode.switcherVisible` an, kommt Schritt 3 der Quelle
 zurück (`route`, Anker `DiscoveryAnchors.modeTour`, Text `tour.v3.route.*`
-mit `{tabTour}` = `map.mode.tour`). `TourSteps.forSwitcher` hält beide Fälle.
+mit `{tabTour}` = `map.mode.tour`), und mit ihm der alte Schritt 4 (`more`), weil
+sonst niemand das Spielen erklärte. `TourSteps.forSwitcher` hält beide Fälle.
 
 ## Sprechblase
 

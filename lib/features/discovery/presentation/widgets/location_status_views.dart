@@ -183,7 +183,7 @@ class LocationPrimeCard extends StatelessWidget {
   /// `map.locPrime.title`.
   final String title;
 
-  /// `map.locPrime.body`.
+  /// `map.locPrime.bodyTrue`, nicht der Satz der PWA (E-85).
   final String body;
 
   /// `map.locPrime.allow`.

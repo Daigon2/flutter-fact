@@ -96,7 +96,7 @@ class LocationStatusLayer extends ConsumerWidget {
             bottom: LocationPrimeCard.bottomOffsetFor(safeBottom),
             child: LocationPrimeCard(
               title: strings.text('map.locPrime.title'),
-              body: strings.text('map.locPrime.body'),
+              body: strings.text('map.locPrime.bodyTrue'),
               allowLabel: strings.text('map.locPrime.allow'),
               laterLabel: strings.text('map.locPrime.later'),
               palette: palette,

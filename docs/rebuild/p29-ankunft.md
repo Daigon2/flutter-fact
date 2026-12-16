@@ -61,6 +61,7 @@ nicht mehr.
 (`sm:2152`, einzige Schreibstellen `:2387`, `:2389`). Ein so vorgemerkter
 Fakt springt in dieser Sitzung nie mehr von selbst auf, auch wenn man weggeht
 und wiederkommt. Antippen sammelt ihn weiterhin. Keine Zeitregel.
+**Der Neubau weicht hier ab**, siehe „Wiederkommen ist wieder ein Ankommen“.
 
 ## Was der Neubau dazu tun muss
 
@@ -101,9 +102,18 @@ und wiederkommt. Antippen sammelt ihn weiterhin. Keine Zeitregel.
   `docs/rebuild/p36-gps.md`.
 - Die Tour-Sperre: es gibt noch kein Tour-Panel.
 
-## Frage an Janek (J9)
+## Wiederkommen ist wieder ein Ankommen (J9, P47)
 
-Ein beim Start oder als Nachbar vorgemerkter Fakt springt in der Sitzung nie
-mehr auf, auch nach einem Spaziergang zurück. Gebaut ist das so. Empfehlung:
-freigeben, sobald man den Radius verlassen hat (mit etwa 10 m Abstand gegen
-GPS-Zittern), damit Wiederkommen wieder ein Ankommen ist.
+Am 16.12.2026 entschieden und gebaut, Abweichung von der PWA. Die Vormerkung
+fällt, sobald man mehr als **28 m** entfernt ist (18 m Radius und 10 m Abstand,
+`factArrivalReleaseMarginInMeters`). Genau 28 m zählt noch als nah. Wer am Rand
+zwischen 17 und 28 m hin und her springt, weil das GPS zittert, löst nichts aus.
+
+- **Weggehen zählt auch, während nichts aufspringen darf**: im Bus, in einer Jagd,
+  mit offenem Reisebuch. `FactArrivals.release` läuft deshalb auch bei einer Sperre.
+- **Ein ungenauer Fix (über 30 m) ist kein Weggehen**, sonst gäbe ein Ausreißer den
+  Fakt frei, neben dem man steht.
+- Fehlt ein Fakt in der Überlagerung, bleibt er vorgemerkt.
+
+Grenze: Im Hintergrund kommt keine Ortung. Wer mit gesperrtem Handy weggeht und
+am selben Fleck wieder aufschließt, war für die App nie weg.

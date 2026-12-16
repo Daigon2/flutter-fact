@@ -306,16 +306,19 @@ class _ChallengesPageState extends ConsumerState<ChallengesPage> {
   /// Ohne Stadt gibt es nichts zu wählen (`screen-challenge.jsx:1209-1223`).
   /// Die Quelle bittet dann immer um den Standort, auch wenn er längst da ist
   /// und nur keine Stadt in der Nähe liegt. Hier steht die Bitte nur, solange
-  /// er wirklich fehlt.
+  /// er wirklich fehlt. Ist er da, sagt [_noCityTextKey], woran es liegt.
   Widget _picker(_HuntChoice choice) {
     final List<Fact> facts =
         ref.watch(allFactsProvider).value ?? const <Fact>[];
     final MapPosition? position = ref.watch(huntUserPositionProvider).value;
     final City? city = ref.watch(huntCityProvider);
     if (city == null) {
+      final AsyncValue<List<City>> cities = ref.watch(citiesProvider);
       return HuntStartPointView(
         options: const <HuntStartOption>[],
-        isLocating: position == null,
+        // Ohne Städteliste steht noch nicht fest, ob hier eine liegt.
+        isLocating: position == null || (!cities.hasValue && !cities.hasError),
+        emptyTextKey: _noCityTextKey(cities),
         onPick: (_) {},
         onBack: () => setState(() => _choice = null),
       );
@@ -333,5 +336,18 @@ class _ChallengesPageState extends ConsumerState<ChallengesPage> {
           _startHunt(choice, point, factsInCity(facts, city)),
       onBack: () => setState(() => _choice = null),
     );
+  }
+
+  /// Warum der Picker mit bekanntem Standort keine Stadt hat (J18).
+  ///
+  /// „Hier gibt es FACT noch nicht“ stimmt nur, wenn die Städte geladen sind
+  /// und es welche gibt. Ohne Netz stünde der Satz sonst mitten in München.
+  /// Die beiden anderen Texte sind die des Städte-Blatts (J19).
+  String _noCityTextKey(AsyncValue<List<City>> cities) {
+    final List<City>? known = cities.value;
+    if (known == null) {
+      return 'map.cities.failed';
+    }
+    return known.isEmpty ? 'map.cities.empty' : 'challenge.hotspot.noCityHere';
   }
 }

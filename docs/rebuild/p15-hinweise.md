@@ -148,7 +148,7 @@ einer Zeile mehr, und gehört weiter `fact_eraser`. Münzen verfallen wie bisher
 ## 9. Offen
 
 - J30 Preis, D11 an Dairen.
-- Ein gelöstes Rätsel soll 10 Münzen zahlen (J24, mit P47). Kosten alle Hinweise
+- Ein gelöstes Rätsel zahlt 10 Münzen (J24, seit P47). Kosten alle Hinweise
   zusammen mehr, verliert man mit Hinweisen Münzen. Der Server erzwingt diese
   Grenze nicht.
 - Weghinweise zur nächsten Station (0, 20, 30) sind nicht Teil dieses Pakets.

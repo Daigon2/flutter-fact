@@ -57,7 +57,9 @@ void main() {
     await pumpLayer(tester);
 
     expect(find.text(strings.text('map.locPrime.title')), findsOneWidget);
-    expect(find.text(strings.text('map.locPrime.body')), findsOneWidget);
+    // J13: der Satz, der stimmt, und nicht der aus der PWA (E-85).
+    expect(find.text(strings.text('map.locPrime.bodyTrue')), findsOneWidget);
+    expect(find.textContaining('bleibt auf deinem Gerät'), findsNothing);
     expect(find.byType(GpsStatusPill), findsNothing);
   });
 

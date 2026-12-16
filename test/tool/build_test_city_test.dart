@@ -1,0 +1,132 @@
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+
+import '../../tool/build_test_city.dart';
+
+/// P45: die beiden Skripte der Teststadt, soweit man sie ohne Datenbank prüfen
+/// kann. Was sie tun, prüft `supabase/teststadt/pruefen.sh` lokal.
+void main() {
+  final String seed = File(seedPath).readAsStringSync();
+  final String load = File(loadPath).readAsStringSync();
+  final String remove = File(removePath).readAsStringSync();
+
+  String lf(String text) => text.replaceAll('\r\n', '\n');
+
+  test('laden.sql ist der Stand aus dem Seed', () {
+    expect(
+      lf(load),
+      renderLoadScript(seed),
+      reason: 'dart run tool/build_test_city.dart neu ausführen',
+    );
+  });
+
+  group('Das Ladeskript', () {
+    test('trägt zehn Fakten und 28 Rätsel, jeden Fakt genau einmal', () {
+      final List<String> numbers = RegExp(
+        r"'fact_teststadt', '(GOE_\d+)'",
+      ).allMatches(load).map((Match m) => m.group(1)!).toList();
+
+      expect(numbers.toSet(), hasLength(10));
+      expect(
+        'insert into app.puzzles ('.allMatches(load),
+        hasLength(28),
+        reason: 'das 29. hat kein Englisch und käme nur als Entwurf mit',
+      );
+      expect(
+        "update app.puzzle_versions set state = 'published'".allMatches(load),
+        hasLength(28),
+      );
+    });
+
+    test('legt kein Konto und keine Rolle an und nennt keins', () {
+      expect(load, isNot(contains('insert into auth.')));
+      expect(load, isNot(contains('user_roles')));
+      expect(load, isNot(contains('00000000-0000-4000-8000-00000000f4c7')));
+      expect(load, isNot(contains('@fact.local')));
+      expect(load.toLowerCase(), isNot(contains('password')));
+    });
+
+    test('schreibt nirgends unter dem Namen der echten Stadt', () {
+      expect(load, isNot(contains("where slug = 'goettingen')")));
+      expect(load, isNot(contains("'legacy'")));
+    });
+
+    test('enthält keine Lösung im Fragetext (E-101)', () {
+      expect(load, isNot(contains('ANTWORT')));
+      expect(
+        () => renderLoadScript(
+          seed
+              .replaceFirst('→ zählen', '→ ANTWORT_KURZ: 12')
+              .replaceFirst(
+                'Welche Hausnummer trägt',
+                'ANTWORT_KURZ: 16. Welche Hausnummer trägt',
+              ),
+        ),
+        throwsStateError,
+      );
+    });
+  });
+
+  for (final MapEntry<String, String> script in <String, String>{
+    'laden.sql': load,
+    'entfernen.sql': remove,
+  }.entries) {
+    group(script.key, () {
+      test('sagt im Kopf, wer es wann ausführt', () {
+        final String head = script.value.substring(0, 1800);
+        expect(head, contains('NUR VON HAND'));
+        expect(head, contains('ausdrücklichen Ja'));
+        expect(head, contains('D2'));
+        expect(head, contains('docs/rebuild/p45-teststadt.md'));
+      });
+
+      test('ist eine einzige Anweisung, also ganz oder gar nicht', () {
+        // Ohne eigenes begin/commit: im SQL-Editor bliebe nach einem Fehler
+        // sonst eine offene Transaktion stehen, und in psql ohne
+        // ON_ERROR_STOP liefe der Rest weiter.
+        final String sql = lf(script.value);
+        expect(
+          RegExp(r'^do \$teststadt\$', multiLine: true).allMatches(sql),
+          hasLength(1),
+        );
+        expect(
+          RegExp(
+            r'^\s*(begin|commit|rollback);',
+            multiLine: true,
+          ).hasMatch(sql),
+          isFalse,
+        );
+        final String after = sql.split(r'$teststadt$;').last.trim();
+        expect(after, startsWith('select '));
+        expect(';'.allMatches(after), hasLength(1));
+      });
+    });
+  }
+
+  test('keins der Skripte liegt, wo Supabase oder die CI es ausführt', () {
+    final List<String> found = <String>[
+      for (final String root in <String>[
+        'supabase/migrations',
+        'supabase/tests',
+      ])
+        for (final FileSystemEntity file in Directory(
+          root,
+        ).listSync(recursive: true))
+          if (file is File && file.readAsStringSync().contains('teststadt-'))
+            file.path,
+    ];
+    expect(found, isEmpty);
+    expect(
+      File('supabase/config.toml').readAsStringSync(),
+      isNot(contains('teststadt')),
+    );
+    for (final FileSystemEntity file in Directory(
+      '.github/workflows',
+    ).listSync()) {
+      if (file is File) {
+        expect(file.readAsStringSync(), isNot(contains('teststadt')));
+      }
+    }
+  });
+}

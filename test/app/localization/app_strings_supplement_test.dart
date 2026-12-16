@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:fact_app/app/localization/app_language.dart';
 import 'package:fact_app/app/localization/app_strings.dart';
 import 'package:fact_app/app/localization/app_strings_supplement.dart';
@@ -122,6 +124,10 @@ void main() {
       //
       // **P14, 16.12.2026:** die elf `profil.delete…`-Schlüssel für das
       // Löschen des Kontos. Eigener Wortlaut (J26).
+      //
+      // **P47, 16.12.2026:** drei Sätze, die Janek entschieden hat: der
+      // Standort (J13), Tutorial-Schritt 4 (J10) und die Jagd außerhalb
+      // jeder Stadt (J18).
       expect(supplementTextsFor(AppLanguage.de).keys.toSet(), {
         'ranking.points.one',
         'ranking.points.other',
@@ -139,6 +145,9 @@ void main() {
         'profil.deleteHasRole',
         'profil.deleteUnknownTitle',
         'profil.deleteUnknownBody',
+        'map.locPrime.bodyTrue',
+        'tour.journal.body',
+        'challenge.hotspot.noCityHere',
         'map.cities.titleUnknown',
         'map.cities.empty',
         'map.cities.failed',
@@ -304,6 +313,66 @@ void main() {
       for (final language in AppLanguage.values) {
         for (final entry in supplementTextsFor(language).entries) {
           expect(entry.value, isNotEmpty, reason: entry.key);
+        }
+      }
+    });
+  });
+
+  group('P47, der Wortlaut von Janek', () {
+    const Map<String, (String, String)> decided = <String, (String, String)>{
+      'map.locPrime.bodyTrue': (
+        'Damit FACT dir zeigt, was um dich herum passiert ist, braucht die App deinen Standort. Er geht nur beim Sammeln an FACT und wird dort nicht gespeichert.',
+        'To show you what happened right where you are standing, FACT needs your location. It is only sent to FACT when you collect a story and is not stored.',
+      ),
+      'tour.journal.body': (
+        'Im Reisebuch findest du jede Geschichte wieder, die du gesammelt hast.',
+        "Your Travel Book keeps every story you've collected.",
+      ),
+      'challenge.hotspot.noCityHere': (
+        'Hier gibt es FACT noch nicht. Schieb die Karte in eine unserer Städte und starte dort.',
+        "FACT isn't here yet. Move the map to one of our cities and start there.",
+      ),
+    };
+
+    for (final MapEntry<String, (String, String)> entry in decided.entries) {
+      test(entry.key, () {
+        expect(AppStrings.of(AppLanguage.de).text(entry.key), entry.value.$1);
+        expect(AppStrings.of(AppLanguage.en).text(entry.key), entry.value.$2);
+      });
+    }
+
+    test('die App benutzt den falschen Standort-Satz der PWA nirgends', () {
+      // E-85. Der erzeugte Schlüssel bleibt in den Tabellen, weil die PWA ihn
+      // führt; benutzen darf ihn niemand.
+      final List<String> users = <String>[
+        for (final FileSystemEntity file in Directory(
+          'lib',
+        ).listSync(recursive: true))
+          if (file is File &&
+              file.path.endsWith('.dart') &&
+              !file.path.endsWith('.g.dart') &&
+              file.readAsStringSync().contains("'map.locPrime.body'"))
+            file.path,
+      ];
+
+      expect(users, isEmpty);
+    });
+
+    test('kein eigener Text behauptet, der Standort bleibe am Gerät', () {
+      for (final AppLanguage language in AppLanguage.values) {
+        for (final MapEntry<String, String> entry in supplementTextsFor(
+          language,
+        ).entries) {
+          expect(
+            entry.value,
+            isNot(
+              anyOf(
+                contains('bleibt auf deinem Gerät'),
+                contains('stays on your device'),
+              ),
+            ),
+            reason: entry.key,
+          );
         }
       }
     });

@@ -177,7 +177,12 @@ Zwei Stellen in der Quelle:
 bei jedem Sammeln Breite und Länge (`supabase_collection_repository.dart`,
 `p_lat`, `p_lng`) und prüft sie auf dem Server; gespeichert wird nur ein
 Hash der Nutzlast (`private.command_begin`). Der Satz ist also schon heute
-falsch. Gebaut ist der Text der PWA, die Wortwahl ist Frage J13.
+falsch. **Behoben mit P47 (J13):** die Karte zeigt `map.locPrime.bodyTrue` aus der
+Ergänzung, DE „… Er geht nur beim Sammeln an FACT und wird dort nicht
+gespeichert.“, EN „… It is only sent to FACT when you collect a story and is not
+stored.“ Ein Test verbietet den alten Schlüssel im Code. Weder `Info.plist` noch
+`AndroidManifest.xml` behaupten etwas Ähnliches. **Vorsicht bei P41:** schickt die
+App den Standort für den Fußweg an den Server, ist auch dieser Satz wieder falsch.
 
 ## Am Gerät zu prüfen
 

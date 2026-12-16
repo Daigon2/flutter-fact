@@ -45,6 +45,7 @@ class HuntStartPointView extends ConsumerStatefulWidget {
     required this.onPick,
     required this.onBack,
     this.isLocating = false,
+    this.emptyTextKey = 'challenge.hotspot.empty',
     super.key,
   });
 
@@ -153,6 +154,10 @@ class HuntStartPointView extends ConsumerStatefulWidget {
   /// steht „Standort wird gesucht …“ da statt des leeren Hinweises
   /// (`screen-challenge.jsx:1209-1223`).
   final bool isLocating;
+
+  /// Der Text ohne [options], wenn der Standort nicht mehr gesucht wird.
+  /// Warum nichts da ist, weiß nur der Aufrufer (J18).
+  final String emptyTextKey;
 
   /// Der Nutzer hat gewählt, `onPick(options[selectedIdx].point)`, `:3088`.
   ///
@@ -284,7 +289,7 @@ class _HuntStartPointViewState extends ConsumerState<HuntStartPointView> {
                 ..._locating(strings, colors, isDark)
               else
                 Text(
-                  strings.text('challenge.hotspot.empty'),
+                  strings.text(widget.emptyTextKey),
                   style: FactTypography.bodyText.copyWith(color: colors.ink),
                 ),
               // Siehe [HuntStartPointView.emptyBackButtonGap]: der geerbte

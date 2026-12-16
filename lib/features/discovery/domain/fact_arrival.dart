@@ -24,6 +24,19 @@ const double factAutoCollectRadiusInMeters = 18;
 bool factAutoCollectsAt(double distanceInMeters) =>
     distanceInMeters <= factAutoCollectRadiusInMeters;
 
+/// Wie weit man den Radius verlassen haben muss, damit ein vorgemerkter Fakt
+/// wieder aufspringen darf (J9, 16.12.2026).
+///
+/// Ein zweiter, größerer Kreis statt derselben Grenze: bei 18 m zitterte das
+/// GPS sonst einen Fakt am Rand immer wieder frei und wieder herein.
+const double factArrivalReleaseMarginInMeters = 10;
+
+/// Ob man bei [distanceInMeters] weggegangen ist. Genau auf der Grenze noch
+/// nicht.
+bool factArrivalReleasesAt(double distanceInMeters) =>
+    distanceInMeters >
+    factAutoCollectRadiusInMeters + factArrivalReleaseMarginInMeters;
+
 /// Die Schrittgrenze, `speedRef.current <= 2` in `screen-map.jsx:2361`.
 /// 2 m/s sind 7,2 km/h: zügiges Gehen ja, Rad, Bus und Auto nein.
 const double walkingSpeedLimitInMetersPerSecond = 2;
@@ -136,7 +149,7 @@ final class FactArrivalStep {
 }
 
 /// Das Gedächtnis einer Kartensitzung: scharf oder nicht, und welche Fakten
-/// nicht mehr von selbst aufspringen.
+/// gerade nicht von selbst aufspringen.
 ///
 /// `autoScanArmedRef` und `autoOpenedRef` (`screen-map.jsx:2152-2153`), und
 /// es lebt wie dort so lange wie der Kartenbildschirm. Unveränderlich: ein
@@ -152,11 +165,31 @@ final class FactArrivals {
 
   final Set<String> _handled;
 
-  /// Ob [factId] in dieser Sitzung nicht mehr von selbst aufspringt.
+  /// Ob [factId] vorgemerkt ist und deshalb nicht von selbst aufspringt.
   ///
-  /// Wird nie zurückgenommen, auch nicht nach Weggehen (die Quelle leert
-  /// `autoOpenedRef` nie). Offen als J9 in `docs/rebuild/fragen.md`.
+  /// Bis man weggeht ([release]). Die Quelle leert `autoOpenedRef` nie; dort
+  /// springt ein Fakt auch nach einer Stunde Spaziergang nicht wieder auf.
   bool hasHandled(String factId) => _handled.contains(factId);
+
+  /// Gibt frei, wovon man sich entfernt hat ([factArrivalReleasesAt]).
+  ///
+  /// Eigene Methode neben [scan], weil man auch weggeht, während nichts
+  /// aufspringen darf: im Bus, in einer Jagd, mit offenem Reisebuch. Der
+  /// Aufrufer gibt nur Entfernungen aus einer genauen Ortung hinein. Was nicht
+  /// unter [candidates] ist, bleibt vorgemerkt.
+  FactArrivals release(Iterable<FactArrivalCandidate> candidates) {
+    if (_handled.isEmpty) {
+      return this;
+    }
+    final Set<String> left = <String>{
+      for (final FactArrivalCandidate candidate in candidates)
+        if (factArrivalReleasesAt(candidate.distanceInMeters)) candidate.factId,
+    };
+    return FactArrivals._(
+      armed,
+      Set<String>.unmodifiable(_handled.difference(left)),
+    );
+  }
 
   /// Ein Scan über [candidates], die schon an allen Sperren vorbei sind.
   ///
@@ -168,12 +201,14 @@ final class FactArrivals {
   /// 3. **Keine Kette am selben Fleck:** springt einer auf, wird **alles** im
   ///    Radius vorgemerkt, nicht nur er (`:2389`). Der Rescan 600 ms nach dem
   ///    Schließen findet den Nachbarn deshalb nicht mehr.
+  /// 4. Wovon man sich entfernt hat, wird frei ([release]).
   FactArrivalStep scan(Iterable<FactArrivalCandidate> candidates) {
+    final FactArrivals current = release(candidates);
     final List<String> inRange = <String>[];
     String? nearest;
     double nearestDistance = double.infinity;
     for (final FactArrivalCandidate candidate in candidates) {
-      if (_handled.contains(candidate.factId) ||
+      if (current._handled.contains(candidate.factId) ||
           !factAutoCollectsAt(candidate.distanceInMeters)) {
         continue;
       }
@@ -185,13 +220,13 @@ final class FactArrivals {
     }
     final FactArrivals marked = FactArrivals._(
       true,
-      Set<String>.unmodifiable(<String>{..._handled, ...inRange}),
+      Set<String>.unmodifiable(<String>{...current._handled, ...inRange}),
     );
     if (!armed) {
       return FactArrivalStep(arrivals: marked, arrivedFactId: null);
     }
     if (nearest == null) {
-      return FactArrivalStep(arrivals: this, arrivedFactId: null);
+      return FactArrivalStep(arrivals: current, arrivedFactId: null);
     }
     return FactArrivalStep(arrivals: marked, arrivedFactId: nearest);
   }

@@ -5,7 +5,7 @@
 
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(92);
+select plan(97);
 
 insert into auth.users (instance_id, id, aud, role, email, created_at,
   updated_at, is_anonymous, raw_app_meta_data, raw_user_meta_data)
@@ -59,6 +59,7 @@ select pg_temp.make_puzzle('schaetzen', 'estimate', '{"de":{"number":100,"tolera
 select pg_temp.make_puzzle('lohn', 'text', '{"de":{"accept":["Blau"]},"en":{"accept":["Blau"]}}');
 select pg_temp.make_puzzle('lohn2', 'text', '{"de":{"accept":["Blau"]},"en":{"accept":["Blau"]}}');
 select pg_temp.make_puzzle('lohn3', 'text', '{"de":{"accept":["Blau"]},"en":{"accept":["Blau"]}}');
+select pg_temp.make_puzzle('pause', 'text', '{"de":{"accept":["Blau"]},"en":{"accept":["Blue"]}}');
 select pg_temp.make_puzzle('anderswo', 'text', '{"de":{"accept":["Blau"]},"en":{"accept":["Blau"]}}', 'vor-ort', current_setting('t.fact2'));
 select pg_temp.make_puzzle('frage', 'text', '{"de":{"accept":["?"]},"en":{"accept":["?"]}}');
 
@@ -196,12 +197,20 @@ select is(pg_temp.answer('lohn', 'Rot', 'de', 'a1300000-0000-4000-8000-000000000
   'dieselbe Operation liefert dieselbe Antwort');
 select throws_ok($$ select pg_temp.answer('lohn', 'Blau', 'de', 'a1300000-0000-4000-8000-000000000001') $$,
   '22023', 'operation_id payload conflict', 'mit anderer Antwort wird sie abgelehnt');
-select set_config('t.r4', pg_temp.answer('lohn', 'Blau')::text, true);
+-- Zehn andere Rätsel hat Konto A oben schon gelöst, jedes zahlt 10 Münzen (J24).
+select is((select coin_balance from public.wallet_balance), 100::bigint, 'ausgeliefert zahlt jedes gelöste Rätsel 10 Münzen');
+select is((select count(*) from public.progress_totals where xp <> 0 or score <> 0), 0::bigint, 'aber weder XP noch Punkte');
+select set_config('t.r4', pg_temp.answer('lohn', 'Blau', 'de', 'a1300000-0000-4000-8000-000000000003')::text, true);
 select is(current_setting('t.r4')::jsonb ->> 'correct', 'true', 'die Wiederholung hat keinen Versuch gekostet');
 select is(current_setting('t.r4')::jsonb ->> 'explanation', 'Erklärung de', 'richtig: die Erklärung in der gefragten Sprache');
-select is(current_setting('t.r4')::jsonb ->> 'rewarded', 'false', 'ausgeliefert ist die Belohnung ausgeschaltet');
-select is((select coin_balance from public.wallet_balance), 0::bigint, 'und es gibt keine Münzen');
-select is(pg_temp.answer('lohn', 'Blau') ->> 'already_solved', 'true', 'noch einmal richtig: schon gelöst');
+select is(current_setting('t.r4')::jsonb - 'explanation' - 'puzzle_id' - 'puzzle_version_id' - 'language',
+  '{"correct":true,"already_solved":false,"attempts_left":null,"locked_until":null,"rewarded":true,"credited_coins":10,"credited_xp":0,"credited_score":0,"coin_balance":110,"xp":0,"score":0}'::jsonb,
+  'J24: 10 Münzen, keine XP, keine Punkte');
+-- Genau einmal: dieselbe Operation, eine neue und die andere Sprache.
+select is(pg_temp.answer('lohn', 'Blau', 'de', 'a1300000-0000-4000-8000-000000000003')::text, current_setting('t.r4'), 'die wiederholte Anfrage zahlt nicht noch einmal');
+select is(pg_temp.answer('lohn', 'Blau') -> 'already_solved', 'true'::jsonb, 'noch einmal richtig: schon gelöst');
+select is(pg_temp.answer('lohn', 'Blau', 'en') ->> 'credited_coins', '0', 'auf Englisch gelöst zahlt es kein zweites Mal');
+select is((select coin_balance from public.wallet_balance), 110::bigint, 'der Stand bleibt bei 110');
 select is(pg_temp.answer('lohn', 'Rot') ->> 'attempts_left', null, 'gelöst: es wird nicht mehr gezählt');
 reset role;
 select results_eq(
@@ -214,20 +223,24 @@ select throws_ok(
      select user_id, puzzle_id, 99, puzzle_version_id, 'de', true, gen_random_uuid() from app.puzzle_attempts where correct limit 1 $$,
   '23505', null, 'ein Rätsel ist je Konto höchstens einmal gelöst');
 
--- 6. Belohnung, hier mit erfundenen Beträgen eingeschaltet --------------------
-select throws_ok($$ select private.configure_puzzle_reward_rule(7, 3, 2, 0, 'Test', gen_random_uuid()) $$, '40001', null, 'einschalten mit veralteter Version');
-select throws_ok($$ select private.configure_puzzle_reward_rule(-1, 3, 2, 1, 'Test', gen_random_uuid()) $$, '22023', null, 'kein negativer Betrag');
-select lives_ok($$ select private.configure_puzzle_reward_rule(7, 3, 2, 1, 'Test', gen_random_uuid()) $$, 'der Eigentümer schaltet per SQL ein');
+-- 6. Belohnung, hier aus- und mit erfundenen Beträgen wieder eingeschaltet -----
+select lives_ok($$ select private.configure_puzzle_reward_rule(0, 0, 0, 2, 'aus', gen_random_uuid()) $$, 'dreimal null schaltet aus');
 set local role authenticated;
-select is(pg_temp.answer('lohn', 'Blau') ->> 'rewarded', 'false', 'vorher Gelöstes zahlt nicht nach');
+select is(pg_temp.answer('pause', 'Blau') ->> 'rewarded', 'false', 'ausgeschaltet gibt es nichts');
+reset role;
+select throws_ok($$ select private.configure_puzzle_reward_rule(7, 3, 2, 2, 'Test', gen_random_uuid()) $$, '40001', null, 'einschalten mit veralteter Version');
+select throws_ok($$ select private.configure_puzzle_reward_rule(-1, 3, 2, 3, 'Test', gen_random_uuid()) $$, '22023', null, 'kein negativer Betrag');
+select lives_ok($$ select private.configure_puzzle_reward_rule(7, 3, 2, 3, 'Test', gen_random_uuid()) $$, 'der Eigentümer schaltet per SQL ein');
+set local role authenticated;
+select is(pg_temp.answer('pause', 'Blau') ->> 'rewarded', 'false', 'vorher Gelöstes zahlt nicht nach');
 select is(pg_temp.answer('lohn2', 'Rot') ->> 'rewarded', 'false', 'falsch: keine Belohnung');
 select set_config('t.r5', pg_temp.answer('lohn2', 'Blau', 'de', 'a1300000-0000-4000-8000-000000000002')::text, true);
 select is((current_setting('t.r5')::jsonb - 'explanation' - 'puzzle_id' - 'puzzle_version_id' - 'language'),
-  '{"correct":true,"already_solved":false,"attempts_left":null,"locked_until":null,"rewarded":true,"credited_coins":7,"credited_xp":3,"credited_score":2,"coin_balance":7,"xp":3,"score":2}'::jsonb,
+  '{"correct":true,"already_solved":false,"attempts_left":null,"locked_until":null,"rewarded":true,"credited_coins":7,"credited_xp":3,"credited_score":2,"coin_balance":117,"xp":3,"score":2}'::jsonb,
   'richtig: genau die Regel');
 select is(pg_temp.answer('lohn2', 'Blau', 'de', 'a1300000-0000-4000-8000-000000000002')::text, current_setting('t.r5'), 'die Wiederholung zahlt nicht noch einmal');
 select is(pg_temp.answer('lohn2', 'Blau') ->> 'credited_coins', '0', 'eine neue Operation auch nicht');
-select results_eq($$ select coin_balance from public.wallet_balance $$, $$ values (7::bigint) $$, 'der Stand bleibt bei 7');
+select results_eq($$ select coin_balance from public.wallet_balance $$, $$ values (117::bigint) $$, 'der Stand bleibt bei 117');
 reset role;
 select results_eq(
   $$ select (select sum(coin_delta)::bigint from private.wallet_entries where user_id = u.id),
@@ -235,25 +248,28 @@ select results_eq(
             (select sum(score_delta)::bigint from private.progress_entries where user_id = u.id),
             (select count(*) from private.reward_cause_claims where user_id = u.id)
        from (values ('51111111-1111-4111-8111-111111111111'::uuid)) u(id) $$,
-  $$ values (7::bigint, 3::bigint, 2::bigint, 1::bigint) $$, 'Journal und Stand stimmen überein, ein Anspruch');
+  $$ values (117::bigint, 3::bigint, 2::bigint, 12::bigint) $$, 'Journal und Stand stimmen überein, ein Anspruch je belohntem Rätsel');
 -- Auch am Zähler vorbei kommt kein zweiter Anspruch zustande.
 select throws_ok(
   $$ insert into private.reward_cause_claims (user_id, cause_code, source_id, rule_version_id)
-     select user_id, cause_code, source_id, rule_version_id from private.reward_cause_claims limit 1 $$,
+     select user_id, cause_code, source_id, rule_version_id from private.reward_cause_claims
+      where rule_version_id = (select rule_version_id from private.reward_cause_current where cause_code = 'puzzle_solved') limit 1 $$,
   '23505', null, 'ein zweiter Anspruch auf dasselbe Rätsel scheitert an der Tabelle');
 select throws_ok(
   $$ insert into private.reward_cause_claims (user_id, cause_code, source_id, rule_version_id)
-     select '52222222-2222-4222-8222-222222222222', cause_code, source_id, rule_version_id from private.reward_cause_claims limit 1 $$,
+     select '52222222-2222-4222-8222-222222222222', cause_code, source_id, rule_version_id from private.reward_cause_claims
+      where rule_version_id = (select rule_version_id from private.reward_cause_current where cause_code = 'puzzle_solved') limit 1 $$,
   '23514', null, 'ein fremdes Konto beansprucht die Lösung nicht');
 set local role fact_runtime;
 select throws_ok(
   $$ insert into private.wallet_entries (user_id, kind, source_key, cause_claim_id, coin_delta)
-     select user_id, 'reward', 'mehr', id, 1000 from private.reward_cause_claims limit 1 $$,
+     select user_id, 'reward', 'mehr', id, 1000 from private.reward_cause_claims
+      where rule_version_id = (select rule_version_id from private.reward_cause_current where cause_code = 'puzzle_solved') limit 1 $$,
   '23514', null, 'das Journal nimmt nur den Betrag der Regel');
 select throws_ok(
   $$ insert into private.reward_cause_claims (user_id, cause_code, source_id, rule_version_id)
      select c.user_id, c.cause_code, c.source_id, r.id from private.reward_cause_claims c
-       join private.reward_cause_versions r on r.cause_code = c.cause_code and r.version = 1 limit 1 $$,
+       join private.reward_cause_versions r on r.cause_code = c.cause_code and r.version = 2 limit 1 $$,
   '23514', null, 'eine abgelöste Regel zahlt nicht mehr');
 select throws_ok(
   $$ insert into private.reward_sources (cause_code, source_kind, puzzle_id, command_name, command_actor, command_operation)
@@ -264,11 +280,10 @@ select throws_ok(
   $$ insert into private.reward_causes (code, source_kind, command_name, description, enabled)
      values ('bonus_test', 'submission', 'save_submission', 'x', true) $$,
   '23514', null, 'Anlässe für Einreichungen bleiben gesperrt');
-select lives_ok($$ select private.configure_puzzle_reward_rule(5, 0, 0, 2, 'nur Münzen', gen_random_uuid()) $$, 'nur Münzen ist erlaubt');
+select lives_ok($$ select private.configure_puzzle_reward_rule(5, 0, 0, 4, 'nur Münzen', gen_random_uuid()) $$, 'nur Münzen ist erlaubt');
 set local role authenticated;
-select is(pg_temp.answer('lohn3', 'Blau') -> 'coin_balance', '12'::jsonb, 'nur Münzen: 7 und 5');
+select is(pg_temp.answer('lohn3', 'Blau') -> 'coin_balance', '122'::jsonb, 'nur Münzen: 5 dazu');
 reset role;
-select lives_ok($$ select private.configure_puzzle_reward_rule(0, 0, 0, 3, 'aus', gen_random_uuid()) $$, 'dreimal null schaltet wieder aus');
 
 -- 7. Nicht mehr veröffentlicht ------------------------------------------------
 update app.facts set status = 'archived' where id = current_setting('t.fact2')::bigint;

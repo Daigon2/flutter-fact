@@ -45,6 +45,7 @@ void main() {
     required List<HuntStartOption> options,
     void Function(MapPosition point)? onPick,
     VoidCallback? onBack,
+    String emptyTextKey = 'challenge.hotspot.empty',
     Size size = const Size(390, 844),
     double textScale = 1,
     AppLanguage language = AppLanguage.de,
@@ -68,6 +69,7 @@ void main() {
           home: Scaffold(
             body: HuntStartPointView(
               options: options,
+              emptyTextKey: emptyTextKey,
               onPick: onPick ?? (MapPosition _) {},
               onBack: onBack ?? () {},
             ),
@@ -263,6 +265,25 @@ void main() {
       );
       expect(find.byKey(HuntStartPointView.startKey), findsNothing);
       expect(find.text('SCHRITT 3 VON 3'), findsNothing);
+    });
+
+    testWidgets('nimmt den Text, den der Aufrufer nennt (J18)', (
+      WidgetTester tester,
+    ) async {
+      await pump(
+        tester,
+        options: const <HuntStartOption>[],
+        emptyTextKey: 'challenge.hotspot.noCityHere',
+      );
+
+      expect(
+        find.text(stringsOf().text('challenge.hotspot.noCityHere')),
+        findsOneWidget,
+      );
+      expect(
+        find.text(stringsOf().text('challenge.hotspot.empty')),
+        findsNothing,
+      );
     });
 
     testWidgets('der Zurück-Knopf funktioniert auch dort', (
