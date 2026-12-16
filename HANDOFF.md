@@ -16,7 +16,7 @@ steht in den Dokumenten der Tabelle.
 
 ## Stand
 
-**Zuletzt aktualisiert:** 16.12.2026, nach P53.
+**Zuletzt aktualisiert:** 16.12.2026, nach P53 und P04b.
 
 - **35 von 50 Schritten** stehen auf `[x]`: 1 bis 22, 25 bis 27, 31, 33 bis 37,
   39 und 45 bis 47. Davon sind **20, 22 und 31 nur lokal fertig.**
@@ -98,6 +98,12 @@ Die letzten fünf Einträge, neueste zuerst. Wer einen neuen einträgt, streicht
 den ältesten; die vollständigen Einträge bis zum 04.09.2026 stehen im Archiv
 `docs/protocol/2026-08-bis-12.md`, neuere werden dort angehängt.
 
+### 16.12.2026, Datenbanktests für Geld, Daily und fremde Daten (P04b)
+
+pgTAP wächst von 388 auf 513 Zusicherungen. **Überraschend:** kein Defekt, der
+Stand war in jeder Mischung gleich der Summe der Journale. Einzige
+Beobachtung ist E-143, klein. Die Schleife hielt danach an der Wochengrenze.
+
 ### 16.12.2026, Akte ohne Netz, Karte zum gemerkten Fakt (P53)
 
 Ein geladener Fakt öffnet sofort, der Server wird nebenbei gefragt. Fehlt er,
@@ -128,11 +134,3 @@ in `fact_category.dart`. „Gruppe“ und Einladungscode sind bis zur Gruppen-Ja
 weg. **Überraschend:** die Themenwahl der Jagd wirkte nie, weil auch sie
 deutsche Wörter mit Kennungen vergleicht (E-131). Die CI fiel einmal um, weil
 Port 54322 auf dem GitHub-Rechner belegt war; die Ports sind jetzt reserviert.
-
-### 16.12.2026, erster Durchlauf am Android-Emulator (P46)
-
-20 Funde, 17 behoben (`docs/rebuild/p46-emulator.md`). **Überraschend:** fast
-4000 grüne Tests sahen nicht, dass „Weg zeigen“ die App auf Android beendet
-(E-109), denn in Tests läuft keine echte Karte. Eine abgebrochene Jagd sperrte
-das Sammeln für immer (E-119). Wer an Karte, Standort oder Systemleisten
-arbeitet, lässt es einmal im Emulator laufen. Anleitung steht im Dokument.

@@ -6,7 +6,7 @@
 
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(15);
+select plan(32);
 
 insert into auth.users (instance_id, id, aud, role, email, created_at,
   updated_at, is_anonymous, raw_app_meta_data, raw_user_meta_data)
@@ -134,6 +134,115 @@ select throws_ok(
   $$ select * from private.reward_claims $$,
   '42501', null, 'authenticated liest das Belohnungsjournal nicht'
 );
+
+-- Erst ohne Netz notiert, dann vor Ort gesammelt (P04b, Nr. 10). Konto B hat
+-- hier noch keine Buchung.
+create function pg_temp.collect(p_operation uuid) returns jsonb language sql as $$
+  select public.collect_fact(current_setting('t.fact')::bigint, current_setting('t.lat')::float8,
+    current_setting('t.lng')::float8, 10, clock_timestamp(), p_operation) -> 'data'
+$$;
+select is(
+  public.record_offline_collection(current_setting('t.fact')::bigint,
+    'bbbbbbbb-0000-4000-8000-000000000001') -> 'data' ->> 'rewarded',
+  'false', 'die Notiz ohne Netz zahlt nichts'
+);
+select results_eq(
+  $$ select origin, confirmed_at is null, (select coin_balance from public.wallet_balance) from public.collected_facts $$,
+  $$ values ('offline_note'::text, true, 0::bigint) $$,
+  'sie steht unbestätigt in der Sammlung, das Guthaben bleibt 0'
+);
+select set_config('t.b1', pg_temp.collect('bbbbbbbb-0000-4000-8000-000000000002')::text, true);
+select results_eq(
+  $$ select d ->> 'rewarded', (d ->> 'credited_coins')::int, (d ->> 'credited_xp')::int, (d ->> 'credited_score')::int
+       from (select current_setting('t.b1')::jsonb d) x $$,
+  $$ values ('true', 50, 10, 10) $$,
+  'das Sammeln danach zahlt die ganze Belohnung'
+);
+select is(
+  public.record_offline_collection(current_setting('t.fact')::bigint, gen_random_uuid()) #>> '{data,origin}',
+  'online_discovery', 'eine verspätete zweite Notiz macht die Bestätigung nicht rückgängig'
+);
+select is(
+  public.record_offline_collection(current_setting('t.fact')::bigint,
+    'bbbbbbbb-0000-4000-8000-000000000001') -> 'data' ->> 'origin',
+  'offline_note', 'die wiederholte erste Notiz bekommt ihre alte Antwort'
+);
+select is(
+  pg_temp.collect(gen_random_uuid()) ->> 'credited_coins',
+  '0', 'noch einmal sammeln zahlt nichts'
+);
+select results_eq(
+  $$ select origin, confirmed_at is not null from public.collected_facts $$,
+  $$ values ('online_discovery'::text, true) $$,
+  'es bleibt bei einer Zeile, und die ist bestätigt'
+);
+select results_eq(
+  $$ select coin_balance, xp, score from public.wallet_balance join public.progress_totals using (user_id) $$,
+  $$ values (50::bigint, 10::bigint, 10::bigint) $$,
+  'Münzen, XP und Punkte sind genau einmal gutgeschrieben'
+);
+reset role;
+select results_eq(
+  $$ select (select count(*) from private.reward_claims where user_id = u.id),
+            (select count(*) from private.wallet_entries where user_id = u.id),
+            (select count(*) from private.progress_entries where user_id = u.id)
+       from (values ('22222222-2222-4222-8222-222222222222'::uuid)) u(id) $$,
+  $$ values (1::bigint, 1::bigint, 1::bigint) $$,
+  'ein Anspruch und je eine Buchung in beiden Journalen'
+);
+
+-- Merken (P04b, Nr. 11): nur, was öffentlich ist. Ein Entwurf in einer
+-- öffentlichen Stadt und ein veröffentlichter Fakt in einer Entwurfsstadt.
+with c as (
+  insert into app.cities (slug, country_code, timezone, status)
+  values ('pgtap-entwurf', 'AT', 'Europe/Vienna', 'live') returning id
+), f as (
+  insert into app.facts (city_id, category_id, location, quality_score, origin, default_language)
+  select v.city_id, f.category_id, f.location, 2, 'editorial', 'de'
+    from app.facts f, lateral (values (f.city_id), ((select id from c))) v(city_id)
+   where f.id = current_setting('t.fact')::bigint
+  returning id, city_id
+)
+select set_config(case when f.city_id = c.id then 't.draft_city' else 't.draft' end, f.id::text, true) from f, c;
+insert into app.city_texts (city_id, language_code, name)
+select id, l, 'Entwurfsstadt' from app.cities, unnest(array['de', 'en']) l where slug = 'pgtap-entwurf';
+insert into app.fact_sources (fact_id, position, citation)
+values (current_setting('t.draft_city')::bigint, 1, 'Testquelle');
+insert into app.fact_texts (fact_id, language_code, title, body, translation_status)
+select current_setting('t.draft_city')::bigint, l, 'Titel', 'Text', 'approved' from unnest(array['de', 'en']) l;
+update app.facts set status = 'published', published_revision = 1, published_at = now()
+ where id = current_setting('t.draft_city')::bigint;
+update app.cities set status = 'draft' where slug = 'pgtap-entwurf';
+
+set local role authenticated;
+select throws_ok(
+  $$ select public.set_saved(current_setting('t.draft')::bigint, true, gen_random_uuid()) $$,
+  '22023', 'published fact required', 'einen Entwurf kann man nicht merken'
+);
+select throws_ok(
+  $$ select public.set_saved(current_setting('t.draft_city')::bigint, true, gen_random_uuid()) $$,
+  '22023', 'published fact required', 'einen Fakt in einer Entwurfsstadt auch nicht'
+);
+select throws_ok(
+  $$ select public.set_saved(-1, true, gen_random_uuid()) $$,
+  '22023', 'published fact required', 'ein unbekannter Fakt klingt genauso wie ein Entwurf'
+);
+select is((select count(*) from public.saved_facts), 0::bigint, 'nichts davon steht in der Merkliste');
+select lives_ok(
+  $$ select public.set_saved(current_setting('t.fact')::bigint, true, gen_random_uuid()) from generate_series(1, 2) $$,
+  'einen öffentlichen Fakt merken geht, auch zweimal'
+);
+select is((select array_agg(fact_id) from public.saved_facts), array[current_setting('t.fact')::bigint],
+  'er steht genau einmal da');
+reset role;
+update app.cities set status = 'archived'
+ where id = (select city_id from app.facts where id = current_setting('t.fact')::bigint);
+set local role authenticated;
+select lives_ok(
+  $$ select public.set_saved(current_setting('t.fact')::bigint, false, gen_random_uuid()) $$,
+  'ist die Stadt später nicht mehr öffentlich, kann man ihn trotzdem loswerden'
+);
+select is((select count(*) from public.saved_facts), 0::bigint, 'und er ist weg');
 
 reset role;
 select * from finish();
