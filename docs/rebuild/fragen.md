@@ -215,7 +215,35 @@ Entfernen ein Backup?
 **Empfehlung:** so übernehmen, bei 2 ja. Wege im Vergleich, Münz-Regel und
 Messungen in `docs/rebuild/p45-teststadt.md`.
 
+### D13 Sammeln, wenn die Uhr des Telefons falsch geht?
+**Lage, gemessen mit P46 (E-120):** `collect_fact` vergleicht `p_measured_at` mit der
+Serveruhr und lehnt ab, was älter als 30 Sekunden oder mehr als 5 Sekunden in der
+Zukunft ist. Auf einem Telefon mit von Hand gestellter Uhr, die eine Minute falsch
+geht, klappt deshalb kein einziges Sammeln. Der Fakt bleibt am Gerät und kommt
+später ohne Münzen an.
+**Möglichkeiten:**
+1. Die App schickt das **Alter** der Messung in Millisekunden statt der Uhrzeit. Die
+   Uhr spielt dann keine Rolle mehr.
+2. Die App gleicht ihre Uhr mit dem Server ab und rechnet den Unterschied ein. Der
+   Vertrag bleibt, wie er ist.
+3. Das Fenster weiter öffnen. Hilft nur bei kleinen Abweichungen.
+
+**Empfehlung:** 1. Lügen kann ein manipuliertes Telefon über das Alter genauso wie
+heute über die Uhrzeit, der Schutz wird also nicht schwächer. **Noch nichts gebaut.**
+
 ## An Janek
+
+### J37 Soll „Das bist du“ auch beim allerersten Start kommen?
+**Lage, gesehen mit P46:** Beim ersten Start läuft das Tutorial, bevor die App nach
+dem Standort fragt. Ohne Standort gibt es noch keine Figur, also fällt „Das bist du“
+weg und das Tutorial zählt bis 3. Alle vier Schritte sieht nur, wer es später im
+Profil noch einmal startet.
+**Möglichkeiten:**
+1. So lassen.
+2. Erst nach dem Standort fragen, dann das Tutorial zeigen.
+
+**Empfehlung:** 1. Die eigene Figur erkennt man auch ohne Erklärung, und eine
+Standort-Abfrage als allererstes Bild schreckt ab.
 
 ### J33 Wo willst du die Teststadt ausprobieren?
 **Lage:** Die Teststadt liegt in Göttingen. Von den Testdaten gibt es nur dort
@@ -288,6 +316,12 @@ dass die Erzeugung von Anfang an beide Sprachen liefert.
 
 ## Beantwortet
 
+- 16.12.2026, J34, J35 und J36 nach Empfehlung (Funde aus P46, Umsetzung P50):
+  die Akte zeigt die echte Kategorie mit ihrer Farbe. „Gruppe“ und
+  „Mit Einladungscode beitreten“ verschwinden bis zur Gruppen-Jagd, und die
+  Texte versprechen keine Freunde; Tutorial-Schritt 3 heißt „Schnitzeljagd“ mit
+  „Unten bei ‚Spielen‘ startest du eine Schnitzeljagd durch die Stadt.“ Auf dem
+  Buchdeckel wird die Schrift fast weiß, die kleinsten Wörter zwei Punkt größer.
 - 16.12.2026, J32 nach Empfehlung erledigt: Tutorial-Schritt 4 heißt auf Englisch
   „Your Travel Book keeps every story you've collected.“, wie der Reiter.
 - 16.12.2026, Janek, J1 bis J29 ohne J20: „alles andere passt“, also überall die

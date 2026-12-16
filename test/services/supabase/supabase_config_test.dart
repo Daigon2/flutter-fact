@@ -60,6 +60,40 @@ void main() {
       expect(config.missingRequirements.single, contains('https'));
     });
 
+    test('http zum lokalen Stack geht nur im Debug-Build', () {
+      for (final host in <String>['10.0.2.2', '127.0.0.1', 'localhost']) {
+        final config = SupabaseConfig(
+          url: 'http://$host:54321',
+          publishableKey: 'sb_publishable_abc',
+        );
+
+        expect(config.requirementsFor(debugBuild: true), isEmpty);
+        expect(
+          config.requirementsFor(debugBuild: false).single,
+          contains('https'),
+          reason: '$host darf im Release nie ohne TLS gehen',
+        );
+      }
+    });
+
+    test('http zu jedem anderen Host bleibt auch im Debug-Build verboten', () {
+      for (final url in <String>[
+        'http://beispiel.supabase.co',
+        'http://localhost.beispiel.de',
+        'http://192.168.0.2:54321',
+      ]) {
+        final config = SupabaseConfig(
+          url: url,
+          publishableKey: 'sb_publishable_abc',
+        );
+
+        expect(
+          config.requirementsFor(debugBuild: true).single,
+          contains('https'),
+        );
+      }
+    });
+
     test('eine relative Adresse wird abgelehnt', () {
       const config = SupabaseConfig(
         url: 'beispiel.supabase.co',

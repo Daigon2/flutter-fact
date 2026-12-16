@@ -172,32 +172,37 @@ class _ChallengeSetupViewState extends ConsumerState<ChallengeSetupView> {
     final AppStrings strings = ref.watch(appStringsProvider);
     final FactColors colors = context.factColors;
 
-    return SingleChildScrollView(
-      child: SafeArea(
-        top: false,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: <Widget>[
-            ChallengeBubble(
-              title: strings.text('challenge.bubbleTitle'),
-              subtitle: strings.text(
-                // `subForStep()`, `:1644-1655`. Der Gruppenzweig entfällt mit
-                // dem Gruppenpfad.
-                _step == 1 ? 'challenge.step.friends' : 'challenge.step.time',
+    // Außen, nicht in der Liste: so läuft auch gescrollter Inhalt nicht
+    // hinter die Uhr (E-114).
+    return SafeArea(
+      bottom: false,
+      child: SingleChildScrollView(
+        child: SafeArea(
+          top: false,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              ChallengeBubble(
+                title: strings.text('challenge.bubbleTitle'),
+                subtitle: strings.text(
+                  // `subForStep()`, `:1644-1655`. Der Gruppenzweig entfällt mit
+                  // dem Gruppenpfad.
+                  _step == 1 ? 'challenge.step.friends' : 'challenge.step.time',
+                ),
+                step: _step,
+                onBack: _step > 1 ? _goBack : null,
               ),
-              step: _step,
-              onBack: _step > 1 ? _goBack : null,
-            ),
-            Padding(
-              padding: ChallengeSetupView.contentPadding,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: _step == 1
-                    ? _stepOne(strings, colors)
-                    : _stepTwo(strings, colors),
+              Padding(
+                padding: ChallengeSetupView.contentPadding,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: _step == 1
+                      ? _stepOne(strings, colors)
+                      : _stepTwo(strings, colors),
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -397,8 +402,8 @@ class _ChallengeSetupViewState extends ConsumerState<ChallengeSetupView> {
                   spacing: 6,
                   runSpacing: 6,
                   children: <Widget>[
-                    for (final ({String icon, String key}) pill in _heroPills)
-                      _heroPill(pill.icon, strings.text(pill.key)),
+                    for (final String key in _heroPillKeys)
+                      _heroPill(strings.text(key)),
                   ],
                 ),
               ),
@@ -411,18 +416,16 @@ class _ChallengeSetupViewState extends ConsumerState<ChallengeSetupView> {
 
   /// Die vier Pillen, `:1696-1701`.
   ///
-  /// **Jede zeigt zwei Sinnbilder.** Das Symbol steht hier im Code, und der
-  /// übersetzte Text beginnt seinerseits mit einem anderen Emoji
-  /// (`challenge.pills.routes` ist „🕵️ Versteckte Spuren"). Die PWA zeigt
-  /// damit „🗺 🕵️ Versteckte Spuren". Übernommen wie vorgefunden, gemeldet,
-  /// nicht stillschweigend um eines der beiden gekürzt.
-  static const List<({String icon, String key})> _heroPills =
-      <({String icon, String key})>[
-        (icon: '🗺', key: 'challenge.pills.routes'),
-        (icon: '📍', key: 'challenge.pills.stops'),
-        (icon: '🎮', key: 'challenge.pills.modes'),
-        (icon: '📸', key: 'challenge.pills.photo'),
-      ];
+  /// **Ein Sinnbild je Pille.** Das Emoji steckt im übersetzten Text
+  /// (`challenge.pills.routes` ist „🕵️ Versteckte Spuren"). Bis P46 stand hier
+  /// ein zweites daneben, wie früher in der PWA; die hat ihres entfernt
+  /// (`screen-challenge.jsx:501`). E-115.
+  static const List<String> _heroPillKeys = <String>[
+    'challenge.pills.routes',
+    'challenge.pills.stops',
+    'challenge.pills.modes',
+    'challenge.pills.photo',
+  ];
 
   /// Nur für die Richtung des Verlaufs.
   ///
@@ -438,7 +441,7 @@ class _ChallengeSetupViewState extends ConsumerState<ChallengeSetupView> {
   /// `CustomPainter` statt im Layout.
   static const double _heroHeight = 198;
 
-  Widget _heroPill(String icon, String label) {
+  Widget _heroPill(String label) {
     return DecoratedBox(
       decoration: BoxDecoration(
         color: const Color.fromRGBO(255, 255, 255, 0.07),
@@ -447,25 +450,12 @@ class _ChallengeSetupViewState extends ConsumerState<ChallengeSetupView> {
       ),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: <Widget>[
-            Text(icon, style: const TextStyle(fontSize: 12)),
-            const SizedBox(width: 5),
-            // `Flexible`, damit ein langer Text in der Pille umbricht, statt
-            // über den Rand zu laufen. Seit P37 heißt `challenge.pills.modes`
-            // „👥 Allein oder gemeinsam" und ist bei doppelter Systemschrift
-            // auf 320 Pixel Breite breiter als die Zeile.
-            Flexible(
-              child: Text(
-                label,
-                style: FactTypography.bodyText.copyWith(
-                  fontSize: 11,
-                  color: const Color.fromRGBO(245, 240, 232, 0.65),
-                ),
-              ),
-            ),
-          ],
+        child: Text(
+          label,
+          style: FactTypography.bodyText.copyWith(
+            fontSize: 12,
+            color: const Color.fromRGBO(245, 240, 232, 0.78),
+          ),
         ),
       ),
     );

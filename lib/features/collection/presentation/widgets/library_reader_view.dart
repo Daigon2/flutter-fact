@@ -235,38 +235,50 @@ class LibraryReaderView extends ConsumerWidget {
           semanticsLabel: strings.text('wallet.backToOverview'),
           onTap: onBack,
         ),
-        const Spacer(),
-        _ListenButton(
-          label: strings.text('wallet.listen'),
-          onTap: () => _speak(ref, language),
-        ),
-        const SizedBox(width: 8),
-        Flexible(
-          child: DecoratedBox(
-            key: categoryKey,
-            decoration: BoxDecoration(
-              color: cityColor.withAlpha(categoryFillAlpha),
-              border: Border.all(
-                color: cityColor.withAlpha(categoryBorderAlpha),
+        // Ein gemeinsamer Rest statt `Spacer` neben `Flexible`: die beiden
+        // teilten ihn sich hälftig, und „PERSÖNLICHKEITEN“ brach ab, obwohl
+        // links daneben Platz war (E-121).
+        Expanded(
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.end,
+            children: <Widget>[
+              _ListenButton(
+                label: strings.text('wallet.listen'),
+                onTap: () => _speak(ref, language),
               ),
-              borderRadius: BorderRadius.circular(999),
-            ),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-              child: Text(
-                '${look.glyph} '
-                '${strings.text(libraryChapterNameKey(look.key)).toUpperCase()}',
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontFamily: FactFont.display,
-                  fontWeight: FontWeight.w900,
-                  fontSize: 10.5,
-                  letterSpacing: 0.6,
-                  height: 1,
-                  color: cityDark,
+              const SizedBox(width: 8),
+              Flexible(
+                child: DecoratedBox(
+                  key: categoryKey,
+                  decoration: BoxDecoration(
+                    color: cityColor.withAlpha(categoryFillAlpha),
+                    border: Border.all(
+                      color: cityColor.withAlpha(categoryBorderAlpha),
+                    ),
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 7,
+                    ),
+                    child: Text(
+                      '${look.glyph} '
+                      '${strings.text(libraryChapterNameKey(look.key)).toUpperCase()}',
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontFamily: FactFont.display,
+                        fontWeight: FontWeight.w900,
+                        fontSize: 10.5,
+                        letterSpacing: 0.6,
+                        height: 1,
+                        color: cityDark,
+                      ),
+                    ),
+                  ),
                 ),
               ),
-            ),
+            ],
           ),
         ),
       ],

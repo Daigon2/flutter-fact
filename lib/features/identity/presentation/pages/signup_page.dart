@@ -294,7 +294,7 @@ class _SignupPageState extends ConsumerState<SignupPage> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
           Text(
-            strings.text('signup.xpBadge').toUpperCase(),
+            strings.text('signup.kicker').toUpperCase(),
             style: FactTypography.mono.copyWith(
               fontSize: 10,
               fontWeight: FontWeight.w600,
@@ -433,7 +433,7 @@ class _SignupPageState extends ConsumerState<SignupPage> {
               fontSize: 17,
             ),
           ),
-          const AuthDivider(),
+          AuthDivider(label: strings.text('auth.divider.or')),
           Padding(
             padding: const EdgeInsets.only(
               bottom: SignupPage.oauthBottomSpacing,

@@ -368,7 +368,22 @@ Jagd-Feinschliff und Creator bei ihren Schritten nach v1.
   noch über das Reisebuch, J18 Text ohne Stadt, J24 Rätsel zahlen 10 Münzen
   (Migration mit `private.configure_puzzle_reward_rule`, keine XP, keine Punkte).
   Erledigt am 16.12.2026, `20261216150000_puzzle_reward.sql` nur lokal. Frage J32.
-- [ ] **P46 Durchlauf am Android-Emulator** (Janek, 16.12.2026). App auf dem
+- [ ] **P48 Kategorie über die Kennung statt über den Namen** (Vorschlag aus P46,
+  E-112). Die App ordnet Farbe, Symbol und Kapitel nach dem deutschen
+  Anzeigenamen zu. Benennt die Redaktion eine Kategorie um, verliert der Ballon
+  seine Farbe. `public.facts` liefert die feste `category_id` schon mit, die App
+  liest sie nur nicht. Nur App: Mapper und die drei Tabellen darauf umstellen,
+  Zweitnamen entfernen. Keine Änderung am Server.
+- [ ] **P50 Drei Funde nach Empfehlung** (J34, J35, J36). Echte Kategorie mit
+  Farbe in der Akte; „Gruppe“ und Einladungscode ausblenden, Texte ohne
+  Freunde; Schrift auf dem Buchdeckel hell und lesbar. Zusammen mit P48.
+- [ ] **P49 Sammeln bei falsch gestellter Uhr** (Vorschlag aus P46, E-120). Wartet
+  auf D13. Dazu ein Satz in der App, wenn der Server ein Sammeln ablehnt; heute
+  steht das nur im Protokoll.
+- [x] **P46 Durchlauf am Android-Emulator** (Janek, 16.12.2026). Erledigt am
+  16.12.2026 (`docs/rebuild/p46-emulator.md`): 20 Funde, E-109 bis E-128, davon
+  17 behoben. Offen: E-120, E-127, E-128. Nicht prüfbar waren Merken (P09c) und
+  das Ende einer Jagd (P21). Auftrag war: App auf dem
   virtuellen Pixel 8 gegen die lokale Datenbank mit Seed: Start, Tutorial,
   Registrierung, Karte mit gesetztem Standort, Sammeln, Akte, Profil,
   Rangliste, Konto löschen. Erst wenn kein Helfer die lokale Datenbank

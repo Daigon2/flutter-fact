@@ -446,14 +446,14 @@ class LibraryCoverView extends ConsumerWidget {
       _stat(
         'stories',
         '${volume.collected}',
-        strings.text('wallet.statStories'),
+        strings.plural('wallet.storiesWord', volume.collected),
         light,
       ),
       const SizedBox(width: 16),
       _stat(
         'chapters',
         '$startedChapters',
-        strings.text('wallet.statChapters'),
+        strings.plural('wallet.chaptersWord', startedChapters),
         light,
       ),
       const SizedBox(width: 16),

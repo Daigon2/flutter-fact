@@ -15,6 +15,33 @@ void main() {
       expect(container.read(appLanguageProvider), AppLanguage.de);
     });
 
+    test('E-123: ohne Wahl gilt die Gerätesprache, Deutsch nur auf deutschen '
+        'Geräten', () {
+      // `factInitialLang`, `app.jsx:70-80`.
+      expect(AppLanguage.forDevice('de'), AppLanguage.de);
+      expect(AppLanguage.forDevice('en'), AppLanguage.en);
+      expect(AppLanguage.forDevice('fr'), AppLanguage.en);
+
+      final container = ProviderContainer(
+        overrides: [deviceLanguageProvider.overrideWithValue(AppLanguage.en)],
+      );
+      addTearDown(container.dispose);
+      expect(container.read(appLanguageProvider), AppLanguage.en);
+    });
+
+    test('E-123: eine gespeicherte Wahl schlägt die Gerätesprache', () {
+      final container = ProviderContainer(
+        overrides: [
+          deviceLanguageProvider.overrideWithValue(AppLanguage.en),
+          languagePreferenceStoreProvider.overrideWithValue(
+            InMemoryLanguagePreferenceStore(AppLanguage.de),
+          ),
+        ],
+      );
+      addTearDown(container.dispose);
+      expect(container.read(appLanguageProvider), AppLanguage.de);
+    });
+
     test('übernimmt eine bereits gespeicherte Wahl', () {
       final container = ProviderContainer(
         overrides: [

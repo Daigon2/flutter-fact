@@ -186,7 +186,9 @@ class LibraryHeaderCard extends ConsumerWidget {
           text: '$collectedCount',
           style: const TextStyle(color: Color(0xFFFFE066)),
         ),
-        TextSpan(text: ' ${strings.text('wallet.statStories')}\n'),
+        TextSpan(
+          text: ' ${strings.plural('wallet.storiesWord', collectedCount)}\n',
+        ),
         TextSpan(text: strings.text('wallet.fromYourCities')),
       ],
     ),
@@ -247,13 +249,13 @@ class LibraryHeaderCard extends ConsumerWidget {
         key: cityChipKey,
         glyph: '🏙',
         value: '$cityCount',
-        label: strings.text('wallet.cities'),
+        label: strings.plural('wallet.citiesWord', cityCount),
       ),
       _Chip(
         key: trophyChipKey,
         glyph: '🏆',
         value: '$trophiesEarned',
-        label: strings.text('profil.trophies'),
+        label: strings.plural('wallet.trophiesWord', trophiesEarned),
       ),
     ],
   );

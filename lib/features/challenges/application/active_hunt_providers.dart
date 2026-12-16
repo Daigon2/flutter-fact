@@ -227,7 +227,8 @@ final NotifierProvider<HuntRunNotifier, HuntRun?> huntRunProvider =
 /// Gedacht als der Provider, den `discovery/presentation` beobachtet, und als
 /// der einzige Zugang von außen zum Jagdzustand.
 ///
-/// **Er hat heute keinen Verbraucher, und das ist am 02.09.2026 nachgezählt.**
+/// **Er hat keinen Verbraucher, zuletzt gezählt am 16.12.2026 (P46).** Wer nur
+/// wissen will, ob gespielt wird, nimmt [huntRunningProvider].
 /// Gebaut wurde die Anzeige anders als entworfen: `HuntPill` ist ein Widget von
 /// `challenges` und wird über die App-Komposition in die Karte gereicht, also
 /// darf und muss sie [huntRunProvider] direkt lesen. `discovery` beobachtet
@@ -270,3 +271,15 @@ final Provider<ActiveHunt?> activeHuntProvider = Provider<ActiveHunt?>((
   }
   return ref.watch(activeHuntStoreProvider).readActiveHunt();
 });
+
+/// Ob gerade wirklich eine Jagd läuft, also gespielt werden kann.
+///
+/// Dafür fragt die Karte, wenn sie ihre eigene Karte unten und das Aufpoppen
+/// zurückhält. [activeHuntProvider] wäre falsch: er liefert auch die Jagd aus
+/// dem Speicher, die nach einem Neustart niemand mehr fortsetzen oder beenden
+/// kann (E-65). Bis P46 sperrte die den Karten-Reiter auf Dauer (E-119).
+/// Sobald E-65 gebaut ist und der Start die Jagd wiederherstellt, stimmt diese
+/// Antwort ohne Änderung, weil dann [huntRunProvider] sie trägt.
+final Provider<bool> huntRunningProvider = Provider<bool>(
+  (Ref ref) => ref.watch(huntRunProvider.select((HuntRun? run) => run != null)),
+);

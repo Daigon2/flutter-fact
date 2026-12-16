@@ -169,7 +169,8 @@ final Map<String, FactCategoryStyle> factCategoryStylesByKey =
 
 /// Die Kategorietexte der Daten, deutsch und englisch, auf ihren Schlüssel.
 ///
-/// Wörtlich `KAT_MAP` aus `screen-map.jsx:211-256`, einschließlich der beiden
+/// Wörtlich `KAT_MAP` aus `screen-map.jsx:211-256`, dazu am Ende die Namen aus
+/// `app.category_texts`, die es in der PWA nicht gibt (E-112), einschließlich der beiden
 /// Einträge, die aus der Reihe fallen: `'Historical Figures'` zeigt auf `pers`
 /// und nicht auf `hist`, und `'Dark History'` zeigt auf `dark`. Beides sieht
 /// nach einem Tippfehler aus und ist keiner.
@@ -225,6 +226,14 @@ const Map<String, String> factCategoryAliases = <String, String>{
   'City Today': 'heute',
   'Today': 'heute',
   'Aktuell': 'heute',
+  // Namen aus `app.category_texts`, die `KAT_MAP` nicht kennt (E-112)
+  'Geschichte': 'hist',
+  'History': 'hist',
+  'Culture': 'kult',
+  'Mythen & Legenden': 'myth',
+  'Myths & Legends': 'myth',
+  'Geografie & Natur': 'geo',
+  'Geography & Nature': 'geo',
 };
 
 /// Der Kategorieschlüssel zu einem Kategorietext, oder `null`.

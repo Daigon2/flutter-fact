@@ -17,8 +17,11 @@ import 'package:fact_app/core/anchors/anchor_scope.dart';
 import 'package:fact_app/core/anchors/anchor_target.dart';
 import 'package:fact_app/features/discovery/presentation/discovery_anchors.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/map_settle_providers.dart';
+import 'package:fact_app/features/discovery/presentation/notifiers/user_location_providers.dart';
 import 'package:fact_app/features/identity/domain/first_launch_store.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/first_launch_providers.dart';
+import 'package:fact_app/services/location/device_position.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -70,6 +73,8 @@ void main() {
   Future<List<int>> pumpHarness(
     WidgetTester tester, {
     bool user = true,
+    ValueListenable<bool>? userLater,
+    bool located = false,
     bool realBalloon = true,
     Size size = const Size(390, 844),
     Rect collection = collectionRect,
@@ -83,6 +88,17 @@ void main() {
           languagePreferenceStoreProvider.overrideWithValue(
             InMemoryLanguagePreferenceStore(AppLanguage.de),
           ),
+          if (located)
+            userLocationProvider.overrideWithBuild(
+              (ref, notifier) => UserLocationState(
+                fix: DevicePosition(
+                  latitude: 51.53,
+                  longitude: 9.93,
+                  accuracyInMeters: 5,
+                  measuredAtUtc: launch,
+                ),
+              ),
+            ),
         ],
         child: MaterialApp(
           builder: (BuildContext context, Widget? child) => AnchorScope(
@@ -93,7 +109,21 @@ void main() {
             body: Stack(
               fit: StackFit.expand,
               children: <Widget>[
-                if (user) target(DiscoveryAnchors.userMarker, userRect),
+                if (userLater != null)
+                  Positioned.fromRect(
+                    rect: userRect,
+                    child: ValueListenableBuilder<bool>(
+                      valueListenable: userLater,
+                      builder: (context, shown, _) => shown
+                          ? const AnchorTarget(
+                              anchorId: DiscoveryAnchors.userMarker,
+                              child: SizedBox.expand(),
+                            )
+                          : const SizedBox.shrink(),
+                    ),
+                  )
+                else if (user)
+                  target(DiscoveryAnchors.userMarker, userRect),
                 target(
                   realBalloon
                       ? DiscoveryAnchors.balloon
@@ -186,6 +216,40 @@ void main() {
 
       expect(find.text('1 VON 3'), findsOneWidget);
       expect(find.text('Jeder Ballon ist eine Geschichte'), findsOneWidget);
+    });
+
+    testWidgets('E-117: mit Standort wartet die Tour auf die Figur', (
+      tester,
+    ) async {
+      // Am Emulator gesehen (P46): nach „Einführung noch einmal zeigen“ kam
+      // die Karte erst in demselben Bild zurück, die Figur stand noch nicht,
+      // und „Das bist du“ fiel weg, obwohl sie Sekundenbruchteile später da
+      // war.
+      useReducedMotion(tester);
+      final ValueNotifier<bool> shown = ValueNotifier<bool>(false);
+      addTearDown(shown.dispose);
+      await pumpHarness(tester, userLater: shown, located: true);
+      expect(find.byType(TourBubble), findsNothing);
+
+      shown.value = true;
+      await tester.pump();
+      await tester.pump(tourMeasureInterval);
+      await tester.pump();
+
+      expect(find.text('1 VON 4'), findsOneWidget);
+      expect(find.text('Das bist du'), findsOneWidget);
+    });
+
+    testWidgets('E-117: bleibt die Figur aus, geht es trotzdem los', (
+      tester,
+    ) async {
+      useReducedMotion(tester);
+      await pumpHarness(tester, user: false, located: true);
+      await tester.pump(tourUserMarkerWait);
+      await tester.pump(tourMeasureInterval);
+      await tester.pump();
+
+      expect(find.text('1 VON 3'), findsOneWidget);
     });
 
     testWidgets('ohne echten Ballon liegt ein Muster-Ballon im Kreis', (

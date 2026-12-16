@@ -78,9 +78,12 @@ void main() {
     // Die freigeschalteten Städte. `null` heißt: kein Override.
     Future<List<City>> Function()? cities,
     DevicePosition? position,
+    double statusBar = 0,
   }) async {
     tester.view
       ..physicalSize = size * 3
+      ..padding = FakeViewPadding(top: statusBar * 3)
+      ..viewPadding = FakeViewPadding(top: statusBar * 3)
       ..devicePixelRatio = 3;
     addTearDown(tester.view.reset);
     tester.platformDispatcher.textScaleFactorTestValue = textScale;
@@ -154,6 +157,66 @@ void main() {
     );
     await tapAt(tester, find.byKey(ChallengeSetupView.startKey));
   }
+
+  group('E-114: unter der Statusleiste', () {
+    // Gesehen am Emulator (P46): die Uhr stand im Titel der Kopfblase und im
+    // Zähler des Startpunkt-Bildschirms.
+    testWidgets('Schritt 1 und 2 beginnen darunter', (
+      WidgetTester tester,
+    ) async {
+      await pump(tester, statusBar: 50);
+      expect(
+        tester.getTopLeft(find.byType(ChallengeBubble)).dy,
+        greaterThanOrEqualTo(50),
+      );
+
+      await goToStepTwo(tester);
+      expect(
+        tester.getTopLeft(find.byType(ChallengeBubble)).dy,
+        greaterThanOrEqualTo(50),
+      );
+    });
+
+    testWidgets('gescrollter Inhalt läuft nicht hinter die Uhr', (
+      WidgetTester tester,
+    ) async {
+      await pump(tester, statusBar: 50);
+      await goToStepTwo(tester);
+
+      expect(tester.getTopLeft(find.byType(SingleChildScrollView)).dy, 50);
+    });
+
+    testWidgets('der Startpunkt-Bildschirm beginnt darunter', (
+      WidgetTester tester,
+    ) async {
+      await pump(tester, statusBar: 50);
+      await goToPicker(tester);
+
+      expect(
+        tester
+            .getTopLeft(
+              find.descendant(
+                of: find.byType(HuntStartPointView),
+                matching: find.byType(SingleChildScrollView),
+              ),
+            )
+            .dy,
+        50,
+      );
+    });
+  });
+
+  testWidgets('E-115: jede Pille zeigt genau ein Sinnbild', (
+    WidgetTester tester,
+  ) async {
+    // Das Emoji steckt im übersetzten Text. Ein zweites daneben stand bis P46
+    // da, die PWA hat ihres inzwischen entfernt (`screen-challenge.jsx:501`).
+    await pump(tester);
+
+    for (final String icon in <String>['🗺', '📍', '🎮', '📸']) {
+      expect(find.text(icon), findsNothing, reason: icon);
+    }
+  });
 
   group('Schritt 1', () {
     testWidgets('zeigt den Hero, beide Abzeichen und den Beitritt', (

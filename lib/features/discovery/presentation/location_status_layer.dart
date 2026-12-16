@@ -28,9 +28,7 @@ class LocationStatusLayer extends ConsumerWidget {
     final bool hasFix = ref.watch(
       userLocationProvider.select((UserLocationState s) => s.fix != null),
     );
-    final bool huntActive = ref.watch(
-      activeHuntProvider.select((hunt) => hunt != null),
-    );
+    final bool huntActive = ref.watch(huntRunningProvider);
     final bool held = ref.watch(locationPrimeHeldProvider);
     final AppStrings strings = ref.watch(appStringsProvider);
     final LocationStatusPalette palette = LocationStatusPalette.of(
@@ -78,13 +76,15 @@ class LocationStatusLayer extends ConsumerWidget {
       ),
     };
 
-    final double safeBottom = MediaQuery.paddingOf(context).bottom;
+    final EdgeInsets safe = MediaQuery.paddingOf(context);
     return Stack(
       fit: StackFit.expand,
       children: <Widget>[
         if (pillView != null)
           Positioned(
-            top: GpsStatusPill.top,
+            // Wie das Chrome der Karte unter der Statusleiste, sonst läge die
+            // Pille auf dem Kompass (E-113).
+            top: safe.top + GpsStatusPill.top,
             left: 14,
             right: 14,
             child: Center(child: pillView),
@@ -93,7 +93,7 @@ class LocationStatusLayer extends ConsumerWidget {
           Positioned(
             left: 10,
             right: 10,
-            bottom: LocationPrimeCard.bottomOffsetFor(safeBottom),
+            bottom: LocationPrimeCard.bottomOffsetFor(safe.bottom),
             child: LocationPrimeCard(
               title: strings.text('map.locPrime.title'),
               body: strings.text('map.locPrime.bodyTrue'),

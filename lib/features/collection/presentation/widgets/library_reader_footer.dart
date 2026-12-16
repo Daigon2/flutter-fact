@@ -80,7 +80,15 @@ class LibraryReaderFooter extends ConsumerWidget {
         ),
       ),
       child: Padding(
-        padding: libraryReaderFooterPadding,
+        // Die Tab-Leiste schwebt über der Seite (`extendBody` in `AppShell`),
+        // ihre Höhe kommt als unterer Rand an. In der PWA deckt der Lesemodus
+        // die Leiste zu (`zIndex: 200`); hier bleibt sie stehen, und die
+        // Knöpfe rücken darüber (E-118).
+        padding: libraryReaderFooterPadding.copyWith(
+          bottom:
+              libraryReaderFooterPadding.bottom +
+              MediaQuery.paddingOf(context).bottom,
+        ),
         child: ConstrainedBox(
           constraints: const BoxConstraints(
             minHeight: libraryReaderFooterHeight,

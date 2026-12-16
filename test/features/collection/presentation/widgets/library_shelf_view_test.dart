@@ -96,6 +96,15 @@ void main() {
     expect(find.text('2 BÄNDE'), findsOneWidget);
   });
 
+  testWidgets('E-116: ein Band heißt Band und nicht Bände', (tester) async {
+    await pumpShelf(
+      tester,
+      volumes: <LibraryVolume>[volumeWith(cityKey: 'muenchen')],
+    );
+
+    expect(find.text('1 BAND'), findsOneWidget);
+  });
+
   testWidgets('jeder Band bekommt einen Rücken', (tester) async {
     await pumpShelf(
       tester,
@@ -237,7 +246,7 @@ void main() {
     // `wallet.shelfTap`, seit P37 ein ganzer Satz
     // (`translations.jsx:1652`, gelesen in `screen-wallet.jsx:1067`).
     expect(find.text('Tap a spine to open that volume.'), findsOneWidget);
-    expect(find.text('0 VOLS'), findsOneWidget);
+    expect(find.text('0 VOLS.'), findsOneWidget);
     expect(find.text('NEXT CITY …'), findsWidgets);
   });
 }

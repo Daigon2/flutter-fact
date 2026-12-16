@@ -129,6 +129,8 @@ void main() {
       // Standort (J13), Tutorial-Schritt 4 (J10) und die Jagd außerhalb
       // jeder Stadt (J18).
       expect(supplementTextsFor(AppLanguage.de).keys.toSet(), {
+        // Trennlinie auf Anmeldung und Registrierung (P46, E-125).
+        'auth.divider.or',
         'ranking.points.one',
         'ranking.points.other',
         'ranking.failed',

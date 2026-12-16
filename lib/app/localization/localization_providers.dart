@@ -17,6 +17,15 @@ final languagePreferenceStoreProvider = Provider<LanguagePreferenceStore>(
   (ref) => InMemoryLanguagePreferenceStore(),
 );
 
+/// Die Sprache, mit der die App startet, solange niemand eine gewählt hat.
+///
+/// `bootstrap()` überschreibt sie mit der Gerätesprache, siehe
+/// [AppLanguage.forDevice]. Ohne Override gilt die Vorgabe aus der
+/// PWA-Konfiguration, damit Tests nicht von der Sprache des Rechners abhängen.
+final deviceLanguageProvider = Provider<AppLanguage>(
+  (ref) => AppLanguage.initial,
+);
+
 /// Aktive Sprache der Oberfläche.
 final appLanguageProvider = NotifierProvider<AppLanguageNotifier, AppLanguage>(
   AppLanguageNotifier.new,
@@ -30,7 +39,7 @@ class AppLanguageNotifier extends Notifier<AppLanguage> {
   @override
   AppLanguage build() {
     final store = ref.watch(languagePreferenceStoreProvider);
-    return store.readLanguage() ?? AppLanguage.initial;
+    return store.readLanguage() ?? ref.watch(deviceLanguageProvider);
   }
 
   /// Übernimmt [language] und speichert sie danach.

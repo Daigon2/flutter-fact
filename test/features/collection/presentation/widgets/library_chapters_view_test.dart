@@ -154,7 +154,7 @@ void main() {
 
     // Das offene Kapitel trägt seinen Namen und seine Seitenzahl.
     expect(find.text('Historisch'), findsOneWidget);
-    expect(find.text('1 Geschichten · S.1'), findsOneWidget);
+    expect(find.text('1 Geschichte · S. 1'), findsOneWidget);
     // Das verschlossene trägt „noch nicht entdeckt" statt „Architektur".
     expect(find.text('Architektur'), findsNothing);
     expect(find.text('noch nicht entdeckt'), findsOneWidget);
@@ -208,9 +208,9 @@ void main() {
       chapters: chaptersOf(<int>[3, 2, 4, 0, 0, 0], <int>[5, 5, 5, 0, 0, 0]),
     );
 
-    expect(find.text('3 Geschichten · S.1'), findsOneWidget);
-    expect(find.text('2 Geschichten · S.4'), findsOneWidget);
-    expect(find.text('4 Geschichten · S.6'), findsOneWidget);
+    expect(find.text('3 Geschichten · S. 1'), findsOneWidget);
+    expect(find.text('2 Geschichten · S. 4'), findsOneWidget);
+    expect(find.text('4 Geschichten · S. 6'), findsOneWidget);
   });
 
   testWidgets('ein Tipp auf ein offenes Kapitel meldet seinen Schlüssel', (

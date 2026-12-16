@@ -63,7 +63,24 @@ void main() {
     expect(find.text('MEIN REISEBUCH'), findsOneWidget);
     expect(find.text('7 Geschichten\naus deinen Städten'), findsOneWidget);
     expect(find.text('2 Städte'), findsOneWidget);
-    expect(find.text('1 Trophäen'), findsOneWidget);
+    expect(find.text('1 Trophäe'), findsOneWidget);
+  });
+
+  testWidgets('E-116: eine Stadt heißt Stadt und nicht Städte', (tester) async {
+    await pumpCard(tester, cityCount: 1);
+    expect(find.text('1 Stadt'), findsOneWidget);
+    expect(find.text('0 Trophäen'), findsOneWidget);
+  });
+
+  testWidgets('E-116: auf Englisch ebenso', (tester) async {
+    await pumpCard(
+      tester,
+      cityCount: 1,
+      trophiesEarned: 1,
+      language: AppLanguage.en,
+    );
+    expect(find.text('1 City'), findsOneWidget);
+    expect(find.text('1 Trophy'), findsOneWidget);
   });
 
   testWidgets('die Zahl zählt Fakten und nicht Einträge einer Menge', (

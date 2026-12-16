@@ -357,7 +357,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
               fontSize: 17,
             ),
           ),
-          const AuthDivider(),
+          AuthDivider(label: strings.text('auth.divider.or')),
           AuthOAuthRow(
             appleLabel: strings.text('auth.appleSoon'),
             googleLabel: strings.text('auth.googleSoon'),

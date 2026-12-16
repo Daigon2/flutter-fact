@@ -117,11 +117,11 @@ class LibraryShelfView extends ConsumerWidget {
         Expanded(child: Container(height: 1, color: colors.border)),
         const SizedBox(width: labelGap),
         Text(
-          // `{activeCities.length} {t('wallet.shelfVols')}`,
-          // `screen-wallet.jsx:925`. Gezählt werden die **Bände**, nicht die
+          // `window.tn('wallet.volsN', activeCities.length, lang)`,
+          // `screen-wallet.jsx:950`. Gezählt werden die **Bände**, nicht die
           // Leerplätze: eine Stadt ohne Fakten hat keinen Band, und die
           // Mindestzahl von zwei Reihen füllt nur die Optik.
-          '${volumes.length} ${strings.text('wallet.shelfVols')}',
+          strings.plural('wallet.volsN', volumes.length).toUpperCase(),
           style: FactTypography.heading.copyWith(
             fontWeight: FontWeight.w900,
             fontSize: 10,

@@ -130,6 +130,9 @@ class _HuntPauseViewState extends ConsumerState<HuntPauseView> {
     return DecoratedBox(
       decoration: BoxDecoration(color: colors.bg),
       child: Stack(
+        // Sonst ist der Stapel nur so hoch wie der Inhalt, und die Rückfrage
+        // verdunkelt den Rest nicht (E-122).
+        fit: StackFit.expand,
         children: <Widget>[
           SafeArea(
             child: SingleChildScrollView(

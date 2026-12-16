@@ -171,6 +171,22 @@ void main() {
     expect(find.byType(GpsStatusPill), findsNothing);
   });
 
+  testWidgets('die Pille rückt mit der Statusleiste nach unten (E-113)', (
+    tester,
+  ) async {
+    tester.view.padding = const FakeViewPadding(top: 150);
+    addTearDown(tester.view.reset);
+    await pumpLayer(tester, access: DeviceLocationAccess.denied);
+
+    // Das Chrome der Karte liegt in einer `SafeArea`, der Kompass endet also
+    // bei 50 + 148 + 44. Ohne denselben Abstand läge die Pille darauf.
+    final double safeTop = 150 / tester.view.devicePixelRatio;
+    expect(
+      tester.getTopLeft(find.byType(GpsStatusPill)).dy,
+      safeTop + GpsStatusPill.top,
+    );
+  });
+
   testWidgets('die Suche-Pille nimmt keinen Tipp an', (tester) async {
     await pumpLayer(tester, access: DeviceLocationAccess.granted);
 

@@ -59,6 +59,29 @@ void main() {
 
   final AppStrings strings = AppStrings.of(AppLanguage.de);
 
+  testWidgets('E-122: die Rückfrage verdunkelt den ganzen Bildschirm', (
+    WidgetTester tester,
+  ) async {
+    // Am Emulator gesehen (P46): unter der Tab-Leiste blieb ein heller
+    // Streifen, weil der Stapel nur so hoch war wie sein Inhalt.
+    tester.view
+      ..physicalSize = const Size(390, 1600)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await pumpPause(tester, run: _mixedRun());
+
+    await tester.tap(find.byKey(HuntPauseView.abortButtonKey));
+    await tester.pump();
+
+    final Finder dimmer = find.byWidgetPredicate(
+      (Widget w) =>
+          w is DecoratedBox &&
+          w.decoration is BoxDecoration &&
+          (w.decoration as BoxDecoration).color == const Color(0xA6000000),
+    );
+    expect(tester.getSize(dimmer), const Size(390, 1600));
+  });
+
   group('Unterzeile', () {
     final String difficulty =
         '${strings.text('challenge.difficulty')}: '

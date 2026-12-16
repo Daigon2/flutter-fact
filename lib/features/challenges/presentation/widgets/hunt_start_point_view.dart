@@ -202,68 +202,74 @@ class _HuntStartPointViewState extends ConsumerState<HuntStartPointView> {
       return _empty(strings, colors, isDark);
     }
 
-    return SingleChildScrollView(
-      child: SafeArea(
-        top: false,
-        child: Padding(
-          padding: HuntStartPointView.contentPadding,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: <Widget>[
-              // `fontSize: 11, fontWeight: 700, letterSpacing: 1.5`,
-              // `textTransform: 'uppercase'`, Farbe `var(--stamp)`, `:3054`.
-              Text(
-                strings
-                    .text(
-                      'challenge.hotspot.stepCounter',
-                      params: <String, String>{
-                        'step': '${HuntStartPointView.stepNumber}',
-                        'total': '${HuntStartPointView.totalSteps}',
-                      },
-                    )
-                    .toUpperCase(),
-                style: FactTypography.bodyText.copyWith(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 1.5,
-                  color: colors.red,
+    // Außen, nicht in der Liste: so läuft auch gescrollter Inhalt nicht
+    // hinter die Uhr (E-114).
+    return SafeArea(
+      bottom: false,
+      child: SingleChildScrollView(
+        child: SafeArea(
+          top: false,
+          child: Padding(
+            padding: HuntStartPointView.contentPadding,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                // `fontSize: 11, fontWeight: 700, letterSpacing: 1.5`,
+                // `textTransform: 'uppercase'`, Farbe `var(--stamp)`, `:3054`.
+                Text(
+                  strings
+                      .text(
+                        'challenge.hotspot.stepCounter',
+                        params: <String, String>{
+                          'step': '${HuntStartPointView.stepNumber}',
+                          'total': '${HuntStartPointView.totalSteps}',
+                        },
+                      )
+                      .toUpperCase(),
+                  style: FactTypography.bodyText.copyWith(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 1.5,
+                    color: colors.red,
+                  ),
                 ),
-              ),
-              // `marginBottom: 4` an der Kickerzeile, `:3054`.
-              const SizedBox(height: 4),
-              Text(
-                strings.text('challenge.hotspot.title'),
-                style: FactTypography.emphasis.copyWith(
-                  fontSize: 26,
-                  // `letter-spacing: -0.01em`, `:3057`. **Nicht**
-                  // [FactTypography.displayTracking], das rechnet mit -0.02em.
-                  letterSpacing: 26 * -0.01,
-                  color: colors.ink,
+                // `marginBottom: 4` an der Kickerzeile, `:3054`.
+                const SizedBox(height: 4),
+                Text(
+                  strings.text('challenge.hotspot.title'),
+                  style: FactTypography.emphasis.copyWith(
+                    fontSize: 26,
+                    // `letter-spacing: -0.01em`, `:3057`. **Nicht**
+                    // [FactTypography.displayTracking], das rechnet mit -0.02em.
+                    letterSpacing: 26 * -0.01,
+                    color: colors.ink,
+                  ),
                 ),
-              ),
-              // `margin: '0 0 6px'` an der Überschrift (`:3057`) trifft auf
-              // den oberen Standardrand des `<p>`, den `styles.css` nirgends
-              // zurücksetzt: `1em` bei `font-size: 13`, also 13. Ränder fallen
-              // zusammen, es gilt 13.
-              const SizedBox(height: 13),
-              Text(
-                strings.text('challenge.hotspot.subtitle'),
-                style: FactTypography.bodyText.copyWith(
-                  fontSize: 13,
-                  color: _inkSoft(isDark),
+                // `margin: '0 0 6px'` an der Überschrift (`:3057`) trifft auf
+                // den oberen Standardrand des `<p>`, den `styles.css` nirgends
+                // zurücksetzt: `1em` bei `font-size: 13`, also 13. Ränder fallen
+                // zusammen, es gilt 13.
+                const SizedBox(height: 13),
+                Text(
+                  strings.text('challenge.hotspot.subtitle'),
+                  style: FactTypography.bodyText.copyWith(
+                    fontSize: 13,
+                    color: _inkSoft(isDark),
+                  ),
                 ),
-              ),
-              // `marginBottom: 20` am Absatz, `:3058`.
-              const SizedBox(height: 20),
-              for (int i = 0; i < widget.options.length; i++) ...<Widget>[
-                if (i > 0) const SizedBox(height: HuntStartPointView.optionGap),
-                _option(i, strings, colors, isDark),
+                // `marginBottom: 20` am Absatz, `:3058`.
+                const SizedBox(height: 20),
+                for (int i = 0; i < widget.options.length; i++) ...<Widget>[
+                  if (i > 0)
+                    const SizedBox(height: HuntStartPointView.optionGap),
+                  _option(i, strings, colors, isDark),
+                ],
+                const SizedBox(height: HuntStartPointView.startButtonGap),
+                _startButton(strings, colors),
+                const SizedBox(height: HuntStartPointView.backButtonGap),
+                _backButton(strings, isDark),
               ],
-              const SizedBox(height: HuntStartPointView.startButtonGap),
-              _startButton(strings, colors),
-              const SizedBox(height: HuntStartPointView.backButtonGap),
-              _backButton(strings, isDark),
-            ],
+            ),
           ),
         ),
       ),
@@ -272,59 +278,66 @@ class _HuntStartPointViewState extends ConsumerState<HuntStartPointView> {
 
   /// `options.length === 0`, `:3043-3049`.
   Widget _empty(AppStrings strings, FactColors colors, bool isDark) {
-    return SingleChildScrollView(
-      child: SafeArea(
-        top: false,
-        child: Padding(
-          padding: HuntStartPointView.emptyPadding,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: <Widget>[
-              // Siehe [HuntStartPointView.emptyTitleTopGap]: der geerbte
-              // obere Rand des Absatzes kollabiert nicht mit dem
-              // Innenabstand des Elternelements.
-              const SizedBox(height: HuntStartPointView.emptyTitleTopGap),
-              if (widget.isLocating)
-                ..._locating(strings, colors, isDark)
-              else
-                Text(
-                  strings.text(widget.emptyTextKey),
-                  style: FactTypography.bodyText.copyWith(color: colors.ink),
-                ),
-              // Siehe [HuntStartPointView.emptyBackButtonGap]: der geerbte
-              // untere Rand des Absatzes und `marginTop: 12` am Knopf
-              // addieren sich, statt zu kollabieren.
-              const SizedBox(height: HuntStartPointView.emptyBackButtonGap),
-              Align(
-                alignment: Alignment.centerLeft,
-                child: GestureDetector(
-                  key: HuntStartPointView.backKey,
-                  behavior: HitTestBehavior.opaque,
-                  onTap: widget.onBack,
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      color: colors.red,
-                      // `borderRadius: 12`, `:3047`.
-                      borderRadius: const BorderRadius.all(Radius.circular(12)),
-                    ),
-                    child: Padding(
-                      // `padding: '10px 18px'`, `:3047`.
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 18,
-                        vertical: 10,
+    // Außen, nicht in der Liste: so läuft auch gescrollter Inhalt nicht
+    // hinter die Uhr (E-114).
+    return SafeArea(
+      bottom: false,
+      child: SingleChildScrollView(
+        child: SafeArea(
+          top: false,
+          child: Padding(
+            padding: HuntStartPointView.emptyPadding,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                // Siehe [HuntStartPointView.emptyTitleTopGap]: der geerbte
+                // obere Rand des Absatzes kollabiert nicht mit dem
+                // Innenabstand des Elternelements.
+                const SizedBox(height: HuntStartPointView.emptyTitleTopGap),
+                if (widget.isLocating)
+                  ..._locating(strings, colors, isDark)
+                else
+                  Text(
+                    strings.text(widget.emptyTextKey),
+                    style: FactTypography.bodyText.copyWith(color: colors.ink),
+                  ),
+                // Siehe [HuntStartPointView.emptyBackButtonGap]: der geerbte
+                // untere Rand des Absatzes und `marginTop: 12` am Knopf
+                // addieren sich, statt zu kollabieren.
+                const SizedBox(height: HuntStartPointView.emptyBackButtonGap),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: GestureDetector(
+                    key: HuntStartPointView.backKey,
+                    behavior: HitTestBehavior.opaque,
+                    onTap: widget.onBack,
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: colors.red,
+                        // `borderRadius: 12`, `:3047`.
+                        borderRadius: const BorderRadius.all(
+                          Radius.circular(12),
+                        ),
                       ),
-                      child: Text(
-                        strings.text('common.back'),
-                        style: FactTypography.bodyText.copyWith(
-                          color: const Color(0xFFFFFFFF),
+                      child: Padding(
+                        // `padding: '10px 18px'`, `:3047`.
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 18,
+                          vertical: 10,
+                        ),
+                        child: Text(
+                          strings.text('common.back'),
+                          style: FactTypography.bodyText.copyWith(
+                            color: const Color(0xFFFFFFFF),
+                          ),
                         ),
                       ),
                     ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:fact_app/app/localization/app_language.dart';
 import 'package:fact_app/app/localization/app_strings.dart';
 import 'package:fact_app/features/discovery/presentation/fact_categories.dart';
@@ -83,7 +85,7 @@ void main() {
   });
 
   group('KAT_MAP', () {
-    test('es sind genau 32 Einträge, wie in der Quelle', () {
+    test('32 Einträge aus der Quelle, dazu sieben aus der Datenbank', () {
       // **Ohne diese Zeile überlebt ein zusätzlicher, erfundener Eintrag.**
       // Die beiden Richtungsprüfungen unten decken fehlende Einträge
       // vollständig ab: jeder Text zeigt auf eine Kategorie, jede Kategorie ist
@@ -92,8 +94,30 @@ void main() {
       // ihn nicht.
       //
       // 32 ist nachgezählt in `screen-map.jsx:211-256` und nicht geschätzt.
-      expect(factCategoryAliases, hasLength(32));
+      // Die sieben sind die Anzeigenamen aus `app.category_texts`, die es in
+      // der PWA nicht gibt (E-112).
+      expect(factCategoryAliases, hasLength(32 + 7));
     });
+
+    test(
+      'jeder Kategoriename der Datenbank trifft seinen Schlüssel (E-112)',
+      () {
+        // Aus dem Seed gelesen und nicht abgetippt: kommt dort eine Kategorie
+        // oder ein Name dazu, wird dieser Test rot statt der Ballon.
+        final String seed = File('supabase/seed.sql').readAsStringSync();
+        final List<RegExpMatch> rows = RegExp(
+          r"\('([a-z]+)', '(?:de|en)', '([^']+)'\)",
+        ).allMatches(seed).toList();
+        expect(rows, hasLength(20));
+        for (final RegExpMatch row in rows) {
+          expect(
+            factCategoryKeyOrNull(row.group(2)!),
+            row.group(1),
+            reason: row.group(2),
+          );
+        }
+      },
+    );
 
     test('die deutschen Schreibweisen treffen ihre Kategorie', () {
       expect(factCategoryKeyOrNull('Historisch'), 'hist');

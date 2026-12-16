@@ -253,7 +253,8 @@ void main() {
         // Kopfzeile mit Titel, anders als bei der Anmeldung.
         'KONTO ERSTELLEN',
         // Hero.
-        '+50 XP BEIM ERSTEN LOGIN',
+        // E-126: hier stand „+50 XP beim ersten Login“, und niemand zahlte sie.
+        'KOSTENLOSES KONTO',
         'Leg los.',
         // `signup.heroBody` und `username.label` tragen seit P37 den
         // Oktober-Stand der PWA (`translations.jsx`).
@@ -316,7 +317,7 @@ void main() {
 
       for (final text in <String>[
         'CREATE ACCOUNT',
-        '+50 XP ON FIRST LOGIN',
+        'FREE ACCOUNT',
         'Get started.',
         'With an account your facts are on every device. Anything you collected as a guest comes along.',
         'e.g. cityfox_m',
@@ -332,14 +333,15 @@ void main() {
       expect(find.text('Leg los.'), findsNothing);
     });
 
-    testWidgets('die hartcodierten deutschen Texte bleiben auf Englisch '
-        'deutsch', (tester) async {
-      // Trenner und Vorschlagsliste haben in der Quelle keinen
-      // i18n-Schlüssel. Die Stärke-Beschriftung hat seit P37 einen und steht
+    testWidgets('Trenner und Passwortstärke sind auf Englisch englisch', (
+      tester,
+    ) async {
+      // Der Trenner hat in der Quelle keinen i18n-Schlüssel (E-125). Die Stärke-Beschriftung hat seit P37 einen und steht
       // deshalb unten auf Englisch (P40).
       await pumpSignup(tester, language: AppLanguage.en);
 
-      expect(find.text('ODER'), findsOneWidget);
+      expect(find.text('OR'), findsOneWidget);
+      expect(find.text('ODER'), findsNothing);
 
       await tester.enterText(authFieldInput(1), 'abcdefgA1!');
       await tester.pump();

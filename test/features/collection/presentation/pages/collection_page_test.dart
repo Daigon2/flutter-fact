@@ -208,7 +208,7 @@ void main() {
 
     expect(find.byType(LibraryBookSpine), findsOneWidget);
     expect(find.text('2 Geschichten\naus deinen Städten'), findsOneWidget);
-    expect(find.text('1 Städte'), findsOneWidget);
+    expect(find.text('1 Stadt'), findsOneWidget);
     expect(find.text('1/1'), findsOneWidget);
   });
 
@@ -320,7 +320,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('1/2'), findsOneWidget);
-    expect(find.text('1 Geschichten\naus deinen Städten'), findsOneWidget);
+    expect(find.text('1 Geschichte\naus deinen Städten'), findsOneWidget);
   });
 
   group('Der Weg zum Cover, Schritt 46', () {
