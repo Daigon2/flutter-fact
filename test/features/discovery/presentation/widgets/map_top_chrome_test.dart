@@ -664,6 +664,29 @@ void main() {
       expect(semantics.label.split('\n').first, 'My location');
     });
 
+    testWidgets('die Stadt-Pille sagt Stadt und Ziel des Tipps, einmal', (
+      tester,
+    ) async {
+      // `map.cityListAria`, `screen-map.jsx:5020-5032` (P42). Ohne
+      // `excludeSemantics` läse die Vorlesehilfe die Stadt zweimal.
+      await pumpChrome(tester, withCallbacks: true);
+
+      expect(
+        tester.getSemantics(find.byType(MapCityPill)),
+        matchesSemantics(
+          label:
+              '${tester.widget<MapCityPill>(find.byType(MapCityPill)).name}. '
+              'Tippen, um alle Städte mit FACT zu sehen',
+          isButton: true,
+          hasTapAction: true,
+        ),
+      );
+      expect(
+        tester.getSize(find.byType(MapCityPill)).height,
+        greaterThanOrEqualTo(44),
+      );
+    });
+
     testWidgets('der Kompass-Titel verspricht keinen langen Druck mehr', (
       tester,
     ) async {

@@ -35,7 +35,7 @@ void main() {
       }
     });
 
-    test('die Ergänzung trägt genau die fünfundsiebzig belegten Schlüssel', () {
+    test('die Ergänzung trägt genau die belegten Schlüssel', () {
       // Wächst diese Menge, gehört jeder neue Eintrag zu einem Text, den die
       // PWA sichtbar anzeigt, ohne ihn als Schlüssel zu führen. Alles andere
       // gehört in die Quelle. Die beiden Meta-Zeilen kamen am 28.08.2026 mit
@@ -112,7 +112,13 @@ void main() {
       // **P37, 15.12.2026:** `audio.dialog.volumeHint`, `fact.sourceMissing`,
       // `cat.kult` und `cat.dark` stehen jetzt in der PWA und kommen aus
       // der Quelle; ihre Einträge hier sind gelöscht.
+      //
+      // **P42, 16.12.2026:** die drei `map.cities.`-Schlüssel für das
+      // Städte-Blatt ohne Liste. Eigener Wortlaut (J19).
       expect(supplementTextsFor(AppLanguage.de).keys.toSet(), {
+        'map.cities.titleUnknown',
+        'map.cities.empty',
+        'map.cities.failed',
         'map.teaser.gpsTooInaccurate',
         'username.hintOnce',
         'fact.fileNumber',

@@ -40,6 +40,14 @@ import 'package:fact_app/app/localization/app_language.dart';
 const Map<AppLanguage, Map<String, String>>
 supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
   AppLanguage.de: <String, String>{
+    // Städte-Blatt (P42), wenn es keine Liste gibt. Die PWA hat ihre Städte im
+    // Programm und kennt diese Lagen nicht. Eigener Wortlaut, J19 in
+    // `docs/rebuild/fragen.md`.
+    'map.cities.titleUnknown': 'Unsere Städte',
+    'map.cities.empty':
+        'Noch ist keine Stadt freigeschaltet. Schau bald wieder vorbei.',
+    'map.cities.failed':
+        'Die Städte lassen sich gerade nicht laden. Prüf deine Verbindung.',
     // Karte zum Ballon, E2 vom 15.12.2026: gesammelt wird erst unter 50 m
     // und mit GPS-Genauigkeit bis 30 m (`collect_fact`). Die PWA sammelte
     // bei 150 m und hat für diese Lage keinen Text. Eigener Wortlaut nach
@@ -511,6 +519,10 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'wallet.chaptersTotal': '~{total} gesamt',
   },
   AppLanguage.en: <String, String>{
+    'map.cities.titleUnknown': 'Our cities',
+    'map.cities.empty': 'No city is live yet. Check back soon.',
+    'map.cities.failed':
+        "We can't load the cities right now. Check your connection.",
     // Siehe den deutschen Eintrag `map.teaser.gpsTooInaccurate`.
     'map.teaser.gpsTooInaccurate':
         'GPS not precise enough yet. Wait a moment or step into the open.',

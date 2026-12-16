@@ -138,3 +138,11 @@ final tourPendingProvider = Provider<bool>((ref) {
   // (`app.jsx:928-933`). Die Merkung dafür schreibt `OnboardingHost`.
   return ref.watch(collectedFactsProvider).isEmpty;
 });
+
+/// Ob ein angemeldetes Konto schon etwas gesammelt hat. Dann ist hier niemand
+/// neu, auch nicht auf einem neuen Gerät (`app.jsx:928-933`).
+final accountHasProgressProvider = Provider<bool>(
+  (ref) =>
+      ref.watch(collectedFactsAccountProvider) != null &&
+      ref.watch(collectedFactsProvider).isNotEmpty,
+);

@@ -99,19 +99,27 @@ class OnboardingHost extends ConsumerWidget {
     final bool due = ref.watch(tourDueProvider);
 
     // Ein Konto mit Fortschritt ist nie Neuling, auch nach Ab- und Anmelden
-    // auf diesem Gerät (`app.jsx:928-933`). `tourDueProvider` hält die Tour
-    // dann schon zurück; hier wird es gemerkt, damit ein späteres Abmelden
-    // mit leerer Gast-Sammlung die Tour nicht doch noch öffnet.
+    // auf diesem Gerät (`app.jsx:928-933`). Nur ein Konto: der erste Fund
+    // eines Gasts nähme ihm sonst die Einladung in der nächsten Stadt (P43).
+    ref.listen<bool>(accountHasProgressProvider, (bool? previous, bool next) {
+      if (next) {
+        reportDetached(
+          ref.read(tourNewcomerProvider.notifier).end(),
+          origin: 'app.onboarding.newcomer_end',
+        );
+      }
+    });
+
+    // Wer etwas gesammelt hat, braucht die Tour nicht mehr, auch als Gast.
+    // `tourDueProvider` hält sie dann schon zurück; hier wird es gemerkt,
+    // damit ein späteres Abmelden mit leerer Gast-Sammlung die Tour nicht doch
+    // noch öffnet.
     ref.listen<int>(
       collectedFactsProvider.select((List<FactId> facts) => facts.length),
       (int? previous, int next) {
         if (next == 0) {
           return;
         }
-        reportDetached(
-          ref.read(tourNewcomerProvider.notifier).end(),
-          origin: 'app.onboarding.newcomer_end',
-        );
         reportDetached(
           ref.read(tourShownProvider.notifier).markSeen(),
           origin: 'app.onboarding.tour_shown',

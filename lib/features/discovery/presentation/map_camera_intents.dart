@@ -545,3 +545,38 @@ MapCameraOneShot wayOverviewIntent({
     freesCamera: true,
   );
 }
+
+/// Zoom beim Flug in eine Stadt, `zoom: 14.5` (`screen-map.jsx:4712`): die
+/// Stadt als Ganzes, mit ihren Gruppen.
+const double cityFlightZoom = 14.5;
+
+/// Dauer des Flugs in eine Stadt, `duration: 1600`.
+const Duration cityFlightDuration = Duration(milliseconds: 1600);
+
+/// Zoom beim Flug zu einem Fakt (`screen-map.jsx:4193-4211`).
+const double factFlightZoom = 17;
+
+/// Dauer des Flugs zu einem Fakt.
+const Duration factFlightDuration = Duration(milliseconds: 1200);
+
+/// Der Flug in eine Stadt (P42).
+///
+/// `freesCamera` wie `setCamMode('free')` in der Quelle: ohne ihn holte die
+/// nächste Ortung die Kamera sofort aus der fremden Stadt zurück.
+MapCameraOneShot cityFlightIntent(MapPosition target) =>
+    _flightIntent(target, zoom: cityFlightZoom, duration: cityFlightDuration);
+
+/// Der Flug zu einem Fakt aus dem Stadt-Intro (P43).
+MapCameraOneShot factFlightIntent(MapPosition target) =>
+    _flightIntent(target, zoom: factFlightZoom, duration: factFlightDuration);
+
+MapCameraOneShot _flightIntent(
+  MapPosition target, {
+  required double zoom,
+  required Duration duration,
+}) => MapCameraOneShot(
+  change: MapCameraChange(center: target, zoom: zoom),
+  motion: MapCameraAnimated(duration),
+  origin: MapCameraIntentOrigin.discovery,
+  freesCamera: true,
+);

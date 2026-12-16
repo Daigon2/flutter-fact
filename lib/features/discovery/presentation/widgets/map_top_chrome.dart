@@ -198,11 +198,8 @@ class MapTopChrome extends ConsumerStatefulWidget {
   /// Wird beim Antippen eines Modus gerufen, auch wenn er schon aktiv ist.
   final ValueChanged<MapMode> onModeSelected;
 
-  /// Tipp auf die Stadt-Pille, in der Quelle `recenter` (`:3106`).
-  ///
-  /// `null` heißt: kein Zeiger, kein Tipp. Das ist der Zustand, den die Quelle
-  /// ohne GPS-Position ebenfalls zeigt (`cursor: userPos ? 'pointer' :
-  /// 'default'`, `:3112`).
+  /// Tipp auf die Stadt-Pille: öffnet das Städte-Blatt (P42,
+  /// `screen-map.jsx:5020-5032`), auch ohne Ortung. `null` heißt: kein Knopf.
   final VoidCallback? onCityTap;
 
   /// Kurzer Tipp auf den Kompass, in der Quelle Neuzentrieren (`:3175-3185`).
@@ -357,7 +354,10 @@ class _MapTopChromeState extends ConsumerState<MapTopChrome> {
                       palette: palette,
                       name: cityName,
                       onTap: onCityTap,
-                      tooltip: strings.text('map.myLocation'),
+                      tooltip: strings.text(
+                        'map.cityListAria',
+                        params: <String, String>{'city': cityName},
+                      ),
                     ),
                   ),
                 ),

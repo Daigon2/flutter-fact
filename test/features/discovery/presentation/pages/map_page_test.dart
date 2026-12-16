@@ -233,6 +233,7 @@ void main() {
     Widget? huntOverlay,
     BalloonImageBuilder? buildBalloonImages,
     UserMarkerBuilder? userMarker,
+    VoidCallback? onShowCities,
   }) {
     return tester.pumpWidget(
       UncontrolledProviderScope(
@@ -255,6 +256,7 @@ void main() {
                   mapSurface: mapSurfaceStandIn,
                   huntOverlay: huntOverlay,
                   userMarker: userMarker,
+                  onShowCities: onShowCities,
                   now: now,
                   buildBalloonImages:
                       buildBalloonImages ?? buildFactBalloonImages,
@@ -1004,11 +1006,28 @@ void main() {
   });
 
   group('Die drei Bedienelemente bewegen die Kamera', () {
-    testWidgets('die Stadt-Pille ist ohne Ortung nicht antippbar', (
+    testWidgets('die Stadt-Pille öffnet das Städte-Blatt, auch ohne Ortung', (
       tester,
     ) async {
-      // `cursor: userPos ? 'pointer' : 'default'` (`:3112`), und `recenter`
-      // kehrt ohne Position sofort zurück (`:2978-2979`).
+      // P42, `screen-map.jsx:5020-5032`. Bis dahin zentrierte der Tipp neu
+      // und war ohne Ortung tot.
+      var opened = 0;
+      await pumpPage(
+        tester,
+        container: newContainer(),
+        onShowCities: () => opened++,
+      );
+      await mapComesAlive(tester);
+      host.intents.clear();
+
+      await tester.tap(find.text('Unterwegs'));
+      await tester.pump();
+
+      expect(opened, 1);
+      expect(host.intents, isEmpty, reason: 'der Tipp bewegt die Karte nicht');
+    });
+
+    testWidgets('ohne Ziel ist die Stadt-Pille kein Knopf', (tester) async {
       await pumpPage(tester, container: newContainer());
       await mapComesAlive(tester);
 
@@ -1016,52 +1035,6 @@ void main() {
         tester.widget<MapTopChrome>(find.byType(MapTopChrome)).onCityTap,
         isNull,
       );
-
-      await emitFix(tester, fixAt());
-      host.intents.clear();
-
-      expect(
-        tester.widget<MapTopChrome>(find.byType(MapTopChrome)).onCityTap,
-        isNotNull,
-      );
-    });
-
-    testWidgets('die Stadt-Pille zentriert neu, ohne das Einrasten zu lösen', (
-      tester,
-    ) async {
-      await pumpPage(tester, container: newContainer());
-      await mapComesAlive(tester, zoom: 12);
-      await emitFix(tester, fixAt(latitude: 48.2, longitude: 11.7));
-      host.intents.clear();
-
-      await tester.tap(find.text('Unterwegs'));
-      await tester.pump();
-
-      final intent = host.intents.single;
-      expect(intent, isA<MapCameraOneShot>());
-      expect(
-        intent.change.center,
-        const MapPosition(latitude: 48.2, longitude: 11.7),
-      );
-      expect(intent.change.zoom, mapHomeZoom);
-      expect(releasesBearingLock(intent), isFalse);
-    });
-
-    testWidgets('die Stadt-Pille holt auch von weit drin auf den Heimatzoom', (
-      tester,
-    ) async {
-      // P26a: die PWA rechnet nicht mehr mit dem Live-Zoom (`max(zoom, 15)`),
-      // sondern fliegt immer auf MAP_HOME_ZOOM (`screen-map.jsx:4717-4734`).
-      // Von 18,5 aus muss es also hinausgehen, das alte `max` bliebe drin.
-      await pumpPage(tester, container: newContainer());
-      await mapComesAlive(tester, zoom: 18.5);
-      await emitFix(tester, fixAt());
-      host.intents.clear();
-
-      await tester.tap(find.text('Unterwegs'));
-      await tester.pump();
-
-      expect(host.intents.single.change.zoom, mapHomeZoom);
     });
 
     testWidgets('der kurze Druck auf den Kompass zentriert neu und löst das '

@@ -4,6 +4,11 @@
 //   dart run tool/generate_curated_data.dart
 //   dart run tool/generate_curated_data.dart --source "<Pfad zu 02_Frontend/app>"
 //   dart run tool/generate_curated_data.dart --check
+//   dart run tool/generate_curated_data.dart --only city-intros.jsx [--check]
+//
+// `--only` nimmt eine einzelne Quelldatei. Ändert die PWA die Form einer
+// anderen, ist der volle Lauf rot, und zwar zu Recht; die übrigen Quellen
+// bleiben damit trotzdem erzeugbar. Das Gate ist der Lauf **ohne** `--only`.
 //
 // `--check` schreibt nichts und endet mit Exit-Code 1, sobald eine erzeugte
 // Datei im Repository von der Quelle abweicht. Ohne Zugang zum Lese-Repository
@@ -22,11 +27,10 @@
 //   wallet-colors.jsx  155 Zeilen   Schritte 45, 46, 49
 //   hunt-routes.jsx    229 Zeilen   Tourplaner, und Schritt 34 hat sie deshalb
 //                                   ausgelassen
-//   city-intros.jsx    747 Zeilen   Stadt-Intros
+//   city-intros.jsx   1405 Zeilen   Stadt-Intros, P43
 //
-// Dieses Skript ist der Weg für alle. Heute steht **eine** Quelle in
-// [_curatedSources]; die zweite kostet einen Eintrag dort plus eine
-// Render-Funktion, keinen zweiten Aufruf im Gate-Block und kein zweites
+// Dieses Skript ist der Weg für alle. Eine neue Quelle kostet einen Eintrag
+// in [_curatedSources] plus eine Render-Funktion, keinen zweiten Aufruf im Gate-Block und kein zweites
 // Werkzeug. Das ist der Grund für die Registrierung: fünf Werkzeuge mit fünf
 // `--check`-Aufrufen vergisst nach dem dritten Mal jemand.
 //
@@ -143,11 +147,25 @@ const _curatedSources = <_CuratedSource>[
         'wallet_categories.g.dart',
     render: _renderWalletCategories,
   ),
+  _CuratedSource(
+    sourceFile: 'city-intros.jsx',
+    outputPath: 'lib/features/city/application/generated/city_intros.g.dart',
+    render: _renderCityIntros,
+  ),
 ];
 
 void main(List<String> args) {
   final options = _Options.parse(args);
   if (options == null) {
+    exit(2);
+  }
+
+  final sources = <_CuratedSource>[
+    for (final source in _curatedSources)
+      if (options.only == null || source.sourceFile == options.only) source,
+  ];
+  if (sources.isEmpty) {
+    stderr.writeln('--only kennt diese Quelle nicht: ${options.only}');
     exit(2);
   }
 
@@ -164,7 +182,7 @@ void main(List<String> args) {
 
   final report = _Report();
   final files = <String, String>{};
-  for (final source in _curatedSources) {
+  for (final source in sources) {
     final file = File(
       '${sourceDir.path}${Platform.pathSeparator}${source.sourceFile}',
     );
@@ -206,17 +224,28 @@ void main(List<String> args) {
 // ── Optionen ─────────────────────────────────────────────────────────────────
 
 class _Options {
-  const _Options({required this.sourceDir, required this.checkOnly});
+  const _Options({
+    required this.sourceDir,
+    required this.checkOnly,
+    required this.only,
+  });
 
   static _Options? parse(List<String> args) {
     var sourceDir =
         Platform.environment['FACT_PWA_APP_DIR'] ?? _defaultSourceDir;
     var checkOnly = false;
+    String? only;
 
     for (var i = 0; i < args.length; i++) {
       final arg = args[i];
       if (arg == '--check') {
         checkOnly = true;
+      } else if (arg == '--only') {
+        if (i + 1 >= args.length) {
+          stderr.writeln('--only erwartet den Namen einer Quelldatei.');
+          return null;
+        }
+        only = args[++i];
       } else if (arg == '--source') {
         if (i + 1 >= args.length) {
           stderr.writeln('--source erwartet einen Pfad.');
@@ -231,11 +260,14 @@ class _Options {
       }
     }
 
-    return _Options(sourceDir: sourceDir, checkOnly: checkOnly);
+    return _Options(sourceDir: sourceDir, checkOnly: checkOnly, only: only);
   }
 
   final String sourceDir;
   final bool checkOnly;
+
+  /// Nur diese Quelldatei, oder `null` für alle.
+  final String? only;
 }
 
 // ── Befunde ──────────────────────────────────────────────────────────────────
@@ -686,6 +718,137 @@ String _walletCityRecord(String key, Object? raw) {
       'colorDk: ${_dartString(colorDk)}, '
       'colorLt: ${_dartString(colorLt)}, '
       'accent: ${_dartString(accent)})';
+}
+
+// ── city-intros.jsx ──────────────────────────────────────────────────────────
+
+/// Baut `city_intros.g.dart` aus `window.CITY_INTROS`, P43.
+///
+/// Der Schlüssel ist der `slug` der Quelle, derselbe wie in `public.cities`.
+/// Der deutsche Name, unter dem die Quelle die Stadt führt, entfällt.
+///
+/// **Streng, wo die Quelle still zurückfällt.** Dort liest `titleEn || title`
+/// einen fehlenden englischen Text als deutschen. Hier bricht der Lauf ab, also
+/// kann ein englischer Nutzer keinen deutschen Absatz sehen. Ein Bild ohne
+/// Nachweis bricht ebenfalls ab.
+///
+/// Nicht übernommen: `emoji` (die Quelle zeigt es nicht), `width`, `height`,
+/// `license` (steht im Nachweis) und `meta`.
+String _renderCityIntros(String source, _Report report) {
+  final value = _JsLiteral.read(source, 'window.CITY_INTROS');
+  if (value is! Map<String, Object?> || value.isEmpty) {
+    _fail('city-intros.jsx: `window.CITY_INTROS` ist keine Abbildung.');
+  }
+
+  final rows = StringBuffer();
+  final slugs = <String>{};
+  var cards = 0;
+  var images = 0;
+  for (final entry in value.entries) {
+    final city = entry.value;
+    if (city is! Map<String, Object?>) {
+      _fail('city-intros.jsx: "${entry.key}" ist kein Objekt.');
+    }
+    final slug = _introText(city, 'slug', entry.key);
+    if (!slugs.add(slug)) {
+      _fail('city-intros.jsx: der Slug "$slug" kommt zweimal vor.');
+    }
+    final list = city['cards'];
+    if (list is! List<Object?> || list.isEmpty) {
+      _fail('city-intros.jsx: "$slug" hat keine Karten.');
+    }
+    rows.writeln(
+      '  ${_dartString(slug)}: CityIntro(slug: ${_dartString(slug)}, '
+      'cards: <CityIntroCard>[',
+    );
+    for (var i = 0; i < list.length; i++) {
+      final card = list[i];
+      final where = '$slug, Karte ${i + 1}';
+      if (card is! Map<String, Object?>) {
+        _fail('city-intros.jsx: $where ist kein Objekt.');
+      }
+      if ((card['isWelcome'] == true) != (i == 0)) {
+        _fail(
+          'city-intros.jsx: $where, genau die erste Karte muss die '
+          'Willkommenskarte sein.',
+        );
+      }
+      final image = _introImage(card['image'], where);
+      cards++;
+      if (image != null) {
+        images++;
+      }
+      final gradient = card['gradient'];
+      if (gradient is! List<Object?> || gradient.length != 2) {
+        _fail('city-intros.jsx: $where, "gradient" braucht zwei Farben.');
+      }
+      rows.writeln(
+        'CityIntroCard('
+        'title: ${_introPair(card, 'title', where)}, '
+        'body: ${_introPair(card, 'body', where)}, '
+        '${i == 0 ? '' : 'chapter: ${_introPair(card, 'chapter', where)}, '
+                  'number: ${_dartString(_introText(card, 'num', where))}, '}'
+        'gradientStart: ${_introColor(gradient[0], where)}, '
+        'gradientEnd: ${_introColor(gradient[1], where)}, '
+        '${image == null ? '' : 'image: $image, '}),',
+      );
+    }
+    rows.writeln('],),');
+  }
+
+  report.note(
+    'city-intros.jsx: ${slugs.length} Städte, $cards Karten, $images Bilder.',
+  );
+
+  return '''
+${_fileHeaderComment('city-intros.jsx')}
+import 'package:fact_app/features/city/domain/entities/city_intro.dart';
+
+/// Das Stadt-Intro je Slug.
+const Map<String, CityIntro> cityIntrosBySlug = <String, CityIntro>{
+$rows};
+''';
+}
+
+/// Ein Pflichttext aus [fields].
+String _introText(Map<String, Object?> fields, String key, String where) {
+  final value = fields[key];
+  if (value is! String || value.trim().isEmpty) {
+    _fail('city-intros.jsx: $where, "$key" fehlt oder ist leer.');
+  }
+  return value;
+}
+
+/// [key] auf Deutsch und `<key>En` auf Englisch, beide Pflicht.
+String _introPair(Map<String, Object?> card, String key, String where) =>
+    'CityIntroText('
+    'de: ${_dartString(_introText(card, key, where))}, '
+    'en: ${_dartString(_introText(card, '${key}En', where))})';
+
+String _introColor(Object? value, String where) {
+  if (value is! String || !RegExp(r'^#[0-9a-fA-F]{6}$').hasMatch(value)) {
+    _fail('city-intros.jsx: $where, "gradient" trägt keine Farbe: $value');
+  }
+  return '0xFF${value.substring(1).toUpperCase()}';
+}
+
+/// Das Bild der Karte als Dart-Ausdruck, oder `null` beim reinen Verlauf.
+String? _introImage(Object? value, String where) {
+  if (value == null) {
+    return null;
+  }
+  if (value is! Map<String, Object?>) {
+    _fail('city-intros.jsx: $where, "image" ist kein Objekt.');
+  }
+  if (value['source'] == 'gradient') {
+    return null;
+  }
+  final url = _introText(value, 'url', where);
+  if (Uri.tryParse(url)?.scheme != 'https') {
+    _fail('city-intros.jsx: $where, "url" ist keine https-Adresse.');
+  }
+  return 'CityIntroImage(url: ${_dartString(url)}, '
+      'credit: ${_dartString(_introText(value, 'credit', where))})';
 }
 
 // ── Gemeinsames ──────────────────────────────────────────────────────────────

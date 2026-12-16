@@ -43,6 +43,8 @@ library;
 import 'dart:async';
 
 import 'package:fact_app/app/account/account_sign_out.dart';
+import 'package:fact_app/app/city/city_flows.dart';
+import 'package:fact_app/app/city/city_intro_host.dart';
 import 'package:fact_app/app/onboarding/onboarding_host.dart';
 import 'package:fact_app/app/onboarding/onboarding_providers.dart';
 import 'package:fact_app/app/routing/fact_detail_composition.dart';
@@ -141,7 +143,14 @@ class AppShellRoute extends StatefulShellRouteData {
     GoRouterState state,
     StatefulNavigationShell navigationShell,
   ) {
-    return OnboardingHost(child: AppShell(navigationShell: navigationShell));
+    return OnboardingHost(
+      // P43: die Einladung zum Stadt-Intro liegt über der Karte und unter der
+      // Tour. Die Akte ist eine Unterroute von `/map` und zählt nicht.
+      child: CityIntroHost(
+        mapIsShown: state.uri.path == const MapRoute().location,
+        child: AppShell(navigationShell: navigationShell),
+      ),
+    );
   }
 
   /// Der Behälter der Zweige: Überblenden statt `IndexedStack` (P32).
@@ -250,6 +259,8 @@ class MapRoute extends GoRouteData with $MapRoute {
           // `progression`, die Blase `discovery`; Regel 8 lässt nur diesen
           // Adapter beide sehen.
           onShowLevelPath: () => unawaited(showLevelPathSheet(context)),
+          // P42: das Städte-Blatt an der Stadt-Pille, derselbe Grund.
+          onShowCities: () => unawaited(openCityOverview(context, ref)),
         );
       },
     );
