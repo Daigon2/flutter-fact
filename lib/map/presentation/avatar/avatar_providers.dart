@@ -18,12 +18,57 @@ library;
 
 import 'package:fact_app/map/presentation/avatar/avatar_motion.dart';
 import 'package:fact_app/map/presentation/avatar/avatar_view.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// Baut die Figur für [animation], mit [cheers] Jubeln bisher (P30).
-typedef AvatarFigureBuilder =
-    Widget Function(AvatarAnimation animation, int cheers);
+/// Was die Figur in einem Bildaufbau zeigen soll.
+///
+/// Ein Wertobjekt statt einer wachsenden Liste von Parametern: P30 brachte
+/// den Jubel, P31 Drehung und Aufnäher, und jeder davon hätte jeden Bauplan
+/// im Test gebrochen.
+@immutable
+final class AvatarFigure {
+  /// Erzeugt den Stand der Figur.
+  const AvatarFigure({
+    required this.animation,
+    this.cheers = 0,
+    this.yawDegrees = 0,
+    this.patchColors = const <int>[],
+  });
+
+  /// Was die Figur tut.
+  final AvatarAnimation animation;
+
+  /// Wie oft sie bisher jubeln sollte (P30).
+  final int cheers;
+
+  /// Wie weit sie gedreht ist, in ganzen Grad (P31b).
+  final int yawDegrees;
+
+  /// Die Farben der Stadt-Aufnäher, `0xRRGGBB` (P31).
+  final List<int> patchColors;
+
+  @override
+  bool operator ==(Object other) =>
+      other is AvatarFigure &&
+      other.animation == animation &&
+      other.cheers == cheers &&
+      other.yawDegrees == yawDegrees &&
+      listEquals(other.patchColors, patchColors);
+
+  @override
+  int get hashCode =>
+      Object.hash(animation, cheers, yawDegrees, Object.hashAll(patchColors));
+
+  @override
+  String toString() =>
+      'AvatarFigure(${animation.jsName}, cheers: $cheers, '
+      'yaw: $yawDegrees, patches: $patchColors)';
+}
+
+/// Baut die Figur für [figure].
+typedef AvatarFigureBuilder = Widget Function(AvatarFigure figure);
 
 /// Wer die Figur baut.
 ///
@@ -31,6 +76,10 @@ typedef AvatarFigureBuilder =
 final Provider<AvatarFigureBuilder> avatarFigureBuilderProvider =
     Provider<AvatarFigureBuilder>(
       (ref) =>
-          (AvatarAnimation animation, int cheers) =>
-              AvatarView(animation: animation, cheers: cheers),
+          (AvatarFigure figure) => AvatarView(
+            animation: figure.animation,
+            cheers: figure.cheers,
+            yawDegrees: figure.yawDegrees,
+            patchColors: figure.patchColors,
+          ),
     );

@@ -199,12 +199,15 @@ Stand in `lib/`, bevor es baut.
   Pins, kein Entfernungsschild, Lichtkegel für die Blickrichtung, Jubel
   beim Sammeln und Antippen, kein zweiter Sky-Fall beim Tabwechsel.
   Schritt 18. PWA: siehe Bestandsaufnahme, Zeile „Avatar auf der Karte“.
-- [ ] **P31 Spielfigur „Großkopf-Entdecker“.** Neues Modell aus
+- [x] **P31 Spielfigur „Großkopf-Entdecker“** (erledigt 16.12.2026,
+  Spezifikation `docs/rebuild/p31-figur.md`; am Gerät offen: Sitz im
+  Kasten, Kosten der Umrisslinie, Lesbarkeit der Aufnäher klein). Neues Modell aus
   `tourist-character.js`, Stadt-Aufnäher ab 10 Geschichten. Schritt 18.
   PWA: `8631979`.
-- [ ] **P31b Figur dreht sich in die Blickrichtung** (`setYaw`, PWA
-  `cd5b640`) und `wave` mit dem Fix aus `3c92372`. Nach P31, weil beides
-  am neuen Modell hängt.
+- [x] **P31b Figur dreht sich in die Blickrichtung** (erledigt 16.12.2026,
+  dieselbe Spezifikation; am Gerät offen: Drehrichtung gegen den Kegel)
+  (`setYaw`, PWA `cd5b640`) und `wave` mit dem Fix aus `3c92372`. Nach P31,
+  weil beides am neuen Modell hängt.
 - [ ] **P32 Tab-Leiste und Modi.** Tabs Karte, Reisebuch, Spielen, Profil;
   Glas-Leiste mit gleitender Linse; Überblenden; aktiver Tab erneut
   antippen führt zur Übersicht. Modus-Umschalter nach J6. Schritt 6.

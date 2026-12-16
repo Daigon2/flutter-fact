@@ -26,14 +26,18 @@
 ///
 /// ## Kein Wert kommt von außen
 ///
-/// Die Funktionen nehmen einen `enum` oder gar nichts, keine Zeichenkette.
+/// Die Funktionen nehmen einen `enum`, ganze Zahlen (Drehung und
+/// Aufnäher-Farben, seit P31) oder gar nichts, keine Zeichenkette.
 /// Damit kann nichts eingeschleust werden, und die Frage nach dem Maskieren
 /// stellt sich nicht: es gibt keinen Aufrufer, der einen freien Text übergeben
 /// könnte. Wer das ändert, muss hier maskieren, und dieser Satz ist der Grund,
 /// aus dem er es merkt.
 library;
 
+import 'dart:math' as math;
+
 import 'package:fact_app/map/presentation/avatar/avatar_motion.dart';
+import 'package:flutter/foundation.dart';
 
 /// Der Name der Schnittstelle, die `assets/avatar/index.html` anlegt.
 ///
@@ -62,6 +66,38 @@ String avatarSetGenderScript(AvatarGender gender) =>
 /// eine **geänderte** Animation schickt.
 const String avatarCheerScript =
     'window.$avatarBridgeName && $avatarBridgeName.cheer();';
+
+/// Dreht die Figur um [yawDegrees] ganze Grad (P31b), siehe
+/// `avatarFigureYawDegrees`.
+///
+/// Die Figur rechnet in Bogenmaß (`setYaw(v)`, `tourist-character.js`),
+/// umgerechnet wird hier, damit die Dart-Seite in ganzen Grad vergleichen
+/// kann. Fünf Nachkommastellen sind weit genauer als ein Grad
+/// (`π/180 ≈ 0.01745`) und halten die Zeichenkette kurz. Ein `int` kann
+/// nichts einschleusen.
+String avatarSetYawScript(int yawDegrees) =>
+    'window.$avatarBridgeName && '
+    '$avatarBridgeName.setYaw(${(yawDegrees * math.pi / 180).toStringAsFixed(5)});';
+
+/// Setzt die Stadt-Aufnäher auf dem Rucksack (P31), siehe
+/// `avatarPatchColorsOf`.
+///
+/// Die Farben gehen als Hexzahlen `0xRRGGBB` hinaus, also als JavaScript-
+/// Zahlenliterale und nicht als Zeichenketten: nichts davon kann etwas
+/// einschleusen. Was außerhalb von `0` bis `0xFFFFFF` liegt, fällt hier
+/// heraus, und `index.html` prüft dasselbe noch einmal; mehr als
+/// [avatarPatchSlots] schneidet die Seite ab.
+String avatarSetPatchesScript(List<int> colors) {
+  final String list = colors
+      .where((int color) => color >= 0 && color <= 0xFFFFFF)
+      .take(avatarPatchSlots)
+      .map((int color) => '0x${color.toRadixString(16).padLeft(6, '0')}')
+      .join(', ');
+  return 'window.$avatarBridgeName && $avatarBridgeName.setPatches([$list]);';
+}
+
+/// Wie viele Aufnäher-Plätze die Figur hat (`patchSlots`).
+const int avatarPatchSlots = 4;
 
 /// Fragt, ob die Szene steht.
 ///
@@ -123,14 +159,30 @@ const String avatarIsReadyScript =
 /// Der Jubel steht hinter der Animation: die Figur merkt sich eine neue
 /// Animation während des Jubels und spielt sie danach
 /// (`tourist-character.js`, `play`).
+///
+/// ## Drehung und Aufnäher (P31, P31b)
+///
+/// Beide sind Zustand wie die Animation und gehen nur bei Änderung hinaus:
+/// [yawDegrees] gegen [sentYawDegrees] in ganzen Grad, [patchColors] gegen
+/// [sentPatchColors] **nach Inhalt** und nicht nach Identität. Der Provider
+/// der Aufnäher baut bei jedem Sammeln eine neue Liste, und meist steht
+/// dieselbe Farbe darin; ein Vergleich über `!=` schickte sie trotzdem.
+///
+/// Beim ersten Abgleich gehen beide hinaus, auch leere Aufnäher und die
+/// Drehung 0: `index.html` merkt sich die Werte, und ein ausdrückliches
+/// „keine“ ist billiger als eine Annahme über den Anfangszustand der Seite.
 List<String> avatarScriptsToSend({
   required bool isReady,
   required AvatarAnimation animation,
   required AvatarGender gender,
   int cheers = 0,
+  int yawDegrees = 0,
+  List<int> patchColors = const <int>[],
   AvatarAnimation? sentAnimation,
   AvatarGender? sentGender,
   int? sentCheers,
+  int? sentYawDegrees,
+  List<int>? sentPatchColors,
 }) {
   if (!isReady) {
     return const <String>[];
@@ -138,6 +190,9 @@ List<String> avatarScriptsToSend({
   return <String>[
     if (gender != sentGender) avatarSetGenderScript(gender),
     if (animation != sentAnimation) avatarSetAnimationScript(animation),
+    if (yawDegrees != sentYawDegrees) avatarSetYawScript(yawDegrees),
+    if (sentPatchColors == null || !listEquals(patchColors, sentPatchColors))
+      avatarSetPatchesScript(patchColors),
     if (sentCheers != null && cheers > sentCheers) avatarCheerScript,
   ];
 }

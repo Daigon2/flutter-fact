@@ -73,7 +73,9 @@ void main() {
       );
     });
 
-    test('das erste Mal gehen beide hinaus, Fassung zuerst', () {
+    test('das erste Mal geht alles hinaus, Fassung zuerst', () {
+      // Seit P31 auch Drehung und Aufnäher, beide ausdrücklich: die Seite
+      // merkt sich die Werte, und „keine“ ist billiger als eine Annahme.
       expect(
         avatarScriptsToSend(
           isReady: true,
@@ -83,6 +85,8 @@ void main() {
         <String>[
           "window.FactAvatar && FactAvatar.setGender('male');",
           "window.FactAvatar && FactAvatar.setAnim('idle');",
+          'window.FactAvatar && FactAvatar.setYaw(0.00000);',
+          'window.FactAvatar && FactAvatar.setPatches([]);',
         ],
       );
     });
@@ -97,6 +101,8 @@ void main() {
           gender: AvatarGender.male,
           sentAnimation: AvatarAnimation.idle,
           sentGender: AvatarGender.male,
+          sentYawDegrees: 0,
+          sentPatchColors: const <int>[],
         ),
         <String>["window.FactAvatar && FactAvatar.setAnim('walk');"],
       );
@@ -110,6 +116,8 @@ void main() {
           gender: AvatarGender.female,
           sentAnimation: AvatarAnimation.walk,
           sentGender: AvatarGender.male,
+          sentYawDegrees: 0,
+          sentPatchColors: const <int>[],
         ),
         <String>["window.FactAvatar && FactAvatar.setGender('female');"],
       );
@@ -123,6 +131,8 @@ void main() {
           gender: AvatarGender.male,
           sentAnimation: AvatarAnimation.walk,
           sentGender: AvatarGender.male,
+          sentYawDegrees: 0,
+          sentPatchColors: const <int>[],
         ),
         isEmpty,
       );
@@ -138,6 +148,8 @@ void main() {
         gender: AvatarGender.female,
         sentAnimation: AvatarAnimation.idle,
         sentGender: AvatarGender.male,
+        sentYawDegrees: 0,
+        sentPatchColors: const <int>[],
       );
 
       expect(scripts, hasLength(2));
@@ -160,6 +172,8 @@ void main() {
           cheers: 3,
           sentAnimation: AvatarAnimation.idle,
           sentGender: AvatarGender.male,
+          sentYawDegrees: 0,
+          sentPatchColors: const <int>[],
           sentCheers: 1,
         ),
         <String>[avatarCheerScript],
@@ -178,6 +192,8 @@ void main() {
           cheers: 2,
           sentAnimation: AvatarAnimation.idle,
           sentGender: AvatarGender.male,
+          sentYawDegrees: 0,
+          sentPatchColors: const <int>[],
           sentCheers: 2,
         ),
         isEmpty,
@@ -219,12 +235,148 @@ void main() {
         cheers: 1,
         sentAnimation: AvatarAnimation.idle,
         sentGender: AvatarGender.male,
+        sentYawDegrees: 0,
+        sentPatchColors: const <int>[],
         sentCheers: 0,
       );
       expect(scripts, <String>[
         avatarSetAnimationScript(AvatarAnimation.walk),
         avatarCheerScript,
       ]);
+    });
+  });
+
+  group('Drehung (P31b)', () {
+    test('ganze Grad gehen als Bogenmaß hinaus, mit Wache', () {
+      expect(
+        avatarSetYawScript(90),
+        'window.FactAvatar && FactAvatar.setYaw(1.57080);',
+      );
+      expect(
+        avatarSetYawScript(-60),
+        'window.FactAvatar && FactAvatar.setYaw(-1.04720);',
+      );
+      expect(
+        avatarSetYawScript(180),
+        'window.FactAvatar && FactAvatar.setYaw(3.14159);',
+      );
+    });
+
+    test('eine geänderte Drehung schickt nur die Drehung', () {
+      expect(
+        avatarScriptsToSend(
+          isReady: true,
+          animation: AvatarAnimation.idle,
+          gender: AvatarGender.male,
+          yawDegrees: -61,
+          sentAnimation: AvatarAnimation.idle,
+          sentGender: AvatarGender.male,
+          sentYawDegrees: -60,
+          sentPatchColors: const <int>[],
+        ),
+        <String>[avatarSetYawScript(-61)],
+      );
+    });
+
+    test('dieselbe Drehung schickt nichts', () {
+      // Das ist die Totzone: der Kompass liefert bis zu 60 Werte je
+      // Sekunde, über den Kanal geht nur ein neuer ganzer Grad.
+      expect(
+        avatarScriptsToSend(
+          isReady: true,
+          animation: AvatarAnimation.idle,
+          gender: AvatarGender.male,
+          yawDegrees: -60,
+          sentAnimation: AvatarAnimation.idle,
+          sentGender: AvatarGender.male,
+          sentYawDegrees: -60,
+          sentPatchColors: const <int>[],
+        ),
+        isEmpty,
+      );
+    });
+
+    test('vor dem Laden geht keine Drehung hinaus', () {
+      expect(
+        avatarScriptsToSend(
+          isReady: false,
+          animation: AvatarAnimation.idle,
+          gender: AvatarGender.male,
+          yawDegrees: 45,
+        ),
+        isEmpty,
+      );
+    });
+  });
+
+  group('Aufnäher (P31)', () {
+    test('Farben gehen als Hexzahlen hinaus, nicht als Text', () {
+      expect(
+        avatarSetPatchesScript(const <int>[0x1E5FAD, 0x0000FF]),
+        'window.FactAvatar && FactAvatar.setPatches([0x1e5fad, 0x0000ff]);',
+      );
+    });
+
+    test('mehr als vier und Werte außerhalb von 24 Bit fallen heraus', () {
+      expect(
+        avatarSetPatchesScript(const <int>[-1, 1, 2, 0x1000000, 3, 4, 5]),
+        'window.FactAvatar && FactAvatar.setPatches('
+        '[0x000001, 0x000002, 0x000003, 0x000004]);',
+      );
+    });
+
+    test('dieselben Farben in einer neuen Liste schicken nichts', () {
+      // Der Provider baut bei jedem Sammeln eine neue Liste. Verglichen wird
+      // der Inhalt, nicht die Identität.
+      expect(
+        avatarScriptsToSend(
+          isReady: true,
+          animation: AvatarAnimation.idle,
+          gender: AvatarGender.male,
+          patchColors: <int>[0x1E5FAD],
+          sentAnimation: AvatarAnimation.idle,
+          sentGender: AvatarGender.male,
+          sentYawDegrees: 0,
+          sentPatchColors: <int>[0x1E5FAD],
+        ),
+        isEmpty,
+      );
+    });
+
+    test('ein neuer Aufnäher schickt die ganze Liste', () {
+      expect(
+        avatarScriptsToSend(
+          isReady: true,
+          animation: AvatarAnimation.idle,
+          gender: AvatarGender.male,
+          patchColors: const <int>[0x1E5FAD, 0xB03018],
+          sentAnimation: AvatarAnimation.idle,
+          sentGender: AvatarGender.male,
+          sentYawDegrees: 0,
+          sentPatchColors: const <int>[0x1E5FAD],
+        ),
+        <String>[
+          avatarSetPatchesScript(const <int>[0x1E5FAD, 0xB03018]),
+        ],
+      );
+    });
+
+    test('Jubel bleibt der letzte Aufruf', () {
+      final List<String> scripts = avatarScriptsToSend(
+        isReady: true,
+        animation: AvatarAnimation.idle,
+        gender: AvatarGender.male,
+        cheers: 1,
+        yawDegrees: 10,
+        patchColors: const <int>[0x1E5FAD],
+        sentAnimation: AvatarAnimation.idle,
+        sentGender: AvatarGender.male,
+        sentCheers: 0,
+        sentYawDegrees: 0,
+        sentPatchColors: const <int>[],
+      );
+      expect(scripts.last, avatarCheerScript);
+      expect(scripts, hasLength(3));
     });
   });
 
@@ -237,11 +389,57 @@ void main() {
       expect(html, contains('window.$avatarBridgeName = {'));
     });
 
-    test('sie hat die vier Funktionen, die Dart benutzt', () {
+    test('sie hat die sechs Funktionen, die Dart benutzt', () {
       expect(html, contains('setAnim: function'));
       expect(html, contains('setGender: function'));
       expect(html, contains('cheer: function'));
       expect(html, contains('isReady: function'));
+      expect(html, contains('setYaw: function'));
+      expect(html, contains('setPatches: function'));
+    });
+
+    test('Drehung und Aufnäher kommen in der Figur an (P31)', () {
+      // Ohne diese Stellen riefe `index.html` ins Leere, und niemand merkte
+      // es: `runJavaScript` meldet keinen Fehler des Skripts.
+      final String figure = File(
+        'assets/avatar/tourist-character.js',
+      ).readAsStringSync();
+      expect(html, contains('instanz.setYaw('));
+      expect(html, contains('instanz.setPatches('));
+      expect(
+        figure,
+        contains('setYaw(v) { opts.autoRotate = false; opts.yaw = v; },'),
+      );
+      expect(
+        figure,
+        contains('else if (opts.yaw != null) tourist.rotation.y = opts.yaw;'),
+      );
+      expect(figure, contains('function setPatches(colors)'));
+      expect(figure, contains('patchSlots'));
+    });
+
+    test('die Figur ist der Großkopf-Entdecker (P31)', () {
+      final String figure = File(
+        'assets/avatar/tourist-character.js',
+      ).readAsStringSync();
+      expect(
+        figure,
+        contains(
+          "const tourist = buildExplorer(THREE, opts.gender === 'female');",
+        ),
+      );
+      expect(figure, isNot(contains('function buildCharacter(')));
+      expect(figure, contains('hipsY: HY'));
+    });
+
+    test('wave hebt den rechten Arm nach außen (`3c92372`)', () {
+      // Vorher -2.0: der Arm drehte nach innen hinter den großen Kopf.
+      final String figure = File(
+        'assets/avatar/tourist-character.js',
+      ).readAsStringSync();
+      expect(figure, contains('armR.rotation.z =  2.2;'));
+      expect(figure, contains('armL.rotation.z = -0.08;'));
+      expect(figure, isNot(contains('armR.rotation.z = -2.0;')));
     });
 
     test('die Figur kennt die Animation, die der Jubel abspielt', () {
@@ -339,21 +537,28 @@ void main() {
       );
     });
 
-    test('tourist-character.js ist die der Quelle plus der Jubel aus P30', () {
+    test('tourist-character.js ist das Modell der Quelle plus P30 und P31', () {
       // Bis P30 war die Datei wörtlich die des eingefrorenen Ports, 29.916
       // Zeichen (nicht 29.962 Bytes: `readAsStringSync` liest UTF-8 und
       // `length` zählt **Zeichen**, die Datei trägt Mehrfachbyte-Zeichen).
       // P30 hat `cheer`, `CHEER_SECONDS` und das Vormerken in `play`
       // ergänzt, jede Stelle mit „FACT P30“ markiert; 32.500 Zeichen. P31
-      // ersetzt die Datei durch das neue Modell der PWA.
-      expect(normalizedLength('assets/avatar/tourist-character.js'), 32500);
+      // bringt den Großkopf-Entdecker der PWA (`8631979`), Drehung,
+      // Aufnäher und den Winke-Fix, jede Stelle mit „FACT P31“, und nimmt
+      // die alten, unerreichbaren Bauten heraus; 24.823 Zeichen.
+      expect(normalizedLength('assets/avatar/tourist-character.js'), 24823);
+      final String marked = File(
+        'assets/avatar/tourist-character.js',
+      ).readAsStringSync();
       expect(
-        File(
-              'assets/avatar/tourist-character.js',
-            ).readAsStringSync().split('FACT P30').length -
-            1,
+        marked.split('FACT P30').length - 1,
         4,
-        reason: 'Jede Änderung gegenüber der Quelle trägt die Marke.',
+        reason: 'Jede Änderung aus P30 trägt die Marke.',
+      );
+      expect(
+        marked.split('FACT P31').length - 1,
+        9,
+        reason: 'Jede Änderung aus P31 trägt die Marke.',
       );
       final String content = File(
         'assets/avatar/tourist-character.js',

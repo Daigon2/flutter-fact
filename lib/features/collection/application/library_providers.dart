@@ -4,6 +4,7 @@
 /// einzige DI-Mechanismus, ohne Codegenerierung).
 library;
 
+import 'package:fact_app/features/collection/application/avatar_patches.dart';
 import 'package:fact_app/features/collection/application/library_categories.dart';
 import 'package:fact_app/features/collection/application/library_reader.dart';
 import 'package:fact_app/features/collection/application/library_shelf.dart';
@@ -65,6 +66,22 @@ final libraryChaptersProvider =
         collected: collected,
       );
     });
+
+/// Die Farben der Stadt-Aufnäher auf dem Rucksack der Figur (P31), siehe
+/// [avatarPatchColorsOf].
+///
+/// Liest das Regal und rechnet nicht selbst: der Buchrücken und der Rucksack
+/// zählen damit dieselbe Zahl. Solange das Regal lädt oder scheitert, gibt es
+/// keine Aufnäher; die Figur steht dann mit leerem Rucksack da, und das ist
+/// richtig, weil nichts belegt ist.
+///
+/// Der Verbraucher ist die Figur auf der Karte, erreichbar nur über den
+/// Kompositions-Adapter in `app_routes.dart` (Regel 18 und 19).
+final Provider<List<int>> avatarPatchColorsProvider = Provider<List<int>>(
+  (ref) => avatarPatchColorsOf(
+    ref.watch(libraryShelfProvider).value ?? const <LibraryVolume>[],
+  ),
+);
 
 /// Wie viele Fakten insgesamt gesammelt sind.
 ///

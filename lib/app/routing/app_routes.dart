@@ -46,6 +46,7 @@ import 'package:fact_app/app/onboarding/onboarding_host.dart';
 import 'package:fact_app/app/shell/app_shell.dart';
 import 'package:fact_app/features/challenges/presentation/pages/challenges_page.dart';
 import 'package:fact_app/features/challenges/presentation/widgets/hunt_pill.dart';
+import 'package:fact_app/features/collection/application/library_providers.dart';
 import 'package:fact_app/features/collection/presentation/pages/collection_page.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/user_location_providers.dart';
 import 'package:fact_app/features/discovery/presentation/pages/map_page.dart';
@@ -166,6 +167,7 @@ class MapRoute extends GoRouteData with $MapRoute {
         final DevicePosition? fix = ref.watch(
           userLocationProvider.select((UserLocationState state) => state.fix),
         );
+        final List<int> patchColors = ref.watch(avatarPatchColorsProvider);
         return MapPage(
           // Kompositions-Adapter auf App-Ebene, Regel 10 der
           // `dependency-rules.md`, dasselbe Muster wie `onAudioGuidePressed`
@@ -195,6 +197,10 @@ class MapRoute extends GoRouteData with $MapRoute {
             cheers: cues.cheers,
             onTap: cues.onTap,
             tapLabel: cues.tapLabel,
+            // P31: die Stadt-Aufnäher rechnet `collection` aus dem Regal, die
+            // Figur bekommt nur die Farben. Dieselbe Kompositions-Regel wie
+            // bei der Position: `map/presentation/` sieht kein Feature.
+            patchColors: patchColors,
           ),
           // Derselbe Kompositions-Grund wie bei `mapSurface`, nur für Regel 8
           // statt Regel 18: `challenges/presentation` ist für `discovery`
