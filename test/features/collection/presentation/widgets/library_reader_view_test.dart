@@ -652,6 +652,24 @@ void main() {
         'Der Alte Peter. Der Turm wurde 1180 erwähnt.|de-DE',
       ]);
     });
+
+    testWidgets('ein deutscher Fakt in der englischen App: deutsche Stimme', (
+      tester,
+    ) async {
+      // P39, dieselbe Regel wie in der Akte (`spokenFactVersion`).
+      await pumpReader(
+        tester,
+        language: AppLanguage.en,
+        page: single(
+          factWith(id: 1, title: 'Der Alte Peter', body: 'Ein Turm.'),
+        ),
+      );
+
+      await tester.tap(find.byKey(LibraryReaderView.listenKey));
+      await tester.pump();
+
+      expect(speech.spoken, <String>['Der Alte Peter. Ein Turm.|de-DE']);
+    });
   });
 
   group('Papier', () {

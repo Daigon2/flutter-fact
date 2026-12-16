@@ -16,15 +16,15 @@ steht in den Dokumenten der Tabelle.
 
 ## Stand
 
-**Zuletzt aktualisiert:** 16.12.2026 früh, nach P38.
+**Zuletzt aktualisiert:** 16.12.2026, nach P39.
 
 - **35 von 50 Schritten** stehen auf `[x]`: 1 bis 22, 25 bis 27, 31, 33 bis 37,
   39 und 45 bis 47. Davon sind **20, 22 und 31 nur lokal fertig.**
 - **Sammeln, Münzen, Level und Sammlung kommen vom Server** (P07 bis P09b).
 - **E9: die PWA vom 25.10.2026 ist der Zielstand.** Ihre Oktober-Änderungen
   sind P26 bis P44; Kamera, Texte, Ballon-Tipp mit „Weg zeigen“, Hook,
-  Ankunftsregeln, Spielfigur, Tab-Leiste, Tutorial, Startbild, GPS-Zustände
-  und Akte (P26 bis P38) sind nachgezogen.
+  Ankunftsregeln, Spielfigur, Tab-Leiste, Tutorial, Startbild, GPS-Zustände,
+  Akte und Audio (P26 bis P39) sind nachgezogen.
 - **Die Datenbank ist Dairens Schema** (ADR-011): zwölf Migrationen in
   `supabase/migrations/`, per md5 wortgleich mit dem Live-Projekt
   `ulnhwlynoecztcykbqtj`. Daten in `app` und `private`, `public` nur Views und
@@ -36,8 +36,8 @@ steht in den Dokumenten der Tabelle.
 ## Als Nächstes
 
 Die Reihenfolge steht in `docs/rebuild/queue.md` und wird nur dort gepflegt.
-Das oberste offene Paket ist dran. Stand 16.12.2026 früh: als Nächstes
-P39 (Audio), dann P40. Offene Fragen: J9 bis J14 an Janek (J13 muss vor
+Das oberste offene Paket ist dran. Stand 16.12.2026 nach P39: als Nächstes
+P40 (Anmeldung und Profil). Offene Fragen: J9 bis J16 an Janek (J13 muss vor
 der Veröffentlichung entschieden sein), D3 und D4 an Dairen, Wortlaut in
 `docs/rebuild/fragen.md`. Am Gerät zu prüfen steht je Paket in der
 Warteschlange (Figur, Linie). Docker läuft;
@@ -92,6 +92,17 @@ Die letzten fünf Einträge, neueste zuerst. Wer einen neuen einträgt, streicht
 den ältesten; die vollständigen Einträge bis zum 04.09.2026 stehen im Archiv
 `docs/protocol/2026-08-bis-12.md`, neuere werden dort angehängt.
 
+### 16.12.2026, Vorlesen mit der richtigen Stimme (P39)
+
+Die Stimme folgt dem gesprochenen Text, nicht der App: ein deutscher Fakt
+wird auch in der englischen App deutsch gelesen. Die beste Gerätestimme
+wählt eine reine Funktion nach der Qualität, die das Gerät meldet.
+Verlassen der Akte und Hintergrund beenden den Vortrag. **Überraschend:**
+die Regel der PWA prüft nur den englischen Titel, ein halb übersetzter
+Fakt läuft dort weiter mit englischer Stimme auf Deutsch (E-88). Und
+`setLanguage` setzt auf iOS die gewählte Stimme zurück, die Reihenfolge
+der Aufrufe ist also Teil der Lösung.
+
 ### 16.12.2026 nachts, die Karte holt die PWA ein (P27b bis P31)
 
 „Weg zeigen“ mit Linie und Zielpin, Karte „Nächster Fakt“, Hook in der
@@ -126,14 +137,3 @@ wäre nach dem Anlegen des Kontos mit 42501 abgebrochen, und kein Test hat es
 gemerkt, weil alle gegen das alte PWA-Schema gebaut waren. Jetzt
 `set_username`. Zweitens: `public.wallet_balance` zeigt jedem Konto immer
 eine eigene Zeile (left join), auch ohne Buchung.
-
-### 15.12.2026, die Doku zeigt wieder auf das richtige Schema (P02)
-
-Diese Datei ist von 2405 auf unter 150 Zeilen geschrumpft, der alte Text liegt
-im Archiv. Neu: `docs/rebuild/steps.md` (eine Zeile je Schritt mit
-Server-Schnittstelle), ADR-011, die Entscheidungen E1 bis E8 in
-`docs/decisions/open-decisions.md`. ADR-010, die Dairen-Übergabe vom 03.09.
-und die alten Reparatur-Migrationen tragen ein Banner „historisch".
-**Überraschend:** die alte Übergabe meldete „35 von 50" und zählte dahinter
-nur 33 auf, 18 und 47 fehlten. Und `REBUILD_STATUS.md` nannte Schritt 19 im
-Text offen, zehn Zeilen über einem `[x]`. Beides berichtigt.

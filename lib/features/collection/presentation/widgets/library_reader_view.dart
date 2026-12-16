@@ -238,7 +238,7 @@ class LibraryReaderView extends ConsumerWidget {
         const Spacer(),
         _ListenButton(
           label: strings.text('wallet.listen'),
-          onTap: () => _speak(ref, language, content),
+          onTap: () => _speak(ref, language),
         ),
         const SizedBox(width: 8),
         Flexible(
@@ -461,15 +461,21 @@ class LibraryReaderView extends ConsumerWidget {
   ///
   /// Derselbe Weg wie in `fact_page.dart`, damit es eine Vorlesefassung gibt
   /// und nicht zwei: der Text kommt aus `spokenFactText`, also ohne die
-  /// Zitat-Hochziffern.
-  void _speak(WidgetRef ref, AppLanguage language, FactText content) {
+  /// Zitat-Hochziffern, und die Sprache aus `spokenFactVersion` (P39): die
+  /// Stimme folgt dem Text, ein deutscher Fakt wird deutsch gelesen.
+  void _speak(WidgetRef ref, AppLanguage language) {
+    final SpokenFactVersion version = spokenFactVersion(
+      page.fact,
+      languageCode: language.code,
+      fallbackLanguageCode: AppLanguage.fallback.code,
+    );
     reportDetached(
       ref
           .read(factSpeechProvider.notifier)
           .speak(
             factId: page.fact.id,
-            text: spokenFactText(content),
-            languageTag: speechLanguageTagFor(language.code),
+            text: spokenFactText(version.content),
+            languageTag: speechLanguageTagFor(version.languageCode),
           ),
       origin: 'collection.reader.speak',
     );

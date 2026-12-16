@@ -219,7 +219,7 @@ void main() {
       await Future<void>.delayed(factBeaconSpeechDelay);
       await pumpEventQueue();
 
-      expect(speech.languageTags, <String>['en-US']);
+      expect(speech.languageTags, <String>['en-GB']);
     });
 
     test('ein Fakt außerhalb der Reichweite löst nichts aus', () async {

@@ -5,8 +5,10 @@ import 'package:fact_app/app/localization/app_strings.dart';
 import 'package:fact_app/app/localization/language_preference_store.dart';
 import 'package:fact_app/app/localization/localization_providers.dart';
 import 'package:fact_app/app/theme/fact_theme.dart';
+import 'package:fact_app/core/lifecycle/app_foreground.dart';
 import 'package:fact_app/features/facts/application/collected_facts_providers.dart';
 import 'package:fact_app/features/facts/application/fact_providers.dart';
+import 'package:fact_app/features/facts/application/fact_speech_providers.dart';
 import 'package:fact_app/features/facts/domain/collected_facts_store.dart';
 import 'package:fact_app/features/facts/domain/entities/fact.dart';
 import 'package:fact_app/features/facts/domain/entities/fact_media.dart';
@@ -1393,14 +1395,19 @@ void main() {
       ]);
     });
 
-    testWidgets('auf Englisch geht das englische Kennzeichen mit', (
+    testWidgets('auf Englisch mit englischer Fassung: englisch, en-GB', (
       tester,
     ) async {
+      // `audio-player.jsx:18`, `58c6f05`: britisches Englisch.
       final RecordingSpeechService speech = RecordingSpeechService();
       addTearDown(speech.close);
       await pumpFact(
         tester,
-        fact: factFixture(title: 'Titel', body: null),
+        fact: factFixture(title: 'Titel', body: 'Text').copyWith(
+          translations: const <String, FactText>{
+            'en': FactText(title: 'Title', body: 'Text in English'),
+          },
+        ),
         language: AppLanguage.en,
         speech: speech,
       );
@@ -1408,7 +1415,107 @@ void main() {
       await tester.tap(find.byKey(FactPage.listenKey));
       await tester.pump();
 
-      expect(speech.spoken.single, endsWith('|en-US'));
+      expect(speech.spoken, <String>['Title. Text in English|en-GB']);
+    });
+
+    testWidgets('ein deutscher Fakt in der englischen App: deutsche Stimme', (
+      tester,
+    ) async {
+      // P39 und `68566b7`: sonst liest eine englische Stimme deutschen Text.
+      final RecordingSpeechService speech = RecordingSpeechService();
+      addTearDown(speech.close);
+      await pumpFact(
+        tester,
+        fact: factFixture(title: 'Die Glyptothek', body: 'Ein Museum'),
+        language: AppLanguage.en,
+        speech: speech,
+      );
+
+      await tester.tap(find.byKey(FactPage.listenKey));
+      await tester.pump();
+
+      expect(speech.spoken, <String>['Die Glyptothek. Ein Museum|de-DE']);
+    });
+
+    testWidgets('nur ein englischer Titel macht keinen englischen Vortrag', (
+      tester,
+    ) async {
+      // Die Quelle prüft nur den Titel und liest dann deutschen Text mit
+      // englischer Stimme (E-88).
+      final RecordingSpeechService speech = RecordingSpeechService();
+      addTearDown(speech.close);
+      await pumpFact(
+        tester,
+        fact: factFixture(title: 'Die Glyptothek', body: 'Ein Museum').copyWith(
+          translations: const <String, FactText>{
+            'en': FactText(title: 'The Glyptothek'),
+          },
+        ),
+        language: AppLanguage.en,
+        speech: speech,
+      );
+
+      await tester.tap(find.byKey(FactPage.listenKey));
+      await tester.pump();
+
+      expect(speech.spoken, <String>['Die Glyptothek. Ein Museum|de-DE']);
+    });
+
+    testWidgets('der deutsche Anreißer endet mit dem deutschen Hinweis', (
+      tester,
+    ) async {
+      // `t('audio.teaserRest', lang)` mit `lang = currentLang`, also
+      // Deutsch, `audio-player.jsx:63`. Ein englischer Satz am Ende eines
+      // deutschen Vortrags spräche die deutsche Stimme.
+      final RecordingSpeechService speech = RecordingSpeechService();
+      addTearDown(speech.close);
+      await pumpFact(
+        tester,
+        fact: factFixture(
+          title: 'Titel',
+          body: 'Erster Absatz',
+          bodyExtra: 'Der geheime zweite Absatz mit genug Text darin.',
+        ),
+        language: AppLanguage.en,
+        collected: false,
+        gate: FactCollectGate.tooFar,
+        speech: speech,
+      );
+
+      await tester.tap(find.byKey(FactPage.listenKey));
+      await tester.pump();
+
+      final String rest = stringsOf(AppLanguage.de).text('audio.teaserRest');
+      expect(speech.spoken, <String>['Titel. Erster Absatz. $rest|de-DE']);
+    });
+
+    testWidgets('der englische Anreißer endet mit dem englischen Hinweis', (
+      tester,
+    ) async {
+      final RecordingSpeechService speech = RecordingSpeechService();
+      addTearDown(speech.close);
+      await pumpFact(
+        tester,
+        fact: factFixture(title: 'Titel', body: 'Erster Absatz').copyWith(
+          translations: const <String, FactText>{
+            'en': FactText(
+              title: 'Title',
+              body: 'First paragraph',
+              bodyExtra: 'The secret second paragraph with enough text.',
+            ),
+          },
+        ),
+        language: AppLanguage.en,
+        collected: false,
+        gate: FactCollectGate.tooFar,
+        speech: speech,
+      );
+
+      await tester.tap(find.byKey(FactPage.listenKey));
+      await tester.pump();
+
+      final String rest = stringsOf(AppLanguage.en).text('audio.teaserRest');
+      expect(speech.spoken, <String>['Title. First paragraph. $rest|en-GB']);
     });
 
     testWidgets('während des Vortrags zeigt er die Pause', (tester) async {
@@ -1491,6 +1598,132 @@ void main() {
       await tester.pump();
 
       expect(speech.spoken, hasLength(2));
+      expect(speech.commands, isEmpty);
+    });
+  });
+
+  group('Vorlesen endet mit der Akte (P39)', () {
+    testWidgets('das Verlassen der Akte beendet den eigenen Vortrag', (
+      tester,
+    ) async {
+      // Die Quelle lässt ihn weiterlaufen, weil ihr Mini-Player ein ✕ hat
+      // (`mini-player.jsx:67`). Der Platz dafür ist hier leer.
+      final RecordingSpeechService speech = RecordingSpeechService();
+      addTearDown(speech.close);
+      final GoRouter router = await pumpFact(
+        tester,
+        fact: factFixture(),
+        speech: speech,
+      );
+      await tester.tap(find.byKey(FactPage.listenKey));
+      await tester.pump();
+
+      router.go('/map');
+      await tester.pumpAndSettle();
+
+      expect(find.text('KARTE'), findsOneWidget);
+      expect(speech.commands, <String>['stop']);
+    });
+
+    testWidgets('auch einen angehaltenen', (tester) async {
+      final RecordingSpeechService speech = RecordingSpeechService();
+      addTearDown(speech.close);
+      final GoRouter router = await pumpFact(
+        tester,
+        fact: factFixture(),
+        speech: speech,
+      );
+      await tester.tap(find.byKey(FactPage.listenKey));
+      await tester.pump();
+      await tester.tap(find.byKey(FactPage.listenKey));
+      speech.emit(SpeechState.paused);
+      await tester.pump();
+
+      router.go('/map');
+      await tester.pumpAndSettle();
+
+      expect(speech.commands, <String>['pause', 'stop']);
+    });
+
+    testWidgets('ohne Vortrag beendet das Verlassen nichts', (tester) async {
+      final RecordingSpeechService speech = RecordingSpeechService();
+      addTearDown(speech.close);
+      final GoRouter router = await pumpFact(
+        tester,
+        fact: factFixture(),
+        speech: speech,
+      );
+
+      router.go('/map');
+      await tester.pumpAndSettle();
+
+      expect(speech.commands, isEmpty);
+    });
+
+    testWidgets('der Vortrag eines anderen Fakts läuft weiter', (tester) async {
+      final RecordingSpeechService speech = RecordingSpeechService();
+      addTearDown(speech.close);
+      final GoRouter router = await pumpFact(
+        tester,
+        fact: factFixture(),
+        speech: speech,
+      );
+      final ProviderContainer container = ProviderScope.containerOf(
+        tester.element(find.byType(FactPage)),
+      );
+      await container
+          .read(factSpeechProvider.notifier)
+          .speak(
+            factId: const FactId(99),
+            text: 'Ein anderer Fakt',
+            languageTag: 'de-DE',
+          );
+
+      router.go('/map');
+      await tester.pumpAndSettle();
+
+      expect(speech.commands, isEmpty);
+      expect(container.read(factSpeechProvider).factId, const FactId(99));
+    });
+
+    testWidgets('im Hintergrund endet der Vortrag', (tester) async {
+      final RecordingSpeechService speech = RecordingSpeechService();
+      addTearDown(speech.close);
+      await pumpFact(tester, fact: factFixture(), speech: speech);
+      await tester.tap(find.byKey(FactPage.listenKey));
+      await tester.pump();
+      final ProviderContainer container = ProviderScope.containerOf(
+        tester.element(find.byType(FactPage)),
+      );
+
+      container
+          .read(appForegroundProvider.notifier)
+          .apply(AppLifecycleState.hidden);
+      await tester.pump();
+
+      expect(speech.commands, <String>['stop']);
+      expect(
+        find.text(stringsOf().text('audio.listen')),
+        findsOneWidget,
+        reason: 'der Knopf steht wieder auf Abspielen',
+      );
+    });
+
+    testWidgets('eine heruntergezogene Mitteilungsleiste beendet nichts', (
+      tester,
+    ) async {
+      // `inactive` zählt als Vordergrund (`isForegroundLifecycle`).
+      final RecordingSpeechService speech = RecordingSpeechService();
+      addTearDown(speech.close);
+      await pumpFact(tester, fact: factFixture(), speech: speech);
+      await tester.tap(find.byKey(FactPage.listenKey));
+      await tester.pump();
+
+      ProviderScope.containerOf(
+        tester.element(find.byType(FactPage)),
+      ).read(appForegroundProvider.notifier).apply(AppLifecycleState.inactive);
+      await tester.pump();
+
       expect(speech.commands, isEmpty);
     });
   });

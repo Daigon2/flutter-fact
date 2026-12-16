@@ -31,8 +31,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Das BCP-47-Kennzeichen für [languageCode].
 ///
-/// Gemessen in der Quelle: `lang === 'en' ? 'en-US' : 'de-DE'`
-/// (`audio-player.jsx:262`). **Der Rückfall ist Deutsch**, wie dort, und das
+/// Gemessen in der Quelle: `lang === 'en' ? 'en-GB' : 'de-DE'`
+/// (`audio-player.jsx:17-18`, seit `58c6f05`; vorher `en-US`), mit dem
+/// Kommentar „EN = britisches Englisch (Europa-Touristen)“. P39.
+///
+/// **Der Rückfall ist Deutsch**, wie dort, und das
 /// ist kein Zufall: `AppLanguage.fallback` ist ebenfalls Deutsch, und eine
 /// Sprachausgabe, die für eine unbekannte Sprache schweigt, wäre schlechter
 /// als eine, die deutsch vorliest.
@@ -43,7 +46,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// `lib/services/speech/`, weil sie eine Entscheidung dieser App ist und
 /// keine der Sprachausgabe.
 String speechLanguageTagFor(String languageCode) =>
-    languageCode == 'en' ? 'en-US' : 'de-DE';
+    languageCode == 'en' ? 'en-GB' : 'de-DE';
 
 /// Welcher Fakt vorgelesen wird, und wie weit.
 final class FactSpeechStatus {
@@ -140,6 +143,31 @@ class FactSpeechNotifier extends Notifier<FactSpeechStatus> {
   Future<void> stop() async {
     state = const FactSpeechStatus();
     await ref.read(speechServiceProvider).stop();
+  }
+
+  /// Beendet den Vortrag, **wenn er zu [factId] gehört** (P39).
+  ///
+  /// Für das Verlassen der Akte. Die Quelle beendet dort nichts, weil ihr
+  /// Mini-Player ein ✕ hat (`mini-player.jsx:67`); der Platz dafür ist hier
+  /// leer (`MiniPlayerSlot`), und ohne Beenden liefe der Vortrag ohne jeden
+  /// Knopf weiter.
+  ///
+  /// **Nur der eigene Fakt**, das Gegenstück zu `stopIfOther` der Quelle
+  /// (`audio-player.jsx:290-293`): öffnet die App gleich den nächsten Fakt,
+  /// ist dessen Vortrag schon gestartet, wenn die alte Seite entsorgt wird.
+  /// Ohne die Prüfung würgte ihr Abschied den neuen ab.
+  ///
+  /// Ohne laufenden oder angehaltenen Vortrag passiert nichts, und nach dem
+  /// Entsorgen auch nicht: die Akte ruft das aus ihrem `dispose`, und beim
+  /// Abbau der App ist der Container dann schon fort.
+  Future<void> stopFor(FactId factId) async {
+    if (!ref.mounted) {
+      return;
+    }
+    if (state.factId != factId || state.state == SpeechState.idle) {
+      return;
+    }
+    await stop();
   }
 
   /// Nimmt eine Zustandsmeldung des Dienstes an.

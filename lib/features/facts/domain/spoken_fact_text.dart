@@ -9,8 +9,63 @@
 /// einem Wertobjekt, also gehört es in die Domäne.
 library;
 
+import 'package:fact_app/features/facts/domain/entities/fact.dart';
 import 'package:fact_app/features/facts/domain/fact_prose.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_text.dart';
+
+/// Welche Sprachfassung eines Fakts vorgelesen wird, und in welcher Sprache
+/// (P39).
+final class SpokenFactVersion {
+  /// Erzeugt eine Fassung.
+  const SpokenFactVersion({required this.languageCode, required this.content});
+
+  /// Die Sprache, in der **der Text** vorliegt. Nach ihr richtet sich die
+  /// Stimme und der Hinweis „Den Rest hörst du vor Ort.“, nicht nach der
+  /// App-Sprache.
+  final String languageCode;
+
+  /// Die Textfelder dieser Sprache.
+  final FactText content;
+}
+
+/// Die Fassung, die für [languageCode] vorgelesen wird.
+///
+/// ## Die Regel: die Stimme folgt dem Text
+///
+/// * [languageCode] ist die Grundsprache [fallbackLanguageCode]: die Fassung
+///   der Grundsprache, dieselbe, die der Bildschirm zeigt.
+/// * Sonst die Übersetzung, **wenn sie Titel und ersten Absatz hat**. Dann
+///   nur ihre eigenen Felder; ein Absatz, den es nur in der Grundsprache
+///   gibt, fällt aus dem Vortrag (J16).
+/// * Sonst die ganze Fassung der Grundsprache.
+///
+/// ## Was die Quelle tut, und warum es hier anders ist
+///
+/// `68566b7` (`audio-player.jsx:184`) stellt bei englischer App auf Deutsch
+/// um, wenn `_i18n.en.titel` fehlt. Geprüft wird nur der Titel, und die
+/// Textfelder holt `factField` je Feld mit deutschem Rückfall
+/// (`storage.jsx:326-329`). Ein Fakt mit englischem Titel und deutschem Text
+/// wird deshalb mit englischer Stimme deutsch gelesen, also genau das, was
+/// der Commit beheben wollte (E-88). Außerdem fragt die Quelle fest nach
+/// `'en'`; diese Regel gilt für jede Sprache außer der Grundsprache.
+SpokenFactVersion spokenFactVersion(
+  Fact fact, {
+  required String languageCode,
+  required String fallbackLanguageCode,
+}) {
+  if (languageCode != fallbackLanguageCode) {
+    final FactText? own = fact.translations[languageCode];
+    if (own != null &&
+        factTextWithoutReferences(own.title).isNotEmpty &&
+        factTextWithoutReferences(own.body).isNotEmpty) {
+      return SpokenFactVersion(languageCode: languageCode, content: own);
+    }
+  }
+  return SpokenFactVersion(
+    languageCode: fallbackLanguageCode,
+    content: fact.contentFor(fallbackLanguageCode),
+  );
+}
 
 /// Wie die Textteile im Vortrag getrennt werden, `parts.join('. ')` in
 /// `02_Frontend/app/audio-player.jsx:69`.

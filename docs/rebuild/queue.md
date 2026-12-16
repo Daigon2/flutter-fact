@@ -267,7 +267,13 @@ Stand in `lib/`, bevor es baut.
   zeigen den ersten Absatz, Bild der Geschichte, Vorlesen-Knopf. Teilen
   per Link erst mit App-Links (eigene Frage, wenn es so weit ist).
   Schritte 21, 23.
-- [ ] **P39 Audio.** Vorlesen in der App-Sprache, deutscher Fakt mit
+- [x] **P39 Audio** (erledigt 16.12.2026, Spezifikation
+  `docs/rebuild/p39-audio.md`; Stimme folgt dem gesprochenen Text, beste
+  Gerätestimme nach Qualität des Geräts, `en-GB`, Ende beim Verlassen der
+  Akte und im Hintergrund, kein Schlüssel im Client nachgeprüft, Befund
+  E-88, Fragen J15 und J16; am Gerät offen: gewählte Stimme auf iPhone und
+  Pixel, Ende beim Sperren; der Lesemodus beendet beim Verlassen noch
+  nicht). Vorlesen in der App-Sprache, deutscher Fakt mit
   deutscher Stimme, beste Gerätestimme. Kein Schlüssel im Client.
   Schritte 25, 26.
 - [ ] **P40 Anmeldung und Profil.** Verständliche Fehler mit Timeout,

@@ -6,6 +6,7 @@ import 'package:fact_app/app/localization/app_strings.dart';
 import 'package:fact_app/app/localization/localization_providers.dart';
 import 'package:fact_app/app/theme/fact_typography.dart';
 import 'package:fact_app/core/async/detached_work.dart';
+import 'package:fact_app/core/lifecycle/app_foreground.dart';
 import 'package:fact_app/core/widgets/css_gradient_geometry.dart';
 import 'package:fact_app/core/widgets/primary_button.dart';
 import 'package:fact_app/features/facts/application/collected_facts_providers.dart';
@@ -298,9 +299,26 @@ class _FactPageState extends ConsumerState<FactPage> {
   /// überlebt hat.
   ProviderSubscription<AsyncValue<Fact?>>? _factSubscription;
 
+  /// Der Besitzer des Vortrags, beim Aufbau gemerkt (P39).
+  ///
+  /// **Gemerkt und nicht in `dispose` gelesen:** Riverpod erlaubt `ref` im
+  /// `dispose` eines Widgets nicht mehr (`flutter_riverpod 3.4.2`,
+  /// `consumer.dart:469-477`), und genau dort wird er gebraucht.
+  late final FactSpeechNotifier _speech;
+
   @override
   void initState() {
     super.initState();
+    _speech = ref.read(factSpeechProvider.notifier);
+    // **Im Hintergrund endet der Vortrag** (P39). `inactive` zählt als
+    // Vordergrund (`isForegroundLifecycle`): eine heruntergezogene
+    // Mitteilungsleiste soll nicht mitten im Satz abbrechen. Ob ein Vortrag
+    // bei gesperrtem Bildschirm weiterlaufen soll, ist J15.
+    ref.listenManual(appForegroundProvider, (bool? previous, bool next) {
+      if (!next) {
+        reportDetached(_speech.stop(), origin: 'facts.speech.background');
+      }
+    });
     // **`listenManual` mit `fireImmediately` und nicht `ref.listen` im
     // `build`**, dieselbe Begründung wie in `map_page.dart` und
     // `fact_collect_overlay.dart`: `ref.listen` kennt den Schalter in
@@ -337,6 +355,19 @@ class _FactPageState extends ConsumerState<FactPage> {
   void dispose() {
     _factSubscription?.close();
     _factSubscription = null;
+    // **Wer die Akte verlässt, beendet ihren Vortrag** (P39), aber nur ihren
+    // eigenen (`stopFor`). Die Quelle lässt ihn weiterlaufen, weil ihr
+    // Mini-Player ein ✕ hat; der Platz dafür ist hier leer.
+    //
+    // **In einer Mikroaufgabe und nicht sofort:** `dispose` läuft im Abbau
+    // des Baums, und Riverpod verbietet, dort einen Provider zu ändern
+    // (`provider_scope.dart:370-385` nennt `dispose` ausdrücklich).
+    final FactSpeechNotifier speech = _speech;
+    final FactId factId = widget.factId;
+    reportDetached(
+      Future<void>.microtask(() => speech.stopFor(factId)),
+      origin: 'facts.speech.leave',
+    );
     super.dispose();
   }
 
@@ -425,16 +456,23 @@ class _FactPageState extends ConsumerState<FactPage> {
   ///
   /// Fern nur Titel und erster Absatz ([spokenFactTeaser], G15), derselbe
   /// Schnitt wie auf dem Bildschirm.
+  ///
+  /// **Die Stimme folgt dem Text, nicht der App** (P39, [spokenFactVersion]):
+  /// ein Fakt ohne Übersetzung wird in einer englischen App deutsch und mit
+  /// deutscher Stimme gelesen, samt deutschem „Den Rest hörst du vor Ort.“.
   void _speak(Fact fact, AppLanguage language) {
-    final FactText content = fact.contentFor(
-      language.code,
+    final SpokenFactVersion version = spokenFactVersion(
+      fact,
+      languageCode: language.code,
       fallbackLanguageCode: AppLanguage.fallback.code,
     );
+    final AppLanguage spokenLanguage =
+        AppLanguage.fromCode(version.languageCode) ?? AppLanguage.fallback;
     final String text = _canReadAll(ref.read(isFactCollectedProvider(fact.id)))
-        ? spokenFactText(content)
+        ? spokenFactText(version.content)
         : spokenFactTeaser(
-            content,
-            restNote: AppStrings.of(language).text('audio.teaserRest'),
+            version.content,
+            restNote: AppStrings.of(spokenLanguage).text('audio.teaserRest'),
           );
     reportDetached(
       ref
@@ -442,7 +480,7 @@ class _FactPageState extends ConsumerState<FactPage> {
           .speak(
             factId: fact.id,
             text: text,
-            languageTag: speechLanguageTagFor(language.code),
+            languageTag: speechLanguageTagFor(version.languageCode),
           ),
       origin: 'facts.speech.speak',
     );
@@ -1337,12 +1375,11 @@ class _FactPageState extends ConsumerState<FactPage> {
 
   /// Der Vorlesen-Knopf, `:543-562`: beschriftet, unter dem Titel.
   ///
-  /// ## Sichtbar und aktiv, obwohl P39 noch kommt
+  /// ## Immer sichtbar
   ///
-  /// Der Sprachweg steht seit Schritt 25 (`factSpeechProvider`); P39
-  /// verbessert Stimme und Sprache, nicht das Ob. Die PWA zeigt den Knopf
-  /// immer, und ein versteckter Knopf nähme genau den Nutzern die Akte, für
-  /// die der Audio-Modus gebaut ist (`audio.dialog.body`).
+  /// Die PWA zeigt den Knopf immer, und ein versteckter Knopf nähme genau
+  /// den Nutzern die Akte, für die der Audio-Modus gebaut ist
+  /// (`audio.dialog.body`). Stimme und Sprache wählt seit P39 [_speak].
   ///
   /// ## Drei Zweige, und der Vergleich läuft über die Kennung
   ///

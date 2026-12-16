@@ -89,9 +89,10 @@ abstract interface class SpeechService {
   /// Spricht [text] in der Sprache [languageTag].
   ///
   /// [languageTag] ist ein BCP-47-Kennzeichen. Die beiden Werte, die die App
-  /// benutzt, sind in der Quelle gemessen: `de-DE` und `en-US`
-  /// (`audio-player.jsx:262`). Die Zuordnung von `AppLanguage` auf das
-  /// Kennzeichen macht der Aufrufer; dieser Vertrag kennt die Sprachwahl der
+  /// benutzt, sind in der Quelle gemessen: `de-DE` und `en-GB`
+  /// (`audio-player.jsx:17-18`, seit `58c6f05`). Die Zuordnung von
+  /// `AppLanguage` auf das Kennzeichen macht der Aufrufer, und zwar nach der
+  /// Sprache des Textes (P39); dieser Vertrag kennt die Sprachwahl der
   /// App nicht, sonst müsste `lib/services/` `lib/app/` importieren.
   ///
   /// [rate] ist die Sprechgeschwindigkeit, 1,0 ist normal.
