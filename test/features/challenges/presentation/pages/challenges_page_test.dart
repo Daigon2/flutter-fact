@@ -64,6 +64,7 @@ void main() {
     // `_SeededHuntRunNotifier` und `hunt_pill_test.dart`, das dasselbe Muster
     // vormacht.
     HuntRun? seededRun,
+    _OverviewCounter? overview,
   }) async {
     tester.view
       ..physicalSize = size * 3
@@ -89,7 +90,15 @@ void main() {
         ],
         child: MaterialApp(
           theme: FactTheme.light(),
-          home: const Scaffold(body: ChallengesPage()),
+          home: Scaffold(
+            body: overview == null
+                ? const ChallengesPage()
+                : ListenableBuilder(
+                    listenable: overview,
+                    builder: (context, _) =>
+                        ChallengesPage(overviewRequests: overview.value),
+                  ),
+          ),
         ),
       ),
     );
@@ -1057,6 +1066,80 @@ void main() {
     );
   });
 
+  // P32: der Spielen-Tab wird erneut angetippt. Die Quelle verlässt dabei nur
+  // die Rallye (`screen-challenge.jsx:2595-2601`), die es nach E3 in v1 nicht
+  // gibt. Gebaut ist die Regel aus `app.jsx:868-869`, „zurück an dessen
+  // Anfang“, siehe `docs/rebuild/p32-tabs.md`.
+  group('Erneuter Tipp auf den Tab', () {
+    testWidgets('holt aus dem Startpunkt-Picker zurück auf Schritt 1', (
+      WidgetTester tester,
+    ) async {
+      final _OverviewCounter overview = _OverviewCounter();
+      addTearDown(overview.dispose);
+      await pump(tester, overview: overview);
+      await goToPicker(tester);
+      expect(find.byType(HuntStartPointView), findsOneWidget);
+
+      overview.bump();
+      await tester.pumpAndSettle();
+
+      expect(find.byType(HuntStartPointView), findsNothing);
+      expect(find.byType(ChallengeSetupView), findsOneWidget);
+      expect(find.text('1/3'), findsOneWidget);
+    });
+
+    testWidgets('holt aus Schritt 2 zurück auf Schritt 1', (
+      WidgetTester tester,
+    ) async {
+      final _OverviewCounter overview = _OverviewCounter();
+      addTearDown(overview.dispose);
+      await pump(tester, overview: overview);
+      await goToStepTwo(tester);
+      expect(find.text('2/3'), findsOneWidget);
+
+      overview.bump();
+      await tester.pumpAndSettle();
+
+      expect(find.text('1/3'), findsOneWidget);
+      expect(find.text('2/3'), findsNothing);
+    });
+
+    testWidgets('ein Neuaufbau ohne Tipp lässt den Schritt stehen', (
+      WidgetTester tester,
+    ) async {
+      final _OverviewCounter overview = _OverviewCounter();
+      addTearDown(overview.dispose);
+      await pump(tester, overview: overview);
+      await goToStepTwo(tester);
+
+      overview.rebuild();
+      await tester.pumpAndSettle();
+
+      expect(find.text('2/3'), findsOneWidget);
+    });
+
+    testWidgets('eine laufende Jagd bleibt stehen', (
+      WidgetTester tester,
+    ) async {
+      // Wie die laufende Rallye der Quelle: „Ein laufendes Rallye-Spiel
+      // bleibt gespeichert“ (`screen-challenge.jsx:2596`).
+      final _OverviewCounter overview = _OverviewCounter();
+      addTearDown(overview.dispose);
+      await pump(
+        tester,
+        overview: overview,
+        seededRun: HuntRun.start(_testPlan(stopCount: 3)),
+      );
+      expect(find.byType(HuntPauseView), findsOneWidget);
+
+      overview.bump();
+      await tester.pumpAndSettle();
+
+      expect(find.byType(HuntPauseView), findsOneWidget);
+      expect(find.byType(ChallengeSetupView), findsNothing);
+    });
+  });
+
   group('Maße', () {
     // Muster 1 und 2 aus `REBUILD_STATUS.md`: ein Umbruch ist kein Überlauf,
     // und ein `Stack` beschneidet lautlos. Deshalb wird hier beides geprüft,
@@ -1217,4 +1300,17 @@ class _SeededHuntRunNotifier extends HuntRunNotifier {
 
   @override
   HuntRun? build() => initial;
+}
+
+/// Der Zähler der Shell im Kleinen: [bump] ist ein erneuter Tipp, [rebuild]
+/// ein Neuaufbau ohne Tipp.
+class _OverviewCounter extends ChangeNotifier {
+  int value = 0;
+
+  void bump() {
+    value++;
+    notifyListeners();
+  }
+
+  void rebuild() => notifyListeners();
 }

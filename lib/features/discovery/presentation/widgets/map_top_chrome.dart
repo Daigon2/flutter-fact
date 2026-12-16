@@ -122,6 +122,7 @@ class MapTopChrome extends ConsumerWidget {
     this.isCompassDead = false,
     this.tourReady = false,
     this.isDark = false,
+    this.showModeToggle = MapMode.switcherVisible,
     super.key,
   });
 
@@ -215,6 +216,12 @@ class MapTopChrome extends ConsumerWidget {
   /// eine Kopplung, die die Quelle nicht hat.
   final bool isDark;
 
+  /// Ob der Modus-Umschalter gezeichnet wird. Vorgabe ist
+  /// [MapMode.switcherVisible], in v1 also aus (J6, P32). Der Parameter
+  /// besteht, damit der Umschalter getestet bleibt, solange er nicht zu
+  /// sehen ist.
+  final bool showModeToggle;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final strings = ref.watch(appStringsProvider);
@@ -230,31 +237,32 @@ class MapTopChrome extends ConsumerWidget {
           // vorn. Der Umschalter liegt auf 30, die Stadt-Pille auf 50: bei
           // sehr großer Systemschrift berühren sich beide, und dann deckt die
           // Stadt-Pille, genau wie im Browser.
-          Positioned(
-            top: modeToggleTop,
-            left: modeToggleSideBand,
-            right: modeToggleSideBand,
-            child: Center(
-              // `BoxFit.scaleDown` und nicht Kürzen: der Umschalter wächst mit
-              // der Systemschrift, bis er an das freie Band stößt, und wird
-              // dann als Ganzes verkleinert. Zwei gekürzte Beschriftungen
-              // ("🔍 Fact Fi…") wären die schlechtere Antwort, und ohne
-              // Begrenzung liefe er bei Skalierung 2.0 unter den Kompass.
-              // Gemessen: bei Skalierung 1.0 ist er 196,8 breit und wird nicht
-              // angefasst, bei 2.0 auf 360 Pixeln misst er 296,2 und wird auf
-              // die 228 des Bandes gebracht.
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                child: MapModeToggle(
-                  palette: palette,
-                  mode: mode,
-                  tourReady: tourReady,
-                  onSelected: onModeSelected,
-                  labelFor: (mapMode) => strings.text(mapMode.labelKey),
+          if (showModeToggle)
+            Positioned(
+              top: modeToggleTop,
+              left: modeToggleSideBand,
+              right: modeToggleSideBand,
+              child: Center(
+                // `BoxFit.scaleDown` und nicht Kürzen: der Umschalter wächst mit
+                // der Systemschrift, bis er an das freie Band stößt, und wird
+                // dann als Ganzes verkleinert. Zwei gekürzte Beschriftungen
+                // ("🔍 Fact Fi…") wären die schlechtere Antwort, und ohne
+                // Begrenzung liefe er bei Skalierung 2.0 unter den Kompass.
+                // Gemessen: bei Skalierung 1.0 ist er 196,8 breit und wird nicht
+                // angefasst, bei 2.0 auf 360 Pixeln misst er 296,2 und wird auf
+                // die 228 des Bandes gebracht.
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: MapModeToggle(
+                    palette: palette,
+                    mode: mode,
+                    tourReady: tourReady,
+                    onSelected: onModeSelected,
+                    labelFor: (mapMode) => strings.text(mapMode.labelKey),
+                  ),
                 ),
               ),
             ),
-          ),
           Positioned(
             top: cityTop,
             left: sideInset,

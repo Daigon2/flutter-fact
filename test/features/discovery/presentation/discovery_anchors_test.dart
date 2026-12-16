@@ -1,5 +1,6 @@
 import 'package:fact_app/core/anchors/anchor_id.dart';
 import 'package:fact_app/features/discovery/presentation/discovery_anchors.dart';
+import 'package:fact_app/features/discovery/presentation/map_mode.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// Nagelt die Kartenanker fest.
@@ -45,13 +46,21 @@ void main() {
   });
 
   group('Bekannt fehlende Anker', () {
-    test('ist nur noch der Avatar-Marker', () {
+    test('ist der Avatar-Marker und, solange der Umschalter aus ist, '
+        'dessen zwei Knöpfe', () {
       // Wer diesen Anker baut, streicht ihn hier **und** in
       // `DiscoveryAnchors.knownMissing`. Schlägt dieser Test an, ohne dass
       // jemand ihn gebaut hat, ist die Liste gewachsen und der `assert`
       // in `AnchorRegistry.rectOf` deckt mehr zu als er soll.
+      //
+      // Die zwei Modus-Knöpfe hängen seit P32 an `MapMode.switcherVisible`
+      // (J6): in v1 ist der Umschalter aus, die Knöpfe fehlen absichtlich.
       expect(DiscoveryAnchors.knownMissing, <AnchorId>{
         const AnchorId('user-marker'),
+        if (!MapMode.switcherVisible) ...<AnchorId>[
+          const AnchorId('mode-fact-finder'),
+          const AnchorId('mode-tour'),
+        ],
       });
     });
 
@@ -67,8 +76,10 @@ void main() {
         'tab-profil',
         'balloon',
         'coins',
-        'mode-fact-finder',
-        'mode-tour',
+        if (MapMode.switcherVisible) ...<String>[
+          'mode-fact-finder',
+          'mode-tour',
+        ],
         'compass',
       ]) {
         expect(

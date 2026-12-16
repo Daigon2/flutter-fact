@@ -10,24 +10,36 @@ import 'package:fact_app/core/anchors/anchor_target.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// Die schwebende Tab-Leiste, Pendant zu `TabBar` aus
-/// `02_Frontend/app/chrome.jsx:52-125`.
+/// Die schwebende Glas-Leiste mit gleitender Linse, Pendant zu `TabBar` aus
+/// `02_Frontend/app/chrome.jsx:52-181` am Stand der PWA vom Oktober 2026
+/// (`286b4ab` Glas-Leiste, `511d0d7` Linse gleitet). Spezifikation mit allen
+/// Werten: `docs/rebuild/p32-tabs.md`.
 ///
-/// Alle Maße stammen aus dieser Funktion und sind an der jeweiligen Zeile
-/// belegt. Was die Quelle als CSS-Variable setzt (`--stamp`, `--stamp-soft`),
-/// kommt aus `context.factColors`. Was sie inline als `rgba(...)` setzt, steht
-/// weiter unten als private Konstante: `FactColors` nimmt bewusst nur die
-/// Tokens aus `styles.css` auf, Inline-Werte bleiben beim Bauteil, das sie
-/// benutzt (siehe Abschnitt "Keine Schatten-Tokens" in `fact_colors.dart`).
+/// Was die Quelle als CSS-Variable setzt (`--stamp`), kommt aus
+/// `context.factColors`. Was sie inline als `rgba(...)` setzt, steht weiter
+/// unten als private Konstante: `FactColors` nimmt bewusst nur die Tokens aus
+/// `styles.css` auf (siehe Abschnitt "Keine Schatten-Tokens" in
+/// `fact_colors.dart`).
 ///
-/// ## Nicht enthalten: der Challenge-Punkt
+/// ## Die Linse braucht hier keinen Merkzettel
 ///
-/// `chrome.jsx:58` hängt einen Punkt an den Challenge-Tab, sobald eine Jagd
-/// läuft (`window.__huntActive`, `chrome.jsx:42-50`). Diesen Zustand gibt es
-/// im Rebuild noch nicht, und ihn hier zu erfinden hieße, einen Sitzungszustand
-/// zu bauen, den keine Quelle deckt. Die Werte für den Nachbau stehen in
-/// `chrome.jsx:104-111`: 8x8, Kreis, `top: 2`, `right: 6`, Farbe `--stamp`,
-/// 2px Ring in der Farbe des Leistenhintergrunds.
+/// In der PWA bringt jeder Bildschirm seine eigene Leiste mit, deshalb merkt
+/// sich `tabLensLastIdx` (`chrome.jsx:52-55`), wo die letzte stand, und setzt
+/// die neue Linse vor dem ersten Bild dorthin zurück. Hier lebt die Leiste
+/// einmal in `AppShell` und überlebt den Tabwechsel; ein `AnimatedAlign`
+/// gleitet von selbst vom alten zum neuen Tab.
+///
+/// ## Nicht enthalten
+///
+/// * Der **Challenge-Punkt** (`chrome.jsx:157-164`) hängt an
+///   `window.__huntActive`. Diesen Sitzungszustand gibt es in der Shell
+///   nicht, und ihn hier zu erfinden hieße, einen Zustand zu bauen, den keine
+///   Quelle deckt. Maße für den Nachbau: 8x8, Kreis, `top: 2`, `right: 6`,
+///   Farbe `--stamp`, 2px Ring.
+/// * Die **Inset-Schatten** von Leiste und Linse (`:114-115`, `:132-134`):
+///   `BoxShadow` kennt keine. Die obere Lichtkante der Leiste (`:117-121`)
+///   ist als eigene Linie gebaut und trägt den Glaseindruck; die übrigen
+///   1px-Kanten fehlen bewusst.
 class FloatingTabBar extends ConsumerWidget {
   /// [onSelected] bekommt den angetippten Tab, auch wenn er bereits aktiv ist.
   /// Der Aufrufer entscheidet, was ein erneuter Tipp auf den aktiven Tab tut.
@@ -39,7 +51,7 @@ class FloatingTabBar extends ConsumerWidget {
 
   /// Mindestabstand der Leiste zum unteren Bildschirmrand.
   ///
-  /// `chrome.jsx:70`: `bottom: max(14px, env(safe-area-inset-bottom, 0px))`.
+  /// `chrome.jsx:101`: `bottom: max(14px, env(safe-area-inset-bottom, 0px))`.
   /// Also **Maximum**, keine Summe: auf einem Gerät mit Home-Indicator liegt
   /// die Leiste auf der sicheren Kante, nicht 14px darüber.
   ///
@@ -47,35 +59,45 @@ class FloatingTabBar extends ConsumerWidget {
   /// als dieser Vergleich vermuten lässt.** Das `bottom` der Quelle misst
   /// nicht ab der Bildschirmkante, sondern ab der Unterkante der
   /// `.app-frame`, und die ist auf dem Telefon schon um die Safe Area
-  /// eingerückt: `index.html:101-107` legt `padding-bottom:
+  /// eingerückt: `index.html` legt `padding-bottom:
   /// env(safe-area-inset-bottom)` an den `body` und deckelt `#root` auf
-  /// `100dvh` minus beide Einzüge, `chrome.jsx:137` gibt dem Rahmen darin
+  /// `100dvh` minus beide Einzüge, `ScreenFrame` gibt dem Rahmen darin
   /// `height: 100%` und `position: relative`. Die PWA zählt die Safe Area
   /// damit **zweimal**: auf einem Gerät mit 34 Pixel Home-Indicator schwebt
   /// ihre Leiste 68 statt 48 Pixel über der Kante.
   ///
-  /// Übernommen ist deshalb die Absicht und nicht die Arithmetik. Das
-  /// Maximum ab der Bildschirmkante ergibt genau das, was die Quelle sagen
-  /// will. Wer beim nächsten Paritätsabgleich `max(14px, env(...))` liest und
-  /// nachrechnet, findet hier den Grund für die Abweichung.
+  /// Übernommen ist deshalb die Absicht und nicht die Arithmetik.
   static const double minBottomInset = 14;
 
   /// Höhe der Pille bei Systemschriftgröße 1.0.
   ///
-  /// 2x1 Rahmen, 2x8 Innenabstand und die Spalte aus 2 + 30 + 2 + 10 + 2
-  /// (`chrome.jsx:81`, `:91`, `:92`, `:96`, `:114-117`).
+  /// 2x1 Rahmen (`chrome.jsx:110`), 2x6 Innenabstand (`:112`) und die Spalte
+  /// eines Knopfs: 2 + 30 + 3 + 12 + 2 = 49, knapp über dem `minHeight: 48`
+  /// (`:145-147`, `:151`, `:168`). Zusammen 63.
+  ///
+  /// Die 12 sind gemessen, nicht gerechnet: Schrift 11 mal Zeilenhöhe 1,1
+  /// ergäbe 12,1, der Absatz meldet mit Nunito aber 12,0 (16.12.2026, mit den
+  /// echten Schriften aus `test/support/app_fonts.dart`).
   ///
   /// **Kein verlässliches Maß für andere Schriftgrößen.** Die Beschriftung
-  /// wächst mit der Systemschrift und bricht dabei um: gemessen am 28.08.2026
-  /// sind es bei Skalierung 2.0 auf 360, 375 und 390 Pixeln Breite jeweils 94
-  /// statt 64, weil "Challenge" dort zweizeilig wird. Wer die Oberkante der
-  /// Leiste genau braucht, misst sie über `ShellAnchors.bottomBar`. Diese
-  /// Konstante taugt als Ersatzwert, solange noch nichts gemessen ist, und als
-  /// Beleg dafür, woraus sich die 64 zusammensetzen.
-  static const double nominalPillHeight = 64;
+  /// wächst mit der Systemschrift und bricht um (G4, `:169-171`). Wer die
+  /// Oberkante der Leiste genau braucht, misst sie über
+  /// `ShellAnchors.bottomBar`. Diese Konstante taugt als Ersatzwert, solange
+  /// noch nichts gemessen ist.
+  static const double nominalPillHeight = 63;
 
-  /// Seitenabstand der Leiste, `chrome.jsx:71`.
+  /// Seitenabstand der Leiste, `chrome.jsx:102`.
   static const double sideInset = 12;
+
+  /// Dauer der Linsenfahrt, `TAB_LENS_TRANSITION` in `chrome.jsx:56`.
+  static const Duration lensDuration = Duration(milliseconds: 380);
+
+  /// Kurve der Linsenfahrt, `cubic-bezier(.2,.9,.25,1.15)` in `chrome.jsx:56`.
+  /// Der letzte Wert über 1 lässt die Linse am Ziel leicht überschwingen.
+  static const Curve lensCurve = Cubic(0.2, 0.9, 0.25, 1.15);
+
+  /// Kennung der Linse, für Tests.
+  static const Key lensKey = Key('tab-bar-lens');
 
   /// Der gerade aktive Tab.
   final ShellTab current;
@@ -85,69 +107,129 @@ class FloatingTabBar extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final bool isDark = Theme.of(context).brightness == Brightness.dark;
     final strings = ref.watch(appStringsProvider);
+    final bool reduceMotion = MediaQuery.disableAnimationsOf(context);
+    const int count = 4;
+    assert(
+      ShellTab.values.length == count,
+      'Die Linse rechnet mit vier Spalten, chrome.jsx:126.',
+    );
 
     return Padding(
       padding: EdgeInsets.only(
         left: sideInset,
         right: sideInset,
-        // `paddingOf` und nicht `viewPaddingOf`, obwohl `env(safe-area-inset-
-        // bottom)` dem zweiten entspricht: bei offener Tastatur schiebt der
-        // `Scaffold` die Leiste über die Tastatur, und dort gibt es keinen
-        // Home-Indicator, dem man ausweichen müsste. `paddingOf` ist in dieser
-        // Lage 0, `viewPaddingOf` bliebe bei der vollen Gerätekante stehen und
-        // ließe eine Lücke. Ohne Tastatur sind beide gleich.
+        // `paddingOf` und nicht `viewPaddingOf`: bei offener Tastatur schiebt
+        // der `Scaffold` die Leiste über die Tastatur, und dort gibt es keinen
+        // Home-Indicator, dem man ausweichen müsste.
         bottom: max(minBottomInset, MediaQuery.paddingOf(context).bottom),
       ),
-      child: DecoratedBox(
-        // Der Schatten liegt außerhalb des Clips, sonst schneidet ihn das
-        // ClipRRect für den Weichzeichner weg.
-        decoration: const BoxDecoration(
-          borderRadius: BorderRadius.all(Radius.circular(_pillRadius)),
-          boxShadow: <BoxShadow>[_pillShadow],
-        ),
-        child: ClipRRect(
-          borderRadius: const BorderRadius.all(Radius.circular(_pillRadius)),
-          child: BackdropFilter(
-            // `backdropFilter: blur(24px)`, chrome.jsx:78. Der Parameter von
-            // CSS `blur()` ist laut Filter Effects Level 1 die
-            // Standardabweichung der Gaußfunktion, also derselbe Wert, den
-            // `ImageFilter.blur` als Sigma erwartet. Keine Umrechnung nötig.
-            //
-            // Bei 96 bis 97 Prozent Deckkraft der Fläche darüber trägt der
-            // Weichzeichner optisch fast nichts bei, kostet aber eine
-            // Save-Layer-Runde pro Frame. Er bleibt trotzdem drin, weil die
-            // Fläche stadtabhängig transparenter werden kann und die Leiste
-            // dann ohne ihn hart wirkt.
-            filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
-            // `Container` und nicht `DecoratedBox` plus `Padding`: nur
-            // `Container` schlägt die Rahmenstärke als zusätzlichen
-            // Innenabstand auf. Ohne das läge der 1px-Rahmen über dem Inhalt
-            // und die Pille wäre 62 statt 64 hoch. CSS rechnet mit
-            // `box-sizing: content-box`, der Rahmen kommt dort außen dazu.
-            child: Container(
-              decoration: BoxDecoration(
-                color: isDark ? _backgroundDark : _backgroundLight,
-                borderRadius: const BorderRadius.all(
-                  Radius.circular(_pillRadius),
-                ),
-                border: Border.all(color: isDark ? _borderDark : _borderLight),
-              ),
-              // `padding: '8px 6px'`, chrome.jsx:81.
-              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
-              child: Row(
+      child: Semantics(
+        // `aria-label={t('tab.navLabel')}`, chrome.jsx:99.
+        container: true,
+        explicitChildNodes: true,
+        label: strings.text('tab.navLabel'),
+        child: DecoratedBox(
+          // Der Schatten liegt außerhalb des Clips, sonst schneidet ihn das
+          // ClipRRect für den Weichzeichner weg.
+          decoration: BoxDecoration(
+            borderRadius: const BorderRadius.all(Radius.circular(_barRadius)),
+            boxShadow: <BoxShadow>[isDark ? _barShadowDark : _barShadowLight],
+          ),
+          child: ClipRRect(
+            borderRadius: const BorderRadius.all(Radius.circular(_barRadius)),
+            child: BackdropFilter(
+              filter: _glassFilter,
+              child: Stack(
                 children: <Widget>[
-                  for (final tab in ShellTab.values)
-                    Expanded(
-                      child: _TabButton(
-                        tab: tab,
-                        label: strings.text(tab.labelKey),
-                        isActive: tab == current,
-                        isDark: isDark,
-                        onTap: () => onSelected(tab),
+                  // `Container` und nicht `DecoratedBox` plus `Padding`: nur
+                  // `Container` schlägt die Rahmenstärke als zusätzlichen
+                  // Innenabstand auf, wie CSS mit `content-box`.
+                  Container(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: isDark ? _glassDark : _glassLight,
+                      ),
+                      borderRadius: const BorderRadius.all(
+                        Radius.circular(_barRadius),
+                      ),
+                      border: Border.all(color: isDark ? _rimDark : _rimLight),
+                    ),
+                    // `padding: '6px 6px'`, chrome.jsx:112.
+                    padding: const EdgeInsets.all(6),
+                    child: Stack(
+                      children: <Widget>[
+                        Positioned.fill(
+                          child: AnimatedAlign(
+                            duration: reduceMotion
+                                ? Duration.zero
+                                : lensDuration,
+                            curve: lensCurve,
+                            // Spalte i von vier: -1, -1/3, 1/3, 1.
+                            alignment: Alignment(
+                              -1 + current.index * 2 / (count - 1),
+                              0,
+                            ),
+                            child: FractionallySizedBox(
+                              widthFactor: 1 / count,
+                              heightFactor: 1,
+                              child: _Lens(isDark: isDark),
+                            ),
+                          ),
+                        ),
+                        // `IntrinsicHeight` plus `stretch`: alle vier
+                        // Knöpfe so hoch wie der höchste. Bricht bei großer
+                        // Schrift eine Beschriftung um, wachsen die anderen
+                        // Knöpfe mit, und die Linse deckt jeden ganz ab. Ohne
+                        // `IntrinsicHeight` dehnte `stretch` die Leiste auf
+                        // die volle Höhe des Bildschirms.
+                        IntrinsicHeight(
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: <Widget>[
+                              for (final tab in ShellTab.values)
+                                Expanded(
+                                  child: _TabButton(
+                                    tab: tab,
+                                    label: strings.text(tab.labelKey),
+                                    isActive: tab == current,
+                                    isDark: isDark,
+                                    reduceMotion: reduceMotion,
+                                    onTap: () => onSelected(tab),
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  // Lichtkante oben, wie bei Glas, chrome.jsx:117-121.
+                  Positioned(
+                    left: 18,
+                    right: 18,
+                    top: 0,
+                    height: 1,
+                    child: IgnorePointer(
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            colors: <Color>[
+                              const Color(0x00FFFFFF),
+                              if (isDark)
+                                _edgeHighlightDark
+                              else
+                                _edgeHighlightLight,
+                              const Color(0x00FFFFFF),
+                            ],
+                          ),
+                        ),
                       ),
                     ),
+                  ),
                 ],
               ),
             ),
@@ -158,13 +240,34 @@ class FloatingTabBar extends ConsumerWidget {
   }
 }
 
-/// Ein einzelner Eintrag, `chrome.jsx:87-119`.
+/// Die gleitende Glas-Linse unter dem aktiven Tab, `chrome.jsx:122-136`.
+class _Lens extends StatelessWidget {
+  const _Lens({required this.isDark});
+
+  final bool isDark;
+
+  @override
+  Widget build(BuildContext context) => IgnorePointer(
+    child: DecoratedBox(
+      key: FloatingTabBar.lensKey,
+      decoration: BoxDecoration(
+        color: isDark ? _lensDark : _lensLight,
+        borderRadius: const BorderRadius.all(Radius.circular(26)),
+        border: Border.all(color: isDark ? _lensRimDark : _lensRimLight),
+        boxShadow: <BoxShadow>[isDark ? _lensShadowDark : _lensShadowLight],
+      ),
+    ),
+  );
+}
+
+/// Ein einzelner Eintrag, `chrome.jsx:137-176`.
 class _TabButton extends StatelessWidget {
   const _TabButton({
     required this.tab,
     required this.label,
     required this.isActive,
     required this.isDark,
+    required this.reduceMotion,
     required this.onTap,
   });
 
@@ -172,70 +275,91 @@ class _TabButton extends StatelessWidget {
   final String label;
   final bool isActive;
   final bool isDark;
+  final bool reduceMotion;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.factColors;
-    // `color: isActive ? 'var(--stamp)' : inact`, chrome.jsx:93 und :117.
+    // `color: isActive ? 'var(--stamp)' : inact`, chrome.jsx:148 und :172.
     // `--stamp` und `--red` tragen in beiden Themes denselben Wert.
     final foreground = isActive
         ? colors.red
         : (isDark ? _inactiveDark : _inactiveLight);
 
     // Der Anker sitzt ganz außen, damit sein Rechteck dem `<button>` der Quelle
-    // entspricht: `chrome.jsx:88` hängt `data-tour-anchor` an den Knopf selbst,
-    // und der hat `flex: 1`, füllt also die volle Spaltenbreite. Weiter innen
-    // gesetzt, käme nur die Höhe des Inhalts heraus und der Leuchtring säße zu
-    // schmal.
+    // entspricht: `chrome.jsx:141` hängt `data-tour-anchor` an den Knopf
+    // selbst, und der hat `flex: 1`.
     return AnchorTarget(
       anchorId: tab.anchorId,
       child: Semantics(
+        // `aria-label` und `aria-current="page"`, chrome.jsx:142-143. Die
+        // sichtbare Beschriftung ist dort `aria-hidden`.
         button: true,
         selected: isActive,
+        label: label,
+        excludeSemantics: true,
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,
           onTap: onTap,
-          child: Padding(
-            // `padding: '2px 0'`, chrome.jsx:92.
-            padding: const EdgeInsets.symmetric(vertical: 2),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: <Widget>[
-                Container(
-                  // 42x30, Radius 12, chrome.jsx:96.
-                  width: 42,
-                  height: 30,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    // `--stamp-soft`, chrome.jsx:97. In `FactColors` heißt das
-                    // Feld `redSoft` und trägt genau diesen Wert.
-                    color: isActive ? colors.redSoft : const Color(0x00000000),
-                    borderRadius: const BorderRadius.all(Radius.circular(12)),
+          child: ConstrainedBox(
+            // `minHeight: 48`, chrome.jsx:145.
+            constraints: const BoxConstraints(minHeight: 48),
+            child: Padding(
+              // `padding: '2px 0'`, chrome.jsx:147.
+              padding: const EdgeInsets.symmetric(vertical: 2),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: <Widget>[
+                  AnimatedScale(
+                    // `scale(1.08)`, `transition: transform 0.25s`
+                    // (chrome.jsx:154), CSS-Standardkurve `ease`.
+                    scale: isActive ? 1.08 : 1,
+                    duration: reduceMotion
+                        ? Duration.zero
+                        : const Duration(milliseconds: 250),
+                    curve: Curves.ease,
+                    child: SizedBox(
+                      // 42x30, chrome.jsx:151. Seit der Glas-Leiste ohne
+                      // eigene Fläche, die Linse ersetzt die rote Pille.
+                      width: 42,
+                      height: 30,
+                      child: Center(
+                        child: ShellTabIcon(
+                          tab: tab,
+                          isActive: isActive,
+                          color: foreground,
+                        ),
+                      ),
+                    ),
                   ),
-                  child: ShellTabIcon(
-                    tab: tab,
-                    isActive: isActive,
-                    color: foreground,
+                  // `gap: 3`, chrome.jsx:146.
+                  const SizedBox(height: 3),
+                  Text(
+                    label,
+                    // Nie abschneiden (G4, chrome.jsx:169-171): bricht auf
+                    // schmalen Geräten lieber in zwei Zeilen um.
+                    textAlign: TextAlign.center,
+                    softWrap: true,
+                    // Nunito 11, Zeilenhöhe 1.1, aktiv 900, inaktiv 700,
+                    // `letterSpacing: -0.1` (chrome.jsx:167-171). Gewicht 700
+                    // und 900 haben in `FactTypography` keine eigene Rolle,
+                    // die PWA setzt sie inline; deshalb die Ableitung aus
+                    // `heading` (Nunito 800).
+                    style: FactTypography.heading.copyWith(
+                      fontSize: 11,
+                      height: 1.1,
+                      letterSpacing: -0.1,
+                      fontWeight: isActive ? FontWeight.w900 : FontWeight.w700,
+                      color: foreground,
+                      shadows: <Shadow>[
+                        if (isDark) _labelShadowDark else _labelShadowLight,
+                      ],
+                    ),
                   ),
-                ),
-                // `gap: 2`, chrome.jsx:91.
-                const SizedBox(height: 2),
-                Text(
-                  label,
-                  // `fontFamily: 'Nunito'`, Gewicht 800 aktiv und 600 inaktiv,
-                  // `fontSize: 10`, `lineHeight: 1` (chrome.jsx:114-117).
-                  // Gewicht 600 hat in `FactTypography` keine eigene Rolle, weil
-                  // `styles.css` dafür keine Klasse führt: die PWA setzt es
-                  // inline. Deshalb die Ableitung aus `heading` (Nunito 800).
-                  style: FactTypography.heading.copyWith(
-                    fontSize: 10,
-                    height: 1,
-                    fontWeight: isActive ? FontWeight.w800 : FontWeight.w600,
-                    color: foreground,
-                  ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
@@ -244,40 +368,103 @@ class _TabButton extends StatelessWidget {
   }
 }
 
-/// `borderRadius: 30`, chrome.jsx:80.
-const double _pillRadius = 30;
+/// `borderRadius: 32`, chrome.jsx:111.
+const double _barRadius = 32;
 
-/// `background: 'rgba(18,14,10,0.96)'`, chrome.jsx:63. 0.96 * 255 = 244.8.
-const Color _backgroundDark = Color(0xF5120E0A);
-
-/// `background: 'rgba(255,255,255,0.97)'`, chrome.jsx:63. 0.97 * 255 = 247.35.
-const Color _backgroundLight = Color(0xF7FFFFFF);
-
-/// `border: 'rgba(255,255,255,0.08)'`, chrome.jsx:64.
-const Color _borderDark = Color(0x14FFFFFF);
-
-/// `border: 'rgba(0,0,0,0.08)'`, chrome.jsx:64.
-const Color _borderLight = Color(0x14000000);
-
-/// `inact: 'rgba(255,255,255,0.35)'`, chrome.jsx:65.
-const Color _inactiveDark = Color(0x59FFFFFF);
-
-/// `inact: 'rgba(0,0,0,0.35)'`, chrome.jsx:65.
-const Color _inactiveLight = Color(0x59000000);
-
-/// `boxShadow: '0 8px 28px rgba(0,0,0,0.22)'`, chrome.jsx:82.
+/// `backdropFilter: 'blur(22px) saturate(185%)'`, chrome.jsx:109.
 ///
-/// Der Radius wird unverändert als `blurRadius` übernommen. Flutter rechnet
-/// ihn intern in ein Sigma um, CSS tut dasselbe mit einer anderen Konstante.
-/// Ohne einen Referenzscreenshot ist jede Feinjustierung geraten, deshalb der
-/// direkte Wert.
-///
-/// Der zweite Teil der Quelle, `0 1px 0 rgba(255,255,255,0.5) inset`, fehlt:
-/// `BoxShadow` kennt keine Inset-Schatten. Ein nachgebauter 1px-Streifen wäre
-/// eine sichtbare Kante statt eines Verlaufs. Das ist eine bewusste optische
-/// Abweichung, kein Versehen.
-const BoxShadow _pillShadow = BoxShadow(
-  color: Color(0x38000000),
-  offset: Offset(0, 8),
-  blurRadius: 28,
+/// Erst der Weichzeichner, dann die Sättigung, in der Reihenfolge der
+/// CSS-Filterliste. Der Parameter von CSS `blur()` ist die Standardabweichung
+/// der Gaußfunktion, also derselbe Wert, den `ImageFilter.blur` als Sigma
+/// erwartet. Die Sättigungsmatrix ist die aus Filter Effects Level 1,
+/// Abschnitt `saturate`, mit s = 1,85.
+final ImageFilter _glassFilter = ImageFilter.compose(
+  outer: const ColorFilter.matrix(_saturate185),
+  inner: ImageFilter.blur(sigmaX: 22, sigmaY: 22),
+);
+
+const List<double> _saturate185 = <double>[
+  0.213 + 0.787 * 1.85, 0.715 - 0.715 * 1.85, 0.072 - 0.072 * 1.85, 0, 0, //
+  0.213 - 0.213 * 1.85, 0.715 + 0.285 * 1.85, 0.072 - 0.072 * 1.85, 0, 0, //
+  0.213 - 0.213 * 1.85, 0.715 - 0.715 * 1.85, 0.072 + 0.928 * 1.85, 0, 0, //
+  0, 0, 0, 1, 0, //
+];
+
+/// `linear-gradient(180deg, rgba(40,32,26,0.52), rgba(18,14,10,0.62))`,
+/// chrome.jsx:74. 0.52 * 255 = 132.6, 0.62 * 255 = 158.1.
+const List<Color> _glassDark = <Color>[Color(0x8528201A), Color(0x9E120E0A)];
+
+/// `linear-gradient(180deg, rgba(255,255,255,0.58), rgba(255,255,255,0.40))`,
+/// chrome.jsx:75. 0.58 * 255 = 147.9, 0.40 * 255 = 102.
+const List<Color> _glassLight = <Color>[Color(0x94FFFFFF), Color(0x66FFFFFF)];
+
+/// `rim`, chrome.jsx:76: `rgba(255,255,255,0.14)`.
+const Color _rimDark = Color(0x24FFFFFF);
+
+/// `rim`, chrome.jsx:76: `rgba(255,255,255,0.75)`.
+const Color _rimLight = Color(0xBFFFFFFF);
+
+/// `inact`, chrome.jsx:78: `rgba(255,255,255,0.78)`, 198.9.
+const Color _inactiveDark = Color(0xC7FFFFFF);
+
+/// `inact`, chrome.jsx:78: `rgba(0,0,0,0.70)`, 178.5.
+const Color _inactiveLight = Color(0xB3000000);
+
+/// `0 10px 30px rgba(0,0,0,0.40)`, chrome.jsx:114.
+const BoxShadow _barShadowDark = BoxShadow(
+  color: Color(0x66000000),
+  offset: Offset(0, 10),
+  blurRadius: 30,
+);
+
+/// `0 10px 30px rgba(60,40,20,0.20)`, chrome.jsx:115.
+const BoxShadow _barShadowLight = BoxShadow(
+  color: Color(0x333C2814),
+  offset: Offset(0, 10),
+  blurRadius: 30,
+);
+
+/// Lichtkante dunkel, `rgba(255,255,255,0.35)`, chrome.jsx:120.
+const Color _edgeHighlightDark = Color(0x59FFFFFF);
+
+/// Lichtkante hell, `rgba(255,255,255,1)`, chrome.jsx:120.
+const Color _edgeHighlightLight = Color(0xFFFFFFFF);
+
+/// Linse dunkel `rgba(255,255,255,0.12)`, chrome.jsx:130.
+const Color _lensDark = Color(0x1FFFFFFF);
+
+/// Linse hell `rgba(255,255,255,0.75)`, chrome.jsx:130.
+const Color _lensLight = Color(0xBFFFFFFF);
+
+/// Linsenrand dunkel `rgba(255,255,255,0.16)`, chrome.jsx:131.
+const Color _lensRimDark = Color(0x29FFFFFF);
+
+/// Linsenrand hell `rgba(255,255,255,0.95)`, chrome.jsx:131.
+const Color _lensRimLight = Color(0xF2FFFFFF);
+
+/// `0 4px 14px rgba(0,0,0,0.25)`, chrome.jsx:133.
+const BoxShadow _lensShadowDark = BoxShadow(
+  color: Color(0x40000000),
+  offset: Offset(0, 4),
+  blurRadius: 14,
+);
+
+/// `0 4px 14px rgba(120,80,40,0.16)`, chrome.jsx:134.
+const BoxShadow _lensShadowLight = BoxShadow(
+  color: Color(0x29785028),
+  offset: Offset(0, 4),
+  blurRadius: 14,
+);
+
+/// `textShadow: '0 1px 2px rgba(0,0,0,0.5)'`, chrome.jsx:173.
+const Shadow _labelShadowDark = Shadow(
+  color: Color(0x80000000),
+  offset: Offset(0, 1),
+  blurRadius: 2,
+);
+
+/// `textShadow: '0 1px 0 rgba(255,255,255,0.7)'`, chrome.jsx:173.
+const Shadow _labelShadowLight = Shadow(
+  color: Color(0xB3FFFFFF),
+  offset: Offset(0, 1),
 );

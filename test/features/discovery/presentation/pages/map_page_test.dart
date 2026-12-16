@@ -312,12 +312,14 @@ void main() {
 
       expect(find.byType(MapTopChrome), findsOneWidget);
       expect(find.byWidget(mapSurfaceStandIn), findsOneWidget);
-      // Und die vier gebauten Anker sind da, also degradiert das Tutorial auf
-      // diesem Bildschirm nicht mehr.
+      // Und die gebauten Anker sind da. Die zwei Modus-Knöpfe nur, wenn der
+      // Umschalter an ist (J6, P32: in v1 aus).
       for (final anchor in <AnchorId>[
         DiscoveryAnchors.coins,
-        DiscoveryAnchors.modeFactFinder,
-        DiscoveryAnchors.modeTour,
+        if (MapMode.switcherVisible) ...<AnchorId>[
+          DiscoveryAnchors.modeFactFinder,
+          DiscoveryAnchors.modeTour,
+        ],
         DiscoveryAnchors.compass,
       ]) {
         expect(anchorOf(anchor), findsOneWidget, reason: anchor.value);
@@ -481,16 +483,35 @@ void main() {
       expect(MapPage.placeholderCamera.bearing, 0);
     });
 
-    testWidgets('ein Tipp auf Tour schaltet den Modus wirklich um', (
-      tester,
-    ) async {
+    testWidgets('der Umschalter folgt dem Schalter für v1', (tester) async {
+      // J6, P32: in v1 aus. Die Seite reicht den Schalter nicht selbst durch,
+      // sie lässt `MapTopChrome` die Vorgabe nehmen.
+      await pumpPage(tester, container: newContainer());
+      await tester.pumpAndSettle();
+
+      expect(
+        tester.widget<MapTopChrome>(find.byType(MapTopChrome)).showModeToggle,
+        MapMode.switcherVisible,
+      );
+      expect(
+        anchorOf(DiscoveryAnchors.modeTour),
+        MapMode.switcherVisible ? findsOneWidget : findsNothing,
+      );
+    });
+
+    testWidgets('die Modus-Wahl erreicht den Zustand wirklich', (tester) async {
+      // Ohne sichtbaren Umschalter über den Rückruf, den das Top-Chrome
+      // bekommt: geprüft wird die Verdrahtung der Seite, das Antippen selbst
+      // prüft `map_top_chrome_test.dart` mit eingeschaltetem Umschalter.
       final container = newContainer();
       await pumpPage(tester, container: container);
       await tester.pumpAndSettle();
 
       expect(container.read(mapModeProvider), MapMode.factFinder);
 
-      await tester.tap(anchorOf(DiscoveryAnchors.modeTour));
+      tester
+          .widget<MapTopChrome>(find.byType(MapTopChrome))
+          .onModeSelected(MapMode.tour);
       await tester.pumpAndSettle();
 
       expect(container.read(mapModeProvider), MapMode.tour);

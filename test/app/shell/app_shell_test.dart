@@ -4,11 +4,17 @@ import 'package:fact_app/app/localization/language_preference_store.dart';
 import 'package:fact_app/app/localization/localization_providers.dart';
 import 'package:fact_app/app/onboarding/onboarding_providers.dart';
 import 'package:fact_app/app/onboarding/tour_store.dart';
+import 'package:fact_app/app/shell/branch_cross_fade.dart';
 import 'package:fact_app/app/shell/floating_tab_bar.dart';
 import 'package:fact_app/app/shell/shell_tab.dart';
 import 'package:fact_app/app/shell/shell_tab_icon.dart';
 import 'package:fact_app/app/theme/fact_colors.dart';
+import 'package:fact_app/features/challenges/presentation/pages/challenges_page.dart';
+import 'package:fact_app/features/collection/presentation/pages/collection_page.dart';
 import 'package:fact_app/features/discovery/presentation/pages/map_page.dart';
+import 'package:fact_app/features/facts/application/fact_providers.dart';
+import 'package:fact_app/features/facts/domain/entities/fact.dart';
+import 'package:fact_app/features/facts/presentation/pages/fact_page.dart';
 import 'package:fact_app/features/identity/domain/first_launch_store.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/first_launch_providers.dart';
 import 'package:fact_app/features/profile/presentation/pages/profile_page.dart';
@@ -48,6 +54,11 @@ void main() {
           tourStoreProvider.overrideWithValue(
             InMemoryTourStore(hasSeenTour: true),
           ),
+          // Reisebuch, Spielen und Akte lesen die Fakten. Ohne Override
+          // wiederholt Riverpod den gescheiterten Abruf über Sekunden, und der
+          // Test endet mit einem offenen Zeitgeber (siehe
+          // `challenges_page_test.dart`).
+          allFactsProvider.overrideWith((ref) async => const <Fact>[]),
         ],
         child: const FactApp(),
       ),
@@ -63,6 +74,19 @@ void main() {
   int currentBranchIndex(WidgetTester tester) => tester
       .widget<StatefulNavigationShell>(find.byType(StatefulNavigationShell))
       .currentIndex;
+
+  double layerOpacity(WidgetTester tester, ShellTab tab) => tester
+      .widget<FadeTransition>(
+        find
+            .descendant(
+              of: find.byKey(BranchCrossFade.layerKey(tab.index)),
+              matching: find.byType(FadeTransition),
+              skipOffstage: false,
+            )
+            .first,
+      )
+      .opacity
+      .value;
 
   group('Tab-Leiste', () {
     testWidgets('zeigt die vier Beschriftungen aus chrome.jsx', (tester) async {
@@ -89,21 +113,22 @@ void main() {
       expect(tabLabel('Karte'), findsNothing);
     });
 
-    testWidgets('setzt den aktiven Eintrag auf Gewicht 800 und die übrigen '
-        'auf 600', (tester) async {
+    testWidgets('setzt den aktiven Eintrag auf Gewicht 900 und die übrigen '
+        'auf 700', (tester) async {
       await pumpApp(tester);
 
       TextStyle styleOf(String label) =>
           tester.widget<Text>(tabLabel(label)).style!;
 
-      expect(styleOf('Karte').fontWeight, FontWeight.w800);
+      // Glas-Leiste seit `286b4ab`, chrome.jsx:148 und :166-172.
+      expect(styleOf('Karte').fontWeight, FontWeight.w900);
       expect(styleOf('Karte').color, FactColors.light.red);
       expect(styleOf('Karte').fontFamily, 'Nunito');
-      expect(styleOf('Karte').fontSize, 10);
+      expect(styleOf('Karte').fontSize, 11);
 
       for (final label in <String>['Reisebuch', 'Spielen', 'Profil']) {
-        expect(styleOf(label).fontWeight, FontWeight.w600, reason: label);
-        expect(styleOf(label).color, const Color(0x59000000), reason: label);
+        expect(styleOf(label).fontWeight, FontWeight.w700, reason: label);
+        expect(styleOf(label).color, const Color(0xB3000000), reason: label);
       }
     });
 
@@ -123,17 +148,24 @@ void main() {
     testWidgets('hält die Höhe aus chrome.jsx ein', (tester) async {
       await pumpApp(tester);
 
-      // 8 + (2 + 30 + 2 + 10 + 2) + 8 Innenabstand, dazu 2x1 Rahmen ergibt die
-      // Pille mit 64. Der Abstand nach unten ist max(14, Safe Area), in der
-      // Testumgebung ohne Safe Area also 14.
-      expect(tester.getSize(find.byType(FloatingTabBar)).height, 78);
+      // 6 + (2 + 30 + 3 + 12 + 2) + 6 Innenabstand, dazu 2x1 Rahmen ergibt
+      // die Pille mit 63; die Spalte liegt mit 49 knapp über der Mindesthöhe
+      // 48 (chrome.jsx:112, :145-147, :151, :168). Der Abstand nach unten
+      // ist max(14, Safe Area), in der Testumgebung also 14.
+      expect(
+        tester.getSize(find.byType(FloatingTabBar)).height,
+        moreOrLessEquals(77, epsilon: 0.01),
+      );
       // Dieselbe Zahl noch einmal, diesmal gegen die beiden Konstanten. Sie
       // nagelt `nominalPillHeight` fest: dieser Wert ist der Ersatzwert des
       // Tutorial-Chrome, solange die Leiste noch nicht gemessen ist, und er
       // würde sonst still von der echten Pille wegdriften.
       expect(
         tester.getSize(find.byType(FloatingTabBar)).height,
-        FloatingTabBar.minBottomInset + FloatingTabBar.nominalPillHeight,
+        moreOrLessEquals(
+          FloatingTabBar.minBottomInset + FloatingTabBar.nominalPillHeight,
+          epsilon: 0.01,
+        ),
       );
     });
   });
@@ -155,7 +187,7 @@ void main() {
       expect(find.byType(ProfilePage), findsOneWidget);
       expect(
         tester.widget<Text>(tabLabel('Profil')).style!.fontWeight,
-        FontWeight.w800,
+        FontWeight.w900,
       );
     });
 
@@ -186,6 +218,134 @@ void main() {
 
       expect(mapNavigator(), same(before));
       expect(currentBranchIndex(tester), ShellTab.map.index);
+    });
+  });
+
+  // P32, `docs/rebuild/p32-tabs.md`: der aktive Tab wird erneut angetippt.
+  group('Erneuter Tipp auf den aktiven Tab', () {
+    testWidgets('Reisebuch: genau ein Tipp auf den aktiven Tab zählt', (
+      tester,
+    ) async {
+      await pumpApp(tester);
+
+      await tester.tap(tabLabel('Reisebuch'));
+      await tester.pumpAndSettle();
+      int requests() => tester
+          .widget<CollectionPage>(find.byType(CollectionPage))
+          .overviewRequests;
+      expect(requests(), 0, reason: 'der Wechsel selbst ist kein Tipp darauf');
+
+      await tester.tap(tabLabel('Reisebuch'));
+      await tester.pumpAndSettle();
+      expect(requests(), 1);
+
+      // Hin und zurück ist wieder ein Wechsel, kein erneuter Tipp.
+      await tester.tap(tabLabel('Karte'));
+      await tester.pumpAndSettle();
+      await tester.tap(tabLabel('Reisebuch'));
+      await tester.pumpAndSettle();
+      expect(requests(), 1);
+      expect(currentBranchIndex(tester), ShellTab.collection.index);
+    });
+
+    testWidgets('Spielen: der Zähler kommt bei der Seite an', (tester) async {
+      await pumpApp(tester);
+
+      await tester.tap(tabLabel('Spielen'));
+      await tester.pumpAndSettle();
+      await tester.tap(tabLabel('Spielen'));
+      await tester.pumpAndSettle();
+      await tester.tap(tabLabel('Spielen'));
+      await tester.pumpAndSettle();
+
+      expect(
+        tester
+            .widget<ChallengesPage>(find.byType(ChallengesPage))
+            .overviewRequests,
+        2,
+      );
+    });
+
+    testWidgets('Karte: eine offene Akte schließt, die Karte bleibt', (
+      tester,
+    ) async {
+      await pumpApp(tester);
+      GoRouter.of(tester.element(find.byType(MapPage))).go('/map/fact/1');
+      await tester.pumpAndSettle();
+      expect(find.byType(FactPage), findsOneWidget);
+
+      await tester.tap(tabLabel('Karte'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(FactPage), findsNothing);
+      expect(find.byType(MapPage), findsOneWidget);
+      expect(currentBranchIndex(tester), ShellTab.map.index);
+    });
+
+    testWidgets('ein erneuter Tipp blendet nichts über', (tester) async {
+      await pumpApp(tester);
+
+      await tester.tap(tabLabel('Karte'));
+      await tester.pump();
+      await tester.pump(BranchCrossFade.duration ~/ 2);
+
+      expect(layerOpacity(tester, ShellTab.map), 1);
+    });
+  });
+
+  group('Überblenden beim Tabwechsel', () {
+    testWidgets('der neue Tab blendet über dem alten ein', (tester) async {
+      await pumpApp(tester);
+
+      await tester.tap(tabLabel('Profil'));
+      await tester.pump();
+      await tester.pump(BranchCrossFade.duration ~/ 2);
+
+      final double midway = layerOpacity(tester, ShellTab.profile);
+      expect(midway, greaterThan(0));
+      expect(midway, lessThan(1));
+      // Der alte Tab liegt währenddessen voll deckend darunter, sonst
+      // schiene der Hintergrund durch (das Aufblitzen, das `38a5ae3`
+      // beseitigt hat).
+      expect(find.byType(MapPage), findsOneWidget);
+      expect(layerOpacity(tester, ShellTab.map), 1);
+
+      await tester.pumpAndSettle();
+      expect(layerOpacity(tester, ShellTab.profile), 1);
+      expect(find.byType(MapPage), findsNothing, reason: 'jetzt offstage');
+    });
+
+    testWidgets('bei reduzierter Bewegung wechselt der Tab sofort', (
+      tester,
+    ) async {
+      tester.platformDispatcher.accessibilityFeaturesTestValue =
+          const FakeAccessibilityFeatures(disableAnimations: true);
+      addTearDown(
+        tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
+      );
+      await pumpApp(tester);
+
+      await tester.tap(tabLabel('Profil'));
+      await tester.pump();
+
+      expect(layerOpacity(tester, ShellTab.profile), 1);
+      expect(find.byType(MapPage), findsNothing);
+    });
+
+    testWidgets('nach dem Überblenden nimmt nur der neue Tab Tipps an', (
+      tester,
+    ) async {
+      await pumpApp(tester);
+
+      await tester.tap(tabLabel('Profil'));
+      await tester.pump();
+      await tester.pump(BranchCrossFade.duration ~/ 2);
+
+      // Schon während des Überblendens: der alte Tab ist nicht mehr
+      // bedienbar.
+      expect(find.byType(MapPage).hitTestable(), findsNothing);
+      await tester.pumpAndSettle();
+      expect(find.byType(ProfilePage).hitTestable(), findsOneWidget);
     });
   });
 

@@ -1,4 +1,5 @@
 import 'package:fact_app/core/anchors/anchor_id.dart';
+import 'package:fact_app/features/discovery/presentation/map_mode.dart';
 
 /// Die Ankerkennungen des Kartenbildschirms.
 ///
@@ -120,7 +121,16 @@ abstract final class DiscoveryAnchors {
   ///
   /// Absichtlich **nicht** aus [values] abgeleitet: [values] bleibt
   /// vollständig, diese Menge schrumpft mit jedem gebauten Widget.
+  ///
+  /// **Seit P32 hängen [modeFactFinder] und [modeTour] am Schalter
+  /// `MapMode.switcherVisible`.** Ist der Umschalter aus (J6, in v1), fehlen
+  /// beide Knöpfe absichtlich, und Tutorial-Schritt 6 zeigt seine Blase ohne
+  /// Ring. Ist er an, fallen sie wieder heraus, und ein fehlender Knopf
+  /// schlägt wieder an.
   static final Set<AnchorId> knownMissing = Set<AnchorId>.unmodifiable(
-    <AnchorId>[userMarker],
+    <AnchorId>[
+      userMarker,
+      if (!MapMode.switcherVisible) ...<AnchorId>[modeFactFinder, modeTour],
+    ],
   );
 }

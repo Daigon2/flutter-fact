@@ -50,4 +50,28 @@ enum MapMode {
 
   /// Der Startmodus, `screen-map.jsx:1354`: `useState('fact-finder')`.
   static const MapMode initial = factFinder;
+
+  /// Ob der Umschalter über der Karte zu sehen ist (J6, P32).
+  ///
+  /// **In v1 aus.** Der Rundgang ist nach E3 nicht in v1, und ein Knopf, der
+  /// nur „kommt bald“ sagt, enttäuscht beim ersten Start. Das ist die
+  /// Empfehlung zu J6 in `docs/rebuild/fragen.md`; die Frage ist offen, und
+  /// dieser Schalter macht die Antwort in einer Zeile umkehrbar.
+  ///
+  /// Was an ihm hängt, und nur das:
+  ///
+  /// * `MapTopChrome.showModeToggle` übernimmt ihn als Vorgabe;
+  /// * `DiscoveryAnchors.knownMissing` nimmt die beiden Knopf-Anker auf,
+  ///   solange er aus ist, damit Tutorial-Schritt 6 ohne Ring weiterläuft,
+  ///   statt in Debug anzuschlagen.
+  ///
+  /// Ohne Umschalter bleibt der Modus bei [initial]; Leuchtfeuer und
+  /// Sammel-Overlay fragen ihn weiter ab und sehen immer [factFinder].
+  ///
+  /// **Vor dem Einschalten nachziehen:** die Quelle beschriftet die Knöpfe
+  /// inzwischen mit `map.mode.explore` / `map.mode.tour` („Entdecken“ /
+  /// „Rundgang“) statt `map.factFinder` / `map.tour`, mit `minHeight: 44`,
+  /// Nunito 900 in 14 und einer dunklen Pille für den aktiven Knopf
+  /// (`screen-map.jsx:5153-5191`). Siehe `docs/rebuild/p32-tabs.md`.
+  static const bool switcherVisible = false;
 }

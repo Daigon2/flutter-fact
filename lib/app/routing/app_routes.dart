@@ -44,6 +44,9 @@ import 'dart:async';
 
 import 'package:fact_app/app/onboarding/onboarding_host.dart';
 import 'package:fact_app/app/shell/app_shell.dart';
+import 'package:fact_app/app/shell/branch_cross_fade.dart';
+import 'package:fact_app/app/shell/shell_tab.dart';
+import 'package:fact_app/app/shell/tab_overview_requests.dart';
 import 'package:fact_app/features/challenges/presentation/pages/challenges_page.dart';
 import 'package:fact_app/features/challenges/presentation/widgets/hunt_pill.dart';
 import 'package:fact_app/features/collection/application/library_providers.dart';
@@ -125,6 +128,20 @@ class AppShellRoute extends StatefulShellRouteData {
   ) {
     return OnboardingHost(child: AppShell(navigationShell: navigationShell));
   }
+
+  /// Der Behälter der Zweige: Überblenden statt `IndexedStack` (P32).
+  ///
+  /// `go_router_builder` liest diesen statischen Namen und reicht ihn an
+  /// `StatefulShellRoute` weiter. Was der Behälter tut und warum, steht an
+  /// [BranchCrossFade].
+  static Widget $navigatorContainerBuilder(
+    BuildContext context,
+    StatefulNavigationShell navigationShell,
+    List<Widget> children,
+  ) => BranchCrossFade(
+    currentIndex: navigationShell.currentIndex,
+    children: children,
+  );
 }
 
 /// Zweig "Karte", Wurzel `/map`.
@@ -294,7 +311,10 @@ class CollectionRoute extends GoRouteData with $CollectionRoute {
 
   @override
   Widget build(BuildContext context, GoRouterState state) =>
-      const CollectionPage();
+      const _OverviewAware(tab: ShellTab.collection, builder: _collection);
+
+  static Widget _collection(int overviewRequests) =>
+      CollectionPage(overviewRequests: overviewRequests);
 }
 
 /// Wurzelseite des Challenge-Tabs.
@@ -304,7 +324,32 @@ class ChallengesRoute extends GoRouteData with $ChallengesRoute {
 
   @override
   Widget build(BuildContext context, GoRouterState state) =>
-      const ChallengesPage();
+      const _OverviewAware(tab: ShellTab.challenges, builder: _challenges);
+
+  static Widget _challenges(int overviewRequests) =>
+      ChallengesPage(overviewRequests: overviewRequests);
+}
+
+/// Reicht den Zähler „aktiver Tab erneut angetippt“ an die Wurzelseite (P32).
+///
+/// Kompositions-Adapter auf App-Ebene wie die übrigen in dieser Datei: die
+/// Seite bekommt eine Zahl und kennt `app/shell/` nicht. `select` auf den
+/// eigenen Tab, damit ein Tipp auf einen anderen Tab diese Seite nicht neu
+/// baut. Siehe `tab_overview_requests.dart`.
+class _OverviewAware extends ConsumerWidget {
+  const _OverviewAware({required this.tab, required this.builder});
+
+  final ShellTab tab;
+  final Widget Function(int overviewRequests) builder;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => builder(
+    ref.watch(
+      tabOverviewRequestsProvider.select(
+        (TabOverviewRequests requests) => requests.of(tab),
+      ),
+    ),
+  );
 }
 
 /// Wurzelseite des Profil-Tabs.
