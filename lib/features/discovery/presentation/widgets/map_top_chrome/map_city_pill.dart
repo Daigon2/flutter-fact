@@ -18,7 +18,8 @@ class MapCityPill extends StatelessWidget {
   /// Der angezeigte Stadtname.
   final String name;
 
-  /// Beschriftung für die Sprachausgabe, `title` in der Quelle (`:3106`).
+  /// Beschriftung für die Sprachausgabe, `aria-label` der Quelle. Sie nennt
+  /// die Stadt schon, deshalb ersetzt sie den sichtbaren Text.
   final String tooltip;
 
   /// Tipp auf die Pille. `null` heißt: nicht antippbar.
@@ -57,6 +58,8 @@ class MapCityPill extends StatelessWidget {
     return Semantics(
       button: true,
       label: tooltip,
+      excludeSemantics: true,
+      onTap: onTap,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: onTap,

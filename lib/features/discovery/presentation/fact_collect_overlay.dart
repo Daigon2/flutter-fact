@@ -89,6 +89,7 @@ import 'package:fact_app/features/discovery/presentation/map_camera_intents.dart
 import 'package:fact_app/features/discovery/presentation/map_mode.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/fact_overlay_providers.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/fact_way_providers.dart';
+import 'package:fact_app/features/discovery/presentation/notifiers/map_flight_requests.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/map_mode_providers.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/user_location_providers.dart';
 import 'package:fact_app/features/facts/application/collected_facts_providers.dart';
@@ -337,6 +338,16 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
     _pointTapSubscription = _host.pointTaps.listen(_onPointTap);
     _cameraSubscription = _host.cameraChanges.listen(_onCameraChange);
     _userPanSubscription = _host.cameraFreedByUser.listen((_) => _onUserPan());
+
+    // P42, P43: Flüge in eine Stadt oder zu einem Fakt.
+    ref.listenManual<MapFlightRequest?>(mapFlightRequestProvider, (
+      MapFlightRequest? previous,
+      MapFlightRequest? next,
+    ) {
+      if (next != null) {
+        _onFlightRequest(next);
+      }
+    });
 
     // P27e: der Wechsel Entdecken/Rundgang, siehe [_onModeChange].
     ref.listenManual<MapMode>(
@@ -1344,6 +1355,37 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
     final _FactTeaser? teaser = _teaser;
     if (teaser != null && teaser.inOverview) {
       setState(() => _teaser = teaser.withOverview(inOverview: false));
+    }
+  }
+
+  /// Ein Flug in eine Stadt (`mapFlyToCity`, `screen-map.jsx:4706-4714`) oder
+  /// zu einem Fakt (`fact-focus`, `:4193-4211`).
+  ///
+  /// Beide rufen zuerst `mapClearOverview`: Weg weg, Übersicht verlassen, und
+  /// zwar ohne Rückfahrt zum Nutzer, genau wie beim Verschieben. Der Flug
+  /// selbst ist die einzige Kamerafahrt.
+  void _onFlightRequest(MapFlightRequest request) {
+    _onUserPan();
+    switch (request) {
+      case MapFlightToPlace():
+        _host.submitIntent(cityFlightIntent(request.position));
+      case MapFlightToFact():
+        final MapOverlayPoint? point = _latestOverlay?.points
+            .where((MapOverlayPoint point) => point.id == request.factId)
+            .firstOrNull;
+        // Ohne Punkt fliegt die Karte trotzdem, nur ohne Karte unten.
+        if (point != null) {
+          setState(() {
+            _teaser = _FactTeaser(
+              factId: point.id,
+              position: point.position,
+              style:
+                  factBalloonCategoryOf(point.styleId) ??
+                  factCategoryStylesByKey[fallbackFactCategoryKey]!,
+            );
+          });
+        }
+        _host.submitIntent(factFlightIntent(request.position));
     }
   }
 

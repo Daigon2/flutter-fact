@@ -9,8 +9,10 @@ import 'package:fact_app/core/diagnostics/diagnostics_providers.dart';
 import 'package:fact_app/core/preferences/key_value_store.dart';
 import 'package:fact_app/features/challenges/application/active_hunt_providers.dart';
 import 'package:fact_app/features/challenges/data/key_value_active_hunt_store.dart';
+import 'package:fact_app/features/city/application/city_intro_providers.dart';
 import 'package:fact_app/features/city/application/city_providers.dart';
 import 'package:fact_app/features/city/application/current_city_providers.dart';
+import 'package:fact_app/features/city/data/key_value_city_intro_seen_store.dart';
 import 'package:fact_app/features/city/data/supabase_city_repository.dart';
 import 'package:fact_app/features/city/domain/value_objects/city_point.dart';
 import 'package:fact_app/features/collection/application/collect_fact_service.dart';
@@ -334,6 +336,10 @@ ProviderScope productionProviderScope({
       // P36: die Wahl auf der Erklärkarte, `fact_loc_primed`.
       locationPrimeStoreProvider.overrideWithValue(
         KeyValueLocationPrimeStore(preferences),
+      ),
+      // P43: für welche Städte die Einladung schon kam, je Gerät.
+      cityIntroSeenStoreProvider.overrideWithValue(
+        KeyValueCityIntroSeenStore(preferences),
       ),
       languagePreferenceStoreProvider.overrideWithValue(
         KeyValueLanguagePreferenceStore(preferences),

@@ -211,12 +211,12 @@ eigene war.
   vor der Übersicht. Die Quelle setzt nur `camMode` auf `follow`, die
   Kamera kommt mit dem nächsten GPS-Takt auf dem Zoom der Übersicht. Ohne
   Übersicht bleibt der Weg beim Moduswechsel stehen, wie dort.
-- **Nicht gebaut, weil es den Auslöser im Neubau nicht gibt:** der Flug zu
+- **Mit P42 und P43 nachgezogen** (`p42-p43-staedte.md`); bis dahin fehlte
+  der Auslöser: der Flug zu
   einem Fakt (`fact-focus`, `sm:4193-4211`, ausgelöst aus
   `screen-fact.jsx:269` und `screen-city-intro.jsx:465`) und der Flug in
-  eine Stadt aus dem Städte-Blatt (`mapFlyToCity`, `sm:4707-4714`). Die
-  Stadt-Pille des Neubaus ist `recenter` (`sm:3106`), und `recenter` lässt
-  den Weg ausdrücklich stehen.
+  eine Stadt aus dem Städte-Blatt (`mapFlyToCity`, `sm:4707-4714`). Beide
+  löschen den Weg.
 - **Fund in der Quelle:** der Kommentar in `recenter` (`sm:4719-4720`) zählt
   als Löschgründe nur „Weg ausblenden, Ankunft, anderen Ballon, Modus- oder
   Stadtwechsel“. Der Code löscht zusätzlich beim Schieben und beim Flug zu

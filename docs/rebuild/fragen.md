@@ -332,6 +332,34 @@ Schieb die Karte in eine unserer Städte und starte dort.“, englisch „FACT i
 here yet. Move the map to one of our cities and start there.“
 **Bis dahin gebaut:** der vorhandene Satz.
 
+### J19 Was sagt das Städte-Blatt, wenn es keine Städte zeigen kann?
+**Lage:** Ein Tipp auf den Stadtnamen öffnet „FACT gibt es in N Städten“. Ist
+noch keine Stadt freigeschaltet oder fehlt das Netz, zeigt die PWA ein fast
+leeres Blatt („FACT gibt es in 0 Städten“). Dafür gibt es keinen Text.
+**Möglichkeiten:** die Vorschläge unten, oder eigene Sätze von dir.
+**Empfehlung, so gebaut:**
+- Überschrift, solange N unbekannt ist: „Unsere Städte“, englisch „Our cities“.
+- Keine Stadt: „Noch ist keine Stadt freigeschaltet. Schau bald wieder vorbei.“,
+  englisch „No city is live yet. Check back soon.“
+- Laden gescheitert: „Die Städte lassen sich gerade nicht laden. Prüf deine
+  Verbindung.“, englisch „We can't load the cities right now. Check your
+  connection.“, dazu der Knopf „Nochmal versuchen“.
+
+Ändern heißt: zwei Zeilen je Satz in `app_strings_supplement.dart`.
+
+### J20 Woher kommen die Bilder der Stadt-Intros?
+**Lage:** Die 16 Bilder liegen bei Wikimedia und werden, wie in der PWA, bei
+jedem Nutzer direkt von dort geladen. Drei Dinge sprechen auf Dauer dagegen:
+Wikimedia drosselt (beim Prüfen kamen für sieben Städte Antworten „zu viele
+Anfragen“), das Bild zu Rom ist das Original mit 4 MB, und die IP-Adresse der
+Nutzer geht an einen Dritten, was in die Datenschutzerklärung gehört.
+**Möglichkeiten:** so lassen, die Bilder in unseren eigenen Speicher legen, oder
+sie mit der App ausliefern (funktioniert auch ohne Netz, macht sie größer).
+**Empfehlung:** vor dem Start in den eigenen Speicher, verkleinert, mit
+demselben Bildnachweis. Den Speicherplatz richtet Dairen ein.
+**Bis dahin gebaut:** wie in der PWA, ohne Bild bleibt ein Farbverlauf stehen.
+Einzelheiten in `docs/rebuild/p42-p43-staedte.md`.
+
 ## Beantwortet
 
 - 16.12.2026, J17 hat sich erledigt (Abmelden ohne Netz): Funde, die der Server

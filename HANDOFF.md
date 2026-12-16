@@ -16,7 +16,7 @@ steht in den Dokumenten der Tabelle.
 
 ## Stand
 
-**Zuletzt aktualisiert:** 16.12.2026, nach P11 und P12.
+**Zuletzt aktualisiert:** 16.12.2026, nach P42 und P43.
 
 - **35 von 50 Schritten** stehen auf `[x]`: 1 bis 22, 25 bis 27, 31, 33 bis 37,
   39 und 45 bis 47. Davon sind **20, 22 und 31 nur lokal fertig.**
@@ -38,10 +38,10 @@ steht in den Dokumenten der Tabelle.
 ## Als Nächstes
 
 Die Reihenfolge steht in `docs/rebuild/queue.md` und wird nur dort gepflegt.
-Das oberste offene Paket ist dran. Stand 16.12.2026 nach P11 und P12: als
-Nächstes P42 und P43 (Städte-Blatt, Stadt-Intro), P41 wartet auf den
-Routendienst. Offene Fragen: J9 bis J18 an Janek (J13 muss vor der
-Veröffentlichung entschieden sein), D3 bis D7 an Dairen, Wortlaut in
+Das oberste offene Paket ist dran. Stand 16.12.2026 nach P42 und P43: als
+Nächstes F2 (Städtefarben zweisprachig), dann P10 und P12b. P41 wartet auf
+den Routendienst. Offene Fragen: J9 bis J20 an Janek (J13 und J20 vor der
+Veröffentlichung), D2 bis D7 an Dairen, Wortlaut in
 `docs/rebuild/fragen.md`. Am Gerät zu prüfen steht je Paket in der
 Warteschlange (Figur, Linie). Docker läuft;
 `npx supabase@2.116.0 db start` und `… test db` gehen lokal.
@@ -96,6 +96,15 @@ Die letzten fünf Einträge, neueste zuerst. Wer einen neuen einträgt, streicht
 den ältesten; die vollständigen Einträge bis zum 04.09.2026 stehen im Archiv
 `docs/protocol/2026-08-bis-12.md`, neuere werden dort angehängt.
 
+### 16.12.2026, Städte-Blatt und Stadt-Intro (P42, P43)
+
+Tipp auf den Stadtnamen öffnet „FACT gibt es in N Städten“, ein Neuling
+bekommt bei der Ankunft je Stadt einmal eine Einladung zum Intro.
+**Überraschend:** die Bilder der PWA stehen teils ohne den Nachweis da, den
+ihre Lizenz verlangt (E-92, dort weiter offen), und Wien fehlt in ihrem
+Blatt (E-90). Der Abgleich mit den Städtefarben der PWA ist seit Oktober
+rot, und die CI kann es nicht merken (E-94, jetzt F2).
+
 ### 16.12.2026, die Stadt bekommt ein Zuhause (P11, P12)
 
 `public.cities` liefert die freigeschalteten Städte, die Karte zeigt die
@@ -132,10 +141,3 @@ Datenbank, Ankunftsregeln, Spielfigur neu. **Überraschend:** der Aufnäher
 der Figur gilt jeder Stadt mit 10 Geschichten, nicht der aktuellen; und
 der Linter der Pipeline warnt bei kurzen Hooks nur, die Datenbank hätte
 sie abgelehnt. Für den Hook gibt es keinen Schreibweg (D3).
-
-### 15.12.2026 nachts, die PWA ist weitergelaufen (P09 bis P27a)
-
-Münzen, Level und Sammlung kommen vom Server, jedes Konto hat seine eigene
-Liste. Dann der Abgleich mit der PWA vom Oktober (E9). **Überraschend:**
-der Textgenerator las zwei von neun Textdateien, 714 statt 2514 Texte, und
-den Hook des Ballon-Tipps hat kein einziger Fakt (J8).

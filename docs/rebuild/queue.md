@@ -164,7 +164,7 @@ Stand in `lib/`, bevor es baut.
 - [x] **P27 Fakten-Karte und Ballon-Tipp** (Spezifikation
   `docs/rebuild/p27-ballon-tipp.md`; P27a bis P27e erledigt
   (P27c am 16.12.2026); Flug zu einem Fakt und in eine Stadt
-  löschen den Weg, sobald es beides gibt, P42). Aufgeteilt: P27a Teaser-Zeile
+  löschen den Weg seit P42 und P43). Aufgeteilt: P27a Teaser-Zeile
   wie `screen-map.jsx:5947-5952` (im Radius `map.teaser.here`, sonst Hook,
   sonst `map.teaser.fallback`; Kategorie mit Namen statt Titel), P27b Knopf
   „Einsammeln“/„Weg zeigen“, P27c einklappbare Karte „Nächster Fakt“.
@@ -296,11 +296,14 @@ Stand in `lib/`, bevor es baut.
 
 - [ ] **P41 „Weg zeigen“ mit Fußweg.** Nach J7 (Routendienst über den
   Server). Bis dahin reicht die Luftlinie aus P27.
-- [ ] **P42 Städte-Blatt** am Stadtnamen: „FACT gibt es in N Städten“,
-  Antippen fliegt hin. Braucht P11, P12.
-- [ ] **P43 Stadt-Intro** bei Ankunft in einer Stadt (12 Städte, DE/EN).
+- [x] **P42 Städte-Blatt** am Stadtnamen: „FACT gibt es in N Städten“,
+  Antippen fliegt hin. Braucht P11, P12. Erledigt am 16.12.2026
+  (`docs/rebuild/p42-p43-staedte.md`); zeigt Städte, sobald die View
+  `public.cities` ausgerollt ist. Texte ohne Städte: J19.
+- [x] **P43 Stadt-Intro** bei Ankunft in einer Stadt (12 Städte, DE/EN).
   Inhalte ins Bundle, solange `city_texts` sie nicht trägt (nach
-  Empfehlung, betrifft nur die Ablage).
+  Empfehlung, betrifft nur die Ablage). Erledigt am 16.12.2026, Inhalt aus
+  `city-intros.jsx` erzeugt; Herkunft der Bilder: J20.
 - [ ] **P44 Kiosk und Level-Belohnungen (DB und App).** Nach J3 und J4:
   Kauf-RPC auf `cosmetic_items`, Preise aus der PWA, Anprobieren an der
   Figur; Level-Aufstieg zahlt Münzen über eine eigene `reward_rule`.
@@ -356,6 +359,12 @@ Jagd-Feinschliff und Creator bei ihren Schritten nach v1.
   der Virenscanner). Unabhängig von P06. Prüfen, ob die CI grün bleibt;
   dann den Test auf ein Verzeichnis unterhalb des Projekts umstellen oder
   den Temp-Ordner vom Scan ausnehmen.
+
+- [ ] **F2 Städtefarben zweisprachig (E-94).** Die PWA hat in
+  `wallet-colors.jsx` seit `d6ab624` zwölf Städte mit Namen und Regionen in
+  DE und EN, hier stehen fünf nur auf Deutsch. Parser und Typ in
+  `collection` umstellen, danach muss `generate_curated_data --check` ohne
+  `--only` wieder grün sein.
 
 ### Danach
 

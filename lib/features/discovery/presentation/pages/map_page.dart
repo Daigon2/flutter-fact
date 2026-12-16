@@ -143,8 +143,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// Münzen, Level und Fortschritt kommen vom Server (P09), über
 /// `shownProgressProvider` und `shownLevelProvider`. Die Stadt-Pille zeigt
 /// seit P11 `currentCityProvider`, also die Stadt an der Kartenmitte, und
-/// „Unterwegs“, wenn dort keine ist. Ein Tipp auf sie bewegt heute die Kamera;
-/// das Städte-Blatt der PWA ist P42.
+/// „Unterwegs“, wenn dort keine ist. Ein Tipp auf sie öffnet das
+/// Städte-Blatt (P42), siehe [MapPage.onShowCities].
 class MapPage extends ConsumerStatefulWidget {
   /// Erzeugt den Karten-Bildschirm mit der Kartenfläche [mapSurface].
   const MapPage({
@@ -152,6 +152,7 @@ class MapPage extends ConsumerStatefulWidget {
     this.userMarker,
     this.huntOverlay,
     this.onShowLevelPath,
+    this.onShowCities,
     this.now,
     this.buildBalloonImages = buildFactBalloonImages,
     super.key,
@@ -199,6 +200,12 @@ class MapPage extends ConsumerStatefulWidget {
   /// `progression/presentation`, und dieses Feature darf es nicht sehen
   /// (Regel 8). Ohne Ziel zeigt die Blase den Knopf nicht.
   final VoidCallback? onShowLevelPath;
+
+  /// Öffnet das Städte-Blatt, der Tipp auf die Stadt-Pille (P42).
+  ///
+  /// Nullbar aus demselben Grund wie [onShowLevelPath]: das Blatt gehört
+  /// `city/presentation` (Regel 8). Ohne Ziel ist die Pille kein Knopf.
+  final VoidCallback? onShowCities;
 
   /// Die Uhr des Kompass-Wachhunds, siehe `_MapPageState._now`.
   ///
@@ -927,11 +934,10 @@ class _MapPageState extends ConsumerState<MapPage> {
   ///
   /// Folgt die Kamera nicht (verschoben oder in der Übersicht), holt der Tipp
   /// sie zurück und jubelt nicht; sonst jubelt die Figur. Das Zurückholen ist
-  /// derselbe Weg wie bei der Stadt-Pille, [_onCityTap]: in der Quelle rufen
-  /// beide `recenter`.
+  /// `recenter` der Quelle, [_recenterOnUser].
   void _onAvatarTap() {
     if (!ref.read(mapHostProvider).followsUser) {
-      _onCityTap();
+      _recenterOnUser();
       return;
     }
     _cheers.value++;
@@ -1165,8 +1171,10 @@ class _MapPageState extends ConsumerState<MapPage> {
     return fix == null ? null : mapPositionOf(fix);
   }
 
-  /// Tipp auf die Stadt-Pille: neuzentrieren (`screen-map.jsx:3106`).
-  void _onCityTap() {
+  /// Holt die Kamera zum Nutzer zurück, `recenter` (`screen-map.jsx:4717`).
+  ///
+  /// Bis P42 hing auch die Stadt-Pille daran.
+  void _recenterOnUser() {
     final MapCameraView? camera = _camera;
     final MapPosition? target = _target;
     if (camera == null || target == null) {
@@ -1382,7 +1390,7 @@ class _MapPageState extends ConsumerState<MapPage> {
           // einmal einen Zeiger (`cursor: userPos ? pointer : default`,
           // `screen-map.jsx:3112`), und `recenter` kehrte ohnehin sofort
           // zurück (`:2978-2979`).
-          onCityTap: hasFix ? _onCityTap : null,
+          onCityTap: widget.onShowCities,
           // Der Kompass ist immer bedienbar, auch ohne Ortung: der Tipp löst
           // unbedingt das Einrasten der Blickrichtung (`:3182`).
           onCompassTap: _onCompassTap,

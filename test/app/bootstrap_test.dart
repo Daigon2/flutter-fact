@@ -17,8 +17,10 @@ import 'package:fact_app/features/challenges/data/key_value_active_hunt_store.da
 import 'package:fact_app/features/challenges/domain/active_hunt_store.dart';
 import 'package:fact_app/features/challenges/domain/entities/active_hunt.dart';
 import 'package:fact_app/features/challenges/domain/value_objects/hunt_duration.dart';
+import 'package:fact_app/features/city/application/city_intro_providers.dart';
 import 'package:fact_app/features/city/application/city_providers.dart';
 import 'package:fact_app/features/city/application/current_city_providers.dart';
+import 'package:fact_app/features/city/data/key_value_city_intro_seen_store.dart';
 import 'package:fact_app/features/city/domain/value_objects/city_point.dart';
 import 'package:fact_app/features/collection/application/collect_fact_service.dart';
 import 'package:fact_app/features/discovery/application/map_orientation_providers.dart';
@@ -462,6 +464,19 @@ void main() {
       addTearDown(container.dispose);
 
       expect(container.read(tourStoreProvider).hasSeenTour(), isTrue);
+    });
+
+    test('bindet cityIntroSeenStoreProvider an den Speicher (P43)', () {
+      final container = ProviderContainer(
+        overrides: _scope(
+          preferences: InMemoryKeyValueStore(<String, Object>{
+            KeyValueCityIntroSeenStore.storageKey: '["rom"]',
+          }),
+        ).overrides,
+      );
+      addTearDown(container.dispose);
+
+      expect(container.read(cityIntroSeenProvider), <String>{'rom'});
     });
 
     test('bindet audioModeStoreProvider an den übergebenen Speicher', () {

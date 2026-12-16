@@ -623,4 +623,34 @@ void main() {
       expect(releasesBearingLock(intent), isFalse);
     });
   });
+
+  group('Flüge zu einem Ort (P42, P43)', () {
+    const MapPosition rome = MapPosition(latitude: 41.896, longitude: 12.4822);
+
+    test('in eine Stadt: Zoom 14,5 in 1600 ms, danach bleibt sie dort', () {
+      final MapCameraOneShot intent = cityFlightIntent(rome);
+
+      expect(intent.change.center, rome);
+      expect(intent.change.zoom, 14.5);
+      expect(
+        intent.motion,
+        const MapCameraAnimated(Duration(milliseconds: 1600)),
+      );
+      expect(intent.freesCamera, isTrue);
+      expect(intent.resumesFollow, isFalse);
+    });
+
+    test('zu einem Fakt: Zoom 17 in 1200 ms', () {
+      final MapCameraOneShot intent = factFlightIntent(rome);
+
+      expect(intent.change.center, rome);
+      expect(intent.change.zoom, 17);
+      expect(
+        intent.motion,
+        const MapCameraAnimated(Duration(milliseconds: 1200)),
+      );
+      expect(intent.freesCamera, isTrue);
+      expect(intent.resumesFollow, isFalse);
+    });
+  });
 }

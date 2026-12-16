@@ -23,6 +23,7 @@ import 'package:fact_app/features/discovery/presentation/map_camera_intents.dart
 import 'package:fact_app/features/discovery/presentation/map_mode.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/fact_overlay_providers.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/fact_way_providers.dart';
+import 'package:fact_app/features/discovery/presentation/notifiers/map_flight_requests.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/map_mode_providers.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/user_location_providers.dart';
 import 'package:fact_app/features/facts/application/collected_facts_providers.dart';
@@ -1300,6 +1301,88 @@ void main() {
 
       expect(host.removedRouteLines, isEmpty);
       expect(find.text('200 M · $showWay'), findsOneWidget);
+    });
+
+    testWidgets('der Flug in eine Stadt löscht den Weg und stellt die Kamera '
+        'frei (P42)', (tester) async {
+      // `mapFlyToCity`, `sm:4706-4714`.
+      final ProviderContainer container = await wayTo(tester, 1200);
+      expect(find.text(backToMe), findsOneWidget, reason: 'Vorbedingung');
+      const MapPosition rome = MapPosition(latitude: 41.9, longitude: 12.48);
+
+      container.read(mapFlightRequestProvider.notifier).toPlace(rome);
+      await tester.pump();
+
+      expect(container.read(factWayProvider), isNull);
+      expect(host.removedRouteLines, <String>[factWayLineId]);
+      expect(find.text(backToMe), findsNothing);
+      // Übersicht und Flug, dazwischen keine Rückfahrt zum Nutzer.
+      expect(host.submitted, hasLength(2));
+      expect(host.submitted.last.change.center, rome);
+      expect(host.submitted.last.change.zoom, cityFlightZoom);
+      expect(host.submitted.last.freesCamera, isTrue);
+    });
+
+    testWidgets('zweimal dieselbe Stadt fliegt zweimal', (tester) async {
+      final ProviderContainer container = newContainer(
+        points: const <MapOverlayPoint>[],
+      );
+      await pumpOverlay(tester, container: container);
+      await mapComesAlive(tester);
+      const MapPosition rome = MapPosition(latitude: 41.9, longitude: 12.48);
+
+      for (var i = 0; i < 2; i++) {
+        container.read(mapFlightRequestProvider.notifier).toPlace(rome);
+        await tester.pump();
+      }
+
+      expect(host.submitted, hasLength(2));
+    });
+
+    testWidgets('der Flug zu einem Fakt zeigt unten dessen Karte (P43)', (
+      tester,
+    ) async {
+      // `fact-focus`, `sm:4193-4211`.
+      host.viewport = phone;
+      final ProviderContainer container = newContainer(
+        points: <MapOverlayPoint>[pointAt('7', 200), pointAt('8', 900)],
+        facts: <Fact>[factWith(7, 'Alter Peter'), factWith(8, 'Neues Rathaus')],
+      );
+      await pumpOverlay(tester, container: container);
+      await mapComesAlive(tester);
+      await locateUser(tester);
+      await tap(tester, tapOn('7', 200));
+      await tester.tap(find.textContaining(showWay));
+      await tester.pump();
+
+      container
+          .read(mapFlightRequestProvider.notifier)
+          .toFact(factId: '8', position: northOf(900));
+      await tester.pump();
+
+      expect(container.read(factWayProvider), isNull);
+      expect(find.text('900 M · $showWay'), findsOneWidget);
+      expect(host.submitted.last.change.center, northOf(900));
+      expect(host.submitted.last.change.zoom, factFlightZoom);
+      expect(host.submitted.last.freesCamera, isTrue);
+    });
+
+    testWidgets('der Flug zu einem unbekannten Fakt fliegt ohne Karte', (
+      tester,
+    ) async {
+      final ProviderContainer container = newContainer(
+        points: const <MapOverlayPoint>[],
+      );
+      await pumpOverlay(tester, container: container);
+      await mapComesAlive(tester);
+
+      container
+          .read(mapFlightRequestProvider.notifier)
+          .toFact(factId: '99', position: northOf(50));
+      await tester.pump();
+
+      expect(host.submitted, hasLength(1));
+      expect(find.byType(FactTeaserCard), findsNothing);
     });
 
     testWidgets('der Moduswechsel aus der Übersicht löscht den Weg und holt '

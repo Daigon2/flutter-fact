@@ -74,6 +74,33 @@ window.WalletCats = {
 window.WalletCatOrder = ['hist'];
 ''';
 
+  // Seit P43 die dritte Quelldatei, `city-intros.jsx`.
+  const validIntros = '''
+window.CITY_INTROS = {
+  "Teststadt": {
+    "slug": "teststadt",
+    "cards": [
+      { "isWelcome": true, "title": "Teststadt", "titleEn": "Test City",
+        "gradient": ["#1a3a5c", "#4a7fa5"],
+        "body": "Hallo", "bodyEn": "Hello",
+        "image": { "source": "wikimedia", "url": "https://example.org/a.jpg",
+          "credit": "Jemand · CC BY 2.0" } },
+      { "chapter": "Anfang", "chapterEn": "Start", "num": "1 / 1",
+        "isLast": true, "title": "Eins", "titleEn": "One",
+        "gradient": ["#000000", "#ffffff"],
+        "body": "Text", "bodyEn": "Copy",
+        "image": { "source": "gradient", "url": null, "credit": "" } }
+    ]
+  }
+};
+''';
+
+  void writeIntros(String content) {
+    File(
+      '${pwa.path}${Platform.pathSeparator}city-intros.jsx',
+    ).writeAsStringSync(content);
+  }
+
   void writeHotspots(String content) {
     File(
       '${pwa.path}${Platform.pathSeparator}hunt-hotspots.js',
@@ -105,9 +132,10 @@ window.WalletCatOrder = ['hist'];
   setUp(() {
     pwa = Directory.systemTemp.createTempSync('fact_curated_pwa');
     project = Directory.systemTemp.createTempSync('fact_curated_project');
-    // Standardinhalt für beide registrierten Quellen, siehe Kopf der Datei.
+    // Standardinhalt für jede registrierte Quelle, siehe Kopf der Datei.
     writeHotspots(validSource);
     writeWalletColors(validTrophyBlock);
+    writeIntros(validIntros);
   });
 
   tearDown(() {
@@ -533,6 +561,95 @@ window.WalletCatOrder = ['hist'];
       final result = run(<String>[]);
       expect(result.exitCode, 1);
       expect(result.stderr, contains('ohne Eintrag'));
+    });
+  });
+
+  group('city-intros.jsx: das Stadt-Intro (P43)', () {
+    const outputRelativePathIntros =
+        'lib/features/city/application/generated/city_intros.g.dart';
+    File outputIntros() => File('${project.path}/$outputRelativePathIntros');
+
+    test('erzeugt beide Sprachen unter dem Slug, --check ist grün', () {
+      final generate = run(<String>[]);
+      expect(generate.exitCode, 0, reason: generate.stderr);
+
+      final String written = outputIntros().readAsStringSync();
+      expect(written, contains("'teststadt': CityIntro("));
+      expect(written, contains("de: 'Teststadt', en: 'Test City'"));
+      expect(written, contains("number: '1 / 1'"));
+      expect(written, contains('gradientStart: 0xFF1A3A5C'));
+      expect(written, contains("credit: 'Jemand · CC BY 2.0'"));
+      // Die zweite Karte hat nur einen Verlauf und damit kein Bild.
+      expect('CityIntroImage('.allMatches(written), hasLength(1));
+
+      expect(run(<String>['--check']).exitCode, 0);
+    });
+
+    void breaks(String name, String from, String to, String message) {
+      test('bricht ab: $name', () {
+        expect(validIntros, contains(from));
+        writeIntros(validIntros.replaceFirst(from, to));
+        final result = run(<String>[]);
+        expect(result.exitCode, 1);
+        expect(result.stderr, contains(message));
+        expect(outputIntros().existsSync(), isFalse);
+      });
+    }
+
+    breaks('englischer Titel fehlt', '"titleEn": "One",', '', 'titleEn');
+    breaks(
+      'englischer Text leer',
+      '"bodyEn": "Copy"',
+      '"bodyEn": " "',
+      'bodyEn',
+    );
+    breaks('Kapitel nur deutsch', '"chapterEn": "Start", ', '', 'chapterEn');
+    breaks(
+      'Bild ohne Nachweis',
+      '"credit": "Jemand · CC BY 2.0"',
+      '"credit": ""',
+      'credit',
+    );
+    breaks(
+      'erste Karte ist keine Willkommenskarte',
+      '"isWelcome": true, ',
+      '',
+      'Willkommenskarte',
+    );
+    breaks('Farbe unlesbar', '"#1a3a5c"', '"blau"', 'gradient');
+
+    test('zwei Städte mit demselben Slug brechen ab', () {
+      writeIntros(
+        validIntros.replaceFirst('window.CITY_INTROS = {', '''
+window.CITY_INTROS = {
+  "Zweite": { "slug": "teststadt", "cards": [
+    { "isWelcome": true, "title": "A", "titleEn": "A",
+      "gradient": ["#000000", "#000000"], "body": "A", "bodyEn": "A" } ] },'''),
+      );
+      final result = run(<String>[]);
+      expect(result.exitCode, 1);
+      expect(result.stderr, contains('teststadt'));
+    });
+  });
+
+  group('--only: eine einzelne Quelle', () {
+    test('schreibt und prüft nur diese Quelle', () {
+      // Die andere Quelle ist kaputt, und trotzdem läuft dieser Aufruf.
+      writeWalletColors('window.WalletTrophies = 1;');
+      expect(run(<String>[]).exitCode, 1);
+
+      final generate = run(<String>['--only', 'city-intros.jsx']);
+      expect(generate.exitCode, 0, reason: generate.stderr);
+      expect(outputTrophies().existsSync(), isFalse);
+      expect(run(<String>['--check', '--only', 'city-intros.jsx']).exitCode, 0);
+      // Der volle Prüflauf bleibt rot.
+      expect(run(<String>['--check']).exitCode, 1);
+    });
+
+    test('eine unbekannte Quelle ist ein Fehler und kein leerer Erfolg', () {
+      final result = run(<String>['--check', '--only', 'gibtsnicht.jsx']);
+      expect(result.exitCode, 2);
+      expect(result.stderr, contains('gibtsnicht.jsx'));
     });
   });
 }

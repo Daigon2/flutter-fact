@@ -31,7 +31,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// **Nicht** hier, mit Absicht: die Gast-Sammlung `fact_collected` (gehört
 /// dem Gast), Sprache, Audio, Kartenausrichtung, Standort-Erklärkarte,
 /// Tutorial- und Neulingsmerkung und Schriftgröße (alle Gerät, wie
-/// `storage.jsx:97-98` und `:143`). `fact_has_launched` nimmt nur der Knopf
+/// `storage.jsx:97-98` und `:143`). Ebenso `fact_seen_city_intros` (P43): die
+/// Quelle nennt „gesehene Intros“ unter dem, was bleibt, und die Einladung
+/// hängt an der Neulingsmerkung, die auch dem Gerät gehört.
+/// `fact_has_launched` nimmt nur der Knopf
 /// „Abmelden“ zurück (`SignOutNotifier`), nicht ein Abmelden durch den
 /// Server, wie in der PWA.
 List<String> accountScopedKeys(String userId) => <String>[

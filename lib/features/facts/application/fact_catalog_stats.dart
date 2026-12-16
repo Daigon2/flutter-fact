@@ -54,7 +54,7 @@ final class FactCatalogStats {
     var factCount = 0;
     final Set<String> cities = <String>{};
     for (final Fact fact in facts) {
-      if (fact.isUserCreated || !fact.isApproved || !fact.hasLocation) {
+      if (!counts(fact)) {
         continue;
       }
       factCount++;
@@ -65,6 +65,13 @@ final class FactCatalogStats {
     }
     return FactCatalogStats(factCount: factCount, cityCount: cities.length);
   }
+
+  /// Ob [fact] zu den gezählten Geschichten gehört, siehe oben.
+  ///
+  /// Auch das Städte-Blatt (P42) zählt damit: zwei Auswahlen ergäben zwei
+  /// verschiedene Zahlen für dieselbe Stadt.
+  static bool counts(Fact fact) =>
+      !fact.isUserCreated && fact.isApproved && fact.hasLocation;
 
   /// Anzahl der gezählten Fakten.
   final int factCount;
