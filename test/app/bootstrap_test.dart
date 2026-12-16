@@ -17,10 +17,14 @@ import 'package:fact_app/features/challenges/data/key_value_active_hunt_store.da
 import 'package:fact_app/features/challenges/domain/active_hunt_store.dart';
 import 'package:fact_app/features/challenges/domain/entities/active_hunt.dart';
 import 'package:fact_app/features/challenges/domain/value_objects/hunt_duration.dart';
+import 'package:fact_app/features/city/application/city_providers.dart';
+import 'package:fact_app/features/city/application/current_city_providers.dart';
+import 'package:fact_app/features/city/domain/value_objects/city_point.dart';
 import 'package:fact_app/features/collection/application/collect_fact_service.dart';
 import 'package:fact_app/features/discovery/application/map_orientation_providers.dart';
 import 'package:fact_app/features/discovery/data/key_value_map_orientation_store.dart';
 import 'package:fact_app/features/discovery/domain/map_orientation.dart';
+import 'package:fact_app/features/discovery/presentation/notifiers/user_location_providers.dart';
 import 'package:fact_app/features/facts/application/collected_facts_providers.dart';
 import 'package:fact_app/features/facts/application/fact_providers.dart';
 import 'package:fact_app/features/facts/data/key_value_collected_facts_store.dart';
@@ -45,6 +49,7 @@ import 'package:fact_app/services/audio/audioplayers_tone_service.dart';
 import 'package:fact_app/services/audio/tone_providers.dart';
 import 'package:fact_app/services/audio/tone_service.dart';
 import 'package:fact_app/services/diagnostics/console_diagnostic_sink.dart';
+import 'package:fact_app/services/location/device_position.dart';
 import 'package:fact_app/services/location/geolocator_location_service.dart';
 import 'package:fact_app/services/location/location_providers.dart';
 import 'package:fact_app/services/location/location_service.dart';
@@ -358,6 +363,55 @@ void main() {
             contains('Supabase ist nicht konfiguriert'),
           ),
         ),
+      );
+    });
+
+    test('bindet die Städteliste an die Supabase-Umsetzung', () {
+      // Wie bei den Fakten. Ohne den Override wäre die Liste leer, und die App
+      // stünde überall „Unterwegs“.
+      final container = ProviderContainer(
+        overrides: [
+          ..._scope().overrides,
+          supabaseConfigProvider.overrideWithValue(
+            const SupabaseConfig(url: '', publishableKey: ''),
+          ),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      expect(
+        () => container.read(cityRepositoryProvider),
+        throwsA(
+          isA<Object>().having(
+            (error) => error.toString(),
+            'toString',
+            contains('Supabase ist nicht konfiguriert'),
+          ),
+        ),
+      );
+    });
+
+    test('reicht den gefilterten Standort der Karte an die Stadt weiter', () {
+      final container = ProviderContainer(
+        overrides: [
+          ..._scope().overrides,
+          userLocationProvider.overrideWithBuild(
+            (ref, notifier) => UserLocationState(
+              fix: DevicePosition(
+                latitude: 41.9,
+                longitude: 12.49,
+                accuracyInMeters: 8,
+                measuredAtUtc: DateTime.utc(2026, 12, 16),
+              ),
+            ),
+          ),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      expect(
+        container.read(cityPositionProvider),
+        const CityPoint(latitude: 41.9, longitude: 12.49),
       );
     });
 

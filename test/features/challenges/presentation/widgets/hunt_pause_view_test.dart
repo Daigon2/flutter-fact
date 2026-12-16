@@ -32,6 +32,7 @@ void main() {
     required HuntRun run,
     VoidCallback? onBackToMap,
     VoidCallback? onAbort,
+    String? cityName = 'München',
   }) async {
     await tester.pumpWidget(
       ProviderScope(
@@ -45,7 +46,7 @@ void main() {
           home: Scaffold(
             body: HuntPauseView(
               run: run,
-              cityName: 'München',
+              cityName: cityName,
               onBackToMap: onBackToMap ?? () {},
               onAbort: onAbort ?? () {},
             ),
@@ -56,6 +57,25 @@ void main() {
   }
 
   final AppStrings strings = AppStrings.of(AppLanguage.de);
+
+  group('Unterzeile', () {
+    final String difficulty =
+        '${strings.text('challenge.difficulty')}: '
+        '${strings.text('challenge.huntPause.difficulty.leicht')}';
+
+    testWidgets('nennt Stadt und Schwierigkeit', (WidgetTester tester) async {
+      await pumpPause(tester, run: _mixedRun(), cityName: 'Rom');
+      expect(find.text('Rom · $difficulty'), findsOneWidget);
+    });
+
+    testWidgets('ohne Stadt steht nur die Schwierigkeit da', (
+      WidgetTester tester,
+    ) async {
+      // `filter(Boolean)`, `screen-challenge.jsx:977`.
+      await pumpPause(tester, run: _mixedRun(), cityName: null);
+      expect(find.text(difficulty), findsOneWidget);
+    });
+  });
 
   group('Die drei Kacheln', () {
     testWidgets('zählen nur gelöste Stationen, nicht eingesammelte und nicht '

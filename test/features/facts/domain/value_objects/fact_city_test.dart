@@ -1,4 +1,5 @@
 import 'package:fact_app/features/facts/domain/value_objects/fact_city.dart';
+import 'package:fact_app/kernel/city_id.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// Nagelt die Slug-Bildung auf `public._slugify` fest.
@@ -18,7 +19,7 @@ import 'package:flutter_test/flutter_test.dart';
 /// obwohl München rund 600 Fakten hat. `lower('München')` ergibt `münchen`
 /// und passt nicht zum Frontend-Slug `muenchen`. Wer die Umsetzung hier
 /// ändert, muss die SQL-Funktion mitändern, und die liegt in einem anderen
-/// Repository. Das ist die offene Entscheidung E-11.
+/// Repository. Seit P11 gilt der Slug der Datenbank, wenn sie einen schickt.
 void main() {
   group('slug, Gleichlauf mit _slugify', () {
     test('Umlaute werden ausgeschrieben, nicht entfernt', () {
@@ -93,6 +94,40 @@ void main() {
     });
   });
 
+  group('Kennung und Slug der Datenbank (P11)', () {
+    const CityId rom = CityId('id-rom');
+    const CityId muenchen = CityId('id-muenchen');
+
+    test('der Slug der Datenbank geht vor dem gerechneten', () {
+      // `Málaga` ergäbe gerechnet `mlaga`, siehe oben.
+      expect(const FactCity('Málaga', serverSlug: 'malaga').slug, 'malaga');
+      expect(
+        const FactCity('Rome', serverSlug: 'rom').matchesSlug('rom'),
+        isTrue,
+      );
+    });
+
+    test('mit Kennung entscheidet allein sie', () {
+      const FactCity city = FactCity('Rom', id: rom, serverSlug: 'rom');
+
+      expect(city.isIn(rom, slug: 'roma'), isTrue);
+      expect(city.isIn(muenchen, slug: 'rom'), isFalse);
+    });
+
+    test('ohne Kennung entscheidet der Slug', () {
+      expect(const FactCity('Rom').isIn(rom, slug: 'rom'), isTrue);
+      expect(const FactCity('Rom').isIn(rom, slug: 'muenchen'), isFalse);
+    });
+
+    test('Kennung und Slug gehören zur Gleichheit', () {
+      const FactCity city = FactCity('Rom', id: rom, serverSlug: 'rom');
+
+      expect(city, isNot(const FactCity('Rom', serverSlug: 'rom')));
+      expect(city, isNot(const FactCity('Rom', id: rom)));
+      expect(city, isNot(const FactCity('Roma', id: rom, serverSlug: 'rom')));
+    });
+  });
+
   group('Wertsemantik', () {
     test('gleicher Anzeigename heißt gleiche Stadt', () {
       // Zur Laufzeit gebaut und mit `identical` gegengeprüft, wie in
@@ -113,7 +148,7 @@ void main() {
     test('zwei Anzeigenamen mit gleichem Slug bleiben verschieden', () {
       // Absichtlich: die Identität ist der Anzeigename aus der Spalte. Der Slug
       // ist nur ein Vergleichsschlüssel und keine Identität. Wer sie
-      // gleichsetzen will, entscheidet damit E-11, und das passiert nicht hier.
+      // gleichsetzen will, nimmt [FactCity.isIn].
       expect(const FactCity('München'), isNot(const FactCity('MÜNCHEN')));
       expect(const FactCity('München').slug, const FactCity('MÜNCHEN').slug);
     });

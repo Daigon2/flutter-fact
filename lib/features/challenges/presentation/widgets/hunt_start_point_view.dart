@@ -44,6 +44,7 @@ class HuntStartPointView extends ConsumerStatefulWidget {
     required this.options,
     required this.onPick,
     required this.onBack,
+    this.isLocating = false,
     super.key,
   });
 
@@ -148,6 +149,11 @@ class HuntStartPointView extends ConsumerStatefulWidget {
   /// Hinweis aus `:3046` statt der Liste.
   final List<HuntStartOption> options;
 
+  /// Wird der Standort noch gesucht? Nur ohne [options] von Bedeutung: dann
+  /// steht „Standort wird gesucht …“ da statt des leeren Hinweises
+  /// (`screen-challenge.jsx:1209-1223`).
+  final bool isLocating;
+
   /// Der Nutzer hat gewählt, `onPick(options[selectedIdx].point)`, `:3088`.
   ///
   /// Die Quelle ruft das an genau einer Stelle, und sie übergibt **immer**
@@ -188,7 +194,7 @@ class _HuntStartPointViewState extends ConsumerState<HuntStartPointView> {
     final bool isDark = Theme.of(context).brightness == Brightness.dark;
 
     if (widget.options.isEmpty) {
-      return _empty(strings, colors);
+      return _empty(strings, colors, isDark);
     }
 
     return SingleChildScrollView(
@@ -260,7 +266,7 @@ class _HuntStartPointViewState extends ConsumerState<HuntStartPointView> {
   }
 
   /// `options.length === 0`, `:3043-3049`.
-  Widget _empty(AppStrings strings, FactColors colors) {
+  Widget _empty(AppStrings strings, FactColors colors, bool isDark) {
     return SingleChildScrollView(
       child: SafeArea(
         top: false,
@@ -274,10 +280,13 @@ class _HuntStartPointViewState extends ConsumerState<HuntStartPointView> {
               // obere Rand des Absatzes kollabiert nicht mit dem
               // Innenabstand des Elternelements.
               const SizedBox(height: HuntStartPointView.emptyTitleTopGap),
-              Text(
-                strings.text('challenge.hotspot.empty'),
-                style: FactTypography.bodyText.copyWith(color: colors.ink),
-              ),
+              if (widget.isLocating)
+                ..._locating(strings, colors, isDark)
+              else
+                Text(
+                  strings.text('challenge.hotspot.empty'),
+                  style: FactTypography.bodyText.copyWith(color: colors.ink),
+                ),
               // Siehe [HuntStartPointView.emptyBackButtonGap]: der geerbte
               // untere Rand des Absatzes und `marginTop: 12` am Knopf
               // addieren sich, statt zu kollabieren.
@@ -316,6 +325,29 @@ class _HuntStartPointViewState extends ConsumerState<HuntStartPointView> {
       ),
     );
   }
+
+  /// Standort fehlt noch, `screen-challenge.jsx:1211-1220`.
+  List<Widget> _locating(
+    AppStrings strings,
+    FactColors colors,
+    bool isDark,
+  ) => <Widget>[
+    const ExcludeSemantics(child: Text('📍', style: TextStyle(fontSize: 32))),
+    const SizedBox(height: 8),
+    Text(
+      strings.text('hunt.spot.locatingTitle'),
+      style: FactTypography.emphasis.copyWith(fontSize: 24, color: colors.ink),
+    ),
+    const SizedBox(height: 8),
+    Text(
+      strings.text('hunt.spot.locatingText'),
+      style: FactTypography.bodyText.copyWith(
+        fontSize: 15,
+        height: 1.5,
+        color: _inkSoft(isDark),
+      ),
+    ),
+  ];
 
   /// Eine Zeile der Auswahl, `:3065-3084`.
   Widget _option(

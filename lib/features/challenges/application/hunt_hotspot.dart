@@ -41,13 +41,9 @@
 /// `detectCity()` sie liefert"), und `facts.city` in der Datenbank trägt eine
 /// dritte Schreibweise. **Drei Formen derselben Stadt, nicht zwei.**
 ///
-/// E-11 ist offen und wird hier nicht gelöst. Aber der Zugriff ist so gebaut,
-/// dass die Antwort **eine** Stelle kostet: [huntHotspotsForCity] nimmt eine
-/// [FactCity] und keinen `String`, und der Vergleich läuft über
-/// [FactCity.slug], also über dieselbe Normalisierung, die `public._slugify`
-/// im Backend macht und die `FactQuery.citySlug` schon benutzt. Wer den
-/// Stadtbegriff später zu einem `CityId` macht, ändert die Signatur dieser
-/// einen Funktion; die erzeugte Tabelle bleibt, wie die Quelle sie schreibt.
+/// Verglichen wird über [FactCity.slug]. Die kuratierte Datei kennt keine
+/// Kennung, also kann hier auch seit P11 nur der Slug entscheiden: der aus der
+/// Datenbank gegen den, der sich aus dem Namen in der Datei ergibt.
 library;
 
 import 'package:fact_app/features/challenges/application/generated/hunt_hotspots.g.dart';

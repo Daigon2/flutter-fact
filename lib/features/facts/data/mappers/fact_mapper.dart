@@ -8,6 +8,7 @@ import 'package:fact_app/features/facts/domain/value_objects/fact_coordinates.da
 import 'package:fact_app/features/facts/domain/value_objects/fact_defect.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_id.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_text.dart';
+import 'package:fact_app/kernel/city_id.dart';
 
 /// Was beim Einlesen einer Antwort herausgekommen ist.
 ///
@@ -255,19 +256,19 @@ class FactMapper {
     return coordinates;
   }
 
-  /// `city`.
+  /// `city`, `city_id` und `city_slug`.
   ///
-  /// `null` ist kein Mangel. Die Spalte kam erst mit der Migration vom
-  /// 2026-06-07 dazu und ist für neue Datensätze leer, bis der Backfill läuft.
-  /// Der Trigger `handle_fact_collected` errät die Stadt dann aus dem
-  /// `nr`-Präfix. Diese Notlösung wird hier **nicht** nachgebaut: sie steckt
-  /// mit fest verdrahteten Stadtnamen im Backend, und sie im Client zu
-  /// verdoppeln würde eine zweite Fassung derselben Liste erzeugen, die
-  /// auseinanderlaufen kann. Ein Fakt ohne Stadt trägt hier `null` und fällt
-  /// bei einem Stadtfilter heraus.
+  /// Fehlt der Name, steht der Slug an seiner Stelle. Fehlt beides, ist das
+  /// kein Mangel: der Fakt trägt `null` und fällt bei einem Stadtfilter heraus.
+  /// Geraten wird die Stadt nie, auch nicht aus dem `nr`-Präfix, wie es die
+  /// alte Datenbank tat.
   static FactCity? _readCity(RawRecordReader reader) {
-    final name = reader.optionalString('city');
-    return name == null ? null : FactCity(name);
+    final slug = reader.optionalString('city_slug');
+    final id = reader.optionalString('city_id');
+    final name = reader.optionalString('city') ?? slug;
+    return name == null
+        ? null
+        : FactCity(name, id: id == null ? null : CityId(id), serverSlug: slug);
   }
 
   /// `hero`.

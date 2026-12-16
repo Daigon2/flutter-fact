@@ -16,7 +16,7 @@ steht in den Dokumenten der Tabelle.
 
 ## Stand
 
-**Zuletzt aktualisiert:** 16.12.2026, nach P40.
+**Zuletzt aktualisiert:** 16.12.2026, nach P11 und P12.
 
 - **35 von 50 Schritten** stehen auf `[x]`: 1 bis 22, 25 bis 27, 31, 33 bis 37,
   39 und 45 bis 47. Davon sind **20, 22 und 31 nur lokal fertig.**
@@ -26,9 +26,10 @@ steht in den Dokumenten der Tabelle.
   Ankunftsregeln, Spielfigur, Tab-Leiste, Tutorial, Startbild, GPS-Zustände,
   Akte, Audio, Anmeldung und Profil (P26 bis P40) sind nachgezogen. Der Link
   aus der Passwort-Mail wartet auf D5.
-- **Die Datenbank ist Dairens Schema** (ADR-011): zwölf Migrationen in
-  `supabase/migrations/`, per md5 wortgleich mit dem Live-Projekt
-  `ulnhwlynoecztcykbqtj`. Daten in `app` und `private`, `public` nur Views und
+- **Die Datenbank ist Dairens Schema** (ADR-011): vierzehn Migrationen in
+  `supabase/migrations/`. Die ersten zwölf sind per md5 wortgleich mit dem
+  Live-Projekt `ulnhwlynoecztcykbqtj`, **Hook und Städteliste sind dort noch
+  nicht ausgespielt** (gemessen 16.12.2026, D2). Daten in `app` und `private`, `public` nur Views und
   RPCs als Vertrag. Die Live-Datenbank ist absichtlich leer.
 - **CI:** Job `schema` baut die Migrationen von null (Gate 5), lintet (5b) und
   führt pgTAP aus (5c). Die Septemberarbeit ist gemergt (`f978c84`), 2897
@@ -37,18 +38,19 @@ steht in den Dokumenten der Tabelle.
 ## Als Nächstes
 
 Die Reihenfolge steht in `docs/rebuild/queue.md` und wird nur dort gepflegt.
-Das oberste offene Paket ist dran. Stand 16.12.2026 nach P40: als Nächstes
-P12 und P11 (Städteliste, Stadt), weil P42 und P43 sie brauchen. Offene
-Fragen: J9 bis J16 an Janek (J13 muss vor der Veröffentlichung entschieden
-sein), D3 bis D6 an Dairen, Wortlaut in
+Das oberste offene Paket ist dran. Stand 16.12.2026 nach P11 und P12: als
+Nächstes P42 und P43 (Städte-Blatt, Stadt-Intro), P41 wartet auf den
+Routendienst. Offene Fragen: J9 bis J18 an Janek (J13 muss vor der
+Veröffentlichung entschieden sein), D3 bis D7 an Dairen, Wortlaut in
 `docs/rebuild/fragen.md`. Am Gerät zu prüfen steht je Paket in der
 Warteschlange (Figur, Linie). Docker läuft;
 `npx supabase@2.116.0 db start` und `… test db` gehen lokal.
 
 Zwei Fragen an Dairen blockieren nichts, prägen aber den Ablauf (Wortlaut in
-`docs/rebuild/fragen.md`): D1 Testprojekt wieder starten, D2 ob die
-GitHub-Integration `main` automatisch live deployt. Bis D2 beantwortet ist, gilt
-jeder Datenbank-PR so, als ginge er beim Merge sofort live.
+`docs/rebuild/fragen.md`): D1 Testprojekt wieder starten, D2 wie
+Migrationen von `main` live kommen. Der Merge der Hook-Migration hat nichts
+ausgespielt; bis D2 beantwortet ist, gilt jeder Datenbank-PR trotzdem so, als
+ginge er beim Merge sofort live.
 
 ## Rechner einrichten
 
@@ -94,6 +96,15 @@ Die letzten fünf Einträge, neueste zuerst. Wer einen neuen einträgt, streicht
 den ältesten; die vollständigen Einträge bis zum 04.09.2026 stehen im Archiv
 `docs/protocol/2026-08-bis-12.md`, neuere werden dort angehängt.
 
+### 16.12.2026, die Stadt bekommt ein Zuhause (P11, P12)
+
+`public.cities` liefert die freigeschalteten Städte, die Karte zeigt die
+nächste an der Kartenmitte (höchstens 30 km), sonst „Unterwegs“. Die festen
+„München“ in Karte und Jagd sind weg. **Überraschend:** die PWA bittet
+außerhalb jeder Stadt dauerhaft um einen Standort, den sie längst hat
+(E-89). Und die Registrierung schickt München mit, auch wenn niemand etwas
+gewählt hat; das behebt P12b.
+
 ### 16.12.2026, Anmeldung und Profil (P40)
 
 Verständliche Fehler mit Zeitlimit, Bildschirm für das neue Passwort,
@@ -128,11 +139,3 @@ Münzen, Level und Sammlung kommen vom Server, jedes Konto hat seine eigene
 Liste. Dann der Abgleich mit der PWA vom Oktober (E9). **Überraschend:**
 der Textgenerator las zwei von neun Textdateien, 714 statt 2514 Texte, und
 den Hook des Ballon-Tipps hat kein einziger Fakt (J8).
-
-### 15.12.2026, Sammeln bucht auf dem Server (P07, P08)
-
-Die Karte schickt jedes Sammeln eines Kontos an `collect_fact`, erst unter
-50 m und bei GPS bis 30 m (E2). **Überraschend:** der Münzflug zeigte „+10“
-als angebliche Server-Zahl; Dairens Regel `discover` schreibt 50 gut, ein
-Test bindet sie jetzt an die Migration. Und offline nützt keine
-Warteschlange: der Server nimmt eine Messung nur 30 s an.

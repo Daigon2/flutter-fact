@@ -67,10 +67,10 @@ class HuntPauseView extends ConsumerStatefulWidget {
   /// Der laufende Jagdzustand.
   final HuntRun run;
 
-  /// Die Stadt, in der die Jagd läuft. Kommt von außen, siehe
-  /// `ChallengesPage.placeholderCityName`: dieselbe Begründung wie beim
-  /// Startpunkt-Picker, Mehrstädtigkeit bleibt gewahrt.
-  final String cityName;
+  /// Die Stadt, in der die Jagd läuft, siehe `huntCityName`. `null` heißt
+  /// unbekannt, dann steht nur die Schwierigkeit da
+  /// (`screen-challenge.jsx:977`).
+  final String? cityName;
 
   /// „Zurück zur Karte", `:2849-2855`.
   final VoidCallback onBackToMap;
@@ -118,6 +118,14 @@ class _HuntPauseViewState extends ConsumerState<HuntPauseView> {
         .where((HuntRunStop stop) => stop.status == HuntStopStatus.solved)
         .length;
 
+    final String difficulty = strings.text(
+      HuntPauseView.difficultyTextKeys[run.plan.difficulty]!,
+    );
+    final String subline = <String>[
+      ?widget.cityName,
+      '${strings.text('challenge.difficulty')}: $difficulty',
+    ].join(' · ');
+
     return DecoratedBox(
       decoration: BoxDecoration(color: colors.bg),
       child: Stack(
@@ -156,8 +164,7 @@ class _HuntPauseViewState extends ConsumerState<HuntPauseView> {
                   const SizedBox(height: 4),
                   // Unterzeile, `:2827-2829`.
                   Text(
-                    '${widget.cityName} · ${strings.text('challenge.difficulty')}: '
-                    '${strings.text(HuntPauseView.difficultyTextKeys[run.plan.difficulty]!)}',
+                    subline,
                     style: FactTypography.bodyText.copyWith(
                       fontSize: 13,
                       color: _inkSoft(isDark),

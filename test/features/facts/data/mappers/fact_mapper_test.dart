@@ -1,6 +1,8 @@
 import 'package:fact_app/features/facts/data/mappers/fact_mapper.dart';
 import 'package:fact_app/features/facts/domain/entities/fact.dart';
+import 'package:fact_app/features/facts/domain/value_objects/fact_city.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_defect.dart';
+import 'package:fact_app/kernel/city_id.dart';
 import 'package:fact_app/kernel/puzzle_difficulty.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -342,6 +344,55 @@ void main() {
       expect(idsOf(result), orderedEquals(<int>[1001, 1002, 1003]));
       expect(result.facts[1].city, isNull);
       expect(result.defects, isEmpty);
+    });
+
+    test('Kennung und Slug der View kommen am Fakt an', () {
+      final FactCity? city = mapper
+          .mapRecords(<Object?>[
+            factRow(
+              overrides: <String, Object?>{
+                'city': 'Rom',
+                'city_id': 'id-rom',
+                'city_slug': 'rom',
+              },
+            ),
+          ])
+          .facts
+          .single
+          .city;
+
+      expect(
+        city,
+        const FactCity('Rom', id: CityId('id-rom'), serverSlug: 'rom'),
+      );
+    });
+
+    test('ohne Namen steht der Slug als Name da, nicht keine Stadt', () {
+      final FactCity? city = mapper
+          .mapRecords(<Object?>[
+            factRow(
+              overrides: <String, Object?>{
+                'city': null,
+                'city_id': 'id-rom',
+                'city_slug': 'rom',
+              },
+            ),
+          ])
+          .facts
+          .single
+          .city;
+
+      expect(city?.displayName, 'rom');
+      expect(city?.id, const CityId('id-rom'));
+    });
+
+    test('eine unbrauchbare Kennung kostet die Stadt nicht', () {
+      final result = mapper.mapRecords(<Object?>[
+        factRow(overrides: <String, Object?>{'city': 'Rom', 'city_id': 7}),
+      ]);
+
+      expect(result.facts.single.city, const FactCity('Rom'));
+      expect(result.defects.single.field, 'city_id');
     });
 
     test('fehlt die Spalte ganz, gilt dasselbe', () {

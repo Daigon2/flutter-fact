@@ -54,8 +54,13 @@ class ChallengeSetupView extends ConsumerStatefulWidget {
     required this.onStart,
     required this.onGroupSelected,
     required this.onJoinRequested,
+    this.cityName,
     super.key,
   });
+
+  /// Die Stadt für die Jagd, `null` heißt „vor Ort“
+  /// (`screen-challenge.jsx:488-490`).
+  final String? cityName;
 
   /// `paddingBottom: 120` am äußeren Kasten, `:1658`.
   ///
@@ -309,6 +314,7 @@ class _ChallengeSetupViewState extends ConsumerState<ChallengeSetupView> {
 
   /// Der dunkle Kasten mit den vier Pillen, `:1671-1714`.
   Widget _hero(AppStrings strings) {
+    final String? cityName = widget.cityName;
     return LayoutBuilder(
       builder: (BuildContext context, BoxConstraints constraints) {
         // `linear-gradient(135deg, #1A0830 0%, #2D1408 60%, #1A0A04 100%)`,
@@ -356,7 +362,13 @@ class _ChallengeSetupViewState extends ConsumerState<ChallengeSetupView> {
                   mainAxisSize: MainAxisSize.min,
                   children: <Widget>[
                     Text(
-                      strings.text('challenge.hero.city').toUpperCase(),
+                      (cityName == null
+                              ? strings.text('challenge.hero.cityAny')
+                              : strings.text(
+                                  'challenge.hero.cityIn',
+                                  params: <String, String>{'city': cityName},
+                                ))
+                          .toUpperCase(),
                       style: FactTypography.mono.copyWith(
                         fontSize: 10,
                         fontWeight: FontWeight.w600,

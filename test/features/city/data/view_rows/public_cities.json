@@ -1,0 +1,34 @@
+[
+    {
+        "id": "402bb29a-247e-4a39-a31a-5b28439c1991",
+        "lat": 51.535106,
+        "lng": 9.939755,
+        "name": "Göttingen",
+        "slug": "goettingen",
+        "_i18n": {
+            "de": {
+                "name": "Göttingen"
+            },
+            "en": {
+                "name": "Göttingen"
+            }
+        },
+        "country_code": "DE"
+    },
+    {
+        "id": "0c439144-8426-42df-a873-006857791eb8",
+        "lat": 48.125614,
+        "lng": 11.534403,
+        "name": "München",
+        "slug": "muenchen",
+        "_i18n": {
+            "de": {
+                "name": "München"
+            },
+            "en": {
+                "name": "Munich"
+            }
+        },
+        "country_code": "DE"
+    }
+]

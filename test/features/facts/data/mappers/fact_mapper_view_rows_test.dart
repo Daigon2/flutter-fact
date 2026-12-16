@@ -16,6 +16,8 @@ import 'dart:io';
 
 import 'package:fact_app/features/facts/data/mappers/fact_mapper.dart';
 import 'package:fact_app/features/facts/domain/entities/fact.dart';
+import 'package:fact_app/features/facts/domain/value_objects/fact_city.dart';
+import 'package:fact_app/kernel/city_id.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -39,7 +41,22 @@ void main() {
   test('Ort, Stadt, Zone und Farben kommen an', () {
     final Fact muenchen = fact(1);
     expect(muenchen.coordinates, isNotNull);
-    expect(muenchen.city, isNotNull);
+    expect(
+      muenchen.city,
+      const FactCity(
+        'München',
+        id: CityId('995c4087-82e1-4a80-8b47-b25a6a07bb18'),
+        serverSlug: 'muenchen',
+      ),
+    );
+    expect(
+      fact(11).city,
+      const FactCity(
+        'Göttingen',
+        id: CityId('225eae89-090b-4e8f-8525-b6192ea69ba6'),
+        serverSlug: 'goettingen',
+      ),
+    );
     expect(muenchen.zone, 2);
     expect(muenchen.heroColors, <String>['#2C1810', '#0E0A06']);
     expect(muenchen.qualityScore, 2);

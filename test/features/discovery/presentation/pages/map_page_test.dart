@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:typed_data';
 
+import 'package:fact_app/app/localization/app_language.dart';
 import 'package:fact_app/app/localization/language_preference_store.dart';
 import 'package:fact_app/app/localization/localization_providers.dart';
 import 'package:fact_app/app/theme/fact_theme.dart';
@@ -9,6 +10,9 @@ import 'package:fact_app/core/anchors/anchor_scope.dart';
 import 'package:fact_app/core/anchors/anchor_target.dart';
 import 'package:fact_app/core/diagnostics/diagnostic_sink.dart';
 import 'package:fact_app/core/diagnostics/diagnostics_providers.dart';
+import 'package:fact_app/features/city/application/city_providers.dart';
+import 'package:fact_app/features/city/domain/entities/city.dart';
+import 'package:fact_app/features/city/domain/value_objects/city_point.dart';
 import 'package:fact_app/features/collection/application/collect_fact_service.dart';
 import 'package:fact_app/features/collection/domain/entities/collect_attempt.dart';
 import 'package:fact_app/features/collection/domain/entities/collect_outcome.dart';
@@ -39,6 +43,7 @@ import 'package:fact_app/features/facts/domain/value_objects/fact_id.dart';
 import 'package:fact_app/features/progression/application/progress_providers.dart';
 import 'package:fact_app/features/progression/domain/entities/progress_snapshot.dart';
 import 'package:fact_app/features/progression/domain/repositories/progress_repository.dart';
+import 'package:fact_app/kernel/city_id.dart';
 import 'package:fact_app/map/application/map_host_providers.dart';
 import 'package:fact_app/map/domain/bearing_smoothing.dart';
 import 'package:fact_app/map/domain/map_camera.dart';
@@ -162,6 +167,8 @@ void main() {
     MapOverlay overlay = factOverlay,
     CollectionRepository? collection,
     ProgressSnapshot? serverProgress,
+    List<City> cities = const <City>[],
+    AppLanguage language = AppLanguage.de,
     // Die alten Tests setzen voraus, dass die Karte mitdreht; der Standard
     // der App ist seit P26c Norden oben und hat eigene Tests.
     MapOrientation mapOrientation = MapOrientation.heading,
@@ -172,8 +179,9 @@ void main() {
     final container = ProviderContainer(
       overrides: [
         languagePreferenceStoreProvider.overrideWithValue(
-          InMemoryLanguagePreferenceStore(),
+          InMemoryLanguagePreferenceStore(language),
         ),
+        citiesProvider.overrideWith((ref) async => cities),
         if (withFakeHost) mapHostProvider.overrideWithValue(host),
         if (diagnostics != null)
           diagnosticSinkProvider.overrideWithValue(diagnostics),
@@ -328,23 +336,52 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('setzt die Platzhalter der noch fehlenden Domänen ein', (
-      tester,
-    ) async {
+    testWidgets('zeigt einem Gast ohne Stadt den leeren Stand', (tester) async {
       await pumpPage(tester, container: newContainer());
       await tester.pumpAndSettle();
 
       final chrome = tester.widget<MapTopChrome>(find.byType(MapTopChrome));
-      // Keine erfundenen Zahlen: alle vier sind der Zustand, den die PWA bei
-      // leerem Speicher selbst anzeigt, siehe Kommentar in `map_page.dart`.
+      // Keine erfundenen Werte: alle vier sind der Zustand, den die PWA bei
+      // leerem Speicher und ohne Stadt selbst anzeigt.
       expect(chrome.coins, 0);
       expect(chrome.level, 1);
       expect(chrome.levelPercent, 0);
-      expect(chrome.cityName, 'München');
+      expect(chrome.cityName, 'Unterwegs');
       // Sichtbar und nicht nur gesetzt.
       expect(find.text('0'), findsOneWidget);
       expect(find.text('1'), findsOneWidget);
-      expect(find.text('München'), findsOneWidget);
+      expect(find.text('Unterwegs'), findsOneWidget);
+    });
+
+    testWidgets('die Stadt-Pille folgt der Kartenmitte durch zwei Städte', (
+      tester,
+    ) async {
+      final container = newContainer(
+        cities: const <City>[_muenchen, _rom],
+        language: AppLanguage.en,
+      );
+      await pumpPage(tester, container: container);
+      await tester.pumpAndSettle();
+      expect(find.text('Exploring'), findsOneWidget);
+
+      Future<void> panTo(double latitude, double longitude) async {
+        host.bind(
+          MapCameraView(
+            center: MapPosition(latitude: latitude, longitude: longitude),
+            zoom: 14,
+            bearing: 0,
+            pitch: 35,
+          ),
+        );
+        await tester.pumpAndSettle();
+      }
+
+      await panTo(48.14, 11.57);
+      expect(find.text('Munich'), findsOneWidget);
+      await panTo(41.9, 12.49);
+      expect(find.text('Rom'), findsOneWidget);
+      await panTo(64.15, -21.94);
+      expect(find.text('Exploring'), findsOneWidget);
     });
 
     testWidgets('lässt die Karte unten und das Chrome oben liegen', (
@@ -997,7 +1034,7 @@ void main() {
       await emitFix(tester, fixAt(latitude: 48.2, longitude: 11.7));
       host.intents.clear();
 
-      await tester.tap(find.text('München'));
+      await tester.tap(find.text('Unterwegs'));
       await tester.pump();
 
       final intent = host.intents.single;
@@ -1021,7 +1058,7 @@ void main() {
       await emitFix(tester, fixAt());
       host.intents.clear();
 
-      await tester.tap(find.text('München'));
+      await tester.tap(find.text('Unterwegs'));
       await tester.pump();
 
       expect(host.intents.single.change.zoom, mapHomeZoom);
@@ -2559,6 +2596,21 @@ void main() {
     });
   });
 }
+
+const City _muenchen = City(
+  id: CityId('m'),
+  slug: 'muenchen',
+  name: 'München',
+  names: <String, String>{'en': 'Munich'},
+  center: CityPoint(latitude: 48.1351, longitude: 11.582),
+);
+
+const City _rom = City(
+  id: CityId('r'),
+  slug: 'rom',
+  name: 'Rom',
+  center: CityPoint(latitude: 41.896, longitude: 12.4822),
+);
 
 /// Ein Karten-Host, der jede Absicht mitschreibt statt sie auszuführen.
 ///

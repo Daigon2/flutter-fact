@@ -9,6 +9,8 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../../../support/view_columns.dart';
+
 /// Schlüssel, die der Mapper liest, die Dairens View aber nicht liefert.
 /// Jeder Eintrag ist eine bekannte Lücke, kein Versehen. Liefert die View
 /// eine davon, schlägt der zweite Test an, und der Eintrag muss hier raus.
@@ -23,57 +25,6 @@ const Map<String, String> knownAbsent = <String, String>{
   'next_station_hint': 'Stationshinweise ohne öffentlichen Lesezugriff (P15)',
 };
 
-/// Liest die Spaltennamen der letzten `create [or replace] view public.facts`.
-Set<String> viewColumns(Directory migrations) {
-  final List<File> files =
-      migrations
-          .listSync()
-          .whereType<File>()
-          .where((File f) => f.path.endsWith('.sql'))
-          .toList()
-        ..sort((File a, File b) => a.path.compareTo(b.path));
-  final RegExp start = RegExp(
-    r'create\s+(or\s+replace\s+)?view\s+public\.facts\b[^\n]*\n\s*select\s',
-    caseSensitive: false,
-  );
-  String? body;
-  for (final File file in files) {
-    final String sql = file.readAsStringSync();
-    for (final RegExpMatch m in start.allMatches(sql)) {
-      body = sql.substring(m.end);
-    }
-  }
-  if (body == null) {
-    throw StateError('Keine Definition von public.facts in den Migrationen.');
-  }
-  // Die Auswahlliste endet am ersten `from` auf Klammertiefe 0.
-  final List<String> items = <String>[];
-  int depth = 0;
-  int itemStart = 0;
-  final String lower = body.toLowerCase();
-  for (int i = 0; i < body.length; i++) {
-    final String c = body[i];
-    if (c == '(') {
-      depth++;
-    } else if (c == ')') {
-      depth--;
-    } else if (depth == 0 && c == ',') {
-      items.add(body.substring(itemStart, i));
-      itemStart = i + 1;
-    } else if (depth == 0 &&
-        RegExp(r'\sfrom\s').matchAsPrefix(lower, i) != null) {
-      items.add(body.substring(itemStart, i));
-      break;
-    }
-  }
-  return <String>{
-    for (final String item in items)
-      RegExp(
-        r'([A-Za-z_][A-Za-z0-9_]*)\s*$',
-      ).firstMatch(item.trim())!.group(1)!,
-  };
-}
-
 /// Liest die Schlüssel, die `FactMapper` über seinen Reader abfragt.
 Set<String> mapperKeys(File mapper) => <String>{
   for (final RegExpMatch m in RegExp(
@@ -83,7 +34,10 @@ Set<String> mapperKeys(File mapper) => <String>{
 };
 
 void main() {
-  final Set<String> columns = viewColumns(Directory('supabase/migrations'));
+  final Set<String> columns = viewColumns(
+    Directory('supabase/migrations'),
+    view: 'facts',
+  );
   final Set<String> keys = mapperKeys(
     File('lib/features/facts/data/mappers/fact_mapper.dart'),
   );
