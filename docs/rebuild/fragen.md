@@ -231,7 +231,56 @@ später ohne Münzen an.
 **Empfehlung:** 1. Lügen kann ein manipuliertes Telefon über das Alter genauso wie
 heute über die Uhrzeit, der Schutz wird also nicht schwächer. **Noch nichts gebaut.**
 
+### D14 Kategorienamen auch auf Englisch mitliefern?
+**Lage, gemessen mit P48 (E-129):** `public.facts` liefert `category_id` und dazu
+`kategorie`, das deutsche Label. Das englische aus `app.category_texts` fehlt in der
+View. Für die zehn heutigen Kategorien hat die App eigene Texte. Legt ihr eine elfte
+an, zeigt sie bis zum nächsten App-Update das Label vom Server, auf Englisch also ein
+deutsches Wort.
+**Möglichkeiten:**
+1. `kategorie` je Sprache in `_i18n` aufnehmen. Die App liest es dort schon.
+2. So lassen und neue Kategorien erst nach einem App-Update freischalten.
+
+**Empfehlung:** 1, ein Feld in einer View, ohne Änderung an der App. **Bis dahin
+gebaut:** unbekannte Kategorien sind grau und tragen das deutsche Label.
+
+### D15 Was steht künftig in `app.genres`?
+**Lage, im Code gesehen mit P50 (E-131):** In der Schnitzeljagd kann man acht Themen
+wählen: Geschichte, Persönlichkeit, Architektur, Mythos, Kurioses, Natur,
+Wissenschaft, Kunst & Kultur. Die App sucht diese deutschen Wörter in `genre`. Dein
+Schema liefert dort `genre_id`, und im Seed ist `app.genres` leer. Die Auswahl hat
+deshalb keine Wirkung, und die App sagt es nicht.
+**Möglichkeiten:**
+1. Du legst acht feste Kennungen an und die Redaktion pflegt sie je Fakt.
+2. Die App filtert nach `category_id`. Sieben Themen passen auf vorhandene
+   Kategorien, „Wissenschaft“ hat keine und fiele weg.
+
+**Empfehlung:** 2. Niemand muss dafür ein zweites Feld pflegen, und es geht ohne
+Änderung am Server. Wenn du mit `genre` etwas anderes vorhast, sag es vorher.
+**Noch nichts gebaut.**
+
 ## An Janek
+
+### J38 Wie sollen die Kategorien heißen?
+**Lage, gesehen mit P48 (E-130):** App und Datenbank benennen fünf Kategorien
+verschieden. Die Nutzer sehen überall den Namen aus der App.
+
+| In der App | In der Datenbank |
+|---|---|
+| Historisch | Geschichte |
+| Kunst & Kultur | Kultur |
+| Mythos | Mythen & Legenden |
+| Geografie | Geografie & Natur |
+| Kulinarik | Kulinarisch |
+
+**Möglichkeiten:**
+1. Die Namen der App gelten, Dairen trägt sie in der Datenbank nach.
+2. Die Namen der Datenbank gelten, ich ändere die Texte der App.
+3. So lassen.
+
+**Empfehlung:** 1. Die Namen der App sind kürzer und passen in die Pille und auf die
+Karte. Wer Fakten pflegt, liest dann dasselbe Wort wie der Nutzer. **Bis dahin
+gebaut:** die App zeigt ihre eigenen Namen, die Farbe hängt nicht mehr daran.
 
 ### J37 Soll „Das bist du“ auch beim allerersten Start kommen?
 **Lage, gesehen mit P46:** Beim ersten Start läuft das Tutorial, bevor die App nach

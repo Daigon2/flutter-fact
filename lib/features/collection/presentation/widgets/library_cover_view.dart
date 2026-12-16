@@ -112,6 +112,17 @@ class LibraryCoverView extends ConsumerWidget {
   /// (`marginTop: '-24px'`, `:519`).
   static const double textOverlap = 24;
 
+  /// Die Schrift der kleinen Zeilen: Bandnummer, „Meine Reise“ und die Wörter
+  /// unter den Zahlen.
+  ///
+  /// **Abweichung von der Quelle** (J36, E-128). Die nimmt `colorLt` mit 40 bis
+  /// 60 Prozent Deckkraft, bei Göttingen also Lila auf dunklem Lila. Gemessen über
+  /// alle Städte 1,4 bis 2,9 zu 1, jetzt mindestens 5,0.
+  static const Color smallTextColor = Color(0xD9FFFFFF);
+
+  /// Die Größe dieser Zeilen. Die Quelle hat 7.5, 8.5 und 6.5.
+  static const double smallTextSize = 8.5;
+
   /// Der Innenabstand des Textblocks, `0 18px 28px 22px` (`:519`).
   static const EdgeInsets textPadding = EdgeInsets.fromLTRB(22, 0, 18, 28);
 
@@ -326,7 +337,7 @@ class LibraryCoverView extends ConsumerWidget {
       children: <Widget>[
         _brandBadge(strings),
         const SizedBox(height: 8),
-        _bandLine(strings, light),
+        _bandLine(strings),
         const SizedBox(height: 3),
         Text(
           volume.nameIn(strings.language.code),
@@ -353,9 +364,9 @@ class LibraryCoverView extends ConsumerWidget {
               .toUpperCase(),
           style: FactTypography.mono.copyWith(
             fontWeight: FontWeight.w600,
-            fontSize: 8.5,
+            fontSize: smallTextSize,
             letterSpacing: 1.5,
-            color: light.withAlpha(0x77),
+            color: smallTextColor,
           ),
         ),
         const SizedBox(height: 2),
@@ -367,7 +378,7 @@ class LibraryCoverView extends ConsumerWidget {
             color: light.withAlpha(0xCC),
           ),
         ),
-        _stats(strings, light),
+        _stats(strings),
         const SizedBox(height: 14),
         _chaptersButton(strings),
       ],
@@ -416,7 +427,7 @@ class LibraryCoverView extends ConsumerWidget {
   /// city.bandNo })`, und `bandNo` ist bei einer Stadt ohne Palette `0`: dort
   /// steht dann „Band 0 · " mit leerem Gebiet. Eine Bandnummer null gibt es
   /// nicht, siehe `LibraryVolume.bandNumber`.
-  Widget _bandLine(AppStrings strings, Color light) {
+  Widget _bandLine(AppStrings strings) {
     final int? number = volume.bandNumber;
     final String region = volume.regionIn(strings.language.code);
     final String label = number == null
@@ -433,40 +444,37 @@ class LibraryCoverView extends ConsumerWidget {
       label.toUpperCase(),
       style: FactTypography.mono.copyWith(
         fontWeight: FontWeight.w600,
-        fontSize: 7.5,
+        fontSize: smallTextSize,
         letterSpacing: 2.5,
-        color: light.withAlpha(0x99),
+        color: smallTextColor,
       ),
     );
   }
 
-  /// Die drei Kennzahlen (`:546-559`).
-  Widget _stats(AppStrings strings, Color light) => Row(
+  /// Die drei Kennzahlen (`:546-559`). Bei großer Systemschrift brechen sie um.
+  Widget _stats(AppStrings strings) => Wrap(
+    spacing: 16,
+    runSpacing: 8,
     children: <Widget>[
       _stat(
         'stories',
         '${volume.collected}',
         strings.plural('wallet.storiesWord', volume.collected),
-        light,
       ),
-      const SizedBox(width: 16),
       _stat(
         'chapters',
         '$startedChapters',
         strings.plural('wallet.chaptersWord', startedChapters),
-        light,
       ),
-      const SizedBox(width: 16),
       _stat(
         'since',
         strings.text('wallet.statSincePlaceholder'),
         strings.text('wallet.statSince'),
-        light,
       ),
     ],
   );
 
-  Widget _stat(String name, String value, String label, Color light) => Column(
+  Widget _stat(String name, String value, String label) => Column(
     key: statKey(name),
     crossAxisAlignment: CrossAxisAlignment.start,
     children: <Widget>[
@@ -484,9 +492,9 @@ class LibraryCoverView extends ConsumerWidget {
         label.toUpperCase(),
         style: FactTypography.mono.copyWith(
           fontWeight: FontWeight.w500,
-          fontSize: 6.5,
+          fontSize: smallTextSize,
           letterSpacing: 0.5,
-          color: light.withAlpha(0x66),
+          color: smallTextColor,
         ),
       ),
     ],

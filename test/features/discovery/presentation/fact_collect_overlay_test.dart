@@ -98,7 +98,8 @@ void main() {
 
   Fact factWith(int id, String title) => Fact(
     id: FactId(id),
-    content: FactText(title: title, category: 'Historisch'),
+    categoryId: 'hist',
+    content: FactText(title: title, category: 'Geschichte'),
     coordinates: FactCoordinates(
       latitude: user.latitude,
       longitude: user.longitude,
@@ -510,6 +511,36 @@ void main() {
       // Die alte Entfernungszeile und der alte Hinweis sind weg.
       expect(find.textContaining(de.text('map.away')), findsNothing);
       expect(find.text(de.text('map.walkToCollect')), findsNothing);
+    });
+
+    testWidgets('eine unbekannte Kategorie heißt wie auf dem Server und ist '
+        'grau', (tester) async {
+      final ProviderContainer container = newContainer(
+        points: <MapOverlayPoint>[
+          MapOverlayPoint(
+            id: '7',
+            position: northOf(320),
+            styleId: factBalloonStyleId('unknown', factNotCollectedState),
+            state: factNotCollectedState,
+          ),
+        ],
+        facts: <Fact>[
+          factWith(7, 'Alter Peter').copyWith(
+            categoryId: 'raumfahrt',
+            content: const FactText(title: 'x', category: 'Raumfahrt'),
+          ),
+        ],
+      );
+      await pumpOverlay(tester, container: container);
+      await locateUser(tester);
+
+      await tap(tester, tapOn('7', 320));
+
+      expect(
+        find.text('${unknownFactCategoryStyle.emoji} RAUMFAHRT'),
+        findsOneWidget,
+      );
+      expect(tester.takeException(), isNull);
     });
 
     testWidgets('ohne Ortung: „Weg zeigen“ ohne Zahl', (tester) async {

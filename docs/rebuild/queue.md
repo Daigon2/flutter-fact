@@ -23,8 +23,8 @@ ab, im selben Commit.
    das Paket als `[?]` markieren und das nächste nehmen.
 7. Nie committen: `env.json`, Backups, `.deck/`, PDFs, Daten aus dem
    Altbackup jenseits des kleinen Seeds.
-8. Nutzungsgrenze (Janek, 15.12.2026): bei jedem Schleifendurchlauf die
-   Wochennutzung prüfen (`get_usage`, „Weekly · all models“). Ab 75 %
+8. Nutzungsgrenze (Janek, 16.12.2026): bei jedem Schleifendurchlauf die
+   Wochennutzung prüfen (`get_usage`, „Weekly · all models“). Ab 80 %
    das laufende Paket committen und pushen, die Schleife anhalten und
    Janek Bescheid geben.
 
@@ -368,21 +368,28 @@ Jagd-Feinschliff und Creator bei ihren Schritten nach v1.
   noch über das Reisebuch, J18 Text ohne Stadt, J24 Rätsel zahlen 10 Münzen
   (Migration mit `private.configure_puzzle_reward_rule`, keine XP, keine Punkte).
   Erledigt am 16.12.2026, `20261216150000_puzzle_reward.sql` nur lokal. Frage J32.
-- [ ] **P48 Kategorie über die Kennung statt über den Namen** (Vorschlag aus P46,
+- [x] **P48 Kategorie über die Kennung statt über den Namen** (Vorschlag aus P46,
   E-112). Die App ordnet Farbe, Symbol und Kapitel nach dem deutschen
   Anzeigenamen zu. Benennt die Redaktion eine Kategorie um, verliert der Ballon
   seine Farbe. `public.facts` liefert die feste `category_id` schon mit, die App
   liest sie nur nicht. Nur App: Mapper und die drei Tabellen darauf umstellen,
   Zweitnamen entfernen. Keine Änderung am Server.
-- [ ] **P50 Drei Funde nach Empfehlung** (J34, J35, J36). Echte Kategorie mit
+  Erledigt am 16.12.2026: eine Tabelle `FactCategory` für Karte, Akte und Buch,
+  Unbekanntes wird grau. E-129, E-130; Fragen J38, D14.
+- [x] **P50 Drei Funde nach Empfehlung** (J34, J35, J36). Echte Kategorie mit
   Farbe in der Akte; „Gruppe“ und Einladungscode ausblenden, Texte ohne
   Freunde; Schrift auf dem Buchdeckel hell und lesbar. Zusammen mit P48.
+  Erledigt am 16.12.2026, am Emulator angesehen. Der Assistent der Schnitzeljagd
+  hat jetzt zwei Schritte statt drei. Neu gefunden: E-131, Frage D15.
+- [ ] **P51 Themenwahl und Textsatz** (E-131, E-132). Die Jagd filtert nach
+  `category_id` statt nach deutschen Wörtern, „Wissenschaft“ fällt weg
+  (Empfehlung D15, nur App). Fließtext linksbündig statt Blocksatz.
 - [ ] **P49 Sammeln bei falsch gestellter Uhr** (Vorschlag aus P46, E-120). Wartet
   auf D13. Dazu ein Satz in der App, wenn der Server ein Sammeln ablehnt; heute
   steht das nur im Protokoll.
 - [x] **P46 Durchlauf am Android-Emulator** (Janek, 16.12.2026). Erledigt am
   16.12.2026 (`docs/rebuild/p46-emulator.md`): 20 Funde, E-109 bis E-128, davon
-  17 behoben. Offen: E-120, E-127, E-128. Nicht prüfbar waren Merken (P09c) und
+  17 behoben. Offen: E-120 (E-127 und E-128 mit P50). Nicht prüfbar waren Merken (P09c) und
   das Ende einer Jagd (P21). Auftrag war: App auf dem
   virtuellen Pixel 8 gegen die lokale Datenbank mit Seed: Start, Tutorial,
   Registrierung, Karte mit gesetztem Standort, Sammeln, Akte, Profil,

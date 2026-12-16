@@ -1,7 +1,3 @@
-import 'dart:io';
-
-import 'package:fact_app/app/localization/app_language.dart';
-import 'package:fact_app/app/localization/app_strings.dart';
 import 'package:fact_app/features/discovery/presentation/fact_categories.dart';
 import 'package:flutter/painting.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -30,9 +26,9 @@ void main() {
   }
 
   group('CAT', () {
-    test('es sind genau zwölf, ohne doppelten Schlüssel', () {
-      expect(factCategoryStyles, hasLength(12));
-      expect(factCategoryStylesByKey, hasLength(12));
+    test('es sind genau zwölf und der graue, ohne doppelten Schlüssel', () {
+      expect(factCategoryStyles, hasLength(12 + 1));
+      expect(factCategoryStylesByKey, hasLength(12 + 1));
     });
 
     test('hist ist rot mit dem Tempel', () {
@@ -82,152 +78,11 @@ void main() {
     test('heute ist pink mit der Kamera', () {
       expectCategory('heute', '📸', 0xFFEC4899, 0xFFBE185D);
     });
-  });
 
-  group('KAT_MAP', () {
-    test('32 Einträge aus der Quelle, dazu sieben aus der Datenbank', () {
-      // **Ohne diese Zeile überlebt ein zusätzlicher, erfundener Eintrag.**
-      // Die beiden Richtungsprüfungen unten decken fehlende Einträge
-      // vollständig ab: jeder Text zeigt auf eine Kategorie, jede Kategorie ist
-      // erreichbar. Einer zu viel fällt keiner von beiden auf, und er wäre eine
-      // stille Paritätsabweichung, denn `KAT_MAP[label]` in der Quelle kennt
-      // ihn nicht.
-      //
-      // 32 ist nachgezählt in `screen-map.jsx:211-256` und nicht geschätzt.
-      // Die sieben sind die Anzeigenamen aus `app.category_texts`, die es in
-      // der PWA nicht gibt (E-112).
-      expect(factCategoryAliases, hasLength(32 + 7));
-    });
-
-    test(
-      'jeder Kategoriename der Datenbank trifft seinen Schlüssel (E-112)',
-      () {
-        // Aus dem Seed gelesen und nicht abgetippt: kommt dort eine Kategorie
-        // oder ein Name dazu, wird dieser Test rot statt der Ballon.
-        final String seed = File('supabase/seed.sql').readAsStringSync();
-        final List<RegExpMatch> rows = RegExp(
-          r"\('([a-z]+)', '(?:de|en)', '([^']+)'\)",
-        ).allMatches(seed).toList();
-        expect(rows, hasLength(20));
-        for (final RegExpMatch row in rows) {
-          expect(
-            factCategoryKeyOrNull(row.group(2)!),
-            row.group(1),
-            reason: row.group(2),
-          );
-        }
-      },
-    );
-
-    test('die deutschen Schreibweisen treffen ihre Kategorie', () {
-      expect(factCategoryKeyOrNull('Historisch'), 'hist');
-      expect(factCategoryKeyOrNull('Architektur'), 'arch');
-      expect(factCategoryKeyOrNull('Fun-Fact'), 'fun');
-      expect(factCategoryKeyOrNull('Geografie'), 'geo');
-      expect(factCategoryKeyOrNull('Geographie'), 'geo');
-      expect(factCategoryKeyOrNull('Mythos'), 'myth');
-      expect(factCategoryKeyOrNull('Mythen'), 'myth');
-      expect(factCategoryKeyOrNull('Natur'), 'nat');
-      expect(factCategoryKeyOrNull('Kulinarik'), 'kul');
-      expect(factCategoryKeyOrNull('Kulinarisch'), 'kul');
-      expect(factCategoryKeyOrNull('Persönlichkeiten'), 'pers');
-      expect(factCategoryKeyOrNull('Kultur'), 'kult');
-      expect(factCategoryKeyOrNull('Kunst & Kultur'), 'kult');
-      expect(factCategoryKeyOrNull('Dunkel & Kriminell'), 'dark');
-      expect(factCategoryKeyOrNull('Kirche & Glaube'), 'kirche');
-      expect(factCategoryKeyOrNull('Stadt heute'), 'heute');
-      expect(factCategoryKeyOrNull('Stadt Heute'), 'heute');
-      expect(factCategoryKeyOrNull('Aktuell'), 'heute');
-    });
-
-    test('die englischen Schreibweisen ebenso', () {
-      expect(factCategoryKeyOrNull('Historical'), 'hist');
-      expect(factCategoryKeyOrNull('Architecture'), 'arch');
-      expect(factCategoryKeyOrNull('Fun Fact'), 'fun');
-      expect(factCategoryKeyOrNull('Myth & Legend'), 'myth');
-      expect(factCategoryKeyOrNull('Nature'), 'nat');
-      expect(factCategoryKeyOrNull('Food & Drink'), 'kul');
-      expect(factCategoryKeyOrNull('Personalities'), 'pers');
-      expect(factCategoryKeyOrNull('Art & Culture'), 'kult');
-      expect(factCategoryKeyOrNull('Dark & Criminal'), 'dark');
-      expect(factCategoryKeyOrNull('Church & Faith'), 'kirche');
-      expect(factCategoryKeyOrNull('City Today'), 'heute');
-      expect(factCategoryKeyOrNull('Today'), 'heute');
-    });
-
-    test('die beiden Einträge, die aus der Reihe fallen', () {
-      // Sie sehen nach Tippfehlern aus und sind keine: `screen-map.jsx:215`
-      // und `:246`. Wer die Tabelle „aufräumt", bricht die Parität.
-      expect(factCategoryKeyOrNull('Historical Figures'), 'pers');
-      expect(factCategoryKeyOrNull('Dark History'), 'dark');
-    });
-
-    test('jeder Eintrag zeigt auf eine Kategorie, die es gibt', () {
-      for (final MapEntry<String, String> entry
-          in factCategoryAliases.entries) {
-        expect(
-          factCategoryStylesByKey.containsKey(entry.value),
-          isTrue,
-          reason: '${entry.key} zeigt auf ${entry.value}, das es nicht gibt',
-        );
-      }
-    });
-
-    test('jede Kategorie ist über mindestens einen Text erreichbar', () {
-      // Die Gegenrichtung. Ohne sie könnte eine Kategorie in der Tabelle
-      // stehen und trotzdem nie vorkommen.
-      final Set<String> reachable = factCategoryAliases.values.toSet();
-      for (final FactCategoryStyle style in factCategoryStyles) {
-        expect(
-          reachable,
-          contains(style.key),
-          reason: '${style.key} ist über keinen Kategorietext erreichbar',
-        );
-      }
-    });
-
-    test('unbekannt heißt null und nicht hist', () {
-      // Der Rückfall gehört dem Aufrufer, nicht dieser Funktion: nur wer
-      // `null` sieht, kann es melden.
-      expect(factCategoryKeyOrNull('Raumfahrt'), isNull);
-      expect(factCategoryKeyOrNull(''), isNull);
-    });
-
-    test('der Vergleich ist genau, wie in der Quelle', () {
-      // `KAT_MAP[label]` greift mit dem Rohtext. Kleinschreibung und ein
-      // nachlaufendes Leerzeichen führen dort ebenso in den Rückfall.
-      expect(factCategoryKeyOrNull('historisch'), isNull);
-      expect(factCategoryKeyOrNull('Historisch '), isNull);
-    });
-
-    test('der Rückfall ist hist', () {
-      expect(fallbackFactCategoryKey, 'hist');
-      expect(factCategoryStylesByKey, contains(fallbackFactCategoryKey));
-    });
-  });
-
-  group('Der Name der Kategorie, screen-map.jsx:5945', () {
-    test('jede der zwölf hat einen Namen in beiden Sprachen', () {
-      // Die Karte zum Ballon schreibt den Namen in die Kopfzeile (P27b). Ein
-      // fehlender Eintrag zeigte dem Nutzer den nackten Schlüssel, derselbe
-      // Fehler wie E-28.
-      for (final AppLanguage language in AppLanguage.values) {
-        final AppStrings strings = AppStrings.of(language);
-        for (final FactCategoryStyle style in factCategoryStyles) {
-          final String key = factCategoryNameKey(style.key);
-          expect(
-            strings.hasText(key),
-            isTrue,
-            reason: '$key fehlt in ${language.name}',
-          );
-        }
-      }
-    });
-
-    test('der Schlüssel ist cat. plus der Kategorieschlüssel', () {
-      expect(factCategoryNameKey('hist'), 'cat.hist');
-      expect(factCategoryNameKey('kirche'), 'cat.kirche');
-      expect(AppStrings.of(AppLanguage.en).text('cat.dark'), 'Dark & Criminal');
+    test('der Stil für Unbekanntes ist grau und steht zuletzt', () {
+      expectCategory('unknown', '📍', 0xFF78716C, 0xFF44403C);
+      expect(unknownFactCategoryStyle, factCategoryStyles.last);
+      expect(unknownFactCategoryStyle.key, 'unknown');
     });
   });
 }

@@ -43,6 +43,17 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     // Trennlinie auf Anmeldung und Registrierung (P46, E-125). Die PWA schrieb
     // das Wort fest auf Deutsch ins Markup.
     'auth.divider.or': 'oder',
+    // Kategorie, die diese App-Version nicht kennt: Kapitel im Reisebuch, und
+    // Name in Karte und Akte, falls der Server keinen mitschickt (P48).
+    'cat.unknown': 'Weitere',
+    // Schnitzeljagd und Tutorial-Schritt 3 ohne Freunde, bis es die
+    // Gruppen-Jagd gibt (P50, J35). Ersetzen `challenge.hero.desc`,
+    // `tour.step7.title` und `tour.step7.body` der PWA.
+    'challenge.hero.descSolo':
+        'Entschlüssele Hinweise, löse Rätsel direkt vor Ort und sammle dabei Fakten.',
+    'tour.hunt.title': 'Schnitzeljagd',
+    'tour.hunt.body':
+        'Unten bei „{tabHunt}“ startest du eine Schnitzeljagd durch die Stadt.',
     // Standort-Erklärkarte (P47, J13). Ersetzt `map.locPrime.body` der PWA,
     // der mit „Er bleibt auf deinem Gerät.“ endet. Das stimmt nicht (E-85):
     // `collect_fact` bekommt Breite und Länge. Wer den Standort an einer
@@ -568,6 +579,12 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
   },
   AppLanguage.en: <String, String>{
     'auth.divider.or': 'or',
+    'cat.unknown': 'Other',
+    'challenge.hero.descSolo':
+        'Crack the clues, solve riddles on the spot and collect facts as you go.',
+    'tour.hunt.title': 'Scavenger hunt',
+    'tour.hunt.body':
+        'Tap “{tabHunt}” at the bottom to start a scavenger hunt through the city.',
     'map.locPrime.bodyTrue':
         'To show you what happened right where you are standing, FACT needs your location. It is only sent to FACT when you collect a story and is not stored.',
     'tour.journal.body':

@@ -3,13 +3,11 @@ import 'package:fact_app/app/localization/localization_providers.dart';
 import 'package:fact_app/app/theme/fact_colors.dart';
 import 'package:fact_app/app/theme/fact_typography.dart';
 import 'package:fact_app/core/widgets/css_gradient_geometry.dart';
-import 'package:fact_app/core/widgets/dashed_border_painter.dart';
 import 'package:fact_app/core/widgets/primary_button.dart';
 import 'package:fact_app/features/challenges/domain/value_objects/hunt_duration.dart';
 import 'package:fact_app/features/challenges/presentation/challenge_genre.dart';
 import 'package:fact_app/features/challenges/presentation/widgets/challenge_bubble.dart';
 import 'package:fact_app/features/challenges/presentation/widgets/challenge_genre_filter.dart';
-import 'package:fact_app/features/challenges/presentation/widgets/challenge_player_badge.dart';
 import 'package:fact_app/kernel/puzzle_difficulty.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -17,46 +15,24 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// Der Assistent der Schnitzeljagd, `SnjdSetupView` in
 /// `02_Frontend/app/screen-challenge.jsx:1584-1993`.
 ///
-/// ## Warum das kein Bildschirmwechsel ist
+/// ## Ein Schritt statt zwei (P50, J35)
 ///
-/// Der Assistent hat in der Quelle **keine** eigenen Routen. `SnjdSetupView`
-/// hält `step` als Zustand (`:1586`), die Marken-Blase bleibt über allen
-/// Schritten stehen, und der Zurück-Weg setzt Felder zurück (`:1622-1625`),
-/// was ein `context.pop()` nicht täte. Deshalb ist das hier ein Widget mit
-/// Zustand und keine zweite Route. Die öffentliche Routenfläche ist mit E-25
-/// auf sieben Pfade festgelegt; ein achter würde eine Migration kosten und
-/// wäre für einen Schritt-Zustand die falsche Währung.
+/// Die Quelle fragt zuerst „Alleine oder mit Freunden?“ (`:1671-1752`) und
+/// führt „Gruppe“ und den Einladungscode in Koop-Sitzungen. Die Gruppen-Jagd
+/// kommt nach E3 erst nach v1, beide Knöpfe taten beim Antippen nichts (E-127).
+/// Übrig bliebe eine Auswahl mit einer Möglichkeit. Deshalb steht der Kopf der
+/// ersten Seite jetzt direkt über Schwierigkeit, Dauer und Themen. Kommt die
+/// Gruppen-Jagd, kommt die Auswahl davor zurück; sie steht in der Geschichte
+/// dieser Datei vor P50.
 ///
-/// ## Der Gruppenpfad endet hier an der Auswahl
-///
-/// Die Quelle führt „Gruppe" auf einen Modus-Picker (`:1765-1809`) und von
-/// dort auf `GrpCreateForm` beziehungsweise `TeamCreateForm` (`:1812-1835`).
-/// Beide legen über Supabase eine Koop-Sitzung an, ebenso `GrpJoinInline`
-/// (`:1996`), das einen sechsstelligen Code gegen den Server prüft. Von
-/// diesem Unterbau existiert im Neubau **nichts**: kein Repository, keine
-/// RPC-Anbindung, keine Domäne. Ein Formular, das jeden Code mit einem Fehler
-/// beantwortet, wäre gegenüber dem Nutzer eine Unwahrheit (E-33).
-///
-/// Deshalb rufen die Gruppen-Kachel und „Mit Code beitreten" hier je einen
-/// Rückruf auf, den die Tab-Seite heute nicht belegt. Sichtbar ist dasselbe
-/// wie in der Quelle, nur der Weg dahinter fehlt, und er fehlt an einer
-/// Stelle, an der man ihn später ohne Umbau einhängt.
-///
-/// ## Der Solo-Pfad endet an [onStart]
+/// ## Er endet an [onStart]
 ///
 /// In der Quelle geht es von dort zum Startpunkt-Picker (`:4325`,
-/// `setView('hotspot')`), und der ist Schritt 35. Bis dahin führt der
-/// Assistent nirgendwohin. Auch das ist ein Rückruf und keine Navigation: wer
-/// den Assistenten zeigt, entscheidet, was „Start" bedeutet.
+/// `setView('hotspot')`). Hier ist das ein Rückruf: wer den Assistenten zeigt,
+/// entscheidet, was „Starten“ bedeutet.
 class ChallengeSetupView extends ConsumerStatefulWidget {
   /// Erzeugt den Assistenten.
-  const ChallengeSetupView({
-    required this.onStart,
-    required this.onGroupSelected,
-    required this.onJoinRequested,
-    this.cityName,
-    super.key,
-  });
+  const ChallengeSetupView({required this.onStart, this.cityName, super.key});
 
   /// Die Stadt für die Jagd, `null` heißt „vor Ort“
   /// (`screen-challenge.jsx:488-490`).
@@ -73,15 +49,6 @@ class ChallengeSetupView extends ConsumerStatefulWidget {
 
   /// `gap: 12` zwischen den Blöcken, `:1668`.
   static const double blockGap = 12;
-
-  /// Die Kachel „Solo", für Tests.
-  static const Key soloKey = Key('challenge-setup-solo');
-
-  /// Die Kachel „Gruppe", für Tests.
-  static const Key groupKey = Key('challenge-setup-group');
-
-  /// „Mit Code beitreten", für Tests.
-  static const Key joinKey = Key('challenge-setup-join');
 
   /// Die Karte „Überrasch mich", für Tests.
   static const Key randomRouteKey = Key('challenge-setup-route-random');
@@ -110,20 +77,11 @@ class ChallengeSetupView extends ConsumerStatefulWidget {
   )
   onStart;
 
-  /// Der Nutzer hat „Gruppe" gewählt, `:1609-1612`.
-  final VoidCallback onGroupSelected;
-
-  /// Der Nutzer will einer Sitzung mit Code beitreten, `:1742`.
-  final VoidCallback onJoinRequested;
-
   @override
   ConsumerState<ChallengeSetupView> createState() => _ChallengeSetupViewState();
 }
 
 class _ChallengeSetupViewState extends ConsumerState<ChallengeSetupView> {
-  /// `const [step, setStep] = React.useState(1)`, `:1586`.
-  int _step = 1;
-
   /// `diff`, `:1589`.
   PuzzleDifficulty? _difficulty;
 
@@ -132,27 +90,6 @@ class _ChallengeSetupViewState extends ConsumerState<ChallengeSetupView> {
 
   /// `selectedGenres`, `:1594`.
   final Set<ChallengeGenre> _genres = <ChallengeGenre>{};
-
-  /// `choosePlayer(false)`, `:1609-1612`.
-  void _chooseSolo() {
-    setState(() {
-      _difficulty = null;
-      _duration = null;
-      _step = 2;
-    });
-  }
-
-  /// `goBack()`, `:1622-1625`.
-  ///
-  /// Setzt zurück, statt zu navigieren: wer aus Schritt 2 herausgeht, soll
-  /// keine halb gefüllte Auswahl vorfinden, wenn er wieder hineingeht.
-  void _goBack() {
-    setState(() {
-      _step = 1;
-      _difficulty = null;
-      _duration = null;
-    });
-  }
 
   /// `confirmStep2()`, `:1614-1617`.
   void _confirm() {
@@ -184,21 +121,14 @@ class _ChallengeSetupViewState extends ConsumerState<ChallengeSetupView> {
             children: <Widget>[
               ChallengeBubble(
                 title: strings.text('challenge.bubbleTitle'),
-                subtitle: strings.text(
-                  // `subForStep()`, `:1644-1655`. Der Gruppenzweig entfällt mit
-                  // dem Gruppenpfad.
-                  _step == 1 ? 'challenge.step.friends' : 'challenge.step.time',
-                ),
-                step: _step,
-                onBack: _step > 1 ? _goBack : null,
+                subtitle: strings.text('challenge.step.time'),
+                step: 1,
               ),
               Padding(
                 padding: ChallengeSetupView.contentPadding,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: _step == 1
-                      ? _stepOne(strings, colors)
-                      : _stepTwo(strings, colors),
+                  children: _blocks(strings, colors),
                 ),
               ),
             ],
@@ -220,38 +150,16 @@ class _ChallengeSetupViewState extends ConsumerState<ChallengeSetupView> {
     return spaced;
   }
 
-  /// Schritt 1: Hero, Solo, Gruppe, Beitreten. `:1671-1752`.
-  List<Widget> _stepOne(AppStrings strings, FactColors colors) {
-    return _spaced(<Widget>[
-      _hero(strings),
-      _playerCard(
-        key: ChallengeSetupView.soloKey,
-        badge: const ChallengePlayerBadge.solo(),
-        title: strings.text('challenge.select.solo'),
-        description: strings.text('challenge.select.soloDesc'),
-        onTap: _chooseSolo,
-        colors: colors,
-      ),
-      _playerCard(
-        key: ChallengeSetupView.groupKey,
-        badge: const ChallengePlayerBadge.group(),
-        title: strings.text('challenge.select.group'),
-        description: strings.text('challenge.select.groupDesc'),
-        onTap: widget.onGroupSelected,
-        colors: colors,
-      ),
-      _joinButton(strings, colors),
-    ]);
-  }
-
-  /// Schritt 2 im Solo-Pfad: Schwierigkeit, Dauer, Route, Themen, Start.
+  /// Kopf, Schwierigkeit, Dauer, Route, Themen, Start. `:1671-1714` und
   /// `:1838-1988`.
-  List<Widget> _stepTwo(AppStrings strings, FactColors colors) {
+  List<Widget> _blocks(AppStrings strings, FactColors colors) {
     final bool ready = _difficulty != null && _duration != null;
     return _spaced(<Widget>[
-      // `marginBottom: 6` an der Überschrift, `:1843`.
+      _hero(strings),
+      // `marginBottom: 6`, `:1843`. Der Abstand oben ist der von „Dauer“, weil
+      // hier seit P50 der Kopf darübersteht.
       Padding(
-        padding: const EdgeInsets.only(left: 4, bottom: 6),
+        padding: const EdgeInsets.only(left: 4, top: 10, bottom: 6),
         child: _sectionLabel(strings.text('challenge.difficulty'), colors),
       ),
       for (final PuzzleDifficulty difficulty in PuzzleDifficulty.values)
@@ -317,7 +225,7 @@ class _ChallengeSetupViewState extends ConsumerState<ChallengeSetupView> {
     );
   }
 
-  /// Der dunkle Kasten mit den vier Pillen, `:1671-1714`.
+  /// Der dunkle Kasten mit den drei Pillen, `:1671-1714`.
   Widget _hero(AppStrings strings) {
     final String? cityName = widget.cityName;
     return LayoutBuilder(
@@ -384,7 +292,7 @@ class _ChallengeSetupViewState extends ConsumerState<ChallengeSetupView> {
                     // `marginBottom: 10` an der Kickerzeile, `:1684`.
                     const SizedBox(height: 10),
                     Text(
-                      strings.text('challenge.hero.desc'),
+                      strings.text('challenge.hero.descSolo'),
                       style: FactTypography.bodyText.copyWith(
                         fontSize: 13.5,
                         height: 1.55,
@@ -414,7 +322,8 @@ class _ChallengeSetupViewState extends ConsumerState<ChallengeSetupView> {
     );
   }
 
-  /// Die vier Pillen, `:1696-1701`.
+  /// Die Pillen, `:1696-1701`. Ohne `challenge.pills.modes` („Allein oder
+  /// gemeinsam“), bis es die Gruppen-Jagd gibt (J35).
   ///
   /// **Ein Sinnbild je Pille.** Das Emoji steckt im übersetzten Text
   /// (`challenge.pills.routes` ist „🕵️ Versteckte Spuren"). Bis P46 stand hier
@@ -423,7 +332,6 @@ class _ChallengeSetupViewState extends ConsumerState<ChallengeSetupView> {
   static const List<String> _heroPillKeys = <String>[
     'challenge.pills.routes',
     'challenge.pills.stops',
-    'challenge.pills.modes',
     'challenge.pills.photo',
   ];
 
@@ -455,111 +363,6 @@ class _ChallengeSetupViewState extends ConsumerState<ChallengeSetupView> {
           style: FactTypography.bodyText.copyWith(
             fontSize: 12,
             color: const Color.fromRGBO(245, 240, 232, 0.78),
-          ),
-        ),
-      ),
-    );
-  }
-
-  /// Eine der beiden Kacheln der Spielerwahl, `:1723-1739`.
-  Widget _playerCard({
-    required Key key,
-    required Widget badge,
-    required String title,
-    required String description,
-    required VoidCallback onTap,
-    required FactColors colors,
-  }) {
-    return GestureDetector(
-      key: key,
-      behavior: HitTestBehavior.opaque,
-      onTap: onTap,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: colors.surface,
-          borderRadius: const BorderRadius.all(Radius.circular(18)),
-          border: Border.all(color: colors.border, width: 1.5),
-          boxShadow: const <BoxShadow>[
-            // `0 2px 0 rgba(140,100,40,0.04)`, `:1728`.
-            BoxShadow(
-              color: Color.fromRGBO(140, 100, 40, 0.04),
-              offset: Offset(0, 2),
-            ),
-          ],
-        ),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-          child: Row(
-            children: <Widget>[
-              badge,
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: <Widget>[
-                    Text(
-                      title,
-                      style: FactTypography.emphasis.copyWith(
-                        fontSize: 19,
-                        height: 1.1,
-                        color: colors.ink,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      description,
-                      style: FactTypography.bodyText.copyWith(
-                        fontSize: 13,
-                        color: colors.ink2,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 14),
-              // `<path d="M9 6l6 6-6 6" />`, `:1736-1738`.
-              Icon(Icons.chevron_right, size: 20, color: colors.ink3),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  /// „🔑 Mit Code beitreten", `:1742-1750`.
-  Widget _joinButton(AppStrings strings, FactColors colors) {
-    return GestureDetector(
-      key: ChallengeSetupView.joinKey,
-      behavior: HitTestBehavior.opaque,
-      onTap: widget.onJoinRequested,
-      child: Padding(
-        // `marginTop: 4`, `:1743`.
-        padding: const EdgeInsets.only(top: 4),
-        child: CustomPaint(
-          painter: DashedBorderPainter(
-            color: colors.border2,
-            borderRadius: _JoinButtonBorder.radius,
-            strokeWidth: _JoinButtonBorder.strokeWidth,
-          ),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: <Widget>[
-                const Text('🔑', style: TextStyle(fontSize: 13)),
-                const SizedBox(width: 6),
-                Flexible(
-                  child: Text(
-                    strings.text('group.join.cta'),
-                    style: FactTypography.heading.copyWith(
-                      fontSize: 13,
-                      color: colors.ink2,
-                    ),
-                  ),
-                ),
-              ],
-            ),
           ),
         ),
       ),
@@ -813,20 +616,4 @@ class _ChallengeSetupViewState extends ConsumerState<ChallengeSetupView> {
       ),
     );
   }
-}
-
-/// Der gestrichelte Rahmen des Beitritts-Knopfes, `:1743-1744`.
-///
-/// **Der Maler selbst steht seit dem 03.09.2026 in
-/// `core/widgets/dashed_border_painter.dart`.** Die Leerplätze des
-/// Bücherregals brauchen denselben Rahmen, und Regel 8 lässt `collection`
-/// nicht in dieses Verzeichnis greifen. Hier bleiben nur die zwei Maße, die
-/// aus **dieser** Quellzeile kommen; Strich und Lücke sind eine Wahl und
-/// stehen als gemeinsame Vorgabe beim Maler.
-abstract final class _JoinButtonBorder {
-  /// `borderRadius: 14`, `:1743`.
-  static const BorderRadius radius = BorderRadius.all(Radius.circular(14));
-
-  /// `1px dashed`, `:1744`.
-  static const double strokeWidth = 1;
 }

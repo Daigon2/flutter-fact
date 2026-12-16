@@ -53,12 +53,12 @@ void main() {
     }
   });
 
-  test('Texte: die neuen Schlüssel, Schritt 3 in v1 der alte Schritt 7', () {
+  test('Texte: die neuen Schlüssel, Schritt 3 in v1 ohne Freunde (J35)', () {
     expect(TourSteps.you.titleKey, 'tour.v3.you.title');
     expect(TourSteps.balloon.bodyKey, 'tour.v3.balloon.body');
     expect(TourSteps.route.titleKey, 'tour.v3.route.title');
-    expect(TourSteps.play.titleKey, 'tour.step7.title');
-    expect(TourSteps.play.bodyKey, 'tour.step7.body');
+    expect(TourSteps.play.titleKey, 'tour.hunt.title');
+    expect(TourSteps.play.bodyKey, 'tour.hunt.body');
     expect(TourSteps.journal.titleKey, 'tab.facts');
     expect(TourSteps.journal.bodyKey, 'tour.journal.body');
     expect(TourSteps.more.bodyKey, 'tour.v3.more.body');

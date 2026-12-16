@@ -77,6 +77,7 @@ import 'package:fact_app/features/collection/application/library_shelf.dart';
 import 'package:fact_app/features/collection/presentation/library_chapter_look.dart';
 import 'package:fact_app/features/collection/presentation/library_reader_look.dart';
 import 'package:fact_app/features/collection/presentation/widgets/library_reader_footer.dart';
+import 'package:fact_app/features/facts/application/fact_category.dart';
 import 'package:fact_app/features/facts/application/fact_speech_providers.dart';
 import 'package:fact_app/features/facts/domain/fact_prose.dart';
 import 'package:fact_app/features/facts/domain/spoken_fact_text.dart';
@@ -225,8 +226,15 @@ class LibraryReaderView extends ConsumerWidget {
     required FactText content,
   }) {
     final LibraryChapterLook look = libraryChapterLookOf(
-      libraryCategoryKeyOf(page.fact.canonicalCategory),
+      libraryCategoryKeyOf(page.fact.categoryId),
     );
+    final String categoryName =
+        unlistedCategoryLabel(
+          page.fact,
+          languageCode: language.code,
+          fallbackLanguageCode: AppLanguage.fallback.code,
+        ) ??
+        strings.text(FactCategory.ofId(look.key).nameKey);
 
     return Row(
       children: <Widget>[
@@ -263,8 +271,7 @@ class LibraryReaderView extends ConsumerWidget {
                       vertical: 7,
                     ),
                     child: Text(
-                      '${look.glyph} '
-                      '${strings.text(libraryChapterNameKey(look.key)).toUpperCase()}',
+                      '${look.glyph} ${categoryName.toUpperCase()}',
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         fontFamily: FactFont.display,

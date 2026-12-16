@@ -16,7 +16,7 @@
 /// | `text3` | [bodyBackground] | Hintergrund, in `api.jsx:316` als „Tiefe" |
 /// | `text4` | [bodyToday] | Bezug auf das Jetzt, „Heute" |
 /// | `ort` | [place] | Stadtteil- oder Ortsangabe, nicht die Stadt |
-/// | `kategorie` | [category] | Anzeigename der Kategorie |
+/// | `kategorie` | [category] | Anzeigename der Kategorie, nur zum Anzeigen. Zugeordnet wird über `Fact.categoryId` |
 /// | `quelle` | [source] | Quellenangabe |
 /// | `caption` | [caption] | Bildunterschrift |
 /// | `hook` | [hook] | Anreißer im Ballon-Tipp der Karte (P28) |

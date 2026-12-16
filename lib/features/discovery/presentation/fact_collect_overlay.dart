@@ -93,6 +93,7 @@ import 'package:fact_app/features/discovery/presentation/notifiers/map_flight_re
 import 'package:fact_app/features/discovery/presentation/notifiers/map_mode_providers.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/user_location_providers.dart';
 import 'package:fact_app/features/facts/application/collected_facts_providers.dart';
+import 'package:fact_app/features/facts/application/fact_category.dart';
 import 'package:fact_app/features/facts/application/fact_providers.dart';
 import 'package:fact_app/features/facts/domain/entities/fact.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_id.dart';
@@ -598,9 +599,8 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
       _teaser = _FactTeaser(
         factId: factId,
         position: factPosition,
-        // `CAT[teaserFact.catKey] || CAT['hist']` (`:3850`): derselbe
-        // Rückfall wie in der Quelle, und derselbe wie in `factOverlayOf`.
-        style: style ?? factCategoryStylesByKey[fallbackFactCategoryKey]!,
+        // Derselbe Rückfall wie in `factOverlayOf`.
+        style: style ?? unknownFactCategoryStyle,
       );
     });
   }
@@ -936,9 +936,7 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
     return _FactTeaser(
       factId: next.id,
       position: next.position,
-      style:
-          factBalloonCategoryOf(next.styleId) ??
-          factCategoryStylesByKey[fallbackFactCategoryKey]!,
+      style: factBalloonCategoryOf(next.styleId) ?? unknownFactCategoryStyle,
     );
   }
 
@@ -1029,7 +1027,7 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
         : '${formatFactTeaserDistance(distance)} · $verb';
     return FactTeaserCard(
       style: teaser.style,
-      categoryName: strings.text(factCategoryNameKey(teaser.style.key)),
+      categoryName: _categoryNameOf(teaser, strings),
       coins: widget.coinAmount,
       line: decision.collects
           ? strings.text('map.teaser.here')
@@ -1070,25 +1068,43 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
   /// Überlagerung und Faktenliste sind zwei Provider, und der feste Satz ist
   /// dann die ehrliche Zeile.
   String? _hookOf(String factId) {
-    final int? numeric = int.tryParse(factId);
-    if (numeric == null) {
+    final AppLanguage language = ref.watch(appLanguageProvider);
+    final Fact? fact = _factOf(factId);
+    if (fact == null) {
       return null;
     }
+    final String? hook =
+        _nonBlank(fact.translations[language.code]?.hook) ??
+        (language == AppLanguage.fallback
+            ? _nonBlank(fact.content.hook)
+            : null);
+    return hook?.trim();
+  }
+
+  Fact? _factOf(String factId) {
+    final int? numeric = int.tryParse(factId);
     final List<Fact> facts =
         ref.watch(allFactsProvider).value ?? const <Fact>[];
-    final AppLanguage language = ref.watch(appLanguageProvider);
     for (final Fact fact in facts) {
-      if (fact.id.value != numeric) {
-        continue;
+      if (fact.id.value == numeric) {
+        return fact;
       }
-      final String? hook =
-          _nonBlank(fact.translations[language.code]?.hook) ??
-          (language == AppLanguage.fallback
-              ? _nonBlank(fact.content.hook)
-              : null);
-      return hook?.trim();
     }
     return null;
+  }
+
+  /// Der Name der Kategorie in der Kopfzeile der Karte (`:5945`), bei einer
+  /// unbekannten Kategorie der vom Server.
+  String _categoryNameOf(_FactTeaser teaser, AppStrings strings) {
+    final Fact? fact = _factOf(teaser.factId);
+    final String? label = fact == null
+        ? null
+        : unlistedCategoryLabel(
+            fact,
+            languageCode: strings.language.code,
+            fallbackLanguageCode: AppLanguage.fallback.code,
+          );
+    return label ?? strings.text(FactCategory.ofId(teaser.style.key).nameKey);
   }
 
   static String? _nonBlank(String? value) =>
@@ -1388,7 +1404,7 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
               position: point.position,
               style:
                   factBalloonCategoryOf(point.styleId) ??
-                  factCategoryStylesByKey[fallbackFactCategoryKey]!,
+                  unknownFactCategoryStyle,
             );
           });
         }

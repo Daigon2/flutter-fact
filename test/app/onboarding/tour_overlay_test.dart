@@ -180,10 +180,17 @@ void main() {
       );
       expect(find.byKey(TourSpotlight.demoBalloonKey), findsNothing);
 
-      // 3: in v1 der Spielen-Tab (J6), Text aus Schritt 7 der alten Tour.
+      // 3: in v1 der Spielen-Tab (J6), ohne Freunde (J35).
       await next(tester);
       expect(find.text('3 VON 4'), findsOneWidget);
-      expect(find.text('Gegen Freunde.'), findsOneWidget);
+      expect(find.text('Schnitzeljagd'), findsOneWidget);
+      expect(
+        find.text(
+          'Unten bei „Spielen“ startest du eine Schnitzeljagd durch die '
+          'Stadt.',
+        ),
+        findsOneWidget,
+      );
       expect(
         spotNow(tester),
         tourSpotFor(challengesRect, TourSpotShape.pill, 6),

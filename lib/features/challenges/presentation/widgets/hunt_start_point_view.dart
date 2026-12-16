@@ -10,7 +10,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// Der Startpunkt-Picker, `HotspotPickView` in
 /// `02_Frontend/app/screen-challenge.jsx:2979-3102`.
 ///
-/// ## Er ist Schritt 3 des Assistenten und trotzdem keine eigene Route
+/// ## Er ist der letzte Schritt des Assistenten und trotzdem keine eigene Route
 ///
 /// Dieselbe Begründung wie beim Assistenten selbst: die Quelle schaltet mit
 /// `setView('hotspot')` (`:4325`) einen Zustand um, keinen Bildschirm, und der
@@ -104,11 +104,12 @@ class HuntStartPointView extends ConsumerStatefulWidget {
   /// unteren Rand, hier fällt also nichts zusammen.
   static const double backButtonGap = 8;
 
-  /// Der Zähler der Kickerzeile, `:3055`: „Schritt 3 von 3".
-  static const int stepNumber = 3;
+  /// Der Zähler der Kickerzeile, `:3055`. Die Quelle zählt 3 von 3, hier sind es seit
+  /// P50 zwei Schritte, siehe `ChallengeBubble`.
+  static const int stepNumber = 2;
 
   /// Siehe [stepNumber]. Gleich der Gesamtzahl des Assistenten.
-  static const int totalSteps = 3;
+  static const int totalSteps = 2;
 
   /// Die Sprachschlüssel zu den sieben Dichte-Beschriftungen.
   ///

@@ -109,15 +109,15 @@ abstract final class TourSteps {
 
   /// Schritt 3 in v1, der Spielen-Tab.
   ///
-  /// Der Text ist Schritt 7 der alten Tour, `tour.step7`, weil die neue
-  /// Tour für diesen Schritt keinen hat. Entschieden mit J10.
+  /// Eigener Wortlaut (J35): `tour.step7` der PWA heißt „Gegen Freunde.“, und
+  /// die Gruppen-Jagd gibt es in v1 nicht.
   static final TourStep play = TourStep(
     id: 'play',
     anchors: <AnchorId>[ShellTab.challenges.anchorId],
     shape: TourSpotShape.pill,
     padding: 6,
-    titleKey: 'tour.step7.title',
-    bodyKey: 'tour.step7.body',
+    titleKey: 'tour.hunt.title',
+    bodyKey: 'tour.hunt.body',
   );
 
   /// Schritt 4 in v1, nur das Reisebuch (J10). Das Spielen erklärt schon
@@ -136,6 +136,9 @@ abstract final class TourSteps {
 
   /// Schritt 4 der Quelle, Reisebuch und Spielen zusammen. Gilt nur neben
   /// [route], dann erklärt sonst niemand das Spielen.
+  ///
+  /// Der Text sagt „allein oder mit Freunden“. Kommt der Modus-Umschalter vor
+  /// der Gruppen-Jagd, braucht dieser Schritt vorher einen anderen (J35).
   static final TourStep more = TourStep(
     id: 'more',
     anchors: <AnchorId>[

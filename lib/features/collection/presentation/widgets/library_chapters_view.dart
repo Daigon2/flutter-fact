@@ -35,6 +35,7 @@ import 'package:fact_app/features/collection/application/library_categories.dart
 import 'package:fact_app/features/collection/application/library_shelf.dart';
 import 'package:fact_app/features/collection/presentation/library_chapter_look.dart';
 import 'package:fact_app/features/collection/presentation/library_look.dart';
+import 'package:fact_app/features/facts/application/fact_category.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -406,7 +407,7 @@ class LibraryChaptersView extends ConsumerWidget {
                   locked
                       ? strings.text('wallet.chaptersLocked')
                       : strings.text(
-                          libraryChapterNameKey(chapter.categoryKey),
+                          FactCategory.ofId(chapter.categoryKey).nameKey,
                         ),
                   style: TextStyle(
                     fontFamily: FactFont.display,

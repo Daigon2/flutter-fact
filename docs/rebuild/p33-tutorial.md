@@ -18,7 +18,7 @@ der Speicherschlüssel `fact_tour_shown`.
 |---|---|---|---|---|
 | 1 | `you` | `DiscoveryAnchors.userMarker`, die Figurenbox | Kreis, Rand 16 | `tour.v3.you.title`, `.body` |
 | 2 | `balloon` | `DiscoveryAnchors.balloon`, sonst `balloonPlaceholder` mit Muster-Ballon | Kreis, Rand 10 (Muster: 104 Durchmesser) | `tour.v3.balloon.title`, `.body`, `{m}` = 50 |
-| 3 | `play` (v1) | `ShellTab.challenges.anchorId`, der Spielen-Tab | Pille, Rand 6 | `tour.step7.title`, `.body` (siehe unten) |
+| 3 | `play` (v1) | `ShellTab.challenges.anchorId`, der Spielen-Tab | Pille, Rand 6 | `tour.hunt.title`, `.body` (siehe unten) |
 | 4 | `more` | Vereinigung aus `ShellTab.collection` und `ShellTab.challenges` | Pille, Rand 6 | `tour.v3.more.title`, `.body`, `{tabFacts}`, `{tabHunt}` |
 
 Spot nach `tourSpotFromRect` (`screen-tour.jsx:44-52`): Kreis heißt
@@ -53,13 +53,14 @@ Die Quelle zeigt in Schritt 3 auf den Rundgang-Knopf im Modus-Umschalter
 ist die Empfehlung aus J6: Schritt 3 zeigt auf den Spielen-Tab.
 
 Für einen Spielen-Schritt hat die PWA-Tour mit vier Schritten keinen
-Wortlaut. Es gibt aber einen in der Quelle, der genau das sagt: Schritt 7 der
-alten Tour, `tour.step7.title` „Gegen Freunde.“ / „Versus friends.“ und
-`tour.step7.body` „„Spielen“ unten startet eine Schnitzeljagd mit deinen
-Leuten.“ / „“Play” at the bottom starts a scavenger hunt with your crew.“
-Beide Schlüssel stehen in `translations.jsx` in beiden Sprachen und kommen
-über den Generator. Es ist also kein neuer Text erfunden und kein
-Ergänzungsschlüssel nötig.
+Wortlaut. Bis P50 stand hier Schritt 7 der alten Tour („Gegen Freunde.“). Die
+Gruppen-Jagd gibt es in v1 nicht, deshalb steht seit P50 (J35) ein eigener Text
+in der Ergänzungsdatei:
+
+| | DE | EN |
+|---|---|---|
+| Titel `tour.hunt.title` | Schnitzeljagd | Scavenger hunt |
+| Text `tour.hunt.body` | Unten bei „Spielen“ startest du eine Schnitzeljagd durch die Stadt. | Tap “Play” at the bottom to start a scavenger hunt through the city. |
 
 Der Haken war: Schritt 4 der Quelle nennt Spielen ein zweites Mal. Seit P47 (J10,
 16.12.2026) heißt er `TourSteps.journal` und handelt nur vom Reisebuch:
@@ -163,5 +164,4 @@ Ohne Pulsieren des Rings, ohne Gleiten des Spots, ohne Einblenden der Blase
 das untere Chrome mit Tipp-Hinweis und Punktreihe, das Überspringen oben
 rechts und die Ergänzungsschlüssel `tour.stepCounter`, `tour.step1.meta`,
 `tour.step9.meta`. Die alten Texte `tour.step1` bis `tour.step9` bleiben in
-den erzeugten Tabellen, weil die PWA sie noch führt; benutzt wird davon nur
-noch `tour.step7`.
+den erzeugten Tabellen, weil die PWA sie noch führt; benutzt wird seit P50 keiner mehr.

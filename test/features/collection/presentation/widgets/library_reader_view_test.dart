@@ -52,16 +52,16 @@ void main() {
     String? bodyExtra,
     String? bodyBackground,
     String? bodyToday,
-    String category = 'Historisch',
+    String category = 'hist',
   }) => Fact(
     id: FactId(id),
+    categoryId: category,
     content: FactText(
       title: title,
       body: body,
       bodyExtra: bodyExtra,
       bodyBackground: bodyBackground,
       bodyToday: bodyToday,
-      category: category,
     ),
     city: FactCity('München'),
   );
@@ -295,10 +295,7 @@ void main() {
     testWidgets('die Kategorie-Pille zeigt Zeichen und Namen in Großschrift', (
       tester,
     ) async {
-      await pumpReader(
-        tester,
-        page: single(factWith(id: 1, category: 'Historisch')),
-      );
+      await pumpReader(tester, page: single(factWith(id: 1, category: 'hist')));
 
       // **Das Schriftzeichen und nicht das Emoji.** Die Karte nimmt
       // `CAT.emoji` (🏛), der Reiseführer `WalletCats.glyph` (§). Zwei
@@ -314,7 +311,7 @@ void main() {
       // Englisch eine Pille, die nicht am Rand saß.
       await pumpReader(
         tester,
-        page: single(factWith(id: 10, category: 'Persönlichkeiten')),
+        page: single(factWith(id: 10, category: 'pers')),
       );
 
       final Finder pill = find.byKey(LibraryReaderView.categoryKey);
@@ -327,6 +324,21 @@ void main() {
         text.size.width,
         greaterThanOrEqualTo(text.getMaxIntrinsicWidth(double.infinity) - 0.5),
       );
+    });
+
+    testWidgets('eine unbekannte Kategorie heißt wie auf dem Server', (
+      tester,
+    ) async {
+      await pumpReader(
+        tester,
+        page: single(
+          factWith(id: 1, category: 'raumfahrt').copyWith(
+            content: const FactText(title: 'x', category: 'Raumfahrt'),
+          ),
+        ),
+      );
+
+      expect(find.text('📍 RAUMFAHRT'), findsOneWidget);
     });
 
     testWidgets('auf Englisch steht der englische Kategoriename da', (

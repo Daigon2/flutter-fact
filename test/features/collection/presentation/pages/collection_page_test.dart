@@ -38,11 +38,12 @@ void main() {
   Fact factWith({
     required int id,
     String? city,
-    String category = 'Historisch',
+    String category = 'hist',
     String? title,
   }) => Fact(
     id: FactId(id),
-    content: FactText(title: title ?? 'Titel $id', category: category),
+    categoryId: category,
+    content: FactText(title: title ?? 'Titel $id'),
     city: city == null ? null : FactCity(city),
   );
 
@@ -366,10 +367,10 @@ void main() {
       await pumpPage(
         tester,
         facts: <Fact>[
-          factWith(id: 1, city: 'München', category: 'Historisch'),
-          factWith(id: 2, city: 'München', category: 'Architektur'),
-          factWith(id: 3, city: 'München', category: 'Mythos'),
-          factWith(id: 4, city: 'Rom', category: 'Fun-Fact'),
+          factWith(id: 1, city: 'München', category: 'hist'),
+          factWith(id: 2, city: 'München', category: 'arch'),
+          factWith(id: 3, city: 'München', category: 'myth'),
+          factWith(id: 4, city: 'Rom', category: 'fun'),
         ],
         collected: <int>[1, 2, 4],
       );
@@ -423,8 +424,8 @@ void main() {
       await pumpPage(
         tester,
         facts: <Fact>[
-          factWith(id: 1, city: 'München', category: 'Historisch'),
-          factWith(id: 2, city: 'München', category: 'Architektur'),
+          factWith(id: 1, city: 'München', category: 'hist'),
+          factWith(id: 2, city: 'München', category: 'arch'),
         ],
         collected: <int>[1],
       );
@@ -467,9 +468,9 @@ void main() {
       await pumpPage(
         tester,
         facts: <Fact>[
-          factWith(id: 1, city: 'München', category: 'Historisch'),
-          factWith(id: 2, city: 'Rom', category: 'Mythos'),
-          factWith(id: 3, city: 'Rom', category: 'Fun-Fact'),
+          factWith(id: 1, city: 'München', category: 'hist'),
+          factWith(id: 2, city: 'Rom', category: 'myth'),
+          factWith(id: 3, city: 'Rom', category: 'fun'),
         ],
         collected: <int>[1, 2],
       );
@@ -549,13 +550,13 @@ void main() {
             id: 3,
             city: 'München',
             title: 'Mythos eins',
-            category: 'Mythos',
+            category: 'myth',
           ),
           factWith(
             id: 4,
             city: 'München',
             title: 'Mythos zwei',
-            category: 'Mythos',
+            category: 'myth',
           ),
         ],
         collected: <int>[1, 2, 3, 4],
@@ -607,7 +608,7 @@ void main() {
         tester,
         facts: <Fact>[
           factWith(id: 1, city: 'München'),
-          factWith(id: 2, city: 'München', category: 'Mythos'),
+          factWith(id: 2, city: 'München', category: 'myth'),
         ],
         collected: <int>[1],
       );

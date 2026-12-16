@@ -4,6 +4,7 @@ import 'package:fact_app/app/localization/app_language.dart';
 import 'package:fact_app/app/localization/app_strings.dart';
 import 'package:fact_app/app/localization/app_strings_supplement.dart';
 import 'package:fact_app/app/localization/generated/app_strings_index.g.dart';
+import 'package:fact_app/features/discovery/presentation/map_mode.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// Verhalten der handgepflegten Ergänzung (E-39).
@@ -131,6 +132,11 @@ void main() {
       expect(supplementTextsFor(AppLanguage.de).keys.toSet(), {
         // Trennlinie auf Anmeldung und Registrierung (P46, E-125).
         'auth.divider.or',
+        // Unbekannte Kategorie (P48), Schnitzeljagd ohne Freunde (P50, J35).
+        'cat.unknown',
+        'challenge.hero.descSolo',
+        'tour.hunt.title',
+        'tour.hunt.body',
         'ranking.points.one',
         'ranking.points.other',
         'ranking.failed',
@@ -330,6 +336,11 @@ void main() {
         'Im Reisebuch findest du jede Geschichte wieder, die du gesammelt hast.',
         "Your Travel Book keeps every story you've collected.",
       ),
+      'challenge.hero.descSolo': (
+        'Entschlüssele Hinweise, löse Rätsel direkt vor Ort und sammle dabei Fakten.',
+        'Crack the clues, solve riddles on the spot and collect facts as you go.',
+      ),
+      'tour.hunt.title': ('Schnitzeljagd', 'Scavenger hunt'),
       'challenge.hotspot.noCityHere': (
         'Hier gibt es FACT noch nicht. Schieb die Karte in eine unserer Städte und starte dort.',
         "FACT isn't here yet. Move the map to one of our cities and start there.",
@@ -342,6 +353,47 @@ void main() {
         expect(AppStrings.of(AppLanguage.en).text(entry.key), entry.value.$2);
       });
     }
+
+    test('kein Text auf Spielen-Tab und Tutorial verspricht Freunde (J35)', () {
+      // Bis zur Gruppen-Jagd (E3). Gesucht wird in jedem erzeugten Text, den
+      // eine Datei unter `lib/` namentlich benutzt, und in der ganzen
+      // Ergänzung. Wer die Gruppen-Jagd baut, löscht diesen Test.
+      final RegExp promise = RegExp(
+        r'freund|deinen leuten|gemeinsam|friend|crew|together|invite code'
+        r'|einladungscode',
+        caseSensitive: false,
+      );
+      final String code = <String>[
+        for (final FileSystemEntity file in Directory(
+          'lib',
+        ).listSync(recursive: true))
+          if (file is File &&
+              file.path.endsWith('.dart') &&
+              !file.path.endsWith('.g.dart'))
+            file.readAsStringSync(),
+      ].join();
+      // Nur neben dem Rundgang-Umschalter sichtbar, der in v1 aus ist.
+      expect(MapMode.switcherVisible, isFalse);
+      const Set<String> hidden = <String>{'tour.v3.more.body'};
+
+      for (final AppLanguage language in AppLanguage.values) {
+        final AppStrings strings = AppStrings.of(language);
+        final Iterable<String> used = <String>[
+          for (final String key
+              in generatedTextsByLanguage[language.code]!.keys)
+            if (code.contains("'$key'") && !hidden.contains(key)) key,
+          ...supplementTextsFor(language).keys,
+        ];
+        expect(used.length, greaterThan(200));
+        for (final String key in used) {
+          final String text =
+              generatedTextsByLanguage[language.code]![key] ??
+              supplementTextsFor(language)[key]!;
+          expect(text, isNot(matches(promise)), reason: '$key: $text');
+        }
+        expect(strings.hasText('tour.hunt.body'), isTrue);
+      }
+    });
 
     test('die App benutzt den falschen Standort-Satz der PWA nirgends', () {
       // E-85. Der erzeugte Schlüssel bleibt in den Tabellen, weil die PWA ihn

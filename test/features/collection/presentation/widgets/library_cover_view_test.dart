@@ -6,6 +6,7 @@ import 'package:fact_app/features/collection/application/generated/wallet_cities
 import 'package:fact_app/features/collection/application/library_shelf.dart';
 import 'package:fact_app/features/collection/presentation/library_illustrations.dart';
 import 'package:fact_app/features/collection/presentation/widgets/library_cover_view.dart';
+import 'package:fact_app/features/facts/presentation/fact_category_look.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -51,11 +52,15 @@ void main() {
     VoidCallback? onOpenChapters,
     int? year = 2026,
     AppLanguage language = AppLanguage.de,
+    Size size = const Size(390, 844),
+    double textScale = 1,
   }) async {
     tester.view
-      ..physicalSize = const Size(390, 844) * 3
+      ..physicalSize = size * 3
       ..devicePixelRatio = 3;
     addTearDown(tester.view.reset);
+    tester.platformDispatcher.textScaleFactorTestValue = textScale;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
 
     await tester.pumpWidget(
       ProviderScope(
@@ -325,5 +330,103 @@ void main() {
       tester.getSemantics(find.byKey(LibraryCoverView.coverKey)).label,
       contains('Kapitel öffnen'),
     );
+  });
+
+  group('J36: die kleinen Zeilen sind lesbar (E-128)', () {
+    /// Die kleinen Zeilen, so wie sie wirklich gezeichnet werden.
+    List<Text> smallLines(WidgetTester tester) => <Text>[
+      tester.widget<Text>(find.textContaining('BAND ')),
+      tester.widget<Text>(find.textContaining('MEINE REISE')),
+      for (final String name in <String>['stories', 'chapters', 'since'])
+        tester
+            .widgetList<Text>(
+              find.descendant(
+                of: find.byKey(LibraryCoverView.statKey(name)),
+                matching: find.byType(Text),
+              ),
+            )
+            .last,
+    ];
+
+    Color hex(String value) =>
+        Color(0xFF000000 | int.parse(value.substring(1), radix: 16));
+
+    testWidgets('mindestens 4,5 zu 1 auf jedem echten Deckel', (tester) async {
+      await pumpCover(tester, volume: volumeWith());
+      final List<Text> lines = smallLines(tester);
+      expect(lines, hasLength(5));
+
+      final List<(String, String, String)> covers = <(String, String, String)>[
+        for (final WalletCityRecord city in walletCityRecords)
+          (city.key, city.colorDk, city.colorLt),
+        ('Vorgabe', walletCityDefault.colorDk, walletCityDefault.colorLt),
+      ];
+      expect(covers.length, greaterThan(10));
+
+      // Die oberste Zeile ragt 24 Pixel in die Illustration. Der Verlauf ist
+      // dort auf einem niedrigen Bildschirm zu 90 Prozent deckend, der Rest
+      // ist im schlimmsten Fall die hellste Farbe der Stadt.
+      const double height = 568 * LibraryCoverView.illustrationHeightFactor;
+      const double cover =
+          ((1 - LibraryCoverView.textOverlap / height) - 0.25) / 0.75;
+
+      for (final (String city, String dark, String light) in covers) {
+        for (final Color ground in <Color>[
+          hex(dark),
+          Color.lerp(hex(light), hex(dark), cover)!,
+        ]) {
+          for (final Text line in lines) {
+            final Color drawn = Color.alphaBlend(line.style!.color!, ground);
+            expect(
+              contrastRatio(drawn, ground),
+              greaterThanOrEqualTo(4.5),
+              reason: '$city: ${line.data}',
+            );
+          }
+        }
+      }
+    });
+
+    testWidgets('die kleinsten Wörter sind zwei Punkt größer', (tester) async {
+      // Die Quelle hat 6.5 (`screen-wallet.jsx:557`).
+      await pumpCover(tester, volume: volumeWith());
+
+      for (final Text line in smallLines(tester)) {
+        expect(line.style!.fontSize, 8.5, reason: line.data);
+      }
+    });
+
+    for (final Size size in <Size>[
+      const Size(320, 568),
+      const Size(390, 844),
+    ]) {
+      for (final AppLanguage language in AppLanguage.values) {
+        for (final double scale in <double>[1, 2, 3]) {
+          testWidgets('kein Überlauf auf ${size.width.toInt()} bei Schrift '
+              '$scale, ${language.code}', (tester) async {
+            await pumpCover(
+              tester,
+              volume: volumeWith(collected: 128),
+              startedChapters: 11,
+              size: size,
+              textScale: scale,
+              language: language,
+            );
+
+            expect(tester.takeException(), isNull);
+            for (final String name in <String>[
+              'stories',
+              'chapters',
+              'since',
+            ]) {
+              final Rect stat = tester.getRect(
+                find.byKey(LibraryCoverView.statKey(name)),
+              );
+              expect(stat.right, lessThanOrEqualTo(size.width), reason: name);
+            }
+          });
+        }
+      }
+    }
   });
 }
