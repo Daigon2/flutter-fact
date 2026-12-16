@@ -7,6 +7,7 @@ import 'package:fact_app/app/onboarding/tour_store.dart';
 import 'package:fact_app/features/identity/domain/first_launch_store.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/first_launch_providers.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -15,7 +16,11 @@ import 'package:flutter_test/flutter_test.dart';
 /// muss der aktiven Sprache folgen, sonst steht die halbe Oberfläche auf
 /// Deutsch und der Dialog-Abbrechen-Knopf auf Englisch.
 void main() {
-  Future<void> pumpApp(WidgetTester tester, AppLanguage language) async {
+  Future<void> pumpApp(
+    WidgetTester tester,
+    AppLanguage language, {
+    bool hasLaunched = true,
+  }) async {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
@@ -25,7 +30,7 @@ void main() {
           // Vorbedingung: ohne das startet die App auf dem Startbildschirm,
           // und dessen Dauer-Animationen lassen `pumpAndSettle` auflaufen.
           firstLaunchStoreProvider.overrideWithValue(
-            InMemoryFirstLaunchStore(hasLaunched: true),
+            InMemoryFirstLaunchStore(hasLaunched: hasLaunched),
           ),
           // Vorbedingung, keine Erwartung: ohne diese Überschreibung
           // liegt das Tutorial-Overlay über der Shell und verschluckt jeden
@@ -38,7 +43,11 @@ void main() {
         child: const FactApp(),
       ),
     );
-    await tester.pumpAndSettle();
+    if (hasLaunched) {
+      await tester.pumpAndSettle();
+    } else {
+      await tester.pump(const Duration(seconds: 2));
+    }
   }
 
   testWidgets('Locale folgt der aktiven Sprache', (tester) async {
@@ -47,6 +56,21 @@ void main() {
     final app = tester.widget<MaterialApp>(find.byType(MaterialApp));
     expect(app.locale, const Locale('en'));
     expect(app.supportedLocales, contains(const Locale('de')));
+  });
+
+  testWidgets('nach dem Startbildschirm werden die Symbole der Statusleiste '
+      'wieder dunkel (E-110)', (tester) async {
+    await pumpApp(tester, AppLanguage.de, hasLaunched: false);
+    expect(SystemChrome.latestStyle, SystemUiOverlayStyle.light);
+
+    await tester.tap(find.text('Ohne Konto erkunden'));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 2));
+    await tester.pump();
+
+    // Nur der Startbildschirm setzte einen Stil, und der blieb danach für die
+    // ganze App stehen: weiße Uhr auf heller Karte.
+    expect(SystemChrome.latestStyle, SystemUiOverlayStyle.dark);
   });
 
   testWidgets('Material-Rahmentexte kommen auf Deutsch', (tester) async {

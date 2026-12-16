@@ -2,6 +2,7 @@ import 'package:fact_app/app/account/account_data_wipe.dart';
 import 'package:fact_app/app/account/account_deletion_marker.dart';
 import 'package:fact_app/app/app.dart';
 import 'package:fact_app/app/launch/launch_veil.dart';
+import 'package:fact_app/app/localization/app_language.dart';
 import 'package:fact_app/app/localization/localization_providers.dart';
 import 'package:fact_app/app/onboarding/key_value_tour_store.dart';
 import 'package:fact_app/app/onboarding/onboarding_providers.dart';
@@ -353,6 +354,14 @@ ProviderScope productionProviderScope({
       ),
       languagePreferenceStoreProvider.overrideWithValue(
         KeyValueLanguagePreferenceStore(preferences),
+      ),
+      // E-123: beim ersten Start gilt die Gerätesprache. Über die Bindung und
+      // nicht über `PlatformDispatcher.instance`, damit ein Test sie setzen
+      // kann.
+      deviceLanguageProvider.overrideWith(
+        (ref) => AppLanguage.forDevice(
+          WidgetsBinding.instance.platformDispatcher.locale.languageCode,
+        ),
       ),
       // P40: Schriftgröße, Geräteeinstellung wie in der PWA.
       textSizeStoreProvider.overrideWithValue(

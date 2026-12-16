@@ -18,7 +18,8 @@ import 'package:flutter_test/flutter_test.dart';
 ///    `tool/check_architecture.dart:1136` nur unterhalb von `lib/`.
 void main() {
   group('Zuordnung, screen-fact.jsx:245-250', () {
-    test('die neun Einträge der Quelle treffen ihre Fassung', () {
+    test('die neun Einträge der Quelle und drei Namen der Datenbank '
+        'treffen ihre Fassung', () {
       const Map<String, String> expected = <String, String>{
         'Historisch': 'hist',
         'Architektur': 'arch',
@@ -29,6 +30,10 @@ void main() {
         'Natur': 'nat',
         'Kulinarik': 'kul',
         'Stadt heute': 'heute',
+        // `app.category_texts` (E-112).
+        'Mythen & Legenden': 'myth',
+        'Geografie & Natur': 'geo',
+        'Kulinarisch': 'kul',
       };
 
       expect(factCategoryLookAliases, expected);

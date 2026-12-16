@@ -11,12 +11,21 @@ import 'package:fact_app/core/anchors/anchor_registry.dart';
 import 'package:fact_app/core/anchors/anchor_scope.dart';
 import 'package:fact_app/features/collection/domain/entities/collect_attempt.dart';
 import 'package:fact_app/features/discovery/presentation/discovery_anchors.dart';
+import 'package:fact_app/features/discovery/presentation/notifiers/user_location_providers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Wie oft die Ziele nachgemessen werden, `setInterval(measure, 120)`
 /// (`screen-tour.jsx:262`).
 const Duration tourMeasureInterval = Duration(milliseconds: 120);
+
+/// Wie lange die Tour bei bekanntem Standort auf die Figur wartet (E-117).
+///
+/// Die Quelle wartet bis zu 8 Sekunden, bis die Karte steht
+/// (`useTourMapSettled`). Das leistet hier `mapSettledProvider`, nur bleibt er
+/// nach dem ersten Mal wahr: kommt die Tour aus dem Profil, steht die Figur
+/// im ersten Bild noch nicht.
+const Duration tourUserMarkerWait = Duration(seconds: 2);
 
 /// Das Tutorial-Overlay, `02_Frontend/app/screen-tour.jsx` am Stand
 /// `35d734b`. Spezifikation: `docs/rebuild/p33-tutorial.md`.
@@ -71,6 +80,9 @@ class _TourOverlayState extends ConsumerState<TourOverlay> {
   bool _demo = false;
   Size? _frame;
   Timer? _ticker;
+
+  /// Wie oft schon vergeblich auf die Figur gewartet wurde.
+  int _userWaits = 0;
   bool _finished = false;
 
   @override
@@ -126,6 +138,12 @@ class _TourOverlayState extends ConsumerState<TourOverlay> {
     if (steps == null) {
       final List<TourStep> all = widget.steps ?? TourSteps.all;
       final bool hasUser = _targetOf(registry, TourSteps.you, frame) != null;
+      if (!hasUser &&
+          ref.read(userLocationProvider).fix != null &&
+          tourMeasureInterval * _userWaits < tourUserMarkerWait) {
+        _userWaits += 1;
+        return;
+      }
       steps = List<TourStep>.unmodifiable(<TourStep>[
         for (final TourStep step in all)
           if (step.id != TourSteps.you.id || hasUser) step,

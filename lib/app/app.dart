@@ -15,6 +15,7 @@ import 'package:fact_app/features/identity/presentation/notifiers/home_city_clai
 import 'package:fact_app/features/settings/application/text_size_providers.dart';
 import 'package:fact_app/features/settings/domain/text_size.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -89,11 +90,19 @@ class FactApp extends ConsumerWidget {
           // Bezugsfläche nicht: er ist ein `Stack` in derselben Größe.
           final Duration? hold = launchVeilHold;
           // P40: Schriftgröße „Groß“ aus dem Profil, auf alles darunter.
-          return AppTextScale(
-            size: textSize,
-            child: hold == null
-                ? scoped
-                : LaunchVeil(hold: hold, child: scoped),
+          return AnnotatedRegion<SystemUiOverlayStyle>(
+            // E-110: gilt überall, wo eine Seite nichts Eigenes setzt. Ohne
+            // ihn bliebe der Stil des Startbildschirms für die ganze App
+            // stehen, helle Symbole auf heller Karte.
+            value: Theme.of(context).brightness == Brightness.dark
+                ? SystemUiOverlayStyle.light
+                : SystemUiOverlayStyle.dark,
+            child: AppTextScale(
+              size: textSize,
+              child: hold == null
+                  ? scoped
+                  : LaunchVeil(hold: hold, child: scoped),
+            ),
           );
         },
         // Die App-Texte kommen aus `app/localization`, nicht von hier.

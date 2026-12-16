@@ -6,6 +6,7 @@ import 'package:fact_app/app/localization/app_strings.dart';
 import 'package:fact_app/app/localization/language_preference_store.dart';
 import 'package:fact_app/app/localization/localization_providers.dart';
 import 'package:fact_app/features/challenges/application/active_hunt_providers.dart';
+import 'package:fact_app/features/challenges/domain/active_hunt_store.dart';
 import 'package:fact_app/features/challenges/domain/entities/active_hunt.dart';
 import 'package:fact_app/features/challenges/domain/value_objects/hunt_duration.dart';
 import 'package:fact_app/features/discovery/presentation/fact_auto_collect.dart';
@@ -111,11 +112,18 @@ void main() {
     AppLanguage language = AppLanguage.de,
     List<FactId> collectedFacts = const <FactId>[],
     ActiveHunt? activeHunt,
+    ActiveHunt? storedHunt,
     Completer<MapOverlay>? overlayGate,
   }) {
     final ProviderContainer container = ProviderContainer(
       overrides: [
-        activeHuntProvider.overrideWithValue(activeHunt),
+        if (activeHunt != null) ...[
+          activeHuntProvider.overrideWithValue(activeHunt),
+          huntRunningProvider.overrideWithValue(true),
+        ],
+        activeHuntStoreProvider.overrideWithValue(
+          InMemoryActiveHuntStore(hunt: storedHunt),
+        ),
         collectedFactsStoreProvider.overrideWithValue(
           InMemoryCollectedFactsStore(collectedFacts),
         ),
@@ -2656,6 +2664,34 @@ void main() {
       await locateUser(tester);
 
       expect(collected, isEmpty);
+    });
+
+    testWidgets('E-119: eine gespeicherte, nicht fortgesetzte Jagd sperrt '
+        'nichts', (tester) async {
+      // Am Emulator gesehen (P46): App mitten in der Jagd beendet, neu
+      // gestartet. Die Jagd läuft danach nirgends weiter (E-65), die Karte
+      // hielt sie aber für laufend: keine Karte unten, kein Aufpoppen, auf
+      // Dauer und ohne Hinweis.
+      final ProviderContainer container = newContainer(
+        points: oneFact(),
+        facts: oneFactData(),
+        storedHunt: ActiveHunt.tryFrom(
+          stationOrdinal: 1,
+          stationCount: 7,
+          stationTitle: 'Station 1',
+          stationLatitude: 48.1467,
+          stationLongitude: 11.5661,
+          unlockedHintIndices: const <int>[],
+          difficulty: null,
+          duration: HuntDuration.sixty,
+        ),
+      );
+      await pumpOverlay(tester, container: container);
+      await startFarAway(tester);
+
+      await locateUser(tester);
+
+      expect(collected, <String>['7']);
     });
 
     testWidgets('nur im Schritttempo, die Grenze 2 m/s eingeschlossen', (

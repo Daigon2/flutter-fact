@@ -16,7 +16,7 @@ steht in den Dokumenten der Tabelle.
 
 ## Stand
 
-**Zuletzt aktualisiert:** 16.12.2026, nach P45 und P47.
+**Zuletzt aktualisiert:** 16.12.2026, nach P46.
 
 - **35 von 50 Schritten** stehen auf `[x]`: 1 bis 22, 25 bis 27, 31, 33 bis 37,
   39 und 45 bis 47. Davon sind **20, 22 und 31 nur lokal fertig.**
@@ -38,12 +38,12 @@ steht in den Dokumenten der Tabelle.
 ## Als Nächstes
 
 Die Reihenfolge steht in `docs/rebuild/queue.md` und wird nur dort gepflegt.
-Das oberste offene Paket ist dran. Stand 16.12.2026 nach P47: als Nächstes P46
-(Emulator), dann die App-Pakete P21 bis P24. Die Teststadt ist gebaut und
+Das oberste offene Paket ist dran. Stand 16.12.2026 nach P46: als Nächstes P48
+und P50 (Funde vom Emulator), dann die App-Pakete P21 bis P24. Die Teststadt ist gebaut und
 wartet auf D2, D12 und Janeks Ja. P14b (Webseite zum Löschen) gehört nicht in
 dieses Repo. Janek hat J1 bis J29 nach Empfehlung entschieden, offen sind J20
-(Bilder der Stadt-Intros), J30, J31 und J33; was noch zu bauen ist, steht in P41 und P44.
-An Dairen offen: D2 bis D12, Wortlaut in
+(Bilder der Stadt-Intros), J30, J31, J33 und J37; was noch zu bauen ist, steht in P41 und P44.
+An Dairen offen: D2 bis D13, Wortlaut in
 `docs/rebuild/fragen.md`. Am Gerät zu prüfen steht je Paket in der
 Warteschlange (Figur, Linie). Docker läuft;
 `npx supabase@2.116.0 db start` und `… test db` gehen lokal.
@@ -98,6 +98,14 @@ Die letzten fünf Einträge, neueste zuerst. Wer einen neuen einträgt, streicht
 den ältesten; die vollständigen Einträge bis zum 04.09.2026 stehen im Archiv
 `docs/protocol/2026-08-bis-12.md`, neuere werden dort angehängt.
 
+### 16.12.2026, erster Durchlauf am Android-Emulator (P46)
+
+20 Funde, 17 behoben (`docs/rebuild/p46-emulator.md`). **Überraschend:** fast
+4000 grüne Tests sahen nicht, dass „Weg zeigen“ die App auf Android beendet
+(E-109), denn in Tests läuft keine echte Karte. Eine abgebrochene Jagd sperrte
+das Sammeln für immer (E-119). Wer an Karte, Standort oder Systemleisten
+arbeitet, lässt es einmal im Emulator laufen. Anleitung steht im Dokument.
+
 ### 16.12.2026, Teststadt und Janeks Entscheidungen (P45, P47)
 
 `supabase/teststadt/` lädt und entfernt eine Teststadt, nur von Hand. Das
@@ -133,12 +141,3 @@ Sprache. Die Belohnung ist eingebaut und steht auf 0 (J24).
 ist ohne Konto lesbar (E-101, D9). Und `value` behält nach einem gescheiterten
 Neuladen den alten Wert: wer sich ausblendete, sähe ohne Netz weiter seinen
 Platz. Deshalb `valueIfCurrent`.
-
-### 16.12.2026, Rangliste und ein Stand je Konto (P10, E-100)
-
-Die Rangliste steht im Profil, ein Tipp öffnet die Spielerkarte.
-**Überraschend:** der Server listet auch Konten mit 0 Punkten, zum Start
-hätten alle Gold. Und `ref.watch` auf das Konto schützt nicht vor fremden
-Zahlen: Riverpod behält beim Neuladen den alten Wert. Münzen und Level
-hängen jetzt am Konto als Schlüssel, auch eine späte Buchung landet beim
-richtigen.

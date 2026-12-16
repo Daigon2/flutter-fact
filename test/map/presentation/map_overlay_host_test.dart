@@ -830,9 +830,9 @@ void main() {
         final GeojsonSourceProperties source =
             driver.sources['discovery.way.line-source']!
                 as GeojsonSourceProperties;
-        final Map<String, dynamic> data = source.data as Map<String, dynamic>;
-        final Map<String, dynamic> geometry =
-            data['geometry'] as Map<String, dynamic>;
+        final Map<String, dynamic> geometry = lineGeometryOf(
+          source.data as Map<String, dynamic>,
+        );
         expect(geometry['type'], 'LineString');
         expect(geometry['coordinates'], <List<double>>[
           <double>[11.582, 48.1351],
@@ -840,6 +840,17 @@ void main() {
         ]);
         // Keine Gruppierung: eine Linie ist kein Punkt.
         expect(source.cluster, isFalse);
+      });
+
+      test('die Quelle ist eine FeatureCollection, kein einzelnes Feature '
+          '(E-109)', () {
+        // Auf Android läuft `data` beim Anlegen durch
+        // `FeatureCollection.fromJson`. Ein einzelnes `Feature` ergibt dort
+        // eine Sammlung ohne Liste, und MapLibre bricht den Prozess ab.
+        final Map<String, dynamic> data = routeLineGeoJson(way);
+        expect(data['type'], 'FeatureCollection');
+        expect(data['features'], isA<List<dynamic>>());
+        expect(data['features'], hasLength(1));
       });
 
       test('Rand und Punkte wie MAP_ROUTE_CASING_PAINT und '
@@ -892,8 +903,9 @@ void main() {
         expect(driver.calls, <String>[
           'setGeoJsonSource:discovery.way.line-source',
         ]);
-        final Map<String, dynamic> geometry =
-            driver.geoJsonUpdates.single['geometry'] as Map<String, dynamic>;
+        final Map<String, dynamic> geometry = lineGeometryOf(
+          driver.geoJsonUpdates.single,
+        );
         expect((geometry['coordinates'] as List<List<double>>).first, <double>[
           11.584,
           48.137,
@@ -1279,4 +1291,11 @@ class RecordingSink implements DiagnosticSink {
 
   @override
   void report(DiagnosticEvent event) => events.add(event);
+}
+
+/// Die Geometrie der einzigen Linie in einer `FeatureCollection`.
+Map<String, dynamic> lineGeometryOf(Map<String, dynamic> collection) {
+  final Map<String, dynamic> feature =
+      (collection['features'] as List<dynamic>).single as Map<String, dynamic>;
+  return feature['geometry'] as Map<String, dynamic>;
 }

@@ -40,6 +40,9 @@ import 'package:fact_app/app/localization/app_language.dart';
 const Map<AppLanguage, Map<String, String>>
 supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
   AppLanguage.de: <String, String>{
+    // Trennlinie auf Anmeldung und Registrierung (P46, E-125). Die PWA schrieb
+    // das Wort fest auf Deutsch ins Markup.
+    'auth.divider.or': 'oder',
     // Standort-Erklärkarte (P47, J13). Ersetzt `map.locPrime.body` der PWA,
     // der mit „Er bleibt auf deinem Gerät.“ endet. Das stimmt nicht (E-85):
     // `collect_fact` bekommt Breite und Länge. Wer den Standort an einer
@@ -564,6 +567,7 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'wallet.chaptersTotal': '~{total} gesamt',
   },
   AppLanguage.en: <String, String>{
+    'auth.divider.or': 'or',
     'map.locPrime.bodyTrue':
         'To show you what happened right where you are standing, FACT needs your location. It is only sent to FACT when you collect a story and is not stored.',
     'tour.journal.body':

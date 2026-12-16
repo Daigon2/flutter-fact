@@ -291,6 +291,21 @@ void main() {
       },
     );
 
+    test('E-119: huntRunningProvider kennt nur eine wirklich laufende Jagd, '
+        'nicht die im Speicher', () async {
+      final ProviderContainer container = containerWith(
+        InMemoryActiveHuntStore(hunt: huntAt(3)),
+      );
+      expect(container.read(activeHuntProvider), huntAt(3));
+      expect(container.read(huntRunningProvider), isFalse);
+
+      await container.read(huntRunProvider.notifier).start(_plan(3));
+      expect(container.read(huntRunningProvider), isTrue);
+
+      await container.read(huntRunProvider.notifier).end();
+      expect(container.read(huntRunningProvider), isFalse);
+    });
+
     test('activeHuntProvider liefert bei laufender Jagd den Wert aus dem '
         'Notifier, auch wenn im Speicher etwas anderes steht', () async {
       // **Gemessen, nicht angenommen:** eine frühere Fassung dieses Tests

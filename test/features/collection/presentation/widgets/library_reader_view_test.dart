@@ -16,6 +16,7 @@ import 'package:fact_app/features/facts/domain/value_objects/fact_text.dart';
 import 'package:fact_app/services/speech/speech_providers.dart';
 import 'package:fact_app/services/speech/speech_service.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -77,9 +78,12 @@ void main() {
     void Function(FactId)? onOpenFact,
     AppLanguage language = AppLanguage.de,
     Brightness brightness = Brightness.light,
+    double bottomBar = 0,
   }) async {
     tester.view
       ..physicalSize = const Size(390, 1200) * 3
+      ..padding = FakeViewPadding(bottom: bottomBar * 3)
+      ..viewPadding = FakeViewPadding(bottom: bottomBar * 3)
       ..devicePixelRatio = 3;
     addTearDown(tester.view.reset);
 
@@ -304,6 +308,27 @@ void main() {
       expect(find.text('§ HISTORISCH'), findsOneWidget);
     });
 
+    testWidgets('E-121: die Kategorie-Pille sitzt rechts und bricht nicht ab, '
+        'solange Platz ist', (tester) async {
+      // Am Emulator gesehen (P46): „PERSÖNLIC…“ neben leerem Raum, und auf
+      // Englisch eine Pille, die nicht am Rand saß.
+      await pumpReader(
+        tester,
+        page: single(factWith(id: 10, category: 'Persönlichkeiten')),
+      );
+
+      final Finder pill = find.byKey(LibraryReaderView.categoryKey);
+      expect(tester.getTopRight(pill).dx, 390 - libraryReaderPagePadding.right);
+      final RenderParagraph text = tester.renderObject<RenderParagraph>(
+        find.descendant(of: pill, matching: find.byType(RichText)),
+      );
+      expect(text.didExceedMaxLines, isFalse);
+      expect(
+        text.size.width,
+        greaterThanOrEqualTo(text.getMaxIntrinsicWidth(double.infinity) - 0.5),
+      );
+    });
+
     testWidgets('auf Englisch steht der englische Kategoriename da', (
       tester,
     ) async {
@@ -330,6 +355,26 @@ void main() {
       await pumpReader(tester, page: middle());
 
       expect(find.text('2 / 3'), findsOneWidget);
+    });
+
+    testWidgets('E-118: die Blätter-Knöpfe stehen über der Tab-Leiste', (
+      tester,
+    ) async {
+      // Am Emulator gesehen (P46): die Seite liegt mit `extendBody` unter der
+      // schwebenden Leiste, und die verdeckte beide Knöpfe und die Seitenzahl
+      // ganz. Die Höhe der Leiste kommt als unterer Rand in der MediaQuery an.
+      await pumpReader(tester, page: middle(), bottomBar: 100);
+
+      for (final Key key in <Key>[
+        LibraryReaderFooter.previousKey,
+        LibraryReaderFooter.nextKey,
+        LibraryReaderFooter.counterKey,
+      ]) {
+        expect(
+          tester.getBottomLeft(find.byKey(key)).dy,
+          lessThanOrEqualTo(1200 - 100),
+        );
+      }
     });
 
     testWidgets('der Weiter-Knopf öffnet den Nachfolger', (tester) async {

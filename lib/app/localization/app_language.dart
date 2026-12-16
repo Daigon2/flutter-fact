@@ -22,6 +22,16 @@ enum AppLanguage {
   /// Startsprache vor der ersten Wahl des Nutzers (`I18N.default`).
   static AppLanguage get initial => _byCode(generatedDefaultLanguageCode);
 
+  /// Startsprache auf einem Gerät mit der Sprache [languageCode]
+  /// (`factInitialLang`, `app.jsx:70-80`).
+  ///
+  /// Deutsch nur, wenn das Gerät Deutsch spricht. Touristen landen so direkt
+  /// auf Englisch, auch die mit einer dritten Sprache.
+  static AppLanguage forDevice(String languageCode) =>
+      languageCode.toLowerCase() == AppLanguage.de.code
+      ? AppLanguage.de
+      : AppLanguage.en;
+
   /// Sprache, die einspringt, wenn ein Schlüssel fehlt (`I18N.fallback`).
   static AppLanguage get fallback => _byCode(generatedFallbackLanguageCode);
 

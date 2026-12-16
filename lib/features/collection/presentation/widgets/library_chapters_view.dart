@@ -239,11 +239,17 @@ class LibraryChaptersView extends ConsumerWidget {
                         children: <Widget>[
                           _HeaderChip(
                             value: '$collected',
-                            label: strings.text('wallet.statStories'),
+                            label: strings.plural(
+                              'wallet.storiesWord',
+                              collected,
+                            ),
                           ),
                           _HeaderChip(
                             value: '$started',
-                            label: strings.text('wallet.statChapters'),
+                            label: strings.plural(
+                              'wallet.chaptersWord',
+                              started,
+                            ),
                           ),
                           _HeaderChip(
                             label: strings.text(
@@ -414,8 +420,8 @@ class LibraryChaptersView extends ConsumerWidget {
                 if (!locked) ...<Widget>[
                   const SizedBox(height: 3),
                   Text(
-                    '${chapter.collected} '
-                    '${strings.text('wallet.statStories')} · S.$startPage',
+                    '${strings.plural('wallet.storiesN', chapter.collected)} · '
+                    '${strings.text('wallet.pageShort', params: <String, String>{'n': '$startPage'})}',
                     style: FactTypography.bodyText.copyWith(
                       fontSize: 12.5,
                       letterSpacing: 0.2,

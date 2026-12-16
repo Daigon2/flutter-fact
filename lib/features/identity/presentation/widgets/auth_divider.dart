@@ -5,18 +5,14 @@ import 'package:flutter/widgets.dart';
 /// Die Trennlinie mit "oder" in der Mitte,
 /// `02_Frontend/app/screen-auth.jsx:123-131` (`AuthDivider`).
 ///
-/// ## Der Text ist hartcodiert, weil er in der Quelle hartcodiert ist
-///
-/// `screen-auth.jsx:127` schreibt `oder` direkt ins Markup, nicht über
-/// `window.t`. Es gibt dafür **keinen** i18n-Schlüssel, und dieser Schritt legt
-/// keinen neuen an. Auf Englisch steht hier deshalb ebenfalls "oder", genau wie
-/// in der PWA. Das ist einer der belegten i18n-Löcher der Vorlage, nicht ein
-/// Versehen beim Portieren.
+/// `screen-auth.jsx:127` schreibt `oder` direkt ins Markup, auch auf Englisch.
+/// Das ist ein Defekt der Quelle (E-125). Der Text kommt hier deshalb aus der
+/// Ergänzungsdatei, Schlüssel `auth.divider.or`.
 ///
 /// Geteilter Baustein für Anmeldung und Registrierung.
 class AuthDivider extends StatelessWidget {
   /// Erzeugt die Trennlinie.
-  const AuthDivider({super.key});
+  const AuthDivider({required this.label, super.key});
 
   /// `margin: '14px 0'`.
   static const double verticalSpacing = 14;
@@ -27,8 +23,8 @@ class AuthDivider extends StatelessWidget {
   /// `fontSize: 9`.
   static const double fontSize = 9;
 
-  /// Der Text, hartcodiert wie in der Quelle.
-  static const String label = 'oder';
+  /// Das Wort in der Mitte, hier in Großbuchstaben gesetzt.
+  final String label;
 
   @override
   Widget build(BuildContext context) {

@@ -147,6 +147,12 @@ class AppStrings {
     return _interpolate(key, raw, params);
   }
 
+  /// Ein- oder Mehrzahl zu [key], wie `window.tn` der PWA
+  /// (`translations.jsx`): `key.one` bei genau 1, sonst `key.other`. `{n}`
+  /// wird eingesetzt, wo der Text es führt.
+  String plural(String key, int n) =>
+      text(n == 1 ? '$key.one' : '$key.other', params: {'n': '$n'});
+
   /// Listenwert zu [key], etwa `creator.steps` oder `profil.levelTitles`.
   ///
   /// Die PWA hinterlegt für diese wenigen Schlüssel ein Array. Die

@@ -1078,19 +1078,29 @@ List<String> routeLineLayerIds(String lineId) => <String>[
   routeLineDotsLayerId(lineId),
 ];
 
-/// Übersetzt eine Linie in ein GeoJSON-`Feature` mit `LineString`, wie
-/// `mapDrawWayLine` (`screen-map.jsx:2631`). Länge vor Breite, siehe
-/// [overlayGeoJson].
+/// Übersetzt eine Linie in eine GeoJSON-`FeatureCollection` mit einem
+/// `LineString` (`mapDrawWayLine`, `screen-map.jsx:2631`). Länge vor Breite,
+/// siehe [overlayGeoJson].
+///
+/// **Nie ein einzelnes `Feature`**, obwohl die Quelle das tut: Android liest
+/// die Daten einer neuen Quelle mit `FeatureCollection.fromJson`
+/// (`SourcePropertyConverter.java`, `maplibre_gl` 0.26.2). Ohne `features`
+/// bricht MapLibre den ganzen Prozess ab (E-109).
 Map<String, dynamic> routeLineGeoJson(MapRouteLine line) => <String, dynamic>{
-  'type': 'Feature',
-  'properties': <String, dynamic>{},
-  'geometry': <String, dynamic>{
-    'type': 'LineString',
-    'coordinates': <List<double>>[
-      for (final MapPosition position in line.path)
-        <double>[position.longitude, position.latitude],
-    ],
-  },
+  'type': 'FeatureCollection',
+  'features': <Map<String, dynamic>>[
+    <String, dynamic>{
+      'type': 'Feature',
+      'properties': <String, dynamic>{},
+      'geometry': <String, dynamic>{
+        'type': 'LineString',
+        'coordinates': <List<double>>[
+          for (final MapPosition position in line.path)
+            <double>[position.longitude, position.latitude],
+        ],
+      },
+    },
+  ],
 };
 
 /// Der Rand: `MAP_ROUTE_CASING_PAINT` (`screen-map.jsx:773`) mit dem Layout

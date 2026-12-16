@@ -553,6 +553,26 @@ void main() {
       },
     );
 
+    testWidgets('E-123: der erste Start folgt der Gerätesprache', (
+      tester,
+    ) async {
+      // Am Emulator gesehen (P46): ein englisches Telefon startete deutsch.
+      addTearDown(tester.platformDispatcher.clearLocaleTestValue);
+      for (final (Locale locale, AppLanguage expected)
+          in <(Locale, AppLanguage)>[
+            (const Locale('en', 'US'), AppLanguage.en),
+            (const Locale('de', 'AT'), AppLanguage.de),
+            (const Locale('it'), AppLanguage.en),
+          ]) {
+        tester.platformDispatcher.localeTestValue = locale;
+        final container = ProviderContainer(
+          overrides: _scope(preferences: InMemoryKeyValueStore()).overrides,
+        );
+        addTearDown(container.dispose);
+        expect(container.read(appLanguageProvider), expected);
+      }
+    });
+
     test('bindet Schriftgröße und Löschen beim Abmelden an den übergebenen '
         'Speicher', () async {
       // P40. Ohne den zweiten Override löschte das Abmelden nichts, und kein

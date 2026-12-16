@@ -147,7 +147,10 @@ final Map<String, FactCategoryLook> factCategoryLooksByKey =
 
 /// Die Zuordnungstabelle der Akte, wörtlich `screen-fact.jsx:245-249`.
 ///
-/// Neun Einträge auf acht Schlüssel: `Geographie` und `Geografie` zeigen beide
+/// Dazu drei Namen aus `app.category_texts`, die die Quelle nicht kennt
+/// (E-112).
+///
+/// Neun Einträge der Quelle auf acht Schlüssel: `Geographie` und `Geografie` zeigen beide
 /// auf `geo`. Der Vergleich ist genau, nicht ungefähr, aus demselben Grund wie
 /// bei `KAT_MAP`: die Quelle greift mit dem Rohtext in ihr Objekt.
 const Map<String, String> factCategoryLookAliases = <String, String>{
@@ -160,6 +163,9 @@ const Map<String, String> factCategoryLookAliases = <String, String>{
   'Natur': 'nat',
   'Kulinarik': 'kul',
   'Stadt heute': 'heute',
+  'Mythen & Legenden': 'myth',
+  'Geografie & Natur': 'geo',
+  'Kulinarisch': 'kul',
 };
 
 /// Die Kategoriefassung zu einem Kategorietext, mit Rückfall auf `hist`.

@@ -656,7 +656,7 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
       mapVisible: _mapTabVisible && _appInForeground,
       factOpen: !_routeIsCurrent,
       collecting: _collecting,
-      huntRunning: ref.read(activeHuntProvider) != null,
+      huntRunning: ref.read(huntRunningProvider),
       speedInMetersPerSecond: fix.speedInMetersPerSecond,
       factsLoaded: overlay != null,
       accurateEnough: accurateEnough,
@@ -854,9 +854,7 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
   /// Den Rundgang mit seiner eigenen, blauen Karte (`:5895-5915`) und die
   /// Geschichte des Tages (`:5934-5942`) gibt es im Neubau noch nicht.
   Widget? _bottomCard(BuildContext context) {
-    final bool huntActive = ref.watch(
-      activeHuntProvider.select((hunt) => hunt != null),
-    );
+    final bool huntActive = ref.watch(huntRunningProvider);
     final MapMode mode = ref.watch(mapModeProvider);
     final List<FactId> collected = ref.watch(collectedFactsProvider);
     if (huntActive || mode != MapMode.factFinder) {

@@ -21,6 +21,8 @@
 /// Diese Datei gehört nicht ins Repository.
 library;
 
+import 'package:flutter/foundation.dart';
+
 /// URL und publizierbarer Schlüssel des Supabase-Projekts.
 class SupabaseConfig {
   /// Direkte Angabe, hauptsächlich für Tests.
@@ -37,6 +39,13 @@ class SupabaseConfig {
   /// Absichtlich kein leerer String: eine leere Zeichenkette sieht in einem
   /// Log wie ein Tippfehler aus, dieser Wert wie eine Diagnose.
   static const String missingValue = 'NICHT_GESETZT';
+
+  /// Dieser Rechner, vom Emulator aus gesehen (`10.0.2.2`) und von hier.
+  static const Set<String> _localHosts = <String>{
+    '10.0.2.2',
+    '127.0.0.1',
+    'localhost',
+  };
 
   /// Konfiguration aus den `--dart-define`-Werten des Builds.
   static const SupabaseConfig fromEnvironment = SupabaseConfig(
@@ -67,13 +76,28 @@ class SupabaseConfig {
   ///
   /// Leer heißt brauchbar. Die Texte sind technische Diagnosen für Entwickler
   /// und keine Oberflächentexte, deshalb stehen sie hier und nicht in `i18n`.
-  List<String> get missingRequirements {
+  List<String> get missingRequirements =>
+      requirementsFor(debugBuild: kDebugMode);
+
+  /// Wie [missingRequirements], mit der Art des Builds als Angabe.
+  ///
+  /// Der lokale Supabase-Stack spricht kein TLS. Nur im Debug-Build und nur
+  /// für die Adressen dieses Rechners ist deshalb `http` erlaubt; im Release
+  /// ist [kDebugMode] eine Konstante `false`.
+  @visibleForTesting
+  List<String> requirementsFor({required bool debugBuild}) {
     final problems = <String>[];
     if (url.isEmpty || url == missingValue) {
       problems.add('$urlVariable ist nicht gesetzt');
     } else {
       final parsed = Uri.tryParse(url);
-      if (parsed == null || !parsed.isAbsolute || parsed.scheme != 'https') {
+      final localHttp =
+          debugBuild &&
+          parsed?.scheme == 'http' &&
+          _localHosts.contains(parsed?.host);
+      if (parsed == null ||
+          !parsed.isAbsolute ||
+          (parsed.scheme != 'https' && !localHttp)) {
         problems.add('$urlVariable ist keine absolute https-URL');
       }
     }

@@ -229,13 +229,13 @@ void main() {
       expect(find.text('Stay signed in'), findsNothing);
     });
 
-    testWidgets('der Trenner steht hartcodiert auf Deutsch', (tester) async {
-      // `screen-auth.jsx:127` schreibt "oder" direkt ins Markup, es gibt dafür
-      // keinen i18n-Schlüssel. Auf Englisch steht deshalb dasselbe Wort, genau
-      // wie in der PWA.
+    testWidgets('E-125: der Trenner ist auf Englisch englisch', (tester) async {
+      // Die PWA schrieb "oder" direkt ins Markup. Das ist ein Defekt der
+      // Quelle und keine Vorlage, am Emulator aufgefallen (P46).
       await pumpLogin(tester, language: AppLanguage.en);
 
-      expect(find.text('ODER'), findsOneWidget);
+      expect(find.text('OR'), findsOneWidget);
+      expect(find.text('ODER'), findsNothing);
     });
 
     testWidgets('es gibt keinen Knopf für den Passwort-Reset', (tester) async {

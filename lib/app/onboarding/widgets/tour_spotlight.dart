@@ -72,10 +72,16 @@ class TourSpotlight extends StatelessWidget {
               Positioned.fromRect(
                 // `inset: -3` (`:339`), also 3 Punkte außerhalb des Lochs.
                 rect: hole.inflate(3),
-                child: _Ring(
-                  key: TourSpotlight.ringKey,
-                  radius: radius + 3,
-                  reduceMotion: reduceMotion,
+                // Ein `BoxShadow` füllt in Flutter auch das Innere der Form,
+                // `box-shadow` im Browser nicht. Ohne den Ausschnitt wäre das
+                // Loch rot (E-111).
+                child: ClipPath(
+                  clipper: _OutsideHoleClipper(radius),
+                  child: _Ring(
+                    key: TourSpotlight.ringKey,
+                    radius: radius + 3,
+                    reduceMotion: reduceMotion,
+                  ),
                 ),
               ),
             ],
@@ -104,6 +110,32 @@ class _MaskPainter extends CustomPainter {
   @override
   bool shouldRepaint(_MaskPainter oldDelegate) =>
       oldDelegate.hole != hole || oldDelegate.radius != radius;
+}
+
+/// Alles außer dem Loch, mit Platz für den Schein nach außen.
+class _OutsideHoleClipper extends CustomClipper<Path> {
+  const _OutsideHoleClipper(this.holeRadius);
+
+  final double holeRadius;
+
+  /// Mehr als der weiteste Schein (26 Unschärfe).
+  static const double _glow = 80;
+
+  @override
+  Path getClip(Size size) {
+    final Rect ring = Offset.zero & size;
+    return Path()
+      ..fillType = PathFillType.evenOdd
+      ..addRect(ring.inflate(_glow))
+      // Der Ring liegt 3 Punkte außerhalb des Lochs.
+      ..addRRect(
+        RRect.fromRectAndRadius(ring.deflate(3), Radius.circular(holeRadius)),
+      );
+  }
+
+  @override
+  bool shouldReclip(_OutsideHoleClipper oldClipper) =>
+      oldClipper.holeRadius != holeRadius;
 }
 
 /// Der pulsierende Ring, `tour-ring-pulse` (`index.html:89`).
