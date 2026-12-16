@@ -18,9 +18,12 @@ import 'package:fact_app/features/discovery/application/map_orientation_provider
 import 'package:fact_app/features/discovery/domain/map_orientation.dart';
 import 'package:fact_app/features/discovery/presentation/discovery_anchors.dart';
 import 'package:fact_app/features/discovery/presentation/fact_balloon_images.dart';
+import 'package:fact_app/features/discovery/presentation/fact_balloon_overlay.dart';
 import 'package:fact_app/features/discovery/presentation/fact_categories.dart';
+import 'package:fact_app/features/discovery/presentation/fact_collect_overlay.dart';
 import 'package:fact_app/features/discovery/presentation/fact_group_expand.dart';
 import 'package:fact_app/features/discovery/presentation/fact_overlay.dart';
+import 'package:fact_app/features/discovery/presentation/fact_way_target_pin.dart';
 import 'package:fact_app/features/discovery/presentation/map_camera_intents.dart';
 import 'package:fact_app/features/discovery/presentation/map_mode.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/fact_overlay_providers.dart';
@@ -28,6 +31,7 @@ import 'package:fact_app/features/discovery/presentation/notifiers/fact_way_prov
 import 'package:fact_app/features/discovery/presentation/notifiers/map_mode_providers.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/user_location_providers.dart';
 import 'package:fact_app/features/discovery/presentation/pages/map_page.dart';
+import 'package:fact_app/features/discovery/presentation/user_marker_cues.dart';
 import 'package:fact_app/features/discovery/presentation/widgets/map_top_chrome.dart';
 import 'package:fact_app/features/facts/application/collected_facts_providers.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_id.dart';
@@ -35,6 +39,7 @@ import 'package:fact_app/features/progression/application/progress_providers.dar
 import 'package:fact_app/features/progression/domain/entities/progress_snapshot.dart';
 import 'package:fact_app/features/progression/domain/repositories/progress_repository.dart';
 import 'package:fact_app/map/application/map_host_providers.dart';
+import 'package:fact_app/map/domain/bearing_smoothing.dart';
 import 'package:fact_app/map/domain/map_camera.dart';
 import 'package:fact_app/map/domain/map_camera_gate.dart';
 import 'package:fact_app/map/domain/map_camera_intent.dart';
@@ -218,6 +223,7 @@ void main() {
     Duration Function()? now,
     Widget? huntOverlay,
     BalloonImageBuilder? buildBalloonImages,
+    UserMarkerBuilder? userMarker,
   }) {
     return tester.pumpWidget(
       UncontrolledProviderScope(
@@ -239,6 +245,7 @@ void main() {
                   // `map/presentation/` nicht selbst importieren (Regel 18).
                   mapSurface: mapSurfaceStandIn,
                   huntOverlay: huntOverlay,
+                  userMarker: userMarker,
                   now: now,
                   buildBalloonImages:
                       buildBalloonImages ?? buildFactBalloonImages,
@@ -648,6 +655,213 @@ void main() {
       await emitFix(tester, fixAt(latitude: 48.2));
 
       expect(host.intents.single, isA<MapCameraFollow>());
+    });
+  });
+
+  group('Kein zweiter Sky-Fall beim Tabwechsel (P30)', () {
+    testWidgets('weg und zurück: der Sky-Fall bleibt einer', (tester) async {
+      // `5e06a2f`: in der Quelle fiel die Figur bei jeder Rückkehr auf die
+      // Karte erneut vom Himmel, weil der Browser eine CSS-Animation beim
+      // Sichtbarwerden neu startet. Hier gibt es den Einflug der Figur nicht,
+      // aber den Kamera-Sky-Fall, und der hängt am Riegel im `State`.
+      // `go_router` legt den Zweig beim Tabwechsel nur offstage und schaltet
+      // den `TickerMode` ab; dieser Test geht den Weg zweimal hin und zurück.
+      final container = newContainer();
+      await pumpPage(tester, container: container);
+      await mapComesAlive(tester);
+      await emitFix(tester, fixAt());
+      expect(
+        host.intents.where((intent) => intent.change.zoom == skyFallZoom),
+        hasLength(1),
+        reason: 'Vorbedingung: der erste Fix hat den Sky-Fall ausgelöst.',
+      );
+
+      for (int round = 0; round < 2; round++) {
+        await pumpPage(tester, container: container, branchIsActive: false);
+        await tester.pump();
+        await pumpPage(tester, container: container);
+        await tester.pump();
+      }
+      await emitFix(tester, fixAt(latitude: 48.2));
+
+      expect(
+        host.intents.where(
+          (intent) =>
+              intent.change.zoom == skyFallZoom &&
+              intent.change.pitch == skyFallPitch,
+        ),
+        hasLength(1),
+      );
+      expect(host.intents.last, isA<MapCameraFollow>());
+    });
+  });
+
+  group('Die Figur (P30)', () {
+    /// Die Hinweise, die der Bildschirm der Figur zuletzt mitgab.
+    UserMarkerCues? cues;
+
+    /// Ein Bauplan, der die Hinweise festhält und eine Attrappe zeichnet.
+    Widget recordCues(UserMarkerCues given) {
+      cues = given;
+      return const SizedBox(key: ValueKey<String>('figur'));
+    }
+
+    setUp(() => cues = null);
+
+    testWidgets('ohne Kompass gibt es keinen Kegel', (tester) async {
+      await pumpPage(tester, container: newContainer(), userMarker: recordCues);
+      await mapComesAlive(tester);
+
+      expect(cues!.headingDegrees.value, isNull);
+    });
+
+    testWidgets('mit dem ersten Kopfwert zeigt der Kegel die geglättete '
+        'Richtung', (tester) async {
+      // Dieselbe Richtung, mit der die Karte mitdreht, und nicht der Rohwert.
+      await pumpPage(tester, container: newContainer(), userMarker: recordCues);
+      await mapComesAlive(tester);
+
+      orientation.emit(headingAt(100));
+      await tester.pump();
+      await tester.pump();
+
+      expect(
+        cues!.headingDegrees.value,
+        SmoothedBearing(0).towards(100).degrees,
+      );
+    });
+
+    testWidgets('ein toter Kompass nimmt den Kegel weg, ein neuer Kopfwert '
+        'bringt ihn zurück', (tester) async {
+      final TestClock clock = TestClock();
+      await pumpPage(
+        tester,
+        container: newContainer(),
+        now: clock.call,
+        userMarker: recordCues,
+      );
+      orientation.emit(headingAt(100));
+      await tester.pump();
+      await tester.pump();
+      expect(cues!.headingDegrees.value, isNotNull);
+
+      clock.advance(const Duration(seconds: 6));
+      await tester.pump(const Duration(seconds: 6));
+      expect(
+        cues!.headingDegrees.value,
+        isNull,
+        reason:
+            'sechs Sekunden ohne Kopfwert: der Kegel behauptete eine '
+            'Richtung, die keiner mehr misst',
+      );
+
+      orientation.emit(headingAt(120));
+      await tester.pump();
+      await tester.pump();
+      expect(cues!.headingDegrees.value, isNotNull);
+    });
+
+    testWidgets('ein Tipp auf die Figur jubelt, wenn die Kamera folgt', (
+      tester,
+    ) async {
+      await pumpPage(tester, container: newContainer(), userMarker: recordCues);
+      await mapComesAlive(tester);
+      await emitFix(tester, fixAt());
+      host.intents.clear();
+
+      cues!.onTap();
+      await tester.pump();
+
+      expect(cues!.cheers.value, 1);
+      expect(host.intents, isEmpty, reason: 'Jubel bewegt keine Kamera.');
+    });
+
+    testWidgets('folgt sie nicht, holt der Tipp zurück und jubelt nicht', (
+      tester,
+    ) async {
+      // `if (camModeRef.current !== 'follow') { recenterRef.current?.();
+      // return; }` (`screen-map.jsx:3045`).
+      await pumpPage(tester, container: newContainer(), userMarker: recordCues);
+      await mapComesAlive(tester);
+      await emitFix(tester, fixAt());
+      host.intents.clear();
+      host.following = false;
+
+      cues!.onTap();
+      await tester.pump();
+
+      expect(cues!.cheers.value, 0);
+      final MapCameraIntent intent = host.intents.single;
+      expect(intent, isA<MapCameraOneShot>());
+      expect(intent.change.zoom, mapHomeZoom);
+      expect(intent.change.center?.latitude, 48.1351);
+    });
+
+    testWidgets('der Text für Bildschirmleser ist der der Quelle', (
+      tester,
+    ) async {
+      await pumpPage(tester, container: newContainer(), userMarker: recordCues);
+
+      expect(cues!.tapLabel, 'Deine Figur jubeln lassen');
+    });
+
+    testWidgets('Sammeln lässt die Figur jubeln', (tester) async {
+      // Im Erfolgszweig von `triggerCollect`, zugleich mit dem Münzflug
+      // (`screen-map.jsx:4906`).
+      const MapOverlay numericOverlay = MapOverlay(
+        id: factOverlayId,
+        points: <MapOverlayPoint>[
+          MapOverlayPoint(
+            id: '7',
+            position: MapPosition(latitude: 48.1351, longitude: 11.582),
+            styleId: 'fact.hist.uncollected',
+            state: 'uncollected',
+          ),
+        ],
+      );
+      await pumpPage(
+        tester,
+        container: newContainer(overlay: numericOverlay),
+        userMarker: recordCues,
+      );
+      await mapComesAlive(tester, zoom: 16);
+      expect(cues!.cheers.value, 0);
+
+      // Erst südlich, dann am Fakt: seit P29 sammelt nur das Ankommen.
+      await emitFix(tester, fixAt(latitude: 48.1351 - 0.003));
+      await emitFix(tester, fixAt());
+
+      expect(cues!.cheers.value, 1);
+    });
+
+    testWidgets('die Figur liegt über den Ballons und unter dem Münzflug', (
+      tester,
+    ) async {
+      // `MAP_AVATAR_Z = 500` (`screen-map.jsx:767-768`): vor jedem Pin.
+      // Malreihenfolge in Flutter ist die Reihenfolge im `Stack`.
+      await pumpPage(tester, container: newContainer(), userMarker: recordCues);
+
+      final Stack stack = tester.widget<Stack>(
+        find
+            .descendant(
+              of: find.byType(FactCollectOverlay),
+              matching: find.byType(Stack),
+            )
+            .first,
+      );
+      final List<Widget> children = stack.children;
+      final int figure = children.indexWhere(
+        (Widget w) => w.key == const ValueKey<String>('figur'),
+      );
+      final int balloons = children.indexWhere(
+        (Widget w) => w is FactBalloonOverlay,
+      );
+      final int wayPin = children.indexWhere(
+        (Widget w) => w is FactWayTargetPin,
+      );
+      expect(figure, greaterThan(balloons));
+      expect(figure, greaterThan(wayPin));
+      expect(figure, balloons + 2, reason: 'direkt über dem Ziel-Pin');
     });
   });
 

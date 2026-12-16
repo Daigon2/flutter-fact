@@ -146,6 +146,88 @@ void main() {
     });
   });
 
+  group('Jubel (P30)', () {
+    test('der Aufruf trägt die Wache und keinen Wert', () {
+      expect(avatarCheerScript, 'window.FactAvatar && FactAvatar.cheer();');
+    });
+
+    test('ein höherer Zähler schickt genau einen Jubel', () {
+      expect(
+        avatarScriptsToSend(
+          isReady: true,
+          animation: AvatarAnimation.idle,
+          gender: AvatarGender.male,
+          cheers: 3,
+          sentAnimation: AvatarAnimation.idle,
+          sentGender: AvatarGender.male,
+          sentCheers: 1,
+        ),
+        <String>[avatarCheerScript],
+        reason:
+            'Zwei Jubel dazwischen sind einer: der zweite startete '
+            'denselben nur neu.',
+      );
+    });
+
+    test('derselbe Zähler schickt keinen', () {
+      expect(
+        avatarScriptsToSend(
+          isReady: true,
+          animation: AvatarAnimation.idle,
+          gender: AvatarGender.male,
+          cheers: 2,
+          sentAnimation: AvatarAnimation.idle,
+          sentGender: AvatarGender.male,
+          sentCheers: 2,
+        ),
+        isEmpty,
+      );
+    });
+
+    test('nach dem Laden wird kein alter Jubel nachgespielt', () {
+      // `sentCheers` ist nach `onPageFinished` `null`. Ein Jubel jetzt wäre
+      // die Wiederholung eines Sammelns, das längst vorbei ist.
+      final List<String> scripts = avatarScriptsToSend(
+        isReady: true,
+        animation: AvatarAnimation.idle,
+        gender: AvatarGender.male,
+        cheers: 5,
+      );
+      expect(scripts, isNot(contains(avatarCheerScript)));
+    });
+
+    test('vor dem Laden geht auch kein Jubel hinaus', () {
+      expect(
+        avatarScriptsToSend(
+          isReady: false,
+          animation: AvatarAnimation.idle,
+          gender: AvatarGender.male,
+          cheers: 2,
+          sentCheers: 1,
+        ),
+        isEmpty,
+      );
+    });
+
+    test('Jubel und neue Animation: die Animation zuerst', () {
+      // Der Wirt merkt sich die Animation während des Jubels und spielt sie
+      // danach; käme sie nach dem Jubel an, bräche sie ihn ab.
+      final List<String> scripts = avatarScriptsToSend(
+        isReady: true,
+        animation: AvatarAnimation.walk,
+        gender: AvatarGender.male,
+        cheers: 1,
+        sentAnimation: AvatarAnimation.idle,
+        sentGender: AvatarGender.male,
+        sentCheers: 0,
+      );
+      expect(scripts, <String>[
+        avatarSetAnimationScript(AvatarAnimation.walk),
+        avatarCheerScript,
+      ]);
+    });
+  });
+
   group('Vertrag zur HTML-Datei', () {
     // Gelesen und nicht nachgebaut: der Test soll fallen, wenn das Asset sich
     // ändert, nicht wenn eine Kopie davon sich ändert.
@@ -155,10 +237,21 @@ void main() {
       expect(html, contains('window.$avatarBridgeName = {'));
     });
 
-    test('sie hat die drei Funktionen, die Dart benutzt', () {
+    test('sie hat die vier Funktionen, die Dart benutzt', () {
       expect(html, contains('setAnim: function'));
       expect(html, contains('setGender: function'));
+      expect(html, contains('cheer: function'));
       expect(html, contains('isReady: function'));
+    });
+
+    test('die Figur kennt die Animation, die der Jubel abspielt', () {
+      // Ohne `cheer` in `ANIMATIONS` fiele `play('cheer')` stumm auf `idle`
+      // zurück (`ANIMATIONS[name] ? name : 'idle'`), und niemand merkte es.
+      final String figure = File(
+        'assets/avatar/tourist-character.js',
+      ).readAsStringSync();
+      expect(figure, contains('cheer(joints, t) {'));
+      expect(html, contains("play('cheer')"));
     });
 
     test('sie kennt dieselben Animationsnamen wie der Wertebereich', () {
@@ -246,13 +339,22 @@ void main() {
       );
     });
 
-    test('tourist-character.js ist unverändert die der Quelle', () {
-      // 29.916 und nicht 29.962: `readAsStringSync` liest UTF-8 und `length`
-      // zählt **Zeichen**, nicht Bytes. Die Datei trägt 46 Bytes
-      // Mehrfachbyte-Zeichen im Kopfkommentar. Auch das ist auf jeder
-      // Plattform dieselbe Zahl, und sie ist die schärfere: sie hängt nicht
-      // an der Kodierung des Auscheckens.
-      expect(normalizedLength('assets/avatar/tourist-character.js'), 29916);
+    test('tourist-character.js ist die der Quelle plus der Jubel aus P30', () {
+      // Bis P30 war die Datei wörtlich die des eingefrorenen Ports, 29.916
+      // Zeichen (nicht 29.962 Bytes: `readAsStringSync` liest UTF-8 und
+      // `length` zählt **Zeichen**, die Datei trägt Mehrfachbyte-Zeichen).
+      // P30 hat `cheer`, `CHEER_SECONDS` und das Vormerken in `play`
+      // ergänzt, jede Stelle mit „FACT P30“ markiert; 32.500 Zeichen. P31
+      // ersetzt die Datei durch das neue Modell der PWA.
+      expect(normalizedLength('assets/avatar/tourist-character.js'), 32500);
+      expect(
+        File(
+              'assets/avatar/tourist-character.js',
+            ).readAsStringSync().split('FACT P30').length -
+            1,
+        4,
+        reason: 'Jede Änderung gegenüber der Quelle trägt die Marke.',
+      );
       final String content = File(
         'assets/avatar/tourist-character.js',
       ).readAsStringSync();

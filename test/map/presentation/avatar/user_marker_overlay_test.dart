@@ -10,10 +10,12 @@ import 'package:fact_app/map/domain/map_position.dart';
 import 'package:fact_app/map/domain/map_route_line.dart';
 import 'package:fact_app/map/domain/map_screen_point.dart';
 import 'package:fact_app/map/domain/map_viewport.dart';
+import 'package:fact_app/map/presentation/avatar/avatar_beam.dart';
 import 'package:fact_app/map/presentation/avatar/avatar_look.dart';
 import 'package:fact_app/map/presentation/avatar/avatar_motion.dart';
 import 'package:fact_app/map/presentation/avatar/avatar_providers.dart';
 import 'package:fact_app/map/presentation/avatar/user_marker_overlay.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -43,10 +45,12 @@ void main() {
 
   late FakeMarkerMapHost host;
   late List<AvatarAnimation> animations;
+  late List<int> cheerCounts;
 
   setUp(() {
     host = FakeMarkerMapHost();
     animations = <AvatarAnimation>[];
+    cheerCounts = <int>[];
   });
 
   tearDown(() => host.dispose());
@@ -56,6 +60,10 @@ void main() {
     WidgetTester tester, {
     MapPosition? position,
     double devicePixelRatio = 1,
+    ValueListenable<double?>? headingDegrees,
+    ValueListenable<int>? cheers,
+    VoidCallback? onTap,
+    Widget? below,
   }) async {
     tester.view
       ..physicalSize = Size(400, 800) * devicePixelRatio
@@ -68,15 +76,26 @@ void main() {
           mapHostProvider.overrideWithValue(host),
           avatarFigureBuilderProvider.overrideWithValue((
             AvatarAnimation animation,
+            int cheers,
           ) {
             animations.add(animation);
+            cheerCounts.add(cheers);
             return const SizedBox(key: Key('figur'));
           }),
         ],
         child: MaterialApp(
           home: Stack(
             fit: StackFit.expand,
-            children: <Widget>[UserMarkerOverlay(position: position)],
+            children: <Widget>[
+              ?below,
+              UserMarkerOverlay(
+                position: position,
+                headingDegrees: headingDegrees,
+                cheers: cheers,
+                onTap: onTap,
+                tapLabel: 'Deine Figur jubeln lassen',
+              ),
+            ],
           ),
         ),
       ),
@@ -136,9 +155,10 @@ void main() {
       final Rect rect = tester.getRect(find.byKey(UserMarkerOverlay.markerKey));
 
       // Ausgeschriebene Zahlen und keine Konstanten der Produktion: 118 breit,
-      // 112 hoch, waagerecht mittig auf 200, Fuß auf 400.
+      // 132 hoch (die Box seit `29882d3`), waagerecht mittig auf 200, Fuß auf
+      // 400.
       expect(rect.width, 118);
-      expect(rect.height, 112);
+      expect(rect.height, 132);
       expect(rect.center.dx, 200);
       expect(rect.bottom, 400);
     });
@@ -279,6 +299,7 @@ void main() {
             mapHostProvider.overrideWithValue(host),
             avatarFigureBuilderProvider.overrideWithValue((
               AvatarAnimation animation,
+              int cheers,
             ) {
               animations.add(animation);
               return const SizedBox(key: Key('figur'));
@@ -310,6 +331,7 @@ void main() {
             mapHostProvider.overrideWithValue(host),
             avatarFigureBuilderProvider.overrideWithValue((
               AvatarAnimation animation,
+              int cheers,
             ) {
               animations.add(animation);
               return const SizedBox(key: Key('figur'));
@@ -346,7 +368,8 @@ void main() {
           overrides: [
             mapHostProvider.overrideWithValue(host),
             avatarFigureBuilderProvider.overrideWithValue(
-              (AvatarAnimation animation) => const SizedBox(key: Key('figur')),
+              (AvatarAnimation animation, int cheers) =>
+                  const SizedBox(key: Key('figur')),
             ),
           ],
           child: const MediaQuery(
@@ -374,12 +397,241 @@ void main() {
   });
 
   group('Maße', () {
-    test('der Kasten fasst den Ring, der über die Figur hinausragt', () {
+    test('der Kasten fasst Ring und Figur', () {
       // Ein `Stack` clippt lautlos (Muster 2). Die Rechnung ausgeschrieben:
-      // Ring 118, sitzt 6 über dem Fuß, Figur 100 hoch, also 12 über dem Kopf.
-      expect(avatarPulseOverhang, 12);
-      expect(avatarMarkerHeight, 112);
+      // Ring 118, sitzt 6 über dem Fuß, endet also bei 124, unter dem Kopf
+      // der 132 hohen Figurenbox.
+      expect(
+        avatarPulseBottomOffset + avatarPulseDiameter,
+        lessThanOrEqualTo(132),
+      );
+      expect(avatarMarkerHeight, 132);
       expect(avatarMarkerWidth, 118);
+      expect(avatarFigureWidth, 96);
+    });
+  });
+
+  group('Größe mit dem Zoom (P30)', () {
+    /// Die Höhe der Figur auf dem Bildschirm, gestreckt.
+    double figureHeight(WidgetTester tester) =>
+        tester.getRect(find.byKey(UserMarkerOverlay.figureKey)).height;
+
+    testWidgets('vor der ersten Kamera gilt der Heimatzoom: 132 · 0,75', (
+      tester,
+    ) async {
+      host.projectionAnswer = const <MapScreenPoint?>[at200x400];
+      await pumpMarker(tester, position: marienplatz);
+      await tester.pump();
+
+      expect(figureHeight(tester), closeTo(99, 0.001));
+    });
+
+    testWidgets('näher heran wächst sie, gedämpft', (tester) async {
+      host.projectionAnswer = const <MapScreenPoint?>[at200x400];
+      await pumpMarker(tester, position: marienplatz);
+      await tester.pump();
+
+      host.emitCamera(zoom: 18.4);
+      await tester.pump();
+
+      // 132 · 0,975 = 128,7: eine Stufe näher ist 1,3-mal so groß, nicht
+      // doppelt.
+      expect(figureHeight(tester), closeTo(128.7, 0.001));
+    });
+
+    testWidgets('weit draußen bleibt sie auf der Untergrenze', (tester) async {
+      host.projectionAnswer = const <MapScreenPoint?>[at200x400];
+      await pumpMarker(tester, position: marienplatz);
+      await tester.pump();
+
+      host.emitCamera(zoom: 12);
+      await tester.pump();
+
+      expect(figureHeight(tester), closeTo(132 * 0.55, 0.001));
+    });
+
+    testWidgets('sie wächst um den Fuß: der Fuß bleibt auf dem Punkt', (
+      tester,
+    ) async {
+      host.projectionAnswer = const <MapScreenPoint?>[at200x400];
+      await pumpMarker(tester, position: marienplatz);
+      await tester.pump();
+      host.emitCamera(zoom: 20);
+      await tester.pump();
+
+      final Rect figure = tester.getRect(
+        find.byKey(UserMarkerOverlay.figureKey),
+      );
+      expect(figure.bottom, closeTo(400, 0.001));
+      expect(figure.center.dx, closeTo(200, 0.001));
+    });
+  });
+
+  group('Lichtkegel (P30)', () {
+    testWidgets('ohne Richtung gibt es keinen Kegel', (tester) async {
+      // „Ohne Kompass kein Kegel: er würde eine Richtung behaupten.“
+      host.projectionAnswer = const <MapScreenPoint?>[at200x400];
+      await pumpMarker(
+        tester,
+        position: marienplatz,
+        headingDegrees: ValueNotifier<double?>(null),
+      );
+      await tester.pump();
+
+      expect(find.byKey(UserMarkerOverlay.beamKey), findsNothing);
+    });
+
+    testWidgets('mit Richtung dreht er um die Kartenrichtung und kippt mit', (
+      tester,
+    ) async {
+      final ValueNotifier<double?> heading = ValueNotifier<double?>(null);
+      addTearDown(heading.dispose);
+      host.projectionAnswer = const <MapScreenPoint?>[at200x400];
+      await pumpMarker(tester, position: marienplatz, headingDegrees: heading);
+      await tester.pump();
+      host.emitCamera(zoom: 17.4, bearing: 30, pitch: 58);
+      await tester.pump();
+
+      heading.value = 90;
+      await tester.pump();
+
+      final Transform beam = tester.widget<Transform>(
+        find.byKey(UserMarkerOverlay.beamKey),
+      );
+      expect(
+        beam.transform,
+        avatarBeamTransform(
+          headingDegrees: 90,
+          mapBearingDegrees: 30,
+          pitchDegrees: 58,
+        ),
+      );
+    });
+
+    testWidgets('fällt die Richtung weg, verschwindet er', (tester) async {
+      final ValueNotifier<double?> heading = ValueNotifier<double?>(45);
+      addTearDown(heading.dispose);
+      host.projectionAnswer = const <MapScreenPoint?>[at200x400];
+      await pumpMarker(tester, position: marienplatz, headingDegrees: heading);
+      await tester.pump();
+      expect(find.byKey(UserMarkerOverlay.beamKey), findsOneWidget);
+
+      heading.value = null;
+      await tester.pump();
+
+      expect(find.byKey(UserMarkerOverlay.beamKey), findsNothing);
+    });
+
+    testWidgets('kein Entfernungsschild über der Figur', (tester) async {
+      // Die Quelle hat es mit `1d38606` gestrichen. Über dem Kopf steht kein
+      // Text, weder Entfernung noch Platzhalter `···`.
+      host.projectionAnswer = const <MapScreenPoint?>[at200x400];
+      await pumpMarker(tester, position: marienplatz);
+      await tester.pump();
+
+      expect(
+        find.descendant(
+          of: find.byKey(UserMarkerOverlay.markerKey),
+          matching: find.byType(Text),
+        ),
+        findsNothing,
+      );
+    });
+  });
+
+  group('Jubel und Antippen (P30)', () {
+    testWidgets('der Zähler geht an die Figur', (tester) async {
+      final ValueNotifier<int> cheers = ValueNotifier<int>(0);
+      addTearDown(cheers.dispose);
+      host.projectionAnswer = const <MapScreenPoint?>[at200x400];
+      await pumpMarker(tester, position: marienplatz, cheers: cheers);
+      await tester.pump();
+      expect(cheerCounts.last, 0);
+
+      cheers.value = 1;
+      await tester.pump();
+
+      expect(cheerCounts.last, 1);
+    });
+
+    testWidgets('ein Tipp auf die Figur geht an den Rückruf', (tester) async {
+      int taps = 0;
+      host.projectionAnswer = const <MapScreenPoint?>[at200x400];
+      await pumpMarker(tester, position: marienplatz, onTap: () => taps++);
+      await tester.pump();
+
+      await tester.tap(find.byKey(UserMarkerOverlay.figureKey));
+
+      expect(taps, 1);
+    });
+
+    testWidgets('der Ring neben der Figur lässt den Tipp durch', (
+      tester,
+    ) async {
+      // Nur die Figurenbox ist antippbar, wie `pointer-events: auto` nur am
+      // `.tourist-3d-container` der Quelle. Ein Ballon unter dem Ring muss
+      // seinen Tipp bekommen.
+      int markerTaps = 0;
+      int belowTaps = 0;
+      host.projectionAnswer = const <MapScreenPoint?>[at200x400];
+      await pumpMarker(
+        tester,
+        position: marienplatz,
+        onTap: () => markerTaps++,
+        below: Positioned.fill(
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: () => belowTaps++,
+          ),
+        ),
+      );
+      await tester.pump();
+
+      // Bei Faktor 0,75 ist der Kasten 88,5 breit (156 bis 244) und die Figur
+      // darin 72 (164 bis 236). Angenommen wird ein Tipp nur im Kasten,
+      // also bleibt der Streifen 156 bis 164. Der Ring pulst von 0,55 auf
+      // 1,55; nach zwei Sekunden ist er fast am größten und deckt auf seiner
+      // Mitte (y ≈ 351) diesen Streifen. Bei x = 160 liegt also nur der Ring.
+      await tester.pump(const Duration(milliseconds: 2000));
+      await tester.tapAt(const Offset(160, 351));
+
+      expect(markerTaps, 0);
+      expect(belowTaps, 1);
+    });
+
+    testWidgets('ohne Rückruf ist die Figur durchlässig wie vor P30', (
+      tester,
+    ) async {
+      int belowTaps = 0;
+      host.projectionAnswer = const <MapScreenPoint?>[at200x400];
+      await pumpMarker(
+        tester,
+        position: marienplatz,
+        below: Positioned.fill(
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: () => belowTaps++,
+          ),
+        ),
+      );
+      await tester.pump();
+
+      await tester.tapAt(const Offset(200, 360));
+
+      expect(belowTaps, 1);
+    });
+
+    testWidgets('Bildschirmleser hören, was der Tipp tut', (tester) async {
+      final SemanticsHandle semantics = tester.ensureSemantics();
+      host.projectionAnswer = const <MapScreenPoint?>[at200x400];
+      await pumpMarker(tester, position: marienplatz, onTap: () {});
+      await tester.pump();
+
+      expect(
+        find.bySemanticsLabel('Deine Figur jubeln lassen'),
+        findsOneWidget,
+      );
+      semantics.dispose();
     });
   });
 }
@@ -411,14 +663,15 @@ class FakeMarkerMapHost implements MapHost {
   Completer<List<MapScreenPoint?>>? pendingProjection;
 
   /// Meldet eine Kamerabewegung.
-  void emitCamera() => _cameras.add(
-    const MapCameraView(
-      center: MapPosition(latitude: 48.1374, longitude: 11.5755),
-      zoom: 15,
-      bearing: 0,
-      pitch: 0,
-    ),
-  );
+  void emitCamera({double zoom = 15, double bearing = 0, double pitch = 0}) =>
+      _cameras.add(
+        MapCameraView(
+          center: const MapPosition(latitude: 48.1374, longitude: 11.5755),
+          zoom: zoom,
+          bearing: bearing,
+          pitch: pitch,
+        ),
+      );
 
   /// Lässt eine angehaltene Projektion antworten.
   void answerProjection(List<MapScreenPoint?> answer) {

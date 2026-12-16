@@ -91,7 +91,7 @@
       }
 
       // Die Schnittstelle, die Flutter aufruft. Absichtlich klein: zwei
-      // Setzer und eine Frage. Alles, was mehr wäre, würde Zustand in den
+      // Setzer, ein Ereignis und eine Frage. Alles, was mehr wäre, würde Zustand in den
       // WebView legen, und der ist die Seite, die man nicht testen kann.
       window.FactAvatar = {
         setAnim: function (name) {
@@ -109,6 +109,16 @@
           geschlecht = naechstes;
           mount();
           return geschlecht;
+        },
+        // P30: einmal jubeln, beim Sammeln und beim Antippen. Ein Ereignis
+        // und kein Zustand: `animation` bleibt, was danach weiterläuft, und
+        // die Figur kehrt nach dem Jubel selbst dorthin zurück. Ohne Szene
+        // geht der Jubel verloren, und das ist richtig: niemand sieht ihn.
+        cheer: function () {
+          if (instanz) {
+            instanz.play('cheer');
+          }
+          return instanz !== null;
         },
         // Damit die Flutter-Seite nicht raten muss, ob die Szene steht.
         isReady: function () {

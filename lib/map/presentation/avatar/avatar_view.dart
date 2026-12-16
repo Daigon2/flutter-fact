@@ -61,6 +61,7 @@ class AvatarView extends StatefulWidget {
   const AvatarView({
     this.animation = AvatarAnimation.idle,
     this.gender = AvatarGender.male,
+    this.cheers = 0,
     super.key,
   });
 
@@ -72,6 +73,11 @@ class AvatarView extends StatefulWidget {
 
   /// Welche Fassung der Figur.
   final AvatarGender gender;
+
+  /// Wie oft die Figur gejubelt haben soll (P30).
+  ///
+  /// Ein Zähler und kein Schalter, Begründung bei [avatarScriptsToSend].
+  final int cheers;
 
   @override
   State<AvatarView> createState() => _AvatarViewState();
@@ -92,6 +98,7 @@ class _AvatarViewState extends State<AvatarView> {
   /// es schon" ist genau dieser Fall.
   AvatarAnimation? _sentAnimation;
   AvatarGender? _sentGender;
+  int? _sentCheers;
 
   @override
   void initState() {
@@ -128,6 +135,7 @@ class _AvatarViewState extends State<AvatarView> {
             // wieder alles.
             _sentAnimation = null;
             _sentGender = null;
+            _sentCheers = null;
             _ready = true;
             _sync();
           },
@@ -162,8 +170,10 @@ class _AvatarViewState extends State<AvatarView> {
       isReady: _ready,
       animation: widget.animation,
       gender: widget.gender,
+      cheers: widget.cheers,
       sentAnimation: _sentAnimation,
       sentGender: _sentGender,
+      sentCheers: _sentCheers,
     );
     if (scripts.isEmpty) {
       return;
@@ -176,6 +186,12 @@ class _AvatarViewState extends State<AvatarView> {
     }
     _sentAnimation = widget.animation;
     _sentGender = widget.gender;
+    // **Der Zähler wird mitgemerkt, auch wenn kein Jubel hinausging.** Der
+    // erste Abgleich nach dem Laden schickt Fassung und Animation, aber
+    // keinen Jubel, und legt hier den Stand fest, gegen den der nächste
+    // zählt. Ohne diese Zeile bliebe [_sentCheers] `null`, und die Figur
+    // jubelte nie. Ohne WebView im Test nur auf dem Gerät prüfbar.
+    _sentCheers = widget.cheers;
   }
 
   @override

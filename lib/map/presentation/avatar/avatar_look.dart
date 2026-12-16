@@ -1,34 +1,42 @@
 /// Die Maße und Farben des Nutzermarkers,
-/// `02_Frontend/app/screen-map.jsx:655-682` (`createUserMarkerEl`).
+/// `02_Frontend/app/screen-map.jsx:784-809` (`createUserMarkerEl`, Stand
+/// `e24d67d`).
 ///
-/// ## Der Marker ist breiter als die Figur, und das ist der Pulsring
+/// ## Alle Maße sind die der Box, nicht die auf dem Bildschirm
 ///
-/// Die Figur ist 72 mal 100 Punkte, der Ring 118 mal 118. Er sitzt hinter ihr,
-/// 6 Punkte über dem Fuß, und ragt damit oben aus der Figur heraus. Die Quelle
-/// löst das mit `overflow: visible` und `position: absolute`; hier ist der
-/// Kasten so groß gewählt, dass beides hineinpasst, weil ein Flutter-`Stack`
-/// nicht über seine Grenzen malt.
+/// Seit P30 skaliert der ganze Marker mit dem Zoom (`avatar_scale.dart`),
+/// Kegel, Ring und Figur gemeinsam um den Fuß, wie die Quelle die
+/// `.arrow-shell` mit CSS `scale` streckt. Die Zahlen hier sind die
+/// ungestreckte Box; beim Heimatzoom (Faktor 0,75) steht die Figur mit 72 ×
+/// 99 Punkten auf der Karte, fast genau die 72 × 100 von vor P30.
+///
+/// ## Der Ring passt in die Figur
+///
+/// Bis P30 war die Figur 72 × 100 und der Ring ragte 12 Punkte über den
+/// Kopf. Seit `29882d3` ist die Box 96 × 132, und der Ring endet `6 + 118 =
+/// 124` Punkte über dem Fuß, also unter dem Kopf der Box. Der Kasten ist
+/// damit so breit wie der Ring und so hoch wie die Figur.
 ///
 /// ## Wo der Marker die Koordinate berührt
 ///
 /// Am **Fuß der Figur**, nicht in der Mitte. Die Quelle setzt
-/// `anchor: 'bottom'` (`:1772`), und das ist die einzige Wahl, die stimmt: eine
-/// Figur steht auf einem Punkt, sie schwebt nicht darüber.
+/// `anchor: 'bottom'`, und das ist die einzige Wahl, die stimmt: eine Figur
+/// steht auf einem Punkt, sie schwebt nicht darüber.
 library;
 
 import 'package:flutter/painting.dart';
 
-/// Die Breite der Figur (`screen-map.jsx:679`).
-const double avatarFigureWidth = 72;
+/// Die Breite der Figurenbox (`screen-map.jsx:806`, seit `29882d3`).
+const double avatarFigureWidth = 96;
 
-/// Die Höhe der Figur (`screen-map.jsx:679`).
-const double avatarFigureHeight = 100;
+/// Die Höhe der Figurenbox (`screen-map.jsx:806`, seit `29882d3`).
+const double avatarFigureHeight = 132;
 
-/// Der Durchmesser des Pulsrings (`screen-map.jsx:672`).
+/// Der Durchmesser des Pulsrings (`screen-map.jsx:800`).
 const double avatarPulseDiameter = 118;
 
 /// Wie weit der Ring über dem Fuß der Figur sitzt, `bottom: 6px`
-/// (`screen-map.jsx:671`).
+/// (`screen-map.jsx:799`).
 const double avatarPulseBottomOffset = 6;
 
 /// Die Breite des ganzen Markers.
@@ -38,22 +46,12 @@ const double avatarMarkerWidth = avatarPulseDiameter;
 
 /// Die Höhe des ganzen Markers.
 ///
-/// Die Figur plus das, was der Ring oben heraussteht: er ist 118 hoch, sitzt 6
-/// über dem Fuß, die Figur ist 100 hoch, also stehen `118 - 6 - 100 = 12`
-/// Punkte über ihrem Kopf. Ausgerechnet und nicht geschätzt, weil ein zu
-/// kleiner Kasten den Ring abschneidet, ohne dass Flutter etwas meldet: ein
-/// `Stack` clippt lautlos, Muster 2 des Blindheitskatalogs.
-const double avatarMarkerHeight = avatarFigureHeight + avatarPulseOverhang;
+/// Die Figur, weil der Ring unter ihrem Kopf endet (`6 + 118 = 124 < 132`).
+/// Ein Test hält die Ungleichung fest: ein `Stack` clippt lautlos, und ein
+/// größerer Ring würde oben abgeschnitten, ohne dass Flutter etwas meldet.
+const double avatarMarkerHeight = avatarFigureHeight;
 
-/// Wie weit der Ring über dem Kopf der Figur steht.
-///
-/// `118 - 6 - 100 = 12`. Als eigene Konstante, weil der Ausdruck
-/// ausgeschrieben aussah wie ein Fehler: die Figurhöhe kürzt sich heraus, und
-/// wer das übersieht, hält die Zahl für falsch.
-const double avatarPulseOverhang =
-    avatarPulseDiameter - avatarPulseBottomOffset - avatarFigureHeight;
-
-/// Die Farbstufen des Pulsrings (`screen-map.jsx:673`).
+/// Die Farbstufen des Pulsrings (`screen-map.jsx:802`).
 ///
 /// `rgba(232,56,13,0.55)`, `rgba(232,56,13,0.20)`, `rgba(232,56,13,0)`.
 /// Umgerechnet nach Byte, kaufmännisch gerundet: `0.55 * 255 = 140,25 → 140 =

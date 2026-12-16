@@ -754,6 +754,9 @@
   // ----------------------------------------------------------------------
   //  Animations — pure procedural, no external clips needed.
   // ----------------------------------------------------------------------
+  // FACT P30: wie lange ein Jubel dauert, 1,3 s wie in der PWA.
+  const CHEER_SECONDS = 1.3;
+
   const ANIMATIONS = {
     idle(joints, t) {
       const { hips, head, armL, armR, legL, legR } = joints;
@@ -780,6 +783,35 @@
       armR.rotation.z = -0.08;
       legL.rotation.x = -Math.sin(s) * 0.7;
       legR.rotation.x =  Math.sin(s) * 0.7;
+    },
+    // FACT P30: Jubel beim Sammeln und beim Antippen, einmalig CHEER_SECONDS.
+    // Wörtlich `cheer` der PWA (tourist-character.js:1338-1356 am Stand
+    // e24d67d): zwei Hüpfer, Arme im V mit Zittern, Kopf in den Nacken.
+    // Die Vorzeichen der Arme gelten auch für dieses Modell: der rechte Arm
+    // sitzt hier wie beim neuen bei +x (makeArm(1)), positives z hebt ihn
+    // also nach außen. Zusätzlich gegenüber der PWA: Unterarme und
+    // Kopfneigung zurückgesetzt, weil wave sie verstellt hinterlässt, und
+    // die Hüfthöhe 0.95 fest, weil dieses Modell kein hipsY kennt.
+    cheer(joints, t) {
+      const { hips, head, armL, armR, legL, legR } = joints;
+      const p = Math.min(1, Math.max(0, (t - (joints.__cheerT0 || 0)) / CHEER_SECONDS));
+      const hop = p < 0.55
+        ? Math.sin(Math.PI * p / 0.55) * 0.32
+        : Math.sin(Math.PI * (p - 0.55) / 0.45) * 0.12;
+      hips.position.y = 0.95 + hop;
+      hips.rotation.y = Math.sin(p * Math.PI * 2) * 0.15;
+      head.rotation.x = -0.25 * Math.sin(Math.PI * Math.min(1, p * 1.4));
+      head.rotation.y = 0;
+      head.rotation.z = 0;
+      const up = Math.sin(Math.PI * Math.min(1, p * 1.25));
+      const wig = Math.sin(t * 22) * 0.18 * up;
+      armL.rotation.z = -(0.08 + up * 1.75 + wig);
+      armR.rotation.z =  (0.08 + up * 1.75 + wig);
+      armL.rotation.x = 0; armR.rotation.x = 0;
+      armL.userData.forearm.rotation.set(0, 0, 0);
+      armR.userData.forearm.rotation.set(0, 0, 0);
+      const tuck = hop > 0.05 ? 0.5 * (hop / 0.32) : 0;
+      legL.rotation.x = -tuck; legR.rotation.x = -tuck;
     },
     wave(joints, t) {
       const { hips, head, armL, armR, legL, legR } = joints;
@@ -878,6 +910,8 @@
 
     // Animate --------------------------------------------------------
     let current = opts.animation;
+    // FACT P30: was nach dem Jubel weiterläuft.
+    let afterCheer = 'idle';
     let raf = 0;
     const start = performance.now();
     let alive = true;
@@ -885,6 +919,9 @@
     function frame() {
       if (!alive) return;
       const t = (performance.now() - start) / 1000;
+      if (current === 'cheer' && t - (tourist.userData.__cheerT0 || 0) > CHEER_SECONDS) {
+        current = afterCheer || 'idle';
+      }
       const fn = ANIMATIONS[current] || ANIMATIONS.idle;
       fn(tourist.userData, t);
       applyBlink(tourist.userData, t);
@@ -896,7 +933,22 @@
 
     // Public API -----------------------------------------------------
     return {
-      play(name) { current = ANIMATIONS[name] ? name : 'idle'; },
+      // FACT P30: `cheer` startet bei jedem Aufruf neu und merkt sich, was
+      // danach weiterläuft (wie die PWA, tourist-character.js:1610-1616).
+      // Abweichung: eine andere Animation während des Jubels bricht ihn nicht
+      // ab, sie wird nur vorgemerkt. Ein Jubel endet nie nach einem halben
+      // Hüpfer, nur weil gerade eine Ortung kam.
+      play(name) {
+        const next = ANIMATIONS[name] ? name : 'idle';
+        if (next === 'cheer') {
+          if (current !== 'cheer') afterCheer = current;
+          tourist.userData.__cheerT0 = (performance.now() - start) / 1000;
+          current = 'cheer';
+          return;
+        }
+        if (current === 'cheer') { afterCheer = next; return; }
+        current = next;
+      },
       setRotation(yaw) { tourist.rotation.y = yaw; },
       setAutoRotate(v) { opts.autoRotate = !!v; },
       get character() { return tourist; },

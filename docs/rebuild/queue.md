@@ -192,13 +192,19 @@ Stand in `lib/`, bevor es baut.
   beim App-Start, nicht als Kette am selben Fleck, nur wenn sichtbar, ohne
   laufende Jagd und im Schritttempo. Schritt 20. PWA: `68566b7`,
   `d555f66`.
-- [ ] **P30 Avatar-Verhalten.** Gedämpftes Wachsen mit dem Zoom, vor den
+- [x] **P30 Avatar-Verhalten** (erledigt 16.12.2026, Spezifikation
+  `docs/rebuild/p30-avatar.md`; am Gerät offen: WebGL unter `Transform.scale`,
+  Tipp auf die Figur, ob ein Wischen, das auf der Figur beginnt, die Karte
+  noch verschiebt). Gedämpftes Wachsen mit dem Zoom, vor den
   Pins, kein Entfernungsschild, Lichtkegel für die Blickrichtung, Jubel
   beim Sammeln und Antippen, kein zweiter Sky-Fall beim Tabwechsel.
   Schritt 18. PWA: siehe Bestandsaufnahme, Zeile „Avatar auf der Karte“.
 - [ ] **P31 Spielfigur „Großkopf-Entdecker“.** Neues Modell aus
   `tourist-character.js`, Stadt-Aufnäher ab 10 Geschichten. Schritt 18.
   PWA: `8631979`.
+- [ ] **P31b Figur dreht sich in die Blickrichtung** (`setYaw`, PWA
+  `cd5b640`) und `wave` mit dem Fix aus `3c92372`. Nach P31, weil beides
+  am neuen Modell hängt.
 - [ ] **P32 Tab-Leiste und Modi.** Tabs Karte, Reisebuch, Spielen, Profil;
   Glas-Leiste mit gleitender Linse; Überblenden; aktiver Tab erneut
   antippen führt zur Übersicht. Modus-Umschalter nach J6. Schritt 6.
