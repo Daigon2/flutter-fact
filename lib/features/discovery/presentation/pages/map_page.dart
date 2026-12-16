@@ -22,6 +22,7 @@ import 'package:fact_app/features/discovery/presentation/notifiers/fact_beacon_p
 import 'package:fact_app/features/discovery/presentation/notifiers/fact_overlay_providers.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/fact_way_providers.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/map_mode_providers.dart';
+import 'package:fact_app/features/discovery/presentation/notifiers/map_settle_providers.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/user_location_providers.dart';
 import 'package:fact_app/features/discovery/presentation/user_marker_cues.dart';
 import 'package:fact_app/features/discovery/presentation/widgets/map_top_chrome.dart';
@@ -408,6 +409,16 @@ class _MapPageState extends ConsumerState<MapPage> {
   /// siehe [_checkCompassAlive].
   Timer? _compassWatchdog;
 
+  /// Der Wecker für „die Karte steht“ (P33), siehe [_armSettle].
+  Timer? _settleTimer;
+
+  /// Ob „die Karte steht“ fällig wurde, während der Zweig verdeckt war.
+  ///
+  /// Dann wartet die Meldung, bis die Karte wieder vorn liegt: das Tutorial
+  /// soll über der Karte beginnen, auf die es zeigt, `route === 'map'` in
+  /// `app.jsx:1594`.
+  bool _settleWhenVisible = false;
+
   /// Ob der Kompass gerade als tot gilt, siehe [_checkCompassAlive]. Geht an
   /// [MapTopChrome.isCompassDead].
   bool _isCompassDead = false;
@@ -641,7 +652,39 @@ class _MapPageState extends ConsumerState<MapPage> {
       // jetzt fällig. Ein liegengebliebenes GPS-Folgen dagegen nicht, es holt
       // sich der nächste Fix mit einem neueren Wert.
       _deliverPendingSkyFall();
+      if (_settleWhenVisible) {
+        _settleWhenVisible = false;
+        // Nach dem Frame und nicht hier: `didChangeDependencies` läuft im
+        // Aufbau, und ein Provider darf sich währenddessen nicht ändern.
+        WidgetsBinding.instance.addPostFrameCallback((_) => _settleNow());
+      }
     }
+  }
+
+  /// Stellt den Wecker für „die Karte steht“ auf [after] (P33).
+  ///
+  /// Zwei Aufrufer: der Sky-Fall stellt ihn auf seine Dauer plus
+  /// [mapSettleCalm], das erste Lebenszeichen der Karte ohne Ortung auf
+  /// [mapSettleFallback]. Der spätere Aufruf gewinnt; ein Sky-Fall in Sekunde
+  /// sieben verschiebt das Ende also hinter seinen Flug.
+  void _armSettle(Duration after) {
+    if (ref.read(mapSettledProvider)) {
+      return;
+    }
+    _settleTimer?.cancel();
+    _settleTimer = Timer(after, _settleNow);
+  }
+
+  /// Meldet „die Karte steht“, sobald der Zweig vorn liegt.
+  void _settleNow() {
+    if (!mounted) {
+      return;
+    }
+    if (!_branchIsActive) {
+      _settleWhenVisible = true;
+      return;
+    }
+    ref.read(mapSettledProvider.notifier).markSettled();
   }
 
   /// Zeichnet die zwölf Ballons und meldet sie beim Karten-Host an.
@@ -755,6 +798,8 @@ class _MapPageState extends ConsumerState<MapPage> {
     _headingSubscription = null;
     _compassWatchdog?.cancel();
     _compassWatchdog = null;
+    _settleTimer?.cancel();
+    _settleTimer = null;
     _beamHeading.dispose();
     _cheers.dispose();
     super.dispose();
@@ -771,6 +816,12 @@ class _MapPageState extends ConsumerState<MapPage> {
     if (!_mapIsAlive) {
       _mapIsAlive = true;
       _deliverPendingSkyFall();
+      // Ohne Ortung kein Sky-Fall. Damit ein Neuling ohne GPS das Tutorial
+      // trotzdem bekommt, steht die Karte spätestens nach acht Sekunden
+      // (`screen-tour.jsx:115`).
+      if (!_skyFallDone) {
+        _armSettle(mapSettleFallback);
+      }
     }
     final bool runs = factAnimationRunsAt(view.zoom);
     if (runs != _animationRuns) {
@@ -1100,6 +1151,10 @@ class _MapPageState extends ConsumerState<MapPage> {
     }
     _skyFallDone = true;
     ref.read(mapHostProvider).submitIntent(skyFallIntent(mapPositionOf(fix)));
+    // P33: das Tutorial beginnt erst, wenn der Flug vorbei ist und die Karte
+    // kurz ruhig stand (`7ec853f`). Vorher stehen Figur und Ballons nicht an
+    // ihrem Platz, und der Spot zeigte ins Leere.
+    _armSettle(skyFallDuration + mapSettleCalm);
   }
 
   /// Ob eine Absicht jetzt überhaupt etwas bewirken kann.

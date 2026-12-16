@@ -1,0 +1,257 @@
+import 'dart:async';
+
+import 'package:fact_app/app/onboarding/widgets/tour_geometry.dart';
+import 'package:fact_app/app/onboarding/widgets/tour_palette.dart';
+import 'package:flutter/material.dart';
+
+/// Die Kurve der Quelle für Spot und Blase, `cubic-bezier(.2,.8,.2,1)`.
+const Cubic tourEase = Cubic(0.2, 0.8, 0.2, 1);
+
+/// Wie lange der Spot zum nächsten Ziel gleitet, `.45s` (`screen-tour.jsx:317`).
+const Duration tourSpotGlide = Duration(milliseconds: 450);
+
+/// Eine Pulsperiode des Rings, `tour-ring-pulse 1.8s` (`:340`).
+const Duration tourRingPulse = Duration(milliseconds: 1800);
+
+/// Verdunkler mit Loch, Ring und gegebenenfalls Muster-Ballon.
+///
+/// In der Quelle ist das Loch das Element selbst und die Maske sein
+/// riesiger Schatten (`box-shadow: 0 0 0 200vmax`, `:332`). Hier malt ein
+/// `CustomPainter` die Maske mit einem ausgesparten abgerundeten Rechteck;
+/// das Ergebnis ist dasselbe, aber ohne einen Schatten von 200 Bildschirmen.
+///
+/// Ohne [spot] liegt die Maske vollflächig, und es gibt keinen Ring
+/// (`s.none`, `:338`).
+class TourSpotlight extends StatelessWidget {
+  /// Erzeugt den Verdunkler.
+  const TourSpotlight({
+    required this.spot,
+    required this.demoBalloon,
+    required this.reduceMotion,
+    super.key,
+  });
+
+  /// Kennung des Rings, für Tests.
+  static const Key ringKey = Key('tour-ring');
+
+  /// Kennung des Muster-Ballons, für Tests.
+  static const Key demoBalloonKey = Key('tour-demo-balloon');
+
+  /// Das Loch, oder `null`.
+  final TourSpot? spot;
+
+  /// Ob im Loch ein Muster-Ballon liegt.
+  final bool demoBalloon;
+
+  /// „Bewegung reduzieren“: kein Gleiten, kein Pulsieren.
+  final bool reduceMotion;
+
+  @override
+  Widget build(BuildContext context) {
+    final TourSpot? target = spot;
+    if (target == null) {
+      return const IgnorePointer(child: ColoredBox(color: TourPalette.mask));
+    }
+    return IgnorePointer(
+      child: TweenAnimationBuilder<Rect?>(
+        tween: RectTween(end: target.rect),
+        duration: reduceMotion ? Duration.zero : tourSpotGlide,
+        curve: tourEase,
+        builder: (BuildContext context, Rect? rect, Widget? _) {
+          final Rect hole = rect ?? target.rect;
+          final double radius = hole.shortestSide / 2;
+          return Stack(
+            fit: StackFit.expand,
+            children: <Widget>[
+              CustomPaint(painter: _MaskPainter(hole, radius)),
+              if (demoBalloon)
+                Positioned.fromRect(
+                  rect: hole,
+                  child: const _DemoBalloon(key: TourSpotlight.demoBalloonKey),
+                ),
+              Positioned.fromRect(
+                // `inset: -3` (`:339`), also 3 Punkte außerhalb des Lochs.
+                rect: hole.inflate(3),
+                child: _Ring(
+                  key: TourSpotlight.ringKey,
+                  radius: radius + 3,
+                  reduceMotion: reduceMotion,
+                ),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _MaskPainter extends CustomPainter {
+  const _MaskPainter(this.hole, this.radius);
+
+  final Rect hole;
+  final double radius;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final Path path = Path()
+      ..fillType = PathFillType.evenOdd
+      ..addRect(Offset.zero & size)
+      ..addRRect(RRect.fromRectAndRadius(hole, Radius.circular(radius)));
+    canvas.drawPath(path, Paint()..color = TourPalette.mask);
+  }
+
+  @override
+  bool shouldRepaint(_MaskPainter oldDelegate) =>
+      oldDelegate.hole != hole || oldDelegate.radius != radius;
+}
+
+/// Der pulsierende Ring, `tour-ring-pulse` (`index.html:89`).
+class _Ring extends StatefulWidget {
+  const _Ring({required this.radius, required this.reduceMotion, super.key});
+
+  final double radius;
+  final bool reduceMotion;
+
+  @override
+  State<_Ring> createState() => _RingState();
+}
+
+class _RingState extends State<_Ring> with SingleTickerProviderStateMixin {
+  late final AnimationController _pulse = AnimationController(
+    duration: tourRingPulse ~/ 2,
+    vsync: this,
+  );
+
+  @override
+  void initState() {
+    super.initState();
+    _sync();
+  }
+
+  @override
+  void didUpdateWidget(_Ring oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.reduceMotion != widget.reduceMotion) {
+      _sync();
+    }
+  }
+
+  void _sync() {
+    if (widget.reduceMotion) {
+      _pulse
+        ..stop()
+        ..value = 0;
+    } else {
+      unawaited(_pulse.repeat(reverse: true));
+    }
+  }
+
+  @override
+  void dispose() {
+    _pulse.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _pulse,
+      builder: (BuildContext context, Widget? _) {
+        final double t = Curves.easeInOut.transform(_pulse.value);
+        return DecoratedBox(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(widget.radius),
+            border: Border.all(color: TourPalette.accent, width: 2.5),
+            boxShadow: <BoxShadow>[
+              BoxShadow(
+                color: Color.lerp(
+                  TourPalette.ringGlowNear,
+                  TourPalette.ringGlowNearPeak,
+                  t,
+                )!,
+                spreadRadius: 3 + 4 * t,
+              ),
+              BoxShadow(
+                color: Color.lerp(
+                  TourPalette.ringGlowFar,
+                  TourPalette.ringGlowFarPeak,
+                  t,
+                )!,
+                blurRadius: 18 + 8 * t,
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+
+/// Der Muster-Ballon im Loch, `TourDemoBalloon` (`screen-tour.jsx:60-82`).
+///
+/// Ein heller Grund, darauf Kopf, Schnur und Bodenschatten in der Farbe der
+/// Kategorie Geschichte. Ohne das Schweben der Quelle (`authFloat`): der
+/// Spot misst ohnehin alle 120 ms nach, und ein schwebender Ballon in einem
+/// stehenden Kreis ist eine zweite Bewegung ohne Aussage.
+class _DemoBalloon extends StatelessWidget {
+  const _DemoBalloon({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return DecoratedBox(
+      decoration: const BoxDecoration(
+        shape: BoxShape.circle,
+        gradient: RadialGradient(
+          center: Alignment(0, -0.1),
+          colors: <Color>[Color(0x8CFFFFFF), Color(0x26FFFFFF)],
+          stops: <double>[0, 0.7],
+        ),
+      ),
+      child: Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            Container(
+              width: 34,
+              height: 34,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: TourPalette.demoBalloon,
+                shape: BoxShape.circle,
+                border: Border.all(color: const Color(0x59FFFFFF), width: 2),
+                boxShadow: const <BoxShadow>[
+                  BoxShadow(
+                    color: TourPalette.demoBalloonDark,
+                    offset: Offset(0, 2),
+                  ),
+                  BoxShadow(
+                    color: Color(0x73000000),
+                    offset: Offset(0, 3),
+                    blurRadius: 12,
+                  ),
+                ],
+              ),
+              child: const Text(
+                '🏛️',
+                textScaler: TextScaler.noScaling,
+                style: TextStyle(fontSize: 18, height: 1),
+              ),
+            ),
+            Container(
+              width: 2,
+              height: 34,
+              decoration: const BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: <Color>[Color(0xCCE8380D), Color(0x11E8380D)],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

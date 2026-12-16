@@ -1,89 +1,60 @@
 import 'dart:ui' show Color;
 
-/// Die Farben des Tutorial-Overlays, alle inline aus
-/// `02_Frontend/app/screen-tour.jsx`.
+/// Die Farben des Tutorials, `02_Frontend/app/screen-tour.jsx` (Stand
+/// `35d734b`) und die Keyframes in `index.html:89-90`, `:137`.
 ///
-/// ## Warum sie hier gebündelt stehen und nicht in `FactColors`
-///
-/// `FactColors` nimmt bewusst nur die Tokens aus `styles.css` auf; was die PWA
-/// inline am Element setzt, bleibt beim Bauteil, das es benutzt (siehe
-/// Abschnitt "Keine Schatten-Tokens" in `fact_colors.dart`). Das Overlay ist
-/// aber kein Bauteil, sondern sechs, und [accent] taucht in vieren davon auf.
-/// Sechs Kopien derselben Zeichenfolge wären genau der Fall, in dem später
-/// niemand mehr erkennt, ob zwei gleiche Werte dasselbe **bedeuten** oder nur
-/// zufällig gleich sind.
-///
-/// Deshalb: gebündelt, aber nur für dieses Overlay, und jede Zeile mit ihrer
-/// Fundstelle. Kein Import von hier aus irgendwo anders hin.
+/// Feste Werte und keine Theme-Farben: die Quelle zeichnet die Blase in
+/// hell und dunkel gleich, cremeweiß auf dunkler Maske.
 abstract final class TourPalette {
-  /// `#B83A2E`, das Rot des Tutorials.
-  ///
-  /// Es ist **nicht** `--red` (`#E8380D`) und auch kein anderes Token aus
-  /// `styles.css`. Die Quelle setzt es an vier Stellen hart: Pfeilstrich
-  /// (`screen-tour.jsx:36`), Leuchtring (`:83`), Schrittanzeige (`:480`) und
-  /// aktiver Punkt (`:320`). Wer es gegen `--red` austauscht, ändert vier
-  /// Stellen auf einmal und keine davon fällt einzeln auf.
-  static const Color accent = Color(0xFFB83A2E);
+  /// Die Maske um das Loch, `rgba(14, 11, 9, 0.66)` (`:332`).
+  static const Color mask = Color.fromRGBO(14, 11, 9, 0.66);
 
-  /// `rgba(15,13,10,0.82)`, der Verdunkler des Hero-Schritts,
-  /// `screen-tour.jsx:349`.
-  static const Color heroScrim = Color.fromRGBO(15, 13, 10, 0.82);
+  /// Ring, aktive Punkte und Weiter-Knopf, `#E8380D`.
+  static const Color accent = Color(0xFFE8380D);
 
-  /// `rgba(15,13,10,0.32)`, der Verdunkler des regulären Schritts,
-  /// `screen-tour.jsx:442`. Deutlich heller, weil man die App darunter noch
-  /// erkennen soll.
-  static const Color stepScrim = Color.fromRGBO(15, 13, 10, 0.32);
+  /// Der Schatten unter dem Weiter-Knopf, `0 3px 0 #A82508` (`:409`).
+  static const Color accentDark = Color(0xFFA82508);
 
-  /// `rgba(15,13,10,0.55)`, Hintergrund von "Überspringen",
-  /// `screen-tour.jsx:295`.
-  static const Color skipBackground = Color.fromRGBO(15, 13, 10, 0.55);
+  /// Die Blase, `#FFFDF9` (`:358`).
+  static const Color bubble = Color(0xFFFFFDF9);
 
-  /// `white`, Titel des Hero-Schritts, `screen-tour.jsx:362`.
-  static const Color heroTitle = Color(0xFFFFFFFF);
+  /// Die Schrittanzeige, `#B83A2E` (`:372`).
+  static const Color stepLabel = Color(0xFFB83A2E);
 
-  /// `rgba(255,255,255,0.88)`, Fließtext des Hero-Schritts,
-  /// `screen-tour.jsx:375`.
-  static const Color heroBody = Color.fromRGBO(255, 255, 255, 0.88);
+  /// Der Titel, `#15171A` (`:376`).
+  static const Color title = Color(0xFF15171A);
 
-  /// `#F5C518`, die goldene Meta-Zeile, `screen-tour.jsx:386`.
-  ///
-  /// Wertgleich mit `--gold` und `--coin` im dunklen Theme. Trotzdem eigener
-  /// Eintrag: die Quelle schreibt hier eine Zeichenfolge und greift nicht auf
-  /// die Variable zu, und im hellen Theme trägt `--coin` einen **anderen**
-  /// Wert (`#D4A820`). Ein Token an dieser Stelle wäre also nicht dieselbe
-  /// Farbe, sondern eine, die sich beim Theme-Wechsel mitbewegt.
-  static const Color heroMeta = Color(0xFFF5C518);
+  /// Der Fließtext, `#3A332C` (`:380`).
+  static const Color body = Color(0xFF3A332C);
 
-  /// `rgba(255,255,255,0.6)`, der Hinweis "Tipp irgendwo für weiter",
-  /// `screen-tour.jsx:333`.
-  static const Color tapHint = Color.fromRGBO(255, 255, 255, 0.6);
+  /// Überspringen, `#7A6F64` (`:399`).
+  static const Color skip = Color(0xFF7A6F64);
 
-  /// `rgba(255,255,255,0.55)`, ein nicht aktiver Punkt der Reihe,
-  /// `screen-tour.jsx:320`.
-  static const Color inactiveDot = Color.fromRGBO(255, 255, 255, 0.55);
+  /// Inaktiver Punkt, `rgba(21, 23, 26, 0.18)` (`:388`).
+  static const Color inactiveDot = Color.fromRGBO(21, 23, 26, 0.18);
 
-  /// `rgba(184,58,46,0.25)`, der Hof um den aktiven Punkt,
-  /// `screen-tour.jsx:321`.
-  static const Color activeDotGlow = Color.fromRGBO(184, 58, 46, 0.25);
+  /// Die Blasenschatten, `0 18px 48px rgba(0,0,0,0.35), 0 2px 6px
+  /// rgba(0,0,0,0.12)` (`:359`).
+  static const Color bubbleShadowFar = Color.fromRGBO(0, 0, 0, 0.35);
 
-  /// `rgba(255,255,255,0.78)`, die Glasblase, `screen-tour.jsx:469`.
-  static const Color bubbleBackground = Color.fromRGBO(255, 255, 255, 0.78);
+  /// Siehe [bubbleShadowFar].
+  static const Color bubbleShadowNear = Color.fromRGBO(0, 0, 0, 0.12);
 
-  /// `inset 0 0 0 0.5px rgba(255,255,255,0.6)`, die Innenkante der Blase,
-  /// `screen-tour.jsx:474`.
-  static const Color bubbleEdge = Color.fromRGBO(255, 255, 255, 0.6);
+  /// Der Ringschein in Ruhe, `tour-ring-pulse` bei 0 % (`index.html:89`).
+  static const Color ringGlowNear = Color.fromRGBO(232, 56, 13, 0.22);
 
-  /// `rgba(0,0,0,0.15)`, der Schlagschatten der Blase,
-  /// `screen-tour.jsx:474`.
-  static const Color bubbleShadow = Color.fromRGBO(0, 0, 0, 0.15);
+  /// Siehe [ringGlowNear], der weiche Schein.
+  static const Color ringGlowFar = Color.fromRGBO(232, 56, 13, 0.35);
 
-  /// `#15171A`, die Überschrift in der Blase, `screen-tour.jsx:488`.
-  static const Color bubbleTitle = Color(0xFF15171A);
+  /// Der Ringschein auf dem Höhepunkt, bei 50 %.
+  static const Color ringGlowNearPeak = Color.fromRGBO(232, 56, 13, 0.10);
 
-  /// `#3A352F`, der Fließtext in der Blase, `screen-tour.jsx:499`.
-  static const Color bubbleBody = Color(0xFF3A352F);
+  /// Siehe [ringGlowNearPeak], der weiche Schein.
+  static const Color ringGlowFarPeak = Color.fromRGBO(232, 56, 13, 0.55);
 
-  /// `drop-shadow(0 2px 5px rgba(0,0,0,0.45))` am Pfeil,
-  /// `screen-tour.jsx:47`.
-  static const Color arrowShadow = Color.fromRGBO(0, 0, 0, 0.45);
+  /// Der Muster-Ballon, Kategorie Geschichte (`CAT.hist`, `:62`).
+  static const Color demoBalloon = Color(0xFFE8380D);
+
+  /// Siehe [demoBalloon], die dunkle Kante.
+  static const Color demoBalloonDark = Color(0xFFA82508);
 }

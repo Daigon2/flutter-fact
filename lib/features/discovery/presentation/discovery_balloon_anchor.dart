@@ -584,13 +584,20 @@ class _DiscoveryBalloonAnchorState
     });
 
     final Size frameSize = MediaQuery.sizeOf(context);
-    final Rect rect = _rect ?? discoveryBalloonAnchorFallbackRect(frameSize);
+    final Rect? real = _rect;
+    final Rect rect = real ?? discoveryBalloonAnchorFallbackRect(frameSize);
 
     return Positioned.fromRect(
       rect: rect,
       child: IgnorePointer(
+        // P33: ein echter Ballon unter `balloon`, das Ersatzrechteck unter
+        // `balloonPlaceholder`. Das Tutorial malt nur im zweiten Fall einen
+        // Muster-Ballon in den Kreis. `AnchorTarget.didUpdateWidget` meldet
+        // beim Wechsel die alte Kennung ab und die neue an.
         child: AnchorTarget(
-          anchorId: DiscoveryAnchors.balloon,
+          anchorId: real == null
+              ? DiscoveryAnchors.balloonPlaceholder
+              : DiscoveryAnchors.balloon,
           child: const SizedBox.expand(),
         ),
       ),

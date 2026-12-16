@@ -138,6 +138,24 @@ GPS-Zittern am Rand löst nichts aus.
 **Gebaut:** wie die PWA, bis du entscheidest. Einzelheiten in
 `docs/rebuild/p29-ankunft.md`.
 
+### J10 Welcher Text steht in Tutorial-Schritt 3?
+**Lage:** Nach J6 zeigt Schritt 3 des Tutorials auf den Spielen-Tab statt
+auf den Rundgang-Knopf. Für diesen Schritt hat die neue PWA-Tour keinen
+Text. Gebaut ist ein vorhandener aus der alten Tour: „Gegen Freunde.“ und
+„„Spielen“ unten startet eine Schnitzeljagd mit deinen Leuten.“ (englisch
+„Versus friends.“ / „“Play” at the bottom starts a scavenger hunt with your
+crew.“). Schritt 4 sagt danach noch einmal: „Unter „Spielen“ startest du
+eine Schnitzeljagd, allein oder mit Freunden.“ Wer die Tour durchtippt,
+liest also zweimal dasselbe.
+**Empfehlung:** Schritt 3 behält den Spielen-Tab und den alten Text,
+Schritt 4 zeigt nur noch auf das Reisebuch, mit einem neuen Satz von dir
+nur über das Reisebuch (deutsch und englisch). So erklärt jeder Schritt
+eine Sache.
+**Alternative:** In v1 nur drei Schritte, Schritt 3 entfällt, bis es den
+Rundgang gibt.
+**Gebaut:** Spielen-Tab mit dem alten Text, Schritt 4 wie in der PWA.
+Einzelheiten in `docs/rebuild/p33-tutorial.md`.
+
 ## Beantwortet
 
 - 15.12.2026, Janek: Runde 1 und 2 nach Empfehlung, siehe

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:fact_app/core/anchors/anchor_target.dart';
+import 'package:fact_app/features/discovery/presentation/discovery_anchors.dart';
 import 'package:fact_app/features/discovery/presentation/discovery_balloon_anchor.dart';
 import 'package:fact_app/features/discovery/presentation/fact_balloon_images.dart';
 import 'package:fact_app/features/discovery/presentation/fact_categories.dart';
@@ -579,6 +580,12 @@ void main() {
       final Size frame =
           tester.view.physicalSize / tester.view.devicePixelRatio;
       expect(rect, discoveryBalloonAnchorFallbackRect(frame));
+      // P33: das Ersatzrechteck trägt eine eigene Kennung, damit das
+      // Tutorial dort einen Muster-Ballon malt.
+      expect(
+        tester.widget<AnchorTarget>(find.byType(AnchorTarget)).anchorId,
+        DiscoveryAnchors.balloonPlaceholder,
+      );
     });
 
     testWidgets('unterhalb von factOverlayMinZoom bleibt das Ersatzrechteck', (
@@ -634,6 +641,11 @@ void main() {
       final Rect rect = tester.getRect(find.byType(AnchorTarget));
       expect(rect.bottomCenter.dx, closeTo(200 / pixelRatio, 0.001));
       expect(rect.bottom, closeTo(400 / pixelRatio, 0.001));
+      expect(
+        tester.widget<AnchorTarget>(find.byType(AnchorTarget)).anchorId,
+        DiscoveryAnchors.balloon,
+        reason: 'ein echter Ballon trägt die Kennung der Quelle',
+      );
     });
 
     testWidgets('kein Kandidat unterwegs bleibt beim Ersatzrechteck', (

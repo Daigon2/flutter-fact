@@ -2,75 +2,43 @@ import 'package:fact_app/app/onboarding/onboarding_providers.dart';
 import 'package:fact_app/app/onboarding/tour_overlay.dart';
 import 'package:fact_app/app/theme/fact_typography.dart';
 import 'package:fact_app/core/async/detached_work.dart';
+import 'package:fact_app/features/facts/application/collected_facts_providers.dart';
+import 'package:fact_app/features/facts/domain/value_objects/fact_id.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Entscheidet, ob über [child] ein Tutorial liegt.
 ///
-/// Das ist die ganze Aufgabe: die Bedingung aus `02_Frontend/app/app.jsx:1009`
-/// und der Weg vom Ende des Tutorials zur gespeicherten Merkung. Alles Weitere
-/// gehört [TourOverlay].
+/// Die Bedingung steht in `tourDueProvider` (`onboarding_providers.dart`):
+/// nicht gesehen, Neuling, keine Sammlung, Karte steht nach dem Sky-Fall.
+/// Hier passiert nur, was daraus folgt: das Overlay zeigen und das Ende
+/// merken. Spezifikation: `docs/rebuild/p33-tutorial.md`.
 ///
 /// ## Ist die Tour aus, gibt es kein Overlay, aber den `Stack` weiterhin
 ///
 /// Das Overlay verschwindet vollständig aus dem Baum. Ein "unsichtbares"
-/// Overlay wäre der teurere Fehler: es nimmt weiter am Hit-Test teil und
-/// verschluckt Tipps auf die Tab-Leiste, ohne dass man etwas sieht.
+/// Overlay würde weiter am Hit-Test teilnehmen und Tipps auf die Tab-Leiste
+/// verschlucken.
 ///
-/// Der `Stack` selbst bleibt trotzdem stehen, und das ist keine Kosmetik,
-/// sondern gemessen. Die naheliegende Fassung war `if (shown) return child;`,
-/// also die Struktur je nach Zustand zu wechseln. Flutter kann ein Element
-/// nicht wiederverwenden, wenn sich der Elterntyp ändert: beim Ende der Tour
-/// wird die **ganze Shell** verworfen und neu aufgebaut, samt der vier
-/// Zweig-Navigatoren, und der Nutzer verliert jeden Routenstapel.
-///
-/// Sichtbar geworden ist das an einer ganz anderen Stelle, und das ist der
-/// Teil, den man sich merken sollte: der `assert` in `AnchorRegistry.register`
-/// schlug an, weil die neue Tab-Leiste ihre Anker anmeldet, **bevor** die alte
-/// entsorgt ist. Deaktivierte Elemente werden erst am Frame-Ende abgeräumt.
-/// Ein doppelt angemeldeter Anker ist damit ein zuverlässiger Melder für einen
-/// unbeabsichtigten Neuaufbau eines Teilbaums.
-///
-/// Ein `Stack` mit einem Kind fängt keine Zeiger ab: `RenderStack` hat kein
-/// eigenes `hitTestSelf`. Ein Test sichert beides zu, die Bedienbarkeit der
-/// Leiste und die Elementgleichheit der Shell über das Ende der Tour hinweg.
+/// Der `Stack` selbst bleibt trotzdem stehen, und das ist gemessen: wechselt
+/// der Elterntyp je nach Zustand, verwirft Flutter beim Ende der Tour die
+/// **ganze Shell** samt der vier Zweig-Navigatoren, und der Nutzer verliert
+/// jeden Routenstapel. Gemeldet hat sich das am doppelt angemeldeten Anker
+/// in `AnchorRegistry.register`.
 ///
 /// ## Warum das Tutorial keine eigene Route ist
 ///
-/// E-25 nagelt sieben Routen fest, und eine achte wäre hier auch technisch
-/// falsch: das Tutorial zeigt in Schritt 5 und 7 auf Knöpfe der Tab-Leiste.
-/// Läge es außerhalb der Shell, wäre die Leiste nicht im Baum, ihre Anker wären
-/// nicht angemeldet, und aus zwei voll baubaren Schritten würden zwei weitere
-/// degradierende. Deshalb sitzt es an derselben Kompositionsstelle wie schon
-/// der Audio-Dialog: in `lib/app/routing/app_routes.dart`.
+/// Es zeigt auf Knöpfe der Tab-Leiste. Läge es außerhalb der Shell, wären
+/// deren Anker nicht angemeldet. Deshalb sitzt es in
+/// `lib/app/routing/app_routes.dart` um die Shell.
 ///
-/// ## Warum die Bedingung `route === 'map'` der Quelle hier fehlt
+/// ## Über der Karte
 ///
-/// `app.jsx:1009` zeigt das Overlay nur über der Karte. Nachgebaut ist das
-/// **nicht**, und zwar aus einem belegten Grund: die Bedingung kann sich in der
-/// Quelle während des Tutorials gar nicht ändern. Das Overlay wird per Portal
-/// in die `.app-frame` gehängt (`screen-tour.jsx:113-127`) und liegt dort mit
-/// `zIndex: 5000` über der Tab-Leiste, die auf `zIndex: 50` sitzt
-/// (`chrome.jsx:73`). Ein Klick auf einen Tab trifft das Overlay und schaltet
-/// den Schritt weiter, statt den Bildschirm zu wechseln. `route` bleibt also
-/// `'map'`, bis das Tutorial vorbei ist.
-///
-/// Die Bedingung ist damit kein Verhalten, sondern der Aufhängepunkt: sie sagt
-/// "über der Karte", weil das Overlay im Karten-Wrapper steht. Hier hängt es an
-/// der Shell, also über allen vier Tabs, und die beiden Anker, auf die es
-/// zeigt, liegen ohnehin in der Leiste und nicht in einem Zweig.
-///
-/// Der einzige Fall, in dem das einen Unterschied macht, ist ein Deep Link auf
-/// `/collection`, `/challenges` oder `/profile` beim allerersten Start. Den
-/// kennt die PWA nicht, sie hat keine URLs. Gewählt ist "Tutorial zeigen", weil
-/// die Absicht der Quelle "einmal beim ersten Start, bis der Nutzer durch ist"
-/// lautet und nicht "nur wenn er zufällig auf der Karte landet". Ein Test
-/// sichert zu, dass die Leiste währenddessen nicht bedienbar ist, der Nutzer
-/// also auch hier nicht mitten im Tutorial den Tab wechseln kann.
-///
-/// **Nicht nachgebaut, weil es das noch nicht gibt:** das `!cityIntroFor` aus
-/// derselben Zeile. Das Stadt-Intro ist eine eigene Überlagerung und kommt in
-/// einem späteren Schritt; wenn sie kommt, gehört die Bedingung hierher.
+/// Die Quelle zeigt die Tour nur auf der Karte (`app.jsx:1594`). Hier liegt
+/// sie über der Shell, beginnt aber erst, wenn `MapPage` meldet, dass die
+/// Karte steht, und das meldet sie nur, wenn ihr Zweig vorn liegt. Während
+/// die Tour steht, fängt sie jeden Tipp ab, die Leiste ist also nicht
+/// bedienbar, wie in der Quelle (`zIndex: 5000`).
 class OnboardingHost extends ConsumerWidget {
   /// [child] ist die App, über der das Tutorial liegen kann.
   const OnboardingHost({required this.child, super.key});
@@ -82,10 +50,9 @@ class OnboardingHost extends ConsumerWidget {
   /// steckt Materials Geometrie: `fontSize: 14`, `height: 1.43` und, ohne
   /// E-38, auch `letterSpacing: 0.25`. Wer das `Material` nur einzieht, um die
   /// gelbe Doppellinie loszuwerden, holt sich damit genau die Typografie
-  /// zurück, die E-38 aus FACT-Text herausgenommen hat. Gemessen, nicht
-  /// befürchtet: ohne diese Zeile erben "— GOETHE", "SCHRITT n VON 9",
-  /// "Überspringen" und "Tipp irgendwo für weiter" eine Zeilenhöhe von 1.43,
-  /// die `screen-tour.jsx` an keiner der vier Stellen angibt.
+  /// zurück, die E-38 aus FACT-Text herausgenommen hat. Gemessen am Tutorial
+  /// vor P33: ohne diese Zeile erbten Schrittanzeige und Knopftexte eine
+  /// Zeilenhöhe von 1.43, die `screen-tour.jsx` nirgends angibt.
   ///
   /// **Seit dem 29.08.2026 ist das nicht mehr die einzige Sperre.** Die
   /// Zeilenhöhe hat den Weg genommen, den E-38 für die Laufweite beschreibt,
@@ -116,10 +83,9 @@ class OnboardingHost extends ConsumerWidget {
   /// verteilt ihn im Verhältnis von Ober- zu Unterlänge und setzt damit die
   /// Grundlinie woanders hin als der Browser.
   ///
-  /// Betroffen wären die vier Texte, die ihre Zeilenhöhe selbst setzen
-  /// (Hero-Titel 1.05, Hero-Fließtext 1.45, Blasentitel 1.15, Blasentext
-  /// 1.45). Ihre Zeilenkästen sind in beiden Varianten gleich hoch, gemessen;
-  /// nur die Schrift säße darin anders. Der Rest der App rendert ohnehin mit
+  /// Betroffen sind die zwei Texte, die ihre Zeilenhöhe selbst setzen
+  /// (Blasentitel 1.18, Blasentext 1.45, seit P33). Ihre Zeilenkästen sind
+  /// in beiden Varianten gleich hoch; nur die Schrift säße darin anders. Der Rest der App rendert ohnehin mit
   /// `even`, weil dort das `Material` des `Scaffold` darüber liegt.
   static final TextStyle overlayTextStyle = FactTypography.bodyText.copyWith(
     leadingDistribution: TextLeadingDistribution.even,
@@ -130,13 +96,34 @@ class OnboardingHost extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final shown = ref.watch(tourShownProvider);
+    final bool due = ref.watch(tourDueProvider);
+
+    // Ein Konto mit Fortschritt ist nie Neuling, auch nach Ab- und Anmelden
+    // auf diesem Gerät (`app.jsx:928-933`). `tourDueProvider` hält die Tour
+    // dann schon zurück; hier wird es gemerkt, damit ein späteres Abmelden
+    // mit leerer Gast-Sammlung die Tour nicht doch noch öffnet.
+    ref.listen<int>(
+      collectedFactsProvider.select((List<FactId> facts) => facts.length),
+      (int? previous, int next) {
+        if (next == 0) {
+          return;
+        }
+        reportDetached(
+          ref.read(tourNewcomerProvider.notifier).end(),
+          origin: 'app.onboarding.newcomer_end',
+        );
+        reportDetached(
+          ref.read(tourShownProvider.notifier).markSeen(),
+          origin: 'app.onboarding.tour_shown',
+        );
+      },
+    );
 
     return Stack(
       fit: StackFit.expand,
       children: <Widget>[
         child,
-        if (!shown)
+        if (due)
           // `Material` mit `transparency`, und das ist keine Kosmetik: ohne
           // einen `Material`-Vorfahren zeichnet Flutter unter **jeden** Text
           // die gelbe Doppellinie, mit der es fehlenden Textstil meldet. Der

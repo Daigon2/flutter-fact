@@ -24,6 +24,7 @@ void main() {
         DiscoveryAnchors.values.map((anchor) => anchor.value).toList(),
         <String>[
           'balloon',
+          'balloon-placeholder',
           'user-marker',
           'coins',
           'mode-fact-finder',
@@ -46,8 +47,8 @@ void main() {
   });
 
   group('Bekannt fehlende Anker', () {
-    test('ist der Avatar-Marker und, solange der Umschalter aus ist, '
-        'dessen zwei Knöpfe', () {
+    test('sind nur noch die zwei Knöpfe des Umschalters, solange er aus '
+        'ist', () {
       // Wer diesen Anker baut, streicht ihn hier **und** in
       // `DiscoveryAnchors.knownMissing`. Schlägt dieser Test an, ohne dass
       // jemand ihn gebaut hat, ist die Liste gewachsen und der `assert`
@@ -55,8 +56,9 @@ void main() {
       //
       // Die zwei Modus-Knöpfe hängen seit P32 an `MapMode.switcherVisible`
       // (J6): in v1 ist der Umschalter aus, die Knöpfe fehlen absichtlich.
+      // Seit P33 meldet die Figur sich an; übrig sind die Knöpfe des
+      // Umschalters, solange er nach J6 aus ist.
       expect(DiscoveryAnchors.knownMissing, <AnchorId>{
-        const AnchorId('user-marker'),
         if (!MapMode.switcherVisible) ...<AnchorId>[
           const AnchorId('mode-fact-finder'),
           const AnchorId('mode-tour'),
@@ -75,6 +77,8 @@ void main() {
         'tab-challenge',
         'tab-profil',
         'balloon',
+        'balloon-placeholder',
+        'user-marker',
         'coins',
         if (MapMode.switcherVisible) ...<String>[
           'mode-fact-finder',

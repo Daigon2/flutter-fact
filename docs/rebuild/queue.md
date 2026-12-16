@@ -216,7 +216,13 @@ Stand in `lib/`, bevor es baut.
   Tabs Karte, Reisebuch, Spielen, Profil;
   Glas-Leiste mit gleitender Linse; Überblenden; aktiver Tab erneut
   antippen führt zur Übersicht. Modus-Umschalter nach J6. Schritt 6.
-- [ ] **P33 Tutorial neu.** Vier Schritte mit Spotlight, erst nach dem
+- [x] **P33 Tutorial neu** (erledigt 16.12.2026, Spezifikation
+  `docs/rebuild/p33-tutorial.md`; Spotlight statt Pfeile, Start über
+  `mapSettledProvider` nach Sky-Fall plus 600 ms oder 8 s ohne Ortung,
+  Neuling über `fact_first_launch_at` für drei Tage, Schritt 3 zeigt nach J6
+  auf den Spielen-Tab mit dem alten Text `tour.step7`, Frage J10; am Gerät
+  offen: Lage des Spots auf Figur und Ballon im echten Kameraflug).
+  Vier Schritte mit Spotlight, erst nach dem
   Sky-Fall, nur für Neulinge; Schritt 3 nach J6. Schritt 11. PWA:
   `f1265cf`, `7ec853f`, `35d734b`, `178702c`.
 - [ ] **P34 Startbildschirm und App-Icon** mit „!“ statt F-Pin, Splash ohne

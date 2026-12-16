@@ -51,6 +51,7 @@ import 'package:fact_app/features/challenges/presentation/pages/challenges_page.
 import 'package:fact_app/features/challenges/presentation/widgets/hunt_pill.dart';
 import 'package:fact_app/features/collection/application/library_providers.dart';
 import 'package:fact_app/features/collection/presentation/pages/collection_page.dart';
+import 'package:fact_app/features/discovery/presentation/discovery_anchors.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/user_location_providers.dart';
 import 'package:fact_app/features/discovery/presentation/pages/map_page.dart';
 import 'package:fact_app/features/discovery/presentation/user_marker_cues.dart';
@@ -218,6 +219,9 @@ class MapRoute extends GoRouteData with $MapRoute {
             // Figur bekommt nur die Farben. Dieselbe Kompositions-Regel wie
             // bei der Position: `map/presentation/` sieht kein Feature.
             patchColors: patchColors,
+            // P33: die Figur ist Ziel von Tutorial-Schritt 1. Die Kennung
+            // gehört `discovery`, die Figur `map`; nur hier sieht man beide.
+            anchorId: DiscoveryAnchors.userMarker,
           ),
           // Derselbe Kompositions-Grund wie bei `mapSurface`, nur für Regel 8
           // statt Regel 18: `challenges/presentation` ist für `discovery`

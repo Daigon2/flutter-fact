@@ -1,5 +1,8 @@
 import 'dart:async';
 
+import 'package:fact_app/core/anchors/anchor_id.dart';
+import 'package:fact_app/core/anchors/anchor_registry.dart';
+import 'package:fact_app/core/anchors/anchor_scope.dart';
 import 'package:fact_app/map/application/map_host_providers.dart';
 import 'package:fact_app/map/domain/map_camera.dart';
 import 'package:fact_app/map/domain/map_camera_intent.dart';
@@ -67,6 +70,7 @@ void main() {
     VoidCallback? onTap,
     Widget? below,
     List<int> patchColors = const <int>[],
+    AnchorId? anchorId,
   }) async {
     tester.view
       ..physicalSize = Size(400, 800) * devicePixelRatio
@@ -85,6 +89,8 @@ void main() {
           }),
         ],
         child: MaterialApp(
+          builder: (BuildContext context, Widget? child) =>
+              AnchorScope(child: child!),
           home: Stack(
             fit: StackFit.expand,
             children: <Widget>[
@@ -96,6 +102,7 @@ void main() {
                 onTap: onTap,
                 tapLabel: 'Deine Figur jubeln lassen',
                 patchColors: patchColors,
+                anchorId: anchorId,
               ),
             ],
           ),
@@ -137,6 +144,32 @@ void main() {
 
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
+    });
+  });
+
+  group('Tutorial-Anker (P33)', () {
+    const AnchorId figur = AnchorId('user-marker');
+
+    AnchorRegistry registryOf(WidgetTester tester) =>
+        AnchorScope.maybeOf(tester.element(find.byType(UserMarkerOverlay)))!;
+
+    testWidgets('mit Ortung meldet die Figurenbox sich an', (tester) async {
+      host.projectionAnswer = const <MapScreenPoint?>[at200x400];
+      await pumpMarker(tester, position: marienplatz, anchorId: figur);
+      await tester.pump();
+
+      expect(registryOf(tester).isRegistered(figur), isTrue);
+      expect(
+        registryOf(tester).rectOf(figur),
+        tester.getRect(find.byKey(UserMarkerOverlay.figureKey)),
+        reason: 'die Figur, nicht Ring und Kegel',
+      );
+    });
+
+    testWidgets('ohne Ortung meldet sich nichts an', (tester) async {
+      await pumpMarker(tester, anchorId: figur);
+
+      expect(registryOf(tester).isRegistered(figur), isFalse);
     });
   });
 

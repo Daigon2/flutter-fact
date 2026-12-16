@@ -1,57 +1,78 @@
-/// Vertrag für die Merkung "das Tutorial wurde auf diesem Gerät gezeigt".
+/// Vertrag für die beiden Merkungen des Tutorials: „schon gezeigt“ und
+/// „Neuling seit“.
 ///
-/// Entspricht `fact_tour_shown` im `localStorage` der PWA: `storage.jsx:100`
-/// liest es, `storage.jsx:101` schreibt es, `app.jsx:73` macht daraus den
-/// Startwert `tourActive = !getTourShown()`.
+/// Entspricht drei Schlüsseln im `localStorage` der PWA: `fact_tour_shown`
+/// (`storage.jsx:220-221`), `fact_device_seen` und `fact_first_launch_at`
+/// (`app.jsx:80-104`, seit `178702c`). Die Regel samt Quelle steht in
+/// `docs/rebuild/p33-tutorial.md`.
 ///
-/// ## Zwei Flags, zwei Bedeutungen, keine gemeinsame Bedingung
+/// ## Zwei Fragen, zwei Antworten
 ///
-/// `fact_has_launched` (siehe `features/identity/domain/first_launch_store.dart`)
-/// entscheidet, **welcher Bildschirm** erscheint, und wird in der Quelle
-/// zusammen mit dem Anmeldezustand gelesen (`app.jsx:69`). Dieses Flag hier
-/// entscheidet über eine **Ebene darüber** und wird ohne jede weitere Bedingung
-/// gelesen: `app.jsx:73` fragt weder `Storage.getUser()` noch
-/// `fact_has_launched` ab.
+/// [hasSeenTour] sagt, ob die Tour schon einmal durch ist. [firstLaunchAt]
+/// sagt, seit wann dieses Gerät die App kennt, und nur dann, wenn es sie vor
+/// diesem Zeitpunkt **nicht** kannte. Ein Bestandsgerät hat kein Datum, und
+/// genau das macht es zum Nicht-Neuling, auch nach Ab- und Anmelden.
 ///
-/// Die praktische Folge steht so in keiner Vorlage und ist trotzdem belegt: ein
-/// angemeldeter Rückkehrer, der die Tour nie gesehen hat, sieht **keinen**
-/// Startbildschirm und **trotzdem** das Tutorial. Deshalb gehört dieses Flag
-/// nicht in `lib/app/routing/route_guards.dart`: die Weiche entscheidet über
-/// Routen, das Tutorial liegt über einer Route.
-///
-/// [hasSeenTour] ist absichtlich synchron, aus demselben Grund wie
-/// `FirstLaunchStore.hasLaunched` und `LanguagePreferenceStore.readLanguage`:
-/// die Entscheidung "Overlay bauen oder nicht" fällt beim ersten Frame. Ein
-/// `Future` hier würde die App-Shell in einen Ladezustand zwingen, obwohl der
-/// Wert längst feststeht. Seit dem 31.08.2026 ist die Persistenz gebaut:
-/// `bootstrap()` lädt vor und überschreibt `tourStoreProvider` mit
-/// `KeyValueTourStore`.
+/// Beides ist absichtlich synchron: die Entscheidung „Overlay bauen oder
+/// nicht“ fällt im Frame. `bootstrap()` lädt den Gerätespeicher vor und
+/// überschreibt `tourStoreProvider` mit `KeyValueTourStore`.
 abstract interface class TourStore {
   /// Ob das Tutorial schon einmal gezeigt und beendet wurde.
   bool hasSeenTour();
 
-  /// Merkt dauerhaft, dass das Tutorial erledigt ist.
+  /// Merkt dauerhaft, dass das Tutorial erledigt ist. Idempotent.
   ///
-  /// Idempotent: ein zweiter Aufruf ist erlaubt und ändert nichts.
-  ///
-  /// Es gibt bewusst **kein** Gegenstück zum Zurücksetzen. `setTourShown(false)`
-  /// existiert in der Quelle als Parameter (`storage.jsx:101`), wird aber
-  /// nirgends mit `false` aufgerufen. Ein Weg, der nur in der Schnittstelle
-  /// existiert, ist ein Weg, den niemand testet.
+  /// Es gibt bewusst kein Gegenstück zum Zurücksetzen. Die PWA hat eins für
+  /// „Tutorial erneut ansehen“ im Profil (`app.jsx:1297-1302`); diesen Punkt
+  /// hat der Neubau noch nicht, und ein Weg ohne Aufrufer ist ein Weg, den
+  /// niemand testet.
   Future<void> markTourSeen();
+
+  /// Seit wann dieses Gerät als neu gilt, oder `null` für ein Bestandsgerät
+  /// und für einen beendeten Neuling.
+  DateTime? firstLaunchAt();
+
+  /// Beendet den Neuling-Status dauerhaft, `factEndNewcomer` der Quelle.
+  ///
+  /// Gerufen, wenn ein Konto mit Fortschritt auftaucht (`app.jsx:928-933`).
+  Future<void> endNewcomer();
+}
+
+/// Wie lange ein Gerät nach dem ersten Start als neu gilt.
+///
+/// `FACT_NEWCOMER_MS = 3 * 24 * 3600 * 1000`, `app.jsx:86`. Wer am ersten Tag
+/// die App schließt, bevor die Karte steht, bekommt die Tour beim nächsten
+/// Start noch.
+const Duration tourNewcomerWindow = Duration(days: 3);
+
+/// Ob ein Gerät mit [firstLaunchAt] um [now] noch Neuling ist.
+///
+/// Ohne Datum nie. Wörtlich wie `factIsNewcomer` (`app.jsx:96-101`):
+/// `!!at && Date.now() - at < FACT_NEWCOMER_MS`. Eine zurückgestellte Uhr
+/// ergibt eine negative Spanne und damit „Neuling“, auch das wie dort.
+bool isTourNewcomerAt({
+  required DateTime? firstLaunchAt,
+  required DateTime now,
+}) {
+  if (firstLaunchAt == null) {
+    return false;
+  }
+  return now.difference(firstLaunchAt) < tourNewcomerWindow;
 }
 
 /// Flüchtiger Speicher, Vorgabe für Tests.
 ///
-/// Die Merkung überlebt den Neustart nicht. **Bis zum 31.08.2026 hieß das für
-/// die laufende App: das Tutorial erschien bei jedem Start erneut.** Seither
-/// überschreibt `bootstrap()` diesen Provider mit `KeyValueTourStore`, und der
-/// flüchtige bleibt die Vorgabe für Tests.
+/// **Ohne [firstLaunchAt] ist das ein Bestandsgerät**, und die Tour erscheint
+/// nie. Das ist der sichere Standard für die vielen Tests, die mit dem
+/// Tutorial nichts zu tun haben: vor P33 musste jeder davon die Tour
+/// ausdrücklich abschalten. Wer sie sehen will, gibt ein Datum mit.
 class InMemoryTourStore implements TourStore {
-  /// [hasSeenTour] setzt eine bereits gezeigte Tour, etwa in einem Test.
-  InMemoryTourStore({this._hasSeenTour = false});
+  /// [hasSeenTour] setzt eine bereits gezeigte Tour, [firstLaunchAt] macht
+  /// das Gerät zum Neuling.
+  InMemoryTourStore({this._hasSeenTour = false, this._firstLaunchAt});
 
   bool _hasSeenTour;
+  DateTime? _firstLaunchAt;
 
   @override
   bool hasSeenTour() => _hasSeenTour;
@@ -59,5 +80,13 @@ class InMemoryTourStore implements TourStore {
   @override
   Future<void> markTourSeen() async {
     _hasSeenTour = true;
+  }
+
+  @override
+  DateTime? firstLaunchAt() => _firstLaunchAt;
+
+  @override
+  Future<void> endNewcomer() async {
+    _firstLaunchAt = null;
   }
 }

@@ -63,6 +63,15 @@ class AnchorRegistry {
   @visibleForTesting
   Set<AnchorId> get debugRegisteredIds => _targets.keys.toSet();
 
+  /// Ob unter [id] gerade ein Widget angemeldet ist.
+  ///
+  /// Für Anker, die **gebaut, aber nur zeitweise da** sind, etwa die eigene
+  /// Figur, die es nur mit Ortung gibt. Wer sie abfragt, fragt erst hier und
+  /// dann [rectOf]; so bleibt der `assert` in [rectOf] für den Tippfehler
+  /// scharf, ohne dass solche Anker in die Liste der bekannt fehlenden
+  /// müssten. Sagt nichts darüber, ob das Widget ausgelegt oder sichtbar ist.
+  bool isRegistered(AnchorId id) => _targets.containsKey(id);
+
   /// Meldet [context] unter [id] an.
   ///
   /// ## Doppelte Anmeldung: der letzte gewinnt, in Debug mit `assert`

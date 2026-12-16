@@ -22,20 +22,21 @@ import 'package:fact_app/features/discovery/presentation/map_mode.dart';
 /// Oberfläche gerade ihre Zahl hinlegt, und das ist ein Vertrag, den niemand
 /// haben will.
 ///
-/// ## Fünf der sechs Anker sind gebaut
+/// ## Alle Anker sind gebaut
 ///
 /// Seit dem Top-Chrome des Kartenbildschirms melden [coins], [modeFactFinder],
 /// [modeTour] und [compass] sich über `AnchorTarget` an
 /// (`presentation/widgets/map_top_chrome.dart`). Seit `discovery_balloon_anchor.dart`
 /// meldet sich auch [balloon] so an, nur eben nicht über ein sichtbares
 /// Hüllwidget, sondern über ein unsichtbares `AnchorTarget` an der Stelle, die
-/// dieselbe Auswahlregel wie die Quelle berechnet. Übrig bleibt [userMarker];
-/// er hängt an Schritt 18 und E-10, siehe [knownMissing].
+/// dieselbe Auswahlregel wie die Quelle berechnet. Seit P33 meldet die Figur
+/// [userMarker] an (`UserMarkerOverlay.anchorId`, gesetzt in
+/// `app_routes.dart`).
 ///
-/// Wer ihn baut, umschließt das Widget mit `AnchorTarget` **und** streicht die
-/// Kennung aus [knownMissing]. Der Test
-/// `test/features/discovery/presentation/discovery_anchors_test.dart` nagelt
-/// die Liste fest und schlägt dabei an.
+/// **Drei Anker sind nur zeitweise da**, und das ist kein Fehler: die Figur
+/// nur mit Ortung, [balloon] und [balloonPlaceholder] immer abwechselnd. Wer
+/// sie abfragt, fragt vorher `AnchorRegistry.isRegistered`, wie das
+/// Tutorial. In [knownMissing] stehen sie nicht, weil sie gebaut sind.
 abstract final class DiscoveryAnchors {
   /// Ein Fakt-Ballon auf der Karte.
   ///
@@ -48,6 +49,16 @@ abstract final class DiscoveryAnchors {
   /// `DiscoveryBalloonAnchor`, das dieselbe Auswahlregel nachbildet und ein
   /// unsichtbares `AnchorTarget` an die berechnete Stelle setzt.
   static const AnchorId balloon = AnchorId('balloon');
+
+  /// Das Ersatzrechteck für [balloon], solange kein echter Ballon im Bild
+  /// steht (P33).
+  ///
+  /// `DiscoveryBalloonAnchor` meldet seine Stelle unter [balloon] an, wenn
+  /// ein echter Ballon dort steht, und unter dieser Kennung, wenn es nur das
+  /// Ersatzrechteck ist. So weiß das Tutorial, ob es einen Muster-Ballon in
+  /// den Kreis malen muss (`7ec853f`: „Im Ballon-Schritt liegt immer ein
+  /// Ballon im Kreis“). Die PWA hat dafür keine Kennung; sie fragt den DOM.
+  static const AnchorId balloonPlaceholder = AnchorId('balloon-placeholder');
 
   /// Der eigene Avatar-Marker.
   ///
@@ -85,6 +96,7 @@ abstract final class DiscoveryAnchors {
   /// [modeTour] eingeschoben, wo der Umschalter ihn zeichnet.
   static const List<AnchorId> values = <AnchorId>[
     balloon,
+    balloonPlaceholder,
     userMarker,
     coins,
     modeFactFinder,
@@ -100,36 +112,25 @@ abstract final class DiscoveryAnchors {
   /// Ergebnis beide gleich aussehen, nämlich als `null` aus
   /// `AnchorRegistry.rectOf`.
   ///
-  /// Heute ist das noch [userMarker]. Er wartet auf Schritt 18 und E-10: den
-  /// Marker selbst gibt es im Code noch gar nicht, und die Quelle sucht ihn
-  /// über eine innere CSS-Klasse, `.arrow-shell` (`screen-tour.jsx:226-242`).
+  /// Heute sind das nur die beiden Knöpfe des Modus-Umschalters, solange er
+  /// aus ist (J6, `MapMode.switcherVisible`). Ist er an, fallen sie heraus,
+  /// und ein fehlender Knopf schlägt wieder an. Das Tutorial fragt sie in v1
+  /// nicht ab; Schritt 3 zeigt dann auf den Spielen-Tab (P33).
   ///
-  /// [balloon] stand hier bis `discovery_balloon_anchor.dart`: die Quelle
-  /// sucht dafür den Marker nächst der Rahmenmitte
-  /// (`screen-tour.jsx:193-222`), und das kann kein sichtbares Hüllwidget
-  /// anmelden. `DiscoveryBalloonAnchor` löst das mit einem unsichtbaren
-  /// `AnchorTarget` an der berechneten Stelle, siehe dort.
+  /// [userMarker] stand hier bis P33, [balloon] bis
+  /// `discovery_balloon_anchor.dart`. Beide sind gebaut, aber nur zeitweise
+  /// angemeldet; siehe den Kopf dieser Klasse.
   ///
-  /// [coins], [modeFactFinder], [modeTour] und [compass] stehen seit dem
-  /// Top-Chrome nicht mehr hier. Löst einer von ihnen nicht auf, schlägt der
-  /// `assert` in `AnchorRegistry.rectOf` an, und genau das ist gewollt.
+  /// [coins] und [compass] stehen seit dem Top-Chrome nicht mehr hier. Löst
+  /// einer von ihnen nicht auf, schlägt der `assert` in
+  /// `AnchorRegistry.rectOf` an, und genau das ist gewollt.
   ///
   /// `final` und nicht `const`: eine konstante Menge darf keine Elemente
   /// enthalten, die `==` überschreiben (`const_set_element_not_primitive_
   /// equality`), und genau das tut [AnchorId]. `Set.unmodifiable` ersetzt die
   /// verlorene Unveränderlichkeit.
-  ///
-  /// Absichtlich **nicht** aus [values] abgeleitet: [values] bleibt
-  /// vollständig, diese Menge schrumpft mit jedem gebauten Widget.
-  ///
-  /// **Seit P32 hängen [modeFactFinder] und [modeTour] am Schalter
-  /// `MapMode.switcherVisible`.** Ist der Umschalter aus (J6, in v1), fehlen
-  /// beide Knöpfe absichtlich, und Tutorial-Schritt 6 zeigt seine Blase ohne
-  /// Ring. Ist er an, fallen sie wieder heraus, und ein fehlender Knopf
-  /// schlägt wieder an.
   static final Set<AnchorId> knownMissing = Set<AnchorId>.unmodifiable(
     <AnchorId>[
-      userMarker,
       if (!MapMode.switcherVisible) ...<AnchorId>[modeFactFinder, modeTour],
     ],
   );
