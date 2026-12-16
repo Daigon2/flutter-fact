@@ -44,6 +44,7 @@
 /// vorgeschriebenen Weg.
 library;
 
+import 'package:fact_app/app/localization/app_language.dart';
 import 'package:fact_app/app/localization/app_strings.dart';
 import 'package:fact_app/app/localization/localization_providers.dart';
 import 'package:fact_app/app/theme/fact_colors.dart';
@@ -529,7 +530,14 @@ class _StopRow extends StatelessWidget {
     // verraten, wohin die Jagd führt, deshalb tragen die anderen drei
     // Zustände nur eine neutrale Stationsnummer.
     final String label = isSolved
-        ? stop.stop.fact.canonicalTitle
+        // In der Sprache der App, wie `factField(f,'titel',lang)`, `:82`.
+        ? stop.stop.fact
+                  .contentFor(
+                    strings.language.code,
+                    fallbackLanguageCode: AppLanguage.fallback.code,
+                  )
+                  .title ??
+              ''
         : isSkipped
         ? strings.text(
             'challenge.huntPause.stopSkipped',

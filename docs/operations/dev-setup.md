@@ -56,8 +56,8 @@ flutter run --dart-define-from-file=env.json
 
 `env.json` steht in `.gitignore` und wird nie committet. Ohne die Datei zeigt
 die App die Startfehler-Seite. Das Live-Projekt `ulnhwlynoecztcykbqtj` ist
-absichtlich leer; Testdaten kommen aus einem eigenen Projekt oder einer
-löschbaren Teststadt (E4, Frage D1 in `docs/rebuild/fragen.md`).
+absichtlich leer; Testdaten kommen als
+löschbare Teststadt hinein (E4, Paket P45 in `docs/rebuild/queue.md`).
 
 ## Datenbank lokal (Docker)
 

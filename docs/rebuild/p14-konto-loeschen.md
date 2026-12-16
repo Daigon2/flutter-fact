@@ -37,7 +37,7 @@ Die Ausnahme sind Dateien: die löscht nur die Storage-API. Heute gibt es keine.
 | `app.collected_facts`, `app.saved_facts` | Sammlung, Merkliste. |
 | `app.wallet_balances`, `app.progress_totals` | Münzen, XP, Punkte. |
 | `private.wallet_entries`, `private.progress_entries`, `private.reward_claims`, `private.reward_cause_claims`, `private.reward_sources` | Journale und Belohnungen des Kontos. Spielmünzen, kein Geld. |
-| `app.puzzle_attempts`, `app.daily_answers`, `app.daily_account_settings` | Antworten, Zeitzone. |
+| `app.puzzle_attempts`, `app.puzzle_hint_purchases` (seit P15), `app.daily_answers`, `app.daily_account_settings` | Antworten, aufgedeckte Hinweise, Zeitzone. |
 | `app.user_cosmetic_items`, `app.user_equipment`, `app.player_customizations`, `app.user_medals`, `app.user_medal_showcase` | Ausrüstung, Medaillen. |
 | `app.fact_submissions` des Kontos | Alle Zustände, auch freigegebene: der Text lebt im Fakt weiter. |
 | `app.media_assets` ohne Verwendung | Hochgeladenes, das an keinem Fakt hängt. |

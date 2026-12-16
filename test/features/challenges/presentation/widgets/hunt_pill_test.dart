@@ -45,11 +45,12 @@ void main() {
     HuntRun? initialRun,
     MapPosition? userPosition,
     ActiveHuntStore? store,
+    AppLanguage? language,
   }) async {
     final ProviderContainer container = ProviderContainer(
       overrides: [
         languagePreferenceStoreProvider.overrideWithValue(
-          InMemoryLanguagePreferenceStore(),
+          InMemoryLanguagePreferenceStore(language),
         ),
         huntRunProvider.overrideWith(() => _SeededHuntRunNotifier(initialRun)),
         if (store != null) activeHuntStoreProvider.overrideWithValue(store),
@@ -90,6 +91,18 @@ void main() {
 
       expect(find.text('STATION 1 / 3'), findsOneWidget);
       expect(find.text('Fakt 1'), findsOneWidget);
+    });
+
+    testWidgets('auf Englisch steht der englische Titel da', (tester) async {
+      // E-105: die Pille zeigte auch dann den deutschen Titel.
+      await pumpPill(
+        tester,
+        initialRun: HuntRun.start(_plan(stopCount: 3)),
+        language: AppLanguage.en,
+      );
+
+      expect(find.text('Fact 1'), findsOneWidget);
+      expect(find.text('Fakt 1'), findsNothing);
     });
 
     testWidgets('leicht mit Nutzerposition und Peilung: Pfeil und Distanz', (
@@ -364,6 +377,7 @@ HuntPlan _plan({
 Fact _fact(int id, {required List<String> hints}) => Fact(
   id: FactId(id),
   content: FactText(title: 'Fakt $id'),
+  translations: <String, FactText>{'en': FactText(title: 'Fact $id')},
   coordinates: FactCoordinates(latitude: 48.0 + id, longitude: 11.0 + id),
   puzzles: <FactPuzzle>[_puzzle()],
   stationHints: hints,

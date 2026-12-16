@@ -1,7 +1,7 @@
 -- submit_puzzle_answer (P13): Auswertung, Sprache, Versuche, Belohnung, Rechte.
 --
--- Die Rätsel entstehen hier selbst, an zwei veröffentlichten Fakten des Seeds;
--- der hat kein englisches Rätsel. Alles verschwindet mit dem rollback.
+-- Die Rätsel entstehen hier selbst, an zwei veröffentlichten Fakten des Seeds,
+-- alle auf Deutsch und Englisch (E8). Alles verschwindet mit dem rollback.
 
 begin;
 create extension if not exists pgtap with schema extensions;
@@ -49,18 +49,18 @@ end $$;
 
 select pg_temp.make_puzzle('tuerme', 'text', '{"de":{"accept":["vier"]},"en":{"accept":["4"]}}');
 select pg_temp.make_puzzle('farbe', 'text', '{"de":{"accept":["Blau","Himmelblau"]},"en":{"accept":["Blue"]}}');
-select pg_temp.make_puzzle('nur_de', 'text', '{"de":{"accept":["Ja"]}}');
+select pg_temp.make_puzzle('ja_nein', 'text', '{"de":{"accept":["Ja"]},"en":{"accept":["Yes"]}}');
 select pg_temp.make_puzzle('wahl', 'choice', '{"de":{"choice":"c2"},"en":{"choice":"c2"}}', 'mcq');
 select pg_temp.make_puzzle('kompass', 'text', '{"de":{"accept":["Nordosten"]},"en":{"accept":["Northeast"]}}', 'kompass');
 select pg_temp.make_puzzle('zaehlen', 'count', '{"de":{"number":12},"en":{"number":12}}', 'zaehlen');
-select pg_temp.make_puzzle('exakt', 'count', '{"de":{"number":12,"tolerance":0}}', 'zaehlen');
+select pg_temp.make_puzzle('exakt', 'count', '{"de":{"number":12,"tolerance":0},"en":{"number":12,"tolerance":0}}', 'zaehlen');
 select pg_temp.make_puzzle('zahl', 'number', '{"de":{"number":1200},"en":{"number":1200}}');
-select pg_temp.make_puzzle('schaetzen', 'estimate', '{"de":{"number":100,"tolerance":10}}');
-select pg_temp.make_puzzle('lohn', 'text', '{"de":{"accept":["Blau"]}}');
-select pg_temp.make_puzzle('lohn2', 'text', '{"de":{"accept":["Blau"]}}');
-select pg_temp.make_puzzle('lohn3', 'text', '{"de":{"accept":["Blau"]}}');
-select pg_temp.make_puzzle('anderswo', 'text', '{"de":{"accept":["Blau"]}}', 'vor-ort', current_setting('t.fact2'));
-select pg_temp.make_puzzle('frage', 'text', '{"de":{"accept":["?"]}}');
+select pg_temp.make_puzzle('schaetzen', 'estimate', '{"de":{"number":100,"tolerance":10},"en":{"number":100,"tolerance":10}}');
+select pg_temp.make_puzzle('lohn', 'text', '{"de":{"accept":["Blau"]},"en":{"accept":["Blau"]}}');
+select pg_temp.make_puzzle('lohn2', 'text', '{"de":{"accept":["Blau"]},"en":{"accept":["Blau"]}}');
+select pg_temp.make_puzzle('lohn3', 'text', '{"de":{"accept":["Blau"]},"en":{"accept":["Blau"]}}');
+select pg_temp.make_puzzle('anderswo', 'text', '{"de":{"accept":["Blau"]},"en":{"accept":["Blau"]}}', 'vor-ort', current_setting('t.fact2'));
+select pg_temp.make_puzzle('frage', 'text', '{"de":{"accept":["?"]},"en":{"accept":["?"]}}');
 
 -- Ein Entwurf und eine überholte Fassung.
 insert into app.puzzle_versions (puzzle_id, revision_no, presentation_type, evaluation_type, difficulty)
@@ -123,7 +123,7 @@ select is(pg_temp.answer('tuerme', 'fünf') ->> 'correct', 'false', 'Text: falsc
 select is(pg_temp.answer('farbe', 'Blue', 'en') ->> 'correct', 'true', 'E-08: auf Englisch zählt die englische Antwort');
 select is(pg_temp.answer('farbe', 'Blau', 'en') ->> 'correct', 'false', 'E-08: verglichen wird mit der Lösung der gefragten Sprache');
 select is(pg_temp.answer('farbe', 'himmelblau') ->> 'correct', 'true', 'Text: jede akzeptierte Fassung');
-select is(pg_temp.answer('nur_de', 'yes') ->> 'correct', 'true', 'Text: Ja und Yes sind gleich');
+select is(pg_temp.answer('ja_nein', 'yes') ->> 'correct', 'true', 'Text: Ja und Yes sind gleich');
 select is(pg_temp.answer('wahl', 'c2') ->> 'correct', 'true', 'Auswahl: die richtige Option');
 select is(pg_temp.answer('wahl', 'c1') ->> 'correct', 'false', 'Auswahl: eine falsche Option');
 select is(pg_temp.answer('kompass', 'NE') ->> 'correct', 'true', 'Kompass: der Code');
@@ -150,7 +150,7 @@ select throws_ok($$ select pg_temp.answer('frage', '?') $$, '22023', 'answer doe
 select throws_ok($$ select pg_temp.answer('farbe', repeat('x', 1001)) $$, '22023', null, 'zu lang');
 select throws_ok($$ select pg_temp.answer('farbe', null) $$, '22023', null, 'ohne Antwort');
 select throws_ok($$ select pg_temp.answer('farbe', 'Blau', 'de', null) $$, '22023', null, 'ohne Operationskennung');
-select throws_ok($$ select pg_temp.answer('nur_de', 'Ja', 'en') $$, '22023', 'puzzle not available in this language', 'ohne englische Fassung kein Ersatz durch Deutsch');
+select throws_ok($$ select pg_temp.answer('ja_nein', 'Ja', 'it') $$, '22023', 'puzzle not available in this language', 'ohne italienische Fassung kein Ersatz durch Deutsch');
 select throws_ok($$ select pg_temp.answer('farbe', 'Blau', 'kauderwelsch') $$, '22023', 'puzzle not available in this language', 'unbekannte Sprache');
 select throws_ok($$ select public.submit_puzzle_answer(gen_random_uuid(), 'de', 'Blau', gen_random_uuid()) $$, '22023', 'published puzzle required', 'unbekanntes Rätsel');
 select throws_ok($$ select pg_temp.answer('entwurf', 'Blau') $$, '22023', 'published puzzle required', 'ein Entwurf klingt wie ein unbekanntes Rätsel');
@@ -273,8 +273,8 @@ select lives_ok($$ select private.configure_puzzle_reward_rule(0, 0, 0, 3, 'aus'
 -- 7. Nicht mehr veröffentlicht ------------------------------------------------
 update app.facts set status = 'archived' where id = current_setting('t.fact2')::bigint;
 update app.puzzles set archived_at = now() where id = (select puzzle_id from app.puzzle_versions where id = current_setting('t.zahl')::uuid);
-insert into app.puzzle_texts (puzzle_version_id, language_code, question) values (current_setting('t.entwurf')::uuid, 'de', 'Neu');
-insert into private.puzzle_solutions (puzzle_version_id, language_code, accepted_texts) values (current_setting('t.entwurf')::uuid, 'de', array['Neu']);
+insert into app.puzzle_texts (puzzle_version_id, language_code, question) values (current_setting('t.entwurf')::uuid, 'de', 'Neu'), (current_setting('t.entwurf')::uuid, 'en', 'New');
+insert into private.puzzle_solutions (puzzle_version_id, language_code, accepted_texts) values (current_setting('t.entwurf')::uuid, 'de', array['Neu']), (current_setting('t.entwurf')::uuid, 'en', array['New']);
 update app.puzzle_versions set state = 'published' where id = current_setting('t.entwurf')::uuid;
 update app.puzzles set current_version_id = current_setting('t.entwurf')::uuid
  where id = (select puzzle_id from app.puzzle_versions where id = current_setting('t.entwurf')::uuid);

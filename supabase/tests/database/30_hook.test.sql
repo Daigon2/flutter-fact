@@ -12,7 +12,7 @@ create extension if not exists pgtap with schema extensions;
 select plan(20);
 
 -- Fakt A: Deutsch und Englisch freigegeben, beide mit Hook.
--- Fakt B: Deutsch freigegeben, Englisch nur Entwurf.
+-- Fakt B: Deutsch und Englisch freigegeben, Italienisch nur Entwurf.
 with f as (
   insert into app.facts (city_id, category_id, location, quality_score, origin, default_language)
   values ((select id from app.cities where slug = 'muenchen'), 'hist',
@@ -138,17 +138,19 @@ select lives_ok(
   'mit Hook in beiden Sprachen lässt sich der Fakt veröffentlichen'
 );
 
--- Fakt B: deutscher Hook freigegeben, englische Übersetzung nur Entwurf.
+-- Fakt B: beide Grundsprachen freigegeben (E8), Italienisch nur Entwurf.
 insert into app.fact_texts (fact_id, language_code, title, body, hook, translation_status)
 values (current_setting('t.b')::bigint, 'de', 'Titel B', 'Text B',
         'Unter diesem Pflaster liegt ein vergessener Bach.', 'approved'),
        (current_setting('t.b')::bigint, 'en', 'Title B', 'Body B',
-        'A forgotten stream runs beneath these cobbles.', 'draft');
+        'A forgotten stream runs beneath these cobbles.', 'approved'),
+       (current_setting('t.b')::bigint, 'it', 'Titolo B', 'Testo B',
+        'Sotto queste pietre scorre un ruscello dimenticato.', 'draft');
 update app.facts set status = 'published', published_revision = 1, published_at = now()
  where id = current_setting('t.b')::bigint;
 
 -- 17 bis 19: anon liest den Hook flach (Deutsch) und in _i18n (Englisch),
--- eine englische Übersetzung im Entwurf aber nicht.
+-- eine Übersetzung im Entwurf aber nicht.
 set local role anon;
 select is(
   (select hook from public.facts where id = current_setting('t.a')::bigint),
@@ -161,7 +163,7 @@ select is(
   '_i18n.en.hook trägt den englischen Hook'
 );
 select is(
-  (select _i18n ? 'en' from public.facts where id = current_setting('t.b')::bigint),
+  (select _i18n ? 'it' from public.facts where id = current_setting('t.b')::bigint),
   false,
   'eine Übersetzung im Entwurf erscheint auch mit Hook nicht in _i18n'
 );

@@ -46,6 +46,7 @@
 /// fällt die Entscheidung um, ändert sich dort eine Zeile.
 library;
 
+import 'package:fact_app/app/localization/app_language.dart';
 import 'package:fact_app/app/localization/app_strings.dart';
 import 'package:fact_app/app/localization/localization_providers.dart';
 import 'package:fact_app/app/theme/fact_colors.dart';
@@ -215,6 +216,16 @@ class _HuntPillState extends ConsumerState<HuntPill> {
     required double? distanceInMeters,
     required double? bearingDegrees,
   }) {
+    // In der Sprache der App, wie `factField(f,'titel',lang)`,
+    // `screen-challenge.jsx:82`.
+    final String title =
+        currentStop.stop.fact
+            .contentFor(
+              strings.language.code,
+              fallbackLanguageCode: AppLanguage.fallback.code,
+            )
+            .title ??
+        '';
     return GestureDetector(
       // `cursor:pointer` gilt in der Quelle für die ganze Zeile, `:1080`,
       // nicht nur für die Stellen, an denen Text steht. Ohne `opaque` würde
@@ -265,9 +276,9 @@ class _HuntPillState extends ConsumerState<HuntPill> {
                     // `fontFamily:'Nunito', fontWeight:800, fontSize:14,
                     // color:'#fff'`, einzeilig mit Ellipse, `:1088-1089`.
                     Text(
-                      currentStop.stop.fact.canonicalTitle.isEmpty
+                      title.isEmpty
                           ? strings.text('challenge.huntPill.missingTitle')
-                          : currentStop.stop.fact.canonicalTitle,
+                          : title,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: FactTypography.heading.copyWith(

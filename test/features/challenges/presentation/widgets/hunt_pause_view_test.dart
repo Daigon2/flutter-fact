@@ -33,12 +33,13 @@ void main() {
     VoidCallback? onBackToMap,
     VoidCallback? onAbort,
     String? cityName = 'München',
+    AppLanguage? language,
   }) async {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
           languagePreferenceStoreProvider.overrideWithValue(
-            InMemoryLanguagePreferenceStore(),
+            InMemoryLanguagePreferenceStore(language),
           ),
         ],
         child: MaterialApp(
@@ -145,6 +146,15 @@ void main() {
       },
     );
 
+    testWidgets('auf Englisch trägt die gelöste Station ihren englischen '
+        'Titel', (WidgetTester tester) async {
+      // E-105: hier stand auch dann der deutsche.
+      await pumpPause(tester, run: _mixedRun(), language: AppLanguage.en);
+
+      expect(find.text('Fact 1'), findsOneWidget);
+      expect(find.text('Fakt 1'), findsNothing);
+    });
+
     testWidgets('nur die gelöste Station zeigt +N Punkte', (
       WidgetTester tester,
     ) async {
@@ -249,6 +259,7 @@ HuntPlan _plan({required int stopCount}) {
 Fact _fact(int id) => Fact(
   id: FactId(id),
   content: FactText(title: 'Fakt $id'),
+  translations: <String, FactText>{'en': FactText(title: 'Fact $id')},
   coordinates: FactCoordinates(latitude: 48.0 + id, longitude: 11.0),
   puzzles: <FactPuzzle>[_puzzle()],
 );

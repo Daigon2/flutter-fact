@@ -47,7 +47,7 @@ to avoid the clash.
 | E1 | Server first: connect existing features to Dairen's RPCs before building new screens. | Queue packages P06 to P11 come before new UI. |
 | E2 | Proximity: 150 m stays the "nearby" hint; a fact is collected from 50 m and at GPS accuracy of 30 m or better, as the server checks. The app shows the remaining distance. | `collect_fact` is the rule; the client only displays it. |
 | E3 | Version 1 ships without group hunt, teams, tours, AI guide, comments, ratings and rally. They stay in the plan, after v1. | Steps 40 to 44 and the tour, AI and comment parts are marked "nach v1" in `docs/rebuild/steps.md`. |
-| E4 | Test data lives in a separate Supabase project (Dairen restarts "FACT disposable database tests"). Fallback: a removable test city in production. | Open question D1 in `docs/rebuild/fragen.md`. |
+| E4 | **Changed 2026-12-16 by Janek:** test data may live in production, as a removable test city. No separate test project. | Package P45 in `docs/rebuild/queue.md`; must be removed before store release |
 | E5 | Docker Desktop on Janek's machine; migrations are tested locally. | `supabase db reset` and `supabase test db` before every database PR. |
 | E6 | Janek merges every PR himself; Dairen reviews when needed. | Replaces the rule "Grün heißt hochladen" from 28.08.2026 (merge to `main` without asking). |
 | E7 | Documentation rebuild: short HANDOFF, plan as a table, history in an archive. | `HANDOFF.md`, `docs/rebuild/steps.md`, `docs/protocol/`. |

@@ -4,6 +4,7 @@
 // Aufruf:
 //   dart run tool/import_legacy_facts.dart --backup <datei.sql|.gz>
 //       [--out supabase/seed.local.sql] [--cities MUC,GOE] [--limit 10]
+//       [--puzzles-en tool/seed_puzzles_en.json]
 //
 // Gelesen wird nur der COPY-Block von `public.facts`. Nutzerkonten, Sitzungen
 // und alles andere im Backup bleiben unberührt. Der volle Seed ist
@@ -15,6 +16,12 @@
 // aktiviert), Bilder und Stationshinweise. Englisch wird nur freigegeben, wenn
 // es Titel und Text hat und der deutsche Text keinen Zusatzabsatz hat; sonst
 // bliebe ein Feld leer, und `validate_fact` lehnt die Veröffentlichung ab.
+//
+// Deutsch und Englisch sind Grundsprachen (E8, Migration 018): was es nicht in
+// beiden gibt, kommt als Entwurf in die Datenbank. Im Altbestand ist kein
+// einziges Rätsel übersetzt. Damit lokal trotzdem welche spielbar sind, liegt
+// für den kleinen Seed eine Testübersetzung in `seed_puzzles_en.json`. Die
+// Redaktion hat sie nicht freigegeben.
 import 'dart:convert';
 import 'dart:io';
 
@@ -214,6 +221,48 @@ class PuzzlePlan {
   final String? explanation;
 }
 
+/// Die englische Fassung eines Rätsels. Nummern und richtige Antwort kommen
+/// aus dem deutschen Plan, sie sind in jeder Sprache gleich.
+class PuzzleEnglish {
+  const PuzzleEnglish({
+    required this.question,
+    this.choices = const <String>[],
+    this.acceptedTexts = const <String>[],
+    this.hints = const <String>[],
+    this.explanation,
+  });
+
+  factory PuzzleEnglish.fromJson(Map<String, Object?> json) {
+    List<String> list(String key) =>
+        ((json[key] as List<Object?>?) ?? const <Object?>[]).cast<String>();
+    return PuzzleEnglish(
+      question: json['question']! as String,
+      choices: list('choices'),
+      acceptedTexts: list('accepted'),
+      hints: list('hints'),
+      explanation: json['explanation'] as String?,
+    );
+  }
+
+  final String question;
+  final List<String> choices;
+  final List<String> acceptedTexts;
+  final List<String> hints;
+  final String? explanation;
+}
+
+/// Unter welchem Schlüssel die Übersetzung steht: die erste Zeile der Frage.
+String puzzleKeyOf(String question) => question.split('\n').first.trim();
+
+/// Ob [en] alles hat, was [plan] auf Deutsch hat. Sonst bliebe das Rätsel auf
+/// Englisch unlösbar oder ein Hinweis einsprachig.
+bool englishFits(PuzzlePlan plan, PuzzleEnglish? en) =>
+    en != null &&
+    en.choices.length == plan.choices.length &&
+    en.hints.length == plan.hints.length &&
+    (plan.acceptedTexts.isEmpty || en.acceptedTexts.isNotEmpty) &&
+    (plan.explanation == null || en.explanation != null);
+
 const Set<String> _countTypes = <String>{
   'zaehlen',
   'detektiv-zaehlen',
@@ -336,6 +385,7 @@ String renderSeed(
   List<Map<String, String?>> rows, {
   Set<String>? cities,
   int? limitPerCity,
+  Map<String, PuzzleEnglish> puzzleEnglish = const <String, PuzzleEnglish>{},
 }) {
   final Map<String, List<Map<String, String?>>> byCity =
       <String, List<Map<String, String?>>>{};
@@ -451,7 +501,7 @@ String renderSeed(
       );
     }
     for (final Map<String, String?> f in facts) {
-      _renderFact(out, f, cityRef);
+      _renderFact(out, f, cityRef, puzzleEnglish);
     }
     out.writeln();
   }
@@ -459,7 +509,12 @@ String renderSeed(
   return out.toString();
 }
 
-void _renderFact(StringBuffer out, Map<String, String?> f, String cityRef) {
+void _renderFact(
+  StringBuffer out,
+  Map<String, String?> f,
+  String cityRef,
+  Map<String, PuzzleEnglish> puzzleEnglish,
+) {
   final int? zone = int.tryParse(f['zone'] ?? '');
   final String zoneSql = zone == null
       ? 'null'
@@ -474,11 +529,14 @@ void _renderFact(StringBuffer out, Map<String, String?> f, String cityRef) {
       : (jsonDecode(f['_i18n']!) as Map<String, Object?>);
   final Map<String, Object?>? en = i18n['en'] as Map<String, Object?>?;
   final bool hasExtra = (f['text2'] ?? '').trim().isNotEmpty;
+  final bool bilingual =
+      en != null && englishApprovable(en: en, hasGermanExtra: hasExtra);
   final List<Object?> puzzles = f['puzzle_fit'] == null
       ? <Object?>[]
       : (jsonDecode(f['puzzle_fit']!) as List<Object?>);
 
   out
+    ..writeln('-- ${f['nr']}${bilingual ? '' : ', Entwurf: Englisch fehlt'}')
     ..writeln('do \$seed\$')
     ..writeln('declare v_fact bigint; v_puzzle uuid; v_version uuid;')
     ..writeln('begin')
@@ -506,9 +564,7 @@ void _renderFact(StringBuffer out, Map<String, String?> f, String cityRef) {
       "${sqlLiteral(f['quelle'])}, 'approved')",
     );
   if (en != null) {
-    final String status = englishApprovable(en: en, hasGermanExtra: hasExtra)
-        ? 'approved'
-        : 'draft';
+    final String status = bilingual ? 'approved' : 'draft';
     out.write(
       ",\n    (v_fact, 'en', ${sqlLiteral(en['titel'] as String?)}, "
       "${sqlLiteral(en['text'] as String?)}, null, ${sqlLiteral(f['ort'])}, "
@@ -527,16 +583,19 @@ void _renderFact(StringBuffer out, Map<String, String?> f, String cityRef) {
           '    (v_fact, ${i + 1}, ${sqlLiteral(sources[i])})',
       ].join(',\n'),
     )
-    ..writeln('  ;')
-    ..writeln(
-      '  insert into private.fact_revisions (fact_id, revision_no, '
-      "published_by, snapshot) values (v_fact, 1, '$_editorId', "
-      "jsonb_build_object('source', 'legacy', 'nr', ${sqlLiteral(f['nr'])}));",
-    )
-    ..writeln(
-      "  update app.facts set status = 'published', "
-      'published_revision = 1, published_at = now() where id = v_fact;',
-    );
+    ..writeln('  ;');
+  if (bilingual) {
+    out
+      ..writeln(
+        '  insert into private.fact_revisions (fact_id, revision_no, '
+        "published_by, snapshot) values (v_fact, 1, '$_editorId', "
+        "jsonb_build_object('source', 'legacy', 'nr', ${sqlLiteral(f['nr'])}));",
+      )
+      ..writeln(
+        "  update app.facts set status = 'published', "
+        'published_revision = 1, published_at = now() where id = v_fact;',
+      );
+  }
 
   for (final Object? raw in puzzles) {
     if (raw is! Map<String, Object?>) {
@@ -544,7 +603,13 @@ void _renderFact(StringBuffer out, Map<String, String?> f, String cityRef) {
     }
     final PuzzlePlan? plan = planPuzzle(raw);
     if (plan != null) {
-      _renderPuzzle(out, plan);
+      final PuzzleEnglish? english = puzzleEnglish[puzzleKeyOf(plan.question)];
+      _renderPuzzle(
+        out,
+        plan,
+        englishFits(plan, english) ? english : null,
+        publish: bilingual,
+      );
     }
   }
   out
@@ -552,7 +617,12 @@ void _renderFact(StringBuffer out, Map<String, String?> f, String cityRef) {
     ..writeln('\$seed\$;');
 }
 
-void _renderPuzzle(StringBuffer out, PuzzlePlan p) {
+void _renderPuzzle(
+  StringBuffer out,
+  PuzzlePlan p,
+  PuzzleEnglish? en, {
+  required bool publish,
+}) {
   out
     ..writeln(
       '  insert into app.puzzles (fact_id) values (v_fact) '
@@ -564,38 +634,25 @@ void _renderPuzzle(StringBuffer out, PuzzlePlan p) {
       'values (v_puzzle, 1, ${sqlLiteral(p.presentationType)}, '
       '${sqlLiteral(p.evaluationType)}, ${sqlLiteral(p.difficulty)}, '
       '${p.gpsRadius ?? 'null'}) returning id into v_version;',
-    )
-    ..writeln(
-      '  insert into app.puzzle_texts (puzzle_version_id, '
-      "language_code, question) values (v_version, 'de', "
-      '${sqlLiteral(p.question)});',
     );
-  for (int i = 0; i < p.choices.length; i++) {
-    out.writeln(
-      '  insert into app.puzzle_choices (puzzle_version_id, '
-      "language_code, choice_id, position, label) values (v_version, 'de', "
-      "'c${i + 1}', ${i + 1}, ${sqlLiteral(p.choices[i])});",
-    );
-  }
-  final String solution = switch (p.evaluationType) {
-    'choice' =>
-      "correct_choice_id) values (v_version, 'de', "
-          "'c${p.correctChoiceIndex! + 1}'",
-    'count' => "expected_number) values (v_version, 'de', ${p.expectedNumber}",
-    _ =>
-      "accepted_texts) values (v_version, 'de', "
-          '${_sqlArray(p.acceptedTexts)}',
-  };
-  out.writeln(
-    '  insert into private.puzzle_solutions (puzzle_version_id, '
-    'language_code, explanation, ${solution.replaceFirst("values (v_version, 'de', ", "values (v_version, 'de', ${sqlLiteral(p.explanation)}, ")});',
+  _renderPuzzleLanguage(
+    out,
+    p,
+    'de',
+    PuzzleEnglish(
+      question: p.question,
+      choices: p.choices,
+      acceptedTexts: p.acceptedTexts,
+      hints: p.hints,
+      explanation: p.explanation,
+    ),
   );
-  for (int i = 0; i < p.hints.length; i++) {
-    out.writeln(
-      '  insert into private.puzzle_hints (puzzle_version_id, '
-      "language_code, hint_index, text) values (v_version, 'de', ${i + 1}, "
-      '${sqlLiteral(p.hints[i])});',
-    );
+  if (en == null) {
+    return;
+  }
+  _renderPuzzleLanguage(out, p, 'en', en);
+  if (!publish) {
+    return;
   }
   out
     ..writeln(
@@ -608,11 +665,49 @@ void _renderPuzzle(StringBuffer out, PuzzlePlan p) {
     );
 }
 
+void _renderPuzzleLanguage(
+  StringBuffer out,
+  PuzzlePlan p,
+  String language,
+  PuzzleEnglish text,
+) {
+  out.writeln(
+    '  insert into app.puzzle_texts (puzzle_version_id, '
+    "language_code, question) values (v_version, '$language', "
+    '${sqlLiteral(text.question)});',
+  );
+  for (int i = 0; i < text.choices.length; i++) {
+    out.writeln(
+      '  insert into app.puzzle_choices (puzzle_version_id, '
+      'language_code, choice_id, position, label) values (v_version, '
+      "'$language', 'c${i + 1}', ${i + 1}, ${sqlLiteral(text.choices[i])});",
+    );
+  }
+  final (String column, String value) = switch (p.evaluationType) {
+    'choice' => ('correct_choice_id', "'c${p.correctChoiceIndex! + 1}'"),
+    'count' => ('expected_number', '${p.expectedNumber}'),
+    _ => ('accepted_texts', _sqlArray(text.acceptedTexts)),
+  };
+  out.writeln(
+    '  insert into private.puzzle_solutions (puzzle_version_id, '
+    "language_code, explanation, $column) values (v_version, '$language', "
+    '${sqlLiteral(text.explanation)}, $value);',
+  );
+  for (int i = 0; i < text.hints.length; i++) {
+    out.writeln(
+      '  insert into private.puzzle_hints (puzzle_version_id, '
+      "language_code, hint_index, text) values (v_version, '$language', "
+      '${i + 1}, ${sqlLiteral(text.hints[i])});',
+    );
+  }
+}
+
 Future<void> main(List<String> args) async {
   String? backup;
   String out = 'supabase/seed.local.sql';
   Set<String>? cities;
   int? limit;
+  String puzzlesEn = 'tool/seed_puzzles_en.json';
   for (int i = 0; i < args.length; i++) {
     switch (args[i]) {
       case '--backup':
@@ -623,6 +718,8 @@ Future<void> main(List<String> args) async {
         cities = args[++i].split(',').map((String s) => s.trim()).toSet();
       case '--limit':
         limit = int.parse(args[++i]);
+      case '--puzzles-en':
+        puzzlesEn = args[++i];
       default:
         stderr.writeln('Unbekanntes Argument: ${args[i]}');
         exit(64);
@@ -641,9 +738,22 @@ Future<void> main(List<String> args) async {
     backup.endsWith('.gz') ? gzip.decode(bytes) : bytes,
   );
   final List<Map<String, String?>> rows = parseCopyBlock(dump, 'public.facts');
-  await File(
-    out,
-  ).writeAsString(renderSeed(rows, cities: cities, limitPerCity: limit));
+  final Map<String, PuzzleEnglish> english =
+      (jsonDecode(await File(puzzlesEn).readAsString()) as Map<String, Object?>)
+          .map(
+            (String key, Object? value) => MapEntry<String, PuzzleEnglish>(
+              key,
+              PuzzleEnglish.fromJson(value! as Map<String, Object?>),
+            ),
+          );
+  await File(out).writeAsString(
+    renderSeed(
+      rows,
+      cities: cities,
+      limitPerCity: limit,
+      puzzleEnglish: english,
+    ),
+  );
   stdout.writeln(
     '${rows.length} Altfakten gelesen, Seed nach $out geschrieben.',
   );

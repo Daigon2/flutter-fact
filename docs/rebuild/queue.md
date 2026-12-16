@@ -39,9 +39,8 @@ Legende: `[ ]` offen, `[~]` in Arbeit, `[x]` fertig (PR offen oder gemergt),
   GPS-Genauigkeit ≤ 30 m, wie der Server prüft. Die App zeigt die Restdistanz.
 - E3 Version 1 ohne Gruppen-Jagd, Teams, Touren, KI-Guide, Kommentare,
   Bewertungen, Rallye. Bleiben im Plan, nach v1.
-- E4 Testdaten in einem eigenen Supabase-Projekt (Dairen startet
-  „FACT disposable database tests" wieder). Ersatzweise eine löschbare
-  Teststadt in der Produktion.
+- E4 **Geändert am 16.12.2026:** Testdaten dürfen in die Produktion, als
+  löschbare Teststadt (P45). Kein eigenes Testprojekt.
 - E5 Docker Desktop auf Janeks Rechner, Migrationen werden lokal getestet.
 - E6 Janek merged alle PRs selbst, Dairen schaut bei Bedarf. **Geändert am
   15.12.2026 abends:** Claude merged selbst, nachdem die CI grün ist und die
@@ -294,8 +293,10 @@ Stand in `lib/`, bevor es baut.
 
 ### PWA-Nachzug, nach P12
 
-- [?] **P41 „Weg zeigen“ mit Fußweg.** Nach J7 (Routendienst über den
-  Server). Bis dahin reicht die Luftlinie aus P27.
+- [ ] **P41 „Weg zeigen“ mit Fußweg.** J7 ist entschieden: Routendienst über
+  eine Edge Function, der Schlüssel liegt nur dort. Vor dem Bau Grenze und
+  Kosten von ORS prüfen. Den neuen Schlüssel hinterlegt Dairen. Ohne Antwort
+  des Servers bleibt die Luftlinie aus P27.
 - [x] **P42 Städte-Blatt** am Stadtnamen: „FACT gibt es in N Städten“,
   Antippen fliegt hin. Braucht P11, P12. Erledigt am 16.12.2026
   (`docs/rebuild/p42-p43-staedte.md`); zeigt Städte, sobald die View
@@ -304,7 +305,7 @@ Stand in `lib/`, bevor es baut.
   Inhalte ins Bundle, solange `city_texts` sie nicht trägt (nach
   Empfehlung, betrifft nur die Ablage). Erledigt am 16.12.2026, Inhalt aus
   `city-intros.jsx` erzeugt; Herkunft der Bilder: J20.
-- [?] **P44 Kiosk und Level-Belohnungen (DB und App).** Nach J3 und J4:
+- [ ] **P44 Kiosk und Level-Belohnungen (DB und App).** J3 und J4 sind entschieden:
   Kauf-RPC auf `cosmetic_items`, Preise aus der PWA, Anprobieren an der
   Figur; Level-Aufstieg zahlt Münzen über eine eigene `reward_rule`.
 
@@ -350,9 +351,32 @@ Jagd-Feinschliff und Creator bei ihren Schritten nach v1.
   Angabe, was gelöscht wird und was bleibt. Sie kommt in das Formular zur
   Datensicherheit. Eine Seite mit Kontaktadresse genügt. Gehört zur PWA oder
   Landingpage, nicht in dieses Repo.
-- [ ] **P15 Hinweise** lesen und kaufen, Kosten als Wallet-Buchung.
-- [ ] **P16 Englisch als Grundsprache (E8)** prüfen: Veröffentlichung verlangt
-  de **und** en, View und `get_fact_puzzles` entsprechend.
+- [x] **P15 Hinweise** lesen und kaufen, Kosten als Wallet-Buchung. Erledigt am
+  16.12.2026 (`docs/rebuild/p15-hinweise.md`), nur lokal ausgespielt. Jeder Hinweis
+  kostet 0 Münzen bis J30; Dairen D11, App P21.
+- [x] **P16 Englisch als Grundsprache (E8)**: Veröffentlichung verlangt
+  de **und** en, View und `get_fact_puzzles` entsprechend. Erledigt am 16.12.2026
+  (`docs/rebuild/p16-englisch.md`), nur lokal ausgespielt. Im Seed ist München
+  seitdem Entwurf, P45 geht nur mit Göttingen. Fragen J31, D11.
+
+- [ ] **P47 Was Janek am 16.12.2026 entschieden hat und noch anders gebaut ist.**
+  Wortlaut in `docs/rebuild/fragen.md`, „Nach Empfehlung entschieden“:
+  J13 neuer Standort-Satz (Pflicht vor der Veröffentlichung), J9 Vormerkung
+  fällt nach Verlassen des Radius mit 10 m Abstand, J10 Tutorial-Schritt 4 nur
+  noch über das Reisebuch, J18 Text ohne Stadt, J24 Rätsel zahlen 10 Münzen
+  (Migration mit `private.configure_puzzle_reward_rule`, keine XP, keine Punkte).
+- [ ] **P46 Durchlauf am Android-Emulator** (Janek, 16.12.2026). App auf dem
+  virtuellen Pixel 8 gegen die lokale Datenbank mit Seed: Start, Tutorial,
+  Registrierung, Karte mit gesetztem Standort, Sammeln, Akte, Profil,
+  Rangliste, Konto löschen. Erst wenn kein Helfer die lokale Datenbank
+  benutzt. Gefundene Fehler ins Register, Bilder nicht ins Repo. iPhone,
+  Kompass, Vibration und echtes GPS bleiben für das echte Handy.
+- [ ] **P45 Teststadt für die Live-Datenbank** (E4). Aus dem Seed zwei Skripte:
+  eins spielt eine Teststadt mit Fakten ein, eins entfernt sie restlos, auch
+  wenn jemand dort gesammelt hat. Ohne Lösungen im Fragetext (E-101), zweimal
+  ausführbar, gegen echte Inhalte gesichert. Vorher müssen die wartenden
+  Migrationen live sein (D2). Eingespielt wird erst nach Janeks Ja, von Dairen
+  oder im SQL-Editor, und vor dem Store-Start wieder entfernt.
 
 ### Struktur
 

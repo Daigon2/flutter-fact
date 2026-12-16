@@ -221,6 +221,11 @@ void main() {
   });
 
   group('renderSeed', () {
+    const PuzzleEnglish english = PuzzleEnglish(
+      question: 'Question?',
+      choices: <String>['ay', 'bee'],
+      explanation: 'Because',
+    );
     final List<Map<String, String?>> rows = <Map<String, String?>>[
       <String, String?>{
         'nr': 'GOE_001',
@@ -268,6 +273,66 @@ void main() {
       final String sql = renderSeed(rows);
       expect(sql, contains("'en', 'Title', 'Body'"));
       expect(sql, contains("'approved'"));
+    });
+
+    test('ohne freigegebenes Englisch bleibt der Fakt ein Entwurf (E8)', () {
+      for (final Map<String, String?> row in <Map<String, String?>>[
+        <String, String?>{...rows[0], '_i18n': null},
+        <String, String?>{...rows[0], 'text2': 'Nur deutsch'},
+      ]) {
+        final String sql = renderSeed(
+          <Map<String, String?>>[row],
+          puzzleEnglish: const <String, PuzzleEnglish>{'Q?': english},
+        );
+        expect(sql, contains("'Titel'"));
+        expect(sql, isNot(contains("status = 'published'")));
+        expect(sql, isNot(contains("state = 'published'")));
+        expect(sql, isNot(contains('fact_revisions')));
+      }
+    });
+
+    test('ein Rätsel ohne Englisch bleibt ein Entwurf (E8)', () {
+      final String sql = renderSeed(rows);
+      expect(sql, contains("'de', 'Q?'"));
+      expect(sql, contains("status = 'published'"));
+      expect(sql, isNot(contains("state = 'published'")));
+      expect(sql, isNot(contains('current_version_id')));
+    });
+
+    test('mit Englisch kommt das Rätsel in beiden Sprachen heraus', () {
+      final String sql = renderSeed(
+        rows,
+        puzzleEnglish: const <String, PuzzleEnglish>{'Q?': english},
+      );
+      expect(sql, contains("'en', 'Question?'"));
+      expect(sql, contains("'en', 'c2', 2, 'bee'"));
+      expect(sql, contains("'en', 'Because', 'c2'"));
+      expect(sql, contains("state = 'published'"));
+    });
+
+    test('Englisch mit fehlender Antwort oder fehlendem Hinweis ist keins', () {
+      final PuzzlePlan plan = planPuzzle(<String, Object?>{
+        'type': 'vor-ort',
+        'question': 'Q?',
+        'expected': 'x',
+        'hints': <String>['eins', 'zwei'],
+      })!;
+      PuzzleEnglish of({List<String> hints = const <String>['a', 'b']}) =>
+          PuzzleEnglish(
+            question: 'Question?',
+            acceptedTexts: const <String>['x'],
+            hints: hints,
+          );
+      expect(englishFits(plan, of()), isTrue);
+      expect(englishFits(plan, of(hints: const <String>['a'])), isFalse);
+      expect(
+        englishFits(
+          plan,
+          const PuzzleEnglish(question: 'Q', hints: <String>['a', 'b']),
+        ),
+        isFalse,
+      );
+      expect(englishFits(plan, null), isFalse);
     });
 
     test('Stadtfilter und Grenze pro Stadt', () {
