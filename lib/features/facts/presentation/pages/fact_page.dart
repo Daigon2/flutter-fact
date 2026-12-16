@@ -194,6 +194,10 @@ class FactPage extends ConsumerStatefulWidget {
   @visibleForTesting
   static const Key backButtonKey = Key('fact-back');
 
+  /// Lädt noch einmal, wenn der Fakt nicht zu holen war (E-141).
+  @visibleForTesting
+  static const Key retryKey = Key('fact-retry');
+
   /// Der Knopf zum Merken, für Tests (P09c).
   static const Key saveButtonKey = Key('fact-save');
 
@@ -567,7 +571,9 @@ class _FactPageState extends ConsumerState<FactPage> {
     if (state.isLoading) {
       return _loading(palette);
     }
-    return _notFound(strings, palette);
+    return state.hasError
+        ? _loadFailed(strings, palette)
+        : _notFound(strings, palette);
   }
 
   /// Kein Gegenstück in der Quelle: dort liegen die Fakten synchron in
@@ -578,24 +584,43 @@ class _FactPageState extends ConsumerState<FactPage> {
     child: const Center(child: CircularProgressIndicator()),
   );
 
+  /// Der Fakt liegt nicht am Gerät und kam nicht vom Server (E-141).
+  ///
+  /// Abweichung von der Quelle: die sagt auch hier „Fakt nicht gefunden.“.
+  /// Das stimmt nicht, wenn nur das Netz fehlt.
+  Widget _loadFailed(AppStrings strings, FactDetailPalette palette) =>
+      ColoredBox(
+        color: palette.background,
+        child: SafeArea(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(40),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Text(
+                  strings.text('fact.loadFailed'),
+                  style: FactTypography.bodyText.copyWith(color: palette.ink),
+                ),
+                const SizedBox(height: 20),
+                PrimaryButton(
+                  key: FactPage.retryKey,
+                  label: strings.text('creator.locationRetry'),
+                  onPressed: () =>
+                      ref.invalidate(fetchedFactProvider(widget.factId)),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+
   /// `screen-fact.jsx:125-127`: `padding: 40`, Farbe `--ink`, sonst nichts.
   ///
-  /// **Auch der Fehlschlag landet hier**, und das ist Parität und keine
-  /// Bequemlichkeit: scheitert in der PWA das Laden, fängt `app.jsx:227` den
-  /// Fehler ab, `window.FACTS` bleibt ohne den Datensatz, und `facts.find`
-  /// liefert `undefined`. Die Quelle zeigt in beiden Fällen denselben Satz.
+  /// Nur wenn der Server den Fakt wirklich nicht kennt, siehe [_loadFailed].
   ///
   /// Ohne Zurück-Knopf, wie in der Quelle. Der Nutzer sitzt trotzdem nicht
   /// fest: diese Route liegt im Karten-Zweig der Shell, die Tab-Leiste steht
   /// darüber.
-  ///
-  /// **Nach einem Fehlschlag wechselt der Bildschirm rund eine halbe Minute
-  /// lang zwischen dieser Meldung und dem Ladekreis.** Riverpod wiederholt
-  /// einen gescheiterten `FutureProvider` zehnmal mit wachsender Pause, und
-  /// jeder Versuch setzt den Zustand kurz auf `AsyncLoading`. Das ist keine
-  /// Unruhe um ihrer selbst willen, sondern die sichtbare Seite des
-  /// Wiederholens; wer es abstellen will, muss `retry` am Provider ändern und
-  /// nicht hier.
   Widget _notFound(AppStrings strings, FactDetailPalette palette) => ColoredBox(
     color: palette.background,
     child: SafeArea(

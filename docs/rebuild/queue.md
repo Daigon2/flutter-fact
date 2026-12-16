@@ -458,10 +458,8 @@ Jagd-Feinschliff und Creator bei ihren Schritten nach v1.
 - [x] **P52 Drei Lesezugriffe nach Empfehlung** (D14, D16, D17, DB und App).
   Erledigt am 16.12.2026, Migration `20261216160000_read_access`: gelöste und
   gesperrte Rätsel überleben den Neustart, die Jagd lässt sie aus. E-139 bis E-141, D18.
-- [ ] **P53 Akte ohne Netz, Karte zum gemerkten Fakt** (E-141, E-138).
-  Zuerst E-141: eine Akte, deren Fakt schon da ist, öffnet auch ohne Netz.
-  Dann fährt die Karte beim Öffnen eines gemerkten Fakts dorthin
-  (Empfehlung J40). Dazu E-139 prüfen, Listen über 1000 Einträge.
+- [x] **P53 Akte ohne Netz, Karte zum gemerkten Fakt** (E-141, E-138, E-139).
+  Erledigt am 16.12.2026 mit Tests, am Gerät nicht angesehen. Neu: E-142, D19.
 - [ ] **P22 Daily in der App.** Als Feed nach J5 (Schema plant heute eine
   Geschichte je Tag).
 - [ ] **P23 Medaillen-Vergabe** (DB) und Anzeige. Sieben Medaillen in vier

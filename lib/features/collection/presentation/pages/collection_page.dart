@@ -38,13 +38,12 @@
 ///   `progression` hat keine Datenschicht dafür. 36 gesperrte Trophäen sind
 ///   für einen neuen Nutzer richtig.
 ///
-/// ## Der Fehlschlag zeigt dasselbe wie ein leeres Regal, und das ist Parität
+/// ## Der Fehlschlag zeigt ein leeres Regal und sagt, warum
 ///
 /// Scheitert das Laden der Fakten, bleibt in der PWA `window.FACTS` leer
 /// (`app.jsx:227` fängt den Fehler ab), und das Regal zeigt zwei Reihen
-/// Leerplätze. Genau dasselbe passiert hier. Derselbe Gedanke wie bei
-/// `fact_page.dart`, wo Fehlschlag und „nicht gefunden" ebenfalls in einem
-/// Zustand zusammenfallen, weil die Quelle sie nicht unterscheidet.
+/// Leerplätze. Hier steht seit E-141 ein Satz mit einem Knopf darüber, sonst
+/// sähe es aus, als wäre nichts gesammelt.
 ///
 /// ## Die 52 Pixel oben fehlen mit Grund
 ///
@@ -54,7 +53,10 @@
 /// der Kopfkarte steht an ihr selbst.
 library;
 
+import 'package:fact_app/app/localization/app_strings.dart';
+import 'package:fact_app/app/localization/localization_providers.dart';
 import 'package:fact_app/app/theme/fact_colors.dart';
+import 'package:fact_app/app/theme/fact_typography.dart';
 import 'package:fact_app/features/collection/application/library_categories.dart';
 import 'package:fact_app/features/collection/application/library_city_key.dart';
 import 'package:fact_app/features/collection/application/library_providers.dart';
@@ -67,6 +69,7 @@ import 'package:fact_app/features/collection/presentation/widgets/library_reader
 import 'package:fact_app/features/collection/presentation/widgets/library_saved_section.dart';
 import 'package:fact_app/features/collection/presentation/widgets/library_shelf_view.dart';
 import 'package:fact_app/features/collection/presentation/widgets/library_trophy_row.dart';
+import 'package:fact_app/features/facts/application/fact_providers.dart';
 import 'package:fact_app/features/facts/domain/entities/fact.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_id.dart';
 import 'package:flutter/material.dart';
@@ -100,10 +103,13 @@ class CollectionPage extends ConsumerStatefulWidget {
 
   /// Öffnet einen gemerkten, noch nicht gesammelten Fakt (P09c). Das Reisebuch
   /// zeigt nur Gesammeltes, der Rest steht in der Akte über der Karte.
-  final ValueChanged<FactId>? onOpenUncollected;
+  final ValueChanged<Fact>? onOpenUncollected;
 
   /// Die Kennung des Ladekreises, für Tests.
   static const Key loadingKey = Key('library-loading');
+
+  /// Lädt die Fakten noch einmal (E-141).
+  static const Key retryKey = Key('library-retry');
 
   /// Die Kennung der Bildlaufliste, für Tests.
   static const Key scrollKey = Key('library-scroll');
@@ -160,7 +166,7 @@ class _CollectionPageState extends ConsumerState<CollectionPage> {
   void _openSaved(Fact fact, {required bool isCollected}) {
     final String? cityKey = libraryCityKeyOf(fact);
     if (!isCollected || cityKey == null) {
-      widget.onOpenUncollected?.call(fact.id);
+      widget.onOpenUncollected?.call(fact);
       return;
     }
     setState(() {
@@ -193,7 +199,12 @@ class _CollectionPageState extends ConsumerState<CollectionPage> {
     );
     final List<LibraryVolume>? volumes = shelf.value;
 
-    if (volumes == null && shelf.isLoading) {
+    // Der Kreis dreht sich nur bis zum ersten Fehlschlag (E-141). Das Regal
+    // selbst meldet ihn erst, wenn Riverpod alle Wiederholungen aufgibt.
+    final bool failed = ref.watch(
+      allFactsProvider.select((AsyncValue<List<Fact>> facts) => facts.hasError),
+    );
+    if (volumes == null && shelf.isLoading && !failed) {
       return ColoredBox(
         color: colors.bg,
         child: const Center(
@@ -237,6 +248,7 @@ class _CollectionPageState extends ConsumerState<CollectionPage> {
                   rank: widget.ownRank,
                   onRankTap: widget.onOpenRanking,
                 ),
+                if (volumes == null) _loadFailed(colors),
                 LibraryShelfView(
                   volumes: volumes ?? const <LibraryVolume>[],
                   onOpenVolume: (LibraryVolume volume) => setState(() {
@@ -251,6 +263,32 @@ class _CollectionPageState extends ConsumerState<CollectionPage> {
           ),
         ),
       );
+
+  /// Ohne diesen Satz sähe das leere Regal aus, als wäre nichts gesammelt.
+  Widget _loadFailed(FactColors colors) {
+    final AppStrings strings = ref.watch(appStringsProvider);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(22, 14, 22, 0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Text(
+            strings.text('library.loadFailed'),
+            style: FactTypography.bodyText.copyWith(
+              fontSize: 14,
+              height: 1.45,
+              color: colors.ink2,
+            ),
+          ),
+          TextButton(
+            key: CollectionPage.retryKey,
+            onPressed: () => ref.invalidate(allFactsProvider),
+            child: Text(strings.text('creator.locationRetry')),
+          ),
+        ],
+      ),
+    );
+  }
 
   Widget _cover(LibraryVolume volume) {
     // Die Kapitelzahl ist eine zweite Abfrage über dieselben Fakten. Solange

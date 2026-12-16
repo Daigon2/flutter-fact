@@ -16,7 +16,7 @@ steht in den Dokumenten der Tabelle.
 
 ## Stand
 
-**Zuletzt aktualisiert:** 16.12.2026, nach P52 und P09c.
+**Zuletzt aktualisiert:** 16.12.2026, nach P53.
 
 - **35 von 50 Schritten** stehen auf `[x]`: 1 bis 22, 25 bis 27, 31, 33 bis 37,
   39 und 45 bis 47. Davon sind **20, 22 und 31 nur lokal fertig.**
@@ -38,12 +38,12 @@ steht in den Dokumenten der Tabelle.
 ## Als Nächstes
 
 Die Reihenfolge steht in `docs/rebuild/queue.md` und wird nur dort gepflegt.
-Das oberste offene Paket ist dran. Stand 16.12.2026 nach P52: als Nächstes P53
-(Akte ohne Netz, Karte zum gemerkten Fakt), dann P22 bis P24. Die Teststadt ist gebaut und
+Das oberste offene Paket ist dran. Stand 16.12.2026 nach P53: als Nächstes P22
+(Daily in der App), dann P23 und P24. Die Teststadt ist gebaut und
 wartet auf D2, D12 und Janeks Ja. P14b (Webseite zum Löschen) gehört nicht in
 dieses Repo. Janek hat J1 bis J29 nach Empfehlung entschieden, offen sind J20
-(Bilder der Stadt-Intros), J30, J31, J33, J37 bis J40; was noch zu bauen ist, steht in P41 und P44.
-An Dairen offen: D2 bis D18, Wortlaut in
+(Bilder der Stadt-Intros), J30, J31, J33, J37 bis J39; was noch zu bauen ist, steht in P41 und P44.
+An Dairen offen: D2 bis D19, Wortlaut in
 `docs/rebuild/fragen.md`. Am Gerät zu prüfen steht je Paket in der
 Warteschlange (Figur, Linie). Docker läuft;
 `npx supabase@2.116.0 db start` und `… test db` gehen lokal.
@@ -98,6 +98,14 @@ Die letzten fünf Einträge, neueste zuerst. Wer einen neuen einträgt, streicht
 den ältesten; die vollständigen Einträge bis zum 04.09.2026 stehen im Archiv
 `docs/protocol/2026-08-bis-12.md`, neuere werden dort angehängt.
 
+### 16.12.2026, Akte ohne Netz, Karte zum gemerkten Fakt (P53)
+
+Ein geladener Fakt öffnet sofort, der Server wird nebenbei gefragt. Fehlt er,
+kommt nach höchstens 15 Sekunden ein Fehler mit Knopf. Nur mit Tests geprüft,
+am Gerät nicht angesehen. **Überraschend:** Riverpod wiederholt Fehler zehnmal
+und meldet so lange „lädt“. PostgREST kürzt Listen stumm auf 1000 Zeilen, dafür
+gibt es `readAllByKey`. Nach einem Neustart ohne Netz ist die App leer (D19).
+
 ### 16.12.2026, Rätselstand nach Neustart, Geschichten merken (P52, P09c)
 
 `get_my_puzzle_progress()` sagt, was gelöst und gesperrt ist, mit derselben
@@ -128,12 +136,3 @@ Port 54322 auf dem GitHub-Rechner belegt war; die Ports sind jetzt reserviert.
 (E-109), denn in Tests läuft keine echte Karte. Eine abgebrochene Jagd sperrte
 das Sammeln für immer (E-119). Wer an Karte, Standort oder Systemleisten
 arbeitet, lässt es einmal im Emulator laufen. Anleitung steht im Dokument.
-
-### 16.12.2026, Teststadt und Janeks Entscheidungen (P45, P47)
-
-`supabase/teststadt/` lädt und entfernt eine Teststadt, nur von Hand. Das
-Entfernen schaltet zwanzig Wächter in der eigenen Transaktion ab (D12). Rätsel
-zahlen 10 Münzen, der Standort-Satz stimmt (E-85). **Überraschend:** der Text
-„Hier gibt es FACT noch nicht“ stünde ohne Netz mitten in München, deshalb
-erscheint er nur mit geladener Städteliste. Und P41 macht den Standort-Satz
-wieder falsch, weil der Fußweg den Standort verschickt: dort mit ändern.

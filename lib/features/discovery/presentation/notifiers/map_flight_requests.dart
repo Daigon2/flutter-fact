@@ -1,4 +1,4 @@
-/// Flugwünsche an die Karte (P42, P43).
+/// Flugwünsche an die Karte (P42, P43, J40).
 ///
 /// Das Städte-Blatt und das Stadt-Intro gehören `city` und kennen die Kamera
 /// nicht. Was jemand dort gewählt hat, landet über `app_routes.dart` hier, und

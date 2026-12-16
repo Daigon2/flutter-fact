@@ -64,6 +64,7 @@ import 'package:fact_app/features/discovery/presentation/discovery_anchors.dart'
 import 'package:fact_app/features/discovery/presentation/fact_collect_booking.dart';
 import 'package:fact_app/features/discovery/presentation/fact_collect_decision.dart';
 import 'package:fact_app/features/discovery/presentation/fact_proximity.dart';
+import 'package:fact_app/features/discovery/presentation/notifiers/map_flight_requests.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/user_location_providers.dart';
 import 'package:fact_app/features/discovery/presentation/pages/map_page.dart';
 import 'package:fact_app/features/discovery/presentation/user_marker_cues.dart';
@@ -408,10 +409,29 @@ class CollectionRoute extends GoRouteData with $CollectionRoute {
           overviewRequests: overviewRequests,
           ownRank: ref.watch(ownRankProvider),
           onOpenRanking: () => const ProfileRoute().go(context),
-          onOpenUncollected: (FactId id) =>
-              FactRoute(factId: id.value).go(context),
+          onOpenUncollected: (Fact fact) => _openSaved(context, ref, fact),
         ),
   );
+
+  /// Öffnet die Akte und schickt die Karte darunter zum Fakt (J40).
+  ///
+  /// Derselbe Flugwunsch wie nach dem Stadt-Intro. Er stellt die Kamera frei,
+  /// sie bleibt also dort, bis jemand schiebt oder den Standort-Knopf tippt.
+  static void _openSaved(BuildContext context, WidgetRef ref, Fact fact) {
+    final FactCoordinates? at = fact.coordinates;
+    if (at != null) {
+      ref
+          .read(mapFlightRequestProvider.notifier)
+          .toFact(
+            factId: '${fact.id.value}',
+            position: MapPosition(
+              latitude: at.latitude,
+              longitude: at.longitude,
+            ),
+          );
+    }
+    FactRoute(factId: fact.id.value).go(context);
+  }
 }
 
 /// Wurzelseite des Challenge-Tabs.

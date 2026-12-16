@@ -2,6 +2,7 @@ import 'package:fact_app/features/collection/domain/entities/collect_attempt.dar
 import 'package:fact_app/features/collection/domain/entities/collect_outcome.dart';
 import 'package:fact_app/features/collection/domain/failures/collect_failure.dart';
 import 'package:fact_app/features/collection/domain/repositories/collection_repository.dart';
+import 'package:fact_app/services/supabase/key_pages.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 /// [CollectionRepository] über `public.collect_fact`.
@@ -76,13 +77,20 @@ class SupabaseCollectionRepository implements CollectionRepository {
 
   @override
   Future<List<int>> collectedFactIds(String userId) async {
-    final List<Map<String, dynamic>> rows;
     try {
-      rows = await _client
-          .from(collectedView)
-          .select('fact_id')
-          .eq('user_id', userId)
-          .order('first_recorded_at', ascending: true);
+      final List<Map<String, dynamic>> rows = await readAllByKey(
+        key: 'fact_id',
+        fetchPage: (int? after) {
+          final own = _client
+              .from(collectedView)
+              .select('fact_id,first_recorded_at')
+              .eq('user_id', userId);
+          return (after == null ? own : own.gt('fact_id', after))
+              .order('fact_id', ascending: true)
+              .limit(keyPageSize);
+        },
+      );
+      return factIdsByTime(rows, timeColumn: 'first_recorded_at');
     } on PostgrestException catch (error, stackTrace) {
       throw _translate(error, stackTrace);
     } catch (error, stackTrace) {
@@ -91,15 +99,6 @@ class SupabaseCollectionRepository implements CollectionRepository {
         stackTrace: stackTrace,
       );
     }
-    final List<int> ids = <int>[];
-    for (final Map<String, dynamic> row in rows) {
-      final Object? id = row['fact_id'];
-      if (id is! int) {
-        throw const CollectUnavailable(code: 'unreadable_fact_id');
-      }
-      ids.add(id);
-    }
-    return ids;
   }
 
   @override

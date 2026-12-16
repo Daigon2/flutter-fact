@@ -71,6 +71,12 @@ void main() {
       content: const FactText(title: 'Die Glyptothek'),
     );
 
+    /// Mit Zuhörer, denn ohne einen räumt `autoDispose` mitten im Laden auf.
+    Future<Fact?> read(ProviderContainer container, FactId id) {
+      container.listen(factByIdProvider(id), (_, _) {});
+      return container.read(factByIdProvider(id).future);
+    }
+
     test('liefert den Fakt zur angefragten Kennung', () async {
       final _RecordingFactRepository repository = _RecordingFactRepository(
         <FactId, Fact>{const FactId(7): factWith(const FactId(7))},
@@ -80,9 +86,7 @@ void main() {
       );
       addTearDown(container.dispose);
 
-      final Fact? fact = await container.read(
-        factByIdProvider(const FactId(7)).future,
-      );
+      final Fact? fact = await read(container, const FactId(7));
 
       expect(fact, factWith(const FactId(7)));
       // Die Kennung wird durchgereicht und nicht verworfen: ein Provider, der
@@ -101,14 +105,8 @@ void main() {
       );
       addTearDown(container.dispose);
 
-      expect(
-        (await container.read(factByIdProvider(const FactId(1)).future))!.id,
-        const FactId(1),
-      );
-      expect(
-        (await container.read(factByIdProvider(const FactId(2)).future))!.id,
-        const FactId(2),
-      );
+      expect((await read(container, const FactId(1)))!.id, const FactId(1));
+      expect((await read(container, const FactId(2)))!.id, const FactId(2));
       expect(repository.requested, hasLength(2));
     });
 
@@ -122,19 +120,62 @@ void main() {
       );
       addTearDown(container.dispose);
 
-      expect(
-        await container.read(factByIdProvider(const FactId(9)).future),
-        isNull,
+      expect(await read(container, const FactId(9)), isNull);
+    });
+
+    test('ein vorhandener Fakt ist ohne Warten da und bleibt, wenn der '
+        'Server ihn nicht mehr kennt (E-141)', () async {
+      final _RecordingFactRepository repository = _RecordingFactRepository(
+        const <FactId, Fact>{},
+        list: <Fact>[factWith(const FactId(7))],
       );
+      final ProviderContainer container = ProviderContainer(
+        overrides: [factRepositoryProvider.overrideWithValue(repository)],
+      );
+      addTearDown(container.dispose);
+      await container.read(allFactsProvider.future);
+      container.listen(factByIdProvider(const FactId(7)), (_, _) {});
+
+      Fact? shown() => container.read(factByIdProvider(const FactId(7))).value;
+      expect(shown(), factWith(const FactId(7)));
+
+      await container.pump();
+      await container.pump();
+      expect(repository.requested, <FactId>[const FactId(7)]);
+      expect(shown(), factWith(const FactId(7)));
+    });
+
+    test('jedes Öffnen fragt den Server einmal neu', () async {
+      final _RecordingFactRepository repository = _RecordingFactRepository(
+        <FactId, Fact>{const FactId(7): factWith(const FactId(7))},
+      );
+      final ProviderContainer container = ProviderContainer(
+        overrides: [factRepositoryProvider.overrideWithValue(repository)],
+      );
+      addTearDown(container.dispose);
+
+      for (var opening = 1; opening <= 2; opening++) {
+        final ProviderSubscription<AsyncValue<Fact?>> page = container.listen(
+          factByIdProvider(const FactId(7)),
+          (_, _) {},
+        );
+        await container.read(factByIdProvider(const FactId(7)).future);
+        page.close();
+        await container.pump();
+        expect(repository.requested, hasLength(opening));
+      }
     });
   });
 }
 
 /// Ein Repository, das sich merkt, wonach gefragt wurde.
 class _RecordingFactRepository implements FactRepository {
-  _RecordingFactRepository(this._facts);
+  _RecordingFactRepository(this._facts, {this.list = const <Fact>[]});
 
   final Map<FactId, Fact> _facts;
+
+  /// Was [fetchFacts] liefert. Leer, damit sonst nur der Einzelabruf zählt.
+  final List<Fact> list;
 
   /// Jede Kennung, die [fetchFactById] gesehen hat, in Aufrufreihenfolge.
   final List<FactId> requested = <FactId>[];
@@ -148,7 +189,7 @@ class _RecordingFactRepository implements FactRepository {
 
   @override
   Future<FactBatch> fetchFacts({FactQuery query = FactQuery.all}) async =>
-      FactBatch(facts: _facts.values.toList(), report: FactImportReport.clean);
+      FactBatch(facts: list, report: FactImportReport.clean);
 
   @override
   Stream<FactBatch> watchFacts({FactQuery query = FactQuery.all}) =>

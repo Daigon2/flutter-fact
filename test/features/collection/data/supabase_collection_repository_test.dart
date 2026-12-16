@@ -10,6 +10,8 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../../support/capped_list_server.dart';
+
 /// Der Adapter auf `public.collect_fact`, ohne ein Byte im Netz.
 void main() {
   late List<http.Request> requests;
@@ -213,8 +215,14 @@ void main() {
       () async {
         final ids = await repository(
           (r) => reply(r, <Object>[
-            <String, Object>{'fact_id': 12},
-            <String, Object>{'fact_id': 3},
+            <String, Object>{
+              'fact_id': 3,
+              'first_recorded_at': '2026-12-16T11:00:00+00:00',
+            },
+            <String, Object>{
+              'fact_id': 12,
+              'first_recorded_at': '2026-12-16T10:00:00+00:00',
+            },
           ]),
         ).collectedFactIds('11111111-1111-4111-8111-111111111111');
 
@@ -229,12 +237,61 @@ void main() {
           sent.url.queryParameters['user_id'],
           'eq.11111111-1111-4111-8111-111111111111',
         );
-        expect(
-          sent.url.queryParameters['order'],
-          startsWith('first_recorded_at.asc'),
-        );
+        expect(sent.url.queryParameters['order'], startsWith('fact_id.asc'));
       },
     );
+
+    group('mehr Einträge, als der Server je Antwort liefert (E-139)', () {
+      for (final int count in <int>[1000, 1001, 2500]) {
+        test('$count Einträge kommen alle an, das Älteste zuerst', () async {
+          final CappedListServer server = CappedListServer(
+            listRows(count, timeColumn: 'first_recorded_at'),
+          );
+          final List<int> ids = await repository(
+            server.call,
+          ).collectedFactIds('u');
+          expect(ids, <int>[for (int id = count; id >= 1; id--) id]);
+        });
+      }
+
+      test('ein Löschen zwischen zwei Seiten kostet keinen anderen', () async {
+        final CappedListServer server = CappedListServer(
+          listRows(1500, timeColumn: 'first_recorded_at'),
+        );
+        server.afterReply = () => server.rows.removeWhere(
+          (Map<String, Object?> row) => (row['fact_id']! as int) <= 5,
+        );
+        final List<int> ids = await repository(
+          server.call,
+        ).collectedFactIds('u');
+        expect(
+          ids.toSet(),
+          containsAll(<int>[for (int i = 6; i <= 1500; i++) i]),
+        );
+      });
+
+      test('gleiche Zeit ordnet nach der Kennung, Bruchteile zählen', () async {
+        final CappedListServer server = CappedListServer(<Map<String, Object?>>[
+          <String, Object?>{
+            'fact_id': 1,
+            'first_recorded_at': '2026-12-16T10:00:00.5+00:00',
+          },
+          <String, Object?>{
+            'fact_id': 2,
+            'first_recorded_at': '2026-12-16T10:00:00+00:00',
+          },
+          <String, Object?>{
+            'fact_id': 3,
+            'first_recorded_at': '2026-12-16T10:00:00+00:00',
+          },
+        ]);
+        expect(await repository(server.call).collectedFactIds('u'), <int>[
+          2,
+          3,
+          1,
+        ]);
+      });
+    });
 
     test(
       'eine unlesbare Kennung wird ein Fehler, nicht übersprungen',

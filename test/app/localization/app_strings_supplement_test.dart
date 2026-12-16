@@ -178,6 +178,10 @@ void main() {
         'fact.saveFailed',
         'fact.unsaveFailed',
         'fact.saveGone',
+        // Laden ohne Netz (E-141). Die PWA nennt den Fakt dann „nicht
+        // gefunden“ und zeigt im Reisebuch ein leeres Regal.
+        'fact.loadFailed',
+        'library.loadFailed',
         'challenge.setup.startCta',
         'challenge.hotspot.here',
         'challenge.hotspot.densityLocalHigh',

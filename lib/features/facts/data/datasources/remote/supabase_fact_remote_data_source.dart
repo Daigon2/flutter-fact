@@ -18,7 +18,10 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 /// Weder das Repository noch die Domäne kennen den Typ.
 class SupabaseFactRemoteDataSource implements FactRemoteDataSource {
   /// [client] kommt aus `supabaseClientProvider`.
-  SupabaseFactRemoteDataSource(this._client);
+  SupabaseFactRemoteDataSource(
+    this._client, {
+    this._timeout = const Duration(seconds: 15),
+  });
 
   /// Name der Tabelle.
   static const String table = 'facts';
@@ -35,6 +38,12 @@ class SupabaseFactRemoteDataSource implements FactRemoteDataSource {
   };
 
   final SupabaseClient _client;
+
+  /// Wie lange ein einzelner Fakt höchstens braucht (E-141).
+  ///
+  /// Nur der einzelne: eine Seite der ganzen Liste darf auf langsamem Netz
+  /// länger dauern, sonst käme sie dort nie an.
+  final Duration _timeout;
 
   @override
   Future<Object?> fetchPublishedFactPage({
@@ -54,7 +63,8 @@ class SupabaseFactRemoteDataSource implements FactRemoteDataSource {
   @override
   Future<Object?> fetchFactById(int id) {
     return _translateFailures(
-      () => _client.from(table).select().eq('id', id).limit(1),
+      () =>
+          _client.from(table).select().eq('id', id).limit(1).timeout(_timeout),
     );
   }
 

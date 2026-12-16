@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:fact_app/app/localization/app_language.dart';
+import 'package:fact_app/app/localization/app_strings.dart';
 import 'package:fact_app/app/localization/language_preference_store.dart';
 import 'package:fact_app/app/localization/localization_providers.dart';
 import 'package:fact_app/app/theme/fact_theme.dart';
@@ -19,6 +20,7 @@ import 'package:fact_app/features/facts/application/fact_providers.dart';
 import 'package:fact_app/features/facts/application/saved_facts_providers.dart';
 import 'package:fact_app/features/facts/domain/collected_facts_store.dart';
 import 'package:fact_app/features/facts/domain/entities/fact.dart';
+import 'package:fact_app/features/facts/domain/failures/fact_failure.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_city.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_id.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_text.dart';
@@ -54,7 +56,7 @@ void main() {
     List<Fact> facts = const <Fact>[],
     List<int> collected = const <int>[],
     List<int> saved = const <int>[],
-    ValueChanged<FactId>? onOpenUncollected,
+    ValueChanged<Fact>? onOpenUncollected,
     AppLanguage language = AppLanguage.de,
   }) async {
     tester.view
@@ -196,7 +198,7 @@ void main() {
     testWidgets('nicht gesammelt öffnet die Akte über der Karte', (
       tester,
     ) async {
-      final List<FactId> opened = <FactId>[];
+      final List<Fact> opened = <Fact>[];
       await pumpPage(
         tester,
         facts: facts,
@@ -207,7 +209,7 @@ void main() {
       await tester.tap(find.byKey(LibrarySavedSection.rowKey(2)));
       await tester.pumpAndSettle();
 
-      expect(opened, const <FactId>[FactId(2)]);
+      expect(opened.single.id, const FactId(2));
       expect(find.byType(LibraryReaderView), findsNothing);
     });
   });
@@ -324,9 +326,51 @@ void main() {
     expect(find.text('0 Städte'), findsOneWidget);
   });
 
-  testWidgets('ein Fehlschlag zeigt dasselbe wie ein leeres Regal', (
+  testWidgets('ohne Netz endet das Laden im Fehler mit Knopf (E-141)', (
     tester,
   ) async {
+    tester.view
+      ..physicalSize = const Size(390, 1800) * 3
+      ..devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    bool online = false;
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          languagePreferenceStoreProvider.overrideWithValue(
+            InMemoryLanguagePreferenceStore(AppLanguage.de),
+          ),
+          // Eine `Exception`, damit Riverpod wie am Gerät wiederholt.
+          allFactsProvider.overrideWith(
+            (ref) async => online
+                ? <Fact>[factWith(id: 1, city: 'München')]
+                : throw const FactBackendUnreachable(code: 'offline'),
+          ),
+        ],
+        child: MaterialApp(
+          theme: FactTheme.light(),
+          home: const Scaffold(body: CollectionPage()),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 1));
+
+    expect(find.byKey(CollectionPage.loadingKey), findsNothing);
+    expect(
+      find.text(AppStrings.of(AppLanguage.de).text('library.loadFailed')),
+      findsOneWidget,
+    );
+
+    online = true;
+    await tester.tap(find.byKey(CollectionPage.retryKey));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(LibraryBookSpine), findsOneWidget);
+    expect(find.byKey(CollectionPage.retryKey), findsNothing);
+  });
+
+  testWidgets('ein Fehlschlag zeigt das leere Regal', (tester) async {
     // Parität: scheitert in der PWA das Laden, bleibt `window.FACTS` leer
     // (`app.jsx:227`) und das Regal zeigt Leerplätze.
     //

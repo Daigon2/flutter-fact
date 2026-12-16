@@ -82,43 +82,56 @@ final FutureProvider<List<Fact>> allFactsProvider = FutureProvider<List<Fact>>((
   return batch.facts;
 });
 
+/// Ein einzelner Fakt frisch vom Server, bei jedem Öffnen einmal.
+///
+/// Die Akte liest [factByIdProvider]. Wer noch einmal laden will, wirft
+/// **diesen** Provider weg.
+///
+/// Ohne stille Wiederholung: Riverpod versuchte es sonst zehnmal und meldete
+/// dabei die ganze Zeit „lädt“ (E-141). Die Akte zeigt den Fehler und einen
+/// Knopf.
+// Der Typ `FutureProviderFamily` liegt in `flutter_riverpod/misc.dart`, ein
+// zweiter Import nur für die Annotation lohnt nicht.
+// ignore: strict_top_level_inference
+final fetchedFactProvider = FutureProvider.autoDispose.family<Fact?, FactId>((
+  Ref ref,
+  FactId id,
+) async {
+  // Vor dem `await` gelesen: danach ist `ref.watch` nicht mehr dasselbe.
+  final FactRepository repository = ref.watch(factRepositoryProvider);
+  final FactBatch batch = await repository.fetchFactById(id);
+  return batch.singleOrNull;
+}, retry: (int retryCount, Object error) => null);
+
 /// Ein einzelner Fakt, für die Akte-Ansicht.
+///
+/// Was in [allFactsProvider] schon da ist, steht sofort da, auch ohne Netz.
+/// Daneben fragt [fetchedFactProvider] den Server, und seine Fassung löst die
+/// alte ab. Scheitert das oder kennt er den Fakt nicht mehr, bleibt stehen,
+/// was die App hat: niemandem wird beim Lesen die Seite weggenommen.
 ///
 /// `null` heißt **nicht gefunden oder nicht sichtbar** und ist kein Fehlschlag:
 /// die RLS-Policy „read facts" verbirgt unveröffentlichte Fakten
 /// erwartungsgemäß, siehe [FactRepository.fetchFactById]. Ein
-/// Infrastrukturfehlschlag kommt dagegen als `AsyncError` heraus, weil
-/// `fetchFactById` dann eine `FactFailure` wirft.
+/// Infrastrukturfehlschlag kommt als `AsyncError` heraus, aber nur, wenn die
+/// App den Fakt nicht hat.
 ///
-/// ## Warum `FactId` und nicht `int`
-///
-/// Weil der Parameter einer Familie der Schlüssel des Caches ist. Ein nacktes
-/// `int` träfe hier auf `zone`, `bewertungen` und `quality_score`, und
-/// vertauschte Zahlen sähen im Aufruf gleich aus. `FactId` hat Wertgleichheit
-/// (`fact_id.dart:20`), taugt also als Schlüssel.
-///
-/// ## Riverpod wiederholt einen Fehlschlag von selbst
-///
-/// Zehnmal über rund 38 Sekunden, und ausgenommen sind nur `Error` und
-/// `ProviderException`. `FactFailure implements Exception` und wird deshalb
-/// wiederholt, genau wie bei `factOverlayProvider`. Für Tests heißt das: **wer
-/// diesen Provider werfen lässt, statt ihn zu überschreiben, hinterlässt einen
-/// Zeitgeber, der den Widget-Baum überlebt** („A Timer is still pending").
-///
-/// ## Warum der Typ hier nicht ausgeschrieben steht
-///
-/// `FutureProviderFamily` liegt in `package:flutter_riverpod/misc.dart` und
-/// nicht in der Hauptbibliothek. Ein zweiter Import nur für eine Annotation
-/// wäre der teurere Weg, und die Inferenz liefert exakt denselben Typ.
+/// Der Schlüssel ist [FactId] und kein `int`: vertauschte Zahlen sähen im
+/// Aufruf sonst gleich aus.
 // ignore: strict_top_level_inference
-final factByIdProvider = FutureProvider.family<Fact?, FactId>((
+final factByIdProvider = FutureProvider.autoDispose.family<Fact?, FactId>((
   Ref ref,
   FactId id,
-) async {
-  // Vor dem `await` gelesen, aus demselben Grund wie in
-  // `fact_overlay_providers.dart`: nach einer Unterbrechung ist ein
-  // `ref.watch` nicht mehr dasselbe wie davor.
-  final FactRepository repository = ref.watch(factRepositoryProvider);
-  final FactBatch batch = await repository.fetchFactById(id);
-  return batch.singleOrNull;
-});
+) {
+  final Fact? fetched = ref.watch(
+    fetchedFactProvider(id).select((AsyncValue<Fact?> state) => state.value),
+  );
+  final Fact? held = ref.watch(
+    allFactsProvider.select(
+      (AsyncValue<List<Fact>> facts) =>
+          facts.value?.where((Fact fact) => fact.id == id).firstOrNull,
+    ),
+  );
+  // Synchron, damit die Akte ohne ein Bild Ladekreis aufgeht.
+  return fetched ?? held ?? ref.watch(fetchedFactProvider(id).future);
+}, retry: (int retryCount, Object error) => null);
