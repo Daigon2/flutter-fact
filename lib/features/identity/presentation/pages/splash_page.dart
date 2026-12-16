@@ -6,6 +6,7 @@ import 'package:fact_app/app/localization/localization_providers.dart';
 import 'package:fact_app/app/routing/app_routes.dart';
 import 'package:fact_app/core/async/detached_work.dart';
 import 'package:fact_app/core/widgets/primary_button.dart';
+import 'package:fact_app/features/facts/application/fact_catalog_stats.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/first_launch_providers.dart';
 import 'package:fact_app/features/identity/presentation/widgets/fact_wordmark.dart';
 import 'package:fact_app/features/identity/presentation/widgets/splash_backdrop.dart';
@@ -23,12 +24,16 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// ## Das ist kein Ladebildschirm
 ///
 /// Es gibt hier keinen Timer, keine Mindestanzeigedauer und keinen
-/// Ladeindikator. Der zeitgesteuerte Boot-Splash der PWA
-/// (`index.html:222-245`, mit `MIN_MS = 1200` und `TIMEOUT_MS = 15000`) wurde am
-/// 06.06.2026 in Commit `83be52f` absichtlich entfernt: das Skript beginnt mit
-/// `if (!splash) return` und ist seitdem toter Code. Was "SplashScreen" heißt,
-/// ist ein interaktiver Startbildschirm, der stehen bleibt, bis der Nutzer
-/// tippt, und drei gleichrangige Ausgänge hat.
+/// Ladeindikator. Was "SplashScreen" heißt, ist ein interaktiver
+/// Startbildschirm, der stehen bleibt, bis der Nutzer tippt, und drei
+/// gleichrangige Ausgänge hat.
+///
+/// Den zeitgesteuerten Lade-Splash der PWA (`index.html:229-300`, Kachel mit
+/// „!“ auf `#15171A`, `MIN_MS = 1200`) gibt es seit P34 wieder, aber nicht
+/// hier: er liegt als `LaunchVeil` in `lib/app/launch/` über jedem ersten
+/// Bildschirm. Zwischen dem 06.06.2026 (`83be52f`) und dem 17.10.2026
+/// (`f1265cf`) war er in der Quelle toter Code; `16170b2` und `316af1c` haben
+/// ihn zurückgebracht und vom Blinken befreit.
 ///
 /// Dazu kommt der Kopfhörer-Knopf, der keinen Ausgang bildet, sondern einen
 /// Dialog öffnet. Warum dieser Bildschirm seine Wirkung nicht selbst kennt,
@@ -271,6 +276,10 @@ class _SplashPageState extends ConsumerState<SplashPage>
   Widget build(BuildContext context) {
     final strings = ref.watch(appStringsProvider);
     final language = ref.watch(appLanguageProvider);
+    // P34: die Zahlen aus den geladenen Fakten. `value` und nicht `when`:
+    // Laden und Fehlschlag sehen hier gleich aus, der Streifen fehlt dann,
+    // und ein Neuladen behält die vorigen Zahlen stehen.
+    final FactCatalogStats? stats = ref.watch(factCatalogStatsProvider).value;
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       // Dunkler Untergrund verlangt helle Symbole. `chrome.jsx:130` rechnet den
@@ -291,7 +300,7 @@ class _SplashPageState extends ConsumerState<SplashPage>
               children: <Widget>[
                 const SplashBackdrop(),
                 const SplashPinField(),
-                _content(strings, language),
+                _content(strings, language, stats),
               ],
             ),
           ),
@@ -300,7 +309,11 @@ class _SplashPageState extends ConsumerState<SplashPage>
     );
   }
 
-  Widget _content(AppStrings strings, AppLanguage language) {
+  Widget _content(
+    AppStrings strings,
+    AppLanguage language,
+    FactCatalogStats? stats,
+  ) {
     return LayoutBuilder(
       builder: (context, constraints) => SingleChildScrollView(
         child: ConstrainedBox(
@@ -315,8 +328,12 @@ class _SplashPageState extends ConsumerState<SplashPage>
                   const FactWordmark(),
                   const SizedBox(height: 22),
                   const SplashQuote(),
-                  const SizedBox(height: 32),
-                  SplashStatsStrip(strings: strings),
+                  // Ohne Zahlen fehlt der Streifen samt Abstand, wie
+                  // `stats.facts > 0 && (…)` in der Quelle.
+                  if (SplashStatsStrip.isShown(stats)) ...<Widget>[
+                    const SizedBox(height: 32),
+                    SplashStatsStrip(strings: strings, stats: stats),
+                  ],
                   // `<div style={{ flex: 1 }}/>`.
                   const Spacer(),
                   SplashLanguageRow(

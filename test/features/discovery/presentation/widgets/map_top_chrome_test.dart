@@ -741,7 +741,7 @@ void main() {
 
       final disc = tester.getRect(
         find
-            .ancestor(of: find.text('F'), matching: find.byType(Container))
+            .ancestor(of: find.text('!'), matching: find.byType(Container))
             .first,
       );
       expect(disc.size, const Size(MapCoinPill.discSize, MapCoinPill.discSize));

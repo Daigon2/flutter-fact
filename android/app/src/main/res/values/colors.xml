@@ -3,29 +3,32 @@
     <!--
       Der Hintergrund des nativen Startbildschirms, also dessen, was Android
       zeigt, bevor der erste Flutter-Frame steht. Android-Farben sind ARGB,
-      deshalb steht die volle Deckkraft vorn: #FF + 0F0D0A.
+      deshalb steht die volle Deckkraft vorn: #FF + 15171A.
 
-      Warum genau diese Farbe: `SplashPage.surface` in
-      lib/features/identity/presentation/pages/splash_page.dart setzt sie als
-      `backgroundColor` des Scaffolds, und der Startbildschirm ist der erste
-      Flutter-Bildschirm überhaupt. Sie stammt aus 02_Frontend/app/index.html
-      Zeile 103, dem `body`-Hintergrund der PWA auf Mobil (`@media (max-width:
-      500px)`). Damit ist der Übergang nahtlos: gleiche Farbe vor und nach dem
-      ersten Frame, kein Blitzen.
+      Seit P34 (16.12.2026) ist das die Farbe des Lade-Splashs der PWA:
+      02_Frontend/app/index.html Zeile 8 (`html { background: #15171A }`,
+      der allererste Frame), Zeile 174 (`#splash`) und die iPhone-Startbilder
+      aus `make_brand_images.py` (`BG`). Der erste Flutter-Frame zeichnet sie
+      ebenfalls: `LaunchVeil.background` in lib/app/launch/launch_veil.dart
+      liegt über dem ersten Bildschirm und blendet sich erst danach aus.
+      Gleiche Farbe und gleiche Marke vor und nach dem ersten Frame, also kein
+      Blitzen.
 
-      In der Quelle kursieren vier verschiedene "Marken-Dunkel", drei davon
-      wären hier falsch:
+      Vorher stand hier #0F0D0A, der `body` der PWA auf Mobil, weil damals
+      `SplashPage` der erste Flutter-Frame war. Den Lade-Splash der PWA gab es
+      zu der Zeit nicht (er war seit `83be52f` toter Code); `f1265cf` und
+      `16170b2` haben ihn zurückgebracht.
 
-        #15171A   manifest.json und <meta name="theme-color">
+      In der Quelle kursieren vier verschiedene "Marken-Dunkel":
+
+        #15171A   Lade-Splash, `html`, theme-color      <- dieser hier
         #1A1714   `body` auf Desktop
-        #0f0d0a   `body` auf Mobil                     <- dieser hier
-        #13100E   `tok.bg` des dunklen Themes, und `fact_bg` im alten
-                  Flutter-Port
+        #0f0d0a   `body` auf Mobil, `SplashPage.surface`
+        #13100E   `tok.bg` des dunklen Themes
 
-      Gewählt ist der Mobil-Wert, weil diese App auf einem Telefon läuft und
-      weil es die Farbe ist, die der erste Flutter-Frame tatsächlich zeichnet.
-      `tok.bg` ist auf dem Startbildschirm gar nicht zu sehen: darüber liegt
-      der vierschichtige Verlauf mit `position: absolute; inset: 0`.
+      Wer diese Farbe ändert, ändert sie auch in `LaunchVeil.background` und im
+      iOS-Startbildschirm (ios/Runner/Base.lproj/LaunchScreen.storyboard).
+      Ein Test liest diese Datei und vergleicht.
     -->
-    <color name="fact_splash_background">#FF0F0D0A</color>
+    <color name="fact_splash_background">#FF15171A</color>
 </resources>

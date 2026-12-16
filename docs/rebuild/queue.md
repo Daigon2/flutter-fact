@@ -225,8 +225,16 @@ Stand in `lib/`, bevor es baut.
   Vier Schritte mit Spotlight, erst nach dem
   Sky-Fall, nur für Neulinge; Schritt 3 nach J6. Schritt 11. PWA:
   `f1265cf`, `7ec853f`, `35d734b`, `178702c`.
-- [ ] **P34 Startbildschirm und App-Icon** mit „!“ statt F-Pin, Splash ohne
+- [x] **P34 Startbildschirm und App-Icon** (erledigt 16.12.2026,
+  Spezifikation `docs/rebuild/p34-splash.md`; Symbole beider Plattformen aus
+  dem Vektor der PWA, Startbild `#15171A` mit Kachel auf Android und iOS,
+  `LaunchVeil` als erster Flutter-Frame ohne Einblenden, Zahlen aus
+  `allFactsProvider`, Münze mit „!“, Frage J11; am Gerät offen: Größe der
+  Kachel im System-Startbild ab Android 12). Mit „!“ statt F-Pin, Splash ohne
   Blinken, Zahlen aus den Daten. Schritte 3, 7.
+- [ ] **P34b Startbildschirm-Aufbau wie im Oktober:** Satz `splash.pitch`,
+  Gast-Hinweis, Reihenfolge der Knöpfe (Einzelheiten in
+  `docs/rebuild/p34-splash.md`).
 - [ ] **P35 Münz- und Level-Blase.** Münzen antippen: Blase mit „Zum
   Kiosk“ (Knopf erst mit dem Kiosk, J3); Level antippen: „Noch N
   Geschichten bis …“ und „Alle Level ansehen“ (Level-Pfad als Anzeige,

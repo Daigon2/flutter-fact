@@ -156,6 +156,24 @@ Rundgang gibt.
 **Gebaut:** Spielen-Tab mit dem alten Text, Schritt 4 wie in der PWA.
 Einzelheiten in `docs/rebuild/p33-tutorial.md`.
 
+### J11 Startbild: nur die Kachel, und das „!“ in PWA-Größe?
+**Lage:** Das Startbild der App zeigt jetzt auf Android und iOS die orange
+Kachel mit „!“ auf dunklem Grund. Die PWA zeigt darunter noch den Schriftzug
+„FACT“. Android ab Version 12 erlaubt im Startbild nur ein Symbol in einem
+Kreis, und alle Startwege müssen gleich aussehen, sonst springt das Logo beim
+Übergang in die App. Zweitens: am 28.08.2026 hast du für das Android-Symbol
+ein größeres „!“ freigegeben (0,72 der Kachel). Die PWA vom 23.10.2026 zeigt
+es kleiner (0,5), und nach E9 ist sie der Zielstand.
+**Empfehlung:** Nur die Kachel im Startbild, das „!“ in PWA-Größe auf allen
+Symbolen. Der Schriftzug steht ohnehin gleich danach auf dem
+Startbildschirm.
+**Alternative:** Kachel und Schriftzug, auf allen Startwegen verkleinert, damit
+sie in den Kreis von Android 12 passen; oder das größere „!“ zurück, dann für
+App-Symbol und Startbild gemeinsam.
+**Gebaut:** nur die Kachel, „!“ in PWA-Größe. Ein Wechsel ist eine Zeile in
+`tool/generate_launcher_icon.py` und ein Neulauf. Einzelheiten in
+`docs/rebuild/p34-splash.md`.
+
 ## Beantwortet
 
 - 15.12.2026, Janek: Runde 1 und 2 nach Empfehlung, siehe

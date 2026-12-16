@@ -2,35 +2,62 @@ import 'dart:ui' as ui;
 
 import 'package:fact_app/app/localization/app_strings.dart';
 import 'package:fact_app/app/theme/fact_typography.dart';
+import 'package:fact_app/features/facts/application/fact_catalog_stats.dart';
 import 'package:flutter/widgets.dart';
 
-/// Der Kennzahlen-Streifen des Startbildschirms, `screen-auth.jsx:315-327`.
+/// Der Kennzahlen-Streifen des Startbildschirms, `screen-auth.jsx:416-432`.
 ///
-/// Die beiden Zahlen sind in der Quelle **hartcodiert** und werden hier
-/// hartcodiert übernommen. Sie kommen nicht aus der Datenbank: `950+` ist eine
-/// gerundete Angabe, `4` die Zahl der freigeschalteten Städte. Sobald echte
-/// Zahlen erwünscht sind, ist das eine Produktentscheidung samt Abfrage und
-/// Ladezustand, nicht eine stille Änderung an diesem Widget.
+/// ## Die Zahlen kommen aus den Daten (P34)
 ///
-/// Die Beschriftungen kommen aus `splash.statsFacts` und `splash.statsCities`
-/// und werden per `text-transform: uppercase` großgeschrieben. Wie beim
-/// Untertitel der Wortmarke steht die Umwandlung im Code, damit die
+/// Bis P34 standen hier `950+` und `4`, hart wie in der PWA vor `f1265cf`.
+/// Seitdem rechnet die Quelle beide aus den geladenen Fakten
+/// (`authComputeStats`, `screen-auth.jsx:321-342`), und dieser Streifen zeigt
+/// [FactCatalogStats] aus `features/facts`. Drei Regeln der Quelle:
+///
+/// - **Fakten werden auf Zehner abgerundet** und tragen dann ein Plus:
+///   957 wird `950+`, 10 wird `10+`, darunter steht die Zahl selbst
+///   ([factsLabel]).
+/// - **Ohne Fakten gibt es keinen Streifen** (`stats.facts > 0 && …`). Das
+///   gilt auch, solange die Fakten laden oder ihr Abruf scheitert: eine
+///   falsche Null wäre schlechter als keine Zahl. [isShown] sagt das dem
+///   Bildschirm, damit auch der Abstand darüber entfällt.
+/// - **Ohne Stadt keine Städte-Zelle**, und die Beschriftung folgt der Zahl:
+///   „1 Stadt“, „2 Städte“ (`tn('splash.citiesWord', n)`).
+///
+/// Die Beschriftungen werden per `text-transform: uppercase` großgeschrieben.
+/// Wie beim Untertitel der Wortmarke steht die Umwandlung im Code, damit die
 /// Sprachdateien den Text so tragen wie die PWA.
 class SplashStatsStrip extends StatelessWidget {
-  /// Erzeugt den Streifen. [strings] liefert die beiden Beschriftungen.
-  const SplashStatsStrip({required this.strings, super.key});
-
-  /// Anzahl der Fakten, `val: '950+'`.
-  static const String factsValue = '950+';
-
-  /// Anzahl der Städte, `val: '4'`.
-  static const String citiesValue = '4';
+  /// Erzeugt den Streifen. [strings] liefert die Beschriftungen, [stats] die
+  /// Zahlen; `null` heißt, sie stehen noch nicht fest.
+  const SplashStatsStrip({
+    required this.strings,
+    required this.stats,
+    super.key,
+  });
 
   /// Texte der aktiven Sprache.
   final AppStrings strings;
 
+  /// Die Zahlen, oder `null` solange sie laden oder fehlen.
+  final FactCatalogStats? stats;
+
+  /// Ob der Streifen etwas zu zeigen hat.
+  static bool isShown(FactCatalogStats? stats) =>
+      stats != null && stats.factCount > 0;
+
+  /// Die Fakten-Zahl, wie die Quelle sie schreibt:
+  /// `n >= 10 ? (Math.floor(n / 10) * 10) + '+' : String(n)`.
+  static String factsLabel(int count) =>
+      count >= 10 ? '${count ~/ 10 * 10}+' : '$count';
+
   @override
   Widget build(BuildContext context) {
+    final FactCatalogStats? current = stats;
+    if (current == null || !isShown(current)) {
+      return const SizedBox.shrink();
+    }
+    final int cities = current.cityCount;
     return ClipRRect(
       borderRadius: const BorderRadius.all(Radius.circular(18)),
       child: BackdropFilter(
@@ -62,12 +89,28 @@ class SplashStatsStrip extends StatelessWidget {
               // zwischen Zelle und Trenner.
               spacing: 8,
               children: <Widget>[
-                _cell(factsValue, strings.text('splash.statsFacts')),
-                const SizedBox(
-                  width: 1,
-                  child: ColoredBox(color: Color.fromRGBO(255, 255, 255, 0.1)),
+                _cell(
+                  factsLabel(current.factCount),
+                  strings.text('splash.statsFacts'),
                 ),
-                _cell(citiesValue, strings.text('splash.statsCities')),
+                if (cities > 0) ...<Widget>[
+                  const SizedBox(
+                    width: 1,
+                    child: ColoredBox(
+                      color: Color.fromRGBO(255, 255, 255, 0.1),
+                    ),
+                  ),
+                  _cell(
+                    '$cities',
+                    // `window.tn` der Quelle: `.one` bei genau 1, sonst
+                    // `.other` (`translations.jsx:2871-2876`).
+                    strings.text(
+                      cities == 1
+                          ? 'splash.citiesWord.one'
+                          : 'splash.citiesWord.other',
+                    ),
+                  ),
+                ],
               ],
             ),
           ),

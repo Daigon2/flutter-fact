@@ -368,9 +368,10 @@ class ProfileRoute extends GoRouteData with $ProfileRoute {
 
 /// Der Startbildschirm, `/splash`.
 ///
-/// Kein Ladebildschirm: der zeitgesteuerte Boot-Splash der PWA
-/// (`index.html:222-245`) ist seit Commit `83be52f` toter Code. Diese Route
-/// zeigt `SplashScreen` aus `screen-auth.jsx:265-422` und wartet auf einen Tipp.
+/// Kein Ladebildschirm: diese Route zeigt `SplashScreen` aus
+/// `screen-auth.jsx` und wartet auf einen Tipp. Den zeitgesteuerten
+/// Lade-Splash der PWA (`index.html:229-300`) trägt seit P34 `LaunchVeil` in
+/// `lib/app/launch/`, über jedem ersten Bildschirm und nicht als Route.
 ///
 /// ## Hier hängen zwei Features zusammen, und nur hier dürfen sie das
 ///
