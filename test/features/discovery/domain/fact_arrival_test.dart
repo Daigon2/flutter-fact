@@ -76,20 +76,6 @@ void main() {
       );
     });
 
-    test('ein Vorgemerkter springt auch nach Weggehen nicht wieder auf', () {
-      // Die Quelle leert `autoOpenedRef` nie (`sm:2152`). Gebaut wie die
-      // PWA, offen als J9.
-      FactArrivals arrivals = armed().scan(<FactArrivalCandidate>[
-        at('7', 3),
-      ]).arrivals;
-      arrivals = arrivals.scan(<FactArrivalCandidate>[at('7', 500)]).arrivals;
-
-      expect(
-        arrivals.scan(<FactArrivalCandidate>[at('7', 3)]).arrivedFactId,
-        isNull,
-      );
-    });
-
     test('der Nächste gewinnt, bei Gleichstand der frühere', () {
       expect(
         armed().scan(<FactArrivalCandidate>[
@@ -116,6 +102,115 @@ void main() {
       before.scan(<FactArrivalCandidate>[at('1', 1)]);
 
       expect(before.hasHandled('1'), isFalse);
+    });
+  });
+
+  group('Wiederkommen ist wieder ein Ankommen (J9)', () {
+    // Abweichung von der PWA: die leert `autoOpenedRef` nie (`sm:2152`).
+
+    /// Ein Gedächtnis, in dem Fakt 7 vorgemerkt ist.
+    FactArrivals marked() =>
+        armed().scan(<FactArrivalCandidate>[at('7', 3)]).arrivals;
+
+    test('wer den Radius mit 10 m Abstand verlässt und wiederkommt, kommt '
+        'an', () {
+      final FactArrivals away = marked().scan(<FactArrivalCandidate>[
+        at('7', 500),
+      ]).arrivals;
+
+      expect(away.hasHandled('7'), isFalse);
+      expect(away.scan(<FactArrivalCandidate>[at('7', 3)]).arrivedFactId, '7');
+    });
+
+    test('die Grenze liegt bei 28 m, genau darauf zählt noch als nah', () {
+      expect(factArrivalReleaseMarginInMeters, 10);
+      expect(factArrivalReleasesAt(28), isFalse);
+      expect(factArrivalReleasesAt(28 + 4e-15), isTrue);
+      expect(
+        marked()
+            .scan(<FactArrivalCandidate>[at('7', 28)])
+            .arrivals
+            .hasHandled('7'),
+        isTrue,
+      );
+      expect(
+        marked()
+            .scan(<FactArrivalCandidate>[at('7', 28.1)])
+            .arrivals
+            .hasHandled('7'),
+        isFalse,
+      );
+    });
+
+    test('GPS-Zittern am Rand löst nichts aus', () {
+      FactArrivals arrivals = marked();
+      for (final double meters in <double>[17, 19, 16, 24, 18, 27.9, 5, 28]) {
+        final FactArrivalStep step = arrivals.scan(<FactArrivalCandidate>[
+          at('7', meters),
+        ]);
+        expect(step.arrivedFactId, isNull, reason: '$meters m');
+        arrivals = step.arrivals;
+      }
+      expect(arrivals.hasHandled('7'), isTrue);
+    });
+
+    test('auch was beim Start vorgemerkt wurde, wird frei', () {
+      FactArrivals arrivals = const FactArrivals.unarmed().scan(
+        <FactArrivalCandidate>[at('7', 5)],
+      ).arrivals;
+      arrivals = arrivals.scan(<FactArrivalCandidate>[at('7', 40)]).arrivals;
+
+      expect(
+        arrivals.scan(<FactArrivalCandidate>[at('7', 5)]).arrivedFactId,
+        '7',
+      );
+    });
+
+    test('frei wird nur, wovon man sich entfernt hat', () {
+      // Man geht vom nahen Fakt zum Nachbarn: 7 ist jetzt weit weg, 8 nicht.
+      final FactArrivals both = armed().scan(<FactArrivalCandidate>[
+        at('7', 3),
+        at('8', 12),
+      ]).arrivals;
+      final FactArrivalStep step = both.scan(<FactArrivalCandidate>[
+        at('7', 30),
+        at('8', 2),
+      ]);
+
+      expect(step.arrivedFactId, isNull);
+      expect(step.arrivals.hasHandled('7'), isFalse);
+      expect(step.arrivals.hasHandled('8'), isTrue);
+    });
+
+    test('was gerade nicht unter den Kandidaten ist, bleibt vorgemerkt', () {
+      // Ohne Entfernung weiß niemand, ob man weg war.
+      expect(
+        marked().scan(const <FactArrivalCandidate>[]).arrivals.hasHandled('7'),
+        isTrue,
+      );
+    });
+
+    test('release allein gibt frei, ohne zu sammeln oder scharfzuschalten', () {
+      final FactArrivals released = marked().release(<FactArrivalCandidate>[
+        at('7', 40),
+        at('8', 1),
+      ]);
+
+      expect(released.hasHandled('7'), isFalse);
+      expect(released.hasHandled('8'), isFalse);
+      expect(
+        const FactArrivals.unarmed().release(<FactArrivalCandidate>[
+          at('7', 40),
+        ]).armed,
+        isFalse,
+      );
+    });
+
+    test('das alte Gedächtnis ändert sich dabei nicht', () {
+      final FactArrivals before = marked();
+      before.scan(<FactArrivalCandidate>[at('7', 40)]);
+
+      expect(before.hasHandled('7'), isTrue);
     });
   });
 

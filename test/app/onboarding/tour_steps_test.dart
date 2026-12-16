@@ -11,7 +11,7 @@ void main() {
   test('vier Schritte in der Reihenfolge der Quelle, Schritt 3 nach J6', () {
     expect(
       TourSteps.forSwitcher(switcherVisible: false).map((s) => s.id),
-      <String>['you', 'balloon', 'play', 'more'],
+      <String>['you', 'balloon', 'play', 'journal'],
     );
     expect(
       TourSteps.forSwitcher(switcherVisible: true).map((s) => s.id),
@@ -33,10 +33,8 @@ void main() {
     expect(TourSteps.balloon.anchors, <AnchorId>[DiscoveryAnchors.balloon]);
     expect(TourSteps.route.anchors, <AnchorId>[DiscoveryAnchors.modeTour]);
     expect(TourSteps.play.anchors, <AnchorId>[ShellTab.challenges.anchorId]);
-    expect(TourSteps.more.anchors, <AnchorId>[
-      ShellTab.collection.anchorId,
-      ShellTab.challenges.anchorId,
-    ]);
+    // J10: Schritt 4 zeigt nur noch auf das Reisebuch, Spielen hat Schritt 3.
+    expect(TourSteps.journal.anchors, <AnchorId>[ShellTab.collection.anchorId]);
   });
 
   test('Form und Rand wie `tourSpotFromRect`-Aufrufe der Quelle', () {
@@ -47,6 +45,7 @@ void main() {
     for (final step in <TourStep>[
       TourSteps.route,
       TourSteps.play,
+      TourSteps.journal,
       TourSteps.more,
     ]) {
       expect(step.shape, TourSpotShape.pill, reason: step.id);
@@ -60,6 +59,8 @@ void main() {
     expect(TourSteps.route.titleKey, 'tour.v3.route.title');
     expect(TourSteps.play.titleKey, 'tour.step7.title');
     expect(TourSteps.play.bodyKey, 'tour.step7.body');
+    expect(TourSteps.journal.titleKey, 'tab.facts');
+    expect(TourSteps.journal.bodyKey, 'tour.journal.body');
     expect(TourSteps.more.bodyKey, 'tour.v3.more.body');
   });
 
@@ -67,6 +68,7 @@ void main() {
     expect(TourSteps.you.optionalAnchors, isTrue);
     expect(TourSteps.balloon.optionalAnchors, isTrue);
     expect(TourSteps.play.optionalAnchors, isFalse);
+    expect(TourSteps.journal.optionalAnchors, isFalse);
     expect(TourSteps.more.optionalAnchors, isFalse);
   });
 

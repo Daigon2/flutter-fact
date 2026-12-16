@@ -39,7 +39,7 @@ values (current_setting('t.a')::uuid, 'editor', current_setting('t.b')::uuid),
 insert into app.cosmetic_slots (id, label, public_safe, status) values ('p14_slot', 'Platz', true, 'active');
 insert into app.cosmetic_items (key, slot_id, label, public_safe, status) values ('p14_item', 'p14_slot', 'Hut', true, 'active');
 insert into app.medal_definitions (key, title, public_safe, status) values ('p14_medal', 'Medaille', true, 'active');
-select private.configure_puzzle_reward_rule(10, 5, 5, 1, 'P14-Test', gen_random_uuid());
+select private.configure_puzzle_reward_rule(10, 5, 5, 2, 'P14-Test', gen_random_uuid());
 select private.configure_puzzle_hint_prices(array[0,3]::bigint[], 1, 'P15-Test');
 
 -- Ein Rätsel mit der Lösung „blau“ am ersten Fakt, mit zwei Hinweisen.

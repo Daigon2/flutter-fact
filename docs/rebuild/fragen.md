@@ -19,10 +19,11 @@ Migrationen. Der Merge hat sie also nicht ausgespielt. Ob die Integration aus
 ist, an einem anderen Projekt hängt oder gescheitert ist, sieht man nur im
 Dashboard.
 **Damit offen:** Wer spielt die wartenden Migrationen live ein, und auf welchem
-Weg? Stand 16.12.2026 nachmittags sind es sechs: `20261216090000_fact_text_hook`,
+Weg? Stand 16.12.2026 nachmittags sind es sieben: `20261216090000_fact_text_hook`,
 `20261216100000_public_cities`, `20261216110000_puzzle_answers` (vorher D9),
-`20261216120000_delete_account` (vorher D10), `20261216130000_puzzle_hints` und
-`20261216140000_base_languages` (vorher D11). Ohne sie läuft die App, zeigt aber
+`20261216120000_delete_account` (vorher D10), `20261216130000_puzzle_hints`,
+`20261216140000_base_languages` (vorher D11) und `20261216150000_puzzle_reward`
+(10 Münzen je gelöstem Rätsel, J24). Ohne sie läuft die App, zeigt aber
 keine Hooks, statt der Stadt „Unterwegs“, und „Konto löschen“ meldet, dass das
 Konto noch besteht.
 
@@ -197,7 +198,40 @@ soll die Redaktion das Englische dazuschreiben?
 Redaktionsfunktionen, bevor echte Inhalte kommen. Einzelheiten in
 `docs/rebuild/p15-hinweise.md` und `docs/rebuild/p16-englisch.md`.
 
+### D12 Teststadt: Wächter für die Dauer eines Skripts abschalten?
+**Lage, so gebaut, aber nirgends live gelaufen:** Janek will eine Teststadt in der
+echten Datenbank, die sich restlos entfernen lässt (E4). Deine Wächter verbieten das
+Löschen von Veröffentlichtem, Rätseln und Journalen, zu Recht.
+`supabase/teststadt/entfernen.sql` sperrt deshalb die beteiligten Tabellen gegen
+Schreiben, schaltet zwanzig benannte Trigger aus, löscht nur, was an der Teststadt
+hängt, und schaltet sie wieder ein, alles in einer Transaktion. Fremdschlüssel
+bleiben an. Es gibt keine neue Rolle und keine Migration.
+**Frage 1:** Einverstanden? Gehören die Tabellen auf dem echten Projekt `postgres`?
+**Frage 2:** Sollen wir `supabase/teststadt/pruefen.sh` gegen die Wegwerf-Datenbank
+der CI laufen lassen? Heute läuft es nur von Hand, eine spätere Schema-Änderung
+fiele also erst beim nächsten Lauf auf.
+**Frage 3:** Wer spielt sie ein, du oder Janek im SQL-Editor? Und gibt es vor dem
+Entfernen ein Backup?
+**Empfehlung:** so übernehmen, bei 2 ja. Wege im Vergleich, Münz-Regel und
+Messungen in `docs/rebuild/p45-teststadt.md`.
+
 ## An Janek
+
+### J33 Wo willst du die Teststadt ausprobieren?
+**Lage:** Die Teststadt liegt in Göttingen. Von den Testdaten gibt es nur dort
+Geschichten auf Deutsch und Englisch, aus München keine einzige. Sammeln kann man erst ab 50 Metern. Wer nicht in Göttingen
+ist, sieht sie auf der Karte, kann dort aber nichts sammeln.
+**Möglichkeiten:**
+1. Im Emulator mit gesetztem Standort testen (P46), und am echten Handy nur Karte,
+   Texte und Profil.
+2. Dieselben Geschichten an Orte in deiner Nähe legen. Du kannst dann richtig laufen
+   und sammeln, die Texte passen aber nicht zum Ort, und Rätsel wie „Lies die Tafel“
+   sind dort nicht lösbar.
+3. Nach Göttingen fahren.
+
+**Empfehlung:** 2, wenn du am echten Handy testen willst, denn Ankommen, Kompass und
+Vibration zeigt kein Emulator. Schick mir dann zehn Punkte auf der Karte, zu denen
+du gern läufst. **Bis dahin gebaut:** Göttingen.
 
 ### J20 Woher kommen die Bilder der Stadt-Intros?
 **Lage:** Die 16 Bilder liegen bei Wikimedia und werden, wie in der PWA, bei
@@ -254,6 +288,8 @@ dass die Erzeugung von Anfang an beide Sprachen liefert.
 
 ## Beantwortet
 
+- 16.12.2026, J32 nach Empfehlung erledigt: Tutorial-Schritt 4 heißt auf Englisch
+  „Your Travel Book keeps every story you've collected.“, wie der Reiter.
 - 16.12.2026, Janek, J1 bis J29 ohne J20: „alles andere passt“, also überall die
   Empfehlung. Der Wortlaut steht unten unter „Nach Empfehlung entschieden“. Was
   dadurch noch zu bauen ist: P41, P44 und P47 in `docs/rebuild/queue.md`.
@@ -270,6 +306,11 @@ dass die Erzeugung von Anfang an beide Sprachen liefert.
 
 J1 bis J29 ohne J20. Es gilt jeweils die Empfehlung, „bis dahin gebaut“ ist
 überholt, wo es davon abweicht.
+
+**Abgleich mit dem Code am 16.12.2026 (P47):** J9, J10, J13, J18 und J24 sind jetzt
+gebaut. Noch offen, weil sie eigene Pakete sind: J3 und J4 (Kiosk und Level-Münzen,
+P44), J5 (Daily als Feed, P22), J7 (Fußweg über den Server, P41). Bis P44 nennt die
+Münz-Blase den Kiosk, so empfiehlt es J12. Alle übrigen stehen wie empfohlen im Code.
 
 ### J1 Sehen Gäste im Münzflug „+50 🪙“?
 **Lage:** Seit P08c bucht nur ein angemeldetes Konto Münzen auf dem Server

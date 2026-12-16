@@ -2512,7 +2512,9 @@ void main() {
     });
 
     testWidgets('keine Kette am selben Fleck: der Nachbar springt nicht '
-        'nach, auch nicht nach dem Blatt oder nach Weggehen', (tester) async {
+        'nach, auch nicht nach dem Blatt oder beim Zittern am Rand', (
+      tester,
+    ) async {
       final ProviderContainer container = newContainer(
         points: <MapOverlayPoint>[pointAt('5', 5), pointAt('15', 15)],
         facts: <Fact>[factWith(5, 'Nah'), factWith(15, 'Nachbar')],
@@ -2530,14 +2532,64 @@ void main() {
       await locateUser(tester);
       expect(collected, <String>['5']);
 
-      // Weggehen und wiederkommen hebt die Vormerkung nicht auf (J9).
-      await locateUser(tester, metersNorth: -300);
+      // Der Nachbar steht bei +15 m. Von -10 m aus sind es 25: außerhalb der
+      // 18, aber noch keine 10 m weg. Das ist GPS-Zittern und kein Weggehen.
+      await locateUser(tester, metersNorth: -10);
       await locateUser(tester);
       expect(collected, <String>['5']);
 
       // Antippen sammelt ihn weiterhin.
       await tap(tester, tapOn('15', 15));
       expect(collected, <String>['5', '15']);
+    });
+
+    testWidgets('wer weggeht und wiederkommt, kommt wieder an (J9)', (
+      tester,
+    ) async {
+      final ProviderContainer container = newContainer(
+        points: oneFact(),
+        facts: oneFactData(),
+      );
+      await pumpOverlay(tester, container: container);
+      await locateUser(tester);
+      expect(collected, isEmpty, reason: 'App-Start, nicht Ankunft');
+
+      await locateUser(tester, metersNorth: -300);
+      await locateUser(tester);
+
+      expect(collected, <String>['7']);
+    });
+
+    testWidgets('das Weggehen zählt auch, während nichts aufspringen darf', (
+      tester,
+    ) async {
+      // Wer mit dem Bus weiterfährt oder unterwegs ins Reisebuch schaut, war
+      // trotzdem weg.
+      final ProviderContainer container = newContainer(
+        points: oneFact(),
+        facts: oneFactData(),
+      );
+      await pumpOverlay(tester, container: container);
+      await locateUser(tester);
+      await locateUser(tester, metersNorth: -300, speed: 9);
+      await locateUser(tester);
+
+      expect(collected, <String>['7']);
+    });
+
+    testWidgets('ein zu ungenauer Fix ist kein Weggehen', (tester) async {
+      // Zwischen 30 und 35 m Genauigkeit: die Ortung kommt an, sagt aber
+      // nicht sicher, dass man den Fakt verlassen hat.
+      final ProviderContainer container = newContainer(
+        points: oneFact(),
+        facts: oneFactData(),
+      );
+      await pumpOverlay(tester, container: container);
+      await locateUser(tester);
+      await locateUser(tester, metersNorth: -40, accuracy: 33);
+      await locateUser(tester);
+
+      expect(collected, isEmpty);
     });
 
     testWidgets('nur wenn die Karte der sichtbare Reiter ist', (tester) async {

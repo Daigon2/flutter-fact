@@ -20,8 +20,10 @@ import 'package:fact_app/features/challenges/presentation/widgets/challenge_setu
 import 'package:fact_app/features/challenges/presentation/widgets/hunt_pause_view.dart';
 import 'package:fact_app/features/challenges/presentation/widgets/hunt_result_view.dart';
 import 'package:fact_app/features/challenges/presentation/widgets/hunt_start_point_view.dart';
+import 'package:fact_app/features/city/application/city_providers.dart';
 import 'package:fact_app/features/city/application/current_city_providers.dart';
 import 'package:fact_app/features/city/domain/entities/city.dart';
+import 'package:fact_app/features/city/domain/repositories/city_repository.dart';
 import 'package:fact_app/features/facts/application/fact_providers.dart';
 import 'package:fact_app/features/facts/domain/entities/fact.dart';
 import 'package:fact_app/features/facts/domain/entities/fact_puzzle.dart';
@@ -73,6 +75,8 @@ void main() {
     _OverviewCounter? overview,
     // Die Stadt, in der der Nutzer steht. `null` heißt: in keiner.
     City? city = _muenchen,
+    // Die freigeschalteten Städte. `null` heißt: kein Override.
+    Future<List<City>> Function()? cities,
     DevicePosition? position,
   }) async {
     tester.view
@@ -84,7 +88,10 @@ void main() {
 
     await tester.pumpWidget(
       ProviderScope(
+        // Ohne Wiederholung, sonst überlebt ihr Zeitgeber den Test.
+        retry: cities == null ? null : (_, _) => null,
         overrides: [
+          if (cities != null) citiesProvider.overrideWith((ref) => cities()),
           languagePreferenceStoreProvider.overrideWithValue(
             InMemoryLanguagePreferenceStore(language),
           ),
@@ -930,33 +937,87 @@ void main() {
       expect(find.text('1/3'), findsOneWidget);
     });
 
-    testWidgets('mit Ortung außerhalb jeder Stadt bittet niemand um sie', (
-      WidgetTester tester,
-    ) async {
+    group('mit Ortung außerhalb jeder Stadt (J18)', () {
       // Reykjavik. Die Quelle sagt auch hier „Standort wird gesucht …“, obwohl
       // er längst da ist.
-      await pump(
-        tester,
-        city: null,
-        facts: _munichFacts(),
-        position: DevicePosition(
-          latitude: 64.1466,
-          longitude: -21.9426,
-          accuracyInMeters: 8,
-          measuredAtUtc: DateTime.utc(2026, 12, 16),
-        ),
+      final DevicePosition reykjavik = DevicePosition(
+        latitude: 64.1466,
+        longitude: -21.9426,
+        accuracyInMeters: 8,
+        measuredAtUtc: DateTime.utc(2026, 12, 16),
       );
-      await goToPicker(tester);
 
-      expect(
-        find.text(stringsOf().text('hunt.spot.locatingTitle')),
-        findsNothing,
-      );
-      expect(
-        find.text(stringsOf().text('challenge.hotspot.empty')),
-        findsOneWidget,
-      );
-      expect(find.byKey(HuntStartPointView.startKey), findsNothing);
+      for (final AppLanguage language in AppLanguage.values) {
+        testWidgets('sagt, dass es FACT hier noch nicht gibt, '
+            '${language.code}', (WidgetTester tester) async {
+          await pump(
+            tester,
+            language: language,
+            city: null,
+            cities: () async => <City>[_muenchen],
+            facts: _munichFacts(),
+            position: reykjavik,
+          );
+          await goToPicker(tester);
+
+          final AppStrings strings = stringsOf(language);
+          expect(
+            find.text(strings.text('challenge.hotspot.noCityHere')),
+            findsOneWidget,
+          );
+          expect(
+            find.text(strings.text('hunt.spot.locatingTitle')),
+            findsNothing,
+          );
+          expect(
+            find.text(strings.text('challenge.hotspot.empty')),
+            findsNothing,
+          );
+          expect(find.byKey(HuntStartPointView.startKey), findsNothing);
+        });
+      }
+
+      testWidgets('behauptet das nicht, solange keine Stadt freigeschaltet '
+          'ist', (WidgetTester tester) async {
+        // „Schieb die Karte in eine unserer Städte“ führte ins Leere. Der
+        // Satz dafür kommt aus J19.
+        await pump(
+          tester,
+          city: null,
+          cities: () async => const <City>[],
+          position: reykjavik,
+        );
+        await goToPicker(tester);
+
+        expect(find.text(stringsOf().text('map.cities.empty')), findsOneWidget);
+        expect(
+          find.text(stringsOf().text('challenge.hotspot.noCityHere')),
+          findsNothing,
+        );
+      });
+
+      testWidgets('behauptet das nicht, wenn die Städte nicht geladen sind', (
+        WidgetTester tester,
+      ) async {
+        // Ohne Netz mitten in München wäre „Hier gibt es FACT noch nicht“
+        // schlicht falsch.
+        await pump(
+          tester,
+          city: null,
+          cities: () async => throw const CityListUnavailable('offline'),
+          position: reykjavik,
+        );
+        await goToPicker(tester);
+
+        expect(
+          find.text(stringsOf().text('map.cities.failed')),
+          findsOneWidget,
+        );
+        expect(
+          find.text(stringsOf().text('challenge.hotspot.noCityHere')),
+          findsNothing,
+        );
+      });
     });
 
     testWidgets('eine Jagd in Rom nimmt keine Münchner Fakten', (

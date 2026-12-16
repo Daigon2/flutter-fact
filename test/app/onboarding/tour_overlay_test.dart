@@ -159,18 +159,21 @@ void main() {
         tourSpotFor(challengesRect, TourSpotShape.pill, 6),
       );
 
-      // 4: Reisebuch und Spielen zusammen, mit den Tab-Namen im Text.
+      // 4: nur das Reisebuch (J10). Vom Spielen ist hier keine Rede mehr.
       await next(tester);
       expect(find.text('4 VON 4'), findsOneWidget);
-      expect(find.text('Reisebuch und Spiele'), findsOneWidget);
-      expect(find.textContaining('Im „Reisebuch“'), findsOneWidget);
+      expect(find.text('Reisebuch'), findsOneWidget);
+      expect(
+        find.text(
+          'Im Reisebuch findest du jede Geschichte wieder, die du gesammelt '
+          'hast.',
+        ),
+        findsOneWidget,
+      );
+      expect(find.textContaining('Schnitzeljagd'), findsNothing);
       expect(
         spotNow(tester),
-        tourSpotFor(
-          collectionRect.expandToInclude(challengesRect),
-          TourSpotShape.pill,
-          6,
-        ),
+        tourSpotFor(collectionRect, TourSpotShape.pill, 6),
       );
       expect(find.text('Los geht’s'), findsOneWidget);
       expect(find.byKey(TourBubble.skipKey), findsNothing);

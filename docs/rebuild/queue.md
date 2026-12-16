@@ -187,7 +187,7 @@ Stand in `lib/`, bevor es baut.
   `public.facts`, Import im Seed. Bis dahin zeigt P27 Kategorie und
   Entfernung ohne Hook.
 - [x] **P29 Ankunftsregeln** (erledigt 16.12.2026, Spezifikation
-  `docs/rebuild/p29-ankunft.md`; offen J9; die Tempo-Sperre beim Tipp kam mit P36). Fakten öffnen sich nur beim Ankommen: nicht
+  `docs/rebuild/p29-ankunft.md`; J9 mit P47; die Tempo-Sperre beim Tipp kam mit P36). Fakten öffnen sich nur beim Ankommen: nicht
   beim App-Start, nicht als Kette am selben Fleck, nur wenn sichtbar, ohne
   laufende Jagd und im Schritttempo. Schritt 20. PWA: `68566b7`,
   `d555f66`.
@@ -219,7 +219,7 @@ Stand in `lib/`, bevor es baut.
   `docs/rebuild/p33-tutorial.md`; Spotlight statt Pfeile, Start über
   `mapSettledProvider` nach Sky-Fall plus 600 ms oder 8 s ohne Ortung,
   Neuling über `fact_first_launch_at` für drei Tage, Schritt 3 zeigt nach J6
-  auf den Spielen-Tab mit dem alten Text `tour.step7`, Frage J10; am Gerät
+  auf den Spielen-Tab mit dem alten Text `tour.step7`, J10 mit P47; am Gerät
   offen: Lage des Spots auf Figur und Ballon im echten Kameraflug).
   Vier Schritte mit Spotlight, erst nach dem
   Sky-Fall, nur für Neulinge; Schritt 3 nach J6. Schritt 11. PWA:
@@ -248,7 +248,7 @@ Stand in `lib/`, bevor es baut.
   `docs/rebuild/p36-gps.md`; Systemabfrage nur noch nach der Erklärkarte,
   Pille mit „Standort aus“ zu den Einstellungen, Tempo-Sperre beim Tipp als
   Zeile der Fakten-Karte, Nachtkarte gebacken und hinter dem Theme, GPS und
-  Figur halten im Hintergrund an, Frage J13; am Gerät offen: Systemdialog,
+  Figur halten im Hintergrund an, J13 mit P47; am Gerät offen: Systemdialog,
   Rückweg aus den Einstellungen, Stilwechsel mit Ballons, stehende
   Bildschleife). Erklärkarte vor der
   Systemabfrage, GPS-Status-Pille, gesperrter Sammelknopf mit Grund,
@@ -296,7 +296,9 @@ Stand in `lib/`, bevor es baut.
 - [ ] **P41 „Weg zeigen“ mit Fußweg.** J7 ist entschieden: Routendienst über
   eine Edge Function, der Schlüssel liegt nur dort. Vor dem Bau Grenze und
   Kosten von ORS prüfen. Den neuen Schlüssel hinterlegt Dairen. Ohne Antwort
-  des Servers bleibt die Luftlinie aus P27.
+  des Servers bleibt die Luftlinie aus P27. **Vorher den Standort-Satz ändern**
+  (`map.locPrime.bodyTrue`): „Er geht nur beim Sammeln an FACT“ stimmt dann nicht
+  mehr, dasselbe gilt für die Datenschutzerklärung.
 - [x] **P42 Städte-Blatt** am Stadtnamen: „FACT gibt es in N Städten“,
   Antippen fliegt hin. Braucht P11, P12. Erledigt am 16.12.2026
   (`docs/rebuild/p42-p43-staedte.md`); zeigt Städte, sobald die View
@@ -321,7 +323,7 @@ Jagd-Feinschliff und Creator bei ihren Schritten nach v1.
   Mapper liest `city_id`/`city_slug`, die Platzhalter „München" in Karte und
   Schnitzeljagd sind weg. Ohne Stadt (leere Liste, kein Netz, über 30 km
   entfernt) steht „Unterwegs“. Die Vorauswahl München in der Registrierung
-  bleibt bis P12b. Spezifikation `docs/rebuild/p11-p12-stadt.md`, Fragen D7, J18.
+  bleibt bis P12b. Spezifikation `docs/rebuild/p11-p12-stadt.md`, Frage D7.
 
 - [x] **P12b Heimatort auf den Server.** Nach P11 und P12: die Auswahl bei
   der Registrierung liefert eine Stadt-ID, der erste Login schreibt sie über
@@ -341,7 +343,7 @@ Jagd-Feinschliff und Creator bei ihren Schritten nach v1.
   (`docs/rebuild/p10-rangliste.md`, Abschnitt 3).
 - [x] **P13 Rätsel-Auswertung** `submit_puzzle_answer`, Belohnung als eigener Anlass.
   Erledigt am 16.12.2026 (`docs/rebuild/p13-raetsel-auswertung.md`), nur lokal
-  ausgespielt. Die Belohnung steht auf 0 bis J24; Versuche J25, Dairen D9.
+  ausgespielt. Die Belohnung kam mit P47 (J24); Dairen D9.
 - [x] **P14 Konto löschen** (Store-Pflicht). Erledigt am 16.12.2026
   (`docs/rebuild/p14-konto-loeschen.md`), nur lokal ausgespielt: in der App geht
   es erst, wenn die Migration live ist (D2, D10). Fragen J26 bis J29.
@@ -359,24 +361,27 @@ Jagd-Feinschliff und Creator bei ihren Schritten nach v1.
   (`docs/rebuild/p16-englisch.md`), nur lokal ausgespielt. Im Seed ist München
   seitdem Entwurf, P45 geht nur mit Göttingen. Fragen J31, D11.
 
-- [ ] **P47 Was Janek am 16.12.2026 entschieden hat und noch anders gebaut ist.**
+- [x] **P47 Was Janek am 16.12.2026 entschieden hat und noch anders gebaut ist.**
   Wortlaut in `docs/rebuild/fragen.md`, „Nach Empfehlung entschieden“:
   J13 neuer Standort-Satz (Pflicht vor der Veröffentlichung), J9 Vormerkung
   fällt nach Verlassen des Radius mit 10 m Abstand, J10 Tutorial-Schritt 4 nur
   noch über das Reisebuch, J18 Text ohne Stadt, J24 Rätsel zahlen 10 Münzen
   (Migration mit `private.configure_puzzle_reward_rule`, keine XP, keine Punkte).
+  Erledigt am 16.12.2026, `20261216150000_puzzle_reward.sql` nur lokal. Frage J32.
 - [ ] **P46 Durchlauf am Android-Emulator** (Janek, 16.12.2026). App auf dem
   virtuellen Pixel 8 gegen die lokale Datenbank mit Seed: Start, Tutorial,
   Registrierung, Karte mit gesetztem Standort, Sammeln, Akte, Profil,
   Rangliste, Konto löschen. Erst wenn kein Helfer die lokale Datenbank
   benutzt. Gefundene Fehler ins Register, Bilder nicht ins Repo. iPhone,
   Kompass, Vibration und echtes GPS bleiben für das echte Handy.
-- [ ] **P45 Teststadt für die Live-Datenbank** (E4). Aus dem Seed zwei Skripte:
+- [x] **P45 Teststadt für die Live-Datenbank** (E4). Aus dem Seed zwei Skripte:
   eins spielt eine Teststadt mit Fakten ein, eins entfernt sie restlos, auch
   wenn jemand dort gesammelt hat. Ohne Lösungen im Fragetext (E-101), zweimal
   ausführbar, gegen echte Inhalte gesichert. Vorher müssen die wartenden
   Migrationen live sein (D2). Eingespielt wird erst nach Janeks Ja, von Dairen
-  oder im SQL-Editor, und vor dem Store-Start wieder entfernt.
+  oder im SQL-Editor, und vor dem Store-Start wieder entfernt. Skripte gebaut am
+  16.12.2026 (`docs/rebuild/p45-teststadt.md`), **live nicht gelaufen**: offen sind
+  D2, D12, J33 und Janeks Ja.
 
 ### Struktur
 

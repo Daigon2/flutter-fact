@@ -33,8 +33,8 @@ Migration `supabase/migrations/20261216110000_puzzle_answers.sql`, Tests
 
 **Was bringt ein gelöstes Rätsel in der PWA? Nichts Eigenes.** Die 50 Münzen
 sind der Sammellohn des Fakts. Den zahlt hier schon `collect_fact`. Einen Betrag
-zusätzlich für das Rätsel nennt die PWA nicht, deshalb ist die Belohnung
-eingebaut, aber ausgeschaltet (J24).
+zusätzlich für das Rätsel nennt die PWA nicht. Janek hat am 16.12.2026 **10 Münzen,
+keine XP, keine Punkte** entschieden (J24, P47).
 
 ## 3. Der Vertrag
 
@@ -86,13 +86,14 @@ auf Deutsch 1200, auf Englisch 1,2.
 
 Ein eigener Anlass `puzzle_solved` neben `discover`, mit eigener Regel. Der
 Aufrufer kann keinen Betrag nennen, und das Journal nimmt nur den der Regel.
-Einschalten geht ohne neue Migration, nur als `postgres`:
+Seit `20261216150000_puzzle_reward.sql` gilt 10/0/0, das ist `config_version` 2.
+Ändern geht ohne neue Migration, nur als `postgres`:
 
 ```sql
 select private.configure_puzzle_reward_rule(
-  10, 0, 0,             -- Münzen, XP, Ranglistenpunkte
-  1,                    -- zuletzt gültige config_version
-  'J24 entschieden', gen_random_uuid());
+  15, 0, 0,             -- Münzen, XP, Ranglistenpunkte
+  2,                    -- zuletzt gültige config_version
+  'Grund der Änderung', gen_random_uuid());
 ```
 
 Dreimal 0 schaltet wieder aus. Wer ein Rätsel löst, solange die Regel aus ist,
@@ -126,7 +127,7 @@ die anderen sieben an der Tabelle, gezahlt wird auch dann nur einmal.
 
 ## 7. Offen
 
-- J24 Betrag, J25 Versuche und Erklärung, D9 an Dairen.
+- D9 an Dairen. J24 und J25 sind entschieden und gebaut.
 - E-101: in einem Teil der Fragetexte steht die Lösung.
 - Die 35 Rätsel des Seeds gibt es nur auf Deutsch. Mindestens vier kann auch
   dort kaum jemand richtig beantworten, weil als Lösung eine Notiz hinterlegt

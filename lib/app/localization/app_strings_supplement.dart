@@ -40,6 +40,20 @@ import 'package:fact_app/app/localization/app_language.dart';
 const Map<AppLanguage, Map<String, String>>
 supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
   AppLanguage.de: <String, String>{
+    // Standort-Erklärkarte (P47, J13). Ersetzt `map.locPrime.body` der PWA,
+    // der mit „Er bleibt auf deinem Gerät.“ endet. Das stimmt nicht (E-85):
+    // `collect_fact` bekommt Breite und Länge. Wer den Standort an einer
+    // weiteren Stelle verschickt, etwa für den Fußweg (P41), muss diesen Satz
+    // vorher ändern.
+    'map.locPrime.bodyTrue':
+        'Damit FACT dir zeigt, was um dich herum passiert ist, braucht die App deinen Standort. Er geht nur beim Sammeln an FACT und wird dort nicht gespeichert.',
+    // Tutorial, Schritt 4 nur über das Reisebuch (P47, J10).
+    'tour.journal.body':
+        'Im Reisebuch findest du jede Geschichte wieder, die du gesammelt hast.',
+    // Schnitzeljagd, Standort bekannt, aber keine Stadt in der Nähe (P47,
+    // J18). Die PWA bittet dort um den Standort, den sie schon hat (E-89).
+    'challenge.hotspot.noCityHere':
+        'Hier gibt es FACT noch nicht. Schieb die Karte in eine unserer Städte und starte dort.',
     // Rangliste (P10). Der Server liefert Punkte und keine Geschichten, und
     // die PWA zeigt einen Fehler als leere Liste (E-97). Eigener Wortlaut,
     // J23 in `docs/rebuild/fragen.md`.
@@ -550,6 +564,12 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'wallet.chaptersTotal': '~{total} gesamt',
   },
   AppLanguage.en: <String, String>{
+    'map.locPrime.bodyTrue':
+        'To show you what happened right where you are standing, FACT needs your location. It is only sent to FACT when you collect a story and is not stored.',
+    'tour.journal.body':
+        'Your Travel Book keeps every story you\'ve collected.',
+    'challenge.hotspot.noCityHere':
+        'FACT isn\'t here yet. Move the map to one of our cities and start there.',
     'ranking.points.one': '{n} point',
     'ranking.points.other': '{n} points',
     'ranking.failed':

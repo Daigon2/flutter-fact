@@ -41,7 +41,7 @@ final class TourStep {
   });
 
   /// Die Kennung der Quelle, `you`, `balloon`, `route`, `more`, dazu `play`
-  /// für den Ersatz von `route` in v1.
+  /// und `journal` als Ersatz für `route` und `more` in v1.
   final String id;
 
   /// Die Ziele. Mehr als eines heißt: das Loch umschließt alle
@@ -110,7 +110,7 @@ abstract final class TourSteps {
   /// Schritt 3 in v1, der Spielen-Tab.
   ///
   /// Der Text ist Schritt 7 der alten Tour, `tour.step7`, weil die neue
-  /// Tour für diesen Schritt keinen hat. Offene Frage J10.
+  /// Tour für diesen Schritt keinen hat. Entschieden mit J10.
   static final TourStep play = TourStep(
     id: 'play',
     anchors: <AnchorId>[ShellTab.challenges.anchorId],
@@ -120,7 +120,22 @@ abstract final class TourSteps {
     bodyKey: 'tour.step7.body',
   );
 
-  /// Schritt 4, Reisebuch und Spielen zusammen.
+  /// Schritt 4 in v1, nur das Reisebuch (J10). Das Spielen erklärt schon
+  /// [play], sonst liest man zweimal dasselbe.
+  ///
+  /// Überschrift ist der Name des Reiters, auf den das Loch zeigt; die der
+  /// Quelle heißt „Reisebuch und Spiele“.
+  static final TourStep journal = TourStep(
+    id: 'journal',
+    anchors: <AnchorId>[ShellTab.collection.anchorId],
+    shape: TourSpotShape.pill,
+    padding: 6,
+    titleKey: 'tab.facts',
+    bodyKey: 'tour.journal.body',
+  );
+
+  /// Schritt 4 der Quelle, Reisebuch und Spielen zusammen. Gilt nur neben
+  /// [route], dann erklärt sonst niemand das Spielen.
   static final TourStep more = TourStep(
     id: 'more',
     anchors: <AnchorId>[
@@ -138,8 +153,10 @@ abstract final class TourSteps {
       List<TourStep>.unmodifiable(<TourStep>[
         you,
         balloon,
-        if (switcherVisible) route else play,
-        more,
+        if (switcherVisible) ...<TourStep>[route, more] else ...<TourStep>[
+          play,
+          journal,
+        ],
       ]);
 
   /// Die Schritte dieses Builds.

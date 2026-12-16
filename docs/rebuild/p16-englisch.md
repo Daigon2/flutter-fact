@@ -104,7 +104,8 @@ niemand. P21 muss `get_fact_puzzles` mit der Sprache der App nehmen.
 ## 6. Folgen für andere Pakete
 
 - **P45 Teststadt:** nur aus Fakten mit Englisch. Göttingen geht, München nicht.
-  Vorher sollte jemand die Testübersetzungen gegenlesen.
+  Vorher sollte jemand die Testübersetzungen gegenlesen. Gebaut, siehe
+  `docs/rebuild/p45-teststadt.md`.
 - **Neue Fakten:** die Pipeline muss beide Sprachen liefern, samt Rätseln und
   Hinweisen. J31.
 - **Einreichungen von Nutzern:** wer nur auf Deutsch schreibt, kann eingereicht

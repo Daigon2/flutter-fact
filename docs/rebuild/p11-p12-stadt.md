@@ -140,8 +140,11 @@ lib/features/challenges/application/       huntCityProvider (GPS vor Karte)
    stehen, auch wenn man längst woanders ist. Hier ist dann keine Stadt da.
 4. **Mit Ortung, aber außerhalb jeder Stadt**, sagt die PWA „Standort wird
    gesucht … Erlaube den Standortzugriff“. Der Standort ist da, der Satz also
-   falsch. Hier steht dann der vorhandene Text ohne Standortbitte. Ob es einen
-   eigenen braucht, ist J18.
+   falsch. Seit P47 (J18) steht dort „Hier gibt es FACT noch nicht. Schieb die
+   Karte in eine unserer Städte und starte dort.“ Aber nur, wenn die Städte
+   geladen sind und es welche gibt. Ohne Netz wäre der Satz mitten in München
+   falsch, dann steht der aus J19 („Die Städte lassen sich gerade nicht laden“),
+   ohne freigeschaltete Stadt „Noch ist keine Stadt freigeschaltet“.
 5. **Die Namen der Jagd-Startpunkte** gibt es nur für die elf kuratierten
    Städte. Eine neue Stadt zeigt ohne GPS den Leerzustand; die PWA bietet dort
    „Startpunkt automatisch wählen“ (`sc:1256-1258`). Gehört zum

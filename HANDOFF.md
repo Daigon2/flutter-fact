@@ -16,7 +16,7 @@ steht in den Dokumenten der Tabelle.
 
 ## Stand
 
-**Zuletzt aktualisiert:** 16.12.2026, nach P15 und P16.
+**Zuletzt aktualisiert:** 16.12.2026, nach P45 und P47.
 
 - **35 von 50 Schritten** stehen auf `[x]`: 1 bis 22, 25 bis 27, 31, 33 bis 37,
   39 und 45 bis 47. Davon sind **20, 22 und 31 nur lokal fertig.**
@@ -26,10 +26,10 @@ steht in den Dokumenten der Tabelle.
   Ankunftsregeln, Spielfigur, Tab-Leiste, Tutorial, Startbild, GPS-Zustände,
   Akte, Audio, Anmeldung und Profil (P26 bis P40) sind nachgezogen. Der Link
   aus der Passwort-Mail wartet auf D5.
-- **Die Datenbank ist Dairens Schema** (ADR-011): achtzehn Migrationen in
+- **Die Datenbank ist Dairens Schema** (ADR-011): neunzehn Migrationen in
   `supabase/migrations/`. Die ersten zwölf sind per md5 wortgleich mit dem
-  Live-Projekt `ulnhwlynoecztcykbqtj`, **die sechs vom 16.12. (Hook bis
-  Grundsprachen) sind dort noch nicht ausgespielt** (gemessen 16.12.2026, D2). Daten in `app` und `private`, `public` nur Views und
+  Live-Projekt `ulnhwlynoecztcykbqtj`, **die sieben vom 16.12. (Hook bis
+  Rätsel-Lohn) sind dort noch nicht ausgespielt** (gemessen 16.12.2026, D2). Daten in `app` und `private`, `public` nur Views und
   RPCs als Vertrag. Die Live-Datenbank ist absichtlich leer.
 - **CI:** Job `schema` baut die Migrationen von null (Gate 5), lintet (5b) und
   führt pgTAP aus (5c). Die Septemberarbeit ist gemergt (`f978c84`), 2897
@@ -38,11 +38,12 @@ steht in den Dokumenten der Tabelle.
 ## Als Nächstes
 
 Die Reihenfolge steht in `docs/rebuild/queue.md` und wird nur dort gepflegt.
-Das oberste offene Paket ist dran. Stand 16.12.2026 nach P16: als Nächstes P47
-(Entscheidungen umsetzen) und P45 (Teststadt), danach P46 (Emulator). P14b (Webseite zum Löschen) gehört nicht in
+Das oberste offene Paket ist dran. Stand 16.12.2026 nach P47: als Nächstes P46
+(Emulator), dann die App-Pakete P21 bis P24. Die Teststadt ist gebaut und
+wartet auf D2, D12 und Janeks Ja. P14b (Webseite zum Löschen) gehört nicht in
 dieses Repo. Janek hat J1 bis J29 nach Empfehlung entschieden, offen sind J20
-(Bilder der Stadt-Intros), J30 und J31; was noch zu bauen ist, steht in P41, P44 und P47.
-An Dairen offen: D2 bis D11, Wortlaut in
+(Bilder der Stadt-Intros), J30, J31 und J33; was noch zu bauen ist, steht in P41 und P44.
+An Dairen offen: D2 bis D12, Wortlaut in
 `docs/rebuild/fragen.md`. Am Gerät zu prüfen steht je Paket in der
 Warteschlange (Figur, Linie). Docker läuft;
 `npx supabase@2.116.0 db start` und `… test db` gehen lokal.
@@ -97,6 +98,15 @@ Die letzten fünf Einträge, neueste zuerst. Wer einen neuen einträgt, streicht
 den ältesten; die vollständigen Einträge bis zum 04.09.2026 stehen im Archiv
 `docs/protocol/2026-08-bis-12.md`, neuere werden dort angehängt.
 
+### 16.12.2026, Teststadt und Janeks Entscheidungen (P45, P47)
+
+`supabase/teststadt/` lädt und entfernt eine Teststadt, nur von Hand. Das
+Entfernen schaltet zwanzig Wächter in der eigenen Transaktion ab (D12). Rätsel
+zahlen 10 Münzen, der Standort-Satz stimmt (E-85). **Überraschend:** der Text
+„Hier gibt es FACT noch nicht“ stünde ohne Netz mitten in München, deshalb
+erscheint er nur mit geladener Städteliste. Und P41 macht den Standort-Satz
+wieder falsch, weil der Fußweg den Standort verschickt: dort mit ändern.
+
 ### 16.12.2026, Rätsel-Hinweise und zwei Grundsprachen (P15, P16)
 
 Hinweise deckt der Server der Reihe nach auf, der Preis steht auf 0 (J30).
@@ -132,12 +142,3 @@ hätten alle Gold. Und `ref.watch` auf das Konto schützt nicht vor fremden
 Zahlen: Riverpod behält beim Neuladen den alten Wert. Münzen und Level
 hängen jetzt am Konto als Schlüssel, auch eine späte Buchung landet beim
 richtigen.
-
-### 16.12.2026, Heimatort, Städtefarben, Windows-Sperre (P12b, F1, F2)
-
-Der Heimatort geht nach der Anmeldung als Stadt-ID auf den Server, ohne
-Auswahl geht nichts mit. Das Regal kennt zwölf Städte in beiden Sprachen.
-**Überraschend:** die Sperre 1224 im Werkzeugtest trifft nicht nur das
-Überschreiben, auch das Löschen kann scheitern; geholfen hat nur ein frisches
-Verzeichnis je Änderung. Und die App zeigt 36 Trophäen, von denen nur 27
-erreichbar sind (E-95, gehört zu P23).

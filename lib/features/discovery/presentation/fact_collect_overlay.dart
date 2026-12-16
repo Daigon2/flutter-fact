@@ -645,6 +645,11 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
       return;
     }
     final MapOverlay? overlay = _latestOverlay;
+    // E2: dieselbe Genauigkeitsgrenze wie beim Tipp und wie in
+    // `collect_fact`. Ein Fix zwischen 30 und 35 m kommt durch die Schranke
+    // des Ortungsdienstes, würde vom Server aber abgelehnt.
+    final bool accurateEnough =
+        fix.accuracyInMeters <= CollectAttempt.maxAccuracyMeters;
     // `read` und nicht `watch`: dieser Aufruf ist ein Ereignis am
     // Ortungsstrom und keine Abhängigkeit eines Bildes.
     final FactArrivalHold? hold = factArrivalHoldOf(
@@ -654,22 +659,26 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
       huntRunning: ref.read(activeHuntProvider) != null,
       speedInMetersPerSecond: fix.speedInMetersPerSecond,
       factsLoaded: overlay != null,
-      // E2: dieselbe Genauigkeitsgrenze wie beim Tipp und wie in
-      // `collect_fact`. Ein Fix zwischen 30 und 35 m kommt durch die Schranke
-      // des Ortungsdienstes, würde vom Server aber abgelehnt.
-      accurateEnough: fix.accuracyInMeters <= CollectAttempt.maxAccuracyMeters,
+      accurateEnough: accurateEnough,
     );
-    if (hold != null || overlay == null) {
+    if (overlay == null || !accurateEnough) {
       return;
     }
     final List<FactId> collected = ref.read(collectedFactsProvider);
+    final Iterable<FactArrivalCandidate> candidates = arrivalCandidatesOf(
+      user: mapPositionOf(fix),
+      points: overlay.points,
+      isEligible: (String factId) =>
+          _isEligibleForAutomaticCollect(factId, collected),
+    );
+    if (hold != null) {
+      // Aufspringen darf gerade nichts, weggegangen sein kann man trotzdem
+      // (J9).
+      _arrivals = _arrivals.release(candidates);
+      return;
+    }
     final FactArrivalStep step = _arrivals.scan(
-      arrivalCandidatesOf(
-        user: mapPositionOf(fix),
-        points: overlay.points,
-        isEligible: (String factId) =>
-            _isEligibleForAutomaticCollect(factId, collected),
-      ),
+      candidates.toList(growable: false),
     );
     _arrivals = step.arrivals;
     final String? arrived = step.arrivedFactId;
