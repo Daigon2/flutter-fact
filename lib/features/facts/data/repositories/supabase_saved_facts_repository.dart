@@ -1,5 +1,6 @@
 import 'package:fact_app/features/facts/domain/failures/save_fact_failure.dart';
 import 'package:fact_app/features/facts/domain/repositories/saved_facts_repository.dart';
+import 'package:fact_app/services/supabase/key_pages.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 /// [SavedFactsRepository] über `public.saved_facts` und `public.set_saved`.
@@ -21,15 +22,20 @@ class SupabaseSavedFactsRepository implements SavedFactsRepository {
 
   @override
   Future<List<int>> savedFactIds(String userId) => _guarded(() async {
-    final List<Map<String, dynamic>> rows = await _client
-        .from(savedView)
-        .select('fact_id')
-        .eq('user_id', userId)
-        .order('saved_at', ascending: true)
-        .timeout(_timeout);
-    return <int>[
-      for (final Map<String, dynamic> row in rows) row['fact_id'] as int,
-    ];
+    final List<Map<String, dynamic>> rows = await readAllByKey(
+      key: 'fact_id',
+      fetchPage: (int? after) {
+        final own = _client
+            .from(savedView)
+            .select('fact_id,saved_at')
+            .eq('user_id', userId);
+        return (after == null ? own : own.gt('fact_id', after))
+            .order('fact_id', ascending: true)
+            .limit(keyPageSize)
+            .timeout(_timeout);
+      },
+    );
+    return factIdsByTime(rows, timeColumn: 'saved_at');
   });
 
   @override

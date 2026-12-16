@@ -46,12 +46,10 @@ import '../../fake_saved_facts_repository.dart';
 /// belegt, grün und trotzdem nicht das, was der Nutzer sieht. In der App liegt
 /// das `Scaffold` in `app/shell/app_shell.dart`.
 ///
-/// ## Der Provider wird überschrieben und nicht werfen gelassen
+/// ## Der Provider wird überschrieben
 ///
-/// `factByIdProvider` ist ein `FutureProvider`, und Riverpod 3 wiederholt
-/// einen Fehlschlag zehnmal über rund 38 Sekunden. Der erste dieser Zeitgeber
-/// überlebt den Widget-Baum, der Test endete dann mit „A Timer is still
-/// pending". Deshalb liefert der Override hier immer ein fertiges Ergebnis.
+/// Hier geht es um die Anzeige. Wie der Fakt ankommt, mit und ohne Netz,
+/// prüft `fact_page_offline_test.dart` mit den echten Providern.
 void main() {
   setUpAll(loadAppFonts);
 

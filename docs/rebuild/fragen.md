@@ -317,6 +317,23 @@ einmal dieselbe Antwort schickt, hat dafür kein Feld mehr.
 die Texte bei jedem Start dabei, obwohl sie fast nie jemand öffnet. **Bis dahin gebaut:** 3,
 dort steht „Gelöst“ ohne Erklärung.
 
+### D19 Wo speichern wir die Fakten für unterwegs ohne Netz?
+**Lage, gesehen mit P53 (E-142):** Die App hält die Faktenliste nur im Arbeitsspeicher.
+Wer sie ohne Netz neu startet, sieht eine leere Karte und kann auch Gesammeltes nicht
+lesen. `docs/architecture/offline-and-sync.md` verlangt einen Zwischenspeicher für den
+Katalog, die Wahl der lokalen Datenbank (OD-002) ist aber offen.
+**Möglichkeiten:**
+1. Die letzte Antwort des Servers als Datei im Cache-Ordner der App ablegen, beim Start
+   von dort lesen und im Hintergrund erneuern. Kleiner Eingriff hinter
+   `FactRepository`, später austauschbar.
+2. Gleich eine lokale Datenbank wählen, dann auch für die Warteschlange beim Sammeln.
+3. So lassen, bis die Fakten je Stadt geladen werden.
+
+**Empfehlung:** 1. Die App liest immer die ganze Liste, Abfragen braucht sie keine. Eine
+Datenbank lohnt sich erst, wenn wir nach Stadt oder Umkreis nachladen. Offen ist dabei, ob
+für den Ordnerpfad `path_provider` direkt in die `pubspec.yaml` darf.
+**Bis dahin gebaut:** 3.
+
 ## An Janek
 
 ### J40 Soll die Karte zu einem gemerkten Fakt fahren?
@@ -330,8 +347,10 @@ zeigt die Karte deinen eigenen Standort. Wo der Fakt liegt, siehst du nicht.
 3. So lassen. Zum Hinlaufen gibt es in der Akte schon den Knopf.
 
 **Empfehlung:** 1. Wer sich etwas merkt, will meistens hin, und dann ist die erste Frage,
-wo es liegt. Es kostet einen neuen Befehl an die Karte, deshalb ein eigenes kleines Paket.
-**Bis dahin gebaut:** 3.
+wo es liegt.
+**So gebaut mit P53 (16.12.2026):** 1. Dazu steht unten auf der Karte das Kärtchen des
+Fakts mit „Weg zeigen“, wie nach dem Stadt-Intro. Ein neuer Befehl war nicht nötig, den
+Flug gab es schon.
 
 ### J39 Wo stehen die Rätsel zu einem Fakt?
 **Lage:** In der PWA gibt es Rätsel nur in der Schnitzeljagd. Seit P21 kann man sie auch

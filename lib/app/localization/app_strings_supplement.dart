@@ -282,6 +282,11 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
         'Der Fakt ist noch gemerkt. Prüf deine Verbindung und versuch es noch '
         'einmal.',
     'fact.saveGone': 'Diesen Fakt gibt es nicht mehr.',
+    // Die Akte, wenn der Fakt nicht am Gerät liegt und nicht kommt (E-141).
+    'fact.loadFailed':
+        'Dieser Fakt ließ sich nicht laden. Hast du gerade Netz?',
+    'library.loadFailed':
+        'Deine Geschichten ließen sich nicht laden. Hast du gerade Netz?',
     // Warum es gerade keine Jagd gibt oder nur eine mit Vorbehalt (P52).
     'hunt.gen.noneInLanguage':
         'Auf Deutsch gibt es hier noch keine passenden Rätsel.',
@@ -555,6 +560,8 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'fact.unsaveFailed':
         'This fact is still saved. Check your connection and try again.',
     'fact.saveGone': 'This fact no longer exists.',
+    'fact.loadFailed': 'This fact couldn’t be loaded. Are you online?',
+    'library.loadFailed': 'Your stories couldn’t be loaded. Are you online?',
     'hunt.gen.noneInLanguage':
         'There are no matching riddles in English here yet.',
     'hunt.gen.allDone':

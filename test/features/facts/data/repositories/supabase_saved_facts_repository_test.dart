@@ -8,6 +8,8 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../../../support/capped_list_server.dart';
+
 typedef _Respond = FutureOr<(int, Object?)> Function();
 
 /// Der Adapter auf `saved_facts` und `set_saved`, ohne ein Byte im Netz.
@@ -15,7 +17,9 @@ void main() {
   late List<http.Request> requests;
   setUp(() => requests = <http.Request>[]);
 
-  SupabaseSavedFactsRepository repository(_Respond respond) {
+  SupabaseSavedFactsRepository repositoryOn(
+    FutureOr<http.Response> Function(http.Request request) respond,
+  ) {
     final SupabaseClient client = SupabaseClient(
       'https://projekt.test',
       'sb_publishable_test',
@@ -25,13 +29,7 @@ void main() {
       ),
       httpClient: MockClient((http.Request request) async {
         requests.add(request);
-        final (int status, Object? body) = await respond();
-        return http.Response.bytes(
-          utf8.encode(jsonEncode(body)),
-          status,
-          headers: <String, String>{'content-type': 'application/json'},
-          request: request,
-        );
+        return respond(request);
       }),
     );
     addTearDown(client.dispose);
@@ -41,6 +39,17 @@ void main() {
     );
   }
 
+  SupabaseSavedFactsRepository repository(_Respond respond) =>
+      repositoryOn((http.Request request) async {
+        final (int status, Object? body) = await respond();
+        return http.Response.bytes(
+          utf8.encode(jsonEncode(body)),
+          status,
+          headers: <String, String>{'content-type': 'application/json'},
+          request: request,
+        );
+      });
+
   Map<String, Object?> error(String code, String message) => <String, Object?>{
     'code': code,
     'message': message,
@@ -49,7 +58,11 @@ void main() {
   };
 
   List<Object?> rows(List<int?> factIds) => <Object?>[
-    for (final int? id in factIds) <String, Object?>{'fact_id': id},
+    for (final (int place, int? id) in factIds.indexed)
+      <String, Object?>{
+        'fact_id': id,
+        'saved_at': DateTime.utc(2026, 12, 16, place).toIso8601String(),
+      },
   ];
 
   Future<void> save(SupabaseSavedFactsRepository repo) =>
@@ -63,7 +76,57 @@ void main() {
     final Uri url = requests.single.url;
     expect(url.path, endsWith('/saved_facts'));
     expect(url.queryParameters['user_id'], 'eq.u-1');
-    expect(url.queryParameters['order'], startsWith('saved_at.asc'));
+    expect(url.queryParameters['order'], startsWith('fact_id.asc'));
+  });
+
+  group('mehr Einträge, als der Server je Antwort liefert (E-139)', () {
+    for (final int count in <int>[1000, 1001, 2500]) {
+      test('$count Einträge kommen alle an, das Älteste zuerst', () async {
+        final CappedListServer server = CappedListServer(
+          listRows(count, timeColumn: 'saved_at'),
+        );
+        final List<int> ids = await repositoryOn(
+          server.call,
+        ).savedFactIds('u-1');
+        expect(ids, <int>[for (int id = count; id >= 1; id--) id]);
+      });
+    }
+
+    test('ein Löschen zwischen zwei Seiten kostet keinen anderen', () async {
+      final CappedListServer server = CappedListServer(
+        listRows(1500, timeColumn: 'saved_at'),
+      );
+      server.afterReply = () => server.rows.removeWhere(
+        (Map<String, Object?> row) => (row['fact_id']! as int) <= 5,
+      );
+      final List<int> ids = await repositoryOn(server.call).savedFactIds('u-1');
+      expect(
+        ids.toSet(),
+        containsAll(<int>[for (int i = 6; i <= 1500; i++) i]),
+      );
+    });
+
+    test('gleiche Zeit ordnet nach der Kennung, Bruchteile zählen', () async {
+      final CappedListServer server = CappedListServer(<Map<String, Object?>>[
+        <String, Object?>{
+          'fact_id': 1,
+          'saved_at': '2026-12-16T10:00:00.5+00:00',
+        },
+        <String, Object?>{
+          'fact_id': 2,
+          'saved_at': '2026-12-16T10:00:00+00:00',
+        },
+        <String, Object?>{
+          'fact_id': 3,
+          'saved_at': '2026-12-16T10:00:00+00:00',
+        },
+      ]);
+      expect(await repositoryOn(server.call).savedFactIds('u-1'), <int>[
+        2,
+        3,
+        1,
+      ]);
+    });
   });
 
   test('merkt mit Fakt, Wunsch und Kennung', () async {
