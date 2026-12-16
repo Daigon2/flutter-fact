@@ -1,4 +1,6 @@
+import 'package:fact_app/features/facts/domain/entities/fact.dart';
 import 'package:fact_app/features/facts/domain/spoken_fact_text.dart';
+import 'package:fact_app/features/facts/domain/value_objects/fact_id.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_text.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -171,6 +173,154 @@ void main() {
         restNote: rest,
       );
       expect(spoken, isNot(contains('zweiter Absatz')));
+    });
+  });
+
+  group('spokenFactVersion, die Stimme folgt dem Text (P39)', () {
+    const FactText german = FactText(
+      title: 'Die Glyptothek',
+      body: 'Ein Museum.',
+      bodyExtra: 'Ein zweiter deutscher Absatz mit genug Text.',
+    );
+
+    Fact fact({Map<String, FactText> translations = const {}}) =>
+        Fact(id: const FactId(1), content: german, translations: translations);
+
+    SpokenFactVersion versionFor(Fact fact, String languageCode) =>
+        spokenFactVersion(
+          fact,
+          languageCode: languageCode,
+          fallbackLanguageCode: 'de',
+        );
+
+    test('in der Grundsprache die deutsche Fassung', () {
+      final SpokenFactVersion version = versionFor(fact(), 'de');
+
+      expect(version.languageCode, 'de');
+      expect(version.content.title, 'Die Glyptothek');
+      expect(version.content.bodyExtra, german.bodyExtra);
+    });
+
+    test(
+      'in der Grundsprache zählt auch eine Überschreibung dieser Sprache',
+      () {
+        // `contentFor` legt `_i18n.de` über die flachen Spalten; der Vortrag
+        // soll dasselbe sagen wie der Bildschirm.
+        final SpokenFactVersion version = versionFor(
+          fact(
+            translations: const <String, FactText>{
+              'de': FactText(title: 'Glyptothek, berichtigt'),
+            },
+          ),
+          'de',
+        );
+
+        expect(version.content.title, 'Glyptothek, berichtigt');
+      },
+    );
+
+    test('ein Fakt ohne englische Fassung wird deutsch gelesen', () {
+      // `68566b7`, `audio-player.jsx:184`: sonst spricht eine englische
+      // Stimme deutschen Text.
+      final SpokenFactVersion version = versionFor(fact(), 'en');
+
+      expect(version.languageCode, 'de');
+      expect(version.content.body, 'Ein Museum.');
+    });
+
+    test('mit englischem Titel und Text wird englisch gelesen', () {
+      final SpokenFactVersion version = versionFor(
+        fact(
+          translations: const <String, FactText>{
+            'en': FactText(
+              title: 'The Glyptothek',
+              body: 'A museum',
+              bodyExtra: 'A second English paragraph with enough text.',
+            ),
+          },
+        ),
+        'en',
+      );
+
+      expect(version.languageCode, 'en');
+      expect(
+        spokenFactText(version.content),
+        'The Glyptothek. A museum. '
+        'A second English paragraph with enough text.',
+      );
+    });
+
+    test('ein nur deutsch vorhandener Absatz fällt aus dem englischen '
+        'Vortrag', () {
+      // Die Quelle mischt je Feld (`factField`, `storage.jsx:326-329`), und
+      // die englische Stimme liest den deutschen Absatz. Hier bleibt der
+      // Vortrag in einer Sprache (J16).
+      final SpokenFactVersion version = versionFor(
+        fact(
+          translations: const <String, FactText>{
+            'en': FactText(title: 'The Glyptothek', body: 'A museum.'),
+          },
+        ),
+        'en',
+      );
+
+      expect(version.languageCode, 'en');
+      expect(spokenFactText(version.content), isNot(contains('deutscher')));
+    });
+
+    test('nur ein englischer Titel reicht nicht', () {
+      // Die Quelle prüft nur den Titel und liest dann den deutschen Text mit
+      // englischer Stimme (E-88).
+      final SpokenFactVersion version = versionFor(
+        fact(
+          translations: const <String, FactText>{
+            'en': FactText(title: 'The Glyptothek'),
+          },
+        ),
+        'en',
+      );
+
+      expect(version.languageCode, 'de');
+      expect(version.content.title, 'Die Glyptothek');
+    });
+
+    test('nur ein englischer Text ohne Titel reicht auch nicht', () {
+      final SpokenFactVersion version = versionFor(
+        fact(
+          translations: const <String, FactText>{
+            'en': FactText(body: 'A museum.'),
+          },
+        ),
+        'en',
+      );
+
+      expect(version.languageCode, 'de');
+    });
+
+    test('ein Titel aus Leerzeichen und Hochziffern zählt nicht als Titel', () {
+      final SpokenFactVersion version = versionFor(
+        fact(
+          translations: const <String, FactText>{
+            'en': FactText(title: ' [1] ', body: 'A museum.'),
+          },
+        ),
+        'en',
+      );
+
+      expect(version.languageCode, 'de');
+    });
+
+    test('die Regel gilt für jede Sprache, nicht nur Englisch', () {
+      // `ap:184` fragt fest nach `'en'`; mehrere Städte heißen absehbar
+      // mehr Sprachen.
+      final Fact italian = fact(
+        translations: const <String, FactText>{
+          'it': FactText(title: 'La Gliptoteca', body: 'Un museo.'),
+        },
+      );
+
+      expect(versionFor(italian, 'it').languageCode, 'it');
+      expect(versionFor(fact(), 'it').languageCode, 'de');
     });
   });
 }

@@ -272,6 +272,109 @@ void main() {
     });
   });
 
+  group('die Stimme (P39)', () {
+    const Map<String, String> anna = <String, String>{
+      'name': 'Anna',
+      'locale': 'de-DE',
+      'quality': 'default',
+      'identifier': 'com.apple.voice.default.de-DE.Anna',
+    };
+    const Map<String, String> helena = <String, String>{
+      'name': 'Helena',
+      'locale': 'de-DE',
+      'quality': 'premium',
+      'identifier': 'com.apple.voice.premium.de-DE.Helena',
+    };
+    const Map<String, String> daniel = <String, String>{
+      'name': 'Daniel',
+      'locale': 'en-GB',
+      'quality': 'enhanced',
+      'identifier': 'com.apple.voice.enhanced.en-GB.Daniel',
+    };
+
+    test('erst die Sprache, dann die beste Stimme, dann der Text', () async {
+      // `setLanguage` setzt auf iOS die Stimme zurück
+      // (`SwiftFlutterTtsPlugin.swift:248-255`). Andersherum wäre die
+      // gewählte Stimme sofort wieder weg.
+      tts.voices = <Object?>[anna, helena, daniel];
+
+      await service.speak(text: 'Hallo', languageTag: 'de-DE');
+
+      expect(tts.calls, <String>[
+        'stop',
+        'setLanguage:de-DE',
+        'setVoice:Helena|de-DE|com.apple.voice.premium.de-DE.Helena',
+        'setSpeechRate:0.5',
+        'speak:Hallo',
+      ]);
+    });
+
+    test('die Stimme folgt der Sprache des Textes', () async {
+      tts.voices = <Object?>[anna, helena, daniel];
+
+      await service.speak(text: 'Hello', languageTag: 'en-GB');
+
+      expect(
+        tts.calls,
+        contains('setVoice:Daniel|en-GB|com.apple.voice.enhanced.en-GB.Daniel'),
+      );
+    });
+
+    test('ohne passende Stimme bleibt es bei der Sprache', () async {
+      tts.voices = <Object?>[daniel];
+
+      await service.speak(text: 'Hallo', languageTag: 'de-DE');
+
+      expect(tts.calls.where((String c) => c.startsWith('setVoice')), isEmpty);
+      expect(tts.calls, contains('speak:Hallo'));
+    });
+
+    test('die Liste wird einmal gelesen, nicht bei jedem Vortrag', () async {
+      tts.voices = <Object?>[anna, helena];
+
+      await service.speak(text: 'Eins', languageTag: 'de-DE');
+      await service.speak(text: 'Zwei', languageTag: 'de-DE');
+
+      expect(tts.voiceQueries, 1);
+    });
+
+    test('eine leere Liste wird nicht gemerkt', () async {
+      // Android meldet vor dem Start der Sprachausgabe mitunter nichts.
+      tts.voices = <Object?>[];
+      await service.speak(text: 'Eins', languageTag: 'de-DE');
+      tts.voices = <Object?>[helena];
+      tts.calls.clear();
+
+      await service.speak(text: 'Zwei', languageTag: 'de-DE');
+
+      expect(tts.voiceQueries, 2);
+      expect(
+        tts.calls,
+        contains('setVoice:Helena|de-DE|com.apple.voice.premium.de-DE.Helena'),
+      );
+    });
+
+    test('scheitert die Abfrage, wird trotzdem gesprochen', () async {
+      // Ohne eigene Klammer nähme ein Fehlschlag von `getVoices` den ganzen
+      // Vortrag mit.
+      tts.failVoices = true;
+
+      await service.speak(text: 'Hallo', languageTag: 'de-DE');
+
+      expect(tts.calls, contains('speak:Hallo'));
+    });
+
+    test('fortsetzen wählt nicht neu', () async {
+      tts.voices = <Object?>[helena];
+      await service.speak(text: 'Hallo', languageTag: 'de-DE');
+      tts.calls.clear();
+
+      await service.resume();
+
+      expect(tts.calls, <String>['speak:Hallo']);
+    });
+  });
+
   group('aufräumen', () {
     test('beendet den Vortrag und schließt den Strom', () async {
       final List<SpeechState> seen = <SpeechState>[];
@@ -346,6 +449,29 @@ class _FakeTts extends FlutterTts {
 
   @override
   Future<dynamic> setSpeechRate(double rate) => _record('setSpeechRate:$rate');
+
+  /// Was `getVoices` meldet. Leer, damit die älteren Tests keine Stimme sehen.
+  List<Object?> voices = <Object?>[];
+
+  /// Wenn gesetzt, wirft nur `getVoices`.
+  bool failVoices = false;
+
+  /// Wie oft `getVoices` gefragt wurde.
+  int voiceQueries = 0;
+
+  @override
+  Future<dynamic> get getVoices async {
+    voiceQueries++;
+    if (failVoices || failEverything) {
+      throw failWith;
+    }
+    return voices;
+  }
+
+  @override
+  Future<dynamic> setVoice(Map<String, String> voice) => _record(
+    'setVoice:${voice['name']}|${voice['locale']}|${voice['identifier']}',
+  );
 
   @override
   void setStartHandler(VoidCallback callback) => _start = callback;

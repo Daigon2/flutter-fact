@@ -241,6 +241,33 @@ Zusatz „Mit Konto: +50 Coins“. Das bräuchte einen neuen Text in beiden
 Sprachen.
 Einzelheiten in `docs/rebuild/p38-akte.md`.
 
+### J15 Liest die App weiter, wenn der Bildschirm gesperrt ist?
+**Lage:** Seit P39 endet das Vorlesen, sobald die App in den Hintergrund
+geht (Bildschirm gesperrt, andere App geöffnet) oder die Akte geschlossen
+wird. Die PWA hat dafür einen Mini-Player mit ✕ und liest weiter; hier ist
+sein Platz noch leer. Wer das Handy beim Zuhören in die Tasche steckt, hört
+also nichts mehr.
+**Empfehlung, so gebaut:** vorerst beenden. Weiterlesen im Hintergrund
+braucht auf iOS die Hintergrund-Audio-Berechtigung, die Apple bei der
+Prüfung begründet sehen will, und einen Knopf zum Anhalten außerhalb der
+Akte (Mini-Player oder Sperrbildschirm-Steuerung). Beides gehört zusammen
+mit dem Mini-Player gebaut.
+**Alternative:** gleich weiterlesen lassen, dann kommt die Berechtigung
+jetzt (Dairen, iOS) und der Mini-Player vorgezogen.
+Einzelheiten in `docs/rebuild/p39-audio.md`.
+
+### J16 Fakt nur teilweise übersetzt: was liest die App auf Englisch vor?
+**Lage:** Die Stimme folgt seit P39 dem Text. Hat ein Fakt englischen Titel
+und Text, wird er englisch gelesen, sonst ganz deutsch mit deutscher Stimme.
+Offen ist der Zwischenfall: Titel und erster Absatz englisch, ein späterer
+Absatz nur deutsch. Der Bildschirm zeigt diesen Absatz deutsch. Die PWA
+liest ihn mit englischer Stimme vor, und das klingt unverständlich.
+**Empfehlung, so gebaut:** englisch vorlesen und den nur deutschen Absatz
+weglassen. Wer Englisch hört, versteht so alles, was er hört.
+**Alternative:** den ganzen Fakt deutsch vorlesen, sobald ein Absatz fehlt.
+Vollständig, aber für die meisten englischen Nutzer nicht verständlich.
+Einzelheiten in `docs/rebuild/p39-audio.md`.
+
 ## Beantwortet
 
 - 15.12.2026, Janek: Runde 1 und 2 nach Empfehlung, siehe

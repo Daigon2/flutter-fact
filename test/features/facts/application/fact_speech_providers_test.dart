@@ -23,9 +23,10 @@ void main() {
   }
 
   group('speechLanguageTagFor', () {
-    // `lang === 'en' ? 'en-US' : 'de-DE'`, `audio-player.jsx:262`.
-    test('Englisch wird en-US', () {
-      expect(speechLanguageTagFor('en'), 'en-US');
+    // `lang === 'en' ? 'en-GB' : 'de-DE'`, `audio-player.jsx:18` seit
+    // `58c6f05`, vorher `en-US`.
+    test('Englisch wird en-GB', () {
+      expect(speechLanguageTagFor('en'), 'en-GB');
     });
 
     test('Deutsch wird de-DE', () {
@@ -197,6 +198,112 @@ void main() {
       await notifier.stop();
 
       expect(container.read(factSpeechProvider).factId, isNull);
+    });
+  });
+
+  group('stopFor, beenden beim Verlassen der Akte (P39)', () {
+    test('beendet den Vortrag des eigenen Fakts', () async {
+      final ProviderContainer container = newContainer();
+      final FactSpeechNotifier notifier = container.read(
+        factSpeechProvider.notifier,
+      );
+      await notifier.speak(
+        factId: const FactId(7),
+        text: 'Text',
+        languageTag: 'de-DE',
+      );
+
+      await notifier.stopFor(const FactId(7));
+
+      expect(speech.commands, <String>['stop']);
+      expect(container.read(factSpeechProvider).factId, isNull);
+    });
+
+    test('auch einen angehaltenen', () async {
+      final ProviderContainer container = newContainer();
+      final FactSpeechNotifier notifier = container.read(
+        factSpeechProvider.notifier,
+      );
+      await notifier.speak(
+        factId: const FactId(7),
+        text: 'Text',
+        languageTag: 'de-DE',
+      );
+      speech.emit(SpeechState.paused);
+      await pumpEventQueue();
+
+      await notifier.stopFor(const FactId(7));
+
+      expect(speech.commands, <String>['stop']);
+    });
+
+    test('lässt den Vortrag eines anderen Fakts weiterlaufen', () async {
+      // Die App öffnet den nächsten Fakt, bevor die alte Seite entsorgt ist.
+      // Deren Abschied darf den neuen Vortrag nicht abwürgen.
+      final ProviderContainer container = newContainer();
+      final FactSpeechNotifier notifier = container.read(
+        factSpeechProvider.notifier,
+      );
+      await notifier.speak(
+        factId: const FactId(3),
+        text: 'Neu',
+        languageTag: 'de-DE',
+      );
+
+      await notifier.stopFor(const FactId(7));
+
+      expect(speech.commands, isEmpty);
+      expect(container.read(factSpeechProvider).factId, const FactId(3));
+    });
+
+    test('ohne Vortrag passiert nichts', () async {
+      final ProviderContainer container = newContainer();
+
+      await container
+          .read(factSpeechProvider.notifier)
+          .stopFor(const FactId(7));
+
+      expect(speech.commands, isEmpty);
+    });
+
+    test('nach dem Ende des Vortrags auch nicht', () async {
+      // Der Fakt bleibt nach dem Ende stehen (siehe `factId`), aber es gibt
+      // nichts mehr zu beenden.
+      final ProviderContainer container = newContainer();
+      final FactSpeechNotifier notifier = container.read(
+        factSpeechProvider.notifier,
+      );
+      await notifier.speak(
+        factId: const FactId(7),
+        text: 'Text',
+        languageTag: 'de-DE',
+      );
+      speech.emit(SpeechState.idle);
+      await pumpEventQueue();
+
+      await notifier.stopFor(const FactId(7));
+
+      expect(speech.commands, isEmpty);
+    });
+
+    test('nach dem Entsorgen wirft es nicht', () async {
+      // Die Akte ruft es aus ihrem `dispose`, und beim Abbau der ganzen App
+      // ist der Container dann schon weg.
+      final ProviderContainer container = ProviderContainer(
+        overrides: [speechServiceProvider.overrideWithValue(speech)],
+      );
+      final FactSpeechNotifier notifier = container.read(
+        factSpeechProvider.notifier,
+      );
+      await notifier.speak(
+        factId: const FactId(7),
+        text: 'Text',
+        languageTag: 'de-DE',
+      );
+      container.dispose();
+
+      await expectLater(notifier.stopFor(const FactId(7)), completes);
+      expect(speech.commands, isEmpty);
     });
   });
 

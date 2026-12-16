@@ -62,8 +62,9 @@
 ///
 /// ## Was hier bewusst fehlt
 ///
-/// **Die Wahl der Stimme** (`setVoice`). Sie hängt an E-15 und ist offen, siehe
-/// `defaultSpeechRate`. **Die iOS-Audio-Kategorie** (`setIosAudioCategory`):
+/// **Eine gespeicherte Stimme.** Die beste Gerätestimme wählt seit P39
+/// [bestSpeechVoice]; eine Auswahl durch den Nutzer kommt mit dem
+/// Einstellungs-Bildschirm (E-71). **Die iOS-Audio-Kategorie** (`setIosAudioCategory`):
 /// ob der Vortrag über den Klingelton-Kanal oder den Medienkanal läuft und was
 /// bei aktivem Stummschalter passiert, ist am Gerät zu messen und nicht zu
 /// raten. Steht als Gerätefrage im Protokoll.
@@ -72,6 +73,7 @@ library;
 import 'dart:async';
 
 import 'package:fact_app/services/speech/speech_service.dart';
+import 'package:fact_app/services/speech/speech_voice.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 
 /// [SpeechService] auf der Sprachausgabe des Geräts.
@@ -107,6 +109,14 @@ final class FlutterTtsSpeechService implements SpeechService {
   /// Siehe Eigenheit 2 im Kopf dieser Datei: Android setzt nur fort, wenn
   /// derselbe Text noch einmal kommt.
   String? _lastText;
+
+  /// Die Stimmen des Geräts, einmal je Sitzung gelesen (P39).
+  ///
+  /// `null`, solange keine brauchbare Antwort kam. Eine leere oder
+  /// gescheiterte Antwort wird **nicht** gemerkt: Android meldet vor dem
+  /// Start seiner Sprachausgabe mitunter nichts, und dann bliebe es für die
+  /// ganze Sitzung bei der Standardstimme.
+  List<SpeechVoice>? _voices;
 
   @override
   Stream<SpeechState> stateUpdates() => _states.stream;
@@ -144,11 +154,44 @@ final class FlutterTtsSpeechService implements SpeechService {
       return;
     }
     _lastText = text;
+    final SpeechVoice? voice = bestSpeechVoice(
+      await _availableVoices(),
+      languageTag,
+    );
     await _guard(() async {
+      // **Erst die Sprache, dann die Stimme.** `setLanguage` setzt auf iOS
+      // die Stimme zurück (`SwiftFlutterTtsPlugin.swift:248-255`). Ohne
+      // passende Stimme bleibt es bei der Sprache, und das Gerät nimmt seine
+      // Standardstimme dafür.
       await _tts.setLanguage(languageTag);
+      if (voice != null) {
+        await _tts.setVoice(voice.toPlatform());
+      }
       await _tts.setSpeechRate(_pluginRate(rate));
       await _tts.speak(text);
     });
+  }
+
+  /// Die Stimmen des Geräts, oder keine.
+  ///
+  /// **Eine eigene Klammer und nicht [_guard] um alles:** scheitert nur die
+  /// Abfrage, soll trotzdem gesprochen werden, mit der Standardstimme.
+  Future<List<SpeechVoice>> _availableVoices() async {
+    final List<SpeechVoice>? known = _voices;
+    if (known != null) {
+      return known;
+    }
+    try {
+      final List<SpeechVoice> read = speechVoicesFromPlatform(
+        await _tts.getVoices,
+      );
+      if (read.isNotEmpty) {
+        _voices = read;
+      }
+      return read;
+    } on Object {
+      return const <SpeechVoice>[];
+    }
   }
 
   @override
