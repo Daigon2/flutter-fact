@@ -23,6 +23,15 @@ verbunden. Ab jetzt kommen Datenbankänderungen als Migration per PR nach
 **Frage:** Welches Projekt ist verbunden (Ref), und ist „Deploy to
 production" an? Wenn ja, landet jede gemergte Migration sofort live, und wir
 behandeln Datenbank-PRs entsprechend vorsichtig.
+**Gemessen am 16.12.2026 vormittags (nur gelesen):** `20261216090000_fact_text_hook`
+liegt seit der Nacht auf `main`, steht live aber nicht in der Liste der
+Migrationen. Der Merge hat sie also nicht ausgespielt. Ob die Integration aus
+ist, an einem anderen Projekt hängt oder gescheitert ist, sieht man nur im
+Dashboard.
+**Damit offen:** Wer spielt `20261216090000_fact_text_hook.sql` und
+`20261216100000_public_cities.sql` live ein, und auf welchem Weg? Beide sind
+rein additiv. Ohne sie läuft die App, zeigt aber keine Hooks und statt der
+Stadt „Unterwegs“.
 
 ### D3 Wie kommen die Anreißer (Hooks) in die Datenbank?
 
@@ -92,6 +101,18 @@ schon in `pubspec.lock` (6.3.2), kommt also nicht neu in die App.
 **Frage:** Freigabe, es in `pubspec.yaml` einzutragen?
 **Empfehlung:** ja. Wer einwilligt, muss den Text vorher mit einem Tipp lesen
 können, und für die Prüfung in den Stores gehört der Link ohnehin hinein.
+
+### D7 Darf die Stadt-Kennung in den geteilten Kern?
+**Lage:** Seit P11 trägt jeder Fakt die Kennung seiner Stadt, und die
+Stadtliste trägt dieselbe. Beide Domänen brauchen den Typ `CityId`, dürfen
+sich gegenseitig aber nicht importieren (Gate 6). Er liegt deshalb in
+`lib/kernel/`, neben den zwei Rätsel-Typen, und steht als Nachtrag in ADR-008.
+**Frage:** Einverstanden? ADR-008 verlangt für jeden neuen Typ im Kern eine
+Entscheidung.
+**Alternative:** auf beiden Seiten ein einfacher Text. Dann kann man Kennung,
+Slug und Name wieder verwechseln, und das war E-11.
+**Empfehlung, so gebaut:** im Kern lassen. Zurück geht es mit einem Typ und
+zwei Feldern.
 
 ## An Janek
 
@@ -298,6 +319,18 @@ weglassen. Wer Englisch hört, versteht so alles, was er hört.
 **Alternative:** den ganzen Fakt deutsch vorlesen, sobald ein Absatz fehlt.
 Vollständig, aber für die meisten englischen Nutzer nicht verständlich.
 Einzelheiten in `docs/rebuild/p39-audio.md`.
+
+### J18 Was sagt die Schnitzeljagd, wenn es hier keine Stadt gibt?
+**Lage:** Wer die Schnitzeljagd mehr als 30 km von jeder FACT-Stadt entfernt
+öffnet, kann keine starten. Die PWA sagt dort „Standort wird gesucht … Erlaube
+den Standortzugriff“, auch wenn der Standort längst bekannt ist. Das führt in
+die Irre. Die App zeigt stattdessen den vorhandenen Satz „Für diese Stadt sind
+noch keine Hotspots vorhanden.“, und der passt auch nur halb.
+**Möglichkeiten:** den Satz lassen, oder einen eigenen schreiben.
+**Empfehlung:** ein eigener Text. Vorschlag: „Hier gibt es FACT noch nicht.
+Schieb die Karte in eine unserer Städte und starte dort.“, englisch „FACT isn't
+here yet. Move the map to one of our cities and start there.“
+**Bis dahin gebaut:** der vorhandene Satz.
 
 ## Beantwortet
 

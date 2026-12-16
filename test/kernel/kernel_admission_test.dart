@@ -115,11 +115,15 @@ void main() {
     );
   });
 
-  test('die Tabelle nennt heute genau die zwei entschiedenen Typen', () {
+  test('die Tabelle nennt heute genau die drei entschiedenen Typen', () {
     // Die schärfste der drei Zusicherungen, und die einzige, die bei einem
     // gewollten Wachstum absichtlich anschlägt. Sie ist der Ort, an dem ADR-008s
     // eigener Review-Auslöser „the kernel grows past a handful of types" zuerst
     // sichtbar wird, und deshalb steht die Zahl hier und nicht nur in Prosa.
-    expect(typesNamedInAdr(), <String>{'PuzzleDifficulty', 'PuzzleOperand'});
+    expect(typesNamedInAdr(), <String>{
+      'PuzzleDifficulty',
+      'PuzzleOperand',
+      'CityId',
+    });
   });
 }

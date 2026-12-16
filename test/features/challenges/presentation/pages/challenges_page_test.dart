@@ -20,6 +20,8 @@ import 'package:fact_app/features/challenges/presentation/widgets/challenge_setu
 import 'package:fact_app/features/challenges/presentation/widgets/hunt_pause_view.dart';
 import 'package:fact_app/features/challenges/presentation/widgets/hunt_result_view.dart';
 import 'package:fact_app/features/challenges/presentation/widgets/hunt_start_point_view.dart';
+import 'package:fact_app/features/city/application/current_city_providers.dart';
+import 'package:fact_app/features/city/domain/entities/city.dart';
 import 'package:fact_app/features/facts/application/fact_providers.dart';
 import 'package:fact_app/features/facts/domain/entities/fact.dart';
 import 'package:fact_app/features/facts/domain/entities/fact_puzzle.dart';
@@ -27,7 +29,11 @@ import 'package:fact_app/features/facts/domain/value_objects/fact_city.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_coordinates.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_id.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_text.dart';
+import 'package:fact_app/kernel/city_id.dart';
 import 'package:fact_app/kernel/puzzle_difficulty.dart';
+import 'package:fact_app/services/location/device_position.dart';
+import 'package:fact_app/services/location/location_providers.dart';
+import 'package:fact_app/services/location/location_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -65,6 +71,9 @@ void main() {
     // vormacht.
     HuntRun? seededRun,
     _OverviewCounter? overview,
+    // Die Stadt, in der der Nutzer steht. `null` heißt: in keiner.
+    City? city = _muenchen,
+    DevicePosition? position,
   }) async {
     tester.view
       ..physicalSize = size * 3
@@ -86,6 +95,9 @@ void main() {
           // und der Test endet mit „A Timer is still pending". Derselbe Grund,
           // aus dem `map_page_test.dart` `factOverlayProvider` überschreibt.
           allFactsProvider.overrideWith((ref) async => facts),
+          positionCityProvider.overrideWithValue(city),
+          if (position != null)
+            locationServiceProvider.overrideWithValue(_FixedLocation(position)),
           huntRunProvider.overrideWith(() => _SeededHuntRunNotifier(seededRun)),
         ],
         child: MaterialApp(
@@ -143,10 +155,7 @@ void main() {
       await pump(tester);
 
       // `:1686-1690`, der dunkle Kasten.
-      expect(
-        find.text(stringsOf().text('challenge.hero.city').toUpperCase()),
-        findsOneWidget,
-      );
+      expect(find.text('SCHNITZELJAGD IN MÜNCHEN'), findsOneWidget);
       expect(
         find.text(stringsOf().text('challenge.hero.desc')),
         findsOneWidget,
@@ -172,6 +181,24 @@ void main() {
       );
       // `:1749`.
       expect(find.text(stringsOf().text('group.join.cta')), findsOneWidget);
+    });
+
+    testWidgets('der Kopf nennt die Stadt in der Sprache der App', (
+      WidgetTester tester,
+    ) async {
+      await pump(tester, language: AppLanguage.en);
+      expect(find.text('SCAVENGER HUNT IN MUNICH'), findsOneWidget);
+
+      await tester.pumpWidget(const SizedBox());
+      await pump(tester, city: _rom);
+      expect(find.text('SCHNITZELJAGD IN ROM'), findsOneWidget);
+    });
+
+    testWidgets('ohne Stadt nennt der Kopf keine', (WidgetTester tester) async {
+      await pump(tester, city: null);
+
+      expect(find.text('SCHNITZELJAGD VOR ORT'), findsOneWidget);
+      expect(find.textContaining('MÜNCHEN'), findsNothing);
     });
 
     testWidgets('der Zähler steht auf 1/3 und hat keinen Zurück-Knopf', (
@@ -875,6 +902,90 @@ void main() {
       expect(find.text('Englischer Garten / Chinesischer Turm'), findsNothing);
     });
 
+    testWidgets('in Rom stehen römische Startpunkte da und keine Münchner', (
+      WidgetTester tester,
+    ) async {
+      await pump(tester, city: _rom);
+      await goToPicker(tester);
+
+      expect(find.byKey(HuntStartPointView.optionKey(0)), findsOneWidget);
+      expect(find.text('Marienplatz'), findsNothing);
+    });
+
+    testWidgets('ohne Stadt und ohne Ortung wird der Standort gesucht', (
+      WidgetTester tester,
+    ) async {
+      // `screen-challenge.jsx:1209-1223`.
+      await pump(tester, city: null, facts: _munichFacts());
+      await goToPicker(tester);
+
+      expect(
+        find.text(stringsOf().text('hunt.spot.locatingTitle')),
+        findsOneWidget,
+      );
+      expect(find.byKey(HuntStartPointView.startKey), findsNothing);
+      expect(find.text('Marienplatz'), findsNothing);
+
+      await tapAt(tester, find.byKey(HuntStartPointView.backKey));
+      expect(find.text('1/3'), findsOneWidget);
+    });
+
+    testWidgets('mit Ortung außerhalb jeder Stadt bittet niemand um sie', (
+      WidgetTester tester,
+    ) async {
+      // Reykjavik. Die Quelle sagt auch hier „Standort wird gesucht …“, obwohl
+      // er längst da ist.
+      await pump(
+        tester,
+        city: null,
+        facts: _munichFacts(),
+        position: DevicePosition(
+          latitude: 64.1466,
+          longitude: -21.9426,
+          accuracyInMeters: 8,
+          measuredAtUtc: DateTime.utc(2026, 12, 16),
+        ),
+      );
+      await goToPicker(tester);
+
+      expect(
+        find.text(stringsOf().text('hunt.spot.locatingTitle')),
+        findsNothing,
+      );
+      expect(
+        find.text(stringsOf().text('challenge.hotspot.empty')),
+        findsOneWidget,
+      );
+      expect(find.byKey(HuntStartPointView.startKey), findsNothing);
+    });
+
+    testWidgets('eine Jagd in Rom nimmt keine Münchner Fakten', (
+      WidgetTester tester,
+    ) async {
+      await pump(tester, city: _rom, facts: _munichFacts());
+      await goToPicker(tester);
+      await tapAt(tester, find.byKey(HuntStartPointView.startKey));
+
+      expect(find.byKey(ChallengesPage.toastKey), findsOneWidget);
+      expect(find.byType(HuntPauseView), findsNothing);
+    });
+
+    testWidgets('die Jagd behält ihre Stadt, auch wenn die aktuelle wechselt', (
+      WidgetTester tester,
+    ) async {
+      // `hunt.city`, `screen-challenge.jsx:975`.
+      await pump(
+        tester,
+        city: _rom,
+        seededRun: HuntRun.start(
+          _testPlan(stopCount: 2, city: const FactCity('München')),
+        ),
+      );
+
+      expect(find.textContaining('München · '), findsOneWidget);
+      expect(find.textContaining('Rom'), findsNothing);
+    });
+
     testWidgets('„Zurück" führt in den Assistenten und setzt ihn zurück', (
       WidgetTester tester,
     ) async {
@@ -1219,6 +1330,25 @@ void _expectInsideScreen(WidgetTester tester, Size size) {
   walk(tester.renderObject(find.byType(ChallengesPage)));
 }
 
+const City _muenchen = City(
+  id: CityId('id-muenchen'),
+  slug: 'muenchen',
+  name: 'München',
+  names: <String, String>{'de': 'München', 'en': 'Munich'},
+);
+
+const City _rom = City(id: CityId('id-rom'), slug: 'rom', name: 'Rom');
+
+class _FixedLocation implements LocationService {
+  const _FixedLocation(this.position);
+
+  final DevicePosition position;
+
+  @override
+  Stream<DevicePosition> positionUpdates() =>
+      Stream<DevicePosition>.value(position);
+}
+
 /// Ein Bestand, aus dem der Generator eine Jagd über fünf Stationen bauen kann.
 ///
 /// Fünf mal fünf Fakten im Abstand von 300 Metern um den Marienplatz, also
@@ -1262,7 +1392,7 @@ List<Fact> _munichFacts({
 /// Ein [HuntPlan] mit [stopCount] Stationen, für die Verzweigungstests im
 /// Zustand des Reiters. Anders als [_munichFacts] geht es hier nicht um den
 /// Generator, sondern nur darum, einen gültigen [HuntRun] zu bauen.
-HuntPlan _testPlan({required int stopCount}) {
+HuntPlan _testPlan({required int stopCount, FactCity? city}) {
   return HuntPlan(
     stops: <HuntStop>[
       for (int i = 1; i <= stopCount; i++)
@@ -1270,6 +1400,7 @@ HuntPlan _testPlan({required int stopCount}) {
           fact: Fact(
             id: FactId(i),
             content: FactText(title: 'Fakt $i'),
+            city: city,
             coordinates: FactCoordinates(latitude: 48.0 + i, longitude: 11.0),
             puzzles: const <FactPuzzle>[
               FactPuzzle(

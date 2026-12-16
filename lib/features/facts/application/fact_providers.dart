@@ -66,11 +66,9 @@ final Provider<FactRepository> factRepositoryProvider =
 ///
 /// ## Ohne Stadtfilter, und das ist kein Versäumnis
 ///
-/// [FactQuery.all], wie `api.jsx:119` in der Quelle. Die Stadtauswahl gehört
-/// `features/city`, das es nicht gibt; eine hier verdrahtete Stadt wäre genau
-/// die Annahme, die die Mehrstadt-Invariante verbietet. Wer eine Stadt
-/// braucht, filtert selbst über [FactCity.matchesSlug], und der
-/// Startpunkt-Picker tut genau das.
+/// [FactQuery.all], wie `api.jsx:119` in der Quelle. Die aktuelle Stadt gehört
+/// `features/city`, und wer sie braucht, filtert selbst über [FactCity.isIn],
+/// wie die Schnitzeljagd.
 ///
 /// **Eine leere Liste ist hier nicht dasselbe wie ein Fehlschlag.**
 /// `FactRepository` wirft bei Infrastrukturproblemen, und der `AsyncError`

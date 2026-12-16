@@ -123,8 +123,9 @@ feature domain carries it as a coupling point.
 |---|---|---|
 | `PuzzleDifficulty` | `facts`, `puzzles`, `challenges` | `fromCode` is true for every user: the raw value comes from the same column in all three. |
 | `PuzzleOperand` | `facts`, `puzzles` | Two nullable strings and value equality. No behaviour at all, so rule 3 is trivially met. |
+| `CityId` | `facts`, `city` | Added 2026-12-16, see the amendment. One string and value equality. |
 
-Both replace a pair of duplicates. **The kernel starts by removing more code
+The first two replace a pair of duplicates. **The kernel starts by removing more code
 than it adds**, and that is the shape a kernel entry should have.
 
 ### Deliberately not admitted
@@ -318,6 +319,22 @@ check that is deliberately absent:
   `toString` and one `fromCode`-style factory. That would have rejected
   `PuzzleDifficulty.fromCode` on a bad day and accepted a badly named role-bound
   method on any day. Not built, and this is the reason.
+
+### 2026-12-16: `CityId` is admitted (P11)
+
+`facts/domain` carries the city a fact belongs to (`public.facts.city_id`), and
+`city/domain` carries the city itself (`public.cities.id`). Comparing the two is
+the whole point of the identity, and neither domain may import the other. All
+four rules hold: two domains need it in code that exists, it is pure Dart, it
+has no behaviour beyond value equality, and this table changed in the same
+commit. `domain-map.md` §6 already allowed `CityId` as a shared value type;
+this entry says where that contract lives. The **city** (names, centre, the
+30 km rule) stays in `features/city`, only its identity is shared.
+
+Unlike the first two entries it does not replace a duplicate. The alternative
+was a raw `String` on both sides, and mixing up id, slug and display name is
+exactly what E-11 recorded. Awaiting confirmation as D7 in
+`docs/rebuild/fragen.md`; taking it back costs one type and two fields.
 
 ## Review triggers
 

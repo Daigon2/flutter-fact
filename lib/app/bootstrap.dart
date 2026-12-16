@@ -9,12 +9,17 @@ import 'package:fact_app/core/diagnostics/diagnostics_providers.dart';
 import 'package:fact_app/core/preferences/key_value_store.dart';
 import 'package:fact_app/features/challenges/application/active_hunt_providers.dart';
 import 'package:fact_app/features/challenges/data/key_value_active_hunt_store.dart';
+import 'package:fact_app/features/city/application/city_providers.dart';
+import 'package:fact_app/features/city/application/current_city_providers.dart';
+import 'package:fact_app/features/city/data/supabase_city_repository.dart';
+import 'package:fact_app/features/city/domain/value_objects/city_point.dart';
 import 'package:fact_app/features/collection/application/collect_fact_service.dart';
 import 'package:fact_app/features/collection/data/repositories/supabase_collection_repository.dart';
 import 'package:fact_app/features/discovery/application/location_prime_providers.dart';
 import 'package:fact_app/features/discovery/application/map_orientation_providers.dart';
 import 'package:fact_app/features/discovery/data/key_value_location_prime_store.dart';
 import 'package:fact_app/features/discovery/data/key_value_map_orientation_store.dart';
+import 'package:fact_app/features/discovery/presentation/notifiers/user_location_providers.dart';
 import 'package:fact_app/features/facts/application/collected_facts_providers.dart';
 import 'package:fact_app/features/facts/application/fact_providers.dart';
 import 'package:fact_app/features/facts/data/key_value_collected_facts_store.dart';
@@ -34,6 +39,7 @@ import 'package:fact_app/features/settings/data/key_value_text_size_store.dart';
 import 'package:fact_app/services/audio/audioplayers_tone_service.dart';
 import 'package:fact_app/services/audio/tone_providers.dart';
 import 'package:fact_app/services/diagnostics/console_diagnostic_sink.dart';
+import 'package:fact_app/services/location/device_position.dart';
 import 'package:fact_app/services/location/geolocator_location_service.dart';
 import 'package:fact_app/services/location/location_providers.dart';
 import 'package:fact_app/services/preferences/shared_preferences_key_value_store.dart';
@@ -219,6 +225,25 @@ ProviderScope productionProviderScope({
       locationPermissionServiceProvider.overrideWith(
         (ref) => const GeolocatorLocationService(),
       ),
+      // P11: die Städteliste. Ohne diesen Override gälte eine leere Liste, und
+      // die App stünde überall „Unterwegs“, ohne Fehler.
+      cityRepositoryProvider.overrideWith(
+        (ref) => SupabaseCityRepository(
+          ref.watch(supabaseClientProvider),
+          diagnostics: ref.watch(diagnosticSinkProvider),
+        ),
+      ),
+      // P11: der gefilterte Standort der Karte. `city` sieht
+      // `discovery/presentation` nicht, die Komposition reicht ihn hinein.
+      cityPositionProvider.overrideWith((ref) {
+        final DevicePosition? fix = ref.watch(
+          userLocationProvider.select((state) => state.fix),
+        );
+        return CityPoint.tryFrom(
+          latitude: fix?.latitude,
+          longitude: fix?.longitude,
+        );
+      }),
       // P36: die Erklärkarte wartet, solange das Tutorial noch kommen kann
       // (`mapTourDone`, `screen-map.jsx:5856`). `discovery` sieht
       // `app/onboarding` nicht, die Komposition reicht die Antwort hinein.

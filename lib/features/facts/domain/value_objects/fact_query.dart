@@ -5,12 +5,9 @@
 /// liest, ist deren Sache und darf sich ändern, ohne dass ein Aufrufer
 /// nachzieht.
 ///
-/// Der Stadtfilter greift **im Client**, nicht in der Abfrage. Grund: die
-/// Datenbank speichert `facts.city` als Anzeigename, der Client rechnet mit
-/// Slugs, und die Normalisierung liegt in der SQL-Funktion `_slugify`, die über
-/// PostgREST nicht als Filter verfügbar ist. Die PWA löst das genauso: sie
-/// lädt alle veröffentlichten Fakten und filtert danach
-/// (`02_Frontend/app/api.jsx:119`). Siehe `FactCity` und E-11.
+/// Der Stadtfilter greift **im Client**, nicht in der Abfrage, wie in der PWA:
+/// sie lädt alle veröffentlichten Fakten und filtert danach
+/// (`02_Frontend/app/api.jsx:119`). Siehe `FactCity`.
 class FactQuery {
   /// Ohne Argumente: alle veröffentlichten Fakten.
   const FactQuery({this.citySlug});

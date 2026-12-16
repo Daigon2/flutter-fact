@@ -312,16 +312,23 @@ Jagd-Feinschliff und Creator bei ihren Schritten nach v1.
 - [ ] **P10 Rangliste** über `get_leaderboard` und `get_player_card`.
   Spielerkarte wie in der PWA (`b54d859`); Geschichten-Zahl und Leveltitel
   liefert `get_player_card` nicht, also die RPC erweitern oder ableiten.
-- [ ] **P11 Stadt bekommt ein Zuhause.** `CityId`, `currentCityProvider`,
-  Mapper liest `city_id`/`city_slug`, die Platzhalter „München" verschwinden.
+- [x] **P11 Stadt bekommt ein Zuhause.** `CityId`, `currentCityProvider`,
+  Mapper liest `city_id`/`city_slug`, die Platzhalter „München" in Karte und
+  Schnitzeljagd sind weg. Ohne Stadt (leere Liste, kein Netz, über 30 km
+  entfernt) steht „Unterwegs“. Die Vorauswahl München in der Registrierung
+  bleibt bis P12b. Spezifikation `docs/rebuild/p11-p12-stadt.md`, Fragen D7, J18.
 
 - [ ] **P12b Heimatort auf den Server.** Nach P11 und P12: die Auswahl bei
   der Registrierung liefert eine Stadt-ID, der erste Login schreibt sie über
-  `set_account_preferences`, wie den Namen in P06.
+  `set_account_preferences`, wie den Namen in P06. Dabei die Vorauswahl
+  München entfernen (`signup_page.dart`): wer nichts wählt, schickt heute
+  München mit, die PWA wählt nichts vor.
 
 ### Datenbank-Lücken (auf Dairens Schema, je eine Migration mit pgTAP)
 
-- [ ] **P12 Öffentliche Städteliste** (View oder RPC: id, slug, Name je Sprache, Mittelpunkt).
+- [x] **P12 Öffentliche Städteliste.** View `public.cities` (id, slug, Name je
+  Sprache, Land, Mittelpunkt), nur freigeschaltete Städte, 21 pgTAP-Prüfungen.
+  Nur lokal ausgespielt, live erst mit D2.
 - [ ] **P13 Rätsel-Auswertung** `submit_puzzle_answer`, Belohnung als eigener Anlass.
 - [ ] **P14 Konto löschen** (Store-Pflicht).
 - [ ] **P15 Hinweise** lesen und kaufen, Kosten als Wallet-Buchung.

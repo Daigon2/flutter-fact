@@ -6,6 +6,7 @@ import 'package:fact_app/app/routing/app_routes.dart';
 import 'package:fact_app/core/async/detached_work.dart';
 import 'package:fact_app/core/diagnostics/diagnostic_sink.dart';
 import 'package:fact_app/core/diagnostics/diagnostics_providers.dart';
+import 'package:fact_app/features/city/application/current_city_providers.dart';
 import 'package:fact_app/features/discovery/application/map_orientation_providers.dart';
 import 'package:fact_app/features/discovery/domain/map_orientation.dart';
 import 'package:fact_app/features/discovery/presentation/discovery_balloon_anchor.dart';
@@ -137,15 +138,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 ///    Laufzeit, und ein Bild für ein 3x-Gerät muss dreifach aufgelöst sein.
 ///    `MediaQuery` gibt es nur mit einem `BuildContext`.
 ///
-/// ## Die Platzhalterwerte, und warum sie so und nicht anders lauten
+/// ## Woher die Werte im Top-Chrome kommen
 ///
-/// Der Name der Stadt gehört einer Domäne, die es noch nicht gibt:
-/// [placeholderCityName] ist `CITIES[0]` ohne Kartenmitte
-/// (`screen-map.jsx:3008`) und verschwindet mit `features/city`. Münzen,
-/// Level und Fortschritt kommen seit P09 (15.12.2026) vom Server, über
-/// `shownProgressProvider` und `shownLevelProvider`. **Die Stadt-Pille bewegt in Schritt 13 nur die Kamera**,
-/// ihren Text zieht sie weiterhin aus dem Platzhalter: `detectCity` über die
-/// Kartenmitte (`screen-map.jsx:310-322`, `:2992-3008`) gehört `features/city`.
+/// Münzen, Level und Fortschritt kommen vom Server (P09), über
+/// `shownProgressProvider` und `shownLevelProvider`. Die Stadt-Pille zeigt
+/// seit P11 `currentCityProvider`, also die Stadt an der Kartenmitte, und
+/// „Unterwegs“, wenn dort keine ist. Ein Tipp auf sie bewegt heute die Kamera;
+/// das Städte-Blatt der PWA ist P42.
 class MapPage extends ConsumerStatefulWidget {
   /// Erzeugt den Karten-Bildschirm mit der Kartenfläche [mapSurface].
   const MapPage({
@@ -253,18 +252,12 @@ class MapPage extends ConsumerStatefulWidget {
   /// Koordinate steht nicht daneben.
   static const String unreadableFactIdEvent = 'discovery.collect.unreadable_id';
 
-  /// Stadtname ohne Kartenmitte und ohne `features/city`.
-  ///
-  /// Das ist die Rückfallstadt der Quelle, nicht eine fest verdrahtete
-  /// Annahme: `detectCity` läuft über zwölf Städte (`screen-map.jsx:310-322`),
-  /// und ohne Kartenmitte und ohne GPS nimmt der Bildschirm die erste
-  /// (`:3006-3008`). Mehrstädtigkeit bleibt damit erhalten, [MapTopChrome]
-  /// bekommt den Namen von außen.
-  static const String placeholderCityName = 'München';
-
   /// Wo die Karte steht, bis der erste GPS-Fix kommt.
   ///
-  /// Dieselbe Rückfallposition wie oben, aus derselben Zeile:
+  /// **Startinhalt, keine Annahme über die Stadt:** irgendwo muss die Karte
+  /// stehen, und FACT startet in München. Welche Stadt die Pille nennt, folgt
+  /// daraus nicht, das entscheidet die Städteliste.
+  ///
   /// `screen-map.jsx:1668` nimmt `cachedPos || { lat: 48.1351, lng: 11.5820 }`
   /// und setzt damit `center`, `zoom: 14`, `pitch: 35` und `bearing: 0`
   /// (`:1669-1682`). Sie steht hier und nicht im Karten-Host: der Host hat
@@ -1371,7 +1364,11 @@ class _MapPageState extends ConsumerState<MapPage> {
         // der Quelle), unter dem Top-Chrome und seinen Blasen.
         const LocationStatusLayer(),
         MapTopChrome(
-          cityName: MapPage.placeholderCityName,
+          cityName:
+              ref
+                  .watch(currentCityProvider)
+                  ?.nameIn(ref.watch(appLanguageProvider).code) ??
+              ref.watch(appStringsProvider).text('map.cityNone'),
           coins: ref.watch(shownProgressProvider).coinBalance,
           level: ref.watch(shownLevelProvider).level,
           levelPercent: ref.watch(shownLevelProvider).percent,

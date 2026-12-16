@@ -48,7 +48,7 @@ select results_eq(
   'anon führt genau die sieben öffentlichen Lesefunktionen aus'
 );
 
--- 5. anon liest in public genau die Fakten-View.
+-- 5. anon liest in public genau die Fakten und die Städteliste.
 select results_eq(
   $$ select c.relname::text collate "default"
        from pg_class c join pg_namespace n on n.oid = c.relnamespace
@@ -56,8 +56,8 @@ select results_eq(
         and c.relkind in ('r', 'v', 'm')
         and has_table_privilege('anon', c.oid, 'select')
       order by 1 $$,
-  $$ values ('facts') $$,
-  'anon liest in public nur facts'
+  $$ values ('cities'), ('facts') $$,
+  'anon liest in public nur cities und facts'
 );
 
 -- 6. authenticated schreibt auf keine Relation in public ganzer Zeile nach.

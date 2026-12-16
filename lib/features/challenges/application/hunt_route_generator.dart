@@ -20,9 +20,8 @@
 ///
 /// * **Der Stadt-Filter** (`:110-121`, `:155-159`). `factCity()` fällt dort
 ///   über `window.detectCity` auf die nächste Pilotstadt zurück, weil `ort`
-///   („Marienplatz · Altstadt") nicht auf „München" passt. Der Stadtbegriff
-///   ist mit E-11 offen: die Datenbank speichert den Anzeigenamen, das
-///   Frontend benutzt Slugs. Deshalb bekommt diese Funktion die Fakten
+///   („Marienplatz · Altstadt") nicht auf „München" passt. Hier trägt
+///   jeder Fakt seine Stadt. Deshalb bekommt diese Funktion die Fakten
 ///   **bereits auf die Stadt eingegrenzt** und entscheidet nichts über
 ///   Stadt-Identität.
 /// * **Die kuratierten Themenrouten** (`:147-152`, `:162-167`, `:231`). Sie

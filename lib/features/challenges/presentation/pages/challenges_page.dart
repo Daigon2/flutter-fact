@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:fact_app/app/localization/localization_providers.dart';
 import 'package:fact_app/app/routing/app_routes.dart';
 import 'package:fact_app/features/challenges/application/active_hunt_providers.dart';
+import 'package:fact_app/features/challenges/application/hunt_city.dart';
 import 'package:fact_app/features/challenges/application/hunt_hotspot.dart';
 import 'package:fact_app/features/challenges/application/hunt_plan.dart';
 import 'package:fact_app/features/challenges/application/hunt_route_generator.dart';
@@ -15,6 +16,8 @@ import 'package:fact_app/features/challenges/presentation/widgets/challenge_toas
 import 'package:fact_app/features/challenges/presentation/widgets/hunt_pause_view.dart';
 import 'package:fact_app/features/challenges/presentation/widgets/hunt_result_view.dart';
 import 'package:fact_app/features/challenges/presentation/widgets/hunt_start_point_view.dart';
+import 'package:fact_app/features/city/application/city_providers.dart';
+import 'package:fact_app/features/city/domain/entities/city.dart';
 import 'package:fact_app/features/facts/application/fact_providers.dart';
 import 'package:fact_app/features/facts/domain/entities/fact.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_city.dart';
@@ -82,32 +85,6 @@ class ChallengesPage extends ConsumerStatefulWidget {
   /// Regel „zurück an dessen Anfang“ (`app.jsx:868-869`), siehe
   /// `docs/rebuild/p32-tabs.md`. Nur die Änderung zählt, nicht der Wert.
   final int overviewRequests;
-
-  /// Die Stadt, für die Hotspots und Fakten gesucht werden.
-  ///
-  /// **Ein Platzhalter, kein Architekturentscheid**, wortgleich zu
-  /// `MapPage.placeholderCityName` und aus demselben Grund: die
-  /// Stadt-Identität gehört `features/city`, das es noch nicht gibt.
-  /// Mehrstädtigkeit bleibt erhalten: der Wert geht als [FactCity] in
-  /// [huntHotspotsForCity] und in den Faktenfilter, beides ist auf einen
-  /// beliebigen Namen umstellbar.
-  ///
-  /// **Und eine bewusste Abweichung von der Quelle, nicht ihre Fortsetzung.**
-  /// `screen-challenge.jsx:4426` schreibt zwar `currentCity || 'München'`,
-  /// aber das gehört zum **Setup**-Bildschirm, nicht zum Picker. Der Picker
-  /// selbst bekommt seine Stadt in `:4443` mit `city={currentCity || ''}`:
-  /// ohne Stadt zeigt die Quelle dort ihren **Leer-Zustand** und keine
-  /// Münchner Hotspots. Ohne `features/city` fällt dieser Bildschirm hier
-  /// trotzdem auf München zurück, weil ein Leer-Zustand beim allerersten
-  /// Öffnen schlechter testbar und schlechter vorzeigbar wäre als ein
-  /// Platzhalter mit echtem Inhalt; das ist Parität mit dem *Setup*-Zweig
-  /// der Quelle und keine mit dem *Picker*-Zweig.
-  ///
-  /// Er steht hier und nicht in `MapPage`, weil Regel 8 diesem Feature den
-  /// Import aus `discovery/presentation` verbietet. Zwei Platzhalter mit
-  /// demselben Wert sind der sichtbare Preis dafür, dass `features/city`
-  /// fehlt; wer es baut, löscht beide.
-  static const String placeholderCityName = 'München';
 
   /// Die Meldung, für Tests.
   static const Key toastKey = Key('challenges-toast');
@@ -199,9 +176,11 @@ class _ChallengesPageState extends ConsumerState<ChallengesPage> {
   /// Was **schon vorher** gebaut war und unverändert bleibt: der Fehlschlag.
   /// Findet der Generator keine einzige Station, zeigt die Quelle eine kurze
   /// Meldung und schickt zurück in den Assistenten (`:4347-4352`).
-  void _startHunt(_HuntChoice choice, MapPosition point, List<Fact> facts) {
+  ///
+  /// [cityFacts] sind die Fakten **einer** Stadt, siehe [factsInCity].
+  void _startHunt(_HuntChoice choice, MapPosition point, List<Fact> cityFacts) {
     final HuntPlan? plan = generateHuntRoute(
-      facts: _factsOfCity(facts),
+      facts: cityFacts,
       difficulty: choice.difficulty,
       duration: choice.duration,
       startNear: point,
@@ -238,26 +217,6 @@ class _ChallengesPageState extends ConsumerState<ChallengesPage> {
     unawaited(ref.read(huntRunProvider.notifier).start(plan));
   }
 
-  /// Der Kandidatenpool des Generators: die Fakten dieser Stadt.
-  ///
-  /// [generateHuntRoute] verlangt die Liste **bereits auf die Stadt
-  /// eingegrenzt** und entscheidet selbst nichts über Stadt-Identität, siehe
-  /// seinen Kopf. Der Vergleich läuft über [FactCity.matchesSlug], also über
-  /// dieselbe Normalisierung wie `FactQuery.citySlug` und wie
-  /// [huntHotspotsForCity]. E-11 kostet damit auch hier nur eine Zeile.
-  ///
-  /// **Ein Fakt ohne Stadt fällt heraus.** Die Spalte `facts.city` darf `NULL`
-  /// sein, und die Quelle rät in diesem Fall mit `detectCity` die nächste
-  /// Pilotstadt (`hunt-generator.jsx:110-121`). Dieses Raten ist genau der
-  /// Bruch, den E-11 beschreibt, und wird hier nicht nachgebaut: eine erratene
-  /// Stadt in einem Kandidatenpool ist schlechter als ein Fakt weniger.
-  List<Fact> _factsOfCity(List<Fact> facts) {
-    final FactCity city = const FactCity(ChallengesPage.placeholderCityName);
-    return facts
-        .where((Fact fact) => fact.city?.matchesSlug(city.displayName) ?? false)
-        .toList();
-  }
-
   @override
   Widget build(BuildContext context) {
     final HuntRun? run = ref.watch(huntRunProvider);
@@ -273,7 +232,11 @@ class _ChallengesPageState extends ConsumerState<ChallengesPage> {
         else if (run != null)
           HuntPauseView(
             run: run,
-            cityName: ChallengesPage.placeholderCityName,
+            cityName: huntCityName(
+              run.plan,
+              ref.watch(citiesProvider).value ?? const <City>[],
+              ref.watch(appLanguageProvider).code,
+            ),
             onBackToMap: () => const MapRoute().go(context),
             onAbort: _endHunt,
           )
@@ -314,6 +277,9 @@ class _ChallengesPageState extends ConsumerState<ChallengesPage> {
       // Der Assistent hält seinen Schritt selbst. Ein neuer Schlüssel je
       // erneutem Tipp auf den Tab baut ihn frisch auf, also auf Schritt 1.
       key: ValueKey<int>(widget.overviewRequests),
+      cityName: ref
+          .watch(huntCityProvider)
+          ?.nameIn(ref.watch(appLanguageProvider).code),
       onStart: _onSetupDone,
       onGroupSelected: () {
         // Der Gruppenpfad braucht Koop-Sitzungen in Supabase.
@@ -336,20 +302,35 @@ class _ChallengesPageState extends ConsumerState<ChallengesPage> {
   /// Ein Fehlschlag beim Laden führt damit auf dieselbe Anzeige wie „noch
   /// nichts geladen". Sichtbar wird er trotzdem, nur eine Stufe später: ohne
   /// Fakten liefert der Generator `null`, und dann steht die Meldung da.
+  ///
+  /// Ohne Stadt gibt es nichts zu wählen (`screen-challenge.jsx:1209-1223`).
+  /// Die Quelle bittet dann immer um den Standort, auch wenn er längst da ist
+  /// und nur keine Stadt in der Nähe liegt. Hier steht die Bitte nur, solange
+  /// er wirklich fehlt.
   Widget _picker(_HuntChoice choice) {
     final List<Fact> facts =
         ref.watch(allFactsProvider).value ?? const <Fact>[];
     final MapPosition? position = ref.watch(huntUserPositionProvider).value;
+    final City? city = ref.watch(huntCityProvider);
+    if (city == null) {
+      return HuntStartPointView(
+        options: const <HuntStartOption>[],
+        isLocating: position == null,
+        onPick: (_) {},
+        onBack: () => setState(() => _choice = null),
+      );
+    }
 
     return HuntStartPointView(
       options: huntStartOptions(
         hotspots: huntHotspotsForCity(
-          const FactCity(ChallengesPage.placeholderCityName),
+          FactCity(city.name, id: city.id, serverSlug: city.slug),
         ),
         facts: facts,
         userPosition: position,
       ),
-      onPick: (MapPosition point) => _startHunt(choice, point, facts),
+      onPick: (MapPosition point) =>
+          _startHunt(choice, point, factsInCity(facts, city)),
       onBack: () => setState(() => _choice = null),
     );
   }

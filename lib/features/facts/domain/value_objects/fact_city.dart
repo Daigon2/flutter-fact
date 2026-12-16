@@ -1,32 +1,43 @@
+import 'package:fact_app/kernel/city_id.dart';
+
 /// Die Stadt, in der ein Fakt liegt, so wie der Fakt sie trägt.
 ///
-/// **Das ist nicht die Stadt-Identität.** Die gehört laut
-/// `docs/architecture/domain-map.md` der Domäne `city`, und ein `CityId` als
-/// gemeinsames Wertobjekt ist dort vorgesehen. Dieses Objekt kapselt nur, was
-/// an einem Fakt wirklich dransteht, und genau dort steckt das Problem:
+/// **Das ist nicht die Stadt selbst.** Die gehört der Domäne `city` (Name je
+/// Sprache, Mittelpunkt). Hier steht nur, was `public.facts` an jede Zeile
+/// schreibt: `city` (der deutsche Name), `city_slug` und `city_id`.
 ///
-/// * `facts.city` ist `text` und trägt einen **Anzeigenamen**: `München`,
-///   `Nürnberg`, `Rome`. Nachträglich ergänzt und per `nr`-Präfix gefüllt
-///   (`03_Backend/migrations/2026-06-07_city_backfill_and_slug_match.sql`).
-///   Für neue Datensätze kann die Spalte `NULL` sein.
-/// * Das Frontend rechnet mit **Slugs**: `muenchen`, `nuernberg`.
-/// * Die Brücke ist die SQL-Funktion `public._slugify`, die die
-///   JavaScript-Normalisierung nachbaut. Dieser Bruch hat schon einmal
-///   `create_team_session` mit `not_enough_facts_in_city` scheitern lassen,
-///   obwohl München rund 600 Fakten hat.
+/// ## E-11
 ///
-/// Dieser Typ **kapselt** das und löst es nicht: er trägt beide Formen und
-/// nennt die Quelle. Ob am Ende ein `CityId` in der Domäne `city` steht und wer
-/// die Normalisierung besitzt, ist die offene Entscheidung E-11 aus
-/// `REBUILD_STATUS.md`, Stufe 3.
+/// Bis P11 kannte die App nur den Namen und rechnete den Slug selbst aus, mit
+/// einem Nachbau der SQL-Funktion `_slugify` der alten Datenbank. Dieser Bruch
+/// hat dort schon einmal `create_team_session` mit `not_enough_facts_in_city`
+/// scheitern lassen. Jetzt entscheidet die Kennung ([isIn]), danach der Slug
+/// der Datenbank, und gerechnet wird nur noch, wenn beides fehlt: in Tests und
+/// für kuratierte Dateien im Bundle, die nur Namen kennen.
 class FactCity {
   /// [displayName] ist der Wert der Spalte, unverändert.
-  const FactCity(this.displayName);
+  const FactCity(this.displayName, {this.id, this.serverSlug});
 
   /// Anzeigename, genau wie in `facts.city`.
   final String displayName;
 
-  /// Vergleichsschlüssel, identisch zu `public._slugify`.
+  /// Kennung der Stadt, `facts.city_id`. `null`, wenn die Zeile keine trägt.
+  final CityId? id;
+
+  /// `facts.city_slug`, unverändert. Zum Vergleichen [slug] nehmen.
+  final String? serverSlug;
+
+  /// Liegt der Fakt in der Stadt [id] mit dem Slug [slug]?
+  ///
+  /// Trägt der Fakt eine Kennung, entscheidet allein sie. Der Slug ist der
+  /// Rückfall für Fakten ohne.
+  bool isIn(CityId id, {required String slug}) {
+    final CityId? own = this.id;
+    return own == null ? matchesSlug(slug) : own == id;
+  }
+
+  /// Vergleichsschlüssel: [serverSlug], sonst aus dem Namen gerechnet, beides
+  /// in der Form von `_slugify`.
   ///
   /// Die SQL-Fassung lautet:
   ///
@@ -46,7 +57,7 @@ class FactCity {
   /// `Sant'Angelo 2` wird zu `santangelo`, `Piran` bleibt `piran`. Das ist
   /// nicht schön, aber es ist das Verhalten des Backends.
   String get slug {
-    final lowered = displayName
+    final lowered = (serverSlug ?? displayName)
         .toLowerCase()
         .replaceAll('ü', 'ue')
         .replaceAll('ö', 'oe')
@@ -65,10 +76,13 @@ class FactCity {
 
   @override
   bool operator ==(Object other) =>
-      other is FactCity && other.displayName == displayName;
+      other is FactCity &&
+      other.displayName == displayName &&
+      other.id == id &&
+      other.serverSlug == serverSlug;
 
   @override
-  int get hashCode => displayName.hashCode;
+  int get hashCode => Object.hash(displayName, id, serverSlug);
 
   @override
   String toString() => 'FactCity($displayName -> $slug)';

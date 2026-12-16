@@ -121,13 +121,9 @@ class SupabaseFactRepository implements FactRepository {
 
   /// Wendet den Stadtfilter an.
   ///
-  /// Im Client und nicht in der Abfrage, weil `facts.city` einen Anzeigenamen
-  /// trägt und der Client mit Slugs rechnet. Die Brücke ist die SQL-Funktion
-  /// `_slugify`, und die steht über PostgREST nicht als Filter zur Verfügung.
-  /// `FactCity.slug` baut sie nach. Ein Fakt ohne Stadt fällt bei gesetztem
-  /// Filter heraus, weil sich nicht entscheiden lässt, wohin er gehört, und
-  /// weil die Notlösung des Backends (Stadt aus dem `nr`-Präfix erraten)
-  /// bewusst nicht verdoppelt wird. Siehe E-11.
+  /// Im Client und nicht in der Abfrage, siehe [FactQuery]. Ein Fakt ohne
+  /// Stadt fällt bei gesetztem Filter heraus, weil sich nicht entscheiden
+  /// lässt, wohin er gehört.
   static List<Fact> _applyQuery(List<Fact> facts, FactQuery query) {
     final citySlug = query.citySlug;
     if (citySlug == null) {

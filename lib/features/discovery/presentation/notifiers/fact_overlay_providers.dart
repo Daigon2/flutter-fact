@@ -21,9 +21,8 @@
 /// ## Mehrstädtigkeit
 ///
 /// Geladen wird **ohne Stadtfilter**, siehe [allFactsProvider]. Das ist kein
-/// Versäumnis: die Stadtauswahl gehört `features/city`, die es noch nicht
-/// gibt, und eine hier fest verdrahtete Stadt wäre genau die Annahme, die die
-/// globale Invariante verbietet. Die Quelle lädt aus demselben Grund alle
+/// Versäumnis: die Karte zeigt alle Städte, auch die, in der man gerade nicht
+/// ist. Die Quelle lädt aus demselben Grund alle
 /// veröffentlichten Fakten und filtert erst danach
 /// (`02_Frontend/app/api.jsx:119`, siehe auch `FactQuery`).
 library;
