@@ -312,9 +312,10 @@ Was in bestehende Pakete einfließt, steht dort: Rätsel-Toleranzen in P13
 und P21, Medaillen-Stufen in P23, Daily als Feed in P22 (nach J5),
 Spielerkarte mit Geschichten und Titel in P10, Reisebuch-Bereiche in P09c,
 Jagd-Feinschliff und Creator bei ihren Schritten nach v1.
-- [ ] **P10 Rangliste** über `get_leaderboard` und `get_player_card`.
-  Spielerkarte wie in der PWA (`b54d859`); Geschichten-Zahl und Leveltitel
-  liefert `get_player_card` nicht, also die RPC erweitern oder ableiten.
+- [x] **P10 Rangliste** über `get_leaderboard` und `get_player_card`.
+  Erledigt am 16.12.2026 (`docs/rebuild/p10-rangliste.md`): Liste, eigener
+  Platz und Spielerkarte im Profil, Platz im Reisebuch. Geschichten und Titel
+  warten auf D8, Sichtbarkeit J22, Texte und Gäste J23, Stadt und Woche P24.
 - [x] **P11 Stadt bekommt ein Zuhause.** `CityId`, `currentCityProvider`,
   Mapper liest `city_id`/`city_slug`, die Platzhalter „München" in Karte und
   Schnitzeljagd sind weg. Ohne Stadt (leere Liste, kein Netz, über 30 km
@@ -334,6 +335,8 @@ Jagd-Feinschliff und Creator bei ihren Schritten nach v1.
 - [x] **P12 Öffentliche Städteliste.** View `public.cities` (id, slug, Name je
   Sprache, Land, Mittelpunkt), nur freigeschaltete Städte, 21 pgTAP-Prüfungen.
   Nur lokal ausgespielt, live erst mit D2.
+- [ ] **P10b Schalter „In der Rangliste zeigen“** (J22, nach Empfehlung):
+  im Profil, anfangs an, über `set_rankings_visibility`.
 - [ ] **P13 Rätsel-Auswertung** `submit_puzzle_answer`, Belohnung als eigener Anlass.
 - [ ] **P14 Konto löschen** (Store-Pflicht).
 - [ ] **P15 Hinweise** lesen und kaufen, Kosten als Wallet-Buchung.

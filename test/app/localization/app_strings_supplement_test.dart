@@ -115,7 +115,15 @@ void main() {
       //
       // **P42, 16.12.2026:** die drei `map.cities.`-Schlüssel für das
       // Städte-Blatt ohne Liste. Eigener Wortlaut (J19).
+      //
+      // **P10, 16.12.2026:** die vier `ranking.`-Schlüssel für Punkte,
+      // Ladefehler und eine Karte, die es nicht mehr gibt. Eigener Wortlaut
+      // (J23).
       expect(supplementTextsFor(AppLanguage.de).keys.toSet(), {
+        'ranking.points.one',
+        'ranking.points.other',
+        'ranking.failed',
+        'ranking.cardGone',
         'map.cities.titleUnknown',
         'map.cities.empty',
         'map.cities.failed',

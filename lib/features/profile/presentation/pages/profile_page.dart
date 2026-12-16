@@ -17,10 +17,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Das Profil, `02_Frontend/app/screen-profil.jsx` (`ProfilScreen`), P40.
 ///
-/// Gebaut sind Einstellungen (Sprache, Schriftgröße, Tutorial erneut), der
-/// aufklappbare Bereich Rechtliches und An- oder Abmelden. Pass, Medaillen,
-/// Rangliste und Audio kommen mit ihren Paketen (P10, P23). Der Benutzername
-/// ist einmalig (Runde 2) und hat deshalb keinen Knopf zum Ändern.
+/// Gebaut sind die Rangliste (P10), Einstellungen (Sprache, Schriftgröße,
+/// Tutorial erneut), der aufklappbare Bereich Rechtliches und An- oder
+/// Abmelden. Pass, Medaillen und Audio kommen mit ihren Paketen (P23). Der
+/// Benutzername ist einmalig (Runde 2) und hat deshalb keinen Knopf zum
+/// Ändern.
 ///
 /// Sitzung und Tutorial gehören anderen Features; die Route reicht Zustand und
 /// Handlungen herein (`ProfileRoute` in `lib/app/routing/app_routes.dart`).
@@ -32,6 +33,7 @@ class ProfilePage extends ConsumerWidget {
     required this.onSignIn,
     required this.onSignOut,
     required this.onReplayTutorial,
+    required this.ranking,
     super.key,
   });
 
@@ -59,6 +61,10 @@ class ProfilePage extends ConsumerWidget {
   /// „Einführung noch einmal zeigen“.
   final VoidCallback onReplayTutorial;
 
+  /// Die Rangliste. Nur mit Konto zu sehen (`screen-profil.jsx:1830`), und
+  /// erst im Baum, wenn der Bereich offen ist.
+  final Widget ranking;
+
   Future<void> _askSignOut(BuildContext context, AppStrings strings) async {
     if (await confirmSignOut(context, strings)) {
       onSignOut();
@@ -77,6 +83,14 @@ class ProfilePage extends ConsumerWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
+              if (isSignedIn) ...<Widget>[
+                ProfileSection(
+                  icon: '🏆',
+                  title: strings.text('ranking.title'),
+                  child: ranking,
+                ),
+                const SizedBox(height: 22),
+              ],
               Text(
                 strings.text('profil.settings'),
                 style: FactTypography.emphasis.copyWith(

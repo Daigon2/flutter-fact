@@ -31,7 +31,9 @@ import 'package:fact_app/features/identity/data/key_value_first_launch_store.dar
 import 'package:fact_app/features/identity/data/repositories/supabase_auth_repository.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/auth_providers.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/first_launch_providers.dart';
+import 'package:fact_app/features/progression/application/leaderboard_providers.dart';
 import 'package:fact_app/features/progression/application/progress_providers.dart';
+import 'package:fact_app/features/progression/data/supabase_leaderboard_repository.dart';
 import 'package:fact_app/features/progression/data/supabase_progress_repository.dart';
 import 'package:fact_app/features/settings/application/audio_mode_providers.dart';
 import 'package:fact_app/features/settings/application/text_size_providers.dart';
@@ -264,10 +266,17 @@ ProviderScope productionProviderScope({
         (ref) => ref.watch(authSessionProvider).isSignedIn,
       ),
       // P09: Münzen, XP und Level vom Server. Der Kontoschlüssel kommt aus der
-      // Sitzung; ändert er sich, liest `progressProvider` neu und vergisst
-      // den Stand des vorigen Kontos.
+      // Sitzung; jedes Konto hat seinen eigenen `progressProvider`, der
+      // Stand des vorigen bleibt also nicht stehen.
       progressRepositoryProvider.overrideWith(
         (ref) => SupabaseProgressRepository(ref.watch(supabaseClientProvider)),
+      ),
+      // P10: Rangliste und Spielerkarte.
+      leaderboardRepositoryProvider.overrideWith(
+        (ref) => SupabaseLeaderboardRepository(
+          ref.watch(supabaseClientProvider),
+          diagnostics: ref.watch(diagnosticSinkProvider),
+        ),
       ),
       progressionAccountProvider.overrideWith(
         (ref) => ref.watch(authSessionProvider).userId,

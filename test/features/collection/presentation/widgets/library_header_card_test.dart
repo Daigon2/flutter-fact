@@ -21,11 +21,15 @@ void main() {
     int? rank,
     VoidCallback? onRankTap,
     AppLanguage language = AppLanguage.de,
+    Size size = const Size(390, 844),
+    double textScale = 1,
   }) async {
     tester.view
-      ..physicalSize = const Size(390, 844) * 3
+      ..physicalSize = size * 3
       ..devicePixelRatio = 3;
     addTearDown(tester.view.reset);
+    tester.platformDispatcher.textScaleFactorTestValue = textScale;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
 
     await tester.pumpWidget(
       ProviderScope(
@@ -98,26 +102,56 @@ void main() {
     expect(taps, 1);
   });
 
-  testWidgets('der Pfeil steht am Ende und ohne doppeltes Leerzeichen', (
+  testWidgets('die Pille ist 44 hoch und sagt dem Screenreader den Platz', (
     tester,
   ) async {
-    // Die Quelle schreibt `t('wallet.rankSoon').replace('↗', '')` und hängt
-    // danach ein goldenes `↗` an. Der Schlüssel trägt das Zeichen aber in der
-    // **Mitte**: `Sammler-Rang ↗ bald verfügbar`. Übrig bleibt dort
-    // `Sammler-Rang␣␣bald verfügbar` mit zwei Leerzeichen. Teil von E-76.
-    await pumpCard(tester);
+    await pumpCard(tester, rank: 12, onRankTap: () {});
 
-    expect(find.text('Sammler-Rang bald verfügbar ↗'), findsOneWidget);
-    expect(find.textContaining('  '), findsNothing);
+    expect(
+      tester.getSize(find.byKey(LibraryHeaderCard.rankKey)).height,
+      greaterThanOrEqualTo(44),
+    );
+    expect(
+      tester.getSemantics(
+        find.bySemanticsLabel('Dein Rang: Platz 12. Zur Rangliste im Profil'),
+      ),
+      isSemantics(isButton: true, hasTapAction: true),
+    );
   });
 
-  testWidgets('englisch dasselbe, und der Pfeil wandert genauso', (
-    tester,
-  ) async {
+  testWidgets('320 px und Schrift 2.0 mit fünfstelligem Platz', (tester) async {
+    // Ein Überlauf ist im Test eine Ausnahme und lässt ihn scheitern.
+    await pumpCard(
+      tester,
+      rank: 12345,
+      onRankTap: () {},
+      size: const Size(320, 900),
+      textScale: 2,
+    );
+
+    expect(find.text('#12345'), findsOneWidget);
+    // Ein Umbruch mitten im Wort ist kein Überlauf: die Pille steht deshalb
+    // unter dem Titel und nicht daneben.
+    expect(
+      tester.getTopLeft(find.byKey(LibraryHeaderCard.rankKey)).dy,
+      greaterThan(
+        tester.getBottomLeft(find.textContaining('aus deinen Städten')).dy,
+      ),
+    );
+  });
+
+  testWidgets('„bald verfügbar“ steht nicht mehr da', (tester) async {
+    // Die Rangliste gibt es seit P10, und die PWA zeigt die Zeile seit
+    // Oktober nicht mehr.
+    await pumpCard(tester);
+
+    expect(find.textContaining('bald verfügbar'), findsNothing);
+  });
+
+  testWidgets('englisch dasselbe', (tester) async {
     await pumpCard(tester, language: AppLanguage.en, cityCount: 3);
 
     expect(find.text('MY TRAVEL BOOK'), findsOneWidget);
-    expect(find.text('Collector rank coming soon ↗'), findsOneWidget);
     expect(find.text('3 Cities'), findsOneWidget);
     expect(find.text('0 Trophies'), findsOneWidget);
   });

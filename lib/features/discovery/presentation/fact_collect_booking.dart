@@ -64,6 +64,9 @@ void bookFactCollect(
     return;
   }
   final DiagnosticSink sink = ref.read(diagnosticSinkProvider);
+  // Jetzt gelesen und nicht erst mit der Antwort: bis dahin kann ein anderes
+  // Konto angemeldet sein, und das bekäme sonst diese Münzen angezeigt.
+  final String? account = ref.read(progressionAccountProvider);
   reportDetached(
     ref
         .read(collectFactServiceProvider)
@@ -80,7 +83,7 @@ void bookFactCollect(
             // Gast bekommt `null` und behält seine 0.
             if (outcome != null && isMounted()) {
               ref
-                  .read(progressProvider.notifier)
+                  .read(progressProvider(account).notifier)
                   .applyServerTotals(
                     coinBalance: outcome.coinBalance,
                     xp: outcome.xp,

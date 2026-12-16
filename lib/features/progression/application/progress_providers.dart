@@ -11,25 +11,30 @@ final progressRepositoryProvider = Provider<ProgressRepository>(
 /// Wer angemeldet ist, `null` für Gäste.
 ///
 /// Eigener Provider statt eines Imports aus `identity` (Regel 10); die
-/// App-Komposition verbindet ihn mit der Sitzung. **Er ist auch der
-/// Schutz gegen fremde Zahlen nach einem Kontowechsel**: ändert er sich,
-/// baut [progressProvider] neu und vergisst den alten Stand.
+/// App-Komposition verbindet ihn mit der Sitzung.
 final progressionAccountProvider = Provider<String?>((ref) => null);
 
-/// Münzstand, XP und Ranglistenpunkte des angemeldeten Kontos.
+/// Münzstand, XP und Ranglistenpunkte des Kontos im Argument.
+///
+/// Das Konto ist der Schlüssel und nicht nur eine Abhängigkeit: mit
+/// `ref.watch` darauf behielte Riverpod beim Neuladen den vorigen Wert, und B
+/// sähe die Münzen von A (E-100). `autoDispose`, damit ein Konto, das
+/// zurückkommt, frisch gelesen wird.
 ///
 /// Gäste stehen bei [ProgressSnapshot.zero], ohne Netz (Runde 2: Münzen
 /// gibt es erst mit Konto).
-final progressProvider =
-    AsyncNotifierProvider<ProgressNotifier, ProgressSnapshot>(
-      ProgressNotifier.new,
-    );
+final progressProvider = AsyncNotifierProvider.autoDispose
+    .family<ProgressNotifier, ProgressSnapshot, String?>(ProgressNotifier.new);
 
 /// Der Stand, den die Karte anzeigt: bis zur ersten Antwort und bei einem
 /// Fehler der zuletzt bekannte, sonst 0. Eine Münzpille, die flackert oder
 /// einen Fehler zeigt, hilft niemandem.
 final shownProgressProvider = Provider<ProgressSnapshot>(
-  (ref) => ref.watch(progressProvider).value ?? ProgressSnapshot.zero,
+  (ref) =>
+      ref
+          .watch(progressProvider(ref.watch(progressionAccountProvider)))
+          .value ??
+      ProgressSnapshot.zero,
 );
 
 /// Das Level zum angezeigten Stand.
@@ -39,9 +44,15 @@ final shownLevelProvider = Provider<LevelInfo>(
 
 /// Hält den Stand und übernimmt die Antwort eines Sammelns.
 class ProgressNotifier extends AsyncNotifier<ProgressSnapshot> {
+  /// [account] ist `null` für Gäste.
+  ProgressNotifier(this.account);
+
+  /// Wessen Stand das ist.
+  final String? account;
+
   @override
   Future<ProgressSnapshot> build() async {
-    final String? account = ref.watch(progressionAccountProvider);
+    final String? account = this.account;
     if (account == null) {
       return ProgressSnapshot.zero;
     }

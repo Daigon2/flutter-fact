@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:fact_app/features/progression/application/progress_providers.dart';
 import 'package:fact_app/features/progression/domain/entities/progress_snapshot.dart';
 import 'package:fact_app/features/progression/domain/level.dart';
@@ -10,9 +12,13 @@ class _Repository implements ProgressRepository {
   final List<String> reads = <String>[];
   bool fail = false;
 
+  /// Hält die Antwort für ein Konto zurück.
+  final Map<String, Completer<void>> hold = <String, Completer<void>>{};
+
   @override
   Future<ProgressSnapshot> read(String userId) async {
     reads.add(userId);
+    await hold[userId]?.future;
     if (fail) {
       throw const ProgressUnavailable('SocketException');
     }
@@ -51,7 +57,7 @@ void main() {
     final container = scope(null);
 
     expect(
-      await container.read(progressProvider.future),
+      await container.read(progressProvider(null).future),
       ProgressSnapshot.zero,
     );
     expect(repository.reads, isEmpty);
@@ -61,7 +67,7 @@ void main() {
     final container = scope('a');
 
     expect(
-      await container.read(progressProvider.future),
+      await container.read(progressProvider('a').future),
       repository.byAccount['a'],
     );
     expect(repository.reads, <String>['a']);
@@ -78,23 +84,91 @@ void main() {
       ],
     );
     addTearDown(container.dispose);
-    await container.read(progressProvider.future);
+    container.listen(shownProgressProvider, (_, _) {});
+    await container.read(progressProvider('a').future);
 
     account = 'b';
     container.invalidate(progressionAccountProvider);
+    await pumpEventQueue();
 
-    expect(
-      await container.read(progressProvider.future),
-      repository.byAccount['b'],
-    );
+    expect(container.read(shownProgressProvider), repository.byAccount['b']);
+  });
+
+  group('folgt B direkt auf A (E-100)', () {
+    late String? account;
+    late ProviderContainer container;
+    late ProviderSubscription<ProgressSnapshot> shown;
+
+    setUp(() async {
+      account = 'a';
+      container = ProviderContainer(
+        overrides: [
+          progressRepositoryProvider.overrideWithValue(repository),
+          progressionAccountProvider.overrideWith((ref) => account),
+        ],
+        retry: (int count, Object error) => null,
+      );
+      addTearDown(container.dispose);
+      shown = container.listen(shownProgressProvider, (_, _) {});
+      await pumpEventQueue();
+      expect(shown.read().coinBalance, 150);
+    });
+
+    void switchTo(String? next) {
+      account = next;
+      container.invalidate(progressionAccountProvider);
+    }
+
+    test('stehen die Münzen von A nicht bei B, solange B lädt', () async {
+      repository.hold['b'] = Completer<void>();
+      switchTo('b');
+      await pumpEventQueue();
+      expect(shown.read(), ProgressSnapshot.zero);
+
+      repository.hold['b']!.complete();
+      await pumpEventQueue();
+      expect(shown.read().coinBalance, 7);
+    });
+
+    test('stehen sie auch ohne Netz nicht da', () async {
+      repository.fail = true;
+      switchTo('b');
+      await pumpEventQueue();
+      expect(shown.read(), ProgressSnapshot.zero);
+    });
+
+    test('landet eine späte Buchung von A nicht bei B', () async {
+      switchTo('b');
+      await pumpEventQueue();
+
+      container
+          .read(progressProvider('a').notifier)
+          .applyServerTotals(coinBalance: 200, xp: 70, score: 40);
+      await pumpEventQueue();
+
+      expect(shown.read().coinBalance, 7);
+    });
+
+    test('kommt A zurück, wird neu gelesen', () async {
+      switchTo('b');
+      await pumpEventQueue();
+      repository.byAccount['a'] = const ProgressSnapshot(
+        coinBalance: 500,
+        xp: 60,
+        score: 30,
+      );
+      switchTo('a');
+      await pumpEventQueue();
+      expect(shown.read().coinBalance, 500);
+    });
   });
 
   test('die Antwort einer Buchung ersetzt den Stand', () async {
-    final container = scope('a');
-    await container.read(progressProvider.future);
+    final container = scope('a')..listen(shownProgressProvider, (_, _) {});
+    await container.read(progressProvider('a').future);
 
     container
-        .read(progressProvider.notifier)
+        .read(progressProvider('a').notifier)
         .applyServerTotals(coinBalance: 200, xp: 70, score: 40);
 
     expect(
@@ -117,7 +191,7 @@ void main() {
     );
     addTearDown(container.dispose);
     await expectLater(
-      container.read(progressProvider.future),
+      container.read(progressProvider('a').future),
       throwsA(isA<ProgressUnavailable>()),
     );
 
