@@ -63,6 +63,10 @@
       var instanz = null;
       var animation = 'idle';
       var geschlecht = 'male';
+      // P31: Drehung und Aufnäher überleben ein Neuaufsetzen der Szene
+      // (setGender), genau wie die Animation.
+      var drehung = null;
+      var aufnaeher = [];
 
       function mount() {
         if (!window.FactTourist || !host) {
@@ -86,11 +90,15 @@
           // Auflösung dieser Figur mehr, als man ihr ansieht. Zwei ist die
           // Grenze, ab der es nicht mehr besser aussieht.
           pixelRatio: Math.min(window.devicePixelRatio || 1, 2),
+          patches: aufnaeher,
         });
+        if (drehung !== null) {
+          instanz.setYaw(drehung);
+        }
         return true;
       }
 
-      // Die Schnittstelle, die Flutter aufruft. Absichtlich klein: zwei
+      // Die Schnittstelle, die Flutter aufruft. Absichtlich klein: vier
       // Setzer, ein Ereignis und eine Frage. Alles, was mehr wäre, würde Zustand in den
       // WebView legen, und der ist die Seite, die man nicht testen kann.
       window.FactAvatar = {
@@ -119,6 +127,32 @@
             instanz.play('cheer');
           }
           return instanz !== null;
+        },
+        // P31b: die Figur schaut in die Blickrichtung, relativ zur Karte.
+        // Bogenmaß, 0 = Rücken zur Kamera. Alles, was keine endliche Zahl
+        // ist, wird verworfen: lieber die alte Drehung als eine kaputte.
+        setYaw: function (bogen) {
+          if (typeof bogen !== 'number' || !isFinite(bogen)) {
+            return drehung;
+          }
+          drehung = bogen;
+          if (instanz) {
+            instanz.setYaw(drehung);
+          }
+          return drehung;
+        },
+        // P31: Stadt-Aufnäher auf dem Rucksack, Farben als Zahlen 0xRRGGBB,
+        // höchstens vier. Alles andere fällt heraus.
+        setPatches: function (farben) {
+          aufnaeher = (Array.isArray(farben) ? farben : [])
+            .filter(function (f) {
+              return typeof f === 'number' && f >= 0 && f <= 0xffffff;
+            })
+            .slice(0, 4);
+          if (instanz) {
+            instanz.setPatches(aufnaeher);
+          }
+          return aufnaeher.length;
         },
         // Damit die Flutter-Seite nicht raten muss, ob die Szene steht.
         isReady: function () {

@@ -16,13 +16,14 @@ steht in den Dokumenten der Tabelle.
 
 ## Stand
 
-**Zuletzt aktualisiert:** 15.12.2026 nachts, nach P27a.
+**Zuletzt aktualisiert:** 16.12.2026 nachts, nach P31.
 
 - **35 von 50 Schritten** stehen auf `[x]`: 1 bis 22, 25 bis 27, 31, 33 bis 37,
   39 und 45 bis 47. Davon sind **20, 22 und 31 nur lokal fertig.**
 - **Sammeln, Münzen, Level und Sammlung kommen vom Server** (P07 bis P09b).
 - **E9: die PWA vom 25.10.2026 ist der Zielstand.** Ihre Oktober-Änderungen
-  sind P26 bis P44; Kamera, Texte und Ballon-Tipp sind nachgezogen.
+  sind P26 bis P44; Kamera, Texte, Ballon-Tipp mit „Weg zeigen“, Hook,
+  Ankunftsregeln und Spielfigur (P26 bis P31) sind nachgezogen.
 - **Die Datenbank ist Dairens Schema** (ADR-011): zwölf Migrationen in
   `supabase/migrations/`, per md5 wortgleich mit dem Live-Projekt
   `ulnhwlynoecztcykbqtj`. Daten in `app` und `private`, `public` nur Views und
@@ -34,10 +35,11 @@ steht in den Dokumenten der Tabelle.
 ## Als Nächstes
 
 Die Reihenfolge steht in `docs/rebuild/queue.md` und wird nur dort gepflegt.
-Das oberste offene Paket ist dran. Stand 15.12.2026 nachts: als Nächstes
-P27b (Knopf „Einsammeln“/„Weg zeigen“ im Ballon-Tipp), danach P27c und P29.
-Offene Fragen an Janek J1 bis J8 sind nach Empfehlung gebaut oder
-zurückgestellt, Wortlaut in `docs/rebuild/fragen.md`. Docker läuft;
+Das oberste offene Paket ist dran. Stand 16.12.2026 nachts: als Nächstes
+P32 (Tab-Leiste und Modi), dann P33 bis P36. Offene Fragen: J9 an Janek,
+D3 an Dairen (Schreibweg der Pipeline für den Hook), Wortlaut in
+`docs/rebuild/fragen.md`. Am Gerät zu prüfen steht je Paket in der
+Warteschlange (Figur, Linie). Docker läuft;
 `npx supabase@2.116.0 db start` und `… test db` gehen lokal.
 
 Zwei Fragen an Dairen blockieren nichts, prägen aber den Ablauf (Wortlaut in
@@ -89,6 +91,14 @@ Die letzten fünf Einträge, neueste zuerst. Wer einen neuen einträgt, streicht
 den ältesten; die vollständigen Einträge bis zum 04.09.2026 stehen im Archiv
 `docs/protocol/2026-08-bis-12.md`, neuere werden dort angehängt.
 
+### 16.12.2026 nachts, die Karte holt die PWA ein (P27b bis P31)
+
+„Weg zeigen“ mit Linie und Zielpin, Karte „Nächster Fakt“, Hook in der
+Datenbank, Ankunftsregeln, Spielfigur neu. **Überraschend:** der Aufnäher
+der Figur gilt jeder Stadt mit 10 Geschichten, nicht der aktuellen; und
+der Linter der Pipeline warnt bei kurzen Hooks nur, die Datenbank hätte
+sie abgelehnt. Für den Hook gibt es keinen Schreibweg (D3).
+
 ### 15.12.2026 nachts, die PWA ist weitergelaufen (P09 bis P27a)
 
 Münzen, Level und Sammlung kommen vom Server, jedes Konto hat seine eigene
@@ -126,23 +136,3 @@ und die alten Reparatur-Migrationen tragen ein Banner „historisch".
 **Überraschend:** die alte Übergabe meldete „35 von 50" und zählte dahinter
 nur 33 auf, 18 und 47 fehlten. Und `REBUILD_STATUS.md` nannte Schritt 19 im
 Text offen, zehn Zeilen über einem `[x]`. Beides berichtigt.
-
-### 15.12.2026, die Septemberarbeit kommt nach Hause, und das Schema ist Dairens
-
-Merge `f978c84` bringt die Schritte 18, 20, 22, 25, 26, 31 und 45 bis 47 nach
-`main`; 2897 Tests grün. Die zwölf Migrationen der Live-Datenbank liegen jetzt
-im Repository (`b551c6c`), Gate 5 baut sie in CI von null und prüft sie mit
-pgTAP (`a108a79`). Das eigene September-Schema (acht Migrationen,
-`zusicherungen.sql`) ist verworfen. **Überraschend:** eine Repo-Migration lief
-von null gar nicht durch (`revoke … to` statt `from` in `discovery_rewards`),
-und niemand hatte es bemerkt, weil nie jemand von null aufgebaut hatte. Und:
-35 Schritte sind „fertig", aber kein einziger schreibt auf den Server.
-
-### 21.–23.10.2026, Dairen baut die Datenbank neu
-
-Nicht in diesem Repository entstanden, hier nachgetragen. Dairen hat im
-Projekt `ulnhwlynoecztcykbqtj` ein eigenes Schema gebaut (`app`, `private`,
-Rolle `fact_runtime`, `public` als Vertrag) und es am 09.–12.12.2026 um
-Belohnungsarten, Daily, Rätselkatalog, Redaktionsentwürfe,
-Kontoeinstellungen und eigene Einreichungen erweitert. ADR-010 war
-damit gegenstandslos, bevor es angenommen wurde.

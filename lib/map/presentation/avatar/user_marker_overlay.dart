@@ -49,6 +49,10 @@
 /// Antippen der Figur. Das Verhalten der Quelle steht mit Fundstellen in
 /// `docs/rebuild/p30-avatar.md`.
 ///
+/// P31 und P31b bringen das neue Modell mit Stadt-Aufnähern und die Drehung
+/// der Figur in die Blickrichtung, beides über die Brücke
+/// (`docs/rebuild/p31-figur.md`).
+///
 /// **Die Richtung, der Jubel und der Tipp kommen von außen**, als
 /// `ValueListenable` und Rückruf, aus demselben Grund wie die Position: was
 /// sie auslöst (Kompass, Sammeln, Kamera folgt oder nicht), weiß der
@@ -99,6 +103,7 @@ import 'package:fact_app/map/presentation/avatar/avatar_look.dart';
 import 'package:fact_app/map/presentation/avatar/avatar_motion.dart';
 import 'package:fact_app/map/presentation/avatar/avatar_providers.dart';
 import 'package:fact_app/map/presentation/avatar/avatar_scale.dart';
+import 'package:fact_app/map/presentation/avatar/avatar_yaw.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -116,6 +121,7 @@ class UserMarkerOverlay extends ConsumerStatefulWidget {
     this.cheers,
     this.onTap,
     this.tapLabel,
+    this.patchColors = const <int>[],
     super.key,
   });
 
@@ -156,6 +162,13 @@ class UserMarkerOverlay extends ConsumerStatefulWidget {
 
   /// Der Text für Bildschirmleser, `map.avatarTapAria`.
   final String? tapLabel;
+
+  /// Die Farben der Stadt-Aufnäher auf dem Rucksack, `0xRRGGBB` (P31).
+  ///
+  /// Gerechnet in `collection` (`avatarPatchColorsOf`), hereingereicht vom
+  /// Kompositions-Adapter, aus demselben Grund wie die Position: dieses
+  /// Widget sieht kein Feature.
+  final List<int> patchColors;
 
   @override
   ConsumerState<UserMarkerOverlay> createState() => _UserMarkerOverlayState();
@@ -408,16 +421,32 @@ class _UserMarkerOverlayState extends ConsumerState<UserMarkerOverlay>
       avatarFigureBuilderProvider,
     );
     final ValueListenable<int>? cheers = widget.cheers;
+    final ValueListenable<double?>? heading = widget.headingDegrees;
+    final double mapBearing = view?.bearing ?? 0;
+    // Jubel und Blickrichtung kommen als `ValueListenable` und bauen nur die
+    // Figur neu, nicht den Marker. Die Drehung teilt sich die Richtung mit dem
+    // Kegel (P31b, `avatar_yaw.dart`); `AvatarView` schickt sie nur, wenn
+    // sich der ganze Grad ändert.
+    AvatarFigure current() => AvatarFigure(
+      animation: animation,
+      cheers: cheers?.value ?? 0,
+      yawDegrees: avatarFigureYawDegrees(
+        headingDegrees: heading?.value,
+        mapBearingDegrees: mapBearing,
+      ),
+      patchColors: widget.patchColors,
+    );
+    final List<Listenable> listenables = <Listenable>[?cheers, ?heading];
     Widget figure = SizedBox(
       key: UserMarkerOverlay.figureKey,
       width: avatarFigureWidth,
       height: avatarFigureHeight,
-      child: cheers == null
-          ? buildFigure(animation, 0)
-          : ValueListenableBuilder<int>(
-              valueListenable: cheers,
-              builder: (BuildContext context, int count, Widget? child) =>
-                  buildFigure(animation, count),
+      child: listenables.isEmpty
+          ? buildFigure(current())
+          : ListenableBuilder(
+              listenable: Listenable.merge(listenables),
+              builder: (BuildContext context, Widget? child) =>
+                  buildFigure(current()),
             ),
     );
     // **Nur die Figurenbox nimmt den Tipp an**, Ring und Kegel lassen ihn zu

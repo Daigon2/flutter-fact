@@ -40,10 +40,11 @@
 /// der beiden Skriptdateien es täte, wäre der Weg nach draußen offen, ohne
 /// dass es auffällt. Die Schranke kostet nichts und schließt die Klasse.
 ///
-/// ## Die Peilung dreht die Figur nicht
+/// ## Die Blickrichtung dreht die Figur (seit P31b)
 ///
-/// Sie nimmt keine. Die Quelle dreht stattdessen die **Karte** über den
-/// Kompass, siehe die Begründung in `avatar_motion.dart`.
+/// Bis P30 nahm die Figur keine Peilung. Seit `cd5b640` dreht die Quelle sie
+/// relativ zur Karte in die Blickrichtung; die Rechnung steht in
+/// `avatar_yaw.dart`, hier kommt nur die fertige Zahl an.
 library;
 
 import 'package:fact_app/core/async/detached_work.dart';
@@ -62,6 +63,8 @@ class AvatarView extends StatefulWidget {
     this.animation = AvatarAnimation.idle,
     this.gender = AvatarGender.male,
     this.cheers = 0,
+    this.yawDegrees = 0,
+    this.patchColors = const <int>[],
     super.key,
   });
 
@@ -78,6 +81,14 @@ class AvatarView extends StatefulWidget {
   ///
   /// Ein Zähler und kein Schalter, Begründung bei [avatarScriptsToSend].
   final int cheers;
+
+  /// Wie weit die Figur gedreht ist, in ganzen Grad (P31b).
+  ///
+  /// Siehe `avatarFigureYawDegrees`; 0 heißt Rücken zur Kamera.
+  final int yawDegrees;
+
+  /// Die Farben der Stadt-Aufnäher, `0xRRGGBB`, höchstens vier (P31).
+  final List<int> patchColors;
 
   @override
   State<AvatarView> createState() => _AvatarViewState();
@@ -99,6 +110,8 @@ class _AvatarViewState extends State<AvatarView> {
   AvatarAnimation? _sentAnimation;
   AvatarGender? _sentGender;
   int? _sentCheers;
+  int? _sentYawDegrees;
+  List<int>? _sentPatchColors;
 
   @override
   void initState() {
@@ -136,6 +149,8 @@ class _AvatarViewState extends State<AvatarView> {
             _sentAnimation = null;
             _sentGender = null;
             _sentCheers = null;
+            _sentYawDegrees = null;
+            _sentPatchColors = null;
             _ready = true;
             _sync();
           },
@@ -171,9 +186,13 @@ class _AvatarViewState extends State<AvatarView> {
       animation: widget.animation,
       gender: widget.gender,
       cheers: widget.cheers,
+      yawDegrees: widget.yawDegrees,
+      patchColors: widget.patchColors,
       sentAnimation: _sentAnimation,
       sentGender: _sentGender,
       sentCheers: _sentCheers,
+      sentYawDegrees: _sentYawDegrees,
+      sentPatchColors: _sentPatchColors,
     );
     if (scripts.isEmpty) {
       return;
@@ -192,6 +211,8 @@ class _AvatarViewState extends State<AvatarView> {
     // zählt. Ohne diese Zeile bliebe [_sentCheers] `null`, und die Figur
     // jubelte nie. Ohne WebView im Test nur auf dem Gerät prüfbar.
     _sentCheers = widget.cheers;
+    _sentYawDegrees = widget.yawDegrees;
+    _sentPatchColors = widget.patchColors;
   }
 
   @override

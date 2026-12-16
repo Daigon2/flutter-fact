@@ -32,9 +32,10 @@
 ///
 /// **Überholt seit `cd5b640` (23.10.2026)**, gemessen in P30: die Quelle
 /// startet seitdem mit Norden oben und dreht die Figur relativ zur Karte in
-/// die Blickrichtung (`setYaw`, `screen-map.jsx:2693-2697`). Der Neubau zeigt
-/// die Richtung bisher nur mit dem Lichtkegel; die Drehung der Figur ist
-/// offen, siehe `docs/rebuild/p30-avatar.md`, Abschnitt „Nicht in P30“.
+/// die Blickrichtung (`setYaw`, `screen-map.jsx:2693-2697`). Seit P31b tut
+/// der Neubau dasselbe, aber nicht hier: die Drehung hängt an Kompass und
+/// Kartenrichtung und nicht an der Bewegung, sie steht in `avatar_yaw.dart`.
+/// Bei „mitdrehen“ ist sie fast 0, die Richtung erscheint also nicht zweimal.
 library;
 
 import 'package:fact_app/map/domain/map_position.dart';
@@ -53,7 +54,9 @@ enum AvatarAnimation {
   /// Geht.
   walk('walk'),
 
-  /// Winkt. Von keinem Aufrufer benutzt, in der Figur vorhanden.
+  /// Winkt. Von keinem Aufrufer benutzt, in der Figur vorhanden; seit P31b
+  /// mit dem Fix aus `3c92372` (rechter Arm nach außen statt hinter den
+  /// Kopf).
   wave('wave');
 
   const AvatarAnimation(this.jsName);

@@ -53,700 +53,237 @@
     mouth:      0x6b1f15,
   };
 
-  // ---- Shared toon gradient map ---------------------------------------
-  function makeToonGradient(THREE) {
-    const c = document.createElement('canvas');
-    c.width = 4; c.height = 1;
-    const ctx = c.getContext('2d');
-    ctx.fillStyle = '#555'; ctx.fillRect(0, 0, 1, 1);
-    ctx.fillStyle = '#999'; ctx.fillRect(1, 0, 1, 1);
-    ctx.fillStyle = '#cfcfcf'; ctx.fillRect(2, 0, 1, 1);
-    ctx.fillStyle = '#ffffff'; ctx.fillRect(3, 0, 1, 1);
-    const tex = new THREE.CanvasTexture(c);
-    tex.minFilter = THREE.NearestFilter;
-    tex.magFilter = THREE.NearestFilter;
-    tex.generateMipmaps = false;
-    return tex;
-  }
-
   // Helpers --------------------------------------------------------------
   function toonMat(THREE, color, gradientMap) {
     return new THREE.MeshToonMaterial({ color, gradientMap });
   }
 
-  // Rounded box geometry (chunky Clash-of-Clans look without external deps)
-  function roundedBox(THREE, w, h, d, r, seg) {
-    seg = seg || 3;
-    const shape = new THREE.Shape();
-    const x = -w / 2, y = -h / 2;
-    shape.moveTo(x + r, y);
-    shape.lineTo(x + w - r, y);
-    shape.quadraticCurveTo(x + w, y, x + w, y + r);
-    shape.lineTo(x + w, y + h - r);
-    shape.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
-    shape.lineTo(x + r, y + h);
-    shape.quadraticCurveTo(x, y + h, x, y + h - r);
-    shape.lineTo(x, y + r);
-    shape.quadraticCurveTo(x, y, x + r, y);
-    const geom = new THREE.ExtrudeGeometry(shape, {
-      depth: d - r * 2,
-      bevelEnabled: true,
-      bevelSegments: seg,
-      steps: 1,
-      bevelSize: r,
-      bevelThickness: r,
-      curveSegments: 8,
+  // FACT P31: das neue Modell der PWA (`8631979`, Aufnäher-Plätze aus
+  // `29882d3`), wörtlich `tourist-character.js:768-991` am Stand e24d67d
+  // ohne die Kiosk-Konstante EXPLORER_HEAD. Herausgenommen sind die alten
+  // Bauten buildCharacter und buildFemaleCharacter samt PALETTE_F,
+  // roundedBox und makeToonGradient: mount ruft sie in der PWA seit
+  // `8631979` nicht mehr auf, und hier gibt es keinen Kiosk, der sie bräuchte.
+  // ----------------------------------------------------------------------
+  //  Großkopf-Entdecker (Grill R8, entschieden 2026-10-19)
+  //  Chibi-Proportionen: großer Kopf, kompakter Körper, Entdecker-Weste,
+  //  Goldschal, Entdeckerhut, Rucksack mit FACT-Nadel und Stadt-Aufnähern.
+  //  Maße 1:1 wie im Figurenstudio. Gleiche Gelenke wie die alte Figur
+  //  (hips, head, armL/R, legL/R, eyeL/R), damit die Animationen laufen.
+  //  Kiosk: Kopf-Teile werden auf den großen Kopf skaliert, Rucksack und Schal
+  //  färben die eigenen Teile der Figur um, der Mantel ist eigens gebaut.
+  // ----------------------------------------------------------------------
+  const EXPLORER = {
+    male:   { skin: 0xf7c29a, skinShade: 0xdc9a6a, hair: 0x3b2414, brow: 0x3b2414, shirt: PALETTE.shirt,   shirtDark: PALETTE.shirtDark },
+    female: { skin: 0xeab48c, skinShade: 0xcf9168, hair: 0x7c2d12, brow: 0x5a2410, shirt: 0x1f9d94,        shirtDark: 0x147169 },
+    vest: 0xd9c29a, vestDark: 0xb89e70, shorts: 0x5b4a36, boot: 0x6b4a2b, bootDark: 0x4a2f18, sole: 0x2a1a0e,
+    hat: 0xe8d8b6, hatBand: 0xe8380d, scarf: 0xf5c518, scarfDark: 0xc99a00,
+    pack: 0x7a5232, packDark: 0x4a2f18, pin: 0xe8380d, gold: 0xf5c518, outline: 0x2a1a0e,
+  };
+
+  // Umrisslinie (invertierte Hülle) – macht die Figur auch klein auf der Karte lesbar
+  function explorerOutlineMat(THREE) {
+    return new THREE.MeshBasicMaterial({ color: EXPLORER.outline, side: THREE.BackSide });
+  }
+  function addHull(THREE, obj, w, outMat) {
+    const list = [];
+    obj.traverse(o => { if (o.isMesh && !o.userData.__hull && !o.userData.noHull) list.push(o); });
+    list.forEach(o => {
+      const h = new THREE.Mesh(o.geometry, outMat);
+      h.userData.__hull = true;
+      h.scale.setScalar(1 + (o.userData.hullW || w));
+      o.add(h);
     });
-    geom.translate(0, 0, -(d - r * 2) / 2);
-    geom.computeVertexNormals();
-    return geom;
   }
 
-  // ----------------------------------------------------------------------
-  //  Build the character — a hierarchy of named groups so we can animate
-  //  individual joints (head, shoulders, hips, etc.).
-  // ----------------------------------------------------------------------
-  function buildCharacter(THREE) {
-    const grad = makeToonGradient(THREE);
+  // Hellerer 3-Stufen-Verlauf: die Standardstufen machten Haut grau-beige
+  function makeExplorerGradient(THREE) {
+    const c = document.createElement('canvas');
+    c.width = 3; c.height = 1;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#9a9a9a'; ctx.fillRect(0, 0, 1, 1);
+    ctx.fillStyle = '#d6d6d6'; ctx.fillRect(1, 0, 1, 1);
+    ctx.fillStyle = '#ffffff'; ctx.fillRect(2, 0, 1, 1);
+    const tex = new THREE.CanvasTexture(c);
+    tex.minFilter = THREE.NearestFilter; tex.magFilter = THREE.NearestFilter; tex.generateMipmaps = false;
+    return tex;
+  }
+
+  function buildExplorer(THREE, female) {
+    const grad = makeExplorerGradient(THREE);
     const m = (c) => toonMat(THREE, c, grad);
+    const P = female ? EXPLORER.female : EXPLORER.male;
+    const at = (o, x, y, z, rx, ry, rz) => { o.position.set(x || 0, y || 0, z || 0); o.rotation.set(rx || 0, ry || 0, rz || 0); return o; };
+    const sc = (o, x, y, z) => { o.scale.set(x, y, z); return o; };
+    const sph = (r, c) => new THREE.Mesh(new THREE.SphereGeometry(r, 24, 18), m(c));
+    const cyl = (rt, rb, h, c) => new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, 22), m(c));
+    const cap = (r, len, c) => new THREE.Mesh(new THREE.CapsuleGeometry(r, len, 6, 14), m(c));
+    const boxM = (w, h, d, c) => new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m(c));
 
+    // Maße wie im Figurenstudio (Großkopf-Entdecker), Füße auf y = 0
     const root = new THREE.Group();
-    root.name = 'tourist';
-
-    // ----- Hips / body anchor -----------------------------------------
+    root.name = 'explorer';
+    const body = new THREE.Group();          // alles skaliert wie im Entwurf (0.92)
+    body.scale.setScalar(0.92);
+    root.add(body);
+    const HY = 0.43;                          // Hüfthöhe im Entwurf
     const hips = new THREE.Group();
-    hips.position.y = 0.95;
-    root.add(hips);
+    hips.position.y = HY;
+    body.add(hips);
 
-    // ----- Torso (slimmer human shape: wider shoulders, tapered waist) ---
-    // Built as a capsule scaled non-uniformly so it has human depth/width ratio
-    // (~1.6:1) instead of a square block.
-    const torsoGeom = new THREE.CapsuleGeometry(0.26, 0.42, 8, 18);
-    torsoGeom.scale(1.05, 1.0, 0.7);
-    const torso = new THREE.Mesh(torsoGeom, m(PALETTE.shirt));
-    torso.position.y = 0.22;
-    torso.castShadow = true;
-    hips.add(torso);
-
-    // Slight shoulder yoke — broader at the top to read as shoulders, not a tube
-    const shoulderYoke = new THREE.Mesh(
-      new THREE.SphereGeometry(0.32, 18, 14, 0, Math.PI * 2, 0, Math.PI / 2.2),
-      m(PALETTE.shirt)
-    );
-    shoulderYoke.position.y = 0.5;
-    shoulderYoke.scale.set(1.05, 0.55, 0.72);
-    hips.add(shoulderYoke);
-
-    // T-shirt collar
-    const collar = new THREE.Mesh(
-      new THREE.TorusGeometry(0.13, 0.04, 12, 24),
-      m(PALETTE.shirtDark)
-    );
-    collar.position.set(0, 0.58, 0.06);
-    collar.rotation.x = Math.PI / 2;
-    collar.scale.set(1, 1, 0.55);
+    // Rumpf: Shirt (färbbar), Shorts, Weste
+    const shirt = at(cyl(0.29, 0.35, 0.5, P.shirt), 0, 0.74 - HY, 0);
+    hips.add(shirt);
+    hips.add(at(cyl(0.34, 0.33, 0.2, EXPLORER.shorts), 0, 0, 0));
+    const collar = at(new THREE.Mesh(new THREE.TorusGeometry(0.2, 0.03, 8, 20), m(P.shirtDark)), 0, 0.985 - HY, 0, Math.PI / 2);
     hips.add(collar);
+    [-1, 1].forEach(s => {
+      hips.add(at(boxM(0.2, 0.46, 0.06, EXPLORER.vest), s * 0.17, 0.74 - HY, 0.29, 0, s * 0.35));
+      hips.add(at(boxM(0.11, 0.1, 0.035, EXPLORER.vestDark), s * 0.17, 0.66 - HY, 0.33, 0, s * 0.35));
+      hips.add(at(boxM(0.12, 0.03, 0.04, EXPLORER.vestDark), s * 0.17, 0.72 - HY, 0.335, 0, s * 0.35));
+      // Westen-Rücken: zwei Bahnen seitlich, vom Rucksack halb verdeckt
+      hips.add(at(boxM(0.14, 0.44, 0.05, EXPLORER.vest), s * 0.2, 0.74 - HY, -0.3, 0, -s * 0.35));
+    });
 
-    // ----- Head pivot --------------------------------------------------
-    const head = new THREE.Group();
-    head.position.y = 0.78;
-    hips.add(head);
+    // Goldschal (weicht einem gekauften Schal)
+    const neckParts = [];
+    const scarf = sc(at(new THREE.Mesh(new THREE.TorusGeometry(0.3, 0.085, 10, 26), m(EXPLORER.scarf)), 0, 0.98 - HY, 0.02, Math.PI / 2), 1, 1, 0.8);
+    hips.add(scarf); neckParts.push(scarf);
+    const scarfEnd = at(cap(0.065, 0.2, EXPLORER.scarfDark), -0.16, 0.82 - HY, 0.3, 0.25, 0, -0.3);
+    hips.add(scarfEnd); neckParts.push(scarfEnd);
 
-    // Face — a slightly squashed sphere with a flat front for the toon look
-    const headMesh = new THREE.Mesh(
-      new THREE.SphereGeometry(0.36, 24, 20),
-      m(PALETTE.skin)
-    );
-    headMesh.scale.set(1, 0.95, 0.92);
-    headMesh.castShadow = true;
-    head.add(headMesh);
-
-    // Hair tuft (visible under cap at the back)
-    const hair = new THREE.Mesh(
-      new THREE.SphereGeometry(0.32, 16, 12, 0, Math.PI * 2, 0, Math.PI / 2),
-      m(PALETTE.hair)
-    );
-    hair.position.set(0, 0.06, -0.04);
-    hair.scale.set(1.05, 0.55, 1.05);
-    head.add(hair);
-
-    // Eyes
-    const eyeMat = m(0x1a1a22);
-    const eyeGeom = new THREE.SphereGeometry(0.045, 12, 12);
-    const eyeL = new THREE.Mesh(eyeGeom, eyeMat);
-    const eyeR = new THREE.Mesh(eyeGeom, eyeMat);
-    eyeL.position.set(-0.12, -0.02, 0.31);
-    eyeR.position.set( 0.12, -0.02, 0.31);
-    eyeL.scale.set(1, 1.2, 0.6);
-    eyeR.scale.set(1, 1.2, 0.6);
-    head.add(eyeL); head.add(eyeR);
-
-    // Cheek blush (small pink discs)
-    const blushMat = m(0xe88c7a);
-    const blushGeom = new THREE.CircleGeometry(0.05, 16);
-    const blushL = new THREE.Mesh(blushGeom, blushMat);
-    const blushR = new THREE.Mesh(blushGeom, blushMat);
-    blushL.position.set(-0.18, -0.12, 0.31);
-    blushR.position.set( 0.18, -0.12, 0.31);
-    head.add(blushL); head.add(blushR);
-
-    // Smile (a small flattened torus segment)
-    const smile = new THREE.Mesh(
-      new THREE.TorusGeometry(0.06, 0.012, 8, 16, Math.PI),
-      m(PALETTE.mouth)
-    );
-    smile.position.set(0, -0.13, 0.32);
-    smile.rotation.z = Math.PI;
-    head.add(smile);
-
-    // ----- Cap (baseball-style) ---------------------------------------
-    const capCrown = new THREE.Mesh(
-      new THREE.SphereGeometry(0.37, 20, 14, 0, Math.PI * 2, 0, Math.PI / 2),
-      m(PALETTE.cap)
-    );
-    capCrown.position.y = 0.06;
-    capCrown.scale.set(1.02, 1, 1.02);
-    head.add(capCrown);
-
-    const capBrim = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.34, 0.34, 0.04, 24, 1, false, -Math.PI / 2, Math.PI),
-      m(PALETTE.capDark)
-    );
-    capBrim.position.set(0, 0.06, 0.18);
-    capBrim.scale.set(1, 1, 1.4);
-    head.add(capBrim);
-
-    // Cap button on top
-    const capButton = new THREE.Mesh(
-      new THREE.SphereGeometry(0.03, 8, 8), m(PALETTE.capDark)
-    );
-    capButton.position.y = 0.42;
-    head.add(capButton);
-
-    // ----- Arms --------------------------------------------------------
+    // Arme: an der Schulter aufgehängt, im Entwurf um 0,35 rad abgespreizt
     const makeArm = (side) => {
       const shoulder = new THREE.Group();
-      shoulder.position.set(side * 0.34, 0.48, 0);
+      shoulder.position.set(side * 0.36, 0.94 - HY, 0);
       hips.add(shoulder);
-
-      // Sleeve (orange — same as shirt)
-      const sleeve = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.13, 0.12, 0.22, 14),
-        m(PALETTE.shirt)
-      );
-      sleeve.position.y = -0.05;
-      shoulder.add(sleeve);
-
-      // Forearm pivot
+      const tilt = new THREE.Group();
+      tilt.rotation.z = side * 0.45;
+      shoulder.add(tilt);
+      tilt.add(at(cap(0.08, 0.13, P.shirt), 0, -0.1, 0));
       const forearm = new THREE.Group();
       forearm.position.y = -0.16;
-      shoulder.add(forearm);
-
-      const armMesh = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.095, 0.085, 0.34, 14),
-        m(PALETTE.skin)
-      );
-      armMesh.position.y = -0.18;
-      forearm.add(armMesh);
-
-      // Hand (chunky sphere)
-      const hand = new THREE.Mesh(
-        new THREE.SphereGeometry(0.11, 14, 12), m(PALETTE.skin)
-      );
-      hand.position.y = -0.4;
-      hand.scale.set(1, 0.9, 1.1);
-      forearm.add(hand);
-
+      tilt.add(forearm);
+      forearm.add(at(cap(0.07, 0.08, P.skin), 0, -0.07, 0));
+      forearm.add(at(sph(0.08, P.skin), 0, -0.17, 0.01));
       shoulder.userData.forearm = forearm;
       return shoulder;
     };
+    const armL = makeArm(-1), armR = makeArm(1);
 
-    const armL = makeArm(-1);
-    const armR = makeArm( 1);
-
-    // ----- Legs --------------------------------------------------------
+    // Beine mit runden Wanderstiefeln
     const makeLeg = (side) => {
       const hip = new THREE.Group();
-      hip.position.set(side * 0.14, -0.18, 0);
+      hip.position.set(side * 0.15, -0.05, 0);
       hips.add(hip);
-
-      // Shorts portion
-      const shorts = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.16, 0.14, 0.28, 14),
-        m(PALETTE.pants)
-      );
-      shorts.position.y = -0.1;
-      hip.add(shorts);
-
-      // Lower leg (skin)
-      const lower = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.105, 0.09, 0.32, 14),
-        m(PALETTE.skin)
-      );
-      lower.position.y = -0.4;
-      hip.add(lower);
-
-      // Sock band
-      const sock = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.11, 0.11, 0.06, 14),
-        m(PALETTE.shoe)
-      );
-      sock.position.y = -0.55;
-      hip.add(sock);
-
-      // Sneaker
-      const shoe = new THREE.Mesh(
-        roundedBox(THREE, 0.24, 0.16, 0.36, 0.07),
-        m(PALETTE.shoe)
-      );
-      shoe.position.set(0, -0.66, 0.05);
-      hip.add(shoe);
-
-      const stripe = new THREE.Mesh(
-        roundedBox(THREE, 0.245, 0.05, 0.36, 0.025),
-        m(PALETTE.shoeAccent)
-      );
-      stripe.position.set(0, -0.62, 0.05);
-      hip.add(stripe);
-
+      hip.add(at(cap(0.08, 0.08, P.skin), 0, 0.3 - HY + 0.05, 0));
+      hip.add(at(cyl(0.1, 0.11, 0.16, EXPLORER.boot), 0, 0.17 - HY + 0.05, 0));
+      hip.add(at(cyl(0.112, 0.112, 0.035, EXPLORER.bootDark), 0, 0.23 - HY + 0.05, 0));
+      hip.add(sc(at(sph(0.14, EXPLORER.boot), 0, 0.08 - HY + 0.05, 0.05), 1, 0.7, 1.4));
+      hip.add(sc(at(sph(0.142, EXPLORER.sole), 0, 0.045 - HY + 0.05, 0.05), 1.02, 0.28, 1.42));
       return hip;
     };
+    const legL = makeLeg(-1), legR = makeLeg(1);
 
-    const legL = makeLeg(-1);
-    const legR = makeLeg( 1);
-
-    // ----- Backpack (compact hiking rucksack with top flap & buckle) --
-    const backpack = new THREE.Group();
-    backpack.position.set(0, 0.18, -0.2);
-    hips.add(backpack);
-
-    // Main body — smaller, slightly rounded, sits on the upper back
-    const packBody = new THREE.Mesh(
-      roundedBox(THREE, 0.38, 0.48, 0.2, 0.1), m(PALETTE.backpack)
-    );
-    backpack.add(packBody);
-
-    // Top flap — drapes over the top and a bit down the front of the pack
-    const packFlap = new THREE.Mesh(
-      roundedBox(THREE, 0.4, 0.18, 0.22, 0.08), m(PALETTE.backpackD)
-    );
-    packFlap.position.set(0, 0.2, 0.01);
-    packFlap.rotation.x = -0.12;
-    backpack.add(packFlap);
-
-    // Cinch cord on the flap (yellow accent loop)
-    const cinch = new THREE.Mesh(
-      new THREE.TorusGeometry(0.05, 0.012, 6, 16),
-      m(PALETTE.backpackA)
-    );
-    cinch.position.set(0, 0.21, 0.13);
-    cinch.rotation.x = Math.PI / 2.4;
-    backpack.add(cinch);
-
-    // Vertical buckle strap from flap down the front
-    const buckleStrap = new THREE.Mesh(
-      roundedBox(THREE, 0.05, 0.28, 0.02, 0.012), m(PALETTE.backpackA)
-    );
-    buckleStrap.position.set(0, 0.04, 0.11);
-    backpack.add(buckleStrap);
-
-    // Buckle clasp (small dark square on the strap)
-    const buckle = new THREE.Mesh(
-      roundedBox(THREE, 0.07, 0.05, 0.025, 0.012), m(PALETTE.camera)
-    );
-    buckle.position.set(0, 0.0, 0.13);
-    backpack.add(buckle);
-
-    // Small side pocket / bottle holder
-    const sidePocket = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.045, 0.045, 0.18, 12),
-      m(PALETTE.backpackD)
-    );
-    sidePocket.position.set(0.2, -0.08, 0);
-    sidePocket.rotation.z = -0.08;
-    backpack.add(sidePocket);
-
-    // Straps (over the shoulders, in front of torso)
-    const strapMat = m(PALETTE.backpackD);
-    const makeStrap = (side) => {
-      const s = new THREE.Mesh(
-        roundedBox(THREE, 0.07, 0.62, 0.04, 0.02), strapMat
-      );
-      s.position.set(side * 0.18, 0.32, 0.22);
-      s.rotation.x = -0.05;
-      hips.add(s);
-    };
-    makeStrap(-1);
-    makeStrap( 1);
-
-    // ----- Camera (around neck, on chest) ------------------------------
-    const camera = new THREE.Group();
-    camera.position.set(0, 0.28, 0.22);
-    hips.add(camera);
-
-    const camBody = new THREE.Mesh(
-      roundedBox(THREE, 0.28, 0.18, 0.12, 0.035), m(PALETTE.camera)
-    );
-    camera.add(camBody);
-
-    const camLens = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.07, 0.075, 0.09, 16),
-      m(PALETTE.cameraLens)
-    );
-    camLens.rotation.x = Math.PI / 2;
-    camLens.position.z = 0.1;
-    camera.add(camLens);
-
-    const camRing = new THREE.Mesh(
-      new THREE.TorusGeometry(0.07, 0.012, 8, 24),
-      m(PALETTE.cameraRing)
-    );
-    camRing.position.z = 0.145;
-    camera.add(camRing);
-
-    const camFlash = new THREE.Mesh(
-      roundedBox(THREE, 0.05, 0.04, 0.02, 0.01), m(PALETTE.shoe)
-    );
-    camFlash.position.set(-0.08, 0.05, 0.07);
-    camera.add(camFlash);
-
-    // Camera strap (a thin curved line draped on neck)
-    const strapCurve = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(-0.14,  0.74, -0.05),
-      new THREE.Vector3(-0.18,  0.5,   0.14),
-      new THREE.Vector3( 0.0,   0.3,   0.24),
-      new THREE.Vector3( 0.18,  0.5,   0.14),
-      new THREE.Vector3( 0.14,  0.74, -0.05),
-    ]);
-    const strapGeom = new THREE.TubeGeometry(strapCurve, 32, 0.012, 6, false);
-    const strapMesh = new THREE.Mesh(strapGeom, m(PALETTE.camera));
-    hips.add(strapMesh);
-
-    // ----- Shadow disc (under feet, sits on floor) --------------------
-    const shadow = new THREE.Mesh(
-      new THREE.CircleGeometry(0.55, 32),
-      new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.18 })
-    );
-    shadow.rotation.x = -Math.PI / 2;
-    shadow.position.y = 0.005;
-    root.add(shadow);
-
-    // expose joints for animation
-    root.userData = {
-      hips, head, armL, armR, legL, legR, eyeL, eyeR, shadow,
-    };
-    return root;
-  }
-
-  // Female palette — teal shirt, purple-navy pants, warm pink headband
-  const PALETTE_F = Object.assign({}, PALETTE, {
-    shirt:      0x1f9d94,
-    shirtDark:  0x147169,
-    pants:      0x4a3060,
-    pantsDark:  0x2e1c3e,
-    cap:        0xd84296,
-    capDark:    0xa11e65,
-  });
-
-  function buildFemaleCharacter(THREE) {
-    const grad = makeToonGradient(THREE);
-    const m  = (c) => toonMat(THREE, c, grad);
-    const mf = (c) => toonMat(THREE, c, grad); // alias for readability
-
-    const root = new THREE.Group();
-    root.name = 'tourist-f';
-
-    const hips = new THREE.Group();
-    hips.position.y = 0.95;
-    root.add(hips);
-
-    // Torso — same capsule, teal shirt
-    const torsoGeom = new THREE.CapsuleGeometry(0.26, 0.42, 8, 18);
-    torsoGeom.scale(1.05, 1.0, 0.7);
-    const torso = new THREE.Mesh(torsoGeom, m(PALETTE_F.shirt));
-    torso.position.y = 0.22;
-    torso.castShadow = true;
-    hips.add(torso);
-
-    const shoulderYoke = new THREE.Mesh(
-      new THREE.SphereGeometry(0.32, 18, 14, 0, Math.PI * 2, 0, Math.PI / 2.2),
-      m(PALETTE_F.shirt)
-    );
-    shoulderYoke.position.y = 0.5;
-    shoulderYoke.scale.set(1.05, 0.55, 0.72);
-    hips.add(shoulderYoke);
-
-    const collar = new THREE.Mesh(
-      new THREE.TorusGeometry(0.13, 0.04, 12, 24),
-      m(PALETTE_F.shirtDark)
-    );
-    collar.position.set(0, 0.58, 0.06);
-    collar.rotation.x = Math.PI / 2;
-    collar.scale.set(1, 1, 0.55);
-    hips.add(collar);
-
-    // Head
+    // Kopf
     const head = new THREE.Group();
-    head.position.y = 0.78;
+    head.position.y = 1.52 - HY;
     hips.add(head);
+    head.add(sc(sph(0.52, P.skin), 1, 0.96, 0.95));
+    [-1, 1].forEach(s => head.add(sc(at(sph(0.1, P.skin), s * 0.5, -0.02, 0), 0.6, 1, 0.8)));
 
-    const headMesh = new THREE.Mesh(
-      new THREE.SphereGeometry(0.36, 24, 20),
-      m(PALETTE.skin)
-    );
-    headMesh.scale.set(1, 0.95, 0.92);
-    headMesh.castShadow = true;
-    head.add(headMesh);
-
-    // Hair — longer, covers more of head, no cap
-    const hairMain = new THREE.Mesh(
-      new THREE.SphereGeometry(0.37, 20, 16),
-      m(PALETTE.hair)
-    );
-    hairMain.scale.set(1.0, 0.95, 0.96);
-    head.add(hairMain);
-
-    // Ponytail — extends behind
-    const tailBase = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.1, 0.08, 0.28, 12),
-      m(PALETTE.hair)
-    );
-    tailBase.position.set(0, -0.08, -0.3);
-    tailBase.rotation.x = 0.5;
-    head.add(tailBase);
-
-    const tailTip = new THREE.Mesh(
-      new THREE.SphereGeometry(0.1, 12, 10),
-      m(PALETTE.hair)
-    );
-    tailTip.position.set(0, -0.26, -0.46);
-    head.add(tailTip);
-
-    // Headband (pink accent)
-    const headband = new THREE.Mesh(
-      new THREE.TorusGeometry(0.355, 0.025, 8, 28, Math.PI * 2),
-      m(PALETTE_F.cap)
-    );
-    headband.position.y = 0.08;
-    headband.rotation.x = 0.12;
-    headband.scale.set(1.0, 0.55, 1.0);
-    head.add(headband);
-
-    // Eyes, blush, smile — identical to male
-    const eyeMat = m(0x1a1a22);
-    const eyeGeom = new THREE.SphereGeometry(0.045, 12, 12);
-    const eyeL = new THREE.Mesh(eyeGeom, eyeMat);
-    const eyeR = new THREE.Mesh(eyeGeom, eyeMat);
-    eyeL.position.set(-0.12, -0.02, 0.31);
-    eyeR.position.set( 0.12, -0.02, 0.31);
-    eyeL.scale.set(1, 1.2, 0.6);
-    eyeR.scale.set(1, 1.2, 0.6);
-    head.add(eyeL); head.add(eyeR);
-
-    const blushMat = m(0xe88c7a);
-    const blushGeom = new THREE.CircleGeometry(0.05, 16);
-    const blushL = new THREE.Mesh(blushGeom, blushMat);
-    const blushR = new THREE.Mesh(blushGeom, blushMat);
-    blushL.position.set(-0.18, -0.12, 0.31);
-    blushR.position.set( 0.18, -0.12, 0.31);
-    head.add(blushL); head.add(blushR);
-
-    const smile = new THREE.Mesh(
-      new THREE.TorusGeometry(0.06, 0.012, 8, 16, Math.PI),
-      m(PALETTE.mouth)
-    );
-    smile.position.set(0, -0.13, 0.32);
-    smile.rotation.z = Math.PI;
-    head.add(smile);
-
-    // Arms — same as male but teal sleeve
-    const makeArm = (side) => {
-      const shoulder = new THREE.Group();
-      shoulder.position.set(side * 0.34, 0.48, 0);
-      hips.add(shoulder);
-
-      const sleeve = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.13, 0.12, 0.22, 14),
-        m(PALETTE_F.shirt)
-      );
-      sleeve.position.y = -0.05;
-      shoulder.add(sleeve);
-
-      const forearm = new THREE.Group();
-      forearm.position.y = -0.16;
-      shoulder.add(forearm);
-
-      const armMesh = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.095, 0.085, 0.34, 14),
-        m(PALETTE.skin)
-      );
-      armMesh.position.y = -0.18;
-      forearm.add(armMesh);
-
-      const hand = new THREE.Mesh(
-        new THREE.SphereGeometry(0.11, 14, 12), m(PALETTE.skin)
-      );
-      hand.position.y = -0.4;
-      hand.scale.set(1, 0.9, 1.1);
-      forearm.add(hand);
-
-      shoulder.userData.forearm = forearm;
-      return shoulder;
+    // Gesicht (wie friendlyFace im Entwurf, r = 0.065)
+    const r = 0.065, ey = 0, ez = 0.47, spread = 0.17;
+    const noHull = (o) => { o.userData.noHull = true; return o; };
+    const mkEye = (s) => {
+      const e = noHull(sc(at(sph(r, 0x1b1410), s * spread, ey, ez), 0.85, 1.05, 0.5));
+      const hl = noHull(at(sph(r * 0.32, 0xffffff), r * 0.3, r * 0.35, r * 0.75));
+      e.add(hl);
+      head.add(e);
+      return e;
     };
+    const eyeL = mkEye(-1), eyeR = mkEye(1);
+    [-1, 1].forEach(s => {
+      head.add(noHull(at(boxM(r * 1.5, r * 0.32, r * 0.3, P.brow), s * spread, ey + r * 2.0, ez - r * 0.2, 0, 0, s * -0.12)));
+      if (female) head.add(noHull(at(boxM(r * 0.7, r * 0.22, r * 0.2, 0x1b1410), s * (spread + r * 0.95), ey + r * 0.7, ez - r * 0.1, 0, 0, s * -0.6)));
+      head.add(noHull(sc(at(sph(r * 0.75, 0xf29a8a), s * (spread + r * 0.9), ey - r * 1.6, ez - r * 0.3), 1.2, 0.8, 0.4)));
+    });
+    head.add(noHull(sc(at(sph(r * 0.45, P.skinShade), 0, ey - r * 1.1, ez + r * 0.4), 1, 0.8, 0.8)));
+    const mouth = new THREE.Mesh(new THREE.SphereGeometry(r * 0.8, 16, 12, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), m(0x7a2412));
+    head.add(noHull(sc(at(mouth, 0, ey - r * 2.1, ez - r * 0.1), 1.2, 0.7, 0.6)));
 
-    const armL = makeArm(-1);
-    const armR = makeArm( 1);
+    // Haare
+    const hairMat = m(P.hair);
+    head.add(sc(at(new THREE.Mesh(new THREE.SphereGeometry(0.54, 24, 18), hairMat), 0, 0.1, -0.06), 1.02, 0.9, 0.98));
+    const fringe = sc(at(new THREE.Mesh(new THREE.SphereGeometry(0.4, 20, 14), hairMat), 0.08, 0.28, 0.22), 1.1, 0.45, 0.7);
+    head.add(fringe);
+    if (female) {
+      head.add(at(new THREE.Mesh(new THREE.CapsuleGeometry(0.12, 0.42, 6, 12), hairMat), 0, -0.42, -0.5, 0.3));
+      head.add(at(new THREE.Mesh(new THREE.TorusGeometry(0.09, 0.035, 8, 16), m(EXPLORER.gold)), 0, -0.12, -0.55, 1.2));
+    } else {
+      for (let i = 0; i < 4; i++) head.add(at(new THREE.Mesh(new THREE.ConeGeometry(0.1, 0.24, 10), hairMat), -0.24 + i * 0.16, -0.28, -0.44, -0.8));
+    }
 
-    // Legs — purple pants
-    const makeLeg = (side) => {
-      const hip = new THREE.Group();
-      hip.position.set(side * 0.14, -0.18, 0);
-      hips.add(hip);
+    // Entdeckerhut (Standard, weicht gekauften Kopf-Teilen); explorerHat(1.15) aus dem Entwurf
+    const capParts = [];
+    const hat = new THREE.Group();
+    at(hat, 0, 0.46, -0.02, -0.12);
+    hat.scale.setScalar(1.15);
+    hat.add(cyl(0.5, 0.5, 0.05, EXPLORER.hat));
+    hat.add(at(cyl(0.3, 0.36, 0.3, EXPLORER.hat), 0, 0.17, 0));
+    hat.add(at(cyl(0.365, 0.365, 0.08, EXPLORER.hatBand), 0, 0.08, 0));
+    head.add(hat); capParts.push(hat);
 
-      const shorts = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.16, 0.14, 0.28, 14),
-        m(PALETTE_F.pants)
-      );
-      shorts.position.y = -0.1;
-      hip.add(shorts);
-
-      const lower = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.105, 0.09, 0.32, 14),
-        m(PALETTE.skin)
-      );
-      lower.position.y = -0.4;
-      hip.add(lower);
-
-      const sock = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.11, 0.11, 0.06, 14),
-        m(PALETTE.shoe)
-      );
-      sock.position.y = -0.55;
-      hip.add(sock);
-
-      const shoe = new THREE.Mesh(
-        roundedBox(THREE, 0.24, 0.16, 0.36, 0.07),
-        m(PALETTE.shoe)
-      );
-      shoe.position.set(0, -0.66, 0.05);
-      hip.add(shoe);
-
-      const stripe = new THREE.Mesh(
-        roundedBox(THREE, 0.245, 0.05, 0.36, 0.025),
-        m(PALETTE_F.cap)
-      );
-      stripe.position.set(0, -0.62, 0.05);
-      hip.add(stripe);
-
-      return hip;
-    };
-
-    const legL = makeLeg(-1);
-    const legR = makeLeg( 1);
-
-    // Backpack — same as male
+    // Rucksack (Entwurf: backpack(0.85) auf Höhe 0.78, z −0.42) mit FACT-Nadel und Aufnähern
     const backpack = new THREE.Group();
-    backpack.position.set(0, 0.18, -0.2);
+    at(backpack, 0, 0.78 - HY, -0.42);
+    backpack.scale.setScalar(0.85);
     hips.add(backpack);
+    const packBody = boxM(0.5, 0.56, 0.26, EXPLORER.pack);
+    const packFlap = at(boxM(0.52, 0.2, 0.28, EXPLORER.packDark), 0, 0.22, -0.01);
+    const packTrim = at(boxM(0.5, 0.06, 0.08, EXPLORER.vestDark), 0, 0.33, 0.05);
+    backpack.add(packBody, packFlap, packTrim);
+    const logo = new THREE.Group();
+    at(logo, 0, 0.02, -0.16, 0, Math.PI);
+    logo.scale.setScalar(0.9);
+    logo.add(sph(0.12, EXPLORER.pin));
+    logo.add(at(new THREE.Mesh(new THREE.ConeGeometry(0.1, 0.17, 18), m(EXPLORER.pin)), 0, -0.13, 0, Math.PI));
+    logo.add(noHull(at(sph(0.05, EXPLORER.gold), 0, 0.01, 0.1)));
+    backpack.add(logo);
+    const patchSlots = [];
+    [[-0.15, -0.15], [0.15, -0.15], [-0.15, 0.04], [0.15, 0.04]].forEach(([x, y]) => {
+      const p = at(new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.085, 0.025, 18), m(0xffffff)), x, y, -0.14, Math.PI / 2);
+      p.visible = false; p.userData.hullW = 0.12;
+      backpack.add(p); patchSlots.push(p);
+    });
+    // Gurte über die Schultern
+    const packStraps = [];
+    [-1, 1].forEach(side => {
+      const x = side * 0.17;
+      const curve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(x, 0.08, 0.31), new THREE.Vector3(x, 0.45, 0.31),
+        new THREE.Vector3(x, 0.6, 0.0), new THREE.Vector3(x, 0.5, -0.3),
+      ]);
+      const strap = noHull(new THREE.Mesh(new THREE.TubeGeometry(curve, 12, 0.028, 6, false), m(EXPLORER.packDark)));
+      hips.add(strap); packStraps.push(strap);
+    });
 
-    const packBody = new THREE.Mesh(
-      roundedBox(THREE, 0.38, 0.48, 0.2, 0.1), m(PALETTE.backpack)
-    );
-    backpack.add(packBody);
+    const camera = new THREE.Group(); camera.visible = false; hips.add(camera);
 
-    const packFlap = new THREE.Mesh(
-      roundedBox(THREE, 0.4, 0.18, 0.22, 0.08), m(PALETTE.backpackD)
-    );
-    packFlap.position.set(0, 0.2, 0.01);
-    packFlap.rotation.x = -0.12;
-    backpack.add(packFlap);
-
-    const cinch = new THREE.Mesh(
-      new THREE.TorusGeometry(0.05, 0.012, 6, 16),
-      m(PALETTE.backpackA)
-    );
-    cinch.position.set(0, 0.21, 0.13);
-    cinch.rotation.x = Math.PI / 2.4;
-    backpack.add(cinch);
-
-    const buckleStrap = new THREE.Mesh(
-      roundedBox(THREE, 0.05, 0.28, 0.02, 0.012), m(PALETTE.backpackA)
-    );
-    buckleStrap.position.set(0, 0.04, 0.11);
-    backpack.add(buckleStrap);
-
-    const buckle = new THREE.Mesh(
-      roundedBox(THREE, 0.07, 0.05, 0.025, 0.012), m(PALETTE.camera)
-    );
-    buckle.position.set(0, 0.0, 0.13);
-    backpack.add(buckle);
-
-    const sidePocket = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.045, 0.045, 0.18, 12),
-      m(PALETTE.backpackD)
-    );
-    sidePocket.position.set(0.2, -0.08, 0);
-    sidePocket.rotation.z = -0.08;
-    backpack.add(sidePocket);
-
-    const strapMat = m(PALETTE.backpackD);
-    const makeStrap = (side) => {
-      const s = new THREE.Mesh(
-        roundedBox(THREE, 0.07, 0.62, 0.04, 0.02), strapMat
-      );
-      s.position.set(side * 0.18, 0.32, 0.22);
-      s.rotation.x = -0.05;
-      hips.add(s);
-    };
-    makeStrap(-1);
-    makeStrap( 1);
-
-    // Camera — same as male
-    const camera = new THREE.Group();
-    camera.position.set(0, 0.28, 0.22);
-    hips.add(camera);
-
-    const camBody = new THREE.Mesh(
-      roundedBox(THREE, 0.28, 0.18, 0.12, 0.035), m(PALETTE.camera)
-    );
-    camera.add(camBody);
-
-    const camLens = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.07, 0.075, 0.09, 16),
-      m(PALETTE.cameraLens)
-    );
-    camLens.rotation.x = Math.PI / 2;
-    camLens.position.z = 0.1;
-    camera.add(camLens);
-
-    const camRing = new THREE.Mesh(
-      new THREE.TorusGeometry(0.07, 0.012, 8, 24),
-      m(PALETTE.cameraRing)
-    );
-    camRing.position.z = 0.145;
-    camera.add(camRing);
-
-    const strapCurve = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(-0.14,  0.74, -0.05),
-      new THREE.Vector3(-0.18,  0.5,   0.14),
-      new THREE.Vector3( 0.0,   0.3,   0.24),
-      new THREE.Vector3( 0.18,  0.5,   0.14),
-      new THREE.Vector3( 0.14,  0.74, -0.05),
-    ]);
-    const strapGeom = new THREE.TubeGeometry(strapCurve, 32, 0.012, 6, false);
-    const strapMesh = new THREE.Mesh(strapGeom, m(PALETTE.camera));
-    hips.add(strapMesh);
-
-    const shadow = new THREE.Mesh(
-      new THREE.CircleGeometry(0.55, 32),
-      new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.18 })
-    );
-    shadow.rotation.x = -Math.PI / 2;
-    shadow.position.y = 0.005;
+    const shadow = new THREE.Mesh(new THREE.CircleGeometry(0.5, 28),
+      new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.2 }));
+    shadow.rotation.x = -Math.PI / 2; shadow.position.y = 0.005; shadow.userData.noHull = true;
     root.add(shadow);
+
+    addHull(THREE, hips, 0.05, explorerOutlineMat(THREE));
 
     root.userData = {
       hips, head, armL, armR, legL, legR, eyeL, eyeR, shadow,
+      hipsY: HY, explorer: true,
+      capParts, neckParts, backpack, packStraps, camera, patchSlots, hairUnderHat: [fringe],
+      packMats: { body: packBody.material, flap: packFlap.material },
+      scarfMats: { main: scarf.material, end: scarfEnd.material },
+      palette: { shirt: P.shirt, shirtDark: P.shirtDark },
     };
     return root;
   }
@@ -757,11 +294,14 @@
   // FACT P30: wie lange ein Jubel dauert, 1,3 s wie in der PWA.
   const CHEER_SECONDS = 1.3;
 
+  // FACT P31: Hüfthöhe aus dem Modell (`joints.hipsY`, `8631979`), weil der
+  // Großkopf-Entdecker bei 0.43 steht und nicht bei 0.95; das Winken mit dem
+  // Fix aus `3c92372`.
   const ANIMATIONS = {
     idle(joints, t) {
       const { hips, head, armL, armR, legL, legR } = joints;
       const breath = Math.sin(t * 1.6) * 0.025;
-      hips.position.y = 0.95 + breath;
+      hips.position.y = (joints.hipsY || 0.95) + breath;
       hips.rotation.y = Math.sin(t * 0.6) * 0.08;
       head.rotation.y = Math.sin(t * 0.5 + 0.6) * 0.18;
       head.rotation.x = Math.sin(t * 0.4) * 0.04;
@@ -773,7 +313,7 @@
     walk(joints, t) {
       const { hips, head, armL, armR, legL, legR } = joints;
       const s = t * 6;
-      hips.position.y = 0.95 + Math.abs(Math.sin(s)) * 0.04;
+      hips.position.y = (joints.hipsY || 0.95) + Math.abs(Math.sin(s)) * 0.04;
       hips.rotation.y = Math.sin(s) * 0.12;
       head.rotation.y = Math.sin(s * 0.5) * 0.15;
       head.rotation.x = -0.04;
@@ -787,18 +327,16 @@
     // FACT P30: Jubel beim Sammeln und beim Antippen, einmalig CHEER_SECONDS.
     // Wörtlich `cheer` der PWA (tourist-character.js:1338-1356 am Stand
     // e24d67d): zwei Hüpfer, Arme im V mit Zittern, Kopf in den Nacken.
-    // Die Vorzeichen der Arme gelten auch für dieses Modell: der rechte Arm
-    // sitzt hier wie beim neuen bei +x (makeArm(1)), positives z hebt ihn
-    // also nach außen. Zusätzlich gegenüber der PWA: Unterarme und
-    // Kopfneigung zurückgesetzt, weil wave sie verstellt hinterlässt, und
-    // die Hüfthöhe 0.95 fest, weil dieses Modell kein hipsY kennt.
+    // Zusätzlich gegenüber der PWA: Unterarme und Kopfneigung
+    // zurückgesetzt, weil wave sie verstellt hinterlässt. Die feste
+    // Hüfthöhe 0.95 aus P30 ist seit P31 `joints.hipsY` wie in der PWA.
     cheer(joints, t) {
       const { hips, head, armL, armR, legL, legR } = joints;
       const p = Math.min(1, Math.max(0, (t - (joints.__cheerT0 || 0)) / CHEER_SECONDS));
       const hop = p < 0.55
         ? Math.sin(Math.PI * p / 0.55) * 0.32
         : Math.sin(Math.PI * (p - 0.55) / 0.45) * 0.12;
-      hips.position.y = 0.95 + hop;
+      hips.position.y = (joints.hipsY || 0.95) + hop;
       hips.rotation.y = Math.sin(p * Math.PI * 2) * 0.15;
       head.rotation.x = -0.25 * Math.sin(Math.PI * Math.min(1, p * 1.4));
       head.rotation.y = 0;
@@ -815,13 +353,15 @@
     },
     wave(joints, t) {
       const { hips, head, armL, armR, legL, legR } = joints;
-      hips.position.y = 0.95 + Math.sin(t * 1.5) * 0.02;
+      hips.position.y = (joints.hipsY || 0.95) + Math.sin(t * 1.5) * 0.02;
       hips.rotation.y = Math.sin(t * 0.8) * 0.08;
       head.rotation.y = -0.15 + Math.sin(t * 2) * 0.06;
       head.rotation.z =  0.05;
-      armL.rotation.z =  0.08;
+      // Wie bei cheer: rechter Arm sitzt bei +x, also positives z = nach außen und hoch.
+      // (Vorher -2.0: der Arm drehte nach innen hinter den großen Kopf, das Winken war unsichtbar.)
+      armL.rotation.z = -0.08;
       armL.rotation.x =  0;
-      armR.rotation.z = -2.0;
+      armR.rotation.z =  2.2;
       armR.rotation.x = -0.15;
       const wave = Math.sin(t * 6) * 0.45;
       armR.userData.forearm.rotation.z = wave;
@@ -861,8 +401,9 @@
     // Camera — behind the character (3rd-person back view)
     const aspect = host.clientWidth / Math.max(host.clientHeight, 1);
     const cam = new THREE.PerspectiveCamera(28, aspect, 0.1, 50);
-    cam.position.set(0, 1.8, -5.6);
-    cam.lookAt(0, 1.1, 0);
+    // FACT P31: Großkopf-Entdecker ist kleiner als die alte Figur: Kamera näher und tiefer
+    cam.position.set(0, 1.75, -5.4);
+    cam.lookAt(0, 1.05, 0);
 
     // Lights — rim (formerly back-light) is now the main key from behind
     const key = new THREE.DirectionalLight(0xfff2dc, 0.55);
@@ -877,13 +418,31 @@
     rim.position.set(0, 3, -4);
     scene.add(rim);
 
-    scene.add(new THREE.AmbientLight(0xffffff, 0.55));
+    // FACT P31: wärmeres, helleres Licht des neuen Modells (`8631979`).
+    scene.add(new THREE.AmbientLight(0xffffff, 0.45));
+    scene.add(new THREE.HemisphereLight(0xfff3e0, 0x9a7a5a, 0.55));
 
-    // Character — male or female variant
-    const tourist = opts.gender === 'female'
-      ? buildFemaleCharacter(THREE)
-      : buildCharacter(THREE);
+    // FACT P31: nur noch der Großkopf-Entdecker, in zwei Fassungen.
+    const tourist = buildExplorer(THREE, opts.gender === 'female');
     scene.add(tourist);
+
+    // FACT P31: Stadt-Aufnäher auf dem Rucksack. In der PWA Teil von
+    // setOutfit (`outfit.patches`); hier gibt es keinen Kiosk, also ein
+    // eigener Setzer. `colors` sind Zahlen 0xRRGGBB, höchstens vier; ein
+    // fehlender Wert lässt den Platz leer.
+    const J = tourist.userData;
+    function setPatches(colors) {
+      const slots = J.patchSlots || [];
+      slots.forEach((p, i) => {
+        const c = Array.isArray(colors) ? colors[i] : null;
+        p.visible = c != null;
+        if (c != null) {
+          if (!p.userData.__ownMat) { p.material = p.material.clone(); p.userData.__ownMat = true; }
+          p.material.color.set(c);
+        }
+      });
+    }
+    if (opts.patches) setPatches(opts.patches);
 
     // Renderer -------------------------------------------------------
     const renderer = new THREE.WebGLRenderer({
@@ -926,6 +485,8 @@
       fn(tourist.userData, t);
       applyBlink(tourist.userData, t);
       if (opts.autoRotate) tourist.rotation.y = t * 0.3;
+      // FACT P31: feste Drehung aus setYaw (`8631979`), in jedem Bild gesetzt.
+      else if (opts.yaw != null) tourist.rotation.y = opts.yaw;
       renderer.render(scene, cam);
       raf = requestAnimationFrame(frame);
     }
@@ -951,6 +512,11 @@
       },
       setRotation(yaw) { tourist.rotation.y = yaw; },
       setAutoRotate(v) { opts.autoRotate = !!v; },
+      // FACT P31: feste Drehung (0 = Rücken zur Kamera wie auf der Karte,
+      // Math.PI = Gesicht), wörtlich aus `8631979`.
+      setYaw(v) { opts.autoRotate = false; opts.yaw = v; },
+      // FACT P31: Stadt-Aufnäher, siehe setPatches oben.
+      setPatches,
       get character() { return tourist; },
       get renderer() { return renderer; },
       dispose() {

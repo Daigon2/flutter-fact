@@ -11,6 +11,13 @@ import 'package:fact_app/features/challenges/presentation/widgets/hunt_pill.dart
 import 'package:fact_app/features/discovery/presentation/fact_overlay.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/fact_overlay_providers.dart';
 import 'package:fact_app/features/discovery/presentation/pages/map_page.dart';
+import 'package:fact_app/features/facts/application/collected_facts_providers.dart';
+import 'package:fact_app/features/facts/application/fact_providers.dart';
+import 'package:fact_app/features/facts/domain/collected_facts_store.dart';
+import 'package:fact_app/features/facts/domain/entities/fact.dart';
+import 'package:fact_app/features/facts/domain/value_objects/fact_city.dart';
+import 'package:fact_app/features/facts/domain/value_objects/fact_id.dart';
+import 'package:fact_app/features/facts/domain/value_objects/fact_text.dart';
 import 'package:fact_app/map/domain/map_overlay.dart';
 import 'package:fact_app/map/domain/map_position.dart';
 import 'package:fact_app/map/presentation/avatar/user_marker_overlay.dart';
@@ -31,6 +38,16 @@ import 'package:go_router/go_router.dart';
 /// derselben Reihenfolge stehen. Ein `assert` in `AppShell` fängt eine falsche
 /// Anzahl, aber keine vertauschte Reihenfolge; dafür sind die Tests hier da.
 void main() {
+  /// Zehn Münchner Geschichten, genug für einen Stadt-Aufnäher (P31).
+  final List<Fact> tenInMunich = <Fact>[
+    for (int id = 1; id <= 10; id++)
+      Fact(
+        id: FactId(id),
+        content: FactText(title: 'Titel $id'),
+        city: const FactCity('München'),
+      ),
+  ];
+
   StatefulShellRoute shellRoute() =>
       $appRoutes.whereType<StatefulShellRoute>().single;
 
@@ -119,6 +136,16 @@ void main() {
         factOverlayProvider.overrideWith(
           (ref) async => const MapOverlay(id: factOverlayId, points: []),
         ),
+        // P31: die Figur liest über die Aufnäher das Regal und damit alle
+        // Fakten. Derselbe Grund wie eine Zeile darüber: ohne Override wirft
+        // das Repository, und Riverpods Wiederholung überlebt den Test.
+        // Zehn gesammelte Münchner Geschichten ergeben einen Aufnäher.
+        allFactsProvider.overrideWith((ref) async => tenInMunich),
+        collectedFactsStoreProvider.overrideWithValue(
+          InMemoryCollectedFactsStore(
+            tenInMunich.map((Fact fact) => fact.id).toList(),
+          ),
+        ),
       ],
     );
     addTearDown(container.dispose);
@@ -159,6 +186,8 @@ void main() {
     expect(marker.cheers, isNotNull);
     expect(marker.onTap, isNotNull);
     expect(marker.tapLabel, 'Deine Figur jubeln lassen');
+    // P31: und die Stadt-Aufnäher aus dem Regal, München in seinem Blau.
+    expect(marker.patchColors, const <int>[0x1E5FAD]);
   });
 
   testWidgets(
@@ -178,6 +207,7 @@ void main() {
           factOverlayProvider.overrideWith(
             (ref) async => const MapOverlay(id: factOverlayId, points: []),
           ),
+          allFactsProvider.overrideWith((ref) async => const <Fact>[]),
           locationServiceProvider.overrideWithValue(location),
         ],
       );

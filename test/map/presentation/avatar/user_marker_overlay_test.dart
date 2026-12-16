@@ -46,11 +46,13 @@ void main() {
   late FakeMarkerMapHost host;
   late List<AvatarAnimation> animations;
   late List<int> cheerCounts;
+  late List<AvatarFigure> figures;
 
   setUp(() {
     host = FakeMarkerMapHost();
     animations = <AvatarAnimation>[];
     cheerCounts = <int>[];
+    figures = <AvatarFigure>[];
   });
 
   tearDown(() => host.dispose());
@@ -64,6 +66,7 @@ void main() {
     ValueListenable<int>? cheers,
     VoidCallback? onTap,
     Widget? below,
+    List<int> patchColors = const <int>[],
   }) async {
     tester.view
       ..physicalSize = Size(400, 800) * devicePixelRatio
@@ -74,12 +77,10 @@ void main() {
       ProviderScope(
         overrides: [
           mapHostProvider.overrideWithValue(host),
-          avatarFigureBuilderProvider.overrideWithValue((
-            AvatarAnimation animation,
-            int cheers,
-          ) {
-            animations.add(animation);
-            cheerCounts.add(cheers);
+          avatarFigureBuilderProvider.overrideWithValue((AvatarFigure figure) {
+            figures.add(figure);
+            animations.add(figure.animation);
+            cheerCounts.add(figure.cheers);
             return const SizedBox(key: Key('figur'));
           }),
         ],
@@ -94,6 +95,7 @@ void main() {
                 cheers: cheers,
                 onTap: onTap,
                 tapLabel: 'Deine Figur jubeln lassen',
+                patchColors: patchColors,
               ),
             ],
           ),
@@ -298,10 +300,9 @@ void main() {
           overrides: [
             mapHostProvider.overrideWithValue(host),
             avatarFigureBuilderProvider.overrideWithValue((
-              AvatarAnimation animation,
-              int cheers,
+              AvatarFigure figure,
             ) {
-              animations.add(animation);
+              animations.add(figure.animation);
               return const SizedBox(key: Key('figur'));
             }),
           ],
@@ -330,10 +331,9 @@ void main() {
           overrides: [
             mapHostProvider.overrideWithValue(host),
             avatarFigureBuilderProvider.overrideWithValue((
-              AvatarAnimation animation,
-              int cheers,
+              AvatarFigure figure,
             ) {
-              animations.add(animation);
+              animations.add(figure.animation);
               return const SizedBox(key: Key('figur'));
             }),
           ],
@@ -368,8 +368,7 @@ void main() {
           overrides: [
             mapHostProvider.overrideWithValue(host),
             avatarFigureBuilderProvider.overrideWithValue(
-              (AvatarAnimation animation, int cheers) =>
-                  const SizedBox(key: Key('figur')),
+              (AvatarFigure figure) => const SizedBox(key: Key('figur')),
             ),
           ],
           child: const MediaQuery(
@@ -536,6 +535,90 @@ void main() {
         ),
         findsNothing,
       );
+    });
+  });
+
+  group('Drehung in die Blickrichtung (P31b)', () {
+    testWidgets('ohne Richtung und bei Norden oben dreht sich nichts', (
+      tester,
+    ) async {
+      host.projectionAnswer = const <MapScreenPoint?>[at200x400];
+      await pumpMarker(
+        tester,
+        position: marienplatz,
+        headingDegrees: ValueNotifier<double?>(null),
+      );
+      await tester.pump();
+
+      expect(figures.last.yawDegrees, 0);
+    });
+
+    testWidgets('ohne Richtung schaut sie nach Norden, auch auf gedrehter '
+        'Karte', (tester) async {
+      // „Ohne Kompass gilt Norden, damit sie sich beim Drehen der Karte
+      // trotzdem mitdreht“ (`screen-map.jsx:2691-2692`).
+      host.projectionAnswer = const <MapScreenPoint?>[at200x400];
+      await pumpMarker(
+        tester,
+        position: marienplatz,
+        headingDegrees: ValueNotifier<double?>(null),
+      );
+      await tester.pump();
+      host.emitCamera(zoom: 17.4, bearing: 30, pitch: 0);
+      await tester.pump();
+
+      expect(figures.last.yawDegrees, 30);
+    });
+
+    testWidgets('mit Richtung dreht sie gegen den Kegel um dieselbe Zahl', (
+      tester,
+    ) async {
+      final ValueNotifier<double?> heading = ValueNotifier<double?>(null);
+      addTearDown(heading.dispose);
+      host.projectionAnswer = const <MapScreenPoint?>[at200x400];
+      await pumpMarker(tester, position: marienplatz, headingDegrees: heading);
+      await tester.pump();
+      host.emitCamera(zoom: 17.4, bearing: 30, pitch: 58);
+      await tester.pump();
+
+      heading.value = 90;
+      await tester.pump();
+
+      // Kegel: rel = 90 − 30 = 60 im Uhrzeigersinn. Figur: −60 um die
+      // Hochachse, in der Szene ebenfalls nach rechts.
+      expect(
+        avatarBeamTurnDegrees(headingDegrees: 90, mapBearingDegrees: 30),
+        60,
+      );
+      expect(figures.last.yawDegrees, -60);
+    });
+
+    testWidgets('fällt die Richtung weg, gilt wieder Norden', (tester) async {
+      final ValueNotifier<double?> heading = ValueNotifier<double?>(120);
+      addTearDown(heading.dispose);
+      host.projectionAnswer = const <MapScreenPoint?>[at200x400];
+      await pumpMarker(tester, position: marienplatz, headingDegrees: heading);
+      await tester.pump();
+      expect(figures.last.yawDegrees, -120);
+
+      heading.value = null;
+      await tester.pump();
+
+      expect(figures.last.yawDegrees, 0);
+    });
+  });
+
+  group('Stadt-Aufnäher (P31)', () {
+    testWidgets('die Farben gehen unverändert an die Figur', (tester) async {
+      host.projectionAnswer = const <MapScreenPoint?>[at200x400];
+      await pumpMarker(
+        tester,
+        position: marienplatz,
+        patchColors: const <int>[0x1E5FAD, 0xB03018],
+      );
+      await tester.pump();
+
+      expect(figures.last.patchColors, const <int>[0x1E5FAD, 0xB03018]);
     });
   });
 
