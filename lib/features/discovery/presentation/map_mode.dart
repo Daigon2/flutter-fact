@@ -11,7 +11,7 @@
 /// | Anker | keiner | `data-tour-anchor={'mode-' + id}` |
 /// | Benutzt von | `screen-entdecken.jsx:399` | dem Kartenbildschirm |
 ///
-/// `mode-tour`, das Ziel von Tutorial-Schritt 6, gehört zum **oberen**
+/// `mode-tour`, das Ziel von Tutorial-Schritt 3 der Quelle, gehört zum **oberen**
 /// Umschalter. `ModeBar` trägt überhaupt keinen Anker und kommt auf dem
 /// Kartenbildschirm nicht vor. Der Kopfkommentar von `app/shell/shell_tab.dart`
 /// warnt bereits davor, `ModeBar` für eine fünfte Tab-Leiste zu halten; hier
@@ -26,7 +26,7 @@ enum MapMode {
   /// `fact-finder`, der Startwert (`screen-map.jsx:1354`).
   factFinder('fact-finder', 'map.factFinder', DiscoveryAnchors.modeFactFinder),
 
-  /// `tour`, Ziel von Tutorial-Schritt 6.
+  /// `tour`, Ziel von Tutorial-Schritt 3 der Quelle.
   tour('tour', 'map.tour', DiscoveryAnchors.modeTour);
 
   const MapMode(this.id, this.labelKey, this.anchorId);
@@ -62,8 +62,10 @@ enum MapMode {
   ///
   /// * `MapTopChrome.showModeToggle` übernimmt ihn als Vorgabe;
   /// * `DiscoveryAnchors.knownMissing` nimmt die beiden Knopf-Anker auf,
-  ///   solange er aus ist, damit Tutorial-Schritt 6 ohne Ring weiterläuft,
-  ///   statt in Debug anzuschlagen.
+  ///   solange er aus ist, damit ein fehlender Knopf nicht
+  ///   in Debug anschlägt;
+  /// * `TourSteps.all` zeigt in Schritt 3 auf den Rundgang-Knopf, wenn er an
+  ///   ist, und sonst auf den Spielen-Tab (P33).
   ///
   /// Ohne Umschalter bleibt der Modus bei [initial]; Leuchtfeuer und
   /// Sammel-Overlay fragen ihn weiter ab und sehen immer [factFinder].

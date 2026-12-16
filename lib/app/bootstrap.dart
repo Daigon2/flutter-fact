@@ -96,10 +96,33 @@ Future<void> bootstrap() async {
     sink: diagnosticSinkForBuild(debugBuild: kDebugMode),
   );
 
+  // P33: einmal je Gerät merken, ob es neu ist. Vor `runApp`, weil der
+  // Neuling-Status beim ersten Lesen feststeht. Werfen kann das nicht: kein
+  // Schreibvorgang von `KeyValueStore` wirft (`key_value_store.dart`).
+  await markTourDevice(preferences, now: DateTime.now());
+
   runApp(
     productionProviderScope(preferences: preferences, child: const FactApp()),
   );
 }
+
+/// Markiert das Gerät für die Neulingsfrage des Tutorials (P33).
+///
+/// Hier und nicht in `KeyValueTourStore`, weil nur die Komposition die
+/// Schlüssel der anderen Speicher kennt: „schon benutzt“ heißt wie in der
+/// Quelle (`app.jsx:90-91`) Startbildschirm gesehen, Tour gesehen oder als
+/// Gast etwas gesammelt. `fact_user` der Quelle gibt es hier nicht; die
+/// Sitzung liegt bei Supabase.
+Future<void> markTourDevice(
+  KeyValueStore preferences, {
+  required DateTime now,
+}) => KeyValueTourStore(preferences).markDevice(
+  now: now,
+  usedBeforeKeys: const <String>[
+    KeyValueFirstLaunchStore.storageKey,
+    KeyValueCollectedFactsStore.storageKey,
+  ],
+);
 
 /// Die `ProviderScope` der laufenden App: [child] plus alles, was der Betrieb
 /// anders macht als der Test.

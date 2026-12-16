@@ -92,6 +92,8 @@ library;
 
 import 'dart:async';
 
+import 'package:fact_app/core/anchors/anchor_id.dart';
+import 'package:fact_app/core/anchors/anchor_target.dart';
 import 'package:fact_app/core/async/detached_work.dart';
 import 'package:fact_app/map/application/map_host_providers.dart';
 import 'package:fact_app/map/domain/map_camera.dart';
@@ -122,6 +124,7 @@ class UserMarkerOverlay extends ConsumerStatefulWidget {
     this.onTap,
     this.tapLabel,
     this.patchColors = const <int>[],
+    this.anchorId,
     super.key,
   });
 
@@ -169,6 +172,16 @@ class UserMarkerOverlay extends ConsumerStatefulWidget {
   /// Kompositions-Adapter, aus demselben Grund wie die Position: dieses
   /// Widget sieht kein Feature.
   final List<int> patchColors;
+
+  /// Die Kennung, unter der die Figurenbox als Tutorial-Ziel angemeldet
+  /// wird, oder `null` für keine (P33).
+  ///
+  /// Kommt von außen, weil die Kennung `DiscoveryAnchors.userMarker` dem
+  /// Kartenbildschirm in `discovery` gehört und dieses Widget kein Feature
+  /// sehen darf (Regel 18). Angemeldet ist nur die Figur, nicht Ring und
+  /// Kegel: die Quelle misst `.arrow-shell` (`screen-tour.jsx:55-58`).
+  /// Ohne Ortung zeichnet das Widget nichts und meldet auch nichts an.
+  final AnchorId? anchorId;
 
   @override
   ConsumerState<UserMarkerOverlay> createState() => _UserMarkerOverlayState();
@@ -493,7 +506,10 @@ class _UserMarkerOverlayState extends ConsumerState<UserMarkerOverlay>
                   pitchDegrees: view?.pitch ?? 0,
                 ),
               _Pulse(controller: _pulse),
-              figure,
+              if (widget.anchorId case final AnchorId id)
+                AnchorTarget(anchorId: id, child: figure)
+              else
+                figure,
             ],
           ),
         ),

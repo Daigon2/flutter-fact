@@ -74,6 +74,37 @@ ProviderScope _scope({
 /// kein Log, ein Bildschirm, der einfach "Fehler beim Anmelden" sagt. Fehlt der
 /// Override in `bootstrap.dart`, fällt genau das erst auf einem Gerät auf.
 void main() {
+  group('markTourDevice (P33)', () {
+    final DateTime now = DateTime.utc(2026, 12, 16, 9);
+
+    test('ein frisches Gerät wird Neuling', () async {
+      final KeyValueStore preferences = InMemoryKeyValueStore();
+
+      await markTourDevice(preferences, now: now);
+
+      expect(KeyValueTourStore(preferences).firstLaunchAt(), now);
+    });
+
+    test('Startbildschirm schon gesehen: kein Neuling', () async {
+      final KeyValueStore preferences = InMemoryKeyValueStore(<String, Object>{
+        KeyValueFirstLaunchStore.storageKey: true,
+      });
+
+      await markTourDevice(preferences, now: now);
+
+      expect(KeyValueTourStore(preferences).firstLaunchAt(), isNull);
+    });
+
+    test('als Gast schon gesammelt: kein Neuling', () async {
+      final KeyValueStore preferences = InMemoryKeyValueStore(<String, Object>{
+        KeyValueCollectedFactsStore.storageKey: '[17]',
+      });
+
+      await markTourDevice(preferences, now: now);
+
+      expect(KeyValueTourStore(preferences).firstLaunchAt(), isNull);
+    });
+  });
   // **Der Sprachdienst baut im Konstruktor einen Methodenkanal-Handler**,
   // und der verlangt eine initialisierte Bindung. Ohne diese Zeile
   // scheitert allein der Test, der ihn liest, mit "Cannot set the method

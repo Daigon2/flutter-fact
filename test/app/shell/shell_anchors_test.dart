@@ -77,7 +77,8 @@ void main() {
         const AnchorId('tab-wallet'),
         const AnchorId('tab-challenge'),
         const AnchorId('tab-profil'),
-        const AnchorId('balloon'),
+        // Ohne Kamera kein echter Ballon, also das Ersatzrechteck (P33).
+        const AnchorId('balloon-placeholder'),
         const AnchorId('coins'),
         // Der Modus-Umschalter ist in v1 aus (J6, P32), seine Knöpfe melden
         // sich nur an, wenn `MapMode.switcherVisible` ihn einschaltet.
@@ -189,7 +190,8 @@ void main() {
       await pumpApp(tester);
 
       for (final anchor in <AnchorId>[
-        DiscoveryAnchors.balloon,
+        // Ohne Kamera steht nur das Ersatzrechteck da (P33).
+        DiscoveryAnchors.balloonPlaceholder,
         DiscoveryAnchors.coins,
         if (MapMode.switcherVisible) ...<AnchorId>[
           DiscoveryAnchors.modeFactFinder,

@@ -29,6 +29,7 @@ import 'package:fact_app/features/discovery/presentation/map_mode.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/fact_overlay_providers.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/fact_way_providers.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/map_mode_providers.dart';
+import 'package:fact_app/features/discovery/presentation/notifiers/map_settle_providers.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/user_location_providers.dart';
 import 'package:fact_app/features/discovery/presentation/pages/map_page.dart';
 import 'package:fact_app/features/discovery/presentation/user_marker_cues.dart';
@@ -623,6 +624,85 @@ void main() {
           .where((intent) => intent.change.zoom == skyFallZoom)
           .toList();
       expect(skyFalls, hasLength(1));
+    });
+  });
+
+  group('Die Karte steht nach dem Sky-Fall (P33)', () {
+    // Das Tutorial wartet auf dieses Signal, `7ec853f`: vorher stehen Figur
+    // und Ballons nicht an ihrem Platz.
+    testWidgets('erst nach Flug und Ruhe, nicht beim Abgeben', (tester) async {
+      final container = newContainer();
+      await pumpPage(tester, container: container);
+      await mapComesAlive(tester);
+      await emitFix(tester, fixAt());
+
+      expect(container.read(mapSettledProvider), isFalse);
+
+      await tester.pump(
+        skyFallDuration + mapSettleCalm - const Duration(milliseconds: 1),
+      );
+      expect(
+        container.read(mapSettledProvider),
+        isFalse,
+        reason: 'der Flug samt Ruhe ist noch nicht vorbei',
+      );
+
+      await tester.pump(const Duration(milliseconds: 1));
+      expect(container.read(mapSettledProvider), isTrue);
+    });
+
+    testWidgets('ohne Ortung spätestens nach acht Sekunden', (tester) async {
+      final container = newContainer();
+      await pumpPage(tester, container: container);
+      await mapComesAlive(tester);
+
+      await tester.pump(mapSettleFallback - const Duration(milliseconds: 1));
+      expect(container.read(mapSettledProvider), isFalse);
+
+      await tester.pump(const Duration(milliseconds: 1));
+      expect(container.read(mapSettledProvider), isTrue);
+    });
+
+    testWidgets('ein später Fix verschiebt das Ende hinter seinen Flug', (
+      tester,
+    ) async {
+      final container = newContainer();
+      await pumpPage(tester, container: container);
+      await mapComesAlive(tester);
+
+      await tester.pump(const Duration(seconds: 7));
+      await emitFix(tester, fixAt());
+      await tester.pump(const Duration(seconds: 1));
+
+      expect(container.read(mapSettledProvider), isFalse);
+
+      await tester.pump(skyFallDuration + mapSettleCalm);
+      expect(container.read(mapSettledProvider), isTrue);
+    });
+
+    testWidgets('ohne Karte nie', (tester) async {
+      final container = newContainer();
+      await pumpPage(tester, container: container);
+      await emitFix(tester, fixAt());
+
+      await tester.pump(const Duration(seconds: 20));
+
+      expect(container.read(mapSettledProvider), isFalse);
+    });
+
+    testWidgets('im verdeckten Zweig wartet die Meldung auf die Rückkehr', (
+      tester,
+    ) async {
+      final container = newContainer();
+      await pumpPage(tester, container: container, branchIsActive: false);
+      await mapComesAlive(tester);
+
+      await tester.pump(mapSettleFallback);
+      expect(container.read(mapSettledProvider), isFalse);
+
+      await pumpPage(tester, container: container);
+      await tester.pump();
+      expect(container.read(mapSettledProvider), isTrue);
     });
   });
 

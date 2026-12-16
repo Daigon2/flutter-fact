@@ -1,4 +1,6 @@
 import 'package:fact_app/app/onboarding/tour_store.dart';
+import 'package:fact_app/features/discovery/presentation/notifiers/map_settle_providers.dart';
+import 'package:fact_app/features/facts/application/collected_facts_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Riverpod-Komposition des Tutorials (ADR-005: Riverpod ist der einzige
@@ -9,29 +11,26 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// ## Warum das hier liegt und nicht bei einem Feature
 ///
 /// E-26 in `REBUILD_STATUS.md`: das Tutorial ist App-Komposition und kein
-/// vierter Feature-Ordner. Es zeigt auf Bedienelemente aus `app/shell/` und ab
-/// Phase 2 zusätzlich auf fünf Anker aus `features/discovery/presentation/`.
-/// Ein Feature, das quer über zwei fremde Oberflächen zeigt, wäre genau die
-/// Cross-Feature-Abhängigkeit, die `dependency-rules.md` verbietet.
+/// eigener Feature-Ordner. Es zeigt auf Bedienelemente aus `app/shell/` und
+/// auf Anker aus `features/discovery/presentation/`, und es fragt seit P33
+/// zwei Features nach ihrem Zustand: ob die Karte steht (`discovery`) und ob
+/// schon etwas gesammelt ist (`facts`). Ein Feature, das das alles wüsste,
+/// wäre genau die Cross-Feature-Abhängigkeit, die `dependency-rules.md`
+/// verbietet.
 
-/// Speicher der Tutorial-Merkung.
-///
-/// Der Standard ist flüchtig, siehe [InMemoryTourStore]. Sobald echte
-/// Persistenz kommt, wird dieser Provider aus `bootstrap()` überschrieben,
-/// genau wie es `authRepositoryProvider` heute schon vormacht.
+/// Speicher der Tutorial-Merkungen. Der Standard ist flüchtig und ein
+/// Bestandsgerät, siehe [InMemoryTourStore]; `bootstrap()` überschreibt ihn.
 final tourStoreProvider = Provider<TourStore>((ref) => InMemoryTourStore());
 
-/// Ob das Tutorial schon gezeigt wurde.
-///
-/// `true` heißt: `OnboardingHost` baut kein Overlay. `false` heißt: das
-/// Tutorial läuft. Der Wert ist bewusst so herum benannt wie das Flag der
-/// Quelle (`fact_tour_shown`), damit niemand beim Vergleich mit `app.jsx:73`
-/// die Negation übersieht.
+/// Die Uhr für die Neulingsfrage, für Tests austauschbar.
+final tourClockProvider = Provider<DateTime Function()>((ref) => DateTime.now);
+
+/// Ob das Tutorial schon gezeigt wurde, `fact_tour_shown`.
 final tourShownProvider = NotifierProvider<TourShownNotifier, bool>(
   TourShownNotifier.new,
 );
 
-/// Besitzer der Tutorial-Merkung.
+/// Besitzer der Merkung „Tour gesehen“.
 ///
 /// Der Zustand ist ein einzelner unveränderlicher Wert, kein `ChangeNotifier`
 /// (ADR-003).
@@ -43,13 +42,9 @@ class TourShownNotifier extends Notifier<bool> {
   ///
   /// Die Oberfläche folgt sofort, der Schreibvorgang läuft hinterher. Ein
   /// fehlgeschlagenes Speichern soll das Overlay nicht wieder aufklappen
-  /// lassen, während der Nutzer schon die Karte bedient.
-  ///
-  /// Idempotent: ist die Merkung schon gesetzt, passiert nichts. Ohne diese
-  /// Abkürzung würde ein zweiter Aufruf einen überflüssigen Provider-Zyklus
-  /// auslösen. Beide Ausgänge des Tutorials, "durchgetippt" und
-  /// "übersprungen", laufen hier zusammen; die Quelle ruft an beiden Stellen
-  /// dasselbe `Storage.setTourShown(true)` (`screen-tour.jsx:265` und `:274`).
+  /// lassen, während der Nutzer schon die Karte bedient. Idempotent; beide
+  /// Ausgänge, „Los geht’s“ und „Überspringen“, laufen hier zusammen
+  /// (`screen-tour.jsx:276-279`).
   Future<void> markSeen() async {
     if (state) {
       return;
@@ -58,3 +53,50 @@ class TourShownNotifier extends Notifier<bool> {
     await ref.read(tourStoreProvider).markTourSeen();
   }
 }
+
+/// Ob dieses Gerät noch Neuling ist (`178702c`, `app.jsx:96-101`).
+final tourNewcomerProvider = NotifierProvider<TourNewcomerNotifier, bool>(
+  TourNewcomerNotifier.new,
+);
+
+/// Besitzer des Neuling-Status.
+///
+/// Gerechnet wird einmal beim ersten Lesen. Läuft die Frist während einer
+/// Sitzung ab, bleibt der Wert stehen; das Tutorial fragt ohnehin nur einmal.
+class TourNewcomerNotifier extends Notifier<bool> {
+  @override
+  bool build() => isTourNewcomerAt(
+    firstLaunchAt: ref.watch(tourStoreProvider).firstLaunchAt(),
+    now: ref.watch(tourClockProvider)(),
+  );
+
+  /// Beendet den Neuling-Status, `factEndNewcomer` (`app.jsx:102-104`).
+  Future<void> end() async {
+    if (!state) {
+      return;
+    }
+    state = false;
+    await ref.read(tourStoreProvider).endNewcomer();
+  }
+}
+
+/// Ob das Tutorial **jetzt** erscheinen soll.
+///
+/// Alle vier Bedingungen aus `docs/rebuild/p33-tutorial.md`, Abschnitt
+/// „Auslöser“: nicht gesehen, Neuling, keine Sammlung, Karte steht. Die
+/// Reihenfolge ist billig zuerst; [mapSettledProvider] steht zuletzt, damit
+/// ein Bestandsgerät nicht bei jedem Ankommen der Karte neu rechnet.
+final tourDueProvider = Provider<bool>((ref) {
+  if (ref.watch(tourShownProvider)) {
+    return false;
+  }
+  if (!ref.watch(tourNewcomerProvider)) {
+    return false;
+  }
+  // Ein Konto mit Fortschritt ist nie Neuling, auch auf einem neuen Gerät
+  // (`app.jsx:928-933`). Die Merkung dafür schreibt `OnboardingHost`.
+  if (ref.watch(collectedFactsProvider).isNotEmpty) {
+    return false;
+  }
+  return ref.watch(mapSettledProvider);
+});

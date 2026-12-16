@@ -53,4 +53,70 @@ void main() {
 
     expect(store.hasSeenTour(), isTrue);
   });
+
+  group('Neuling (P33)', () {
+    final DateTime now = DateTime.utc(2026, 12, 16, 9);
+
+    test('ein unbenutztes Gerät wird beim ersten Start Neuling', () async {
+      final KeyValueStore preferences = InMemoryKeyValueStore();
+      final KeyValueTourStore store = KeyValueTourStore(preferences);
+
+      await store.markDevice(now: now, usedBeforeKeys: const <String>['x']);
+
+      expect(preferences.readBool(KeyValueTourStore.deviceSeenKey), isTrue);
+      expect(store.firstLaunchAt(), now);
+    });
+
+    test('ein benutztes Gerät wird nie Neuling', () async {
+      final KeyValueStore preferences = InMemoryKeyValueStore(<String, Object>{
+        'fact_has_launched': true,
+      });
+      final KeyValueTourStore store = KeyValueTourStore(preferences);
+
+      await store.markDevice(
+        now: now,
+        usedBeforeKeys: const <String>['fact_has_launched'],
+      );
+
+      expect(preferences.readBool(KeyValueTourStore.deviceSeenKey), isTrue);
+      expect(store.firstLaunchAt(), isNull);
+    });
+
+    test('eine gesehene Tour zählt als benutzt', () async {
+      final KeyValueTourStore store = KeyValueTourStore(
+        InMemoryKeyValueStore(<String, Object>{
+          KeyValueTourStore.storageKey: true,
+        }),
+      );
+
+      await store.markDevice(now: now, usedBeforeKeys: const <String>[]);
+
+      expect(store.firstLaunchAt(), isNull);
+    });
+
+    test('der zweite Start ändert nichts mehr', () async {
+      final KeyValueStore preferences = InMemoryKeyValueStore();
+      final KeyValueTourStore store = KeyValueTourStore(preferences);
+      await store.markDevice(now: now, usedBeforeKeys: const <String>[]);
+
+      await store.markDevice(
+        now: now.add(const Duration(days: 9)),
+        usedBeforeKeys: const <String>[],
+      );
+
+      expect(store.firstLaunchAt(), now);
+    });
+
+    test('endNewcomer löscht das Datum, die Gerätemarke bleibt', () async {
+      final KeyValueStore preferences = InMemoryKeyValueStore();
+      final KeyValueTourStore store = KeyValueTourStore(preferences);
+      await store.markDevice(now: now, usedBeforeKeys: const <String>[]);
+
+      await store.endNewcomer();
+      await store.markDevice(now: now, usedBeforeKeys: const <String>[]);
+
+      expect(store.firstLaunchAt(), isNull);
+      expect(preferences.readBool(KeyValueTourStore.deviceSeenKey), isTrue);
+    });
+  });
 }

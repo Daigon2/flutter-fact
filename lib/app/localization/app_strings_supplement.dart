@@ -57,48 +57,6 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     // `docs/rebuild/fragen.md`.
     'username.hintOnce':
         'Sichtbar in der Rangliste, 3 bis 24 Zeichen. Lässt sich später nicht ändern.',
-    // Schrittanzeige des Tutorials, `screen-tour.jsx:483`. Die Quelle baut
-    // sie als hartcodierten Ternär
-    // (`lang === 'en' ? `STEP ${step + 1} OF ${STEPS.length}` : ...`) und
-    // hat dafür keinen Schlüssel. Wortlaut und Großschreibung wie dort.
-    //
-    // ## Zum Namen `tour.stepCounter`
-    //
-    // Der Präfix `tour.` trägt in den erzeugten Tabellen zwei verschiedene
-    // Bildschirme: `tour.skip`, `tour.tapHint` und `tour.step1` bis
-    // `tour.step9` gehören zum Tutorial, ab `tour.planTitle` gehört alles
-    // dem Tour-Planer. Der Stamm `step` ist innerhalb von `tour.` aber
-    // eindeutig dem Tutorial zugeordnet; der Planer zählt in `stops`
-    // (`tour.stopsSuffix`). Damit sitzt der Schlüssel sichtbar bei
-    // `tour.step1` bis `tour.step9` und nicht beim Planer.
-    //
-    // Nicht `tour.stepOf` genannt, obwohl die Quelle „STEP x OF y" sagt:
-    // `challenge.stepOf` existiert bereits und trägt dort nur das
-    // Bindewort („von" / „of"). Derselbe Name für einen ganzen Satz wäre
-    // im selben Wörterbuch irreführend. `stepCounter` folgt dem
-    // camelCase-Schema der Quelle (`tapHint`, `stopsSuffix`, `customTime`).
-    'tour.stepCounter': 'SCHRITT {step} VON {total}',
-
-    // Die goldene Zeile der beiden Hero-Schritte, `screen-tour.jsx:141`
-    // und `:168`. Wie die Schrittanzeige kein `t()`-Aufruf, sondern ein
-    // wörtlicher Wert im `STEPS`-Array, und deshalb ohne Schlüssel in der
-    // PWA. Freigegeben am 28.08.2026, wortwörtlich übernommen, nichts
-    // erfunden.
-    'tour.step1.meta': '— GOETHE',
-    // In der Quelle auch im englischen Modus deutsch: das `STEPS`-Array
-    // existiert nur einmal und wird nicht pro Sprache gebaut.
-    //
-    // **Der Neubau übersetzt es trotzdem**, seit dem 02.09.2026. Bis dahin
-    // stand hier derselbe deutsche Wert in beiden Karten, mit genau dieser
-    // Beobachtung als Begründung. Der Eigentümer hat das aufgehoben:
-    // englischsprachige Nutzer sehen Englisch, und ein hartcodierter
-    // deutscher Text in der Quelle ist ein Defekt und keine Parität. Siehe
-    // `CLAUDE.md`, „The PWA is a reference, not a gold standard".
-    //
-    // Der Nachbar `tour.step1.meta` bleibt in beiden Karten gleich, und das
-    // ist kein Versäumnis: „— GOETHE" ist eine Namensnennung.
-    'tour.step9.meta': 'PUSH AUS DER HOSENTASCHE',
-
     // Die Aktennummer im Kopfbereich der Fakt-Akte,
     // `screen-fact.jsx:367`: `Akte #{fact.nr || fact.id}`. Der Text steht
     // dort wörtlich im JSX und nicht in `translations.jsx`, also kein
@@ -145,8 +103,8 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     // hier eine Zeichenkette getauscht, sonst nichts.
     //
     // `stationCounter` und nicht `station`: der Wert ist eine Zeile mit
-    // laufender Nummer, dasselbe Muster wie `tour.stepCounter` weiter
-    // oben. Die Großschreibung der Quelle steckt nicht im Text, sondern
+    // laufender Nummer, dasselbe Muster wie `challenge.hotspot.stepCounter`.
+    // Die Großschreibung der Quelle steckt nicht im Text, sondern
     // in `textTransform: 'uppercase'` am Element, deshalb steht hier
     // gemischt geschriebener Text.
     'puzzle.stationCounter': 'Station {station}',
@@ -162,7 +120,7 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     // Quelle zeigt ihn deshalb auch im englischen Modus deutsch.
     //
     // **Der Neubau übersetzt, seit dem 02.09.2026** („Task"), derselbe Fall
-    // wie `fact.fileNumber` und `tour.step9.meta` und aus demselben Grund.
+    // wie `fact.fileNumber` und aus demselben Grund.
     // Das Widget schreibt die Beschriftung groß, auf Englisch steht dort also
     // `TASK`.
     'puzzle.taskLabel': 'Aufgabe',
@@ -325,9 +283,9 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     // `textTransform: 'uppercase'` am Element (`:3054`) und steht deshalb
     // nicht im Wert, sondern im Widget.
     //
-    // Nicht `tour.stepCounter` benutzen: das gehört dem Tutorial, trägt
-    // die Großschreibung im Wert und würde beim nächsten Umbau des
-    // Tutorials still diesen Bildschirm ändern.
+    // Das Tutorial zählt seit P33 mit `tour.v3.stepOf` aus der Quelle;
+    // ein gemeinsamer Schlüssel würde beim nächsten Umbau des Tutorials
+    // still diesen Bildschirm ändern.
     'challenge.hotspot.stepCounter': 'Schritt {step} von {total}',
 
     // Überschrift und Unterzeile, `:3057` und `:3059`.
@@ -357,7 +315,7 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     // nicht ein vergessenes Englisch:** die Quelle zeigt diese Pille auch im
     // englischen Modus deutsch, sie hat für keinen der sechs Texte einen
     // zweiten Wortlaut. Übernommen ist deshalb genau das, was `fact.fileNumber`,
-    // `tour.step9.meta`, `puzzle.taskLabel` und `puzzle.photoCaption` schon
+    // `puzzle.taskLabel` und `puzzle.photoCaption` schon
     // vormachen: derselbe deutsche Wert steht in beiden Sprachkarten, damit
     // `AppStrings` in beiden Sprachen dasselbe Ergebnis liefert wie die Quelle,
     // ohne dass irgendwo eine erfundene englische Fassung stünde.
@@ -559,9 +517,6 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     // Siehe den deutschen Eintrag `username.hintOnce`.
     'username.hintOnce':
         'Shown in the leaderboard, 3 to 24 characters. It can’t be changed later.',
-    'tour.stepCounter': 'STEP {step} OF {total}',
-    'tour.step1.meta': '— GOETHE',
-    'tour.step9.meta': 'A PUSH FROM YOUR POCKET',
     // Bewusst derselbe deutsche Wert wie in der DE-Karte, siehe dort.
     // **Nachtrag vom 02.09.2026: diese Begründung ist aufgehoben.** Der
     // Eigentümer hat E-61 grundsätzlich entschieden: englischsprachige Nutzer

@@ -115,9 +115,6 @@ void main() {
       expect(supplementTextsFor(AppLanguage.de).keys.toSet(), {
         'map.teaser.gpsTooInaccurate',
         'username.hintOnce',
-        'tour.stepCounter',
-        'tour.step1.meta',
-        'tour.step9.meta',
         'fact.fileNumber',
         'puzzle.stationCounter',
         'puzzle.riddleCounter',
@@ -217,7 +214,6 @@ void main() {
         'challenge.huntResult.timePlaceholder':
             'ein Gedankenstrich, sprachfrei',
         'wallet.statSincePlaceholder': 'ein Gedankenstrich, sprachfrei',
-        'tour.step1.meta': 'eine Namensnennung, Goethe heißt in beiden so',
       };
 
       final Map<String, String> deutsch = supplementTextsFor(AppLanguage.de);
@@ -284,20 +280,24 @@ void main() {
     });
   });
 
-  group('Schrittanzeige des Tutorials', () {
-    test('liefert den Wortlaut der Quelle in beiden Sprachen', () {
-      // `screen-tour.jsx:483`, hartcodierter Ternär, Großschreibung wie dort.
+  group('Ein Ergänzungsschlüssel mit Platzhaltern', () {
+    // Bis P33 hing diese Gruppe an `tour.stepCounter`. Das neue Tutorial
+    // zählt mit `tour.v3.stepOf` aus der Quelle; geprüft wird dieselbe
+    // Mechanik jetzt an der Schrittzeile der Startpunkt-Wahl.
+    test('liefert den Wortlaut in beiden Sprachen', () {
       expect(
-        AppStrings.of(
-          AppLanguage.de,
-        ).text('tour.stepCounter', params: {'step': '3', 'total': '9'}),
-        'SCHRITT 3 VON 9',
+        AppStrings.of(AppLanguage.de).text(
+          'challenge.hotspot.stepCounter',
+          params: {'step': '3', 'total': '3'},
+        ),
+        'Schritt 3 von 3',
       );
       expect(
-        AppStrings.of(
-          AppLanguage.en,
-        ).text('tour.stepCounter', params: {'step': '3', 'total': '9'}),
-        'STEP 3 OF 9',
+        AppStrings.of(AppLanguage.en).text(
+          'challenge.hotspot.stepCounter',
+          params: {'step': '3', 'total': '3'},
+        ),
+        'Step 3 of 3',
       );
     });
 
@@ -307,18 +307,22 @@ void main() {
       expect(
         () => AppStrings.of(
           AppLanguage.de,
-        ).text('tour.stepCounter', params: {'step': '3'}),
+        ).text('challenge.hotspot.stepCounter', params: {'step': '3'}),
         throwsA(isA<AssertionError>()),
       );
       expect(
-        () => AppStrings.of(AppLanguage.de).text('tour.stepCounter'),
+        () =>
+            AppStrings.of(AppLanguage.de).text('challenge.hotspot.stepCounter'),
         throwsA(isA<AssertionError>()),
       );
     });
 
     test('hasText kennt den Ergänzungs-Schlüssel', () {
       for (final language in AppLanguage.values) {
-        expect(AppStrings.of(language).hasText('tour.stepCounter'), isTrue);
+        expect(
+          AppStrings.of(language).hasText('challenge.hotspot.stepCounter'),
+          isTrue,
+        );
       }
     });
 
@@ -326,9 +330,25 @@ void main() {
       // Die Ergänzung darf die Paritätszahlen nicht verschieben, sonst
       // verliert `app_strings_parity_test.dart` seine Aussage.
       expect(
-        AppStrings.of(AppLanguage.de).textKeys.contains('tour.stepCounter'),
+        AppStrings.of(
+          AppLanguage.de,
+        ).textKeys.contains('challenge.hotspot.stepCounter'),
         isFalse,
       );
+    });
+
+    test('die alten Tutorial-Ergänzungen sind weg (P33)', () {
+      for (final key in <String>[
+        'tour.stepCounter',
+        'tour.step1.meta',
+        'tour.step9.meta',
+      ]) {
+        expect(
+          supplementTextsFor(AppLanguage.de).containsKey(key),
+          isFalse,
+          reason: key,
+        );
+      }
     });
   });
 

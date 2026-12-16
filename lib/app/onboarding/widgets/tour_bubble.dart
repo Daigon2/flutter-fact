@@ -1,259 +1,358 @@
-import 'dart:math' as math;
-import 'dart:ui' show ImageFilter;
-
+import 'package:fact_app/app/onboarding/widgets/tour_geometry.dart';
 import 'package:fact_app/app/onboarding/widgets/tour_palette.dart';
+import 'package:fact_app/app/onboarding/widgets/tour_spotlight.dart';
 import 'package:fact_app/app/theme/fact_typography.dart';
 import 'package:flutter/material.dart';
 
-/// Die Glasblase mit Schrittanzeige, Überschrift und Text,
-/// `02_Frontend/app/screen-tour.jsx:455-501`.
+/// Wie lange die Blase einblendet, `.38s` (`screen-tour.jsx:360`).
+const Duration tourBubbleIn = Duration(milliseconds: 380);
+
+/// Die Sprechblase am Loch, `screen-tour.jsx:354-416`.
 ///
-/// Erwartet ein `Stack` als Elternteil: sie liefert ein [Positioned] und setzt
-/// sich selbst auf `top` aus dem Schritt, mittig und höchstens [maxWidth] breit.
+/// Anzeige, Titel, Text, Punktreihe, Überspringen und Weiter. Ein Tipp auf
+/// die Blase selbst schaltet **nicht** weiter (`e.stopPropagation()`,
+/// `:355`); dafür sorgt der innere `GestureDetector`, der in der Gestenarena
+/// gegen den äußeren des Overlays gewinnt.
 ///
-/// Sie wird **immer** gezeichnet, auch wenn der Anker fehlt. Nur Pfeil und
-/// Leuchtring hängen am Rechteck (`screen-tour.jsx:447` und `:450`), die Blase
-/// nicht.
+/// ## Große Schrift
+///
+/// Die Quelle hat eine Zeile für Punkte und Knöpfe und eine Blase ohne
+/// Höhengrenze. Bei Schriftgröße 2,0 und 320 Punkten Breite passt weder das
+/// eine noch das andere: die Knöpfe brechen hier in eine zweite Zeile um
+/// (`Wrap`), und die Blase scrollt in sich, wenn sie höher wird als
+/// [TourBubbleLayout.maxHeight].
 class TourBubble extends StatelessWidget {
-  /// Erzeugt die Blase eines regulären Schritts.
+  /// Erzeugt die Blase.
   const TourBubble({
-    required this.top,
-    required this.bottomReserve,
-    required this.counter,
+    required this.layout,
+    required this.stepId,
+    required this.stepLabel,
     required this.title,
     required this.body,
+    required this.stepCount,
+    required this.stepIndex,
+    required this.isLast,
+    required this.skipLabel,
+    required this.nextLabel,
+    required this.onSkip,
+    required this.onNext,
+    required this.reduceMotion,
     super.key,
   });
 
-  /// `maxWidth: 260`, `screen-tour.jsx:468`.
-  static const double maxWidth = 260;
+  /// Kennung der Blase, für Tests.
+  static const Key bubbleKey = Key('tour-bubble');
 
-  /// `borderRadius: 18`, `screen-tour.jsx:472`.
-  static const double borderRadius = 18;
+  /// Kennung des Überspringen-Knopfs, für Tests.
+  static const Key skipKey = Key('tour-skip');
 
-  /// `padding: '14px 18px'`, `screen-tour.jsx:473`.
-  static const EdgeInsets padding = EdgeInsets.symmetric(
-    horizontal: 18,
-    vertical: 14,
-  );
+  /// Kennung des Weiter-Knopfs, für Tests.
+  static const Key nextKey = Key('tour-next');
 
-  /// `backdropFilter: blur(14px) saturate(1.4)`, `screen-tour.jsx:470`.
-  ///
-  /// Der Parameter von CSS `blur()` ist laut Filter Effects Level 1 die
-  /// Standardabweichung der Gaußfunktion, also derselbe Wert, den
-  /// `ImageFilter.blur` als Sigma erwartet. Keine Umrechnung nötig, dieselbe
-  /// Begründung wie beim Weichzeichner der Tab-Leiste.
-  static const double blurSigma = 14;
+  /// Die Lage.
+  final TourBubbleLayout layout;
 
-  /// Der zweite Teil desselben Filters.
-  static const double saturation = 1.4;
+  /// Die Kennung des Schritts; neue Kennung, neues Einblenden.
+  final String stepId;
 
-  /// Abstand der Blasenoberkante von der Oberkante der Bezugsfläche.
-  final double top;
+  /// „1 von 4“, schon gefüllt.
+  final String stepLabel;
 
-  /// Wie viel Platz am unteren Rand der Bezugsfläche reserviert bleibt, egal
-  /// wie hoch der Blaseninhalt wird, damit die Blase nie unter `TourTapHint`
-  /// oder `TourStepDots` gerät.
-  ///
-  /// Kommt aus `TourBottomChrome.bubbleReserve` und damit aus der gemessenen
-  /// Oberkante der Tab-Leiste. Vorher stand hier eine Konstante von 130
-  /// Pixeln. Sie ist gefallen, weil das untere Chrome seit dem 28.08.2026
-  /// über der Leiste liegt: der freizuhaltende Bereich hängt seither an der
-  /// Höhe der Leiste und damit an der Systemschriftgröße.
-  ///
-  /// **Was das kostet, ehrlich beziffert.** Der Bereich wächst um die Höhe
-  /// der Leiste, und um genau diesen Betrag schrumpft die sichtbare Blase
-  /// dort, wo sie ohnehin schon an der Grenze war: auf 375x667 bei
-  /// Systemschrift 2.0 von 157 auf 104 Pixel, auf 360x640 von 130 auf 77.
-  /// Abgeschnitten wird deshalb nichts, der Inhalt bleibt über den
-  /// `SingleChildScrollView` erreichbar. Bei Systemschrift 1.0 ändert sich
-  /// auf 375x667 nichts: Schritt 3 braucht dort 148 Pixel und bekommt 150,5.
-  final double bottomReserve;
-
-  /// Die Schrittanzeige, fertig formatiert, etwa `SCHRITT 5 VON 9`.
-  final String counter;
-
-  /// Die Überschrift. Ein Zeilenumbruch darin bricht wirklich um, die Quelle
-  /// rendert jede Zeile als eigenes `div` (`screen-tour.jsx:490-492`).
+  /// Die Überschrift.
   final String title;
 
-  /// Der Fließtext.
+  /// Der Text.
   final String body;
 
-  /// Die Matrix zu `saturate(amount)` aus Filter Effects Level 1.
-  ///
-  /// Öffentlich, damit sie prüfbar ist: bei `1.0` muss die Einheitsmatrix
-  /// herauskommen und bei `0.0` eine Graustufenmatrix. Ohne diesen Test wäre
-  /// ein vertauschter Koeffizient eine Farbverschiebung, die ohne Referenzbild
-  /// niemand bemerkt.
-  ///
-  /// Die Leuchtdichte-Gewichte 0.213 / 0.715 / 0.072 stehen so in der
-  /// Spezifikation und sind nicht frei gewählt.
-  static List<double> saturationMatrix(double amount) {
-    const lumaR = 0.213;
-    const lumaG = 0.715;
-    const lumaB = 0.072;
-    return <double>[
-      lumaR + (1 - lumaR) * amount,
-      lumaG * (1 - amount),
-      lumaB * (1 - amount),
-      0,
-      0,
-      lumaR * (1 - amount),
-      lumaG + (1 - lumaG) * amount,
-      lumaB * (1 - amount),
-      0,
-      0,
-      lumaR * (1 - amount),
-      lumaG * (1 - amount),
-      lumaB + (1 - lumaB) * amount,
-      0,
-      0,
-      0,
-      0,
-      0,
-      1,
-      0,
-    ];
-  }
+  /// Anzahl der Schritte, für die Punktreihe.
+  final int stepCount;
+
+  /// Der laufende Schritt ab 0.
+  final int stepIndex;
+
+  /// Ob das der letzte Schritt ist: dann kein Überspringen und „Los geht’s“.
+  final bool isLast;
+
+  /// `tour.skip`.
+  final String skipLabel;
+
+  /// `tour.v3.next` oder `tour.v3.done`.
+  final String nextLabel;
+
+  /// Überspringen.
+  final VoidCallback onSkip;
+
+  /// Weiter oder Fertig.
+  final VoidCallback onNext;
+
+  /// „Bewegung reduzieren“.
+  final bool reduceMotion;
 
   @override
   Widget build(BuildContext context) {
-    // Bewusste Abweichung von `screen-tour.jsx`: die Quelle kennt kein
-    // Überlaufen, im Browser wächst die Blase im Fließtext einfach weiter.
-    // Flutter positioniert sie stattdessen mit nur `top` gesetzt völlig
-    // unbegrenzt nach unten (`RenderStack.layoutPositionedChild` lässt die
-    // Höhe offen, wenn `bottom` fehlt) und der `Stack` clippt das lautlos,
-    // ohne jede Überlauf-Meldung, siehe den Kopfkommentar von
-    // `TourHeroView` für dasselbe Problem beim Hero-Schritt.
-    //
-    // Der frühere Boden von 90 Pixeln ist dabei gefallen, und das ist kein
-    // Versehen: seit das untere Chrome über der Tab-Leiste liegt, ist der
-    // freizuhaltende Bereich auf 360x640 bei Systemschrift 2.0 größer als
-    // der Platz unter `bubbleTop: 380`. Ein Boden hätte die Blase dort um
-    // drei Pixel unter den Tipp-Hinweis gedrückt. Von den beiden Zusagen
-    // "nie flacher als 90" und "nie unter dem Tipp-Hinweis" ist die zweite
-    // die sichtbare und die prüfbare, deshalb gewinnt sie.
-    final screenHeight = MediaQuery.sizeOf(context).height;
-    final maxHeight = math.max(0.0, screenHeight - top - bottomReserve);
-
-    return Positioned(
-      top: top,
-      // `left: '50%'` plus `translateX(-50%)` heißt mittig, und `maxWidth`
-      // heißt, dass eine kurze Blase schmaler bleibt. Deshalb `Center` über
-      // einem `ConstrainedBox` und keine feste Breite.
-      left: 0,
-      right: 0,
-      child: Center(
-        child: ConstrainedBox(
-          constraints: BoxConstraints(maxWidth: maxWidth, maxHeight: maxHeight),
+    final bool? below = layout.below;
+    Widget bubble = Stack(
+      clipBehavior: Clip.none,
+      children: <Widget>[
+        ConstrainedBox(
+          constraints: BoxConstraints(maxHeight: layout.maxHeight),
           child: DecoratedBox(
-            // Der Schlagschatten liegt außerhalb des Clips, sonst schneidet
-            // ihn das `ClipRRect` für den Weichzeichner weg.
+            key: bubbleKey,
             decoration: const BoxDecoration(
-              borderRadius: BorderRadius.all(Radius.circular(borderRadius)),
+              color: TourPalette.bubble,
+              borderRadius: BorderRadius.all(Radius.circular(20)),
               boxShadow: <BoxShadow>[
-                // `0 8px 32px rgba(0,0,0,0.15)`, `screen-tour.jsx:474`.
                 BoxShadow(
-                  color: TourPalette.bubbleShadow,
-                  offset: Offset(0, 8),
-                  blurRadius: 32,
+                  color: TourPalette.bubbleShadowFar,
+                  offset: Offset(0, 18),
+                  blurRadius: 48,
+                ),
+                BoxShadow(
+                  color: TourPalette.bubbleShadowNear,
+                  offset: Offset(0, 2),
+                  blurRadius: 6,
                 ),
               ],
             ),
             child: ClipRRect(
-              borderRadius: const BorderRadius.all(
-                Radius.circular(borderRadius),
+              borderRadius: const BorderRadius.all(Radius.circular(20)),
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(18, 16, 18, 14),
+                child: _content(),
               ),
-              child: BackdropFilter(
-                // CSS wendet die Filterliste von links nach rechts an, erst
-                // `blur`, dann `saturate`. `ImageFilter.compose` rechnet
-                // andersherum, `inner` zuerst.
-                filter: ImageFilter.compose(
-                  outer: ColorFilter.matrix(saturationMatrix(saturation)),
-                  inner: ImageFilter.blur(sigmaX: blurSigma, sigmaY: blurSigma),
-                ),
+            ),
+          ),
+        ),
+        if (below != null && layout.notchX != null)
+          Positioned(
+            left: layout.notchX! - 8,
+            top: below ? -7 : null,
+            bottom: below ? null : -7,
+            child: Transform.rotate(
+              angle: 0.785398, // 45 Grad, `rotate(45deg)` (`:366`).
+              child: const SizedBox(
+                width: 16,
+                height: 16,
                 child: DecoratedBox(
                   decoration: BoxDecoration(
-                    color: TourPalette.bubbleBackground,
-                    borderRadius: const BorderRadius.all(
-                      Radius.circular(borderRadius),
-                    ),
-                    // `inset 0 0 0 0.5px rgba(255,255,255,0.6)`: ein
-                    // Inset-Schatten ohne Weichzeichner und ohne Versatz ist
-                    // eine Innenkante. `BoxShadow` kann kein `inset`, ein
-                    // `Border` trifft es genau.
-                    border: Border.all(
-                      color: TourPalette.bubbleEdge,
-                      width: 0.5,
-                    ),
-                  ),
-                  // `DecoratedBox` plus `Padding` und nicht `Container`: nur
-                  // `Container` schlägt die Rahmenstärke als zusätzlichen
-                  // Innenabstand auf. Ein Inset-Schatten in CSS verschiebt den
-                  // Inhalt aber nicht.
-                  child: Padding(
-                    padding: padding,
-                    // `SingleChildScrollView` sitzt anders als `ListView`
-                    // nicht auf der Sliver-Maschinerie: sein Renderobjekt
-                    // legt sein Kind mit unbegrenzter Höhe an und schrumpft
-                    // dann selbst auf `min(Kindhöhe, maxHeight)`
-                    // (`_RenderSingleChildViewport.performLayout`). Solange
-                    // der Inhalt in `maxHeight` passt, bleibt die Blase also
-                    // exakt so hoch wie ihr Inhalt, wie zuvor. Erst wenn er
-                    // nicht mehr passt, deckelt `ConstrainedBox` die Höhe und
-                    // dieser Bereich wird scrollbar, statt lautlos zu
-                    // clippen.
-                    child: SingleChildScrollView(
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: <Widget>[
-                          Text(
-                            counter,
-                            // Nunito 800, 10, `letterSpacing: '0.18em'`,
-                            // `screen-tour.jsx:478-482`. CSS rechnet `em`
-                            // gegen die Schriftgröße, Flutter erwartet Pixel.
-                            style: FactTypography.heading.copyWith(
-                              fontSize: 10,
-                              letterSpacing: 10 * 0.18,
-                              color: TourPalette.accent,
-                            ),
-                          ),
-                          // `marginBottom: 5`, `screen-tour.jsx:481`.
-                          const SizedBox(height: 5),
-                          Text(
-                            title,
-                            // Nunito 900, 17, `letterSpacing: '-0.01em'`,
-                            // `lineHeight: 1.15`, `screen-tour.jsx:485-489`.
-                            style: FactTypography.emphasis.copyWith(
-                              fontSize: 17,
-                              height: 1.15,
-                              letterSpacing: 17 * -0.01,
-                              color: TourPalette.bubbleTitle,
-                            ),
-                          ),
-                          // `marginBottom: 5`, `screen-tour.jsx:488`.
-                          const SizedBox(height: 5),
-                          Text(
-                            body,
-                            // DM Sans 500, 13, `lineHeight: 1.45`,
-                            // `screen-tour.jsx:496-498`.
-                            style: FactTypography.bodyEmphasis.copyWith(
-                              fontSize: 13,
-                              height: 1.45,
-                              color: TourPalette.bubbleBody,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
+                    color: TourPalette.bubble,
+                    borderRadius: BorderRadius.all(Radius.circular(3)),
                   ),
                 ),
               ),
             ),
           ),
+      ],
+    );
+
+    if (!reduceMotion) {
+      // `tour-bubble-in-down` und `-up`: 8 Punkte Weg und Einblenden
+      // (`index.html:90`, `:137`). Unter dem Loch kommt sie von oben, darüber
+      // von unten.
+      final double from = below == false ? 8 : -8;
+      bubble = TweenAnimationBuilder<double>(
+        key: ValueKey<String>('bubble-in-$stepId'),
+        tween: Tween<double>(begin: 0, end: 1),
+        duration: tourBubbleIn,
+        curve: tourEase,
+        builder: (BuildContext context, double t, Widget? child) => Opacity(
+          opacity: t,
+          child: Transform.translate(
+            offset: Offset(0, from * (1 - t)),
+            child: child,
+          ),
         ),
+        child: bubble,
+      );
+    }
+
+    // Ein Tipp auf die Blase bleibt in der Blase.
+    bubble = GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: () {},
+      child: bubble,
+    );
+
+    final double? top = layout.top;
+    final double? bottom = layout.bottom;
+    if (top == null && bottom == null) {
+      return Positioned(
+        left: layout.left,
+        width: layout.width,
+        top: 0,
+        bottom: 0,
+        child: Center(child: bubble),
+      );
+    }
+    return Positioned(
+      left: layout.left,
+      width: layout.width,
+      top: top,
+      bottom: bottom,
+      child: bubble,
+    );
+  }
+
+  Widget _content() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: <Widget>[
+        Text(
+          stepLabel.toUpperCase(),
+          style: FactTypography.mono.copyWith(
+            fontSize: 11,
+            fontWeight: FontWeight.w600,
+            color: TourPalette.stepLabel,
+            letterSpacing: 11 * 0.08,
+          ),
+        ),
+        const SizedBox(height: 6),
+        Semantics(
+          header: true,
+          child: Text(
+            title,
+            style: const TextStyle(
+              fontFamily: FactFont.display,
+              fontWeight: FontWeight.w900,
+              fontSize: 20,
+              height: 1.18,
+              letterSpacing: -0.2,
+              color: TourPalette.title,
+            ),
+          ),
+        ),
+        const SizedBox(height: 6),
+        Text(
+          body,
+          style: const TextStyle(
+            fontFamily: FactFont.body,
+            fontWeight: FontWeight.w500,
+            fontSize: 15,
+            height: 1.45,
+            color: TourPalette.body,
+          ),
+        ),
+        const SizedBox(height: 14),
+        Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          runSpacing: 8,
+          children: <Widget>[
+            _Dots(
+              count: stepCount,
+              current: stepIndex,
+              reduceMotion: reduceMotion,
+            ),
+            Wrap(
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 4,
+              runSpacing: 4,
+              children: <Widget>[
+                if (!isLast)
+                  TextButton(
+                    key: skipKey,
+                    onPressed: onSkip,
+                    style: TextButton.styleFrom(
+                      minimumSize: const Size(44, 44),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 10,
+                      ),
+                      foregroundColor: TourPalette.skip,
+                      textStyle: const TextStyle(
+                        fontFamily: FactFont.body,
+                        fontWeight: FontWeight.w600,
+                        fontSize: 14,
+                      ),
+                    ),
+                    child: Text(skipLabel),
+                  ),
+                _NextButton(label: nextLabel, onPressed: onNext),
+              ],
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+/// Der Weiter-Knopf, `:405-413`. Bekommt bei jedem Schritt den Fokus
+/// (`:268-272`); das `autofocus` greift, weil die Blase je Schritt neu
+/// entsteht.
+class _NextButton extends StatelessWidget {
+  const _NextButton({required this.label, required this.onPressed});
+
+  final String label;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return DecoratedBox(
+      decoration: const BoxDecoration(
+        borderRadius: BorderRadius.all(Radius.circular(999)),
+        boxShadow: <BoxShadow>[
+          BoxShadow(color: TourPalette.accentDark, offset: Offset(0, 3)),
+        ],
+      ),
+      child: FilledButton(
+        key: TourBubble.nextKey,
+        autofocus: true,
+        onPressed: onPressed,
+        style: FilledButton.styleFrom(
+          backgroundColor: TourPalette.accent,
+          foregroundColor: Colors.white,
+          minimumSize: const Size(44, 44),
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+          shape: const StadiumBorder(),
+          textStyle: const TextStyle(
+            fontFamily: FactFont.display,
+            fontWeight: FontWeight.w900,
+            fontSize: 16,
+          ),
+        ),
+        child: Text(label),
+      ),
+    );
+  }
+}
+
+/// Die Punktreihe, `:383-392`.
+class _Dots extends StatelessWidget {
+  const _Dots({
+    required this.count,
+    required this.current,
+    required this.reduceMotion,
+  });
+
+  final int count;
+  final int current;
+  final bool reduceMotion;
+
+  @override
+  Widget build(BuildContext context) {
+    return ExcludeSemantics(
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          for (int i = 0; i < count; i++) ...<Widget>[
+            if (i > 0) const SizedBox(width: 6),
+            AnimatedContainer(
+              duration: reduceMotion
+                  ? Duration.zero
+                  : const Duration(milliseconds: 300),
+              width: i == current ? 18 : 6,
+              height: 6,
+              decoration: BoxDecoration(
+                color: i == current
+                    ? TourPalette.accent
+                    : TourPalette.inactiveDot,
+                borderRadius: const BorderRadius.all(Radius.circular(3)),
+              ),
+            ),
+          ],
+        ],
       ),
     );
   }

@@ -3,29 +3,31 @@ import 'package:fact_app/core/preferences/key_value_store.dart';
 
 /// [TourStore] auf dem Gerätespeicher.
 ///
-/// Löst die Lücke, die [InMemoryTourStore] in ihrer Dokumentation benennt: „das
-/// Tutorial erscheint bei jedem Start erneut".
-///
 /// Liegt hier und nicht in einem Feature, weil der Vertrag hier liegt. Das
 /// Tutorial ist keine Einstellung und gehört keiner Fachdomäne; `app/onboarding`
 /// ist App-Komposition und darf `core` und `services` sehen
 /// (`dependency-rules.md`, Zeile „App composition").
 ///
-/// Schlüsselname wie in der Quelle (`fact_tour_shown`, `storage.jsx:100-101`),
-/// aus demselben Grund wie bei `KeyValueFirstLaunchStore`: Nachvollziehbarkeit,
-/// keine gemeinsame Nutzung.
-///
-/// **Die Quelle speichert hier einen Wahrheitswert als Zeichenkette** („true"
-/// beziehungsweise „false", `storage.jsx:101`). Diese Umsetzung speichert einen
-/// echten Wahrheitswert. Das ist kein Paritätsbruch, weil die beiden Speicher
-/// nichts miteinander zu tun haben, aber es steht hier, damit niemand die
-/// Zeichenkette der Quelle für einen Vertragsteil hält.
+/// Schlüsselnamen wie in der Quelle, aus Nachvollziehbarkeit, nicht weil
+/// irgendetwas sie mit der PWA teilt. **Die Quelle speichert Wahrheitswerte
+/// als Zeichenkette** („true“, `storage.jsx:221`); hier sind es echte
+/// Wahrheitswerte. Die Zeit steht als Millisekunden in einer Zeichenkette,
+/// weil `KeyValueStore` keine Zahlen kennt.
 final class KeyValueTourStore implements TourStore {
   /// [store] ist der geladene Gerätespeicher aus `bootstrap()`.
   const KeyValueTourStore(this._store);
 
-  /// Schlüssel im Gerätespeicher, wie in der Quelle.
+  /// Tour gesehen, `fact_tour_shown`.
   static const String storageKey = 'fact_tour_shown';
+
+  /// Gerät schon einmal gestartet, `fact_device_seen` (`app.jsx:89`).
+  ///
+  /// Überlebt das Abmelden. Ohne ihn würde jedes Abmelden ein Bestandsgerät
+  /// wieder zum Neuling machen.
+  static const String deviceSeenKey = 'fact_device_seen';
+
+  /// Erster Start als Neuling, `fact_first_launch_at` (`app.jsx:93`).
+  static const String firstLaunchAtKey = 'fact_first_launch_at';
 
   final KeyValueStore _store;
 
@@ -34,4 +36,47 @@ final class KeyValueTourStore implements TourStore {
 
   @override
   Future<void> markTourSeen() => _store.writeBool(storageKey, true);
+
+  @override
+  DateTime? firstLaunchAt() {
+    final int? millis = int.tryParse(_store.readString(firstLaunchAtKey) ?? '');
+    return millis == null
+        ? null
+        : DateTime.fromMillisecondsSinceEpoch(millis, isUtc: true);
+  }
+
+  @override
+  Future<void> endNewcomer() => _store.remove(firstLaunchAtKey);
+
+  /// Markiert das Gerät beim Start, genau einmal, `factMarkDevice`
+  /// (`app.jsx:87-95`).
+  ///
+  /// Beim ersten Aufruf auf einem Gerät steht danach [deviceSeenKey]. War
+  /// das Gerät vorher unbenutzt, also trägt keiner der [usedBeforeKeys]
+  /// einen Wert, kommt [firstLaunchAtKey] mit [now] dazu. Jeder weitere
+  /// Aufruf tut nichts.
+  ///
+  /// [usedBeforeKeys] kommt von außen, weil die Schlüssel anderen Speichern
+  /// gehören (`fact_has_launched` der Identität, `fact_collected` der
+  /// Sammlung). `bootstrap()` kennt alle und reicht sie herein; dieser
+  /// Speicher müsste sonst zwei Features importieren.
+  Future<void> markDevice({
+    required DateTime now,
+    required List<String> usedBeforeKeys,
+  }) async {
+    if (_store.readBool(deviceSeenKey) ?? false) {
+      return;
+    }
+    final bool usedBefore = <String>[storageKey, ...usedBeforeKeys].any(
+      (String key) =>
+          _store.readBool(key) != null || _store.readString(key) != null,
+    );
+    await _store.writeBool(deviceSeenKey, true);
+    if (!usedBefore) {
+      await _store.writeString(
+        firstLaunchAtKey,
+        '${now.toUtc().millisecondsSinceEpoch}',
+      );
+    }
+  }
 }
