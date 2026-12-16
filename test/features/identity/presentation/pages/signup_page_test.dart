@@ -6,6 +6,9 @@ import 'package:fact_app/app/localization/language_preference_store.dart';
 import 'package:fact_app/app/localization/localization_providers.dart';
 import 'package:fact_app/app/routing/app_routes.dart';
 import 'package:fact_app/app/theme/fact_colors.dart';
+import 'package:fact_app/features/city/application/city_providers.dart';
+import 'package:fact_app/features/city/domain/entities/city.dart';
+import 'package:fact_app/features/city/domain/repositories/city_repository.dart';
 import 'package:fact_app/features/discovery/presentation/pages/map_page.dart';
 import 'package:fact_app/features/identity/domain/failures/auth_failure.dart';
 import 'package:fact_app/features/identity/domain/first_launch_store.dart';
@@ -26,6 +29,7 @@ import 'package:fact_app/features/identity/presentation/widgets/password_strengt
 import 'package:fact_app/features/identity/presentation/widgets/signup_progress_bar.dart';
 import 'package:fact_app/features/identity/presentation/widgets/splash_pressable.dart';
 import 'package:fact_app/features/identity/presentation/widgets/username_field.dart';
+import 'package:fact_app/kernel/city_id.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -56,10 +60,12 @@ void main() {
 
   late InMemoryFirstLaunchStore firstLaunch;
   late FakeAuthRepository auth;
+  late _Cities cities;
 
   setUp(() {
     firstLaunch = InMemoryFirstLaunchStore();
     auth = FakeAuthRepository();
+    cities = _Cities();
   });
 
   tearDown(() async {
@@ -101,6 +107,7 @@ void main() {
         ),
         firstLaunchStoreProvider.overrideWithValue(firstLaunch),
         authRepositoryProvider.overrideWithValue(auth),
+        cityRepositoryProvider.overrideWithValue(cities),
         randomIndexProvider.overrideWithValue((_) => suggestionIndex),
       ],
       child: const FactApp(),
@@ -264,8 +271,6 @@ void main() {
         // Stadt-Picker.
         'HEIMATSTADT · OPTIONAL',
         'Stadt suchen…',
-        'Aktiv · +50 XP Bonus',
-        '73 Fakten',
         // Stadtname und Ländercode sind **ein** Text mit zwei Stilen, wie in der
         // Quelle. `find.text` vergleicht deshalb die zusammengesetzte Fassung.
         'München DE',
@@ -319,8 +324,6 @@ void main() {
         'Min. 6 characters',
         'HOME CITY · OPTIONAL',
         'Search city…',
-        'Active · +50 XP bonus',
-        '73 facts',
         'Already a member?',
         'Sign in',
       ]) {
@@ -342,9 +345,9 @@ void main() {
       await tester.pump();
       expect(find.text('STRONG'), findsOneWidget);
 
-      // Auch die Städteliste ist hartcodiert: der Eintrag heißt "Rom", nicht
-      // "Rome", und der Vorschlag entsteht aus deutschen Wörtern.
-      await tapText(tester, 'Rom IT');
+      // Die Städte heißen seit P12b englisch, der Vorschlag entsteht weiter
+      // aus deutschen Wörtern.
+      await tapText(tester, 'Rome IT');
       expect(
         tester.widget<TextField>(usernameInput()).controller!.text,
         'goldfuchs_r',
@@ -610,23 +613,101 @@ void main() {
   });
 
   group('Der Stadt-Picker', () {
-    testWidgets('München ist vorbelegt', (tester) async {
+    Finder mark() =>
+        find.descendant(of: find.byType(CityPicker), matching: find.text('✓'));
+
+    testWidgets('nichts ist vorausgewählt, und ohne Auswahl geht keine Stadt '
+        'mit', (tester) async {
       await pumpSignup(tester);
 
-      // Genau eine Auswahlmarke, und sie steht bei München.
-      final marks = find.descendant(
-        of: find.byType(CityPicker),
-        matching: find.text('✓'),
+      expect(find.text('München DE'), findsOneWidget);
+      expect(mark(), findsNothing);
+
+      await fillForm(tester);
+      await submit(tester);
+
+      expect(auth.signUpCount, 1);
+      expect(auth.lastSignUpHomeCity, isNull);
+      expect(find.byType(MapPage), findsOneWidget);
+    });
+
+    testWidgets('ein Tap wählt die Stadt aus und schickt ihre Kennung mit', (
+      tester,
+    ) async {
+      await pumpSignup(tester);
+
+      await fillForm(tester);
+      await tapText(tester, 'Passau DE');
+      // Die Marke sitzt in der Karte von Passau, nicht in einer anderen.
+      expect(
+        find.descendant(
+          of: find.ancestor(
+            of: find.text('Passau DE'),
+            matching: find.byType(SplashPressable),
+          ),
+          matching: mark(),
+        ),
+        findsOneWidget,
       );
-      expect(marks, findsOneWidget);
-      // Und sie sitzt in der Karte von München, nicht in einer anderen: dieselbe
-      // antippbare Karte enthält beides.
-      final munichCard = find.ancestor(
-        of: find.text('München DE'),
-        matching: find.byType(SplashPressable),
-      );
-      expect(munichCard, findsOneWidget);
-      expect(find.descendant(of: munichCard, matching: marks), findsOneWidget);
+      await submit(tester);
+
+      expect(auth.lastSignUpHomeCity, const CityId('id-passau'));
+    });
+
+    testWidgets('ein zweiter Tap nimmt die Auswahl zurück', (tester) async {
+      await pumpSignup(tester);
+
+      await fillForm(tester);
+      await tapText(tester, 'Passau DE');
+      await tapText(tester, 'Passau DE');
+      expect(mark(), findsNothing);
+      await submit(tester);
+
+      expect(auth.lastSignUpHomeCity, isNull);
+    });
+
+    testWidgets('eine leere Städteliste blendet das Feld aus, registrieren '
+        'geht trotzdem', (tester) async {
+      cities.list = const <City>[];
+      await pumpSignup(tester);
+
+      expect(find.byType(CityPicker), findsNothing);
+      await fillForm(tester);
+      await submit(tester);
+
+      expect(auth.signUpCount, 1);
+      expect(auth.lastSignUpHomeCity, isNull);
+      expect(find.byType(MapPage), findsOneWidget);
+    });
+
+    testWidgets('eine Liste, die nicht zu laden ist, ebenso', (tester) async {
+      cities.failure = const CityListUnavailable('42P01');
+      await pumpSignup(tester);
+
+      expect(find.byType(CityPicker), findsNothing);
+      await fillForm(tester);
+      await submit(tester);
+
+      expect(auth.signUpCount, 1);
+      expect(auth.lastSignUpHomeCity, isNull);
+      expect(find.byType(MapPage), findsOneWidget);
+    });
+
+    testWidgets('auf Englisch heißen die Städte englisch', (tester) async {
+      await pumpSignup(tester, language: AppLanguage.en);
+
+      expect(find.text('Munich DE'), findsOneWidget);
+      expect(find.text('Rome IT'), findsOneWidget);
+      expect(find.text('München DE'), findsNothing);
+    });
+
+    testWidgets('weder alte Faktenzahlen noch ein Bonus stehen da', (
+      tester,
+    ) async {
+      await pumpSignup(tester);
+
+      expect(find.textContaining('593'), findsNothing);
+      expect(find.textContaining('XP Bonus'), findsNothing);
     });
 
     testWidgets('die Suche filtert die Liste', (tester) async {
@@ -641,26 +722,14 @@ void main() {
       expect(find.text('Passau DE'), findsNothing);
     });
 
-    testWidgets('ein leeres Ergebnis zeigt eine leere Liste ohne Hinweis', (
-      tester,
-    ) async {
-      // `onboarding.noCityFound` existiert als Schlüssel und wird in der PWA
-      // nicht benutzt.
+    testWidgets('ein leeres Ergebnis sagt das', (tester) async {
       await pumpSignup(tester);
 
       await tester.enterText(cityQueryInput(), 'Paris');
       await tester.pump();
 
-      for (final name in <String>[
-        'München DE',
-        'Rom IT',
-        'Passau DE',
-        'Regensburg DE',
-      ]) {
-        expect(find.text(name), findsNothing, reason: name);
-      }
-      expect(find.text('Keine Stadt gefunden'), findsNothing);
-      expect(tester.takeException(), isNull);
+      expect(find.text('München DE'), findsNothing);
+      expect(find.text('Keine Stadt gefunden'), findsOneWidget);
     });
 
     testWidgets('das Löschen-Zeichen erscheint nur bei gefüllter Suche', (
@@ -679,18 +748,6 @@ void main() {
       expect(find.text('München DE'), findsOneWidget);
     });
 
-    testWidgets('ein Tap wählt die Stadt aus und schickt sie mit', (
-      tester,
-    ) async {
-      await pumpSignup(tester);
-
-      await fillForm(tester);
-      await tapText(tester, 'Passau DE');
-      await submit(tester);
-
-      expect(auth.lastSignUpHometown, 'Passau');
-    });
-
     testWidgets('bei leerem Username-Feld entsteht ein Vorschlag, der sofort '
         'geprüft wird', (tester) async {
       await pumpSignup(tester);
@@ -707,6 +764,18 @@ void main() {
       await tester.pump(UsernameCheckNotifier.checkDelay);
       expect(auth.checkedUsernames, <String>['goldfuchs_r']);
       expect(usernameBadge('✓'), findsOneWidget);
+    });
+
+    testWidgets('eine Stadt mit Umlaut vorn ergibt einen gültigen Namen', (
+      tester,
+    ) async {
+      cities.list = <City>[_city('ueberlingen', 'Überlingen')];
+      await pumpSignup(tester);
+
+      await tapText(tester, 'Überlingen DE');
+      await tester.pump(UsernameCheckNotifier.checkDelay);
+
+      expect(auth.checkedUsernames, <String>['goldfuchs_u']);
     });
 
     testWidgets('ein gefülltes Username-Feld wird nicht überschrieben', (
@@ -813,7 +882,8 @@ void main() {
       expect(auth.signUpCount, 1);
       expect(auth.lastSignUpEmail, 'jan@example.de');
       expect(auth.lastSignUpName, 'stadtfuchs_m');
-      expect(auth.lastSignUpHometown, 'München');
+      // Die App-Wurzel trägt den Heimatort nach, sobald die Sitzung steht.
+      expect(auth.claimPendingHomeCityCount, 1);
       expect(auth.setUsernameCount, 1);
       expect(auth.lastSetUsernameUserId, 'user-42');
       expect(auth.lastSetUsernameValue, 'stadtfuchs_m');
@@ -1080,4 +1150,34 @@ void main() {
       expect(find.text('Mit Google'), findsOneWidget);
     });
   });
+}
+
+City _city(String slug, String name, {String country = 'DE', String? en}) =>
+    City(
+      id: CityId('id-$slug'),
+      slug: slug,
+      name: name,
+      names: <String, String>{'en': ?en},
+      countryCode: country,
+    );
+
+/// Die Städteliste, wie sie `public.cities` liefert.
+class _Cities implements CityRepository {
+  List<City> list = <City>[
+    _city('muenchen', 'München', en: 'Munich'),
+    _city('passau', 'Passau'),
+    _city('regensburg', 'Regensburg'),
+    _city('rom', 'Rom', country: 'IT', en: 'Rome'),
+  ];
+
+  CityListUnavailable? failure;
+
+  @override
+  Future<List<City>> fetchCities() async {
+    final CityListUnavailable? problem = failure;
+    if (problem != null) {
+      throw problem;
+    }
+    return list;
+  }
 }

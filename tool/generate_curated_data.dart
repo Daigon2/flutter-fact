@@ -533,6 +533,9 @@ String _renderWalletCities(String source, _Report report) {
 
   return '''
 ${_fileHeaderComment('wallet-colors.jsx')}
+/// Ein Text in beiden Grundsprachen.
+typedef WalletCityText = ({String de, String en});
+
 /// Die Ausstattung eines Bandes im Bücherregal, wörtlich wie in der Quelle.
 ///
 /// `key` ist der Quellschlüssel, kleingeschrieben und **mit** Umlaut
@@ -542,10 +545,10 @@ ${_fileHeaderComment('wallet-colors.jsx')}
 /// steht auch, warum die Zuordnung nicht so läuft wie in der Quelle.
 typedef WalletCityRecord = ({
   String key,
-  String name,
+  WalletCityText name,
   String initial,
   int bandNo,
-  String region,
+  WalletCityText region,
   String color,
   String colorDk,
   String colorLt,
@@ -554,26 +557,22 @@ typedef WalletCityRecord = ({
 
 /// Alle Städte mit eigener Palette, Reihenfolge wie im Quellobjekt.
 ///
-/// Das ist **nicht** die Reihenfolge im Regal, die steht in
-/// [walletCityOrder] und weicht ab.
+/// Für das Regal gilt [walletCityOrder], auch wenn beide heute gleich sind.
 const List<WalletCityRecord> walletCityRecords = <WalletCityRecord>[
 $rows];
 
 /// Die Ausstattung einer Stadt ohne eigenen Eintrag,
 /// `window.WalletCityDefault`.
 ///
-/// `bandNo` ist dort `0`, und die Quelle behandelt das als „keine Nummer":
-/// `city.bandNo || (4 * ri + ci + 1)` (`screen-wallet.jsx:966`) fällt bei `0`
-/// auf die Gitterposition zurück, weil `0` in JavaScript unwahr ist.
-const WalletCityRecord walletCityDefault = ${_walletCityRecord('', fallback)};
+/// `bandNo` ist dort `0` und heißt „keine Nummer“. Der Name `?` ist ein
+/// Platzhalter und gehört nie auf den Bildschirm, siehe `LibraryVolume.nameIn`.
+const WalletCityRecord walletCityDefault = ${_walletCityRecord('', fallback, fallback: true)};
 
 /// Die Reihenfolge der Bände im Regal, `window.WalletCityOrder`.
 ///
 /// Städte, die hier fehlen, hängt die Quelle hinten an
-/// (`screen-wallet.jsx:1826-1832`). Die Nummern auf den Buchrücken folgen
-/// dieser Reihenfolge **nicht**: sie stehen als `bandNo` an der Stadt, und
-/// die Regalfolge münchen, regensburg, weimar, passau, rom zeigt damit die
-/// Bände 1, 3, 5, 4, 2 von links nach rechts.
+/// (`walletCitiesWithFacts`). Die Nummer auf dem Buchrücken steht trotzdem als
+/// `bandNo` an der Stadt und wird nicht aus dieser Liste gezählt.
 const List<String> walletCityOrder = <String>[
 ${orderKeys.map((k) => '  ${_dartString(k)},\n').join()}];
 ''';
@@ -685,20 +684,21 @@ ${orderKeys.map((k) => '  ${_dartString(k)},\n').join()}];
 }
 
 /// Ein einzelner Städte-Datensatz als Dart-Ausdruck.
-String _walletCityRecord(String key, Object? raw) {
+///
+/// [fallback] ist `WalletCityDefault`: nur dort darf die Region leer sein, weil
+/// niemand weiß, wo eine unbekannte Stadt liegt.
+String _walletCityRecord(String key, Object? raw, {bool fallback = false}) {
   if (raw is! Map<String, Object?>) {
     _fail('wallet-colors.jsx: Städte-Eintrag "$key" ist kein Objekt.');
   }
-  final name = raw['name'];
+  final name = _walletCityText(raw, 'name', key);
   final initial = raw['initial'];
-  final region = raw['region'];
+  final region = _walletCityText(raw, 'region', key, mayBeEmpty: fallback);
   final color = raw['color'];
   final colorDk = raw['colorDk'];
   final colorLt = raw['colorLt'];
   final accent = raw['accent'];
-  if (name is! String ||
-      initial is! String ||
-      region is! String ||
+  if (initial is! String ||
       color is! String ||
       colorDk is! String ||
       colorLt is! String ||
@@ -710,14 +710,39 @@ String _walletCityRecord(String key, Object? raw) {
     _fail('wallet-colors.jsx: "bandNo" ist keine Zahl bei "$key".');
   }
   return '(key: ${_dartString(key)}, '
-      'name: ${_dartString(name)}, '
+      'name: $name, '
       'initial: ${_dartString(initial)}, '
       'bandNo: ${bandNo.toInt()}, '
-      'region: ${_dartString(region)}, '
+      'region: $region, '
       'color: ${_dartString(color)}, '
       'colorDk: ${_dartString(colorDk)}, '
       'colorLt: ${_dartString(colorLt)}, '
       'accent: ${_dartString(accent)})';
+}
+
+/// `{ de: '…', en: '…' }` als Dart-Ausdruck, beide Sprachen Pflicht (E-94).
+///
+/// Streng, wo die Quelle still zurückfällt: `walletCity` liest `v[lang] ||
+/// v.de`, ein fehlender englischer Text erschiene dort deutsch.
+String _walletCityText(
+  Map<String, Object?> city,
+  String field,
+  String key, {
+  bool mayBeEmpty = false,
+}) {
+  final value = city[field];
+  if (value is! Map<String, Object?>) {
+    _fail('wallet-colors.jsx: "$key", "$field" ist nicht zweisprachig: $value');
+  }
+  String read(String language) {
+    final text = value[language];
+    if (text is! String || (!mayBeEmpty && text.trim().isEmpty)) {
+      _fail('wallet-colors.jsx: "$key", "$field" fehlt auf "$language".');
+    }
+    return _dartString(text);
+  }
+
+  return '(de: ${read('de')}, en: ${read('en')})';
 }
 
 // ── city-intros.jsx ──────────────────────────────────────────────────────────

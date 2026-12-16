@@ -87,7 +87,7 @@ class HuntHotspot {
 ///
 /// Die Quelle schreibt `(window.HUNT_HOTSPOTS || {})[city] || []`
 /// (`screen-challenge.jsx:3003`), vergleicht also die Zeichenketten direkt.
-/// Hier läuft der Vergleich über [FactCity.slug]; für die zehn Städte der
+/// Hier läuft der Vergleich über [FactCity.slug]; für die elf Städte der
 /// Datei ist das Ergebnis dasselbe, und für eine Stadt, die als `muenchen`
 /// oder `münchen` hereinkommt, ist es das richtige statt eines leeren
 /// Ergebnisses.

@@ -152,4 +152,12 @@ huntHotspotRecordsByCityName = <String, List<HuntHotspotRecord>>{
       density: 'mittel',
     ),
   ],
+  'Göttingen': <HuntHotspotRecord>[
+    (
+      name: 'Altstadt / Marktplatz',
+      latitude: 51.5341,
+      longitude: 9.9361,
+      density: 'hoch',
+    ),
+  ],
 };

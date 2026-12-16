@@ -20,10 +20,10 @@ void main() {
     name: 'München',
     palette: (
       key: 'münchen',
-      name: 'München',
+      name: (de: 'München', en: 'Munich'),
       initial: 'M',
       bandNo: 1,
-      region: 'Bayern · Hauptstadt',
+      region: (de: 'Bayern · Hauptstadt', en: 'Bavaria · Capital'),
       color: '#1E5FAD',
       colorDk: '#0D3A6B',
       colorLt: '#3B82F6',
@@ -100,6 +100,19 @@ void main() {
       expect(find.text('~19 gesamt'), findsOneWidget);
     },
   );
+
+  testWidgets('auf Englisch steht die Stadt englisch in der Kopfkarte', (
+    tester,
+  ) async {
+    await pumpChapters(
+      tester,
+      chapters: chaptersOf(<int>[3], <int>[10]),
+      language: AppLanguage.en,
+    );
+
+    expect(find.text('Munich'), findsOneWidget);
+    expect(find.text('München'), findsNothing);
+  });
 
   testWidgets('der Fortschrittsbalken erscheint erst mit dem ersten Fakt', (
     tester,

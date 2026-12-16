@@ -7,13 +7,14 @@ import 'package:fact_app/app/theme/fact_colors.dart';
 import 'package:fact_app/app/theme/fact_typography.dart';
 import 'package:fact_app/core/async/detached_work.dart';
 import 'package:fact_app/core/widgets/primary_button.dart';
+import 'package:fact_app/features/city/application/city_providers.dart';
+import 'package:fact_app/features/city/domain/entities/city.dart';
 import 'package:fact_app/features/identity/presentation/formatting/auth_failure_text.dart';
 import 'package:fact_app/features/identity/presentation/navigation/return_to_origin.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/first_launch_providers.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/signup_notifier.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/username_check_notifier.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/username_suggestion.dart';
-import 'package:fact_app/features/identity/presentation/state/auth_city.dart';
 import 'package:fact_app/features/identity/presentation/widgets/auth_checkbox.dart';
 import 'package:fact_app/features/identity/presentation/widgets/auth_divider.dart';
 import 'package:fact_app/features/identity/presentation/widgets/auth_error_box.dart';
@@ -27,6 +28,7 @@ import 'package:fact_app/features/identity/presentation/widgets/password_strengt
 import 'package:fact_app/features/identity/presentation/widgets/signup_progress_bar.dart';
 import 'package:fact_app/features/identity/presentation/widgets/splash_pressable.dart';
 import 'package:fact_app/features/identity/presentation/widgets/username_field.dart';
+import 'package:fact_app/kernel/city_id.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -114,8 +116,8 @@ class _SignupPageState extends ConsumerState<SignupPage> {
   final TextEditingController _password = TextEditingController();
   final TextEditingController _citySearch = TextEditingController();
 
-  /// `React.useState(AUTH_CITIES[0])`: München ist vorbelegt.
-  AuthCity _selectedCity = authCities.first;
+  /// `React.useState('')` (`screen-auth.jsx:680`): nichts ist vorausgewählt.
+  CityId? _homeCityId;
 
   /// `React.useState(false)`: die Einwilligung ist beim Öffnen **nicht** gesetzt.
   bool _termsAccepted = false;
@@ -152,6 +154,14 @@ class _SignupPageState extends ConsumerState<SignupPage> {
     returnToOrigin: widget.returnToOrigin,
   ).pushReplacement(context);
 
+  /// Die freigeschalteten Städte, leer solange sie laden oder fehlen.
+  List<City> get _cities => ref.read(citiesProvider).value ?? const <City>[];
+
+  /// Die gewählte Stadt, solange sie in der Liste steht. Nur sie geht mit:
+  /// was der Nutzer nicht sieht, hat er nicht gewählt.
+  City? _selectedIn(List<City> cities) =>
+      cities.where((City city) => city.id == _homeCityId).firstOrNull;
+
   /// `unawaited` und nicht `reportDetached`: dieses `Future` trägt keinen
   /// Schreibvorgang und kann nicht scheitern, weil [SignupNotifier.submit]
   /// jeden Fehlschlag in seinen Zustand legt statt zu werfen.
@@ -166,7 +176,7 @@ class _SignupPageState extends ConsumerState<SignupPage> {
           username: _username.text,
           usernameStatus: ref.read(usernameCheckProvider),
           termsAccepted: _termsAccepted,
-          hometown: _selectedCity.name,
+          homeCity: _selectedIn(_cities)?.id,
         );
     if (!signedIn || !mounted) {
       // `false` heißt: Eingabefehler, Serverfehler oder der Bestätigungsfall.
@@ -199,18 +209,21 @@ class _SignupPageState extends ConsumerState<SignupPage> {
   void _onUsernameChanged(String value) =>
       ref.read(usernameCheckProvider.notifier).onChanged(value);
 
-  /// Ein Tap auf eine Stadt, `screen-auth.jsx:751-758`.
+  /// Ein Tap auf eine Stadt. Ein zweiter nimmt sie zurück, das Feld ist
+  /// freiwillig.
   ///
   /// Nebenwirkung der Quelle: ist das Username-Feld **leer**, erzeugt die
   /// Stadtwahl einen Vorschlag und prüft ihn sofort. Bei gefülltem Feld passiert
   /// nichts davon, ein vom Nutzer getippter Name wird also nie überschrieben.
-  void _onCitySelected(AuthCity city) {
-    setState(() => _selectedCity = city);
-    if (_username.text.isNotEmpty) {
+  void _onCityTapped(City city) {
+    final bool remove = city.id == _homeCityId;
+    setState(() => _homeCityId = remove ? null : city.id);
+    if (remove || _username.text.isNotEmpty) {
       return;
     }
     final suggestion = suggestUsername(
-      city.name,
+      // Der Slug und nicht der Name: `fuchs_ü` wäre kein gültiger Name.
+      city.slug,
       randomIndex: ref.read(randomIndexProvider),
     );
     _username.text = suggestion;
@@ -322,6 +335,7 @@ class _SignupPageState extends ConsumerState<SignupPage> {
     AsyncValue<SignupStatus> submission,
   ) {
     final submitting = submission.isLoading;
+    final List<City> cities = ref.watch(citiesProvider).value ?? const <City>[];
     return Padding(
       padding: const EdgeInsets.symmetric(
         horizontal: SignupPage.formHorizontalPadding,
@@ -386,20 +400,20 @@ class _SignupPageState extends ConsumerState<SignupPage> {
               );
             },
           ),
-          CityPicker(
-            cities: authCities,
-            selected: _selectedCity,
-            searchController: _citySearch,
-            onSelected: _onCitySelected,
-            label: strings.text('signup.homeCity'),
-            optionalSuffix: strings.text('signup.optional'),
-            searchPlaceholder: strings.text('signup.citySearchPlaceholder'),
-            activeBonusLabel: strings.text('signup.cityActiveBonus'),
-            factsCountLabel: (city) => strings.text(
-              'signup.cityFactsCount',
-              params: <String, String>{'n': '${city.facts}'},
+          // Ohne Städte gibt es nichts zu wählen, und die Registrierung geht
+          // ohne Heimatort durch (P12b).
+          if (cities.isNotEmpty)
+            CityPicker(
+              cities: cities,
+              selected: _selectedIn(cities),
+              languageCode: strings.language.code,
+              searchController: _citySearch,
+              onTapped: _onCityTapped,
+              label: strings.text('signup.homeCity'),
+              optionalSuffix: strings.text('signup.optional'),
+              searchPlaceholder: strings.text('signup.citySearchPlaceholder'),
+              noMatchLabel: strings.text('onboarding.noCityFound'),
             ),
-          ),
           Padding(
             padding: const EdgeInsets.only(
               bottom: SignupPage.termsBottomSpacing,

@@ -38,7 +38,6 @@ void main() {
           email: 'jan@example.de',
           password: 'geheim',
           name: 'stadtfuchs_m',
-          hometown: 'München',
         ),
         throwsA(
           isA<AuthBackendUnavailable>().having(

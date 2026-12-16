@@ -1,8 +1,10 @@
 import 'dart:async';
 
 import 'package:fact_app/features/identity/domain/entities/auth_session.dart';
+import 'package:fact_app/features/identity/domain/entities/home_city_claim.dart';
 import 'package:fact_app/features/identity/domain/failures/auth_failure.dart';
 import 'package:fact_app/features/identity/domain/repositories/auth_repository.dart';
+import 'package:fact_app/kernel/city_id.dart';
 
 /// Steuerbarer Ersatz für [AuthRepository].
 ///
@@ -63,7 +65,7 @@ class FakeAuthRepository implements AuthRepository {
   String? lastSignUpName;
 
   /// Siehe [lastSignUpEmail]. Prüft, dass die gewählte Stadt mitgeht.
-  String? lastSignUpHometown;
+  CityId? lastSignUpHomeCity;
 
   /// Die Antwort von [checkUsernameTaken]. `true` heißt vergeben.
   bool usernameTaken = false;
@@ -154,13 +156,13 @@ class FakeAuthRepository implements AuthRepository {
     required String email,
     required String password,
     required String name,
-    required String hometown,
+    CityId? homeCity,
   }) async {
     signUpCount++;
     lastSignUpEmail = email;
     lastSignUpPassword = password;
     lastSignUpName = name;
-    lastSignUpHometown = hometown;
+    lastSignUpHomeCity = homeCity;
     final open = signUpGate;
     if (open != null) {
       await open.future;
@@ -206,6 +208,25 @@ class FakeAuthRepository implements AuthRepository {
     if (problem != null) {
       throw problem;
     }
+  }
+
+  /// Was [claimPendingHomeCity] wirft, oder `null` für [homeCityClaim].
+  AuthFailure? claimPendingHomeCityFailure;
+
+  /// Der Ausgang von [claimPendingHomeCity].
+  HomeCityClaim homeCityClaim = HomeCityClaim.nothingPending;
+
+  /// Wie oft [claimPendingHomeCity] gerufen wurde.
+  int claimPendingHomeCityCount = 0;
+
+  @override
+  Future<HomeCityClaim> claimPendingHomeCity() async {
+    claimPendingHomeCityCount++;
+    final problem = claimPendingHomeCityFailure;
+    if (problem != null) {
+      throw problem;
+    }
+    return homeCityClaim;
   }
 
   @override

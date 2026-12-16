@@ -36,7 +36,7 @@ void main() {
   });
 
   test('eine Stadt ohne Fakten steht nicht im Regal', () {
-    // Alle fünf Städte haben eine Palette, aber nur eine hat Daten. Die
+    // Zwölf Städte haben eine Palette, aber nur eine hat Daten. Die
     // Quelle filtert genauso (`screen-wallet.jsx:1831`).
     final List<LibraryVolume> shelf = shelfOf(<Fact>[
       factWith(id: 1, city: 'Passau'),
@@ -47,35 +47,35 @@ void main() {
 
   test('die Regalfolge der Quelle gilt, danach kommen die Übrigen', () {
     // Absichtlich in einer anderen Reihenfolge übergeben als sie im Regal
-    // stehen sollen. Rom kommt zuerst in den Daten und steht im Regal hinten,
-    // weil `WalletCityOrder` es dorthin setzt.
+    // stehen sollen. Weimar kommt vor München in den Daten und steht im Regal
+    // dahinter, weil `WalletCityOrder` es dorthin setzt.
     final List<LibraryVolume> shelf = shelfOf(<Fact>[
-      factWith(id: 1, city: 'Rom'),
-      factWith(id: 2, city: 'Nürnberg'),
-      factWith(id: 3, city: 'Weimar'),
+      factWith(id: 1, city: 'Weimar'),
+      factWith(id: 2, city: 'Köln'),
+      factWith(id: 3, city: 'Rom'),
       factWith(id: 4, city: 'München'),
-      factWith(id: 5, city: 'Bologna'),
+      factWith(id: 5, city: 'Berlin'),
     ]);
 
     expect(shelf.map((LibraryVolume v) => v.cityKey), <String>[
       'muenchen',
-      'weimar',
       'rom',
-      'nuernberg',
-      'bologna',
+      'weimar',
+      'koeln',
+      'berlin',
     ]);
   });
 
   test('die Übrigen folgen ihrem ersten Vorkommen in den Daten', () {
     final List<LibraryVolume> shelf = shelfOf(<Fact>[
-      factWith(id: 1, city: 'Bologna'),
-      factWith(id: 2, city: 'Nürnberg'),
-      factWith(id: 3, city: 'Bologna'),
+      factWith(id: 1, city: 'Köln'),
+      factWith(id: 2, city: 'Berlin'),
+      factWith(id: 3, city: 'Köln'),
     ]);
 
     expect(shelf.map((LibraryVolume v) => v.cityKey), <String>[
-      'bologna',
-      'nuernberg',
+      'koeln',
+      'berlin',
     ]);
   });
 
@@ -90,13 +90,68 @@ void main() {
       expect(volume.name, 'München');
       expect(volume.bandNumber, 1);
       expect(volume.palette.color, '#1E5FAD');
-      expect(volume.palette.region, 'Bayern · Hauptstadt');
+      expect(volume.regionIn('de'), 'Bayern · Hauptstadt');
     },
   );
 
+  test('auf Englisch stehen Name und Region englisch auf dem Band (E-94)', () {
+    final LibraryVolume volume = shelfOf(<Fact>[
+      factWith(id: 1, city: 'München'),
+    ]).single;
+
+    expect(volume.nameIn('en'), 'Munich');
+    expect(volume.regionIn('en'), 'Bavaria · Capital');
+    expect(volume.nameIn('de'), 'München');
+  });
+
+  test('eine Stadt ohne Palette behält in jeder Sprache ihren Datennamen', () {
+    // Sonst stünde dort das „?“ aus `WalletCityDefault`.
+    final LibraryVolume volume = shelfOf(<Fact>[
+      factWith(id: 1, city: 'Köln'),
+    ]).single;
+
+    expect(volume.nameIn('de'), 'Köln');
+    expect(volume.nameIn('en'), 'Köln');
+    expect(volume.regionIn('en'), isEmpty);
+  });
+
+  test('alle zwölf Städte tragen beide Sprachen', () {
+    expect(walletCityRecords, hasLength(12));
+    for (final WalletCityRecord record in walletCityRecords) {
+      for (final WalletCityText text in <WalletCityText>[
+        record.name,
+        record.region,
+      ]) {
+        expect(text.de.trim(), isNotEmpty, reason: record.key);
+        expect(text.en.trim(), isNotEmpty, reason: record.key);
+      }
+    }
+    // Stichprobe an den Namen, die sich wirklich unterscheiden.
+    expect(<String>[
+      for (final WalletCityRecord record in walletCityRecords)
+        if (record.name.de != record.name.en) record.name.en,
+    ], unorderedEquals(<String>['Munich', 'Rome', 'Nuremberg', 'Vienna']));
+  });
+
+  test('die englischen Städtenamen führen auf denselben Band', () {
+    // `WalletCityAliases` der Quelle. Ohne sie stünde neben „Wien“ ein
+    // zweiter Band „Vienna“ ohne Farben.
+    final List<LibraryVolume> shelf = shelfOf(<Fact>[
+      factWith(id: 1, city: 'Wien'),
+      factWith(id: 2, city: 'Vienna'),
+      factWith(id: 3, city: 'Nürnberg'),
+      factWith(id: 4, city: 'Nuremberg'),
+    ]);
+
+    expect(shelf.map((LibraryVolume v) => (v.cityKey, v.total)), <Object>[
+      ('nuernberg', 2),
+      ('wien', 2),
+    ]);
+  });
+
   test('eine Stadt ohne Palette bekommt die Vorgabe und keine Nummer', () {
     final LibraryVolume volume = shelfOf(<Fact>[
-      factWith(id: 1, city: 'Bologna'),
+      factWith(id: 1, city: 'Köln'),
     ]).single;
 
     expect(volume.hasOwnPalette, isFalse);
@@ -106,25 +161,25 @@ void main() {
   });
 
   test('ohne Palette steht der Anzeigename der Spalte auf dem Rücken', () {
-    // **Und nicht der großgeschriebene Schlüssel.** Der wäre `Nuernberg`,
-    // weil `_slugify` das `ü` umschreibt, und eine Ersatzschreibung in einem
-    // Lesetext baut man nicht nach. Die Quelle zeigt `Nürnberg`, weil ihr
+    // **Und nicht der großgeschriebene Schlüssel.** Der wäre `Koeln`,
+    // weil `_slugify` das `ö` umschreibt, und eine Ersatzschreibung in einem
+    // Lesetext baut man nicht nach. Die Quelle zeigt `Köln`, weil ihr
     // Schlüssel den Umlaut behält.
     final LibraryVolume volume = shelfOf(<Fact>[
-      factWith(id: 1, city: 'Nürnberg'),
+      factWith(id: 1, city: 'Köln'),
     ]).single;
 
-    expect(volume.name, 'Nürnberg');
-    expect(volume.name, isNot(contains('ue')));
+    expect(volume.name, 'Köln');
+    expect(volume.name, isNot(contains('oe')));
   });
 
   test('bei mehreren Schreibweisen gewinnt die erste aus den Daten', () {
     final LibraryVolume volume = shelfOf(<Fact>[
-      factWith(id: 1, city: 'Göttingen'),
-      factWith(id: 2, city: 'GÖTTINGEN'),
+      factWith(id: 1, city: 'Köln'),
+      factWith(id: 2, city: 'KÖLN'),
     ]).single;
 
-    expect(volume.name, 'Göttingen');
+    expect(volume.name, 'Köln');
     expect(volume.total, 2);
   });
 
@@ -161,37 +216,37 @@ void main() {
     expect(volume.collected, 0);
   });
 
-  test('ohne Fakten ist das Regal leer und nicht fünf leere Bände', () {
+  test('ohne Fakten ist das Regal leer und nicht zwölf leere Bände', () {
     expect(shelfOf(<Fact>[]), isEmpty);
   });
 
-  test('die Palettentabelle findet alle fünf Städte der Quelle', () {
-    expect(walletCityPalettes.keys.toSet(), <String>{
+  test('die Palettentabelle findet alle zwölf Städte der Quelle', () {
+    const List<String> expected = <String>[
       'muenchen',
-      'regensburg',
-      'weimar',
-      'passau',
       'rom',
-    });
-    expect(libraryCityOrder, <String>[
-      'muenchen',
       'regensburg',
-      'weimar',
       'passau',
-      'rom',
-    ]);
+      'weimar',
+      'piran',
+      'goettingen',
+      'bologna',
+      'salzburg',
+      'heidelberg',
+      'nuernberg',
+      'wien',
+    ];
+    expect(walletCityPalettes.keys.toSet(), expected.toSet());
+    expect(libraryCityOrder, expected);
   });
 
-  test('die Bandnummern folgen der Regalfolge nicht', () {
-    // Von links nach rechts stehen die Bände 1, 3, 5, 4, 2. Das ist der Stand
-    // der Quelle: `bandNo` hängt an der Stadt, die Regalfolge an
-    // `WalletCityOrder`. Festgenagelt, weil es wie ein Fehler aussieht und
-    // keiner ist.
+  test('die Bände stehen nach ihrer Nummer im Regal', () {
+    // Seit `d6ab624` (18.10.2026) folgt die Regalfolge der Quelle der
+    // Bandnummer. Davor standen dort die Bände 1, 3, 5, 4, 2.
     expect(
       libraryCityOrder
           .map((String key) => walletCityPalettes[key]!.bandNo)
           .toList(),
-      <int>[1, 3, 5, 4, 2],
+      <int>[for (int i = 1; i <= 12; i++) i],
     );
   });
 

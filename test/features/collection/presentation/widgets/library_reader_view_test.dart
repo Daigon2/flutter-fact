@@ -30,10 +30,10 @@ void main() {
     name: 'München',
     palette: (
       key: 'münchen',
-      name: 'München',
+      name: (de: 'München', en: 'Munich'),
       initial: 'M',
       bandNo: 1,
-      region: 'Bayern · Hauptstadt',
+      region: (de: 'Bayern · Hauptstadt', en: 'Bavaria · Capital'),
       color: '#1E5FAD',
       colorDk: '#0D3A6B',
       colorLt: '#3B82F6',

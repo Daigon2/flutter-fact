@@ -19,6 +19,7 @@ void main() {
   LibraryVolume volumeWith({
     String cityKey = 'muenchen',
     String name = 'München',
+    String englishName = 'Munich',
     int collected = 3,
     int total = 12,
     WalletCityRecord? palette,
@@ -29,10 +30,10 @@ void main() {
         palette ??
         (
           key: 'münchen',
-          name: 'München',
+          name: (de: name, en: englishName),
           initial: 'M',
           bandNo: 1,
-          region: 'Bayern · Hauptstadt',
+          region: (de: 'Bayern · Hauptstadt', en: 'Bavaria · Capital'),
           color: '#1E5FAD',
           colorDk: '#0D3A6B',
           colorLt: '#3B82F6',
@@ -96,6 +97,15 @@ void main() {
     expect(find.text('Nürnberg'), findsNothing);
   });
 
+  testWidgets('auf Englisch steht der englische Name auf dem Rücken (E-94)', (
+    tester,
+  ) async {
+    await pumpSpine(tester, volume: volumeWith(), language: AppLanguage.en);
+
+    expect(find.text('MUNICH'), findsOneWidget);
+    expect(find.text('MÜNCHEN'), findsNothing);
+  });
+
   testWidgets('die Höhe folgt dem Sammelfortschritt', (tester) async {
     await pumpSpine(tester, volume: volumeWith(collected: 0, total: 12));
     final double empty = tester
@@ -153,7 +163,7 @@ void main() {
       tester
           .getSemantics(find.byKey(LibraryBookSpine.spineKey('muenchen')))
           .label,
-      'Open München, 3 of 12',
+      'Open Munich, 3 of 12',
     );
   });
 

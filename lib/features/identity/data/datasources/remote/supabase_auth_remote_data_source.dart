@@ -3,7 +3,9 @@ import 'dart:async';
 import 'package:fact_app/core/types/operation_id.dart';
 import 'package:fact_app/features/identity/data/datasources/remote/auth_remote_data_source.dart';
 import 'package:fact_app/features/identity/domain/entities/auth_session.dart';
+import 'package:fact_app/features/identity/domain/entities/home_city_claim.dart';
 import 'package:fact_app/features/identity/domain/failures/auth_failure.dart';
+import 'package:fact_app/kernel/city_id.dart';
 import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -358,21 +360,22 @@ class SupabaseAuthRemoteDataSource implements AuthRemoteDataSource {
     return session;
   }
 
-  /// `sb.auth.signUp({ email, password, options: { data: { name, hometown } } })`
-  /// aus `api.jsx:47-51`.
+  /// `sb.auth.signUp({ email, password, options: { data: … } })` aus
+  /// `api.jsx:46-54`. Statt des Freitexts `hometown` der Quelle geht die
+  /// Stadt-ID mit, und ohne Auswahl gar nichts (P12b).
   ///
   /// **Hier fehlt jede Prüfung wie oben.** Eine Antwort ohne Sitzung ist bei der
   /// Registrierung der Bestätigungsfall und geht als `signedOut` durch, siehe
   /// `AuthRepository.signUpWithPassword`.
   ///
-  /// [name] und [hometown] gehen in `raw_user_meta_data` und sind vom Client
+  /// [name] und [homeCity] gehen in `raw_user_meta_data` und sind vom Client
   /// frei beschreibbar, also **nicht vertrauenswürdig**.
   @override
   Future<AuthSession> signUpWithPassword({
     required String email,
     required String password,
     required String name,
-    required String hometown,
+    CityId? homeCity,
   }) async {
     final AuthResponse response;
     try {
@@ -380,7 +383,10 @@ class SupabaseAuthRemoteDataSource implements AuthRemoteDataSource {
           .signUp(
             email: email,
             password: password,
-            data: <String, dynamic>{'name': name, 'hometown': hometown},
+            data: <String, dynamic>{
+              pendingUsernameMetadataKey: name,
+              pendingHomeCityMetadataKey: ?homeCity?.value,
+            },
           )
           .timeout(_timeout);
     } catch (error, stackTrace) {
@@ -541,6 +547,99 @@ class SupabaseAuthRemoteDataSource implements AuthRemoteDataSource {
       return null;
     }, _shortTimeout);
   }
+
+  /// Metadaten-Schlüssel der Stadt aus [signUpWithPassword]. Heißt wie die
+  /// Spalte, in der sie landet.
+  static const String pendingHomeCityMetadataKey = 'hometown_city_id';
+
+  /// Liest Sprache, Heimatort und Version des eigenen Kontos,
+  /// `20261211133903_private_account_preferences.sql`.
+  static const String getPreferencesFunction = 'get_account_preferences';
+
+  /// Schreibt Sprache **und** Heimatort, mit erwarteter Version.
+  static const String setPreferencesFunction = 'set_account_preferences';
+
+  /// Die Meldung hinter `22023`, wenn die Stadt nicht `live` ist. Der Code
+  /// allein genügt nicht, er trägt noch zwei andere Fehler. Ein Test liest den
+  /// Text in der Migration nach.
+  static const String cityNotSelectableMessage =
+      'selectable city or NULL required';
+
+  /// Der Ablauf steht in `docs/rebuild/p12b-heimatort.md`, Abschnitt 3.
+  ///
+  /// Die Auswahl liegt in den Metadaten des Kontos und nirgends am Gerät, ein
+  /// anderes Konto kann sie also nicht erben. Bleibt der Kontowechsel mitten
+  /// im Vorgang: vor jedem Schreiben prüft [_isSignedInAs], ob noch dasselbe
+  /// Konto angemeldet ist, denn der Client sendet mit dem Token, das gerade
+  /// gilt.
+  @override
+  Future<HomeCityClaim> claimPendingHomeCity() async {
+    final User? user = _auth.currentUser;
+    final Object? wanted = user?.userMetadata?[pendingHomeCityMetadataKey];
+    if (user == null || wanted is! String || wanted.isEmpty) {
+      return HomeCityClaim.nothingPending;
+    }
+    HomeCityClaim outcome = HomeCityClaim.nothingPending;
+    await _translateDataFailures(() async {
+      outcome = await _storeHomeCity(wanted, userId: user.id);
+      return null;
+    }, _shortTimeout);
+
+    if (outcome != HomeCityClaim.nothingPending && _isSignedInAs(user.id)) {
+      // Verbraucht, auch wenn die Stadt weg ist. `null` entfernt den Schlüssel.
+      await _translateDataFailures(
+        () => _auth.updateUser(
+          UserAttributes(
+            data: <String, Object?>{pendingHomeCityMetadataKey: null},
+          ),
+        ),
+        _shortTimeout,
+      );
+    }
+    return outcome;
+  }
+
+  Future<HomeCityClaim> _storeHomeCity(
+    String cityId, {
+    required String userId,
+  }) async {
+    final Object? preferences = await _client.rpc<Object?>(
+      getPreferencesFunction,
+      // Ohne diese Angabe schickt der Client `null` als Rumpf.
+      params: const <String, dynamic>{},
+    );
+    if (!_isSignedInAs(userId)) {
+      return HomeCityClaim.nothingPending;
+    }
+    if (preferences is! Map<String, dynamic>) {
+      throw AuthBackendUnavailable(
+        code: 'preferences_returned_${preferences.runtimeType}',
+      );
+    }
+    if (preferences['hometown_city_id'] != null) {
+      return HomeCityClaim.alreadySet;
+    }
+    try {
+      await _client.rpc<Object?>(
+        setPreferencesFunction,
+        params: <String, dynamic>{
+          // Unverändert zurück: die Funktion schreibt beide Felder.
+          'p_content_language': preferences['content_language'],
+          'p_hometown_city_id': cityId,
+          'p_expected_version': preferences['version'],
+          'p_operation': newOperationId(),
+        },
+      );
+    } on PostgrestException catch (error) {
+      if (error.code == '22023' && error.message == cityNotSelectableMessage) {
+        return HomeCityClaim.cityUnavailable;
+      }
+      rethrow;
+    }
+    return HomeCityClaim.stored;
+  }
+
+  bool _isSignedInAs(String userId) => _auth.currentUser?.id == userId;
 
   /// Führt [request] aus und übersetzt jeden Fehlschlag in eine [AuthFailure].
   ///

@@ -25,6 +25,7 @@
 /// das ist die ehrlichere von beiden, und sie ist die, die hier steht.
 library;
 
+import 'package:fact_app/app/localization/app_strings.dart';
 import 'package:fact_app/app/localization/localization_providers.dart';
 import 'package:fact_app/app/theme/fact_typography.dart';
 import 'package:fact_app/features/collection/application/library_shelf.dart';
@@ -78,16 +79,16 @@ class LibraryBookSpine extends ConsumerWidget {
       collected: volume.collected,
       total: volume.total,
     );
-    final String label = ref
-        .watch(appStringsProvider)
-        .text(
-          'wallet.shelfVolumeLabel',
-          params: <String, String>{
-            'city': volume.name,
-            'collected': '${volume.collected}',
-            'total': '${volume.total}',
-          },
-        );
+    final AppStrings strings = ref.watch(appStringsProvider);
+    final String name = volume.nameIn(strings.language.code);
+    final String label = strings.text(
+      'wallet.shelfVolumeLabel',
+      params: <String, String>{
+        'city': name,
+        'collected': '${volume.collected}',
+        'total': '${volume.total}',
+      },
+    );
 
     return Semantics(
       button: true,
@@ -124,7 +125,7 @@ class LibraryBookSpine extends ConsumerWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: <Widget>[
               _ribbon(),
-              Expanded(child: _title()),
+              Expanded(child: _title(name)),
               _counterPlate(),
               const SizedBox(height: volumeNumberSpacing),
               _volumeNumber(),
@@ -147,7 +148,7 @@ class LibraryBookSpine extends ConsumerWidget {
     ),
   );
 
-  Widget _title() => Padding(
+  Widget _title(String name) => Padding(
     padding: titleMargin,
     child: Center(
       // `writing-mode: vertical-rl` plus `rotate(180deg)`
@@ -157,7 +158,7 @@ class LibraryBookSpine extends ConsumerWidget {
       child: RotatedBox(
         quarterTurns: 3,
         child: Text(
-          volume.name.toUpperCase(),
+          name.toUpperCase(),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: const TextStyle(

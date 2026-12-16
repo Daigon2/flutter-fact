@@ -1,6 +1,8 @@
 import 'package:fact_app/features/identity/data/datasources/remote/auth_remote_data_source.dart';
 import 'package:fact_app/features/identity/domain/entities/auth_session.dart';
+import 'package:fact_app/features/identity/domain/entities/home_city_claim.dart';
 import 'package:fact_app/features/identity/domain/repositories/auth_repository.dart';
+import 'package:fact_app/kernel/city_id.dart';
 
 /// Die Anmeldung, umgesetzt über die Supabase-Datenquelle.
 ///
@@ -44,13 +46,13 @@ class SupabaseAuthRepository implements AuthRepository {
     required String email,
     required String password,
     required String name,
-    required String hometown,
+    CityId? homeCity,
   }) {
     return _remote.signUpWithPassword(
       email: email,
       password: password,
       name: name,
-      hometown: hometown,
+      homeCity: homeCity,
     );
   }
 
@@ -75,4 +77,8 @@ class SupabaseAuthRepository implements AuthRepository {
 
   @override
   Future<void> claimPendingUsername() => _remote.claimPendingUsername();
+
+  @override
+  Future<HomeCityClaim> claimPendingHomeCity() =>
+      _remote.claimPendingHomeCity();
 }

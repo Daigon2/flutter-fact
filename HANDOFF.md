@@ -16,7 +16,7 @@ steht in den Dokumenten der Tabelle.
 
 ## Stand
 
-**Zuletzt aktualisiert:** 16.12.2026, nach P42 und P43.
+**Zuletzt aktualisiert:** 16.12.2026, nach P12b, F1 und F2.
 
 - **35 von 50 Schritten** stehen auf `[x]`: 1 bis 22, 25 bis 27, 31, 33 bis 37,
   39 und 45 bis 47. Davon sind **20, 22 und 31 nur lokal fertig.**
@@ -38,9 +38,9 @@ steht in den Dokumenten der Tabelle.
 ## Als Nächstes
 
 Die Reihenfolge steht in `docs/rebuild/queue.md` und wird nur dort gepflegt.
-Das oberste offene Paket ist dran. Stand 16.12.2026 nach P42 und P43: als
-Nächstes F2 (Städtefarben zweisprachig), dann P10 und P12b. P41 wartet auf
-den Routendienst. Offene Fragen: J9 bis J20 an Janek (J13 und J20 vor der
+Das oberste offene Paket ist dran. Stand 16.12.2026 nach P12b: als Nächstes P10
+(Rangliste). P41 wartet auf den Routendienst, P44 auf J3 und J4. Offene
+Fragen: J3, J4 und J9 bis J21 an Janek (J13 und J20 vor der
 Veröffentlichung), D2 bis D7 an Dairen, Wortlaut in
 `docs/rebuild/fragen.md`. Am Gerät zu prüfen steht je Paket in der
 Warteschlange (Figur, Linie). Docker läuft;
@@ -96,6 +96,15 @@ Die letzten fünf Einträge, neueste zuerst. Wer einen neuen einträgt, streicht
 den ältesten; die vollständigen Einträge bis zum 04.09.2026 stehen im Archiv
 `docs/protocol/2026-08-bis-12.md`, neuere werden dort angehängt.
 
+### 16.12.2026, Heimatort, Städtefarben, Windows-Sperre (P12b, F1, F2)
+
+Der Heimatort geht nach der Anmeldung als Stadt-ID auf den Server, ohne
+Auswahl geht nichts mit. Das Regal kennt zwölf Städte in beiden Sprachen.
+**Überraschend:** die Sperre 1224 im Werkzeugtest trifft nicht nur das
+Überschreiben, auch das Löschen kann scheitern; geholfen hat nur ein frisches
+Verzeichnis je Änderung. Und die App zeigt 36 Trophäen, von denen nur 27
+erreichbar sind (E-95, gehört zu P23).
+
 ### 16.12.2026, Städte-Blatt und Stadt-Intro (P42, P43)
 
 Tipp auf den Stadtnamen öffnet „FACT gibt es in N Städten“, ein Neuling
@@ -103,7 +112,7 @@ bekommt bei der Ankunft je Stadt einmal eine Einladung zum Intro.
 **Überraschend:** die Bilder der PWA stehen teils ohne den Nachweis da, den
 ihre Lizenz verlangt (E-92, dort weiter offen), und Wien fehlt in ihrem
 Blatt (E-90). Der Abgleich mit den Städtefarben der PWA ist seit Oktober
-rot, und die CI kann es nicht merken (E-94, jetzt F2).
+rot, und die CI kann es nicht merken (E-94, mit F2 behoben).
 
 ### 16.12.2026, die Stadt bekommt ein Zuhause (P11, P12)
 
@@ -133,11 +142,3 @@ die Regel der PWA prüft nur den englischen Titel, ein halb übersetzter
 Fakt läuft dort weiter mit englischer Stimme auf Deutsch (E-88). Und
 `setLanguage` setzt auf iOS die gewählte Stimme zurück, die Reihenfolge
 der Aufrufe ist also Teil der Lösung.
-
-### 16.12.2026 nachts, die Karte holt die PWA ein (P27b bis P31)
-
-„Weg zeigen“ mit Linie und Zielpin, Karte „Nächster Fakt“, Hook in der
-Datenbank, Ankunftsregeln, Spielfigur neu. **Überraschend:** der Aufnäher
-der Figur gilt jeder Stadt mit 10 Geschichten, nicht der aktuellen; und
-der Linter der Pipeline warnt bei kurzen Hooks nur, die Datenbank hätte
-sie abgelehnt. Für den Hook gibt es keinen Schreibweg (D3).
