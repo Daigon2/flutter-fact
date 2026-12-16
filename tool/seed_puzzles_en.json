@@ -1,0 +1,169 @@
+{
+  "Aus welchem Material besteht die Fassade des Oppenheimer-Hauses hauptsächlich?": {
+    "question": "What is the front of the Oppenheimer house mostly made of?\n\n→ look",
+    "accepted": ["Brick", "Red brick"],
+    "explanation": "The front is built of red brick, a common choice in 1920s Göttingen.",
+    "hints": ["Look at the colour and texture of the outer wall.", "The material was widely used around here in the 1920s."]
+  },
+  "Was wurde an den Walrossen nach dem Brand bewusst nicht entfernt?": {
+    "question": "What was deliberately left on the walruses after the fire?\n\n→ look",
+    "accepted": ["Burn marks", "Scorch marks"],
+    "explanation": "The black burn marks on the skin were kept on purpose, as evidence of the destruction in 1945.",
+    "hints": ["Look closely at the skin of the walruses. The colour is not even.", "The dark patches go back to a dramatic event in 1945."]
+  },
+  "Welches Instrument hält die Figur in der Hand?": {
+    "question": "Which instrument is the figure holding?\n\n→ look",
+    "accepted": ["Measuring instrument", "Surveying instrument"],
+    "explanation": "Gauss is holding a geodetic measuring instrument of the kind he used for land surveys. His methods made precise maps of the Kingdom of Hanover possible.",
+    "hints": ["Look closely at the statue's right hand.", "The device resembles a compass but was used for surveying land."]
+  },
+  "Welches Fach lehrte Wellhausen nach seinem Rücktritt aus der Theologie?": {
+    "question": "Which subject did Wellhausen teach after he gave up theology?\n\n→ look",
+    "accepted": ["Semitic studies", "Semitics"],
+    "explanation": "After resigning from theology, Wellhausen moved to Semitic studies and worked on ancient Near Eastern languages and cultures.",
+    "hints": ["The subject deals with the languages and cultures of the Near East."]
+  },
+  "Welche kirchliche Bewegung gründete Bonhoeffer gegen die Gleichschaltung?": {
+    "question": "Which church movement did Bonhoeffer help found against Nazi control of the churches?\n\n→ read",
+    "accepted": ["Confessing Church"],
+    "explanation": "Bonhoeffer co-founded the Confessing Church, which resisted the Nazi takeover of the Protestant church. He paid for that resistance with his life.",
+    "hints": ["The plaque may mention the name of the movement.", "It was a church organisation that professed the Christian faith.", "The name has two words, and the second one is Church."]
+  },
+  "In welchem Jahr protestierten die Göttinger Sieben laut Tafel gegen die Verfassungsaufhebung?": {
+    "question": "According to the plaque, in which year did the Göttingen Seven protest against the repeal of the constitution?\n\n→ read",
+    "accepted": ["1837"],
+    "explanation": "The year 1837 is engraved on the plaque. That year the seven professors protested against King Ernst August and lost their posts.",
+    "hints": ["The answer is a four-digit number on the plaque.", "Look for a year in the 19th century.", "The number starts with 18."]
+  },
+  "In welcher Stadt gelang Otto Hahn 1938 die Kernspaltung?": {
+    "question": "In which city did Otto Hahn achieve nuclear fission in 1938?\n\n→ read",
+    "accepted": ["Berlin"],
+    "explanation": "Hahn split the uranium nucleus in Berlin in 1938, not in Göttingen. He only came here after the war, as president of the Max Planck Society.",
+    "hints": ["The answer is on the plaque.", "It is not Göttingen but the capital of the Reich at that time."]
+  },
+  "Welcher Vorname steht vor 'Ernst' auf der Gedenktafel?": {
+    "question": "Which first name comes before 'Ernst' on the plaque?\n\n→ read",
+    "accepted": ["Percy"],
+    "explanation": "The plaque gives his full name, 'Percy Ernst Schramm'. Percy is an unusual first name for a German historian.",
+    "hints": ["The plaque is mounted on the wall of the house. Read the first name in the top line."]
+  },
+  "Wie viele Jahre nach Kriegsende lehrte Schramm noch an der Universität?": {
+    "question": "For how many years after the war did Schramm go on teaching at the university?\n\n→ look",
+    "accepted": ["18 years", "18"],
+    "explanation": "Schramm returned to the University of Göttingen after 1945 and taught until 1963. For 18 years he continued his career without truly breaking with his Nazi past.",
+    "hints": ["The plaque may give his dates or the length of his professorship in Göttingen.", "The war ended in 1945. If the plaque says when he stopped teaching, you can work it out.", "Schramm died in 1970 but taught until 1963. The difference from 1945 is the number you need."]
+  },
+  "In welchem Jahr wurde die Gedenktafel angebracht?": {
+    "question": "In which year was the plaque put up?\n\n→ read",
+    "accepted": ["1988"],
+    "explanation": "The plaque dates from 1988, more than four decades after Bonhoeffer was executed in 1945. It took the city that long to give him a place in public.",
+    "hints": ["The year is on the plaque itself.", "Look for a four-digit number at the bottom of the inscription."]
+  },
+  "In welcher Stadt reichte Wellhausen 1882 seinen Rücktritt als Theologieprofessor ein?": {
+    "question": "In which city did Wellhausen resign as professor of theology in 1882?\n\n→ read",
+    "accepted": ["Greifswald"],
+    "explanation": "Wellhausen taught theology in Greifswald before he resigned in 1882 for reasons of conscience and moved to Semitic studies.",
+    "hints": ["The city is in northern Germany, on the Baltic Sea.", "An information board about his life may name the city."]
+  },
+  "Welcher der Göttinger Sieben wird auf der Gedenktafel namentlich genannt?": {
+    "question": "Which of the Göttingen Seven is mentioned by name on the plaque?\n\n→ read",
+    "accepted": ["Ewald"],
+    "explanation": "The plaque names Georg Heinrich August Ewald as one of the Göttingen Seven, who protested in 1837 against the repeal of the constitution.",
+    "hints": ["The plaque on the outer wall of the Paulinerkirche lists the names."]
+  },
+  "In welchem Fachgebiet war Schramm Professor, bevor er ins Führerhauptquartier kam?": {
+    "question": "What was Schramm's field as a professor before he was posted to Hitler's headquarters?\n\n→ read",
+    "accepted": ["Medieval history"],
+    "explanation": "Schramm was a medievalist. That makes his later role as Hitler's record keeper even more contradictory: an expert on the age of emperors documented the Nazi dictatorship.",
+    "hints": ["The plaque names his academic field. It concerns a period of history.", "Look for a reference to his research before 1933. The field covers the time between antiquity and the modern era."]
+  },
+  "Wie viele Wissenschaftler unterzeichneten 1957 die Göttinger Erklärung gegen Atomwaffen?": {
+    "question": "How many scientists signed the Göttingen Declaration against nuclear weapons in 1957?\n\n→ read",
+    "accepted": ["18"],
+    "explanation": "18 German nuclear scientists, several Nobel laureates among them, signed the Göttingen Declaration in 1957. They opposed plans to arm the Bundeswehr with nuclear weapons.",
+    "hints": ["The number may be on the plaque.", "There were more than ten scientists but fewer than twenty.", "The number of signatories was even and lay between 15 and 20."]
+  },
+  "Lies die Lebensdaten auf dem Stein. In welchem Jahrzehnt starb Henle?": {
+    "question": "Read the dates on the stone. In which decade did Henle die?\n\n→ read",
+    "accepted": ["1880s", "The 1880s"],
+    "explanation": "Henle died in Göttingen in 1885, nine years after Robert Koch had confirmed his germ theory. He lived to see his ideas recognised.",
+    "hints": ["The second year on the stone tells you.", "It was the second-to-last decade of the 19th century.", "Koch proved the theory in 1876, and Henle died a few years later."]
+  },
+  "Welche These über die ersten fünf Bücher der Bibel machte Wellhausen berühmt und zugleich als Theologieprofessor unmöglich?": {
+    "question": "Which theory about the first five books of the Bible made Wellhausen famous and at the same time untenable as a professor of theology?\n\n→ read",
+    "accepted": ["Source criticism", "Documentary hypothesis"],
+    "explanation": "Wellhausen showed that the five books of Moses were not written by Moses but put together from several sources. That shook the traditional view of the Bible.",
+    "hints": ["It is about where the biblical texts come from and how they were written.", "The technical term describes splitting a text into its original parts.", "Look on the plaque for a term related to the word 'source'."]
+  },
+  "Welcher der drei berühmten Göttinger Quantenphysiker blieb nach 1933 in Deutschland?": {
+    "question": "Which of Göttingen's three famous quantum physicists stayed in Germany after 1933?\n\n→ ask",
+    "choices": ["Max Born", "Werner Heisenberg", "James Franck"],
+    "explanation": "Werner Heisenberg stayed in Germany and later worked on the uranium project. Max Born went to Edinburgh and James Franck to Chicago. Ask a traveller nearby who can place the name straight away.",
+    "hints": ["His best-known idea is a principle about what cannot be measured exactly.", "He received his Nobel Prize for 1932, before the dictatorship began.", "His initials are W. H."]
+  },
+  "Welches winzige Organ im menschlichen Körper trägt Henles Namen bis heute?": {
+    "question": "Which tiny structure in the human body still carries Henle's name?\n\n→ read",
+    "accepted": ["Loop of Henle", "Henle's loop", "Henle loop"],
+    "explanation": "The loop of Henle is a hairpin-shaped part of the nephron in the kidney. Henle described it so precisely in 1862 that it was named after him. It is essential for concentrating urine.",
+    "hints": ["It is a structure in the kidney.", "The term combines his surname with a curved shape."]
+  },
+  "Welche großen Meeressäuger stehen prominent im Museum?": {
+    "question": "Which large sea mammals have a prominent place in the museum?\n\n→ look",
+    "accepted": ["Walruses", "Walrus"],
+    "explanation": "Two mounted walruses that survived both their Arctic expedition and the fire after the bombing in 1945.",
+    "hints": ["Look around for the largest exhibits. They have distinctive tusks."]
+  },
+  "Welches Material hat die Gedenktafel an der Hauswand?": {
+    "question": "What is the plaque on the wall of the house made of?\n\n→ look",
+    "accepted": ["Bronze"],
+    "explanation": "The plaque at Kreuzbergring 34a is made of bronze, which is often used for plaques because it withstands the weather.",
+    "hints": ["Look closely at the colour and surface of the plaque."]
+  },
+  "Welche Hausnummer trägt das Gebäude, in dem Oppenheimer wohnte?": {
+    "question": "What is the number of the house where Oppenheimer lived?\n\n→ read",
+    "accepted": ["16"],
+    "explanation": "The number 16 is on the front of the house in Bunsenstraße.",
+    "hints": ["Take a close look at the house numbers in Bunsenstraße."]
+  },
+  "Welches chemische Element steht auf der Gedenktafel für Otto Hahn?": {
+    "question": "Which chemical element is named on the plaque for Otto Hahn?\n\n→ read",
+    "accepted": ["Uranium"],
+    "explanation": "The plaque names uranium. Hahn split its nucleus in 1938 and so discovered nuclear fission.",
+    "hints": ["Read the inscription closely. It is about the element that was split."]
+  },
+  "Welches geometrische Symbol siehst du auf dem Denkmal-Sockel?": {
+    "question": "Which geometric symbol can you see on the base of the monument?\n\n→ look",
+    "accepted": ["Circle"],
+    "explanation": "The base of the Gauss monument shows a circle that stands for the Earth. Gauss wanted a 17-sided polygon on his gravestone, but the stonemason could not have carved it.",
+    "hints": ["Look closely at the reliefs on the lower part of the monument."]
+  },
+  "Lies die Inschrift auf dem Gedenkstein. Welchen akademischen Titel trug Henle?": {
+    "question": "Read the inscription on the memorial stone. Which academic title did Henle hold?\n\n→ read",
+    "accepted": ["Professor"],
+    "explanation": "Henle was professor of anatomy at the University of Göttingen. The stone gives his full title in recognition of decades of teaching.",
+    "hints": ["Look directly below his name on the stone."]
+  },
+  "In welche Himmelsrichtung blickt die Statue?": {
+    "question": "Which direction is the statue facing?\n\n→ look",
+    "accepted": ["North"],
+    "explanation": "The statue faces north, towards the old observatory, where Gauss was director for more than 40 years. The way from here to the observatory was his daily walk to work.",
+    "hints": ["Stand right in front of the monument and follow his gaze.", "The statue faces a building connected with Gauss's work as an astronomer.", "Use a compass app on your phone to find the direction."]
+  },
+  "In welche Himmelsrichtung musst du vom Bahnhof gehen, um zur Universität zu kommen?": {
+    "question": "Which way do you walk from the station to reach the university?\n\n→ look",
+    "choices": ["North", "East", "South"],
+    "explanation": "The city centre and the university lie east of the station. If you cross Goethe-Allee, you take the same route as Max Born and Werner Heisenberg once did.",
+    "hints": ["Stand with your back to the station building and see where the sun is higher at midday: to your left or to your right.", "The main street is called Goethe-Allee and leads straight into the centre."]
+  },
+  "In welchem Jahr starben die Walrosse zum ersten Mal?": {
+    "question": "In which year did the walruses die for the first time?\n\n→ read",
+    "accepted": ["1891"],
+    "explanation": "The walruses died in 1891 on the way back from an Arctic expedition and were brought to Göttingen.",
+    "hints": ["Look for a description near the walruses.", "The year falls in the late 19th century, at the height of polar exploration.", "The year is given on the information board next to the exhibit."]
+  },
+  "Wie viele Stockwerke hat das Gebäude, in dem Oppenheimer seine Dissertation schrieb?": {
+    "question": "How many storeys does the building have where Oppenheimer wrote his dissertation?\n\n→ count",
+    "explanation": "The house has three storeys above the ground floor, typical of professors' houses of that time.",
+    "hints": ["Count the rows of windows from bottom to top.", "The ground floor counts as the first storey.", "Check whether there is an attic floor with windows of its own."]
+  }
+}

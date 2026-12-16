@@ -1,7 +1,8 @@
 -- Rätsel ohne Lösungen, Sprachregeln, Benutzername, Rangliste, Redaktion.
 --
--- Braucht einen veröffentlichten Fakt mit Rätsel und einen ohne englischen
--- Text; beides liefert der Seed (München hat im Altbestand kein Englisch).
+-- Braucht einen veröffentlichten Fakt mit Rätsel, ohne italienischen Text; den
+-- liefert der Seed. Deutsch und Englisch hat jeder veröffentlichte Fakt (E8),
+-- was bei einer fehlenden Sprache passiert, zeigt deshalb Italienisch.
 
 begin;
 create extension if not exists pgtap with schema extensions;
@@ -17,14 +18,14 @@ values
    '44444444-4444-4444-8444-444444444444', 'authenticated', 'authenticated',
    'd@test.local', now(), now(), false, '{}', '{}');
 
--- Ein Fakt mit Rätsel und ohne englischen Text.
+-- Ein Fakt mit Rätsel und ohne italienischen Text.
 select set_config('t.fact', f.id::text, true)
   from app.facts f
  where f.status = 'published'
    and exists (select 1 from app.puzzles p where p.fact_id = f.id
                 and p.current_version_id is not null)
    and not exists (select 1 from app.fact_texts t where t.fact_id = f.id
-                    and t.language_code = 'en')
+                    and t.language_code = 'it')
  order by f.id
  limit 1;
 
@@ -47,9 +48,9 @@ select ok(
   'die Rätselantwort enthält keine Lösung und keine Erklärung'
 );
 select is(
-  public.get_fact_puzzles(current_setting('t.fact')::bigint, 'en'),
+  public.get_fact_puzzles(current_setting('t.fact')::bigint, 'it'),
   '[]'::jsonb,
-  'ohne englischen Rätseltext gibt es auf Englisch kein Rätsel'
+  'ohne italienischen Rätseltext gibt es auf Italienisch kein Rätsel'
 );
 select throws_ok(
   $$ select * from private.puzzle_solutions $$,
@@ -61,8 +62,8 @@ select is(
   0::bigint, 'ein Entwurf erscheint nicht in public.facts'
 );
 select is(
-  public.get_fact_text(current_setting('t.fact')::bigint, 'en') ->> 'is_language_fallback',
-  'true', 'fehlt Englisch, kommt Deutsch mit Fallback-Kennzeichen'
+  public.get_fact_text(current_setting('t.fact')::bigint, 'it') ->> 'is_language_fallback',
+  'true', 'fehlt Italienisch, kommt Deutsch mit Fallback-Kennzeichen'
 );
 select throws_ok(
   $$ select public.check_username('ab') $$,

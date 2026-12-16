@@ -61,10 +61,10 @@ Pakete P06 bis P11.
 | 26 | Karten-Audio-Kopplung | fertig | keine | `discovery`, `lib/services/audio` |
 | 27 | Rätsel-Sheet mit vollem Mapping | fertig | `get_fact_puzzles`; Auswerter (P13) da, App P21 | `puzzles` |
 | 28 | Alle Rätseltypen | gesperrt `[!]` (E-08); Foto-Rätsel nicht in v1 | `get_fact_puzzles`; Auswerter `submit_puzzle_answer` (P13) da, App P21 | `puzzles` |
-| 29 | Hinweis im Rätsel | offen | `get_fact_puzzles`; Auswerter (P13) da, App P21 | `puzzles` |
+| 29 | Hinweis im Rätsel | offen | `get_puzzle_hints`, `buy_puzzle_hint` (P15) da, App P21 | `puzzles` |
 | 30 | Auflösungs-Bildschirm | offen | `get_fact_puzzles`; Auswerter (P13) da, App P21 | `puzzles` |
-| 31 | Hinweis-Ökonomie | **lokal fertig, Server fehlt** | fehlt: Hinweis-Kauf als Wallet-Buchung (P15) | `challenges`, `progression` |
-| 32 | Punkte gegen Münzen | gesperrt `[!]` (E-19) | fehlt: Hinweis-Kauf (P15); Betrag bestimmt nie der Client | `progression` |
+| 31 | Hinweis-Ökonomie | **lokal fertig**; Server für Rätselhinweise da (P15), Preis J30 | `get_puzzle_hints`, `buy_puzzle_hint`; Weghinweise fehlen | `challenges`, `progression` |
+| 32 | Punkte gegen Münzen | gesperrt `[!]` (E-19) | `buy_puzzle_hint` (P15); Betrag bestimmt nie der Client | `progression` |
 | 33 | Assistent | fertig | keine | `challenges` |
 | 34 | Solo-Setup | fertig | keine | `challenges` |
 | 35 | Hotspot-Auswahl | fertig | keine | `challenges` |
@@ -87,7 +87,7 @@ Pakete P06 bis P11.
 ## Was nicht in dieser Tabelle steht
 
 - **Pakete ohne eigenen Schritt:** Konto löschen (P14, fertig, live erst mit D2),
-  öffentliche Städteliste (P12), Englisch als Grundsprache (P16), Daily
+  öffentliche Städteliste (P12), Englisch als Grundsprache (P16, fertig), Daily
   (P22, RPCs `get_daily_today`, `get_daily_story`, `submit_daily_action`,
   `get_daily_history`). Sie stehen nur in `docs/rebuild/queue.md`.
 - **Die Titel** sind die aus `REBUILD_STATUS.md`, wo nötig ins Deutsche

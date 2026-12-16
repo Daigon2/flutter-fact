@@ -37,6 +37,7 @@ insert into app.cities (slug, country_code, timezone, center, status) values ('m
 insert into app.city_texts (city_id, language_code, name) values ((select id from app.cities where slug = 'muenchen'), 'de', 'München'), ((select id from app.cities where slug = 'muenchen'), 'en', 'Munich') on conflict do nothing;
 insert into app.city_zones (city_id, code) values ((select id from app.cities where slug = 'muenchen'), 2) on conflict do nothing;
 insert into app.city_zones (city_id, code) values ((select id from app.cities where slug = 'muenchen'), 3) on conflict do nothing;
+-- MUC_294, Entwurf: Englisch fehlt
 do $seed$
 declare v_fact bigint; v_puzzle uuid; v_version uuid;
 begin
@@ -48,10 +49,9 @@ begin
   insert into app.fact_sources (fact_id, position, citation) values
     (v_fact, 1, 'Archäologische Staatssammlung München')
   ;
-  insert into private.fact_revisions (fact_id, revision_no, published_by, snapshot) values (v_fact, 1, '00000000-0000-4000-8000-00000000f4c7', jsonb_build_object('source', 'legacy', 'nr', 'MUC_294'));
-  update app.facts set status = 'published', published_revision = 1, published_at = now() where id = v_fact;
 end
 $seed$;
+-- MUC_579, Entwurf: Englisch fehlt
 do $seed$
 declare v_fact bigint; v_puzzle uuid; v_version uuid;
 begin
@@ -63,18 +63,15 @@ begin
   insert into app.fact_sources (fact_id, position, citation) values
     (v_fact, 1, 'Bayerische Schlösserverwaltung')
   ;
-  insert into private.fact_revisions (fact_id, revision_no, published_by, snapshot) values (v_fact, 1, '00000000-0000-4000-8000-00000000f4c7', jsonb_build_object('source', 'legacy', 'nr', 'MUC_579'));
-  update app.facts set status = 'published', published_revision = 1, published_at = now() where id = v_fact;
   insert into app.puzzles (fact_id) values (v_fact) returning id into v_puzzle;
   insert into app.puzzle_versions (puzzle_id, revision_no, presentation_type, evaluation_type, difficulty, gps_radius_m) values (v_puzzle, 1, 'vor-ort', 'text', 'mittel', 150) returning id into v_version;
   insert into app.puzzle_texts (puzzle_version_id, language_code, question) values (v_version, 'de', 'Wie viele Gebäuseseiten umgeben den Brunnenhof in einem Karree?
 
 → ANTWORT_KURZ: 4');
   insert into private.puzzle_solutions (puzzle_version_id, language_code, explanation, accepted_texts) values (v_version, 'de', 'Der Brunnenhof wird von vier Gebäudeseiten in einem Karree umgeben – ein klassischer Renaissance-Innenhof der Residenz.', array['4']::text[]);
-  update app.puzzle_versions set state = 'published' where id = v_version;
-  update app.puzzles set current_version_id = v_version where id = v_puzzle;
 end
 $seed$;
+-- MUC_213, Entwurf: Englisch fehlt
 do $seed$
 declare v_fact bigint; v_puzzle uuid; v_version uuid;
 begin
@@ -86,10 +83,9 @@ begin
   insert into app.fact_sources (fact_id, position, citation) values
     (v_fact, 1, 'Bayerische Schlösserverwaltung · Stadtarchiv München')
   ;
-  insert into private.fact_revisions (fact_id, revision_no, published_by, snapshot) values (v_fact, 1, '00000000-0000-4000-8000-00000000f4c7', jsonb_build_object('source', 'legacy', 'nr', 'MUC_213'));
-  update app.facts set status = 'published', published_revision = 1, published_at = now() where id = v_fact;
 end
 $seed$;
+-- MUC_645, Entwurf: Englisch fehlt
 do $seed$
 declare v_fact bigint; v_puzzle uuid; v_version uuid;
 begin
@@ -101,26 +97,21 @@ begin
   insert into app.fact_sources (fact_id, position, citation) values
     (v_fact, 1, 'Wikipedia · Stadtarchiv München')
   ;
-  insert into private.fact_revisions (fact_id, revision_no, published_by, snapshot) values (v_fact, 1, '00000000-0000-4000-8000-00000000f4c7', jsonb_build_object('source', 'legacy', 'nr', 'MUC_645'));
-  update app.facts set status = 'published', published_revision = 1, published_at = now() where id = v_fact;
   insert into app.puzzles (fact_id) values (v_fact) returning id into v_puzzle;
   insert into app.puzzle_versions (puzzle_id, revision_no, presentation_type, evaluation_type, difficulty, gps_radius_m) values (v_puzzle, 1, 'vor-ort', 'text', 'mittel', 150) returning id into v_version;
   insert into app.puzzle_texts (puzzle_version_id, language_code, question) values (v_version, 'de', 'Stell dich auf den schwarzen Fußabdruck im Westeingang. Siehst du die Fenster der Frauenkirche? Mach einen Schritt vorwärts. Jetzt?
 
 → ANTWORT_KURZ: Nein, dann Ja');
   insert into private.puzzle_solutions (puzzle_version_id, language_code, explanation, accepted_texts) values (v_version, 'de', 'Von der Stelle des Teufelstritts sieht man keine Fenster (der Teufel hatte recht) – aber sobald man einen Schritt vorwärts tritt, werden die Fenster sichtbar.', array['Nein, dann Ja']::text[]);
-  update app.puzzle_versions set state = 'published' where id = v_version;
-  update app.puzzles set current_version_id = v_version where id = v_puzzle;
   insert into app.puzzles (fact_id) values (v_fact) returning id into v_puzzle;
   insert into app.puzzle_versions (puzzle_id, revision_no, presentation_type, evaluation_type, difficulty, gps_radius_m) values (v_puzzle, 1, 'vor-ort', 'text', 'schwer', 150) returning id into v_version;
   insert into app.puzzle_texts (puzzle_version_id, language_code, question) values (v_version, 'de', 'Wie viele Zwiebeltürme hat die Frauenkirche?
 
 → ANTWORT_KURZ: 2');
   insert into private.puzzle_solutions (puzzle_version_id, language_code, explanation, accepted_texts) values (v_version, 'de', 'Die Frauenkirche hat zwei charakteristische Zwiebeltürme, die Münchens Skyline prägen.', array['2']::text[]);
-  update app.puzzle_versions set state = 'published' where id = v_version;
-  update app.puzzles set current_version_id = v_version where id = v_puzzle;
 end
 $seed$;
+-- MUC_657, Entwurf: Englisch fehlt
 do $seed$
 declare v_fact bigint; v_puzzle uuid; v_version uuid;
 begin
@@ -132,18 +123,15 @@ begin
   insert into app.fact_sources (fact_id, position, citation) values
     (v_fact, 1, 'Wikipedia · Stadtarchiv München')
   ;
-  insert into private.fact_revisions (fact_id, revision_no, published_by, snapshot) values (v_fact, 1, '00000000-0000-4000-8000-00000000f4c7', jsonb_build_object('source', 'legacy', 'nr', 'MUC_657'));
-  update app.facts set status = 'published', published_revision = 1, published_at = now() where id = v_fact;
   insert into app.puzzles (fact_id) values (v_fact) returning id into v_puzzle;
   insert into app.puzzle_versions (puzzle_id, revision_no, presentation_type, evaluation_type, difficulty, gps_radius_m) values (v_puzzle, 1, 'vor-ort', 'text', 'leicht', 150) returning id into v_version;
   insert into app.puzzle_texts (puzzle_version_id, language_code, question) values (v_version, 'de', 'Wie viele Türme siehst du auf der Fassade der Theatinerkirche am Odeonsplatz?
 
 → ANTWORT_KURZ: zwei');
   insert into private.puzzle_solutions (puzzle_version_id, language_code, explanation, accepted_texts) values (v_version, 'de', 'Die Theatinerkirche hat zwei charakteristische Türme auf ihrer barocken Fassade am Odeonsplatz – ein ikonisches Merkmal der Münchner Silhouette.', array['zwei']::text[]);
-  update app.puzzle_versions set state = 'published' where id = v_version;
-  update app.puzzles set current_version_id = v_version where id = v_puzzle;
 end
 $seed$;
+-- MUC_664, Entwurf: Englisch fehlt
 do $seed$
 declare v_fact bigint; v_puzzle uuid; v_version uuid;
 begin
@@ -155,26 +143,21 @@ begin
   insert into app.fact_sources (fact_id, position, citation) values
     (v_fact, 1, 'Wikipedia · Augustiner Bräu')
   ;
-  insert into private.fact_revisions (fact_id, revision_no, published_by, snapshot) values (v_fact, 1, '00000000-0000-4000-8000-00000000f4c7', jsonb_build_object('source', 'legacy', 'nr', 'MUC_664'));
-  update app.facts set status = 'published', published_revision = 1, published_at = now() where id = v_fact;
   insert into app.puzzles (fact_id) values (v_fact) returning id into v_puzzle;
   insert into app.puzzle_versions (puzzle_id, revision_no, presentation_type, evaluation_type, difficulty, gps_radius_m) values (v_puzzle, 1, 'vor-ort', 'text', 'leicht', 150) returning id into v_version;
   insert into app.puzzle_texts (puzzle_version_id, language_code, question) values (v_version, 'de', 'In welchem Jahrhundert wurde Augustiner gegründet? Suche nach einer Jahreszahl am Haus oder auf einem Schild.
 
 → ANTWORT_KURZ: 1328, 14. Jahrhundert');
   insert into private.puzzle_solutions (puzzle_version_id, language_code, explanation, accepted_texts) values (v_version, 'de', 'Augustiner wurde um 1328 von Augustinermönchen gegründet – damit Münchens älteste Brauerei, deutlich älter als Hofbräu oder Löwenbräu.', array['1328, 14. Jahrhundert']::text[]);
-  update app.puzzle_versions set state = 'published' where id = v_version;
-  update app.puzzles set current_version_id = v_version where id = v_puzzle;
   insert into app.puzzles (fact_id) values (v_fact) returning id into v_puzzle;
   insert into app.puzzle_versions (puzzle_id, revision_no, presentation_type, evaluation_type, difficulty, gps_radius_m) values (v_puzzle, 1, 'vor-ort', 'text', 'mittel', 150) returning id into v_version;
   insert into app.puzzle_texts (puzzle_version_id, language_code, question) values (v_version, 'de', 'Zähle die Kassetten in einer vollständigen Reihe der originalen Kassettendecke – wie viele sind es ungefähr?
 
 → ANTWORT_KURZ: etwa 30–40 Kassetten');
   insert into private.puzzle_solutions (puzzle_version_id, language_code, explanation, accepted_texts) values (v_version, 'de', 'Die originale Kassettendecke im Stammhaus zeigt ein klassisches Muster mit etwa 30–40 sichtbaren Kassetten pro Reihe – typisch für bayerische Gasthof-Architektur.', array['etwa 30–40 Kassetten']::text[]);
-  update app.puzzle_versions set state = 'published' where id = v_version;
-  update app.puzzles set current_version_id = v_version where id = v_puzzle;
 end
 $seed$;
+-- MUC_226, Entwurf: Englisch fehlt
 do $seed$
 declare v_fact bigint; v_puzzle uuid; v_version uuid;
 begin
@@ -186,10 +169,9 @@ begin
   insert into app.fact_sources (fact_id, position, citation) values
     (v_fact, 1, 'Kloster Andechs · Bayerische Benediktinerkongregation')
   ;
-  insert into private.fact_revisions (fact_id, revision_no, published_by, snapshot) values (v_fact, 1, '00000000-0000-4000-8000-00000000f4c7', jsonb_build_object('source', 'legacy', 'nr', 'MUC_226'));
-  update app.facts set status = 'published', published_revision = 1, published_at = now() where id = v_fact;
 end
 $seed$;
+-- MUC_472, Entwurf: Englisch fehlt
 do $seed$
 declare v_fact bigint; v_puzzle uuid; v_version uuid;
 begin
@@ -201,10 +183,9 @@ begin
   insert into app.fact_sources (fact_id, position, citation) values
     (v_fact, 1, 'Stadtteil-Faschingsgesellschaften München')
   ;
-  insert into private.fact_revisions (fact_id, revision_no, published_by, snapshot) values (v_fact, 1, '00000000-0000-4000-8000-00000000f4c7', jsonb_build_object('source', 'legacy', 'nr', 'MUC_472'));
-  update app.facts set status = 'published', published_revision = 1, published_at = now() where id = v_fact;
 end
 $seed$;
+-- MUC_452, Entwurf: Englisch fehlt
 do $seed$
 declare v_fact bigint; v_puzzle uuid; v_version uuid;
 begin
@@ -216,10 +197,9 @@ begin
   insert into app.fact_sources (fact_id, position, citation) values
     (v_fact, 1, 'Stadtarchiv München')
   ;
-  insert into private.fact_revisions (fact_id, revision_no, published_by, snapshot) values (v_fact, 1, '00000000-0000-4000-8000-00000000f4c7', jsonb_build_object('source', 'legacy', 'nr', 'MUC_452'));
-  update app.facts set status = 'published', published_revision = 1, published_at = now() where id = v_fact;
 end
 $seed$;
+-- MUC_272, Entwurf: Englisch fehlt
 do $seed$
 declare v_fact bigint; v_puzzle uuid; v_version uuid;
 begin
@@ -231,8 +211,6 @@ begin
   insert into app.fact_sources (fact_id, position, citation) values
     (v_fact, 1, 'Haus der Kunst München · NS-Dokumentationszentrum München')
   ;
-  insert into private.fact_revisions (fact_id, revision_no, published_by, snapshot) values (v_fact, 1, '00000000-0000-4000-8000-00000000f4c7', jsonb_build_object('source', 'legacy', 'nr', 'MUC_272'));
-  update app.facts set status = 'published', published_revision = 1, published_at = now() where id = v_fact;
 end
 $seed$;
 
@@ -241,6 +219,7 @@ insert into app.cities (slug, country_code, timezone, center, status) values ('g
 insert into app.city_texts (city_id, language_code, name) values ((select id from app.cities where slug = 'goettingen'), 'de', 'Göttingen'), ((select id from app.cities where slug = 'goettingen'), 'en', 'Göttingen') on conflict do nothing;
 insert into app.city_zones (city_id, code) values ((select id from app.cities where slug = 'goettingen'), 1) on conflict do nothing;
 insert into app.city_zones (city_id, code) values ((select id from app.cities where slug = 'goettingen'), 2) on conflict do nothing;
+-- GOE_058
 do $seed$
 declare v_fact bigint; v_puzzle uuid; v_version uuid;
 begin
@@ -263,8 +242,6 @@ begin
 → zählen');
   insert into private.puzzle_solutions (puzzle_version_id, language_code, explanation, accepted_texts) values (v_version, 'de', 'Der Göttinger Bahnhof ist ein wichtiger ICE-Knoten zwischen Hannover und Kassel. Die genaue Zahl der Bahnsteiggleise lässt sich am besten von der oberen Brücke über die Halle aus überblicken.', array['offene Antwort (vor Ort zählen)']::text[]);
   insert into private.puzzle_hints (puzzle_version_id, language_code, hint_index, text) values (v_version, 'de', 1, 'Geh auf die Fußgängerbrücke über den Gleisen und schau von oben hinunter.');
-  update app.puzzle_versions set state = 'published' where id = v_version;
-  update app.puzzles set current_version_id = v_version where id = v_puzzle;
   insert into app.puzzles (fact_id) values (v_fact) returning id into v_puzzle;
   insert into app.puzzle_versions (puzzle_id, revision_no, presentation_type, evaluation_type, difficulty, gps_radius_m) values (v_puzzle, 1, 'mcq', 'choice', 'mittel', 150) returning id into v_version;
   insert into app.puzzle_texts (puzzle_version_id, language_code, question) values (v_version, 'de', 'In welche Himmelsrichtung musst du vom Bahnhof gehen, um zur Universität zu kommen?
@@ -276,6 +253,15 @@ begin
   insert into private.puzzle_solutions (puzzle_version_id, language_code, explanation, correct_choice_id) values (v_version, 'de', 'Die Innenstadt mit der Universität liegt östlich des Bahnhofs. Wer die Goethe-Allee überquert, folgt damit der gleichen Strecke wie einst Max Born oder Werner Heisenberg.', 'c2');
   insert into private.puzzle_hints (puzzle_version_id, language_code, hint_index, text) values (v_version, 'de', 1, 'Stell dich mit dem Rücken zum Bahnhofsgebäude und schau, wo die Sonne mittags höher steht: links oder rechts von dir.');
   insert into private.puzzle_hints (puzzle_version_id, language_code, hint_index, text) values (v_version, 'de', 2, 'Die Hauptachse heißt Goethe-Allee und zieht dich direkt ins Zentrum.');
+  insert into app.puzzle_texts (puzzle_version_id, language_code, question) values (v_version, 'en', 'Which way do you walk from the station to reach the university?
+
+→ look');
+  insert into app.puzzle_choices (puzzle_version_id, language_code, choice_id, position, label) values (v_version, 'en', 'c1', 1, 'North');
+  insert into app.puzzle_choices (puzzle_version_id, language_code, choice_id, position, label) values (v_version, 'en', 'c2', 2, 'East');
+  insert into app.puzzle_choices (puzzle_version_id, language_code, choice_id, position, label) values (v_version, 'en', 'c3', 3, 'South');
+  insert into private.puzzle_solutions (puzzle_version_id, language_code, explanation, correct_choice_id) values (v_version, 'en', 'The city centre and the university lie east of the station. If you cross Goethe-Allee, you take the same route as Max Born and Werner Heisenberg once did.', 'c2');
+  insert into private.puzzle_hints (puzzle_version_id, language_code, hint_index, text) values (v_version, 'en', 1, 'Stand with your back to the station building and see where the sun is higher at midday: to your left or to your right.');
+  insert into private.puzzle_hints (puzzle_version_id, language_code, hint_index, text) values (v_version, 'en', 2, 'The main street is called Goethe-Allee and leads straight into the centre.');
   update app.puzzle_versions set state = 'published' where id = v_version;
   update app.puzzles set current_version_id = v_version where id = v_puzzle;
   insert into app.puzzles (fact_id) values (v_fact) returning id into v_puzzle;
@@ -290,10 +276,21 @@ begin
   insert into private.puzzle_hints (puzzle_version_id, language_code, hint_index, text) values (v_version, 'de', 1, 'Es ist der einzige Name in der Liste, der mit demselben Buchstaben endet, mit dem die berühmte Theorie beginnt.');
   insert into private.puzzle_hints (puzzle_version_id, language_code, hint_index, text) values (v_version, 'de', 2, 'Er erhielt seinen Nobelpreis 1932, also bevor die Diktatur begann.');
   insert into private.puzzle_hints (puzzle_version_id, language_code, hint_index, text) values (v_version, 'de', 3, 'Sein Name beginnt wie der unsichere Zustand in seiner eigenen Theorie.');
+  insert into app.puzzle_texts (puzzle_version_id, language_code, question) values (v_version, 'en', 'Which of Göttingen''s three famous quantum physicists stayed in Germany after 1933?
+
+→ ask');
+  insert into app.puzzle_choices (puzzle_version_id, language_code, choice_id, position, label) values (v_version, 'en', 'c1', 1, 'Max Born');
+  insert into app.puzzle_choices (puzzle_version_id, language_code, choice_id, position, label) values (v_version, 'en', 'c2', 2, 'Werner Heisenberg');
+  insert into app.puzzle_choices (puzzle_version_id, language_code, choice_id, position, label) values (v_version, 'en', 'c3', 3, 'James Franck');
+  insert into private.puzzle_solutions (puzzle_version_id, language_code, explanation, correct_choice_id) values (v_version, 'en', 'Werner Heisenberg stayed in Germany and later worked on the uranium project. Max Born went to Edinburgh and James Franck to Chicago. Ask a traveller nearby who can place the name straight away.', 'c2');
+  insert into private.puzzle_hints (puzzle_version_id, language_code, hint_index, text) values (v_version, 'en', 1, 'His best-known idea is a principle about what cannot be measured exactly.');
+  insert into private.puzzle_hints (puzzle_version_id, language_code, hint_index, text) values (v_version, 'en', 2, 'He received his Nobel Prize for 1932, before the dictatorship began.');
+  insert into private.puzzle_hints (puzzle_version_id, language_code, hint_index, text) values (v_version, 'en', 3, 'His initials are W. H.');
   update app.puzzle_versions set state = 'published' where id = v_version;
   update app.puzzles set current_version_id = v_version where id = v_puzzle;
 end
 $seed$;
+-- GOE_061
 do $seed$
 declare v_fact bigint; v_puzzle uuid; v_version uuid;
 begin
@@ -315,6 +312,11 @@ begin
 → ablesen');
   insert into private.puzzle_solutions (puzzle_version_id, language_code, explanation, accepted_texts) values (v_version, 'de', 'Die Hausnummer 16 steht an der Fassade des Hauses in der Bunsenstraße.', array['16']::text[]);
   insert into private.puzzle_hints (puzzle_version_id, language_code, hint_index, text) values (v_version, 'de', 1, 'Schau dir die Hausnummern in der Bunsenstraße genau an.');
+  insert into app.puzzle_texts (puzzle_version_id, language_code, question) values (v_version, 'en', 'What is the number of the house where Oppenheimer lived?
+
+→ read');
+  insert into private.puzzle_solutions (puzzle_version_id, language_code, explanation, accepted_texts) values (v_version, 'en', 'The number 16 is on the front of the house in Bunsenstraße.', array['16']::text[]);
+  insert into private.puzzle_hints (puzzle_version_id, language_code, hint_index, text) values (v_version, 'en', 1, 'Take a close look at the house numbers in Bunsenstraße.');
   update app.puzzle_versions set state = 'published' where id = v_version;
   update app.puzzles set current_version_id = v_version where id = v_puzzle;
   insert into app.puzzles (fact_id) values (v_fact) returning id into v_puzzle;
@@ -325,6 +327,12 @@ begin
   insert into private.puzzle_solutions (puzzle_version_id, language_code, explanation, accepted_texts) values (v_version, 'de', 'Die Fassade des Hauses ist aus rotem Backstein gebaut, typisch für die Bauweise der 1920er Jahre in Göttingen.', array['Backstein']::text[]);
   insert into private.puzzle_hints (puzzle_version_id, language_code, hint_index, text) values (v_version, 'de', 1, 'Achte auf die Farbe und Struktur der Außenwand.');
   insert into private.puzzle_hints (puzzle_version_id, language_code, hint_index, text) values (v_version, 'de', 2, 'Das Baumaterial war in den 1920er Jahren in dieser Gegend sehr verbreitet.');
+  insert into app.puzzle_texts (puzzle_version_id, language_code, question) values (v_version, 'en', 'What is the front of the Oppenheimer house mostly made of?
+
+→ look');
+  insert into private.puzzle_solutions (puzzle_version_id, language_code, explanation, accepted_texts) values (v_version, 'en', 'The front is built of red brick, a common choice in 1920s Göttingen.', array['Brick', 'Red brick']::text[]);
+  insert into private.puzzle_hints (puzzle_version_id, language_code, hint_index, text) values (v_version, 'en', 1, 'Look at the colour and texture of the outer wall.');
+  insert into private.puzzle_hints (puzzle_version_id, language_code, hint_index, text) values (v_version, 'en', 2, 'The material was widely used around here in the 1920s.');
   update app.puzzle_versions set state = 'published' where id = v_version;
   update app.puzzles set current_version_id = v_version where id = v_puzzle;
   insert into app.puzzles (fact_id) values (v_fact) returning id into v_puzzle;
@@ -336,10 +344,18 @@ begin
   insert into private.puzzle_hints (puzzle_version_id, language_code, hint_index, text) values (v_version, 'de', 1, 'Zähle die Fensterreihen von unten nach oben.');
   insert into private.puzzle_hints (puzzle_version_id, language_code, hint_index, text) values (v_version, 'de', 2, 'Das Erdgeschoss zählt als erstes Stockwerk.');
   insert into private.puzzle_hints (puzzle_version_id, language_code, hint_index, text) values (v_version, 'de', 3, 'Achte darauf, ob es ein Dachgeschoss mit eigenen Fenstern gibt.');
+  insert into app.puzzle_texts (puzzle_version_id, language_code, question) values (v_version, 'en', 'How many storeys does the building have where Oppenheimer wrote his dissertation?
+
+→ count');
+  insert into private.puzzle_solutions (puzzle_version_id, language_code, explanation, expected_number) values (v_version, 'en', 'The house has three storeys above the ground floor, typical of professors'' houses of that time.', 3);
+  insert into private.puzzle_hints (puzzle_version_id, language_code, hint_index, text) values (v_version, 'en', 1, 'Count the rows of windows from bottom to top.');
+  insert into private.puzzle_hints (puzzle_version_id, language_code, hint_index, text) values (v_version, 'en', 2, 'The ground floor counts as the first storey.');
+  insert into private.puzzle_hints (puzzle_version_id, language_code, hint_index, text) values (v_version, 'en', 3, 'Check whether there is an attic floor with windows of its own.');
   update app.puzzle_versions set state = 'published' where id = v_version;
   update app.puzzles set current_version_id = v_version where id = v_puzzle;
 end
 $seed$;
+-- GOE_062
 do $seed$
 declare v_fact bigint; v_puzzle uuid; v_version uuid;
 begin
@@ -361,6 +377,11 @@ begin
 → schauen');
   insert into private.puzzle_solutions (puzzle_version_id, language_code, explanation, accepted_texts) values (v_version, 'de', 'Wellhausen wechselte nach seinem Rücktritt von der Theologie in die Semitistik, wo er alte orientalische Sprachen und Kulturen erforschte.', array['Semitistik']::text[]);
   insert into private.puzzle_hints (puzzle_version_id, language_code, hint_index, text) values (v_version, 'de', 1, 'Das Fach beschäftigt sich mit den Sprachen und Kulturen des Nahen Ostens.');
+  insert into app.puzzle_texts (puzzle_version_id, language_code, question) values (v_version, 'en', 'Which subject did Wellhausen teach after he gave up theology?
+
+→ look');
+  insert into private.puzzle_solutions (puzzle_version_id, language_code, explanation, accepted_texts) values (v_version, 'en', 'After resigning from theology, Wellhausen moved to Semitic studies and worked on ancient Near Eastern languages and cultures.', array['Semitic studies', 'Semitics']::text[]);
+  insert into private.puzzle_hints (puzzle_version_id, language_code, hint_index, text) values (v_version, 'en', 1, 'The subject deals with the languages and cultures of the Near East.');
   update app.puzzle_versions set state = 'published' where id = v_version;
   update app.puzzles set current_version_id = v_version where id = v_puzzle;
   insert into app.puzzles (fact_id) values (v_fact) returning id into v_puzzle;
@@ -371,6 +392,12 @@ begin
   insert into private.puzzle_solutions (puzzle_version_id, language_code, explanation, accepted_texts) values (v_version, 'de', 'Wellhausen lehrte als Theologieprofessor in Greifswald, bevor er 1882 aus Gewissensgründen zurücktrat und ins Fach Semitistik wechselte.', array['Greifswald']::text[]);
   insert into private.puzzle_hints (puzzle_version_id, language_code, hint_index, text) values (v_version, 'de', 1, 'Die Stadt liegt im Norden Deutschlands an der Ostsee.');
   insert into private.puzzle_hints (puzzle_version_id, language_code, hint_index, text) values (v_version, 'de', 2, 'Der Name der Stadt könnte auf einer Informationstafel zu seinem Lebensweg stehen.');
+  insert into app.puzzle_texts (puzzle_version_id, language_code, question) values (v_version, 'en', 'In which city did Wellhausen resign as professor of theology in 1882?
+
+→ read');
+  insert into private.puzzle_solutions (puzzle_version_id, language_code, explanation, accepted_texts) values (v_version, 'en', 'Wellhausen taught theology in Greifswald before he resigned in 1882 for reasons of conscience and moved to Semitic studies.', array['Greifswald']::text[]);
+  insert into private.puzzle_hints (puzzle_version_id, language_code, hint_index, text) values (v_version, 'en', 1, 'The city is in northern Germany, on the Baltic Sea.');
+  insert into private.puzzle_hints (puzzle_version_id, language_code, hint_index, text) values (v_version, 'en', 2, 'An information board about his life may name the city.');
   update app.puzzle_versions set state = 'published' where id = v_version;
   update app.puzzles set current_version_id = v_version where id = v_puzzle;
   insert into app.puzzles (fact_id) values (v_fact) returning id into v_puzzle;
@@ -382,10 +409,18 @@ begin
   insert into private.puzzle_hints (puzzle_version_id, language_code, hint_index, text) values (v_version, 'de', 1, 'Es geht um die Herkunft und Entstehung der biblischen Texte.');
   insert into private.puzzle_hints (puzzle_version_id, language_code, hint_index, text) values (v_version, 'de', 2, 'Der Fachbegriff bezeichnet die Aufteilung eines Textes in seine ursprünglichen Bestandteile.');
   insert into private.puzzle_hints (puzzle_version_id, language_code, hint_index, text) values (v_version, 'de', 3, 'Suche auf der Tafel nach einem Begriff, der mit ''Quelle'' zu tun hat.');
+  insert into app.puzzle_texts (puzzle_version_id, language_code, question) values (v_version, 'en', 'Which theory about the first five books of the Bible made Wellhausen famous and at the same time untenable as a professor of theology?
+
+→ read');
+  insert into private.puzzle_solutions (puzzle_version_id, language_code, explanation, accepted_texts) values (v_version, 'en', 'Wellhausen showed that the five books of Moses were not written by Moses but put together from several sources. That shook the traditional view of the Bible.', array['Source criticism', 'Documentary hypothesis']::text[]);
+  insert into private.puzzle_hints (puzzle_version_id, language_code, hint_index, text) values (v_version, 'en', 1, 'It is about where the biblical texts come from and how they were written.');
+  insert into private.puzzle_hints (puzzle_version_id, language_code, hint_index, text) values (v_version, 'en', 2, 'The technical term describes splitting a text into its original parts.');
+  insert into private.puzzle_hints (puzzle_version_id, language_code, hint_index, text) values (v_version, 'en', 3, 'Look on the plaque for a term related to the word ''source''.');
   update app.puzzle_versions set state = 'published' where id = v_version;
   update app.puzzles set current_version_id = v_version where id = v_puzzle;
 end
 $seed$;
+-- GOE_066
 do $seed$
 declare v_fact bigint; v_puzzle uuid; v_version uuid;
 begin
@@ -407,6 +442,11 @@ begin
 → schauen');
   insert into private.puzzle_solutions (puzzle_version_id, language_code, explanation, accepted_texts) values (v_version, 'de', 'Auf dem Sockel des Gauß-Denkmals ist ein Kreis zu sehen, der die Erde symbolisiert. Das 17-Eck, das Gauß auf seinem Grabstein wollte, hätte der Steinmetz nicht umsetzen können.', array['Kreis']::text[]);
   insert into private.puzzle_hints (puzzle_version_id, language_code, hint_index, text) values (v_version, 'de', 1, 'Schau dir die Reliefs am unteren Teil des Denkmals genau an.');
+  insert into app.puzzle_texts (puzzle_version_id, language_code, question) values (v_version, 'en', 'Which geometric symbol can you see on the base of the monument?
+
+→ look');
+  insert into private.puzzle_solutions (puzzle_version_id, language_code, explanation, accepted_texts) values (v_version, 'en', 'The base of the Gauss monument shows a circle that stands for the Earth. Gauss wanted a 17-sided polygon on his gravestone, but the stonemason could not have carved it.', array['Circle']::text[]);
+  insert into private.puzzle_hints (puzzle_version_id, language_code, hint_index, text) values (v_version, 'en', 1, 'Look closely at the reliefs on the lower part of the monument.');
   update app.puzzle_versions set state = 'published' where id = v_version;
   update app.puzzles set current_version_id = v_version where id = v_puzzle;
   insert into app.puzzles (fact_id) values (v_fact) returning id into v_puzzle;
@@ -417,6 +457,12 @@ begin
   insert into private.puzzle_solutions (puzzle_version_id, language_code, explanation, accepted_texts) values (v_version, 'de', 'Gauß hält ein geodätisches Messinstrument, mit dem er Landvermessungen durchführte. Seine Vermessungstechniken ermöglichten präzise Karten des Königreichs Hannover.', array['Messinstrument']::text[]);
   insert into private.puzzle_hints (puzzle_version_id, language_code, hint_index, text) values (v_version, 'de', 1, 'Betrachte die rechte Hand der Statue genau.');
   insert into private.puzzle_hints (puzzle_version_id, language_code, hint_index, text) values (v_version, 'de', 2, 'Das Gerät erinnert an einen Kompass, diente aber der Landvermessung.');
+  insert into app.puzzle_texts (puzzle_version_id, language_code, question) values (v_version, 'en', 'Which instrument is the figure holding?
+
+→ look');
+  insert into private.puzzle_solutions (puzzle_version_id, language_code, explanation, accepted_texts) values (v_version, 'en', 'Gauss is holding a geodetic measuring instrument of the kind he used for land surveys. His methods made precise maps of the Kingdom of Hanover possible.', array['Measuring instrument', 'Surveying instrument']::text[]);
+  insert into private.puzzle_hints (puzzle_version_id, language_code, hint_index, text) values (v_version, 'en', 1, 'Look closely at the statue''s right hand.');
+  insert into private.puzzle_hints (puzzle_version_id, language_code, hint_index, text) values (v_version, 'en', 2, 'The device resembles a compass but was used for surveying land.');
   update app.puzzle_versions set state = 'published' where id = v_version;
   update app.puzzles set current_version_id = v_version where id = v_puzzle;
   insert into app.puzzles (fact_id) values (v_fact) returning id into v_puzzle;
@@ -428,10 +474,18 @@ begin
   insert into private.puzzle_hints (puzzle_version_id, language_code, hint_index, text) values (v_version, 'de', 1, 'Stell dich direkt vor das Denkmal und folge seinem Blick.');
   insert into private.puzzle_hints (puzzle_version_id, language_code, hint_index, text) values (v_version, 'de', 2, 'Die Statue zeigt in Richtung eines Gebäudes, das mit Gauß'' Arbeit als Astronom verbunden war.');
   insert into private.puzzle_hints (puzzle_version_id, language_code, hint_index, text) values (v_version, 'de', 3, 'Nutze eine Kompass-App auf deinem Handy, um die Blickrichtung zu bestimmen.');
+  insert into app.puzzle_texts (puzzle_version_id, language_code, question) values (v_version, 'en', 'Which direction is the statue facing?
+
+→ look');
+  insert into private.puzzle_solutions (puzzle_version_id, language_code, explanation, accepted_texts) values (v_version, 'en', 'The statue faces north, towards the old observatory, where Gauss was director for more than 40 years. The way from here to the observatory was his daily walk to work.', array['North']::text[]);
+  insert into private.puzzle_hints (puzzle_version_id, language_code, hint_index, text) values (v_version, 'en', 1, 'Stand right in front of the monument and follow his gaze.');
+  insert into private.puzzle_hints (puzzle_version_id, language_code, hint_index, text) values (v_version, 'en', 2, 'The statue faces a building connected with Gauss''s work as an astronomer.');
+  insert into private.puzzle_hints (puzzle_version_id, language_code, hint_index, text) values (v_version, 'en', 3, 'Use a compass app on your phone to find the direction.');
   update app.puzzle_versions set state = 'published' where id = v_version;
   update app.puzzles set current_version_id = v_version where id = v_puzzle;
 end
 $seed$;
+-- GOE_067
 do $seed$
 declare v_fact bigint; v_puzzle uuid; v_version uuid;
 begin
@@ -453,6 +507,11 @@ begin
 → ablesen');
   insert into private.puzzle_solutions (puzzle_version_id, language_code, explanation, accepted_texts) values (v_version, 'de', 'Auf der Tafel steht sein vollständiger Name ''Percy Ernst Schramm''. Der erste Vorname lautet Percy, ein ungewöhnlicher Name für einen deutschen Historiker.', array['Percy']::text[]);
   insert into private.puzzle_hints (puzzle_version_id, language_code, hint_index, text) values (v_version, 'de', 1, 'Die Gedenktafel ist an der Hauswand angebracht. Lies den ersten Namen in der oberen Zeile.');
+  insert into app.puzzle_texts (puzzle_version_id, language_code, question) values (v_version, 'en', 'Which first name comes before ''Ernst'' on the plaque?
+
+→ read');
+  insert into private.puzzle_solutions (puzzle_version_id, language_code, explanation, accepted_texts) values (v_version, 'en', 'The plaque gives his full name, ''Percy Ernst Schramm''. Percy is an unusual first name for a German historian.', array['Percy']::text[]);
+  insert into private.puzzle_hints (puzzle_version_id, language_code, hint_index, text) values (v_version, 'en', 1, 'The plaque is mounted on the wall of the house. Read the first name in the top line.');
   update app.puzzle_versions set state = 'published' where id = v_version;
   update app.puzzles set current_version_id = v_version where id = v_puzzle;
   insert into app.puzzles (fact_id) values (v_fact) returning id into v_puzzle;
@@ -463,6 +522,12 @@ begin
   insert into private.puzzle_solutions (puzzle_version_id, language_code, explanation, accepted_texts) values (v_version, 'de', 'Schramm war Mediävist, also Experte für mittelalterliche Geschichte. Diese Spezialisierung macht seine spätere Rolle als Hitlers Protokollant noch widersprüchlicher: Ein Kenner der Kaiserzeit dokumentiert die NS-Diktatur.', array['Mittelalterliche Geschichte']::text[]);
   insert into private.puzzle_hints (puzzle_version_id, language_code, hint_index, text) values (v_version, 'de', 1, 'Die Tafel nennt seine wissenschaftliche Disziplin. Es geht um eine historische Epoche.');
   insert into private.puzzle_hints (puzzle_version_id, language_code, hint_index, text) values (v_version, 'de', 2, 'Suche nach einem Hinweis auf seine Forschung vor 1933. Das Fachgebiet umfasst die Zeit zwischen Antike und Neuzeit.');
+  insert into app.puzzle_texts (puzzle_version_id, language_code, question) values (v_version, 'en', 'What was Schramm''s field as a professor before he was posted to Hitler''s headquarters?
+
+→ read');
+  insert into private.puzzle_solutions (puzzle_version_id, language_code, explanation, accepted_texts) values (v_version, 'en', 'Schramm was a medievalist. That makes his later role as Hitler''s record keeper even more contradictory: an expert on the age of emperors documented the Nazi dictatorship.', array['Medieval history']::text[]);
+  insert into private.puzzle_hints (puzzle_version_id, language_code, hint_index, text) values (v_version, 'en', 1, 'The plaque names his academic field. It concerns a period of history.');
+  insert into private.puzzle_hints (puzzle_version_id, language_code, hint_index, text) values (v_version, 'en', 2, 'Look for a reference to his research before 1933. The field covers the time between antiquity and the modern era.');
   update app.puzzle_versions set state = 'published' where id = v_version;
   update app.puzzles set current_version_id = v_version where id = v_puzzle;
   insert into app.puzzles (fact_id) values (v_fact) returning id into v_puzzle;
@@ -474,10 +539,18 @@ begin
   insert into private.puzzle_hints (puzzle_version_id, language_code, hint_index, text) values (v_version, 'de', 1, 'Die Gedenktafel nennt möglicherweise seine Lebensdaten oder die Dauer seiner Göttinger Professur.');
   insert into private.puzzle_hints (puzzle_version_id, language_code, hint_index, text) values (v_version, 'de', 2, 'Kriegsende war 1945. Wenn die Tafel sein Todesjahr oder das Ende seiner Lehrtätigkeit nennt, kannst du rechnen.');
   insert into private.puzzle_hints (puzzle_version_id, language_code, hint_index, text) values (v_version, 'de', 3, 'Schramm starb 1970, lehrte aber bis 1963. Die Differenz zu 1945 ergibt die gesuchte Zahl.');
+  insert into app.puzzle_texts (puzzle_version_id, language_code, question) values (v_version, 'en', 'For how many years after the war did Schramm go on teaching at the university?
+
+→ look');
+  insert into private.puzzle_solutions (puzzle_version_id, language_code, explanation, accepted_texts) values (v_version, 'en', 'Schramm returned to the University of Göttingen after 1945 and taught until 1963. For 18 years he continued his career without truly breaking with his Nazi past.', array['18 years', '18']::text[]);
+  insert into private.puzzle_hints (puzzle_version_id, language_code, hint_index, text) values (v_version, 'en', 1, 'The plaque may give his dates or the length of his professorship in Göttingen.');
+  insert into private.puzzle_hints (puzzle_version_id, language_code, hint_index, text) values (v_version, 'en', 2, 'The war ended in 1945. If the plaque says when he stopped teaching, you can work it out.');
+  insert into private.puzzle_hints (puzzle_version_id, language_code, hint_index, text) values (v_version, 'en', 3, 'Schramm died in 1970 but taught until 1963. The difference from 1945 is the number you need.');
   update app.puzzle_versions set state = 'published' where id = v_version;
   update app.puzzles set current_version_id = v_version where id = v_puzzle;
 end
 $seed$;
+-- GOE_071
 do $seed$
 declare v_fact bigint; v_puzzle uuid; v_version uuid;
 begin
@@ -499,6 +572,11 @@ begin
 → schauen');
   insert into private.puzzle_solutions (puzzle_version_id, language_code, explanation, accepted_texts) values (v_version, 'de', 'Die Gedenktafel an der Hauswand des Kreuzbergring 34a besteht aus Bronze, einem Material, das oft für Gedenktafeln verwendet wird, da es witterungsbeständig ist.', array['Bronze']::text[]);
   insert into private.puzzle_hints (puzzle_version_id, language_code, hint_index, text) values (v_version, 'de', 1, 'Schau dir die Farbe und Oberfläche der Tafel genau an.');
+  insert into app.puzzle_texts (puzzle_version_id, language_code, question) values (v_version, 'en', 'What is the plaque on the wall of the house made of?
+
+→ look');
+  insert into private.puzzle_solutions (puzzle_version_id, language_code, explanation, accepted_texts) values (v_version, 'en', 'The plaque at Kreuzbergring 34a is made of bronze, which is often used for plaques because it withstands the weather.', array['Bronze']::text[]);
+  insert into private.puzzle_hints (puzzle_version_id, language_code, hint_index, text) values (v_version, 'en', 1, 'Look closely at the colour and surface of the plaque.');
   update app.puzzle_versions set state = 'published' where id = v_version;
   update app.puzzles set current_version_id = v_version where id = v_puzzle;
   insert into app.puzzles (fact_id) values (v_fact) returning id into v_puzzle;
@@ -509,6 +587,12 @@ begin
   insert into private.puzzle_solutions (puzzle_version_id, language_code, explanation, accepted_texts) values (v_version, 'de', 'Die Gedenktafel wurde 1988 angebracht, mehr als vier Jahrzehnte nach Bonhoeffers Hinrichtung 1945. Diese späte Ehrung zeigt, wie lange es dauerte, bis die Stadt seinem Andenken einen öffentlichen Platz einräumte.', array['1988']::text[]);
   insert into private.puzzle_hints (puzzle_version_id, language_code, hint_index, text) values (v_version, 'de', 1, 'Die Jahreszahl steht auf der Tafel selbst.');
   insert into private.puzzle_hints (puzzle_version_id, language_code, hint_index, text) values (v_version, 'de', 2, 'Suche nach einer vierstelligen Zahl am unteren Rand der Inschrift.');
+  insert into app.puzzle_texts (puzzle_version_id, language_code, question) values (v_version, 'en', 'In which year was the plaque put up?
+
+→ read');
+  insert into private.puzzle_solutions (puzzle_version_id, language_code, explanation, accepted_texts) values (v_version, 'en', 'The plaque dates from 1988, more than four decades after Bonhoeffer was executed in 1945. It took the city that long to give him a place in public.', array['1988']::text[]);
+  insert into private.puzzle_hints (puzzle_version_id, language_code, hint_index, text) values (v_version, 'en', 1, 'The year is on the plaque itself.');
+  insert into private.puzzle_hints (puzzle_version_id, language_code, hint_index, text) values (v_version, 'en', 2, 'Look for a four-digit number at the bottom of the inscription.');
   update app.puzzle_versions set state = 'published' where id = v_version;
   update app.puzzles set current_version_id = v_version where id = v_puzzle;
   insert into app.puzzles (fact_id) values (v_fact) returning id into v_puzzle;
@@ -520,10 +604,18 @@ begin
   insert into private.puzzle_hints (puzzle_version_id, language_code, hint_index, text) values (v_version, 'de', 1, 'Der Name dieser Bewegung könnte auf der Tafel erwähnt sein.');
   insert into private.puzzle_hints (puzzle_version_id, language_code, hint_index, text) values (v_version, 'de', 2, 'Es geht um eine kirchliche Organisation, die sich zum christlichen Glauben bekannte.');
   insert into private.puzzle_hints (puzzle_version_id, language_code, hint_index, text) values (v_version, 'de', 3, 'Der Name besteht aus zwei Wörtern, das zweite ist Kirche.');
+  insert into app.puzzle_texts (puzzle_version_id, language_code, question) values (v_version, 'en', 'Which church movement did Bonhoeffer help found against Nazi control of the churches?
+
+→ read');
+  insert into private.puzzle_solutions (puzzle_version_id, language_code, explanation, accepted_texts) values (v_version, 'en', 'Bonhoeffer co-founded the Confessing Church, which resisted the Nazi takeover of the Protestant church. He paid for that resistance with his life.', array['Confessing Church']::text[]);
+  insert into private.puzzle_hints (puzzle_version_id, language_code, hint_index, text) values (v_version, 'en', 1, 'The plaque may mention the name of the movement.');
+  insert into private.puzzle_hints (puzzle_version_id, language_code, hint_index, text) values (v_version, 'en', 2, 'It was a church organisation that professed the Christian faith.');
+  insert into private.puzzle_hints (puzzle_version_id, language_code, hint_index, text) values (v_version, 'en', 3, 'The name has two words, and the second one is Church.');
   update app.puzzle_versions set state = 'published' where id = v_version;
   update app.puzzles set current_version_id = v_version where id = v_puzzle;
 end
 $seed$;
+-- GOE_073
 do $seed$
 declare v_fact bigint; v_puzzle uuid; v_version uuid;
 begin
@@ -545,6 +637,11 @@ begin
 → ablesen');
   insert into private.puzzle_solutions (puzzle_version_id, language_code, explanation, accepted_texts) values (v_version, 'de', 'Auf der Tafel ist das Element Uran genannt, dessen Atomkern Hahn 1938 erstmals spaltete und damit die Kernspaltung entdeckte.', array['Uran']::text[]);
   insert into private.puzzle_hints (puzzle_version_id, language_code, hint_index, text) values (v_version, 'de', 1, 'Schau dir die Inschrift genau an. Es geht um das Element, das gespalten wurde.');
+  insert into app.puzzle_texts (puzzle_version_id, language_code, question) values (v_version, 'en', 'Which chemical element is named on the plaque for Otto Hahn?
+
+→ read');
+  insert into private.puzzle_solutions (puzzle_version_id, language_code, explanation, accepted_texts) values (v_version, 'en', 'The plaque names uranium. Hahn split its nucleus in 1938 and so discovered nuclear fission.', array['Uranium']::text[]);
+  insert into private.puzzle_hints (puzzle_version_id, language_code, hint_index, text) values (v_version, 'en', 1, 'Read the inscription closely. It is about the element that was split.');
   update app.puzzle_versions set state = 'published' where id = v_version;
   update app.puzzles set current_version_id = v_version where id = v_puzzle;
   insert into app.puzzles (fact_id) values (v_fact) returning id into v_puzzle;
@@ -555,6 +652,12 @@ begin
   insert into private.puzzle_solutions (puzzle_version_id, language_code, explanation, accepted_texts) values (v_version, 'de', 'Die Kernspaltung des Urans gelang Hahn 1938 in Berlin, nicht in Göttingen. Erst nach dem Krieg kam er als Präsident der Max-Planck-Gesellschaft hierher.', array['Berlin']::text[]);
   insert into private.puzzle_hints (puzzle_version_id, language_code, hint_index, text) values (v_version, 'de', 1, 'Die Antwort steht auf der Gedenktafel.');
   insert into private.puzzle_hints (puzzle_version_id, language_code, hint_index, text) values (v_version, 'de', 2, 'Es ist nicht Göttingen, sondern die damalige Reichshauptstadt.');
+  insert into app.puzzle_texts (puzzle_version_id, language_code, question) values (v_version, 'en', 'In which city did Otto Hahn achieve nuclear fission in 1938?
+
+→ read');
+  insert into private.puzzle_solutions (puzzle_version_id, language_code, explanation, accepted_texts) values (v_version, 'en', 'Hahn split the uranium nucleus in Berlin in 1938, not in Göttingen. He only came here after the war, as president of the Max Planck Society.', array['Berlin']::text[]);
+  insert into private.puzzle_hints (puzzle_version_id, language_code, hint_index, text) values (v_version, 'en', 1, 'The answer is on the plaque.');
+  insert into private.puzzle_hints (puzzle_version_id, language_code, hint_index, text) values (v_version, 'en', 2, 'It is not Göttingen but the capital of the Reich at that time.');
   update app.puzzle_versions set state = 'published' where id = v_version;
   update app.puzzles set current_version_id = v_version where id = v_puzzle;
   insert into app.puzzles (fact_id) values (v_fact) returning id into v_puzzle;
@@ -566,10 +669,18 @@ begin
   insert into private.puzzle_hints (puzzle_version_id, language_code, hint_index, text) values (v_version, 'de', 1, 'Die Zahl könnte auf der Gedenktafel stehen.');
   insert into private.puzzle_hints (puzzle_version_id, language_code, hint_index, text) values (v_version, 'de', 2, 'Es waren mehr als zehn, aber weniger als zwanzig Wissenschaftler.');
   insert into private.puzzle_hints (puzzle_version_id, language_code, hint_index, text) values (v_version, 'de', 3, 'Die genaue Anzahl der Unterzeichner war eine gerade Zahl zwischen 15 und 20.');
+  insert into app.puzzle_texts (puzzle_version_id, language_code, question) values (v_version, 'en', 'How many scientists signed the Göttingen Declaration against nuclear weapons in 1957?
+
+→ read');
+  insert into private.puzzle_solutions (puzzle_version_id, language_code, explanation, accepted_texts) values (v_version, 'en', '18 German nuclear scientists, several Nobel laureates among them, signed the Göttingen Declaration in 1957. They opposed plans to arm the Bundeswehr with nuclear weapons.', array['18']::text[]);
+  insert into private.puzzle_hints (puzzle_version_id, language_code, hint_index, text) values (v_version, 'en', 1, 'The number may be on the plaque.');
+  insert into private.puzzle_hints (puzzle_version_id, language_code, hint_index, text) values (v_version, 'en', 2, 'There were more than ten scientists but fewer than twenty.');
+  insert into private.puzzle_hints (puzzle_version_id, language_code, hint_index, text) values (v_version, 'en', 3, 'The number of signatories was even and lay between 15 and 20.');
   update app.puzzle_versions set state = 'published' where id = v_version;
   update app.puzzles set current_version_id = v_version where id = v_puzzle;
 end
 $seed$;
+-- GOE_075
 do $seed$
 declare v_fact bigint; v_puzzle uuid; v_version uuid;
 begin
@@ -591,6 +702,11 @@ begin
 → schauen');
   insert into private.puzzle_solutions (puzzle_version_id, language_code, explanation, accepted_texts) values (v_version, 'de', 'Zwei präparierte Walrosse, die sowohl ihre arktische Expedition als auch den Bombenbrand von 1945 überdauert haben.', array['Walrosse']::text[]);
   insert into private.puzzle_hints (puzzle_version_id, language_code, hint_index, text) values (v_version, 'de', 1, 'Schau dich nach den größten Exponaten um. Sie haben charakteristische Stoßzähne.');
+  insert into app.puzzle_texts (puzzle_version_id, language_code, question) values (v_version, 'en', 'Which large sea mammals have a prominent place in the museum?
+
+→ look');
+  insert into private.puzzle_solutions (puzzle_version_id, language_code, explanation, accepted_texts) values (v_version, 'en', 'Two mounted walruses that survived both their Arctic expedition and the fire after the bombing in 1945.', array['Walruses', 'Walrus']::text[]);
+  insert into private.puzzle_hints (puzzle_version_id, language_code, hint_index, text) values (v_version, 'en', 1, 'Look around for the largest exhibits. They have distinctive tusks.');
   update app.puzzle_versions set state = 'published' where id = v_version;
   update app.puzzles set current_version_id = v_version where id = v_puzzle;
   insert into app.puzzles (fact_id) values (v_fact) returning id into v_puzzle;
@@ -601,6 +717,12 @@ begin
   insert into private.puzzle_solutions (puzzle_version_id, language_code, explanation, accepted_texts) values (v_version, 'de', 'Die schwarzen Brandspuren auf der Haut wurden als historisches Zeugnis der Zerstörung von 1945 bewusst belassen.', array['Brandspuren']::text[]);
   insert into private.puzzle_hints (puzzle_version_id, language_code, hint_index, text) values (v_version, 'de', 1, 'Betrachte die Haut der Walrosse genau. Sie ist nicht einheitlich gefärbt.');
   insert into private.puzzle_hints (puzzle_version_id, language_code, hint_index, text) values (v_version, 'de', 2, 'Die dunklen Stellen erzählen von einem dramatischen Ereignis im Jahr 1945.');
+  insert into app.puzzle_texts (puzzle_version_id, language_code, question) values (v_version, 'en', 'What was deliberately left on the walruses after the fire?
+
+→ look');
+  insert into private.puzzle_solutions (puzzle_version_id, language_code, explanation, accepted_texts) values (v_version, 'en', 'The black burn marks on the skin were kept on purpose, as evidence of the destruction in 1945.', array['Burn marks', 'Scorch marks']::text[]);
+  insert into private.puzzle_hints (puzzle_version_id, language_code, hint_index, text) values (v_version, 'en', 1, 'Look closely at the skin of the walruses. The colour is not even.');
+  insert into private.puzzle_hints (puzzle_version_id, language_code, hint_index, text) values (v_version, 'en', 2, 'The dark patches go back to a dramatic event in 1945.');
   update app.puzzle_versions set state = 'published' where id = v_version;
   update app.puzzles set current_version_id = v_version where id = v_puzzle;
   insert into app.puzzles (fact_id) values (v_fact) returning id into v_puzzle;
@@ -612,10 +734,18 @@ begin
   insert into private.puzzle_hints (puzzle_version_id, language_code, hint_index, text) values (v_version, 'de', 1, 'Suche nach einer Beschreibungstafel bei den Walrossen.');
   insert into private.puzzle_hints (puzzle_version_id, language_code, hint_index, text) values (v_version, 'de', 2, 'Das Jahr liegt im späten 19. Jahrhundert, in der Hochzeit der Polarexpeditionen.');
   insert into private.puzzle_hints (puzzle_version_id, language_code, hint_index, text) values (v_version, 'de', 3, 'Die Jahreszahl ist auf der Infotafel zum Exponat vermerkt.');
+  insert into app.puzzle_texts (puzzle_version_id, language_code, question) values (v_version, 'en', 'In which year did the walruses die for the first time?
+
+→ read');
+  insert into private.puzzle_solutions (puzzle_version_id, language_code, explanation, accepted_texts) values (v_version, 'en', 'The walruses died in 1891 on the way back from an Arctic expedition and were brought to Göttingen.', array['1891']::text[]);
+  insert into private.puzzle_hints (puzzle_version_id, language_code, hint_index, text) values (v_version, 'en', 1, 'Look for a description near the walruses.');
+  insert into private.puzzle_hints (puzzle_version_id, language_code, hint_index, text) values (v_version, 'en', 2, 'The year falls in the late 19th century, at the height of polar exploration.');
+  insert into private.puzzle_hints (puzzle_version_id, language_code, hint_index, text) values (v_version, 'en', 3, 'The year is given on the information board next to the exhibit.');
   update app.puzzle_versions set state = 'published' where id = v_version;
   update app.puzzles set current_version_id = v_version where id = v_puzzle;
 end
 $seed$;
+-- GOE_078
 do $seed$
 declare v_fact bigint; v_puzzle uuid; v_version uuid;
 begin
@@ -637,6 +767,11 @@ begin
 → ablesen');
   insert into private.puzzle_solutions (puzzle_version_id, language_code, explanation, accepted_texts) values (v_version, 'de', 'Henle war Professor der Anatomie an der Universität Göttingen. Auf dem Gedenkstein steht sein voller Titel als Würdigung seiner jahrzehntelangen Lehrarbeit.', array['Professor']::text[]);
   insert into private.puzzle_hints (puzzle_version_id, language_code, hint_index, text) values (v_version, 'de', 1, 'Schau direkt unter seinem Namen auf der Tafel.');
+  insert into app.puzzle_texts (puzzle_version_id, language_code, question) values (v_version, 'en', 'Read the inscription on the memorial stone. Which academic title did Henle hold?
+
+→ read');
+  insert into private.puzzle_solutions (puzzle_version_id, language_code, explanation, accepted_texts) values (v_version, 'en', 'Henle was professor of anatomy at the University of Göttingen. The stone gives his full title in recognition of decades of teaching.', array['Professor']::text[]);
+  insert into private.puzzle_hints (puzzle_version_id, language_code, hint_index, text) values (v_version, 'en', 1, 'Look directly below his name on the stone.');
   update app.puzzle_versions set state = 'published' where id = v_version;
   update app.puzzles set current_version_id = v_version where id = v_puzzle;
   insert into app.puzzles (fact_id) values (v_fact) returning id into v_puzzle;
@@ -647,6 +782,12 @@ begin
   insert into private.puzzle_solutions (puzzle_version_id, language_code, explanation, accepted_texts) values (v_version, 'de', 'Die Henle-Schleife ist ein haarnadelförmiger Teil des Nephrons in der Niere. Henle beschrieb diese Struktur 1862 so präzise, dass sie nach ihm benannt wurde. Sie ist entscheidend für die Konzentration des Urins.', array['Henle-Schleife']::text[]);
   insert into private.puzzle_hints (puzzle_version_id, language_code, hint_index, text) values (v_version, 'de', 1, 'Es ist eine Struktur in der Niere.');
   insert into private.puzzle_hints (puzzle_version_id, language_code, hint_index, text) values (v_version, 'de', 2, 'Der Name kombiniert seinen Nachnamen mit einer gebogenen Form.');
+  insert into app.puzzle_texts (puzzle_version_id, language_code, question) values (v_version, 'en', 'Which tiny structure in the human body still carries Henle''s name?
+
+→ read');
+  insert into private.puzzle_solutions (puzzle_version_id, language_code, explanation, accepted_texts) values (v_version, 'en', 'The loop of Henle is a hairpin-shaped part of the nephron in the kidney. Henle described it so precisely in 1862 that it was named after him. It is essential for concentrating urine.', array['Loop of Henle', 'Henle''s loop', 'Henle loop']::text[]);
+  insert into private.puzzle_hints (puzzle_version_id, language_code, hint_index, text) values (v_version, 'en', 1, 'It is a structure in the kidney.');
+  insert into private.puzzle_hints (puzzle_version_id, language_code, hint_index, text) values (v_version, 'en', 2, 'The term combines his surname with a curved shape.');
   update app.puzzle_versions set state = 'published' where id = v_version;
   update app.puzzles set current_version_id = v_version where id = v_puzzle;
   insert into app.puzzles (fact_id) values (v_fact) returning id into v_puzzle;
@@ -658,10 +799,18 @@ begin
   insert into private.puzzle_hints (puzzle_version_id, language_code, hint_index, text) values (v_version, 'de', 1, 'Die zweite Jahreszahl auf dem Stein gibt Auskunft.');
   insert into private.puzzle_hints (puzzle_version_id, language_code, hint_index, text) values (v_version, 'de', 2, 'Es war das vorletzte Jahrzehnt des 19. Jahrhunderts.');
   insert into private.puzzle_hints (puzzle_version_id, language_code, hint_index, text) values (v_version, 'de', 3, 'Koch bewies die Theorie 1876, Henle starb wenige Jahre danach.');
+  insert into app.puzzle_texts (puzzle_version_id, language_code, question) values (v_version, 'en', 'Read the dates on the stone. In which decade did Henle die?
+
+→ read');
+  insert into private.puzzle_solutions (puzzle_version_id, language_code, explanation, accepted_texts) values (v_version, 'en', 'Henle died in Göttingen in 1885, nine years after Robert Koch had confirmed his germ theory. He lived to see his ideas recognised.', array['1880s', 'The 1880s']::text[]);
+  insert into private.puzzle_hints (puzzle_version_id, language_code, hint_index, text) values (v_version, 'en', 1, 'The second year on the stone tells you.');
+  insert into private.puzzle_hints (puzzle_version_id, language_code, hint_index, text) values (v_version, 'en', 2, 'It was the second-to-last decade of the 19th century.');
+  insert into private.puzzle_hints (puzzle_version_id, language_code, hint_index, text) values (v_version, 'en', 3, 'Koch proved the theory in 1876, and Henle died a few years later.');
   update app.puzzle_versions set state = 'published' where id = v_version;
   update app.puzzles set current_version_id = v_version where id = v_puzzle;
 end
 $seed$;
+-- GOE_080
 do $seed$
 declare v_fact bigint; v_puzzle uuid; v_version uuid;
 begin
@@ -683,6 +832,11 @@ begin
 → ablesen');
   insert into private.puzzle_solutions (puzzle_version_id, language_code, explanation, accepted_texts) values (v_version, 'de', 'Georg Heinrich August Ewald wird auf der Tafel als einer der Göttinger Sieben genannt, die 1837 gegen die Aufhebung der Verfassung protestierten.', array['Ewald']::text[]);
   insert into private.puzzle_hints (puzzle_version_id, language_code, hint_index, text) values (v_version, 'de', 1, 'Die Tafel an der Außenwand der Paulinerkirche listet die Namen auf.');
+  insert into app.puzzle_texts (puzzle_version_id, language_code, question) values (v_version, 'en', 'Which of the Göttingen Seven is mentioned by name on the plaque?
+
+→ read');
+  insert into private.puzzle_solutions (puzzle_version_id, language_code, explanation, accepted_texts) values (v_version, 'en', 'The plaque names Georg Heinrich August Ewald as one of the Göttingen Seven, who protested in 1837 against the repeal of the constitution.', array['Ewald']::text[]);
+  insert into private.puzzle_hints (puzzle_version_id, language_code, hint_index, text) values (v_version, 'en', 1, 'The plaque on the outer wall of the Paulinerkirche lists the names.');
   update app.puzzle_versions set state = 'published' where id = v_version;
   update app.puzzles set current_version_id = v_version where id = v_puzzle;
   insert into app.puzzles (fact_id) values (v_fact) returning id into v_puzzle;
@@ -694,6 +848,13 @@ begin
   insert into private.puzzle_hints (puzzle_version_id, language_code, hint_index, text) values (v_version, 'de', 1, 'Die Antwort steht als vierstellige Zahl auf der Tafel.');
   insert into private.puzzle_hints (puzzle_version_id, language_code, hint_index, text) values (v_version, 'de', 2, 'Suche nach einer Jahreszahl im 19. Jahrhundert.');
   insert into private.puzzle_hints (puzzle_version_id, language_code, hint_index, text) values (v_version, 'de', 3, 'Die Zahl beginnt mit 18.');
+  insert into app.puzzle_texts (puzzle_version_id, language_code, question) values (v_version, 'en', 'According to the plaque, in which year did the Göttingen Seven protest against the repeal of the constitution?
+
+→ read');
+  insert into private.puzzle_solutions (puzzle_version_id, language_code, explanation, accepted_texts) values (v_version, 'en', 'The year 1837 is engraved on the plaque. That year the seven professors protested against King Ernst August and lost their posts.', array['1837']::text[]);
+  insert into private.puzzle_hints (puzzle_version_id, language_code, hint_index, text) values (v_version, 'en', 1, 'The answer is a four-digit number on the plaque.');
+  insert into private.puzzle_hints (puzzle_version_id, language_code, hint_index, text) values (v_version, 'en', 2, 'Look for a year in the 19th century.');
+  insert into private.puzzle_hints (puzzle_version_id, language_code, hint_index, text) values (v_version, 'en', 3, 'The number starts with 18.');
   update app.puzzle_versions set state = 'published' where id = v_version;
   update app.puzzles set current_version_id = v_version where id = v_puzzle;
 end

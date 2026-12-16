@@ -10,7 +10,7 @@
 
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(54);
+select plan(56);
 
 create function pg_temp.login(p_user uuid, p_anonymous boolean default false)
 returns void language sql as $$
@@ -40,16 +40,19 @@ insert into app.cosmetic_slots (id, label, public_safe, status) values ('p14_slo
 insert into app.cosmetic_items (key, slot_id, label, public_safe, status) values ('p14_item', 'p14_slot', 'Hut', true, 'active');
 insert into app.medal_definitions (key, title, public_safe, status) values ('p14_medal', 'Medaille', true, 'active');
 select private.configure_puzzle_reward_rule(10, 5, 5, 1, 'P14-Test', gen_random_uuid());
+select private.configure_puzzle_hint_prices(array[0,3]::bigint[], 1, 'P15-Test');
 
--- Ein Rätsel mit der Lösung „blau“ am ersten Fakt.
+-- Ein Rätsel mit der Lösung „blau“ am ersten Fakt, mit zwei Hinweisen.
 create function pg_temp.make_puzzle() returns uuid language plpgsql as $$
 declare v_puzzle uuid; v_version uuid;
 begin
   insert into app.puzzles (fact_id) select min(id) from app.facts where status = 'published' returning id into v_puzzle;
   insert into app.puzzle_versions (puzzle_id, revision_no, presentation_type, evaluation_type, difficulty)
   values (v_puzzle, 1, 'vor-ort', 'text', 'mittel') returning id into v_version;
-  insert into app.puzzle_texts (puzzle_version_id, language_code, question) values (v_version, 'de', 'Farbe?');
-  insert into private.puzzle_solutions (puzzle_version_id, language_code, accepted_texts) values (v_version, 'de', array['blau']);
+  insert into app.puzzle_texts (puzzle_version_id, language_code, question) values (v_version, 'de', 'Farbe?'), (v_version, 'en', 'Colour?');
+  insert into private.puzzle_solutions (puzzle_version_id, language_code, accepted_texts) values (v_version, 'de', array['blau']), (v_version, 'en', array['blue']);
+  insert into private.puzzle_hints (puzzle_version_id, language_code, hint_index, text)
+  select v_version, l, n, 'Hinweis' from unnest(array['de', 'en']) l, generate_series(1, 2) n;
   update app.puzzle_versions set state = 'published' where id = v_version;
   update app.puzzles set current_version_id = v_version where id = v_puzzle;
   return v_version;
@@ -59,7 +62,8 @@ select set_config('t.puzzle', pg_temp.make_puzzle()::text, true);
 -- Text und Quelle, wie Einreichung und Redaktion sie brauchen.
 create function pg_temp.payload(p_title text) returns jsonb language sql as $$
   select jsonb_build_object('city_id', f.city_id, 'category_id', f.category_id, 'latitude', 48.1, 'longitude', 11.5,
-    'texts', jsonb_build_array(jsonb_build_object('language_code', 'de', 'title', p_title, 'body', 'Text')),
+    'texts', jsonb_build_array(jsonb_build_object('language_code', 'de', 'title', p_title, 'body', 'Text'),
+      jsonb_build_object('language_code', 'en', 'title', p_title || ' (en)', 'body', 'Body')),
     'sources', jsonb_build_array(jsonb_build_object('position', 1, 'citation', 'Quelle')))
     from app.facts f where status = 'published' order by id limit 1
 $$;
@@ -88,6 +92,9 @@ begin
     else perform public.record_offline_collection(r.id, gen_random_uuid()); end if;
   end loop;
   perform public.submit_puzzle_answer(current_setting('t.puzzle')::uuid, 'de', 'blau', gen_random_uuid());
+  -- Ein kostenloser Hinweis und ein bezahlter.
+  perform public.buy_puzzle_hint(current_setting('t.puzzle')::uuid, 'de', 1, 0, gen_random_uuid());
+  perform public.buy_puzzle_hint(current_setting('t.puzzle')::uuid, 'de', 2, 3, gen_random_uuid());
   insert into private.wallet_entries (user_id, kind, source_key, coin_delta) values (p_user, 'purchase', 'p14-kauf', -5) returning id into v_purchase;
   insert into private.wallet_entries (user_id, kind, source_key, coin_delta, reversal_of, reason) values (p_user, 'refund', 'p14-storno', 5, v_purchase, 'Test');
 
@@ -111,11 +118,12 @@ begin
 
   -- Redaktion: ein Entwurf, ein veröffentlichter Fakt, ein Daily.
   perform pg_temp.login(p_user);
-  perform public.save_editor_fact_draft(null, 0, jsonb_set(pg_temp.payload(p_tag || ' Redaktionsentwurf'), '{texts,0,translation_status}', '"draft"')
+  perform public.save_editor_fact_draft(null, 0, jsonb_set(jsonb_set(pg_temp.payload(p_tag || ' Redaktionsentwurf'), '{texts,0,translation_status}', '"draft"'),
+      '{texts,1,translation_status}', '"draft"')
     || '{"payload_version":1}', gen_random_uuid());
   insert into app.facts (city_id, category_id, location, quality_score, origin, author_id, default_language)
   select city_id, category_id, location, 2, 'editorial', p_user, 'de' from app.facts where status = 'published' order by id limit 1 returning id into v_fact;
-  insert into app.fact_texts (fact_id, language_code, title, body, translation_status) values (v_fact, 'de', p_tag || ' Titel', 'Text', 'approved');
+  insert into app.fact_texts (fact_id, language_code, title, body, translation_status) values (v_fact, 'de', p_tag || ' Titel', 'Text', 'approved'), (v_fact, 'en', p_tag || ' Title', 'Body', 'approved');
   insert into app.fact_sources (fact_id, position, citation) values (v_fact, 1, 'Quelle');
   perform public.publish_fact(v_fact, 1, 'Fertig', gen_random_uuid());
   v_version := (public.save_daily_draft('daily-' || p_tag, 0, '{"format":"truefalse","texts":[
@@ -296,6 +304,8 @@ select throws_ok($$ select public.set_saved(1, true, gen_random_uuid()) $$, '425
 select throws_ok($$ select public.record_offline_collection(1, gen_random_uuid()) $$, '42501', null, 'alter Token: nichts nachtragen');
 select throws_ok($$ select public.collect_fact(1, 48, 11, 5, clock_timestamp(), gen_random_uuid()) $$, '42501', null, 'alter Token: nichts sammeln');
 select throws_ok($$ select public.submit_puzzle_answer(current_setting('t.puzzle')::uuid, 'de', 'blau', gen_random_uuid()) $$, '42501', null, 'alter Token: kein Rätsel');
+select throws_ok($$ select public.buy_puzzle_hint(current_setting('t.puzzle')::uuid, 'de', 1, 0, gen_random_uuid()) $$, '42501', null, 'alter Token: kein Hinweis');
+select throws_ok($$ select public.get_puzzle_hints(current_setting('t.puzzle')::uuid, 'de') $$, '42501', null, 'alter Token: auch keiner, der schon bezahlt war');
 select throws_ok($$ select public.save_submission(null, null, null, '{}', 0, gen_random_uuid()) $$, '42501', null, 'alter Token: keine Einreichung');
 select throws_ok($$ select public.set_daily_timezone('Europe/Berlin', 0, gen_random_uuid()) $$, '42501', null, 'alter Token: keine Zeitzone');
 select throws_ok($$ select public.set_rankings_visibility(true, 1, gen_random_uuid()) $$, '42501', null, 'alter Token: keine Rangliste');
@@ -326,7 +336,7 @@ begin
     begin execute format('update %s set %I = %I', t, col, col); return next t || ' update'; exception when sqlstate '55000' then null; end;
   end loop;
 end $$;
-select is((select count(*)::integer from frozen), 14, 'vierzehn Tabellen nehmen nur neue Zeilen an');
+select is((select count(*)::integer from frozen), 16, 'sechzehn Tabellen nehmen nur neue Zeilen an');
 select is_empty('select * from pg_temp.still_mutable()', 'auch postgres ändert und löscht dort nichts');
 select throws_ok($$ delete from app.facts where status = 'published' $$, '55000', null, 'veröffentlichte Fakten löscht weiter niemand');
 select throws_ok($$ update app.facts set author_id = null where author_id is not null and status = 'published' $$, '55000', null, 'und niemand sonst nimmt den Verfasser weg');

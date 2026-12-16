@@ -6,16 +6,6 @@ unten in „Beantwortet".
 
 ## An Dairen
 
-### D1 Testprojekt wieder starten?
-**Lage:** Die Produktionsdatenbank (`ulnhwlynoecztcykbqtj`) ist absichtlich
-leer, Janek generiert die Fakten später neu. Zum Testen auf dem Handy braucht
-die App aber Daten. Janek hat entschieden: Testdaten nicht in die Produktion.
-**Frage:** Kannst du das pausierte Projekt „FACT disposable database tests"
-wieder starten und Janek als Owner eintragen? Dann spielen wir dort die zwölf
-Migrationen plus einen Seed (eine Teststadt, Fakten aus dem Altbackup) ein.
-**Wenn nein:** eine Teststadt in der Produktion, die sich mit einem Befehl
-wieder entfernen lässt.
-
 ### D2 Deployt die GitHub-Integration `main` automatisch?
 **Lage:** Im Supabase-Dashboard ist ein Projekt mit `Daigon2/flutter-fact`
 verbunden. Ab jetzt kommen Datenbankänderungen als Migration per PR nach
@@ -29,9 +19,10 @@ Migrationen. Der Merge hat sie also nicht ausgespielt. Ob die Integration aus
 ist, an einem anderen Projekt hängt oder gescheitert ist, sieht man nur im
 Dashboard.
 **Damit offen:** Wer spielt die wartenden Migrationen live ein, und auf welchem
-Weg? Stand 16.12.2026 nachmittags sind es vier: `20261216090000_fact_text_hook`,
-`20261216100000_public_cities`, `20261216110000_puzzle_answers` (vorher D9) und
-`20261216120000_delete_account` (vorher D10). Ohne sie läuft die App, zeigt aber
+Weg? Stand 16.12.2026 nachmittags sind es sechs: `20261216090000_fact_text_hook`,
+`20261216100000_public_cities`, `20261216110000_puzzle_answers` (vorher D9),
+`20261216120000_delete_account` (vorher D10), `20261216130000_puzzle_hints` und
+`20261216140000_base_languages` (vorher D11). Ohne sie läuft die App, zeigt aber
 keine Hooks, statt der Stadt „Unterwegs“, und „Konto löschen“ meldet, dass das
 Konto noch besteht.
 
@@ -183,7 +174,102 @@ kommt aus dem Altbestand, `tool/import_legacy_facts.dart` übernimmt den Text so
 **Empfehlung:** so übernehmen, 1 vor dem Ausspielen prüfen, 2 und 3 vor dem
 Store-Start. Einzelheiten in `docs/rebuild/p14-konto-loeschen.md`.
 
+### D11 Hinweise und Englisch: zwei Zusätze in deinem Schema, zwei Lücken
+**Lage, so gebaut:**
+- `20261216130000_puzzle_hints.sql`: Hinweise lesen und kaufen. Der Preis kommt
+  aus einer Regel für alle Rätsel, nicht aus deinem `puzzle_hints.cost_rule_id`.
+  Veröffentlichte Hinweise sind unveränderlich, ein Preis an der Zeile ließe sich
+  nie mehr ändern. `cost_rule_id` bleibt leer und gesperrt.
+- `20261216140000_base_languages.sql`: veröffentlichen geht nur noch auf Deutsch
+  **und** Englisch (E8). `validate_fact` und `validate_puzzle` sind unverändert,
+  zwei eigene Trigger prüfen zusätzlich: freigegebener englischer Text, Stadt und
+  Kategorie mit Namen in beiden Sprachen, Rätsel und jeder Hinweis in beiden.
+- `private.delete_my_account` ist ersetzt und löscht die Käufe mit.
+
+**Frage 1:** Einverstanden, oder willst du die Sprachprüfung lieber in deinen
+beiden Funktionen haben? Dann fallen die Trigger weg.
+**Frage 2:** `save_editor_puzzle_draft` lehnt Hinweise ab (`0A000`). Gibt es dafür
+einen eigenen Editor, oder sollen wir die Funktion erweitern? Bis dahin kommen
+Hinweise nur per SQL hinein.
+**Frage 3:** Eine Einreichung nur auf Deutsch lässt sich nicht mehr freigeben. Wo
+soll die Redaktion das Englische dazuschreiben?
+**Empfehlung:** Trigger so lassen. Für 2 und 3 je eine kleine Erweiterung der
+Redaktionsfunktionen, bevor echte Inhalte kommen. Einzelheiten in
+`docs/rebuild/p15-hinweise.md` und `docs/rebuild/p16-englisch.md`.
+
 ## An Janek
+
+### J20 Woher kommen die Bilder der Stadt-Intros?
+**Lage:** Die 16 Bilder liegen bei Wikimedia und werden, wie in der PWA, bei
+jedem Nutzer direkt von dort geladen. Drei Dinge sprechen auf Dauer dagegen:
+Wikimedia drosselt (beim Prüfen kamen für sieben Städte Antworten „zu viele
+Anfragen“), das Bild zu Rom ist das Original mit 4 MB, und die IP-Adresse der
+Nutzer geht an einen Dritten, was in die Datenschutzerklärung gehört.
+**Möglichkeiten:** so lassen, die Bilder in unseren eigenen Speicher legen, oder
+sie mit der App ausliefern (funktioniert auch ohne Netz, macht sie größer).
+**Empfehlung, geändert am 16.12.2026:** die 16 Bilder verkleinert mit der App
+ausliefern, mit demselben Bildnachweis. Das braucht keinen Speicher und geht
+ohne Netz. Ein neues Stadt-Intro braucht ohnehin ein App-Update, weil auch sein
+Text in der App steckt. Janek hat nachgefragt, seine Antwort steht aus.
+**Bis dahin gebaut:** wie in der PWA, ohne Bild bleibt ein Farbverlauf stehen.
+Einzelheiten in `docs/rebuild/p42-p43-staedte.md`.
+
+### J30 Kostet ein Hinweis beim Rätsel Münzen?
+**Lage:** Wer bei einem Rätsel nicht weiterkommt, kann sich einen Hinweis zeigen
+lassen, je nach Rätsel bis zu drei nacheinander. In der PWA ist der Tipp zum
+Rätsel kostenlos, das steht sogar auf dem Knopf. Die 20 und 30 Münzen dort gelten
+für etwas anderes, nämlich für Hinweise auf den Weg zur nächsten Station. Ein
+gelöstes Rätsel bringt bald 10 Münzen (J24).
+**Möglichkeiten:**
+1. Alle Hinweise kostenlos, wie in der PWA.
+2. Der erste kostenlos, jeder weitere 3 Münzen. Auch mit allen dreien bleiben von
+   den 10 Münzen noch 4 übrig.
+3. Wie beim Weg 0, 20 und 30. Wer alle drei nimmt, zahlt fünfmal so viel, wie
+   das Rätsel einbringt.
+
+**Empfehlung:** 1 für den Start. Wer vor Ort steht und nicht weiterkommt, soll
+weiterspielen statt aufgeben, und Münzen kann man noch nirgends sonst ausgeben
+(Kiosk, J3). Gäste sehen keine Hinweise, sie können Rätsel auch nicht lösen.
+**Bis dahin gebaut:** 1. Umstellen ist ein SQL-Befehl ohne App-Update. Wer einen
+Hinweis schon offen hat, zahlt nie nach. Einzelheiten in
+`docs/rebuild/p15-hinweise.md`.
+
+### J31 Wer übersetzt die alten Geschichten und Rätsel?
+**Lage:** Seit du Englisch zur Grundsprache gemacht hast, erscheint nur noch, was
+es auf Deutsch und Englisch gibt. Vom alten Bestand erfüllen das 17 von 710
+Geschichten und kein einziges der 828 Rätsel. Verloren ist nichts, aber
+veröffentlichen lässt sich der Rest erst mit Übersetzung. Aus München ist keine
+Geschichte dabei.
+**Möglichkeiten:**
+1. Alte Inhalte liegen lassen. Die neu erzeugten Fakten kommen gleich in beiden
+   Sprachen, mit Rätseln und Hinweisen.
+2. Die besten alten Geschichten maschinell übersetzen und gegenlesen, zuerst
+   München.
+3. Alles übersetzen.
+
+**Empfehlung:** 1, weil du die Fakten ohnehin neu erzeugst. Wichtig ist dann nur,
+dass die Erzeugung von Anfang an beide Sprachen liefert.
+**Bis dahin gebaut:** für die Testdaten habe ich 28 Göttinger Rätsel selbst
+übersetzt. Bevor sie in der Teststadt (P45) landen, sollte jemand sie lesen.
+
+## Beantwortet
+
+- 16.12.2026, Janek, J1 bis J29 ohne J20: „alles andere passt“, also überall die
+  Empfehlung. Der Wortlaut steht unten unter „Nach Empfehlung entschieden“. Was
+  dadurch noch zu bauen ist: P41, P44 und P47 in `docs/rebuild/queue.md`.
+- 16.12.2026, Janek, D1 hat sich erledigt: „Testdaten in der Produktion sind
+  schon in Ordnung.“ Es braucht kein eigenes Testprojekt. Eine löschbare
+  Teststadt kommt in die Live-Datenbank (P45). Die Nummer bleibt frei.
+- 16.12.2026, J17 hat sich erledigt (Abmelden ohne Netz): Funde, die der Server
+  noch nicht bestätigt hat, bleiben am Gerät unter dem Konto liegen und gehen
+  beim nächsten Anmelden hoch. Kein neuer Text nötig. Die Nummer bleibt frei.
+- 15.12.2026, Janek: Runde 1 und 2 nach Empfehlung, siehe
+  `docs/rebuild/queue.md`, Abschnitt „Entscheidungen".
+
+## Nach Empfehlung entschieden (16.12.2026)
+
+J1 bis J29 ohne J20. Es gilt jeweils die Empfehlung, „bis dahin gebaut“ ist
+überholt, wo es davon abweicht.
 
 ### J1 Sehen Gäste im Münzflug „+50 🪙“?
 **Lage:** Seit P08c bucht nur ein angemeldetes Konto Münzen auf dem Server
@@ -416,19 +502,6 @@ leeres Blatt („FACT gibt es in 0 Städten“). Dafür gibt es keinen Text.
 
 Ändern heißt: zwei Zeilen je Satz in `app_strings_supplement.dart`.
 
-### J20 Woher kommen die Bilder der Stadt-Intros?
-**Lage:** Die 16 Bilder liegen bei Wikimedia und werden, wie in der PWA, bei
-jedem Nutzer direkt von dort geladen. Drei Dinge sprechen auf Dauer dagegen:
-Wikimedia drosselt (beim Prüfen kamen für sieben Städte Antworten „zu viele
-Anfragen“), das Bild zu Rom ist das Original mit 4 MB, und die IP-Adresse der
-Nutzer geht an einen Dritten, was in die Datenschutzerklärung gehört.
-**Möglichkeiten:** so lassen, die Bilder in unseren eigenen Speicher legen, oder
-sie mit der App ausliefern (funktioniert auch ohne Netz, macht sie größer).
-**Empfehlung:** vor dem Start in den eigenen Speicher, verkleinert, mit
-demselben Bildnachweis. Den Speicherplatz richtet Dairen ein.
-**Bis dahin gebaut:** wie in der PWA, ohne Bild bleibt ein Farbverlauf stehen.
-Einzelheiten in `docs/rebuild/p42-p43-staedte.md`.
-
 ### J21 Heimatstadt bei der Registrierung: FACT-Stadt oder Wohnort?
 **Lage:** Die PWA fragt in einem freien Textfeld, wo jemand wohnt („z. B.
 Hamburg“), auch in Städten ohne FACT. Unsere Datenbank speichert nur eine Stadt
@@ -569,11 +642,3 @@ der Rangliste damit auftreten.
 
 **Empfehlung, so gebaut:** 1. Der neue Besitzer fängt bei null an, und von uns
 bleibt nichts übrig.
-
-## Beantwortet
-
-- 16.12.2026, J17 hat sich erledigt (Abmelden ohne Netz): Funde, die der Server
-  noch nicht bestätigt hat, bleiben am Gerät unter dem Konto liegen und gehen
-  beim nächsten Anmelden hoch. Kein neuer Text nötig. Die Nummer bleibt frei.
-- 15.12.2026, Janek: Runde 1 und 2 nach Empfehlung, siehe
-  `docs/rebuild/queue.md`, Abschnitt „Entscheidungen".
