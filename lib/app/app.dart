@@ -9,6 +9,7 @@ import 'package:fact_app/core/anchors/anchor_scope.dart';
 import 'package:fact_app/core/lifecycle/app_foreground.dart';
 import 'package:fact_app/features/collection/application/collection_sync.dart';
 import 'package:fact_app/features/discovery/presentation/discovery_anchors.dart';
+import 'package:fact_app/features/identity/presentation/notifiers/home_city_claim_provider.dart';
 import 'package:fact_app/features/settings/application/text_size_providers.dart';
 import 'package:fact_app/features/settings/domain/text_size.dart';
 import 'package:flutter/material.dart';
@@ -44,6 +45,9 @@ class FactApp extends ConsumerWidget {
     // P40: löscht die Daten eines Kontos am Gerät, sobald es nicht mehr
     // angemeldet ist.
     ref.listen<void>(accountDataWipeGuardProvider, (_, _) {});
+    // P12b: der Heimatort aus der Registrierung geht nach der Anmeldung hoch,
+    // oder beim nächsten Start, wenn das nicht klappte.
+    ref.listen<void>(homeCityClaimProvider, (_, _) {});
     final TextSize textSize = ref.watch(textSizeProvider);
 
     // P36: der Lebenszyklus des Systems als Provider, für GPS und Figur.

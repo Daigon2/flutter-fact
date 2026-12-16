@@ -366,7 +366,7 @@ void main() {
       // Absichtlich **nicht** `const`: Dart kanonisiert konstante Objekte,
       // und `expect(const X(…), const X(…))` prüft dann gar nichts, weil
       // beide Seiten dasselbe Objekt sind. Muster 7 aus „Wie Tests hier blind
-      // werden", richtiges Vorbild in `auth_city_test.dart:59`. Der
+      // werden", richtiges Vorbild in `auth_session_test.dart`. Der
       // `String.fromCharCodes`-Umweg erzwingt zwei verschiedene Instanzen mit
       // gleichem Inhalt.
       final String jahr = String.fromCharCodes('Geburtsjahr'.codeUnits);

@@ -467,13 +467,12 @@ void main() {
         email: 'jan@example.de',
         password: 'geheim',
         name: 'jan',
-        hometown: 'München',
       );
 
       expect(session.isSignedIn, isFalse);
     });
 
-    test('Name und Heimatstadt gehen als Metadaten mit', () async {
+    test('der Name geht als Metadatum mit', () async {
       final source = dataSource(
         (request) => reply(request, sessionJson('u-9')),
       );
@@ -482,14 +481,12 @@ void main() {
         email: 'jan@example.de',
         password: 'geheim',
         name: 'jan',
-        hometown: 'München',
       );
 
       expect(session.userId, 'u-9');
       final body = jsonDecode(requests.single.body) as Map<String, dynamic>;
-      final data = body['data'] as Map<String, dynamic>;
-      expect(data['name'], 'jan');
-      expect(data['hometown'], 'München');
+      // Die Stadt prüft `supabase_auth_home_city_test.dart`.
+      expect(body['data'], <String, dynamic>{'name': 'jan'});
     });
   });
 

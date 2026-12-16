@@ -62,7 +62,7 @@
 ///
 /// Nichts hier kennt München. Der Schlüssel entsteht aus dem Datensatz, und
 /// jede Stadt, die Fakten hat, bekommt einen Band. Die Palette aus
-/// `wallet_cities.g.dart` deckt fünf davon ab; alle anderen erhalten die
+/// `wallet_cities.g.dart` deckt zwölf davon ab; alle anderen erhalten die
 /// Vorgabe-Ausstattung, genau wie in der Quelle.
 library;
 
@@ -71,10 +71,9 @@ import 'package:fact_app/features/facts/domain/value_objects/fact_city.dart';
 
 /// Zweitschreibungen, die auf denselben Band gehören.
 ///
-/// Beide stehen so in `wltCityKey` (`screen-wallet.jsx:23-27`), das dort
-/// `s.includes('münchen') || s.includes('munich')` und
-/// `s.includes('rom') || s.includes('rome')` prüft. Die englischen Formen sind
-/// nicht theoretisch: die Migration
+/// Sie stehen so in `WalletCityAliases` (`wallet-colors.jsx`). Was dort nur
+/// den Umlaut umschreibt (`muenchen`, `goettingen`), erledigt schon der Slug.
+/// Die englischen Formen sind nicht theoretisch: die Migration
 /// `2026-06-07_city_backfill_and_slug_match.sql` hat `ROM`-Fakten auf `Rome`
 /// gesetzt, während der Trigger `Rom` schreibt, und beide Werte stehen heute in
 /// der Spalte. Siehe E-56.
@@ -83,7 +82,12 @@ import 'package:fact_app/features/facts/domain/value_objects/fact_city.dart';
 /// `slug('München')` ist `muenchen`.
 const Map<String, String> libraryCityKeyAliases = <String, String>{
   'munich': 'muenchen',
+  'munchen': 'muenchen',
   'rome': 'rom',
+  'roma': 'rom',
+  'nuremberg': 'nuernberg',
+  'vienna': 'wien',
+  'gottingen': 'goettingen',
 };
 
 /// Der Bandschlüssel für einen Anzeigenamen.

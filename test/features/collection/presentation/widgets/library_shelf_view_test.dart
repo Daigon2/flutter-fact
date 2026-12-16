@@ -31,10 +31,10 @@ void main() {
     palette: ownPalette
         ? (
             key: cityKey,
-            name: name ?? cityKey,
+            name: (de: name ?? cityKey, en: name ?? cityKey),
             initial: 'X',
             bandNo: 7,
-            region: '',
+            region: (de: '', en: ''),
             color: '#1E5FAD',
             colorDk: '#0D3A6B',
             colorLt: '#3B82F6',

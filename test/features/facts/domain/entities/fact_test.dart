@@ -506,7 +506,7 @@ void main() {
   group('FactId', () {
     test('gleiche Zahl heißt gleiche Kennung', () {
       // Zur Laufzeit gebaut und mit `identical` gegengeprüft, wie in
-      // `auth_city_test.dart`. Zwei gleich geschriebene `const FactId(7)` sind
+      // `auth_session_test.dart`. Zwei gleich geschriebene `const FactId(7)` sind
       // in Dart **dasselbe Objekt**; ein Gleichheitstest darauf prüfte nichts.
       // Nachgemessen: `==` auf `identical(this, other)` zu reduzieren überlebte
       // damit die Suite. Aus Supabase geparste Kennungen sind nicht

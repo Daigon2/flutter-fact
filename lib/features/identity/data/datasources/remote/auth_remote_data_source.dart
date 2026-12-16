@@ -1,5 +1,7 @@
 import 'package:fact_app/features/identity/domain/entities/auth_session.dart';
+import 'package:fact_app/features/identity/domain/entities/home_city_claim.dart';
 import 'package:fact_app/features/identity/domain/failures/auth_failure.dart';
+import 'package:fact_app/kernel/city_id.dart';
 
 /// Die Anmeldeschnittstelle des Backends, aus Sicht der Datenschicht.
 ///
@@ -38,7 +40,7 @@ abstract interface class AuthRemoteDataSource {
     required String email,
     required String password,
     required String name,
-    required String hometown,
+    CityId? homeCity,
   });
 
   /// Ein Ereignis je geöffnetem Link aus der Rücksetz-Mail, P40.
@@ -59,4 +61,8 @@ abstract interface class AuthRemoteDataSource {
   /// Setzt den bei der Registrierung gewählten Namen, falls das Profil noch
   /// keinen hat. Wirft [AuthFailure].
   Future<void> claimPendingUsername();
+
+  /// Trägt die bei der Registrierung gewählte Stadt ein. Wirft [AuthFailure],
+  /// siehe `AuthRepository.claimPendingHomeCity`.
+  Future<HomeCityClaim> claimPendingHomeCity();
 }

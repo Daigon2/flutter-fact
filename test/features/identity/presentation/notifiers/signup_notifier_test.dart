@@ -4,6 +4,7 @@ import 'package:fact_app/features/identity/domain/failures/auth_failure.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/auth_providers.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/signup_notifier.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/username_check_notifier.dart';
+import 'package:fact_app/kernel/city_id.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -36,7 +37,7 @@ void main() {
     String username = 'stadtfuchs_m',
     UsernameStatus usernameStatus = UsernameStatus.ok,
     bool termsAccepted = true,
-    String hometown = 'München',
+    CityId? homeCity,
   }) {
     return scope
         .read(signupProvider.notifier)
@@ -46,7 +47,7 @@ void main() {
           username: username,
           usernameStatus: usernameStatus,
           termsAccepted: termsAccepted,
-          hometown: hometown,
+          homeCity: homeCity,
         );
   }
 
@@ -191,7 +192,7 @@ void main() {
         email: '  jan@example.de  ',
         password: '  geheim  ',
         username: 'stadtfuchs_m',
-        hometown: 'Regensburg',
+        homeCity: const CityId('regensburg-id'),
       );
 
       expect(succeeded, isTrue);
@@ -201,7 +202,15 @@ void main() {
       // Die Quelle schickt `username || t('auth.defaultName')`; der zweite
       // Zweig ist toter Code, weil der Guard schon einen Username verlangt.
       expect(repository.lastSignUpName, 'stadtfuchs_m');
-      expect(repository.lastSignUpHometown, 'Regensburg');
+      expect(repository.lastSignUpHomeCity, const CityId('regensburg-id'));
+    });
+
+    test('ohne gewählte Stadt geht keine mit', () async {
+      openScreen();
+
+      expect(await submit(), isTrue);
+
+      expect(repository.lastSignUpHomeCity, isNull);
     });
 
     test('schreibt danach den Username in das Profil', () async {

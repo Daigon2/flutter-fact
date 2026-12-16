@@ -126,7 +126,6 @@ lib/features/challenges/application/       huntCityProvider (GPS vor Karte)
 | `MapPage.placeholderCamera` | Startinhalt: irgendwo muss die Karte vor der ersten Ortung stehen, wie `sm:2923` |
 | `wallet_cities.g.dart`, `hunt_hotspots.g.dart`, `wallet_trophies.g.dart`, `library_illustrations.dart` | redaktioneller Inhalt je Stadt, München ist eine Zeile unter mehreren |
 | `library_city_key.dart` | Schreibweisen derselben Stadt |
-| `auth_city.dart`, Vorauswahl in `signup_page.dart` | **noch eine Annahme**, siehe Abschnitt 5, gehört zu P12b |
 | Sprachdateien | Texte der PWA |
 
 ## 5. Abweichungen und offene Kanten
@@ -143,12 +142,12 @@ lib/features/challenges/application/       huntCityProvider (GPS vor Karte)
    gesucht … Erlaube den Standortzugriff“. Der Standort ist da, der Satz also
    falsch. Hier steht dann der vorhandene Text ohne Standortbitte. Ob es einen
    eigenen braucht, ist J18.
-5. **Die Namen der Jagd-Startpunkte** gibt es nur für die zehn kuratierten
+5. **Die Namen der Jagd-Startpunkte** gibt es nur für die elf kuratierten
    Städte. Eine neue Stadt zeigt ohne GPS den Leerzustand; die PWA bietet dort
    „Startpunkt automatisch wählen“ (`sc:1256-1258`). Gehört zum
    Jagd-Feinschliff nach v1.
 6. **Registrierung:** die App wählt München als Heimatstadt vor und schickt
-   das mit, wenn niemand es ändert. Die PWA wählt nichts vor. P12b baut die
-   Auswahl ohnehin auf die Städteliste um und muss die Vorauswahl entfernen.
+   das mit, wenn niemand es ändert. Die PWA wählt nichts vor. **Mit P12b behoben**,
+   siehe `p12b-heimatort.md`.
 7. **Kein Zwischenspeicher.** `offline-and-sync.md` sieht ihn für Städte vor,
    für die Fakten gibt es ihn aber auch noch nicht. Beides gehört zusammen.

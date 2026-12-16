@@ -115,7 +115,12 @@ void main() {
   test('die Zweitschreibungen sind die der Quelle und nicht mehr', () {
     expect(libraryCityKeyAliases, <String, String>{
       'munich': 'muenchen',
+      'munchen': 'muenchen',
       'rome': 'rom',
+      'roma': 'rom',
+      'nuremberg': 'nuernberg',
+      'vienna': 'wien',
+      'gottingen': 'goettingen',
     });
   });
 }

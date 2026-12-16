@@ -107,7 +107,6 @@ void main() {
           email: 'jan@example.de',
           password: 'geheim',
           name: 'jan',
-          hometown: 'München',
         ),
         timedOut,
       );

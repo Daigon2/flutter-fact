@@ -1,51 +1,35 @@
 import 'package:fact_app/app/theme/fact_colors.dart';
 import 'package:fact_app/app/theme/fact_typography.dart';
 import 'package:fact_app/core/widgets/css_gradient_geometry.dart';
-import 'package:fact_app/features/identity/presentation/state/auth_city.dart';
+import 'package:fact_app/features/city/domain/entities/city.dart';
+import 'package:fact_app/features/identity/presentation/state/home_city_choices.dart';
 import 'package:fact_app/features/identity/presentation/widgets/auth_field.dart';
 import 'package:fact_app/features/identity/presentation/widgets/splash_pressable.dart';
 import 'package:flutter/material.dart';
 
-/// Der Stadt-Picker der Registrierung,
-/// `02_Frontend/app/screen-auth.jsx:738-777`.
+/// Der Stadt-Picker der Registrierung.
 ///
 /// Suchfeld plus Liste. Die Auswahl gehört dem Aufrufer, dieses Widget hält
 /// nichts außer dem Text im Suchfeld, und den auch nur über den mitgegebenen
 /// [searchController].
 ///
-/// ## "Optional" ist eine Falschaussage der Quelle
-///
-/// Das Label sagt `signup.homeCity · signup.optional`, und die Auswahl ist
-/// **nicht** leerbar: sie startet auf `authCities.first`, jeder Tap setzt eine
-/// neue Stadt, und es gibt keinen Weg zurück auf "keine". Die Heimatstadt geht
-/// damit immer an die Registrierung, auch wenn der Nutzer den Picker nie
-/// angefasst hat. Nachgebaut wie die Quelle, weil ein leerbarer Zustand neues
-/// Verhalten wäre: der Nachbau müsste entscheiden, was dann in
-/// `raw_user_meta_data.hometown` steht, und das ist eine Datenfrage, keine
-/// Oberflächenfrage.
-///
-/// Deshalb ist [selected] auch nicht nullbar. Ein `AuthCity?` hätte einen
-/// Zustand zugelassen, den es nicht gibt.
-///
-/// ## Leeres Suchergebnis rendert eine leere Liste
-///
-/// Kein Hinweistext, keine Grafik. `onboarding.noCityFound` ("Keine Stadt
-/// gefunden") **existiert** als i18n-Schlüssel und wird in der ganzen PWA
-/// **nirgends** benutzt. Der Schlüssel bleibt hier ungenutzt, damit der
-/// Bildschirm der Quelle entspricht; wer ihn einsetzt, ändert Verhalten.
+/// Freiwillig: [selected] darf `null` sein, und ein Tipp auf die gewählte Stadt
+/// meldet sich genauso wie jeder andere, der Aufrufer nimmt sie dann zurück.
+/// Die PWA hat hier seit Oktober ein Textfeld; warum es eine Auswahl bleibt,
+/// steht in `docs/rebuild/p12b-heimatort.md`.
 class CityPicker extends StatelessWidget {
   /// [cities] ist die Liste, aus der gewählt wird, [selected] der aktuelle
   /// Eintrag.
   const CityPicker({
     required this.cities,
     required this.selected,
+    required this.languageCode,
     required this.searchController,
-    required this.onSelected,
+    required this.onTapped,
     required this.label,
     required this.optionalSuffix,
     required this.searchPlaceholder,
-    required this.activeBonusLabel,
-    required this.factsCountLabel,
+    required this.noMatchLabel,
     super.key,
   });
 
@@ -118,12 +102,6 @@ class CityPicker extends StatelessWidget {
   /// `fontSize: 10` des Ländercodes.
   static const double countryFontSize = 10;
 
-  /// `fontSize: 9` der Unterzeile.
-  static const double detailFontSize = 9;
-
-  /// `marginTop: 2` über der Unterzeile.
-  static const double detailTopSpacing = 2;
-
   /// Die Lupe, in der Quelle als Zeichen hingeschrieben.
   static const String magnifierGlyph = '🔍';
 
@@ -156,19 +134,19 @@ class CityPicker extends StatelessWidget {
       );
 
   /// Die angebotenen Städte.
-  ///
-  /// Als Parameter und nicht als Konstante gelesen, damit die Liste ohne
-  /// Änderung an diesem Widget umziehen kann, siehe `auth_city.dart`.
-  final List<AuthCity> cities;
+  final List<City> cities;
 
-  /// Die gewählte Stadt. Nie `null`, siehe Klassendoku.
-  final AuthCity selected;
+  /// Die gewählte Stadt, oder `null`.
+  final City? selected;
+
+  /// In welcher Sprache die Städte heißen.
+  final String languageCode;
 
   /// Der Text im Suchfeld. Gehört dem Aufrufer.
   final TextEditingController searchController;
 
   /// Wird mit der angetippten Stadt aufgerufen.
-  final ValueChanged<AuthCity> onSelected;
+  final ValueChanged<City> onTapped;
 
   /// `signup.homeCity`.
   final String label;
@@ -179,12 +157,8 @@ class CityPicker extends StatelessWidget {
   /// `signup.citySearchPlaceholder`.
   final String searchPlaceholder;
 
-  /// `signup.cityActiveBonus`.
-  final String activeBonusLabel;
-
-  /// `signup.cityFactsCount`, mit `{n}` bereits ersetzt. Die Ersetzung gehört
-  /// zum Aufrufer, weil nur er die Übersetzungen hat.
-  final String Function(AuthCity city) factsCountLabel;
+  /// `onboarding.noCityFound`.
+  final String noMatchLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -270,7 +244,23 @@ class CityPicker extends StatelessWidget {
   }
 
   Widget _list(FactColors colors, String query) {
-    final matches = filterAuthCities(cities, query);
+    final List<City> matches = homeCityChoices(
+      cities,
+      query: query,
+      selected: selected,
+    );
+    if (matches.isEmpty) {
+      return Padding(
+        padding: cardPadding,
+        child: Text(
+          noMatchLabel,
+          style: FactTypography.bodyText.copyWith(
+            fontSize: searchFontSize,
+            color: colors.ink3,
+          ),
+        ),
+      );
+    }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
@@ -282,10 +272,10 @@ class CityPicker extends StatelessWidget {
     );
   }
 
-  Widget _card(FactColors colors, AuthCity city) {
-    final isSelected = city.name == selected.name;
+  Widget _card(FactColors colors, City city) {
+    final isSelected = city.id == selected?.id;
     return SplashPressable(
-      onPressed: () => onSelected(city),
+      onPressed: () => onTapped(city),
       selected: isSelected,
       child: Container(
         padding: cardPadding,
@@ -304,7 +294,7 @@ class CityPicker extends StatelessWidget {
           children: <Widget>[
             _mark(colors, isSelected: isSelected),
             const SizedBox(width: cardGapInner),
-            Expanded(child: _labels(colors, city, isSelected: isSelected)),
+            Expanded(child: _label(colors, city)),
             if (isSelected) ...<Widget>[
               const SizedBox(width: cardGapInner),
               _selectionBadge(colors),
@@ -340,43 +330,27 @@ class CityPicker extends StatelessWidget {
     );
   }
 
-  Widget _labels(FactColors colors, AuthCity city, {required bool isSelected}) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: <Widget>[
-        Text.rich(
-          TextSpan(
-            children: <InlineSpan>[
-              TextSpan(text: city.name),
-              // Der Ländercode ist in der Quelle ein `<span>` **im** Stadtnamen,
-              // mit eigener Familie, Größe und Gewicht. Deshalb ein Span und
-              // keine zweite Zeile.
-              TextSpan(
-                text: ' ${city.country}',
-                style: FactTypography.mono.copyWith(
-                  fontSize: countryFontSize,
-                  color: colors.ink3,
-                ),
+  Widget _label(FactColors colors, City city) {
+    return Text.rich(
+      TextSpan(
+        children: <InlineSpan>[
+          TextSpan(text: city.nameIn(languageCode)),
+          // Der Ländercode gehört in dieselbe Zeile, nur kleiner.
+          if (city.countryCode case final String country)
+            TextSpan(
+              text: ' $country',
+              style: FactTypography.mono.copyWith(
+                fontSize: countryFontSize,
+                color: colors.ink3,
               ),
-            ],
-          ),
-          style: FactTypography.heading.copyWith(
-            fontSize: nameFontSize,
-            color: colors.ink,
-            height: 1.1,
-          ),
-        ),
-        const SizedBox(height: detailTopSpacing),
-        Text(
-          city.active ? activeBonusLabel : factsCountLabel(city),
-          style: FactTypography.mono.copyWith(
-            fontSize: detailFontSize,
-            color: isSelected ? colors.red : colors.ink3,
-            fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
-            letterSpacing: 0.1,
-          ),
-        ),
-      ],
+            ),
+        ],
+      ),
+      style: FactTypography.heading.copyWith(
+        fontSize: nameFontSize,
+        color: colors.ink,
+        height: 1.1,
+      ),
     );
   }
 

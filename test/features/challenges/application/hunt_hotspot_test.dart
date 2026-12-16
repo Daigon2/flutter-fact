@@ -14,18 +14,18 @@ import 'package:flutter_test/flutter_test.dart';
 /// Arbeitsteilung wie bei `app_strings_supplement_test.dart` und
 /// `tool/generate_i18n.dart`.
 ///
-/// Die Zahlen unten sind am 30.08.2026 an der Quelle gezählt worden, vom
-/// Generator ausgegeben: 10 Städte, 21 Hotspots, Dichtestufen `sehr hoch=1`,
-/// `hoch=12`, `mittel=8`.
+/// Die Zahlen unten sind am 16.12.2026 an der Quelle gezählt worden, vom
+/// Generator ausgegeben: 11 Städte, 22 Hotspots, Dichtestufen `sehr hoch=1`,
+/// `hoch=13`, `mittel=8`. Göttingen kam mit `2012e26` (17.10.2026) dazu.
 void main() {
   group('Die erzeugte Tabelle', () {
-    test('trägt zehn Städte und einundzwanzig Hotspots', () {
-      expect(huntHotspotRecordsByCityName, hasLength(10));
+    test('trägt elf Städte und zweiundzwanzig Hotspots', () {
+      expect(huntHotspotRecordsByCityName, hasLength(11));
       expect(
         huntHotspotRecordsByCityName.values.expand(
           (List<HuntHotspotRecord> list) => list,
         ),
-        hasLength(21),
+        hasLength(22),
       );
     });
 

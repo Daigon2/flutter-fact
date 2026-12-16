@@ -15,10 +15,10 @@ void main() {
     name: cityKey,
     palette: (
       key: cityKey,
-      name: cityKey,
+      name: (de: cityKey, en: cityKey),
       initial: 'X',
       bandNo: bandNo,
-      region: '',
+      region: (de: '', en: ''),
       color: '#000000',
       colorDk: '#000000',
       colorLt: '#000000',

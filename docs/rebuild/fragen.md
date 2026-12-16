@@ -360,6 +360,23 @@ demselben Bildnachweis. Den Speicherplatz richtet Dairen ein.
 **Bis dahin gebaut:** wie in der PWA, ohne Bild bleibt ein Farbverlauf stehen.
 Einzelheiten in `docs/rebuild/p42-p43-staedte.md`.
 
+### J21 Heimatstadt bei der Registrierung: FACT-Stadt oder Wohnort?
+**Lage:** Die PWA fragt in einem freien Textfeld, wo jemand wohnt („z. B.
+Hamburg“), auch in Städten ohne FACT. Unsere Datenbank speichert nur eine Stadt
+aus der eigenen Liste. Die App bietet deshalb die freigeschalteten Städte zur
+Auswahl an. Solange keine freigeschaltet ist, ist das Feld ausgeblendet. Wer in
+Hamburg wohnt, kann das also nicht angeben.
+**Möglichkeiten:**
+1. So lassen: man wählt seine Stadt, wenn es FACT dort gibt.
+2. Wohnort als freien Text speichern. Das zeigt, wo Leute auf FACT warten, ist
+   aber eine Angabe mehr über jede Person, gehört in die Datenschutzerklärung
+   und braucht eine Änderung an der Datenbank durch Dairen.
+3. Das Feld ganz weglassen. Heute nutzt die App den Heimatort noch nirgends.
+
+**Empfehlung, so gebaut:** 1. Es speichert nur, was wir verwenden können, und 2
+lässt sich später ergänzen.
+Einzelheiten in `docs/rebuild/p12b-heimatort.md`.
+
 ## Beantwortet
 
 - 16.12.2026, J17 hat sich erledigt (Abmelden ohne Netz): Funde, die der Server

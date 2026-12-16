@@ -79,7 +79,7 @@ void main() {
       // Absichtlich **nicht** `const`: Dart kanonisiert konstante Objekte,
       // und `expect(const X(…), const X(…))` prüft dann nichts, weil beide
       // Seiten dasselbe Objekt sind. Muster 7 aus „Wie Tests hier blind
-      // werden", Vorbild `auth_city_test.dart:59`.
+      // werden", Vorbild `auth_session_test.dart`.
       final PuzzleTypeLook left = PuzzleTypeLook(
         type: 'kompass',
         icon: '🧭',

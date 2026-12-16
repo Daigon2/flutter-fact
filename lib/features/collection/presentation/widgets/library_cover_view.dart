@@ -329,7 +329,7 @@ class LibraryCoverView extends ConsumerWidget {
         _bandLine(strings, light),
         const SizedBox(height: 3),
         Text(
-          volume.name,
+          volume.nameIn(strings.language.code),
           style: TextStyle(
             fontFamily: FactFont.display,
             fontWeight: FontWeight.w900,
@@ -418,14 +418,15 @@ class LibraryCoverView extends ConsumerWidget {
   /// nicht, siehe `LibraryVolume.bandNumber`.
   Widget _bandLine(AppStrings strings, Color light) {
     final int? number = volume.bandNumber;
+    final String region = volume.regionIn(strings.language.code);
     final String label = number == null
-        ? volume.palette.region
+        ? region
         : <String>[
             strings.text(
               'wallet.bandLabel',
               params: <String, String>{'n': '$number'},
             ),
-            if (volume.palette.region.isNotEmpty) volume.palette.region,
+            if (region.isNotEmpty) region,
           ].join(' · ');
 
     return Text(

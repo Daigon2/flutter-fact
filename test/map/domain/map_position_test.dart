@@ -216,7 +216,7 @@ void main() {
       'zwei zur Laufzeit gebaute Punkte mit gleichen Feldern sind gleich',
       () {
         // Zur Laufzeit gebaut und mit `identical` gegengeprüft, nach dem
-        // Muster aus `auth_city_test.dart:59`: zwei gleich geschriebene
+        // Muster aus `auth_session_test.dart`: zwei gleich geschriebene
         // `const`-Werte sind in Dart **dasselbe Objekt**, ein Gleichheitstest
         // darauf prüfte nichts. Diese Falle hat im Projekt schon zweimal eine
         // Mutation von `==` auf `identical` überleben lassen.

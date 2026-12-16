@@ -10,7 +10,7 @@ void main() {
       // Objekt mit sich selbst und würde auch dann grün bleiben, wenn `==` auf
       // `identical` reduziert wäre. Erst `identical` als `false` macht den
       // folgenden Vergleich aussagekräftig. Muster aus
-      // `test/features/identity/presentation/state/auth_city_test.dart:59`.
+      // `test/features/identity/domain/entities/auth_session_test.dart`.
       const left = AnchorId('tab-wallet');
       final right = AnchorId(<String>['tab', 'wallet'].join('-'));
 

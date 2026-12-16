@@ -215,7 +215,7 @@ class LibraryChaptersView extends ConsumerWidget {
                       _backPill(strings),
                       const SizedBox(height: 8),
                       Text(
-                        volume.name,
+                        volume.nameIn(strings.language.code),
                         style: TextStyle(
                           fontFamily: FactFont.display,
                           fontWeight: FontWeight.w900,

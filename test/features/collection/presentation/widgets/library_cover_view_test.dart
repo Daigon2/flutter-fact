@@ -18,10 +18,10 @@ void main() {
 
   const WalletCityRecord munich = (
     key: 'münchen',
-    name: 'München',
+    name: (de: 'München', en: 'Munich'),
     initial: 'M',
     bandNo: 1,
-    region: 'Bayern · Hauptstadt',
+    region: (de: 'Bayern · Hauptstadt', en: 'Bavaria · Capital'),
     color: '#1E5FAD',
     colorDk: '#0D3A6B',
     colorLt: '#3B82F6',
@@ -38,7 +38,7 @@ void main() {
     cityKey: cityKey,
     name: name,
     palette: palette,
-    hasOwnPalette: palette != walletCityDefault,
+    hasOwnPalette: palette.key.isNotEmpty,
     collected: collected,
     total: total,
   );
@@ -90,6 +90,17 @@ void main() {
     expect(find.text('BAND 1 · BAYERN · HAUPTSTADT'), findsOneWidget);
     expect(find.text('München'), findsOneWidget);
     expect(find.text('MEINE REISE · 2026'), findsOneWidget);
+  });
+
+  testWidgets('auf Englisch stehen Stadt und Region englisch da (E-94)', (
+    tester,
+  ) async {
+    await pumpCover(tester, volume: volumeWith(), language: AppLanguage.en);
+
+    expect(find.text('Munich'), findsOneWidget);
+    expect(find.textContaining('BAVARIA · CAPITAL'), findsOneWidget);
+    expect(find.text('München'), findsNothing);
+    expect(find.textContaining('BAYERN'), findsNothing);
   });
 
   testWidgets('das Jahr kommt von außen und nicht von der Systemuhr', (
@@ -147,10 +158,10 @@ void main() {
         name: 'Bologna',
         palette: (
           key: '',
-          name: '–',
+          name: (de: '?', en: '?'),
           initial: '?',
           bandNo: 0,
-          region: 'Emilia-Romagna',
+          region: (de: 'Emilia-Romagna', en: 'Emilia-Romagna'),
           color: '#5C4A30',
           colorDk: '#3D3020',
           colorLt: '#A08860',
@@ -180,7 +191,7 @@ void main() {
   testWidgets('der Name kommt vom Band und nicht aus der Palette', (
     tester,
   ) async {
-    // Bei einer Stadt ohne Palette hieße der Titel sonst „–", der Vorgabewert
+    // Bei einer Stadt ohne Palette hieße der Titel sonst „?“, der Vorgabewert
     // von `WalletCityDefault.name`.
     await pumpCover(
       tester,
@@ -192,7 +203,7 @@ void main() {
     );
 
     expect(find.text('Göttingen'), findsOneWidget);
-    expect(find.text('–'), findsNothing);
+    expect(find.text('?'), findsNothing);
   });
 
   testWidgets('der Zurück-Weg trägt die Überschrift der Bibliothek', (
@@ -301,7 +312,7 @@ void main() {
     await pumpCover(tester, volume: volumeWith(), language: AppLanguage.en);
 
     expect(find.text('FACT TRAVEL GUIDE'), findsOneWidget);
-    expect(find.text('VOL. 1 · BAYERN · HAUPTSTADT'), findsOneWidget);
+    expect(find.text('VOL. 1 · BAVARIA · CAPITAL'), findsOneWidget);
     expect(find.text('MY JOURNEY · 2026'), findsOneWidget);
     expect(find.text('All Chapters'), findsOneWidget);
     expect(find.text('‹ My Travel Book'), findsOneWidget);

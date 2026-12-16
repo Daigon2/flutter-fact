@@ -294,7 +294,7 @@ Stand in `lib/`, bevor es baut.
 
 ### PWA-Nachzug, nach P12
 
-- [ ] **P41 „Weg zeigen“ mit Fußweg.** Nach J7 (Routendienst über den
+- [?] **P41 „Weg zeigen“ mit Fußweg.** Nach J7 (Routendienst über den
   Server). Bis dahin reicht die Luftlinie aus P27.
 - [x] **P42 Städte-Blatt** am Stadtnamen: „FACT gibt es in N Städten“,
   Antippen fliegt hin. Braucht P11, P12. Erledigt am 16.12.2026
@@ -304,7 +304,7 @@ Stand in `lib/`, bevor es baut.
   Inhalte ins Bundle, solange `city_texts` sie nicht trägt (nach
   Empfehlung, betrifft nur die Ablage). Erledigt am 16.12.2026, Inhalt aus
   `city-intros.jsx` erzeugt; Herkunft der Bilder: J20.
-- [ ] **P44 Kiosk und Level-Belohnungen (DB und App).** Nach J3 und J4:
+- [?] **P44 Kiosk und Level-Belohnungen (DB und App).** Nach J3 und J4:
   Kauf-RPC auf `cosmetic_items`, Preise aus der PWA, Anprobieren an der
   Figur; Level-Aufstieg zahlt Münzen über eine eigene `reward_rule`.
 
@@ -321,11 +321,13 @@ Jagd-Feinschliff und Creator bei ihren Schritten nach v1.
   entfernt) steht „Unterwegs“. Die Vorauswahl München in der Registrierung
   bleibt bis P12b. Spezifikation `docs/rebuild/p11-p12-stadt.md`, Fragen D7, J18.
 
-- [ ] **P12b Heimatort auf den Server.** Nach P11 und P12: die Auswahl bei
+- [x] **P12b Heimatort auf den Server.** Nach P11 und P12: die Auswahl bei
   der Registrierung liefert eine Stadt-ID, der erste Login schreibt sie über
   `set_account_preferences`, wie den Namen in P06. Dabei die Vorauswahl
   München entfernen (`signup_page.dart`): wer nichts wählt, schickt heute
-  München mit, die PWA wählt nichts vor.
+  München mit, die PWA wählt nichts vor. Erledigt am 16.12.2026
+  (`docs/rebuild/p12b-heimatort.md`): ohne freigeschaltete Städte ist das Feld
+  ausgeblendet, ein Fehlschlag wird beim nächsten Start wiederholt. Frage J21.
 
 ### Datenbank-Lücken (auf Dairens Schema, je eine Migration mit pgTAP)
 
@@ -352,7 +354,9 @@ Jagd-Feinschliff und Creator bei ihren Schritten nach v1.
 
 ### Funde unterwegs
 
-- [ ] **F1 Windows-Sperre im Werkzeugtest.** Nach dem Neustart am
+- [x] **F1 Windows-Sperre im Werkzeugtest.** Behoben am 16.12.2026: der Test
+  überschreibt keine Datei mehr, jede Änderung landet in einem frischen
+  Verzeichnis. Nach dem Neustart am
   15.12.2026 scheitert `test/tool/generate_curated_data_test.dart` lokal
   reproduzierbar mit `errno 1224` beim Schreiben von `hunt-hotspots.js` in
   den Temp-Ordner (eine andere Anwendung hält die Datei gemappt, vermutlich
@@ -360,11 +364,13 @@ Jagd-Feinschliff und Creator bei ihren Schritten nach v1.
   dann den Test auf ein Verzeichnis unterhalb des Projekts umstellen oder
   den Temp-Ordner vom Scan ausnehmen.
 
-- [ ] **F2 Städtefarben zweisprachig (E-94).** Die PWA hat in
+- [x] **F2 Städtefarben zweisprachig (E-94).** Die PWA hat in
   `wallet-colors.jsx` seit `d6ab624` zwölf Städte mit Namen und Regionen in
   DE und EN, hier stehen fünf nur auf Deutsch. Parser und Typ in
   `collection` umstellen, danach muss `generate_curated_data --check` ohne
-  `--only` wieder grün sein.
+  `--only` wieder grün sein. Erledigt am 16.12.2026: zwölf Städte in DE und EN,
+  Regal nach Bandnummer; dabei kamen auch ein Hotspot (Göttingen) und fünf
+  geänderte Trophäentexte mit (E-95).
 
 ### Danach
 

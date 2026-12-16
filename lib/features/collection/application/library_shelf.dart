@@ -25,7 +25,7 @@ final class LibraryVolume {
   /// Der Bandschlüssel, siehe [libraryCityKeyOf].
   final String cityKey;
 
-  /// Der Name auf dem Buchrücken.
+  /// Der Grundname, deutsch. Für Anzeigen [nameIn] nehmen, wie bei `City`.
   ///
   /// ## Hier steht bewusst nicht, was die Quelle zeigt
   ///
@@ -42,10 +42,23 @@ final class LibraryVolume {
   /// unverändert. Der ist genauer als jede Rückrechnung aus dem Schlüssel und
   /// steht ohnehin am Datensatz.
   ///
-  /// Wo eine Palette existiert, gewinnt deren `name`: die Quelle schreibt
-  /// `München` und nicht `Muenchen`, und für die fünf Städte ist der Name
-  /// redaktionell gesetzt.
+  /// Wo eine Palette existiert, gewinnt deren `name`: für diese Städte ist er
+  /// redaktionell gesetzt, in beiden Sprachen.
   final String name;
+
+  /// Der Name in [languageCode] (E-94).
+  ///
+  /// Ohne eigene Palette bleibt es bei [name]: die Faktenzeile trägt nur den
+  /// deutschen Stadtnamen.
+  String nameIn(String languageCode) =>
+      hasOwnPalette ? _textIn(palette.name, languageCode) : name;
+
+  /// Die Region in [languageCode], leer bei einer Stadt ohne Palette.
+  String regionIn(String languageCode) => _textIn(palette.region, languageCode);
+
+  /// Nimmt ein Kürzel und kein `AppLanguage`, wie `City.nameIn`.
+  static String _textIn(WalletCityText text, String languageCode) =>
+      languageCode == 'en' ? text.en : text.de;
 
   /// Die Ausstattung des Bandes, [walletCityDefault] wenn die Stadt keine
   /// eigene hat.
@@ -155,7 +168,7 @@ List<LibraryVolume> libraryShelfOf({
     for (final String key in ordered)
       LibraryVolume(
         cityKey: key,
-        name: walletCityPalettes[key]?.name ?? displayNames[key]!,
+        name: walletCityPalettes[key]?.name.de ?? displayNames[key]!,
         palette: walletCityPalettes[key] ?? walletCityDefault,
         hasOwnPalette: walletCityPalettes.containsKey(key),
         collected: collectedCounts[key] ?? 0,

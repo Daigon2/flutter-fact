@@ -1,5 +1,6 @@
 import 'package:fact_app/features/identity/presentation/notifiers/auth_providers.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/username_check_notifier.dart';
+import 'package:fact_app/kernel/city_id.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Was auf dem Formular außer einem Fehler noch zu zeigen ist.
@@ -113,6 +114,12 @@ class SignupNotifier extends AsyncNotifier<SignupStatus> {
   /// Quelle: es gibt nichts, wohin man einen unbestätigten Nutzer schicken
   /// könnte.
   ///
+  /// ## [homeCity] ist freiwillig
+  ///
+  /// `null` heißt „nichts gewählt“, und dann geht auch nichts mit. Eingetragen
+  /// wird die Stadt nicht hier, sondern über `homeCityClaimProvider`, damit ein
+  /// Fehler dabei die Registrierung nicht berührt (P12b).
+  ///
   /// ## Ein fehlgeschlagenes [AuthRepository.setUsername] wird nicht geschluckt
   ///
   /// Die Quelle hängt `.catch(() => {})` daran (`screen-auth.jsx:632`). Der
@@ -139,7 +146,7 @@ class SignupNotifier extends AsyncNotifier<SignupStatus> {
     required String username,
     required UsernameStatus usernameStatus,
     required bool termsAccepted,
-    required String hometown,
+    CityId? homeCity,
   }) async {
     if (state.isLoading) {
       // Wie bei der Anmeldung: der gesperrte Knopf verhindert das schon, aber
@@ -173,7 +180,7 @@ class SignupNotifier extends AsyncNotifier<SignupStatus> {
         // Username. Deshalb steht hier kein Rückfalltext, und deshalb liest
         // dieser Notifier keine Übersetzungen.
         name: username,
-        hometown: hometown,
+        homeCity: homeCity,
       );
       if (!session.isSignedIn) {
         if (ref.mounted) {

@@ -159,8 +159,8 @@ void main() {
     );
 
     expect(find.byType(LibraryBookSpine), findsNWidgets(3));
-    // München steht in `WalletCityOrder` vorn, Rom hinten, Bologna hat keinen
-    // Eintrag und wird angehängt.
+    // Die Regalfolge der Quelle: München ist Band 1, Rom Band 2, Bologna
+    // Band 8.
     final double muenchen = tester
         .getTopLeft(find.byKey(LibraryBookSpine.spineKey('muenchen')))
         .dx;

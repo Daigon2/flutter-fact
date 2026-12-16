@@ -1,5 +1,7 @@
 import 'package:fact_app/features/identity/domain/entities/auth_session.dart';
+import 'package:fact_app/features/identity/domain/entities/home_city_claim.dart';
 import 'package:fact_app/features/identity/domain/failures/auth_failure.dart';
+import 'package:fact_app/kernel/city_id.dart';
 
 /// Zugang zur Anmeldung.
 ///
@@ -72,7 +74,7 @@ abstract interface class AuthRepository {
   /// Aufrufer muss ihn behandeln: die Registrierung zeigt dann den Hinweis
   /// `signup.confirmEmailHint`. Ein Fehlschlag kommt als [AuthFailure].
   ///
-  /// ## [name] und [hometown] sind **nicht vertrauenswürdig**
+  /// ## [name] und [homeCity] sind **nicht vertrauenswürdig**
   ///
   /// Beide landen in `auth.users.raw_user_meta_data` (`options.data` in der
   /// Quelle). Dieses Feld ist vom Client frei beschreibbar, jeder angemeldete
@@ -80,11 +82,14 @@ abstract interface class AuthRepository {
   /// Anzeige, eine Berechtigung oder eine Stadt-Zuordnung ableitet, baut auf
   /// Nutzereingaben ohne Prüfung. Verlässlich ist nur, was serverseitig
   /// geschrieben wird.
+  ///
+  /// [homeCity] ist `null`, wenn niemand etwas gewählt hat. Dann geht keine
+  /// Stadt mit. Sonst wartet sie in den Metadaten auf [claimPendingHomeCity].
   Future<AuthSession> signUpWithPassword({
     required String email,
     required String password,
     required String name,
-    required String hometown,
+    CityId? homeCity,
   });
 
   /// Ob [username] schon vergeben ist,
@@ -128,6 +133,13 @@ abstract interface class AuthRepository {
   /// Wirft [AuthFailure], etwa `23505`, wenn der Name inzwischen vergeben ist.
   /// Der Aufrufer darf das nicht als gescheiterte Anmeldung werten.
   Future<void> claimPendingUsername();
+
+  /// Trägt die bei der Registrierung gewählte Stadt als Heimatort ein (P12b).
+  ///
+  /// Ein schon gesetzter Heimatort bleibt. Wirft [AuthFailure], wenn ein
+  /// späterer Versuch sinnvoll ist; die Auswahl bleibt dann am Konto stehen.
+  /// Der Aufrufer darf das nicht als gescheiterte Anmeldung werten.
+  Future<HomeCityClaim> claimPendingHomeCity();
 
   /// Ein Ereignis, sobald der Nutzer die App über den Link aus der
   /// Rücksetz-Mail geöffnet hat (`PASSWORD_RECOVERY`, `app.jsx:569-573`).
@@ -215,7 +227,7 @@ final class _UnavailableAuthRepository implements AuthRepository {
     required String email,
     required String password,
     required String name,
-    required String hometown,
+    CityId? homeCity,
   }) async {
     throw _notConfigured;
   }
@@ -242,6 +254,11 @@ final class _UnavailableAuthRepository implements AuthRepository {
 
   @override
   Future<void> claimPendingUsername() async {
+    throw _notConfigured;
+  }
+
+  @override
+  Future<HomeCityClaim> claimPendingHomeCity() async {
     throw _notConfigured;
   }
 

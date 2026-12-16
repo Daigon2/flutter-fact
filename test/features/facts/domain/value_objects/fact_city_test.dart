@@ -131,7 +131,7 @@ void main() {
   group('Wertsemantik', () {
     test('gleicher Anzeigename heißt gleiche Stadt', () {
       // Zur Laufzeit gebaut und mit `identical` gegengeprüft, wie in
-      // `auth_city_test.dart`. Zwei gleich geschriebene
+      // `auth_session_test.dart`. Zwei gleich geschriebene
       // `const FactCity('München')` sind in Dart **dasselbe Objekt**; ein
       // Gleichheitstest darauf prüfte nichts. Nachgemessen: `==` auf
       // `identical(this, other)` zu reduzieren überlebte damit die Suite.

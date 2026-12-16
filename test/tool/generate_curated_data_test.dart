@@ -54,12 +54,13 @@ window.WalletTrophies = [
   const validCityBlock = '''
 window.WalletCities = {
   münchen: {
-    name: 'München', initial: 'M', bandNo: 1, region: 'Bayern · Hauptstadt',
+    name: { de: 'München', en: 'Munich' }, initial: 'M', bandNo: 1,
+    region: { de: 'Bayern · Hauptstadt', en: 'Bavaria · Capital' },
     color: '#1E5FAD', colorDk: '#0D3A6B', colorLt: '#3B82F6', accent: '#3B82F6',
   },
 };
 window.WalletCityDefault = {
-  name: '–', initial: '?', bandNo: 0, region: '',
+  name: { de: '?', en: '?' }, initial: '?', bandNo: 0, region: { de: '', en: '' },
   color: '#5C4A30', colorDk: '#3D3020', colorLt: '#A08860', accent: '#A08860',
 };
 window.WalletCityOrder = ['münchen'];
@@ -95,17 +96,28 @@ window.CITY_INTROS = {
 };
 ''';
 
-  void writeIntros(String content) {
-    File(
-      '${pwa.path}${Platform.pathSeparator}city-intros.jsx',
-    ).writeAsStringSync(content);
+  // Jede Änderung landet in einem frischen Verzeichnis, statt eine Datei zu
+  // überschreiben (F1). `setUp` hat sie eben erst angelegt, und ein
+  // Virenscanner hält sie dann noch eingeblendet: Windows verweigert das
+  // Überschreiben mit Fehler 1224, je nach Scanner auch das Löschen.
+  final sources = <String, String>{};
+  final sourceDirectories = <Directory>[];
+
+  void writeSource(String name, String content) {
+    sources[name] = content;
+    pwa = Directory.systemTemp.createTempSync('fact_curated_pwa');
+    sourceDirectories.add(pwa);
+    for (final entry in sources.entries) {
+      File(
+        '${pwa.path}${Platform.pathSeparator}${entry.key}',
+      ).writeAsStringSync(entry.value);
+    }
   }
 
-  void writeHotspots(String content) {
-    File(
-      '${pwa.path}${Platform.pathSeparator}hunt-hotspots.js',
-    ).writeAsStringSync(content);
-  }
+  void writeIntros(String content) => writeSource('city-intros.jsx', content);
+
+  void writeHotspots(String content) =>
+      writeSource('hunt-hotspots.js', content);
 
   // Seit Schritt 45 liest die Registrierung `wallet-colors.jsx` **zweimal**:
   // einmal für die Trophäen von `progression`, einmal für die Städte von
@@ -124,13 +136,12 @@ window.CITY_INTROS = {
     String cities = validCityBlock,
     String categories = validCategoryBlock,
   }) {
-    File(
-      '${pwa.path}${Platform.pathSeparator}wallet-colors.jsx',
-    ).writeAsStringSync('$trophies\n$cities\n$categories');
+    writeSource('wallet-colors.jsx', '$trophies\n$cities\n$categories');
   }
 
   setUp(() {
-    pwa = Directory.systemTemp.createTempSync('fact_curated_pwa');
+    sources.clear();
+    sourceDirectories.clear();
     project = Directory.systemTemp.createTempSync('fact_curated_project');
     // Standardinhalt für jede registrierte Quelle, siehe Kopf der Datei.
     writeHotspots(validSource);
@@ -139,8 +150,8 @@ window.CITY_INTROS = {
   });
 
   tearDown(() {
-    if (pwa.existsSync()) {
-      pwa.deleteSync(recursive: true);
+    for (final directory in sourceDirectories) {
+      directory.deleteSync(recursive: true);
     }
     if (project.existsSync()) {
       project.deleteSync(recursive: true);
@@ -410,9 +421,14 @@ window.WalletTrophies = [
 
       final String written = outputCities().readAsStringSync();
       expect(written, contains("key: 'münchen'"));
-      expect(written, contains("name: 'München'"));
+      expect(written, contains("name: (de: 'München', en: 'Munich')"));
       expect(written, contains('bandNo: 1'));
-      expect(written, contains("region: 'Bayern · Hauptstadt'"));
+      expect(
+        written,
+        contains(
+          "region: (de: 'Bayern · Hauptstadt', en: 'Bavaria · Capital')",
+        ),
+      );
       // Als Muster und nicht als feste Zeichenkette: `dart format` schreibt
       // eine Liste mit einem Eintrag auf eine Zeile und eine mit fünf auf
       // fünf. In der echten Quelle stehen fünf Städte, in dieser Ersatzdatei
@@ -459,25 +475,78 @@ window.WalletTrophies = [
     test('eine fehlende Bandnummer bricht ab, statt 0 zu erfinden', () {
       writeWalletColors(
         validTrophyBlock,
-        cities: '''
-window.WalletCities = {
-  münchen: {
-    name: 'München', initial: 'M', region: 'Bayern',
-    color: '#1E5FAD', colorDk: '#0D3A6B', colorLt: '#3B82F6', accent: '#3B82F6',
-  },
-};
-window.WalletCityDefault = {
-  name: '–', initial: '?', bandNo: 0, region: '',
-  color: '#5C4A30', colorDk: '#3D3020', colorLt: '#A08860', accent: '#A08860',
-};
-window.WalletCityOrder = ['münchen'];
-''',
+        cities: validCityBlock.replaceAll(' bandNo: 1,', ''),
       );
 
       final result = run(<String>[]);
       expect(result.exitCode, 1);
       expect(result.stderr, contains('"bandNo" ist keine Zahl'));
       expect(outputCities().existsSync(), isFalse);
+    });
+
+    // Jeder unvollständige Text bricht ab, mit Stadt, Feld und Sprache in der
+    // Meldung. Die PWA fällt dort still auf Deutsch zurück (`v[lang] || v.de`),
+    // und genau so läse ein englischer Nutzer wieder eine deutsche Region.
+    for (final (String what, String from, String to, String field, String lang)
+        in <(String, String, String, String, String)>[
+          ('Name ohne Englisch', ", en: 'Munich'", '', 'name', 'en'),
+          ('leerer englischer Name', "'Munich'", "' '", 'name', 'en'),
+          ('Name ohne Deutsch', "de: 'München', ", '', 'name', 'de'),
+          (
+            'Region ohne Englisch',
+            ", en: 'Bavaria · Capital'",
+            '',
+            'region',
+            'en',
+          ),
+          (
+            'leere englische Region',
+            "'Bavaria · Capital'",
+            "''",
+            'region',
+            'en',
+          ),
+        ]) {
+      test('$what bricht ab und nennt die Stelle', () {
+        expect(validCityBlock, contains(from));
+        writeWalletColors(
+          validTrophyBlock,
+          cities: validCityBlock.replaceAll(from, to),
+        );
+
+        final result = run(<String>[]);
+        expect(result.exitCode, 1);
+        expect(result.stderr, contains('"münchen"'));
+        expect(result.stderr, contains('"$field"'));
+        expect(result.stderr, contains('"$lang"'));
+        expect(outputCities().existsSync(), isFalse);
+      });
+    }
+
+    test('ein Name nur als Text ist die alte Form und bricht ab', () {
+      writeWalletColors(
+        validTrophyBlock,
+        cities: validCityBlock.replaceAll(
+          "{ de: 'München', en: 'Munich' }",
+          "'München'",
+        ),
+      );
+
+      final result = run(<String>[]);
+      expect(result.exitCode, 1);
+      expect(result.stderr, contains('"name" ist nicht zweisprachig'));
+      expect(outputCities().existsSync(), isFalse);
+    });
+
+    test('eine fehlende Farbe bricht ab', () {
+      writeWalletColors(
+        validTrophyBlock,
+        cities: validCityBlock.replaceAll("accent: '#3B82F6',", ''),
+      );
+
+      final result = run(<String>[]);
+      expect(result.exitCode, 1);
+      expect(result.stderr, contains('unvollständiger Städte-Eintrag'));
     });
 
     test('eine Stadt in der Reihenfolge ohne Palette wird gemeldet', () {
