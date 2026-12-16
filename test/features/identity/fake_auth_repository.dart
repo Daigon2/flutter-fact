@@ -221,4 +221,43 @@ class FakeAuthRepository implements AuthRepository {
       throw problem;
     }
   }
+
+  final StreamController<void> _recoveries = StreamController<void>.broadcast();
+
+  /// Meldet ein PASSWORD_RECOVERY wie nach dem Link aus der Mail.
+  void emitPasswordRecovery() => _recoveries.add(null);
+
+  @override
+  Stream<void> passwordRecoveries() => _recoveries.stream;
+
+  /// Was [updatePassword] wirft, oder `null` für Erfolg.
+  AuthFailure? updatePasswordFailure;
+
+  /// Hält [updatePassword] an, bis der Test ihn freigibt.
+  Completer<void>? updatePasswordGate;
+
+  /// Alle Passwörter, die [updatePassword] bekommen hat.
+  final List<String> updatedPasswords = <String>[];
+
+  @override
+  Future<void> updatePassword(String password) async {
+    updatedPasswords.add(password);
+    final open = updatePasswordGate;
+    if (open != null) {
+      await open.future;
+    }
+    final problem = updatePasswordFailure;
+    if (problem != null) {
+      throw problem;
+    }
+  }
+
+  /// Wie oft [signOut] gerufen wurde.
+  int signOutCount = 0;
+
+  @override
+  Future<void> signOut() async {
+    signOutCount++;
+    emit(const AuthSession.signedOut());
+  }
 }

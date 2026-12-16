@@ -1,0 +1,110 @@
+/// Abmelden löscht kontobezogene Daten am Gerät, P40.
+///
+/// Quelle: `Storage.clearUserScope` (`storage.jsx:96-110`), aufgerufen bei
+/// jedem Abmelden (`app.jsx:969-978`, `:1010-1015`) und bei jedem
+/// `SIGNED_OUT` des Servers (`app.jsx:567-568`). Zweck laut Quelle: „damit
+/// der nächste Nutzer am selben Gerät nichts vom Vorgänger sieht“.
+///
+/// Hier in der App-Komposition, weil nur sie die Schlüssel mehrerer Features
+/// kennen darf (Regel 9 und 10 der `dependency-rules.md`). Welche Schlüssel
+/// kontobezogen sind und welche dem Gerät gehören, steht mit Fundstelle in
+/// `docs/rebuild/p40-anmeldung-profil.md`, Abschnitt 2.
+library;
+
+import 'package:fact_app/core/async/detached_work.dart';
+import 'package:fact_app/core/preferences/key_value_store.dart';
+import 'package:fact_app/features/challenges/application/active_hunt_providers.dart';
+import 'package:fact_app/features/challenges/data/key_value_active_hunt_store.dart';
+import 'package:fact_app/features/collection/application/collection_sync.dart';
+import 'package:fact_app/features/facts/data/key_value_collected_facts_store.dart';
+import 'package:fact_app/features/facts/domain/value_objects/fact_id.dart';
+import 'package:fact_app/features/identity/domain/entities/auth_session.dart';
+import 'package:fact_app/features/identity/presentation/notifiers/auth_providers.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+/// Die Schlüssel, die zum Konto [userId] gehören.
+///
+/// * `fact_collected.<Konto>`: die Sammlung des Kontos (P09b). Die Wahrheit
+///   liegt auf dem Server, der Abgleich holt sie beim nächsten Anmelden.
+/// * `fact_active_challenge`: die laufende Jagd, PWA `active_challenge`.
+///
+/// **Nicht** hier, mit Absicht: die Gast-Sammlung `fact_collected` (gehört
+/// dem Gast), Sprache, Audio, Kartenausrichtung, Standort-Erklärkarte,
+/// Tutorial- und Neulingsmerkung und Schriftgröße (alle Gerät, wie
+/// `storage.jsx:97-98` und `:143`). `fact_has_launched` nimmt nur der Knopf
+/// „Abmelden“ zurück (`SignOutNotifier`), nicht ein Abmelden durch den
+/// Server, wie in der PWA.
+List<String> accountScopedKeys(String userId) => <String>[
+  KeyValueCollectedFactsStore.storageKeyFor(userId),
+  KeyValueActiveHuntStore.storageKey,
+];
+
+/// Entfernt alle [accountScopedKeys] von [userId] aus [store].
+///
+/// Funde, die nicht in [confirmed] stehen, kennt der Server vielleicht noch
+/// nicht. Sie bleiben unter dem Schlüssel des Kontos liegen und gehen beim
+/// nächsten Anmelden hoch; ein anderes Konto liest diesen Schlüssel nie. Sonst
+/// wären sie ohne Netz verloren, obwohl der Dialog das Gegenteil verspricht.
+Future<void> wipeAccountData(
+  KeyValueStore store,
+  String userId, {
+  required Set<int> confirmed,
+}) async {
+  final KeyValueCollectedFactsStore collection = KeyValueCollectedFactsStore(
+    store,
+    account: userId,
+  );
+  final List<FactId> unconfirmed = <FactId>[
+    for (final FactId id in collection.readCollectedFacts())
+      if (!confirmed.contains(id.value)) id,
+  ];
+  for (final String key in accountScopedKeys(userId)) {
+    await store.remove(key);
+  }
+  if (unconfirmed.isNotEmpty) {
+    await collection.replaceCollectedFacts(unconfirmed);
+  }
+}
+
+/// Löscht die Kontodaten eines Kontos bis auf unbestätigte Funde.
+typedef AccountDataWipe =
+    Future<void> Function(String userId, {required Set<int> confirmed});
+
+/// Der Standard tut nichts; `bootstrap()` setzt [wipeAccountData] über dem
+/// Gerätespeicher ein.
+final accountDataWipeProvider = Provider<AccountDataWipe>(
+  (ref) => (_, {required Set<int> confirmed}) async {},
+);
+
+/// Wacht über den Wechsel weg von einem Konto und löscht dann dessen Daten.
+///
+/// Ein Wechsel ist jede neue Sitzung, deren Kennung nicht mehr die alte ist:
+/// Abmelden über den Knopf, Abmelden durch den Server, oder ein anderes
+/// Konto. Die App-Wurzel hält den Provider wach (`lib/app/app.dart`).
+///
+/// Neben dem Speicher wird auch der Zustand im Speicher zurückgesetzt, der
+/// sonst stehen bliebe: die laufende Jagd (`huntRunProvider`) und die
+/// gelesene Jagd aus dem Speicher (`activeHuntProvider`). Münzen, Level und
+/// Sammlung hängen schon am Kontoschlüssel der Sitzung und lesen von selbst
+/// neu.
+final accountDataWipeGuardProvider = Provider<void>((ref) {
+  ref.listen<AuthSession>(authSessionProvider, (
+    AuthSession? previous,
+    AuthSession next,
+  ) {
+    final String? leaving = previous?.userId;
+    if (leaving == null || leaving == next.userId) {
+      return;
+    }
+    reportDetached(_wipe(ref, leaving), origin: 'app.account.wipe_on_sign_out');
+  });
+});
+
+Future<void> _wipe(Ref ref, String userId) async {
+  await ref.read(huntRunProvider.notifier).end();
+  await ref.read(accountDataWipeProvider)(
+    userId,
+    confirmed: ref.read(confirmedCollectionProvider)[userId] ?? const <int>{},
+  );
+  ref.invalidate(activeHuntProvider);
+}

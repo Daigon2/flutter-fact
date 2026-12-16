@@ -10,6 +10,7 @@ List<RouteBase> get $appRoutes => [
   $appShellRoute,
   $splashRoute,
   $loginRoute,
+  $newPasswordRoute,
   $signupRoute,
 ];
 
@@ -207,10 +208,73 @@ RouteBase get $loginRoute => GoRouteData.$route(
 );
 
 mixin $LoginRoute on GoRouteData {
-  static LoginRoute _fromState(GoRouterState state) => const LoginRoute();
+  static LoginRoute _fromState(GoRouterState state) => LoginRoute(
+    returnToOrigin:
+        _$convertMapValue(
+          'return-to-origin',
+          state.uri.queryParameters,
+          _$boolConverter,
+        ) ??
+        false,
+  );
+
+  LoginRoute get _self => this as LoginRoute;
 
   @override
-  String get location => GoRouteData.$location('/login');
+  String get location => GoRouteData.$location(
+    '/login',
+    queryParams: {
+      if (_self.returnToOrigin != false)
+        'return-to-origin': _self.returnToOrigin.toString(),
+    },
+  );
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) =>
+      context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
+}
+
+T? _$convertMapValue<T>(
+  String key,
+  Map<String, String> map,
+  T? Function(String) converter,
+) {
+  final value = map[key];
+  return value == null ? null : converter(value);
+}
+
+bool _$boolConverter(String value) {
+  switch (value) {
+    case 'true':
+      return true;
+    case 'false':
+      return false;
+    default:
+      throw UnsupportedError('Cannot convert "$value" into a bool.');
+  }
+}
+
+RouteBase get $newPasswordRoute => GoRouteData.$route(
+  path: '/new-password',
+  hasOverriddenOnExit: false,
+  factory: $NewPasswordRoute._fromState,
+);
+
+mixin $NewPasswordRoute on GoRouteData {
+  static NewPasswordRoute _fromState(GoRouterState state) =>
+      const NewPasswordRoute();
+
+  @override
+  String get location => GoRouteData.$location('/new-password');
 
   @override
   void go(BuildContext context) => context.go(location);
@@ -233,10 +297,26 @@ RouteBase get $signupRoute => GoRouteData.$route(
 );
 
 mixin $SignupRoute on GoRouteData {
-  static SignupRoute _fromState(GoRouterState state) => const SignupRoute();
+  static SignupRoute _fromState(GoRouterState state) => SignupRoute(
+    returnToOrigin:
+        _$convertMapValue(
+          'return-to-origin',
+          state.uri.queryParameters,
+          _$boolConverter,
+        ) ??
+        false,
+  );
+
+  SignupRoute get _self => this as SignupRoute;
 
   @override
-  String get location => GoRouteData.$location('/signup');
+  String get location => GoRouteData.$location(
+    '/signup',
+    queryParams: {
+      if (_self.returnToOrigin != false)
+        'return-to-origin': _self.returnToOrigin.toString(),
+    },
+  );
 
   @override
   void go(BuildContext context) => context.go(location);

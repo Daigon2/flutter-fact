@@ -16,7 +16,12 @@ import 'package:flutter_svg/flutter_svg.dart';
 /// verdoppeln.
 class AuthHeader extends StatelessWidget {
   /// Erzeugt die Kopfzeile.
-  const AuthHeader({required this.onBack, this.title, super.key});
+  const AuthHeader({
+    required this.onBack,
+    this.title,
+    this.backLabel,
+    super.key,
+  });
 
   /// `padding: '8px 20px 0'`.
   static const EdgeInsets padding = EdgeInsets.only(
@@ -39,7 +44,13 @@ class AuthHeader extends StatelessWidget {
   /// Die Quelle ruft `onNav('onboarding')`, springt also auf den
   /// Startbildschirm. Was hier passiert, entscheidet der Bildschirm: er weiß, ob
   /// er über `push` erreicht wurde.
-  final VoidCallback onBack;
+  ///
+  /// `null` zeigt keinen Knopf und lässt seinen Platz frei, wie „Neues
+  /// Passwort“ in der Quelle (`screen-auth.jsx:214-218`, P40).
+  final VoidCallback? onBack;
+
+  /// Ansagetext des Zurück-Knopfes, `auth.back` (`screen-auth.jsx:215`).
+  final String? backLabel;
 
   /// Optionaler Titel in der Mitte.
   final String? title;
@@ -52,7 +63,10 @@ class AuthHeader extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: <Widget>[
-          _backButton(colors),
+          if (onBack case final VoidCallback back)
+            _backButton(colors, back)
+          else
+            const SizedBox(width: backButtonSize),
           if (title case final String text) _title(text, colors),
           const AuthWordmarkSmall(),
         ],
@@ -60,15 +74,10 @@ class AuthHeader extends StatelessWidget {
     );
   }
 
-  Widget _backButton(FactColors colors) {
-    // Ohne Ansagetext, und das ist eine bekannte Lücke statt einer
-    // Entscheidung: der Knopf ist in der Quelle ein `<button>` mit einem SVG
-    // darin und ohne `aria-label`, für einen Screenreader also namenlos. Einen
-    // Text zu erfinden bräuchte einen i18n-Schlüssel, und dieser Schritt legt
-    // keinen neuen an. `SplashPressable` gibt ihm wenigstens die Knopf-Rolle,
-    // die `<button>` mitbringt.
+  Widget _backButton(FactColors colors, VoidCallback back) {
     return SplashPressable(
-      onPressed: onBack,
+      onPressed: back,
+      semanticLabel: backLabel,
       child: Container(
         width: backButtonSize,
         height: backButtonSize,

@@ -428,17 +428,23 @@ void main() {
       expect(find.text('Bitte zuerst E-Mail bestätigen.'), findsOneWidget);
     });
 
-    testWidgets('ein Backend-Fehler bleibt beim Sammeltext', (tester) async {
-      // Bewusste Abweichung: die PWA zeigt hier die rohe englische Meldung des
-      // Backends (`screen-auth.jsx:478`). `cross-cutting-concerns.md` verbietet
-      // das, und `AuthFailure` trägt die Meldung gar nicht mit.
+    testWidgets('ohne Server steht das auch da, ohne technische Angabe', (
+      tester,
+    ) async {
+      // P40, `auth.error.network` (`screen-auth.jsx:166-169`).
       auth.failure = const AuthBackendUnavailable(code: '503');
       await pumpLogin(tester);
       await fillCredentials(tester);
 
       await tapText(tester, 'Anmelden →');
 
-      expect(find.text('Fehler beim Anmelden.'), findsOneWidget);
+      expect(
+        find.text(
+          'Der Server ist gerade nicht erreichbar. '
+          'Bitte versuch es später noch einmal.',
+        ),
+        findsOneWidget,
+      );
       expect(find.textContaining('503'), findsNothing);
     });
 

@@ -38,6 +38,11 @@ abstract interface class FirstLaunchStore {
   ///
   /// Idempotent: ein zweiter Aufruf ist erlaubt und ändert nichts.
   Future<void> markLaunched();
+
+  /// Vergisst die Merkung, P40: beim Abmelden über den Knopf entfernt die PWA
+  /// `fact_has_launched` (`app.jsx:1013`), und der Startbildschirm kommt
+  /// wieder. Idempotent.
+  Future<void> forget();
 }
 
 /// Flüchtiger Speicher, Vorgabe für Tests.
@@ -58,5 +63,10 @@ class InMemoryFirstLaunchStore implements FirstLaunchStore {
   @override
   Future<void> markLaunched() async {
     _hasLaunched = true;
+  }
+
+  @override
+  Future<void> forget() async {
+    _hasLaunched = false;
   }
 }

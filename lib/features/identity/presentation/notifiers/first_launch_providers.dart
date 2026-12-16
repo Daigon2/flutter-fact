@@ -58,4 +58,10 @@ class FirstLaunchNotifier extends Notifier<bool> {
     state = true;
     await ref.read(firstLaunchStoreProvider).markLaunched();
   }
+
+  /// Vergisst die Merkung, siehe `FirstLaunchStore.forget`.
+  Future<void> forget() async {
+    state = false;
+    await ref.read(firstLaunchStoreProvider).forget();
+  }
 }

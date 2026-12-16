@@ -56,12 +56,12 @@ void main() {
   String branchPath(StatefulShellBranch branch) =>
       (branch.routes.single as GoRoute).path;
 
-  test('der Routenbaum besteht aus einer Shell und drei Seiten daneben', () {
-    expect($appRoutes, hasLength(4));
+  test('der Routenbaum besteht aus einer Shell und vier Seiten daneben', () {
+    expect($appRoutes, hasLength(5));
     expect($appRoutes.whereType<StatefulShellRoute>(), hasLength(1));
   });
 
-  test('Splash, Anmeldung und Registrierung liegen außerhalb der Shell', () {
+  test('Splash und Anmeldeseiten liegen außerhalb der Shell', () {
     // Innerhalb der Shell hätten sie die Tab-Leiste über sich, und ein
     // Tabwechsel wäre vom Startbildschirm aus möglich. Die PWA kennt in diesem
     // Zustand keine Leiste.
@@ -70,12 +70,18 @@ void main() {
         .map((route) => route.path)
         .toList();
 
-    expect(topLevelPaths, <String>['/splash', '/login', '/signup']);
+    const List<String> outside = <String>[
+      '/splash',
+      '/login',
+      '/new-password',
+      '/signup',
+    ];
+    expect(topLevelPaths, outside);
 
     final branchPaths = shellRoute().branches.expand(
       (branch) => branch.routes.whereType<GoRoute>().map((r) => r.path),
     );
-    for (final path in <String>['/splash', '/login', '/signup']) {
+    for (final path in outside) {
       expect(branchPaths, isNot(contains(path)), reason: path);
     }
   });
@@ -106,6 +112,7 @@ void main() {
     expect(const SplashRoute().location, '/splash');
     expect(const LoginRoute().location, '/login');
     expect(const SignupRoute().location, '/signup');
+    expect(const NewPasswordRoute().location, '/new-password');
   });
 
   testWidgets('die Karten-Route baut den Bildschirm samt Kartenfläche', (

@@ -99,7 +99,7 @@ class SignupNotifier extends AsyncNotifier<SignupStatus> {
   ///
   /// **Keine Formatprüfung der E-Mail-Adresse und keine Mindestlänge des
   /// Passworts.** Die Quelle hat keine, und die Länge kommt als Serverfehler
-  /// zurück ([AuthPasswordRejected] und `onboarding.errPassword`). Eine
+  /// zurück ([AuthPasswordRejected] und `auth.error.weakPassword`). Eine
   /// strengere Prüfung im Client würde Konten aussperren, die der Server
   /// annimmt.
   ///

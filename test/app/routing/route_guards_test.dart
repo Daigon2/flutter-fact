@@ -194,4 +194,46 @@ void main() {
       }
     }
   });
+
+  group('Passwort-Reset (P40)', () {
+    final String newPassword = const NewPasswordRoute().location;
+
+    String? redirect(
+      String location, {
+      bool hasLaunched = true,
+      bool isSignedIn = true,
+      bool isRecoveringPassword = true,
+    }) => resolveRedirect(
+      hasLaunched: hasLaunched,
+      isSignedIn: isSignedIn,
+      isRecoveringPassword: isRecoveringPassword,
+      location: location,
+    );
+
+    test('solange er läuft, führt jeder Weg auf „Neues Passwort“', () {
+      for (final String location in <String>[map, splash, login, signup]) {
+        expect(redirect(location), newPassword, reason: location);
+        expect(
+          redirect(location, hasLaunched: false),
+          newPassword,
+          reason: location,
+        );
+      }
+      // Fixpunkt, also keine Schleife.
+      expect(redirect(newPassword), isNull);
+    });
+
+    test('danach ist die Karte wieder frei', () {
+      expect(redirect(map, isRecoveringPassword: false), isNull);
+    });
+
+    test('ohne Anmeldung gibt es kein Passwort zu ändern', () {
+      expect(redirect(newPassword, isSignedIn: false), map);
+      expect(
+        redirect(newPassword, isSignedIn: false, hasLaunched: false),
+        splash,
+      );
+      expect(redirect(map, isSignedIn: false), isNull);
+    });
+  });
 }

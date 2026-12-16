@@ -67,17 +67,16 @@ void main() {
     });
 
     test('ein unbekannter Code wird AuthRequestRejected', () {
-      // Ratenbegrenzung ist der häufigste Fall davon.
       final failure = translate(
         const AuthApiException(
-          'Email rate limit exceeded',
-          statusCode: '429',
-          code: 'over_email_send_rate_limit',
+          'captcha protection: request disallowed',
+          statusCode: '400',
+          code: 'captcha_failed',
         ),
       );
 
       expect(failure, isA<AuthRequestRejected>());
-      expect(failure.code, 'over_email_send_rate_limit');
+      expect(failure.code, 'captcha_failed');
     });
 
     test('user_already_exists wird AuthEmailAlreadyRegistered', () {
@@ -142,7 +141,7 @@ void main() {
         const AuthApiException(
           'Invalid login credentials',
           statusCode: '400',
-          code: 'over_request_rate_limit',
+          code: 'captcha_failed',
         ),
       );
 

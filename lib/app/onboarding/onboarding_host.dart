@@ -155,10 +155,15 @@ class OnboardingHost extends ConsumerWidget {
               // Helfer auch eine Fehlermeldung verlangt: scheitert das Speichern,
               // ist der Zustand im Speicher richtig und auf der Platte falsch, und
               // ohne Meldung merkt das niemand bis zum nächsten Start.
-              onFinished: () => reportDetached(
-                ref.read(tourShownProvider.notifier).markSeen(),
-                origin: 'app.onboarding.tour_shown',
-              ),
+              onFinished: () {
+                // Erst die Merkung, dann das Wiederholen: andersherum stünde
+                // die Tour eines Neulings für einen Aufruf noch einmal an.
+                reportDetached(
+                  ref.read(tourShownProvider.notifier).markSeen(),
+                  origin: 'app.onboarding.tour_shown',
+                );
+                ref.read(tourReplayProvider.notifier).finish();
+              },
             ),
           ),
       ],

@@ -276,7 +276,11 @@ Stand in `lib/`, bevor es baut.
   nicht). Vorlesen in der App-Sprache, deutscher Fakt mit
   deutscher Stimme, beste Gerätestimme. Kein Schlüssel im Client.
   Schritte 25, 26.
-- [ ] **P40 Anmeldung und Profil.** Verständliche Fehler mit Timeout,
+- [x] **P40 Anmeldung und Profil** (erledigt 16.12.2026 bis auf den Link aus
+  der Passwort-Mail, Spezifikation `docs/rebuild/p40-anmeldung-profil.md`;
+  „Neues Passwort“ ist gebaut, erreichbar erst mit Link-Schema und „Vergessen?“
+  nach D5, Datenschutz antippbar nach D6). Verständliche Fehler mit
+  Timeout,
   Neues-Passwort-Bildschirm (Deep Link), Zurück führt an den Ausgangsort,
   Abmelden löscht kontobezogene Daten am Gerät; Profil mit aufklappbaren
   Bereichen, Tutorial erneut, Rechtliches, Schriftgröße Normal/Groß. Der

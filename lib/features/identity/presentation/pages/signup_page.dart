@@ -8,6 +8,7 @@ import 'package:fact_app/app/theme/fact_typography.dart';
 import 'package:fact_app/core/async/detached_work.dart';
 import 'package:fact_app/core/widgets/primary_button.dart';
 import 'package:fact_app/features/identity/presentation/formatting/auth_failure_text.dart';
+import 'package:fact_app/features/identity/presentation/navigation/return_to_origin.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/first_launch_providers.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/signup_notifier.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/username_check_notifier.dart';
@@ -61,7 +62,11 @@ import 'package:go_router/go_router.dart';
 /// siehe die Begründung in `LoginPage`.
 class SignupPage extends ConsumerStatefulWidget {
   /// Erzeugt die Registrierung.
-  const SignupPage({super.key});
+  const SignupPage({super.key, this.returnToOrigin = false});
+
+  /// Ob es nach Erfolg dorthin zurückgeht, woher der Nutzer kam, statt auf
+  /// die Karte (P40), siehe `LoginPage.returnToOrigin`.
+  final bool returnToOrigin;
 
   /// `paddingTop: 52` des Scroll-Containers.
   static const double topInset = 52;
@@ -100,6 +105,10 @@ class SignupPage extends ConsumerStatefulWidget {
 }
 
 class _SignupPageState extends ConsumerState<SignupPage> {
+  /// Marke für die Stelle der Datenschutzerklärung in `signup.consent`. Ein
+  /// Zeichen aus dem privaten Bereich, das in keinem Text vorkommt.
+  static const String _privacyMark = '\u{E000}';
+
   final TextEditingController _username = TextEditingController();
   final TextEditingController _email = TextEditingController();
   final TextEditingController _password = TextEditingController();
@@ -139,7 +148,9 @@ class _SignupPageState extends ConsumerState<SignupPage> {
   /// `pushReplacement` aus demselben Grund wie umgekehrt in `LoginPage`: der
   /// Zurück-Pfeil der Anmeldung soll auf den Startbildschirm führen, nicht auf
   /// die Registrierung.
-  void _openLogin() => const LoginRoute().pushReplacement(context);
+  void _openLogin() => LoginRoute(
+    returnToOrigin: widget.returnToOrigin,
+  ).pushReplacement(context);
 
   /// `unawaited` und nicht `reportDetached`: dieses `Future` trägt keinen
   /// Schreibvorgang und kann nicht scheitern, weil [SignupNotifier.submit]
@@ -173,6 +184,10 @@ class _SignupPageState extends ConsumerState<SignupPage> {
       return;
     }
     // Navigation gehört in die Seite, nicht in den Notifier (Regel 12).
+    if (widget.returnToOrigin && context.canPop()) {
+      await returnToOrigin(context);
+      return;
+    }
     const MapRoute().go(context);
   }
 
@@ -238,6 +253,7 @@ class _SignupPageState extends ConsumerState<SignupPage> {
                   // (`screen-auth.jsx:764`).
                   AuthHeader(
                     onBack: _close,
+                    backLabel: strings.text('auth.back'),
                     title: strings.text('signup.stepTitle'),
                   ),
                   const SignupProgressBar(),
@@ -316,9 +332,8 @@ class _SignupPageState extends ConsumerState<SignupPage> {
           if (submission.error case final Object error)
             AuthErrorBox(
               message: strings.text(
-                // Der Sammeltext der Registrierung ist ein anderer als der der
-                // Anmeldung, siehe `auth_failure_text.dart`.
-                authFailureTextKey(error, genericKey: signupGenericKey),
+                authFailureTextKey(error),
+                params: authFailureTextParams(error),
               ),
             ),
           if (submission case AsyncData<SignupStatus>(
@@ -360,11 +375,16 @@ class _SignupPageState extends ConsumerState<SignupPage> {
           // gibt es die Anzeige nicht.
           ValueListenableBuilder<TextEditingValue>(
             valueListenable: _password,
-            builder: (context, value, _) => value.text.isEmpty
-                ? const SizedBox.shrink()
-                : PasswordStrengthMeter(
-                    score: passwordStrengthScore(value.text),
-                  ),
+            builder: (context, value, _) {
+              if (value.text.isEmpty) {
+                return const SizedBox.shrink();
+              }
+              final int score = passwordStrengthScore(value.text);
+              return PasswordStrengthMeter(
+                score: score,
+                label: strings.text(PasswordStrengthMeter.labelKey(score)),
+              );
+            },
           ),
           CityPicker(
             cities: authCities,
@@ -433,27 +453,29 @@ class _SignupPageState extends ConsumerState<SignupPage> {
     );
   }
 
-  /// Die Einwilligung, `screen-auth.jsx:781-786`.
+  /// Die Einwilligung, `screen-auth.jsx:878-886`.
   ///
-  /// Vier Textbausteine, zwei davon rot und fett. Sie sind **keine Links**, siehe
-  /// die Begründung an `AuthCheckbox.labelSpans`.
+  /// Ein Satz (`signup.consent`) mit der Datenschutzerklärung an der Stelle
+  /// `{privacy}`, rot und fett. In der PWA ist sie ein Link; hier noch nicht,
+  /// weil die App keine Adresse öffnen kann (Frage D6).
   Widget _terms(AppStrings strings, FactColors colors) {
-    final prefix = strings.text('signup.agbPrefix');
-    final terms = strings.text('signup.agbTerms');
-    final and = strings.text('signup.agbAnd');
     final privacy = strings.text('signup.agbPrivacy');
+    // Der Platzhalter wird zu einer Marke, an der sich der Satz teilen lässt:
+    // `AppStrings.text` verlangt einen Wert für jeden Platzhalter.
+    final parts = strings
+        .text(
+          'signup.consent',
+          params: const <String, String>{'privacy': _privacyMark},
+        )
+        .split(_privacyMark);
     final highlight = TextStyle(color: colors.red, fontWeight: FontWeight.w700);
     return AuthCheckbox(
       checked: _termsAccepted,
-      // Der Punkt am Ende steht in der Quelle im Markup, nicht in der
-      // Übersetzung.
-      label: '$prefix $terms $and $privacy.',
+      label: parts.join(privacy),
       labelSpans: <InlineSpan>[
-        TextSpan(text: '$prefix '),
-        TextSpan(text: terms, style: highlight),
-        TextSpan(text: ' $and '),
+        TextSpan(text: parts.first),
         TextSpan(text: privacy, style: highlight),
-        const TextSpan(text: '.'),
+        TextSpan(text: parts.skip(1).join(privacy)),
       ],
       onChanged: _toggleTerms,
     );

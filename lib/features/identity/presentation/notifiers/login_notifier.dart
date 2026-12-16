@@ -104,7 +104,7 @@ class LoginNotifier extends AsyncNotifier<void> {
       // Breit gefangen, aber nichts verschluckt: der Vertrag wirft eine
       // `AuthFailure`, und alles darüber hinaus ist ein unerwarteter Fehler, der
       // als sichtbarer Fehlerzustand besser aufgehoben ist als in einer Zone.
-      // `auth_failure_text.dart` bildet ihn auf `onboarding.errGeneric` ab.
+      // `auth_failure_text.dart` bildet ihn auf `auth.error.generic` ab.
       if (ref.mounted) {
         state = AsyncError<void>(error, stackTrace);
       }

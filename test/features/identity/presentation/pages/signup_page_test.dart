@@ -286,18 +286,24 @@ void main() {
       expect(find.text('Jetzt registrieren →'), findsOneWidget);
     });
 
-    testWidgets('die Einwilligung setzt vier Bausteine und einen Punkt '
-        'zusammen', (tester) async {
+    testWidgets('die Einwilligung nennt nur noch den Datenschutz', (
+      tester,
+    ) async {
+      // `signup.consent` mit `{privacy}` (`screen-auth.jsx:878-886`).
       await pumpSignup(tester);
 
       final checkbox = tester.widget<AuthCheckbox>(find.byType(AuthCheckbox));
       expect(
         checkbox.label,
-        'Ich stimme den Nutzungsbedingungen und der Datenschutzerklärung.',
+        'Ich habe die Datenschutzerklärung gelesen und bin einverstanden.',
       );
-      // Zwei rote, fette Teile, aber **keine Links**: die Quelle hat dort keinen
-      // eigenen `onClick`, ein Tap kippt nur das Kästchen.
-      expect(checkbox.labelSpans, hasLength(5));
+      // Der mittlere Teil ist hervorgehoben, aber noch kein Link (Frage D6),
+      // und zusammen ergeben die Teile genau den Satz.
+      final List<TextSpan> spans = checkbox.labelSpans!.cast<TextSpan>();
+      expect(spans, hasLength(3));
+      expect(spans[1].text, 'Datenschutzerklärung');
+      expect(spans[1].style?.fontWeight, FontWeight.w700);
+      expect(spans.map((TextSpan s) => s.text).join(), checkbox.label);
     });
 
     testWidgets('auf Englisch stehen die englischen Texte', (tester) async {
@@ -325,16 +331,16 @@ void main() {
 
     testWidgets('die hartcodierten deutschen Texte bleiben auf Englisch '
         'deutsch', (tester) async {
-      // Die Zusicherung gegen ein versehentliches "Verbessern": Trenner,
-      // Stärke-Beschriftung und Vorschlagsliste haben in der Quelle keinen
-      // i18n-Schlüssel.
+      // Trenner und Vorschlagsliste haben in der Quelle keinen
+      // i18n-Schlüssel. Die Stärke-Beschriftung hat seit P37 einen und steht
+      // deshalb unten auf Englisch (P40).
       await pumpSignup(tester, language: AppLanguage.en);
 
       expect(find.text('ODER'), findsOneWidget);
 
       await tester.enterText(authFieldInput(1), 'abcdefgA1!');
       await tester.pump();
-      expect(find.text('STARK · +5 XP BONUS'), findsOneWidget);
+      expect(find.text('STRONG'), findsOneWidget);
 
       // Auch die Städteliste ist hartcodiert: der Eintrag heißt "Rom", nicht
       // "Rome", und der Vorschlag entsteht aus deutschen Wörtern.
@@ -560,9 +566,9 @@ void main() {
       const cases = <String, String>{
         'a': 'ZU SCHWACH',
         'abcdefgh': 'SCHWACH',
-        'abcdefgA': 'OKAY',
-        'abcdefgA1': 'GUT · +5 XP BONUS',
-        'abcdefgA1!': 'STARK · +5 XP BONUS',
+        'abcdefgA': 'GEHT SO',
+        'abcdefgA1': 'GUT',
+        'abcdefgA1!': 'STARK',
       };
       for (final entry in cases.entries) {
         await tester.enterText(authFieldInput(1), entry.key);
@@ -577,14 +583,14 @@ void main() {
       await tester.enterText(authFieldInput(1), 'abcdefgA');
       await tester.pump();
       expect(
-        tester.widget<Text>(find.text('OKAY')).style!.color,
-        FactColors.light.ink3,
+        tester.widget<Text>(find.text('GEHT SO')).style!.color,
+        FactColors.light.ink2,
       );
 
       await tester.enterText(authFieldInput(1), 'abcdefgA1');
       await tester.pump();
       expect(
-        tester.widget<Text>(find.text('GUT · +5 XP BONUS')).style!.color,
+        tester.widget<Text>(find.text('GUT')).style!.color,
         PasswordStrengthMeter.strongColor,
       );
     });
@@ -869,7 +875,10 @@ void main() {
       await submit(tester);
 
       expect(find.byType(AuthErrorBox), findsOneWidget);
-      expect(find.text('Registrierung fehlgeschlagen.'), findsOneWidget);
+      expect(
+        find.text('Das hat nicht geklappt. Bitte versuch es noch einmal.'),
+        findsOneWidget,
+      );
       expect(auth.signUpCount, 1);
       expect(auth.setUsernameCount, 1);
       // Nicht navigiert: der Vorgang ist nicht durch. Über die Erstlauf-Merkung
@@ -930,24 +939,30 @@ void main() {
       await submit(tester);
 
       expect(
-        find.text('Passwort muss mindestens 6 Zeichen haben.'),
+        find.text(
+          'Das Passwort ist zu kurz oder zu leicht zu erraten. '
+          'Nimm ein längeres.',
+        ),
         findsOneWidget,
       );
     });
 
-    testWidgets('ein Backend-Fehler nimmt den Sammeltext der Registrierung', (
+    testWidgets('ohne Server steht das auch da, wie bei der Anmeldung', (
       tester,
     ) async {
-      // Nicht den der Anmeldung: die Quelle hat für die beiden Bildschirme zwei
-      // verschiedene Sätze.
       auth.signUpFailure = const AuthBackendUnavailable(code: '503');
       await pumpSignup(tester);
 
       await fillForm(tester);
       await submit(tester);
 
-      expect(find.text('Registrierung fehlgeschlagen.'), findsOneWidget);
-      expect(find.text('Fehler beim Anmelden.'), findsNothing);
+      expect(
+        find.text(
+          'Der Server ist gerade nicht erreichbar. '
+          'Bitte versuch es später noch einmal.',
+        ),
+        findsOneWidget,
+      );
       expect(find.textContaining('503'), findsNothing);
     });
 

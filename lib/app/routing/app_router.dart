@@ -40,6 +40,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       hasLaunched: ref.read(firstLaunchProvider),
       isSignedIn: ref.read(authSessionProvider).isSignedIn,
       location: state.matchedLocation,
+      isRecoveringPassword: ref.read(passwordRecoveryProvider),
     ),
   );
   // Ohne das hält jeder Provider-Container in Tests einen Router samt
@@ -54,5 +55,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
   // Neuauswertung auslöst, hängt an `AuthSession ==` und ist dort begründet.
   ref.listen(firstLaunchProvider, (_, _) => router.refresh());
   ref.listen(authSessionProvider, (_, _) => router.refresh());
+  // P40: der dritte Zustand der Weiche, der Passwort-Reset.
+  ref.listen(passwordRecoveryProvider, (_, _) => router.refresh());
   return router;
 });

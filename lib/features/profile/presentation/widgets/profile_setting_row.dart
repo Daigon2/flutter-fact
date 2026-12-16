@@ -1,0 +1,168 @@
+import 'package:fact_app/app/theme/fact_colors.dart';
+import 'package:fact_app/app/theme/fact_typography.dart';
+import 'package:flutter/material.dart';
+
+/// Eine Zeile der Einstellungen, `rowStyle` und `rowLabel`
+/// (`screen-profil.jsx:1490-1494`), P40.
+///
+/// [trailing] rutscht unter die Beschriftung, wenn beides nebeneinander nicht
+/// passt. Bei „Groß“ auf einem schmalen Telefon ist das der Normalfall.
+class ProfileSettingRow extends StatelessWidget {
+  /// Erzeugt die Zeile.
+  const ProfileSettingRow({
+    required this.icon,
+    required this.label,
+    this.trailing,
+    this.onTap,
+    super.key,
+  });
+
+  /// Symbol links, reine Zierde.
+  final String icon;
+
+  /// Beschriftung.
+  final String label;
+
+  /// Bedienelemente rechts.
+  final Widget? trailing;
+
+  /// Macht die ganze Zeile zum Knopf, mit einem Pfeil rechts.
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final FactColors colors = context.factColors;
+    final Widget row = ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 52),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+        child: Row(
+          children: <Widget>[
+            SizedBox(
+              width: 28,
+              child: ExcludeSemantics(
+                child: Text(
+                  icon,
+                  textAlign: TextAlign.center,
+                  textScaler: TextScaler.noScaling,
+                  style: TextStyle(fontSize: 20, color: colors.ink),
+                ),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: 12,
+                runSpacing: 8,
+                children: <Widget>[
+                  Text(
+                    label,
+                    style: FactTypography.heading.copyWith(
+                      fontSize: 14,
+                      color: colors.ink,
+                    ),
+                  ),
+                  ?trailing,
+                ],
+              ),
+            ),
+            if (onTap != null)
+              Icon(Icons.chevron_right, size: 20, color: colors.ink3),
+          ],
+        ),
+      ),
+    );
+    final VoidCallback? action = onTap;
+    if (action == null) {
+      return row;
+    }
+    return Semantics(
+      button: true,
+      container: true,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: action,
+        child: row,
+      ),
+    );
+  }
+}
+
+/// Eine Auswahl nebeneinander liegender Knöpfe, `segBtn`
+/// (`screen-profil.jsx:1495-1503`).
+class ProfileChoice<T> extends StatelessWidget {
+  /// Erzeugt die Auswahl.
+  const ProfileChoice({
+    required this.options,
+    required this.selected,
+    required this.onSelected,
+    super.key,
+  });
+
+  /// Werte mit ihrer Beschriftung, in der Reihenfolge der Anzeige.
+  final Map<T, String> options;
+
+  /// Der gewählte Wert.
+  final T selected;
+
+  /// Ein Tipp auf einen Wert.
+  final ValueChanged<T> onSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    final FactColors colors = context.factColors;
+    return Wrap(
+      spacing: 6,
+      runSpacing: 6,
+      children: <Widget>[
+        for (final MapEntry<T, String> option in options.entries)
+          _button(colors, option.key, option.value),
+      ],
+    );
+  }
+
+  Widget _button(FactColors colors, T value, String label) {
+    final bool active = value == selected;
+    return Semantics(
+      button: true,
+      selected: active,
+      container: true,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () => onSelected(value),
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 44, minWidth: 44),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          decoration: BoxDecoration(
+            color: active ? colors.red : null,
+            borderRadius: const BorderRadius.all(Radius.circular(10)),
+            border: Border.fromBorderSide(
+              BorderSide(color: active ? colors.red : colors.border2),
+            ),
+            boxShadow: active
+                ? <BoxShadow>[
+                    BoxShadow(
+                      color: colors.redDark,
+                      offset: const Offset(0, 2),
+                    ),
+                  ]
+                : null,
+          ),
+          child: Center(
+            widthFactor: 1,
+            heightFactor: 1,
+            child: Text(
+              label,
+              style: FactTypography.emphasis.copyWith(
+                fontSize: 13,
+                color: active ? const Color(0xFFFFFFFF) : colors.ink2,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

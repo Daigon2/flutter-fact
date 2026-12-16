@@ -31,4 +31,7 @@ final class KeyValueFirstLaunchStore implements FirstLaunchStore {
   /// und `FirstLaunchNotifier.markLaunched` ruft ohnehin nur einmal.
   @override
   Future<void> markLaunched() => _store.writeBool(storageKey, true);
+
+  @override
+  Future<void> forget() => _store.remove(storageKey);
 }

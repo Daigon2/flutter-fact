@@ -12,6 +12,8 @@ import 'package:fact_app/app/routing/app_routes.dart';
 ///
 /// | Zustand | Ziel | Ergebnis |
 /// |---|---|---|
+/// | Passwort-Reset läuft **und** angemeldet (P40) | nicht `/new-password` | `/new-password` |
+/// | abgemeldet | `/new-password` | `/map`, beim offenen Erstlauf `/splash` |
 /// | Erstlauf offen **und** abgemeldet | nicht `/splash`, `/login`, `/signup` | `/splash` |
 /// | sonst | `/splash` | `/map` |
 /// | sonst | beliebig | `null` (durchlassen) |
@@ -59,7 +61,21 @@ String? resolveRedirect({
   required bool hasLaunched,
   required bool isSignedIn,
   required String location,
+  bool isRecoveringPassword = false,
 }) {
+  final String newPassword = const NewPasswordRoute().location;
+  // P40: nach dem Link aus der Rücksetz-Mail führt jeder Weg auf „Neues
+  // Passwort“, bis der Nutzer speichert oder „Später“ wählt. Die PWA legt den
+  // Bildschirm dafür über alles (`app.jsx:1899-1905`).
+  if (isRecoveringPassword && isSignedIn) {
+    return location == newPassword ? null : newPassword;
+  }
+  // Ohne Anmeldung gibt es kein Passwort zu ändern.
+  if (location == newPassword && !isSignedIn) {
+    return hasLaunched
+        ? const MapRoute().location
+        : const SplashRoute().location;
+  }
   if (!hasLaunched && !isSignedIn) {
     return _isFirstLaunchPath(location) ? null : const SplashRoute().location;
   }

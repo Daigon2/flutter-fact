@@ -55,6 +55,16 @@ class SupabaseAuthRepository implements AuthRepository {
   }
 
   @override
+  Stream<void> passwordRecoveries() => _remote.passwordRecoveries();
+
+  @override
+  Future<void> updatePassword(String password) =>
+      _remote.updatePassword(password);
+
+  @override
+  Future<void> signOut() => _remote.signOut();
+
+  @override
   Future<bool> checkUsernameTaken(String username) =>
       _remote.checkUsernameTaken(username);
 

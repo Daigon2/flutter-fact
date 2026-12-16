@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:fact_app/core/types/operation_id.dart';
 import 'package:fact_app/features/identity/data/datasources/remote/auth_remote_data_source.dart';
 import 'package:fact_app/features/identity/domain/entities/auth_session.dart';
@@ -33,7 +35,14 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 /// public feature entry points" kennen darf.
 class SupabaseAuthRemoteDataSource implements AuthRemoteDataSource {
   /// [_client] kommt aus `supabaseClientProvider`.
-  SupabaseAuthRemoteDataSource(this._client);
+  ///
+  /// Die Zeitlimits sind nur für Tests verstellbar; die App nimmt
+  /// [authTimeout] und [shortAuthTimeout].
+  SupabaseAuthRemoteDataSource(
+    this._client, {
+    this._timeout = authTimeout,
+    this._shortTimeout = shortAuthTimeout,
+  });
 
   /// Fehlercode für falsche Zugangsdaten.
   ///
@@ -94,6 +103,72 @@ class SupabaseAuthRemoteDataSource implements AuthRemoteDataSource {
   /// characters".
   static const String weakPasswordMessage = 'Password should';
 
+  /// Meldungsteile für ein abgelehntes Passwort ohne Code, PWA
+  /// `screen-auth.jsx:177`, klein geschrieben.
+  static const List<String> weakPasswordMessages = <String>[
+    'password should',
+    'password is too',
+  ];
+
+  /// Codes für ein abgelehntes Passwort: zu schwach, oder beim Neusetzen
+  /// dasselbe wie vorher (`same_password`, PWA `screen-auth.jsx:177`).
+  static const Set<String> passwordRejectedCodes = <String>{
+    weakPasswordCode,
+    'same_password',
+  };
+
+  /// Code für eine ungültige Adresse, `ErrorCode.emailAddressInvalid`.
+  static const String invalidEmailCode = 'email_address_invalid';
+
+  /// Sammelcode von GoTrue für Eingabefehler. Nur zusammen mit
+  /// [invalidEmailMessages] eine ungültige Adresse.
+  static const String validationFailedCode = 'validation_failed';
+
+  /// Meldungsteile für eine ungültige Adresse, PWA `screen-auth.jsx:178`.
+  static const List<String> invalidEmailMessages = <String>[
+    'invalid email',
+    'unable to validate email',
+    'invalid format',
+  ];
+
+  /// HTTP-Status der Ratenbegrenzung.
+  static const String rateLimitStatus = '429';
+
+  /// Codes der Ratenbegrenzung, PWA `screen-auth.jsx:171`, dazu die
+  /// SMS-Variante aus `ErrorCode`.
+  static const Set<String> rateLimitCodes = <String>{
+    'over_email_send_rate_limit',
+    'over_request_rate_limit',
+    'over_sms_send_rate_limit',
+  };
+
+  /// Meldungsteile der Ratenbegrenzung ohne Code, PWA `screen-auth.jsx:171`.
+  static const List<String> rateLimitMessages = <String>[
+    'rate limit',
+    'too many',
+  ];
+
+  /// Meldungsteile für „keine Verbindung“ ohne Code, PWA
+  /// `screen-auth.jsx:167-168`.
+  static const List<String> networkMessages = <String>[
+    'failed to fetch',
+    'fetch failed',
+    'network',
+    'load failed',
+  ];
+
+  /// Code einer [AuthBackendUnavailable] nach Ablauf des Zeitlimits.
+  static const String timeoutCode = 'timeout';
+
+  /// Zeitlimit für Anmelden, Registrieren und neues Passwort, 15000 ms wie
+  /// `authWithTimeout` der PWA (`screen-auth.jsx:186`). Ohne Limit hängt der
+  /// Knopf in einem Funkloch für immer auf „Lädt …“.
+  static const Duration authTimeout = Duration(seconds: 15);
+
+  /// Zeitlimit für Namensprüfung und Namen setzen, 8000 ms wie
+  /// `screen-auth.jsx:701` und `:743`.
+  static const Duration shortAuthTimeout = Duration(seconds: 8);
+
   /// Die View, aus der [setUsername] die Profilversion liest.
   ///
   /// In Dairens Schema ist `public.profiles` eine View über `app.profiles`
@@ -127,6 +202,8 @@ class SupabaseAuthRemoteDataSource implements AuthRemoteDataSource {
   static const String checkUsernameParameter = 'p_username';
 
   final SupabaseClient _client;
+  final Duration _timeout;
+  final Duration _shortTimeout;
 
   GoTrueClient get _auth => _client.auth;
 
@@ -142,27 +219,37 @@ class SupabaseAuthRemoteDataSource implements AuthRemoteDataSource {
 
   /// Bildet einen Fehlschlag des Vendors auf eine [AuthFailure] ab.
   ///
-  /// Die Reihenfolge ist die eigentliche Regel:
+  /// Seit P40 deckt die Abbildung die ganze Tabelle von `authErrorText` der
+  /// PWA (`screen-auth.jsx:161-180`). Die Reihenfolge ist die eigentliche
+  /// Regel:
   ///
-  /// 1. `AuthRetryableFetchException` und `AuthUnknownException`: es kam keine
+  /// 1. Zeitlimit ([TimeoutException], gesetzt von [authTimeout] und
+  ///    [shortAuthTimeout]): [AuthBackendUnavailable] mit Code `timeout`.
+  /// 2. `AuthRetryableFetchException` und `AuthUnknownException`: es kam keine
   ///    verwertbare Antwort. [AuthBackendUnavailable].
-  /// 2. Der maschinenlesbare `code` aus der Antwort. Ist er da, entscheidet nur
-  ///    er. Erkannt werden `invalid_credentials`, `email_not_confirmed`,
-  ///    `user_already_exists`, `email_exists` und `weak_password`.
-  /// 3. Ein unbekannter Code heißt "das Backend hat geantwortet und
+  /// 3. Status 429 oder ein Code aus [rateLimitCodes]: [AuthRateLimited],
+  ///    egal was sonst in der Antwort steht.
+  /// 4. Der maschinenlesbare `code` aus der Antwort. Ist er da, entscheidet nur
+  ///    er. Einzige Ausnahme ist `validation_failed`: GoTrue meldet damit
+  ///    mehrere Fehler, und nur die Meldung sagt, ob die Adresse gemeint ist.
+  /// 5. Ein unbekannter Code heißt "das Backend hat geantwortet und
   ///    abgelehnt", also [AuthRequestRejected], und **nicht** eine Suche in der
   ///    Meldung. Sonst bekäme ein Server, der Code und Meldung uneinheitlich
   ///    setzt, zwei verschiedene Antworten auf denselben Fehler.
-  /// 4. Erst ohne Code wird die Meldung durchsucht. Das ist die Rückfallebene
+  /// 6. Erst ohne Code wird die Meldung durchsucht, ohne Rücksicht auf
+  ///    Groß- und Kleinschreibung wie in der PWA. Das ist die Rückfallebene
   ///    für älteren oder selbst betriebenen GoTrue, der `error_code` nicht
   ///    füllt.
-  /// 5. Alles übrige: [AuthBackendUnavailable] mit dem Typnamen als Code.
+  /// 7. Alles übrige: [AuthBackendUnavailable] mit dem Typnamen als Code.
   ///
   /// Was **nicht** mitgeht: die Meldung des Backends. Sie kann Interna
   /// enthalten, und `cross-cutting-concerns.md` verlangt, dass Backend-Details
   /// den Nutzer nicht erreichen. Der Code genügt zur Diagnose.
   @visibleForTesting
   static AuthFailure translateError(Object error, StackTrace stackTrace) {
+    if (error is TimeoutException) {
+      return AuthBackendUnavailable(code: timeoutCode, stackTrace: stackTrace);
+    }
     if (error is AuthRetryableFetchException || error is AuthUnknownException) {
       final failed = error as AuthException;
       return AuthBackendUnavailable(
@@ -170,8 +257,21 @@ class SupabaseAuthRemoteDataSource implements AuthRemoteDataSource {
         stackTrace: stackTrace,
       );
     }
-    if (error is AuthException) {
-      final code = error.code;
+    if (error is! AuthException) {
+      return AuthBackendUnavailable(
+        code: error.runtimeType.toString(),
+        stackTrace: stackTrace,
+      );
+    }
+    final String? code = error.code;
+    if (error.statusCode == rateLimitStatus || rateLimitCodes.contains(code)) {
+      return AuthRateLimited(
+        code: code ?? error.statusCode,
+        stackTrace: stackTrace,
+      );
+    }
+    final String message = error.message.toLowerCase();
+    if (code != null) {
       if (code == invalidCredentialsCode) {
         return AuthInvalidCredentials(code: code, stackTrace: stackTrace);
       }
@@ -181,46 +281,44 @@ class SupabaseAuthRemoteDataSource implements AuthRemoteDataSource {
       if (alreadyRegisteredCodes.contains(code)) {
         return AuthEmailAlreadyRegistered(code: code, stackTrace: stackTrace);
       }
-      if (code == weakPasswordCode) {
+      if (passwordRejectedCodes.contains(code)) {
         return AuthPasswordRejected(code: code, stackTrace: stackTrace);
       }
-      if (code != null) {
-        return AuthRequestRejected(code: code, stackTrace: stackTrace);
+      if (code == invalidEmailCode ||
+          (code == validationFailedCode &&
+              _mentions(message, invalidEmailMessages))) {
+        return AuthInvalidEmail(code: code, stackTrace: stackTrace);
       }
-      if (error.message.contains(invalidCredentialsMessage)) {
-        return AuthInvalidCredentials(
-          code: error.statusCode,
-          stackTrace: stackTrace,
-        );
-      }
-      if (error.message.contains(emailNotConfirmedMessage)) {
-        return AuthEmailNotConfirmed(
-          code: error.statusCode,
-          stackTrace: stackTrace,
-        );
-      }
-      if (error.message.contains(alreadyRegisteredMessage)) {
-        return AuthEmailAlreadyRegistered(
-          code: error.statusCode,
-          stackTrace: stackTrace,
-        );
-      }
-      if (error.message.contains(weakPasswordMessage)) {
-        return AuthPasswordRejected(
-          code: error.statusCode,
-          stackTrace: stackTrace,
-        );
-      }
-      return AuthRequestRejected(
-        code: error.statusCode,
-        stackTrace: stackTrace,
-      );
+      return AuthRequestRejected(code: code, stackTrace: stackTrace);
     }
-    return AuthBackendUnavailable(
-      code: error.runtimeType.toString(),
-      stackTrace: stackTrace,
-    );
+    final String? status = error.statusCode;
+    if (_mentions(message, networkMessages)) {
+      return AuthBackendUnavailable(code: status, stackTrace: stackTrace);
+    }
+    if (_mentions(message, rateLimitMessages)) {
+      return AuthRateLimited(code: status, stackTrace: stackTrace);
+    }
+    if (message.contains(invalidCredentialsMessage.toLowerCase())) {
+      return AuthInvalidCredentials(code: status, stackTrace: stackTrace);
+    }
+    if (message.contains(emailNotConfirmedMessage.toLowerCase())) {
+      return AuthEmailNotConfirmed(code: status, stackTrace: stackTrace);
+    }
+    if (message.contains(alreadyRegisteredMessage.toLowerCase())) {
+      return AuthEmailAlreadyRegistered(code: status, stackTrace: stackTrace);
+    }
+    if (_mentions(message, weakPasswordMessages)) {
+      return AuthPasswordRejected(code: status, stackTrace: stackTrace);
+    }
+    if (_mentions(message, invalidEmailMessages)) {
+      return AuthInvalidEmail(code: status, stackTrace: stackTrace);
+    }
+    return AuthRequestRejected(code: status, stackTrace: stackTrace);
   }
+
+  /// Ob [message] (schon klein geschrieben) eine der [needles] enthält.
+  static bool _mentions(String message, List<String> needles) =>
+      needles.any(message.contains);
 
   @override
   AuthSession currentSession() => toAuthSession(_auth.currentSession);
@@ -244,10 +342,9 @@ class SupabaseAuthRemoteDataSource implements AuthRemoteDataSource {
   }) async {
     final AuthResponse response;
     try {
-      response = await _auth.signInWithPassword(
-        email: email,
-        password: password,
-      );
+      response = await _auth
+          .signInWithPassword(email: email, password: password)
+          .timeout(_timeout);
     } catch (error, stackTrace) {
       throw translateError(error, stackTrace);
     }
@@ -279,15 +376,60 @@ class SupabaseAuthRemoteDataSource implements AuthRemoteDataSource {
   }) async {
     final AuthResponse response;
     try {
-      response = await _auth.signUp(
-        email: email,
-        password: password,
-        data: <String, dynamic>{'name': name, 'hometown': hometown},
-      );
+      response = await _auth
+          .signUp(
+            email: email,
+            password: password,
+            data: <String, dynamic>{'name': name, 'hometown': hometown},
+          )
+          .timeout(_timeout);
     } catch (error, stackTrace) {
       throw translateError(error, stackTrace);
     }
     return toAuthSession(response.session);
+  }
+
+  /// Das Ereignis `passwordRecovery` des Vendors, P40.
+  ///
+  /// GoTrue meldet es, wenn die App über den Link aus der Rücksetz-Mail
+  /// geöffnet wurde (`gotrue_client.dart:458-459` und `:1061` in
+  /// `gotrue 2.27.2`); `supabase_flutter` liest eingehende Links selbst. Ohne
+  /// eingerichteten Deep Link kommt das Ereignis nie (Frage D5).
+  @override
+  Stream<void> passwordRecoveries() => _auth.onAuthStateChange
+      .where(
+        (AuthState state) => state.event == AuthChangeEvent.passwordRecovery,
+      )
+      .map((AuthState _) {});
+
+  /// `sb.auth.updateUser({ password })`, `screen-auth.jsx:927`, mit dem
+  /// Zeitlimit der PWA.
+  @override
+  Future<void> updatePassword(String password) async {
+    try {
+      await _auth
+          .updateUser(UserAttributes(password: password))
+          .timeout(_timeout);
+    } catch (error, stackTrace) {
+      throw translateError(error, stackTrace);
+    }
+  }
+
+  /// Meldet ab, `api.jsx:62-65`, und wirft nie.
+  ///
+  /// `GoTrueClient.signOut` entfernt die Sitzung **zuerst** am Gerät und
+  /// meldet `signedOut`, erst danach widerruft es sie auf dem Server
+  /// (`gotrue_client.dart:1085-1109` in `gotrue 2.27.2`). Scheitert der
+  /// Widerruf (kein Netz, Zeitlimit), ist der Nutzer am Gerät trotzdem
+  /// abgemeldet; die PWA verschluckt den Fehler deshalb ebenso
+  /// (`app.jsx:1011`). Der Rest des Tokens läuft auf dem Server von selbst ab.
+  @override
+  Future<void> signOut() async {
+    try {
+      await _auth.signOut().timeout(_timeout);
+    } on Object {
+      // Siehe oben: am Gerät ist schon abgemeldet.
+    }
   }
 
   /// Die RPC [checkUsernameFunction], `api.jsx:246-249`.
@@ -312,6 +454,7 @@ class SupabaseAuthRemoteDataSource implements AuthRemoteDataSource {
         checkUsernameFunction,
         params: <String, dynamic>{checkUsernameParameter: username},
       ),
+      _shortTimeout,
     );
     if (answer is bool) {
       return answer;
@@ -360,7 +503,7 @@ class SupabaseAuthRemoteDataSource implements AuthRemoteDataSource {
         },
       );
       return null;
-    });
+    }, _shortTimeout);
   }
 
   /// Metadaten-Schlüssel des Namens aus [signUpWithPassword].
@@ -396,7 +539,7 @@ class SupabaseAuthRemoteDataSource implements AuthRemoteDataSource {
         },
       );
       return null;
-    });
+    }, _shortTimeout);
   }
 
   /// Führt [request] aus und übersetzt jeden Fehlschlag in eine [AuthFailure].
@@ -418,9 +561,10 @@ class SupabaseAuthRemoteDataSource implements AuthRemoteDataSource {
   /// Die Meldung des Backends geht nicht mit. Sie kann Spaltennamen tragen.
   static Future<Object?> _translateDataFailures(
     Future<Object?> Function() request,
+    Duration timeout,
   ) async {
     try {
-      return await request();
+      return await request().timeout(timeout);
     } on PostgrestException catch (error, stackTrace) {
       throw AuthRequestRejected(code: error.code, stackTrace: stackTrace);
     } on AuthFailure {

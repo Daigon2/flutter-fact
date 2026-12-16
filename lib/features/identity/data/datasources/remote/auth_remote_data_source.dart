@@ -41,6 +41,15 @@ abstract interface class AuthRemoteDataSource {
     required String hometown,
   });
 
+  /// Ein Ereignis je geöffnetem Link aus der Rücksetz-Mail, P40.
+  Stream<void> passwordRecoveries();
+
+  /// Setzt das Passwort des angemeldeten Kontos. Wirft [AuthFailure].
+  Future<void> updatePassword(String password);
+
+  /// Meldet ab. Wirft nicht, siehe `AuthRepository.signOut`.
+  Future<void> signOut();
+
   /// `true` heißt vergeben. Wirft [AuthFailure].
   Future<bool> checkUsernameTaken(String username);
 
