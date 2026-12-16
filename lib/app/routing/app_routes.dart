@@ -76,6 +76,8 @@ import 'package:fact_app/features/identity/presentation/pages/new_password_page.
 import 'package:fact_app/features/identity/presentation/pages/signup_page.dart';
 import 'package:fact_app/features/identity/presentation/pages/splash_page.dart';
 import 'package:fact_app/features/profile/presentation/pages/profile_page.dart';
+import 'package:fact_app/features/progression/application/leaderboard_providers.dart';
+import 'package:fact_app/features/progression/presentation/widgets/leaderboard_section.dart';
 import 'package:fact_app/features/progression/presentation/widgets/level_path_sheet.dart';
 import 'package:fact_app/features/settings/presentation/widgets/audio_activation_dialog.dart';
 import 'package:fact_app/map/domain/map_position.dart';
@@ -376,8 +378,15 @@ class CollectionRoute extends GoRouteData with $CollectionRoute {
   Widget build(BuildContext context, GoRouterState state) =>
       const _OverviewAware(tab: ShellTab.collection, builder: _collection);
 
-  static Widget _collection(int overviewRequests) =>
-      CollectionPage(overviewRequests: overviewRequests);
+  /// P10: der eigene Platz gehört `progression`, der Weg ins Profil der App.
+  static Widget _collection(int overviewRequests) => Consumer(
+    builder: (BuildContext context, WidgetRef ref, Widget? child) =>
+        CollectionPage(
+          overviewRequests: overviewRequests,
+          ownRank: ref.watch(ownRankProvider),
+          onOpenRanking: () => const ProfileRoute().go(context),
+        ),
+  );
 }
 
 /// Wurzelseite des Challenge-Tabs.
@@ -433,6 +442,8 @@ class ProfileRoute extends GoRouteData with $ProfileRoute {
             ),
           ),
           isSigningOut: ref.watch(accountSignOutProvider),
+          // P10: die Rangliste gehört `progression` (Regel 8).
+          ranking: const LeaderboardSection(),
           onSignIn: () => unawaited(
             const LoginRoute(returnToOrigin: true).push<void>(context),
           ),

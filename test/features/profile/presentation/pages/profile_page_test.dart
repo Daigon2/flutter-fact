@@ -8,6 +8,7 @@ import 'package:fact_app/app/onboarding/tour_store.dart';
 import 'package:fact_app/app/routing/app_routes.dart';
 import 'package:fact_app/app/shell/floating_tab_bar.dart';
 import 'package:fact_app/core/widgets/primary_button.dart';
+import 'package:fact_app/features/collection/presentation/widgets/library_header_card.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/map_settle_providers.dart';
 import 'package:fact_app/features/discovery/presentation/pages/map_page.dart';
 import 'package:fact_app/features/facts/application/fact_providers.dart';
@@ -23,6 +24,9 @@ import 'package:fact_app/features/identity/presentation/pages/splash_page.dart';
 import 'package:fact_app/features/identity/presentation/widgets/auth_checkbox.dart';
 import 'package:fact_app/features/identity/presentation/widgets/auth_field.dart';
 import 'package:fact_app/features/profile/presentation/pages/profile_page.dart';
+import 'package:fact_app/features/progression/application/leaderboard_providers.dart';
+import 'package:fact_app/features/progression/application/progress_providers.dart';
+import 'package:fact_app/features/progression/domain/entities/ranked_player.dart';
 import 'package:fact_app/features/settings/application/text_size_providers.dart';
 import 'package:fact_app/features/settings/domain/text_size.dart';
 import 'package:flutter/material.dart';
@@ -31,6 +35,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../../../support/app_fonts.dart';
 import '../../../identity/fake_auth_repository.dart';
+import '../../../progression/fake_leaderboard_repository.dart';
 
 /// Profil, Rückweg aus der Anmeldung, Schriftgröße und „Neues Passwort“
 /// (P40), durch die ganze App: Weiche, Routen und Adapter sind echt.
@@ -40,6 +45,7 @@ void main() {
   late FakeAuthRepository auth;
   late InMemoryFirstLaunchStore firstLaunch;
   late InMemoryTextSizeStore textSize;
+  late FakeLeaderboardRepository leaderboard;
 
   const AuthSession signedIn = AuthSession.signedIn(userId: 'user-1');
 
@@ -54,6 +60,18 @@ void main() {
     addTearDown(auth.close);
     firstLaunch = InMemoryFirstLaunchStore(hasLaunched: true);
     textSize = InMemoryTextSizeStore(size: size);
+    leaderboard = FakeLeaderboardRepository()
+      ..players = const <RankedPlayer>[
+        RankedPlayer(handle: 'h1', username: 'anna', score: 90, rank: 1),
+      ]
+      ..ownByAccount = const <String, RankedPlayer?>{
+        'user-1': RankedPlayer(
+          handle: 'h2',
+          username: 'ich',
+          score: 10,
+          rank: 37,
+        ),
+      };
     tester.view
       ..physicalSize = screen * 3
       ..devicePixelRatio = 3;
@@ -74,6 +92,10 @@ void main() {
           mapSettledProvider.overrideWith(_Settled.new),
           textSizeStoreProvider.overrideWithValue(textSize),
           authRepositoryProvider.overrideWithValue(auth),
+          leaderboardRepositoryProvider.overrideWithValue(leaderboard),
+          progressionAccountProvider.overrideWith(
+            (ref) => ref.watch(authSessionProvider).userId,
+          ),
           allFactsProvider.overrideWith((ref) async => const <Fact>[]),
         ],
         child: const FactApp(),
@@ -141,6 +163,67 @@ void main() {
       expect(find.text('Settings'), findsOneWidget);
       expect(find.text('Einstellungen'), findsNothing);
       expect(find.text('Schriftgröße'), findsNothing);
+    });
+  });
+
+  group('Rangliste (P10)', () {
+    testWidgets('lädt erst beim Aufklappen, und jedes Mal neu', (
+      WidgetTester tester,
+    ) async {
+      await pumpApp(tester, session: signedIn);
+      await openProfile(tester);
+      expect(leaderboard.topReads, 0);
+
+      await tapText(tester, 'Rangliste');
+      expect(find.text('anna'), findsOneWidget);
+      expect(find.text('Dein Rang'), findsOneWidget);
+      expect(leaderboard.topReads, 1);
+
+      await tapText(tester, 'Rangliste');
+      await tapText(tester, 'Rangliste');
+      expect(leaderboard.topReads, 2);
+    });
+
+    testWidgets('ein Gast sieht den Bereich nicht und fragt nichts', (
+      WidgetTester tester,
+    ) async {
+      await pumpApp(tester);
+      await openProfile(tester);
+
+      expect(find.text('Rangliste'), findsNothing);
+      expect(leaderboard.topReads, 0);
+      expect(leaderboard.ownReads, isEmpty);
+    });
+
+    testWidgets('der Platz im Reisebuch führt ins Profil', (
+      WidgetTester tester,
+    ) async {
+      await pumpApp(tester, session: signedIn);
+      const CollectionRoute().go(tester.element(find.byType(FloatingTabBar)));
+      await tester.pumpAndSettle();
+      expect(find.text('#37'), findsOneWidget);
+
+      await tester.tap(find.byKey(LibraryHeaderCard.rankKey));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(ProfilePage), findsOneWidget);
+    });
+
+    testWidgets('ein Abmelden durch den Server nimmt Liste und Karte mit', (
+      WidgetTester tester,
+    ) async {
+      await pumpApp(tester, session: signedIn);
+      await openProfile(tester);
+      await tapText(tester, 'Rangliste');
+      await tapText(tester, 'Dein Rang');
+      expect(find.text('ich'), findsOneWidget);
+
+      auth.emit(const AuthSession.signedOut());
+      await tester.pumpAndSettle();
+
+      expect(find.text('ich'), findsNothing);
+      expect(find.text('Dein Rang'), findsNothing);
+      expect(find.text('Schließen'), findsNothing);
     });
   });
 
@@ -328,6 +411,10 @@ void main() {
           await tester.pumpAndSettle();
         }
         await openProfile(tester);
+        await tapText(
+          tester,
+          language == AppLanguage.de ? 'Rangliste' : 'Leaderboard',
+        );
         await tapText(
           tester,
           language == AppLanguage.de

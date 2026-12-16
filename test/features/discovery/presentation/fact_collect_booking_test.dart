@@ -1,0 +1,134 @@
+import 'dart:async';
+
+import 'package:fact_app/features/collection/application/collect_fact_service.dart';
+import 'package:fact_app/features/collection/domain/entities/collect_attempt.dart';
+import 'package:fact_app/features/collection/domain/entities/collect_outcome.dart';
+import 'package:fact_app/features/collection/domain/repositories/collection_repository.dart';
+import 'package:fact_app/features/discovery/presentation/fact_collect_booking.dart';
+import 'package:fact_app/features/progression/application/progress_providers.dart';
+import 'package:fact_app/features/progression/domain/entities/progress_snapshot.dart';
+import 'package:fact_app/features/progression/domain/repositories/progress_repository.dart';
+import 'package:fact_app/services/location/device_position.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+/// E-100: wem die Antwort auf ein Sammeln gutgeschrieben wird.
+void main() {
+  late String? account;
+  late _SlowCollection collection;
+  late ProviderContainer container;
+  late WidgetRef widgetRef;
+
+  Future<ProviderSubscription<ProgressSnapshot>> pumpBooking(
+    WidgetTester tester,
+  ) async {
+    account = 'a';
+    collection = _SlowCollection();
+    container = ProviderContainer(
+      overrides: [
+        progressRepositoryProvider.overrideWithValue(const _Progress()),
+        progressionAccountProvider.overrideWith((ref) => account),
+        collectionRepositoryProvider.overrideWithValue(collection),
+        collectionSignedInProvider.overrideWithValue(true),
+        collectClockProvider.overrideWithValue(
+          () => DateTime.utc(2026, 12, 16, 12),
+        ),
+      ],
+    );
+    addTearDown(container.dispose);
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: Consumer(
+          builder: (context, ref, _) {
+            widgetRef = ref;
+            return const SizedBox.shrink();
+          },
+        ),
+      ),
+    );
+    final shown = container.listen(shownProgressProvider, (_, _) {});
+    await tester.pump();
+    bookFactCollect(
+      widgetRef,
+      factId: 7,
+      fix: DevicePosition(
+        latitude: 48.1351,
+        longitude: 11.582,
+        accuracyInMeters: 8,
+        measuredAtUtc: DateTime.utc(2026, 12, 16, 12),
+      ),
+      isMounted: () => true,
+    );
+    await tester.pump();
+    expect(collection.attempts, 1);
+    return shown;
+  }
+
+  testWidgets('die Antwort setzt den Stand des Kontos, das gesammelt hat', (
+    tester,
+  ) async {
+    final shown = await pumpBooking(tester);
+
+    collection.answer.complete();
+    await tester.pump();
+
+    expect(shown.read().coinBalance, 200);
+  });
+
+  testWidgets('kommt die Antwort erst nach dem Kontowechsel, bleibt der Stand '
+      'des neuen Kontos', (tester) async {
+    final shown = await pumpBooking(tester);
+
+    account = 'b';
+    container.invalidate(progressionAccountProvider);
+    await tester.pump();
+    expect(shown.read().coinBalance, 7);
+    collection.answer.complete();
+    await tester.pump();
+
+    expect(shown.read().coinBalance, 7);
+  });
+}
+
+/// Antwortet erst, wenn [answer] fertig ist.
+class _SlowCollection implements CollectionRepository {
+  final Completer<void> answer = Completer<void>();
+  int attempts = 0;
+
+  @override
+  Future<CollectOutcome> collect(CollectAttempt attempt) async {
+    attempts++;
+    await answer.future;
+    return CollectOutcome(
+      factId: attempt.factId,
+      confirmedAtUtc: DateTime.utc(2026, 12, 16, 12),
+      rewarded: true,
+      alreadyClaimed: false,
+      creditedCoins: 50,
+      creditedXp: 10,
+      creditedScore: 10,
+      coinBalance: 200,
+      xp: 70,
+      score: 40,
+    );
+  }
+
+  @override
+  Future<List<int>> collectedFactIds(String userId) async => <int>[];
+
+  @override
+  Future<void> recordOffline({
+    required int factId,
+    required String operationId,
+  }) async {}
+}
+
+class _Progress implements ProgressRepository {
+  const _Progress();
+
+  @override
+  Future<ProgressSnapshot> read(String userId) async =>
+      ProgressSnapshot(coinBalance: userId == 'a' ? 150 : 7, xp: 0, score: 0);
+}

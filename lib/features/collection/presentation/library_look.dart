@@ -184,9 +184,6 @@ const BoxShadow libraryHeaderShadow = BoxShadow(
 /// Die Schrift der Zeile über dem Titel (`screen-wallet.jsx:834`).
 const Color libraryHeaderKickerColor = Color(0xA6FFFFFF);
 
-/// Die Schrift der Zeile unter dem Titel (`screen-wallet.jsx:848`).
-const Color libraryHeaderSubColor = Color(0xB8FFFFFF);
-
 /// Der Grund eines Merkmal-Chips in der Kopfkarte
 /// (`screen-wallet.jsx:866`).
 const Color libraryChipColor = Color(0x29FFFFFF);

@@ -80,7 +80,7 @@ Pakete P06 bis P11.
 | 45 | Bibliothek | fertig | `public.collected_facts`, `public.facts` (noch nicht angeschlossen) | `collection` |
 | 46 | Cover und Illustrationen | fertig | keine | `collection` |
 | 47 | Kapitel und Lesemodus | fertig; „Frag Claude" (E-83) **nach v1** | `public.collected_facts`, `public.facts` (noch nicht angeschlossen) | `collection` |
-| 48 | Rangliste | offen | `get_leaderboard`, `get_player_card` (P10); je Stadt und Woche fehlt (P24) | `progression` |
+| 48 | Rangliste | in Arbeit `[~]`; globale Liste steht (P10) | `get_leaderboard`, `get_player_card`; je Stadt und Woche fehlt (P24) | `progression` |
 | 49 | Trophäen | in Arbeit `[~]`; Liste steht | `app.medal_definitions`, lesend über `get_my_customization`, `get_player_card`; fehlt: Vergabe (P23) | `progression` |
 | 50 | Creator und Paritäts-Sweep | gesperrt `[!]` | `save_submission`, `transition_submission`, `list_my_submissions`, `get_my_submission`; fehlt: Storage für Fotos | `creator` (Vorschlag) |
 

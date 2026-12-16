@@ -28,10 +28,8 @@
 /// mit (`openFact` schaltet auf die Stadt des geöffneten Fakts,
 /// `:1848-1852`), und der ist noch nicht gebaut.
 ///
-/// ## Drei Teile fehlen aus je eigenem Grund, und keiner ist Bequemlichkeit
+/// ## Zwei Teile fehlen aus je eigenem Grund, und keiner ist Bequemlichkeit
 ///
-/// * Die **Rang-Pille** zeigt die Quelle nur bei `{myRank && …}` (`:851`). Es
-///   gibt keine Rangliste, das ist Schritt 48.
 /// * Die **Weiterlesen-Pille** (`:899-912`) hängt an `Storage.getLastRead()`,
 ///   also an einem Leseverlauf mit Zeitstempeln. Den gibt es nicht:
 ///   `CollectedFactsStore` speichert Kennungen in Sammelreihenfolge, ohne
@@ -75,7 +73,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// Der Reiter mit den gesammelten Fakten.
 class CollectionPage extends ConsumerStatefulWidget {
   /// Erzeugt den Reiseführer.
-  const CollectionPage({this.overviewRequests = 0, super.key});
+  const CollectionPage({
+    this.overviewRequests = 0,
+    this.ownRank,
+    this.onOpenRanking,
+    super.key,
+  });
 
   /// Wie oft der Reisebuch-Tab erneut angetippt wurde, während er aktiv war.
   ///
@@ -85,6 +88,12 @@ class CollectionPage extends ConsumerStatefulWidget {
   /// Neuaufbau mit demselben Wert, etwa nach einem Sprachwechsel, lässt den
   /// offenen Band stehen.
   final int overviewRequests;
+
+  /// Der eigene Platz in der Rangliste, `null` ohne Platz (P10).
+  final int? ownRank;
+
+  /// Der Tipp auf den Platz.
+  final VoidCallback? onOpenRanking;
 
   /// Die Kennung des Ladekreises, für Tests.
   static const Key loadingKey = Key('library-loading');
@@ -198,6 +207,8 @@ class _CollectionPageState extends ConsumerState<CollectionPage> {
                 LibraryHeaderCard(
                   collectedCount: ref.watch(collectedFactCountProvider),
                   cityCount: volumes?.length ?? 0,
+                  rank: widget.ownRank,
+                  onRankTap: widget.onOpenRanking,
                 ),
                 LibraryShelfView(
                   volumes: volumes ?? const <LibraryVolume>[],

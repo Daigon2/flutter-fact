@@ -1,7 +1,7 @@
 /// Die Kopfkarte des Reiseführers, `02_Frontend/app/screen-wallet.jsx:806-902`.
 ///
 /// Ein oranger Verlauf mit der Zahl der gesammelten Geschichten, zwei
-/// Merkmal-Chips und, sobald es eine Rangliste gibt, einer Rang-Pille.
+/// Merkmal-Chips und, wer in der Rangliste steht, einer Rang-Pille.
 library;
 
 import 'package:fact_app/app/localization/app_strings.dart';
@@ -54,17 +54,13 @@ class LibraryHeaderCard extends ConsumerWidget {
   /// aus Schritt 49.
   final int trophiesEarned;
 
-  /// Der eigene Rang, oder `null`, solange es keine Rangliste gibt.
-  ///
-  /// Die Quelle zeigt die Pille nur bei `{myRank && …}`
-  /// (`screen-wallet.jsx:851`), das Weglassen ist also ihr eigenes Verhalten
-  /// und keine Auslassung. Die Rangliste ist Schritt 48.
+  /// Der eigene Platz in der Rangliste, oder `null`: Gäste, ohne Netz, ohne
+  /// Punkte. Dann fehlt die Pille, wie in der Quelle (`{myRank && …}`,
+  /// `screen-wallet.jsx:888`).
   final int? rank;
 
-  /// Was das Antippen der Rang-Pille auslöst.
-  ///
-  /// In der Quelle `onNav('profil')` (`:852`). `null`, solange das Profil
-  /// keinen Einstieg hat.
+  /// Was das Antippen der Rang-Pille auslöst, in der Quelle `onNav('profil')`
+  /// (`:889`).
   final VoidCallback? onRankTap;
 
   /// Der Außenabstand, `4px 18px 18px` (`screen-wallet.jsx:807`).
@@ -123,7 +119,7 @@ class LibraryHeaderCard extends ConsumerWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
-                      _topRow(strings),
+                      _topRow(context, strings),
                       const SizedBox(height: chipRowSpacing),
                       _chips(strings, colors),
                     ],
@@ -137,32 +133,46 @@ class LibraryHeaderCard extends ConsumerWidget {
     );
   }
 
-  Widget _topRow(AppStrings strings) => Row(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: <Widget>[
-      Expanded(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            Text(
-              strings.text('wallet.libraryKicker').toUpperCase(),
-              style: FactTypography.mono.copyWith(
-                fontWeight: FontWeight.w600,
-                fontSize: 9,
-                letterSpacing: 2,
-                color: libraryHeaderKickerColor,
-              ),
-            ),
-            const SizedBox(height: 6),
-            _title(strings),
-            const SizedBox(height: 6),
-            _rankHint(strings),
-          ],
+  Widget _topRow(BuildContext context, AppStrings strings) {
+    final Widget text = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        Text(
+          strings.text('wallet.libraryKicker').toUpperCase(),
+          style: FactTypography.mono.copyWith(
+            fontWeight: FontWeight.w600,
+            fontSize: 9,
+            letterSpacing: 2,
+            color: libraryHeaderKickerColor,
+          ),
         ),
-      ),
-      if (rank != null) ...<Widget>[const SizedBox(width: 10), _rankPill()],
-    ],
-  );
+        const SizedBox(height: 6),
+        _title(strings),
+      ],
+    );
+    final int? rank = this.rank;
+    if (rank == null) {
+      return text;
+    }
+    final Widget pill = _rankPill(strings, rank);
+    // Bei großer Schrift bliebe neben der Pille kein Platz, der Titel bräche
+    // mitten im Wort um. Dann steht sie darunter.
+    if (MediaQuery.textScalerOf(context).scale(14) > 19) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: 10,
+        children: <Widget>[text, pill],
+      );
+    }
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: 10,
+      children: <Widget>[
+        Expanded(child: text),
+        pill,
+      ],
+    );
+  }
 
   /// Die große Zeile, `screen-wallet.jsx:837-846`.
   ///
@@ -190,69 +200,41 @@ class LibraryHeaderCard extends ConsumerWidget {
     ),
   );
 
-  /// Die Zeile „Sammler-Rang bald verfügbar ↗", `screen-wallet.jsx:847-850`.
-  ///
-  /// ## Ein Pfeil, der wandert, und zwei Leerzeichen
-  ///
-  /// Die Quelle schreibt `t('wallet.rankSoon', lang).replace('↗', '')` und
-  /// setzt danach ein goldenes `↗` an das Ende. Der Schlüssel lautet
-  /// `Sammler-Rang ↗ bald verfügbar`, das Zeichen steht dort also **in der
-  /// Mitte**. Nach dem Ersetzen bleibt `Sammler-Rang  bald verfügbar` mit
-  /// **zwei** Leerzeichen stehen, und der Pfeil sitzt am Ende. Englisch
-  /// dasselbe: `Collector rank ↗ coming soon`.
-  ///
-  /// Die Absicht ist klar erkennbar: der Pfeil soll golden und hinten sein.
-  /// Umgesetzt ist deshalb genau das, und das doppelte Leerzeichen fällt
-  /// zusammen mit dem Pfeil weg. Registriert als Teil von E-76.
-  Widget _rankHint(AppStrings strings) {
-    final String withoutArrow = strings
-        .text('wallet.rankSoon')
-        .replaceAll(RegExp(r'\s*↗\s*'), ' ')
-        .trim();
-    return Text.rich(
-      TextSpan(
-        children: <InlineSpan>[
-          TextSpan(text: withoutArrow),
-          const TextSpan(
-            text: ' ↗',
-            style: TextStyle(
-              color: Color(0xFFF5C518),
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-        ],
-      ),
-      style: FactTypography.bodyText.copyWith(
-        fontSize: 12.5,
-        color: libraryHeaderSubColor,
-      ),
-    );
-  }
-
-  Widget _rankPill() => GestureDetector(
-    key: rankKey,
+  /// Der eigene Platz, `screen-wallet.jsx:888-899`. Ein Tipp führt zur
+  /// Rangliste im Profil.
+  Widget _rankPill(AppStrings strings, int rank) => Semantics(
+    button: true,
+    label: strings.text(
+      'wallet.rankAria',
+      params: <String, String>{'n': '$rank'},
+    ),
+    excludeSemantics: true,
     onTap: onRankTap,
-    child: Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-      decoration: BoxDecoration(
-        color: libraryChipColor,
-        borderRadius: BorderRadius.circular(999),
-        border: Border.all(color: const Color(0x47FFFFFF)),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: <Widget>[
-          Text(
-            '#$rank',
-            style: FactTypography.heading.copyWith(
-              fontWeight: FontWeight.w900,
-              fontSize: 13,
-              color: const Color(0xFFFFFFFF),
+    child: GestureDetector(
+      key: rankKey,
+      onTap: onRankTap,
+      child: Container(
+        constraints: const BoxConstraints(minHeight: 44),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+        decoration: BoxDecoration(
+          color: libraryChipColor,
+          borderRadius: BorderRadius.circular(999),
+          border: Border.all(color: const Color(0x47FFFFFF)),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            Text(
+              '#$rank',
+              style: FactTypography.emphasis.copyWith(
+                fontSize: 14,
+                color: const Color(0xFFFFFFFF),
+              ),
             ),
-          ),
-          const SizedBox(width: 6),
-          const Text('🏆', style: TextStyle(fontSize: 14)),
-        ],
+            const SizedBox(width: 6),
+            const Text('🏆', style: TextStyle(fontSize: 14)),
+          ],
+        ),
       ),
     ),
   );

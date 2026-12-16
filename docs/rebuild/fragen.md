@@ -114,6 +114,26 @@ Slug und Name wieder verwechseln, und das war E-11.
 **Empfehlung, so gebaut:** im Kern lassen. Zurück geht es mit einem Typ und
 zwei Feldern.
 
+### D8 Soll `get_player_card` Geschichten und Titel liefern?
+**Lage:** Die Spielerkarte der PWA zeigt die Zahl der Geschichten und einen
+Titel. `get_player_card` liefert Punkte, Platz, Ausrüstung und Vitrine, aber
+keine Zahl der Geschichten und keine XP. Aus den Punkten lässt sich beides
+nicht ehrlich ausrechnen: eine Geschichte bringt heute 10 Punkte, die Regel ist
+aber änderbar. Jedes neue Feld wäre für alle ohne Konto lesbar und verriete
+mehr über eine Person, deshalb baue ich es nicht selbst ein.
+**Möglichkeiten:**
+1. Zahl der Geschichten und Levelnummer (nicht die XP) in beide Antworten.
+2. Nur die Zahl der Geschichten.
+3. So lassen, die Karte zeigt Punkte.
+
+**Empfehlung:** 1. Die Levelnummer ist gröber als die XP, und den Titel dazu
+kennt die App. Bis dahin ist 3 gebaut.
+**Dazu zwei Beobachtungen:** `medals[].title` gibt es nur in einer Sprache,
+für Englisch bräuchte es eine zweite oder die App übersetzt über `key`. Und die
+Liste enthält auch Konten mit 0 Punkten, etwa das Redaktionskonto; die App
+blendet sie aus, über die RPC sind ihre Namen trotzdem lesbar.
+Einzelheiten in `docs/rebuild/p10-rangliste.md`.
+
 ## An Janek
 
 ### J1 Sehen Gäste im Münzflug „+50 🪙“?
@@ -376,6 +396,42 @@ Hamburg wohnt, kann das also nicht angeben.
 **Empfehlung, so gebaut:** 1. Es speichert nur, was wir verwenden können, und 2
 lässt sich später ergänzen.
 Einzelheiten in `docs/rebuild/p12b-heimatort.md`.
+
+### J22 Darf man sich aus der Rangliste ausblenden?
+**Sollte vor der Veröffentlichung entschieden sein**, es geht um Privatsphäre.
+**Lage:** Wer einen Benutzernamen wählt, ist sofort für alle sichtbar, mit Name,
+Punkten und Platz. Technisch lesbar ist das auch ohne Konto. Bei der
+Registrierung steht „Sichtbar in der Rangliste“ am Namen. Die Datenbank kann
+ein Konto ausblenden, die App hat dafür aber keinen Schalter, und die PWA auch
+nicht. Einen Text gibt es nirgends, deshalb habe ich keinen gebaut.
+**Möglichkeiten:**
+1. Schalter im Profil unter „Einstellungen“, anfangs an. DE „In der Rangliste
+   zeigen“, EN „Show me on the leaderboard“.
+2. Derselbe Schalter, anfangs aus: man meldet sich selbst an. Am meisten
+   Privatsphäre, aber die Liste bleibt lange leer. Braucht eine Änderung an
+   der Datenbank.
+3. Kein Schalter.
+
+**Empfehlung:** 1. Der Hinweis bei der Registrierung informiert vorher, und wer
+nicht mehr will, kommt mit einem Tipp heraus.
+**Bis dahin gebaut:** 3, wie in der PWA.
+Einzelheiten in `docs/rebuild/p10-rangliste.md`.
+
+### J23 Rangliste: Texte, und sehen Gäste sie?
+**Lage, Texte:** Vier Sätze fehlen in der PWA und sind von mir:
+- „{n} Punkte“, englisch „{n} points“. Die PWA schreibt „{n} Geschichten“, der
+  Server zählt aber Punkte, zehn je Geschichte.
+- „Die Rangliste lässt sich gerade nicht laden. Prüf deine Verbindung.“,
+  englisch „We can't load the leaderboard right now. Check your connection.“
+- „Diese Person steht nicht mehr in der Rangliste.“, englisch „This person is no
+  longer on the leaderboard.“
+
+**Lage, Gäste:** Am 02.09.2026 hast du gesagt, die Liste darf auch ohne
+Anmeldung zu sehen sein. Die PWA vom Oktober zeigt sie nur noch mit Konto, und
+die ist seit dem 15.12.2026 der Zielstand.
+**Empfehlung, so gebaut:** Texte wie oben, Liste nur mit Konto.
+**Alternative:** Gäste sehen die Liste ohne eigenen Platz. Der Server erlaubt es
+schon, es sind wenige Zeilen in der App.
 
 ## Beantwortet
 

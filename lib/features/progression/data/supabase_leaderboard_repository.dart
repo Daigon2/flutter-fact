@@ -1,0 +1,143 @@
+import 'package:fact_app/core/diagnostics/diagnostic_sink.dart';
+import 'package:fact_app/features/progression/domain/entities/ranked_player.dart';
+import 'package:fact_app/features/progression/domain/repositories/leaderboard_repository.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+/// Liest `get_leaderboard` und `get_player_card`
+/// (`20261023094152_public_progression_foundation.sql`).
+class SupabaseLeaderboardRepository implements LeaderboardRepository {
+  /// Liest über den Client, meldet an die Diagnosesenke.
+  SupabaseLeaderboardRepository(
+    this._client, {
+    this._diagnostics = const SilentDiagnosticSink(),
+  });
+
+  /// Die Liste.
+  static const String listFunction = 'get_leaderboard';
+
+  /// Ein einzelner Eintrag.
+  static const String cardFunction = 'get_player_card';
+
+  /// Die View mit der eigenen Profilzeile.
+  static const String profileView = 'profiles';
+
+  /// Gemeldet, wenn eine Antwort fehlte oder unlesbar war.
+  static const String unavailableEvent = 'progression.leaderboard_unavailable';
+
+  final SupabaseClient _client;
+  final DiagnosticSink _diagnostics;
+
+  @override
+  Future<List<RankedPlayer>> top({required int limit}) => _guard(() async {
+    final Object? answer = await _client.rpc<Object?>(
+      listFunction,
+      params: <String, dynamic>{'p_limit': limit},
+    );
+    if (answer is! List<Object?>) {
+      throw const LeaderboardUnavailable('unreadable_list');
+    }
+    return List<RankedPlayer>.unmodifiable(answer.map(_player));
+  });
+
+  @override
+  Future<RankedPlayer?> card(String handle) => _guard(() => _card(handle));
+
+  /// Der Server markiert die eigene Zeile nicht. `public.profiles` zeigt jedem
+  /// Konto nur sich selbst und nennt dabei die öffentliche Kennung.
+  @override
+  Future<RankedPlayer?> own(String userId) => _guard(() async {
+    final List<Map<String, dynamic>> rows = await _client
+        .from(profileView)
+        .select('public_handle,username')
+        .eq('id', userId)
+        .limit(1);
+    if (rows.isEmpty || rows.first['username'] == null) {
+      return null;
+    }
+    return _card(_text(rows.first, 'public_handle'));
+  });
+
+  Future<RankedPlayer?> _card(String handle) async {
+    final Object? answer = await _client.rpc<Object?>(
+      cardFunction,
+      params: <String, dynamic>{'p_public_handle': handle},
+    );
+    return answer == null ? null : _player(answer);
+  }
+
+  Future<T> _guard<T>(Future<T> Function() read) async {
+    try {
+      return await read();
+    } on LeaderboardUnavailable catch (error, stackTrace) {
+      throw _report(error, stackTrace);
+    } on PostgrestException catch (error, stackTrace) {
+      throw _report(
+        LeaderboardUnavailable(error.code ?? 'unknown'),
+        stackTrace,
+      );
+    } catch (error, stackTrace) {
+      throw _report(
+        LeaderboardUnavailable(error.runtimeType.toString()),
+        stackTrace,
+      );
+    }
+  }
+
+  LeaderboardUnavailable _report(
+    LeaderboardUnavailable error,
+    StackTrace stackTrace,
+  ) {
+    _diagnostics.report(
+      DiagnosticEvent(unavailableEvent, <String, String>{
+        'code': error.code,
+      }, stackTrace),
+    );
+    return error;
+  }
+
+  /// Ein Eintrag. Ein unlesbares Pflichtfeld verwirft die ganze Antwort: eine
+  /// Liste, in der still jemand fehlt, wäre falsch. Eine unlesbare Medaille
+  /// ist nur Zierde und fällt weg.
+  static RankedPlayer _player(Object? row) {
+    if (row is! Map<String, Object?>) {
+      throw const LeaderboardUnavailable('unreadable_row');
+    }
+    return RankedPlayer(
+      handle: _text(row, 'public_handle'),
+      username: _text(row, 'username'),
+      score: _count(row, 'score', min: 0),
+      rank: _count(row, 'rank', min: 1),
+      medals: _medals(row['medals']),
+    );
+  }
+
+  static List<String> _medals(Object? raw) => raw is! List<Object?>
+      ? const <String>[]
+      : List<String>.unmodifiable(<String>[
+          for (final Object? medal in raw)
+            if (medal case {
+              'title': final String title,
+            } when title.trim().isNotEmpty)
+              title,
+        ]);
+
+  static String _text(Map<String, Object?> row, String field) {
+    final Object? value = row[field];
+    if (value is String && value.trim().isNotEmpty) {
+      return value;
+    }
+    throw LeaderboardUnavailable('unreadable_$field');
+  }
+
+  static int _count(
+    Map<String, Object?> row,
+    String field, {
+    required int min,
+  }) {
+    final Object? value = row[field];
+    if (value is int && value >= min) {
+      return value;
+    }
+    throw LeaderboardUnavailable('unreadable_$field');
+  }
+}

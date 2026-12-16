@@ -16,7 +16,7 @@ steht in den Dokumenten der Tabelle.
 
 ## Stand
 
-**Zuletzt aktualisiert:** 16.12.2026, nach P12b, F1 und F2.
+**Zuletzt aktualisiert:** 16.12.2026, nach P10.
 
 - **35 von 50 Schritten** stehen auf `[x]`: 1 bis 22, 25 bis 27, 31, 33 bis 37,
   39 und 45 bis 47. Davon sind **20, 22 und 31 nur lokal fertig.**
@@ -38,10 +38,10 @@ steht in den Dokumenten der Tabelle.
 ## Als Nächstes
 
 Die Reihenfolge steht in `docs/rebuild/queue.md` und wird nur dort gepflegt.
-Das oberste offene Paket ist dran. Stand 16.12.2026 nach P12b: als Nächstes P10
-(Rangliste). P41 wartet auf den Routendienst, P44 auf J3 und J4. Offene
-Fragen: J3, J4 und J9 bis J21 an Janek (J13 und J20 vor der
-Veröffentlichung), D2 bis D7 an Dairen, Wortlaut in
+Das oberste offene Paket ist dran. Stand 16.12.2026 nach P10: als Nächstes P10b
+(Schalter für die Rangliste) und P13 (Rätsel-Auswertung). P41 wartet auf
+den Routendienst, P44 auf J3 und J4. Offene Fragen: J3, J4 und J9 bis J23 an
+Janek (J13, J20 und J22 vor der Veröffentlichung), D2 bis D8 an Dairen, Wortlaut in
 `docs/rebuild/fragen.md`. Am Gerät zu prüfen steht je Paket in der
 Warteschlange (Figur, Linie). Docker läuft;
 `npx supabase@2.116.0 db start` und `… test db` gehen lokal.
@@ -96,6 +96,15 @@ Die letzten fünf Einträge, neueste zuerst. Wer einen neuen einträgt, streicht
 den ältesten; die vollständigen Einträge bis zum 04.09.2026 stehen im Archiv
 `docs/protocol/2026-08-bis-12.md`, neuere werden dort angehängt.
 
+### 16.12.2026, Rangliste und ein Stand je Konto (P10, E-100)
+
+Die Rangliste steht im Profil, ein Tipp öffnet die Spielerkarte.
+**Überraschend:** der Server listet auch Konten mit 0 Punkten, zum Start
+hätten alle Gold. Und `ref.watch` auf das Konto schützt nicht vor fremden
+Zahlen: Riverpod behält beim Neuladen den alten Wert. Münzen und Level
+hängen jetzt am Konto als Schlüssel, auch eine späte Buchung landet beim
+richtigen.
+
 ### 16.12.2026, Heimatort, Städtefarben, Windows-Sperre (P12b, F1, F2)
 
 Der Heimatort geht nach der Anmeldung als Stadt-ID auf den Server, ohne
@@ -131,14 +140,3 @@ Gerät. **Überraschend:** auch ein Abmelden durch den Server hätte Funde
 aus dem Funkloch gelöscht, ganz ohne Abgleich. Jetzt fällt am Gerät nur
 weg, was der Server bestätigt hat. Und `router.refresh()` hob das `pop`
 nach der Anmeldung auf, man blieb angemeldet vor dem Formular stehen.
-
-### 16.12.2026, Vorlesen mit der richtigen Stimme (P39)
-
-Die Stimme folgt dem gesprochenen Text, nicht der App: ein deutscher Fakt
-wird auch in der englischen App deutsch gelesen. Die beste Gerätestimme
-wählt eine reine Funktion nach der Qualität, die das Gerät meldet.
-Verlassen der Akte und Hintergrund beenden den Vortrag. **Überraschend:**
-die Regel der PWA prüft nur den englischen Titel, ein halb übersetzter
-Fakt läuft dort weiter mit englischer Stimme auf Deutsch (E-88). Und
-`setLanguage` setzt auf iOS die gewählte Stimme zurück, die Reihenfolge
-der Aufrufe ist also Teil der Lösung.

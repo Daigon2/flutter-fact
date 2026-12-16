@@ -40,6 +40,14 @@ import 'package:fact_app/app/localization/app_language.dart';
 const Map<AppLanguage, Map<String, String>>
 supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
   AppLanguage.de: <String, String>{
+    // Rangliste (P10). Der Server liefert Punkte und keine Geschichten, und
+    // die PWA zeigt einen Fehler als leere Liste (E-97). Eigener Wortlaut,
+    // J23 in `docs/rebuild/fragen.md`.
+    'ranking.points.one': '{n} Punkt',
+    'ranking.points.other': '{n} Punkte',
+    'ranking.failed':
+        'Die Rangliste lässt sich gerade nicht laden. Prüf deine Verbindung.',
+    'ranking.cardGone': 'Diese Person steht nicht mehr in der Rangliste.',
     // Städte-Blatt (P42), wenn es keine Liste gibt. Die PWA hat ihre Städte im
     // Programm und kennt diese Lagen nicht. Eigener Wortlaut, J19 in
     // `docs/rebuild/fragen.md`.
@@ -519,6 +527,11 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'wallet.chaptersTotal': '~{total} gesamt',
   },
   AppLanguage.en: <String, String>{
+    'ranking.points.one': '{n} point',
+    'ranking.points.other': '{n} points',
+    'ranking.failed':
+        "We can't load the leaderboard right now. Check your connection.",
+    'ranking.cardGone': 'This person is no longer on the leaderboard.',
     'map.cities.titleUnknown': 'Our cities',
     'map.cities.empty': 'No city is live yet. Check back soon.',
     'map.cities.failed':
