@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Das Symbol des System-Startbildschirms ab Android 12
+  (`android:windowSplashScreenAnimatedIcon`, values-v31/styles.xml).
+
+  Ohne diese Angabe nähme Android 12 das adaptive App-Symbol, einen orangen
+  Kreis von 160 dp mit kleinem „!“, und der erste Flutter-Frame zeigte danach
+  die 64-dp-Kachel von `LaunchVeil`: die Marke spränge in Größe und Form.
+
+  Android legt ein Symbol ohne eigenen Hintergrund auf 288 x 288 dp an und
+  schneidet es auf einen Kreis von 192 dp zu. Deshalb ist diese Fläche 288 dp
+  groß und trägt die Marke unverändert in der Mitte; die Kachel samt Schatten
+  reicht vom Mittelpunkt höchstens 45 dp weit und bleibt im Kreis.
+
+  **Am Gerät zu prüfen** (P34): ob das System die Fläche tatsächlich in
+  288 dp zeichnet. Hersteller-Oberflächen weichen hier ab, und das Emulator-
+  Bild beweist es nicht.
+-->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:width="288dp"
+        android:height="288dp">
+        <shape android:shape="rectangle">
+            <solid android:color="@android:color/transparent" />
+        </shape>
+    </item>
+    <item
+        android:width="64dp"
+        android:height="72dp"
+        android:gravity="center"
+        android:drawable="@drawable/launch_mark" />
+</layer-list>

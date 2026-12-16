@@ -55,10 +55,13 @@ class MapCoinPill extends StatelessWidget {
                 ],
               ),
               child: Text(
-                // Kein Fall für `AppStrings`: das "F" ist die Prägung der
+                // Kein Fall für `AppStrings`: das „!“ ist die Prägung der
                 // Münze, kein Text. Die Quelle schreibt es in beiden Sprachen
-                // hart (`:726`).
-                'F',
+                // hart (`screen-map.jsx:948` am Stand HEAD). Bis `3744b99`
+                // (23.10.2026) stand hier das „F“ des alten Pins; seitdem
+                // trägt die Münze das Zeichen des Logos wie das App-Symbol
+                // (P34).
+                '!',
                 style: FactTypography.emphasis.copyWith(
                   // `fontWeight: 900, fontSize: 11, color: '#7A5C00'`, `:724`.
                   fontSize: 11,

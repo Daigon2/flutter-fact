@@ -1,20 +1,28 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  **Das ist die Datei, die auf jedem heutigen Gerät wirkt**, denn `minSdk` ist
-  24 und ein `-v21`-Qualifizierer hat vor `drawable/` Vorrang. Wer nur
-  `drawable/launch_background.xml` ändert, ändert nichts Sichtbares.
+  **Das ist die Datei, die bis Android 11 wirkt**, denn `minSdk` ist 24 und
+  ein `-v21`-Qualifizierer hat vor `drawable/` Vorrang. Wer nur
+  `drawable/launch_background.xml` ändert, ändert nichts Sichtbares. Ab
+  Android 12 zeichnet das System den Startbildschirm selbst, siehe
+  values-v31/styles.xml.
 
   Hier stand `?android:colorBackground` aus der `flutter create`-Vorlage. Das
   löste gegen das damalige helle Eltern-Theme zu Weiß auf, und beim ersten
   Gerätelauf war genau das mehrere Sekunden zu sehen. Zur Farbe siehe
   values/colors.xml, zu den Themes values/styles.xml.
 
-  Inhaltsgleich mit drawable/launch_background.xml. Beide verweisen auf
-  dieselbe benannte Farbe, es gibt also keinen zweiten Wert, der driften
-  könnte. Den Qualifizierer bräuchte diese Fassung nicht mehr; die Vorlage legt
-  beide Dateien an, und eine davon zu entfernen ist eine eigene Aufräum-
-  Entscheidung.
+  Seit P34 liegt die Marke darüber: die orange Kachel mit „!“, 64 dp breit,
+  auf einer 72 dp hohen Fläche, damit die Mitte der Kachel genau in der Mitte
+  des Fensters steht. `LaunchVeil` in Flutter zeichnet dieselbe Kachel an
+  dieselbe Stelle. Erzeugt von tool/generate_launcher_icon.py.
+
+  Inhaltsgleich mit drawable/launch_background.xml.
 -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:drawable="@color/fact_splash_background" />
+    <item>
+        <bitmap
+            android:gravity="center"
+            android:src="@drawable/launch_mark" />
+    </item>
 </layer-list>

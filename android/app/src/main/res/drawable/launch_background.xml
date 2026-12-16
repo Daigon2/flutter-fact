@@ -9,14 +9,13 @@
   `flutter create`-Vorlage für alles unter API 21, den es hier nicht gibt. Sie
   wird trotzdem mitgeführt, damit die beiden nicht auseinanderlaufen.
 
-  Vorher stand hier `@android:color/white`, in der v21-Fassung
-  `?android:colorBackground`, was gegen das damalige helle Eltern-Theme
-  ebenfalls Weiß ergab. Zur Farbe siehe values/colors.xml.
-
-  Ein eigenes Startsymbol gehört, wenn es kommt, als zweites <item> mit
-  <bitmap android:gravity="center"> hierher. Auf Android 12 und neuer zeichnet
-  das System stattdessen das App-Symbol; das ist eine eigene Aufgabe.
+  Zur Farbe siehe values/colors.xml, zur Marke drawable-v21.
 -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:drawable="@color/fact_splash_background" />
+    <item>
+        <bitmap
+            android:gravity="center"
+            android:src="@drawable/launch_mark" />
+    </item>
 </layer-list>

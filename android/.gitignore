@@ -12,3 +12,6 @@ GeneratedPluginRegistrant.java
 key.properties
 **/*.keystore
 **/*.jks
+
+# Kotlin-Daemon-Daten aus `flutter build apk` (P34).
+.kotlin/

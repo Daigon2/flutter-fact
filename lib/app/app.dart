@@ -1,3 +1,4 @@
+import 'package:fact_app/app/launch/launch_veil.dart';
 import 'package:fact_app/app/localization/app_language.dart';
 import 'package:fact_app/app/localization/localization_providers.dart';
 import 'package:fact_app/app/routing/app_router.dart';
@@ -12,7 +13,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// Wurzel-Widget. Hält ausschließlich Routing, Theme und Localization
 /// zusammen. Fachlogik hat hier nichts zu suchen.
 class FactApp extends ConsumerWidget {
-  const FactApp({super.key});
+  const FactApp({super.key, this.launchVeilHold});
+
+  /// Wie lange der Lade-Splash nach dem ersten Frame steht, P34.
+  ///
+  /// `null` heißt: kein Lade-Splash. Nur `bootstrap()` setzt ihn, siehe
+  /// `LaunchVeil`; Tests, die die App direkt pumpen, warten so auf nichts.
+  final Duration? launchVeilHold;
 
   /// Einmal aufgebaut, nicht bei jedem Rebuild: `MaterialApp` sucht in dieser
   /// Liste nach der passenden Sprache.
@@ -47,12 +54,19 @@ class FactApp extends ConsumerWidget {
       // `builder` und nicht ein Widget um `MaterialApp.router` herum: der
       // Scope muss **unterhalb** des Navigators liegen, sonst wäre seine
       // Bezugsfläche der Bildschirm statt des dargestellten Rahmens.
-      builder: (context, child) => AnchorScope(
-        knownMissingAnchors: DiscoveryAnchors.knownMissing,
-        // `child` ist bei `MaterialApp.router` nur in Ausnahmefällen null;
-        // ein `SizedBox.shrink()` ist dann die ehrlichere Antwort als ein `!`.
-        child: child ?? const SizedBox.shrink(),
-      ),
+      builder: (context, child) {
+        final Widget scoped = AnchorScope(
+          knownMissingAnchors: DiscoveryAnchors.knownMissing,
+          // `child` ist bei `MaterialApp.router` nur in Ausnahmefällen null;
+          // ein `SizedBox.shrink()` ist dann die ehrlichere Antwort als ein
+          // `!`.
+          child: child ?? const SizedBox.shrink(),
+        );
+        // Der Lade-Splash liegt über dem Anker-Scope und ändert dessen
+        // Bezugsfläche nicht: er ist ein `Stack` in derselben Größe.
+        final Duration? hold = launchVeilHold;
+        return hold == null ? scoped : LaunchVeil(hold: hold, child: scoped);
+      },
       // Die App-Texte kommen aus `app/localization`, nicht von hier.
       // `flutter_localizations` liefert nur die Rahmentexte von Material und
       // Cupertino sowie Datums- und Zahlenformate in der gewählten Sprache.

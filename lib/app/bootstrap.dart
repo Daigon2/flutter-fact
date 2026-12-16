@@ -1,4 +1,5 @@
 import 'package:fact_app/app/app.dart';
+import 'package:fact_app/app/launch/launch_veil.dart';
 import 'package:fact_app/app/localization/localization_providers.dart';
 import 'package:fact_app/app/onboarding/key_value_tour_store.dart';
 import 'package:fact_app/app/onboarding/onboarding_providers.dart';
@@ -73,6 +74,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// Tests, die ihn selbst überschreiben. Ohne `--dart-define` laufen die Tests
 /// deshalb unverändert.
 Future<void> bootstrap() async {
+  // P34: die Mindestzeit des Lade-Splashs zählt ab hier, wie `MIN_MS` der PWA
+  // ab dem Laden der Seite. Was Supabase und der Gerätespeicher davon schon
+  // verbrauchen, sieht der Nutzer bereits als Startbild des Systems, mit
+  // derselben Marke.
+  final Stopwatch launchClock = Stopwatch()..start();
   WidgetsFlutterBinding.ensureInitialized();
 
   try {
@@ -102,7 +108,10 @@ Future<void> bootstrap() async {
   await markTourDevice(preferences, now: DateTime.now());
 
   runApp(
-    productionProviderScope(preferences: preferences, child: const FactApp()),
+    productionProviderScope(
+      preferences: preferences,
+      child: FactApp(launchVeilHold: LaunchVeil.holdAfter(launchClock.elapsed)),
+    ),
   );
 }
 

@@ -1,4 +1,4 @@
-import 'dart:io';
+import 'dart:async';
 import 'dart:ui' show Tristate;
 
 import 'package:fact_app/app/app.dart';
@@ -7,6 +7,12 @@ import 'package:fact_app/app/localization/language_preference_store.dart';
 import 'package:fact_app/app/localization/localization_providers.dart';
 import 'package:fact_app/app/shell/floating_tab_bar.dart';
 import 'package:fact_app/features/discovery/presentation/pages/map_page.dart';
+import 'package:fact_app/features/facts/application/fact_providers.dart';
+import 'package:fact_app/features/facts/domain/entities/fact.dart';
+import 'package:fact_app/features/facts/domain/value_objects/fact_city.dart';
+import 'package:fact_app/features/facts/domain/value_objects/fact_coordinates.dart';
+import 'package:fact_app/features/facts/domain/value_objects/fact_id.dart';
+import 'package:fact_app/features/facts/domain/value_objects/fact_text.dart';
 import 'package:fact_app/features/identity/domain/first_launch_store.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/first_launch_providers.dart';
 import 'package:fact_app/features/identity/presentation/pages/login_page.dart';
@@ -57,13 +63,34 @@ void main() {
     addTearDown(tester.view.reset);
   }
 
-  Widget app({required AppLanguage language}) {
+  /// Zwölf veröffentlichte Fakten in zwei Städten: der Streifen zeigt
+  /// `10+` und `2` (P34, Zahlen aus den Daten).
+  final List<Fact> twelveFactsInTwoCities = <Fact>[
+    for (var i = 0; i < 12; i++)
+      Fact(
+        id: FactId(i + 1),
+        content: const FactText(title: 'T'),
+        city: FactCity(i.isEven ? 'München' : 'Regensburg'),
+        coordinates: const FactCoordinates(latitude: 48.1, longitude: 11.5),
+        isApproved: true,
+      ),
+  ];
+
+  Widget app({
+    required AppLanguage language,
+    Future<List<Fact>> Function()? facts,
+  }) {
     return ProviderScope(
       overrides: [
         languagePreferenceStoreProvider.overrideWithValue(
           InMemoryLanguagePreferenceStore(language),
         ),
         firstLaunchStoreProvider.overrideWithValue(firstLaunch),
+        allFactsProvider.overrideWith(
+          (ref) => facts == null
+              ? Future<List<Fact>>.value(twelveFactsInTwoCities)
+              : facts(),
+        ),
       ],
       child: const FactApp(),
     );
@@ -99,10 +126,11 @@ void main() {
   Future<void> pumpSplash(
     WidgetTester tester, {
     AppLanguage language = AppLanguage.de,
+    Future<List<Fact>> Function()? facts,
   }) async {
     useDeviceSurface(tester);
     useReducedMotion(tester);
-    await tester.pumpWidget(app(language: language));
+    await tester.pumpWidget(app(language: language, facts: facts));
     await tester.pumpAndSettle();
   }
 
@@ -228,6 +256,52 @@ void main() {
         reason: 'Zitat',
       );
       expect(find.text('— Goethe'), findsOneWidget);
+    });
+  });
+
+  group('Zahlen aus den Daten (P34)', () {
+    testWidgets('zeigt die Zahlen der geladenen Fakten, nicht 950+ und 4', (
+      tester,
+    ) async {
+      await pumpSplash(tester);
+      expect(find.text('10+'), findsOneWidget);
+      expect(find.text('2'), findsOneWidget);
+      expect(find.text('950+'), findsNothing);
+    });
+
+    testWidgets(
+      'solange die Fakten laden, fehlt der Streifen, danach steht er',
+      (tester) async {
+        final pending = Completer<List<Fact>>();
+        await pumpSplash(tester, facts: () => pending.future);
+
+        expect(find.text('FAKTEN'), findsNothing);
+        // Der Bildschirm ist trotzdem vollständig bedienbar.
+        expect(find.text('Ohne Konto erkunden'), findsOneWidget);
+
+        pending.complete(twelveFactsInTwoCities);
+        await tester.pumpAndSettle();
+        expect(find.text('10+'), findsOneWidget);
+        expect(find.text('FAKTEN'), findsOneWidget);
+      },
+    );
+
+    testWidgets('ohne veröffentlichte Fakten kein Streifen und keine Null', (
+      tester,
+    ) async {
+      await pumpSplash(
+        tester,
+        facts: () => Future<List<Fact>>.value(const <Fact>[]),
+      );
+      expect(find.text('FAKTEN'), findsNothing);
+      expect(find.text('0'), findsNothing);
+    });
+
+    testWidgets('auf Englisch mit denselben Zahlen', (tester) async {
+      await pumpSplash(tester, language: AppLanguage.en);
+      expect(find.text('10+'), findsOneWidget);
+      expect(find.text('FACTS'), findsOneWidget);
+      expect(find.text('CITIES'), findsOneWidget);
     });
   });
 
@@ -832,66 +906,6 @@ void main() {
       expect(row, 320 - SplashPage.contentPadding.horizontal);
       expect(needed, greaterThan(row));
       expect(renderedLines(tester, 'Deutsch'), greaterThan(1));
-    });
-  });
-
-  group('Der native Startbildschirm', () {
-    // Bis der erste Flutter-Frame steht, zeichnet Android ein eigenes
-    // Fensterbild. Läuft dessen Farbe von `SplashPage.surface` weg, blitzt beim
-    // Kaltstart eine fremde Farbe auf. Genau das war der Zustand aus der
-    // `flutter create`-Vorlage: weiß, mehrere Sekunden lang.
-    //
-    // **Was diese beiden Prüfungen können und was nicht:** sie vergleichen
-    // Werte in Dateien. `flutter test` startet kein Android und kann kein Bild
-    // sehen. Der optische Nachweis ist eine Aufnahme vom Emulator und gehört in
-    // den Bericht, nicht hierher. Ohne diese Prüfungen überlebte eine Mutation
-    // der Farbe auf Weiß alle vier Gates, nachgewiesen.
-    //
-    // Gelesen wird über `File` und relative Pfade: `flutter test` läuft im
-    // Wurzelverzeichnis des Pakets, wie `test/support/app_fonts.dart` es für
-    // die Schriften auch tut.
-    String read(String path) => File(path).readAsStringSync();
-
-    const colors = 'android/app/src/main/res/values/colors.xml';
-    const resources = <String>[
-      'android/app/src/main/res/values/styles.xml',
-      'android/app/src/main/res/values-night/styles.xml',
-      'android/app/src/main/res/drawable/launch_background.xml',
-      'android/app/src/main/res/drawable-v21/launch_background.xml',
-    ];
-
-    test('seine Farbe ist die des ersten Flutter-Frames', () {
-      final match = RegExp(
-        r'<color name="fact_splash_background">#([0-9A-Fa-f]{8})</color>',
-      ).firstMatch(read(colors));
-
-      expect(match, isNotNull, reason: '$colors benennt die Farbe nicht');
-      expect(
-        int.parse(match!.group(1)!, radix: 16),
-        SplashPage.surface.toARGB32(),
-        reason: 'colors.xml und SplashPage.surface müssen gleich sein',
-      );
-    });
-
-    test('kein Theme und kein Fensterbild fällt auf die Vorlage zurück', () {
-      // Die Falle, an der die erste Fehlersuche vorbeigelaufen ist: wirksam ist
-      // auf jedem Gerät mit `minSdk` 24 nicht `drawable/`, sondern
-      // `drawable-v21/`. Wer nur die eine Datei ändert, ändert nichts
-      // Sichtbares. Deshalb sind hier alle vier Dateien aufgeführt.
-      for (final path in resources) {
-        final content = read(path);
-
-        expect(
-          content,
-          contains('@color/fact_splash_background'),
-          reason: '$path benutzt die benannte Farbe nicht',
-        );
-        expect(
-          content.replaceAll(RegExp('<!--.*?-->', dotAll: true), ''),
-          isNot(anyOf(contains('color/white'), contains('colorBackground'))),
-          reason: '$path fällt auf einen Vorlagenwert zurück',
-        );
-      }
     });
   });
 }

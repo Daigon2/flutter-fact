@@ -18,6 +18,7 @@ lib/
 ├── app/
 │   ├── bootstrap.dart
 │   ├── app.dart
+│   ├── launch/
 │   ├── onboarding/
 │   ├── routing/
 │   │   ├── app_router.dart
@@ -136,6 +137,11 @@ features/settings/
   the sense of `architecture-overview.md` §5, not routing infrastructure, so it
   does not belong under `app/routing/`. It contains no business rules and no
   feature imports; feature pages are supplied through the router.
+
+- `app/launch/` holds the launch veil, the first Flutter frame that continues
+  the native launch screen (P34). It is app-wide composition like
+  `app/shell/`, sits in the `builder` of `MaterialApp.router` above every first
+  screen, and contains no feature imports and no business rules.
 
 - `core/anchors/` owns the anchor mechanism only. Anchor identifiers belong to
   the surface that draws the widget, never to `core`: tab anchors live in
