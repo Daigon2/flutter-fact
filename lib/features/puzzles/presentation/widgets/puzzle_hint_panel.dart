@@ -1,0 +1,139 @@
+import 'package:fact_app/app/localization/app_strings.dart';
+import 'package:fact_app/app/localization/localization_providers.dart';
+import 'package:fact_app/app/theme/fact_colors.dart';
+import 'package:fact_app/app/theme/fact_typography.dart';
+import 'package:fact_app/features/puzzles/application/puzzle_session.dart';
+import 'package:fact_app/features/puzzles/domain/entities/puzzle.dart';
+import 'package:fact_app/features/puzzles/domain/entities/puzzle_hint.dart';
+import 'package:fact_app/features/puzzles/presentation/puzzle_failure_text.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+/// Die Tipps unter der Antwort, `puzzle-sheet.jsx:296-316`, mit den bis zu
+/// drei Stufen und dem Preis des Servers (P15, J30).
+class PuzzleHintPanel extends ConsumerWidget {
+  /// Erzeugt die Anzeige.
+  const PuzzleHintPanel({
+    required this.puzzle,
+    required this.session,
+    required this.onShowNext,
+    super.key,
+  });
+
+  /// Der Knopf zum nächsten Tipp.
+  static const Key buttonKey = Key('puzzle-hint-button');
+
+  /// Das Rätsel.
+  final Puzzle puzzle;
+
+  /// Sein Stand.
+  final PuzzleSession session;
+
+  /// Deckt den nächsten Tipp auf oder holt die Liste.
+  final VoidCallback onShowNext;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final AppStrings strings = ref.watch(appStringsProvider);
+    final FactColors colors = context.factColors;
+    final List<PuzzleHint>? hints = session.hintsFor(puzzle);
+    final PuzzleHint? next = session.nextHintFor(puzzle);
+    final TextStyle body = FactTypography.bodyText.copyWith(
+      fontSize: 15,
+      height: 1.5,
+      color: colors.ink,
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        for (final PuzzleHint hint in hints ?? const <PuzzleHint>[])
+          if (hint.isOpen)
+            Container(
+              margin: const EdgeInsets.only(top: 12),
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                color: const Color.fromRGBO(245, 197, 24, 0.10),
+                border: Border.all(
+                  color: const Color.fromRGBO(245, 197, 24, 0.30),
+                ),
+                borderRadius: const BorderRadius.all(Radius.circular(12)),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Text(
+                    '💡 ${strings.text('puzzle.tip')} ${hint.number}',
+                    style: body.copyWith(fontWeight: FontWeight.w700),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(hint.text ?? '', style: body),
+                ],
+              ),
+            ),
+        if (hints != null && hints.isEmpty)
+          Padding(
+            padding: const EdgeInsets.only(top: 16),
+            child: Text(
+              strings.text('puzzle.hint.none'),
+              textAlign: TextAlign.center,
+              style: body.copyWith(color: colors.ink2),
+            ),
+          ),
+        if (session.hintFailure case final failure?)
+          Padding(
+            padding: const EdgeInsets.only(top: 12),
+            child: Semantics(
+              liveRegion: true,
+              child: Text(
+                puzzleHintFailureText(failure, strings),
+                textAlign: TextAlign.center,
+                style: body.copyWith(color: colors.red),
+              ),
+            ),
+          ),
+        if (hints == null || next != null)
+          Padding(
+            padding: const EdgeInsets.only(top: 16),
+            child: OutlinedButton(
+              key: buttonKey,
+              onPressed: session.isLoadingHints ? null : onShowNext,
+              style: OutlinedButton.styleFrom(
+                minimumSize: const Size.fromHeight(48),
+                padding: const EdgeInsets.all(12),
+                foregroundColor: colors.ink2,
+                side: BorderSide(color: colors.ink2),
+                shape: const RoundedRectangleBorder(
+                  borderRadius: BorderRadius.all(Radius.circular(12)),
+                ),
+              ),
+              child: Text(
+                '💡 ${_label(hints, next, strings)}',
+                textAlign: TextAlign.center,
+                style: body.copyWith(color: colors.ink2),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+
+  /// „Kostenlos“ steht erst da, wenn der Server es gesagt hat.
+  static String _label(
+    List<PuzzleHint>? hints,
+    PuzzleHint? next,
+    AppStrings strings,
+  ) {
+    if (next == null) {
+      return strings.text('puzzle.hint.ask');
+    }
+    if (next.price > 0) {
+      return strings.text(
+        'puzzle.hint.buy',
+        params: <String, String>{'price': '${next.price}'},
+      );
+    }
+    return next.number == 1
+        ? strings.text('puzzle.showTip')
+        : strings.text('puzzle.hint.next');
+  }
+}

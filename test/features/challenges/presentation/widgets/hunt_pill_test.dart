@@ -8,7 +8,6 @@ import 'package:fact_app/features/challenges/application/hunt_plan.dart';
 import 'package:fact_app/features/challenges/application/hunt_run.dart';
 import 'package:fact_app/features/challenges/domain/active_hunt_store.dart';
 import 'package:fact_app/features/challenges/domain/entities/active_hunt.dart';
-import 'package:fact_app/features/challenges/domain/hunt_hints.dart';
 import 'package:fact_app/features/challenges/domain/value_objects/hunt_duration.dart';
 import 'package:fact_app/features/challenges/presentation/widgets/hunt_pill.dart';
 import 'package:fact_app/features/facts/domain/entities/fact.dart';
@@ -23,7 +22,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-/// Die Jagd-Pille, `HuntPill` in `02_Frontend/app/screen-map.jsx:1011-1135`.
+/// Die Jagd-Pille, `HuntPill` in `02_Frontend/app/screen-map.jsx:1668-1858`.
 ///
 /// ## Der Rahmen
 ///
@@ -37,7 +36,7 @@ import 'package:flutter_test/flutter_test.dart';
 /// laufende Jagd). Ein Test, der eine laufende Jagd braucht, überschreibt ihn
 /// mit [_SeededHuntRunNotifier], deren `build()` den vorbereiteten [HuntRun]
 /// liefert, statt `null` wie der echte Notifier. Der Schreibweg
-/// (`unlockHint`, `_apply`) bleibt dabei der echte: nur der Startwert ist
+/// (`skipStop`, `_apply`) bleibt dabei der echte: nur der Startwert ist
 /// gestellt.
 void main() {
   Future<ProviderContainer> pumpPill(
@@ -46,6 +45,8 @@ void main() {
     MapPosition? userPosition,
     ActiveHuntStore? store,
     AppLanguage? language,
+    ValueChanged<int>? onOpenPuzzle,
+    VoidCallback? onShowResult,
   }) async {
     final ProviderContainer container = ProviderContainer(
       overrides: [
@@ -62,7 +63,15 @@ void main() {
         container: container,
         child: MaterialApp(
           theme: FactTheme.light(),
-          home: Scaffold(body: HuntPill(userPosition: userPosition)),
+          home: Scaffold(
+            body: SingleChildScrollView(
+              child: HuntPill(
+                userPosition: userPosition,
+                onOpenPuzzle: onOpenPuzzle ?? (_) {},
+                onShowResult: onShowResult ?? () {},
+              ),
+            ),
+          ),
         ),
       ),
     );
@@ -84,25 +93,15 @@ void main() {
   });
 
   group('Die eingeklappte Zeile', () {
-    testWidgets('Stationszeile und Titel stimmen', (tester) async {
-      final HuntRun run = HuntRun.start(_plan(stopCount: 3));
-
-      await pumpPill(tester, initialRun: run);
-
-      expect(find.text('STATION 1 / 3'), findsOneWidget);
-      expect(find.text('Fakt 1'), findsOneWidget);
-    });
-
-    testWidgets('auf Englisch steht der englische Titel da', (tester) async {
-      // E-105: die Pille zeigte auch dann den deutschen Titel.
+    testWidgets('nennt die Station, aber nicht, wohin es geht', (tester) async {
       await pumpPill(
         tester,
-        initialRun: HuntRun.start(_plan(stopCount: 3)),
-        language: AppLanguage.en,
+        initialRun: HuntRun.start(_plan(stopCount: 3), startedAt: _start),
       );
 
-      expect(find.text('Fact 1'), findsOneWidget);
-      expect(find.text('Fakt 1'), findsNothing);
+      expect(find.text('STATION 1 / 3'), findsOneWidget);
+      expect(find.text('Finde den nächsten Ort'), findsOneWidget);
+      expect(find.textContaining('Fakt 1'), findsNothing);
     });
 
     testWidgets('leicht mit Nutzerposition und Peilung: Pfeil und Distanz', (
@@ -110,6 +109,7 @@ void main() {
     ) async {
       final HuntRun run = HuntRun.start(
         _plan(stopCount: 2, difficulty: PuzzleDifficulty.leicht),
+        startedAt: _start,
       );
 
       await pumpPill(
@@ -132,6 +132,7 @@ void main() {
       // "showsArrow ignorieren", zeigt dieser Test trotzdem den Pfeil.
       final HuntRun run = HuntRun.start(
         _plan(stopCount: 2, difficulty: PuzzleDifficulty.mittel),
+        startedAt: _start,
       );
 
       await pumpPill(
@@ -149,6 +150,7 @@ void main() {
     ) async {
       final HuntRun run = HuntRun.start(
         _plan(stopCount: 2, difficulty: PuzzleDifficulty.schwer),
+        startedAt: _start,
       );
 
       await pumpPill(
@@ -166,6 +168,7 @@ void main() {
     ) async {
       final HuntRun run = HuntRun.start(
         _plan(stopCount: 2, difficulty: PuzzleDifficulty.leicht),
+        startedAt: _start,
       );
 
       await pumpPill(tester, initialRun: run);
@@ -190,142 +193,154 @@ void main() {
     );
   });
 
-  group('Ausgeklappt', () {
-    testWidgets(
-      'der erste Hinweis ist offen, die anderen zeigen Knöpfe mit 20 und 30',
-      (tester) async {
-        final HuntRun run = HuntRun.start(_plan(stopCount: 2));
+  group('Ankunft', () {
+    for (final PuzzleDifficulty difficulty in PuzzleDifficulty.values) {
+      testWidgets('${difficulty.code}: bis 150 m geht das Rätsel auf', (
+        tester,
+      ) async {
+        final HuntRun run = HuntRun.start(
+          _plan(stopCount: 2, difficulty: difficulty),
+          startedAt: _start,
+        ).skipStop(0, at: _start);
+        final List<int> opened = <int>[];
 
-        await pumpPill(tester, initialRun: run);
-        await tester.tap(find.byType(HuntPill));
-        await tester.pumpAndSettle();
-
-        // Index 0 ist frei: der Text der **nächsten** Station steht da, nicht
-        // der Rückfalltext, denn Stopp 2 trägt einen eigenen ersten Hinweis.
-        expect(find.text('Hinweis 2.1'), findsOneWidget);
-        expect(
-          find.textContaining('Tipp freischalten (−20'),
-          findsOneWidget,
-          reason: 'Kosten von Hinweis 2, huntHintCosts[1]',
-        );
-        expect(
-          find.textContaining('Tipp freischalten (−30'),
-          findsOneWidget,
-          reason: 'Kosten von Hinweis 3, huntHintCosts[2]',
-        );
-        expect(huntHintCosts, <int>[
-          0,
-          20,
-          30,
-        ], reason: 'Gegenprobe der Zahlen');
-      },
-    );
-
-    testWidgets(
-      'ein Tipp auf einen gesperrten Hinweis schaltet ihn frei, die Kosten '
-      'landen an der aktuellen Station',
-      (tester) async {
-        final HuntRun run = HuntRun.start(_plan(stopCount: 2));
-
-        final ProviderContainer container = await pumpPill(
+        await pumpPill(
           tester,
           initialRun: run,
+          userPosition: _stationPositionOf(run, offsetMeters: 149),
+          onOpenPuzzle: opened.add,
         );
-        await tester.tap(find.byType(HuntPill));
-        await tester.pumpAndSettle();
+        expect(find.text('Du bist da. Löse das Rätsel!'), findsOneWidget);
+        await tester.tap(find.byKey(HuntPill.openPuzzleKey));
+        expect(opened, <int>[1]);
+      });
+    }
 
-        await tester.tap(find.textContaining('Tipp freischalten (−20'));
-        await tester.pumpAndSettle();
+    testWidgets('weiter weg nicht', (tester) async {
+      final HuntRun run = HuntRun.start(_plan(stopCount: 2), startedAt: _start);
+      await pumpPill(
+        tester,
+        initialRun: run,
+        userPosition: _stationPositionOf(run, offsetMeters: 151),
+      );
+      expect(find.byKey(HuntPill.openPuzzleKey), findsNothing);
+    });
+  });
 
-        final HuntRun? after = container.read(huntRunProvider);
-        expect(after, isNotNull);
-        expect(after!.unlockedHintIndices, contains(1));
-        expect(after.stops[0].hintCostSpent, 20);
-      },
+  testWidgets('am Ende führt die Pille zum Ergebnis', (tester) async {
+    int shown = 0;
+    await pumpPill(
+      tester,
+      initialRun: HuntRun.start(
+        _plan(stopCount: 1),
+        startedAt: _start,
+      ).skipStop(0, at: _start),
+      onShowResult: () => shown++,
     );
+    expect(find.textContaining('Schnitzeljagd geschafft!'), findsOneWidget);
+    await tester.tap(find.byKey(HuntPill.resultKey));
+    expect(shown, 1);
+  });
 
-    testWidgets(
-      'scheitert das Speichern nach dem Freischalten, wird es gemeldet und '
-      'nicht verschluckt',
-      (tester) async {
-        // Der Tipp stößt einen Schreibvorgang an, auf den niemand wartet.
-        // `docs/engineering/flutter.md` §7 verlangt für abgekoppelte Arbeit
-        // einen Helfer mit Fehlermeldung; ein verworfenes `Future` landete
-        // als unbehandelter Fehler in der Zone, ohne Herkunft.
-        final List<FlutterErrorDetails> reported = <FlutterErrorDetails>[];
-        final HuntRun run = HuntRun.start(_plan(stopCount: 2));
+  group('Ausgeklappt', () {
+    Future<void> expand(WidgetTester tester) async {
+      await tester.tap(find.byKey(HuntPill.rowKey));
+      await tester.pump();
+    }
 
-        await pumpPill(tester, initialRun: run, store: _FailingWriteStore());
-        await tester.tap(find.byType(HuntPill));
-        await tester.pumpAndSettle();
-
-        final FlutterExceptionHandler? previous = FlutterError.onError;
-        FlutterError.onError = reported.add;
-        try {
-          await tester.tap(find.textContaining('Tipp freischalten (−20'));
-          await tester.pump();
-        } finally {
-          FlutterError.onError = previous;
-        }
-
-        expect(reported, hasLength(1));
-        expect(reported.single.exception, isA<StateError>());
-        expect(
-          reported.single.context.toString(),
-          contains('challenges.hunt_pill.unlock_hint'),
-        );
-      },
-    );
-
-    testWidgets('ein Hinweis ohne Text und gesperrt wird nicht gezeigt', (
+    testWidgets('nur der freie Hinweis, und zwar zur aktuellen Station', (
       tester,
     ) async {
-      // Stopp 2 (die nächste Station ab Stopp 1) trägt nur einen Hinweistext.
-      final HuntRun run = HuntRun.start(
-        _plan(stopCount: 2, secondStopHints: const <String>['Nur der erste']),
+      // E-60. Für die bezahlten gibt es auf dem Server weder Preis noch
+      // Abzug, also steht auch keiner da.
+      await pumpPill(
+        tester,
+        initialRun: HuntRun.start(_plan(stopCount: 2), startedAt: _start),
       );
+      await expand(tester);
 
-      await pumpPill(tester, initialRun: run);
-      await tester.tap(find.byType(HuntPill));
-      await tester.pumpAndSettle();
-
-      expect(find.text('Nur der erste'), findsOneWidget);
-      expect(find.textContaining('Tipp freischalten'), findsNothing);
+      expect(find.text('Hinweis 1.1'), findsOneWidget);
+      expect(find.textContaining('Hinweis 2'), findsNothing);
+      expect(find.textContaining('Coins'), findsNothing);
     });
 
-    testWidgets(
-      'an der letzten Station steht nur der Rückfallsatz, und der ist offen',
-      (tester) async {
-        // **Der Test hieß zuerst „gibt es keine Hinweistexte" und war grün,
-        // obwohl das Verhalten falsch war.** Er prüfte nur die Abwesenheit der
-        // Texte „Hinweis n.m", und die fehlen in beiden Fassungen. Die Quelle
-        // fällt an der letzten Station in den else-Zweig ihres Ausdrucks
-        // (`:1035-1043`) und zeigt dort sehr wohl den Rückfallsatz an Index 0.
-        // Muster 22 in „Wie Tests hier blind werden" ist derselbe Fehler in
-        // grün: eine Zusicherung, die zwei verschiedene Zustände nicht
-        // unterscheidet.
-        HuntRun run = HuntRun.start(_plan(stopCount: 2));
-        run = run.skipStop(0);
-        expect(run.currentStopIndex, 1, reason: 'Vorbedingung des Tests');
+    testWidgets('auf Englisch kein deutscher Hinweis', (tester) async {
+      await pumpPill(
+        tester,
+        initialRun: HuntRun.start(_plan(stopCount: 2), startedAt: _start),
+        language: AppLanguage.en,
+      );
+      await expand(tester);
+      expect(find.textContaining('Hinweis'), findsNothing);
+      expect(find.text('Take a careful look around you.'), findsOneWidget);
+    });
 
-        await pumpPill(tester, initialRun: run);
-        await tester.tap(find.byType(HuntPill));
-        await tester.pumpAndSettle();
+    testWidgets('überspringen fragt erst nach', (tester) async {
+      final ProviderContainer container = await pumpPill(
+        tester,
+        initialRun: HuntRun.start(_plan(stopCount: 2), startedAt: _start),
+      );
+      await expand(tester);
+      await tester.tap(find.byKey(HuntPill.skipKey));
+      await tester.pump();
+      expect(container.read(huntRunProvider)!.currentStopIndex, 0);
 
-        // Der Rückfallsatz steht da, offen, weil Index 0 immer frei ist.
-        expect(
-          find.text('Schau dich in der Umgebung aufmerksam um.'),
-          findsOneWidget,
-        );
-        // Und nur er: keine Texte der Stationen, keine gesperrten Knöpfe.
-        expect(find.textContaining('Hinweis'), findsNothing);
-        expect(find.textContaining('Tipp freischalten'), findsNothing);
-        expect(find.text('—'), findsNothing);
-        expect(find.text('Schließen'), findsOneWidget);
-      },
-    );
+      await tester.tap(find.byKey(HuntPill.confirmSkipKey));
+      await tester.pump();
+      expect(container.read(huntRunProvider)!.currentStopIndex, 1);
+      expect(
+        container.read(huntRunProvider)!.stops.first.status,
+        HuntStopStatus.skipped,
+      );
+    });
+
+    testWidgets('scheitert das Speichern, wird es gemeldet', (tester) async {
+      final List<FlutterErrorDetails> reported = <FlutterErrorDetails>[];
+      await pumpPill(
+        tester,
+        initialRun: HuntRun.start(_plan(stopCount: 2), startedAt: _start),
+        store: _FailingWriteStore(),
+      );
+      await expand(tester);
+      await tester.tap(find.byKey(HuntPill.skipKey));
+      await tester.pump();
+
+      final FlutterExceptionHandler? previous = FlutterError.onError;
+      FlutterError.onError = reported.add;
+      try {
+        await tester.tap(find.byKey(HuntPill.confirmSkipKey));
+        await tester.pump();
+      } finally {
+        FlutterError.onError = previous;
+      }
+      expect(reported.single.exception, isA<StateError>());
+    });
+
+    testWidgets('große Schrift auf schmalem Gerät läuft nicht über', (
+      tester,
+    ) async {
+      tester.view
+        ..physicalSize = const Size(336, 900)
+        ..devicePixelRatio = 1;
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.view.reset);
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      final HuntRun run = HuntRun.start(_plan(stopCount: 2), startedAt: _start);
+      await pumpPill(
+        tester,
+        initialRun: run,
+        userPosition: _stationPositionOf(run, offsetMeters: 100),
+      );
+      await expand(tester);
+      await tester.ensureVisible(find.byKey(HuntPill.skipKey));
+      await tester.tap(find.byKey(HuntPill.skipKey));
+      await tester.pump();
+      expect(tester.takeException(), isNull);
+    });
   });
 }
+
+final DateTime _start = DateTime(2026, 12, 16, 12);
 
 /// Ein feststehendes [AppStrings] für den reinen Funktionstest der
 /// Distanzformatierung, ohne Widget-Baum.
@@ -346,15 +361,10 @@ MapPosition _stationPositionOf(HuntRun run, {required double offsetMeters}) {
   );
 }
 
-/// Ein [HuntPlan] mit [stopCount] Stationen. Jede außer der letzten trägt drei
-/// Hinweistexte für die **nächste** Station (`Hinweis {n}.1` bis `.3`), damit
-/// ein Test an Stopp `i` sofort sieht, ob er die Hinweise von `i` oder von
-/// `i + 1` bekommen hat. [secondStopHints] überschreibt die Hinweise der
-/// zweiten Station, für den Fall mit fehlendem Text.
+/// Jede Station trägt ihre eigenen drei Hinweise, `Hinweis {n}.1` bis `.3`.
 HuntPlan _plan({
   required int stopCount,
   PuzzleDifficulty difficulty = PuzzleDifficulty.leicht,
-  List<String>? secondStopHints,
 }) {
   return HuntPlan(
     stops: <HuntStop>[
@@ -362,9 +372,7 @@ HuntPlan _plan({
         HuntStop(
           fact: _fact(
             i,
-            hints: i == 2 && secondStopHints != null
-                ? secondStopHints
-                : <String>['Hinweis $i.1', 'Hinweis $i.2', 'Hinweis $i.3'],
+            hints: <String>['Hinweis $i.1', 'Hinweis $i.2', 'Hinweis $i.3'],
           ),
           puzzle: _puzzle(),
         ),

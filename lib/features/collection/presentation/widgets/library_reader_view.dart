@@ -419,7 +419,6 @@ class LibraryReaderView extends ConsumerWidget {
           TextSpan(text: rest),
         ],
       ),
-      textAlign: TextAlign.justify,
       style: FactTypography.bodyText.copyWith(
         fontSize: libraryReaderBodySize,
         height: libraryReaderBodyHeight,
@@ -440,7 +439,6 @@ class LibraryReaderView extends ConsumerWidget {
   }) {
     final Widget content = Text(
       text,
-      textAlign: TextAlign.justify,
       style: FactTypography.bodyText.copyWith(
         fontSize: fontSize,
         height: libraryReaderBodyHeight,

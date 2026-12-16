@@ -1,89 +1,83 @@
-/// Die acht Themen, nach denen der Assistent den Faktenpool filtern kann.
+import 'package:fact_app/features/facts/application/fact_category.dart';
+
+/// Die sieben Themen, nach denen der Assistent filtern kann, `CHAL_GENRES` in
+/// `02_Frontend/app/screen-challenge.jsx:1518-1536`.
 ///
-/// Quelle ist `CHAL_GENRES` in `02_Frontend/app/screen-challenge.jsx:1518-1536`.
+/// **Gesucht wird über `category_id`, nicht über das deutsche Wort (P51,
+/// E-131).** Die Quelle verglich mit `facts.genre`; im neuen Schema steht dort
+/// nichts, die Auswahl hatte also keine Wirkung. „Wissenschaft“ fehlt, weil
+/// keine Kategorie dazu passt (D15).
 ///
-/// ## [code] ist ein Datenwert, kein Anzeigetext
+/// Die Zuordnung folgt den Unterzeilen der Quelle (`tour.genre.*.sub`):
+/// „Vergangenheit, dunkle Stunden“ nimmt `dark` mit, „Skurriles, Fun-Facts,
+/// Essen“ nimmt `kul` mit. `kirche` hat dort keinen Platz und steht bei
+/// Architektur, sonst wären diese Fakten über kein Thema erreichbar. `nat`
+/// gibt es in der Datenbank noch nicht, deshalb trägt `geo` heute allein.
 ///
-/// Er steht genau so in der Spalte `facts.genre` und wird vom Generator
-/// verglichen (`hunt-generator.jsx:172`: `genres.includes(f.genre)`). Deshalb
-/// bleibt er deutsch und wird nie übersetzt, wie `Fact.genre` es an seinem
-/// Feld begründet. Die erlaubten Werte stehen als `CHECK`-Bedingung im
-/// geteilten Backend.
-///
-/// ## Warum die Beschriftung aus `tour.genre.*` kommt
-///
-/// `screen-challenge.jsx:1517` sagt über diesen Filter selbst: „compact
-/// multi-select grid, **same domains as Tour**". Der Tour-Planer rendert
-/// dieselben acht Werte mit denselben Emojis und holt die Beschriftung über
-/// `t('tour.genre.<stamm>.label')` (`screen-map.jsx:770-777`). Der
-/// Challenge-Filter schreibt sie stattdessen als Literal ins JSX. Beide Listen
-/// sagen dasselbe, also gewinnt hier die, die einen Schlüssel hat: eine
-/// zwölffache Abschrift in `app_strings_supplement.dart` wäre eine zweite
-/// Textquelle für Text, den die PWA übersetzt führt.
-///
-/// **Eine Beschriftung weicht dabei ab.** `Kunst` heißt im JSX „Kunst"
-/// beziehungsweise „Arts", unter `tour.genre.arts.label` dagegen „Kunst &
-/// Kultur" beziehungsweise „Arts & Culture". Das ist die einzige der acht, und
-/// es ist eine bewusste Entscheidung gegen die Abschrift, keine Unachtsamkeit.
-///
-/// ## Warum diese Tabelle in `presentation` liegt
-///
-/// Sie trägt ein Emoji und einen Sprachschlüssel, also zwei
-/// Oberflächen-Angaben. Was der Generator davon braucht, ist allein [code],
-/// und er nimmt ihn als `String` entgegen, wie die Quelle.
+/// Die Beschriftung kommt aus `tour.genre.*`, weil der Tour-Planer dieselben
+/// Themen mit Schlüssel führt (`screen-map.jsx:770-777`).
 enum ChallengeGenre {
-  /// `📜 Geschichte`, `:1528`.
+  /// Geschichte.
   history(
-    code: 'Geschichte',
     emoji: '📜',
     labelKey: 'tour.genre.history.label',
+    categories: <FactCategory>{FactCategory.hist, FactCategory.dark},
   ),
 
-  /// `👤 Persönlichkeit`, `:1529`.
+  /// Persönlichkeit.
   people(
-    code: 'Persönlichkeit',
     emoji: '👤',
     labelKey: 'tour.genre.people.label',
+    categories: <FactCategory>{FactCategory.pers},
   ),
 
-  /// `🏛 Architektur`, `:1530`.
+  /// Architektur.
   architecture(
-    code: 'Architektur',
     emoji: '🏛',
     labelKey: 'tour.genre.arch.label',
+    categories: <FactCategory>{FactCategory.arch, FactCategory.kirche},
   ),
 
-  /// `🐉 Mythos`, `:1531`.
-  myth(code: 'Mythos', emoji: '🐉', labelKey: 'tour.genre.myth.label'),
-
-  /// `🎯 Kurioses`, `:1532`.
-  curious(code: 'Kurioses', emoji: '🎯', labelKey: 'tour.genre.curious.label'),
-
-  /// `🌳 Natur`, `:1533`.
-  nature(code: 'Natur', emoji: '🌳', labelKey: 'tour.genre.nature.label'),
-
-  /// `🔬 Wissenschaft`, `:1534`.
-  science(
-    code: 'Wissenschaft',
-    emoji: '🔬',
-    labelKey: 'tour.genre.science.label',
+  /// Mythos.
+  myth(
+    emoji: '🐉',
+    labelKey: 'tour.genre.myth.label',
+    categories: <FactCategory>{FactCategory.myth},
   ),
 
-  /// `🎨 Kunst`, `:1535`.
-  arts(code: 'Kunst', emoji: '🎨', labelKey: 'tour.genre.arts.label');
+  /// Kurioses.
+  curious(
+    emoji: '🎯',
+    labelKey: 'tour.genre.curious.label',
+    categories: <FactCategory>{FactCategory.fun, FactCategory.kul},
+  ),
+
+  /// Natur.
+  nature(
+    emoji: '🌳',
+    labelKey: 'tour.genre.nature.label',
+    categories: <FactCategory>{FactCategory.nat, FactCategory.geo},
+  ),
+
+  /// Kunst und Kultur.
+  arts(
+    emoji: '🎨',
+    labelKey: 'tour.genre.arts.label',
+    categories: <FactCategory>{FactCategory.kult},
+  );
 
   const ChallengeGenre({
-    required this.code,
     required this.emoji,
     required this.labelKey,
+    required this.categories,
   });
-
-  /// Der Wert, wie er in `facts.genre` steht.
-  final String code;
 
   /// Das Sinnbild auf der Kachel.
   final String emoji;
 
   /// Der i18n-Schlüssel der Beschriftung.
   final String labelKey;
+
+  /// Die Kategorien, die unter dieses Thema fallen.
+  final Set<FactCategory> categories;
 }

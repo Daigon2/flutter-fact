@@ -1,0 +1,377 @@
+import 'package:fact_app/core/types/operation_id.dart';
+import 'package:fact_app/features/progression/application/progress_providers.dart';
+import 'package:fact_app/features/progression/domain/entities/progress_snapshot.dart';
+import 'package:fact_app/features/puzzles/application/puzzle_providers.dart';
+import 'package:fact_app/features/puzzles/domain/entities/puzzle.dart';
+import 'package:fact_app/features/puzzles/domain/entities/puzzle_answer_result.dart';
+import 'package:fact_app/features/puzzles/domain/entities/puzzle_hint.dart';
+import 'package:fact_app/features/puzzles/domain/failures/puzzle_failure.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+/// Wem ein Rätselstand gehört.
+typedef PuzzleSessionKey = ({String? account, String puzzleId});
+
+/// Der Stand eines Rätsels für ein Konto, solange die App läuft.
+///
+/// **Nach Konto getrennt (E-100).** Ein Wechsel zeigt den Stand des anderen
+/// Kontos, nie den eigenen unter fremdem Namen, und eine Antwort, die erst nach
+/// dem Wechsel eintrifft, landet bei dem Konto, das gefragt hat.
+///
+/// Ein gelöstes Rätsel weiß die App nur aus dieser Sitzung: eine Schnittstelle,
+/// die es nach einem Neustart sagt, gibt es nicht (D16).
+final puzzleSessionProvider =
+    NotifierProvider.family<
+      PuzzleSessionNotifier,
+      PuzzleSession,
+      PuzzleSessionKey
+    >(PuzzleSessionNotifier.new);
+
+/// Was der Bildschirm eines Rätsels zeigt.
+final class PuzzleSession {
+  /// Erzeugt einen Stand.
+  const PuzzleSession({
+    this.draft = '',
+    this.isSubmitting = false,
+    this.result,
+    this.resultAt,
+    this.failure,
+    this.lockedUntilUtc,
+    this.hints,
+    this.hintsLanguageCode,
+    this.isLoadingHints = false,
+    this.hintFailure,
+  });
+
+  /// Die Eingabe: getippter Text, Kennung einer Antwort oder Richtung.
+  final String draft;
+
+  /// Läuft gerade eine Auswertung?
+  final bool isSubmitting;
+
+  /// Die letzte Auswertung des Servers.
+  final PuzzleAnswerResult? result;
+
+  /// Wann [result] eintraf, nach der Uhr des Geräts.
+  ///
+  /// Die Schnitzeljagd erkennt daran, ob eine Gutschrift zu ihr gehört oder
+  /// schon vorher an der Fakt-Akte kam.
+  final DateTime? resultAt;
+
+  /// Warum die letzte Antwort nicht ausgewertet wurde.
+  final PuzzleFailure? failure;
+
+  /// Bis wann keine Antwort mehr angenommen wird.
+  final DateTime? lockedUntilUtc;
+
+  /// Die Tipps, `null` solange niemand gefragt hat.
+  final List<PuzzleHint>? hints;
+
+  /// In welcher Sprache [hints] stehen.
+  final String? hintsLanguageCode;
+
+  /// Wird gerade ein Tipp geholt?
+  final bool isLoadingHints;
+
+  /// Warum das nicht ging.
+  final PuzzleFailure? hintFailure;
+
+  /// Hat der Server eine richtige Antwort bestätigt?
+  bool get isSolved => result?.correct ?? false;
+
+  /// Nimmt der Server gerade keine Antwort an?
+  bool isLockedAt(DateTime now) =>
+      !isSolved && (lockedUntilUtc?.isAfter(now) ?? false);
+
+  /// Die Tipps in der Sprache von [puzzle], `null`, wenn sie noch fehlen.
+  List<PuzzleHint>? hintsFor(Puzzle puzzle) =>
+      hintsLanguageCode == puzzle.languageCode ? hints : null;
+
+  /// Der nächste verdeckte Tipp, `null`, wenn alle offen sind.
+  PuzzleHint? nextHintFor(Puzzle puzzle) {
+    for (final PuzzleHint hint in hintsFor(puzzle) ?? const <PuzzleHint>[]) {
+      if (!hint.isOpen) {
+        return hint;
+      }
+    }
+    return null;
+  }
+}
+
+/// Eine abgeschickte Antwort, deren Ausgang noch offen ist.
+typedef _OpenAttempt = ({
+  String versionId,
+  String languageCode,
+  String answer,
+  String operationId,
+});
+
+typedef _OpenPurchase = ({
+  String versionId,
+  String languageCode,
+  int number,
+  int price,
+  String operationId,
+});
+
+/// Schickt Antworten ab und deckt Tipps auf.
+class PuzzleSessionNotifier extends Notifier<PuzzleSession> {
+  /// Erzeugt den Notifier für [key].
+  PuzzleSessionNotifier(this.key);
+
+  /// Konto und Rätsel.
+  final PuzzleSessionKey key;
+
+  _OpenAttempt? _openAttempt;
+  _OpenPurchase? _openPurchase;
+
+  @override
+  PuzzleSession build() => const PuzzleSession();
+
+  /// Merkt sich die Eingabe. Sie übersteht Funkloch und Schließen.
+  void setDraft(String draft) {
+    if (state.isSubmitting || draft == state.draft) {
+      return;
+    }
+    _emit(draft: draft, clearFailure: true);
+  }
+
+  /// Lässt die Eingabe auf dem Server auswerten.
+  ///
+  /// Solange eine Auswertung läuft, tut ein zweiter Tipp nichts. Bleibt die
+  /// Antwort des Servers aus, trägt die Wiederholung **derselben** Eingabe
+  /// dieselbe Kennung: kam die erste doch an, zählt sie nur einmal. Eine andere
+  /// Eingabe ist ein neuer Versuch und bekommt eine neue.
+  Future<void> submit(Puzzle puzzle) async {
+    final String answer = state.draft.trim();
+    if (state.isSubmitting || state.isSolved || answer.isEmpty) {
+      return;
+    }
+    if (key.account == null) {
+      _emit(failure: const PuzzleSignInRequired());
+      return;
+    }
+    final _OpenAttempt? open = _openAttempt;
+    final _OpenAttempt attempt =
+        open != null &&
+            open.versionId == puzzle.versionId &&
+            open.languageCode == puzzle.languageCode &&
+            open.answer == answer
+        ? open
+        : (
+            versionId: puzzle.versionId,
+            languageCode: puzzle.languageCode,
+            answer: answer,
+            operationId: newOperationId(),
+          );
+    _openAttempt = attempt;
+    _emit(isSubmitting: true, clearFailure: true, clearResult: true);
+    try {
+      final PuzzleAnswerResult result = await ref
+          .read(puzzleRepositoryProvider)
+          .submitAnswer(
+            versionId: attempt.versionId,
+            languageCode: attempt.languageCode,
+            answer: attempt.answer,
+            operationId: attempt.operationId,
+          );
+      _openAttempt = null;
+      if (!ref.mounted) {
+        return;
+      }
+      ref
+          .read(progressProvider(key.account).notifier)
+          .applyServerTotals(
+            coinBalance: result.coinBalance,
+            xp: result.xp,
+            score: result.score,
+          );
+      _emit(result: result, lockedUntilUtc: result.lockedUntilUtc);
+    } on PuzzleFailure catch (failure) {
+      if (failure is! PuzzleUnavailable) {
+        _openAttempt = null;
+      }
+      if (!ref.mounted) {
+        return;
+      }
+      if (failure is PuzzleOutdated) {
+        ref.invalidate(factPuzzlesProvider);
+      }
+      _emit(
+        failure: failure,
+        lockedUntilUtc: failure is PuzzleAttemptsExhausted
+            ? failure.lockedUntilUtc
+            : null,
+      );
+    } finally {
+      if (ref.mounted && state.isSubmitting) {
+        _emit(isSubmitting: false);
+      }
+    }
+  }
+
+  /// Zeigt den nächsten Tipp, soweit das ohne Rückfrage geht.
+  ///
+  /// Beim ersten Mal kommt die Liste. Kostet der nächste nichts, wird er gleich
+  /// aufgedeckt. Kostet er etwas, steht danach der Preis auf dem Knopf, und
+  /// erst der nächste Tipp darauf kauft.
+  Future<void> showNextHint(Puzzle puzzle) async {
+    if (state.isLoadingHints || key.account == null) {
+      return;
+    }
+    final bool priceWasVisible = state.hintsFor(puzzle) != null;
+    _emit(isLoadingHints: true, clearHintFailure: true);
+    try {
+      if (!priceWasVisible) {
+        await _loadHints(puzzle);
+      }
+      if (!ref.mounted) {
+        return;
+      }
+      final PuzzleHint? next = state.nextHintFor(puzzle);
+      if (next != null && (priceWasVisible || next.price == 0)) {
+        await _reveal(puzzle, next);
+      }
+    } on PuzzleFailure catch (failure) {
+      if (failure is! PuzzleUnavailable) {
+        _openPurchase = null;
+      }
+      if (!ref.mounted) {
+        return;
+      }
+      if (failure is PuzzleOutdated) {
+        ref.invalidate(factPuzzlesProvider);
+      }
+      // Ein anderer Preis heißt: die alte Liste ist falsch. Mit der neuen steht
+      // der richtige da, gekauft wird erst beim nächsten Tippen.
+      if (failure is PuzzleHintPriceChanged) {
+        try {
+          await _loadHints(puzzle);
+        } on PuzzleFailure {
+          if (ref.mounted) {
+            _emit(clearHints: true);
+          }
+        }
+      }
+      if (ref.mounted) {
+        _emit(hintFailure: failure);
+      }
+    } finally {
+      if (ref.mounted && state.isLoadingHints) {
+        _emit(isLoadingHints: false);
+      }
+    }
+  }
+
+  Future<void> _loadHints(Puzzle puzzle) async {
+    final List<PuzzleHint> hints = await ref
+        .read(puzzleRepositoryProvider)
+        .hints(versionId: puzzle.versionId, languageCode: puzzle.languageCode);
+    if (ref.mounted) {
+      _emit(hints: hints, hintsLanguageCode: puzzle.languageCode);
+    }
+  }
+
+  Future<void> _reveal(Puzzle puzzle, PuzzleHint hint) async {
+    final _OpenPurchase? open = _openPurchase;
+    final _OpenPurchase purchase =
+        open != null &&
+            open.versionId == puzzle.versionId &&
+            open.languageCode == puzzle.languageCode &&
+            open.number == hint.number &&
+            open.price == hint.price
+        ? open
+        : (
+            versionId: puzzle.versionId,
+            languageCode: puzzle.languageCode,
+            number: hint.number,
+            price: hint.price,
+            operationId: newOperationId(),
+          );
+    _openPurchase = purchase;
+    final PuzzleHintPurchase bought = await ref
+        .read(puzzleRepositoryProvider)
+        .revealHint(
+          versionId: purchase.versionId,
+          languageCode: purchase.languageCode,
+          number: purchase.number,
+          shownPrice: purchase.price,
+          operationId: purchase.operationId,
+        );
+    _openPurchase = null;
+    if (!ref.mounted) {
+      return;
+    }
+    if (bought.paidCoins > 0) {
+      _applyBalance(bought.coinBalance);
+    }
+    _emit(
+      hints: <PuzzleHint>[
+        for (final PuzzleHint known in state.hints ?? const <PuzzleHint>[])
+          if (known.number == bought.number)
+            PuzzleHint(
+              number: known.number,
+              price: known.price,
+              isOpen: true,
+              text: bought.text,
+            )
+          else
+            known,
+      ],
+    );
+  }
+
+  /// Der Kauf meldet nur die Coins. XP und Punkte ändert er nicht.
+  void _applyBalance(int coinBalance) {
+    final ProgressSnapshot? known = ref
+        .read(progressProvider(key.account))
+        .value;
+    if (known == null) {
+      ref.invalidate(progressProvider(key.account));
+      return;
+    }
+    ref
+        .read(progressProvider(key.account).notifier)
+        .applyServerTotals(
+          coinBalance: coinBalance,
+          xp: known.xp,
+          score: known.score,
+        );
+  }
+
+  /// Schreibt den Stand mit den genannten Änderungen.
+  ///
+  /// Ergebnis, Fehler und beide Ladezeichen beenden einander: kommt eines, ist
+  /// die Auswertung vorbei.
+  void _emit({
+    String? draft,
+    bool? isSubmitting,
+    PuzzleAnswerResult? result,
+    PuzzleFailure? failure,
+    DateTime? lockedUntilUtc,
+    List<PuzzleHint>? hints,
+    String? hintsLanguageCode,
+    bool? isLoadingHints,
+    PuzzleFailure? hintFailure,
+    bool clearResult = false,
+    bool clearFailure = false,
+    bool clearHints = false,
+    bool clearHintFailure = false,
+  }) {
+    state = PuzzleSession(
+      draft: draft ?? state.draft,
+      isSubmitting:
+          isSubmitting ??
+          (state.isSubmitting && result == null && failure == null),
+      result: result ?? (clearResult ? null : state.result),
+      resultAt: result != null
+          ? ref.read(puzzleClockProvider)()
+          : (clearResult ? null : state.resultAt),
+      failure: failure ?? (clearFailure ? null : state.failure),
+      lockedUntilUtc: lockedUntilUtc ?? state.lockedUntilUtc,
+      hints: clearHints ? null : (hints ?? state.hints),
+      hintsLanguageCode: hintsLanguageCode ?? state.hintsLanguageCode,
+      isLoadingHints: isLoadingHints ?? state.isLoadingHints,
+      hintFailure: hintFailure ?? (clearHintFailure ? null : state.hintFailure),
+    );
+  }
+}

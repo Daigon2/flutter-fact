@@ -1,52 +1,23 @@
-/// Die Jagd-Pille der laufenden Solo-Jagd, `HuntPill` in
-/// `02_Frontend/app/screen-map.jsx:1011-1135`. Schritt 37.
+/// Die Pille der laufenden Solo-Jagd über der Karte, `HuntPill` in
+/// `02_Frontend/app/screen-map.jsx:1668-1858`.
 ///
-/// ## Woher der Zustand kommt, und woher nicht
+/// Sie liest [huntRunProvider] selbst. Die Position kommt als Parameter, weil
+/// die Ortung `discovery` gehört und Regel 8 dessen `presentation/` sperrt;
+/// auch das Öffnen des Rätsels und der Weg zum Ergebnis kommen deshalb aus
+/// `app/routing/app_routes.dart`.
 ///
-/// Dieses Widget liest [huntRunProvider] selbst: solange keine Jagd läuft,
-/// zeigt es nichts (`if (!activeHunt || !activeHunt.stops) return null;`,
-/// `:1025`). Die **Nutzerposition** dagegen kommt als Parameter herein und
-/// nicht aus einem eigenen Provider-Zugriff. `userLocationProvider` liegt in
-/// `discovery/presentation/notifiers/`, und Regel 8 sperrt jedem anderen
-/// Feature den Import aus dem `presentation/` eines Features. Ein eigenes
-/// Abonnement am Ortungsdienst wäre außerdem der **dritte** Verbraucher
-/// desselben Stroms: `hunt_start_providers.dart` benennt im eigenen
-/// Kopfkommentar bereits die offene Kante, dass der 35-Meter-Filter zwischen
-/// Dienst und Verbraucher wandern sollte, sobald ein zweiter Verbraucher
-/// dazukommt. Ein dritter verschärft genau das. Die Position kommt deshalb aus
-/// der App-Komposition, `lib/app/routing/app_routes.dart`.
+/// ## Was anders ist als in der PWA
 ///
-/// ## Die fehlende Peilung, eine offene Lücke und keine stille Annahme
+/// Die Hinweise zwei und drei fehlen. Die PWA bietet sie für Coins „vom Lohn
+/// dieses Fakts“ an, der Server kennt aber weder Preis noch Abzug dafür (E-44).
+/// Ein Preisschild ohne Buchung wäre gelogen, siehe P21b.
 ///
-/// Die Quelle rechnet `bearing = mapBearing(userPos, stop)`
-/// (`screen-map.jsx:647-653`, Kugelnavigation). `MapPosition` trug dafür
-/// zunächst **kein** Gegenstück, und der erste Bau dieser Datei hat die Lücke
-/// offen gelassen und gemeldet, statt die Formel hier nachzubauen. Das war
-/// richtig: eine Peilung ist domänenwertig und gehört neben
-/// [MapPosition.distanceInMetersTo], nicht in ein Widget.
+/// ## E-60 ist entschieden
 ///
-/// **Die Lücke ist am 31.08.2026 geschlossen**,
-/// [MapPosition.bearingInDegreesTo] gibt es seither. Diese Datei rechnet die
-/// Peilung deshalb aus denselben zwei Punkten wie die Distanz, eine Zeile
-/// darunter, und braucht keinen eigenen Parameter dafür. Der Pfeil erscheint
-/// damit wirklich, statt nur geprüft dazustehen.
-///
-/// ## Die Pfeil-Glyphen gehören hierher, nicht in die Domäne
-///
-/// `hunt_arrow.dart` liefert nur den Index (0 bis 7); die acht Zeichen selbst
-/// sind Oberflächentext und stehen deshalb in [huntArrowGlyphs].
-///
-/// ## E-60: welche Station die Hinweise beschreibt, ist offen
-///
-/// Die Quelle legt an Stopp `i` das Hinweis-Trio des Fakts von Stopp `i + 1`
-/// ab (`hunt-generator.jsx`) und liest es an der aktuellen Station
-/// (`screen-map.jsx:1034`). Ob das Absicht oder ein Defekt ist, ist in
-/// `REBUILD_STATUS.md` als E-60 offen. Gebaut ist hier die **Paritätsvariante**
-/// (Hinweise der **nächsten** Station), gekapselt in [_nextStationHintTexts]:
-/// fällt die Entscheidung um, ändert sich dort eine Zeile.
+/// Der Hinweis beschreibt die Station, zu der man gerade läuft. So macht es die
+/// PWA seit Oktober (`huntPillHintsFor`).
 library;
 
-import 'package:fact_app/app/localization/app_language.dart';
 import 'package:fact_app/app/localization/app_strings.dart';
 import 'package:fact_app/app/localization/localization_providers.dart';
 import 'package:fact_app/app/theme/fact_colors.dart';
@@ -55,14 +26,13 @@ import 'package:fact_app/core/async/detached_work.dart';
 import 'package:fact_app/features/challenges/application/active_hunt_providers.dart';
 import 'package:fact_app/features/challenges/application/hunt_run.dart';
 import 'package:fact_app/features/challenges/domain/hunt_arrow.dart';
-import 'package:fact_app/features/challenges/domain/hunt_hints.dart';
 import 'package:fact_app/features/challenges/domain/hunt_navigation_aids.dart';
 import 'package:fact_app/map/domain/map_position.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// Die acht Pfeilzeichen der Quelle, `screen-map.jsx:1057`, indiziert mit
-/// [huntArrowIndexFor]. Index 0 ist Norden, im Uhrzeigersinn weiter.
+/// Die acht Pfeilzeichen der Quelle, indiziert mit [huntArrowIndexFor]. Index 0
+/// ist Norden, im Uhrzeigersinn weiter.
 @visibleForTesting
 const List<String> huntArrowGlyphs = <String>[
   '↑',
@@ -80,18 +50,12 @@ const List<String> huntArrowGlyphs = <String>[
 String huntArrowGlyphFor(double bearingDegrees) =>
     huntArrowGlyphs[huntArrowIndexFor(bearingDegrees)];
 
-/// Unter welcher Distanz noch in Metern gezeigt wird, `screen-map.jsx:1098`:
-/// `dist < 1000 ? Math.round(dist) + 'm' : (dist / 1000).toFixed(1) + 'km'`.
+/// Unter welcher Distanz noch in Metern gezeigt wird.
 @visibleForTesting
 const double huntPillKmThresholdMeters = 1000;
 
-/// Formatiert [meters] wörtlich wie `:1098`.
-///
-/// Unter der Schwelle gerundete Meter, das `m` steht wie in `fact_page.dart`
-/// (`_pill`, `:886`) als Literal und nicht als Übersetzungsschlüssel: es ist
-/// ein Einheitenzeichen, kein Lesetext. Die Kilometer-Einheit hat mit
-/// `entdecken.km` bereits einen Schlüssel in den erzeugten Tabellen, der hier
-/// wiederverwendet wird, statt einen zweiten anzulegen.
+/// Formatiert [meters]: unter einem Kilometer gerundete Meter, darüber eine
+/// Nachkommastelle.
 @visibleForTesting
 String formatHuntPillDistance(double meters, AppStrings strings) {
   if (meters < huntPillKmThresholdMeters) {
@@ -100,38 +64,67 @@ String formatHuntPillDistance(double meters, AppStrings strings) {
   return '${(meters / 1000).toStringAsFixed(1)}${strings.text('entdecken.km')}';
 }
 
-/// Die Pille der laufenden Solo-Jagd, siehe den Bibliothekskopf.
-///
-/// Zeigt nichts, solange keine Jagd läuft.
+/// Die Pille. Zeigt nichts, solange keine Jagd läuft.
 class HuntPill extends ConsumerStatefulWidget {
   /// Erzeugt die Pille.
-  const HuntPill({this.userPosition, super.key});
+  const HuntPill({
+    required this.onOpenPuzzle,
+    required this.onShowResult,
+    this.userPosition,
+    super.key,
+  });
 
-  /// Die Position des Nutzers, oder `null` ohne Ortung. Kommt von außen, siehe
-  /// den Bibliothekskopf.
+  /// Die Position des Nutzers, `null` ohne Ortung.
   final MapPosition? userPosition;
 
-  /// Höhe der eingeklappten Zeile, `:1080`.
+  /// Öffnet das Rätsel der Station mit diesem Index, ab 0.
+  final ValueChanged<int> onOpenPuzzle;
+
+  /// Führt zum Ergebnis.
+  final VoidCallback onShowResult;
+
+  /// Ab welcher Nähe das Rätsel aufgeht, in Metern (`realDist <= 150`).
+  static const double arrivalRadiusMeters = 150;
+
+  /// Mindesthöhe der eingeklappten Zeile.
   static const double collapsedRowHeight = 60;
 
-  /// Seitlicher Innenabstand der eingeklappten Zeile, `padding:'0 14px'`,
-  /// `:1080`. Gleichzeitig der Innenabstand des ausgeklappten Bereichs unten
-  /// und oben, `padding:'0 14px 14px'`, `:1108`.
+  /// Innenabstand links und rechts.
   static const double horizontalPadding = 14;
 
-  /// Abstand der Elemente in der eingeklappten Zeile, `gap:10`, `:1080`.
+  /// Abstand der Elemente in der eingeklappten Zeile.
   static const double rowGap = 10;
 
-  /// Eckenradius der ganzen Pille, `borderRadius:16`, `:1076`.
+  /// Eckenradius.
   static const double cornerRadius = 16;
+
+  /// Die Zeile zum Auf- und Zuklappen.
+  static const Key rowKey = Key('hunt-pill-row');
+
+  /// Öffnet das Rätsel.
+  static const Key openPuzzleKey = Key('hunt-pill-open-puzzle');
+
+  /// Fragt nach dem Überspringen.
+  static const Key skipKey = Key('hunt-pill-skip');
+
+  /// Überspringt wirklich.
+  static const Key confirmSkipKey = Key('hunt-pill-skip-confirm');
+
+  /// Führt zum Ergebnis.
+  static const Key resultKey = Key('hunt-pill-result');
 
   @override
   ConsumerState<HuntPill> createState() => _HuntPillState();
 }
 
 class _HuntPillState extends ConsumerState<HuntPill> {
-  /// `useState(false)`, `:1012`.
   bool _expanded = false;
+
+  /// Für welche Station nachgefragt wird. Als Index und nicht als Ja/Nein,
+  /// damit die Frage mit der Station verschwindet.
+  int? _skipAskedFor;
+
+  static const Color _dark = Color(0xFFC02A05);
 
   @override
   Widget build(BuildContext context) {
@@ -141,42 +134,14 @@ class _HuntPillState extends ConsumerState<HuntPill> {
     }
     final AppStrings strings = ref.watch(appStringsProvider);
     final FactColors colors = context.factColors;
-    final HuntRunStop currentStop = run.currentStop;
-    final HuntNavigationAids aids = HuntNavigationAids.forDifficulty(
-      run.plan.difficulty,
-    );
-    final MapPosition? userPosition = widget.userPosition;
-
-    // `showDist = diff === 'leicht' || diff === 'mittel'`, `showNav = showDist
-    // && userPos && stop.lat && stop.lng`, `:1051-1052`. Die Station hat immer
-    // eine Position ([HuntStop.position] ist nicht nullbar), das dritte
-    // Glied der Quelle entfällt deshalb hier.
-    final bool showsDistance = aids.showsDistance && userPosition != null;
-    final double? distanceInMeters = showsDistance
-        ? userPosition.distanceInMetersTo(currentStop.stop.position)
-        : null;
-    // `showArrow = diff === 'leicht'`, `:1050`, zusätzlich an dieselbe
-    // Navigationsbedingung gebunden wie die Distanz (`:1094`, verschachtelt in
-    // `showNav`) und an das Vorliegen einer Peilung, siehe den Bibliothekskopf.
-    final bool showsArrow = aids.showsArrow && showsDistance;
-    // Aus denselben zwei Punkten wie die Distanz eine Zeile darüber. Die
-    // Quelle rechnet an derselben Stelle `mapBearing(userPos, stop)`
-    // (`screen-map.jsx:1055`).
-    final double? bearingDegrees = showsArrow
-        ? userPosition.bearingInDegreesTo(currentStop.stop.position)
-        : null;
-
     return DecoratedBox(
       decoration: BoxDecoration(
-        // `linear-gradient(135deg,#E8380D,#c02a05)`, `:1075`. Der erste Farbwert
-        // ist `FactColors.red`, siehe dort; für den zweiten gibt es kein Token.
         gradient: LinearGradient(
           begin: const Alignment(-0.7071, -0.7071),
           end: const Alignment(0.7071, 0.7071),
-          colors: <Color>[colors.red, const Color(0xFFC02A05)],
+          colors: <Color>[colors.red, _dark],
         ),
         borderRadius: BorderRadius.circular(HuntPill.cornerRadius),
-        // `boxShadow: '0 6px 20px rgba(232,56,13,0.4)'`, `:1076`.
         boxShadow: <BoxShadow>[
           BoxShadow(
             color: colors.red.withValues(alpha: 0.4),
@@ -187,61 +152,102 @@ class _HuntPillState extends ConsumerState<HuntPill> {
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(HuntPill.cornerRadius),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: <Widget>[
-            _collapsedRow(
-              strings: strings,
-              run: run,
-              currentStop: currentStop,
-              showsArrow: showsArrow,
-              showsDistance: showsDistance,
-              distanceInMeters: distanceInMeters,
-              bearingDegrees: bearingDegrees,
-            ),
-            if (_expanded) _expandedHints(ref: ref, strings: strings, run: run),
-          ],
-        ),
+        child: run.isFinished ? _finished(strings) : _running(strings, run),
       ),
     );
   }
 
-  /// Die eingeklappte Zeile, `:1079-1105`.
+  Widget _finished(AppStrings strings) => Padding(
+    padding: const EdgeInsets.all(HuntPill.horizontalPadding),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: <Widget>[
+        Text(
+          '🏁 ${strings.text('hunt.pill.finishedTitle')}',
+          style: FactTypography.heading.copyWith(
+            fontSize: 16,
+            color: Colors.white,
+          ),
+        ),
+        const SizedBox(height: 2),
+        Text(
+          strings.text('hunt.pill.finishedSub'),
+          style: FactTypography.bodyText.copyWith(
+            fontSize: 13,
+            color: const Color(0xD9FFFFFF),
+          ),
+        ),
+        const SizedBox(height: 10),
+        _button(
+          key: HuntPill.resultKey,
+          label: strings.text('hunt.pill.showResult'),
+          onTap: widget.onShowResult,
+        ),
+      ],
+    ),
+  );
+
+  Widget _running(AppStrings strings, HuntRun run) {
+    final HuntNavigationAids aids = HuntNavigationAids.forDifficulty(
+      run.plan.difficulty,
+    );
+    final MapPosition station = run.currentStop.stop.position;
+    final MapPosition? user = widget.userPosition;
+    // Die Ankunft zählt immer, auch wenn „schwer“ keine Entfernung zeigt.
+    final double? distance = user?.distanceInMetersTo(station);
+    final bool isAtStop =
+        distance != null && distance <= HuntPill.arrivalRadiusMeters;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        _collapsedRow(
+          strings: strings,
+          run: run,
+          isAtStop: isAtStop,
+          distance: aids.showsDistance ? distance : null,
+          bearing: aids.showsArrow ? user?.bearingInDegreesTo(station) : null,
+        ),
+        if (isAtStop)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(14, 0, 14, 12),
+            child: _button(
+              key: HuntPill.openPuzzleKey,
+              label: '🧩 ${strings.text('hunt.pill.openPuzzle')}',
+              onTap: () => widget.onOpenPuzzle(run.currentStopIndex),
+            ),
+          ),
+        if (_expanded) _details(strings, run),
+      ],
+    );
+  }
+
+  /// Der Titel der Station steht hier nicht: er verriete das Ziel.
   Widget _collapsedRow({
     required AppStrings strings,
     required HuntRun run,
-    required HuntRunStop currentStop,
-    required bool showsArrow,
-    required bool showsDistance,
-    required double? distanceInMeters,
-    required double? bearingDegrees,
-  }) {
-    // In der Sprache der App, wie `factField(f,'titel',lang)`,
-    // `screen-challenge.jsx:82`.
-    final String title =
-        currentStop.stop.fact
-            .contentFor(
-              strings.language.code,
-              fallbackLanguageCode: AppLanguage.fallback.code,
-            )
-            .title ??
-        '';
-    return GestureDetector(
-      // `cursor:pointer` gilt in der Quelle für die ganze Zeile, `:1080`,
-      // nicht nur für die Stellen, an denen Text steht. Ohne `opaque` würde
-      // ein `GestureDetector` einen Tipp auf die leere Fläche neben der
-      // linksbündigen Spalte gar nicht erst als Treffer werten.
+    required bool isAtStop,
+    required double? distance,
+    required double? bearing,
+  }) => Semantics(
+    button: true,
+    expanded: _expanded,
+    child: GestureDetector(
+      key: HuntPill.rowKey,
       behavior: HitTestBehavior.opaque,
       onTap: () => setState(() => _expanded = !_expanded),
-      child: SizedBox(
-        height: HuntPill.collapsedRowHeight,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(
+          minHeight: HuntPill.collapsedRowHeight,
+        ),
         child: Padding(
           padding: const EdgeInsets.symmetric(
             horizontal: HuntPill.horizontalPadding,
+            vertical: 8,
           ),
           child: Row(
             children: <Widget>[
-              // `<span>🎯</span>`, `fontSize:20`, `:1083`.
               const Text('🎯', style: TextStyle(fontSize: 20)),
               const SizedBox(width: HuntPill.rowGap),
               Expanded(
@@ -249,38 +255,28 @@ class _HuntPillState extends ConsumerState<HuntPill> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
                   children: <Widget>[
-                    // `Station {n} / {total}`, klein und in Versalien,
-                    // `fontFamily:'JetBrains Mono', fontSize:10,
-                    // color:'rgba(255,255,255,0.7)', fontWeight:700,
-                    // letterSpacing:'0.08em', textTransform:'uppercase'`,
-                    // `:1085-1086`. `textTransform` gibt es in Flutter nicht,
-                    // deshalb `toUpperCase()` am Text selbst.
                     Text(
                       strings
                           .text(
-                            'challenge.huntPill.stationCounter',
-                            params: {
-                              'station': '${run.currentStopIndex + 1}',
+                            'hunt.pill.station',
+                            params: <String, String>{
+                              'n': '${run.currentStopIndex + 1}',
                               'total': '${run.stops.length}',
                             },
                           )
                           .toUpperCase(),
                       style: FactTypography.mono.copyWith(
-                        fontSize: 10,
-                        color: const Color(0xB3FFFFFF),
+                        fontSize: 11,
+                        color: const Color(0xD9FFFFFF),
                         fontWeight: FontWeight.w700,
-                        letterSpacing: 0.8,
+                        letterSpacing: 0.88,
                       ),
                     ),
                     const SizedBox(height: 2),
-                    // `fontFamily:'Nunito', fontWeight:800, fontSize:14,
-                    // color:'#fff'`, einzeilig mit Ellipse, `:1088-1089`.
                     Text(
-                      title.isEmpty
-                          ? strings.text('challenge.huntPill.missingTitle')
-                          : title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+                      strings.text(
+                        isAtStop ? 'hunt.pill.atStop' : 'hunt.pill.findNext',
+                      ),
                       style: FactTypography.heading.copyWith(
                         fontSize: 14,
                         color: Colors.white,
@@ -289,41 +285,29 @@ class _HuntPillState extends ConsumerState<HuntPill> {
                   ],
                 ),
               ),
-              if (showsDistance)
-                Padding(
-                  padding: const EdgeInsets.only(left: 4),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    // `gap:4`, `:1093`.
-                    children: <Widget>[
-                      if (showsArrow) ...<Widget>[
-                        Text(
-                          huntArrowGlyphFor(bearingDegrees!),
-                          style: const TextStyle(
-                            fontSize: 20,
-                            color: Colors.white,
-                            height: 1,
-                          ),
-                        ),
-                        const SizedBox(width: 4),
-                      ],
-                      Text(
-                        formatHuntPillDistance(distanceInMeters!, strings),
-                        style: FactTypography.mono.copyWith(
-                          fontSize: 11,
-                          color: Colors.white,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ],
+              if (bearing != null) ...<Widget>[
+                const SizedBox(width: 4),
+                Text(
+                  huntArrowGlyphFor(bearing),
+                  style: const TextStyle(
+                    fontSize: 20,
+                    color: Colors.white,
+                    height: 1,
                   ),
                 ),
+              ],
+              if (distance != null) ...<Widget>[
+                const SizedBox(width: 4),
+                Text(
+                  formatHuntPillDistance(distance, strings),
+                  style: FactTypography.mono.copyWith(
+                    fontSize: 12,
+                    color: Colors.white,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ],
               const SizedBox(width: HuntPill.rowGap),
-              // Der Tipp-Knopf, `:1102-1104`. `💡` steht davon getrennt: das
-              // ist Bildschmuck des Widgets, kein Bestandteil des Lesetexts,
-              // siehe den Kopfkommentar von `app_strings_supplement.dart` zu
-              // `audio.dialog.volumeHint` und `AuthField.icon` in
-              // `signup_page.dart:352`.
               DecoratedBox(
                 decoration: BoxDecoration(
                   color: const Color(0x38FFFFFF),
@@ -332,22 +316,18 @@ class _HuntPillState extends ConsumerState<HuntPill> {
                 child: Padding(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 10,
-                    vertical: 5,
+                    vertical: 6,
                   ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: <Widget>[
-                      const Text('💡', style: TextStyle(fontSize: 11)),
-                      const SizedBox(width: 4),
-                      Text(
-                        strings.text('challenge.huntPill.hintsLabel'),
-                        style: FactTypography.emphasis.copyWith(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w700,
-                          color: Colors.white,
-                        ),
-                      ),
-                    ],
+                  child: Text(
+                    // Bei großer Schrift bliebe sonst kein Platz für den Satz.
+                    MediaQuery.textScalerOf(context).scale(10) > 14
+                        ? '💡'
+                        : '💡 ${strings.text('hunt.pill.hints')}',
+                    style: FactTypography.emphasis.copyWith(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                      color: Colors.white,
+                    ),
                   ),
                 ),
               ),
@@ -355,205 +335,123 @@ class _HuntPillState extends ConsumerState<HuntPill> {
           ),
         ),
       ),
-    );
-  }
+    ),
+  );
 
-  /// Der ausgeklappte Bereich, `:1107-1132`.
-  Widget _expandedHints({
-    required WidgetRef ref,
-    required AppStrings strings,
-    required HuntRun run,
-  }) {
-    final List<String?> hintTexts = _nextStationHintTexts(run, strings);
-    final List<Widget> rows = <Widget>[];
-    for (int index = 0; index < huntHintCount; index++) {
-      final String? text = hintTexts[index];
-      final bool unlocked =
-          isHuntHintFree(index) || run.unlockedHintIndices.contains(index);
-      // `if (!hint && !unlockedHints[idx]) return null;`, `:1110`: ein
-      // gesperrter Hinweis ohne Text wird gar nicht gezeigt.
-      if (text == null && !unlocked) {
-        continue;
-      }
-      rows.add(
-        _hintRow(
-          ref: ref,
-          strings: strings,
-          index: index,
-          text: text,
-          unlocked: unlocked,
-        ),
-      );
-    }
-    rows.add(_closeRow(strings));
+  Widget _details(AppStrings strings, HuntRun run) {
+    final int index = run.currentStopIndex;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(
-        HuntPill.horizontalPadding,
-        0,
-        HuntPill.horizontalPadding,
-        HuntPill.horizontalPadding,
-      ),
+      padding: const EdgeInsets.fromLTRB(14, 0, 14, 10),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: rows,
-      ),
-    );
-  }
-
-  /// Eine Zeile im ausgeklappten Bereich, `:1111-1125`.
-  Widget _hintRow({
-    required WidgetRef ref,
-    required AppStrings strings,
-    required int index,
-    required String? text,
-    required bool unlocked,
-  }) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 6),
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: const Color(0x1FFFFFFF),
-          borderRadius: BorderRadius.circular(10),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              // `{idx + 1}`, `:1113`.
-              Padding(
-                padding: const EdgeInsets.only(top: 1, right: 8),
-                child: Text(
-                  '${index + 1}',
-                  style: FactTypography.mono.copyWith(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w700,
-                    color: const Color(0xB3FFFFFF),
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          DecoratedBox(
+            decoration: BoxDecoration(
+              color: const Color(0x1FFFFFFF),
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              child: Text(
+                _stationHint(run, strings),
+                style: FactTypography.bodyText.copyWith(
+                  fontSize: 14,
+                  color: Colors.white,
+                  height: 1.45,
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 8),
+          if (_skipAskedFor != index)
+            _button(
+              key: HuntPill.skipKey,
+              label: '⏭ ${strings.text('hunt.pill.skip')}',
+              isQuiet: true,
+              onTap: () => setState(() => _skipAskedFor = index),
+            )
+          else ...<Widget>[
+            Text(
+              strings.text('hunt.pill.skipConfirm'),
+              style: FactTypography.bodyText.copyWith(
+                fontSize: 14,
+                height: 1.4,
+                color: Colors.white,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Row(
+              children: <Widget>[
+                Expanded(
+                  child: _button(
+                    label: strings.text('common.cancel'),
+                    isQuiet: true,
+                    onTap: () => setState(() => _skipAskedFor = null),
                   ),
                 ),
-              ),
-              Expanded(
-                child: unlocked
-                    ? Text(
-                        // `{hint || '—'}`, `:1115`: derselbe Platzhalter wie
-                        // beim fehlenden Stationstitel, hier für einen leeren
-                        // Text an einem freigeschalteten Hinweis. In der
-                        // laufenden App unerreichbar (der Knopf, der einen
-                        // Hinweis freischaltet, existiert nur, wenn Text
-                        // vorliegt), als Absicherung trotzdem gebaut.
-                        text ?? strings.text('challenge.huntPill.missingTitle'),
-                        style: FactTypography.bodyText.copyWith(
-                          fontSize: 14,
-                          color: Colors.white,
-                          height: 1.45,
-                        ),
-                      )
-                    : GestureDetector(
-                        behavior: HitTestBehavior.opaque,
-                        // Die Oberfläche folgt sofort, gespeichert wird
-                        // im Hintergrund. Ein Fehlschlag dabei wird über
-                        // [reportDetached] gemeldet statt verworfen
-                        // (`docs/engineering/flutter.md` §7).
-                        onTap: () => reportDetached(
-                          ref.read(huntRunProvider.notifier).unlockHint(index),
-                          origin: 'challenges.hunt_pill.unlock_hint',
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: <Widget>[
-                            const Text('🔒', style: TextStyle(fontSize: 13)),
-                            const SizedBox(width: 4),
-                            Flexible(
-                              child: Text(
-                                strings.text(
-                                  'challenge.huntPill.hintLocked',
-                                  params: {'cost': '${huntHintCosts[index]}'},
-                                ),
-                                style: FactTypography.emphasis.copyWith(
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w700,
-                                  color: Colors.white,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-              ),
-            ],
+                const SizedBox(width: 8),
+                Expanded(
+                  child: _button(
+                    key: HuntPill.confirmSkipKey,
+                    label: strings.text('hunt.pill.skipYes'),
+                    onTap: () {
+                      setState(() {
+                        _skipAskedFor = null;
+                        _expanded = false;
+                      });
+                      reportDetached(
+                        ref.read(huntRunProvider.notifier).skipStop(index),
+                        origin: 'challenges.hunt_pill.skip',
+                      );
+                    },
+                  ),
+                ),
+              ],
+            ),
+          ],
+          TextButton(
+            onPressed: () => setState(() => _expanded = false),
+            style: TextButton.styleFrom(
+              foregroundColor: const Color(0xD9FFFFFF),
+              minimumSize: const Size.fromHeight(44),
+            ),
+            child: Text('▲ ${strings.text('common.close')}'),
           ),
-        ),
+        ],
       ),
     );
   }
 
-  /// Der Einklapp-Text, `:1127-1130`.
-  Widget _closeRow(AppStrings strings) {
-    return Padding(
-      padding: const EdgeInsets.only(top: 8),
-      child: GestureDetector(
-        onTap: () => setState(() => _expanded = false),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 4),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            mainAxisSize: MainAxisSize.min,
-            children: <Widget>[
-              const Text('▲', style: TextStyle(fontSize: 12)),
-              const SizedBox(width: 4),
-              Text(
-                strings.text('challenge.huntPill.close'),
-                style: FactTypography.heading.copyWith(
-                  fontFamily: FactFont.display,
-                  fontWeight: FontWeight.w400,
-                  fontSize: 12,
-                  color: const Color(0x99FFFFFF),
-                ),
-              ),
-            ],
-          ),
-        ),
+  Widget _button({
+    required String label,
+    required VoidCallback onTap,
+    Key? key,
+    bool isQuiet = false,
+  }) => TextButton(
+    key: key,
+    onPressed: onTap,
+    style: TextButton.styleFrom(
+      backgroundColor: isQuiet ? const Color(0x29FFFFFF) : Colors.white,
+      foregroundColor: isQuiet ? Colors.white : _dark,
+      minimumSize: const Size(0, 44),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.all(Radius.circular(12)),
       ),
-    );
-  }
+      textStyle: FactTypography.heading.copyWith(fontSize: 14),
+    ),
+    child: Text(label, textAlign: TextAlign.center),
+  );
 }
 
-/// Die drei Hinweistexte für die aktuelle Station, aus dem Fakt der
-/// **nächsten** Station. Siehe „E-60" im Bibliothekskopf.
+/// Der freie erste Hinweis zur aktuellen Station, sonst der Rückfallsatz.
 ///
-/// Index 0 fällt, wenn die nächste Station keinen eigenen ersten Hinweis
-/// trägt, auf `challenge.huntPill.hintFallback` zurück (`stop.nextHint ||
-/// 'Schau dich in der Umgebung aufmerksam um.'`, `:1036`/`:1040`, immer wahr
-/// in der Quelle, weil das alte `nextHint`-Feld hier kein Gegenstück hat).
-/// Indizes 1 und 2 bleiben ohne eigenen Text `null`.
-///
-/// **An der letzten Station gibt es keine nächste, und trotzdem steht dort der
-/// Rückfallsatz an Index 0.** Das ist nachgemessen und war zuerst falsch
-/// gebaut: mein Auftrag sagte „die letzte Station bekommt keine", der Bauende
-/// hat die Abweichung von der Quelle gemeldet, und die Quelle gewinnt. Ihr
-/// Ausdruck `stop.locationHints || (dbHints && (...) ? [...] : [stop.nextHint
-/// || 'Schau dich...', null, null])` (`:1035-1043`) fällt an der letzten
-/// Station in den **else**-Zweig, weil `nextHints` dort `null` ist, und der
-/// setzt genau diesen Satz an Index 0. Ein Nutzer an der letzten Station sieht
-/// also einen offenen ersten Hinweis mit dem Rückfalltext, nicht eine leere
-/// Fläche.
-List<String?> _nextStationHintTexts(HuntRun run, AppStrings strings) {
-  final int nextIndex = run.currentStopIndex + 1;
-  if (nextIndex >= run.plan.stops.length) {
-    // Der else-Zweig der Quelle, siehe oben: nur der Rückfallsatz, und der
-    // steht an Index 0, den [isHuntHintFree] ohnehin offen hält.
-    return <String?>[
-      strings.text('challenge.huntPill.hintFallback'),
-      null,
-      null,
-    ];
-  }
-  final List<String> hints = run.plan.stops[nextIndex].fact.stationHints;
-  String? at(int i) =>
-      (i < hints.length && hints[i].isNotEmpty) ? hints[i] : null;
-  return <String?>[
-    at(0) ?? strings.text('challenge.huntPill.hintFallback'),
-    at(1),
-    at(2),
-  ];
+/// Die Hinweise liegen nur auf Deutsch vor. Auf Englisch steht deshalb der
+/// Rückfallsatz da statt eines deutschen.
+String _stationHint(HuntRun run, AppStrings strings) {
+  final List<String> hints = run.currentStop.stop.fact.stationHints;
+  final String own = hints.isEmpty ? '' : hints.first.trim();
+  return own.isEmpty || strings.language.code != 'de'
+      ? strings.text('hunt.pill.fallbackHint')
+      : own;
 }

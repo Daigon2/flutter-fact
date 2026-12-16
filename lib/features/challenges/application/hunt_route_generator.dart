@@ -53,6 +53,7 @@ import 'dart:math' as math;
 
 import 'package:fact_app/features/challenges/application/hunt_plan.dart';
 import 'package:fact_app/features/challenges/domain/value_objects/hunt_duration.dart';
+import 'package:fact_app/features/facts/application/fact_category.dart';
 import 'package:fact_app/features/facts/domain/entities/fact.dart';
 import 'package:fact_app/features/facts/domain/entities/fact_puzzle.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_id.dart';
@@ -120,9 +121,8 @@ double huntDistanceScore(double distanceInMeters) {
 
 /// Baut eine spielbare Jagd aus [facts] oder gibt `null` zurück.
 ///
-/// [facts] ist der Bestand **einer** Stadt, siehe Kopf dieser Datei. [genres]
-/// enthält die Werte, die in `Fact.genre` stehen (`Geschichte`,
-/// `Persönlichkeit`, …); leer heißt kein Filter.
+/// [facts] ist der Bestand **einer** Stadt, siehe Kopf dieser Datei.
+/// [categories] grenzt auf Kategorien ein; leer heißt kein Filter.
 ///
 /// ## [seed] und [startNear] hängen zusammen, und einer von beiden ist tot
 ///
@@ -145,7 +145,7 @@ double huntDistanceScore(double distanceInMeters) {
 /// prüfen, und der Picker ist Schritt 35.
 ///
 /// `null` heißt: keine einzige Station bildbar, weil kein Fakt der Liste ein
-/// Rätsel und eine Koordinate hat (`:226`). Eine **zu kurze** Jagd ist
+/// Rätsel, eine Koordinate und die gewählte Kategorie hat (`:226`). Eine **zu kurze** Jagd ist
 /// dagegen kein Fehlschlag: die Greedy-Schleife bricht ab, sobald kein
 /// Kandidat mehr in Reichweite liegt (`:298`), und liefert dann weniger als
 /// [duration]`.stopCount` Stationen. Die Quelle prüft danach nur noch auf
@@ -170,7 +170,7 @@ HuntPlan? generateHuntRoute({
   required PuzzleDifficulty difficulty,
   required HuntDuration duration,
   MapPosition? startNear,
-  List<String> genres = const <String>[],
+  Set<FactCategory> categories = const <FactCategory>{},
   String? seed,
 }) {
   // Die einzige Stelle, an der aus der Ansage eine Länge wird.
@@ -182,16 +182,17 @@ HuntPlan? generateHuntRoute({
       .where((Fact fact) => fact.hasPuzzles && fact.coordinates != null)
       .toList();
 
-  // `:169-175`. Weicher Filter: greift nur, wenn danach noch genug Fakten für
-  // die volle Länge übrig sind. Sonst bekäme eine Stadt mit wenigen
-  // klassifizierten Fakten gar keine Jagd, statt einer thematisch unscharfen.
-  if (genres.isNotEmpty) {
-    final List<Fact> filtered = pool
-        .where((Fact fact) => fact.genre != null && genres.contains(fact.genre))
+  // Ein **harter** Filter, anders als `:169-175`. Die Quelle ließ ihn still
+  // fallen, sobald zu wenig übrig blieb, und der Nutzer hielt seine Auswahl
+  // für wirkungslos (E-131). Hier wird die Jagd kürzer oder es gibt keine, und
+  // der Bildschirm sagt beides.
+  if (categories.isNotEmpty) {
+    pool = pool
+        .where(
+          (Fact fact) =>
+              categories.contains(FactCategory.ofId(fact.categoryId)),
+        )
         .toList();
-    if (filtered.length >= stopCount) {
-      pool = filtered;
-    }
   }
 
   // `:177-188`, der Findability-Tier.

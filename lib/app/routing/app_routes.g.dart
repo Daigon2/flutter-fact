@@ -9,6 +9,8 @@ part of 'app_routes.dart';
 List<RouteBase> get $appRoutes => [
   $appShellRoute,
   $splashRoute,
+  $factPuzzleRoute,
+  $huntPuzzleRoute,
   $loginRoute,
   $newPasswordRoute,
   $signupRoute,
@@ -201,6 +203,82 @@ mixin $SplashRoute on GoRouteData {
   void replace(BuildContext context) => context.replace(location);
 }
 
+RouteBase get $factPuzzleRoute => GoRouteData.$route(
+  path: '/puzzle/:factId/:puzzleId',
+  hasOverriddenOnExit: false,
+  factory: $FactPuzzleRoute._fromState,
+);
+
+mixin $FactPuzzleRoute on GoRouteData {
+  static FactPuzzleRoute _fromState(GoRouterState state) => FactPuzzleRoute(
+    factId: int.parse(state.pathParameters['factId']!),
+    puzzleId: state.pathParameters['puzzleId']!,
+    number:
+        _$convertMapValue('number', state.uri.queryParameters, int.parse) ?? 1,
+  );
+
+  FactPuzzleRoute get _self => this as FactPuzzleRoute;
+
+  @override
+  String get location => GoRouteData.$location(
+    '/puzzle/${Uri.encodeComponent(_self.factId.toString())}/${Uri.encodeComponent(_self.puzzleId)}',
+    queryParams: {if (_self.number != 1) 'number': _self.number.toString()},
+  );
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) =>
+      context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
+}
+
+T? _$convertMapValue<T>(
+  String key,
+  Map<String, String> map,
+  T? Function(String) converter,
+) {
+  final value = map[key];
+  return value == null ? null : converter(value);
+}
+
+RouteBase get $huntPuzzleRoute => GoRouteData.$route(
+  path: '/hunt/:stopIndex',
+  hasOverriddenOnExit: false,
+  factory: $HuntPuzzleRoute._fromState,
+);
+
+mixin $HuntPuzzleRoute on GoRouteData {
+  static HuntPuzzleRoute _fromState(GoRouterState state) =>
+      HuntPuzzleRoute(stopIndex: int.parse(state.pathParameters['stopIndex']!));
+
+  HuntPuzzleRoute get _self => this as HuntPuzzleRoute;
+
+  @override
+  String get location => GoRouteData.$location(
+    '/hunt/${Uri.encodeComponent(_self.stopIndex.toString())}',
+  );
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) =>
+      context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
+}
+
 RouteBase get $loginRoute => GoRouteData.$route(
   path: '/login',
   hasOverriddenOnExit: false,
@@ -241,15 +319,6 @@ mixin $LoginRoute on GoRouteData {
 
   @override
   void replace(BuildContext context) => context.replace(location);
-}
-
-T? _$convertMapValue<T>(
-  String key,
-  Map<String, String> map,
-  T? Function(String) converter,
-) {
-  final value = map[key];
-  return value == null ? null : converter(value);
 }
 
 bool _$boolConverter(String value) {

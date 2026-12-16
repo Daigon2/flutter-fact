@@ -75,7 +75,21 @@ class FactPuzzle {
     this.formula,
     this.expectedResult,
     this.photoUrl,
+    this.id,
+    this.versionId,
+    this.choiceIds = const <String>[],
   });
+
+  /// `puzzle_id`, die Kennung des Rätsels über alle Fassungen hinweg.
+  ///
+  /// `null` nur in alten Testdaten; `public.facts` liefert sie immer.
+  final String? id;
+
+  /// `puzzle_version_id`, die Fassung, gegen die der Server prüft (P13).
+  final String? versionId;
+
+  /// Die Kennungen zu [choices], in derselben Reihenfolge.
+  final List<String> choiceIds;
 
   /// Wert von [findability], der einen Fakt für die Schnitzeljagd sperrt.
   ///
@@ -222,6 +236,9 @@ class FactPuzzle {
     String? formula,
     num? expectedResult,
     String? photoUrl,
+    String? id,
+    String? versionId,
+    List<String>? choiceIds,
   }) {
     return FactPuzzle(
       question: question ?? this.question,
@@ -245,6 +262,9 @@ class FactPuzzle {
       formula: formula ?? this.formula,
       expectedResult: expectedResult ?? this.expectedResult,
       photoUrl: photoUrl ?? this.photoUrl,
+      id: id ?? this.id,
+      versionId: versionId ?? this.versionId,
+      choiceIds: choiceIds ?? this.choiceIds,
     );
   }
 
@@ -271,7 +291,10 @@ class FactPuzzle {
       other.operandB == operandB &&
       other.formula == formula &&
       other.expectedResult == expectedResult &&
-      other.photoUrl == photoUrl;
+      other.photoUrl == photoUrl &&
+      other.id == id &&
+      other.versionId == versionId &&
+      listsEqual(other.choiceIds, choiceIds);
 
   @override
   int get hashCode => Object.hashAll(<Object?>[
@@ -296,10 +319,35 @@ class FactPuzzle {
     formula,
     expectedResult,
     photoUrl,
+    id,
+    versionId,
+    hashList(choiceIds),
   ]);
 
   @override
   String toString() =>
       'FactPuzzle(type: $type, difficulty: ${difficulty?.code}, '
       'choices: ${choices.length})';
+}
+
+/// Marker des Generierungs-Artefakts in einer Rätselfrage.
+const String puzzleAnswerLeakMarker = 'ANTWORT_KURZ';
+
+final RegExp _trailingArrow = RegExp(r'[\s\u2192\r\n]+$');
+
+/// Die Frage ohne die Lösung, die in einem Teil des Bestands hinten dranhängt
+/// (`→ ANTWORT_KURZ: 18`, E-101). `null`, wenn danach nichts übrig ist.
+///
+/// Eine Regel des Inhalts und keine des Transports: Fakt-Liste und
+/// `get_fact_puzzles` liefern denselben Text über zwei Wege.
+String? puzzleQuestionWithoutAnswer(String? raw) {
+  if (raw == null) {
+    return null;
+  }
+  final int cut = raw.indexOf(puzzleAnswerLeakMarker);
+  final String text = cut < 0
+      ? raw
+      : raw.substring(0, cut).replaceAll(_trailingArrow, '');
+  final String trimmed = text.trim();
+  return trimmed.isEmpty ? null : trimmed;
 }

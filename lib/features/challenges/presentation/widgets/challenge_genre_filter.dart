@@ -9,11 +9,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// Der Themen-Filter des Assistenten, `ChalGenreFilter` in
 /// `02_Frontend/app/screen-challenge.jsx:1538-1581`.
 ///
-/// Ein Gitter aus acht Kacheln, Mehrfachauswahl, leer heißt kein Filter. Der
-/// Filter wirkt **weich**: der Generator lässt ihn fallen, wenn danach nicht
-/// mehr genug Fakten für die gewählte Länge übrig sind
-/// (`hunt-generator.jsx:169-175`). Deshalb ist die Zeile unter dem Gitter eine
-/// Warnung („weniger Fakten verfügbar") und keine Zusage.
+/// Ein Gitter aus sieben Kacheln, Mehrfachauswahl, leer heißt kein Filter. Der
+/// Filter wirkt **hart** (P51): reichen die Fakten nicht, wird die Jagd kürzer.
+/// Die Zeile unter dem Gitter warnt davor.
 class ChallengeGenreFilter extends ConsumerWidget {
   /// Erzeugt den Filter.
   const ChallengeGenreFilter({
@@ -120,12 +118,7 @@ class ChallengeGenreFilter extends ConsumerWidget {
             key: hintKey,
             padding: const EdgeInsets.only(top: hintTopSpacing),
             child: Text(
-              strings.text(
-                selected.length > 1
-                    ? 'challenge.setup.topicsHintMany'
-                    : 'challenge.setup.topicsHintOne',
-                params: <String, String>{'count': '${selected.length}'},
-              ),
+              strings.plural('challenge.genre.filtered', selected.length),
               style: FactTypography.bodyText.copyWith(
                 fontSize: 10,
                 color: colors.ink2,

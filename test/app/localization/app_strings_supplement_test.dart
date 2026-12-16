@@ -52,13 +52,10 @@ void main() {
       // und `:1986`. Die fünfzehn `challenge.hotspot.`-Schlüssel am
       // 30.08.2026 mit dem Startpunkt-Picker, `screen-challenge.jsx:3005-3007`,
       // `:3015-3018`, `:3025`, `:3034`, `:3046`, `:3055`, `:3057`, `:3059`,
-      // `:3093` und `:4348-4350`. **Vierzehn davon sind auf Englisch
-      // hergeleitet und warten auf Freigabe (E-46)**, nur
-      // `challenge.hotspot.noFacts` steht in beiden Sprachen in der Quelle.
-      // Die sechs `challenge.huntPill.`-Schlüssel kamen am 02.09.2026 mit
-      // Schritt 37 dazu, `screen-map.jsx:1036-1130`. Die zweiundzwanzig
-      // `challenge.huntPause.`- und `challenge.huntResult.`-Schlüssel kamen
-      // mit Schritt 39 dazu, `screen-challenge.jsx:2797-2980`.
+      // und `:3093`. **Alle sind auf Englisch hergeleitet und warten auf
+      // Freigabe (E-46).**
+      // Die Texte der Jagd-Pille, der Pause und des Ergebnisses führt die PWA
+      // seit Oktober selbst (`hunt.*`), die Ergänzungen dafür gingen mit P21.
       // **`wallet.shelfVolumeLabel` kam am 03.09.2026 mit Schritt 45 dazu**,
       // `screen-wallet.jsx:968`. Die Vorlesehilfe eines Buchrückens steht
       // dort als hartcodierter deutscher Satz im `aria-label`, ohne `t()`,
@@ -162,10 +159,6 @@ void main() {
         'map.teaser.gpsTooInaccurate',
         'username.hintOnce',
         'fact.fileNumber',
-        'puzzle.stationCounter',
-        'puzzle.riddleCounter',
-        'puzzle.taskLabel',
-        'puzzle.photoCaption',
         'challenge.bubbleTitle',
         'challenge.setup.easyDesc',
         'challenge.setup.mediumDesc',
@@ -175,8 +168,8 @@ void main() {
         'challenge.setup.stopsSuffix',
         'challenge.setup.topicsLabel',
         'challenge.setup.topicsClear',
-        'challenge.setup.topicsHintOne',
-        'challenge.setup.topicsHintMany',
+        // Kein Fakt zu den gewählten Themen (P51).
+        'challenge.genre.noMatch',
         'challenge.setup.startCta',
         'challenge.hotspot.here',
         'challenge.hotspot.densityLocalHigh',
@@ -192,39 +185,39 @@ void main() {
         'challenge.hotspot.subtitle',
         'challenge.hotspot.startCta',
         'challenge.hotspot.empty',
-        'challenge.hotspot.noFacts',
-        'challenge.huntPill.stationCounter',
-        'challenge.huntPill.hintsLabel',
-        'challenge.huntPill.hintLocked',
-        'challenge.huntPill.close',
-        'challenge.huntPill.hintFallback',
-        'challenge.huntPill.missingTitle',
-        'challenge.huntPause.stopsLabel',
-        'challenge.huntPause.pointsLabel',
-        'challenge.huntPause.timeLabel',
-        'challenge.huntPause.timePlaceholder',
-        'challenge.huntPause.stationsHeading',
-        'challenge.huntPause.backToMap',
-        'challenge.huntPause.abort',
-        'challenge.huntPause.abortConfirmMessage',
-        'challenge.huntPause.abortConfirmYes',
-        'challenge.huntPause.abortConfirmNo',
-        'challenge.huntPause.stopSkipped',
-        'challenge.huntPause.stopCurrent',
-        'challenge.huntPause.stopPending',
         'challenge.huntPause.difficulty.leicht',
         'challenge.huntPause.difficulty.mittel',
         'challenge.huntPause.difficulty.schwer',
-        'challenge.huntResult.title',
-        'challenge.huntResult.pointsLabel',
-        'challenge.huntResult.solvedCount',
-        'challenge.huntResult.timeLine',
-        'challenge.huntResult.timePlaceholder',
-        'challenge.huntResult.close',
         'wallet.shelfVolumeLabel',
         'wallet.coverBrand',
         'wallet.statSincePlaceholder',
         'wallet.chaptersTotal',
+        // Rätsel und Jagd gegen den Server (P21). Eigener Wortlaut.
+        'puzzle.section.title',
+        'puzzle.signInHint',
+        'puzzle.checking',
+        'puzzle.wrongFinal',
+        'puzzle.lockedToday',
+        'puzzle.lockedTomorrow',
+        'puzzle.lockedUnknown',
+        'puzzle.alreadySolved',
+        'puzzle.outdated',
+        'puzzle.gone',
+        'puzzle.unreadable',
+        'puzzle.noReply',
+        'puzzle.loadFailed',
+        'puzzle.notInLanguage',
+        'puzzle.hint.ask',
+        'puzzle.hint.next',
+        'puzzle.hint.buy',
+        'puzzle.hint.none',
+        'puzzle.hint.priceChanged',
+        'puzzle.hint.tooExpensive',
+        'hunt.station.total.one',
+        'hunt.station.total.other',
+        'hunt.station.factHere',
+        'hunt.result.missedOnly.one',
+        'hunt.result.missedOnly.other',
       });
     });
 
@@ -249,16 +242,6 @@ void main() {
         'challenge.bubbleTitle': 'das Wort "Challenge" ist englisch',
         'challenge.setup.durationCard':
             '"{minutes} min" gilt in beiden Sprachen',
-        'challenge.huntPause.stopsLabel': 'das Wort "Stops" ist englisch',
-        'challenge.huntPause.stopPending':
-            '"Station {station}" gilt in beiden Sprachen',
-        'challenge.huntPill.stationCounter':
-            '"Station {station} / {total}" gilt in beiden Sprachen',
-        'puzzle.stationCounter': '"Station {station}" gilt in beiden Sprachen',
-        'challenge.huntPause.timePlaceholder': 'ein Gedankenstrich, sprachfrei',
-        'challenge.huntPill.missingTitle': 'ein Gedankenstrich, sprachfrei',
-        'challenge.huntResult.timePlaceholder':
-            'ein Gedankenstrich, sprachfrei',
         'wallet.statSincePlaceholder': 'ein Gedankenstrich, sprachfrei',
       };
 
@@ -574,85 +557,6 @@ void main() {
     });
   });
 
-  group('Das Rätsel-Sheet', () {
-    test('die Stationszeile ist in beiden Sprachen dieselbe', () {
-      // `puzzle-sheet.jsx:150`:
-      // `(lang === 'de' ? 'Station ' : 'Station ') + (stopIdx + 1)`. Der
-      // Ternär hat in beiden Zweigen dasselbe Wort. Derselbe Fall wie
-      // `fact.fileNumber`; die Zusicherung gilt der Karte selbst, weil über
-      // den Rückfall sonst zufällig dasselbe herauskäme.
-      for (final language in AppLanguage.values) {
-        expect(
-          supplementTextsFor(language)['puzzle.stationCounter'],
-          'Station {station}',
-          reason: language.code,
-        );
-        expect(
-          AppStrings.of(
-            language,
-          ).text('puzzle.stationCounter', params: {'station': '3'}),
-          'Station 3',
-          reason: language.code,
-        );
-      }
-    });
-
-    test('die Überschrift ist je Sprache eine andere', () {
-      // `:165`, beide Wortlaute stehen dort. Gegenprobe zu einer Abschrift,
-      // die beide Karten gleich füllt wie bei der Stationszeile.
-      expect(
-        AppStrings.of(
-          AppLanguage.de,
-        ).text('puzzle.riddleCounter', params: {'number': '3'}),
-        'Rätsel 3',
-      );
-      expect(
-        AppStrings.of(
-          AppLanguage.en,
-        ).text('puzzle.riddleCounter', params: {'number': '3'}),
-        'Riddle 3',
-      );
-    });
-
-    test('Aufgaben-Beschriftung und Foto-Leiste sind je Sprache übersetzt', () {
-      // `:194` und `:176` sind nackte Textknoten ohne Ternär; die Quelle
-      // zeigte sie bis zum 02.09.2026 auch im englischen Modus deutsch. Der
-      // Eigentümer hat das mit E-61 als gemessenen Defekt der Quelle
-      // eingestuft und aufgehoben: die englische Karte trägt jetzt einen
-      // eigenen Wortlaut.
-      expect(AppStrings.of(AppLanguage.de).text('puzzle.taskLabel'), 'Aufgabe');
-      expect(AppStrings.of(AppLanguage.en).text('puzzle.taskLabel'), 'Task');
-      expect(
-        AppStrings.of(AppLanguage.de).text('puzzle.photoCaption'),
-        // Der Gedankenstrich steht so in der Verhaltensquelle und wird für
-        // die deutsche Abschrift wortgleich übernommen.
-        'Damals — was hat sich verändert?',
-      );
-      expect(
-        AppStrings.of(AppLanguage.en).text('puzzle.photoCaption'),
-        'Back then: what has changed?',
-      );
-    });
-
-    test('die vier Schlüssel bleiben aus der PWA-Fläche heraus', () {
-      for (final language in AppLanguage.values) {
-        for (final key in <String>[
-          'puzzle.stationCounter',
-          'puzzle.riddleCounter',
-          'puzzle.taskLabel',
-          'puzzle.photoCaption',
-        ]) {
-          expect(AppStrings.of(language).hasText(key), isTrue, reason: key);
-          expect(
-            AppStrings.of(language).textKeys.contains(key),
-            isFalse,
-            reason: key,
-          );
-        }
-      }
-    });
-  });
-
   group('Der Schnitzeljagd-Assistent', () {
     // Zwölf Schlüssel, und für elf davon hat die Quelle **zwei**
     // Wortlaute. Geprüft wird deshalb jeder einzeln und in beiden Sprachen:
@@ -686,7 +590,8 @@ void main() {
       expect(AppStrings.of(AppLanguage.de).hasText('tab.challenge'), isTrue);
     });
 
-    test('die drei Schwierigkeitsbeschreibungen im Wortlaut der Quelle', () {
+    test('die drei Schwierigkeitsbeschreibungen im Wortlaut der Quelle, ohne '
+        'den Satz über Hinweise zum Kaufen', () {
       // `:1851-1853`, `:1858-1860`, `:1865-1867`.
       const Map<String, String> de = <String, String>{
         'challenge.setup.easyDesc':
@@ -695,8 +600,7 @@ void main() {
         'challenge.setup.mediumDesc':
             'Nur Distanz, kein Pfeil. Für neugierige Stadtkenner.',
         'challenge.setup.hardDesc':
-            'Nur das Rätsel, keine Navi. Pro Station kannst du Hinweise '
-            'kaufen. Nur für echte Locals.',
+            'Nur das Rätsel, keine Navi. Nur für echte Locals.',
       };
       const Map<String, String> en = <String, String>{
         'challenge.setup.easyDesc':
@@ -704,8 +608,7 @@ void main() {
         'challenge.setup.mediumDesc':
             'Distance only, no arrow. For the curious city-savvy.',
         'challenge.setup.hardDesc':
-            'Riddles only, no navigation. Buy hints per stop if stuck. Only '
-            'for true locals.',
+            'Riddles only, no navigation. Only for true locals.',
       };
       de.forEach((String key, String value) {
         expect(AppStrings.of(AppLanguage.de).text(key), value, reason: key);
@@ -783,34 +686,6 @@ void main() {
       );
     });
 
-    test('Einzahl und Mehrzahl der Hinweiszeile', () {
-      // `:1574-1576`. Der Gedankenstrich steht so in der Quelle.
-      expect(
-        AppStrings.of(
-          AppLanguage.de,
-        ).text('challenge.setup.topicsHintOne', params: {'count': '1'}),
-        '1 Thema ausgewählt — weniger Fakten verfügbar',
-      );
-      expect(
-        AppStrings.of(
-          AppLanguage.de,
-        ).text('challenge.setup.topicsHintMany', params: {'count': '3'}),
-        '3 Themen ausgewählt — weniger Fakten verfügbar',
-      );
-      expect(
-        AppStrings.of(
-          AppLanguage.en,
-        ).text('challenge.setup.topicsHintOne', params: {'count': '1'}),
-        'Filtering by 1 topic — fewer facts available',
-      );
-      expect(
-        AppStrings.of(
-          AppLanguage.en,
-        ).text('challenge.setup.topicsHintMany', params: {'count': '3'}),
-        'Filtering by 3 topics — fewer facts available',
-      );
-    });
-
     test('der Startknopf sagt Starten und nicht Schnitzeljagd starten', () {
       // `:1986` gegen `challenge.cta.start`, das die lange Fassung mit Pfeil
       // trägt und zum alten Setup-Bildschirm gehört.
@@ -834,12 +709,6 @@ void main() {
             AppStrings.of(AppLanguage.de).text('challenge.setup.durationCard'),
         throwsA(isA<AssertionError>()),
       );
-      expect(
-        () => AppStrings.of(
-          AppLanguage.de,
-        ).text('challenge.setup.topicsHintMany'),
-        throwsA(isA<AssertionError>()),
-      );
     });
 
     test('die zwölf Schlüssel bleiben aus der PWA-Fläche heraus', () {
@@ -858,195 +727,7 @@ void main() {
     });
   });
 
-  group('Die Jagd-Pille', () {
-    // Sechs Schlüssel. Die Quelle zeigt jeden davon in beiden Sprachen
-    // deutsch, das galt bis zum 02.09.2026 als Begründung dafür, auch hier
-    // in beiden Karten denselben deutschen Wert zu tragen (E-61). Der
-    // Eigentümer hat diese Begründung aufgehoben: hartcodiertes Deutsch in
-    // der Quelle ist ein Defekt und keine Parität. Geprüft wird deshalb der
-    // Wortlaut je Sprache, mit `challenge.huntPill.stationCounter` als
-    // begründeter Ausnahme (siehe die Ausnahmeliste weiter oben), und dass
-    // keiner der sechs Schlüssel zur PWA-Fläche gehört.
-
-    test('die Stationszeile füllt beide Platzhalter', () {
-      // `screen-map.jsx:1086`.
-      for (final language in AppLanguage.values) {
-        expect(
-          AppStrings.of(language).text(
-            'challenge.huntPill.stationCounter',
-            params: {'station': '3', 'total': '7'},
-          ),
-          'Station 3 / 7',
-          reason: language.code,
-        );
-      }
-    });
-
-    test('Tipp-Knopf, gesperrter Hinweis und Einklapp-Text sind je Sprache '
-        'übersetzt', () {
-      expect(
-        AppStrings.of(AppLanguage.de).text('challenge.huntPill.hintsLabel'),
-        'Tipps',
-      );
-      expect(
-        AppStrings.of(AppLanguage.en).text('challenge.huntPill.hintsLabel'),
-        'Hints',
-      );
-      expect(
-        AppStrings.of(
-          AppLanguage.de,
-        ).text('challenge.huntPill.hintLocked', params: {'cost': '20'}),
-        // U+2212 (Minuszeichen), keine Ziffer und kein Gedankenstrich.
-        'Tipp freischalten (−20 🪙 vom Fakt-Lohn)',
-      );
-      expect(
-        AppStrings.of(
-          AppLanguage.en,
-        ).text('challenge.huntPill.hintLocked', params: {'cost': '20'}),
-        'Unlock hint (−20 🪙 off the fact reward)',
-      );
-      expect(
-        AppStrings.of(AppLanguage.de).text('challenge.huntPill.close'),
-        'Schließen',
-      );
-      expect(
-        AppStrings.of(AppLanguage.en).text('challenge.huntPill.close'),
-        'Close',
-      );
-    });
-
-    test('Rückfalltext ist je Sprache übersetzt, Platzhaltertitel bleibt '
-        'sprachfrei', () {
-      expect(
-        AppStrings.of(AppLanguage.de).text('challenge.huntPill.hintFallback'),
-        'Schau dich in der Umgebung aufmerksam um.',
-      );
-      expect(
-        AppStrings.of(AppLanguage.en).text('challenge.huntPill.hintFallback'),
-        'Take a careful look around you.',
-      );
-      // `missingTitle` trägt in beiden Sprachen denselben Gedankenstrich,
-      // siehe die begründete Ausnahmeliste in „kein englischer Wert bleibt
-      // versehentlich deutsch": ein Zeichen ohne Sprache braucht keine
-      // Übersetzung.
-      for (final language in AppLanguage.values) {
-        expect(
-          AppStrings.of(language).text('challenge.huntPill.missingTitle'),
-          '—',
-          reason: language.code,
-        );
-      }
-    });
-
-    test('die sechs Schlüssel bleiben aus der PWA-Fläche heraus', () {
-      for (final language in AppLanguage.values) {
-        for (final key in supplementTextsFor(
-          language,
-        ).keys.where((String key) => key.startsWith('challenge.huntPill.'))) {
-          expect(AppStrings.of(language).hasText(key), isTrue, reason: key);
-          expect(
-            AppStrings.of(language).textKeys.contains(key),
-            isFalse,
-            reason: key,
-          );
-        }
-      }
-    });
-  });
-
-  group('Der Pause- und der Ergebnisbildschirm', () {
-    // Zweiundzwanzig Schlüssel, Schritt 39, dieselbe Lage wie bei der
-    // Jagd-Pille: die Quelle zeigt jeden davon in beiden Sprachen deutsch,
-    // und bis zum 02.09.2026 trugen deshalb beide Karten hier denselben
-    // deutschen Wert (E-61). Der Eigentümer hat diese Begründung
-    // aufgehoben: hartcodiertes Deutsch in der Quelle ist ein Defekt und
-    // keine Parität, die englische Karte trägt jetzt für fast alle diese
-    // Schlüssel einen eigenen Wortlaut. Die begründeten Ausnahmen
-    // (`stopsLabel`, `stopPending` und die Zeitplatzhalter) stehen in der
-    // Ausnahmeliste des Tests „kein englischer Wert bleibt versehentlich
-    // deutsch" weiter oben.
-
-    test('die drei Kachel-Beschriftungen', () {
-      // `stopsLabel` bleibt in beiden Sprachen „Stops": das Wort ist im
-      // Englischen selbst schon zu Hause, siehe die Ausnahmeliste weiter
-      // oben. `pointsLabel` und `timeLabel` tragen dagegen seit dem
-      // 02.09.2026 einen eigenen englischen Wortlaut (E-61).
-      for (final language in AppLanguage.values) {
-        expect(
-          AppStrings.of(language).text('challenge.huntPause.stopsLabel'),
-          'Stops',
-          reason: language.code,
-        );
-      }
-      expect(
-        AppStrings.of(AppLanguage.de).text('challenge.huntPause.pointsLabel'),
-        'Punkte',
-      );
-      expect(
-        AppStrings.of(AppLanguage.en).text('challenge.huntPause.pointsLabel'),
-        'Points',
-      );
-      expect(
-        AppStrings.of(AppLanguage.de).text('challenge.huntPause.timeLabel'),
-        'Zeit',
-      );
-      expect(
-        AppStrings.of(AppLanguage.en).text('challenge.huntPause.timeLabel'),
-        'Time',
-      );
-    });
-
-    test('der Zeit-Platzhalter ist ein eigener Schlüssel und kein Rohzeichen '
-        'im Widget (E-19)', () {
-      for (final language in AppLanguage.values) {
-        expect(
-          AppStrings.of(language).text('challenge.huntPause.timePlaceholder'),
-          '—',
-          reason: language.code,
-        );
-      }
-    });
-
-    test('die drei Ersatztexte einer Station füllen die Stationsnummer', () {
-      // `stopSkipped` und `stopCurrent` tragen seit dem 02.09.2026 einen
-      // eigenen englischen Wortlaut (E-61). `stopPending` bleibt in beiden
-      // Sprachen „Station {station}": das ist die Ausnahme, die auch
-      // `puzzle.stationCounter` trägt, siehe die Ausnahmeliste weiter oben.
-      expect(
-        AppStrings.of(
-          AppLanguage.de,
-        ).text('challenge.huntPause.stopSkipped', params: {'station': '2'}),
-        'Station 2 · übersprungen',
-      );
-      expect(
-        AppStrings.of(
-          AppLanguage.en,
-        ).text('challenge.huntPause.stopSkipped', params: {'station': '2'}),
-        'Station 2 · skipped',
-      );
-      expect(
-        AppStrings.of(
-          AppLanguage.de,
-        ).text('challenge.huntPause.stopCurrent', params: {'station': '3'}),
-        'Station 3 · aktuell',
-      );
-      expect(
-        AppStrings.of(
-          AppLanguage.en,
-        ).text('challenge.huntPause.stopCurrent', params: {'station': '3'}),
-        'Station 3 · current',
-      );
-      for (final language in AppLanguage.values) {
-        expect(
-          AppStrings.of(
-            language,
-          ).text('challenge.huntPause.stopPending', params: {'station': '5'}),
-          'Station 5',
-          reason: language.code,
-        );
-      }
-    });
-
+  group('Der Pausebildschirm der Jagd', () {
     test('die drei Schwierigkeitsstufen sind Datenwerte, keine Übersetzung '
         '(Entscheidung 3)', () {
       // Entscheidung 3 aus Schritt 39 hatte zwei Teile, und nur der eine ist
@@ -1100,122 +781,6 @@ void main() {
         ).text('challenge.huntPause.difficulty.schwer'),
         'hard',
       );
-    });
-
-    test('Rückfrage und Knöpfe des Pausebildschirms sind je Sprache '
-        'übersetzt', () {
-      // Alle drei trugen bis zum 02.09.2026 in beiden Karten denselben
-      // deutschen Wert (E-61), jetzt je einen eigenen Wortlaut.
-      expect(
-        AppStrings.of(
-          AppLanguage.de,
-        ).text('challenge.huntPause.abortConfirmMessage'),
-        'Punkte gehen verloren. Wirklich abbrechen?',
-      );
-      expect(
-        AppStrings.of(
-          AppLanguage.en,
-        ).text('challenge.huntPause.abortConfirmMessage'),
-        'You will lose your points. Abandon the hunt?',
-      );
-      expect(
-        AppStrings.of(AppLanguage.de).text('challenge.huntPause.backToMap'),
-        'Zurück zur Karte',
-      );
-      expect(
-        AppStrings.of(AppLanguage.en).text('challenge.huntPause.backToMap'),
-        'Back to the map',
-      );
-      expect(
-        AppStrings.of(AppLanguage.de).text('challenge.huntPause.abort'),
-        'Hunt abbrechen',
-      );
-      expect(
-        AppStrings.of(AppLanguage.en).text('challenge.huntPause.abort'),
-        'Abandon hunt',
-      );
-    });
-
-    test('Überschrift, Punkte-Beschriftung und Zeitzeile des Ergebnisses sind '
-        'je Sprache übersetzt', () {
-      // Alle außer `timePlaceholder` trugen bis zum 02.09.2026 in beiden
-      // Karten denselben deutschen Wert (E-61), jetzt je einen eigenen
-      // Wortlaut. `timePlaceholder` bleibt der sprachfreie Gedankenstrich,
-      // siehe die Ausnahmeliste weiter oben und E-19.
-      expect(
-        AppStrings.of(AppLanguage.de).text('challenge.huntResult.title'),
-        'Hunt beendet!',
-      );
-      expect(
-        AppStrings.of(AppLanguage.en).text('challenge.huntResult.title'),
-        'Hunt complete!',
-      );
-      expect(
-        AppStrings.of(AppLanguage.de).text('challenge.huntResult.pointsLabel'),
-        'Punkte erspielt',
-      );
-      expect(
-        AppStrings.of(AppLanguage.en).text('challenge.huntResult.pointsLabel'),
-        'Points earned',
-      );
-      expect(
-        AppStrings.of(AppLanguage.de).text(
-          'challenge.huntResult.solvedCount',
-          params: {'solved': '2', 'total': '5'},
-        ),
-        '2 von 5 Stationen gelöst',
-      );
-      expect(
-        AppStrings.of(AppLanguage.en).text(
-          'challenge.huntResult.solvedCount',
-          params: {'solved': '2', 'total': '5'},
-        ),
-        '2 of 5 stations solved',
-      );
-      expect(
-        AppStrings.of(
-          AppLanguage.de,
-        ).text('challenge.huntResult.timeLine', params: {'time': '—'}),
-        'Zeit: —',
-      );
-      expect(
-        AppStrings.of(
-          AppLanguage.en,
-        ).text('challenge.huntResult.timeLine', params: {'time': '—'}),
-        'Time: —',
-      );
-      for (final language in AppLanguage.values) {
-        expect(
-          AppStrings.of(language).text('challenge.huntResult.timePlaceholder'),
-          '—',
-          reason: language.code,
-        );
-      }
-      expect(
-        AppStrings.of(AppLanguage.de).text('challenge.huntResult.close'),
-        'Fertig',
-      );
-      expect(
-        AppStrings.of(AppLanguage.en).text('challenge.huntResult.close'),
-        'Done',
-      );
-    });
-
-    test('die zweiundzwanzig Schlüssel bleiben aus der PWA-Fläche heraus', () {
-      for (final language in AppLanguage.values) {
-        for (final key in supplementTextsFor(language).keys.where(
-          (String key) =>
-              key.startsWith('challenge.huntPause.') ||
-              key.startsWith('challenge.huntResult.'),
-        )) {
-          expect(AppStrings.of(language).hasText(key), isTrue, reason: key);
-          expect(
-            AppStrings.of(language).textKeys.contains(key),
-            isFalse,
-            reason: key,
-          );
-        }
-      }
     });
   });
 

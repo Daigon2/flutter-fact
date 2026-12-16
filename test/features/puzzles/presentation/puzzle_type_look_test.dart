@@ -10,7 +10,7 @@ void main() {
       AppStrings.of(language);
 
   group('Die Tabelle', () {
-    test('trägt genau die elf Einträge der Quelle, in ihrer Reihenfolge', () {
+    test('trägt genau die Einträge der Quelle, in ihrer Reihenfolge', () {
       expect(puzzleTypeLooks.map((PuzzleTypeLook look) => look.type), <String>[
         'detektiv-zaehlen',
         'inschrift-decoder',
@@ -23,6 +23,13 @@ void main() {
         'klang-sinnes-check',
         'tap-counter',
         'zeitreise',
+        'vor-ort',
+        'mcq',
+        'zaehlen',
+        'inschrift',
+        'perspektive',
+        'sinne',
+        'symbologie-check',
       ]);
     });
 
@@ -47,6 +54,13 @@ void main() {
           'klang-sinnes-check': ('👂', 'puzzle.type.sinnes'),
           'tap-counter': ('👆', 'puzzle.type.tap'),
           'zeitreise': ('🕰', 'puzzle.type.zeitreise'),
+          'vor-ort': ('📍', 'puzzle.type.vorort'),
+          'mcq': ('❓', 'puzzle.type.quiz'),
+          'zaehlen': ('🔍', 'puzzle.type.detektiv'),
+          'inschrift': ('📜', 'puzzle.type.inschrift'),
+          'perspektive': ('👁', 'puzzle.type.perspektive'),
+          'sinne': ('👂', 'puzzle.type.sinnes'),
+          'symbologie-check': ('🔎', 'puzzle.type.detail'),
         },
       );
     });
@@ -161,36 +175,14 @@ void main() {
       );
     });
 
-    test('ein unbekannter Typ bekommt ❓ und den rohen Typ als Text', () {
-      // `:67-68`. Für die sechs häufigsten Werte der Live-Daten ist das der
-      // Normalfall: zusammen 1469 Vorkommen.
-      for (final String type in <String>[
-        'vor-ort',
-        'inschrift',
-        'mcq',
-        'perspektive',
-        'zaehlen',
-        'sinne',
-      ]) {
-        final ({String icon, String label}) meta = puzzleTypeMetaOf(
-          type,
-          stringsOf(),
-        );
-        expect(meta.icon, '❓', reason: type);
-        expect(meta.label, type, reason: type);
+    test('ein unbekannter oder fehlender Typ heißt Quizfrage', () {
+      // Ein roher Datenwert wie „neuer-typ“ ist kein Lesetext.
+      for (final String? type in <String?>['neuer-typ', null]) {
+        expect(puzzleTypeMetaOf(type, stringsOf()), (
+          icon: '❓',
+          label: 'Quizfrage',
+        ));
       }
-    });
-
-    test('ein fehlender Typ bekommt ❓ und eine leere Beschriftung', () {
-      // In der Quelle liefert der Ausdruck `undefined`, und React zeichnet
-      // nichts. Ein Ersatztext wäre erfunden.
-      final ({String icon, String label}) meta = puzzleTypeMetaOf(
-        null,
-        stringsOf(),
-      );
-
-      expect(meta.icon, '❓');
-      expect(meta.label, '');
     });
 
     test('der Vergleich ist genau und nicht geglättet', () {

@@ -55,7 +55,6 @@ import 'package:go_router/go_router.dart';
 ///   Datenvertrag, keine Entscheidung.
 /// * **Damals/Heute** (`:701-715`). Schritt 24, braucht die
 ///   Kamera-Berechtigung (E-20).
-/// * **Der Rätsel-Absprung an der Jagdstation** (`:246-250`). Phase 4.
 /// * **Merken und Teilen** (`:302-326`). Teilen braucht App-Links und ist
 ///   eine eigene Frage.
 /// * **Das Reveal nach dem Sammeln in der Akte** (`:764-871`). Heute führt
@@ -94,6 +93,7 @@ class FactPage extends ConsumerStatefulWidget {
     required this.collectReward,
     required this.onCollect,
     this.userPosition,
+    this.puzzles,
     super.key,
   });
 
@@ -271,6 +271,12 @@ class FactPage extends ConsumerStatefulWidget {
   /// nicht hineinsehen darf. Danach steht der Fakt in der lokalen Sammlung,
   /// und die Akte zeigt von selbst den ganzen Text und das Banner.
   final VoidCallback onCollect;
+
+  /// Die Rätsel zum Fakt, sichtbar erst nach dem Sammeln (J39): viele fragen
+  /// genau das ab, was im Text steht, und der ist vorher auch gesperrt.
+  ///
+  /// Von außen, weil sie `puzzles` gehören.
+  final Widget? puzzles;
 
   @override
   ConsumerState<FactPage> createState() => _FactPageState();
@@ -1170,6 +1176,7 @@ class _FactPageState extends ConsumerState<FactPage> {
               ),
             ),
             if (collected) _discoveredBanner(look, palette, strings),
+            if (collected) ?widget.puzzles,
             if (sources.isNotEmpty)
               _sourcesCard(sources, palette, strings)
             else
@@ -1832,10 +1839,6 @@ class _FactPageState extends ConsumerState<FactPage> {
   }
 
   /// Ein Absatz mit Zitat-Hochziffern, `:407`.
-  ///
-  /// `hyphens: 'auto'` aus der Quelle hat in Flutter kein Gegenstück, es gibt
-  /// keine Silbentrennung. Im Blocksatz stehen deshalb an langen Wörtern
-  /// größere Lücken als im Browser.
   Widget _paragraph(String? text, FactDetailPalette palette, int sourceCount) {
     final TextStyle bodyStyle = FactTypography.bodyText.copyWith(
       fontSize: 15,
@@ -1856,7 +1859,8 @@ class _FactPageState extends ConsumerState<FactPage> {
           ],
         ),
         style: bodyStyle,
-        textAlign: TextAlign.justify,
+        // Linksbündig und nicht im Blocksatz der PWA: Flutter trennt keine
+        // Silben, dadurch rissen Lücken auf (E-132).
       ),
     );
   }

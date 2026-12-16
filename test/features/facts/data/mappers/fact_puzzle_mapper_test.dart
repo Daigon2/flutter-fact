@@ -1,5 +1,4 @@
 import 'package:fact_app/features/facts/data/mappers/fact_mapper.dart';
-import 'package:fact_app/features/facts/data/mappers/fact_puzzle_mapper.dart';
 import 'package:fact_app/features/facts/domain/entities/fact_puzzle.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_defect.dart';
 import 'package:fact_app/kernel/puzzle_difficulty.dart';
@@ -317,7 +316,7 @@ void main() {
 
   group('Marker als Konstante', () {
     test('der Marker steht als Konstante bereit', () {
-      expect(FactPuzzleMapper.answerLeakMarker, 'ANTWORT_KURZ');
+      expect(puzzleAnswerLeakMarker, 'ANTWORT_KURZ');
     });
   });
 }

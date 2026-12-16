@@ -37,6 +37,8 @@ import 'package:fact_app/features/progression/application/leaderboard_providers.
 import 'package:fact_app/features/progression/application/progress_providers.dart';
 import 'package:fact_app/features/progression/data/supabase_leaderboard_repository.dart';
 import 'package:fact_app/features/progression/data/supabase_progress_repository.dart';
+import 'package:fact_app/features/puzzles/application/puzzle_providers.dart';
+import 'package:fact_app/features/puzzles/data/repositories/supabase_puzzle_repository.dart';
 import 'package:fact_app/features/settings/application/audio_mode_providers.dart';
 import 'package:fact_app/features/settings/application/text_size_providers.dart';
 import 'package:fact_app/features/settings/data/key_value_audio_mode_store.dart';
@@ -272,6 +274,10 @@ ProviderScope productionProviderScope({
       // Stand des vorigen bleibt also nicht stehen.
       progressRepositoryProvider.overrideWith(
         (ref) => SupabaseProgressRepository(ref.watch(supabaseClientProvider)),
+      ),
+      // P21: ohne diesen Override gäbe es an keinem Fakt ein Rätsel.
+      puzzleRepositoryProvider.overrideWith(
+        (ref) => SupabasePuzzleRepository(ref.watch(supabaseClientProvider)),
       ),
       // P10: Rangliste und Spielerkarte.
       leaderboardRepositoryProvider.overrideWith(

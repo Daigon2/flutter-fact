@@ -1,5 +1,3 @@
-import 'package:fact_app/app/localization/app_language.dart';
-import 'package:fact_app/app/localization/app_strings.dart';
 import 'package:fact_app/app/localization/language_preference_store.dart';
 import 'package:fact_app/app/localization/localization_providers.dart';
 import 'package:fact_app/app/theme/fact_theme.dart';
@@ -42,68 +40,53 @@ void main() {
     );
   }
 
-  final AppStrings strings = AppStrings.of(AppLanguage.de);
-
-  testWidgets(
-    'zeigt Punkte, die Anzahl gelöster Stationen und den Zeitplatzhalter',
-    (WidgetTester tester) async {
-      // Drei Stationen: eine gelöst mit 150 Punkten, eine übersprungen, eine
-      // eingesammelt. `isFinished` verlangt das hier nicht (das prüft die
-      // Verzweigung in `challenges_page_test.dart`), dieses Widget zeigt nur
-      // an, was im Lauf steht.
-      HuntRun run = HuntRun.start(_plan(stopCount: 3));
-      run = run.solveStop(0, pointsAwarded: 150, hintUsed: false);
-      run = run.skipStop(1);
-      run = run.collectStop(2);
-
-      await pumpResult(tester, run: run);
-
-      expect(find.text('150'), findsOneWidget, reason: 'Punktzahl');
-      expect(
-        find.text(
-          strings.text(
-            'challenge.huntResult.solvedCount',
-            params: <String, String>{'solved': '1', 'total': '3'},
-          ),
-        ),
-        findsOneWidget,
-        reason: 'gelöste Stationen',
-      );
-      expect(
-        find.text(
-          strings.text(
-            'challenge.huntResult.timeLine',
-            params: <String, String>{
-              'time': strings.text('challenge.huntResult.timePlaceholder'),
-            },
-          ),
-        ),
-        findsOneWidget,
-        reason: 'Zeitzeile mit Platzhalter',
-      );
-    },
-  );
-
-  testWidgets('zeigt die Überschrift und die Punkte-Beschriftung', (
+  testWidgets('zeigt die gebuchten Coins, jeden Ausgang und die Dauer', (
     WidgetTester tester,
   ) async {
-    await pumpResult(tester, run: HuntRun.start(_plan(stopCount: 1)));
+    final HuntRun run = HuntRun.start(_plan(stopCount: 4), startedAt: _start)
+        .solveStop(0, coins: 10, at: _start)
+        .addFactCoins(1, 10)
+        .solveStop(1, coins: 0, at: _start)
+        .missStop(2, at: _start)
+        .skipStop(3, at: _start.add(const Duration(minutes: 37)));
 
-    expect(
-      find.text(strings.text('challenge.huntResult.title')),
-      findsOneWidget,
+    await pumpResult(tester, run: run);
+
+    expect(tester.widget<Text>(find.byKey(HuntResultView.coinsKey)).data, '20');
+    expect(find.text('COINS VERDIENT'), findsOneWidget);
+    expect(find.text('2 von 4 Rätseln gelöst'), findsOneWidget);
+    // Der Fakt der verpassten Station ist hier nicht gesammelt.
+    expect(find.text('1 verpasst'), findsOneWidget);
+    expect(find.text('1 übersprungen'), findsOneWidget);
+    expect(find.text('Du warst 37 Minuten unterwegs'), findsOneWidget);
+    expect(find.textContaining('Punkte'), findsNothing);
+  });
+
+  testWidgets('große Schrift auf kleinem Gerät läuft nicht über', (
+    WidgetTester tester,
+  ) async {
+    tester.view
+      ..physicalSize = const Size(360, 640)
+      ..devicePixelRatio = 1;
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.view.reset);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await pumpResult(
+      tester,
+      run: HuntRun.start(
+        _plan(stopCount: 1),
+        startedAt: _start,
+      ).missStop(0, at: _start),
     );
-    expect(
-      find.text(strings.text('challenge.huntResult.pointsLabel').toUpperCase()),
-      findsOneWidget,
-    );
+    expect(tester.takeException(), isNull);
+    await tester.ensureVisible(find.byKey(HuntResultView.closeKey));
   });
 
   testWidgets('„Fertig" ruft onClose', (WidgetTester tester) async {
     bool closed = false;
     await pumpResult(
       tester,
-      run: HuntRun.start(_plan(stopCount: 1)),
+      run: HuntRun.start(_plan(stopCount: 1), startedAt: _start),
       onClose: () => closed = true,
     );
 
@@ -137,3 +120,5 @@ FactPuzzle _puzzle() => const FactPuzzle(
   type: 'inschrift',
   confidence: 'curated',
 );
+
+final DateTime _start = DateTime(2026, 12, 16, 12);

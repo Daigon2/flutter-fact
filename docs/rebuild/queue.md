@@ -381,9 +381,10 @@ Jagd-Feinschliff und Creator bei ihren Schritten nach v1.
   Freunde; Schrift auf dem Buchdeckel hell und lesbar. Zusammen mit P48.
   Erledigt am 16.12.2026, am Emulator angesehen. Der Assistent der Schnitzeljagd
   hat jetzt zwei Schritte statt drei. Neu gefunden: E-131, Frage D15.
-- [ ] **P51 Themenwahl und Textsatz** (E-131, E-132). Die Jagd filtert nach
+- [x] **P51 Themenwahl und Textsatz** (E-131, E-132). Die Jagd filtert nach
   `category_id` statt nach deutschen Wörtern, „Wissenschaft“ fällt weg
   (Empfehlung D15, nur App). Fließtext linksbündig statt Blocksatz.
+  Erledigt am 16.12.2026: passt kein Fakt zum Thema, sagt die App das.
 - [ ] **P49 Sammeln bei falsch gestellter Uhr** (Vorschlag aus P46, E-120). Wartet
   auf D13. Dazu ein Satz in der App, wenn der Server ein Sammeln ablehnt; heute
   steht das nur im Protokoll.
@@ -439,9 +440,27 @@ Jagd-Feinschliff und Creator bei ihren Schritten nach v1.
 
 ### Danach
 
-- [ ] **P21 Rätsel in der App gegen P13.** Zuerst `FactPuzzle` um
-  Rätsel-, Versions- und Choice-IDs erweitern (Fund aus P05b; der Test
-  „bekannte Lücke" in `fact_mapper_view_rows_test.dart` fällt dann um).
+- [x] **P21 Rätsel in der App gegen P13.** Erledigt am 16.12.2026 für Akte und
+  Schnitzeljagd, am Emulator bis zum Ende gespielt (`docs/rebuild/p21-raetsel.md`).
+  Neu: E-133 bis E-137, Fragen J39, D16, D17.
+- [ ] **P21b Jagd nach einem Neustart fortsetzen, Weg-Hinweise.** Zwei Teile:
+  1. **Fortsetzen** (E-65, von Janek am 02.09.2026 entschieden: „als hätte man nie
+     aufgehört“). Heute liegt nur die aktuelle Station im Speicher, daraus lässt sich
+     keine Jagd bauen. Gebraucht wird eine neue Fassung der Nutzlast in
+     `active_hunt.dart`: je Station Fakt- und Rätsel-Kennung, Ausgang und Coins, dazu
+     Beginn und Ende. Beim Start baut `HuntRunNotifier` den Plan aus
+     `allFactsProvider` neu. Fehlt ein Fakt oder Rätsel inzwischen, wird die Jagd
+     verworfen und der Speicher geleert. Die alte Fassung wird ebenso verworfen. Texte
+     dazu führt die PWA (`hunt.resumed`). ADR-007 schließt den Plan aus der Nutzlast
+     aus, das braucht vorher ein Folge-ADR. Tests: Neustart mitten in der Jagd,
+     zwischen letzter Station und Ergebnis, Abmelden, anderes Konto.
+  2. **Weg-Hinweise** nach D17. Aufgedeckte Hinweise müssen einen Neustart
+     überstehen (ADR-007, Janek am 31.08.2026).
+- [ ] **P52 Drei Lesezugriffe nach Empfehlung** (D14, D16, D17, DB und App).
+  `get_my_puzzle_progress()` für das eigene Konto, Sprachen je Rätsel,
+  Kategorienamen in `_i18n` und der erste Weg-Hinweis als `next_hints` in
+  `public.facts`. Nur lesend, keine Tabelle ändert sich. Danach kennt die
+  App gelöste und gesperrte Rätsel auch nach einem Neustart.
 - [ ] **P22 Daily in der App.** Als Feed nach J5 (Schema plant heute eine
   Geschichte je Tag).
 - [ ] **P23 Medaillen-Vergabe** (DB) und Anzeige. Sieben Medaillen in vier

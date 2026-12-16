@@ -119,6 +119,26 @@ const List<PuzzleTypeLook> puzzleTypeLooks = <PuzzleTypeLook>[
     icon: '🕰',
     labelKey: 'puzzle.type.zeitreise',
   ),
+  // Die Namen aus der Pipeline, seit Oktober auch in der PWA (`:127-134`).
+  PuzzleTypeLook(type: 'vor-ort', icon: '📍', labelKey: 'puzzle.type.vorort'),
+  PuzzleTypeLook(type: 'mcq', icon: '❓', labelKey: 'puzzle.type.quiz'),
+  PuzzleTypeLook(type: 'zaehlen', icon: '🔍', labelKey: 'puzzle.type.detektiv'),
+  PuzzleTypeLook(
+    type: 'inschrift',
+    icon: '📜',
+    labelKey: 'puzzle.type.inschrift',
+  ),
+  PuzzleTypeLook(
+    type: 'perspektive',
+    icon: '👁',
+    labelKey: 'puzzle.type.perspektive',
+  ),
+  PuzzleTypeLook(type: 'sinne', icon: '👂', labelKey: 'puzzle.type.sinnes'),
+  PuzzleTypeLook(
+    type: 'symbologie-check',
+    icon: '🔎',
+    labelKey: 'puzzle.type.detail',
+  ),
 ];
 
 /// Die Einträge nach ihrem Typ-Wert.
@@ -148,7 +168,10 @@ final Map<String, PuzzleTypeLook> puzzleTypeLooksByType =
       ? null
       : puzzleTypeLooksByType[type];
   if (look == null) {
-    return (icon: unknownPuzzleTypeIcon, label: type ?? '');
+    return (
+      icon: unknownPuzzleTypeIcon,
+      label: strings.text('puzzle.type.quiz'),
+    );
   }
   return (icon: look.icon, label: strings.text(look.labelKey));
 }

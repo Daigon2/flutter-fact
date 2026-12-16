@@ -257,9 +257,56 @@ deshalb keine Wirkung, und die App sagt es nicht.
 
 **Empfehlung:** 2. Niemand muss dafür ein zweites Feld pflegen, und es geht ohne
 Änderung am Server. Wenn du mit `genre` etwas anderes vorhast, sag es vorher.
-**Noch nichts gebaut.**
+**Bis dahin gebaut (P51):** 2.
+
+### D16 Woher weiß die App, welche Rätsel gelöst oder gesperrt sind?
+**Lage, gesehen mit P21 (E-133, E-134, E-136):** `submit_puzzle_answer` sagt nach jeder
+Antwort, ob das Rätsel gelöst oder bis wann es gesperrt ist. Lesen kann die App das
+nicht, `app.puzzle_attempts` ist für sie zu. Nach einem Neustart sieht jedes Rätsel neu
+aus, und die Schnitzeljagd schickt den Nutzer zu Rätseln, für die er nichts mehr
+bekommt. Außerdem steht in `public.facts` nicht, ob ein Rätsel auch auf Englisch
+vorliegt. Ein englischer Nutzer merkt es erst an der Station.
+**Möglichkeiten:**
+1. Eine Funktion `get_my_puzzle_progress()` mit Rätsel, gelöst ja oder nein und Ende der
+   Sperre, nur für das eigene Konto. Dazu in der Rätsel-Liste von `public.facts` die
+   Sprachen, in denen es das Rätsel gibt.
+2. Beides in `get_fact_puzzles` aufnehmen. Dann fragt die Jagd für jeden Fakt einzeln.
+3. So lassen.
+
+**Empfehlung:** 1. Die Funktion liest nur und ist klein. Coins kann niemand doppelt
+bekommen, es geht allein darum, was die App anzeigt. **Bis dahin gebaut:** 3. Fehlt ein
+Rätsel auf Englisch, steht das da, und man kann die Station überspringen.
+
+### D17 Soll es Hinweise auf den Weg zur nächsten Station geben?
+**Lage, gemessen mit P21 (E-135):** In der PWA hat jede Station der Schnitzeljagd drei
+Hinweise auf den Weg, kostenlos, für 20 und für 30 Münzen. In deinem Schema liegen die
+Texte dafür in `app.fact_navigation_hints`, aber die App darf sie nicht lesen, und im
+Seed ist die Tabelle leer. Preis und Buchung fehlen ganz. Die App zeigt deshalb immer
+denselben Satz: „Schau dich in der Umgebung aufmerksam um.“
+**Möglichkeiten:**
+1. Alle drei ausliefern und verkaufen wie die Rätsel-Hinweise in P15, mit Kennung und
+   Preis vom Server.
+2. Nur den ersten pflegen und kostenlos ausliefern, als `next_hints` in `public.facts`.
+   Die App liest das Feld schon.
+3. Ganz ohne, und der Knopf „Tipps“ verschwindet aus der Pille.
+
+**Empfehlung:** 2 für den Start. Die Generierung der neuen Fakten kann einen Satz je Ort
+mitliefern, und Münzen abziehen lohnt sich erst mit dem Kiosk. **Bis dahin gebaut:** der
+feste Satz, ohne Preis und ohne Versprechen.
 
 ## An Janek
+
+### J39 Wo stehen die Rätsel zu einem Fakt?
+**Lage:** In der PWA gibt es Rätsel nur in der Schnitzeljagd. Seit P21 kann man sie auch
+einzeln lösen und bekommt einmal 10 Coins. Dafür brauchen sie einen Platz.
+**Möglichkeiten:**
+1. Unten in der Akte, sobald der Fakt gesammelt ist.
+2. In der Akte auch vorher, dann aber verschlossen.
+3. Zusätzlich im Reisebuch. Dort kann man sie auch zu Hause lösen.
+
+**Empfehlung:** 1. Viele Fragen lassen sich nur vor Ort beantworten, und die Akte liest
+man, wenn man gerade davorsteht. Wer die Frage zu Hause im Buch findet, verbraucht seine
+zwei Versuche mit Raten. **Bis dahin gebaut:** 1.
 
 ### J38 Wie sollen die Kategorien heißen?
 **Lage, gesehen mit P48 (E-130):** App und Datenbank benennen fünf Kategorien

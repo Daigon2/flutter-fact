@@ -1,4 +1,3 @@
-import 'dart:io';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
@@ -17,7 +16,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../../support/app_fonts.dart';
 
-/// Der Rahmen des Rätsel-Sheets, `02_Frontend/app/puzzle-sheet.jsx:113-196`.
+/// Der Rahmen des Rätsel-Sheets, `02_Frontend/app/puzzle-sheet.jsx:204-283`.
 ///
 /// ## Der Rahmen bildet die Kette der App nach
 ///
@@ -39,8 +38,13 @@ void main() {
   Puzzle puzzleFixture({
     String question = 'Wie viele Löwen sitzen am Portal?',
     String? type = 'kompass',
-    String? photoUrl,
-  }) => CompassPuzzle(question: question, type: type, photoUrl: photoUrl);
+  }) => Puzzle(
+    id: 'p1',
+    versionId: 'v1',
+    languageCode: 'de',
+    question: question,
+    type: type,
+  );
 
   /// Das Rahmenmaß der PWA, `chrome.jsx:134-135`.
   void useSurface(WidgetTester tester, {Size size = const Size(390, 844)}) {
@@ -77,8 +81,10 @@ void main() {
           home: Scaffold(
             body: PuzzleSheet(
               puzzle: puzzle,
-              stopIndex: stopIndex,
+              number: stopIndex + 1,
+              stationNumber: stopIndex + 1,
               onClose: () => closed++,
+              child: const SizedBox.shrink(),
             ),
           ),
         ),
@@ -134,27 +140,19 @@ void main() {
       expect(find.text('STATION 0'), findsNothing);
     });
 
-    testWidgets('auf Englisch heißt die Station weiter Station', (
-      tester,
-    ) async {
-      // `:150`: der Ternär hat in beiden Zweigen dasselbe Wort. Das sieht nach
-      // einem Fehler aus und ist der Zustand der Verhaltensquelle;
-      // `puzzle.stationCounter` bleibt deshalb bewusst in beiden Sprachen
-      // gleich, siehe die Ausnahmeliste in
-      // `app_strings_supplement_test.dart`.
+    testWidgets('auf Englisch stehen die englischen Texte da', (tester) async {
       await pumpSheet(
         tester,
         puzzle: puzzleFixture(),
         language: AppLanguage.en,
       );
 
-      expect(find.text('STATION 1'), findsOneWidget);
+      expect(find.text('STOP 1'), findsOneWidget);
       expect(find.text('Riddle 1'), findsOneWidget);
-      // `Aufgabe` steht als nackter Textknoten in `:194`, ohne Ternär. Bis
-      // zum 02.09.2026 zeigte die Karte hier auch auf Englisch `AUFGABE`
-      // (E-61); der Eigentümer hat das als gemessenen Defekt der Quelle
-      // aufgehoben, `puzzle.taskLabel` trägt seither `Task`.
-      expect(find.text('TASK'), findsOneWidget);
+      expect(
+        find.text(stringsOf(AppLanguage.en).text('puzzle.task').toUpperCase()),
+        findsOneWidget,
+      );
     });
 
     testWidgets('Symbol und Beschriftung kommen aus der Typtabelle', (
@@ -172,48 +170,26 @@ void main() {
       );
     });
 
-    testWidgets('ein unbekannter Typ zeigt ❓ und den rohen Typ', (
-      tester,
-    ) async {
-      // `vor-ort` ist mit 761 Vorkommen der häufigste Wert der Live-Daten und
-      // steht nicht in der Typtabelle.
-      await pumpSheet(tester, puzzle: puzzleFixture(type: 'vor-ort'));
-
-      expect(
-        tester.widget<Text>(find.byKey(PuzzleSheet.typeIconKey)).data,
-        '❓',
+    testWidgets('außerhalb der Jagd steht keine Station da', (tester) async {
+      useSurface(tester);
+      await tester.pumpWidget(
+        ProviderScope(
+          child: MaterialApp(
+            theme: FactTheme.light(),
+            home: Scaffold(
+              body: PuzzleSheet(
+                puzzle: puzzleFixture(),
+                number: 2,
+                onClose: () {},
+                child: const Text('Eingabe'),
+              ),
+            ),
+          ),
+        ),
       );
-      expect(
-        tester.widget<Text>(find.byKey(PuzzleSheet.typeLabelKey)).data,
-        'vor-ort',
-      );
-    });
-
-    testWidgets('der Foto-Block erscheint nur mit Foto', (tester) async {
-      await pumpSheet(tester, puzzle: puzzleFixture());
-      expect(find.byKey(PuzzleSheet.photoKey), findsNothing);
-      expect(find.byKey(PuzzleSheet.photoCaptionKey), findsNothing);
-
-      await pumpSheet(
-        tester,
-        puzzle: puzzleFixture(photoUrl: 'https://example.invalid/damals.jpg'),
-      );
-      expect(find.byKey(PuzzleSheet.photoKey), findsOneWidget);
-      expect(
-        tester.widget<Text>(find.byKey(PuzzleSheet.photoCaptionKey)).data,
-        'Damals — was hat sich verändert?',
-      );
-    });
-
-    testWidgets('der Rätselkörper wird nicht gebaut', (tester) async {
-      // Schritt 27 baut den Rahmen, nicht die Eingabemasken. Fällt dieser
-      // Test, ist Schritt 28 angefangen, und dann gehört E-08 mit dazu.
-      await pumpSheet(tester, puzzle: puzzleFixture());
-
-      expect(find.byType(TextField), findsNothing);
-      expect(find.byType(EditableText), findsNothing);
-      expect(find.byType(ElevatedButton), findsNothing);
-      expect(find.byType(TextButton), findsNothing);
+      expect(find.text('RÄTSEL ZU DIESEM ORT'), findsOneWidget);
+      expect(find.textContaining('STATION'), findsNothing);
+      expect(find.text('Eingabe'), findsOneWidget);
     });
   });
 
@@ -228,8 +204,9 @@ void main() {
             home: Scaffold(
               body: PuzzleSheet(
                 puzzle: puzzleFixture(),
-                stopIndex: 0,
+                number: 1,
                 onClose: () => closed++,
+                child: const SizedBox.shrink(),
               ),
             ),
           ),
@@ -246,6 +223,8 @@ void main() {
         findsOneWidget,
       );
 
+      expect(find.bySemanticsLabel('Rätsel schließen'), findsOneWidget);
+
       await tester.tap(find.byKey(PuzzleSheet.closeButtonKey));
       await tester.pump();
 
@@ -261,25 +240,26 @@ void main() {
   });
 
   group('Maße', () {
-    testWidgets('die Blase sitzt 16 von links und 44 plus 8 von oben', (
+    testWidgets('die Blase sitzt 16 von links und 8 unter der Statusleiste', (
       tester,
     ) async {
-      // `paddingTop: 44` am Blatt (`:117`) und `margin: '8px 16px 0'` an der
-      // Blase (`:124`).
+      tester.view.padding = const FakeViewPadding(top: 30 * 3);
       await pumpSheet(tester, puzzle: puzzleFixture());
 
       final Rect header = tester.getRect(find.byKey(PuzzleSheet.headerKey));
       expect(header.left, 16);
       expect(header.right, 390 - 16);
-      expect(header.top, 44 + 8);
+      expect(header.top, 30 + 8);
     });
 
-    testWidgets('der Schließknopf ist 32 mal 32', (tester) async {
+    testWidgets('der Schließknopf ist groß genug für einen Daumen', (
+      tester,
+    ) async {
       await pumpSheet(tester, puzzle: puzzleFixture());
 
       expect(
         tester.getSize(find.byKey(PuzzleSheet.closeButtonKey)),
-        const Size(32, 32),
+        const Size(44, 44),
       );
     });
 
@@ -310,10 +290,9 @@ void main() {
       await pumpSheet(tester, puzzle: puzzleFixture());
 
       final TextStyle station = styleOf(tester, PuzzleSheet.stationLineKey);
-      expect(station.fontSize, 9);
+      expect(station.fontSize, 11);
       expect(station.fontWeight, FontWeight.w600);
       expect(station.fontFamily, 'JetBrainsMono');
-      // `letterSpacing: '0.22em'` bei 9 Pixeln, `:149`.
       expect(station.letterSpacing, closeTo(1.98, 1e-9));
 
       final TextStyle label = styleOf(tester, PuzzleSheet.typeLabelKey);
@@ -331,7 +310,7 @@ void main() {
       expect(heading.letterSpacing, closeTo(-0.22, 1e-9));
 
       final TextStyle taskLabel = styleOf(tester, PuzzleSheet.taskLabelKey);
-      expect(taskLabel.fontSize, 10);
+      expect(taskLabel.fontSize, 11);
       // `letterSpacing: 1.5`, `:192`: React hängt an eine Zahl ein `px` an,
       // der Wert ist absolut und wird nicht mit der Schriftgröße
       // multipliziert. Wäre er als `em` gelesen worden, stünde hier 15.
@@ -348,7 +327,7 @@ void main() {
       // Mutationsprobe an genau dieser Konstante hat die Suite überlebt.
       // Deshalb steht rechts der Wert aus `puzzle-sheet.jsx:149` und nicht
       // der Name aus dem Prüfgegenstand.
-      expect(station.color, const Color.fromRGBO(255, 255, 255, 0.78));
+      expect(station.color, const Color.fromRGBO(255, 255, 255, 0.85));
       expect(label.color, const Color(0xFFFFFFFF));
       // `textShadow: '0 2px 0 rgba(120,20,2,0.4)'`, `:152`, wieder als Wert
       // und nicht als Name.
@@ -464,6 +443,8 @@ void main() {
     ) async {
       const Key boundaryKey = Key('puzzle-sheet-paint-boundary');
       useSurface(tester);
+      // Die Abtastpunkte unten sind mit 44 Pixeln Statusleiste gemessen.
+      tester.view.padding = const FakeViewPadding(top: 44 * 3);
       await tester.pumpWidget(
         ProviderScope(
           child: MaterialApp(
@@ -473,8 +454,9 @@ void main() {
                 key: boundaryKey,
                 child: PuzzleSheet(
                   puzzle: puzzleFixture(),
-                  stopIndex: 0,
+                  number: 1,
                   onClose: () {},
+                  child: const SizedBox.shrink(),
                 ),
               ),
             ),
@@ -888,93 +870,4 @@ void main() {
       );
     });
   });
-
-  group('Kein Einstieg', () {
-    test('niemand in lib/ baut das Sheet, und niemand öffnet ein Sheet', () {
-      // **Warum es keinen Einstieg gibt:** der Öffner ist der Besitzer der
-      // Rätsel-Sitzung, und die entsteht erst in Phase 5. Die Quelle hängt das
-      // Sheet an eine laufende Schnitzeljagd (`screen-map.jsx:3909`); wer es
-      // vorher aufmacht, muss sich Stopp, Stationsindex, Fortschritt und
-      // Rückweg ausdenken. Fällt dieser Test, hat jemand einen Einstieg
-      // gelegt, und die Frage ist dann, ob er die Sitzung mitgebracht hat.
-      //
-      // **Was dieser Test nicht kann**, vier Grenzen, jede einzeln:
-      //
-      //  1. Er ist eine Textsuche und fällt schon bei einer Umbenennung ohne
-      //     echten Einstieg.
-      //  2. Er sieht keinen Einstieg, der das Sheet über eine Zwischenschicht
-      //     baut. Ein `Widget Function()`, das anderswo entsteht und hier nur
-      //     aufgerufen wird, kommt an beiden Suchen vorbei.
-      //  3. Die Öffner-Suche gilt nur unterhalb von
-      //     `lib/features/puzzles/`. Ein `showModalBottomSheet` in einem
-      //     fremden Feature fällt allein über die Konstruktorsuche auf, und
-      //     die deckt dafür ganz `lib/` ab. Weiter gefasst wäre die
-      //     Öffner-Suche nutzlos: `showModalBottomSheet` ist eine gewöhnliche
-      //     Flutter-Funktion, die andere Features später zu Recht benutzen.
-      //  4. Das Prüfskript hilft hier nicht.
-      //     `dart run tool/check_architecture.dart` lief mit der Probe unten
-      //     im Baum auf Exit-Code 0 durch, gemessen: `showModalBottomSheet`
-      //     ist eine freie Funktion und kein `Navigator.`-Aufruf, und das
-      //     Skript sieht ohnehin nur Importe, nie den Dateiinhalt.
-      final Iterable<File> dartFiles = Directory('lib')
-          .listSync(recursive: true)
-          .whereType<File>()
-          .where((File file) => file.path.endsWith('.dart'));
-
-      final List<String> constructors = <String>[];
-      final List<String> openers = <String>[];
-      for (final File file in dartFiles) {
-        // **Der rohe Dateiinhalt, ohne jede Vorverarbeitung.** Die erste
-        // Fassung schnitt Zeilenkommentare weg, damit der Kopfkommentar von
-        // `puzzle_sheet.dart` die Suche nicht selbst auslöst. Genau das hat
-        // die Wache aushebelbar gemacht, und die Review hat den Weg
-        // vorgeführt:
-        //
-        // ```dart
-        // '//r': (Puzzle p) => PuzzleSheet(puzzle: p, stopIndex: 0, …),
-        // ```
-        //
-        // Ein `//` **innerhalb eines Zeichenketten-Literals**, und der
-        // Konstruktoraufruf steht dahinter auf derselben Zeile. Die
-        // Filterung hat die halbe Zeile verworfen, alle vier Gates standen
-        // auf 0, und dieser Test blieb grün. Die alte Begründung, ein
-        // Konstruktoraufruf stehe nicht in einer Zeichenkette, stellte die
-        // falsche Frage: er muss nicht **in** ihr stehen, nur **hinter** ihr.
-        //
-        // Deshalb wird nichts mehr weggeschnitten. Der Preis ist ein
-        // Fehlalarm, sobald jemand `PuzzleSheet(` in einen Kommentar
-        // schreibt. Das ist die richtige Richtung: ein Fehlalarm kostet eine
-        // umformulierte Zeile, ein übersehener Einstieg hebelt die
-        // Vor-Ort-Mechanik aus.
-        final String source = file.readAsStringSync();
-        final String path = file.path.replaceAll(r'\', '/');
-
-        // `PuzzleSheet\s*(` trifft auch die Konstruktordeklaration
-        // `const PuzzleSheet({`, deshalb die eine Ausnahme.
-        if (_constructorCall.hasMatch(source) &&
-            !path.endsWith('features/puzzles/presentation/puzzle_sheet.dart')) {
-          constructors.add(path);
-        }
-
-        // **Mit Klammer**, also der Aufruf und nicht die Erwähnung. Damit
-        // braucht diese Suche keine Ausnahme für die Deklarationsdatei: ihr
-        // Kopfkommentar nennt den Namen, ruft ihn aber nicht auf. Das
-        // schließt zugleich die Lücke, die die Ausnahme oben aufreißt, ein
-        // `static show()` **in** `puzzle_sheet.dart` selbst.
-        if (path.contains('lib/features/puzzles/') &&
-            _modalOpener.hasMatch(source)) {
-          openers.add(path);
-        }
-      }
-
-      expect(constructors, isEmpty);
-      expect(openers, isEmpty);
-    });
-  });
 }
-
-/// Ein Aufruf des Konstruktors, `PuzzleSheet(` mit beliebigem Zwischenraum.
-final RegExp _constructorCall = RegExp(r'PuzzleSheet\s*\(');
-
-/// Ein **Aufruf** von `showModalBottomSheet`, nicht seine Erwähnung.
-final RegExp _modalOpener = RegExp(r'showModalBottomSheet\s*[(<]');

@@ -29,19 +29,12 @@
 ///
 /// Der Generator der Quelle baut pro Stopp mehr als die Auswahl:
 ///
-/// * **Spielzustand** (`hunt-generator.jsx:103-106`): `status: 'pending'`,
-///   `pointsAwarded`, `hintUsed`, `solvedAt`. Das ist der Fortschritt einer
-///   **laufenden** Jagd und gehört der Phasenmaschine aus Schritt 36, nicht
-///   der Erzeugung. Ein Feld, das immer `pending` trägt, weil es niemand
-///   fortschreibt, sieht aus wie Zustand und ist keiner.
-/// * **Die Hinweis-Trios** (`:317-338`). Sie sind eine reine Projektion über
-///   die schon gewählten Stopps: der Hinweis an Stopp `i` beschreibt den Ort
-///   von Stopp `i + 1` und steht in dessen `Fact.stationHints`. Ihr
-///   Rückfallpfad (`:44-61`) bringt sechs deutsche und sechs englische Sätze
-///   mit, die die PWA sichtbar anzeigt, **ohne** sie als i18n-Schlüssel zu
-///   führen; sie bräuchten also zwölf Einträge nach E-39. Gezeigt werden sie
-///   erst vom Navigations- und vom Auflösungsbildschirm, und beide sind
-///   gesperrt (Schritte 36 und 37).
+/// * **Spielzustand** (`hunt-generator.jsx:103-106`): ob eine Station gelöst,
+///   verpasst oder übersprungen ist und was sie gebracht hat. Das ist der
+///   Fortschritt einer laufenden Jagd und steht in `HuntRun`.
+/// * **Die Hinweis-Trios** (`:317-338`). Der Weg-Hinweis steht in
+///   `Fact.stationHints` der Station, die man gerade sucht, und die Pille liest
+///   ihn dort. Der Server liefert bisher keine (D17).
 /// * **Die Routen-Kennung und die Themenroute** (`:341-347`). Kuratierte
 ///   Themenrouten sind in diesem Schritt nicht gebaut, siehe den Kopf von
 ///   [generateHuntRoute].

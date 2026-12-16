@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:fact_app/app/localization/app_strings.dart';
 import 'package:fact_app/app/localization/localization_providers.dart';
 import 'package:fact_app/app/routing/app_routes.dart';
 import 'package:fact_app/features/challenges/application/active_hunt_providers.dart';
@@ -18,6 +19,7 @@ import 'package:fact_app/features/challenges/presentation/widgets/hunt_result_vi
 import 'package:fact_app/features/challenges/presentation/widgets/hunt_start_point_view.dart';
 import 'package:fact_app/features/city/application/city_providers.dart';
 import 'package:fact_app/features/city/domain/entities/city.dart';
+import 'package:fact_app/features/facts/application/fact_category.dart';
 import 'package:fact_app/features/facts/application/fact_providers.dart';
 import 'package:fact_app/features/facts/domain/entities/fact.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_city.dart';
@@ -99,7 +101,7 @@ class ChallengesPage extends ConsumerStatefulWidget {
 typedef _HuntChoice = ({
   PuzzleDifficulty difficulty,
   HuntDuration duration,
-  List<String> genres,
+  Set<FactCategory> categories,
 });
 
 class _ChallengesPageState extends ConsumerState<ChallengesPage> {
@@ -144,13 +146,13 @@ class _ChallengesPageState extends ConsumerState<ChallengesPage> {
   void _onSetupDone(
     PuzzleDifficulty difficulty,
     HuntDuration duration,
-    List<String> genreCodes,
+    Set<FactCategory> categories,
   ) {
     setState(() {
       _choice = (
         difficulty: difficulty,
         duration: duration,
-        genres: genreCodes,
+        categories: categories,
       );
     });
   }
@@ -176,24 +178,36 @@ class _ChallengesPageState extends ConsumerState<ChallengesPage> {
   ///
   /// [cityFacts] sind die Fakten **einer** Stadt, siehe [factsInCity].
   void _startHunt(_HuntChoice choice, MapPosition point, List<Fact> cityFacts) {
+    final AppStrings strings = ref.read(appStringsProvider);
     final HuntPlan? plan = generateHuntRoute(
       facts: cityFacts,
       difficulty: choice.difficulty,
       duration: choice.duration,
       startNear: point,
-      genres: choice.genres,
+      categories: choice.categories,
     );
 
     if (plan == null) {
       // `:4347`: die Quelle prüft `!generated || !generated.stops ||
       // generated.stops.length === 0`. [generateHuntRoute] fasst alle drei zu
-      // `null` zusammen; eine **zu kurze** Jagd ist ausdrücklich kein
-      // Fehlschlag, weder dort noch hier.
+      // `null` zusammen. Liegt es nur an den Themen, muss der Nutzer das
+      // erfahren, sonst hält er die ganze Stadt für leer (E-131).
+      final bool onlyThemesMissing =
+          choice.categories.isNotEmpty &&
+          cityFacts.any((Fact f) => f.hasPuzzles);
       _showToast(
-        ref.read(appStringsProvider).text('challenge.hotspot.noFacts'),
+        strings.text(
+          onlyThemesMissing ? 'challenge.genre.noMatch' : 'hunt.gen.noFacts',
+        ),
       );
       setState(() => _choice = null);
       return;
+    }
+
+    // Eine zu kurze Jagd ist kein Fehlschlag, aber sie wird gesagt, wie in der
+    // PWA vom Oktober (`hunt.gen.fewer`).
+    if (plan.stops.length < choice.duration.stopCount) {
+      _showToast(strings.plural('hunt.gen.fewer', plan.stops.length));
     }
 
     // `unawaited` und keine `async`-Methode: `HuntRunNotifier._apply` setzt

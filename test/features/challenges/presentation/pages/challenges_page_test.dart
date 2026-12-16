@@ -398,17 +398,17 @@ void main() {
   });
 
   group('Themen-Filter', () {
-    testWidgets('zeigt alle acht Themen mit den Beschriftungen der Tour', (
+    testWidgets('zeigt alle sieben Themen mit den Beschriftungen der Tour', (
       WidgetTester tester,
     ) async {
       await pump(tester);
 
-      expect(ChallengeGenre.values, hasLength(8));
+      expect(ChallengeGenre.values, hasLength(7));
       for (final ChallengeGenre genre in ChallengeGenre.values) {
         expect(
           find.byKey(ChallengeGenreFilter.tileKey(genre)),
           findsOneWidget,
-          reason: genre.code,
+          reason: genre.name,
         );
         expect(
           find.text(stringsOf().text(genre.labelKey)),
@@ -437,9 +437,8 @@ void main() {
         tester,
         find.byKey(ChallengeGenreFilter.tileKey(ChallengeGenre.history)),
       );
-      // `:1576`: `${n} Thema${n > 1 ? 'en' : ''} ausgewählt …`.
       expect(
-        find.text('1 Thema ausgewählt — weniger Fakten verfügbar'),
+        find.text('1 Thema gewählt, dadurch gibt es weniger Fakten.'),
         findsOneWidget,
       );
 
@@ -448,7 +447,7 @@ void main() {
         find.byKey(ChallengeGenreFilter.tileKey(ChallengeGenre.myth)),
       );
       expect(
-        find.text('2 Themen ausgewählt — weniger Fakten verfügbar'),
+        find.text('2 Themen gewählt, dadurch gibt es weniger Fakten.'),
         findsOneWidget,
       );
     });
@@ -478,7 +477,7 @@ void main() {
       );
       await tapAt(
         tester,
-        find.byKey(ChallengeGenreFilter.tileKey(ChallengeGenre.science)),
+        find.byKey(ChallengeGenreFilter.tileKey(ChallengeGenre.people)),
       );
       await tapAt(tester, find.byKey(ChallengeGenreFilter.clearKey));
 
@@ -907,6 +906,7 @@ void main() {
         city: _rom,
         seededRun: HuntRun.start(
           _testPlan(stopCount: 2, city: const FactCity('München')),
+          startedAt: _start,
         ),
       );
 
@@ -937,12 +937,59 @@ void main() {
       await tapAt(tester, find.byKey(HuntStartPointView.startKey));
 
       expect(find.byKey(ChallengesPage.toastKey), findsOneWidget);
-      expect(
-        find.text(stringsOf().text('challenge.hotspot.noFacts')),
-        findsOneWidget,
-      );
+      expect(find.text(stringsOf().text('hunt.gen.noFacts')), findsOneWidget);
       expect(find.byType(HuntStartPointView), findsNothing);
       expect(find.text('1/2'), findsOneWidget);
+    });
+
+    group('Themenwahl, E-131', () {
+      Future<void> startWith(WidgetTester tester, ChallengeGenre genre) async {
+        await tapAt(tester, find.byKey(ChallengeGenreFilter.tileKey(genre)));
+        await goToPicker(tester);
+        await tapAt(tester, find.byKey(HuntStartPointView.startKey));
+      }
+
+      List<Fact> threeHistoric() => <Fact>[
+        for (final Fact fact in _munichFacts())
+          fact.copyWith(categoryId: fact.id.value <= 3 ? 'hist' : 'geo'),
+      ];
+
+      testWidgets('reicht es nicht für die volle Länge, sagt die App es', (
+        WidgetTester tester,
+      ) async {
+        await pump(tester, facts: threeHistoric());
+        await startWith(tester, ChallengeGenre.history);
+
+        expect(find.byType(HuntPauseView), findsOneWidget);
+        expect(
+          find.text(stringsOf().plural('hunt.gen.fewer', 3)),
+          findsOneWidget,
+        );
+      });
+
+      testWidgets('passt nichts, nennt die App das Thema als Grund', (
+        WidgetTester tester,
+      ) async {
+        await pump(tester, facts: threeHistoric());
+        await startWith(tester, ChallengeGenre.myth);
+
+        expect(find.byType(HuntPauseView), findsNothing);
+        expect(
+          find.text(stringsOf().text('challenge.genre.noMatch')),
+          findsOneWidget,
+        );
+        expect(find.byType(ChallengeSetupView), findsOneWidget);
+      });
+
+      testWidgets('reicht es, steht keine Meldung da', (
+        WidgetTester tester,
+      ) async {
+        await pump(tester, facts: threeHistoric());
+        await startWith(tester, ChallengeGenre.nature);
+
+        expect(find.byType(HuntPauseView), findsOneWidget);
+        expect(find.byKey(ChallengesPage.toastKey), findsNothing);
+      });
     });
 
     testWidgets('die Meldung verschwindet nach 2800 Millisekunden', (
@@ -1060,7 +1107,10 @@ void main() {
       'eine laufende, nicht beendete Jagd zeigt den Pausebildschirm statt '
       'des Assistenten',
       (WidgetTester tester) async {
-        final HuntRun run = HuntRun.start(_testPlan(stopCount: 3));
+        final HuntRun run = HuntRun.start(
+          _testPlan(stopCount: 3),
+          startedAt: _start,
+        );
         expect(run.isFinished, isFalse, reason: 'Vorbedingung des Tests');
 
         await pump(tester, seededRun: run);
@@ -1074,8 +1124,8 @@ void main() {
     testWidgets('eine beendete Jagd zeigt den Ergebnisbildschirm', (
       WidgetTester tester,
     ) async {
-      HuntRun run = HuntRun.start(_testPlan(stopCount: 1));
-      run = run.solveStop(0, pointsAwarded: 100, hintUsed: false);
+      HuntRun run = HuntRun.start(_testPlan(stopCount: 1), startedAt: _start);
+      run = run.solveStop(0, coins: 10, at: _start);
       expect(run.isFinished, isTrue, reason: 'Vorbedingung des Tests');
 
       await pump(tester, seededRun: run);
@@ -1091,7 +1141,10 @@ void main() {
         // `onHuntAbort`, `:4300` und `:4312`: dieselbe Methode für Abbruch
         // und planmäßiges Ende. Geprüft am Pausebildschirm: nach der
         // Rückfrage verschwindet er, ohne dass irgendwo eine Ausnahme fällt.
-        final HuntRun run = HuntRun.start(_testPlan(stopCount: 1));
+        final HuntRun run = HuntRun.start(
+          _testPlan(stopCount: 1),
+          startedAt: _start,
+        );
 
         await pump(tester, seededRun: run);
         expect(find.byType(HuntPauseView), findsOneWidget);
@@ -1177,7 +1230,7 @@ void main() {
       await pump(
         tester,
         overview: overview,
-        seededRun: HuntRun.start(_testPlan(stopCount: 3)),
+        seededRun: HuntRun.start(_testPlan(stopCount: 3), startedAt: _start),
       );
       expect(find.byType(HuntPauseView), findsOneWidget);
 
@@ -1372,3 +1425,5 @@ class _OverviewCounter extends ChangeNotifier {
 
   void rebuild() => notifyListeners();
 }
+
+final DateTime _start = DateTime(2026, 12, 16, 12);

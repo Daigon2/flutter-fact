@@ -80,6 +80,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 final Provider<ActiveHuntStore> activeHuntStoreProvider =
     Provider<ActiveHuntStore>((Ref ref) => InMemoryActiveHuntStore());
 
+/// Die Uhr für Beginn und Ende einer Jagd, in Tests fest.
+final huntClockProvider = Provider<DateTime Function()>((ref) => DateTime.now);
+
 /// Besitzer des Zustands einer laufenden Jagd, Schritt 36.
 ///
 /// Setzt den Zustand und schreibt ihn danach in den Speicher: derselbe
@@ -135,30 +138,27 @@ class HuntRunNotifier extends Notifier<HuntRun?> {
   @override
   HuntRun? build() => null;
 
+  DateTime get _now => ref.read(huntClockProvider)();
+
   /// Beginnt eine neue Jagd nach [plan].
-  Future<void> start(HuntPlan plan) => _apply(HuntRun.start(plan));
+  Future<void> start(HuntPlan plan) =>
+      _apply(HuntRun.start(plan, startedAt: _now));
 
-  /// Schaltet Hinweis [hintIndex] an der aktuellen Station frei.
-  Future<void> unlockHint(int hintIndex) =>
-      _update((HuntRun run) => run.unlockHint(hintIndex));
+  /// Das Rätsel an [index] ist gelöst. [coins] hat der Server dafür gebucht.
+  Future<void> solveStop(int index, {required int coins}) =>
+      _update((HuntRun run) => run.solveStop(index, coins: coins, at: _now));
 
-  /// Löst die Station an [index].
-  Future<void> solveStop(
-    int index, {
-    required int pointsAwarded,
-    required bool hintUsed,
-  }) => _update(
-    (HuntRun run) =>
-        run.solveStop(index, pointsAwarded: pointsAwarded, hintUsed: hintUsed),
-  );
+  /// Die Versuche an [index] sind aufgebraucht.
+  Future<void> missStop(int index) =>
+      _update((HuntRun run) => run.missStop(index, at: _now));
 
   /// Überspringt die Station an [index].
   Future<void> skipStop(int index) =>
-      _update((HuntRun run) => run.skipStop(index));
+      _update((HuntRun run) => run.skipStop(index, at: _now));
 
-  /// Markiert den Fakt an [index] als eingesammelt.
-  Future<void> collectStop(int index) =>
-      _update((HuntRun run) => run.collectStop(index));
+  /// Der Server hat für den Fakt [factId] [coins] gebucht.
+  Future<void> addFactCoins(int factId, int coins) =>
+      _update((HuntRun run) => run.addFactCoins(factId, coins));
 
   /// Beendet die laufende Jagd und löscht sie aus dem Speicher.
   ///
