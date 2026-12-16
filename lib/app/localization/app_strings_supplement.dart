@@ -50,6 +50,27 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'ranking.cardGone': 'Diese Person steht nicht mehr in der Rangliste.',
     // Schalter im Profil (P10b). Die PWA hat keinen, Wortlaut aus J22.
     'ranking.showMe': 'In der Rangliste zeigen',
+    // Konto löschen (P14). Die PWA nennt nur Konto, Username und Rang (E-104)
+    // und kennt weder einen zweiten Schritt noch einen unklaren Ausgang.
+    // Eigener Wortlaut, J26 in `docs/rebuild/fragen.md`.
+    'profil.deleteLosses':
+        'Weg sind dann auch deine Sammlung, gemerkte Fakten, Münzen, Level, Medaillen und Rätselantworten, ebenso Geschichten, die noch nicht veröffentlicht sind.',
+    'profil.deleteKept':
+        'Veröffentlichte Geschichten von dir bleiben in der App, aber ohne Hinweis auf dich.',
+    'profil.deleteUnderstood':
+        'Ich weiß, dass niemand mein Konto zurückholen kann.',
+    'profil.deleteRunning': 'Konto wird gelöscht …',
+    'profil.deleteDoneTitle': 'Dein Konto ist gelöscht',
+    'profil.deleteDoneBody':
+        'Auch auf diesem Gerät liegt nichts mehr davon. Du kannst FACT als Gast weiter benutzen.',
+    'profil.deleteStillThereTitle': 'Dein Konto besteht noch',
+    'profil.deleteOffline':
+        'Keine Verbindung, deshalb wurde nichts gelöscht. Versuch es mit Netz noch einmal.',
+    'profil.deleteHasRole':
+        'Du hast noch Redaktionsrechte. Lass sie dir erst vom Team entziehen, danach kannst du dein Konto hier löschen.',
+    'profil.deleteUnknownTitle': 'Noch nicht sicher',
+    'profil.deleteUnknownBody':
+        'Die Verbindung brach ab, bevor eine Antwort kam. Vielleicht ist dein Konto schon gelöscht, vielleicht auch nicht. Wir prüfen das, sobald du die App mit Netz wieder öffnest. Du kannst es auch gleich noch einmal versuchen.',
     // Städte-Blatt (P42), wenn es keine Liste gibt. Die PWA hat ihre Städte im
     // Programm und kennt diese Lagen nicht. Eigener Wortlaut, J19 in
     // `docs/rebuild/fragen.md`.
@@ -535,6 +556,23 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
         "We can't load the leaderboard right now. Check your connection.",
     'ranking.cardGone': 'This person is no longer on the leaderboard.',
     'ranking.showMe': 'Show me on the leaderboard',
+    'profil.deleteLosses':
+        "You'll also lose your collection, saved facts, coins, level, medals and riddle answers, along with any stories that aren't published yet.",
+    'profil.deleteKept':
+        'Stories of yours that are already published stay in the app, with nothing pointing to you.',
+    'profil.deleteUnderstood': 'I know that nobody can bring my account back.',
+    'profil.deleteRunning': 'Deleting your account …',
+    'profil.deleteDoneTitle': 'Your account is deleted',
+    'profil.deleteDoneBody':
+        'Nothing from it is left on this device either. You can keep using FACT as a guest.',
+    'profil.deleteStillThereTitle': 'Your account is still there',
+    'profil.deleteOffline':
+        'No connection, so nothing was deleted. Try again once you are online.',
+    'profil.deleteHasRole':
+        'You still have editor rights. Ask the team to remove them first, then you can delete your account here.',
+    'profil.deleteUnknownTitle': 'Not sure yet',
+    'profil.deleteUnknownBody':
+        'The connection dropped before we got an answer. Your account may already be deleted, or it may not. We check as soon as you open the app again while online. You can also try again right away.',
     'map.cities.titleUnknown': 'Our cities',
     'map.cities.empty': 'No city is live yet. Check back soon.',
     'map.cities.failed':

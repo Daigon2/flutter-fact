@@ -101,8 +101,16 @@ void main() {
         ),
         collectionRepositoryProvider.overrideWithValue(server),
         accountDataWipeProvider.overrideWithValue(
-          (String userId, {required Set<int> confirmed}) =>
-              wipeAccountData(device, userId, confirmed: confirmed),
+          (
+            String userId, {
+            required Set<int> confirmed,
+            bool keepUnconfirmed = true,
+          }) => wipeAccountData(
+            device,
+            userId,
+            confirmed: confirmed,
+            keepUnconfirmed: keepUnconfirmed,
+          ),
         ),
       ],
     );

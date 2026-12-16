@@ -341,7 +341,15 @@ Jagd-Feinschliff und Creator bei ihren Schritten nach v1.
 - [x] **P13 Rätsel-Auswertung** `submit_puzzle_answer`, Belohnung als eigener Anlass.
   Erledigt am 16.12.2026 (`docs/rebuild/p13-raetsel-auswertung.md`), nur lokal
   ausgespielt. Die Belohnung steht auf 0 bis J24; Versuche J25, Dairen D9.
-- [ ] **P14 Konto löschen** (Store-Pflicht).
+- [x] **P14 Konto löschen** (Store-Pflicht). Erledigt am 16.12.2026
+  (`docs/rebuild/p14-konto-loeschen.md`), nur lokal ausgespielt: in der App geht
+  es erst, wenn die Migration live ist (D2, D10). Fragen J26 bis J29.
+- [ ] **P14b Webseite zum Löschen** (Google Play, vor dem Einreichen). Play
+  verlangt zusätzlich zur App eine Webadresse, über die man sein Konto löschen
+  lassen kann, ohne die App zu installieren: mit App-Namen, den Schritten und der
+  Angabe, was gelöscht wird und was bleibt. Sie kommt in das Formular zur
+  Datensicherheit. Eine Seite mit Kontaktadresse genügt. Gehört zur PWA oder
+  Landingpage, nicht in dieses Repo.
 - [ ] **P15 Hinweise** lesen und kaufen, Kosten als Wallet-Buchung.
 - [ ] **P16 Englisch als Grundsprache (E8)** prüfen: Veröffentlichung verlangt
   de **und** en, View und `get_fact_puzzles` entsprechend.

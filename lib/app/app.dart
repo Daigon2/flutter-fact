@@ -1,4 +1,6 @@
 import 'package:fact_app/app/account/account_data_wipe.dart';
+import 'package:fact_app/app/account/account_deletion.dart';
+import 'package:fact_app/app/account/account_deletion_overlay.dart';
 import 'package:fact_app/app/launch/launch_veil.dart';
 import 'package:fact_app/app/localization/app_language.dart';
 import 'package:fact_app/app/localization/localization_providers.dart';
@@ -45,6 +47,8 @@ class FactApp extends ConsumerWidget {
     // P40: löscht die Daten eines Kontos am Gerät, sobald es nicht mehr
     // angemeldet ist.
     ref.listen<void>(accountDataWipeGuardProvider, (_, _) {});
+    // P14: bringt ein Löschen zu Ende, dessen Ausgang offen blieb.
+    ref.listen<void>(accountDeletionFollowUpProvider, (_, _) {});
     // P12b: der Heimatort aus der Registrierung geht nach der Anmeldung hoch,
     // oder beim nächsten Start, wenn das nicht klappte.
     ref.listen<void>(homeCityClaimProvider, (_, _) {});
@@ -71,13 +75,16 @@ class FactApp extends ConsumerWidget {
         // Scope muss **unterhalb** des Navigators liegen, sonst wäre seine
         // Bezugsfläche der Bildschirm statt des dargestellten Rahmens.
         builder: (context, child) {
-          final Widget scoped = AnchorScope(
+          final Widget anchored = AnchorScope(
             knownMissingAnchors: DiscoveryAnchors.knownMissing,
             // `child` ist bei `MaterialApp.router` nur in Ausnahmefällen null;
             // ein `SizedBox.shrink()` ist dann die ehrlichere Antwort als ein
             // `!`.
             child: child ?? const SizedBox.shrink(),
           );
+          // P14: über allen Routen, weil das Löschen des Kontos die Route
+          // wechselt. Wie der Lade-Splash ein `Stack` in derselben Größe.
+          final Widget scoped = AccountDeletionOverlay(child: anchored);
           // Der Lade-Splash liegt über dem Anker-Scope und ändert dessen
           // Bezugsfläche nicht: er ist ein `Stack` in derselben Größe.
           final Duration? hold = launchVeilHold;

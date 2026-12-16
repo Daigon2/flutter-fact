@@ -64,6 +64,12 @@ class SupabaseAuthRepository implements AuthRepository {
       _remote.updatePassword(password);
 
   @override
+  Future<void> deleteAccount() => _remote.deleteAccount();
+
+  @override
+  Future<bool> accountExists() => _remote.accountExists();
+
+  @override
   Future<void> signOut() => _remote.signOut();
 
   @override

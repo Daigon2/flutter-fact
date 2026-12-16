@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:fact_app/app/account/account_data_wipe.dart';
+import 'package:fact_app/app/account/account_deletion_marker.dart';
 import 'package:fact_app/app/bootstrap.dart';
 import 'package:fact_app/app/localization/app_language.dart';
 import 'package:fact_app/app/localization/language_preference_store.dart';
@@ -574,6 +575,31 @@ void main() {
         ),
         isNull,
       );
+    });
+
+    test('bindet das Aufräumen nach dem Löschen des Kontos an den übergebenen '
+        'Speicher', () async {
+      // P14. Ohne die Merkung am Gerät wäre ein offenes Löschen nach einem
+      // Neustart vergessen.
+      final String collection = KeyValueCollectedFactsStore.storageKeyFor(
+        'u-1',
+      );
+      final KeyValueStore preferences = InMemoryKeyValueStore(<String, Object>{
+        collection: '[5]',
+        KeyValueAccountDeletionMarker.storageKey: 'u-1',
+      });
+      final container = ProviderContainer(
+        overrides: _scope(preferences: preferences).overrides,
+      );
+      addTearDown(container.dispose);
+
+      expect(container.read(accountDeletionMarkerProvider).read(), 'u-1');
+
+      final AccountDataWipe wipe = container.read(accountDataWipeProvider);
+      await wipe('u-1', confirmed: <int>{});
+      expect(preferences.readString(collection), '[5]');
+      await wipe('u-1', confirmed: <int>{}, keepUnconfirmed: false);
+      expect(preferences.readString(collection), isNull);
     });
 
     test('bindet activeHuntStoreProvider an den übergebenen Speicher', () {

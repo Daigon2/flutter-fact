@@ -58,6 +58,13 @@ abstract interface class AuthRemoteDataSource {
   /// Schreibt den Username in das Profil. Wirft [AuthFailure].
   Future<void> setUsername({required String userId, required String username});
 
+  /// Löscht das angemeldete Konto. Wirft [AuthFailure], siehe
+  /// `AuthRepository.deleteAccount`.
+  Future<void> deleteAccount();
+
+  /// Ob es das angemeldete Konto noch gibt. Wirft [AuthFailure].
+  Future<bool> accountExists();
+
   /// Setzt den bei der Registrierung gewählten Namen, falls das Profil noch
   /// keinen hat. Wirft [AuthFailure].
   Future<void> claimPendingUsername();

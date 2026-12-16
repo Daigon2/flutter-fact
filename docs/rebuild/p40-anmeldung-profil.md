@@ -101,7 +101,7 @@ Der Bestätigungsdialog (`sp:2220-2260`): `profil.signOutConfirmTitle`,
   `Storage.setTourShown(false)`, Tour an, Karte.
 * **Rechtliches** (`sp:2155-2179`): Datenschutz (`privacy.html`, neuer Tab),
   Impressum nur bei `FACT_IMPRESSUM_READY === true` (heute aus), Konto
-  löschen (P14).
+  löschen (seit P14, `docs/rebuild/p14-konto-loeschen.md`).
 * **Abmelden** (`sp:2181-2206`): angemeldet ein roter Umrissknopf mit
   Dialog, als Gast „Anmelden / Konto erstellen“ zum Startbildschirm.
 * **Benutzername** (`sp:1850-1918`): Inline-Ändern mit Sperre. Kommt

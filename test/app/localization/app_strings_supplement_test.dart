@@ -119,12 +119,26 @@ void main() {
       // **P10, 16.12.2026:** die vier `ranking.`-Schlüssel für Punkte,
       // Ladefehler und eine Karte, die es nicht mehr gibt. Eigener Wortlaut
       // (J23). **P10b:** `ranking.showMe` für den Schalter (J22).
+      //
+      // **P14, 16.12.2026:** die elf `profil.delete…`-Schlüssel für das
+      // Löschen des Kontos. Eigener Wortlaut (J26).
       expect(supplementTextsFor(AppLanguage.de).keys.toSet(), {
         'ranking.points.one',
         'ranking.points.other',
         'ranking.failed',
         'ranking.cardGone',
         'ranking.showMe',
+        'profil.deleteLosses',
+        'profil.deleteKept',
+        'profil.deleteUnderstood',
+        'profil.deleteRunning',
+        'profil.deleteDoneTitle',
+        'profil.deleteDoneBody',
+        'profil.deleteStillThereTitle',
+        'profil.deleteOffline',
+        'profil.deleteHasRole',
+        'profil.deleteUnknownTitle',
+        'profil.deleteUnknownBody',
         'map.cities.titleUnknown',
         'map.cities.empty',
         'map.cities.failed',

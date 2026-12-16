@@ -42,6 +42,7 @@ library;
 
 import 'dart:async';
 
+import 'package:fact_app/app/account/account_deletion.dart';
 import 'package:fact_app/app/account/account_sign_out.dart';
 import 'package:fact_app/app/city/city_flows.dart';
 import 'package:fact_app/app/city/city_intro_host.dart';
@@ -452,6 +453,10 @@ class ProfileRoute extends GoRouteData with $ProfileRoute {
           onSignOut: () => reportDetached(
             ref.read(accountSignOutProvider.notifier).signOut(),
             origin: 'app.account.sign_out',
+          ),
+          onDeleteAccount: () => reportDetached(
+            ref.read(accountDeletionProvider.notifier).delete(),
+            origin: 'app.account.delete',
           ),
           onReplayTutorial: () {
             ref.read(tourReplayProvider.notifier).request();

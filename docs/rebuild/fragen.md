@@ -28,10 +28,12 @@ liegt seit der Nacht auf `main`, steht live aber nicht in der Liste der
 Migrationen. Der Merge hat sie also nicht ausgespielt. Ob die Integration aus
 ist, an einem anderen Projekt hängt oder gescheitert ist, sieht man nur im
 Dashboard.
-**Damit offen:** Wer spielt `20261216090000_fact_text_hook.sql` und
-`20261216100000_public_cities.sql` live ein, und auf welchem Weg? Beide sind
-rein additiv. Ohne sie läuft die App, zeigt aber keine Hooks und statt der
-Stadt „Unterwegs“.
+**Damit offen:** Wer spielt die wartenden Migrationen live ein, und auf welchem
+Weg? Stand 16.12.2026 nachmittags sind es vier: `20261216090000_fact_text_hook`,
+`20261216100000_public_cities`, `20261216110000_puzzle_answers` (vorher D9) und
+`20261216120000_delete_account` (vorher D10). Ohne sie läuft die App, zeigt aber
+keine Hooks, statt der Stadt „Unterwegs“, und „Konto löschen“ meldet, dass das
+Konto noch besteht.
 
 ### D3 Wie kommen die Anreißer (Hooks) in die Datenbank?
 
@@ -150,6 +152,36 @@ kommt aus dem Altbestand, `tool/import_legacy_facts.dart` übernimmt den Text so
 **Frage 2:** Soll der Import den Teil ab „→ ANTWORT_KURZ“ abschneiden, und soll
 `validate_puzzle` solche Fragen ablehnen?
 **Empfehlung:** beides, bevor echte Fakten in die Datenbank kommen.
+
+### D10 Konto löschen: Ausnahme in deinen Wächtern, und vier Dinge am Projekt
+**Lage, so gebaut:** `delete_my_account()` löscht ein Konto samt `auth.users`
+(`20261216120000_delete_account.sql`). Dafür habe ich in dein Schema eingegriffen:
+- Neue Rolle `fact_eraser`. Deine Wächter (`append_only`, `guard_fact`,
+  `guard_media` und die drei vom Daily) sind wortgleich, gelten aber für sie
+  nicht. Sie besitzt genau eine Funktion, und ihre Zeilenregeln lassen nur das
+  Konto aus dem Token zu.
+- `published_by`, `created_by` und `planned_by` dürfen leer sein, eine geprüfte
+  Einreichung auch ohne `reviewer_id`. Leer heißt „Konto gelöscht“.
+- Wer eine aktive Rolle hat, kann sich nicht löschen. Ein Admin muss sie erst
+  entziehen.
+
+**Frage 1:** Einverstanden?
+**Frage 2, bitte am echten Projekt prüfen:**
+1. Darf `postgres` dort aus `auth.users`, `auth.refresh_tokens`,
+   `auth.flow_state` und `auth.audit_log_entries` löschen? Lokal ja. Wenn nein,
+   bricht die Migration mit klarer Meldung ab.
+2. Schreibt Auth sein Protokoll in die Datenbank, und wie lange hält Supabase die
+   Protokolle im Dashboard? Darin stehen E-Mail-Adressen, an die die Funktion
+   nicht herankommt.
+3. Wie lange leben Backups? Nach einem Zurückspielen wären gelöschte Konten
+   wieder da. Es bräuchte eine Liste, was danach noch einmal zu löschen ist.
+4. Sobald Fotos in den Storage kommen (D4), müssen die Dateien vorher über die
+   Storage-API weg, per Edge Function mit dem Token des Nutzers. Bis dahin lehnt
+   die Funktion solche Konten ab, und ein Test wird rot, sobald es einen Bucket
+   gibt.
+
+**Empfehlung:** so übernehmen, 1 vor dem Ausspielen prüfen, 2 und 3 vor dem
+Store-Start. Einzelheiten in `docs/rebuild/p14-konto-loeschen.md`.
 
 ## An Janek
 
@@ -486,6 +518,57 @@ keine Jagd, er braucht eine Zeitgrenze.
 
 **Empfehlung, so gebaut:** 1. Niemand verliert ein Rätsel für immer wegen eines
 Tippfehlers, und die Lösung bleibt etwas wert.
+
+### J26 Konto löschen: Passen die Texte?
+**Lage:** Titel, erster Satz und Knopf kommen aus der PWA. Sie verschweigt aber
+Sammlung und Münzen und kennt weder einen zweiten Schritt noch eine verlorene
+Antwort. Diese Sätze sind von mir:
+
+| Wann | Deutsch | Englisch |
+|---|---|---|
+| Dialog, was weg ist | Weg sind dann auch deine Sammlung, gemerkte Fakten, Münzen, Level, Medaillen und Rätselantworten, ebenso Geschichten, die noch nicht veröffentlicht sind. | You'll also lose your collection, saved facts, coins, level, medals and riddle answers, along with any stories that aren't published yet. |
+| Dialog, was bleibt | Veröffentlichte Geschichten von dir bleiben in der App, aber ohne Hinweis auf dich. | Stories of yours that are already published stay in the app, with nothing pointing to you. |
+| Kästchen | Ich weiß, dass niemand mein Konto zurückholen kann. | I know that nobody can bring my account back. |
+| Läuft | Konto wird gelöscht … | Deleting your account … |
+| Fertig | Dein Konto ist gelöscht. Auch auf diesem Gerät liegt nichts mehr davon. Du kannst FACT als Gast weiter benutzen. | Your account is deleted. Nothing from it is left on this device either. You can keep using FACT as a guest. |
+| Kein Netz | Dein Konto besteht noch. Keine Verbindung, deshalb wurde nichts gelöscht. Versuch es mit Netz noch einmal. | Your account is still there. No connection, so nothing was deleted. Try again once you are online. |
+| Antwort verloren | Noch nicht sicher. Die Verbindung brach ab, bevor eine Antwort kam. Vielleicht ist dein Konto schon gelöscht, vielleicht auch nicht. Wir prüfen das, sobald du die App mit Netz wieder öffnest. Du kannst es auch gleich noch einmal versuchen. | Not sure yet. The connection dropped before we got an answer. Your account may already be deleted, or it may not. We check as soon as you open the app again while online. You can also try again right away. |
+| Teammitglied | Du hast noch Redaktionsrechte. Lass sie dir erst vom Team entziehen, danach kannst du dein Konto hier löschen. | You still have editor rights. Ask the team to remove them first, then you can delete your account here. |
+
+**Empfehlung, so gebaut:** wie oben.
+
+### J27 Was passiert mit veröffentlichten Geschichten eines gelöschten Kontos?
+**Lage:** Eine Geschichte, die jemand eingereicht hat und wir veröffentlicht
+haben, steht auf der Karte, und andere haben sie gesammelt. Apple schreibt, beim
+Löschen sollten auch Inhalte verschwinden, die man mit anderen geteilt hat.
+**Möglichkeiten:**
+1. Sie bleibt, aber ohne jede Verbindung zur Person. Der Dialog sagt das vorher.
+2. Sie verschwindet. Dann fehlt sie auch denen, die sie gesammelt haben.
+3. Die Person entscheidet im Dialog selbst.
+
+**Empfehlung, so gebaut:** 1. Die Geschichten handeln von Orten, nicht von der
+Person, und die Redaktion hat sie geprüft. Ob das rechtlich reicht, sollte jemand
+mit Rechtskenntnis ansehen, ebenso den Fall, dass jemand über sich selbst
+schreibt. Einreichen kann man in der App noch nicht, die Frage eilt also nicht.
+
+### J28 Passwort noch einmal abfragen, bevor ein Konto gelöscht wird?
+**Lage:** Wer ein entsperrtes Handy in die Hand bekommt, kann das Konto darauf
+löschen. Ein Passwort würde das verhindern. „Passwort vergessen“ geht in der App
+aber noch nicht (D5): wer es nicht mehr weiß, käme ohne Hilfe nicht an das
+Löschen heran, und das wollen beide Stores nicht.
+**Empfehlung, so gebaut:** kein Passwort, dafür ein Kästchen vor dem Knopf. Neu
+entscheiden, wenn D5 gelöst ist.
+
+### J29 Ist der Name eines gelöschten Kontos sofort wieder frei?
+**Lage:** Nach dem Löschen kann sich jemand anderes denselben Namen nehmen und in
+der Rangliste damit auftreten.
+**Möglichkeiten:**
+1. Sofort frei.
+2. Für immer gesperrt. Dann müssten wir den Namen aufheben, obwohl die Person
+   gelöscht werden wollte.
+
+**Empfehlung, so gebaut:** 1. Der neue Besitzer fängt bei null an, und von uns
+bleibt nichts übrig.
 
 ## Beantwortet
 

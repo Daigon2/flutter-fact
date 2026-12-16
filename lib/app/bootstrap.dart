@@ -1,4 +1,5 @@
 import 'package:fact_app/app/account/account_data_wipe.dart';
+import 'package:fact_app/app/account/account_deletion_marker.dart';
 import 'package:fact_app/app/app.dart';
 import 'package:fact_app/app/launch/launch_veil.dart';
 import 'package:fact_app/app/localization/localization_providers.dart';
@@ -360,8 +361,21 @@ ProviderScope productionProviderScope({
       // P40: Kontodaten am Gerät. Ohne diesen Override löschte das Abmelden
       // nichts, ohne Fehler und ohne Meldung.
       accountDataWipeProvider.overrideWithValue(
-        (String userId, {required Set<int> confirmed}) =>
-            wipeAccountData(preferences, userId, confirmed: confirmed),
+        (
+          String userId, {
+          required Set<int> confirmed,
+          bool keepUnconfirmed = true,
+        }) => wipeAccountData(
+          preferences,
+          userId,
+          confirmed: confirmed,
+          keepUnconfirmed: keepUnconfirmed,
+        ),
+      ),
+      // P14: ohne diesen Override wäre ein Löschen vergessen, wenn die App
+      // zwischen Server und Aufräumen endet.
+      accountDeletionMarkerProvider.overrideWithValue(
+        KeyValueAccountDeletionMarker(preferences),
       ),
       // Die letzten zwei brauchen `overrideWith`, und zwar nicht aus
       // Faulheit, sondern weil sie die Diagnosesenke brauchen. Über

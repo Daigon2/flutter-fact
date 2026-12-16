@@ -11,6 +11,7 @@
 /// `docs/rebuild/p40-anmeldung-profil.md`, Abschnitt 2.
 library;
 
+import 'package:fact_app/app/account/account_deletion_marker.dart';
 import 'package:fact_app/core/async/detached_work.dart';
 import 'package:fact_app/core/preferences/key_value_store.dart';
 import 'package:fact_app/features/challenges/application/active_hunt_providers.dart';
@@ -48,10 +49,14 @@ List<String> accountScopedKeys(String userId) => <String>[
 /// nicht. Sie bleiben unter dem Schlüssel des Kontos liegen und gehen beim
 /// nächsten Anmelden hoch; ein anderes Konto liest diesen Schlüssel nie. Sonst
 /// wären sie ohne Netz verloren, obwohl der Dialog das Gegenteil verspricht.
+///
+/// Nach dem Löschen des Kontos (P14) ist [keepUnconfirmed] `false`: dann bleibt
+/// nichts liegen.
 Future<void> wipeAccountData(
   KeyValueStore store,
   String userId, {
   required Set<int> confirmed,
+  bool keepUnconfirmed = true,
 }) async {
   final KeyValueCollectedFactsStore collection = KeyValueCollectedFactsStore(
     store,
@@ -59,7 +64,7 @@ Future<void> wipeAccountData(
   );
   final List<FactId> unconfirmed = <FactId>[
     for (final FactId id in collection.readCollectedFacts())
-      if (!confirmed.contains(id.value)) id,
+      if (keepUnconfirmed && !confirmed.contains(id.value)) id,
   ];
   for (final String key in accountScopedKeys(userId)) {
     await store.remove(key);
@@ -69,14 +74,19 @@ Future<void> wipeAccountData(
   }
 }
 
-/// Löscht die Kontodaten eines Kontos bis auf unbestätigte Funde.
+/// Löscht die Kontodaten eines Kontos, siehe [wipeAccountData].
 typedef AccountDataWipe =
-    Future<void> Function(String userId, {required Set<int> confirmed});
+    Future<void> Function(
+      String userId, {
+      required Set<int> confirmed,
+      bool keepUnconfirmed,
+    });
 
 /// Der Standard tut nichts; `bootstrap()` setzt [wipeAccountData] über dem
 /// Gerätespeicher ein.
 final accountDataWipeProvider = Provider<AccountDataWipe>(
-  (ref) => (_, {required Set<int> confirmed}) async {},
+  (ref) =>
+      (_, {required Set<int> confirmed, bool keepUnconfirmed = true}) async {},
 );
 
 /// Wacht über den Wechsel weg von einem Konto und löscht dann dessen Daten.
@@ -104,10 +114,28 @@ final accountDataWipeGuardProvider = Provider<void>((ref) {
 });
 
 Future<void> _wipe(Ref ref, String userId) async {
+  if (ref.read(accountDeletionMarkerProvider).read() == userId) {
+    // P14: das Löschen dieses Kontos ist unterwegs oder durch.
+    return purgeAccountData(ref, userId);
+  }
   await ref.read(huntRunProvider.notifier).end();
   await ref.read(accountDataWipeProvider)(
     userId,
     confirmed: ref.read(confirmedCollectionProvider)[userId] ?? const <int>{},
   );
   ref.invalidate(activeHuntProvider);
+}
+
+/// Entfernt alles, was am Gerät zu einem gelöschten Konto gehört, auch
+/// unbestätigte Funde, und danach die Merkung (P14). Zweimal aufrufen schadet
+/// nicht. Die Daten des Gastes und anderer Konten bleiben.
+Future<void> purgeAccountData(Ref ref, String userId) async {
+  await ref.read(huntRunProvider.notifier).end();
+  await ref.read(accountDataWipeProvider)(
+    userId,
+    confirmed: const <int>{},
+    keepUnconfirmed: false,
+  );
+  ref.invalidate(activeHuntProvider);
+  await ref.read(accountDeletionMarkerProvider).clear();
 }
