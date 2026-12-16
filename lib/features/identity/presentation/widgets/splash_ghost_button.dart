@@ -4,44 +4,40 @@ import 'package:fact_app/app/theme/fact_typography.dart';
 import 'package:fact_app/features/identity/presentation/widgets/splash_pressable.dart';
 import 'package:flutter/widgets.dart';
 
-/// Die beiden durchscheinenden Knöpfe unter dem Hauptknopf des
-/// Startbildschirms.
+/// Der durchscheinende Knopf „Ohne Konto erkunden“ unter dem Hauptknopf,
+/// `screen-auth.jsx:488-498` und `.splash-guest` in `styles.css:203,214`.
 ///
-/// Zwei benannte Konstruktoren statt sechs Parametern am Aufrufort: so stehen
-/// die Zahlen aus der Quelle an einer Stelle und die Aufrufe bleiben lesbar.
+/// ## Seit P34b nur noch einer
 ///
-/// Beide haben in der Quelle **keinen** `:active`-Zustand, anders als `.btn`.
-/// Hier sinkt deshalb nichts ein.
+/// Bis P34b gab es zwei Fassungen: „Anmelden“ als zweiten Knopf und „Ohne
+/// Konto erkunden“ blasser darunter. Die Quelle hat im Oktober die Reihenfolge
+/// getauscht: „Ohne Konto erkunden“ ist jetzt der sichtbar zweite Weg, mit
+/// kräftigerem Rahmen und einem Hinweis darunter, und die Anmeldung ist eine
+/// Textzeile ([SplashLoginLink]).
+///
+/// Kein `:active`-Zustand in der Quelle, anders als `.btn`. Hier sinkt deshalb
+/// nichts ein.
 class SplashGhostButton extends StatelessWidget {
-  /// "Anmelden", `screen-auth.jsx:380-389`.
-  const SplashGhostButton.secondary({
+  /// Erzeugt den Knopf. [verticalPadding] ist `.splash-guest { padding }`,
+  /// 14 auf hohen und 11 auf flachen Bildschirmen.
+  const SplashGhostButton({
     required this.label,
     required this.onPressed,
+    this.verticalPadding = 14,
     super.key,
-  }) : padding = const EdgeInsets.all(14),
-       background = const Color.fromRGBO(255, 255, 255, 0.08),
-       borderColor = const Color.fromRGBO(255, 255, 255, 0.15),
-       cornerRadius = 16,
-       fontSize = 16,
-       textColor = const Color(0xFFFFFFFF);
+  });
 
-  /// "Ohne Konto erkunden", `screen-auth.jsx:393-404`.
-  const SplashGhostButton.tertiary({
-    required this.label,
-    required this.onPressed,
-    super.key,
-  }) : padding = const EdgeInsets.all(12),
-       background = const Color.fromRGBO(255, 255, 255, 0.12),
-       borderColor = const Color.fromRGBO(255, 255, 255, 0.28),
-       cornerRadius = 14,
-       fontSize = 15,
-       textColor = const Color.fromRGBO(255, 255, 255, 0.92);
-
-  /// Rahmenstärke, `border: 1.5px solid …` in beiden Fällen.
+  /// Rahmenstärke, `border: 1.5px solid rgba(255,255,255,0.4)`.
   static const double borderWidth = 1.5;
 
-  /// `backdropFilter: 'blur(8px)'` in beiden Fällen.
+  /// `backdropFilter: 'blur(8px)'`.
   static const double backdropBlurSigma = 8;
+
+  /// `minHeight: 48`.
+  static const double minHeight = 48;
+
+  /// `borderRadius: 16`.
+  static const double cornerRadius = 16;
 
   /// Die Beschriftung.
   final String label;
@@ -49,27 +45,13 @@ class SplashGhostButton extends StatelessWidget {
   /// Was beim Tippen passiert.
   final VoidCallback onPressed;
 
-  /// Innenabstand.
-  final EdgeInsets padding;
-
-  /// Füllfarbe.
-  final Color background;
-
-  /// Rahmenfarbe.
-  final Color borderColor;
-
-  /// Eckenradius.
-  final double cornerRadius;
-
-  /// Schriftgröße.
-  final double fontSize;
-
-  /// Schriftfarbe.
-  final Color textColor;
+  /// Innenabstand oben und unten; seitlich gilt derselbe Wert, wie bei
+  /// `padding: 14px` in CSS.
+  final double verticalPadding;
 
   @override
   Widget build(BuildContext context) {
-    final radius = BorderRadius.all(Radius.circular(cornerRadius));
+    const radius = BorderRadius.all(Radius.circular(cornerRadius));
     return SplashPressable(
       onPressed: onPressed,
       child: ClipRRect(
@@ -80,22 +62,95 @@ class SplashGhostButton extends StatelessWidget {
             sigmaY: backdropBlurSigma,
           ),
           child: Container(
-            padding: padding,
-            decoration: BoxDecoration(
-              color: background,
+            constraints: const BoxConstraints(minHeight: minHeight),
+            alignment: Alignment.center,
+            padding: EdgeInsets.all(verticalPadding),
+            decoration: const BoxDecoration(
+              color: Color.fromRGBO(255, 255, 255, 0.14),
               borderRadius: radius,
               border: Border.fromBorderSide(
-                BorderSide(color: borderColor, width: borderWidth),
+                BorderSide(
+                  color: Color.fromRGBO(255, 255, 255, 0.4),
+                  width: borderWidth,
+                ),
               ),
             ),
             child: Text(
               label,
               textAlign: TextAlign.center,
               style: FactTypography.heading.copyWith(
-                fontSize: fontSize,
-                color: textColor,
+                fontSize: 16,
+                color: const Color(0xFFFFFFFF),
               ),
             ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// „Schon ein Konto? **Anmelden**“ als Textzeile, `screen-auth.jsx:503-512`
+/// und `.splash-login` in `styles.css:204,215`.
+///
+/// Die ganze Zeile ist der Knopf (`<button>` um beide Teile), mindestens 44
+/// hoch. Für Screenreader ist sie ein Knopf mit dem ganzen Satz als Namen.
+class SplashLoginLink extends StatelessWidget {
+  /// Erzeugt die Zeile aus der Frage [question] (`splash.haveAccount`) und
+  /// dem unterstrichenen Wort [action] (`auth.signIn`).
+  const SplashLoginLink({
+    required this.question,
+    required this.action,
+    required this.onPressed,
+    super.key,
+  });
+
+  /// `minHeight: 44`.
+  static const double minHeight = 44;
+
+  /// „Schon ein Konto?“.
+  final String question;
+
+  /// „Anmelden“, unterstrichen.
+  final String action;
+
+  /// Was beim Tippen passiert.
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return SplashPressable(
+      onPressed: onPressed,
+      semanticLabel: '$question $action',
+      child: Container(
+        constraints: const BoxConstraints(minHeight: minHeight),
+        alignment: Alignment.center,
+        // `padding: '10px'`.
+        padding: const EdgeInsets.all(10),
+        child: Text.rich(
+          TextSpan(
+            children: <InlineSpan>[
+              TextSpan(text: '$question '),
+              // `fontFamily: 'Nunito', fontWeight: 800, color: '#fff'`,
+              // unterstrichen. `textUnderlineOffset: 3` hat in Flutter kein
+              // Gegenstück; die Linie sitzt etwas enger am Wort.
+              TextSpan(
+                text: action,
+                style: FactTypography.heading.copyWith(
+                  fontSize: 14,
+                  color: const Color(0xFFFFFFFF),
+                  decoration: TextDecoration.underline,
+                  decorationColor: const Color(0xFFFFFFFF),
+                ),
+              ),
+            ],
+          ),
+          textAlign: TextAlign.center,
+          // `fontFamily: 'DM Sans', fontSize: 14`,
+          // `color: 'rgba(255,255,255,0.8)'`.
+          style: FactTypography.bodyText.copyWith(
+            fontSize: 14,
+            color: const Color.fromRGBO(255, 255, 255, 0.8),
           ),
         ),
       ),

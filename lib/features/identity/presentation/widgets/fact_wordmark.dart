@@ -33,13 +33,15 @@ import 'package:flutter/widgets.dart';
 ///
 /// Der Untertitel steht in der Quelle in gemischter Schreibung und wird per
 /// `text-transform: uppercase` großgeschrieben. Hier steht deshalb die
-/// Umwandlung im Code und kein großgeschriebenes Literal. (Die Parity-Spec
-/// behauptet ein großgeschriebenes Literal, das ist gegen die Quelle geprüft und
-/// falsch.) Der Text ist eines der drei belegten i18n-Löcher dieses
-/// Bildschirms: die PWA hat dafür keinen Schlüssel.
+/// Umwandlung im Code und kein großgeschriebenes Literal.
+///
+/// Seit P34b kommt er aus `splash.subtitle` („Stadtführer“, „City guide“),
+/// in 12 statt 10 Punkt und 60 statt 40 Prozent Deckkraft, wie in der Quelle
+/// seit Oktober (`screen-auth.jsx:28,49-50`). Vorher stand hier hartcodiert
+/// „Stadtführer · Urban Explorer“, in beiden Sprachen.
 class FactWordmark extends StatelessWidget {
-  /// Erzeugt die Wortmarke.
-  const FactWordmark({super.key});
+  /// Erzeugt die Wortmarke mit dem Untertitel [subtitle].
+  const FactWordmark({required this.subtitle, super.key});
 
   /// Kantenlänge der Kachel, `dims.logo`.
   static const double tileSize = 64;
@@ -51,10 +53,10 @@ class FactWordmark extends StatelessWidget {
   static const double gap = 14;
 
   /// Schriftgröße des Untertitels, `dims.sub`.
-  static const double subtitleFontSize = 10;
+  static const double subtitleFontSize = 12;
 
-  /// Der Untertitel, wie er in der Quelle steht. Großschreibung macht [build].
-  static const String subtitle = 'Stadtführer · Urban Explorer';
+  /// Der Untertitel, `splash.subtitle`. Großschreibung macht [build].
+  final String subtitle;
 
   /// `linear-gradient(145deg,#FF6B3D,#E8380D)`.
   ///
@@ -90,7 +92,7 @@ class FactWordmark extends StatelessWidget {
             textAlign: TextAlign.center,
             style: FactTypography.mono.copyWith(
               fontSize: subtitleFontSize,
-              color: const Color.fromRGBO(255, 255, 255, 0.4),
+              color: const Color.fromRGBO(255, 255, 255, 0.6),
               letterSpacing: 0.35,
             ),
           ),

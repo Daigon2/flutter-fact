@@ -1,0 +1,170 @@
+import 'package:fact_app/app/localization/app_language.dart';
+import 'package:fact_app/app/localization/language_preference_store.dart';
+import 'package:fact_app/app/localization/localization_providers.dart';
+import 'package:fact_app/app/theme/fact_theme.dart';
+import 'package:fact_app/features/progression/application/progress_providers.dart';
+import 'package:fact_app/features/progression/domain/entities/progress_snapshot.dart';
+import 'package:fact_app/features/progression/presentation/widgets/level_path_sheet.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../../../support/app_fonts.dart';
+
+/// „Dein Weg“, `ProfLevelPath` in `screen-profil.jsx:1197-1268`, als reine
+/// Anzeige ohne Münzen und ohne Kiosk (J4, P35).
+void main() {
+  setUpAll(loadAppFonts);
+
+  Future<void> pumpSheet(
+    WidgetTester tester, {
+    int xp = 0,
+    AppLanguage language = AppLanguage.de,
+    Size size = const Size(390, 844),
+    double textScale = 1,
+  }) async {
+    tester.view
+      ..physicalSize = size * 3
+      ..devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    tester.platformDispatcher.textScaleFactorTestValue = textScale;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          languagePreferenceStoreProvider.overrideWithValue(
+            InMemoryLanguagePreferenceStore(language),
+          ),
+          shownProgressProvider.overrideWithValue(
+            ProgressSnapshot(coinBalance: 0, xp: xp, score: 0),
+          ),
+        ],
+        // Ein echter Router: das Blatt schließt mit `context.pop()` (ADR-004),
+        // und das verlangt go_router über sich.
+        child: MaterialApp.router(
+          theme: FactTheme.light(),
+          routerConfig: GoRouter(
+            routes: <RouteBase>[
+              GoRoute(
+                path: '/',
+                builder: (context, state) => Scaffold(
+                  body: Center(
+                    child: TextButton(
+                      onPressed: () => showLevelPathSheet(context),
+                      child: const Text('öffnen'),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('öffnen'));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('öffnet sich als Blatt mit Titel und allen zehn Leveln', (
+    tester,
+  ) async {
+    await pumpSheet(tester, xp: 130);
+
+    expect(find.byType(LevelPathSheet), findsOneWidget);
+    expect(find.text('Dein Weg'), findsOneWidget);
+    expect(find.byType(LevelPathRow), findsNWidgets(10));
+  });
+
+  testWidgets('erreichte Level, das eigene mit „Du“, offene mit „Noch n“', (
+    tester,
+  ) async {
+    // 130 XP: Level 3 „Entdecker“. Bis Level 4 (220) fehlen 90 XP, also 9.
+    await pumpSheet(tester, xp: 130);
+
+    Finder row(int level) => find.byWidgetPredicate(
+      (w) => w is LevelPathRow && w.tier.level == level,
+    );
+    expect(
+      find.descendant(of: row(1), matching: find.text('Erreicht')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: row(3), matching: find.text('Du')),
+      findsOneWidget,
+    );
+    expect(find.text('Du'), findsOneWidget);
+    await tester.ensureVisible(row(4));
+    expect(
+      find.descendant(of: row(4), matching: find.text('Noch 9 Geschichten')),
+      findsOneWidget,
+    );
+    await tester.ensureVisible(row(10));
+    await tester.pumpAndSettle();
+    expect(
+      find.descendant(of: row(10), matching: find.text('Noch 187 Geschichten')),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('eine einzelne Geschichte steht in der Einzahl', (tester) async {
+    await pumpSheet(tester, xp: 40);
+    expect(find.text('Noch 1 Geschichte'), findsOneWidget);
+  });
+
+  testWidgets('ohne Münzen, ohne Kiosk, ohne Münz-Versprechen (J4)', (
+    tester,
+  ) async {
+    await pumpSheet(tester, xp: 130);
+    await tester.drag(find.byType(Scrollable).last, const Offset(0, -2000));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('🪙'), findsNothing);
+    expect(find.textContaining('Kiosk'), findsNothing);
+    expect(find.textContaining('Coins'), findsNothing);
+    // Der Titel ist keine Münze und bleibt: „Titel „Legende““.
+    expect(find.text('🏷 Titel „Legende“'), findsOneWidget);
+  });
+
+  testWidgets('auf Englisch mit englischen Namen und Texten', (tester) async {
+    await pumpSheet(tester, xp: 40, language: AppLanguage.en);
+    expect(find.text('Your path'), findsOneWidget);
+    expect(find.text('Day Tourist'), findsOneWidget);
+    expect(find.text('You'), findsOneWidget);
+    expect(find.text('1 story to go'), findsOneWidget);
+    expect(find.text('🏷 Title “Curious”'), findsOneWidget);
+    expect(find.textContaining('Tagestourist'), findsNothing);
+  });
+
+  testWidgets('Schließen-Knopf schließt das Blatt', (tester) async {
+    final handle = tester.ensureSemantics();
+    await pumpSheet(tester);
+    await tester.tap(find.bySemanticsLabel('Schließen'));
+    await tester.pumpAndSettle();
+    expect(find.byType(LevelPathSheet), findsNothing);
+    handle.dispose();
+  });
+
+  testWidgets(
+    '320 Pixel bei Schrift 2.0: kein Überlauf, bis unten erreichbar',
+    (tester) async {
+      await pumpSheet(
+        tester,
+        xp: 600,
+        size: const Size(320, 568),
+        textScale: 2,
+      );
+      expect(find.byType(LevelPathSheet), findsOneWidget);
+      final Finder last = find.byWidgetPredicate(
+        (w) => w is LevelPathRow && w.tier.level == 10,
+      );
+      await tester.scrollUntilVisible(
+        last,
+        200,
+        scrollable: find.byType(Scrollable).last,
+      );
+      await tester.pumpAndSettle();
+      expect(tester.getRect(last).right, lessThanOrEqualTo(320));
+    },
+  );
+}

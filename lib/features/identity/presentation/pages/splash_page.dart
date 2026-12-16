@@ -4,6 +4,7 @@ import 'package:fact_app/app/localization/app_language.dart';
 import 'package:fact_app/app/localization/app_strings.dart';
 import 'package:fact_app/app/localization/localization_providers.dart';
 import 'package:fact_app/app/routing/app_routes.dart';
+import 'package:fact_app/app/theme/fact_typography.dart';
 import 'package:fact_app/core/async/detached_work.dart';
 import 'package:fact_app/core/widgets/primary_button.dart';
 import 'package:fact_app/features/facts/application/fact_catalog_stats.dart';
@@ -19,7 +20,17 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// Der Startbildschirm, `02_Frontend/app/screen-auth.jsx:265-422`.
+/// Der Startbildschirm, `02_Frontend/app/screen-auth.jsx:357-528`.
+///
+/// ## Aufbau seit P34b, wie die PWA vom Oktober
+///
+/// Von oben: Wortmarke mit den fünf Ballons daran, ein Satz, was die App macht
+/// (`splash.pitch`), das Zitat aus den Sprachdateien, die Zahlen, Abstand,
+/// Sprachzeile, „Jetzt registrieren“, „Ohne Konto erkunden“ mit dem
+/// Gast-Hinweis darunter, zuletzt „Schon ein Konto? Anmelden“ als Textzeile.
+/// Bis P34b stand „Anmelden“ als zweiter Knopf vor dem Gast-Weg; die Quelle
+/// hat das in `7ec853f` und `12f154f` umgestellt. Die Abstände stehen in
+/// [SplashLayout], weil die Quelle sie mit der Bildschirmhöhe schrumpft.
 ///
 /// ## Das ist kein Ladebildschirm
 ///
@@ -55,19 +66,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// `padding-top: env(safe-area-inset-top)` und `padding-bottom` an den `body`
 /// und rechnet `#root` auf `100dvh` minus beide Insets. `ScreenFrame` ist mit
 /// `height: 100%` das Kind darin (`chrome.jsx:133-136`). Der **ganze**
-/// Bildschirm wird also nach unten geschoben, Verlauf und Pins eingeschlossen.
-/// Eine zweite Lesart gibt es nicht.
-///
-/// Gerechnet auf einem iPhone 14 mit 47 dp Inset:
-///
-/// | Element | PWA | mit SafeArea um den Stack | nur um den Inhalt |
-/// |---|---|---|---|
-/// | Wortmarke | 47 + 60 + 110 = 217 | 217 | 217 |
-/// | Pin 3 (`top: 70`) | 47 + 70 = 117 | 117 | 70 |
-///
-/// Die Wortmarke sitzt in beiden Varianten richtig, weil sie in der
-/// Inhaltsspalte hängt. Die Pins wären ohne Safe Area 47 dp zu hoch. Deshalb
-/// liegt die `SafeArea` um den ganzen `Stack`.
+/// Bildschirm wird also nach unten geschoben, Verlauf eingeschlossen. Seit
+/// P34b hängen die Ballons an der Wortmarke und rücken mit ihr ohnehin ein.
 ///
 /// Dass `chrome.jsx:128,144,146` Statusleiste und Home-Indikator nur in der
 /// Desktop-Rahmenansicht zeichnet, sagt darüber nichts: das ist die Attrappe
@@ -114,17 +114,6 @@ class SplashPage extends ConsumerStatefulWidget {
   /// `styles.css` wären es 100 Prozent Höhe ohne Deckkraft. Wer nur das
   /// Stylesheet liest, baut das Falsche.
   static const double entryOffset = 24;
-
-  /// `padding: '60px 22px 40px'` der Inhaltsspalte.
-  static const EdgeInsets contentPadding = EdgeInsets.only(
-    top: 60,
-    left: 22,
-    right: 22,
-    bottom: 40,
-  );
-
-  /// `marginTop: 110` über der Wortmarke.
-  static const double wordmarkTopInset = 110;
 
   /// Was rings um den Bildschirm und hinter ihm liegt: `#0f0d0a`.
   ///
@@ -299,7 +288,6 @@ class _SplashPageState extends ConsumerState<SplashPage>
               fit: StackFit.expand,
               children: <Widget>[
                 const SplashBackdrop(),
-                const SplashPinField(),
                 _content(strings, language, stats),
               ],
             ),
@@ -314,27 +302,58 @@ class _SplashPageState extends ConsumerState<SplashPage>
     AppLanguage language,
     FactCatalogStats? stats,
   ) {
+    final layout = SplashLayout.forHeight(MediaQuery.sizeOf(context).height);
     return LayoutBuilder(
       builder: (context, constraints) => SingleChildScrollView(
         child: ConstrainedBox(
           constraints: BoxConstraints(minHeight: constraints.maxHeight),
           child: IntrinsicHeight(
             child: Padding(
-              padding: SplashPage.contentPadding,
+              padding: layout.contentPadding,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: <Widget>[
-                  const SizedBox(height: SplashPage.wordmarkTopInset),
-                  const FactWordmark(),
-                  const SizedBox(height: 22),
-                  const SplashQuote(),
+                  SizedBox(height: layout.markTop),
+                  // `.splash-mark { position: relative }`: die Ballons hängen
+                  // am Block der Wortmarke und ragen über ihn hinaus. Zuerst
+                  // die Ballons, dann die Wortmarke darüber, wie in der Quelle.
+                  Stack(
+                    clipBehavior: Clip.none,
+                    children: <Widget>[
+                      const Positioned.fill(child: SplashPinField()),
+                      Align(
+                        alignment: Alignment.topCenter,
+                        heightFactor: 1,
+                        child: FactWordmark(
+                          subtitle: strings.text('splash.subtitle'),
+                        ),
+                      ),
+                    ],
+                  ),
+                  SizedBox(height: layout.pitchTop),
+                  _Pitch(text: strings.text('splash.pitch')),
+                  // `@media (max-height: 690px) { .splash-quote { display:
+                  // none } }`: auf flachen Bildschirmen fällt das Zitat weg.
+                  if (layout.showsQuote) ...<Widget>[
+                    SizedBox(height: layout.quoteTop),
+                    SplashQuote(
+                      quote: strings.text('splash.quote'),
+                      author: strings.text('splash.quoteAuthor'),
+                    ),
+                  ],
                   // Ohne Zahlen fehlt der Streifen samt Abstand, wie
                   // `stats.facts > 0 && (…)` in der Quelle.
                   if (SplashStatsStrip.isShown(stats)) ...<Widget>[
-                    const SizedBox(height: 32),
-                    SplashStatsStrip(strings: strings, stats: stats),
+                    SizedBox(height: layout.statsTop),
+                    SplashStatsStrip(
+                      strings: strings,
+                      stats: stats,
+                      verticalPadding: layout.statsPadding,
+                    ),
                   ],
-                  // `<div style={{ flex: 1 }}/>`.
+                  // `<div className="splash-spacer" style={{ flex: 1 }}/>`
+                  // mit `min-height`: der feste Teil plus der dehnbare.
+                  SizedBox(height: layout.spacerMin),
                   const Spacer(),
                   SplashLanguageRow(
                     strings: strings,
@@ -342,31 +361,197 @@ class _SplashPageState extends ConsumerState<SplashPage>
                     onLanguageSelected: _selectLanguage,
                     onAudioGuidePressed: widget.onAudioGuidePressed,
                   ),
-                  const SizedBox(height: 14),
+                  SizedBox(height: layout.languagesBottom),
                   PrimaryButton(
                     label: strings.text('splash.createAccountCta'),
                     onPressed: _openSignup,
-                    // `padding: '16px', fontSize: 18, letterSpacing: 0.02`
-                    // überschreiben die Maße von `.btn`.
-                    padding: const EdgeInsets.all(16),
+                    // `.splash-cta { padding }`, `fontSize: 18,
+                    // letterSpacing: 0.02` überschreiben die Maße von `.btn`.
+                    padding: EdgeInsets.all(layout.ctaPadding),
                     fontSize: 18,
                     letterSpacing: 0.02,
                   ),
                   const SizedBox(height: 10),
-                  SplashGhostButton.secondary(
-                    label: strings.text('auth.signIn'),
-                    onPressed: _openLogin,
-                  ),
-                  const SizedBox(height: 14),
-                  SplashGhostButton.tertiary(
+                  SplashGhostButton(
                     label: strings.text('splash.exploreWithoutAccount'),
                     onPressed: _exploreWithoutAccount,
+                    verticalPadding: layout.guestPadding,
+                  ),
+                  const SizedBox(height: 6),
+                  _GuestHint(text: strings.text('splash.guestHint')),
+                  SizedBox(height: layout.loginTop),
+                  SplashLoginLink(
+                    question: strings.text('splash.haveAccount'),
+                    action: strings.text('auth.signIn'),
+                    onPressed: _openLogin,
                   ),
                 ],
               ),
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// Die Abstände des Startbildschirms, `styles.css:192-219`.
+///
+/// Die Quelle schrumpft sie mit der Höhe des Fensters, damit übliche Handys
+/// bis 667 Pixel ohne Scrollen auskommen: unter 760 Pixeln enger, unter 690
+/// fällt zusätzlich das Zitat weg. Gemessen wird wie bei `@media
+/// (max-height)` die ganze Fensterhöhe, Safe Area eingeschlossen.
+@immutable
+class SplashLayout {
+  const SplashLayout._({
+    required this.contentPadding,
+    required this.markTop,
+    required this.pitchTop,
+    required this.quoteTop,
+    required this.statsTop,
+    required this.statsPadding,
+    required this.spacerMin,
+    required this.languagesBottom,
+    required this.ctaPadding,
+    required this.guestPadding,
+    required this.loginTop,
+    required this.showsQuote,
+  });
+
+  /// Höher als 760 Pixel.
+  static const SplashLayout regular = SplashLayout._(
+    contentPadding: EdgeInsets.fromLTRB(22, 56, 22, 28),
+    markTop: 64,
+    pitchTop: 18,
+    quoteTop: 14,
+    statsTop: 22,
+    statsPadding: 12,
+    spacerMin: 18,
+    languagesBottom: 14,
+    ctaPadding: 16,
+    guestPadding: 14,
+    loginTop: 8,
+    showsQuote: true,
+  );
+
+  /// `@media (max-height: 760px)`.
+  static const SplashLayout compact = SplashLayout._(
+    contentPadding: EdgeInsets.fromLTRB(22, 30, 22, 14),
+    markTop: 68,
+    pitchTop: 12,
+    quoteTop: 8,
+    statsTop: 12,
+    statsPadding: 9,
+    spacerMin: 10,
+    languagesBottom: 10,
+    ctaPadding: 13,
+    guestPadding: 11,
+    loginTop: 2,
+    showsQuote: true,
+  );
+
+  /// `@media (max-height: 690px)`: wie [compact], ohne Zitat.
+  static const SplashLayout short = SplashLayout._(
+    contentPadding: EdgeInsets.fromLTRB(22, 30, 22, 14),
+    markTop: 68,
+    pitchTop: 12,
+    quoteTop: 8,
+    statsTop: 12,
+    statsPadding: 9,
+    spacerMin: 10,
+    languagesBottom: 10,
+    ctaPadding: 13,
+    guestPadding: 11,
+    loginTop: 2,
+    showsQuote: false,
+  );
+
+  /// Die Fassung für eine Fensterhöhe von [height] logischen Pixeln.
+  /// `max-height: 760px` schließt 760 ein.
+  static SplashLayout forHeight(double height) {
+    if (height <= 690) {
+      return short;
+    }
+    if (height <= 760) {
+      return compact;
+    }
+    return regular;
+  }
+
+  /// `.splash-content { padding }`.
+  final EdgeInsets contentPadding;
+
+  /// `.splash-mark { margin-top }`.
+  final double markTop;
+
+  /// `.splash-pitch { margin-top }`.
+  final double pitchTop;
+
+  /// `.splash-quote { margin-top }`.
+  final double quoteTop;
+
+  /// `.splash-stats { margin-top }`.
+  final double statsTop;
+
+  /// `.splash-stats { padding }` oben und unten.
+  final double statsPadding;
+
+  /// `.splash-spacer { min-height }`.
+  final double spacerMin;
+
+  /// `.splash-langs { margin-bottom }`.
+  final double languagesBottom;
+
+  /// `.splash-cta { padding }`.
+  final double ctaPadding;
+
+  /// `.splash-guest { padding }`.
+  final double guestPadding;
+
+  /// `.splash-login { margin-top }`.
+  final double loginTop;
+
+  /// Ob das Zitat zu sehen ist.
+  final bool showsQuote;
+}
+
+/// Der Satz unter der Wortmarke, `screen-auth.jsx:404-407`: Nunito 800,
+/// 18 Punkt, Zeilenhöhe 1,35, weiß, mittig.
+class _Pitch extends StatelessWidget {
+  const _Pitch({required this.text});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Text(
+      text,
+      textAlign: TextAlign.center,
+      style: FactTypography.heading.copyWith(
+        fontSize: 18,
+        height: 1.35,
+        color: const Color(0xFFFFFFFF),
+      ),
+    );
+  }
+}
+
+/// Der Gast-Hinweis unter „Ohne Konto erkunden“, `screen-auth.jsx:499-501`:
+/// DM Sans 13, Zeilenhöhe 1,4, 70 Prozent Weiß, mittig.
+class _GuestHint extends StatelessWidget {
+  const _GuestHint({required this.text});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Text(
+      text,
+      textAlign: TextAlign.center,
+      style: FactTypography.bodyText.copyWith(
+        fontSize: 13,
+        height: 1.4,
+        color: const Color.fromRGBO(255, 255, 255, 0.7),
       ),
     );
   }

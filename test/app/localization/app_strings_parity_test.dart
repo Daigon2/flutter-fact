@@ -263,6 +263,12 @@ void main() {
     // schwach" ist deshalb aus der Liste unten genommen. Die übrigen
     // Zeilennummern oben gelten für den alten Stand; im heutigen
     // `screen-auth.jsx` kommen diese Texte gar nicht mehr vor.
+    //
+    // **Seit P34b** liest auch der Startbildschirm Zitat und Untertitel aus
+    // `splash.quote`, `splash.quoteAuthor` und `splash.subtitle`, wie die
+    // Quelle seit Oktober. Die alten Wortlaute „— Goethe“ und „Stadtführer ·
+    // Urban Explorer“ stehen nirgends mehr; die Liste hält fest, dass sie
+    // auch nicht als Schlüsselwert zurückkommen.
     test('kein Schlüssel trägt einen dieser Werte', () {
       const hardcoded = <String>[
         'Stadtführer · Urban Explorer',

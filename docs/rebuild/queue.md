@@ -232,13 +232,19 @@ Stand in `lib/`, bevor es baut.
   `allFactsProvider`, Münze mit „!“, Frage J11; am Gerät offen: Größe der
   Kachel im System-Startbild ab Android 12). Mit „!“ statt F-Pin, Splash ohne
   Blinken, Zahlen aus den Daten. Schritte 3, 7.
-- [ ] **P34b Startbildschirm-Aufbau wie im Oktober:** Satz `splash.pitch`,
-  Gast-Hinweis, Reihenfolge der Knöpfe (Einzelheiten in
-  `docs/rebuild/p34-splash.md`).
-- [ ] **P35 Münz- und Level-Blase.** Münzen antippen: Blase mit „Zum
-  Kiosk“ (Knopf erst mit dem Kiosk, J3); Level antippen: „Noch N
-  Geschichten bis …“ und „Alle Level ansehen“ (Level-Pfad als Anzeige,
-  J4). Schritt 19.
+- [x] **P34b Startbildschirm-Aufbau wie im Oktober** (erledigt 16.12.2026,
+  Abschnitt P34b in `docs/rebuild/p34-splash.md`; Satz, Zitat und Untertitel
+  aus den Sprachdateien, Ballons an der Wortmarke, Gast-Knopf mit Hinweis vor
+  „Schon ein Konto? Anmelden“, Abstände nach Fensterhöhe; offen: Maße der
+  Sprachzeile, an denen E-36/E-38 hängen). Satz `splash.pitch`,
+  Gast-Hinweis, Reihenfolge der Knöpfe.
+- [x] **P35 Münz- und Level-Blase** (erledigt 16.12.2026, Spezifikation
+  `docs/rebuild/p35-muenz-level.md`; „Noch N“ als reine Funktion im Domain,
+  XP je Geschichte per Test an die Regel `discover` gebunden, „Dein Weg“ als
+  Blatt über der Karte ohne Münzen und Kiosk, Frage J12). Münzen antippen:
+  Blase mit „Zum Kiosk“ (Knopf erst mit dem Kiosk, J3); Level antippen:
+  „Noch N Geschichten bis …“ und „Alle Level ansehen“ (Level-Pfad als
+  Anzeige, J4). Schritt 19.
 - [ ] **P36 Standort und GPS-Zustände.** Erklärkarte vor der
   Systemabfrage, GPS-Status-Pille, gesperrter Sammelknopf mit Grund,
   Nachtkarte im Dark Mode, Avatar und GPS pausieren im Hintergrund.

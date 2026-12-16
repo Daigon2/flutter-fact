@@ -61,6 +61,7 @@ import 'package:fact_app/features/identity/presentation/pages/login_page.dart';
 import 'package:fact_app/features/identity/presentation/pages/signup_page.dart';
 import 'package:fact_app/features/identity/presentation/pages/splash_page.dart';
 import 'package:fact_app/features/profile/presentation/pages/profile_page.dart';
+import 'package:fact_app/features/progression/presentation/widgets/level_path_sheet.dart';
 import 'package:fact_app/features/settings/presentation/widgets/audio_activation_dialog.dart';
 import 'package:fact_app/map/domain/map_position.dart';
 import 'package:fact_app/map/presentation/avatar/user_marker_overlay.dart';
@@ -232,6 +233,10 @@ class MapRoute extends GoRouteData with $MapRoute {
                 ? null
                 : MapPosition(latitude: fix.latitude, longitude: fix.longitude),
           ),
+          // P35: „Alle Level ansehen“ in der Level-Blase. Das Blatt gehört
+          // `progression`, die Blase `discovery`; Regel 8 lässt nur diesen
+          // Adapter beide sehen.
+          onShowLevelPath: () => unawaited(showLevelPathSheet(context)),
         );
       },
     );

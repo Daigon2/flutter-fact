@@ -33,6 +33,7 @@ class SplashStatsStrip extends StatelessWidget {
   const SplashStatsStrip({
     required this.strings,
     required this.stats,
+    this.verticalPadding = 12,
     super.key,
   });
 
@@ -41,6 +42,10 @@ class SplashStatsStrip extends StatelessWidget {
 
   /// Die Zahlen, oder `null` solange sie laden oder fehlen.
   final FactCatalogStats? stats;
+
+  /// Innenabstand oben und unten, `.splash-stats { padding: 12px 8px }`,
+  /// auf flachen Bildschirmen `9px 8px` (`styles.css:199,210`).
+  final double verticalPadding;
 
   /// Ob der Streifen etwas zu zeigen hat.
   static bool isShown(FactCatalogStats? stats) =>
@@ -76,8 +81,11 @@ class SplashStatsStrip extends StatelessWidget {
               BorderSide(color: Color.fromRGBO(255, 255, 255, 0.08)),
             ),
           ),
-          // `padding: '12px 8px'`.
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
+          // `padding: '12px 8px'`, flach `9px 8px`.
+          padding: EdgeInsets.symmetric(
+            horizontal: 8,
+            vertical: verticalPadding,
+          ),
           // `IntrinsicHeight`, damit der Trenner die volle Höhe bekommt: CSS
           // streckt Flex-Kinder standardmäßig, Flutters `Row` zentriert sie.
           // `CrossAxisAlignment.stretch` allein genügt nicht, es braucht eine
@@ -138,8 +146,10 @@ class SplashStatsStrip extends StatelessWidget {
             label.toUpperCase(),
             textAlign: TextAlign.center,
             style: FactTypography.mono.copyWith(
-              fontSize: 8,
-              color: const Color.fromRGBO(255, 255, 255, 0.45),
+              // Seit Oktober 11 statt 8 Punkt und 65 statt 45 Prozent
+              // Deckkraft (`screen-auth.jsx:424`), lesbarer.
+              fontSize: 11,
+              color: const Color.fromRGBO(255, 255, 255, 0.65),
               letterSpacing: 0.2,
             ),
           ),

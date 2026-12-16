@@ -5,7 +5,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// Die abgetippten Zahlen des Pin-Feldes, festgenagelt gegen
-/// `02_Frontend/app/screen-auth.jsx:285-291`.
+/// `02_Frontend/app/screen-auth.jsx:386-390` (Stand 25.10.2026, P34b).
 ///
 /// Warum gerade diese Werte einen Test bekommen: fünf Zeilen mal sechs Werte
 /// sind der größte Block reiner Zahlen auf diesem Bildschirm, und keiner davon
@@ -31,11 +31,11 @@ void main() {
           )
           .toList(),
       <List<Object>>[
-        <Object>[0.12, 110.0, BubblePinCategory.hist, 36.0, 1600, 0],
-        <Object>[0.74, 90.0, BubblePinCategory.myth, 32.0, 1850, 300],
-        <Object>[0.40, 70.0, BubblePinCategory.fun, 28.0, 2100, 600],
-        <Object>[0.82, 170.0, BubblePinCategory.geo, 26.0, 1950, 900],
-        <Object>[0.20, 185.0, BubblePinCategory.arch, 24.0, 2200, 1200],
+        <Object>[0.02, -52.0, BubblePinCategory.hist, 34.0, 1600, 0],
+        <Object>[0.30, -88.0, BubblePinCategory.fun, 26.0, 2100, 600],
+        <Object>[0.62, -78.0, BubblePinCategory.myth, 30.0, 1850, 300],
+        <Object>[0.88, -40.0, BubblePinCategory.geo, 26.0, 1950, 900],
+        <Object>[-0.02, 44.0, BubblePinCategory.arch, 22.0, 2200, 1200],
       ],
     );
   });
