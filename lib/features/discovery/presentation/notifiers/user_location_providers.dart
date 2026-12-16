@@ -23,9 +23,11 @@ library;
 
 import 'package:fact_app/core/diagnostics/diagnostic_sink.dart';
 import 'package:fact_app/core/diagnostics/diagnostics_providers.dart';
+import 'package:fact_app/core/lifecycle/app_foreground.dart';
+import 'package:fact_app/features/discovery/domain/location_status.dart';
+import 'package:fact_app/features/discovery/presentation/notifiers/location_access_providers.dart';
 import 'package:fact_app/services/location/device_position.dart';
 import 'package:fact_app/services/location/location_providers.dart';
-import 'package:fact_app/services/location/location_service.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -62,6 +64,11 @@ final class UserLocationState {
   final int acceptedFixes;
 }
 
+/// Die Uhr der Genauigkeitsregel, für Tests austauschbar.
+final userLocationClockProvider = Provider<DateTime Function()>(
+  (ref) => DateTime.now,
+);
+
 /// Der Standort des Nutzers auf dem Kartenbildschirm.
 final userLocationProvider =
     NotifierProvider<UserLocationNotifier, UserLocationState>(
@@ -73,14 +80,37 @@ class UserLocationNotifier extends Notifier<UserLocationState> {
   /// Name des Diagnose-Ereignisses für einen Fehler auf dem Ortungsstrom.
   static const String streamErrorEvent = 'discovery.user_location.stream_error';
 
+  /// Wann zuletzt eine Ortung angenommen oder die Suche gestartet wurde,
+  /// `lastAcceptedAt` (`screen-map.jsx:4108`, `:4112`).
+  DateTime? _lastAcceptedAt;
+
   @override
   UserLocationState build() {
+    // **Der bisherige Stand überlebt den Neuaufbau.** Gebaut wird neu, wenn
+    // die App in den Hintergrund geht oder zurückkommt und wenn die Freigabe
+    // sich ändert; die letzte Position bleibt dabei stehen, wie `posRef` der
+    // Quelle bei `stopWatch` (`sm:4137-4140`).
+    final UserLocationState previous = stateOrNull ?? const UserLocationState();
+    // P36: nur mit Freigabe und nur im Vordergrund. Die Quelle ruft
+    // `clearWatch` bei `document.hidden` und startet nur, wenn GPS vorher
+    // freigegeben war (`geoEnabled`, `sm:4139`). `geolocator` liefert unter
+    // Android sonst weiter, solange der Prozess lebt.
+    final bool granted = ref.watch(
+      locationAccessProvider.select(
+        (LocationPhase phase) => phase == LocationPhase.active,
+      ),
+    );
+    final bool foreground = ref.watch(appForegroundProvider);
+    if (!granted || !foreground) {
+      return previous;
+    }
+    _lastAcceptedAt = ref.read(userLocationClockProvider)();
     final subscription = ref
         .watch(locationServiceProvider)
         .positionUpdates()
         .listen(_apply, onError: _reportStreamError);
     ref.onDispose(subscription.cancel);
-    return const UserLocationState();
+    return previous;
   }
 
   /// Nimmt eine Ortung an oder verwirft sie.
@@ -90,6 +120,11 @@ class UserLocationNotifier extends Notifier<UserLocationState> {
   /// den Grund: sonst springt die Karte während der Aufwärmfolge Funkzelle,
   /// WLAN, GPS. Ohne ihn landet der Sky-Fall auf einer groben Ortung und die
   /// Karte fährt danach weg.
+  ///
+  /// **Seit P36 zweistufig** (`d555f66`, `sm:4105-4119`): kam 8 s lang keine
+  /// Ortung bis 35 m, gilt eine bis 100 m („Altstadtgassen, Innenräume“).
+  /// Die Regel steht in `acceptsFixAccuracy`; Sammeln verlangt weiter 30 m
+  /// (E2).
   ///
   /// Die verworfene Ortung wird **nicht** gemeldet. Beim Kaltstart ist sie der
   /// Normalfall, und ein Diagnose-Ereignis, das im Normalbetrieb im Sekundentakt
@@ -102,9 +137,15 @@ class UserLocationNotifier extends Notifier<UserLocationState> {
     if (!ref.mounted) {
       return;
     }
-    if (!isAccurateEnough(position)) {
+    final DateTime now = ref.read(userLocationClockProvider)();
+    final DateTime since = _lastAcceptedAt ?? now;
+    if (!acceptsFixAccuracy(
+      position.accuracyInMeters,
+      sinceLastAccepted: now.difference(since),
+    )) {
       return;
     }
+    _lastAcceptedAt = now;
     state = UserLocationState(
       fix: position,
       acceptedFixes: state.acceptedFixes + 1,

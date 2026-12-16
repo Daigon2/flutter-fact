@@ -17,6 +17,7 @@ import 'package:fact_app/features/discovery/presentation/fact_collect_overlay.da
 import 'package:fact_app/features/discovery/presentation/fact_group_expand.dart';
 import 'package:fact_app/features/discovery/presentation/fact_overlay.dart';
 import 'package:fact_app/features/discovery/presentation/fact_proximity.dart';
+import 'package:fact_app/features/discovery/presentation/location_status_layer.dart';
 import 'package:fact_app/features/discovery/presentation/map_camera_intents.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/fact_beacon_providers.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/fact_overlay_providers.dart';
@@ -1430,6 +1431,10 @@ class _MapPageState extends ConsumerState<MapPage> {
             bottom: math.max(24, MediaQuery.paddingOf(context).bottom) + 70,
             child: widget.huntOverlay!,
           ),
+        // P36: GPS-Status-Pille oben und Standort-Erklärkarte unten. Über
+        // Ballons, Karte zum Ballon und Jagd-Pille (`zIndex` 45 und 90 in
+        // der Quelle), unter dem Top-Chrome und seinen Blasen.
+        const LocationStatusLayer(),
         MapTopChrome(
           cityName: MapPage.placeholderCityName,
           coins: ref.watch(shownProgressProvider).coinBalance,
@@ -1463,8 +1468,8 @@ class _MapPageState extends ConsumerState<MapPage> {
           // Der Wachhund meldet einen toten Kompass, siehe
           // [_checkCompassAlive].
           isCompassDead: _isCompassDead,
-          // `isDark` bleibt beim Standard `false`, weil `mapDark` in der
-          // Quelle nie `true` wird, siehe `MapTopChrome.isDark`.
+          // P36: `mapDark = theme === 'dark'` (`screen-map.jsx:2168`).
+          isDark: Theme.of(context).brightness == Brightness.dark,
         ),
       ],
     );

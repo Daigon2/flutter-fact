@@ -2,10 +2,14 @@ import 'dart:async';
 
 import 'package:fact_app/core/diagnostics/diagnostic_sink.dart';
 import 'package:fact_app/core/diagnostics/diagnostics_providers.dart';
+import 'package:fact_app/core/lifecycle/app_foreground.dart';
+import 'package:fact_app/features/discovery/domain/location_status.dart';
+import 'package:fact_app/features/discovery/presentation/notifiers/location_access_providers.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/user_location_providers.dart';
 import 'package:fact_app/services/location/device_position.dart';
 import 'package:fact_app/services/location/location_providers.dart';
 import 'package:fact_app/services/location/location_service.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -199,6 +203,102 @@ void main() {
 
       expect(container.read(userLocationProvider).fix, fix());
     });
+  });
+
+  group('P36: Hintergrund, Freigabe und Genauigkeit', () {
+    test('im Hintergrund hält der Strom an, zurück läuft er wieder', () async {
+      // `sm:4139`: `if (document.hidden) stopWatch(); else startWatch();`.
+      final container = newContainer();
+      container.read(userLocationProvider);
+      service.emit(fix());
+      await pumpEventQueue();
+      expect(service.hasListener, isTrue);
+
+      final AppForegroundNotifier foreground = container.read(
+        appForegroundProvider.notifier,
+      );
+      foreground.apply(AppLifecycleState.paused);
+      container.read(userLocationProvider);
+      await pumpEventQueue();
+
+      expect(service.hasListener, isFalse, reason: 'GPS aus im Hintergrund');
+      expect(
+        container.read(userLocationProvider).fix,
+        fix(),
+        reason: 'die letzte Position bleibt stehen',
+      );
+
+      foreground.apply(AppLifecycleState.resumed);
+      container.read(userLocationProvider);
+      await pumpEventQueue();
+
+      expect(service.hasListener, isTrue);
+      expect(service.subscriptions, 2);
+      service.emit(fix(latitude: 48.2));
+      await pumpEventQueue();
+      expect(container.read(userLocationProvider).fix, fix(latitude: 48.2));
+      expect(container.read(userLocationProvider).acceptedFixes, 2);
+    });
+
+    test('`inactive` ist kein Hintergrund (Systemdialog)', () async {
+      final container = newContainer();
+      container.read(userLocationProvider);
+      container
+          .read(appForegroundProvider.notifier)
+          .apply(AppLifecycleState.inactive);
+      container.read(userLocationProvider);
+      await pumpEventQueue();
+
+      expect(service.hasListener, isTrue);
+      expect(service.subscriptions, 1);
+    });
+
+    test('ohne Freigabe wird gar nicht erst abonniert', () async {
+      final container = ProviderContainer(
+        overrides: [
+          locationServiceProvider.overrideWithValue(service),
+          locationAccessProvider.overrideWithBuild(
+            (Ref ref, LocationAccessNotifier notifier) =>
+                LocationPhase.primeCard,
+          ),
+        ],
+      );
+      addTearDown(container.dispose);
+      container.read(userLocationProvider);
+      await pumpEventQueue();
+
+      expect(service.subscriptions, 0);
+    });
+
+    test(
+      'nach mehr als 8 s ohne gute Ortung gilt auch eine bis 100 m',
+      () async {
+        DateTime now = DateTime.utc(2026, 12, 16, 12);
+        final container = ProviderContainer(
+          overrides: [
+            locationServiceProvider.overrideWithValue(service),
+            userLocationClockProvider.overrideWithValue(() => now),
+          ],
+        );
+        addTearDown(container.dispose);
+        container.read(userLocationProvider);
+
+        service.emit(fix(accuracy: 80));
+        await pumpEventQueue();
+        expect(container.read(userLocationProvider).fix, isNull);
+
+        now = now.add(const Duration(seconds: 9));
+        service.emit(fix(accuracy: 80));
+        await pumpEventQueue();
+        expect(container.read(userLocationProvider).fix, fix(accuracy: 80));
+
+        // Die Uhr läuft ab der angenommenen Ortung neu: sofort danach gilt
+        // wieder 35 m.
+        service.emit(fix(latitude: 48.3, accuracy: 80));
+        await pumpEventQueue();
+        expect(container.read(userLocationProvider).fix, fix(accuracy: 80));
+      },
+    );
   });
 
   test('das Entsorgen beendet das Abonnement', () async {

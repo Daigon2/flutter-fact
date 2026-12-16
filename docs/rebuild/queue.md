@@ -188,7 +188,7 @@ Stand in `lib/`, bevor es baut.
   `public.facts`, Import im Seed. Bis dahin zeigt P27 Kategorie und
   Entfernung ohne Hook.
 - [x] **P29 Ankunftsregeln** (erledigt 16.12.2026, Spezifikation
-  `docs/rebuild/p29-ankunft.md`; offen J9 und die Tempo-Sperre beim Tipp). Fakten öffnen sich nur beim Ankommen: nicht
+  `docs/rebuild/p29-ankunft.md`; offen J9; die Tempo-Sperre beim Tipp kam mit P36). Fakten öffnen sich nur beim Ankommen: nicht
   beim App-Start, nicht als Kette am selben Fleck, nur wenn sichtbar, ohne
   laufende Jagd und im Schritttempo. Schritt 20. PWA: `68566b7`,
   `d555f66`.
@@ -245,7 +245,13 @@ Stand in `lib/`, bevor es baut.
   Blase mit „Zum Kiosk“ (Knopf erst mit dem Kiosk, J3); Level antippen:
   „Noch N Geschichten bis …“ und „Alle Level ansehen“ (Level-Pfad als
   Anzeige, J4). Schritt 19.
-- [ ] **P36 Standort und GPS-Zustände.** Erklärkarte vor der
+- [x] **P36 Standort und GPS-Zustände** (erledigt 16.12.2026, Spezifikation
+  `docs/rebuild/p36-gps.md`; Systemabfrage nur noch nach der Erklärkarte,
+  Pille mit „Standort aus“ zu den Einstellungen, Tempo-Sperre beim Tipp als
+  Zeile der Fakten-Karte, Nachtkarte gebacken und hinter dem Theme, GPS und
+  Figur halten im Hintergrund an, Frage J13; am Gerät offen: Systemdialog,
+  Rückweg aus den Einstellungen, Stilwechsel mit Ballons, stehende
+  Bildschleife). Erklärkarte vor der
   Systemabfrage, GPS-Status-Pille, gesperrter Sammelknopf mit Grund,
   Nachtkarte im Dark Mode, Avatar und GPS pausieren im Hintergrund.
   Schritte 12, 18, 20.

@@ -1,4 +1,5 @@
 import 'package:fact_app/services/location/geolocator_location_service.dart';
+import 'package:fact_app/services/location/location_permission_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:geolocator/geolocator.dart';
 
@@ -51,15 +52,18 @@ void main() {
     });
   });
 
-  group('Die Berechtigung', () {
+  group('Die Berechtigung (P36)', () {
     // **Ohne die Naht im Konstruktor wäre hier gar nichts prüfbar.**
     // `Geolocator` ist statisch, ein Test ohne Gerät kommt an
     // `checkPermission` nicht heran, und nachgemessen am 29.08.2026 überlebte
-    // das Löschen des ganzen Aufrufs alle 1177 Tests. Auf dem Gerät wäre die
-    // Folge kein Fehler, sondern Stille.
+    // das Löschen der ganzen Freigabe alle 1177 Tests.
     late List<String> calls;
 
-    GeolocatorLocationService serviceWith(LocationPermission current) {
+    GeolocatorLocationService serviceWith(
+      LocationPermission current, {
+      bool serviceOn = true,
+      LocationPermission answer = LocationPermission.whileInUse,
+    }) {
       return GeolocatorLocationService(
         checkPermission: () async {
           calls.add('check');
@@ -67,44 +71,64 @@ void main() {
         },
         requestPermission: () async {
           calls.add('request');
-          return LocationPermission.whileInUse;
+          return answer;
+        },
+        isServiceEnabled: () async {
+          calls.add('service');
+          return serviceOn;
+        },
+        openAppSettings: () async {
+          calls.add('app-settings');
+          return true;
+        },
+        openLocationSettings: () async {
+          calls.add('location-settings');
+          return true;
         },
       );
     }
 
     setUp(() => calls = <String>[]);
 
-    test('wird erst erfragt, wenn jemand zuhört', () async {
-      // Ein `async*` läuft nicht beim Aufruf an, sondern beim Abonnieren. Das
-      // ist der Unterschied zwischen „die App fragt beim Start nach dem
-      // Standort" und „sie fragt, wenn die Karte ihn braucht".
-      final stream = serviceWith(
-        LocationPermission.whileInUse,
-      ).positionUpdates();
-
-      expect(calls, isEmpty);
-
-      final subscription = stream.listen(
-        (_) {},
-        // Ohne Plattformkanal liefert `geolocator` hier einen Fehler. Er
-        // gehört nicht zum Prüfgegenstand und darf den Test nicht umreißen.
-        onError: (Object _) {},
-      );
-      await pumpEventQueue();
-      expect(calls, <String>['check']);
-
-      await subscription.cancel();
-    });
-
-    test('eine offene Frage wird gestellt', () async {
+    test('der Strom fragt nie, auch nicht ohne Freigabe', () async {
+      // Bis P36 fragte der Strom beim Abonnieren selbst, und die
+      // Systemabfrage kam vor der Erklärkarte der Quelle (`sm:4142-4175`).
       final subscription = serviceWith(
         LocationPermission.denied,
       ).positionUpdates().listen((_) {}, onError: (Object _) {});
       await pumpEventQueue();
 
-      expect(calls, <String>['check', 'request']);
+      expect(calls, isEmpty);
 
       await subscription.cancel();
+    });
+
+    test('lesen löst keine Abfrage aus', () async {
+      final access = await serviceWith(LocationPermission.denied).checkAccess();
+
+      expect(access, DeviceLocationAccess.askable);
+      expect(calls, <String>['service', 'check']);
+    });
+
+    test('Ortung am Gerät aus geht vor jeder Freigabe', () async {
+      final service = serviceWith(
+        LocationPermission.whileInUse,
+        serviceOn: false,
+      );
+
+      expect(await service.checkAccess(), DeviceLocationAccess.serviceOff);
+      expect(await service.requestAccess(), DeviceLocationAccess.serviceOff);
+      expect(calls, isNot(contains('request')));
+    });
+
+    test('eine offene Frage wird gestellt, und ihr Ergebnis zählt', () async {
+      final access = await serviceWith(
+        LocationPermission.denied,
+        answer: LocationPermission.deniedForever,
+      ).requestAccess();
+
+      expect(calls, <String>['service', 'check', 'request']);
+      expect(access, DeviceLocationAccess.denied);
     });
 
     test('eine beantwortete Frage wird nicht wiederholt', () async {
@@ -117,15 +141,41 @@ void main() {
         LocationPermission.deniedForever,
       ]) {
         calls = <String>[];
-        final subscription = serviceWith(
-          permission,
-        ).positionUpdates().listen((_) {}, onError: (Object _) {});
-        await pumpEventQueue();
+        await serviceWith(permission).requestAccess();
 
-        expect(calls, <String>['check'], reason: permission.name);
-
-        await subscription.cancel();
+        expect(calls, <String>['service', 'check'], reason: permission.name);
       }
+    });
+
+    test('die Freigaben des Pakets landen richtig', () {
+      expect(
+        deviceLocationAccessOf(LocationPermission.whileInUse),
+        DeviceLocationAccess.granted,
+      );
+      expect(
+        deviceLocationAccessOf(LocationPermission.always),
+        DeviceLocationAccess.granted,
+      );
+      expect(
+        deviceLocationAccessOf(LocationPermission.denied),
+        DeviceLocationAccess.askable,
+      );
+      expect(
+        deviceLocationAccessOf(LocationPermission.unableToDetermine),
+        DeviceLocationAccess.askable,
+      );
+      expect(
+        deviceLocationAccessOf(LocationPermission.deniedForever),
+        DeviceLocationAccess.denied,
+      );
+    });
+
+    test('die Einstellungen passen zum Grund', () async {
+      final service = serviceWith(LocationPermission.deniedForever);
+      await service.openSettings(DeviceLocationAccess.serviceOff);
+      await service.openSettings(DeviceLocationAccess.denied);
+
+      expect(calls, <String>['location-settings', 'app-settings']);
     });
   });
 

@@ -1,0 +1,116 @@
+/// Pille und Erklärkarte über der Karte (P36), `docs/rebuild/p36-gps.md`.
+///
+/// Liest die Zustände und reicht fertige Texte an die beiden Flächen in
+/// `widgets/location_status_views.dart`. Entschieden wird in
+/// `domain/location_status.dart`.
+library;
+
+import 'package:fact_app/app/localization/app_strings.dart';
+import 'package:fact_app/app/localization/localization_providers.dart';
+import 'package:fact_app/core/async/detached_work.dart';
+import 'package:fact_app/features/challenges/application/active_hunt_providers.dart';
+import 'package:fact_app/features/discovery/application/location_prime_providers.dart';
+import 'package:fact_app/features/discovery/domain/location_status.dart';
+import 'package:fact_app/features/discovery/presentation/notifiers/location_access_providers.dart';
+import 'package:fact_app/features/discovery/presentation/notifiers/user_location_providers.dart';
+import 'package:fact_app/features/discovery/presentation/widgets/location_status_views.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+/// Die GPS-Status-Pille oben und die Erklärkarte unten.
+class LocationStatusLayer extends ConsumerWidget {
+  /// Erzeugt die Schicht.
+  const LocationStatusLayer({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final LocationPhase phase = ref.watch(locationAccessProvider);
+    final bool hasFix = ref.watch(
+      userLocationProvider.select((UserLocationState s) => s.fix != null),
+    );
+    final bool huntActive = ref.watch(
+      activeHuntProvider.select((hunt) => hunt != null),
+    );
+    final bool held = ref.watch(locationPrimeHeldProvider);
+    final AppStrings strings = ref.watch(appStringsProvider);
+    final LocationStatusPalette palette = LocationStatusPalette.of(
+      dark: Theme.of(context).brightness == Brightness.dark,
+    );
+    final LocationAccessNotifier access = ref.read(
+      locationAccessProvider.notifier,
+    );
+
+    final GpsPill pill = gpsPillOf(
+      phase: phase,
+      hasFix: hasFix,
+      huntActive: huntActive,
+    );
+    final bool card = showsLocationPrimeCard(
+      phase: phase,
+      held: held,
+      huntActive: huntActive,
+    );
+
+    void openSettings() => reportDetached(
+      access.openSettings(),
+      origin: 'discovery.location_status.settings',
+    );
+
+    final Widget? pillView = switch (pill) {
+      GpsPill.none => null,
+      GpsPill.searching => GpsStatusPill(
+        text: strings.text('map.gps.searching'),
+        palette: palette,
+      ),
+      GpsPill.offTap => GpsStatusPill(
+        text: strings.text('map.gps.offTap'),
+        palette: palette,
+        onTap: access.showCard,
+      ),
+      // Die Quelle zeigt „Standort aus“ als Anzeige ohne Tipp; der Browser
+      // kann keine Einstellungen öffnen. Hier führt der Tipp dorthin, wohin
+      // der Text schickt.
+      GpsPill.denied || GpsPill.serviceOff => GpsStatusPill(
+        text: strings.text('map.gps.denied'),
+        palette: palette,
+        alert: true,
+        onTap: openSettings,
+      ),
+    };
+
+    final double safeBottom = MediaQuery.paddingOf(context).bottom;
+    return Stack(
+      fit: StackFit.expand,
+      children: <Widget>[
+        if (pillView != null)
+          Positioned(
+            top: GpsStatusPill.top,
+            left: 14,
+            right: 14,
+            child: Center(child: pillView),
+          ),
+        if (card)
+          Positioned(
+            left: 10,
+            right: 10,
+            bottom: LocationPrimeCard.bottomOffsetFor(safeBottom),
+            child: LocationPrimeCard(
+              title: strings.text('map.locPrime.title'),
+              body: strings.text('map.locPrime.body'),
+              allowLabel: strings.text('map.locPrime.allow'),
+              laterLabel: strings.text('map.locPrime.later'),
+              palette: palette,
+              onAllow: () => reportDetached(
+                access.allow(),
+                origin: 'discovery.location_status.allow',
+              ),
+              onLater: () => reportDetached(
+                access.later(),
+                origin: 'discovery.location_status.later',
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+}

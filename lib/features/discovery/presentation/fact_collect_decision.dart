@@ -87,6 +87,7 @@
 library;
 
 import 'package:fact_app/features/collection/domain/entities/collect_attempt.dart';
+import 'package:fact_app/features/discovery/domain/fact_arrival.dart';
 import 'package:fact_app/map/domain/map_position.dart';
 
 /// Was ein Tipp auf einen Fakt auslöst.
@@ -105,6 +106,7 @@ final class FactTapDecision {
     required this.action,
     required this.distanceInMeters,
     this.gpsTooInaccurate = false,
+    this.tooFast = false,
   });
 
   /// Sammeln oder Vorschau.
@@ -121,6 +123,17 @@ final class FactTapDecision {
   /// [CollectAttempt.maxAccuracyMeters]. Die Vorschau sagt das, statt einen
   /// Münzflug zu zeigen, auf den der Server keine Gutschrift folgen ließe.
   final bool gpsTooInaccurate;
+
+  /// Nah genug und genau genug, aber schneller als Schritttempo (P36).
+  ///
+  /// `triggerCollect` sperrt das Sammeln per Tipp über 2 m/s
+  /// (`screen-map.jsx:4882-4886`, `map.tooFast`). Die Quelle sagt es als
+  /// Toast unter der Münzpille, hier sagt es die Karte zum Ballon, wie
+  /// [gpsTooInaccurate].
+  final bool tooFast;
+
+  /// Nah genug, aber gesperrt: die Karte zeigt „Einsammeln“ mit Grund.
+  bool get isLocked => gpsTooInaccurate || tooFast;
 
   /// Wie viele Meter bis zur Sammelzone fehlen, `0` innerhalb, `null` ohne
   /// Ortung. E2: die Vorschau nennt diese Zahl statt nur die Entfernung.
@@ -181,10 +194,15 @@ bool factTapCollectsAt(double distanceInMeters) =>
 /// [accuracyInMeters] ist die Genauigkeit derselben Ortung. Innerhalb der
 /// Sammelzone entscheidet sie zwischen Sammeln und dem Hinweis „GPS zu
 /// ungenau" (E2); außerhalb spielt sie keine Rolle.
+///
+/// [speedInMetersPerSecond] ist die Geschwindigkeit des Geräts, `null` heißt
+/// unbekannt und damit erlaubt (P29, `isWalkingSpeed`). Erst nach der
+/// Genauigkeit geprüft (P36).
 FactTapDecision decideFactTap({
   required MapPosition? user,
   required double? accuracyInMeters,
   required MapPosition fact,
+  double? speedInMetersPerSecond,
 }) {
   if (user == null) {
     return const FactTapDecision(
@@ -207,6 +225,13 @@ FactTapDecision decideFactTap({
       action: FactTapAction.teaser,
       distanceInMeters: distance,
       gpsTooInaccurate: true,
+    );
+  }
+  if (!isWalkingSpeed(speedInMetersPerSecond)) {
+    return FactTapDecision(
+      action: FactTapAction.teaser,
+      distanceInMeters: distance,
+      tooFast: true,
     );
   }
   return FactTapDecision(

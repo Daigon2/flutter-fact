@@ -96,8 +96,9 @@ und wiederkommt. Antippen sammelt ihn weiterhin. Keine Zeitregel.
 
 ## Nicht gebaut
 
-- Die Tempo-Sperre beim **Tipp** mit `map.tooFast`. Sie braucht einen
-  Hinweis unter der Münzpille, den es im Neubau noch nicht gibt.
+- Die Tempo-Sperre beim **Tipp** mit `map.tooFast`. **Seit P36 gebaut**,
+  als Zeile der Fakten-Karte statt als Toast unter der Münzpille, siehe
+  `docs/rebuild/p36-gps.md`.
 - Die Tour-Sperre: es gibt noch kein Tour-Panel.
 
 ## Frage an Janek (J9)

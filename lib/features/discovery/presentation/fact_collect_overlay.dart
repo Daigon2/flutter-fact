@@ -564,6 +564,7 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
     final FactTapDecision decision = decideFactTap(
       user: fix == null ? null : mapPositionOf(fix),
       accuracyInMeters: fix?.accuracyInMeters,
+      speedInMetersPerSecond: fix?.speedInMetersPerSecond,
       fact: factPosition,
     );
     if (decision.collects) {
@@ -847,7 +848,7 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
       return null;
     }
     final FactTapDecision decision = _liveDecision(card);
-    final bool near = decision.collects || decision.gpsTooInaccurate;
+    final bool near = decision.collects || decision.isLocked;
     if (_teaser == null && _nextCollapsed && !near) {
       // Eingeklappt: „Von selbst wieder auf geht die Karte nur im
       // Sammelradius oder wenn ein Ballon angetippt wird“ (`:5953-5954`).
@@ -961,6 +962,7 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
     return decideFactTap(
       user: fix == null ? null : mapPositionOf(fix),
       accuracyInMeters: fix?.accuracyInMeters,
+      speedInMetersPerSecond: fix?.speedInMetersPerSecond,
       fact: teaser.position,
     );
   }
@@ -978,6 +980,7 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
   /// | fern, Übersicht aktiv | Hook oder `map.teaser.fallback` | `Zurück zu mir` |
   /// | nah, GPS genau genug | `map.teaser.here` | `Einsammeln` |
   /// | nah, GPS zu ungenau | `map.teaser.gpsTooInaccurate` | `Einsammeln` |
+  /// | nah, schneller als 2 m/s (P36) | `map.tooFast` | `Einsammeln` |
   ///
   /// **`map.teaser.here` kommt seit P27d vor**, und zwar so: ein Tipp in der
   /// Sammelzone mit gutem GPS sammelt sofort und öffnet diese Karte gar
@@ -993,7 +996,7 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
   Widget _teaserCard(_FactTeaser teaser, {required FactTapDecision decision}) {
     final AppStrings strings = ref.watch(appStringsProvider);
     final bool wayActive = ref.watch(factWayProvider)?.factId == teaser.factId;
-    final bool near = decision.collects || decision.gpsTooInaccurate;
+    final bool near = decision.collects || decision.isLocked;
     final double? distance = decision.distanceInMeters;
     final String verb = strings.text(
       wayActive ? 'map.cta.hideWay' : 'tour.cta.showWay',
@@ -1014,6 +1017,9 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
           ? strings.text('map.teaser.here')
           : decision.gpsTooInaccurate
           ? strings.text('map.teaser.gpsTooInaccurate')
+          // P36: die Tempo-Sperre beim Tipp, `sm:4882-4886`.
+          : decision.tooFast
+          ? strings.text('map.tooFast')
           : _hookOf(teaser.factId) ?? strings.text('map.teaser.fallback'),
       cta: cta,
       collapseLabel: strings.text('map.nfb.collapse'),
@@ -1077,7 +1083,7 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
       return;
     }
     final FactTapDecision decision = _liveDecision(teaser);
-    if (decision.collects || decision.gpsTooInaccurate) {
+    if (decision.collects || decision.isLocked) {
       // „Einsammeln“. **Die Regel wird mit der jetzigen Ortung neu
       // gefragt**, statt blind zu sammeln oder gar nichts zu tun: ist die
       // Ortung weiter ungenauer als 30 m, sammelt nichts, und die Karte bleibt

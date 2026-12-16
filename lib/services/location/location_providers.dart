@@ -38,6 +38,7 @@
 /// `services/supabase/` heute ist: der Vendor-Teil darunter.
 library;
 
+import 'package:fact_app/services/location/location_permission_service.dart';
 import 'package:fact_app/services/location/location_service.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -53,3 +54,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// Die echte Fassung setzt `lib/app/bootstrap.dart` per Override ein.
 final Provider<LocationService> locationServiceProvider =
     Provider<LocationService>((ref) => unavailableLocationService);
+
+/// Wer den Standortzugriff liest und erfragt (P36).
+///
+/// Der Standard ist [grantedLocationPermissionService], aus demselben Grund
+/// wie oben: ohne Plattformkanal keine Freigabe, und „freigegeben, aber es
+/// kommt nichts“ ist die wahre Lage eines Stroms, der nie liefert. Die echte
+/// Fassung setzt `lib/app/bootstrap.dart`.
+final Provider<LocationPermissionService> locationPermissionServiceProvider =
+    Provider<LocationPermissionService>(
+      (ref) => grantedLocationPermissionService,
+    );

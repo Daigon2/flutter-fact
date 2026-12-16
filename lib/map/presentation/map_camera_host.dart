@@ -349,6 +349,19 @@ class MapCameraHost implements MapHost {
     _cameraChanges.add(camera);
   }
 
+  /// Der Stil wurde ausgetauscht (P36, Tag und Nacht): Bilder, Überlagerungen
+  /// und Linien neu auflegen.
+  ///
+  /// Ein neuer Stil verwirft im SDK alle Quellen und Ebenen, die nicht in ihm
+  /// stehen; die Quelle legt deshalb nach jedem `style.load` ihre Spur neu an
+  /// (`screen-map.jsx:3680-3682`). Die Kamera bleibt, wo sie ist; nur der
+  /// Überlagerungsteil bindet neu, und er hat alles Gesetzte noch.
+  void handleStyleReplaced(MapOverlayDriver overlays) {
+    _overlays
+      ..unbindSurface()
+      ..bindSurface(overlays);
+  }
+
   /// Die Karte ist weg. Der Host lebt weiter und verwirft Absichten wieder.
   ///
   /// **Löscht auch [_viewport], anders als [bindSurface].** Eine Fläche ohne

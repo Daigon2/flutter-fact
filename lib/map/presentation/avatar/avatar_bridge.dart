@@ -99,6 +99,16 @@ String avatarSetPatchesScript(List<int> colors) {
 /// Wie viele Aufnäher-Plätze die Figur hat (`patchSlots`).
 const int avatarPatchSlots = 4;
 
+/// Hält die Bildschleife der Figur an oder lässt sie weiterlaufen (P36).
+///
+/// `screen-map.jsx:4214-4230`: „Akku: Coin-RAF + 3D-Avatar pausieren,
+/// solange die Karte unsichtbar ist“. Die Quelle baut die Figur bei einem
+/// anderen Reiter aus und verlässt sich im Hintergrund auf den Browser. Hier
+/// hält eine Pause beides an; ein Ausbau hieße beim Zurückkommen eine neue
+/// WebGL-Szene.
+String avatarSetPausedScript({required bool paused}) =>
+    'window.$avatarBridgeName && $avatarBridgeName.setPaused($paused);';
+
 /// Fragt, ob die Szene steht.
 ///
 /// Gibt `false` zurück, solange es die Schnittstelle noch nicht gibt, und
@@ -160,6 +170,11 @@ const String avatarIsReadyScript =
 /// Animation während des Jubels und spielt sie danach
 /// (`tourist-character.js`, `play`).
 ///
+/// ## Pause (P36)
+///
+/// [paused] gegen [sentPaused]; `null` heißt „die Seite läuft“, so wie sie
+/// startet. Beim ersten Abgleich geht also nur eine Pause hinaus.
+///
 /// ## Drehung und Aufnäher (P31, P31b)
 ///
 /// Beide sind Zustand wie die Animation und gehen nur bei Änderung hinaus:
@@ -183,11 +198,18 @@ List<String> avatarScriptsToSend({
   int? sentCheers,
   int? sentYawDegrees,
   List<int>? sentPatchColors,
+  bool paused = false,
+  bool? sentPaused,
 }) {
   if (!isReady) {
     return const <String>[];
   }
+  // P36: eine laufende Figur ist der Anfangszustand der Seite; „läuft“ muss
+  // deshalb nur nach einer Pause hinaus. Zuerst, damit ein Weiterlaufen vor
+  // allem steht, was danach zu sehen sein soll.
+  final bool pauseChanged = paused != (sentPaused ?? false);
   return <String>[
+    if (pauseChanged) avatarSetPausedScript(paused: paused),
     if (gender != sentGender) avatarSetGenderScript(gender),
     if (animation != sentAnimation) avatarSetAnimationScript(animation),
     if (yawDegrees != sentYawDegrees) avatarSetYawScript(yawDegrees),

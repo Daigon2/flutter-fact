@@ -380,6 +380,80 @@ void main() {
     });
   });
 
+  group('Pause (P36)', () {
+    test('der Aufruf trägt die Wache und den Wert', () {
+      expect(
+        avatarSetPausedScript(paused: true),
+        'window.FactAvatar && FactAvatar.setPaused(true);',
+      );
+      expect(
+        avatarSetPausedScript(paused: false),
+        'window.FactAvatar && FactAvatar.setPaused(false);',
+      );
+    });
+
+    test('nach dem Laden läuft die Figur, ohne dass etwas hinausgeht', () {
+      final List<String> scripts = avatarScriptsToSend(
+        isReady: true,
+        animation: AvatarAnimation.idle,
+        gender: AvatarGender.male,
+      );
+      expect(scripts.where((String s) => s.contains('setPaused')), isEmpty);
+    });
+
+    test('eine Pause geht hinaus, und zwar zuerst', () {
+      final List<String> scripts = avatarScriptsToSend(
+        isReady: true,
+        animation: AvatarAnimation.walk,
+        gender: AvatarGender.male,
+        paused: true,
+      );
+      expect(scripts.first, avatarSetPausedScript(paused: true));
+    });
+
+    test('dieselbe Pause geht nicht zweimal hinaus', () {
+      final List<String> scripts = avatarScriptsToSend(
+        isReady: true,
+        animation: AvatarAnimation.idle,
+        gender: AvatarGender.male,
+        sentAnimation: AvatarAnimation.idle,
+        sentGender: AvatarGender.male,
+        sentYawDegrees: 0,
+        sentPatchColors: const <int>[],
+        sentCheers: 0,
+        paused: true,
+        sentPaused: true,
+      );
+      expect(scripts, isEmpty);
+    });
+
+    test('nach der Pause läuft sie wieder', () {
+      final List<String> scripts = avatarScriptsToSend(
+        isReady: true,
+        animation: AvatarAnimation.idle,
+        gender: AvatarGender.male,
+        sentAnimation: AvatarAnimation.idle,
+        sentGender: AvatarGender.male,
+        sentYawDegrees: 0,
+        sentPatchColors: const <int>[],
+        sentCheers: 0,
+        sentPaused: true,
+      );
+      expect(scripts, <String>[avatarSetPausedScript(paused: false)]);
+    });
+
+    test('die Seite und die Figur kennen die Pause', () {
+      final String html = File('assets/avatar/index.html').readAsStringSync();
+      final String figure = File(
+        'assets/avatar/tourist-character.js',
+      ).readAsStringSync();
+      expect(html, contains('setPaused: function'));
+      expect(html, contains('instanz.setPaused('));
+      expect(figure, contains('setPaused(v)'));
+      expect(figure, contains('cancelAnimationFrame(raf)'));
+    });
+  });
+
   group('Vertrag zur HTML-Datei', () {
     // Gelesen und nicht nachgebaut: der Test soll fallen, wenn das Asset sich
     // ändert, nicht wenn eine Kopie davon sich ändert.
@@ -537,39 +611,49 @@ void main() {
       );
     });
 
-    test('tourist-character.js ist das Modell der Quelle plus P30 und P31', () {
-      // Bis P30 war die Datei wörtlich die des eingefrorenen Ports, 29.916
-      // Zeichen (nicht 29.962 Bytes: `readAsStringSync` liest UTF-8 und
-      // `length` zählt **Zeichen**, die Datei trägt Mehrfachbyte-Zeichen).
-      // P30 hat `cheer`, `CHEER_SECONDS` und das Vormerken in `play`
-      // ergänzt, jede Stelle mit „FACT P30“ markiert; 32.500 Zeichen. P31
-      // bringt den Großkopf-Entdecker der PWA (`8631979`), Drehung,
-      // Aufnäher und den Winke-Fix, jede Stelle mit „FACT P31“, und nimmt
-      // die alten, unerreichbaren Bauten heraus; 24.823 Zeichen.
-      expect(normalizedLength('assets/avatar/tourist-character.js'), 24823);
-      final String marked = File(
-        'assets/avatar/tourist-character.js',
-      ).readAsStringSync();
-      expect(
-        marked.split('FACT P30').length - 1,
-        4,
-        reason: 'Jede Änderung aus P30 trägt die Marke.',
-      );
-      expect(
-        marked.split('FACT P31').length - 1,
-        9,
-        reason: 'Jede Änderung aus P31 trägt die Marke.',
-      );
-      final String content = File(
-        'assets/avatar/tourist-character.js',
-      ).readAsStringSync();
-      expect(content, contains('FACT — 3D Tourist Character'));
-      expect(
-        content,
-        contains('FactTourist'),
-        reason: 'Der Name, den index.html aufruft.',
-      );
-    });
+    test(
+      'tourist-character.js ist das Modell der Quelle plus P30, P31 und P36',
+      () {
+        // Bis P30 war die Datei wörtlich die des eingefrorenen Ports, 29.916
+        // Zeichen (nicht 29.962 Bytes: `readAsStringSync` liest UTF-8 und
+        // `length` zählt **Zeichen**, die Datei trägt Mehrfachbyte-Zeichen).
+        // P30 hat `cheer`, `CHEER_SECONDS` und das Vormerken in `play`
+        // ergänzt, jede Stelle mit „FACT P30“ markiert; 32.500 Zeichen. P31
+        // bringt den Großkopf-Entdecker der PWA (`8631979`), Drehung,
+        // Aufnäher und den Winke-Fix, jede Stelle mit „FACT P31“, und nimmt
+        // die alten, unerreichbaren Bauten heraus; 24.823 Zeichen. P36 hält
+        // die Bildschleife an (`setPaused`), zwei Stellen mit „FACT P36“;
+        // 25.330 Zeichen.
+        expect(normalizedLength('assets/avatar/tourist-character.js'), 25330);
+        final String marked = File(
+          'assets/avatar/tourist-character.js',
+        ).readAsStringSync();
+        expect(
+          marked.split('FACT P30').length - 1,
+          4,
+          reason: 'Jede Änderung aus P30 trägt die Marke.',
+        );
+        expect(
+          marked.split('FACT P31').length - 1,
+          9,
+          reason: 'Jede Änderung aus P31 trägt die Marke.',
+        );
+        expect(
+          marked.split('FACT P36').length - 1,
+          2,
+          reason: 'Jede Änderung aus P36 trägt die Marke.',
+        );
+        final String content = File(
+          'assets/avatar/tourist-character.js',
+        ).readAsStringSync();
+        expect(content, contains('FACT — 3D Tourist Character'));
+        expect(
+          content,
+          contains('FactTourist'),
+          reason: 'Der Name, den index.html aufruft.',
+        );
+      },
+    );
 
     test('die Lizenz liegt daneben', () {
       // Dieselbe Ablage wie bei den Schriften: die Lizenz liegt neben dem

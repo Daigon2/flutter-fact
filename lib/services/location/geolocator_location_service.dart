@@ -17,23 +17,25 @@
 library;
 
 import 'package:fact_app/services/location/device_position.dart';
+import 'package:fact_app/services/location/location_permission_service.dart';
 import 'package:fact_app/services/location/location_service.dart';
 import 'package:flutter/foundation.dart';
 import 'package:geolocator/geolocator.dart';
 
 /// Liest die Position über `geolocator`.
-class GeolocatorLocationService implements LocationService {
+class GeolocatorLocationService
+    implements LocationService, LocationPermissionService {
   /// Erzeugt den Dienst. Er startet nichts, bis jemand zuhört.
   ///
-  /// ## Warum die beiden Berechtigungsschritte hereingereicht werden
+  /// ## Warum die Berechtigungsschritte hereingereicht werden
   ///
-  /// **`Geolocator` ist statisch, und damit wäre der einzige Zweig dieser
-  /// Datei ohne Gerät unprüfbar.** Nachgemessen am 29.08.2026: das ganze
-  /// `await _ensurePermission();` aus [positionUpdates] zu löschen, ließ alle
-  /// 1177 Tests grün. Auf dem Gerät wäre die Folge kein Fehler, sondern
-  /// Stille: der Strom liefert ohne Freigabe nur einen
+  /// **`Geolocator` ist statisch, und damit wären die Zweige dieser Datei
+  /// ohne Gerät unprüfbar.** Nachgemessen am 29.08.2026: die Freigabe ganz zu
+  /// löschen, ließ alle 1177 Tests grün. Auf dem Gerät wäre die Folge kein
+  /// Fehler, sondern Stille: der Strom liefert ohne Freigabe nur einen
   /// `PermissionDeniedException`, und die Karte stünde für immer auf der
-  /// Rückfallstadt.
+  /// Rückfallstadt. Seit P36 sind es fünf Schritte: Ortung an, Freigabe
+  /// lesen, fragen und die beiden Einstellungen.
   ///
   /// Dieselbe Naht wie die Uhr `now` im Karten-Host und der `MapCameraDriver`
   /// unter ihm: ein Standard, der in der App gilt, und ein Parameter, den nur
@@ -43,10 +45,18 @@ class GeolocatorLocationService implements LocationService {
   const GeolocatorLocationService({
     @visibleForTesting this._checkPermission = Geolocator.checkPermission,
     @visibleForTesting this._requestPermission = Geolocator.requestPermission,
+    @visibleForTesting
+    this._isServiceEnabled = Geolocator.isLocationServiceEnabled,
+    @visibleForTesting this._openAppSettings = Geolocator.openAppSettings,
+    @visibleForTesting
+    this._openLocationSettings = Geolocator.openLocationSettings,
   });
 
   final Future<LocationPermission> Function() _checkPermission;
   final Future<LocationPermission> Function() _requestPermission;
+  final Future<bool> Function() _isServiceEnabled;
+  final Future<bool> Function() _openAppSettings;
+  final Future<bool> Function() _openLocationSettings;
 
   /// Wie der Strom eingestellt wird.
   ///
@@ -96,46 +106,80 @@ class GeolocatorLocationService implements LocationService {
     distanceFilter: 0,
   );
 
-  /// Öffnet den Ortungsstrom, nachdem die Berechtigung geklärt ist.
+  /// Öffnet den Ortungsstrom. **Fragt nie nach der Freigabe** (P36).
   ///
-  /// ## Warum die Berechtigung hier erfragt wird
+  /// Bis P36 stand hier vor dem Strom ein `_ensurePermission`, und damit kam
+  /// die Systemabfrage, sobald jemand zuhörte, also vor der Erklärkarte der
+  /// Quelle. Gefragt wird jetzt über [requestAccess], und das ruft nur die
+  /// Karte nach „Standort erlauben“. Ohne Freigabe liefert `geolocator` hier
+  /// einen Fehler auf dem Strom (`PermissionDeniedException`), und der bleibt
+  /// ein Fehler, statt still zu schweigen: ein Strom, der einfach nichts
+  /// sagt, wäre von einem Gerät ohne Empfang nicht unterscheidbar. Der Typ
+  /// dieses Fehlers ist **kein Vertrag**.
   ///
-  /// Im Browser fragt `watchPosition` selbst, sichtbar als Dialog. Auf Android
-  /// und iOS ist das ein eigener Schritt, und ohne ihn liefert der Strom nur
-  /// einen `PermissionDeniedException`. Erfragt wird ausschließlich der
-  /// **Vordergrund** (`ACCESS_FINE_LOCATION` und `ACCESS_COARSE_LOCATION` im
-  /// Manifest, `NSLocationWhenInUseUsageDescription` in der `Info.plist`),
-  /// bewusst kein Hintergrundzugriff.
-  ///
-  /// **Der Fehlerfall bleibt ein Fehler auf dem Strom** und wird nicht in „nie
-  /// eine Position" übersetzt. Wer die Berechtigung verweigert, soll das später
-  /// angezeigt bekommen können; ein Strom, der einfach schweigt, wäre von einem
-  /// Gerät ohne Empfang nicht unterscheidbar. Der Typ dieses Fehlers ist
-  /// **kein Vertrag**: [LocationService] sagt nur zu, dass Fehler zugestellt
-  /// werden, und der einzige heutige Empfänger meldet den Typnamen an die
-  /// Diagnose, ohne ihn zu prüfen.
+  /// Erfragt wird ausschließlich der **Vordergrund** (`ACCESS_FINE_LOCATION`
+  /// und `ACCESS_COARSE_LOCATION` im Manifest,
+  /// `NSLocationWhenInUseUsageDescription` in der `Info.plist`), bewusst kein
+  /// Hintergrundzugriff.
   @override
-  Stream<DevicePosition> positionUpdates() async* {
-    await _ensurePermission();
-    yield* Geolocator.getPositionStream(
-      locationSettings: locationSettings,
-    ).map(devicePositionOf);
+  Stream<DevicePosition> positionUpdates() => Geolocator.getPositionStream(
+    locationSettings: locationSettings,
+  ).map(devicePositionOf);
+
+  /// Ohne Plattform unbekannt; der Zugriff wird erst gelesen.
+  @override
+  DeviceLocationAccess? get knownAccess => null;
+
+  /// Liest den Zugriff, ohne zu fragen.
+  ///
+  /// Erst die Ortung des Geräts, dann die Freigabe: mit ausgeschalteter
+  /// Ortung hilft keine Freigabe, und der Hinweis muss in die
+  /// Ortungseinstellungen führen, nicht in die der App.
+  @override
+  Future<DeviceLocationAccess> checkAccess() async {
+    if (!await _isServiceEnabled()) {
+      return DeviceLocationAccess.serviceOff;
+    }
+    return deviceLocationAccessOf(await _checkPermission());
   }
 
-  /// Fragt die Freigabe genau dann, wenn sie noch offen ist.
+  /// Fragt das System, **nur** wenn die Frage noch offen ist.
   ///
-  /// **Nur bei [LocationPermission.denied], und `deniedForever` gehört
-  /// ausdrücklich nicht dazu.** Nach der dauerhaften Ablehnung öffnet iOS
-  /// keinen Dialog mehr, und `geolocator` gibt die Ablehnung sofort zurück;
-  /// ein Fragen auf Verdacht wäre ein Aufruf, der nie etwas ändert. Wer schon
-  /// zugestimmt hat, wird nicht noch einmal gefragt.
-  Future<void> _ensurePermission() async {
-    final LocationPermission current = await _checkPermission();
-    if (current == LocationPermission.denied) {
-      await _requestPermission();
+  /// `deniedForever` gehört ausdrücklich nicht dazu: danach öffnet iOS
+  /// keinen Dialog mehr, und `geolocator` gibt die Ablehnung sofort zurück.
+  /// Wer schon zugestimmt hat, wird nicht noch einmal gefragt.
+  @override
+  Future<DeviceLocationAccess> requestAccess() async {
+    final DeviceLocationAccess current = await checkAccess();
+    if (current != DeviceLocationAccess.askable) {
+      return current;
     }
+    return deviceLocationAccessOf(await _requestPermission());
+  }
+
+  @override
+  Future<void> openSettings(DeviceLocationAccess reason) async {
+    if (reason == DeviceLocationAccess.serviceOff) {
+      await _openLocationSettings();
+      return;
+    }
+    await _openAppSettings();
   }
 }
+
+/// Die Freigabe des Pakets als eigener Typ.
+///
+/// `unableToDetermine` kommt nur im Browser vor; dort fragt der Browser
+/// selbst, es gilt also als offen.
+@visibleForTesting
+DeviceLocationAccess deviceLocationAccessOf(LocationPermission permission) =>
+    switch (permission) {
+      LocationPermission.always ||
+      LocationPermission.whileInUse => DeviceLocationAccess.granted,
+      LocationPermission.denied ||
+      LocationPermission.unableToDetermine => DeviceLocationAccess.askable,
+      LocationPermission.deniedForever => DeviceLocationAccess.denied,
+    };
 
 /// Der Weg vom Paket in den eigenen Typ.
 ///
