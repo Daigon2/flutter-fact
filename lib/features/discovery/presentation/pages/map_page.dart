@@ -6,13 +6,11 @@ import 'package:fact_app/app/routing/app_routes.dart';
 import 'package:fact_app/core/async/detached_work.dart';
 import 'package:fact_app/core/diagnostics/diagnostic_sink.dart';
 import 'package:fact_app/core/diagnostics/diagnostics_providers.dart';
-import 'package:fact_app/features/collection/application/collect_fact_service.dart';
-import 'package:fact_app/features/collection/domain/entities/collect_outcome.dart';
-import 'package:fact_app/features/collection/domain/failures/collect_failure.dart';
 import 'package:fact_app/features/discovery/application/map_orientation_providers.dart';
 import 'package:fact_app/features/discovery/domain/map_orientation.dart';
 import 'package:fact_app/features/discovery/presentation/discovery_balloon_anchor.dart';
 import 'package:fact_app/features/discovery/presentation/fact_balloon_images.dart';
+import 'package:fact_app/features/discovery/presentation/fact_collect_booking.dart';
 import 'package:fact_app/features/discovery/presentation/fact_collect_overlay.dart';
 import 'package:fact_app/features/discovery/presentation/fact_group_expand.dart';
 import 'package:fact_app/features/discovery/presentation/fact_overlay.dart';
@@ -27,8 +25,6 @@ import 'package:fact_app/features/discovery/presentation/notifiers/map_settle_pr
 import 'package:fact_app/features/discovery/presentation/notifiers/user_location_providers.dart';
 import 'package:fact_app/features/discovery/presentation/user_marker_cues.dart';
 import 'package:fact_app/features/discovery/presentation/widgets/map_top_chrome.dart';
-import 'package:fact_app/features/facts/application/collected_facts_providers.dart';
-import 'package:fact_app/features/facts/domain/value_objects/fact_id.dart';
 import 'package:fact_app/features/progression/application/progress_providers.dart';
 import 'package:fact_app/map/application/map_host_providers.dart';
 import 'package:fact_app/map/domain/bearing_smoothing.dart';
@@ -246,16 +242,9 @@ class MapPage extends ConsumerStatefulWidget {
   /// zweiten Sammeln desselben Fakts sind das 0 Münzen.
   static const int collectCoinAmount = 50;
 
-  /// Gemeldet, wenn `collect_fact` ein Sammeln ablehnt (P08c).
-  ///
-  /// Das Attribut `failure` trägt nur die Art der Ablehnung, etwa
-  /// `CollectOutOfRange`. **Keine Fakt-Kennung**: zusammen mit der
-  /// öffentlichen Koordinate des Fakts wäre sie eine Standortspur
-  /// (`security.md` §6).
-  ///
-  /// Die lokale Sammlung bleibt dabei unverändert. Sie ist der
-  /// Zwischenspeicher; den Abgleich mit dem Server bringt P09.
-  static const String collectRejectedEvent = 'discovery.collect.rejected';
+  /// Gemeldet, wenn `collect_fact` ein Sammeln ablehnt (P08c), siehe
+  /// [factCollectRejectedEvent].
+  static const String collectRejectedEvent = factCollectRejectedEvent;
 
   /// Gemeldet, wenn eine Fakt-Kennung aus der Überlagerung keine Zahl ist.
   ///
@@ -1225,14 +1214,8 @@ class _MapPageState extends ConsumerState<MapPage> {
 
   /// Es wurde gesammelt, `onCollectFact` in `screen-map.jsx:3069`.
   ///
-  /// Zwei Dinge passieren, unabhängig voneinander:
-  ///
-  ///  1. **Der Fakt geht in die lokale Sammlung**, für Gäste und Angemeldete.
-  ///     Sie ist der Zwischenspeicher, aus dem Karte und Reiseführer lesen.
-  ///  2. **Angemeldet geht das Sammeln an `collect_fact`** (P08c), mit der
-  ///     Ortung, die es ausgelöst hat. Der Server prüft Abstand, Genauigkeit
-  ///     und Alter der Messung und bucht die Münzen; der Client bestimmt nie
-  ///     einen Betrag (E-06). Als Gast passiert hier nichts (Runde 2).
+  /// Die Figur jubelt, und gebucht wird über [bookFactCollect]: lokale
+  /// Sammlung, `collect_fact` mit der Ortung, Stand vom Server.
   ///
   /// **Eine nicht lesbare Kennung sammelt nichts**, dieselbe Regel wie in
   /// [_onOpenFact] und aus demselben Grund: die Kennungen setzt
@@ -1247,56 +1230,8 @@ class _MapPageState extends ConsumerState<MapPage> {
     // P30: die Figur jubelt, zugleich mit dem Münzflug, wie in der Quelle
     // direkt nach `setCollectAnim` (`screen-map.jsx:4906`).
     _cheers.value++;
-    // `read` und nicht `watch`: das ist ein Befehl aus einem Rückruf und
-    // keine Abhängigkeit dieses Bildes. Das Ergebnis wird bewusst nicht
-    // abgewartet, der Vertrag verspricht, dass es nicht wirft.
-    reportDetached(
-      ref.read(collectedFactsProvider.notifier).collect(FactId(id)),
-      origin: 'discovery.collect.persist',
-    );
-    if (fix == null) {
-      // Ohne Ortung kann der Server nichts prüfen. Das Sammeln selbst setzt
-      // eine Ortung voraus (`decideFactTap`), der Fall ist also theoretisch.
-      return;
-    }
-    final DiagnosticSink sink = ref.read(diagnosticSinkProvider);
-    reportDetached(
-      ref
-          .read(collectFactServiceProvider)
-          .collect(
-            factId: id,
-            latitude: fix.latitude,
-            longitude: fix.longitude,
-            accuracyMeters: fix.accuracyInMeters,
-            measuredAtUtc: fix.measuredAtUtc,
-          )
-          .then<void>(
-            (CollectOutcome? outcome) {
-              // Der Stand aus derselben Transaktion wie die Buchung. Ein
-              // Gast bekommt `null` und behält seine 0.
-              if (outcome != null && mounted) {
-                ref
-                    .read(progressProvider.notifier)
-                    .applyServerTotals(
-                      coinBalance: outcome.coinBalance,
-                      xp: outcome.xp,
-                      score: outcome.score,
-                    );
-              }
-            },
-            onError: (Object error) {
-              if (error is! CollectFailure) {
-                throw error;
-              }
-              sink.report(
-                DiagnosticEvent(MapPage.collectRejectedEvent, <String, String>{
-                  'failure': error.runtimeType.toString(),
-                }),
-              );
-            },
-          ),
-      origin: 'discovery.collect.server',
-    );
+    // Seit P38 in `fact_collect_booking.dart`, weil auch die Akte sammelt.
+    bookFactCollect(ref, factId: id, fix: fix, isMounted: () => mounted);
   }
 
   /// Das Fakt-Blatt öffnen, `onSelectFact` in `screen-map.jsx:3075`.

@@ -43,6 +43,7 @@ library;
 import 'dart:async';
 
 import 'package:fact_app/app/onboarding/onboarding_host.dart';
+import 'package:fact_app/app/routing/fact_detail_composition.dart';
 import 'package:fact_app/app/shell/app_shell.dart';
 import 'package:fact_app/app/shell/branch_cross_fade.dart';
 import 'package:fact_app/app/shell/shell_tab.dart';
@@ -52,9 +53,15 @@ import 'package:fact_app/features/challenges/presentation/widgets/hunt_pill.dart
 import 'package:fact_app/features/collection/application/library_providers.dart';
 import 'package:fact_app/features/collection/presentation/pages/collection_page.dart';
 import 'package:fact_app/features/discovery/presentation/discovery_anchors.dart';
+import 'package:fact_app/features/discovery/presentation/fact_collect_booking.dart';
+import 'package:fact_app/features/discovery/presentation/fact_collect_decision.dart';
+import 'package:fact_app/features/discovery/presentation/fact_proximity.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/user_location_providers.dart';
 import 'package:fact_app/features/discovery/presentation/pages/map_page.dart';
 import 'package:fact_app/features/discovery/presentation/user_marker_cues.dart';
+import 'package:fact_app/features/facts/application/fact_providers.dart';
+import 'package:fact_app/features/facts/domain/entities/fact.dart';
+import 'package:fact_app/features/facts/domain/value_objects/fact_coordinates.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_id.dart';
 import 'package:fact_app/features/facts/presentation/pages/fact_page.dart';
 import 'package:fact_app/features/identity/presentation/pages/login_page.dart';
@@ -282,7 +289,10 @@ class MapRoute extends GoRouteData with $MapRoute {
 /// der `dependency-rules.md` verbietet dem einen Feature das `presentation/`
 /// des anderen. Regel 10 erlaubt dafür „an app-level composition adapter", und
 /// das ist diese Zeile, genau wie `mapSurface` oben und `onAudioGuidePressed`
-/// weiter unten.
+/// weiter unten. Seit P38 reicht er auch die Lage zum Fakt (`decideFactTap`
+/// der Karte), den Lohn und die Buchung hinein, siehe
+/// `fact_detail_composition.dart`. Gesammelt wird dabei nur vor Ort; die
+/// Bedingung des Einstiegs oben bleibt unberührt.
 class FactRoute extends GoRouteData with $FactRoute {
   /// Erzeugt die Route zum Fakt [factId].
   const FactRoute({required this.factId});
@@ -298,14 +308,41 @@ class FactRoute extends GoRouteData with $FactRoute {
   Widget build(BuildContext context, GoRouterState state) {
     return Consumer(
       builder: (BuildContext context, WidgetRef ref, Widget? child) {
+        // `select` und nicht der ganze Zustand: `UserLocationState` hat
+        // bewusst keine Wertgleichheit, damit zwei Ortungen an derselben
+        // Stelle zwei Ereignisse bleiben. Ohne `select` baute diese Seite
+        // bei jeder Ortung neu, auch wenn sich nichts bewegt hat.
+        final DevicePosition? fix = ref.watch(
+          userLocationProvider.select((UserLocationState state) => state.fix),
+        );
+        // P38: die Lage zum Fakt nach der Regel der Karte. Ohne Koordinate
+        // gibt es nichts zu messen, das zählt wie ohne Ortung.
+        final FactCoordinates? at = ref.watch(
+          factByIdProvider(
+            FactId(factId),
+          ).select((AsyncValue<Fact?> fact) => fact.value?.coordinates),
+        );
+        final FactTapDecision decision = decideFactTap(
+          user: fix == null || at == null ? null : mapPositionOf(fix),
+          accuracyInMeters: fix?.accuracyInMeters,
+          speedInMetersPerSecond: fix?.speedInMetersPerSecond,
+          fact: MapPosition(
+            latitude: at?.latitude ?? 0,
+            longitude: at?.longitude ?? 0,
+          ),
+        );
         return FactPage(
           factId: FactId(factId),
-          // `select` und nicht der ganze Zustand: `UserLocationState` hat
-          // bewusst keine Wertgleichheit, damit zwei Ortungen an derselben
-          // Stelle zwei Ereignisse bleiben. Ohne `select` baute diese Seite
-          // bei jeder Ortung neu, auch wenn sich nichts bewegt hat.
-          userPosition: ref.watch(
-            userLocationProvider.select((UserLocationState state) => state.fix),
+          userPosition: fix,
+          collectGate: factCollectGateOf(decision),
+          collectReward: factDetailCollectReward,
+          // Dieselbe Buchung wie auf der Karte, mit der Ortung, auf der die
+          // Lage beruht. Nur bei `collectable` erreichbar.
+          onCollect: () => bookFactCollect(
+            ref,
+            factId: factId,
+            fix: fix,
+            isMounted: () => context.mounted,
           ),
         );
       },

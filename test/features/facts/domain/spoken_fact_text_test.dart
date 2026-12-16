@@ -132,4 +132,45 @@ void main() {
       );
     });
   });
+
+  group('spokenFactTeaser, der ferne Fakt (P38)', () {
+    // `buildFullText(fact, lang, teaser)`, `audio-player.jsx:54-68`, G15:
+    // Titel, erster Absatz und der Hinweis, wenn es mehr gäbe.
+    const String rest = 'REST';
+    const String prose = 'Ein zweiter Absatz, lang genug fuer den Filter.';
+
+    test('liest Titel und ersten Absatz und dann den Hinweis', () {
+      expect(
+        spokenFactTeaser(
+          content(
+            title: 'Titel',
+            body: 'Eins [1]',
+            bodyExtra: prose,
+            bodyToday: prose,
+          ),
+          restNote: rest,
+        ),
+        'Titel. Eins. REST',
+      );
+    });
+
+    test('ohne weiteren Fließtext fehlt der Hinweis', () {
+      // Ein Emotion-Tag ist kein Absatz (`apIsProse`, `:61`).
+      expect(
+        spokenFactTeaser(
+          content(title: 'Titel', body: 'Eins', bodyExtra: 'Staunen'),
+          restNote: rest,
+        ),
+        'Titel. Eins',
+      );
+    });
+
+    test('kein Wort aus den weiteren Absätzen', () {
+      final String spoken = spokenFactTeaser(
+        content(title: 'Titel', body: 'Eins', bodyBackground: prose),
+        restNote: rest,
+      );
+      expect(spoken, isNot(contains('zweiter Absatz')));
+    });
+  });
 }

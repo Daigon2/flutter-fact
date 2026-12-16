@@ -71,3 +71,33 @@ String spokenFactText(FactText content) {
   }
   return parts.join(spokenFactTextSeparator);
 }
+
+/// Die Vorlesefassung des **fernen** Fakts (P38), G15 in
+/// `audio-player.jsx:54-68`: Titel, erster Absatz und, wenn es weitere
+/// Absätze gäbe, [restNote] („Den Rest hörst du vor Ort.“).
+///
+/// Der Bildschirm zeigt fern nur den ersten Absatz. Ohne diese Fassung läse
+/// der Vorlesen-Knopf trotzdem alles vor, und die Vor-Ort-Mechanik wäre über
+/// das Ohr umgangen.
+///
+/// „Weitere Absätze“ zählen nur, wenn sie Fließtext sind ([isRealProse]),
+/// wie `apIsProse` der Quelle (`:61`): ein Emotion-Tag in `text2` ist kein
+/// Rest, auf den man vertrösten müsste. [restNote] kommt übersetzt herein,
+/// die Domäne kennt keine Texte (Regel 15).
+String spokenFactTeaser(FactText content, {required String restNote}) {
+  final List<String> parts = <String>[
+    for (final String? part in <String?>[content.title, content.body])
+      if (factTextWithoutReferences(part) case final String spoken
+          when spoken.isNotEmpty)
+        spoken,
+  ];
+  final bool hasRest = <String?>[
+    content.bodyExtra,
+    content.bodyBackground,
+    content.bodyToday,
+  ].any(isRealProse);
+  if (hasRest) {
+    parts.add(restNote);
+  }
+  return parts.join(spokenFactTextSeparator);
+}

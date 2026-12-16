@@ -5,13 +5,16 @@ import 'package:fact_app/app/localization/app_strings.dart';
 import 'package:fact_app/app/localization/language_preference_store.dart';
 import 'package:fact_app/app/localization/localization_providers.dart';
 import 'package:fact_app/app/theme/fact_theme.dart';
+import 'package:fact_app/features/facts/application/collected_facts_providers.dart';
 import 'package:fact_app/features/facts/application/fact_providers.dart';
+import 'package:fact_app/features/facts/domain/collected_facts_store.dart';
 import 'package:fact_app/features/facts/domain/entities/fact.dart';
 import 'package:fact_app/features/facts/domain/entities/fact_media.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_coordinates.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_id.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_text.dart';
 import 'package:fact_app/features/facts/presentation/fact_category_look.dart';
+import 'package:fact_app/features/facts/presentation/fact_collect_gate.dart';
 import 'package:fact_app/features/facts/presentation/fact_detail_palette.dart';
 import 'package:fact_app/features/facts/presentation/pages/fact_page.dart';
 import 'package:fact_app/features/settings/application/audio_mode_providers.dart';
@@ -78,6 +81,11 @@ void main() {
 
   const FactId factId = FactId(1);
 
+  /// Absichtlich nicht 50 und 10: der Test soll sehen, dass die Akte die
+  /// Zahl **durchreicht** und keine eigene kennt. Dass der Adapter die Regel
+  /// des Servers hineinreicht, prüft `fact_detail_composition_test.dart`.
+  const FactCollectReward testReward = FactCollectReward(coins: 37, xp: 7);
+
   Fact factFixture({
     String title = 'Die Glyptothek',
     // `null` wie in der Datenbank erlaubt: `facts.nr` ist nullbar. Die
@@ -128,6 +136,13 @@ void main() {
     RecordingSpeechService? speech,
     bool audioMode = false,
     bool asyncFact = false,
+    // **Gesammelt ist der Normalfall**: der einzige Weg in die Akte führt
+    // heute über das Sammeln auf der Karte, und das trägt den Fakt sofort in
+    // die lokale Sammlung ein (`map_page.dart`, `_onFactCollected`).
+    bool collected = true,
+    FactCollectGate gate = FactCollectGate.noLocation,
+    VoidCallback? onCollect,
+    FactCollectReward reward = testReward,
   }) async {
     useSurface(tester, size: size);
     final GoRouter router = GoRouter(
@@ -141,7 +156,13 @@ void main() {
             GoRoute(
               path: 'fact/:factId',
               builder: (BuildContext context, GoRouterState state) => Scaffold(
-                body: FactPage(factId: factId, userPosition: userPosition),
+                body: FactPage(
+                  factId: factId,
+                  userPosition: userPosition,
+                  collectGate: gate,
+                  collectReward: reward,
+                  onCollect: onCollect ?? () {},
+                ),
               ),
             ),
           ],
@@ -173,6 +194,11 @@ void main() {
           if (speech != null) speechServiceProvider.overrideWithValue(speech),
           audioModeStoreProvider.overrideWithValue(
             InMemoryAudioModeStore(enabled: audioMode),
+          ),
+          collectedFactsStoreProvider.overrideWithValue(
+            InMemoryCollectedFactsStore(
+              collected ? const <FactId>[factId] : const <FactId>[],
+            ),
           ),
         ],
         child: MaterialApp.router(
@@ -854,8 +880,10 @@ void main() {
         userPosition: fixAt(48.001, 11),
       );
 
+      // Seit `d7474cf` mit Leerzeichen vor der Einheit, `sfFmtDist`
+      // (`screen-fact.jsx:122-127`).
       expect(
-        find.text('111m ${stringsOf().text('fact.away')}'),
+        find.text('111 m ${stringsOf().text('fact.away')}'),
         findsOneWidget,
       );
     });
@@ -869,7 +897,7 @@ void main() {
       );
 
       expect(
-        find.text('167m ${stringsOf().text('fact.away')}'),
+        find.text('167 m ${stringsOf().text('fact.away')}'),
         findsOneWidget,
       );
     });
@@ -886,14 +914,18 @@ void main() {
       expect(find.textContaining('4'), findsNothing);
     });
 
-    testWidgets('ohne Ortung steht der GPS-Text da, nicht "null entfernt"', (
+    testWidgets('ohne Ortung fehlt die Pille, statt "null entfernt"', (
       tester,
     ) async {
+      // `screen-fact.jsx:564-579`: die Entfernungspille steht nur mit GPS.
+      // Bis P38 stand an ihrer Stelle `fact.gpsRequired`; den Satz sagt seit
+      // P38 der gesperrte Knopf, und nur, solange es etwas zu sammeln gibt.
       await pumpFact(tester, fact: factFixture(coordinates: glyptothek));
 
-      expect(find.text(stringsOf().text('fact.gpsRequired')), findsOneWidget);
+      expect(find.text('📏'), findsNothing);
       expect(find.textContaining(stringsOf().text('fact.away')), findsNothing);
       expect(find.textContaining('null'), findsNothing);
+      expect(find.text(stringsOf().text('fact.gpsRequired')), findsNothing);
     });
 
     testWidgets('ohne Koordinate am Fakt ebenso', (tester) async {
@@ -904,8 +936,38 @@ void main() {
         userPosition: fixAt(48.001, 11),
       );
 
-      expect(find.text(stringsOf().text('fact.gpsRequired')), findsOneWidget);
+      expect(find.text('📏'), findsNothing);
       expect(find.textContaining('NaN'), findsNothing);
+    });
+
+    testWidgets('ab 1000 Metern in Kilometern, deutsch mit Komma', (
+      tester,
+    ) async {
+      // 0,011 Grad sind 1223 Meter.
+      await pumpFact(
+        tester,
+        fact: factFixture(coordinates: glyptothek),
+        userPosition: fixAt(48.011, 11),
+      );
+
+      expect(
+        find.text('1,2 km ${stringsOf().text('fact.away')}'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('englisch mit Punkt', (tester) async {
+      await pumpFact(
+        tester,
+        fact: factFixture(coordinates: glyptothek),
+        userPosition: fixAt(48.011, 11),
+        language: AppLanguage.en,
+      );
+
+      expect(
+        find.text('1.2 km ${stringsOf(AppLanguage.en).text('fact.away')}'),
+        findsOneWidget,
+      );
     });
 
     testWidgets('die Ortspille trägt Nadel und Ortsangabe', (tester) async {
@@ -1018,8 +1080,28 @@ void main() {
       );
     });
 
-    testWidgets('ohne beides springt "Historisches Foto" ein', (tester) async {
+    testWidgets('ohne Bild und Unterschrift steht nur der Ort', (tester) async {
+      // `70314b3`, `screen-fact.jsx:417-424`: „ohne Bild kein Historisches
+      // Foto". Vorher stand der Satz unter jedem Verlauf ohne Foto.
       await pumpFact(tester, fact: factFixture());
+
+      expect(find.text('[ GLYPTOTHEK · KOENIGSPLATZ ]'), findsOneWidget);
+      expect(
+        find.textContaining(
+          stringsOf().text('fact.historicalPhoto').toUpperCase(),
+        ),
+        findsNothing,
+      );
+    });
+
+    testWidgets('mit Bild und ohne Unterschrift springt "Historisches Foto" '
+        'ein', (tester) async {
+      await pumpFact(
+        tester,
+        fact: factFixture(
+          media: const FactMedia(thumbnailUrl: 'https://example.invalid/k.jpg'),
+        ),
+      );
 
       expect(
         find.text(
@@ -1028,6 +1110,26 @@ void main() {
         ),
         findsOneWidget,
       );
+    });
+
+    testWidgets('die Klammern der Pipeline fallen weg, der Ort steht einmal', (
+      tester,
+    ) async {
+      // Die Pipeline schreibt die Unterschrift schon als „[ Ort ]".
+      await pumpFact(
+        tester,
+        fact: factFixture(caption: '[ glyptothek · koenigsplatz ]'),
+      );
+
+      expect(find.text('[ GLYPTOTHEK · KOENIGSPLATZ ]'), findsOneWidget);
+    });
+
+    testWidgets('ohne Ort und Unterschrift gibt es keine Zeile', (
+      tester,
+    ) async {
+      await pumpFact(tester, fact: factFixture(place: null));
+
+      expect(find.textContaining('[ '), findsNothing);
     });
 
     testWidgets('ohne Quellseite fehlt die Urheberangabe', (tester) async {
@@ -1132,7 +1234,15 @@ void main() {
           home: Scaffold(
             // Derselbe Schlüssel: nur so behält der State seinen Platz und
             // `didUpdateWidget` läuft überhaupt.
-            body: FactPage(key: const ValueKey<String>('akte'), factId: id),
+            body: FactPage(
+              key: const ValueKey<String>('akte'),
+              factId: id,
+              // Vor Ort, damit der ganze Text lesbar ist und der Knopf
+              // überhaupt erscheint.
+              collectGate: FactCollectGate.collectable,
+              collectReward: testReward,
+              onCollect: () {},
+            ),
           ),
         ),
       );
@@ -1153,80 +1263,111 @@ void main() {
   });
 
   group('Was hier nicht steht', () {
-    testWidgets('kein Sammeln, keine Kommentare, kein Teilen', (tester) async {
-      // **Audio ist am 02.09.2026 aus diesem Test herausgefallen**, und zwar
-      // richtig: Schritt 25 hat den Kopfhörer-Knopf gebaut. Die Zusicherung
-      // dazu steht jetzt in der Gruppe „Der Kopfhörer-Knopf" weiter unten.
-      await pumpFact(
-        tester,
-        fact: factFixture(
-          coordinates: const FactCoordinates(latitude: 48, longitude: 11),
-        ),
-        userPosition: DevicePosition(
-          latitude: 48,
-          longitude: 11,
-          accuracyInMeters: 5,
-          measuredAtUtc: DateTime.utc(2026, 12, 15, 18),
-        ),
-      );
+    testWidgets('keine Kommentare, kein Teilen, kein Merken', (tester) async {
+      // **Das Sammeln ist mit P38 aus diesem Test herausgefallen**, wie am
+      // 02.09.2026 schon das Vorlesen. Seine Zusicherungen stehen in der
+      // Gruppe „Ehrliche Münzanzeige". Teilen braucht App-Links und bleibt
+      // eine eigene Frage.
+      await pumpFact(tester, fact: factFixture());
 
       final AppStrings strings = stringsOf();
-      // Auch bei null Metern Entfernung: der Sammeln-Knopf gehört zu Schritt
-      // 20 und ist an E-06 blockiert.
-      //
-      // Seit P37 tragen `fact.collect` und `fact.xpCoins` die Platzhalter
-      // `{coins}` und `{xp}` (`translations.jsx:166`, vorher feste Zahlen).
-      // Geprüft wird deshalb, wie bei `fact.tooFar` unten, der längste feste
-      // Teil zwischen den Platzhaltern, etwa „✓ Fakt sammeln · +". Schlüssel
-      // ohne Platzhalter bleiben dabei ganz.
-      const String gap = '\u0000';
-      for (final String key in <String>[
-        'fact.collect',
-        'fact.discovered',
-        'fact.xpCoins',
-        'fact.comments',
-        'fact.addComment',
-      ]) {
-        final String fixed =
-            (strings
-                    .text(
-                      key,
-                      params: const <String, String>{'coins': gap, 'xp': gap},
-                    )
-                    .split(gap)
-                    .map((String part) => part.trim())
-                    .toList()
-                  ..sort((String a, String b) => b.length - a.length))
-                .first;
-        expect(fixed, isNotEmpty, reason: key);
-        expect(find.textContaining(fixed), findsNothing, reason: key);
+      for (final String key in <String>['fact.comments', 'fact.addComment']) {
+        expect(
+          find.textContaining(strings.text(key)),
+          findsNothing,
+          reason: key,
+        );
       }
-      // `fact.tooFar` trägt einen Platzhalter; geprüft wird der feste Teil
-      // davor. Er gehört zum Sammeln-Knopf und darf hier nirgends stehen.
-      expect(
-        find.textContaining(
-          strings
-              .text('fact.tooFar', params: const <String, String>{'dist': ''})
-              .split('{')
-              .first
-              .trim(),
-        ),
-        findsNothing,
-      );
       expect(find.text('📤'), findsNothing);
       expect(find.text('🔖'), findsNothing);
       expect(find.text('🏷️'), findsNothing);
+      expect(
+        find.bySemanticsLabel(strings.text('fact.shareAria')),
+        findsNothing,
+      );
     });
   });
 
-  group('Der Kopfhörer-Knopf', () {
-    // `screen-fact.jsx:373-388`. Drei Zweige: anhalten, fortsetzen, von vorn.
+  group('Der Vorlesen-Knopf', () {
+    // `screen-fact.jsx:543-562`, seit `d7474cf` beschriftet und unter dem
+    // Titel. Drei Zweige: anhalten, fortsetzen, von vorn.
 
-    testWidgets('steht neben dem Titel', (tester) async {
+    testWidgets('steht beschriftet unter dem Titel', (tester) async {
       await pumpFact(tester, fact: factFixture());
 
-      expect(find.byKey(FactPage.headphoneKey), findsOneWidget);
-      expect(find.text('🎧'), findsOneWidget);
+      final Finder button = find.byKey(FactPage.listenKey);
+      expect(button, findsOneWidget);
+      expect(
+        find.descendant(of: button, matching: find.text('🎧')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: button,
+          matching: find.text(stringsOf().text('audio.listen')),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        tester.getRect(button).top,
+        greaterThan(tester.getRect(find.text('Die Glyptothek')).bottom),
+      );
+      // Mindesthöhe 44 aus der Quelle, `minHeight: 44`.
+      expect(tester.getSize(button).height, greaterThanOrEqualTo(44));
+      expect(
+        find.bySemanticsLabel(stringsOf().text('audio.listenAria')),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('auf Englisch heißt er Listen', (tester) async {
+      await pumpFact(tester, fact: factFixture(), language: AppLanguage.en);
+
+      expect(find.text('Listen'), findsOneWidget);
+    });
+
+    testWidgets('für den fernen Fakt liest er nur den Anfang', (tester) async {
+      // G15, `audio-player.jsx:54-68`: Titel, erster Absatz, dann „Den Rest
+      // hörst du vor Ort." Sonst läse der Knopf vom Sofa aus vor, was der
+      // Bildschirm mit Absicht verbirgt.
+      final RecordingSpeechService speech = RecordingSpeechService();
+      addTearDown(speech.close);
+      await pumpFact(
+        tester,
+        fact: factFixture(
+          title: 'Titel',
+          body: 'Erster Absatz',
+          bodyExtra: 'Der geheime zweite Absatz mit genug Text darin.',
+        ),
+        collected: false,
+        gate: FactCollectGate.tooFar,
+        speech: speech,
+      );
+
+      await tester.tap(find.byKey(FactPage.listenKey));
+      await tester.pump();
+
+      expect(speech.spoken, <String>[
+        'Titel. Erster Absatz. ${stringsOf().text('audio.teaserRest')}|de-DE',
+      ]);
+    });
+
+    testWidgets('auch beim Vorlesen von selbst', (tester) async {
+      final RecordingSpeechService speech = RecordingSpeechService();
+      addTearDown(speech.close);
+      await pumpFact(
+        tester,
+        fact: factFixture(
+          title: 'Titel',
+          body: 'Erster Absatz',
+          bodyExtra: 'Der geheime zweite Absatz mit genug Text darin.',
+        ),
+        collected: false,
+        speech: speech,
+        audioMode: true,
+      );
+
+      expect(speech.spoken.single, isNot(contains('geheime')));
     });
 
     testWidgets('ein Tipp schickt die Vorlesefassung an den Dienst', (
@@ -1243,7 +1384,7 @@ void main() {
         speech: speech,
       );
 
-      await tester.tap(find.byKey(FactPage.headphoneKey));
+      await tester.tap(find.byKey(FactPage.listenKey));
       await tester.pump();
 
       // Titel und Text mit '. ' verbunden, und **ohne** die Hochziffer.
@@ -1264,7 +1405,7 @@ void main() {
         speech: speech,
       );
 
-      await tester.tap(find.byKey(FactPage.headphoneKey));
+      await tester.tap(find.byKey(FactPage.listenKey));
       await tester.pump();
 
       expect(speech.spoken.single, endsWith('|en-US'));
@@ -1275,21 +1416,22 @@ void main() {
       addTearDown(speech.close);
       await pumpFact(tester, fact: factFixture(), speech: speech);
 
-      await tester.tap(find.byKey(FactPage.headphoneKey));
+      await tester.tap(find.byKey(FactPage.listenKey));
       await tester.pump();
 
       expect(find.text('⏸'), findsOneWidget);
       expect(find.text('🎧'), findsNothing);
+      expect(find.text(stringsOf().text('audio.listenPause')), findsOneWidget);
     });
 
     testWidgets('ein zweiter Tipp hält an', (tester) async {
       final RecordingSpeechService speech = RecordingSpeechService();
       addTearDown(speech.close);
       await pumpFact(tester, fact: factFixture(), speech: speech);
-      await tester.tap(find.byKey(FactPage.headphoneKey));
+      await tester.tap(find.byKey(FactPage.listenKey));
       await tester.pump();
 
-      await tester.tap(find.byKey(FactPage.headphoneKey));
+      await tester.tap(find.byKey(FactPage.listenKey));
       await tester.pump();
 
       expect(speech.commands, <String>['pause']);
@@ -1299,7 +1441,7 @@ void main() {
       final RecordingSpeechService speech = RecordingSpeechService();
       addTearDown(speech.close);
       await pumpFact(tester, fact: factFixture(), speech: speech);
-      await tester.tap(find.byKey(FactPage.headphoneKey));
+      await tester.tap(find.byKey(FactPage.listenKey));
       await tester.pump();
       speech.emit(SpeechState.paused);
       // **Zweimal gepumpt**, und das ist gemessen: ein
@@ -1310,7 +1452,7 @@ void main() {
       await tester.pump();
       await tester.pump();
 
-      await tester.tap(find.byKey(FactPage.headphoneKey));
+      await tester.tap(find.byKey(FactPage.listenKey));
       await tester.pump();
 
       // **Fortsetzen und nicht von vorn**, das ist der mittlere Zweig der
@@ -1319,20 +1461,33 @@ void main() {
       expect(speech.spoken, hasLength(1));
     });
 
+    testWidgets('nach dem Anhalten heißt er Weiter', (tester) async {
+      final RecordingSpeechService speech = RecordingSpeechService();
+      addTearDown(speech.close);
+      await pumpFact(tester, fact: factFixture(), speech: speech);
+      await tester.tap(find.byKey(FactPage.listenKey));
+      await tester.pump();
+      speech.emit(SpeechState.paused);
+      await tester.pump();
+      await tester.pump();
+
+      expect(find.text(stringsOf().text('audio.listenResume')), findsOneWidget);
+    });
+
     testWidgets('nach dem Ende beginnt der nächste Tipp von vorn', (
       tester,
     ) async {
       final RecordingSpeechService speech = RecordingSpeechService();
       addTearDown(speech.close);
       await pumpFact(tester, fact: factFixture(), speech: speech);
-      await tester.tap(find.byKey(FactPage.headphoneKey));
+      await tester.tap(find.byKey(FactPage.listenKey));
       await tester.pump();
       speech.emit(SpeechState.idle);
       await tester.pump();
       await tester.pump();
 
       expect(find.text('🎧'), findsOneWidget);
-      await tester.tap(find.byKey(FactPage.headphoneKey));
+      await tester.tap(find.byKey(FactPage.listenKey));
       await tester.pump();
 
       expect(speech.spoken, hasLength(2));
@@ -1439,6 +1594,519 @@ void main() {
       // `flutter_tts_speech_service_test.dart`. Hier steht nur, dass die
       // Seite keinen erfundenen Text daraus macht.
     });
+  });
+
+  group('Mehr und weniger', () {
+    // `screen-fact.jsx:610-616`, seit `d7474cf` mit „Weniger anzeigen".
+    const String extra = 'Der zweite Absatz mit genug Text fuer den Filter.';
+
+    testWidgets('aufgeklappt steht „Weniger anzeigen" darunter', (
+      tester,
+    ) async {
+      await pumpFact(tester, fact: factFixture(bodyExtra: extra));
+      await tapShowMore(tester);
+
+      final Finder less = find.text(stringsOf().text('fact.showLess'));
+      expect(less, findsOneWidget);
+      expect(
+        tester.getRect(less).top,
+        greaterThan(tester.getRect(find.textContaining(extra)).bottom),
+      );
+    });
+
+    testWidgets('ein Tipp darauf klappt wieder ein', (tester) async {
+      await pumpFact(tester, fact: factFixture(bodyExtra: extra));
+      await tapShowMore(tester);
+
+      final Finder less = find.text(stringsOf().text('fact.showLess'));
+      await tester.ensureVisible(less);
+      await tester.pumpAndSettle();
+      await tester.tap(less);
+      await tester.pumpAndSettle();
+
+      expect(find.textContaining(extra), findsNothing);
+      expect(find.text(stringsOf().text('fact.showLess')), findsNothing);
+      expect(find.text(stringsOf().text('fact.showMore')), findsOneWidget);
+    });
+
+    testWidgets('beide Knöpfe sind mindestens 44 hoch', (tester) async {
+      await pumpFact(tester, fact: factFixture(bodyExtra: extra));
+      expect(
+        tester.getSize(find.byKey(FactPage.moreToggleKey)).height,
+        greaterThanOrEqualTo(44),
+      );
+      await tapShowMore(tester);
+      expect(
+        tester.getSize(find.byKey(FactPage.moreToggleKey)).height,
+        greaterThanOrEqualTo(44),
+      );
+    });
+
+    testWidgets('englisch', (tester) async {
+      await pumpFact(
+        tester,
+        fact: factFixture(bodyExtra: extra),
+        language: AppLanguage.en,
+      );
+
+      expect(find.text('Show more'), findsOneWidget);
+    });
+  });
+
+  group('Der ferne Fakt zeigt den ersten Absatz', () {
+    // `screen-fact.jsx:256-262` und `:593-609`: gesammelt oder vor Ort
+    // heißt volle Akte, sonst Titel, Ort, Entfernung, erster Absatz und
+    // die Hinweiskarte.
+    const String extra = 'Der geheime zweite Absatz mit genug Text darin.';
+    const String today = 'Der geheime vierte Absatz mit genug Text darin.';
+    const FactCoordinates glyptothek = FactCoordinates(
+      latitude: 48,
+      longitude: 11,
+    );
+    final DevicePosition away = DevicePosition(
+      latitude: 48.001,
+      longitude: 11,
+      accuracyInMeters: 5,
+      measuredAtUtc: DateTime.utc(2026, 12, 16, 18),
+    );
+
+    testWidgets('fern und ungesammelt: nur der erste Absatz', (tester) async {
+      await pumpFact(
+        tester,
+        fact: factFixture(
+          coordinates: glyptothek,
+          bodyExtra: extra,
+          bodyToday: today,
+        ),
+        userPosition: away,
+        collected: false,
+        gate: FactCollectGate.tooFar,
+      );
+
+      expect(inBody(find.textContaining('Napoleon')), findsOneWidget);
+      expect(find.textContaining('geheime'), findsNothing);
+      expect(find.text(stringsOf().text('fact.showMore')), findsNothing);
+      final Finder note = find.byKey(FactPage.teaserNoteKey);
+      expect(note, findsOneWidget);
+      expect(
+        find.descendant(
+          of: note,
+          matching: find.text(stringsOf().text('fact.teaserRest')),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: note, matching: find.text('Noch 111 m entfernt.')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: note, matching: find.text('🚶')),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('ohne Ortung: erster Absatz und der Satz zum Standort', (
+      tester,
+    ) async {
+      await pumpFact(
+        tester,
+        fact: factFixture(bodyExtra: extra),
+        collected: false,
+      );
+
+      expect(find.textContaining('geheime'), findsNothing);
+      final Finder note = find.byKey(FactPage.teaserNoteKey);
+      expect(
+        find.descendant(
+          of: note,
+          matching: find.text(stringsOf().text('fact.teaserNoGps')),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: note, matching: find.text('📍')),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('ohne weitere Absätze sagt die Karte, wo gesammelt wird', (
+      tester,
+    ) async {
+      await pumpFact(
+        tester,
+        fact: factFixture(bodyExtra: 'Staunen'),
+        collected: false,
+        gate: FactCollectGate.tooFar,
+        userPosition: away,
+      );
+
+      expect(find.text(stringsOf().text('fact.teaserCollect')), findsOneWidget);
+      expect(find.text(stringsOf().text('fact.teaserRest')), findsNothing);
+    });
+
+    testWidgets('gesammelt liest man alles, auch ohne Ortung', (tester) async {
+      await pumpFact(tester, fact: factFixture(bodyExtra: extra));
+
+      expect(find.byKey(FactPage.teaserNoteKey), findsNothing);
+      await tapShowMore(tester);
+      expect(find.textContaining('geheime'), findsOneWidget);
+    });
+
+    for (final FactCollectGate gate in <FactCollectGate>[
+      FactCollectGate.collectable,
+      FactCollectGate.gpsTooInaccurate,
+      FactCollectGate.tooFast,
+    ]) {
+      testWidgets('vor Ort (${gate.name}) liest man alles, ungesammelt', (
+        tester,
+      ) async {
+        await pumpFact(
+          tester,
+          fact: factFixture(bodyExtra: extra),
+          collected: false,
+          gate: gate,
+        );
+
+        expect(find.byKey(FactPage.teaserNoteKey), findsNothing);
+        await tapShowMore(tester);
+        expect(find.textContaining('geheime'), findsOneWidget);
+      });
+    }
+
+    testWidgets('englisch', (tester) async {
+      await pumpFact(
+        tester,
+        fact: factFixture(coordinates: glyptothek, bodyExtra: extra),
+        userPosition: away,
+        collected: false,
+        gate: FactCollectGate.tooFar,
+        language: AppLanguage.en,
+      );
+
+      expect(find.text('You can read the rest on site.'), findsOneWidget);
+      expect(find.text('Still 111 m away.'), findsOneWidget);
+    });
+  });
+
+  group('Ehrliche Münzanzeige', () {
+    testWidgets('der Knopf nennt den Lohn, den der Aufrufer hereinreicht', (
+      tester,
+    ) async {
+      await pumpFact(
+        tester,
+        fact: factFixture(),
+        collected: false,
+        gate: FactCollectGate.collectable,
+      );
+
+      expect(find.text('✓ Fakt sammeln · +37 Coins · +7 XP'), findsOneWidget);
+    });
+
+    testWidgets('englisch', (tester) async {
+      await pumpFact(
+        tester,
+        fact: factFixture(),
+        collected: false,
+        gate: FactCollectGate.collectable,
+        language: AppLanguage.en,
+      );
+
+      expect(find.text('✓ Collect fact · +37 coins · +7 XP'), findsOneWidget);
+    });
+
+    testWidgets('ein Tipp sammelt genau einmal', (tester) async {
+      int calls = 0;
+      await pumpFact(
+        tester,
+        fact: factFixture(),
+        collected: false,
+        gate: FactCollectGate.collectable,
+        onCollect: () => calls++,
+      );
+
+      await tester.tap(find.byKey(FactPage.collectButtonKey));
+      await tester.pump();
+
+      expect(calls, 1);
+    });
+
+    testWidgets('gesammelt: kein Knopf, das Banner ohne Zahl', (tester) async {
+      // `d7474cf`: das Banner sagte vorher `fact.xpCoins` mit fester Zahl,
+      // jetzt nur „Fakt entdeckt!" und das Reisebuch (`:621-635`).
+      await pumpFact(tester, fact: factFixture());
+
+      expect(find.byKey(FactPage.collectButtonKey), findsNothing);
+      expect(find.text(stringsOf().text('fact.discovered')), findsOneWidget);
+      expect(find.text(stringsOf().text('fact.inTravelBook')), findsOneWidget);
+      expect(find.textContaining('+37'), findsNothing);
+      expect(find.textContaining('+7'), findsNothing);
+    });
+
+    testWidgets('ungesammelt gibt es kein Banner', (tester) async {
+      await pumpFact(
+        tester,
+        fact: factFixture(),
+        collected: false,
+        gate: FactCollectGate.collectable,
+      );
+
+      expect(find.text(stringsOf().text('fact.discovered')), findsNothing);
+    });
+
+    testWidgets('der Knopf hält das Blatt frei: 140 statt 80 unten', (
+      tester,
+    ) async {
+      // `screen-fact.jsx:490`, `isCollected ? 80 : 140`.
+      await pumpFact(tester, fact: factFixture());
+      final double collectedHeight = tester
+          .getSize(find.byKey(FactPage.sheetKey))
+          .height;
+      final double bannerHeight = tester
+          .getSize(find.byKey(FactPage.discoveredKey))
+          .height;
+
+      await pumpFact(
+        tester,
+        fact: factFixture(),
+        collected: false,
+        gate: FactCollectGate.collectable,
+      );
+      final double openHeight = tester
+          .getSize(find.byKey(FactPage.sheetKey))
+          .height;
+
+      // Das Banner fällt weg (Höhe plus 16 Abstand), die 60 kommen dazu.
+      expect(
+        openHeight,
+        closeTo(collectedHeight - bannerHeight - 16 + 60, 0.01),
+      );
+    });
+  });
+
+  group('Gesperrt, mit Grund', () {
+    // Die PWA hat in der Akte nur „ohne Ortung" (`:893-900`); GPS zu ungenau
+    // und zu schnell sperren seit E2 und P36 auch hier, mit den Sätzen der
+    // Karte. Sonst verspräche der Knopf Münzen, die der Server ablehnt.
+    final Map<FactCollectGate, String> reasons = <FactCollectGate, String>{
+      FactCollectGate.gpsTooInaccurate: 'map.teaser.gpsTooInaccurate',
+      FactCollectGate.tooFast: 'map.tooFast',
+      FactCollectGate.noLocation: 'fact.gpsRequired',
+    };
+
+    for (final MapEntry<FactCollectGate, String> reason in reasons.entries) {
+      for (final AppLanguage language in AppLanguage.values) {
+        testWidgets('${reason.key.name} (${language.code}): gesperrt mit '
+            '${reason.value}', (tester) async {
+          int calls = 0;
+          await pumpFact(
+            tester,
+            fact: factFixture(),
+            collected: false,
+            gate: reason.key,
+            onCollect: () => calls++,
+            language: language,
+          );
+
+          final Finder button = find.byKey(FactPage.collectButtonKey);
+          expect(
+            find.descendant(
+              of: button,
+              matching: find.text(stringsOf(language).text(reason.value)),
+            ),
+            findsOneWidget,
+          );
+          expect(
+            tester.getSemantics(button),
+            isSemantics(
+              isButton: true,
+              isEnabled: false,
+              hasEnabledState: true,
+            ),
+          );
+          await tester.tap(button, warnIfMissed: false);
+          await tester.pump();
+          expect(calls, 0);
+          // Kein Lohnversprechen neben einem gesperrten Knopf.
+          expect(find.textContaining('+37'), findsNothing);
+        });
+      }
+    }
+
+    testWidgets('zu weit: „Noch 111 m · Hinlaufen" führt zur Karte', (
+      tester,
+    ) async {
+      // `:883-892`. Die Quelle zentriert danach die Karte auf den Fakt; das
+      // fehlt hier noch (`docs/rebuild/p38-akte.md`, Abschnitt 3).
+      int calls = 0;
+      final GoRouter router = await pumpFact(
+        tester,
+        fact: factFixture(
+          coordinates: const FactCoordinates(latitude: 48, longitude: 11),
+        ),
+        userPosition: DevicePosition(
+          latitude: 48.001,
+          longitude: 11,
+          accuracyInMeters: 5,
+          measuredAtUtc: DateTime.utc(2026, 12, 16, 18),
+        ),
+        collected: false,
+        gate: FactCollectGate.tooFar,
+        onCollect: () => calls++,
+      );
+
+      final Finder button = find.byKey(FactPage.collectButtonKey);
+      expect(
+        find.descendant(
+          of: button,
+          matching: find.text('Noch 111 m · Hinlaufen'),
+        ),
+        findsOneWidget,
+      );
+      await tester.tap(button);
+      await tester.pumpAndSettle();
+
+      expect(calls, 0);
+      expect(router.state.uri.toString(), '/map');
+    });
+
+    testWidgets('zu weit, englisch', (tester) async {
+      await pumpFact(
+        tester,
+        fact: factFixture(
+          coordinates: const FactCoordinates(latitude: 48, longitude: 11),
+        ),
+        userPosition: DevicePosition(
+          latitude: 48.001,
+          longitude: 11,
+          accuracyInMeters: 5,
+          measuredAtUtc: DateTime.utc(2026, 12, 16, 18),
+        ),
+        collected: false,
+        gate: FactCollectGate.tooFar,
+        language: AppLanguage.en,
+      );
+
+      expect(find.text('111 m away · Walk there'), findsOneWidget);
+    });
+  });
+
+  group('Das Bild lädt und scheitert sichtbar', () {
+    // `loading="lazy"` ohne Platzhalter in der Quelle (`:400-406`): solange
+    // nichts da ist und wenn es scheitert, sieht man den Verlauf des Hero.
+    Fact withImage() => factFixture(
+      media: const FactMedia(thumbnailUrl: 'https://example.invalid/k.jpg'),
+    );
+
+    testWidgets('scheitert es, bleibt der Verlauf, ohne Ausnahme', (
+      tester,
+    ) async {
+      // Der Testrahmen beantwortet jede Netzanfrage sofort mit 400, das ist
+      // der Fehlerfall. Gemessen: schon nach dem ersten Bild steht der
+      // Fehlerzweig, ein Ladezustand ist auf diesem Weg nicht zu sehen.
+      await pumpFact(tester, fact: withImage(), settle: false);
+
+      expect(find.byKey(FactPage.heroImageErrorKey), findsOneWidget);
+      expect(find.byKey(FactPage.heroImageLoadingKey), findsNothing);
+      expect(find.byKey(FactPage.heroKey), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('solange kein Bild da ist, steht nichts über dem Verlauf', (
+      tester,
+    ) async {
+      // Deshalb hier der Bildbauer selbst, mit den beiden Lagen, die
+      // `Image` ihm übergibt: noch kein Bild, und das erste Bild.
+      await pumpFact(tester, fact: withImage(), settle: false);
+      final Image image = tester.widget<Image>(
+        find.byKey(FactPage.heroImageKey),
+      );
+      final BuildContext context = tester.element(
+        find.byKey(FactPage.heroImageKey),
+      );
+      const Widget picture = SizedBox(key: Key('bild'));
+
+      final Widget loading = image.frameBuilder!(context, picture, null, false);
+      expect(loading.key, FactPage.heroImageLoadingKey);
+      expect(loading, isNot(same(picture)));
+
+      expect(image.frameBuilder!(context, picture, 0, false), same(picture));
+      // Aus dem Zwischenspeicher kommt es ohne Zwischenzustand.
+      expect(image.frameBuilder!(context, picture, null, true), same(picture));
+    });
+  });
+
+  group('Skalierung 2 auf 320 Pixeln, mit Knopf und Hinweiskarte', () {
+    for (final (String label, FactCollectGate gate)
+        in <(String, FactCollectGate)>[
+          ('sammelbar', FactCollectGate.collectable),
+          ('zu weit', FactCollectGate.tooFar),
+          ('zu ungenau', FactCollectGate.gpsTooInaccurate),
+          ('ohne Ortung', FactCollectGate.noLocation),
+        ]) {
+      for (final AppLanguage language in AppLanguage.values) {
+        testWidgets('$label (${language.code}) läuft nirgends über', (
+          tester,
+        ) async {
+          useTextScale(tester, 2);
+          useStatusBar(tester);
+          await pumpFact(
+            tester,
+            fact: factFixture(
+              number: 'MUC_004',
+              coordinates: const FactCoordinates(latitude: 48, longitude: 11),
+              bodyExtra:
+                  'Der zweite Absatz mit genug Text, um als Fließtext '
+                  'zu gelten.',
+            ),
+            userPosition: gate == FactCollectGate.noLocation
+                ? null
+                : DevicePosition(
+                    latitude: 48.011,
+                    longitude: 11,
+                    accuracyInMeters: 5,
+                    measuredAtUtc: DateTime.utc(2026, 12, 16, 18),
+                  ),
+            collected: false,
+            gate: gate,
+            language: language,
+            size: const Size(320, 640),
+          );
+
+          expect(tester.takeException(), isNull);
+          final Rect button = tester.getRect(
+            find.byKey(FactPage.collectButtonKey),
+          );
+          expect(button.left, greaterThanOrEqualTo(-0.01));
+          expect(button.right, lessThanOrEqualTo(320.01));
+          expect(button.bottom, lessThanOrEqualTo(640.01));
+          for (final (RenderParagraph paragraph, Rect rect) in paragraphs(
+            tester,
+          )) {
+            expect(
+              rect.left,
+              greaterThanOrEqualTo(-0.01),
+              reason: paragraph.text.toPlainText(),
+            );
+            expect(
+              rect.right,
+              lessThanOrEqualTo(320.01),
+              reason: paragraph.text.toPlainText(),
+            );
+          }
+          // Der Knopf bricht um statt abzuschneiden: jede Zeile seines Textes
+          // passt in seine Breite.
+          for (final RenderParagraph text
+              in tester.renderObjectList<RenderParagraph>(
+                find.descendant(
+                  of: find.byKey(FactPage.collectButtonKey),
+                  matching: find.byType(RichText),
+                ),
+              )) {
+            expect(text.didExceedMaxLines, isFalse);
+          }
+        });
+      }
+    }
   });
 
   group('Maße', () {

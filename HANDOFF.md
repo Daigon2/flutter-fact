@@ -16,14 +16,15 @@ steht in den Dokumenten der Tabelle.
 
 ## Stand
 
-**Zuletzt aktualisiert:** 16.12.2026 nachts, nach P31.
+**Zuletzt aktualisiert:** 16.12.2026 früh, nach P38.
 
 - **35 von 50 Schritten** stehen auf `[x]`: 1 bis 22, 25 bis 27, 31, 33 bis 37,
   39 und 45 bis 47. Davon sind **20, 22 und 31 nur lokal fertig.**
 - **Sammeln, Münzen, Level und Sammlung kommen vom Server** (P07 bis P09b).
 - **E9: die PWA vom 25.10.2026 ist der Zielstand.** Ihre Oktober-Änderungen
   sind P26 bis P44; Kamera, Texte, Ballon-Tipp mit „Weg zeigen“, Hook,
-  Ankunftsregeln und Spielfigur (P26 bis P31) sind nachgezogen.
+  Ankunftsregeln, Spielfigur, Tab-Leiste, Tutorial, Startbild, GPS-Zustände
+  und Akte (P26 bis P38) sind nachgezogen.
 - **Die Datenbank ist Dairens Schema** (ADR-011): zwölf Migrationen in
   `supabase/migrations/`, per md5 wortgleich mit dem Live-Projekt
   `ulnhwlynoecztcykbqtj`. Daten in `app` und `private`, `public` nur Views und
@@ -35,9 +36,9 @@ steht in den Dokumenten der Tabelle.
 ## Als Nächstes
 
 Die Reihenfolge steht in `docs/rebuild/queue.md` und wird nur dort gepflegt.
-Das oberste offene Paket ist dran. Stand 16.12.2026 nachts: als Nächstes
-P32 (Tab-Leiste und Modi), dann P33 bis P36. Offene Fragen: J9 an Janek,
-D3 an Dairen (Schreibweg der Pipeline für den Hook), Wortlaut in
+Das oberste offene Paket ist dran. Stand 16.12.2026 früh: als Nächstes
+P39 (Audio), dann P40. Offene Fragen: J9 bis J14 an Janek (J13 muss vor
+der Veröffentlichung entschieden sein), D3 und D4 an Dairen, Wortlaut in
 `docs/rebuild/fragen.md`. Am Gerät zu prüfen steht je Paket in der
 Warteschlange (Figur, Linie). Docker läuft;
 `npx supabase@2.116.0 db start` und `… test db` gehen lokal.
