@@ -259,7 +259,11 @@ Stand in `lib/`, bevor es baut.
   Sprache; Tests auf die neuen Wortlaute). Ursprünglich: Die 368 neuen oder geänderten Schlüssel DE/EN
   übernehmen (`12f154f`, `7c2daec`, `70314b3`, `c94ef69`, `cc9b223`),
   dabei P20 (i18n-Scan) zuerst, damit fehlende Schlüssel auffallen.
-- [ ] **P38 Akte.** Ehrliche Münzanzeige, mehr/weniger Text, ferne Fakten
+- [x] **P38 Akte** (erledigt 16.12.2026, Spezifikation
+  `docs/rebuild/p38-akte.md`; Lage zum Fakt aus `decideFactTap` der Karte
+  über den Adapter, Knopf mit Lohn der Regel `discover`, gesperrt mit Grund,
+  Buchung geteilt mit der Karte, Vorlesen-Knopf aktiv; Bild wartet auf D4,
+  Frage J14). Ehrliche Münzanzeige, mehr/weniger Text, ferne Fakten
   zeigen den ersten Absatz, Bild der Geschichte, Vorlesen-Knopf. Teilen
   per Link erst mit App-Links (eigene Frage, wenn es so weit ist).
   Schritte 21, 23.

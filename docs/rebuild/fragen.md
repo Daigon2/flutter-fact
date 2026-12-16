@@ -45,6 +45,23 @@ zeigt die Spalte in `public.facts`. Drei Dinge brauchen dich:
 mit Dienstrolle); 2 so lassen, das ist dieselbe Regel wie für jedes Feld;
 3 ergänzen, sobald jemand die Funktion braucht.
 
+### D4 Wie kommt das Bild einer Geschichte in `public.facts`?
+**Lage:** Seit P38 zeigt die Akte oben das Bild der Geschichte, mit Lade-
+und Fehlerzustand. Die App liest dafür `hint_media` (Adresse, Vorschau,
+Bildunterschrift, Quelle, Urheber) aus `public.facts`. Diese Spalte gibt es
+in deinem Schema nicht; Bilder liegen in `app.fact_media` (Rolle `hero`)
+und `app.media_assets`, mit Speicherpfad statt Adresse. Heute erscheint
+deshalb nie ein Bild (Befund E-87).
+**Frage:** Soll `public.facts` das Bild mitliefern, und wie wird aus
+`storage_bucket` und `storage_path` eine Adresse (öffentlicher Bucket oder
+signierte Adresse)?
+**Empfehlung:** eine Spalte `hint_media` als `jsonb` in `public.facts`, aus
+dem ersten `hero`-Medium im Zustand `ready`, mit `url`, `thumb_url`,
+`caption`, `source_url`, `attribution`, `license`, `year`. Bilder in einem
+öffentlichen Bucket, weil sie ohnehin jeder sieht; dann bleibt die View
+ohne Funktion für signierte Adressen. Die Migration schreibe ich, wenn du
+zustimmst.
+
 ## An Janek
 
 ### J1 Sehen Gäste im Münzflug „+50 🪙“?
@@ -209,6 +226,20 @@ beruhigt.
 **Alternative:** Den Satz streichen. Kürzer, sagt aber nichts mehr über den
 Umgang mit dem Standort, und genau das fragen Leute vor dem Erlauben.
 Einzelheiten in `docs/rebuild/p36-gps.md`.
+
+### J14 Was verspricht der Sammelknopf der Akte einem Gast?
+**Lage:** Seit P38 hat die Akte unten den Knopf der PWA: „✓ Fakt sammeln ·
++50 Coins · +10 XP“ (englisch „✓ Collect fact · +50 coins · +10 XP“). Die
+Zahlen sind die, die der Server beim ersten Sammeln bucht, aber nur für ein
+Konto. Ein Gast sammelt lokal und bekommt nichts; beim Anmelden gehen seine
+Funde ohne Münzen ins Konto (J2). Dieselbe Lage wie beim Münzflug (J1).
+**Empfehlung, so gebaut:** wie J1 entscheiden und beide Stellen gemeinsam
+ändern. Bis dahin steht der Text der PWA, weil die Münzen auch hier ein
+Grund sind, ein Konto anzulegen.
+**Alternative:** für Gäste „✓ Fakt sammeln“ ohne Zahlen, oder mit dem
+Zusatz „Mit Konto: +50 Coins“. Das bräuchte einen neuen Text in beiden
+Sprachen.
+Einzelheiten in `docs/rebuild/p38-akte.md`.
 
 ## Beantwortet
 
