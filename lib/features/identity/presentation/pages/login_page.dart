@@ -8,6 +8,7 @@ import 'package:fact_app/app/theme/fact_typography.dart';
 import 'package:fact_app/core/async/detached_work.dart';
 import 'package:fact_app/core/widgets/primary_button.dart';
 import 'package:fact_app/features/identity/presentation/formatting/auth_failure_text.dart';
+import 'package:fact_app/features/identity/presentation/navigation/return_to_origin.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/first_launch_providers.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/login_notifier.dart';
 import 'package:fact_app/features/identity/presentation/widgets/auth_divider.dart';
@@ -24,6 +25,11 @@ import 'package:go_router/go_router.dart';
 /// Die Anmeldung, `02_Frontend/app/screen-auth.jsx:428-556` (`LoginScreen`).
 ///
 /// ## Was hier absichtlich fehlt: der Passwort-Reset
+///
+/// **Stand P40:** der Bildschirm „Neues Passwort“ und das Ereignis
+/// `PASSWORD_RECOVERY` sind gebaut. Dieser Knopf fehlt weiter, bis die App
+/// einen Deep Link hat (Frage D5 in `docs/rebuild/fragen.md`); die Gründe
+/// unten gelten unverändert.
 ///
 /// Die Quelle hängt am Passwort-Label einen Knopf "Vergessen?", der
 /// `resetPasswordForEmail` mit `redirectTo: window.location.origin + '/'`
@@ -79,7 +85,7 @@ import 'package:go_router/go_router.dart';
 ///    Mobilfunknetz.
 /// 5. **Der Fall ist schon besser gelöst.** "Ich will auf diesem Gerät nicht
 ///    angemeldet sein" deckt der Gastmodus des Startbildschirms ab, und ein
-///    echtes Abmelden kommt mit Schritt 20, siehe `auth_repository.dart`.
+///    echtes Abmelden gibt es seit P40 im Profil.
 ///
 /// Niemand hat das Verhalten je erlebt: die Quelle setzt `stayIn`
 /// (`screen-auth.jsx:431`) und liest es nirgends wieder, und hier wurde
@@ -113,7 +119,14 @@ import 'package:go_router/go_router.dart';
 /// [LoginNotifier] (`ref.mounted`) und in den `mounted`-Prüfungen unten.
 class LoginPage extends ConsumerStatefulWidget {
   /// Erzeugt die Anmeldung.
-  const LoginPage({super.key});
+  const LoginPage({super.key, this.returnToOrigin = false});
+
+  /// Ob es nach Erfolg dorthin zurückgeht, woher der Nutzer kam, statt auf
+  /// die Karte (P40, `authReturnRoute` in `app.jsx:983` und `:1001`).
+  ///
+  /// Vorgabe `false`: vom Startbildschirm geht es auf die Karte, wie in der
+  /// Quelle, wenn `authReturnRoute` leer ist.
+  final bool returnToOrigin;
 
   /// `paddingTop: 52` des Scroll-Containers.
   static const double topInset = 52;
@@ -200,6 +213,10 @@ class _LoginPageState extends ConsumerState<LoginPage> {
     if (!mounted) {
       return;
     }
+    if (widget.returnToOrigin && context.canPop()) {
+      await returnToOrigin(context);
+      return;
+    }
     // Navigation gehört in die Seite, nicht in den Notifier (Regel 12). `go`
     // und nicht `pop`: nach der Anmeldung soll der Startbildschirm nicht mehr
     // im Stapel liegen.
@@ -232,7 +249,10 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: <Widget>[
                         const SizedBox(height: LoginPage.topInset),
-                        AuthHeader(onBack: _close),
+                        AuthHeader(
+                          onBack: _close,
+                          backLabel: strings.text('auth.back'),
+                        ),
                         _hero(strings, colors),
                         _form(strings, submission),
                       ],
@@ -301,7 +321,12 @@ class _LoginPageState extends ConsumerState<LoginPage> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
           if (submission.error case final Object error)
-            AuthErrorBox(message: strings.text(authFailureTextKey(error))),
+            AuthErrorBox(
+              message: strings.text(
+                authFailureTextKey(error),
+                params: authFailureTextParams(error),
+              ),
+            ),
           AuthField(
             label: strings.text('onboarding.email'),
             placeholder: strings.text('onboarding.emailPlaceholder'),
@@ -423,5 +448,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
   ///
   /// Anders als `push` liefert `pushReplacement` in der erzeugten Route kein
   /// `Future`, es gibt hier also nichts loszulassen.
-  void _openSignup() => const SignupRoute().pushReplacement(context);
+  void _openSignup() => SignupRoute(
+    returnToOrigin: widget.returnToOrigin,
+  ).pushReplacement(context);
 }

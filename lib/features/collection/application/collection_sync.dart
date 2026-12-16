@@ -7,6 +7,28 @@ import 'package:fact_app/features/facts/domain/collected_facts_store.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_id.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+/// Was der Server je Konto bestätigt hat, seit die App läuft (P40).
+///
+/// Das Abmelden löscht am Gerät nur, was hier steht
+/// (`lib/app/account/account_data_wipe.dart`). Bewusst nur im Arbeitsspeicher:
+/// ohne Abgleich in dieser Sitzung ist nichts bestätigt, und dann bleibt
+/// lieber eine Kennung zu viel liegen, als dass ein Fund verloren geht.
+final confirmedCollectionProvider =
+    NotifierProvider<ConfirmedCollectionNotifier, Map<String, Set<int>>>(
+      ConfirmedCollectionNotifier.new,
+    );
+
+/// Besitzer von [confirmedCollectionProvider].
+class ConfirmedCollectionNotifier extends Notifier<Map<String, Set<int>>> {
+  @override
+  Map<String, Set<int>> build() => const <String, Set<int>>{};
+
+  /// Merkt [factIds] als den bestätigten Stand von [account].
+  void confirm(String account, Set<int> factIds) {
+    state = <String, Set<int>>{...state, account: Set<int>.of(factIds)};
+  }
+}
+
 /// Gleicht die Sammlung auf dem Gerät mit dem Server ab (P09b).
 ///
 /// Läuft, sobald ein Konto angemeldet ist, und erneut bei jedem
@@ -73,6 +95,10 @@ final collectionSyncProvider = FutureProvider<void>((ref) async {
   await ref.read(collectedFactsProvider.notifier).replaceAll(<FactId>[
     for (final int id in <int>[...server, ...recorded, ...pending]) FactId(id),
   ]);
+  ref.read(confirmedCollectionProvider.notifier).confirm(account, <int>{
+    ...known,
+    ...recorded,
+  });
   final Set<int> settled = <int>{...known, ...recorded, ...dropped};
   await guestStore.replaceCollectedFacts(<FactId>[
     for (final int id in guest)

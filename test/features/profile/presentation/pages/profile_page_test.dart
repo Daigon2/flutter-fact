@@ -1,0 +1,450 @@
+import 'package:fact_app/app/app.dart';
+import 'package:fact_app/app/localization/app_language.dart';
+import 'package:fact_app/app/localization/language_preference_store.dart';
+import 'package:fact_app/app/localization/localization_providers.dart';
+import 'package:fact_app/app/onboarding/onboarding_providers.dart';
+import 'package:fact_app/app/onboarding/tour_overlay.dart';
+import 'package:fact_app/app/onboarding/tour_store.dart';
+import 'package:fact_app/app/routing/app_routes.dart';
+import 'package:fact_app/app/shell/floating_tab_bar.dart';
+import 'package:fact_app/core/widgets/primary_button.dart';
+import 'package:fact_app/features/discovery/presentation/notifiers/map_settle_providers.dart';
+import 'package:fact_app/features/discovery/presentation/pages/map_page.dart';
+import 'package:fact_app/features/facts/application/fact_providers.dart';
+import 'package:fact_app/features/facts/domain/entities/fact.dart';
+import 'package:fact_app/features/identity/domain/entities/auth_session.dart';
+import 'package:fact_app/features/identity/domain/first_launch_store.dart';
+import 'package:fact_app/features/identity/presentation/notifiers/auth_providers.dart';
+import 'package:fact_app/features/identity/presentation/notifiers/first_launch_providers.dart';
+import 'package:fact_app/features/identity/presentation/pages/login_page.dart';
+import 'package:fact_app/features/identity/presentation/pages/new_password_page.dart';
+import 'package:fact_app/features/identity/presentation/pages/signup_page.dart';
+import 'package:fact_app/features/identity/presentation/pages/splash_page.dart';
+import 'package:fact_app/features/identity/presentation/widgets/auth_checkbox.dart';
+import 'package:fact_app/features/identity/presentation/widgets/auth_field.dart';
+import 'package:fact_app/features/profile/presentation/pages/profile_page.dart';
+import 'package:fact_app/features/settings/application/text_size_providers.dart';
+import 'package:fact_app/features/settings/domain/text_size.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import '../../../../support/app_fonts.dart';
+import '../../../identity/fake_auth_repository.dart';
+
+/// Profil, Rückweg aus der Anmeldung, Schriftgröße und „Neues Passwort“
+/// (P40), durch die ganze App: Weiche, Routen und Adapter sind echt.
+void main() {
+  setUpAll(loadAppFonts);
+
+  late FakeAuthRepository auth;
+  late InMemoryFirstLaunchStore firstLaunch;
+  late InMemoryTextSizeStore textSize;
+
+  const AuthSession signedIn = AuthSession.signedIn(userId: 'user-1');
+
+  Future<void> pumpApp(
+    WidgetTester tester, {
+    AuthSession session = const AuthSession.signedOut(),
+    TextSize size = TextSize.normal,
+    AppLanguage language = AppLanguage.de,
+    Size screen = const Size(390, 844),
+  }) async {
+    auth = FakeAuthRepository(initial: session);
+    addTearDown(auth.close);
+    firstLaunch = InMemoryFirstLaunchStore(hasLaunched: true);
+    textSize = InMemoryTextSizeStore(size: size);
+    tester.view
+      ..physicalSize = screen * 3
+      ..devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    tester.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(disableAnimations: true);
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          languagePreferenceStoreProvider.overrideWithValue(
+            InMemoryLanguagePreferenceStore(language),
+          ),
+          firstLaunchStoreProvider.overrideWithValue(firstLaunch),
+          tourStoreProvider.overrideWithValue(
+            InMemoryTourStore(hasSeenTour: true),
+          ),
+          mapSettledProvider.overrideWith(_Settled.new),
+          textSizeStoreProvider.overrideWithValue(textSize),
+          authRepositoryProvider.overrideWithValue(auth),
+          allFactsProvider.overrideWith((ref) async => const <Fact>[]),
+        ],
+        child: const FactApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> openProfile(WidgetTester tester) async {
+    const ProfileRoute().go(tester.element(find.byType(FloatingTabBar)));
+    await tester.pumpAndSettle();
+    expect(find.byType(ProfilePage), findsOneWidget);
+  }
+
+  Future<void> tapText(WidgetTester tester, String text) async {
+    await tester.ensureVisible(find.text(text).first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(text).first);
+    await tester.pumpAndSettle();
+  }
+
+  group('Bereiche', () {
+    testWidgets('Rechtliches ist zu und klappt auf und wieder zu', (
+      WidgetTester tester,
+    ) async {
+      await pumpApp(tester);
+      await openProfile(tester);
+      expect(find.text(ProfilePage.privacyAddress), findsNothing);
+
+      await tapText(tester, 'Rechtliches & Konto');
+      expect(find.text('Datenschutz'), findsOneWidget);
+      expect(find.text(ProfilePage.privacyAddress), findsOneWidget);
+      // Das Impressum ist wie in der PWA verborgen, bis es fertig ist.
+      expect(find.text('Impressum'), findsNothing);
+
+      await tapText(tester, 'Rechtliches & Konto');
+      expect(find.text(ProfilePage.privacyAddress), findsNothing);
+    });
+
+    testWidgets('der Kopf sagt einem Screenreader, ob er offen ist', (
+      WidgetTester tester,
+    ) async {
+      await pumpApp(tester);
+      await openProfile(tester);
+      final Finder header = find.bySemanticsLabel('Rechtliches & Konto');
+
+      expect(
+        tester.getSemantics(header),
+        isSemantics(isButton: true, hasExpandedState: true, isExpanded: false),
+      );
+      await tapText(tester, 'Rechtliches & Konto');
+      expect(
+        tester.getSemantics(header),
+        isSemantics(isButton: true, hasExpandedState: true, isExpanded: true),
+      );
+    });
+
+    testWidgets('die Sprache wechselt sofort, auf Englisch steht nichts '
+        'Deutsches', (WidgetTester tester) async {
+      await pumpApp(tester);
+      await openProfile(tester);
+
+      await tapText(tester, 'EN');
+
+      expect(find.text('Settings'), findsOneWidget);
+      expect(find.text('Einstellungen'), findsNothing);
+      expect(find.text('Schriftgröße'), findsNothing);
+    });
+  });
+
+  group('Abmelden', () {
+    testWidgets('fragt nach, und Abbrechen ändert nichts', (
+      WidgetTester tester,
+    ) async {
+      await pumpApp(tester, session: signedIn);
+      await openProfile(tester);
+
+      await tapText(tester, 'Abmelden');
+      expect(find.text('Wirklich abmelden?'), findsOneWidget);
+      await tapText(tester, 'Abbrechen');
+
+      expect(auth.signOutCount, 0);
+      expect(find.byType(ProfilePage), findsOneWidget);
+    });
+
+    testWidgets('bestätigt führt es auf den Startbildschirm', (
+      WidgetTester tester,
+    ) async {
+      await pumpApp(tester, session: signedIn);
+      await openProfile(tester);
+
+      await tapText(tester, 'Abmelden');
+      await tester.tap(find.widgetWithText(PrimaryButton, 'Abmelden'));
+      // Der letzte Abgleich wartet höchstens vier Sekunden auf den Server, den
+      // es hier nicht gibt.
+      await tester.pump(const Duration(seconds: 5));
+      await tester.pumpAndSettle();
+
+      expect(auth.signOutCount, 1);
+      expect(firstLaunch.hasLaunched(), isFalse);
+      expect(find.byType(SplashPage), findsOneWidget);
+    });
+
+    testWidgets('ein Gast sieht keinen Abmelde-Knopf', (
+      WidgetTester tester,
+    ) async {
+      await pumpApp(tester);
+      await openProfile(tester);
+
+      expect(find.text('Abmelden'), findsNothing);
+      expect(find.text('Anmelden / Konto erstellen →'), findsOneWidget);
+    });
+  });
+
+  group('Zurück an den Ausgangsort', () {
+    testWidgets('nach der Anmeldung aus dem Profil', (
+      WidgetTester tester,
+    ) async {
+      await pumpApp(tester);
+      await openProfile(tester);
+      await tapText(tester, 'Anmelden / Konto erstellen →');
+      expect(find.byType(LoginPage), findsOneWidget);
+
+      await tester.enterText(find.byType(TextField).at(0), 'jan@example.de');
+      await tester.enterText(find.byType(TextField).at(1), 'geheim');
+      await tapText(tester, 'Anmelden →');
+
+      expect(find.byType(LoginPage), findsNothing);
+      expect(find.byType(ProfilePage), findsOneWidget);
+      expect(find.text('Abmelden'), findsOneWidget);
+    });
+
+    testWidgets('nach der Registrierung aus dem Profil', (
+      WidgetTester tester,
+    ) async {
+      await pumpApp(tester);
+      await openProfile(tester);
+      await tapText(tester, 'Anmelden / Konto erstellen →');
+      await tapText(tester, 'Konto erstellen');
+
+      await tester.enterText(find.byType(TextField).at(0), 'jan_01');
+      // Entprellung der Namensprüfung.
+      await tester.pump(const Duration(seconds: 1));
+      await tester.enterText(find.byType(AuthField).at(0), 'jan@example.de');
+      await tester.enterText(find.byType(AuthField).at(1), 'geheim1');
+      await tester.ensureVisible(find.byType(AuthCheckbox));
+      await tester.tap(find.byType(AuthCheckbox));
+      await tester.pumpAndSettle();
+      await tapText(tester, 'Jetzt registrieren →');
+
+      expect(auth.signUpCount, 1);
+      expect(find.byType(SignupPage), findsNothing);
+      expect(find.byType(ProfilePage), findsOneWidget);
+    });
+
+    testWidgets('mit dem Pfeil, auch aus der Registrierung', (
+      WidgetTester tester,
+    ) async {
+      await pumpApp(tester);
+      await openProfile(tester);
+      await tapText(tester, 'Anmelden / Konto erstellen →');
+      await tapText(tester, 'Konto erstellen');
+      expect(
+        tester.widget<SignupPage>(find.byType(SignupPage)).returnToOrigin,
+        isTrue,
+      );
+
+      await tester.tap(find.bySemanticsLabel('Zurück'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(ProfilePage), findsOneWidget);
+    });
+  });
+
+  testWidgets('„Einführung noch einmal zeigen“ startet das Tutorial auf der '
+      'Karte, einmal', (WidgetTester tester) async {
+    // Bestandsnutzer: Tutorial gesehen, kein Neuling.
+    await pumpApp(tester, session: signedIn);
+    expect(find.byType(TourOverlay), findsNothing);
+    await openProfile(tester);
+
+    await tester.tap(find.text('Einführung noch einmal zeigen'));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+
+    expect(find.byType(MapPage), findsOneWidget);
+    expect(find.byType(TourOverlay), findsOneWidget);
+
+    tester.widget<TourOverlay>(find.byType(TourOverlay)).onFinished();
+    await tester.pumpAndSettle();
+    expect(find.byType(TourOverlay), findsNothing);
+  });
+
+  group('Schriftgröße', () {
+    double scaled(WidgetTester tester) => MediaQuery.textScalerOf(
+      tester.element(find.byType(ProfilePage)),
+    ).scale(20);
+
+    testWidgets('„Groß“ vergrößert sofort um 15 Prozent und wird gemerkt', (
+      WidgetTester tester,
+    ) async {
+      await pumpApp(tester);
+      await openProfile(tester);
+      expect(scaled(tester), 20);
+
+      await tapText(tester, 'Groß');
+
+      expect(scaled(tester), moreOrLessEquals(23));
+      expect(textSize.read(), TextSize.large);
+
+      await tapText(tester, 'Normal');
+      expect(scaled(tester), 20);
+    });
+
+    testWidgets('kommt zur Einstellung des Systems dazu', (
+      WidgetTester tester,
+    ) async {
+      tester.platformDispatcher.textScaleFactorTestValue = 1.5;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await pumpApp(tester, size: TextSize.large);
+      await openProfile(tester);
+
+      expect(scaled(tester), moreOrLessEquals(20 * 1.5 * 1.15));
+    });
+
+    for (final AppLanguage language in AppLanguage.values) {
+      testWidgets('bei 320 px und „Groß“ läuft nichts über '
+          '(${language.code})', (WidgetTester tester) async {
+        // Ein Überlauf ist im Test eine Ausnahme und lässt ihn scheitern.
+        await pumpApp(
+          tester,
+          session: signedIn,
+          size: TextSize.large,
+          language: language,
+          screen: const Size(320, 568),
+        );
+        // Karte, Reisebuch und Spielen samt Tab-Leiste.
+        for (final String path in <String>[
+          const CollectionRoute().location,
+          const ChallengesRoute().location,
+        ]) {
+          await tester.tap(
+            find.descendant(
+              of: find.byType(FloatingTabBar),
+              matching: find.text(
+                path == const CollectionRoute().location
+                    ? (language == AppLanguage.de ? 'Reisebuch' : 'Travel Book')
+                    : (language == AppLanguage.de ? 'Spielen' : 'Play'),
+              ),
+            ),
+          );
+          await tester.pumpAndSettle();
+        }
+        await openProfile(tester);
+        await tapText(
+          tester,
+          language == AppLanguage.de
+              ? 'Rechtliches & Konto'
+              : 'Legal & account',
+        );
+        await tapText(
+          tester,
+          language == AppLanguage.de ? 'Abmelden' : 'Sign out',
+        );
+        expect(find.byType(Dialog), findsOneWidget);
+        await tapText(
+          tester,
+          language == AppLanguage.de ? 'Abbrechen' : 'Cancel',
+        );
+
+        auth.emitPasswordRecovery();
+        await tester.pumpAndSettle();
+        expect(find.byType(NewPasswordPage), findsOneWidget);
+      });
+
+      testWidgets('Anmeldung und Registrierung ebenso (${language.code})', (
+        WidgetTester tester,
+      ) async {
+        await pumpApp(
+          tester,
+          size: TextSize.large,
+          language: language,
+          screen: const Size(320, 568),
+        );
+        final BuildContext context = tester.element(
+          find.byType(FloatingTabBar),
+        );
+        const LoginRoute().go(context);
+        await tester.pumpAndSettle();
+        expect(find.byType(LoginPage), findsOneWidget);
+        const SignupRoute().go(tester.element(find.byType(LoginPage)));
+        await tester.pumpAndSettle();
+        expect(find.byType(SignupPage), findsOneWidget);
+      });
+    }
+  });
+
+  group('Neues Passwort', () {
+    Future<void> openRecovery(WidgetTester tester) async {
+      await pumpApp(tester, session: signedIn);
+      auth.emitPasswordRecovery();
+      await tester.pumpAndSettle();
+      expect(find.byType(NewPasswordPage), findsOneWidget);
+    }
+
+    Future<void> fill(
+      WidgetTester tester,
+      String password,
+      String repeat,
+    ) async {
+      await tester.enterText(find.byType(AuthField).at(0), password);
+      await tester.enterText(find.byType(AuthField).at(1), repeat);
+      await tester.pump();
+    }
+
+    testWidgets('das Ereignis öffnet den Bildschirm, und kein Weg führt '
+        'daran vorbei', (WidgetTester tester) async {
+      await openRecovery(tester);
+
+      const ProfileRoute().go(tester.element(find.byType(NewPasswordPage)));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(NewPasswordPage), findsOneWidget);
+    });
+
+    testWidgets('speichern führt auf die Karte', (WidgetTester tester) async {
+      await openRecovery(tester);
+      await fill(tester, 'neues1', 'neues1');
+
+      await tapText(tester, 'Passwort speichern');
+
+      expect(auth.updatedPasswords, <String>['neues1']);
+      expect(find.byType(MapPage), findsOneWidget);
+      expect(find.byType(NewPasswordPage), findsNothing);
+    });
+
+    testWidgets('„Später“ führt auf die Karte, ohne etwas zu ändern', (
+      WidgetTester tester,
+    ) async {
+      await openRecovery(tester);
+
+      await tapText(tester, 'Später');
+
+      expect(auth.updatedPasswords, isEmpty);
+      expect(find.byType(MapPage), findsOneWidget);
+    });
+
+    testWidgets('nennt die Mindestlänge und den Unterschied', (
+      WidgetTester tester,
+    ) async {
+      await openRecovery(tester);
+      await fill(tester, 'kurz', 'kurz');
+      await tapText(tester, 'Passwort speichern');
+      expect(
+        find.text('Das Passwort braucht mindestens 6 Zeichen.'),
+        findsOneWidget,
+      );
+
+      await fill(tester, 'neues1', 'neues2');
+      await tapText(tester, 'Passwort speichern');
+      expect(
+        find.text('Die beiden Passwörter stimmen nicht überein.'),
+        findsOneWidget,
+      );
+      expect(auth.updatedPasswords, isEmpty);
+    });
+  });
+}
+
+/// Die Karte steht schon, damit das Tutorial ohne Kameraflug beginnen darf.
+class _Settled extends MapSettledNotifier {
+  @override
+  bool build() => true;
+}

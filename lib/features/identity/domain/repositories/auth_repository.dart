@@ -29,16 +29,18 @@ import 'package:fact_app/features/identity/domain/failures/auth_failure.dart';
 /// zugestellt; der letzte bekannte Stand bleibt gültig, bis das Backend etwas
 /// anderes sagt.
 ///
+/// ## Abmelden und neues Passwort (P40)
+///
+/// [signOut] kam mit dem Profil. [passwordRecoveries] und [updatePassword]
+/// tragen den Bildschirm „Neues Passwort“.
+///
 /// ## Was hier absichtlich fehlt
 ///
-/// **Abmelden.** Gehört zu Schritt 20 und kommt mit dem Profil. Eine Methode
-/// hier zu deklarieren, die niemand aufruft, wäre ein Vertrag ohne
-/// Implementierungsdruck.
-///
-/// **Passwort zurücksetzen.** Siehe die Begründung in
-/// `presentation/pages/login_page.dart`: das Ziel des Rücksetz-Links wäre eine
-/// neue öffentliche Vertragsfläche (Deep Link), und der PKCE-Ablauf von
-/// `supabase_flutter` macht einen im Browser geöffneten Link unbrauchbar.
+/// **Die Rücksetz-Mail anfordern.** Siehe die Begründung in
+/// `presentation/pages/login_page.dart`: das Ziel des Rücksetz-Links ist ein
+/// Deep Link, und den gibt es noch nicht (Frage D5 in
+/// `docs/rebuild/fragen.md`). Eine Mail, deren Link die App nicht öffnet,
+/// wäre schlechter als keine.
 abstract interface class AuthRepository {
   /// Der aktuelle Anmeldezustand, sofort und ohne Netz.
   AuthSession currentSession();
@@ -126,6 +128,27 @@ abstract interface class AuthRepository {
   /// Wirft [AuthFailure], etwa `23505`, wenn der Name inzwischen vergeben ist.
   /// Der Aufrufer darf das nicht als gescheiterte Anmeldung werten.
   Future<void> claimPendingUsername();
+
+  /// Ein Ereignis, sobald der Nutzer die App über den Link aus der
+  /// Rücksetz-Mail geöffnet hat (`PASSWORD_RECOVERY`, `app.jsx:569-573`).
+  ///
+  /// Der Nutzer ist in diesem Moment angemeldet, muss aber noch ein neues
+  /// Passwort wählen. Wirft nicht.
+  Stream<void> passwordRecoveries();
+
+  /// Setzt das Passwort des angemeldeten Kontos, `screen-auth.jsx:927`.
+  ///
+  /// Wirft [AuthFailure], etwa [AuthPasswordRejected] bei einem zu schwachen
+  /// oder unveränderten Passwort.
+  Future<void> updatePassword(String password);
+
+  /// Meldet ab, `app.jsx:1010-1015`.
+  ///
+  /// **Wirft nie.** Die Sitzung am Gerät ist weg, bevor der Server gefragt
+  /// wird; scheitert nur der Widerruf auf dem Server, ist der Nutzer am Gerät
+  /// trotzdem abgemeldet. Das Löschen der kontobezogenen Daten am Gerät hängt
+  /// am Sitzungswechsel, nicht an diesem Aufruf (`lib/app/account/`).
+  Future<void> signOut();
 }
 
 /// Der Standard, solange niemand eine echte Anmeldung eingesetzt hat:
@@ -221,6 +244,18 @@ final class _UnavailableAuthRepository implements AuthRepository {
   Future<void> claimPendingUsername() async {
     throw _notConfigured;
   }
+
+  @override
+  Stream<void> passwordRecoveries() => const Stream<void>.empty();
+
+  @override
+  Future<void> updatePassword(String password) async {
+    throw _notConfigured;
+  }
+
+  /// Niemand ist angemeldet, es gibt nichts abzumelden.
+  @override
+  Future<void> signOut() async {}
 
   static const AuthBackendUnavailable _notConfigured = AuthBackendUnavailable(
     code: 'auth_repository_not_configured',

@@ -80,9 +80,35 @@ final class AuthRequestRejected extends AuthFailure {
   String get kind => 'requestRejected';
 }
 
+/// Zu viele Versuche in kurzer Zeit, P40.
+///
+/// Eigener Fall, weil der Nutzer daraus etwas anderes macht als aus „hat nicht
+/// geklappt“: warten statt sofort wiederholen. Die PWA zeigt dafür
+/// `auth.error.rateLimit` (`screen-auth.jsx:171`).
+final class AuthRateLimited extends AuthFailure {
+  /// Siehe [AuthFailure].
+  const AuthRateLimited({super.code, super.stackTrace});
+
+  @override
+  String get kind => 'rateLimited';
+}
+
+/// Der Server hält die E-Mail-Adresse für ungültig, P40.
+///
+/// Der Client prüft das Format weiterhin **nicht** selbst; dieser Fall kommt
+/// nur aus der Antwort des Servers (`screen-auth.jsx:178`).
+final class AuthInvalidEmail extends AuthFailure {
+  /// Siehe [AuthFailure].
+  const AuthInvalidEmail({super.code, super.stackTrace});
+
+  @override
+  String get kind => 'invalidEmail';
+}
+
 /// Es kam gar keine brauchbare Antwort.
 ///
-/// Kein Netz, Zeitüberschreitung, Serverfehler, und der Fall "es gibt hier
+/// Kein Netz, Zeitüberschreitung (Code `timeout`, seit P40 nach 15 bzw. 8
+/// Sekunden wie `authWithTimeout` der PWA), Serverfehler, und der Fall "es gibt hier
 /// überhaupt keine Anmeldung", siehe `unavailableAuthRepository` in
 /// `domain/repositories/auth_repository.dart`.
 ///

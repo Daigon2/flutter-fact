@@ -80,6 +80,28 @@ class TourNewcomerNotifier extends Notifier<bool> {
   }
 }
 
+/// Ob das Tutorial aus dem Profil noch einmal gewünscht ist, P40.
+///
+/// `onReplayTutorial` der Quelle (`app.jsx:1297-1303`) setzt die Merkung
+/// `fact_tour_shown` zurück und schaltet die Tour an. Hier genügt ein Merker
+/// für diese Sitzung: die Merkung zurückzusetzen hieße, dass ein Beenden der
+/// App mitten im Wiederholen den Neulingszustand halb wiederherstellt.
+final tourReplayProvider = NotifierProvider<TourReplayNotifier, bool>(
+  TourReplayNotifier.new,
+);
+
+/// Besitzer des Wiederholungswunsches.
+class TourReplayNotifier extends Notifier<bool> {
+  @override
+  bool build() => false;
+
+  /// Der Nutzer will das Tutorial noch einmal sehen.
+  void request() => state = true;
+
+  /// Das Tutorial ist durchlaufen oder übersprungen.
+  void finish() => state = false;
+}
+
 /// Ob das Tutorial **jetzt** erscheinen soll.
 ///
 /// Alle vier Bedingungen aus `docs/rebuild/p33-tutorial.md`, Abschnitt
@@ -99,7 +121,13 @@ final tourDueProvider = Provider<bool>((ref) {
 /// P36: die Standort-Erklärkarte wartet darauf (`mapTourDone`,
 /// `screen-map.jsx:5856`). Ohne Karte-steht, weil die Karte ohne Ortung erst
 /// nach 8 s steht und die Erklärkarte sonst kurz vor dem Tutorial aufginge.
+///
+/// Ein gewünschtes Wiederholen aus dem Profil ([tourReplayProvider]) geht
+/// vor: es gilt auch für Bestandsnutzer mit Sammlung.
 final tourPendingProvider = Provider<bool>((ref) {
+  if (ref.watch(tourReplayProvider)) {
+    return true;
+  }
   if (ref.watch(tourShownProvider)) {
     return false;
   }

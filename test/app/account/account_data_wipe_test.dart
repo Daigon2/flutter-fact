@@ -1,0 +1,345 @@
+import 'dart:async';
+
+import 'package:fact_app/app/account/account_data_wipe.dart';
+import 'package:fact_app/app/account/account_sign_out.dart';
+import 'package:fact_app/app/onboarding/key_value_tour_store.dart';
+import 'package:fact_app/core/preferences/key_value_store.dart';
+import 'package:fact_app/features/challenges/application/active_hunt_providers.dart';
+import 'package:fact_app/features/challenges/application/hunt_plan.dart';
+import 'package:fact_app/features/challenges/data/key_value_active_hunt_store.dart';
+import 'package:fact_app/features/challenges/domain/entities/active_hunt.dart';
+import 'package:fact_app/features/challenges/domain/value_objects/hunt_duration.dart';
+import 'package:fact_app/features/collection/application/collect_fact_service.dart';
+import 'package:fact_app/features/collection/application/collection_sync.dart';
+import 'package:fact_app/features/collection/domain/entities/collect_attempt.dart';
+import 'package:fact_app/features/collection/domain/entities/collect_outcome.dart';
+import 'package:fact_app/features/collection/domain/failures/collect_failure.dart';
+import 'package:fact_app/features/collection/domain/repositories/collection_repository.dart';
+import 'package:fact_app/features/discovery/data/key_value_location_prime_store.dart';
+import 'package:fact_app/features/discovery/data/key_value_map_orientation_store.dart';
+import 'package:fact_app/features/facts/application/collected_facts_providers.dart';
+import 'package:fact_app/features/facts/data/key_value_collected_facts_store.dart';
+import 'package:fact_app/features/facts/domain/entities/fact.dart';
+import 'package:fact_app/features/facts/domain/entities/fact_puzzle.dart';
+import 'package:fact_app/features/facts/domain/value_objects/fact_coordinates.dart';
+import 'package:fact_app/features/facts/domain/value_objects/fact_id.dart';
+import 'package:fact_app/features/facts/domain/value_objects/fact_text.dart';
+import 'package:fact_app/features/identity/data/key_value_first_launch_store.dart';
+import 'package:fact_app/features/identity/domain/entities/auth_session.dart';
+import 'package:fact_app/features/identity/presentation/notifiers/auth_providers.dart';
+import 'package:fact_app/features/identity/presentation/notifiers/first_launch_providers.dart';
+import 'package:fact_app/features/settings/data/key_value_audio_mode_store.dart';
+import 'package:fact_app/features/settings/data/key_value_language_preference_store.dart';
+import 'package:fact_app/features/settings/data/key_value_text_size_store.dart';
+import 'package:fact_app/kernel/puzzle_difficulty.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import '../../features/identity/fake_auth_repository.dart';
+
+/// Abmelden löscht kontobezogene Daten am Gerät (P40), gegen denselben
+/// Gerätespeicher wie im Betrieb.
+///
+/// Die Einteilung Konto oder Gerät steht mit Fundstelle in
+/// `docs/rebuild/p40-anmeldung-profil.md`. Ein Schlüssel, der hier fehlt, ist
+/// einer, über den noch niemand entschieden hat.
+void main() {
+  late InMemoryKeyValueStore device;
+  late FakeAuthRepository auth;
+  late _Server server;
+  late ProviderContainer container;
+
+  final String accountCollection = KeyValueCollectedFactsStore.storageKeyFor(
+    'user-1',
+  );
+  final String otherCollection = KeyValueCollectedFactsStore.storageKeyFor(
+    'user-2',
+  );
+
+  /// Was dem Gerät gehört und das Abmelden überlebt.
+  final Map<String, Object> deviceValues = <String, Object>{
+    KeyValueCollectedFactsStore.storageKey: '[9]',
+    KeyValueTourStore.storageKey: true,
+    KeyValueTourStore.deviceSeenKey: true,
+    KeyValueTourStore.firstLaunchAtKey: '1760000000000',
+    KeyValueAudioModeStore.storageKey: true,
+    KeyValueMapOrientationStore.storageKey: 'heading',
+    KeyValueLocationPrimeStore.storageKey: 'granted',
+    KeyValueLanguagePreferenceStore.storageKey: 'en',
+    KeyValueTextSizeStore.storageKey: 'large',
+  };
+
+  Object? stored(String key) => device.readString(key) ?? device.readBool(key);
+
+  setUp(() {
+    device = InMemoryKeyValueStore(<String, Object>{
+      ...deviceValues,
+      KeyValueFirstLaunchStore.storageKey: true,
+      KeyValueActiveHuntStore.storageKey: '{}',
+      accountCollection: '[1,2]',
+      otherCollection: '[3]',
+    });
+    auth = FakeAuthRepository(
+      initial: const AuthSession.signedIn(userId: 'user-1'),
+    );
+    server = _Server(<int>[1, 2]);
+    container = ProviderContainer(
+      overrides: [
+        authRepositoryProvider.overrideWithValue(auth),
+        firstLaunchStoreProvider.overrideWithValue(
+          KeyValueFirstLaunchStore(device),
+        ),
+        activeHuntStoreProvider.overrideWithValue(
+          KeyValueActiveHuntStore(device),
+        ),
+        collectedFactsAccountProvider.overrideWith(
+          (ref) => ref.watch(authSessionProvider).userId,
+        ),
+        collectedFactsStoreForAccountProvider.overrideWith(
+          (ref, String? account) =>
+              KeyValueCollectedFactsStore(device, account: account),
+        ),
+        collectionRepositoryProvider.overrideWithValue(server),
+        accountDataWipeProvider.overrideWithValue(
+          (String userId, {required Set<int> confirmed}) =>
+              wipeAccountData(device, userId, confirmed: confirmed),
+        ),
+      ],
+    );
+    addTearDown(container.dispose);
+    addTearDown(auth.close);
+    container.listen<void>(accountDataWipeGuardProvider, (_, _) {});
+  });
+
+  test('der Knopf löscht Sammlung, Jagd und Erstlauf, sonst nichts', () async {
+    await container.read(accountSignOutProvider.notifier).signOut();
+    await pumpEventQueue();
+
+    expect(auth.signOutCount, 1);
+    expect(stored(accountCollection), isNull);
+    expect(stored(KeyValueActiveHuntStore.storageKey), isNull);
+    expect(stored(KeyValueFirstLaunchStore.storageKey), isNull);
+    // Das Gerät und das andere Konto bleiben unberührt. Die Gast-Liste hat der
+    // Abgleich vor dem Abmelden ins Konto übernommen, wie bei jedem Abgleich.
+    for (final MapEntry<String, Object> entry in deviceValues.entries) {
+      if (entry.key == KeyValueCollectedFactsStore.storageKey) {
+        continue;
+      }
+      expect(stored(entry.key), entry.value, reason: entry.key);
+    }
+    expect(stored(otherCollection), '[3]');
+  });
+
+  test('beendet der Server die Sitzung, wird ebenso gelöscht, aber der '
+      'Startbildschirm kommt nicht zurück', () async {
+    await device.remove(KeyValueCollectedFactsStore.storageKey);
+    await container.read(collectionSyncProvider.future);
+    auth.emit(const AuthSession.signedOut());
+    await pumpEventQueue();
+
+    expect(stored(accountCollection), isNull);
+    expect(stored(KeyValueActiveHuntStore.storageKey), isNull);
+    expect(stored(KeyValueFirstLaunchStore.storageKey), isTrue);
+    for (final MapEntry<String, Object> entry in deviceValues.entries) {
+      if (entry.key == KeyValueCollectedFactsStore.storageKey) {
+        continue;
+      }
+      expect(stored(entry.key), entry.value, reason: entry.key);
+    }
+  });
+
+  test('ein direkter Kontowechsel löscht nur das verlassene Konto', () async {
+    await container.read(collectionSyncProvider.future);
+    auth.emit(const AuthSession.signedIn(userId: 'user-2'));
+    await pumpEventQueue();
+
+    expect(stored(accountCollection), isNull);
+    expect(stored(otherCollection), '[3]');
+  });
+
+  test('eine Token-Erneuerung löscht nichts', () async {
+    auth.emit(const AuthSession.signedIn(userId: 'user-1'));
+    await pumpEventQueue();
+
+    expect(stored(accountCollection), '[1,2]');
+    expect(stored(KeyValueActiveHuntStore.storageKey), '{}');
+  });
+
+  test('das Anmelden eines Gastes löscht nichts', () async {
+    auth.emit(const AuthSession.signedOut());
+    await pumpEventQueue();
+    await device.writeString(KeyValueActiveHuntStore.storageKey, '{}');
+
+    auth.emit(const AuthSession.signedIn(userId: 'user-2'));
+    await pumpEventQueue();
+
+    expect(stored(KeyValueActiveHuntStore.storageKey), '{}');
+  });
+
+  test('die gespeicherte Jagd verschwindet auch aus dem Zustand', () async {
+    final ActiveHunt hunt = ActiveHunt.tryFrom(
+      stationOrdinal: 3,
+      stationCount: 7,
+      stationTitle: 'Station 3',
+      stationLatitude: 48.1467,
+      stationLongitude: 11.5661,
+      unlockedHintIndices: const <int>[],
+      difficulty: null,
+      duration: HuntDuration.sixty,
+    )!;
+    await KeyValueActiveHuntStore(device).writeActiveHunt(hunt);
+    // Schon gelesen, also im Provider festgehalten.
+    container.listen(activeHuntProvider, (_, _) {});
+    expect(container.read(activeHuntProvider), hunt);
+
+    auth.emit(const AuthSession.signedOut());
+    await pumpEventQueue();
+
+    expect(container.read(activeHuntProvider), isNull);
+  });
+
+  test('eine laufende Jagd endet und schreibt sich nicht zurück', () async {
+    const FactPuzzle puzzle = FactPuzzle(
+      question: 'Wie viele Löwen bewachen das Tor?',
+      type: 'inschrift',
+      difficulty: PuzzleDifficulty.leicht,
+      confidence: 'curated',
+    );
+    await container
+        .read(huntRunProvider.notifier)
+        .start(
+          HuntPlan(
+            stops: <HuntStop>[
+              for (int i = 1; i <= 3; i++)
+                HuntStop(
+                  fact: Fact(
+                    id: FactId(i),
+                    content: FactText(title: 'Fakt $i'),
+                    coordinates: FactCoordinates(
+                      latitude: 48.0 + i,
+                      longitude: 11,
+                    ),
+                    puzzles: const <FactPuzzle>[puzzle],
+                  ),
+                  puzzle: puzzle,
+                ),
+            ],
+            difficulty: PuzzleDifficulty.leicht,
+            duration: HuntDuration.thirty,
+          ),
+        );
+    expect(container.read(huntRunProvider), isNotNull);
+
+    auth.emit(const AuthSession.signedOut());
+    await pumpEventQueue();
+
+    expect(container.read(huntRunProvider), isNull);
+    expect(stored(KeyValueActiveHuntStore.storageKey), isNull);
+  });
+
+  test('offline Gesammeltes geht vor dem Abmelden noch hoch', () async {
+    await device.writeString(accountCollection, '[1,2,5]');
+
+    await container.read(accountSignOutProvider.notifier).signOut();
+    await pumpEventQueue();
+
+    expect(server.recorded, contains(5));
+    expect(stored(accountCollection), isNull);
+  });
+
+  test('ohne Netz bleiben genau die Funde liegen, die der Server nicht '
+      'bestätigt hat', () async {
+    await container.read(collectionSyncProvider.future);
+    await container.read(collectedFactsProvider.notifier).replaceAll(
+      const <FactId>[FactId(1), FactId(2), FactId(5)],
+    );
+    server.offline = true;
+
+    await container.read(accountSignOutProvider.notifier).signOut();
+    await pumpEventQueue();
+
+    expect(auth.signOutCount, 1);
+    expect(stored(accountCollection), '[5]');
+  });
+
+  test('beendet der Server die Sitzung vor dem ersten Abgleich, geht kein '
+      'Fund verloren', () async {
+    auth.emit(const AuthSession.signedOut());
+    await pumpEventQueue();
+
+    expect(stored(accountCollection), '[1,2]');
+  });
+
+  test('ein liegen gebliebener Fund geht beim nächsten Anmelden hoch und ist '
+      'für andere Konten unsichtbar', () async {
+    server.offline = true;
+    await device.writeString(accountCollection, '[1,2,5]');
+    await container.read(accountSignOutProvider.notifier).signOut();
+    await pumpEventQueue();
+    server.offline = false;
+
+    auth.emit(const AuthSession.signedIn(userId: 'user-2'));
+    await pumpEventQueue();
+    expect(
+      container.read(collectedFactsProvider),
+      isNot(contains(const FactId(5))),
+    );
+
+    auth.emit(const AuthSession.signedIn(userId: 'user-1'));
+    await pumpEventQueue();
+    await container.read(collectionSyncProvider.future);
+    expect(server.recorded, contains(5));
+  });
+
+  testWidgets('antwortet der Server nicht, wartet das Abmelden höchstens vier '
+      'Sekunden', (WidgetTester tester) async {
+    server.silent = true;
+    unawaited(container.read(accountSignOutProvider.notifier).signOut());
+
+    await tester.pump(const Duration(seconds: 3));
+    expect(auth.signOutCount, 0);
+    expect(container.read(accountSignOutProvider), isTrue);
+
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump();
+    expect(auth.signOutCount, 1);
+  });
+}
+
+class _Server implements CollectionRepository {
+  _Server(this.collected);
+
+  final List<int> collected;
+  final List<int> recorded = <int>[];
+
+  /// Antwortet nie, wie ein Funkloch.
+  bool silent = false;
+
+  /// Lehnt jeden Aufruf ab, wie ohne Netz.
+  bool offline = false;
+
+  @override
+  Future<CollectOutcome> collect(CollectAttempt attempt) =>
+      throw UnimplementedError();
+
+  @override
+  Future<List<int>> collectedFactIds(String userId) {
+    if (offline) {
+      return Future<List<int>>.error(const CollectUnavailable());
+    }
+    return silent
+        ? Completer<List<int>>().future
+        : Future<List<int>>.value(collected);
+  }
+
+  @override
+  Future<void> recordOffline({
+    required int factId,
+    required String operationId,
+  }) async {
+    if (offline) {
+      throw const CollectUnavailable();
+    }
+    recorded.add(factId);
+  }
+}

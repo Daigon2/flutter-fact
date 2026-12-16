@@ -16,7 +16,7 @@ steht in den Dokumenten der Tabelle.
 
 ## Stand
 
-**Zuletzt aktualisiert:** 16.12.2026, nach P39.
+**Zuletzt aktualisiert:** 16.12.2026, nach P40.
 
 - **35 von 50 Schritten** stehen auf `[x]`: 1 bis 22, 25 bis 27, 31, 33 bis 37,
   39 und 45 bis 47. Davon sind **20, 22 und 31 nur lokal fertig.**
@@ -24,7 +24,8 @@ steht in den Dokumenten der Tabelle.
 - **E9: die PWA vom 25.10.2026 ist der Zielstand.** Ihre Oktober-Änderungen
   sind P26 bis P44; Kamera, Texte, Ballon-Tipp mit „Weg zeigen“, Hook,
   Ankunftsregeln, Spielfigur, Tab-Leiste, Tutorial, Startbild, GPS-Zustände,
-  Akte und Audio (P26 bis P39) sind nachgezogen.
+  Akte, Audio, Anmeldung und Profil (P26 bis P40) sind nachgezogen. Der Link
+  aus der Passwort-Mail wartet auf D5.
 - **Die Datenbank ist Dairens Schema** (ADR-011): zwölf Migrationen in
   `supabase/migrations/`, per md5 wortgleich mit dem Live-Projekt
   `ulnhwlynoecztcykbqtj`. Daten in `app` und `private`, `public` nur Views und
@@ -36,9 +37,10 @@ steht in den Dokumenten der Tabelle.
 ## Als Nächstes
 
 Die Reihenfolge steht in `docs/rebuild/queue.md` und wird nur dort gepflegt.
-Das oberste offene Paket ist dran. Stand 16.12.2026 nach P39: als Nächstes
-P40 (Anmeldung und Profil). Offene Fragen: J9 bis J16 an Janek (J13 muss vor
-der Veröffentlichung entschieden sein), D3 und D4 an Dairen, Wortlaut in
+Das oberste offene Paket ist dran. Stand 16.12.2026 nach P40: als Nächstes
+P12 und P11 (Städteliste, Stadt), weil P42 und P43 sie brauchen. Offene
+Fragen: J9 bis J16 an Janek (J13 muss vor der Veröffentlichung entschieden
+sein), D3 bis D6 an Dairen, Wortlaut in
 `docs/rebuild/fragen.md`. Am Gerät zu prüfen steht je Paket in der
 Warteschlange (Figur, Linie). Docker läuft;
 `npx supabase@2.116.0 db start` und `… test db` gehen lokal.
@@ -68,8 +70,8 @@ Kurzfassung, Einzelheiten in `docs/operations/dev-setup.md`:
 
 - **Ein Paket je Sitzung, ein Pull Request je Paket.** Zweig
   `claude/<paket-kurzname>` von `main`, testgetrieben, Gates mit echten
-  Exit-Codes, PR nach `main`, CI grün abwarten. **Janek merged** (E6); die
-  frühere Regel „Grün heißt hochladen" gilt nicht mehr.
+  Exit-Codes, PR nach `main`, CI grün abwarten und lesen, dann
+  merged Claude selbst (Regel 5 der Warteschlange).
 - **Datenbank nur als Migration** in `supabase/migrations/`, auf Dairens Schema,
   mit pgTAP im selben PR. Nie direkt in die Live-Datenbank, Supabase-MCP nur
   lesend.
@@ -91,6 +93,15 @@ Kurzfassung, Einzelheiten in `docs/operations/dev-setup.md`:
 Die letzten fünf Einträge, neueste zuerst. Wer einen neuen einträgt, streicht
 den ältesten; die vollständigen Einträge bis zum 04.09.2026 stehen im Archiv
 `docs/protocol/2026-08-bis-12.md`, neuere werden dort angehängt.
+
+### 16.12.2026, Anmeldung und Profil (P40)
+
+Verständliche Fehler mit Zeitlimit, Bildschirm für das neue Passwort,
+Rückweg ins Profil, Schrift „Groß“. Abmelden löscht die Kontodaten am
+Gerät. **Überraschend:** auch ein Abmelden durch den Server hätte Funde
+aus dem Funkloch gelöscht, ganz ohne Abgleich. Jetzt fällt am Gerät nur
+weg, was der Server bestätigt hat. Und `router.refresh()` hob das `pop`
+nach der Anmeldung auf, man blieb angemeldet vor dem Formular stehen.
 
 ### 16.12.2026, Vorlesen mit der richtigen Stimme (P39)
 
@@ -125,15 +136,3 @@ Die Karte schickt jedes Sammeln eines Kontos an `collect_fact`, erst unter
 als angebliche Server-Zahl; Dairens Regel `discover` schreibt 50 gut, ein
 Test bindet sie jetzt an die Migration. Und offline nützt keine
 Warteschlange: der Server nimmt eine Messung nur 30 s an.
-
-### 15.12.2026, die Registrierung hätte am letzten Schritt versagt (P03 bis P06)
-
-Seed aus dem Altbackup (20 Fakten, 35 Rätsel) läuft durch alle Guards von
-Dairens Schema; pgTAP mit 38 Zusicherungen grün, lokal und in CI. Der
-Spaltenvertrag prüft den Mapper gegen die View aus den Migrationen.
-**Überraschend:** die App schrieb den Benutzernamen per `update` in
-`profiles`, das im neuen Schema eine reine Lese-View ist. Jede Registrierung
-wäre nach dem Anlegen des Kontos mit 42501 abgebrochen, und kein Test hat es
-gemerkt, weil alle gegen das alte PWA-Schema gebaut waren. Jetzt
-`set_username`. Zweitens: `public.wallet_balance` zeigt jedem Konto immer
-eine eigene Zeile (left join), auch ohne Buchung.

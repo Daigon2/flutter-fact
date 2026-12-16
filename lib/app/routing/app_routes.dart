@@ -42,12 +42,15 @@ library;
 
 import 'dart:async';
 
+import 'package:fact_app/app/account/account_sign_out.dart';
 import 'package:fact_app/app/onboarding/onboarding_host.dart';
+import 'package:fact_app/app/onboarding/onboarding_providers.dart';
 import 'package:fact_app/app/routing/fact_detail_composition.dart';
 import 'package:fact_app/app/shell/app_shell.dart';
 import 'package:fact_app/app/shell/branch_cross_fade.dart';
 import 'package:fact_app/app/shell/shell_tab.dart';
 import 'package:fact_app/app/shell/tab_overview_requests.dart';
+import 'package:fact_app/core/async/detached_work.dart';
 import 'package:fact_app/features/challenges/presentation/pages/challenges_page.dart';
 import 'package:fact_app/features/challenges/presentation/widgets/hunt_pill.dart';
 import 'package:fact_app/features/collection/application/library_providers.dart';
@@ -64,7 +67,10 @@ import 'package:fact_app/features/facts/domain/entities/fact.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_coordinates.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_id.dart';
 import 'package:fact_app/features/facts/presentation/pages/fact_page.dart';
+import 'package:fact_app/features/identity/domain/entities/auth_session.dart';
+import 'package:fact_app/features/identity/presentation/notifiers/auth_providers.dart';
 import 'package:fact_app/features/identity/presentation/pages/login_page.dart';
+import 'package:fact_app/features/identity/presentation/pages/new_password_page.dart';
 import 'package:fact_app/features/identity/presentation/pages/signup_page.dart';
 import 'package:fact_app/features/identity/presentation/pages/splash_page.dart';
 import 'package:fact_app/features/profile/presentation/pages/profile_page.dart';
@@ -403,9 +409,32 @@ class ProfileRoute extends GoRouteData with $ProfileRoute {
   /// Erzeugt die Route.
   const ProfileRoute();
 
+  /// Kompositions-Adapter wie bei `MapRoute`: die Sitzung gehört `identity`,
+  /// das Tutorial der App, und `profile` darf beides nicht importieren
+  /// (Regel 8). Die Seite bekommt nur, was sie zeigt und meldet.
   @override
-  Widget build(BuildContext context, GoRouterState state) =>
-      const ProfilePage();
+  Widget build(BuildContext context, GoRouterState state) => Consumer(
+    builder: (BuildContext context, WidgetRef ref, Widget? child) =>
+        ProfilePage(
+          isSignedIn: ref.watch(
+            authSessionProvider.select(
+              (AuthSession session) => session.isSignedIn,
+            ),
+          ),
+          isSigningOut: ref.watch(accountSignOutProvider),
+          onSignIn: () => unawaited(
+            const LoginRoute(returnToOrigin: true).push<void>(context),
+          ),
+          onSignOut: () => reportDetached(
+            ref.read(accountSignOutProvider.notifier).signOut(),
+            origin: 'app.account.sign_out',
+          ),
+          onReplayTutorial: () {
+            ref.read(tourReplayProvider.notifier).request();
+            const MapRoute().go(context);
+          },
+        ),
+  );
 }
 
 /// Der Startbildschirm, `/splash`.
@@ -450,18 +479,42 @@ class SplashRoute extends GoRouteData with $SplashRoute {
 @TypedGoRoute<LoginRoute>(path: '/login')
 class LoginRoute extends GoRouteData with $LoginRoute {
   /// Erzeugt die Route.
-  const LoginRoute();
+  const LoginRoute({this.returnToOrigin = false});
+
+  /// Nach Erfolg zurück an den Ausgangsort statt auf die Karte (P40), siehe
+  /// `LoginPage.returnToOrigin`.
+  final bool returnToOrigin;
 
   @override
-  Widget build(BuildContext context, GoRouterState state) => const LoginPage();
+  Widget build(BuildContext context, GoRouterState state) =>
+      LoginPage(returnToOrigin: returnToOrigin);
+}
+
+/// „Neues Passwort“ nach dem Link aus der Rücksetz-Mail, `/new-password`,
+/// P40.
+///
+/// Dorthin führt die Weiche in `route_guards.dart`, sobald Supabase
+/// `PASSWORD_RECOVERY` meldet.
+@TypedGoRoute<NewPasswordRoute>(path: '/new-password')
+class NewPasswordRoute extends GoRouteData with $NewPasswordRoute {
+  /// Erzeugt die Route.
+  const NewPasswordRoute();
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) =>
+      const NewPasswordPage();
 }
 
 /// Die Registrierung, `/signup`.
 @TypedGoRoute<SignupRoute>(path: '/signup')
 class SignupRoute extends GoRouteData with $SignupRoute {
   /// Erzeugt die Route.
-  const SignupRoute();
+  const SignupRoute({this.returnToOrigin = false});
+
+  /// Siehe `LoginRoute.returnToOrigin`.
+  final bool returnToOrigin;
 
   @override
-  Widget build(BuildContext context, GoRouterState state) => const SignupPage();
+  Widget build(BuildContext context, GoRouterState state) =>
+      SignupPage(returnToOrigin: returnToOrigin);
 }

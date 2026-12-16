@@ -10,7 +10,7 @@ import 'package:flutter/widgets.dart';
 /// Weder die Farbe noch der Text noch der Wert von [passwordStrengthScore]
 /// beeinflussen, ob abgeschickt werden darf. "Zu schwach" verhindert keine
 /// Registrierung; ob das Passwort reicht, entscheidet der Server
-/// (`onboarding.errPassword`). Das ist die Quelle, und es ist auch die
+/// (`auth.error.weakPassword`). Das ist die Quelle, und es ist auch die
 /// vernünftigere Aufteilung: eine zweite Regel im Client hätte dieselbe Zahl
 /// zweimal, und eine davon wäre irgendwann falsch.
 ///
@@ -26,8 +26,13 @@ import 'package:flutter/widgets.dart';
 /// Die Balken zeigen alle **dieselbe** Farbe, nämlich die des aktuellen Scores.
 /// Es ist keine Ampel von links nach rechts.
 class PasswordStrengthMeter extends StatelessWidget {
-  /// [score] kommt aus [passwordStrengthScore].
-  const PasswordStrengthMeter({required this.score, super.key});
+  /// [score] kommt aus [passwordStrengthScore], [label] ist der Text zu
+  /// [labelKey] in der Sprache der App.
+  const PasswordStrengthMeter({
+    required this.score,
+    required this.label,
+    super.key,
+  });
 
   /// Zahl der Balken, `[0,1,2,3].map(...)`.
   static const int segmentCount = 4;
@@ -56,39 +61,28 @@ class PasswordStrengthMeter extends StatelessWidget {
   /// `marginBottom: 12` am ganzen Block, verrechnet mit [topShift].
   static const double blockBottomSpacing = 12 + topShift;
 
-  /// `fontSize: 9` der Beschriftung.
-  static const double labelFontSize = 9;
+  /// `fontSize: 11` der Beschriftung (`screen-auth.jsx:115`, seit Oktober).
+  static const double labelFontSize = 11;
 
-  /// Die fünf Beschriftungen, **hartcodiert deutsch** wie in der Quelle.
+  /// Ab welchem Score die Beschriftung grün wird.
   ///
-  /// Es gibt dafür keinen i18n-Schlüssel, und dieser Schritt legt keinen an. Auf
-  /// Englisch steht hier deshalb ebenfalls "Zu schwach" bis "Stark", genau wie
-  /// in der PWA. Einer der belegten i18n-Löcher der Vorlage, kein Versehen beim
-  /// Portieren.
-  static const List<String> labels = <String>[
-    'Zu schwach',
-    'Schwach',
-    'Okay',
-    'Gut',
-    'Stark',
-  ];
+  /// Bis P40 hing hier noch der Zusatz „+5 XP Bonus“. Den Bonus gab es nie, und
+  /// die PWA verspricht ihn seit Oktober nicht mehr (`screen-auth.jsx:116`).
+  static const int strongScore = 3;
 
-  /// Ab welchem Score die Beschriftung grün wird und der Zusatz erscheint.
-  static const int bonusScore = 3;
-
-  /// Der Zusatz ab [bonusScore], ebenfalls hartcodiert (`' · +5 XP Bonus'`).
-  ///
-  /// **Der Bonus existiert nur als Text.** Es gibt keine Stelle, die dafür XP
-  /// vergibt; die Registrierung schickt den Score nicht mit, und `progression`
-  /// erfährt nichts davon. Übernommen, weil es sichtbarer Teil des Bildschirms
-  /// ist.
-  static const String bonusSuffix = ' · +5 XP Bonus';
-
-  /// Farbe der Beschriftung ab [bonusScore] und letzter Eintrag der Balkenfarben.
+  /// Farbe der Beschriftung ab [strongScore] und letzter Eintrag der
+  /// Balkenfarben.
   static const Color strongColor = Color(0xFF16A34A);
 
   /// Der Score von 0 bis 4.
   final int score;
+
+  /// Die Beschriftung in der Sprache der App.
+  final String label;
+
+  /// Der i18n-Schlüssel zu [score], `'auth.pw.s' + score`
+  /// (`screen-auth.jsx:116`).
+  static String labelKey(int score) => 'auth.pw.s$score';
 
   /// Die Balkenfarben, `[t.red, '#F59E0B', t.gold, '#84CC16', '#16A34A']`.
   ///
@@ -107,8 +101,8 @@ class PasswordStrengthMeter extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     assert(
-      score >= 0 && score < labels.length,
-      'Score $score liegt außerhalb von 0 bis ${labels.length - 1}. '
+      score >= 0 && score <= segmentCount,
+      'Score $score liegt außerhalb von 0 bis $segmentCount. '
       'passwordStrengthScore begrenzt darauf.',
     );
     final colors = context.factColors;
@@ -141,10 +135,10 @@ class PasswordStrengthMeter extends StatelessWidget {
             ),
             const SizedBox(height: barsBottomSpacing),
             Text(
-              strengthLabel(score).toUpperCase(),
+              label.toUpperCase(),
               style: FactTypography.mono.copyWith(
                 fontSize: labelFontSize,
-                color: score >= bonusScore ? strongColor : colors.ink3,
+                color: score >= strongScore ? strongColor : colors.ink2,
                 letterSpacing: 0.15,
               ),
             ),
@@ -153,10 +147,6 @@ class PasswordStrengthMeter extends StatelessWidget {
       ),
     );
   }
-
-  /// Die Beschriftung zu [score], mit dem Bonus-Zusatz ab [bonusScore].
-  static String strengthLabel(int score) =>
-      '${labels[score]}${score >= bonusScore ? bonusSuffix : ''}';
 }
 
 /// Der Score von 0 bis 4, `screen-auth.jsx:583`.
@@ -168,7 +158,7 @@ class PasswordStrengthMeter extends StatelessWidget {
 ///
 /// Was die Kriterien **nicht** prüfen: Kleinbuchstaben und Umlaute. `ÄÖÜ` sind
 /// keine `[A-Z]`, sie zählen als Sonderzeichen. `ßßßßßßßß` bekommt damit zwei
-/// Punkte (Länge plus Sonderzeichen) und heißt "Okay". Das ist das Verhalten der
+/// Punkte (Länge plus Sonderzeichen) und heißt "Geht so". Das ist das Verhalten der
 /// Quelle, und es ist harmlos, solange die Anzeige nichts blockiert.
 int passwordStrengthScore(String password) {
   final points =

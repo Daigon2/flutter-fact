@@ -1,20 +1,205 @@
+import 'dart:async';
+
+import 'package:fact_app/app/localization/app_language.dart';
+import 'package:fact_app/app/localization/app_strings.dart';
 import 'package:fact_app/app/localization/localization_providers.dart';
+import 'package:fact_app/app/theme/fact_colors.dart';
+import 'package:fact_app/app/theme/fact_typography.dart';
+import 'package:fact_app/core/async/detached_work.dart';
+import 'package:fact_app/core/widgets/primary_button.dart';
+import 'package:fact_app/features/profile/presentation/widgets/profile_section.dart';
+import 'package:fact_app/features/profile/presentation/widgets/profile_setting_row.dart';
+import 'package:fact_app/features/profile/presentation/widgets/sign_out_dialog.dart';
+import 'package:fact_app/features/settings/application/text_size_providers.dart';
+import 'package:fact_app/features/settings/domain/text_size.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// Platzhalter für den Profil-Bildschirm
-/// (`02_Frontend/app/screen-profil.jsx`).
+/// Das Profil, `02_Frontend/app/screen-profil.jsx` (`ProfilScreen`), P40.
 ///
-/// Existiert nur, damit der Zweig `/profile` der Shell etwas anzeigt. Phase 2
-/// ersetzt den Inhalt dieser Datei vollständig.
+/// Gebaut sind Einstellungen (Sprache, Schriftgröße, Tutorial erneut), der
+/// aufklappbare Bereich Rechtliches und An- oder Abmelden. Pass, Medaillen,
+/// Rangliste und Audio kommen mit ihren Paketen (P10, P23). Der Benutzername
+/// ist einmalig (Runde 2) und hat deshalb keinen Knopf zum Ändern.
+///
+/// Sitzung und Tutorial gehören anderen Features; die Route reicht Zustand und
+/// Handlungen herein (`ProfileRoute` in `lib/app/routing/app_routes.dart`).
 class ProfilePage extends ConsumerWidget {
-  /// Erzeugt den Platzhalter.
-  const ProfilePage({super.key});
+  /// Erzeugt die Seite.
+  const ProfilePage({
+    required this.isSignedIn,
+    required this.isSigningOut,
+    required this.onSignIn,
+    required this.onSignOut,
+    required this.onReplayTutorial,
+    super.key,
+  });
+
+  /// Adresse der Datenschutzerklärung, dieselbe Seite wie `privacy.html` in
+  /// der PWA (`screen-profil.jsx:2157`).
+  ///
+  /// Als Text und nicht als Knopf: ohne `url_launcher` kann die App keine
+  /// Adresse öffnen (Frage D6). Das Impressum fehlt wie in der PWA, bis die
+  /// Seite fertig ist (`FACT_IMPRESSUM_READY`, `screen-profil.jsx:2162`).
+  static const String privacyAddress =
+      'fact-cityguide.netlify.app/privacy.html';
+
+  /// Ob ein Konto angemeldet ist.
+  final bool isSignedIn;
+
+  /// Ob das Abmelden gerade läuft.
+  final bool isSigningOut;
+
+  /// Ein Gast will sich anmelden.
+  final VoidCallback onSignIn;
+
+  /// Das Abmelden ist bestätigt.
+  final VoidCallback onSignOut;
+
+  /// „Einführung noch einmal zeigen“.
+  final VoidCallback onReplayTutorial;
+
+  Future<void> _askSignOut(BuildContext context, AppStrings strings) async {
+    if (await confirmSignOut(context, strings)) {
+      onSignOut();
+    }
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return Center(
-      child: Text(ref.watch(appStringsProvider).text('tab.profil')),
+    final AppStrings strings = ref.watch(appStringsProvider);
+    final FactColors colors = context.factColors;
+    return Material(
+      color: colors.bg,
+      child: SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(16, 22, 16, 32),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              Text(
+                strings.text('profil.settings'),
+                style: FactTypography.emphasis.copyWith(
+                  fontSize: 18,
+                  color: colors.ink,
+                ),
+              ),
+              const SizedBox(height: 12),
+              _settings(ref, strings, colors),
+              const SizedBox(height: 12),
+              ProfileSection(
+                icon: '§',
+                title: strings.text('profil.legalSection'),
+                child: _legal(strings, colors),
+              ),
+              const SizedBox(height: 20),
+              if (isSignedIn)
+                _signOutButton(context, strings, colors)
+              else
+                PrimaryButton(
+                  label: strings.text('profil.signInOrCreate'),
+                  onPressed: onSignIn,
+                  padding: const EdgeInsets.all(15),
+                  fontSize: 16,
+                ),
+            ],
+          ),
+        ),
+      ),
     );
   }
+
+  /// `screen-profil.jsx:1844-2045`, soweit es die Einstellung im Neubau gibt.
+  Widget _settings(WidgetRef ref, AppStrings strings, FactColors colors) {
+    final Widget divider = Divider(height: 1, color: colors.border);
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: colors.surface2,
+        borderRadius: const BorderRadius.all(Radius.circular(16)),
+        border: Border.fromBorderSide(BorderSide(color: colors.border)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          ProfileSettingRow(
+            icon: '🌐',
+            label: strings.text('profil.language'),
+            trailing: ProfileChoice<AppLanguage>(
+              options: <AppLanguage, String>{
+                for (final AppLanguage language in AppLanguage.values)
+                  language: language.isoLabel,
+              },
+              selected: ref.watch(appLanguageProvider),
+              onSelected: (AppLanguage language) => reportDetached(
+                ref.read(appLanguageProvider.notifier).select(language),
+                origin: 'profile.language',
+              ),
+            ),
+          ),
+          divider,
+          ProfileSettingRow(
+            icon: '🔠',
+            label: strings.text('profil.textSize'),
+            trailing: ProfileChoice<TextSize>(
+              options: <TextSize, String>{
+                TextSize.normal: strings.text('profil.textSizeNormal'),
+                TextSize.large: strings.text('profil.textSizeLarge'),
+              },
+              selected: ref.watch(textSizeProvider),
+              onSelected: (TextSize size) => reportDetached(
+                ref.read(textSizeProvider.notifier).select(size),
+                origin: 'profile.text_size',
+              ),
+            ),
+          ),
+          divider,
+          ProfileSettingRow(
+            icon: '↻',
+            label: strings.text('profil.replayTutorial'),
+            onTap: onReplayTutorial,
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// `screen-profil.jsx:2155-2179`, ohne „Konto löschen“ (P14).
+  Widget _legal(AppStrings strings, FactColors colors) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: <Widget>[
+      Text(
+        strings.text('profil.privacy'),
+        style: FactTypography.heading.copyWith(fontSize: 14, color: colors.ink),
+      ),
+      const SizedBox(height: 4),
+      SelectableText(
+        privacyAddress,
+        style: FactTypography.bodyText.copyWith(
+          fontSize: 14,
+          color: colors.ink2,
+        ),
+      ),
+    ],
+  );
+
+  /// `screen-profil.jsx:2195-2204`.
+  Widget _signOutButton(
+    BuildContext context,
+    AppStrings strings,
+    FactColors colors,
+  ) => OutlinedButton(
+    onPressed: isSigningOut
+        ? null
+        : () => unawaited(_askSignOut(context, strings)),
+    style: OutlinedButton.styleFrom(
+      minimumSize: const Size.fromHeight(48),
+      foregroundColor: colors.red,
+      side: BorderSide(color: colors.red.withValues(alpha: 0.4)),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.all(Radius.circular(14)),
+      ),
+      textStyle: FactTypography.emphasis.copyWith(fontSize: 15),
+    ),
+    child: Text(strings.text('profil.signOut')),
+  );
 }

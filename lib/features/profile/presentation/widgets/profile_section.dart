@@ -1,0 +1,122 @@
+import 'package:fact_app/app/theme/fact_colors.dart';
+import 'package:fact_app/app/theme/fact_typography.dart';
+import 'package:flutter/material.dart';
+
+/// Ein aufklappbarer Bereich im Profil, `ProfSection`
+/// (`screen-profil.jsx:1280-1306`), P40.
+///
+/// Anfangs zu, wie in der Quelle (`defaultOpen = false`). Die PWA merkt sich
+/// den Zustand zusätzlich am Gerät, „reine Bequemlichkeit“; hier gilt er,
+/// solange die Seite lebt.
+class ProfileSection extends StatefulWidget {
+  /// Erzeugt den Bereich.
+  const ProfileSection({
+    required this.icon,
+    required this.title,
+    required this.child,
+    super.key,
+  });
+
+  /// `minHeight: 58` der Kopfzeile.
+  static const double headerMinHeight = 58;
+
+  /// Symbol links, reine Zierde.
+  final String icon;
+
+  /// Überschrift des Bereichs.
+  final String title;
+
+  /// Inhalt, nur im Baum, solange der Bereich offen ist.
+  final Widget child;
+
+  @override
+  State<ProfileSection> createState() => _ProfileSectionState();
+}
+
+class _ProfileSectionState extends State<ProfileSection> {
+  bool _open = false;
+
+  void _toggle() => setState(() => _open = !_open);
+
+  @override
+  Widget build(BuildContext context) {
+    final FactColors colors = context.factColors;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: colors.surface2,
+        borderRadius: const BorderRadius.all(Radius.circular(16)),
+        border: Border.fromBorderSide(BorderSide(color: colors.border)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          Semantics(
+            button: true,
+            expanded: _open,
+            label: widget.title,
+            container: true,
+            excludeSemantics: true,
+            onTap: _toggle,
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: _toggle,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(
+                  minHeight: ProfileSection.headerMinHeight,
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 12,
+                  ),
+                  child: Row(
+                    children: <Widget>[
+                      SizedBox(
+                        width: 28,
+                        child: Text(
+                          widget.icon,
+                          textAlign: TextAlign.center,
+                          textScaler: TextScaler.noScaling,
+                          style: TextStyle(fontSize: 20, color: colors.ink),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Text(
+                          widget.title,
+                          style: FactTypography.emphasis.copyWith(
+                            fontSize: 16,
+                            color: colors.ink,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      // `rotate(180deg)` beim Öffnen. Ohne Animation, wenn das
+                      // System Bewegung abschaltet.
+                      AnimatedRotation(
+                        turns: _open ? 0.5 : 0,
+                        duration: MediaQuery.disableAnimationsOf(context)
+                            ? Duration.zero
+                            : const Duration(milliseconds: 200),
+                        child: Icon(
+                          Icons.expand_more,
+                          size: 20,
+                          color: colors.ink3,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+          if (_open)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
+              child: widget.child,
+            ),
+        ],
+      ),
+    );
+  }
+}

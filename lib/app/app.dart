@@ -1,12 +1,16 @@
+import 'package:fact_app/app/account/account_data_wipe.dart';
 import 'package:fact_app/app/launch/launch_veil.dart';
 import 'package:fact_app/app/localization/app_language.dart';
 import 'package:fact_app/app/localization/localization_providers.dart';
 import 'package:fact_app/app/routing/app_router.dart';
+import 'package:fact_app/app/theme/app_text_scale.dart';
 import 'package:fact_app/app/theme/fact_theme.dart';
 import 'package:fact_app/core/anchors/anchor_scope.dart';
 import 'package:fact_app/core/lifecycle/app_foreground.dart';
 import 'package:fact_app/features/collection/application/collection_sync.dart';
 import 'package:fact_app/features/discovery/presentation/discovery_anchors.dart';
+import 'package:fact_app/features/settings/application/text_size_providers.dart';
+import 'package:fact_app/features/settings/domain/text_size.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -36,6 +40,11 @@ class FactApp extends ConsumerWidget {
     // damit sein Ende die App nicht neu baut. Er läuft beim Anmelden und bei
     // jedem Kontowechsel; ein Fehler wiederholt sich von selbst.
     ref.listen<AsyncValue<void>>(collectionSyncProvider, (_, _) {});
+
+    // P40: löscht die Daten eines Kontos am Gerät, sobald es nicht mehr
+    // angemeldet ist.
+    ref.listen<void>(accountDataWipeGuardProvider, (_, _) {});
+    final TextSize textSize = ref.watch(textSizeProvider);
 
     // P36: der Lebenszyklus des Systems als Provider, für GPS und Figur.
     return AppForegroundBinding(
@@ -68,7 +77,13 @@ class FactApp extends ConsumerWidget {
           // Der Lade-Splash liegt über dem Anker-Scope und ändert dessen
           // Bezugsfläche nicht: er ist ein `Stack` in derselben Größe.
           final Duration? hold = launchVeilHold;
-          return hold == null ? scoped : LaunchVeil(hold: hold, child: scoped);
+          // P40: Schriftgröße „Groß“ aus dem Profil, auf alles darunter.
+          return AppTextScale(
+            size: textSize,
+            child: hold == null
+                ? scoped
+                : LaunchVeil(hold: hold, child: scoped),
+          );
         },
         // Die App-Texte kommen aus `app/localization`, nicht von hier.
         // `flutter_localizations` liefert nur die Rahmentexte von Material und

@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:fact_app/app/account/account_data_wipe.dart';
 import 'package:fact_app/app/bootstrap.dart';
 import 'package:fact_app/app/localization/app_language.dart';
 import 'package:fact_app/app/localization/language_preference_store.dart';
@@ -34,9 +35,12 @@ import 'package:fact_app/features/identity/presentation/notifiers/auth_providers
 import 'package:fact_app/features/identity/presentation/notifiers/first_launch_providers.dart';
 import 'package:fact_app/features/progression/application/progress_providers.dart';
 import 'package:fact_app/features/settings/application/audio_mode_providers.dart';
+import 'package:fact_app/features/settings/application/text_size_providers.dart';
 import 'package:fact_app/features/settings/data/key_value_audio_mode_store.dart';
 import 'package:fact_app/features/settings/data/key_value_language_preference_store.dart';
+import 'package:fact_app/features/settings/data/key_value_text_size_store.dart';
 import 'package:fact_app/features/settings/domain/audio_mode_store.dart';
+import 'package:fact_app/features/settings/domain/text_size.dart';
 import 'package:fact_app/services/audio/audioplayers_tone_service.dart';
 import 'package:fact_app/services/audio/tone_providers.dart';
 import 'package:fact_app/services/audio/tone_service.dart';
@@ -453,6 +457,30 @@ void main() {
         );
       },
     );
+
+    test('bindet Schriftgröße und Löschen beim Abmelden an den übergebenen '
+        'Speicher', () async {
+      // P40. Ohne den zweiten Override löschte das Abmelden nichts, und kein
+      // Fehler sagte es.
+      final KeyValueStore preferences = InMemoryKeyValueStore(<String, Object>{
+        KeyValueTextSizeStore.storageKey: 'large',
+        KeyValueCollectedFactsStore.storageKeyFor('u-1'): '[5]',
+      });
+      final container = ProviderContainer(
+        overrides: _scope(preferences: preferences).overrides,
+      );
+      addTearDown(container.dispose);
+
+      expect(container.read(textSizeProvider), TextSize.large);
+
+      await container.read(accountDataWipeProvider)('u-1', confirmed: <int>{5});
+      expect(
+        preferences.readString(
+          KeyValueCollectedFactsStore.storageKeyFor('u-1'),
+        ),
+        isNull,
+      );
+    });
 
     test('bindet activeHuntStoreProvider an den übergebenen Speicher', () {
       // Der teuerste der fünf: ohne diesen Override ist eine laufende Jagd

@@ -62,6 +62,37 @@ dem ersten `hero`-Medium im Zustand `ready`, mit `url`, `thumb_url`,
 ohne Funktion für signierte Adressen. Die Migration schreibe ich, wenn du
 zustimmst.
 
+### D5 Link aus der Passwort-Mail zurück in die App
+**Lage:** Seit P40 gibt es den Bildschirm „Neues Passwort“ und die Reaktion
+auf `PASSWORD_RECOVERY`. Es fehlt der Weg dorthin: die App hat weder auf
+Android noch auf iOS ein Link-Schema, und kein Aufruf übergibt eine
+Rücksprungadresse. Deshalb zeigt die Anmeldung auch noch kein „Vergessen?“,
+die Mail führte sonst ins Leere.
+**Frage:** Ist das Schema `de.factapp.fact` in Ordnung, und trägst du
+`de.factapp.fact://passwort-neu` im Supabase-Projekt unter Authentication,
+URL Configuration, Redirect URLs ein?
+**Empfehlung:** ja, eigenes Schema zuerst. Es braucht keine Domain und keine
+Prüfdatei auf einem Server; richtige Web-Links (App Links, Universal Links)
+kommen mit dem Teilen von Fakten. In der App sind es dann: ein
+`intent-filter` mit `VIEW`, `DEFAULT`, `BROWSABLE` und dem Schema in
+`AndroidManifest.xml`, `CFBundleURLTypes` in `Info.plist`, und auf beiden
+Plattformen die eingebaute Link-Behandlung von Flutter aus
+(`flutter_deeplinking_enabled` und `FlutterDeepLinkingEnabled` auf `false`),
+damit nur `supabase_flutter` den Link liest. Dazu `resetPasswordForEmail` mit
+`redirectTo` und der Knopf „Vergessen?“. Das baue ich nach deinem Ja; der
+Link funktioniert nur auf dem Gerät, das die Mail angefordert hat (PKCE).
+Einzelheiten in `docs/rebuild/p40-anmeldung-profil.md`.
+
+### D6 Dürfen wir `url_launcher` direkt verwenden?
+**Lage:** Die Datenschutzerklärung steht im Profil seit P40 als markierbare
+Adresse, und in der Registrierung ist das Wort hervorgehoben, aber nicht
+antippbar. Zum Öffnen einer Webseite fehlt ein freigegebenes Paket.
+`url_launcher` (Flutter-Team) liegt als Abhängigkeit von `supabase_flutter`
+schon in `pubspec.lock` (6.3.2), kommt also nicht neu in die App.
+**Frage:** Freigabe, es in `pubspec.yaml` einzutragen?
+**Empfehlung:** ja. Wer einwilligt, muss den Text vorher mit einem Tipp lesen
+können, und für die Prüfung in den Stores gehört der Link ohnehin hinein.
+
 ## An Janek
 
 ### J1 Sehen Gäste im Münzflug „+50 🪙“?
@@ -270,5 +301,8 @@ Einzelheiten in `docs/rebuild/p39-audio.md`.
 
 ## Beantwortet
 
+- 16.12.2026, J17 hat sich erledigt (Abmelden ohne Netz): Funde, die der Server
+  noch nicht bestätigt hat, bleiben am Gerät unter dem Konto liegen und gehen
+  beim nächsten Anmelden hoch. Kein neuer Text nötig. Die Nummer bleibt frei.
 - 15.12.2026, Janek: Runde 1 und 2 nach Empfehlung, siehe
   `docs/rebuild/queue.md`, Abschnitt „Entscheidungen".

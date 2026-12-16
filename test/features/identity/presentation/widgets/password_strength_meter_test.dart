@@ -1,3 +1,5 @@
+import 'package:fact_app/app/localization/app_language.dart';
+import 'package:fact_app/app/localization/app_strings.dart';
 import 'package:fact_app/app/theme/fact_colors.dart';
 import 'package:fact_app/features/identity/presentation/widgets/password_strength_meter.dart';
 import 'package:flutter/painting.dart';
@@ -51,23 +53,32 @@ void main() {
   });
 
   group('Beschriftung', () {
-    test('die fünf Texte stehen hartcodiert auf Deutsch', () {
-      // Es gibt dafür keinen i18n-Schlüssel, und dieser Schritt legt keinen an.
-      // Auf Englisch steht in der PWA dasselbe.
-      expect(PasswordStrengthMeter.labels, <String>[
-        'Zu schwach',
-        'Schwach',
-        'Okay',
-        'Gut',
-        'Stark',
-      ]);
-    });
-
-    test('ab Score 3 kommt der Bonus-Zusatz dazu', () {
-      expect(PasswordStrengthMeter.strengthLabel(0), 'Zu schwach');
-      expect(PasswordStrengthMeter.strengthLabel(2), 'Okay');
-      expect(PasswordStrengthMeter.strengthLabel(3), 'Gut · +5 XP Bonus');
-      expect(PasswordStrengthMeter.strengthLabel(4), 'Stark · +5 XP Bonus');
+    test('je Stufe ein Schlüssel, in beiden Sprachen vorhanden', () {
+      // P40: bis dahin stand die Beschriftung fest auf Deutsch.
+      const Map<AppLanguage, List<String>> expected =
+          <AppLanguage, List<String>>{
+            AppLanguage.de: <String>[
+              'Zu schwach',
+              'Schwach',
+              'Geht so',
+              'Gut',
+              'Stark',
+            ],
+            AppLanguage.en: <String>[
+              'Too weak',
+              'Weak',
+              'Fair',
+              'Good',
+              'Strong',
+            ],
+          };
+      for (final AppLanguage language in expected.keys) {
+        final AppStrings strings = AppStrings.of(language);
+        expect(<String>[
+          for (int score = 0; score <= 4; score++)
+            strings.text(PasswordStrengthMeter.labelKey(score)),
+        ], expected[language]);
+      }
     });
   });
 

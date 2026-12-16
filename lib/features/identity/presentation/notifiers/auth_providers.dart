@@ -133,3 +133,43 @@ class AuthSessionNotifier extends Notifier<AuthSession> {
         );
   }
 }
+
+/// Ob gerade ein Passwort-Reset läuft, P40.
+///
+/// `true` ab dem Ereignis `PASSWORD_RECOVERY` (`app.jsx:569-573`), bis der
+/// Nutzer auf dem Bildschirm „Neues Passwort“ speichert oder „Später“ wählt.
+/// Die Weiche in `lib/app/routing/route_guards.dart` liest den Wert und
+/// schickt so lange auf `/new-password`; die PWA legt den Bildschirm dafür
+/// über alles (`app.jsx:1899-1905`).
+final passwordRecoveryProvider =
+    NotifierProvider<PasswordRecoveryNotifier, bool>(
+      PasswordRecoveryNotifier.new,
+    );
+
+/// Besitzer des Merkers aus [passwordRecoveryProvider].
+class PasswordRecoveryNotifier extends Notifier<bool> {
+  @override
+  bool build() {
+    final subscription = ref
+        .watch(authRepositoryProvider)
+        .passwordRecoveries()
+        .listen((_) {
+          if (ref.mounted) {
+            state = true;
+          }
+        });
+    ref.onDispose(subscription.cancel);
+    // Endet die Sitzung vorher (Abmelden, abgelaufener Link), ist auch der
+    // Reset vorbei. Sonst landete die nächste Anmeldung, auch die eines
+    // anderen Kontos, auf „Neues Passwort“.
+    ref.listen(authSessionProvider, (_, AuthSession next) {
+      if (!next.isSignedIn) {
+        state = false;
+      }
+    });
+    return false;
+  }
+
+  /// Der Nutzer hat gespeichert oder „Später“ gewählt.
+  void finish() => state = false;
+}

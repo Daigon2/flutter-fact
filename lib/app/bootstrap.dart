@@ -1,3 +1,4 @@
+import 'package:fact_app/app/account/account_data_wipe.dart';
 import 'package:fact_app/app/app.dart';
 import 'package:fact_app/app/launch/launch_veil.dart';
 import 'package:fact_app/app/localization/localization_providers.dart';
@@ -26,8 +27,10 @@ import 'package:fact_app/features/identity/presentation/notifiers/first_launch_p
 import 'package:fact_app/features/progression/application/progress_providers.dart';
 import 'package:fact_app/features/progression/data/supabase_progress_repository.dart';
 import 'package:fact_app/features/settings/application/audio_mode_providers.dart';
+import 'package:fact_app/features/settings/application/text_size_providers.dart';
 import 'package:fact_app/features/settings/data/key_value_audio_mode_store.dart';
 import 'package:fact_app/features/settings/data/key_value_language_preference_store.dart';
+import 'package:fact_app/features/settings/data/key_value_text_size_store.dart';
 import 'package:fact_app/services/audio/audioplayers_tone_service.dart';
 import 'package:fact_app/services/audio/tone_providers.dart';
 import 'package:fact_app/services/diagnostics/console_diagnostic_sink.dart';
@@ -309,6 +312,16 @@ ProviderScope productionProviderScope({
       ),
       languagePreferenceStoreProvider.overrideWithValue(
         KeyValueLanguagePreferenceStore(preferences),
+      ),
+      // P40: Schriftgröße, Geräteeinstellung wie in der PWA.
+      textSizeStoreProvider.overrideWithValue(
+        KeyValueTextSizeStore(preferences),
+      ),
+      // P40: Kontodaten am Gerät. Ohne diesen Override löschte das Abmelden
+      // nichts, ohne Fehler und ohne Meldung.
+      accountDataWipeProvider.overrideWithValue(
+        (String userId, {required Set<int> confirmed}) =>
+            wipeAccountData(preferences, userId, confirmed: confirmed),
       ),
       // Die letzten zwei brauchen `overrideWith`, und zwar nicht aus
       // Faulheit, sondern weil sie die Diagnosesenke brauchen. Über
