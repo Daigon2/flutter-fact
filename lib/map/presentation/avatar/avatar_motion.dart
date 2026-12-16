@@ -29,6 +29,12 @@
 /// eingefrorenen Port sagt es wörtlich: „Heading rotiert NICHT die Figur (die
 /// PWA dreht stattdessen die Karte via Kompass)". Eine Figur, die sich dreht,
 /// während sich die Karte unter ihr mitdreht, zeigte die Richtung zweimal.
+///
+/// **Überholt seit `cd5b640` (23.10.2026)**, gemessen in P30: die Quelle
+/// startet seitdem mit Norden oben und dreht die Figur relativ zur Karte in
+/// die Blickrichtung (`setYaw`, `screen-map.jsx:2693-2697`). Der Neubau zeigt
+/// die Richtung bisher nur mit dem Lichtkegel; die Drehung der Figur ist
+/// offen, siehe `docs/rebuild/p30-avatar.md`, Abschnitt „Nicht in P30“.
 library;
 
 import 'package:fact_app/map/domain/map_position.dart';

@@ -13,6 +13,7 @@ import 'package:fact_app/features/discovery/presentation/notifiers/fact_overlay_
 import 'package:fact_app/features/discovery/presentation/pages/map_page.dart';
 import 'package:fact_app/map/domain/map_overlay.dart';
 import 'package:fact_app/map/domain/map_position.dart';
+import 'package:fact_app/map/presentation/avatar/user_marker_overlay.dart';
 import 'package:fact_app/map/presentation/map_surface.dart';
 import 'package:fact_app/services/location/device_position.dart';
 import 'package:fact_app/services/location/location_providers.dart';
@@ -147,6 +148,17 @@ void main() {
     // Und sie startet an der Rückfallposition der Quelle, nicht an einer, die
     // sich der Karten-Host selbst ausdenkt: Mehrstädtigkeit hängt daran.
     expect(surface.initialCamera, MapPage.placeholderCamera);
+
+    // P30: der Adapter reicht Blickrichtung, Jubel und Tipp an die Figur
+    // weiter. Ohne diese Zeilen wäre jede davon `null`, und die Figur hätte
+    // weder Kegel noch Jubel, ohne dass ein Test es merkte.
+    final UserMarkerOverlay marker = tester.widget<UserMarkerOverlay>(
+      find.byType(UserMarkerOverlay),
+    );
+    expect(marker.headingDegrees, isNotNull);
+    expect(marker.cheers, isNotNull);
+    expect(marker.onTap, isNotNull);
+    expect(marker.tapLabel, 'Deine Figur jubeln lassen');
   });
 
   testWidgets(

@@ -21,8 +21,9 @@ import 'package:fact_app/map/presentation/avatar/avatar_view.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// Baut die Figur für [animation].
-typedef AvatarFigureBuilder = Widget Function(AvatarAnimation animation);
+/// Baut die Figur für [animation], mit [cheers] Jubeln bisher (P30).
+typedef AvatarFigureBuilder =
+    Widget Function(AvatarAnimation animation, int cheers);
 
 /// Wer die Figur baut.
 ///
@@ -30,5 +31,6 @@ typedef AvatarFigureBuilder = Widget Function(AvatarAnimation animation);
 final Provider<AvatarFigureBuilder> avatarFigureBuilderProvider =
     Provider<AvatarFigureBuilder>(
       (ref) =>
-          (AvatarAnimation animation) => AvatarView(animation: animation),
+          (AvatarAnimation animation, int cheers) =>
+              AvatarView(animation: animation, cheers: cheers),
     );

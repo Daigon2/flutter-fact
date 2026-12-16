@@ -124,6 +124,7 @@ class FactCollectOverlay extends ConsumerStatefulWidget {
     required this.onCollected,
     required this.onOpenFact,
     this.nextDouble,
+    this.userMarker,
     super.key,
   });
 
@@ -164,6 +165,20 @@ class FactCollectOverlay extends ConsumerStatefulWidget {
 
   /// Die Zufallsquelle der Fluglängen, siehe [FactCollectBurst.nextDouble].
   final double Function()? nextDouble;
+
+  /// Die eigene Figur, `null` ohne Figur (P30).
+  ///
+  /// ## Warum sie hier hineingereicht wird
+  ///
+  /// Weil die Malreihenfolge der Quelle sie **zwischen** zwei Dinge legt,
+  /// die beide in diesem Stapel stehen. Die Figur hat `MAP_AVATAR_Z = 500`
+  /// und liegt damit über jedem Fakten-Pin, die keinen eigenen z-index haben
+  /// (`screen-map.jsx:767-768`, `1d38606`), und über dem Ziel-Pin der
+  /// Übersicht bei `MAP_AVATAR_Z - 50` (`:2665`). Münzflug und Karte unten
+  /// liegen außerhalb des Kartencontainers und damit über ihr. Vor P30 lag
+  /// die Figur unter diesem ganzen Stapel, also auch unter den nahen
+  /// Ballons.
+  final Widget? userMarker;
 
   @override
   ConsumerState<FactCollectOverlay> createState() => _FactCollectOverlayState();
@@ -783,6 +798,9 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
         // Über den Ballons, wie in der Quelle (`z-index: MAP_AVATAR_Z - 50`,
         // `sm:2664`), und unter Münzflug und Karte.
         const FactWayTargetPin(),
+        // P30: die Figur vor allen Pins und unter Münzflug und Karte, siehe
+        // [FactCollectOverlay.userMarker].
+        ?widget.userMarker,
         if (burst != null)
           FactCollectBurst(
             // Ein Schlüssel je Fakt: ein zweiter Sammelvorgang bekommt eine

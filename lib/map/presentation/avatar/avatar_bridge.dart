@@ -26,11 +26,11 @@
 ///
 /// ## Kein Wert kommt von außen
 ///
-/// Beide Funktionen nehmen einen `enum` und keine Zeichenkette. Damit kann
-/// nichts eingeschleust werden, und die Frage nach dem Maskieren stellt sich
-/// nicht: es gibt keinen Aufrufer, der einen freien Text übergeben könnte. Wer
-/// das ändert, muss hier maskieren, und dieser Satz ist der Grund, aus dem er
-/// es merkt.
+/// Die Funktionen nehmen einen `enum` oder gar nichts, keine Zeichenkette.
+/// Damit kann nichts eingeschleust werden, und die Frage nach dem Maskieren
+/// stellt sich nicht: es gibt keinen Aufrufer, der einen freien Text übergeben
+/// könnte. Wer das ändert, muss hier maskieren, und dieser Satz ist der Grund,
+/// aus dem er es merkt.
 library;
 
 import 'package:fact_app/map/presentation/avatar/avatar_motion.dart';
@@ -53,6 +53,15 @@ String avatarSetAnimationScript(AvatarAnimation animation) =>
 String avatarSetGenderScript(AvatarGender gender) =>
     'window.$avatarBridgeName && '
     "$avatarBridgeName.setGender('${gender.jsName}');";
+
+/// Lässt die Figur einmal jubeln, `play('cheer')` (P30).
+///
+/// Kein Zustand, sondern ein Ereignis: jeder Aufruf startet den Jubel neu,
+/// auch mitten in einem laufenden, wie `tourist-character.js:1611-1613` der
+/// Quelle. Deshalb geht er nicht über [avatarSetAnimationScript], das nur
+/// eine **geänderte** Animation schickt.
+const String avatarCheerScript =
+    'window.$avatarBridgeName && $avatarBridgeName.cheer();';
 
 /// Fragt, ob die Szene steht.
 ///
@@ -98,12 +107,30 @@ const String avatarIsReadyScript =
 /// Aufrufer den Wert als „geschickt" merken, obwohl er nirgends angekommen
 /// ist, und der erste echte Aufruf nach dem Laden fiele als „unverändert"
 /// heraus. Die Figur bliebe stehen.
+///
+/// ## Der Jubel zählt und vergleicht nicht
+///
+/// [cheers] ist ein Zähler, den der Kartenbildschirm bei jedem Sammeln und
+/// jedem Tipp auf die Figur hochsetzt (P30); [sentCheers] ist der Stand, den
+/// die Figur schon kennt. Ein höherer Stand schickt **einen** Jubel, auch wenn
+/// zwei dazwischen lagen: ein zweiter Aufruf startete denselben Jubel nur neu.
+///
+/// **Vor dem ersten Abgleich jubelt nichts**, also solange [sentCheers]
+/// `null` ist. Das ist der Fall nach dem Laden und nach einem Neuaufsetzen der
+/// Seite, und in beiden Fällen wäre ein Jubel die Wiederholung eines
+/// Ereignisses, das längst vorbei ist.
+///
+/// Der Jubel steht hinter der Animation: die Figur merkt sich eine neue
+/// Animation während des Jubels und spielt sie danach
+/// (`tourist-character.js`, `play`).
 List<String> avatarScriptsToSend({
   required bool isReady,
   required AvatarAnimation animation,
   required AvatarGender gender,
+  int cheers = 0,
   AvatarAnimation? sentAnimation,
   AvatarGender? sentGender,
+  int? sentCheers,
 }) {
   if (!isReady) {
     return const <String>[];
@@ -111,5 +138,6 @@ List<String> avatarScriptsToSend({
   return <String>[
     if (gender != sentGender) avatarSetGenderScript(gender),
     if (animation != sentAnimation) avatarSetAnimationScript(animation),
+    if (sentCheers != null && cheers > sentCheers) avatarCheerScript,
   ];
 }

@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:fact_app/app/localization/localization_providers.dart';
 import 'package:fact_app/app/routing/app_routes.dart';
 import 'package:fact_app/core/async/detached_work.dart';
 import 'package:fact_app/core/diagnostics/diagnostic_sink.dart';
@@ -22,6 +23,7 @@ import 'package:fact_app/features/discovery/presentation/notifiers/fact_overlay_
 import 'package:fact_app/features/discovery/presentation/notifiers/fact_way_providers.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/map_mode_providers.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/user_location_providers.dart';
+import 'package:fact_app/features/discovery/presentation/user_marker_cues.dart';
 import 'package:fact_app/features/discovery/presentation/widgets/map_top_chrome.dart';
 import 'package:fact_app/features/facts/application/collected_facts_providers.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_id.dart';
@@ -170,7 +172,11 @@ class MapPage extends ConsumerStatefulWidget {
   /// dafür wäre ein `UserMarkerOverlay`, und dieses Feature darf es nicht
   /// sehen. Wer den Bildschirm ohne Marker aufbaut, bekommt eine Karte ohne
   /// Figur und keinen Fehler.
-  final Widget? userMarker;
+  ///
+  /// **Seit P30 ein Bauplan und kein fertiges Widget.** Die Figur braucht
+  /// Blickrichtung, Jubel und Tipp von diesem Bildschirm, siehe
+  /// `user_marker_cues.dart`; der Adapter in `app_routes.dart` setzt sie ein.
+  final UserMarkerBuilder? userMarker;
 
   /// Die Jagd-Pille der laufenden Solo-Jagd, `HuntPill` in
   /// `screen-map.jsx:1011-1135`, Schritt 37.
@@ -367,6 +373,23 @@ class _MapPageState extends ConsumerState<MapPage> {
   SmoothedBearing _smoothedBearing = SmoothedBearing(
     MapPage.placeholderCamera.bearing,
   );
+
+  /// Ob je ein Kopfwert kam, für den Lichtkegel der Figur (P30).
+  ///
+  /// [_smoothedBearing] beginnt bei 0 und sieht deshalb nicht anders aus als
+  /// ein Kompass, der nach Norden zeigt. Ein Kegel daraus behauptete eine
+  /// Richtung, die niemand gemessen hat.
+  bool _hasHeading = false;
+
+  /// Die Richtung des Lichtkegels, siehe [avatarBeamHeading].
+  ///
+  /// Ein `ValueNotifier` und kein Feld mit `setState`: der Kompass liefert bis
+  /// zu 60 Kopfwerte je Sekunde, und so baut nur der Kegel neu.
+  final ValueNotifier<double?> _beamHeading = ValueNotifier<double?>(null);
+
+  /// Wie oft die Figur bisher jubeln sollte (P30): beim Sammeln und beim
+  /// Antippen. Ein Zähler, weil ein Jubel ein Ereignis ist und kein Zustand.
+  final ValueNotifier<int> _cheers = ValueNotifier<int>(0);
 
   /// Zuhörer auf rohe Kopfwerte des Kompasses, siehe [_onHeading].
   StreamSubscription<DeviceHeading>? _headingSubscription;
@@ -732,6 +755,8 @@ class _MapPageState extends ConsumerState<MapPage> {
     _headingSubscription = null;
     _compassWatchdog?.cancel();
     _compassWatchdog = null;
+    _beamHeading.dispose();
+    _cheers.dispose();
     super.dispose();
   }
 
@@ -807,6 +832,8 @@ class _MapPageState extends ConsumerState<MapPage> {
       setState(() => _isCompassDead = false);
     }
     _smoothedBearing = _smoothedBearing.towards(heading.degrees);
+    _hasHeading = true;
+    _syncBeamHeading();
     // P26c: nur bei der Ausrichtung „Blickrichtung“ dreht die Karte mit.
     if (!_canSteer ||
         ref.read(mapOrientationProvider) != MapOrientation.heading) {
@@ -836,6 +863,35 @@ class _MapPageState extends ConsumerState<MapPage> {
       return;
     }
     setState(() => _isCompassDead = dead);
+    _syncBeamHeading();
+  }
+
+  /// Stellt den Lichtkegel der Figur nach (P30), siehe [avatarBeamHeading].
+  ///
+  /// Gerufen bei jedem Kopfwert und wenn der Wachhund den Kompass für tot
+  /// erklärt. Die Wiederbelebung braucht keinen eigenen Aufruf: sie kommt
+  /// mit einem Kopfwert, und [_onHeading] setzt [_isCompassDead] zurück,
+  /// bevor es hierher ruft.
+  void _syncBeamHeading() {
+    _beamHeading.value = avatarBeamHeading(
+      hasHeading: _hasHeading,
+      compassDead: _isCompassDead,
+      smoothedDegrees: _smoothedBearing.degrees,
+    );
+  }
+
+  /// Ein Tipp auf die eigene Figur, `screen-map.jsx:3042-3047` (P30).
+  ///
+  /// Folgt die Kamera nicht (verschoben oder in der Übersicht), holt der Tipp
+  /// sie zurück und jubelt nicht; sonst jubelt die Figur. Das Zurückholen ist
+  /// derselbe Weg wie bei der Stadt-Pille, [_onCityTap]: in der Quelle rufen
+  /// beide `recenter`.
+  void _onAvatarTap() {
+    if (!ref.read(mapHostProvider).followsUser) {
+      _onCityTap();
+      return;
+    }
+    _cheers.value++;
   }
 
   /// Ein Tipp auf eine Gruppe, `screen-map.jsx:2439-2459`.
@@ -1123,6 +1179,9 @@ class _MapPageState extends ConsumerState<MapPage> {
     if (id == null) {
       return;
     }
+    // P30: die Figur jubelt, zugleich mit dem Münzflug, wie in der Quelle
+    // direkt nach `setCollectAnim` (`screen-map.jsx:4906`).
+    _cheers.value++;
     // `read` und nicht `watch`: das ist ein Befehl aus einem Rückruf und
     // keine Abhängigkeit dieses Bildes. Das Ergebnis wird bewusst nicht
     // abgewartet, der Vertrag verspricht, dass es nicht wirft.
@@ -1245,21 +1304,28 @@ class _MapPageState extends ConsumerState<MapPage> {
         // Kopf von `fact_collect_overlay.dart`: ein naher Ballon liegt nicht
         // nativ, sein Tipp kommt deshalb aus dem Zeichner und nicht aus
         // `MapHost.pointTaps`.
-        // Der eigene Standort als Figur, Schritt 18. **Unter den Ballons und
-        // unter dem Sammel-Erlebnis**, und das ist eine Entscheidung über die
-        // Malreihenfolge: ein Ballon in Reichweite und ein Münzflug sollen
-        // über der Figur liegen, nicht hinter ihr.
-        //
-        // Im selben `Stack` wie die Kartenfläche, aus demselben Grund wie die
-        // Ballons: die Bildschirmlagen des SDK zählen ab der linken oberen
-        // Ecke **der Karte**.
-        //
-        // Hereingereicht und nicht hier gebaut, derselbe Grund wie bei
-        // [mapSurface]: die Figur liegt wegen Regel 19 in
-        // `map/presentation/avatar/`, und Regel 18 lässt einem Feature von
-        // dort nur `map/domain/` sehen.
-        if (widget.userMarker != null) widget.userMarker!,
         FactCollectOverlay(
+          // Der eigene Standort als Figur, Schritt 18. Seit P30 **in** der
+          // Sammel-Überlagerung, über den Ballons und dem Ziel-Pin, unter
+          // Münzflug und Karte; vorher lag sie unter den Ballons. Begründung
+          // dort bei `userMarker`.
+          //
+          // Im selben `Stack` wie die Kartenfläche, aus demselben Grund wie
+          // die Ballons: die Bildschirmlagen des SDK zählen ab der linken
+          // oberen Ecke **der Karte**.
+          //
+          // Hereingereicht und nicht hier gebaut, derselbe Grund wie bei
+          // [mapSurface]: die Figur liegt wegen Regel 19 in
+          // `map/presentation/avatar/`, und Regel 18 lässt einem Feature von
+          // dort nur `map/domain/` sehen.
+          userMarker: widget.userMarker?.call(
+            UserMarkerCues(
+              headingDegrees: _beamHeading,
+              cheers: _cheers,
+              onTap: _onAvatarTap,
+              tapLabel: ref.watch(appStringsProvider).text('map.avatarTapAria'),
+            ),
+          ),
           coinAmount: MapPage.collectCoinAmount,
           onCollected: _onFactCollected,
           onOpenFact: _onOpenFact,

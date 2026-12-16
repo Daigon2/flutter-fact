@@ -42,15 +42,26 @@
 /// Antwort und von einer Keyframe-Regel keine. Nebenbei kostet ein WebView von
 /// 72 mal 100 Punkten weniger als einer von 118 mal 118.
 ///
+/// ## Was P30 dazugebracht hat
+///
+/// Groß mit dem Zoom (`avatar_scale.dart`), der Lichtkegel für die
+/// Blickrichtung (`avatar_beam.dart`), der Jubel über die Brücke und das
+/// Antippen der Figur. Das Verhalten der Quelle steht mit Fundstellen in
+/// `docs/rebuild/p30-avatar.md`.
+///
+/// **Die Richtung, der Jubel und der Tipp kommen von außen**, als
+/// `ValueListenable` und Rückruf, aus demselben Grund wie die Position: was
+/// sie auslöst (Kompass, Sammeln, Kamera folgt oder nicht), weiß der
+/// Kartenbildschirm in `discovery`, und den darf dieses Widget nicht sehen.
+/// Als `ValueListenable` und nicht als Wert, weil der Kompass bis zu 60
+/// Kopfwerte je Sekunde liefert: so baut nur der Kegel neu und nicht der
+/// ganze Kartenbildschirm.
+///
 /// ## Was fehlt, und zwar mit Grund
 ///
-/// **Die Entfernungspille über der Figur** (`:658-669`). Sie zeigt die
-/// Entfernung zum **nächsten Fakt** und sonst drei Punkte (`:2974`). Zwei
-/// Dinge fehlen dafür: ein Provider „welcher Fakt ist der nächste" (heute
-/// rechnen das der Audio-Beacon und das Selbstsammeln jeder für sich) und eine
-/// Formatierung für Entfernungen, die es im Neubau noch nicht gibt. Das zweite
-/// ist eine Entscheidung über Einheiten und Wortlaut und keine Zeile Code.
-/// Beides gehört zusammen und in einen eigenen Schritt.
+/// **Die Entfernungspille über der Figur** fehlt nicht mehr, sie ist weg.
+/// Die Quelle hat sie mit `1d38606` gestrichen: sie zeigte dieselbe Zahl wie
+/// die Karte unten und war das auffälligste Element der Karte.
 ///
 /// **Die Einflug-Animation** (`touristDropIn`, im Wirt der Vorlage). Sie
 /// gehört zum ersten GPS-Empfang, also zu demselben Moment, den `skyFall` auf
@@ -83,9 +94,12 @@ import 'package:fact_app/map/domain/map_camera.dart';
 import 'package:fact_app/map/domain/map_host.dart';
 import 'package:fact_app/map/domain/map_position.dart';
 import 'package:fact_app/map/domain/map_screen_point.dart';
+import 'package:fact_app/map/presentation/avatar/avatar_beam.dart';
 import 'package:fact_app/map/presentation/avatar/avatar_look.dart';
 import 'package:fact_app/map/presentation/avatar/avatar_motion.dart';
 import 'package:fact_app/map/presentation/avatar/avatar_providers.dart';
+import 'package:fact_app/map/presentation/avatar/avatar_scale.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -96,7 +110,14 @@ class UserMarkerOverlay extends ConsumerStatefulWidget {
   /// [position] ist `null`, solange es keine Ortung gibt. Dann zeichnet das
   /// Widget nichts, genau wie die Quelle den Marker bis zum ersten echten
   /// GPS-Wert auf `display: none` hält.
-  const UserMarkerOverlay({this.position, super.key});
+  const UserMarkerOverlay({
+    this.position,
+    this.headingDegrees,
+    this.cheers,
+    this.onTap,
+    this.tapLabel,
+    super.key,
+  });
 
   /// Die Kennung des Markers, für Tests.
   static const Key markerKey = Key('user-marker');
@@ -104,8 +125,37 @@ class UserMarkerOverlay extends ConsumerStatefulWidget {
   /// Die Kennung des Pulsrings, für Tests.
   static const Key pulseKey = Key('user-marker-pulse');
 
+  /// Die Kennung der gestreckten Figur samt Ring und Kegel, für Tests.
+  static const Key shellKey = Key('user-marker-shell');
+
+  /// Die Kennung der antippbaren Figurenbox, für Tests.
+  static const Key figureKey = Key('user-marker-figure');
+
+  /// Die Kennung des Lichtkegels, für Tests.
+  static const Key beamKey = Key('user-marker-beam');
+
   /// Die eigene Koordinate, `null` ohne Ortung.
   final MapPosition? position;
+
+  /// Die Blickrichtung in Grad für den Lichtkegel, `null` heißt kein Kegel.
+  ///
+  /// Ob es eine Richtung gibt, entscheidet der Kartenbildschirm (Kompass da
+  /// und lebendig). Dieses Widget dreht nur um die Kartenrichtung.
+  final ValueListenable<double?>? headingDegrees;
+
+  /// Wie oft die Figur bisher jubeln sollte, siehe `avatarScriptsToSend`.
+  final ValueListenable<int>? cheers;
+
+  /// Ein Tipp auf die Figur, `null` heißt: sie ist nicht antippbar.
+  ///
+  /// Nur die Figurenbox nimmt den Tipp an, Ring und Kegel nicht, wie in der
+  /// Quelle (`pointer-events: auto` nur am `.tourist-3d-container`,
+  /// `screen-map.jsx:3036-3047`). Was der Tipp bewirkt, entscheidet der
+  /// Aufrufer.
+  final VoidCallback? onTap;
+
+  /// Der Text für Bildschirmleser, `map.avatarTapAria`.
+  final String? tapLabel;
 
   @override
   ConsumerState<UserMarkerOverlay> createState() => _UserMarkerOverlayState();
@@ -118,6 +168,13 @@ class _UserMarkerOverlayState extends ConsumerState<UserMarkerOverlay>
 
   /// Wo die Figur auf dem Bildschirm steht, `null` vor der ersten Projektion.
   MapScreenPoint? _screen;
+
+  /// Die letzte gemeldete Kamera, `null` vor der ersten Meldung.
+  ///
+  /// Sie trägt Zoom (Größe), Blickrichtung und Neigung (Kegel). Ohne
+  /// Meldung gilt der Heimatzoom und Norden ohne Neigung; die erste Meldung
+  /// kommt, sobald die Karte lebt.
+  MapCameraView? _view;
 
   /// Die Ortung, gegen die die nächste gemessen wird.
   MapPosition? _previous;
@@ -144,7 +201,7 @@ class _UserMarkerOverlayState extends ConsumerState<UserMarkerOverlay>
     _cameraSubscription = ref
         .read(mapHostProvider)
         .cameraChanges
-        .listen((MapCameraView _) => _requestProjection());
+        .listen(_onCamera);
     final MapPosition? position = widget.position;
     if (position != null) {
       _onFix(position);
@@ -170,6 +227,26 @@ class _UserMarkerOverlayState extends ConsumerState<UserMarkerOverlay>
     _walkTimer?.cancel();
     _pulse.dispose();
     super.dispose();
+  }
+
+  /// Die Kamera hat sich bewegt.
+  ///
+  /// **Neu gebaut wird nur, wenn sich Größe, Blickrichtung oder Neigung
+  /// ändern.** Die Größe ist auf drei Stellen gerundet, und genau dafür:
+  /// ein Schwenk ohne Zoom ändert keine davon, und ein Zoom ändert sie nur
+  /// in Stufen. Die Lage auf dem Bildschirm baut ohnehin die Projektion neu.
+  void _onCamera(MapCameraView view) {
+    final MapCameraView? before = _view;
+    _view = view;
+    final bool changed =
+        before == null ||
+        avatarScaleAtZoom(before.zoom) != avatarScaleAtZoom(view.zoom) ||
+        before.bearing != view.bearing ||
+        before.pitch != view.pitch;
+    if (changed && _screen != null) {
+      setState(() {});
+    }
+    _requestProjection();
   }
 
   /// Eine neue Ortung ist eingetroffen.
@@ -315,32 +392,128 @@ class _UserMarkerOverlayState extends ConsumerState<UserMarkerOverlay>
     final double top =
         at.yInScreenPixels / devicePixelRatio - avatarMarkerHeight;
 
+    final MapCameraView? view = _view;
+    final double scale = avatarScaleAtZoom(view?.zoom ?? avatarHomeZoom);
+    final VoidCallback? onTap = widget.onTap;
+
+    // **Die Animation kommt von hier und nicht aus dem Kind.** Der Taktgeber
+    // des Rings feuert sechzigmal je Sekunde, und er erreicht nur den
+    // `AnimatedBuilder` im Ring; dieser Aufbau läuft je Ortung. `AvatarView`
+    // merkt vom Pulsschlag also nichts.
+    final AvatarAnimation animation = avatarAnimationAt(
+      _walkUntil,
+      DateTime.now(),
+    );
+    final AvatarFigureBuilder buildFigure = ref.watch(
+      avatarFigureBuilderProvider,
+    );
+    final ValueListenable<int>? cheers = widget.cheers;
+    Widget figure = SizedBox(
+      key: UserMarkerOverlay.figureKey,
+      width: avatarFigureWidth,
+      height: avatarFigureHeight,
+      child: cheers == null
+          ? buildFigure(animation, 0)
+          : ValueListenableBuilder<int>(
+              valueListenable: cheers,
+              builder: (BuildContext context, int count, Widget? child) =>
+                  buildFigure(animation, count),
+            ),
+    );
+    // **Nur die Figurenbox nimmt den Tipp an**, Ring und Kegel lassen ihn zu
+    // den Ballons und zur Karte durch. Ohne Rückruf bleibt auch die Figur
+    // durchlässig, wie vor P30.
+    figure = onTap == null
+        ? IgnorePointer(child: figure)
+        : Semantics(
+            button: true,
+            label: widget.tapLabel,
+            excludeSemantics: true,
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: onTap,
+              child: figure,
+            ),
+          );
+
     return Positioned(
       left: left,
       top: top,
       width: avatarMarkerWidth,
       height: avatarMarkerHeight,
-      child: IgnorePointer(
-        child: RepaintBoundary(
-          key: UserMarkerOverlay.markerKey,
+      child: RepaintBoundary(
+        key: UserMarkerOverlay.markerKey,
+        // Gestreckt um den Fuß, wie `transformOrigin: '50% 100%'` der
+        // Quelle (`screen-map.jsx:3066`): die Figur wächst nach oben und
+        // bleibt auf ihrem Punkt stehen.
+        child: Transform.scale(
+          key: UserMarkerOverlay.shellKey,
+          scale: scale,
+          alignment: Alignment.bottomCenter,
           child: Stack(
             alignment: Alignment.bottomCenter,
+            // Der Kegel ragt in jede Richtung 118 Punkte über seine Spitze
+            // hinaus, also auch unter den Fuß. Abgeschnitten wäre er ein
+            // halber Kegel, sobald man nach Süden schaut.
+            clipBehavior: Clip.none,
             children: <Widget>[
-              _Pulse(controller: _pulse),
-              SizedBox(
-                width: avatarFigureWidth,
-                height: avatarFigureHeight,
-                // **Die Animation kommt von hier und nicht aus dem Kind.**
-                // Der Taktgeber des Rings feuert sechzigmal je Sekunde, und
-                // er erreicht nur den `AnimatedBuilder` im Ring; dieser
-                // Aufbau läuft je Ortung. `AvatarView` merkt vom Pulsschlag
-                // also nichts.
-                child: ref.watch(avatarFigureBuilderProvider)(
-                  avatarAnimationAt(_walkUntil, DateTime.now()),
+              if (widget.headingDegrees case final ValueListenable<double?> h)
+                _Beam(
+                  headingDegrees: h,
+                  mapBearingDegrees: view?.bearing ?? 0,
+                  pitchDegrees: view?.pitch ?? 0,
                 ),
-              ),
+              _Pulse(controller: _pulse),
+              figure,
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Der Lichtkegel an den Füßen, `screen-map.jsx:787-797`.
+///
+/// Liegt im Stapel unter Ring und Figur, wie in der Quelle (`z-index:0`, im
+/// DOM vor dem Ring). Baut nur selbst neu, wenn eine neue Richtung kommt;
+/// Kartenrichtung und Neigung bringt der Aufbau des Markers.
+class _Beam extends StatelessWidget {
+  const _Beam({
+    required this.headingDegrees,
+    required this.mapBearingDegrees,
+    required this.pitchDegrees,
+  });
+
+  final ValueListenable<double?> headingDegrees;
+  final double mapBearingDegrees;
+  final double pitchDegrees;
+
+  @override
+  Widget build(BuildContext context) {
+    return Positioned(
+      left: avatarMarkerWidth / 2,
+      top: avatarMarkerHeight - avatarBeamApexBottomOffset,
+      child: IgnorePointer(
+        child: ValueListenableBuilder<double?>(
+          valueListenable: headingDegrees,
+          builder: (BuildContext context, double? heading, Widget? child) {
+            if (heading == null) {
+              return const SizedBox.shrink();
+            }
+            return Transform(
+              key: UserMarkerOverlay.beamKey,
+              transform: avatarBeamTransform(
+                headingDegrees: heading,
+                mapBearingDegrees: mapBearingDegrees,
+                pitchDegrees: pitchDegrees,
+              ),
+              child: child,
+            );
+          },
+          // Ein Kasten ohne Größe, der um seinen Ursprung malt: die Spitze
+          // ist der Drehpunkt, wie die 0 × 0-Box der Quelle.
+          child: const CustomPaint(painter: AvatarBeamPainter()),
         ),
       ),
     );
@@ -388,13 +561,17 @@ class _Pulse extends StatelessWidget {
             ),
           );
         },
-        child: const DecoratedBox(
-          key: UserMarkerOverlay.pulseKey,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            gradient: RadialGradient(
-              colors: avatarPulseColors,
-              stops: avatarPulseStops,
+        // Durchlässig: ein `DecoratedBox` mit Kreis nimmt sonst jeden Tipp
+        // in seiner Fläche an, und die Ballons darunter bekämen keinen.
+        child: const IgnorePointer(
+          child: DecoratedBox(
+            key: UserMarkerOverlay.pulseKey,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              gradient: RadialGradient(
+                colors: avatarPulseColors,
+                stops: avatarPulseStops,
+              ),
             ),
           ),
         ),

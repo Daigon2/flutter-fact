@@ -49,6 +49,7 @@ import 'package:fact_app/features/challenges/presentation/widgets/hunt_pill.dart
 import 'package:fact_app/features/collection/presentation/pages/collection_page.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/user_location_providers.dart';
 import 'package:fact_app/features/discovery/presentation/pages/map_page.dart';
+import 'package:fact_app/features/discovery/presentation/user_marker_cues.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_id.dart';
 import 'package:fact_app/features/facts/presentation/pages/fact_page.dart';
 import 'package:fact_app/features/identity/presentation/pages/login_page.dart';
@@ -182,10 +183,18 @@ class MapRoute extends GoRouteData with $MapRoute {
           // `map/presentation/avatar/`, und Regel 18 lässt `discovery` von
           // dort nur `map/domain/` sehen. Die Ortung, die schon für
           // `HuntPill` gelesen wird, geht hier ein zweites Mal hinein.
-          userMarker: UserMarkerOverlay(
+          //
+          // Seit P30 ein Bauplan: Blickrichtung, Jubel und Tipp kommen vom
+          // Kartenbildschirm (`user_marker_cues.dart`), und nur dieser Adapter
+          // kennt beide Seiten.
+          userMarker: (UserMarkerCues cues) => UserMarkerOverlay(
             position: fix == null
                 ? null
                 : MapPosition(latitude: fix.latitude, longitude: fix.longitude),
+            headingDegrees: cues.headingDegrees,
+            cheers: cues.cheers,
+            onTap: cues.onTap,
+            tapLabel: cues.tapLabel,
           ),
           // Derselbe Kompositions-Grund wie bei `mapSurface`, nur für Regel 8
           // statt Regel 18: `challenges/presentation` ist für `discovery`
