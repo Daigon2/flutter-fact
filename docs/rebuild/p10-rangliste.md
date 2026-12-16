@@ -45,7 +45,9 @@ weit hinter der Liste.
 (`default true`, `20261021225153_foundation.sql:42`).
 `set_rankings_visibility(p_visible, p_expected_version, p_operation)` ändert
 das, nur für das eigene Konto; `40001` bei veralteter Version. Nach dem
-Ausblenden fehlt das Konto sofort in Liste und Karte (gemessen).
+Ausblenden fehlt das Konto sofort in Liste und Karte (gemessen). Den Stand liest
+die App aus `public.profiles.show_in_rankings`, die Version aus derselben Zeile.
+Sie ist die des ganzen Profils, ein neuer Benutzername erhöht sie auch.
 
 ## 2. Was die PWA tut
 
@@ -79,6 +81,27 @@ Ausblenden fehlt das Konto sofort in Liste und Karte (gemessen).
 - **Eine unlesbare Zeile** lässt die ganze Antwort scheitern. Eine Liste, in
   der still jemand fehlt, wäre falsch.
 
+### Der Schalter „In der Rangliste zeigen“ (P10b)
+
+In den Einstellungen des Profils, nur mit Konto. `profile` bekommt ihn wie die
+Rangliste von `app_routes.dart`.
+
+- **Er zeigt nur Bestätigtes.** Solange der Stand nicht gelesen ist, steht
+  „Lädt …“ da und kein Schalter. Beim Speichern bleibt er gesperrt auf dem alten
+  Stand, mit „Speichert …“. Danach gilt, was der Server zurückgibt.
+- **Bei einem Fehler** liest die App einmal nach, denn der Server kann
+  geschrieben haben, obwohl die Antwort verloren ging. Stimmt der Stand dann,
+  ist alles gut. Sonst springt der Schalter zurück, mit „Speichern hat nicht
+  geklappt …“. Nach 10 Sekunden ohne Antwort gilt ein Versuch als gescheitert.
+- **Kontowechsel:** der Stand hängt am Konto (`family`), wie bei
+  `progressProvider`. Vor dem Schreiben prüft der Adapter, ob noch dasselbe
+  Konto angemeldet ist: der Server nimmt das Konto aus dem Token.
+- **Danach** laden Liste und eigener Platz neu, auch wenn man das Profil beim
+  Speichern verlässt. Scheitert das Neuladen, verschwindet der Platz. Vorher
+  blieb in dem Fall der alte stehen.
+- **Version:** vor jedem Schreiben frisch gelesen. Zwei Geräte überschreiben
+  sich also, das letzte gewinnt; bei einem Ja/Nein ist das gewollt.
+
 ## 4. Abweichungen von der PWA
 
 | Was | Warum |
@@ -93,13 +116,14 @@ Ausblenden fehlt das Konto sofort in Liste und Karte (gemessen).
 | Figur 🧭 bei allen | Der Server liefert keinen Avatar, und die eigene Figur hat noch keine Einstellung. |
 | Kein Platz rechts im Kopf des Bereichs | Er stünde nur da, wenn das Profil bei jedem Öffnen lädt. Die Pille im Reisebuch zeigt ihn. |
 | „Sammler-Rang bald verfügbar“ im Reisebuch entfällt | Die PWA zeigt es seit Oktober nicht mehr, und es stimmt nicht mehr. |
+| Schalter zum Ausblenden | Die PWA hat keinen. Wer öffentlich gelistet wird, muss das abstellen können. J22. |
 
 Befunde der PWA: E-97 (Fehler sieht aus wie leere Liste), E-98 (Screenreader
 hört weder Platz noch Punkte), E-99 (Gleichstand).
 
 ## 5. Offen
 
-- J22: sichtbar ab der Registrierung, ohne Schalter.
+- J22: Schalter gebaut, anfangs an; der Eigentümer kann es noch ändern.
 - J23: Texte und Gäste.
 - D8: Geschichten und Titel auf der Karte.
 - P24: je Stadt und Woche.

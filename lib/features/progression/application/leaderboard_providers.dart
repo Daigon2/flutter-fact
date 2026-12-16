@@ -43,7 +43,9 @@ final ownRankProvider = Provider.autoDispose<int?>((ref) {
   if (account == null) {
     return null;
   }
-  final RankedPlayer? own = ref.watch(ownRankedPlayerProvider(account)).value;
+  final RankedPlayer? own = ref
+      .watch(ownRankedPlayerProvider(account))
+      .valueIfCurrent;
   return own != null && own.score > 0 ? own.rank : null;
 });
 
@@ -52,6 +54,15 @@ final playerCardProvider = FutureProvider.autoDispose
     .family<RankedPlayer?, String>(
       (ref, handle) => ref.watch(leaderboardRepositoryProvider).card(handle),
     );
+
+/// Der Wert, aber nicht der von vor einem gescheiterten Neuladen.
+///
+/// `value` behält ihn in diesem Fall. Wer sich eben ausgeblendet hat (P10b),
+/// sähe ohne Netz sonst weiter seinen alten Platz.
+extension CurrentValue<T> on AsyncValue<T> {
+  /// `null` beim ersten Laden und nach einem Fehler.
+  T? get valueIfCurrent => hasError ? null : value;
+}
 
 /// Lädt neu, wenn sich der eigene Punktestand ändert, etwa nach dem Sammeln.
 /// Das erste Laden des Stands zählt nicht als Änderung.

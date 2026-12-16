@@ -1,15 +1,18 @@
 import 'package:fact_app/core/diagnostics/diagnostic_sink.dart';
+import 'package:fact_app/core/types/operation_id.dart';
 import 'package:fact_app/features/progression/domain/entities/ranked_player.dart';
 import 'package:fact_app/features/progression/domain/repositories/leaderboard_repository.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-/// Liest `get_leaderboard` und `get_player_card`
+/// Liest `get_leaderboard` und `get_player_card` und schreibt die eigene
+/// Sichtbarkeit über `set_rankings_visibility`
 /// (`20261023094152_public_progression_foundation.sql`).
 class SupabaseLeaderboardRepository implements LeaderboardRepository {
   /// Liest über den Client, meldet an die Diagnosesenke.
   SupabaseLeaderboardRepository(
     this._client, {
     this._diagnostics = const SilentDiagnosticSink(),
+    this._visibilityTimeout = const Duration(seconds: 10),
   });
 
   /// Die Liste.
@@ -17,6 +20,9 @@ class SupabaseLeaderboardRepository implements LeaderboardRepository {
 
   /// Ein einzelner Eintrag.
   static const String cardFunction = 'get_player_card';
+
+  /// Setzt `show_in_rankings` am eigenen Konto, mit erwarteter Version.
+  static const String visibilityFunction = 'set_rankings_visibility';
 
   /// Die View mit der eigenen Profilzeile.
   static const String profileView = 'profiles';
@@ -26,6 +32,9 @@ class SupabaseLeaderboardRepository implements LeaderboardRepository {
 
   final SupabaseClient _client;
   final DiagnosticSink _diagnostics;
+
+  /// Ohne Grenze bliebe der Schalter bei totem Netz für immer gesperrt.
+  final Duration _visibilityTimeout;
 
   @override
   Future<List<RankedPlayer>> top({required int limit}) => _guard(() async {
@@ -56,6 +65,56 @@ class SupabaseLeaderboardRepository implements LeaderboardRepository {
     }
     return _card(_text(rows.first, 'public_handle'));
   });
+
+  @override
+  Future<bool> isVisible(String userId) => _guard(
+    () async => (await _visibility(userId).timeout(_visibilityTimeout)).visible,
+  );
+
+  @override
+  Future<bool> setVisible(String userId, {required bool visible}) => _guard(
+    () =>
+        _writeVisibility(userId, visible: visible).timeout(_visibilityTimeout),
+  );
+
+  Future<bool> _writeVisibility(String userId, {required bool visible}) async {
+    final int version = (await _visibility(userId)).version;
+    // Der Server nimmt das Konto aus dem Token, das jetzt gilt, und nicht aus
+    // [userId]. Nach einem Kontowechsel träfe es den Falschen.
+    if (_client.auth.currentUser?.id != userId) {
+      throw const LeaderboardUnavailable('account_changed');
+    }
+    final Object? answer = await _client.rpc<Object?>(
+      visibilityFunction,
+      params: <String, dynamic>{
+        'p_visible': visible,
+        'p_expected_version': version,
+        'p_operation': newOperationId(),
+      },
+    );
+    if (answer case {'data': {'visible': final bool confirmed}}) {
+      return confirmed;
+    }
+    throw const LeaderboardUnavailable('unreadable_visibility');
+  }
+
+  Future<({bool visible, int version})> _visibility(String userId) async {
+    final List<Map<String, dynamic>> rows = await _client
+        .from(profileView)
+        .select('show_in_rankings,version')
+        .eq('id', userId)
+        .limit(1);
+    if (rows.isEmpty) {
+      throw const LeaderboardUnavailable('profile_missing');
+    }
+    if (rows.first case {
+      'show_in_rankings': final bool visible,
+      'version': final int version,
+    }) {
+      return (visible: visible, version: version);
+    }
+    throw const LeaderboardUnavailable('unreadable_visibility');
+  }
 
   Future<RankedPlayer?> _card(String handle) async {
     final Object? answer = await _client.rpc<Object?>(

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:fact_app/app/app.dart';
 import 'package:fact_app/app/localization/app_language.dart';
 import 'package:fact_app/app/localization/language_preference_store.dart';
@@ -225,6 +227,181 @@ void main() {
       expect(find.text('Dein Rang'), findsNothing);
       expect(find.text('Schließen'), findsNothing);
     });
+  });
+
+  group('In der Rangliste zeigen (P10b)', () {
+    const String label = 'In der Rangliste zeigen';
+
+    bool? shown(WidgetTester tester) =>
+        tester.widget<Switch>(find.byType(Switch)).value;
+
+    testWidgets('steht, wie der Server es sagt, und schreibt dorthin', (
+      WidgetTester tester,
+    ) async {
+      await pumpApp(tester, session: signedIn);
+      await openProfile(tester);
+      expect(find.text(label), findsOneWidget);
+      expect(shown(tester), isTrue);
+
+      await tester.tap(find.byType(Switch));
+      await tester.pumpAndSettle();
+
+      expect(leaderboard.visibilityWrites, <(String, bool)>[('user-1', false)]);
+      expect(shown(tester), isFalse);
+    });
+
+    testWidgets('nach dem Ausblenden ist „Dein Rang“ weg, auch im Reisebuch', (
+      WidgetTester tester,
+    ) async {
+      await pumpApp(tester, session: signedIn);
+      const CollectionRoute().go(tester.element(find.byType(FloatingTabBar)));
+      await tester.pumpAndSettle();
+      expect(find.text('#37'), findsOneWidget);
+      await openProfile(tester);
+      await tapText(tester, 'Rangliste');
+      expect(find.text('Dein Rang'), findsOneWidget);
+
+      await tester.ensureVisible(find.byType(Switch));
+      await tester.tap(find.byType(Switch));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Dein Rang'), findsNothing);
+      const CollectionRoute().go(tester.element(find.byType(FloatingTabBar)));
+      await tester.pumpAndSettle();
+      expect(find.text('#37'), findsNothing);
+    });
+
+    testWidgets('beim Speichern gesperrt, mit dem alten Stand', (
+      WidgetTester tester,
+    ) async {
+      await pumpApp(tester, session: signedIn);
+      await openProfile(tester);
+      leaderboard.holdWrite = Completer<void>();
+
+      await tester.tap(find.byType(Switch));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Speichert …'), findsOneWidget);
+      expect(shown(tester), isTrue);
+      expect(tester.widget<Switch>(find.byType(Switch)).onChanged, isNull);
+
+      leaderboard.holdWrite!.complete();
+      await tester.pumpAndSettle();
+      expect(find.text('Speichert …'), findsNothing);
+      expect(shown(tester), isFalse);
+    });
+
+    testWidgets('scheitert das Speichern, steht er zurück und sagt es', (
+      WidgetTester tester,
+    ) async {
+      await pumpApp(tester, session: signedIn);
+      await openProfile(tester);
+      leaderboard.offline = true;
+
+      await tester.tap(find.byType(Switch));
+      await tester.pumpAndSettle();
+
+      expect(shown(tester), isTrue);
+      expect(
+        find.textContaining('Speichern hat nicht geklappt'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('ohne bestätigten Stand gibt es keinen Schalter', (
+      WidgetTester tester,
+    ) async {
+      await pumpApp(tester, session: signedIn);
+      leaderboard.holdRead = Completer<void>();
+      await openProfile(tester);
+      expect(find.byType(Switch), findsNothing);
+      expect(find.text('Lädt …'), findsOneWidget);
+
+      leaderboard.offline = true;
+      leaderboard.holdRead!.complete();
+      await tester.pump();
+      await tester.pump();
+      expect(find.byType(Switch), findsNothing);
+      expect(find.textContaining('Laden hat nicht geklappt'), findsOneWidget);
+
+      leaderboard.offline = false;
+      await tapText(tester, 'Nochmal versuchen');
+      expect(shown(tester), isTrue);
+    });
+
+    testWidgets('ein Gast sieht ihn nicht und fragt nichts', (
+      WidgetTester tester,
+    ) async {
+      await pumpApp(tester);
+      await openProfile(tester);
+
+      expect(find.text(label), findsNothing);
+      expect(find.byType(Switch), findsNothing);
+      expect(leaderboard.visibilityReads, 0);
+    });
+
+    testWidgets('wechselt das Konto, gilt sofort nichts vom vorigen', (
+      WidgetTester tester,
+    ) async {
+      await pumpApp(tester, session: signedIn);
+      leaderboard.hidden.add('user-1');
+      await openProfile(tester);
+      expect(shown(tester), isFalse);
+
+      leaderboard.holdRead = Completer<void>();
+      auth.emit(const AuthSession.signedIn(userId: 'user-2'));
+      await tester.pumpAndSettle();
+      expect(find.byType(Switch), findsNothing);
+
+      leaderboard.holdRead!.complete();
+      await tester.pumpAndSettle();
+      expect(shown(tester), isTrue);
+    });
+
+    testWidgets('sagt einem Screenreader, was er schaltet und wie er steht', (
+      WidgetTester tester,
+    ) async {
+      await pumpApp(tester, session: signedIn);
+      await openProfile(tester);
+
+      expect(
+        tester.getSemantics(find.byType(Switch)),
+        isSemantics(label: label, hasToggledState: true, isToggled: true),
+      );
+      expect(tester.getSize(find.byType(Switch)).height, greaterThan(47));
+    });
+
+    testWidgets('auf Englisch', (WidgetTester tester) async {
+      await pumpApp(tester, session: signedIn, language: AppLanguage.en);
+      await openProfile(tester);
+
+      expect(find.text('Show me on the leaderboard'), findsOneWidget);
+      leaderboard.offline = true;
+      await tester.tap(find.byType(Switch));
+      await tester.pumpAndSettle();
+      expect(find.textContaining("Couldn't save"), findsOneWidget);
+    });
+
+    for (final AppLanguage language in AppLanguage.values) {
+      testWidgets('Meldung bei 320 px und doppelter Schrift '
+          '(${language.code})', (WidgetTester tester) async {
+        tester.platformDispatcher.textScaleFactorTestValue = 2;
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+        await pumpApp(
+          tester,
+          session: signedIn,
+          language: language,
+          screen: const Size(320, 568),
+        );
+        await openProfile(tester);
+        leaderboard.offline = true;
+        await tester.ensureVisible(find.byType(Switch));
+        await tester.tap(find.byType(Switch));
+        await tester.pumpAndSettle();
+
+        expect(shown(tester), isTrue);
+      });
+    }
   });
 
   group('Abmelden', () {

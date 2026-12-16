@@ -59,10 +59,10 @@ Pakete P06 bis P11.
 | 24 | Damals/Heute | offen | keine im Schema; Daten kuratiert aus `damals-heute.jsx` | `facts` |
 | 25 | Audio-Dienst | fertig | keine | `lib/services/speech` |
 | 26 | Karten-Audio-Kopplung | fertig | keine | `discovery`, `lib/services/audio` |
-| 27 | Rätsel-Sheet mit vollem Mapping | fertig | `get_fact_puzzles`; fehlt: Auswerter (P13) | `puzzles` |
-| 28 | Alle Rätseltypen | gesperrt `[!]` (E-08); Foto-Rätsel nicht in v1 | `get_fact_puzzles`; fehlt: Auswerter `submit_puzzle_answer` (P13) | `puzzles` |
-| 29 | Hinweis im Rätsel | offen | `get_fact_puzzles`; fehlt: Auswerter (P13) | `puzzles` |
-| 30 | Auflösungs-Bildschirm | offen | `get_fact_puzzles`; fehlt: Auswerter (P13) | `puzzles` |
+| 27 | Rätsel-Sheet mit vollem Mapping | fertig | `get_fact_puzzles`; Auswerter (P13) da, App P21 | `puzzles` |
+| 28 | Alle Rätseltypen | gesperrt `[!]` (E-08); Foto-Rätsel nicht in v1 | `get_fact_puzzles`; Auswerter `submit_puzzle_answer` (P13) da, App P21 | `puzzles` |
+| 29 | Hinweis im Rätsel | offen | `get_fact_puzzles`; Auswerter (P13) da, App P21 | `puzzles` |
+| 30 | Auflösungs-Bildschirm | offen | `get_fact_puzzles`; Auswerter (P13) da, App P21 | `puzzles` |
 | 31 | Hinweis-Ökonomie | **lokal fertig, Server fehlt** | fehlt: Hinweis-Kauf als Wallet-Buchung (P15) | `challenges`, `progression` |
 | 32 | Punkte gegen Münzen | gesperrt `[!]` (E-19) | fehlt: Hinweis-Kauf (P15); Betrag bestimmt nie der Client | `progression` |
 | 33 | Assistent | fertig | keine | `challenges` |
@@ -70,7 +70,7 @@ Pakete P06 bis P11.
 | 35 | Hotspot-Auswahl | fertig | keine | `challenges` |
 | 36 | Phasen-Maschine | fertig | keine (Jagd lokal, ADR-007) | `challenges` |
 | 37 | Active-UI, Jagd-Pille | fertig | keine | `challenges` |
-| 38 | Rätsel und Ökonomie in der Jagd | gesperrt `[!]` (E-08 über Schritt 28) | `get_fact_puzzles`; fehlt: Auswerter (P13) | `challenges`, `puzzles` |
+| 38 | Rätsel und Ökonomie in der Jagd | gesperrt `[!]` (E-08 über Schritt 28) | `get_fact_puzzles`; Auswerter (P13) da, App P21 | `challenges`, `puzzles` |
 | 39 | Pause und Ergebnis | fertig | keine; Gutschrift am Jagdende fehlt (E-19: Zeit rechnet der Server) | `challenges` |
 | 40 | Gruppen-Flow | **nach v1** (`[ ]`) | keine im Schema (ADR-009 beschreibt Realtime) | `challenges` |
 | 41 | Tour-Setup | **nach v1** (`[!]`) | keine im Schema | `tours` |

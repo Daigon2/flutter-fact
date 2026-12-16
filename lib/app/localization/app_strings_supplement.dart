@@ -48,6 +48,8 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'ranking.failed':
         'Die Rangliste lässt sich gerade nicht laden. Prüf deine Verbindung.',
     'ranking.cardGone': 'Diese Person steht nicht mehr in der Rangliste.',
+    // Schalter im Profil (P10b). Die PWA hat keinen, Wortlaut aus J22.
+    'ranking.showMe': 'In der Rangliste zeigen',
     // Städte-Blatt (P42), wenn es keine Liste gibt. Die PWA hat ihre Städte im
     // Programm und kennt diese Lagen nicht. Eigener Wortlaut, J19 in
     // `docs/rebuild/fragen.md`.
@@ -532,6 +534,7 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'ranking.failed':
         "We can't load the leaderboard right now. Check your connection.",
     'ranking.cardGone': 'This person is no longer on the leaderboard.',
+    'ranking.showMe': 'Show me on the leaderboard',
     'map.cities.titleUnknown': 'Our cities',
     'map.cities.empty': 'No city is live yet. Check back soon.',
     'map.cities.failed':

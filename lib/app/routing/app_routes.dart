@@ -79,6 +79,7 @@ import 'package:fact_app/features/profile/presentation/pages/profile_page.dart';
 import 'package:fact_app/features/progression/application/leaderboard_providers.dart';
 import 'package:fact_app/features/progression/presentation/widgets/leaderboard_section.dart';
 import 'package:fact_app/features/progression/presentation/widgets/level_path_sheet.dart';
+import 'package:fact_app/features/progression/presentation/widgets/ranking_visibility_switch.dart';
 import 'package:fact_app/features/settings/presentation/widgets/audio_activation_dialog.dart';
 import 'package:fact_app/map/domain/map_position.dart';
 import 'package:fact_app/map/presentation/avatar/user_marker_overlay.dart';
@@ -444,6 +445,7 @@ class ProfileRoute extends GoRouteData with $ProfileRoute {
           isSigningOut: ref.watch(accountSignOutProvider),
           // P10: die Rangliste gehört `progression` (Regel 8).
           ranking: const LeaderboardSection(),
+          rankingVisibility: const RankingVisibilitySwitch(),
           onSignIn: () => unawaited(
             const LoginRoute(returnToOrigin: true).push<void>(context),
           ),
