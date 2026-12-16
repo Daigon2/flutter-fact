@@ -67,6 +67,8 @@
       // (setGender), genau wie die Animation.
       var drehung = null;
       var aufnaeher = [];
+      // P36: angehalten überlebt ein Neuaufsetzen der Szene.
+      var angehalten = false;
 
       function mount() {
         if (!window.FactTourist || !host) {
@@ -95,10 +97,13 @@
         if (drehung !== null) {
           instanz.setYaw(drehung);
         }
+        if (angehalten) {
+          instanz.setPaused(true);
+        }
         return true;
       }
 
-      // Die Schnittstelle, die Flutter aufruft. Absichtlich klein: vier
+      // Die Schnittstelle, die Flutter aufruft. Absichtlich klein: fünf
       // Setzer, ein Ereignis und eine Frage. Alles, was mehr wäre, würde Zustand in den
       // WebView legen, und der ist die Seite, die man nicht testen kann.
       window.FactAvatar = {
@@ -153,6 +158,15 @@
             instanz.setPatches(aufnaeher);
           }
           return aufnaeher.length;
+        },
+        // P36: Bildschleife anhalten (Karte nicht vorn, App im Hintergrund)
+        // und wieder starten. Spart Akku, die Figur steht dann still.
+        setPaused: function (wert) {
+          angehalten = wert === true;
+          if (instanz) {
+            instanz.setPaused(angehalten);
+          }
+          return angehalten;
         },
         // Damit die Flutter-Seite nicht raten muss, ob die Szene steht.
         isReady: function () {

@@ -129,6 +129,7 @@ flutter:
     # von tool/bake_map_style.dart, nicht von Hand bearbeiten.
     # Drift prüfen: dart run tool/bake_map_style.dart --check
     - assets/map/fact_map_style.json
+    - assets/map/fact_map_style_night.json
 
     # Der Hinweiston des Audio-Modus, unveraendert aus
     # 02_Frontend/app/assets/beacon.mp3 der Verhaltensquelle uebernommen

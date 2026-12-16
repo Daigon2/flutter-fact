@@ -87,6 +87,19 @@ class TourNewcomerNotifier extends Notifier<bool> {
 /// Reihenfolge ist billig zuerst; [mapSettledProvider] steht zuletzt, damit
 /// ein Bestandsgerät nicht bei jedem Ankommen der Karte neu rechnet.
 final tourDueProvider = Provider<bool>((ref) {
+  if (!ref.watch(tourPendingProvider)) {
+    return false;
+  }
+  return ref.watch(mapSettledProvider);
+});
+
+/// Ob das Tutorial **noch kommen kann**: alle Bedingungen von
+/// [tourDueProvider] außer „Karte steht“.
+///
+/// P36: die Standort-Erklärkarte wartet darauf (`mapTourDone`,
+/// `screen-map.jsx:5856`). Ohne Karte-steht, weil die Karte ohne Ortung erst
+/// nach 8 s steht und die Erklärkarte sonst kurz vor dem Tutorial aufginge.
+final tourPendingProvider = Provider<bool>((ref) {
   if (ref.watch(tourShownProvider)) {
     return false;
   }
@@ -95,8 +108,5 @@ final tourDueProvider = Provider<bool>((ref) {
   }
   // Ein Konto mit Fortschritt ist nie Neuling, auch auf einem neuen Gerät
   // (`app.jsx:928-933`). Die Merkung dafür schreibt `OnboardingHost`.
-  if (ref.watch(collectedFactsProvider).isNotEmpty) {
-    return false;
-  }
-  return ref.watch(mapSettledProvider);
+  return ref.watch(collectedFactsProvider).isEmpty;
 });

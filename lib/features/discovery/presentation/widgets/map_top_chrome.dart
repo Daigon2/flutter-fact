@@ -227,12 +227,10 @@ class MapTopChrome extends ConsumerStatefulWidget {
 
   /// Ob die dunkle Fassung gezeichnet wird.
   ///
-  /// In der Quelle `mapDark`. Der Zweig existiert dort vollständig und wird
-  /// **nie erreicht**: `screen-map.jsx:1353` setzt den Zustand auf `false`,
-  /// und es gibt in der ganzen Datei kein `setMapDark`. Die Karte zwingt ihren
-  /// Rahmen zusätzlich auf hell (`:3081`), unabhängig vom App-Theme. Deshalb
-  /// hängt diese Fassung **nicht** an `Theme.of(context).brightness`: das wäre
-  /// eine Kopplung, die die Quelle nicht hat.
+  /// In der Quelle `mapDark`. Bis zum Stand `d6ab624` (18.10.2026) war das
+  /// fest `false`; seitdem folgt es dem App-Theme, `mapDark = theme ===
+  /// 'dark'` (`screen-map.jsx:2168`). `MapPage` reicht deshalb seit P36
+  /// `Theme.of(context).brightness` herein.
   final bool isDark;
 
   /// Ob der Modus-Umschalter gezeichnet wird. Vorgabe ist

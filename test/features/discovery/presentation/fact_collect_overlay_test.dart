@@ -676,6 +676,34 @@ void main() {
       expect(find.text(de.text('map.nfb.collect')), findsOneWidget);
     });
 
+    testWidgets('nah dran, aber zu schnell: `map.tooFast`, Tipp sammelt nicht '
+        '(P36)', (tester) async {
+      // `triggerCollect`, `sm:4882-4886`: über 2 m/s kein Sammeln per Tipp.
+      final ProviderContainer container = newContainer(
+        points: <MapOverlayPoint>[pointAt('7', 20)],
+        facts: <Fact>[factWith(7, 'Alter Peter')],
+      );
+      await pumpOverlay(tester, container: container);
+      await locateUser(tester, speed: 6);
+
+      await tap(tester, tapOn('7', 20));
+
+      expect(collected, isEmpty);
+      expect(find.text(de.text('map.tooFast')), findsOneWidget);
+      expect(find.text(de.text('map.nfb.collect')), findsOneWidget);
+
+      await tester.tap(find.text(de.text('map.nfb.collect')));
+      await tester.pump(const Duration(seconds: 2));
+      expect(collected, isEmpty);
+      expect(host.submitted, isEmpty);
+
+      // Wieder im Schritttempo: derselbe Knopf sammelt.
+      await locateUser(tester, speed: 1);
+      await tester.tap(find.text(de.text('map.nfb.collect')));
+      await tester.pump(const Duration(seconds: 2));
+      expect(collected, isNotEmpty);
+    });
+
     testWidgets('„Einsammeln“ bei weiter ungenauem GPS sammelt nicht und '
         'lässt die Karte stehen', (tester) async {
       // `collect_fact` lehnte diese Messung ab. Ein Münzflug ohne Gutschrift

@@ -20,7 +20,12 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../tool/bake_map_style.dart'
-    show describeStyleDrift, outputPath, upstreamPath, widenLineWidth;
+    show
+        describeStyleDrift,
+        nightOutputPath,
+        outputPath,
+        upstreamPath,
+        widenLineWidth;
 
 void main() {
   late Map<String, Object?> style;
@@ -486,6 +491,66 @@ void main() {
     });
   });
 
+  group(
+    'Nachtkarte (P36, `mapGamePalette(true)`, `screen-map.jsx:406-409`)',
+    () {
+      late Map<String, Map<String, Object?>> night;
+
+      setUpAll(() {
+        night = <String, Map<String, Object?>>{
+          for (final layer in _layers(_readJson(nightOutputPath)))
+            _id(layer): layer,
+        };
+      });
+
+      test('dieselben Layer in derselben Reihenfolge wie am Tag', () {
+        expect(
+          _layers(_readJson(nightOutputPath)).map(_id).toList(),
+          layers.map(_id).toList(),
+        );
+      });
+
+      test('dieselben Quellen, kein Schlüssel', () {
+        final Map<String, Object?> nightStyle = _readJson(nightOutputPath);
+        expect(nightStyle['sources'], style['sources']);
+        expect(nightStyle['glyphs'], style['glyphs']);
+        expect(nightStyle['sprite'], style['sprite']);
+        expect(
+          jsonEncode(nightStyle),
+          isNot(matches(RegExp('key=|api_key|access_token'))),
+        );
+      });
+
+      test('die Nachtfarben stehen an ihrem Platz', () {
+        expect(_paint(night['background']!)['background-color'], '#22402C');
+        expect(_paint(night['park']!)['fill-color'], '#1A5233');
+        expect(_paint(night['water']!)['fill-color'], '#1E4A7A');
+        expect(_paint(night['building-outline']!)['line-color'], '#2C3039');
+        final Map<String, Object?> house = _paint(night['building-3d']!);
+        expect(house['fill-extrusion-color'], '#454A57');
+        expect(house['fill-extrusion-opacity'], 0.85);
+        expect(_paint(night['road_motorway_casing']!)['line-color'], '#97A3B8');
+        expect(
+          _paint(night['road_secondary_tertiary']!)['line-color'],
+          '#4E5869',
+        );
+      });
+
+      test('Breiten und Sichtbarkeit sind die des Tages', () {
+        for (final MapEntry<String, Map<String, Object?>> entry
+            in byId.entries) {
+          final Map<String, Object?> dark = night[entry.key]!;
+          expect(
+            _paint(dark)['line-width'],
+            _paint(entry.value)['line-width'],
+            reason: entry.key,
+          );
+          expect(dark['layout'], entry.value['layout'], reason: entry.key);
+        }
+      });
+    },
+  );
+
   group('--check', () {
     late Directory temp;
 
@@ -493,6 +558,7 @@ void main() {
       temp = Directory.systemTemp.createTempSync('fact_map_style_check');
       _copyInto(temp, upstreamPath);
       _copyInto(temp, outputPath);
+      _copyInto(temp, nightOutputPath);
     });
 
     tearDownAll(() {

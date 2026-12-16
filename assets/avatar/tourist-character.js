@@ -474,9 +474,12 @@
     let raf = 0;
     const start = performance.now();
     let alive = true;
+    // FACT P36: angehalten, solange die Karte nicht vorn oder die App im
+    // Hintergrund ist (PWA screen-map.jsx:4214-4230, Akku).
+    let paused = false;
 
     function frame() {
-      if (!alive) return;
+      if (!alive || paused) return;
       const t = (performance.now() - start) / 1000;
       if (current === 'cheer' && t - (tourist.userData.__cheerT0 || 0) > CHEER_SECONDS) {
         current = afterCheer || 'idle';
@@ -517,6 +520,18 @@
       setYaw(v) { opts.autoRotate = false; opts.yaw = v; },
       // FACT P31: Stadt-Aufnäher, siehe setPatches oben.
       setPatches,
+      // FACT P36: Bildschleife anhalten und wieder starten.
+      setPaused(v) {
+        const next = !!v;
+        if (next === paused || !alive) return;
+        paused = next;
+        if (paused) {
+          cancelAnimationFrame(raf);
+          raf = 0;
+        } else {
+          raf = requestAnimationFrame(frame);
+        }
+      },
       get character() { return tourist; },
       get renderer() { return renderer; },
       dispose() {

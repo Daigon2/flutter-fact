@@ -193,6 +193,23 @@ bräuchte nur dein Ja. Sagst du bei J3 oder J4 Nein, braucht die Münz-Blase
 einen neuen Text.
 Einzelheiten in `docs/rebuild/p35-muenz-level.md`.
 
+### J13 Was sagt die Standort-Erklärkarte über den Standort?
+**Muss vor der Veröffentlichung entschieden sein:** der heutige Satz ist
+falsch, und eine falsche Datenschutzaussage darf nicht in den Store.
+**Lage:** Seit P36 kommt vor der Systemabfrage die Erklärkarte der PWA. Ihr
+Text endet mit „Er bleibt auf deinem Gerät.“ (englisch „It stays on your
+device.“). Das stimmt nicht: beim Sammeln schickt die App Breite und Länge an
+den Server (`collect_fact`), der prüft damit die 50 m. Gespeichert wird dort
+nur eine Prüfsumme, nicht der Ort. Gebaut ist bis zu deiner Antwort der Text
+der PWA (Befund E-85).
+**Empfehlung:** Den letzten Satz ersetzen. DE „Er geht nur beim Sammeln an
+FACT und wird dort nicht gespeichert.“, EN „It is only sent to FACT when you
+collect a story and is not stored.“ Ein Satz, der stimmt und trotzdem
+beruhigt.
+**Alternative:** Den Satz streichen. Kürzer, sagt aber nichts mehr über den
+Umgang mit dem Standort, und genau das fragen Leute vor dem Erlauben.
+Einzelheiten in `docs/rebuild/p36-gps.md`.
+
 ## Beantwortet
 
 - 15.12.2026, Janek: Runde 1 und 2 nach Empfehlung, siehe

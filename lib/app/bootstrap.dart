@@ -10,7 +10,9 @@ import 'package:fact_app/features/challenges/application/active_hunt_providers.d
 import 'package:fact_app/features/challenges/data/key_value_active_hunt_store.dart';
 import 'package:fact_app/features/collection/application/collect_fact_service.dart';
 import 'package:fact_app/features/collection/data/repositories/supabase_collection_repository.dart';
+import 'package:fact_app/features/discovery/application/location_prime_providers.dart';
 import 'package:fact_app/features/discovery/application/map_orientation_providers.dart';
+import 'package:fact_app/features/discovery/data/key_value_location_prime_store.dart';
 import 'package:fact_app/features/discovery/data/key_value_map_orientation_store.dart';
 import 'package:fact_app/features/facts/application/collected_facts_providers.dart';
 import 'package:fact_app/features/facts/application/fact_providers.dart';
@@ -208,6 +210,18 @@ ProviderScope productionProviderScope({
       locationServiceProvider.overrideWith(
         (ref) => const GeolocatorLocationService(),
       ),
+      // P36: Freigabe lesen und erst nach der Erklärkarte erfragen. Ohne
+      // diesen Override gälte der Standard „freigegeben“, und die Karte
+      // zeigte nie die Erklärkarte und nie „Standort aus“.
+      locationPermissionServiceProvider.overrideWith(
+        (ref) => const GeolocatorLocationService(),
+      ),
+      // P36: die Erklärkarte wartet, solange das Tutorial noch kommen kann
+      // (`mapTourDone`, `screen-map.jsx:5856`). `discovery` sieht
+      // `app/onboarding` nicht, die Komposition reicht die Antwort hinein.
+      locationPrimeHeldProvider.overrideWith(
+        (ref) => ref.watch(tourPendingProvider),
+      ),
       // P08c: Sammeln bucht auf dem Server. Ohne diesen Override antwortet
       // jedes Sammeln mit `CollectUnavailable`, und Münzen blieben aus.
       collectionRepositoryProvider.overrideWith(
@@ -288,6 +302,10 @@ ProviderScope productionProviderScope({
       // P26c: Norden oben oder Mitdrehen, je Gerät wie in der PWA.
       mapOrientationStoreProvider.overrideWithValue(
         KeyValueMapOrientationStore(preferences),
+      ),
+      // P36: die Wahl auf der Erklärkarte, `fact_loc_primed`.
+      locationPrimeStoreProvider.overrideWithValue(
+        KeyValueLocationPrimeStore(preferences),
       ),
       languagePreferenceStoreProvider.overrideWithValue(
         KeyValueLanguagePreferenceStore(preferences),

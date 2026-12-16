@@ -202,6 +202,62 @@ void main() {
     });
   });
 
+  group('Die Tempo-Sperre beim Tipp (P36, `sm:4882-4886`)', () {
+    test('über 2 m/s sammelt ein Tipp nicht und nennt den Grund', () {
+      final FactTapDecision decision = decideFactTap(
+        user: user,
+        accuracyInMeters: 8,
+        speedInMetersPerSecond: 2.01,
+        fact: northOf(10),
+      );
+
+      expect(decision.collects, isFalse);
+      expect(decision.tooFast, isTrue);
+      expect(decision.isLocked, isTrue);
+      expect(decision.distanceInMeters, closeTo(10, 0.001));
+    });
+
+    test('genau 2 m/s und unbekannt gelten als Schritttempo', () {
+      for (final double? speed in <double?>[2, 0, null]) {
+        final FactTapDecision decision = decideFactTap(
+          user: user,
+          accuracyInMeters: 8,
+          speedInMetersPerSecond: speed,
+          fact: northOf(10),
+        );
+        expect(decision.collects, isTrue, reason: '$speed');
+        expect(decision.tooFast, isFalse, reason: '$speed');
+      }
+    });
+
+    test('außerhalb der Sammelzone spielt das Tempo keine Rolle', () {
+      final FactTapDecision decision = decideFactTap(
+        user: user,
+        accuracyInMeters: 8,
+        speedInMetersPerSecond: 15,
+        fact: northOf(400),
+      );
+
+      expect(decision.tooFast, isFalse);
+      expect(decision.isLocked, isFalse);
+    });
+
+    test('ungenaues GPS geht vor dem Tempo', () {
+      // Eine Geschwindigkeit aus einer Ortung über 30 m ist selbst kaum
+      // belastbar; der Grund, den die Karte nennt, ist das GPS.
+      final FactTapDecision decision = decideFactTap(
+        user: user,
+        accuracyInMeters: 60,
+        speedInMetersPerSecond: 15,
+        fact: northOf(10),
+      );
+
+      expect(decision.gpsTooInaccurate, isTrue);
+      expect(decision.tooFast, isFalse);
+      expect(decision.isLocked, isTrue);
+    });
+  });
+
   group('toString', () {
     test('nennt keine Entfernung', () {
       // `security.md` §6: die Entfernung legt zusammen mit der öffentlich

@@ -40,6 +40,13 @@
 /// der beiden Skriptdateien es täte, wäre der Weg nach draußen offen, ohne
 /// dass es auffällt. Die Schranke kostet nichts und schließt die Klasse.
 ///
+/// ## Die Figur hält an, wenn niemand sie sieht (P36)
+///
+/// Ist der Kartenreiter nicht vorn ([TickerMode] aus) oder die App im
+/// Hintergrund, steht die Bildschleife (`FactAvatar.setPaused`), wie
+/// `screen-map.jsx:4214-4230`. Ob die Schleife auf dem Gerät wirklich
+/// steht, sieht nur ein Gerät.
+///
 /// ## Die Blickrichtung dreht die Figur (seit P31b)
 ///
 /// Bis P30 nahm die Figur keine Peilung. Seit `cd5b640` dreht die Quelle sie
@@ -48,6 +55,7 @@
 library;
 
 import 'package:fact_app/core/async/detached_work.dart';
+import 'package:fact_app/core/lifecycle/app_foreground.dart';
 import 'package:fact_app/map/presentation/avatar/avatar_bridge.dart';
 import 'package:fact_app/map/presentation/avatar/avatar_motion.dart';
 import 'package:flutter/material.dart';
@@ -112,11 +120,34 @@ class _AvatarViewState extends State<AvatarView> {
   int? _sentCheers;
   int? _sentYawDegrees;
   List<int>? _sentPatchColors;
+  bool? _sentPaused;
+
+  /// Ob der Zweig der Karte vorn liegt, aus [TickerMode] (P36).
+  bool _tickerEnabled = true;
+
+  /// Ob die App im Vordergrund ist (P36). Eigener Zuhörer und kein
+  /// Provider: dieses Widget ist bewusst ohne Riverpod.
+  bool _foreground = true;
+
+  late final AppLifecycleListener _lifecycle;
+
+  /// Angehalten, wenn die Karte nicht vorn oder die App im Hintergrund ist,
+  /// `screen-map.jsx:4217`: `paused = !isVisible || document.hidden`.
+  bool get _paused => !_tickerEnabled || !_foreground;
 
   @override
   void initState() {
     super.initState();
     _controller = WebViewController();
+    _lifecycle = AppLifecycleListener(
+      onStateChange: (AppLifecycleState state) {
+        final bool foreground = isForegroundLifecycle(state);
+        if (foreground != _foreground) {
+          _foreground = foreground;
+          _sync();
+        }
+      },
+    );
 
     // **Jeder dieser Aufrufe gibt ein Future zurück**, und jeder kann
     // scheitern: sie gehen über einen Plattformkanal. Ein gescheitertes
@@ -151,6 +182,7 @@ class _AvatarViewState extends State<AvatarView> {
             _sentCheers = null;
             _sentYawDegrees = null;
             _sentPatchColors = null;
+            _sentPaused = null;
             _ready = true;
             _sync();
           },
@@ -168,9 +200,25 @@ class _AvatarViewState extends State<AvatarView> {
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final bool enabled = TickerMode.valuesOf(context).enabled;
+    if (enabled != _tickerEnabled) {
+      _tickerEnabled = enabled;
+      _sync();
+    }
+  }
+
+  @override
   void didUpdateWidget(AvatarView oldWidget) {
     super.didUpdateWidget(oldWidget);
     _sync();
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
   }
 
   /// Schickt, was sich geändert hat.
@@ -193,6 +241,8 @@ class _AvatarViewState extends State<AvatarView> {
       sentCheers: _sentCheers,
       sentYawDegrees: _sentYawDegrees,
       sentPatchColors: _sentPatchColors,
+      paused: _paused,
+      sentPaused: _sentPaused,
     );
     if (scripts.isEmpty) {
       return;
@@ -213,6 +263,7 @@ class _AvatarViewState extends State<AvatarView> {
     _sentCheers = widget.cheers;
     _sentYawDegrees = widget.yawDegrees;
     _sentPatchColors = widget.patchColors;
+    _sentPaused = _paused;
   }
 
   @override

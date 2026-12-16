@@ -2,6 +2,7 @@
 //
 // Aufruf:
 //   dart run tool/bake_map_style.dart          schreibt assets/map/fact_map_style.json
+//                                              und assets/map/fact_map_style_night.json (P36)
 //   dart run tool/bake_map_style.dart --check  vergleicht nur, Exit-Code 1 bei Drift
 //
 // ── Warum gebacken und nicht zur Laufzeit umgefärbt ─────────────────────────
@@ -85,6 +86,14 @@ const upstreamPath = 'tool/map_style/liberty_upstream.json';
 /// Gebackenes Ergebnis, als Asset in `pubspec.yaml` eingetragen.
 const outputPath = 'assets/map/fact_map_style.json';
 
+/// Gebackene Nachtkarte (P36), ebenfalls Asset in `pubspec.yaml`.
+///
+/// Dieselben Quellen, Layer und Breiten wie [outputPath], nur die Farben aus
+/// [nightPalette]. Die Quelle stellt beim Theme-Wechsel nur die Farben um
+/// (`screen-map.jsx:3926-3935`), ohne `setStyle`; das geht mit
+/// `maplibre_gl 0.26.2` nicht (siehe oben), deshalb ein zweiter Stil.
+const nightOutputPath = 'assets/map/fact_map_style_night.json';
+
 /// Erwartete Größe von [upstreamPath], gemessen mit LF-Zeilenenden.
 ///
 /// Verglichen wird gegen den auf LF normalisierten Inhalt, nicht gegen die
@@ -124,6 +133,55 @@ const pgRoad = '#FFFDF7';
 
 /// `PG_ROAD_EDGE`: warmer Saum links und rechts der Fahrbahn.
 const pgRoadEdge = '#E3CD93';
+
+/// Die Farben einer Karte, `mapGamePalette` (`screen-map.jsx:403-415`, Stand
+/// `e24d67d`). Seit `d6ab624` gibt es zwei: Tag und Nacht (G10).
+class MapPalette {
+  const MapPalette({
+    required this.greenBase,
+    required this.greenPark,
+    required this.water,
+    required this.building,
+    required this.buildingEdge,
+    required this.buildingOpacity,
+    required this.road,
+    required this.roadEdge,
+  });
+
+  final String greenBase;
+  final String greenPark;
+  final String water;
+  final String building;
+  final String buildingEdge;
+  final double buildingOpacity;
+  final String road;
+  final String roadEdge;
+}
+
+/// Die Tagfarben, die `PG_*`-Konstanten oben.
+const dayPalette = MapPalette(
+  greenBase: pgGreenBase,
+  greenPark: pgGreenPark,
+  water: pgWater,
+  building: pgBuilding,
+  buildingEdge: pgBuildingEdge,
+  buildingOpacity: pgBuildingOpacity,
+  road: pgRoad,
+  roadEdge: pgRoadEdge,
+);
+
+/// Die Nachtfarben, `mapGamePalette(true)` (`screen-map.jsx:406-409`):
+/// dunkles Grün, gedämpfte Häuser, helle Straßenränder, tiefes Blau.
+const nightPalette = MapPalette(
+  greenBase: '#22402C',
+  greenPark: '#1A5233',
+  water: '#1E4A7A',
+  building: '#454A57',
+  buildingEdge: '#2C3039',
+  buildingOpacity: 0.85,
+  road: '#4E5869',
+  roadEdge: '#97A3B8',
+);
 
 /// `ROAD_FILL_F`: Verbreiterung der Fahrbahn.
 const roadFillFactor = 2.7;
@@ -210,19 +268,31 @@ void main(List<String> args) {
   final upstream = _decodeStyle(upstreamText, upstreamPath);
 
   final report = BakeReport();
-  final baked = bakeFactMapStyle(upstream, report: report);
-  final rendered = renderStyleJson(baked);
+  final rendered = renderStyleJson(bakeFactMapStyle(upstream, report: report));
+  final renderedNight = renderStyleJson(
+    bakeFactMapStyle(upstream, palette: nightPalette),
+  );
 
   if (checkOnly) {
-    _runCheck(rendered, report);
+    final day = _runCheck(outputPath, rendered);
+    final night = _runCheck(nightOutputPath, renderedNight);
+    if (!day || !night) {
+      exit(1);
+    }
+    report.print();
     return;
   }
 
-  final outFile = File(outputPath);
-  outFile.parent.createSync(recursive: true);
-  outFile.writeAsStringSync(rendered);
+  for (final (String path, String text) in <(String, String)>[
+    (outputPath, rendered),
+    (nightOutputPath, renderedNight),
+  ]) {
+    final outFile = File(path);
+    outFile.parent.createSync(recursive: true);
+    outFile.writeAsStringSync(text);
+    stdout.writeln('geschrieben: $path (${text.length} Zeichen)');
+  }
   report.print();
-  stdout.writeln('geschrieben: $outputPath (${rendered.length} Zeichen)');
 }
 
 bool _parseArgs(List<String> args) {
@@ -240,34 +310,34 @@ bool _parseArgs(List<String> args) {
   return checkOnly;
 }
 
-void _runCheck(String rendered, BakeReport report) {
-  final outFile = File(outputPath);
+/// Vergleicht [path] mit [rendered]. `true` heißt: stimmt überein.
+bool _runCheck(String path, String rendered) {
+  final outFile = File(path);
   if (!outFile.existsSync()) {
     stderr
-      ..writeln('Kartenstil-Check: $outputPath fehlt.')
+      ..writeln('Kartenstil-Check: $path fehlt.')
       ..writeln('Erzeugen: dart run tool/bake_map_style.dart');
-    exit(1);
+    return false;
   }
 
   final current = _normalizeLineEndings(outFile.readAsStringSync());
   if (current == _normalizeLineEndings(rendered)) {
-    report.print();
     stdout.writeln(
-      'Kartenstil-Check: $outputPath stimmt mit dem Ausgangsstil überein.',
+      'Kartenstil-Check: $path stimmt mit dem Ausgangsstil überein.',
     );
-    return;
+    return true;
   }
 
   final differences = describeStyleDrift(current, rendered);
   stderr.writeln(
-    'Kartenstil-Check: $outputPath weicht vom gebackenen Ergebnis ab '
+    'Kartenstil-Check: $path weicht vom gebackenen Ergebnis ab '
     '(${differences.length} Unterschied bzw. Unterschiede):',
   );
   for (final line in differences) {
     stderr.writeln('  $line');
   }
   stderr.writeln('Erneut erzeugen: dart run tool/bake_map_style.dart');
-  exit(1);
+  return false;
 }
 
 // ── Der Backvorgang ─────────────────────────────────────────────────────────
@@ -344,6 +414,7 @@ class BakeReport {
 Map<String, Object?> bakeFactMapStyle(
   Map<String, Object?> upstream, {
   BakeReport? report,
+  MapPalette palette = dayPalette,
 }) {
   final progress = report ?? BakeReport();
   final style = _deepCopyMap(upstream);
@@ -419,15 +490,15 @@ Map<String, Object?> bakeFactMapStyle(
       _setLayout(layer, 'visibility', 'visible');
       progress.buildingsRestored++;
       if (type == 'fill-extrusion') {
-        _setPaint(layer, 'fill-extrusion-color', pgBuilding);
+        _setPaint(layer, 'fill-extrusion-color', palette.building);
         _setPaint(layer, 'fill-extrusion-height', pgBuildingHeight);
         _setPaint(layer, 'fill-extrusion-base', 0);
-        _setPaint(layer, 'fill-extrusion-opacity', pgBuildingOpacity);
+        _setPaint(layer, 'fill-extrusion-opacity', palette.buildingOpacity);
         // Weiche Schatten: keine harten dunklen Wände.
         _setPaint(layer, 'fill-extrusion-vertical-gradient', false);
       } else if (type == 'fill') {
-        _setPaint(layer, 'fill-color', pgBuilding);
-        _setPaint(layer, 'fill-opacity', pgBuildingOpacity);
+        _setPaint(layer, 'fill-color', palette.building);
+        _setPaint(layer, 'fill-opacity', palette.buildingOpacity);
       }
       continue;
     }
@@ -462,7 +533,7 @@ Map<String, Object?> bakeFactMapStyle(
             sourceLayer == 'park' ||
             sourceLayer == 'aeroway')) {
       final isPark = sourceLayer == 'park' || _parkIdPattern.hasMatch(id);
-      final color = isPark ? pgGreenPark : pgGreenBase;
+      final color = isPark ? palette.greenPark : palette.greenBase;
       _setPaint(layer, 'fill-color', color);
       _setPaint(layer, 'fill-opacity', 1);
       _setPaint(layer, 'fill-outline-color', color);
@@ -477,13 +548,13 @@ Map<String, Object?> bakeFactMapStyle(
     // 3f) screen-map.jsx:552-560: Wasser.
     if (sourceLayer == 'water') {
       if (type == 'fill') {
-        _setPaint(layer, 'fill-color', pgWater);
+        _setPaint(layer, 'fill-color', palette.water);
         progress.waterFills++;
       }
       continue;
     }
     if (sourceLayer == 'waterway' && type == 'line') {
-      _setPaint(layer, 'line-color', pgWater);
+      _setPaint(layer, 'line-color', palette.water);
       progress.waterwayLines++;
       continue;
     }
@@ -500,13 +571,17 @@ Map<String, Object?> bakeFactMapStyle(
         // Die Quelle setzt die Eigenschaft auf null, was MapLibre als
         // "zurück auf Default" liest; im gebackenen JSON heißt das: entfernen.
         _removePaint(layer, 'fill-pattern');
-        _setPaint(layer, 'fill-color', pgRoad);
+        _setPaint(layer, 'fill-color', palette.road);
         progress.transportFills++;
         continue;
       }
       if (type == 'line') {
         final isCasing = _casingIdPattern.hasMatch(id);
-        _setPaint(layer, 'line-color', isCasing ? pgRoadEdge : pgRoad);
+        _setPaint(
+          layer,
+          'line-color',
+          isCasing ? palette.roadEdge : palette.road,
+        );
         _setPaint(layer, 'line-opacity', 1);
         final width = _paintOf(layer)['line-width'];
         if (width != null) {
@@ -548,7 +623,7 @@ Map<String, Object?> bakeFactMapStyle(
       'source-layer': 'building',
       'minzoom': 14,
       'paint': <String, Object?>{
-        'line-color': pgBuildingEdge,
+        'line-color': palette.buildingEdge,
         'line-width': <Object?>[
           'interpolate',
           <Object?>['linear'],
@@ -568,7 +643,7 @@ Map<String, Object?> bakeFactMapStyle(
   // 5) screen-map.jsx:622-625: Basis-Boden, füllt alle Lücken.
   final background = byId['background'];
   if (background != null) {
-    _setPaint(background, 'background-color', pgGreenBase);
+    _setPaint(background, 'background-color', palette.greenBase);
   }
 
   // 6) screen-map.jsx:627-641, `setLights`: bewusst nicht portiert. Der

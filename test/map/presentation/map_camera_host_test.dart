@@ -859,6 +859,35 @@ void main() {
       expect(overlays.calls, contains('addSymbolLayer:discovery.facts.points'));
     });
 
+    test(
+      'ein neuer Stil legt Bilder und Überlagerungen neu auf (P36)',
+      () async {
+        // Ein Stilwechsel verwirft im SDK jede eigene Quelle. Ohne neues
+        // Auflegen wären nach dem Umschalten auf die Nachtkarte alle Ballons
+        // weg, ohne Fehler.
+        bindBoth();
+        host.registerOverlayImages(<MapOverlayImage>[balloonImage]);
+        host.setOverlay(overlay);
+        await host.debugOverlays.debugSettled;
+        overlays.calls.clear();
+
+        host.handleStyleReplaced(overlays);
+        await host.debugOverlays.debugSettled;
+
+        expect(overlays.calls.first, 'addImage:fact.hist.uncollected');
+        expect(overlays.calls, contains('addSource:discovery.facts.source'));
+        expect(
+          overlays.calls,
+          contains('addSymbolLayer:discovery.facts.points'),
+        );
+        expect(
+          overlays.calls,
+          isNot(contains('removeSource:discovery.facts.source')),
+          reason: 'die alten Quellen sind mit dem Stil schon weg',
+        );
+      },
+    );
+
     test('registerOverlayImages meldet die Bilder wirklich an', () async {
       // Ein Symbol-Layer ohne sein Bild zeichnet nichts, ohne Fehler.
       bindBoth();

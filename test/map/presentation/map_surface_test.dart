@@ -163,6 +163,66 @@ void main() {
     expect(map.styleString, isNot(MapLibreStyles.demo));
   });
 
+  testWidgets('im Dark Mode die gebackene Nachtkarte (P36)', (tester) async {
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: MaterialApp(
+          theme: FactTheme.dark(),
+          home: const Scaffold(body: MapSurface(initialCamera: startCamera)),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final MapLibreMap map = tester.widget<MapLibreMap>(
+      find.byType(MapLibreMap),
+    );
+    expect(
+      map.styleString,
+      await rootBundle.loadString(factMapNightStyleAsset),
+    );
+    expect(map.onStyleLoadedCallback, isNotNull);
+  });
+
+  testWidgets('wechselt den Stil mit dem Theme, ohne die Karte neu zu bauen', (
+    tester,
+  ) async {
+    Future<void> pumpWith(ThemeData theme) => tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: MaterialApp(
+          theme: theme,
+          home: const Scaffold(body: MapSurface(initialCamera: startCamera)),
+        ),
+      ),
+    );
+    await pumpWith(FactTheme.light());
+    await tester.pumpAndSettle();
+    final State<StatefulWidget> before = tester.state(find.byType(MapLibreMap));
+
+    await pumpWith(FactTheme.dark());
+    await tester.pumpAndSettle();
+
+    final MapLibreMap map = tester.widget<MapLibreMap>(
+      find.byType(MapLibreMap),
+    );
+    expect(
+      map.styleString,
+      await rootBundle.loadString(factMapNightStyleAsset),
+    );
+    expect(
+      tester.state(find.byType(MapLibreMap)),
+      same(before),
+      reason: 'ein neuer Stil, keine neue Karte: Kamera und Host bleiben',
+    );
+  });
+
+  test('der Stil hängt allein an der Helligkeit des Themes', () {
+    expect(factMapStyleAssetFor(Brightness.light), factMapStyleAsset);
+    expect(factMapStyleAssetFor(Brightness.dark), factMapNightStyleAsset);
+  });
+
   testWidgets('verlangt Kamerarückmeldung und reicht stabile Rückrufe durch', (
     tester,
   ) async {

@@ -37,6 +37,7 @@
 /// als benannte offene Kante.
 library;
 
+import 'package:fact_app/core/lifecycle/app_foreground.dart';
 import 'package:fact_app/map/domain/map_position.dart';
 import 'package:fact_app/services/location/device_position.dart';
 import 'package:fact_app/services/location/location_providers.dart';
@@ -55,8 +56,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// hier nichts zu bewahren: es gibt keine vorherige Ortung, die stehen bleiben
 /// könnte.
 final StreamProvider<MapPosition> huntUserPositionProvider =
-    StreamProvider.autoDispose<MapPosition>(
-      (Ref ref) => ref
+    StreamProvider.autoDispose<MapPosition>((Ref ref) {
+      // P36: im Hintergrund kein GPS, wie die Karte (`screen-map.jsx:4139`).
+      // Ein leerer Strom lässt den Picker beim Zurückkommen kurz ohne
+      // Position, bis die nächste Ortung kommt.
+      if (!ref.watch(appForegroundProvider)) {
+        return const Stream<MapPosition>.empty();
+      }
+      return ref
           .watch(locationServiceProvider)
           .positionUpdates()
           .where(isAccurateEnough)
@@ -65,5 +72,5 @@ final StreamProvider<MapPosition> huntUserPositionProvider =
               latitude: position.latitude,
               longitude: position.longitude,
             ),
-          ),
-    );
+          );
+    });

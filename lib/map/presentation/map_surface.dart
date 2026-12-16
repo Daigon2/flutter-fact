@@ -72,6 +72,15 @@ import 'package:maplibre_gl/maplibre_gl.dart';
 /// noch `setLayoutProperty` hat.
 const String factMapStyleAsset = 'assets/map/fact_map_style.json';
 
+/// Die gebackene Nachtkarte (P36), dieselbe Herkunft mit der Nachtpalette.
+const String factMapNightStyleAsset = 'assets/map/fact_map_style_night.json';
+
+/// Welcher Stil zu [brightness] gehört, `mapDark = theme === 'dark'`
+/// (`screen-map.jsx:2168`). Allein das Theme der App entscheidet, keine
+/// Uhrzeit.
+String factMapStyleAssetFor(Brightness brightness) =>
+    brightness == Brightness.dark ? factMapNightStyleAsset : factMapStyleAsset;
+
 /// Zoomstufe, über die die Karte nicht hinausgeht.
 ///
 /// `02_Frontend/app/screen-map.jsx:1680`: `maxZoom: 20`.
@@ -131,6 +140,15 @@ class _MapSurfaceState extends ConsumerState<MapSurface> {
 
   String? _style;
 
+  /// Der Stil, der geladen ist oder gerade lädt (P36).
+  String? _styleAsset;
+
+  /// Ein Stil ist ausgetauscht, das SDK hat ihn noch nicht fertig geladen.
+  bool _styleSwapPending = false;
+
+  /// Die Überlagerungsnaht der laufenden Karte, für [_onStyleLoaded].
+  MapOverlayDriver? _overlayDriver;
+
   /// Die zuletzt an den Host gemeldete Größe der Kartenfläche.
   ///
   /// **Im `State` gehalten und nicht nur an den Host gereicht.** Der Grund ist
@@ -188,7 +206,20 @@ class _MapSurfaceState extends ConsumerState<MapSurface> {
     final MapHostRegistry registry = ref.read(mapHostRegistryProvider);
     registry.attach(_host);
     _registry = registry;
-    reportDetached(_loadStyle(), origin: 'map.surface.load_style');
+  }
+
+  /// Lädt den Stil, der zum Theme passt, beim ersten Mal und bei jedem
+  /// Wechsel hell/dunkel (P36).
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final String asset = factMapStyleAssetFor(Theme.of(context).brightness);
+    if (asset == _styleAsset) {
+      return;
+    }
+    _styleSwapPending = _styleAsset != null;
+    _styleAsset = asset;
+    reportDetached(_loadStyle(asset), origin: 'map.surface.load_style');
   }
 
   @override
@@ -201,12 +232,26 @@ class _MapSurfaceState extends ConsumerState<MapSurface> {
     super.dispose();
   }
 
-  Future<void> _loadStyle() async {
-    final String style = await rootBundle.loadString(factMapStyleAsset);
-    if (!mounted) {
+  Future<void> _loadStyle(String asset) async {
+    final String style = await rootBundle.loadString(asset);
+    if (!mounted || asset != _styleAsset) {
       return;
     }
     setState(() => _style = style);
+  }
+
+  /// Das SDK hat einen Stil fertig geladen.
+  ///
+  /// Beim ersten Mal ist nichts zu tun, [_onMapCreated] hat schon gebunden.
+  /// Nach einem Wechsel sind die eigenen Quellen und Ebenen weg, und der Host
+  /// legt sie neu auf. **Nur am Gerät prüfbar**, wie [_onMapCreated].
+  void _onStyleLoaded() {
+    final MapOverlayDriver? overlays = _overlayDriver;
+    if (!_styleSwapPending || overlays == null) {
+      return;
+    }
+    _styleSwapPending = false;
+    _host.handleStyleReplaced(overlays);
   }
 
   /// Die Karte ist da. Ab hier hat der Host eine Kamera und einen Weg zum SDK.
@@ -236,9 +281,11 @@ class _MapSurfaceState extends ConsumerState<MapSurface> {
   /// eine Stelle ist, war der Zweck des Aufbaus und hat sich ausgezahlt: die
   /// Behebung war eine Zeile.
   void _onMapCreated(MapLibreMapController controller) {
+    final MapOverlayDriver overlays = MapLibreOverlayDriver(controller);
+    _overlayDriver = overlays;
     _host.bindSurface(
       driver: MapLibreCameraDriver(controller),
-      overlays: MapLibreOverlayDriver(controller),
+      overlays: overlays,
       projections: MapLibreProjectionDriver(controller),
       camera: widget.initialCamera,
     );
@@ -334,6 +381,8 @@ class _MapSurfaceState extends ConsumerState<MapSurface> {
           onMapCreated: _onMapCreated,
           onCameraMove: _onCameraMove,
           onCameraIdle: _onCameraIdle,
+          // P36: nach einem Wechsel hell/dunkel die eigenen Ebenen neu.
+          onStyleLoadedCallback: _onStyleLoaded,
           // Die App zeichnet ihren eigenen Kompass im Top-Chrome
           // (`screen-map.jsx:3145-3190`). Der native läge darunter und wäre
           // ein zweiter Knopf für dieselbe Sache.
