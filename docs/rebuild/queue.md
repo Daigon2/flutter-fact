@@ -457,19 +457,7 @@ Jagd-Feinschliff und Creator bei ihren Schritten nach v1.
 - [x] **P21 Rätsel in der App gegen P13.** Erledigt am 16.12.2026 für Akte und
   Schnitzeljagd, am Emulator bis zum Ende gespielt (`docs/rebuild/p21-raetsel.md`).
   Neu: E-133 bis E-137, Fragen J39, D16, D17.
-- [ ] **P21b Jagd nach einem Neustart fortsetzen, Weg-Hinweise.** Zwei Teile:
-  1. **Fortsetzen** (E-65, von Janek am 02.09.2026 entschieden: „als hätte man nie
-     aufgehört“). Heute liegt nur die aktuelle Station im Speicher, daraus lässt sich
-     keine Jagd bauen. Gebraucht wird eine neue Fassung der Nutzlast in
-     `active_hunt.dart`: je Station Fakt- und Rätsel-Kennung, Ausgang und Coins, dazu
-     Beginn und Ende. Beim Start baut `HuntRunNotifier` den Plan aus
-     `allFactsProvider` neu. Fehlt ein Fakt oder Rätsel inzwischen, wird die Jagd
-     verworfen und der Speicher geleert. Die alte Fassung wird ebenso verworfen. Texte
-     dazu führt die PWA (`hunt.resumed`). ADR-007 schließt den Plan aus der Nutzlast
-     aus, das braucht vorher ein Folge-ADR. Tests: Neustart mitten in der Jagd,
-     zwischen letzter Station und Ergebnis, Abmelden, anderes Konto.
-  2. **Weg-Hinweise** nach D17. Den ersten, kostenlosen gibt es seit P52. Aufgedeckte Hinweise müssen einen Neustart
-     überstehen (ADR-007, Janek am 31.08.2026).
+- [x] **P21b Jagd nach einem Neustart fortsetzen, Weg-Hinweise.** Erledigt am 18.12.2026: Nutzlast Fassung 3 mit Route, Beginn, Ende und Hinweisen je Station, Jagd je Konto, „Schnitzeljagd fortgesetzt“; E-65 behoben, neu E-158, Nachtrag zu ADR-007 (`docs/rebuild/p21b-fortsetzen.md`).
 - [x] **P52 Drei Lesezugriffe nach Empfehlung** (D14, D16, D17, DB und App).
   Erledigt am 16.12.2026, Migration `20261216160000_read_access`: gelöste und
   gesperrte Rätsel überleben den Neustart, die Jagd lässt sie aus. E-139 bis E-141, D18.

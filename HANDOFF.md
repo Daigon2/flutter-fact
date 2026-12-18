@@ -16,7 +16,7 @@ steht in den Dokumenten der Tabelle.
 
 ## Stand
 
-**Zuletzt aktualisiert:** 18.12.2026, nach P22 bis P24, P54, P56 bis P58 und P17 bis P20.
+**Zuletzt aktualisiert:** 18.12.2026, nach P22 bis P24, P54, P56 bis P58, P17 bis P20 und P21b.
 
 - **35 von 50 Schritten** stehen auf `[x]`: 1 bis 22, 25 bis 27, 31, 33 bis 37,
   39 und 45 bis 47. Davon sind **20, 22 und 31 nur lokal fertig.**
@@ -38,8 +38,8 @@ steht in den Dokumenten der Tabelle.
 ## Als Nächstes
 
 Die Reihenfolge steht in `docs/rebuild/queue.md` und wird nur dort gepflegt.
-Das oberste offene Paket ist dran. Stand 18.12.2026 nach P54: als Nächstes P21b
-(Jagd nach Neustart), dann P25; P55 (Abgleich mit der Web-App) ganz zum Schluss. Die Teststadt ist gebaut und
+Das oberste offene Paket ist dran. Stand 18.12.2026 nach P54: als Nächstes P25
+(Kommentar-Abbau); P55 (Abgleich mit der Web-App) ganz zum Schluss. Die Teststadt ist gebaut und
 wartet auf D2, D12 und Janeks Ja. P14b (Webseite zum Löschen) gehört nicht in
 dieses Repo. Janek hat J1 bis J29 nach Empfehlung entschieden, offen sind J20
 (Bilder der Stadt-Intros), J30, J31, J33, J37 bis J39, Texte zu J41 und J42; was noch zu bauen ist, steht in P41 und P44.
@@ -98,6 +98,15 @@ Die letzten fünf Einträge, neueste zuerst. Wer einen neuen einträgt, streicht
 den ältesten; die vollständigen Einträge bis zum 04.09.2026 stehen im Archiv
 `docs/protocol/2026-08-bis-12.md`, neuere werden dort angehängt.
 
+### 18.12.2026, Jagd nach einem Neustart fortsetzen (P21b)
+
+Nutzlast-Fassung 3 in `active_hunt.dart` trägt je Station Fakt, Rätsel, Ausgang,
+Coins und Weg-Hinweise; `HuntRun.resume` baut den Plan neu oder verwirft die Jagd.
+Nachtrag in ADR-007, Speichervertrag unverändert. **Überraschend (E-158):** der
+Jagd-Schlüssel galt fürs ganze Gerät, mit dem Fortsetzen hätte ein anderes
+Konto die Jagd übernommen; jetzt je Konto. Gast nimmt die Jagd beim Anmelden mit
+(J48 wie empfohlen).
+
 ### 18.12.2026, Schrift auf farbigen Markenflächen (P58)
 
 Kopfkarte im Verlauf `#B8300A` nach `#8E1E05` mit deckend weißer Schrift,
@@ -130,13 +139,3 @@ baut die `ProviderScope` selbst; ein `ProviderContainer` kommt ohne Widget aus.
 **Überraschend:** die alte Begründung war falsch, `Override` ist über
 `flutter_riverpod/misc.dart` exportiert. Nur `deviceLanguageProvider` braucht
 weiter `WidgetsBinding`.
-
-### 18.12.2026, Import-Zyklus aufgelöst (P18)
-
-Theme liegt in `lib/core/theme/`, Texte in `lib/core/localization/`, sechs
-Seiten bekommen ihre Wege als Rückrufe aus `app_routes.dart`. Regel 27 im
-Architektur-Check: außer `lib/main.dart` importiert nichts außerhalb von
-`lib/app` aus `lib/app` (vorher 233 Importe in 82 Dateien). **Überraschend:**
-Regel 11 verbietet „fact“ als Geschäftsbegriff in `core`, der Prüfer kennt
-den Markennamen nicht; die Theme-Dateien heißen deshalb `colors.dart` und so
-weiter.

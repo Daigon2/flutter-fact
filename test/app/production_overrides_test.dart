@@ -59,8 +59,18 @@ void main() {
     // `overrideWith` bleibt je Container faul und getrennt; ein geteilter
     // Speicher-Adapter wäre ein zweiter Besitzer desselben Zustands.
     final overrides = productionOverrides(preferences: InMemoryKeyValueStore());
-    final first = ProviderContainer(overrides: overrides);
-    final second = ProviderContainer(overrides: overrides);
+    final first = ProviderContainer(
+      overrides: [
+        ...overrides,
+        authSessionProvider.overrideWith(SignedOutSession.new),
+      ],
+    );
+    final second = ProviderContainer(
+      overrides: [
+        ...overrides,
+        authSessionProvider.overrideWith(SignedOutSession.new),
+      ],
+    );
     addTearDown(first.dispose);
     addTearDown(second.dispose);
 

@@ -260,6 +260,61 @@ contract must not name its transport, in the same way `ActiveHuntStore` does not
 name `shared_preferences`. The pattern this ADR established is the pattern
 ADR-009 reuses.
 
+### 2026-12-18: payload version 3, the hunt resumes (P21b)
+
+The step the 2026-08-31 amendment announced has been built: route, chosen
+puzzle and unlocked hints are restored together, in one `payloadVersion`
+step, which is now **3**. The owner's rule for it is E-65: "als hätte man nie
+aufgehört".
+
+**What version 3 carries.** Next to the read-model fields that version 2 had
+(station ordinal and count, title, coordinates, difficulty, duration), the
+payload now holds:
+
+- `stations`: one entry per station, in hunt order, with the **fact id**, the
+  **puzzle id**, the **outcome** (`pending`, `solved`, `missed`, `skipped`),
+  the **coins** the station earned and the indices of its **unlocked route
+  hints**;
+- `startedAtUs` and `finishedAtUs`: start and end as UTC microseconds, the end
+  set exactly when no station is pending.
+
+The top-level `hintIndices` of version 2 is gone. The read model still offers
+`unlockedHintIndices`, now derived from the current station; hints are stored
+per station so that every station keeps its own.
+
+**The plan is not in the payload, only references to it.** The Context of the
+2026-08-31 decision kept `HuntPlan` out of the payload, and that still holds:
+`HuntRunNotifier` rebuilds the plan from `allFactsProvider` on start. If a
+fact, its coordinates or the puzzle no longer exists, the hunt is discarded
+and the store cleared. This is the "validate against current data" the
+Consequences section asked for, done one layer above the domain because only
+`challenges/application` sees the fact catalogue. If the catalogue cannot be
+loaded at all, nothing is discarded; the next start tries again.
+
+**Validation added to `ActiveHunt.tryFrom`:** the number of stations equals
+`stationCount`, no fact appears twice, the end exists exactly when nothing is
+pending and is not before the start. Version 1 and 2 payloads are discarded,
+not migrated, as the Rules require. The persistent store now also removes a
+payload it discards, so a stale entry is not reported again on every start.
+
+**The contract did not change.** `ActiveHuntStore` still reads, writes and
+clears one `ActiveHunt`. Two things changed around it, neither in the
+interface:
+
+- **Account scope.** The store is keyed per account
+  (`fact_active_challenge.<account>`, the guest under the source key), through
+  `activeHuntStoreForAccountProvider` and `huntAccountProvider`, the pattern
+  P09b established for the collection. Without it, a second account on the
+  same device would have resumed the first one's hunt after a restart (E-158).
+- **Sign-out** calls `HuntRunNotifier.forgetAccount` instead of `end`: by the
+  time the wipe runs the session has already switched, and `end` would have
+  cleared the guest's own hunt.
+
+The source shows "Scavenger hunt resumed" with the station number after a
+restore (`app.jsx:409-422`, `:1720-1742`); the rebuild shows the same text
+over every tab, on `FactColors.redFill` for contrast, as P57 decided for white
+text on brand red.
+
 ## Review triggers
 
 - A second feature needs write access to a running hunt.

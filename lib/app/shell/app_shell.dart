@@ -4,6 +4,7 @@ import 'package:fact_app/app/shell/shell_anchors.dart';
 import 'package:fact_app/app/shell/shell_tab.dart';
 import 'package:fact_app/app/shell/tab_overview_requests.dart';
 import 'package:fact_app/core/anchors/anchor_target.dart';
+import 'package:fact_app/features/challenges/presentation/widgets/hunt_resumed_toast.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -58,7 +59,12 @@ class AppShell extends ConsumerWidget {
 
     return Scaffold(
       extendBody: true,
-      body: navigationShell,
+      // P21b: „Schnitzeljagd fortgesetzt" liegt über jedem Reiter, wie in
+      // der Quelle (`app.jsx:1720-1742`).
+      body: Stack(
+        fit: StackFit.expand,
+        children: <Widget>[navigationShell, const HuntResumedToast()],
+      ),
       // Der Anker zeichnet nichts und ändert nichts am Layout. Er macht die
       // Oberkante dieses Rahmens messbar, damit das Tutorial-Chrome darüber
       // liegen kann, ohne die Höhe der Leiste zu raten. Siehe `ShellAnchors`.

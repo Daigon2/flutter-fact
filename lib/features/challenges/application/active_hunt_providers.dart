@@ -61,24 +61,100 @@
 /// Aussage nicht sieht.
 library;
 
+import 'package:fact_app/core/async/detached_work.dart';
 import 'package:fact_app/features/challenges/application/hunt_plan.dart';
 import 'package:fact_app/features/challenges/application/hunt_run.dart';
 import 'package:fact_app/features/challenges/domain/active_hunt_store.dart';
 import 'package:fact_app/features/challenges/domain/entities/active_hunt.dart';
+import 'package:fact_app/features/facts/application/fact_providers.dart';
+import 'package:fact_app/features/facts/domain/entities/fact.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// Speicher der laufenden Jagd.
+/// Wer angemeldet ist, `null` für Gäste (P21b).
 ///
-/// Der Standard ist flüchtig, siehe [InMemoryActiveHuntStore]. Sobald es eine
-/// persistente Umsetzung gibt, entsteht sie in `challenges/data` und wird aus
-/// `bootstrap()` per `overrideWithValue` hier eingehängt; an dieser Datei
-/// ändert sich dabei nichts.
+/// Eigener Provider statt eines Imports aus `identity` (Regel 10), wie
+/// `collectedFactsAccountProvider`; die App-Komposition verbindet ihn mit der
+/// Sitzung. Die Jagd gehört dem Konto, unter dem sie läuft: ein anderes
+/// Konto sieht sie nie, auch nicht nach einem Neustart (vgl. E-100).
+final Provider<String?> huntAccountProvider = Provider<String?>(
+  (Ref ref) => null,
+);
+
+/// Der Speicher der Jagd je Konto. `bootstrap()` setzt den Gerätespeicher
+/// ein, der Gast liegt unter dem Schlüssel der Quelle.
+final activeHuntStoreForAccountProvider =
+    Provider.family<ActiveHuntStore, String?>(
+      (Ref ref, String? account) => InMemoryActiveHuntStore(),
+    );
+
+/// Speicher der laufenden Jagd für das angemeldete Konto.
+///
+/// Der Standard ist flüchtig, siehe [InMemoryActiveHuntStore]. `bootstrap()`
+/// hängt die persistente Umsetzung aus `challenges/data` je Konto über
+/// [activeHuntStoreForAccountProvider] ein; Tests dürfen diesen Provider auch
+/// direkt überschreiben.
 ///
 /// **Wer hier landet, weil er die laufende Jagd nur ansehen will, ist falsch:**
 /// dafür gibt es [activeHuntProvider]. Dieser Provider trägt den Schreibweg
 /// und wird von `challenges` selbst und von der App-Komposition gelesen.
 final Provider<ActiveHuntStore> activeHuntStoreProvider =
-    Provider<ActiveHuntStore>((Ref ref) => InMemoryActiveHuntStore());
+    Provider<ActiveHuntStore>(
+      (Ref ref) => ref.watch(
+        activeHuntStoreForAccountProvider(ref.watch(huntAccountProvider)),
+      ),
+    );
+
+/// Dass eine Jagd nach einem Neustart fortgesetzt wurde, für die Meldung
+/// „Schnitzeljagd fortgesetzt" (`hunt.resumed`, `app.jsx:409-422`).
+final class HuntResumed {
+  /// Station [stationOrdinal] von [stationCount], wie `hunt.stationOf`.
+  const HuntResumed({required this.stationOrdinal, required this.stationCount});
+
+  /// Die Station, an der es weitergeht, ab 1.
+  final int stationOrdinal;
+
+  /// Stationen insgesamt.
+  final int stationCount;
+
+  @override
+  bool operator ==(Object other) =>
+      other is HuntResumed &&
+      other.stationOrdinal == stationOrdinal &&
+      other.stationCount == stationCount;
+
+  @override
+  int get hashCode => Object.hash(stationOrdinal, stationCount);
+}
+
+/// Die Meldung nach einer Wiederherstellung, oder `null`.
+///
+/// Setzt nur [HuntRunNotifier]; die Oberfläche blendet sie aus und ruft dann
+/// [dismiss]. Einmal je Wiederherstellung, wie `huntRestoredRef` der Quelle.
+class HuntResumedNotifier extends Notifier<HuntResumed?> {
+  @override
+  HuntResumed? build() => null;
+
+  void _announce(HuntRun run) => show(
+    HuntResumed(
+      stationOrdinal: run.currentStopIndex + 1,
+      stationCount: run.stops.length,
+    ),
+  );
+
+  /// Zeigt [notice]. Aufrufer ist [HuntRunNotifier] nach einer
+  /// Wiederherstellung; öffentlich nur, damit ein Widget-Test die Meldung
+  /// ohne ganze Wiederherstellung auslösen kann.
+  void show(HuntResumed notice) => state = notice;
+
+  /// Die Meldung ist gesehen.
+  void dismiss() => state = null;
+}
+
+/// Siehe [HuntResumedNotifier].
+final NotifierProvider<HuntResumedNotifier, HuntResumed?> huntResumedProvider =
+    NotifierProvider<HuntResumedNotifier, HuntResumed?>(
+      HuntResumedNotifier.new,
+    );
 
 /// Die Uhr für Beginn und Ende einer Jagd, in Tests fest.
 final huntClockProvider = Provider<DateTime Function()>((ref) => DateTime.now);
@@ -113,30 +189,94 @@ final huntClockProvider = Provider<DateTime Function()>((ref) => DateTime.now);
 /// Deshalb setzt jeder Befehl hier `state` direkt und stößt den
 /// Schreibvorgang nur als Nebenwirkung an.
 class HuntRunNotifier extends Notifier<HuntRun?> {
-  /// Keine laufende Jagd beim Start.
+  /// Das Konto, für das [build] zuletzt lief.
+  String? _account;
+
+  /// Zählt die Aufrufe von [build]. Eine Wiederherstellung, die noch zum
+  /// vorigen Konto gehört, erkennt sich daran und tut nichts mehr.
+  int _generation = 0;
+
+  /// Stellt die gespeicherte Jagd des angemeldeten Kontos wieder her (P21b,
+  /// E-65: „als hätte man nie aufgehört").
   ///
-  /// **Das ist die Grenze aus ADR-007, kein vergessenes Wiederherstellen.**
-  /// [ActiveHuntStore.readActiveHunt] liefert ein `ActiveHunt`: ein
-  /// dauerhaftes Lesemodell aus Stationsnummer, Titel und Koordinate, aber
-  /// ohne den dahinterstehenden `HuntPlan` mit seinem Fakt und Rätsel je
-  /// Station, denn genau die werden nicht gespeichert (siehe den
-  /// Kopfkommentar von `hunt_plan.dart`). Aus einer gespeicherten
-  /// `ActiveHunt` lässt sich deshalb kein [HuntRun] bauen, und ohne [HuntRun]
-  /// lässt sie sich nicht fortsetzen. Die vollständige Wiederherstellung ist
-  /// ein eigener, späterer Schritt.
+  /// Gibt zuerst `null` zurück und setzt den Lauf, sobald der Faktenbestand
+  /// da ist: [HuntRun.resume] baut den Plan aus [allFactsProvider] neu und
+  /// prüft dabei, ob jeder Fakt und jedes Rätsel noch existiert. Fehlt
+  /// etwas, wird die Jagd verworfen und der Speicher geleert (ADR-007:
+  /// prüfen, nicht reparieren). Lässt sich der Bestand gar nicht laden, bleibt
+  /// die Jagd gespeichert; der nächste Start versucht es wieder.
   ///
-  /// **Hier stand bis zum 02.09.2026 ein Trostpflaster, das es nicht gibt:**
-  /// „bleibt über [activeHuntProvider] auf der Karte sichtbar". Eine
-  /// unabhängige Prüfung hat nachgezählt, und [activeHuntProvider] hat in
-  /// `lib/` **keinen einzigen Verbraucher**. `HuntPill` liest seit Schritt 37
-  /// selbst [huntRunProvider], weil sie Stationen, Hinweise und Punkte
-  /// braucht und ein `ActiveHunt` die nicht trägt. Eine Jagd nach einem
-  /// Neustart ist deshalb **nirgends** sichtbar, weder auf der Karte noch im
-  /// Challenge-Reiter, und die Produktvorgabe aus ADR-007, die `bootstrap.dart`
-  /// zitiert, ist heute an keiner Stelle eingelöst. Steht als **E-65** im
-  /// Register, mit den zwei Wegen, die zur Wahl stehen.
+  /// **Kontowechsel.** [build] beobachtet [huntAccountProvider] und läuft
+  /// bei jedem Wechsel neu. Verlässt jemand ein Konto, ist dessen Jagd aus
+  /// dem Zustand, und die des neuen Kontos (oder des Gastes) wird geladen.
+  /// Meldet sich ein **Gast** mitten in der Jagd an, spielt er weiter, und
+  /// die Jagd zieht in sein Konto um; so hält es auch die Quelle, die nur
+  /// einen Schlüssel kennt.
   @override
-  HuntRun? build() => null;
+  HuntRun? build() {
+    final String? account = ref.watch(huntAccountProvider);
+    final ActiveHuntStore store = ref.watch(activeHuntStoreProvider);
+    final String? previousAccount = _account;
+    final HuntRun? previous = _generation == 0 ? null : stateOrNull;
+    _account = account;
+    final int generation = ++_generation;
+    if (previous != null &&
+        (previousAccount == account || previousAccount == null)) {
+      if (previousAccount != account) {
+        reportDetached(
+          _moveToAccount(previous, from: previousAccount, to: store),
+          origin: 'challenges.hunt_move_to_account',
+        );
+      }
+      return previous;
+    }
+    final ActiveHunt? saved = store.readActiveHunt();
+    if (saved != null) {
+      reportDetached(
+        _resume(saved, store, generation),
+        origin: 'challenges.hunt_resume',
+      );
+    }
+    return null;
+  }
+
+  Future<void> _resume(
+    ActiveHunt saved,
+    ActiveHuntStore store,
+    int generation,
+  ) async {
+    final List<Fact> facts;
+    try {
+      facts = await ref.read(allFactsProvider.future);
+    } on Object {
+      return;
+    }
+    if (!ref.mounted || generation != _generation || state != null) {
+      return;
+    }
+    final HuntRun? run = HuntRun.resume(saved, facts);
+    if (run == null) {
+      await store.clearActiveHunt();
+      if (ref.mounted) {
+        ref.invalidate(activeHuntProvider);
+      }
+      return;
+    }
+    state = run;
+    ref.read(huntResumedProvider.notifier)._announce(run);
+  }
+
+  Future<void> _moveToAccount(
+    HuntRun run, {
+    required String? from,
+    required ActiveHuntStore to,
+  }) async {
+    final ActiveHunt? activeHunt = run.toActiveHunt();
+    if (activeHunt != null) {
+      await to.writeActiveHunt(activeHunt);
+    }
+    await ref.read(activeHuntStoreForAccountProvider(from)).clearActiveHunt();
+  }
 
   DateTime get _now => ref.read(huntClockProvider)();
 
@@ -160,16 +300,50 @@ class HuntRunNotifier extends Notifier<HuntRun?> {
   Future<void> addFactCoins(int factId, int coins) =>
       _update((HuntRun run) => run.addFactCoins(factId, coins));
 
+  /// Deckt an Station [index] den Weg-Hinweis [hintIndex] auf und speichert
+  /// es (D17). Ein schon offener Hinweis schreibt nicht noch einmal.
+  Future<void> unlockHint(int index, int hintIndex) {
+    final HuntRun? current = state;
+    if (current == null) {
+      return Future<void>.value();
+    }
+    final HuntRun next = current.unlockHint(index, hintIndex);
+    if (identical(next, current)) {
+      return Future<void>.value();
+    }
+    return _apply(next);
+  }
+
   /// Beendet die laufende Jagd und löscht sie aus dem Speicher.
   ///
-  /// Ohne laufende Jagd passiert nichts, aus demselben Grund wie in
-  /// [_update].
+  /// Ohne laufende Jagd wird nur gelöscht, wenn im Speicher noch eine liegt,
+  /// etwa weil die Wiederherstellung den Bestand nicht laden konnte. Bis P21b
+  /// kehrte diese Methode dann sofort zurück, und der Eintrag blieb liegen,
+  /// bis die nächste Jagd ihn überschrieb (E-65, zweite Folge).
   Future<void> end() async {
-    if (state == null) {
+    final ActiveHuntStore store = ref.read(activeHuntStoreProvider);
+    if (state == null && store.readActiveHunt() == null) {
       return;
     }
+    _generation++;
     state = null;
-    await ref.read(activeHuntStoreProvider).clearActiveHunt();
+    await store.clearActiveHunt();
+  }
+
+  /// Vergisst die Jagd von [account]: Zustand weg, wenn sie gerade läuft,
+  /// Speicher leer. Für das Abmelden und das Löschen eines Kontos.
+  ///
+  /// Nicht [end]: beim Abmelden ist die Sitzung schon gewechselt, und [end]
+  /// träfe dann den Speicher des **neuen** Kontos, beim Gast also dessen
+  /// eigene Jagd.
+  Future<void> forgetAccount(String account) async {
+    if (_account == account) {
+      _generation++;
+      state = null;
+    }
+    await ref
+        .read(activeHuntStoreForAccountProvider(account))
+        .clearActiveHunt();
   }
 
   /// Wendet [transition] auf den laufenden [HuntRun] an, oder tut nichts.
@@ -216,9 +390,8 @@ class HuntRunNotifier extends Notifier<HuntRun?> {
 
 /// Der Zustand der laufenden Jagd, oder `null`, wenn keine läuft.
 ///
-/// Besitzer ist [HuntRunNotifier]; siehe dort für die Übergänge und die
-/// Begründung, warum [HuntRunNotifier.build] keine gespeicherte Jagd
-/// wiederherstellt.
+/// Besitzer ist [HuntRunNotifier]; siehe dort für die Übergänge und dafür,
+/// wie [HuntRunNotifier.build] eine gespeicherte Jagd wiederherstellt (P21b).
 final NotifierProvider<HuntRunNotifier, HuntRun?> huntRunProvider =
     NotifierProvider<HuntRunNotifier, HuntRun?>(HuntRunNotifier.new);
 
@@ -232,24 +405,15 @@ final NotifierProvider<HuntRunNotifier, HuntRun?> huntRunProvider =
 /// Gebaut wurde die Anzeige anders als entworfen: `HuntPill` ist ein Widget von
 /// `challenges` und wird über die App-Komposition in die Karte gereicht, also
 /// darf und muss sie [huntRunProvider] direkt lesen. `discovery` beobachtet
-/// hier nichts. Was unten über die Rangfolge steht, ist als Entwurf richtig und
-/// als Beschreibung des laufenden Programms falsch: die zweite Quelle wird nie
-/// abgefragt. Siehe **E-65**.
+/// hier nichts.
 ///
 /// ## Zwei Quellen, und ihre Rangfolge
 ///
 /// Läuft gerade eine Jagd (ein [HuntRun] steht in [huntRunProvider]), kommt
-/// der Wert aus dessen `toActiveHunt()`. Läuft keine, kommt er wie zuvor aus
-/// dem Speicher. Das ist keine beliebige Reihenfolge: eine Jagd, die einen
-/// Neustart der App überlebt hat, steht im Speicher, obwohl es keinen
-/// laufenden [HuntRun] gibt (siehe [HuntRunNotifier.build]), und **soll** dort
-/// trotzdem sichtbar bleiben. Der Speicher wäre also nicht nur die
-/// Ersatzquelle, sondern die einzige Quelle für genau diesen Fall, und genau
-/// dafür ist die Persistenz aus ADR-007 gebaut.
-///
-/// **Der Konjunktiv steht hier seit dem 02.09.2026 mit Absicht.** Solange
-/// niemand diesen Provider liest, wird die zweite Quelle nie abgefragt, und
-/// der ganze Absatz beschreibt einen Entwurf und kein Verhalten. E-65.
+/// der Wert aus dessen `toActiveHunt()`. Läuft keine, kommt er aus dem
+/// Speicher. Seit P21b ist das nur noch die kurze Zeit nach dem Start, in der
+/// [HuntRunNotifier.build] auf den Faktenbestand wartet; danach steht die
+/// Jagd wieder im Notifier, oder sie ist verworfen und der Speicher leer.
 ///
 /// ## Warum das jetzt einen Beobachter benachrichtigt
 ///

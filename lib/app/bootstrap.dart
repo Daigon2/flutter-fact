@@ -423,11 +423,18 @@ List<Override> productionOverrides({required KeyValueStore preferences}) {
     // `ref.watch` bekommen sie die **überschriebene** Senke aus dem Eintrag
     // ganz oben; eine hier direkt gebaute wäre eine zweite Wahrheit
     // darüber, wohin Meldungen gehen.
-    activeHuntStoreProvider.overrideWith(
-      (ref) => KeyValueActiveHuntStore(
+    // P21b: die Jagd je Konto, der Gast unter dem Schlüssel der Quelle. Ohne
+    // den Kontoschlüssel fände ein zweites Konto nach einem Neustart die
+    // Jagd des ersten vor.
+    activeHuntStoreForAccountProvider.overrideWith(
+      (ref, String? account) => KeyValueActiveHuntStore(
         preferences,
         sink: ref.watch(diagnosticSinkProvider),
+        account: account,
       ),
+    ),
+    huntAccountProvider.overrideWith(
+      (ref) => ref.watch(authSessionProvider).userId,
     ),
     // P09b: je Konto eine eigene Liste, der Gast unter dem Schlüssel der
     // Quelle. Der Kontoschlüssel kommt aus der Sitzung; ein Wechsel liest

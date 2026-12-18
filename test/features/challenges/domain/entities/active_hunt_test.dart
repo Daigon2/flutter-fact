@@ -6,6 +6,8 @@ import 'package:fact_app/features/challenges/domain/value_objects/hunt_duration.
 import 'package:fact_app/kernel/puzzle_difficulty.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../../../support/active_hunt_fixtures.dart';
+
 /// Das Lesemodell der laufenden Jagd und seine Prüfregeln.
 ///
 /// ## Warum die Eingaben so gewählt sind
@@ -31,6 +33,10 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   /// Kurzform von [ActiveHunt.tryFrom] mit gültigen Vorgaben, damit jeder
   /// Prüftest genau **ein** Feld nennt.
+  ///
+  /// Seit Fassung 3 baut sie die Route selbst: [stationCount] offene
+  /// Stationen, und [unlockedHintIndices] hängen an der aktuellen. Wer die
+  /// Route selbst prüfen will, gibt [stations] vor.
   ActiveHunt? checked({
     int stationOrdinal = 3,
     int stationCount = 7,
@@ -38,18 +44,45 @@ void main() {
     double stationLatitude = 48.1467,
     double stationLongitude = 170.5,
     List<int> unlockedHintIndices = const <int>[0],
+    List<ActiveHuntStation>? stations,
+    DateTime? startedAt,
+    DateTime? finishedAt,
     PuzzleDifficulty? difficulty = PuzzleDifficulty.mittel,
     HuntDuration duration = HuntDuration.thirty,
-  }) => ActiveHunt.tryFrom(
-    stationOrdinal: stationOrdinal,
-    stationCount: stationCount,
-    stationTitle: stationTitle,
-    stationLatitude: stationLatitude,
-    stationLongitude: stationLongitude,
-    unlockedHintIndices: unlockedHintIndices,
-    difficulty: difficulty,
-    duration: duration,
-  );
+  }) {
+    final List<ActiveHuntStation> route = <ActiveHuntStation>[];
+    if (stations != null) {
+      route.addAll(stations);
+    } else {
+      for (int i = 1; i <= stationCount; i++) {
+        final ActiveHuntStation? station = ActiveHuntStation.tryFrom(
+          factId: i,
+          puzzleId: 'p-$i',
+          outcome: HuntStationOutcome.pending,
+          coins: 0,
+          unlockedHintIndices: i == stationOrdinal
+              ? unlockedHintIndices
+              : const <int>[],
+        );
+        if (station == null) {
+          return null;
+        }
+        route.add(station);
+      }
+    }
+    return ActiveHunt.tryFrom(
+      stationOrdinal: stationOrdinal,
+      stationCount: stationCount,
+      stationTitle: stationTitle,
+      stationLatitude: stationLatitude,
+      stationLongitude: stationLongitude,
+      stations: route,
+      startedAt: startedAt ?? activeHuntStartedAt,
+      finishedAt: finishedAt,
+      difficulty: difficulty,
+      duration: duration,
+    );
+  }
 
   /// Dieselben Vorgaben, aber nicht nullbar, für jeden Test, der eine fertige
   /// Jagd braucht.
@@ -65,6 +98,9 @@ void main() {
     double stationLatitude = 48.1467,
     double stationLongitude = 170.5,
     List<int> unlockedHintIndices = const <int>[0],
+    List<ActiveHuntStation>? stations,
+    DateTime? startedAt,
+    DateTime? finishedAt,
     PuzzleDifficulty? difficulty = PuzzleDifficulty.mittel,
     HuntDuration duration = HuntDuration.thirty,
   }) => checked(
@@ -74,12 +110,25 @@ void main() {
     stationLatitude: stationLatitude,
     stationLongitude: stationLongitude,
     unlockedHintIndices: unlockedHintIndices,
+    stations: stations,
+    startedAt: startedAt,
+    finishedAt: finishedAt,
     difficulty: difficulty,
     duration: duration,
   )!;
 
+  /// Eine Station in Nutzlastform; [hintIndices] darf absichtlich kaputt sein.
+  Map<String, Object?> stationPayload(int factId, Object? hintIndices) =>
+      <String, Object?>{
+        'factId': factId,
+        'puzzleId': 'p-$factId',
+        'outcome': 'pending',
+        'coins': 0,
+        'hintIndices': hintIndices,
+      };
+
   Map<String, Object?> payload({
-    Object? version = 2,
+    Object? version = 3,
     Object? stationOrdinal = 3,
     Object? stationCount = 7,
     Object? stationTitle = 'Glyptothek',
@@ -95,22 +144,21 @@ void main() {
     'stationTitle': stationTitle,
     'lat': latitude,
     'lng': longitude,
-    'hintIndices': hintIndices,
+    'stations': <Map<String, Object?>>[
+      for (int i = 1; i <= 7; i++)
+        stationPayload(i, i == 3 ? hintIndices : const <int>[]),
+    ],
+    'startedAtUs': activeHuntStartedAt.microsecondsSinceEpoch,
+    'finishedAtUs': null,
     'difficulty': difficulty,
     'durationMinutes': durationMinutes,
   };
 
   group('tryFrom', () {
     test('nimmt eine gültige Jagd an und behält jedes Feld', () {
-      final ActiveHunt? hunt = ActiveHunt.tryFrom(
-        stationOrdinal: 3,
-        stationCount: 7,
-        stationTitle: 'Glyptothek',
-        stationLatitude: 48.1467,
-        stationLongitude: 170.5,
+      final ActiveHunt? hunt = checked(
         unlockedHintIndices: const <int>[0, 2],
         difficulty: PuzzleDifficulty.schwer,
-        duration: HuntDuration.thirty,
       );
 
       expect(hunt, isNotNull);
@@ -219,28 +267,229 @@ void main() {
   });
 
   group('Nutzlast', () {
-    test('die Fassung ist 2', () {
+    test('die Fassung ist 3', () {
       // Absichtlich gegen die Zahl und nicht gegen die Konstante, siehe
       // Muster 18: `expect(x.payloadVersion, ActiveHunt.payloadVersion)` wäre
       // immer wahr.
-      expect(ActiveHunt.payloadVersion, 2);
+      expect(ActiveHunt.payloadVersion, 3);
     });
 
     test('die Schlüssel und Werte stehen fest', () {
       // Das ist der Vertrag mit der Platte. Ein umbenannter Schlüssel bleibt
       // im Hin-und-Zurück-Test unsichtbar, weil derselbe Code schreibt und
       // liest; erst diese Zusicherung sieht ihn.
-      expect(munich().toPayload(), <String, Object?>{
-        'v': 2,
-        'stationOrdinal': 3,
-        'stationCount': 7,
+      final ActiveHunt finished = munich(
+        stationOrdinal: 2,
+        stationCount: 2,
+        stations: <ActiveHuntStation>[
+          ActiveHuntStation.tryFrom(
+            factId: 41,
+            puzzleId: 'p-41',
+            outcome: HuntStationOutcome.solved,
+            coins: 25,
+          )!,
+          ActiveHuntStation.tryFrom(
+            factId: 42,
+            puzzleId: 'p-42',
+            outcome: HuntStationOutcome.skipped,
+            coins: 0,
+            unlockedHintIndices: const <int>[0],
+          )!,
+        ],
+        startedAt: DateTime.utc(2026, 12, 18, 10),
+        finishedAt: DateTime.utc(2026, 12, 18, 10, 40),
+      );
+      expect(finished.toPayload(), <String, Object?>{
+        'v': 3,
+        'stationOrdinal': 2,
+        'stationCount': 2,
         'stationTitle': 'Glyptothek',
         'lat': 48.1467,
         'lng': 170.5,
-        'hintIndices': <int>[0],
+        'stations': <Map<String, Object?>>[
+          <String, Object?>{
+            'factId': 41,
+            'puzzleId': 'p-41',
+            'outcome': 'solved',
+            'coins': 25,
+            'hintIndices': <int>[],
+          },
+          <String, Object?>{
+            'factId': 42,
+            'puzzleId': 'p-42',
+            'outcome': 'skipped',
+            'coins': 0,
+            'hintIndices': <int>[0],
+          },
+        ],
+        'startedAtUs': DateTime.utc(2026, 12, 18, 10).microsecondsSinceEpoch,
+        'finishedAtUs': DateTime.utc(
+          2026,
+          12,
+          18,
+          10,
+          40,
+        ).microsecondsSinceEpoch,
         'difficulty': 'mittel',
         'durationMinutes': 30,
       });
+    });
+
+    test('P21b: jeder Ausgang, Coins, Hinweise und Ende überstehen die '
+        'Nutzlast', () {
+      final ActiveHunt written = munich(
+        stationOrdinal: 4,
+        stationCount: 4,
+        stations: <ActiveHuntStation>[
+          for (final (int i, HuntStationOutcome outcome)
+              in HuntStationOutcome.values.indexed)
+            ActiveHuntStation.tryFrom(
+              factId: 10 + i,
+              puzzleId: 'p-$i',
+              outcome: outcome == HuntStationOutcome.pending
+                  ? HuntStationOutcome.missed
+                  : outcome,
+              coins: 7 * i,
+              unlockedHintIndices: <int>[i],
+            )!,
+        ],
+        finishedAt: activeHuntStartedAt.add(const Duration(minutes: 33)),
+      );
+
+      final ActiveHunt? read = ActiveHunt.tryFromPayload(
+        jsonDecode(jsonEncode(written.toPayload())),
+      );
+
+      expect(read, written);
+      expect(read!.stations[2].outcome, HuntStationOutcome.missed);
+      expect(read.stations[3].outcome, HuntStationOutcome.skipped);
+      expect(read.stations[1].coins, 7);
+      expect(read.unlockedHintIndices, <int>[3]);
+      expect(
+        read.finishedAt!.difference(read.startedAt),
+        const Duration(minutes: 33),
+      );
+    });
+
+    test(
+      'P21b: eine lokale Startzeit bleibt nach dem Hin und Zurück gleich',
+      () {
+        // `DateTime.==` vergleicht auch die Zeitzone. Ohne die Umrechnung nach
+        // UTC in `tryFrom` wäre die gelesene Jagd ungleich der geschriebenen.
+        final ActiveHunt written = munich(
+          startedAt: DateTime(2026, 12, 18, 11, 0, 0, 0, 123),
+        );
+
+        expect(ActiveHunt.tryFromPayload(written.toPayload()), written);
+        expect(written.startedAt.isUtc, isTrue);
+      },
+    );
+
+    test('P21b: eine Route, die nicht zur Stationszahl passt, wird '
+        'verworfen', () {
+      expect(checked(stations: pendingHuntStations(6)), isNull);
+      expect(checked(stations: pendingHuntStations(8)), isNull);
+      expect(checked(stations: pendingHuntStations(7)), isNotNull);
+    });
+
+    test('P21b: ein Fakt zweimal in der Route wird verworfen', () {
+      final List<ActiveHuntStation> twice = <ActiveHuntStation>[
+        ...pendingHuntStations(6),
+        pendingHuntStations(1).single,
+      ];
+
+      expect(checked(stations: twice), isNull);
+    });
+
+    test('P21b: Ende genau dann, wenn keine Station mehr offen ist', () {
+      final List<ActiveHuntStation> settled = <ActiveHuntStation>[
+        for (int i = 1; i <= 7; i++)
+          ActiveHuntStation.tryFrom(
+            factId: i,
+            puzzleId: 'p-$i',
+            outcome: HuntStationOutcome.solved,
+            coins: 0,
+          )!,
+      ];
+      final DateTime end = activeHuntStartedAt.add(const Duration(hours: 1));
+
+      expect(checked(finishedAt: end), isNull, reason: 'Ende bei offener');
+      expect(checked(stations: settled), isNull, reason: 'fertig ohne Ende');
+      expect(checked(stations: settled, finishedAt: end), isNotNull);
+      expect(
+        checked(
+          stations: settled,
+          finishedAt: activeHuntStartedAt.subtract(
+            const Duration(microseconds: 1),
+          ),
+        ),
+        isNull,
+        reason: 'Ende vor dem Beginn',
+      );
+      expect(
+        checked(stations: settled, finishedAt: activeHuntStartedAt),
+        isNotNull,
+        reason: 'Ende gleich Beginn ist möglich',
+      );
+    });
+
+    test('P21b: eine Station mit kaputten Werten wird abgewiesen', () {
+      ActiveHuntStation? station({
+        int factId = 1,
+        String puzzleId = 'p-1',
+        int coins = 0,
+        List<int> hints = const <int>[],
+      }) => ActiveHuntStation.tryFrom(
+        factId: factId,
+        puzzleId: puzzleId,
+        outcome: HuntStationOutcome.pending,
+        coins: coins,
+        unlockedHintIndices: hints,
+      );
+
+      expect(station(), isNotNull);
+      expect(station(factId: 0), isNotNull);
+      expect(station(factId: -1), isNull);
+      expect(station(puzzleId: ''), isNull);
+      expect(station(coins: -1), isNull);
+      expect(station(hints: const <int>[-1]), isNull);
+      expect(station(hints: const <int>[2, 0, 2])!.unlockedHintIndices, <int>[
+        0,
+        2,
+      ]);
+    });
+
+    test('P21b: eine Station in der Nutzlast mit falschem Feld verwirft '
+        'die ganze Jagd', () {
+      for (final MapEntry<String, Object?> broken
+          in <MapEntry<String, Object?>>[
+            const MapEntry<String, Object?>('factId', '1'),
+            const MapEntry<String, Object?>('puzzleId', 3),
+            const MapEntry<String, Object?>('outcome', 'vergessen'),
+            const MapEntry<String, Object?>('outcome', null),
+            const MapEntry<String, Object?>('coins', 1.5),
+          ]) {
+        final Map<String, Object?> raw = payload();
+        final List<Object?> stations = <Object?>[...raw['stations']! as List];
+        stations[4] = <String, Object?>{
+          ...stationPayload(5, const <int>[]),
+          broken.key: broken.value,
+        };
+        raw['stations'] = stations;
+
+        expect(
+          ActiveHunt.tryFromPayload(raw),
+          isNull,
+          reason: '${broken.key} = ${broken.value}',
+        );
+      }
+      final Map<String, Object?> notAMap = payload()
+        ..['stations'] = <Object?>[1, 2, 3, 4, 5, 6, 7];
+      expect(ActiveHunt.tryFromPayload(notAMap), isNull);
+      final Map<String, Object?> badEnd = payload()..['finishedAtUs'] = '1';
+      expect(ActiveHunt.tryFromPayload(badEnd), isNull);
+      final Map<String, Object?> badStart = payload()..['startedAtUs'] = 1.0;
+      expect(ActiveHunt.tryFromPayload(badStart), isNull);
     });
 
     test('hin und zurück ergibt denselben Wert', () {
@@ -331,18 +580,37 @@ void main() {
     });
 
     test('eine fremde Fassung wird verworfen und nicht gelesen', () {
-      // Beide Richtungen: die Nutzlast vor der Umstellung auf Indizes und
-      // Stufe (Fassung 1) und eine hypothetische neuere. Reparieren ist
+      // Beide Richtungen: ältere Nutzlasten (Fassung 1 vor den Indizes,
+      // Fassung 2 ohne Route) und eine hypothetische neuere. Reparieren ist
       // ausdrücklich verboten (ADR-007).
       expect(ActiveHunt.tryFromPayload(payload(version: 1)), isNull);
-      expect(ActiveHunt.tryFromPayload(payload(version: 3)), isNull);
-      expect(ActiveHunt.tryFromPayload(payload(version: '2')), isNull);
-      // Eine `2.0` kommt durch, und das ist kein Versehen: in Dart ist
-      // `2.0 == 2` wahr. Eine Fassungsnummer, die als Kommazahl auf der Platte
+      expect(ActiveHunt.tryFromPayload(payload(version: 2)), isNull);
+      expect(ActiveHunt.tryFromPayload(payload(version: 4)), isNull);
+      expect(ActiveHunt.tryFromPayload(payload(version: '3')), isNull);
+      // Eine `3.0` kommt durch, und das ist kein Versehen: in Dart ist
+      // `3.0 == 3` wahr. Eine Fassungsnummer, die als Kommazahl auf der Platte
       // landet, meint dieselbe Fassung, und daran eine Jagd zu verwerfen wäre
       // Strenge ohne Gewinn.
-      expect(ActiveHunt.tryFromPayload(payload(version: 2.0)), isNotNull);
+      expect(ActiveHunt.tryFromPayload(payload(version: 3.0)), isNotNull);
       expect(ActiveHunt.tryFromPayload(payload(version: null)), isNull);
+    });
+
+    test('P21b: eine echte Nutzlast der Fassung 2 wird verworfen', () {
+      // So lag sie bis P21b auf den Geräten: ohne Route, die Hinweise oben.
+      expect(
+        ActiveHunt.tryFromPayload(<String, Object?>{
+          'v': 2,
+          'stationOrdinal': 3,
+          'stationCount': 7,
+          'stationTitle': 'Glyptothek',
+          'lat': 48.1467,
+          'lng': 170.5,
+          'hintIndices': <int>[0],
+          'difficulty': 'mittel',
+          'durationMinutes': 30,
+        }),
+        isNull,
+      );
     });
 
     test('ein fehlendes Feld wird verworfen', () {
@@ -352,7 +620,8 @@ void main() {
         'stationTitle',
         'lat',
         'lng',
-        'hintIndices',
+        'stations',
+        'startedAtUs',
         'durationMinutes',
       ]) {
         final Map<String, Object?> broken = payload()..remove(key);

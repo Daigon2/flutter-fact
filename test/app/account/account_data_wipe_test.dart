@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:fact_app/app/account/account_data_wipe.dart';
 import 'package:fact_app/app/account/account_sign_out.dart';
@@ -36,6 +37,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../features/identity/fake_auth_repository.dart';
+import '../../support/active_hunt_fixtures.dart';
 
 /// Abmelden löscht kontobezogene Daten am Gerät (P40), gegen denselben
 /// Gerätespeicher wie im Betrieb.
@@ -76,11 +78,29 @@ void main() {
 
   Object? stored(String key) => device.readString(key) ?? device.readBool(key);
 
+  /// Eine gültige Jagd des Gastes. Gültig muss sie sein: seit P21b löscht
+  /// der Speicher eine unlesbare Nutzlast beim Lesen, und nach dem Abmelden
+  /// liest die App die Jagd des Gastes.
+  final String guestHunt = jsonEncode(
+    ActiveHunt.tryFrom(
+      stationOrdinal: 1,
+      stationCount: 7,
+      stationTitle: 'Gast',
+      stationLatitude: 48.1,
+      stationLongitude: 11.5,
+      stations: pendingHuntStations(7),
+      startedAt: activeHuntStartedAt,
+      difficulty: PuzzleDifficulty.leicht,
+      duration: HuntDuration.sixty,
+    )!.toPayload(),
+  );
+
   setUp(() {
     device = InMemoryKeyValueStore(<String, Object>{
       ...deviceValues,
       KeyValueFirstLaunchStore.storageKey: true,
-      KeyValueActiveHuntStore.storageKey: '{}',
+      KeyValueActiveHuntStore.storageKeyFor('user-1'): '{}',
+      KeyValueActiveHuntStore.storageKey: guestHunt,
       accountCollection: '[1,2]',
       otherCollection: '[3]',
       savedOf('user-1'): '[1]',
@@ -96,8 +116,12 @@ void main() {
         firstLaunchStoreProvider.overrideWithValue(
           KeyValueFirstLaunchStore(device),
         ),
-        activeHuntStoreProvider.overrideWithValue(
-          KeyValueActiveHuntStore(device),
+        huntAccountProvider.overrideWith(
+          (ref) => ref.watch(authSessionProvider).userId,
+        ),
+        activeHuntStoreForAccountProvider.overrideWith(
+          (ref, String? account) =>
+              KeyValueActiveHuntStore(device, account: account),
         ),
         collectedFactsAccountProvider.overrideWith(
           (ref) => ref.watch(authSessionProvider).userId,
@@ -134,7 +158,8 @@ void main() {
     expect(stored(accountCollection), isNull);
     expect(stored(savedOf('user-1')), isNull);
     expect(stored(savedOf('user-2')), '[4]');
-    expect(stored(KeyValueActiveHuntStore.storageKey), isNull);
+    expect(stored(KeyValueActiveHuntStore.storageKeyFor('user-1')), isNull);
+    expect(stored(KeyValueActiveHuntStore.storageKey), guestHunt);
     expect(stored(KeyValueFirstLaunchStore.storageKey), isNull);
     // Das Gerät und das andere Konto bleiben unberührt. Die Gast-Liste hat der
     // Abgleich vor dem Abmelden ins Konto übernommen, wie bei jedem Abgleich.
@@ -155,7 +180,8 @@ void main() {
     await pumpEventQueue();
 
     expect(stored(accountCollection), isNull);
-    expect(stored(KeyValueActiveHuntStore.storageKey), isNull);
+    expect(stored(KeyValueActiveHuntStore.storageKeyFor('user-1')), isNull);
+    expect(stored(KeyValueActiveHuntStore.storageKey), guestHunt);
     expect(stored(KeyValueFirstLaunchStore.storageKey), isTrue);
     for (final MapEntry<String, Object> entry in deviceValues.entries) {
       if (entry.key == KeyValueCollectedFactsStore.storageKey) {
@@ -179,7 +205,7 @@ void main() {
     await pumpEventQueue();
 
     expect(stored(accountCollection), '[1,2]');
-    expect(stored(KeyValueActiveHuntStore.storageKey), '{}');
+    expect(stored(KeyValueActiveHuntStore.storageKeyFor('user-1')), '{}');
   });
 
   test('das Anmelden eines Gastes löscht nichts', () async {
@@ -200,11 +226,15 @@ void main() {
       stationTitle: 'Station 3',
       stationLatitude: 48.1467,
       stationLongitude: 11.5661,
-      unlockedHintIndices: const <int>[],
+      stations: pendingHuntStations(7),
+      startedAt: activeHuntStartedAt,
       difficulty: null,
       duration: HuntDuration.sixty,
     )!;
-    await KeyValueActiveHuntStore(device).writeActiveHunt(hunt);
+    await KeyValueActiveHuntStore(
+      device,
+      account: 'user-1',
+    ).writeActiveHunt(hunt);
     // Schon gelesen, also im Provider festgehalten.
     container.listen(activeHuntProvider, (_, _) {});
     expect(container.read(activeHuntProvider), hunt);
@@ -212,7 +242,9 @@ void main() {
     auth.emit(const AuthSession.signedOut());
     await pumpEventQueue();
 
-    expect(container.read(activeHuntProvider), isNull);
+    // Seit P21b sieht der Gast danach seine eigene Jagd, nie die des Kontos.
+    expect(container.read(activeHuntProvider)!.stationTitle, 'Gast');
+    expect(stored(KeyValueActiveHuntStore.storageKeyFor('user-1')), isNull);
   });
 
   test('eine laufende Jagd endet und schreibt sich nicht zurück', () async {
@@ -251,7 +283,8 @@ void main() {
     await pumpEventQueue();
 
     expect(container.read(huntRunProvider), isNull);
-    expect(stored(KeyValueActiveHuntStore.storageKey), isNull);
+    expect(stored(KeyValueActiveHuntStore.storageKeyFor('user-1')), isNull);
+    expect(stored(KeyValueActiveHuntStore.storageKey), guestHunt);
   });
 
   test('offline Gesammeltes geht vor dem Abmelden noch hoch', () async {

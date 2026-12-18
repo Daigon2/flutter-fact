@@ -26,6 +26,9 @@ library;
 
 import 'package:fact_app/features/challenges/application/hunt_plan.dart';
 import 'package:fact_app/features/challenges/domain/entities/active_hunt.dart';
+import 'package:fact_app/features/facts/domain/entities/fact.dart';
+import 'package:fact_app/features/facts/domain/entities/fact_puzzle.dart';
+import 'package:fact_app/kernel/puzzle_difficulty.dart';
 
 /// Wie es an einer Station ausgegangen ist.
 enum HuntStopStatus {
@@ -48,6 +51,7 @@ final class HuntRunStop {
     required this.stop,
     required this.status,
     required this.coinsEarned,
+    this.unlockedHintIndices = const <int>[],
   });
 
   /// Ort und Rätsel.
@@ -59,12 +63,26 @@ final class HuntRunStop {
   /// Die Coins, die der Server hier gebucht hat, für Rätsel und Fakt.
   final int coinsEarned;
 
-  HuntRunStop _copyWith({HuntStopStatus? status, int? coinsEarned}) =>
-      HuntRunStop._(
-        stop: stop,
-        status: status ?? this.status,
-        coinsEarned: coinsEarned ?? this.coinsEarned,
-      );
+  /// Die hier aufgedeckten Weg-Hinweise, als Indizes, sortiert und ohne
+  /// Duplikate (D17, ADR-007). Sie überstehen einen Neustart (P21b).
+  ///
+  /// Der erste Hinweis ist in der Quelle kostenlos und sofort offen
+  /// (`screen-map.jsx:1672`), er braucht also keinen Eintrag. Die Hinweise
+  /// zwei und drei warten auf Preis und Buchung vom Server (E-44, D17); bis
+  /// dahin bleibt diese Liste leer, der Weg über [HuntRun.unlockHint] und die
+  /// Nutzlast steht aber schon.
+  final List<int> unlockedHintIndices;
+
+  HuntRunStop _copyWith({
+    HuntStopStatus? status,
+    int? coinsEarned,
+    List<int>? unlockedHintIndices,
+  }) => HuntRunStop._(
+    stop: stop,
+    status: status ?? this.status,
+    coinsEarned: coinsEarned ?? this.coinsEarned,
+    unlockedHintIndices: unlockedHintIndices ?? this.unlockedHintIndices,
+  );
 }
 
 /// Eine laufende oder beendete Solo-Jagd.
@@ -199,11 +217,115 @@ final class HuntRun {
     finishedAt: finishedAt ?? this.finishedAt,
   );
 
-  /// Das, was davon gespeichert wird (ADR-007).
+  /// Deckt an Station [index] den Weg-Hinweis [hintIndex] auf (D17).
   ///
-  /// `null` heißt: am Fakt steht keine brauchbare Koordinate. Das ist ein
-  /// Datenfehler von weiter vorn; der Aufrufer speichert dann nichts.
+  /// Ein schon offener Hinweis ändert nichts; dann kommt dieser Lauf selbst
+  /// zurück, damit der Aufrufer nicht ohne Anlass speichert.
+  HuntRun unlockHint(int index, int hintIndex) {
+    RangeError.checkValidIndex(index, stops, 'index');
+    RangeError.checkNotNegative(hintIndex, 'hintIndex');
+    final HuntRunStop stop = stops[index];
+    if (stop.unlockedHintIndices.contains(hintIndex)) {
+      return this;
+    }
+    return _with(
+      stops: <HuntRunStop>[
+        for (final (int i, HuntRunStop each) in stops.indexed)
+          i == index
+              ? each._copyWith(
+                  unlockedHintIndices: List<int>.unmodifiable(
+                    <int>[...each.unlockedHintIndices, hintIndex]..sort(),
+                  ),
+                )
+              : each,
+      ],
+    );
+  }
+
+  /// Baut einen Lauf aus der gespeicherten Jagd [saved] und dem aktuellen
+  /// Bestand [facts] neu auf (P21b, E-65).
+  ///
+  /// `null`, wenn die Jagd nicht mehr spielbar ist: ein Fakt fehlt, hat keine
+  /// Koordinate mehr, sein Rätsel fehlt, oder die Stufe ist unbekannt. ADR-007:
+  /// „Restoring validates", geprüft wird gegen den Bestand und nicht gegen
+  /// die Nutzlast, und eine halb passende Route wird nicht repariert. Fakt und
+  /// Rätsel kommen in ihrer **heutigen** Fassung, so wie sie auch ein neuer
+  /// Plan bekäme.
+  static HuntRun? resume(ActiveHunt saved, Iterable<Fact> facts) {
+    final PuzzleDifficulty? difficulty = saved.difficulty;
+    if (difficulty == null) {
+      return null;
+    }
+    final Map<int, Fact> byId = <int, Fact>{
+      for (final Fact fact in facts) fact.id.value: fact,
+    };
+    final List<HuntStop> planStops = <HuntStop>[];
+    final List<HuntRunStop> runStops = <HuntRunStop>[];
+    for (final ActiveHuntStation station in saved.stations) {
+      final Fact? fact = byId[station.factId];
+      if (fact == null || fact.coordinates == null) {
+        return null;
+      }
+      FactPuzzle? puzzle;
+      for (final FactPuzzle candidate in fact.puzzles) {
+        if (candidate.id == station.puzzleId) {
+          puzzle = candidate;
+          break;
+        }
+      }
+      if (puzzle == null) {
+        return null;
+      }
+      final HuntStop stop = HuntStop(fact: fact, puzzle: puzzle);
+      planStops.add(stop);
+      runStops.add(
+        HuntRunStop._(
+          stop: stop,
+          status: _statusOf(station.outcome),
+          coinsEarned: station.coins,
+          unlockedHintIndices: station.unlockedHintIndices,
+        ),
+      );
+    }
+    return HuntRun._(
+      plan: HuntPlan(
+        stops: List<HuntStop>.unmodifiable(planStops),
+        difficulty: difficulty,
+        duration: saved.duration,
+      ),
+      stops: List<HuntRunStop>.unmodifiable(runStops),
+      currentStopIndex: saved.stationOrdinal - 1,
+      startedAt: saved.startedAt,
+      finishedAt: saved.finishedAt,
+    );
+  }
+
+  /// Das, was davon gespeichert wird (ADR-007), seit Fassung 3 mit der ganzen
+  /// Route.
+  ///
+  /// `null` heißt: eine Station ist so nicht speicherbar, weil am Fakt keine
+  /// brauchbare Koordinate steht oder das Rätsel keine Kennung hat. Beides
+  /// ist ein Datenfehler von weiter vorn (`public.facts` liefert die Kennung
+  /// immer); der Aufrufer speichert dann nichts.
   ActiveHunt? toActiveHunt() {
+    final List<ActiveHuntStation> stations = <ActiveHuntStation>[];
+    for (final HuntRunStop each in stops) {
+      final String? puzzleId = each.stop.puzzle.id;
+      if (puzzleId == null) {
+        return null;
+      }
+      final ActiveHuntStation? station = ActiveHuntStation.tryFrom(
+        factId: each.stop.fact.id.value,
+        puzzleId: puzzleId,
+        outcome: _outcomeOf(each.status),
+        coins: each.coinsEarned,
+        unlockedHintIndices: each.unlockedHintIndices,
+      );
+      if (station == null) {
+        return null;
+      }
+      stations.add(station);
+    }
     final HuntStop stop = currentStop.stop;
     return ActiveHunt.tryFrom(
       stationOrdinal: currentStopIndex + 1,
@@ -211,10 +333,27 @@ final class HuntRun {
       stationTitle: stop.fact.canonicalTitle,
       stationLatitude: stop.position.latitude,
       stationLongitude: stop.position.longitude,
-      // Bezahlte Weghinweise bietet die App noch nicht an (P21b).
-      unlockedHintIndices: const <int>[],
+      stations: stations,
+      startedAt: startedAt,
+      finishedAt: finishedAt,
       difficulty: plan.difficulty,
       duration: plan.duration,
     );
   }
+
+  static HuntStationOutcome _outcomeOf(HuntStopStatus status) =>
+      switch (status) {
+        HuntStopStatus.pending => HuntStationOutcome.pending,
+        HuntStopStatus.solved => HuntStationOutcome.solved,
+        HuntStopStatus.missed => HuntStationOutcome.missed,
+        HuntStopStatus.skipped => HuntStationOutcome.skipped,
+      };
+
+  static HuntStopStatus _statusOf(HuntStationOutcome outcome) =>
+      switch (outcome) {
+        HuntStationOutcome.pending => HuntStopStatus.pending,
+        HuntStationOutcome.solved => HuntStopStatus.solved,
+        HuntStationOutcome.missed => HuntStopStatus.missed,
+        HuntStationOutcome.skipped => HuntStopStatus.skipped,
+      };
 }
