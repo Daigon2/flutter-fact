@@ -3,9 +3,9 @@
 /// ## Warum in `application/` und nicht in `presentation/notifiers/`
 ///
 /// Aus demselben Grund wie `fact_providers.dart` und
-/// `collected_facts_providers.dart` daneben: der zweite Verbraucher steht
-/// schon fest. Die Fakt-Akte hängt ab Schritt 25 daran, die Karte ab
-/// Schritt 26, und Regel 8 verbietet jedem Feature den Import aus dem
+/// `collected_facts_providers.dart` daneben: es gibt Verbraucher in zwei
+/// Features. Die Fakt-Akte und die Karte hängen daran, und Regel 8
+/// verbietet jedem Feature den Import aus dem
 /// `presentation` eines anderen.
 ///
 /// ## Warum der Fakt hier steht und nicht im Dienst
@@ -32,7 +32,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// Das BCP-47-Kennzeichen für [languageCode].
 ///
 /// Gemessen in der Quelle: `lang === 'en' ? 'en-GB' : 'de-DE'`
-/// (`audio-player.jsx:17-18`, seit `58c6f05`; vorher `en-US`), mit dem
+/// (`audio-player.jsx:17-18`, `58c6f05`), mit dem
 /// Kommentar „EN = britisches Englisch (Europa-Touristen)“. P39.
 ///
 /// **Der Rückfall ist Deutsch**, wie dort, und das

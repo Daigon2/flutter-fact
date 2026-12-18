@@ -27,8 +27,8 @@
 /// der App umgestellt hat.
 ///
 /// **Genommen wird trotzdem `#B82707`**, und der Grund ist nicht Parität um
-/// ihrer selbst willen: derselbe Wert stand als dritte Stützstelle im
-/// Verlauf der Kopfkarte (bis P58, J47 hat ihn dort abgedunkelt). Zwei
+/// ihrer selbst willen: derselbe Wert ist in der Quelle die dritte
+/// Stützstelle im Verlauf der Kopfkarte (hier abgedunkelt, P58, J47). Zwei
 /// verschiedene Rot-Dunkel innerhalb eines Bildschirms wären der schlechtere
 /// Zustand als eines, das um vier Prozent von der Variable abweicht.
 /// Aufgenommen als Fund an der Quelle.

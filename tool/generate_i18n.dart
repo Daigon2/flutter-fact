@@ -575,14 +575,9 @@ bool _isDictionaryFile(String name) =>
 /// Jeder weitere Eintrag braucht eine eigene E-Nummer, siehe
 /// REBUILD_STATUS.md, und Rücksprache, bevor er hier landet.
 const _knownMissingSourceKeys = <String>{
-  // `audio.dialog.volumeHint` (E-28) stand hier bis zum 02.09.2026 und ist an
-  // diesem Tag herausgefallen, **weil diese Prüfung ihn selbst gemeldet hat**.
-  // Der Wortlaut wurde freigegeben, der Schlüssel steht seither in
-  // `app_strings_supplement.dart`, damit ist er keine Lücke mehr und der
-  // Eintrag war tot. Genau dafür gibt es die Veraltungsmeldung: eine Liste,
-  // die niemand zwingt, aktuell zu bleiben, bewacht irgendwann nichts mehr.
-  // `group.join.title` (E-63) stand hier bis P37 (15.12.2026); die PWA
-  // führt den Schlüssel inzwischen oder benutzt ihn nicht mehr.
+  // Derzeit leer (frühere Einträge: E-28, E-63). Ein Eintrag fällt heraus,
+  // sobald diese Prüfung ihn als veraltet meldet: eine Liste, die niemand
+  // zwingt, aktuell zu bleiben, bewacht irgendwann nichts mehr.
 };
 
 /// Entfernt Zeilen- und Blockkommentare aus JS-Quelltext, ohne Zustände in
@@ -627,7 +622,7 @@ String _stripComments(String source) {
         // Zeilen später, und in der Zwischenzeit ist seine Parität verschoben.
         // Ein `//` in einer echten Zeichenkette gilt dann als Zeilenkommentar,
         // und alles bis Zeilenende fällt weg, samt einem `t()`-Aufruf darin.
-        // Am 02.09.2026 an einer Wegwerf-Datei ausgelöst: ein fehlender
+        // An einer Wegwerf-Datei ausgelöst: ein fehlender
         // Schlüssel verschwand **still**, und still ist genau der Fehler,
         // gegen den diese ganze Prüfung gebaut ist.
         //

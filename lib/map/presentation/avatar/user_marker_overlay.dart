@@ -1,11 +1,9 @@
 /// Der Nutzermarker: Pulsring und 3D-Figur, geografisch auf der Karte,
 /// `02_Frontend/app/screen-map.jsx:655-682` und `:1768-1775`.
 ///
-/// Schritt 18. **Vor diesem Schritt zeigte die Karte den eigenen Standort
-/// überhaupt nicht** — nachgesehen und nicht vermutet: es gab kein
-/// `myLocationEnabled`, und `DiscoveryAnchors.userMarker` hatte seit dem
-/// Tutorial einen Anker ohne Gegenstand. Der Avatar ist also nicht der Ersatz
-/// für eine 2D-Figur, er ist der erste.
+/// Der Marker ist die einzige Darstellung des eigenen Standorts: die Karte
+/// setzt kein `myLocationEnabled`, und `DiscoveryAnchors.userMarker` zeigt
+/// auf diesen Marker (Schritt 18).
 ///
 /// ## Geografisch und nicht in der Bildmitte
 ///
@@ -42,16 +40,15 @@
 /// Antwort und von einer Keyframe-Regel keine. Nebenbei kostet ein WebView von
 /// 72 mal 100 Punkten weniger als einer von 118 mal 118.
 ///
-/// ## Was P30 dazugebracht hat
+/// ## Zoom, Kegel, Jubel und Tipp (P30), Modell und Drehung (P31)
 ///
 /// Groß mit dem Zoom (`avatar_scale.dart`), der Lichtkegel für die
 /// Blickrichtung (`avatar_beam.dart`), der Jubel über die Brücke und das
 /// Antippen der Figur. Das Verhalten der Quelle steht mit Fundstellen in
 /// `docs/rebuild/p30-avatar.md`.
 ///
-/// P31 und P31b bringen das neue Modell mit Stadt-Aufnähern und die Drehung
-/// der Figur in die Blickrichtung, beides über die Brücke
-/// (`docs/rebuild/p31-figur.md`).
+/// Das Modell mit Stadt-Aufnähern und die Drehung der Figur in die
+/// Blickrichtung kommen beide über die Brücke (`docs/rebuild/p31-figur.md`).
 ///
 /// **Die Richtung, der Jubel und der Tipp kommen von außen**, als
 /// `ValueListenable` und Rückruf, aus demselben Grund wie die Position: was
@@ -63,9 +60,9 @@
 ///
 /// ## Was fehlt, und zwar mit Grund
 ///
-/// **Die Entfernungspille über der Figur** fehlt nicht mehr, sie ist weg.
-/// Die Quelle hat sie mit `1d38606` gestrichen: sie zeigte dieselbe Zahl wie
-/// die Karte unten und war das auffälligste Element der Karte.
+/// **Die Entfernungspille über der Figur.** Die Quelle hat sie mit `1d38606`
+/// gestrichen: sie zeigte dieselbe Zahl wie die Karte unten und war das
+/// auffälligste Element der Karte.
 ///
 /// **Die Einflug-Animation** (`touristDropIn`, im Wirt der Vorlage). Sie
 /// gehört zum ersten GPS-Empfang, also zu demselben Moment, den `skyFall` auf
@@ -329,7 +326,7 @@ class _UserMarkerOverlayState extends ConsumerState<UserMarkerOverlay>
   /// Ein `AnimationController.repeat()` wird **nie fertig**, und
   /// `pumpAndSettle` wartet darauf, dass nichts mehr aussteht. Ein Ring, der
   /// immer läuft, lässt damit **jeden** Test hängen, der die App aufbaut, und
-  /// nicht nur die dieses Widgets: gemessen am 04.09.2026 waren es 88
+  /// nicht nur die dieses Widgets: gemessen waren es 88
   /// Fehlschläge in der ganzen Suite, alle mit „pumpAndSettle timed out" und
   /// keiner mit einem Hinweis auf den Avatar.
   ///
@@ -464,7 +461,7 @@ class _UserMarkerOverlayState extends ConsumerState<UserMarkerOverlay>
     );
     // **Nur die Figurenbox nimmt den Tipp an**, Ring und Kegel lassen ihn zu
     // den Ballons und zur Karte durch. Ohne Rückruf bleibt auch die Figur
-    // durchlässig, wie vor P30.
+    // durchlässig.
     figure = onTap == null
         ? IgnorePointer(child: figure)
         : Semantics(

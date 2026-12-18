@@ -11,7 +11,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// die Implementierung unter `lib/services/` ab und überschreibt diesen
 /// Provider im Bootstrap. Kein Aufrufer muss dafür angefasst werden.
 ///
-/// Seit dem 29.08.2026 gibt es diese Senke: `ConsoleDiagnosticSink` in
+/// Die echte Senke ist `ConsoleDiagnosticSink` in
 /// `lib/services/diagnostics/`, im Debug-Bau eingesetzt von
 /// `lib/app/bootstrap.dart`. Der Standard hier bleibt trotzdem still, weil
 /// `core` nichts aus `services` kennen darf und weil jeder Test, der keine

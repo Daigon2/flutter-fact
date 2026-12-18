@@ -6,12 +6,8 @@
 /// (ADR-008, Aufnahmeregel 1): `facts` liest ihn aus den Rätselobjekten von
 /// `facts.puzzle_fit`, `puzzles` zeigt und wertet ihn aus.
 ///
-/// Vor ADR-008 gab es ihn zweimal, als `FactPuzzleOperand` in
-/// `facts/domain/entities/fact_puzzle.dart` und als Kopie `PuzzleOperand` in
-/// `puzzles/domain`. Die beiden waren **verhaltensgleich bis auf das letzte
-/// Zeichen**: dieselben zwei Felder, dasselbe `isEmpty`, dasselbe `==`,
-/// dasselbe `hashCode`. Ein Typ mit zwei Zeichenketten und ohne eigene Regel
-/// ist der einfachste denkbare Fall für den Kern.
+/// Ein Typ mit zwei Zeichenketten und ohne eigene Regel ist der einfachste
+/// denkbare Fall für den Kern.
 ///
 /// **Regel 3 aus ADR-008 ist hier trivial erfüllt:** dieser Typ hat kein
 /// rollengebundenes Verhalten, weil er überhaupt keines hat außer

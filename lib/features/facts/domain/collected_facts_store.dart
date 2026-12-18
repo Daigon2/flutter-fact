@@ -1,20 +1,16 @@
 /// Vertrag für die Liste der Fakten, die dieser Nutzer eingesammelt hat.
 ///
-/// ## Warum dieser Speicher der sechste ist und warum er gefehlt hat
+/// ## Warum es diesen Speicher gibt
 ///
-/// Seit Schritt 20 kann man auf der Karte sammeln, und seither passierte
-/// dabei **nichts, das den nächsten Start überlebt**. `MapPage` meldete das
-/// Ereignis an die Diagnosesenke und das war alles (das Ereignis
-/// `discovery.collect.unbooked`, seit P08c ersetzt durch die Buchung über
-/// `collect_fact`). Zwei Dinge hingen daran:
+/// Ohne ihn überlebt ein Sammeln auf der Karte den nächsten Start nicht. Zwei
+/// Dinge hängen daran:
 ///
-///  1. **Das automatische Sammeln der Quelle war nicht baubar.**
+///  1. **Das automatische Sammeln der Quelle.**
 ///     `scanAutoOpenRef` (`screen-map.jsx:1471-1489`) sucht den nächsten Fakt,
 ///     der **noch nicht gesammelt** ist. Ohne diese Liste gibt es das Wort
 ///     „noch nicht" nicht, und der Scan würde denselben Fakt bei jeder Ortung
 ///     erneut einsammeln.
-///  2. Alles, was später auf der Sammlung aufbaut, hätte dieselbe Lücke
-///     gefunden: der Reiseführer aus Schritt 45, die Trophäen aus Schritt 49
+///  2. Alles, was auf der Sammlung aufbaut: der Reiseführer, die Trophäen
 ///     und die Erfahrungspunkte, die die Quelle aus `collected.length`
 ///     rechnet (`storage.jsx:226`).
 ///
@@ -26,7 +22,7 @@
 /// die Antwort zu E-19 legen fest: **der Client bestimmt nie einen
 /// gutgeschriebenen Betrag.** Dieser Speicher hält deshalb nur, *was*
 /// gesammelt wurde, nie *wofür wie viel gutgeschrieben* wurde. Die Buchung
-/// gehört an den Server, samt der Regel von Janek vom 02.09.2026: je Nutzer
+/// gehört an den Server, samt der Regel des Eigentümers: je Nutzer
 /// und Fakt zwei Anlässe (einmal beim Sammeln, einmal beim Finden in einer
 /// Jagd), jeder genau einmal für immer.
 ///
@@ -41,7 +37,7 @@
 /// `ADR-007` grenzt sie ausdrücklich gegen kleine Präferenzwerte ab. Hier
 /// liegt eine Liste von Zahlen.
 ///
-/// ## Lesen ist synchron, wie bei den fünf Speichern davor
+/// ## Lesen ist synchron, wie bei den anderen Speichern
 ///
 /// Aus demselben Grund: die erste Entscheidung fällt beim ersten Bild. Die
 /// Kartenüberlagerung muss beim Aufbau wissen, welche Ballons schon

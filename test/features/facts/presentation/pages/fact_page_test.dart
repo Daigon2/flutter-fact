@@ -638,11 +638,9 @@ void main() {
     testWidgets('im englischen Modus steht der englische Wortlaut da', (
       tester,
     ) async {
-      // Der Text steht wörtlich im JSX und nicht in `translations.jsx`; bis
-      // zum 02.09.2026 zeigte die PWA ihn auch auf Englisch deutsch, und das
-      // galt als Parität (E-61). Der Eigentümer hat das als gemessenen
-      // Defekt der Quelle aufgehoben: `fact.fileNumber` trägt seither einen
-      // eigenen englischen Wortlaut.
+      // Der Text steht wörtlich im JSX und nicht in `translations.jsx`, die PWA
+      // zeigt ihn auch auf Englisch deutsch. Nach E-61 ist das ein Defekt der
+      // Quelle: `fact.fileNumber` trägt einen eigenen englischen Wortlaut.
       await pumpFact(
         tester,
         fact: factFixture(number: 'MUC_004'),
@@ -725,13 +723,10 @@ void main() {
     testWidgets('eine Ziffer über den Quellen hinaus ist jetzt ein Ziel', (
       tester,
     ) async {
-      // **Diese Zusicherung hat sich am 29.08.2026 umgedreht.** Vorher galt
-      // hier "eine Ziffer ohne passende Zeile ist kein Ziel": es fehlte der
-      // Text für die Platzhalterzeilen, `[5]` neben zwei Quellen zeigte auf
-      // eine fünfte Zeile, die es nicht gab, und war deshalb bewusst nicht
-      // antippbar. Mit `fact.sourceMissing` füllt die Liste bis zur
-      // höchsten Referenz auf (`:472-475`), die fünfte Zeile gibt es, und
-      // damit ist die Ziffer wieder ein Ziel.
+      // **Eine Ziffer ohne eigene Quelle ist trotzdem ein Ziel.** Mit
+      // `fact.sourceMissing` füllt die Liste bis zur höchsten Referenz auf
+      // (`:472-475`): `[5]` neben zwei Quellen zeigt auf eine fünfte Zeile,
+      // die es gibt.
       await pumpFact(
         tester,
         fact: factFixture(
@@ -1148,7 +1143,7 @@ void main() {
     });
 
     testWidgets('ohne Koordinate am Fakt ebenso', (tester) async {
-      // `:143`, der Grund für die Prüfung: vorher stand "NaNm" in der Pille.
+      // `:143`, der Grund für die Prüfung: ohne sie stünde "NaNm" in der Pille.
       await pumpFact(
         tester,
         fact: factFixture(),
@@ -1483,10 +1478,9 @@ void main() {
 
   group('Was hier nicht steht', () {
     testWidgets('keine Kommentare, kein Teilen', (tester) async {
-      // **Das Sammeln ist mit P38 aus diesem Test herausgefallen**, wie am
-      // 02.09.2026 schon das Vorlesen. Seine Zusicherungen stehen in der
-      // Gruppe „Ehrliche Münzanzeige". Teilen braucht App-Links und bleibt
-      // eine eigene Frage.
+      // Sammeln und Vorlesen prüft dieser Test nicht; die Zusicherungen zum
+      // Sammeln stehen in der Gruppe „Ehrliche Münzanzeige". Teilen braucht
+      // App-Links und bleibt eine eigene Frage.
       await pumpFact(tester, fact: factFixture());
 
       final AppStrings strings = stringsOf();

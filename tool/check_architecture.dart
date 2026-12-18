@@ -56,36 +56,30 @@
 //     gleich aus. Textuell ist das nicht unterscheidbar, deshalb prüft das
 //     Skript nur fremdes `presentation/` und `data/` (Regel 8 und 9).
 //
-// Zwei gemessene Lücken geschlossen
-// ---------------------------------
-// Beide standen in REBUILD_STATUS.md unter "Drei verbleibende Asymmetrien im
-// Architektur-Check" und sind seither geschlossen:
+// Verschachtelte Schichten
+// ------------------------
+// Zwei Asymmetrien des Architektur-Checks sind geschlossen (REBUILD_STATUS.md,
+// „Zwei der drei Asymmetrien im Architektur-Check geschlossen“):
 //
-//  * Die Cross-Feature-Prüfung (`_crossFeaturePattern`) verlangte die Schicht
-//    direkt unter dem Feature. Ein fremdes `features/x/unterstruktur/data/`
-//    entkam damit den Regeln 8 und 9, während dieselbe Verschachtelung für
-//    die eigenen Schichten über [_hasSegment] schon geschlossen war. Das
-//    Muster erlaubt jetzt dieselbe Tiefe, nicht-gierig, damit
-//    `features/x/presentation/widgets/foo.dart` weiterhin die Schicht
-//    `presentation` liefert und nicht `widgets`.
+//  * Die Cross-Feature-Prüfung (`_crossFeaturePattern`) erlaubt unter dem
+//    Feature dieselbe Tiefe wie [_hasSegment] für die eigenen Schichten, also
+//    auch ein fremdes `features/x/unterstruktur/data/` (Regeln 8 und 9). Das
+//    Muster ist nicht-gierig, damit `features/x/presentation/widgets/foo.dart`
+//    die Schicht `presentation` liefert und nicht `widgets`.
 //  * Regel 17 (`presentation` zeigt nicht auf `data`, auch nicht auf das
-//    eigene) hing an `_pointsIntoOwnFeatureLayer` und damit an
-//    `lib/features/`. Ein Modul außerhalb davon, etwa `lib/map/presentation/`
-//    auf `lib/map/data/`, meldete nichts. Die Prüfung nutzt jetzt zusätzlich
-//    dieselbe Ableitung über [_modulwurzel], die für die Domäne schon
-//    dastand, als Oder neben der alten Prüfung: die alte deckt die ganze
-//    Feature-Unterstruktur ab, die neue das Modul einer Datei außerhalb von
-//    `lib/features/`. Fremdes `data/` bleibt bei Regel 9, weil [_modulwurzel]
-//    aus dem Pfad der geprüften Datei selbst kommt und ein fremder Import nie
-//    mit diesem Präfix beginnt.
+//    eigene) prüft zwei Wege, als Oder: `_pointsIntoOwnFeatureLayer` deckt die
+//    ganze Feature-Unterstruktur unter `lib/features/` ab, die Ableitung über
+//    [_modulwurzel] das Modul einer Datei außerhalb davon, etwa
+//    `lib/map/presentation/` auf `lib/map/data/`. Fremdes `data/` bleibt bei
+//    Regel 9, weil [_modulwurzel] aus dem Pfad der geprüften Datei selbst
+//    kommt und ein fremder Import nie mit diesem Präfix beginnt.
 //
-// **Eine Kante bleibt an Regel 17 offen, und der Absatz darüber verschwieg
-// sie bis zum 02.09.2026.** Ein **verschachteltes** Modul ausserhalb von
-// `lib/features/`, das auf das `data/` seines Elternmoduls zeigt
+// **Eine Kante bleibt an Regel 17 offen.** Ein **verschachteltes** Modul
+// ausserhalb von `lib/features/`, das auf das `data/` seines Elternmoduls zeigt
 // (`lib/map/karte/presentation/a.dart` auf `package:fact_app/map/data/b.dart`),
 // wird nicht gemeldet: innerhalb von `lib/features/` deckt der erste Zweig
 // diese Tiefe ab, ausserhalb deckt der zweite nur die flache Form.
-// Nachgemessen von einer unabhängigen Prüfung an einem Probebaum. Heute nicht
+// An einem Probebaum nachgemessen. Heute nicht
 // auslösbar, weil es ausserhalb von `lib/features/` kein `data/` gibt, und
 // bewusst ohne Test, weil ein Test für einen unmöglichen Fall grün bleibt,
 // egal was das Skript tut. Wer dem Karten-Host ein `data/` gibt, prüft diese
@@ -97,7 +91,7 @@
 // Regel-17-Verstoss, obwohl er in die Domäne geht. Ein solcher Ordner
 // existiert nicht; entstünde er, wäre der Fehlalarm sofort sichtbar.
 //
-// Noch offen bleibt die dritte Asymmetrie aus derselben Liste: `application`
+// Offen bleibt die dritte Asymmetrie (D-21): `application`
 // hat weiter nur eine Verbotsliste, keine Erlaubnisliste wie Domain und Kern.
 // Das setzt eine Aussage voraus, was "narrowly scoped Core" in
 // dependency-rules.md konkret bedeutet, und die fehlt dort. Eine
@@ -323,12 +317,12 @@ const _webViewBans = <Ban>[
 
 /// Regel 20: das Karten-SDK kennt nur der Karten-Host.
 ///
-/// Die Entscheidung vom 28.08.2026 sagt: der Host besitzt die Kamera, Features
-/// geben Absichten ab. [_mapBans] (Regel 18) hält Features aus
+/// Die Entscheidung in `domain-map.md` sagt: der Host besitzt die Kamera,
+/// Features geben Absichten ab. [_mapBans] (Regel 18) hält Features aus
 /// `map/presentation/` heraus, verbietet aber nicht den **direkten** Griff zum
-/// Paket. Genau diese Lücke ist am 28.08.2026 gemessen worden: ein
+/// Paket. Ohne diese Regel lief, gemessen, ein
 /// `import 'package:maplibre_gl/maplibre_gl.dart'` in
-/// `lib/features/discovery/presentation/` lief mit Exit-Code 0 durch.
+/// `lib/features/discovery/presentation/` mit Exit-Code 0 durch.
 ///
 /// Ohne diese Regel bliebe die Entscheidung auf halber Strecke stehen: ein
 /// Feature dürfte die Karte nicht über den Host steuern, wohl aber an ihm
@@ -350,12 +344,12 @@ const _mapSdkBans = <Ban>[
 /// Vendor-Adapter ohne Oberfläche. Diese Regel entscheidet also nichts, sie
 /// setzt eine akzeptierte Entscheidung durch.
 ///
-/// Die Lücke ist gemessen worden, nicht vermutet: am 29.08.2026 lief ein
+/// Die Lücke ist gemessen worden, nicht vermutet: ohne die Regel lief ein
 /// `import 'package:geolocator/geolocator.dart'` in
 /// `lib/features/discovery/presentation/`, in `lib/app/`, in `lib/core/` und in
 /// `lib/map/presentation/` mit Exit-Code 0 durch. [_domainBans] verbietet das
 /// Paket zwar als Regel 4, aber nur in einem `domain/`-Segment; jedes andere
-/// Verzeichnis unterhalb von `lib/` durfte es holen.
+/// Verzeichnis unterhalb von `lib/` dürfte es sonst holen.
 ///
 /// Heute ist die Regel nicht auslösbar: `lib/services/location/` enthält den
 /// einzigen `geolocator`-Import in `lib/`. Sie hält den Zustand, statt ihn
@@ -381,13 +375,6 @@ const _mapSdkBans = <Ban>[
 ///  * Sie gilt nur unterhalb von `lib/`, wie Regel 19 und 20. Ein Test darf
 ///    `geolocator` importieren, und
 ///    `test/services/location/geolocator_location_service_test.dart` tut es.
-///  * `shared_preferences` stand hier bis zum 31.08.2026 als bewusste Lücke:
-///    „Das Paket steht nicht in pubspec.yaml, und anders als bei
-///    `webview_flutter` (Regel 19) gibt es keine getroffene Entscheidung, die
-///    ein Heimatverzeichnis benennt." **Beide Bedingungen sind seither
-///    weggefallen**, das Paket ist eine direkte Abhängigkeit und
-///    `lib/services/preferences/` ist sein Ort. Die Lücke ist damit Regel 22
-///    geworden, siehe [_prefsSdkBans].
 const _geoSdkBans = <Ban>[
   Ban(
     r'^package:geolocator',
@@ -404,13 +391,9 @@ const _geoSdkBans = <Ban>[
 /// Oberfläche", und ein Schlüssel-Wert-Speicher ist genau das. Der Rest der App
 /// kennt `KeyValueStore` aus `lib/core/preferences/`.
 ///
-/// **Diese Regel ist eine Durchsetzung geworden, nachdem sie lange keine sein
-/// durfte.** Der Doku-Block von [_geoSdkBans] führte `shared_preferences`
-/// ausdrücklich als bewusste Lücke, mit zwei Bedingungen: das Paket stehe nicht
-/// in `pubspec.yaml`, und es gebe keine Entscheidung, die ein
-/// Heimatverzeichnis benennt. Am 31.08.2026 ist das Paket freigegeben und
-/// aufgenommen worden, und dieselbe Änderung benennt das Verzeichnis. Damit ist
-/// aus der Entscheidung eine Durchsetzung geworden.
+/// Die Regel setzt eine getroffene Entscheidung durch: das Paket ist eine
+/// direkte Abhängigkeit, und `lib/services/preferences/` ist sein benannter
+/// Ort.
 ///
 /// Das Präfix und nicht der volle Name, wie bei Regel 21 und aus demselben
 /// Grund: `shared_preferences_android`, `_foundation`, `_web` und vor allem
@@ -490,8 +473,8 @@ const _orientationSdkBans = <Ban>[
 /// `lib/features/README.md` gibt `services/` als Ort für „Vendor-Adapter ohne
 /// Oberfläche“, und `flutter_tts` ist genau das für die Sprachausgabe.
 ///
-/// **Ein Eintrag genügt hier**, anders als bei Regel 24. Geprüft am
-/// 02.09.2026 im `pubspec.yaml` des Pakets: `flutter_tts 4.2.5` hängt allein
+/// **Ein Eintrag genügt hier**, anders als bei Regel 24. Geprüft im
+/// `pubspec.yaml` des Pakets: `flutter_tts 4.2.5` hängt allein
 /// an `flutter` und `flutter_web_plugins` aus der SDK und bringt keine
 /// fremdnamige transitive Abhängigkeit mit. Es gibt also keinen Umweg mit
 /// eigenem Paketnamen, wie `native_device_orientation` einer ist.
@@ -520,8 +503,8 @@ const _speechSdkBans = <Ban>[
 /// obwohl `audioplayers` sechs Plattformpakete mitbringt
 /// (`audioplayers_android`, `_darwin`, `_linux`, `_web`, `_windows`,
 /// `_platform_interface`): alle sechs tragen den Namen des Hauptpakets als
-/// Präfix, anders als `native_device_orientation` bei Regel 24. Am 02.09.2026
-/// in `pubspec.lock` geprüft, nicht angenommen.
+/// Präfix, anders als `native_device_orientation` bei Regel 24. In
+/// `pubspec.lock` geprüft, nicht angenommen.
 ///
 /// **Anders als bei Regel 25 bekommt [_domainBans] hier einen eigenen
 /// Eintrag.** `flutter_tts` beginnt mit `flutter_` und fällt in einer Domäne
@@ -822,17 +805,17 @@ final _ausserhalbToneHome = RegExp(
 /// und ihr einziger erlaubter Ort nicht auseinanderlaufen können.
 ///
 /// Die zweite ist wortgleich zu [_ausserhalbMapHome] und
-/// [_ausserhalbLocationHome] und aus demselben Grund da. Gemessen am
-/// 29.08.2026, nicht vermutet: ein `webview_flutter` in
-/// `lib/features/discovery/domain/` lieferte **zwei** Meldungen, einmal
+/// [_ausserhalbLocationHome] und aus demselben Grund da. Gemessen, nicht
+/// vermutet: ohne sie lieferte ein `webview_flutter` in
+/// `lib/features/discovery/domain/` **zwei** Meldungen, einmal
 /// `[avatar-kapselung] Regel 19` und einmal die allgemeine
 /// `[domain] Domain-Erlaubnisliste`.
 ///
 /// In einer Domäne wäre Regel 19 sogar **irreführend**. Sie sagt sinngemäß
 /// „leg es nach [_avatarHome]", und dorthin darf eine Domäne unter keinen
 /// Umständen zeigen. Die richtige Aussage ist dort die Domänenregel, nicht die
-/// Heimatverzeichnis-Regel; deshalb steht `^package:webview_flutter` seither
-/// auch in [_domainBans], damit eine Domäne die genaue Regelnummer bekommt und
+/// Heimatverzeichnis-Regel; deshalb steht `^package:webview_flutter` auch in
+/// [_domainBans], damit eine Domäne die genaue Regelnummer bekommt und
 /// nicht nur die allgemeine Erlaubnislisten-Meldung. Siehe den Test
 /// „Ä2: ein benanntes Verbot verdrängt die allgemeine Meldung": die
 /// schichtgenaue Regel gewinnt, die allgemeine schweigt.
@@ -1597,9 +1580,9 @@ List<Violation> _checkImports(String posixPath, SourceView view) {
       }
 
       // Gate 4 und 5: das presentation oder data eines Features, gelesen von
-      // außerhalb dieses Features. Hier hing die Prüfung früher an
-      // `ownFeature`, und wer null war, wurde übersprungen: derselbe Import
-      // war unter `lib/features/` ein Verstoß und unter `lib/map/` erlaubt.
+      // außerhalb dieses Features. Gilt auch, wenn `ownFeature` null ist:
+      // sonst wäre derselbe Import unter `lib/features/` ein Verstoß und
+      // unter `lib/map/` erlaubt.
       final cross = _crossFeaturePattern.firstMatch(resolved);
       if (pruefeFremdeFeatureSchichten &&
           cross != null &&

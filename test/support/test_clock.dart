@@ -1,6 +1,4 @@
 /// Eine Uhr, die nur der Test weiterdreht (P20).
-///
-/// Stand vorher in vier Testdateien zu Karte und Kamera.
 library;
 
 /// Monotone Zeit als [Duration], aufrufbar wie `Duration Function()`.

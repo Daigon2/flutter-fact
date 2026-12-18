@@ -1,9 +1,9 @@
 /// Die Kameraabsichten des Kartenbildschirms, als reine Funktionen.
 ///
-/// Sechs Anlässe, keine Zeile Oberfläche: Sky-Fall, GPS-Folgen, Neuzentrieren,
-/// der harte Reset, seit Schritt 15 Block 3 der Tipp auf eine Gruppe, und seit
-/// Schritt 14 Teil 2 das Folgen der Kompass-Blickrichtung. Seit P27b kommt
-/// die Übersicht von „Weg zeigen“ dazu ([wayOverviewIntent]). Jede Funktion
+/// Sieben Anlässe, keine Zeile Oberfläche: Sky-Fall, GPS-Folgen,
+/// Neuzentrieren, der harte Reset, der Tipp auf eine Gruppe, das Folgen der
+/// Kompass-Blickrichtung und die Übersicht von „Weg zeigen“
+/// ([wayOverviewIntent]). Jede Funktion
 /// nimmt entgegen, was sie wissen muss, und gibt eine Absicht zurück. Ob sie
 /// ausgeführt wird, entscheidet der Karten-Host mit `decideMapCameraIntent`.
 ///
@@ -332,8 +332,8 @@ MapCameraCommand orientationToggleIntent({required double bearing}) =>
 
 /// Wie lange die Fahrt auf eine angetippte Gruppe dauert.
 ///
-/// `02_Frontend/app/screen-map.jsx:2450` (Lese-Repo, Pfad in `CLAUDE.md`,
-/// eingesehen am 31.08.2026): `map.easeTo({ ..., duration: 700 })`.
+/// `02_Frontend/app/screen-map.jsx:2450` (Lese-Repo, Pfad in `CLAUDE.md`):
+/// `map.easeTo({ ..., duration: 700 })`.
 const Duration groupExpandDuration = Duration(milliseconds: 700);
 
 /// Obergrenze der Zoomstufe, auf die eine angetippte Gruppe maximal fährt.
@@ -405,10 +405,9 @@ const double wayOverviewMinDistanceMeters = 250;
 ///
 /// Die erste der beiden Bedingungen der Quelle. Die zweite, ob das Ziel
 /// schon frei im Bild steht, ist [wayTargetFreeInView]; die Kamera fährt nur,
-/// wenn beide es verlangen (`:4767-4776`). Bis P27b galt hier allein die
-/// Entfernung, weil nur ein Tipp auf den Ballon die Karte öffnete und das
-/// Ziel damit fast immer im Bild stand. Seit P27c steht die Karte auch
-/// ungefragt, und das Ziel kann außerhalb liegen.
+/// wenn beide es verlangen (`:4767-4776`). Die Entfernung allein genügt
+/// nicht: die Karte steht auch ungefragt (P27c), und das Ziel kann dann
+/// außerhalb des Bildes liegen.
 bool wayOverviewMovesCameraAt(double distanceInMeters) =>
     distanceInMeters > wayOverviewMinDistanceMeters;
 

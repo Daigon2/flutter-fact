@@ -3,9 +3,9 @@
 ///
 /// ## Warum hier und warum mit Metern
 ///
-/// Bis P17 standen diese Regeln in `presentation/fact_proximity.dart` und
-/// `presentation/fact_collect_decision.dart`, verflochten mit Kategoriestil,
-/// Provider und Koordinaten. Eine Hintergrund-Ortung hat kein Widget und
+/// Die Regeln stehen in der Domäne und nicht in `presentation/`, getrennt von
+/// Kategoriestil, Provider und Koordinaten. Eine Hintergrund-Ortung hat kein
+/// Widget und
 /// keinen Provider-Baum; sie soll dieselben Regeln fragen können wie die
 /// Karte, sonst entsteht eine zweite Wahrheit über dieselben 150 Meter.
 ///

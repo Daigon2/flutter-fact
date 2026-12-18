@@ -18,8 +18,7 @@ import 'package:fact_app/kernel/puzzle_difficulty.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-/// P21b: eine Jagd übersteht den Neustart, „als hätte man nie aufgehört"
-/// (Janek, 02.09.2026, E-65).
+/// Eine Jagd übersteht den Neustart, „als hätte man nie aufgehört" (E-65).
 ///
 /// Ein Neustart ist hier ein **zweiter** `ProviderContainer` auf demselben
 /// Gerätespeicher: nichts aus dem ersten lebt weiter außer dem, was auf der
@@ -323,9 +322,9 @@ void main() {
   test(
     'end() ohne laufende Jagd leert trotzdem einen Rest im Speicher',
     () async {
-      // E-65, zweite Folge: früher kehrte `end()` bei `state == null` sofort
-      // zurück, und ein Eintrag blieb liegen, bis die nächste Jagd ihn
-      // überschrieb.
+      // E-65, zweite Folge: `end()` räumt auch bei `state == null` auf. Kehrte
+      // es sofort zurück, bliebe ein Eintrag liegen, bis die nächste Jagd ihn
+      // überschreibt.
       await launch().read(huntRunProvider.notifier).start(_plan(2));
       final ProviderContainer offline = launch(
         loadFacts: () => Future<List<Fact>>.error(Exception('kein Netz')),

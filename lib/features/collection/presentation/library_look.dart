@@ -143,8 +143,8 @@ const Color libraryCounterPlateLineColor = Color(0x52FFFFFF);
 /// Der Grund der Zählerplatte bei weißer Schrift (`screen-wallet.jsx:994`).
 ///
 /// Den `/gesamt`-Teil des Zählers und die Bandnummer setzt die Quelle mit
-/// Deckkraft 0,55 (`:999`, `:1006`), 2,7 bis 3,9 : 1. Seit P58 (J47) sind
-/// beide deckend in der Schrift des Rückens.
+/// Deckkraft 0,55 (`:999`, `:1006`), 2,7 bis 3,9 : 1. Hier sind beide
+/// deckend in der Schrift des Rückens (P58, J47).
 const Color libraryCounterPlateColor = Color(0x38000000);
 
 /// Der gestrichelte Rand eines Leerplatzes (`screen-wallet.jsx:948`).
@@ -158,9 +158,9 @@ const Color libraryEmptySlotTextColor = Color(0xA6FFC878);
 /// Der Farbverlauf der Kopfkarte, `135deg` (`screen-wallet.jsx:809`).
 ///
 /// Die Quelle läuft von Hellorange `#FF8A55` über `#E8380D` (bei 55 %) nach
-/// `#B82707`; weiße Schrift darauf misst 2,0 bis 3,4 : 1 (P57). Seit P58
-/// (J47) ein dunkleres Rot. Vorgeschlagen war `#C0340C` als Anfang; die
-/// Chips legen aber Weiß 0x29 darüber, und dort kam die 11-Pixel-Schrift
+/// `#B82707`; weiße Schrift darauf misst 2,0 bis 3,4 : 1 (P57). Hier ein
+/// dunkleres Rot (P58, J47). `#C0340C` als Anfang reicht nicht: die
+/// Chips legen Weiß 0x29 darüber, und dort kam die 11-Pixel-Schrift
 /// auf 4,3 : 1. `#B8300A` ist der erste Schritt, der auch dort 4,6 erreicht.
 /// Weiß auf der Fläche: 6,1 bis 9,0 : 1.
 const List<Color> libraryHeaderColors = <Color>[
@@ -189,7 +189,7 @@ const Color libraryHeaderKickerColor = Color(0xFFFFFFFF);
 
 /// Die Farbe der Zahlen in Titel und Chips. Die Quelle setzt Gold `#FFE066`
 /// (`screen-wallet.jsx:837-846`, `:866-877`); Gold auf Rot besteht bei
-/// kleiner Schrift auf keinem Rot. Seit P58 (J47) weiß wie der Rest.
+/// kleiner Schrift auf keinem Rot. Hier weiß wie der Rest (P58, J47).
 const Color libraryHeaderNumberColor = Color(0xFFFFFFFF);
 
 /// Der Grund eines Merkmal-Chips in der Kopfkarte

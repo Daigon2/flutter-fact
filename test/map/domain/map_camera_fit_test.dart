@@ -280,8 +280,8 @@ void main() {
 
     test('die Klemmgrenze liegt oberhalb von 85 Grad, nicht tiefer', () {
       // **Die Probe darüber prüft nur, dass irgendwo geklemmt wird.** Die
-      // Klemmkonstante von 85,051129 auf 84,051129 zu verschieben lief am
-      // 31.08.2026 durch, gefunden von der unabhängigen Review. Diese
+      // Klemmkonstante von 85,051129 auf 84,051129 zu verschieben liefe dort
+      // durch. Diese
       // Zusicherung schließt das ein: 85,0 liegt **unter** der Klemmgrenze
       // und wird deshalb nicht geklemmt, 85,1 liegt darüber und wird es. Ein
       // Rechteck bis 85,0 spannt damit weniger als eines bis 85,1 und ergibt
@@ -340,14 +340,13 @@ void main() {
 
   group('Vertauschte Ecken: zugesichert, nicht nur behauptet', () {
     test('welche Ecke zuerst genannt wird, ändert das Ergebnis nicht', () {
-      // **Diese Zusicherung fehlte, und die Zusage stand trotzdem im
-      // Vertrag.** Der Konstruktorkommentar von `MapPositionRect` sagt zu,
-      // `rectFitZoom` behandle eine vertauschte Eingabe robust. Das Entfernen
-      // von `.abs()` in `map_camera_fit.dart` lief am 31.08.2026 dennoch
-      // durch alle 16 Proben dieser Datei, gefunden von der unabhängigen
-      // Review. Der Grund: die vorhandene Probe auf vertauschte Ecken
-      // vertauscht nur die **Länge** und lässt die Breitenspanne bei null,
-      // also genau in dem Zweig, in dem `.abs()` gar nichts tut.
+      // **Die Zusage steht im Vertrag, und erst diese Probe prüft sie.** Der
+      // Konstruktorkommentar von `MapPositionRect` sagt zu, `rectFitZoom`
+      // behandle eine vertauschte Eingabe robust. Ohne diese Probe überlebt
+      // das Entfernen von `.abs()` in `map_camera_fit.dart` alle übrigen
+      // Proben: die vorhandene Probe auf vertauschte Ecken vertauscht nur die
+      // **Länge** und lässt die Breitenspanne bei null, also genau in dem
+      // Zweig, in dem `.abs()` gar nichts tut.
       //
       // Keine von Hand gerechnete Zahl, sondern eine Eigenschaft, die für
       // jede Formel gelten muss: die Reihenfolge der beiden Ecken ist keine

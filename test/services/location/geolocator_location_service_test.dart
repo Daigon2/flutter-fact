@@ -55,8 +55,8 @@ void main() {
   group('Die Berechtigung (P36)', () {
     // **Ohne die Naht im Konstruktor wäre hier gar nichts prüfbar.**
     // `Geolocator` ist statisch, ein Test ohne Gerät kommt an
-    // `checkPermission` nicht heran, und nachgemessen am 29.08.2026 überlebte
-    // das Löschen der ganzen Freigabe alle 1177 Tests.
+    // `checkPermission` nicht heran, und ohne die Naht überlebte das Löschen
+    // der ganzen Freigabe die ganze Suite.
     late List<String> calls;
 
     GeolocatorLocationService serviceWith(

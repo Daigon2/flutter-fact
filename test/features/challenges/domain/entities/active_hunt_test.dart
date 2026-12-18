@@ -184,17 +184,12 @@ void main() {
     });
 
     test('eine Stationszahl unter eins fällt an der Ordinalregel durch', () {
-      // **Der Name sagt jetzt, welche Regel greift**, und das ist der ganze
-      // Punkt dieser Korrektur. Vorher hieß der Test „verwirft eine Jagd ohne
-      // Station" und las sich wie der Test einer eigenen Wache
-      // `stationCount < 1`. Diese Wache gab es, und sie war **bei jeder
-      // Eingabe** unerreichbar: `stationOrdinal >= 1 && stationOrdinal <=
-      // stationCount` erzwingt `stationCount >= 1` bereits. Zwei Mutationen
-      // haben es belegt, `< 1` zu `< 0` und die ganze Bedingung zu `false`,
-      // beide grün. Die Eingabe hier fiel die ganze Zeit an
-      // `stationOrdinal > stationCount` durch. Muster 21 wörtlich, dazu
-      // Muster 9. Die Wache ist entfernt, die Zusicherung bleibt: eine Jagd
-      // ohne Station kommt nicht durch.
+      // **Der Name sagt, welche Regel greift.** Eine eigene Wache
+      // `stationCount < 1` wäre bei jeder Eingabe unerreichbar:
+      // `stationOrdinal >= 1 && stationOrdinal <= stationCount` erzwingt
+      // `stationCount >= 1` bereits, und die Eingabe hier fällt an
+      // `stationOrdinal > stationCount` durch (Muster 21 und Muster 9). Die
+      // Zusicherung bleibt: eine Jagd ohne Station kommt nicht durch.
       expect(checked(stationOrdinal: 1, stationCount: 0), isNull);
       expect(checked(stationOrdinal: 1, stationCount: -4), isNull);
       expect(checked(stationOrdinal: 1, stationCount: 1), isNotNull);
@@ -258,10 +253,9 @@ void main() {
     });
 
     test('ein hoher Hinweisindex wird bewusst nicht verworfen', () {
-      // Gegenprobe zu „keine Obergrenze": dieselbe Begründung wie vorher bei
-      // der Anzahl gilt jetzt für die Indizes. Eine Obergrenze hängt an der
-      // Preistabelle aus Schritt 37, und eine Prüfung darauf würde nach einer
-      // Preisänderung eine gültige Nutzlast verwerfen.
+      // Gegenprobe zu „keine Obergrenze": eine Obergrenze für die Indizes
+      // hinge an der Preistabelle aus Schritt 37, und eine Prüfung darauf
+      // würde nach einer Preisänderung eine gültige Nutzlast verwerfen.
       expect(checked(unlockedHintIndices: const <int>[99]), isNotNull);
     });
   });
@@ -655,9 +649,8 @@ void main() {
     });
 
     test('difficulty als leerer String verwirft die Nutzlast genauso', () {
-      // Der Fall, den die Code-Review am 31.08.2026 als ungeprüft gefunden hat.
-      // Er ist nicht offensichtlich: ein leerer String sieht wie „keine Stufe"
-      // aus, ist aber eine **unauflösbare Zeichenkette** und läuft damit durch
+      // Nicht offensichtlich: ein leerer String sieht wie „keine Stufe" aus,
+      // ist aber eine **unauflösbare Zeichenkette** und läuft damit durch
       // denselben Zweig wie `'episch'`. Ohne diese Zusicherung wäre ein
       // künftiger Schreiber, der `''` statt `null` für „unbekannt" nimmt, ein
       // lautlos verlorener Spielstand.
@@ -748,14 +741,13 @@ void main() {
 
   group('Der Weg zu einem Wert ist zu', () {
     test('eine Nutzlast übersteht jsonEncode und jsonDecode', () {
-      // **Das ist die Zusicherung, die vorher fehlte.** Der Vertrag von
-      // `ActiveHuntStore.writeActiveHunt` verspricht, nicht zu werfen, und der
-      // Kopfkommentar von `tryFromPayload` schreibt der Datenschicht vor, keine
-      // eigene Prüfung zu enthalten. Solange der Konstruktor offen war, war
-      // beides gleichzeitig unmöglich: eine Jagd mit `NaN`, `+Infinity` oder
-      // `-Infinity` als Lage war über den öffentlichen Konstruktor erreichbar,
-      // `writeActiveHunt` nahm sie an, und `jsonEncode(hunt.toPayload())` warf
-      // dann `JsonUnsupportedObjectError`.
+      // Der Vertrag von `ActiveHuntStore.writeActiveHunt` verspricht, nicht zu
+      // werfen, und der Kopfkommentar von `tryFromPayload` schreibt der
+      // Datenschicht vor, keine eigene Prüfung zu enthalten. Beides hält nur,
+      // solange keine Jagd mit `NaN`, `+Infinity` oder `-Infinity` als Lage
+      // über den öffentlichen Konstruktor entstehen kann: sonst nähme
+      // `writeActiveHunt` sie an, und `jsonEncode(hunt.toPayload())` würfe
+      // `JsonUnsupportedObjectError`.
       expect(
         jsonDecode(jsonEncode(munich().toPayload())),
         munich().toPayload(),

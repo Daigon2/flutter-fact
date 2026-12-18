@@ -262,7 +262,7 @@ class _MapSurfaceState extends ConsumerState<MapSurface> {
   ///
   /// **Und deshalb ist genau diese Zeile die einzige des Karten-Hosts, für die
   /// es keinen Test gibt und keinen geben kann.** Dass der Host seine neun
-  /// Fassadenmethoden richtig durchreicht, ist seit Schritt 16 zugesichert
+  /// Fassadenmethoden richtig durchreicht, ist zugesichert
   /// (`test/map/presentation/map_camera_host_test.dart`, „Die Durchreichungen
   /// an den Überlagerungsteil", „Die Projektion", „Die Fläche" und „Der
   /// Gruppen-Tipp"); dass `MapLibreOverlayDriver` und `MapLibreProjectionDriver`
@@ -271,15 +271,13 @@ class _MapSurfaceState extends ConsumerState<MapSurface> {
   /// würde nichts belegen. Wer diese Zeile ändert, prüft sie am Gerät oder gar
   /// nicht.
   ///
-  /// **Die Messung, die hier hing, ist am 30.08.2026 gefallen.**
+  /// **Die Projektion antwortet im Geräteraster, am Gerät gemessen.**
   /// `controller.dart:1779` sagt zur Umrechnung „screen pixels (not display
-  /// pixels)", und dieser Satz konnte beides heißen. Es ist das **Geräteraster**:
+  /// pixels)", und dieser Satz kann beides heißen. Es ist das **Geräteraster**:
   /// die projizierte Kameramitte kommt auf (540,75 | 1200,94) heraus, bei einer
   /// Fläche von 1080 × 2400 Geräte-Pixeln. Umgerechnet wird deshalb an genau
   /// einer Stelle, im Aufrufer der Projektion, siehe
-  /// `features/discovery/presentation/fact_balloon_overlay.dart`. Dass es nur
-  /// eine Stelle ist, war der Zweck des Aufbaus und hat sich ausgezahlt: die
-  /// Behebung war eine Zeile.
+  /// `features/discovery/presentation/fact_balloon_overlay.dart`.
   void _onMapCreated(MapLibreMapController controller) {
     final MapOverlayDriver overlays = MapLibreOverlayDriver(controller);
     _overlayDriver = overlays;

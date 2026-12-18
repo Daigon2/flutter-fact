@@ -33,9 +33,9 @@ class StartupFailureApp extends StatelessWidget {
     // läuft, soll von möglichst wenig abhängen, das selbst kaputt sein könnte.
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      // `Material` und nicht `ColoredBox`, und das ist keine Kosmetik. Am
-      // 28.08.2026 auf dem Emulator gesehen, nicht im Test: beide Texte trugen
-      // eine gelbe Doppellinie. Das ist Flutters Notsignal für Text ohne
+      // `Material` und nicht `ColoredBox`, und das ist keine Kosmetik. Ohne
+      // ihn tragen beide Texte eine gelbe Doppellinie (auf dem Emulator
+      // gesehen, kein Test zeigt sie). Das ist Flutters Notsignal für Text ohne
       // `Material`-Vorfahren. `MaterialApp` legt unter der App einen
       // `DefaultTextStyle` mit genau dieser Dekoration (`_errorTextStyle` in
       // `material/app.dart`); erst ein `Material` ersetzt ihn durch den

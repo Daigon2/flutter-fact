@@ -1,13 +1,13 @@
 /// Der Standortzugriff als eigener Vertrag, getrennt vom Ortungsstrom (P36).
 ///
-/// ## Warum nicht mehr im Strom
+/// ## Warum nicht im Strom
 ///
-/// Bis P36 fragte `GeolocatorLocationService.positionUpdates` beim ersten
-/// Abonnieren selbst nach der Freigabe. Damit kam die Systemabfrage, sobald
-/// die Karte stand, und die Erklärkarte der Quelle (`screen-map.jsx:4142-4175`,
-/// „Standort erst nach eigener Erklärkarte abfragen“) wäre immer zu spät
-/// gekommen. Jetzt fragt der Strom nie; gefragt wird nur hier, und nur die
-/// Karte fragt (`location_access_providers.dart` in `discovery`).
+/// Fragte der Strom beim ersten Abonnieren selbst nach der Freigabe, käme die
+/// Systemabfrage, sobald die Karte steht, und die Erklärkarte der Quelle
+/// (`screen-map.jsx:4142-4175`, „Standort erst nach eigener Erklärkarte
+/// abfragen“) wäre immer zu spät. Der Strom fragt deshalb nie; gefragt wird
+/// nur hier, und nur die Karte fragt (`location_access_providers.dart` in
+/// `discovery`).
 ///
 /// Ein eigener Vertrag und keine zwei Methoden mehr an `LocationService`: der
 /// Strom hat mehrere Verbraucher, die Freigabe genau einen.

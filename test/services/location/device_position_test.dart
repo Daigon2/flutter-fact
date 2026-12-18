@@ -3,10 +3,10 @@ import 'package:flutter_test/flutter_test.dart';
 
 /// Das Wertobjekt des Ortungsdienstes.
 ///
-/// Klein, und trotzdem geprüft: `MapCameraChange` durfte am 28.08.2026 zwei
-/// seiner vier Felder aus der Gleichheit fallen lassen, ohne dass ein Test
-/// anschlug. Zwei Typen, gleiches Muster, nur einer geprüft, ist in diesem
-/// Repository die Stelle, an der man suchen muss.
+/// Klein, und trotzdem geprüft: zwei Typen mit gleichem Muster, von denen
+/// nur einer geprüft ist, sind in diesem Repository die Stelle, an der man
+/// suchen muss. `MapCameraChange` hat so zwei seiner vier Felder aus der
+/// Gleichheit verloren, ohne dass ein Test anschlug.
 void main() {
   /// **Zur Laufzeit erzeugt und nicht `const`.** Dart kanonisiert konstante
   /// Ausdrücke: zwei gleich geschriebene `const DevicePosition(...)` sind
@@ -98,9 +98,9 @@ void main() {
     // **Der Vertrag „gleich streut gleich" allein lässt einen konstanten
     // `hashCode` durch**, und der ist formal richtig und praktisch wertlos:
     // jede `Map` und jedes `Set` mit Ortungen darin würde zur linearen Liste.
-    // Nachgemessen am 29.08.2026: `Object.hash` durch eine feste Zahl zu
-    // ersetzen, überlebte alle 1177 Tests, weil nur der gleiche Fall geprüft
-    // war. Drei Felder, drei Vergleiche, wie oben bei der Gleichheit.
+    // Gemessen: `Object.hash` durch eine feste Zahl zu ersetzen, überlebte
+    // die ganze Suite, solange nur der gleiche Fall geprüft war. Drei
+    // Felder, drei Vergleiche, wie oben bei der Gleichheit.
     final reference = position();
 
     expect(reference.hashCode, isNot(position(latitude: 48.1352).hashCode));

@@ -15,8 +15,8 @@ import 'package:go_router/go_router.dart';
 /// `screen-profil.jsx:1197-1268`.
 ///
 /// `maxHeight: '88%'`, Ecken 22 oben, Abdunklung 55 Prozent
-/// (`:1206-1210`). Der Aufrufer bestimmt, von wo es kommt: seit P35 von der
-/// Level-Blase auf der Karte, mit P40 auch aus dem Profil.
+/// (`:1206-1210`). Der Aufrufer bestimmt, von wo es kommt: von der Level-Blase
+/// auf der Karte (P35) oder aus dem Profil (P40).
 Future<void> showLevelPathSheet(BuildContext context) {
   return showModalBottomSheet<void>(
     context: context,

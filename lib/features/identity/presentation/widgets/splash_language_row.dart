@@ -43,7 +43,7 @@ class SplashLanguageRow extends StatelessWidget {
   /// die Flagge. Ihre Flaggen sind überall 30 breit; ihr zweiter Wert, die
   /// Vorgabe 28 der Komponenten (`screen-auth.jsx:179` und `:192`), wird von
   /// der Sprachauswahl nie benutzt. Schwelle und Größe sind hier deshalb
-  /// **hergeleitet und nicht übernommen** (E-36, entschieden am 30.08.2026).
+  /// **hergeleitet und nicht übernommen** (E-36).
   ///
   /// Hergeleitet aus einer Messung mit echten Schriften, nicht gewählt: bei 360
   /// logischen Pixeln stehen der Zeile 316 Pixel zur Verfügung, gebraucht
@@ -323,12 +323,12 @@ class SplashLanguageRow extends StatelessWidget {
 /// **Bei 360 logischen Pixeln ging es mit der Flagge der Quelle in keiner
 /// Aufteilung auf:** zwei Karten à 125,348, ein Knopf mit 63,961 und 16 Pixel
 /// Abstand sind 330,657, verfügbar sind 316. Die Karten schrumpften dann unter
-/// ihre Mindestbreite, und beide Titel brachen um. Was nachgeben soll, war eine
-/// Gestaltungsfrage und keine Layout-Frage, und sie ist seit dem 30.08.2026
-/// entschieden (E-36): unterhalb von [SplashLanguageRow.compactBelowWidth] wird
-/// die Flagge kleiner. Die Verteilung unten ist davon unberührt, sie rechnet
-/// weiter mit den intrinsischen Breiten ihrer Kinder; die Flagge ist eine davon.
-/// Gemessen bei 360 nach der Änderung: Karten 116, Knopf 68, beide Titel
+/// ihre Mindestbreite, und beide Titel brachen um. Was nachgeben soll, ist eine
+/// Gestaltungsfrage und keine Layout-Frage, entschieden in E-36: unterhalb
+/// von [SplashLanguageRow.compactBelowWidth] wird die Flagge kleiner. Die
+/// Verteilung unten ist davon unberührt, sie rechnet weiter mit den
+/// intrinsischen Breiten ihrer Kinder; die Flagge ist eine davon. Gemessen
+/// bei 360 mit der kleinen Flagge: Karten 116, Knopf 68, beide Titel
 /// einzeilig.
 ///
 /// Bei Systemschriftgröße 2.0 gilt dasselbe auf jedem Format: die Untergrenze

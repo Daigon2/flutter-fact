@@ -11,7 +11,7 @@
 /// gibt gar keine Absicht ab. Dieselbe Trennung wie bei der Kompassglättung
 /// (`screen-map.jsx:2831`): was **vor** der Absicht passiert, gehört dem Host.
 ///
-/// ## Der eine echte Aufrufer der Domäne in Schritt 12
+/// ## Ein Aufrufer ohne Feature
 ///
 /// [MapCameraIntentOrigin.mapHost] gibt es genau für diesen Fall: die
 /// Auto-Neigung reagiert auf die Kamera selbst und gehört keinem Feature.

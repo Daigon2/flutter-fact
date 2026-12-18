@@ -56,9 +56,9 @@ export 'package:fact_app/features/discovery/domain/fact_proximity_rules.dart'
 /// Öffentlich und nicht privat, damit ein Test die Richtung festnageln kann:
 /// vertauschte Breite und Länge sähen in jedem Widget-Test gleich aus.
 ///
-/// **Stand bis Schritt 17 in `pages/map_page.dart`.** Umgezogen, weil der
-/// Provider dieser Datei sie braucht: ein Provider, der eine Seitendatei
-/// importiert, zeigt in die falsche Richtung.
+/// **Steht hier und nicht in `pages/map_page.dart`**, weil der Provider
+/// dieser Datei sie braucht: ein Provider, der eine Seitendatei importiert,
+/// zeigt in die falsche Richtung.
 MapPosition mapPositionOf(DevicePosition fix) =>
     MapPosition(latitude: fix.latitude, longitude: fix.longitude);
 

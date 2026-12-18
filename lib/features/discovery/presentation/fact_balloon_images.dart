@@ -1,7 +1,7 @@
 /// Die Ballons der Fakten: ihre Maße, ihr Pinsel und die stehenden Bilder, mit
 /// denen der Symbol-Layer sie zeichnet.
 ///
-/// ## Zwei Entscheidungen von Janek vom 29.08.2026 stecken hier drin
+/// ## Zwei Entscheidungen des Product Owners stecken hier drin
 ///
 /// 1. **Die Ballons werden nativ gezeichnet**, nicht als Flutter-Widgets über
 ///    der Karte. Ein Symbol-Layer kostet bei 600 Fakten null Widgets und null
@@ -11,14 +11,13 @@
 ///    Repository.** So folgen sie den Design-Tokens: eine Kategoriefarbe
 ///    ändert sich an einer Stelle und nicht in zwölf PNG-Dateien.
 ///
-/// ## Die Zusage, die zu Punkt 1 gehört, und sie ist ab Schritt 17 eingelöst
+/// ## Die Auflage zu Punkt 1
 ///
-/// Janek hat der nativen Zeichnung mit einer Auflage zugestimmt, wörtlich:
-/// **„aber Animation und Glühen, Drehung müssen dann später aber kommen!!"**
-/// Schritt 17 löst das ein, und zwar **ohne** Punkt 1 zurückzunehmen: die
-/// Handvoll Ballons innerhalb von 150 Metern verlässt die native Überlagerung
-/// und wird von `fact_balloon_overlay.dart` als Flutter-Widget gezeichnet,
-/// alles darüber hinaus bleibt genau so nativ wie zuvor.
+/// Die native Zeichnung gilt nur mit Animation, Glühen und Drehung (Auflage
+/// des Product Owners, siehe `REBUILD_STATUS.md`). Deshalb verlässt die
+/// Handvoll Ballons innerhalb von 150 Metern die native Überlagerung und wird
+/// von `fact_balloon_overlay.dart` als Flutter-Widget gezeichnet; alles
+/// darüber hinaus bleibt nativ.
 ///
 /// **Und deshalb malt beides derselbe Pinsel.** [paintFactBalloon] zeichnet
 /// sowohl in die `Picture` dieser Fabrik als auch auf die Leinwand des
@@ -30,7 +29,7 @@
 ///
 /// [FactBalloonMetrics] rechnet den Kopf stufenlos von 26 auf 48 Pixel
 /// (`screen-map.jsx:2252-2256`). Stufenlos heißt: unendlich viele Bilder. Die
-/// Achsen dieser **Fabrik** sind deshalb weiterhin Kategorie mal
+/// Achsen dieser **Fabrik** sind deshalb Kategorie mal
 /// Sammelzustand und nichts sonst, also eine zweistellige Zahl von Bildern;
 /// sie zeichnet allein den ruhenden Ballon ([FactBalloonMetrics.resting]). Die
 /// Betonung dazwischen zeichnet das Widget.
@@ -49,21 +48,14 @@ import 'package:flutter/painting.dart';
 // zu importieren wäre eine Abhängigkeit, die nicht im `pubspec` steht.
 import 'package:flutter/rendering.dart' show Matrix4;
 
-/// Der Sammelzustand „noch nicht gesammelt".
-///
-/// **Seit dem 03.09.2026 nicht mehr der einzige**, siehe
-/// [factCollectedState]. Hier stand lange, dass es für einen zweiten keine
-/// Quelle gebe; die kam mit Schritt 22, und die Zeichenarbeit mit diesem
-/// Datum.
+/// Der Sammelzustand „noch nicht gesammelt", siehe auch [factCollectedState].
 const String factNotCollectedState = 'uncollected';
 
 /// Der Sammelzustand „schon gesammelt", `screen-map.jsx:2147-2181`.
 ///
-/// **Seit dem 03.09.2026 gezeichnet.** Der Auslöser dafür war das erste
-/// Feature, das den Sammelzustand kennt, und das ist seit Schritt 22 da.
-/// Solange dieser Zustand fehlte, sah ein gesammelter Fakt aus wie ein neuer,
-/// und damit fehlte die einzige Rückmeldung, die dem Nutzer auf der Karte
-/// zeigt, wo er schon war.
+/// Ohne diesen Zustand sähe ein gesammelter Fakt aus wie ein neuer, und es
+/// fehlte die einzige Rückmeldung, die dem Nutzer auf der Karte zeigt, wo er
+/// schon war.
 const String factCollectedState = 'collected';
 
 /// Alle Sammelzustände, in der Reihenfolge, in der die Bilder entstehen.
@@ -197,23 +189,22 @@ FactCategoryStyle? factBalloonCategoryOf(String styleId) {
 //
 // Alle Zahlen in logischen Pixeln.
 //
-// ## Vier Zahlen standen hier falsch, und der Grund ist lehrreich
+// ## Die Zahlen stammen aus dem RAF, nicht aus `coinMakeEl`
 //
-// Bis Schritt 17 waren sie sauber aus `coinMakeEl` (`screen-map.jsx:1835-1880`)
-// abgeschrieben. **`coinMakeEl` beschreibt aber einen Zustand, den es weniger
-// als ein Bild lang gibt.** `coinRafTick` läuft ab `:2325` sofort und
-// **unbedingt**, auch ohne jede Ortung: der Else-Zweig `:2310-2321` greift
+// `coinMakeEl` (`screen-map.jsx:1835-1880`) **beschreibt einen Zustand, den
+// es weniger als ein Bild lang gibt.** `coinRafTick` läuft ab `:2325` sofort
+// und **unbedingt**, auch ohne jede Ortung: der Else-Zweig `:2310-2321` greift
 // dann, und `:2252-2270` laufen in jedem Fall vorher. Was der Nutzer sieht,
 // steht deshalb im RAF und nicht im HTML:
 //
-// | Wert | stand hier | der Nutzer sieht | Fundstelle |
+// | Wert | `coinMakeEl` | der Nutzer sieht | Fundstelle |
 // |---|---|---|---|
 // | Kopfdurchmesser | 28 | **26** | `:2252`, `:2257-2258` |
 // | Emoji-Schriftgröße | 15 | **10,01** = 26·0,7·0,55 | `:2261-2264` |
 // | Bodenschatten-Breite | 22 | **23,4** = 26·0,9 | `:2269` |
 // | Weicher Schlagschatten | 12 px / 0,45 | **10 px / 0,40** | `:2315` |
 //
-// Ohne diese Korrektur **springt der Ballon beim Überqueren der
+// Mit den HTML-Werten **spränge der Ballon beim Überqueren der
 // 150-Meter-Grenze**, weil dort das PNG auf das gezeichnete Widget trifft.
 //
 // `styles.css:107-111` setzt `box-sizing: border-box` für alles, der Rahmen
@@ -365,8 +356,8 @@ const double factBalloonGlowOffsetY = 4;
 /// damit orthografisch projiziert, also zu einem symmetrischen `scaleX(cos θ)`
 /// ohne jede Verkürzung.
 ///
-/// **Wir zeichnen sie trotzdem: bewusste Abweichung vom 29.08.2026, dem
-/// Product Owner vorgelegt.** Die Quelle *wollte* die Perspektive, sonst
+/// **Wir zeichnen sie trotzdem: bewusste Abweichung, dem Product Owner
+/// vorgelegt.** Die Quelle *wollte* die Perspektive, sonst
 /// stünden dort weder `perspective:300px` noch `preserve-3d`. Dass sie nicht
 /// ankommt, ist derselbe Fehlertyp wie der statische `coinShadowFar` bei
 /// `:1866`: eine Absicht, die an einer CSS-Feinheit scheitert und die niemand

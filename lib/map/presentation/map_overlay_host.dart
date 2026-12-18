@@ -68,8 +68,8 @@ class MapOverlayHost {
   /// gebackene Stil trägt 111 eigene Layer, aber keiner davon steht in
   /// `interactiveFeatureLayerIds`, denn diese Liste befüllt allein
   /// `addCircleLayer`/`addSymbolLayer` mit ihrem Standard `enableInteraction:
-  /// true` (`maplibre_gl 0.26.2`, `controller.dart:810`, `:620`, gemessen am
-  /// 31.08.2026), und die nutzt ausschließlich dieser Host. Eine unbekannte
+  /// true` (`maplibre_gl 0.26.2`, `controller.dart:810`, `:620`), und die
+  /// nutzt ausschließlich dieser Host. Eine unbekannte
   /// Kennung ist deshalb ein Verdrahtungsfehler und kein Normalfall, anders
   /// als [unknownStyleEvent], der aus einer echten Fakt-Kategorie entstehen
   /// kann.
@@ -105,9 +105,7 @@ class MapOverlayHost {
   ///
   /// `broadcast`, aber nicht, weil mehrere zusähen: diesen Strom abonniert
   /// zur Laufzeit genau ein Hörer, `MapHostRegistry.attach`
-  /// (`map_host_providers.dart:150`). Eine frühere Fassung dieses Kommentars
-  /// hat das behauptet, ungeprüft, und war falsch (Muster 9 der 19 Muster in
-  /// `REBUILD_STATUS.md`).
+  /// (`map_host_providers.dart:150`).
   ///
   /// **Der wirkliche Grund:** `MapHostRegistry.attach` kehrt nur bei einem
   /// bereits eingeklinkten, identischen Host früh zurück
@@ -303,9 +301,7 @@ class MapOverlayHost {
   /// 1. **Ein Gruppen-Layer:** [groupTaps] meldet einen Tipp mit der Kennung
   ///    der Überlagerung.
   /// 2. **Der Punkt-Layer:** [pointTaps] meldet einen Tipp mit der Kennung der
-  ///    Überlagerung **und** der des Punktes. Bis Schritt 20 blieb dieser Fall
-  ///    still, weil es keinen Empfänger gab; der Auslöser dafür stand bei
-  ///    [groupTaps] und ist eingetreten.
+  ///    Überlagerung **und** der des Punktes.
   /// 3. **Eine unbekannte Kennung:** [unknownLayerTapEvent], siehe dort.
   ///
   /// [featureId] ist die Kennung, die das SDK am getroffenen Merkmal meldet.
@@ -621,10 +617,8 @@ final class MapOverlayLayerTapGroup extends MapOverlayLayerTap {
 
 /// Der Layer ist der Punkt-Layer einer installierten Überlagerung.
 ///
-/// **Seit Schritt 20 trägt dieser Fall einen Tipp.** Bis dahin war er leer,
-/// mit dem Vermerk, es gebe keinen Empfänger und deshalb keinen Vertrag
-/// (ADR-002). Der Auslöser, den [MapOverlayHost.groupTaps] dafür benannt hat,
-/// ist eingetreten: das Sammel-Erlebnis öffnet einen einzelnen Fakt.
+/// Der Fall trägt einen Tipp, weil er einen belegten Empfänger hat
+/// (ADR-002): das Sammel-Erlebnis öffnet einen einzelnen Fakt.
 @visibleForTesting
 final class MapOverlayLayerTapPoint extends MapOverlayLayerTap {
   /// Erzeugt den Fall mit dem fertigen Tipp.
@@ -662,15 +656,15 @@ final class MapOverlayLayerTapUnknown extends MapOverlayLayerTap {
 /// Beide sind hier absichtlich nicht gefragt: `x`/`y` sind plattformasymmetrisch,
 /// Android liefert rohe Gerätepixel, iOS UIKit-Punkte
 /// (`maplibre_gl 0.26.2`, `MapLibreMapController.java:2128-2131` gegen
-/// `MapLibreMapController.swift:1425-1432`, gemessen am 31.08.2026), und
+/// `MapLibreMapController.swift:1425-1432`), und
 /// dieser Pfad braucht sie nicht. `id` ist für ein von MapLibre erzeugtes
 /// Gruppen-Merkmal im Pub-Cache nicht als vorhanden nachweisbar (der Typ liegt
 /// in `maplibre-native`); ist sie `null`, macht `payload["id"].toString()`
 /// (`controller.dart:121`) daraus die Zeichenkette `"null"`, und **alle**
 /// Gruppen trügen dieselbe Kennung, lautlos.
 ///
-/// **Für einen einzelnen Punkt gilt das nicht, und seit Schritt 20 wird sie
-/// dort gebraucht.** Diese Kennung stammt nicht von MapLibre, sondern von
+/// **Für einen einzelnen Punkt gilt das nicht, und dort wird sie
+/// gebraucht.** Diese Kennung stammt nicht von MapLibre, sondern von
 /// `overlayGeoJson`, das sie **oben** ins Merkmal schreibt und nicht unter
 /// `properties`; der Kopfkommentar dort begründet genau diese Zeile. Sie
 /// kommt deshalb als [featureId] herein und geht ausschließlich in einen
@@ -1021,9 +1015,8 @@ const List<Object> overlayPointSizeExpression = <Object>[
 /// hier wäre der Griff darüber, und sie wäre die Sorte Doppelpflege, die man
 /// beim nächsten Mal vergisst.
 ///
-/// **Eine frühere Fassung hat zusätzlich behauptet, ein `match` mit leerem
-/// Standardausgang verhalte sich „Zeichen für Zeichen" wie dieses `get`. Das
-/// stimmt nicht.** Für eine unbekannte Kennung liefert `get` die Zeichenkette
+/// **Ein `match` mit leerem Standardausgang verhält sich nicht genau wie
+/// dieses `get`.** Für eine unbekannte Kennung liefert `get` die Zeichenkette
 /// selbst, `match` die leere; gleich ist allein, dass MapLibre in beiden Fällen
 /// nichts zeichnet. Der Unterschied ist sogar einer zugunsten des `get`: die
 /// native Meldung nennt dann die gesuchte Kennung beim Namen.

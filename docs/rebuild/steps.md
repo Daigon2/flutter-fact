@@ -102,7 +102,9 @@ Pakete P06 bis P11.
   Hauptseiten und der Registrierung; E-156), Schrift auf Markenflächen (P58,
   fertig: J47, Kopfkarte `#B8300A` nach `#8E1E05`, Buchrücken wählen die
   Schrift nach der Stadtfarbe, Ortszeile auf dunkler Unterlage; keine
-  Ausnahme mehr in der Kontrastprüfung).
+  Ausnahme mehr in der Kontrastprüfung), Kommentar-Abbau (P25, fertig:
+  Kommentare sagen das Warum, Geschichte steht in der Doku,
+  `p25-kommentare.md`).
   Sie stehen nur in
   `docs/rebuild/queue.md`.
 - **Die Titel** sind die aus `REBUILD_STATUS.md`, wo nötig ins Deutsche

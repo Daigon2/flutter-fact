@@ -55,8 +55,8 @@ class FloatingTabBar extends ConsumerWidget {
   /// Also **Maximum**, keine Summe: auf einem Gerät mit Home-Indicator liegt
   /// die Leiste auf der sicheren Kante, nicht 14px darüber.
   ///
-  /// **Nachgetragen am 28.08.2026, weil die Rechnung der Quelle anders lautet
-  /// als dieser Vergleich vermuten lässt.** Das `bottom` der Quelle misst
+  /// **Die Rechnung der Quelle lautet anders, als dieser Vergleich vermuten
+  /// lässt.** Das `bottom` der Quelle misst
   /// nicht ab der Bildschirmkante, sondern ab der Unterkante der
   /// `.app-frame`, und die ist auf dem Telefon schon um die Safe Area
   /// eingerückt: `index.html` legt `padding-bottom:
@@ -76,7 +76,7 @@ class FloatingTabBar extends ConsumerWidget {
   /// (`:145-147`, `:151`, `:168`). Zusammen 63.
   ///
   /// Die 12 sind gemessen, nicht gerechnet: Schrift 11 mal Zeilenhöhe 1,1
-  /// ergäbe 12,1, der Absatz meldet mit Nunito aber 12,0 (16.12.2026, mit den
+  /// ergäbe 12,1, der Absatz meldet mit Nunito aber 12,0 (gemessen mit den
   /// echten Schriften aus `test/support/app_fonts.dart`).
   ///
   /// **Kein verlässliches Maß für andere Schriftgrößen.** Die Beschriftung
@@ -321,8 +321,8 @@ class _TabButton extends StatelessWidget {
                         : const Duration(milliseconds: 250),
                     curve: Curves.ease,
                     child: SizedBox(
-                      // 42x30, chrome.jsx:151. Seit der Glas-Leiste ohne
-                      // eigene Fläche, die Linse ersetzt die rote Pille.
+                      // 42x30, chrome.jsx:151. Ohne eigene Fläche: die
+                      // Linse der Glas-Leiste trägt die Hervorhebung.
                       width: 42,
                       height: 30,
                       child: Center(

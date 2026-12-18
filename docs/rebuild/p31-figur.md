@@ -152,3 +152,10 @@ Neuaufsetzen der Szene (Fassungswechsel) wieder.
 - Die Drehrichtung am echten Kompass: Kegel und Figur müssen in dieselbe
   Richtung zeigen. Die Rechnung oben sagt ja, gesehen hat es niemand.
 - Das Winken selbst; auf der Karte ruft es niemand.
+
+## Größe der Figur-Datei
+
+Zeichenzahl von `assets/avatar/tourist-character.js` je Paket (aus dem
+Kommentar in `avatar_bridge_test.dart` übernommen, P25): Port 29.916, nach
+P30 32.500, nach P31 24.823 (alte, unerreichbare Bauten entfernt), nach P36
+25.330.

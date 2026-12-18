@@ -257,8 +257,8 @@ void main() {
         // E-126: hier stand „+50 XP beim ersten Login“, und niemand zahlte sie.
         'KOSTENLOSES KONTO',
         'Leg los.',
-        // `signup.heroBody` und `username.label` tragen seit P37 den
-        // Oktober-Stand der PWA (`translations.jsx`).
+        // `signup.heroBody` und `username.label` tragen den Oktober-Stand der
+        // PWA (`translations.jsx`).
         'Mit Konto hast du deine Fakten auf jedem Gerät. Was du als Gast gesammelt hast, kommt mit.',
         // Username-Block.
         'Benutzername',
@@ -337,8 +337,9 @@ void main() {
     testWidgets('Trenner und Passwortstärke sind auf Englisch englisch', (
       tester,
     ) async {
-      // Der Trenner hat in der Quelle keinen i18n-Schlüssel (E-125). Die Stärke-Beschriftung hat seit P37 einen und steht
-      // deshalb unten auf Englisch (P40).
+      // Der Trenner hat in der Quelle keinen i18n-Schlüssel (E-125). Die
+      // Stärke-Beschriftung hat einen und steht deshalb unten auf Englisch
+      // (P40).
       await pumpSignup(tester, language: AppLanguage.en);
 
       expect(find.text('OR'), findsOneWidget);
@@ -348,7 +349,7 @@ void main() {
       await tester.pump();
       expect(find.text('STRONG'), findsOneWidget);
 
-      // Die Städte heißen seit P12b englisch, der Vorschlag entsteht weiter
+      // Die Städte heißen englisch, der Vorschlag entsteht weiter
       // aus deutschen Wörtern.
       await tapText(tester, 'Rome IT');
       expect(
@@ -816,7 +817,7 @@ void main() {
       await fillForm(tester, acceptTerms: false);
       await submit(tester);
 
-      // `signup.errAcceptTerms`, seit P37 ohne AGB: die PWA verlangt nur
+      // `signup.errAcceptTerms`, ohne AGB: die PWA verlangt nur
       // noch die Zustimmung zur Datenschutzerklärung.
       expect(
         find.text('Bitte stimm der Datenschutzerklärung zu.'),
@@ -907,7 +908,7 @@ void main() {
 
       expect(find.byType(AuthNoticeBox), findsOneWidget);
       expect(find.byType(AuthErrorBox), findsNothing);
-      // `signup.confirmEmailHint`, Wortlaut seit P37.
+      // `signup.confirmEmailHint`, Wortlaut der PWA im Oktober-Stand.
       expect(find.textContaining('Bestätige deine Adresse'), findsOneWidget);
       // Auf dem Formular geblieben, kein Routenwechsel, kein Merken.
       expect(find.byType(SignupPage), findsOneWidget);

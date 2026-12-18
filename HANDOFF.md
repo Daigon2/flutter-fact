@@ -16,7 +16,7 @@ steht in den Dokumenten der Tabelle.
 
 ## Stand
 
-**Zuletzt aktualisiert:** 18.12.2026, nach P22 bis P24, P54, P56 bis P58, P17 bis P20 und P21b.
+**Zuletzt aktualisiert:** 18.12.2026, nach P22 bis P24, P54, P56 bis P58, P17 bis P21b und P25.
 
 - **35 von 50 Schritten** stehen auf `[x]`: 1 bis 22, 25 bis 27, 31, 33 bis 37,
   39 und 45 bis 47. Davon sind **20, 22 und 31 nur lokal fertig.**
@@ -38,8 +38,8 @@ steht in den Dokumenten der Tabelle.
 ## Als Nächstes
 
 Die Reihenfolge steht in `docs/rebuild/queue.md` und wird nur dort gepflegt.
-Das oberste offene Paket ist dran. Stand 18.12.2026 nach P54: als Nächstes P25
-(Kommentar-Abbau); P55 (Abgleich mit der Web-App) ganz zum Schluss. Die Teststadt ist gebaut und
+Das oberste offene Paket ist dran. Stand 18.12.2026 nach P54: als Nächstes P59
+(Kontowechsel ohne Datenreste); P55 (Abgleich mit der Web-App) ganz zum Schluss. Die Teststadt ist gebaut und
 wartet auf D2, D12 und Janeks Ja. P14b (Webseite zum Löschen) gehört nicht in
 dieses Repo. Janek hat J1 bis J29 nach Empfehlung entschieden, offen sind J20
 (Bilder der Stadt-Intros), J30, J31, J33, J37 bis J39, Texte zu J41 und J42; was noch zu bauen ist, steht in P41 und P44.
@@ -98,6 +98,14 @@ Die letzten fünf Einträge, neueste zuerst. Wer einen neuen einträgt, streicht
 den ältesten; die vollständigen Einträge bis zum 04.09.2026 stehen im Archiv
 `docs/protocol/2026-08-bis-12.md`, neuere werden dort angehängt.
 
+### 18.12.2026, Kommentare ohne Geschichte (P25)
+
+194 Dateien, nur Kommentare geändert (jede geänderte Zeile geprüft); datierte
+Zeilen in `lib` und `tool` von 145 auf 7 Herkunftsangaben, vier Punkte in die
+Doku verschoben (`p25-kommentare.md`). **Überraschend:** `auth_providers.dart`
+versichert noch, beim Abmelden sei nichts kontobezogen; das ist längst falsch
+und wird in P59 geprüft.
+
 ### 18.12.2026, Jagd nach einem Neustart fortsetzen (P21b)
 
 Nutzlast-Fassung 3 in `active_hunt.dart` trägt je Station Fakt, Rätsel, Ausgang,
@@ -131,11 +139,3 @@ als Literal (null Funde); `expectMeetsGuidelines` läuft auf sechs Hauptseiten;
 sechs Fakes liegen in `test/support/`. Die Anmeldung nahm Tipps nur auf 20 Pixel
 Höhe an (E-155, behoben). **Überraschend:** rund fünfzig Texte liegen unter
 4,5 : 1 Kontrast, alle wegen der PWA-Farben; J45 und J46 wie empfohlen, Bau in P57.
-
-### 18.12.2026, Start-Overrides ohne Widget (P19)
-
-`productionOverrides()` in `lib/app/bootstrap.dart` liefert die Liste, `bootstrap()`
-baut die `ProviderScope` selbst; ein `ProviderContainer` kommt ohne Widget aus.
-**Überraschend:** die alte Begründung war falsch, `Override` ist über
-`flutter_riverpod/misc.dart` exportiert. Nur `deviceLanguageProvider` braucht
-weiter `WidgetsBinding`.

@@ -12,8 +12,7 @@
 /// nennt „a public domain/application contract" als den erlaubten Weg über die
 /// Feature-Grenze. Bleibt `application/`.
 ///
-/// Und der Verbraucherkreis wächst: der Reiseführer aus Schritt 45 und die
-/// Trophäen aus Schritt 49 lesen dieselbe Liste. Ein Provider in
+/// Auch der Reiseführer und die Trophäen lesen dieselbe Liste. Ein Provider in
 /// `discovery/presentation/notifiers/` wäre für beide unerreichbar.
 library;
 

@@ -22,13 +22,13 @@
 ///
 /// ## Der Vergleich ist `<` und nicht `<=`
 ///
-/// Die Quelle widerspricht sich an derselben Zahl, gemessen am 02.09.2026 und
-/// als E-67 aufgenommen: `dist < COIN_RADIUS` bei der Münz-Animation
+/// Die Quelle widerspricht sich an derselben Zahl (E-67):
+/// `dist < COIN_RADIUS` bei der Münz-Animation
 /// (`:2249`, die Konstante heißt dort „in-range threshold"), `distM < 150` am
 /// Nächster-Fakt-Knopf (`:3775`, `:3781`), aber `dist <= 150` beim Tipp auf
 /// einen Ballon (`:2131`). Zwei von drei Fundstellen und der Name der
 /// Konstante sagen „ausschließend", und
-/// `factProximityRadiusInMeters` hält seit Schritt 17 fest, dass 150 Meter
+/// `factProximityRadiusInMeters` hält fest, dass 150 Meter
 /// **außen** liegen. Ein eigener Radius für den Tipp wäre eine vierte
 /// Wahrheit.
 ///
@@ -49,8 +49,8 @@
 /// Quelle dasselbe Verhalten wie jeder andere; nur die Tour-Abfrage darüber
 /// liest ihn.
 ///
-/// Seit dem 02.09.2026 gibt es im Neubau eine Quelle dafür
-/// (`CollectedFactsStore`), und diese Regel liest sie trotzdem nicht. **Das
+/// Der Neubau hat eine Quelle dafür (`CollectedFactsStore`), und diese Regel
+/// liest sie trotzdem nicht. **Das
 /// ist die Parität, und sie ist hier auch die richtige Wahl**, weil ein
 /// gesammelter Fakt ansonsten unlesbar würde: der Tipp ist der einzige Weg in
 /// die Akte. Was in der Quelle daran hängt, ist dagegen ein Defekt und wird
@@ -58,7 +58,7 @@
 /// zwanzigsten auf denselben Fakt (E-69). Der Neubau bucht im Client
 /// überhaupt nicht.
 ///
-/// Die Stelle, die den Sammelzustand jetzt liest, ist
+/// Die Stelle, die den Sammelzustand liest, ist
 /// `fact_auto_collect.dart`: dort ist er der Unterschied zwischen „springt
 /// von selbst auf" und „springt immer wieder auf".
 ///
@@ -74,16 +74,16 @@
 ///    wirklich gutgeschrieben wird, entscheidet der Server
 ///    (`docs/engineering/security.md`), und das ist der Teil, der
 ///    `collection` gehört und den es noch nicht gibt.
-/// 2. **Der Nähe-Radius gehört `discovery`.** Er steht seit P17 in
+/// 2. **Der Nähe-Radius gehört `discovery`.** Er steht in
 ///    `domain/fact_proximity_rules.dart`. Eine Kopie der Zahl in
-///    `collection` wäre die vierte Wahrheit, die E-67 gerade beseitigt hat.
+///    `collection` wäre die vierte Wahrheit, die E-67 beseitigt.
 ///
 /// Sobald `features/collection` mit einem Server-Vertrag entsteht, ist der
 /// richtige Schnitt: die **Buchung** dorthin, diese Regel bleibt hier, und der
 /// Radius zieht in einen gemeinsamen Vertrag um. Der Auslöser ist der erste
 /// Verbraucher außerhalb von `discovery`.
 ///
-/// ## Seit P17 nur noch der Übersetzer
+/// ## Nur der Übersetzer (P17)
 ///
 /// Die Regel selbst steht in `domain/fact_proximity_rules.dart`
 /// ([decideFactTapAt]) und rechnet mit Metern, die Sammelgrenzen kommen aus

@@ -116,14 +116,11 @@ class SupabaseFactRemoteDataSource implements FactRemoteDataSource {
 /// zusammen, sie entsteht genau hier. Der Provider steht neben der
 /// Implementierung, die er baut.
 ///
-/// ## Der Satz, der hier bis zum 29.08.2026 stand, war falsch
+/// ## Warum Widgets und Notifier ihn nicht lesen
 ///
-/// Er lautete „Widgets und Notifier bauen sich das nicht selbst zusammen, sie
-/// beziehen es über einen Provider". **Beziehen können sie ihn nie:** Regel 17
-/// verbietet `presentation` jeden Import aus `data`, auch aus dem eigenen
-/// Feature, und Regel 9 verbietet ihn jedem anderen Feature. Derselbe Satz
-/// stand am Repository-Provider daneben, und genau er ist der Grund, warum
-/// E-32 aufgemacht wurde; dort ist er behoben, hier war er stehen geblieben.
+/// **Sie können es nicht:** Regel 17 verbietet `presentation` jeden Import aus
+/// `data`, auch aus dem eigenen Feature, und Regel 9 verbietet ihn jedem
+/// anderen Feature. Siehe E-32.
 ///
 /// Wer ein `FactRepository` **benutzen** will, liest
 /// `features/facts/application/fact_providers.dart`. Eine `FactRemoteDataSource`

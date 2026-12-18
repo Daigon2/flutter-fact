@@ -128,10 +128,9 @@ void main() {
   testWidgets('die Karten-Route baut den Bildschirm samt Kartenfläche', (
     tester,
   ) async {
-    // **Diese eine Zeile trägt Schritt 12, und sie war vollständig
-    // ungetestet.** `mapSurface:` durch ein `SizedBox.shrink()` zu ersetzen
-    // ließ alle 1084 Tests grün: „die App zeigt gar keine Karte" war nirgends
-    // zugesichert. `MapRoute` kam bisher nur mit `.location` vor.
+    // **Diese eine Zeile trägt die Karte.** Ohne diesen Test ließ ein
+    // `SizedBox.shrink()` statt `mapSurface:` die ganze Suite grün: „die App
+    // zeigt gar keine Karte" war nirgends zugesichert.
     //
     // Gebaut wird hier wirklich `MapRoute.build`, eingehängt als Bauer einer
     // eigenen Route. Ein `GoRouterState` von Hand ist nicht herstellbar, seine
@@ -332,32 +331,23 @@ void main() {
     test('genau ein Bildschirm im Bestand navigiert dorthin, und es ist der '
         'Sammelweg', () {
       // **Produktregel, `screen-map.jsx:2137-2142`:** die Akte darf niemals
-      // ohne räumliche Nähe erreichbar sein. Bis Schritt 20 gab es deshalb
-      // **keinen** Einstieg, und dieser Test sicherte genau das zu, mit dem
-      // Vermerk „fällt dieser Test, hat jemand einen gelegt, und die Frage ist
-      // dann, ob er die Bedingung mitgebracht hat".
+      // ohne räumliche Nähe erreichbar sein. Der Weg von der Karte ist der
+      // Sammelweg: `_onOpenFact` navigiert 1400 Millisekunden nach einem Tipp
+      // hierher, der `decideFactTap` passiert hat, also nur mit Ortung und nur
+      // innerhalb des Sammelradius. Der Aufruf selbst steht als
+      // `MapPage.onOpenFact` in `MapRoute`, weil kein Feature `lib/app/`
+      // importiert (Regel 27).
       //
-      // **Er ist gefallen, und die Antwort auf die Frage ist ja.** Schritt 20
-      // hat den Sammelweg gebaut: `_onOpenFact` navigiert 1400 Millisekunden
-      // nach einem Tipp hierher, der `decideFactTap` passiert hat, also nur
-      // mit Ortung und nur innerhalb des Sammelradius.
+      // Der Test nagelt drei Dinge fest: außerhalb von `app_routes.dart` ruft
+      // niemand `FactRoute(`; in `app_routes.dart` stehen genau die beiden
+      // bekannten Aufrufe, der Sammelweg über `onOpenFact` und das Gemerkte
+      // aus dem Reisebuch (`_openSaved`, J40); und `onOpenFact` wird weiter aus
+      // dem Sammelweg der Karte (`_onOpenFact`) gerufen. Gezählt wird je Ort
+      // und nicht insgesamt: eine Prüfung auf „höchstens zwei" bliebe grün,
+      // wenn einer woanders läge und der Sammelweg seinen verloren hätte.
       //
-      // Der Test bewacht ab jetzt die Zahl statt der Null. **Ein zweiter
-      // Einstieg lässt ihn wieder fallen**, und dann gilt dieselbe Frage
-      // erneut. Dass er auf `map_page.dart` festgenagelt ist und nicht nur
-      // auf „irgendeine Datei", ist die Hälfte, die trägt: eine Prüfung auf
-      // „höchstens einer" wäre auch grün, wenn der eine woanders läge und der
-      // Sammelweg seinen verloren hätte.
-      //
-      // **Seit P18 steht der Aufruf nicht mehr in `map_page.dart`**, sondern
-      // als `MapPage.onOpenFact` in `MapRoute`: kein Feature importiert
-      // `lib/app/` (Regel 27). Der Test nagelt deshalb jetzt zwei Dinge fest:
-      // außerhalb von `app_routes.dart` ruft niemand `FactRoute(`, und in
-      // `app_routes.dart` stehen genau die beiden bekannten Aufrufe, der
-      // Sammelweg über `onOpenFact` und das Gemerkte aus dem Reisebuch
-      // (`_openSaved`, J40, schon vorher dort und vorher nicht mitgezählt).
-      // Die dritte Zusicherung hält fest, dass `onOpenFact` weiter aus dem
-      // Sammelweg der Karte (`_onOpenFact`) gerufen wird.
+      // **Ein weiterer Einstieg lässt den Test fallen**, und dann ist die
+      // Frage, ob er die Nähebedingung mitgebracht hat.
       final Iterable<File> dartFiles = Directory('lib')
           .listSync(recursive: true)
           .whereType<File>()

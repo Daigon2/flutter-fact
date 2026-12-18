@@ -20,12 +20,10 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 ///
 /// ## Warum hier der ganze [SupabaseClient] steht
 ///
-/// Bis Schritt 9 nahm diese Klasse nur den [GoTrueClient], mit der Begründung,
-/// die Anmeldung brauche keine Tabellen. Mit der Registrierung ist das nicht
-/// mehr wahr: die Username-Prüfung ist eine RPC (`check_username`) und das
-/// Setzen des Usernames ein `update` auf `profiles`. Beides geht über PostgREST,
-/// nicht über GoTrue. Die Alternative wären zwei Konstruktorparameter für
-/// denselben Client gewesen.
+/// Die Anmeldung allein bräuchte nur den [GoTrueClient]. Die Registrierung
+/// braucht mehr: die Username-Prüfung ist eine RPC (`check_username`), und
+/// auch das Setzen des Usernames geht über PostgREST, nicht über GoTrue. Die
+/// Alternative wären zwei Konstruktorparameter für denselben Client.
 ///
 /// ## Es gibt hier absichtlich keinen Provider
 ///
@@ -175,8 +173,8 @@ class SupabaseAuthRemoteDataSource implements AuthRemoteDataSource {
   ///
   /// In Dairens Schema ist `public.profiles` eine View über `app.profiles`
   /// mit reinem Leserecht (Migration `20261021225153_foundation.sql:175`).
-  /// Bis 15.12.2026 schrieb diese Klasse per `update` hinein; das scheitert
-  /// gegen das neue Schema mit `42501`, die Registrierung bräche am Ende ab.
+  /// Deshalb kein `update` darauf: das scheitert mit `42501`, und die
+  /// Registrierung bräche am Ende ab.
   static const String profilesView = 'profiles';
 
   /// Namensspalte in [profilesView].
@@ -221,9 +219,8 @@ class SupabaseAuthRemoteDataSource implements AuthRemoteDataSource {
 
   /// Bildet einen Fehlschlag des Vendors auf eine [AuthFailure] ab.
   ///
-  /// Seit P40 deckt die Abbildung die ganze Tabelle von `authErrorText` der
-  /// PWA (`screen-auth.jsx:161-180`). Die Reihenfolge ist die eigentliche
-  /// Regel:
+  /// Die Abbildung deckt die ganze Tabelle von `authErrorText` der PWA
+  /// (`screen-auth.jsx:161-180`). Die Reihenfolge ist die eigentliche Regel:
   ///
   /// 1. Zeitlimit ([TimeoutException], gesetzt von [authTimeout] und
   ///    [shortAuthTimeout]): [AuthBackendUnavailable] mit Code `timeout`.

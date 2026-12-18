@@ -97,7 +97,7 @@ const double factOverlayMinZoom = 11;
 /// Lag-Schutz im Browser, und dort ist jeder Ballon ein DOM-Element mit
 /// eigenen CSS-Animationen. Nativ ist ein Punkt eine Zeile in einer
 /// Vektorquelle. Der Grund fällt damit weg, und die Deckelung wird bewusst
-/// nicht nachgebaut (entschieden von Janek am 29.08.2026).
+/// nicht nachgebaut (Entscheidung des Product Owners).
 MapOverlay factOverlayOf(
   Iterable<Fact> facts, {
   required DiagnosticSink diagnostics,

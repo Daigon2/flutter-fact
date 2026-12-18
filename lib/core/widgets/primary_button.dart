@@ -10,16 +10,14 @@ import 'package:flutter/widgets.dart';
 /// Auf dem Startbildschirm, für den der Knopf entstanden ist, war er damit die
 /// einzige Stelle mit Tokens statt Literalen.
 ///
-/// ## Der Umzug nach `core/widgets` ist eingetreten, nicht vorweggenommen
+/// ## Warum in `core/widgets`
 ///
-/// Diese Datei lag bis Schritt 33 unter `identity/presentation/widgets/`, mit
-/// dem Vermerk, dass `docs/architecture/project-structure.md` einen Umzug erst
-/// **nach belegter Wiederverwendung** vorsieht. Der Beleg ist der Startknopf
-/// des Schnitzeljagd-Assistenten (`02_Frontend/app/screen-challenge.jsx:1979`,
-/// `className="btn"`): ein vierter Aufrufer, und der erste außerhalb von
-/// `identity`.
+/// `docs/architecture/project-structure.md` sieht `core` erst **nach belegter
+/// Wiederverwendung** vor. Der Beleg ist der Startknopf des
+/// Schnitzeljagd-Assistenten (`02_Frontend/app/screen-challenge.jsx:1979`,
+/// `className="btn"`): ein Aufrufer außerhalb von `identity`.
 ///
-/// Der Umzug war damit nicht optional, und das ist gemessen und nicht
+/// Ein Ort in `identity` ginge nicht, und das ist gemessen und nicht
 /// hergeleitet. Eine Wegwerf-Probe unter
 /// `lib/features/challenges/presentation/`, die
 /// `identity/presentation/widgets/auth_field.dart` importiert, lässt
@@ -34,16 +32,16 @@ import 'package:flutter/widgets.dart';
 /// Bedingung des Dokuments ist ebenfalls erfüllt: der Knopf trägt keine
 /// fachliche Bedeutung, nur die Optik von `.btn`.
 ///
-/// ## Warum er nicht mehr `FactButton` heißt
+/// ## Warum er nicht `FactButton` heißt
 ///
 /// Regel 11 verbietet unterhalb von `core/` jeden Geschäftsbegriff im Pfad und
-/// prüft das an den Wortbestandteilen des Dateinamens. `fact_button.dart` fiel
-/// damit über den Begriff „fact", obwohl der Knopf nach der **App** benannt
-/// war und nicht nach der Entität; der Prüfer sieht diesen Unterschied nicht
-/// und soll ihn auch nicht sehen müssen. Statt die Wache für einen Fehlalarm
-/// aufzuweichen, hat der Knopf einen Namen bekommen, der sagt, was er ist. Die
-/// Prüfung sieht nur Pfade, der Klassenname ist trotzdem mitgewandert: zwei
-/// Namen für dieselbe Sache wären der schlechtere Zustand.
+/// prüft das an den Wortbestandteilen des Dateinamens. `fact_button.dart`
+/// fiele damit über den Begriff „fact", obwohl er die **App** meint und nicht
+/// die Entität; der Prüfer sieht diesen Unterschied nicht und soll ihn auch
+/// nicht sehen müssen. Statt die Wache für einen Fehlalarm aufzuweichen, trägt
+/// der Knopf einen Namen, der sagt, was er ist. Die Prüfung sieht nur Pfade,
+/// der Klassenname heißt trotzdem gleich: zwei Namen für dieselbe Sache wären
+/// der schlechtere Zustand.
 ///
 /// Die Maße von `.btn` selbst (`padding: 14px 22px`, `font-size: 16`) sind hier
 /// überschreibbar, weil der Startbildschirm sie überschreibt

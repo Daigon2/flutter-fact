@@ -31,9 +31,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// Nur die Liste selbst, nicht der Rest des Profil-Bildschirms: keine
 /// Überschrift „Trophäen" (`:440`, ein reiner Anzeigetext ohne i18n-Schlüssel,
 /// der zum Rahmen des Profil-Bildschirms gehört), keine Streak-Kachel, keine
-/// Level-Leiste, kein Leaderboard. Diese drei anderen Teile von Schritt 49
-/// sind gesperrt: der Stimmen-Picker hängt an E-15, das Sitzungsende im
-/// Entdecken-Modus an E-19.
+/// Level-Leiste, kein Leaderboard; die gehören dem Profil-Bildschirm.
 ///
 /// ## Der Freischaltstand ist ein Parameter, keine Datenschicht
 ///

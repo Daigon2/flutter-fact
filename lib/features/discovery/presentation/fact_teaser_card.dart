@@ -1,4 +1,4 @@
-/// Die Karte zum angetippten Ballon, seit P27b im Aussehen von
+/// Die Karte zum angetippten Ballon, im Aussehen von
 /// `NextFactBadge` (`02_Frontend/app/screen-map.jsx:2000-2054`) mit
 /// `tone='orange'` (`:1927-1932`). Der PWA-Stand steht in
 /// `docs/rebuild/p27-ballon-tipp.md`.
@@ -32,7 +32,7 @@
 /// * **Die Einblendung** ist beim Tipp die der alten Vorschau, 250 ms,
 ///   Aufsteigen um zehn Pixel. `NextFactBadge` selbst erscheint ohne
 ///   Animation; nur das Aufklappen aus der Pille hat eine (`nfbCardIn`,
-///   seit P27c [FactTeaserEntrance.expand]).
+///   [FactTeaserEntrance.expand]).
 library;
 
 import 'dart:math' as math;

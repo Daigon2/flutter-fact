@@ -106,7 +106,7 @@ final class MapOverlayPoint {
 /// werden.
 ///
 /// Heißt bewusst nicht „Cluster": das ist das Wort des Karten-SDK, und
-/// `map/domain/` trägt keine Vendor-Sprache. Entschieden am 29.08.2026.
+/// `map/domain/` trägt keine Vendor-Sprache.
 final class MapOverlayGrouping {
   /// Erzeugt eine Gruppierung.
   const MapOverlayGrouping({
@@ -169,9 +169,8 @@ final class MapOverlayGrouping {
 /// Ergänzung dieses Vertrags und keine Änderung, deshalb steht sie hier nicht
 /// auf Vorrat.
 ///
-/// **Wer das später einbaut, muss vorher eines nachmessen, und die erste
-/// Fassung dieses Absatzes hat dabei zu viel behauptet:** auf Android arbeitet
-/// `setGeoJsonFeature` gegen die Karte `addedFeaturesByLayer`
+/// **Wer das später einbaut, muss vorher eines nachmessen:** auf Android
+/// arbeitet `setGeoJsonFeature` gegen die Karte `addedFeaturesByLayer`
 /// (`MapLibreMapController.java:484-513`, der Zugriff steht in `:492`).
 /// Gefüllt wird sie an **zwei** Stellen und nicht an einer: von
 /// `addGeoJsonSource` (`:450`) und von `setGeoJsonSource` (`:477`). Eine

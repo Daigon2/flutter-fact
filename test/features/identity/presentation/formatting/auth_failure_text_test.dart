@@ -9,7 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 /// Die dritte Station der Fehlerübersetzung: Fehlschlag zu i18n-Schlüssel.
 ///
-/// Seit P40 nach `authErrorText` der PWA (`screen-auth.jsx:161-180`): jeder
+/// Nach `authErrorText` der PWA (`screen-auth.jsx:161-180`): jeder
 /// Fall hat einen eigenen, verständlichen Satz, und Anmeldung und
 /// Registrierung teilen den Sammeltext `auth.error.generic`.
 void main() {

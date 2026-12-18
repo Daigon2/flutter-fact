@@ -21,10 +21,6 @@
 ///  1. **Ein Heimatverzeichnis für das Vendor-Paket**, `lib/services/preferences/`,
 ///     durchgesetzt als Regel 22 in `dependency-rules.md`. Die Regeln 19 bis 21
 ///     tun dasselbe für WebView, Karten- und Geo-SDK.
-///     `tool/check_architecture.dart` hat bis heute ausdrücklich **keine** Regel
-///     für `shared_preferences` geführt, mit der Begründung, das Paket stehe
-///     nicht in `pubspec.yaml` und es gebe keine Entscheidung, die ein
-///     Heimatverzeichnis benennt. Beides gilt ab jetzt nicht mehr.
 ///  2. **Testbarkeit ohne Plattformkanal.** Ein Test der fünf Speicher braucht
 ///     weder `SharedPreferences.setMockInitialValues` noch eine initialisierte
 ///     Bindung, sondern [InMemoryKeyValueStore].

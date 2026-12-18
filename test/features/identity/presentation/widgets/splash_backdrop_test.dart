@@ -4,8 +4,8 @@ import 'package:flutter_test/flutter_test.dart';
 
 /// Die Maße der vier Hintergrundschichten.
 ///
-/// Diese Zahlen sind vorher durch kein Gate gedeckt gewesen: `veilHeight` von
-/// 520 auf 52 und `gridSpacing` von 40 auf 400 ließ die ganze Suite grün. Ein
+/// Ohne diese Datei deckt kein Gate diese Zahlen: `veilHeight` von 520 auf
+/// 52 und `gridSpacing` von 40 auf 400 ließ die übrige Suite grün. Ein
 /// Kommentar mit der Quellzeile hilft nur dem, der ihn liest.
 void main() {
   group('Gitter', () {

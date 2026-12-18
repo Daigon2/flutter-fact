@@ -168,11 +168,10 @@ void main() {
   });
 
   test('eine Nutzlast der falschen Fassung wird verworfen', () {
-    // Der Fall, für den `payloadVersion` überhaupt da ist, und er ist am
-    // 31.08.2026 eingetreten: das Hinweis-Feld ist von einer Anzahl auf Indizes
-    // umgestellt worden, die Schwierigkeitsstufe kam dazu, und die Fassung
-    // steht seither auf 2. Jede Jagd, die vorher gespeichert wurde, läuft
-    // genau durch diesen Zweig.
+    // Der Fall, für den `payloadVersion` überhaupt da ist: Fassung 2 hat das
+    // Hinweis-Feld von einer Anzahl auf Indizes umgestellt und die
+    // Schwierigkeitsstufe ergänzt. Jede Jagd, die in Fassung 1 gespeichert
+    // wurde, läuft genau durch diesen Zweig.
     final KeyValueStore preferences = InMemoryKeyValueStore(<String, Object>{
       KeyValueActiveHuntStore.storageKey: jsonEncode(<String, Object?>{
         ...huntAt(3).toPayload(),

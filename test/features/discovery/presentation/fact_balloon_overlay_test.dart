@@ -252,7 +252,7 @@ void main() {
     // die Umrechnung durch eine beliebige Konstante zu ersetzen, und der Test
     // bliebe grün; erst der zweite Faktor nagelt fest, dass wirklich durch den
     // Skalierungsfaktor geteilt wird. Der Wert 2,625 ist der des Pixel 8, an
-    // dem die Sache am 30.08.2026 gemessen wurde.
+    // dem die Sache gemessen wurde.
     for (final double ratio in <double>[2.625, 1.5]) {
       testWidgets('seine Unterkante sitzt mittig auf der Bildschirmlage, '
           'Skalierungsfaktor $ratio', (tester) async {
@@ -260,8 +260,8 @@ void main() {
         // eine andere, spränge der Ballon beim Überqueren der
         // 150-Meter-Grenze, und zwar um seine ganze Höhe.
         //
-        // **Und die Bildschirmlage kommt in Gerätepixeln.** Am 30.08.2026 am
-        // Gerät gemessen: die projizierte Kameramitte landet auf
+        // **Und die Bildschirmlage kommt in Gerätepixeln.** Am Gerät gemessen:
+        // die projizierte Kameramitte landet auf
         // (540,75 | 1200,94) bei einer Fläche von 1080 × 2400 Gerätepixeln.
         // Ohne die Umrechnung stünde jeder Ballon um den Skalierungsfaktor
         // zu weit von der linken oberen Ecke weg. Belege in

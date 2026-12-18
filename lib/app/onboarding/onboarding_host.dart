@@ -50,13 +50,12 @@ class OnboardingHost extends ConsumerWidget {
   /// steckt Materials Geometrie: `fontSize: 14`, `height: 1.43` und, ohne
   /// E-38, auch `letterSpacing: 0.25`. Wer das `Material` nur einzieht, um die
   /// gelbe Doppellinie loszuwerden, holt sich damit genau die Typografie
-  /// zurück, die E-38 aus FACT-Text herausgenommen hat. Gemessen am Tutorial
-  /// vor P33: ohne diese Zeile erbten Schrittanzeige und Knopftexte eine
+  /// zurück, die E-38 aus FACT-Text herausgenommen hat. Gemessen am
+  /// Tutorial: ohne diese Zeile erbten Schrittanzeige und Knopftexte eine
   /// Zeilenhöhe von 1.43, die `screen-tour.jsx` nirgends angibt.
   ///
-  /// **Seit dem 29.08.2026 ist das nicht mehr die einzige Sperre.** Die
-  /// Zeilenhöhe hat den Weg genommen, den E-38 für die Laufweite beschreibt,
-  /// und ist deshalb aus `ThemeData.typography` heraus, siehe
+  /// **Das ist nicht die einzige Sperre.** Die Zeilenhöhe ist wie die
+  /// Laufweite (E-38) aus `ThemeData.typography` heraus, siehe
   /// `FactTheme._withoutTrackingAndLineHeight`. Diese Zeile bleibt trotzdem
   /// stehen, denn sie setzt mit Familie und Gewicht etwas, das aus der Quelle
   /// kommt und nicht aus Material.
@@ -84,7 +83,7 @@ class OnboardingHost extends ConsumerWidget {
   /// Grundlinie woanders hin als der Browser.
   ///
   /// Betroffen sind die zwei Texte, die ihre Zeilenhöhe selbst setzen
-  /// (Blasentitel 1.18, Blasentext 1.45, seit P33). Ihre Zeilenkästen sind
+  /// (Blasentitel 1.18, Blasentext 1.45). Ihre Zeilenkästen sind
   /// in beiden Varianten gleich hoch; nur die Schrift säße darin anders. Der Rest der App rendert ohnehin mit
   /// `even`, weil dort das `Material` des `Scaffold` darüber liegt.
   static final TextStyle overlayTextStyle = FactTypography.bodyText.copyWith(
@@ -138,10 +137,8 @@ class OnboardingHost extends ConsumerWidget {
           // `child` daneben bringt sein eigenes über sein `Scaffold` mit, das
           // Geschwisterkind im `Stack` erbt davon nichts.
           //
-          // Am 28.08.2026 auf dem Emulator gesehen, nicht im Test: die 806
-          // Zusicherungen prüfen Text, Rechtecke und Treffer, aber keine
-          // einzige je `TextStyle.decoration`. `tour_overlay_test.dart` hält
-          // das seitdem fest.
+          // Auf dem Emulator gesehen, nicht im Test: kaum ein Test prüft
+          // `TextStyle.decoration`. `tour_overlay_test.dart` hält es fest.
           //
           // `transparency` und nicht `canvas`: die Ebene soll keine Fläche
           // malen, der Verdunkler des Overlays macht das selbst und wäre sonst

@@ -54,10 +54,10 @@ void main() {
       // jemand ihn gebaut hat, ist die Liste gewachsen und der `assert`
       // in `AnchorRegistry.rectOf` deckt mehr zu als er soll.
       //
-      // Die zwei Modus-Knöpfe hängen seit P32 an `MapMode.switcherVisible`
-      // (J6): in v1 ist der Umschalter aus, die Knöpfe fehlen absichtlich.
-      // Seit P33 meldet die Figur sich an; übrig sind die Knöpfe des
-      // Umschalters, solange er nach J6 aus ist.
+      // Die zwei Modus-Knöpfe hängen an `MapMode.switcherVisible` (J6): in v1
+      // ist der Umschalter aus, die Knöpfe fehlen absichtlich. Die Figur meldet
+      // sich an; übrig sind die Knöpfe des Umschalters, solange er nach J6 aus
+      // ist.
       expect(DiscoveryAnchors.knownMissing, <AnchorId>{
         if (!MapMode.switcherVisible) ...<AnchorId>[
           const AnchorId('mode-fact-finder'),

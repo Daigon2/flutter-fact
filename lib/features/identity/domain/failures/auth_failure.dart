@@ -117,8 +117,8 @@ final class AuthAccountHasRole extends AuthFailure {
 
 /// Es kam gar keine brauchbare Antwort.
 ///
-/// Kein Netz, Zeitüberschreitung (Code `timeout`, seit P40 nach 15 bzw. 8
-/// Sekunden wie `authWithTimeout` der PWA), Serverfehler, und der Fall "es gibt hier
+/// Kein Netz, Zeitüberschreitung (Code `timeout`, nach 15 bzw. 8 Sekunden wie
+/// `authWithTimeout` der PWA), Serverfehler, und der Fall "es gibt hier
 /// überhaupt keine Anmeldung", siehe `unavailableAuthRepository` in
 /// `domain/repositories/auth_repository.dart`.
 ///

@@ -82,11 +82,9 @@ part 'map_top_chrome/map_top_right_column.dart';
 /// Kein Import eines Kartenpakets, keine Kamera, keine Koordinaten. Alles, was
 /// in der Quelle aus der Karte kommt, kommt hier als Parameter herein:
 /// [cityName] (dort `detectCity(mapCenter)`, `:3006`), [bearingDegrees] (dort
-/// `map.getBearing()`, `:1792`) und die drei Rückrufe. Das ist keine
-/// Vorsichtsmaßnahme, sondern die Bedingung, unter der dieser Schritt gebaut
-/// werden konnte, bevor es den Karten-Host gab. Sie gilt weiter: der Host lebt
-/// seit dem 28.08.2026 unter `lib/map/`, und ein Feature sieht davon nur
-/// `map/domain/` (Regel 18).
+/// `map.getBearing()`, `:1792`) und die drei Rückrufe. Der Karten-Host lebt
+/// unter `lib/map/`, und ein Feature sieht davon nur `map/domain/`
+/// (Regel 18).
 ///
 /// ## Bezugskante ist die sichere Fläche, nicht der Bildschirmrand
 ///
@@ -224,10 +222,9 @@ class MapTopChrome extends ConsumerStatefulWidget {
 
   /// Ob die dunkle Fassung gezeichnet wird.
   ///
-  /// In der Quelle `mapDark`. Bis zum Stand `d6ab624` (18.10.2026) war das
-  /// fest `false`; seitdem folgt es dem App-Theme, `mapDark = theme ===
-  /// 'dark'` (`screen-map.jsx:2168`). `MapPage` reicht deshalb seit P36
-  /// `Theme.of(context).brightness` herein.
+  /// In der Quelle `mapDark`, es folgt dem App-Theme, `mapDark = theme ===
+  /// 'dark'` (`screen-map.jsx:2168`). `MapPage` reicht deshalb
+  /// `Theme.of(context).brightness` herein (P36).
   final bool isDark;
 
   /// Ob der Modus-Umschalter gezeichnet wird. Vorgabe ist

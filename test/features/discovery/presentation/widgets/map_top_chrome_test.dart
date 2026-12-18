@@ -22,7 +22,7 @@ import '../../../../support/app_fonts.dart';
 ///
 /// Unter dem Chrome liegt hier eine einfarbige Fläche und keine Karte. Das ist
 /// nicht Bequemlichkeit, sondern die Zusicherung: das Chrome darf vom
-/// Karten-Host nichts wissen, das ist seit dem 28.08.2026 auch Regel 18.
+/// Karten-Host nichts wissen, das ist auch Regel 18.
 /// Läuft dieser Test, ist bewiesen, dass es ohne Karte baut und misst.
 ///
 /// ## Gemessen wird an Rechtecken, nicht an Ausnahmen
@@ -106,15 +106,11 @@ void main() {
         ],
         child: MaterialApp(
           // Das echte Theme und ein `Material` darüber, und beides ist Teil
-          // des Prüfgegenstands. Am 29.08.2026 gemessen: ohne sie erbt jeder
-          // Text hier Flutters `_errorTextStyle` aus `WidgetsApp`, in der App
-          // dagegen `theme.textTheme.bodyMedium` über das `Material` des
-          // `Scaffold`. Die beiden Basisstile unterschieden sich in der
-          // Zeilenhöhe (`null` gegen 1.43), und weil die Höhe einer Pille
-          // Innenabstand plus Zeilenkasten ist, maß diese Datei etwas anderes
-          // als der Nutzer sah. Seit die Zeilenhöhe app-weit aus
-          // `ThemeData.typography` heraus ist, sind beide Wege gleich, und
-          // diese zwei Zeilen halten das fest.
+          // des Prüfgegenstands. Ohne sie erbt jeder Text hier Flutters
+          // `_errorTextStyle` aus `WidgetsApp`, in der App dagegen
+          // `theme.textTheme.bodyMedium` über das `Material` des `Scaffold`.
+          // Weil die Höhe einer Pille Innenabstand plus Zeilenkasten ist, misst
+          // diese Datei nur mit demselben Basisstil, was der Nutzer sieht.
           theme: FactTheme.light(),
           home: Material(
             // `transparency`, damit die Fläche darunter sichtbar bleibt und
@@ -622,9 +618,8 @@ void main() {
       // `tap` und `longPress`, obwohl beide ins Leere laufen: angesagt würde
       // eine Bedienung, die nichts tut.
       //
-      // Der Tipp selbst wird davon **nicht** verschluckt, das ist am
-      // 29.08.2026 gemessen worden und steht als widerlegte Annahme im
-      // Kommentar des Knopfes.
+      // Der Tipp selbst wird davon **nicht** verschluckt, das ist gemessen
+      // und steht als widerlegte Annahme im Kommentar des Knopfes.
       await pumpChrome(tester);
 
       final stumm = tester

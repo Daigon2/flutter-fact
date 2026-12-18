@@ -1,6 +1,4 @@
 /// PKCE-Speicher im Arbeitsspeicher für `SupabaseClient` in Tests (P20).
-///
-/// Stand vorher wortgleich oder gleichwertig in sechs Repository-Tests.
 library;
 
 import 'package:supabase_flutter/supabase_flutter.dart';

@@ -5,9 +5,8 @@ import 'package:flutter/widgets.dart';
 /// Die Wortmarke aus `02_Frontend/app/screen-auth.jsx:26-55`, Größe `lg`.
 ///
 /// Nur die große Variante. Die Quelle kennt eine zweite mit
-/// `{logo: 44, font: 44, gap: 10, sub: 9}`, die die Kopfzeilen von Anmeldung und
-/// Registrierung nutzen. Sie kommt mit Schritt 9 und 10 dazu, wenn es einen
-/// Aufrufer dafür gibt.
+/// `{logo: 44, font: 44, gap: 10, sub: 9}` für die Kopfzeilen von Anmeldung
+/// und Registrierung; sie kommt dazu, sobald es dafür einen Aufrufer gibt.
 ///
 /// Das Ausrufezeichen ist **Text**, kein Bild: die Quelle setzt ein
 /// `<span>!</span>` in Nunito 900. Es gibt kein Logo-Asset.
@@ -35,10 +34,8 @@ import 'package:flutter/widgets.dart';
 /// `text-transform: uppercase` großgeschrieben. Hier steht deshalb die
 /// Umwandlung im Code und kein großgeschriebenes Literal.
 ///
-/// Seit P34b kommt er aus `splash.subtitle` („Stadtführer“, „City guide“),
-/// in 12 statt 10 Punkt und 60 statt 40 Prozent Deckkraft, wie in der Quelle
-/// seit Oktober (`screen-auth.jsx:28,49-50`). Vorher stand hier hartcodiert
-/// „Stadtführer · Urban Explorer“, in beiden Sprachen.
+/// Er kommt aus `splash.subtitle` („Stadtführer“, „City guide“), in 12 Punkt
+/// und 60 Prozent Deckkraft wie in der Quelle (`screen-auth.jsx:28,49-50`).
 class FactWordmark extends StatelessWidget {
   /// Erzeugt die Wortmarke mit dem Untertitel [subtitle].
   const FactWordmark({required this.subtitle, super.key});

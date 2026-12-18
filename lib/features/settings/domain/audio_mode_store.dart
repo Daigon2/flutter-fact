@@ -18,21 +18,14 @@
 /// Wiedergabe und Sprachausgabe sind Transport und landen unter `services`. Was
 /// hier steht, ist die **Absicht des Nutzers**, nicht der Weg zum Lautsprecher.
 ///
-/// ## Diese Präferenz hat heute noch keinen Konsumenten
-///
-/// Nach Schritt 8 speichert sie ein `true`, und danach passiert nichts: es gibt
-/// keine Wiedergabe, keine Sprachausgabe und keine Kartenlogik, die sie liest.
-/// Das ist der geplante Zwischenstand, aber es heißt **nicht**, dass Audio
-/// funktioniert.
-///
 /// ## Was die Quelle noch kennt und hier absichtlich fehlt
 ///
 /// - **`fact_audio_help_shown`** (`storage.jsx:177-178`). Steuert
 ///   ausschließlich, ob die gesprochene Begrüßung `audio.help.greeting` beim
 ///   Aktivieren wiederholt wird (`screen-auth.jsx:413-416`). Ohne
 ///   Sprachausgabe hat dieser Zustand keinen Leser. Er ist bekannt und bleibt
-///   bewusst offen, bis Schritt 25 den TTS-Weg entscheidet (offene Entscheidung
-///   E-15 in `REBUILD_STATUS.md`). Ein Flag ohne Konsumenten wäre nur ein
+///   bewusst offen (E-15 in `REBUILD_STATUS.md`). Ein Flag ohne Konsumenten
+///   wäre nur ein
 ///   zweiter Ort, der falsch sein kann.
 /// - **`fact_audio_rate`, `fact_audio_voice`, `fact_headphone_mode`**
 ///   (`storage.jsx:168-175`). Gehören zum Audio-Abschnitt der Einstellungen
@@ -54,8 +47,8 @@
 /// Symbole). Ein Aufflackern der visuellen Variante wäre genau für die
 /// Zielgruppe dieses Modus die schlechteste Reihenfolge.
 ///
-/// Seit dem 31.08.2026 ist die Persistenz gebaut: `bootstrap()` lädt vor und
-/// überschreibt `audioModeStoreProvider` mit `KeyValueAudioModeStore`.
+/// Persistiert wird über `bootstrap()`: es lädt vor und überschreibt
+/// `audioModeStoreProvider` mit `KeyValueAudioModeStore`.
 ///
 /// Das ist eine Bequemlichkeits-Präferenz, **keine Sicherheitsgrenze**.
 abstract interface class AudioModeStore {
@@ -76,10 +69,9 @@ abstract interface class AudioModeStore {
 
 /// Flüchtiger Speicher, Vorgabe für Tests.
 ///
-/// Die Präferenz überlebt den Neustart nicht. **Bis zum 31.08.2026 hieß das für
-/// die laufende App: der Audio-Modus war bei jedem Start aus.** Seither
-/// überschreibt `bootstrap()` diesen Provider mit `KeyValueAudioModeStore`, und
-/// der flüchtige bleibt die Vorgabe für Tests.
+/// Die Präferenz überlebt den Neustart nicht. Die laufende App bekommt deshalb
+/// in `bootstrap()` `KeyValueAudioModeStore`; der flüchtige bleibt die Vorgabe
+/// für Tests.
 class InMemoryAudioModeStore implements AudioModeStore {
   /// [enabled] setzt einen bereits eingeschalteten Audio-Modus, etwa in einem
   /// Test.

@@ -8,22 +8,17 @@
 /// verlieren" (`app.jsx:86-88`). Gelesen wird beim Start
 /// (`app.jsx:90-96`), geschrieben bei **jeder** Änderung (`app.jsx:194-201`).
 ///
-/// ## Der fünfte Speicher, und der erste mit einem Grund zu persistieren
+/// ## Warum gerade dieser Speicher persistieren muss
 ///
-/// Vier Speicher dieser Bauart gab es schon: `FirstLaunchStore`, `TourStore`,
-/// `AudioModeStore` und `LanguagePreferenceStore`. **Bis zum 31.08.2026 waren
-/// alle vier flüchtig, und dieser hier war es mit ihnen.** Er ist trotzdem der
-/// einzige, bei dem das falsch war und nicht bloß unbequem: die anderen vier
-/// kosteten beim Neustart eine Unbequemlichkeit, dieser einen Spielstand.
+/// Vier Speicher dieser Bauart gibt es außerdem: `FirstLaunchStore`,
+/// `TourStore`, `AudioModeStore` und `LanguagePreferenceStore`. Verlieren
+/// sie ihren Wert, kostet das beim Neustart eine Unbequemlichkeit; verliert
+/// dieser seinen, kostet es einen Spielstand.
 ///
-/// Die Speichertechnik ist weiterhin **nicht** hier entschieden, und dieser
-/// Vertrag hängt an keiner. Entschieden ist sie in ADR-007 und freigegeben am
-/// 31.08.2026: `shared_preferences`, aufgenommen in `pubspec.yaml`, gekapselt
-/// hinter `KeyValueStore` aus `lib/core/preferences/` und auf
-/// `lib/services/preferences/` beschränkt (Regel 22). Die Messung aus ADR-007
-/// hat gehalten: `flutter pub get` meldete „from transitive dependency to
-/// direct dependency" und „Changed 1 dependency", es ist also kein Byte neuer
-/// Code in den Bau gekommen.
+/// Die Speichertechnik ist **nicht** hier entschieden, und dieser Vertrag
+/// hängt an keiner. Entschieden ist sie in ADR-007: `shared_preferences`,
+/// gekapselt hinter `KeyValueStore` aus `lib/core/preferences/` und auf
+/// `lib/services/preferences/` beschränkt (Regel 22).
 ///
 /// ## Was der Vertrag von einer persistenten Umsetzung verlangt
 ///
@@ -50,18 +45,17 @@
 ///
 /// ## Warum Punkt 3 und „keine eigene Prüfung" zusammen möglich sind
 ///
-/// Sie waren es einmal nicht. Solange [ActiveHunt] einen offenen, ungeprüften
-/// Konstruktor hatte, konnte eine Jagd `NaN` oder eine Unendlichkeit als Lage
-/// tragen, und dann wirft `jsonEncode(hunt.toPayload())` einen
-/// `JsonUnsupportedObjectError`. Eine Umsetzung, die aus Schlüssel schreiben
-/// plus `jsonEncode` besteht, hätte also entweder geworfen (gegen Punkt 3) oder
-/// eine zweite Gültigkeitsprüfung gebraucht (gegen Punkt 2).
+/// Weil der Konstruktor von [ActiveHunt] privat ist. Mit einem offenen,
+/// ungeprüften Konstruktor könnte eine Jagd `NaN` oder eine Unendlichkeit als
+/// Lage tragen, und dann wirft `jsonEncode(hunt.toPayload())` einen
+/// `JsonUnsupportedObjectError`. Eine Umsetzung aus Schlüssel schreiben plus
+/// `jsonEncode` hätte dann entweder geworfen (gegen Punkt 3) oder eine zweite
+/// Gültigkeitsprüfung gebraucht (gegen Punkt 2).
 ///
-/// Aufgelöst ist es an der Wurzel: der Konstruktor von [ActiveHunt] ist privat,
-/// jede Jagd kommt aus `ActiveHunt.tryFrom`, und eine nicht-endliche Lage gibt
-/// es dort nicht. Die Umsetzung braucht deshalb weder eine Prüfung noch ein
-/// `try`, und wenn sie trotzdem eines will, dann für den Gerätespeicher und
-/// nicht für die Nutzlast.
+/// So aber kommt jede Jagd aus `ActiveHunt.tryFrom`, und eine nicht-endliche
+/// Lage gibt es dort nicht. Die Umsetzung braucht deshalb weder eine Prüfung
+/// noch ein `try`, und wenn sie trotzdem eines will, dann für den
+/// Gerätespeicher und nicht für die Nutzlast.
 ///
 /// Die persistente Umsetzung gehört nach `challenges/data` (ADR-007), die
 /// flüchtige bleibt die Vorgabe für Tests.
@@ -111,12 +105,9 @@ abstract interface class ActiveHuntStore {
 
 /// Flüchtiger Speicher, Vorgabe für Tests.
 ///
-/// Die Jagd überlebt den Neustart nicht. **Bis zum 31.08.2026 war das der
-/// Zustand der laufenden App**, und damit genau der Fall, den ADR-007 mit
-/// seiner Produktvorgabe ausgeschlossen hatte. Seither überschreibt
-/// `bootstrap()` den Provider mit `KeyValueActiveHuntStore` aus
-/// `challenges/data`, und dieser hier bleibt, was er immer sein sollte: die
-/// Vorgabe für Tests.
+/// Die Jagd überlebt den Neustart nicht. Die laufende App bekommt von
+/// `bootstrap()` den `KeyValueActiveHuntStore` aus `challenges/data`, wie
+/// ADR-007 es mit seiner Produktvorgabe verlangt.
 final class InMemoryActiveHuntStore implements ActiveHuntStore {
   /// [hunt] setzt eine bereits laufende Jagd, etwa in einem Test.
   InMemoryActiveHuntStore({this._hunt});

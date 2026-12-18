@@ -136,7 +136,7 @@ void main() {
     testWidgets('läuft der Pulsring nicht, also kommt die App zur Ruhe', (
       tester,
     ) async {
-      // Der teuerste Fehler dieses Widgets, gemessen am 04.09.2026: ein
+      // Der teuerste Fehler dieses Widgets, gemessen: ein
       // dauerhaft laufender `AnimationController` lässt **jeden**
       // `pumpAndSettle` der ganzen Suite auflaufen, 88 Fehlschläge, und keiner
       // nennt den Avatar.

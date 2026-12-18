@@ -243,7 +243,7 @@ void main() {
       language: AppLanguage.en,
     );
 
-    // `wallet.shelfTap`, seit P37 ein ganzer Satz
+    // `wallet.shelfTap`, ein ganzer Satz
     // (`translations.jsx:1652`, gelesen in `screen-wallet.jsx:1067`).
     expect(find.text('Tap a spine to open that volume.'), findsOneWidget);
     expect(find.text('0 VOLS.'), findsOneWidget);

@@ -33,7 +33,7 @@ class LibraryShelfView extends ConsumerWidget {
 
   /// Was das Antippen eines Bandes auslöst.
   ///
-  /// `null`, solange das Stadt-Cover fehlt (Schritt 46). Siehe
+  /// `null`, wenn kein Stadt-Cover angeschlossen ist. Siehe
   /// [LibraryBookSpine.onTap].
   final void Function(LibraryVolume volume)? onOpenVolume;
 

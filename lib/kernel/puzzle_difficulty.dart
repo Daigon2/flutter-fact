@@ -11,13 +11,9 @@
 /// | `puzzles` | Die Auswertung staffelt die Belohnung danach. |
 /// | `challenges` | Die laufende Jagd trägt ihre Stufe (D-18). |
 ///
-/// Vor ADR-008 gab es ihn deshalb zweimal: `FactPuzzleDifficulty` in
-/// `facts/domain` und eine wortgleiche Kopie `PuzzleDifficulty` in
-/// `puzzles/domain`. Die Kopie hat sich selbst als solche gemeldet und die
-/// Bedingung genannt, unter der sie verschwindet. Der dritte Bedarf,
-/// `challenges`, war nicht mehr durch eine Kopie zu decken: `challenges/domain`
-/// hätte eine vierte gebraucht, und eine Aufzählung mit Bedeutung kann
-/// auseinanderlaufen, ohne dass ein Test es merkt.
+/// Ohne den Kern bräuchte jede dieser Domänen eine eigene Kopie, und eine
+/// Aufzählung mit Bedeutung kann auseinanderlaufen, ohne dass ein Test es
+/// merkt.
 ///
 /// ## Warum er die Aufnahmeregeln erfüllt
 ///
@@ -41,13 +37,13 @@
 ///
 /// ## Nicht zu verwechseln mit dem alten `puzzle_fit`
 ///
-/// Früher **war** `facts.puzzle_fit` selbst ein solcher String. Heute ist die
-/// Spalte ein Array von Rätselobjekten, und die Stufe steht in jedem einzelnen
-/// Objekt. Der alte Flutter-Port trug beide Bedeutungen im gleichen Feldnamen
-/// (`08_Flutter/lib/models/fact.dart:39`) und hat sich damit die gesamte
-/// Rätselmechanik weggeschnitten. Deshalb heißt die Liste `Fact.puzzles` und
-/// eine abgeleitete Stufe `Fact.easiestPuzzleDifficulty`. Der Name `puzzleFit`
-/// kommt nicht mehr vor.
+/// `facts.puzzle_fit` ist ein Array von Rätselobjekten, und die Stufe steht in
+/// jedem einzelnen Objekt; in einer älteren Datenform war die Spalte selbst
+/// ein solcher String. Der alte Flutter-Port trug beide Bedeutungen im
+/// gleichen Feldnamen (`08_Flutter/lib/models/fact.dart:39`) und hat sich
+/// damit die gesamte Rätselmechanik weggeschnitten. Deshalb heißt die Liste
+/// `Fact.puzzles` und eine abgeleitete Stufe `Fact.easiestPuzzleDifficulty`.
+/// Der Name `puzzleFit` kommt nicht vor.
 ///
 /// ## Kein Standardwert
 ///

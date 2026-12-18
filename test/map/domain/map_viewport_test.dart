@@ -54,11 +54,10 @@ void main() {
   });
 
   test('ungleiche Größen streuen verschieden', () {
-    // Dieselbe Lücke wie bei `MapPositionRect`, am selben Tag von derselben
-    // Review gefunden: `int get hashCode => 0` lief durch alle Proben dieser
-    // Datei, weil keine von ihnen zwei Streuwerte verglich. Kollisionen sind
-    // nach dem Dart-Vertrag erlaubt, deshalb sichert diese Probe nur zu, was
-    // für **diese** beiden Beispiele gelten muss.
+    // Dieselbe Lücke wie bei `MapPositionRect`: `int get hashCode => 0`
+    // liefe durch jede Probe, die nicht zwei Streuwerte vergleicht.
+    // Kollisionen sind nach dem Dart-Vertrag erlaubt, deshalb sichert diese
+    // Probe nur zu, was für **diese** beiden Beispiele gelten muss.
     final MapViewport one = MapViewport(
       widthInScreenPixels: 411,
       heightInScreenPixels: 914,

@@ -2,14 +2,10 @@
 ///
 /// ## Warum das in `core` liegt und nicht im Feature
 ///
-/// Flutter hat keinen gestrichelten Rahmen. Die erste Stelle, die einen
-/// brauchte, war der Beitritts-Knopf der Gruppen-Jagd
-/// (`challenge_setup_view.dart`, Schritt 34), und dort stand der Maler
-/// privat in der Datei. Am 03.09.2026 kam mit den Leerplätzen des
-/// Bücherregals die zweite Stelle dazu, und ein zweites Mal dasselbe
-/// hinzuschreiben ist genau das Muster, an dem dieses Repository sonst zu
-/// suchen anfängt: gleiche Lücke, zwei Umschreibungen, die auseinanderlaufen
-/// können, ohne dass ein Test es merkt.
+/// Flutter hat keinen gestrichelten Rahmen, und zwei Stellen brauchen einen:
+/// der Beitritts-Knopf der Gruppen-Jagd (`challenge_setup_view.dart`) und die
+/// Leerplätze des Bücherregals. Zweimal dasselbe hinzuschreiben hieße zwei
+/// Umschreibungen, die auseinanderlaufen können, ohne dass ein Test es merkt.
 ///
 /// `core` ist der richtige Ort und kein Verstoß gegen Regel 11: ein
 /// gestrichelter Rahmen ist kein Fakt, kein Sammelzustand und keine Trophäe,

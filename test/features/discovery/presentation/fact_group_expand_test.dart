@@ -116,10 +116,10 @@ void main() {
       // Tippstelle läge (Abstand rund 447 Gerätepixel bei einem Radius von
       // 500). Würde `continue` durch „`null` wird zu (0, 0)" ersetzt, wäre
       // Kandidat '1' also plötzlich mit ausgewählt, weil (0, 0) selbst im
-      // Radius liegt. Bei den ursprünglichen, weit entfernten Testwerten
-      // (Radius 70) lag (0, 0) zufällig ebenfalls außerhalb, und „herausge-
-      // fallen, weil ohne Lage" und „herausgefallen, weil (0, 0) zu weit weg
-      // ist" sahen im Ergebnis gleich aus. Das trennt jetzt beide Fälle.
+      // Radius liegt. Mit weit entfernten Testwerten (etwa Radius 70) läge
+      // (0, 0) ebenfalls außerhalb, und „herausgefallen, weil ohne Lage" und
+      // „herausgefallen, weil (0, 0) zu weit weg ist" sähen im Ergebnis gleich
+      // aus. So trennt der Test beide Fälle.
       final List<MapOverlayPoint> selected = selectGroupMembers(
         candidates: <MapOverlayPoint>[pointAt('1'), pointAt('2')],
         candidateScreenPositions: const <MapScreenPoint?>[

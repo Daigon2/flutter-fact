@@ -217,7 +217,7 @@ void main() {
     var backs = 0;
     await pumpCover(tester, volume: volumeWith(), onBack: () => backs++);
 
-    // `wallet.libraryKicker`, seit P37 „Mein Reisebuch“
+    // `wallet.libraryKicker`, „Mein Reisebuch“
     // (`translations.jsx:217`, gelesen in `screen-wallet.jsx:510`).
     expect(find.text('‹ Mein Reisebuch'), findsOneWidget);
 
@@ -283,10 +283,9 @@ void main() {
 
   testWidgets('die Illustration steht auf 58 Prozent der Höhe', (tester) async {
     // **Gegen die Zahl der Quelle und nicht gegen die eigene Konstante.**
-    // Erst stand hier `844 * LibraryCoverView.illustrationHeightFactor`, und
-    // die Pflichtmutation von 0,58 auf 0,50 hat das **überlebt**: beide Seiten
-    // der Zusicherung lasen dieselbe Konstante. Genau Muster 18 des
-    // Blindheits-Katalogs. Die 489,52 sind `height: '58%'`
+    // Läsen beide Seiten der Zusicherung dieselbe Konstante, überlebte die
+    // Pflichtmutation von 0,58 auf 0,50 (Muster 18 des
+    // Blindheits-Katalogs). Die 489,52 sind `height: '58%'`
     // (`screen-wallet.jsx:481`) mal den 844 Pixeln der Testfläche.
     await pumpCover(tester, volume: volumeWith());
 

@@ -7,11 +7,9 @@
 /// `lib/features/README.md` gibt `services/` als Ort für „Vendor-Adapter ohne
 /// Oberfläche". Ein Präferenzspeicher ist genau das.
 ///
-/// Das Paket war bis zum 31.08.2026 nur eine transitive Abhängigkeit von
-/// `supabase_flutter` (`pubspec.lock`, `shared_preferences 2.5.5`). Es in
-/// `pubspec.yaml` zu heben war nach `CLAUDE.md` zustimmungspflichtig und ist am
-/// 31.08.2026 von Janek freigegeben worden, gemeinsam mit fünf anderen Paketen.
-/// Neuer Code kommt dadurch nicht in den Bau, er war schon drin.
+/// Das Paket ist ohnehin eine transitive Abhängigkeit von `supabase_flutter`;
+/// als direkte Abhängigkeit in `pubspec.yaml` (vom Eigentümer freigegeben)
+/// bringt es keinen neuen Code in den Bau.
 library;
 
 import 'package:fact_app/core/diagnostics/diagnostic_sink.dart';

@@ -11,7 +11,7 @@
 ///
 /// Die Verhaltensquelle zeichnet beide Wege, den Rundgang und „Weg zeigen“,
 /// mit **demselben** Aussehen (`screen-map.jsx:771-774`: „Wege auf der Karte
-/// einheitlich in FACT-Orange“, Janek 23.10.2026). Ein Aussehen, das es nur
+/// einheitlich in FACT-Orange“). Ein Aussehen, das es nur
 /// einmal gibt, gehört nicht in den Vertrag; es liegt beim Host, wie das der
 /// Gruppen (`map_overlay_host.dart`, „Warum das Aussehen der Gruppen hier
 /// liegt“). Der Auslöser, ab dem das nicht mehr trägt, ist dieselbe Sorte:

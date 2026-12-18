@@ -37,11 +37,11 @@ void main() {
   });
 
   group('Textstil', () {
-    // Am 28.08.2026 auf dem Emulator gesehen, nicht im Test: **beide** Texte
-    // dieses Bildschirms trugen eine gelbe Doppellinie. Das ist Flutters
-    // Notsignal für Text ohne `Material`-Vorfahren (`_errorTextStyle` in
-    // `material/app.dart`). Der `home` war ein `ColoredBox`, und ein
-    // `ColoredBox` setzt keinen `DefaultTextStyle`.
+    // Ohne `Material`-Vorfahren tragen **beide** Texte dieses Bildschirms
+    // eine gelbe Doppellinie, auf dem Emulator gesehen, nicht im Test. Das
+    // ist Flutters Notsignal für Text ohne Stil (`_errorTextStyle` in
+    // `material/app.dart`). Ein `ColoredBox` als `home` setzt keinen
+    // `DefaultTextStyle`.
     //
     // Der Test prüft **keine** Ausnahme, weil es keine gibt: `takeException()`
     // bleibt leer, Flutter meldet davon nichts. Er misst die Eigenschaft, also

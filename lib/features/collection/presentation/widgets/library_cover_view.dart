@@ -23,7 +23,7 @@
 ///
 /// * Die **Weiterlesen-Pille** (`:561-573`) hängt an `Storage.getLastRead()`.
 ///   Einen Leseverlauf gibt es nicht, und die Quelle zeigt die Pille nur bei
-///   `{lastFact && …}`. Sie kommt mit dem Lesemodus, Schritt 47.
+///   `{lastFact && …}`. Siehe `collection_page.dart`.
 /// * Der **Intro-Knopf** (`:582-601`) hängt an `CITY_INTROS`, einem eigenen
 ///   Datensatz mit Willkommenstexten je Stadt. Auch er steht nur bei
 ///   `{introKey && …}`, und ohne die Daten gibt es keinen Schlüssel.
@@ -86,7 +86,8 @@ class LibraryCoverView extends ConsumerWidget {
 
   /// In die Kapitelliste (`onShowChapters`, `:475` und `:574`).
   ///
-  /// `null` heißt „Schritt 47 fehlt noch": der Deckel bleibt dann still statt
+  /// `null` heißt „keine Kapitelliste angeschlossen": der Deckel bleibt dann
+  /// still statt
   /// in einen halben Bildschirm zu führen.
   final VoidCallback? onOpenChapters;
 

@@ -1,8 +1,8 @@
 /// Der Fakttext: die Zitat-Hochziffern (`renderCited`,
 /// `02_Frontend/app/screen-fact.jsx:3-37`).
 ///
-/// `isRealProse` (`:44-48`) stand bis Schritt 47 ebenfalls hier und liegt
-/// jetzt in `domain/fact_prose.dart`, weil der Lesemodus des Reiseführers es
+/// `isRealProse` (`:44-48`) liegt in `domain/fact_prose.dart`, weil der
+/// Lesemodus des Reiseführers es
 /// braucht und Regel 8 den Import aus dem `presentation` eines anderen
 /// Features verbietet. Diese Datei gibt es weiter, damit es bei einer
 /// Definition bleibt.

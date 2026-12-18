@@ -6,7 +6,7 @@
 /// ## Coins, keine Punkte (E-44)
 ///
 /// Die PWA rechnet je Station eigene Punkte aus und zieht Hinweise davon ab.
-/// Gebucht hat die nie jemand. Seit P21 steht hier nur, was der Server für
+/// Gebucht hat die nie jemand. Hier steht nur, was der Server für
 /// Rätsel und Fakt an dieser Station wirklich gutgeschrieben hat.
 ///
 /// ## Weiterschalten

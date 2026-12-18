@@ -106,7 +106,7 @@ void main() {
     useReducedMotion(tester);
     await tester.pumpWidget(app(language: language));
     await tester.pumpAndSettle();
-    // Seit P34b eine Textzeile "Schon ein Konto? Anmelden" statt eines Knopfes.
+    // Eine Textzeile "Schon ein Konto? Anmelden" statt eines Knopfes.
     await tapText(
       tester,
       language == AppLanguage.de

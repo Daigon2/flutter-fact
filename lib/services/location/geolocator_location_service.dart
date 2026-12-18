@@ -1,7 +1,7 @@
 /// Die Fassung des Ortungsdienstes, die wirklich mit `geolocator` spricht.
 ///
 /// `package:geolocator` kommt in `lib/` nur unterhalb von
-/// `lib/services/location/` vor, und seit Regel 21 sichert das Prüfskript
+/// `lib/services/location/` vor, und Regel 21 des Prüfskripts sichert
 /// diesen Zustand maschinell ab. Das Verbot trifft die ganze Paketfamilie
 /// (`^package:geolocator`), also auch `geolocator_platform_interface`, wo
 /// `Position` und `LocationAccuracy` liegen; genau das wäre sonst der
@@ -30,18 +30,18 @@ class GeolocatorLocationService
   /// ## Warum die Berechtigungsschritte hereingereicht werden
   ///
   /// **`Geolocator` ist statisch, und damit wären die Zweige dieser Datei
-  /// ohne Gerät unprüfbar.** Nachgemessen am 29.08.2026: die Freigabe ganz zu
-  /// löschen, ließ alle 1177 Tests grün. Auf dem Gerät wäre die Folge kein
+  /// ohne Gerät unprüfbar.** Nachgemessen: ohne diese Naht ließ ein Löschen
+  /// der ganzen Freigabe alle Tests grün. Auf dem Gerät wäre die Folge kein
   /// Fehler, sondern Stille: der Strom liefert ohne Freigabe nur einen
   /// `PermissionDeniedException`, und die Karte stünde für immer auf der
-  /// Rückfallstadt. Seit P36 sind es fünf Schritte: Ortung an, Freigabe
+  /// Rückfallstadt. Es sind fünf Schritte (P36): Ortung an, Freigabe
   /// lesen, fragen und die beiden Einstellungen.
   ///
   /// Dieselbe Naht wie die Uhr `now` im Karten-Host und der `MapCameraDriver`
   /// unter ihm: ein Standard, der in der App gilt, und ein Parameter, den nur
   /// ein Test setzt. `@visibleForTesting` steht am **Parameter** und nicht am
   /// Feld, weil es an einem Feld nur das Lesen bewacht: ein Konstruktoraufruf
-  /// aus `lib/` liefe sonst anstandslos durch, gemessen in Schritt 12.
+  /// aus `lib/` liefe sonst anstandslos durch, gemessen.
   const GeolocatorLocationService({
     @visibleForTesting this._checkPermission = Geolocator.checkPermission,
     @visibleForTesting this._requestPermission = Geolocator.requestPermission,
@@ -108,9 +108,8 @@ class GeolocatorLocationService
 
   /// Öffnet den Ortungsstrom. **Fragt nie nach der Freigabe** (P36).
   ///
-  /// Bis P36 stand hier vor dem Strom ein `_ensurePermission`, und damit kam
-  /// die Systemabfrage, sobald jemand zuhörte, also vor der Erklärkarte der
-  /// Quelle. Gefragt wird jetzt über [requestAccess], und das ruft nur die
+  /// Eine Abfrage hier käme, sobald jemand zuhört, also vor der Erklärkarte
+  /// der Quelle. Gefragt wird deshalb über [requestAccess], und das ruft nur die
   /// Karte nach „Standort erlauben“. Ohne Freigabe liefert `geolocator` hier
   /// einen Fehler auf dem Strom (`PermissionDeniedException`), und der bleibt
   /// ein Fehler, statt still zu schweigen: ein Strom, der einfach nichts

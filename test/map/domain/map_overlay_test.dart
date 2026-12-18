@@ -7,11 +7,9 @@ import 'package:flutter_test/flutter_test.dart';
 /// Die Wertetypen der Überlagerung.
 ///
 /// **Jeder einzelne bekommt seinen eigenen Gleichheitstest, und das ist der
-/// Grund, warum diese Datei so gleichförmig aussieht.** Am 28.08.2026 ist beim
-/// Kartenfundament genau das durchgerutscht: ein Typ hatte `==`, der Nachbar
-/// nicht, und weil niemand ihn verglich, fiel es nicht auf. Ein `==`, das
-/// fehlt, macht keinen Fehler, es macht nur alles ungleich, und das sieht man
-/// erst, wenn ein Vergleich still immer `false` sagt.
+/// Grund, warum diese Datei so gleichförmig aussieht.** Ein `==`, das fehlt,
+/// macht keinen Fehler, es macht nur alles ungleich, und das sieht man erst,
+/// wenn ein Vergleich still immer `false` sagt.
 ///
 /// Geprüft wird jeweils **beides**: gleiche Werte sind gleich, und je ein
 /// abweichendes Feld macht ungleich. Nur die erste Hälfte ginge auch mit einem

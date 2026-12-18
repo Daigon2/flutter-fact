@@ -49,11 +49,11 @@ final Provider<FactRepository> factRepositoryProvider =
 
 /// Alle veröffentlichten Fakten, einmal geladen und von allen Features geteilt.
 ///
-/// ## Warum es diesen Provider ab Schritt 35 gibt
+/// ## Warum es diesen Provider gibt
 ///
-/// Bis dahin gab es genau einen Verbraucher der vollständigen Liste,
-/// `factOverlayProvider` in `discovery`, und der lud sie selbst. Der
-/// Startpunkt-Picker ist der zweite: er zählt die Fakten im Umkreis von 600
+/// Die vollständige Liste hat Verbraucher in mehreren Features, darunter
+/// `factOverlayProvider` in `discovery` und der Startpunkt-Picker: er zählt
+/// die Fakten im Umkreis von 600
 /// Metern (`screen-challenge.jsx:2995-3001`) und übergibt dem Routengenerator
 /// seinen Kandidatenpool. Regel 8 lässt ihn nicht an den Provider von
 /// `discovery`, und ein zweiter eigener Ladevorgang wären zwei vollständige

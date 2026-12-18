@@ -35,14 +35,14 @@ import '../../support/recording_diagnostic_sink.dart';
 /// ## Warum hier Rom steht und nicht München
 ///
 /// **Absichtlich eine andere Stadt und vier andere Zahlen als
-/// `MapPage.placeholderCamera`.** Vorher stand hier dasselbe Literal noch
-/// einmal: zwei Quellen für dieselbe Zahl, und keine davon zugesichert.
-/// Änderte jemand die Startkamera der App auf Zoom 9, blieb dieser Test grün,
-/// weil er seine eigene Kopie mitbrachte.
+/// `MapPage.placeholderCamera`.** Dasselbe Literal hier noch einmal wären
+/// zwei Quellen für dieselbe Zahl, und keine davon zugesichert: änderte
+/// jemand die Startkamera der App auf Zoom 9, bliebe dieser Test grün,
+/// weil er seine eigene Kopie mitbrächte.
 ///
-/// Jetzt tragen die beiden verschiedene Werte, und das misst mehr als vorher:
-/// dass die Fläche die Kamera **von außen** nimmt und keine eigene erfindet,
-/// ist nur an Werten sichtbar, die nirgends sonst im Code stehen.
+/// Mit verschiedenen Werten ist sichtbar, dass die Fläche die Kamera **von
+/// außen** nimmt und keine eigene erfindet; das zeigt sich nur an Werten,
+/// die nirgends sonst im Code stehen.
 /// Mehrstädtigkeit ist eine globale Invariante, München ist Startinhalt.
 /// Festgenagelt wird `MapPage.placeholderCamera` dort, wo sie hingehört, in
 /// `test/features/discovery/presentation/pages/map_page_test.dart`.
@@ -279,8 +279,8 @@ void main() {
     // 12.496399999999994. Der Fehler liegt bei rund 1e-14 Grad, also unter
     // einem Nanometer.
     //
-    // **Und er sammelt sich nicht an, aber nicht aus dem Grund, der hier
-    // vorher stand.** Der Rückweg ist keineswegs abwesend:
+    // **Und er sammelt sich nicht an, obwohl es einen Rückweg gibt.** Der
+    // Rückweg ist keineswegs abwesend:
     // `mapCameraViewOf` liest bei **jeder** Kamerabewegung
     // `position.target.latitude/longitude` aus dem SDK, und daraus entstehen
     // `MapPosition`, die bekannte Kamera, das aufgefüllte Ziel und der Anker
@@ -288,7 +288,7 @@ void main() {
     // Ausnahme. Nichts driftet, weil die Normalisierung nach **einer**
     // Anwendung idempotent ist: gemessen ergeben zwölf Durchläufe von
     // `LatLng(41.9028, v).longitude` genau einen Wert, `f(f(x)) == f(x)`.
-    // Der Unterschied ist nicht akademisch: mit der falschen Begründung im
+    // Der Unterschied ist nicht akademisch: mit einer falschen Begründung im
     // Kopf prüft niemand nach, wenn an `mapCameraViewOf` etwas dazukommt.
     expect(position.target.longitude, closeTo(12.4964, 1e-9));
     expect(position.zoom, 12.5);

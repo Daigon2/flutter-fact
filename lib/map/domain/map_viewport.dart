@@ -16,7 +16,7 @@
 /// verwechselt wird: `MapScreenPoint` (`map_screen_point.dart`) trägt
 /// **Geräte-Pixel**, weil `MapLibreMapController.toScreenLocation`
 /// (`maplibre_gl 0.26.2`, `controller.dart:1779`) genau die liefert, am Gerät
-/// gemessen am 30.08.2026 und in jenem Kommentar dokumentiert. Ein
+/// gemessen und in jenem Kommentar dokumentiert. Ein
 /// [MapViewport] ist etwas anderes: er beschreibt die **Größe der
 /// Kartenfläche im Flutter-Layout**, also in logischen Pixeln, den Pixeln,
 /// mit denen `RenderBox.size`, `LayoutBuilder` und `MediaQuery.size` rechnen.
@@ -35,8 +35,8 @@
 /// wie es der Kopfkommentar von `map_screen_point.dart` für den
 /// Gruppierungsradius bereits festhält.
 ///
-/// **Seit dem 31.08.2026 gibt es eine Rechnung, die beide Einheiten in einer
-/// Formel braucht, und sie steht bewusst nicht hier.** Der Horizont der
+/// **Eine Rechnung braucht beide Einheiten in einer Formel, und sie steht
+/// bewusst nicht hier.** Der Horizont der
 /// geneigten Karte (`map_camera_horizon.dart`, D-17) folgt aus der Höhe der
 /// Kartenfläche und der Neigung, und er muss im Geräteraster herauskommen,
 /// weil die Projektion dort antwortet. Umgerechnet wird deshalb im

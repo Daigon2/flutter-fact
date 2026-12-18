@@ -1042,9 +1042,7 @@ void main() {
           expect(tap.overlayId, 'discovery.facts');
           expect(tap.pointId, '7');
           // **Beides geprüft.** Ein Test, der nur „groupTaps bleibt still"
-          // prüfte, unterscheidet „nichts" nicht von „etwas anderes"; genau
-          // dieser Fall stand hier bis Schritt 20 als „bleibt still" und war
-          // richtig, jetzt wäre er blind.
+          // prüfte, unterschiede „nichts" nicht von „etwas anderes".
           expect(groups, isEmpty);
           expect(diagnostics.events, isEmpty);
         },

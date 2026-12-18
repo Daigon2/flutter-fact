@@ -3,7 +3,7 @@
 ///
 /// ## Drei Städte haben eine eigene, alle anderen eine allgemeine
 ///
-/// Gemessen am 03.09.2026: die Funktion hat genau **drei** Zweige, für
+/// Die Funktion hat genau **drei** Zweige, für
 /// `münchen` (`:249`), `rom` (`:302`) und `regensburg` (`:330`), und danach
 /// einen Rückfall (`:359`). **Passau und Weimar bekommen den Rückfall**,
 /// obwohl sie in `WalletCities` eine eigene Palette haben und im Regal stehen.

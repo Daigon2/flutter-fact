@@ -104,7 +104,7 @@ abstract interface class AuthRepository {
   /// eine zweite Verdrahtung in `bootstrap.dart` und einen zweiten Standard
   /// gebraucht, ohne eine Grenze zu ziehen, die es fachlich gibt.
   ///
-  /// **Notiz für Phase 7:** das *Ändern* eines bestehenden Usernames gehört
+  /// **Abgrenzung:** das *Ändern* eines bestehenden Usernames gehört
   /// **nicht** hierher, sondern zu `features/profile`, das laut
   /// `lib/features/README.md:21` den Anzeigenamen besitzt. Dort hängt mehr
   /// dran: `Api.setUsername` kennt ein `isChange`-Flag, das

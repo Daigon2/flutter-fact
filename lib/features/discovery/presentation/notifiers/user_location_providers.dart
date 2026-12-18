@@ -121,7 +121,7 @@ class UserLocationNotifier extends Notifier<UserLocationState> {
   /// WLAN, GPS. Ohne ihn landet der Sky-Fall auf einer groben Ortung und die
   /// Karte fährt danach weg.
   ///
-  /// **Seit P36 zweistufig** (`d555f66`, `sm:4105-4119`): kam 8 s lang keine
+  /// **Zweistufig** (P36, `d555f66`, `sm:4105-4119`): kam 8 s lang keine
   /// Ortung bis 35 m, gilt eine bis 100 m („Altstadtgassen, Innenräume“).
   /// Die Regel steht in `acceptsFixAccuracy`; Sammeln verlangt weiter 30 m
   /// (E2).

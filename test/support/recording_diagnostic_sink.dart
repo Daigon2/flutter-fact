@@ -1,8 +1,4 @@
 /// Ein Diagnose-Empfänger, der mitschreibt (P20).
-///
-/// Stand vorher als `RecordingSink`, `_RecordingSink` oder
-/// `RecordingDiagnosticSink` in vierzehn Testdateien, in zwei Fassungen, die
-/// sich nur im Getter [RecordingDiagnosticSink.names] unterschieden.
 library;
 
 import 'package:fact_app/core/diagnostics/diagnostic_sink.dart';

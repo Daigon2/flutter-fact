@@ -7,9 +7,9 @@ import 'package:flutter_test/flutter_test.dart';
 /// **Die erwarteten Zahlen kommen aus der Gerätemessung und nicht aus der
 /// Formel.** Das ist hier die tragende Entscheidung: eine Zusicherung gegen
 /// die Konstante, die sie festnageln soll, prüft nichts
-/// (`REBUILD_STATUS.md`, „Wie Tests hier blind werden", Muster 18). Die
-/// Messnacht vom 30.08.2026 hat eine Leiter projiziert, deren Werte gegen
-/// einen Fluchtwert laufen; dieser Fluchtwert **ist** der Horizont, und gegen
+/// (`REBUILD_STATUS.md`, „Wie Tests hier blind werden", Muster 18). Eine
+/// Gerätemessung hat eine Leiter projiziert, deren Werte gegen einen
+/// Fluchtwert laufen; dieser Fluchtwert **ist** der Horizont, und gegen
 /// ihn wird hier gemessen.
 ///
 /// Der Messaufbau, für alle Zahlen unten derselbe: Kartenfläche 1080 × 2400
@@ -192,7 +192,7 @@ void main() {
 
   group('die gemessene Leiter, Zeile für Zeile', () {
     // **Das ist die eigentliche Probe dieser Datei.** Alle Werte sind am
-    // 30.08.2026 am Gerät abgelesen (`REBUILD_STATUS.md`, Messung 3), und
+    // Gerät abgelesen (`REBUILD_STATUS.md`, Messung 3), und
     // keiner davon trägt sein Vorzeichen als Hinweis: die Leiter enthält
     // zwei Werte über 1500, von denen einer vor und einer hinter der Kamera
     // liegt, und fünf negative, von denen vier davor liegen. Wer „negativ

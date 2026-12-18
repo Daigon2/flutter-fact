@@ -190,10 +190,8 @@ Future<void> markTourDevice(
 /// `runApp` startet. `test/app/production_overrides_test.dart` belegt es ohne
 /// jede Flutter-Bindung.
 ///
-/// Bis P19 gab diese Stelle die ganze `ProviderScope` zurück, mit der
-/// Begründung, `Override` sei aus `flutter_riverpod 3.4.2` nicht exportiert.
-/// Das stimmte nur für `flutter_riverpod.dart`: der Typ steht in
-/// `package:flutter_riverpod/misc.dart` (`show`-Liste), gemessen am 18.12.2026.
+/// Der Typ `Override` fehlt in `flutter_riverpod.dart`, steht aber in
+/// `package:flutter_riverpod/misc.dart` (`show`-Liste), siehe P19.
 ///
 /// Eine Ausnahme bleibt: `deviceLanguageProvider` liest beim ersten Zugriff
 /// `WidgetsBinding.instance`. Ein Dienst ohne Bindung darf ihn nicht lesen

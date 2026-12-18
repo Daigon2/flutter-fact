@@ -482,7 +482,15 @@ Jagd-Feinschliff und Creator bei ihren Schritten nach v1.
 - [x] **P58 Schrift auf farbigen Markenflächen** (J47 wie empfohlen). Erledigt
   am 18.12.2026 (`p57-kontrast.md`, Abschnitt 4): Reisebuch und Akte ohne
   Ausnahme geprüft, hell und dunkel; `textAwaitingDecision` entfernt.
-- [ ] **P25 Kommentar-Abbau.** Datierte Geschichte aus dem Code in die Doku.
+- [x] **P25 Kommentar-Abbau.** Erledigt am 18.12.2026 (`p25-kommentare.md`):
+  Datumszeilen in `lib/` und `tool/` von 145 auf 7 Herkunftsangaben, nur
+  Kommentare; vier Inhalte nach E-63, E-112, p16 und p31 umgezogen.
+- [ ] **P59 Kontowechsel ohne Datenreste** (Regel 9, aus P25). `auth_providers.dart`
+  sagt noch, beim Abmelden werde nichts verworfen, weil nichts kontobezogen sei.
+  Heute sind Sammlung, Fortschritt, Medaillen, eigener Ranglistenplatz, gemerkte
+  Fakten, Daily und die Jagd kontobezogen. Jeden dieser Provider mit zwei
+  Kennungen nacheinander und mit Abmelden durchspielen; was Daten des vorigen
+  Kontos zeigt, ist ein Defekt und wird behoben, der Kommentar danach richtig.
 - [ ] **P55 Abgleich mit der Web-App** (Janek, 18.12.2026: ganz zum Schluss).
   Die Funktionsliste der PWA (`06_Planung/specs/` im Monorepo) Punkt für Punkt
   gegen den Neubau halten: gebaut, bewusst weggelassen (E3 und andere

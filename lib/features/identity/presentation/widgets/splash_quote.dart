@@ -3,14 +3,11 @@ import 'package:flutter/widgets.dart';
 
 /// Das Goethe-Zitat des Startbildschirms, `screen-auth.jsx:409-414`.
 ///
-/// ## Seit P34b aus den Sprachdateien
+/// ## Aus den Sprachdateien
 ///
-/// Bis P34b stand das Zitat hier hartcodiert und deutsch, wie in der PWA vom
-/// Juni: „Man sieht nur, was man **weiß.**" mit geradem Schlusszeichen und
-/// `— Goethe`. Englische Nutzer lasen damit einen deutschen Satz. Die Quelle
-/// hat das im Oktober behoben und liest `splash.quote` und
-/// `splash.quoteAuthor` (`translations.jsx:1051-1052`, `:2478-2479`); damit
-/// sind auch das gerade Schlusszeichen und das hervorgehobene Wort weg.
+/// Das Zitat kommt aus `splash.quote` und `splash.quoteAuthor`
+/// (`translations.jsx:1051-1052`, `:2478-2479`), damit englische Nutzer keinen
+/// deutschen Satz lesen.
 ///
 /// Der Aufrufer reicht beide Texte herein, damit dieses Widget keine
 /// Sprachauswahl kennen muss.

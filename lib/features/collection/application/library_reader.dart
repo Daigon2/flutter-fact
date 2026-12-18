@@ -23,8 +23,8 @@
 /// führte zurück auf die Seite davor.
 ///
 /// **Das kann uns nicht passieren, und zwar aus einem anderen Grund als dort.**
-/// Der Neubau kennt keinen Leseverlauf: „gesammelt ist gelesen" (E-80,
-/// entschieden am 03.09.2026), es gibt also nur eine Liste und keine zweite,
+/// Der Neubau kennt keinen Leseverlauf: „gesammelt ist gelesen" (E-80), es
+/// gibt also nur eine Liste und keine zweite,
 /// die eine Sortierung verschieben könnte. Die Sortierung nach Kennung bleibt
 /// trotzdem, weil sie das Verhalten der Quelle ist: die Folge im Buch ist die
 /// der Datenbank und nicht die des Sammelns.

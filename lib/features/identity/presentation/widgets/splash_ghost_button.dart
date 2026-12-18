@@ -7,12 +7,10 @@ import 'package:flutter/widgets.dart';
 /// Der durchscheinende Knopf „Ohne Konto erkunden“ unter dem Hauptknopf,
 /// `screen-auth.jsx:488-498` und `.splash-guest` in `styles.css:203,214`.
 ///
-/// ## Seit P34b nur noch einer
+/// ## Der einzige zweite Knopf
 ///
-/// Bis P34b gab es zwei Fassungen: „Anmelden“ als zweiten Knopf und „Ohne
-/// Konto erkunden“ blasser darunter. Die Quelle hat im Oktober die Reihenfolge
-/// getauscht: „Ohne Konto erkunden“ ist jetzt der sichtbar zweite Weg, mit
-/// kräftigerem Rahmen und einem Hinweis darunter, und die Anmeldung ist eine
+/// „Ohne Konto erkunden“ ist der sichtbar zweite Weg, mit kräftigerem Rahmen
+/// und einem Hinweis darunter. Die Anmeldung ist wie in der Quelle eine
 /// Textzeile ([SplashLoginLink]).
 ///
 /// Kein `:active`-Zustand in der Quelle, anders als `.btn`. Hier sinkt deshalb

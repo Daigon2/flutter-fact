@@ -42,7 +42,7 @@
 /// dritte Schreibweise. **Drei Formen derselben Stadt, nicht zwei.**
 ///
 /// Verglichen wird über [FactCity.slug]. Die kuratierte Datei kennt keine
-/// Kennung, also kann hier auch seit P11 nur der Slug entscheiden: der aus der
+/// Kennung, also kann hier nur der Slug entscheiden: der aus der
 /// Datenbank gegen den, der sich aus dem Namen in der Datei ergibt.
 library;
 

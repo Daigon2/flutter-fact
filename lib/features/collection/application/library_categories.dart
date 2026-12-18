@@ -3,12 +3,12 @@
 /// ## Quelle
 ///
 /// `02_Frontend/app/wallet-colors.jsx:75-100`. Dort sind es sechs Kapitel, und
-/// alles andere fällt auf Geschichte. **Der Eigentümer hat am 03.09.2026
-/// entschieden, dass Kulinarik, Persönlichkeiten, Kultur, Dunkles und Kirche
-/// eigene Kapitel bekommen** (E-78), damit sind es elf.
+/// alles andere fällt auf Geschichte. **Kulinarik, Persönlichkeiten, Kultur,
+/// Dunkles und Kirche bekommen hier eigene Kapitel** (Entscheidung des
+/// Eigentümers, E-78), damit sind es elf.
 ///
-/// Seit P48 entscheidet die feste Kennung aus der Datenbank und nicht mehr der
-/// Anfang des deutschen Namens. Dazu kommt ein zwölftes Kapitel „Weitere“, aber
+/// Es entscheidet die feste Kennung aus der Datenbank, nicht der Anfang des
+/// deutschen Namens (P48). Dazu kommt ein zwölftes Kapitel „Weitere“, aber
 /// nur in einer Stadt, die Fakten einer unbekannten Kategorie hat.
 library;
 
@@ -19,9 +19,7 @@ import 'package:fact_app/features/facts/domain/entities/fact.dart';
 
 /// Die fünf Kapitel, die es in der Quelle nicht gibt.
 ///
-/// **Entscheidung des Eigentümers vom 03.09.2026**, siehe E-78: „ne, das soll
-/// nicht alles unter historisch. die bekommen ihr eigenes akapitel, wäre am
-/// cleansten oder?"
+/// **Entscheidung des Eigentümers**, siehe E-78.
 ///
 /// Die Reihenfolge ist die der Kartentabelle (`screen-map.jsx:195-208`), und
 /// sie stehen **hinten**, nicht zwischen den sechs. Der Grund ist sichtbar:
@@ -41,8 +39,8 @@ const List<String> libraryExtraCategories = <String>[
 ///
 /// **Die sechs sind erzeugt und nicht abgeschrieben:** [walletCategoryOrder]
 /// kommt aus `wallet-colors.jsx` durch `tool/generate_curated_data.dart`.
-/// Stand hier vorher als Liste von Hand und wäre bei einer siebten Kategorie
-/// der Quelle stumm veraltet.
+/// Eine Liste von Hand wäre bei einer siebten Kategorie der Quelle stumm
+/// veraltet.
 ///
 /// **`nat` fehlt in beiden Teilen, und das ist Absicht.** `walletKatToKey` hat
 /// für Natur eine eigene Zeile auf `geo` (`if (k.startsWith('natur')) return

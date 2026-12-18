@@ -14,7 +14,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Der Inhalt des Bereichs „Rangliste“ im Profil, `RnkLeaderboard` in
-/// `screen-profil.jsx:74-226` (P10, Filter seit P24).
+/// `screen-profil.jsx:74-226` (P10, Filter P24).
 ///
 /// Oben Woche oder Gesamt und die Städte, darunter die Liste und, wenn man
 /// nicht darin steht, der eigene Platz in genau dieser Liste. Was abweicht,

@@ -18,7 +18,7 @@ import '../../../support/test_clock.dart';
 ///
 /// ## Warum es diese Datei gibt
 ///
-/// Bis zum 29.08.2026 lief keine einzige Prüfung diesen Weg zu Ende.
+/// Ohne diese Datei läuft keine Prüfung diesen Weg zu Ende.
 /// `map_camera_intents_test.dart` prüft reine Funktionen, also was in einer
 /// Absicht steht. `map_page_test.dart` prüft, welche Absicht bei welcher Geste
 /// entsteht, und benutzt dafür einen Doppelgänger des Hosts. Und

@@ -109,7 +109,7 @@ void main() {
     });
 
     test('ein fehlender Kategoriename bleibt leer, die Kennung gilt', () {
-      // Bis P48 stand hier „Fun-Fact“, die Vorgabe einer Spalte, die es in
+      // Nicht „Fun-Fact“: das war die Vorgabe einer Spalte, die es in
       // `public.facts` nicht mehr gibt.
       final result = mapper.mapRecords(<Object?>[
         factRow(without: <String>{'kategorie'}),

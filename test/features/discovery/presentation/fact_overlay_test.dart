@@ -179,8 +179,8 @@ void main() {
     // Die Quelle zeigt ab Zoom 16 nur die 25 nächsten (`screen-map.jsx:2048`),
     // ihr Kommentar nennt als Grund den Lag-Schutz im Browser: dort ist jeder
     // Ballon ein DOM-Element mit eigenen CSS-Animationen. Nativ ist ein Punkt
-    // eine Zeile in einer Vektorquelle, der Grund fällt weg. Entschieden von
-    // Janek am 29.08.2026.
+    // eine Zeile in einer Vektorquelle, der Grund fällt weg (Entscheidung
+    // des Eigentümers).
     final MapOverlay overlay = factOverlayOf(<Fact>[
       for (int id = 1; id <= 200; id++) factWith(id: id),
     ], diagnostics: const SilentDiagnosticSink());
@@ -269,8 +269,7 @@ void main() {
   });
 
   group('Der Sammelzustand', () {
-    // Seit dem 03.09.2026. Vorher trug jeder Punkt `uncollected`, weil es den
-    // zweiten Bildsatz nicht gab.
+    // Gesammelt und ungesammelt haben je einen eigenen Bildsatz.
 
     test('ein gesammelter Fakt bekommt das goldene Bild', () {
       final MapOverlay overlay = factOverlayOf(

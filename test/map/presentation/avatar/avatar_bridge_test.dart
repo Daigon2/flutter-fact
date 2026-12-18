@@ -74,7 +74,7 @@ void main() {
     });
 
     test('das erste Mal geht alles hinaus, Fassung zuerst', () {
-      // Seit P31 auch Drehung und Aufnäher, beide ausdrücklich: die Seite
+      // Auch Drehung und Aufnäher, beide ausdrücklich: die Seite
       // merkt sich die Werte, und „keine“ ist billiger als eine Annahme.
       expect(
         avatarScriptsToSend(
@@ -572,15 +572,14 @@ void main() {
     /// ## Warum normalisiert und nicht die Byte-Größe der Datei
     ///
     /// **Weil eine Byte-Größe bei einer Textdatei eine Aussage über die
-    /// Zeilenenden ist und nicht über den Inhalt.** Am 04.09.2026 im CI
-    /// gemessen: `tourist-character.js` hat lokal 30.893 Bytes und auf dem
-    /// Linux-Läufer 29.962. Die Differenz ist genau 931, und die Datei hat
-    /// genau 931 Zeilen mit CRLF; Git normalisiert sie beim Einchecken auf LF,
-    /// die Windows-Arbeitskopie holt sie beim Auschecken zurück.
+    /// Zeilenenden ist und nicht über den Inhalt.** Im CI gemessen:
+    /// `tourist-character.js` hat lokal 30.893 Bytes und auf dem Linux-Läufer
+    /// 29.962. Die Differenz ist genau 931, und die Datei hat genau 931 Zeilen
+    /// mit CRLF; Git normalisiert sie beim Einchecken auf LF, die
+    /// Windows-Arbeitskopie holt sie beim Auschecken zurück.
     ///
-    /// Der erste Entwurf dieses Tests war damit grün auf dem einen Rechner und
-    /// rot auf dem anderen. Normalisiert ist die Zahl auf jeder Plattform
-    /// dieselbe.
+    /// Eine Byte-Größe wäre damit grün auf dem einen Rechner und rot auf dem
+    /// anderen. Normalisiert ist die Zahl auf jeder Plattform dieselbe.
     ///
     /// **Kein Hash, und das ist kein Verzicht auf Strenge.** Ein SHA-256 wäre
     /// schärfer und bräuchte `package:crypto`, das hier nur als indirekte
@@ -614,16 +613,14 @@ void main() {
     test(
       'tourist-character.js ist das Modell der Quelle plus P30, P31 und P36',
       () {
-        // Bis P30 war die Datei wörtlich die des eingefrorenen Ports, 29.916
-        // Zeichen (nicht 29.962 Bytes: `readAsStringSync` liest UTF-8 und
-        // `length` zählt **Zeichen**, die Datei trägt Mehrfachbyte-Zeichen).
-        // P30 hat `cheer`, `CHEER_SECONDS` und das Vormerken in `play`
-        // ergänzt, jede Stelle mit „FACT P30“ markiert; 32.500 Zeichen. P31
-        // bringt den Großkopf-Entdecker der PWA (`8631979`), Drehung,
-        // Aufnäher und den Winke-Fix, jede Stelle mit „FACT P31“, und nimmt
-        // die alten, unerreichbaren Bauten heraus; 24.823 Zeichen. P36 hält
-        // die Bildschleife an (`setPaused`), zwei Stellen mit „FACT P36“;
-        // 25.330 Zeichen.
+        // Die Datei des eingefrorenen Ports, ergänzt um markierte Stellen:
+        // „FACT P30“ (`cheer`, `CHEER_SECONDS`, das Vormerken in `play`),
+        // „FACT P31“ (Großkopf-Entdecker der PWA aus `8631979`, Drehung,
+        // Aufnäher, Winke-Fix; die alten, unerreichbaren Bauten sind heraus)
+        // und „FACT P36“ (`setPaused`, die Bildschleife hält an). Gezählt
+        // werden **Zeichen**, nicht Bytes: `readAsStringSync` liest UTF-8, und
+        // die Datei trägt Mehrfachbyte-Zeichen. Jede Änderung zieht die Zahl
+        // bewusst mit.
         expect(normalizedLength('assets/avatar/tourist-character.js'), 25330);
         final String marked = File(
           'assets/avatar/tourist-character.js',
