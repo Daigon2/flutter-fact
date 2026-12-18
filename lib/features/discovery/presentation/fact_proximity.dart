@@ -29,6 +29,7 @@
 /// Repository dazwischen liegt; hier liegt nichts dazwischen.
 library;
 
+import 'package:fact_app/features/discovery/domain/fact_proximity_rules.dart';
 import 'package:fact_app/features/discovery/presentation/fact_balloon_images.dart';
 import 'package:fact_app/features/discovery/presentation/fact_categories.dart';
 import 'package:fact_app/features/discovery/presentation/fact_overlay.dart';
@@ -40,12 +41,8 @@ import 'package:fact_app/services/location/device_position.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// Ab wie vielen Metern ein Fakt zu leben beginnt.
-///
-/// `screen-map.jsx:2207`: `const COIN_RADIUS = 150;`. **Einschließlich der
-/// Kante nicht:** die Quelle prüft `dist < COIN_RADIUS` (`:2249`), genau
-/// 150 Meter sind also außerhalb.
-const double factProximityRadiusInMeters = 150;
+export 'package:fact_app/features/discovery/domain/fact_proximity_rules.dart'
+    show factProximityRadiusInMeters;
 
 /// Der Weg vom Ortungsdienst in die Kartensprache.
 ///
@@ -97,7 +94,7 @@ final class FactProximityPoint {
   /// `screen-map.jsx:2254`: `const t = 1 - dist / COIN_RADIUS;`. Diese eine
   /// Zahl trägt alle vier Wirkungen: Größe, Zeichengröße, Bodenschatten und
   /// Drehtempo.
-  double get emphasis => 1 - distanceInMeters / factProximityRadiusInMeters;
+  double get emphasis => factEmphasisAt(distanceInMeters);
 
   @override
   bool operator ==(Object other) =>
@@ -189,32 +186,27 @@ FactProximity factProximityOf(MapOverlay overlay, MapPosition? user) {
     return FactProximity.empty;
   }
 
-  final List<FactProximityPoint> near = <FactProximityPoint>[];
+  final List<FactProximityPoint> candidates = <FactProximityPoint>[];
   for (final MapOverlayPoint point in overlay.points) {
     if (point.state != factNotCollectedState) {
-      continue;
-    }
-    final double distance = user.distanceInMetersTo(point.position);
-    if (distance >= factProximityRadiusInMeters) {
       continue;
     }
     final FactCategoryStyle? style = factBalloonCategoryOf(point.styleId);
     if (style == null) {
       continue;
     }
-    near.add(
+    candidates.add(
       FactProximityPoint(
         id: point.id,
         position: point.position,
         style: style,
-        distanceInMeters: distance,
+        distanceInMeters: user.distanceInMetersTo(point.position),
       ),
     );
   }
-
-  near.sort(
-    (FactProximityPoint a, FactProximityPoint b) =>
-        a.distanceInMeters.compareTo(b.distanceInMeters),
+  final List<FactProximityPoint> near = factsInProximity(
+    candidates,
+    distanceOf: (FactProximityPoint point) => point.distanceInMeters,
   );
   return FactProximity(points: near);
 }

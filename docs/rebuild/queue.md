@@ -413,8 +413,9 @@ Jagd-Feinschliff und Creator bei ihren Schritten nach v1.
 
 ### Struktur
 
-- [ ] **P17 Nähe-Regeln als Domäne.** `discovery/domain` ohne Widget und Overlay
+- [x] **P17 Nähe-Regeln als Domäne.** `discovery/domain` ohne Widget und Overlay
   (Radien, nächstes Fakt, Tipp-Entscheidung), Vorbereitung Hintergrund-Ortung.
+  Fertig am 18.12.2026: `fact_proximity_rules.dart`, E-154, `docs/rebuild/p17-naehe.md`.
 - [ ] **P18 Import-Zyklus.** Theme und Strings nach `lib/core/`, Navigation über
   Callbacks, Regel „nichts außerhalb von `lib/app` importiert `lib/app`" im
   Architektur-Check.

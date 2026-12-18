@@ -19,6 +19,7 @@
 /// genauso.
 library;
 
+import 'package:fact_app/features/discovery/domain/fact_proximity_rules.dart';
 import 'package:fact_app/map/domain/map_overlay.dart';
 import 'package:fact_app/map/domain/map_position.dart';
 
@@ -32,17 +33,9 @@ MapOverlayPoint? pickNextFact({
   required Iterable<MapOverlayPoint> candidates,
   required bool Function(String factId) isOpen,
 }) {
-  MapOverlayPoint? nearest;
-  double nearestDistance = double.infinity;
-  for (final MapOverlayPoint point in candidates) {
-    if (!isOpen(point.id)) {
-      continue;
-    }
-    final double distance = user.distanceInMetersTo(point.position);
-    if (distance < nearestDistance) {
-      nearest = point;
-      nearestDistance = distance;
-    }
-  }
-  return nearest;
+  return nearestFact(
+    candidates.where((MapOverlayPoint point) => isOpen(point.id)),
+    distanceOf: (MapOverlayPoint point) =>
+        user.distanceInMetersTo(point.position),
+  );
 }
