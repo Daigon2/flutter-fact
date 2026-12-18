@@ -479,9 +479,9 @@ Jagd-Feinschliff und Creator bei ihren Schritten nach v1.
   aus dem Token. Neu: E-150 bis E-152, Fragen J43, D22. Am Gerät nicht angesehen.
 - [x] **P54 Eingänge zur Geschichte des Tages** (J41 wie empfohlen). Ballon,
   Karte unten und Profil-Schalter gebaut (`p22-daily.md`), Sprechblasen in J44.
-- [ ] **P56 Sprechblasen am Daily-Ballon** (J44 wie empfohlen, E-153). Die
-  einmalige Erklärung und das tägliche „Heute: {Stadt}“ wie in der PWA, aber
-  mit Vorlesetext, den die PWA versteckt. Ohne Drehen und Glänzen.
+- [x] **P56 Sprechblasen am Daily-Ballon** (J44 wie empfohlen, E-153). Erledigt
+  am 18.12.2026 (`p22-daily.md`, P54): Erklärung einmal je Gerät, „Heute“ einmal
+  je Server-Tag, vorlesbar, ohne Drehen und Glänzen. Am Gerät nicht angesehen.
 - [ ] **P25 Kommentar-Abbau.** Datierte Geschichte aus dem Code in die Doku.
 - [ ] **P55 Abgleich mit der Web-App** (Janek, 18.12.2026: ganz zum Schluss).
   Die Funktionsliste der PWA (`06_Planung/specs/` im Monorepo) Punkt für Punkt

@@ -9,6 +9,8 @@
 /// [MapDailyInvite], und `lib/app/daily/` füllt es aus den Daily-Providern.
 library;
 
+import 'package:fact_app/features/discovery/domain/map_daily_speech_store.dart';
+
 /// Was die Karte über die Geschichte von heute weiß.
 ///
 /// Gibt es keine Geschichte für heute, lädt der Feed noch oder ist er
@@ -25,6 +27,7 @@ final class MapDailyInvite {
     this.eligible = true,
     this.hiddenToday = false,
     this.duringTour = false,
+    this.day,
   });
 
   /// Der Teaser, nach dem Beantworten der Titel (`daily-story.jsx:400`).
@@ -53,6 +56,10 @@ final class MapDailyInvite {
   /// Ob das Tutorial noch kommt oder läuft (`tourReady && !tourAllDone`).
   final bool duringTour;
 
+  /// Der Daily-Tag des Servers, an dem die Geschichte gilt. Danach richtet
+  /// sich, ob die Blase „Heute“ heute schon kam (P56).
+  final DateTime? day;
+
   @override
   bool operator ==(Object other) =>
       other is MapDailyInvite &&
@@ -63,7 +70,8 @@ final class MapDailyInvite {
       other.allRead == allRead &&
       other.eligible == eligible &&
       other.hiddenToday == hiddenToday &&
-      other.duringTour == duringTour;
+      other.duringTour == duringTour &&
+      other.day == day;
 
   @override
   int get hashCode => Object.hash(
@@ -75,6 +83,7 @@ final class MapDailyInvite {
     eligible,
     hiddenToday,
     duringTour,
+    day,
   );
 }
 
@@ -141,6 +150,68 @@ bool showsDailyBalloon(
     !invite.duringTour &&
     !huntActive &&
     inMoment;
+
+/// Was der Ballon über sich sagt (P56, `daily-story.jsx:350-360`).
+enum MapDailyBubble {
+  /// „Jeden Morgen schwebt hier eine neue Geschichte. Tipp drauf!“, einmal
+  /// je Gerät, 6,5 s.
+  intro(Duration(milliseconds: 6500)),
+
+  /// „Heute: {Stadt}“, einmal je Tag der Geschichte, 3,5 s.
+  today(Duration(milliseconds: 3500));
+
+  const MapDailyBubble(this.shownFor);
+
+  /// So lange steht die Blase.
+  final Duration shownFor;
+}
+
+/// So lange nach dem Erscheinen des Ballons spricht er (`daily-story.jsx:355`).
+const Duration mapDailyBubbleDelay = Duration(milliseconds: 1200);
+
+/// Welche Blase der stehende Ballon zeigt, oder `null`.
+///
+/// Nach dem Beantworten keine. Beim allerersten Mal die Erklärung, danach
+/// einmal am Tag „Heute“. Fragt die Geschichte nach der Stadt, heißt sie
+/// dort „Rätselstadt“; ist kein Name bekannt, schweigt er. Die PWA zeigte
+/// dann die Kennung der Stadt (`dailyCityName`, `daily-story.jsx:111-115`).
+///
+/// Der Tag ist [MapDailyInvite.day], ohne ihn der Tag am Gerät ab vier Uhr
+/// zu [now].
+MapDailyBubble? mapDailyBubbleFor(
+  MapDailyInvite invite, {
+  required MapDailySpeech said,
+  required DateTime now,
+}) {
+  if (invite.answered) {
+    return null;
+  }
+  if (!said.introSeen) {
+    return MapDailyBubble.intro;
+  }
+  if (!invite.hidesCity && invite.cityName == null) {
+    return null;
+  }
+  final DateTime? last = said.saidOn;
+  final DateTime today = mapDailyBubbleDay(invite, now: now);
+  final bool saidToday =
+      last != null &&
+      last.year == today.year &&
+      last.month == today.month &&
+      last.day == today.day;
+  return saidToday ? null : MapDailyBubble.today;
+}
+
+/// Der Tag, unter dem eine Blase gemerkt wird: [MapDailyInvite.day] oder
+/// der Tag am Gerät ab vier Uhr.
+DateTime mapDailyBubbleDay(MapDailyInvite invite, {required DateTime now}) {
+  final DateTime? server = invite.day;
+  if (server != null) {
+    return DateTime.utc(server.year, server.month, server.day);
+  }
+  final DateTime device = _dayOf(now);
+  return DateTime.utc(device.year, device.month, device.day);
+}
 
 /// Ob unten auf der Karte die Geschichte des Tages statt der Fakten-Karte
 /// steht (`screen-map.jsx:5934-5938`).

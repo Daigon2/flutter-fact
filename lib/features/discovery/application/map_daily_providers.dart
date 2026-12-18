@@ -7,6 +7,7 @@ library;
 
 import 'package:fact_app/features/discovery/domain/map_daily.dart';
 import 'package:fact_app/features/discovery/domain/map_daily_activity_store.dart';
+import 'package:fact_app/features/discovery/domain/map_daily_speech_store.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Die Geschichte von heute, wie die Karte sie zeigt, oder `null`.
@@ -19,6 +20,12 @@ final mapDailyInviteProvider = Provider<MapDailyInvite?>((ref) => null);
 /// Gerätespeicher einsetzt.
 final mapDailyActivityStoreProvider = Provider<MapDailyActivityStore>(
   (ref) => InMemoryMapDailyActivityStore(),
+);
+
+/// Was der Ballon schon gesagt hat (P56). Flüchtig, bis `bootstrap()` den
+/// Gerätespeicher einsetzt.
+final mapDailySpeechStoreProvider = Provider<MapDailySpeechStore>(
+  (ref) => InMemoryMapDailySpeechStore(),
 );
 
 /// Die Uhr des Ballons, in Tests fest.

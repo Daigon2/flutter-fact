@@ -80,6 +80,7 @@ MapDailyInvite? mapDailyInviteOf(Ref ref) {
     ),
     hiddenToday: settings.hiddenFor(feed.serverDay),
     duringTour: ref.watch(tourPendingProvider),
+    day: feed.serverDay,
   );
 }
 
