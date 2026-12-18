@@ -11,8 +11,8 @@
 // **Zwei temporäre Verzeichnisse.** `pwa` steht für `02_Frontend/app/` und
 // wird über `--source` eingesetzt. `project` steht für die Projektwurzel: das
 // Werkzeug schreibt die erzeugten Dateien relativ zum Arbeitsverzeichnis
-// (`lib/app/localization/generated/`) und liest die handgepflegte Ergänzung
-// ebenso relativ (`lib/app/localization/app_strings_supplement.dart`,
+// (`lib/core/localization/generated/`) und liest die handgepflegte Ergänzung
+// ebenso relativ (`lib/core/localization/app_strings_supplement.dart`,
 // `_supplementFile` im Werkzeug). Der Prozess läuft deshalb mit
 // `workingDirectory: project.path`, und `setUp` legt dort eine eigene,
 // winzige Ergänzungsdatei an. Das ist sauber, weil `_readSupplementKeys` die
@@ -96,7 +96,7 @@ const Map<AppLanguage, Map<String, String>> supplementTextsByLanguage =
     writeSource('audio-strings.jsx', audioSource);
 
     final supplementFile = File(
-      '${project.path}/lib/app/localization/app_strings_supplement.dart',
+      '${project.path}/lib/core/localization/app_strings_supplement.dart',
     );
     supplementFile.parent.createSync(recursive: true);
     supplementFile.writeAsStringSync(supplementSource);

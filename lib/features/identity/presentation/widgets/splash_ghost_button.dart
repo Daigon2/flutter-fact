@@ -1,6 +1,6 @@
 import 'dart:ui' as ui;
 
-import 'package:fact_app/app/theme/fact_typography.dart';
+import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/features/identity/presentation/widgets/splash_pressable.dart';
 import 'package:flutter/widgets.dart';
 

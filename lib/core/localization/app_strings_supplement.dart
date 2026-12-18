@@ -1,4 +1,4 @@
-import 'package:fact_app/app/localization/app_language.dart';
+import 'package:fact_app/core/localization/app_language.dart';
 
 /// Handgepflegte Oberflächentexte, die die PWA **sichtbar anzeigt, ohne sie
 /// als i18n-Schlüssel zu führen**.
@@ -7,7 +7,7 @@ import 'package:fact_app/app/localization/app_language.dart';
 ///
 /// `CLAUDE.md` verlangt, dass jede Beschriftung über `AppStrings` kommt.
 /// `tool/generate_i18n.dart` erzeugt die Tabellen dafür aus der PWA und
-/// überschreibt `lib/app/localization/generated/` bei jedem Lauf. Ein von Hand
+/// überschreibt `lib/core/localization/generated/` bei jedem Lauf. Ein von Hand
 /// eingetragener Schlüssel wäre dort beim nächsten Lauf weg und würde
 /// `--check` rot machen. Es gibt aber Texte, die die PWA dem Nutzer zeigt und
 /// trotzdem nicht als Schlüssel führt. Für genau die ist diese Datei der
@@ -36,7 +36,7 @@ import 'package:fact_app/app/localization/app_language.dart';
 /// Tabellen, und der Generator setzt das durch.
 ///
 /// Die Sprachen sind die aus [AppLanguage]. Kommt eine dazu, meldet der Test
-/// in `test/app/localization/app_strings_supplement_test.dart` jede Lücke.
+/// in `test/core/localization/app_strings_supplement_test.dart` jede Lücke.
 const Map<AppLanguage, Map<String, String>>
 supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
   AppLanguage.de: <String, String>{

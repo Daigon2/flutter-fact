@@ -1,7 +1,7 @@
-import 'package:fact_app/app/localization/app_language.dart';
-import 'package:fact_app/app/localization/language_preference_store.dart';
-import 'package:fact_app/app/localization/localization_providers.dart';
-import 'package:fact_app/app/theme/fact_theme.dart';
+import 'package:fact_app/core/localization/app_language.dart';
+import 'package:fact_app/core/localization/language_preference_store.dart';
+import 'package:fact_app/core/localization/localization_providers.dart';
+import 'package:fact_app/core/theme/app_theme.dart';
 import 'package:fact_app/features/city/application/city_overview_providers.dart';
 import 'package:fact_app/features/city/application/city_providers.dart';
 import 'package:fact_app/features/city/application/current_city_providers.dart';

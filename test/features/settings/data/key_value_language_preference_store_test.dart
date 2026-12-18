@@ -1,4 +1,4 @@
-import 'package:fact_app/app/localization/app_language.dart';
+import 'package:fact_app/core/localization/app_language.dart';
 import 'package:fact_app/core/preferences/key_value_store.dart';
 import 'package:fact_app/features/settings/data/key_value_language_preference_store.dart';
 import 'package:flutter_test/flutter_test.dart';

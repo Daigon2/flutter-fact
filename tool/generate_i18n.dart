@@ -1,7 +1,7 @@
 // Erzeugt die Dart-Sprach-Maps aus der PWA-Quelle.
 //
 // Die PWA unter `02_Frontend/app/` ist die Verhaltensquelle für alle Texte.
-// Dieses Skript liest sie und schreibt `lib/app/localization/generated/`.
+// Dieses Skript liest sie und schreibt `lib/core/localization/generated/`.
 // Abschreiben ist verboten: kommen in der PWA Schlüssel dazu, läuft das Skript
 // erneut und der Diff zeigt genau, was sich geändert hat.
 //
@@ -14,7 +14,7 @@
 // Repository von der Quelle abweichen.
 //
 // Zusätzlich prüft das Skript in **beiden** Betriebsarten die handgepflegte
-// Ergänzung `lib/app/localization/app_strings_supplement.dart` gegen: jeder
+// Ergänzung `lib/core/localization/app_strings_supplement.dart` gegen: jeder
 // Schlüssel dort muss in der PWA fehlen. Bekommt die Quelle einen davon, endet
 // das Skript mit Exit-Code 1 und nennt ihn. Siehe E-39 in REBUILD_STATUS.md.
 //
@@ -42,13 +42,13 @@ const _defaultSourceDir =
     r'\01_Persönliches\12_Claude\Claude Code\Fact\02_Frontend\app';
 
 /// Zielverzeichnis der erzeugten Dateien, relativ zur Projektwurzel.
-const _outputDir = 'lib/app/localization/generated';
+const _outputDir = 'lib/core/localization/generated';
 
 /// Handgepflegte Ergänzungs-Map, siehe E-39 in REBUILD_STATUS.md.
 ///
 /// Sie liegt bewusst **außerhalb** von [_outputDir]: dieses Skript schreibt
 /// sie nie, es prüft sie nur gegen.
-const _supplementFile = 'lib/app/localization/app_strings_supplement.dart';
+const _supplementFile = 'lib/core/localization/app_strings_supplement.dart';
 
 /// Zwei Schlüssel der PWA tragen eine Liste statt eines Textes. Sie landen in
 /// einer eigenen Map, damit die Text-Map typisiert `Map<String, String>` bleibt.
@@ -851,7 +851,7 @@ String _renderIndexFile(
 
   for (final code in codes) {
     buffer.writeln(
-      "import 'package:fact_app/app/localization/generated/"
+      "import 'package:fact_app/core/localization/generated/"
       "app_strings_$code.g.dart';",
     );
   }

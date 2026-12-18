@@ -27,10 +27,10 @@
 /// und keine laufende Nummer der Liste. Ein Test nagelt es fest.
 library;
 
-import 'package:fact_app/app/localization/app_strings.dart';
-import 'package:fact_app/app/localization/localization_providers.dart';
-import 'package:fact_app/app/theme/fact_colors.dart';
-import 'package:fact_app/app/theme/fact_typography.dart';
+import 'package:fact_app/core/localization/app_strings.dart';
+import 'package:fact_app/core/localization/localization_providers.dart';
+import 'package:fact_app/core/theme/colors.dart';
+import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/features/collection/application/library_categories.dart';
 import 'package:fact_app/features/collection/application/library_shelf.dart';
 import 'package:fact_app/features/collection/presentation/library_chapter_look.dart';

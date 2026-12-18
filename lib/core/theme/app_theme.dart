@@ -1,5 +1,5 @@
-import 'package:fact_app/app/theme/fact_colors.dart';
-import 'package:fact_app/app/theme/fact_typography.dart';
+import 'package:fact_app/core/theme/colors.dart';
+import 'package:fact_app/core/theme/typography.dart';
 import 'package:flutter/material.dart';
 
 /// Setzt die FACT-Tokens in `ThemeData` um.
@@ -201,7 +201,7 @@ abstract final class FactTheme {
   /// `TextStyle.apply(letterSpacingFactor: 0)` ergibt `0.0`, nicht `null`. Also
   /// wird der Stil neu gebaut. Die Geometrie trägt `fontSize`, `height`,
   /// `textBaseline` und `leadingDistribution`, und von denen darf nur `height`
-  /// verlorengehen. `test/app/theme/fact_theme_tracking_test.dart` nagelt das
+  /// verlorengehen. `test/core/theme/app_theme_tracking_test.dart` nagelt das
   /// mit einem Rundlauf gegen `Typography.englishLike2021` fest.
   static Typography _withoutTrackingAndLineHeight(Typography typography) {
     return typography.copyWith(

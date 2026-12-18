@@ -1,6 +1,6 @@
-import 'package:fact_app/app/localization/app_language.dart';
-import 'package:fact_app/app/localization/language_preference_store.dart';
-import 'package:fact_app/app/localization/localization_providers.dart';
+import 'package:fact_app/core/localization/app_language.dart';
+import 'package:fact_app/core/localization/language_preference_store.dart';
+import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 

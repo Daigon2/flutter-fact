@@ -1,11 +1,11 @@
 import 'dart:async';
 
-import 'package:fact_app/app/localization/app_language.dart';
-import 'package:fact_app/app/localization/app_strings.dart';
-import 'package:fact_app/app/localization/language_preference_store.dart';
-import 'package:fact_app/app/localization/localization_providers.dart';
-import 'package:fact_app/app/theme/fact_theme.dart';
 import 'package:fact_app/core/lifecycle/app_foreground.dart';
+import 'package:fact_app/core/localization/app_language.dart';
+import 'package:fact_app/core/localization/app_strings.dart';
+import 'package:fact_app/core/localization/language_preference_store.dart';
+import 'package:fact_app/core/localization/localization_providers.dart';
+import 'package:fact_app/core/theme/app_theme.dart';
 import 'package:fact_app/features/facts/application/collected_facts_providers.dart';
 import 'package:fact_app/features/facts/application/fact_category.dart';
 import 'package:fact_app/features/facts/application/fact_providers.dart';

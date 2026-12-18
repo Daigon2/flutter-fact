@@ -41,7 +41,7 @@ library;
 import 'dart:async';
 import 'dart:math' as math;
 
-import 'package:fact_app/app/theme/fact_typography.dart';
+import 'package:fact_app/core/theme/typography.dart';
 import 'package:flutter/widgets.dart';
 
 /// Die zehn Winkel in Grad, **in dieser Reihenfolge**, `screen-map.jsx:1161`.

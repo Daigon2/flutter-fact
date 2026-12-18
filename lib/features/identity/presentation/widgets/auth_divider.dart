@@ -1,5 +1,5 @@
-import 'package:fact_app/app/theme/fact_colors.dart';
-import 'package:fact_app/app/theme/fact_typography.dart';
+import 'package:fact_app/core/theme/colors.dart';
+import 'package:fact_app/core/theme/typography.dart';
 import 'package:flutter/widgets.dart';
 
 /// Die Trennlinie mit "oder" in der Mitte,

@@ -1,14 +1,14 @@
 import 'dart:async';
 
 import 'package:fact_app/app/app.dart';
-import 'package:fact_app/app/localization/app_language.dart';
-import 'package:fact_app/app/localization/language_preference_store.dart';
-import 'package:fact_app/app/localization/localization_providers.dart';
 import 'package:fact_app/app/onboarding/onboarding_providers.dart';
 import 'package:fact_app/app/onboarding/tour_overlay.dart';
 import 'package:fact_app/app/onboarding/tour_store.dart';
 import 'package:fact_app/app/routing/app_routes.dart';
 import 'package:fact_app/app/shell/floating_tab_bar.dart';
+import 'package:fact_app/core/localization/app_language.dart';
+import 'package:fact_app/core/localization/language_preference_store.dart';
+import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/widgets/primary_button.dart';
 import 'package:fact_app/features/collection/presentation/widgets/library_header_card.dart';
 import 'package:fact_app/features/daily/presentation/daily_map_switch.dart';

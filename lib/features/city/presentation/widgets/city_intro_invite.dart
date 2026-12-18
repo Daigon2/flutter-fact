@@ -1,6 +1,6 @@
-import 'package:fact_app/app/localization/app_strings.dart';
-import 'package:fact_app/app/localization/localization_providers.dart';
-import 'package:fact_app/app/theme/fact_typography.dart';
+import 'package:fact_app/core/localization/app_strings.dart';
+import 'package:fact_app/core/localization/localization_providers.dart';
+import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/features/city/domain/entities/city_intro.dart';
 import 'package:fact_app/features/city/presentation/widgets/city_heading.dart';
 import 'package:fact_app/features/city/presentation/widgets/city_intro_picture.dart';

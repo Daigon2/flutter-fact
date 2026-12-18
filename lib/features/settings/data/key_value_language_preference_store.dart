@@ -1,10 +1,10 @@
-import 'package:fact_app/app/localization/app_language.dart';
-import 'package:fact_app/app/localization/language_preference_store.dart';
+import 'package:fact_app/core/localization/app_language.dart';
+import 'package:fact_app/core/localization/language_preference_store.dart';
 import 'package:fact_app/core/preferences/key_value_store.dart';
 
 /// [LanguagePreferenceStore] auf dem Gerätespeicher.
 ///
-/// Liegt bei `settings` und nicht bei `app/localization`, weil der Vertrag es
+/// Liegt bei `settings` und nicht bei `core/localization`, weil der Vertrag es
 /// so vorgibt: „Hier lebt nur der Vertrag. Wer wirklich schreibt, entscheidet
 /// `features/settings`, denn die Sprach*präferenz* ist eine Einstellung,
 /// während das Nachschlagen anwendungsweit ist."

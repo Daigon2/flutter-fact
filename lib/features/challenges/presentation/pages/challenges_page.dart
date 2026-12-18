@@ -1,8 +1,7 @@
 import 'dart:async';
 
-import 'package:fact_app/app/localization/app_strings.dart';
-import 'package:fact_app/app/localization/localization_providers.dart';
-import 'package:fact_app/app/routing/app_routes.dart';
+import 'package:fact_app/core/localization/app_strings.dart';
+import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/features/challenges/application/active_hunt_providers.dart';
 import 'package:fact_app/features/challenges/application/hunt_city.dart';
 import 'package:fact_app/features/challenges/application/hunt_hotspot.dart';
@@ -77,7 +76,18 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// Koop-Sitzungen gibt (E3, J35), siehe `ChallengeSetupView`.
 class ChallengesPage extends ConsumerStatefulWidget {
   /// Erzeugt die Seite.
-  const ChallengesPage({this.overviewRequests = 0, super.key});
+  const ChallengesPage({
+    required this.onBackToMap,
+    this.overviewRequests = 0,
+    super.key,
+  });
+
+  /// „Zurück zur Karte“ in der pausierten Jagd.
+  ///
+  /// Kommt aus `lib/app/routing/`, weil die Route der Karte der App gehört
+  /// und kein Feature `lib/app/` importiert (P18). Verpflichtend wie
+  /// `DailyPage.onBackToMap`: ein Knopf ohne Ziel wäre ein stiller Defekt.
+  final VoidCallback onBackToMap;
 
   /// Wie oft der Spielen-Tab erneut angetippt wurde, während er aktiv war.
   ///
@@ -276,7 +286,7 @@ class _ChallengesPageState extends ConsumerState<ChallengesPage> {
               ref.watch(citiesProvider).value ?? const <City>[],
               ref.watch(appLanguageProvider).code,
             ),
-            onBackToMap: () => const MapRoute().go(context),
+            onBackToMap: widget.onBackToMap,
             onAbort: _endHunt,
           )
         else ...<Widget>[

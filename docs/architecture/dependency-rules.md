@@ -99,6 +99,12 @@ independent business domain.
     imported below `lib/services/orientation/`.
 25. `flutter_tts` may only be imported below `lib/services/speech/`.
 26. `audioplayers` may only be imported below `lib/services/audio/`.
+27. Nothing below `lib/` outside `lib/app/` may import `lib/app/`. App
+    composition sees everything and nobody sees it. Theme tokens and strings
+    live in `lib/core/`; navigation into another route reaches a feature as a
+    callback from the route in `lib/app/routing/`. The only exception is
+    `lib/main.dart`, the entry point (allow-list in the checker). Tests are
+    not covered. See `docs/rebuild/p18-importe.md`.
 
 Rules 19 to 22 and rules 24 to 26 give a vendor SDK one home directory. They are not a ban, they
 are an assignment: the map SDK belongs to the map host, the geolocation SDK
@@ -189,6 +195,7 @@ presentation -> data, including its own feature's data
 feature A -> feature B presentation
 feature A -> feature B data
 anything outside lib/app -> a feature's presentation or data
+anything in lib/ outside lib/app (except lib/main.dart) -> lib/app
 core -> any feature
 feature -> map/presentation
 feature -> map/data

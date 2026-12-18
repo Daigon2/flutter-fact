@@ -31,7 +31,7 @@
 ///
 /// Der Text dafür steht in der Quelle als hartcodierter Sprach-Ternär und hat
 /// **keinen i18n-Schlüssel**. Er liegt deshalb als `fact.sourceMissing` in
-/// `app/localization/app_strings_supplement.dart` (E-39), mit beiden
+/// `core/localization/app_strings_supplement.dart` (E-39), mit beiden
 /// Wortlauten wörtlich aus `:474`. Erfunden ist daran nichts.
 ///
 /// Die Beschriftung kommt als Parameter herein und wird hier nicht

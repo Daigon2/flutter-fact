@@ -1,4 +1,4 @@
-import 'package:fact_app/app/localization/app_language.dart';
+import 'package:fact_app/core/localization/app_language.dart';
 
 /// Vertrag für die gespeicherte Sprachwahl des Nutzers.
 ///

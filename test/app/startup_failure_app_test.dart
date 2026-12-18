@@ -1,5 +1,5 @@
 import 'package:fact_app/app/startup_failure_app.dart';
-import 'package:fact_app/app/theme/fact_colors.dart';
+import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/services/supabase/supabase_config.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';

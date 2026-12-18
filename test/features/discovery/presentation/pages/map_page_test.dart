@@ -1,15 +1,15 @@
 import 'dart:async';
 import 'dart:typed_data';
 
-import 'package:fact_app/app/localization/app_language.dart';
-import 'package:fact_app/app/localization/language_preference_store.dart';
-import 'package:fact_app/app/localization/localization_providers.dart';
-import 'package:fact_app/app/theme/fact_theme.dart';
 import 'package:fact_app/core/anchors/anchor_id.dart';
 import 'package:fact_app/core/anchors/anchor_scope.dart';
 import 'package:fact_app/core/anchors/anchor_target.dart';
 import 'package:fact_app/core/diagnostics/diagnostic_sink.dart';
 import 'package:fact_app/core/diagnostics/diagnostics_providers.dart';
+import 'package:fact_app/core/localization/app_language.dart';
+import 'package:fact_app/core/localization/language_preference_store.dart';
+import 'package:fact_app/core/localization/localization_providers.dart';
+import 'package:fact_app/core/theme/app_theme.dart';
 import 'package:fact_app/features/city/application/city_providers.dart';
 import 'package:fact_app/features/city/domain/entities/city.dart';
 import 'package:fact_app/features/city/domain/value_objects/city_point.dart';
@@ -2429,10 +2429,11 @@ void main() {
     // **Dass derselbe Fakt nicht zweimal in der Sammlung landet, steht nicht
     // hier**, und das ist eine Grenze dieses Aufbaus und keine Auslassung.
     // Der zweite Sammelvorgang braucht das Ende des ersten, und nach
-    // `factCollectRevealDelay` ruft `_onOpenFact` die Route auf. `pumpPage`
-    // stellt keinen `GoRouter`, also endet der Test in „No GoRouter found in
-    // context". Die Zusicherung liegt deshalb dort, wo sie ohne Navigation
-    // prüfbar ist: `collected_facts_providers_test.dart` („ein zweiter
+    // `factCollectRevealDelay` ruft `_onOpenFact` die Route auf. Bis P18
+    // endete das hier in „No GoRouter found in context"; seitdem kommt die
+    // Route als `MapPage.onOpenFact` aus `lib/app/`, und `pumpPage` reicht
+    // keinen herein. Die Zusicherung liegt weiter dort, wo sie ohne
+    // Navigation prüfbar ist: `collected_facts_providers_test.dart` („ein zweiter
     // Sammelvorgang auf denselben Fakt") und
     // `fact_collect_overlay_test.dart` („eine zweite Ortung sammelt denselben
     // Fakt nicht erneut").

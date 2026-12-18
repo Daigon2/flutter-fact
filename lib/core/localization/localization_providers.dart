@@ -1,6 +1,6 @@
-import 'package:fact_app/app/localization/app_language.dart';
-import 'package:fact_app/app/localization/app_strings.dart';
-import 'package:fact_app/app/localization/language_preference_store.dart';
+import 'package:fact_app/core/localization/app_language.dart';
+import 'package:fact_app/core/localization/app_strings.dart';
+import 'package:fact_app/core/localization/language_preference_store.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Riverpod-Komposition der Lokalisierung. Riverpod ist der einzige

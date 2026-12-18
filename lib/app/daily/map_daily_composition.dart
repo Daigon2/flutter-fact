@@ -8,9 +8,9 @@
 /// wird derselbe `dailyFeedProvider` wie in der Zeile im Reisebuch.
 library;
 
-import 'package:fact_app/app/localization/localization_providers.dart';
 import 'package:fact_app/app/onboarding/onboarding_providers.dart';
 import 'package:fact_app/core/async/detached_work.dart';
+import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/features/city/application/city_providers.dart';
 import 'package:fact_app/features/city/domain/entities/city.dart';
 import 'package:fact_app/features/daily/application/daily_map_providers.dart';

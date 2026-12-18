@@ -1,7 +1,7 @@
-import 'package:fact_app/app/localization/app_language.dart';
-import 'package:fact_app/app/localization/language_preference_store.dart';
-import 'package:fact_app/app/localization/localization_providers.dart';
-import 'package:fact_app/app/theme/fact_theme.dart';
+import 'package:fact_app/core/localization/app_language.dart';
+import 'package:fact_app/core/localization/language_preference_store.dart';
+import 'package:fact_app/core/localization/localization_providers.dart';
+import 'package:fact_app/core/theme/app_theme.dart';
 import 'package:fact_app/core/widgets/dashed_border_painter.dart';
 import 'package:fact_app/features/collection/application/generated/wallet_cities.g.dart';
 import 'package:fact_app/features/collection/application/library_shelf.dart';

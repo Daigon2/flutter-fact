@@ -1,7 +1,7 @@
 import 'dart:ui' as ui;
 
-import 'package:fact_app/app/localization/app_strings.dart';
-import 'package:fact_app/app/theme/fact_typography.dart';
+import 'package:fact_app/core/localization/app_strings.dart';
+import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/features/facts/application/fact_catalog_stats.dart';
 import 'package:flutter/widgets.dart';
 

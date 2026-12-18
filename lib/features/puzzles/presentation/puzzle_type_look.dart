@@ -32,13 +32,13 @@
 /// bekommt nur ein Fragezeichen in die Kopfzeile.
 ///
 /// Alle elf Schlüssel `puzzle.type.*` stehen in den erzeugten Sprachdateien,
-/// `lib/app/localization/generated/app_strings_de.g.dart:637-647` und die
+/// `lib/core/localization/generated/app_strings_de.g.dart:637-647` und die
 /// englische Schwester. Ein Test nagelt das fest, damit ein umbenannter
 /// Schlüssel nicht als nackter Schlüsseltext auf dem Bildschirm landet, wie es
 /// bei `audio.dialog.volumeHint` (E-28) passiert.
 library;
 
-import 'package:fact_app/app/localization/app_strings.dart';
+import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:flutter/foundation.dart';
 
 /// Wie ein Rätseltyp in der Kopfzeile aussieht.

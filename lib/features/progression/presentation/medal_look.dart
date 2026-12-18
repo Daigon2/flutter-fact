@@ -1,4 +1,4 @@
-import 'package:fact_app/app/localization/app_strings.dart';
+import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/features/progression/domain/entities/medal_board.dart';
 import 'package:flutter/painting.dart';
 

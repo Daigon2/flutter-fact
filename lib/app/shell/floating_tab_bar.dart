@@ -1,12 +1,12 @@
 import 'dart:math' show max;
 import 'dart:ui' show ImageFilter;
 
-import 'package:fact_app/app/localization/localization_providers.dart';
 import 'package:fact_app/app/shell/shell_tab.dart';
 import 'package:fact_app/app/shell/shell_tab_icon.dart';
-import 'package:fact_app/app/theme/fact_colors.dart';
-import 'package:fact_app/app/theme/fact_typography.dart';
 import 'package:fact_app/core/anchors/anchor_target.dart';
+import 'package:fact_app/core/localization/localization_providers.dart';
+import 'package:fact_app/core/theme/colors.dart';
+import 'package:fact_app/core/theme/typography.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -19,7 +19,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// `context.factColors`. Was sie inline als `rgba(...)` setzt, steht weiter
 /// unten als private Konstante: `FactColors` nimmt bewusst nur die Tokens aus
 /// `styles.css` auf (siehe Abschnitt "Keine Schatten-Tokens" in
-/// `fact_colors.dart`).
+/// `core/theme/colors.dart`).
 ///
 /// ## Die Linse braucht hier keinen Merkzettel
 ///
