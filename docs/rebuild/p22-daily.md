@@ -104,15 +104,41 @@ Stand 18.12.2026, J41 Möglichkeit 1. Quelle: `daily-story.jsx:86-93`,
 | Ballon dreht sich und glänzt (`dailySpin`, `dailyShine`) | schwebt, pulst, ploppt | Aufwand; J44 |
 | Ballon alle 3 s nachgefasst, Zeitstempel bei jedem Nachfassen | ereignisgesteuert, Zeitstempel beim Weggehen | kein Takt im Hintergrund |
 
-**Nicht gebaut:** die Sprechblasen „Jeden Morgen schwebt hier …“ (einmal)
-und „Heute: {Stadt}“ (einmal am Tag), Testschalter `?daily=1`, Gruppen- und
-Teammodus (gibt es in v1 nicht). Siehe J44.
+**Nicht gebaut:** Testschalter `?daily=1`, Gruppen- und Teammodus (gibt es in
+v1 nicht), Drehen und Glänzen des Ballons (J44, Möglichkeit 1).
+
+### P56 Sprechblasen am Ballon
+
+Stand 18.12.2026, J44 Möglichkeit 1. Quelle: `daily-story.jsx:19-20`,
+`:289-301`, `:350-360`, `index.html:124-128`, Texte `daily.balloon.intro`,
+`daily.balloon.today` und `daily.mystery` (alle schon in der PWA, kein neuer
+Text).
+
+- **Was er sagt** (`mapDailyBubbleFor`): 1,2 s nachdem der Ballon steht, beim
+  allerersten Mal „Jeden Morgen schwebt hier eine neue Geschichte. Tipp
+  drauf!“ für 6,5 s, danach einmal am Tag „Heute: {Stadt}“ für 3,5 s. Nach
+  dem Beantworten schweigt er. Fragt die Geschichte nach der Stadt, steht
+  dort „Rätselstadt“, nie der Name.
+- **Gemerkt** je Gerät wie in der PWA: `fact_daily_intro_seen` und
+  `fact_daily_bubble_day` (`KeyValueMapDailySpeechStore` in `discovery`). Die
+  Erklärung zählt zugleich als Blase des Tages.
+- **Die Blase gehört zum Ballon:** steht er nicht, gibt es keine; geht er,
+  geht sie mit. Bei reduzierter Bewegung erscheint sie ohne Einblenden.
+- **Verdrahtung:** `MapDailyInvite.day` trägt den Server-Tag des Feeds, sonst
+  nichts Neues über die Grenze zu `daily`.
+
+| PWA | Hier | Grund |
+|---|---|---|
+| Blase mit `aria-hidden` | eigener Knoten, beim Erscheinen vorgelesen | E-153 |
+| verschwindet nach 3,5 oder 6,5 s | mit Screenreader bleibt sie, solange der Ballon steht | WCAG 2.2.1 |
+| „gesehen“ gemerkt, sobald die Blase geplant ist | erst, wenn sie erscheint | wer in den 1,2 s losging, sah die Erklärung nie |
+| Tag nach der Uhr des Geräts ab 4 Uhr | Server-Tag der Geschichte, ohne ihn der Tag am Gerät | zwischen Mitternacht und 4 Uhr kam sonst die neue Geschichte ohne Blase |
+| Stadt ohne Namen: „Heute: “ mit der Kennung der Stadt (`dailyCityName`, `:111-115`) | keine Blase | eine Kennung ist kein Name |
 
 ## Offen
 
 - D20: Feed-Regel, Raten als Gast und der Tag der Übergabe.
 - J41: vier neue Texte (`daily.loadFailed`, `daily.sendFailed`,
   `daily.gone`, `daily.none` in der Ergänzungsdatei).
-- J44: Sprechblasen und Drehen des Ballons.
 - Inhalte: die Datenbank hat noch keine Daily-Geschichte, der Seed auch nicht.
 - Migration live erst mit D2.

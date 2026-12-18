@@ -30,6 +30,7 @@ import 'package:fact_app/features/discovery/application/map_daily_providers.dart
 import 'package:fact_app/features/discovery/application/map_orientation_providers.dart';
 import 'package:fact_app/features/discovery/data/key_value_location_prime_store.dart';
 import 'package:fact_app/features/discovery/data/key_value_map_daily_activity_store.dart';
+import 'package:fact_app/features/discovery/data/key_value_map_daily_speech_store.dart';
 import 'package:fact_app/features/discovery/data/key_value_map_orientation_store.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/user_location_providers.dart';
 import 'package:fact_app/features/facts/application/collected_facts_providers.dart';
@@ -474,6 +475,9 @@ ProviderScope productionProviderScope({
       ),
       mapDailyActivityStoreProvider.overrideWithValue(
         KeyValueMapDailyActivityStore(preferences),
+      ),
+      mapDailySpeechStoreProvider.overrideWithValue(
+        KeyValueMapDailySpeechStore(preferences),
       ),
       mapDailyInviteProvider.overrideWith(mapDailyInviteOf),
     ],

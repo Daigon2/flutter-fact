@@ -90,8 +90,8 @@ Pakete P06 bis P11.
   öffentliche Städteliste (P12), Englisch als Grundsprache (P16, fertig), Daily
   (P22, fertig, nur lokal: `get_daily_feed`, `reveal_daily_guess`,
   `submit_daily_action`, `get_daily_story`; Zeile im Reisebuch und `/daily`;
-  P54: Ballon und Karte auf der Karte, Schalter im Profil, Sprechblasen offen
-  in J44). Sie stehen nur in
+  P54: Ballon und Karte auf der Karte, Schalter im Profil; P56: seine
+  Sprechblasen, vorlesbar). Sie stehen nur in
   `docs/rebuild/queue.md`.
 - **Die Titel** sind die aus `REBUILD_STATUS.md`, wo nötig ins Deutsche
   übertragen. Der Wortlaut des Plans steht in `08_Flutter/REBUILD_PLAN.md` im

@@ -16,7 +16,7 @@ steht in den Dokumenten der Tabelle.
 
 ## Stand
 
-**Zuletzt aktualisiert:** 18.12.2026, nach P22 bis P24 und P54.
+**Zuletzt aktualisiert:** 18.12.2026, nach P22 bis P24, P54 und P56.
 
 - **35 von 50 Schritten** stehen auf `[x]`: 1 bis 22, 25 bis 27, 31, 33 bis 37,
   39 und 45 bis 47. Davon sind **20, 22 und 31 nur lokal fertig.**
@@ -38,8 +38,8 @@ steht in den Dokumenten der Tabelle.
 ## Als Nächstes
 
 Die Reihenfolge steht in `docs/rebuild/queue.md` und wird nur dort gepflegt.
-Das oberste offene Paket ist dran. Stand 18.12.2026 nach P54: als Nächstes P56
-(Sprechblasen am Ballon), dann P17 bis P20; P55 (Abgleich mit der Web-App) ganz zum Schluss. Die Teststadt ist gebaut und
+Das oberste offene Paket ist dran. Stand 18.12.2026 nach P54: als Nächstes P17
+(Nähe-Regeln als Domäne), dann P18 bis P20; P55 (Abgleich mit der Web-App) ganz zum Schluss. Die Teststadt ist gebaut und
 wartet auf D2, D12 und Janeks Ja. P14b (Webseite zum Löschen) gehört nicht in
 dieses Repo. Janek hat J1 bis J29 nach Empfehlung entschieden, offen sind J20
 (Bilder der Stadt-Intros), J30, J31, J33, J37 bis J39, Texte zu J41 und J42; was noch zu bauen ist, steht in P41 und P44.
@@ -98,6 +98,12 @@ Die letzten fünf Einträge, neueste zuerst. Wer einen neuen einträgt, streicht
 den ältesten; die vollständigen Einträge bis zum 04.09.2026 stehen im Archiv
 `docs/protocol/2026-08-bis-12.md`, neuere werden dort angehängt.
 
+### 18.12.2026, Sprechblasen am Daily-Ballon (P56)
+
+Erklärung beim ersten Mal, danach einmal am Tag „Heute: {Stadt}“, vorlesbar
+(E-153). **Überraschend:** die PWA zeigt ohne bekannten Stadtnamen die Kennung
+der Stadt in der Blase; hier kommt dann keine.
+
 ### 18.12.2026, Ballon und Karte zur Geschichte des Tages (P54)
 
 Goldener Ballon neben der Figur, Karte unten auf der Karte und Schalter im
@@ -127,9 +133,3 @@ raten mit und geben beim Anmelden ab (`docs/rebuild/p22-daily.md`). Nur mit
 Tests geprüft. **Überraschend:** die PWA hat alle Lösungen im Bündel und
 schreibt „richtig“ ungeprüft in die Datenbank (E-144). Seed und Teststadt
 enthalten keine einzige Daily-Geschichte, deshalb kein Emulatorlauf.
-
-### 16.12.2026, Datenbanktests für Geld, Daily und fremde Daten (P04b)
-
-pgTAP wächst von 388 auf 513 Zusicherungen. **Überraschend:** kein Defekt, der
-Stand war in jeder Mischung gleich der Summe der Journale. Einzige
-Beobachtung ist E-143, klein. Die Schleife hielt danach an der Wochengrenze.

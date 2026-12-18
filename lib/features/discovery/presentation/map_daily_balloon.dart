@@ -17,6 +17,16 @@
 /// Drehen der Karte und bei kleinen Schritten stehen und springt erst nach
 /// 250 m an die neue Stelle (E118). Ohne Ortung steht er in der Kartenmitte.
 ///
+/// ## Was er sagt (P56)
+///
+/// 1,2 s nach dem Erscheinen eine Sprechblase: beim allerersten Mal die
+/// Erklärung (6,5 s), danach einmal am Tag „Heute: {Stadt}“ (3,5 s), nie
+/// nach dem Beantworten. Welche, entscheidet `mapDailyBubbleFor`. Anders als
+/// in der PWA (E-153) liest ein Screenreader die Blase vor, und mit
+/// Screenreader bleibt sie stehen, solange der Ballon steht. Gemerkt wird
+/// erst, wenn die Blase wirklich erscheint; die PWA merkte schon beim
+/// Planen, und wer in den 1,2 s losging, sah die Erklärung nie.
+///
 /// ## Was hier nicht neu baut
 ///
 /// Der Kartenbildschirm beobachtet nichts von der Geschichte. Ballon,
@@ -34,6 +44,7 @@ import 'package:fact_app/features/challenges/application/active_hunt_providers.d
 import 'package:fact_app/features/discovery/application/map_daily_providers.dart';
 import 'package:fact_app/features/discovery/domain/map_daily.dart';
 import 'package:fact_app/features/discovery/domain/map_daily_activity_store.dart';
+import 'package:fact_app/features/discovery/domain/map_daily_speech_store.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/user_location_providers.dart';
 import 'package:fact_app/map/application/map_host_providers.dart';
 import 'package:fact_app/map/domain/map_camera.dart';
@@ -86,6 +97,12 @@ class _MapDailyBalloonState extends ConsumerState<MapDailyBalloon>
   StreamSubscription<MapCameraView>? _cameraSubscription;
   late final MapDailyActivityStore _activity;
   late final DateTime Function() _clock;
+  late final MapDailySpeechStore _speech;
+
+  /// Die Blase, die gerade steht, und ihre beiden Zeitgeber.
+  MapDailyBubble? _bubble;
+  Timer? _bubbleDelay;
+  Timer? _bubbleHide;
 
   bool _inMoment = false;
   MapPosition? _momentFrom;
@@ -108,6 +125,7 @@ class _MapDailyBalloonState extends ConsumerState<MapDailyBalloon>
     // nicht mehr erlaubt.
     _activity = ref.read(mapDailyActivityStoreProvider);
     _clock = ref.read(mapDailyClockProvider);
+    _speech = ref.read(mapDailySpeechStoreProvider);
     _checkReturn();
     final MapHost host = ref.read(mapHostProvider);
     _cameraSubscription = host.cameraChanges.listen(_onCamera);
@@ -151,6 +169,8 @@ class _MapDailyBalloonState extends ConsumerState<MapDailyBalloon>
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _markActive();
+    _bubbleDelay?.cancel();
+    _bubbleHide?.cancel();
     unawaited(_cameraSubscription?.cancel());
     _float.dispose();
     _pop.dispose();
@@ -295,6 +315,70 @@ class _MapDailyBalloonState extends ConsumerState<MapDailyBalloon>
         ..value = 1;
     }
     _wasShown = shown;
+    _syncSpeech(invite, shown: shown);
+  }
+
+  /// Plant die Blase, sobald der Ballon steht, und räumt sie weg, wenn er
+  /// geht.
+  void _syncSpeech(MapDailyInvite? invite, {required bool shown}) {
+    if (!shown || invite == null) {
+      _bubbleDelay?.cancel();
+      _bubbleDelay = null;
+      _bubbleHide?.cancel();
+      _bubbleHide = null;
+      if (_bubble != null) {
+        setState(() => _bubble = null);
+      }
+      return;
+    }
+    if (_bubble != null || _bubbleDelay != null) {
+      return;
+    }
+    if (mapDailyBubbleFor(invite, said: _speech.read(), now: _clock()) !=
+        null) {
+      _bubbleDelay = Timer(mapDailyBubbleDelay, _speak);
+    }
+  }
+
+  void _speak() {
+    _bubbleDelay = null;
+    if (!mounted) {
+      return;
+    }
+    final MapDailyInvite? invite = ref.read(mapDailyInviteProvider);
+    if (invite == null || !_isShown(invite)) {
+      return;
+    }
+    final DateTime now = _clock();
+    final MapDailyBubble? bubble = mapDailyBubbleFor(
+      invite,
+      said: _speech.read(),
+      now: now,
+    );
+    if (bubble == null) {
+      return;
+    }
+    // Die Erklärung zählt zugleich als Blase des Tages, wie in der PWA.
+    reportDetached(
+      _speech.write(
+        MapDailySpeech(
+          introSeen: true,
+          saidOn: mapDailyBubbleDay(invite, now: now),
+        ),
+      ),
+      origin: 'discovery.daily_balloon.speech',
+    );
+    setState(() => _bubble = bubble);
+    // Mit Screenreader bleibt sie: wer sich vorlesen lässt, braucht dafür
+    // mehr als 3,5 s (WCAG 2.2.1).
+    if (!MediaQuery.accessibleNavigationOf(context)) {
+      _bubbleHide = Timer(bubble.shownFor, () {
+        _bubbleHide = null;
+        if (mounted) {
+          setState(() => _bubble = null);
+        }
+      });
+    }
   }
 
   bool _isShown(MapDailyInvite? invite) =>
@@ -331,35 +415,176 @@ class _MapDailyBalloonState extends ConsumerState<MapDailyBalloon>
         : strings
               .text(invite.answered ? 'daily.balloon.more' : 'daily.today')
               .toUpperCase();
+    final String? said = _bubbleText(strings, invite);
     return Positioned(
       // Unten mittig auf dem Punkt, `anchor: 'bottom'`.
       left: at.xInScreenPixels / ratio - MapDailyBalloon.width / 2,
       top: at.yInScreenPixels / ratio - MapDailyBalloon.height,
       width: MapDailyBalloon.width,
       height: MapDailyBalloon.height,
-      child: Semantics(
-        button: true,
-        label: label,
-        excludeSemantics: true,
-        child: GestureDetector(
-          key: MapDailyBalloon.balloonKey,
-          behavior: HitTestBehavior.opaque,
-          onTap: widget.onOpen,
-          child: RepaintBoundary(
-            child: AnimatedBuilder(
-              animation: Listenable.merge(<Listenable>[_float, _pop]),
-              builder: (BuildContext context, Widget? child) => _BalloonFigure(
-                float: _float.value,
-                pop: _pop.value,
-                done: invite.allRead,
-                tag: tag,
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: <Widget>[
+          Positioned.fill(
+            child: Semantics(
+              button: true,
+              label: label,
+              excludeSemantics: true,
+              child: GestureDetector(
+                key: MapDailyBalloon.balloonKey,
+                behavior: HitTestBehavior.opaque,
+                onTap: widget.onOpen,
+                child: RepaintBoundary(
+                  child: AnimatedBuilder(
+                    animation: Listenable.merge(<Listenable>[_float, _pop]),
+                    builder: (BuildContext context, Widget? child) =>
+                        _BalloonFigure(
+                          float: _float.value,
+                          pop: _pop.value,
+                          done: invite.allRead,
+                          tag: tag,
+                        ),
+                  ),
+                ),
               ),
             ),
           ),
-        ),
+          if (said != null)
+            // `.db-bubble`: 80 px über dem Fuß, mittig, höchstens 190 breit.
+            Positioned(
+              left: (MapDailyBalloon.width - _SpeechBubble.maxWidth) / 2,
+              width: _SpeechBubble.maxWidth,
+              bottom: 80,
+              child: _SpeechBubble(
+                text: said,
+                still: MediaQuery.disableAnimationsOf(context),
+              ),
+            ),
+        ],
       ),
     );
   }
+
+  /// Der Text der stehenden Blase. Nach dem Beantworten schweigt er, auch
+  /// wenn die Blase noch steht.
+  String? _bubbleText(AppStrings strings, MapDailyInvite invite) {
+    if (invite.answered) {
+      return null;
+    }
+    switch (_bubble) {
+      case null:
+        return null;
+      case MapDailyBubble.intro:
+        return strings.text('daily.balloon.intro');
+      case MapDailyBubble.today:
+        final String? city = invite.hidesCity
+            ? strings.text('daily.mystery')
+            : invite.cityName;
+        return city == null
+            ? null
+            : strings.text(
+                'daily.balloon.today',
+                params: <String, String>{'city': city},
+              );
+    }
+  }
+}
+
+/// Die Sprechblase über dem Ballon (`.db-bubble`, `index.html:124-128`).
+///
+/// Ein eigener Knoten für den Screenreader, der beim Erscheinen vorgelesen
+/// wird (E-153). Blendet in 0,25 s ein, bei reduzierter Bewegung sofort.
+class _SpeechBubble extends StatelessWidget {
+  const _SpeechBubble({required this.text, required this.still});
+
+  final String text;
+  final bool still;
+
+  /// `max-width: 190px`.
+  static const double maxWidth = 190;
+
+  static const Color _bg = Color(0xFF1A1208);
+  static const Color _ink = Color(0xFFFDF5E8);
+
+  @override
+  Widget build(BuildContext context) {
+    final Widget body = Semantics(
+      container: true,
+      liveRegion: true,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 8),
+            decoration: const BoxDecoration(
+              color: _bg,
+              borderRadius: BorderRadius.all(Radius.circular(12)),
+              boxShadow: <BoxShadow>[
+                BoxShadow(
+                  color: Color(0x4D000000),
+                  offset: Offset(0, 6),
+                  blurRadius: 18,
+                ),
+              ],
+            ),
+            child: Text(
+              text,
+              textAlign: TextAlign.center,
+              style: FactTypography.bodyText.copyWith(
+                fontSize: 13,
+                fontWeight: FontWeight.w700,
+                height: 1.3,
+                color: _ink,
+              ),
+            ),
+          ),
+          const CustomPaint(size: Size(12, 6), painter: _TailPainter(_bg)),
+        ],
+      ),
+    );
+    return Align(
+      alignment: Alignment.bottomCenter,
+      child: still
+          ? body
+          : TweenAnimationBuilder<double>(
+              tween: Tween<double>(begin: 0, end: 1),
+              duration: const Duration(milliseconds: 250),
+              builder: (BuildContext context, double shown, Widget? child) =>
+                  Opacity(
+                    opacity: shown,
+                    // Vorgelesen ab dem ersten Bild, nicht erst nach dem
+                    // Einblenden.
+                    alwaysIncludeSemantics: true,
+                    child: Transform.translate(
+                      offset: Offset(0, 6 * (1 - shown)),
+                      child: child,
+                    ),
+                  ),
+              child: body,
+            ),
+    );
+  }
+}
+
+/// Die Spitze unter der Blase, nach unten zum Ballon.
+class _TailPainter extends CustomPainter {
+  const _TailPainter(this.color);
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.drawPath(
+      Path()
+        ..lineTo(size.width, 0)
+        ..lineTo(size.width / 2, size.height)
+        ..close(),
+      Paint()..color = color,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_TailPainter oldDelegate) => oldDelegate.color != color;
 }
 
 /// Das Bild des Ballons zu einem Zeitpunkt der Bewegung.

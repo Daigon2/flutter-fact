@@ -9,6 +9,7 @@ import 'package:fact_app/features/challenges/application/active_hunt_providers.d
 import 'package:fact_app/features/discovery/application/map_daily_providers.dart';
 import 'package:fact_app/features/discovery/domain/map_daily.dart';
 import 'package:fact_app/features/discovery/domain/map_daily_activity_store.dart';
+import 'package:fact_app/features/discovery/domain/map_daily_speech_store.dart';
 import 'package:fact_app/features/discovery/presentation/map_daily_balloon.dart';
 import 'package:fact_app/map/application/map_host_providers.dart';
 import 'package:fact_app/map/domain/map_camera.dart';
@@ -36,12 +37,14 @@ void main() {
   late _FakeLocation location;
   late DateTime now;
   late int opened;
+  late InMemoryMapDailySpeechStore speech;
 
   setUp(() {
     host = _FakeHost();
     location = _FakeLocation();
     now = DateTime(2026, 12, 18, 12);
     opened = 0;
+    speech = InMemoryMapDailySpeechStore();
   });
 
   tearDown(() async {
@@ -55,6 +58,7 @@ void main() {
     bool hunt = false,
     DateTime? lastActive,
     bool reducedMotion = false,
+    bool screenReader = false,
   }) async {
     await tester.pumpWidget(
       ProviderScope(
@@ -70,13 +74,15 @@ void main() {
             InMemoryMapDailyActivityStore(lastActive),
           ),
           mapDailyClockProvider.overrideWithValue(() => now),
+          mapDailySpeechStoreProvider.overrideWithValue(speech),
         ],
         child: MaterialApp(
           home: Builder(
             builder: (BuildContext context) => MediaQuery(
-              data: MediaQuery.of(
-                context,
-              ).copyWith(disableAnimations: reducedMotion),
+              data: MediaQuery.of(context).copyWith(
+                disableAnimations: reducedMotion,
+                accessibleNavigation: screenReader,
+              ),
               child: Stack(
                 fit: StackFit.expand,
                 children: <Widget>[MapDailyBalloon(onOpen: () => opened++)],
@@ -245,6 +251,161 @@ void main() {
     await tester.pumpAndSettle();
     expect(balloon, findsOneWidget);
     expect(tester.hasRunningAnimations, isFalse);
+  });
+
+  group('Sprechblasen (P56)', () {
+    final String intro = de.text('daily.balloon.intro');
+    final DateTime day = DateTime.utc(2026, 12, 18);
+    final MapDailyInvite munich = MapDailyInvite(
+      headline: 'T',
+      cityName: 'München',
+      day: day,
+    );
+    const Duration delay = Duration(milliseconds: 1200);
+
+    testWidgets('beim ersten Mal die Erklärung, 6,5 s lang und vorlesbar', (
+      tester,
+    ) async {
+      final SemanticsHandle handle = tester.ensureSemantics();
+      await pump(tester);
+      await locate(tester);
+      expect(find.text(intro), findsNothing);
+
+      await tester.pump(delay);
+      expect(find.text(intro), findsOneWidget);
+      // E-153: die PWA versteckt die Blase vor dem Screenreader.
+      expect(find.bySemanticsLabel(intro), findsOneWidget);
+      expect(speech.read().introSeen, isTrue);
+
+      await tester.pump(const Duration(milliseconds: 6499));
+      expect(find.text(intro), findsOneWidget);
+      await tester.pump(const Duration(milliseconds: 1));
+      expect(find.text(intro), findsNothing);
+      handle.dispose();
+    });
+
+    testWidgets('danach einmal am Tag „Heute: München“, 3,5 s lang', (
+      tester,
+    ) async {
+      speech = InMemoryMapDailySpeechStore(
+        MapDailySpeech(introSeen: true, saidOn: DateTime.utc(2026, 12, 17)),
+      );
+      await pump(tester, invite: munich);
+      await locate(tester);
+      await tester.pump(delay);
+      expect(find.text('Heute: München'), findsOneWidget);
+      expect(find.text(intro), findsNothing);
+      expect(speech.read().saidOn, day);
+
+      await tester.pump(const Duration(milliseconds: 3500));
+      expect(find.text('Heute: München'), findsNothing);
+    });
+
+    testWidgets('am selben Tag kein zweites Mal', (tester) async {
+      speech = InMemoryMapDailySpeechStore(
+        MapDailySpeech(introSeen: true, saidOn: day),
+      );
+      await pump(tester, invite: munich);
+      await locate(tester);
+      await tester.pump(const Duration(seconds: 10));
+      expect(balloon, findsOneWidget);
+      expect(find.textContaining('München'), findsNothing);
+    });
+
+    testWidgets('fragt die Geschichte nach der Stadt, bleibt sie geheim', (
+      tester,
+    ) async {
+      speech = InMemoryMapDailySpeechStore(
+        const MapDailySpeech(introSeen: true),
+      );
+      await pump(
+        tester,
+        invite: MapDailyInvite(headline: 'T', hidesCity: true, day: day),
+      );
+      await locate(tester);
+      await tester.pump(delay);
+      expect(
+        find.text(
+          de.text(
+            'daily.balloon.today',
+            params: <String, String>{'city': de.text('daily.mystery')},
+          ),
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('beantwortet: keine Blase', (tester) async {
+      await pump(
+        tester,
+        invite: MapDailyInvite(headline: 'T', answered: true, day: day),
+      );
+      await locate(tester);
+      await tester.pump(const Duration(seconds: 10));
+      expect(balloon, findsOneWidget);
+      expect(find.text(intro), findsNothing);
+      expect(speech.read().introSeen, isFalse);
+    });
+
+    testWidgets('ohne Ballon keine Blase, und nichts ist verbraucht', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        invite: const MapDailyInvite(headline: 'T', eligible: false),
+      );
+      await locate(tester);
+      await tester.pump(const Duration(seconds: 10));
+      expect(find.text(intro), findsNothing);
+      expect(speech.read(), const MapDailySpeech());
+    });
+
+    testWidgets('wer vor der Blase losläuft, hört sie beim nächsten Mal', (
+      tester,
+    ) async {
+      await pump(tester);
+      await locate(tester);
+      await tester.pump(const Duration(milliseconds: 1000));
+      await locate(tester, metersNorth: 160);
+      expect(balloon, findsNothing);
+      await tester.pump(const Duration(seconds: 10));
+      expect(find.text(intro), findsNothing);
+      expect(speech.read().introSeen, isFalse);
+    });
+
+    testWidgets('geht der Ballon, geht die Blase mit', (tester) async {
+      await pump(tester);
+      await locate(tester);
+      await tester.pump(delay);
+      expect(find.text(intro), findsOneWidget);
+      await locate(tester, metersNorth: 160);
+      expect(find.text(intro), findsNothing);
+
+      // Kommt er nach einer Pause wieder, ist die alte Blase nicht mehr da.
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+      now = now.add(const Duration(hours: 3, minutes: 1));
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pump();
+      await tester.pump();
+      expect(balloon, findsOneWidget);
+      expect(find.text(intro), findsNothing);
+    });
+
+    testWidgets('bei reduzierter Bewegung ohne Übergang', (tester) async {
+      await pump(tester, reducedMotion: true);
+      await locate(tester);
+      await tester.pump(delay);
+      expect(find.text(intro), findsOneWidget);
+      expect(tester.hasRunningAnimations, isFalse);
+    });
+
+    testWidgets('mit Screenreader bleibt die Erklärung stehen', (tester) async {
+      await pump(tester, screenReader: true);
+      await locate(tester);
+      await tester.pump(delay);
+      await tester.pump(const Duration(seconds: 30));
+      expect(find.text(intro), findsOneWidget);
+    });
   });
 }
 
