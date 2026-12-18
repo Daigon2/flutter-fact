@@ -56,7 +56,7 @@ Pakete P06 bis P11.
 | 21 | Fakt-Akte | fertig | `public.facts` | `facts` |
 | 22 | Sammel-Enthüllung | **lokal fertig, Server fehlt** | `collect_fact`, `record_offline_collection`; Belohnung aus der Server-Antwort (P08) | heute `facts`, Ziel `collection` |
 | 23 | Akte-Interaktion | gesperrt `[!]`; Zitat-Tipp und Merken fertig (P09c), Kommentare **nach v1** | `set_saved`, `public.saved_facts` (P09); Kommentare: keine (nach v1) | `facts` |
-| 24 | Damals/Heute | offen | keine im Schema; Daten kuratiert aus `damals-heute.jsx` | `facts` |
+| 24 | Damals/Heute | offen; Empfehlung nach v1 (J50), Bilder hängen an D4 | keine im Schema; Daten kuratiert aus `damals-heute.jsx` | `facts` |
 | 25 | Audio-Dienst | fertig | keine | `lib/services/speech` |
 | 26 | Karten-Audio-Kopplung | fertig | keine | `discovery`, `lib/services/audio` |
 | 27 | Rätsel-Sheet mit vollem Mapping | fertig | `get_fact_puzzles` (P13), seit P21 angebunden | `puzzles` |
@@ -82,7 +82,7 @@ Pakete P06 bis P11.
 | 47 | Kapitel und Lesemodus | fertig; „Frag Claude" (E-83) **nach v1** | `public.collected_facts`, `public.facts` (noch nicht angeschlossen) | `collection` |
 | 48 | Rangliste | fertig (P10, P24); Migration noch nicht live (D2), am Gerät nicht angesehen | `get_ranking`, `get_my_ranking` je Stadt und Woche (`20261218110000_ranking_city_week`), `get_player_card` | `progression` |
 | 49 | Medaillen (statt Trophäen) | fertig (P23); Migration noch nicht live (D2), Vitrine fehlt | `get_my_medals`, Vergabe per Trigger (`20261218100000_medal_tiers`), Vitrine über `set_showcase_medal`, `get_player_card` | `progression` |
-| 50 | Creator und Paritäts-Sweep | gesperrt `[!]` | `save_submission`, `transition_submission`, `list_my_submissions`, `get_my_submission`; fehlt: Storage für Fotos | `creator` (Vorschlag) |
+| 50 | Creator und Paritäts-Sweep | gesperrt `[!]`; Paritäts-Sweep erledigt (P55), Creator ohne Foto ist P66, Foto D23 | `save_submission`, `transition_submission`, `list_my_submissions`, `get_my_submission`; fehlt: Storage für Fotos | `creator` (Vorschlag) |
 
 ## Was nicht in dieser Tabelle steht
 
@@ -106,7 +106,9 @@ Pakete P06 bis P11.
   Kommentare sagen das Warum, Geschichte steht in der Doku,
   `p25-kommentare.md`), Kontowechsel ohne Datenreste (P59, fertig: 22
   kontobezogene Zustände inventarisiert und mit A auf Gast und A auf B
-  geprüft, drei Lecks behoben, E-159, `p59-kontowechsel.md`).
+  geprüft, drei Lecks behoben, E-159, `p59-kontowechsel.md`), Abgleich mit
+  der Web-App (P55, fertig: 139 PWA-Funktionen geprüft, 35 fehlen, daraus
+  P60 bis P66 sowie J49 bis J51 und D23, `p55-abgleich.md`).
   Sie stehen nur in
   `docs/rebuild/queue.md`.
 - **Die Titel** sind die aus `REBUILD_STATUS.md`, wo nötig ins Deutsche
