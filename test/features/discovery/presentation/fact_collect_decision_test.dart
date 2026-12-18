@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:fact_app/features/collection/domain/entities/collect_attempt.dart';
+import 'package:fact_app/features/discovery/application/fact_collect_limits.dart';
 import 'package:fact_app/features/discovery/presentation/fact_collect_decision.dart';
 import 'package:fact_app/features/discovery/presentation/fact_proximity.dart';
 import 'package:fact_app/map/domain/map_position.dart';
@@ -143,6 +144,42 @@ void main() {
           fact: northOf(120),
         ).gpsTooInaccurate,
         isFalse,
+      );
+    });
+
+    test('E-154: negative Genauigkeit sammelt nicht, wie im Precheck', () {
+      // iOS meldet eine ungültige Ortung mit negativer Genauigkeit. Bis P17
+      // hätte der Tipp sie als „genauer als 30 m“ gesammelt und den Münzflug
+      // gezeigt, den `CollectAttempt.precheck` danach abgelehnt hätte.
+      final DateTime now = DateTime.utc(2026, 12, 18, 12);
+      final CollectAttempt attempt = CollectAttempt(
+        factId: 1,
+        latitude: user.latitude,
+        longitude: user.longitude,
+        accuracyMeters: -1,
+        measuredAtUtc: now,
+        operationId: '00000000-0000-4000-8000-000000000000',
+      );
+      expect(attempt.precheck(nowUtc: now), isNotNull);
+
+      final FactTapDecision decision = decideFactTap(
+        user: user,
+        accuracyInMeters: -1,
+        fact: northOf(10),
+      );
+
+      expect(decision.collects, isFalse);
+      expect(decision.gpsTooInaccurate, isTrue);
+    });
+
+    test('die Grenzen der Domäne sind die Zahlen des Servers', () {
+      expect(
+        factCollectLimits.radiusInMeters,
+        CollectAttempt.collectRadiusMeters,
+      );
+      expect(
+        factCollectLimits.maxAccuracyInMeters,
+        CollectAttempt.maxAccuracyMeters,
       );
     });
   });

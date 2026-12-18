@@ -74,168 +74,55 @@
 ///    wirklich gutgeschrieben wird, entscheidet der Server
 ///    (`docs/engineering/security.md`), und das ist der Teil, der
 ///    `collection` gehört und den es noch nicht gibt.
-/// 2. **Der Radius wäre von dort nicht erreichbar.** Er steht in
-///    `fact_proximity.dart` unter `discovery/presentation/`, und Regel 8 der
-///    `dependency-rules.md` verbietet jedem anderen Feature genau dieses
-///    Verzeichnis. Eine Kopie der Zahl in `collection` wäre die vierte
-///    Wahrheit, die E-67 gerade beseitigt hat.
+/// 2. **Der Nähe-Radius gehört `discovery`.** Er steht seit P17 in
+///    `domain/fact_proximity_rules.dart`. Eine Kopie der Zahl in
+///    `collection` wäre die vierte Wahrheit, die E-67 gerade beseitigt hat.
 ///
 /// Sobald `features/collection` mit einem Server-Vertrag entsteht, ist der
 /// richtige Schnitt: die **Buchung** dorthin, diese Regel bleibt hier, und der
 /// Radius zieht in einen gemeinsamen Vertrag um. Der Auslöser ist der erste
 /// Verbraucher außerhalb von `discovery`.
+///
+/// ## Seit P17 nur noch der Übersetzer
+///
+/// Die Regel selbst steht in `domain/fact_proximity_rules.dart`
+/// ([decideFactTapAt]) und rechnet mit Metern, die Sammelgrenzen kommen aus
+/// `application/fact_collect_limits.dart`. Diese Datei rechnet aus zwei
+/// Koordinaten die Entfernung und reicht weiter; die Typen der Entscheidung
+/// gibt sie weiter heraus, damit die Aufrufer nichts umstellen müssen.
 library;
 
-import 'package:fact_app/features/collection/domain/entities/collect_attempt.dart';
-import 'package:fact_app/features/discovery/domain/fact_arrival.dart';
+import 'package:fact_app/features/discovery/application/fact_collect_limits.dart';
+import 'package:fact_app/features/discovery/domain/fact_proximity_rules.dart';
 import 'package:fact_app/map/domain/map_position.dart';
 
-/// Was ein Tipp auf einen Fakt auslöst.
-enum FactTapAction {
-  /// Der Nutzer steht nah genug: sammeln, mit Münzflug und Fakt-Blatt.
-  collect,
+export 'package:fact_app/features/discovery/domain/fact_proximity_rules.dart'
+    show FactTapAction, FactTapDecision;
 
-  /// Zu weit weg oder ohne Ortung: nur die Mini-Vorschau, **nie** das Blatt.
-  teaser,
-}
-
-/// Das Ergebnis der Regel: was passiert, und wie weit es war.
-final class FactTapDecision {
-  /// Erzeugt eine Entscheidung.
-  const FactTapDecision({
-    required this.action,
-    required this.distanceInMeters,
-    this.gpsTooInaccurate = false,
-    this.tooFast = false,
-  });
-
-  /// Sammeln oder Vorschau.
-  final FactTapAction action;
-
-  /// Die Entfernung zum Fakt in Metern, oder `null` **ohne Ortung**.
-  ///
-  /// `null` ist nicht dasselbe wie „sehr weit": die Vorschau zeigt dafür eine
-  /// eigene Zeile („Standort unbekannt") und keine Zahl, genau wie
-  /// `screen-map.jsx:3856-3858`.
-  final double? distanceInMeters;
-
-  /// Nah genug, aber die Ortung ist ungenauer als
-  /// [CollectAttempt.maxAccuracyMeters]. Die Vorschau sagt das, statt einen
-  /// Münzflug zu zeigen, auf den der Server keine Gutschrift folgen ließe.
-  final bool gpsTooInaccurate;
-
-  /// Nah genug und genau genug, aber schneller als Schritttempo (P36).
-  ///
-  /// `triggerCollect` sperrt das Sammeln per Tipp über 2 m/s
-  /// (`screen-map.jsx:4882-4886`, `map.tooFast`). Die Quelle sagt es als
-  /// Toast unter der Münzpille, hier sagt es die Karte zum Ballon, wie
-  /// [gpsTooInaccurate].
-  final bool tooFast;
-
-  /// Nah genug, aber gesperrt: die Karte zeigt „Einsammeln“ mit Grund.
-  bool get isLocked => gpsTooInaccurate || tooFast;
-
-  /// Wie viele Meter bis zur Sammelzone fehlen, `0` innerhalb, `null` ohne
-  /// Ortung. E2: die Vorschau nennt diese Zahl statt nur die Entfernung.
-  double? get metersToCollect {
-    final double? distance = distanceInMeters;
-    if (distance == null) {
-      return null;
-    }
-    final double rest = distance - CollectAttempt.collectRadiusMeters;
-    return rest > 0 ? rest : 0;
-  }
-
-  /// Kurzform für den Verbraucher, der nur die Verzweigung braucht.
-  bool get collects => action == FactTapAction.collect;
-
-  @override
-  String toString() =>
-      // Ohne die Entfernung, siehe `FactProximityPoint.toString`: zusammen
-      // mit der öffentlich bekannten Fakt-Koordinate legt sie den
-      // Aufenthaltsort des Nutzers fest, und das verbietet
-      // `docs/engineering/security.md` §6.
-      'FactTapDecision(${action.name}, '
-      '${distanceInMeters == null ? 'ohne Ortung' : 'mit Ortung'})';
-}
-
-/// Ob bei [distanceInMeters] gesammelt wird.
+/// Ob bei [distanceInMeters] gesammelt wird: `<` den Radius des Servers
+/// (E2, 50 m), nach E-67 ausschließend.
 ///
-/// ## Warum das eine eigene Funktion ist und keine Zeile in [decideFactTap]
-///
-/// **Weil der Fall „genau 150,0 Meter" über Koordinaten nicht erreichbar
-/// ist, und das ist gemessen.** Eine Bisektion über die Breitendifferenz
-/// zwischen zwei Punkten auf demselben Längengrad kommt bei
-/// `MapPosition.distanceInMetersTo` auf 149,99999999998155 und springt von
-/// dort über 150 hinweg; `2 * R * asin(sqrt(a))` hat an dieser Stelle keine
-/// feinere Auflösung. `fact_proximity_test.dart` hält dieselbe Beobachtung
-/// fest und **zieht daraus den Schluss, den Rand nicht zu prüfen** („die
-/// Grenze selbst steht als `>=` im Code und ist bei der Konstanten
-/// begründet").
-///
-/// Damit wäre `<` von `<=` durch keinen Test unterscheidbar, und E-67 ist
-/// genau die Entscheidung zwischen diesen beiden Zeichen. Eine Zusicherung,
-/// die die eigene Entscheidung nicht sehen kann, ist keine. Als eigene
-/// Funktion mit einer Zahl statt zwei Koordinaten ist der Rand prüfbar, und
-/// er ist es exakt.
-///
-/// **Seit E2 (15.12.2026) ist der Radius der des Servers**, 50 m aus
-/// `collect_fact`, und nicht mehr die 150 m der Ballons. Die bleiben der
-/// Hinweis „in der Nähe". Das `<` aus E-67 gilt weiter.
+/// Eine Zahl statt zwei Koordinaten, weil der Fall „genau 50,0 Meter“ über
+/// `MapPosition.distanceInMetersTo` nicht erreichbar ist (gemessen: eine
+/// Bisektion springt bei 149,99999999998155 über 150 hinweg). Nur so ist der
+/// Rand prüfbar.
 bool factTapCollectsAt(double distanceInMeters) =>
-    distanceInMeters < CollectAttempt.collectRadiusMeters;
+    factCollectLimits.collectsAt(distanceInMeters);
 
-/// Die Regel selbst, `screen-map.jsx:2129-2145`.
+/// Die Tipp-Regel für zwei Koordinaten, `screen-map.jsx:2129-2145`.
 ///
 /// [user] ist `null`, solange keine Ortung vorliegt, und **dann wird nie
 /// gesammelt**. Siehe den Kopf dieser Datei; das ist der Kern der Regel und
-/// kein Randfall.
-///
-/// [accuracyInMeters] ist die Genauigkeit derselben Ortung. Innerhalb der
-/// Sammelzone entscheidet sie zwischen Sammeln und dem Hinweis „GPS zu
-/// ungenau" (E2); außerhalb spielt sie keine Rolle.
-///
-/// [speedInMetersPerSecond] ist die Geschwindigkeit des Geräts, `null` heißt
-/// unbekannt und damit erlaubt (P29, `isWalkingSpeed`). Erst nach der
-/// Genauigkeit geprüft (P36).
+/// kein Randfall. [accuracyInMeters] und [speedInMetersPerSecond] stammen aus
+/// derselben Ortung; was sie bewirken, steht an [decideFactTapAt].
 FactTapDecision decideFactTap({
   required MapPosition? user,
   required double? accuracyInMeters,
   required MapPosition fact,
   double? speedInMetersPerSecond,
-}) {
-  if (user == null) {
-    return const FactTapDecision(
-      action: FactTapAction.teaser,
-      distanceInMeters: null,
-    );
-  }
-  final double distance = user.distanceInMetersTo(fact);
-  if (!factTapCollectsAt(distance)) {
-    return FactTapDecision(
-      action: FactTapAction.teaser,
-      distanceInMeters: distance,
-    );
-  }
-  final double? accuracy = accuracyInMeters;
-  if (accuracy == null ||
-      !accuracy.isFinite ||
-      accuracy > CollectAttempt.maxAccuracyMeters) {
-    return FactTapDecision(
-      action: FactTapAction.teaser,
-      distanceInMeters: distance,
-      gpsTooInaccurate: true,
-    );
-  }
-  if (!isWalkingSpeed(speedInMetersPerSecond)) {
-    return FactTapDecision(
-      action: FactTapAction.teaser,
-      distanceInMeters: distance,
-      tooFast: true,
-    );
-  }
-  return FactTapDecision(
-    action: FactTapAction.collect,
-    distanceInMeters: distance,
-  );
-}
+}) => decideFactTapAt(
+  distanceInMeters: user?.distanceInMetersTo(fact),
+  accuracyInMeters: accuracyInMeters,
+  speedInMetersPerSecond: speedInMetersPerSecond,
+  limits: factCollectLimits,
+);

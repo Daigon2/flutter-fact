@@ -38,7 +38,7 @@ library;
 
 import 'dart:math' as math;
 
-import 'package:fact_app/features/discovery/presentation/fact_proximity.dart';
+import 'package:fact_app/features/discovery/domain/fact_proximity_rules.dart';
 import 'package:fact_app/map/domain/map_overlay.dart';
 import 'package:fact_app/map/domain/map_position.dart';
 
@@ -70,7 +70,7 @@ const Duration factBeaconSpeechDelay = Duration(milliseconds: 300);
 /// Meter sind über zwei Koordinaten nicht erreichbar, ein Test am Rand wäre
 /// über Koordinaten also blind gegenüber `<` und `<=`.
 bool factBeaconFiresAt(double distanceInMeters) =>
-    distanceInMeters < factProximityRadiusInMeters;
+    factIsNearAt(distanceInMeters);
 
 /// Ob [distanceInMeters] den Merkzustand zurücksetzt.
 ///

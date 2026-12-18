@@ -71,7 +71,7 @@ import 'package:fact_app/app/localization/app_strings.dart';
 import 'package:fact_app/app/localization/localization_providers.dart';
 import 'package:fact_app/core/async/detached_work.dart';
 import 'package:fact_app/features/challenges/application/active_hunt_providers.dart';
-import 'package:fact_app/features/collection/domain/entities/collect_attempt.dart';
+import 'package:fact_app/features/discovery/application/fact_collect_limits.dart';
 import 'package:fact_app/features/discovery/application/map_daily_providers.dart';
 import 'package:fact_app/features/discovery/application/next_fact.dart';
 import 'package:fact_app/features/discovery/domain/fact_arrival.dart';
@@ -666,8 +666,9 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
     // E2: dieselbe Genauigkeitsgrenze wie beim Tipp und wie in
     // `collect_fact`. Ein Fix zwischen 30 und 35 m kommt durch die Schranke
     // des Ortungsdienstes, würde vom Server aber abgelehnt.
-    final bool accurateEnough =
-        fix.accuracyInMeters <= CollectAttempt.maxAccuracyMeters;
+    final bool accurateEnough = factCollectLimits.isAccurateEnough(
+      fix.accuracyInMeters,
+    );
     // `read` und nicht `watch`: dieser Aufruf ist ein Ereignis am
     // Ortungsstrom und keine Abhängigkeit eines Bildes.
     final FactArrivalHold? hold = factArrivalHoldOf(
