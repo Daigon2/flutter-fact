@@ -68,20 +68,16 @@ import 'package:fact_app/services/supabase/supabase_config.dart';
 import 'package:fact_app/services/supabase/supabase_providers.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 
-/// Baut die Scope des Betriebs mit einem flüchtigen Gerätespeicher.
+/// Die Overrides des Betriebs mit einem flüchtigen Gerätespeicher.
 ///
-/// [productionProviderScope] verlangt den Speicher seit dem 31.08.2026, und
-/// zwar ohne Standardwert: ein Standard dort wäre genau der stille Ausfall, den
+/// [productionOverrides] verlangt den Speicher seit dem 31.08.2026, und zwar
+/// ohne Standardwert: ein Standard dort wäre genau der stille Ausfall, den
 /// diese Datei überall sonst nachweist. Der Preis ist dieser Helfer.
-ProviderScope _scope({
-  KeyValueStore? preferences,
-  Widget child = const SizedBox.shrink(),
-}) => productionProviderScope(
-  preferences: preferences ?? InMemoryKeyValueStore(),
-  child: child,
-);
+List<Override> _overrides({KeyValueStore? preferences}) =>
+    productionOverrides(preferences: preferences ?? InMemoryKeyValueStore());
 
 /// Die Overrides des Betriebs.
 ///
@@ -133,16 +129,16 @@ void main() {
   // ersten Lesen und damit lange danach.
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  group('productionProviderScope', () {
+  group('productionOverrides', () {
     test('bindet authRepositoryProvider an die Supabase-Umsetzung', () {
       // Nachgewiesen über die Wirkung statt über die Identität des
       // `Override`-Objekts: mit dem Override braucht das Repository die
       // Supabase-Konfiguration, ohne ihn nicht. Genau daran ist zu erkennen,
       // dass nicht mehr der untätige Standard antwortet.
-      final scope = _scope();
+      final overrides = _overrides();
       final container = ProviderContainer(
         overrides: [
-          ...scope.overrides,
+          ...overrides,
           // Erzwingt die fehlende Konfiguration, damit der Test nicht davon
           // abhängt, ob jemand `--dart-define` gesetzt hat.
           supabaseConfigProvider.overrideWithValue(
@@ -153,9 +149,9 @@ void main() {
       addTearDown(container.dispose);
 
       // Geprüft wird der Text und nicht der Typ: Riverpod 3 verpackt einen
-      // Fehler aus einem Provider in `ProviderException`, und dieser Typ ist
-      // aus `flutter_riverpod 3.4.2` nicht exportiert. Die Meldung von
-      // `SupabaseConfigurationError` steht darin.
+      // Fehler aus einem Provider in `ProviderException` (nur über
+      // `flutter_riverpod/misc.dart` erreichbar, P19). Die Meldung von
+      // `SupabaseConfigurationError` steht darin, und um die geht es.
       expect(
         () => container.read(authRepositoryProvider),
         throwsA(
@@ -174,10 +170,10 @@ void main() {
     test('bindet collectionRepositoryProvider an die Supabase-Umsetzung', () {
       // P08c. Ohne den Override antwortet jedes Sammeln mit
       // CollectUnavailable, und die Münzen blieben still aus.
-      final scope = _scope();
+      final overrides = _overrides();
       final container = ProviderContainer(
         overrides: [
-          ...scope.overrides,
+          ...overrides,
           supabaseConfigProvider.overrideWithValue(
             const SupabaseConfig(url: '', publishableKey: ''),
           ),
@@ -199,11 +195,11 @@ void main() {
 
     test('verbindet collectionSignedInProvider mit der Sitzung', () {
       // Die Sitzung wird fest gesetzt, nicht das Repository: das ersetzt
-      // `_scope()` schon, ein zweiter Override wäre ein Fehler.
-      final scope = _scope();
+      // `_overrides()` schon, ein zweiter Override wäre ein Fehler.
+      final overrides = _overrides();
       final container = ProviderContainer(
         overrides: [
-          ...scope.overrides,
+          ...overrides,
           authSessionProvider.overrideWith(_SignedInSession.new),
         ],
       );
@@ -213,10 +209,10 @@ void main() {
     });
 
     test('bindet progressRepositoryProvider an die Supabase-Umsetzung', () {
-      final scope = _scope();
+      final overrides = _overrides();
       final container = ProviderContainer(
         overrides: [
-          ...scope.overrides,
+          ...overrides,
           supabaseConfigProvider.overrideWithValue(
             const SupabaseConfig(url: '', publishableKey: ''),
           ),
@@ -237,10 +233,10 @@ void main() {
     });
 
     test('bindet puzzleRepositoryProvider an die Supabase-Umsetzung', () {
-      final scope = _scope();
+      final overrides = _overrides();
       final container = ProviderContainer(
         overrides: [
-          ...scope.overrides,
+          ...overrides,
           supabaseConfigProvider.overrideWithValue(
             const SupabaseConfig(url: '', publishableKey: ''),
           ),
@@ -261,10 +257,10 @@ void main() {
     });
 
     test('bindet dailyRepositoryProvider an die Supabase-Umsetzung (P22)', () {
-      final scope = _scope();
+      final overrides = _overrides();
       final container = ProviderContainer(
         overrides: [
-          ...scope.overrides,
+          ...overrides,
           supabaseConfigProvider.overrideWithValue(
             const SupabaseConfig(url: '', publishableKey: ''),
           ),
@@ -287,7 +283,7 @@ void main() {
     test('legt die Gast-Tipps des Daily in den Gerätespeicher (P22)', () async {
       final InMemoryKeyValueStore preferences = InMemoryKeyValueStore();
       final container = ProviderContainer(
-        overrides: _scope(preferences: preferences).overrides,
+        overrides: _overrides(preferences: preferences),
       );
       addTearDown(container.dispose);
 
@@ -298,10 +294,10 @@ void main() {
     });
 
     test('bindet leaderboardRepositoryProvider an die Supabase-Umsetzung', () {
-      final scope = _scope();
+      final overrides = _overrides();
       final container = ProviderContainer(
         overrides: [
-          ...scope.overrides,
+          ...overrides,
           supabaseConfigProvider.overrideWithValue(
             const SupabaseConfig(url: '', publishableKey: ''),
           ),
@@ -322,10 +318,10 @@ void main() {
     });
 
     test('verbindet progressionAccountProvider mit der Sitzung', () {
-      final scope = _scope();
+      final overrides = _overrides();
       final container = ProviderContainer(
         overrides: [
-          ...scope.overrides,
+          ...overrides,
           authSessionProvider.overrideWith(_SignedInSession.new),
         ],
       );
@@ -352,8 +348,8 @@ void main() {
       // stehen, und dann verschwinden eine verworfene Kameraabsicht, eine
       // unbekannte Stil-Kennung und eine gescheiterte Projektion spurlos.
       // Genau daran ist der erste Kartenlauf am Emulator blind gewesen.
-      final scope = _scope();
-      final container = ProviderContainer(overrides: scope.overrides);
+      final overrides = _overrides();
+      final container = ProviderContainer(overrides: overrides);
       addTearDown(container.dispose);
 
       // `flutter test` läuft im Debug-Bau, `kDebugMode` ist hier also wahr.
@@ -370,8 +366,8 @@ void main() {
       // eingesetzt" eine Aussage über einen Klassennamen, und eine
       // `ConsoleDiagnosticSink`, deren Ausgabekanal ins Leere zeigt, käme
       // damit durch.
-      final scope = _scope();
-      final container = ProviderContainer(overrides: scope.overrides);
+      final overrides = _overrides();
+      final container = ProviderContainer(overrides: overrides);
       addTearDown(container.dispose);
       final sink = container.read(diagnosticSinkProvider);
       final lines = <String?>[];
@@ -410,8 +406,8 @@ void main() {
       // ohne diesen Override liefert der Standard nie eine Position, die Karte
       // bliebe für immer auf der Rückfallstadt stehen, und es gäbe weder einen
       // Fehler noch ein Log. Auffallen würde es erst auf einem Gerät.
-      final scope = _scope();
-      final container = ProviderContainer(overrides: scope.overrides);
+      final overrides = _overrides();
+      final container = ProviderContainer(overrides: overrides);
       addTearDown(container.dispose);
 
       expect(
@@ -436,10 +432,10 @@ void main() {
       // Seit Schritt 15 hängt die Karte daran. Nachgewiesen wieder über die
       // Wirkung: mit dem Override braucht das Repository die
       // Supabase-Konfiguration, ohne ihn nicht.
-      final scope = _scope();
+      final overrides = _overrides();
       final container = ProviderContainer(
         overrides: [
-          ...scope.overrides,
+          ...overrides,
           supabaseConfigProvider.overrideWithValue(
             const SupabaseConfig(url: '', publishableKey: ''),
           ),
@@ -464,7 +460,7 @@ void main() {
       // stünde überall „Unterwegs“.
       final container = ProviderContainer(
         overrides: [
-          ..._scope().overrides,
+          ..._overrides(),
           supabaseConfigProvider.overrideWithValue(
             const SupabaseConfig(url: '', publishableKey: ''),
           ),
@@ -487,7 +483,7 @@ void main() {
     test('reicht den gefilterten Standort der Karte an die Stadt weiter', () {
       final container = ProviderContainer(
         overrides: [
-          ..._scope().overrides,
+          ..._overrides(),
           userLocationProvider.overrideWithBuild(
             (ref, notifier) => UserLocationState(
               fix: DevicePosition(
@@ -533,11 +529,11 @@ void main() {
 
     test('bindet firstLaunchStoreProvider an den übergebenen Speicher', () {
       final container = ProviderContainer(
-        overrides: _scope(
+        overrides: _overrides(
           preferences: InMemoryKeyValueStore(<String, Object>{
             KeyValueFirstLaunchStore.storageKey: true,
           }),
-        ).overrides,
+        ),
       );
       addTearDown(container.dispose);
 
@@ -546,11 +542,11 @@ void main() {
 
     test('bindet tourStoreProvider an den übergebenen Speicher', () {
       final container = ProviderContainer(
-        overrides: _scope(
+        overrides: _overrides(
           preferences: InMemoryKeyValueStore(<String, Object>{
             KeyValueTourStore.storageKey: true,
           }),
-        ).overrides,
+        ),
       );
       addTearDown(container.dispose);
 
@@ -559,11 +555,11 @@ void main() {
 
     test('bindet cityIntroSeenStoreProvider an den Speicher (P43)', () {
       final container = ProviderContainer(
-        overrides: _scope(
+        overrides: _overrides(
           preferences: InMemoryKeyValueStore(<String, Object>{
             KeyValueCityIntroSeenStore.storageKey: '["rom"]',
           }),
-        ).overrides,
+        ),
       );
       addTearDown(container.dispose);
 
@@ -572,11 +568,11 @@ void main() {
 
     test('bindet audioModeStoreProvider an den übergebenen Speicher', () {
       final container = ProviderContainer(
-        overrides: _scope(
+        overrides: _overrides(
           preferences: InMemoryKeyValueStore(<String, Object>{
             KeyValueAudioModeStore.storageKey: true,
           }),
-        ).overrides,
+        ),
       );
       addTearDown(container.dispose);
 
@@ -585,11 +581,11 @@ void main() {
 
     test('bindet die Ausrichtung der Karte an den Speicher (P26c)', () {
       final container = ProviderContainer(
-        overrides: _scope(
+        overrides: _overrides(
           preferences: InMemoryKeyValueStore(<String, Object>{
             KeyValueMapOrientationStore.storageKey: 'heading',
           }),
-        ).overrides,
+        ),
       );
       addTearDown(container.dispose);
 
@@ -603,11 +599,11 @@ void main() {
       'bindet languagePreferenceStoreProvider an den übergebenen Speicher',
       () {
         final container = ProviderContainer(
-          overrides: _scope(
+          overrides: _overrides(
             preferences: InMemoryKeyValueStore(<String, Object>{
               KeyValueLanguagePreferenceStore.storageKey: 'en',
             }),
-          ).overrides,
+          ),
         );
         addTearDown(container.dispose);
 
@@ -631,7 +627,7 @@ void main() {
           ]) {
         tester.platformDispatcher.localeTestValue = locale;
         final container = ProviderContainer(
-          overrides: _scope(preferences: InMemoryKeyValueStore()).overrides,
+          overrides: _overrides(preferences: InMemoryKeyValueStore()),
         );
         addTearDown(container.dispose);
         expect(container.read(appLanguageProvider), expected);
@@ -647,7 +643,7 @@ void main() {
         KeyValueCollectedFactsStore.storageKeyFor('u-1'): '[5]',
       });
       final container = ProviderContainer(
-        overrides: _scope(preferences: preferences).overrides,
+        overrides: _overrides(preferences: preferences),
       );
       addTearDown(container.dispose);
 
@@ -674,7 +670,7 @@ void main() {
         KeyValueAccountDeletionMarker.storageKey: 'u-1',
       });
       final container = ProviderContainer(
-        overrides: _scope(preferences: preferences).overrides,
+        overrides: _overrides(preferences: preferences),
       );
       addTearDown(container.dispose);
 
@@ -702,11 +698,11 @@ void main() {
         duration: HuntDuration.sixty,
       )!;
       final container = ProviderContainer(
-        overrides: _scope(
+        overrides: _overrides(
           preferences: InMemoryKeyValueStore(<String, Object>{
             KeyValueActiveHuntStore.storageKey: jsonEncode(hunt.toPayload()),
           }),
-        ).overrides,
+        ),
       );
       addTearDown(container.dispose);
 
@@ -715,7 +711,7 @@ void main() {
 
     test('bindet toneServiceProvider an die Tonwiedergabe', () {
       // Ohne diesen Override bleibt der Audio-Beacon stumm und spricht nur.
-      final container = ProviderContainer(overrides: _scope().overrides);
+      final container = ProviderContainer(overrides: _overrides());
       addTearDown(container.dispose);
 
       expect(
@@ -736,7 +732,7 @@ void main() {
       // Wirkung: `unavailableSpeechService` schweigt, ohne Fehler und ohne
       // Meldung. Geprüft wird der Typ und nicht die Wirkung, denn sprechen
       // kann er hier nicht: `flutter test` hat keinen Plattformkanal.
-      final container = ProviderContainer(overrides: _scope().overrides);
+      final container = ProviderContainer(overrides: _overrides());
       addTearDown(container.dispose);
 
       expect(
@@ -764,11 +760,11 @@ void main() {
       // App. Man geht hin, sammelt, und am nächsten Tag war man nie dort.
       final container = ProviderContainer(
         overrides: [
-          ..._scope(
+          ..._overrides(
             preferences: InMemoryKeyValueStore(<String, Object>{
               KeyValueCollectedFactsStore.storageKey: '[7,3]',
             }),
-          ).overrides,
+          ),
           authSessionProvider.overrideWith(_SignedOutSession.new),
         ],
       );
@@ -783,13 +779,13 @@ void main() {
     test('die Merkliste liegt je Konto im übergebenen Speicher (P09c)', () {
       const String base = KeyValueCollectedFactsStore.savedStorageKey;
       final container = ProviderContainer(
-        overrides: _scope(
+        overrides: _overrides(
           preferences: InMemoryKeyValueStore(<String, Object>{
             base: '[7,3]',
             KeyValueCollectedFactsStore.storageKeyFor('u-1', baseKey: base):
                 '[5]',
           }),
-        ).overrides,
+        ),
       );
       addTearDown(container.dispose);
 
@@ -808,12 +804,12 @@ void main() {
     test('ein angemeldetes Konto liest seine eigene Liste (P09b)', () {
       final container = ProviderContainer(
         overrides: [
-          ..._scope(
+          ..._overrides(
             preferences: InMemoryKeyValueStore(<String, Object>{
               KeyValueCollectedFactsStore.storageKey: '[7,3]',
               KeyValueCollectedFactsStore.storageKeyFor('u-1'): '[5]',
             }),
-          ).overrides,
+          ),
           authSessionProvider.overrideWith(_SignedInSession.new),
         ],
       );
@@ -833,11 +829,11 @@ void main() {
       // zu sehen.
       final container = ProviderContainer(
         overrides: [
-          ..._scope(
+          ..._overrides(
             preferences: InMemoryKeyValueStore(<String, Object>{
               KeyValueCollectedFactsStore.storageKey: 'kein json',
             }),
-          ).overrides,
+          ),
           authSessionProvider.overrideWith(_SignedOutSession.new),
         ],
       );
@@ -894,11 +890,11 @@ void main() {
       // eine zweite, selbst gebaute Senke, und eine verworfene Nutzlast wäre
       // auf dem Gerät nicht zu sehen. Nachgewiesen über die erzeugte Zeile.
       final container = ProviderContainer(
-        overrides: _scope(
+        overrides: _overrides(
           preferences: InMemoryKeyValueStore(<String, Object>{
             KeyValueActiveHuntStore.storageKey: 'kein json',
           }),
-        ).overrides,
+        ),
       );
       addTearDown(container.dispose);
       final lines = <String?>[];
@@ -920,16 +916,10 @@ void main() {
     test('wertet Supabase beim Aufbau noch nicht aus', () {
       // `overrideWith` und nicht `overrideWithValue`: Letzteres bräuchte die
       // Instanz sofort, und die braucht `supabaseClientProvider`, der
-      // `Supabase.instance.client` liest. Der Aufbau der Scope allein darf
+      // `Supabase.instance.client` liest. Der Aufbau der Liste allein darf
       // deshalb nichts auswerten, sonst scheitert der Start, bevor
       // `bootstrap()` seine eigene Fehlermeldung zeigen kann.
-      expect(() => _scope(), returnsNormally);
-    });
-
-    test('reicht das Kind unverändert durch', () {
-      const child = SizedBox.shrink();
-
-      expect(_scope(child: child).child, same(child));
+      expect(() => _overrides(), returnsNormally);
     });
   });
 }

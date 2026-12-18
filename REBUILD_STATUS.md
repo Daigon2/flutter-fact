@@ -169,6 +169,9 @@ durch eine offene Entscheidung
   enden). Und `Override` aus `flutter_riverpod 3.4.2` ist **nicht exportiert**,
   eine Funktion `List<Override> productionOverrides()` ist nicht schreibbar,
   deshalb gibt die benannte, testbare Funktion die `ProviderScope` selbst zurück.
+  **Überholt durch P19 (18.12.2026):** nur `flutter_riverpod.dart` exportiert
+  den Typ nicht, `package:flutter_riverpod/misc.dart` schon. Seitdem gibt es
+  `productionOverrides`, siehe `docs/rebuild/p19-overrides.md`.
   **Aus der Review vom 28.08.2026** (47 Mutationen, 13 überlebend, kein
   blockierender Fund): der eine echte Defekt waren die Fremdanmeldungs-Knöpfe,
   die auf Flutters Standard `center` standen, während CSS auf

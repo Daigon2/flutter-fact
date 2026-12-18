@@ -420,7 +420,8 @@ Jagd-Feinschliff und Creator bei ihren Schritten nach v1.
   Callbacks, Regel „nichts außerhalb von `lib/app` importiert `lib/app`" im
   Architektur-Check.
   Fertig am 18.12.2026: 233 Importe auf einen (`lib/main.dart`), Regel 27, `docs/rebuild/p18-importe.md`.
-- [ ] **P19 `productionOverrides`** aus dem Widget-Baum lösen.
+- [x] **P19 `productionOverrides`** aus dem Widget-Baum lösen.
+  Fertig am 18.12.2026: `List<Override>` über `flutter_riverpod/misc.dart`, Test ohne Bindung, `docs/rebuild/p19-overrides.md`.
 - [ ] **P20 Prüfer ergänzen.** i18n-Scan (jeder `t('…')`-Schlüssel existiert,
   kein hartes Deutsch), `meetsGuideline` auf den Hauptseiten, Fakes nach
   `test/support/`.

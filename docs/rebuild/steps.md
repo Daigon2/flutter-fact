@@ -94,7 +94,9 @@ Pakete P06 bis P11.
   Sprechblasen, vorlesbar), Nähe-Regeln als Domäne (P17, fertig, ohne
   Server: `discovery/domain/fact_proximity_rules.dart`, E-154), Import-Zyklus
   (P18, fertig: Theme und Strings in `lib/core/`, Navigation als Rückruf,
-  Regel 27 im Architektur-Check). Sie stehen nur in
+  Regel 27 im Architektur-Check), Overrides als Liste (P19, fertig:
+  `productionOverrides` trägt auch einen `ProviderContainer` ohne Widget).
+  Sie stehen nur in
   `docs/rebuild/queue.md`.
 - **Die Titel** sind die aus `REBUILD_STATUS.md`, wo nötig ins Deutsche
   übertragen. Der Wortlaut des Plans steht in `08_Flutter/REBUILD_PLAN.md` im

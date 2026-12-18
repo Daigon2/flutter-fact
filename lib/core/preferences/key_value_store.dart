@@ -46,7 +46,7 @@
 /// würde jeden Leser in einen Ladezustand zwingen. Dieser Vertrag hält das
 /// durch. Der Preis steht in [KeyValueStore]: eine Umsetzung muss ihre Werte
 /// **vor** dem ersten Lesezugriff geladen haben, und deshalb lädt `bootstrap()`
-/// sie einmal und übergibt das Ergebnis an `productionProviderScope`.
+/// sie einmal und übergibt das Ergebnis an `productionOverrides`.
 ///
 /// ## Schreiben scheitert still
 ///
@@ -106,7 +106,7 @@ abstract interface class KeyValueStore {
 ///
 /// Sie ist bewusst **kein** stiller Standard eines Providers: es gibt keinen
 /// `keyValueStoreProvider`. Der Weg führt über `bootstrap()`, das den geladenen
-/// Speicher an `productionProviderScope` übergibt. Ein Provider mit flüchtigem
+/// Speicher an `productionOverrides` übergibt. Ein Provider mit flüchtigem
 /// Standard wäre genau der Ausfall, den das Projekt an vier anderen Stellen
 /// schon einmal gebaut und dann mit Tests abgesichert hat: die App startet,
 /// sieht heil aus, und merkt sich nichts.
