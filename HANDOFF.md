@@ -16,7 +16,7 @@ steht in den Dokumenten der Tabelle.
 
 ## Stand
 
-**Zuletzt aktualisiert:** 16.12.2026, nach P53 und P04b.
+**Zuletzt aktualisiert:** 18.12.2026, nach P22.
 
 - **35 von 50 Schritten** stehen auf `[x]`: 1 bis 22, 25 bis 27, 31, 33 bis 37,
   39 und 45 bis 47. Davon sind **20, 22 und 31 nur lokal fertig.**
@@ -26,10 +26,10 @@ steht in den Dokumenten der Tabelle.
   Ankunftsregeln, Spielfigur, Tab-Leiste, Tutorial, Startbild, GPS-Zustände,
   Akte, Audio, Anmeldung und Profil (P26 bis P40) sind nachgezogen. Der Link
   aus der Passwort-Mail wartet auf D5.
-- **Die Datenbank ist Dairens Schema** (ADR-011): zwanzig Migrationen in
+- **Die Datenbank ist Dairens Schema** (ADR-011): einundzwanzig Migrationen in
   `supabase/migrations/`. Die ersten zwölf sind per md5 wortgleich mit dem
   Live-Projekt `ulnhwlynoecztcykbqtj`, **die acht vom 16.12. (Hook bis
-  Lesezugriffe) sind dort noch nicht ausgespielt** (gemessen 16.12.2026, D2). Daten in `app` und `private`, `public` nur Views und
+  Lesezugriffe) und die vom 18.12. (Daily-Feed) sind dort noch nicht ausgespielt** (gemessen 16.12.2026, D2). Daten in `app` und `private`, `public` nur Views und
   RPCs als Vertrag. Die Live-Datenbank ist absichtlich leer.
 - **CI:** Job `schema` baut die Migrationen von null (Gate 5), lintet (5b) und
   führt pgTAP aus (5c). Die Septemberarbeit ist gemergt (`f978c84`), 2897
@@ -38,12 +38,12 @@ steht in den Dokumenten der Tabelle.
 ## Als Nächstes
 
 Die Reihenfolge steht in `docs/rebuild/queue.md` und wird nur dort gepflegt.
-Das oberste offene Paket ist dran. Stand 16.12.2026 nach P53: als Nächstes P22
-(Daily in der App), dann P23 und P24. Die Teststadt ist gebaut und
+Das oberste offene Paket ist dran. Stand 18.12.2026 nach P22: als Nächstes P23
+(Medaillen), dann P24 und P54. Die Teststadt ist gebaut und
 wartet auf D2, D12 und Janeks Ja. P14b (Webseite zum Löschen) gehört nicht in
 dieses Repo. Janek hat J1 bis J29 nach Empfehlung entschieden, offen sind J20
 (Bilder der Stadt-Intros), J30, J31, J33, J37 bis J39; was noch zu bauen ist, steht in P41 und P44.
-An Dairen offen: D2 bis D19, Wortlaut in
+An Dairen offen: D2 bis D20, Wortlaut in
 `docs/rebuild/fragen.md`. Am Gerät zu prüfen steht je Paket in der
 Warteschlange (Figur, Linie). Docker läuft;
 `npx supabase@2.116.0 db start` und `… test db` gehen lokal.
@@ -98,6 +98,14 @@ Die letzten fünf Einträge, neueste zuerst. Wer einen neuen einträgt, streicht
 den ältesten; die vollständigen Einträge bis zum 04.09.2026 stehen im Archiv
 `docs/protocol/2026-08-bis-12.md`, neuere werden dort angehängt.
 
+### 18.12.2026, Geschichte des Tages als Feed (P22)
+
+Nach J5 wie die PWA: heute zuerst, danach weitere aus allen Städten, Gäste
+raten mit und geben beim Anmelden ab (`docs/rebuild/p22-daily.md`). Nur mit
+Tests geprüft. **Überraschend:** die PWA hat alle Lösungen im Bündel und
+schreibt „richtig“ ungeprüft in die Datenbank (E-144). Seed und Teststadt
+enthalten keine einzige Daily-Geschichte, deshalb kein Emulatorlauf.
+
 ### 16.12.2026, Datenbanktests für Geld, Daily und fremde Daten (P04b)
 
 pgTAP wächst von 388 auf 513 Zusicherungen. **Überraschend:** kein Defekt, der
@@ -126,11 +134,3 @@ Server (`docs/rebuild/p21-raetsel.md`). Am Emulator einmal ganz durchgespielt.
 **Überraschend:** der Server prüft bei Rätseln keinen Standort, man kann sie
 also über die Schnittstelle vom Sofa lösen. Und nach einem Neustart weiß die
 App nicht, was gelöst ist (D16), die Jagd selbst ist dann weg (P21b).
-
-### 16.12.2026, eine Tabelle für Kategorien, keine toten Knöpfe (P48, P50)
-
-Farbe, Zeichen und Name hängen an `category_id`, für Karte, Akte und Reisebuch
-in `fact_category.dart`. „Gruppe“ und Einladungscode sind bis zur Gruppen-Jagd
-weg. **Überraschend:** die Themenwahl der Jagd wirkte nie, weil auch sie
-deutsche Wörter mit Kennungen vergleicht (E-131). Die CI fiel einmal um, weil
-Port 54322 auf dem GitHub-Rechner belegt war; die Ports sind jetzt reserviert.

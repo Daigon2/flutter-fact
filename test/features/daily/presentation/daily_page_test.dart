@@ -1,0 +1,134 @@
+import 'package:fact_app/app/theme/fact_theme.dart';
+import 'package:fact_app/features/daily/application/daily_providers.dart';
+import 'package:fact_app/features/daily/domain/entities/daily_story.dart';
+import 'package:fact_app/features/daily/domain/failures/daily_failure.dart';
+import 'package:fact_app/features/daily/domain/repositories/daily_repository.dart';
+import 'package:fact_app/features/daily/presentation/daily_number_text.dart';
+import 'package:fact_app/features/daily/presentation/daily_page.dart';
+import 'package:fact_app/features/daily/presentation/daily_today_row.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import '../fake_daily_repository.dart';
+
+void main() {
+  late FakeDailyRepository server;
+  late int closed;
+
+  setUp(() {
+    server = FakeDailyRepository(
+      DailyFeed(
+        serverDay: FakeDailyRepository.day,
+        today: DailyEntry(question: dailyQuestion('h')),
+        next: <DailyQuestion>[dailyQuestion('a')],
+      ),
+    );
+    closed = 0;
+  });
+
+  Future<void> pump(WidgetTester tester, Widget child) async {
+    final ProviderContainer container = ProviderContainer(
+      overrides: [
+        dailyRepositoryProvider.overrideWithValue(server),
+        dailyGuestStoreProvider.overrideWithValue(InMemoryDailyGuestStore()),
+      ],
+    );
+    addTearDown(container.dispose);
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: MaterialApp(theme: FactTheme.light(), home: child),
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+  }
+
+  Widget page() =>
+      DailyPage(onClose: () => closed++, onBackToMap: () => closed++);
+
+  testWidgets('Frage, Tipp, Stempel, Geschichte, nächste Geschichte', (
+    WidgetTester tester,
+  ) async {
+    await pump(tester, page());
+    expect(find.text('Frage h'), findsOneWidget);
+    expect(
+      find.byKey(DailyPage.storyKey),
+      findsNothing,
+      reason: 'vor dem Tipp nichts von der Lösung',
+    );
+
+    await tester.tap(find.byKey(DailyPage.choiceKey('c2')));
+    await tester.pump();
+    await tester.pump();
+    expect(find.text('Titel h'), findsOneWidget);
+    expect(find.text('RICHTIG!'), findsOneWidget);
+
+    await tester.scrollUntilVisible(find.byKey(DailyPage.nextKey), 200);
+    await tester.tap(find.byKey(DailyPage.nextKey));
+    await tester.pump();
+    await tester.pump();
+    expect(find.text('Titel a'), findsOneWidget, reason: 'Lese-Karte');
+    expect(find.text('Frage a'), findsNothing);
+  });
+
+  testWidgets(
+    'ohne Netz: Meldung statt Ladekreis, der Tipp bleibt, ein zweiter Versuch geht',
+    (WidgetTester tester) async {
+      await pump(tester, page());
+      server.actionFailure = const DailyUnavailable(code: 'offline');
+      await tester.tap(find.byKey(DailyPage.choiceKey('c1')));
+      await tester.pump();
+      await tester.pump();
+      expect(find.byType(LinearProgressIndicator), findsNothing);
+      expect(find.byKey(DailyPage.retryActionKey), findsOneWidget);
+
+      server.actionFailure = null;
+      await tester.tap(find.byKey(DailyPage.retryActionKey));
+      await tester.pump();
+      await tester.pump();
+      expect(find.text('Titel h'), findsOneWidget);
+      expect(server.calls.map((DailyCall c) => c.choiceId), <String?>[
+        'c1',
+        'c1',
+      ]);
+    },
+  );
+
+  testWidgets(
+    'kommt der Feed nicht, gibt es einen Knopf statt eines Ladekreises',
+    (WidgetTester tester) async {
+      server.feedFailure = const DailyUnavailable(code: 'offline');
+      await pump(tester, page());
+      expect(find.byType(CircularProgressIndicator), findsNothing);
+      await tester.tap(find.byKey(DailyPage.retryLoadKey));
+      await tester.pump();
+      await tester.pump();
+      expect(find.text('Frage h'), findsOneWidget);
+    },
+  );
+
+  testWidgets('die Zeile im Reisebuch zeigt den Anreißer von heute', (
+    WidgetTester tester,
+  ) async {
+    await pump(tester, Scaffold(body: DailyTodayRow(onOpen: () => closed++)));
+    expect(find.text('Anreißer h'), findsOneWidget);
+    await tester.tap(find.byKey(DailyTodayRow.rowKey));
+    expect(closed, 1);
+  });
+
+  testWidgets('ohne Geschichte für heute bleibt die Zeile weg', (
+    WidgetTester tester,
+  ) async {
+    server.feedResult = DailyFeed(serverDay: FakeDailyRepository.day);
+    await pump(tester, Scaffold(body: DailyTodayRow(onOpen: () {})));
+    expect(find.byKey(DailyTodayRow.rowKey), findsNothing);
+  });
+
+  test('Zahlen wie toLocaleString', () {
+    expect(dailyNumberText(4711, 'de'), '4.711');
+    expect(dailyNumberText(1234567.5, 'en'), '1,234,567.5');
+    expect(dailyNumberText(-12, 'de'), '-12');
+  });
+}

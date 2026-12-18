@@ -23,8 +23,8 @@ ab, im selben Commit.
    das Paket als `[?]` markieren und das nächste nehmen.
 7. Nie committen: `env.json`, Backups, `.deck/`, PDFs, Daten aus dem
    Altbackup jenseits des kleinen Seeds.
-8. Nutzungsgrenze (Janek, 16.12.2026): bei jedem Schleifendurchlauf die
-   Wochennutzung prüfen (`get_usage`, „Weekly · all models“). Ab 75 %
+8. Nutzungsgrenze (Janek, 18.12.2026): bei jedem Schleifendurchlauf die
+   Wochennutzung prüfen (`get_usage`, „Weekly · all models“). Ab 40 %
    das laufende Paket committen und pushen, die Schleife anhalten und
    Janek Bescheid geben.
 
@@ -458,9 +458,13 @@ Jagd-Feinschliff und Creator bei ihren Schritten nach v1.
   gesperrte Rätsel überleben den Neustart, die Jagd lässt sie aus. E-139 bis E-141, D18.
 - [x] **P53 Akte ohne Netz, Karte zum gemerkten Fakt** (E-141, E-138, E-139).
   Erledigt am 16.12.2026 mit Tests, am Gerät nicht angesehen. Neu: E-142, D19.
-- [ ] **P22 Daily in der App.** Als Feed nach J5 (Schema plant heute eine
-  Geschichte je Tag).
+- [x] **P22 Daily in der App.** Erledigt am 18.12.2026 (`docs/rebuild/p22-daily.md`):
+  Feed nach J5 mit Migration `20261218090000_daily_feed`, Gäste raten und geben
+  beim Anmelden ab, Zeile im Reisebuch und `/daily`. Offen D20, J41, E-144, E-145.
 - [ ] **P23 Medaillen-Vergabe** (DB) und Anzeige. Sieben Medaillen in vier
   Stufen (`daf6dc0`): Stufen-Spalte fehlt im Schema.
 - [ ] **P24 Rangliste je Stadt und Woche** (DB).
+- [ ] **P54 Eingänge zur Geschichte des Tages** (J41 wie empfohlen). Goldener
+  Ballon neben der Figur und Karte unten auf der Karte wie in der PWA, dazu
+  der Schalter im Profil. „Schon gelesen“ je Stadt kommt mit dem Stadt-Intro.
 - [ ] **P25 Kommentar-Abbau.** Datierte Geschichte aus dem Code in die Doku.

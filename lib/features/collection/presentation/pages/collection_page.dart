@@ -83,6 +83,7 @@ class CollectionPage extends ConsumerStatefulWidget {
     this.ownRank,
     this.onOpenRanking,
     this.onOpenUncollected,
+    this.todaySlot,
     super.key,
   });
 
@@ -104,6 +105,11 @@ class CollectionPage extends ConsumerStatefulWidget {
   /// Öffnet einen gemerkten, noch nicht gesammelten Fakt (P09c). Das Reisebuch
   /// zeigt nur Gesammeltes, der Rest steht in der Akte über der Karte.
   final ValueChanged<Fact>? onOpenUncollected;
+
+  /// Die Zeile unter dem Kopf, `DailyTodayRow` (P22,
+  /// `screen-wallet.jsx:916-922`). Die App-Komposition reicht sie hinein, weil
+  /// das Reisebuch `daily` nicht kennen darf (Regel 8).
+  final Widget? todaySlot;
 
   /// Die Kennung des Ladekreises, für Tests.
   static const Key loadingKey = Key('library-loading');
@@ -248,6 +254,7 @@ class _CollectionPageState extends ConsumerState<CollectionPage> {
                   rank: widget.ownRank,
                   onRankTap: widget.onOpenRanking,
                 ),
+                ?widget.todaySlot,
                 if (volumes == null) _loadFailed(colors),
                 LibraryShelfView(
                   volumes: volumes ?? const <LibraryVolume>[],

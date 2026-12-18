@@ -334,7 +334,50 @@ Datenbank lohnt sich erst, wenn wir nach Stadt oder Umkreis nachladen. Offen ist
 für den Ordnerpfad `path_provider` direkt in die `pubspec.yaml` darf.
 **Bis dahin gebaut:** 3.
 
+### D20 Welche Geschichten stehen im Daily-Feed, und dürfen Gäste raten?
+**Lage, gebaut mit P22 (J5):** Dein Schema kennt eine Geschichte je Tag und
+Antworten nur von Konten. Janek hat den Feed der PWA gewählt: nach heute weitere
+Geschichten aus allen Städten, und Gäste raten mit. Migration
+`20261218090000_daily_feed.sql`, ohne neue Tabelle, Tests in `96_daily_feed`.
+**Möglichkeiten für den Feed:**
+1. Verfügbar ist, was bis heute geplant war, und was veröffentlicht und nie
+   geplant ist (die „Reserve“ der PWA). Was für später geplant ist, bleibt zu.
+2. Nur, was bis heute geplant war. Der Feed wäre dann das Archiv, eine
+   Geschichte am Tag.
+3. Eine eigene Freigabe „im Feed“ je Geschichte, mit eigenem Redaktionsbefehl.
+
+**Empfehlung, so gebaut:** 1. Es braucht keine Spalte und keinen Befehl, und
+was geplant ist, verrät niemand vorab (E-145). Der Haken: wer eine Geschichte
+veröffentlicht und erst später plant, hat sie in der Zwischenzeit im Feed.
+**Gäste:** `reveal_daily_guess` (nur `anon`) wertet aus und speichert nichts.
+Beim Anmelden geht der Tipp über `submit_daily_action` mit der Kennung vom
+Raten hoch; die erste Antwort je Konto bleibt. Wer als Gast rät, kennt danach
+die Lösung und könnte sie als Konto richtig abgeben. Ohne Münzen ist das
+höchstens eine geschönte Quote. `server_day` ist dabei der Tag der Übergabe,
+die Ratezeit steht in `client_recorded_at`.
+**Bitte prüfen:** ob die Regel 1 zu deiner Redaktion passt, und ob der Gast-Weg
+eine Begrenzung je Adresse braucht.
+
 ## An Janek
+
+### J41 Wo öffnet man die Geschichte des Tages?
+**Lage, gebaut mit P22:** In der PWA führen fünf Wege hinein: ein goldener Ballon
+neben der Figur, eine Karte unten auf der Karte, die Zeile „Heute“ im Reisebuch,
+„Schon gelesen“ je Stadt und ein Schalter im Profil. Gebaut ist die Zeile im
+Reisebuch. Dazu kommen vier neue Texte für Fehler und Leere, die es in der PWA
+nicht gab (sie las alles aus dem Bündel): „Die Geschichten ließen sich nicht
+laden“, „Deine Antwort ist noch nicht angekommen“, „Die letzte Geschichte gibt
+es nicht mehr“, „Gerade gibt es noch keine Geschichte“.
+**Möglichkeiten:**
+1. Ballon und Karte auf der Karte als eigenes Paket nach P24, mit Schalter im
+   Profil. „Schon gelesen“ kommt mit dem Stadt-Intro.
+2. Nur die Zeile im Reisebuch für v1.
+3. Ein eigener Platz in der Tab-Leiste.
+
+**Empfehlung:** 1. In der PWA ist der Ballon der Haupteingang, im Reisebuch sucht
+die Geschichte niemand. Bis dahin bleibt es bei der Zeile.
+**Entschieden (18.12.2026, nach Janeks Regel wie empfohlen):** 1, Paket P54.
+**Texte:** bitte einmal lesen, sie stehen in `app_strings_supplement.dart`.
 
 ### J40 Soll die Karte zu einem gemerkten Fakt fahren?
 **Lage, gesehen mit P09c (E-138):** Im Reisebuch steht jetzt „Gemerkt“. Tippst du dort auf

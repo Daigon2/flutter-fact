@@ -42,10 +42,10 @@ select results_eq(
       where n.nspname = 'public'
         and has_function_privilege('anon', p.oid, 'execute')
       order by 1 $$,
-  $$ values ('check_username'), ('get_daily_story'), ('get_daily_today'),
+  $$ values ('check_username'), ('get_daily_feed'), ('get_daily_story'), ('get_daily_today'),
             ('get_fact_puzzles'), ('get_fact_text'), ('get_leaderboard'),
-            ('get_player_card') $$,
-  'anon führt genau die sieben öffentlichen Lesefunktionen aus'
+            ('get_player_card'), ('reveal_daily_guess') $$,
+  'anon führt genau die neun öffentlichen Lesefunktionen aus (P22: Daily-Feed und Raten als Gast)'
 );
 
 -- 5. anon liest in public genau die Fakten und die Städteliste.

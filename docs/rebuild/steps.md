@@ -88,8 +88,10 @@ Pakete P06 bis P11.
 
 - **Pakete ohne eigenen Schritt:** Konto löschen (P14, fertig, live erst mit D2),
   öffentliche Städteliste (P12), Englisch als Grundsprache (P16, fertig), Daily
-  (P22, RPCs `get_daily_today`, `get_daily_story`, `submit_daily_action`,
-  `get_daily_history`). Sie stehen nur in `docs/rebuild/queue.md`.
+  (P22, fertig, nur lokal: `get_daily_feed`, `reveal_daily_guess`,
+  `submit_daily_action`, `get_daily_story`; Zeile im Reisebuch und `/daily`,
+  Einstiege auf der Karte offen in J41). Sie stehen nur in
+  `docs/rebuild/queue.md`.
 - **Die Titel** sind die aus `REBUILD_STATUS.md`, wo nötig ins Deutsche
   übertragen. Der Wortlaut des Plans steht in `08_Flutter/REBUILD_PLAN.md` im
   Lese-Repo.

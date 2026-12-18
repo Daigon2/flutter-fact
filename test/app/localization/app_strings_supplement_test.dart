@@ -182,6 +182,12 @@ void main() {
         // gefunden“ und zeigt im Reisebuch ein leeres Regal.
         'fact.loadFailed',
         'library.loadFailed',
+        // Geschichte des Tages (P22). Die PWA las alles aus dem Bündel und
+        // kannte weder Ladefehler noch Leere. Wortlaut wartet auf J41.
+        'daily.loadFailed',
+        'daily.sendFailed',
+        'daily.gone',
+        'daily.none',
         'challenge.setup.startCta',
         'challenge.hotspot.here',
         'challenge.hotspot.densityLocalHigh',

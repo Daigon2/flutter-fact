@@ -24,6 +24,8 @@ import 'package:fact_app/features/city/application/current_city_providers.dart';
 import 'package:fact_app/features/city/data/key_value_city_intro_seen_store.dart';
 import 'package:fact_app/features/city/domain/value_objects/city_point.dart';
 import 'package:fact_app/features/collection/application/collect_fact_service.dart';
+import 'package:fact_app/features/daily/application/daily_providers.dart';
+import 'package:fact_app/features/daily/data/key_value_daily_guest_store.dart';
 import 'package:fact_app/features/discovery/application/map_orientation_providers.dart';
 import 'package:fact_app/features/discovery/data/key_value_map_orientation_store.dart';
 import 'package:fact_app/features/discovery/domain/map_orientation.dart';
@@ -255,6 +257,43 @@ void main() {
             contains('Supabase ist nicht konfiguriert'),
           ),
         ),
+      );
+    });
+
+    test('bindet dailyRepositoryProvider an die Supabase-Umsetzung (P22)', () {
+      final scope = _scope();
+      final container = ProviderContainer(
+        overrides: [
+          ...scope.overrides,
+          supabaseConfigProvider.overrideWithValue(
+            const SupabaseConfig(url: '', publishableKey: ''),
+          ),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      expect(
+        () => container.read(dailyRepositoryProvider),
+        throwsA(
+          isA<Object>().having(
+            (error) => error.toString(),
+            'toString',
+            contains('Supabase ist nicht konfiguriert'),
+          ),
+        ),
+      );
+    });
+
+    test('legt die Gast-Tipps des Daily in den Gerätespeicher (P22)', () async {
+      final InMemoryKeyValueStore preferences = InMemoryKeyValueStore();
+      final container = ProviderContainer(
+        overrides: _scope(preferences: preferences).overrides,
+      );
+      addTearDown(container.dispose);
+
+      expect(
+        container.read(dailyGuestStoreProvider),
+        isA<KeyValueDailyGuestStore>(),
       );
     });
 

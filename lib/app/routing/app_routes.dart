@@ -60,6 +60,8 @@ import 'package:fact_app/features/challenges/presentation/pages/challenges_page.
 import 'package:fact_app/features/challenges/presentation/widgets/hunt_pill.dart';
 import 'package:fact_app/features/collection/application/library_providers.dart';
 import 'package:fact_app/features/collection/presentation/pages/collection_page.dart';
+import 'package:fact_app/features/daily/presentation/daily_page.dart';
+import 'package:fact_app/features/daily/presentation/daily_today_row.dart';
 import 'package:fact_app/features/discovery/presentation/discovery_anchors.dart';
 import 'package:fact_app/features/discovery/presentation/fact_collect_booking.dart';
 import 'package:fact_app/features/discovery/presentation/fact_collect_decision.dart';
@@ -410,6 +412,9 @@ class CollectionRoute extends GoRouteData with $CollectionRoute {
           ownRank: ref.watch(ownRankProvider),
           onOpenRanking: () => const ProfileRoute().go(context),
           onOpenUncollected: (Fact fact) => _openSaved(context, ref, fact),
+          todaySlot: DailyTodayRow(
+            onOpen: () => unawaited(const DailyRoute().push<void>(context)),
+          ),
         ),
   );
 
@@ -606,6 +611,23 @@ void _closeToMap(BuildContext context) {
   } else {
     const MapRoute().go(context);
   }
+}
+
+/// Die Geschichte des Tages als Vollbild, `/daily` (P22).
+///
+/// Die PWA legt sie als Blatt über die Karte (`screen-map.jsx:6114`), auch
+/// wenn man aus dem Reisebuch kommt. Hier liegt sie über dem Ausgangsort, und
+/// Schließen führt dorthin zurück.
+@TypedGoRoute<DailyRoute>(path: '/daily')
+class DailyRoute extends GoRouteData with $DailyRoute {
+  /// Erzeugt die Route.
+  const DailyRoute();
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) => DailyPage(
+    onClose: () => _closeToMap(context),
+    onBackToMap: () => const MapRoute().go(context),
+  );
 }
 
 /// Die Anmeldung, `/login`.
