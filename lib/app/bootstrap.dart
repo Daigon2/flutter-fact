@@ -19,6 +19,9 @@ import 'package:fact_app/features/city/data/supabase_city_repository.dart';
 import 'package:fact_app/features/city/domain/value_objects/city_point.dart';
 import 'package:fact_app/features/collection/application/collect_fact_service.dart';
 import 'package:fact_app/features/collection/data/repositories/supabase_collection_repository.dart';
+import 'package:fact_app/features/daily/application/daily_providers.dart';
+import 'package:fact_app/features/daily/data/key_value_daily_guest_store.dart';
+import 'package:fact_app/features/daily/data/supabase_daily_repository.dart';
 import 'package:fact_app/features/discovery/application/location_prime_providers.dart';
 import 'package:fact_app/features/discovery/application/map_orientation_providers.dart';
 import 'package:fact_app/features/discovery/data/key_value_location_prime_store.dart';
@@ -429,6 +432,22 @@ ProviderScope productionProviderScope({
             SupabaseSavedFactsRepository(ref.watch(supabaseClientProvider)),
       ),
       collectedFactsAccountProvider.overrideWith(
+        (ref) => ref.watch(authSessionProvider).userId,
+      ),
+      // P22: die Geschichte des Tages. Ohne den Repository-Override zeigte das
+      // Vollbild immer „ließ sich nicht laden“, und die Zeile im Reisebuch
+      // bliebe weg. Der Gast-Speicher liegt am Gerät, das Konto kommt aus der
+      // Sitzung.
+      dailyRepositoryProvider.overrideWith(
+        (ref) => SupabaseDailyRepository(ref.watch(supabaseClientProvider)),
+      ),
+      dailyGuestStoreProvider.overrideWith(
+        (ref) => KeyValueDailyGuestStore(
+          preferences,
+          sink: ref.watch(diagnosticSinkProvider),
+        ),
+      ),
+      dailyAccountProvider.overrideWith(
         (ref) => ref.watch(authSessionProvider).userId,
       ),
     ],

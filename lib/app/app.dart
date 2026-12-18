@@ -10,6 +10,7 @@ import 'package:fact_app/app/theme/fact_theme.dart';
 import 'package:fact_app/core/anchors/anchor_scope.dart';
 import 'package:fact_app/core/lifecycle/app_foreground.dart';
 import 'package:fact_app/features/collection/application/collection_sync.dart';
+import 'package:fact_app/features/daily/application/daily_providers.dart';
 import 'package:fact_app/features/discovery/presentation/discovery_anchors.dart';
 import 'package:fact_app/features/facts/application/saved_facts_providers.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/home_city_claim_provider.dart';
@@ -51,6 +52,9 @@ class FactApp extends ConsumerWidget {
     ref.listen<AsyncValue<void>>(puzzleProgressSyncProvider, (_, _) {});
     // P09c: die Merkliste.
     ref.listen<AsyncValue<void>>(savedFactsSyncProvider, (_, _) {});
+    // P22: was ein Gast bei der Geschichte des Tages geraten hat, geht beim
+    // Anmelden ins Konto.
+    ref.listen<AsyncValue<void>>(dailyHandoverProvider, (_, _) {});
 
     // P40: löscht die Daten eines Kontos am Gerät, sobald es nicht mehr
     // angemeldet ist.

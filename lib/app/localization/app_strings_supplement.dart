@@ -287,6 +287,15 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
         'Dieser Fakt ließ sich nicht laden. Hast du gerade Netz?',
     'library.loadFailed':
         'Deine Geschichten ließen sich nicht laden. Hast du gerade Netz?',
+    // Geschichte des Tages (P22). Die PWA las alles aus dem Bündel und
+    // kannte weder Ladefehler noch eine leere Liste.
+    'daily.loadFailed':
+        'Die Geschichten ließen sich nicht laden. Hast du gerade Netz?',
+    'daily.sendFailed':
+        'Deine Antwort ist noch nicht angekommen. Hast du gerade Netz?',
+    'daily.gone':
+        'Die letzte Geschichte gibt es nicht mehr. Hier ist die nächste.',
+    'daily.none': 'Gerade gibt es noch keine Geschichte. Bald kommt die erste.',
     // Warum es gerade keine Jagd gibt oder nur eine mit Vorbehalt (P52).
     'hunt.gen.noneInLanguage':
         'Auf Deutsch gibt es hier noch keine passenden Rätsel.',
@@ -562,6 +571,10 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'fact.saveGone': 'This fact no longer exists.',
     'fact.loadFailed': 'This fact couldn’t be loaded. Are you online?',
     'library.loadFailed': 'Your stories couldn’t be loaded. Are you online?',
+    'daily.loadFailed': 'The stories couldn’t be loaded. Are you online?',
+    'daily.sendFailed': 'Your answer hasn’t arrived yet. Are you online?',
+    'daily.gone': 'The last story is no longer available. Here’s the next one.',
+    'daily.none': 'There’s no story yet. The first one is on its way.',
     'hunt.gen.noneInLanguage':
         'There are no matching riddles in English here yet.',
     'hunt.gen.allDone':
