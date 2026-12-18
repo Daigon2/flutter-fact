@@ -82,24 +82,92 @@ Nicht geprüft werden Piktogramme ohne Buchstaben und Ziffern, Text verdeckter
 Seiten und Text in Bedienelementen mit `enabled: false`. Geprüft wird jeder
 sichtbare Text, nicht nur der mit Semantik.
 
-Die Prüfung läuft auf allen Hauptseiten als `textContrast`. Einzelne
-Teilbäume lassen sich mit `textAwaitingDecision` und Verweis auf eine Frage
-ausnehmen; die übrige Seite wird weiter geprüft.
+Die Prüfung läuft auf allen Hauptseiten als `textContrast`. Bis P58 ließen
+sich einzelne Teilbäume mit `textAwaitingDecision` ausnehmen; seit J47 gebaut
+ist, gibt es keine Ausnahme mehr, und der Mechanismus ist entfernt.
 
 Nebenbei: die Kontrastprüfung braucht echte Asynchronität. Liegt die Karte
 unter dem Profil, kommt dann deren Plattformansicht-Anfrage an und wirft ohne
 Gegenstelle `MissingPluginException`, mit der Prüfung aus `flutter_test`
 genauso. `holdPlatformViews(tester)` vor dem ersten `pump` fängt das ab.
 
-## 4. Offen: J47
+## 4. P58: Schrift auf farbigen Markenflächen (J47)
 
-Weiße und goldene Schrift auf farbigen Markenflächen besteht nicht und lässt
-sich nicht über eine Textfarbe lösen, ohne die Fläche zu ändern: die
-Kopfkarte des Reisebuchs (orangeroter Verlauf, bis 2,0 : 1), die Buchrücken
-(Bandnummer und Zähler in halbtransparentem Weiß, und auf den hellen
-Städtefarben wie Gelb wäre auch volles Weiß zu blass) und die Ortszeile auf
-dem Bild der Akte (Weiß 40 %). Diese drei Teilbäume sind in ihren Tests mit
-`textAwaitingDecision` und Verweis auf J47 ausgenommen.
+Gebaut am 18.12.2026 nach J47, Möglichkeit 1. Vorher waren drei Teilbäume
+mit `textAwaitingDecision` aus der Prüfung genommen: Kopfkarte des
+Reisebuchs (orangeroter Verlauf, bis 2,0 : 1), Buchrücken (Bandnummer und
+Zähler in halbtransparentem Weiß) und die Ortszeile auf dem Bild der Akte
+(Weiß 40 %). Jetzt prüfen Reisebuch und Akte vollständig, im hellen und im
+dunklen Theme; der Mechanismus ist aus `test/support/accessibility.dart` und
+`text_contrast.dart` entfernt.
+
+### Kopfkarte des Reisebuchs
+
+| Teil | alt | neu | Kontrast neu |
+|---|---|---|---|
+| Verlauf | `#FF8A55`, `#E8380D` (55 %), `#B82707` | `#B8300A` nach `#8E1E05` | Weiß 6,1 bis 9,0 |
+| Weiß auf Chip und Rang-Pille (Weiß 0x29 darüber) | 2,3 bis 4,2 | unverändert | 4,6 bis 6,3 |
+| Zahlen in Titel und Chips | Gold `#FFE066` | Weiß | wie oben |
+| Kopfzeile „MEIN REISEBUCH“ | Weiß 65 % | Weiß deckend | 6,1 bis 9,0 |
+
+J47 schlug `#C0340C` als Anfang vor. Auf der Fläche reicht das (5,6), aber
+die Chips legen Weiß 0x29 darüber, und ihre 11-Pixel-Schrift kam dort auf
+4,3 : 1. `#B8300A` ist der kleinste Schritt dunkler, der auch dort besteht.
+Der Verlauf hat zwei Stützstellen statt drei; ein Mittelwert zwischen zwei
+Roten ist an keiner Stelle heller als der Anfang. Die Emoji der Chips bleiben,
+wie sie sind.
+
+### Buchrücken
+
+`librarySpineInkOn` (`lib/features/collection/presentation/library_spine_ink.dart`)
+wählt je Grundfarbe Weiß oder Dunkel `#1A1208` (das Dunkel des Goldbands),
+was den höheren Kontrast gibt. Zähler und Bandnummer sind deckend, der
+blassere `/gesamt`-Teil der Quelle entfällt. Bei dunkler Schrift wird die
+Zählerplatte hell (Weiß 0x38 statt Schwarz 0x38) und der Titelschatten fällt
+weg. Unit-Test über alle zwölf Städte und die Vorgabe, dazu je ein
+Widget-Test mit der Kontrastprüfung.
+
+| Stadt | Grundfarbe | Schrift | Kontrast Rücken | Kontrast Zählerplatte |
+|---|---|---|---|---|
+| München | `#1E5FAD` | Weiß | 6,4 | 8,9 |
+| Rom | `#B04A18` | Weiß | 5,5 | 7,8 |
+| Regensburg | `#B03018` | Weiß | 6,4 | 9,0 |
+| Passau | `#1A7C6A` | Weiß | 5,1 | 7,3 |
+| Weimar | `#9A7C10` | Dunkel `#1A1208` | 4,6 (Weiß wäre 4,0) | 6,6 |
+| Piran | `#1F6FA0` | Weiß | 5,5 | 7,8 |
+| Göttingen | `#6B3FA0` | Weiß | 7,4 | 9,9 |
+| Bologna | `#A3352B` | Weiß | 6,8 | 9,4 |
+| Salzburg | `#2E7D4F` | Weiß | 5,1 | 7,3 |
+| Heidelberg | `#8C3A4E` | Weiß | 7,4 | 10,0 |
+| Nürnberg | `#7A5230` | Weiß | 6,8 | 9,4 |
+| Wien | `#9E1B32` | Weiß | 7,9 | 10,6 |
+| Vorgabe | `#5C4A30` | Weiß | 8,5 | 11,0 |
+
+Vorher: Weiß 55 % auf diesen Farben 2,7 bis 3,9.
+
+J47 nannte als Sorge die hellen Farben Gelb `#F5C518`, Grün `#34D399` und
+Hellblau `#38BDF8`. Das sind die `colorLt` der Paletten, die nur am rechten
+Rand des Rückens (86 bis 100 %) stehen. Die Schrift steht mittig auf `color`,
+und dort ist nur Weimar zu hell für Weiß. Mit der abgedunkelten Platte der
+Quelle käme dunkle Schrift auf Weimar nur auf 3,1, deshalb die helle Platte.
+
+### Ortszeile auf dem Bild der Akte
+
+| | alt | neu |
+|---|---|---|
+| Schrift | Weiß 40 % | Weiß deckend, Schatten Schwarz 50 %, Unschärfe 2 |
+| Grund | Bild oder Verlauf direkt | Unterlage Schwarz 55 % (`0x8C000000`), Rand 6 × 4, Ecken 3 |
+| Kontrast im schlechtesten Fall | 2,2 | 4,7 über reinem Weiß |
+
+Die Zeile steht 72 Pixel über dem unteren Rand und damit mitten in der
+140 Pixel hohen Aufblendung zum Seitengrund. Im hellen Theme mischt sich dort
+knapp die Hälfte Creme in das Bild; deckendes Weiß mit Schatten allein reicht
+darauf nicht (auf den Vorgabefarben gerechnet etwa 3,9), und unter einem Foto
+kann jede Farbe liegen. Gemessen wird deshalb gegen den schlechtesten Grund,
+reines Weiß. Die Unterlage reicht nur so weit wie die Schrift, und die
+Schrift steht an derselben Stelle wie vorher: der Rand geht von den
+Abständen der Quelle ab. Im dunklen Theme ist der Grund dunkler, der
+Kontrast also höher.
 
 ## Gates
 

@@ -491,10 +491,9 @@ Jagd-Feinschliff und Creator bei ihren Schritten nach v1.
 - [x] **P56 Sprechblasen am Daily-Ballon** (J44 wie empfohlen, E-153). Erledigt
   am 18.12.2026 (`p22-daily.md`, P54): Erklärung einmal je Gerät, „Heute“ einmal
   je Server-Tag, vorlesbar, ohne Drehen und Glänzen. Am Gerät nicht angesehen.
-- [ ] **P58 Schrift auf farbigen Markenflächen** (J47 wie empfohlen). Kopfkarte
-  des Reisebuchs im dunkleren Rotverlauf mit weißen Zahlen, Buchrücken wählen
-  helle oder dunkle Schrift nach der Stadtfarbe, Ortszeile auf dem Akte-Bild
-  deckend weiß mit Schatten; danach `textAwaitingDecision` leeren.
+- [x] **P58 Schrift auf farbigen Markenflächen** (J47 wie empfohlen). Erledigt
+  am 18.12.2026 (`p57-kontrast.md`, Abschnitt 4): Reisebuch und Akte ohne
+  Ausnahme geprüft, hell und dunkel; `textAwaitingDecision` entfernt.
 - [ ] **P25 Kommentar-Abbau.** Datierte Geschichte aus dem Code in die Doku.
 - [ ] **P55 Abgleich mit der Web-App** (Janek, 18.12.2026: ganz zum Schluss).
   Die Funktionsliste der PWA (`06_Planung/specs/` im Monorepo) Punkt für Punkt

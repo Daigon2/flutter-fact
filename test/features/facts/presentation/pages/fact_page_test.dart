@@ -35,6 +35,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../support/accessibility.dart';
 import '../../../../support/app_fonts.dart';
+import '../../../../support/text_contrast.dart';
 import '../../fake_saved_facts_repository.dart';
 
 /// Die Fakt-Akte, `02_Frontend/app/screen-fact.jsx`.
@@ -151,6 +152,7 @@ void main() {
     Widget? puzzles,
     // Gesetzt heißt: angemeldet, und dieser Server antwortet.
     FakeSavedFactsRepository? savedOnServer,
+    ThemeData? theme,
   }) async {
     useSurface(tester, size: size);
     final GoRouter router = GoRouter(
@@ -215,7 +217,7 @@ void main() {
           ),
         ],
         child: MaterialApp.router(
-          theme: FactTheme.light(),
+          theme: theme ?? FactTheme.light(),
           routerConfig: router,
         ),
       ),
@@ -358,17 +360,52 @@ void main() {
   group('Der Lesekern steht', () {
     testWidgets('Barrierefreiheit (P20)', (tester) async {
       await pumpFact(tester, fact: factFixture());
-      await expectMeetsGuidelines(
-        tester,
-        skip: guidelinesAwaitingDecision,
-        textAwaitingDecision: <Finder, String>{
-          // Ortszeile auf dem Bild, `rgba(255,255,255,0.4)` der Quelle.
-          find.descendant(
-            of: find.byKey(FactPage.heroKey),
-            matching: find.byType(Text),
-          ): 'J47',
-        },
+      await expectMeetsGuidelines(tester, skip: guidelinesAwaitingDecision);
+    });
+
+    testWidgets('Barrierefreiheit dunkel (J47)', (tester) async {
+      await pumpFact(tester, fact: factFixture(), theme: FactTheme.dark());
+      await expectMeetsGuidelines(tester, skip: guidelinesAwaitingDecision);
+    });
+
+    testWidgets('die Ortszeile ist deckend weiß auf einer dunklen Unterlage', (
+      tester,
+    ) async {
+      // Die Quelle: `rgba(255,255,255,0.4)` ohne Unterlage, 2,2 : 1 dort, wo
+      // das Bild in den hellen Grund übergeht (J47).
+      await pumpFact(tester, fact: factFixture());
+
+      final Text caption = tester.widget<Text>(find.textContaining('[ '));
+      expect(caption.style!.color, const Color(0xFFFFFFFF));
+      expect(caption.style!.shadows, isNotEmpty);
+      final DecoratedBox scrim = tester.widget<DecoratedBox>(
+        find.ancestor(
+          of: find.textContaining('[ '),
+          matching: find.byKey(FactPage.heroCaptionScrimKey),
+        ),
       );
+      expect(
+        (scrim.decoration as BoxDecoration).color,
+        FactPage.heroCaptionScrim,
+      );
+    });
+
+    test('die Unterlage hält 4,5 : 1 auch über reinem Weiß', () {
+      // Unter der Zeile liegt ein beliebiges Foto oder der helle Grund der
+      // Aufblendung. Der schlechteste denkbare Grund ist Weiß.
+      for (final Color worst in <Color>[
+        const Color(0xFFFFFFFF),
+        FactDetailPalette.light.background,
+        FactDetailPalette.dark.background,
+      ]) {
+        expect(
+          contrastRatioOf(
+            const Color(0xFFFFFFFF),
+            Color.alphaBlend(FactPage.heroCaptionScrim, worst),
+          ),
+          greaterThanOrEqualTo(4.5),
+        );
+      }
     });
 
     testWidgets('Titel, Kategorie, Ort und Fakttext erscheinen', (

@@ -125,10 +125,8 @@ const List<double> libraryBookRibbonStops = <double>[0, 0.16, 0.5, 0.86, 1];
 /// es wird nirgends aufgerufen, siehe E-76.
 const double libraryBookRibbonHeight = 6;
 
-/// Die Farbe des Titels auf dem Buchrücken (`screen-wallet.jsx:986`).
-const Color libraryBookTitleColor = Color(0xFFFFFFFF);
-
-/// Der Schatten unter dem Titel (`screen-wallet.jsx:988`).
+/// Der Schatten unter dem Titel (`screen-wallet.jsx:988`), nur unter weißer
+/// Schrift. Die Schriftfarbe des Rückens wählt `librarySpineInkOn` (J47).
 const Shadow libraryBookTitleShadow = Shadow(
   color: Color(0x80000000),
   offset: Offset(0, 1),
@@ -138,18 +136,16 @@ const Shadow libraryBookTitleShadow = Shadow(
 /// (`screen-wallet.jsx:991`).
 const double libraryCounterPlateWidthFactor = 0.84;
 
-/// Die Linien über und unter der Zählerplatte
+/// Die Linien über und unter der Zählerplatte bei weißer Schrift
 /// (`screen-wallet.jsx:992-993`).
 const Color libraryCounterPlateLineColor = Color(0x52FFFFFF);
 
-/// Der Grund der Zählerplatte (`screen-wallet.jsx:994`).
+/// Der Grund der Zählerplatte bei weißer Schrift (`screen-wallet.jsx:994`).
+///
+/// Den `/gesamt`-Teil des Zählers und die Bandnummer setzt die Quelle mit
+/// Deckkraft 0,55 (`:999`, `:1006`), 2,7 bis 3,9 : 1. Seit P58 (J47) sind
+/// beide deckend in der Schrift des Rückens.
 const Color libraryCounterPlateColor = Color(0x38000000);
-
-/// Die Deckkraft des `/gesamt`-Teils im Zähler (`screen-wallet.jsx:999`).
-const double libraryCounterTotalOpacity = 0.55;
-
-/// Die Farbe der Bandnummer (`screen-wallet.jsx:1006`).
-const Color libraryVolumeNumberColor = Color(0x8CFFFFFF);
 
 /// Der gestrichelte Rand eines Leerplatzes (`screen-wallet.jsx:948`).
 const Color libraryEmptySlotBorderColor = Color(0x2EFFC878);
@@ -160,14 +156,17 @@ const Color libraryEmptySlotBorderColor = Color(0x2EFFC878);
 const Color libraryEmptySlotTextColor = Color(0xA6FFC878);
 
 /// Der Farbverlauf der Kopfkarte, `135deg` (`screen-wallet.jsx:809`).
+///
+/// Die Quelle läuft von Hellorange `#FF8A55` über `#E8380D` (bei 55 %) nach
+/// `#B82707`; weiße Schrift darauf misst 2,0 bis 3,4 : 1 (P57). Seit P58
+/// (J47) ein dunkleres Rot. Vorgeschlagen war `#C0340C` als Anfang; die
+/// Chips legen aber Weiß 0x29 darüber, und dort kam die 11-Pixel-Schrift
+/// auf 4,3 : 1. `#B8300A` ist der erste Schritt, der auch dort 4,6 erreicht.
+/// Weiß auf der Fläche: 6,1 bis 9,0 : 1.
 const List<Color> libraryHeaderColors = <Color>[
-  Color(0xFFFF8A55),
-  Color(0xFFE8380D),
-  Color(0xFFB82707),
+  Color(0xFFB8300A),
+  Color(0xFF8E1E05),
 ];
-
-/// Die Stützstellen zu [libraryHeaderColors] (`screen-wallet.jsx:809`).
-const List<double> libraryHeaderStops = <double>[0, 0.55, 1];
 
 /// Die Ecken der Kopfkarte (`screen-wallet.jsx:810`).
 const double libraryHeaderRadius = 24;
@@ -183,8 +182,15 @@ const BoxShadow libraryHeaderShadow = BoxShadow(
   blurRadius: 26,
 );
 
-/// Die Schrift der Zeile über dem Titel (`screen-wallet.jsx:834`).
-const Color libraryHeaderKickerColor = Color(0xA6FFFFFF);
+/// Die Schrift der Zeile über dem Titel (`screen-wallet.jsx:834`). Die
+/// Quelle setzt Weiß mit Deckkraft 0,65; bei 9 Pixeln reicht das auf keinem
+/// Rot, deshalb deckend (J47, P58).
+const Color libraryHeaderKickerColor = Color(0xFFFFFFFF);
+
+/// Die Farbe der Zahlen in Titel und Chips. Die Quelle setzt Gold `#FFE066`
+/// (`screen-wallet.jsx:837-846`, `:866-877`); Gold auf Rot besteht bei
+/// kleiner Schrift auf keinem Rot. Seit P58 (J47) weiß wie der Rest.
+const Color libraryHeaderNumberColor = Color(0xFFFFFFFF);
 
 /// Der Grund eines Merkmal-Chips in der Kopfkarte
 /// (`screen-wallet.jsx:866`).

@@ -16,7 +16,7 @@ steht in den Dokumenten der Tabelle.
 
 ## Stand
 
-**Zuletzt aktualisiert:** 18.12.2026, nach P22 bis P24, P54, P56, P57 und P17 bis P20.
+**Zuletzt aktualisiert:** 18.12.2026, nach P22 bis P24, P54, P56 bis P58 und P17 bis P20.
 
 - **35 von 50 Schritten** stehen auf `[x]`: 1 bis 22, 25 bis 27, 31, 33 bis 37,
   39 und 45 bis 47. Davon sind **20, 22 und 31 nur lokal fertig.**
@@ -38,8 +38,8 @@ steht in den Dokumenten der Tabelle.
 ## Als Nächstes
 
 Die Reihenfolge steht in `docs/rebuild/queue.md` und wird nur dort gepflegt.
-Das oberste offene Paket ist dran. Stand 18.12.2026 nach P54: als Nächstes P58
-(Schrift auf Markenflächen), dann P21b und P25; P55 (Abgleich mit der Web-App) ganz zum Schluss. Die Teststadt ist gebaut und
+Das oberste offene Paket ist dran. Stand 18.12.2026 nach P54: als Nächstes P21b
+(Jagd nach Neustart), dann P25; P55 (Abgleich mit der Web-App) ganz zum Schluss. Die Teststadt ist gebaut und
 wartet auf D2, D12 und Janeks Ja. P14b (Webseite zum Löschen) gehört nicht in
 dieses Repo. Janek hat J1 bis J29 nach Empfehlung entschieden, offen sind J20
 (Bilder der Stadt-Intros), J30, J31, J33, J37 bis J39, Texte zu J41 und J42; was noch zu bauen ist, steht in P41 und P44.
@@ -98,6 +98,14 @@ Die letzten fünf Einträge, neueste zuerst. Wer einen neuen einträgt, streicht
 den ältesten; die vollständigen Einträge bis zum 04.09.2026 stehen im Archiv
 `docs/protocol/2026-08-bis-12.md`, neuere werden dort angehängt.
 
+### 18.12.2026, Schrift auf farbigen Markenflächen (P58)
+
+Kopfkarte im Verlauf `#B8300A` nach `#8E1E05` mit deckend weißer Schrift,
+Buchrücken wählen Weiß oder Dunkel (`librarySpineInkOn`), Ortszeile auf einer
+dunklen Unterlage; alle sechs Seiten ohne Ausnahme geprüft. **Überraschend:**
+der Medaillentest fiel in der CI um 22:15 Uhr, weil er die Uhr las und der Fund
+als Nachteule zählte (E-157, behoben).
+
 ### 18.12.2026, Kontrast und Tippflächen (P57)
 
 Eigene Textfarben in `lib/core/theme/colors.dart` (hell und dunkel, je mindestens
@@ -132,13 +140,3 @@ Architektur-Check: außer `lib/main.dart` importiert nichts außerhalb von
 Regel 11 verbietet „fact“ als Geschäftsbegriff in `core`, der Prüfer kennt
 den Markennamen nicht; die Theme-Dateien heißen deshalb `colors.dart` und so
 weiter.
-
-### 18.12.2026, Nähe-Regeln als Domäne (P17)
-
-Radius, nächstes Fakt und Tipp-Entscheidung liegen als reines Dart in
-`discovery/domain/fact_proximity_rules.dart` und rechnen mit Metern; eine
-Hintergrund-Ortung könnte sie ohne Widget aufrufen, braucht aber laut
-`feature-roadmap.md` erst eine Produktfreigabe. **Überraschend (E-154):**
-`List.sort` ist instabil, bei gleich weiten Fakten zeigten Ballon und Pille
-„Nächster Fakt“ auf verschiedene Fakten; und eine negative Genauigkeit galt
-beim Tippen als genau.

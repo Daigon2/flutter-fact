@@ -184,6 +184,27 @@ class FactPage extends ConsumerStatefulWidget {
   /// `left: 16` der Bildunterschrift, `:286`.
   static const double heroCaptionInset = 16;
 
+  /// Die dunkle Unterlage hinter der Bildunterschrift (J47, P58).
+  ///
+  /// Die Quelle setzt die Zeile in `rgba(255,255,255,0.4)` direkt aufs Bild,
+  /// 2,2 : 1. Sie steht 72 Pixel über dem Rand und damit mitten in der
+  /// Aufblendung zum hellen Grund; deckendes Weiß allein reicht dort im
+  /// hellen Theme nicht, und unter einem Foto kann jede Farbe liegen.
+  /// Schwarz mit Deckkraft 0,55 hält Weiß auch über reinem Weiß bei
+  /// 4,7 : 1.
+  static const Color heroCaptionScrim = Color(0x8C000000);
+
+  /// Der Rand der Unterlage. Mindestens 4 Pixel, damit der Grund, gegen den
+  /// gemessen wird, die Unterlage ist und nicht das Bild daneben. Die Schrift
+  /// selbst bleibt, wo sie war: der Rand geht von den Abständen der Quelle ab.
+  static const EdgeInsets heroCaptionScrimPadding = EdgeInsets.symmetric(
+    horizontal: 6,
+    vertical: 4,
+  );
+
+  /// Die Kennung der Unterlage, für Tests.
+  static const Key heroCaptionScrimKey = Key('fact-hero-caption-scrim');
+
   /// Wie lange der Sprung zur Quellenliste dauert.
   ///
   /// Die Quelle sagt nur `behavior: 'smooth'` (`:32`) und überlässt Dauer und
@@ -1107,23 +1128,44 @@ class _FactPageState extends ConsumerState<FactPage> {
       text = '[ $label ]';
     }
 
+    const EdgeInsets pad = FactPage.heroCaptionScrimPadding;
     return Positioned(
-      bottom: FactPage.heroCaptionBottom,
-      left: FactPage.heroCaptionInset,
-      right: hasImage
-          ? FactPage.heroCaptionRightWithImage
-          : FactPage.heroCaptionInset,
-      child: Text(
-        // `textTransform: 'uppercase'`, `:286`.
-        text.toUpperCase(),
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        style: FactTypography.mono.copyWith(
-          fontSize: 9,
-          // `rgba(255,255,255,0.4)`, 0.4 * 255 = 102. Zu blass (2,2 : 1),
-          // offen als J47.
-          color: const Color(0x66FFFFFF),
-          letterSpacing: 0.2,
+      bottom: FactPage.heroCaptionBottom - pad.bottom,
+      left: FactPage.heroCaptionInset - pad.left,
+      right:
+          (hasImage
+              ? FactPage.heroCaptionRightWithImage
+              : FactPage.heroCaptionInset) -
+          pad.right,
+      // Die Unterlage reicht nur so weit wie die Schrift, nicht über die
+      // ganze Breite.
+      child: Align(
+        alignment: Alignment.centerLeft,
+        child: DecoratedBox(
+          key: FactPage.heroCaptionScrimKey,
+          decoration: const BoxDecoration(
+            color: FactPage.heroCaptionScrim,
+            borderRadius: BorderRadius.all(Radius.circular(3)),
+          ),
+          child: Padding(
+            padding: pad,
+            child: Text(
+              // `textTransform: 'uppercase'`, `:286`.
+              text.toUpperCase(),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: FactTypography.mono.copyWith(
+                fontSize: 9,
+                // Die Quelle: `rgba(255,255,255,0.4)`, 2,2 : 1. Deckend
+                // weiß mit Schatten auf der Unterlage (J47, P58).
+                color: const Color(0xFFFFFFFF),
+                letterSpacing: 0.2,
+                shadows: const <Shadow>[
+                  Shadow(color: Color(0x80000000), blurRadius: 2),
+                ],
+              ),
+            ),
+          ),
         ),
       ),
     );

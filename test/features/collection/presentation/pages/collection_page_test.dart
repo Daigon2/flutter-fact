@@ -60,6 +60,7 @@ void main() {
     AppLanguage language = AppLanguage.de,
     Widget? medalSlot,
     int medalsEarned = 0,
+    ThemeData? theme,
   }) async {
     tester.view
       ..physicalSize = const Size(390, 1800) * 3
@@ -82,7 +83,7 @@ void main() {
           ),
         ],
         child: MaterialApp(
-          theme: FactTheme.light(),
+          theme: theme ?? FactTheme.light(),
           home: Scaffold(
             body: CollectionPage(
               onOpenUncollected: onOpenUncollected,
@@ -260,14 +261,24 @@ void main() {
       collected: <int>[1],
       medalsEarned: 2,
     );
-    await expectMeetsGuidelines(
+    await expectMeetsGuidelines(tester, skip: guidelinesAwaitingDecision);
+  });
+
+  testWidgets('Barrierefreiheit dunkel, mit Weimar (J47)', (tester) async {
+    // Weimar ist die eine Stadt mit dunkler Schrift auf dem Rücken.
+    await pumpPage(
       tester,
-      skip: guidelinesAwaitingDecision,
-      textAwaitingDecision: <Finder, String>{
-        find.byType(LibraryHeaderCard): 'J47',
-        find.byType(LibraryBookSpine): 'J47',
-      },
+      facts: <Fact>[
+        factWith(id: 1, city: 'München'),
+        factWith(id: 2, city: 'Weimar'),
+        factWith(id: 3, city: 'Rom'),
+      ],
+      collected: <int>[1, 2],
+      medalsEarned: 2,
+      theme: FactTheme.dark(),
     );
+    expect(find.byKey(LibraryBookSpine.spineKey('weimar')), findsOneWidget);
+    await expectMeetsGuidelines(tester, skip: guidelinesAwaitingDecision);
   });
 
   testWidgets('ohne Medaillen-Platz kein leerer Rahmen', (tester) async {

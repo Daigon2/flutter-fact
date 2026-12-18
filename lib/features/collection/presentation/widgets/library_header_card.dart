@@ -1,6 +1,6 @@
 /// Die Kopfkarte des Reiseführers, `02_Frontend/app/screen-wallet.jsx:806-902`.
 ///
-/// Ein oranger Verlauf mit der Zahl der gesammelten Geschichten, zwei
+/// Ein roter Verlauf mit der Zahl der gesammelten Geschichten, zwei
 /// Merkmal-Chips und, wer in der Rangliste steht, einer Rang-Pille.
 library;
 
@@ -95,7 +95,6 @@ class LibraryHeaderCard extends ConsumerWidget {
                 // `135deg` in CSS zeigt von links oben nach rechts unten.
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
-                stops: libraryHeaderStops,
                 colors: libraryHeaderColors,
               ),
             ),
@@ -173,15 +172,15 @@ class LibraryHeaderCard extends ConsumerWidget {
 
   /// Die große Zeile, `screen-wallet.jsx:837-846`.
   ///
-  /// Zwei Zeilen mit einem festen Umbruch (`<br/>`), und die Zahl vorn in
-  /// Gold. Der Umbruch steht in der Quelle und ist deshalb kein Ergebnis der
-  /// Textbreite.
+  /// Zwei Zeilen mit einem festen Umbruch (`<br/>`), die Zahl vorn in der
+  /// Quelle golden, hier weiß (J47). Der Umbruch steht in der Quelle und ist
+  /// deshalb kein Ergebnis der Textbreite.
   Widget _title(AppStrings strings) => Text.rich(
     TextSpan(
       children: <InlineSpan>[
         TextSpan(
           text: '$collectedCount',
-          style: const TextStyle(color: Color(0xFFFFE066)),
+          style: const TextStyle(color: libraryHeaderNumberColor),
         ),
         TextSpan(
           text: ' ${strings.plural('wallet.storiesWord', collectedCount)}\n',
@@ -307,7 +306,7 @@ class _Chip extends StatelessWidget {
             children: <InlineSpan>[
               TextSpan(
                 text: value,
-                style: const TextStyle(color: Color(0xFFFFE066)),
+                style: const TextStyle(color: libraryHeaderNumberColor),
               ),
               TextSpan(text: ' $label'),
             ],

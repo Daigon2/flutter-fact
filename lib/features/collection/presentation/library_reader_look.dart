@@ -27,8 +27,8 @@
 /// der App umgestellt hat.
 ///
 /// **Genommen wird trotzdem `#B82707`**, und der Grund ist nicht Parität um
-/// ihrer selbst willen: derselbe Wert steht schon als dritte Stützstelle in
-/// [libraryHeaderColors], weil er dort eine sichtbare Verlaufsfläche ist. Zwei
+/// ihrer selbst willen: derselbe Wert stand als dritte Stützstelle im
+/// Verlauf der Kopfkarte (bis P58, J47 hat ihn dort abgedunkelt). Zwei
 /// verschiedene Rot-Dunkel innerhalb eines Bildschirms wären der schlechtere
 /// Zustand als eines, das um vier Prozent von der Variable abweicht.
 /// Aufgenommen als Fund an der Quelle.

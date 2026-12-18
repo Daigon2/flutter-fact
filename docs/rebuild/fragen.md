@@ -485,6 +485,8 @@ Münzen) bleibt. Die Farbwerte gehören Janek, deshalb nicht ohne Ja gebaut.
 
 **Entschieden (18.12.2026, nach Janeks Regel wie empfohlen):** Möglichkeit 1, Paket P58. Janek sieht die Farben am Gerät und kann sie dort noch ändern.
 
+**Gebaut (P58, 18.12.2026):** Kopfkarte `#B8300A` nach `#8E1E05` (etwas dunkler als vorgeschlagen, weil `#C0340C` unter den Chips nur 4,3 : 1 hielt), Zahlen und Kopfzeile deckend weiß. Buchrücken: Weiß, nur Weimar (Ocker `#9A7C10`) dunkel `#1A1208` auf heller Zählerplatte. Ortszeile deckend weiß mit Schatten auf einer Unterlage Schwarz 55 %. Messwerte in `docs/rebuild/p57-kontrast.md`, Abschnitt 4; `textAwaitingDecision` ist entfernt.
+
 ### J44 Sprechblasen am Tagesballon
 **Lage, gebaut mit P54:** Der goldene Ballon steht neben der Figur, mit Schild
 „Heute“ oder „Mehr“, er schwebt und pulst. In der PWA spricht er außerdem:

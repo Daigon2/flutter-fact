@@ -2,12 +2,15 @@ import 'package:fact_app/core/localization/app_language.dart';
 import 'package:fact_app/core/localization/language_preference_store.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/app_theme.dart';
+import 'package:fact_app/features/collection/presentation/library_look.dart';
 import 'package:fact_app/features/collection/presentation/widgets/library_header_card.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../../support/app_fonts.dart';
+import '../../../../support/text_contrast.dart';
 
 /// Die Kopfkarte, `02_Frontend/app/screen-wallet.jsx:806-902`.
 void main() {
@@ -173,7 +176,7 @@ void main() {
     expect(find.text('0 medals'), findsOneWidget);
   });
 
-  testWidgets('die Karte trägt den orangen Verlauf der Quelle', (tester) async {
+  testWidgets('die Karte trägt den dunkleren Rotverlauf (J47)', (tester) async {
     await pumpCard(tester);
 
     final Container card = tester.widget<Container>(
@@ -182,16 +185,65 @@ void main() {
     final LinearGradient gradient =
         (card.decoration! as BoxDecoration).gradient! as LinearGradient;
 
+    // Die Quelle: `#FF8A55`, `#E8380D` bei 55 %, `#B82707`. Weiß darauf
+    // 2,0 bis 3,4 : 1 (P57).
     expect(gradient.colors, <Color>[
-      const Color(0xFFFF8A55),
-      const Color(0xFFE8380D),
-      const Color(0xFFB82707),
+      const Color(0xFFB8300A),
+      const Color(0xFF8E1E05),
     ]);
-    // `135deg` läuft von links oben nach rechts unten, und die mittlere
-    // Stützstelle sitzt bei 55 Prozent.
-    expect(gradient.stops, <double>[0, 0.55, 1]);
+    // `135deg` läuft von links oben nach rechts unten.
     expect(gradient.begin, Alignment.topLeft);
     expect(gradient.end, Alignment.bottomRight);
+  });
+
+  group('Weiß auf dem Verlauf (J47)', () {
+    const white = Color(0xFFFFFFFF);
+
+    for (final Color stop in libraryHeaderColors) {
+      test('auf ${stop.toARGB32().toRadixString(16)}: Fläche und Chip', () {
+        // Linear zwischen zwei Stützstellen liegt jeder Punkt des Verlaufs
+        // zwischen ihren Helligkeiten; die Enden sind die schlechtesten.
+        expect(contrastRatioOf(white, stop), greaterThanOrEqualTo(4.5));
+        // Chip und Rang-Pille legen Weiß 0x29 darüber, die Schrift darauf
+        // ist 11 px, also kleine Schrift.
+        expect(
+          contrastRatioOf(white, Color.alphaBlend(libraryChipColor, stop)),
+          greaterThanOrEqualTo(4.5),
+        );
+      });
+    }
+
+    testWidgets('alle Zahlen und die Kopfzeile sind deckend weiß', (
+      tester,
+    ) async {
+      await pumpCard(tester, rank: 3);
+
+      final List<Color?> colors = <Color?>[
+        for (final RenderParagraph paragraph
+            in tester.renderObjectList<RenderParagraph>(
+              find.descendant(
+                of: find.byType(LibraryHeaderCard),
+                matching: find.byType(RichText),
+              ),
+            ))
+          ...() {
+            final found = <Color?>[];
+            paragraph.text.visitChildren((InlineSpan span) {
+              if (span is TextSpan &&
+                  (span.text ?? '').contains(
+                    RegExp(r'[\p{L}\p{N}]', unicode: true),
+                  )) {
+                found.add(span.style?.color);
+              }
+              return true;
+            });
+            return found;
+          }(),
+      ];
+
+      expect(colors, isNotEmpty);
+      expect(colors.whereType<Color>().toSet(), <Color>{white});
+    });
   });
 
   testWidgets('die Deko-Kreise werden an der runden Ecke abgeschnitten', (

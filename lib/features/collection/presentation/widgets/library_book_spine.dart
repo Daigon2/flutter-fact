@@ -31,6 +31,7 @@ import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/features/collection/application/library_shelf.dart';
 import 'package:fact_app/features/collection/presentation/library_geometry.dart';
 import 'package:fact_app/features/collection/presentation/library_look.dart';
+import 'package:fact_app/features/collection/presentation/library_spine_ink.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -89,6 +90,7 @@ class LibraryBookSpine extends ConsumerWidget {
         'total': '${volume.total}',
       },
     );
+    final LibrarySpineInk ink = librarySpineInkOn(_color(volume.palette.color));
 
     return Semantics(
       button: true,
@@ -125,10 +127,10 @@ class LibraryBookSpine extends ConsumerWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: <Widget>[
               _ribbon(),
-              Expanded(child: _title(name)),
-              _counterPlate(),
+              Expanded(child: _title(name, ink)),
+              _counterPlate(ink),
               const SizedBox(height: volumeNumberSpacing),
-              _volumeNumber(),
+              _volumeNumber(ink),
             ],
           ),
         ),
@@ -148,7 +150,7 @@ class LibraryBookSpine extends ConsumerWidget {
     ),
   );
 
-  Widget _title(String name) => Padding(
+  Widget _title(String name, LibrarySpineInk ink) => Padding(
     padding: titleMargin,
     child: Center(
       // `writing-mode: vertical-rl` plus `rotate(180deg)`
@@ -161,64 +163,53 @@ class LibraryBookSpine extends ConsumerWidget {
           name.toUpperCase(),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: const TextStyle(
+          style: TextStyle(
             fontFamily: FactFont.display,
             fontWeight: FontWeight.w900,
             fontSize: 12,
             letterSpacing: 1,
-            color: libraryBookTitleColor,
-            shadows: <Shadow>[libraryBookTitleShadow],
+            color: ink.text,
+            shadows: ink.shadows,
           ),
         ),
       ),
     ),
   );
 
-  Widget _counterPlate() => FractionallySizedBox(
+  /// Der Zähler. In der Quelle ist `/gesamt` mit Deckkraft 0,55 blasser
+  /// (`screen-wallet.jsx:999`, 2,7 : 1); seit J47 deckend, ein Text.
+  Widget _counterPlate(LibrarySpineInk ink) => FractionallySizedBox(
     widthFactor: libraryCounterPlateWidthFactor,
     child: Container(
       padding: counterPadding,
-      decoration: const BoxDecoration(
-        color: libraryCounterPlateColor,
-        border: Border.symmetric(
-          horizontal: BorderSide(color: libraryCounterPlateLineColor),
-        ),
+      decoration: BoxDecoration(
+        color: ink.plate,
+        border: Border.symmetric(horizontal: BorderSide(color: ink.plateLine)),
       ),
-      child: Text.rich(
-        TextSpan(
-          children: <InlineSpan>[
-            TextSpan(text: '${volume.collected}'),
-            TextSpan(
-              text: '/${volume.total}',
-              style: TextStyle(
-                color: libraryBookTitleColor.withValues(
-                  alpha: libraryCounterTotalOpacity,
-                ),
-              ),
-            ),
-          ],
-        ),
+      child: Text(
+        '${volume.collected}/${volume.total}',
         textAlign: TextAlign.center,
-        style: const TextStyle(
+        style: TextStyle(
           fontFamily: FactFont.mono,
           fontWeight: FontWeight.w600,
           fontSize: 9,
           letterSpacing: 0.5,
           height: 1,
-          color: libraryBookTitleColor,
+          color: ink.text,
         ),
       ),
     ),
   );
 
-  Widget _volumeNumber() => Text(
+  /// Die Bandnummer, in der Quelle Weiß mit Deckkraft 0,55 (`:1006`).
+  Widget _volumeNumber(LibrarySpineInk ink) => Text(
     '№ $volumeNumber',
-    style: const TextStyle(
+    style: TextStyle(
       fontFamily: FactFont.mono,
       fontWeight: FontWeight.w600,
       fontSize: 7.5,
       letterSpacing: 0.2,
-      color: libraryVolumeNumberColor,
+      color: ink.text,
     ),
   );
 
