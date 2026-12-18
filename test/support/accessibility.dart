@@ -5,7 +5,6 @@ library;
 import 'dart:async';
 
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'text_contrast.dart';
@@ -37,32 +36,20 @@ const Map<String, String> guidelinesAwaitingDecision = <String, String>{};
 /// `testWidgets` schaltet die Semantik selbst ein, ein `SemanticsHandle`
 /// braucht es nicht.
 ///
-/// [textAwaitingDecision] nimmt einzelne Teilbäume aus der Kontrastprüfung,
-/// nicht die ganze Seite, jeweils mit der offenen Frage als Grund. Alles
-/// andere auf der Seite prüft sie weiter.
+/// Bis P58 ließen sich einzelne Teilbäume aus der Kontrastprüfung nehmen
+/// (`textAwaitingDecision`, für J47). Seit J47 gebaut ist, prüft jede Seite
+/// wieder vollständig, und der Mechanismus ist entfernt.
 Future<void> expectMeetsGuidelines(
   WidgetTester tester, {
   Map<String, String> skip = const <String, String>{},
-  Map<Finder, String> textAwaitingDecision = const <Finder, String>{},
 }) async {
   expect(
     skip.keys.where((k) => !fourGuidelines.containsKey(k)),
     isEmpty,
     reason: 'unbekannte Prüfung in skip',
   );
-  final guidelines = <String, AccessibilityGuideline>{
-    ...fourGuidelines,
-    if (textAwaitingDecision.isNotEmpty)
-      'textContrast': SpecifiedTextContrastGuideline(
-        exempt: <RenderObject>{
-          for (final Finder finder in textAwaitingDecision.keys)
-            for (final Element element in finder.evaluate())
-              element.renderObject!,
-        },
-      ),
-  };
   final failures = <String>[];
-  for (final MapEntry(key: name, value: guideline) in guidelines.entries) {
+  for (final MapEntry(key: name, value: guideline) in fourGuidelines.entries) {
     if (skip.containsKey(name)) continue;
     final evaluation = await guideline.evaluate(tester);
     if (!evaluation.passed) failures.add('$name: ${evaluation.reason}');

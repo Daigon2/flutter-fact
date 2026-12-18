@@ -7,10 +7,12 @@ import 'package:fact_app/features/collection/application/library_shelf.dart';
 import 'package:fact_app/features/collection/presentation/library_geometry.dart';
 import 'package:fact_app/features/collection/presentation/widgets/library_book_spine.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../../support/app_fonts.dart';
+import '../../../../support/text_contrast.dart';
 
 /// Ein Buchrücken, `02_Frontend/app/screen-wallet.jsx:958-1010`.
 void main() {
@@ -83,8 +85,7 @@ void main() {
 
     expect(find.text('MÜNCHEN'), findsOneWidget);
     expect(find.text('№ 1'), findsOneWidget);
-    // Zähler und Gesamtzahl stehen in einem `Text.rich`, weil die Gesamtzahl
-    // blasser ist. `find.text` findet den zusammengesetzten Wert.
+    // In der Quelle ist die Gesamtzahl blasser; seit J47 deckend.
     expect(find.text('3/12'), findsOneWidget);
   });
 
@@ -224,5 +225,40 @@ void main() {
     );
 
     expect(box.quarterTurns, 3);
+  });
+
+  group('Schrift auf jeder Stadtfarbe (J47)', () {
+    for (final WalletCityRecord city in <WalletCityRecord>[
+      ...walletCityRecords,
+      walletCityDefault,
+    ]) {
+      testWidgets('${city.key.isEmpty ? 'Vorgabe' : city.key} besteht', (
+        tester,
+      ) async {
+        await pumpSpine(
+          tester,
+          volume: volumeWith(name: 'Göttingen', palette: city),
+          volumeNumber: 12,
+        );
+
+        final Evaluation result = await specifiedTextContrastGuideline.evaluate(
+          tester,
+        );
+        expect(result.passed, isTrue, reason: result.reason);
+      });
+    }
+
+    testWidgets('Zähler und Bandnummer sind deckend', (tester) async {
+      await pumpSpine(tester, volume: volumeWith());
+
+      for (final String text in <String>['3/12', '№ 1']) {
+        final RenderParagraph paragraph = tester.renderObject(find.text(text));
+        paragraph.text.visitChildren((InlineSpan span) {
+          final Color? color = span.style?.color;
+          if (color != null) expect(color.a, 1, reason: text);
+          return true;
+        });
+      }
+    });
   });
 }

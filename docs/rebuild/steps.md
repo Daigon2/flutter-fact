@@ -99,7 +99,10 @@ Pakete P06 bis P11.
   Prüfer (P20, fertig: i18n-Scan, Barrierefreiheit auf sechs Seiten, Fakes in
   `test/support/`; E-155), Kontrast und Tippflächen (P57, fertig: eigene
   Textfarben nach J45, 48er Tippflächen nach J46, alle Prüfungen auf allen
-  Hauptseiten und der Registrierung; E-156, offen J47).
+  Hauptseiten und der Registrierung; E-156), Schrift auf Markenflächen (P58,
+  fertig: J47, Kopfkarte `#B8300A` nach `#8E1E05`, Buchrücken wählen die
+  Schrift nach der Stadtfarbe, Ortszeile auf dunkler Unterlage; keine
+  Ausnahme mehr in der Kontrastprüfung).
   Sie stehen nur in
   `docs/rebuild/queue.md`.
 - **Die Titel** sind die aus `REBUILD_STATUS.md`, wo nötig ins Deutsche

@@ -44,11 +44,7 @@ const AccessibilityGuideline specifiedTextContrastGuideline =
 /// Siehe die Beschreibung der Bibliothek.
 class SpecifiedTextContrastGuideline extends AccessibilityGuideline {
   /// Erzeugt die Prüfung.
-  const SpecifiedTextContrastGuideline({this.exempt = const <RenderObject>{}});
-
-  /// Teilbäume, deren Text hier nicht zählt, weil eine Frage offen ist.
-  /// Kommt nur über `textAwaitingDecision` in `expectMeetsGuidelines`.
-  final Set<RenderObject> exempt;
+  const SpecifiedTextContrastGuideline();
 
   /// 4,5 : 1 für normale Schrift.
   static const double normalRatio = 4.5;
@@ -103,9 +99,6 @@ class SpecifiedTextContrastGuideline extends AccessibilityGuideline {
     final double? opacity = _visibleOpacity(paragraph);
     if (opacity == null || opacity == 0) return const <String>[];
     if (_hiddenOrDisabled(paragraph)) return const <String>[];
-    for (RenderObject? o = paragraph; o != null; o = o.parent) {
-      if (exempt.contains(o)) return const <String>[];
-    }
     final Rect box = Rect.fromPoints(
       paragraph.localToGlobal(Offset.zero),
       paragraph.localToGlobal(paragraph.size.bottomRight(Offset.zero)),
