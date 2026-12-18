@@ -124,6 +124,12 @@ class SavedFactsNotifier extends Notifier<List<FactId>> {
   CollectedFactsStore get _store =>
       ref.read(savedFactsStoreForAccountProvider(account));
 
+  /// Ob die Sitzung noch [account] gehört. Nicht nur `ref.mounted`: ein
+  /// `autoDispose`-Notifier wird erst etwas später entsorgt, der Wechsel gilt
+  /// aber sofort.
+  bool get _isCurrent =>
+      ref.mounted && ref.read(collectedFactsAccountProvider) == account;
+
   @override
   List<FactId> build() => ref
       .watch(savedFactsStoreForAccountProvider(account))
@@ -164,7 +170,10 @@ class SavedFactsNotifier extends Notifier<List<FactId>> {
     // `null`, sobald ein Aufruf gescheitert ist: er kann trotzdem gebucht haben.
     bool? server = confirmed;
     try {
-      while (_wanted[factId] != server) {
+      // `set_saved` trägt keine Kennung, der Server bucht auf das Konto des
+      // Tokens. Nach einem Kontowechsel geht deshalb nichts mehr hinaus,
+      // sonst landete die Merkung dieses Kontos im nächsten (E-159).
+      while (_isCurrent && _wanted[factId] != server) {
         final bool next = _wanted[factId]!;
         try {
           await repository.setSaved(

@@ -16,7 +16,7 @@ steht in den Dokumenten der Tabelle.
 
 ## Stand
 
-**Zuletzt aktualisiert:** 18.12.2026, nach P22 bis P24, P54, P56 bis P58, P17 bis P21b und P25.
+**Zuletzt aktualisiert:** 18.12.2026, nach P22 bis P24, P54, P56 bis P58, P17 bis P21b, P25 und P59.
 
 - **35 von 50 Schritten** stehen auf `[x]`: 1 bis 22, 25 bis 27, 31, 33 bis 37,
   39 und 45 bis 47. Davon sind **20, 22 und 31 nur lokal fertig.**
@@ -38,8 +38,8 @@ steht in den Dokumenten der Tabelle.
 ## Als Nächstes
 
 Die Reihenfolge steht in `docs/rebuild/queue.md` und wird nur dort gepflegt.
-Das oberste offene Paket ist dran. Stand 18.12.2026 nach P54: als Nächstes P59
-(Kontowechsel ohne Datenreste); P55 (Abgleich mit der Web-App) ganz zum Schluss. Die Teststadt ist gebaut und
+Das oberste offene Paket ist dran. Stand 18.12.2026 nach P54: als Nächstes P55
+(Abgleich mit der Web-App); P55 (Abgleich mit der Web-App) ganz zum Schluss. Die Teststadt ist gebaut und
 wartet auf D2, D12 und Janeks Ja. P14b (Webseite zum Löschen) gehört nicht in
 dieses Repo. Janek hat J1 bis J29 nach Empfehlung entschieden, offen sind J20
 (Bilder der Stadt-Intros), J30, J31, J33, J37 bis J39, Texte zu J41 und J42; was noch zu bauen ist, steht in P41 und P44.
@@ -98,6 +98,14 @@ Die letzten fünf Einträge, neueste zuerst. Wer einen neuen einträgt, streicht
 den ältesten; die vollständigen Einträge bis zum 04.09.2026 stehen im Archiv
 `docs/protocol/2026-08-bis-12.md`, neuere werden dort angehängt.
 
+### 18.12.2026, Kontowechsel ohne Datenreste (P59)
+
+22 kontobezogene Zustände mit „A, Abmelden, Gast“ und „A direkt auf B“ geprüft
+(`test/app/account/account_switch_test.dart`), drei Lecks behoben (E-159).
+**Überraschend:** offline Gesammeltes von A wäre nach einem Wechsel B
+gutgeschrieben worden, weil `record_offline_collection` keine Kennung trägt und
+die Schleife die Sitzung nicht neu prüfte; `ref.mounted` reicht dort nicht.
+
 ### 18.12.2026, Kommentare ohne Geschichte (P25)
 
 194 Dateien, nur Kommentare geändert (jede geänderte Zeile geprüft); datierte
@@ -131,11 +139,3 @@ Eigene Textfarben in `lib/core/theme/colors.dart` (hell und dunkel, je mindesten
 selbst 7,8 : 1 als 3,5 : 1 durchfallen; ersetzt durch eine eigene Prüfung der
 gesetzten Farbe (`test/support/text_contrast.dart`). Registrierung hatte E-155
 erneut (E-156). Drei Stellen auf farbigen Flächen gehen nach J47 in P58.
-
-### 18.12.2026, Prüfer für Texte und Bedienbarkeit (P20)
-
-Ein Test prüft jeden Textschlüssel in DE und EN und verbietet Oberflächentext
-als Literal (null Funde); `expectMeetsGuidelines` läuft auf sechs Hauptseiten;
-sechs Fakes liegen in `test/support/`. Die Anmeldung nahm Tipps nur auf 20 Pixel
-Höhe an (E-155, behoben). **Überraschend:** rund fünfzig Texte liegen unter
-4,5 : 1 Kontrast, alle wegen der PWA-Farben; J45 und J46 wie empfohlen, Bau in P57.
