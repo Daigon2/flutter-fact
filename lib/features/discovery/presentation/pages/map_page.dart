@@ -46,9 +46,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Der Karten-Bildschirm (`02_Frontend/app/screen-map.jsx`).
 ///
-/// Unter dem Top-Chrome liegt seit Schritt 12 die echte Karte, seit Schritt 13
-/// bewegt sie sich, und seit Schritt 15 liegen die Fakten darauf. Wem die Karte
-/// gehört, ist seit dem 28.08.2026 entschieden: dem Host unter `lib/map/`.
+/// Unter dem Top-Chrome liegt die echte Karte mit den Fakten darauf. Sie
+/// gehört dem Host unter `lib/map/`.
 /// Dieses Feature steuert weder Kamera noch Layer, es gibt über `map/domain/`
 /// Absichten ab und legt Überlagerungen auf.
 ///
@@ -66,15 +65,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// `MapHost.registerOverlayImages` verlangt ausdrücklich, vor `setOverlay`
 /// gerufen zu werden, und der Grund ist eine Meldung: der Host meldet jede
 /// Stil-Kennung, für die kein Bild registriert ist, als
-/// `map.overlay.unknown_style`. **Dieser Bildschirm hat die Zusage bis zum
-/// 29.08.2026 gebrochen.** Die Bilder entstehen asynchron in
+/// `map.overlay.unknown_style`. Die Bilder entstehen asynchron in
 /// [_ensureBalloonImages], die Überlagerung kommt unabhängig davon aus dem
-/// Netz; kamen die Fakten zuerst, feuerte die Meldung mit allen zwölf
+/// Netz. Kämen die Fakten zuerst, feuerte die Meldung mit allen zwölf
 /// Kategorien auf einmal, und ein „doch alles da" gibt es hinterher nicht.
-/// Damit war der einzige Schutz gegen eine wirklich vertippte Kennung ein
+/// Damit wäre der einzige Schutz gegen eine wirklich vertippte Kennung ein
 /// Fehlalarm bei jedem Start.
 ///
-/// Behoben wird es **hier** und nicht im Host, weil hier die Reihenfolge
+/// Gesichert wird das **hier** und nicht im Host, weil hier die Reihenfolge
 /// entsteht. Der Host könnte stattdessen erst beim Einklinken prüfen, das
 /// verschiebt das Problem nur: auch dann können Bilder danach eintreffen, und
 /// die Meldung hätte wieder einen Zeitpunkt, den niemand kontrolliert. Der
@@ -84,15 +82,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// beim Sky-Fall eine Zeile weiter unten.
 ///
 /// **Was beim Antippen eines einzelnen Ballons passiert, steht bewusst nicht
-/// hier.** Es steht in `fact_collect_overlay.dart`, seit Schritt 20; dieser
+/// hier.** Es steht in `fact_collect_overlay.dart`; dieser
 /// Bildschirm setzt das Widget nur ein und liefert die drei Dinge, die die
 /// Komposition angehen: die angezeigte Münzzahl, wohin der Sammel-Rückruf
 /// geht und wie das Fakt-Blatt geöffnet wird. **Der Tipp auf eine Gruppe
-/// dagegen hat seit Schritt 15 Block 3 einen Empfänger hier**, [_onGroupTap]:
+/// dagegen hat einen Empfänger hier**, [_onGroupTap]:
 /// er fährt die Kamera auf ein Rechteck, das die eigenen, genäherten
 /// Gruppenmitglieder umschließt.
 ///
-/// ## Seit Schritt 17 liegen die nahen Fakten nicht mehr nativ
+/// ## Die nahen Fakten liegen nicht nativ
 ///
 /// `FactBalloonOverlay` zeichnet die Handvoll Fakten innerhalb von 150 Metern
 /// als Flutter-Widgets über der Karte, mit Größe, Glühen und Drehung. Dieser
@@ -142,7 +140,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 ///
 /// Münzen, Level und Fortschritt kommen vom Server (P09), über
 /// `shownProgressProvider` und `shownLevelProvider`. Die Stadt-Pille zeigt
-/// seit P11 `currentCityProvider`, also die Stadt an der Kartenmitte, und
+/// `currentCityProvider` (P11), also die Stadt an der Kartenmitte, und
 /// „Unterwegs“, wenn dort keine ist. Ein Tipp auf sie öffnet das
 /// Städte-Blatt (P42), siehe [MapPage.onShowCities].
 class MapPage extends ConsumerStatefulWidget {
@@ -175,7 +173,7 @@ class MapPage extends ConsumerStatefulWidget {
   /// sehen. Wer den Bildschirm ohne Marker aufbaut, bekommt eine Karte ohne
   /// Figur und keinen Fehler.
   ///
-  /// **Seit P30 ein Bauplan und kein fertiges Widget.** Die Figur braucht
+  /// **Ein Bauplan und kein fertiges Widget (P30).** Die Figur braucht
   /// Blickrichtung, Jubel und Tipp von diesem Bildschirm, siehe
   /// `user_marker_cues.dart`; der Adapter in `app_routes.dart` setzt sie ein.
   final UserMarkerBuilder? userMarker;
@@ -256,14 +254,11 @@ class MapPage extends ConsumerStatefulWidget {
   ///
   /// ## Woher die 50 kommt
   ///
-  /// Seit P08c (15.12.2026) ist es die Regel `discover` auf dem Server:
+  /// Es ist die Regel `discover` auf dem Server (P08c):
   /// `configure_discovery_reward_rule(50, 10, 10, …)` in
   /// `20261023124500_discovery_rewards.sql`. Ein Test liest die Zahl aus
-  /// der Migration und vergleicht sie mit dieser Konstante.
-  ///
-  /// Vorher stand hier die 10 aus `collect_fact_validated` der PWA-Datenbank.
-  /// Die Quelle zeigte 12 und buchte im Solo-Weg 50 (E-06); diese drei
-  /// Zahlen gibt es mit Dairens Schema nicht mehr.
+  /// der Migration und vergleicht sie mit dieser Konstante. Die
+  /// widersprüchlichen Zahlen der Quelle (E-06) gelten nicht mehr.
   ///
   /// **Die Animation läuft vor der Antwort des Servers**, deshalb steht die
   /// Zahl hier fest. Gutgeschrieben wird, was `collect_fact` sagt; bei einem
@@ -351,8 +346,8 @@ class _MapPageState extends ConsumerState<MapPage> {
   /// **Der Ortungsstrom läuft weiter**, nur die Kamera folgt nicht, siehe
   /// `notifiers/user_location_providers.dart`.
   ///
-  /// **Der Kompass läuft aus derselben Erwägung weiter mit, seit Schritt 14
-  /// Teil 2.** [_headingSubscription] bleibt bestehen und [_compassWatchdog]
+  /// **Der Kompass läuft aus derselben Erwägung weiter mit.**
+  /// [_headingSubscription] bleibt bestehen und [_compassWatchdog]
   /// tickt unbedingt weiter, auch während dieser Zweig unsichtbar ist; nur
   /// [compassBearingFollowIntent] geht nicht an den Host, solange [_canSteer]
   /// `false` ist, siehe [_onHeading]. Die Nebenwirkung, die das in Kauf
@@ -577,7 +572,7 @@ class _MapPageState extends ConsumerState<MapPage> {
         .groupTaps
         .listen(_onGroupTap);
 
-    // Der Kompass, seit Schritt 14 Teil 2. Keine Reihenfolge-Zwangslage wie
+    // Der Kompass. Keine Reihenfolge-Zwangslage wie
     // bei den beiden Strömen oben: `OrientationService` hängt an keinem Kind
     // dieses Bildschirms, ein später eintreffender erster Kopfwert geht nicht
     // verloren, er wartet einfach auf sein Abonnement.
@@ -1194,8 +1189,6 @@ class _MapPageState extends ConsumerState<MapPage> {
   }
 
   /// Holt die Kamera zum Nutzer zurück, `recenter` (`screen-map.jsx:4717`).
-  ///
-  /// Bis P42 hing auch die Stadt-Pille daran.
   void _recenterOnUser() {
     final MapCameraView? camera = _camera;
     final MapPosition? target = _target;
@@ -1253,7 +1246,7 @@ class _MapPageState extends ConsumerState<MapPage> {
     // P30: die Figur jubelt, zugleich mit dem Münzflug, wie in der Quelle
     // direkt nach `setCollectAnim` (`screen-map.jsx:4906`).
     _cheers.value++;
-    // Seit P38 in `fact_collect_booking.dart`, weil auch die Akte sammelt.
+    // In `fact_collect_booking.dart`, weil auch die Akte sammelt (P38).
     bookFactCollect(ref, factId: id, fix: fix, isMounted: () => mounted);
   }
 
@@ -1328,10 +1321,9 @@ class _MapPageState extends ConsumerState<MapPage> {
         // nativ, sein Tipp kommt deshalb aus dem Zeichner und nicht aus
         // `MapHost.pointTaps`.
         FactCollectOverlay(
-          // Der eigene Standort als Figur, Schritt 18. Seit P30 **in** der
+          // Der eigene Standort als Figur liegt **in** der
           // Sammel-Überlagerung, über den Ballons und dem Ziel-Pin, unter
-          // Münzflug und Karte; vorher lag sie unter den Ballons. Begründung
-          // dort bei `userMarker`.
+          // Münzflug und Karte (P30). Begründung dort bei `userMarker`.
           //
           // Im selben `Stack` wie die Kartenfläche, aus demselben Grund wie
           // die Ballons: die Bildschirmlagen des SDK zählen ab der linken
@@ -1378,15 +1370,15 @@ class _MapPageState extends ConsumerState<MapPage> {
         // die Maße der schwebenden Tab-Leiste nicht, und beide sind
         // unabhängig voneinander gegen die sichere Fläche bemessen.
         //
-        // **Eine gemessene Abweichung in der Malreihenfolge, seit P27c ohne
-        // sichtbare Folge.** Die Quelle staffelt: Ballons im
+        // **Eine gemessene Abweichung in der Malreihenfolge, ohne sichtbare
+        // Folge.** Die Quelle staffelt: Ballons im
         // Kartencontainer auf `zIndex:0` (`:3086`), Jagd-Pille auf 50
         // (`:1074`), Mini-Vorschau auf 60 (`:3845`), Münzflug auf 70
         // (`:1183`). Hier liegt die Pille **über** Karte und Münzflug,
         // weil `FactCollectOverlay` beide zusammen mit den Ballons trägt und
         // die Ballons unten bleiben müssen. Die Karte zum Ballon sitzt auf
         // derselben Höhe wie die Pille (unten 94,
-        // `FactTeaserCard.bottomOffsetFor`), aber seit P27c zeigt
+        // `FactTeaserCard.bottomOffsetFor`), aber
         // `FactCollectOverlay` sie während einer Jagd gar nicht, wie die
         // Quelle (`!activeHunt`, `screen-map.jsx:5924`). Übrig bleibt der
         // Münzflug unter der Pille, wenn während einer Jagd gesammelt wird.

@@ -60,7 +60,7 @@ void main() {
     // `<=` gegen `<` unterscheidet sich nur bei einer Entfernung von *exakt*
     // 1,5 Metern, und die ist nicht konstruierbar: `distanceInMetersTo`
     // rechnet die volle Haversine mit Sinus und Kosinus, und die Rundung
-    // trifft die Zahl nicht. Gemessen am 04.09.2026: der exakte Meridianbogen
+    // trifft die Zahl nicht. Gemessen: der exakte Meridianbogen
     // von 1,5 Metern ergibt 1,5000000003079498878, also knapp darüber.
     //
     // Damit gibt es keine Eingabe, die die beiden Fassungen trennt. Der Test

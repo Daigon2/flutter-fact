@@ -21,21 +21,14 @@
 /// Der Gewinn ist prüfbar: „nach 2,9 Sekunden läuft sie noch, nach 3,1 nicht
 /// mehr" ist ein Test über zwei Zahlen und kein Test über einen Zeitgeber.
 ///
-/// ## Die Richtung dreht die Figur nicht
+/// ## Die Richtung dreht die Figur nicht hier
 ///
-/// Ausdrücklich festgehalten, weil es die naheliegende Erwartung ist: die
-/// Peilung geht **nicht** an den Avatar. Die Quelle dreht stattdessen die
-/// **Karte** über den Kompass, und genau das baut Schritt 14. Der Kommentar im
-/// eingefrorenen Port sagt es wörtlich: „Heading rotiert NICHT die Figur (die
-/// PWA dreht stattdessen die Karte via Kompass)". Eine Figur, die sich dreht,
-/// während sich die Karte unter ihr mitdreht, zeigte die Richtung zweimal.
-///
-/// **Überholt seit `cd5b640` (23.10.2026)**, gemessen in P30: die Quelle
-/// startet seitdem mit Norden oben und dreht die Figur relativ zur Karte in
-/// die Blickrichtung (`setYaw`, `screen-map.jsx:2693-2697`). Seit P31b tut
-/// der Neubau dasselbe, aber nicht hier: die Drehung hängt an Kompass und
-/// Kartenrichtung und nicht an der Bewegung, sie steht in `avatar_yaw.dart`.
-/// Bei „mitdrehen“ ist sie fast 0, die Richtung erscheint also nicht zweimal.
+/// Die Quelle dreht die Figur relativ zur Karte in die Blickrichtung
+/// (`setYaw`, `screen-map.jsx:2693-2697`, seit `cd5b640`). Der Neubau tut
+/// dasselbe (P31b), aber nicht in dieser Datei: die Drehung hängt an Kompass
+/// und Kartenrichtung und nicht an der Bewegung, sie steht in
+/// `avatar_yaw.dart`. Bei „mitdrehen“ ist sie fast 0, die Richtung erscheint
+/// also nicht zweimal.
 library;
 
 import 'package:fact_app/map/domain/map_position.dart';
@@ -54,7 +47,7 @@ enum AvatarAnimation {
   /// Geht.
   walk('walk'),
 
-  /// Winkt. Von keinem Aufrufer benutzt, in der Figur vorhanden; seit P31b
+  /// Winkt. Von keinem Aufrufer benutzt, in der Figur vorhanden,
   /// mit dem Fix aus `3c92372` (rechter Arm nach außen statt hinter den
   /// Kopf).
   wave('wave');

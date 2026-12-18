@@ -19,7 +19,7 @@ import 'package:flutter_test/flutter_test.dart';
 /// obwohl München rund 600 Fakten hat. `lower('München')` ergibt `münchen`
 /// und passt nicht zum Frontend-Slug `muenchen`. Wer die Umsetzung hier
 /// ändert, muss die SQL-Funktion mitändern, und die liegt in einem anderen
-/// Repository. Seit P11 gilt der Slug der Datenbank, wenn sie einen schickt.
+/// Repository. Schickt die Datenbank einen Slug, gilt ihrer.
 void main() {
   group('slug, Gleichlauf mit _slugify', () {
     test('Umlaute werden ausgeschrieben, nicht entfernt', () {

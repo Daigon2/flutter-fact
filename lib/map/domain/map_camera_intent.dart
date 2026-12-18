@@ -1,7 +1,7 @@
 /// Absichten, die ein Feature beim Karten-Host abgibt.
 ///
 /// Der Host besitzt die Kamera (`lib/features/README.md`, „Was bewusst kein
-/// Feature ist", Entscheidung vom 28.08.2026). Ein Feature sagt deshalb nicht
+/// Feature ist"). Ein Feature sagt deshalb nicht
 /// „bewege die Kamera dorthin", sondern gibt eine Absicht ab; ob sie
 /// ausgeführt wird, entscheidet `map_camera_gate.dart`.
 ///
@@ -127,9 +127,9 @@ sealed class MapCameraIntent {
 
   /// Ob diese Absicht die Kamera freistellt, sobald sie ausgeführt wird.
   ///
-  /// Das Gegenstück zu [resumesFollow], seit P27b. Bis dahin stellte nur das
-  /// Verschieben mit dem Finger die Kamera frei, und eine Absicht des
-  /// Programms tat es nie. „Weg zeigen“ braucht genau das: die Übersicht
+  /// Das Gegenstück zu [resumesFollow] (P27b). Neben dem Verschieben mit dem
+  /// Finger kann damit auch eine Absicht des Programms die Kamera
+  /// freistellen. „Weg zeigen“ braucht genau das: die Übersicht
   /// (`mapStartOverview`, `screen-map.jsx:4752-4785`) setzt den Modus auf
   /// `overview`, und in dem folgt die Kamera dem GPS nicht. Ohne dieses Feld
   /// zöge der nächste Fix die Karte nach 800 ms zurück auf den Nutzer, und die

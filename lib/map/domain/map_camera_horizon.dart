@@ -8,16 +8,15 @@
 /// currently visible on the map" (`lib/src/controller.dart:1784`), im Code
 /// beider Plattformen existiert diese Prüfung aber nicht
 /// (`MapLibreMapController.java:913-925`, `MapLibreMapController.swift:562-571`,
-/// nachgesehen am 31.08.2026). Am Gerät kommt für einen Punkt hinter der
+/// im Code nachgesehen). Am Gerät kommt für einen Punkt hinter der
 /// Kamera eine endliche, plausibel aussehende, **gespiegelte** Zahl heraus
 /// (`REBUILD_STATUS.md`, „Die vier Gerätemessungen", Messung 3). Sichtfeld und
 /// Kamerahöhe gibt das Paket nicht heraus, `getVisibleRegion` liefert bei
 /// Neigung nur die achsparallele Box des Trapezes. Wer die Unterscheidung
 /// will, rechnet sie also selbst, und das ist diese Datei.
 ///
-/// Die Entscheidung, sie zu wollen, ist D-17, entschieden am 31.08.2026:
-/// `MapScreenPoint` trägt das Ergebnis als eigenes Feld, siehe
-/// `map_screen_point.dart`.
+/// Die Entscheidung, sie zu wollen, ist D-17: `MapScreenPoint` trägt das
+/// Ergebnis als eigenes Feld, siehe `map_screen_point.dart`.
 ///
 /// ## Die Rechnung, und warum am Ende nur zwei Zahlen übrig bleiben
 ///
@@ -65,7 +64,7 @@
 ///
 /// ## Die beiden Zahlen, am Gerät gemessen
 ///
-/// **Die Bildmitte, `H/2`.** Am 30.08.2026 gemessen: die projizierte
+/// **Die Bildmitte, `H/2`.** Gemessen: die projizierte
 /// Kameramitte kommt auf (540,75 | 1200,94) Geräte-Pixel heraus, bei einer
 /// Kartenfläche von 1080 × 2400 Geräte-Pixeln, deren Mitte bei (540 | 1200)
 /// liegt (`REBUILD_STATUS.md`, „Ungefragter Fund A"). Unter einem Pixel
@@ -87,14 +86,14 @@
 /// 36,85° heraus, 0,06 % daneben.
 ///
 /// **Zweite, unabhängige Probe: das ganze Modell rechnet die Leiter nach.**
-/// Nachgerechnet am 31.08.2026 aus der Tabelle in `REBUILD_STATUS.md`, nicht
-/// neu am Gerät gemessen. Aus dem Fluchtwert und zwei der vierzehn Punkte
-/// (100 km und 20 km nach vorn) folgen die zwei Größen, die die Messnacht
-/// selbst als unsicher gekennzeichnet hat: die Lage des Kameraziels auf der
-/// Leiter (0,44 km nördlich des Startpunkts der Probe) und der Abstand `m` des
-/// Pols hinter dem Ziel (2,687 km). Mit diesen beiden trifft das Modell die
-/// **restlichen elf** Punkte auf 0,42 % im schlechtesten Fall, über einen
-/// Wertebereich von −3241 bis +3826 Pixeln.
+/// Nachgerechnet aus der Tabelle in `REBUILD_STATUS.md` („Ungefragter
+/// Fund C"), nicht neu am Gerät gemessen. Aus dem Fluchtwert und zwei der
+/// vierzehn Punkte (100 km und 20 km nach vorn) folgen die zwei Größen, die
+/// die Messnacht selbst als unsicher gekennzeichnet hat: die Lage des
+/// Kameraziels auf der Leiter (0,44 km nördlich des Startpunkts der Probe)
+/// und der Abstand `m` des Pols hinter dem Ziel (2,687 km). Mit diesen
+/// beiden trifft das Modell die **restlichen elf** Punkte auf 0,42 % im
+/// schlechtesten Fall, über einen Wertebereich von −3241 bis +3826 Pixeln.
 ///
 /// Und `m` lässt sich unabhängig vorhersagen: `m = D/sin θ`, mit `D = f`
 /// (MapLibre setzt den Abstand zum Kameraziel gleich der Brennweite) und dem

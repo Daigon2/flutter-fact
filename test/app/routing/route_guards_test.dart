@@ -56,9 +56,9 @@ void main() {
       // Startbildschirms ins Leere: die Merkung steht beim Tippen noch nicht,
       // die Weiche schickte sofort zurück, und beide Knöpfe täten nichts.
       //
-      // Es entsteht dabei **keine** Endlosschleife, entgegen einer früheren
-      // Fassung dieses Kommentars. `/splash` ist ein Fixpunkt, go_router leitet
-      // einmal um und ist fertig. Der Fehler wäre also still.
+      // Es entsteht dabei **keine** Endlosschleife: `/splash` ist ein
+      // Fixpunkt, go_router leitet einmal um und ist fertig. Der Fehler wäre
+      // also still.
       expect(
         resolveRedirect(hasLaunched: false, isSignedIn: false, location: login),
         isNull,

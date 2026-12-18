@@ -78,11 +78,10 @@ final class KeyValueActiveHuntStore implements ActiveHuntStore {
   /// Normalzustand jedes Nutzers, der gerade keine Jagd läuft; ihn zu melden
   /// hieße, die Senke bei jedem Start mit einer Nichtmeldung zu füllen.
   ///
-  /// **Seit P21b wird eine unlesbare Nutzlast auch gelöscht**, etwa eine der
-  /// Fassung 2 nach dem Update. Verworfen war sie schon vorher; liegen
-  /// bleiben ließ sie aber eine Leiche, die bei jedem Start erneut gemeldet
-  /// wurde. Das Löschen läuft im Hintergrund, der Vertrag verlangt ein
-  /// synchrones Lesen.
+  /// **Eine unlesbare Nutzlast wird außerdem gelöscht**, etwa eine ältere
+  /// Fassung nach einem Update. Liegen bliebe sonst eine Leiche, die bei jedem
+  /// Start erneut gemeldet würde. Das Löschen läuft im Hintergrund, der Vertrag
+  /// verlangt ein synchrones Lesen.
   @override
   ActiveHunt? readActiveHunt() {
     final String? raw = _store.readString(_key);

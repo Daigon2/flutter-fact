@@ -258,7 +258,7 @@ void main() {
       onBack: () => backs++,
     );
 
-    // `wallet.libraryKicker`, seit P37 „Mein Reisebuch“
+    // `wallet.libraryKicker`, „Mein Reisebuch“
     // (`translations.jsx:217`, gelesen in `screen-wallet.jsx:510`).
     expect(find.text('‹ Mein Reisebuch'), findsOneWidget);
 

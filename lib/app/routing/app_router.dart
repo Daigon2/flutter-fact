@@ -25,8 +25,7 @@ import 'package:go_router/go_router.dart';
 ///
 /// Bewusst **kein** `refreshListenable`: dafür bräuchte es eine
 /// `ChangeNotifier`-Brücke, und ADR-003 schließt `ChangeNotifier` für neuen
-/// Code aus. Ein früherer Kommentar an dieser Stelle empfahl genau das und war
-/// damit falsch.
+/// Code aus.
 final appRouterProvider = Provider<GoRouter>((ref) {
   final router = GoRouter(
     // Die PWA startet auf der Karte: `app.jsx:68-70` setzt `'map'`, sofern

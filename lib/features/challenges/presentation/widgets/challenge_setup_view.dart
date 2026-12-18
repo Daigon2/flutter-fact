@@ -157,7 +157,7 @@ class _ChallengeSetupViewState extends ConsumerState<ChallengeSetupView> {
     return _spaced(<Widget>[
       _hero(strings),
       // `marginBottom: 6`, `:1843`. Der Abstand oben ist der von „Dauer“, weil
-      // hier seit P50 der Kopf darübersteht.
+      // hier der Kopf darübersteht.
       Padding(
         padding: const EdgeInsets.only(left: 4, top: 10, bottom: 6),
         child: _sectionLabel(strings.text('challenge.difficulty'), colors),
@@ -326,9 +326,9 @@ class _ChallengeSetupViewState extends ConsumerState<ChallengeSetupView> {
   /// gemeinsam“), bis es die Gruppen-Jagd gibt (J35).
   ///
   /// **Ein Sinnbild je Pille.** Das Emoji steckt im übersetzten Text
-  /// (`challenge.pills.routes` ist „🕵️ Versteckte Spuren"). Bis P46 stand hier
-  /// ein zweites daneben, wie früher in der PWA; die hat ihres entfernt
-  /// (`screen-challenge.jsx:501`). E-115.
+  /// (`challenge.pills.routes` ist „🕵️ Versteckte Spuren"). Ein zweites
+  /// daneben wäre doppelt; die PWA hat ihres entfernt
+  /// (`screen-challenge.jsx:501`, E-115).
   static const List<String> _heroPillKeys = <String>[
     'challenge.pills.routes',
     'challenge.pills.stops',

@@ -7,8 +7,8 @@ import 'package:flutter/widgets.dart';
 /// `02_Frontend/app/screen-auth.jsx:385-399` beschreibt.
 ///
 /// [left] ist ein Anteil der Breite (CSS `left: '30%'`), [top] ein Pixelwert von
-/// oben. Bezugsfläche ist seit P34b der Block der Wortmarke (`.splash-mark`,
-/// `position: relative`), nicht mehr der Bildschirm, siehe [SplashPinField].
+/// oben. Bezugsfläche ist der Block der Wortmarke (`.splash-mark`,
+/// `position: relative`), nicht der Bildschirm, siehe [SplashPinField].
 /// Beide beziehen sich auf die **linke obere Ecke der Blase**, nicht auf ihren
 /// Mittelpunkt: CSS positioniert die Kanten. Negative Werte liegen links
 /// neben oder über dem Block.
@@ -51,10 +51,9 @@ class SplashPinSpec {
 /// größte Block abgetippter Zahlen auf diesem Bildschirm, und ein Zahlendreher
 /// darin fällt beim Ansehen niemandem auf.
 ///
-/// Bis P34b standen hier die Werte vom Juni (`top` 70 bis 185 ab der Safe
-/// Area). Die Quelle hat die Pins im Oktober an die Wortmarke gehängt, mit dem
-/// Grund im Kommentar `screen-auth.jsx:381-383`: auf kleinen Handys schob sich
-/// der Schriftzug beim Scrollen in die fest stehenden Ballons.
+/// Die Pins hängen an der Wortmarke und nicht an der Safe Area, mit dem Grund
+/// aus `screen-auth.jsx:381-383`: auf kleinen Handys schob sich der
+/// Schriftzug sonst beim Scrollen in die fest stehenden Ballons.
 const List<SplashPinSpec> splashPins = <SplashPinSpec>[
   SplashPinSpec(
     left: 0.02,

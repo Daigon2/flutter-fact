@@ -21,15 +21,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Der Startbildschirm, `02_Frontend/app/screen-auth.jsx:357-528`.
 ///
-/// ## Aufbau seit P34b, wie die PWA vom Oktober
+/// ## Aufbau
 ///
 /// Von oben: Wortmarke mit den fünf Ballons daran, ein Satz, was die App macht
 /// (`splash.pitch`), das Zitat aus den Sprachdateien, die Zahlen, Abstand,
 /// Sprachzeile, „Jetzt registrieren“, „Ohne Konto erkunden“ mit dem
-/// Gast-Hinweis darunter, zuletzt „Schon ein Konto? Anmelden“ als Textzeile.
-/// Bis P34b stand „Anmelden“ als zweiter Knopf vor dem Gast-Weg; die Quelle
-/// hat das in `7ec853f` und `12f154f` umgestellt. Die Abstände stehen in
-/// [SplashLayout], weil die Quelle sie mit der Bildschirmhöhe schrumpft.
+/// Gast-Hinweis darunter, zuletzt „Schon ein Konto? Anmelden“ als Textzeile
+/// (Reihenfolge der Quelle seit `7ec853f` und `12f154f`). Die Abstände stehen
+/// in [SplashLayout], weil die Quelle sie mit der Bildschirmhöhe schrumpft.
 ///
 /// ## Das ist kein Ladebildschirm
 ///
@@ -39,11 +38,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// gleichrangige Ausgänge hat.
 ///
 /// Den zeitgesteuerten Lade-Splash der PWA (`index.html:229-300`, Kachel mit
-/// „!“ auf `#15171A`, `MIN_MS = 1200`) gibt es seit P34 wieder, aber nicht
-/// hier: er liegt als `LaunchVeil` in `lib/app/launch/` über jedem ersten
-/// Bildschirm. Zwischen dem 06.06.2026 (`83be52f`) und dem 17.10.2026
-/// (`f1265cf`) war er in der Quelle toter Code; `16170b2` und `316af1c` haben
-/// ihn zurückgebracht und vom Blinken befreit.
+/// „!“ auf `#15171A`, `MIN_MS = 1200`) gibt es auch, aber nicht hier: er liegt
+/// als `LaunchVeil` in `lib/app/launch/` über jedem ersten Bildschirm. Seine
+/// Geschichte in der Quelle steht in `docs/rebuild/p34-splash.md`.
 ///
 /// Dazu kommt der Kopfhörer-Knopf, der keinen Ausgang bildet, sondern einen
 /// Dialog öffnet. Warum dieser Bildschirm seine Wirkung nicht selbst kennt,
@@ -65,8 +62,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// `padding-top: env(safe-area-inset-top)` und `padding-bottom` an den `body`
 /// und rechnet `#root` auf `100dvh` minus beide Insets. `ScreenFrame` ist mit
 /// `height: 100%` das Kind darin (`chrome.jsx:133-136`). Der **ganze**
-/// Bildschirm wird also nach unten geschoben, Verlauf eingeschlossen. Seit
-/// P34b hängen die Ballons an der Wortmarke und rücken mit ihr ohnehin ein.
+/// Bildschirm wird also nach unten geschoben, Verlauf eingeschlossen. Die
+/// Ballons hängen an der Wortmarke und rücken mit ihr ohnehin ein.
 ///
 /// Dass `chrome.jsx:128,144,146` Statusleiste und Home-Indikator nur in der
 /// Desktop-Rahmenansicht zeichnet, sagt darüber nichts: das ist die Attrappe
@@ -75,13 +72,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// ## Schmale Geräte und große Systemschrift: gemessen, nicht geschätzt
 ///
 /// Die Quelle ist auf 390 logische Pixel Breite gebaut (`chrome.jsx:135`), und
-/// die Sprachauswahl hat quer wenig Luft. Ein früherer Stand dieses Kommentars
-/// hielt jede Messung dazu für unbrauchbar, weil `flutter test` die Schriften
-/// aus `pubspec.yaml` nicht lädt und jeden Buchstaben als Quadrat der
-/// Schriftgröße zeichnet. Das war richtig und ist erledigt:
-/// `test/support/app_fonts.dart` lädt sie, und die Tests dieses Bildschirms
-/// benutzen den Helfer. Zum Größenvergleich: "FACT" belegt mit der
-/// Ersatzschrift 256 Pixel bei Größe 64, in Nunito Black 166.
+/// die Sprachauswahl hat quer wenig Luft. Gemessen wird mit echten Schriften:
+/// `flutter test` lädt die Schriften aus `pubspec.yaml` nicht und zeichnet
+/// jeden Buchstaben als Quadrat der Schriftgröße, deshalb benutzen die Tests
+/// dieses Bildschirms `test/support/app_fonts.dart`. Zum Größenvergleich:
+/// "FACT" belegt mit der Ersatzschrift 256 Pixel bei Größe 64, in Nunito
+/// Black 166.
 ///
 /// Mit echten Schriften gemessen, deutscher Text, `textScaler` bis 4.0 auf
 /// 390 x 844, 360 x 640 und 320 x 480: der Bildschirm läuft **nirgends** über.
@@ -151,10 +147,9 @@ class SplashPage extends ConsumerStatefulWidget {
   /// Bewusst **nicht** `tok.bg` aus `useAuthTokens` (`screen-auth.jsx:11`).
   /// Diese Farbe ist auf diesem Bildschirm überhaupt nicht sichtbar: der
   /// vierschichtige Verlauf liegt mit `position: absolute; inset: 0` darüber
-  /// (`screen-auth.jsx:274-277`) und deckt sie vollständig ab. Ein früherer
-  /// Stand hatte hier `#13100E`, also `tok.bg` des **dunklen** Themes, während
-  /// `app.dart` bewusst hell startet (`storage.jsx:117`). Das war zweifach
-  /// falsch: falsches Theme und falsches Element.
+  /// (`screen-auth.jsx:274-277`) und deckt sie vollständig ab. Dazu wäre
+  /// `#13100E` das `tok.bg` des **dunklen** Themes, während `app.dart` bewusst
+  /// hell startet (`storage.jsx:117`).
   static const Color surface = Color(0xFF0F0D0A);
 
   /// Was der Kopfhörer-Knopf auslöst.
@@ -238,8 +233,7 @@ class _SplashPageState extends ConsumerState<SplashPage>
   /// dass um diese Eigenheit herumgepatcht wurde, statt sie zu beheben.
   ///
   /// Hier wird die Merkung nur auf diesem Weg gesetzt. Anmeldung und
-  /// Registrierung setzen sie bei **erfolgreichem** Abschluss, das ist Schritt 9
-  /// und 10.
+  /// Registrierung setzen sie bei **erfolgreichem** Abschluss.
   void _exploreWithoutAccount() {
     // Der Zustand steht sofort, gespeichert wird im Hintergrund. Die Navigation
     // hängt nicht am Schreibvorgang, deshalb ist das Loslassen hier richtig.

@@ -75,8 +75,8 @@ import '../../../../support/test_clock.dart';
 ///
 /// Gegenstand ist hier die Verdrahtung: welche Werte der Bildschirm einsetzt,
 /// solange die besitzenden Domänen fehlen, dass die Kartenfläche unter dem
-/// Chrome liegt, dass der Modus-Umschalter wirklich schaltet, und seit Schritt
-/// 13 **welche Kameraabsicht wann abgegeben wird**. Die Maße stehen im Test des
+/// Chrome liegt, dass der Modus-Umschalter wirklich schaltet, und **welche
+/// Kameraabsicht wann abgegeben wird**. Die Maße stehen im Test des
 /// Chrome, die Zahlen jeder Absicht in `map_camera_intents_test.dart`.
 ///
 /// **Hier steht kein `MapSurface`, sondern ein Stellvertreter.** Regel 18
@@ -84,9 +84,10 @@ import '../../../../support/test_clock.dart';
 /// Test, der ihn doch nimmt, holt genau die Abhängigkeit zurück, die die Regel
 /// fernhält; das Prüfskript sieht es nicht, weil seine Feature-Regel an
 /// `^lib/features/` hängt und `test/` nicht darunter fällt. Der Stellvertreter
-/// misst außerdem **mehr** als vorher: `isA<MapSurface>()` prüft einen Typ,
-/// `identical` prüft die Durchreiche. Dass die echte Karte im Baum landet,
-/// gehört zum Adapter und steht in `test/app/routing/app_routes_test.dart`.
+/// misst außerdem **mehr** als ein Typtest: `isA<MapSurface>()` prüft
+/// einen Typ, `identical` prüft die Durchreiche. Dass die echte Karte im
+/// Baum landet, gehört zum Adapter und steht in
+/// `test/app/routing/app_routes_test.dart`.
 ///
 /// Nebenbei fällt eine Fehlerquelle weg, an der nichts geschrieben stand: die
 /// echte Fläche lud in jedem dieser Tests den gebackenen Stil, und `rootBundle`
@@ -173,8 +174,8 @@ void main() {
     ProgressSnapshot? serverProgress,
     List<City> cities = const <City>[],
     AppLanguage language = AppLanguage.de,
-    // Die alten Tests setzen voraus, dass die Karte mitdreht; der Standard
-    // der App ist seit P26c Norden oben und hat eigene Tests.
+    // Diese Tests setzen voraus, dass die Karte mitdreht; der Standard der
+    // App ist Norden oben und hat eigene Tests.
     MapOrientation mapOrientation = MapOrientation.heading,
   }) {
     // **Mit `addTearDown`, und das ist seit Schritt 12 keine Kosmetik mehr:**
@@ -978,7 +979,7 @@ void main() {
       await mapComesAlive(tester, zoom: 16);
       expect(cues!.cheers.value, 0);
 
-      // Erst südlich, dann am Fakt: seit P29 sammelt nur das Ankommen.
+      // Erst südlich, dann am Fakt: nur das Ankommen sammelt (P29).
       await emitFix(tester, fixAt(latitude: 48.1351 - 0.003));
       await emitFix(tester, fixAt());
 
@@ -1074,10 +1075,10 @@ void main() {
       // entsteht ohne Position gar kein Kameraaufruf (`recenter` kehrt bei
       // `:2978-2979` sofort zurück), hier entsteht ein Befehl mit leerer
       // Änderung, weil das Einrasten nur über einen Befehl lösbar ist
-      // (`:3182`, unbedingt). Geprüft war das bisher nur an der reinen
-      // Funktion: `if (camera == null)` zu `if (camera == null || _target ==
-      // null)` zu ändern, überlebte alle 1177 Tests, weil der einzige Test
-      // ohne Ortung den **langen** Druck benutzte.
+      // (`:3182`, unbedingt). Ohne diese Probe auf Seitenebene überlebte die
+      // Mutation `if (camera == null)` zu `if (camera == null || _target ==
+      // null)` die ganze Suite, weil der einzige andere Test ohne Ortung den
+      // **langen** Druck benutzt.
       await pumpPage(tester, container: newContainer());
       await mapComesAlive(tester);
 
@@ -1429,14 +1430,13 @@ void main() {
     // innerhalb der fingierten Zeit entsteht, kommt auch nach 200 Millisekunden
     // in `runAsync` nicht zurück; wird dagegen `pumpWidget` selbst innerhalb
     // von `runAsync` gerufen, sind die zwölf Bilder in Millisekunden da.
-    // Nachgemessen am 29.08.2026 mit vier Wegwerf-Proben, und mit einer
-    // fünften für den vollständigen Rahmen dieser Datei: Riverpod-Container,
-    // Ortungsstrom, Kamerastrom und `TickerMode` überstehen es unverändert.
+    // Nachgemessen mit vier Wegwerf-Proben, und mit einer fünften für den
+    // vollständigen Rahmen dieser Datei: Riverpod-Container, Ortungsstrom,
+    // Kamerastrom und `TickerMode` überstehen es unverändert.
     //
-    // Deshalb gibt es hier **keinen Test-Haken mehr**. `MapPage` hatte einen
-    // (`debugBuildBalloonImages`), begründet mit „überhaupt nicht prüfbar";
-    // das galt für den einen Aufbau, der probiert worden war. Eine öffentliche
-    // Fläche weniger an einem Widget, das der Routen-Adapter baut.
+    // Deshalb braucht `MapPage` **keinen Test-Haken** für die Ballonbilder:
+    // eine öffentliche Fläche weniger an einem Widget, das der
+    // Routen-Adapter baut.
 
     /// Wartet, bis die zwölf echten Ballonbilder gezeichnet sind.
     ///
@@ -1456,14 +1456,14 @@ void main() {
     testWidgets('die Bilder gehen vor der Überlagerung an den Host', (
       tester,
     ) async {
-      // **Die Reihenfolge ist die Zusicherung, und sie war verletzt.**
+      // **Die Reihenfolge ist die Zusicherung.**
       // `MapHost.registerOverlayImages` verlangt, vor `setOverlay` gerufen zu
       // werden; der Host meldet sonst jede Stil-Kennung als
       // `map.overlay.unknown_style`. Die Fakten kommen aus dem Netz, die Bilder
-      // aus der Zeichenschleife, und bis zum 29.08.2026 gewann, wer schneller
-      // war: kamen die Fakten zuerst, feuerte die Meldung mit allen zwölf
+      // aus der Zeichenschleife. Ohne Reihenfolge gewönne, wer schneller ist:
+      // kämen die Fakten zuerst, feuerte die Meldung mit allen zwölf
       // Kategorien, und ein „doch alles da" gibt es hinterher nicht. Der
-      // einzige Schutz gegen eine wirklich vertippte Kennung war damit ein
+      // einzige Schutz gegen eine wirklich vertippte Kennung wäre damit ein
       // Fehlalarm bei jedem Start.
       await tester.runAsync(() async {
         await pumpPage(tester, container: newContainer());
@@ -1515,9 +1515,9 @@ void main() {
 
     testWidgets('scheitert das Zeichnen, wird beim gleichen Bildverhältnis '
         'erneut gezeichnet', (tester) async {
-      // Bis zum 15.12.2026 merkte sich der Bildschirm das Bildverhältnis
-      // **vor** dem Zeichnen. Scheiterte es einmal, galt es trotzdem als
-      // erledigt, und auf demselben Gerät gab es keinen zweiten Versuch: die
+      // Der Bildschirm merkt sich das Bildverhältnis erst **nach** dem
+      // Zeichnen. Merkte er es sich vorher, gälte ein gescheiterter Versuch
+      // als erledigt, und auf demselben Gerät gäbe es keinen zweiten: die
       // Fakt-Ballons fehlten für den Rest der Sitzung.
       int calls = 0;
       Future<List<MapOverlayImage>> flaky({required double pixelRatio}) {
@@ -2397,11 +2397,9 @@ void main() {
   });
 
   group('Ein gesammelter Fakt bleibt gesammelt', () {
-    // **Diese Verdrahtung hatte bis zum 02.09.2026 keinen einzigen Test**,
-    // und sie ist genau die Sorte, die `REBUILD_STATUS.md` als Muster 10
-    // führt: wenige Zeilen Durchreichung, die in der App wirklich laufen. Bis
-    // dahin gab es auch nichts zu prüfen, das Sammeln endete in einer
-    // Diagnosemeldung.
+    // Diese Verdrahtung ist genau die Sorte, die `REBUILD_STATUS.md` als
+    // Muster 10 führt: wenige Zeilen Durchreichung, die in der App wirklich
+    // laufen und sonst kein Test sieht.
 
     const MapOverlay numericOverlay = MapOverlay(
       id: factOverlayId,
@@ -2417,8 +2415,8 @@ void main() {
       ],
     );
 
-    /// Erst ein Fix gut 300 m südlich, dann einer neben dem Fakt: seit P29
-    /// springt ein Fakt nur beim Ankommen auf, nicht beim ersten Fix
+    /// Erst ein Fix gut 300 m südlich, dann einer neben dem Fakt: ein Fakt
+    /// springt nur beim Ankommen auf, nicht beim ersten Fix
     /// (`docs/rebuild/p29-ankunft.md`).
     Future<void> arriveAtFact(WidgetTester tester) async {
       await emitFix(tester, fixAt(latitude: 48.1351 - 0.003));

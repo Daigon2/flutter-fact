@@ -52,19 +52,16 @@
 /// Das goldene Aussehen (es gibt weder Auslöser noch Bild) und das
 /// automatische Einsammeln bei 18 Metern.
 ///
-/// **Das Antippen ist seit Schritt 20 da**, siehe [FactBalloonOverlay.onBalloonTap].
-/// Der Kommentar hier nannte dafür bis dahin Schritt 21, und das war falsch:
-/// Schritt 21 hat die Fakt-Akte gebaut und ausdrücklich **ohne** Einstieg,
-/// mit dem Vermerk „Öffnen darf sie erst Schritt 20". Ein naher Ballon ist
-/// genau der Fall, in dem gesammelt wird, er gehört also hierher und nicht
-/// dorthin.
+/// **Das Antippen gehört hierher**, siehe [FactBalloonOverlay.onBalloonTap],
+/// und nicht zur Fakt-Akte: ein naher Ballon ist genau der Fall, in dem
+/// gesammelt wird.
 ///
-/// **Der Tutorial-Anker `balloon` stand bis zum 31.08.2026 auch hier**, mit dem
-/// Vermerk, er zeige auf den Marker nächst der **Rahmenmitte** und nicht nächst
-/// dem Nutzer und müsse auch ohne Ortung existieren. Genau deshalb ist er
-/// **nicht** hier gelandet, sondern in `discovery_balloon_anchor.dart`: diese
-/// Datei kennt nur, was innerhalb von 150 Metern liegt, der Anker braucht aber
-/// auch die fernen Punkte und einen Rückfall ohne jeden Ballon.
+/// **Der Tutorial-Anker `balloon` gehört nicht hierher**, sondern nach
+/// `discovery_balloon_anchor.dart`: er zeigt auf den Marker nächst der
+/// **Rahmenmitte** und nicht nächst dem Nutzer und muss auch ohne Ortung
+/// existieren. Diese Datei kennt nur, was innerhalb von 150 Metern liegt, der
+/// Anker braucht aber auch die fernen Punkte und einen Rückfall ohne jeden
+/// Ballon.
 ///
 /// **Der atmende Bodenschatten ist zur Hälfte gebaut, und die Trennlinie ist
 /// belegt.** `coinShadowNear` gehört zum Hüpfen: `screen-map.jsx:2300-2303`
@@ -124,7 +121,7 @@ class FactBalloonOverlay extends ConsumerStatefulWidget {
   ///
   /// ## `null` heißt: diese Fläche verschluckt nichts
   ///
-  /// Ohne Rückruf liegt die ganze Überlagerung wie bisher in einem
+  /// Ohne Rückruf liegt die ganze Überlagerung in einem
   /// [IgnorePointer], jede Geste gehört der Karte. Mit Rückruf wird **nur**
   /// die Fläche jedes einzelnen Ballons berührbar, nicht der Stapel: ein
   /// [Stack] ohne getroffenes Kind nimmt an dieser Stelle nichts an, ein
@@ -297,8 +294,7 @@ class _FactBalloonOverlayState extends ConsumerState<FactBalloonOverlay>
               final MapScreenPoint? at = located[i];
               // **Ein gespiegelter Punkt bekommt keinen Eintrag**, und damit
               // keinen Ballon: seine Lage sieht gültig aus und liegt
-              // geometrisch nirgends, siehe [_screen]. Bis zum 31.08.2026
-              // stand hier nur die `null`-Prüfung und der Rest als Prosa.
+              // geometrisch nirgends, siehe [_screen].
               if (at != null && at.isInFrontOfCamera) {
                 screen[points[i].id] = at;
               }
@@ -445,9 +441,9 @@ class _FactBalloonOverlayState extends ConsumerState<FactBalloonOverlay>
   /// benutzen.** Das ist Absicht: `controller.dart:1779` sagt „screen pixels
   /// (not display pixels)", und dieser Satz kann beides heißen.
   ///
-  /// **Am 30.08.2026 am Gerät gemessen: es ist das Geräteraster**, deshalb
-  /// steht die Division hier. **Seit `discovery_balloon_anchor.dart` gibt es
-  /// eine zweite, benannte und begründete Stelle**: der `balloon`-Anker der
+  /// **Am Gerät gemessen: es ist das Geräteraster**, deshalb steht die
+  /// Division hier. **In `discovery_balloon_anchor.dart` gibt es eine
+  /// zweite, benannte und begründete Stelle**: der `balloon`-Anker der
   /// Tutorial-Führung nimmt denselben rohen Kartenpunkt entgegen und kann ihn
   /// nicht über diesen Zeichner beziehen, ohne Regel 18 zu verletzen. Zwei
   /// Stellen sind eine bewusste Entscheidung und keine stille Verdopplung,

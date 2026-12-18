@@ -112,6 +112,20 @@ niemand. P21 muss `get_fact_puzzles` mit der Sprache der App nehmen.
   werden, aber nicht freigegeben. Die Einreichung bleibt liegen. Es fehlt ein Weg,
   Englisch dazuzuschreiben (D11).
 
+## Lebenslauf einzelner Ergänzungsschlüssel
+
+Aus dem Kopfkommentar von `app_strings_supplement_test.dart` übernommen (P25):
+
+- `map.teaser.locationUnknown` kam mit Schritt 20 (02.09.2026) und ging mit
+  P27b (15.12.2026): die Karte im Aussehen von `NextFactBadge` hat keine
+  Entfernungszeile mehr.
+- `map.teaser.metersToCollect` kam mit P08b und ging am selben Tag mit P27b;
+  die Entfernung steht seitdem in der Handlung der Karte.
+- `audio.dialog.volumeHint`, `fact.sourceMissing`, `cat.kult` und `cat.dark`
+  kamen mit P37 (15.12.2026) in die PWA und sind aus der Ergänzung gelöscht.
+- `username.hintOnce` (P06) ersetzt `username.hint`, dessen „später änderbar“
+  seit der Entscheidung „Name einmal setzen“ falsch ist.
+
 ## 7. Offen
 
 - D11 an Dairen, J31 an Janek.

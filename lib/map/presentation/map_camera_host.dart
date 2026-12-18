@@ -92,7 +92,7 @@ class _Steering {
 ///
 /// ## Die Überlagerungen führt er nicht selbst
 ///
-/// Seit Schritt 15 verlangt `MapHost` außer der Kamera auch Punkte und Bilder.
+/// `MapHost` verlangt außer der Kamera auch Punkte und Bilder.
 /// Dieses Objekt beantwortet die drei Methoden, **entscheidet aber nichts
 /// davon**: es reicht sie an [MapOverlayHost] weiter, der seinen eigenen
 /// Zustand und seine eigene Naht zum SDK hat. Die beiden teilen sich nichts
@@ -147,16 +147,15 @@ class MapCameraHost implements MapHost {
   ///
   /// ## Was ein zu langes Fenster kostet, und was es ausdrücklich nicht kostet
   ///
-  /// Ein früherer Kommentar an dieser Stelle sagte, ein zu spät endendes
-  /// Fenster verschlucke „eine echte Zwei-Finger-Drehung kurz danach". Das
-  /// stand für einen bekannten Preis von 200 ms und war **falsch**: das
-  /// Fenster verlängert sich mit jedem eigenen Aufruf, und ein Kompass-Folgen
-  /// tickt schneller, als es lang ist. Solange es folgt, wäre das Fenster
-  /// **dauerhaft** offen und die Blickrichtung gar nicht mehr einrastbar,
-  /// also genau in der Lage, in der Vorrangregel 2 gebraucht wird.
+  /// Ein reines Zeitfenster würde nicht nur eine Zwei-Finger-Drehung kurz
+  /// danach verschlucken: das Fenster verlängert sich mit jedem eigenen
+  /// Aufruf, und ein Kompass-Folgen tickt schneller, als es lang ist. Solange
+  /// es folgt, wäre das Fenster **dauerhaft** offen und die Blickrichtung gar
+  /// nicht mehr einrastbar, also genau in der Lage, in der Vorrangregel 2
+  /// gebraucht wird.
   ///
-  /// Deshalb ist die Frage „steuert der Host gerade" seit dieser Behebung
-  /// nicht mehr allein eine Frage der Zeit, siehe [_hostIsSteering]: eine
+  /// Deshalb ist die Frage „steuert der Host gerade" nicht allein eine Frage
+  /// der Zeit, siehe [_hostIsSteering]: eine
   /// Drehung, die **nicht** zu dem passt, was der Host zuletzt selbst gesetzt
   /// hat, gilt trotz offenem Fenster als Drehung des Nutzers. Was ein zu
   /// langes Fenster weiterhin verschluckt, ist ein Schieben oder Zoomen des
@@ -492,7 +491,7 @@ class MapCameraHost implements MapHost {
   /// ## Warum der Skalierungsfaktor mitkommt, und warum er hier Pflicht ist
   ///
   /// [MapViewport] misst in **Stilpixeln**, die Projektion antwortet in
-  /// **Geräte-Pixeln** (`map_screen_point.dart`, am 30.08.2026 gemessen). Der
+  /// **Geräte-Pixeln** (`map_screen_point.dart`, am Gerät gemessen). Der
   /// Horizont der geneigten Karte braucht beide Größen in **einer** Formel,
   /// nämlich die Flächenhöhe im Geräteraster (`map_camera_horizon.dart`,
   /// D-17). Diese Umrechnung ist damit die eine Stelle, an der die beiden
@@ -560,17 +559,18 @@ class MapCameraHost implements MapHost {
   ///
   /// ## Absichten vor der ersten Karte werden fallen gelassen
   ///
-  /// Der Vertrag in `map_host.dart` hält diese Frage ausdrücklich offen und
-  /// nennt drei Antworten: fallen lassen, die letzte aufheben und nachholen,
-  /// oder alle aufheben. **Hier ist es „fallen lassen", mit eigenem
-  /// Diagnose-Ereignis.**
+  /// Der Vertrag in `map_host.dart` überlässt diese Frage dem Host. Drei
+  /// Antworten sind möglich: fallen lassen, die letzte aufheben und
+  /// nachholen, oder alle aufheben. **Hier ist es „fallen lassen", mit
+  /// eigenem Diagnose-Ereignis.**
   ///
   /// Der Grund ist der Bestand an Aufrufern: der einzige belegte Fall für
   /// „aufheben und nachholen" ist der Sky-Fall, der sich in der Quelle in
   /// einem Ref merkt und später gerufen wird (`screen-map.jsx:1743-1747`).
-  /// Den gibt es in diesem Schritt nicht. Eine Warteschlange auf Vorrat wäre
-  /// Zustand, den niemand prüft, und ADR-002 lässt die Struktur mit dem
-  /// belegten Bedarf wachsen.
+  /// Im Neubau hält das Feature ihn selbst zurück, bis die Karte steuerbar
+  /// ist (`map_page.dart`, `_deliverPendingSkyFall`). Eine Warteschlange auf
+  /// Vorrat wäre Zustand, den niemand prüft, und ADR-002 lässt die Struktur
+  /// mit dem belegten Bedarf wachsen.
   ///
   /// **Der Auslöser, ab dem das zu ändern ist:** die erste Absicht, die
   /// zuverlässig vor dem Mounten der Karte entsteht. Dann ist die Antwort
@@ -726,7 +726,7 @@ class MapCameraHost implements MapHost {
   /// Binden.
   ///
   /// **Die Neigung ist die zuletzt gemeldete, und die ist gemessen bis zu
-  /// 140 ms alt.** Am 30.08.2026 belegt (`REBUILD_STATUS.md`, „Die vier
+  /// 140 ms alt.** Belegt in `REBUILD_STATUS.md` („Die vier
   /// Gerätemessungen", Messung 4): `cameraPosition` ist ein in Dart
   /// zwischengespeicherter Wert aus `onCameraMove` und wird nur alle 70 bis
   /// 140 ms nachgeführt, während `toScreenLocation` jedes Mal wirklich fragt.

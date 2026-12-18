@@ -766,11 +766,10 @@ void main() {
 
   group('Der Plan', () {
     test('die angesagte Dauer ist die gewählte, nicht die geschätzte', () {
-      // **E-45, entschieden am 30.08.2026.** Die Quelle rechnet
-      // `estimatedDurationMin: stops.length * 14` (`hunt-generator.jsx:354`)
-      // und sagt dem Nutzer damit 70 Minuten an, obwohl er unmittelbar davor
-      // 30 gewaehlt hat. Der Neubau weicht hier bewusst ab: die gewählte
-      // Dauer gilt.
+      // **E-45.** Die Quelle rechnet `estimatedDurationMin: stops.length * 14`
+      // (`hunt-generator.jsx:354`) und sagt dem Nutzer damit 70 Minuten an,
+      // obwohl er unmittelbar davor 30 gewählt hat. Der Neubau weicht hier
+      // bewusst ab: die gewählte Dauer gilt.
       //
       // Die 70 steht in der Zusicherung mit, weil genau sie herauskäme, wenn
       // jemand die Rechnung der Quelle wieder einsetzt.

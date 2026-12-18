@@ -25,7 +25,7 @@ bool factAutoCollectsAt(double distanceInMeters) =>
     distanceInMeters <= factAutoCollectRadiusInMeters;
 
 /// Wie weit man den Radius verlassen haben muss, damit ein vorgemerkter Fakt
-/// wieder aufspringen darf (J9, 16.12.2026).
+/// wieder aufspringen darf (J9).
 ///
 /// Ein zweiter, größerer Kreis statt derselben Grenze: bei 18 m zitterte das
 /// GPS sonst einen Fakt am Rand immer wieder frei und wieder herein.

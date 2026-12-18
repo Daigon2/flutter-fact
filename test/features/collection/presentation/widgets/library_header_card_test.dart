@@ -61,7 +61,7 @@ void main() {
   testWidgets('die Karte zeigt Zahl, Städte und Medaillen', (tester) async {
     await pumpCard(tester, collectedCount: 7, cityCount: 2, medalsEarned: 1);
 
-    // `wallet.libraryKicker`, seit P37 „Mein Reisebuch“
+    // `wallet.libraryKicker`, „Mein Reisebuch“
     // (`translations.jsx:217`, gelesen in `screen-wallet.jsx:877`).
     expect(find.text('MEIN REISEBUCH'), findsOneWidget);
     expect(find.text('7 Geschichten\naus deinen Städten'), findsOneWidget);
@@ -161,8 +161,7 @@ void main() {
   });
 
   testWidgets('„bald verfügbar“ steht nicht mehr da', (tester) async {
-    // Die Rangliste gibt es seit P10, und die PWA zeigt die Zeile seit
-    // Oktober nicht mehr.
+    // Die Rangliste ist gebaut (P10), und die PWA zeigt die Zeile nicht mehr.
     await pumpCard(tester);
 
     expect(find.textContaining('bald verfügbar'), findsNothing);

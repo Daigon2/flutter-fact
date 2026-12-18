@@ -40,92 +40,38 @@ void main() {
 
     test('die Ergänzung trägt genau die belegten Schlüssel', () {
       // Wächst diese Menge, gehört jeder neue Eintrag zu einem Text, den die
-      // PWA sichtbar anzeigt, ohne ihn als Schlüssel zu führen. Alles andere
-      // gehört in die Quelle. Die beiden Meta-Zeilen kamen am 28.08.2026 mit
-      // dem Tutorial-Overlay dazu, `tour_steps.dart`. Die beiden
-      // `fact.`-Schlüssel am 29.08.2026 mit der Fakt-Akte,
-      // `screen-fact.jsx:367` und `:474`. Die vier `puzzle.`-Schlüssel am
-      // 30.08.2026 mit dem Rätsel-Sheet, `puzzle-sheet.jsx:150`, `:165`,
-      // `:176` und `:194`. Die zwölf `challenge.`-Schlüssel mit dem
-      // Schnitzeljagd-Assistenten, `screen-challenge.jsx:1545`, `:1551`,
-      // `:1574-1576`, `:1660`, `:1851-1867`, `:1896`, `:1900-1902`, `:1912`
-      // und `:1986`. Die fünfzehn `challenge.hotspot.`-Schlüssel am
-      // 30.08.2026 mit dem Startpunkt-Picker, `screen-challenge.jsx:3005-3007`,
-      // `:3015-3018`, `:3025`, `:3034`, `:3046`, `:3055`, `:3057`, `:3059`,
-      // und `:3093`. **Alle sind auf Englisch hergeleitet und warten auf
-      // Freigabe (E-46).**
-      // Die Texte der Jagd-Pille, der Pause und des Ergebnisses führt die PWA
-      // seit Oktober selbst (`hunt.*`), die Ergänzungen dafür gingen mit P21.
-      // **`wallet.shelfVolumeLabel` kam am 03.09.2026 mit Schritt 45 dazu**,
-      // `screen-wallet.jsx:968`. Die Vorlesehilfe eines Buchrückens steht
-      // dort als hartcodierter deutscher Satz im `aria-label`, ohne `t()`,
-      // und trifft damit genau die Nutzer, die sie am wenigsten umgehen
-      // können. Der englische Wert ist deshalb nach E-61 übersetzt.
-      // Mit dem Cover kamen am selben Tag `wallet.coverBrand`
-      // (`screen-wallet.jsx:531`, ein hartcodiertes „FACT
-      // Reiseführer") und `wallet.statSincePlaceholder`
-      // (`:551`) dazu. `wallet.chaptersTotal` kam mit der
-      // Kapitelliste (`:780`), und dort stehen **beide** Sprachen
-      // wörtlich in der Quelle. `cat.kult` und `cat.dark` kamen mit
-      // den elf Kapiteln aus E-78 dazu; beide Wortlaute stehen als
-      // Sprachpaar in der Aliastabelle der Karte.
+      // PWA sichtbar anzeigt, ohne ihn als Schlüssel zu führen, oder zu einem
+      // eigenen Wortlaut für eine Lage, die die PWA nicht kennt. Alles andere
+      // gehört in die Quelle. Führt die PWA einen Schlüssel inzwischen selbst,
+      // kommt er aus dem Generator und fliegt hier heraus.
       //
-      // **`audio.dialog.volumeHint` kam am 02.09.2026 dazu und ist von allen
-      // anderen verschieden** (E-28, `screen-auth.jsx:251`). Alle übrigen
-      // schreiben ab, was die PWA sichtbar anzeigt, ohne es als Schlüssel zu
-      // führen. Dieser trägt einen Text, den die Quelle **überhaupt nicht
-      // hat**: sie zeigt dort den Schlüsselnamen. Und er war lange der
-      // einzige mit zwei wirklich verschiedenen Sprachwerten, weil alle
-      // anderen Blöcke aus demselben deutschen Wert in beiden Karten
-      // bestanden.
+      // Abgeschrieben aus der PWA: `fact.fileNumber` (`screen-fact.jsx:367`),
+      // die `challenge.`-Schlüssel des Schnitzeljagd-Assistenten
+      // (`screen-challenge.jsx:1545`, `:1551`, `:1574-1576`, `:1660`,
+      // `:1851-1867`, `:1896`, `:1900-1902`, `:1912` und `:1986`), die
+      // `challenge.hotspot.`-Schlüssel des Startpunkt-Pickers
+      // (`screen-challenge.jsx:3005-3007`, `:3015-3018`, `:3025`, `:3034`,
+      // `:3046`, `:3055`, `:3057`, `:3059` und `:3093`; die englischen Werte
+      // sind hergeleitet und warten auf Freigabe, E-46) und die
+      // `wallet.`-Schlüssel des Reisebuchs: `shelfVolumeLabel`
+      // (`screen-wallet.jsx:968`, ein hartcodiertes deutsches `aria-label`,
+      // das genau die Nutzer trifft, die es am wenigsten umgehen können),
+      // `coverBrand` (`:531`), `statSincePlaceholder` (`:551`) und
+      // `chaptersTotal` (`:780`, beide Sprachen stehen wörtlich in der Quelle).
       //
-      // **Das ist seit dem 02.09.2026 nicht mehr so.** Bis dahin trugen die
-      // sechs `challenge.huntPill.`- und die zweiundzwanzig
-      // `challenge.huntPause.`-/`challenge.huntResult.`-Schlüssel in beiden
-      // Karten denselben deutschen Wert, mit der Begründung, die Quelle zeige
-      // diese Texte auch im englischen Modus deutsch (E-61). Der Eigentümer
-      // hat diese Begründung als Regel grundsätzlich aufgehoben: sie war ein
-      // gemessener Defekt der Quelle und keine Parität. Die englische Karte
-      // trägt jetzt für fast alle diese Schlüssel einen eigenen Wortlaut;
-      // welche wenigen weiterhin denselben Wert tragen und warum, steht
-      // begründet in der Ausnahmeliste des Tests „kein englischer Wert
-      // bleibt versehentlich deutsch" gleich im Anschluss. Die vierzehn
-      // englisch hergeleiteten `challenge.hotspot.`-Werte aus E-46 warten
-      // weiterhin auf Freigabe; diese Zählprobe prüft ohnehin nur den
-      // Bestand und keine Werte.
+      // Hartcodiertes Deutsch der Quelle ist ein Defekt und keine Parität
+      // (E-61): die englische Karte trägt einen eigenen Wortlaut. Welche
+      // wenigen Schlüssel in beiden Karten denselben Wert tragen und warum,
+      // steht in der Ausnahmeliste des Tests „kein englischer Wert bleibt
+      // versehentlich deutsch" gleich im Anschluss.
       //
-      // **`map.teaser.locationUnknown` kam am 02.09.2026 mit Schritt 20 dazu**
-      // und ging mit P27b (15.12.2026) wieder: die Karte zum Ballon im
-      // Aussehen von `NextFactBadge` hat keine Entfernungszeile mehr, ohne
-      // Ortung steht dort „Weg zeigen“ ohne Zahl.
-      //
-      // **`username.hintOnce` kam am 15.12.2026 mit P06 dazu.** Er ersetzt
-      // `username.hint`, dessen Aussage „später änderbar" seit der
-      // Entscheidung „Name einmal setzen" falsch ist. Wie
-      // `audio.dialog.volumeHint` ein eigener Wortlaut, kein abgeschriebener.
-      //
-      // **Die beiden `map.teaser.`-Schlüssel kamen am 15.12.2026 mit P08b**:
-      // Restdistanz bis zur Sammelzone und „GPS zu ungenau" (E2). Eigener
-      // Wortlaut, die PWA kennt beide Lagen nicht. Die Restdistanz
-      // (`map.teaser.metersToCollect`) ging am selben Tag mit P27b wieder,
-      // die Entfernung steht seitdem in der Handlung der Karte.
-      // **P37, 15.12.2026:** `audio.dialog.volumeHint`, `fact.sourceMissing`,
-      // `cat.kult` und `cat.dark` stehen jetzt in der PWA und kommen aus
-      // der Quelle; ihre Einträge hier sind gelöscht.
-      //
-      // **P42, 16.12.2026:** die drei `map.cities.`-Schlüssel für das
-      // Städte-Blatt ohne Liste. Eigener Wortlaut (J19).
-      //
-      // **P10, 16.12.2026:** die vier `ranking.`-Schlüssel für Punkte,
-      // Ladefehler und eine Karte, die es nicht mehr gibt. Eigener Wortlaut
-      // (J23). **P10b:** `ranking.showMe` für den Schalter (J22).
-      //
-      // **P14, 16.12.2026:** die elf `profil.delete…`-Schlüssel für das
-      // Löschen des Kontos. Eigener Wortlaut (J26).
-      //
-      // **P47, 16.12.2026:** drei Sätze, die Janek entschieden hat: der
-      // Standort (J13), Tutorial-Schritt 4 (J10) und die Jagd außerhalb
-      // jeder Stadt (J18).
+      // Eigener Wortlaut ohne Vorlage in der PWA: `username.hintOnce` (der
+      // Name wird einmal gesetzt, „später änderbar" wäre falsch),
+      // `map.teaser.gpsTooInaccurate` (E2), die `map.cities.`-Schlüssel für
+      // das Städte-Blatt ohne Liste (J19), `ranking.` (J22, J23),
+      // `profil.delete…` (J26) und drei entschiedene Sätze: der Standort
+      // (J13), Tutorial-Schritt 4 (J10) und die Jagd außerhalb jeder Stadt
+      // (J18).
       expect(supplementTextsFor(AppLanguage.de).keys.toSet(), {
         // Trennlinie auf Anmeldung und Registrierung (P46, E-125).
         'auth.divider.or',
@@ -257,15 +203,11 @@ void main() {
     });
 
     test('kein englischer Wert bleibt versehentlich deutsch', () {
-      // **Die Wache zu E-61, seit dem 02.09.2026.** Vorher trugen die Blöcke
-      // `challenge.huntPill.`, `challenge.huntPause.` und
-      // `challenge.huntResult.` in **beiden** Sprachkarten denselben deutschen
-      // Wert, mit der Begründung, die Quelle halte diese Texte hartcodiert
-      // deutsch. Der Eigentümer hat das grundsätzlich aufgehoben:
-      // englischsprachige Nutzer sehen Englisch, ein hartcodierter deutscher
-      // Text in der Quelle ist ein Defekt und keine Parität.
+      // **Die Wache zu E-61.** Englischsprachige Nutzer sehen Englisch, ein
+      // hartcodierter deutscher Text in der Quelle ist ein Defekt und keine
+      // Parität.
       //
-      // Der teure Fehler ist ab jetzt nicht der falsche Wortlaut, sondern der
+      // Der teure Fehler ist nicht der falsche Wortlaut, sondern der
       // **vergessene**: ein neuer Schlüssel, den jemand in beide Karten mit
       // demselben deutschen Satz schreibt, fällt sonst niemandem auf. Dieser
       // Test macht daraus einen roten Lauf.
@@ -527,11 +469,8 @@ void main() {
   group('Die Fakt-Akte', () {
     test('die Aktennummer ist je Sprache übersetzt', () {
       // `screen-fact.jsx:367`: `Akte #{fact.nr || fact.id}` steht wörtlich
-      // im JSX und wurde bis zum 02.09.2026 auch im englischen Modus so
-      // gezeigt, mit der Begründung, die Quelle habe keine zweite Fassung.
-      // Der Eigentümer hat diese Begründung mit E-61 grundsätzlich
-      // aufgehoben: hartcodiertes Deutsch in der Quelle ist ein Defekt und
-      // keine Parität. Die englische Karte trägt jetzt einen eigenen
+      // im JSX, ohne englische Fassung. Nach E-61 ist das ein Defekt der
+      // Quelle und keine Parität; die englische Karte trägt einen eigenen
       // Wortlaut. Die Zusicherung gilt der Karte selbst und nicht nur dem
       // Ergebnis von `text()`, damit ein versehentlich zurückgebauter
       // englischer Eintrag hier auffällt und nicht erst über den Rückfall
@@ -561,10 +500,8 @@ void main() {
     test('die Platzhalterzeile ist je Sprache eine andere', () {
       // `screen-fact.jsx:474`, beide Wortlaute stehen dort. Gegenprobe zu
       // einer Abschrift, die beide Karten gleich füllt wie bei der
-      // Aktennummer.
-      // Seit P37 aus der Quelle erzeugt, nicht mehr aus der Ergänzung:
-      // `translations.jsx:929` (DE) und `:2356` (EN), gelesen in
-      // `screen-fact.jsx:674`.
+      // Aktennummer. Aus der Quelle erzeugt: `translations.jsx:929` (DE) und
+      // `:2356` (EN), gelesen in `screen-fact.jsx:674`.
       expect(
         AppStrings.of(AppLanguage.de).text('fact.sourceMissing'),
         'Quelle fehlt',
@@ -767,21 +704,18 @@ void main() {
   group('Der Pausebildschirm der Jagd', () {
     test('die drei Schwierigkeitsstufen sind Datenwerte, keine Übersetzung '
         '(Entscheidung 3)', () {
-      // Entscheidung 3 aus Schritt 39 hatte zwei Teile, und nur der eine ist
-      // seit dem 02.09.2026 überholt. Überholt: die Quelle zeigt
-      // `hunt.difficulty` roh an (`leicht`/`mittel`/`schwer`), das galt
-      // vorher als Begründung dafür, auch die englische Karte mit denselben
-      // deutschen Rohwerten zu füllen. Diese Begründung ist mit E-61
-      // aufgehoben; die englische Karte trägt jetzt eine echte Übersetzung.
+      // Die Quelle zeigt `hunt.difficulty` roh an (`leicht`/`mittel`/
+      // `schwer`). Nach E-61 ist das kein Grund, die englische Karte mit
+      // denselben deutschen Rohwerten zu füllen; sie trägt eine echte
+      // Übersetzung.
       //
-      // Bewährt: `puzzle_difficulty.dart` verlangt ausdrücklich, dass eine
-      // Anzeige über `AppStrings` läuft und nicht über
-      // `PuzzleDifficulty.code`. Genau dieser Umweg zahlt sich hier aus:
-      // die Umstellung auf englische Wörter kostet zwei geänderte Werte in
+      // `puzzle_difficulty.dart` verlangt ausdrücklich, dass eine Anzeige über
+      // `AppStrings` läuft und nicht über `PuzzleDifficulty.code`. Genau dieser
+      // Umweg zahlt sich hier aus: die englischen Wörter kosten zwei Werte in
       // `app_strings_supplement.dart` und keine einzige Zeile Code.
       //
-      // Deutsch bleibt deshalb der rohe Datenwert, weil er zugleich das
-      // deutsche Wort ist; Englisch ist jetzt eine eigene Übersetzung.
+      // Deutsch bleibt der rohe Datenwert, weil er zugleich das deutsche Wort
+      // ist; Englisch ist eine eigene Übersetzung.
       expect(
         AppStrings.of(
           AppLanguage.de,

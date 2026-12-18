@@ -5,7 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 /// Die Karte zum angetippten Ballon als reines Widget, ohne Provider.
 ///
-/// Seit P27b (15.12.2026) im Aussehen von `NextFactBadge`
+/// Im Aussehen von `NextFactBadge`
 /// (`screen-map.jsx:2000-2054`, `tone='orange'`). Was aus einem Tipp
 /// überhaupt eine Karte macht und was ihre Handlung auslöst, prüft
 /// `fact_collect_overlay_test.dart`. Hier stehen Aufbau, Texte und die

@@ -40,9 +40,9 @@ void main() {
       // zurückverwandelt, und dort müssen zwei Dinge gelten, die die
       // CSS-Definition festlegt.
       //
-      // Der vorherige Test an dieser Stelle prüfte `begin == -end`. Das steht
-      // wörtlich in der Implementierung und war damit tautologisch: er hätte
-      // jede falsche Richtung und jede falsche Länge mitgemacht.
+      // `begin == -end` zu prüfen wäre tautologisch: das steht wörtlich in der
+      // Implementierung und machte jede falsche Richtung und jede falsche
+      // Länge mit.
       const rect = Rect.fromLTWH(0, 0, 390, 844);
 
       for (final angle in <double>[0, 45, 90, 145, 170, 200, 315]) {

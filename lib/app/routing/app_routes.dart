@@ -246,7 +246,7 @@ class MapRoute extends GoRouteData with $MapRoute {
           // dort nur `map/domain/` sehen. Die Ortung, die schon für
           // `HuntPill` gelesen wird, geht hier ein zweites Mal hinein.
           //
-          // Seit P30 ein Bauplan: Blickrichtung, Jubel und Tipp kommen vom
+          // Ein Bauplan (P30): Blickrichtung, Jubel und Tipp kommen vom
           // Kartenbildschirm (`user_marker_cues.dart`), und nur dieser Adapter
           // kennt beide Seiten.
           userMarker: (UserMarkerCues cues) => UserMarkerOverlay(
@@ -314,8 +314,8 @@ class MapRoute extends GoRouteData with $MapRoute {
 /// 150 Metern löst er das Sammeln aus, außerhalb zeigt er nur eine
 /// Mini-Kachel (`:2129-2145`). Der Weg in die Akte führt über das Sammeln.
 ///
-/// **Seit Schritt 20 gibt es genau einen Einstieg, und er trägt die
-/// Bedingung.** `_MapPageState._onOpenFact` in
+/// **Es gibt genau einen Einstieg, und er trägt die Bedingung.**
+/// `_MapPageState._onOpenFact` in
 /// `features/discovery/presentation/pages/map_page.dart` navigiert hierher,
 /// und zwar 1400 Millisekunden nach einem Tipp, der `decideFactTap` passiert
 /// hat: also nur mit Ortung und nur innerhalb des Sammelradius. Der Test
@@ -337,7 +337,7 @@ class MapRoute extends GoRouteData with $MapRoute {
 /// der `dependency-rules.md` verbietet dem einen Feature das `presentation/`
 /// des anderen. Regel 10 erlaubt dafür „an app-level composition adapter", und
 /// das ist diese Zeile, genau wie `mapSurface` oben und `onAudioGuidePressed`
-/// weiter unten. Seit P38 reicht er auch die Lage zum Fakt (`decideFactTap`
+/// weiter unten. Er reicht auch (P38) die Lage zum Fakt (`decideFactTap`
 /// der Karte), den Lohn und die Buchung hinein, siehe
 /// `fact_detail_composition.dart`. Gesammelt wird dabei nur vor Ort; die
 /// Bedingung des Einstiegs oben bleibt unberührt.
@@ -555,7 +555,7 @@ class ProfileRoute extends GoRouteData with $ProfileRoute {
 ///
 /// Kein Ladebildschirm: diese Route zeigt `SplashScreen` aus
 /// `screen-auth.jsx` und wartet auf einen Tipp. Den zeitgesteuerten
-/// Lade-Splash der PWA (`index.html:229-300`) trägt seit P34 `LaunchVeil` in
+/// Lade-Splash der PWA (`index.html:229-300`) trägt `LaunchVeil` (P34) in
 /// `lib/app/launch/`, über jedem ersten Bildschirm und nicht als Route.
 ///
 /// ## Hier hängen zwei Features zusammen, und nur hier dürfen sie das

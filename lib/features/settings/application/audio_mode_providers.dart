@@ -6,20 +6,16 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// mit diesem Abhängigkeitsstand nicht neben `go_router_builder` auflösbar ist
 /// (ADR-003).
 ///
-/// ## Warum das hier in `application/` liegt, seit dem 02.09.2026
+/// ## Warum das hier in `application/` liegt
 ///
 /// Zwei Regeln zusammen lassen keinen anderen Ort zu.
 ///
 /// `tool/check_architecture.dart` verbietet `presentation` jeden Import aus
 /// `data`, auch aus dem eigenen Feature. Der Dialog muss die Präferenz aber
 /// selbst setzen, also braucht er einen Zugang, der nicht durch `data` führt.
-/// Deshalb stand diese Datei bis zum 02.09.2026 in
-/// `presentation/notifiers/`, mit dem Verweis auf
-/// `docs/architecture/project-structure.md` („Feature UI providers live in
-/// `presentation`").
 ///
-/// **Mit Schritt 25 hat der Audio-Modus seinen ersten Verbraucher bekommen,
-/// und der sitzt in einem anderen Feature.** Die Fakt-Akte liest ihn, um zu
+/// **Der Audio-Modus hat einen Verbraucher in einem anderen Feature.** Die
+/// Fakt-Akte liest ihn, um zu
 /// entscheiden, ob sie beim Öffnen von selbst vorliest, und Regel 8 verbietet
 /// jedem Feature den Import aus dem `presentation` eines fremden. Der Vertrag
 /// in `features/settings/domain/` kann den Provider nicht tragen, weil eine
@@ -28,11 +24,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 ///
 /// Derselbe Zwang und dieselbe Auflösung wie bei
 /// `features/facts/application/fact_providers.dart`, dort ausführlich. Der
-/// Umzug ist eine Verschiebung ohne Verhaltensänderung; der Vertrag steht
-/// weiter in der Domäne, hier steht nur die Verdrahtung.
+/// Vertrag steht in der Domäne, hier steht nur die Verdrahtung.
 ///
-/// Die persistente Umsetzung liegt seit dem 31.08.2026 in
-/// `features/settings/data/` und wird per `overrideWithValue` aus
+/// Die persistente Umsetzung liegt in `features/settings/data/` und wird
+/// per `overrideWithValue` aus
 /// `bootstrap()` gebunden.
 
 /// Speicher der Audio-Guide-Präferenz.
@@ -44,11 +39,9 @@ final audioModeStoreProvider = Provider<AudioModeStore>(
 
 /// Ob der Audio-Guide eingeschaltet ist.
 ///
-/// **Seit Schritt 25 hat dieser Wert einen Leser**, und das war lange nicht
-/// so: hier stand „heute liest diesen Wert niemand außer den Tests". Die
-/// Fakt-Akte fragt ihn beim Öffnen und liest den Fakt von selbst vor, wenn er
-/// gesetzt ist. Der Zustand liegt hier und nicht im Dialog: eine Präferenz,
-/// die im Widget lebt, verschwindet mit dem Widget.
+/// Die Fakt-Akte fragt ihn beim Öffnen und liest den Fakt von selbst vor, wenn
+/// er gesetzt ist. Der Zustand liegt hier und nicht im Dialog: eine
+/// Präferenz, die im Widget lebt, verschwindet mit dem Widget.
 final audioModeProvider = NotifierProvider<AudioModeNotifier, bool>(
   AudioModeNotifier.new,
 );

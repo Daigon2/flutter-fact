@@ -816,12 +816,12 @@ void main() {
   });
 
   group('Die Durchreichungen an den Überlagerungsteil', () {
-    // **Hier lag die teuerste Lücke der Review zu Schritt 15.**
-    // `MapOverlayHost` war vorbildlich geprüft, `MapHostRegistry` auch, der
-    // Bildschirm gegen einen Doppelgänger. Ungeprüft war genau das Stück
-    // dazwischen, das in der App wirklich läuft: dieses Objekt ist die einzige
-    // Produktivfassung von `MapHost`. Jede der Durchreichungen fällt
-    // lautlos aus, und die erste kostet **jeden Fakt auf der Karte**.
+    // **Das teuerste ungeprüfte Stück wäre dieses.** `MapOverlayHost`,
+    // `MapHostRegistry` und der Bildschirm (gegen einen Doppelgänger) sind
+    // je für sich geprüft. Dieses Objekt ist das Stück dazwischen, das in
+    // der App wirklich läuft, die einzige Produktivfassung von `MapHost`.
+    // Jede der Durchreichungen fällt lautlos aus, und die erste kostet
+    // **jeden Fakt auf der Karte**.
     late RecordingOverlayDriver overlays;
 
     setUp(() => overlays = RecordingOverlayDriver());

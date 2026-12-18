@@ -1,6 +1,5 @@
 /// Die Buchseite, `02_Frontend/app/screen-wallet.jsx:1413-1824`
-/// (`WltBookPageView`). Der vierte und letzte Zustand des Reiseführers,
-/// zweite Hälfte von Schritt 47.
+/// (`WltBookPageView`). Der vierte und letzte Zustand des Reiseführers.
 ///
 /// ## Drei Wege zu blättern, und alle drei sind derselbe Aufruf
 ///
@@ -20,8 +19,8 @@
 /// Fragen und braucht einen Schlüssel. Laufende Kosten, ein Geheimnis und
 /// ausgehende Nutzerdaten sind zusammen genau die Art Entscheidung, die
 /// `docs/ai/escalation.md` dem Eigentümer vorbehält. Der mitgelieferte
-/// Schlüssel der PWA ist außerdem seit dem 03.09.2026 deaktiviert. Aufgenommen
-/// als offene Entscheidung.
+/// Schlüssel der PWA ist außerdem deaktiviert. Aufgenommen als offene
+/// Entscheidung.
 ///
 /// **Der Link „Mehr erfahren"** (`:1671-1679`). Zum Öffnen bräuchte es
 /// `url_launcher`, und ein neues Paket ist eine Entscheidung, die dieser

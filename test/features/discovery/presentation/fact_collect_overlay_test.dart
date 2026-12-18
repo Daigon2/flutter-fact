@@ -189,8 +189,8 @@ void main() {
                   onCollected: (String id, _) {
                     collected.add(id);
                     // Wie `MapPage._onFactCollected`: der Fakt geht sofort in
-                    // die Sammlung. Seit P27c hängt daran, welcher Fakt unten
-                    // als nächster steht; ohne diese Zeile zeigte die Karte
+                    // die Sammlung. Daran hängt, welcher Fakt unten als
+                    // nächster steht; ohne diese Zeile zeigte die Karte
                     // nach dem Sammeln weiter „Einsammeln“ für denselben.
                     final int? numeric = int.tryParse(id);
                     if (numeric != null) {
@@ -301,8 +301,8 @@ void main() {
     testWidgets('bei 100 m leuchtet der Ballon, der Tipp zeigt die Vorschau', (
       tester,
     ) async {
-      // E2: bis 15.12.2026 sammelte dieser Tipp. Seitdem sammelt erst die
-      // Sammelzone des Servers, 50 m.
+      // E2: dieser Tipp sammelt nicht. Gesammelt wird erst in der Sammelzone
+      // des Servers, 50 m.
       final ProviderContainer container = newContainer(
         points: <MapOverlayPoint>[pointAt('7', 100)],
         facts: <Fact>[factWith(7, 'Alter Peter')],
@@ -326,9 +326,9 @@ void main() {
       //
       // **Die Reihenfolge ist der ganze Test.** Alle anderen Tests dieser
       // Datei ordnen erst das Widget und dann die Ortung an, und in dieser
-      // Richtung feuert der Hörer ohnehin. Deshalb hat eine Mutation, die
-      // `fireImmediately` entfernt, am 02.09.2026 die **ganze Datei
-      // überlebt**, obwohl der Kommentar am Hörer den Fall benennt. Muster
+      // Richtung feuert der Hörer ohnehin. Deshalb überlebte eine Mutation,
+      // die `fireImmediately` entfernt, ohne diesen Test die **ganze Datei**,
+      // obwohl der Kommentar am Hörer den Fall benennt. Muster
       // 25 aus dem Blindheitskatalog, nur andersherum: nicht die Zusicherung
       // war zu schwach, sondern der Aufbau prüfte den Fall nie.
       final ProviderContainer container = newContainer(
@@ -405,15 +405,13 @@ void main() {
 
     testWidgets('ein Tipp auf eine fremde Überlagerung geht diesen '
         'Bildschirm nichts an', (tester) async {
-      // **50 Meter und nicht 10, seit dem 02.09.2026.** Der Punkt muss
-      // innerhalb des Sammelradius liegen, damit ein Tipp überhaupt sammeln
-      // könnte, und **außerhalb** von `factAutoCollectRadiusInMeters`, sonst
-      // sammelt ihn die Ortung von selbst ein und dieser Test prüfte den
-      // Tipp-Weg nicht mehr. Bei 10 Metern war er nach dem Bau des
-      // automatischen Sammelns rot, und das war richtig so.
+      // **50 Meter und nicht 10.** Der Punkt muss innerhalb des Sammelradius
+      // liegen, damit ein Tipp überhaupt sammeln könnte, und **außerhalb** von
+      // `factAutoCollectRadiusInMeters`, sonst sammelt ihn die Ortung von
+      // selbst ein und dieser Test prüfte den Tipp-Weg nicht mehr.
       //
-      // **Schon gesammelt, seit P27c.** Sonst stünde der Fakt als nächster
-      // im Sammelradius ohnehin unten, und die Abwesenheit der Karte hieße
+      // **Schon gesammelt.** Sonst stünde der Fakt als nächster im
+      // Sammelradius ohnehin unten, und die Abwesenheit der Karte hieße
       // nichts. Ein angenommener Tipp sammelte trotzdem, denn der Tipp fragt
       // die Sammlung nicht; `collected` bleibt also die Aussage.
       final ProviderContainer container = newContainer(
@@ -462,12 +460,11 @@ void main() {
       // der Empfänger mit `tap.position`, wäre dieser Fakt außer Reichweite
       // und es gäbe nur die Vorschau. Der Punkt selbst liegt bei 50 Metern.
       //
-      // **Und 50 und nicht 10, seit dem 02.09.2026.** Dieser Test war mit
-      // 10 Metern grün, aber aus dem falschen Grund: die Ortung hätte den
-      // Fakt ohnehin von selbst eingesammelt, und dann wäre die Zusicherung
-      // unten auch bei einem Empfänger erfüllt, der mit der Fingerstelle
-      // rechnet. Ein grüner Test, der seine eigene Aussage nicht mehr prüft,
-      // ist die teuerste Sorte; er steht als Muster 26 im Blindheitskatalog.
+      // **Und 50 und nicht 10.** Bei 10 Metern hätte die Ortung den Fakt
+      // ohnehin von selbst eingesammelt, und dann wäre die Zusicherung unten
+      // auch bei einem Empfänger erfüllt, der mit der Fingerstelle rechnet.
+      // Ein grüner Test, der seine eigene Aussage nicht mehr prüft, ist die
+      // teuerste Sorte; er steht als Muster 26 im Blindheitskatalog.
       final ProviderContainer container = newContainer(
         points: <MapOverlayPoint>[pointAt('7', 50)],
         facts: <Fact>[factWith(7, 'Alter Peter')],
@@ -820,9 +817,9 @@ void main() {
       tester,
     ) async {
       // **Das ist die Produktregel und keine Kosmetik.** Die ganze Karte ist
-      // seit P27b die Tippfläche, aber ihre Handlung zeigt den Weg. Der
-      // Detail-Screen darf nur vor Ort geöffnet werden, sonst kann man die
-      // Stadt vom Sofa aus durchlesen.
+      // die Tippfläche, aber ihre Handlung zeigt den Weg. Der Detail-Screen
+      // darf nur vor Ort geöffnet werden, sonst kann man die Stadt vom Sofa
+      // aus durchlesen.
       final ProviderContainer container = newContainer(
         points: <MapOverlayPoint>[pointAt('7', 320)],
         facts: <Fact>[factWith(7, 'Alter Peter')],
@@ -927,7 +924,7 @@ void main() {
     testWidgets('bis 250 m bewegt sich die Kamera nicht, aber die Linie '
         'kommt', (tester) async {
       // „Nahe Ziele (bis 250 m) nie anfliegen: die Punkte führen hin, der
-      // Blick bleibt“ (`:4774-4776`). Die Punkte sind seit P27d da.
+      // Blick bleibt“ (`:4774-4776`).
       await cardAt(tester, 200);
 
       await tester.tap(find.text('200 M · $showWay'));
@@ -1798,7 +1795,7 @@ void main() {
 
     testWidgets('„Weg zeigen“ über 250 m: steht das Ziel frei im Bild, '
         'bleibt die Kamera', (tester) async {
-      // `sm:4766-4772`, seit P27c gebaut. 300 und 600 Gerätepixel sind bei
+      // `sm:4766-4772`. 300 und 600 Gerätepixel sind bei
       // Faktor 3 die Stilpixel 100 und 200, frei innerhalb von 24 / 150 /
       // 280 auf 400 × 900.
       host.projectionAnswer = <MapScreenPoint?>[
@@ -2329,10 +2326,9 @@ void main() {
       // Der Zustand, in dem `FactBalloonOverlay` außerhalb dieses Widgets
       // benutzt wird: dann liegt alles wie bisher in einem `IgnorePointer`.
       //
-      // **Mit einem wirklich gezeichneten Ballon**, und das ist der Teil, an
-      // dem der erste Anlauf vorbeigemessen hat: ohne Kamera und ohne
+      // **Mit einem wirklich gezeichneten Ballon**: ohne Kamera und ohne
       // Nachbarschaft gibt der Zeichner ein `SizedBox.shrink()` zurück und
-      // kommt am `IgnorePointer` gar nicht vorbei. Der Test war grün, ohne
+      // kommt am `IgnorePointer` gar nicht vorbei; der Test wäre grün, ohne
       // etwas zu prüfen.
       host.projectionAnswer = <MapScreenPoint?>[
         const MapScreenPoint(
@@ -2561,7 +2557,7 @@ void main() {
         // **Zahlen als Kennungen, und das ist kein Zufall.** Ein Punkt mit
         // einer nicht lesbaren Kennung wird vom Scan bewusst übersprungen,
         // siehe den Test darüber; mit 'nah' und 'mittel' war dieser Test rot.
-        // Seit P29 liegt der zweite 40 m weiter: ein Nachbar im Radius des
+        // Der zweite liegt 40 m weiter: ein Nachbar im Radius des
         // ersten würde mit ihm vorgemerkt (keine Kette), und dann prüfte
         // dieser Test die Vormerkung statt der Sperre.
         points: <MapOverlayPoint>[pointAt('5', 5), pointAt('45', 45)],

@@ -983,8 +983,8 @@ class _Settled extends MapSettledNotifier {
   bool build() => true;
 }
 
-/// Der Schalter der Rangliste. Seit P54 steht im Profil ein zweiter
-/// Schalter (Geschichte des Tages auf der Karte).
+/// Der Schalter der Rangliste. Im Profil steht ein zweiter Schalter
+/// (Geschichte des Tages auf der Karte).
 final Finder _rankingSwitch = find.descendant(
   of: find.byType(RankingVisibilitySwitch),
   matching: find.byType(Switch),

@@ -85,7 +85,7 @@ void main() {
 
   group('Wertgleichheit eines Eintrags', () {
     // Ohne diese Gruppe überlebt `==` auf `identical` reduziert die ganze
-    // Rätsel-Suite, gemessen von der Review: die Tabellentests oben
+    // Rätsel-Suite (gemessen): die Tabellentests oben
     // vergleichen `(String, String)`-Tupel und nie zwei `PuzzleTypeLook`
     // gegeneinander.
 

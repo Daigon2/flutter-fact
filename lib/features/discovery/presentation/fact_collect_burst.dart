@@ -14,7 +14,7 @@
 ///
 /// Die Quelle schreibt `+12 🪙` fest hin (`:1196`). **Diese 12 stimmt mit
 /// keiner Buchung überein**, und zwar mit keiner der drei, die es gibt
-/// (gemessen am 02.09.2026, Belege an [FactCollectBurst.coinAmount]). Ein
+/// (gemessen, Belege an [FactCollectBurst.coinAmount]). Ein
 /// Versprechen, das die Gutschrift nicht einhält, ist ein Defekt der Quelle
 /// und keine Vorlage, siehe `CLAUDE.md`, „The PWA is a reference, not a gold
 /// standard". [FactCollectBurst.coinAmount] ist deshalb **erforderlich**: eine
@@ -381,7 +381,7 @@ class FactCollectBurst extends StatefulWidget {
   /// Die Zahl, die über dem Ballon aufsteigt.
   ///
   /// **Erforderlich, weil jede Voreinstellung eine stille Behauptung wäre.**
-  /// Der Stand der Messung vom 02.09.2026, und er ist unangenehm:
+  /// Gemessen in der Quelle:
   ///
   /// | Zahl | Wo |
   /// |---|---|

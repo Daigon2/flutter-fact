@@ -348,7 +348,7 @@ void main() {
     // Rechteck des Radioknopfes misst, sieht nicht, was darin gezeichnet
     // ist. `_radio` legt für den ausgewählten Zustand drei Kreise
     // ineinander (Rand und Füllung außen rot, Mitte hell, Punkt innen rot);
-    // beide inneren Kreise zu entfernen überlebte bisher jeden Test.
+    // beide inneren Kreise zu entfernen überlebte ohne diese Probe jeden Test.
     //
     // Dieselbe Bauform wie in `challenges_page_test.dart`: `toImage()` in
     // `tester.runAsync`, sonst hängt es bis zur Zeitüberschreitung

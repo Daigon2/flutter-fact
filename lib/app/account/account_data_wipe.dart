@@ -30,7 +30,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// * `fact_saved.<Konto>`: die Merkliste des Kontos (P09c). Am Gerät liegt davon
 ///   nur, was der Server bestätigt hat.
 /// * `fact_active_challenge.<Konto>`: die laufende Jagd des Kontos, PWA
-///   `active_challenge`. Seit P21b je Konto getrennt.
+///   `active_challenge`, je Konto getrennt (P21b).
 ///
 /// **Nicht** hier, mit Absicht: die Gast-Listen `fact_collected` und
 /// `fact_saved` und die Jagd des Gastes `fact_active_challenge` (gehören dem

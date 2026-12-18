@@ -450,8 +450,8 @@ void main() {
 
     test('es entsteht ein Bild je Kategorie und Sammelzustand, mit '
         'eindeutiger Kennung', () async {
-      // **Seit dem 03.09.2026 zwei Achsen.** Vorher stand hier „ein Bild je
-      // Kategorie"; der zweite Bildsatz ist der goldene Ballon.
+      // **Zwei Achsen**, nicht „ein Bild je Kategorie": der zweite Bildsatz
+      // ist der goldene Ballon.
       final List<MapOverlayImage> images = await buildFactBalloonImages(
         pixelRatio: 1,
       );

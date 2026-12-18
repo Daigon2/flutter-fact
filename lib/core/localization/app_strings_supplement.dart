@@ -107,17 +107,17 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
         'Noch ist keine Stadt freigeschaltet. Schau bald wieder vorbei.',
     'map.cities.failed':
         'Die Städte lassen sich gerade nicht laden. Prüf deine Verbindung.',
-    // Karte zum Ballon, E2 vom 15.12.2026: gesammelt wird erst unter 50 m
-    // und mit GPS-Genauigkeit bis 30 m (`collect_fact`). Die PWA sammelte
+    // Karte zum Ballon, Entscheidung E2: gesammelt wird erst unter 50 m
+    // und mit GPS-Genauigkeit bis 30 m (`collect_fact`). Die PWA sammelt
     // bei 150 m und hat für diese Lage keinen Text. Eigener Wortlaut nach
-    // Empfehlung, Einspruch in `docs/rebuild/fragen.md`. Der Nachbar
-    // `map.teaser.metersToCollect` fiel mit P27b weg: die Entfernung steht
-    // seitdem in der Handlung („320 m · Weg zeigen“).
+    // Empfehlung, Einspruch in `docs/rebuild/fragen.md`. Einen Schlüssel
+    // für die Restdistanz gibt es nicht (P27b): die Entfernung steht in der
+    // Handlung („320 m · Weg zeigen“).
     'map.teaser.gpsTooInaccurate':
         'GPS noch zu ungenau. Kurz warten oder unter freien Himmel gehen.',
     // Hinweis unter dem Benutzernamen. Ersetzt `username.hint` der PWA
-    // ("Sichtbar in der Rangliste — später änderbar"), der seit dem
-    // 15.12.2026 falsch ist: der Name wird genau einmal gesetzt
+    // ("Sichtbar in der Rangliste — später änderbar"), der nicht stimmt:
+    // der Name wird genau einmal gesetzt
     // (Entscheidung Runde 2, `docs/rebuild/queue.md`), und `set_username`
     // lehnt ein zweites Setzen mit 55000 ab. Die Länge 3 bis 24 ist die Regel
     // der Datenbank. Wortlaut nach Empfehlung, Einspruch in
@@ -130,18 +130,10 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     // `t()`-Aufruf und kein Schlüssel.
     //
     // Die Quelle hat nur diese eine Fassung und zeigt sie auch im
-    // englischen Modus deutsch. **Der Neubau nicht mehr, seit dem
-    // 02.09.2026:** die englische Karte trägt „File #{nr}". Bis dahin stand
-    // hier derselbe deutsche Wert mit dem Hinweis, das sei „exakte Parität
-    // und keine vergessene Übersetzung". Genau diese Lesart hat der
-    // Eigentümer aufgehoben, ein hartcodierter deutscher Text der Quelle ist
-    // ein Defekt und keine Vorlage.
-    //
-    // **Der englische Wortlaut war offen und ist es nicht mehr.** Er kostete
-    // genau das, was hier vorhergesagt war: eine einzige Zeichenkette, weder
-    // der Schlüsselname noch die Aufrufstelle in `fact_page.dart` haben sich
-    // geändert. Bekommt die PWA
-    // den Schlüssel selbst, meldet `tool/generate_i18n.dart` es und beide
+    // englischen Modus deutsch. Der Neubau nicht: ein hartcodierter
+    // deutscher Text der Quelle ist ein Defekt und keine Vorlage (E-61),
+    // die englische Karte trägt „File #{nr}". Bekommt die PWA den
+    // Schlüssel selbst, meldet `tool/generate_i18n.dart` es und beide
     // Einträge fallen ersatzlos weg.
     //
     // Der Platzhalter heißt `{nr}` wie die Spalte `facts.nr`, aus der der
@@ -320,26 +312,18 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     //
     // E-46: **der deutsche Teil ist Abschrift, der englische ist
     // hergeleitet.** Die Quelle schreibt jeden dieser Texte hartcodiert
-    // ins JSX, ohne `t()` und ohne englische Fassung; der Picker ist im
-    // englischen Modus also vollständig deutsch. Die deutschen Werte
-    // stehen deshalb wortgleich hier, einschließlich Zeichen und
-    // Gedankenstrich.
-    //
-    // **Die englischen Fassungen unten warten auf Janeks Bestätigung.**
-    // Sie sind hergeleitet und nicht freigegeben, wie bei E-28. Bis dahin
-    // ist der Bildschirm in beiden Sprachen vollständig und der erfundene
-    // Anteil als solcher markiert.
+    // ins JSX, ohne `t()` und ohne englische Fassung; der Picker ist dort
+    // im englischen Modus vollständig deutsch. Die deutschen Werte stehen
+    // deshalb wortgleich hier, einschließlich Zeichen und Gedankenstrich.
+    // Englischsprachige Nutzer sehen trotzdem Englisch (E-61):
+    // hartcodiertes Deutsch der Quelle ist ein Defekt und keine Parität.
+    // Was in beiden Karten gleich ist, steht auf der Ausnahmeliste im Test
+    // und ist dort je einzeln begründet.
     //
     // Zum Präfix `challenge.hotspot.`: der Picker heißt in der Quelle
     // `HotspotPickView` und wird über `view === 'hotspot'` eingeblendet
     // (`:4441`). Die Schlüssel sitzen damit sichtbar bei
     // `challenge.setup.*` und sind trotzdem vom Assistenten getrennt.
-    // **Nachtrag vom 02.09.2026: diese Begründung ist aufgehoben.** Der
-    // Eigentümer hat E-61 grundsätzlich entschieden: englischsprachige Nutzer
-    // sehen Englisch, und hartcodiertes Deutsch in der Quelle ist ein Defekt
-    // und keine Parität. Die englischen Werte stehen deshalb übersetzt da.
-    // Was noch in beiden Karten gleich ist, steht auf der Ausnahmeliste im
-    // Test und ist dort je einzeln begründet.
 
     // Die erste Zeile der Auswahl, `:3025`. Sie erscheint nur, wenn eine
     // Nutzerposition vorliegt.
@@ -378,7 +362,7 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     // `textTransform: 'uppercase'` am Element (`:3054`) und steht deshalb
     // nicht im Wert, sondern im Widget.
     //
-    // Das Tutorial zählt seit P33 mit `tour.v3.stepOf` aus der Quelle;
+    // Das Tutorial zählt mit `tour.v3.stepOf` aus der Quelle;
     // ein gemeinsamer Schlüssel würde beim nächsten Umbau des Tutorials
     // still diesen Bildschirm ändern.
     'challenge.hotspot.stepCounter': 'Schritt {step} von {total}',
@@ -530,13 +514,8 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     // Siehe den deutschen Eintrag `username.hintOnce`.
     'username.hintOnce':
         'Shown in the leaderboard, 3 to 24 characters. It can’t be changed later.',
-    // Bewusst derselbe deutsche Wert wie in der DE-Karte, siehe dort.
-    // **Nachtrag vom 02.09.2026: diese Begründung ist aufgehoben.** Der
-    // Eigentümer hat E-61 grundsätzlich entschieden: englischsprachige Nutzer
-    // sehen Englisch, und hartcodiertes Deutsch in der Quelle ist ein Defekt
-    // und keine Parität. Die englischen Werte stehen deshalb übersetzt da.
-    // Was noch in beiden Karten gleich ist, steht auf der Ausnahmeliste im
-    // Test und ist dort je einzeln begründet.
+    // Übersetzt, obwohl die Quelle auch hier deutsch zeigt: siehe den
+    // deutschen Eintrag `fact.fileNumber` (E-61).
     'fact.fileNumber': 'File #{nr}',
     'puzzle.section.title': 'Riddles for this place',
     'puzzle.signInHint':
@@ -616,17 +595,15 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
 
     // ── Startpunkt-Picker ──────────────────────────────────────────────
     //
-    // **E-46 ist am 02.09.2026 geschlossen, diese Werte sind entschieden.**
-    // Janek hat kurze Oberflächentexte ausdrücklich delegiert; vierzehn
-    // hergeleitete Beschriftungen sind genau das. Der Vermerk, sie warteten
-    // auf Bestätigung, ist damit weg.
+    // **Diese Werte sind entschieden (E-46 geschlossen):** kurze
+    // Oberflächentexte sind an Claude delegiert.
     // Die Quelle hat für diesen Bildschirm keine englische Fassung, sie
     // zeigt ihn auch im englischen Modus deutsch. Diese Werte sind
     // hergeleitet, nicht abgeschrieben, und dürfen ersetzt werden, ohne
     // dass sich ein Schlüsselname oder eine Aufrufstelle ändert.
     // Begründungen zu Schlüsselnamen und Zeichen stehen in der DE-Karte.
     // Die drei Werte dieses Blocks, die am weitesten vom Original
-    // abweichen, für die Freigabe einzeln markiert: hier ist nichts
+    // abweichen, sind einzeln markiert: hier ist nichts
     // übersetzt, sondern frei formuliert, weil die Quelle für diesen
     // Bildschirm gar keine englische Fassung hat.
     'challenge.hotspot.here': 'Right where I am', // am freiesten formuliert

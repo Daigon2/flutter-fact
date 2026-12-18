@@ -24,12 +24,12 @@ import 'package:fact_app/features/discovery/presentation/map_mode.dart';
 ///
 /// ## Alle Anker sind gebaut
 ///
-/// Seit dem Top-Chrome des Kartenbildschirms melden [coins], [modeFactFinder],
-/// [modeTour] und [compass] sich über `AnchorTarget` an
-/// (`presentation/widgets/map_top_chrome.dart`). Seit `discovery_balloon_anchor.dart`
-/// meldet sich auch [balloon] so an, nur eben nicht über ein sichtbares
-/// Hüllwidget, sondern über ein unsichtbares `AnchorTarget` an der Stelle, die
-/// dieselbe Auswahlregel wie die Quelle berechnet. Seit P33 meldet die Figur
+/// [coins], [modeFactFinder], [modeTour] und [compass] melden sich über
+/// `AnchorTarget` im Top-Chrome des Kartenbildschirms an
+/// (`presentation/widgets/map_top_chrome.dart`). [balloon] meldet sich
+/// ebenso an (`discovery_balloon_anchor.dart`), nur eben nicht über ein
+/// sichtbares Hüllwidget, sondern über ein unsichtbares `AnchorTarget` an der
+/// Stelle, die dieselbe Auswahlregel wie die Quelle berechnet. Die Figur meldet
 /// [userMarker] an (`UserMarkerOverlay.anchorId`, gesetzt in
 /// `app_routes.dart`).
 ///
@@ -117,12 +117,11 @@ abstract final class DiscoveryAnchors {
   /// und ein fehlender Knopf schlägt wieder an. Das Tutorial fragt sie in v1
   /// nicht ab; Schritt 3 zeigt dann auf den Spielen-Tab (P33).
   ///
-  /// [userMarker] stand hier bis P33, [balloon] bis
-  /// `discovery_balloon_anchor.dart`. Beide sind gebaut, aber nur zeitweise
-  /// angemeldet; siehe den Kopf dieser Klasse.
+  /// [userMarker] und [balloon] stehen nicht hier: beide sind gebaut, aber nur
+  /// zeitweise angemeldet; siehe den Kopf dieser Klasse.
   ///
-  /// [coins] und [compass] stehen seit dem Top-Chrome nicht mehr hier. Löst
-  /// einer von ihnen nicht auf, schlägt der `assert` in
+  /// [coins] und [compass] stehen ebenfalls nicht hier. Löst einer von ihnen
+  /// nicht auf, schlägt der `assert` in
   /// `AnchorRegistry.rectOf` an, und genau das ist gewollt.
   ///
   /// `final` und nicht `const`: eine konstante Menge darf keine Elemente

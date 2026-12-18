@@ -9,20 +9,14 @@
 // genau das verletzen. Die Ersatzdatei hier ist frei erfunden und hat keine
 // Verbindung zur echten Datenpflege.
 //
-// Diese Datei fehlte bis zur Review von Schritt 35 ganz: anders als
-// `tool/bake_map_style.dart`, für das `bake_map_style_test.dart` ausdrücklich
-// prüft, dass `--check` rot wird, hatte dieses Werkzeug keine eigene
-// Testdatei.
-//
-// Seit Schritt 49 trägt die Registrierung eine **zweite** Quelle
-// (`wallet-colors.jsx`), und das ist hier keine graue Theorie: `main()` in
+// Die Registrierung trägt mehrere Quellen, und `main()` in
 // `generate_curated_data.dart` verlangt **jede** registrierte Quelldatei,
-// bevor es überhaupt zu rendern anfängt. Ein Test, der nur `hunt-hotspots.js`
-// in die Ersatz-PWA schreibt, bricht deshalb seit dieser Registrierung mit
-// Exit-Code 2 ab, auch wenn er mit Hotspots gar nichts zu tun hat. `setUp`
-// schreibt deshalb für **beide** Quellen einen minimalen gültigen
+// bevor es überhaupt zu rendern anfängt. Ein Test, der nur
+// `hunt-hotspots.js` in die Ersatz-PWA schreibt, bricht deshalb mit
+// Exit-Code 2 ab, auch wenn er mit den anderen nichts zu tun hat. `setUp`
+// schreibt deshalb für **jede** Quelle einen minimalen gültigen
 // Standardinhalt; ein Test überschreibt gezielt die eine Datei, deren
-// Verhalten er prüft, und lässt die andere auf dem Standard.
+// Verhalten er prüft, und lässt die anderen auf dem Standard.
 import 'dart:convert';
 import 'dart:io';
 
@@ -50,7 +44,7 @@ window.WalletTrophies = [
 
   // Der Städteblock der Ersatzdatei. **Der Schlüssel `münchen` steht hier mit
   // Absicht**: unquotierte Objektschlüssel mit Umlaut sind der Grund, warum
-  // `_identifier()` am 03.09.2026 über `[A-Za-z0-9_$]` hinauswachsen musste.
+  // `_identifier()` mehr als `[A-Za-z0-9_$]` lesen muss.
   const validCityBlock = '''
 window.WalletCities = {
   münchen: {
@@ -75,7 +69,7 @@ window.WalletCats = {
 window.WalletCatOrder = ['hist'];
 ''';
 
-  // Seit P43 die dritte Quelldatei, `city-intros.jsx`.
+  // Die dritte Quelldatei, `city-intros.jsx`.
   const validIntros = '''
 window.CITY_INTROS = {
   "Teststadt": {
@@ -119,18 +113,13 @@ window.CITY_INTROS = {
   void writeHotspots(String content) =>
       writeSource('hunt-hotspots.js', content);
 
-  // Seit Schritt 45 liest die Registrierung `wallet-colors.jsx` **zweimal**:
-  // einmal für die Trophäen von `progression`, einmal für die Städte von
-  // `collection`. Beide Blöcke müssen deshalb in der Ersatzdatei stehen, sonst
-  // scheitert der Lauf an der fehlenden Zuweisung, auch wenn der Test mit dem
-  // anderen Block nichts zu tun hat.
-  //
-  // Genau die Nebenwirkung, die Schritt 49 vorhergesagt hat: „das Werkzeug
-  // verlangt jede registrierte Quelle, bevor es überhaupt rendert". Sie wächst
-  // hier nicht in der Zahl der Dateien, sondern in der Zahl der Blöcke je
-  // Datei. Deshalb setzt diese Funktion den jeweils **anderen** Block auf
-  // seinen Standard, und ein Test überschreibt nur den, dessen Verhalten er
-  // prüft.
+  // Die Registrierung liest `wallet-colors.jsx` **zweimal**: einmal für die
+  // Trophäen von `progression`, einmal für die Städte von `collection`.
+  // Beide Blöcke müssen deshalb in der Ersatzdatei stehen, sonst scheitert
+  // der Lauf an der fehlenden Zuweisung, auch wenn der Test mit dem
+  // anderen Block nichts zu tun hat. Deshalb setzt diese Funktion den
+  // jeweils **anderen** Block auf seinen Standard, und ein Test
+  // überschreibt nur den, dessen Verhalten er prüft.
   void writeWalletColors(
     String trophies, {
     String cities = validCityBlock,
@@ -245,11 +234,10 @@ window.HUNT_HOTSPOTS = {
     );
 
     test('liest nicht aus einem Kommentar oberhalb der echten Zuweisung', () {
-      // Genau der Fund der Review: eine Kommentarzeile, die zufällig
-      // denselben Zuweisungstext trägt wie der echte Code darunter. Ohne
-      // die Behebung fände `indexOf` die erste, harmlose Stelle, läse dort
-      // ein leeres Objekt und meldete „0 Hotspots" statt abzubrechen oder
-      // die echte Zuweisung zu lesen.
+      // Eine Kommentarzeile, die zufällig denselben Zuweisungstext trägt wie
+      // der echte Code darunter. Ohne Schutz fände `indexOf` die erste,
+      // harmlose Stelle, läse dort ein leeres Objekt und meldete „0 Hotspots"
+      // statt abzubrechen oder die echte Zuweisung zu lesen.
       writeHotspots('''
 // Alte Fassung: window.HUNT_HOTSPOTS = {};
 window.HUNT_HOTSPOTS = {
@@ -265,10 +253,9 @@ window.HUNT_HOTSPOTS = {
 
     test('ein \\r im Namen wird escaped, statt eine kaputte Datei zu '
         'hinterlassen', () {
-      // Vorher fehlte `\r` in `_dartString`; ein rohes `\r` in der Quelle
-      // ergab ein Dart-Literal, das über eine Zeile hinausreicht, `dart
-      // format` scheiterte, und weil `_writeFiles` vorher lief, stand die
-      // kaputte Datei schon im Projekt, obwohl das Werkzeug abbrach.
+      // Ein rohes `\r` in der Quelle muss `_dartString` maskieren: sonst reicht
+      // das Dart-Literal über eine Zeile hinaus, `dart format` scheitert, und
+      // die kaputte Datei stünde im Projekt, obwohl das Werkzeug abbricht.
       writeHotspots(
         'window.HUNT_HOTSPOTS = {\n'
         '  "Teststadt": [\n'
@@ -407,9 +394,8 @@ window.WalletTrophies = [
   });
 
   group('wallet-colors.jsx: die Städte, dritter Eintrag auf zweiter Datei', () {
-    // Diese Gruppe prüft zwei Dinge, die die Registrierung vorher nicht
-    // konnte: **zwei Einträge auf derselben Quelldatei** und einen
-    // unquotierten Objektschlüssel mit Umlaut.
+    // Diese Gruppe prüft zwei Dinge: **zwei Einträge auf derselben
+    // Quelldatei** und einen unquotierten Objektschlüssel mit Umlaut.
 
     test('erzeugt die Städte-Datei zusätzlich zu den Trophäen', () {
       final generate = run(<String>[]);
@@ -445,11 +431,10 @@ window.WalletTrophies = [
     });
 
     test('ein Schlüssel mit Umlaut wird gelesen und nicht abgeschnitten', () {
-      // Bis zum 03.09.2026 nahm `_identifier()` nur `[A-Za-z0-9_$]`. Bei
-      // `münchen:` las es das `m`, brach beim `ü` ab und meldete
-      // „Kein `:` nach dem Schlüssel". Der Beweis, dass das jetzt trägt, ist
-      // der vollständige Schlüssel in der Ausgabe: ein `key: 'm'` wäre der
-      // stille Fehler, den es zu verhindern gilt.
+      // Nähme `_identifier()` nur `[A-Za-z0-9_$]`, läse es bei `münchen:` das
+      // `m`, bräche beim `ü` ab und meldete „Kein `:` nach dem Schlüssel". Der
+      // Beweis, dass es trägt, ist der vollständige Schlüssel in der Ausgabe:
+      // ein `key: 'm'` wäre der stille Fehler, den es zu verhindern gilt.
       expect(run(<String>[]).exitCode, 0);
       final String written = outputCities().readAsStringSync();
 

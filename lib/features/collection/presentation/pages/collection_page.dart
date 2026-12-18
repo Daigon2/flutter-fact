@@ -2,9 +2,9 @@
 ///
 /// ## Warum dieser Bildschirm `collection` gehört und nicht `library`
 ///
-/// `lib/features/README.md` hat `library` am 31.08.2026 gestrichen: „alles
-/// kommt in den Wallet, also das Bücherregal mit den gesammelten Fakten, und
-/// `collection` besitzt diesen Bildschirm". Die Münzen gehen ins Profil, sie
+/// `lib/features/README.md` kennt kein Feature `library`: alles kommt in den
+/// Wallet, also das Bücherregal mit den gesammelten Fakten, und `collection`
+/// besitzt diesen Bildschirm. Die Münzen gehen ins Profil, sie
 /// gehören `progression`. Siehe ADR-006.
 ///
 /// ## Drei Zustände, eine Route
@@ -12,8 +12,7 @@
 /// Der Kopf von `screen-wallet.jsx` nennt drei Zustände: Bibliothek,
 /// Stadt-Band und Lesemodus. Der Code hält vier, und das ist die Zählung, die
 /// stimmt: `view` kennt `library`, `cover`, `chapters` und `reader`
-/// (`:1868-1905`). Alle vier sind gebaut, das Regal in Schritt 45, der
-/// Buchdeckel in Schritt 46, Inhaltsverzeichnis und Lesemodus in Schritt 47.
+/// (`:1868-1905`). Alle vier sind gebaut.
 ///
 /// **Der Wechsel ist Zustand und keine zweite Route.** `WalletScreen` hält
 /// `view` und `cityKey` als React-State (`:1834-1835`), und E-25 hat die
@@ -23,10 +22,9 @@
 ///
 /// Die Quelle merkt sich `cityKey` **über den Wechsel hinaus** und belegt ihn
 /// mit der ersten Stadt des Regals vor. Hier ist `null` der Zustand
-/// „Bibliothek", weil es dafür heute keinen Verbraucher gibt: den einzigen
-/// Fall, in dem die Stadt von außen gesetzt werden muss, bringt der Lesemodus
-/// mit (`openFact` schaltet auf die Stadt des geöffneten Fakts,
-/// `:1848-1852`), und der ist noch nicht gebaut.
+/// „Bibliothek". Den einzigen Fall, in dem die Stadt von außen gesetzt werden
+/// muss, bringt der Lesemodus mit (`openFact` schaltet auf die Stadt des
+/// geöffneten Fakts, `:1848-1852`), und der setzt sie selbst.
 ///
 /// ## Ein Teil fehlt, und das ist keine Bequemlichkeit
 ///
@@ -35,14 +33,14 @@
 /// `CollectedFactsStore` speichert Kennungen in Sammelreihenfolge, ohne Zeit.
 /// Auch hier zeigt die Quelle die Pille nur bei `{lastFact && …}`.
 ///
-/// Die Trophäenzeile ist seit P23 weg. Die Quelle zeigt seit `daf6dc0`
-/// Medaillen an ihrer Stelle (`medalSlot`), die Zahl in der Kopfkarte auch.
+/// Eine Trophäenzeile gibt es nicht: die Quelle zeigt Medaillen an ihrer
+/// Stelle (`medalSlot`, ab `daf6dc0`), die Zahl in der Kopfkarte auch (P23).
 ///
 /// ## Der Fehlschlag zeigt ein leeres Regal und sagt, warum
 ///
 /// Scheitert das Laden der Fakten, bleibt in der PWA `window.FACTS` leer
 /// (`app.jsx:227` fängt den Fehler ab), und das Regal zeigt zwei Reihen
-/// Leerplätze. Hier steht seit E-141 ein Satz mit einem Knopf darüber, sonst
+/// Leerplätze. Hier steht ein Satz mit einem Knopf darüber (E-141), sonst
 /// sähe es aus, als wäre nichts gesammelt.
 ///
 /// ## Die 52 Pixel oben fehlen mit Grund

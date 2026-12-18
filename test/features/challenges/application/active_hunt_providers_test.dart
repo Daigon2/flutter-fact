@@ -94,7 +94,7 @@ void main() {
     container.read(activeHuntProvider);
     container.read(activeHuntProvider);
 
-    // Seit P21b liest auch `HuntRunNotifier.build` einmal, zum Wiederherstellen.
+    // Auch `HuntRunNotifier.build` liest einmal, zum Wiederherstellen.
     expect(store.reads, 2);
   });
 
@@ -102,24 +102,14 @@ void main() {
     'ein Schreibvorgang direkt am Speicher, am Notifier vorbei, erreicht den '
     'Leseprovider weiterhin nicht',
     () async {
-      // **Bis Schritt 36 stand hier wörtlich:** „Das ist eine festgehaltene
-      // Grenze und kein gewünschtes Verhalten. Wer in Schritt 36 die
-      // Phasenmaschine baut und dabei nur in den Speicher schreibt, ändert
-      // den Spielstand, ohne dass die Karte davon erfährt [...]. Der Ausweg
-      // ist ein `Notifier`, der den Zustand besitzt, setzt und danach
-      // speichert [...]. Wird dieser Test rot, weil Schritt 36 genau das
-      // eingezogen hat, ist er erledigt und darf weg."
-      //
-      // Er ist nicht rot geworden, und das ist richtig so: dieser Test
-      // schreibt ohne laufende Jagd direkt in den Speicher, **ohne** den
-      // inzwischen existierenden [HuntRunNotifier] zu benutzen. Genau dieser
-      // Griff bleibt stumm, und das ist jetzt **kein Defekt mehr, sondern der
-      // Grund, warum es [HuntRunNotifier] gibt**: wer den Speicher direkt
-      // beschreibt, statt über den Notifier zu gehen, umgeht den Besitzer des
-      // Zustands, und der Übersetzer kann das nicht verhindern, siehe den
-      // Kopfkommentar von [activeHuntProvider]. Der Gegenbeweis, dass ein
-      // Schreibvorgang **über** den Notifier sehr wohl ankommt, steht in der
-      // Gruppe `HuntRunNotifier` weiter unten
+      // Dieser Test schreibt ohne laufende Jagd direkt in den Speicher,
+      // **ohne** [HuntRunNotifier], und der Beobachter erfährt davon nichts.
+      // Das ist **kein Defekt, sondern der Grund, warum es [HuntRunNotifier]
+      // gibt**: wer den Speicher direkt beschreibt, statt über den Notifier zu
+      // gehen, umgeht den Besitzer des Zustands, und der Übersetzer kann das
+      // nicht verhindern, siehe den Kopfkommentar von [activeHuntProvider].
+      // Der Gegenbeweis, dass ein Schreibvorgang **über** den Notifier sehr
+      // wohl ankommt, steht in der Gruppe `HuntRunNotifier` weiter unten
       // ('ein Beobachter wird benachrichtigt, wenn ein Befehl den Zustand
       // ändert').
       final InMemoryActiveHuntStore store = InMemoryActiveHuntStore();
@@ -210,10 +200,10 @@ void main() {
     });
 
     group('ein nicht abgewartetes Speichern und end()', () {
-      // Die Vermutung aus der Prüfung vom 15.12.2026: `HuntPill` wartet nicht
-      // auf `skipStop`, `end()` löscht danach. Liefe das Schreiben erst nach
-      // dem Löschen an, stünde die beendete Jagd nach einem Neustart wieder im
-      // Speicher. Beide Proben unten zeigen, dass das nicht passiert.
+      // Die Sorge: `HuntPill` wartet nicht auf `skipStop`, `end()` löscht
+      // danach. Liefe das Schreiben erst nach dem Löschen an, stünde die
+      // beendete Jagd nach einem Neustart wieder im Speicher. Beide Proben
+      // unten zeigen, dass das nicht passiert.
 
       test('das Schreiben geht vor dem Löschen beim Speicher ein, auch wenn '
           'es noch nicht fertig ist', () async {
@@ -306,17 +296,14 @@ void main() {
 
     test('activeHuntProvider liefert bei laufender Jagd den Wert aus dem '
         'Notifier, auch wenn im Speicher etwas anderes steht', () async {
-      // **Gemessen, nicht angenommen:** eine frühere Fassung dieses Tests
-      // ließ den Notifier in denselben Speicher schreiben, den er hinterher
-      // ausliest, und prüfte danach nur diesen einen, gemeinsamen Speicher.
-      // Da [HuntRunNotifier.start] selbst in ihn schreibt, stand dort zufällig
-      // schon derselbe Wert, den auch der Notifier hält, und eine Mutante, die
-      // die Rangfolge umdreht und `activeHuntProvider` immer aus dem Speicher
-      // lesen lässt, überlebte trotzdem: der Speicher enthielt ja die richtige
-      // Antwort, nur aus dem falschen Grund. Deshalb steht hier jetzt ein
-      // zweiter, am Notifier vorbei gerichteter Schreibzugriff, der den
-      // Speicher **nach** dem Start bewusst auf einen anderen Wert setzt, für
-      // eine Divergenz, die nicht von selbst verschwindet.
+      // **Warum der zweite Schreibzugriff.** Schreibt nur der Notifier, steht
+      // im Speicher zufällig derselbe Wert, den auch er hält: eine Mutante,
+      // die die Rangfolge umdreht und `activeHuntProvider` immer aus dem
+      // Speicher lesen lässt, überlebt dann (gemessen), weil der Speicher die
+      // richtige Antwort aus dem falschen Grund enthält. Deshalb setzt ein am
+      // Notifier vorbei gerichteter Schreibzugriff den Speicher **nach** dem
+      // Start bewusst auf einen anderen Wert, für eine Divergenz, die nicht
+      // von selbst verschwindet.
       final InMemoryActiveHuntStore store = InMemoryActiveHuntStore();
       final ProviderContainer container = containerWith(store);
 

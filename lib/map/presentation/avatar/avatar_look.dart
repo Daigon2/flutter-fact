@@ -4,16 +4,15 @@
 ///
 /// ## Alle Maße sind die der Box, nicht die auf dem Bildschirm
 ///
-/// Seit P30 skaliert der ganze Marker mit dem Zoom (`avatar_scale.dart`),
+/// Der ganze Marker skaliert mit dem Zoom (`avatar_scale.dart`, P30),
 /// Kegel, Ring und Figur gemeinsam um den Fuß, wie die Quelle die
 /// `.arrow-shell` mit CSS `scale` streckt. Die Zahlen hier sind die
 /// ungestreckte Box; beim Heimatzoom (Faktor 0,75) steht die Figur mit 72 ×
-/// 99 Punkten auf der Karte, fast genau die 72 × 100 von vor P30.
+/// 99 Punkten auf der Karte.
 ///
 /// ## Der Ring passt in die Figur
 ///
-/// Bis P30 war die Figur 72 × 100 und der Ring ragte 12 Punkte über den
-/// Kopf. Seit `29882d3` ist die Box 96 × 132, und der Ring endet `6 + 118 =
+/// Die Box ist 96 × 132 (Quelle seit `29882d3`), und der Ring endet `6 + 118 =
 /// 124` Punkte über dem Fuß, also unter dem Kopf der Box. Der Kasten ist
 /// damit so breit wie der Ring und so hoch wie die Figur.
 ///

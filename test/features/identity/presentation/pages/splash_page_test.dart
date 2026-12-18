@@ -137,7 +137,7 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  /// „Schon ein Konto? Anmelden“ ist seit P34b eine Textzeile aus zwei
+  /// „Schon ein Konto? Anmelden“ ist eine Textzeile aus zwei
   /// Teilen; getippt wird die ganze Zeile, wie der `<button>` der Quelle.
   Future<void> tapLogin(WidgetTester tester) async {
     final finder = find.byType(SplashLoginLink);
@@ -655,12 +655,12 @@ void main() {
     testWidgets('das Geräte-Inset verschiebt Inhalt und Pins gemeinsam', (
       tester,
     ) async {
-      // Die Zusicherung zur korrigierten Entscheidung. In der Quelle ist das
-      // Inset ein `padding` des `body` (`index.html:101-107`), es verschiebt
-      // also den ganzen Bildschirm. Ein früherer Stand hatte die `SafeArea` nur
-      // um die Inhaltsspalte: die Wortmarke saß dann richtig, die Pins 47 dp zu
-      // hoch. Ohne dieser Test fällt das durch kein Gate, weil die
-      // Testumgebung standardmäßig gar kein Inset hat.
+      // Die Zusicherung zum Inset. In der Quelle ist das Inset ein `padding`
+      // des `body` (`index.html:101-107`), es verschiebt also den ganzen
+      // Bildschirm. Eine `SafeArea` nur um die Inhaltsspalte setzt die
+      // Wortmarke richtig und die Pins 47 dp zu hoch. Ohne diesen Test fällt
+      // das durch kein Gate, weil die Testumgebung standardmäßig gar kein
+      // Inset hat.
       const inset = 47.0;
       useDeviceSurface(tester);
       tester.view.padding = const FakeViewPadding(top: inset * 3);
@@ -1030,13 +1030,13 @@ void main() {
     testWidgets('bei 360 Pixeln passt die Zeile wieder in ihre Breite', (
       tester,
     ) async {
-      // E-36, entschieden am 30.08.2026: unterhalb einer Breitenschwelle wird
-      // die Flagge kleiner. Vorher passten die drei Felder auf 360 logischen
-      // Pixeln in **keiner** Aufteilung nebeneinander: zwei Karten mit ihrer
+      // E-36: unterhalb einer Breitenschwelle wird die Flagge kleiner. Mit
+      // voller Flagge passen die drei Felder auf 360 logischen Pixeln in
+      // **keiner** Aufteilung nebeneinander: zwei Karten mit ihrer
       // Mindestbreite von je 125,348, der Knopf mit seiner Untergrenze 63,961
       // und zweimal 8 Pixel Abstand (`gap: 8`, `screen-auth.jsx:331`) sind
       // 330,657 gegen 316 verfügbare Pixel. Die Karten schrumpften unter ihre
-      // Mindestbreite, und beide Titel brachen um.
+      // Mindestbreite, und beide Titel brächen um.
       //
       // **Geprüft wird die Ursache und nicht die Folge.** "Es läuft nichts
       // über" wäre wertlos, ein Umbruch ist kein Überlauf; hier steht, dass die

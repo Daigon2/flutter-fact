@@ -4,7 +4,7 @@
 ///
 /// `features/facts/presentation/fact_sources.dart` macht etwas sehr Ähnliches
 /// und liegt in der Presentation. Hier geht das nicht: den Vorlesetext braucht
-/// ab Schritt 26 auch `features/discovery`, und Regel 8 verbietet jedem
+/// auch `features/discovery`, und Regel 8 verbietet jedem
 /// Feature den Import aus dem `presentation` eines anderen. Reines Dart auf
 /// einem Wertobjekt, also gehört es in die Domäne.
 library;
@@ -107,7 +107,7 @@ const String spokenFactTextSeparator = '. ';
 /// sondern etwas weggelassen, das nicht zum Sprechen gedacht war. Aufgenommen
 /// als Fund an der Quelle.
 ///
-/// **Das Entfernen selbst liegt seit Schritt 47 in `fact_prose.dart`**, weil
+/// **Das Entfernen selbst liegt in `fact_prose.dart`**, weil
 /// der Lesemodus des Reiseführers denselben Text braucht und aus demselben
 /// Grund: dort steht die Hochziffer ebenfalls ohne Quellenliste daneben.
 String spokenFactText(FactText content) {

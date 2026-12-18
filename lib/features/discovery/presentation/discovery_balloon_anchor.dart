@@ -60,7 +60,7 @@
 /// **Diese Herleitung ist aus der CSS-Semantik hergeleitet und nicht am
 /// laufenden Browser nachgemessen.** Ein Blick mit den Entwicklerwerkzeugen
 /// auf die Markerbreite bei zwei Zoomstufen würde es in dreissig Sekunden
-/// entscheiden; das ist bisher nicht geschehen.
+/// entscheiden; diese Messung steht noch aus (E-48).
 ///
 /// **Und hier weicht dieser Bau von der so hergeleiteten Quelle ab, gemessen
 /// und nicht nur behauptet:** [selectBalloonAnchorRect] misst
@@ -117,16 +117,10 @@
 /// `MapScreenPoint.isInFrontOfCamera` es sagt; [selectBalloonAnchorRect] prüft
 /// das Feld und rechnet nichts nach.
 ///
-/// **Bis zum 31.08.2026 stand hier eine halbe Seite darüber, dass der Vertrag
-/// diese Aussage nicht macht.** Er macht sie jetzt (D-17,
-/// `map_screen_point.dart` und `map_camera_horizon.dart`), und das war für
-/// diese Datei die teuerste der drei Folgen: in `fact_balloon_overlay.dart`
-/// zeichnete ein gespiegelter Punkt einen Ballon an falscher Stelle, ein
-/// optischer Aussetzer, hier konnte derselbe Punkt den Wettbewerb um die
-/// Rahmenmitte **gewinnen** und zum Tutorial-Ziel werden. Eine Spiegelung an
-/// der Kameraachse zieht gespiegelte Punkte nämlich in Richtung Bildmitte
-/// statt an den Rand, sie sind also nicht bloß falsch, sie sind bevorzugt
-/// falsch.
+/// Die Prüfung ist hier wichtiger als anderswo (D-17): eine Spiegelung an der
+/// Kameraachse zieht gespiegelte Punkte in Richtung Bildmitte statt an den
+/// Rand. Ohne das Feld könnte ein solcher Punkt den Wettbewerb um die
+/// Rahmenmitte **gewinnen** und zum Tutorial-Ziel werden.
 library;
 
 import 'dart:async';
@@ -419,7 +413,7 @@ Rect? selectBalloonAnchorRect({
 ///
 /// ## Warum hier ein Rahmenmass genügt, das nicht extra gemessen wird
 ///
-/// Am 30.08.2026 am Gerät belegt (`REBUILD_STATUS.md`, „Ungefragter Fund A“):
+/// Am Gerät belegt (`REBUILD_STATUS.md`, „Ungefragter Fund A“):
 /// die projizierte Kameramitte trifft die Mitte der Kartenfläche, und die
 /// Kartenfläche deckt sich mit der Bildschirmgröße. `MediaQuery.sizeOf`
 /// genügt deshalb als Rahmenmass, ohne einen eigenen Messlauf über

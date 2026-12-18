@@ -20,7 +20,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 ///
 /// Gebaut sind die Rangliste (P10), Einstellungen (Sprache, Schriftgröße,
 /// Tutorial erneut), der aufklappbare Bereich Rechtliches und An- oder
-/// Abmelden, seit P23 die Medaillen. Pass, Vitrine und Audio fehlen noch. Der
+/// Abmelden und die Medaillen (P23). Pass, Vitrine und Audio fehlen noch. Der
 /// Benutzername ist einmalig (Runde 2) und hat deshalb keinen Knopf zum
 /// Ändern.
 ///

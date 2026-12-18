@@ -137,21 +137,18 @@ final class ActiveHunt {
   /// halb zu lesen und den Rest zu erfinden wäre schlimmer, weil der Nutzer
   /// dann eine Jagd weiterspielt, die es nicht mehr gibt.
   ///
-  /// **Von 1 auf 2 in einem Zug, mit zwei Inhalten zugleich, und das ist
-  /// Absicht.** Sowohl die Umstellung von `purchasedHintCount` auf
-  /// [unlockedHintIndices] als auch die Aufnahme von [difficulty] ändern die
-  /// Form der Nutzlast, beide hätten also für sich genommen diese Zahl erhöht.
-  /// Seit `shared_preferences` echte Nutzlasten auf echten Geräten liegen,
-  /// verwirft jede Erhöhung einen gespeicherten Spielstand; zwei Erhöhungen
-  /// hintereinander würden ihn zweimal verwerfen, für zwei Änderungen, die
-  /// dieselbe Sitzung ohnehin gemeinsam hätte kosten müssen. Deshalb steht hier
-  /// eine Erhöhung für beide Inhalte.
+  /// **Eine Erhöhung je Auslieferung, nicht je Änderung.** Seit echte
+  /// Nutzlasten auf echten Geräten liegen, verwirft jede Erhöhung einen
+  /// gespeicherten Spielstand. Formänderungen, die gemeinsam ausgeliefert
+  /// werden, teilen sich deshalb eine Erhöhung, so bei Fassung 2
+  /// (`purchasedHintCount` wurde zu [unlockedHintIndices], dazu kam
+  /// [difficulty]).
   ///
-  /// **Von 2 auf 3 mit P21b (18.12.2026).** Neu sind [stations], [startedAt]
-  /// und [finishedAt]; die Hinweise stehen seitdem je Station und nicht mehr
-  /// nur für die aktuelle. Erst damit lässt sich eine Jagd nach einem Neustart
-  /// fortsetzen (E-65, „als hätte man nie aufgehört"). Eine Nutzlast der
-  /// Fassung 2 kann das nicht, sie wird verworfen.
+  /// **Fassung 3** trägt [stations], [startedAt] und [finishedAt]; die Hinweise
+  /// stehen je Station und nicht nur für die aktuelle. Erst damit lässt sich
+  /// eine Jagd nach einem Neustart fortsetzen (E-65, „als hätte man nie
+  /// aufgehört"). Eine Nutzlast der Fassung 2 kann das nicht, sie wird
+  /// verworfen.
   static const int payloadVersion = 3;
 
   /// Größter gültiger Breitengrad, wie `FactCoordinates.maxLatitude`.
@@ -211,11 +208,11 @@ final class ActiveHunt {
   /// Indizes der an der aktuellen Station **freigeschalteten** Hinweise,
   /// kanonisch: aufsteigend sortiert, ohne Duplikate, `List.unmodifiable`.
   ///
-  /// Seit [payloadVersion] 3 abgeleitet aus [stations]; gespeichert wird je
+  /// Abgeleitet aus [stations]; gespeichert wird je
   /// Station, damit eine Station, zu der man zurückkehrt, ihre Hinweise behält.
   ///
-  /// Ersetzt seit [payloadVersion] 2 die Anzahl `purchasedHintCount`.
-  /// Begründung in ADR-007, Nachtrag „superseded by the owner's answer": die
+  /// Indizes statt einer Anzahl. Begründung in ADR-007, Nachtrag „superseded
+  /// by the owner's answer": die
   /// Indizes tragen bei gleicher Größe strikt mehr Information als eine Anzahl
   /// oder eine Münzsumme. Anzahl **und** ausgegebene Münzen folgen aus den
   /// Indizes (Summe über `HINT_COSTS[i]`), umgekehrt nicht: bei
@@ -247,8 +244,8 @@ final class ActiveHunt {
   /// einen noch unbekannten gültigen Wert.
   ///
   /// **Die Länge der Liste ist ebenfalls nicht begrenzt, und das ist eine
-  /// Vertrauensannahme.** Eine Code-Review hat am 31.08.2026 gemessen, dass eine
-  /// Nutzlast mit 500.000 Einträgen anstandslos durchläuft, deduplizieren
+  /// Vertrauensannahme.** Gemessen: eine Nutzlast mit 500.000 Einträgen läuft
+  /// anstandslos durch, deduplizieren
   /// inklusive. Tragbar ist das, weil die einzige Schreibquelle dieser Nutzlast
   /// der Gerätespeicher dieser App ist und `toPayload` höchstens so viele
   /// Indizes schreibt, wie es Hinweise gibt. Eine Obergrenze wäre eine erfundene

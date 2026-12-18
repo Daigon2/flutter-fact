@@ -4,7 +4,7 @@ import 'package:fact_app/features/identity/data/datasources/remote/supabase_auth
 import 'package:fact_app/features/identity/domain/entities/auth_session.dart';
 import 'package:fact_app/features/identity/domain/failures/auth_failure.dart';
 import 'package:flutter_test/flutter_test.dart';
-// `http` steht seit dem 28.08.2026 als `dev_dependency` in `pubspec.yaml`.
+// `http` steht als `dev_dependency` in `pubspec.yaml`.
 // Gebraucht wird der Typ, weil `SupabaseClient` seinen `httpClient` genau so
 // entgegennimmt und kein Supabase-Paket ihn weiterexportiert.
 import 'package:http/http.dart' as http;

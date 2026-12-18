@@ -8,13 +8,10 @@
 /// `geolocation provider`, in derselben Aufzählung wie `map rendering`. Ein
 /// Kompasssensor ist dieselbe Art Fähigkeit wie die dort genannten: eine
 /// Gerätefunktion ohne eigene Fachlichkeit. Er steht nicht wörtlich in der
-/// Liste, aus demselben Grund, aus dem `shared_preferences` es vor dem
-/// 31.08.2026 nicht tat, siehe `shared_preferences_key_value_store.dart`: die
-/// Liste nennt, was das Projekt zum jeweiligen Zeitpunkt schon gebraucht hat,
-/// kein Paket im Voraus. Der Ort ist deshalb derselbe wie beim Ortungsdienst,
-/// `lib/services/location/`, und aus derselben Erwägung: kein Widget, kein
-/// Zustand, den man ansehen könnte, siehe `lib/features/README.md`, „Vendor-
-/// Adapter ohne Oberfläche".
+/// Liste, weil die Liste Beispiele nennt und kein Paket im Voraus. Der Ort
+/// ist deshalb derselbe wie beim Ortungsdienst, `lib/services/location/`, und
+/// aus derselben Erwägung: kein Widget, kein Zustand, den man ansehen
+/// könnte, siehe `lib/features/README.md`, „Vendor-Adapter ohne Oberfläche".
 ///
 /// ## Was dieser Dienst ausdrücklich nicht tut: glätten
 ///

@@ -29,9 +29,7 @@ import 'package:fact_app/app/routing/app_routes.dart';
 ///
 /// Ein **angemeldeter** Nutzer sieht also keinen Startbildschirm, auch wenn die
 /// Merkung fehlt. Genau dieser Fall kann eintreten, weil die PWA das Flag erst
-/// als Nachbesserung im Anmeldeweg setzt (`app.jsx:525-527`). Bis Schritt 8 war
-/// nur die erste Hälfte umgesetzt, weil es keinen Sitzungszustand gab; mit
-/// Schritt 9 gibt es einen.
+/// als Nachbesserung im Anmeldeweg setzt (`app.jsx:525-527`).
 ///
 /// ## Warum `/login` und `/signup` beim offenen Erstlauf frei sind
 ///
@@ -41,8 +39,7 @@ import 'package:fact_app/app/routing/app_routes.dart';
 /// Ausnahme wäre `hasLaunched` beim Tippen also noch `false`, die Weiche schickte
 /// den Nutzer sofort zurück, und beide Knöpfe täten sichtbar nichts.
 ///
-/// **Keine Endlosschleife.** Eine frühere Fassung dieses Kommentars behauptete
-/// das, und es ist nachgeprüft falsch: `/splash` ist ein Fixpunkt der Weiche,
+/// **Keine Endlosschleife**, nachgeprüft: `/splash` ist ein Fixpunkt der Weiche,
 /// go_router leitet genau einmal um und ist fertig. Der Schaden ohne die
 /// Ausnahme ist ein toter Knopf, nicht ein Absturz. Das ist deshalb wichtig,
 /// weil ein toter Knopf leiser ausfällt als eine Ausnahme: er fällt niemandem

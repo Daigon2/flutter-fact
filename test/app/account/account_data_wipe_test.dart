@@ -78,9 +78,9 @@ void main() {
 
   Object? stored(String key) => device.readString(key) ?? device.readBool(key);
 
-  /// Eine gültige Jagd des Gastes. Gültig muss sie sein: seit P21b löscht
-  /// der Speicher eine unlesbare Nutzlast beim Lesen, und nach dem Abmelden
-  /// liest die App die Jagd des Gastes.
+  /// Eine gültige Jagd des Gastes. Gültig muss sie sein: der Speicher löscht
+  /// eine unlesbare Nutzlast beim Lesen, und nach dem Abmelden liest die App
+  /// die Jagd des Gastes.
   final String guestHunt = jsonEncode(
     ActiveHunt.tryFrom(
       stationOrdinal: 1,
@@ -242,7 +242,7 @@ void main() {
     auth.emit(const AuthSession.signedOut());
     await pumpEventQueue();
 
-    // Seit P21b sieht der Gast danach seine eigene Jagd, nie die des Kontos.
+    // Der Gast sieht danach seine eigene Jagd, nie die des Kontos.
     expect(container.read(activeHuntProvider)!.stationTitle, 'Gast');
     expect(stored(KeyValueActiveHuntStore.storageKeyFor('user-1')), isNull);
   });

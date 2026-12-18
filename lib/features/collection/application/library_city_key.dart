@@ -16,7 +16,7 @@
 /// }
 /// ```
 ///
-/// Drei gemessene Folgen, alle am 03.09.2026 nachgelesen:
+/// Drei gemessene Folgen:
 ///
 /// 1. **Jeder Fakt landet in einem Band, auch wenn er tausend Kilometer weit
 ///    weg liegt.** Ein Fakt in Berlin fällt an Weimar oder Göttingen, einer in
@@ -45,8 +45,8 @@
 /// * Die Spalte ist das gepflegte Datum, die Luftlinie eine Schätzung.
 /// * Der Server rechnet die Stadt-Trophäen aus derselben Spalte. Damit sagen
 ///   Regal und Trophäe dasselbe, statt sich zu widersprechen.
-/// * Es entsteht **keine neue Normalisierung**. `FactCity.slug` liegt seit
-///   Schritt 4 im Repository und ist Wort für Wort `_slugify`. Eine sechste
+/// * Es entsteht **keine neue Normalisierung**. `FactCity.slug` ist Wort
+///   für Wort `_slugify`. Eine sechste
 ///   Variante wäre genau der Fehler, den E-56 beschreibt.
 ///
 /// **Ein Fakt ohne Stadt steht in keinem Band.** Die Quelle tut an dieser

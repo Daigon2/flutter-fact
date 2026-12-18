@@ -2,8 +2,7 @@
 ///
 /// ## Warum das aus `map_page.dart` herausgezogen ist
 ///
-/// Bis P38 sammelte nur die Karte, und die Buchung stand dort als
-/// `_onFactCollected`. Seit P38 hat auch die Akte einen Sammelknopf
+/// Gesammelt wird auf der Karte und über den Sammelknopf der Akte
 /// (`screen-fact.jsx:877-882`). Zwei Buchungswege wären zwei Gelegenheiten,
 /// dass einer die lokale Sammlung vergisst oder den Stand des Servers nicht
 /// übernimmt; deshalb gibt es genau diese eine Funktion. Die Akte erreicht

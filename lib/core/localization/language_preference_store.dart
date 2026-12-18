@@ -3,7 +3,7 @@ import 'package:fact_app/core/localization/app_language.dart';
 /// Vertrag für die gespeicherte Sprachwahl des Nutzers.
 ///
 /// Hier lebt nur der Vertrag. Wer wirklich schreibt, entscheidet
-/// `features/settings`: seit dem 31.08.2026 ist das
+/// `features/settings`: das ist
 /// `KeyValueLanguagePreferenceStore` in `features/settings/data`, denn die
 /// Sprach*präferenz* ist eine Einstellung, während das Nachschlagen
 /// anwendungsweit ist. An dieser Schnittstelle hängt weiterhin keine
@@ -27,9 +27,9 @@ abstract interface class LanguagePreferenceStore {
 
 /// Flüchtiger Speicher, Vorgabe für Tests.
 ///
-/// Die Wahl überlebt den Neustart nicht. **Bis zum 31.08.2026 war das auch der
-/// Zustand der laufenden App**, seither überschreibt `bootstrap()` diesen
-/// Provider mit `KeyValueLanguagePreferenceStore`. Hier bleibt er, weil ein
+/// Die Wahl überlebt den Neustart nicht. Die laufende App nutzt ihn deshalb
+/// nicht, `bootstrap()` überschreibt diesen Provider mit
+/// `KeyValueLanguagePreferenceStore`. Hier bleibt er, weil ein
 /// Test keinen Gerätespeicher braucht und weil ein flüchtiger Standard
 /// leichter zu erkennen ist als eine halbe Persistenz.
 class InMemoryLanguagePreferenceStore implements LanguagePreferenceStore {

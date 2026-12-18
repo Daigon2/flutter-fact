@@ -17,7 +17,7 @@ import 'package:flutter/foundation.dart';
 /// Die naheliegende Wahl wäre `developer.log`, weil
 /// `tool/check_architecture.dart` `dart:developer` nur unterhalb von
 /// `lib/features/` und nur als Hinweis führt, hier also gar nichts meldet.
-/// **Gemessen am 29.08.2026 taugt sie trotzdem nicht**, und zwar aus einem
+/// **Gemessen taugt sie trotzdem nicht**, und zwar aus einem
 /// Grund, der nicht in der Dokumentation steht:
 ///
 /// 1. `developer.log` schreibt weder nach stdout noch nach stderr. Nachgemessen
@@ -71,8 +71,8 @@ import 'package:flutter/foundation.dart';
 ///
 /// Die Senke **filtert nichts**. [DiagnosticEvent] nimmt nur flache
 /// Zeichenketten, und das Verbot genauer Koordinaten aus
-/// `docs/engineering/security.md` §6 halten die Aufrufer ein; nachgeprüft am
-/// 29.08.2026 über alle neun Meldestellen in `lib/`. Ein Filter hier würde
+/// `docs/engineering/security.md` §6 halten die Aufrufer ein, und das prüft
+/// die Review an jeder Meldestelle. Ein Filter hier würde
 /// diese Prüfung ersetzen durch das Gefühl, geschützt zu sein, und beim ersten
 /// Feld, an das er nicht gedacht hat, still versagen.
 class ConsoleDiagnosticSink implements DiagnosticSink {

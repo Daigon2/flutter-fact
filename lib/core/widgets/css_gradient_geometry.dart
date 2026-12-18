@@ -4,9 +4,8 @@ import 'package:flutter/widgets.dart';
 
 /// Umrechnung der CSS-Gradienten-Geometrie in Flutters Alignment-Raum.
 ///
-/// Lag bis Schritt 21 bei den Identity-Bildschirmen, mit dem Vermerk „sobald
-/// ein zweiter Bildschirm dieselbe Umrechnung braucht, zieht diese Datei um".
-/// Die Fakt-Akte braucht sie für den Hero-Verlauf (`screen-fact.jsx:269`) und
+/// Liegt in `core`, weil neben den Identity-Bildschirmen auch die Fakt-Akte
+/// sie braucht, für den Hero-Verlauf (`screen-fact.jsx:269`) und
 /// die Kategorie-Tönung (`:282`), und Regel 8 der `dependency-rules.md` lässt
 /// sie das `presentation/` von `identity` nicht lesen. Damit ist die
 /// Bedingung aus `docs/architecture/project-structure.md:200` erfüllt:

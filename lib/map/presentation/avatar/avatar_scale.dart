@@ -8,9 +8,8 @@
 /// nie über 1,55. Das ist „wie ein echtes Objekt, aber gedämpft“: ein echtes
 /// Objekt verdoppelte sich je Stufe.
 ///
-/// Die Quelle kam in fünf Schritten dorthin (feste Größen, dann bis aufs
-/// Doppelte ab Zoom 18), nachzulesen in `docs/rebuild/p30-avatar.md`. Wer die
-/// Zahlen ändert, ändert ein Ergebnis aus Janeks Auswahl vom 23.10.2026.
+/// Die Zahlen sind eine Auswahl des Eigentümers, Herleitung in
+/// `docs/rebuild/p30-avatar.md`. Wer sie ändert, ändert diese Auswahl.
 ///
 /// ## Warum der Heimatzoom hier noch einmal steht
 ///

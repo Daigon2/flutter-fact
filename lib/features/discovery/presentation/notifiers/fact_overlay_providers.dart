@@ -46,7 +46,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 ///
 /// ## Ein Fehlschlag bleibt nicht einfach stehen, Riverpod wiederholt ihn
 ///
-/// Hier stand früher „ein Fehlschlag bleibt ein Fehlschlag". Das ist falsch:
 /// `ProviderContainer.defaultRetry` wiederholt einen gescheiterten Provider
 /// **zehnmal** mit wachsender Pause, 200 ms verdoppelnd bis zur Deckelung bei
 /// 6400 ms, in Summe also rund 38 Sekunden
@@ -68,13 +67,11 @@ final FutureProvider<MapOverlay> factOverlayProvider =
       // nicht mehr das, was es vorher war, und die Abhängigkeit soll an diesem
       // Provider hängen und nicht an der Reihenfolge der Mikrotasks.
       //
-      // **Seit Schritt 35 wird nicht mehr selbst geladen.** Der zweite
-      // Verbraucher der vollständigen Faktenliste ist der Startpunkt-Picker
-      // in `challenges`, und Regel 8 lässt ihn nicht an diesen Provider
-      // heran. Das Laden ist deshalb nach
-      // `features/facts/application/fact_providers.dart` gewandert; hier
-      // bleibt allein die Umformung zur Überlagerung. Sichtbar ändert das
-      // nichts: dieselbe Abfrage, dasselbe Ergebnis, ein Abruf statt zweien.
+      // **Hier wird nicht selbst geladen.** Der zweite Verbraucher der
+      // vollständigen Faktenliste ist der Startpunkt-Picker in `challenges`,
+      // und Regel 8 lässt ihn nicht an diesen Provider heran. Geladen wird
+      // deshalb in `features/facts/application/fact_providers.dart`, ein
+      // Abruf für beide; hier bleibt allein die Umformung zur Überlagerung.
       final Future<List<Fact>> facts = ref.watch(allFactsProvider.future);
       final DiagnosticSink diagnostics = ref.watch(diagnosticSinkProvider);
       // **`watch` und nicht `read`.** Ein Sammelvorgang muss den Ballon

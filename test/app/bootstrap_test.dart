@@ -76,9 +76,9 @@ import '../support/fake_notifiers.dart';
 
 /// Die Overrides des Betriebs mit einem flüchtigen Gerätespeicher.
 ///
-/// [productionOverrides] verlangt den Speicher seit dem 31.08.2026, und zwar
-/// ohne Standardwert: ein Standard dort wäre genau der stille Ausfall, den
-/// diese Datei überall sonst nachweist. Der Preis ist dieser Helfer.
+/// [productionOverrides] verlangt den Speicher ohne Standardwert: ein
+/// Standard dort wäre genau der stille Ausfall, den diese Datei überall
+/// sonst nachweist. Der Preis ist dieser Helfer.
 List<Override> _overrides({KeyValueStore? preferences}) =>
     productionOverrides(preferences: preferences ?? InMemoryKeyValueStore());
 

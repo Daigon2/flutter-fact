@@ -1026,9 +1026,9 @@ class _JsLiteral {
   ///
   /// **Übergeht Fundstellen in Kommentaren.** Steht `window.HUNT_HOTSPOTS`
   /// in einer `//`-Zeile oder einem `/* */`-Block oberhalb der echten
-  /// Zuweisung, fand `indexOf` bisher den Kommentar zuerst, das `=` dahinter
-  /// gehörte oft noch zu einer anderen Zeile, und das Ergebnis war ein
-  /// stilles „0 Hotspots" statt eines Abbruchs.
+  /// Zuweisung, fände ein bloßes `indexOf` den Kommentar zuerst, das `=`
+  /// dahinter gehörte oft noch zu einer anderen Zeile, und das Ergebnis wäre
+  /// ein stilles „0 Hotspots" statt eines Abbruchs.
   static Object? read(String source, String assignment) {
     var at = source.indexOf(assignment);
     while (at >= 0 && _isInsideComment(source, at)) {
@@ -1189,11 +1189,10 @@ class _JsLiteral {
 
   /// Was in einem unquotierten Objektschlüssel stehen darf.
   ///
-  /// **Der Bereich hinter `_$` ist am 03.09.2026 dazugekommen, und zwar
-  /// gemessen.** Bis dahin stand hier `[A-Za-z0-9_$]`, und `window.WalletCities`
-  /// beginnt mit dem Schlüssel `münchen:`. Der Leser nahm das `m`, brach beim
-  /// `ü` ab und meldete „Kein `:` nach dem Schlüssel "m"". Das war laut, nicht
-  /// still, und damit hat der Leser sich richtig verhalten: er rät nicht.
+  /// **Der Bereich hinter `_$` ist nötig, gemessen:** `window.WalletCities`
+  /// beginnt mit dem Schlüssel `münchen:`. Mit nur `[A-Za-z0-9_$]` nimmt der
+  /// Leser das `m`, bricht beim `ü` ab und meldet „Kein `:` nach dem Schlüssel
+  /// "m"". Laut, nicht still: der Leser rät nicht.
   ///
   /// JavaScript erlaubt in einem Bezeichner beliebige Unicode-Buchstaben.
   /// Aufgenommen ist bewusst nur `U+00C0` bis `U+024F`, also Latin-1-Zusatz und

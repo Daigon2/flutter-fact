@@ -5,8 +5,8 @@
 /// Dieselbe Datei enthält eine Funktion `WltBookSpine` (`:381-459`), die
 /// genau das zu sein scheint: ein Buchrücken als eigene Komponente, mit
 /// Papierkorn, einem eingeprägten `FACT`-Stempel und der Bandnummer über
-/// `t('wallet.bandLabel')`. **Sie wird nirgends aufgerufen.** Gemessen am
-/// 03.09.2026 über alle `*.jsx` der PWA: die einzige Fundstelle ist ihre
+/// `t('wallet.bandLabel')`. **Sie wird nirgends aufgerufen.** Gemessen über
+/// alle `*.jsx` der PWA: die einzige Fundstelle ist ihre
 /// eigene Definition. `WltLibraryView` zeichnet den Rücken direkt im Gitter,
 /// mit anderen Maßen (165 bis 215 statt 178 bis 250), anderem Goldband
 /// (6 statt 8 Pixel), weißem statt cremefarbenem Titel und ohne Korn und

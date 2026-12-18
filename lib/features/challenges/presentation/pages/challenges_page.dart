@@ -54,18 +54,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// Speicher wiederhergestellte Jagd, und die trägt weder Stationszustände
 /// noch Punkte, also genau das, was diese beiden Bildschirme brauchen.
 ///
-/// **Die Begründung, die hier bis zum 02.09.2026 stand, war falsch**, und eine
-/// unabhängige Prüfung hat sie widerlegt. Sie lautete: eine Jagd nach einem
-/// Neustart sei „auf der Karte als Pille sichtbar, in diesem Reiter aber
-/// nicht", der Nutzer verliere sie also nicht ganz. Das stimmt nicht.
-/// `HuntPill` liest **ebenfalls** `huntRunProvider` (`hunt_pill.dart:136`),
-/// und `activeHuntProvider` hat in `lib/` keinen einzigen Verbraucher. Nach
-/// einem Neustart ist die Jagd **nirgends** sichtbar.
-///
-/// An der Verzweigung hier ändert das nichts, sie bliebe auch mit der
-/// richtigen Begründung dieselbe. **Seit P21b ist E-65 behoben:**
-/// `HuntRunNotifier` stellt die Jagd nach einem Neustart vollständig wieder
-/// her, mit Stationszuständen und Coins, und dieser Reiter zeigt sie dann wie
+/// `HuntPill` liest ebenfalls `huntRunProvider` (`hunt_pill.dart:136`), und
+/// `activeHuntProvider` hat in `lib/` keinen Verbraucher. Nach einem Neustart
+/// stellt `HuntRunNotifier` die Jagd vollständig wieder her, mit
+/// Stationszuständen und Coins (E-65), und dieser Reiter zeigt sie dann wie
 /// vor dem Neustart.
 ///
 /// ## Ohne Gruppen-Jagd
@@ -172,22 +164,17 @@ class _ChallengesPageState extends ConsumerState<ChallengesPage> {
 
   /// `handleHotspotPick`, `:4331-4358`.
   ///
-  /// ## Der Empfänger ist jetzt eingehängt
+  /// ## Der Empfänger
   ///
   /// Die Quelle reicht die erzeugte Jagd mit `onHuntStart(generated)`
-  /// (`:4354`) eine Ebene höher, und der Kartenbildschirm spielt sie.
-  /// **D-16 war offen** (wie `discovery` an den Jagdzustand kommt) **und ist
-  /// beantwortet**: ADR-007 legt den Vertrag fest, ADR-009 die
-  /// Gruppen-Erweiterung, und `huntRunProvider` (`active_hunt_providers.dart`,
-  /// Schritt 36) ist der Besitzer des Zustands. Diese Methode hängt den
-  /// Empfänger deshalb an, statt hier zu enden: [HuntRunNotifier.start] setzt
-  /// den Lauf, `ChallengesPage.build` sieht ihn über `huntRunProvider` und
-  /// zeigt ab dem nächsten Bild [HuntPauseView] statt des Pickers, siehe den
-  /// Klassenkopf.
+  /// (`:4354`) eine Ebene höher, und der Kartenbildschirm spielt sie. Hier ist
+  /// `huntRunProvider` (`active_hunt_providers.dart`) der Besitzer des
+  /// Zustands (ADR-007, ADR-009, D-16): [HuntRunNotifier.start] setzt den Lauf,
+  /// `ChallengesPage.build` sieht ihn über `huntRunProvider` und zeigt ab dem
+  /// nächsten Bild [HuntPauseView] statt des Pickers, siehe den Klassenkopf.
   ///
-  /// Was **schon vorher** gebaut war und unverändert bleibt: der Fehlschlag.
   /// Findet der Generator keine einzige Station, zeigt die Quelle eine kurze
-  /// Meldung und schickt zurück in den Assistenten (`:4347-4352`).
+  /// Meldung und schickt zurück in den Assistenten (`:4347-4352`), hier genauso.
   ///
   /// [cityFacts] sind die Fakten **einer** Stadt, siehe [factsInCity].
   void _startHunt(_HuntChoice choice, MapPosition point, List<Fact> cityFacts) {
@@ -253,14 +240,13 @@ class _ChallengesPageState extends ConsumerState<ChallengesPage> {
     // gewartet wird. Ein `await` hier würde also nur die Rückkehr aus einem
     // `VoidCallback` verzögern, ohne das Ergebnis zu nutzen.
     //
-    // **Wer den Schreibfehlschlag auffängt, stand hier bis zum 02.09.2026
-    // falsch.** Nicht `_apply`, das behandelt nur `toActiveHunt() == null`,
-    // sondern der **Speicher**: `SharedPreferencesKeyValueStore._write` fängt
-    // `on Object` und meldet an die Diagnose-Senke, das Future endet also nie
-    // mit einem Fehler. Das gilt für die heutige Umsetzung und nicht für den
-    // Vertrag: eine `ActiveHuntStore`-Umsetzung, die wirft, liefe mit
-    // `unawaited` in einen unbehandelten Fehler. Wer eine solche einhängt,
-    // sieht hier nach.
+    // **Den Schreibfehlschlag fängt nicht `_apply`**, das behandelt nur
+    // `toActiveHunt() == null`, sondern der **Speicher**:
+    // `SharedPreferencesKeyValueStore._write` fängt `on Object` und meldet an
+    // die Diagnose-Senke, das Future endet also nie mit einem Fehler. Das gilt
+    // für die heutige Umsetzung und nicht für den Vertrag: eine
+    // `ActiveHuntStore`-Umsetzung, die wirft, liefe mit `unawaited` in einen
+    // unbehandelten Fehler. Wer eine solche einhängt, sieht hier nach.
     unawaited(ref.read(huntRunProvider.notifier).start(plan));
   }
 
@@ -317,8 +303,7 @@ class _ChallengesPageState extends ConsumerState<ChallengesPage> {
   /// `unawaited` aus demselben Grund wie in [_startHunt], und hier ist die
   /// Klammer auch das einzige Zeichen, das es sagt: ohne sie fiele das Future
   /// still weg, und kein Lint meldet das, weil diese Methode nicht `async`
-  /// ist. Bis zum 02.09.2026 war genau das der Fall, siebzig Zeilen unter
-  /// einer ausführlichen Begründung für das Gegenteil.
+  /// ist.
   void _endHunt() => unawaited(ref.read(huntRunProvider.notifier).end());
 
   Widget _setup() {

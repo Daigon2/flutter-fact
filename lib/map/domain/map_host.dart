@@ -130,23 +130,14 @@ abstract interface class MapHost {
   /// hat aus dieser Antwort nichts zu folgern. Wer sie doch auswertet, baut
   /// die Kamerahoheit Stück für Stück zurück ins Feature.
   ///
-  /// **Offen und hier absichtlich nicht entschieden:** eine Absicht kann
-  /// abgegeben werden, **bevor** eine Karte gemountet ist. In Schritt 12
-  /// taucht das sofort auf, weil der Sky-Fall am ersten GPS-Fix hängt und
-  /// nicht am Kartenwidget (`screen-map.jsx:1743-1747` merkt sich die Funktion
-  /// in einem Ref und ruft sie später). Drei Möglichkeiten stehen im Raum: die
-  /// Absicht fallen lassen, die letzte aufheben und beim Mounten nachholen,
-  /// oder alle aufheben. Die Quelle löst es für ihren einen Fall mit
-  /// „aufheben und nachholen", verallgemeinert das aber nicht. Welche Antwort
-  /// gilt, gehört in den Schritt, der den Host baut, nicht in diesen Vertrag.
-  ///
-  /// **Beantwortet in Schritt 12, und zwar mit „fallen lassen":** der Host
-  /// verwirft eine Absicht, die vor der Karte eintrifft, und meldet sie als
-  /// eigenes Diagnose-Ereignis. Der Sky-Fall, der einzige belegte Fall für
-  /// „aufheben und nachholen", entsteht erst in einem späteren Schritt; bis
-  /// dahin wäre die Warteschlange Vorrat, den niemand prüft (ADR-002). Die
-  /// Begründung und der Auslöser für eine Änderung stehen bei
-  /// `MapCameraHost.submitIntent`.
+  /// **Eine Absicht kann abgegeben werden, bevor eine Karte gemountet ist.**
+  /// Die Quelle löst das für ihren einen Fall, den Sky-Fall, mit „aufheben und
+  /// nachholen" (`screen-map.jsx:1743-1747` merkt sich die Funktion in einem
+  /// Ref und ruft sie später), verallgemeinert das aber nicht. Welche Antwort
+  /// gilt, entscheidet der Host und nicht dieser Vertrag: er verwirft eine
+  /// Absicht, die vor der Karte eintrifft, und meldet sie als eigenes
+  /// Diagnose-Ereignis. Die Begründung und der Auslöser für eine Änderung
+  /// stehen bei `MapCameraHost.submitIntent`.
   void submitIntent(MapCameraIntent intent);
 
   /// Registriert die Bilder, mit denen Punkte gezeichnet werden.
@@ -202,17 +193,15 @@ abstract interface class MapHost {
   /// interaktiven Layer, von oben nach unten, und nimmt den **ersten** Treffer
   /// (`maplibre_gl 0.26.2`, Android `MapLibreMapController.java:2123-2135`,
   /// Auswahl `:816-822`; iOS `firstFeatureOnLayers(at:)`,
-  /// `MapLibreMapController.swift:1386-1432`, gemessen am 31.08.2026). Ein
+  /// `MapLibreMapController.swift:1386-1432`). Ein
   /// Tipp erzeugt also nie zwei Ereignisse, auch dort nicht, wo sich mehrere
   /// Layer einer Gruppe überlappen.
   ///
   /// ## Der Tipp auf einen einzelnen Punkt liegt daneben, nicht hier
   ///
-  /// Bis Schritt 20 stand an dieser Stelle, dass es für einen Punkt-Tipp
-  /// keinen Empfänger gibt und deshalb keinen Vertrag (ADR-002). **Der
-  /// Auslöser ist eingetreten**, und zwar genau der, der hier benannt war:
+  /// Den Punkt-Tipp gibt es, weil er einen belegten Empfänger hat (ADR-002):
   /// das Sammel-Erlebnis öffnet einen einzelnen Fakt von der Karte aus.
-  /// [pointTaps] ist deshalb ein zweiter Strom neben diesem, kein Feld an
+  /// [pointTaps] ist ein zweiter Strom neben diesem, kein Feld an
   /// [MapOverlayGroupTap], siehe die Begründung an [MapOverlayPointTap].
   ///
   /// [Stream] aus demselben Grund wie bei [cameraChanges]: die einzige
@@ -270,12 +259,12 @@ abstract interface class MapHost {
   ///
   /// ## Ein Punkt hinter der Kamera hat eine Lage, und sie ist gespiegelt
   ///
-  /// Das ist die zweite Aussage dieser Methode, seit D-17 am 31.08.2026
-  /// entschieden ist: jeder gelieferte [MapScreenPoint] trägt in
-  /// [MapScreenPoint.isInFrontOfCamera] mit, ob seine Lage überhaupt etwas
-  /// bedeutet. `null` heißt weiterhin **keine** Lage, `isInFrontOfCamera:
-  /// false` heißt „Lage bekannt, aber gespiegelt". Die Trennung ist gewollt und
-  /// hat einen Verbraucher, der sie braucht, siehe `map_screen_point.dart`.
+  /// Das ist die zweite Aussage dieser Methode (D-17): jeder gelieferte
+  /// [MapScreenPoint] trägt in [MapScreenPoint.isInFrontOfCamera] mit, ob
+  /// seine Lage überhaupt etwas bedeutet. `null` heißt weiterhin **keine**
+  /// Lage, `isInFrontOfCamera: false` heißt „Lage bekannt, aber gespiegelt".
+  /// Die Trennung ist gewollt und hat einen Verbraucher, der sie braucht,
+  /// siehe `map_screen_point.dart`.
   ///
   /// **Die Zahl kommt nicht vom Paket, der Host rechnet sie.** `maplibre_gl
   /// 0.26.2` meldet den Fall nicht: seine eigene Doku behauptet eine

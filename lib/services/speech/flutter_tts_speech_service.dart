@@ -6,8 +6,8 @@
 /// `lib/services/orientation/` für `flutter_rotation_sensor` (Regel 24) und
 /// `lib/services/preferences/` für `shared_preferences` (Regel 22).
 ///
-/// ## Vier Eigenheiten des Pakets, alle am 02.09.2026 in seinem Quelltext
-/// nachgelesen, nicht vermutet
+/// ## Vier Eigenheiten des Pakets, in seinem Quelltext nachgelesen, nicht
+/// vermutet
 ///
 /// Sie sind der Grund, warum es diesen Adapter gibt und nicht nur einen
 /// direkten Aufruf. Jede einzelne wäre am Gerät ein Fehler, den kein
@@ -62,7 +62,7 @@
 ///
 /// ## Was hier bewusst fehlt
 ///
-/// **Eine gespeicherte Stimme.** Die beste Gerätestimme wählt seit P39
+/// **Eine gespeicherte Stimme.** Die beste Gerätestimme wählt (P39)
 /// [bestSpeechVoice]; eine Auswahl durch den Nutzer kommt mit dem
 /// Einstellungs-Bildschirm (E-71). **Die iOS-Audio-Kategorie** (`setIosAudioCategory`):
 /// ob der Vortrag über den Klingelton-Kanal oder den Medienkanal läuft und was

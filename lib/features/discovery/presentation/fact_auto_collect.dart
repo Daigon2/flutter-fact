@@ -1,15 +1,8 @@
 /// Das automatische Sammeln: was passiert, wenn man einem Fakt einfach nahe
 /// kommt, ohne etwas anzutippen.
 ///
-/// ## Diese Mechanik stand auf keiner Liste
-///
-/// Gefunden am 02.09.2026 beim Zuschnitt von Schritt 22, aufgenommen als
-/// E-68. In `lib/` gab es davon keine Zeile, und `REBUILD_STATUS.md` hatte
-/// kein Wort dazu; gesucht wurde nach `autoOpen`, `autoToast`, „automatisch
-/// öffnen", „30 Meter" und „20 Meter".
-///
-/// **Sie verschiebt, was Schritt 20 eigentlich ist.** Der Tipp aus Schritt 20
-/// ist nur für die **mittlere** Entfernung nötig, zwischen dem Radius hier und
+/// Siehe E-68. **Der Tipp auf einen Ballon** (Schritt 20) ist damit nur für
+/// die **mittlere** Entfernung nötig, zwischen dem Radius hier und
 /// [factProximityRadiusInMeters]. Wer nah genug herangeht, sammelt ohne jede
 /// Eingabe, und das Fakt-Blatt öffnet sich als Folge davon.
 ///
@@ -31,8 +24,8 @@
 ///
 /// ## Drei Dinge stimmen an der Fundstelle nicht
 ///
-/// Alle drei am 02.09.2026 nachgemessen und nach der Regel aus `CLAUDE.md`
-/// getrennt: das **Verhalten** ist die Referenz, ein **gemessener Defekt** ist
+/// Alle drei nachgemessen und nach der Regel aus `CLAUDE.md` getrennt: das
+/// **Verhalten** ist die Referenz, ein **gemessener Defekt** ist
 /// ein Fund und keine Vorlage.
 ///
 /// 1. **Der Kommentar sagt 30 Meter, der Code prüft 18** (`d <= 18` in
@@ -59,12 +52,12 @@
 /// geben soll, ist die offene Hälfte von E-68. Die schlechteste der
 /// Möglichkeiten ist jedenfalls die der Quelle.
 ///
-/// ## Seit P29: nur beim Ankommen
+/// ## Nur beim Ankommen (P29)
 ///
 /// Die Regel selbst, mit Radius, Schrittgrenze, Scharfschalten und
-/// Vormerkung, steht seit P29 rein in
+/// Vormerkung, steht rein in
 /// `lib/features/discovery/domain/fact_arrival.dart`; der PWA-Stand mit
-/// Fundstellen in `docs/rebuild/p29-ankunft.md`. Diese Datei hält nur noch,
+/// Fundstellen in `docs/rebuild/p29-ankunft.md`. Diese Datei hält nur,
 /// was Koordinaten oder Zeit braucht.
 library;
 

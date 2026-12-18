@@ -184,10 +184,9 @@ void main() {
     test('ungleiche Rechtecke streuen verschieden', () {
       // **Warum das eine eigene Zusicherung braucht.** Ein konstanter
       // `hashCode`, etwa `int get hashCode => 0`, ist nach dem Dart-Vertrag
-      // erlaubt, weil Kollisionen erlaubt sind, und lief deshalb am
-      // 31.08.2026 durch alle Gleichheitsproben dieser Datei; gefunden von
-      // der unabhängigen Review. Erlaubt heißt aber nicht folgenlos: sobald
-      // Rechtecke in einer Menge oder als Schlüssel liegen, macht ein
+      // erlaubt, weil Kollisionen erlaubt sind, und liefe deshalb durch alle
+      // Gleichheitsproben dieser Datei. Erlaubt heißt aber nicht folgenlos:
+      // sobald Rechtecke in einer Menge oder als Schlüssel liegen, macht ein
       // konstanter Streuwert aus jedem Zugriff eine lineare Suche, ohne dass
       // irgendetwas bricht oder meldet.
       //

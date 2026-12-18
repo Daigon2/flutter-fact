@@ -91,8 +91,7 @@ class FactBeaconNotifier extends Notifier<int> {
     // sucht allein im Ortungs-Handler (`screen-map.jsx:2650` und `:2692`),
     // eine schon vorliegende Ortung löst dort also auch nichts aus. Und ein
     // sofortiges Feuern liefe **im Aufbau dieses Providers**, wo Riverpod das
-    // Setzen des Zustands verbietet; genau diese Falle hat am 02.09.2026 in
-    // `fact_page.dart` zugeschlagen.
+    // Setzen des Zustands verbietet (dieselbe Falle wie in `fact_page.dart`).
     ref.listen<UserLocationState>(
       userLocationProvider,
       (UserLocationState? previous, UserLocationState next) => _onFix(next),

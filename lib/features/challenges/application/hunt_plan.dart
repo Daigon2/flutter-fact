@@ -116,7 +116,7 @@ class HuntPlan {
   /// Nutzer unmittelbar davor 30, 60 oder 90 gewählt hat
   /// (`screen-challenge.jsx:4332`). Aus „30 min" werden dort 70.
   ///
-  /// **Janek hat das am 30.08.2026 entschieden:** die gewählte Dauer gilt.
+  /// **Entschieden (E-45):** die gewählte Dauer gilt.
   /// Die 30, 60 oder 90 Minuten sind die Ansage an den Nutzer, und ein Wert,
   /// der ihm unmittelbar nach seiner eigenen Wahl etwas anderes sagt, ist ein
   /// Fehler und keine Parität. Deshalb liefert dieser Wert [HuntDuration] und

@@ -25,7 +25,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 ///
 /// Die Fläche ist `FactColors.redFill` statt `rgba(232,56,13,0.96)`. Weiße
 /// Schrift in 11 und 13 Pixeln erreicht auf dem Markenrot nur etwa 4,2 : 1;
-/// P57 hat für genau diesen Fall `redFill` eingeführt (Weiß darauf 4,6 : 1).
+/// Für genau diesen Fall gibt es `redFill` (P57, Weiß darauf 4,6 : 1).
 /// Die Deckkraft 0,85 der oberen Zeile fällt aus demselben Grund weg.
 class HuntResumedToast extends ConsumerStatefulWidget {
   /// Erzeugt die Meldung.

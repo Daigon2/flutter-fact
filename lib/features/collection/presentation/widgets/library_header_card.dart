@@ -46,8 +46,8 @@ class LibraryHeaderCard extends ConsumerWidget {
   final int cityCount;
 
   /// Wie viele Medaillen verdient sind, `medalsEarned` in
-  /// `screen-wallet.jsx:908-911`. Seit P23 zeigt die Quelle hier Medaillen
-  /// statt Trophäen. Die Zahl kommt vom Server (`earnedMedalCountProvider`,
+  /// `screen-wallet.jsx:908-911`. Die Quelle zeigt hier Medaillen statt
+  /// Trophäen (P23). Die Zahl kommt vom Server (`earnedMedalCountProvider`,
   /// über die Komposition); ohne Konto ist sie `0`.
   final int medalsEarned;
 

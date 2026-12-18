@@ -1,9 +1,8 @@
 /// Wie viele Geschichten und Städte die App gerade kennt, P34.
 ///
 /// Der Startbildschirm zeigt die beiden Zahlen (`screen-auth.jsx:416-432`).
-/// Bis P34 standen sie dort hart als `950+` und `4`; die PWA rechnet sie seit
-/// `f1265cf` (17.10.2026, „Splash-Zahlen aus den Daten“) aus den geladenen
-/// Fakten, und genau das tut diese Datei.
+/// Die PWA rechnet sie aus den geladenen Fakten (`f1265cf`, „Splash-Zahlen
+/// aus den Daten“), und genau das tut diese Datei.
 ///
 /// ## Warum in `facts/application/`
 ///

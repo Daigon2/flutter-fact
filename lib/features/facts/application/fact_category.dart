@@ -1,10 +1,10 @@
 /// Die Fakt-Kategorien: Kennung, Zeichen, Farben und Name (P48).
 ///
-/// **Die eine Tabelle für Karte, Akte und Reisebuch.** Bis P48 hatte jeder der
-/// drei Bildschirme eine eigene, und alle drei suchten über den deutschen
-/// Anzeigenamen. Derselbe Fakt hieß dadurch dreimal verschieden (E-81), und
-/// ein umbenannter Name in der Datenbank kostete den Ballon seine Farbe
-/// (E-112). Gesucht wird jetzt über `public.facts.category_id`.
+/// **Die eine Tabelle für Karte, Akte und Reisebuch.** Eine eigene Tabelle je
+/// Bildschirm, gesucht über den deutschen Anzeigenamen, ließ denselben Fakt
+/// dreimal verschieden heißen (E-81), und ein umbenannter Name in der
+/// Datenbank kostete den Ballon seine Farbe (E-112). Gesucht wird deshalb
+/// über `public.facts.category_id`.
 ///
 /// Farben stehen als Zahl hier, weil `application` kein Flutter kennt; die
 /// Bildschirme machen daraus `Color`. Werte aus

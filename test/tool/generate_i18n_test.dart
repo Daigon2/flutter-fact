@@ -21,11 +21,10 @@
 // als Kartenkopf, `'schluessel': 'wert',` als Zeile), aber nicht wirklich
 // gültiges Dart sein.
 //
-// **Die Liste bekannter Lücken ist seit P37 leer.** `_knownMissingSourceKeys`
-// im Werkzeug ist eine feste Konstante; ihr letzter Eintrag
-// `group.join.title` (E-63) fiel am 15.12.2026 heraus. Solange sie leer ist,
-// gibt es für die Veraltungsmeldung keinen Fall, den ein Test von hier aus
-// auslösen könnte; der Test dafür kommt mit dem nächsten Eintrag zurück.
+// **Die Liste bekannter Lücken ist leer.** `_knownMissingSourceKeys` im
+// Werkzeug ist eine feste Konstante. Solange sie leer ist, gibt es für
+// die Veraltungsmeldung keinen Fall, den ein Test von hier aus auslösen
+// könnte; der Test dafür kommt mit dem nächsten Eintrag zurück.
 //
 // **Was diese Datei nicht abdeckt:** `_checkParity` (Paritäts- und
 // Platzhalterprüfung über mehrere Sprachen, hier läuft nur `de`),
@@ -34,8 +33,7 @@
 // Render-Format der erzeugten Dateien (`_renderLanguageFile`,
 // `_renderIndexFile`), Sonderzeichen- und UTF-8-Behandlung beim Schreiben,
 // und Fehlerpfade von `_readConfig` (fehlende oder kaputte
-// `i18n-config.jsx`). Diese Aspekte hatte das Werkzeug schon vor dieser
-// Datei ungetestet; sie zu schließen ist eine andere Aufgabe.
+// `i18n-config.jsx`). Sie zu prüfen ist eine eigene Aufgabe.
 import 'dart:convert';
 import 'dart:io';
 
@@ -213,13 +211,12 @@ const Map<AppLanguage, Map<String, String>> supplementTextsByLanguage =
   });
 
   group('Quellnutzung: ein Apostroph im JSX-Text kaskadiert nicht', () {
-    // Am 02.09.2026 von einer unabhängigen Prüfung gefunden und hier
-    // festgenagelt. Der Kommentar-Entferner hielt eine mit `'` begonnene
-    // Zeichenkette über Zeilen offen. Ein Minutenzeichen (`{min}'`) oder ein
-    // typografisches Anführungszeichen im JSX-Text verschob damit seine
-    // Parität, und ein `//` in einer echten Zeichenkette galt danach als
-    // Zeilenkommentar. Der Aufruf dahinter fiel **still** weg, und still ist
-    // genau der Fehler, gegen den diese Prüfung gebaut ist.
+    // Der Kommentar-Entferner darf eine mit `'` begonnene Zeichenkette nicht
+    // über Zeilen offen halten. Ein Minutenzeichen (`{min}'`) oder ein
+    // typografisches Anführungszeichen im JSX-Text verschöbe damit seine
+    // Parität, und ein `//` in einer echten Zeichenkette gälte danach als
+    // Zeilenkommentar. Der Aufruf dahinter fiele **still** weg, und still
+    // ist genau der Fehler, gegen den diese Prüfung gebaut ist.
 
     test('ein Minutenzeichen im Text verschluckt den Aufruf der nächsten '
         'Zeile nicht', () {

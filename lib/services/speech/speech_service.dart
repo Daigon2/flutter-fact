@@ -27,11 +27,9 @@
 ///
 /// ## Anbieterneutral, und der Schlüssel liegt nie im Client
 ///
-/// Beides steht so in E-15, und beides ist eine Vorgabe von Janek vom
-/// 31.08.2026: „erstmal einfach Gerät und später kann man dann über chatgpt
-/// das nice abspielen lassen … bau auch alles schon so, dass nur noch ein
-/// Klick wäre das andere zu aktivieren. soll aber nirgends rumliegen, ist ja
-/// schließlich ein api key."
+/// Beides steht so in E-15 als Vorgabe des Eigentümers: erst die Stimme des
+/// Geräts, eine Cloud-Stimme soll später mit einem Klick zu aktivieren sein,
+/// und ihr Schlüssel darf nirgends im Client liegen.
 ///
 /// **Der „eine Klick" ist der Provider.** `speechServiceProvider` ist auf
 /// diesem Vertrag typisiert; eine Cloud-Fassung tauschen heißt, in
@@ -41,11 +39,10 @@
 /// braucht, bringt sie mit, und E-15 sagt, was das sein wird: vorladen, dann
 /// abspielen, über Edge Function und Proxy.
 ///
-/// **Warum der zweite Halbsatz nicht verhandelbar ist**, gemessen am
-/// 02.09.2026: die Quelle hat den Schlüssel im Klartext in einer Datei, die
-/// jeder Browser ausgeliefert bekommt, und in zwei gebauten Bündeln
-/// dazu (E-70). Das war eine bewusste Abwägung von damals. Sie ist der Grund,
-/// warum dieser Vertrag von einem Schlüssel nichts weiß.
+/// **Warum der zweite Halbsatz nicht verhandelbar ist:** die Quelle hat den
+/// Schlüssel im Klartext in einer Datei, die jeder Browser ausgeliefert
+/// bekommt, und in zwei gebauten Bündeln dazu (E-70). Deshalb weiß dieser
+/// Vertrag von keinem Schlüssel.
 ///
 /// `abstract interface class`: ein versehentliches `extends` geht damit nicht
 /// durch, und jeder Doppelgänger im Test schreibt sichtbar

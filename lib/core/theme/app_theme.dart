@@ -130,20 +130,18 @@ abstract final class FactTheme {
   /// Material 2021 legt dagegen auf jeden Slot eine Zeilenhöhe, `bodyMedium`
   /// etwa 1.43. Die kommt über `Material` als `DefaultTextStyle` bei jedem
   /// Text an, der keine eigene setzt, und ein `Scaffold` bringt ein `Material`
-  /// mit. Gemessen am 29.08.2026 über die ganze `FactApp`: **46 verschiedene
-  /// Absätze** auf Startbildschirm, Anmeldung, Registrierung, Karten-Chrome
-  /// und den Platzhalter-Tabs trugen 1.43, dazu sieben Eingabefelder die 1.5
-  /// aus `bodyLarge`. Für **keinen** davon gibt die Quelle eine `line-height`
-  /// an. Die Höhe einer Pille ist Innenabstand plus Zeilenkasten: ein falscher
-  /// Zeilenkasten macht jede gegen die Quelle belegte Maßangabe falsch.
+  /// mit. Ohne diese Stelle, gemessen über die ganze `FactApp`: **46
+  /// verschiedene Absätze** auf Startbildschirm, Anmeldung, Registrierung,
+  /// Karten-Chrome und den Platzhalter-Tabs trugen 1.43, dazu sieben
+  /// Eingabefelder die 1.5 aus `bodyLarge`. Für **keinen** davon gibt die
+  /// Quelle eine `line-height` an. Die Höhe einer Pille ist Innenabstand plus
+  /// Zeilenkasten: ein falscher Zeilenkasten macht jede gegen die Quelle
+  /// belegte Maßangabe falsch.
   ///
-  /// Vor dieser Stelle war das dreimal örtlich geflickt worden, in
-  /// `OnboardingHost`, `AudioActivationDialog` und `StartupFailureApp`, jeweils
-  /// mit einem ausdrücklichen `textStyle` am `Material`. Für
-  /// `StartupFailureApp` bleibt das richtig, die installiert bewusst kein
-  /// FACT-Theme. Für die beiden anderen war es die Wiederholung derselben
-  /// Behebung. Eine app-weite Ursache gehört app-weit behoben, sonst kommt sie
-  /// beim nächsten neuen Bildschirm zurück.
+  /// Ein ausdrücklicher `textStyle` am `Material` flickt das nur örtlich. Für
+  /// `StartupFailureApp` ist das richtig, die installiert bewusst kein
+  /// FACT-Theme. Sonst gilt: eine app-weite Ursache gehört app-weit behoben,
+  /// sonst kommt sie beim nächsten neuen Bildschirm zurück.
   ///
   /// ## Warum hier und nicht in [_textTheme]
   ///

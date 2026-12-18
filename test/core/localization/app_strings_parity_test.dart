@@ -23,12 +23,11 @@ void main() {
     });
 
     test('Schlüsselzahl entspricht dem Stand der PWA-Quelle', () {
-      // Stand 15.12.2026 (P37): 2514 Texte plus 2 Listen je Sprache. Der
-      // Sprung von 714 kommt aus dem Oktober-Stand der PWA: `translations.jsx`
-      // ist gewachsen, und der Generator liest seither jede `*-strings*.jsx`
-      // (audio, daily, rally-*) statt nur `audio-strings.jsx`. Die Zahl
-      // bewegt sich nur, wenn die PWA Schlüssel bekommt oder verliert. Dann
-      // ist der Generator gelaufen und diese Zahl wird bewusst mitgezogen.
+      // 2514 Texte plus 2 Listen je Sprache, Oktober-Stand der PWA (P37). Der
+      // Generator liest neben `translations.jsx` jede `*-strings*.jsx` (audio,
+      // daily, rally-*). Die Zahl bewegt sich nur, wenn die PWA Schlüssel
+      // bekommt oder verliert. Dann ist der Generator gelaufen und diese Zahl
+      // wird bewusst mitgezogen.
       expect(de.textKeys.length, 2514);
       expect(en.textKeys.length, 2514);
       expect(de.textListKeys.length, 2);

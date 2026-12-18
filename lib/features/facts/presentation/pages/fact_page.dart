@@ -35,17 +35,16 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 
 /// Die Fakt-Akte, `02_Frontend/app/screen-fact.jsx:64-740`
-/// (`FactDetailScreen`). Seit P38 auf dem Stand vom 25.10.2026, die
-/// Zeilennummern der P38-Teile beziehen sich auf diesen Stand (`b61af1e`,
-/// Spezifikation `docs/rebuild/p38-akte.md`).
+/// (`FactDetailScreen`). Die Zeilennummern der P38-Teile beziehen sich auf
+/// den Quellstand `b61af1e` (Spezifikation `docs/rebuild/p38-akte.md`).
 ///
 /// ## Lesen nur vor Ort, und das ist eine Produktregel
 ///
 /// **Die Akte darf niemals ohne räumliche Nähe vollständig lesbar sein.** Der
 /// Fix in `screen-map.jsx:2137-2142` sagt es wörtlich: „ohne GPS NIE die
 /// Fakt-Detail-Seite direkt öffnen. Sonst könnte man durch Antippen aus
-/// 1000 km Entfernung einen Fakt lesen". Seit Oktober hält die Akte die
-/// Regel selbst fest (`screen-fact.jsx:256-262`): gesammelt oder vor Ort
+/// 1000 km Entfernung einen Fakt lesen". Die Akte hält die Regel selbst
+/// fest (`screen-fact.jsx:256-262`): gesammelt oder vor Ort
 /// heißt ganzer Text, sonst nur der erste Absatz mit einer Hinweiskarte.
 /// Ob der Nutzer vor Ort ist, sagt [FactPage.collectGate], gerechnet mit
 /// derselben Regel wie die Karte. Der einzige Einstieg liegt weiter hinter
@@ -504,9 +503,8 @@ class _FactPageState extends ConsumerState<FactPage> {
   /// ändern, und nennt `initState` in seiner Fehlermeldung ausdrücklich:
   /// „Tried to modify a provider while the widget tree was building." Genau
   /// dort landet der erste Aufruf, weil `fireImmediately` den Hörer synchron
-  /// in `initState` ruft. Der erste Testlauf ist daran gescheitert, und zwar
-  /// **sichtbar**: der Fehler ging in die abgekoppelte Arbeit und der Vortrag
-  /// blieb aus.
+  /// in `initState` ruft. Gemessen: der Fehler geht in die abgekoppelte
+  /// Arbeit, und der Vortrag bleibt aus.
   ///
   /// Der Umweg über das nächste Bild löst beides: er liegt außerhalb jeder
   /// Bauphase, und er ist derselbe Weg für den späteren Fall, in dem der Fakt
@@ -1603,14 +1601,13 @@ class _FactPageState extends ConsumerState<FactPage> {
   ///
   /// Die PWA zeigt den Knopf immer, und ein versteckter Knopf nähme genau
   /// den Nutzern die Akte, für die der Audio-Modus gebaut ist
-  /// (`audio.dialog.body`). Stimme und Sprache wählt seit P39 [_speak].
+  /// (`audio.dialog.body`). Stimme und Sprache wählt [_speak] (P39).
   ///
   /// ## Drei Zweige, und der Vergleich läuft über die Kennung
   ///
-  /// Anhalten, fortsetzen oder von vorn, genau wie in `:545-548`. **Die
-  /// Quelle vergleicht dabei den Titel** (`audioState.fact.titel ===
-  /// fact.titel` im alten Stand, heute die Kennung als Zeichenkette,
-  /// `:237`). Hier vergleicht `FactSpeechStatus` die `FactId`.
+  /// Anhalten, fortsetzen oder von vorn, genau wie in `:545-548`. Die
+  /// Quelle vergleicht dabei die Kennung als Zeichenkette (`:237`), hier
+  /// vergleicht `FactSpeechStatus` die `FactId`.
   ///
   /// Fern liest er nur den Anfang, siehe [_speak].
   Widget _listenButton(
@@ -1968,8 +1965,8 @@ class _FactPageState extends ConsumerState<FactPage> {
 
   /// Das Banner nach dem Sammeln, `:621-635`.
   ///
-  /// **Ohne Zahl**, und das ist die ehrliche Münzanzeige aus `d7474cf`:
-  /// vorher stand hier `fact.xpCoins` mit festen Werten, gleich ob und was
+  /// **Ohne Zahl**, wie die ehrliche Münzanzeige der Quelle (`d7474cf`): ein
+  /// fester Wert wie `fact.xpCoins` stimmt nicht mit dem überein, was
   /// gebucht wurde. Was gutgeschrieben ist, zeigt die Münzpille der Karte
   /// mit dem Stand des Servers.
   Widget _discoveredBanner(

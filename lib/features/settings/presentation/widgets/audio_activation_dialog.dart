@@ -99,8 +99,7 @@ Future<void> showAudioActivationDialog(BuildContext context) {
 ///    Plattform-Berechtigung samt Sensor-Paket, also eine eigene Entscheidung
 ///    mit Store-Folgen (Nutzungszweck im `Info.plist`). Nicht gebaut.
 /// 3. `AudioPlayer.announceHelp()` nach 400 ms (`:415`), also gesprochene
-///    Hilfe. Sprachausgabe ist Schritt 25 von 50, der TTS-Weg ist offene
-///    Entscheidung E-15 in `REBUILD_STATUS.md`. Nicht gebaut.
+///    Hilfe. Hängt an E-15 in `REBUILD_STATUS.md`. Nicht gebaut.
 /// 4. `fact_audio_help_shown` (`:413-414`). Steuert ausschließlich Punkt 3 und
 ///    hat ohne ihn keinen Konsumenten. Siehe `AudioModeStore`.
 ///
@@ -265,11 +264,10 @@ class AudioActivationDialog extends ConsumerWidget {
               // stehen hat: `fontFamily: 'Nunito, sans-serif'`, sonst nichts.
               // Größe, Gewicht und Farbe setzt jeder Text selbst.
               //
-              // Bis zum 29.08.2026 war das zugleich die einzige Sperre gegen
-              // die Zeilenhöhe aus `theme.textTheme.bodyMedium`, die die
-              // Quelle nicht kennt. Die sitzt jetzt app-weit in
-              // `FactTheme._withoutTrackingAndLineHeight`; hier bleibt der
-              // Familienwert stehen, weil er aus der Quelle kommt.
+              // Die Sperre gegen die Zeilenhöhe aus
+              // `theme.textTheme.bodyMedium`, die die Quelle nicht kennt,
+              // sitzt app-weit in `FactTheme._withoutTrackingAndLineHeight`;
+              // hier steht der Familienwert, weil er aus der Quelle kommt.
               child: Material(
                 type: MaterialType.transparency,
                 textStyle: const TextStyle(fontFamily: FactFont.display),
@@ -364,25 +362,20 @@ class AudioActivationDialog extends ConsumerWidget {
   /// Reihenfolge wie in der Quelle: Abbrechen links, Aktivieren rechts
   /// (`screen-auth.jsx:254-255`).
   ///
-  /// Der Lautstärke-Hinweis steht seit dem 02.09.2026 darüber, siehe
-  /// [_volumeHint].
+  /// Der Lautstärke-Hinweis steht darüber, siehe [_volumeHint].
   /// Der gelbe Hinweiskasten zwischen Fließtext und Knopfzeile,
   /// `screen-auth.jsx:246-252`.
   ///
-  /// ## Warum er lange nicht da war, und was sich geändert hat
+  /// ## Der Schlüssel fehlt in der Quelle
   ///
   /// Der Schlüssel `audio.dialog.volumeHint` steht in **keinem** der beiden
   /// Wörterbücher der PWA. `window.t` gibt bei einem fehlenden Schlüssel den
   /// Schlüsselnamen zurück, die laufende PWA zeigt dem Nutzer dort also
   /// wörtlich `🔊 audio.dialog.volumeHint`. Das ist E-28.
   ///
-  /// Zwei Sperren sind seither gefallen. Die technische mit **E-39**: ein
-  /// handgeschriebener Schlüssel überlebt den Generator jetzt, weil
-  /// `app_strings_supplement.dart` der vorgesehene Ort dafür ist. Und die
-  /// fachliche am 02.09.2026, mit der Freigabe des Wortlauts durch den
-  /// Eigentümer. Vorher stand hier begründet **nichts**: einen Nutzertext zu
-  /// erfinden war keine Lösung, einen rohen Schlüsselnamen anzuzeigen wäre die
-  /// Übernahme des Fehlers gewesen.
+  /// Der Wortlaut liegt deshalb in `app_strings_supplement.dart`, dem Ort für
+  /// handgeschriebene Schlüssel (E-39), und ist vom Eigentümer freigegeben.
+  /// Einen rohen Schlüsselnamen anzuzeigen wäre die Übernahme des Fehlers.
   ///
   /// ## Die Maße kommen aus der Quelle, die Farbe hat einen Namen
   ///

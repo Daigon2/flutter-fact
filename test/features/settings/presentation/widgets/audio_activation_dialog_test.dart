@@ -183,9 +183,9 @@ void main() {
 
       expect(rendered, contains('\n\n'));
       expect(rendered.split('\n\n'), hasLength(3));
-      // Seit P37 beginnt der mittlere Absatz mit „Tipp für blinde Nutzer:"
-      // statt „Hinweis:" (`audio-strings.jsx:5`, Oktober-Stand der PWA). Er
-      // ist weiterhin der Screenreader-Hinweis.
+      // Der mittlere Absatz beginnt mit „Tipp für blinde Nutzer:" statt
+      // „Hinweis:" (`audio-strings.jsx:5`, Oktober-Stand der PWA). Er ist der
+      // Screenreader-Hinweis.
       expect(rendered.split('\n\n')[1], startsWith('Tipp für blinde Nutzer:'));
       expect(rendered.split('\n\n')[1], contains('Screen-Reader'));
     });
@@ -475,12 +475,10 @@ void main() {
     testWidgets('der Lautstärke-Hinweis steht da, und nicht sein Schlüssel', (
       tester,
     ) async {
-      // E-28, und bis zum 02.09.2026 stand hier nichts. Die laufende PWA zeigt
-      // an dieser Stelle wörtlich `🔊 audio.dialog.volumeHint`, weil der
-      // Schlüssel in keinem ihrer beiden Wörterbücher steht und `window.t` bei
-      // einem fehlenden Schlüssel den Namen zurückgibt. Der Wortlaut ist am
-      // 02.09.2026 freigegeben worden, die technische Sperre war mit E-39
-      // ohnehin weg.
+      // E-28: die PWA zeigte an dieser Stelle wörtlich
+      // `🔊 audio.dialog.volumeHint`, weil der Schlüssel in keinem ihrer
+      // beiden Wörterbücher stand und `window.t` bei einem fehlenden Schlüssel
+      // den Namen zurückgibt. Hier steht ein freigegebener Wortlaut.
       await pumpSplash(tester);
       await tapAudioGuide(tester);
 
@@ -495,11 +493,9 @@ void main() {
     testWidgets('englischsprachige Nutzer sehen den Hinweis auf Englisch', (
       tester,
     ) async {
-      // Der Grundsatz vom 02.09.2026: hartcodiertes Deutsch ist ein Defekt der
-      // Quelle und keine Parität. Dieser Schlüssel ist der erste in der
-      // Ergänzung mit **zwei verschiedenen** Werten. Ohne diesen Test fiele es
-      // nicht auf, wenn jemand den deutschen Satz doppelt einträgt, so wie es
-      // die Blöcke `challenge.huntPill.*` und Verwandte noch tun.
+      // E-61: hartcodiertes Deutsch ist ein Defekt der Quelle und keine
+      // Parität. Ohne diesen Test fiele es nicht auf, wenn jemand den
+      // deutschen Satz in beide Sprachen einträgt.
       await pumpSplash(tester, language: AppLanguage.en);
       await tapAudioGuide(tester);
 
@@ -763,10 +759,8 @@ void main() {
             find.descendant(of: dialog(), matching: find.byType(RichText)),
           )
           .toList();
-      // Titel, Fließtext und zwei Knöpfe.
-      // Vier bis zum 02.09.2026, seither fünf: der Lautstärke-Hinweis ist
-      // dazugekommen (E-28). Diese Wache hat den Zuwachs gemeldet, statt ihn
-      // durchzulassen, und genau dafür steht sie hier.
+      // Titel, Fließtext, der Lautstärke-Hinweis (E-28) und zwei Knöpfe.
+      // Diese Wache meldet jeden Zuwachs, statt ihn durchzulassen.
       expect(paragraphs, hasLength(5), reason: 'nichts oder zu wenig gemessen');
 
       for (final paragraph in paragraphs) {

@@ -293,9 +293,9 @@ void main() {
 
   group('FactTypography', () {
     test('Familien entsprechen den family-Namen in pubspec.yaml', () {
-      // Direkter Textabgleich gegen die Quelle. Der frühere Test verglich
-      // FactFont.display mit 'Nunito', also eine Konstante mit ihrem eigenen
-      // Literal, und hätte ein Umbenennen im pubspec nicht bemerkt.
+      // Direkter Textabgleich gegen die Quelle. Ein Vergleich von
+      // FactFont.display mit 'Nunito' prüfte nur eine Konstante gegen ihr
+      // eigenes Literal und bemerkte kein Umbenennen im pubspec.
       final families = _pubspecFontFamilies();
 
       expect(

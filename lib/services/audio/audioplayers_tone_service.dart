@@ -5,7 +5,7 @@
 /// `lib/services/speech/` für `flutter_tts` (Regel 25) und die drei Regeln
 /// davor.
 ///
-/// ## Drei Eigenheiten des Pakets, alle am 02.09.2026 im Quelltext nachgelesen
+/// ## Drei Eigenheiten des Pakets, alle im Quelltext nachgelesen
 ///
 /// 1. **Der Pfad trägt kein `assets/`.** `AssetSource('audio/beacon.mp3')`
 ///    landet bei `assets/audio/beacon.mp3`, weil `AudioCache` einen Präfix
@@ -36,9 +36,8 @@
 /// Plattformkanal zu (`audioplayer.dart:150-174`). Ein Adapter, der ihn im
 /// eigenen Konstruktor anlegt, macht damit zwei Dinge falsch: er belegt beim
 /// Start Ressourcen für ein Merkmal, das die meisten Nutzer nie einschalten,
-/// und er ist in `flutter test` nicht einmal lesbar. Der Testlauf des
-/// `bootstrap_test` ist daran gescheitert, ohne jede Fehlermeldung, was die
-/// Ursache erst nach einigem Suchen zeigte.
+/// und er ist in `flutter test` nicht einmal lesbar: der `bootstrap_test`
+/// scheitert daran ohne jede Fehlermeldung.
 library;
 
 import 'package:audioplayers/audioplayers.dart';

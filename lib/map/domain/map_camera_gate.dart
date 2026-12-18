@@ -225,7 +225,8 @@ final class MapCameraSituation {
   ///    Braucht kein zusätzliches Widget, meldet den Anfang aber erst, wenn
   ///    sich die Kamera schon bewegt hat, und kennt gar kein Ende.
   ///
-  /// Welcher Weg trägt, entscheidet Schritt 12 am Gerät. Der Vertrag hält nur
+  /// Welcher Weg trägt, beantwortet der Host
+  /// (`MapCameraHost.handleCameraMove`). Der Vertrag hält nur
   /// fest, **dass** der Host es zu beantworten hat.
   ///
   /// Nicht zu verwechseln mit [lastUnexplainedMoveAt]: das ist ein Zeitpunkt
@@ -245,9 +246,8 @@ final class MapCameraSituation {
   /// Nachlauf ableiten ([MapCameraThresholds.manualMoveGrace]), aus einem
   /// Zustand nicht; aus einem Zustand lässt sich „jetzt gerade" ablesen, aus
   /// einem Zeitpunkt nur ungenau. Deshalb sind es zwei Eingaben und nicht
-  /// eine. Ein früherer Kommentar begründete den Zeitpunkt damit, ein `bool`
-  /// wäre die schlechtere Wahl: das war falsch, die Quelle benutzt an der
-  /// zweiten Stelle genau ein `bool`.
+  /// eine. Ein `bool` ist an der zweiten Stelle nicht die schlechtere Wahl:
+  /// die Quelle benutzt dort genau eines.
   final Duration? lastUnexplainedMoveAt;
 
   /// Ob die Blickrichtung eingerastet ist.
@@ -263,8 +263,8 @@ final class MapCameraSituation {
   /// keine Dauerabsicht: das GPS reißt die Karte nicht zurück (`:4008-4028`,
   /// seit `89921fd`), und die Blickrichtung dreht nicht mit (`:4335`). Gelöst
   /// wird es allein von einer Absicht mit `resumesFollow`. Gesetzt wird es
-  /// vom Verschieben und, seit P27b, von einer Absicht mit `freesCamera`
-  /// (die Übersicht von „Weg zeigen“, `camMode === 'overview'`).
+  /// vom Verschieben und von einer Absicht mit `freesCamera`
+  /// (die Übersicht von „Weg zeigen“, `camMode === 'overview'`, P27b).
   final bool cameraFree;
 
   /// Wann die bewertete Dauerabsicht zuletzt ausgeführt wurde, sonst `null`.
@@ -600,30 +600,19 @@ MapCameraVerdict _decideFollow(
 /// derselbe Fehler noch einmal, denn das Folgen der Blickrichtung arbeitet mit
 /// `setBearing`, also sofort und ohne Animation (`screen-map.jsx:2838`).
 ///
-/// ## Offene Frage für Schritt 12: wie lang ist „unmittelbar nachdem"
+/// ## Wie lang „unmittelbar nachdem" ist, beantwortet der Host
 ///
-/// Hier steht keine Zahl, und das ist eine Lücke und keine Entscheidung. Ein
+/// Hier steht keine Zahl, sie gehört dem Host und nicht diesem Vertrag. Ein
 /// `setBearing` erzeugt eine Kamerarückmeldung, die erst einen oder mehrere
 /// Frames später eintrifft. Endet [hostIsSteering] zu früh, hält der Host
 /// seine eigene Drehung für die des Nutzers und rastet bei **jedem** Tick des
-/// Kompass-Folgens ein; endet es zu spät, verschluckt er eine echte
-/// Zwei-Finger-Drehung, die kurz danach beginnt. Zwischen „funktioniert" und
-/// „friert nach dem ersten Tick ein" liegt genau diese Zahl.
-///
-/// **Sie ist ohne Gerät nicht zu bestimmen.** Zu messen wäre der Abstand
-/// zwischen einem `setBearing` des Hosts und der zugehörigen Rückmeldung von
-/// `OnCameraMoveCallback`, auf Android und auf iOS getrennt. Die Antwort
-/// gehört in den Schritt, der den Host baut, und nicht in diesen Vertrag.
-///
-/// **Beantwortet in Schritt 12, und der Absatz oben ist an einer Stelle
-/// falsch:** „endet es zu spät, verschluckt er eine echte Zwei-Finger-Drehung
-/// kurz danach" klingt nach einem Preis von wenigen hundert Millisekunden. Ein
-/// Fenster, das jeder eigene Aufruf verlängert, schließt sich aber gar nicht
-/// mehr, solange der Kompass schneller tickt, als es lang ist, und dann rastet
-/// **nie** etwas ein. Der Host beantwortet [hostIsSteering] deshalb nicht
-/// allein nach der Zeit, sondern zusätzlich daran, ob die eintreffende
-/// Blickrichtung zu seinem letzten eigenen Aufruf passt; die Zahl selbst steht
-/// als Schätzwert bei `MapCameraHost.steeringGrace`.
+/// Kompass-Folgens ein. Ein Fenster, das jeder eigene Aufruf verlängert,
+/// schließt sich dagegen gar nicht mehr, solange der Kompass schneller tickt,
+/// als es lang ist, und dann rastet **nie** etwas ein. Der Host beantwortet
+/// [hostIsSteering] deshalb nicht allein nach der Zeit, sondern zusätzlich
+/// daran, ob die eintreffende Blickrichtung zu seinem letzten eigenen Aufruf
+/// passt; die Zahl selbst steht als Schätzwert bei
+/// `MapCameraHost.steeringGrace`.
 ///
 /// ## Bekannte Abweichung: Drehen während einer Animation
 ///

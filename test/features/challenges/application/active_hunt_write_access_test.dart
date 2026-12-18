@@ -97,12 +97,11 @@ void main() {
       // nach einer Umbenennung dauerhaft grün, ohne noch etwas zu prüfen, und
       // das ist der Zustand, den man von außen nicht sieht.
       //
-      // **Seit dem 31.08.2026 sind es zwei Namen, und der zweite ist der
-      // gefährlichere.** `huntRunProvider` ist ein `NotifierProvider`, und
-      // `.notifier` darauf ist ein vollwertiger Schreibzugang zum Jagdzustand.
-      // Der Zustandshalter selbst hat das gemeldet: die Wache kannte nur den
-      // Speicher, und damit hätte ein späterer Schritt der Kartenoberfläche
-      // Schreibrechte geben können, ohne dass hier etwas rot geworden wäre.
+      // **Es sind zwei Namen, und der zweite ist der gefährlichere.**
+      // `huntRunProvider` ist ein `NotifierProvider`, und `.notifier` darauf
+      // ist ein vollwertiger Schreibzugang zum Jagdzustand. Kennte die Wache
+      // nur den Speicher, könnte ein späterer Schritt der Kartenoberfläche
+      // Schreibrechte geben, ohne dass hier etwas rot würde.
       final String providers = File(
         'lib/features/challenges/application/active_hunt_providers.dart',
       ).readAsStringSync();
@@ -134,8 +133,7 @@ void main() {
 ///    Beobachter davon erfährt.
 ///  * `huntRunProvider` ist ein `NotifierProvider`. `.notifier` darauf ist der
 ///    reguläre Schreibzugang, und genau deshalb darf `discovery` ihn nicht
-///    sehen. Er ist am 31.08.2026 mit dem Zustandshalter entstanden, und der
-///    Bauende hat selbst gemeldet, dass die Wache ihn noch nicht kannte.
+///    sehen.
 ///
 /// Der Lesezugang bleibt `activeHuntProvider`, ein `Provider<ActiveHunt?>` ohne
 /// `.notifier`, und der steht bewusst **nicht** auf dieser Liste.

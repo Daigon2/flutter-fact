@@ -25,10 +25,9 @@ import 'package:go_router/go_router.dart';
 ///
 /// ## Was hier absichtlich fehlt: der Passwort-Reset
 ///
-/// **Stand P40:** der Bildschirm „Neues Passwort“ und das Ereignis
-/// `PASSWORD_RECOVERY` sind gebaut. Dieser Knopf fehlt weiter, bis die App
-/// einen Deep Link hat (Frage D5 in `docs/rebuild/fragen.md`); die Gründe
-/// unten gelten unverändert.
+/// Der Bildschirm „Neues Passwort“ und das Ereignis `PASSWORD_RECOVERY` sind
+/// gebaut. Der Knopf zum Auslösen fehlt, bis die App einen Deep Link hat
+/// (Frage D5 in `docs/rebuild/fragen.md`), aus den Gründen unten.
 ///
 /// Die Quelle hängt am Passwort-Label einen Knopf "Vergessen?", der
 /// `resetPasswordForEmail` mit `redirectTo: window.location.origin + '/'`
@@ -58,8 +57,8 @@ import 'package:go_router/go_router.dart';
 ///
 /// Die Quelle zeigt zwischen Passwortfeld und Knopf ein Kästchen
 /// (`screen-auth.jsx:523-525`). Hier steht keins, und das ist entschieden
-/// (E-33, 30.08.2026), nicht vergessen. Wer es wiederherstellen will, liest
-/// zuerst die fünf Gründe:
+/// (E-33), nicht vergessen. Wer es wiederherstellen will, liest zuerst die
+/// fünf Gründe:
 ///
 /// 1. **Das SDK entscheidet die Frage, bevor dieser Bildschirm existiert.**
 ///    `persistSession` ist eine Option von `FlutterAuthClientOptions`
@@ -84,11 +83,10 @@ import 'package:go_router/go_router.dart';
 ///    Mobilfunknetz.
 /// 5. **Der Fall ist schon besser gelöst.** "Ich will auf diesem Gerät nicht
 ///    angemeldet sein" deckt der Gastmodus des Startbildschirms ab, und ein
-///    echtes Abmelden gibt es seit P40 im Profil.
+///    echtes Abmelden gibt es im Profil.
 ///
-/// Niemand hat das Verhalten je erlebt: die Quelle setzt `stayIn`
-/// (`screen-auth.jsx:431`) und liest es nirgends wieder, und hier wurde
-/// `_staySignedIn` außer zum Zeichnen des Hakens nie gelesen.
+/// Verloren geht dabei kein Verhalten: die Quelle setzt `stayIn`
+/// (`screen-auth.jsx:431`) und liest es nirgends wieder.
 ///
 /// **Der Sprachschlüssel `login.stayIn` bleibt in den erzeugten Tabellen
 /// stehen.** Er kommt aus der PWA, `tool/generate_i18n.dart` übernimmt jeden
@@ -105,8 +103,8 @@ import 'package:go_router/go_router.dart';
 ///
 /// Die Quelle schreibt bei **jeder** Anmeldung `new Date()` als Beitrittsdatum
 /// (`screen-auth.jsx:469`). Das ist ein Defekt: das Beitrittsdatum wandert damit
-/// bei jeder Anmeldung nach vorn. Nicht übernommen. Ein lokaler Nutzerspeicher
-/// existiert im Neubau ohnehin nicht, das Profil kommt in Phase 7.
+/// bei jeder Anmeldung nach vorn. Nicht übernommen; einen lokalen
+/// Nutzerspeicher gibt es im Neubau ohnehin nicht.
 ///
 /// ## Ladezustand
 ///

@@ -5,9 +5,9 @@
 ///
 /// `docs/architecture/domain-map.md:153-156` führt den `geolocation provider`
 /// ausdrücklich unter „The following are **not** business domains", in
-/// derselben Liste wie `map rendering`. Genau dieser Absatz hält fest, dass aus
-/// `map rendering` am 28.08.2026 `lib/map/` wurde. Der Standort gehört damit
-/// nicht `discovery`, sondern nach `lib/services/`, dem Ort für Vendor-Adapter
+/// derselben Liste wie `map rendering`, das in `lib/map/` liegt. Der Standort
+/// gehört damit nicht `discovery`, sondern nach `lib/services/`, dem Ort für
+/// Vendor-Adapter
 /// **ohne Oberfläche** (`lib/features/README.md`, „Was bewusst kein Feature
 /// ist", zweiter Punkt). Vorbild im Bestand ist `lib/services/supabase/`.
 ///

@@ -11,7 +11,7 @@
 /// Jede Station hat genau eine Aufgabe. `data-flow.md` §5: "domain failures
 /// contain no localized text."
 ///
-/// Seit P40 nach `authErrorText` der PWA (`screen-auth.jsx:161-180`): jeder
+/// Nach `authErrorText` der PWA (`screen-auth.jsx:161-180`): jeder
 /// Fall hat einen eigenen Satz, kein Netz und Zeitlimit sagen das auch, und
 /// Anmeldung, Registrierung und neues Passwort teilen den Sammeltext
 /// `auth.error.generic`. Die ganze Kette prüft

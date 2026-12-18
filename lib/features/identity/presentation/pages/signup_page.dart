@@ -35,7 +35,7 @@ import 'package:go_router/go_router.dart';
 /// Die Registrierung, `02_Frontend/app/screen-auth.jsx:569-814`
 /// (`SignupScreen`).
 ///
-/// Benutzt die geteilten Bausteine aus Schritt 9 (`AuthHeader`, `AuthField`,
+/// Benutzt die geteilten Bausteine der Anmeldung (`AuthHeader`, `AuthField`,
 /// `AuthCheckbox`, `AuthDivider`, `AuthOAuthRow`, `AuthErrorBox`,
 /// `AuthTopGlow`, `PrimaryButton`) und ergänzt vier eigene: `SignupProgressBar`,
 /// `UsernameField`, `PasswordStrengthMeter` und `CityPicker`. Jeder davon ist
@@ -57,7 +57,7 @@ import 'package:go_router/go_router.dart';
 ///
 /// `Storage.setUser({ name, username, hometown, joinDate })` und
 /// `onProfileSave(...)`. Beides ist ein **lokaler** Nutzerspeicher, den es im
-/// Neubau nicht gibt: das Profil kommt in Phase 7 und liest dann aus `profiles`.
+/// Neubau nicht gibt: das Profil liest aus `profiles`.
 /// Das Beitrittsdatum schreibt die Quelle zusätzlich bei jeder Anmeldung neu
 /// (`screen-auth.jsx:469`), es wandert also mit; auch das ist nicht übernommen,
 /// siehe die Begründung in `LoginPage`.
@@ -265,7 +265,7 @@ class _SignupPageState extends ConsumerState<SignupPage> {
             // Der Lichtkegel liegt **außerhalb** des Scrollbereichs und bleibt
             // beim Scrollen stehen. In der Quelle liegt er als erstes Kind
             // *innerhalb* des Scrollers und wandert mit nach oben. Übernommen
-            // aus Schritt 9, damit Anmeldung und Registrierung denselben Kopf
+            // von der Anmeldung, damit Anmeldung und Registrierung denselben Kopf
             // haben; sichtbar wird der Unterschied nur, wenn man weit scrollt.
             const Positioned(top: 0, left: 0, right: 0, child: AuthTopGlow()),
             // Die Fußzeile ist hier, anders als bei der Anmeldung, **im Fluss**:

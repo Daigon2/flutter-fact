@@ -7,11 +7,10 @@ import 'package:flutter_test/flutter_test.dart';
 /// ## Warum dieser Test existiert
 ///
 /// ADR-008 stellt vier Aufnahmeregeln für den geteilten Kern auf, und nur die
-/// zweite (reines Dart) prüft `tool/check_architecture.dart` als Regel 23. Die
-/// unabhängige Architekturprüfung am 31.08.2026 hat daraus den richtigen Schluss
-/// gezogen: **Regel 1, 3 und 4 waren Ritual und keine Kontrolle.** Nichts hätte
-/// einen künftigen Commit gehindert, einen Typ in `lib/kernel/` zu legen, ohne
-/// ADR-008 anzufassen.
+/// zweite (reines Dart) prüft `tool/check_architecture.dart` als Regel 23.
+/// **Regel 1, 3 und 4 wären damit Ritual und keine Kontrolle.** Nichts
+/// hinderte einen Commit, einen Typ in `lib/kernel/` zu legen, ohne ADR-008
+/// anzufassen.
 ///
 /// Für **Regel 4** gibt es eine billige maschinelle Näherung, und das ist dieser
 /// Test: jeder Typ, der unter `lib/kernel/` deklariert ist, muss in der

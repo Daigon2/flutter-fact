@@ -73,7 +73,7 @@ void main() {
     });
 
     test('zwischen 50 und 150 m leuchtet der Ballon, sammelt aber nicht', () {
-      // E2 vom 15.12.2026: 150 m bleiben der Hinweis „in der Nähe",
+      // E2: 150 m bleiben der Hinweis „in der Nähe",
       // gesammelt wird erst unter 50 m, wie es `collect_fact` verlangt. Die
       // Vorschau nennt den Rest bis zur Sammelzone.
       final FactTapDecision decision = decideFactTap(
@@ -223,9 +223,8 @@ void main() {
     });
 
     test('die Regel benutzt den Radius des Servers, nicht den der Ballons', () {
-      // **Bis E2 stand hier das Gegenteil**: „keine vierte Wahrheit, sonst
-      // gibt es Ballons, die leuchten, aber nicht sammeln". Seit E2 ist genau
-      // das gewollt. Die eine Wahrheit für das Sammeln ist jetzt die des
+      // **Gewollt nach E2:** Ballons, die „in der Nähe" leuchten, aber erst in
+      // der Sammelzone sammeln. Die eine Wahrheit für das Sammeln ist die des
       // Servers (`st_dwithin(..., 50)`), gespiegelt in `CollectAttempt`.
       expect(
         factTapCollectsAt(CollectAttempt.collectRadiusMeters - 0.001),

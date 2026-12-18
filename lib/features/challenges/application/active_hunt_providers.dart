@@ -53,7 +53,7 @@
 /// ADR-007 Regel 2 nennt genau diesen Griff namentlich: „Writes to hunt state
 /// happen through `challenges`, never from the map screen."
 ///
-/// Deshalb steht dafür jetzt eine Textwache in
+/// Deshalb steht dafür eine Textwache in
 /// `test/features/challenges/application/active_hunt_write_access_test.dart`:
 /// keine Datei unter `lib/features/discovery/` darf diesen Namen nennen. Was
 /// die Wache nicht kann, steht in ihrem eigenen Kommentar. Regel 10 bleibt im
@@ -400,22 +400,20 @@ final NotifierProvider<HuntRunNotifier, HuntRun?> huntRunProvider =
 /// Gedacht als der Provider, den `discovery/presentation` beobachtet, und als
 /// der einzige Zugang von außen zum Jagdzustand.
 ///
-/// **Er hat keinen Verbraucher, zuletzt gezählt am 16.12.2026 (P46).** Wer nur
-/// wissen will, ob gespielt wird, nimmt [huntRunningProvider].
-/// Gebaut wurde die Anzeige anders als entworfen: `HuntPill` ist ein Widget von
-/// `challenges` und wird über die App-Komposition in die Karte gereicht, also
-/// darf und muss sie [huntRunProvider] direkt lesen. `discovery` beobachtet
-/// hier nichts.
+/// **Er hat keinen Verbraucher in `lib/`.** Wer nur wissen will, ob gespielt
+/// wird, nimmt [huntRunProvider]. `HuntPill` ist ein Widget von `challenges`
+/// und wird über die App-Komposition in die Karte gereicht, darf und muss
+/// [huntRunProvider] also direkt lesen. `discovery` beobachtet hier nichts.
 ///
 /// ## Zwei Quellen, und ihre Rangfolge
 ///
 /// Läuft gerade eine Jagd (ein [HuntRun] steht in [huntRunProvider]), kommt
 /// der Wert aus dessen `toActiveHunt()`. Läuft keine, kommt er aus dem
-/// Speicher. Seit P21b ist das nur noch die kurze Zeit nach dem Start, in der
+/// Speicher. Das ist nur die kurze Zeit nach dem Start, in der
 /// [HuntRunNotifier.build] auf den Faktenbestand wartet; danach steht die
 /// Jagd wieder im Notifier, oder sie ist verworfen und der Speicher leer.
 ///
-/// ## Warum das jetzt einen Beobachter benachrichtigt
+/// ## Wann ein Beobachter benachrichtigt wird
 ///
 /// [huntRunProvider] ist ein `NotifierProvider`; sein `ref.watch` hier löst
 /// bei jeder Zustandsänderung eine neue Auswertung dieses Rumpfs aus. Ein
@@ -423,7 +421,7 @@ final NotifierProvider<HuntRunNotifier, HuntRun?> huntRunProvider =
 /// zuverlässig. Ein Schreibvorgang **am Speicher vorbei am Notifier**, also
 /// direkt über [activeHuntStoreProvider], erreicht ihn weiterhin nicht: der
 /// Speicher wird nur gelesen, wenn keine Jagd läuft, und ein `Provider` fragt
-/// seinen Rumpf sonst nicht erneut. Das ist jetzt kein Defekt mehr, sondern
+/// seinen Rumpf sonst nicht erneut. Das ist kein Defekt, sondern
 /// der Grund, warum es [HuntRunNotifier] gibt: wer den Speicher direkt
 /// beschreibt, umgeht den Besitzer des Zustands.
 final Provider<ActiveHunt?> activeHuntProvider = Provider<ActiveHunt?>((

@@ -22,15 +22,14 @@ import '../../../../support/app_fonts.dart';
 /// kein Überlauf, Flutter meldet ihn nicht. Genau daran ist dieser Defekt
 /// vorbeigekommen. Deshalb echte Rechtecke.
 ///
-/// ## Woher die Höhen kommen, seit Materials Zeilenhöhe raus ist
+/// ## Woher die Höhen kommen
 ///
 /// Die Knopfhöhe ist `padding` plus Zeilenkasten, also 12 + Zeile + 12
 /// (`screen-auth.jsx:536` und `:540`: `padding: '12px'`, `fontSize: 14`,
 /// `fontWeight: 800`, **keine** `lineHeight`).
 ///
-/// Bis zum 29.08.2026 maß dieser Test den Zeilenkasten mit Materials
-/// `height: 1.43`, den `bodyMedium` über das `Material` des `Scaffold`
-/// vererbte. Die Quelle kennt diesen Wert nicht: `styles.css` enthält
+/// Materials `height: 1.43`, den `bodyMedium` über das `Material` des
+/// `Scaffold` vererben würde, kennt die Quelle nicht: `styles.css` enthält
 /// `line-height` kein einziges Mal, hier steht keine am Element, der Browser
 /// rechnet also mit `line-height: normal`. In Flutter heißt das `height: null`,
 /// und damit gelten die Metriken der Schrift.
@@ -118,15 +117,15 @@ void main() {
   group('AuthOAuthRow', () {
     testWidgets('bei Skalierung 2.0 auf 390 sind beide Knöpfe gleich hoch, '
         'obwohl nur "Mit Google" umbricht', (tester) async {
-      // Der eigentliche Defekt. Gemessen mit `center` am 28.08.2026, damals
-      // noch mit Materials Zeilenhöhe: "Mit Apple" 64 Pixel, "Mit Google" 104,
-      // der schmalere Knopf schwebte mittig neben dem höheren.
+      // Der eigentliche Defekt: mit `center` schwebt der schmalere Knopf
+      // mittig neben dem höheren (gemessen, noch mit Materials Zeilenhöhe:
+      // "Mit Apple" 64 Pixel, "Mit Google" 104).
       await pumpRow(tester, width: 390, textScale: 2);
 
       final rects = buttons(tester);
       // Erst die Vorbedingung: bricht keine der beiden Beschriftungen um, misst
-      // der Test nichts. Eine Zeile ist 38 hoch (vorher 40), zwei sind 76
-      // (vorher 80). Herleitung im Dateikopf.
+      // der Test nichts. Eine Zeile ist 38 hoch, zwei sind 76. Herleitung im
+      // Dateikopf.
       expect(tester.getRect(find.text('Mit Apple')).height, 38);
       expect(tester.getRect(find.text('Mit Google')).height, 76);
 
@@ -156,8 +155,8 @@ void main() {
           'Streckung nichts', (tester) async {
         // Zugesichert wird hier die **Abwesenheit** einer Nebenwirkung: bei
         // normaler Systemschrift passt jede Beschriftung in eine Zeile, und
-        // beide Knöpfe sind 43 hoch, also 12 + 19 + 12. Vorher stand hier 44,
-        // weil Materials `height: 1.43` den Zeilenkasten auf 20 aufblies.
+        // beide Knöpfe sind 43 hoch, also 12 + 19 + 12. Mit Materials
+        // `height: 1.43` wären es 44, der Zeilenkasten 20.
         await pumpRow(tester, width: width, textScale: 1);
 
         final rects = buttons(tester);

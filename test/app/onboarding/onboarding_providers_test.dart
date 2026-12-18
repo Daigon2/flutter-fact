@@ -13,8 +13,8 @@ void main() {
 
   group('Der flüchtige Speicher', () {
     test('ist ohne Datum ein Bestandsgerät', () {
-      // Seit P33 der sichere Standard für Tests, die mit dem Tutorial nichts
-      // zu tun haben: ohne Datum erscheint die Tour nie.
+      // Der sichere Standard für Tests, die mit dem Tutorial nichts zu tun
+      // haben: ohne Datum erscheint die Tour nie.
       expect(InMemoryTourStore().firstLaunchAt(), isNull);
       expect(InMemoryTourStore().hasSeenTour(), isFalse);
     });

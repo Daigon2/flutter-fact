@@ -12,9 +12,9 @@ import 'package:flutter/widgets.dart';
 /// `app.jsx:106-156` wechselt den Tab in einer View Transition, die
 /// `index.html:139-150` auf 240 ms mit `cubic-bezier(0.2, 0, 0, 1)` setzt. Die
 /// Leiste bekommt eine eigene Ebene und animiert nicht mit. Überblenden hat
-/// gegen Nacheinander, Gleiten und Sofort gewonnen (Janek, 23.10.2026,
-/// `app.jsx:110`). Hier liegt die Leiste ohnehin außerhalb dieses Behälters,
-/// in der `bottomNavigationBar` von `AppShell`.
+/// gegen Nacheinander, Gleiten und Sofort gewonnen (Entscheidung des
+/// Eigentümers, `app.jsx:110`). Hier liegt die Leiste ohnehin außerhalb
+/// dieses Behälters, in der `bottomNavigationBar` von `AppShell`.
 ///
 /// ## Der alte Zweig bleibt voll deckend darunter
 ///

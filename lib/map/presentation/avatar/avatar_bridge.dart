@@ -27,7 +27,7 @@
 /// ## Kein Wert kommt von außen
 ///
 /// Die Funktionen nehmen einen `enum`, ganze Zahlen (Drehung und
-/// Aufnäher-Farben, seit P31) oder gar nichts, keine Zeichenkette.
+/// Aufnäher-Farben, P31) oder gar nichts, keine Zeichenkette.
 /// Damit kann nichts eingeschleust werden, und die Frage nach dem Maskieren
 /// stellt sich nicht: es gibt keinen Aufrufer, der einen freien Text übergeben
 /// könnte. Wer das ändert, muss hier maskieren, und dieser Satz ist der Grund,

@@ -31,20 +31,18 @@
 ///
 /// ## Was hier bewusst fehlt
 ///
-/// **Die Buchung.** Die Belohnungsregel ist am 02.09.2026 entschieden (je
-/// Nutzer und Fakt zwei Anlässe, jeder einmal für immer) und verlangt ein
-/// Buchungsjournal, also eine neue Tabelle und damit eine Entscheidung der
-/// Stufe 3 (J-C in `REBUILD_STATUS.md`). Gebaut ist das Erlebnis, nicht die
-/// Buchung: [FactCollectOverlay.onCollected] feuert an der richtigen Stelle
-/// und zur richtigen Zeit, und was daran hängt, entscheidet der Aufrufer. Der
-/// fehlende Vertrag ist hier benannt und nicht erfunden.
+/// **Die Buchung.** Die Belohnungsregel (je Nutzer und Fakt zwei Anlässe,
+/// jeder einmal für immer, J-C in `REBUILD_STATUS.md`) gehört dem Server.
+/// Gebaut ist hier das Erlebnis, nicht die Buchung:
+/// [FactCollectOverlay.onCollected] feuert an der richtigen Stelle und zur
+/// richtigen Zeit, und was daran hängt, entscheidet der Aufrufer
+/// (`fact_collect_booking.dart`).
 ///
 /// **Der Tour-Zweig** (`:2120-2127`), siehe `fact_collect_decision.dart`.
 ///
-/// ## Der zweite Auslöser, seit dem 02.09.2026: die Nähe selbst
+/// ## Der zweite Auslöser: die Nähe selbst
 ///
-/// Hier stand bis dahin, das automatische Sammeln bei 18 Metern
-/// (`:1470-1490`) gehöre nicht in diesen Schritt. Es gehört aber in **diese
+/// Das automatische Sammeln bei 18 Metern (`:1470-1490`) gehört in **diese
 /// Datei**, und der Grund ist derselbe, aus dem die Ballon-Überlagerung hier
 /// liegt: es endet in genau demselben `_startCollect`. Ein zweiter Ort mit
 /// einer zweiten Sperre und einem zweiten Zeitgeber wären zwei
@@ -55,7 +53,7 @@
 /// dort: drei widersprüchliche Angaben und eine Anzeige, die nie erscheinen
 /// kann (E-68).
 ///
-/// ## Die Karte unten steht seit P27c auch ohne Tipp
+/// ## Die Karte unten steht auch ohne Tipp (P27c)
 ///
 /// Ohne angetippten Ballon zeigt sie den nächsten offenen Fakt
 /// (`pickNextFact` in `discovery/application/next_fact.dart`), eingeklappt
@@ -156,8 +154,8 @@ class FactCollectOverlay extends ConsumerStatefulWidget {
   /// in dieser Sekunde den Bildschirm wechseln, die App könnte abgeschossen
   /// werden, und ein Sammeln, das erst danach zählte, wäre verloren.
   ///
-  /// Was daran hängt, entscheidet der Aufrufer. Seit P08c (15.12.2026)
-  /// bucht er damit auf dem Server, deshalb geht die Ortung mit, die das
+  /// Was daran hängt, entscheidet der Aufrufer. Er bucht damit auf dem
+  /// Server (P08c), deshalb geht die Ortung mit, die das
   /// Sammeln ausgelöst hat: `collect_fact` prüft genau diese Messung, nicht
   /// eine spätere.
   final void Function(String factId, DevicePosition? fix) onCollected;
@@ -254,8 +252,8 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
   ///
   /// **Startet immer eingeklappt, gespeichert wird nichts.** Die
   /// Quelle schreibt `fact_nfb_collapsed` in den `localStorage` (`:2234`),
-  /// liest den Schlüssel aber nie; seit dem 25.10.2026 beginnt sie mit
-  /// Absicht eingeklappt (`:2224-2226`). Der tote Schreibzugriff ist hier
+  /// liest den Schlüssel aber nie; sie beginnt mit Absicht eingeklappt
+  /// (`:2224-2226`, PWA-Stand 25.10.2026). Der tote Schreibzugriff ist hier
   /// nicht nachgebaut. Im Sammelradius und mit einem angetippten Ballon geht
   /// die Karte trotzdem auf, ohne diesen Wert zu ändern.
   bool _nextCollapsed = true;
@@ -374,9 +372,9 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
       (MapMode? previous, MapMode next) => _onModeChange(),
     );
 
-    // P27d: jede Änderung des Wegs zieht die Linie nach. Ein Hörer statt
+    // Jede Änderung des Wegs zieht die Linie nach (P27d). Ein Hörer statt
     // eines Aufrufs an jeder Stelle, die den Weg ändert: es sind sieben
-    // (zeigen, ausblenden, Ankunft, Einklappen, Wechsel des Fakts, seit P27e
+    // (zeigen, ausblenden, Ankunft, Einklappen, Wechsel des Fakts,
     // Verschieben und Moduswechsel), und eine
     // vergessene ließe eine Linie ohne Weg liegen. Er hält den Provider
     // nebenbei am Leben, der sonst als `autoDispose` mit dem letzten
@@ -443,7 +441,7 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
       // gesammelt wird, keinen Weg mehr hat.
       _onFixForWay();
       // Die Karte rechnet Entfernung und „nah dran“ mit der jetzigen Ortung,
-      // also braucht sie ein neues Bild. Seit P27c steht sie fast immer,
+      // also braucht sie ein neues Bild. Sie steht fast immer,
       // als Karte oder als Pille, und welcher Fakt der nächste ist, hängt
       // ebenfalls an der Ortung (`nearbyFact`, `sm:2480`). Nicht beim
       // sofortigen Feuern in `initState`, dort folgt das erste Bild ohnehin.
@@ -644,7 +642,7 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
   /// Die Suche nach einem Fakt, der von selbst eingesammelt wird,
   /// `scanAutoOpenRef`, `screen-map.jsx:2362-2391`.
   ///
-  /// Seit P29 mit den Ankunftsregeln aus `fact_arrival.dart`: erst die
+  /// Mit den Ankunftsregeln aus `fact_arrival.dart` (P29): erst die
   /// Sperren ([factArrivalHoldOf]), dann das Gedächtnis ([FactArrivals.scan]),
   /// das beim ersten durchgelassenen Scan nur scharfschaltet und beim
   /// Aufspringen alle Nachbarn im Radius vormerkt. Der PWA-Stand steht in
@@ -1045,10 +1043,10 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
 
   /// Die Lage der Karte, gerechnet mit der **jetzigen** Ortung (P27d).
   ///
-  /// Bis P27b stand hier der Stand beim Tipp. Die Quelle rechnet Entfernung
-  /// und „nah“ mit jeder Ortung neu (`sm:5921-5925`), und seit es den Weg
-  /// gibt, ist das keine Feinheit mehr: wer der Linie folgt, kommt an, und
-  /// die Karte muss dann „Einsammeln“ sagen. Dieselbe Regel wie beim Tipp,
+  /// Nicht der Stand beim Tipp: die Quelle rechnet Entfernung und „nah“ mit
+  /// jeder Ortung neu (`sm:5921-5925`), und mit dem Weg ist das keine
+  /// Feinheit: wer der Linie folgt, kommt an, und die Karte muss dann
+  /// „Einsammeln“ sagen. Dieselbe Regel wie beim Tipp,
   /// [decideFactTap], damit Karte und Tipp sich nie widersprechen.
   FactTapDecision _liveDecision(_FactTeaser teaser) {
     final DevicePosition? fix = _fix;
@@ -1075,17 +1073,15 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
   /// | nah, GPS zu ungenau | `map.teaser.gpsTooInaccurate` | `Einsammeln` |
   /// | nah, schneller als 2 m/s (P36) | `map.tooFast` | `Einsammeln` |
   ///
-  /// **`map.teaser.here` kommt seit P27d vor**, und zwar so: ein Tipp in der
-  /// Sammelzone mit gutem GPS sammelt sofort und öffnet diese Karte gar
-  /// nicht, wer aber mit offener Karte ankommt, behält sie (`sm:4011`,
-  /// „Karte unten bleibt auf dem Fakt“). Den Hook liefert seit P28 die
-  /// Datenbank, siehe [_hookOf]; solange die Pipeline keine schreibt (J8),
-  /// steht fern der Rückfall.
+  /// **`map.teaser.here` kommt nur so vor:** ein Tipp in der Sammelzone mit
+  /// gutem GPS sammelt sofort und öffnet diese Karte gar nicht, wer aber mit
+  /// offener Karte ankommt, behält sie (`sm:4011`, „Karte unten bleibt auf
+  /// dem Fakt“). Den Hook liefert die Datenbank (P28), siehe [_hookOf];
+  /// solange die Pipeline keine schreibt (J8), steht fern der Rückfall.
   ///
-  /// **Seit P27c ohne Pfeil im Sammelradius** (`onCollapse={near ? null :
-  /// …}`, `:6000`). Bis dahin blieb er, weil die Karte sonst nicht zu
-  /// schließen war; jetzt stünde nach dem Einklappen ohnehin wieder die
-  /// Karte da, denn ein Fakt im Sammelradius öffnet sie von selbst.
+  /// **Ohne Pfeil im Sammelradius** (`onCollapse={near ? null : …}`,
+  /// `:6000`): nach dem Einklappen stünde ohnehin wieder die Karte da, denn
+  /// ein Fakt im Sammelradius öffnet sie von selbst.
   Widget _teaserCard(_FactTeaser teaser, {required FactTapDecision decision}) {
     final AppStrings strings = ref.watch(appStringsProvider);
     final bool wayActive = ref.watch(factWayProvider)?.factId == teaser.factId;
@@ -1225,21 +1221,21 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
 
   /// „Weg zeigen“, `mapStartOverview` (`screen-map.jsx:4752-4785`).
   ///
-  /// **Der Weg entsteht immer, die Übersicht nur über 250 m.** Bis P27b hing
-  /// beides zusammen, und bis 250 m tat der Tipp sichtbar nichts. In der
-  /// Quelle ist der nahe Fall gerade der, für den die Linie da ist: „die
+  /// **Der Weg entsteht immer, die Übersicht nur über 250 m.** Hinge beides
+  /// zusammen, täte der Tipp bis 250 m sichtbar nichts. In der Quelle ist der
+  /// nahe Fall gerade der, für den die Linie da ist: „die
   /// Punkte führen hin, der Blick bleibt“ (`:4774-4776`).
   ///
   /// Auch **ohne Ortung** entsteht der Weg, wie `overviewTargetRef` in der
   /// Quelle: Zielpin sofort, die Linie mit dem ersten Fix
   /// (`mapDrawWayLine` kehrt ohne Position zurück, `:2629`).
   ///
-  /// **Seit P27c hält der Weg die Karte fest** (`setTeaserFactIdRef`,
+  /// **Der Weg hält die Karte fest** (`setTeaserFactIdRef`,
   /// `:4763-4764`): kam sie als „Nächster Fakt“, bleibt sie auf diesem
   /// Fakt, auch wenn mit dem Gehen ein anderer näher rückt.
   ///
   /// **Und die Kamera fährt nur, wenn das Ziel nicht frei im Bild steht**
-  /// (`:4766-4772`), die Bedingung, die P27b ausgelassen hatte. Die
+  /// (`:4766-4772`). Die
   /// Projektion ist hier ein Umlauf über den Plattformkanal, die Fahrt kommt
   /// also einen Augenblick nach dem Tipp; die Quelle rechnet synchron.
   void _startWay(_FactTeaser teaser) {
@@ -1520,7 +1516,7 @@ class _FactBurst {
 
 /// Die stehende Karte zum Ballon.
 ///
-/// **Ohne Entfernung und ohne „zu ungenau“**, seit P27d: beides rechnet
+/// **Ohne Entfernung und ohne „zu ungenau“**: beides rechnet
 /// [_FactCollectOverlayState._liveDecision] mit jeder Ortung neu.
 class _FactTeaser {
   const _FactTeaser({

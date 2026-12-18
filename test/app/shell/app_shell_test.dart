@@ -26,9 +26,8 @@ import 'package:go_router/go_router.dart';
 /// Die App-Shell: schwebende Tab-Leiste, ein Navigationsstapel je Tab und
 /// unterer Freiraum für scrollende Seiten.
 ///
-/// Ersetzt den früheren `test/app_smoke_test.dart`, der auf den Platzhalter mit
-/// dem Text `Splash` geprüft hat. Der Pfad hier spiegelt den Produktionspfad,
-/// wie `docs/engineering/naming-and-files.md` es verlangt.
+/// Der Pfad hier spiegelt den Produktionspfad, wie
+/// `docs/engineering/naming-and-files.md` es verlangt.
 void main() {
   Future<void> pumpApp(
     WidgetTester tester, {

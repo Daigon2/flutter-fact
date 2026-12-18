@@ -12,7 +12,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 ///
 /// E-26 in `REBUILD_STATUS.md`: das Tutorial ist App-Komposition und kein
 /// eigener Feature-Ordner. Es zeigt auf Bedienelemente aus `app/shell/` und
-/// auf Anker aus `features/discovery/presentation/`, und es fragt seit P33
+/// auf Anker aus `features/discovery/presentation/`, und es fragt
 /// zwei Features nach ihrem Zustand: ob die Karte steht (`discovery`) und ob
 /// schon etwas gesammelt ist (`facts`). Ein Feature, das das alles wüsste,
 /// wäre genau die Cross-Feature-Abhängigkeit, die `dependency-rules.md`

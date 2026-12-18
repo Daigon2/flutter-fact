@@ -2,9 +2,7 @@
 /// `08_Flutter/lib/widgets/tourist_3d.dart`.
 ///
 /// Der einzige Ort im ganzen Projekt, an dem `webview_flutter` vorkommen darf.
-/// Das ist Regel 19 im Architektur-Check, und sie hatte seit dem 31.08.2026
-/// keinen Gegenstand mehr, weil der Avatar 2D werden sollte; seit dem
-/// 02.09.2026 hat sie wieder einen.
+/// Das ist Regel 19 im Architektur-Check.
 ///
 /// ## Warum überhaupt ein WebView
 ///
@@ -47,10 +45,10 @@
 /// `screen-map.jsx:4214-4230`. Ob die Schleife auf dem Gerät wirklich
 /// steht, sieht nur ein Gerät.
 ///
-/// ## Die Blickrichtung dreht die Figur (seit P31b)
+/// ## Die Blickrichtung dreht die Figur (P31b)
 ///
-/// Bis P30 nahm die Figur keine Peilung. Seit `cd5b640` dreht die Quelle sie
-/// relativ zur Karte in die Blickrichtung; die Rechnung steht in
+/// Die Quelle dreht sie relativ zur Karte in die Blickrichtung (seit
+/// `cd5b640`); die Rechnung steht in
 /// `avatar_yaw.dart`, hier kommt nur die fertige Zahl an.
 library;
 

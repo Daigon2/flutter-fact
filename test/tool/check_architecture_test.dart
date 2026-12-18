@@ -514,7 +514,7 @@ class KartenSdkVersuch {}
 ''',
   // Ä12: das Geo-SDK gehört dem Ortungsdienst. Regel 4 verbietet es nur in
   // einer Domäne, jedes andere Verzeichnis unterhalb von lib/ durfte es vor
-  // Regel 21 holen. Gemessen am 29.08.2026, nicht vermutet.
+  // Regel 21 holen. Gemessen, nicht vermutet.
   'lib/features/discovery/presentation/ortung_versuch.dart': r'''
 import 'package:geolocator/geolocator.dart';
 
@@ -1721,11 +1721,10 @@ void main() {
     });
   });
 
-  // Ä7 bis Ä10: die drei gemessenen blinden Flecken vom 28.08.2026 und die
-  // Regel, die den Karten-Host trägt. Alle vier hängen an einer einzigen
-  // Frage: gilt eine Schichtregel nur unter `lib/features/` oder überall
-  // unter `lib/`? Bis hierher galt sie an drei von vier Stellen nur dort,
-  // und derselbe Import war je nach Ordner Verstoß oder erlaubt.
+  // Ä7 bis Ä10: drei gemessene blinde Flecken und die Regel, die den
+  // Karten-Host trägt. Alle vier hängen an einer einzigen Frage: gilt eine
+  // Schichtregel nur unter `lib/features/` oder überall unter `lib/`? Gilt
+  // sie nur dort, ist derselbe Import je nach Ordner Verstoß oder erlaubt.
   group('Modulgrenzen und Karten-Host', () {
     test('Ä7: Schichtverbote gelten überall unter lib/, nicht nur in '
         'features/', () {
@@ -1954,11 +1953,9 @@ void main() {
     });
 
     test('Ä13: der Gerätespeicher außerhalb des Präferenz-Adapters', () {
-      // Die Regel ist am 31.08.2026 entstanden, und sie ist genau das, was das
-      // Skript vorher ausdrücklich nicht sein wollte. Solange das Paket nicht
-      // in pubspec.yaml stand, wäre sie eine Entscheidung gewesen; seit es
-      // drinsteht und `lib/services/preferences/` sein Ort ist, ist sie eine
-      // Durchsetzung.
+      // Die Regel setzt eine bestehende Entscheidung durch und trifft keine:
+      // das Paket steht in `pubspec.yaml`, und `lib/services/preferences/` ist
+      // sein Ort.
       erwarteFunde(
         verstoss,
         'lib/features/settings/data/praeferenz_versuch.dart',
