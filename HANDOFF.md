@@ -16,7 +16,7 @@ steht in den Dokumenten der Tabelle.
 
 ## Stand
 
-**Zuletzt aktualisiert:** 18.12.2026, nach P22 und P23.
+**Zuletzt aktualisiert:** 18.12.2026, nach P22 bis P24.
 
 - **35 von 50 Schritten** stehen auf `[x]`: 1 bis 22, 25 bis 27, 31, 33 bis 37,
   39 und 45 bis 47. Davon sind **20, 22 und 31 nur lokal fertig.**
@@ -26,10 +26,10 @@ steht in den Dokumenten der Tabelle.
   Ankunftsregeln, Spielfigur, Tab-Leiste, Tutorial, Startbild, GPS-Zustände,
   Akte, Audio, Anmeldung und Profil (P26 bis P40) sind nachgezogen. Der Link
   aus der Passwort-Mail wartet auf D5.
-- **Die Datenbank ist Dairens Schema** (ADR-011): zweiundzwanzig Migrationen in
+- **Die Datenbank ist Dairens Schema** (ADR-011): dreiundzwanzig Migrationen in
   `supabase/migrations/`. Die ersten zwölf sind per md5 wortgleich mit dem
   Live-Projekt `ulnhwlynoecztcykbqtj`, **die acht vom 16.12. (Hook bis
-  Lesezugriffe) und die zwei vom 18.12. (Daily-Feed, Medaillen) sind dort noch nicht ausgespielt** (gemessen 16.12.2026, D2). Daten in `app` und `private`, `public` nur Views und
+  Lesezugriffe) und die drei vom 18.12. (Daily-Feed, Medaillen, Rangliste) sind dort noch nicht ausgespielt** (gemessen 16.12.2026, D2). Daten in `app` und `private`, `public` nur Views und
   RPCs als Vertrag. Die Live-Datenbank ist absichtlich leer.
 - **CI:** Job `schema` baut die Migrationen von null (Gate 5), lintet (5b) und
   führt pgTAP aus (5c). Die Septemberarbeit ist gemergt (`f978c84`), 2897
@@ -38,12 +38,12 @@ steht in den Dokumenten der Tabelle.
 ## Als Nächstes
 
 Die Reihenfolge steht in `docs/rebuild/queue.md` und wird nur dort gepflegt.
-Das oberste offene Paket ist dran. Stand 18.12.2026 nach P23: als Nächstes P24
-(Rangliste je Stadt und Woche), dann P54. Die Teststadt ist gebaut und
+Das oberste offene Paket ist dran. Stand 18.12.2026 nach P24: als Nächstes P54
+(Eingänge zur Geschichte des Tages), dann P17 bis P20. Die Teststadt ist gebaut und
 wartet auf D2, D12 und Janeks Ja. P14b (Webseite zum Löschen) gehört nicht in
 dieses Repo. Janek hat J1 bis J29 nach Empfehlung entschieden, offen sind J20
 (Bilder der Stadt-Intros), J30, J31, J33, J37 bis J39, Texte zu J41 und J42; was noch zu bauen ist, steht in P41 und P44.
-An Dairen offen: D2 bis D21, Wortlaut in
+An Dairen offen: D2 bis D22, Wortlaut in
 `docs/rebuild/fragen.md`. Am Gerät zu prüfen steht je Paket in der
 Warteschlange (Figur, Linie). Docker läuft;
 `npx supabase@2.116.0 db start` und `… test db` gehen lokal.
@@ -98,6 +98,13 @@ Die letzten fünf Einträge, neueste zuerst. Wer einen neuen einträgt, streicht
 den ältesten; die vollständigen Einträge bis zum 04.09.2026 stehen im Archiv
 `docs/protocol/2026-08-bis-12.md`, neuere werden dort angehängt.
 
+### 18.12.2026, Rangliste je Stadt und Woche (P24)
+
+`get_ranking` und `get_my_ranking` rechnen aus dem Punktejournal, die Woche
+beginnt Montag 0 Uhr in der Zeitzone der Stadt (`docs/rebuild/p24-rangliste.md`).
+Nur mit Tests geprüft. **Überraschend:** die PWA rechnet die Woche in UTC und
+nimmt für den eigenen Platz die Konto-ID vom Gerät (E-150, E-151).
+
 ### 18.12.2026, Medaillen in vier Stufen (P23)
 
 Sieben Medaillen wie in der PWA, vergeben per Trigger nach Sammeln und Rätseln,
@@ -126,10 +133,3 @@ kommt nach höchstens 15 Sekunden ein Fehler mit Knopf. Nur mit Tests geprüft,
 am Gerät nicht angesehen. **Überraschend:** Riverpod wiederholt Fehler zehnmal
 und meldet so lange „lädt“. PostgREST kürzt Listen stumm auf 1000 Zeilen, dafür
 gibt es `readAllByKey`. Nach einem Neustart ohne Netz ist die App leer (D19).
-
-### 16.12.2026, Rätselstand nach Neustart, Geschichten merken (P52, P09c)
-
-`get_my_puzzle_progress()` sagt, was gelöst und gesperrt ist, mit derselben
-Rechnung wie beim Antworten (`private.puzzle_state`). Die Jagd lässt gelöste
-Rätsel aus. Merken geht mit und ohne Konto. **Überraschend:** ohne Netz lädt
-eine Akte endlos, obwohl der Fakt schon auf dem Gerät liegt (E-141, P53).

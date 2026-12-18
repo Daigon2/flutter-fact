@@ -46,6 +46,7 @@ import 'package:fact_app/app/account/account_deletion.dart';
 import 'package:fact_app/app/account/account_sign_out.dart';
 import 'package:fact_app/app/city/city_flows.dart';
 import 'package:fact_app/app/city/city_intro_host.dart';
+import 'package:fact_app/app/localization/localization_providers.dart';
 import 'package:fact_app/app/onboarding/onboarding_host.dart';
 import 'package:fact_app/app/onboarding/onboarding_providers.dart';
 import 'package:fact_app/app/puzzles/fact_puzzle_page.dart';
@@ -58,6 +59,8 @@ import 'package:fact_app/app/shell/tab_overview_requests.dart';
 import 'package:fact_app/core/async/detached_work.dart';
 import 'package:fact_app/features/challenges/presentation/pages/challenges_page.dart';
 import 'package:fact_app/features/challenges/presentation/widgets/hunt_pill.dart';
+import 'package:fact_app/features/city/application/city_providers.dart';
+import 'package:fact_app/features/city/domain/entities/city.dart';
 import 'package:fact_app/features/collection/application/library_providers.dart';
 import 'package:fact_app/features/collection/presentation/pages/collection_page.dart';
 import 'package:fact_app/features/daily/presentation/daily_page.dart';
@@ -84,6 +87,7 @@ import 'package:fact_app/features/identity/presentation/pages/splash_page.dart';
 import 'package:fact_app/features/profile/presentation/pages/profile_page.dart';
 import 'package:fact_app/features/progression/application/leaderboard_providers.dart';
 import 'package:fact_app/features/progression/application/medal_providers.dart';
+import 'package:fact_app/features/progression/domain/entities/leaderboard_filter.dart';
 import 'package:fact_app/features/progression/presentation/widgets/leaderboard_section.dart';
 import 'package:fact_app/features/progression/presentation/widgets/level_path_sheet.dart';
 import 'package:fact_app/features/progression/presentation/widgets/medal_section.dart';
@@ -397,6 +401,17 @@ class FactRoute extends GoRouteData with $FactRoute {
   }
 }
 
+/// P24: die freigeschalteten Städte als Filter der Rangliste, mit Namen in
+/// der Sprache der App. Solange die Liste lädt oder fehlt, gibt es nur
+/// „Global“.
+List<RankingCity> _rankingCities(WidgetRef ref) {
+  final String language = ref.watch(appLanguageProvider).code;
+  return <RankingCity>[
+    for (final City city in ref.watch(citiesProvider).value ?? const <City>[])
+      RankingCity(id: city.id, name: city.nameIn(language)),
+  ];
+}
+
 /// Wurzelseite des Fakten-Tabs.
 class CollectionRoute extends GoRouteData with $CollectionRoute {
   /// Erzeugt die Route.
@@ -497,8 +512,9 @@ class ProfileRoute extends GoRouteData with $ProfileRoute {
             ),
           ),
           isSigningOut: ref.watch(accountSignOutProvider),
-          // P10: die Rangliste gehört `progression` (Regel 8).
-          ranking: const LeaderboardSection(),
+          // P10: die Rangliste gehört `progression` (Regel 8), die Städte
+          // für ihre Filter kommen aus `city` (P24).
+          ranking: LeaderboardSection(cities: _rankingCities(ref)),
           medals: const MedalSection(showHeading: false),
           rankingVisibility: const RankingVisibilitySwitch(),
           onSignIn: () => unawaited(

@@ -39,7 +39,7 @@ class PlayerCardSheet extends ConsumerWidget {
   const PlayerCardSheet({required this.player, super.key});
 
   /// Der Eintrag der angetippten Zeile. Er steht sofort da, die frische
-  /// Antwort ersetzt ihn.
+  /// Antwort ersetzt Name und Vitrine.
   final RankedPlayer player;
 
   @override
@@ -57,9 +57,8 @@ class PlayerCardSheet extends ConsumerWidget {
         _,
         AsyncValue<RankedPlayer?> card,
       ) {
-        final String? account = ref.read(progressionAccountProvider);
-        if (account != null && _isGone(card)) {
-          ref.invalidate(leaderboardProvider(account));
+        if (ref.read(progressionAccountProvider) != null && _isGone(card)) {
+          ref.invalidate(leaderboardProvider);
         }
       });
     final AppStrings strings = ref.watch(appStringsProvider);
@@ -84,7 +83,7 @@ class PlayerCardSheet extends ConsumerWidget {
               ),
             )
           else
-            ..._details(card.value ?? player, strings, colors),
+            ..._details(_shown(player, card.value), strings, colors),
           OutlinedButton(
             onPressed: () => context.pop(),
             style: OutlinedButton.styleFrom(
@@ -107,6 +106,20 @@ class PlayerCardSheet extends ConsumerWidget {
   /// hat.
   static bool _isGone(AsyncValue<RankedPlayer?> card) =>
       card.hasValue && card.value == null;
+
+  /// Platz und Punkte bleiben die der Zeile: sie gehören zur gewählten
+  /// Liste, etwa Berlin in dieser Woche, `get_player_card` kennt nur global
+  /// und gesamt (P24). Name und Vitrine kommen frisch vom Server.
+  static RankedPlayer _shown(RankedPlayer row, RankedPlayer? fresh) =>
+      fresh == null
+      ? row
+      : RankedPlayer(
+          handle: row.handle,
+          username: fresh.username,
+          score: row.score,
+          rank: row.rank,
+          medals: fresh.medals,
+        );
 
   static List<Widget> _details(
     RankedPlayer shown,

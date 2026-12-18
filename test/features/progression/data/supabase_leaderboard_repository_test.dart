@@ -4,15 +4,17 @@ import 'dart:io';
 
 import 'package:fact_app/core/diagnostics/diagnostic_sink.dart';
 import 'package:fact_app/features/progression/data/supabase_leaderboard_repository.dart';
+import 'package:fact_app/features/progression/domain/entities/leaderboard_filter.dart';
 import 'package:fact_app/features/progression/domain/entities/ranked_player.dart';
 import 'package:fact_app/features/progression/domain/repositories/leaderboard_repository.dart';
+import 'package:fact_app/kernel/city_id.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-/// Der Adapter auf `get_leaderboard`, `get_player_card` und die eigene Zeile
-/// in `public.profiles` (P10).
+/// Der Adapter auf `get_ranking`, `get_my_ranking` (P24), `get_player_card`
+/// und die eigene Zeile in `public.profiles` (P10).
 void main() {
   const String userId = '11111111-1111-4111-8111-111111111111';
   const String handle = '22222222-2222-4222-8222-222222222222';
@@ -66,6 +68,53 @@ void main() {
     'medals': medals,
   };
 
+  /// Meldet [signedInAs] an und stellt dieses Profil davor.
+  Future<SupabaseLeaderboardRepository> signedIn({
+    String signedInAs = userId,
+    Map<String, Object?>? profile = const <String, Object?>{
+      'show_in_rankings': true,
+      'version': 4,
+    },
+    Object? answer = const <String, Object?>{
+      'api_version': 1,
+      'data': <String, Object?>{'visible': false},
+    },
+    int status = 200,
+  }) async {
+    final client = SupabaseClient(
+      'https://projekt.test',
+      'sb_publishable_test',
+      authOptions: AuthClientOptions(
+        autoRefreshToken: false,
+        pkceAsyncStorage: _InMemoryPkceStorage(),
+      ),
+      httpClient: MockClient((request) async {
+        if (request.url.path.endsWith('/token')) {
+          return reply(request, <String, Object?>{
+            'access_token': signedInAs,
+            'token_type': 'bearer',
+            'expires_in': 3600,
+            'refresh_token': 'r',
+            'user': <String, Object?>{
+              'id': signedInAs,
+              'aud': 'authenticated',
+              'created_at': '2026-01-01T00:00:00Z',
+              'app_metadata': <String, Object?>{},
+              'user_metadata': <String, Object?>{},
+            },
+          });
+        }
+        requests.add(request);
+        return request.url.path.endsWith('/profiles')
+            ? reply(request, <Object?>[?profile])
+            : reply(request, answer, status: status);
+      }),
+    );
+    addTearDown(client.dispose);
+    await client.auth.signInWithPassword(email: 'a@b.de', password: 'x');
+    return SupabaseLeaderboardRepository(client, diagnostics: sink);
+  }
+
   group('top', () {
     test('liest die Liste in der Reihenfolge des Servers', () async {
       final List<RankedPlayer> players = await repository(
@@ -74,19 +123,41 @@ void main() {
           row(publicHandle: 'a', username: 'anna', rank: 1),
           row(publicHandle: 'm', username: 'max', score: 10, rank: 3),
         ]),
-      ).top(limit: 10);
+      ).top(filter: LeaderboardFilter.initial, limit: 10);
 
       expect(players.map((p) => p.handle), <String>['z', 'a', 'm']);
       expect(players.map((p) => p.username), <String>['zoe', 'anna', 'max']);
       expect(players.map((p) => p.score), <int>[30, 30, 10]);
       expect(players.map((p) => p.rank), <int>[1, 1, 3]);
-      expect(requests.single.url.path, endsWith('/rpc/get_leaderboard'));
-      expect(jsonDecode(requests.single.body), <String, Object>{'p_limit': 10});
+      expect(requests.single.url.path, endsWith('/rpc/get_ranking'));
+      expect(jsonDecode(requests.single.body), <String, Object?>{
+        'p_city': null,
+        'p_period': 'week',
+        'p_limit': 10,
+      });
+    });
+
+    test('fragt mit Stadt und Zeitraum', () async {
+      await repository((r) => reply(r, <Object>[])).top(
+        filter: const LeaderboardFilter(
+          period: RankingPeriod.allTime,
+          city: CityId('33333333-3333-4333-8333-333333333333'),
+        ),
+        limit: 10,
+      );
+
+      expect(jsonDecode(requests.single.body), <String, Object?>{
+        'p_city': '33333333-3333-4333-8333-333333333333',
+        'p_period': 'all',
+        'p_limit': 10,
+      });
     });
 
     test('eine leere Liste ist leer und kein Fehler', () async {
       expect(
-        await repository((r) => reply(r, <Object>[])).top(limit: 10),
+        await repository(
+          (r) => reply(r, <Object>[]),
+        ).top(filter: LeaderboardFilter.initial, limit: 10),
         isEmpty,
       );
       expect(sink.events, isEmpty);
@@ -102,7 +173,7 @@ void main() {
             ],
           ),
         ]),
-      ).top(limit: 10);
+      ).top(filter: LeaderboardFilter.initial, limit: 10);
 
       expect(players.single.medals, <String>['Nachtwächter']);
     });
@@ -119,7 +190,9 @@ void main() {
     broken.forEach((String name, Object? value) {
       test('$name: die ganze Antwort ist unlesbar', () async {
         await expectLater(
-          repository((r) => reply(r, <Object?>[row(), value])).top(limit: 10),
+          repository(
+            (r) => reply(r, <Object?>[row(), value]),
+          ).top(filter: LeaderboardFilter.initial, limit: 10),
           throwsA(isA<LeaderboardUnavailable>()),
         );
         expect(
@@ -131,7 +204,9 @@ void main() {
 
     test('ein Objekt statt der Liste ist unlesbar, nicht leer', () async {
       await expectLater(
-        repository((r) => reply(r, <String, Object>{})).top(limit: 10),
+        repository(
+          (r) => reply(r, <String, Object>{}),
+        ).top(filter: LeaderboardFilter.initial, limit: 10),
         throwsA(isA<LeaderboardUnavailable>()),
       );
     });
@@ -140,7 +215,7 @@ void main() {
       await expectLater(
         repository(
           (r) => throw const SocketException('offline'),
-        ).top(limit: 10),
+        ).top(filter: LeaderboardFilter.initial, limit: 10),
         throwsA(isA<LeaderboardUnavailable>()),
       );
       await expectLater(
@@ -151,7 +226,7 @@ void main() {
             'details': null,
             'hint': null,
           }, status: 400),
-        ).top(limit: 0),
+        ).top(filter: LeaderboardFilter.initial, limit: 0),
         throwsA(
           isA<LeaderboardUnavailable>().having((e) => e.code, 'code', '22023'),
         ),
@@ -180,116 +255,68 @@ void main() {
   });
 
   group('own', () {
-    http.Response server(
-      http.Request r, {
-      required List<Object> profiles,
-      Object? card,
-    }) =>
-        r.url.path.endsWith('/profiles') ? reply(r, profiles) : reply(r, card);
+    const LeaderboardFilter berlinWeek = LeaderboardFilter(
+      city: CityId('33333333-3333-4333-8333-333333333333'),
+    );
 
-    test('liest die eigene Kennung und damit die eigene Karte', () async {
-      final RankedPlayer? own = await repository(
-        (r) => server(
-          r,
-          profiles: <Object>[
-            <String, Object?>{'public_handle': handle, 'username': 'ich'},
-          ],
-          card: row(username: 'ich', rank: 37),
-        ),
-      ).own(userId);
+    test('fragt get_my_ranking mit Stadt und Zeitraum', () async {
+      final repository = await signedIn(answer: row(username: 'ich', rank: 37));
+
+      final RankedPlayer? own = await repository.own(
+        userId,
+        filter: berlinWeek,
+      );
 
       expect(own?.rank, 37);
-      expect(requests.first.url.queryParameters['id'], 'eq.$userId');
-      expect(jsonDecode(requests.last.body), <String, Object>{
-        'p_public_handle': handle,
+      expect(requests.single.url.path, endsWith('/rpc/get_my_ranking'));
+      expect(jsonDecode(requests.single.body), <String, Object?>{
+        'p_city': '33333333-3333-4333-8333-333333333333',
+        'p_period': 'week',
       });
     });
 
-    test('ohne Benutzernamen gibt es keinen Platz und keine Frage', () async {
-      final RankedPlayer? own = await repository(
-        (r) => server(
-          r,
-          profiles: <Object>[
-            <String, Object?>{'public_handle': handle, 'username': null},
-          ],
-        ),
-      ).own(userId);
+    test('null heißt: kein Platz in dieser Wertung, kein Fehler', () async {
+      final repository = await signedIn(answer: null);
 
-      expect(own, isNull);
-      expect(requests, hasLength(1));
+      expect(await repository.own(userId, filter: berlinWeek), isNull);
+      expect(sink.events, isEmpty);
     });
 
-    test('ohne Profilzeile ebenso', () async {
-      expect(
-        await repository((r) => server(r, profiles: <Object>[])).own(userId),
-        isNull,
-      );
-      expect(requests, hasLength(1));
-    });
+    test('für ein anderes Konto fragt es nicht (E-100)', () async {
+      final repository = await signedIn(signedInAs: 'b-$userId');
 
-    test('wer ausgeblendet ist, hat keinen Platz', () async {
-      expect(
-        await repository(
-          (r) => server(
-            r,
-            profiles: <Object>[
-              <String, Object?>{'public_handle': handle, 'username': 'ich'},
-            ],
+      await expectLater(
+        repository.own(userId, filter: berlinWeek),
+        throwsA(
+          isA<LeaderboardUnavailable>().having(
+            (e) => e.code,
+            'code',
+            'account_changed',
           ),
-        ).own(userId),
-        isNull,
+        ),
+      );
+      expect(requests, isEmpty);
+    });
+
+    test('ohne Anmeldung ebenso', () async {
+      await expectLater(
+        repository((r) => reply(r, row())).own(userId, filter: berlinWeek),
+        throwsA(isA<LeaderboardUnavailable>()),
+      );
+      expect(requests, isEmpty);
+    });
+
+    test('eine unlesbare eigene Zeile ist ein Fehler', () async {
+      final repository = await signedIn(answer: row(rank: 0));
+
+      await expectLater(
+        repository.own(userId, filter: berlinWeek),
+        throwsA(isA<LeaderboardUnavailable>()),
       );
     });
   });
 
   group('Sichtbarkeit (P10b)', () {
-    /// Meldet [signedInAs] an und stellt dieses Profil davor.
-    Future<SupabaseLeaderboardRepository> signedIn({
-      String signedInAs = userId,
-      Map<String, Object?>? profile = const <String, Object?>{
-        'show_in_rankings': true,
-        'version': 4,
-      },
-      Object? answer = const <String, Object?>{
-        'api_version': 1,
-        'data': <String, Object?>{'visible': false},
-      },
-      int status = 200,
-    }) async {
-      final client = SupabaseClient(
-        'https://projekt.test',
-        'sb_publishable_test',
-        authOptions: AuthClientOptions(
-          autoRefreshToken: false,
-          pkceAsyncStorage: _InMemoryPkceStorage(),
-        ),
-        httpClient: MockClient((request) async {
-          if (request.url.path.endsWith('/token')) {
-            return reply(request, <String, Object?>{
-              'access_token': signedInAs,
-              'token_type': 'bearer',
-              'expires_in': 3600,
-              'refresh_token': 'r',
-              'user': <String, Object?>{
-                'id': signedInAs,
-                'aud': 'authenticated',
-                'created_at': '2026-01-01T00:00:00Z',
-                'app_metadata': <String, Object?>{},
-                'user_metadata': <String, Object?>{},
-              },
-            });
-          }
-          requests.add(request);
-          return request.url.path.endsWith('/profiles')
-              ? reply(request, <Object?>[?profile])
-              : reply(request, answer, status: status);
-        }),
-      );
-      addTearDown(client.dispose);
-      await client.auth.signInWithPassword(email: 'a@b.de', password: 'x');
-      return SupabaseLeaderboardRepository(client, diagnostics: sink);
-    }
-
     test('liest den Stand aus der eigenen Profilzeile', () async {
       final repository = await signedIn(
         profile: <String, Object?>{'show_in_rankings': false, 'version': 4},
@@ -443,24 +470,54 @@ void main() {
     expect(
       sql,
       contains(
-        'create function public.${SupabaseLeaderboardRepository.listFunction}'
-        '(p_limit integer) returns jsonb',
-      ),
-    );
-    expect(
-      sql,
-      contains(
         'create function public.${SupabaseLeaderboardRepository.cardFunction}'
         '(p_public_handle uuid) returns jsonb',
       ),
     );
-    expect(sql, contains('p_limit<1 or p_limit>100'));
     expect(
       'rank() over(order by v.score desc)'.allMatches(sql),
       hasLength(2),
       reason: 'gleiche Punkte, gleicher Platz',
     );
     expect(sql, contains('select id,public_handle,username,version'));
+  });
+
+  test('Namen, Felder und Grenze der Liste je Stadt und Woche (P24)', () {
+    final String sql = File(
+      'supabase/migrations/20261218110000_ranking_city_week.sql',
+    ).readAsStringSync();
+
+    expect(
+      sql,
+      contains(
+        'create function public.${SupabaseLeaderboardRepository.listFunction}'
+        '(p_city uuid,p_period text,p_limit integer) returns jsonb',
+      ),
+    );
+    expect(
+      sql,
+      contains(
+        'create function public.${SupabaseLeaderboardRepository.ownFunction}'
+        '(p_city uuid,p_period text) returns jsonb',
+      ),
+    );
+    expect(sql, contains("p_period not in ('week','all')"));
+    expect(sql, contains('p_limit<1 or p_limit>100'));
+    final String row = RegExp(
+      r'create function private\.ranking_row.*?\$\$;',
+      dotAll: true,
+    ).firstMatch(sql)!.group(0)!;
+    for (final String field in <String>[
+      'public_handle',
+      'username',
+      'score',
+      'rank',
+      'medals',
+      'title',
+    ]) {
+      expect(row, contains("'$field',"), reason: field);
+    }
+    expect(row, isNot(contains("'user_id'")));
   });
 }
 

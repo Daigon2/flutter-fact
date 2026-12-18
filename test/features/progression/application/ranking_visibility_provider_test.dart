@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:fact_app/features/progression/application/leaderboard_providers.dart';
 import 'package:fact_app/features/progression/application/progress_providers.dart';
 import 'package:fact_app/features/progression/application/ranking_visibility_provider.dart';
+import 'package:fact_app/features/progression/domain/entities/leaderboard_filter.dart';
 import 'package:fact_app/features/progression/domain/entities/ranked_player.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -138,7 +139,10 @@ void main() {
     final container = scope();
     await opened(container);
     final rank = container.listen(ownRankProvider, (_, _) {});
-    container.listen(leaderboardProvider('a'), (_, _) {});
+    container.listen(
+      leaderboardProvider((account: 'a', filter: LeaderboardFilter.initial)),
+      (_, _) {},
+    );
     await pumpEventQueue();
     expect(rank.read(), 12);
     final int listReads = repository.topReads;
