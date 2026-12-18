@@ -59,20 +59,25 @@ final authSessionProvider = NotifierProvider<AuthSessionNotifier, AuthSession>(
 /// [AuthRepository.currentSession], die Änderungen aus
 /// [AuthRepository.sessionChanges].
 ///
-/// ## Hierher gehört das Verwerfen kontobezogener Provider beim Abmelden
+/// ## Kontobezogene Daten hängen nicht hier, sondern am Kontoschlüssel
 ///
 /// `.claude/rules/supabase.md`: "Prevent account-scoped cache leakage after
-/// logout or account changes." Sobald ein Provider kontobezogene Daten hält
-/// (Sammlung, Fortschritt, Profil), muss er beim Wechsel von einer Kennung auf
-/// eine andere **und** beim Abmelden verworfen werden, sonst sieht der nächste
-/// Nutzer die Daten des vorigen. Die Stelle dafür ist [_apply]: dort ist die
-/// alte und die neue Kennung bekannt.
+/// logout or account changes." [_apply] verwirft deshalb nichts, mit Absicht.
+/// Die Features kennen `identity` nicht (Regel 10); jedes hat einen eigenen
+/// Kontoschlüssel (`collectedFactsAccountProvider`,
+/// `progressionAccountProvider`, `huntAccountProvider`,
+/// `dailyAccountProvider`), den `lib/app/bootstrap.dart` aus diesem Provider
+/// füllt. Ein kontobezogener Zustand trägt das Konto im Familienschlüssel,
+/// liest einen Speicher je Konto oder beobachtet den Schlüssel; nach einem
+/// Wechsel liest er also von selbst die Daten des neuen Kontos. Die Daten am
+/// Gerät räumt `accountDataWipeGuardProvider` in `lib/app/account/` ab.
 ///
-/// **Für Schritt 9 ist noch nichts kontobezogen**, deshalb steht hier kein
-/// `ref.invalidate`. Ein Aufruf, der nichts verwirft, wäre kein halber Schutz,
-/// sondern ein falsches Gefühl von Schutz. Wer den ersten kontobezogenen
-/// Provider baut, erweitert [_apply] und schreibt einen Test dafür, der zwei
-/// Kennungen durchspielt.
+/// Eine zentrale `ref.invalidate`-Liste hier müsste jeden dieser Provider
+/// kennen und würde den ersten vergessenen still durchlassen. Die Inventur
+/// aller kontobezogenen Zustände und ihr Test für Abmelden und direkten
+/// Wechsel stehen in `docs/rebuild/p59-kontowechsel.md`; wer einen neuen baut,
+/// ergänzt dort eine Zeile und in `test/app/account/account_switch_test.dart`
+/// einen Test.
 class AuthSessionNotifier extends Notifier<AuthSession> {
   /// Name des Diagnose-Ereignisses für einen Fehler auf dem Sitzungsstrom.
   static const String streamErrorEvent = 'identity.auth_session.stream_error';

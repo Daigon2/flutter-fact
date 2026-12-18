@@ -104,7 +104,9 @@ Pakete P06 bis P11.
   Schrift nach der Stadtfarbe, Ortszeile auf dunkler Unterlage; keine
   Ausnahme mehr in der Kontrastprüfung), Kommentar-Abbau (P25, fertig:
   Kommentare sagen das Warum, Geschichte steht in der Doku,
-  `p25-kommentare.md`).
+  `p25-kommentare.md`), Kontowechsel ohne Datenreste (P59, fertig: 22
+  kontobezogene Zustände inventarisiert und mit A auf Gast und A auf B
+  geprüft, drei Lecks behoben, E-159, `p59-kontowechsel.md`).
   Sie stehen nur in
   `docs/rebuild/queue.md`.
 - **Die Titel** sind die aus `REBUILD_STATUS.md`, wo nötig ins Deutsche

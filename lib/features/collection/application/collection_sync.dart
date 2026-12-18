@@ -75,6 +75,14 @@ final collectionSyncProvider = FutureProvider<void>((ref) async {
   final Set<int> dropped = <int>{};
   List<int> pending = const <int>[];
   for (int i = 0; i < candidates.length; i++) {
+    // `record_offline_collection` trägt keine Kennung, der Server bucht auf
+    // das Konto des Tokens. Ist die Sitzung inzwischen eine andere, landeten
+    // die Funde von [account] im nächsten Konto (E-159). Der Rest bleibt
+    // unter dem Schlüssel von [account] liegen und geht beim nächsten
+    // Anmelden dieses Kontos hoch.
+    if (!ref.mounted || ref.read(collectedFactsAccountProvider) != account) {
+      return;
+    }
     try {
       await repository.recordOffline(
         factId: candidates[i],

@@ -130,9 +130,15 @@ final class HuntResumed {
 ///
 /// Setzt nur [HuntRunNotifier]; die Oberfläche blendet sie aus und ruft dann
 /// [dismiss]. Einmal je Wiederherstellung, wie `huntRestoredRef` der Quelle.
+///
+/// Hängt am Konto: die Meldung nennt die Station der Jagd eines Kontos, und
+/// nach einem Wechsel gehört sie niemandem mehr (E-159).
 class HuntResumedNotifier extends Notifier<HuntResumed?> {
   @override
-  HuntResumed? build() => null;
+  HuntResumed? build() {
+    ref.watch(huntAccountProvider);
+    return null;
+  }
 
   void _announce(HuntRun run) => show(
     HuntResumed(
