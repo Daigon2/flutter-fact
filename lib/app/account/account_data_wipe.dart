@@ -29,10 +29,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 ///   liegt auf dem Server, der Abgleich holt sie beim nächsten Anmelden.
 /// * `fact_saved.<Konto>`: die Merkliste des Kontos (P09c). Am Gerät liegt davon
 ///   nur, was der Server bestätigt hat.
-/// * `fact_active_challenge`: die laufende Jagd, PWA `active_challenge`.
+/// * `fact_active_challenge.<Konto>`: die laufende Jagd des Kontos, PWA
+///   `active_challenge`. Seit P21b je Konto getrennt.
 ///
 /// **Nicht** hier, mit Absicht: die Gast-Listen `fact_collected` und
-/// `fact_saved` (gehören dem Gast), Sprache, Audio, Kartenausrichtung, Standort-Erklärkarte,
+/// `fact_saved` und die Jagd des Gastes `fact_active_challenge` (gehören dem
+/// Gast), Sprache, Audio, Kartenausrichtung, Standort-Erklärkarte,
 /// Tutorial- und Neulingsmerkung und Schriftgröße (alle Gerät, wie
 /// `storage.jsx:97-98` und `:143`). Ebenso `fact_seen_city_intros` (P43): die
 /// Quelle nennt „gesehene Intros“ unter dem, was bleibt, und die Einladung
@@ -46,7 +48,7 @@ List<String> accountScopedKeys(String userId) => <String>[
     userId,
     baseKey: KeyValueCollectedFactsStore.savedStorageKey,
   ),
-  KeyValueActiveHuntStore.storageKey,
+  KeyValueActiveHuntStore.storageKeyFor(userId),
 ];
 
 /// Entfernt alle [accountScopedKeys] von [userId] aus [store].
@@ -124,7 +126,7 @@ Future<void> _wipe(Ref ref, String userId) async {
     // P14: das Löschen dieses Kontos ist unterwegs oder durch.
     return purgeAccountData(ref, userId);
   }
-  await ref.read(huntRunProvider.notifier).end();
+  await ref.read(huntRunProvider.notifier).forgetAccount(userId);
   await ref.read(accountDataWipeProvider)(
     userId,
     confirmed: ref.read(confirmedCollectionProvider)[userId] ?? const <int>{},
@@ -136,7 +138,7 @@ Future<void> _wipe(Ref ref, String userId) async {
 /// unbestätigte Funde, und danach die Merkung (P14). Zweimal aufrufen schadet
 /// nicht. Die Daten des Gastes und anderer Konten bleiben.
 Future<void> purgeAccountData(Ref ref, String userId) async {
-  await ref.read(huntRunProvider.notifier).end();
+  await ref.read(huntRunProvider.notifier).forgetAccount(userId);
   await ref.read(accountDataWipeProvider)(
     userId,
     confirmed: const <int>{},

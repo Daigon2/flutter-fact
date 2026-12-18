@@ -17,6 +17,7 @@ import 'package:fact_app/services/preferences/shared_preferences_key_value_store
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../../../support/active_hunt_fixtures.dart';
 
 /// Der Lesezugang zur laufenden Jagd, wie `discovery` ihn bekommt.
 void main() {
@@ -28,7 +29,8 @@ void main() {
     stationTitle: 'Station $stationOrdinal',
     stationLatitude: 48.1467,
     stationLongitude: 11.5661,
-    unlockedHintIndices: const <int>[],
+    stations: pendingHuntStations(7),
+    startedAt: activeHuntStartedAt,
     difficulty: null,
     duration: HuntDuration.sixty,
   )!;
@@ -92,7 +94,8 @@ void main() {
     container.read(activeHuntProvider);
     container.read(activeHuntProvider);
 
-    expect(store.reads, 1);
+    // Seit P21b liest auch `HuntRunNotifier.build` einmal, zum Wiederherstellen.
+    expect(store.reads, 2);
   });
 
   test(
@@ -443,7 +446,7 @@ HuntPlan _plan(int stopCount) {
   return HuntPlan(
     stops: <HuntStop>[
       for (int i = 1; i <= stopCount; i++)
-        HuntStop(fact: _fact(i), puzzle: _puzzle()),
+        HuntStop(fact: _fact(i), puzzle: _puzzle(i)),
     ],
     difficulty: PuzzleDifficulty.leicht,
     duration: HuntDuration.thirty,
@@ -456,10 +459,11 @@ Fact _fact(int id) => Fact(
   id: FactId(id),
   content: FactText(title: 'Fakt $id'),
   coordinates: FactCoordinates(latitude: 48.0 + id, longitude: 11.0 + id),
-  puzzles: <FactPuzzle>[_puzzle()],
+  puzzles: <FactPuzzle>[_puzzle(id)],
 );
 
-FactPuzzle _puzzle() => const FactPuzzle(
+FactPuzzle _puzzle(int factId) => FactPuzzle(
+  id: 'p-$factId',
   question: 'Wie viele Löwen bewachen das Tor?',
   type: 'inschrift',
   difficulty: PuzzleDifficulty.leicht,

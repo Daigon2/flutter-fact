@@ -393,7 +393,7 @@ HuntPlan _plan({
             i,
             hints: <String>['Hinweis $i.1', 'Hinweis $i.2', 'Hinweis $i.3'],
           ),
-          puzzle: _puzzle(),
+          puzzle: _puzzle(i),
         ),
     ],
     difficulty: difficulty,
@@ -406,11 +406,12 @@ Fact _fact(int id, {required List<String> hints}) => Fact(
   content: FactText(title: 'Fakt $id'),
   translations: <String, FactText>{'en': FactText(title: 'Fact $id')},
   coordinates: FactCoordinates(latitude: 48.0 + id, longitude: 11.0 + id),
-  puzzles: <FactPuzzle>[_puzzle()],
+  puzzles: <FactPuzzle>[_puzzle(id)],
   stationHints: hints,
 );
 
-FactPuzzle _puzzle() => const FactPuzzle(
+FactPuzzle _puzzle(int factId) => FactPuzzle(
+  id: 'p-$factId',
   question: 'Wie viele Löwen bewachen das Tor?',
   type: 'inschrift',
   difficulty: PuzzleDifficulty.leicht,

@@ -53,6 +53,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../../support/active_hunt_fixtures.dart';
 import '../../../support/fake_location.dart';
 
 /// Das Sammel-Erlebnis: der Ablauf von einem Tipp bis zum Fakt-Blatt.
@@ -1781,7 +1782,8 @@ void main() {
           stationTitle: 'Station 1',
           stationLatitude: 48.1467,
           stationLongitude: 11.5661,
-          unlockedHintIndices: const <int>[],
+          stations: pendingHuntStations(7),
+          startedAt: activeHuntStartedAt,
           difficulty: null,
           duration: HuntDuration.sixty,
         ),
@@ -1999,7 +2001,8 @@ void main() {
           stationTitle: 'Station 1',
           stationLatitude: 48.1467,
           stationLongitude: 11.5661,
-          unlockedHintIndices: const <int>[],
+          stations: pendingHuntStations(7),
+          startedAt: activeHuntStartedAt,
           difficulty: null,
           duration: HuntDuration.sixty,
         ),
@@ -2855,7 +2858,8 @@ void main() {
           stationTitle: 'Station 1',
           stationLatitude: 48.1467,
           stationLongitude: 11.5661,
-          unlockedHintIndices: const <int>[],
+          stations: pendingHuntStations(7),
+          startedAt: activeHuntStartedAt,
           difficulty: null,
           duration: HuntDuration.sixty,
         ),
@@ -2883,7 +2887,8 @@ void main() {
           stationTitle: 'Station 1',
           stationLatitude: 48.1467,
           stationLongitude: 11.5661,
-          unlockedHintIndices: const <int>[],
+          stations: pendingHuntStations(7),
+          startedAt: activeHuntStartedAt,
           difficulty: null,
           duration: HuntDuration.sixty,
         ),

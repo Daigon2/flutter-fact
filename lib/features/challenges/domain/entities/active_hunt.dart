@@ -51,12 +51,12 @@
 ///   wird. Der Verbraucher rechnet sie aus Lage und Nutzerposition mit
 ///   `MapPosition.distanceInMetersTo`, genau wie `hunt_start_options.dart` das
 ///   für den Startpunkt-Picker tut.
-/// * **Die Stationsliste, das gewählte Rätsel je Station, Punkte, Startzeit und
-///   der Zustand je Stopp.** Alles Felder, die heute niemand fortschreibt.
-///   `hunt_plan.dart` hat dieselbe Grenze für die Erzeugung gezogen: „Ein Feld,
-///   das immer `pending` trägt, weil es niemand fortschreibt, sieht aus wie
-///   Zustand und ist keiner." Sie kommen mit der Phasenmaschine (Schritt 36),
-///   und der Preis dafür ist eine Erhöhung von [ActiveHunt.payloadVersion].
+/// * **Der Plan selbst.** Seit Fassung 3 (P21b) trägt die Nutzlast je Station
+///   nur **Kennungen** und Spielstand ([ActiveHunt.stations]), dazu Beginn und
+///   Ende. Fakt und Rätsel holt `HuntRunNotifier` beim Start aus dem aktuellen
+///   Bestand. Ein gespeicherter Fakt wäre eine zweite, veraltende Kopie des
+///   Bestands, und ADR-007 verlangt ohnehin, gegen den aktuellen Bestand zu
+///   prüfen statt der Nutzlast zu glauben.
 ///
 /// ## Es gibt genau einen Weg zu einem Wert
 ///
@@ -120,7 +120,9 @@ final class ActiveHunt {
     required this.stationTitle,
     required this.stationLatitude,
     required this.stationLongitude,
-    required this.unlockedHintIndices,
+    required this.stations,
+    required this.startedAt,
+    required this.finishedAt,
     required this.difficulty,
     required this.duration,
   });
@@ -144,7 +146,13 @@ final class ActiveHunt {
   /// hintereinander würden ihn zweimal verwerfen, für zwei Änderungen, die
   /// dieselbe Sitzung ohnehin gemeinsam hätte kosten müssen. Deshalb steht hier
   /// eine Erhöhung für beide Inhalte.
-  static const int payloadVersion = 2;
+  ///
+  /// **Von 2 auf 3 mit P21b (18.12.2026).** Neu sind [stations], [startedAt]
+  /// und [finishedAt]; die Hinweise stehen seitdem je Station und nicht mehr
+  /// nur für die aktuelle. Erst damit lässt sich eine Jagd nach einem Neustart
+  /// fortsetzen (E-65, „als hätte man nie aufgehört"). Eine Nutzlast der
+  /// Fassung 2 kann das nicht, sie wird verworfen.
+  static const int payloadVersion = 3;
 
   /// Größter gültiger Breitengrad, wie `FactCoordinates.maxLatitude`.
   static const double _maxLatitude = 90;
@@ -179,8 +187,32 @@ final class ActiveHunt {
   /// Längengrad der aktuellen Station.
   final double stationLongitude;
 
+  /// Die Stationen in der Reihenfolge der Jagd, je Station Fakt, Rätsel,
+  /// Ausgang, Coins und freigeschaltete Hinweise. Seit [payloadVersion] 3.
+  ///
+  /// Ihre Länge ist [stationCount]; [tryFrom] verwirft jede Abweichung, und
+  /// eine Fakt-Kennung kommt höchstens einmal vor, wie beim Generator.
+  final List<ActiveHuntStation> stations;
+
+  /// Beginn der Jagd, in UTC.
+  ///
+  /// UTC, weil `DateTime.==` auch die Zeitzone vergleicht: eine lokal
+  /// erzeugte Zeit wäre nach dem Hin und Zurück über die Platte nicht mehr
+  /// gleich, obwohl sie denselben Augenblick meint.
+  final DateTime startedAt;
+
+  /// Ende der Jagd in UTC, oder `null`, solange eine Station offen ist.
+  ///
+  /// Steht genau dann, wenn keine Station mehr [HuntStationOutcome.pending]
+  /// ist. Das ist der Fall „zwischen letzter Station und Ergebnis": nach einem
+  /// Neustart zeigt die App das Ergebnis mit der echten Dauer.
+  final DateTime? finishedAt;
+
   /// Indizes der an der aktuellen Station **freigeschalteten** Hinweise,
   /// kanonisch: aufsteigend sortiert, ohne Duplikate, `List.unmodifiable`.
+  ///
+  /// Seit [payloadVersion] 3 abgeleitet aus [stations]; gespeichert wird je
+  /// Station, damit eine Station, zu der man zurückkehrt, ihre Hinweise behält.
   ///
   /// Ersetzt seit [payloadVersion] 2 die Anzahl `purchasedHintCount`.
   /// Begründung in ADR-007, Nachtrag „superseded by the owner's answer": die
@@ -223,7 +255,8 @@ final class ActiveHunt {
   /// Geschäftsregel und träfe dieselbe Falle wie eine Obergrenze für den
   /// Indexwert. **Sobald eine zweite Quelle diese Nutzlast schreibt, ist die
   /// Annahme weg und die Grenze fällig.**
-  final List<int> unlockedHintIndices;
+  List<int> get unlockedHintIndices =>
+      stations[stationOrdinal - 1].unlockedHintIndices;
 
   /// Schwierigkeitsstufe der Jagd, oder `null`, wenn keine bekannt ist.
   ///
@@ -247,9 +280,9 @@ final class ActiveHunt {
   /// Hier stehen die Regeln, die für **jede** Herkunft gelten: für die
   /// Projektion aus einem `HuntPlan` genauso wie für eine wiederhergestellte
   /// Nutzlast. Es wird nichts geworfen und nichts zurechtgebogen; der Aufrufer
-  /// entscheidet, ob ein `null` eine Meldung wert ist. Die einzige Ausnahme ist
-  /// [unlockedHintIndices]: dort **normalisiert** diese Methode statt bloß zu
-  /// prüfen, aus dem Grund, der am Feld steht.
+  /// entscheidet, ob ein `null` eine Meldung wert ist. Die Hinweise je Station
+  /// normalisiert `ActiveHuntStation.tryFrom`, aus dem Grund, der an
+  /// [unlockedHintIndices] steht.
   ///
   /// **Der einzige Weg zu einem [ActiveHunt]**, siehe den privaten
   /// Konstruktor. Daran hängen zwei Eigenschaften, die ohne diese Enge nicht
@@ -270,7 +303,9 @@ final class ActiveHunt {
     required String stationTitle,
     required double stationLatitude,
     required double stationLongitude,
-    required List<int> unlockedHintIndices,
+    required List<ActiveHuntStation> stations,
+    required DateTime startedAt,
+    DateTime? finishedAt,
     required PuzzleDifficulty? difficulty,
     required HuntDuration duration,
   }) {
@@ -285,13 +320,27 @@ final class ActiveHunt {
     if (stationOrdinal < 1 || stationOrdinal > stationCount) {
       return null;
     }
-    // Ein negativer Index kann in der Quelle nicht entstehen, siehe die
-    // Begründung am Feld. Diese Wache läuft **vor** der Normalisierung, sonst
-    // würde ein negativer Index unbemerkt einsortiert statt verworfen.
-    for (final int index in unlockedHintIndices) {
-      if (index < 0) {
-        return null;
-      }
+    if (stations.length != stationCount) {
+      return null;
+    }
+    final Set<int> factIds = <int>{
+      for (final ActiveHuntStation station in stations) station.factId,
+    };
+    if (factIds.length != stations.length) {
+      return null;
+    }
+    // Ende genau dann, wenn nichts mehr offen ist. Eine Jagd mit Ende und
+    // offener Station oder ohne Ende und ohne offene Station gibt es in
+    // `HuntRun` nicht; eine solche Nutzlast ist kaputt.
+    final bool anyPending = stations.any(
+      (ActiveHuntStation station) =>
+          station.outcome == HuntStationOutcome.pending,
+    );
+    if (anyPending != (finishedAt == null)) {
+      return null;
+    }
+    if (finishedAt != null && finishedAt.isBefore(startedAt)) {
+      return null;
     }
     // `NaN` braucht eine eigene Regel, weil **jeder** Vergleich mit `NaN`
     // falsch ist: `double.nan.abs() > 90` ist `false`, die Bereichsregel
@@ -311,9 +360,9 @@ final class ActiveHunt {
       stationTitle: stationTitle,
       stationLatitude: stationLatitude,
       stationLongitude: stationLongitude,
-      unlockedHintIndices: List<int>.unmodifiable(
-        <int>{...unlockedHintIndices}.toList()..sort(),
-      ),
+      stations: List<ActiveHuntStation>.unmodifiable(stations),
+      startedAt: startedAt.toUtc(),
+      finishedAt: finishedAt?.toUtc(),
       difficulty: difficulty,
       duration: duration,
     );
@@ -341,8 +390,8 @@ final class ActiveHunt {
   /// Station noch existiert. ADR-007 nennt das ausdrücklich („A restored hunt
   /// can reference a station whose fact no longer exists"), und es braucht den
   /// aktuellen Faktenbestand, den eine Domäne nicht sieht. Diese zweite Stufe
-  /// gehört zur Wiederherstellung in Schritt 36. Wer sie vergisst, bekommt
-  /// keine Ausnahme, sondern eine Jagd zu einem Ort, den es nicht mehr gibt.
+  /// ist `HuntRun.resume` (P21b): fehlt ein Fakt oder ein Rätsel, verwirft sie
+  /// die Jagd.
   static ActiveHunt? tryFromPayload(Object? payload) {
     if (payload is! Map<Object?, Object?>) {
       return null;
@@ -355,7 +404,9 @@ final class ActiveHunt {
     final Object? stationTitle = payload['stationTitle'];
     final Object? latitude = payload['lat'];
     final Object? longitude = payload['lng'];
-    final Object? hintIndices = payload['hintIndices'];
+    final Object? rawStations = payload['stations'];
+    final Object? startedAtUs = payload['startedAtUs'];
+    final Object? finishedAtUs = payload['finishedAtUs'];
     final Object? durationMinutes = payload['durationMinutes'];
     // Ganzzahlen müssen Ganzzahlen sein, die Lage darf `num` sein: JSON
     // schreibt eine Koordinate ohne Nachkommastelle als `11` und nicht als
@@ -366,19 +417,27 @@ final class ActiveHunt {
         stationTitle is! String ||
         latitude is! num ||
         longitude is! num ||
-        hintIndices is! List ||
+        rawStations is! List ||
+        startedAtUs is! int ||
         durationMinutes is! int) {
       return null;
     }
-    // Jedes Element muss ein `int` sein, sonst wird die ganze Nutzlast
-    // verworfen. Eine leere Liste ist gültig: keine freigeschalteten
-    // Hinweise ist ein normaler Zustand, keine kaputte Nutzlast.
-    final List<int> parsedHintIndices = <int>[];
-    for (final Object? element in hintIndices) {
-      if (element is! int) {
+    // Jede Station muss lesbar sein, sonst wird die ganze Nutzlast verworfen.
+    // Eine halbe Route weiterzuspielen hieße, die fehlenden Stationen zu
+    // erfinden.
+    final List<ActiveHuntStation> parsedStations = <ActiveHuntStation>[];
+    for (final Object? element in rawStations) {
+      final ActiveHuntStation? station = ActiveHuntStation.tryFromPayload(
+        element,
+      );
+      if (station == null) {
         return null;
       }
-      parsedHintIndices.add(element);
+      parsedStations.add(station);
+    }
+    final int? finishedMicros = finishedAtUs is int ? finishedAtUs : null;
+    if (finishedAtUs != null && finishedMicros == null) {
+      return null;
     }
     // Fehlt der Schlüssel oder ist er `null`, ist die Stufe unbekannt und die
     // Nutzlast bleibt gültig, denn ein Rätsel ohne Stufe ist ein normaler
@@ -414,7 +473,11 @@ final class ActiveHunt {
       stationTitle: stationTitle,
       stationLatitude: latitude.toDouble(),
       stationLongitude: longitude.toDouble(),
-      unlockedHintIndices: parsedHintIndices,
+      stations: parsedStations,
+      startedAt: DateTime.fromMicrosecondsSinceEpoch(startedAtUs, isUtc: true),
+      finishedAt: finishedMicros == null
+          ? null
+          : DateTime.fromMicrosecondsSinceEpoch(finishedMicros, isUtc: true),
       difficulty: difficulty,
       duration: duration,
     );
@@ -456,7 +519,11 @@ final class ActiveHunt {
     'stationTitle': stationTitle,
     'lat': stationLatitude,
     'lng': stationLongitude,
-    'hintIndices': unlockedHintIndices,
+    'stations': <Map<String, Object?>>[
+      for (final ActiveHuntStation station in stations) station.toPayload(),
+    ],
+    'startedAtUs': startedAt.microsecondsSinceEpoch,
+    'finishedAtUs': finishedAt?.microsecondsSinceEpoch,
     'difficulty': difficulty?.code,
     'durationMinutes': duration.minutes,
   };
@@ -469,7 +536,9 @@ final class ActiveHunt {
       other.stationTitle == stationTitle &&
       other.stationLatitude == stationLatitude &&
       other.stationLongitude == stationLongitude &&
-      _sameHintIndices(other.unlockedHintIndices, unlockedHintIndices) &&
+      _sameStations(other.stations, stations) &&
+      other.startedAt == startedAt &&
+      other.finishedAt == finishedAt &&
       other.difficulty == difficulty &&
       other.duration == duration;
 
@@ -480,18 +549,17 @@ final class ActiveHunt {
     stationTitle,
     stationLatitude,
     stationLongitude,
-    Object.hashAll(unlockedHintIndices),
+    Object.hashAll(stations),
+    startedAt,
+    finishedAt,
     difficulty,
     duration,
   );
 
-  /// Elementweiser Vergleich zweier Indexlisten für `==`.
-  ///
-  /// Steht hier und nicht in `core`, weil ein neues Paket für diese eine
-  /// Vergleichszeile nicht gerechtfertigt ist: `List` hat aus `dart:core`
-  /// keine Werthgleichheit, und [tryFrom] normalisiert jede Liste ohnehin
-  /// schon vor dem Speichern, sodass ein einfacher Elementvergleich genügt.
-  static bool _sameHintIndices(List<int> a, List<int> b) {
+  static bool _sameStations(
+    List<ActiveHuntStation> a,
+    List<ActiveHuntStation> b,
+  ) {
     if (a.length != b.length) {
       return false;
     }
@@ -510,4 +578,187 @@ final class ActiveHunt {
   /// Standortangabe, nur in Worten.
   @override
   String toString() => 'ActiveHunt(Station $stationOrdinal/$stationCount)';
+}
+
+/// Wie eine Station ausgegangen ist, gespeichert als [code].
+///
+/// Die Werte entsprechen `HuntStopStatus` in `challenges/application`. Die
+/// Domäne braucht einen eigenen Typ, weil Gate 6 ihr den Import aus
+/// `application` verbietet; die Abbildung steht an genau einer Stelle,
+/// `HuntRun.toActiveHunt` und `HuntRun.resume`.
+enum HuntStationOutcome {
+  /// Noch nicht erreicht oder noch nicht entschieden.
+  pending('pending'),
+
+  /// Rätsel gelöst.
+  solved('solved'),
+
+  /// Rätsel nicht gelöst.
+  missed('missed'),
+
+  /// Übersprungen.
+  skipped('skipped');
+
+  const HuntStationOutcome(this.code);
+
+  /// Schlüssel in der Nutzlast. Eine Umbenennung des Werts ändert ihn nicht.
+  final String code;
+
+  /// Der Wert zu [code], oder `null` für einen unbekannten.
+  static HuntStationOutcome? fromCode(Object? code) {
+    for (final HuntStationOutcome outcome in values) {
+      if (outcome.code == code) {
+        return outcome;
+      }
+    }
+    return null;
+  }
+}
+
+/// Eine Station der gespeicherten Jagd: welcher Fakt, welches Rätsel, wie sie
+/// ausging, wie viele Coins sie brachte und welche Weg-Hinweise offen sind.
+///
+/// Nur Kennungen, keine Inhalte. Den Fakt und das Rätsel dazu sucht
+/// `HuntRun.resume` im aktuellen Bestand; fehlt einer, wird die ganze Jagd
+/// verworfen (ADR-007: prüfen, nicht reparieren).
+///
+/// Privater Konstruktor aus demselben Grund wie bei [ActiveHunt]: der Wert
+/// wird auf die Platte geschrieben.
+final class ActiveHuntStation {
+  const ActiveHuntStation._({
+    required this.factId,
+    required this.puzzleId,
+    required this.outcome,
+    required this.coins,
+    required this.unlockedHintIndices,
+  });
+
+  /// Kennung des Fakts, `facts.id`.
+  final int factId;
+
+  /// Kennung des Rätsels über alle Fassungen, `FactPuzzle.id`.
+  final String puzzleId;
+
+  /// Ausgang der Station.
+  final HuntStationOutcome outcome;
+
+  /// Coins, die diese Station der Jagd gebracht hat.
+  final int coins;
+
+  /// Freigeschaltete Weg-Hinweise dieser Station, sortiert, ohne Duplikate,
+  /// unveränderlich. Normalisiert und nicht repariert, Begründung an
+  /// [ActiveHunt.unlockedHintIndices].
+  final List<int> unlockedHintIndices;
+
+  /// Prüft die Werte; `null`, wenn sie keine Station beschreiben.
+  ///
+  /// Abgewiesen werden eine negative Fakt-Kennung, eine leere
+  /// Rätsel-Kennung, negative Coins und ein negativer Hinweisindex. Die
+  /// Hinweisregel läuft **vor** der Normalisierung, sonst würde ein negativer
+  /// Index unbemerkt einsortiert statt verworfen.
+  static ActiveHuntStation? tryFrom({
+    required int factId,
+    required String puzzleId,
+    required HuntStationOutcome outcome,
+    required int coins,
+    List<int> unlockedHintIndices = const <int>[],
+  }) {
+    if (factId < 0 || puzzleId.isEmpty || coins < 0) {
+      return null;
+    }
+    for (final int index in unlockedHintIndices) {
+      if (index < 0) {
+        return null;
+      }
+    }
+    return ActiveHuntStation._(
+      factId: factId,
+      puzzleId: puzzleId,
+      outcome: outcome,
+      coins: coins,
+      unlockedHintIndices: List<int>.unmodifiable(
+        <int>{...unlockedHintIndices}.toList()..sort(),
+      ),
+    );
+  }
+
+  /// Liest eine Station aus der Nutzlast, `null` bei jeder Abweichung.
+  static ActiveHuntStation? tryFromPayload(Object? payload) {
+    if (payload is! Map<Object?, Object?>) {
+      return null;
+    }
+    final Object? factId = payload['factId'];
+    final Object? puzzleId = payload['puzzleId'];
+    final HuntStationOutcome? outcome = HuntStationOutcome.fromCode(
+      payload['outcome'],
+    );
+    final Object? coins = payload['coins'];
+    final Object? hintIndices = payload['hintIndices'];
+    if (factId is! int ||
+        puzzleId is! String ||
+        outcome == null ||
+        coins is! int ||
+        hintIndices is! List) {
+      return null;
+    }
+    final List<int> parsedHintIndices = <int>[];
+    for (final Object? element in hintIndices) {
+      if (element is! int) {
+        return null;
+      }
+      parsedHintIndices.add(element);
+    }
+    return tryFrom(
+      factId: factId,
+      puzzleId: puzzleId,
+      outcome: outcome,
+      coins: coins,
+      unlockedHintIndices: parsedHintIndices,
+    );
+  }
+
+  /// Die Nutzlast dieser Station.
+  Map<String, Object?> toPayload() => <String, Object?>{
+    'factId': factId,
+    'puzzleId': puzzleId,
+    'outcome': outcome.code,
+    'coins': coins,
+    'hintIndices': unlockedHintIndices,
+  };
+
+  @override
+  bool operator ==(Object other) =>
+      other is ActiveHuntStation &&
+      other.factId == factId &&
+      other.puzzleId == puzzleId &&
+      other.outcome == outcome &&
+      other.coins == coins &&
+      _sameIndices(other.unlockedHintIndices, unlockedHintIndices);
+
+  @override
+  int get hashCode => Object.hash(
+    factId,
+    puzzleId,
+    outcome,
+    coins,
+    Object.hashAll(unlockedHintIndices),
+  );
+
+  /// Elementweiser Vergleich zweier Indexlisten für `==`. `List` hat aus
+  /// `dart:core` keine Wertgleichheit, und [tryFrom] normalisiert jede Liste
+  /// schon, sodass ein einfacher Elementvergleich genügt.
+  static bool _sameIndices(List<int> a, List<int> b) {
+    if (a.length != b.length) {
+      return false;
+    }
+    for (int i = 0; i < a.length; i++) {
+      if (a[i] != b[i]) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  @override
+  String toString() => 'ActiveHuntStation(${outcome.code})';
 }

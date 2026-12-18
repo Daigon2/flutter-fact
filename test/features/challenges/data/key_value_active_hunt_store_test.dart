@@ -8,6 +8,7 @@ import 'package:fact_app/features/challenges/domain/value_objects/hunt_duration.
 import 'package:fact_app/kernel/puzzle_difficulty.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../../support/active_hunt_fixtures.dart';
 import '../../../support/recording_diagnostic_sink.dart';
 
 /// Der persistente Speicher der laufenden Jagd.
@@ -26,7 +27,8 @@ void main() {
     stationTitle: 'Station $stationOrdinal',
     stationLatitude: 48.1467,
     stationLongitude: 11.5661,
-    unlockedHintIndices: const <int>[],
+    stations: pendingHuntStations(7),
+    startedAt: activeHuntStartedAt,
     // Gesetzt und nicht `null`, damit der Rundlauf durch `jsonEncode` und
     // `jsonDecode` eine **echte** Stufe trägt. Mit `null` wäre der Schlüssel im
     // JSON zwar da, aber leer, und der Weg über `PuzzleDifficulty.fromCode`
@@ -189,5 +191,57 @@ void main() {
     });
 
     expect(KeyValueActiveHuntStore(preferences).readActiveHunt(), isNull);
+  });
+
+  test('P21b: eine verworfene Nutzlast wird auch gelöscht', () async {
+    final KeyValueStore preferences = InMemoryKeyValueStore(<String, Object>{
+      KeyValueActiveHuntStore.storageKey: jsonEncode(<String, Object?>{
+        ...huntAt(3).toPayload(),
+        'v': 2,
+      }),
+    });
+
+    expect(KeyValueActiveHuntStore(preferences).readActiveHunt(), isNull);
+    await pumpEventQueue();
+
+    expect(preferences.readString(KeyValueActiveHuntStore.storageKey), isNull);
+  });
+
+  test('P21b: eine lesbare Nutzlast bleibt beim Lesen liegen', () async {
+    final KeyValueStore preferences = InMemoryKeyValueStore();
+    await KeyValueActiveHuntStore(preferences).writeActiveHunt(huntAt(3));
+
+    KeyValueActiveHuntStore(preferences).readActiveHunt();
+    await pumpEventQueue();
+
+    expect(
+      preferences.readString(KeyValueActiveHuntStore.storageKey),
+      isNotNull,
+    );
+  });
+
+  test('P21b: jedes Konto hat seinen eigenen Schlüssel', () async {
+    final KeyValueStore preferences = InMemoryKeyValueStore();
+    await KeyValueActiveHuntStore(
+      preferences,
+      account: 'a',
+    ).writeActiveHunt(huntAt(2));
+
+    expect(KeyValueActiveHuntStore(preferences).readActiveHunt(), isNull);
+    expect(
+      KeyValueActiveHuntStore(preferences, account: 'b').readActiveHunt(),
+      isNull,
+    );
+    expect(
+      KeyValueActiveHuntStore(preferences, account: 'a').readActiveHunt(),
+      huntAt(2),
+    );
+    expect(
+      preferences.readString('fact_active_challenge.a'),
+      isNotNull,
+      reason: 'Schlüssel wie bei der Sammlung: Basis, Punkt, Konto',
+    );
+    await KeyValueActiveHuntStore(preferences, account: 'a').clearActiveHunt();
+    expect(preferences.readString('fact_active_challenge.a'), isNull);
   });
 }

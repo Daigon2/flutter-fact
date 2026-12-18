@@ -4,6 +4,7 @@ import 'package:fact_app/features/challenges/domain/active_hunt_store.dart';
 import 'package:fact_app/features/challenges/domain/entities/active_hunt.dart';
 import 'package:fact_app/features/challenges/domain/value_objects/hunt_duration.dart';
 import 'package:flutter_test/flutter_test.dart';
+import '../../../support/active_hunt_fixtures.dart';
 
 /// Der flüchtige Speicher der laufenden Jagd, Vorgabe und Testdoppel in einem.
 void main() {
@@ -18,7 +19,8 @@ void main() {
     stationTitle: 'Station $stationOrdinal',
     stationLatitude: 48.1467,
     stationLongitude: 11.5661,
-    unlockedHintIndices: const <int>[],
+    stations: pendingHuntStations(7),
+    startedAt: activeHuntStartedAt,
     difficulty: null,
     duration: HuntDuration.sixty,
   )!;

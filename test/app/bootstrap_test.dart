@@ -71,6 +71,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 
+import '../support/active_hunt_fixtures.dart';
 import '../support/fake_notifiers.dart';
 
 /// Die Overrides des Betriebs mit einem flüchtigen Gerätespeicher.
@@ -695,16 +696,20 @@ void main() {
         stationTitle: 'Station 3',
         stationLatitude: 48.1467,
         stationLongitude: 11.5661,
-        unlockedHintIndices: const <int>[],
+        stations: pendingHuntStations(7),
+        startedAt: activeHuntStartedAt,
         difficulty: null,
         duration: HuntDuration.sixty,
       )!;
       final container = ProviderContainer(
-        overrides: _overrides(
-          preferences: InMemoryKeyValueStore(<String, Object>{
-            KeyValueActiveHuntStore.storageKey: jsonEncode(hunt.toPayload()),
-          }),
-        ),
+        overrides: [
+          ..._overrides(
+            preferences: InMemoryKeyValueStore(<String, Object>{
+              KeyValueActiveHuntStore.storageKey: jsonEncode(hunt.toPayload()),
+            }),
+          ),
+          authSessionProvider.overrideWith(SignedOutSession.new),
+        ],
       );
       addTearDown(container.dispose);
 
@@ -892,11 +897,14 @@ void main() {
       // eine zweite, selbst gebaute Senke, und eine verworfene Nutzlast wäre
       // auf dem Gerät nicht zu sehen. Nachgewiesen über die erzeugte Zeile.
       final container = ProviderContainer(
-        overrides: _overrides(
-          preferences: InMemoryKeyValueStore(<String, Object>{
-            KeyValueActiveHuntStore.storageKey: 'kein json',
-          }),
-        ),
+        overrides: [
+          ..._overrides(
+            preferences: InMemoryKeyValueStore(<String, Object>{
+              KeyValueActiveHuntStore.storageKey: 'kein json',
+            }),
+          ),
+          authSessionProvider.overrideWith(SignedOutSession.new),
+        ],
       );
       addTearDown(container.dispose);
       final lines = <String?>[];

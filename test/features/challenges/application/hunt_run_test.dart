@@ -83,6 +83,17 @@ void main() {
     expect(runOf(3).addFactCoins(99, 10).coinsEarned, 0);
   });
 
+  test('ein Weg-Hinweis wird je Station einmal aufgedeckt (D17)', () {
+    final HuntRun once = runOf(3).unlockHint(1, 2).unlockHint(1, 0);
+    final HuntRun twice = once.unlockHint(1, 2);
+
+    expect(identical(twice, once), isTrue);
+    expect(once.stops[1].unlockedHintIndices, <int>[0, 2]);
+    expect(once.stops[0].unlockedHintIndices, isEmpty);
+    expect(() => once.unlockHint(1, -1), throwsArgumentError);
+    expect(() => once.unlockHint(3, 0), throwsRangeError);
+  });
+
   test('das alte Objekt bleibt unverändert, die Liste ist fest', () {
     final HuntRun run = runOf(2);
     run.solveStop(0, coins: 10, at: start);
@@ -117,7 +128,7 @@ HuntPlan _plan(
   return HuntPlan(
     stops: <HuntStop>[
       for (int i = 1; i <= stopCount; i++)
-        HuntStop(fact: _fact(i), puzzle: _puzzle()),
+        HuntStop(fact: _fact(i), puzzle: _puzzle(i)),
     ],
     difficulty: difficulty,
     duration: duration,
@@ -130,10 +141,11 @@ Fact _fact(int id) => Fact(
   id: FactId(id),
   content: FactText(title: 'Fakt $id'),
   coordinates: FactCoordinates(latitude: 48.0 + id, longitude: 11.0 + id),
-  puzzles: <FactPuzzle>[_puzzle()],
+  puzzles: <FactPuzzle>[_puzzle(id)],
 );
 
-FactPuzzle _puzzle() => const FactPuzzle(
+FactPuzzle _puzzle(int factId) => FactPuzzle(
+  id: 'p-$factId',
   question: 'Wie viele Löwen bewachen das Tor?',
   type: 'inschrift',
   difficulty: PuzzleDifficulty.leicht,

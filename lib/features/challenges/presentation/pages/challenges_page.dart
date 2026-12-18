@@ -63,12 +63,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// einem Neustart ist die Jagd **nirgends** sichtbar.
 ///
 /// An der Verzweigung hier ändert das nichts, sie bliebe auch mit der
-/// richtigen Begründung dieselbe. Was sich ändert, ist die Einordnung: das ist
-/// keine hingenommene Kleinigkeit, sondern eine Produktvorgabe aus ADR-007,
-/// die heute an keiner Stelle eingelöst ist. Steht als **E-65** im Register,
-/// mit den zwei Wegen, die zur Wahl stehen. Ein abgespeckter Pausebildschirm
-/// ist weiterhin nicht gebaut, aber jetzt aus dem richtigen Grund: weil die
-/// Entscheidung darüber offen ist und nicht, weil es woanders schon ginge.
+/// richtigen Begründung dieselbe. **Seit P21b ist E-65 behoben:**
+/// `HuntRunNotifier` stellt die Jagd nach einem Neustart vollständig wieder
+/// her, mit Stationszuständen und Coins, und dieser Reiter zeigt sie dann wie
+/// vor dem Neustart.
 ///
 /// ## Ohne Gruppen-Jagd
 ///
