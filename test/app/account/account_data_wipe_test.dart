@@ -19,7 +19,9 @@ import 'package:fact_app/features/collection/domain/repositories/collection_repo
 import 'package:fact_app/features/discovery/data/key_value_location_prime_store.dart';
 import 'package:fact_app/features/discovery/data/key_value_map_orientation_store.dart';
 import 'package:fact_app/features/facts/application/collected_facts_providers.dart';
+import 'package:fact_app/features/facts/application/read_days_providers.dart';
 import 'package:fact_app/features/facts/data/key_value_collected_facts_store.dart';
+import 'package:fact_app/features/facts/data/key_value_read_days_store.dart';
 import 'package:fact_app/features/facts/domain/entities/fact.dart';
 import 'package:fact_app/features/facts/domain/entities/fact_puzzle.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_coordinates.dart';
@@ -29,6 +31,7 @@ import 'package:fact_app/features/identity/data/key_value_first_launch_store.dar
 import 'package:fact_app/features/identity/domain/entities/auth_session.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/auth_providers.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/first_launch_providers.dart';
+import 'package:fact_app/features/settings/data/key_value_appearance_stores.dart';
 import 'package:fact_app/features/settings/data/key_value_audio_mode_store.dart';
 import 'package:fact_app/features/settings/data/key_value_language_preference_store.dart';
 import 'package:fact_app/features/settings/data/key_value_text_size_store.dart';
@@ -74,6 +77,9 @@ void main() {
     KeyValueLocationPrimeStore.storageKey: 'granted',
     KeyValueLanguagePreferenceStore.storageKey: 'en',
     KeyValueTextSizeStore.storageKey: 'large',
+    // P60: Design und Figur bleiben wie in der PWA (`storage.jsx:97`).
+    KeyValueThemeChoiceStore.storageKey: 'dark',
+    KeyValueFigureChoiceStore.storageKey: 'female',
   };
 
   Object? stored(String key) => device.readString(key) ?? device.readBool(key);
@@ -131,6 +137,7 @@ void main() {
               KeyValueCollectedFactsStore(device, account: account),
         ),
         collectionRepositoryProvider.overrideWithValue(server),
+        readDaysStoreProvider.overrideWithValue(KeyValueReadDaysStore(device)),
         accountDataWipeProvider.overrideWithValue(
           (
             String userId, {
@@ -354,6 +361,23 @@ void main() {
     await tester.pump();
     expect(auth.signOutCount, 1);
   });
+
+  test(
+    'P60: die Lese-Serie geht mit dem Konto, auch aus dem Zustand',
+    () async {
+      await device.writeString(
+        KeyValueReadDaysStore.storageKey,
+        '2026-12-18,2026-12-19',
+      );
+      expect(container.read(readDaysProvider), hasLength(2));
+
+      await container.read(accountSignOutProvider.notifier).signOut();
+      await pumpEventQueue();
+
+      expect(stored(KeyValueReadDaysStore.storageKey), isNull);
+      expect(container.read(readDaysProvider), isEmpty);
+    },
+  );
 }
 
 class _Server implements CollectionRepository {

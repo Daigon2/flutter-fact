@@ -35,6 +35,7 @@ final class AvatarFigure {
     this.cheers = 0,
     this.yawDegrees = 0,
     this.patchColors = const <int>[],
+    this.gender = AvatarGender.male,
   });
 
   /// Was die Figur tut.
@@ -49,22 +50,31 @@ final class AvatarFigure {
   /// Die Farben der Stadt-Aufnäher, `0xRRGGBB` (P31).
   final List<int> patchColors;
 
+  /// Welche Fassung läuft (P60, E-84), aus [avatarGenderProvider].
+  final AvatarGender gender;
+
   @override
   bool operator ==(Object other) =>
       other is AvatarFigure &&
       other.animation == animation &&
       other.cheers == cheers &&
       other.yawDegrees == yawDegrees &&
+      other.gender == gender &&
       listEquals(other.patchColors, patchColors);
 
   @override
-  int get hashCode =>
-      Object.hash(animation, cheers, yawDegrees, Object.hashAll(patchColors));
+  int get hashCode => Object.hash(
+    animation,
+    cheers,
+    yawDegrees,
+    gender,
+    Object.hashAll(patchColors),
+  );
 
   @override
   String toString() =>
       'AvatarFigure(${animation.jsName}, cheers: $cheers, '
-      'yaw: $yawDegrees, patches: $patchColors)';
+      'yaw: $yawDegrees, patches: $patchColors, ${gender.jsName})';
 }
 
 /// Baut die Figur für [figure].
@@ -81,5 +91,19 @@ final Provider<AvatarFigureBuilder> avatarFigureBuilderProvider =
             cheers: figure.cheers,
             yawDegrees: figure.yawDegrees,
             patchColors: figure.patchColors,
+            gender: figure.gender,
           ),
     );
+
+/// Welche Fassung der Figur läuft, P60.
+///
+/// Die Wahl gehört `settings` (`figureChoiceProvider`), und der Karten-Host
+/// sieht kein Feature (Regel 18). Deshalb steht hier nur die Vorgabe der
+/// Figur selbst, `male`; `productionOverrides` in `lib/app/bootstrap.dart`
+/// verbindet den Provider mit der Einstellung.
+///
+/// Ein Wechsel kommt als neues [AvatarFigure] bei `AvatarView` an, und
+/// `avatarScriptsToSend` setzt die Szene genau einmal neu auf.
+final Provider<AvatarGender> avatarGenderProvider = Provider<AvatarGender>(
+  (ref) => AvatarGender.male,
+);

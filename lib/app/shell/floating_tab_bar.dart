@@ -283,8 +283,13 @@ class _TabButton extends StatelessWidget {
     final colors = context.factColors;
     // `color: isActive ? 'var(--stamp)' : inact`, chrome.jsx:148 und :172.
     // `--stamp` und `--red` tragen in beiden Themes denselben Wert.
+    //
+    // Im dunklen Design `redLight` statt `redText` (P60): auf der Linse über
+    // dem dunklen Glas misst `redText` `#F2522A` nur 4,1 : 1, `#FF6B3D` 5,0.
+    // Sichtbar wurde das erst mit dem Design-Schalter; P57 hat die Leiste
+    // nur hell gemessen.
     final foreground = isActive
-        ? colors.redText
+        ? (isDark ? colors.redLight : colors.redText)
         : (isDark ? _inactiveDark : _inactiveLight);
 
     // Der Anker sitzt ganz außen, damit sein Rechteck dem `<button>` der Quelle

@@ -134,6 +134,16 @@ abstract interface class AuthRepository {
   /// Der Aufrufer darf das nicht als gescheiterte Anmeldung werten.
   Future<void> claimPendingUsername();
 
+  /// Der Benutzername von [userId] für den Pass im Profil, P60.
+  ///
+  /// `null`, solange das Konto keinen Namen hat (etwa bis
+  /// [claimPendingUsername] ihn nachgetragen hat). Wirft [AuthFailure], auch
+  /// wenn während der Anfrage ein anderes Konto angemeldet wurde: die Antwort
+  /// gehörte dann nicht mehr zu [userId].
+  ///
+  /// Das Ändern des Namens bleibt außen vor (Runde 2: einmalig).
+  Future<String?> ownUsername(String userId);
+
   /// Trägt die bei der Registrierung gewählte Stadt als Heimatort ein (P12b).
   ///
   /// Ein schon gesetzter Heimatort bleibt. Wirft [AuthFailure], wenn ein
@@ -272,6 +282,11 @@ final class _UnavailableAuthRepository implements AuthRepository {
 
   @override
   Future<void> claimPendingUsername() async {
+    throw _notConfigured;
+  }
+
+  @override
+  Future<String?> ownUsername(String userId) async {
     throw _notConfigured;
   }
 

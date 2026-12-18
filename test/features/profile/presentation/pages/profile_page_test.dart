@@ -131,14 +131,14 @@ void main() {
   group('Barrierefreiheit (P20)', () {
     testWidgets('als Gast', (WidgetTester tester) async {
       holdPlatformViews(tester);
-      await pumpApp(tester);
+      await pumpApp(tester, screen: _tall);
       await openProfile(tester);
       await expectMeetsGuidelines(tester, skip: guidelinesAwaitingDecision);
     });
 
     testWidgets('angemeldet', (WidgetTester tester) async {
       holdPlatformViews(tester);
-      await pumpApp(tester, session: signedIn);
+      await pumpApp(tester, session: signedIn, screen: _tall);
       await openProfile(tester);
       await expectMeetsGuidelines(tester, skip: guidelinesAwaitingDecision);
     });
@@ -312,6 +312,10 @@ void main() {
       expect(find.text(label), findsOneWidget);
       expect(shown(tester), isTrue);
 
+      await tester.ensureVisible(_rankingSwitch);
+
+      await tester.pumpAndSettle();
+
       await tester.tap(_rankingSwitch);
       await tester.pumpAndSettle();
 
@@ -331,6 +335,8 @@ void main() {
       expect(find.text('Dein Rang'), findsOneWidget);
 
       await tester.ensureVisible(_rankingSwitch);
+      await tester.ensureVisible(_rankingSwitch);
+      await tester.pumpAndSettle();
       await tester.tap(_rankingSwitch);
       await tester.pumpAndSettle();
 
@@ -346,6 +352,10 @@ void main() {
       await pumpApp(tester, session: signedIn);
       await openProfile(tester);
       leaderboard.holdWrite = Completer<void>();
+
+      await tester.ensureVisible(_rankingSwitch);
+
+      await tester.pumpAndSettle();
 
       await tester.tap(_rankingSwitch);
       await tester.pumpAndSettle();
@@ -366,6 +376,10 @@ void main() {
       await pumpApp(tester, session: signedIn);
       await openProfile(tester);
       leaderboard.offline = true;
+
+      await tester.ensureVisible(_rankingSwitch);
+
+      await tester.pumpAndSettle();
 
       await tester.tap(_rankingSwitch);
       await tester.pumpAndSettle();
@@ -446,6 +460,8 @@ void main() {
 
       expect(find.text('Show me on the leaderboard'), findsOneWidget);
       leaderboard.offline = true;
+      await tester.ensureVisible(_rankingSwitch);
+      await tester.pumpAndSettle();
       await tester.tap(_rankingSwitch);
       await tester.pumpAndSettle();
       expect(find.textContaining("Couldn't save"), findsOneWidget);
@@ -465,6 +481,8 @@ void main() {
         await openProfile(tester);
         leaderboard.offline = true;
         await tester.ensureVisible(_rankingSwitch);
+        await tester.ensureVisible(_rankingSwitch);
+        await tester.pumpAndSettle();
         await tester.tap(_rankingSwitch);
         await tester.pumpAndSettle();
 
@@ -785,6 +803,8 @@ void main() {
     expect(find.byType(TourOverlay), findsNothing);
     await openProfile(tester);
 
+    await tester.ensureVisible(find.text('Einführung noch einmal zeigen'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Einführung noch einmal zeigen'));
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
@@ -989,3 +1009,8 @@ final Finder _rankingSwitch = find.descendant(
   of: find.byType(RankingVisibilitySwitch),
   matching: find.byType(Switch),
 );
+
+/// So hoch, dass das ganze Profil über der Tab-Leiste liegt (P60). Die
+/// Kontrastprüfung sieht nicht, dass ein Text unter der Leiste verdeckt ist;
+/// seit dem Pass reicht das Profil bei 844 Pixeln darunter.
+const Size _tall = Size(390, 2400);

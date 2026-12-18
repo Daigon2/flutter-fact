@@ -16,6 +16,7 @@ import 'package:fact_app/features/collection/presentation/widgets/library_saved_
 import 'package:fact_app/features/collection/presentation/widgets/library_shelf_view.dart';
 import 'package:fact_app/features/facts/application/collected_facts_providers.dart';
 import 'package:fact_app/features/facts/application/fact_providers.dart';
+import 'package:fact_app/features/facts/application/read_days_providers.dart';
 import 'package:fact_app/features/facts/application/saved_facts_providers.dart';
 import 'package:fact_app/features/facts/domain/collected_facts_store.dart';
 import 'package:fact_app/features/facts/domain/entities/fact.dart';
@@ -707,6 +708,28 @@ void main() {
       expect(find.byType(LibraryReaderView), findsOneWidget);
       expect(find.text('Alter Peter'), findsOneWidget);
       expect(find.byKey(LibraryChaptersView.headerKey), findsNothing);
+    });
+
+    testWidgets('P60: eine aufgeschlagene Seite zählt für die Lese-Serie, '
+        'das Inhaltsverzeichnis nicht', (tester) async {
+      await pumpPage(
+        tester,
+        facts: <Fact>[factWith(id: 1, city: 'München', title: 'Alter Peter')],
+        collected: <int>[1],
+      );
+      final ProviderContainer container = ProviderScope.containerOf(
+        tester.element(find.byType(CollectionPage)),
+      );
+
+      await tester.tap(find.byKey(LibraryBookSpine.spineKey('muenchen')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(LibraryCoverView.chaptersKey));
+      await tester.pumpAndSettle();
+      expect(container.read(readDaysProvider), isEmpty);
+
+      await tester.tap(find.byKey(LibraryChaptersView.chapterKey('hist')));
+      await tester.pumpAndSettle();
+      expect(container.read(readDaysProvider), hasLength(1));
     });
 
     testWidgets('der Lesemodus fängt beim ersten Fakt des Kapitels an', (

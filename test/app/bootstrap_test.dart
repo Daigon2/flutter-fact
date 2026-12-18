@@ -32,6 +32,7 @@ import 'package:fact_app/features/discovery/domain/map_orientation.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/user_location_providers.dart';
 import 'package:fact_app/features/facts/application/collected_facts_providers.dart';
 import 'package:fact_app/features/facts/application/fact_providers.dart';
+import 'package:fact_app/features/facts/application/read_days_providers.dart';
 import 'package:fact_app/features/facts/application/saved_facts_providers.dart';
 import 'package:fact_app/features/facts/data/key_value_collected_facts_store.dart';
 import 'package:fact_app/features/facts/domain/collected_facts_store.dart';
@@ -46,13 +47,17 @@ import 'package:fact_app/features/identity/presentation/notifiers/first_launch_p
 import 'package:fact_app/features/progression/application/leaderboard_providers.dart';
 import 'package:fact_app/features/progression/application/progress_providers.dart';
 import 'package:fact_app/features/puzzles/application/puzzle_providers.dart';
+import 'package:fact_app/features/settings/application/appearance_providers.dart';
 import 'package:fact_app/features/settings/application/audio_mode_providers.dart';
 import 'package:fact_app/features/settings/application/text_size_providers.dart';
 import 'package:fact_app/features/settings/data/key_value_audio_mode_store.dart';
 import 'package:fact_app/features/settings/data/key_value_language_preference_store.dart';
 import 'package:fact_app/features/settings/data/key_value_text_size_store.dart';
+import 'package:fact_app/features/settings/domain/appearance.dart';
 import 'package:fact_app/features/settings/domain/audio_mode_store.dart';
 import 'package:fact_app/features/settings/domain/text_size.dart';
+import 'package:fact_app/map/presentation/avatar/avatar_motion.dart';
+import 'package:fact_app/map/presentation/avatar/avatar_providers.dart';
 import 'package:fact_app/services/audio/audioplayers_tone_service.dart';
 import 'package:fact_app/services/audio/tone_providers.dart';
 import 'package:fact_app/services/audio/tone_service.dart';
@@ -281,6 +286,27 @@ void main() {
           ),
         ),
       );
+    });
+
+    test('P60: Design, Figur und Lese-Tage liegen am Gerät, und die Figur '
+        'auf der Karte folgt der Wahl', () async {
+      final InMemoryKeyValueStore preferences = InMemoryKeyValueStore();
+      await preferences.writeString('fact_theme', 'dark');
+      await preferences.writeString('fact_read_days', '2026-12-19');
+      final container = ProviderContainer(
+        overrides: _overrides(preferences: preferences),
+      );
+      addTearDown(container.dispose);
+
+      expect(container.read(themeChoiceProvider), ThemeChoice.dark);
+      expect(container.read(readDaysProvider), hasLength(1));
+      expect(container.read(avatarGenderProvider), AvatarGender.male);
+
+      await container
+          .read(figureChoiceProvider.notifier)
+          .select(FigureChoice.female);
+      expect(container.read(avatarGenderProvider), AvatarGender.female);
+      expect(preferences.readString('fact_avatar'), 'female');
     });
 
     test('legt die Gast-Tipps des Daily in den Gerätespeicher (P22)', () async {

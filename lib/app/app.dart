@@ -15,7 +15,9 @@ import 'package:fact_app/features/discovery/presentation/discovery_anchors.dart'
 import 'package:fact_app/features/facts/application/saved_facts_providers.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/home_city_claim_provider.dart';
 import 'package:fact_app/features/puzzles/application/puzzle_progress_providers.dart';
+import 'package:fact_app/features/settings/application/appearance_providers.dart';
 import 'package:fact_app/features/settings/application/text_size_providers.dart';
+import 'package:fact_app/features/settings/domain/appearance.dart';
 import 'package:fact_app/features/settings/domain/text_size.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -65,6 +67,7 @@ class FactApp extends ConsumerWidget {
     // oder beim nächsten Start, wenn das nicht klappte.
     ref.listen<void>(homeCityClaimProvider, (_, _) {});
     final TextSize textSize = ref.watch(textSizeProvider);
+    final ThemeChoice theme = ref.watch(themeChoiceProvider);
 
     // P36: der Lebenszyklus des Systems als Provider, für GPS und Figur.
     return AppForegroundBinding(
@@ -124,15 +127,14 @@ class FactApp extends ConsumerWidget {
         localizationsDelegates: GlobalMaterialLocalizations.delegates,
         theme: FactTheme.light(),
         darkTheme: FactTheme.dark(),
-        // Die PWA startet hell, nicht dunkel: `storage.jsx:117` liefert
-        // `'light'`, wenn `localStorage` leer ist, `app.jsx:74` nimmt das als
-        // Startwert und `chrome.jsx:133` setzt daraus die Theme-Klasse. Dass
-        // `:root` in `styles.css` die dunklen Werte trägt, ändert daran nichts,
-        // weil `.theme-light` beim ersten Start ohnehin greift.
-        //
-        // Bis die Theme-Präferenz aus `features/settings` kommt, bleibt es hell
-        // statt dem Systemwert zu folgen, damit die App startet wie die PWA.
-        themeMode: ThemeMode.light,
+        // P60: Hell oder Dunkel aus dem Profil, am Gerät gespeichert. Ohne
+        // Wahl hell, wie die PWA: `storage.jsx:237` liefert `'light'`, wenn
+        // `localStorage` leer ist. Dem System folgt die App nicht, die PWA
+        // kennt keinen dritten Wert.
+        themeMode: switch (theme) {
+          ThemeChoice.light => ThemeMode.light,
+          ThemeChoice.dark => ThemeMode.dark,
+        },
       ),
     );
   }

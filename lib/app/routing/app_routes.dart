@@ -75,7 +75,9 @@ import 'package:fact_app/features/discovery/presentation/notifiers/map_flight_re
 import 'package:fact_app/features/discovery/presentation/notifiers/user_location_providers.dart';
 import 'package:fact_app/features/discovery/presentation/pages/map_page.dart';
 import 'package:fact_app/features/discovery/presentation/user_marker_cues.dart';
+import 'package:fact_app/features/facts/application/collected_facts_providers.dart';
 import 'package:fact_app/features/facts/application/fact_providers.dart';
+import 'package:fact_app/features/facts/application/read_days_providers.dart';
 import 'package:fact_app/features/facts/domain/entities/fact.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_coordinates.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_id.dart';
@@ -87,8 +89,10 @@ import 'package:fact_app/features/identity/presentation/pages/new_password_page.
 import 'package:fact_app/features/identity/presentation/pages/signup_page.dart';
 import 'package:fact_app/features/identity/presentation/pages/splash_page.dart';
 import 'package:fact_app/features/profile/presentation/pages/profile_page.dart';
+import 'package:fact_app/features/profile/presentation/widgets/profile_passport.dart';
 import 'package:fact_app/features/progression/application/leaderboard_providers.dart';
 import 'package:fact_app/features/progression/application/medal_providers.dart';
+import 'package:fact_app/features/progression/application/progress_providers.dart';
 import 'package:fact_app/features/progression/domain/entities/leaderboard_filter.dart';
 import 'package:fact_app/features/progression/presentation/widgets/leaderboard_section.dart';
 import 'package:fact_app/features/progression/presentation/widgets/level_path_sheet.dart';
@@ -532,6 +536,8 @@ class ProfileRoute extends GoRouteData with $ProfileRoute {
           rankingVisibility: const RankingVisibilitySwitch(),
           // P54: der Schalter gehört `daily` (Regel 8).
           dailyOnMap: const DailyMapSwitch(),
+          // P60: Name, Fakten, Münzen und Serie für den Pass.
+          passport: _passportFacts(ref),
           onSignIn: () => unawaited(
             const LoginRoute(returnToOrigin: true).push<void>(context),
           ),
@@ -548,6 +554,26 @@ class ProfileRoute extends GoRouteData with $ProfileRoute {
             const MapRoute().go(context);
           },
         ),
+  );
+}
+
+/// Was der Pass im Profil zeigt (P60), aus vier Features zusammengesetzt.
+///
+/// Ohne Netz bleibt die Namenszeile leer, statt „Entdecker“ zu behaupten.
+/// Münzen kommen über `shownProgressProvider`, wie die Pille auf der Karte;
+/// ein Gast steht dort bei 0 (Runde 2).
+ProfilePassportFacts _passportFacts(WidgetRef ref) {
+  final String? account = ref.watch(authSessionProvider).userId;
+  final AsyncValue<String?>? username = account == null
+      ? null
+      : ref.watch(ownUsernameProvider(account));
+  return ProfilePassportFacts(
+    username: username?.value,
+    usernameKnown:
+        username == null || (username.hasValue && !username.hasError),
+    facts: ref.watch(collectedFactsProvider).length,
+    coins: ref.watch(shownProgressProvider).coinBalance,
+    streakDays: ref.watch(readingStreakProvider),
   );
 }
 

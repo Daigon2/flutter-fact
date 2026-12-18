@@ -53,7 +53,7 @@ eine Antwort (J49 bis J51, D4, D17, D19, D23).
 | Stadt-Intro bei Ankunft | Delta B | gebaut | P43; Bilder J20 |
 | Münz- und Level-Blase, „Dein Weg“ | Delta A | gebaut | P35 (`level_path_sheet.dart`) |
 | Standort-Erklärkarte, GPS-Pille, Tempo-Sperre, Pause im Hintergrund | Delta A | gebaut | P36 |
-| Nachtkarte im dunklen Design | Delta A | gebaut | P36; zu sehen erst mit dem Design-Schalter (P60) |
+| Nachtkarte im dunklen Design | Delta A | gebaut | P36; zu sehen seit dem Design-Schalter (P60) |
 | Tab-Leiste, Überblenden, erneuter Tipp zur Übersicht | Delta A | gebaut | P32; Modus-Umschalter in v1 ausgeblendet (J6) |
 | Akte springt nur beim Ankommen auf | Delta A | gebaut | P29, J9 |
 | Sammeln bei falsch gehender Uhr | E-120 | fehlt | P49 (offen, D13) |
@@ -153,7 +153,7 @@ eine Antwort (J49 bis J51, D4, D17, D19, D23).
 | Spielerkarte | Delta A | gebaut | P10; Geschichten und Titel warten auf D8 |
 | Trophäen | Spec 5.2, `:184-203` | anders gelöst | P23: Medaillen statt Trophäen, E-95, J42 |
 | Vitrine, kleine Vitrine in der Ranglistenzeile, Profilrahmen in Medaillenfarbe, Hinweis beim Aufstieg | Delta A Medaillen; `p23-medaillen.md`, `p10-rangliste.md` | fehlt | P62 |
-| Pass-Kopf mit Name, Münzen, Geschichten, Serie | Spec 5 („gut portiert“); `profil.passport`, `profil.streakSub` | fehlt | P60 |
+| Pass-Kopf mit Name, Münzen, Geschichten, Serie | Spec 5 („gut portiert“); `profil.passport`, `profil.streakSub` | gebaut | P60 (`p60-profil.md`) |
 | Anthropic-Schlüssel im Profil | Spec 5.4 | bewusst weggelassen | E-13, E3 |
 | Gast-Hinweis, Anmelden und Abmelden | Spec 5 | gebaut | P40, P59 |
 | Konto löschen | Delta A | gebaut | P14 (live mit D2 und D10) |
@@ -188,8 +188,8 @@ eine Antwort (J49 bis J51, D4, D17, D19, D23).
 | Schriftgröße Normal und Groß | Delta B | gebaut | P40 |
 | Tutorial erneut | Delta A | gebaut | P40, E-117 |
 | Tages-Ballon abschaltbar | Delta A | gebaut | P54 |
-| Design hell und dunkel | `profil.theme` | fehlt | P60 |
-| Figur wählen | `profil.avatarMale`, `profil.avatarFemale`; E-84 | fehlt | P60 |
+| Design hell und dunkel | `profil.theme` | gebaut | P60 (`p60-profil.md`) |
+| Figur wählen | `profil.avatarMale`, `profil.avatarFemale`; E-84 | gebaut | P60 (`p60-profil.md`) |
 | Audio: Modus, Tempo, Stimme, Kopfhörer, Hilfe | Spec 5.3, `screen-profil.jsx:772-792`; E-71 | fehlt | P61 |
 | In der Rangliste zeigen | P10b | gebaut | P10b, J22 |
 | Rechtliches, Datenschutz | Delta B | gebaut | P40; öffnen wartet auf D6, ein Impressum fehlt auch in der PWA |

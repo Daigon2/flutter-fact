@@ -16,6 +16,7 @@
 /// `discovery/presentation/notifiers/` wäre für beide unerreichbar.
 library;
 
+import 'package:fact_app/features/facts/application/read_days_providers.dart';
 import 'package:fact_app/features/facts/domain/collected_facts_store.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_id.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -105,6 +106,8 @@ class CollectedFactsNotifier extends Notifier<List<FactId>> {
     }
     state = List<FactId>.unmodifiable(<FactId>[...state, factId]);
     await ref.read(collectedFactsStoreProvider).collectFact(factId);
+    // P60: Sammeln zählt als gelesen, `app.jsx:1219`.
+    await ref.read(readDaysProvider.notifier).markRead();
   }
 
   /// Ersetzt die Sammlung nach dem Abgleich mit dem Server (P09b).

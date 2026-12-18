@@ -580,6 +580,27 @@ class SupabaseAuthRemoteDataSource implements AuthRemoteDataSource {
   /// Problem: sie stammen vom selben Nutzer, und `set_username` prüft Form,
   /// Eindeutigkeit und Einmaligkeit auf dem Server.
   @override
+  Future<String?> ownUsername(String userId) async {
+    String? name;
+    await _translateDataFailures(() async {
+      final List<Map<String, dynamic>> rows = await _client
+          .from(profilesView)
+          .select(usernameColumn)
+          .eq(profileIdColumn, userId);
+      final Object? value = rows.isEmpty ? null : rows.single[usernameColumn];
+      name = value is String && value.isNotEmpty ? value : null;
+      return null;
+    }, _shortTimeout);
+    // Die eigene Zeile aus `public.profiles`, die RLS `own_profile` erlaubt
+    // nur sie. Endete die Sitzung währenddessen, fragte der Client ohne
+    // Konto, und keine Zeile hieße dann nichts.
+    if (!_isSignedInAs(userId)) {
+      throw const AuthRequestRejected(code: 'not_signed_in');
+    }
+    return name;
+  }
+
+  @override
   Future<void> claimPendingUsername() async {
     final User? user = _auth.currentUser;
     final Object? wanted = user?.userMetadata?[pendingUsernameMetadataKey];

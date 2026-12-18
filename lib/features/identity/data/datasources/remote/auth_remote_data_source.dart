@@ -69,6 +69,9 @@ abstract interface class AuthRemoteDataSource {
   /// keinen hat. Wirft [AuthFailure].
   Future<void> claimPendingUsername();
 
+  /// Der Benutzername von [userId], `null` ohne Namen. Wirft [AuthFailure].
+  Future<String?> ownUsername(String userId);
+
   /// Trägt die bei der Registrierung gewählte Stadt ein. Wirft [AuthFailure],
   /// siehe `AuthRepository.claimPendingHomeCity`.
   Future<HomeCityClaim> claimPendingHomeCity();

@@ -491,12 +491,7 @@ Jagd-Feinschliff und Creator bei ihren Schritten nach v1.
 
 ### Aus dem Abgleich P55 (`docs/rebuild/p55-abgleich.md`)
 
-- [ ] **P60 Profil: Pass-Kopf, Design, Figur.** Kopf mit Benutzername, Münzen,
-  Geschichten und Serie (`profil.passport`, `profil.streakSub`), Schalter hell
-  und dunkel (`profil.theme`; ersetzt `ThemeMode.light` in `app.dart`, macht
-  die Nachtkarte aus P36 sichtbar), Figur wählen (E-84, der Weg bis
-  `avatarSetGenderScript` steht). *Fertig, wenn* alle drei einen Neustart
-  überstehen und die Profiltests hell und dunkel grün sind.
+- [x] **P60 Profil: Pass-Kopf, Design, Figur.** Erledigt am 19.12.2026 (`p60-profil.md`): Pass mit Name, Fakten, Münzen und Lese-Serie, Design hell und dunkel, Figur am Gerät bis zur Karte; zwei Fehler der Serie behoben (E-160), Passnummer weggelassen (J52).
 - [ ] **P61 Audio-Einstellungen im Profil** (E-71). Modus, Tempo, Stimme aus
   den Gerätestimmen der Sprache, Kopfhörer, Hilfe (`screen-profil.jsx:772-792`,
   `:1443-1455`). Tempo über die Umrechnung in `_pluginRate`, nie direkt ans

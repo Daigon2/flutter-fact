@@ -85,6 +85,9 @@ class SupabaseAuthRepository implements AuthRepository {
   Future<void> claimPendingUsername() => _remote.claimPendingUsername();
 
   @override
+  Future<String?> ownUsername(String userId) => _remote.ownUsername(userId);
+
+  @override
   Future<HomeCityClaim> claimPendingHomeCity() =>
       _remote.claimPendingHomeCity();
 }

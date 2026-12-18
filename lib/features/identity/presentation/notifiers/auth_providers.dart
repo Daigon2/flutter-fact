@@ -36,6 +36,16 @@ final authRepositoryProvider = Provider<AuthRepository>(
   (ref) => unavailableAuthRepository,
 );
 
+/// Der Benutzername eines Kontos, für den Pass im Profil (P60).
+///
+/// Das Konto ist der Schlüssel, wie bei `progressProvider`: mit `ref.watch`
+/// auf die Sitzung behielte Riverpod beim Neuladen den vorigen Wert, und B
+/// sähe den Namen von A (E-100). `autoDispose`, damit ein nachgetragener Name
+/// beim nächsten Öffnen erscheint.
+final ownUsernameProvider = FutureProvider.autoDispose.family<String?, String>(
+  (ref, String userId) => ref.watch(authRepositoryProvider).ownUsername(userId),
+);
+
 /// Wer gerade angemeldet ist.
 ///
 /// Liest die Weiche in `lib/app/routing/route_guards.dart` über

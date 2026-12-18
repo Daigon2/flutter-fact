@@ -35,8 +35,10 @@ import 'package:fact_app/features/discovery/data/key_value_map_orientation_store
 import 'package:fact_app/features/discovery/presentation/notifiers/user_location_providers.dart';
 import 'package:fact_app/features/facts/application/collected_facts_providers.dart';
 import 'package:fact_app/features/facts/application/fact_providers.dart';
+import 'package:fact_app/features/facts/application/read_days_providers.dart';
 import 'package:fact_app/features/facts/application/saved_facts_providers.dart';
 import 'package:fact_app/features/facts/data/key_value_collected_facts_store.dart';
+import 'package:fact_app/features/facts/data/key_value_read_days_store.dart';
 import 'package:fact_app/features/facts/data/repositories/supabase_fact_repository.dart';
 import 'package:fact_app/features/facts/data/repositories/supabase_saved_facts_repository.dart';
 import 'package:fact_app/features/identity/data/datasources/remote/supabase_auth_remote_data_source.dart';
@@ -52,11 +54,16 @@ import 'package:fact_app/features/progression/data/supabase_medal_repository.dar
 import 'package:fact_app/features/progression/data/supabase_progress_repository.dart';
 import 'package:fact_app/features/puzzles/application/puzzle_providers.dart';
 import 'package:fact_app/features/puzzles/data/repositories/supabase_puzzle_repository.dart';
+import 'package:fact_app/features/settings/application/appearance_providers.dart';
 import 'package:fact_app/features/settings/application/audio_mode_providers.dart';
 import 'package:fact_app/features/settings/application/text_size_providers.dart';
+import 'package:fact_app/features/settings/data/key_value_appearance_stores.dart';
 import 'package:fact_app/features/settings/data/key_value_audio_mode_store.dart';
 import 'package:fact_app/features/settings/data/key_value_language_preference_store.dart';
 import 'package:fact_app/features/settings/data/key_value_text_size_store.dart';
+import 'package:fact_app/features/settings/domain/appearance.dart';
+import 'package:fact_app/map/presentation/avatar/avatar_motion.dart';
+import 'package:fact_app/map/presentation/avatar/avatar_providers.dart';
 import 'package:fact_app/services/audio/audioplayers_tone_service.dart';
 import 'package:fact_app/services/audio/tone_providers.dart';
 import 'package:fact_app/services/diagnostics/console_diagnostic_sink.dart';
@@ -397,6 +404,24 @@ List<Override> productionOverrides({required KeyValueStore preferences}) {
     ),
     // P40: Schriftgröße, Geräteeinstellung wie in der PWA.
     textSizeStoreProvider.overrideWithValue(KeyValueTextSizeStore(preferences)),
+    // P60: Design und Figur, Geräteeinstellungen wie in der PWA.
+    themeChoiceStoreProvider.overrideWithValue(
+      KeyValueThemeChoiceStore(preferences),
+    ),
+    figureChoiceStoreProvider.overrideWithValue(
+      KeyValueFigureChoiceStore(preferences),
+    ),
+    // P60, E-84: die Figur auf der Karte folgt der Wahl im Profil. Hier und
+    // nicht im Karten-Host, weil der kein Feature sehen darf (Regel 18).
+    avatarGenderProvider.overrideWith(
+      (ref) => switch (ref.watch(shownFigureProvider)) {
+        FigureChoice.male => AvatarGender.male,
+        FigureChoice.female => AvatarGender.female,
+      },
+    ),
+    // P60: gelesene Tage für die Lese-Serie im Pass. Ohne diesen Override
+    // stünde sie nach jedem Neustart auf 0.
+    readDaysStoreProvider.overrideWithValue(KeyValueReadDaysStore(preferences)),
     // P40: Kontodaten am Gerät. Ohne diesen Override löschte das Abmelden
     // nichts, ohne Fehler und ohne Meldung.
     accountDataWipeProvider.overrideWithValue(
