@@ -1,6 +1,7 @@
 import 'package:fact_app/app/account/account_data_wipe.dart';
 import 'package:fact_app/app/account/account_deletion_marker.dart';
 import 'package:fact_app/app/app.dart';
+import 'package:fact_app/app/daily/map_daily_composition.dart';
 import 'package:fact_app/app/launch/launch_veil.dart';
 import 'package:fact_app/app/localization/app_language.dart';
 import 'package:fact_app/app/localization/localization_providers.dart';
@@ -19,12 +20,16 @@ import 'package:fact_app/features/city/data/supabase_city_repository.dart';
 import 'package:fact_app/features/city/domain/value_objects/city_point.dart';
 import 'package:fact_app/features/collection/application/collect_fact_service.dart';
 import 'package:fact_app/features/collection/data/repositories/supabase_collection_repository.dart';
+import 'package:fact_app/features/daily/application/daily_map_providers.dart';
 import 'package:fact_app/features/daily/application/daily_providers.dart';
 import 'package:fact_app/features/daily/data/key_value_daily_guest_store.dart';
+import 'package:fact_app/features/daily/data/key_value_daily_map_settings_store.dart';
 import 'package:fact_app/features/daily/data/supabase_daily_repository.dart';
 import 'package:fact_app/features/discovery/application/location_prime_providers.dart';
+import 'package:fact_app/features/discovery/application/map_daily_providers.dart';
 import 'package:fact_app/features/discovery/application/map_orientation_providers.dart';
 import 'package:fact_app/features/discovery/data/key_value_location_prime_store.dart';
+import 'package:fact_app/features/discovery/data/key_value_map_daily_activity_store.dart';
 import 'package:fact_app/features/discovery/data/key_value_map_orientation_store.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/user_location_providers.dart';
 import 'package:fact_app/features/facts/application/collected_facts_providers.dart';
@@ -132,6 +137,10 @@ Future<void> bootstrap() async {
   // Neuling-Status beim ersten Lesen feststeht. Werfen kann das nicht: kein
   // Schreibvorgang von `KeyValueStore` wirft (`key_value_store.dart`).
   await markTourDevice(preferences, now: DateTime.now());
+
+  // P54: einmal je Start zählen, wie `fact_daily_sessions` der PWA beim
+  // Laden der Seite. Den Ballon sieht man erst ab dem zweiten Start.
+  await KeyValueDailyMapSettingsStore(preferences).countAppStart();
 
   runApp(
     productionProviderScope(
@@ -456,6 +465,17 @@ ProviderScope productionProviderScope({
       dailyAccountProvider.overrideWith(
         (ref) => ref.watch(authSessionProvider).userId,
       ),
+      // P54: Ballon und Karte auf der Karte. Schalter, Starts und der
+      // ausgeblendete Tag liegen am Gerät, wie in der PWA. Die Einladung setzt
+      // `lib/app/daily/` aus dem Feed zusammen; ohne diesen Override bliebe
+      // die Karte still.
+      dailyMapSettingsStoreProvider.overrideWithValue(
+        KeyValueDailyMapSettingsStore(preferences),
+      ),
+      mapDailyActivityStoreProvider.overrideWithValue(
+        KeyValueMapDailyActivityStore(preferences),
+      ),
+      mapDailyInviteProvider.overrideWith(mapDailyInviteOf),
     ],
     child: child,
   );

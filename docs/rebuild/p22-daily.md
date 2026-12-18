@@ -58,16 +58,61 @@ Stand 18.12.2026. Entscheidung J5: Daily als Feed wie die PWA am Stand
 
 ## Nicht gebaut
 
-Ballon und Karte auf der Karte, „Schon gelesen“ je Stadt, Schalter im Profil
-(J41); Stadt-Auswahl „Mehr aus einer Stadt“, Teilen als Bild, Reiseliste,
+„Schon gelesen“ je Stadt (kommt mit dem Stadt-Intro, J41); Stadt-Auswahl „Mehr aus einer Stadt“, Teilen als Bild, Reiseliste,
 „Mehr über …“, Hinweis „kennst du schon“ beim Sammeln, Fortsetzen nach zehn
 Minuten. Zeitzone des Kontos setzen (`set_daily_timezone`) ruft die App nicht
 auf; es gilt Europe/Berlin.
 
+## P54 Eingänge auf der Karte
+
+Stand 18.12.2026, J41 Möglichkeit 1. Quelle: `daily-story.jsx:86-93`,
+`:257-413`, `screen-map.jsx:4994-4997`, `:5926-5942`, `index.html:105-136`,
+`screen-profil.jsx:2007-2029`.
+
+- **Goldener Ballon** neben der Figur (`MapDailyBalloon`), etwa 25 m
+  nordöstlich verankert, springt erst nach 250 m mit; ohne Ortung in der
+  Kartenmitte. Schild „Heute“, nach dem Beantworten „Mehr“; ist auch der
+  Feed leer, klein mit Haken und still. Schwebt, pulst und ploppt auf; bei
+  reduzierter Bewegung steht er still. Tippfläche 56 × 74.
+- **Wann er steht** (`showsDailyBalloon`): Geschichte für heute geladen,
+  Schalter an, ab dem zweiten App-Start oder mit einem gesammelten Fakt (ohne
+  gesehenes Tutorial erst ab dem dritten), kein Tutorial offen, keine Jagd.
+  Dazu der Moment der PWA: nur nach einer Pause (über drei Stunden oder ein
+  neuer Tag ab 4 Uhr), und weg, sobald man 150 m losläuft.
+- **Karte unten** (`MapDailyCard`) statt der Fakten-Karte, nach
+  `showsDailyCard`: kein Fakt angetippt, keiner im Sammelradius, nicht für
+  heute ausgeblendet, dieselbe Freigabe wie der Ballon; die eingeklappte
+  Fakten-Pille geht vor, nach dem Lesen auch die Fakten-Karte; sonst nur ohne
+  Ortung, ohne offenen Fakt, ab 600 m oder ohne Schritttempo. Das Kreuz blendet
+  sie bis zum nächsten Server-Tag aus.
+- **Schalter im Profil** (`DailyMapSwitch`), für Gast und Konto. Je Gerät wie
+  in der PWA (`fact_daily_balloon`); `set_account_preferences` kennt nur
+  Sprache und Heimatstadt, ein Serverfeld wäre eine Schemaänderung ohne
+  Anlass. Die Zeile im Reisebuch bleibt auch bei Schalter aus.
+- **Verdrahtung:** `discovery` kennt `daily` nicht. Es fragt mit
+  `mapDailyInviteProvider`, `lib/app/daily/map_daily_composition.dart`
+  antwortet aus demselben `dailyFeedProvider` wie das Reisebuch (kein zweiter
+  Netzweg). Feed lädt, scheitert oder hat kein Heute: kein Ballon, keine Karte.
+  Ballon und Karte beobachten selbst; `MapPage` baut dafür nie neu.
+- **Gerät:** `fact_daily_sessions` (zählt `bootstrap()` je Start),
+  `fact_daily_hidden` (Server-Tag), `fact_daily_last_active`.
+
+| PWA | Hier | Grund |
+|---|---|---|
+| „Für heute ausblenden“ nach der Uhr des Geräts | bis zum nächsten Daily-Tag des Servers | derselbe Tag, an dem die Geschichte wechselt |
+| Stadtbild in der Kachel der Karte (`dailyCityVisual`) | Verlauf wie die Zeile im Reisebuch | es gibt noch keine Stadtbilder in der App |
+| Ballon dreht sich und glänzt (`dailySpin`, `dailyShine`) | schwebt, pulst, ploppt | Aufwand; J44 |
+| Ballon alle 3 s nachgefasst, Zeitstempel bei jedem Nachfassen | ereignisgesteuert, Zeitstempel beim Weggehen | kein Takt im Hintergrund |
+
+**Nicht gebaut:** die Sprechblasen „Jeden Morgen schwebt hier …“ (einmal)
+und „Heute: {Stadt}“ (einmal am Tag), Testschalter `?daily=1`, Gruppen- und
+Teammodus (gibt es in v1 nicht). Siehe J44.
+
 ## Offen
 
 - D20: Feed-Regel, Raten als Gast und der Tag der Übergabe.
-- J41: Einstiege auf der Karte und vier neue Texte (`daily.loadFailed`,
-  `daily.sendFailed`, `daily.gone`, `daily.none` in der Ergänzungsdatei).
+- J41: vier neue Texte (`daily.loadFailed`, `daily.sendFailed`,
+  `daily.gone`, `daily.none` in der Ergänzungsdatei).
+- J44: Sprechblasen und Drehen des Ballons.
 - Inhalte: die Datenbank hat noch keine Daily-Geschichte, der Seed auch nicht.
 - Migration live erst mit D2.

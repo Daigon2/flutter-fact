@@ -9,6 +9,8 @@ import 'package:fact_app/features/challenges/application/active_hunt_providers.d
 import 'package:fact_app/features/challenges/domain/active_hunt_store.dart';
 import 'package:fact_app/features/challenges/domain/entities/active_hunt.dart';
 import 'package:fact_app/features/challenges/domain/value_objects/hunt_duration.dart';
+import 'package:fact_app/features/discovery/application/map_daily_providers.dart';
+import 'package:fact_app/features/discovery/domain/map_daily.dart';
 import 'package:fact_app/features/discovery/presentation/fact_auto_collect.dart';
 import 'package:fact_app/features/discovery/presentation/fact_balloon_images.dart';
 import 'package:fact_app/features/discovery/presentation/fact_balloon_overlay.dart';
@@ -21,6 +23,7 @@ import 'package:fact_app/features/discovery/presentation/fact_proximity.dart';
 import 'package:fact_app/features/discovery/presentation/fact_teaser_card.dart';
 import 'package:fact_app/features/discovery/presentation/fact_way_target_pin.dart';
 import 'package:fact_app/features/discovery/presentation/map_camera_intents.dart';
+import 'package:fact_app/features/discovery/presentation/map_daily_card.dart';
 import 'package:fact_app/features/discovery/presentation/map_mode.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/fact_overlay_providers.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/fact_way_providers.dart';
@@ -115,6 +118,7 @@ void main() {
     ActiveHunt? activeHunt,
     ActiveHunt? storedHunt,
     Completer<MapOverlay>? overlayGate,
+    MapDailyInvite? dailyInvite,
   }) {
     final ProviderContainer container = ProviderContainer(
       overrides: [
@@ -152,6 +156,7 @@ void main() {
         // `fact_proximity_test.dart`. Hier wird nur gebraucht, wer als
         // lebender Ballon gezeichnet wird.
         factProximityProvider.overrideWithValue(proximity),
+        mapDailyInviteProvider.overrideWithValue(dailyInvite),
       ],
     );
     addTearDown(container.dispose);
@@ -163,6 +168,8 @@ void main() {
     required ProviderContainer container,
     int coinAmount = 10,
     double Function()? nextDouble,
+    VoidCallback? onOpenDaily,
+    VoidCallback? onHideDailyToday,
   }) async {
     await tester.pumpWidget(
       UncontrolledProviderScope(
@@ -194,6 +201,8 @@ void main() {
                   },
                   onOpenFact: opened.add,
                   nextDouble: nextDouble ?? () => 0.5,
+                  onOpenDaily: onOpenDaily,
+                  onHideDailyToday: onHideDailyToday,
                 ),
               ),
             ],
@@ -1834,6 +1843,167 @@ void main() {
         find.text(de.text('map.cta.backToMe').toUpperCase()),
         findsOneWidget,
       );
+    });
+  });
+
+  group('Die Geschichte des Tages unten (P54, sm:5926-5942)', () {
+    final AppStrings de = AppStrings.of(AppLanguage.de);
+    const MapViewport phone = MapViewport(
+      widthInScreenPixels: 400,
+      heightInScreenPixels: 900,
+    );
+    const MapDailyInvite invite = MapDailyInvite(
+      headline: 'Warum der Turm schief steht',
+      cityName: 'München',
+    );
+    late int opens;
+    late int hides;
+
+    setUp(() {
+      opens = 0;
+      hides = 0;
+    });
+
+    Future<void> ready(
+      WidgetTester tester, {
+      required List<MapOverlayPoint> points,
+      MapDailyInvite? daily = invite,
+      bool locate = true,
+      ActiveHunt? activeHunt,
+      bool withDaily = true,
+    }) async {
+      host.viewport = phone;
+      final ProviderContainer container = newContainer(
+        points: points,
+        dailyInvite: daily,
+        activeHunt: activeHunt,
+      );
+      await pumpOverlay(
+        tester,
+        container: container,
+        onOpenDaily: withDaily ? () => opens++ : null,
+        onHideDailyToday: withDaily ? () => hides++ : null,
+      );
+      await mapComesAlive(tester, zoom: 16.2);
+      if (locate) {
+        await locateUser(tester);
+        await tester.pump();
+      }
+      await tester.pump(MapDailyCard.enterIn);
+    }
+
+    testWidgets('ohne Fakt in der Nähe steht die Geschichte unten', (
+      tester,
+    ) async {
+      await ready(tester, points: const <MapOverlayPoint>[]);
+
+      expect(find.byType(MapDailyCard), findsOneWidget);
+      expect(find.text('HEUTE · MÜNCHEN'), findsOneWidget);
+      expect(find.text('Warum der Turm schief steht'), findsOneWidget);
+      await tester.tap(find.byKey(MapDailyCard.cardKey));
+      expect(opens, 1);
+    });
+
+    testWidgets('ohne Ortung auch', (tester) async {
+      await ready(
+        tester,
+        points: <MapOverlayPoint>[pointAt('8', 320)],
+        locate: false,
+      );
+      expect(find.byType(MapDailyCard), findsOneWidget);
+    });
+
+    testWidgets('das Kreuz blendet sie für heute aus, mit Vorlesetext', (
+      tester,
+    ) async {
+      final SemanticsHandle handle = tester.ensureSemantics();
+      await ready(tester, points: const <MapOverlayPoint>[]);
+      expect(find.bySemanticsLabel(de.text('daily.card.hide')), findsOne);
+      expect(
+        tester.getSize(find.byKey(MapDailyCard.hideKey)).width,
+        greaterThanOrEqualTo(44),
+      );
+      await tester.tap(find.byKey(MapDailyCard.hideKey));
+      expect(hides, 1);
+      handle.dispose();
+    });
+
+    testWidgets('für heute ausgeblendet: nichts', (tester) async {
+      await ready(
+        tester,
+        points: const <MapOverlayPoint>[],
+        daily: const MapDailyInvite(headline: 'T', hiddenToday: true),
+      );
+      expect(find.byType(MapDailyCard), findsNothing);
+    });
+
+    testWidgets('im Profil abgeschaltet: nichts', (tester) async {
+      await ready(
+        tester,
+        points: const <MapOverlayPoint>[],
+        daily: const MapDailyInvite(headline: 'T', eligible: false),
+      );
+      expect(find.byType(MapDailyCard), findsNothing);
+    });
+
+    testWidgets('Feed gescheitert oder kein Heute: nichts', (tester) async {
+      await ready(tester, points: const <MapOverlayPoint>[], daily: null);
+      expect(find.byType(MapDailyCard), findsNothing);
+    });
+
+    testWidgets('ohne Ziel zum Öffnen gibt es keine Karte', (tester) async {
+      await ready(tester, points: const <MapOverlayPoint>[], withDaily: false);
+      expect(find.byType(MapDailyCard), findsNothing);
+    });
+
+    testWidgets('eingeklappte Fakten-Karte geht vor', (tester) async {
+      await ready(tester, points: <MapOverlayPoint>[pointAt('8', 320)]);
+      expect(find.byType(FactNextPill), findsOneWidget);
+      expect(find.byType(MapDailyCard), findsNothing);
+    });
+
+    testWidgets('gelesen: Hinweis auf morgen', (tester) async {
+      await ready(
+        tester,
+        points: const <MapOverlayPoint>[],
+        daily: const MapDailyInvite(
+          headline: 'Der Titel',
+          answered: true,
+          cityName: 'Rom',
+        ),
+      );
+      expect(find.text(de.text('daily.card.done')), findsOneWidget);
+    });
+
+    testWidgets('Rätselstadt bleibt verdeckt', (tester) async {
+      await ready(
+        tester,
+        points: const <MapOverlayPoint>[],
+        daily: const MapDailyInvite(headline: 'T', hidesCity: true),
+      );
+      expect(
+        find.text(de.text('daily.card.kickerCity').toUpperCase()),
+        findsOneWidget,
+      );
+      expect(find.text('?'), findsOneWidget);
+    });
+
+    testWidgets('während einer Jagd steht unten nichts', (tester) async {
+      await ready(
+        tester,
+        points: const <MapOverlayPoint>[],
+        activeHunt: ActiveHunt.tryFrom(
+          stationOrdinal: 1,
+          stationCount: 7,
+          stationTitle: 'Station 1',
+          stationLatitude: 48.1467,
+          stationLongitude: 11.5661,
+          unlockedHintIndices: const <int>[],
+          difficulty: null,
+          duration: HuntDuration.sixty,
+        ),
+      );
+      expect(find.byType(MapDailyCard), findsNothing);
     });
   });
 

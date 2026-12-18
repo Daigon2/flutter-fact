@@ -1,0 +1,220 @@
+/// Die Geschichte des Tages unten auf der Karte, `DailyStoryCard` in
+/// `daily-story.jsx:362-413` (P54).
+///
+/// Wann sie statt der Fakten-Karte steht, entscheidet `showsDailyCard`
+/// (`domain/map_daily.dart`); gesetzt wird sie in `fact_collect_overlay.dart`,
+/// an derselben Stelle wie die Fakten-Karte.
+library;
+
+import 'package:fact_app/app/localization/app_strings.dart';
+import 'package:fact_app/app/localization/localization_providers.dart';
+import 'package:fact_app/app/theme/fact_typography.dart';
+import 'package:fact_app/features/discovery/domain/map_daily.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+/// Die Karte. Ein Tipp öffnet die Geschichte, das Kreuz blendet sie für
+/// heute aus.
+class MapDailyCard extends ConsumerWidget {
+  /// Erzeugt die Karte.
+  const MapDailyCard({
+    required this.invite,
+    required this.onOpen,
+    this.onHide,
+    super.key,
+  });
+
+  /// Was die Karte zeigt.
+  final MapDailyInvite invite;
+
+  /// Öffnet `/daily`.
+  final VoidCallback onOpen;
+
+  /// „Für heute ausblenden“. Ohne Ziel gibt es kein Kreuz.
+  final VoidCallback? onHide;
+
+  /// Kennung für Tests.
+  static const Key cardKey = Key('map-daily-card');
+
+  /// Kennung für Tests.
+  static const Key hideKey = Key('map-daily-card-hide');
+
+  /// `nfbCardIn 0.32s`.
+  static const Duration enterIn = Duration(milliseconds: 320);
+
+  /// `color: '#E8380D'` der Dachzeile, in hellem und dunklem Modus gleich.
+  static const Color _kickerRed = Color(0xFFE8380D);
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final AppStrings strings = ref.watch(appStringsProvider);
+    final bool dark = Theme.of(context).brightness == Brightness.dark;
+    final Color ink = dark ? const Color(0xFFF5F0E8) : const Color(0xFF1A1208);
+    final Color ink3 = dark ? const Color(0xFFB0A898) : const Color(0xFF5C4A30);
+    final String? city = invite.cityName;
+    final String kicker = invite.hidesCity
+        ? strings.text('daily.card.kickerCity')
+        : city == null
+        ? strings.text('daily.today')
+        : strings.text(
+            'daily.card.kicker',
+            params: <String, String>{'city': city},
+          );
+
+    final Widget card = DecoratedBox(
+      decoration: BoxDecoration(
+        borderRadius: const BorderRadius.all(Radius.circular(20)),
+        color: dark ? const Color(0xF01C1814) : const Color(0xF7FFFDF9),
+        boxShadow: const <BoxShadow>[
+          BoxShadow(
+            color: Color(0x38140C06),
+            offset: Offset(0, 10),
+            blurRadius: 28,
+          ),
+          BoxShadow(
+            color: Color(0x1F140C06),
+            offset: Offset(0, 1),
+            blurRadius: 3,
+          ),
+        ],
+      ),
+      child: Material(
+        type: MaterialType.transparency,
+        child: Row(
+          children: <Widget>[
+            Expanded(
+              child: InkWell(
+                key: cardKey,
+                onTap: onOpen,
+                borderRadius: const BorderRadius.horizontal(
+                  left: Radius.circular(20),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.all(10),
+                  child: Row(
+                    children: <Widget>[
+                      ExcludeSemantics(
+                        child: Container(
+                          width: 58,
+                          height: 58,
+                          alignment: Alignment.center,
+                          decoration: const BoxDecoration(
+                            borderRadius: BorderRadius.all(Radius.circular(14)),
+                            gradient: LinearGradient(
+                              begin: Alignment.topLeft,
+                              end: Alignment.bottomRight,
+                              colors: <Color>[
+                                Color(0xFF3B2A1E),
+                                Color(0xFF8A6A4A),
+                              ],
+                            ),
+                          ),
+                          child: invite.hidesCity
+                              ? Text(
+                                  '?',
+                                  textScaler: TextScaler.noScaling,
+                                  style: FactTypography.displayTitle.copyWith(
+                                    fontSize: 28,
+                                    fontWeight: FontWeight.w900,
+                                    color: const Color(0xFFF5C518),
+                                  ),
+                                )
+                              : null,
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min,
+                          children: <Widget>[
+                            Text(
+                              kicker.toUpperCase(),
+                              style: FactTypography.mono.copyWith(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w600,
+                                letterSpacing: 0.9,
+                                color: _kickerRed,
+                              ),
+                            ),
+                            const SizedBox(height: 3),
+                            Text(
+                              invite.headline,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: FactTypography.heading.copyWith(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w800,
+                                height: 1.2,
+                                color: ink,
+                              ),
+                            ),
+                            if (invite.answered) ...<Widget>[
+                              const SizedBox(height: 3),
+                              Text(
+                                strings.text('daily.card.done'),
+                                style: FactTypography.bodyText.copyWith(
+                                  fontSize: 12.5,
+                                  color: ink3,
+                                ),
+                              ),
+                            ],
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            if (onHide case final VoidCallback hide)
+              Semantics(
+                button: true,
+                label: strings.text('daily.card.hide'),
+                excludeSemantics: true,
+                child: InkWell(
+                  key: hideKey,
+                  onTap: hide,
+                  borderRadius: const BorderRadius.horizontal(
+                    right: Radius.circular(20),
+                  ),
+                  child: SizedBox(
+                    width: 44,
+                    height: 78,
+                    child: Center(
+                      child: Text(
+                        '×',
+                        style: TextStyle(fontSize: 20, height: 1, color: ink3),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+
+    if (MediaQuery.disableAnimationsOf(context)) {
+      return card;
+    }
+    // `nfbCardIn`: von unten herein, einmal beim Erscheinen.
+    return TweenAnimationBuilder<double>(
+      tween: Tween<double>(begin: 0, end: 1),
+      duration: enterIn,
+      curve: const Cubic(0.2, 0.8, 0.2, 1),
+      builder: (BuildContext context, double t, Widget? child) => Opacity(
+        opacity: t,
+        child: Transform.translate(
+          offset: Offset(0, 14 * (1 - t)),
+          child: Transform.scale(
+            scale: 0.96 + 0.04 * t,
+            alignment: Alignment.bottomCenter,
+            child: child,
+          ),
+        ),
+      ),
+      child: card,
+    );
+  }
+}

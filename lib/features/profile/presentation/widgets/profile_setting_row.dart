@@ -12,6 +12,7 @@ class ProfileSettingRow extends StatelessWidget {
   const ProfileSettingRow({
     required this.icon,
     required this.label,
+    this.subtitle,
     this.trailing,
     this.onTap,
     super.key,
@@ -22,6 +23,10 @@ class ProfileSettingRow extends StatelessWidget {
 
   /// Beschriftung.
   final String label;
+
+  /// Eine Zeile Erklärung unter der Beschriftung, kleiner und blasser
+  /// (`fontSize: 12.5`, `ink3`, `screen-profil.jsx:2013`).
+  final String? subtitle;
 
   /// Bedienelemente rechts.
   final Widget? trailing;
@@ -57,12 +62,28 @@ class ProfileSettingRow extends StatelessWidget {
                 spacing: 12,
                 runSpacing: 8,
                 children: <Widget>[
-                  Text(
-                    label,
-                    style: FactTypography.heading.copyWith(
-                      fontSize: 14,
-                      color: colors.ink,
-                    ),
+                  Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Text(
+                        label,
+                        style: FactTypography.heading.copyWith(
+                          fontSize: 14,
+                          color: colors.ink,
+                        ),
+                      ),
+                      if (subtitle case final String sub) ...<Widget>[
+                        const SizedBox(height: 1),
+                        Text(
+                          sub,
+                          style: FactTypography.bodyText.copyWith(
+                            fontSize: 12.5,
+                            color: colors.ink3,
+                          ),
+                        ),
+                      ],
+                    ],
                   ),
                   ?trailing,
                 ],

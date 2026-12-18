@@ -46,6 +46,7 @@ import 'package:fact_app/app/account/account_deletion.dart';
 import 'package:fact_app/app/account/account_sign_out.dart';
 import 'package:fact_app/app/city/city_flows.dart';
 import 'package:fact_app/app/city/city_intro_host.dart';
+import 'package:fact_app/app/daily/map_daily_composition.dart';
 import 'package:fact_app/app/localization/localization_providers.dart';
 import 'package:fact_app/app/onboarding/onboarding_host.dart';
 import 'package:fact_app/app/onboarding/onboarding_providers.dart';
@@ -63,6 +64,7 @@ import 'package:fact_app/features/city/application/city_providers.dart';
 import 'package:fact_app/features/city/domain/entities/city.dart';
 import 'package:fact_app/features/collection/application/library_providers.dart';
 import 'package:fact_app/features/collection/presentation/pages/collection_page.dart';
+import 'package:fact_app/features/daily/presentation/daily_map_switch.dart';
 import 'package:fact_app/features/daily/presentation/daily_page.dart';
 import 'package:fact_app/features/daily/presentation/daily_today_row.dart';
 import 'package:fact_app/features/discovery/presentation/discovery_anchors.dart';
@@ -283,6 +285,10 @@ class MapRoute extends GoRouteData with $MapRoute {
           onShowLevelPath: () => unawaited(showLevelPathSheet(context)),
           // P42: das Städte-Blatt an der Stadt-Pille, derselbe Grund.
           onShowCities: () => unawaited(openCityOverview(context, ref)),
+          // P54: Ballon und Karte unten öffnen `/daily`, das Kreuz merkt den
+          // Tag. Beides gehört `daily`, derselbe Kompositions-Grund.
+          onOpenDaily: () => unawaited(const DailyRoute().push<void>(context)),
+          onHideDailyToday: () => hideDailyToday(ref),
         );
       },
     );
@@ -517,6 +523,8 @@ class ProfileRoute extends GoRouteData with $ProfileRoute {
           ranking: LeaderboardSection(cities: _rankingCities(ref)),
           medals: const MedalSection(showHeading: false),
           rankingVisibility: const RankingVisibilitySwitch(),
+          // P54: der Schalter gehört `daily` (Regel 8).
+          dailyOnMap: const DailyMapSwitch(),
           onSignIn: () => unawaited(
             const LoginRoute(returnToOrigin: true).push<void>(context),
           ),
