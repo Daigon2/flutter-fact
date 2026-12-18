@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'dart:typed_data';
 
-import 'package:fact_app/core/diagnostics/diagnostic_sink.dart';
 import 'package:fact_app/core/diagnostics/diagnostics_providers.dart';
 import 'package:fact_app/map/application/map_host_providers.dart';
 import 'package:fact_app/map/domain/map_camera.dart';
@@ -19,6 +18,8 @@ import 'package:fact_app/map/presentation/map_overlay_driver.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:maplibre_gl/maplibre_gl.dart';
+
+import '../../support/recording_diagnostic_sink.dart';
 
 const MapPosition munich = MapPosition(latitude: 48.1351, longitude: 11.582);
 const MapPosition rome = MapPosition(latitude: 41.896, longitude: 12.4822);
@@ -214,16 +215,6 @@ class _NoopOverlayDriver implements MapOverlayDriver {
   Future<void> removeSource(String sourceId) async {}
 }
 
-class RecordingSink implements DiagnosticSink {
-  final List<DiagnosticEvent> events = <DiagnosticEvent>[];
-
-  @override
-  void report(DiagnosticEvent event) => events.add(event);
-
-  List<String> get names =>
-      events.map((DiagnosticEvent event) => event.name).toList();
-}
-
 MapOverlayImage imageFor(String styleId) => MapOverlayImage(
   styleId: styleId,
   bytes: Uint8List.fromList(const <int>[1, 2, 3]),
@@ -249,12 +240,12 @@ MapCameraOneShot skyFall() => const MapCameraOneShot(
 );
 
 void main() {
-  late RecordingSink sink;
+  late RecordingDiagnosticSink sink;
   late MapHostRegistry registry;
   late FakeMapHost host;
 
   setUp(() {
-    sink = RecordingSink();
+    sink = RecordingDiagnosticSink();
     registry = MapHostRegistry(diagnostics: sink);
     host = FakeMapHost();
   });

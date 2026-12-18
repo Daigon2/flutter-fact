@@ -12,6 +12,7 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../../support/in_memory_pkce_storage.dart';
 import '../../../support/view_columns.dart';
 
 /// Der Adapter auf `public.cities`.
@@ -34,7 +35,7 @@ void main() {
       'sb_publishable_test',
       authOptions: AuthClientOptions(
         autoRefreshToken: false,
-        pkceAsyncStorage: _InMemoryPkceStorage(),
+        pkceAsyncStorage: InMemoryPkceStorage(),
       ),
       httpClient: MockClient((http.Request request) async {
         requests.add(request);
@@ -210,18 +211,4 @@ class _Sink implements DiagnosticSink {
 
   @override
   void report(DiagnosticEvent event) => events.add(event);
-}
-
-class _InMemoryPkceStorage extends GotrueAsyncStorage {
-  final Map<String, String> _values = <String, String>{};
-
-  @override
-  Future<String?> getItem({required String key}) async => _values[key];
-
-  @override
-  Future<void> removeItem({required String key}) async => _values.remove(key);
-
-  @override
-  Future<void> setItem({required String key, required String value}) async =>
-      _values[key] = value;
 }

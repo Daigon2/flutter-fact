@@ -7,6 +7,7 @@ import 'package:fact_app/features/facts/domain/value_objects/fact_id.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_query.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../../../support/recording_diagnostic_sink.dart';
 import '../fact_row_fixtures.dart';
 
 /// Verhalten des Repositories, mit einer Attrappe statt Supabase.
@@ -465,13 +466,4 @@ class FailOnSecondPageDataSource implements FactRemoteDataSource {
 
   @override
   Future<Object?> fetchFactById(int id) async => firstPage;
-}
-
-/// Senke, die mitschreibt.
-class RecordingDiagnosticSink implements DiagnosticSink {
-  /// Alles, was gemeldet wurde.
-  final List<DiagnosticEvent> events = <DiagnosticEvent>[];
-
-  @override
-  void report(DiagnosticEvent event) => events.add(event);
 }

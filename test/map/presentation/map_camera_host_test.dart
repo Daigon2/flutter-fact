@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:math';
 import 'dart:typed_data';
 
-import 'package:fact_app/core/diagnostics/diagnostic_sink.dart';
 import 'package:fact_app/map/application/map_host_providers.dart';
 import 'package:fact_app/map/domain/map_camera.dart';
 import 'package:fact_app/map/domain/map_camera_gate.dart';
@@ -20,6 +19,9 @@ import 'package:fact_app/map/presentation/map_overlay_driver.dart';
 import 'package:fact_app/map/presentation/map_projection_driver.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:maplibre_gl/maplibre_gl.dart';
+
+import '../../support/recording_diagnostic_sink.dart';
+import '../../support/test_clock.dart';
 
 /// Die Buchführung des Karten-Hosts, **ohne Widget und ohne Karte**.
 ///
@@ -85,26 +87,6 @@ class FakeCameraDriver implements MapCameraDriver {
     // wäre sie beim Prüfen noch nicht gelaufen.
     await pumpEventQueue();
   }
-}
-
-/// Eine Senke, die mitschreibt.
-class RecordingSink implements DiagnosticSink {
-  final List<DiagnosticEvent> events = <DiagnosticEvent>[];
-
-  @override
-  void report(DiagnosticEvent event) => events.add(event);
-
-  List<String> get names =>
-      events.map((DiagnosticEvent event) => event.name).toList();
-}
-
-/// Eine Uhr, die nur vorwärts geht, wenn ein Test es sagt.
-class TestClock {
-  Duration now = Duration.zero;
-
-  Duration call() => now;
-
-  void advance(Duration by) => now += by;
 }
 
 MapCameraOneShot oneShot({
@@ -265,13 +247,13 @@ class FakeProjectionDriver implements MapProjectionDriver {
 
 void main() {
   late FakeCameraDriver driver;
-  late RecordingSink sink;
+  late RecordingDiagnosticSink sink;
   late TestClock clock;
   late MapCameraHost host;
 
   setUp(() {
     driver = FakeCameraDriver();
-    sink = RecordingSink();
+    sink = RecordingDiagnosticSink();
     clock = TestClock();
     host = MapCameraHost(diagnostics: sink, now: clock.call);
   });

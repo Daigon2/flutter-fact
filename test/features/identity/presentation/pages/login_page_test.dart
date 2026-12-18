@@ -23,6 +23,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../../../support/accessibility.dart';
 import '../../../../support/app_fonts.dart';
 import '../../fake_auth_repository.dart';
 
@@ -171,6 +172,11 @@ void main() {
       expect(find.byType(SignupPage), findsOneWidget);
       expect(find.byType(LoginPage), findsNothing);
     });
+  });
+
+  testWidgets('Barrierefreiheit (P20)', (tester) async {
+    await pumpLogin(tester);
+    await expectMeetsGuidelines(tester, skip: guidelinesAwaitingDecision);
   });
 
   group('Texte', () {

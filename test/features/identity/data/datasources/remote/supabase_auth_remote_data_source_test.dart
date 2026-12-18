@@ -11,6 +11,8 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../../../../support/in_memory_pkce_storage.dart';
+
 /// Die Vendor-Grenze des Features `identity`.
 ///
 /// Zwei Teile, und sie brauchen verschiedene Werkzeuge:
@@ -341,7 +343,7 @@ void main() {
       'sb_publishable_test',
       authOptions: AuthClientOptions(
         autoRefreshToken: false,
-        pkceAsyncStorage: _InMemoryPkceStorage(),
+        pkceAsyncStorage: InMemoryPkceStorage(),
       ),
       httpClient: MockClient((request) async {
         requests.add(request);
@@ -797,33 +799,4 @@ void main() {
       expect(seen.single.userId, 'u-9');
     });
   });
-}
-
-/// Ablage für den PKCE-Code-Verifier, im Speicher.
-///
-/// Nötig, weil `supabase_flutter` standardmäßig `AuthFlowType.pkce` fährt und
-/// `GoTrueClient.signUp` dann eine Ablage **voraussetzt**: ohne sie bricht der
-/// Vendor mit "You need to provide asyncStorage to perform pkce flow" ab, und
-/// zwar als `AssertionError`, die unser `catch` in eine
-/// `AuthBackendUnavailable` übersetzt. Der Testaufbau bliebe grün und prüfte
-/// nichts. Gemessen, nicht vermutet.
-///
-/// Der Ablauf bleibt damit derselbe wie in der App. Eine Umstellung auf
-/// `AuthFlowType.implicit` wäre der bequemere Weg gewesen und hätte etwas
-/// anderes geprüft, als die App tut.
-class _InMemoryPkceStorage implements GotrueAsyncStorage {
-  final Map<String, String> _values = <String, String>{};
-
-  @override
-  Future<String?> getItem({required String key}) async => _values[key];
-
-  @override
-  Future<void> setItem({required String key, required String value}) async {
-    _values[key] = value;
-  }
-
-  @override
-  Future<void> removeItem({required String key}) async {
-    _values.remove(key);
-  }
 }

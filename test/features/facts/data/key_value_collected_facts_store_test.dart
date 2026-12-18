@@ -1,10 +1,11 @@
 import 'dart:convert';
 
-import 'package:fact_app/core/diagnostics/diagnostic_sink.dart';
 import 'package:fact_app/core/preferences/key_value_store.dart';
 import 'package:fact_app/features/facts/data/key_value_collected_facts_store.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_id.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import '../../../support/recording_diagnostic_sink.dart';
 
 /// Der Sammel-Speicher auf dem Gerätespeicher.
 ///
@@ -353,15 +354,6 @@ void main() {
       expect(jsonDecode('[7,3]'), <int>[7, 3]);
     });
   });
-}
-
-/// Nimmt auf, was gemeldet wurde.
-class RecordingDiagnosticSink implements DiagnosticSink {
-  /// Alles, was gemeldet wurde, in der Reihenfolge des Eingangs.
-  final List<DiagnosticEvent> events = <DiagnosticEvent>[];
-
-  @override
-  void report(DiagnosticEvent event) => events.add(event);
 }
 
 /// Zählt Schreibvorgänge mit.

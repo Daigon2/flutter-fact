@@ -71,6 +71,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 
+import '../support/fake_notifiers.dart';
+
 /// Die Overrides des Betriebs mit einem flüchtigen Gerätespeicher.
 ///
 /// [productionOverrides] verlangt den Speicher seit dem 31.08.2026, und zwar
@@ -765,7 +767,7 @@ void main() {
               KeyValueCollectedFactsStore.storageKey: '[7,3]',
             }),
           ),
-          authSessionProvider.overrideWith(_SignedOutSession.new),
+          authSessionProvider.overrideWith(SignedOutSession.new),
         ],
       );
       addTearDown(container.dispose);
@@ -834,7 +836,7 @@ void main() {
               KeyValueCollectedFactsStore.storageKey: 'kein json',
             }),
           ),
-          authSessionProvider.overrideWith(_SignedOutSession.new),
+          authSessionProvider.overrideWith(SignedOutSession.new),
         ],
       );
       addTearDown(container.dispose);
@@ -927,9 +929,4 @@ void main() {
 class _SignedInSession extends AuthSessionNotifier {
   @override
   AuthSession build() => const AuthSession.signedIn(userId: 'u-1');
-}
-
-class _SignedOutSession extends AuthSessionNotifier {
-  @override
-  AuthSession build() => const AuthSession.signedOut();
 }

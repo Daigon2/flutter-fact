@@ -3,13 +3,7 @@ import 'package:fact_app/core/preferences/key_value_store.dart';
 import 'package:fact_app/services/preferences/shared_preferences_key_value_store.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-/// Senke, die mitschreibt.
-class _RecordingSink implements DiagnosticSink {
-  final List<DiagnosticEvent> events = <DiagnosticEvent>[];
-
-  @override
-  void report(DiagnosticEvent event) => events.add(event);
-}
+import '../../support/recording_diagnostic_sink.dart';
 
 /// Der Rückfall, wenn der Gerätespeicher nicht zu laden ist.
 ///
@@ -33,7 +27,7 @@ void main() {
     // angesprochen wird. Ohne sie scheitert der Aufruf an einer anderen Stelle,
     // und der Test bewiese dann etwas anderes als er behauptet.
     TestWidgetsFlutterBinding.ensureInitialized();
-    final _RecordingSink sink = _RecordingSink();
+    final RecordingDiagnosticSink sink = RecordingDiagnosticSink();
 
     final KeyValueStore store = await loadKeyValueStore(sink: sink);
 

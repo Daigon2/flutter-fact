@@ -1,4 +1,3 @@
-import 'package:fact_app/core/diagnostics/diagnostic_sink.dart';
 import 'package:fact_app/core/diagnostics/diagnostics_providers.dart';
 import 'package:fact_app/core/theme/app_theme.dart';
 import 'package:fact_app/core/theme/colors.dart';
@@ -14,6 +13,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:maplibre_gl/maplibre_gl.dart';
+
+import '../../support/recording_diagnostic_sink.dart';
 
 /// Die Kartenfläche als Widget.
 ///
@@ -52,16 +53,6 @@ const MapCameraView startCamera = MapCameraView(
   pitch: 21,
 );
 
-class RecordingSink implements DiagnosticSink {
-  final List<DiagnosticEvent> events = <DiagnosticEvent>[];
-
-  @override
-  void report(DiagnosticEvent event) => events.add(event);
-
-  List<String> get names =>
-      events.map((DiagnosticEvent event) => event.name).toList();
-}
-
 MapCameraOneShot skyFall() => const MapCameraOneShot(
   change: MapCameraChange(zoom: 16.5, pitch: 58, bearing: 0),
   motion: MapCameraAnimated(Duration(milliseconds: 1200)),
@@ -96,7 +87,7 @@ class CountingViewportHost extends MapCameraHost {
 }
 
 void main() {
-  late RecordingSink sink;
+  late RecordingDiagnosticSink sink;
   late ProviderContainer container;
 
   setUp(() {
@@ -107,7 +98,7 @@ void main() {
     // erfüllt. Jeder folgende Test bekäme genau dieses tote `Future` zurück und
     // sähe eine Karte, die ewig lädt.
     rootBundle.clear();
-    sink = RecordingSink();
+    sink = RecordingDiagnosticSink();
     container = ProviderContainer(
       overrides: [diagnosticSinkProvider.overrideWithValue(sink)],
     );

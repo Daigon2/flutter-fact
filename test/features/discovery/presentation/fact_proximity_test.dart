@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:fact_app/features/discovery/presentation/fact_balloon_images.dart';
@@ -10,9 +9,10 @@ import 'package:fact_app/map/domain/map_overlay.dart';
 import 'package:fact_app/map/domain/map_position.dart';
 import 'package:fact_app/services/location/device_position.dart';
 import 'package:fact_app/services/location/location_providers.dart';
-import 'package:fact_app/services/location/location_service.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import '../../../support/fake_location.dart';
 
 /// Die Näherungsrechnung der Ballons.
 ///
@@ -332,7 +332,7 @@ void main() {
     // Fleck.
 
     ProviderContainer containerWith(
-      FakeLocationService location,
+      StreamingFakeLocationService location,
       MapOverlay overlay,
     ) {
       final ProviderContainer container = ProviderContainer(
@@ -346,7 +346,8 @@ void main() {
     }
 
     test('ohne Ortung bleibt die Nachbarschaft leer', () async {
-      final FakeLocationService location = FakeLocationService();
+      final StreamingFakeLocationService location =
+          StreamingFakeLocationService();
       addTearDown(location.close);
       final ProviderContainer container = containerWith(
         location,
@@ -358,7 +359,8 @@ void main() {
     });
 
     test('mit Ortung und geladenen Fakten steht der nahe darin', () async {
-      final FakeLocationService location = FakeLocationService();
+      final StreamingFakeLocationService location =
+          StreamingFakeLocationService();
       addTearDown(location.close);
       final ProviderContainer container = containerWith(
         location,
@@ -385,7 +387,8 @@ void main() {
     test('eine zu ungenaue Ortung ändert nichts', () async {
       // Der Genauigkeitsfilter gehört dem Ortungsdienst (Schritt 13, 35 Meter);
       // hier steht nur, dass die Näherung ihn erbt statt ihn zu umgehen.
-      final FakeLocationService location = FakeLocationService();
+      final StreamingFakeLocationService location =
+          StreamingFakeLocationService();
       addTearDown(location.close);
       final ProviderContainer container = containerWith(
         location,
@@ -407,21 +410,4 @@ void main() {
       expect(container.read(factProximityProvider), FactProximity.empty);
     });
   });
-}
-
-/// Ein Ortungsdienst, dessen Ausgaben der Test selbst setzt.
-class FakeLocationService implements LocationService {
-  /// `broadcast`, damit `close()` auch dann erfüllt wird, wenn niemand
-  /// zugehört hat.
-  final StreamController<DevicePosition> _controller =
-      StreamController<DevicePosition>.broadcast();
-
-  @override
-  Stream<DevicePosition> positionUpdates() => _controller.stream;
-
-  /// Schiebt eine Ortung in den Strom.
-  void emit(DevicePosition position) => _controller.add(position);
-
-  /// Schließt den Strom.
-  Future<void> close() => _controller.close();
 }

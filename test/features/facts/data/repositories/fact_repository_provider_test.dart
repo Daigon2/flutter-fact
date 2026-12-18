@@ -8,8 +8,8 @@ import 'package:fact_app/services/supabase/supabase_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'supabase_fact_repository_test.dart'
-    show FakeFactDataSource, RecordingDiagnosticSink, rowsFor;
+import '../../../../support/recording_diagnostic_sink.dart';
+import 'supabase_fact_repository_test.dart' show FakeFactDataSource, rowsFor;
 
 /// Die Riverpod-Komposition der Datenschicht.
 ///

@@ -13,6 +13,8 @@ import 'package:flutter/foundation.dart'
 import 'package:flutter_test/flutter_test.dart';
 import 'package:maplibre_gl/maplibre_gl.dart';
 
+import '../../support/recording_diagnostic_sink.dart';
+
 /// Der Führer der Überlagerungen und die reinen Funktionen, aus denen er seine
 /// Quellen und Layer baut.
 ///
@@ -443,12 +445,12 @@ void main() {
 
   group('MapOverlayHost', () {
     late RecordingOverlayDriver driver;
-    late RecordingSink diagnostics;
+    late RecordingDiagnosticSink diagnostics;
     late MapOverlayHost host;
 
     setUp(() {
       driver = RecordingOverlayDriver();
-      diagnostics = RecordingSink();
+      diagnostics = RecordingDiagnosticSink();
       host = MapOverlayHost(diagnostics: diagnostics);
     });
 
@@ -1283,14 +1285,6 @@ class StrictOverlayDriver extends RecordingOverlayDriver {
     }
     await super.addSource(sourceId, properties);
   }
-}
-
-/// Eine Diagnose-Senke, die mitschreibt.
-class RecordingSink implements DiagnosticSink {
-  final List<DiagnosticEvent> events = <DiagnosticEvent>[];
-
-  @override
-  void report(DiagnosticEvent event) => events.add(event);
 }
 
 /// Die Geometrie der einzigen Linie in einer `FeatureCollection`.

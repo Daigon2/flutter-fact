@@ -17,6 +17,8 @@ import 'package:fact_app/map/domain/map_position.dart';
 import 'package:fact_app/map/presentation/map_overlay_host.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../../support/recording_diagnostic_sink.dart';
+
 /// Der Weg vom Fakt zum Punkt auf der Karte.
 ///
 /// Reine Funktion, deshalb ohne Karte, ohne Riverpod und ohne Widget-Baum
@@ -70,7 +72,7 @@ void main() {
   test('eine unbekannte Kategorie wird grau und gemeldet', () {
     // Nicht `hist` wie in der PWA (`screen-map.jsx:260`): rot mit Tempel hieße
     // „Historisch“. Der Fakt bleibt auf der Karte.
-    final RecordingSink diagnostics = RecordingSink();
+    final RecordingDiagnosticSink diagnostics = RecordingDiagnosticSink();
     final MapOverlay overlay = factOverlayOf(<Fact>[
       factWith(category: 'raumfahrt'),
     ], diagnostics: diagnostics);
@@ -83,7 +85,7 @@ void main() {
 
   test('gemeldet wird je unbekannter Kennung einmal, nicht je Fakt', () {
     // 600 Fakten derselben unbekannten Kategorie sind ein Fehler, nicht 600.
-    final RecordingSink diagnostics = RecordingSink();
+    final RecordingDiagnosticSink diagnostics = RecordingDiagnosticSink();
     factOverlayOf(<Fact>[
       factWith(id: 1, category: 'raumfahrt'),
       factWith(id: 2, category: 'raumfahrt'),
@@ -99,7 +101,7 @@ void main() {
   });
 
   test('ein Fakt ohne Kennung bleibt auf der Karte und wird gemeldet', () {
-    final RecordingSink diagnostics = RecordingSink();
+    final RecordingDiagnosticSink diagnostics = RecordingDiagnosticSink();
     final MapOverlay overlay = factOverlayOf(<Fact>[
       Fact(
         id: const FactId(1),
@@ -113,7 +115,7 @@ void main() {
   });
 
   test('ein umbenannter Anzeigename ändert den Ballon nicht (E-112)', () {
-    final RecordingSink diagnostics = RecordingSink();
+    final RecordingDiagnosticSink diagnostics = RecordingDiagnosticSink();
     final MapOverlay overlay = factOverlayOf(<Fact>[
       factWith(category: 'kul').copyWith(
         content: const FactText(title: 'Titel', category: 'Essen und Trinken'),
@@ -125,7 +127,7 @@ void main() {
   });
 
   test('bekannte Kategorien melden nichts', () {
-    final RecordingSink diagnostics = RecordingSink();
+    final RecordingDiagnosticSink diagnostics = RecordingDiagnosticSink();
     factOverlayOf(<Fact>[
       factWith(id: 1, category: 'kirche'),
       factWith(id: 2, category: 'kul'),
@@ -389,12 +391,4 @@ void main() {
       expect(factBalloonZoomScale(16), closeTo(5 / 6, 1e-9));
     });
   });
-}
-
-/// Eine Diagnose-Senke, die mitschreibt.
-class RecordingSink implements DiagnosticSink {
-  final List<DiagnosticEvent> events = <DiagnosticEvent>[];
-
-  @override
-  void report(DiagnosticEvent event) => events.add(event);
 }

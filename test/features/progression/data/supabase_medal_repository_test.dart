@@ -8,6 +8,8 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../../support/in_memory_pkce_storage.dart';
+
 /// Der Adapter auf `get_my_medals` (P23).
 void main() {
   const String anna = '11111111-1111-4111-8111-111111111111';
@@ -80,7 +82,7 @@ void main() {
       'sb_publishable_test',
       authOptions: AuthClientOptions(
         autoRefreshToken: false,
-        pkceAsyncStorage: _InMemoryPkceStorage(),
+        pkceAsyncStorage: InMemoryPkceStorage(),
       ),
       httpClient: MockClient((request) async {
         if (request.url.path.endsWith('/token')) {
@@ -217,21 +219,4 @@ void main() {
       throwsA(isA<MedalsUnavailable>()),
     );
   });
-}
-
-class _InMemoryPkceStorage implements GotrueAsyncStorage {
-  final Map<String, String> _values = <String, String>{};
-
-  @override
-  Future<String?> getItem({required String key}) async => _values[key];
-
-  @override
-  Future<void> setItem({required String key, required String value}) async {
-    _values[key] = value;
-  }
-
-  @override
-  Future<void> removeItem({required String key}) async {
-    _values.remove(key);
-  }
 }

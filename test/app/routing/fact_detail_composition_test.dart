@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'dart:io';
 
 import 'package:fact_app/app/routing/app_routes.dart';
@@ -21,11 +20,12 @@ import 'package:fact_app/features/settings/domain/audio_mode_store.dart';
 import 'package:fact_app/map/domain/map_position.dart';
 import 'package:fact_app/services/location/device_position.dart';
 import 'package:fact_app/services/location/location_providers.dart';
-import 'package:fact_app/services/location/location_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+
+import '../../support/fake_location.dart';
 
 /// Was die Akte über Sammeln und Lohn erfährt (P38).
 ///
@@ -129,7 +129,8 @@ void main() {
     // Ende zu Ende durch `FactRoute`: dieselbe Ortung entscheidet über den
     // Knopf, der Knopf nennt die Regel des Servers, und ein Tipp landet in
     // der Sammlung. Als Gast, damit kein Server gefragt wird.
-    final _FakeLocationService location = _FakeLocationService();
+    final StreamingFakeLocationService location =
+        StreamingFakeLocationService();
     addTearDown(location.close);
     final InMemoryCollectedFactsStore store = InMemoryCollectedFactsStore();
     final ProviderContainer container = ProviderContainer(
@@ -220,18 +221,4 @@ void main() {
     expect(find.byKey(FactPage.collectButtonKey), findsNothing);
     expect(find.byKey(FactPage.discoveredKey), findsOneWidget);
   });
-}
-
-/// Ein Ortungsdienst, der genau die Ortungen liefert, die [emit] übergibt.
-/// Dasselbe Muster wie in `app_routes_test.dart`.
-class _FakeLocationService implements LocationService {
-  final StreamController<DevicePosition> _controller =
-      StreamController<DevicePosition>.broadcast();
-
-  void emit(DevicePosition position) => _controller.add(position);
-
-  Future<void> close() => _controller.close();
-
-  @override
-  Stream<DevicePosition> positionUpdates() => _controller.stream;
 }

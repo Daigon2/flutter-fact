@@ -8,13 +8,7 @@ import 'package:fact_app/features/challenges/domain/value_objects/hunt_duration.
 import 'package:fact_app/kernel/puzzle_difficulty.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-/// Senke, die mitschreibt.
-class _RecordingSink implements DiagnosticSink {
-  final List<DiagnosticEvent> events = <DiagnosticEvent>[];
-
-  @override
-  void report(DiagnosticEvent event) => events.add(event);
-}
+import '../../../support/recording_diagnostic_sink.dart';
 
 /// Der persistente Speicher der laufenden Jagd.
 ///
@@ -42,7 +36,7 @@ void main() {
   )!;
 
   test('ohne gespeicherte Jagd bleibt es null', () {
-    final _RecordingSink sink = _RecordingSink();
+    final RecordingDiagnosticSink sink = RecordingDiagnosticSink();
 
     final ActiveHunt? restored = KeyValueActiveHuntStore(
       InMemoryKeyValueStore(),
@@ -132,7 +126,7 @@ void main() {
     // Der Defekt des Gerätespeichers, nicht der Nutzlast. Der Vertrag erlaubt
     // dafür ausdrücklich ein `try`, und der Rückgabewert muss `null` sein und
     // keine Ausnahme: gelesen wird beim Start, vor dem ersten Bild.
-    final _RecordingSink sink = _RecordingSink();
+    final RecordingDiagnosticSink sink = RecordingDiagnosticSink();
     final KeyValueStore preferences = InMemoryKeyValueStore(<String, Object>{
       KeyValueActiveHuntStore.storageKey: 'kein json',
     });
@@ -152,7 +146,7 @@ void main() {
     // Der zweite Weg zu `null`, und er läuft durch dieselbe eine Meldung. Die
     // Prüfung selbst steht in `ActiveHunt.tryFromPayload`; dieser Test hält
     // fest, dass die Umsetzung sie **benutzt** statt eine eigene zu haben.
-    final _RecordingSink sink = _RecordingSink();
+    final RecordingDiagnosticSink sink = RecordingDiagnosticSink();
     final KeyValueStore preferences = InMemoryKeyValueStore(<String, Object>{
       KeyValueActiveHuntStore.storageKey: jsonEncode(<String, Object>{
         'v': ActiveHunt.payloadVersion,

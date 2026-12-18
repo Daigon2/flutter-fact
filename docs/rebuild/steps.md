@@ -95,7 +95,9 @@ Pakete P06 bis P11.
   Server: `discovery/domain/fact_proximity_rules.dart`, E-154), Import-Zyklus
   (P18, fertig: Theme und Strings in `lib/core/`, Navigation als Rückruf,
   Regel 27 im Architektur-Check), Overrides als Liste (P19, fertig:
-  `productionOverrides` trägt auch einen `ProviderContainer` ohne Widget).
+  `productionOverrides` trägt auch einen `ProviderContainer` ohne Widget),
+  Prüfer (P20, fertig: i18n-Scan, Barrierefreiheit auf sechs Seiten, Fakes in
+  `test/support/`; E-155, offen J45 und J46 als P57).
   Sie stehen nur in
   `docs/rebuild/queue.md`.
 - **Die Titel** sind die aus `REBUILD_STATUS.md`, wo nötig ins Deutsche

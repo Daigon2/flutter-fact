@@ -59,13 +59,17 @@ import 'package:fact_app/map/domain/map_screen_point.dart';
 import 'package:fact_app/map/domain/map_viewport.dart';
 import 'package:fact_app/services/location/device_position.dart';
 import 'package:fact_app/services/location/location_providers.dart';
-import 'package:fact_app/services/location/location_service.dart';
 import 'package:fact_app/services/orientation/device_heading.dart';
 import 'package:fact_app/services/orientation/orientation_providers.dart';
 import 'package:fact_app/services/orientation/orientation_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import '../../../../support/accessibility.dart';
+import '../../../../support/fake_location.dart';
+import '../../../../support/recording_diagnostic_sink.dart';
+import '../../../../support/test_clock.dart';
 
 /// Der Kartenbildschirm mit seinem Top-Chrome über der Karte.
 ///
@@ -117,12 +121,12 @@ void main() {
   );
 
   late FakeMapHost host;
-  late FakeLocationService location;
+  late StreamingFakeLocationService location;
   late FakeOrientationService orientation;
 
   setUp(() {
     host = FakeMapHost();
-    location = FakeLocationService();
+    location = StreamingFakeLocationService();
     orientation = FakeOrientationService();
   });
 
@@ -317,6 +321,13 @@ void main() {
   }
 
   group('Aufbau', () {
+    testWidgets('Barrierefreiheit der Bedienelemente (P20)', (tester) async {
+      await pumpPage(tester, container: newContainer());
+      await tester.pumpAndSettle();
+      await mapComesAlive(tester);
+      await expectMeetsGuidelines(tester, skip: guidelinesAwaitingDecision);
+    });
+
     testWidgets('zeigt das Top-Chrome über der Kartenfläche', (tester) async {
       await pumpPage(tester, container: newContainer());
       await tester.pumpAndSettle();
@@ -1093,7 +1104,7 @@ void main() {
       // zu fragen. Nachgemessen: den Wächter zu entfernen, überlebte alle 1177
       // Tests, weil jeder andere Test hier einen Fake benutzt, der gar nichts
       // meldet.
-      final sink = RecordingSink();
+      final sink = RecordingDiagnosticSink();
       await pumpPage(
         tester,
         container: newContainer(withFakeHost: false, diagnostics: sink),
@@ -2177,7 +2188,7 @@ void main() {
     testWidgets(
       'kein Punkt im Radius: keine Absicht, aber eine Diagnose-Meldung',
       (tester) async {
-        final RecordingSink sink = RecordingSink();
+        final RecordingDiagnosticSink sink = RecordingDiagnosticSink();
         await pumpPage(
           tester,
           container: newContainer(
@@ -2543,7 +2554,7 @@ void main() {
     testWidgets('lehnt der Server ab, wird das ohne Fakt-Kennung gemeldet', (
       tester,
     ) async {
-      final RecordingSink sink = RecordingSink();
+      final RecordingDiagnosticSink sink = RecordingDiagnosticSink();
       final _RecordingCollection collection = _RecordingCollection()
         ..failure = const CollectOutOfRange(code: '22023');
       final ProviderContainer container = newContainer(
@@ -2771,36 +2782,11 @@ class FakeMapHost implements MapHost {
   ]);
 }
 
-/// Eine Diagnose-Senke, die mitschreibt.
-class RecordingSink implements DiagnosticSink {
-  final List<DiagnosticEvent> events = <DiagnosticEvent>[];
-
-  @override
-  void report(DiagnosticEvent event) => events.add(event);
-}
-
-/// Ein Ortungsdienst, dessen Ausgaben der Test selbst setzt.
-class FakeLocationService implements LocationService {
-  /// `broadcast`, damit `close()` auch dann erfüllt wird, wenn niemand
-  /// zugehört hat.
-  final StreamController<DevicePosition> _controller =
-      StreamController<DevicePosition>.broadcast();
-
-  @override
-  Stream<DevicePosition> positionUpdates() => _controller.stream;
-
-  /// Schiebt eine Ortung in den Strom.
-  void emit(DevicePosition position) => _controller.add(position);
-
-  /// Schließt den Strom.
-  Future<void> close() => _controller.close();
-}
-
 /// Ein Orientierungsdienst, dessen Kopfwerte der Test selbst setzt.
 ///
-/// Dasselbe Muster wie [FakeLocationService], nur für [DeviceHeading].
+/// Dasselbe Muster wie [StreamingFakeLocationService], nur für [DeviceHeading].
 class FakeOrientationService implements OrientationService {
-  /// `broadcast`, aus demselben Grund wie bei [FakeLocationService].
+  /// `broadcast`, aus demselben Grund wie bei [StreamingFakeLocationService].
   final StreamController<DeviceHeading> _controller =
       StreamController<DeviceHeading>.broadcast();
 
@@ -2812,20 +2798,6 @@ class FakeOrientationService implements OrientationService {
 
   /// Schließt den Strom.
   Future<void> close() => _controller.close();
-}
-
-/// Eine von Hand vorspulbare Uhr für den Kompass-Wachhund.
-///
-/// Dasselbe Muster wie `TestClock` in `map_camera_host_test.dart`: der Test
-/// stellt [now] selbst weiter, ohne echtes Warten und ohne sich auf die
-/// Verzahnung von `Stopwatch` und `fake_async` zu verlassen, die
-/// `map_page.dart`s eigener Kommentar bei `_now` beschreibt.
-class TestClock {
-  Duration now = Duration.zero;
-
-  Duration call() => now;
-
-  void advance(Duration by) => now += by;
 }
 
 /// Nimmt Sammelversuche auf und antwortet wie `collect_fact`.

@@ -422,9 +422,14 @@ Jagd-Feinschliff und Creator bei ihren Schritten nach v1.
   Fertig am 18.12.2026: 233 Importe auf einen (`lib/main.dart`), Regel 27, `docs/rebuild/p18-importe.md`.
 - [x] **P19 `productionOverrides`** aus dem Widget-Baum lösen.
   Fertig am 18.12.2026: `List<Override>` über `flutter_riverpod/misc.dart`, Test ohne Bindung, `docs/rebuild/p19-overrides.md`.
-- [ ] **P20 Prüfer ergänzen.** i18n-Scan (jeder `t('…')`-Schlüssel existiert,
+- [x] **P20 Prüfer ergänzen.** i18n-Scan (jeder `t('…')`-Schlüssel existiert,
   kein hartes Deutsch), `meetsGuideline` auf den Hauptseiten, Fakes nach
   `test/support/`.
+  Fertig am 18.12.2026: Scan ohne Fund, Tippflächen der Anmeldung behoben (E-155), Kontrast und 48 Pixel warten auf J45 und J46, `docs/rebuild/p20-pruefer.md`.
+- [ ] **P57 Kontrast und Tippflächen nach J45 und J46.** Textfarben und
+  48-Pixel-Tippflächen nach Entscheidung bauen, dann `textContrast` und
+  `androidTapTarget` aus `guidelinesAwaitingDecision` streichen. Dazu
+  `UsernameField` und `CityPicker` der Registrierung messen wie in E-155.
 
 ### Funde unterwegs
 

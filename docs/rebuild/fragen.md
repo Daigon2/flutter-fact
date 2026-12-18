@@ -407,6 +407,50 @@ Stadtwochen“ zu deinem Bild passt.
 
 ## An Janek
 
+### J45 Zu blasse Schrift: welche Farben bekommen Texte?
+**Lage, gemessen mit P20:** Flutter prüft in Tests den Kontrast nach WCAG
+(4,5 : 1 für normale Schrift, 3 : 1 ab 18 Punkt). Auf Karte, Akte,
+Reisebuch, Profil, Daily und Anmeldung fallen rund fünfzig Texte durch, alle
+wegen der Farben der PWA, nicht wegen des Baus. Auf dem cremefarbenen
+Hintergrund (`#FDF5E8`) misst die leise Schrift `ink3` 3,1 : 1, Rot als
+Schrift („Direkt lesen“, Links) 3,9 : 1, das dunkle Gold der Überschrift
+„GESCHICHTE DES TAGES“ 2,4 : 1, Weiß auf rotem Knopf 4,2 : 1. Im dunklen
+Modus misst `ink3` 3,5 : 1. Viele dieser Texte sind 8 bis 11 Pixel klein.
+**Möglichkeiten:**
+1. Eigene Textfarben für Schrift auf hellem Grund, Flächen bleiben wie sie
+   sind: `ink3` als Schrift etwa `#7A6440` (5,2 : 1), Rot als Schrift
+   `#C02E0A` (5,3 : 1), Gold als Schrift `#8A6A00` (4,7 : 1). Knöpfe und
+   Punkte behalten das bekannte Rot und Gold.
+2. Farben lassen und kleine Texte größer oder fetter setzen, bis sie als
+   große Schrift zählen (3 : 1).
+3. So lassen, wie die PWA aussieht.
+
+**Empfehlung:** 1. Der Charakter (Creme, Rot, Gold) bleibt, nur Schrift wird
+lesbar, auch draußen in der Sonne, wo die App benutzt wird. 2 ändert das
+Layout überall. Die Prüfung `textContrast` ist in den Tests bis zur
+Entscheidung ausgesetzt (`test/support/accessibility.dart`), danach läuft sie
+auf allen sechs Seiten.
+
+**Entschieden (18.12.2026, nach Janeks Regel wie empfohlen):** eigene, dunklere Textfarben, Flächen und Knöpfe bleiben. Paket P57. Die Farbwerte sieht Janek am Gerät und kann sie dort noch ändern.
+
+### J46 Android verlangt 48 Pixel große Tippflächen, die PWA hat 44
+**Lage, gemessen mit P20:** Die runden Knöpfe (Standort, Zurück, Merken) und
+die Wahlchips im Profil (DE/EN, Normal/Groß) sind 44 × 44 Pixel groß. Das ist
+Apples Maß, und die prüfen jetzt alle Tests. Googles Richtlinie verlangt 48.
+Was darunter lag, auch für Apple (Eingabefelder der Anmeldung nur 20 Pixel
+hoch, „ZEIGEN“ 37 × 13, „Konto erstellen“ 18 hoch), ist schon behoben (E-155).
+**Möglichkeiten:**
+1. Unsichtbare Tippfläche auf 48 vergrößern, die sichtbaren Knöpfe bleiben
+   44. Abstände verschieben sich um bis zu 4 Pixel.
+2. Knöpfe sichtbar auf 48 vergrößern, nur auf Android.
+3. Bei 44 bleiben.
+
+**Empfehlung:** 1. Leichter zu treffen, ohne dass sich das Bild ändert. Die
+Prüfung `androidTapTarget` ist bis zur Entscheidung ausgesetzt; der Umbau
+steht als Teil von P57 in der Warteschlange.
+
+**Entschieden (18.12.2026, nach Janeks Regel wie empfohlen):** unsichtbare Tippfläche 48, sichtbar bleibt 44. Paket P57.
+
 ### J44 Sprechblasen am Tagesballon
 **Lage, gebaut mit P54:** Der goldene Ballon steht neben der Figur, mit Schild
 „Heute“ oder „Mehr“, er schwebt und pulst. In der PWA spricht er außerdem:

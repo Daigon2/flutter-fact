@@ -22,6 +22,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../../../support/fake_notifiers.dart';
+
 /// Die Jagd-Pille, `HuntPill` in `02_Frontend/app/screen-map.jsx:1668-1858`.
 ///
 /// ## Der Rahmen
@@ -34,7 +36,7 @@ import 'package:flutter_test/flutter_test.dart';
 ///
 /// [huntRunProvider] ist ein `NotifierProvider`, sein Standard `null` (keine
 /// laufende Jagd). Ein Test, der eine laufende Jagd braucht, überschreibt ihn
-/// mit [_SeededHuntRunNotifier], deren `build()` den vorbereiteten [HuntRun]
+/// mit [SeededHuntRunNotifier], deren `build()` den vorbereiteten [HuntRun]
 /// liefert, statt `null` wie der echte Notifier. Der Schreibweg
 /// (`skipStop`, `_apply`) bleibt dabei der echte: nur der Startwert ist
 /// gestellt.
@@ -53,7 +55,7 @@ void main() {
         languagePreferenceStoreProvider.overrideWithValue(
           InMemoryLanguagePreferenceStore(language),
         ),
-        huntRunProvider.overrideWith(() => _SeededHuntRunNotifier(initialRun)),
+        huntRunProvider.overrideWith(() => SeededHuntRunNotifier(initialRun)),
         if (store != null) activeHuntStoreProvider.overrideWithValue(store),
       ],
     );
@@ -426,14 +428,4 @@ class _FailingWriteStore implements ActiveHuntStore {
 
   @override
   Future<void> clearActiveHunt() async {}
-}
-
-/// Liefert [initial] als Startwert statt `null`, siehe den Dateikopf.
-class _SeededHuntRunNotifier extends HuntRunNotifier {
-  _SeededHuntRunNotifier(this.initial);
-
-  final HuntRun? initial;
-
-  @override
-  HuntRun? build() => initial;
 }

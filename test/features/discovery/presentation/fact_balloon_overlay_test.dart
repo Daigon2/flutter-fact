@@ -21,6 +21,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../../support/fake_notifiers.dart';
+
 /// Die lebenden Ballons über der Karte.
 ///
 /// **Hier steht kein Karten-SDK und kein GPS.** Der Karten-Host ist ein
@@ -1132,18 +1134,6 @@ void main() {
       ]);
     });
   });
-}
-
-/// Eine Nachbarschaft, die ein Test von außen ändern kann.
-///
-/// Ein Notifier und kein `StateProvider`: den gibt es in Riverpod 3 nicht
-/// mehr.
-class ProbeProximity extends Notifier<FactProximity> {
-  @override
-  FactProximity build() => FactProximity.empty;
-
-  /// Setzt die Nachbarschaft.
-  void put(FactProximity value) => state = value;
 }
 
 /// Der Provider dazu.

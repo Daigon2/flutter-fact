@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:fact_app/core/diagnostics/diagnostic_sink.dart';
 import 'package:fact_app/core/diagnostics/diagnostics_providers.dart';
 import 'package:fact_app/core/lifecycle/app_foreground.dart';
 import 'package:fact_app/features/discovery/domain/location_status.dart';
@@ -12,6 +11,8 @@ import 'package:fact_app/services/location/location_service.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import '../../../../support/recording_diagnostic_sink.dart';
 
 /// Der Standortzustand des Kartenbildschirms.
 ///
@@ -349,13 +350,4 @@ class FakeLocationService implements LocationService {
 
   /// Schließt den Strom.
   Future<void> close() => _controller.close();
-}
-
-/// Sammelt die Diagnose-Ereignisse dieses Tests.
-class RecordingDiagnosticSink implements DiagnosticSink {
-  /// Alles, was gemeldet wurde, in der Reihenfolge des Eingangs.
-  final List<DiagnosticEvent> events = <DiagnosticEvent>[];
-
-  @override
-  void report(DiagnosticEvent event) => events.add(event);
 }

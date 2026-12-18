@@ -27,6 +27,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../../../support/accessibility.dart';
 import '../../../../support/app_fonts.dart';
 
 /// Der Reiseführer als ganzer Bildschirm.
@@ -246,6 +247,20 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('2 Medaillen'), findsOneWidget);
+  });
+
+  testWidgets('Barrierefreiheit: Kopfkarte und Regal (P20)', (tester) async {
+    await pumpPage(
+      tester,
+      facts: <Fact>[
+        factWith(id: 1, city: 'München'),
+        factWith(id: 2, city: 'München'),
+        factWith(id: 3, city: 'Rom'),
+      ],
+      collected: <int>[1],
+      medalsEarned: 2,
+    );
+    await expectMeetsGuidelines(tester, skip: guidelinesAwaitingDecision);
   });
 
   testWidgets('ohne Medaillen-Platz kein leerer Rahmen', (tester) async {

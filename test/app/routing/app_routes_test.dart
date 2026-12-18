@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'dart:io';
 
 import 'package:fact_app/app/routing/app_router.dart';
@@ -26,12 +25,13 @@ import 'package:fact_app/map/presentation/avatar/user_marker_overlay.dart';
 import 'package:fact_app/map/presentation/map_surface.dart';
 import 'package:fact_app/services/location/device_position.dart';
 import 'package:fact_app/services/location/location_providers.dart';
-import 'package:fact_app/services/location/location_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+
+import '../../support/fake_location.dart';
 
 /// Der erzeugte Routenbaum und der Vertrag zwischen ihm und [ShellTab].
 ///
@@ -229,7 +229,7 @@ void main() {
       // Regel 8 (`challenges/presentation` ist für `discovery` unerreichbar)
       // statt Regel 18.
       rootBundle.clear();
-      final location = _FakeLocationService();
+      final location = StreamingFakeLocationService();
       addTearDown(location.close);
       final container = ProviderContainer(
         overrides: [
@@ -399,21 +399,4 @@ void main() {
       );
     });
   });
-}
-
-/// Ein Ortungsdienst, der genau die Ortungen liefert, die [emit] übergibt.
-///
-/// Dasselbe kleine Muster wie `FakeLocationService` in `map_page_test.dart`
-/// und `user_location_providers_test.dart`, hier noch einmal lokal, weil
-/// keine der beiden Dateien eine testfremde Klasse exportiert.
-class _FakeLocationService implements LocationService {
-  final StreamController<DevicePosition> _controller =
-      StreamController<DevicePosition>.broadcast();
-
-  void emit(DevicePosition position) => _controller.add(position);
-
-  Future<void> close() => _controller.close();
-
-  @override
-  Stream<DevicePosition> positionUpdates() => _controller.stream;
 }
