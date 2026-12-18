@@ -16,7 +16,7 @@ steht in den Dokumenten der Tabelle.
 
 ## Stand
 
-**Zuletzt aktualisiert:** 18.12.2026, nach P22 bis P24, P54, P56 bis P58, P17 bis P21b, P25 und P59.
+**Zuletzt aktualisiert:** 18.12.2026, nach P22 bis P24, P54, P56 bis P58, P17 bis P21b, P25, P59 und dem Abgleich P55.
 
 - **35 von 50 Schritten** stehen auf `[x]`: 1 bis 22, 25 bis 27, 31, 33 bis 37,
   39 und 45 bis 47. Davon sind **20, 22 und 31 nur lokal fertig.**
@@ -38,8 +38,8 @@ steht in den Dokumenten der Tabelle.
 ## Als Nächstes
 
 Die Reihenfolge steht in `docs/rebuild/queue.md` und wird nur dort gepflegt.
-Das oberste offene Paket ist dran. Stand 18.12.2026 nach P54: als Nächstes P55
-(Abgleich mit der Web-App); P55 (Abgleich mit der Web-App) ganz zum Schluss. Die Teststadt ist gebaut und
+Das oberste offene Paket ist dran. Stand 18.12.2026 nach P54: als Nächstes P60
+bis P66 aus dem Abgleich (`p55-abgleich.md`); P55 (Abgleich mit der Web-App) ganz zum Schluss. Die Teststadt ist gebaut und
 wartet auf D2, D12 und Janeks Ja. P14b (Webseite zum Löschen) gehört nicht in
 dieses Repo. Janek hat J1 bis J29 nach Empfehlung entschieden, offen sind J20
 (Bilder der Stadt-Intros), J30, J31, J33, J37 bis J39, Texte zu J41 und J42; was noch zu bauen ist, steht in P41 und P44.
@@ -98,6 +98,14 @@ Die letzten fünf Einträge, neueste zuerst. Wer einen neuen einträgt, streicht
 den ältesten; die vollständigen Einträge bis zum 04.09.2026 stehen im Archiv
 `docs/protocol/2026-08-bis-12.md`, neuere werden dort angehängt.
 
+### 19.12.2026, Abgleich mit der Web-App (P55)
+
+139 Funktionen der Spec und der Paketberichte: 74 gebaut, 20 bewusst weggelassen,
+10 anders gelöst, 35 fehlen (`docs/rebuild/p55-abgleich.md`). Daraus P60 bis P66,
+J49 bis J51 und D23. **Überraschend:** viele Punkte der Spec vom 23.07. gibt es in
+der PWA vom 25.10. gar nicht mehr (Chat-Lösen der Jagd, Entdecken-Bildschirm);
+nach E9 zählen sie als weggelassen.
+
 ### 18.12.2026, Kontowechsel ohne Datenreste (P59)
 
 22 kontobezogene Zustände mit „A, Abmelden, Gast“ und „A direkt auf B“ geprüft
@@ -130,12 +138,3 @@ Buchrücken wählen Weiß oder Dunkel (`librarySpineInkOn`), Ortszeile auf einer
 dunklen Unterlage; alle sechs Seiten ohne Ausnahme geprüft. **Überraschend:**
 der Medaillentest fiel in der CI um 22:15 Uhr, weil er die Uhr las und der Fund
 als Nachteule zählte (E-157, behoben).
-
-### 18.12.2026, Kontrast und Tippflächen (P57)
-
-Eigene Textfarben in `lib/core/theme/colors.dart` (hell und dunkel, je mindestens
-4,5 : 1), `redFill` für Weiß auf Rot, unsichtbare Tippflächen 48 bei sichtbaren
-44. **Überraschend:** Flutters `textContrastGuideline` ließ mit echten Schriften
-selbst 7,8 : 1 als 3,5 : 1 durchfallen; ersetzt durch eine eigene Prüfung der
-gesetzten Farbe (`test/support/text_contrast.dart`). Registrierung hatte E-155
-erneut (E-156). Drei Stellen auf farbigen Flächen gehen nach J47 in P58.

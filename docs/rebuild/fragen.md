@@ -405,7 +405,78 @@ gesamt“ in der Produktion über 300 ms braucht.
 **Bitte prüfen:** die Leserechte der Rolle, und ob „globale Woche = Summe der
 Stadtwochen“ zu deinem Bild passt.
 
+### D23 Wohin kommt das Foto aus dem Creator?
+**Lage, gesehen mit P55:** Der Creator (P66) kann Text, Ort und Kategorie über
+`save_submission` einreichen. Für ein Foto gibt es keinen Speicher: in den
+Migrationen steht kein Bucket, und `app.fact_submissions` hat keinen Verweis auf
+ein Medium (nur `draft_payload`, höchstens 64 KB). Janek hat am 03.09.2026 entschieden (E-17): Bilder sind in der Regel
+kuratiert, ein Nutzerfoto ist die Ausnahme für Orte ohne Bild und liegt dann bei
+Supabase. Die PWA schickt das Foto als Base64 im Datensatz mit
+(`screen-creator.jsx:249-289`).
+**Möglichkeiten:**
+1. Privater Bucket `submission-photos`, Hochladen nur in den eigenen Ordner,
+   ein Verweis auf `app.media_assets` an der Einreichung, sichtbar erst nach
+   Freigabe; beim Löschen des Kontos mit weg.
+2. Wie die PWA als Base64 in der Einreichung.
+3. Kein Foto in v1, der Creator nimmt nur Text.
+
+**Empfehlung:** 1. Für 2 ist `draft_payload` mit 64 KB zu klein (ein Foto mit
+1024 px hat als JPEG meist mehr), und es umginge die Prüfung der Medien. Bis zur Antwort baut P66 den Creator ohne Foto (Möglichkeit 3), das
+lässt sich ohne Umbau erweitern.
+
 ## An Janek
+
+### J49 Teilen von Akte und Tagesgeschichte
+**Lage, gesehen mit P55:** Die PWA teilt einen Fakt als Link `?fact=<id>` und
+die Tagesgeschichte als Bild (`screen-fact.jsx:302-326`, `daily-story.jsx`).
+Im Neubau fehlt beides. Zum Teilen braucht die App ein neues Paket
+(`share_plus`, Flutter Community), und ein Link öffnet heute nur die Web-App,
+weil App-Links nicht eingerichtet sind (dasselbe Thema wie D5).
+**Möglichkeiten:**
+1. Teilen mit Text und einem Link auf die Web-App (`?fact=`), ohne App-Links.
+   Wer die App hat, landet trotzdem im Browser.
+2. Wie 1, dazu App-Links, damit der Link die App öffnet. Das braucht eine
+   Domain mit Prüfdatei und Arbeit von Dairen (iOS und Android).
+3. Kein Teilen in v1.
+
+**Empfehlung:** 1 für v1, 2 danach. Teilen bringt neue Nutzer, und der Link
+funktioniert auch bei jemandem ohne App. Das neue Paket braucht deine Freigabe.
+Die Tagesgeschichte als Bild kommt danach, sie braucht zusätzlich ein Bild aus
+einem Widget.
+
+### J50 Damals/Heute in v1?
+**Lage, gesehen mit P55:** In der PWA zeigt die Akte bei Fakten mit altem Foto
+einen Knopf „Damals/Heute“: die Kamera läuft als Sucher, das alte Foto liegt
+darüber, ein Regler blendet über (`damals-heute.jsx`, E-20). Es wird kein Foto
+gespeichert. Im Neubau fehlt es (Schritt 24). Zwei Dinge hängen daran: ein
+Kamera-Paket (neue Abhängigkeit, Berechtigung mit Zweckangabe) und die alten
+Fotos selbst, die heute nicht in der App ankommen (D4).
+**Möglichkeiten:**
+1. Nach v1, zusammen mit den Bildern aus D4.
+2. In v1 ohne Kamera: altes und heutiges Foto übereinander mit Regler.
+3. In v1 wie die PWA, mit Kamera.
+
+**Empfehlung:** 1. Ohne D4 gibt es kein altes Foto, und eine Kamera-Berechtigung
+für eine Funktion, die nur bei wenigen Fakten erscheint, ist viel Aufwand im
+Store-Text und in der Datenschutzerklärung.
+
+**Entschieden (19.12.2026, nach Janeks Regel wie empfohlen):** nach v1, die Bilder hängen an D4.
+
+### J51 Soll der Weg verschwinden, wenn man die Karte verschiebt?
+**Lage, gesehen mit P27:** Nach „Weg zeigen“ liegt eine Linie zum Ziel. Die PWA
+löscht sie auch, wenn man die Karte mit dem Finger verschiebt
+(`screen-map.jsx:2948-2952`). Der Neubau behält sie beim Verschieben, weil die
+Karte kein Ereignis „Nutzer hat geschoben“ liefert (`p27-ballon-tipp.md`);
+Variante 2 braucht dafür eigene Arbeit am Karten-Host.
+**Möglichkeiten:**
+1. Linie bleibt beim Verschieben (so gebaut).
+2. Linie verschwindet beim Verschieben, wie in der PWA.
+
+**Empfehlung:** 1. Wer die Karte schiebt, schaut sich meist an, wohin der Weg
+führt. Verschwindet die Linie dabei, muss er neu tippen. Das Wegnehmen bleibt
+ein Tipp entfernt.
+
+**Entschieden (19.12.2026, nach Janeks Regel wie empfohlen):** nein, der Weg bleibt beim Verschieben stehen.
 
 ### J45 Zu blasse Schrift: welche Farben bekommen Texte?
 **Lage, gemessen mit P20:** Flutter prüft in Tests den Kontrast nach WCAG

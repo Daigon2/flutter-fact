@@ -488,7 +488,50 @@ Jagd-Feinschliff und Creator bei ihren Schritten nach v1.
 - [x] **P59 Kontowechsel ohne Datenreste** (Regel 9, aus P25). 22 Zustände
   mit A auf Gast und A auf B geprüft, drei Lecks behoben (E-159), Inventur in
   `docs/rebuild/p59-kontowechsel.md`.
-- [ ] **P55 Abgleich mit der Web-App** (Janek, 18.12.2026: ganz zum Schluss).
+
+### Aus dem Abgleich P55 (`docs/rebuild/p55-abgleich.md`)
+
+- [ ] **P60 Profil: Pass-Kopf, Design, Figur.** Kopf mit Benutzername, Münzen,
+  Geschichten und Serie (`profil.passport`, `profil.streakSub`), Schalter hell
+  und dunkel (`profil.theme`; ersetzt `ThemeMode.light` in `app.dart`, macht
+  die Nachtkarte aus P36 sichtbar), Figur wählen (E-84, der Weg bis
+  `avatarSetGenderScript` steht). *Fertig, wenn* alle drei einen Neustart
+  überstehen und die Profiltests hell und dunkel grün sind.
+- [ ] **P61 Audio-Einstellungen im Profil** (E-71). Modus, Tempo, Stimme aus
+  den Gerätestimmen der Sprache, Kopfhörer, Hilfe (`screen-profil.jsx:772-792`,
+  `:1443-1455`). Tempo über die Umrechnung in `_pluginRate`, nie direkt ans
+  Paket. *Fertig, wenn* jede Einstellung wirkt, gespeichert bleibt und ein Test
+  die Verdopplung des Tempos ausschließt.
+- [ ] **P62 Medaillen-Reste** (aus P23). Vitrine mit drei Plätzen über
+  `set_showcase_medal`, kleine Vitrine in der Ranglistenzeile, Profilrahmen in
+  Medaillenfarbe, Hinweis beim Aufstieg (`medal.toast`), Stempel „Stadt
+  komplett“ am Buchdeckel (`screen-wallet.jsx:479-487`). *Fertig, wenn* die
+  Vitrine auf der Spielerkarte erscheint und der Hinweis je Stufe genau einmal kommt.
+- [ ] **P63 Reisebuch-Reste.** Lücken-Zeile mit „Auf der Karte suchen“
+  (`screen-wallet.jsx:233-252`), „N in der Stadt“ am Deckel (`:679`), „Schon
+  gelesen“ je Stadt (`daily-story.jsx:419`), „Willkommens-Intro ansehen“
+  (`screen-wallet.jsx:568-582`, öffnet P43). *Fertig, wenn* alle vier in DE und
+  EN mit Einzahl stehen und getestet sind.
+- [ ] **P64 Daily-Reste** (`p22-daily.md`, „Nicht gebaut“). Reiseliste „Stadt
+  für meine Reise merken“ lokal wie `fact_trip_wishlist` (`daily-story.jsx:95-110`,
+  auch im Stadt-Intro), „Mehr aus einer Stadt“, „Mehr über …“, Hinweis „kennst
+  du schon“ beim Sammeln, Fortsetzen nach zehn Minuten (`:494-499`), Zeitzone über
+  `set_daily_timezone`. Teilen als Bild wartet auf J49. *Fertig, wenn* jeder Punkt einen Test hat.
+- [ ] **P65 Kartenbild.** Himmelsverlauf und Vignette (`screen-map.jsx:5001-5017`),
+  Stadtkugel je Stadt unter Zoom 11, Tipp fliegt hin (`:3641-3650`), Ring um den
+  Ziel-Marker (`:4955-4966`). Rückfall bei Kachelfehlern (`:2966`) nur, wenn
+  `maplibre_gl` ein Fehlerereignis meldet, sonst als Fund notieren. *Fertig,
+  wenn* Bildtests hell und dunkel grün sind.
+- [ ] **P66 Creator ohne Foto** (Schritt 50). Über `save_submission`,
+  `transition_submission`, `list_my_submissions`: nur mit GPS, Kategorie,
+  mindestens 80 Zeichen, Entwurf bleibt, ohne Konto das Konto-Blatt; dazu
+  „Meine Geschichten“ im Reisebuch und der Hinweis im Profil. Kein Rückfall auf
+  München (`screen-creator.jsx:211-214`, Fund), keine Münzen versprechen, solange
+  die Regel nach Freigabe aus ist. Foto: D23. *Fertig, wenn* Einreichen gegen die
+  lokale Datenbank geht und pgTAP grün bleibt.
+- [x] **P55 Abgleich mit der Web-App** (Janek, 18.12.2026: ganz zum Schluss).
+  Erledigt am 19.12.2026: 139 Zeilen in `docs/rebuild/p55-abgleich.md`, 74
+  gebaut, 20 weggelassen, 10 anders, 35 fehlen; daraus P60 bis P66, J49 bis J51, D23.
   Die Funktionsliste der PWA (`06_Planung/specs/` im Monorepo) Punkt für Punkt
   gegen den Neubau halten: gebaut, bewusst weggelassen (E3 und andere
   Entscheidungen), fehlt noch. Dazu die offenen Reste aus den Paketberichten
