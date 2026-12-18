@@ -122,7 +122,8 @@ void main() {
 
       // Glas-Leiste seit `286b4ab`, chrome.jsx:148 und :166-172.
       expect(styleOf('Karte').fontWeight, FontWeight.w900);
-      expect(styleOf('Karte').color, FactColors.light.red);
+      // P57 (J45): Rot als Schrift ist `redText`, `red` misst 3,8 : 1.
+      expect(styleOf('Karte').color, FactColors.light.redText);
       expect(styleOf('Karte').fontFamily, 'Nunito');
       expect(styleOf('Karte').fontSize, 11);
 

@@ -197,7 +197,9 @@ class _FilterButton extends StatelessWidget {
             maxLines: 1,
             style: FactTypography.heading.copyWith(
               fontSize: 13,
-              color: selected ? accent : colors.ink2,
+              color: selected
+                  ? (round ? colors.redText : colors.goldText)
+                  : colors.ink2,
             ),
           ),
         ),

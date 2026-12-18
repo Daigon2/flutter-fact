@@ -361,7 +361,7 @@ class LibraryChaptersView extends ConsumerWidget {
   }) {
     final bool locked = chapter.collected == 0;
     final LibraryChapterLook look = libraryChapterLookOf(chapter.categoryKey);
-    final Color accent = locked ? colors.ink3 : look.color;
+    final Color accent = locked ? colors.ink3Text : look.color;
     final void Function(String)? open = onOpenChapter;
 
     final Widget card = Container(

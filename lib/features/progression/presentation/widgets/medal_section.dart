@@ -227,7 +227,7 @@ class _MedalCard extends StatelessWidget {
                   MedalLook.tierName(strings, medal.tier),
                   style: FactTypography.heading.copyWith(
                     fontSize: 12,
-                    color: medal.isEarned ? tierColor : colors.ink3,
+                    color: medal.isEarned ? tierColor : colors.ink3Text,
                   ),
                 ),
                 ClipRRect(
@@ -246,7 +246,7 @@ class _MedalCard extends StatelessWidget {
                   textAlign: TextAlign.center,
                   style: FactTypography.bodyText.copyWith(
                     fontSize: 12,
-                    color: colors.ink3,
+                    color: colors.ink3Text,
                     height: 1.35,
                   ),
                 ),
@@ -373,7 +373,7 @@ Future<void> _showMedalSheet(
                             .trimRight(),
                         style: FactTypography.bodyText.copyWith(
                           fontSize: 14,
-                          color: colors.ink3,
+                          color: colors.ink3Text,
                         ),
                       ),
                     ],
@@ -387,7 +387,7 @@ Future<void> _showMedalSheet(
                 strings.text('medal.intro'),
                 style: FactTypography.bodyText.copyWith(
                   fontSize: 14,
-                  color: colors.ink3,
+                  color: colors.ink3Text,
                   height: 1.45,
                 ),
               ),
@@ -465,7 +465,7 @@ class _TierRow extends StatelessWidget {
             '$threshold $unit'.trimRight(),
             style: FactTypography.bodyText.copyWith(
               fontSize: 14,
-              color: colors.ink3,
+              color: colors.ink3Text,
             ),
           ),
           Semantics(
@@ -478,7 +478,7 @@ class _TierRow extends StatelessWidget {
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontSize: 16,
-                    color: reached ? const Color(0xFF2F8A4C) : colors.ink3,
+                    color: reached ? const Color(0xFF2F8A4C) : colors.ink3Text,
                   ),
                 ),
               ),
@@ -566,7 +566,7 @@ class _CityExpertsState extends State<_CityExperts> {
                                     ),
                               style: FactTypography.bodyText.copyWith(
                                 fontSize: 13,
-                                color: colors.ink3,
+                                color: colors.ink3Text,
                               ),
                             ),
                           ],
@@ -578,7 +578,10 @@ class _CityExpertsState extends State<_CityExperts> {
                           duration: const Duration(milliseconds: 200),
                           child: Text(
                             '▾',
-                            style: TextStyle(fontSize: 16, color: colors.ink3),
+                            style: TextStyle(
+                              fontSize: 16,
+                              color: colors.ink3Text,
+                            ),
                           ),
                         ),
                       ),
@@ -597,7 +600,7 @@ class _CityExpertsState extends State<_CityExperts> {
                   ),
                   style: FactTypography.bodyText.copyWith(
                     fontSize: 14,
-                    color: colors.ink3,
+                    color: colors.ink3Text,
                     height: 1.45,
                   ),
                 ),
@@ -742,7 +745,7 @@ class _CityRow extends StatelessWidget {
               '${city.percent}%',
               style: FactTypography.heading.copyWith(
                 fontSize: 12,
-                color: city.tier != null ? tierColor : colors.ink3,
+                color: city.tier != null ? tierColor : colors.ink3Text,
               ),
             ),
           ),
@@ -762,7 +765,7 @@ class _CityRow extends StatelessWidget {
                   line,
                   style: FactTypography.bodyText.copyWith(
                     fontSize: 13,
-                    color: colors.ink3,
+                    color: colors.ink3Text,
                     height: 1.35,
                   ),
                 ),

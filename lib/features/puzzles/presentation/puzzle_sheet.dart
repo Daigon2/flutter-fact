@@ -526,7 +526,7 @@ class PuzzleSheet extends ConsumerWidget {
               // `letterSpacing` ein `px` an, der Wert ist also absolut und
               // wird nicht mit der Schriftgröße multipliziert.
               letterSpacing: 1.5,
-              color: colors.red,
+              color: colors.redText,
               // Die Karte setzt `lineHeight: 1.5` (`:187`), und die
               // Beschriftung erbt sie in CSS. Ausdrücklich gesetzter Wert der
               // Quelle, also nach E-40 zu übernehmen.

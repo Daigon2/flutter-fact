@@ -110,7 +110,7 @@ class AuthHeader extends StatelessWidget {
       text.toUpperCase(),
       style: FactTypography.mono.copyWith(
         fontSize: 10,
-        color: colors.ink3,
+        color: colors.ink3Text,
         letterSpacing: 0.25,
       ),
     );

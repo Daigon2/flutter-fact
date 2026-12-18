@@ -60,7 +60,7 @@ class RankingVisibilitySwitch extends ConsumerWidget {
         if (setting.isSaving)
           _note(strings.text('rally.org.editor.saving'), colors.ink2)
         else if (setting.saveFailed)
-          _note(strings.text('profil.usernameSaveFailed'), colors.red),
+          _note(strings.text('profil.usernameSaveFailed'), colors.redText),
         MergeSemantics(
           child: Semantics(
             label: strings.text('ranking.showMe'),

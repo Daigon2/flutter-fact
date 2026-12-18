@@ -260,7 +260,14 @@ void main() {
       collected: <int>[1],
       medalsEarned: 2,
     );
-    await expectMeetsGuidelines(tester, skip: guidelinesAwaitingDecision);
+    await expectMeetsGuidelines(
+      tester,
+      skip: guidelinesAwaitingDecision,
+      textAwaitingDecision: <Finder, String>{
+        find.byType(LibraryHeaderCard): 'J47',
+        find.byType(LibraryBookSpine): 'J47',
+      },
+    );
   });
 
   testWidgets('ohne Medaillen-Platz kein leerer Rahmen', (tester) async {

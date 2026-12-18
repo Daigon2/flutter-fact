@@ -127,7 +127,7 @@ class _NewPasswordPageState extends ConsumerState<NewPasswordPage> {
           style: FactTypography.mono.copyWith(
             fontSize: 11,
             fontWeight: FontWeight.w600,
-            color: colors.red,
+            color: colors.redText,
             letterSpacing: 0.3,
           ),
         ),

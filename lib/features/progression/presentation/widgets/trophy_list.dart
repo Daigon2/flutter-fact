@@ -276,7 +276,7 @@ class _TrophyCard extends StatelessWidget {
                     textAlign: TextAlign.center,
                     style: FactTypography.bodyText.copyWith(
                       fontSize: 10,
-                      color: colors.ink3,
+                      color: colors.ink3Text,
                     ),
                   ),
                   if (!locked) ...<Widget>[

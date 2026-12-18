@@ -177,7 +177,7 @@ class FactPuzzleSection extends ConsumerWidget {
                   solved ? strings.text('puzzle.solved') : '›',
                   style: FactTypography.heading.copyWith(
                     fontSize: solved ? 13 : 22,
-                    color: solved ? colors.ink2 : colors.red,
+                    color: solved ? colors.ink2 : colors.redText,
                   ),
                 ),
               ],

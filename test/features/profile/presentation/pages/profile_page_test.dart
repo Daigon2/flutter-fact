@@ -130,12 +130,14 @@ void main() {
 
   group('Barrierefreiheit (P20)', () {
     testWidgets('als Gast', (WidgetTester tester) async {
+      holdPlatformViews(tester);
       await pumpApp(tester);
       await openProfile(tester);
       await expectMeetsGuidelines(tester, skip: guidelinesAwaitingDecision);
     });
 
     testWidgets('angemeldet', (WidgetTester tester) async {
+      holdPlatformViews(tester);
       await pumpApp(tester, session: signedIn);
       await openProfile(tester);
       await expectMeetsGuidelines(tester, skip: guidelinesAwaitingDecision);

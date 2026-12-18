@@ -154,8 +154,10 @@ const Color libraryVolumeNumberColor = Color(0x8CFFFFFF);
 /// Der gestrichelte Rand eines Leerplatzes (`screen-wallet.jsx:948`).
 const Color libraryEmptySlotBorderColor = Color(0x2EFFC878);
 
-/// Die Beschriftung eines Leerplatzes (`screen-wallet.jsx:955`).
-const Color libraryEmptySlotTextColor = Color(0x4DFFC878);
+/// Die Beschriftung eines Leerplatzes (`screen-wallet.jsx:955`). Die Quelle
+/// setzt `rgba(255,200,120,0.3)`, auf dem dunklen Regal 2,2 : 1. Hier 0.65
+/// (5,4 : 1), J45, P57. 0.65 * 255 = 165.75.
+const Color libraryEmptySlotTextColor = Color(0xA6FFC878);
 
 /// Der Farbverlauf der Kopfkarte, `135deg` (`screen-wallet.jsx:809`).
 const List<Color> libraryHeaderColors = <Color>[

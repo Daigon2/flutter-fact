@@ -85,7 +85,7 @@ class HuntResultView extends ConsumerWidget {
                   style: FactTypography.emphasis.copyWith(
                     fontSize: 64,
                     height: 1,
-                    color: colors.coin,
+                    color: colors.goldText,
                   ),
                 ),
                 const SizedBox(height: 4),

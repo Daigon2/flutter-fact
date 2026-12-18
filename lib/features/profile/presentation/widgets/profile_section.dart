@@ -101,7 +101,7 @@ class _ProfileSectionState extends State<ProfileSection> {
                         child: Icon(
                           Icons.expand_more,
                           size: 20,
-                          color: colors.ink3,
+                          color: colors.ink3Text,
                         ),
                       ),
                     ],

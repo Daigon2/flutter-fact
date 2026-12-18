@@ -358,7 +358,17 @@ void main() {
   group('Der Lesekern steht', () {
     testWidgets('Barrierefreiheit (P20)', (tester) async {
       await pumpFact(tester, fact: factFixture());
-      await expectMeetsGuidelines(tester, skip: guidelinesAwaitingDecision);
+      await expectMeetsGuidelines(
+        tester,
+        skip: guidelinesAwaitingDecision,
+        textAwaitingDecision: <Finder, String>{
+          // Ortszeile auf dem Bild, `rgba(255,255,255,0.4)` der Quelle.
+          find.descendant(
+            of: find.byKey(FactPage.heroKey),
+            matching: find.byType(Text),
+          ): 'J47',
+        },
+      );
     });
 
     testWidgets('Titel, Kategorie, Ort und Fakttext erscheinen', (
@@ -613,7 +623,7 @@ void main() {
 
       final Text citation = tester.widget<Text>(inBody(find.text('[1]')));
       expect(citation.style!.fontSize, 10);
-      expect(citation.style!.color, FactDetailPalette.citation);
+      expect(citation.style!.color, FactDetailPalette.light.citation);
       expect(citation.style!.fontFamily, 'JetBrainsMono');
     });
 

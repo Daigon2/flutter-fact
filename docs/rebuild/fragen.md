@@ -433,6 +433,8 @@ auf allen sechs Seiten.
 
 **Entschieden (18.12.2026, nach Janeks Regel wie empfohlen):** eigene, dunklere Textfarben, Flächen und Knöpfe bleiben. Paket P57. Die Farbwerte sieht Janek am Gerät und kann sie dort noch ändern.
 
+**Gebaut (P57, 18.12.2026):** `ink3Text` `#745E3E`, `redText` `#C02E0A`, `goldText` `#846500`, Weiß auf `redFill` `#DC360D` (4,6 : 1); dunkel `#958C82`, `#F2522A`, `#C49A0A`. Tabelle mit Messwerten in `docs/rebuild/p57-kontrast.md`. Was auf farbigen Markenflächen steht, ist J47.
+
 ### J46 Android verlangt 48 Pixel große Tippflächen, die PWA hat 44
 **Lage, gemessen mit P20:** Die runden Knöpfe (Standort, Zurück, Merken) und
 die Wahlchips im Profil (DE/EN, Normal/Groß) sind 44 × 44 Pixel groß. Das ist
@@ -450,6 +452,38 @@ Prüfung `androidTapTarget` ist bis zur Entscheidung ausgesetzt; der Umbau
 steht als Teil von P57 in der Warteschlange.
 
 **Entschieden (18.12.2026, nach Janeks Regel wie empfohlen):** unsichtbare Tippfläche 48, sichtbar bleibt 44. Paket P57.
+
+**Gebaut (P57, 18.12.2026):** Standort, Zurück, Merken und die Wahlchips mit unsichtbarem Rand, dazu Felder und Links von Anmeldung und Registrierung. Sichtbar wuchsen nur Eingabeboxen (2 bis 4 Pixel), Liste in `docs/rebuild/p57-kontrast.md`.
+
+### J47 Schrift auf farbigen Markenflächen
+**Lage, gemessen mit P57:** Drei Stellen bestehen den Kontrast nicht, und eine
+dunklere Textfarbe hilft dort nicht, weil die Schrift weiß oder golden auf
+einer farbigen Fläche steht:
+- die Kopfkarte des Reisebuchs: weiße und goldene Schrift auf dem Verlauf von
+  Hellorange `#FF8A55` nach Rot, gemessen 2,0 bis 3,4 : 1. Selbst volles Weiß
+  bestünde erst auf einem Rot ab etwa `#DC360D`, Gold auf Rot bei kleiner
+  Schrift gar nicht;
+- die Buchrücken: Bandnummer und Zähler in halbtransparentem Weiß (2,7 bis
+  3,9 : 1). Unter den zwölf Städtefarben sind helle (Gelb `#F5C518`, Grün
+  `#34D399`, Hellblau `#38BDF8`), auf denen auch volles Weiß zu blass ist;
+- die Ortszeile auf dem Bild der Akte, Weiß 40 % (2,2 : 1). Sie steht dort,
+  wo das Bild in den hellen Grund übergeht.
+In den Tests sind genau diese Teilbäume bis zur Entscheidung ausgenommen
+(`textAwaitingDecision`), alles andere auf den Seiten wird geprüft.
+**Möglichkeiten:**
+1. Kopfkarte im Verlauf dunkler (Rot statt Hellorange, etwa `#C0340C` nach
+   `#8E1E05`), Zahlen weiß statt gold; Buchrücken wählen Weiß oder dunkle
+   Schrift je nach Helligkeit der Stadtfarbe; Ortszeile auf dem Bild deckend
+   weiß mit leichtem Schatten.
+2. Flächen lassen, Schrift dort größer und fett (3 : 1 reicht dann). Hilft
+   bei der Kopfkarte nur teilweise.
+3. So lassen; die Stellen sind Zierde, die Zahlen stehen auch anderswo.
+
+**Empfehlung:** 1. Die Kopfkarte ist das Erste, was man im Reisebuch liest,
+und draußen in der Sonne heute kaum lesbar. Der Charakter (Rot, Gold auf den
+Münzen) bleibt. Die Farbwerte gehören Janek, deshalb nicht ohne Ja gebaut.
+
+**Entschieden (18.12.2026, nach Janeks Regel wie empfohlen):** Möglichkeit 1, Paket P58. Janek sieht die Farben am Gerät und kann sie dort noch ändern.
 
 ### J44 Sprechblasen am Tagesballon
 **Lage, gebaut mit P54:** Der goldene Ballon steht neben der Figur, mit Schild

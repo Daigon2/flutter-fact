@@ -369,7 +369,8 @@ void main() {
       expect(border.left.width, 3);
       expect(
         styleOf(tester, PuzzleSheet.taskLabelKey).color,
-        FactColors.light.red,
+        // P57 (J45): die Beschriftung ist Schrift, der Rand bleibt `red`.
+        FactColors.light.redText,
       );
     });
 

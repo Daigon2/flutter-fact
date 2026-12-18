@@ -298,7 +298,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
             style: FactTypography.mono.copyWith(
               fontSize: 10,
               fontWeight: FontWeight.w600,
-              color: colors.red,
+              color: colors.redText,
               letterSpacing: 0.3,
             ),
           ),
@@ -397,7 +397,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
               .toUpperCase(),
           style: FactTypography.mono.copyWith(
             fontSize: 10,
-            color: context.factColors.ink3,
+            color: context.factColors.ink3Text,
             letterSpacing: 0.15,
           ),
         ),
@@ -454,7 +454,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                 strings.text('auth.createAccount'),
                 style: FactTypography.heading.copyWith(
                   fontSize: 13,
-                  color: colors.red,
+                  color: colors.redText,
                   decoration: TextDecoration.underline,
                   decorationColor: const Color.fromRGBO(232, 56, 13, 0.4),
                 ),
@@ -479,6 +479,6 @@ class _LoginPageState extends ConsumerState<LoginPage> {
   void _openSignup() => widget.onOpenSignup();
 
   /// Unsichtbarer Rand über und unter dem Link der Fußzeile: 18 Pixel Zeile
-  /// plus zweimal 13 ergeben die 44 Pixel aus [AuthField.minTapSize].
-  static const double _linkTapInset = 13;
+  /// plus zweimal 15 ergeben die 48 Pixel aus [AuthField.minTapSize].
+  static const double _linkTapInset = 15;
 }

@@ -231,7 +231,7 @@ class _HuntStartPointViewState extends ConsumerState<HuntStartPointView> {
                     fontSize: 11,
                     fontWeight: FontWeight.w700,
                     letterSpacing: 1.5,
-                    color: colors.red,
+                    color: colors.redText,
                   ),
                 ),
                 // `marginBottom: 4` an der Kickerzeile, `:3054`.

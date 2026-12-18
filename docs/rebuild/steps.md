@@ -97,7 +97,9 @@ Pakete P06 bis P11.
   Regel 27 im Architektur-Check), Overrides als Liste (P19, fertig:
   `productionOverrides` trägt auch einen `ProviderContainer` ohne Widget),
   Prüfer (P20, fertig: i18n-Scan, Barrierefreiheit auf sechs Seiten, Fakes in
-  `test/support/`; E-155, offen J45 und J46 als P57).
+  `test/support/`; E-155), Kontrast und Tippflächen (P57, fertig: eigene
+  Textfarben nach J45, 48er Tippflächen nach J46, alle Prüfungen auf allen
+  Hauptseiten und der Registrierung; E-156, offen J47).
   Sie stehen nur in
   `docs/rebuild/queue.md`.
 - **Die Titel** sind die aus `REBUILD_STATUS.md`, wo nötig ins Deutsche

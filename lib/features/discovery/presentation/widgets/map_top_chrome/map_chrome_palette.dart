@@ -18,6 +18,7 @@ class MapChromePalette {
     required this.muted,
     required this.coinPillBackground,
     required this.coinPillBorder,
+    required this.coinText,
     required this.levelTrack,
     required this.levelInnerBackground,
     required this.levelText,
@@ -39,6 +40,9 @@ class MapChromePalette {
     coinPillBackground: Color(0xEBF0FFF8),
     // `rgba(80,160,80,0.25)`, `:689`.
     coinPillBorder: Color(0x4050A050),
+    // Quelle `#F5C518` (`:727`), auf der hellen Pille 1,6 : 1. Hier das
+    // dunkle Gold, das die Quelle selbst für die Level-Ziffer nimmt (J45, P57).
+    coinText: Color(0xFF7A5C00),
     // `rgba(0,0,0,0.08)`, `:732`.
     levelTrack: Color(0x14000000),
     // `#FDF7E8`, `:738`.
@@ -66,6 +70,8 @@ class MapChromePalette {
     coinPillBackground: Color(0xDB120E0A),
     // `rgba(255,200,120,0.12)`, `:688`.
     coinPillBorder: Color(0x1FFFC878),
+    // `#F5C518`, `:727`.
+    coinText: Color(0xFFF5C518),
     // `rgba(255,255,255,0.10)`, `:732`.
     levelTrack: Color(0x1AFFFFFF),
     // `#1A1410`, `:738`.
@@ -95,6 +101,10 @@ class MapChromePalette {
 
   /// Rahmen der Coin-Pille, dieselbe eigene Palette.
   final Color coinPillBorder;
+
+  /// Münzzahl in der Coin-Pille. Die Quelle nimmt in beiden Fassungen
+  /// `#F5C518`; auf der hellen Pille ist das unlesbar (P57).
+  final Color coinText;
 
   /// Ungefüllter Teil des Level-Rings.
   final Color levelTrack;

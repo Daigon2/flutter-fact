@@ -43,8 +43,9 @@ class FactDetailPalette {
     ink: Color(0xFF1A1208),
     // `#5C4A30`, `:240`.
     ink2: Color(0xFF5C4A30),
-    // `#A08860`, `:241`.
-    ink3: Color(0xFFA08860),
+    // Quelle `#A08860`, `:241`, misst auf der Karte 2,9 : 1. Als Schrift
+    // `FactColors.light.ink3Text` (J45, P57).
+    ink3: Color(0xFF745E3E),
     // `rgba(140,100,40,0.12)`, `:242`. 0.12 * 255 = 30.6.
     border: Color(0x1F8C6428),
   );
@@ -59,15 +60,18 @@ class FactDetailPalette {
     ink: Color(0xFFF2EEE8),
     // `rgba(255,255,255,0.75)`, `:240`. 0.75 * 255 = 191.25.
     ink2: Color(0xBFFFFFFF),
-    // `rgba(255,255,255,0.35)`, `:241`. 0.35 * 255 = 89.25.
-    ink3: Color(0x59FFFFFF),
+    // Quelle `rgba(255,255,255,0.35)`, `:241`, misst auf der Karte 3,2 : 1.
+    // Hier 0.5 (5,1 : 1 auf `#251F17`), J45, P57. 0.5 * 255 = 127.5.
+    ink3: Color(0x80FFFFFF),
     // `rgba(255,255,255,0.07)`, `:242`. 0.07 * 255 = 17.85.
     border: Color(0x12FFFFFF),
   );
 
-  /// `var(--stamp)` an der Zitat-Hochziffer, `:13`. In beiden Fassungen
-  /// derselbe Wert, siehe `FactColors.red`.
-  static const Color citation = Color(0xFFE8380D);
+  /// Die Zitat-Hochziffer, `var(--stamp)` in der Quelle (`:13`). Sie ist
+  /// Schrift, deshalb `FactColors.redText` je Helligkeit: `#E8380D` misst
+  /// auf Creme 3,9 : 1 (J45, P57).
+  Color get citation =>
+      this == light ? const Color(0xFFC02E0A) : const Color(0xFFF2522A);
 
   /// Die Fassung zu einer Helligkeit.
   static FactDetailPalette of(Brightness brightness) =>
@@ -85,7 +89,8 @@ class FactDetailPalette {
   /// `ink2`, der Lesetext.
   final Color ink2;
 
-  /// `ink3`, Beiwerk und Marginalien.
+  /// `ink3`, Beiwerk und Marginalien. Nur Schrift, deshalb mit den
+  /// Textwerten aus J45 (P57) und nicht mit den blassen Werten der Quelle.
   final Color ink3;
 
   /// `border`, der Rahmen um Pillen und Kästen.

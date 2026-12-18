@@ -34,6 +34,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../../../support/accessibility.dart';
 import '../../../../support/app_fonts.dart';
 import '../../fake_auth_repository.dart';
 
@@ -1150,6 +1151,32 @@ void main() {
       await tester.ensureVisible(find.text('Bereits Mitglied?'));
       await tester.pumpAndSettle();
       expect(find.text('Mit Google'), findsOneWidget);
+    });
+  });
+
+  // Die Registrierung gehörte nicht zu den sechs Seiten von P20. Benutzername
+  // und Stadtwahl haben eigene Eingabefelder (`UsernameField`, `CityPicker`),
+  // gebaut wie `AuthField` vor E-155; hier gemessen wie dort.
+  group('Barrierefreiheit (P57)', () {
+    testWidgets('Formular mit Benutzername und Stadtwahl', (tester) async {
+      await pumpSignup(tester);
+      expect(find.byType(UsernameField), findsOneWidget);
+      expect(find.byType(CityPicker), findsOneWidget);
+      await expectMeetsGuidelines(tester, skip: guidelinesAwaitingDecision);
+    });
+
+    testWidgets('mit gewählter Stadt und ausgefülltem Benutzernamen', (
+      tester,
+    ) async {
+      await pumpSignup(tester);
+      await tester.enterText(usernameInput(), 'fact_fan');
+      await tester.enterText(cityQueryInput(), 'M');
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('München DE'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('München DE'));
+      await tester.pumpAndSettle();
+      await expectMeetsGuidelines(tester, skip: guidelinesAwaitingDecision);
     });
   });
 }

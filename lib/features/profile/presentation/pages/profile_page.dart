@@ -259,7 +259,7 @@ class ProfilePage extends ConsumerWidget {
                 minimumSize: const Size(48, 48),
                 padding: EdgeInsets.zero,
                 alignment: Alignment.centerLeft,
-                foregroundColor: colors.red,
+                foregroundColor: colors.redText,
                 textStyle: FactTypography.heading.copyWith(fontSize: 14),
               ),
               child: Text(strings.text('profil.deleteAccount')),
@@ -279,7 +279,7 @@ class ProfilePage extends ConsumerWidget {
         : () => unawaited(_askSignOut(context, strings)),
     style: OutlinedButton.styleFrom(
       minimumSize: const Size.fromHeight(48),
-      foregroundColor: colors.red,
+      foregroundColor: colors.redText,
       side: BorderSide(color: colors.red.withValues(alpha: 0.4)),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.all(Radius.circular(14)),

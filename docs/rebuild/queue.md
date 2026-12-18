@@ -426,10 +426,11 @@ Jagd-Feinschliff und Creator bei ihren Schritten nach v1.
   kein hartes Deutsch), `meetsGuideline` auf den Hauptseiten, Fakes nach
   `test/support/`.
   Fertig am 18.12.2026: Scan ohne Fund, Tippflächen der Anmeldung behoben (E-155), Kontrast und 48 Pixel warten auf J45 und J46, `docs/rebuild/p20-pruefer.md`.
-- [ ] **P57 Kontrast und Tippflächen nach J45 und J46.** Textfarben und
+- [x] **P57 Kontrast und Tippflächen nach J45 und J46.** Textfarben und
   48-Pixel-Tippflächen nach Entscheidung bauen, dann `textContrast` und
   `androidTapTarget` aus `guidelinesAwaitingDecision` streichen. Dazu
   `UsernameField` und `CityPicker` der Registrierung messen wie in E-155.
+  Fertig am 18.12.2026: vier Textfarben, 48er Tippflächen, eigene Kontrastprüfung, Registrierung behoben (E-156), Markenflächen offen als J47, `docs/rebuild/p57-kontrast.md`.
 
 ### Funde unterwegs
 
@@ -490,6 +491,10 @@ Jagd-Feinschliff und Creator bei ihren Schritten nach v1.
 - [x] **P56 Sprechblasen am Daily-Ballon** (J44 wie empfohlen, E-153). Erledigt
   am 18.12.2026 (`p22-daily.md`, P54): Erklärung einmal je Gerät, „Heute“ einmal
   je Server-Tag, vorlesbar, ohne Drehen und Glänzen. Am Gerät nicht angesehen.
+- [ ] **P58 Schrift auf farbigen Markenflächen** (J47 wie empfohlen). Kopfkarte
+  des Reisebuchs im dunkleren Rotverlauf mit weißen Zahlen, Buchrücken wählen
+  helle oder dunkle Schrift nach der Stadtfarbe, Ortszeile auf dem Akte-Bild
+  deckend weiß mit Schatten; danach `textAwaitingDecision` leeren.
 - [ ] **P25 Kommentar-Abbau.** Datierte Geschichte aus dem Code in die Doku.
 - [ ] **P55 Abgleich mit der Web-App** (Janek, 18.12.2026: ganz zum Schluss).
   Die Funktionsliste der PWA (`06_Planung/specs/` im Monorepo) Punkt für Punkt

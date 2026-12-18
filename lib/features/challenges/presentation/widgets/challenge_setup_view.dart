@@ -548,7 +548,7 @@ class _ChallengeSetupViewState extends ConsumerState<ChallengeSetupView> {
                 style: FactTypography.mono.copyWith(
                   fontSize: 10,
                   letterSpacing: 0.2,
-                  color: colors.ink3,
+                  color: colors.ink3Text,
                 ),
               ),
             ],
