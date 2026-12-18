@@ -66,8 +66,8 @@ class RankingVisibilityNotifier extends AsyncNotifier<RankingVisibility> {
       );
       if (confirmed != before.visible) {
         ref
-          ..invalidate(leaderboardProvider(account))
-          ..invalidate(ownRankedPlayerProvider(account));
+          ..invalidate(leaderboardProvider)
+          ..invalidate(ownRankedPlayerProvider);
       }
     } finally {
       link.close();

@@ -1,12 +1,24 @@
 import 'dart:async';
 
+import 'package:fact_app/features/progression/domain/entities/leaderboard_filter.dart';
 import 'package:fact_app/features/progression/domain/entities/ranked_player.dart';
 import 'package:fact_app/features/progression/domain/repositories/leaderboard_repository.dart';
 
 /// Rangliste ohne Server. Antworten lassen sich anhalten und scheitern.
 class FakeLeaderboardRepository implements LeaderboardRepository {
+  /// Die Liste für jeden Filter ohne eigenen Eintrag in [boards].
   List<RankedPlayer> players = <RankedPlayer>[];
+
+  /// Listen je Filter (P24).
+  Map<LeaderboardFilter, List<RankedPlayer>> boards =
+      <LeaderboardFilter, List<RankedPlayer>>{};
+
+  /// Der eigene Eintrag für jeden Filter ohne eigenen Eintrag in [ownBoards].
   Map<String, RankedPlayer?> ownByAccount = <String, RankedPlayer?>{};
+
+  /// Eigene Einträge je Konto und Filter (P24).
+  Map<(String, LeaderboardFilter), RankedPlayer?> ownBoards =
+      <(String, LeaderboardFilter), RankedPlayer?>{};
 
   /// Abweichende Karten; ohne Eintrag gilt, was oben steht.
   Map<String, RankedPlayer?> cards = <String, RankedPlayer?>{};
@@ -38,6 +50,8 @@ class FakeLeaderboardRepository implements LeaderboardRepository {
   bool offlineAfterWrite = false;
 
   int topReads = 0;
+  final List<LeaderboardFilter> topFilters = <LeaderboardFilter>[];
+  final List<LeaderboardFilter> ownFilters = <LeaderboardFilter>[];
   int visibilityReads = 0;
   final List<String> ownReads = <String>[];
   final List<String> cardReads = <String>[];
@@ -49,11 +63,15 @@ class FakeLeaderboardRepository implements LeaderboardRepository {
   }
 
   @override
-  Future<List<RankedPlayer>> top({required int limit}) async {
+  Future<List<RankedPlayer>> top({
+    required LeaderboardFilter filter,
+    required int limit,
+  }) async {
     topReads++;
+    topFilters.add(filter);
     await holdTop?.future;
     _checkNetwork();
-    return players.take(limit).toList();
+    return (boards[filter] ?? players).take(limit).toList();
   }
 
   @override
@@ -69,11 +87,20 @@ class FakeLeaderboardRepository implements LeaderboardRepository {
   }
 
   @override
-  Future<RankedPlayer?> own(String userId) async {
+  Future<RankedPlayer?> own(
+    String userId, {
+    required LeaderboardFilter filter,
+  }) async {
     ownReads.add(userId);
+    ownFilters.add(filter);
     await holdOwn[userId]?.future;
     _checkNetwork();
-    return hidden.contains(userId) ? null : ownByAccount[userId];
+    if (hidden.contains(userId)) {
+      return null;
+    }
+    return ownBoards.containsKey((userId, filter))
+        ? ownBoards[(userId, filter)]
+        : ownByAccount[userId];
   }
 
   @override

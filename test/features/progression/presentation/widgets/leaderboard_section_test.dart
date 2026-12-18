@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:ui' show Tristate;
 
 import 'package:fact_app/app/localization/app_language.dart';
 import 'package:fact_app/app/localization/language_preference_store.dart';
@@ -6,9 +7,11 @@ import 'package:fact_app/app/localization/localization_providers.dart';
 import 'package:fact_app/app/theme/fact_theme.dart';
 import 'package:fact_app/features/progression/application/leaderboard_providers.dart';
 import 'package:fact_app/features/progression/application/progress_providers.dart';
+import 'package:fact_app/features/progression/domain/entities/leaderboard_filter.dart';
 import 'package:fact_app/features/progression/domain/entities/ranked_player.dart';
 import 'package:fact_app/features/progression/presentation/widgets/leaderboard_section.dart';
 import 'package:fact_app/features/progression/presentation/widgets/player_card_sheet.dart';
+import 'package:fact_app/kernel/city_id.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -18,7 +21,7 @@ import '../../../../support/app_fonts.dart';
 import '../../fake_leaderboard_repository.dart';
 
 /// Rangliste und Spielerkarte, `RnkLeaderboard` und `RnkPlayerCard` in
-/// `screen-profil.jsx:17-226` (P10).
+/// `screen-profil.jsx:17-226` (P10, Filter P24).
 void main() {
   setUpAll(loadAppFonts);
 
@@ -64,6 +67,7 @@ void main() {
     Size size = const Size(390, 844),
     double textScale = 1,
     ThemeData? theme,
+    List<RankingCity> cities = const <RankingCity>[],
   }) async {
     tester.view
       ..physicalSize = size * 3
@@ -91,10 +95,10 @@ void main() {
             routes: <RouteBase>[
               GoRoute(
                 path: '/',
-                builder: (context, state) => const Scaffold(
+                builder: (context, state) => Scaffold(
                   body: SingleChildScrollView(
-                    padding: EdgeInsets.all(30),
-                    child: LeaderboardSection(),
+                    padding: const EdgeInsets.all(30),
+                    child: LeaderboardSection(cities: cities),
                   ),
                 ),
               ),
@@ -127,13 +131,101 @@ void main() {
     expect(find.textContaining('Geschichte'), findsNothing);
   });
 
-  testWidgets('keine Filter, aber die Zeile sagt, welche Liste es ist', (
-    tester,
-  ) async {
-    await pumpSection(tester);
+  group('Filter (P24)', () {
+    const CityId berlinId = CityId('berlin');
+    const List<RankingCity> cities = <RankingCity>[
+      RankingCity(id: berlinId, name: 'Berlin'),
+      RankingCity(id: CityId('rom'), name: 'Rom'),
+    ];
+    const LeaderboardFilter berlinAll = LeaderboardFilter(
+      period: RankingPeriod.allTime,
+      city: berlinId,
+    );
 
-    expect(find.text('Global · Gesamt'), findsOneWidget);
-    expect(find.text('Woche'), findsNothing);
+    bool isSelected(WidgetTester tester, String label) =>
+        tester
+            .getSemantics(find.bySemanticsLabel(label))
+            .flagsCollection
+            .isSelected ==
+        Tristate.isTrue;
+
+    testWidgets('Woche und global sind vorgewählt, wie in der PWA', (
+      tester,
+    ) async {
+      await pumpSection(tester, cities: cities);
+
+      for (final String label in <String>[
+        'Woche',
+        'Gesamt',
+        'Global',
+        'Berlin',
+        'Rom',
+      ]) {
+        expect(find.text(label), findsOneWidget, reason: label);
+      }
+      expect(isSelected(tester, 'Woche'), isTrue);
+      expect(isSelected(tester, 'Global'), isTrue);
+      expect(isSelected(tester, 'Gesamt'), isFalse);
+      expect(repository.topFilters, <LeaderboardFilter>[
+        LeaderboardFilter.initial,
+      ]);
+    });
+
+    testWidgets('Stadt und Zeitraum laden ihre Liste und den eigenen Platz '
+        'darin', (tester) async {
+      repository
+        ..boards[berlinAll] = <RankedPlayer>[cleo]
+        ..ownBoards[('konto-1', berlinAll)] = far;
+      await pumpSection(tester, cities: cities);
+
+      await tester.tap(find.text('Berlin'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Gesamt'));
+      await tester.pumpAndSettle();
+
+      expect(repository.topFilters.last, berlinAll);
+      expect(repository.ownFilters.last, berlinAll);
+      expect(find.text('cleo'), findsOneWidget);
+      expect(find.text('anna'), findsNothing);
+      expect(find.text('Dein Rang'), findsOneWidget);
+      expect(find.text('12345'), findsOneWidget);
+      expect(isSelected(tester, 'Berlin'), isTrue);
+      expect(isSelected(tester, 'Gesamt'), isTrue);
+    });
+
+    testWidgets('beim Wechsel steht nicht die alte Liste unter dem neuen '
+        'Knopf', (tester) async {
+      await pumpSection(tester, cities: cities);
+      repository.holdTop = Completer<void>();
+
+      await tester.tap(find.text('Berlin'));
+      await tester.pump();
+
+      expect(find.text('anna'), findsNothing);
+      expect(find.text('Lädt …'), findsOneWidget);
+      repository.holdTop!.complete();
+      await tester.pumpAndSettle();
+      expect(find.text('anna'), findsOneWidget);
+    });
+
+    testWidgets('eine leere Woche sagt das, ohne Fehler', (tester) async {
+      repository.boards[const LeaderboardFilter(city: berlinId)] =
+          <RankedPlayer>[];
+      await pumpSection(tester, cities: cities);
+
+      await tester.tap(find.text('Berlin'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Noch keine Einträge'), findsOneWidget);
+      expect(find.text('Nochmal versuchen'), findsNothing);
+    });
+
+    testWidgets('ohne Städte gibt es nur Global', (tester) async {
+      await pumpSection(tester);
+
+      expect(find.text('Global'), findsOneWidget);
+      expect(find.text('Berlin'), findsNothing);
+    });
   });
 
   testWidgets('die eigene Zeile trägt „(Du)“ und steht nicht doppelt', (
@@ -255,18 +347,24 @@ void main() {
       expect(find.text('Vitrine'), findsNothing);
     });
 
-    testWidgets('nimmt den frischen Stand vom Server', (tester) async {
+    testWidgets('Platz und Punkte bleiben die der Liste, die Vitrine kommt '
+        'frisch (P24)', (tester) async {
+      // get_player_card kennt nur global und gesamt. Aus der Wochenliste
+      // geöffnet, stünde sonst ein anderer Platz auf der Karte als in der
+      // Zeile.
       repository.cards['handle-ben'] = const RankedPlayer(
         handle: 'handle-ben',
         username: 'ben',
         score: 200,
-        rank: 1,
+        rank: 7,
+        medals: <String>['Frühaufsteher'],
       );
       await pumpSection(tester);
       await tester.tap(find.text('ben'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Platz 1 · 200 Punkte'), findsOneWidget);
+      expect(find.text('Platz 1 · 120 Punkte'), findsOneWidget);
+      expect(find.text('Frühaufsteher'), findsOneWidget);
     });
 
     testWidgets('ohne Netz bleiben die Werte der Zeile', (tester) async {
@@ -401,7 +499,9 @@ void main() {
     repository.ownByAccount['konto-1'] = far;
     await pumpSection(tester, language: AppLanguage.en);
 
-    expect(find.text('Global · All-time'), findsOneWidget);
+    for (final String label in <String>['Week', 'All-time', 'Global']) {
+      expect(find.text(label), findsOneWidget, reason: label);
+    }
     expect(find.text('120 points'), findsNWidgets(2));
     expect(find.text('1 point'), findsOneWidget);
     expect(find.text('Your rank'), findsOneWidget);

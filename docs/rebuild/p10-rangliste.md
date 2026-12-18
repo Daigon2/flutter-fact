@@ -108,7 +108,7 @@ Rangliste von `app_routes.dart`.
 |---|---|
 | „N Punkte“ statt „N Geschichten“ | `score` sind Punkte, eine Geschichte bringt 10. Drei Geschichten hießen sonst „30 Geschichten“. Durch 10 teilen wäre geraten: die Regel ist änderbar. D8. |
 | Kein Titel, auch nicht auf der eigenen Karte | XP liefert die RPC nicht. Nur bei sich selbst einen Titel zu sehen, zeigte eine andere Karte als die, die alle sehen. D8. |
-| Keine Filter, dafür die Zeile „Global · Gesamt“ | Der Server kann nur diese Liste. Filter kommen mit P24. |
+| ~~Keine Filter~~ | Seit P24 mit Woche, Gesamt und Städten, siehe `p24-rangliste.md`. |
 | Niemand mit 0 Punkten, kein eigener Platz bei 0 Punkten | Wie die PWA („Gesamt“). Sonst bekämen beim Start alle Gold. |
 | Gleicher Platz bei gleichen Punkten | Der Server macht es richtig, die PWA nicht (E-99). |
 | Keine kleine Vitrine in der Zeile | Medaillen-Bilder kommen mit P23; bis dahin sähen alle gleich aus. |
@@ -126,4 +126,4 @@ hört weder Platz noch Punkte), E-99 (Gleichstand).
 - J22: Schalter gebaut, anfangs an; der Eigentümer kann es noch ändern.
 - J23: Texte und Gäste.
 - D8: Geschichten und Titel auf der Karte.
-- P24: je Stadt und Woche.
+- ~~P24: je Stadt und Woche.~~ Erledigt, `p24-rangliste.md`.

@@ -1,11 +1,13 @@
 import 'package:fact_app/core/diagnostics/diagnostic_sink.dart';
 import 'package:fact_app/core/types/operation_id.dart';
+import 'package:fact_app/features/progression/domain/entities/leaderboard_filter.dart';
 import 'package:fact_app/features/progression/domain/entities/ranked_player.dart';
 import 'package:fact_app/features/progression/domain/repositories/leaderboard_repository.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-/// Liest `get_leaderboard` und `get_player_card` und schreibt die eigene
-/// Sichtbarkeit über `set_rankings_visibility`
+/// Liest `get_ranking` und `get_my_ranking` (P24,
+/// `20261218110000_ranking_city_week.sql`) und `get_player_card`, schreibt
+/// die eigene Sichtbarkeit über `set_rankings_visibility`
 /// (`20261023094152_public_progression_foundation.sql`).
 class SupabaseLeaderboardRepository implements LeaderboardRepository {
   /// Liest über den Client, meldet an die Diagnosesenke.
@@ -15,8 +17,11 @@ class SupabaseLeaderboardRepository implements LeaderboardRepository {
     this._visibilityTimeout = const Duration(seconds: 10),
   });
 
-  /// Die Liste.
-  static const String listFunction = 'get_leaderboard';
+  /// Die Liste je Stadt und Zeitraum.
+  static const String listFunction = 'get_ranking';
+
+  /// Der eigene Platz je Stadt und Zeitraum.
+  static const String ownFunction = 'get_my_ranking';
 
   /// Ein einzelner Eintrag.
   static const String cardFunction = 'get_player_card';
@@ -37,10 +42,13 @@ class SupabaseLeaderboardRepository implements LeaderboardRepository {
   final Duration _visibilityTimeout;
 
   @override
-  Future<List<RankedPlayer>> top({required int limit}) => _guard(() async {
+  Future<List<RankedPlayer>> top({
+    required LeaderboardFilter filter,
+    required int limit,
+  }) => _guard(() async {
     final Object? answer = await _client.rpc<Object?>(
       listFunction,
-      params: <String, dynamic>{'p_limit': limit},
+      params: <String, dynamic>{..._filter(filter), 'p_limit': limit},
     );
     if (answer is! List<Object?>) {
       throw const LeaderboardUnavailable('unreadable_list');
@@ -51,20 +59,36 @@ class SupabaseLeaderboardRepository implements LeaderboardRepository {
   @override
   Future<RankedPlayer?> card(String handle) => _guard(() => _card(handle));
 
-  /// Der Server markiert die eigene Zeile nicht. `public.profiles` zeigt jedem
-  /// Konto nur sich selbst und nennt dabei die öffentliche Kennung.
+  /// Der Server nimmt das Konto aus dem Token. Gilt gerade ein anderes als
+  /// [userId], vor oder nach der Frage, wäre die Antwort dessen Platz.
   @override
-  Future<RankedPlayer?> own(String userId) => _guard(() async {
-    final List<Map<String, dynamic>> rows = await _client
-        .from(profileView)
-        .select('public_handle,username')
-        .eq('id', userId)
-        .limit(1);
-    if (rows.isEmpty || rows.first['username'] == null) {
-      return null;
-    }
-    return _card(_text(rows.first, 'public_handle'));
+  Future<RankedPlayer?> own(
+    String userId, {
+    required LeaderboardFilter filter,
+  }) => _guard(() async {
+    _requireAccount(userId);
+    final Object? answer = await _client.rpc<Object?>(
+      ownFunction,
+      params: _filter(filter),
+    );
+    _requireAccount(userId);
+    return answer == null ? null : _player(answer);
   });
+
+  void _requireAccount(String userId) {
+    if (_client.auth.currentUser?.id != userId) {
+      throw const LeaderboardUnavailable('account_changed');
+    }
+  }
+
+  static Map<String, dynamic> _filter(LeaderboardFilter filter) =>
+      <String, dynamic>{
+        'p_city': filter.city?.value,
+        'p_period': switch (filter.period) {
+          RankingPeriod.week => 'week',
+          RankingPeriod.allTime => 'all',
+        },
+      };
 
   @override
   Future<bool> isVisible(String userId) => _guard(

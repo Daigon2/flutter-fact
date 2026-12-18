@@ -381,7 +381,48 @@ nach. Für die Teststadt gibt es `private.sync_medals(konto, true)`, nur für
 **Bitte prüfen:** die neuen Rechte von `fact_runtime` auf `user_medals`, und ob
 dir Trigger auf zwei heißen Tabellen recht sind.
 
+### D22 Rangliste je Stadt und Woche: Leserechte und Kosten
+**Lage, gebaut mit P24:** Migration `20261218110000_ranking_city_week.sql`,
+keine neue Tabelle, Tests in `98_rangliste`. `get_ranking` und
+`get_my_ranking` rechnen live aus `private.progress_entries`. Dafür bekommt
+`fact_public_reader` Lesezugriff auf das Journal (Policy: nur gelistete
+Konten) und auf die Spalten von `reward_claims`, `reward_cause_claims`,
+`reward_sources`, `puzzles`, `facts` und `cities`, die zur Stadt führen, dazu
+`execute` auf `request_actor` und `request_claims`. Neu ist der Index
+`progress_entries_created`. Die Woche beginnt Montag 0 Uhr in der Zeitzone
+der Stadt; global zählt jede Buchung in der Woche ihrer Stadt.
+Gemessen mit 500 000 Journalzeilen: Wochenlisten 45 bis 120 ms, „Stadt
+gesamt“ 0,6 s (Tabelle in `p24-rangliste.md`).
+**Möglichkeiten:**
+1. Live rechnen wie gebaut.
+2. Eine Summe je Konto und Stadt, gepflegt per Trigger auf dem Journal; neue
+   Tabelle, also auch in `delete_my_account`.
+3. Eine materialisierte Sicht, die ein Lauf regelmäßig auffrischt.
+
+**Empfehlung, so gebaut:** 1. Kein zweiter Stand, der vom Journal abweichen
+kann, und beim Löschen nichts zusätzlich. Auf 2 umstellen, wenn „Stadt
+gesamt“ in der Produktion über 300 ms braucht.
+**Bitte prüfen:** die Leserechte der Rolle, und ob „globale Woche = Summe der
+Stadtwochen“ zu deinem Bild passt.
+
 ## An Janek
+
+### J43 Was zählt die Wochenrangliste, und welcher Platz steht im Reisebuch?
+**Lage, gebaut mit P24:** Die PWA zählt in der Woche gesammelte Geschichten
+und zeigt „N Geschichten“. Hier zählt jede Liste Punkte, wie die Gesamtliste
+seit P10 („N Punkte“, eine Geschichte bringt 10, D8). Kommt für Rätsel einmal
+ein Punktwert dazu, zählt er mit. Die Pille im Reisebuch zeigt jetzt wie in
+der PWA den Platz global in dieser Woche; bisher war es global gesamt.
+**Möglichkeiten:**
+1. Punkte in allen Listen, Pille global und Woche (so gebaut).
+2. In der Woche Geschichten zählen wie die PWA, gesamt Punkte.
+3. Pille global gesamt wie bisher.
+
+**Empfehlung, so gebaut:** 1. Eine Einheit in allen Listen, sonst steht unter
+„Woche“ eine andere Zahl als unter „Gesamt“ für dieselbe Geschichte. Die
+Pille folgt der PWA; jeden Montag fängt sie neu an, das macht sie lebendig.
+Neue Texte gibt es keine.
+**Entschieden (18.12.2026, nach Janeks Regel wie empfohlen):** 1.
 
 ### J42 Medaillen ohne Grundlage auf dem Server, und Gäste
 **Lage, gebaut mit P23:** Die PWA zeigt sieben Medaillen und rechnet sie am

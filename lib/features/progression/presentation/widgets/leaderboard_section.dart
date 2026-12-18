@@ -6,6 +6,7 @@ import 'package:fact_app/app/theme/fact_colors.dart';
 import 'package:fact_app/app/theme/fact_typography.dart';
 import 'package:fact_app/features/progression/application/leaderboard_providers.dart';
 import 'package:fact_app/features/progression/application/progress_providers.dart';
+import 'package:fact_app/features/progression/domain/entities/leaderboard_filter.dart';
 import 'package:fact_app/features/progression/domain/entities/ranked_player.dart';
 import 'package:fact_app/features/progression/domain/leaderboard.dart';
 import 'package:fact_app/features/progression/presentation/widgets/player_card_sheet.dart';
@@ -13,13 +14,18 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Der Inhalt des Bereichs „Rangliste“ im Profil, `RnkLeaderboard` in
-/// `screen-profil.jsx:74-226` (P10).
+/// `screen-profil.jsx:74-226` (P10, Filter seit P24).
 ///
-/// Ohne die Filter nach Woche und Stadt: der Server kennt nur die eine Liste
-/// (P24). Was sonst abweicht, steht in `docs/rebuild/p10-rangliste.md`.
+/// Oben Woche oder Gesamt und die Städte, darunter die Liste und, wenn man
+/// nicht darin steht, der eigene Platz in genau dieser Liste. Was abweicht,
+/// steht in `docs/rebuild/p10-rangliste.md` und `p24-rangliste.md`.
 class LeaderboardSection extends ConsumerWidget {
   /// Erzeugt den Bereich.
-  const LeaderboardSection({super.key});
+  const LeaderboardSection({this.cities = const <RankingCity>[], super.key});
+
+  /// Die Städte für die Filter, in dieser Reihenfolge nach „Global“. Die App
+  /// reicht die freigeschalteten Städte herein (Regel 8).
+  final List<RankingCity> cities;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -29,26 +35,64 @@ class LeaderboardSection extends ConsumerWidget {
     }
     final AppStrings strings = ref.watch(appStringsProvider);
     final FactColors colors = context.factColors;
+    final LeaderboardFilter filter = ref.watch(leaderboardFilterProvider);
+    final LeaderboardKey key = (account: account, filter: filter);
     final AsyncValue<List<RankedPlayer>> top = ref.watch(
-      leaderboardProvider(account),
+      leaderboardProvider(key),
     );
     final RankedPlayer? own = ref
-        .watch(ownRankedPlayerProvider(account))
+        .watch(ownRankedPlayerProvider(key))
         .valueIfCurrent;
     final List<RankedPlayer>? players = top.value;
+    // Beim Wechsel des Filters steht die alte Liste nicht unter dem neuen
+    // Knopf: ein anderer Schlüssel ist ein neuer Stand, also „Lädt …“.
     final Leaderboard? board = players == null
         ? null
         : arrangeLeaderboard(top: players, own: own);
     final RankedPlayer? ownBelow = board?.ownBelow;
+    final LeaderboardFilterNotifier select = ref.read(
+      leaderboardFilterProvider.notifier,
+    );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 4,
       children: <Widget>[
-        _note(
-          '${strings.text('ranking.global')} · '
-          '${strings.text('ranking.allTime')}',
-          colors,
+        Wrap(
+          spacing: 6,
+          children: <Widget>[
+            for (final RankingPeriod period in RankingPeriod.values)
+              _FilterButton(
+                label: strings.text(switch (period) {
+                  RankingPeriod.week => 'ranking.weekly',
+                  RankingPeriod.allTime => 'ranking.allTime',
+                }),
+                selected: filter.period == period,
+                onTap: () => select.selectPeriod(period),
+              ),
+          ],
+        ),
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          padding: const EdgeInsets.only(top: 4, bottom: 6),
+          child: Row(
+            spacing: 6,
+            children: <Widget>[
+              _FilterButton(
+                label: strings.text('ranking.global'),
+                selected: filter.city == null,
+                onTap: () => select.selectCity(null),
+                round: true,
+              ),
+              for (final RankingCity city in cities)
+                _FilterButton(
+                  label: city.name,
+                  selected: filter.city == city.id,
+                  onTap: () => select.selectCity(city.id),
+                  round: true,
+                ),
+            ],
+          ),
         ),
         if (top.hasError) ...<Widget>[
           _note(strings.text('ranking.failed'), colors),
@@ -56,8 +100,8 @@ class LeaderboardSection extends ConsumerWidget {
             alignment: AlignmentDirectional.centerStart,
             child: OutlinedButton(
               onPressed: () => ref
-                ..invalidate(leaderboardProvider(account))
-                ..invalidate(ownRankedPlayerProvider(account)),
+                ..invalidate(leaderboardProvider(key))
+                ..invalidate(ownRankedPlayerProvider(key)),
               style: OutlinedButton.styleFrom(
                 minimumSize: const Size(48, 48),
                 foregroundColor: colors.ink,
@@ -104,6 +148,62 @@ class LeaderboardSection extends ConsumerWidget {
       style: FactTypography.bodyText.copyWith(fontSize: 14, color: colors.ink2),
     ),
   );
+}
+
+/// Ein Knopf der Auswahl, `screen-profil.jsx:118-147`: Woche und Gesamt
+/// eckig, Städte rund. 48 Punkte hoch statt 36 der PWA, damit er sich
+/// treffen lässt.
+class _FilterButton extends StatelessWidget {
+  const _FilterButton({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+    this.round = false,
+  });
+
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+  final bool round;
+
+  @override
+  Widget build(BuildContext context) {
+    final FactColors colors = context.factColors;
+    final Color accent = round ? colors.red : colors.goldDark;
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: label,
+      excludeSemantics: true,
+      onTap: onTap,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 48),
+          padding: EdgeInsets.symmetric(horizontal: round ? 14 : 12),
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: selected ? accent.withValues(alpha: 0.15) : null,
+            borderRadius: BorderRadius.all(Radius.circular(round ? 24 : 8)),
+            border: Border.all(
+              color: selected
+                  ? accent.withValues(alpha: 0.5)
+                  : const Color(0x4D808080),
+            ),
+          ),
+          child: Text(
+            label,
+            maxLines: 1,
+            style: FactTypography.heading.copyWith(
+              fontSize: 13,
+              color: selected ? accent : colors.ink2,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 /// Eine Zeile, `screen-profil.jsx:157-198`. Ein Tipp öffnet die Karte.

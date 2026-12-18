@@ -44,8 +44,8 @@ select results_eq(
       order by 1 $$,
   $$ values ('check_username'), ('get_daily_feed'), ('get_daily_story'), ('get_daily_today'),
             ('get_fact_puzzles'), ('get_fact_text'), ('get_leaderboard'),
-            ('get_player_card'), ('reveal_daily_guess') $$,
-  'anon führt genau die neun öffentlichen Lesefunktionen aus (P22: Daily-Feed und Raten als Gast)'
+            ('get_player_card'), ('get_ranking'), ('reveal_daily_guess') $$,
+  'anon führt genau die zehn öffentlichen Lesefunktionen aus (P22: Daily-Feed und Raten als Gast, P24: Rangliste je Stadt und Woche)'
 );
 
 -- 5. anon liest in public genau die Fakten und die Städteliste.

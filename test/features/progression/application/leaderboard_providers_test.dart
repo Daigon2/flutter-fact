@@ -2,9 +2,11 @@ import 'dart:async';
 
 import 'package:fact_app/features/progression/application/leaderboard_providers.dart';
 import 'package:fact_app/features/progression/application/progress_providers.dart';
+import 'package:fact_app/features/progression/domain/entities/leaderboard_filter.dart';
 import 'package:fact_app/features/progression/domain/entities/progress_snapshot.dart';
 import 'package:fact_app/features/progression/domain/entities/ranked_player.dart';
 import 'package:fact_app/features/progression/domain/repositories/progress_repository.dart';
+import 'package:fact_app/kernel/city_id.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -76,6 +78,66 @@ void main() {
     expect(rank.read(), 12);
   });
 
+  test('die Pille fragt nach global und dieser Woche, wie die PWA', () async {
+    final container = scope();
+    container.listen(ownRankProvider, (_, _) {});
+    await pumpEventQueue();
+
+    expect(repository.ownFilters, <LeaderboardFilter>[
+      const LeaderboardFilter(),
+    ]);
+  });
+
+  test('die Auswahl beginnt bei Woche und global und wechselt', () {
+    final container = scope();
+    container.listen(leaderboardFilterProvider, (_, _) {});
+    const berlin = CityId('berlin');
+
+    expect(
+      container.read(leaderboardFilterProvider),
+      LeaderboardFilter.initial,
+    );
+    container.read(leaderboardFilterProvider.notifier)
+      ..selectCity(berlin)
+      ..selectPeriod(RankingPeriod.allTime);
+    expect(
+      container.read(leaderboardFilterProvider),
+      const LeaderboardFilter(period: RankingPeriod.allTime, city: berlin),
+    );
+    container.read(leaderboardFilterProvider.notifier).selectCity(null);
+    expect(
+      container.read(leaderboardFilterProvider),
+      const LeaderboardFilter(period: RankingPeriod.allTime),
+    );
+  });
+
+  test('jede Liste fragt mit ihrem Filter, der eigene Platz auch', () async {
+    const filter = LeaderboardFilter(
+      period: RankingPeriod.allTime,
+      city: CityId('berlin'),
+    );
+    repository.ownBoards[('a', filter)] = const RankedPlayer(
+      handle: 'ha',
+      username: 'anna',
+      score: 90,
+      rank: 3,
+    );
+    final container = scope();
+    final list = container.listen(
+      leaderboardProvider((account: 'a', filter: filter)),
+      (_, _) {},
+    );
+    final own = container.listen(
+      ownRankedPlayerProvider((account: 'a', filter: filter)),
+      (_, _) {},
+    );
+    await pumpEventQueue();
+
+    expect(list.read().hasValue, isTrue);
+    expect(repository.topFilters, <LeaderboardFilter>[filter]);
+    expect(own.read().value?.rank, 3);
+  });
+
   test('ohne Punkte gibt es keinen Platz, auch nicht Platz 1', () async {
     account = 'neu';
     final container = scope();
@@ -132,7 +194,10 @@ void main() {
     final container = scope();
     container
       ..listen(ownRankProvider, (_, _) {})
-      ..listen(leaderboardProvider('a'), (_, _) {});
+      ..listen(
+        leaderboardProvider((account: 'a', filter: LeaderboardFilter.initial)),
+        (_, _) {},
+      );
     await pumpEventQueue();
     // Das erste Laden des Punktestands ist keine Änderung.
     expect(repository.topReads, 1);
