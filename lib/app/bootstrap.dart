@@ -72,6 +72,7 @@ import 'package:fact_app/services/supabase/supabase_providers.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 
 /// Einziger Startpunkt der App. Alles, was vor dem ersten Frame passieren muss
 /// (Supabase-Init, Locale-Laden, Fehler-Handler), gehört hierher und nicht in
@@ -101,7 +102,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 ///
 /// `flutter test` ist davon nicht betroffen: Widget-Tests bauen `FactApp`
 /// direkt und rufen `bootstrap` nie, sehen also die Standardimplementierungen
-/// der Feature-Provider statt der Overrides aus [productionProviderScope].
+/// der Feature-Provider statt der Overrides aus [productionOverrides].
 /// `supabaseClientProvider` wird erst beim ersten Lesen ausgewertet, also nur in
 /// Tests, die ihn selbst überschreiben. Ohne `--dart-define` laufen die Tests
 /// deshalb unverändert.
@@ -127,7 +128,7 @@ Future<void> bootstrap() async {
   //
   // Die Senke wird hier ein zweites Mal gebaut und ist trotzdem dieselbe:
   // `diagnosticSinkForBuild` liefert eine `const`-Instanz, Dart kanonisiert
-  // sie, und `productionProviderScope` bekommt damit identisch dasselbe Objekt.
+  // sie, und `productionOverrides` bekommt damit identisch dasselbe Objekt.
   // Ohne die Senke hier wäre ein gescheiterter Ladevorgang die einzige Stelle
   // des Starts, die niemandem etwas sagt.
   final KeyValueStore preferences = await loadKeyValueStore(
@@ -144,8 +145,8 @@ Future<void> bootstrap() async {
   await KeyValueDailyMapSettingsStore(preferences).countAppStart();
 
   runApp(
-    productionProviderScope(
-      preferences: preferences,
+    ProviderScope(
+      overrides: productionOverrides(preferences: preferences),
       child: FactApp(launchVeilHold: LaunchVeil.holdAfter(launchClock.elapsed)),
     ),
   );
@@ -169,8 +170,8 @@ Future<void> markTourDevice(
   ],
 );
 
-/// Die `ProviderScope` der laufenden App: [child] plus alles, was der Betrieb
-/// anders macht als der Test.
+/// Die Overrides der laufenden App: alles, was der Betrieb anders macht als
+/// der Test.
 ///
 /// ## Warum das eine benannte Funktion ist und nicht inline in [bootstrap]
 ///
@@ -178,14 +179,25 @@ Future<void> markTourDevice(
 /// Provider sind absichtlich still und untätig (`unavailableAuthRepository`),
 /// und ein stiller Standard ohne Netz ist ein Risiko: fehlt der Override hier,
 /// startet die App, sieht heil aus, und niemand kann sich anmelden. Der Test
-/// dazu steht in `test/app/bootstrap_test.dart` und liest `overrides` aus dem
-/// Ergebnis.
+/// dazu steht in `test/app/bootstrap_test.dart` und baut aus der Liste einen
+/// `ProviderContainer`.
 ///
-/// Zurückgegeben wird die ganze `ProviderScope` und nicht die Liste: der Typ
-/// `Override` ist aus `flutter_riverpod 3.4.2` **nicht exportiert**
-/// (`flutter_riverpod.dart`, `show`-Liste), eine Funktion mit dem Rückgabetyp
-/// `List<Override>` ist also nicht schreibbar. Über das Feld
-/// `ProviderScope.overrides` kommt ein Test trotzdem an die Liste.
+/// ## Warum eine Liste und kein Widget (P19)
+///
+/// Die Liste ist reine Komposition und hängt an keinem Widget-Baum. Ein
+/// `ProviderContainer` nimmt sie genauso wie die `ProviderScope` in
+/// [bootstrap], und genau das braucht später ein Hintergrunddienst, der ohne
+/// `runApp` startet. `test/app/production_overrides_test.dart` belegt es ohne
+/// jede Flutter-Bindung.
+///
+/// Bis P19 gab diese Stelle die ganze `ProviderScope` zurück, mit der
+/// Begründung, `Override` sei aus `flutter_riverpod 3.4.2` nicht exportiert.
+/// Das stimmte nur für `flutter_riverpod.dart`: der Typ steht in
+/// `package:flutter_riverpod/misc.dart` (`show`-Liste), gemessen am 18.12.2026.
+///
+/// Eine Ausnahme bleibt: `deviceLanguageProvider` liest beim ersten Zugriff
+/// `WidgetsBinding.instance`. Ein Dienst ohne Bindung darf ihn nicht lesen
+/// oder muss ihn selbst überschreiben.
 ///
 /// ## Warum `overrideWith` und nicht `overrideWithValue`
 ///
@@ -213,274 +225,264 @@ Future<void> markTourDevice(
 /// feature entry points and services", und nur ihr. Ein Provider neben der
 /// Supabase-Implementierung wäre für `presentation` unerreichbar (Regel: kein
 /// Import aus `data`) und damit eine Falle für den nächsten Aufrufer.
-ProviderScope productionProviderScope({
-  required Widget child,
-  required KeyValueStore preferences,
-}) {
-  return ProviderScope(
-    overrides: [
-      // Ohne diesen Override bleibt `SilentDiagnosticSink` stehen, und die
-      // nimmt jedes Ereignis an und verwirft es. Das ist der teuerste stille
-      // Ausfall der drei hier, weil er die anderen unsichtbar macht: eine
-      // verworfene Kameraabsicht, eine unbekannte Stil-Kennung und eine
-      // gescheiterte Projektion melden sich alle nur über diese Senke.
-      //
-      // `overrideWithValue` und nicht `overrideWith`: die Senke braucht weder
-      // Supabase noch sonst einen Provider, es gibt also nichts, was faul
-      // bleiben müsste.
-      diagnosticSinkProvider.overrideWithValue(
-        diagnosticSinkForBuild(debugBuild: kDebugMode),
+List<Override> productionOverrides({required KeyValueStore preferences}) {
+  return <Override>[
+    // Ohne diesen Override bleibt `SilentDiagnosticSink` stehen, und die
+    // nimmt jedes Ereignis an und verwirft es. Das ist der teuerste stille
+    // Ausfall der drei hier, weil er die anderen unsichtbar macht: eine
+    // verworfene Kameraabsicht, eine unbekannte Stil-Kennung und eine
+    // gescheiterte Projektion melden sich alle nur über diese Senke.
+    //
+    // `overrideWithValue` und nicht `overrideWith`: die Senke braucht weder
+    // Supabase noch sonst einen Provider, es gibt also nichts, was faul
+    // bleiben müsste.
+    diagnosticSinkProvider.overrideWithValue(
+      diagnosticSinkForBuild(debugBuild: kDebugMode),
+    ),
+    authRepositoryProvider.overrideWith(
+      (ref) => SupabaseAuthRepository(
+        SupabaseAuthRemoteDataSource(ref.watch(supabaseClientProvider)),
       ),
-      authRepositoryProvider.overrideWith(
-        (ref) => SupabaseAuthRepository(
-          SupabaseAuthRemoteDataSource(ref.watch(supabaseClientProvider)),
-        ),
+    ),
+    // Ohne diesen Override bleibt der Standard stehen, und der liefert nie
+    // eine Position: die Karte stünde für immer auf der Rückfallstadt, ohne
+    // Fehler und ohne Meldung. Das ist derselbe stille Ausfall wie bei der
+    // Anmeldung, deshalb prüft `test/app/bootstrap_test.dart` auch diesen
+    // Eintrag.
+    locationServiceProvider.overrideWith(
+      (ref) => const GeolocatorLocationService(),
+    ),
+    // P36: Freigabe lesen und erst nach der Erklärkarte erfragen. Ohne
+    // diesen Override gälte der Standard „freigegeben“, und die Karte
+    // zeigte nie die Erklärkarte und nie „Standort aus“.
+    locationPermissionServiceProvider.overrideWith(
+      (ref) => const GeolocatorLocationService(),
+    ),
+    // P11: die Städteliste. Ohne diesen Override gälte eine leere Liste, und
+    // die App stünde überall „Unterwegs“, ohne Fehler.
+    cityRepositoryProvider.overrideWith(
+      (ref) => SupabaseCityRepository(
+        ref.watch(supabaseClientProvider),
+        diagnostics: ref.watch(diagnosticSinkProvider),
       ),
-      // Ohne diesen Override bleibt der Standard stehen, und der liefert nie
-      // eine Position: die Karte stünde für immer auf der Rückfallstadt, ohne
-      // Fehler und ohne Meldung. Das ist derselbe stille Ausfall wie bei der
-      // Anmeldung, deshalb prüft `test/app/bootstrap_test.dart` auch diesen
-      // Eintrag.
-      locationServiceProvider.overrideWith(
-        (ref) => const GeolocatorLocationService(),
+    ),
+    // P11: der gefilterte Standort der Karte. `city` sieht
+    // `discovery/presentation` nicht, die Komposition reicht ihn hinein.
+    cityPositionProvider.overrideWith((ref) {
+      final DevicePosition? fix = ref.watch(
+        userLocationProvider.select((state) => state.fix),
+      );
+      return CityPoint.tryFrom(
+        latitude: fix?.latitude,
+        longitude: fix?.longitude,
+      );
+    }),
+    // P36: die Erklärkarte wartet, solange das Tutorial noch kommen kann
+    // (`mapTourDone`, `screen-map.jsx:5856`). `discovery` sieht
+    // `app/onboarding` nicht, die Komposition reicht die Antwort hinein.
+    locationPrimeHeldProvider.overrideWith(
+      (ref) => ref.watch(tourPendingProvider),
+    ),
+    // P08c: Sammeln bucht auf dem Server. Ohne diesen Override antwortet
+    // jedes Sammeln mit `CollectUnavailable`, und Münzen blieben aus.
+    collectionRepositoryProvider.overrideWith(
+      (ref) => SupabaseCollectionRepository(ref.watch(supabaseClientProvider)),
+    ),
+    // Die Sammlung darf `identity` nicht importieren (Regel 10); die
+    // Komposition reicht ihr nur, ob jemand angemeldet ist.
+    collectionSignedInProvider.overrideWith(
+      (ref) => ref.watch(authSessionProvider).isSignedIn,
+    ),
+    // P09: Münzen, XP und Level vom Server. Der Kontoschlüssel kommt aus der
+    // Sitzung; jedes Konto hat seinen eigenen `progressProvider`, der
+    // Stand des vorigen bleibt also nicht stehen.
+    progressRepositoryProvider.overrideWith(
+      (ref) => SupabaseProgressRepository(ref.watch(supabaseClientProvider)),
+    ),
+    // P21: ohne diesen Override gäbe es an keinem Fakt ein Rätsel.
+    puzzleRepositoryProvider.overrideWith(
+      (ref) => SupabasePuzzleRepository(ref.watch(supabaseClientProvider)),
+    ),
+    // P10: Rangliste und Spielerkarte.
+    leaderboardRepositoryProvider.overrideWith(
+      (ref) => SupabaseLeaderboardRepository(
+        ref.watch(supabaseClientProvider),
+        diagnostics: ref.watch(diagnosticSinkProvider),
       ),
-      // P36: Freigabe lesen und erst nach der Erklärkarte erfragen. Ohne
-      // diesen Override gälte der Standard „freigegeben“, und die Karte
-      // zeigte nie die Erklärkarte und nie „Standort aus“.
-      locationPermissionServiceProvider.overrideWith(
-        (ref) => const GeolocatorLocationService(),
+    ),
+    // P23: Medaillen und Stufen vom Server.
+    medalRepositoryProvider.overrideWith(
+      (ref) => SupabaseMedalRepository(ref.watch(supabaseClientProvider)),
+    ),
+    progressionAccountProvider.overrideWith(
+      (ref) => ref.watch(authSessionProvider).userId,
+    ),
+    // Der Sprachdienst, und ohne diesen Override ist der Audio-Modus
+    // wieder ein Schalter ohne Wirkung: `unavailableSpeechService`
+    // schweigt, ohne Fehler und ohne Meldung. Dasselbe Muster wie beim
+    // Ortungsdienst zwei Zeilen darüber, deshalb steht auch dieser Eintrag
+    // in `test/app/bootstrap_test.dart`.
+    //
+    // **Mit `ref.onDispose`**, anders als die Dienste davor. Die beiden
+    // anderen halten nichts, was aufzuräumen wäre; dieser hält einen
+    // Ereignisstrom und die laufende Sprachausgabe. Ohne das Aufräumen
+    // spricht die App nach dem Entsorgen ihrer Scope weiter.
+    speechServiceProvider.overrideWith((ref) {
+      final FlutterTtsSpeechService service = FlutterTtsSpeechService();
+      ref.onDispose(service.dispose);
+      return service;
+    }),
+    // Der Hinweiston des Audio-Modus. Ohne diesen Override bleibt der
+    // Beacon stumm und spricht nur; mit `ref.onDispose` aus demselben
+    // Grund wie beim Sprachdienst, der Adapter hält einen Plattform-Spieler.
+    toneServiceProvider.overrideWith((ref) {
+      final AudioplayersToneService service = AudioplayersToneService();
+      ref.onDispose(service.dispose);
+      return service;
+    }),
+    // Der Standard `unavailableFactRepository` wirft, statt eine leere Liste
+    // zu liefern, und genau deshalb ist dieser Override kein stiller Ausfall
+    // mehr, sondern ein sichtbarer. Er steht trotzdem im Test, weil ohne ihn
+    // die Karte leer bliebe und der Fehler erst am Gerät sichtbar würde.
+    //
+    // `overrideWith` und nicht `overrideWithValue`, wie oben: der Provider
+    // daneben braucht den Supabase-Client, und der entsteht erst beim ersten
+    // Zugriff.
+    factRepositoryProvider.overrideWith(
+      (ref) => ref.watch(supabaseFactRepositoryProvider),
+    ),
+    // Die sechs Speicher. Ohne diese Overrides bleiben die flüchtigen
+    // Standards stehen, und dann tut die App vier Unbequemlichkeiten und
+    // **zwei** echte Schäden: Startbildschirm, Tutorial, Sprachauswahl und
+    // Audio-Modus kämen bei jedem Start zurück, eine laufende Jagd wäre
+    // nach einem Neustart weg, und **die eingesammelten Fakten wären es
+    // auch**. Den Jagd-Fall schließt ADR-007 als Produktvorgabe aus, und
+    // der Sammel-Fall ist derselbe Schaden an der Kernhandlung der App:
+    // man geht hin, sammelt, und am nächsten Tag war man nie dort.
+    //
+    // Jeder der sechs Verträge hat diesen Weg vorgeschrieben: „Wer später
+    // persistiert, lädt in `bootstrap()` vor und überschreibt den Provider
+    // mit einer gefüllten Implementierung." Dies ist diese Stelle.
+    //
+    // `overrideWithValue` und nicht `overrideWith` bei den ersten vier: die
+    // Instanzen brauchen nur [preferences], das schon geladen ist. Es gibt
+    // nichts, was faul bleiben müsste.
+    firstLaunchStoreProvider.overrideWithValue(
+      KeyValueFirstLaunchStore(preferences),
+    ),
+    tourStoreProvider.overrideWithValue(KeyValueTourStore(preferences)),
+    audioModeStoreProvider.overrideWithValue(
+      KeyValueAudioModeStore(preferences),
+    ),
+    // P26c: Norden oben oder Mitdrehen, je Gerät wie in der PWA.
+    mapOrientationStoreProvider.overrideWithValue(
+      KeyValueMapOrientationStore(preferences),
+    ),
+    // P36: die Wahl auf der Erklärkarte, `fact_loc_primed`.
+    locationPrimeStoreProvider.overrideWithValue(
+      KeyValueLocationPrimeStore(preferences),
+    ),
+    // P43: für welche Städte die Einladung schon kam, je Gerät.
+    cityIntroSeenStoreProvider.overrideWithValue(
+      KeyValueCityIntroSeenStore(preferences),
+    ),
+    languagePreferenceStoreProvider.overrideWithValue(
+      KeyValueLanguagePreferenceStore(preferences),
+    ),
+    // E-123: beim ersten Start gilt die Gerätesprache. Über die Bindung und
+    // nicht über `PlatformDispatcher.instance`, damit ein Test sie setzen
+    // kann.
+    deviceLanguageProvider.overrideWith(
+      (ref) => AppLanguage.forDevice(
+        WidgetsBinding.instance.platformDispatcher.locale.languageCode,
       ),
-      // P11: die Städteliste. Ohne diesen Override gälte eine leere Liste, und
-      // die App stünde überall „Unterwegs“, ohne Fehler.
-      cityRepositoryProvider.overrideWith(
-        (ref) => SupabaseCityRepository(
-          ref.watch(supabaseClientProvider),
-          diagnostics: ref.watch(diagnosticSinkProvider),
-        ),
+    ),
+    // P40: Schriftgröße, Geräteeinstellung wie in der PWA.
+    textSizeStoreProvider.overrideWithValue(KeyValueTextSizeStore(preferences)),
+    // P40: Kontodaten am Gerät. Ohne diesen Override löschte das Abmelden
+    // nichts, ohne Fehler und ohne Meldung.
+    accountDataWipeProvider.overrideWithValue(
+      (
+        String userId, {
+        required Set<int> confirmed,
+        bool keepUnconfirmed = true,
+      }) => wipeAccountData(
+        preferences,
+        userId,
+        confirmed: confirmed,
+        keepUnconfirmed: keepUnconfirmed,
       ),
-      // P11: der gefilterte Standort der Karte. `city` sieht
-      // `discovery/presentation` nicht, die Komposition reicht ihn hinein.
-      cityPositionProvider.overrideWith((ref) {
-        final DevicePosition? fix = ref.watch(
-          userLocationProvider.select((state) => state.fix),
-        );
-        return CityPoint.tryFrom(
-          latitude: fix?.latitude,
-          longitude: fix?.longitude,
-        );
-      }),
-      // P36: die Erklärkarte wartet, solange das Tutorial noch kommen kann
-      // (`mapTourDone`, `screen-map.jsx:5856`). `discovery` sieht
-      // `app/onboarding` nicht, die Komposition reicht die Antwort hinein.
-      locationPrimeHeldProvider.overrideWith(
-        (ref) => ref.watch(tourPendingProvider),
+    ),
+    // P14: ohne diesen Override wäre ein Löschen vergessen, wenn die App
+    // zwischen Server und Aufräumen endet.
+    accountDeletionMarkerProvider.overrideWithValue(
+      KeyValueAccountDeletionMarker(preferences),
+    ),
+    // Die letzten zwei brauchen `overrideWith`, und zwar nicht aus
+    // Faulheit, sondern weil sie die Diagnosesenke brauchen. Über
+    // `ref.watch` bekommen sie die **überschriebene** Senke aus dem Eintrag
+    // ganz oben; eine hier direkt gebaute wäre eine zweite Wahrheit
+    // darüber, wohin Meldungen gehen.
+    activeHuntStoreProvider.overrideWith(
+      (ref) => KeyValueActiveHuntStore(
+        preferences,
+        sink: ref.watch(diagnosticSinkProvider),
       ),
-      // P08c: Sammeln bucht auf dem Server. Ohne diesen Override antwortet
-      // jedes Sammeln mit `CollectUnavailable`, und Münzen blieben aus.
-      collectionRepositoryProvider.overrideWith(
-        (ref) =>
-            SupabaseCollectionRepository(ref.watch(supabaseClientProvider)),
+    ),
+    // P09b: je Konto eine eigene Liste, der Gast unter dem Schlüssel der
+    // Quelle. Der Kontoschlüssel kommt aus der Sitzung; ein Wechsel liest
+    // die Liste des neuen Kontos, nichts vom vorigen bleibt sichtbar.
+    collectedFactsStoreForAccountProvider.overrideWith(
+      (ref, String? account) => KeyValueCollectedFactsStore(
+        preferences,
+        sink: ref.watch(diagnosticSinkProvider),
+        account: account,
       ),
-      // Die Sammlung darf `identity` nicht importieren (Regel 10); die
-      // Komposition reicht ihr nur, ob jemand angemeldet ist.
-      collectionSignedInProvider.overrideWith(
-        (ref) => ref.watch(authSessionProvider).isSignedIn,
+    ),
+    // P09c: die Merkliste, am Gerät und auf dem Server.
+    savedFactsStoreForAccountProvider.overrideWith(
+      (ref, String? account) => KeyValueCollectedFactsStore(
+        preferences,
+        sink: ref.watch(diagnosticSinkProvider),
+        account: account,
+        baseKey: KeyValueCollectedFactsStore.savedStorageKey,
       ),
-      // P09: Münzen, XP und Level vom Server. Der Kontoschlüssel kommt aus der
-      // Sitzung; jedes Konto hat seinen eigenen `progressProvider`, der
-      // Stand des vorigen bleibt also nicht stehen.
-      progressRepositoryProvider.overrideWith(
-        (ref) => SupabaseProgressRepository(ref.watch(supabaseClientProvider)),
+    ),
+    savedFactsRepositoryProvider.overrideWith(
+      (ref) => SupabaseSavedFactsRepository(ref.watch(supabaseClientProvider)),
+    ),
+    collectedFactsAccountProvider.overrideWith(
+      (ref) => ref.watch(authSessionProvider).userId,
+    ),
+    // P22: die Geschichte des Tages. Ohne den Repository-Override zeigte das
+    // Vollbild immer „ließ sich nicht laden“, und die Zeile im Reisebuch
+    // bliebe weg. Der Gast-Speicher liegt am Gerät, das Konto kommt aus der
+    // Sitzung.
+    dailyRepositoryProvider.overrideWith(
+      (ref) => SupabaseDailyRepository(ref.watch(supabaseClientProvider)),
+    ),
+    dailyGuestStoreProvider.overrideWith(
+      (ref) => KeyValueDailyGuestStore(
+        preferences,
+        sink: ref.watch(diagnosticSinkProvider),
       ),
-      // P21: ohne diesen Override gäbe es an keinem Fakt ein Rätsel.
-      puzzleRepositoryProvider.overrideWith(
-        (ref) => SupabasePuzzleRepository(ref.watch(supabaseClientProvider)),
-      ),
-      // P10: Rangliste und Spielerkarte.
-      leaderboardRepositoryProvider.overrideWith(
-        (ref) => SupabaseLeaderboardRepository(
-          ref.watch(supabaseClientProvider),
-          diagnostics: ref.watch(diagnosticSinkProvider),
-        ),
-      ),
-      // P23: Medaillen und Stufen vom Server.
-      medalRepositoryProvider.overrideWith(
-        (ref) => SupabaseMedalRepository(ref.watch(supabaseClientProvider)),
-      ),
-      progressionAccountProvider.overrideWith(
-        (ref) => ref.watch(authSessionProvider).userId,
-      ),
-      // Der Sprachdienst, und ohne diesen Override ist der Audio-Modus
-      // wieder ein Schalter ohne Wirkung: `unavailableSpeechService`
-      // schweigt, ohne Fehler und ohne Meldung. Dasselbe Muster wie beim
-      // Ortungsdienst zwei Zeilen darüber, deshalb steht auch dieser Eintrag
-      // in `test/app/bootstrap_test.dart`.
-      //
-      // **Mit `ref.onDispose`**, anders als die Dienste davor. Die beiden
-      // anderen halten nichts, was aufzuräumen wäre; dieser hält einen
-      // Ereignisstrom und die laufende Sprachausgabe. Ohne das Aufräumen
-      // spricht die App nach dem Entsorgen ihrer Scope weiter.
-      speechServiceProvider.overrideWith((ref) {
-        final FlutterTtsSpeechService service = FlutterTtsSpeechService();
-        ref.onDispose(service.dispose);
-        return service;
-      }),
-      // Der Hinweiston des Audio-Modus. Ohne diesen Override bleibt der
-      // Beacon stumm und spricht nur; mit `ref.onDispose` aus demselben
-      // Grund wie beim Sprachdienst, der Adapter hält einen Plattform-Spieler.
-      toneServiceProvider.overrideWith((ref) {
-        final AudioplayersToneService service = AudioplayersToneService();
-        ref.onDispose(service.dispose);
-        return service;
-      }),
-      // Der Standard `unavailableFactRepository` wirft, statt eine leere Liste
-      // zu liefern, und genau deshalb ist dieser Override kein stiller Ausfall
-      // mehr, sondern ein sichtbarer. Er steht trotzdem im Test, weil ohne ihn
-      // die Karte leer bliebe und der Fehler erst am Gerät sichtbar würde.
-      //
-      // `overrideWith` und nicht `overrideWithValue`, wie oben: der Provider
-      // daneben braucht den Supabase-Client, und der entsteht erst beim ersten
-      // Zugriff.
-      factRepositoryProvider.overrideWith(
-        (ref) => ref.watch(supabaseFactRepositoryProvider),
-      ),
-      // Die sechs Speicher. Ohne diese Overrides bleiben die flüchtigen
-      // Standards stehen, und dann tut die App vier Unbequemlichkeiten und
-      // **zwei** echte Schäden: Startbildschirm, Tutorial, Sprachauswahl und
-      // Audio-Modus kämen bei jedem Start zurück, eine laufende Jagd wäre
-      // nach einem Neustart weg, und **die eingesammelten Fakten wären es
-      // auch**. Den Jagd-Fall schließt ADR-007 als Produktvorgabe aus, und
-      // der Sammel-Fall ist derselbe Schaden an der Kernhandlung der App:
-      // man geht hin, sammelt, und am nächsten Tag war man nie dort.
-      //
-      // Jeder der sechs Verträge hat diesen Weg vorgeschrieben: „Wer später
-      // persistiert, lädt in `bootstrap()` vor und überschreibt den Provider
-      // mit einer gefüllten Implementierung." Dies ist diese Stelle.
-      //
-      // `overrideWithValue` und nicht `overrideWith` bei den ersten vier: die
-      // Instanzen brauchen nur [preferences], das schon geladen ist. Es gibt
-      // nichts, was faul bleiben müsste.
-      firstLaunchStoreProvider.overrideWithValue(
-        KeyValueFirstLaunchStore(preferences),
-      ),
-      tourStoreProvider.overrideWithValue(KeyValueTourStore(preferences)),
-      audioModeStoreProvider.overrideWithValue(
-        KeyValueAudioModeStore(preferences),
-      ),
-      // P26c: Norden oben oder Mitdrehen, je Gerät wie in der PWA.
-      mapOrientationStoreProvider.overrideWithValue(
-        KeyValueMapOrientationStore(preferences),
-      ),
-      // P36: die Wahl auf der Erklärkarte, `fact_loc_primed`.
-      locationPrimeStoreProvider.overrideWithValue(
-        KeyValueLocationPrimeStore(preferences),
-      ),
-      // P43: für welche Städte die Einladung schon kam, je Gerät.
-      cityIntroSeenStoreProvider.overrideWithValue(
-        KeyValueCityIntroSeenStore(preferences),
-      ),
-      languagePreferenceStoreProvider.overrideWithValue(
-        KeyValueLanguagePreferenceStore(preferences),
-      ),
-      // E-123: beim ersten Start gilt die Gerätesprache. Über die Bindung und
-      // nicht über `PlatformDispatcher.instance`, damit ein Test sie setzen
-      // kann.
-      deviceLanguageProvider.overrideWith(
-        (ref) => AppLanguage.forDevice(
-          WidgetsBinding.instance.platformDispatcher.locale.languageCode,
-        ),
-      ),
-      // P40: Schriftgröße, Geräteeinstellung wie in der PWA.
-      textSizeStoreProvider.overrideWithValue(
-        KeyValueTextSizeStore(preferences),
-      ),
-      // P40: Kontodaten am Gerät. Ohne diesen Override löschte das Abmelden
-      // nichts, ohne Fehler und ohne Meldung.
-      accountDataWipeProvider.overrideWithValue(
-        (
-          String userId, {
-          required Set<int> confirmed,
-          bool keepUnconfirmed = true,
-        }) => wipeAccountData(
-          preferences,
-          userId,
-          confirmed: confirmed,
-          keepUnconfirmed: keepUnconfirmed,
-        ),
-      ),
-      // P14: ohne diesen Override wäre ein Löschen vergessen, wenn die App
-      // zwischen Server und Aufräumen endet.
-      accountDeletionMarkerProvider.overrideWithValue(
-        KeyValueAccountDeletionMarker(preferences),
-      ),
-      // Die letzten zwei brauchen `overrideWith`, und zwar nicht aus
-      // Faulheit, sondern weil sie die Diagnosesenke brauchen. Über
-      // `ref.watch` bekommen sie die **überschriebene** Senke aus dem Eintrag
-      // ganz oben; eine hier direkt gebaute wäre eine zweite Wahrheit
-      // darüber, wohin Meldungen gehen.
-      activeHuntStoreProvider.overrideWith(
-        (ref) => KeyValueActiveHuntStore(
-          preferences,
-          sink: ref.watch(diagnosticSinkProvider),
-        ),
-      ),
-      // P09b: je Konto eine eigene Liste, der Gast unter dem Schlüssel der
-      // Quelle. Der Kontoschlüssel kommt aus der Sitzung; ein Wechsel liest
-      // die Liste des neuen Kontos, nichts vom vorigen bleibt sichtbar.
-      collectedFactsStoreForAccountProvider.overrideWith(
-        (ref, String? account) => KeyValueCollectedFactsStore(
-          preferences,
-          sink: ref.watch(diagnosticSinkProvider),
-          account: account,
-        ),
-      ),
-      // P09c: die Merkliste, am Gerät und auf dem Server.
-      savedFactsStoreForAccountProvider.overrideWith(
-        (ref, String? account) => KeyValueCollectedFactsStore(
-          preferences,
-          sink: ref.watch(diagnosticSinkProvider),
-          account: account,
-          baseKey: KeyValueCollectedFactsStore.savedStorageKey,
-        ),
-      ),
-      savedFactsRepositoryProvider.overrideWith(
-        (ref) =>
-            SupabaseSavedFactsRepository(ref.watch(supabaseClientProvider)),
-      ),
-      collectedFactsAccountProvider.overrideWith(
-        (ref) => ref.watch(authSessionProvider).userId,
-      ),
-      // P22: die Geschichte des Tages. Ohne den Repository-Override zeigte das
-      // Vollbild immer „ließ sich nicht laden“, und die Zeile im Reisebuch
-      // bliebe weg. Der Gast-Speicher liegt am Gerät, das Konto kommt aus der
-      // Sitzung.
-      dailyRepositoryProvider.overrideWith(
-        (ref) => SupabaseDailyRepository(ref.watch(supabaseClientProvider)),
-      ),
-      dailyGuestStoreProvider.overrideWith(
-        (ref) => KeyValueDailyGuestStore(
-          preferences,
-          sink: ref.watch(diagnosticSinkProvider),
-        ),
-      ),
-      dailyAccountProvider.overrideWith(
-        (ref) => ref.watch(authSessionProvider).userId,
-      ),
-      // P54: Ballon und Karte auf der Karte. Schalter, Starts und der
-      // ausgeblendete Tag liegen am Gerät, wie in der PWA. Die Einladung setzt
-      // `lib/app/daily/` aus dem Feed zusammen; ohne diesen Override bliebe
-      // die Karte still.
-      dailyMapSettingsStoreProvider.overrideWithValue(
-        KeyValueDailyMapSettingsStore(preferences),
-      ),
-      mapDailyActivityStoreProvider.overrideWithValue(
-        KeyValueMapDailyActivityStore(preferences),
-      ),
-      mapDailySpeechStoreProvider.overrideWithValue(
-        KeyValueMapDailySpeechStore(preferences),
-      ),
-      mapDailyInviteProvider.overrideWith(mapDailyInviteOf),
-    ],
-    child: child,
-  );
+    ),
+    dailyAccountProvider.overrideWith(
+      (ref) => ref.watch(authSessionProvider).userId,
+    ),
+    // P54: Ballon und Karte auf der Karte. Schalter, Starts und der
+    // ausgeblendete Tag liegen am Gerät, wie in der PWA. Die Einladung setzt
+    // `lib/app/daily/` aus dem Feed zusammen; ohne diesen Override bliebe
+    // die Karte still.
+    dailyMapSettingsStoreProvider.overrideWithValue(
+      KeyValueDailyMapSettingsStore(preferences),
+    ),
+    mapDailyActivityStoreProvider.overrideWithValue(
+      KeyValueMapDailyActivityStore(preferences),
+    ),
+    mapDailySpeechStoreProvider.overrideWithValue(
+      KeyValueMapDailySpeechStore(preferences),
+    ),
+    mapDailyInviteProvider.overrideWith(mapDailyInviteOf),
+  ];
 }
