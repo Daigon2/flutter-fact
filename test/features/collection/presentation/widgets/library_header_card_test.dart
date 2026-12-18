@@ -17,7 +17,7 @@ void main() {
     WidgetTester tester, {
     int collectedCount = 7,
     int cityCount = 2,
-    int trophiesEarned = 0,
+    int medalsEarned = 0,
     int? rank,
     VoidCallback? onRankTap,
     AppLanguage language = AppLanguage.de,
@@ -44,7 +44,7 @@ void main() {
             body: LibraryHeaderCard(
               collectedCount: collectedCount,
               cityCount: cityCount,
-              trophiesEarned: trophiesEarned,
+              medalsEarned: medalsEarned,
               rank: rank,
               onRankTap: onRankTap,
             ),
@@ -55,32 +55,32 @@ void main() {
     await tester.pump();
   }
 
-  testWidgets('die Karte zeigt Zahl, Städte und Trophäen', (tester) async {
-    await pumpCard(tester, collectedCount: 7, cityCount: 2, trophiesEarned: 1);
+  testWidgets('die Karte zeigt Zahl, Städte und Medaillen', (tester) async {
+    await pumpCard(tester, collectedCount: 7, cityCount: 2, medalsEarned: 1);
 
     // `wallet.libraryKicker`, seit P37 „Mein Reisebuch“
     // (`translations.jsx:217`, gelesen in `screen-wallet.jsx:877`).
     expect(find.text('MEIN REISEBUCH'), findsOneWidget);
     expect(find.text('7 Geschichten\naus deinen Städten'), findsOneWidget);
     expect(find.text('2 Städte'), findsOneWidget);
-    expect(find.text('1 Trophäe'), findsOneWidget);
+    expect(find.text('1 Medaille'), findsOneWidget);
   });
 
   testWidgets('E-116: eine Stadt heißt Stadt und nicht Städte', (tester) async {
     await pumpCard(tester, cityCount: 1);
     expect(find.text('1 Stadt'), findsOneWidget);
-    expect(find.text('0 Trophäen'), findsOneWidget);
+    expect(find.text('0 Medaillen'), findsOneWidget);
   });
 
   testWidgets('E-116: auf Englisch ebenso', (tester) async {
     await pumpCard(
       tester,
       cityCount: 1,
-      trophiesEarned: 1,
+      medalsEarned: 1,
       language: AppLanguage.en,
     );
     expect(find.text('1 City'), findsOneWidget);
-    expect(find.text('1 Trophy'), findsOneWidget);
+    expect(find.text('1 medal'), findsOneWidget);
   });
 
   testWidgets('die Zahl zählt Fakten und nicht Einträge einer Menge', (
@@ -170,7 +170,7 @@ void main() {
 
     expect(find.text('MY TRAVEL BOOK'), findsOneWidget);
     expect(find.text('3 Cities'), findsOneWidget);
-    expect(find.text('0 Trophies'), findsOneWidget);
+    expect(find.text('0 medals'), findsOneWidget);
   });
 
   testWidgets('die Karte trägt den orangen Verlauf der Quelle', (tester) async {

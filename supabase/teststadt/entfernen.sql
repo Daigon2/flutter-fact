@@ -26,7 +26,7 @@
 
 do $teststadt$
 declare
-  v_city uuid; v_facts bigint[]; v_puzzles uuid[]; v_versions uuid[];
+  v_city uuid; v_facts bigint[]; v_puzzles uuid[]; v_versions uuid[]; v_konten uuid[];
   v_claims uuid[]; v_sources uuid[]; v_cause_claims uuid[]; v_wallet bigint[];
   v_fehlt text; v_fremd text; v_vorher text; v_nachher text; r record;
   n_konten bigint; n_gesammelt bigint; n_geloest bigint; n_gekappt bigint;
@@ -74,7 +74,7 @@ lock table app.cities, app.city_texts, app.city_aliases, app.city_zones, app.acc
   app.puzzles, app.puzzle_versions, app.puzzle_texts, app.puzzle_choices, private.puzzle_solutions, private.puzzle_hints,
   app.puzzle_attempts, app.puzzle_hint_purchases, private.command_receipts,
   private.reward_claims, private.reward_sources, private.reward_cause_claims, private.wallet_entries, private.progress_entries,
-  app.wallet_balances, app.progress_totals in share row exclusive mode;
+  app.wallet_balances, app.progress_totals, app.user_medals, app.user_medal_showcase in share row exclusive mode;
 
 -- Was gehört zur Teststadt? Alles Weitere unten hängt nur an diesen Listen.
 select coalesce(array_agg(id), '{}') into v_facts from app.facts where city_id = v_city;
@@ -105,11 +105,12 @@ if v_fremd is not null then
   raise exception 'Abbruch: an der Teststadt hängt fremder Inhalt: %. Bitte mit Dairen klären.', v_fremd;
 end if;
 
-select count(distinct user_id) into n_konten from (
+select coalesce(array_agg(distinct user_id), '{}') into v_konten from (
   select user_id from app.collected_facts where fact_id = any(v_facts)
   union all select user_id from app.saved_facts where fact_id = any(v_facts)
   union all select user_id from app.puzzle_attempts where puzzle_id = any(v_puzzles)
   union all select user_id from app.puzzle_hint_purchases where puzzle_id = any(v_puzzles)) k;
+n_konten := cardinality(v_konten);
 select count(*) into n_geloest from app.puzzle_attempts where puzzle_id = any(v_puzzles) and correct;
 
 -- Wächter aus ------------------------------------------------------------------
@@ -150,6 +151,12 @@ delete from app.puzzle_attempts where puzzle_id = any(v_puzzles);
 delete from app.collected_facts where fact_id = any(v_facts);
 get diagnostics n_gesammelt = row_count;
 delete from app.saved_facts where fact_id = any(v_facts);
+-- Medaillen (P23): genau das, was ohne die Teststadt noch verdient ist. Eine
+-- Medaille, die nur aus der Teststadt kam, geht samt Vitrinenplatz. Fehlt die
+-- Migration 20261218100000 noch, gibt es auch keine Stufen nachzurechnen.
+if to_regprocedure('private.sync_medals(uuid,boolean)') is not null then
+  perform private.sync_medals(u, true) from unnest(v_konten) u;
+end if;
 -- Quittungen sind gespeicherte Antworten. Bliebe eine liegen, bekäme eine App mit
 -- wiederholter Anfrage weiter „gesammelt“ zu hören.
 delete from private.command_receipts where result -> 'data' ->> 'fact_id' = any(v_facts::text[])

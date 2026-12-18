@@ -18,7 +18,7 @@ class LibraryHeaderCard extends ConsumerWidget {
   const LibraryHeaderCard({
     required this.collectedCount,
     required this.cityCount,
-    this.trophiesEarned = 0,
+    this.medalsEarned = 0,
     this.rank,
     this.onRankTap,
     super.key,
@@ -33,8 +33,8 @@ class LibraryHeaderCard extends ConsumerWidget {
   /// Die Kennung des Städte-Chips, für Tests.
   static const Key cityChipKey = Key('library-header-chip-cities');
 
-  /// Die Kennung des Trophäen-Chips, für Tests.
-  static const Key trophyChipKey = Key('library-header-chip-trophies');
+  /// Die Kennung des Medaillen-Chips, für Tests.
+  static const Key medalChipKey = Key('library-header-chip-medals');
 
   /// Wie viele Fakten insgesamt gesammelt sind.
   ///
@@ -45,14 +45,11 @@ class LibraryHeaderCard extends ConsumerWidget {
   /// Wie viele Städte einen Band haben.
   final int cityCount;
 
-  /// Wie viele Trophäen verdient sind.
-  ///
-  /// Vorgabe `0`. `progression` hat keine Datenschicht für `user_trophies`,
-  /// und nach E-49 ist der Server die einzige Wahrheit über den
-  /// Freischaltstand. Null verdiente Trophäen sind für einen neuen Nutzer der
-  /// **richtige** Wert, kein Platzhalter. Dieselbe Bauform wie `TrophyList`
-  /// aus Schritt 49.
-  final int trophiesEarned;
+  /// Wie viele Medaillen verdient sind, `medalsEarned` in
+  /// `screen-wallet.jsx:908-911`. Seit P23 zeigt die Quelle hier Medaillen
+  /// statt Trophäen. Die Zahl kommt vom Server (`earnedMedalCountProvider`,
+  /// über die Komposition); ohne Konto ist sie `0`.
+  final int medalsEarned;
 
   /// Der eigene Platz in der Rangliste, oder `null`: Gäste, ohne Netz, ohne
   /// Punkte. Dann fehlt die Pille, wie in der Quelle (`{myRank && …}`,
@@ -252,10 +249,10 @@ class LibraryHeaderCard extends ConsumerWidget {
         label: strings.plural('wallet.citiesWord', cityCount),
       ),
       _Chip(
-        key: trophyChipKey,
-        glyph: '🏆',
-        value: '$trophiesEarned',
-        label: strings.plural('wallet.trophiesWord', trophiesEarned),
+        key: medalChipKey,
+        glyph: '🏅',
+        value: '$medalsEarned',
+        label: strings.plural('wallet.medalsWord', medalsEarned),
       ),
     ],
   );

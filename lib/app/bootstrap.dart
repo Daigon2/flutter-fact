@@ -39,8 +39,10 @@ import 'package:fact_app/features/identity/data/repositories/supabase_auth_repos
 import 'package:fact_app/features/identity/presentation/notifiers/auth_providers.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/first_launch_providers.dart';
 import 'package:fact_app/features/progression/application/leaderboard_providers.dart';
+import 'package:fact_app/features/progression/application/medal_providers.dart';
 import 'package:fact_app/features/progression/application/progress_providers.dart';
 import 'package:fact_app/features/progression/data/supabase_leaderboard_repository.dart';
+import 'package:fact_app/features/progression/data/supabase_medal_repository.dart';
 import 'package:fact_app/features/progression/data/supabase_progress_repository.dart';
 import 'package:fact_app/features/puzzles/application/puzzle_providers.dart';
 import 'package:fact_app/features/puzzles/data/repositories/supabase_puzzle_repository.dart';
@@ -290,6 +292,10 @@ ProviderScope productionProviderScope({
           ref.watch(supabaseClientProvider),
           diagnostics: ref.watch(diagnosticSinkProvider),
         ),
+      ),
+      // P23: Medaillen und Stufen vom Server.
+      medalRepositoryProvider.overrideWith(
+        (ref) => SupabaseMedalRepository(ref.watch(supabaseClientProvider)),
       ),
       progressionAccountProvider.overrideWith(
         (ref) => ref.watch(authSessionProvider).userId,

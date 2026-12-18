@@ -358,7 +358,54 @@ die Ratezeit steht in `client_recorded_at`.
 **Bitte prüfen:** ob die Regel 1 zu deiner Redaktion passt, und ob der Gast-Weg
 eine Begrenzung je Adresse braucht.
 
+### D21 Wie vergibt der Server Medaillen und Stufen?
+**Lage, gebaut mit P23:** Dein Schema hat `medal_definitions` und `user_medals`
+ohne Stufe und ohne Vergabe. Die PWA hat sieben Medaillen mit je vier Stufen.
+Migration `20261218100000_medal_tiers.sql`, keine neue Tabelle, Tests in
+`97_medaillen`. Neue Spalten: `metric`, `thresholds`, `display_order` am
+Katalog, `tier` und `tier_reached_at` an `user_medals`. `fact_runtime` darf
+dort jetzt eigene Zeilen anlegen und hochstufen (RLS auf das handelnde Konto),
+löschen nicht.
+**Möglichkeiten für die Vergabe:**
+1. Trigger auf `collected_facts` und `puzzle_attempts` (je Anweisung, nur für
+   das handelnde Konto) rechnen nach jeder Änderung nach. Stufen steigen nur.
+2. Ein eigener Befehl, den die App nach dem Sammeln aufruft.
+3. Ein nächtlicher Lauf über alle Konten.
+
+**Empfehlung, so gebaut:** 1. Die Medaille ist da, sobald der Grund da ist, und
+die App kann nichts auslassen oder vortäuschen. Was ein Admin von Hand für ein
+fremdes Konto einträgt, vergibt nichts; das holt der nächste eigene Schritt
+nach. Für die Teststadt gibt es `private.sync_medals(konto, true)`, nur für
+`postgres`, das genau nachrechnet und auch herabstuft;
+`teststadt/entfernen.sql` ruft es auf.
+**Bitte prüfen:** die neuen Rechte von `fact_runtime` auf `user_medals`, und ob
+dir Trigger auf zwei heißen Tabellen recht sind.
+
 ## An Janek
+
+### J42 Medaillen ohne Grundlage auf dem Server, und Gäste
+**Lage, gebaut mit P23:** Die PWA zeigt sieben Medaillen und rechnet sie am
+Gerät, auch für Gäste. Hier entscheidet der Server. Daraus folgen drei Fragen.
+Erstens: Fußgänger (Kilometer) und Teamspieler (Gruppenrunden) kann in v1
+niemand verdienen, der Server kennt weder Wege noch Gruppen (E-148). Zweitens:
+Gäste haben keine Medaillen; sie sehen den Satz „Medaillen verdienst du mit
+einem Konto.“ (Englisch: „You earn medals with an account.“), dazu bei einem
+Ladefehler „Die Medaillen ließen sich nicht laden. Hast du gerade Netz?“.
+Drittens: der Stadtkenner ist ein Anteil am heutigen Katalog. Kommen in einer
+Stadt Geschichten dazu, kann das Stadtsiegel wieder weggehen, wie in der PWA.
+**Möglichkeiten:**
+1. Fußgänger und Teamspieler ausblenden, bis es die Daten gibt; Satz für Gäste
+   wie oben; Stadtkenner bleibt ein Anteil.
+2. Beide grau mit „kommt bald“ zeigen.
+3. Das Stadtsiegel einmal erreicht behalten (braucht eine Tabelle je Stadt).
+
+**Empfehlung, so gebaut:** 1. Eine Medaille, die man nicht bekommen kann, ist
+dieselbe Enttäuschung wie bei den Trophäen (E-95). Beim Siegel wäre Behalten
+freundlicher, kostet aber eine Tabelle und Arbeit beim Löschen; das lohnt erst,
+wenn Städte wirklich wachsen.
+**Texte:** bitte die zwei Sätze lesen, sie stehen in
+`app_strings_supplement.dart`.
+**Entschieden (18.12.2026, nach Janeks Regel wie empfohlen):** 1. Offen bleibt nur das Lesen der Texte.
 
 ### J41 Wo öffnet man die Geschichte des Tages?
 **Lage, gebaut mit P22:** In der PWA führen fünf Wege hinein: ein goldener Ballon

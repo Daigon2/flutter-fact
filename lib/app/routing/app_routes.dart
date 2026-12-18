@@ -83,8 +83,10 @@ import 'package:fact_app/features/identity/presentation/pages/signup_page.dart';
 import 'package:fact_app/features/identity/presentation/pages/splash_page.dart';
 import 'package:fact_app/features/profile/presentation/pages/profile_page.dart';
 import 'package:fact_app/features/progression/application/leaderboard_providers.dart';
+import 'package:fact_app/features/progression/application/medal_providers.dart';
 import 'package:fact_app/features/progression/presentation/widgets/leaderboard_section.dart';
 import 'package:fact_app/features/progression/presentation/widgets/level_path_sheet.dart';
+import 'package:fact_app/features/progression/presentation/widgets/medal_section.dart';
 import 'package:fact_app/features/progression/presentation/widgets/ranking_visibility_switch.dart';
 import 'package:fact_app/features/puzzles/domain/entities/puzzle.dart';
 import 'package:fact_app/features/puzzles/presentation/widgets/fact_puzzle_section.dart';
@@ -415,6 +417,9 @@ class CollectionRoute extends GoRouteData with $CollectionRoute {
           todaySlot: DailyTodayRow(
             onOpen: () => unawaited(const DailyRoute().push<void>(context)),
           ),
+          // P23: die Medaillen gehören `progression` (Regel 8).
+          medalsEarned: ref.watch(earnedMedalCountProvider),
+          medalSlot: const MedalSection(),
         ),
   );
 
@@ -494,6 +499,7 @@ class ProfileRoute extends GoRouteData with $ProfileRoute {
           isSigningOut: ref.watch(accountSignOutProvider),
           // P10: die Rangliste gehört `progression` (Regel 8).
           ranking: const LeaderboardSection(),
+          medals: const MedalSection(showHeading: false),
           rankingVisibility: const RankingVisibilitySwitch(),
           onSignIn: () => unawaited(
             const LoginRoute(returnToOrigin: true).push<void>(context),

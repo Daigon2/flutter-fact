@@ -461,8 +461,10 @@ Jagd-Feinschliff und Creator bei ihren Schritten nach v1.
 - [x] **P22 Daily in der App.** Erledigt am 18.12.2026 (`docs/rebuild/p22-daily.md`):
   Feed nach J5 mit Migration `20261218090000_daily_feed`, Gäste raten und geben
   beim Anmelden ab, Zeile im Reisebuch und `/daily`. Offen D20, J41, E-144, E-145.
-- [ ] **P23 Medaillen-Vergabe** (DB) und Anzeige. Sieben Medaillen in vier
-  Stufen (`daf6dc0`): Stufen-Spalte fehlt im Schema.
+- [x] **P23 Medaillen-Vergabe** (DB) und Anzeige. Erledigt am 18.12.2026
+  (`docs/rebuild/p23-medaillen.md`), Migration `20261218100000_medal_tiers`:
+  Server vergibt Stufen, Reisebuch und Profil zeigen sie, E-95 erledigt. Neu:
+  E-146 bis E-149, Fragen J42, D21. Vitrine und Aufstiegs-Hinweis fehlen.
 - [ ] **P24 Rangliste je Stadt und Woche** (DB).
 - [ ] **P54 Eingänge zur Geschichte des Tages** (J41 wie empfohlen). Goldener
   Ballon neben der Figur und Karte unten auf der Karte wie in der PWA, dazu

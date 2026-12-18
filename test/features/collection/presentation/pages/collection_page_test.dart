@@ -14,7 +14,6 @@ import 'package:fact_app/features/collection/presentation/widgets/library_reader
 import 'package:fact_app/features/collection/presentation/widgets/library_reader_view.dart';
 import 'package:fact_app/features/collection/presentation/widgets/library_saved_section.dart';
 import 'package:fact_app/features/collection/presentation/widgets/library_shelf_view.dart';
-import 'package:fact_app/features/collection/presentation/widgets/library_trophy_row.dart';
 import 'package:fact_app/features/facts/application/collected_facts_providers.dart';
 import 'package:fact_app/features/facts/application/fact_providers.dart';
 import 'package:fact_app/features/facts/application/saved_facts_providers.dart';
@@ -58,6 +57,8 @@ void main() {
     List<int> saved = const <int>[],
     ValueChanged<Fact>? onOpenUncollected,
     AppLanguage language = AppLanguage.de,
+    Widget? medalSlot,
+    int medalsEarned = 0,
   }) async {
     tester.view
       ..physicalSize = const Size(390, 1800) * 3
@@ -82,7 +83,11 @@ void main() {
         child: MaterialApp(
           theme: FactTheme.light(),
           home: Scaffold(
-            body: CollectionPage(onOpenUncollected: onOpenUncollected),
+            body: CollectionPage(
+              onOpenUncollected: onOpenUncollected,
+              medalSlot: medalSlot,
+              medalsEarned: medalsEarned,
+            ),
           ),
         ),
       ),
@@ -214,7 +219,7 @@ void main() {
     });
   });
 
-  testWidgets('danach stehen Kopfkarte, Regal und Trophäenzeile', (
+  testWidgets('danach stehen Kopfkarte, Regal und die Medaillen', (
     tester,
   ) async {
     await pumpPage(
@@ -225,12 +230,28 @@ void main() {
         factWith(id: 3, city: 'Rom'),
       ],
       collected: <int>[1],
+      medalSlot: const Text('MEDAILLEN-PLATZ'),
+      medalsEarned: 2,
     );
 
     expect(find.byKey(CollectionPage.loadingKey), findsNothing);
     expect(find.byKey(LibraryHeaderCard.cardKey), findsOneWidget);
     expect(find.byKey(LibraryShelfView.boxKey), findsOneWidget);
-    expect(find.byType(LibraryTrophyRow), findsOneWidget);
+    // Die Medaillen ersetzen die Trophäenzeile (P23, E-95).
+    expect(
+      find.descendant(
+        of: find.byKey(CollectionPage.medalsKey),
+        matching: find.text('MEDAILLEN-PLATZ'),
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('2 Medaillen'), findsOneWidget);
+  });
+
+  testWidgets('ohne Medaillen-Platz kein leerer Rahmen', (tester) async {
+    await pumpPage(tester);
+
+    expect(find.byKey(CollectionPage.medalsKey), findsNothing);
   });
 
   testWidgets('die Zahlen der Kopfkarte kommen aus den Daten', (tester) async {

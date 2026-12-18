@@ -20,7 +20,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 ///
 /// Gebaut sind die Rangliste (P10), Einstellungen (Sprache, Schriftgröße,
 /// Tutorial erneut), der aufklappbare Bereich Rechtliches und An- oder
-/// Abmelden. Pass, Medaillen und Audio kommen mit ihren Paketen (P23). Der
+/// Abmelden, seit P23 die Medaillen. Pass, Vitrine und Audio fehlen noch. Der
 /// Benutzername ist einmalig (Runde 2) und hat deshalb keinen Knopf zum
 /// Ändern.
 ///
@@ -37,6 +37,7 @@ class ProfilePage extends ConsumerWidget {
     required this.onReplayTutorial,
     required this.ranking,
     required this.rankingVisibility,
+    this.medals,
     super.key,
   });
 
@@ -74,6 +75,11 @@ class ProfilePage extends ConsumerWidget {
   /// Der Schalter zu „In der Rangliste zeigen“ (P10b). Nur mit Konto.
   final Widget rankingVisibility;
 
+  /// Die Medaillen (P23), `screen-profil.jsx:1819-1828`. Sie gehören
+  /// `progression`, die Route reicht sie herein. Ohne Konto zeigen sie selbst
+  /// einen Satz statt der Stufen.
+  final Widget? medals;
+
   Future<void> _askSignOut(BuildContext context, AppStrings strings) async {
     if (await confirmSignOut(context, strings)) {
       onSignOut();
@@ -98,6 +104,14 @@ class ProfilePage extends ConsumerWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
+              if (medals case final Widget board) ...<Widget>[
+                ProfileSection(
+                  icon: '🏅',
+                  title: strings.text('medal.title'),
+                  child: board,
+                ),
+                const SizedBox(height: 12),
+              ],
               if (isSignedIn) ...<Widget>[
                 ProfileSection(
                   icon: '🏆',

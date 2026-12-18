@@ -28,6 +28,7 @@ import 'package:fact_app/features/identity/presentation/widgets/auth_checkbox.da
 import 'package:fact_app/features/identity/presentation/widgets/auth_field.dart';
 import 'package:fact_app/features/profile/presentation/pages/profile_page.dart';
 import 'package:fact_app/features/progression/application/leaderboard_providers.dart';
+import 'package:fact_app/features/progression/application/medal_providers.dart';
 import 'package:fact_app/features/progression/application/progress_providers.dart';
 import 'package:fact_app/features/progression/domain/entities/ranked_player.dart';
 import 'package:fact_app/features/settings/application/text_size_providers.dart';
@@ -39,6 +40,7 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../../../support/app_fonts.dart';
 import '../../../identity/fake_auth_repository.dart';
 import '../../../progression/fake_leaderboard_repository.dart';
+import '../../../progression/fake_medal_repository.dart';
 
 /// Profil, Rückweg aus der Anmeldung, Schriftgröße und „Neues Passwort“
 /// (P40), durch die ganze App: Weiche, Routen und Adapter sind echt.
@@ -49,6 +51,7 @@ void main() {
   late InMemoryFirstLaunchStore firstLaunch;
   late InMemoryTextSizeStore textSize;
   late FakeLeaderboardRepository leaderboard;
+  late FakeMedalRepository medals;
 
   const AuthSession signedIn = AuthSession.signedIn(userId: 'user-1');
 
@@ -63,6 +66,7 @@ void main() {
     addTearDown(auth.close);
     firstLaunch = InMemoryFirstLaunchStore(hasLaunched: true);
     textSize = InMemoryTextSizeStore(size: size);
+    medals = FakeMedalRepository()..boards['user-1'] = medalBoardWith();
     leaderboard = FakeLeaderboardRepository()
       ..players = const <RankedPlayer>[
         RankedPlayer(handle: 'h1', username: 'anna', score: 90, rank: 1),
@@ -96,6 +100,7 @@ void main() {
           textSizeStoreProvider.overrideWithValue(textSize),
           authRepositoryProvider.overrideWithValue(auth),
           leaderboardRepositoryProvider.overrideWithValue(leaderboard),
+          medalRepositoryProvider.overrideWithValue(medals),
           progressionAccountProvider.overrideWith(
             (ref) => ref.watch(authSessionProvider).userId,
           ),
@@ -166,6 +171,40 @@ void main() {
       expect(find.text('Settings'), findsOneWidget);
       expect(find.text('Einstellungen'), findsNothing);
       expect(find.text('Schriftgröße'), findsNothing);
+    });
+  });
+
+  group('Medaillen (P23)', () {
+    testWidgets('mit Konto: Einleitung und Karten im aufklappbaren Bereich', (
+      WidgetTester tester,
+    ) async {
+      await pumpApp(tester, session: signedIn);
+      await openProfile(tester);
+      expect(find.text('Geschichtensammler'), findsNothing);
+
+      await tapText(tester, 'Medaillen');
+      expect(
+        find.text(
+          'Medaillen verdienst du unterwegs. Kaufen kann man sie nicht.',
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('Geschichtensammler'), findsOneWidget);
+      expect(medals.calls, <String>['user-1']);
+    });
+
+    testWidgets('ein Gast bekommt einen Satz und fragt nichts', (
+      WidgetTester tester,
+    ) async {
+      await pumpApp(tester);
+      await openProfile(tester);
+
+      await tapText(tester, 'Medaillen');
+      expect(
+        find.text('Medaillen verdienst du mit einem Konto.'),
+        findsOneWidget,
+      );
+      expect(medals.calls, isEmpty);
     });
   });
 
