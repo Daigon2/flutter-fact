@@ -188,6 +188,23 @@ void main() {
         'daily.sendFailed',
         'daily.gone',
         'daily.none',
+        // Medaillen (P23). Namen, Einheiten und Stufen stehen in der PWA als
+        // Daten in `medals.jsx`; Gast-Satz und Ladefehler sind neu (J42).
+        for (final String medal in <String>[
+          'collector',
+          'globetrotter',
+          'riddler',
+          'walker',
+          'teamplayer',
+          'earlybird',
+          'nightowl',
+        ]) ...<String>['medal.name.$medal', 'medal.unit.$medal'],
+        'medal.tier.bronze',
+        'medal.tier.silver',
+        'medal.tier.gold',
+        'medal.tier.platinum',
+        'medal.guest',
+        'medal.loadFailed',
         'challenge.setup.startCta',
         'challenge.hotspot.here',
         'challenge.hotspot.densityLocalHigh',
@@ -261,6 +278,8 @@ void main() {
         'challenge.setup.durationCard':
             '"{minutes} min" gilt in beiden Sprachen',
         'wallet.statSincePlaceholder': 'ein Gedankenstrich, sprachfrei',
+        'medal.tier.bronze': 'Bronze heißt auf Englisch Bronze (medals.jsx)',
+        'medal.tier.gold': 'Gold heißt auf Englisch Gold (medals.jsx)',
       };
 
       final Map<String, String> deutsch = supplementTextsFor(AppLanguage.de);

@@ -16,7 +16,7 @@ steht in den Dokumenten der Tabelle.
 
 ## Stand
 
-**Zuletzt aktualisiert:** 18.12.2026, nach P22.
+**Zuletzt aktualisiert:** 18.12.2026, nach P22 und P23.
 
 - **35 von 50 Schritten** stehen auf `[x]`: 1 bis 22, 25 bis 27, 31, 33 bis 37,
   39 und 45 bis 47. Davon sind **20, 22 und 31 nur lokal fertig.**
@@ -26,10 +26,10 @@ steht in den Dokumenten der Tabelle.
   Ankunftsregeln, Spielfigur, Tab-Leiste, Tutorial, Startbild, GPS-Zustände,
   Akte, Audio, Anmeldung und Profil (P26 bis P40) sind nachgezogen. Der Link
   aus der Passwort-Mail wartet auf D5.
-- **Die Datenbank ist Dairens Schema** (ADR-011): einundzwanzig Migrationen in
+- **Die Datenbank ist Dairens Schema** (ADR-011): zweiundzwanzig Migrationen in
   `supabase/migrations/`. Die ersten zwölf sind per md5 wortgleich mit dem
   Live-Projekt `ulnhwlynoecztcykbqtj`, **die acht vom 16.12. (Hook bis
-  Lesezugriffe) und die vom 18.12. (Daily-Feed) sind dort noch nicht ausgespielt** (gemessen 16.12.2026, D2). Daten in `app` und `private`, `public` nur Views und
+  Lesezugriffe) und die zwei vom 18.12. (Daily-Feed, Medaillen) sind dort noch nicht ausgespielt** (gemessen 16.12.2026, D2). Daten in `app` und `private`, `public` nur Views und
   RPCs als Vertrag. Die Live-Datenbank ist absichtlich leer.
 - **CI:** Job `schema` baut die Migrationen von null (Gate 5), lintet (5b) und
   führt pgTAP aus (5c). Die Septemberarbeit ist gemergt (`f978c84`), 2897
@@ -38,12 +38,12 @@ steht in den Dokumenten der Tabelle.
 ## Als Nächstes
 
 Die Reihenfolge steht in `docs/rebuild/queue.md` und wird nur dort gepflegt.
-Das oberste offene Paket ist dran. Stand 18.12.2026 nach P22: als Nächstes P23
-(Medaillen), dann P24 und P54. Die Teststadt ist gebaut und
+Das oberste offene Paket ist dran. Stand 18.12.2026 nach P23: als Nächstes P24
+(Rangliste je Stadt und Woche), dann P54. Die Teststadt ist gebaut und
 wartet auf D2, D12 und Janeks Ja. P14b (Webseite zum Löschen) gehört nicht in
 dieses Repo. Janek hat J1 bis J29 nach Empfehlung entschieden, offen sind J20
-(Bilder der Stadt-Intros), J30, J31, J33, J37 bis J39; was noch zu bauen ist, steht in P41 und P44.
-An Dairen offen: D2 bis D20, Wortlaut in
+(Bilder der Stadt-Intros), J30, J31, J33, J37 bis J39, Texte zu J41 und J42; was noch zu bauen ist, steht in P41 und P44.
+An Dairen offen: D2 bis D21, Wortlaut in
 `docs/rebuild/fragen.md`. Am Gerät zu prüfen steht je Paket in der
 Warteschlange (Figur, Linie). Docker läuft;
 `npx supabase@2.116.0 db start` und `… test db` gehen lokal.
@@ -98,6 +98,13 @@ Die letzten fünf Einträge, neueste zuerst. Wer einen neuen einträgt, streicht
 den ältesten; die vollständigen Einträge bis zum 04.09.2026 stehen im Archiv
 `docs/protocol/2026-08-bis-12.md`, neuere werden dort angehängt.
 
+### 18.12.2026, Medaillen in vier Stufen (P23)
+
+Sieben Medaillen wie in der PWA, vergeben per Trigger nach Sammeln und Rätseln,
+nur für das handelnde Konto (`docs/rebuild/p23-medaillen.md`). Nur mit Tests
+geprüft. **Überraschend:** die PWA zeigt seit `daf6dc0` gar keine Trophäen mehr,
+E-95 erledigte sich damit. Und ihre Medaillen glauben dem Gerät (E-147).
+
 ### 18.12.2026, Geschichte des Tages als Feed (P22)
 
 Nach J5 wie die PWA: heute zuerst, danach weitere aus allen Städten, Gäste
@@ -126,11 +133,3 @@ gibt es `readAllByKey`. Nach einem Neustart ohne Netz ist die App leer (D19).
 Rechnung wie beim Antworten (`private.puzzle_state`). Die Jagd lässt gelöste
 Rätsel aus. Merken geht mit und ohne Konto. **Überraschend:** ohne Netz lädt
 eine Akte endlos, obwohl der Fakt schon auf dem Gerät liegt (E-141, P53).
-
-### 16.12.2026, Rätsel und Schnitzeljagd bis zum Ende (P21, P51)
-
-Rätsel lösen an der Akte und in der Jagd, Urteil und Münzen kommen nur vom
-Server (`docs/rebuild/p21-raetsel.md`). Am Emulator einmal ganz durchgespielt.
-**Überraschend:** der Server prüft bei Rätseln keinen Standort, man kann sie
-also über die Schnittstelle vom Sofa lösen. Und nach einem Neustart weiß die
-App nicht, was gelöst ist (D16), die Jagd selbst ist dann weg (P21b).

@@ -28,15 +28,15 @@
 /// mit (`openFact` schaltet auf die Stadt des geöffneten Fakts,
 /// `:1848-1852`), und der ist noch nicht gebaut.
 ///
-/// ## Zwei Teile fehlen aus je eigenem Grund, und keiner ist Bequemlichkeit
+/// ## Ein Teil fehlt, und das ist keine Bequemlichkeit
 ///
-/// * Die **Weiterlesen-Pille** (`:899-912`) hängt an `Storage.getLastRead()`,
-///   also an einem Leseverlauf mit Zeitstempeln. Den gibt es nicht:
-///   `CollectedFactsStore` speichert Kennungen in Sammelreihenfolge, ohne
-///   Zeit. Auch hier zeigt die Quelle die Pille nur bei `{lastFact && …}`.
-/// * Der **Freischaltstand der Trophäen** kommt nach E-49 vom Server, und
-///   `progression` hat keine Datenschicht dafür. 36 gesperrte Trophäen sind
-///   für einen neuen Nutzer richtig.
+/// Die **Weiterlesen-Pille** (`:899-912`) hängt an `Storage.getLastRead()`,
+/// also an einem Leseverlauf mit Zeitstempeln. Den gibt es nicht:
+/// `CollectedFactsStore` speichert Kennungen in Sammelreihenfolge, ohne Zeit.
+/// Auch hier zeigt die Quelle die Pille nur bei `{lastFact && …}`.
+///
+/// Die Trophäenzeile ist seit P23 weg. Die Quelle zeigt seit `daf6dc0`
+/// Medaillen an ihrer Stelle (`medalSlot`), die Zahl in der Kopfkarte auch.
 ///
 /// ## Der Fehlschlag zeigt ein leeres Regal und sagt, warum
 ///
@@ -68,7 +68,6 @@ import 'package:fact_app/features/collection/presentation/widgets/library_header
 import 'package:fact_app/features/collection/presentation/widgets/library_reader_view.dart';
 import 'package:fact_app/features/collection/presentation/widgets/library_saved_section.dart';
 import 'package:fact_app/features/collection/presentation/widgets/library_shelf_view.dart';
-import 'package:fact_app/features/collection/presentation/widgets/library_trophy_row.dart';
 import 'package:fact_app/features/facts/application/fact_providers.dart';
 import 'package:fact_app/features/facts/domain/entities/fact.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_id.dart';
@@ -84,6 +83,8 @@ class CollectionPage extends ConsumerStatefulWidget {
     this.onOpenRanking,
     this.onOpenUncollected,
     this.todaySlot,
+    this.medalsEarned = 0,
+    this.medalSlot,
     super.key,
   });
 
@@ -110,6 +111,17 @@ class CollectionPage extends ConsumerStatefulWidget {
   /// `screen-wallet.jsx:916-922`). Die App-Komposition reicht sie hinein, weil
   /// das Reisebuch `daily` nicht kennen darf (Regel 8).
   final Widget? todaySlot;
+
+  /// Wie viele Medaillen verdient sind, für die Kopfkarte (P23).
+  final int medalsEarned;
+
+  /// Die Medaillen unter den Gemerkten, `screen-wallet.jsx:1169-1175`. Sie
+  /// gehören `progression`; die App-Komposition reicht sie hinein (Regel 8).
+  /// Sie ersetzen die Trophäenzeile, wie in der Quelle seit `daf6dc0`.
+  final Widget? medalSlot;
+
+  /// Die Kennung des Medaillenbereichs, für Tests.
+  static const Key medalsKey = Key('library-medals');
 
   /// Die Kennung des Ladekreises, für Tests.
   static const Key loadingKey = Key('library-loading');
@@ -253,6 +265,7 @@ class _CollectionPageState extends ConsumerState<CollectionPage> {
                   cityCount: volumes?.length ?? 0,
                   rank: widget.ownRank,
                   onRankTap: widget.onOpenRanking,
+                  medalsEarned: widget.medalsEarned,
                 ),
                 ?widget.todaySlot,
                 if (volumes == null) _loadFailed(colors),
@@ -263,8 +276,13 @@ class _CollectionPageState extends ConsumerState<CollectionPage> {
                     _view = _LibraryView.cover;
                   }),
                 ),
-                const LibraryTrophyRow(),
                 LibrarySavedSection(onOpen: _openSaved),
+                if (widget.medalSlot case final Widget medals)
+                  Padding(
+                    key: CollectionPage.medalsKey,
+                    padding: const EdgeInsets.fromLTRB(18, 6, 18, 12),
+                    child: medals,
+                  ),
               ],
             ),
           ),

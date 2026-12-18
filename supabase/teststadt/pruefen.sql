@@ -16,7 +16,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
-select plan(65);
+select plan(66);
 
 create function pg_temp.login(p_user uuid) returns void language sql as $$
   select set_config('request.jwt.claims', jsonb_build_object('sub', p_user, 'role', 'authenticated', 'is_anonymous', false)::text, true)
@@ -223,6 +223,10 @@ do $$ declare v_kauf bigint; begin
 end $$;
 set constraints all immediate; set constraints all deferred;
 select is(pg_temp.stand('anna'), '120/120/30/30/30/30', 'Anna hat in der Teststadt verdient und ausgegeben');
+-- Eine Medaille, die nur aus der Teststadt stammt (P23). Von Hand gesetzt, fünf
+-- Rätsel ohne große Hinweise würden den Test nur länger machen. Ohne die Teststadt
+-- hat Anna drei solche Rätsel, die Medaille muss beim Entfernen also gehen.
+insert into app.user_medals (user_id, medal_id, tier) select current_setting('t.anna')::uuid, id, 1 from app.medal_definitions where key = 'riddler';
 
 -- P14 vor dem Entfernen.
 select pg_temp.login(current_setting('t.dora')::uuid);
@@ -274,6 +278,8 @@ select is_empty($$ select tbl, line from snap where phase = 'entfernt' and tbl <
     and (line::text ~ current_setting('t.teststadt') or line::text ~ 'teststadt-goettingen|fact_teststadt') $$, 'nirgends außerhalb des Protokolls steht die Teststadt noch');
 select is_empty($$ select line from snap where phase = 'vorher' and tbl = 'trigger' except select line from snap where phase = 'entfernt' and tbl = 'trigger' $$, 'jeder Wächter steht wie vorher');
 select is(pg_temp.stand('anna'), '30/30/10/10/10/10', 'Anna steht wieder bei dem, was sie in der echten Stadt hat');
+select is((select count(*) from app.user_medals um join app.medal_definitions d on d.id = um.medal_id
+  where um.user_id = current_setting('t.anna')::uuid and d.key = 'riddler'), 0::bigint, 'ihr Rätselfuchs aus der Teststadt ist wieder weg');
 select is(pg_temp.stand('emil'), '60/60/10/10/10/10', 'Emil bekommt den dort bezahlten Hinweis zurück');
 select results_eq(format('select hometown_city_id::text, content_language::text, version from app.account_preferences where user_id = %L', current_setting('t.anna')),
   $$ values (null::text, 'de'::text, 3::bigint) $$, 'Annas Heimatort ist leer, ihre Sprache nicht');

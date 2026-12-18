@@ -456,6 +456,32 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     // Zahl exakt ist: `total` ist `cityFacts.length`. Eine Eigenart der
     // Quelle und keine Ungenauigkeit von uns.
     'wallet.chaptersTotal': '~{total} gesamt',
+    // Medaillen (P23). Namen, Einheiten und Stufen führt die PWA als Daten in
+    // `medals.jsx` (`name`, `unit`, `FACT_MEDAL_TIERS`), nicht als Schlüssel.
+    // Wortlaut von dort, ohne die weichen Trennstriche.
+    'medal.name.collector': 'Geschichtensammler',
+    'medal.name.globetrotter': 'Weltenbummler',
+    'medal.name.riddler': 'Rätselfuchs',
+    'medal.name.walker': 'Fußgänger',
+    'medal.name.teamplayer': 'Teamspieler',
+    'medal.name.earlybird': 'Frühaufsteher',
+    'medal.name.nightowl': 'Nachteule',
+    'medal.unit.collector': 'Geschichten',
+    'medal.unit.globetrotter': 'Städte mit 10+ Geschichten',
+    'medal.unit.riddler': 'Rätsel ohne große Hinweise',
+    'medal.unit.walker': 'km mit FACT',
+    'medal.unit.teamplayer': 'Gruppenrunden',
+    'medal.unit.earlybird': 'Geschichten vor 8 Uhr',
+    'medal.unit.nightowl': 'Geschichten nach 22 Uhr',
+    'medal.tier.bronze': 'Bronze',
+    'medal.tier.silver': 'Silber',
+    'medal.tier.gold': 'Gold',
+    'medal.tier.platinum': 'Platin',
+    // Neu im Neubau: Medaillen vergibt nur der Server, also nur mit Konto.
+    // Die PWA rechnet sie für Gäste lokal. Wortlaut offen in J42.
+    'medal.guest': 'Medaillen verdienst du mit einem Konto.',
+    'medal.loadFailed':
+        'Die Medaillen ließen sich nicht laden. Hast du gerade Netz?',
   },
   AppLanguage.en: <String, String>{
     'auth.divider.or': 'or',
@@ -629,6 +655,26 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'wallet.coverBrand': 'FACT Travel Guide',
     'wallet.statSincePlaceholder': '—',
     'wallet.chaptersTotal': '~{total} total',
+    'medal.name.collector': 'Story Collector',
+    'medal.name.globetrotter': 'Globetrotter',
+    'medal.name.riddler': 'Riddle Fox',
+    'medal.name.walker': 'Walker',
+    'medal.name.teamplayer': 'Team Player',
+    'medal.name.earlybird': 'Early Bird',
+    'medal.name.nightowl': 'Night Owl',
+    'medal.unit.collector': 'stories',
+    'medal.unit.globetrotter': 'cities with 10+ stories',
+    'medal.unit.riddler': 'riddles without big hints',
+    'medal.unit.walker': 'km with FACT',
+    'medal.unit.teamplayer': 'group rounds',
+    'medal.unit.earlybird': 'stories before 8 am',
+    'medal.unit.nightowl': 'stories after 10 pm',
+    'medal.tier.bronze': 'Bronze',
+    'medal.tier.silver': 'Silver',
+    'medal.tier.gold': 'Gold',
+    'medal.tier.platinum': 'Platinum',
+    'medal.guest': 'You earn medals with an account.',
+    'medal.loadFailed': 'Your medals couldn’t be loaded. Are you online?',
   },
 };
 
