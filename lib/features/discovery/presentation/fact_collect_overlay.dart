@@ -72,8 +72,10 @@ import 'package:fact_app/app/localization/localization_providers.dart';
 import 'package:fact_app/core/async/detached_work.dart';
 import 'package:fact_app/features/challenges/application/active_hunt_providers.dart';
 import 'package:fact_app/features/collection/domain/entities/collect_attempt.dart';
+import 'package:fact_app/features/discovery/application/map_daily_providers.dart';
 import 'package:fact_app/features/discovery/application/next_fact.dart';
 import 'package:fact_app/features/discovery/domain/fact_arrival.dart';
+import 'package:fact_app/features/discovery/domain/map_daily.dart';
 import 'package:fact_app/features/discovery/presentation/fact_auto_collect.dart';
 import 'package:fact_app/features/discovery/presentation/fact_balloon_images.dart';
 import 'package:fact_app/features/discovery/presentation/fact_balloon_overlay.dart';
@@ -86,6 +88,7 @@ import 'package:fact_app/features/discovery/presentation/fact_proximity.dart';
 import 'package:fact_app/features/discovery/presentation/fact_teaser_card.dart';
 import 'package:fact_app/features/discovery/presentation/fact_way_target_pin.dart';
 import 'package:fact_app/features/discovery/presentation/map_camera_intents.dart';
+import 'package:fact_app/features/discovery/presentation/map_daily_card.dart';
 import 'package:fact_app/features/discovery/presentation/map_mode.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/fact_overlay_providers.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/fact_way_providers.dart';
@@ -127,6 +130,9 @@ class FactCollectOverlay extends ConsumerStatefulWidget {
     required this.onOpenFact,
     this.nextDouble,
     this.userMarker,
+    this.dailyBalloon,
+    this.onOpenDaily,
+    this.onHideDailyToday,
     super.key,
   });
 
@@ -181,6 +187,18 @@ class FactCollectOverlay extends ConsumerStatefulWidget {
   /// die Figur unter diesem ganzen Stapel, also auch unter den nahen
   /// Ballons.
   final Widget? userMarker;
+
+  /// Der goldene Tagesballon (P54), über der Figur und unter Münzflug und
+  /// Karte unten. In der Quelle ist er ein Marker im Kartencontainer
+  /// (`z-index: 3`, `index.html:105`), Münzflug und Karte liegen darüber.
+  final Widget? dailyBalloon;
+
+  /// Öffnet die Geschichte des Tages (P54). Ohne Ziel steht unten nie die
+  /// Geschichte, nur die Fakten-Karte.
+  final VoidCallback? onOpenDaily;
+
+  /// „Für heute ausblenden“ an der Karte unten (P54).
+  final VoidCallback? onHideDailyToday;
 
   @override
   ConsumerState<FactCollectOverlay> createState() => _FactCollectOverlayState();
@@ -822,6 +840,9 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
         // P30: die Figur vor allen Pins und unter Münzflug und Karte, siehe
         // [FactCollectOverlay.userMarker].
         ?widget.userMarker,
+        // P54: der Tagesballon neben der Figur, über ihr und unter Münzflug
+        // und Karte unten.
+        ?widget.dailyBalloon,
         if (burst != null)
           FactCollectBurst(
             // Ein Schlüssel je Fakt: ein zweiter Sammelvorgang bekommt eine
@@ -851,8 +872,10 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
   /// | eingeklappt | die Pille |
   /// | aufgeklappt | die Karte zum nächsten Fakt |
   ///
-  /// Den Rundgang mit seiner eigenen, blauen Karte (`:5895-5915`) und die
-  /// Geschichte des Tages (`:5934-5942`) gibt es im Neubau noch nicht.
+  /// Vor der Fakten-Karte kommt die Geschichte des Tages, wenn
+  /// `showsDailyCard` es sagt (P54, `:5934-5942`), siehe [_dailyCard]. Den
+  /// Rundgang mit seiner eigenen, blauen Karte (`:5895-5915`) gibt es im
+  /// Neubau noch nicht.
   Widget? _bottomCard(BuildContext context) {
     final bool huntActive = ref.watch(huntRunningProvider);
     final MapMode mode = ref.watch(mapModeProvider);
@@ -862,11 +885,21 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
     }
     final double safeBottom = MediaQuery.paddingOf(context).bottom;
     final _FactTeaser? card = _teaser ?? _nextCard(collected);
-    if (card == null) {
+    final FactTapDecision? live = card == null ? null : _liveDecision(card);
+    final bool near = live != null && (live.collects || live.isLocked);
+    final Widget? daily = _dailyCard(
+      hasPick: card != null,
+      near: near,
+      pickDistance: live?.distanceInMeters,
+      safeBottom: safeBottom,
+    );
+    if (daily != null) {
+      return daily;
+    }
+    if (card == null || live == null) {
       return null;
     }
-    final FactTapDecision decision = _liveDecision(card);
-    final bool near = decision.collects || decision.isLocked;
+    final FactTapDecision decision = live;
     if (_teaser == null && _nextCollapsed && !near) {
       // Eingeklappt: „Von selbst wieder auf geht die Karte nur im
       // Sammelradius oder wenn ein Ballon angetippt wird“ (`:5953-5954`).
@@ -914,6 +947,49 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
       right: FactTeaserCard.horizontalInset,
       bottom: FactTeaserCard.bottomOffsetFor(safeBottom),
       child: child,
+    );
+  }
+
+  /// Die Geschichte des Tages unten statt der Fakten-Karte, oder `null`
+  /// (P54, `screen-map.jsx:5926-5942`).
+  ///
+  /// Die Regel steht in `showsDailyCard`. Beobachtet wird die Einladung nur,
+  /// wenn es ein Ziel zum Öffnen gibt; ändert sie sich (beantwortet,
+  /// ausgeblendet, Schalter), baut diese Überlagerung neu, nicht die Karte.
+  Widget? _dailyCard({
+    required bool hasPick,
+    required bool near,
+    required double? pickDistance,
+    required double safeBottom,
+  }) {
+    final VoidCallback? open = widget.onOpenDaily;
+    if (open == null) {
+      return null;
+    }
+    final MapDailyInvite? invite = ref.watch(mapDailyInviteProvider);
+    final DevicePosition? fix = _fix;
+    if (invite == null ||
+        !showsDailyCard(
+          invite,
+          tapped: _teaser != null,
+          near: near,
+          hasPick: hasPick,
+          collapsed: _nextCollapsed,
+          located: fix != null,
+          pickDistance: pickDistance,
+          walking: isWalkingSpeed(fix?.speedInMetersPerSecond),
+        )) {
+      return null;
+    }
+    return Positioned(
+      left: FactTeaserCard.horizontalInset,
+      right: FactTeaserCard.horizontalInset,
+      bottom: FactTeaserCard.bottomOffsetFor(safeBottom),
+      child: MapDailyCard(
+        invite: invite,
+        onOpen: open,
+        onHide: widget.onHideDailyToday,
+      ),
     );
   }
 

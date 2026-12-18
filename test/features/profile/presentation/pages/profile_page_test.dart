@@ -11,6 +11,7 @@ import 'package:fact_app/app/routing/app_routes.dart';
 import 'package:fact_app/app/shell/floating_tab_bar.dart';
 import 'package:fact_app/core/widgets/primary_button.dart';
 import 'package:fact_app/features/collection/presentation/widgets/library_header_card.dart';
+import 'package:fact_app/features/daily/presentation/daily_map_switch.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/map_settle_providers.dart';
 import 'package:fact_app/features/discovery/presentation/pages/map_page.dart';
 import 'package:fact_app/features/facts/application/fact_providers.dart';
@@ -31,6 +32,7 @@ import 'package:fact_app/features/progression/application/leaderboard_providers.
 import 'package:fact_app/features/progression/application/medal_providers.dart';
 import 'package:fact_app/features/progression/application/progress_providers.dart';
 import 'package:fact_app/features/progression/domain/entities/ranked_player.dart';
+import 'package:fact_app/features/progression/presentation/widgets/ranking_visibility_switch.dart';
 import 'package:fact_app/features/settings/application/text_size_providers.dart';
 import 'package:fact_app/features/settings/domain/text_size.dart';
 import 'package:flutter/material.dart';
@@ -269,11 +271,21 @@ void main() {
     });
   });
 
+  testWidgets('P54: auch ein Gast schaltet die Geschichte auf der Karte ab', (
+    tester,
+  ) async {
+    await pumpApp(tester);
+    await openProfile(tester);
+    expect(find.text('Geschichte des Tages auf der Karte'), findsOneWidget);
+    expect(find.text('Goldener Ballon neben deiner Figur'), findsOneWidget);
+    expect(find.byType(DailyMapSwitch), findsOneWidget);
+  });
+
   group('In der Rangliste zeigen (P10b)', () {
     const String label = 'In der Rangliste zeigen';
 
     bool? shown(WidgetTester tester) =>
-        tester.widget<Switch>(find.byType(Switch)).value;
+        tester.widget<Switch>(_rankingSwitch).value;
 
     testWidgets('steht, wie der Server es sagt, und schreibt dorthin', (
       WidgetTester tester,
@@ -283,7 +295,7 @@ void main() {
       expect(find.text(label), findsOneWidget);
       expect(shown(tester), isTrue);
 
-      await tester.tap(find.byType(Switch));
+      await tester.tap(_rankingSwitch);
       await tester.pumpAndSettle();
 
       expect(leaderboard.visibilityWrites, <(String, bool)>[('user-1', false)]);
@@ -301,8 +313,8 @@ void main() {
       await tapText(tester, 'Rangliste');
       expect(find.text('Dein Rang'), findsOneWidget);
 
-      await tester.ensureVisible(find.byType(Switch));
-      await tester.tap(find.byType(Switch));
+      await tester.ensureVisible(_rankingSwitch);
+      await tester.tap(_rankingSwitch);
       await tester.pumpAndSettle();
 
       expect(find.text('Dein Rang'), findsNothing);
@@ -318,12 +330,12 @@ void main() {
       await openProfile(tester);
       leaderboard.holdWrite = Completer<void>();
 
-      await tester.tap(find.byType(Switch));
+      await tester.tap(_rankingSwitch);
       await tester.pumpAndSettle();
 
       expect(find.text('Speichert …'), findsOneWidget);
       expect(shown(tester), isTrue);
-      expect(tester.widget<Switch>(find.byType(Switch)).onChanged, isNull);
+      expect(tester.widget<Switch>(_rankingSwitch).onChanged, isNull);
 
       leaderboard.holdWrite!.complete();
       await tester.pumpAndSettle();
@@ -338,7 +350,7 @@ void main() {
       await openProfile(tester);
       leaderboard.offline = true;
 
-      await tester.tap(find.byType(Switch));
+      await tester.tap(_rankingSwitch);
       await tester.pumpAndSettle();
 
       expect(shown(tester), isTrue);
@@ -354,14 +366,14 @@ void main() {
       await pumpApp(tester, session: signedIn);
       leaderboard.holdRead = Completer<void>();
       await openProfile(tester);
-      expect(find.byType(Switch), findsNothing);
+      expect(_rankingSwitch, findsNothing);
       expect(find.text('Lädt …'), findsOneWidget);
 
       leaderboard.offline = true;
       leaderboard.holdRead!.complete();
       await tester.pump();
       await tester.pump();
-      expect(find.byType(Switch), findsNothing);
+      expect(_rankingSwitch, findsNothing);
       expect(find.textContaining('Laden hat nicht geklappt'), findsOneWidget);
 
       leaderboard.offline = false;
@@ -376,7 +388,7 @@ void main() {
       await openProfile(tester);
 
       expect(find.text(label), findsNothing);
-      expect(find.byType(Switch), findsNothing);
+      expect(_rankingSwitch, findsNothing);
       expect(leaderboard.visibilityReads, 0);
     });
 
@@ -391,7 +403,7 @@ void main() {
       leaderboard.holdRead = Completer<void>();
       auth.emit(const AuthSession.signedIn(userId: 'user-2'));
       await tester.pumpAndSettle();
-      expect(find.byType(Switch), findsNothing);
+      expect(_rankingSwitch, findsNothing);
 
       leaderboard.holdRead!.complete();
       await tester.pumpAndSettle();
@@ -405,10 +417,10 @@ void main() {
       await openProfile(tester);
 
       expect(
-        tester.getSemantics(find.byType(Switch)),
+        tester.getSemantics(_rankingSwitch),
         isSemantics(label: label, hasToggledState: true, isToggled: true),
       );
-      expect(tester.getSize(find.byType(Switch)).height, greaterThan(47));
+      expect(tester.getSize(_rankingSwitch).height, greaterThan(47));
     });
 
     testWidgets('auf Englisch', (WidgetTester tester) async {
@@ -417,7 +429,7 @@ void main() {
 
       expect(find.text('Show me on the leaderboard'), findsOneWidget);
       leaderboard.offline = true;
-      await tester.tap(find.byType(Switch));
+      await tester.tap(_rankingSwitch);
       await tester.pumpAndSettle();
       expect(find.textContaining("Couldn't save"), findsOneWidget);
     });
@@ -435,8 +447,8 @@ void main() {
         );
         await openProfile(tester);
         leaderboard.offline = true;
-        await tester.ensureVisible(find.byType(Switch));
-        await tester.tap(find.byType(Switch));
+        await tester.ensureVisible(_rankingSwitch);
+        await tester.tap(_rankingSwitch);
         await tester.pumpAndSettle();
 
         expect(shown(tester), isTrue);
@@ -953,3 +965,10 @@ class _Settled extends MapSettledNotifier {
   @override
   bool build() => true;
 }
+
+/// Der Schalter der Rangliste. Seit P54 steht im Profil ein zweiter
+/// Schalter (Geschichte des Tages auf der Karte).
+final Finder _rankingSwitch = find.descendant(
+  of: find.byType(RankingVisibilitySwitch),
+  matching: find.byType(Switch),
+);

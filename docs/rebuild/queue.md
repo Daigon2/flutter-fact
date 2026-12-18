@@ -27,6 +27,14 @@ ab, im selben Commit.
    Wochennutzung prüfen (`get_usage`, „Weekly · all models“). Ab 40 %
    das laufende Paket committen und pushen, die Schleife anhalten und
    Janek Bescheid geben.
+9. Besser als die Quelle (Janek, 18.12.2026): Fehler, Bugs und Logikfehler der
+   PWA werden nie nachgebaut, sondern richtig gebaut und als Fund notiert.
+   Fällt beim Bauen etwas auf, das klar falsch ist oder klar fehlt, wird es
+   gleich mitgebaut oder als eigenes Paket hier aufgenommen und gebaut. Auch
+   eine neue Funktion darf entstehen, wenn sie logisch ist; sie bekommt ein
+   eigenes Paket und eine Zeile in `fragen.md`, damit Janek sie sieht. Die
+   Eskalationsregeln aus `CLAUDE.md` gelten weiter (neue Pakete, Kosten,
+   Sicherheit, Belohnungen).
 
 Legende: `[ ]` offen, `[~]` in Arbeit, `[x]` fertig (PR offen oder gemergt),
 `[?]` wartet auf Entscheidung.
@@ -469,7 +477,15 @@ Jagd-Feinschliff und Creator bei ihren Schritten nach v1.
   (`docs/rebuild/p24-rangliste.md`), Migration `20261218110000_ranking_city_week`:
   Woche und Gesamt je Stadt aus dem Journal, Woche in Ortszeit, eigener Platz
   aus dem Token. Neu: E-150 bis E-152, Fragen J43, D22. Am Gerät nicht angesehen.
-- [ ] **P54 Eingänge zur Geschichte des Tages** (J41 wie empfohlen). Goldener
-  Ballon neben der Figur und Karte unten auf der Karte wie in der PWA, dazu
-  der Schalter im Profil. „Schon gelesen“ je Stadt kommt mit dem Stadt-Intro.
+- [x] **P54 Eingänge zur Geschichte des Tages** (J41 wie empfohlen). Ballon,
+  Karte unten und Profil-Schalter gebaut (`p22-daily.md`), Sprechblasen in J44.
+- [ ] **P56 Sprechblasen am Daily-Ballon** (J44 wie empfohlen, E-153). Die
+  einmalige Erklärung und das tägliche „Heute: {Stadt}“ wie in der PWA, aber
+  mit Vorlesetext, den die PWA versteckt. Ohne Drehen und Glänzen.
 - [ ] **P25 Kommentar-Abbau.** Datierte Geschichte aus dem Code in die Doku.
+- [ ] **P55 Abgleich mit der Web-App** (Janek, 18.12.2026: ganz zum Schluss).
+  Die Funktionsliste der PWA (`06_Planung/specs/` im Monorepo) Punkt für Punkt
+  gegen den Neubau halten: gebaut, bewusst weggelassen (E3 und andere
+  Entscheidungen), fehlt noch. Dazu die offenen Reste aus den Paketberichten
+  (Vitrine, Teilen, „Schon gelesen“, Offline-Start und so weiter). Ergebnis:
+  eine Tabelle in `docs/rebuild/p55-abgleich.md`, jede Lücke als neues Paket.

@@ -18,6 +18,7 @@ import 'package:fact_app/features/discovery/presentation/fact_overlay.dart';
 import 'package:fact_app/features/discovery/presentation/fact_proximity.dart';
 import 'package:fact_app/features/discovery/presentation/location_status_layer.dart';
 import 'package:fact_app/features/discovery/presentation/map_camera_intents.dart';
+import 'package:fact_app/features/discovery/presentation/map_daily_balloon.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/fact_beacon_providers.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/fact_overlay_providers.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/fact_way_providers.dart';
@@ -153,6 +154,8 @@ class MapPage extends ConsumerStatefulWidget {
     this.huntOverlay,
     this.onShowLevelPath,
     this.onShowCities,
+    this.onOpenDaily,
+    this.onHideDailyToday,
     this.now,
     this.buildBalloonImages = buildFactBalloonImages,
     super.key,
@@ -206,6 +209,17 @@ class MapPage extends ConsumerStatefulWidget {
   /// Nullbar aus demselben Grund wie [onShowLevelPath]: das Blatt gehört
   /// `city/presentation` (Regel 8). Ohne Ziel ist die Pille kein Knopf.
   final VoidCallback? onShowCities;
+
+  /// Öffnet die Geschichte des Tages, Ziel von Ballon und Karte unten (P54).
+  ///
+  /// Nullbar aus demselben Grund wie [onShowCities]: `/daily` gehört dem
+  /// Feature `daily`, und dieses Feature sieht es nicht. Ohne Ziel gibt es
+  /// weder Ballon noch Karte.
+  final VoidCallback? onOpenDaily;
+
+  /// „Für heute ausblenden“ an der Karte unten (P54). Den Tag merkt sich
+  /// `daily`, die Komposition reicht nur den Tipp weiter.
+  final VoidCallback? onHideDailyToday;
 
   /// Die Uhr des Kompass-Wachhunds, siehe `_MapPageState._now`.
   ///
@@ -1327,6 +1341,14 @@ class _MapPageState extends ConsumerState<MapPage> {
               tapLabel: ref.watch(appStringsProvider).text('map.avatarTapAria'),
             ),
           ),
+          // P54: der Tagesballon. Er beobachtet Einladung, Ortung und Kamera
+          // selbst, dieser Bildschirm baut dafür nie neu.
+          dailyBalloon: switch (widget.onOpenDaily) {
+            final VoidCallback open => MapDailyBalloon(onOpen: open),
+            null => null,
+          },
+          onOpenDaily: widget.onOpenDaily,
+          onHideDailyToday: widget.onHideDailyToday,
           coinAmount: MapPage.collectCoinAmount,
           onCollected: _onFactCollected,
           onOpenFact: _onOpenFact,

@@ -16,7 +16,7 @@ steht in den Dokumenten der Tabelle.
 
 ## Stand
 
-**Zuletzt aktualisiert:** 18.12.2026, nach P22 bis P24.
+**Zuletzt aktualisiert:** 18.12.2026, nach P22 bis P24 und P54.
 
 - **35 von 50 Schritten** stehen auf `[x]`: 1 bis 22, 25 bis 27, 31, 33 bis 37,
   39 und 45 bis 47. Davon sind **20, 22 und 31 nur lokal fertig.**
@@ -38,8 +38,8 @@ steht in den Dokumenten der Tabelle.
 ## Als Nächstes
 
 Die Reihenfolge steht in `docs/rebuild/queue.md` und wird nur dort gepflegt.
-Das oberste offene Paket ist dran. Stand 18.12.2026 nach P24: als Nächstes P54
-(Eingänge zur Geschichte des Tages), dann P17 bis P20. Die Teststadt ist gebaut und
+Das oberste offene Paket ist dran. Stand 18.12.2026 nach P54: als Nächstes P56
+(Sprechblasen am Ballon), dann P17 bis P20; P55 (Abgleich mit der Web-App) ganz zum Schluss. Die Teststadt ist gebaut und
 wartet auf D2, D12 und Janeks Ja. P14b (Webseite zum Löschen) gehört nicht in
 dieses Repo. Janek hat J1 bis J29 nach Empfehlung entschieden, offen sind J20
 (Bilder der Stadt-Intros), J30, J31, J33, J37 bis J39, Texte zu J41 und J42; was noch zu bauen ist, steht in P41 und P44.
@@ -98,6 +98,14 @@ Die letzten fünf Einträge, neueste zuerst. Wer einen neuen einträgt, streicht
 den ältesten; die vollständigen Einträge bis zum 04.09.2026 stehen im Archiv
 `docs/protocol/2026-08-bis-12.md`, neuere werden dort angehängt.
 
+### 18.12.2026, Ballon und Karte zur Geschichte des Tages (P54)
+
+Goldener Ballon neben der Figur, Karte unten auf der Karte und Schalter im
+Profil, mit den Regeln der PWA; verdrahtet über `lib/app/daily`. Janek erlaubt
+seit heute ausdrücklich eigene Pakete und Funktionen (Regel 9 in `queue.md`).
+**Überraschend:** Flutter meldet `hidden` auch auf dem Weg zurück in die App,
+ein Zeitstempel dort hätte jede Pause auf null gesetzt.
+
 ### 18.12.2026, Rangliste je Stadt und Woche (P24)
 
 `get_ranking` und `get_my_ranking` rechnen aus dem Punktejournal, die Woche
@@ -125,11 +133,3 @@ enthalten keine einzige Daily-Geschichte, deshalb kein Emulatorlauf.
 pgTAP wächst von 388 auf 513 Zusicherungen. **Überraschend:** kein Defekt, der
 Stand war in jeder Mischung gleich der Summe der Journale. Einzige
 Beobachtung ist E-143, klein. Die Schleife hielt danach an der Wochengrenze.
-
-### 16.12.2026, Akte ohne Netz, Karte zum gemerkten Fakt (P53)
-
-Ein geladener Fakt öffnet sofort, der Server wird nebenbei gefragt. Fehlt er,
-kommt nach höchstens 15 Sekunden ein Fehler mit Knopf. Nur mit Tests geprüft,
-am Gerät nicht angesehen. **Überraschend:** Riverpod wiederholt Fehler zehnmal
-und meldet so lange „lädt“. PostgREST kürzt Listen stumm auf 1000 Zeilen, dafür
-gibt es `readAllByKey`. Nach einem Neustart ohne Netz ist die App leer (D19).

@@ -407,6 +407,26 @@ Stadtwochen“ zu deinem Bild passt.
 
 ## An Janek
 
+### J44 Sprechblasen am Tagesballon
+**Lage, gebaut mit P54:** Der goldene Ballon steht neben der Figur, mit Schild
+„Heute“ oder „Mehr“, er schwebt und pulst. In der PWA spricht er außerdem:
+beim allerersten Mal „Jeden Morgen schwebt hier eine neue Geschichte. Tipp
+drauf!“ (6,5 s), danach einmal am Tag „Heute: München“ (3,5 s). Dazu dreht
+sich sein Kopf alle fünf Sekunden wie eine Münze und ein Glanz läuft darüber.
+Gebaut ist das nicht. Die Blasen sind in der PWA für Screenreader
+ausgeblendet (`aria-hidden`), die Erklärung hört dort also niemand (E-153).
+**Möglichkeiten:**
+1. Blasen nachbauen, mit Vorlesetext, als kleines eigenes Paket. Drehen und
+   Glanz weglassen.
+2. Blasen und Drehen nachbauen wie in der PWA.
+3. So lassen: Schild und Pulsring reichen.
+
+**Empfehlung:** 1. Die erste Blase erklärt, was der Ballon ist; ohne sie
+tippt ein Neuling ihn vielleicht nie an. Das Drehen kostet Akku und sagt
+nichts Neues. Texte gibt es schon (`daily.balloon.intro`,
+`daily.balloon.today`).
+
+**Entschieden (18.12.2026, nach Janeks Regel wie empfohlen):** Sprechblasen mit Vorlesetext, ohne Drehen. Paket P56.
 ### J43 Was zählt die Wochenrangliste, und welcher Platz steht im Reisebuch?
 **Lage, gebaut mit P24:** Die PWA zählt in der Woche gesammelte Geschichten
 und zeigt „N Geschichten“. Hier zählt jede Liste Punkte, wie die Gesamtliste
@@ -466,6 +486,9 @@ es nicht mehr“, „Gerade gibt es noch keine Geschichte“.
 die Geschichte niemand. Bis dahin bleibt es bei der Zeile.
 **Entschieden (18.12.2026, nach Janeks Regel wie empfohlen):** 1, Paket P54.
 **Texte:** bitte einmal lesen, sie stehen in `app_strings_supplement.dart`.
+**Gebaut (P54, 18.12.2026):** Ballon, Karte unten und Schalter im Profil, mit
+den Texten der PWA; neue Texte brauchte es nicht. Offen bleiben die
+Sprechblasen (J44).
 
 ### J40 Soll die Karte zu einem gemerkten Fakt fahren?
 **Lage, gesehen mit P09c (E-138):** Im Reisebuch steht jetzt „Gemerkt“. Tippst du dort auf

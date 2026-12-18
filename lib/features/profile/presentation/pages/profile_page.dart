@@ -38,6 +38,7 @@ class ProfilePage extends ConsumerWidget {
     required this.ranking,
     required this.rankingVisibility,
     this.medals,
+    this.dailyOnMap,
     super.key,
   });
 
@@ -79,6 +80,11 @@ class ProfilePage extends ConsumerWidget {
   /// `progression`, die Route reicht sie herein. Ohne Konto zeigen sie selbst
   /// einen Satz statt der Stufen.
   final Widget? medals;
+
+  /// Der Schalter „Geschichte des Tages auf der Karte“ (P54),
+  /// `screen-profil.jsx:2007-2029`. Er gehört `daily`, die Route reicht ihn
+  /// herein. Für Gast und Konto, wie in der PWA.
+  final Widget? dailyOnMap;
 
   Future<void> _askSignOut(BuildContext context, AppStrings strings) async {
     if (await confirmSignOut(context, strings)) {
@@ -196,6 +202,15 @@ class ProfilePage extends ConsumerWidget {
             ),
           ),
           divider,
+          if (dailyOnMap case final Widget daily) ...<Widget>[
+            ProfileSettingRow(
+              icon: '🎈',
+              label: strings.text('daily.setting'),
+              subtitle: strings.text('daily.settingSub'),
+              trailing: daily,
+            ),
+            divider,
+          ],
           if (isSignedIn) ...<Widget>[
             ProfileSettingRow(
               icon: '👀',
