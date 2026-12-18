@@ -47,7 +47,6 @@ import 'package:fact_app/app/account/account_sign_out.dart';
 import 'package:fact_app/app/city/city_flows.dart';
 import 'package:fact_app/app/city/city_intro_host.dart';
 import 'package:fact_app/app/daily/map_daily_composition.dart';
-import 'package:fact_app/app/localization/localization_providers.dart';
 import 'package:fact_app/app/onboarding/onboarding_host.dart';
 import 'package:fact_app/app/onboarding/onboarding_providers.dart';
 import 'package:fact_app/app/puzzles/fact_puzzle_page.dart';
@@ -58,6 +57,7 @@ import 'package:fact_app/app/shell/branch_cross_fade.dart';
 import 'package:fact_app/app/shell/shell_tab.dart';
 import 'package:fact_app/app/shell/tab_overview_requests.dart';
 import 'package:fact_app/core/async/detached_work.dart';
+import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/features/challenges/presentation/pages/challenges_page.dart';
 import 'package:fact_app/features/challenges/presentation/widgets/hunt_pill.dart';
 import 'package:fact_app/features/city/application/city_providers.dart';
@@ -288,6 +288,9 @@ class MapRoute extends GoRouteData with $MapRoute {
           // P54: Ballon und Karte unten öffnen `/daily`, das Kreuz merkt den
           // Tag. Beides gehört `daily`, derselbe Kompositions-Grund.
           onOpenDaily: () => unawaited(const DailyRoute().push<void>(context)),
+          // P18: die Fakt-Seite nach dem Sammeln. `discovery` kennt die
+          // Routen der App nicht und reicht nur die Kennung heraus.
+          onOpenFact: (int factId) => FactRoute(factId: factId).go(context),
           onHideDailyToday: () => hideDailyToday(ref),
         );
       },
@@ -471,11 +474,15 @@ class ChallengesRoute extends GoRouteData with $ChallengesRoute {
   const ChallengesRoute();
 
   @override
-  Widget build(BuildContext context, GoRouterState state) =>
-      const _OverviewAware(tab: ShellTab.challenges, builder: _challenges);
-
-  static Widget _challenges(int overviewRequests) =>
-      ChallengesPage(overviewRequests: overviewRequests);
+  Widget build(BuildContext context, GoRouterState state) => _OverviewAware(
+    tab: ShellTab.challenges,
+    // P18: der Weg zur Karte kommt von hier, `challenges` kennt die Routen
+    // der App nicht.
+    builder: (int overviewRequests) => ChallengesPage(
+      overviewRequests: overviewRequests,
+      onBackToMap: () => const MapRoute().go(context),
+    ),
+  );
 }
 
 /// Reicht den Zähler „aktiver Tab erneut angetippt“ an die Wurzelseite (P32).
@@ -579,6 +586,14 @@ class SplashRoute extends GoRouteData with $SplashRoute {
     // wird erfüllt, wenn der Dialog schließt. Es trägt keinen
     // Schreibvorgang, dessen Scheitern zu melden wäre.
     onAudioGuidePressed: () => unawaited(showAudioActivationDialog(context)),
+    // P18: die Wege aus dem Startbildschirm stehen hier, `identity` kennt
+    // die Routen der App nicht. `push` für Anmeldung und Registrierung, damit
+    // deren Zurück-Pfeil auf den Startbildschirm führt
+    // (`screen-auth.jsx:486`). `unawaited`: das `Future` von `push` trägt
+    // keinen Schreibvorgang.
+    onDone: () => const MapRoute().go(context),
+    onOpenLogin: () => unawaited(const LoginRoute().push<void>(context)),
+    onOpenSignup: () => unawaited(const SignupRoute().push<void>(context)),
   );
 }
 
@@ -671,8 +686,17 @@ class LoginRoute extends GoRouteData with $LoginRoute {
   final bool returnToOrigin;
 
   @override
-  Widget build(BuildContext context, GoRouterState state) =>
-      LoginPage(returnToOrigin: returnToOrigin);
+  Widget build(BuildContext context, GoRouterState state) => LoginPage(
+    returnToOrigin: returnToOrigin,
+    // P18: die Wege stehen hier, `identity` kennt die Routen der App nicht.
+    onBackToStart: () => const SplashRoute().go(context),
+    onDone: () => const MapRoute().go(context),
+    // `pushReplacement`, damit der Zurück-Pfeil der Registrierung auf den
+    // Startbildschirm führt und nicht auf die Anmeldung
+    // (`screen-auth.jsx:816`). Es liefert kein `Future`.
+    onOpenSignup: () =>
+        SignupRoute(returnToOrigin: returnToOrigin).pushReplacement(context),
+  );
 }
 
 /// „Neues Passwort“ nach dem Link aus der Rücksetz-Mail, `/new-password`,
@@ -687,7 +711,7 @@ class NewPasswordRoute extends GoRouteData with $NewPasswordRoute {
 
   @override
   Widget build(BuildContext context, GoRouterState state) =>
-      const NewPasswordPage();
+      NewPasswordPage(onDone: () => const MapRoute().go(context));
 }
 
 /// Die Registrierung, `/signup`.
@@ -700,6 +724,12 @@ class SignupRoute extends GoRouteData with $SignupRoute {
   final bool returnToOrigin;
 
   @override
-  Widget build(BuildContext context, GoRouterState state) =>
-      SignupPage(returnToOrigin: returnToOrigin);
+  Widget build(BuildContext context, GoRouterState state) => SignupPage(
+    returnToOrigin: returnToOrigin,
+    // P18, wie bei `LoginRoute`.
+    onBackToStart: () => const SplashRoute().go(context),
+    onDone: () => const MapRoute().go(context),
+    onOpenLogin: () =>
+        LoginRoute(returnToOrigin: returnToOrigin).pushReplacement(context),
+  );
 }

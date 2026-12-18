@@ -1,5 +1,5 @@
-import 'package:fact_app/app/localization/app_strings.dart';
-import 'package:fact_app/app/localization/localization_providers.dart';
+import 'package:fact_app/core/localization/app_strings.dart';
+import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/features/discovery/application/location_prime_providers.dart';
 import 'package:fact_app/features/discovery/domain/location_status.dart';
 import 'package:fact_app/features/discovery/presentation/location_status_layer.dart';

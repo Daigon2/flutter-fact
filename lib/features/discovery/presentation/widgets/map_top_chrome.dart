@@ -41,11 +41,11 @@ import 'dart:async';
 import 'dart:math' as math;
 import 'dart:ui' show ImageFilter;
 
-import 'package:fact_app/app/localization/app_language.dart';
-import 'package:fact_app/app/localization/app_strings.dart';
-import 'package:fact_app/app/localization/localization_providers.dart';
-import 'package:fact_app/app/theme/fact_typography.dart';
 import 'package:fact_app/core/anchors/anchor_target.dart';
+import 'package:fact_app/core/localization/app_language.dart';
+import 'package:fact_app/core/localization/app_strings.dart';
+import 'package:fact_app/core/localization/localization_providers.dart';
+import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/features/discovery/presentation/discovery_anchors.dart';
 import 'package:fact_app/features/discovery/presentation/map_mode.dart';
 import 'package:fact_app/features/progression/domain/level.dart';

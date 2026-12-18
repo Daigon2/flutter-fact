@@ -1,12 +1,12 @@
 import 'dart:async';
 
 import 'package:fact_app/app/app.dart';
-import 'package:fact_app/app/localization/app_language.dart';
-import 'package:fact_app/app/localization/language_preference_store.dart';
-import 'package:fact_app/app/localization/localization_providers.dart';
 import 'package:fact_app/app/onboarding/onboarding_providers.dart';
 import 'package:fact_app/app/onboarding/tour_store.dart';
 import 'package:fact_app/app/shell/floating_tab_bar.dart';
+import 'package:fact_app/core/localization/app_language.dart';
+import 'package:fact_app/core/localization/language_preference_store.dart';
+import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/features/collection/presentation/widgets/library_saved_section.dart';
 import 'package:fact_app/features/discovery/presentation/fact_teaser_card.dart';
 import 'package:fact_app/features/discovery/presentation/map_camera_intents.dart';

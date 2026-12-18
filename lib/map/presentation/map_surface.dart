@@ -44,9 +44,9 @@ library;
 
 import 'dart:math';
 
-import 'package:fact_app/app/theme/fact_colors.dart';
 import 'package:fact_app/core/async/detached_work.dart';
 import 'package:fact_app/core/diagnostics/diagnostics_providers.dart';
+import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/map/application/map_host_providers.dart';
 import 'package:fact_app/map/domain/map_camera.dart';
 import 'package:fact_app/map/domain/map_position.dart';

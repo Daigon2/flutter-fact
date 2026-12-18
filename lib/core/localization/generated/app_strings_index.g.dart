@@ -6,8 +6,8 @@
 //   02_Frontend/app/i18n-config.jsx   (aktive Sprachen, Fallback)
 //
 // Erneut erzeugen: dart run tool/generate_i18n.dart
-import 'package:fact_app/app/localization/generated/app_strings_de.g.dart';
-import 'package:fact_app/app/localization/generated/app_strings_en.g.dart';
+import 'package:fact_app/core/localization/generated/app_strings_de.g.dart';
+import 'package:fact_app/core/localization/generated/app_strings_en.g.dart';
 
 /// Sprachen, die die PWA ausliefert (`I18N.active`).
 const List<String> generatedLanguageCodes = <String>['de', 'en'];

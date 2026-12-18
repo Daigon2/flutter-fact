@@ -1,10 +1,10 @@
 import 'package:fact_app/app/app.dart';
-import 'package:fact_app/app/localization/app_language.dart';
-import 'package:fact_app/app/localization/app_strings.dart';
-import 'package:fact_app/app/localization/language_preference_store.dart';
-import 'package:fact_app/app/localization/localization_providers.dart';
 import 'package:fact_app/app/routing/app_router.dart';
 import 'package:fact_app/app/routing/app_routes.dart';
+import 'package:fact_app/core/localization/app_language.dart';
+import 'package:fact_app/core/localization/app_strings.dart';
+import 'package:fact_app/core/localization/language_preference_store.dart';
+import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/features/identity/domain/first_launch_store.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/first_launch_providers.dart';
 import 'package:fact_app/features/identity/presentation/pages/splash_page.dart';

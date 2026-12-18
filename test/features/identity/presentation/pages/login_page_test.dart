@@ -2,10 +2,10 @@ import 'dart:async';
 import 'dart:ui' show Tristate;
 
 import 'package:fact_app/app/app.dart';
-import 'package:fact_app/app/localization/app_language.dart';
-import 'package:fact_app/app/localization/language_preference_store.dart';
-import 'package:fact_app/app/localization/localization_providers.dart';
 import 'package:fact_app/app/routing/app_routes.dart';
+import 'package:fact_app/core/localization/app_language.dart';
+import 'package:fact_app/core/localization/language_preference_store.dart';
+import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/widgets/primary_button.dart';
 import 'package:fact_app/features/discovery/presentation/pages/map_page.dart';
 import 'package:fact_app/features/identity/domain/failures/auth_failure.dart';

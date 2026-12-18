@@ -5,9 +5,9 @@
 /// `domain/location_status.dart`.
 library;
 
-import 'package:fact_app/app/localization/app_strings.dart';
-import 'package:fact_app/app/localization/localization_providers.dart';
 import 'package:fact_app/core/async/detached_work.dart';
+import 'package:fact_app/core/localization/app_strings.dart';
+import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/features/challenges/application/active_hunt_providers.dart';
 import 'package:fact_app/features/discovery/application/location_prime_providers.dart';
 import 'package:fact_app/features/discovery/domain/location_status.dart';

@@ -1,11 +1,11 @@
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
-import 'package:fact_app/app/localization/app_language.dart';
-import 'package:fact_app/app/localization/app_strings.dart';
-import 'package:fact_app/app/localization/language_preference_store.dart';
-import 'package:fact_app/app/localization/localization_providers.dart';
-import 'package:fact_app/app/theme/fact_theme.dart';
+import 'package:fact_app/core/localization/app_language.dart';
+import 'package:fact_app/core/localization/app_strings.dart';
+import 'package:fact_app/core/localization/language_preference_store.dart';
+import 'package:fact_app/core/localization/localization_providers.dart';
+import 'package:fact_app/core/theme/app_theme.dart';
 import 'package:fact_app/core/widgets/primary_button.dart';
 import 'package:fact_app/features/challenges/application/active_hunt_providers.dart';
 import 'package:fact_app/features/challenges/application/hunt_plan.dart';
@@ -121,11 +121,13 @@ void main() {
           theme: FactTheme.light(),
           home: Scaffold(
             body: overview == null
-                ? const ChallengesPage()
+                ? ChallengesPage(onBackToMap: () {})
                 : ListenableBuilder(
                     listenable: overview,
-                    builder: (context, _) =>
-                        ChallengesPage(overviewRequests: overview.value),
+                    builder: (context, _) => ChallengesPage(
+                      overviewRequests: overview.value,
+                      onBackToMap: () {},
+                    ),
                   ),
           ),
         ),
@@ -556,8 +558,11 @@ void main() {
           ],
           child: MaterialApp(
             theme: FactTheme.light(),
-            home: const Scaffold(
-              body: RepaintBoundary(key: boundaryKey, child: ChallengesPage()),
+            home: Scaffold(
+              body: RepaintBoundary(
+                key: boundaryKey,
+                child: ChallengesPage(onBackToMap: () {}),
+              ),
             ),
           ),
         ),

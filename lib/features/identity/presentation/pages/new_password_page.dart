@@ -1,10 +1,9 @@
 import 'dart:async';
 
-import 'package:fact_app/app/localization/app_strings.dart';
-import 'package:fact_app/app/localization/localization_providers.dart';
-import 'package:fact_app/app/routing/app_routes.dart';
-import 'package:fact_app/app/theme/fact_colors.dart';
-import 'package:fact_app/app/theme/fact_typography.dart';
+import 'package:fact_app/core/localization/app_strings.dart';
+import 'package:fact_app/core/localization/localization_providers.dart';
+import 'package:fact_app/core/theme/colors.dart';
+import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/primary_button.dart';
 import 'package:fact_app/features/identity/presentation/formatting/auth_failure_text.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/auth_providers.dart';
@@ -25,7 +24,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// (`app.jsx:1903`).
 class NewPasswordPage extends ConsumerStatefulWidget {
   /// Erzeugt den Bildschirm.
-  const NewPasswordPage({super.key});
+  const NewPasswordPage({required this.onDone, super.key});
+
+  /// Auf die Karte, nach dem Speichern oder nach „Später“.
+  ///
+  /// Kommt aus `NewPasswordRoute` in `lib/app/routing/`: die Routen gehören
+  /// der App, und kein Feature importiert `lib/app/` (P18).
+  final VoidCallback onDone;
 
   /// `paddingTop: 52`.
   static const double topInset = 52;
@@ -76,7 +81,7 @@ class _NewPasswordPageState extends ConsumerState<NewPasswordPage> {
   /// Weiche im Router jeden Weg hierher zurück.
   void _leave() {
     ref.read(passwordRecoveryProvider.notifier).finish();
-    const MapRoute().go(context);
+    widget.onDone();
   }
 
   @override

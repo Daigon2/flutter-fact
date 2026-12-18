@@ -35,8 +35,8 @@ Pakete P06 bis P11.
 |---|---|---|---|---|
 | 1 | Projekt-Gerüst | fertig | keine | `lib/app` |
 | 2 | Pakete festgenagelt | fertig | keine | `pubspec.yaml` |
-| 3 | Design-Tokens | fertig | keine | `lib/app/theme` |
-| 4 | i18n-Fundament | fertig | keine | `lib/app`, `tool/generate_i18n.dart` |
+| 3 | Design-Tokens | fertig | keine | `lib/core/theme` (seit P18) |
+| 4 | i18n-Fundament | fertig | keine | `lib/core/localization` (seit P18), `tool/generate_i18n.dart` |
 | 5 | Datenmodell und Supabase-Client | fertig | `public.facts` (Spaltenvertrag gegen den Mapper: P05) | `facts` |
 | 6 | App-Shell | fertig | keine | `lib/app` |
 | 7 | Startbildschirm | fertig | keine | `identity` |
@@ -92,7 +92,9 @@ Pakete P06 bis P11.
   `submit_daily_action`, `get_daily_story`; Zeile im Reisebuch und `/daily`;
   P54: Ballon und Karte auf der Karte, Schalter im Profil; P56: seine
   Sprechblasen, vorlesbar), Nähe-Regeln als Domäne (P17, fertig, ohne
-  Server: `discovery/domain/fact_proximity_rules.dart`, E-154). Sie stehen nur in
+  Server: `discovery/domain/fact_proximity_rules.dart`, E-154), Import-Zyklus
+  (P18, fertig: Theme und Strings in `lib/core/`, Navigation als Rückruf,
+  Regel 27 im Architektur-Check). Sie stehen nur in
   `docs/rebuild/queue.md`.
 - **Die Titel** sind die aus `REBUILD_STATUS.md`, wo nötig ins Deutsche
   übertragen. Der Wortlaut des Plans steht in `08_Flutter/REBUILD_PLAN.md` im

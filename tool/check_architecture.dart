@@ -676,6 +676,21 @@ const _routingHome = 'lib/app/routing/';
 /// ist sie von Regel 8 und 9 ausgenommen.
 const _appComposition = 'lib/app/';
 
+/// Die App-Komposition, wie sie in einem Import steht (Regel 27, P18).
+const _appImportPrefix = 'package:$_packageName/app/';
+
+/// Dateien unter `lib/`, die `lib/app/` trotz Regel 27 importieren dürfen,
+/// jeweils mit Grund.
+///
+/// Eine Ausnahme ist eine Zeile hier und keine stille Lücke im Muster. Wer
+/// eine weitere einträgt, schreibt den Grund dazu und trägt sie in
+/// `docs/rebuild/p18-importe.md` nach.
+const _appImportAllowList = <String, String>{
+  // Der Einstiegspunkt. `main()` startet die App, und die App ist
+  // `lib/app/`; einen Weg darum herum gibt es nicht.
+  'lib/main.dart': 'Einstiegspunkt',
+};
+
 /// Der einzige Ort, an dem `webview_flutter` vorkommen darf.
 const _avatarHome = 'lib/map/presentation/avatar/';
 
@@ -1482,6 +1497,10 @@ List<Violation> _checkImports(String posixPath, SourceView view) {
       !posixPath.startsWith(_appComposition) &&
       !posixPath.startsWith(_kernelHome) &&
       !posixPath.startsWith('lib/core/');
+  final pruefeAppImporte =
+      posixPath.startsWith('lib/') &&
+      !posixPath.startsWith(_appComposition) &&
+      !_appImportAllowList.containsKey(posixPath);
 
   for (final directive in view.directives) {
     for (final uri in directive.uris) {
@@ -1549,6 +1568,30 @@ List<Violation> _checkImports(String posixPath, SourceView view) {
                 'im Kern liegt, sehen alle Domänen; ein Fremdimport hier '
                 'koppelt jede von ihnen. Der Kern ist kein Ablageort, siehe '
                 'ADR-008',
+          ),
+        );
+      }
+
+      // Regel 27, P18: die App-Komposition sieht alles, aber niemand sieht
+      // sie. Nur unter `lib/`: Tests der App-Komposition importieren sie
+      // legitim, und `tool/` ist kein App-Code.
+      //
+      // Domäne und Kern sind ausgenommen, weil ihre Erlaubnislisten denselben
+      // Import schon mit der genaueren Regel melden. Ohne diese Ausnahme
+      // stünden für eine Zeile zwei Sätze im Bericht.
+      if (pruefeAppImporte &&
+          !istDomaene &&
+          !istKern &&
+          resolved.startsWith(_appImportPrefix)) {
+        found.add(
+          Violation(
+            file: posixPath,
+            line: lineNo,
+            detail: detail,
+            rule:
+                'Regel 27: nichts außerhalb von $_appComposition importiert '
+                '$_appComposition. Theme und Strings liegen in lib/core/, '
+                'Navigation kommt als Rückruf aus der Route (P18)',
           ),
         );
       }

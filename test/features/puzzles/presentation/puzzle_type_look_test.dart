@@ -1,5 +1,5 @@
-import 'package:fact_app/app/localization/app_language.dart';
-import 'package:fact_app/app/localization/app_strings.dart';
+import 'package:fact_app/core/localization/app_language.dart';
+import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/features/puzzles/presentation/puzzle_type_look.dart';
 import 'package:flutter_test/flutter_test.dart';
 

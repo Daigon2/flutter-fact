@@ -1,7 +1,7 @@
 import 'dart:io';
 
-import 'package:fact_app/app/localization/app_language.dart';
-import 'package:fact_app/app/localization/app_strings.dart';
+import 'package:fact_app/core/localization/app_language.dart';
+import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/features/collection/application/generated/wallet_categories.g.dart';
 import 'package:fact_app/features/facts/application/fact_category.dart';
 import 'package:fact_app/features/facts/domain/entities/fact.dart';

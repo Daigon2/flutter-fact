@@ -1,11 +1,10 @@
 import 'dart:async';
 
-import 'package:fact_app/app/localization/app_language.dart';
-import 'package:fact_app/app/localization/app_strings.dart';
-import 'package:fact_app/app/localization/localization_providers.dart';
-import 'package:fact_app/app/routing/app_routes.dart';
-import 'package:fact_app/app/theme/fact_typography.dart';
 import 'package:fact_app/core/async/detached_work.dart';
+import 'package:fact_app/core/localization/app_language.dart';
+import 'package:fact_app/core/localization/app_strings.dart';
+import 'package:fact_app/core/localization/localization_providers.dart';
+import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/primary_button.dart';
 import 'package:fact_app/features/facts/application/fact_catalog_stats.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/first_launch_providers.dart';
@@ -100,7 +99,26 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// ersten Gerätebuild, siehe `HANDOFF.md`.
 class SplashPage extends ConsumerStatefulWidget {
   /// Erzeugt den Startbildschirm.
-  const SplashPage({required this.onAudioGuidePressed, super.key});
+  const SplashPage({
+    required this.onAudioGuidePressed,
+    required this.onDone,
+    required this.onOpenLogin,
+    required this.onOpenSignup,
+    super.key,
+  });
+
+  /// Weiter ohne Konto, auf die Karte.
+  ///
+  /// Diese und die beiden folgenden Rückrufe kommen aus `SplashRoute` in
+  /// `lib/app/routing/`: die Routen gehören der App, und kein Feature
+  /// importiert `lib/app/` (P18).
+  final VoidCallback onDone;
+
+  /// Öffnet die Anmeldung über dem Startbildschirm.
+  final VoidCallback onOpenLogin;
+
+  /// Öffnet die Registrierung über dem Startbildschirm.
+  final VoidCallback onOpenSignup;
 
   /// Dauer der Eintritts-Animation, `.screen-transition { animation: slideUp
   /// 0.22s ease }` (`index.html:110-112`, angewendet in `app.jsx:1051`).
@@ -237,20 +255,18 @@ class _SplashPageState extends ConsumerState<SplashPage>
     // selbst hierher schicken. Der Aufruf steht trotzdem hier, weil dieser
     // Bildschirm sein Ziel benennen soll, statt sich auf eine Nebenwirkung zu
     // verlassen.
-    const MapRoute().go(context);
+    widget.onDone();
   }
 
   /// `push` und nicht `go`: der Zurück-Pfeil der Anmeldung führt in der Quelle
   /// auf den Startbildschirm (`screen-auth.jsx:486` ruft `onNav('onboarding')`).
-  /// Mit `push` erledigt das der Systemzurück-Weg von selbst.
-  ///
-  /// `unawaited` und nicht `reportDetached`: das `Future` von `push` liefert
-  /// den Rückgabewert der geschlossenen Route, es trägt keinen
-  /// Schreibvorgang, der scheitern könnte.
-  void _openLogin() => unawaited(const LoginRoute().push<void>(context));
+  /// Mit `push` erledigt das der Systemzurück-Weg von selbst. Den Aufruf
+  /// führt `SplashRoute` in `lib/app/routing/` aus (P18), über
+  /// [SplashPage.onOpenLogin].
+  void _openLogin() => widget.onOpenLogin();
 
   /// Wie [_openLogin], für die Registrierung.
-  void _openSignup() => unawaited(const SignupRoute().push<void>(context));
+  void _openSignup() => widget.onOpenSignup();
 
   void _selectLanguage(AppLanguage language) {
     // Wie bei der Erstlauf-Merkung: die Oberfläche schaltet sofort um, das

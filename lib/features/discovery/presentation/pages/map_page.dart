@@ -1,11 +1,10 @@
 import 'dart:async';
 import 'dart:math' as math;
 
-import 'package:fact_app/app/localization/localization_providers.dart';
-import 'package:fact_app/app/routing/app_routes.dart';
 import 'package:fact_app/core/async/detached_work.dart';
 import 'package:fact_app/core/diagnostics/diagnostic_sink.dart';
 import 'package:fact_app/core/diagnostics/diagnostics_providers.dart';
+import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/features/city/application/current_city_providers.dart';
 import 'package:fact_app/features/discovery/application/map_orientation_providers.dart';
 import 'package:fact_app/features/discovery/domain/map_orientation.dart';
@@ -155,6 +154,7 @@ class MapPage extends ConsumerStatefulWidget {
     this.onShowLevelPath,
     this.onShowCities,
     this.onOpenDaily,
+    this.onOpenFact,
     this.onHideDailyToday,
     this.now,
     this.buildBalloonImages = buildFactBalloonImages,
@@ -216,6 +216,14 @@ class MapPage extends ConsumerStatefulWidget {
   /// Feature `daily`, und dieses Feature sieht es nicht. Ohne Ziel gibt es
   /// weder Ballon noch Karte.
   final VoidCallback? onOpenDaily;
+
+  /// Öffnet die Fakt-Seite nach dem Sammeln, mit der Kennung als Zahl.
+  ///
+  /// Die Route gehört der App (`lib/app/routing/`), und kein Feature
+  /// importiert `lib/app/` (P18). Nullbar wie [onOpenDaily]: ohne Ziel bleibt
+  /// die Karte nach dem Sammeln stehen, was ein Widget-Test ohne Router
+  /// braucht.
+  final void Function(int factId)? onOpenFact;
 
   /// „Für heute ausblenden“ an der Karte unten (P54). Den Tag merkt sich
   /// `daily`, die Komposition reicht nur den Tipp weiter.
@@ -1279,7 +1287,7 @@ class _MapPageState extends ConsumerState<MapPage> {
           );
       return;
     }
-    FactRoute(factId: id).go(context);
+    widget.onOpenFact?.call(id);
   }
 
   @override

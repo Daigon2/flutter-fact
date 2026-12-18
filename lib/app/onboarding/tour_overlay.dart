@@ -1,7 +1,5 @@
 import 'dart:async';
 
-import 'package:fact_app/app/localization/app_strings.dart';
-import 'package:fact_app/app/localization/localization_providers.dart';
 import 'package:fact_app/app/onboarding/tour_steps.dart';
 import 'package:fact_app/app/onboarding/widgets/tour_bubble.dart';
 import 'package:fact_app/app/onboarding/widgets/tour_geometry.dart';
@@ -9,6 +7,8 @@ import 'package:fact_app/app/onboarding/widgets/tour_spotlight.dart';
 import 'package:fact_app/core/anchors/anchor_id.dart';
 import 'package:fact_app/core/anchors/anchor_registry.dart';
 import 'package:fact_app/core/anchors/anchor_scope.dart';
+import 'package:fact_app/core/localization/app_strings.dart';
+import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/features/collection/domain/entities/collect_attempt.dart';
 import 'package:fact_app/features/discovery/presentation/discovery_anchors.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/user_location_providers.dart';

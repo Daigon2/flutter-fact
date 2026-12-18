@@ -98,7 +98,7 @@ void main() {
     // Der Wortlaut kommt in der App aus `fact.sourceMissing`. Hier steht er
     // als Literal, damit die Zusicherung an der Auffüllung hängt und nicht an
     // der Ergänzungs-Map; die prüft
-    // `test/app/localization/app_strings_supplement_test.dart`.
+    // `test/core/localization/app_strings_supplement_test.dart`.
     const String fehlt = 'Quelle fehlt';
 
     test('genau so viele Platzhalter, wie zur höchsten Referenz fehlen', () {

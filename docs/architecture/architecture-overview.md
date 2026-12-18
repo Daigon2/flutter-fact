@@ -96,11 +96,10 @@ Flutter application
 ├── app/
 │   ├── bootstrap
 │   ├── routing
-│   ├── theme
-│   ├── localization
 │   └── app-wide composition
 │
 ├── core/
+│   ├── theme tokens and localization (P18)
 │   ├── error and result primitives
 │   ├── logging contracts
 │   ├── shared technical types

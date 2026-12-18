@@ -1,4 +1,4 @@
-import 'package:fact_app/app/theme/fact_typography.dart';
+import 'package:fact_app/core/theme/typography.dart';
 import 'package:flutter/material.dart';
 
 /// Die beiden Fremdanmeldungen, `02_Frontend/app/screen-auth.jsx:534-543`.

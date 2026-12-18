@@ -1,4 +1,4 @@
-import 'package:fact_app/app/theme/fact_typography.dart';
+import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/features/city/domain/entities/city_intro.dart';
 import 'package:flutter/material.dart';
 

@@ -1,11 +1,11 @@
-import 'package:fact_app/app/localization/generated/app_strings_index.g.dart';
+import 'package:fact_app/core/localization/generated/app_strings_index.g.dart';
 
 /// Die Sprachen, die die App ausliefert.
 ///
 /// Entspricht `I18N.active` aus `02_Frontend/app/i18n-config.jsx`. Kommt eine
 /// Sprache dazu, wird sie zuerst dort aktiviert, dann läuft
 /// `tool/generate_i18n.dart` erneut, dann kommt hier ein Wert dazu. Der
-/// Paritätstest in `test/app/localization/` schlägt an, solange beides
+/// Paritätstest in `test/core/localization/` schlägt an, solange beides
 /// auseinanderläuft.
 ///
 /// Der Code steht als eigenes Feld und nicht als `name`, weil regionale

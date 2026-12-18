@@ -1,4 +1,4 @@
-import 'package:fact_app/app/localization/app_strings.dart';
+import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/features/puzzles/domain/failures/puzzle_failure.dart';
 
 /// Warum eine Antwort nicht ausgewertet wurde.

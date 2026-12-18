@@ -1,7 +1,7 @@
 import 'package:fact_app/app/onboarding/widgets/tour_geometry.dart';
 import 'package:fact_app/app/onboarding/widgets/tour_palette.dart';
 import 'package:fact_app/app/onboarding/widgets/tour_spotlight.dart';
-import 'package:fact_app/app/theme/fact_typography.dart';
+import 'package:fact_app/core/theme/typography.dart';
 import 'package:flutter/material.dart';
 
 /// Wie lange die Blase einblendet, `.38s` (`screen-tour.jsx:360`).

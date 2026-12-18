@@ -1,12 +1,12 @@
 import 'dart:async';
 import 'dart:math' as math;
 
-import 'package:fact_app/app/localization/app_language.dart';
-import 'package:fact_app/app/localization/app_strings.dart';
-import 'package:fact_app/app/localization/localization_providers.dart';
-import 'package:fact_app/app/theme/fact_typography.dart';
 import 'package:fact_app/core/async/detached_work.dart';
 import 'package:fact_app/core/lifecycle/app_foreground.dart';
+import 'package:fact_app/core/localization/app_language.dart';
+import 'package:fact_app/core/localization/app_strings.dart';
+import 'package:fact_app/core/localization/localization_providers.dart';
+import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/css_gradient_geometry.dart';
 import 'package:fact_app/core/widgets/primary_button.dart';
 import 'package:fact_app/features/facts/application/collected_facts_providers.dart';
@@ -76,7 +76,7 @@ import 'package:go_router/go_router.dart';
 /// Zwei sichtbare Texte der Quelle führt die PWA nicht als i18n-Schlüssel:
 /// die Zeile „Akte #" (`:367`) und die Platzhalterzeile der Quellenliste
 /// (`:474`). Beide liegen als `fact.fileNumber` und `fact.sourceMissing` in
-/// `app/localization/app_strings_supplement.dart`, wörtlich aus der Quelle.
+/// `core/localization/app_strings_supplement.dart`, wörtlich aus der Quelle.
 /// Der Wortlaut ist dort begründet, hier stehen nur die Aufrufe.
 ///
 /// ## Der Ort im Ordnerbaum

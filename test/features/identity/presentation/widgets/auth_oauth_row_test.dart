@@ -1,4 +1,4 @@
-import 'package:fact_app/app/theme/fact_theme.dart';
+import 'package:fact_app/core/theme/app_theme.dart';
 import 'package:fact_app/features/identity/presentation/pages/login_page.dart';
 import 'package:fact_app/features/identity/presentation/widgets/auth_oauth_row.dart';
 import 'package:flutter/material.dart';

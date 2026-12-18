@@ -1,12 +1,12 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:fact_app/app/localization/language_preference_store.dart';
-import 'package:fact_app/app/localization/localization_providers.dart';
 import 'package:fact_app/app/routing/app_router.dart';
 import 'package:fact_app/app/routing/app_routes.dart';
 import 'package:fact_app/app/shell/shell_tab.dart';
-import 'package:fact_app/app/theme/fact_theme.dart';
+import 'package:fact_app/core/localization/language_preference_store.dart';
+import 'package:fact_app/core/localization/localization_providers.dart';
+import 'package:fact_app/core/theme/app_theme.dart';
 import 'package:fact_app/features/challenges/presentation/widgets/hunt_pill.dart';
 import 'package:fact_app/features/discovery/presentation/fact_overlay.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/fact_overlay_providers.dart';
@@ -348,16 +348,37 @@ void main() {
       // auf „irgendeine Datei", ist die Hälfte, die trägt: eine Prüfung auf
       // „höchstens einer" wäre auch grün, wenn der eine woanders läge und der
       // Sammelweg seinen verloren hätte.
+      //
+      // **Seit P18 steht der Aufruf nicht mehr in `map_page.dart`**, sondern
+      // als `MapPage.onOpenFact` in `MapRoute`: kein Feature importiert
+      // `lib/app/` (Regel 27). Der Test nagelt deshalb jetzt zwei Dinge fest:
+      // außerhalb von `app_routes.dart` ruft niemand `FactRoute(`, und in
+      // `app_routes.dart` stehen genau die beiden bekannten Aufrufe, der
+      // Sammelweg über `onOpenFact` und das Gemerkte aus dem Reisebuch
+      // (`_openSaved`, J40, schon vorher dort und vorher nicht mitgezählt).
+      // Die dritte Zusicherung hält fest, dass `onOpenFact` weiter aus dem
+      // Sammelweg der Karte (`_onOpenFact`) gerufen wird.
       final Iterable<File> dartFiles = Directory('lib')
           .listSync(recursive: true)
           .whereType<File>()
           .where((File file) => file.path.endsWith('.dart'));
       final List<String> callers = <String>[];
+      final List<String> routeCalls = <String>[];
       for (final File file in dartFiles) {
         final String source = file.readAsStringSync();
-        if (source.contains('FactRoute(') &&
-            !file.path.endsWith('app_routes.dart') &&
-            !file.path.endsWith('app_routes.g.dart')) {
+        if (file.path.endsWith('app_routes.g.dart')) {
+          continue;
+        }
+        if (file.path.endsWith('app_routes.dart')) {
+          routeCalls.addAll(
+            source
+                .split('\n')
+                .map((String line) => line.trim())
+                .where((String line) => line.contains('FactRoute(factId')),
+          );
+          continue;
+        }
+        if (source.contains('FactRoute(')) {
           // `uri.path` statt `path`: unter Windows trennt `path` mit
           // Backslashes, und der Vergleich unten soll auf beiden Systemen
           // dieselbe Zeichenkette treffen.
@@ -365,9 +386,17 @@ void main() {
         }
       }
 
-      expect(callers, <String>[
-        'lib/features/discovery/presentation/pages/map_page.dart',
+      expect(callers, isEmpty);
+      expect(routeCalls, <String>[
+        'onOpenFact: (int factId) => FactRoute(factId: factId).go(context),',
+        'FactRoute(factId: fact.id.value).go(context);',
       ]);
+      expect(
+        File(
+          'lib/features/discovery/presentation/pages/map_page.dart',
+        ).readAsStringSync(),
+        contains('widget.onOpenFact?.call(id);'),
+      );
     });
   });
 }

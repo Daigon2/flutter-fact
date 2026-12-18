@@ -1,11 +1,10 @@
 import 'dart:async';
 
-import 'package:fact_app/app/localization/app_strings.dart';
-import 'package:fact_app/app/localization/localization_providers.dart';
-import 'package:fact_app/app/routing/app_routes.dart';
-import 'package:fact_app/app/theme/fact_colors.dart';
-import 'package:fact_app/app/theme/fact_typography.dart';
 import 'package:fact_app/core/async/detached_work.dart';
+import 'package:fact_app/core/localization/app_strings.dart';
+import 'package:fact_app/core/localization/localization_providers.dart';
+import 'package:fact_app/core/theme/colors.dart';
+import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/primary_button.dart';
 import 'package:fact_app/features/city/application/city_providers.dart';
 import 'package:fact_app/features/city/domain/entities/city.dart';
@@ -64,7 +63,25 @@ import 'package:go_router/go_router.dart';
 /// siehe die Begründung in `LoginPage`.
 class SignupPage extends ConsumerStatefulWidget {
   /// Erzeugt die Registrierung.
-  const SignupPage({super.key, this.returnToOrigin = false});
+  const SignupPage({
+    required this.onBackToStart,
+    required this.onDone,
+    required this.onOpenLogin,
+    super.key,
+    this.returnToOrigin = false,
+  });
+
+  /// Zurück auf den Startbildschirm, wenn es nichts zu schließen gibt.
+  ///
+  /// Diese und die beiden folgenden Rückrufe kommen aus `SignupRoute` in
+  /// `lib/app/routing/`, aus demselben Grund wie bei `LoginPage` (P18).
+  final VoidCallback onBackToStart;
+
+  /// Nach erfolgreicher Registrierung auf die Karte.
+  final VoidCallback onDone;
+
+  /// Wechsel zur Anmeldung, die diese Seite im Stapel ersetzt.
+  final VoidCallback onOpenLogin;
 
   /// Ob es nach Erfolg dorthin zurückgeht, woher der Nutzer kam, statt auf
   /// die Karte (P40), siehe `LoginPage.returnToOrigin`.
@@ -142,17 +159,16 @@ class _SignupPageState extends ConsumerState<SignupPage> {
       context.pop();
       return;
     }
-    const SplashRoute().go(context);
+    widget.onBackToStart();
   }
 
   /// Wechsel zur Anmeldung, `onNav('login')`.
   ///
   /// `pushReplacement` aus demselben Grund wie umgekehrt in `LoginPage`: der
   /// Zurück-Pfeil der Anmeldung soll auf den Startbildschirm führen, nicht auf
-  /// die Registrierung.
-  void _openLogin() => LoginRoute(
-    returnToOrigin: widget.returnToOrigin,
-  ).pushReplacement(context);
+  /// die Registrierung. Den Aufruf führt `SignupRoute` in `lib/app/routing/`
+  /// aus (P18), über [SignupPage.onOpenLogin].
+  void _openLogin() => widget.onOpenLogin();
 
   /// Die freigeschalteten Städte, leer solange sie laden oder fehlen.
   List<City> get _cities => ref.read(citiesProvider).value ?? const <City>[];
@@ -198,7 +214,7 @@ class _SignupPageState extends ConsumerState<SignupPage> {
       await returnToOrigin(context);
       return;
     }
-    const MapRoute().go(context);
+    widget.onDone();
   }
 
   void _toggleTerms() => setState(() => _termsAccepted = !_termsAccepted);

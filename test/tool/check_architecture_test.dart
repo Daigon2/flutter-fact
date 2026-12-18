@@ -707,6 +707,26 @@ import 'package:fact_app/features/tours/data/tour_dto.dart';
 
 class FremdesFeatureDataRegel17 {}
 ''',
+  // Regel 27, P18: ein Feature greift auf die App-Komposition zu, einmal über
+  // den Paketpfad (Theme, wie vor P18 üblich) und einmal relativ (Route).
+  'lib/features/tours/presentation/pages/app_import.dart': r'''
+import 'package:fact_app/app/theme/fact_colors.dart';
+import '../../../../app/routing/app_routes.dart';
+
+class AppImport {}
+''',
+  // Regel 27 auch für core und services: die Regel nennt "nichts außerhalb",
+  // nicht "kein Feature".
+  'lib/core/widgets/app_import.dart': r'''
+import 'package:fact_app/app/localization/app_strings.dart';
+
+class CoreAppImport {}
+''',
+  'lib/services/app_import.dart': r'''
+import 'package:fact_app/app/bootstrap.dart';
+
+class ServiceAppImport {}
+''',
 };
 
 /// Baum 2: alles, was still bleiben muss. Enthält die Gegenproben und die
@@ -949,6 +969,24 @@ import 'package:fact_app/map/data/tile_cache.dart';
 
 class SchichtDirektUnterLib {}
 ''',
+  // Regel 27 Gegenproben: der Einstiegspunkt steht auf der Erlaubnisliste,
+  // die App-Komposition darf sich selbst importieren, und Tests der
+  // App-Komposition liegen außerhalb von lib/.
+  'lib/main.dart': r'''
+import 'package:fact_app/app/bootstrap.dart';
+
+Future<void> main() => bootstrap();
+''',
+  'lib/app/routing/greift_auf_app.dart': r'''
+import 'package:fact_app/app/shell/app_shell.dart';
+
+class GreiftAufApp {}
+''',
+  'test/app/app_shell_test.dart': r'''
+import 'package:fact_app/app/shell/app_shell.dart';
+
+void main() {}
+''',
 };
 
 /// Baum 3: nur ein Hinweis, kein Verstoß. Prüft die Exit-Code-Semantik.
@@ -1150,6 +1188,9 @@ void main() {
         'lib/features/tours/presentation/pages/fremdes_feature_verschachtelt.dart',
         'lib/map/presentation/luecke_eigenes_data.dart',
         'lib/map/presentation/fremdes_feature_data_regel17.dart',
+        'lib/features/tours/presentation/pages/app_import.dart',
+        'lib/core/widgets/app_import.dart',
+        'lib/services/app_import.dart',
       }, reason: verstoss.bericht);
     });
   });
@@ -2250,6 +2291,51 @@ void main() {
   // Die Begründung für jede der vier Lücken steht im Kopfkommentar von
   // tool/check_architecture.dart unter "Bewusst offene Lücken". Wer eine
   // davon schließen will, muss zuerst die dortige Begründung widerlegen.
+  group('Regel 27: niemand außerhalb von lib/app importiert lib/app (P18)', () {
+    test('ein Feature, über Paketpfad und relativ', () {
+      erwarteFunde(
+        verstoss,
+        'lib/features/tours/presentation/pages/app_import.dart',
+        <(int, String)>[(1, 'Regel 27'), (2, 'Regel 27')],
+      );
+    });
+
+    test('core und services ebenso', () {
+      erwarteFunde(
+        verstoss,
+        'lib/core/widgets/app_import.dart',
+        <(int, String)>[(1, 'Regel 27')],
+      );
+      erwarteFunde(verstoss, 'lib/services/app_import.dart', <(int, String)>[
+        (1, 'Regel 27'),
+      ]);
+    });
+
+    test('die Domäne bekommt eine Meldung, nicht zwei', () {
+      // Die Erlaubnisliste der Domäne meldet denselben Import schon. Regel 27
+      // darf dort nicht zusätzlich anschlagen.
+      final funde = verstoss.fuer(
+        'lib/features/tours/domain/entities/domain_app_services.dart',
+      );
+      expect(
+        funde.where((f) => f.regel.contains('Regel 27')),
+        isEmpty,
+        reason: verstoss.bericht,
+      );
+    });
+
+    test('Gegenprobe: Einstiegspunkt, App-Komposition und Tests bleiben '
+        'still', () {
+      for (final datei in <String>[
+        'lib/main.dart',
+        'lib/app/routing/greift_auf_app.dart',
+        'test/app/app_shell_test.dart',
+      ]) {
+        expect(still.fuer(datei), isEmpty, reason: '$datei\n${still.bericht}');
+      }
+    });
+  });
+
   group('Offene Lücken', () {
     test('Lücke 1: benannte Konstruktoren umgehen Regel 7', () {
       expect(

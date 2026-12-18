@@ -5,7 +5,7 @@
 /// `showsLocationPrimeCard` in `domain/location_status.dart`.
 library;
 
-import 'package:fact_app/app/theme/fact_typography.dart';
+import 'package:fact_app/core/theme/typography.dart';
 import 'package:flutter/material.dart';
 
 /// Farben beider Flächen, hell und dunkel, aus `screen-map.jsx:5833-5863`.

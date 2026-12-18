@@ -51,7 +51,7 @@
 //     nicht: Gate 6 lässt eine Feature-Domäne nur das Dart-SDK und die eigene
 //     Domäne importieren, und `MapPosition` fällt schon darunter.
 //
-// Vorbild ist `lib/app/localization/generated/`: erzeugte Dateien sind
+// Vorbild ist `lib/core/localization/generated/`: erzeugte Dateien sind
 // **eingecheckt**, damit `flutter test` ohne Zugang zum Lese-Repository läuft.
 // Das Werkzeug ist nur nötig, wenn sich die PWA ändert.
 //

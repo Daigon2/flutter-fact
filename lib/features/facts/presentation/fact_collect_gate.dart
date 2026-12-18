@@ -12,7 +12,7 @@
 /// mit der Regel der Karte und reicht hier nur das Ergebnis herein.
 library;
 
-import 'package:fact_app/app/localization/app_language.dart';
+import 'package:fact_app/core/localization/app_language.dart';
 
 /// Die Lage des Nutzers zum Fakt, so wie die Karte sie beim Tipp sähe.
 enum FactCollectGate {

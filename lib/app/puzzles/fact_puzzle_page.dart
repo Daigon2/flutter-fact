@@ -1,4 +1,4 @@
-import 'package:fact_app/app/localization/localization_providers.dart';
+import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/widgets/primary_button.dart';
 import 'package:fact_app/features/puzzles/presentation/puzzle_view.dart';
 import 'package:flutter/material.dart';

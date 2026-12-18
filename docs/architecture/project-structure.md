@@ -26,13 +26,14 @@ lib/
 │   │   ├── route_refresh.dart
 │   │   └── routes/
 │   ├── shell/
-│   ├── theme/
-│   └── localization/
+│   └── theme/            (only app_text_scale.dart, it reads settings/domain)
 │
 ├── core/
 │   ├── anchors/
 │   ├── async/
 │   ├── diagnostics/
+│   ├── localization/     (AppStrings, AppLanguage, generated tables; P18)
+│   ├── theme/            (colors, typography, app_theme; P18)
 │   ├── error/
 │   ├── result/
 │   ├── logging/

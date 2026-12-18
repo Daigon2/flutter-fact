@@ -1,11 +1,10 @@
 import 'dart:async';
 
-import 'package:fact_app/app/localization/app_strings.dart';
-import 'package:fact_app/app/localization/localization_providers.dart';
-import 'package:fact_app/app/routing/app_routes.dart';
-import 'package:fact_app/app/theme/fact_colors.dart';
-import 'package:fact_app/app/theme/fact_typography.dart';
 import 'package:fact_app/core/async/detached_work.dart';
+import 'package:fact_app/core/localization/app_strings.dart';
+import 'package:fact_app/core/localization/localization_providers.dart';
+import 'package:fact_app/core/theme/colors.dart';
+import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/primary_button.dart';
 import 'package:fact_app/features/identity/presentation/formatting/auth_failure_text.dart';
 import 'package:fact_app/features/identity/presentation/navigation/return_to_origin.dart';
@@ -119,7 +118,26 @@ import 'package:go_router/go_router.dart';
 /// [LoginNotifier] (`ref.mounted`) und in den `mounted`-Prüfungen unten.
 class LoginPage extends ConsumerStatefulWidget {
   /// Erzeugt die Anmeldung.
-  const LoginPage({super.key, this.returnToOrigin = false});
+  const LoginPage({
+    required this.onBackToStart,
+    required this.onDone,
+    required this.onOpenSignup,
+    super.key,
+    this.returnToOrigin = false,
+  });
+
+  /// Zurück auf den Startbildschirm, wenn es nichts zu schließen gibt.
+  ///
+  /// Diese und die beiden folgenden Rückrufe kommen aus `LoginRoute` in
+  /// `lib/app/routing/`: die Routen gehören der App, und kein Feature
+  /// importiert `lib/app/` (P18).
+  final VoidCallback onBackToStart;
+
+  /// Nach erfolgreicher Anmeldung auf die Karte.
+  final VoidCallback onDone;
+
+  /// Wechsel zur Registrierung, die diese Seite im Stapel ersetzt.
+  final VoidCallback onOpenSignup;
 
   /// Ob es nach Erfolg dorthin zurückgeht, woher der Nutzer kam, statt auf
   /// die Karte (P40, `authReturnRoute` in `app.jsx:983` und `:1001`).
@@ -184,7 +202,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
       context.pop();
       return;
     }
-    const SplashRoute().go(context);
+    widget.onBackToStart();
   }
 
   /// `unawaited` und nicht `reportDetached`: dieses `Future` trägt keinen
@@ -220,7 +238,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
     // Navigation gehört in die Seite, nicht in den Notifier (Regel 12). `go`
     // und nicht `pop`: nach der Anmeldung soll der Startbildschirm nicht mehr
     // im Stapel liegen.
-    const MapRoute().go(context);
+    widget.onDone();
   }
 
   void _togglePasswordVisibility() =>
@@ -446,9 +464,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
   /// Anmeldung. `pushReplacement` ersetzt die Anmeldung im Stapel, der
   /// Startbildschirm bleibt darunter liegen, und der Pfeil landet genau dort.
   ///
-  /// Anders als `push` liefert `pushReplacement` in der erzeugten Route kein
-  /// `Future`, es gibt hier also nichts loszulassen.
-  void _openSignup() => SignupRoute(
-    returnToOrigin: widget.returnToOrigin,
-  ).pushReplacement(context);
+  /// Den Aufruf selbst führt `LoginRoute` in `lib/app/routing/` aus (P18),
+  /// über [LoginPage.onOpenSignup].
+  void _openSignup() => widget.onOpenSignup();
 }

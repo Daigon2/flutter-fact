@@ -1,6 +1,6 @@
-import 'package:fact_app/app/localization/app_language.dart';
-import 'package:fact_app/app/localization/app_strings_supplement.dart';
-import 'package:fact_app/app/localization/generated/app_strings_index.g.dart';
+import 'package:fact_app/core/localization/app_language.dart';
+import 'package:fact_app/core/localization/app_strings_supplement.dart';
+import 'package:fact_app/core/localization/generated/app_strings_index.g.dart';
 import 'package:flutter/foundation.dart';
 
 /// Nachschlagen der Oberflächentexte einer Sprache.

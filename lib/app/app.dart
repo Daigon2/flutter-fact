@@ -2,13 +2,13 @@ import 'package:fact_app/app/account/account_data_wipe.dart';
 import 'package:fact_app/app/account/account_deletion.dart';
 import 'package:fact_app/app/account/account_deletion_overlay.dart';
 import 'package:fact_app/app/launch/launch_veil.dart';
-import 'package:fact_app/app/localization/app_language.dart';
-import 'package:fact_app/app/localization/localization_providers.dart';
 import 'package:fact_app/app/routing/app_router.dart';
 import 'package:fact_app/app/theme/app_text_scale.dart';
-import 'package:fact_app/app/theme/fact_theme.dart';
 import 'package:fact_app/core/anchors/anchor_scope.dart';
 import 'package:fact_app/core/lifecycle/app_foreground.dart';
+import 'package:fact_app/core/localization/app_language.dart';
+import 'package:fact_app/core/localization/localization_providers.dart';
+import 'package:fact_app/core/theme/app_theme.dart';
 import 'package:fact_app/features/collection/application/collection_sync.dart';
 import 'package:fact_app/features/daily/application/daily_providers.dart';
 import 'package:fact_app/features/discovery/presentation/discovery_anchors.dart';
@@ -116,7 +116,7 @@ class FactApp extends ConsumerWidget {
             ),
           );
         },
-        // Die App-Texte kommen aus `app/localization`, nicht von hier.
+        // Die App-Texte kommen aus `core/localization`, nicht von hier.
         // `flutter_localizations` liefert nur die Rahmentexte von Material und
         // Cupertino sowie Datums- und Zahlenformate in der gewählten Sprache.
         locale: Locale(language.code),
