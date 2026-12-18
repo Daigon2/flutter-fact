@@ -201,6 +201,18 @@ class FakeAuthRepository implements AuthRepository {
   /// Wie oft [claimPendingUsername] gerufen wurde.
   int claimPendingUsernameCount = 0;
 
+  /// Was [ownUsername] je Konto liefert; fehlt das Konto, `null`.
+  final Map<String, String?> ownUsernames = <String, String?>{};
+
+  /// Jede Anfrage an [ownUsername], in Reihenfolge.
+  final List<String> ownUsernameRequests = <String>[];
+
+  @override
+  Future<String?> ownUsername(String userId) async {
+    ownUsernameRequests.add(userId);
+    return ownUsernames[userId];
+  }
+
   @override
   Future<void> claimPendingUsername() async {
     claimPendingUsernameCount++;

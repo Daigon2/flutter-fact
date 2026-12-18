@@ -71,6 +71,7 @@ void main() {
     Widget? below,
     List<int> patchColors = const <int>[],
     AnchorId? anchorId,
+    AvatarGender gender = AvatarGender.male,
   }) async {
     tester.view
       ..physicalSize = Size(400, 800) * devicePixelRatio
@@ -81,6 +82,7 @@ void main() {
       ProviderScope(
         overrides: [
           mapHostProvider.overrideWithValue(host),
+          avatarGenderProvider.overrideWithValue(gender),
           avatarFigureBuilderProvider.overrideWithValue((AvatarFigure figure) {
             figures.add(figure);
             animations.add(figure.animation);
@@ -313,6 +315,24 @@ void main() {
     });
   });
 
+  group('Fassung (P60)', () {
+    testWidgets('ohne Wahl die Vorgabe male', (tester) async {
+      host.projectionAnswer = const <MapScreenPoint?>[at200x400];
+      await pumpMarker(tester, position: marienplatz);
+      expect(figures.last.gender, AvatarGender.male);
+    });
+
+    testWidgets('die gewählte Fassung kommt bei der Figur an', (tester) async {
+      host.projectionAnswer = const <MapScreenPoint?>[at200x400];
+      await pumpMarker(
+        tester,
+        position: marienplatz,
+        gender: AvatarGender.female,
+      );
+      expect(figures.last.gender, AvatarGender.female);
+    });
+  });
+
   group('Laufen', () {
     testWidgets('die erste Ortung gibt idle weiter', (tester) async {
       host.projectionAnswer = const <MapScreenPoint?>[at200x400];
@@ -332,6 +352,7 @@ void main() {
         ProviderScope(
           overrides: [
             mapHostProvider.overrideWithValue(host),
+            avatarGenderProvider.overrideWithValue(AvatarGender.male),
             avatarFigureBuilderProvider.overrideWithValue((
               AvatarFigure figure,
             ) {
@@ -363,6 +384,7 @@ void main() {
         ProviderScope(
           overrides: [
             mapHostProvider.overrideWithValue(host),
+            avatarGenderProvider.overrideWithValue(AvatarGender.male),
             avatarFigureBuilderProvider.overrideWithValue((
               AvatarFigure figure,
             ) {

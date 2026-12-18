@@ -8,10 +8,13 @@ import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/primary_button.dart';
 import 'package:fact_app/features/profile/presentation/widgets/delete_account_dialog.dart';
+import 'package:fact_app/features/profile/presentation/widgets/profile_passport.dart';
 import 'package:fact_app/features/profile/presentation/widgets/profile_section.dart';
 import 'package:fact_app/features/profile/presentation/widgets/profile_setting_row.dart';
 import 'package:fact_app/features/profile/presentation/widgets/sign_out_dialog.dart';
+import 'package:fact_app/features/settings/application/appearance_providers.dart';
 import 'package:fact_app/features/settings/application/text_size_providers.dart';
+import 'package:fact_app/features/settings/domain/appearance.dart';
 import 'package:fact_app/features/settings/domain/text_size.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -20,7 +23,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 ///
 /// Gebaut sind die Rangliste (P10), Einstellungen (Sprache, Schriftgröße,
 /// Tutorial erneut), der aufklappbare Bereich Rechtliches und An- oder
-/// Abmelden und die Medaillen (P23). Pass, Vitrine und Audio fehlen noch. Der
+/// Abmelden, die Medaillen (P23) sowie Pass, Design und Figur (P60). Vitrine
+/// und Audio fehlen noch. Der
 /// Benutzername ist einmalig (Runde 2) und hat deshalb keinen Knopf zum
 /// Ändern.
 ///
@@ -39,6 +43,7 @@ class ProfilePage extends ConsumerWidget {
     required this.rankingVisibility,
     this.medals,
     this.dailyOnMap,
+    this.passport = ProfilePassportFacts.empty,
     super.key,
   });
 
@@ -86,6 +91,10 @@ class ProfilePage extends ConsumerWidget {
   /// herein. Für Gast und Konto, wie in der PWA.
   final Widget? dailyOnMap;
 
+  /// Name, Fakten, Münzen und Serie für den Pass (P60). Sie gehören
+  /// `identity`, `progression` und `facts`; die Route reicht sie herein.
+  final ProfilePassportFacts passport;
+
   Future<void> _askSignOut(BuildContext context, AppStrings strings) async {
     if (await confirmSignOut(context, strings)) {
       onSignOut();
@@ -110,6 +119,18 @@ class ProfilePage extends ConsumerWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
+              ProfilePassport(
+                strings: strings,
+                facts: passport,
+                isSignedIn: isSignedIn,
+                isDark: ref.watch(themeChoiceProvider) == ThemeChoice.dark,
+                figure: _figureGlyph(ref.watch(shownFigureProvider)),
+                onToggleTheme: () => reportDetached(
+                  ref.read(themeChoiceProvider.notifier).toggle(),
+                  origin: 'profile.theme',
+                ),
+              ),
+              const SizedBox(height: 16),
               if (medals case final Widget board) ...<Widget>[
                 ProfileSection(
                   icon: '🏅',
@@ -202,6 +223,10 @@ class ProfilePage extends ConsumerWidget {
             ),
           ),
           divider,
+          _themeRow(ref, strings),
+          divider,
+          _figureRow(ref, strings),
+          divider,
           if (dailyOnMap case final Widget daily) ...<Widget>[
             ProfileSettingRow(
               icon: '🎈',
@@ -228,6 +253,55 @@ class ProfilePage extends ConsumerWidget {
       ),
     );
   }
+
+  /// Die Figur im Pass, `screen-profil.jsx:1665`.
+  static String _figureGlyph(FigureChoice figure) => switch (figure) {
+    FigureChoice.male => '👦',
+    FigureChoice.female => '👧',
+  };
+
+  /// Design hell und dunkel, `screen-profil.jsx:1933-1951` (P60). Dieselbe
+  /// Wahl wie der Knopf im Pass, als Wahlchips wie die Schriftgröße.
+  Widget _themeRow(WidgetRef ref, AppStrings strings) {
+    final ThemeChoice theme = ref.watch(themeChoiceProvider);
+    return ProfileSettingRow(
+      icon: theme == ThemeChoice.dark ? '🌙' : '☀️',
+      label: strings.text('profil.theme'),
+      trailing: ProfileChoice<ThemeChoice>(
+        options: <ThemeChoice, String>{
+          ThemeChoice.light: strings.text('profil.themeLight'),
+          ThemeChoice.dark: strings.text('profil.themeDark'),
+        },
+        selected: theme,
+        onSelected: (ThemeChoice choice) => reportDetached(
+          ref.read(themeChoiceProvider.notifier).select(choice),
+          origin: 'profile.theme',
+        ),
+      ),
+    );
+  }
+
+  /// Die Figur, `screen-profil.jsx:1967-2004` (P60, E-84). Der Hinweis steht,
+  /// bis einmal gewählt wurde, wie `avatarChosen` der Quelle. Die Farbe des
+  /// Shirts daneben gehört zum Kiosk (P44) und fehlt hier.
+  Widget _figureRow(WidgetRef ref, AppStrings strings) => ProfileSettingRow(
+    icon: '🧑',
+    label: strings.text('profil.avatarLabel'),
+    subtitle: ref.watch(figureChoiceProvider) == null
+        ? strings.text('profil.avatarHint')
+        : null,
+    trailing: ProfileChoice<FigureChoice>(
+      options: <FigureChoice, String>{
+        FigureChoice.male: strings.text('profil.avatarMale'),
+        FigureChoice.female: strings.text('profil.avatarFemale'),
+      },
+      selected: ref.watch(shownFigureProvider),
+      onSelected: (FigureChoice choice) => reportDetached(
+        ref.read(figureChoiceProvider.notifier).select(choice),
+        origin: 'profile.figure',
+      ),
+    ),
+  );
 
   /// `screen-profil.jsx:2155-2179`.
   Widget _legal(BuildContext context, AppStrings strings, FactColors colors) =>

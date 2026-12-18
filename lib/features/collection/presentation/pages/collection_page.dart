@@ -51,6 +51,7 @@
 /// der Kopfkarte steht an ihr selbst.
 library;
 
+import 'package:fact_app/core/async/detached_work.dart';
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/colors.dart';
@@ -67,6 +68,7 @@ import 'package:fact_app/features/collection/presentation/widgets/library_reader
 import 'package:fact_app/features/collection/presentation/widgets/library_saved_section.dart';
 import 'package:fact_app/features/collection/presentation/widgets/library_shelf_view.dart';
 import 'package:fact_app/features/facts/application/fact_providers.dart';
+import 'package:fact_app/features/facts/application/read_days_providers.dart';
 import 'package:fact_app/features/facts/domain/entities/fact.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_id.dart';
 import 'package:flutter/material.dart';
@@ -370,6 +372,31 @@ class _CollectionPageState extends ConsumerState<CollectionPage> {
   /// **Der Zustand wird dabei nicht umgeschrieben**, es wird nur etwas anderes
   /// gezeichnet. Ein `setState` mitten im Bildaufbau wäre ein Fehler, und die
   /// nächste Berührung des Bildschirms räumt ohnehin auf.
+  /// Die Seite, die zuletzt als gelesen gemeldet wurde.
+  int? _readFactId;
+
+  /// Meldet die aufgeschlagene Seite für die Lese-Serie (P60), wie `markRead`
+  /// in `screen-wallet.jsx:1198`.
+  ///
+  /// Nach dem Bildaufbau und nicht in ihm: ein Provider, der sich mitten im
+  /// `build` ändert, ist in Riverpod ein Fehler. Je Seite einmal, damit ein
+  /// Neuaufbau derselben Seite nichts anstößt.
+  void _noteRead(int factId) {
+    if (_readFactId == factId) {
+      return;
+    }
+    _readFactId = factId;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) {
+        return;
+      }
+      reportDetached(
+        ref.read(readDaysProvider.notifier).markRead(),
+        origin: 'collection.reader.read',
+      );
+    });
+  }
+
   Widget _reader(LibraryVolume volume) {
     final List<Fact> order = ref.watch(
       libraryReaderOrderProvider(
@@ -387,6 +414,7 @@ class _CollectionPageState extends ConsumerState<CollectionPage> {
     if (page == null) {
       return _chapters(volume);
     }
+    _noteRead(page.fact.id.value);
 
     return LibraryReaderView(
       volume: volume,

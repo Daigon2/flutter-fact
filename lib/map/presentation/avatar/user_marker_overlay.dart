@@ -430,6 +430,7 @@ class _UserMarkerOverlayState extends ConsumerState<UserMarkerOverlay>
     final AvatarFigureBuilder buildFigure = ref.watch(
       avatarFigureBuilderProvider,
     );
+    final AvatarGender gender = ref.watch(avatarGenderProvider);
     final ValueListenable<int>? cheers = widget.cheers;
     final ValueListenable<double?>? heading = widget.headingDegrees;
     final double mapBearing = view?.bearing ?? 0;
@@ -445,6 +446,7 @@ class _UserMarkerOverlayState extends ConsumerState<UserMarkerOverlay>
         mapBearingDegrees: mapBearing,
       ),
       patchColors: widget.patchColors,
+      gender: gender,
     );
     final List<Listenable> listenables = <Listenable>[?cheers, ?heading];
     Widget figure = SizedBox(

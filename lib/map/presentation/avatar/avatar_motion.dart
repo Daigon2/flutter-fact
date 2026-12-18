@@ -60,16 +60,9 @@ enum AvatarAnimation {
 
 /// Wer die Figur ist.
 ///
-/// ## Es gibt heute keine Wahl, und `male` ist die Vorgabe der Quelle
-///
 /// `tourist-character.js` nimmt `gender: 'male' | 'female'` und fällt selbst
-/// auf `male` zurück. Die Quelle liest die Wahl aus dem Speicher; im Neubau
-/// gibt es weder Einstellungs-Bildschirm noch Profilfeld dafür, also steht sie
-/// fest.
-///
-/// Das ist eine Vorgabe und keine Entscheidung über das Produkt: sobald es
-/// einen Ort gibt, an dem man sie ändern kann, wird sie gelesen statt gesetzt.
-/// Aufgenommen als offene Entscheidung.
+/// auf `male` zurück. Gewählt wird im Profil (P60, E-84), am Gerät wie in der
+/// PWA; hier herein kommt die Wahl über `avatarGenderProvider`.
 enum AvatarGender {
   /// Vorgabe.
   male('male'),

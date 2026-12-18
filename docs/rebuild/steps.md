@@ -108,7 +108,10 @@ Pakete P06 bis P11.
   kontobezogene Zustände inventarisiert und mit A auf Gast und A auf B
   geprüft, drei Lecks behoben, E-159, `p59-kontowechsel.md`), Abgleich mit
   der Web-App (P55, fertig: 139 PWA-Funktionen geprüft, 35 fehlen, daraus
-  P60 bis P66 sowie J49 bis J51 und D23, `p55-abgleich.md`).
+  P60 bis P66 sowie J49 bis J51 und D23, `p55-abgleich.md`), Profil mit
+  Pass, Design und Figur (P60, fertig: Name, Fakten, Münzen und Lese-Serie im
+  Pass, hell und dunkel am Gerät, Figur bis auf die Karte; E-160, J52,
+  `p60-profil.md`).
   Sie stehen nur in
   `docs/rebuild/queue.md`.
 - **Die Titel** sind die aus `REBUILD_STATUS.md`, wo nötig ins Deutsche

@@ -478,6 +478,22 @@ ein Tipp entfernt.
 
 **Entschieden (19.12.2026, nach Janeks Regel wie empfohlen):** nein, der Weg bleibt beim Verschieben stehen.
 
+### J52 Passnummer im Profil
+**Lage, gesehen mit P60:** Die PWA schreibt über den Pass „Reisepass · #1234“.
+Die Zahl rechnet sie aus der Konto-ID (`profPassNo`,
+`screen-profil.jsx:1309-1314`), modulo 10.000. Bei jedem zehntausendsten Konto
+wiederholt sie sich, sieht aber aus wie eine Kennung, unter der man jemanden
+finden könnte. Der Server kennt keine Passnummer.
+**Möglichkeiten:**
+1. Keine Nummer, nur „Reisepass“ (so gebaut).
+2. Wie die PWA, als Schmuck, mit dem Risiko, dass zwei Leute dieselbe haben.
+3. Eine echte Nummer vom Server; das wäre eine Frage an Dairen (neues Feld).
+
+**Empfehlung:** 1. Die Nummer hat keine Funktion, und eine Kennung, die keine
+ist, führt in die Irre. Fehlt sie dir, ist 2 in einer Zeile zurück.
+
+**Entschieden (19.12.2026, nach Janeks Regel wie empfohlen):** Möglichkeit 1, die Passnummer entfällt. Gebaut in P60.
+
 ### J45 Zu blasse Schrift: welche Farben bekommen Texte?
 **Lage, gemessen mit P20:** Flutter prüft in Tests den Kontrast nach WCAG
 (4,5 : 1 für normale Schrift, 3 : 1 ab 18 Punkt). Auf Karte, Akte,

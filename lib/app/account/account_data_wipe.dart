@@ -17,7 +17,9 @@ import 'package:fact_app/core/preferences/key_value_store.dart';
 import 'package:fact_app/features/challenges/application/active_hunt_providers.dart';
 import 'package:fact_app/features/challenges/data/key_value_active_hunt_store.dart';
 import 'package:fact_app/features/collection/application/collection_sync.dart';
+import 'package:fact_app/features/facts/application/read_days_providers.dart';
 import 'package:fact_app/features/facts/data/key_value_collected_facts_store.dart';
+import 'package:fact_app/features/facts/data/key_value_read_days_store.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_id.dart';
 import 'package:fact_app/features/identity/domain/entities/auth_session.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/auth_providers.dart';
@@ -49,6 +51,10 @@ List<String> accountScopedKeys(String userId) => <String>[
     baseKey: KeyValueCollectedFactsStore.savedStorageKey,
   ),
   KeyValueActiveHuntStore.storageKeyFor(userId),
+  // P60: die gelesenen Tage gehören wie `read_history` der PWA zum Konto
+  // (`storage.jsx:100`). Ein Schlüssel für das Gerät, kein Kontoschlüssel:
+  // ein Gast, der sich anmeldet, behält seine Serie.
+  KeyValueReadDaysStore.storageKey,
 ];
 
 /// Entfernt alle [accountScopedKeys] von [userId] aus [store].
@@ -131,7 +137,9 @@ Future<void> _wipe(Ref ref, String userId) async {
     userId,
     confirmed: ref.read(confirmedCollectionProvider)[userId] ?? const <int>{},
   );
-  ref.invalidate(activeHuntProvider);
+  ref
+    ..invalidate(activeHuntProvider)
+    ..invalidate(readDaysProvider);
 }
 
 /// Entfernt alles, was am Gerät zu einem gelöschten Konto gehört, auch
@@ -144,6 +152,8 @@ Future<void> purgeAccountData(Ref ref, String userId) async {
     confirmed: const <int>{},
     keepUnconfirmed: false,
   );
-  ref.invalidate(activeHuntProvider);
+  ref
+    ..invalidate(activeHuntProvider)
+    ..invalidate(readDaysProvider);
   await ref.read(accountDeletionMarkerProvider).clear();
 }

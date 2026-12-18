@@ -207,6 +207,38 @@ void main() {
     });
   });
 
+  group('ownUsername (P60)', () {
+    test('liest nur die eigene Zeile und nur den Namen', () async {
+      Object? name = 'janek';
+      final SupabaseAuthRemoteDataSource target = await signedIn(
+        (http.Request request) => reply(request, <Object>[
+          <String, dynamic>{'username': name},
+        ]),
+      );
+
+      expect(await target.ownUsername('u-1'), 'janek');
+      expect(requests.single.url.path, '/rest/v1/profiles');
+      expect(requests.single.url.queryParameters['id'], 'eq.u-1');
+      expect(requests.single.url.queryParameters['select'], 'username');
+
+      name = null;
+      expect(await target.ownUsername('u-1'), isNull);
+      name = '';
+      expect(await target.ownUsername('u-1'), isNull);
+    });
+
+    test('ein anderes Konto bekommt keine Antwort', () async {
+      final SupabaseAuthRemoteDataSource target = await signedIn(
+        (http.Request request) => reply(request, <Object>[]),
+      );
+
+      await expectLater(
+        target.ownUsername('u-2'),
+        failsWith<AuthRequestRejected>('not_signed_in'),
+      );
+    });
+  });
+
   test('Name, Antwort und Rollencode stehen so in der Migration', () {
     final String sql = File(
       'supabase/migrations/20261216120000_delete_account.sql',
