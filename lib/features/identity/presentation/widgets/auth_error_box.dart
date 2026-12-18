@@ -57,7 +57,7 @@ class AuthErrorBox extends StatelessWidget {
           message,
           style: FactTypography.bodyText.copyWith(
             fontSize: fontSize,
-            color: context.factColors.red,
+            color: context.factColors.redText,
           ),
         ),
       ),

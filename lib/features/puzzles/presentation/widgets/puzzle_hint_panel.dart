@@ -87,7 +87,7 @@ class PuzzleHintPanel extends ConsumerWidget {
               child: Text(
                 puzzleHintFailureText(failure, strings),
                 textAlign: TextAlign.center,
-                style: body.copyWith(color: colors.red),
+                style: body.copyWith(color: colors.redText),
               ),
             ),
           ),

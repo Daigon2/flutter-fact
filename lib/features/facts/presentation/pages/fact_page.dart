@@ -158,6 +158,11 @@ class FactPage extends ConsumerStatefulWidget {
   /// `borderRadius: 13` beider Knöpfe, ebenda.
   static const double backButtonRadius = 13;
 
+  /// Unsichtbarer Rand um Zurück und Merken (J46, P57): sichtbar bleiben die
+  /// Knöpfe 44 Pixel groß, die Tippfläche misst 48, wie Android verlangt.
+  /// Die Knöpfe rücken dafür nicht, der Rand ragt nach außen.
+  static const double tapInset = 2;
+
   /// `width/height: 22` des Chevrons, ebenda `:444`.
   static const double chevronSize = 22;
 
@@ -1115,7 +1120,8 @@ class _FactPageState extends ConsumerState<FactPage> {
         overflow: TextOverflow.ellipsis,
         style: FactTypography.mono.copyWith(
           fontSize: 9,
-          // `rgba(255,255,255,0.4)`, 0.4 * 255 = 102.
+          // `rgba(255,255,255,0.4)`, 0.4 * 255 = 102. Zu blass (2,2 : 1),
+          // offen als J47.
           color: const Color(0x66FFFFFF),
           letterSpacing: 0.2,
         ),
@@ -1181,40 +1187,44 @@ class _FactPageState extends ConsumerState<FactPage> {
       savedFactsProvider.select((List<FactId> ids) => ids.contains(factId)),
     );
     return Positioned(
-      top: FactPage.navigationRowTop,
-      right: FactPage.navigationRowInset,
+      top: FactPage.navigationRowTop - FactPage.tapInset,
+      right: FactPage.navigationRowInset - FactPage.tapInset,
       child: Semantics(
         button: true,
         label: strings.text(isSaved ? 'fact.unsaveAria' : 'fact.saveAria'),
         child: GestureDetector(
-          key: FactPage.saveButtonKey,
+          behavior: HitTestBehavior.opaque,
           onTap: () => reportDetached(
             _toggleSaved(factId, saved: !isSaved),
             origin: 'facts.save',
           ),
-          child: Container(
-            width: FactPage.backButtonSize,
-            height: FactPage.backButtonSize,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              // Gemerkt `rgba(232,56,13,0.55)`, sonst `rgba(0,0,0,0.28)`.
-              color: isSaved
-                  ? const Color(0x8CE8380D)
-                  : const Color(0x47000000),
-              borderRadius: BorderRadius.circular(FactPage.backButtonRadius),
-              border: Border.all(
+          child: Padding(
+            padding: const EdgeInsets.all(FactPage.tapInset),
+            child: Container(
+              key: FactPage.saveButtonKey,
+              width: FactPage.backButtonSize,
+              height: FactPage.backButtonSize,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                // Gemerkt `rgba(232,56,13,0.55)`, sonst `rgba(0,0,0,0.28)`.
                 color: isSaved
-                    ? const Color(0xB3E8380D)
-                    : const Color(0x33FFFFFF),
+                    ? const Color(0x8CE8380D)
+                    : const Color(0x47000000),
+                borderRadius: BorderRadius.circular(FactPage.backButtonRadius),
+                border: Border.all(
+                  color: isSaved
+                      ? const Color(0xB3E8380D)
+                      : const Color(0x33FFFFFF),
+                ),
               ),
-            ),
-            child: SvgPicture.string(
-              '<svg width="20" height="20" viewBox="0 0 24 24" '
-              'fill="${isSaved ? '#fff' : 'none'}">'
-              '<path d="M6 3h12v18l-6-4.5L6 21z" stroke="#fff" '
-              'stroke-width="2" stroke-linejoin="round"/></svg>',
-              width: 20,
-              height: 20,
+              child: SvgPicture.string(
+                '<svg width="20" height="20" viewBox="0 0 24 24" '
+                'fill="${isSaved ? '#fff' : 'none'}">'
+                '<path d="M6 3h12v18l-6-4.5L6 21z" stroke="#fff" '
+                'stroke-width="2" stroke-linejoin="round"/></svg>',
+                width: 20,
+                height: 20,
+              ),
             ),
           ),
         ),
@@ -1225,32 +1235,36 @@ class _FactPageState extends ConsumerState<FactPage> {
   /// `:302-326`, nur der linke Knopf. Der rechte ist [_saveButton].
   Widget _navigationRow(BuildContext context, AppStrings strings) {
     return Positioned(
-      top: FactPage.navigationRowTop,
-      left: FactPage.navigationRowInset,
+      top: FactPage.navigationRowTop - FactPage.tapInset,
+      left: FactPage.navigationRowInset - FactPage.tapInset,
       child: Semantics(
         button: true,
         label: strings.text('fact.back'),
         child: GestureDetector(
-          key: FactPage.backButtonKey,
+          behavior: HitTestBehavior.opaque,
           // `context.pop()` und nicht `Navigator.pop`: ADR-004, Navigation
           // läuft über go_router.
           onTap: context.pop,
-          child: Container(
-            width: FactPage.backButtonSize,
-            height: FactPage.backButtonSize,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              // `rgba(0,0,0,0.28)`, Rand `rgba(255,255,255,0.2)`, wie rechts.
-              color: const Color(0x47000000),
-              borderRadius: BorderRadius.circular(FactPage.backButtonRadius),
-              border: Border.all(color: const Color(0x33FFFFFF)),
-            ),
-            child: SvgPicture.string(
-              '<svg width="22" height="22" viewBox="0 0 24 24" fill="none">'
-              '<path d="M15 6l-6 6 6 6" stroke="#fff" stroke-width="2.2" '
-              'stroke-linecap="round"/></svg>',
-              width: FactPage.chevronSize,
-              height: FactPage.chevronSize,
+          child: Padding(
+            padding: const EdgeInsets.all(FactPage.tapInset),
+            child: Container(
+              key: FactPage.backButtonKey,
+              width: FactPage.backButtonSize,
+              height: FactPage.backButtonSize,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                // `rgba(0,0,0,0.28)`, Rand `rgba(255,255,255,0.2)`, wie rechts.
+                color: const Color(0x47000000),
+                borderRadius: BorderRadius.circular(FactPage.backButtonRadius),
+                border: Border.all(color: const Color(0x33FFFFFF)),
+              ),
+              child: SvgPicture.string(
+                '<svg width="22" height="22" viewBox="0 0 24 24" fill="none">'
+                '<path d="M15 6l-6 6 6 6" stroke="#fff" stroke-width="2.2" '
+                'stroke-linecap="round"/></svg>',
+                width: FactPage.chevronSize,
+                height: FactPage.chevronSize,
+              ),
             ),
           ),
         ),
@@ -1998,7 +2012,11 @@ class _FactPageState extends ConsumerState<FactPage> {
             for (final CitedSegment segment in parseCitedText(text))
               switch (segment) {
                 CitedRun(:final String text) => TextSpan(text: text),
-                CitedReference() => _citationSpan(segment, sourceCount),
+                CitedReference() => _citationSpan(
+                  segment,
+                  sourceCount,
+                  palette,
+                ),
               },
           ],
         ),
@@ -2032,7 +2050,11 @@ class _FactPageState extends ConsumerState<FactPage> {
   /// Auffüllung, die enger zählt als die Absatzliste. Dann zeigte die Ziffer
   /// wieder auf eine Zeile, die es nicht gibt, und dorthin zu springen wäre
   /// schlechter als sie nicht anzufassen.
-  InlineSpan _citationSpan(CitedReference reference, int sourceCount) {
+  InlineSpan _citationSpan(
+    CitedReference reference,
+    int sourceCount,
+    FactDetailPalette palette,
+  ) {
     final Widget label = Padding(
       // `marginLeft: 1`, `:14`.
       padding: const EdgeInsets.only(left: 1),
@@ -2043,7 +2065,7 @@ class _FactPageState extends ConsumerState<FactPage> {
           // `fontWeight: 800`. JetBrains Mono liegt im Projekt bis 600 vor,
           // die Engine wählt den nächsten Schnitt.
           fontWeight: FontWeight.w800,
-          color: FactDetailPalette.citation,
+          color: palette.citation,
           height: 1,
         ),
       ),

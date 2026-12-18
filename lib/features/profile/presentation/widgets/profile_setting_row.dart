@@ -79,7 +79,7 @@ class ProfileSettingRow extends StatelessWidget {
                           sub,
                           style: FactTypography.bodyText.copyWith(
                             fontSize: 12.5,
-                            color: colors.ink3,
+                            color: colors.ink3Text,
                           ),
                         ),
                       ],
@@ -90,7 +90,7 @@ class ProfileSettingRow extends StatelessWidget {
               ),
             ),
             if (onTap != null)
-              Icon(Icons.chevron_right, size: 20, color: colors.ink3),
+              Icon(Icons.chevron_right, size: 20, color: colors.ink3Text),
           ],
         ),
       ),
@@ -122,6 +122,14 @@ class ProfileChoice<T> extends StatelessWidget {
     super.key,
   });
 
+  /// Sichtbarer Abstand zwischen zwei Knöpfen, `gap: 6`.
+  static const double chipGap = 6;
+
+  /// Unsichtbarer Rand um jeden Knopf (J46): sichtbar bleibt er 44 Pixel
+  /// groß, als Tippfläche misst er 48, wie Android verlangt. Der Wrap-Abstand
+  /// wird um denselben Rand kleiner, der sichtbare Abstand bleibt 6.
+  static const double chipTapInset = 2;
+
   /// Werte mit ihrer Beschriftung, in der Reihenfolge der Anzeige.
   final Map<T, String> options;
 
@@ -135,8 +143,8 @@ class ProfileChoice<T> extends StatelessWidget {
   Widget build(BuildContext context) {
     final FactColors colors = context.factColors;
     return Wrap(
-      spacing: 6,
-      runSpacing: 6,
+      spacing: chipGap - 2 * chipTapInset,
+      runSpacing: chipGap - 2 * chipTapInset,
       children: <Widget>[
         for (final MapEntry<T, String> option in options.entries)
           _button(colors, option.key, option.value),
@@ -153,32 +161,35 @@ class ProfileChoice<T> extends StatelessWidget {
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: () => onSelected(value),
-        child: Container(
-          constraints: const BoxConstraints(minHeight: 44, minWidth: 44),
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-          decoration: BoxDecoration(
-            color: active ? colors.red : null,
-            borderRadius: const BorderRadius.all(Radius.circular(10)),
-            border: Border.fromBorderSide(
-              BorderSide(color: active ? colors.red : colors.border2),
+        child: Padding(
+          padding: const EdgeInsets.all(chipTapInset),
+          child: Container(
+            constraints: const BoxConstraints(minHeight: 44, minWidth: 44),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            decoration: BoxDecoration(
+              color: active ? colors.redFill : null,
+              borderRadius: const BorderRadius.all(Radius.circular(10)),
+              border: Border.fromBorderSide(
+                BorderSide(color: active ? colors.redFill : colors.border2),
+              ),
+              boxShadow: active
+                  ? <BoxShadow>[
+                      BoxShadow(
+                        color: colors.redDark,
+                        offset: const Offset(0, 2),
+                      ),
+                    ]
+                  : null,
             ),
-            boxShadow: active
-                ? <BoxShadow>[
-                    BoxShadow(
-                      color: colors.redDark,
-                      offset: const Offset(0, 2),
-                    ),
-                  ]
-                : null,
-          ),
-          child: Center(
-            widthFactor: 1,
-            heightFactor: 1,
-            child: Text(
-              label,
-              style: FactTypography.emphasis.copyWith(
-                fontSize: 13,
-                color: active ? const Color(0xFFFFFFFF) : colors.ink2,
+            child: Center(
+              widthFactor: 1,
+              heightFactor: 1,
+              child: Text(
+                label,
+                style: FactTypography.emphasis.copyWith(
+                  fontSize: 13,
+                  color: active ? const Color(0xFFFFFFFF) : colors.ink2,
+                ),
               ),
             ),
           ),

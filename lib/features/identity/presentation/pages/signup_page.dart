@@ -314,7 +314,7 @@ class _SignupPageState extends ConsumerState<SignupPage> {
             style: FactTypography.mono.copyWith(
               fontSize: 10,
               fontWeight: FontWeight.w600,
-              color: colors.red,
+              color: colors.redText,
               letterSpacing: 0.3,
             ),
           ),
@@ -452,7 +452,7 @@ class _SignupPageState extends ConsumerState<SignupPage> {
           AuthDivider(label: strings.text('auth.divider.or')),
           Padding(
             padding: const EdgeInsets.only(
-              bottom: SignupPage.oauthBottomSpacing,
+              bottom: SignupPage.oauthBottomSpacing - _linkTapInset,
             ),
             child: AuthOAuthRow(
               appleLabel: strings.text('auth.appleSoon'),
@@ -477,7 +477,7 @@ class _SignupPageState extends ConsumerState<SignupPage> {
               .toUpperCase(),
           style: FactTypography.mono.copyWith(
             fontSize: 10,
-            color: colors.ink3,
+            color: colors.ink3Text,
             letterSpacing: 0.15,
           ),
         ),
@@ -500,7 +500,10 @@ class _SignupPageState extends ConsumerState<SignupPage> {
           params: const <String, String>{'privacy': _privacyMark},
         )
         .split(_privacyMark);
-    final highlight = TextStyle(color: colors.red, fontWeight: FontWeight.w700);
+    final highlight = TextStyle(
+      color: colors.redText,
+      fontWeight: FontWeight.w700,
+    );
     return AuthCheckbox(
       checked: _termsAccepted,
       label: parts.join(privacy),
@@ -518,9 +521,15 @@ class _SignupPageState extends ConsumerState<SignupPage> {
   /// Im Fluss und mittig, mit denselben zwei bewussten Abweichungen wie bei der
   /// Anmeldung: eine Lücke von 4 Pixeln statt eines Leerzeichens, und beide Teile
   /// dürfen umbrechen. Der Grund ist die Antippbarkeit des Links.
+  ///
+  /// Der Link „Anmelden“ war nur so hoch wie seine Zeile, 18 Pixel (P57, wie
+  /// E-155 auf der Anmeldung). Er trägt jetzt oben und unten [_linkTapInset]
+  /// als durchsichtige Tippfläche. Der Abstand darüber wird um genau so viel
+  /// kleiner. Unten reicht der Rand von 14 nicht für 15, dort fällt er weg,
+  /// und die Schrift rückt 1 Pixel nach oben.
   Widget _footer(AppStrings strings, FactColors colors) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: SignupPage.footerBottomSpacing),
+      padding: EdgeInsets.zero,
       child: Wrap(
         alignment: WrapAlignment.center,
         crossAxisAlignment: WrapCrossAlignment.center,
@@ -535,13 +544,16 @@ class _SignupPageState extends ConsumerState<SignupPage> {
           ),
           SplashPressable(
             onPressed: _openLogin,
-            child: Text(
-              strings.text('auth.signIn'),
-              style: FactTypography.heading.copyWith(
-                fontSize: 13,
-                color: colors.red,
-                decoration: TextDecoration.underline,
-                decorationColor: const Color.fromRGBO(232, 56, 13, 0.4),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: _linkTapInset),
+              child: Text(
+                strings.text('auth.signIn'),
+                style: FactTypography.heading.copyWith(
+                  fontSize: 13,
+                  color: colors.redText,
+                  decoration: TextDecoration.underline,
+                  decorationColor: const Color.fromRGBO(232, 56, 13, 0.4),
+                ),
               ),
             ),
           ),
@@ -549,4 +561,8 @@ class _SignupPageState extends ConsumerState<SignupPage> {
       ),
     );
   }
+
+  /// Unsichtbarer Rand über und unter dem Link der Fußzeile: 18 Pixel Zeile
+  /// plus zweimal 15 ergeben 48, die Tippfläche, die Android verlangt (J46).
+  static const double _linkTapInset = 15;
 }

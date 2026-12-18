@@ -112,6 +112,11 @@ Abonnements). Zusammenlegen hieße Tests umschreiben.
 
 ## Offen, als P57 vorgeschlagen
 
+Gebaut mit P57 am 18.12.2026, siehe `docs/rebuild/p57-kontrast.md`. Die
+Kontrastprüfung ist dabei durch eine eigene ersetzt worden, weil die aus
+`flutter_test` mit echten Schriften selbst `ink2` durchfallen ließ.
+
+
 - J45 bauen: Textfarben, danach `textContrast` wieder einschalten.
 - J46 bauen: Tippflächen auf 48, danach `androidTapTarget` wieder
   einschalten.

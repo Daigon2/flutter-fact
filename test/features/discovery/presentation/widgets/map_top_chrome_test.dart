@@ -436,7 +436,8 @@ void main() {
       await pumpChrome(tester, coins: 42);
 
       final style = tester.widget<Text>(find.text('42')).style!;
-      expect(style.color, const Color(0xFFF5C518));
+      // P57: auf der hellen Pille dunkles Gold statt `#F5C518` (1,6 : 1).
+      expect(style.color, const Color(0xFF7A5C00));
       expect(style.fontSize, 13);
       expect(style.fontWeight, FontWeight.w900);
       expect(style.fontFamily, 'Nunito');

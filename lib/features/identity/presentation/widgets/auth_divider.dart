@@ -42,7 +42,7 @@ class AuthDivider extends StatelessWidget {
             label.toUpperCase(),
             style: FactTypography.mono.copyWith(
               fontSize: fontSize,
-              color: colors.ink3,
+              color: colors.ink3Text,
               letterSpacing: 0.25,
             ),
           ),

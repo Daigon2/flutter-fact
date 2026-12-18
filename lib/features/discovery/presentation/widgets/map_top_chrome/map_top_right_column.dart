@@ -142,7 +142,9 @@ class MapTopRightColumn extends StatelessWidget {
             percent: levelPercent,
           ),
         ),
-        const SizedBox(height: levelToCompassGap),
+        // Der Kompass trägt oben einen unsichtbaren Rand (J46, P57); um den
+        // wird der Abstand kleiner, sichtbar bleibt er 6.
+        const SizedBox(height: levelToCompassGap - MapCompassButton.tapInset),
         MapCompassButton(
           palette: palette,
           bearingDegrees: bearingDegrees,

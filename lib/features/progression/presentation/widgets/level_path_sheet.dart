@@ -313,7 +313,7 @@ class LevelPathRow extends StatelessWidget {
                         ),
                         style: FactTypography.mono.copyWith(
                           fontSize: 11,
-                          color: colors.ink3,
+                          color: colors.ink3Text,
                         ),
                       ),
                       if (current)
@@ -350,7 +350,7 @@ class LevelPathRow extends StatelessWidget {
                           ),
                     style: FactTypography.bodyText.copyWith(
                       fontSize: 13,
-                      color: colors.ink3,
+                      color: colors.ink3Text,
                     ),
                   ),
                   if (tier.level >= 2) ...<Widget>[

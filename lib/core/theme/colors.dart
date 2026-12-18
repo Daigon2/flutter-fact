@@ -68,6 +68,10 @@ class FactColors extends ThemeExtension<FactColors> {
     required this.ink2,
     required this.ink3,
     required this.inkFaint,
+    required this.ink3Text,
+    required this.redText,
+    required this.goldText,
+    required this.redFill,
     required this.mapBg,
     required this.mapSurface,
     required this.mapText,
@@ -165,6 +169,24 @@ class FactColors extends ThemeExtension<FactColors> {
   /// `--ink-faint`
   final Color inkFaint;
 
+  // ── Schrift (P57, J45) ─────────────────────────────────────────────────
+  /// [ink3] als **Schrift**. `--ink-3` misst auf Creme nur 3,1 : 1, im
+  /// dunklen Theme 3,5 : 1. Flächen, Rahmen und Punkte behalten [ink3].
+  final Color ink3Text;
+
+  /// [red] als **Schrift**: Links, Hinweise, aktive Beschriftungen. `--red`
+  /// misst auf Creme 3,9 : 1. Knöpfe, Punkte und Marker bleiben [red].
+  final Color redText;
+
+  /// Gold als **Schrift**, etwa „GESCHICHTE DES TAGES“. [goldDark] misst auf
+  /// Creme 2,4 : 1. Münzen, Ballon und Medaillen bleiben golden.
+  final Color goldText;
+
+  /// Rot einer Fläche, die **weiße Schrift** trägt (Hauptknopf, gewählter
+  /// Wahlchip). Weiß auf [red] misst 4,2 : 1, hier 4,6 : 1. Der Ton ist mit
+  /// bloßem Auge kaum von [red] zu unterscheiden.
+  final Color redFill;
+
   // ── Karte ──────────────────────────────────────────────────────────────
   /// `--map-bg`. Von `.theme-light` nicht überschrieben.
   final Color mapBg;
@@ -205,6 +227,10 @@ class FactColors extends ThemeExtension<FactColors> {
     ink2: Color(0xFFB0A898),
     ink3: Color(0xFF706860),
     inkFaint: Color(0xFF4A4040),
+    ink3Text: Color(0xFF958C82),
+    redText: Color(0xFFF2522A),
+    goldText: Color(0xFFC49A0A),
+    redFill: Color(0xFFDC360D),
     mapBg: Color(0xFF0E1116),
     mapSurface: Color(0xBF0F1218),
     mapText: Color(0xFFF2EADC),
@@ -246,6 +272,10 @@ class FactColors extends ThemeExtension<FactColors> {
     ink2: Color(0xFF5C4A30),
     ink3: Color(0xFFA08860),
     inkFaint: Color(0xFFC8B890),
+    ink3Text: Color(0xFF745E3E),
+    redText: Color(0xFFC02E0A),
+    goldText: Color(0xFF846500),
+    redFill: Color(0xFFDC360D),
     mapBg: Color(0xFF0E1116),
     mapSurface: Color(0xBF0F1218),
     mapText: Color(0xFFF2EADC),
@@ -281,6 +311,10 @@ class FactColors extends ThemeExtension<FactColors> {
     Color? ink2,
     Color? ink3,
     Color? inkFaint,
+    Color? ink3Text,
+    Color? redText,
+    Color? goldText,
+    Color? redFill,
     Color? mapBg,
     Color? mapSurface,
     Color? mapText,
@@ -314,6 +348,10 @@ class FactColors extends ThemeExtension<FactColors> {
       ink2: ink2 ?? this.ink2,
       ink3: ink3 ?? this.ink3,
       inkFaint: inkFaint ?? this.inkFaint,
+      ink3Text: ink3Text ?? this.ink3Text,
+      redText: redText ?? this.redText,
+      goldText: goldText ?? this.goldText,
+      redFill: redFill ?? this.redFill,
       mapBg: mapBg ?? this.mapBg,
       mapSurface: mapSurface ?? this.mapSurface,
       mapText: mapText ?? this.mapText,
@@ -354,6 +392,10 @@ class FactColors extends ThemeExtension<FactColors> {
       ink2: Color.lerp(ink2, other.ink2, t)!,
       ink3: Color.lerp(ink3, other.ink3, t)!,
       inkFaint: Color.lerp(inkFaint, other.inkFaint, t)!,
+      ink3Text: Color.lerp(ink3Text, other.ink3Text, t)!,
+      redText: Color.lerp(redText, other.redText, t)!,
+      goldText: Color.lerp(goldText, other.goldText, t)!,
+      redFill: Color.lerp(redFill, other.redFill, t)!,
       mapBg: Color.lerp(mapBg, other.mapBg, t)!,
       mapSurface: Color.lerp(mapSurface, other.mapSurface, t)!,
       mapText: Color.lerp(mapText, other.mapText, t)!,
@@ -400,13 +442,17 @@ class FactColors extends ThemeExtension<FactColors> {
         other.ink2 == ink2 &&
         other.ink3 == ink3 &&
         other.inkFaint == inkFaint &&
+        other.ink3Text == ink3Text &&
+        other.redText == redText &&
+        other.goldText == goldText &&
+        other.redFill == redFill &&
         other.mapBg == mapBg &&
         other.mapSurface == mapSurface &&
         other.mapText == mapText;
   }
 
   /// `Object.hashAll` statt `Object.hash`, weil letzteres bei 20 Argumenten
-  /// endet und hier 31 Felder eingehen.
+  /// endet und hier 35 Felder eingehen.
   @override
   int get hashCode => Object.hashAll(<Object?>[
     bg,
@@ -437,6 +483,10 @@ class FactColors extends ThemeExtension<FactColors> {
     ink2,
     ink3,
     inkFaint,
+    ink3Text,
+    redText,
+    goldText,
+    redFill,
     mapBg,
     mapSurface,
     mapText,

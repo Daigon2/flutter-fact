@@ -108,9 +108,9 @@ select is((select count(*) from app.user_medals where user_id = current_setting(
 select is(pg_temp.tier(current_setting('t.a'), 'globetrotter'), null, 'eine Stadt ist kein Weltenbummler');
 
 -- Offline gemerkt zählt erst mit der Bestätigung.
-insert into app.collected_facts (user_id, fact_id, origin) values (current_setting('t.a')::uuid, pg_temp.fact('p23-stadt', 51), 'offline_note');
+insert into app.collected_facts (user_id, fact_id, first_recorded_at, origin) values (current_setting('t.a')::uuid, pg_temp.fact('p23-stadt', 51), '2026-12-18 11:00 Europe/Berlin', 'offline_note');
 select is(pg_temp.value(current_setting('t.a'), 'collected_facts'), 50::bigint, 'eine offline gemerkte Geschichte zählt noch nicht');
-update app.collected_facts set confirmed_at = clock_timestamp(), origin = 'online_discovery'
+update app.collected_facts set confirmed_at = '2026-12-18 12:00 Europe/Berlin', origin = 'online_discovery'
  where user_id = current_setting('t.a')::uuid and fact_id = pg_temp.fact('p23-stadt', 51);
 select is(pg_temp.value(current_setting('t.a'), 'collected_facts'), 51::bigint, 'bestätigt zählt sie');
 

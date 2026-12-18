@@ -105,7 +105,7 @@ class ChallengeGenreFilter extends ConsumerWidget {
                     style: FactTypography.bodyText.copyWith(
                       fontSize: 11,
                       // `color: 'var(--stamp)'`, `:1549`.
-                      color: colors.red,
+                      color: colors.redText,
                     ),
                   ),
                 ),

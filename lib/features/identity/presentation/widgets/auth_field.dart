@@ -27,8 +27,11 @@ class AuthLabel extends StatelessWidget {
   /// `marginBottom: 6`.
   static const double bottomSpacing = 6;
 
-  /// Deckkraft von [suffix], `opacity: 0.5`.
-  static const double suffixOpacity = 0.5;
+  /// Deckkraft von [suffix]. Die Quelle setzt `opacity: 0.5`; auf `ink3Text`
+  /// misst das 2,0 : 1 bei 9 Pixeln, unlesbar (P57). Der Zusatz steht deshalb
+  /// voll in der Farbe der Beschriftung, abgesetzt nur noch durch den
+  /// Mittelpunkt.
+  static const double suffixOpacity = 1;
 
   /// Die Beschriftung. Wird großgeschrieben gezeigt, `textTransform:
   /// uppercase` steht am Element und nicht in der Übersetzung.
@@ -48,7 +51,7 @@ class AuthLabel extends StatelessWidget {
   Widget build(BuildContext context) {
     final style = FactTypography.mono.copyWith(
       fontSize: fontSize,
-      color: context.factColors.ink3,
+      color: context.factColors.ink3Text,
       letterSpacing: 0.2,
     );
     if (suffix case final String extra) {
@@ -106,14 +109,17 @@ class AuthField extends StatefulWidget {
   /// `marginBottom: 12` am Wrapper.
   static const double bottomSpacing = 12;
 
-  /// `padding: '13px 14px'` der Eingabebox.
+  /// `padding: '13px 14px'` der Eingabebox, senkrecht 14 statt 13: so misst
+  /// die Box 48 Pixel und nicht 46, die Tippfläche, die Android verlangt
+  /// (J46, P57). Zwei Pixel höher als in der PWA.
   static const EdgeInsets contentPadding = EdgeInsets.symmetric(
     horizontal: 14,
-    vertical: 13,
+    vertical: 14,
   );
 
-  /// Kleinste Tippfläche nach Apples Richtlinie, 44 × 44 Punkte.
-  static const double minTapSize = 44;
+  /// Kleinste Tippfläche nach Androids Richtlinie, 48 × 48 Pixel (J46, P57).
+  /// Apple verlangt 44, das ist damit mit erfüllt.
+  static const double minTapSize = 48;
 
   /// Hüllt die Beschriftung eines Anhangs (etwa „ZEIGEN“) in eine Tippfläche
   /// von mindestens [minTapSize], ohne dass sich die Schrift verschiebt.
@@ -321,7 +327,7 @@ class _AuthFieldState extends State<AuthField> {
         // Die Quelle setzt keine Platzhalterfarbe und verlässt sich auf die
         // Browservorgabe. `ink3` ist der Token für "kaum sichtbarer Text" und
         // damit die nächstliegende Entsprechung.
-        hintStyle: style.copyWith(color: colors.ink3),
+        hintStyle: style.copyWith(color: colors.ink3Text),
       ),
     );
   }

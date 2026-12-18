@@ -57,7 +57,13 @@ class UsernameField extends StatelessWidget {
   /// Rechts bleibt Platz für das Abzeichen, auch wenn keines da ist. Die Quelle
   /// setzt den Wert fest und nicht abhängig vom Zustand, sonst hüpfte der Text
   /// beim Tippen.
-  static const EdgeInsets contentPadding = EdgeInsets.fromLTRB(14, 12, 44, 12);
+  ///
+  /// Den senkrechten Teil trägt das Eingabefeld selbst und nicht die Box,
+  /// sonst nähme nur die Textzeile (20 Pixel) einen Tipp an, nicht die Box
+  /// drumherum (wie E-155 an `AuthField`). Er ist 14 statt 12: so misst das
+  /// Feld 48 Pixel, die Tippfläche, die Android verlangt (J46, P57). Die Box
+  /// wird dadurch 4 Pixel höher als in der PWA.
+  static const EdgeInsets contentPadding = EdgeInsets.fromLTRB(14, 14, 44, 14);
 
   /// `borderRadius: 10`. **Nicht** die 14 der übrigen Felder.
   static const double cornerRadius = 10;
@@ -193,7 +199,7 @@ class UsernameField extends StatelessWidget {
               // Gewicht 700 statt der 800 von `.h`: die Quelle setzt es
               // ausdrücklich am Element. Nunito Bold ist geladen.
               fontWeight: FontWeight.w700,
-              color: colors.ink3,
+              color: colors.ink3Text,
             ),
           ),
           const SizedBox(height: labelBottomSpacing),
@@ -202,7 +208,10 @@ class UsernameField extends StatelessWidget {
               AnimatedContainer(
                 duration: borderDuration,
                 curve: Curves.ease,
-                padding: contentPadding,
+                padding: EdgeInsets.only(
+                  left: contentPadding.left,
+                  right: contentPadding.right,
+                ),
                 decoration: BoxDecoration(
                   color: colors.surface2,
                   borderRadius: const BorderRadius.all(
@@ -231,9 +240,15 @@ class UsernameField extends StatelessWidget {
                   inputFormatters: <TextInputFormatter>[
                     LengthLimitingTextInputFormatter(maxLength),
                   ],
-                  decoration: InputDecoration.collapsed(
+                  decoration: InputDecoration(
+                    isCollapsed: true,
+                    border: InputBorder.none,
+                    contentPadding: EdgeInsets.only(
+                      top: contentPadding.top,
+                      bottom: contentPadding.bottom,
+                    ),
                     hintText: placeholder,
-                    hintStyle: inputStyle.copyWith(color: colors.ink3),
+                    hintStyle: inputStyle.copyWith(color: colors.ink3Text),
                   ),
                 ),
               ),
@@ -246,7 +261,7 @@ class UsernameField extends StatelessWidget {
             hint,
             style: FactTypography.bodyText.copyWith(
               fontSize: hintFontSize,
-              color: colors.ink3,
+              color: colors.ink3Text,
             ),
           ),
         ],

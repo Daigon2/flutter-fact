@@ -28,6 +28,16 @@ class MapCompassButton extends StatelessWidget {
   /// Kurzer Tipp.
   final VoidCallback? onTap;
 
+  /// Unsichtbarer Rand um die 44er Kachel (J46, P57): die Tippfläche misst
+  /// 48, wie Android verlangt. Der Rand liegt oben und unten je 2 Pixel,
+  /// links 4 und rechts keiner: rechts endet die Spalte, ein Rand dort läge
+  /// außerhalb und nähme keinen Tipp an. `MapTopRightColumn` zieht den
+  /// oberen Rand vom Abstand darüber ab, so bleibt die sichtbare Kachel genau
+  /// dort, wo die Quelle sie hat (Oberkante 148, rechte Kante am Seitenrand).
+  /// Der Anker `compass` sitzt auf der sichtbaren Kachel, damit Tutorial und
+  /// Tests sie und nicht den Rand sehen.
+  static const double tapInset = 2;
+
   /// Der Erkenner entsteht nur, wenn es einen Rückruf gibt.
   ///
   /// `RawGestureDetector` leitet seine Semantik-Aktionen aus den vorhandenen
@@ -76,42 +86,50 @@ class MapCompassButton extends StatelessWidget {
       );
     }
 
-    return AnchorTarget(
-      anchorId: DiscoveryAnchors.compass,
-      child: Semantics(
-        button: true,
-        label: tooltip,
-        child: Opacity(
-          // `opacity: compassDead ? 0.55 : 1`, `:3190`.
-          opacity: isDead ? 0.55 : 1,
-          child: RawGestureDetector(
-            behavior: HitTestBehavior.opaque,
-            gestures: _gestures(),
-            child: _Blurred(
-              // 44x44, `borderRadius: 14`, `btnStyle` in `:3027`.
-              radius: 14,
-              sigma: _blurStrong,
-              background: palette.background,
-              border: palette.border,
-              size: const Size.square(MapTopChrome.compassSize),
-              child: Stack(
-                clipBehavior: Clip.none,
-                alignment: Alignment.center,
-                children: <Widget>[
-                  needle,
-                  if (isDead)
-                    Positioned(
-                      // `top: 3, right: 5`, 8x8, `:3195`.
-                      top: 3,
-                      right: 5,
-                      child: MapNotificationDot(
-                        size: 8,
-                        // `boxShadow: '0 0 0 2px ' + pill.bg`, `:3196`.
-                        ringWidth: 2,
-                        ringColor: palette.background,
+    return Semantics(
+      button: true,
+      label: tooltip,
+      child: RawGestureDetector(
+        behavior: HitTestBehavior.opaque,
+        gestures: _gestures(),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(
+            2 * tapInset,
+            tapInset,
+            0,
+            tapInset,
+          ),
+          child: AnchorTarget(
+            anchorId: DiscoveryAnchors.compass,
+            child: Opacity(
+              // `opacity: compassDead ? 0.55 : 1`, `:3190`.
+              opacity: isDead ? 0.55 : 1,
+              child: _Blurred(
+                // 44x44, `borderRadius: 14`, `btnStyle` in `:3027`.
+                radius: 14,
+                sigma: _blurStrong,
+                background: palette.background,
+                border: palette.border,
+                size: const Size.square(MapTopChrome.compassSize),
+                child: Stack(
+                  clipBehavior: Clip.none,
+                  alignment: Alignment.center,
+                  children: <Widget>[
+                    needle,
+                    if (isDead)
+                      Positioned(
+                        // `top: 3, right: 5`, 8x8, `:3195`.
+                        top: 3,
+                        right: 5,
+                        child: MapNotificationDot(
+                          size: 8,
+                          // `boxShadow: '0 0 0 2px ' + pill.bg`, `:3196`.
+                          ringWidth: 2,
+                          ringColor: palette.background,
+                        ),
                       ),
-                    ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),

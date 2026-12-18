@@ -48,6 +48,20 @@ class CityPicker extends StatelessWidget {
   /// `border: 1.5px solid` der Suchbox.
   static const double searchBorderWidth = 1.5;
 
+  /// Unsichtbarer Rand über und unter der Suchbox (J46, P57).
+  ///
+  /// Sichtbar misst die Box 41 Pixel (18 Zeile, zweimal 10 Innenabstand,
+  /// zweimal 1,5 Rand). Das Eingabefeld reicht 3,5 Pixel über ihren Rand
+  /// hinaus und misst so 48, die Tippfläche, die Android verlangt. Vorher nahm
+  /// nur die Textzeile (18 Pixel) einen Tipp an, wie bei `AuthField` vor
+  /// E-155. Die Abstände darüber und darunter wachsen um je 3,5 Pixel.
+  static const double searchTapInset = 3.5;
+
+  /// Tippfläche des „×“ zum Leeren der Suche (J46, P57). Vorher war sie so
+  /// groß wie das Zeichen, 9 × 21 Pixel. Das Zeichen bleibt rechts stehen,
+  /// die Fläche wächst nach links ins Eingabefeld.
+  static const double clearTapSize = 48;
+
   /// `gap: 10` in der Suchbox.
   static const double searchGap = 10;
 
@@ -189,57 +203,90 @@ class CityPicker extends StatelessWidget {
       fontSize: searchFontSize,
       color: colors.ink,
     );
-    return Container(
-      padding: searchPadding,
-      decoration: BoxDecoration(
-        color: colors.surface2,
-        borderRadius: const BorderRadius.all(Radius.circular(searchRadius)),
-        border: Border.fromBorderSide(
-          BorderSide(color: colors.border2, width: searchBorderWidth),
-        ),
-      ),
-      child: Row(
-        children: <Widget>[
-          const Opacity(
-            opacity: magnifierOpacity,
-            child: Text(
-              magnifierGlyph,
-              style: TextStyle(fontSize: magnifierFontSize),
-            ),
-          ),
-          const SizedBox(width: searchGap),
-          Expanded(
-            child: TextField(
-              controller: searchController,
-              style: inputStyle,
-              cursorColor: colors.red,
-              decoration: InputDecoration.collapsed(
-                hintText: searchPlaceholder,
-                hintStyle: inputStyle.copyWith(color: colors.ink3),
+    return Stack(
+      children: <Widget>[
+        Positioned.fill(
+          top: searchTapInset,
+          bottom: searchTapInset,
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: colors.surface2,
+              borderRadius: const BorderRadius.all(
+                Radius.circular(searchRadius),
+              ),
+              border: Border.fromBorderSide(
+                BorderSide(color: colors.border2, width: searchBorderWidth),
               ),
             ),
           ),
-          // Nur bei gefüllter Suche, wie in der Quelle (`{cityQuery && ...}`).
-          ValueListenableBuilder<TextEditingValue>(
-            valueListenable: searchController,
-            builder: (context, value, _) => value.text.isEmpty
-                ? const SizedBox.shrink()
-                : Padding(
-                    padding: const EdgeInsets.only(left: searchGap),
-                    child: SplashPressable(
-                      onPressed: searchController.clear,
-                      child: Text(
-                        clearGlyph,
-                        style: FactTypography.bodyText.copyWith(
-                          fontSize: clearFontSize,
-                          color: colors.ink3,
+        ),
+        Padding(
+          padding: EdgeInsets.symmetric(
+            horizontal: searchPadding.left + searchBorderWidth,
+          ),
+          child: Row(
+            children: <Widget>[
+              const Opacity(
+                opacity: magnifierOpacity,
+                child: Text(
+                  magnifierGlyph,
+                  style: TextStyle(fontSize: magnifierFontSize),
+                ),
+              ),
+              const SizedBox(width: searchGap),
+              Expanded(
+                child: TextField(
+                  controller: searchController,
+                  style: inputStyle,
+                  cursorColor: colors.red,
+                  decoration: InputDecoration(
+                    isCollapsed: true,
+                    border: InputBorder.none,
+                    contentPadding: EdgeInsets.symmetric(
+                      vertical:
+                          searchPadding.top +
+                          searchBorderWidth +
+                          searchTapInset,
+                    ),
+                    hintText: searchPlaceholder,
+                    hintStyle: inputStyle.copyWith(color: colors.ink3Text),
+                  ),
+                ),
+              ),
+              // Nur bei gefüllter Suche, wie in der Quelle (`{cityQuery && ...}`).
+              ValueListenableBuilder<TextEditingValue>(
+                valueListenable: searchController,
+                builder: (context, value, _) => value.text.isEmpty
+                    ? const SizedBox.shrink()
+                    : Padding(
+                        padding: const EdgeInsets.only(left: searchGap),
+                        child: SplashPressable(
+                          onPressed: searchController.clear,
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(
+                              minWidth: clearTapSize,
+                              minHeight: clearTapSize,
+                            ),
+                            child: Align(
+                              alignment: Alignment.centerRight,
+                              widthFactor: 1,
+                              heightFactor: 1,
+                              child: Text(
+                                clearGlyph,
+                                style: FactTypography.bodyText.copyWith(
+                                  fontSize: clearFontSize,
+                                  color: colors.ink3Text,
+                                ),
+                              ),
+                            ),
+                          ),
                         ),
                       ),
-                    ),
-                  ),
+              ),
+            ],
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 
@@ -256,7 +303,7 @@ class CityPicker extends StatelessWidget {
           noMatchLabel,
           style: FactTypography.bodyText.copyWith(
             fontSize: searchFontSize,
-            color: colors.ink3,
+            color: colors.ink3Text,
           ),
         ),
       );
@@ -341,7 +388,7 @@ class CityPicker extends StatelessWidget {
               text: ' $country',
               style: FactTypography.mono.copyWith(
                 fontSize: countryFontSize,
-                color: colors.ink3,
+                color: colors.ink3Text,
               ),
             ),
         ],

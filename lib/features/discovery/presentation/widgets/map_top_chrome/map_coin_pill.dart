@@ -77,10 +77,11 @@ class MapCoinPill extends StatelessWidget {
             const SizedBox(width: 5),
             Text(
               '$coins',
-              // `fontWeight: 900, fontSize: 13, color: '#F5C518'`, `:727`.
+              // `fontWeight: 900, fontSize: 13`, `:727`; Farbe siehe
+              // [MapChromePalette.coinText].
               style: FactTypography.emphasis.copyWith(
                 fontSize: 13,
-                color: const Color(0xFFF5C518),
+                color: palette.coinText,
               ),
               maxLines: 1,
             ),

@@ -170,7 +170,7 @@ class PuzzleAnswerInput extends ConsumerWidget {
             style: FactTypography.emphasis.copyWith(
               fontSize: 72,
               height: 1,
-              color: colors.red,
+              color: colors.redText,
             ),
           ),
         ),

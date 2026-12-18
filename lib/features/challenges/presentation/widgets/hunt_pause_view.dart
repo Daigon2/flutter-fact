@@ -141,7 +141,7 @@ class _HuntPauseViewState extends ConsumerState<HuntPauseView> {
                       fontSize: 12,
                       fontWeight: FontWeight.w700,
                       letterSpacing: 1.5,
-                      color: colors.red,
+                      color: colors.redText,
                     ),
                   ),
                   const SizedBox(height: 4),
@@ -400,7 +400,7 @@ class _HuntPauseViewState extends ConsumerState<HuntPauseView> {
               style: FactTypography.bodyText.copyWith(
                 fontSize: 13,
                 fontWeight: FontWeight.w600,
-                color: colors.red,
+                color: colors.redText,
               ),
             ),
           ),
@@ -496,9 +496,9 @@ class _StopRow extends StatelessWidget {
     final bool isOpenAndCurrent = isCurrent && status == HuntStopStatus.pending;
     final (String icon, Color iconColor) = switch (status) {
       HuntStopStatus.solved => ('✓', colors.coin),
-      HuntStopStatus.missed => ('✗', colors.red),
+      HuntStopStatus.missed => ('✗', colors.redText),
       HuntStopStatus.skipped => ('–', _inkMute(isDark)),
-      HuntStopStatus.pending when isOpenAndCurrent => ('▶', colors.red),
+      HuntStopStatus.pending when isOpenAndCurrent => ('▶', colors.redText),
       HuntStopStatus.pending => ('○', _inkMute(isDark)),
     };
 
@@ -575,7 +575,7 @@ class _StopRow extends StatelessWidget {
                       style: FactTypography.bodyText.copyWith(
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
-                        color: colors.red,
+                        color: colors.redText,
                       ),
                     ),
                 ],
@@ -586,7 +586,7 @@ class _StopRow extends StatelessWidget {
                 strings.plural('hunt.coinsPlus', stop.coinsEarned),
                 style: FactTypography.mono.copyWith(
                   fontWeight: FontWeight.w700,
-                  color: colors.coin,
+                  color: colors.goldText,
                 ),
               ),
           ],

@@ -183,7 +183,8 @@ void main() {
       expect(styleOf('Karte').fontWeight, FontWeight.w900);
       expect(styleOf('Karte').fontSize, 11);
       expect(styleOf('Karte').fontFamily, 'Nunito');
-      expect(styleOf('Karte').color, FactColors.light.red);
+      // P57 (J45): Rot als Schrift ist `redText`, `red` misst 3,8 : 1.
+      expect(styleOf('Karte').color, FactColors.light.redText);
       for (final text in <String>['Reisebuch', 'Spielen', 'Profil']) {
         expect(styleOf(text).fontWeight, FontWeight.w700, reason: text);
         // `rgba(0,0,0,0.70)`, chrome.jsx:78.

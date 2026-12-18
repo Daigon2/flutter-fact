@@ -149,7 +149,7 @@ class _PrimaryButtonState extends State<PrimaryButton> {
             offset: Offset(0, PrimaryButton.pressDepth * t),
             child: DecoratedBox(
               decoration: BoxDecoration(
-                color: colors.red,
+                color: colors.redFill,
                 borderRadius: const BorderRadius.all(
                   Radius.circular(PrimaryButton.cornerRadius),
                 ),

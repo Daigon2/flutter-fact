@@ -107,7 +107,7 @@ class DailyPage extends ConsumerWidget {
                         fontWeight: FontWeight.w600,
                         fontSize: 11,
                         letterSpacing: 1.2,
-                        color: colors.goldDark,
+                        color: colors.goldText,
                       ),
                     ),
                   ),
@@ -230,7 +230,7 @@ class _CardViewState extends ConsumerState<_CardView> {
             padding: const EdgeInsets.only(bottom: 12),
             child: Text(
               strings.text('daily.gone'),
-              style: FactTypography.bodyText.copyWith(color: colors.ink3),
+              style: FactTypography.bodyText.copyWith(color: colors.ink3Text),
             ),
           ),
         if (!card.isReadCard) ...<Widget>[
@@ -238,7 +238,7 @@ class _CardViewState extends ConsumerState<_CardView> {
             strings.text('daily.fmt.${question.format.code}'),
             style: FactTypography.emphasis.copyWith(
               fontSize: 13,
-              color: colors.ink3,
+              color: colors.ink3Text,
             ),
           ),
           const SizedBox(height: 6),
@@ -309,7 +309,7 @@ class _CardViewState extends ConsumerState<_CardView> {
                 '${strings.text('daily.source')}: ${reveal.source}',
                 style: FactTypography.bodyText.copyWith(
                   fontSize: 12,
-                  color: colors.ink3,
+                  color: colors.ink3Text,
                 ),
               ),
             ],
@@ -474,7 +474,7 @@ class _CardViewState extends ConsumerState<_CardView> {
             textAlign: TextAlign.center,
             style: FactTypography.bodyText.copyWith(
               fontSize: 13,
-              color: colors.ink3,
+              color: colors.ink3Text,
             ),
           ),
           const SizedBox(height: 10),
@@ -497,14 +497,14 @@ class _CardViewState extends ConsumerState<_CardView> {
   ) {
     final FactColors colors = context.factColors;
     final (String key, Color color) = switch (record) {
-      DailyRecord(correct: null) => ('daily.stamp.read', colors.ink3),
+      DailyRecord(correct: null) => ('daily.stamp.read', colors.ink3Text),
       DailyRecord(correct: true) => ('daily.stamp.right', DailyPage.green),
-      DailyRecord(near: true) => ('daily.stamp.near', colors.goldDark),
+      DailyRecord(near: true) => ('daily.stamp.near', colors.goldText),
       _ when question.format == DailyFormat.odd => (
         'daily.stamp.caught',
-        colors.red,
+        colors.redText,
       ),
-      _ => ('daily.stamp.wrong', colors.red),
+      _ => ('daily.stamp.wrong', colors.redText),
     };
     return Padding(
       padding: const EdgeInsets.only(top: 16),
@@ -603,7 +603,7 @@ class _StatsView extends ConsumerWidget {
     TextStyle label() => FactTypography.heading.copyWith(
       fontSize: 11,
       letterSpacing: 1.5,
-      color: colors.ink3,
+      color: colors.ink3Text,
     );
     return Padding(
       padding: const EdgeInsets.only(top: 24),
@@ -640,7 +640,7 @@ class _StatsView extends ConsumerWidget {
                         i < letters.length ? letters[i] : '',
                         style: FactTypography.bodyText.copyWith(
                           fontSize: 11,
-                          color: colors.ink3,
+                          color: colors.ink3Text,
                         ),
                       ),
                     ],
@@ -674,7 +674,7 @@ class _StatsView extends ConsumerWidget {
                         textAlign: TextAlign.center,
                         style: FactTypography.bodyText.copyWith(
                           fontSize: 12,
-                          color: colors.ink3,
+                          color: colors.ink3Text,
                         ),
                       ),
                     ],

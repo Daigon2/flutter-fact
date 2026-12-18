@@ -98,7 +98,7 @@ class DailyTodayRow extends ConsumerWidget {
                           fontWeight: FontWeight.w600,
                           fontSize: 11,
                           letterSpacing: 0.9,
-                          color: colors.goldDark,
+                          color: colors.goldText,
                         ),
                       ),
                       const SizedBox(height: 2),
@@ -119,7 +119,7 @@ class DailyTodayRow extends ConsumerWidget {
                   '›',
                   style: FactTypography.displayTitle.copyWith(
                     fontSize: 20,
-                    color: colors.ink3,
+                    color: colors.ink3Text,
                   ),
                 ),
               ],

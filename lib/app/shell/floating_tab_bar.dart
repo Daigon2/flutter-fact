@@ -284,7 +284,7 @@ class _TabButton extends StatelessWidget {
     // `color: isActive ? 'var(--stamp)' : inact`, chrome.jsx:148 und :172.
     // `--stamp` und `--red` tragen in beiden Themes denselben Wert.
     final foreground = isActive
-        ? colors.red
+        ? colors.redText
         : (isDark ? _inactiveDark : _inactiveLight);
 
     // Der Anker sitzt ganz außen, damit sein Rechteck dem `<button>` der Quelle
