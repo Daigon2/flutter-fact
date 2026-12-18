@@ -390,14 +390,16 @@ class _LoginPageState extends ConsumerState<LoginPage> {
   Widget _passwordVisibilityToggle(AppStrings strings) {
     return SplashPressable(
       onPressed: _togglePasswordVisibility,
-      child: Text(
-        strings
-            .text(_passwordVisible ? 'login.pwHide' : 'login.pwShow')
-            .toUpperCase(),
-        style: FactTypography.mono.copyWith(
-          fontSize: 10,
-          color: context.factColors.ink3,
-          letterSpacing: 0.15,
+      child: AuthField.trailingTapArea(
+        Text(
+          strings
+              .text(_passwordVisible ? 'login.pwHide' : 'login.pwShow')
+              .toUpperCase(),
+          style: FactTypography.mono.copyWith(
+            fontSize: 10,
+            color: context.factColors.ink3,
+            letterSpacing: 0.15,
+          ),
         ),
       ),
     );
@@ -420,12 +422,17 @@ class _LoginPageState extends ConsumerState<LoginPage> {
   ///
   /// `textUnderlineOffset: 3` hat in Flutter keine Entsprechung und fehlt
   /// deshalb. Die Unterstreichungsfarbe `rgba(232,56,13,0.4)` gibt es.
+  ///
+  /// Der Link „Konto erstellen“ war nur so hoch wie seine Zeile, 18 Pixel
+  /// (P20, E-155). Er trägt jetzt oben und unten [_linkTapInset] als
+  /// durchsichtige Tippfläche; der untere Rand wird um genau so viel kleiner,
+  /// damit die Schrift dort steht, wo sie stand.
   Widget _footer(AppStrings strings, FactColors colors) {
     return Padding(
       padding: const EdgeInsets.only(
         left: LoginPage.footerHorizontalPadding,
         right: LoginPage.footerHorizontalPadding,
-        bottom: LoginPage.footerBottomInset,
+        bottom: LoginPage.footerBottomInset - _linkTapInset,
       ),
       child: Wrap(
         alignment: WrapAlignment.center,
@@ -441,13 +448,16 @@ class _LoginPageState extends ConsumerState<LoginPage> {
           ),
           SplashPressable(
             onPressed: _openSignup,
-            child: Text(
-              strings.text('auth.createAccount'),
-              style: FactTypography.heading.copyWith(
-                fontSize: 13,
-                color: colors.red,
-                decoration: TextDecoration.underline,
-                decorationColor: const Color.fromRGBO(232, 56, 13, 0.4),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: _linkTapInset),
+              child: Text(
+                strings.text('auth.createAccount'),
+                style: FactTypography.heading.copyWith(
+                  fontSize: 13,
+                  color: colors.red,
+                  decoration: TextDecoration.underline,
+                  decorationColor: const Color.fromRGBO(232, 56, 13, 0.4),
+                ),
               ),
             ),
           ),
@@ -467,4 +477,8 @@ class _LoginPageState extends ConsumerState<LoginPage> {
   /// Den Aufruf selbst führt `LoginRoute` in `lib/app/routing/` aus (P18),
   /// über [LoginPage.onOpenSignup].
   void _openSignup() => widget.onOpenSignup();
+
+  /// Unsichtbarer Rand über und unter dem Link der Fußzeile: 18 Pixel Zeile
+  /// plus zweimal 13 ergeben die 44 Pixel aus [AuthField.minTapSize].
+  static const double _linkTapInset = 13;
 }

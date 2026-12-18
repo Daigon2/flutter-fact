@@ -10,6 +10,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../../support/accessibility.dart';
 import '../fake_daily_repository.dart';
 
 void main() {
@@ -124,6 +125,18 @@ void main() {
     server.feedResult = DailyFeed(serverDay: FakeDailyRepository.day);
     await pump(tester, Scaffold(body: DailyTodayRow(onOpen: () {})));
     expect(find.byKey(DailyTodayRow.rowKey), findsNothing);
+  });
+
+  testWidgets('Barrierefreiheit: Frage und aufgelöste Karte (P20)', (
+    WidgetTester tester,
+  ) async {
+    await pump(tester, page());
+    await expectMeetsGuidelines(tester, skip: guidelinesAwaitingDecision);
+
+    await tester.tap(find.byKey(DailyPage.choiceKey('c2')));
+    await tester.pump();
+    await tester.pump();
+    await expectMeetsGuidelines(tester, skip: guidelinesAwaitingDecision);
   });
 
   test('Zahlen wie toLocaleString', () {

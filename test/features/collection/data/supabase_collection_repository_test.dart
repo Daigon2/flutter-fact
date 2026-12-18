@@ -12,6 +12,8 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../support/capped_list_server.dart';
 
+import '../../../support/in_memory_pkce_storage.dart';
+
 /// Der Adapter auf `public.collect_fact`, ohne ein Byte im Netz.
 void main() {
   late List<http.Request> requests;
@@ -25,7 +27,7 @@ void main() {
       'sb_publishable_test',
       authOptions: AuthClientOptions(
         autoRefreshToken: false,
-        pkceAsyncStorage: _InMemoryPkceStorage(),
+        pkceAsyncStorage: InMemoryPkceStorage(),
       ),
       httpClient: MockClient((request) async {
         requests.add(request);
@@ -363,21 +365,4 @@ void main() {
       expect(sql, contains("message='$message'"), reason: message);
     }
   });
-}
-
-class _InMemoryPkceStorage implements GotrueAsyncStorage {
-  final Map<String, String> _values = <String, String>{};
-
-  @override
-  Future<String?> getItem({required String key}) async => _values[key];
-
-  @override
-  Future<void> setItem({required String key, required String value}) async {
-    _values[key] = value;
-  }
-
-  @override
-  Future<void> removeItem({required String key}) async {
-    _values.remove(key);
-  }
 }

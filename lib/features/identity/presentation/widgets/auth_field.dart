@@ -112,6 +112,32 @@ class AuthField extends StatefulWidget {
     vertical: 13,
   );
 
+  /// Kleinste Tippfläche nach Apples Richtlinie, 44 × 44 Punkte.
+  static const double minTapSize = 44;
+
+  /// Hüllt die Beschriftung eines Anhangs (etwa „ZEIGEN“) in eine Tippfläche
+  /// von mindestens [minTapSize], ohne dass sich die Schrift verschiebt.
+  ///
+  /// Gehört **in** den antippbaren Knopf, nicht um ihn herum: nur was der
+  /// Knopf selbst misst, nimmt einen Tipp an. Der rechte Innenabstand der Box
+  /// wandert dafür in die Fläche, die Box lässt ihn bei einem Anhang weg.
+  /// Vorher war „ZEIGEN“ 37 × 13 Pixel groß (P20, E-155).
+  static Widget trailingTapArea(Widget label) => ConstrainedBox(
+    constraints: const BoxConstraints(
+      minWidth: minTapSize,
+      minHeight: minTapSize,
+    ),
+    child: Padding(
+      padding: EdgeInsets.only(right: contentPadding.right),
+      child: Align(
+        alignment: Alignment.centerRight,
+        widthFactor: 1,
+        heightFactor: 1,
+        child: label,
+      ),
+    ),
+  );
+
   /// `borderRadius: 14`.
   static const double cornerRadius = 14;
 
@@ -213,7 +239,16 @@ class _AuthFieldState extends State<AuthField> {
             // CSS setzt als Zeitfunktion einer `transition` standardmäßig
             // `ease`, und `Curves.ease` ist genau `cubic-bezier(0.25,0.1,0.25,1)`.
             curve: Curves.ease,
-            padding: AuthField.contentPadding,
+            // Nur waagerecht: den senkrechten Abstand trägt das Eingabefeld
+            // selbst, damit die ganze Box einen Tipp annimmt und nicht nur
+            // die 20 Pixel der Textzeile (P20, E-155). Den rechten trägt bei
+            // einem Anhang dessen Tippfläche, siehe [trailingTapArea].
+            padding: EdgeInsets.only(
+              left: AuthField.contentPadding.left,
+              right: widget.trailing == null
+                  ? AuthField.contentPadding.right
+                  : 0,
+            ),
             decoration: BoxDecoration(
               color: colors.surface2,
               borderRadius: const BorderRadius.all(
@@ -272,10 +307,16 @@ class _AuthFieldState extends State<AuthField> {
       autofillHints: widget.autofillHints,
       style: style,
       cursorColor: colors.red,
-      // `InputDecoration.collapsed` nimmt Material seinen Rahmen, seine Füllung
-      // und die 48 Pixel Mindesthöhe. Rahmen und Füllung zeichnet die Box
-      // darüber, genau wie in der Quelle.
-      decoration: InputDecoration.collapsed(
+      // `isCollapsed` nimmt Material seinen Rahmen, seine Füllung und die 48
+      // Pixel Mindesthöhe. Rahmen und Füllung zeichnet die Box darüber, genau
+      // wie in der Quelle. Der senkrechte Innenabstand der Box steht hier,
+      // damit das Feld die volle Höhe der Box hat und dort antippbar ist.
+      decoration: InputDecoration(
+        isCollapsed: true,
+        border: InputBorder.none,
+        contentPadding: EdgeInsets.symmetric(
+          vertical: AuthField.contentPadding.top,
+        ),
         hintText: widget.placeholder,
         // Die Quelle setzt keine Platzhalterfarbe und verlässt sich auf die
         // Browservorgabe. `ink3` ist der Token für "kaum sichtbarer Text" und

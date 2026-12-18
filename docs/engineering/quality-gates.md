@@ -209,6 +209,26 @@ running:
   `tool/check_generated_code.dart`; the three tools above cover that ground
   file by file instead.
 
+### Checks that run inside `flutter test` (P20)
+
+These need no separate command; they fail the ordinary test run, locally and
+in CI.
+
+- **i18n scan**, `test/core/localization/i18n_scan_test.dart`: every
+  key-shaped literal under `lib/` resolves in DE and EN (plural keys via
+  `.one`/`.other`), every key template such as `'medal.name.${key}'` matches
+  the same keys in both languages, and no user-facing literal sits in
+  `presentation/` or `lib/app/` instead of `AppStrings`. Exceptions live in
+  the test with a reason each; an exception that no longer matches fails the
+  test, so the list can only shrink.
+- **Accessibility guidelines** on map, fact detail, travel book, profile,
+  daily and login: `expectMeetsGuidelines` in `test/support/accessibility.dart`
+  runs `androidTapTargetGuideline`, `iOSTapTargetGuideline`,
+  `labeledTapTargetGuideline` and `textContrastGuideline`. Guidelines waiting
+  for an owner decision are listed once, in `guidelinesAwaitingDecision`, with
+  the question number. Today: `textContrast` (J45) and `androidTapTarget`
+  (J46). Do not report those two as passing.
+
 ## Pull request architecture section
 
 Each PR should state:

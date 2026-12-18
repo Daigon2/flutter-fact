@@ -33,6 +33,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../support/accessibility.dart';
 import '../../../../support/app_fonts.dart';
 import '../../fake_saved_facts_repository.dart';
 
@@ -355,6 +356,11 @@ void main() {
   });
 
   group('Der Lesekern steht', () {
+    testWidgets('Barrierefreiheit (P20)', (tester) async {
+      await pumpFact(tester, fact: factFixture());
+      await expectMeetsGuidelines(tester, skip: guidelinesAwaitingDecision);
+    });
+
     testWidgets('Titel, Kategorie, Ort und Fakttext erscheinen', (
       tester,
     ) async {

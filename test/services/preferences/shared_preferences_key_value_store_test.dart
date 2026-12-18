@@ -4,17 +4,7 @@ import 'package:fact_app/services/preferences/shared_preferences_key_value_store
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// Senke, die mitschreibt, damit ein Test die Meldung lesen kann.
-///
-/// Bewusst hier und nicht als gemeinsames Testdoppel: die Datei prüft genau
-/// zwei Dinge über Meldungen, und ein geteiltes Doppel wäre ein zweiter Ort,
-/// an dem sich das Verhalten ändern kann.
-class _RecordingSink implements DiagnosticSink {
-  final List<DiagnosticEvent> events = <DiagnosticEvent>[];
-
-  @override
-  void report(DiagnosticEvent event) => events.add(event);
-}
+import '../../support/recording_diagnostic_sink.dart';
 
 /// Der Vendor-Adapter über `shared_preferences`.
 ///
@@ -110,7 +100,7 @@ void main() {
       // einem Typwechsel. Ohne das `try` in `_read` würde ein Formatwechsel auf
       // dem Gerät nicht zu einer verworfenen Präferenz, sondern zu einem Absturz
       // beim Start, denn gelesen wird in `bootstrap()` vor dem ersten Bild.
-      final _RecordingSink sink = _RecordingSink();
+      final RecordingDiagnosticSink sink = RecordingDiagnosticSink();
       final SharedPreferencesKeyValueStore store = await storeWith(
         <String, Object>{'flag': 'true'},
         sink: sink,

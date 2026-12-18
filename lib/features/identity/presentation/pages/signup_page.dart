@@ -470,14 +470,16 @@ class _SignupPageState extends ConsumerState<SignupPage> {
   Widget _passwordVisibilityToggle(AppStrings strings, FactColors colors) {
     return SplashPressable(
       onPressed: _togglePasswordVisibility,
-      child: Text(
-        strings
-            .text(_passwordVisible ? 'login.pwHide' : 'login.pwShow')
-            .toUpperCase(),
-        style: FactTypography.mono.copyWith(
-          fontSize: 10,
-          color: colors.ink3,
-          letterSpacing: 0.15,
+      child: AuthField.trailingTapArea(
+        Text(
+          strings
+              .text(_passwordVisible ? 'login.pwHide' : 'login.pwShow')
+              .toUpperCase(),
+          style: FactTypography.mono.copyWith(
+            fontSize: 10,
+            color: colors.ink3,
+            letterSpacing: 0.15,
+          ),
         ),
       ),
     );

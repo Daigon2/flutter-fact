@@ -39,6 +39,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../../../support/accessibility.dart';
 import '../../../../support/app_fonts.dart';
 import '../../../identity/fake_auth_repository.dart';
 import '../../../progression/fake_leaderboard_repository.dart';
@@ -126,6 +127,20 @@ void main() {
     await tester.tap(find.text(text).first);
     await tester.pumpAndSettle();
   }
+
+  group('Barrierefreiheit (P20)', () {
+    testWidgets('als Gast', (WidgetTester tester) async {
+      await pumpApp(tester);
+      await openProfile(tester);
+      await expectMeetsGuidelines(tester, skip: guidelinesAwaitingDecision);
+    });
+
+    testWidgets('angemeldet', (WidgetTester tester) async {
+      await pumpApp(tester, session: signedIn);
+      await openProfile(tester);
+      await expectMeetsGuidelines(tester, skip: guidelinesAwaitingDecision);
+    });
+  });
 
   group('Bereiche', () {
     testWidgets('Rechtliches ist zu und klappt auf und wieder zu', (

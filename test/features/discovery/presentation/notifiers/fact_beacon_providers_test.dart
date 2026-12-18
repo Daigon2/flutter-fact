@@ -27,11 +27,13 @@ import 'package:fact_app/services/audio/tone_providers.dart';
 import 'package:fact_app/services/audio/tone_service.dart';
 import 'package:fact_app/services/location/device_position.dart';
 import 'package:fact_app/services/location/location_providers.dart';
-import 'package:fact_app/services/location/location_service.dart';
 import 'package:fact_app/services/speech/speech_providers.dart';
 import 'package:fact_app/services/speech/speech_service.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import '../../../../support/fake_location.dart';
+import '../../../../support/test_clock.dart';
 
 /// Der Auslöser des Audio-Beacons.
 ///
@@ -59,16 +61,16 @@ void main() {
     coordinates: const FactCoordinates(latitude: 48.1372, longitude: 11.5756),
   );
 
-  late _FakeLocationService location;
+  late StreamingFakeLocationService location;
   late _RecordingToneService tone;
   late _RecordingSpeechService speech;
-  late _TestClock clock;
+  late TestClock clock;
 
   setUp(() {
-    location = _FakeLocationService();
+    location = StreamingFakeLocationService();
     tone = _RecordingToneService();
     speech = _RecordingSpeechService();
-    clock = _TestClock();
+    clock = TestClock();
   });
 
   tearDown(() async {
@@ -406,15 +408,6 @@ void main() {
   });
 }
 
-/// Eine von Hand vorspulbare Uhr, wie `TestClock` in `map_page_test.dart`.
-class _TestClock {
-  Duration _now = Duration.zero;
-
-  Duration call() => _now;
-
-  void advance(Duration by) => _now += by;
-}
-
 /// Ein Kartenmodus, der feststeht.
 class _FixedMapModeNotifier extends MapModeNotifier {
   _FixedMapModeNotifier(this._mode);
@@ -423,19 +416,6 @@ class _FixedMapModeNotifier extends MapModeNotifier {
 
   @override
   MapMode build() => _mode;
-}
-
-/// Ein Ortungsdienst, dessen Ortungen der Test setzt.
-class _FakeLocationService implements LocationService {
-  final StreamController<DevicePosition> _controller =
-      StreamController<DevicePosition>.broadcast();
-
-  @override
-  Stream<DevicePosition> positionUpdates() => _controller.stream;
-
-  void emit(DevicePosition position) => _controller.add(position);
-
-  Future<void> close() => _controller.close();
 }
 
 /// Eine Tonwiedergabe, die mitschreibt.

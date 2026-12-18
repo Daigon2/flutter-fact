@@ -22,6 +22,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../../support/fake_notifiers.dart';
+
 /// Der `balloon`-Anker: die reine Auswahlregel, dazu das Widget, das sie mit
 /// echten Kamerameldungen füttert.
 ///
@@ -809,17 +811,6 @@ void main() {
       expect(host.peakInFlight, 1);
     });
   });
-}
-
-/// Eine Nachbarschaft, die ein Test von aussen ändern kann, wie in
-/// `fact_balloon_overlay_test.dart`. Ein Notifier und kein `StateProvider`,
-/// den gibt es in Riverpod 3 nicht mehr.
-class ProbeProximity extends Notifier<FactProximity> {
-  @override
-  FactProximity build() => FactProximity.empty;
-
-  /// Setzt die Nachbarschaft.
-  void put(FactProximity value) => state = value;
 }
 
 /// Der Provider dazu.

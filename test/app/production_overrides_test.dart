@@ -6,13 +6,14 @@ import 'package:fact_app/features/facts/application/collected_facts_providers.da
 import 'package:fact_app/features/facts/data/key_value_collected_facts_store.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_id.dart';
 import 'package:fact_app/features/identity/data/key_value_first_launch_store.dart';
-import 'package:fact_app/features/identity/domain/entities/auth_session.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/auth_providers.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/first_launch_providers.dart';
 import 'package:fact_app/services/diagnostics/console_diagnostic_sink.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import '../support/fake_notifiers.dart';
 
 /// P19: die Overrides des Betriebs tragen einen `ProviderContainer` ohne
 /// Widget-Baum und ohne Flutter-Bindung.
@@ -36,7 +37,7 @@ void main() {
     final container = ProviderContainer(
       overrides: [
         ...productionOverrides(preferences: preferences),
-        authSessionProvider.overrideWith(_SignedOutSession.new),
+        authSessionProvider.overrideWith(SignedOutSession.new),
       ],
     );
     addTearDown(container.dispose);
@@ -68,9 +69,4 @@ void main() {
       isNot(same(second.read(activeHuntStoreProvider))),
     );
   });
-}
-
-class _SignedOutSession extends AuthSessionNotifier {
-  @override
-  AuthSession build() => const AuthSession.signedOut();
 }

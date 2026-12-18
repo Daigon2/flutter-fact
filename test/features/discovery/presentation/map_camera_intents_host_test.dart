@@ -10,6 +10,9 @@ import 'package:fact_app/map/presentation/map_camera_driver.dart';
 import 'package:fact_app/map/presentation/map_camera_host.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../../support/recording_diagnostic_sink.dart';
+import '../../../support/test_clock.dart';
+
 /// Die vier Absichten des Kartenbildschirms **durch das echte Gate und den
 /// echten Host**.
 ///
@@ -81,35 +84,15 @@ class FakeCameraDriver implements MapCameraDriver {
   }
 }
 
-/// Eine Senke, die mitschreibt.
-class RecordingSink implements DiagnosticSink {
-  final List<DiagnosticEvent> events = <DiagnosticEvent>[];
-
-  @override
-  void report(DiagnosticEvent event) => events.add(event);
-
-  List<String> get names =>
-      events.map((DiagnosticEvent event) => event.name).toList();
-}
-
-/// Eine Uhr, die nur vorwärts geht, wenn ein Test es sagt.
-class TestClock {
-  Duration now = Duration.zero;
-
-  Duration call() => now;
-
-  void advance(Duration by) => now += by;
-}
-
 void main() {
   late FakeCameraDriver driver;
-  late RecordingSink sink;
+  late RecordingDiagnosticSink sink;
   late TestClock clock;
   late MapCameraHost host;
 
   setUp(() {
     driver = FakeCameraDriver();
-    sink = RecordingSink();
+    sink = RecordingDiagnosticSink();
     clock = TestClock();
     host = MapCameraHost(diagnostics: sink, now: clock.call);
   });

@@ -1,4 +1,3 @@
-import 'package:fact_app/core/diagnostics/diagnostic_sink.dart';
 import 'package:fact_app/core/diagnostics/diagnostics_providers.dart';
 import 'package:fact_app/features/identity/domain/entities/auth_session.dart';
 import 'package:fact_app/features/identity/domain/repositories/auth_repository.dart';
@@ -6,6 +5,7 @@ import 'package:fact_app/features/identity/presentation/notifiers/auth_providers
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../../../support/recording_diagnostic_sink.dart';
 import '../../fake_auth_repository.dart';
 
 /// Der Sitzungszustand als Riverpod-Komposition.
@@ -148,13 +148,4 @@ void main() {
       expect(repository.hasSessionListeners, isFalse);
     });
   });
-}
-
-/// Sammelt gemeldete Ereignisse, statt sie zu verwerfen.
-class RecordingDiagnosticSink implements DiagnosticSink {
-  /// Alles, was gemeldet wurde.
-  final List<DiagnosticEvent> events = <DiagnosticEvent>[];
-
-  @override
-  void report(DiagnosticEvent event) => events.add(event);
 }

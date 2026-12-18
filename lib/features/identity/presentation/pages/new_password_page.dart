@@ -182,14 +182,16 @@ class _NewPasswordPageState extends ConsumerState<NewPasswordPage> {
             autofillHints: const <String>[AutofillHints.newPassword],
             trailing: SplashPressable(
               onPressed: () => setState(() => _visible = !_visible),
-              child: Text(
-                strings
-                    .text(_visible ? 'login.pwHide' : 'login.pwShow')
-                    .toUpperCase(),
-                style: FactTypography.mono.copyWith(
-                  fontSize: 11,
-                  color: colors.ink2,
-                  letterSpacing: 0.15,
+              child: AuthField.trailingTapArea(
+                Text(
+                  strings
+                      .text(_visible ? 'login.pwHide' : 'login.pwShow')
+                      .toUpperCase(),
+                  style: FactTypography.mono.copyWith(
+                    fontSize: 11,
+                    color: colors.ink2,
+                    letterSpacing: 0.15,
+                  ),
                 ),
               ),
             ),

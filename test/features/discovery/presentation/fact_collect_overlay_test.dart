@@ -49,10 +49,11 @@ import 'package:fact_app/map/domain/map_screen_point.dart';
 import 'package:fact_app/map/domain/map_viewport.dart';
 import 'package:fact_app/services/location/device_position.dart';
 import 'package:fact_app/services/location/location_providers.dart';
-import 'package:fact_app/services/location/location_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import '../../../support/fake_location.dart';
 
 /// Das Sammel-Erlebnis: der Ablauf von einem Tipp bis zum Fakt-Blatt.
 ///
@@ -71,7 +72,7 @@ void main() {
   );
 
   late _FakeCollectMapHost host;
-  late _FakeLocationService location;
+  late StreamingFakeLocationService location;
   late List<String> collected;
   late List<String> opened;
 
@@ -81,7 +82,7 @@ void main() {
 
   setUp(() {
     host = _FakeCollectMapHost();
-    location = _FakeLocationService();
+    location = StreamingFakeLocationService();
     collected = <String>[];
     opened = <String>[];
     mapVisible = ValueNotifier<bool>(true);
@@ -3079,19 +3080,6 @@ class _FakeCollectMapHost implements MapHost {
       _pointTaps.close(),
     ]);
   }
-}
-
-/// Ein Ortungsdienst, dessen Ortungen der Test selbst setzt.
-class _FakeLocationService implements LocationService {
-  final StreamController<DevicePosition> _controller =
-      StreamController<DevicePosition>.broadcast();
-
-  @override
-  Stream<DevicePosition> positionUpdates() => _controller.stream;
-
-  void emit(DevicePosition position) => _controller.add(position);
-
-  Future<void> close() => _controller.close();
 }
 
 /// Eine Sprachwahl, die feststeht.

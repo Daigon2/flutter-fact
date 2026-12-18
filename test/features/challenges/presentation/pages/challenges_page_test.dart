@@ -45,6 +45,8 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../../../support/app_fonts.dart';
 
+import '../../../../support/fake_notifiers.dart';
+
 /// Der Schnitzeljagd-Assistent, `02_Frontend/app/screen-challenge.jsx:1584`.
 ///
 /// ## Der Rahmen bildet die Kette der App nach
@@ -71,7 +73,7 @@ void main() {
     // `null` heißt: der echte `HuntRunNotifier` startet ohne laufende Jagd,
     // wie er es auch außerhalb von Tests tut. Ein Wert seedet nur den
     // Startzustand, der Schreibweg (`start`, `end`, …) bleibt der echte, siehe
-    // `_SeededHuntRunNotifier` und `hunt_pill_test.dart`, das dasselbe Muster
+    // `SeededHuntRunNotifier` und `hunt_pill_test.dart`, das dasselbe Muster
     // vormacht.
     HuntRun? seededRun,
     _OverviewCounter? overview,
@@ -113,7 +115,7 @@ void main() {
           positionCityProvider.overrideWithValue(city),
           if (position != null)
             locationServiceProvider.overrideWithValue(_FixedLocation(position)),
-          huntRunProvider.overrideWith(() => _SeededHuntRunNotifier(seededRun)),
+          huntRunProvider.overrideWith(() => SeededHuntRunNotifier(seededRun)),
           if (account != null)
             progressionAccountProvider.overrideWithValue(account),
         ],
@@ -1529,17 +1531,6 @@ HuntPlan _testPlan({required int stopCount, FactCity? city}) {
     difficulty: PuzzleDifficulty.leicht,
     duration: HuntDuration.thirty,
   );
-}
-
-/// Liefert [initial] als Startwert statt `null`, siehe [pump]. Wörtlich
-/// dasselbe Muster wie in `hunt_pill_test.dart`.
-class _SeededHuntRunNotifier extends HuntRunNotifier {
-  _SeededHuntRunNotifier(this.initial);
-
-  final HuntRun? initial;
-
-  @override
-  HuntRun? build() => initial;
 }
 
 /// Der Zähler der Shell im Kleinen: [bump] ist ein erneuter Tipp, [rebuild]
