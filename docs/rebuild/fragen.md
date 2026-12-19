@@ -896,6 +896,32 @@ besteht damit von selbst. Rückholbar in einer Zeile je Stelle.
 
 **Entschieden (19.12.2026, nach Janeks Regel wie empfohlen):** Möglichkeit 1, so gebaut in P67.
 
+### J65 Weiße Schrift auf Verläufen: Stadtkugel und Kopf des Rätsels
+**Lage, gemessen mit P68:** Die Kontrastprüfung misst jetzt jede Farbe eines
+Verlaufs, die unter der Schrift liegt. Zwei Stellen fallen dabei durch, weil
+die Schrift in einen zu hellen Teil des Verlaufs reicht:
+- Die Zahl auf der Stadtkugel der Karte (18 bis 22 Pixel, fett, Weiß) steht
+  zum Teil auf dem Lichtpunkt `#F39C0E`: 2,36 : 1, verlangt sind 3 : 1
+  (E-197).
+- Die Stationszeile im Kopf des Rätsels („RÄTSEL ZU DIESEM ORT“, 11 Pixel,
+  Weiß) reicht bis hinter das Markenrot des Verlaufs: 4,06 : 1 statt 4,5
+  (E-199).
+**Möglichkeiten:**
+1. Den Verlauf so weit ändern, dass die Schrift besteht, und Weiß behalten.
+   Kugel: Lichtpunkt 15 Prozent dunkler (`#CF850C` statt `#F39C0E`), die
+   Zahl misst 3,11. Rätselkopf: `redFill` statt `red` und der Stop bei 70
+   statt 60 Prozent, 4,74; das helle Ende rechts unten bleibt.
+2. Die Verläufe wie in der Quelle lassen und die Schrift dunkel setzen. Auf
+   dem Orange der Kugel wäre dunkle Schrift kräftiger lesbar, sieht aber
+   anders aus als jede andere Marke im Spiel.
+3. Den Lichtpunkt der Kugel weiter an den Rand schieben. Reicht für „1“,
+   nicht für dreistellige Zahlen (gerechnet 2,8 bei „120“).
+**Empfehlung:** 1, gebaut. Die Kugel wirkt etwas wärmer und weniger
+golden, der Rätselkopf ist kaum anders. Rückholbar: je eine Konstante in
+`lib/core/theme/map_colors.dart` und `puzzle_sheet.dart`.
+
+**Entschieden (19.12.2026, nach Janeks Regel wie empfohlen):** so gebaut in P68.
+
 ### J45 Zu blasse Schrift: welche Farben bekommen Texte?
 **Lage, gemessen mit P20:** Flutter prüft in Tests den Kontrast nach WCAG
 (4,5 : 1 für normale Schrift, 3 : 1 ab 18 Punkt). Auf Karte, Akte,

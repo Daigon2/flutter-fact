@@ -311,7 +311,13 @@ class PuzzleSheet extends ConsumerWidget {
                 end: ends.end,
                 colors: <Color>[
                   colors.redDark,
-                  colors.red,
+                  // `redFill` statt `red` und bei 70 statt 60 Prozent (P68,
+                  // E-199, J65): die Stationszeile reicht bis etwa 65
+                  // Prozent des Verlaufs, und Weiß maß dort auf `#EA3D11`
+                  // 4,06 : 1. Mit `redFill` allein (dem Rot für Flächen mit
+                  // weißer Schrift, J45) lag schon das Stück hinter dem Stop
+                  // darunter (`#E03B11`, 4,37). Das helle Ende bleibt.
+                  colors.redFill,
                   // Der dritte Stop liegt in CSS bei **110 Prozent**, also
                   // außerhalb der Fläche; sichtbar ist nur, was bis 100
                   // Prozent kommt. Flutters `stops` sind auf 0..1 festgelegt,
@@ -321,7 +327,7 @@ class PuzzleSheet extends ConsumerWidget {
                   // Rechnung wäre sichtbar zu hell.
                   Color.lerp(colors.red, colors.redLight, 0.8)!,
                 ],
-                stops: const <double>[0, 0.6, 1],
+                stops: const <double>[0, 0.7, 1],
               ),
             ),
           ),

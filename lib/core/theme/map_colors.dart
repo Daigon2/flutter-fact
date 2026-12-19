@@ -81,8 +81,13 @@ final class FactMapColors {
   /// Die Kugel einer Stadt: `radial-gradient(circle at 35% 30%, #F39C0E 0%,
   /// #E8380D 55%, #6B1A0A 100%)` (`screen-map.jsx:3100`). In beiden Themes
   /// gleich, wie in der Quelle.
+  ///
+  /// Der Lichtpunkt ist dunkler als in der Quelle (P68, E-197, J65): die
+  /// weiße Zahl reicht in ihn hinein, und auf `#F39C0E` misst Weiß 2,2 : 1,
+  /// unter 3 : 1 für große Schrift. In Schritten von 5 Prozent zu Schwarz
+  /// gemischt besteht die Zahl ab 15 Prozent: `#CF850C`.
   static const List<Color> cityOrbGradient = <Color>[
-    Color(0xFFF39C0E),
+    Color(0xFFCF850C),
     Color(0xFFE8380D),
     Color(0xFF6B1A0A),
   ];

@@ -17,6 +17,17 @@
 ///   der Deckkraft aller `Opacity`-Vorfahren über den Grund gelegt.
 /// - Grund: die häufigste Farbe im Bildschirmfoto auf zwei Rändern, 2 und 3
 ///   Pixel um den Textkasten.
+/// - Verläufe (P68, E-191): steht die Schrift auf einer Fläche mit Verlauf
+///   (`BoxDecoration` oder `ShapeDecoration` mit `gradient`), zählt
+///   zusätzlich jede Farbe des Verlaufs, die unter der Schrift selbst liegt,
+///   und die schlechteste entscheidet. Dafür wird die Fläche allein gemalt
+///   und dort ausgelesen, wo die Glyphen des Textstücks stehen
+///   (`getBoxesForSelection`), nicht im ganzen Absatz. Ob die Schrift
+///   wirklich auf dem Verlauf steht, entscheidet das Bildschirmfoto: mindestens
+///   die Hälfte der Randpixel muss mit der allein gemalten Fläche
+///   übereinstimmen. Ein Verlauf unter einer deckenden Karte zählt so nicht.
+///   Halbdurchsichtige Stellen eines Verlaufs (ein Schleier über einem Bild)
+///   misst die Prüfung nicht, weil ihr Grund vom Bild darunter abhängt.
 /// - Nicht geprüft: Text einer verdeckten Seite (abgehängter Semantikknoten),
 ///   unsichtbarer Text (`Offstage`, Deckkraft 0), Text, den ein Vorfahr beim
 ///   Malen ganz wegschneidet (unter dem Rand eines Scrollbereichs, P66), und
@@ -77,15 +88,51 @@ class SpecifiedTextContrastGuideline extends AccessibilityGuideline {
         return bytes;
       });
       final pixels = _Pixels(data!, width, height);
-      final paragraphs = <RenderParagraph>[];
+      // Die Reihenfolge des Besuchs ist die Malreihenfolge: was vorher
+      // kommt, liegt darunter.
+      final paragraphs = <(RenderParagraph, int)>[];
+      final gradients = <_GradientBox>[];
+      var order = 0;
       void collect(RenderObject object) {
-        if (object is RenderParagraph) paragraphs.add(object);
+        final int at = order++;
+        if (object is RenderParagraph) paragraphs.add((object, at));
+        if (object is RenderDecoratedBox &&
+            _hasGradient(object.decoration) &&
+            object.attached &&
+            object.hasSize &&
+            !object.size.isEmpty) {
+          gradients.add(_GradientBox(object, at));
+        }
         object.visitChildren(collect);
       }
 
       view.visitChildren(collect);
-      for (final paragraph in paragraphs) {
-        failures.addAll(_evaluate(paragraph, pixels));
+      for (final gradient in gradients) {
+        final Rect area = _globalRect(gradient.box);
+        final bool underText = paragraphs.any(
+          (p) =>
+              p.$1.attached &&
+              p.$1.hasSize &&
+              p.$2 > gradient.order &&
+              _globalRect(p.$1).overlaps(area),
+        );
+        if (underText) {
+          gradient.alone = await _paintAlone(
+            tester,
+            gradient.box,
+            width,
+            height,
+          );
+        }
+      }
+      for (final (paragraph, at) in paragraphs) {
+        failures.addAll(
+          _evaluate(
+            paragraph,
+            pixels,
+            gradients.where((g) => g.order < at && g.alone != null).toList(),
+          ),
+        );
       }
     }
     return failures.isEmpty
@@ -93,7 +140,126 @@ class SpecifiedTextContrastGuideline extends AccessibilityGuideline {
         : Evaluation.fail(failures.join('\n'));
   }
 
-  List<String> _evaluate(RenderParagraph paragraph, _Pixels pixels) {
+  static bool _hasGradient(Decoration decoration) => switch (decoration) {
+    BoxDecoration(gradient: final Gradient? g) => g != null,
+    ShapeDecoration(gradient: final Gradient? g) => g != null,
+    _ => false,
+  };
+
+  static Rect _globalRect(RenderBox box) => MatrixUtils.transformRect(
+    box.getTransformTo(null),
+    Offset.zero & box.size,
+  );
+
+  /// Malt die Fläche von [box] allein, an ihrer Stelle auf dem Bildschirm.
+  static Future<_Pixels?> _paintAlone(
+    WidgetTester tester,
+    RenderDecoratedBox box,
+    int width,
+    int height,
+  ) {
+    final Matrix4 transform = box.getTransformTo(null);
+    final ImageConfiguration configuration = box.configuration.copyWith(
+      size: box.size,
+    );
+    return tester.binding.runAsync<_Pixels?>(() async {
+      final recorder = ui.PictureRecorder();
+      final canvas = Canvas(recorder)..transform(transform.storage);
+      final BoxPainter painter = box.decoration.createBoxPainter(() {});
+      painter.paint(canvas, Offset.zero, configuration);
+      painter.dispose();
+      final ui.Picture picture = recorder.endRecording();
+      final ui.Image image = await picture.toImage(width, height);
+      picture.dispose();
+      final ByteData? bytes = await image.toByteData(
+        format: ui.ImageByteFormat.rawStraightRgba,
+      );
+      image.dispose();
+      return bytes == null ? null : _Pixels(bytes, width, height);
+    });
+  }
+
+  /// Der Verlauf, auf dem [paragraph] steht, oder `null`.
+  ///
+  /// Kandidaten sind Verläufe, die vor dem Absatz gemalt werden: Vorfahren
+  /// mit dem Verlauf als Hintergrund und frühere Geschwister. Es zählt der
+  /// oberste, dessen allein gemalte Fläche auf mindestens der Hälfte der
+  /// Randpixel mit dem Bildschirmfoto übereinstimmt, und zwar auch auf der
+  /// Hälfte der Randpixel, an denen sich der Verlauf vom flachen [ground]
+  /// unterscheidet. Ohne die zweite Bedingung ginge eine deckende Karte in
+  /// der häufigsten Farbe des Verlaufs als Verlauf durch.
+  static _Pixels? _gradientUnder(
+    RenderParagraph paragraph,
+    Rect box,
+    _Pixels pixels,
+    Color ground,
+    List<_GradientBox> candidates,
+  ) {
+    final ancestors = <RenderObject>{};
+    for (RenderObject? o = paragraph.parent; o != null; o = o.parent) {
+      ancestors.add(o);
+    }
+    for (final _GradientBox candidate in candidates.reversed) {
+      if (ancestors.contains(candidate.box) &&
+          candidate.box.position == DecorationPosition.foreground) {
+        continue;
+      }
+      final _Pixels alone = candidate.alone!;
+      var total = 0;
+      var matched = 0;
+      var telling = 0;
+      var tellingMatched = 0;
+      for (final (int x, int y) in _ring(box)) {
+        final Color? seen = pixels._at(x, y);
+        if (seen == null) continue;
+        total += 1;
+        final Color? painted = alone._opaqueAt(x, y);
+        if (painted == null) continue;
+        final bool same = _near(seen, painted);
+        if (same) matched += 1;
+        if (!_near(painted, ground)) {
+          telling += 1;
+          if (same) tellingMatched += 1;
+        }
+      }
+      if (total > 0 &&
+          matched * 2 >= total &&
+          (telling == 0 || tellingMatched * 2 >= telling)) {
+        return alone;
+      }
+    }
+    return null;
+  }
+
+  /// Gleich bis auf das Rauschen, mit dem Verläufe gerastert werden.
+  static bool _near(Color a, Color b) {
+    const double tolerance = 4 / 255;
+    return (a.r - b.r).abs() <= tolerance &&
+        (a.g - b.g).abs() <= tolerance &&
+        (a.b - b.b).abs() <= tolerance;
+  }
+
+  /// Die Rechtecke der Glyphen von [start] bis [end], global, im Absatz.
+  static List<Rect> _glyphs(
+    RenderParagraph paragraph,
+    Rect box,
+    int start,
+    int end,
+  ) {
+    final Matrix4 transform = paragraph.getTransformTo(null);
+    return <Rect>[
+      for (final TextBox glyphs in paragraph.getBoxesForSelection(
+        TextSelection(baseOffset: start, extentOffset: end),
+      ))
+        MatrixUtils.transformRect(transform, glyphs.toRect()).intersect(box),
+    ].where((r) => !r.isEmpty).toList();
+  }
+
+  List<String> _evaluate(
+    RenderParagraph paragraph,
+    _Pixels pixels,
+    List<_GradientBox> gradients,
+  ) {
     if (!paragraph.attached || !paragraph.hasSize || paragraph.size.isEmpty) {
       return const <String>[];
     }
@@ -107,15 +273,30 @@ class SpecifiedTextContrastGuideline extends AccessibilityGuideline {
     if (_clippedAway(paragraph, box)) return const <String>[];
     final Color? ground = pixels.groundAround(box);
     if (ground == null) return const <String>[];
+    final _Pixels? gradient = _gradientUnder(
+      paragraph,
+      box,
+      pixels,
+      ground,
+      gradients,
+    );
 
     final result = <String>[];
+    // Stelle im Klartext des Absatzes; ein Platzhalter (`WidgetSpan`) zählt
+    // wie in `toPlainText` als ein Zeichen.
+    var offset = 0;
     void walk(InlineSpan span, TextStyle? inherited) {
       final TextStyle? style = inherited == null
           ? span.style
           : inherited.merge(span.style);
       if (span is TextSpan) {
         final String? text = span.text;
+        final int start = offset;
+        offset += text?.length ?? 0;
         if (text != null && _hasLettersOrDigits(text)) {
+          final Set<Color> under = gradient == null
+              ? const <Color>{}
+              : gradient.opaqueIn(_glyphs(paragraph, box, start, offset));
           final String? failure = _check(
             paragraph,
             box,
@@ -123,6 +304,7 @@ class SpecifiedTextContrastGuideline extends AccessibilityGuideline {
             text,
             style,
             ground,
+            under,
             opacity,
           );
           if (failure != null) result.add(failure);
@@ -130,6 +312,8 @@ class SpecifiedTextContrastGuideline extends AccessibilityGuideline {
         for (final InlineSpan child in span.children ?? const <InlineSpan>[]) {
           walk(child, style);
         }
+      } else {
+        offset += 1;
       }
     }
 
@@ -144,25 +328,38 @@ class SpecifiedTextContrastGuideline extends AccessibilityGuideline {
     String text,
     TextStyle? style,
     Color ground,
+    Set<Color> gradient,
     double opacity,
   ) {
     final Color specified =
         style?.color ?? style?.foreground?.color ?? const Color(0xFF000000);
-    final Color drawn = Color.alphaBlend(
-      specified.withValues(alpha: specified.a * opacity),
-      ground,
-    );
+    final Color ink = specified.withValues(alpha: specified.a * opacity);
+    final Color drawn = Color.alphaBlend(ink, ground);
     final double fontSize = paragraph.textScaler.scale(style?.fontSize ?? 14);
     final bool bold =
         (style?.fontWeight ?? FontWeight.w400).value >= FontWeight.w700.value;
     final bool large = fontSize >= 18 || (bold && fontSize >= 14);
     final double needed = large ? largeRatio : normalRatio;
-    final double found = contrastRatioOf(drawn, ground);
+    double found = contrastRatioOf(drawn, ground);
+    Color worstInk = drawn;
+    Color worstGround = ground;
+    var onGradient = false;
+    for (final Color under in gradient) {
+      final Color inkThere = Color.alphaBlend(ink, under);
+      final double there = contrastRatioOf(inkThere, under);
+      if (there < found) {
+        found = there;
+        worstInk = inkThere;
+        worstGround = under;
+        onGradient = true;
+      }
+    }
     if (found + 0.01 >= needed) return null;
     if (!pixels.shows(box, drawn, ground)) return null;
     final String shown = text.length > 40 ? '${text.substring(0, 40)}…' : text;
     return ('"$shown": ${found.toStringAsFixed(2)} statt $needed, '
-        'Schrift ${_hex(drawn)} auf ${_hex(ground)}, '
+        'Schrift ${_hex(worstInk)} auf ${_hex(worstGround)}'
+        '${onGradient ? ' (Verlauf)' : ''}, '
         '${fontSize.toStringAsFixed(1)} px${bold ? ' fett' : ''}');
   }
 
@@ -308,26 +505,60 @@ class _Pixels {
       return null;
     }
     final counts = <Color, int>{};
-    void count(int x, int y) {
+    for (final (int x, int y) in _ring(box)) {
       final Color? color = _at(x, y);
       if (color != null) counts[color] = (counts[color] ?? 0) + 1;
-    }
-
-    for (final int gap in const <int>[2, 3]) {
-      final int left = box.left.floor() - gap;
-      final int top = box.top.floor() - gap;
-      final int right = box.right.ceil() + gap - 1;
-      final int bottom = box.bottom.ceil() + gap - 1;
-      for (var x = left; x <= right; x += 1) {
-        count(x, top);
-        count(x, bottom);
-      }
-      for (var y = top + 1; y < bottom; y += 1) {
-        count(left, y);
-        count(right, y);
-      }
     }
     if (counts.isEmpty) return null;
     return counts.entries.reduce((a, b) => a.value >= b.value ? a : b).key;
   }
+
+  /// Die Farbe bei ([x], [y]), wenn das Pixel ganz deckt, sonst `null`.
+  Color? _opaqueAt(int x, int y) {
+    if (x < 0 || y < 0 || x >= width || y >= height) return null;
+    if (data.getUint8((y * width + x) * 4 + 3) != 255) return null;
+    return _at(x, y);
+  }
+
+  /// Alle deckenden Farben in den Pixeln, die [rects] berühren.
+  Set<Color> opaqueIn(List<Rect> rects) {
+    final colors = <Color>{};
+    for (final Rect rect in rects) {
+      for (var y = rect.top.floor(); y < rect.bottom.ceil(); y += 1) {
+        for (var x = rect.left.floor(); x < rect.right.ceil(); x += 1) {
+          final Color? color = _opaqueAt(x, y);
+          if (color != null) colors.add(color);
+        }
+      }
+    }
+    return colors;
+  }
+}
+
+/// Die Pixel auf zwei Rändern, 2 und 3 Pixel außerhalb von [box].
+Iterable<(int, int)> _ring(Rect box) sync* {
+  for (final int gap in const <int>[2, 3]) {
+    final int left = box.left.floor() - gap;
+    final int top = box.top.floor() - gap;
+    final int right = box.right.ceil() + gap - 1;
+    final int bottom = box.bottom.ceil() + gap - 1;
+    for (var x = left; x <= right; x += 1) {
+      yield (x, top);
+      yield (x, bottom);
+    }
+    for (var y = top + 1; y < bottom; y += 1) {
+      yield (left, y);
+      yield (right, y);
+    }
+  }
+}
+
+/// Eine Fläche mit Verlauf, ihre Stelle in der Malreihenfolge und, wenn
+/// Text über ihr liegt, die Fläche allein gemalt (P68).
+class _GradientBox {
+  _GradientBox(this.box, this.order);
+
+  final RenderDecoratedBox box;
+  final int order;
+  _Pixels? alone;
 }
