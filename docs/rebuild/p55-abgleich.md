@@ -93,7 +93,7 @@ eine Antwort (J49 bis J51, D4, D17, D19, D23).
 | Bereich „Gemerkt“ | Delta A | gebaut | P09c |
 | Doppelzählung der Geschichten | Delta A, `6bec29b` | gebaut | P09b, E-74 |
 | Lücken-Zeile je Stadt mit „Auf der Karte suchen“, „N in der Stadt“ am Deckel | Delta A; `screen-wallet.jsx:233-252`, `:679` | gebaut | P63 (`library_gap_row.dart`), E-165 |
-| Bereich „Meine Geschichten“ | Delta A | fehlt | P66 |
+| Bereich „Meine Geschichten“ | Delta A | gebaut | P66 (`p66-creator.md`), vom Server statt aus dem Gerät |
 | „Schon gelesen“ je Stadt | `daily-story.jsx:419`, `screen-wallet.jsx:583`; `p22-daily.md` | gebaut | P63 (`daily_read_list.dart`), E-164 |
 | Willkommens-Intro erneut ansehen | `screen-wallet.jsx:568-582` | gebaut | P63 (`library_cover_view.dart`) |
 | Stempel „Stadt komplett“ | `screen-wallet.jsx:479-487`; `p23-medaillen.md` | gebaut | P62, als „Stadtsiegel“ (J54) |
@@ -160,7 +160,7 @@ eine Antwort (J49 bis J51, D4, D17, D19, D23).
 | Benutzername inline ändern | Delta A | anders gelöst | Runde 2: einmalig (P06) |
 | Mitspieler | `profil.coPlayers` | bewusst weggelassen | E3 |
 | Kiosk mit Kleidung, Level-Münzen | Delta D | fehlt | P44 (offen, J3, J4) |
-| Creator-Hinweis im Profil | Spec 5; `profil.creatorTeaser` | fehlt | P66 |
+| Creator-Hinweis im Profil | Spec 5; `profil.creatorTeaser` | gebaut | P66 |
 | Gast-Sammlung geht beim Anmelden mit | Delta D | gebaut | P09b, J2 |
 | Abmelden löscht kontobezogene Daten | Delta A Anmeldung | gebaut | P59, E-159 |
 
@@ -199,7 +199,7 @@ eine Antwort (J49 bis J51, D4, D17, D19, D23).
 
 | PWA-Funktion | Quelle | Status | Beleg |
 |---|---|---|---|
-| Creator: Text, GPS, Kategorie, 80 Zeichen, Entwurf, Konto-Blatt, Koordinaten | Spec 7.3 bis 7.6; Delta A Creator | fehlt | P66, Schritt 50 |
+| Creator: Text, GPS, Kategorie, 80 Zeichen, Entwurf, Konto-Blatt, Koordinaten | Spec 7.3 bis 7.6; Delta A Creator | gebaut | P66, Schritt 50; drei Schritte ohne Foto (J58), Freigabe D27 |
 | Foto im Creator | Spec 7.1, `screen-creator.jsx:249-289` | fehlt | D23, E-17 |
 | KI-Text im Creator | Spec 7.2 | bewusst weggelassen | von der PWA selbst entfernt; E-13 |
 | Start ohne Netz | E-142 | fehlt | D19 |

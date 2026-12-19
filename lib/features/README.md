@@ -54,6 +54,13 @@ Bildschirm ist (gesammelte Fakten, nach Städten als Reiseführer dargestellt) o
 zwei, ist eine Produktfrage und keine Architekturfrage. Sie gehört beantwortet,
 bevor jemand in `library` baut, siehe ADR-006.
 
+> **Nachtrag 19.12.2026: `creator` ist gebaut (P66).** Einreichen über
+> `save_submission` und `transition_submission`, Entwurf je Konto, „Meine
+> Geschichten“ und der Hinweis im Profil, `docs/rebuild/p66-creator.md`.
+> Reisebuch und Profil bekommen die zwei Widgets als Platz aus der
+> App-Komposition (Regel 8). Foto-Upload wartet auf D23, Wikipedia-Suche ist
+> weggelassen (fremder Dienst).
+
 | Ordner | Besitzt | Begründung |
 |---|---|---|
 | `puzzles` | Rätsel-Definition, sechs Rätseltypen, Auswertungs-Policy, Hinweisstufen | Die Engine wird von `tours` **und** `challenges` genutzt. Läge sie in einem der beiden, müsste das andere Feature dessen Presentation importieren, was Regel 8 der Dependency-Rules verbietet. Rätsel bewerten, nicht belohnen: die Belohnung entsteht als Ereignis für `progression`. |

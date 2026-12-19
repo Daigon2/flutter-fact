@@ -478,6 +478,37 @@ in New York also um 22 Uhr.
 **Empfehlung:** 1 jetzt, 3 vor dem Start im Ausland. Bis dahin läuft die App
 mit der gemerkten Fassung und gibt bei einem Konflikt still auf.
 
+### D27 Wie wird eine eingereichte Geschichte freigegeben?
+**Lage, gesehen mit P66:** Der Creator reicht über `save_submission` ein, in
+den Feldern von `approve_new_fact_submission` (`city_id`, `category_id`,
+Koordinaten, `texts`, `sources`). Die Freigabe kann daraus heute fast nie
+einen Fakt machen:
+- `sources` muss 1 bis 50 Einträge haben; in der PWA und hier ist die Quelle
+  freiwillig.
+- `city_id` muss gesetzt sein; außerhalb von 30 km um eine Stadt kennt die
+  App keine.
+- Seit `20261216140000_base_languages` braucht jeder veröffentlichte Fakt
+  Deutsch und Englisch; der Creator nimmt einen Text in der Sprache der App.
+- Eine eingereichte Geschichte kann niemand mehr ändern: `save_submission`
+  ändert nur Entwürfe, und nur der Autor.
+- Die Kategorien `nat` und `heute` bietet die PWA an, in `seed.local.sql`
+  fehlen sie, und eine öffentliche Liste der Kategorien gibt es nicht.
+- `list_my_submissions` liefert keinen Titel; „Meine Geschichten“ fragt je
+  Eintrag `get_my_submission` (bis zu 20 Aufrufe).
+
+**Möglichkeiten:**
+1. Die Redaktion ergänzt vor der Freigabe: eine Funktion, die Übersetzung,
+   Quelle und Stadt an der eingereichten Geschichte nachträgt (oder
+   `approve_new_fact_submission` nimmt eine geprüfte Fassung entgegen). Dazu
+   ein Titel in `list_my_submissions`.
+2. Der Creator verlangt Quelle und beide Sprachen und sperrt außerhalb jeder
+   Stadt.
+3. So lassen; Freigabe nur in Ausnahmefällen.
+
+**Empfehlung:** 1. Von Nutzern Englisch und eine Quelle zu verlangen, würde
+kaum jemand schaffen; die Redaktion übersetzt ohnehin. Bis zur Antwort reicht
+P66 ein, was es hat, und die Geschichten warten als „In Prüfung“.
+
 ## An Janek
 
 ### J49 Teilen von Akte und Tagesgeschichte
@@ -642,6 +673,41 @@ Farbe. Rückholbar in einer Zeile (`MapAtmosphere` im `Stack` von
 `FactCollectOverlay` setzen, dann aber auch über der Figur).
 
 **Entschieden (19.12.2026, nach Janeks Regel wie empfohlen):** der Dunst liegt unter den nahen Ballons, so gebaut in P65.
+
+### J58 Creator ohne Foto: drei Schritte statt vier?
+**Lage, gebaut mit P66:** Die PWA hat vier Schritte, der erste heißt „Foto &
+Ort“. Ohne Foto (D23) stünde dort nur noch die Ortskarte.
+**Möglichkeiten:**
+1. Drei Schritte: Ort und Wissen auf einer Seite, dann Quelle, dann Vorschau
+   (so gebaut). Kopf „Schritt 1/3 · Dein Wissen“.
+2. Vier Schritte wie in der PWA, der erste nur mit dem Standort.
+
+**Empfehlung:** 1. Ein Schritt, in dem man nur wartet, bis GPS da ist, ist
+leer. Kommt das Foto (D23), wird es wieder der erste Schritt. Rückholbar in
+`creator_page.dart`.
+
+**Entschieden (19.12.2026, nach Janeks Regel wie empfohlen):** drei Schritte statt vier, so gebaut in P66.
+
+### J59 Creator: was steht da, wenn es keine Münzen gibt, und wohin danach?
+**Lage, gebaut mit P66:** Die PWA verspricht 12 Münzen, mit Quelle 17, „nach
+der Freigabe“, und sagt, die Geschichte stehe bis dahin als „In Prüfung“ auf
+der Karte. Beides gibt es nicht: der Server hat keine Belohnung für
+Einreichungen, und auf der Karte steht nichts. Nach dem Einreichen führt die
+PWA auf die Karte.
+**Möglichkeiten:**
+1. Ohne Münzen (so gebaut): „Die Redaktion prüft deine Geschichte. Bis zur
+   Freigabe siehst nur du sie, unter „Meine Geschichten“ im Reisebuch.“ Nach
+   dem Einreichen „Danke! Deine Geschichte ist eingereicht und wird jetzt
+   geprüft.“ und ein Knopf zu „Meine Geschichten“. Englisch in
+   `p66-creator.md`.
+2. Münzen nach Freigabe einführen (Belohnungsregel, Dairen, Kosten der
+   Wirtschaft) und die Texte der PWA behalten.
+
+**Empfehlung:** 1 jetzt. Ob es für freigegebene Geschichten Münzen gibt, ist
+eine Frage der Belohnungen und gehört mit D27 zusammen entschieden. Die
+Wörter stehen in `app_strings_supplement.dart` und sind schnell geändert.
+
+**Entschieden (19.12.2026, nach Janeks Regel wie empfohlen):** Texte ohne Münzen, so gebaut in P66.
 
 ### J45 Zu blasse Schrift: welche Farben bekommen Texte?
 **Lage, gemessen mit P20:** Flutter prüft in Tests den Kontrast nach WCAG

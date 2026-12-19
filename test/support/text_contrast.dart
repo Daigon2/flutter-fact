@@ -18,8 +18,9 @@
 /// - Grund: die häufigste Farbe im Bildschirmfoto auf zwei Rändern, 2 und 3
 ///   Pixel um den Textkasten.
 /// - Nicht geprüft: Text einer verdeckten Seite (abgehängter Semantikknoten),
-///   unsichtbarer Text (`Offstage`, Deckkraft 0) und Text in Bedienelementen
-///   mit `enabled: false`, die WCAG ausnimmt.
+///   unsichtbarer Text (`Offstage`, Deckkraft 0), Text, den ein Vorfahr beim
+///   Malen ganz wegschneidet (unter dem Rand eines Scrollbereichs, P66), und
+///   Text in Bedienelementen mit `enabled: false`, die WCAG ausnimmt.
 /// - Große Schrift (3 : 1): ab 18 Pixeln, oder ab 14 Pixeln ab `w700`. Die
 ///   Prüfung aus `flutter_test` zählt nur genau `FontWeight.bold`, WCAG jede
 ///   fette Schrift.
@@ -103,6 +104,7 @@ class SpecifiedTextContrastGuideline extends AccessibilityGuideline {
       paragraph.localToGlobal(Offset.zero),
       paragraph.localToGlobal(paragraph.size.bottomRight(Offset.zero)),
     );
+    if (_clippedAway(paragraph, box)) return const <String>[];
     final Color? ground = pixels.groundAround(box);
     if (ground == null) return const <String>[];
 
@@ -186,6 +188,33 @@ class SpecifiedTextContrastGuideline extends AccessibilityGuideline {
       parent = parent.parent;
     }
     return opacity;
+  }
+
+  /// Ob ein Vorfahr [box] beim Malen ganz wegschneidet.
+  ///
+  /// Ohne diese Abfrage las die Prüfung die Pixel dessen, was an der Stelle
+  /// wirklich zu sehen ist, als Grund: gemessen mit P66 am Wahlchip „Hell“
+  /// im Profil, der unter dem Scrollbereich hinter der Tab-Leiste lag
+  /// („Schrift #FFFFFF auf #D6CCBE“). Teilweise sichtbarer Text wird weiter
+  /// gemessen.
+  static bool _clippedAway(RenderObject paragraph, Rect box) {
+    RenderObject child = paragraph;
+    for (
+      RenderObject? parent = paragraph.parent;
+      parent != null;
+      parent = parent.parent
+    ) {
+      final Rect? clip = parent.describeApproximatePaintClip(child);
+      if (clip != null && parent is RenderBox) {
+        final Rect visible = MatrixUtils.transformRect(
+          parent.getTransformTo(null),
+          clip,
+        );
+        if (!visible.overlaps(box)) return true;
+      }
+      child = parent;
+    }
+    return false;
   }
 
   static bool _hiddenOrDisabled(RenderObject object) {

@@ -44,6 +44,7 @@ class ProfilePage extends ConsumerWidget {
     required this.rankingVisibility,
     this.medals,
     this.dailyOnMap,
+    this.creatorHint,
     this.passport = ProfilePassportFacts.empty,
     super.key,
   });
@@ -92,6 +93,11 @@ class ProfilePage extends ConsumerWidget {
   /// herein. Für Gast und Konto, wie in der PWA.
   final Widget? dailyOnMap;
 
+  /// Der Hinweis „Eigene Geschichten schreiben“ (P66),
+  /// `screen-profil.jsx:1780-1817`. Er gehört `creator`, die Route reicht ihn
+  /// herein.
+  final Widget? creatorHint;
+
   /// Name, Fakten, Münzen und Serie für den Pass (P60). Sie gehören
   /// `identity`, `progression` und `facts`; die Route reicht sie herein.
   final ProfilePassportFacts passport;
@@ -132,6 +138,10 @@ class ProfilePage extends ConsumerWidget {
                 ),
               ),
               const SizedBox(height: 16),
+              if (creatorHint case final Widget hint) ...<Widget>[
+                hint,
+                const SizedBox(height: 12),
+              ],
               if (medals case final Widget board) ...<Widget>[
                 ProfileSection(
                   icon: '🏅',

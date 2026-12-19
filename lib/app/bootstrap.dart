@@ -1,6 +1,7 @@
 import 'package:fact_app/app/account/account_data_wipe.dart';
 import 'package:fact_app/app/account/account_deletion_marker.dart';
 import 'package:fact_app/app/app.dart';
+import 'package:fact_app/app/creator/creator_city.dart';
 import 'package:fact_app/app/daily/daily_city_links.dart';
 import 'package:fact_app/app/daily/map_daily_composition.dart';
 import 'package:fact_app/app/launch/launch_veil.dart';
@@ -21,6 +22,9 @@ import 'package:fact_app/features/city/data/supabase_city_repository.dart';
 import 'package:fact_app/features/city/domain/value_objects/city_point.dart';
 import 'package:fact_app/features/collection/application/collect_fact_service.dart';
 import 'package:fact_app/features/collection/data/repositories/supabase_collection_repository.dart';
+import 'package:fact_app/features/creator/application/creator_providers.dart';
+import 'package:fact_app/features/creator/data/key_value_creator_draft_store.dart';
+import 'package:fact_app/features/creator/data/supabase_submission_repository.dart';
 import 'package:fact_app/features/daily/application/daily_extras_providers.dart';
 import 'package:fact_app/features/daily/application/daily_map_providers.dart';
 import 'package:fact_app/features/daily/application/daily_providers.dart';
@@ -549,5 +553,18 @@ List<Override> productionOverrides({required KeyValueStore preferences}) {
     dailyDeviceZoneProvider.overrideWithValue(const PlatformTimeZone().read),
     dailyCitiesProvider.overrideWith(dailyCitiesOf),
     dailyCollectedFactIdsProvider.overrideWith(dailyCollectedOf),
+    // P66: der Creator. Der Entwurf liegt je Konto am Gerät (das Abmelden
+    // nimmt ihn mit), Einreichungen gehen an den Server, die Stadt kommt aus
+    // `city`.
+    creatorAccountProvider.overrideWith(
+      (ref) => ref.watch(authSessionProvider).userId,
+    ),
+    creatorDraftStoreProvider.overrideWithValue(
+      KeyValueCreatorDraftStore(preferences),
+    ),
+    submissionRepositoryProvider.overrideWith(
+      (ref) => SupabaseSubmissionRepository(ref.watch(supabaseClientProvider)),
+    ),
+    creatorCityAtProvider.overrideWith(creatorCityAtOf),
   ];
 }

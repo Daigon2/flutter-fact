@@ -1,0 +1,348 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:fact_app/features/creator/data/supabase_submission_repository.dart';
+import 'package:fact_app/features/creator/domain/submission_repository.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+import '../../../support/in_memory_pkce_storage.dart';
+
+/// Der Adapter auf `save_submission`, `transition_submission`,
+/// `list_my_submissions` und `get_my_submission` (P66).
+void main() {
+  const String anna = '11111111-1111-4111-8111-111111111111';
+  const String bert = '22222222-2222-4222-8222-222222222222';
+  const String sub = '33333333-3333-4333-8333-333333333333';
+  const String sub2 = '44444444-4444-4444-8444-444444444444';
+
+  late List<http.Request> calls;
+  setUp(() => calls = <http.Request>[]);
+
+  http.Response reply(http.Request request, Object? body, {int status = 200}) =>
+      http.Response.bytes(
+        utf8.encode(jsonEncode(body)),
+        status,
+        headers: <String, String>{'content-type': 'application/json'},
+        request: request,
+      );
+
+  Map<String, Object?> receipt(String state, int version) => <String, Object?>{
+    'api_version': 1,
+    'operation_id': 'op',
+    'server_time': '2026-12-19T10:00:00Z',
+    'entity_version': version,
+    'data': <String, Object?>{'submission_id': sub, 'state': state},
+  };
+
+  Map<String, Object?> body(http.Request request) =>
+      jsonDecode(request.body) as Map<String, Object?>;
+
+  Future<SupabaseSubmissionRepository> repository({
+    String? signedInAs = anna,
+    http.Response Function(http.Request request)? onRpc,
+    bool switchAccount = false,
+  }) async {
+    String? user = signedInAs;
+    late SupabaseClient client;
+    client = SupabaseClient(
+      'https://projekt.test',
+      'sb_publishable_test',
+      authOptions: AuthClientOptions(
+        autoRefreshToken: false,
+        pkceAsyncStorage: InMemoryPkceStorage(),
+      ),
+      httpClient: MockClient((request) async {
+        if (request.url.path.endsWith('/token')) {
+          return reply(request, <String, Object?>{
+            'access_token': 'token-$user',
+            'token_type': 'bearer',
+            'expires_in': 3600,
+            'refresh_token': 'r',
+            'user': <String, Object?>{
+              'id': user,
+              'aud': 'authenticated',
+              'created_at': '2026-01-01T00:00:00Z',
+              'app_metadata': <String, Object?>{},
+              'user_metadata': <String, Object?>{},
+            },
+          });
+        }
+        calls.add(request);
+        if (switchAccount && user != bert) {
+          user = bert;
+          await client.auth.signInWithPassword(email: 'b@b.de', password: 'x');
+        }
+        return onRpc?.call(request) ?? reply(request, receipt('draft', 1));
+      }),
+    );
+    addTearDown(client.dispose);
+    if (signedInAs != null) {
+      await client.auth.signInWithPassword(email: 'a@b.de', password: 'x');
+    }
+    return SupabaseSubmissionRepository(client);
+  }
+
+  group('speichern', () {
+    test('legt an mit p_id null, Stand 0 und der Kennung', () async {
+      final SubmissionReceipt done = await (await repository()).save(
+        anna,
+        submissionId: null,
+        expectedVersion: 0,
+        payload: '{"category_id": "hist"}',
+        operation: 'op-1',
+      );
+      expect(calls.single.url.path, endsWith('/rpc/save_submission'));
+      expect(body(calls.single), <String, Object?>{
+        'p_id': null,
+        'p_target': null,
+        'p_base_version': null,
+        'p_payload': <String, Object?>{'category_id': 'hist'},
+        'p_expected_version': 0,
+        'p_operation': 'op-1',
+      });
+      expect(done.submissionId, sub);
+      expect(done.state, SubmissionState.draft);
+      expect(done.version, 1);
+    });
+
+    test('Fehlercodes des Servers', () async {
+      Future<SubmissionFailureKind> kindFor(String code) async {
+        try {
+          await (await repository(
+            onRpc: (r) => reply(r, <String, Object?>{
+              'code': code,
+              'message': 'm',
+            }, status: 400),
+          )).save(
+            anna,
+            submissionId: null,
+            expectedVersion: 0,
+            payload: '{}',
+            operation: 'o',
+          );
+        } on SubmissionFailure catch (failure) {
+          return failure.kind;
+        }
+        fail('kein Fehler');
+      }
+
+      expect(await kindFor('42501'), SubmissionFailureKind.account);
+      expect(await kindFor('22023'), SubmissionFailureKind.invalid);
+      expect(await kindFor('40001'), SubmissionFailureKind.conflict);
+      expect(await kindFor('XX000'), SubmissionFailureKind.unavailable);
+    });
+
+    test('ohne Konto, mit anderem Konto: keine Anfrage', () async {
+      for (final SupabaseSubmissionRepository repo
+          in <SupabaseSubmissionRepository>[
+            await repository(signedInAs: null),
+            await repository(),
+          ]) {
+        await expectLater(
+          repo.save(
+            bert,
+            submissionId: null,
+            expectedVersion: 0,
+            payload: '{}',
+            operation: 'o',
+          ),
+          throwsA(
+            isA<SubmissionFailure>().having(
+              (f) => f.kind,
+              'kind',
+              SubmissionFailureKind.account,
+            ),
+          ),
+        );
+      }
+      expect(calls, isEmpty);
+    });
+
+    test('eine Antwort nach dem Kontowechsel wird verworfen', () async {
+      await expectLater(
+        (await repository(switchAccount: true)).save(
+          anna,
+          submissionId: null,
+          expectedVersion: 0,
+          payload: '{}',
+          operation: 'o',
+        ),
+        throwsA(isA<SubmissionFailure>()),
+      );
+    });
+  });
+
+  test('einreichen schickt submit mit Stand und Kennung', () async {
+    final SubmissionReceipt done = await (await repository(
+      onRpc: (r) => reply(r, receipt('submitted', 2)),
+    )).submit(anna, submissionId: sub, expectedVersion: 1, operation: 'op-2');
+    expect(calls.single.url.path, endsWith('/rpc/transition_submission'));
+    expect(body(calls.single), <String, Object?>{
+      'p_id': sub,
+      'p_action': 'submit',
+      'p_note': null,
+      'p_expected_version': 1,
+      'p_operation': 'op-2',
+    });
+    expect(done.state, SubmissionState.submitted);
+    expect(done.version, 2);
+  });
+
+  test('liest die eigene Liste und je Eintrag Titel und Begründung', () async {
+    final List<MySubmission> mine = await (await repository(
+      onRpc: (r) {
+        if (r.url.path.endsWith('/rpc/list_my_submissions')) {
+          return reply(r, <String, Object?>{
+            'items': <Object?>[
+              <String, Object?>{
+                'id': sub2,
+                'state': 'rejected',
+                'version': 3,
+                'created_at': '2026-12-19T10:00:00+00:00',
+                'updated_at': '2026-12-19T11:00:00+00:00',
+                'target_fact_id': null,
+                'reviewed_at': '2026-12-19T11:00:00+00:00',
+              },
+              <String, Object?>{
+                'id': sub,
+                'state': 'submitted',
+                'version': 2,
+                'created_at': '2026-12-18T10:00:00+00:00',
+                'updated_at': '2026-12-18T10:00:00+00:00',
+                'target_fact_id': null,
+                'reviewed_at': null,
+              },
+            ],
+            'next_cursor': null,
+          });
+        }
+        final String id = body(r)['p_id']! as String;
+        return reply(r, <String, Object?>{
+          'id': id,
+          'state': id == sub2 ? 'rejected' : 'submitted',
+          'draft_payload': <String, Object?>{
+            'texts': <Object?>[
+              <String, Object?>{'language_code': 'de', 'title': 'Titel $id'},
+            ],
+          },
+          'review_note': id == sub2 ? 'Ohne Beleg' : null,
+        });
+      },
+    )).mine(anna);
+    expect(body(calls.first), <String, Object?>{'p_limit': 20});
+    expect(calls.skip(1).map((r) => r.url.path.split('/').last).toSet(), {
+      'get_my_submission',
+    });
+    expect(mine.map((s) => s.id), <String>[sub2, sub]);
+    expect(mine.first.state, SubmissionState.rejected);
+    expect(mine.first.title, 'Titel $sub2');
+    expect(mine.first.reviewNote, 'Ohne Beleg');
+    expect(mine.last.reviewNote, isNull);
+    expect(mine.last.createdAt, DateTime.utc(2026, 12, 18, 10));
+  });
+
+  test('fehlt ein Titel, bleibt der Eintrag trotzdem', () async {
+    final List<MySubmission> mine = await (await repository(
+      onRpc: (r) => r.url.path.endsWith('/rpc/list_my_submissions')
+          ? reply(r, <String, Object?>{
+              'items': <Object?>[
+                <String, Object?>{
+                  'id': sub,
+                  'state': 'draft',
+                  'version': 1,
+                  'created_at': '2026-12-18T10:00:00+00:00',
+                },
+              ],
+              'next_cursor': null,
+            })
+          : reply(r, <String, Object?>{'code': 'XX000'}, status: 500),
+    )).mine(anna);
+    expect(mine.single.title, isNull);
+    expect(mine.single.state, SubmissionState.draft);
+  });
+
+  group('Vertrag mit den Migrationen', () {
+    final String write = File(
+      'supabase/migrations/20261021225158_editorial_puzzles.sql',
+    ).readAsStringSync();
+    final String read = File(
+      'supabase/migrations/20261212084716_my_submissions_read.sql',
+    ).readAsStringSync();
+
+    test('Namen und Parameter der Schreibbefehle', () {
+      expect(
+        write,
+        contains(
+          'create function public.${SupabaseSubmissionRepository.saveFunction}'
+          '(p_id uuid,p_target bigint,p_base_version bigint,p_payload jsonb,'
+          'p_expected_version bigint,p_operation uuid)',
+        ),
+      );
+      expect(
+        write,
+        contains(
+          'create function public.${SupabaseSubmissionRepository.transitionFunction}'
+          '(p_id uuid,p_action text,p_note text,p_expected_version bigint,'
+          'p_operation uuid)',
+        ),
+      );
+      // Die Antwort, die der Adapter liest.
+      expect(write, contains("'entity_version',p_version,'data',p_data"));
+      expect(
+        write,
+        contains("jsonb_build_object('submission_id',s.id,'state',s.state)"),
+      );
+      expect(write, contains("p_action='submit'"));
+      expect(write, contains('octet_length(p_payload::text)>65536'));
+    });
+
+    test('Namen und Felder der Lesefunktionen', () {
+      expect(
+        read,
+        contains(
+          'create function public.${SupabaseSubmissionRepository.listFunction}(',
+        ),
+      );
+      expect(read, contains('p_limit integer default 20'));
+      expect(
+        read,
+        contains(
+          "'id',s.id,'state',s.state,'version',s.version,'created_at',s.created_at",
+        ),
+      );
+      expect(
+        read,
+        contains(
+          'create function public.${SupabaseSubmissionRepository.getFunction}'
+          '(p_id uuid)',
+        ),
+      );
+      expect(read, contains("'draft_payload',s.draft_payload"));
+      expect(
+        read,
+        contains(
+          "'review_note',case when s.state='rejected' then s.review_note",
+        ),
+      );
+    });
+
+    test('die Zustände der Tabelle sind die der App', () {
+      expect(
+        write,
+        contains(
+          "check(state in ('draft','submitted','approved','rejected','withdrawn'))",
+        ),
+      );
+      expect(SubmissionState.values.map((s) => s.name), <String>[
+        'draft',
+        'submitted',
+        'approved',
+        'rejected',
+        'withdrawn',
+      ]);
+    });
+  });
+}

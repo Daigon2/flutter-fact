@@ -85,6 +85,7 @@ class CollectionPage extends ConsumerStatefulWidget {
     this.todaySlot,
     this.medalsEarned = 0,
     this.medalSlot,
+    this.myStoriesSlot,
     this.sealedCities = const <String>{},
     this.onFindOnMap,
     this.introCities = const <String>{},
@@ -138,6 +139,10 @@ class CollectionPage extends ConsumerStatefulWidget {
   /// gehören `progression`; die App-Komposition reicht sie hinein (Regel 8).
   /// Sie ersetzen die Trophäenzeile, wie in der Quelle seit `daf6dc0`.
   final Widget? medalSlot;
+
+  /// „Meine Geschichten“ unter den Gemerkten, `screen-wallet.jsx:1134-1166`
+  /// (P66). Sie gehören `creator`; die App-Komposition reicht sie hinein.
+  final Widget? myStoriesSlot;
 
   /// Bandschlüssel der Städte mit Stadtsiegel, für den Stempel am Deckel
   /// (P62). Vom Server über die App-Komposition (Regel 8).
@@ -300,6 +305,7 @@ class _CollectionPageState extends ConsumerState<CollectionPage> {
                   }),
                 ),
                 LibrarySavedSection(onOpen: _openSaved),
+                ?widget.myStoriesSlot,
                 if (widget.medalSlot case final Widget medals)
                   Padding(
                     key: CollectionPage.medalsKey,

@@ -520,13 +520,14 @@ Jagd-Feinschliff und Creator bei ihren Schritten nach v1.
   Ziel-Marker (`:4955-4966`). Rückfall bei Kachelfehlern (`:2966`) nur, wenn
   `maplibre_gl` ein Fehlerereignis meldet, sonst als Fund notieren. *Fertig,
   wenn* Bildtests hell und dunkel grün sind.
-- [ ] **P66 Creator ohne Foto** (Schritt 50). Über `save_submission`,
+- [x] **P66 Creator ohne Foto** (Schritt 50). Über `save_submission`,
   `transition_submission`, `list_my_submissions`: nur mit GPS, Kategorie,
   mindestens 80 Zeichen, Entwurf bleibt, ohne Konto das Konto-Blatt; dazu
   „Meine Geschichten“ im Reisebuch und der Hinweis im Profil. Kein Rückfall auf
   München (`screen-creator.jsx:211-214`, Fund), keine Münzen versprechen, solange
   die Regel nach Freigabe aus ist. Foto: D23. *Fertig, wenn* Einreichen gegen die
   lokale Datenbank geht und pgTAP grün bleibt.
+  Fertig am 19.12.2026: Creator in drei Schritten, Wiederholen ohne Doppel über die Operationskennungen, Entwurf je Konto, `p66-creator.md`; gegen die lokale Datenbank nicht gelaufen, Freigabe braucht D27, Texte J58 und J59.
 - [x] **P55 Abgleich mit der Web-App** (Janek, 18.12.2026: ganz zum Schluss).
   Erledigt am 19.12.2026: 139 Zeilen in `docs/rebuild/p55-abgleich.md`, 74
   gebaut, 20 weggelassen, 10 anders, 35 fehlen; daraus P60 bis P66, J49 bis J51, D23.

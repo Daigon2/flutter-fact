@@ -17,6 +17,7 @@ import 'package:fact_app/core/preferences/key_value_store.dart';
 import 'package:fact_app/features/challenges/application/active_hunt_providers.dart';
 import 'package:fact_app/features/challenges/data/key_value_active_hunt_store.dart';
 import 'package:fact_app/features/collection/application/collection_sync.dart';
+import 'package:fact_app/features/creator/data/key_value_creator_draft_store.dart';
 import 'package:fact_app/features/daily/data/key_value_daily_zone_version_store.dart';
 import 'package:fact_app/features/daily/data/key_value_trip_wishlist_store.dart';
 import 'package:fact_app/features/facts/application/read_days_providers.dart';
@@ -67,6 +68,9 @@ List<String> accountScopedKeys(String userId) => <String>[
   KeyValueTripWishlistStore.storageKeyFor(userId),
   // P64: die zuletzt bestätigte Fassung der Daily-Zone des Kontos.
   KeyValueDailyZoneVersionStore.storageKeyFor(userId),
+  // P66: der Creator-Entwurf des Kontos. Die PWA nimmt
+  // `fact_creator_draft` beim Abmelden nicht mit (E-174).
+  KeyValueCreatorDraftStore.storageKeyFor(userId),
 ];
 
 /// Entfernt alle [accountScopedKeys] von [userId] aus [store].

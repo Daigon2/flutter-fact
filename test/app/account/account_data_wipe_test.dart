@@ -16,6 +16,7 @@ import 'package:fact_app/features/collection/domain/entities/collect_attempt.dar
 import 'package:fact_app/features/collection/domain/entities/collect_outcome.dart';
 import 'package:fact_app/features/collection/domain/failures/collect_failure.dart';
 import 'package:fact_app/features/collection/domain/repositories/collection_repository.dart';
+import 'package:fact_app/features/creator/data/key_value_creator_draft_store.dart';
 import 'package:fact_app/features/daily/data/key_value_daily_zone_version_store.dart';
 import 'package:fact_app/features/daily/data/key_value_trip_wishlist_store.dart';
 import 'package:fact_app/features/discovery/data/key_value_location_prime_store.dart';
@@ -124,6 +125,8 @@ void main() {
       KeyValueTripWishlistStore.storageKeyFor('user-1'): '["rom"]',
       KeyValueTripWishlistStore.storageKeyFor('user-2'): '["wien"]',
       KeyValueDailyZoneVersionStore.storageKeyFor('user-1'): '3',
+      KeyValueCreatorDraftStore.storageKeyFor('user-1'): '{"title":"A"}',
+      KeyValueCreatorDraftStore.storageKeyFor('user-2'): '{"title":"B"}',
     });
     auth = FakeAuthRepository(
       initial: const AuthSession.signedIn(userId: 'user-1'),
@@ -189,6 +192,12 @@ void main() {
       '["wien"]',
     );
     expect(stored(savedOf('user-2')), '[4]');
+    // P66: der Creator-Entwurf des Kontos geht, der des anderen bleibt.
+    expect(stored(KeyValueCreatorDraftStore.storageKeyFor('user-1')), isNull);
+    expect(
+      stored(KeyValueCreatorDraftStore.storageKeyFor('user-2')),
+      '{"title":"B"}',
+    );
     expect(stored(KeyValueActiveHuntStore.storageKeyFor('user-1')), isNull);
     expect(stored(KeyValueActiveHuntStore.storageKey), guestHunt);
     expect(stored(KeyValueFirstLaunchStore.storageKey), isNull);

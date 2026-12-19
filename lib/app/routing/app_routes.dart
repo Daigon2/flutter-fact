@@ -67,6 +67,9 @@ import 'package:fact_app/features/city/domain/entities/city.dart';
 import 'package:fact_app/features/collection/application/library_city_key.dart';
 import 'package:fact_app/features/collection/application/library_providers.dart';
 import 'package:fact_app/features/collection/presentation/pages/collection_page.dart';
+import 'package:fact_app/features/creator/presentation/pages/creator_page.dart';
+import 'package:fact_app/features/creator/presentation/widgets/creator_profile_hint.dart';
+import 'package:fact_app/features/creator/presentation/widgets/my_stories_section.dart';
 import 'package:fact_app/features/daily/presentation/daily_map_switch.dart';
 import 'package:fact_app/features/daily/presentation/daily_page.dart';
 import 'package:fact_app/features/daily/presentation/daily_today_row.dart';
@@ -460,6 +463,8 @@ class CollectionRoute extends GoRouteData with $CollectionRoute {
         // P23: die Medaillen gehören `progression` (Regel 8).
         medalsEarned: ref.watch(earnedMedalCountProvider),
         medalSlot: const MedalSection(),
+        // P66: „Meine Geschichten“ gehört `creator` (Regel 8).
+        myStoriesSlot: const MyStoriesSection(),
         // P62: der Stempel am Buchdeckel, Kennungen wie die Bände.
         sealedCities: <String>{
           for (final String slug
@@ -561,6 +566,19 @@ class ProfileRoute extends GoRouteData with $ProfileRoute {
           rankingVisibility: const RankingVisibilitySwitch(),
           // P54: der Schalter gehört `daily` (Regel 8).
           dailyOnMap: const DailyMapSwitch(),
+          // P66: der Hinweis gehört `creator`, die Zahl der Funde `facts`.
+          creatorHint: CreatorProfileHint(
+            collectedCount: ref.watch(collectedFactsProvider).length,
+            isSignedIn: ref.watch(
+              authSessionProvider.select(
+                (AuthSession session) => session.isSignedIn,
+              ),
+            ),
+            onOpen: () => unawaited(const CreatorRoute().push<void>(context)),
+            onSignIn: () => unawaited(
+              const LoginRoute(returnToOrigin: true).push<void>(context),
+            ),
+          ),
           // P60: Name, Fakten, Münzen und Serie für den Pass.
           passport: _passportFacts(ref),
           onSignIn: () => unawaited(
@@ -746,6 +764,27 @@ class DailyRoute extends GoRouteData with $DailyRoute {
         showMap: () => const MapRoute().go(context),
       ),
     ),
+  );
+}
+
+/// Eine eigene Geschichte schreiben, `/creator` (P66).
+///
+/// Ein Vollbild über dem Profil, wie die Daily über ihrem Ausgangsort. Die
+/// PWA führt nach dem Einreichen auf die Karte (`app.jsx:1292-1293`), wo die
+/// Geschichte als „In Prüfung“ stünde; hier steht sie nicht auf der Karte,
+/// darum führt der Weg zu „Meine Geschichten“ im Reisebuch (J59).
+@TypedGoRoute<CreatorRoute>(path: '/creator')
+class CreatorRoute extends GoRouteData with $CreatorRoute {
+  /// Erzeugt die Route.
+  const CreatorRoute();
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) => CreatorPage(
+    onClose: () =>
+        context.canPop() ? context.pop() : const ProfileRoute().go(context),
+    onSignIn: () =>
+        unawaited(const LoginRoute(returnToOrigin: true).push<void>(context)),
+    onShowStories: () => const CollectionRoute().go(context),
   );
 }
 
