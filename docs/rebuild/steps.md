@@ -126,7 +126,11 @@ Pakete P06 bis P11.
   `p64-daily.md`),
   Kartenbild (P65, fertig: Himmel und Vignette hell und dunkel, Stadtkugeln
   unter Zoom 11 mit Flug, Ring am Ballon der Karte unten; Kachelfehler nicht
-  baubar; E-170 bis E-173, J57, `p65-kartenbild.md`).
+  baubar; E-170 bis E-173, J57, `p65-kartenbild.md`),
+  Kiosk und Level-Münzen auf dem Server (P44a, nur lokal fertig: 28 Teile zu
+  Preisen der PWA, Kauf über `buy_cosmetic_item`, Level 2 bis 10 zahlen je
+  einmal 50 bis 1000 Münzen, Nachzahlung; E-179, E-180, D28, D29,
+  `p44-kiosk.md`; die App folgt mit P44b).
   Sie stehen nur in
   `docs/rebuild/queue.md`.
 - **Die Titel** sind die aus `REBUILD_STATUS.md`, wo nötig ins Deutsche

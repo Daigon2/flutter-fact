@@ -312,9 +312,13 @@ Stand in `lib/`, bevor es baut.
   Inhalte ins Bundle, solange `city_texts` sie nicht trägt (nach
   Empfehlung, betrifft nur die Ablage). Erledigt am 16.12.2026, Inhalt aus
   `city-intros.jsx` erzeugt; Herkunft der Bilder: J20.
-- [ ] **P44 Kiosk und Level-Belohnungen (DB und App).** J3 und J4 sind entschieden:
-  Kauf-RPC auf `cosmetic_items`, Preise aus der PWA, Anprobieren an der
-  Figur; Level-Aufstieg zahlt Münzen über eine eigene `reward_rule`.
+- [x] **P44a Kiosk und Level-Münzen auf dem Server.** Erledigt am 19.12.2026, nur lokal (`docs/rebuild/p44-kiosk.md`, E-179, E-180, D28, D29).
+- [ ] **P44b Kiosk in der App.** Kiosk-Bildschirm über `get_kiosk` und
+  `buy_cosmetic_item` (Serverpreis, Fehlercodes aus `p44-kiosk.md`),
+  Anprobieren an der Figur vor dem Kauf, Anziehen über `set_equipment`.
+  Münzstand aus dem Server nach Kauf und nach jedem Fund; Hinweis beim
+  Level-Aufstieg mit den Münzen aus `get_my_level_rewards`. Levelkurve der App
+  per Test an `private.levels` binden. Braucht P44a.
 
 Was in bestehende Pakete einfließt, steht dort: Rätsel-Toleranzen in P13
 und P21, Medaillen-Stufen in P23, Daily als Feed in P22 (nach J5),

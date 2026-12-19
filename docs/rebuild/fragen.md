@@ -509,6 +509,47 @@ einen Fakt machen:
 kaum jemand schaffen; die Redaktion übersetzt ohnehin. Bis zur Antwort reicht
 P66 ein, was es hat, und die Geschichten warten als „In Prüfung“.
 
+### D28 Kiosk-Teile, die eine Stadt verraten
+**Lage, gesehen mit P44a:** Die PWA verkauft fünf Hüte erst nach zehn
+Geschichten in einer bestimmten Stadt (Trachtenhut München, Lorbeerkranz Rom
+und so weiter) und acht Sticker, je einer für das Band einer Stadt im
+Reisebuch. Im Schema darf eine Stadt-Medaille nie `public_safe` sein, und
+`set_equipment` zieht nur `public_safe`-Teile an. Ein Hut in der Rangliste
+sagte allen, wo jemand gesammelt hat. Sticker passen außerdem nicht zu
+`user_equipment`: dort gibt es je Platz ein Teil, die PWA klebt einen je Stadt.
+**Möglichkeiten:**
+1. Stadt-Teile wie Stadt-Medaillen: nie öffentlich. `set_equipment` erlaubt
+   sie trotzdem, Rangliste und Spielerkarte zeigen sie nicht (die Policy
+   `safe_cosmetic` filtert das schon). Sticker werden nicht angezogen; das
+   Reisebuch zeigt jeden gekauften Sticker am Band seiner Stadt.
+2. Stadt-Teile gelten als öffentlich; wer einen Trachtenhut trägt, zeigt das
+   bewusst.
+3. Stadt-Teile bleiben draußen.
+
+**Empfehlung:** 1. Es folgt der Regel, die du für Medaillen schon gezogen hast,
+und lässt den Kauf trotzdem zu. Bis dahin stehen die 13 Teile mit Preis als
+Entwurf in der Datenbank; freischalten ist ein `update` auf `status`.
+
+### D29 Level-Münzen im Belohnungsrahmen: so in Ordnung?
+**Lage, gebaut mit P44a:** J4 verlangt Münzen je Level. Ich habe sie in deinen
+Rahmen aus `reward_extensibility` gehängt: je Level ein Anlass `level_2` bis
+`level_10` mit eigener Regel (nur Münzen, XP und Punkte sind per Prüfung 0),
+Quelle `source_kind = 'level'` mit Spalte `level`, gezahlt von einem Trigger
+auf `app.progress_totals`, wenn eine Server-Funktion XP erhöht. Weil das Level
+mitten in `collect_fact` erreicht wird und die Quittung erst danach entsteht,
+ist `reward_sources.command_operation` für Level leer (eine Prüfung erzwingt:
+nur für Level). Die Levelkurve steht dafür neu in `private.levels`.
+**Möglichkeiten:**
+1. So lassen.
+2. Statt des Triggers eine eigene Funktion, die die App nach jedem Fund
+   aufruft. Dann zahlt ein Konto nur, wenn die App fragt.
+3. Ein Anlass `level_up` mit Beträgen je Level in einer eigenen Tabelle; dafür
+   müsste `guard_cause_journal` den Betrag anders finden.
+
+**Empfehlung:** 1. Jede Zahlung bleibt an eine Regel, einen Anspruch und eine
+Journalzeile gebunden wie beim Rätsel, und kein Client kann eine Zahlung
+auslösen oder vergessen. Einzelheiten in `docs/rebuild/p44-kiosk.md`.
+
 ## An Janek
 
 ### J49 Teilen von Akte und Tagesgeschichte
