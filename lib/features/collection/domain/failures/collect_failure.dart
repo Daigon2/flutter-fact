@@ -72,5 +72,18 @@ final class CollectOperationConflict extends CollectFailure {
 /// Operationskennung sinnvoll ist.
 final class CollectUnavailable extends CollectFailure {
   /// Erzeugt den Fall.
-  const CollectUnavailable({super.code, super.stackTrace});
+  const CollectUnavailable({
+    super.code,
+    super.stackTrace,
+    this.reachedServer = false,
+  });
+
+  /// Ob der Server geantwortet hat (P69).
+  ///
+  /// `false`: die Anfrage kam nie an oder die Antwort nie zurück, also ein
+  /// Netzfehler. `true`: der Server hat geantwortet, aber mit etwas, das die
+  /// App nicht als Ablehnung kennt (`0A000`, ein unbekannter Text, eine
+  /// Antwort ohne lesbare Daten). Im letzten Fall kann er sogar gebucht
+  /// haben; die App darf dem Nutzer dann nicht „kein Netz" sagen.
+  final bool reachedServer;
 }

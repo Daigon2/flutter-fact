@@ -323,6 +323,15 @@ und P21, Medaillen-Stufen in P23, Daily als Feed in P22 (nach J5),
 Spielerkarte mit Geschichten und Titel in P10, Reisebuch-Bereiche in P09c,
 Jagd-Feinschliff und Creator bei ihren Schritten nach v1.
 - [x] **P68 Kontrastprüfung misst Verläufe** (E-191). Erledigt am 19.12.2026: Text auf einem Verlauf zählt gegen jede Verlaufsfarbe unter seinen Glyphen, Schwellen unverändert; behoben Stadtkugel, Unterzeile der Jagd-Blase und Kopf des Rätsels (`p68-verlaeufe.md`, E-197 bis E-199, J65).
+- [x] **P69 Abgelehntes Sammeln sichtbar machen** (App-Teil von P49, E-120). Erledigt am 19.12.2026: jede Ablehnung von `collect_fact` und „schon gesammelt“ bekommt einen Satz als Hinweis über der Seite, Uhr und alte Messung teilen sich einen, Serverregel unverändert (`p69-sammeln-abgelehnt.md`, E-200, E-201, J66).
+- [ ] **P70 Unabhängige Prüfung des Kiosks** (P44a bis P44d). Weil es um Münzen
+  geht: ein Prüfer, der den Code nicht gebaut hat, liest Migration, RPCs und
+  App-Seite auf Fehler (doppelt kaufen, negativer Stand, Preisänderung, Gast).
+  Was er belegt findet, wird mit Test behoben, SQL nur als Migration.
+- [ ] **P71 Text für die Löschseite** (Vorarbeit für P14b). Fertiger Seitentext
+  auf Deutsch und Englisch in `docs/store/konto-loeschen.md`: App-Name, Schritte,
+  was gelöscht wird und was bleibt, Kontaktadresse als Platzhalter. Veröffentlicht
+  wird er außerhalb dieses Repos.
 - [x] **P10 Rangliste** über `get_leaderboard` und `get_player_card`.
   Erledigt am 16.12.2026 (`docs/rebuild/p10-rangliste.md`): Liste, eigener
   Platz und Spielerkarte im Profil, Platz im Reisebuch. Geschichten und Titel
@@ -394,8 +403,8 @@ Jagd-Feinschliff und Creator bei ihren Schritten nach v1.
   (Empfehlung D15, nur App). Fließtext linksbündig statt Blocksatz.
   Erledigt am 16.12.2026: passt kein Fakt zum Thema, sagt die App das.
 - [ ] **P49 Sammeln bei falsch gestellter Uhr** (Vorschlag aus P46, E-120). Wartet
-  auf D13. Dazu ein Satz in der App, wenn der Server ein Sammeln ablehnt; heute
-  steht das nur im Protokoll.
+  auf D13. Der Satz in der App, wenn der Server ein Sammeln ablehnt, ist mit
+  P69 gebaut.
 - [x] **P46 Durchlauf am Android-Emulator** (Janek, 16.12.2026). Erledigt am
   16.12.2026 (`docs/rebuild/p46-emulator.md`): 20 Funde, E-109 bis E-128, davon
   17 behoben. Offen: E-120 (E-127 und E-128 mit P50). Nicht prüfbar waren Merken (P09c) und

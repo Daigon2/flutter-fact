@@ -60,6 +60,7 @@ void main() {
         measuredAtUtc: DateTime.utc(2026, 12, 16, 12),
       ),
       isMounted: () => true,
+      messenger: null,
     );
     await tester.pump();
     expect(collection.attempts, 1);

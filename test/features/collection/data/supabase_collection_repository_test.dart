@@ -139,9 +139,17 @@ void main() {
       (request) => reply(request, <String, dynamic>{'api_version': 1}),
     );
 
+    // P69: der Server hat geantwortet, vielleicht sogar gebucht. Das ist
+    // kein Netzfehler, und die App darf das nicht so nennen.
     await expectLater(
       repo.collect(attempt),
-      throwsA(isA<CollectUnavailable>()),
+      throwsA(
+        isA<CollectUnavailable>().having(
+          (f) => f.reachedServer,
+          'reachedServer',
+          isTrue,
+        ),
+      ),
     );
   });
 
@@ -198,7 +206,13 @@ void main() {
       );
       await expectLater(
         repo.collect(attempt),
-        throwsA(isA<CollectUnavailable>()),
+        throwsA(
+          isA<CollectUnavailable>().having(
+            (f) => f.reachedServer,
+            'reachedServer',
+            isTrue,
+          ),
+        ),
       );
 
       final offline = repository(
@@ -206,7 +220,13 @@ void main() {
       );
       await expectLater(
         offline.collect(attempt),
-        throwsA(isA<CollectUnavailable>()),
+        throwsA(
+          isA<CollectUnavailable>().having(
+            (f) => f.reachedServer,
+            'reachedServer',
+            isFalse,
+          ),
+        ),
       );
     });
   });

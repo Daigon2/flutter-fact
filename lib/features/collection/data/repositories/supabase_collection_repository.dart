@@ -135,13 +135,16 @@ class SupabaseCollectionRepository implements CollectionRepository {
         return factory(code, s);
       }
     }
-    return CollectUnavailable(code: code, stackTrace: s);
+    return CollectUnavailable(code: code, stackTrace: s, reachedServer: true);
   }
 
   static CollectOutcome _outcome(Object? answer) {
     final Object? data = answer is Map ? answer['data'] : null;
     if (data is! Map) {
-      throw const CollectUnavailable(code: 'collect_fact_without_data');
+      throw const CollectUnavailable(
+        code: 'collect_fact_without_data',
+        reachedServer: true,
+      );
     }
     try {
       return CollectOutcome(
@@ -162,6 +165,7 @@ class SupabaseCollectionRepository implements CollectionRepository {
       throw CollectUnavailable(
         code: 'collect_fact_unreadable',
         stackTrace: stackTrace,
+        reachedServer: true,
       );
     }
   }
