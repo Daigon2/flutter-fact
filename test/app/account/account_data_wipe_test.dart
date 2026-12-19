@@ -33,6 +33,7 @@ import 'package:fact_app/features/identity/presentation/notifiers/auth_providers
 import 'package:fact_app/features/identity/presentation/notifiers/first_launch_providers.dart';
 import 'package:fact_app/features/settings/data/key_value_appearance_stores.dart';
 import 'package:fact_app/features/settings/data/key_value_audio_mode_store.dart';
+import 'package:fact_app/features/settings/data/key_value_audio_settings_store.dart';
 import 'package:fact_app/features/settings/data/key_value_language_preference_store.dart';
 import 'package:fact_app/features/settings/data/key_value_text_size_store.dart';
 import 'package:fact_app/kernel/puzzle_difficulty.dart';
@@ -80,6 +81,11 @@ void main() {
     // P60: Design und Figur bleiben wie in der PWA (`storage.jsx:97`).
     KeyValueThemeChoiceStore.storageKey: 'dark',
     KeyValueFigureChoiceStore.storageKey: 'female',
+    // P61: die Audio-Einstellungen gehören zum Gerät.
+    KeyValueAudioSettingsStore.tempoKey: '1.25',
+    KeyValueAudioSettingsStore.voiceKey: 'Helena',
+    KeyValueAudioSettingsStore.headphonesKey: true,
+    KeyValueAudioSettingsStore.helpKey: true,
   };
 
   Object? stored(String key) => device.readString(key) ?? device.readBool(key);

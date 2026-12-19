@@ -40,6 +40,7 @@ import 'package:fact_app/features/facts/application/fact_speech_providers.dart';
 import 'package:fact_app/features/facts/domain/entities/fact.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_id.dart';
 import 'package:fact_app/features/settings/application/audio_mode_providers.dart';
+import 'package:fact_app/features/settings/application/audio_settings_providers.dart';
 import 'package:fact_app/map/domain/map_overlay.dart';
 import 'package:fact_app/services/audio/tone_providers.dart';
 import 'package:fact_app/services/location/device_position.dart';
@@ -172,18 +173,29 @@ class FactBeaconNotifier extends Notifier<int> {
     required double bearing,
     required double distanceInMeters,
   }) async {
+    // Nach links oder rechts nur im Kopfhörer-Modus (P61), wie die Quelle
+    // (`audio-player.jsx:319`). Über den Lautsprecher eines Telefons ginge
+    // eine Seite fast verloren.
     await ref
         .read(toneServiceProvider)
-        .playTone(factBeaconAsset, balance: factBeaconBalanceOf(bearing));
+        .playTone(
+          factBeaconAsset,
+          balance: ref.read(headphoneModeProvider)
+              ? factBeaconBalanceOf(bearing)
+              : 0,
+        );
     await Future<void>.delayed(factBeaconSpeechDelay);
     if (!ref.mounted) {
       return;
     }
     final AppStrings strings = ref.read(appStringsProvider);
     final String title = _titleOf(target.id);
+    final SpeechPreferences preferences = ref.read(speechPreferencesProvider);
     await ref
         .read(speechServiceProvider)
         .speak(
+          rate: preferences.rate,
+          voiceId: preferences.voiceId,
           text: strings.text(
             'audio.beacon.prompt',
             params: <String, String>{

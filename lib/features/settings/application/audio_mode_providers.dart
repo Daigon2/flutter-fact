@@ -1,4 +1,8 @@
+import 'package:fact_app/core/localization/localization_providers.dart';
+import 'package:fact_app/features/settings/application/audio_settings_providers.dart';
 import 'package:fact_app/features/settings/domain/audio_mode_store.dart';
+import 'package:fact_app/features/settings/domain/audio_settings.dart';
+import 'package:fact_app/services/speech/speech_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Riverpod-Komposition der Audio-Guide-Präferenz (ADR-005: Riverpod ist der
@@ -69,12 +73,57 @@ class AudioModeNotifier extends Notifier<bool> {
   /// (`riverpod-3.4.2/lib/src/core/element.dart:372-374`), `true` auf `true`
   /// benachrichtigt also niemanden. Per Test zugesichert.
   ///
-  /// Es gibt hier absichtlich kein `disable()`. Der Ausschalter sitzt laut
-  /// `audio.dialog.body` im Profil und entsteht mit dem
-  /// Einstellungs-Bildschirm; der Vertrag kann es längst, siehe
-  /// [AudioModeStore.setEnabled].
-  Future<void> enable() async {
-    state = true;
-    await ref.read(audioModeStoreProvider).setEnabled(true);
+  /// Der Ausschalter sitzt laut `audio.dialog.body` im Profil, siehe [set]
+  /// (P61).
+  Future<void> enable() => set(on: true);
+
+  /// Schaltet den Audio-Guide, der Schalter im Profil (P61).
+  ///
+  /// Beim ersten Einschalten auf diesem Gerät liest die App die Hilfe vor,
+  /// wie die Quelle an beiden Stellen, an denen man ihn einschaltet
+  /// (`screen-auth.jsx:413-416`, `screen-profil.jsx:2058-2061`). Ob sie lief,
+  /// merkt `fact_audio_help_shown`; danach gibt es sie über den Knopf.
+  Future<void> set({required bool on}) async {
+    state = on;
+    await ref.read(audioModeStoreProvider).setEnabled(on);
+    if (!on || !ref.mounted) {
+      return;
+    }
+    final AudioSettingsStore settings = ref.read(audioSettingsStoreProvider);
+    if (settings.readHelpAnnounced()) {
+      return;
+    }
+    await settings.markHelpAnnounced();
+    if (ref.mounted) {
+      await announceHelp();
+    }
+  }
+
+  /// Liest die Hilfe vor, `AudioPlayer.announceHelp` (`audio-player.jsx`),
+  /// der Knopf `audio.settings.help` im Profil.
+  ///
+  /// In der Sprache der App, mit Tempo und Stimme aus dem Profil. Auch bei
+  /// ausgeschaltetem Audio-Guide, wie in der Quelle: wer die Hilfe hören will,
+  /// soll sie hören, bevor er sich entscheidet.
+  Future<void> announceHelp() {
+    final SpeechPreferences preferences = ref.read(speechPreferencesProvider);
+    return ref
+        .read(speechServiceProvider)
+        .speak(
+          text: ref.read(appStringsProvider).text('audio.help.greeting'),
+          languageTag: helpLanguageTagFor(ref.read(appLanguageProvider).code),
+          rate: preferences.rate,
+          voiceId: preferences.voiceId,
+        );
   }
 }
+
+/// Das BCP-47-Kennzeichen der Hilfe für [languageCode].
+///
+/// Dieselbe Zuordnung wie `speechLanguageTagFor` in
+/// `features/facts/application/` (`audio-player.jsx:17-18`). Sie steht hier
+/// ein zweites Mal, weil `facts` schon `settings` liest und ein Import in
+/// die Gegenrichtung beide Features aneinanderketten würde. Ein Test hält
+/// beide gleich (`audio_settings_providers_test.dart`).
+String helpLanguageTagFor(String languageCode) =>
+    languageCode == 'en' ? 'en-GB' : 'de-DE';

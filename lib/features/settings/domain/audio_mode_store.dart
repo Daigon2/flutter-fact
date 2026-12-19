@@ -18,19 +18,12 @@
 /// Wiedergabe und Sprachausgabe sind Transport und landen unter `services`. Was
 /// hier steht, ist die **Absicht des Nutzers**, nicht der Weg zum Lautsprecher.
 ///
-/// ## Was die Quelle noch kennt und hier absichtlich fehlt
+/// ## Was die Quelle noch kennt und woanders liegt
 ///
-/// - **`fact_audio_help_shown`** (`storage.jsx:177-178`). Steuert
-///   ausschließlich, ob die gesprochene Begrüßung `audio.help.greeting` beim
-///   Aktivieren wiederholt wird (`screen-auth.jsx:413-416`). Ohne
-///   Sprachausgabe hat dieser Zustand keinen Leser. Er ist bekannt und bleibt
-///   bewusst offen (E-15 in `REBUILD_STATUS.md`). Ein Flag ohne Konsumenten
-///   wäre nur ein
-///   zweiter Ort, der falsch sein kann.
-/// - **`fact_audio_rate`, `fact_audio_voice`, `fact_headphone_mode`**
-///   (`storage.jsx:168-175`). Gehören zum Audio-Abschnitt der Einstellungen
-///   (`audio.settings.*`), nicht zu diesem Dialog. Sie kommen mit dem
-///   Einstellungs-Bildschirm, nicht auf Vorrat.
+/// - **`fact_audio_help_shown`, `fact_audio_rate`, `fact_audio_voice`,
+///   `fact_headphone_mode`** (`storage.jsx:296-306`). Seit P61 in
+///   `AudioSettingsStore` (`audio_settings.dart`), dem Audio-Abschnitt des
+///   Profils.
 /// - **Das Ereignis `fact-audio-mode-changed`** (`storage.jsx:164`). Der
 ///   Kommentar dort nennt den Grund: globale Gesten-Listener in `app.jsx`
 ///   hören darauf. Das ist ein Ersatz für fehlende Zustandsverwaltung im
@@ -60,8 +53,8 @@ abstract interface class AudioModeStore {
   /// Nimmt bewusst einen Bool und ist nicht wie `markLaunched` ein
   /// Einbahn-Schalter: die Quelle führt `fact_audio_mode` als Wahrheitswert
   /// (`storage.jsx:162`), und der Dialogtext verspricht das Ausschalten im
-  /// Profil. Heute ruft nur der Audio-Dialog mit `true` auf; der Ausschalter
-  /// entsteht mit dem Einstellungs-Bildschirm.
+  /// Profil. Der Audio-Dialog schaltet ein, der Schalter im Profil (P61) in
+  /// beide Richtungen.
   ///
   /// Idempotent: derselbe Wert zweimal ist erlaubt und ändert nichts.
   Future<void> setEnabled(bool enabled);

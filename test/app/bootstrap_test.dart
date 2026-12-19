@@ -49,12 +49,15 @@ import 'package:fact_app/features/progression/application/progress_providers.dar
 import 'package:fact_app/features/puzzles/application/puzzle_providers.dart';
 import 'package:fact_app/features/settings/application/appearance_providers.dart';
 import 'package:fact_app/features/settings/application/audio_mode_providers.dart';
+import 'package:fact_app/features/settings/application/audio_settings_providers.dart';
 import 'package:fact_app/features/settings/application/text_size_providers.dart';
 import 'package:fact_app/features/settings/data/key_value_audio_mode_store.dart';
+import 'package:fact_app/features/settings/data/key_value_audio_settings_store.dart';
 import 'package:fact_app/features/settings/data/key_value_language_preference_store.dart';
 import 'package:fact_app/features/settings/data/key_value_text_size_store.dart';
 import 'package:fact_app/features/settings/domain/appearance.dart';
 import 'package:fact_app/features/settings/domain/audio_mode_store.dart';
+import 'package:fact_app/features/settings/domain/audio_settings.dart';
 import 'package:fact_app/features/settings/domain/text_size.dart';
 import 'package:fact_app/map/presentation/avatar/avatar_motion.dart';
 import 'package:fact_app/map/presentation/avatar/avatar_providers.dart';
@@ -606,6 +609,21 @@ void main() {
       addTearDown(container.dispose);
 
       expect(container.read(audioModeStoreProvider).isEnabled(), isTrue);
+    });
+
+    test('bindet die Audio-Einstellungen an den Speicher (P61)', () {
+      final container = ProviderContainer(
+        overrides: _overrides(
+          preferences: InMemoryKeyValueStore(<String, Object>{
+            KeyValueAudioSettingsStore.tempoKey: '1.25',
+            KeyValueAudioSettingsStore.headphonesKey: true,
+          }),
+        ),
+      );
+      addTearDown(container.dispose);
+
+      expect(container.read(speechTempoProvider), SpeechTempo.fast);
+      expect(container.read(headphoneModeProvider), isTrue);
     });
 
     test('bindet die Ausrichtung der Karte an den Speicher (P26c)', () {

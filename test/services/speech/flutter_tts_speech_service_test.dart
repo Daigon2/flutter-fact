@@ -1,5 +1,6 @@
 import 'package:fact_app/services/speech/flutter_tts_speech_service.dart';
 import 'package:fact_app/services/speech/speech_service.dart';
+import 'package:fact_app/services/speech/speech_voice.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_tts/flutter_tts.dart';
@@ -115,6 +116,23 @@ void main() {
 
       expect(tts.calls, contains('setSpeechRate:1.0'));
     });
+
+    test(
+      'die Stufen des Profils werden halbiert und nie verdoppelt (P61)',
+      () async {
+        // E-71: wer den Wert des Profils direkt an das Paket gäbe, machte aus
+        // „Schnell“ 1,25 und damit mehr als das Schnellste, was es kann.
+        for (final (double rate, String expected) in <(double, String)>[
+          (0.85, 'setSpeechRate:0.425'),
+          (1, 'setSpeechRate:0.5'),
+          (1.25, 'setSpeechRate:0.625'),
+        ]) {
+          tts.calls.clear();
+          await service.speak(text: 'Hallo', languageTag: 'de-DE', rate: rate);
+          expect(tts.calls, contains(expected));
+        }
+      },
+    );
 
     test('halb so schnell wird 0,25', () async {
       await service.speak(text: 'Hallo', languageTag: 'de-DE', rate: 0.5);
@@ -318,6 +336,76 @@ void main() {
         tts.calls,
         contains('setVoice:Daniel|en-GB|com.apple.voice.enhanced.en-GB.Daniel'),
       );
+    });
+
+    test(
+      'die gewählte Stimme geht vor, auch wenn eine bessere da ist (P61)',
+      () async {
+        tts.voices = <Object?>[anna, helena, daniel];
+
+        await service.speak(
+          text: 'Hallo',
+          languageTag: 'de-DE',
+          voiceId: 'com.apple.voice.default.de-DE.Anna',
+        );
+
+        expect(
+          tts.calls,
+          contains('setVoice:Anna|de-DE|com.apple.voice.default.de-DE.Anna'),
+        );
+      },
+    );
+
+    test(
+      'eine gewählte Stimme einer anderen Sprache liest nicht (P61)',
+      () async {
+        tts.voices = <Object?>[anna, helena, daniel];
+
+        await service.speak(
+          text: 'Hallo',
+          languageTag: 'de-DE',
+          voiceId: 'com.apple.voice.enhanced.en-GB.Daniel',
+        );
+
+        expect(
+          tts.calls,
+          contains(
+            'setVoice:Helena|de-DE|com.apple.voice.premium.de-DE.Helena',
+          ),
+        );
+      },
+    );
+
+    test(
+      'eine gewählte Stimme, die es nicht mehr gibt, fällt zurück',
+      () async {
+        tts.voices = <Object?>[anna, helena];
+
+        await service.speak(
+          text: 'Hallo',
+          languageTag: 'de-DE',
+          voiceId: 'weg',
+        );
+
+        expect(
+          tts.calls,
+          contains(
+            'setVoice:Helena|de-DE|com.apple.voice.premium.de-DE.Helena',
+          ),
+        );
+      },
+    );
+
+    test('meldet die Stimmen des Geräts für das Profil (P61)', () async {
+      tts.voices = <Object?>[anna, daniel];
+
+      final List<SpeechVoice> voices = await service.voices();
+
+      expect(voices.map((SpeechVoice v) => v.name), <String>['Anna', 'Daniel']);
+    });
+
+    test('ohne Stimmen meldet es keine', () async {
+      expect(await service.voices(), isEmpty);
     });
 
     test('ohne passende Stimme bleibt es bei der Sprache', () async {

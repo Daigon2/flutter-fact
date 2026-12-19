@@ -62,9 +62,9 @@
 ///
 /// ## Was hier bewusst fehlt
 ///
-/// **Eine gespeicherte Stimme.** Die beste Gerätestimme wählt (P39)
-/// [bestSpeechVoice]; eine Auswahl durch den Nutzer kommt mit dem
-/// Einstellungs-Bildschirm (E-71). **Die iOS-Audio-Kategorie** (`setIosAudioCategory`):
+/// **Eine eigene Stimmenwahl.** Die gewählte Stimme kommt als `voiceId` mit
+/// jedem Vortrag herein (P61), und [chosenSpeechVoice] fällt auf
+/// [bestSpeechVoice] zurück, wenn sie nicht passt. **Die iOS-Audio-Kategorie** (`setIosAudioCategory`):
 /// ob der Vortrag über den Klingelton-Kanal oder den Medienkanal läuft und was
 /// bei aktivem Stummschalter passiert, ist am Gerät zu messen und nicht zu
 /// raten. Steht als Gerätefrage im Protokoll.
@@ -139,6 +139,7 @@ final class FlutterTtsSpeechService implements SpeechService {
     required String text,
     required String languageTag,
     double rate = defaultSpeechRate,
+    String? voiceId,
   }) async {
     // **`_guard(_tts.stop)` und nicht das öffentliche [stop].** Der
     // Unterschied ist ein `idle`, das hier niemand braucht: es liegt zwischen
@@ -154,9 +155,10 @@ final class FlutterTtsSpeechService implements SpeechService {
       return;
     }
     _lastText = text;
-    final SpeechVoice? voice = bestSpeechVoice(
+    final SpeechVoice? voice = chosenSpeechVoice(
       await _availableVoices(),
       languageTag,
+      preferredId: voiceId,
     );
     await _guard(() async {
       // **Erst die Sprache, dann die Stimme.** `setLanguage` setzt auf iOS
@@ -193,6 +195,9 @@ final class FlutterTtsSpeechService implements SpeechService {
       return const <SpeechVoice>[];
     }
   }
+
+  @override
+  Future<List<SpeechVoice>> voices() => _availableVoices();
 
   @override
   Future<void> pause() => _guard(_tts.pause);

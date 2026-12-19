@@ -8,6 +8,7 @@ import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/primary_button.dart';
 import 'package:fact_app/features/profile/presentation/widgets/delete_account_dialog.dart';
+import 'package:fact_app/features/profile/presentation/widgets/profile_audio_settings.dart';
 import 'package:fact_app/features/profile/presentation/widgets/profile_passport.dart';
 import 'package:fact_app/features/profile/presentation/widgets/profile_section.dart';
 import 'package:fact_app/features/profile/presentation/widgets/profile_setting_row.dart';
@@ -23,8 +24,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 ///
 /// Gebaut sind die Rangliste (P10), Einstellungen (Sprache, Schriftgröße,
 /// Tutorial erneut), der aufklappbare Bereich Rechtliches und An- oder
-/// Abmelden, die Medaillen (P23) sowie Pass, Design und Figur (P60). Vitrine
-/// und Audio fehlen noch. Der
+/// Abmelden, die Medaillen (P23), Pass, Design und Figur (P60) sowie der
+/// Audio-Guide (P61). Die Vitrine fehlt noch. Der
 /// Benutzername ist einmalig (Runde 2) und hat deshalb keinen Knopf zum
 /// Ändern.
 ///
@@ -156,6 +157,14 @@ class ProfilePage extends ConsumerWidget {
               ),
               const SizedBox(height: 12),
               _settings(ref, strings, colors),
+              const SizedBox(height: 12),
+              // P61, `screen-profil.jsx:2047`: nach den Einstellungen und
+              // aufklappbar wie Rechtliches.
+              ProfileSection(
+                icon: '🎧',
+                title: strings.text('audio.settings.section'),
+                child: const ProfileAudioSettings(),
+              ),
               const SizedBox(height: 12),
               ProfileSection(
                 icon: '§',
