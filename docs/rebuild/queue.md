@@ -313,12 +313,12 @@ Stand in `lib/`, bevor es baut.
   Empfehlung, betrifft nur die Ablage). Erledigt am 16.12.2026, Inhalt aus
   `city-intros.jsx` erzeugt; Herkunft der Bilder: J20.
 - [x] **P44a Kiosk und Level-Münzen auf dem Server.** Erledigt am 19.12.2026, nur lokal (`docs/rebuild/p44-kiosk.md`, E-179, E-180, D28, D29).
-- [ ] **P44b Kiosk in der App.** Kiosk-Bildschirm über `get_kiosk` und
-  `buy_cosmetic_item` (Serverpreis, Fehlercodes aus `p44-kiosk.md`),
-  Anprobieren an der Figur vor dem Kauf, Anziehen über `set_equipment`.
-  Münzstand aus dem Server nach Kauf und nach jedem Fund; Hinweis beim
-  Level-Aufstieg mit den Münzen aus `get_my_level_rewards`. Levelkurve der App
-  per Test an `private.levels` binden. Braucht P44a.
+- [x] **P44b Kiosk in der App.** Erledigt am 19.12.2026: Kauf mit Serverpreis und wiederholbarer Operation, Anziehen, Anprobe in 2D, Gäste mit Bundle-Katalog, Level-Hinweis je Level und Konto, Zugänge aus Profil, Münz-Blase und „Dein Weg“ (`p44-kiosk.md`, E-181 bis E-185, J60, D30).
+- [ ] **P44c Gekauftes sichtbar machen.** Die 3D-Figur zieht an, was das
+  Konto trägt (`setOutfit` aus der PWA nachbauen, `tourist-character.js`
+  kann heute keine Kleidung, E-183), Spur und Funkeln auf der Karte, Einband
+  und Sticker im Reisebuch, Rahmen und Titel im Profil und in der Rangliste.
+  Danach fällt der Hinweis `kiosk.effectsLater` weg (J60). Braucht P44b.
 
 Was in bestehende Pakete einfließt, steht dort: Rätsel-Toleranzen in P13
 und P21, Medaillen-Stufen in P23, Daily als Feed in P22 (nach J5),

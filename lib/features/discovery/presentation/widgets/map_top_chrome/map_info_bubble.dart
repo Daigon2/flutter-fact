@@ -181,20 +181,38 @@ class _MapInfoBubbleState extends State<MapInfoBubble>
 
 /// Inhalt der Münz-Blase, `screen-map.jsx:5046-5056`.
 ///
-/// **Ohne den Knopf „Zum Kiosk“** (J3): den Kiosk gibt es erst mit P44.
-/// Der Text `map.coinsExplain` bleibt wie in der Quelle, auch der Satz über
-/// den Kiosk; Frage J12 in `docs/rebuild/fragen.md`.
+/// Mit dem Knopf „Zum Kiosk“, seit es den Kiosk gibt (P44b, J3, J12). Ohne
+/// Ziel ([onOpenKiosk] `null`) bleibt er weg.
 class _MapCoinInfo extends StatelessWidget {
-  const _MapCoinInfo({required this.text});
+  const _MapCoinInfo({required this.text, this.kioskLabel, this.onOpenKiosk});
 
   final String text;
 
+  /// `map.coinsOpenKiosk`.
+  final String? kioskLabel;
+
+  final VoidCallback? onOpenKiosk;
+
   @override
   Widget build(BuildContext context) {
-    return Text(
+    final Widget body = Text(
       text,
       // `fontFamily: 'DM Sans', fontSize: 14, lineHeight: 1.45`.
       style: FactTypography.bodyText.copyWith(fontSize: 14, height: 1.45),
+    );
+    final VoidCallback? open = onOpenKiosk;
+    if (open == null || kioskLabel == null) {
+      return body;
+    }
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        body,
+        // `marginTop: 10`.
+        const SizedBox(height: 10),
+        _MapInfoAction(label: '$kioskLabel ›', onPressed: open),
+      ],
     );
   }
 }

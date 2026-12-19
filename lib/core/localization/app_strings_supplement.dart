@@ -485,6 +485,68 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'wallet.myStoryWithdrawn': 'Zurückgezogen',
     'wallet.myStoriesFailed':
         'Deine Geschichten ließen sich nicht laden. Hast du gerade Netz?',
+    // P44b: der Kiosk kauft auf dem Server. Die PWA bucht im Gerät, kennt
+    // weder Gäste ohne Kauf noch einen geänderten Preis, kein Netz oder eine
+    // Ablehnung, und verspricht Wirkungen, die es im Neubau noch nicht gibt
+    // (J60).
+    'kiosk.guestHint':
+        'Kaufen geht mit einem Konto. Ansehen kannst du alles auch so.',
+    'kiosk.effectsLater':
+        'Was du kaufst, gehört dir und bleibt ausgewählt. Auf Karte, Figur, '
+        'Reisebuch und Profil siehst du es mit einem der nächsten Updates.',
+    'kiosk.priceChanged':
+        'Der Preis hat sich gerade geändert, er liegt jetzt bei {n} Coins. '
+        'Abgebucht wurde nichts.',
+    'kiosk.buyUnreachable':
+        'Der Kauf kam nicht durch. Versuch es noch einmal, doppelt bezahlst '
+        'du nicht.',
+    'kiosk.buyRejected': 'Das ging gerade nicht. Abgebucht wurde nichts.',
+    'kiosk.retry': 'Noch einmal versuchen',
+    'kiosk.loadFailed': 'Der Kiosk ließ sich nicht laden. Hast du gerade Netz?',
+    'kiosk.equipFailed':
+        'Die Auswahl ließ sich nicht speichern. Hast du gerade Netz?',
+    'kiosk.cityFrom': 'Ab {n} Geschichten in {city}',
+    'kiosk.item.shirt_navy': 'T-Shirt Marineblau',
+    'kiosk.item.shirt_forest': 'T-Shirt Waldgrün',
+    'kiosk.item.shirt_sun': 'T-Shirt Sonnengelb',
+    'kiosk.item.shirt_berry': 'T-Shirt Beere',
+    'kiosk.item.shirt_night': 'T-Shirt Nachtschwarz',
+    'kiosk.item.shirt_gold': 'T-Shirt Gold',
+    'kiosk.item.head_cap_blue': 'Kappe Blau',
+    'kiosk.item.head_cap_green': 'Kappe Grün',
+    'kiosk.item.head_beanie': 'Mütze',
+    'kiosk.item.head_sunhat': 'Sonnenhut',
+    'kiosk.item.head_tracht': 'Trachtenhut',
+    'kiosk.item.head_laurel': 'Lorbeerkranz',
+    'kiosk.item.head_skipper': 'Schiffermütze',
+    'kiosk.item.head_tricorn': 'Dreispitz',
+    'kiosk.item.head_straw': 'Strohhut',
+    'kiosk.item.eyes_sun': 'Sonnenbrille',
+    'kiosk.item.back_pack': 'Rucksack',
+    'kiosk.item.neck_scarf_muc': 'Schal Weiß-Blau',
+    'kiosk.item.neck_scarf_rom': 'Schal Rot-Gold',
+    'kiosk.item.sparkle_collect': 'Funkeln beim Sammeln',
+    'kiosk.item.trail_dots': 'Fußspur auf der Karte',
+    'kiosk.item.trail_gold': 'Goldene Spur',
+    'kiosk.item.cover_linen': 'Einband Leinen',
+    'kiosk.item.cover_ink': 'Einband Tinte',
+    'kiosk.item.cover_leather': 'Ledereinband mit Prägung',
+    'kiosk.item.cover_gilded': 'Goldschnitt',
+    'kiosk.item.sticker_muc': 'Sticker Frauenkirche',
+    'kiosk.item.sticker_rom': 'Sticker Kolosseum',
+    'kiosk.item.sticker_reg': 'Sticker Steinerne Brücke',
+    'kiosk.item.sticker_pas': 'Sticker Dreiflüsseeck',
+    'kiosk.item.sticker_pir': 'Sticker Salzpfanne',
+    'kiosk.item.sticker_goe': 'Sticker Gänseliesel',
+    'kiosk.item.sticker_bol': 'Sticker Zwei Türme',
+    'kiosk.item.frame_simple': 'Profilrahmen Sonnenuntergang',
+    'kiosk.item.frame_ocean': 'Profilrahmen Meer',
+    'kiosk.item.title_flaneur': 'Flaneur',
+    'kiosk.item.title_spurnase': 'Spürnase',
+    'kiosk.item.title_chronist': 'Stadtchronist',
+    'kiosk.item.title_legende': 'Lebende Legende',
+    'kiosk.item.sticker_wei': 'Sticker Goethes Feder',
+    'kiosk.item.coat_explorer': 'Entdecker-Mantel',
   },
   AppLanguage.en: <String, String>{
     'auth.divider.or': 'or',
@@ -687,6 +749,63 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'wallet.myStoryWithdrawn': 'Withdrawn',
     'wallet.myStoriesFailed':
         'Your stories couldn’t be loaded. Are you online?',
+    'kiosk.guestHint':
+        'Buying needs an account. You can look at everything without one.',
+    'kiosk.effectsLater':
+        'Whatever you buy is yours and stays selected. It will show up on '
+        'the map, your figure, the travel book and your profile in one of '
+        'the next updates.',
+    'kiosk.priceChanged':
+        'The price has just changed and is now {n} coins. Nothing was '
+        'charged.',
+    'kiosk.buyUnreachable':
+        'The purchase didn’t go through. Try again, you won’t pay twice.',
+    'kiosk.buyRejected': 'That didn’t work. Nothing was charged.',
+    'kiosk.retry': 'Try again',
+    'kiosk.loadFailed': 'The shop couldn’t be loaded. Are you online?',
+    'kiosk.equipFailed': 'Your choice couldn’t be saved. Are you online?',
+    'kiosk.cityFrom': 'From {n} stories in {city}',
+    'kiosk.item.shirt_navy': 'Navy T-shirt',
+    'kiosk.item.shirt_forest': 'Forest T-shirt',
+    'kiosk.item.shirt_sun': 'Sunshine T-shirt',
+    'kiosk.item.shirt_berry': 'Berry T-shirt',
+    'kiosk.item.shirt_night': 'Midnight T-shirt',
+    'kiosk.item.shirt_gold': 'Gold T-shirt',
+    'kiosk.item.head_cap_blue': 'Blue cap',
+    'kiosk.item.head_cap_green': 'Green cap',
+    'kiosk.item.head_beanie': 'Beanie',
+    'kiosk.item.head_sunhat': 'Sun hat',
+    'kiosk.item.head_tracht': 'Bavarian hat',
+    'kiosk.item.head_laurel': 'Laurel wreath',
+    'kiosk.item.head_skipper': 'Skipper cap',
+    'kiosk.item.head_tricorn': 'Tricorne',
+    'kiosk.item.head_straw': 'Straw hat',
+    'kiosk.item.eyes_sun': 'Sunglasses',
+    'kiosk.item.back_pack': 'Backpack',
+    'kiosk.item.neck_scarf_muc': 'Blue and white scarf',
+    'kiosk.item.neck_scarf_rom': 'Red and gold scarf',
+    'kiosk.item.sparkle_collect': 'Sparkle on collect',
+    'kiosk.item.trail_dots': 'Footprint trail',
+    'kiosk.item.trail_gold': 'Golden trail',
+    'kiosk.item.cover_linen': 'Linen cover',
+    'kiosk.item.cover_ink': 'Ink cover',
+    'kiosk.item.cover_leather': 'Embossed leather cover',
+    'kiosk.item.cover_gilded': 'Gilded edges',
+    'kiosk.item.sticker_muc': 'Frauenkirche sticker',
+    'kiosk.item.sticker_rom': 'Colosseum sticker',
+    'kiosk.item.sticker_reg': 'Stone Bridge sticker',
+    'kiosk.item.sticker_pas': 'Three Rivers sticker',
+    'kiosk.item.sticker_pir': 'Salt pan sticker',
+    'kiosk.item.sticker_goe': 'Goose Girl sticker',
+    'kiosk.item.sticker_bol': 'Two Towers sticker',
+    'kiosk.item.frame_simple': 'Sunset profile frame',
+    'kiosk.item.frame_ocean': 'Ocean profile frame',
+    'kiosk.item.title_flaneur': 'Flâneur',
+    'kiosk.item.title_spurnase': 'Sleuth',
+    'kiosk.item.title_chronist': 'City Chronicler',
+    'kiosk.item.title_legende': 'Living Legend',
+    'kiosk.item.sticker_wei': "Goethe's quill sticker",
+    'kiosk.item.coat_explorer': "Explorer's coat",
   },
 };
 

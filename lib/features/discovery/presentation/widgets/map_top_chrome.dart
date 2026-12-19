@@ -121,6 +121,7 @@ class MapTopChrome extends ConsumerStatefulWidget {
     required this.onModeSelected,
     this.xp = 0,
     this.onShowAllLevels,
+    this.onOpenKiosk,
     this.onCityTap,
     this.onCompassTap,
     this.compassLabelKey = 'map.myLocation',
@@ -189,6 +190,11 @@ class MapTopChrome extends ConsumerStatefulWidget {
   /// Von außen gesetzt, weil das Blatt „Dein Weg“ zu `progression` gehört
   /// und dieses Feature dessen Oberfläche nicht sehen darf (Regel 8).
   final VoidCallback? onShowAllLevels;
+
+  /// Ziel von „Zum Kiosk“ in der Münz-Blase, `fact-open-kiosk` in der Quelle
+  /// (`screen-map.jsx:5050`). `null` heißt: kein Knopf. Von außen gesetzt
+  /// aus demselben Grund wie [onShowAllLevels] (P44b).
+  final VoidCallback? onOpenKiosk;
 
   /// Der gerade aktive Modus.
   final MapMode mode;
@@ -268,6 +274,11 @@ class _MapTopChromeState extends ConsumerState<MapTopChrome> {
   void _showAllLevels() {
     setState(() => _topic = null);
     widget.onShowAllLevels?.call();
+  }
+
+  void _openKiosk() {
+    setState(() => _topic = null);
+    widget.onOpenKiosk?.call();
   }
 
   @override
@@ -428,7 +439,11 @@ class _MapTopChromeState extends ConsumerState<MapTopChrome> {
                 ? MapInfoBubble.coinsArrowRight
                 : MapInfoBubble.levelArrowRight,
             child: coinsOpen
-                ? _MapCoinInfo(text: strings.text('map.coinsExplain'))
+                ? _MapCoinInfo(
+                    text: strings.text('map.coinsExplain'),
+                    kioskLabel: strings.text('map.coinsOpenKiosk'),
+                    onOpenKiosk: widget.onOpenKiosk == null ? null : _openKiosk,
+                  )
                 : _MapLevelInfo(
                     xp: widget.xp,
                     strings: strings,

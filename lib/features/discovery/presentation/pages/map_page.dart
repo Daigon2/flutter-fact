@@ -153,6 +153,7 @@ class MapPage extends ConsumerStatefulWidget {
     this.userMarker,
     this.huntOverlay,
     this.onShowLevelPath,
+    this.onOpenKiosk,
     this.onShowCities,
     this.onOpenDaily,
     this.onOpenFact,
@@ -204,6 +205,10 @@ class MapPage extends ConsumerStatefulWidget {
   /// `progression/presentation`, und dieses Feature darf es nicht sehen
   /// (Regel 8). Ohne Ziel zeigt die Blase den Knopf nicht.
   final VoidCallback? onShowLevelPath;
+
+  /// Öffnet den Kiosk, das Ziel von „Zum Kiosk“ in der Münz-Blase (P44b).
+  /// Nullbar aus demselben Grund wie [onShowLevelPath].
+  final VoidCallback? onOpenKiosk;
 
   /// Öffnet das Städte-Blatt, der Tipp auf die Stadt-Pille (P42).
   ///
@@ -1437,6 +1442,7 @@ class _MapPageState extends ConsumerState<MapPage> {
           // XP-Zahl, die auch Level und Prozent liefert.
           xp: ref.watch(shownProgressProvider).xp,
           onShowAllLevels: widget.onShowLevelPath,
+          onOpenKiosk: widget.onOpenKiosk,
           mode: mode,
           onModeSelected: ref.read(mapModeProvider.notifier).select,
           // `null`, solange es keine Ortung gibt: dann zeigt die Quelle nicht

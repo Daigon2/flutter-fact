@@ -32,6 +32,7 @@ import 'package:fact_app/features/progression/application/leaderboard_providers.
 import 'package:fact_app/features/progression/application/medal_providers.dart';
 import 'package:fact_app/features/progression/application/progress_providers.dart';
 import 'package:fact_app/features/progression/domain/entities/ranked_player.dart';
+import 'package:fact_app/features/progression/presentation/pages/kiosk_page.dart';
 import 'package:fact_app/features/progression/presentation/widgets/ranking_visibility_switch.dart';
 import 'package:fact_app/features/settings/application/text_size_providers.dart';
 import 'package:fact_app/features/settings/domain/text_size.dart';
@@ -286,6 +287,20 @@ void main() {
       expect(find.text('Dein Rang'), findsNothing);
       expect(find.text('Schließen'), findsNothing);
     });
+  });
+
+  testWidgets('P44b: der Kiosk-Eingang öffnet den Kiosk, auch für Gäste', (
+    tester,
+  ) async {
+    await pumpApp(tester);
+    await openProfile(tester);
+    expect(
+      find.text('Kleidung für deinen Avatar, Rahmen, Sticker und Extras'),
+      findsOneWidget,
+    );
+    await tapText(tester, 'Kiosk');
+
+    expect(find.byType(KioskPage), findsOneWidget);
   });
 
   testWidgets('P54: auch ein Gast schaltet die Geschichte auf der Karte ab', (

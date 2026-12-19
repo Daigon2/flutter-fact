@@ -56,8 +56,8 @@ void main() {
   String branchPath(StatefulShellBranch branch) =>
       (branch.routes.single as GoRoute).path;
 
-  test('der Routenbaum besteht aus einer Shell und acht Seiten daneben', () {
-    expect($appRoutes, hasLength(9));
+  test('der Routenbaum besteht aus einer Shell und neun Seiten daneben', () {
+    expect($appRoutes, hasLength(10));
     expect($appRoutes.whereType<StatefulShellRoute>(), hasLength(1));
   });
 
@@ -79,6 +79,8 @@ void main() {
       '/daily',
       // P66: der Creator, ein Vollbild über dem Profil.
       '/creator',
+      // P44b: der Kiosk, ebenso.
+      '/kiosk',
       '/login',
       '/new-password',
       '/signup',
@@ -117,6 +119,7 @@ void main() {
     expect(const ChallengesRoute().location, '/challenges');
     expect(const ProfileRoute().location, '/profile');
     expect(const SplashRoute().location, '/splash');
+    expect(const KioskRoute().location, '/kiosk');
     expect(const LoginRoute().location, '/login');
     expect(const SignupRoute().location, '/signup');
     expect(const NewPasswordRoute().location, '/new-password');

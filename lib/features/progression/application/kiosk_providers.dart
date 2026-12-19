@@ -1,0 +1,305 @@
+import 'dart:async';
+
+import 'package:fact_app/core/types/operation_id.dart';
+import 'package:fact_app/features/progression/application/progress_providers.dart';
+import 'package:fact_app/features/progression/domain/entities/progress_snapshot.dart';
+import 'package:fact_app/features/progression/domain/kiosk.dart';
+import 'package:fact_app/features/progression/domain/level.dart';
+import 'package:fact_app/features/progression/domain/level_rewards.dart';
+import 'package:fact_app/features/progression/domain/repositories/kiosk_repository.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+/// Der Adapter auf Kiosk und Level-Münzen. `bootstrap()` setzt den echten
+/// ein.
+final kioskRepositoryProvider = Provider<KioskRepository>(
+  (ref) => unavailableKioskRepository,
+);
+
+/// Merkzettel der gemeldeten Level. `bootstrap()` setzt den Gerätespeicher
+/// ein.
+final levelUpSeenStoreProvider = Provider<LevelUpSeenStore>(
+  (ref) => InMemoryLevelUpSeenStore(),
+);
+
+/// Der Katalog für [account] (`null` für Gäste), je Konto geführt wie alle
+/// Stände in `progression` (E-100): B sieht nie Besitz oder Guthaben von A.
+///
+/// Ohne stilles Wiederholen: der Kiosk hat dafür einen Knopf, und ohne Netz
+/// soll die App den Server nicht im Hintergrund weiter fragen.
+final kioskCatalogProvider = FutureProvider.autoDispose
+    .family<KioskCatalog, String?>(
+      (ref, account) => ref.watch(kioskRepositoryProvider).catalog(account),
+      retry: (int retryCount, Object error) => null,
+    );
+
+/// Die Level-Münzen von [account], für „Dein Weg“.
+final levelRewardsProvider = FutureProvider.autoDispose
+    .family<LevelRewards, String>(
+      (ref, account) =>
+          ref.watch(kioskRepositoryProvider).levelRewards(account),
+      retry: (int retryCount, Object error) => null,
+    );
+
+/// Was [account] angezogen hat, mit Anziehen über `set_equipment`.
+final kioskEquipmentProvider = AsyncNotifierProvider.autoDispose
+    .family<KioskEquipmentNotifier, KioskEquipment, String>(
+      KioskEquipmentNotifier.new,
+      retry: (int retryCount, Object error) => null,
+    );
+
+/// Hält die Auswahl eines Kontos.
+class KioskEquipmentNotifier extends AsyncNotifier<KioskEquipment> {
+  /// [account] ist das Konto.
+  KioskEquipmentNotifier(this.account);
+
+  /// Wessen Auswahl das ist.
+  final String account;
+
+  @override
+  Future<KioskEquipment> build() =>
+      ref.watch(kioskRepositoryProvider).equipment(account);
+
+  /// Zieht [item] auf [slot] an, `null` für „Standard“. Gibt den Fehler
+  /// zurück, `null` bei Erfolg. Nach einem Konflikt steht der Stand des
+  /// Servers da, und ein zweiter Tipp gelingt.
+  Future<KioskFailure?> equip(String slot, KioskItem? item) async {
+    final KioskRepository repository = ref.read(kioskRepositoryProvider);
+    final KioskEquipment current = state.value ?? await future;
+    if (!ref.mounted) {
+      return const KioskUnreachable('disposed');
+    }
+    try {
+      final KioskEquipment next = await repository.equip(
+        account,
+        slot: slot,
+        itemId: item?.id,
+        expectedVersion: current.version,
+      );
+      if (ref.mounted) {
+        state = AsyncData<KioskEquipment>(next);
+      }
+      return null;
+    } on KioskFailure catch (failure) {
+      if (ref.mounted && failure is KioskEquipConflict) {
+        ref.invalidateSelf();
+      }
+      return failure;
+    }
+  }
+}
+
+/// Ein Kauf, der noch keine Antwort hat: Teil, gezeigter Preis und die
+/// Operation, die bis zur Antwort dieselbe bleibt.
+typedef PendingKioskPurchase = ({
+  String itemId,
+  int shownPrice,
+  String operationId,
+});
+
+/// Stand des Kaufens für ein Konto.
+final class KioskPurchaseState {
+  /// Erzeugt den Stand.
+  const KioskPurchaseState({
+    this.pending,
+    this.busy = false,
+    this.failure,
+    this.done,
+  });
+
+  /// Nichts läuft.
+  static const KioskPurchaseState idle = KioskPurchaseState();
+
+  /// Der Kauf ohne Antwort. Er bleibt nach [KioskUnreachable] stehen, damit
+  /// „Noch einmal“ dieselbe Operation schickt.
+  final PendingKioskPurchase? pending;
+
+  /// Eine Anfrage läuft.
+  final bool busy;
+
+  /// Der letzte Fehler.
+  final KioskFailure? failure;
+
+  /// Der letzte gelungene Kauf.
+  final KioskPurchase? done;
+}
+
+/// Das Kaufen im Kiosk, je Konto.
+///
+/// Nicht `autoDispose`: schließt jemand den Kiosk, während ein Kauf ohne
+/// Antwort blieb, gilt die Operation weiter, und der nächste Versuch für
+/// dasselbe Teil zum selben Preis schickt sie wieder. Der Server antwortet
+/// dann mit dem Ergebnis des ersten Versuchs (`command_begin`), statt ein
+/// zweites Mal abzubuchen.
+final kioskPurchaseProvider =
+    NotifierProvider.family<KioskPurchaseNotifier, KioskPurchaseState, String>(
+      KioskPurchaseNotifier.new,
+    );
+
+/// Kauft und hält die Operation bis zur Antwort.
+class KioskPurchaseNotifier extends Notifier<KioskPurchaseState> {
+  /// [account] ist das Konto.
+  KioskPurchaseNotifier(this.account);
+
+  /// Wessen Käufe das sind.
+  final String account;
+
+  @override
+  KioskPurchaseState build() => KioskPurchaseState.idle;
+
+  /// Kauft [item] zum angezeigten Preis.
+  ///
+  /// Nach dem Kauf steht das Guthaben aus der Antwort in der Münzpille, der
+  /// Katalog liest neu, und das Teil wird angezogen, wie in der PWA
+  /// (`screen-profil.jsx:537-544`). Bei 40001 liest der Katalog neu, und der
+  /// nächste Kauf zeigt und schickt den neuen Preis mit neuer Operation.
+  Future<void> buy(KioskItem item) async {
+    if (state.busy) {
+      return;
+    }
+    final PendingKioskPurchase? before = state.pending;
+    final PendingKioskPurchase pending =
+        before != null &&
+            before.itemId == item.id &&
+            before.shownPrice == item.price
+        ? before
+        : (
+            itemId: item.id,
+            shownPrice: item.price,
+            operationId: newOperationId(),
+          );
+    state = KioskPurchaseState(pending: pending, busy: true);
+    try {
+      final KioskPurchase purchase = await ref
+          .read(kioskRepositoryProvider)
+          .buy(
+            account,
+            itemId: pending.itemId,
+            shownPrice: pending.shownPrice,
+            operationId: pending.operationId,
+          );
+      if (!ref.mounted) {
+        return;
+      }
+      state = KioskPurchaseState(done: purchase);
+      ref
+          .read(progressProvider(account).notifier)
+          .applyCoinBalance(purchase.coinBalance);
+      ref.invalidate(kioskCatalogProvider(account));
+      // Nur, solange jemand die Auswahl zeigt (der Kiosk); sonst gäbe es
+      // niemanden, der den neuen Stand hält.
+      if (ref.exists(kioskEquipmentProvider(account))) {
+        unawaited(
+          ref
+              .read(kioskEquipmentProvider(account).notifier)
+              .equip(item.slot, item.copyWith(owned: true)),
+        );
+      }
+    } on KioskUnreachable catch (failure) {
+      if (ref.mounted) {
+        state = KioskPurchaseState(pending: pending, failure: failure);
+      }
+    } on KioskFailure catch (failure) {
+      if (!ref.mounted) {
+        return;
+      }
+      state = KioskPurchaseState(failure: failure);
+      if (failure is KioskPriceChanged) {
+        ref.invalidate(kioskCatalogProvider(account));
+      }
+      if (failure case KioskNotEnoughCoins(balance: final int balance)) {
+        ref.read(progressProvider(account).notifier).applyCoinBalance(balance);
+      }
+    }
+  }
+
+  /// Nimmt Fehler und Erfolgsmeldung weg; ein offener Kauf bleibt.
+  void dismiss() {
+    if (!state.busy) {
+      state = KioskPurchaseState(pending: state.pending);
+    }
+  }
+}
+
+/// Die Hinweise „Level erreicht“ (P44b), eine Warteschlange für das
+/// angemeldete Konto. Die App-Shell zeigt die erste.
+///
+/// Geprüft wird, wenn das Level aus dem angezeigten Stand steigt. Dann liest
+/// der Provider `get_my_level_rewards` für die gezahlten Münzen und den
+/// Münzstand neu: `collect_fact` meldet das Guthaben vor der Level-Zahlung
+/// (`docs/rebuild/p44-kiosk.md`, Abschnitt „Für P44b“). Ein Kontowechsel
+/// leert die Schlange.
+final levelUpNoticeProvider =
+    NotifierProvider<LevelUpNoticeNotifier, List<LevelUpNotice>>(
+      LevelUpNoticeNotifier.new,
+    );
+
+/// Vergleicht das Level mit dem Merkzettel und reiht Aufstiege ein.
+class LevelUpNoticeNotifier extends Notifier<List<LevelUpNotice>> {
+  @override
+  List<LevelUpNotice> build() {
+    final String? account = ref.watch(progressionAccountProvider);
+    if (account == null) {
+      return const <LevelUpNotice>[];
+    }
+    ref.listen<ProgressSnapshot?>(
+      progressProvider(
+        account,
+      ).select((AsyncValue<ProgressSnapshot> p) => p.hasError ? null : p.value),
+      (ProgressSnapshot? before, ProgressSnapshot? after) {
+        if (after != null) {
+          unawaited(_check(account, levelForXp(after.xp).level));
+        }
+      },
+      fireImmediately: true,
+    );
+    return const <LevelUpNotice>[];
+  }
+
+  bool _checking = false;
+
+  Future<void> _check(String account, int level) async {
+    final LevelUpSeenStore store = ref.read(levelUpSeenStoreProvider);
+    final int? seen = store.read(account);
+    if (seen == null) {
+      // Erster Stand auf diesem Gerät: still übernehmen, ohne Anfrage. Die
+      // Kurve der App ist per Test die des Servers.
+      await store.write(account, level);
+      return;
+    }
+    if (level <= seen || _checking) {
+      return;
+    }
+    _checking = true;
+    try {
+      final LevelRewards rewards = await ref
+          .read(kioskRepositoryProvider)
+          .levelRewards(account);
+      if (!ref.mounted || ref.read(progressionAccountProvider) != account) {
+        return;
+      }
+      final LevelUpCheck check = levelUpNoticesSince(
+        seen: store.read(account),
+        rewards: rewards,
+      );
+      await store.write(account, check.seen);
+      if (!ref.mounted || check.notices.isEmpty) {
+        return;
+      }
+      state = <LevelUpNotice>[...state, ...check.notices];
+      // Die Level-Münzen stehen im Guthaben, aber nicht in der Antwort des
+      // Sammelns. Neu lesen; das Level ändert sich dadurch nicht.
+      ref.invalidate(progressProvider(account));
+    } on KioskFailure {
+      // Beim nächsten Anstieg wieder; der Merkzettel bleibt, wie er war.
+    } finally {
+      _checking = false;
+    }
+  }
+
+  /// Nimmt die vorderste Meldung weg.
+  void dismiss() {
+    if (state.isNotEmpty) {
+      state = state.sublist(1);
+    }
+  }
+}

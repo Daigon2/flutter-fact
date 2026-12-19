@@ -5,8 +5,14 @@ import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
+import 'package:fact_app/core/widgets/primary_button.dart';
+import 'package:fact_app/features/progression/application/kiosk_providers.dart';
+import 'package:fact_app/features/progression/application/leaderboard_providers.dart';
 import 'package:fact_app/features/progression/application/progress_providers.dart';
+import 'package:fact_app/features/progression/domain/kiosk.dart';
 import 'package:fact_app/features/progression/domain/level.dart';
+import 'package:fact_app/features/progression/domain/level_rewards.dart';
+import 'package:fact_app/features/progression/presentation/kiosk_look.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -17,7 +23,10 @@ import 'package:go_router/go_router.dart';
 /// `maxHeight: '88%'`, Ecken 22 oben, Abdunklung 55 Prozent
 /// (`:1206-1210`). Der Aufrufer bestimmt, von wo es kommt: von der Level-Blase
 /// auf der Karte (P35) oder aus dem Profil (P40).
-Future<void> showLevelPathSheet(BuildContext context) {
+Future<void> showLevelPathSheet(
+  BuildContext context, {
+  VoidCallback? onOpenKiosk,
+}) {
   return showModalBottomSheet<void>(
     context: context,
     // Über der Tab-Leiste, wie das Blatt der Quelle über allem liegt
@@ -33,24 +42,27 @@ Future<void> showLevelPathSheet(BuildContext context) {
     constraints: BoxConstraints(
       maxHeight: MediaQuery.sizeOf(context).height * 0.88,
     ),
-    builder: (context) => const LevelPathSheet(),
+    builder: (context) => LevelPathSheet(onOpenKiosk: onOpenKiosk),
   );
 }
 
 /// „Dein Weg“: alle zehn Level mit Symbol, Name, Stand und Titel (P35).
 ///
-/// ## Was hier fehlt, mit Absicht (J4)
+/// ## Münzen und Kiosk (P44b, J4, J12)
 ///
 /// Die Quelle zeigt je Level die Münzen des Aufstiegs (`🪙 +50` bis
-/// `+1000`, `FACT_LEVEL_REWARDS`), die Kiosk-Teile, die das Level freischaltet,
-/// und unten einen Knopf „Zum Kiosk“. Der Untertitel `level.pathSub` sagt
-/// „Jedes Level bringt Coins …“. Im Neubau zahlt ein Aufstieg noch nichts,
-/// und den Kiosk gibt es erst mit P44. Eine Zahl, die versprochen und nicht
-/// gebucht wird, ist der Fehler E-44. Deshalb nur die Anzeige; die Frage
-/// steht als J12 in `docs/rebuild/fragen.md`.
+/// `+1000`), die Kiosk-Teile, die das Level freischaltet, und unten einen
+/// Knopf „Zum Kiosk“, dazu den Untertitel `level.pathSub`. Die Münzen kommen
+/// hier aus `get_my_level_rewards`, also aus der Regel, die der Server
+/// wirklich zahlt, und nicht aus einer Tabelle im Bundle (E-44). Ein Gast
+/// bekommt keine Münzen und sieht deshalb weder Chips noch Untertitel.
 class LevelPathSheet extends ConsumerStatefulWidget {
   /// Erzeugt das Blatt.
-  const LevelPathSheet({super.key});
+  const LevelPathSheet({this.onOpenKiosk, super.key});
+
+  /// Ziel von „Zum Kiosk“ unten im Blatt, `null` heißt: kein Knopf. Die
+  /// Route gehört der App-Komposition (Regel 27).
+  final VoidCallback? onOpenKiosk;
 
   @override
   ConsumerState<LevelPathSheet> createState() => _LevelPathSheetState();
@@ -81,6 +93,15 @@ class _LevelPathSheetState extends ConsumerState<LevelPathSheet> {
     final int xp = ref.watch(shownProgressProvider).xp;
     final int level = levelForXp(xp).level;
     final FactColors colors = context.factColors;
+    final String? account = ref.watch(progressionAccountProvider);
+    // P44b: Münzen je Level vom Server, nur mit Konto (Gäste bekommen keine
+    // Münzen, Runde 2). Bis zur Antwort und ohne Netz keine Münz-Chips.
+    final LevelRewards? rewards = account == null
+        ? null
+        : ref.watch(levelRewardsProvider(account)).valueIfCurrent;
+    final List<KioskItem> kiosk =
+        ref.watch(kioskCatalogProvider(account)).valueIfCurrent?.items ??
+        const <KioskItem>[];
     return Semantics(
       scopesRoute: true,
       namesRoute: true,
@@ -97,12 +118,31 @@ class _LevelPathSheetState extends ConsumerState<LevelPathSheet> {
               spacing: 10,
               children: <Widget>[
                 Expanded(
-                  child: Text(
-                    strings.text('level.pathTitle'),
-                    style: FactTypography.emphasis.copyWith(
-                      fontSize: 20,
-                      color: colors.ink,
-                    ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Text(
+                        strings.text('level.pathTitle'),
+                        style: FactTypography.emphasis.copyWith(
+                          fontSize: 20,
+                          color: colors.ink,
+                        ),
+                      ),
+                      if (rewards != null)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 2),
+                          child: Text(
+                            strings.text(
+                              'level.pathSub',
+                              params: <String, String>{'xp': '$xpPerStory'},
+                            ),
+                            style: FactTypography.bodyText.copyWith(
+                              fontSize: 13,
+                              color: colors.ink3Text,
+                            ),
+                          ),
+                        ),
+                    ],
                   ),
                 ),
                 _CloseButton(
@@ -126,6 +166,25 @@ class _LevelPathSheetState extends ConsumerState<LevelPathSheet> {
                       xp: xp,
                       currentLevel: level,
                       strings: strings,
+                      coins: rewards?.coinsFor(tier.level),
+                      unlocks: <String>[
+                        for (final KioskItem item in kiosk)
+                          if (item.minLevel == tier.level)
+                            kioskItemName(strings, item.key, label: item.label),
+                      ],
+                    ),
+                  if (widget.onOpenKiosk case final VoidCallback open)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 6),
+                      child: PrimaryButton(
+                        label: '🛍 ${strings.text('level.toKiosk')}',
+                        onPressed: () {
+                          context.pop();
+                          open();
+                        },
+                        padding: const EdgeInsets.all(14),
+                        fontSize: 15,
+                      ),
                     ),
                 ],
               ),
@@ -186,8 +245,16 @@ class LevelPathRow extends StatelessWidget {
     required this.xp,
     required this.currentLevel,
     required this.strings,
+    this.coins,
+    this.unlocks = const <String>[],
     super.key,
   });
+
+  /// Münzen, die das Level zahlt (P44b), `null` ohne Konto oder Antwort.
+  final int? coins;
+
+  /// Namen der Kiosk-Teile, die das Level freischaltet.
+  final List<String> unlocks;
 
   /// Das Level dieser Zeile.
   final LevelTier tier;
@@ -355,10 +422,20 @@ class LevelPathRow extends StatelessWidget {
                   ),
                   if (tier.level >= 2) ...<Widget>[
                     const SizedBox(height: 6),
-                    _TitleChip(
-                      label:
-                          '🏷 ${strings.text('level.titleReward', params: <String, String>{'name': _name})}',
-                      colors: colors,
+                    Wrap(
+                      spacing: 6,
+                      runSpacing: 6,
+                      children: <Widget>[
+                        if (coins case final int n when n > 0)
+                          _TitleChip(label: '🪙 +$n', colors: colors),
+                        _TitleChip(
+                          label:
+                              '🏷 ${strings.text('level.titleReward', params: <String, String>{'name': _name})}',
+                          colors: colors,
+                        ),
+                        for (final String unlock in unlocks)
+                          _TitleChip(label: '🔓 $unlock', colors: colors),
+                      ],
                     ),
                   ],
                 ],

@@ -103,6 +103,7 @@ import 'package:fact_app/features/progression/application/progress_providers.dar
 import 'package:fact_app/features/progression/domain/entities/leaderboard_filter.dart';
 import 'package:fact_app/features/progression/domain/entities/medal_board.dart';
 import 'package:fact_app/features/progression/presentation/medal_look.dart';
+import 'package:fact_app/features/progression/presentation/pages/kiosk_page.dart';
 import 'package:fact_app/features/progression/presentation/widgets/leaderboard_section.dart';
 import 'package:fact_app/features/progression/presentation/widgets/level_path_sheet.dart';
 import 'package:fact_app/features/progression/presentation/widgets/medal_section.dart';
@@ -110,6 +111,8 @@ import 'package:fact_app/features/progression/presentation/widgets/ranking_visib
 import 'package:fact_app/features/progression/presentation/widgets/showcase_card.dart';
 import 'package:fact_app/features/puzzles/domain/entities/puzzle.dart';
 import 'package:fact_app/features/puzzles/presentation/widgets/fact_puzzle_section.dart';
+import 'package:fact_app/features/settings/application/appearance_providers.dart';
+import 'package:fact_app/features/settings/domain/appearance.dart';
 import 'package:fact_app/features/settings/presentation/widgets/audio_activation_dialog.dart';
 import 'package:fact_app/map/domain/map_position.dart';
 import 'package:fact_app/map/presentation/avatar/user_marker_overlay.dart';
@@ -296,7 +299,16 @@ class MapRoute extends GoRouteData with $MapRoute {
           // P35: „Alle Level ansehen“ in der Level-Blase. Das Blatt gehört
           // `progression`, die Blase `discovery`; Regel 8 lässt nur diesen
           // Adapter beide sehen.
-          onShowLevelPath: () => unawaited(showLevelPathSheet(context)),
+          // P44b: „Zum Kiosk“ unten im Blatt, derselbe Grund.
+          onShowLevelPath: () => unawaited(
+            showLevelPathSheet(
+              context,
+              onOpenKiosk: () =>
+                  unawaited(const KioskRoute().push<void>(context)),
+            ),
+          ),
+          // P44b: „Zum Kiosk“ in der Münz-Blase.
+          onOpenKiosk: () => unawaited(const KioskRoute().push<void>(context)),
           // P42: das Städte-Blatt an der Stadt-Pille, derselbe Grund.
           onShowCities: () => unawaited(openCityOverview(context, ref)),
           // P54: Ballon und Karte unten öffnen `/daily`, das Kreuz merkt den
@@ -596,6 +608,8 @@ class ProfileRoute extends GoRouteData with $ProfileRoute {
             ref.read(tourReplayProvider.notifier).request();
             const MapRoute().go(context);
           },
+          // P44b: der Kiosk gehört `progression` (Regel 8).
+          onOpenKiosk: () => unawaited(const KioskRoute().push<void>(context)),
         ),
   );
 }
@@ -785,6 +799,42 @@ class CreatorRoute extends GoRouteData with $CreatorRoute {
     onSignIn: () =>
         unawaited(const LoginRoute(returnToOrigin: true).push<void>(context)),
     onShowStories: () => const CollectionRoute().go(context),
+  );
+}
+
+/// Der Kiosk, `/kiosk` (P44b).
+///
+/// In der PWA ein Unterbildschirm des Profils (`screen-profil.jsx:1580`);
+/// hier ein Vollbild darüber wie der Creator. Erreichbar aus dem Profil, der
+/// Münz-Blase und „Dein Weg“. Figur, Münzen je Geschichte und Städtenamen
+/// gehören `settings`, `discovery` und `city`; die Route reicht sie herein.
+@TypedGoRoute<KioskRoute>(path: '/kiosk')
+class KioskRoute extends GoRouteData with $KioskRoute {
+  /// Erzeugt die Route.
+  const KioskRoute();
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) => Consumer(
+    builder: (BuildContext context, WidgetRef ref, Widget? child) {
+      final String language = ref.watch(appLanguageProvider).code;
+      return KioskPage(
+        onClose: () =>
+            context.canPop() ? context.pop() : const ProfileRoute().go(context),
+        onSignIn: () => unawaited(
+          const LoginRoute(returnToOrigin: true).push<void>(context),
+        ),
+        figure: switch (ref.watch(shownFigureProvider)) {
+          FigureChoice.male => '👦',
+          FigureChoice.female => '👧',
+        },
+        coinsPerStory: MapPage.collectCoinAmount,
+        cityNames: <String, String>{
+          for (final City city
+              in ref.watch(citiesProvider).value ?? const <City>[])
+            city.slug: city.nameIn(language),
+        },
+      );
+    },
   );
 }
 

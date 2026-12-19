@@ -54,11 +54,14 @@ import 'package:fact_app/features/identity/data/key_value_first_launch_store.dar
 import 'package:fact_app/features/identity/data/repositories/supabase_auth_repository.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/auth_providers.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/first_launch_providers.dart';
+import 'package:fact_app/features/progression/application/kiosk_providers.dart';
 import 'package:fact_app/features/progression/application/leaderboard_providers.dart';
 import 'package:fact_app/features/progression/application/medal_flair_providers.dart';
 import 'package:fact_app/features/progression/application/medal_providers.dart';
 import 'package:fact_app/features/progression/application/progress_providers.dart';
+import 'package:fact_app/features/progression/data/key_value_level_up_seen_store.dart';
 import 'package:fact_app/features/progression/data/key_value_medal_seen_store.dart';
+import 'package:fact_app/features/progression/data/supabase_kiosk_repository.dart';
 import 'package:fact_app/features/progression/data/supabase_leaderboard_repository.dart';
 import 'package:fact_app/features/progression/data/supabase_medal_repository.dart';
 import 'package:fact_app/features/progression/data/supabase_progress_repository.dart';
@@ -341,6 +344,14 @@ List<Override> productionOverrides({required KeyValueStore preferences}) {
     ),
     medalSeenStoreProvider.overrideWithValue(
       KeyValueMedalSeenStore(preferences),
+    ),
+    // P44b: Kiosk, Auswahl und Level-Münzen auf dem Server, der Merkzettel
+    // der gemeldeten Level am Gerät.
+    kioskRepositoryProvider.overrideWith(
+      (ref) => SupabaseKioskRepository(ref.watch(supabaseClientProvider)),
+    ),
+    levelUpSeenStoreProvider.overrideWithValue(
+      KeyValueLevelUpSeenStore(preferences),
     ),
     progressionAccountProvider.overrideWith(
       (ref) => ref.watch(authSessionProvider).userId,

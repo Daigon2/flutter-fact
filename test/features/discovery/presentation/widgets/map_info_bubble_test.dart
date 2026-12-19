@@ -20,10 +20,12 @@ void main() {
   setUpAll(loadAppFonts);
 
   var showAllTaps = 0;
+  var kioskTaps = 0;
   var backgroundTaps = 0;
 
   setUp(() {
     showAllTaps = 0;
+    kioskTaps = 0;
     backgroundTaps = 0;
   });
 
@@ -48,6 +50,7 @@ void main() {
     Size size = const Size(390, 844),
     double textScale = 1,
     bool withShowAll = true,
+    bool withKiosk = false,
   }) async {
     useSurface(tester, size: size);
     tester.platformDispatcher.textScaleFactorTestValue = textScale;
@@ -84,6 +87,7 @@ void main() {
                   mode: MapMode.factFinder,
                   onModeSelected: (_) {},
                   onShowAllLevels: withShowAll ? () => showAllTaps++ : null,
+                  onOpenKiosk: withKiosk ? () => kioskTaps++ : null,
                 ),
               ],
             ),
@@ -193,9 +197,18 @@ void main() {
   });
 
   group('Münz-Blase', () {
-    testWidgets('ohne Knopf „Zum Kiosk“, solange es keinen Kiosk gibt (J3)', (
+    testWidgets('„Zum Kiosk“ schließt die Blase und öffnet den Kiosk (P44b)', (
       tester,
     ) async {
+      await pumpChrome(tester, withKiosk: true);
+      await tapAndSettle(tester, coinPill());
+      await tapAndSettle(tester, find.text('Zum Kiosk ›'));
+
+      expect(kioskTaps, 1);
+      expect(bubble(), findsNothing);
+    });
+
+    testWidgets('ohne Ziel kein Knopf „Zum Kiosk“', (tester) async {
       await pumpChrome(tester);
       await tapAndSettle(tester, coinPill());
 

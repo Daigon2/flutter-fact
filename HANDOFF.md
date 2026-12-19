@@ -16,7 +16,7 @@ steht in den Dokumenten der Tabelle.
 
 ## Stand
 
-**Zuletzt aktualisiert:** 18.12.2026, nach P22 bis P24, P54, P56 bis P58, P17 bis P21b, P25, P59, dem Abgleich P55, P60 bis P66 und P44a.
+**Zuletzt aktualisiert:** 18.12.2026, nach P22 bis P24, P54, P56 bis P58, P17 bis P21b, P25, P59, dem Abgleich P55, P60 bis P66, P44a und P44b.
 
 - **35 von 50 Schritten** stehen auf `[x]`: 1 bis 22, 25 bis 27, 31, 33 bis 37,
   39 und 45 bis 47. Davon sind **20, 22 und 31 nur lokal fertig.**
@@ -39,11 +39,11 @@ steht in den Dokumenten der Tabelle.
 
 Die Reihenfolge steht in `docs/rebuild/queue.md` und wird nur dort gepflegt.
 Das oberste offene Paket ist dran. Stand 19.12.2026 nach P66: der Abgleich mit der
-Web-App (P55, `p55-abgleich.md`) und alle Pakete daraus sind erledigt. Als Nächstes P44b
-(Kiosk in der App); P41, P14b und P49 hängen an Fragen. Die Teststadt ist gebaut und
+Web-App (P55, `p55-abgleich.md`) und alle Pakete daraus sind erledigt. Als Nächstes P44c
+(Gekauftes sichtbar machen); P41, P14b und P49 hängen an Fragen. Die Teststadt ist gebaut und
 wartet auf D2, D12 und Janeks Ja. P14b (Webseite zum Löschen) gehört nicht in
 dieses Repo. Janek hat J1 bis J29 nach Empfehlung entschieden, offen sind J20
-(Bilder der Stadt-Intros), J30, J31, J33, J37 bis J39, Texte zu J41 und J42, dazu J49 (Teilen, braucht ein neues Paket); was noch zu bauen ist, steht in P41 und P44.
+(Bilder der Stadt-Intros), J30, J31, J33, J37 bis J39, Texte zu J41 und J42, dazu J49 (Teilen, braucht ein neues Paket) und die Texte zu J60; was noch zu bauen ist, steht in P41 und P44.
 An Dairen offen: D2 bis D27, Wortlaut in
 `docs/rebuild/fragen.md`. Am Gerät zu prüfen steht je Paket in der
 Warteschlange (Figur, Linie). Docker läuft;
@@ -99,6 +99,14 @@ Die letzten fünf Einträge, neueste zuerst. Wer einen neuen einträgt, streicht
 den ältesten; die vollständigen Einträge bis zum 04.09.2026 stehen im Archiv
 `docs/protocol/2026-08-bis-12.md`, neuere werden dort angehängt.
 
+### 19.12.2026, Kiosk in der App (P44b)
+
+Route `/kiosk`: Kauf mit Serverpreis und wiederholbarer Operation, Anziehen,
+Anprobe in 2D, Hinweis auf Level-Münzen je Konto. **Überraschend:** die 3D-Figur
+kann keine Kleidung tragen (kein `setOutfit`), Gekauftes ist deshalb noch nirgends
+zu sehen; dafür P44c und der Hinweis aus J60. Gäste haben keine Sitzung und
+sehen einen Katalog aus dem Bundle, den ein Test an die Migration bindet (D30).
+
 ### 19.12.2026, Kiosk und Level-Münzen in der Datenbank (P44a)
 
 Migration `20261219090000_kiosk_level_rewards.sql`: Katalog mit den Preisen der
@@ -132,12 +140,3 @@ gesammelt“, Fortsetzen binnen zehn Minuten, Zeitzone des Geräts über
 gibt es jetzt einen kleinen Plattformkanal `fact/time_zone` in `MainActivity.kt`
 und `AppDelegate.swift` (iOS nicht kompiliert). `set_daily_timezone` verlangt eine
 Fassung, die keine Funktion liefert (D26).
-
-### 19.12.2026, Reisebuch-Reste (P63)
-
-Lücken-Zeile mit „Auf der Karte suchen“ (die Karte fliegt zur Stadt, J55),
-„N in der Stadt“, „Willkommens-Intro ansehen“ und „Schon gelesen“ (mit Konto
-über `get_daily_history`, für Gäste über `reveal_daily_guess`, das nichts
-schreibt; D25). **Überraschend:** die ganzseitigen Kontrastprüfungen fanden zwei
-ältere Fehler im Reisebuch (E-166); der Kartenknopf der PWA fliegt nirgendwohin
-(E-165).

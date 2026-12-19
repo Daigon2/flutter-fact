@@ -1,0 +1,310 @@
+import 'package:fact_app/core/localization/app_language.dart';
+import 'package:fact_app/core/localization/language_preference_store.dart';
+import 'package:fact_app/core/localization/localization_providers.dart';
+import 'package:fact_app/core/theme/app_theme.dart';
+import 'package:fact_app/features/progression/application/kiosk_providers.dart';
+import 'package:fact_app/features/progression/application/progress_providers.dart';
+import 'package:fact_app/features/progression/domain/entities/progress_snapshot.dart';
+import 'package:fact_app/features/progression/domain/kiosk.dart';
+import 'package:fact_app/features/progression/domain/repositories/progress_repository.dart';
+import 'package:fact_app/features/progression/presentation/pages/kiosk_page.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../../../support/accessibility.dart';
+import '../../../../support/app_fonts.dart';
+import '../../fake_kiosk_repository.dart';
+
+class _Progress implements ProgressRepository {
+  _Progress(this.coins);
+
+  int coins;
+
+  @override
+  Future<ProgressSnapshot> read(String userId) async =>
+      ProgressSnapshot(coinBalance: coins, xp: 60, score: 0);
+}
+
+/// Der Kiosk (P44b).
+void main() {
+  setUpAll(loadAppFonts);
+
+  const String anna = 'anna';
+  late FakeKioskRepository kiosk;
+  late List<String> events;
+
+  setUp(() {
+    kiosk = FakeKioskRepository();
+    events = <String>[];
+  });
+
+  Future<void> pump(
+    WidgetTester tester, {
+    String? account = anna,
+    int coins = 1000,
+    ThemeData? theme,
+    AppLanguage language = AppLanguage.de,
+    FakeKioskRepository? repository,
+  }) async {
+    tester.view
+      ..physicalSize = const Size(390, 1800) * 3
+      ..devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    kiosk.catalogs[anna] ??= FakeKioskRepository.accountCatalog(coins: coins);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          languagePreferenceStoreProvider.overrideWithValue(
+            InMemoryLanguagePreferenceStore(language),
+          ),
+          progressionAccountProvider.overrideWithValue(account),
+          progressRepositoryProvider.overrideWithValue(_Progress(coins)),
+          kioskRepositoryProvider.overrideWithValue(repository ?? kiosk),
+        ],
+        // Ein echter Router: das Kaufblatt schließt mit `context.pop()`
+        // (ADR-004).
+        child: MaterialApp.router(
+          theme: theme ?? FactTheme.light(),
+          routerConfig: GoRouter(
+            routes: <RouteBase>[
+              GoRoute(
+                path: '/',
+                builder: (context, state) => Scaffold(
+                  body: KioskPage(
+                    onClose: () => events.add('close'),
+                    onSignIn: () => events.add('sign-in'),
+                    cityNames: const <String, String>{'muenchen': 'München'},
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> tapButton(WidgetTester tester, String slot, String? key) async {
+    final Finder button = find.byKey(KioskPage.rowButtonKey(slot, key));
+    await tester.ensureVisible(button);
+    await tester.tap(button);
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('ein Gast sieht alles, kaufen führt zur Anmeldung', (
+    tester,
+  ) async {
+    await pump(tester, account: null);
+    expect(
+      find.text(
+        'Kaufen geht mit einem Konto. Ansehen kannst du alles auch so.',
+      ),
+      findsOneWidget,
+    );
+    expect(find.textContaining('🪙 1000'), findsNothing);
+    expect(find.text('T-Shirt'), findsOneWidget);
+    await tester.tap(find.text('T-Shirt'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('T-Shirt Waldgrün'), findsOneWidget);
+    await expectMeetsGuidelines(tester, skip: guidelinesAwaitingDecision);
+
+    await tapButton(tester, 'shirt', 'shirt_navy');
+    expect(find.text('SO SIEHT ES AUS'), findsOneWidget);
+    await tester.tap(find.byKey(KioskPage.sheetActionKey));
+    await tester.pumpAndSettle();
+    expect(events, <String>['sign-in']);
+    expect(kiosk.buys, isEmpty);
+  });
+
+  testWidgets('kaufen: Preis des Servers, Guthaben danach, Teil angezogen', (
+    tester,
+  ) async {
+    await pump(tester);
+    expect(find.text('🪙 1000'), findsOneWidget);
+    await tester.tap(find.text('T-Shirt'));
+    await tester.pumpAndSettle();
+
+    await tapButton(tester, 'shirt', 'shirt_navy');
+    expect(
+      find.text('T-Shirt Marineblau für 100 Coins kaufen?'),
+      findsOneWidget,
+    );
+    expect(find.text('Du hast 1000 Coins.'), findsOneWidget);
+    await expectMeetsGuidelines(tester, skip: guidelinesAwaitingDecision);
+    await tester.tap(find.byKey(KioskPage.sheetActionKey));
+    await tester.pumpAndSettle();
+
+    expect(kiosk.buys.single.shownPrice, 100);
+    expect(find.text('SO SIEHT ES AUS'), findsNothing);
+    expect(find.text('✓ T-Shirt Marineblau gehört jetzt dir'), findsOneWidget);
+    expect(find.text('🪙 900'), findsOneWidget);
+    expect(kiosk.calls, contains('equip:$anna:shirt:id-shirt_navy'));
+    expect(find.text('✓ Ausgewählt'), findsOneWidget);
+  });
+
+  testWidgets('ein geänderter Preis wird gezeigt, nichts gebucht', (
+    tester,
+  ) async {
+    kiosk.onBuy = (_, int price) =>
+        price == 100 ? const KioskPriceChanged(120) : null;
+    await pump(tester);
+    await tester.tap(find.text('T-Shirt'));
+    await tester.pumpAndSettle();
+    kiosk.catalogs[anna] = KioskCatalog(
+      level: 1,
+      coinBalance: 1000,
+      items: <KioskItem>[
+        for (final KioskItem item in FakeKioskRepository.accountCatalog().items)
+          item.key == 'shirt_navy'
+              ? KioskItem(
+                  id: item.id,
+                  key: item.key,
+                  slot: item.slot,
+                  price: 120,
+                )
+              : item,
+      ],
+    );
+    await tapButton(tester, 'shirt', 'shirt_navy');
+    await tester.tap(find.byKey(KioskPage.sheetActionKey));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text(
+        'Der Preis hat sich gerade geändert, er liegt jetzt bei 120 Coins. '
+        'Abgebucht wurde nichts.',
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.text('T-Shirt Marineblau für 120 Coins kaufen?'),
+      findsOneWidget,
+    );
+    await tester.tap(find.byKey(KioskPage.sheetActionKey));
+    await tester.pumpAndSettle();
+    expect(kiosk.buys.last.shownPrice, 120);
+  });
+
+  testWidgets('ohne Antwort: noch einmal mit derselben Operation', (
+    tester,
+  ) async {
+    kiosk.onBuy = (_, _) => const KioskUnreachable('ClientException');
+    await pump(tester);
+    await tester.tap(find.text('T-Shirt'));
+    await tester.pumpAndSettle();
+    await tapButton(tester, 'shirt', 'shirt_navy');
+    await tester.tap(find.byKey(KioskPage.sheetActionKey));
+    await tester.pumpAndSettle();
+    expect(
+      find.text(
+        'Der Kauf kam nicht durch. Versuch es noch einmal, doppelt bezahlst '
+        'du nicht.',
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('Noch einmal versuchen'), findsOneWidget);
+    await expectMeetsGuidelines(tester, skip: guidelinesAwaitingDecision);
+
+    kiosk.onBuy = null;
+    await tester.tap(find.byKey(KioskPage.sheetActionKey));
+    await tester.pumpAndSettle();
+    expect(kiosk.buys, hasLength(2));
+    expect(kiosk.buys[1].operationId, kiosk.buys[0].operationId);
+  });
+
+  testWidgets('zu wenig Münzen: was fehlt, ohne Kaufknopf', (tester) async {
+    await pump(tester, coins: 120);
+    await tester.tap(find.text('T-Shirt'));
+    await tester.pumpAndSettle();
+    await tapButton(tester, 'shirt', 'shirt_gold');
+    expect(
+      find.text('Dir fehlen noch 1380 Coins. Sammle 28 weitere Geschichten.'),
+      findsOneWidget,
+    );
+    expect(find.byKey(KioskPage.sheetActionKey), findsNothing);
+  });
+
+  testWidgets('unter dem Level gesperrt, mit Grund', (tester) async {
+    await pump(tester);
+    await tester.tap(find.text('Mantel'));
+    await tester.pumpAndSettle();
+    expect(
+      find.text('🔒 Ab Level 5 · Einheimischer · 🪙 2500'),
+      findsOneWidget,
+    );
+    await tapButton(tester, 'coat', 'coat_explorer');
+    expect(find.textContaining('Kaufbar ab Level 5'), findsOneWidget);
+    expect(find.byKey(KioskPage.sheetActionKey), findsNothing);
+  });
+
+  testWidgets('ein eigenes Teil anziehen und zurück auf Standard', (
+    tester,
+  ) async {
+    kiosk.catalogs[anna] = KioskCatalog(
+      level: 1,
+      coinBalance: 1000,
+      items: <KioskItem>[
+        for (final KioskItem item in FakeKioskRepository.accountCatalog().items)
+          item.copyWith(owned: item.key == 'cover_ink'),
+      ],
+    );
+    await pump(tester);
+    await tester.tap(find.byKey(KioskPage.tabKey('book')));
+    await tester.pumpAndSettle();
+    expect(find.text('Gehört dir'), findsOneWidget);
+    await tapButton(tester, 'cover', 'cover_ink');
+    expect(kiosk.calls.last, 'equip:$anna:cover:id-cover_ink');
+    await tapButton(tester, 'cover', null);
+    expect(kiosk.calls.last, 'equip:$anna:cover:null');
+  });
+
+  testWidgets('englisch und dunkel', (tester) async {
+    await pump(tester, language: AppLanguage.en, theme: FactTheme.dark());
+    expect(find.text('Shop'), findsOneWidget);
+    await tester.tap(find.text('Shirt'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Navy T-shirt'), findsOneWidget);
+    expect(
+      find.text(
+        'Whatever you buy is yours and stays selected. It will show up on '
+        'the map, your figure, the travel book and your profile in one of '
+        'the next updates.',
+      ),
+      findsOneWidget,
+    );
+    await expectMeetsGuidelines(tester, skip: guidelinesAwaitingDecision);
+  });
+
+  testWidgets('kein Netz beim Laden: Hinweis und neuer Versuch', (
+    tester,
+  ) async {
+    final _FailingCatalog failing = _FailingCatalog(kiosk);
+    await pump(tester, repository: failing);
+    expect(
+      find.text('Der Kiosk ließ sich nicht laden. Hast du gerade Netz?'),
+      findsOneWidget,
+    );
+    failing.fail = false;
+    await tester.tap(find.text('Noch einmal versuchen'));
+    await tester.pumpAndSettle();
+    expect(find.text('T-Shirt'), findsOneWidget);
+  });
+}
+
+class _FailingCatalog extends FakeKioskRepository {
+  _FailingCatalog(this._inner);
+
+  final FakeKioskRepository _inner;
+  bool fail = true;
+
+  @override
+  Future<KioskCatalog> catalog(String? account) async {
+    if (fail) {
+      throw const KioskUnreachable('SocketException');
+    }
+    return _inner.catalog(account);
+  }
+}
