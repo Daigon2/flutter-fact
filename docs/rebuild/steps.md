@@ -138,7 +138,12 @@ Pakete P06 bis P11.
   Gekauftes sichtbar (P44c, fertig: 3D-Figur trägt Hemd, Kopf, Brille,
   Rucksack, Schal und Mantel auf der Karte und in der Anprobe, Rahmen und
   Titel im Profil, Titel in der eigenen Ranglistenzeile; E-183 behoben,
-  E-186, E-187, J61, D31; Spur, Funkeln, Einband und Sticker in P44d).
+  E-186, E-187, J61, D31),
+  Spur, Funkeln, Einband und Sticker (P44d, fertig: Spur als Linie hinter
+  der Figur hell und dunkel, Funkeln beim Sammeln ohne „Bewegung
+  reduzieren“, Einband färbt Regal, Deckel, Kapitel und Leser, Sticker nach
+  Besitz auf Deckel und Rücken, Unterzeilen der PWA unter jeder Abteilung;
+  E-188 bis E-190, J62, J63).
   Sie stehen nur in
   `docs/rebuild/queue.md`.
 - **Die Titel** sind die aus `REBUILD_STATUS.md`, wo nötig ins Deutsche

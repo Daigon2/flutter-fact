@@ -151,22 +151,23 @@ void main() {
     expect(built.length, before);
   });
 
-  testWidgets('P44c: die Erklärung der PWA nur, wo das Gekaufte zu sehen ist', (
+  testWidgets('P44d: unter jeder Abteilung die Erklärung der PWA', (
     tester,
   ) async {
     String sub() =>
         tester.widget<Text>(find.byKey(KioskPage.categorySubKey)).data!;
-    const String later =
-        'Was du hier kaufst, gehört dir und bleibt ausgewählt. Zu sehen ist '
-        'es mit einem der nächsten Updates.';
     await pump(tester);
     expect(
       sub(),
       'Was du hier kaufst, trägt dein Avatar auf der Karte bei jedem Schritt.',
     );
     for (final (String tab, String expected) in <(String, String)>[
-      ('map', later),
-      ('book', later),
+      ('map', 'Spuren und Effekte, die beim Gehen und Sammeln erscheinen.'),
+      (
+        'book',
+        'Ein Einband gilt für alle Bände. Sticker kleben auf dem Band ihrer '
+            'Stadt.',
+      ),
       ('profile', 'Rahmen und Titel stehen in deinem Profil.'),
     ]) {
       await tester.ensureVisible(find.byKey(KioskPage.tabKey(tab)));
@@ -174,12 +175,12 @@ void main() {
       await tester.pumpAndSettle();
       expect(sub(), expected, reason: tab);
     }
-    // Unter „Profil“ und über allem steht kein „später“ mehr (J60).
+    // Kein „später“ mehr, unter keiner Abteilung (J60, P44d).
     expect(find.textContaining('mit einem der nächsten Updates'), findsNothing);
     await expectMeetsGuidelines(tester, skip: guidelinesAwaitingDecision);
   });
 
-  testWidgets('P44c: englisch ebenso', (tester) async {
+  testWidgets('P44d: englisch ebenso', (tester) async {
     await pump(tester, language: AppLanguage.en);
     expect(
       tester.widget<Text>(find.byKey(KioskPage.categorySubKey)).data,
@@ -189,8 +190,14 @@ void main() {
     await tester.pumpAndSettle();
     expect(
       tester.widget<Text>(find.byKey(KioskPage.categorySubKey)).data,
-      'What you buy here is yours and stays selected. You’ll see it in one '
-      'of the next updates.',
+      'Trails and effects that show up while you walk and collect.',
+    );
+    await tester.tap(find.byKey(KioskPage.tabKey('book')));
+    await tester.pumpAndSettle();
+    expect(
+      tester.widget<Text>(find.byKey(KioskPage.categorySubKey)).data,
+      'A cover applies to every volume. Stickers go on the volume of their '
+      'city.',
     );
   });
 

@@ -71,6 +71,7 @@ import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/features/challenges/application/active_hunt_providers.dart';
 import 'package:fact_app/features/discovery/application/fact_collect_limits.dart';
 import 'package:fact_app/features/discovery/application/map_daily_providers.dart';
+import 'package:fact_app/features/discovery/application/map_kiosk_effects.dart';
 import 'package:fact_app/features/discovery/application/next_fact.dart';
 import 'package:fact_app/features/discovery/domain/fact_arrival.dart';
 import 'package:fact_app/features/discovery/domain/map_daily.dart';
@@ -88,6 +89,7 @@ import 'package:fact_app/features/discovery/presentation/fact_way_target_pin.dar
 import 'package:fact_app/features/discovery/presentation/map_camera_intents.dart';
 import 'package:fact_app/features/discovery/presentation/map_daily_card.dart';
 import 'package:fact_app/features/discovery/presentation/map_mode.dart';
+import 'package:fact_app/features/discovery/presentation/map_sparkle_burst.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/fact_card_target_providers.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/fact_overlay_providers.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/fact_way_providers.dart';
@@ -861,6 +863,17 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
             nextDouble: widget.nextDouble,
           ),
         ?bottomCard,
+        // P44d: das gekaufte Funkeln obendrauf, über allem wie in der Quelle
+        // (`z-index: 9999`), nur wenn angezogen und nie bei „Bewegung
+        // reduzieren“ (`mapSparkleBurst`, `screen-map.jsx:974`).
+        if (burst != null &&
+            ref.watch(mapCollectSparkleProvider) &&
+            !MediaQuery.disableAnimationsOf(context))
+          MapSparkleBurst(
+            key: ValueKey<String>('collect-sparkle-${burst.factId}'),
+            origin: burst.origin,
+            nextDouble: widget.nextDouble,
+          ),
       ],
     );
   }

@@ -20,6 +20,7 @@ import 'package:fact_app/features/discovery/presentation/map_atmosphere.dart';
 import 'package:fact_app/features/discovery/presentation/map_camera_intents.dart';
 import 'package:fact_app/features/discovery/presentation/map_city_orbs.dart';
 import 'package:fact_app/features/discovery/presentation/map_daily_balloon.dart';
+import 'package:fact_app/features/discovery/presentation/map_walk_trail.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/fact_beacon_providers.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/fact_card_target_providers.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/fact_overlay_providers.dart';
@@ -1344,6 +1345,9 @@ class _MapPageState extends ConsumerState<MapPage> {
         // P65: die Stadtkugeln unter Zoom 11, wo keine Ballons stehen. Unter
         // den Ballons und der Karte unten, wie die Marker der Quelle.
         const MapCityOrbs(),
+        // P44d: die gekaufte Spur. Zeichnet nichts in Flutter, sie liegt als
+        // Linie in der Karte und damit hinter der Figur.
+        const MapWalkTrailLine(),
         // **Unmittelbar über der Kartenfläche und im selben `Stack`.** Die
         // Bildschirmlagen, die das Karten-SDK liefert, zählen ab der linken
         // oberen Ecke **der Karte** (`controller.dart:1779`); ein Rahmen

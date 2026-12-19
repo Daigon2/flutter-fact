@@ -164,11 +164,10 @@ void main() {
         'wallet.myStoryRejected',
         'wallet.myStoryWithdrawn',
         'wallet.myStoriesFailed',
-        // P44b: Zustände des Kaufs, die die PWA nicht kennt (E-185), der
-        // Hinweis auf noch fehlende Wirkung (J60) und die Namen der Teile,
-        // die die PWA nur im Code führt (`kiosk.jsx:30-82`).
+        // P44b: Zustände des Kaufs, die die PWA nicht kennt (E-185), und die
+        // Namen der Teile, die die PWA nur im Code führt (`kiosk.jsx:30-82`).
+        // `kiosk.notVisibleYet` (J60) ist mit P44d weg.
         'kiosk.guestHint',
-        'kiosk.notVisibleYet',
         'kiosk.priceChanged',
         'kiosk.buyUnreachable',
         'kiosk.buyRejected',

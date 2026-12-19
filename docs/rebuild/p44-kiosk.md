@@ -219,6 +219,90 @@ Fassungen (58 Prüfungen; ohne „Hut ausblenden“ 14 rot). Der Test liegt nich
 im Repository, weil es keinen JS-Testlauf gibt. **Am Gerät nicht gesehen:**
 Sitz und Größe der Teile im WebView, die Figur im Kiosk.
 
+## P44d: Spur, Funkeln, Einband und Sticker (19.12.2026)
+
+Quelle: `screen-map.jsx:969-1009` (`mapSparkleBurst`), `:2752-2885`
+(Spur), `:4906-4910` (Funkeln beim Sammeln), `screen-wallet.jsx:188-222`
+(`wltCity`, `wltStickersFor`), `:466-478` und `:1018-1026` (Sticker),
+`kiosk.jsx:57-74` am Stand `e24d67d`. Kein SQL, keine neue Abhängigkeit,
+nichts unter `android/`, `ios/` oder `assets/`.
+
+| Teil | Datei |
+|---|---|
+| Linie mit eigenem Aussehen, Teilstücke | `MapRouteLine.styled`, `MapLineStroke` in `lib/map/domain/map_route_line.dart` |
+| Ebenen je Strich, Breite nach Zoom, Neubau bei anderem Aussehen | `lib/map/presentation/map_overlay_host.dart` |
+| Farben der Spur hell und dunkel, Funken | `FactTrailColors`, `FactMapColors.sparkle` in `lib/core/theme/map_colors.dart` |
+| Gelaufener Weg (30 m, 5 m, Sprung über 200 m, 500 Punkte) | `lib/features/discovery/application/walk_trail.dart`, `presentation/notifiers/walk_trail_providers.dart` |
+| Nähte Spur und Funkeln | `lib/features/discovery/application/map_kiosk_effects.dart` |
+| Spur auf der Karte | `lib/features/discovery/presentation/map_walk_trail.dart`, im `MapPage`-Stapel |
+| Funkeln | `lib/features/discovery/presentation/map_sparkle_burst.dart`, in `FactCollectOverlay` |
+| Nähte Einband und Sticker, Regal mit Einband | `lib/features/collection/application/library_kiosk_look.dart` |
+| Sticker auf Deckel und Rücken | `widgets/library_sticker_badge.dart`, `library_cover_view.dart`, `library_book_spine.dart` |
+| Besitz für Sticker | `ownedItemKeysProvider` in `kiosk_providers.dart` |
+| Teil-Schlüssel zu Spur, Funkeln, Einband, Stickern | `lib/app/kiosk/kiosk_effects_composition.dart`, gesetzt in `bootstrap.dart` |
+
+**Architektur.** Wie P44c: `discovery` und `collection` sehen den Kiosk
+nicht (Regel 8), sie bieten Nähte an (`mapWalkTrailStyleProvider`,
+`mapCollectSparkleProvider`, `libraryCoverProvider`,
+`libraryStickersProvider`), und `lib/app/` setzt sie aus den angezogenen und
+gekauften Teilen. Die Stadt eines Stickers steht im Bundle (`KioskLook.city`,
+als Bandschlüssel), der Server kennt sie nicht.
+
+**Spur.** Eine Linie in der Karte, unter den Ballons und damit unter allem,
+was Flutter auf die Karte setzt, also hinter der Figur. Der Weg der P27d
+hatte sein Aussehen fest im Host; die Spur bringt ihre Striche mit
+(Fußspur: Saum und Punkte, Gold: Schein, Linie, Kern), Farben je Theme aus
+`FactTrailColors`. Ändert sich das Aussehen (andere Spur, Theme), baut der
+Host die Ebenen neu, weil `maplibre_gl` Malwerte nicht zur Laufzeit ändert.
+Mehrere Teilstücke gehen als `MultiLineString`. Die Spur bewegt sich nicht,
+„Bewegung reduzieren“ lässt sie deshalb stehen.
+
+**Funkeln.** 18 Teilchen wie die Quelle, gezeichnet mit einem Maler statt
+mit dem Zeichen `✦`, ohne Tipp und ohne Vorlesetext. Bei „Bewegung
+reduzieren“ kommt es nicht.
+
+**Einband.** Färbt Regal, Deckel, Kapitel und Leser über
+`libraryShownShelfProvider`. Die Aufnäher der Figur zählen weiter in
+Stadtfarbe wie in der Quelle (`kiosk.jsx:147`), deshalb ein eigener Provider
+neben `libraryShelfProvider`.
+
+**Sticker.** Nach Besitz aus dem Katalog des Kontos, groß oben rechts auf dem
+Deckel mit Namen für Hilfstechnik, höchstens zwei klein auf dem Rücken. Heute
+sind alle Sticker Entwurf (D28), es klebt also noch keiner. Wer das Reisebuch
+öffnet, fragt dafür `get_kiosk` einmal ab.
+
+**Unterzeilen.** `kiosk.notVisibleYet` ist weg, unter jeder Abteilung steht
+die Unterzeile der PWA (`kiosk.catMapSub`, `kiosk.catBookSub`). Keine neuen
+Texte.
+
+### Abweichungen von der PWA
+
+- **Spur nur mit Teil.** Die Quelle zeichnet den Weg immer mit, weil sie
+  daraus Kilometer zählt. Hier entsteht der Verlauf erst, wenn eine Spur
+  angezogen ist, und verschwindet mit ihr; einen Kilometerzähler gibt es
+  nicht (J63).
+- **Leinen dunkler** (E-189, J62): `#615B4F` statt `#8C8472`.
+- **Zurück-Link auf dem Deckel** in `smallTextColor` statt Weiß zu 60
+  Prozent (E-188).
+
+### Belegt
+
+Host 6 neue Tests, Weg 7, Spur 7, Funkeln 4 und 3 in der Sammel-Überlagerung,
+Einband 5, Deckel 6, Kapitel 4, Rücken 7, Leser 8, Regal im Bildschirm 1,
+Zusammensetzung 6, `bootstrap_test.dart` 1, Kiosk 2 umgeschrieben. Kontrast:
+jeder Einband auf Deckel, Kapitel (hell und dunkel) und Rücken mit den vier
+Prüfungen; im Leser, dass ein Einband nichts schlechter macht als die
+Stadtfarbe (E-190). Mutationsproben von Hand, danach zurückgesetzt, alle
+gefangen: Funkeln trotz „Bewegung reduzieren“, kein Sprung über 200 m,
+Datentausch trotz anderem Aussehen, Leinen nur 35 Prozent dunkler, Gold als
+Fußspur, drei Sticker auf dem Rücken, Spur ohne Weg, Regal ohne Einband (die
+letzte überlebte zuerst und hat jetzt einen eigenen Test im Bildschirm).
+
+**Am Gerät nicht gesehen:** ob MapLibre Native die Punkte aus Strichen der
+Länge null zeichnet wie MapLibre GL JS (gilt schon für den Weg, P27d), die
+Breite nach Zoom und die Unschärfe der goldenen Spur, die Lage unter den
+Ballons, der Neubau beim Theme-Wechsel, das Funkeln über der echten Karte.
+
 ## Rückweg
 
 Die Migration ist additiv. Zurück ginge: Trigger

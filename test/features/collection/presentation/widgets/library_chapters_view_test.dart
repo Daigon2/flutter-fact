@@ -3,6 +3,7 @@ import 'package:fact_app/core/localization/language_preference_store.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/app_theme.dart';
 import 'package:fact_app/features/collection/application/library_categories.dart';
+import 'package:fact_app/features/collection/application/library_kiosk_look.dart';
 import 'package:fact_app/features/collection/application/library_shelf.dart';
 import 'package:fact_app/features/collection/presentation/widgets/library_chapters_view.dart';
 import 'package:fact_app/features/collection/presentation/widgets/library_gap_row.dart';
@@ -12,6 +13,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../../../support/accessibility.dart';
 import '../../../../support/app_fonts.dart';
+import '../../kiosk_covers.dart';
 
 /// Das Inhaltsverzeichnis, `02_Frontend/app/screen-wallet.jsx:617-780`.
 void main() {
@@ -161,6 +163,26 @@ void main() {
         await expectMeetsGuidelines(tester);
       }
     });
+
+    for (final (String name, LibraryCover cover) in kioskCovers) {
+      testWidgets('P44d: im Einband $name hell und dunkel lesbar', (
+        tester,
+      ) async {
+        for (final ThemeData theme in <ThemeData>[
+          FactTheme.light(),
+          FactTheme.dark(),
+        ]) {
+          await pumpChapters(
+            tester,
+            chapters: chaptersOf(<int>[3, 1], <int>[4, 2]),
+            volume: libraryVolumeWithCover(munich, cover),
+            onFindOnMap: () {},
+            theme: theme,
+          );
+          await expectMeetsGuidelines(tester);
+        }
+      });
+    }
 
     testWidgets('ohne Lücke oder ohne Weg zur Karte keine Zeile', (
       tester,

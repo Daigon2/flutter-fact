@@ -98,8 +98,11 @@ class MapOverlayHost {
   /// Die gesetzten Linien, nach [MapRouteLine.id] (P27d). Siehe [_overlays].
   final Map<String, MapRouteLine> _routeLines = <String, MapRouteLine>{};
 
-  /// Für welche Linien Quelle und Ebenen im SDK stehen. Siehe [_installed].
-  final Set<String> _installedRouteLines = <String>{};
+  /// Für welche Linien Quelle und Ebenen im SDK stehen, mit der Linie, deren
+  /// Ebenen dort liegen (P44d: das Aussehen entscheidet über die Ebenen).
+  /// Siehe [_installed].
+  final Map<String, MapRouteLine> _installedRouteLines =
+      <String, MapRouteLine>{};
 
   /// Meldet jeden Tipp auf eine Gruppe. Siehe [groupTaps].
   ///
@@ -201,7 +204,8 @@ class MapOverlayHost {
 
   /// Welche Linien im SDK stehen. Nur für Tests.
   @visibleForTesting
-  List<String> get debugInstalledRouteLineIds => _installedRouteLines.toList();
+  List<String> get debugInstalledRouteLineIds =>
+      _installedRouteLines.keys.toList();
 
   /// Zeichnet [line] oder tauscht die Punkte einer schon liegenden aus.
   ///
@@ -214,7 +218,9 @@ class MapOverlayHost {
     if (_driver == null) {
       return;
     }
-    if (_installedRouteLines.contains(line.id)) {
+    final MapRouteLine? installed = _installedRouteLines[line.id];
+    if (installed != null && installed.looksLike(line)) {
+      _installedRouteLines[line.id] = line;
       _enqueue('map.route_line.update', (MapOverlayDriver driver) async {
         await driver.setGeoJsonSource(
           routeLineSourceId(line.id),
@@ -222,6 +228,12 @@ class MapOverlayHost {
         );
       });
       return;
+    }
+    // P44d: ein anderes Aussehen (Spur gewechselt, Theme gewechselt) braucht
+    // andere Ebenen. MapLibre kann Malwerte über `maplibre_gl` nicht zur
+    // Laufzeit ändern (P65), also herunter und neu.
+    if (installed != null) {
+      _uninstallRouteLine(installed);
     }
     _installRouteLine(line);
   }
@@ -232,14 +244,20 @@ class MapOverlayHost {
   /// `mapClearOverview` (`screen-map.jsx:2686-2688`).
   void removeRouteLine(String lineId) {
     _routeLines.remove(lineId);
-    if (!_installedRouteLines.remove(lineId)) {
+    final MapRouteLine? installed = _installedRouteLines[lineId];
+    if (installed == null) {
       return;
     }
+    _uninstallRouteLine(installed);
+  }
+
+  void _uninstallRouteLine(MapRouteLine line) {
+    _installedRouteLines.remove(line.id);
     _enqueue('map.route_line.remove', (MapOverlayDriver driver) async {
-      for (final String layerId in routeLineLayerIds(lineId).reversed) {
+      for (final String layerId in routeLineLayerIdsOf(line).reversed) {
         await driver.removeLayer(layerId);
       }
-      await driver.removeSource(routeLineSourceId(lineId));
+      await driver.removeSource(routeLineSourceId(line.id));
     });
   }
 
@@ -450,7 +468,7 @@ class MapOverlayHost {
   ///
   /// Die Markierung als installiert und ihr Zurücknehmen folgen [_install].
   void _installRouteLine(MapRouteLine line) {
-    _installedRouteLines.add(line.id);
+    _installedRouteLines[line.id] = line;
     final int generation = _surfaceGeneration;
     final String? below = _lowestOverlayLayerId();
     _enqueue('map.route_line.install', (MapOverlayDriver driver) async {
@@ -468,6 +486,19 @@ class MapOverlayHost {
           _installedRouteLines.remove(line.id);
         }
         rethrow;
+      }
+      final List<MapLineStroke>? strokes = line.strokes;
+      if (strokes != null) {
+        for (final MapLineStroke stroke in strokes) {
+          await driver.addLineLayer(
+            sourceId,
+            routeLineStrokeLayerId(line.id, stroke),
+            routeLineStrokeProperties(stroke),
+            belowLayerId: below,
+            enableInteraction: false,
+          );
+        }
+        return;
       }
       await driver.addLineLayer(
         sourceId,
@@ -1071,30 +1102,87 @@ List<String> routeLineLayerIds(String lineId) => <String>[
   routeLineDotsLayerId(lineId),
 ];
 
+/// Die Ebene eines Strichs einer Linie mit eigenem Aussehen (P44d).
+String routeLineStrokeLayerId(String lineId, MapLineStroke stroke) =>
+    '$lineId.line-${stroke.name}';
+
+/// Die Ebenen von [line] in Zeichenreihenfolge, für Weg und Spur.
+List<String> routeLineLayerIdsOf(MapRouteLine line) {
+  final List<MapLineStroke>? strokes = line.strokes;
+  return strokes == null
+      ? routeLineLayerIds(line.id)
+      : <String>[
+          for (final MapLineStroke stroke in strokes)
+            routeLineStrokeLayerId(line.id, stroke),
+        ];
+}
+
+/// Ein Strich als Ebene (P44d), `screen-map.jsx:2815-2842`.
+///
+/// Die Breite wächst mit dem Zoom wie `width(base)` der Quelle: 60 Prozent
+/// bei 13, ganz bei 17, 160 Prozent bei 20. Runde Enden und Ecken wie beim
+/// Weg; bei einer Strichelung `[0, n]` werden daraus Punkte, siehe
+/// [routeLineCasingProperties].
+LineLayerProperties routeLineStrokeProperties(MapLineStroke stroke) {
+  final String hex = (stroke.color & 0xFFFFFF)
+      .toRadixString(16)
+      .padLeft(6, '0')
+      .toUpperCase();
+  return LineLayerProperties(
+    lineColor: '#$hex',
+    lineWidth: <Object>[
+      'interpolate',
+      <Object>['linear'],
+      <Object>['zoom'],
+      13,
+      stroke.width * 0.6,
+      17,
+      stroke.width,
+      20,
+      stroke.width * 1.6,
+    ],
+    lineOpacity: stroke.opacity,
+    lineBlur: stroke.blur == 0 ? null : stroke.blur,
+    lineDasharray: stroke.dash,
+    lineCap: 'round',
+    lineJoin: 'round',
+  );
+}
+
 /// Übersetzt eine Linie in eine GeoJSON-`FeatureCollection` mit einem
-/// `LineString` (`mapDrawWayLine`, `screen-map.jsx:2631`). Länge vor Breite,
-/// siehe [overlayGeoJson].
+/// `LineString` (`mapDrawWayLine`, `screen-map.jsx:2631`), bei mehreren
+/// Teilstücken einem `MultiLineString` (die Spur, `screen-map.jsx:2808`).
+/// Länge vor Breite, siehe [overlayGeoJson].
 ///
 /// **Nie ein einzelnes `Feature`**, obwohl die Quelle das tut: Android liest
 /// die Daten einer neuen Quelle mit `FeatureCollection.fromJson`
 /// (`SourcePropertyConverter.java`, `maplibre_gl` 0.26.2). Ohne `features`
 /// bricht MapLibre den ganzen Prozess ab (E-109).
-Map<String, dynamic> routeLineGeoJson(MapRouteLine line) => <String, dynamic>{
-  'type': 'FeatureCollection',
-  'features': <Map<String, dynamic>>[
-    <String, dynamic>{
-      'type': 'Feature',
-      'properties': <String, dynamic>{},
-      'geometry': <String, dynamic>{
-        'type': 'LineString',
-        'coordinates': <List<double>>[
-          for (final MapPosition position in line.path)
-            <double>[position.longitude, position.latitude],
-        ],
+Map<String, dynamic> routeLineGeoJson(MapRouteLine line) {
+  List<List<double>> coordinatesOf(List<MapPosition> segment) => <List<double>>[
+    for (final MapPosition position in segment)
+      <double>[position.longitude, position.latitude],
+  ];
+  final bool single = line.segments.length == 1;
+  return <String, dynamic>{
+    'type': 'FeatureCollection',
+    'features': <Map<String, dynamic>>[
+      <String, dynamic>{
+        'type': 'Feature',
+        'properties': <String, dynamic>{},
+        'geometry': <String, dynamic>{
+          'type': single ? 'LineString' : 'MultiLineString',
+          'coordinates': single
+              ? coordinatesOf(line.path)
+              : <List<List<double>>>[
+                  for (final List<MapPosition> segment in line.segments)
+                    coordinatesOf(segment),
+                ],
+        },
       },
-    },
-  ],
-};
+    ],
+  };
+}
 
 /// Der Rand: `MAP_ROUTE_CASING_PAINT` (`screen-map.jsx:773`) mit dem Layout
 /// aus `:2637`, alles eins zu eins.

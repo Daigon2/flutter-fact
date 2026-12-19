@@ -66,6 +66,23 @@ final equippedItemKeysProvider = Provider.autoDispose<Map<String, String>>((
       const <String, String>{};
 });
 
+/// Was das angemeldete Konto besitzt, Schlüssel der Teile (P44d). Für die
+/// Sticker im Reisebuch, die nach Besitz kleben und nicht nach Auswahl.
+///
+/// Aus dem Katalog des Kontos, also wie [equippedItemKeysProvider] je Konto
+/// und leer für Gäste, solange er lädt und wenn er nicht zu lesen ist.
+final ownedItemKeysProvider = Provider.autoDispose<Set<String>>((ref) {
+  final String? account = ref.watch(progressionAccountProvider);
+  if (account == null) {
+    return const <String>{};
+  }
+  final KioskCatalog? catalog = ref.watch(kioskCatalogProvider(account)).value;
+  return <String>{
+    for (final KioskItem item in catalog?.items ?? const <KioskItem>[])
+      if (item.owned) item.key,
+  };
+});
+
 /// Hält die Auswahl eines Kontos.
 class KioskEquipmentNotifier extends AsyncNotifier<KioskEquipment> {
   /// [account] ist das Konto.

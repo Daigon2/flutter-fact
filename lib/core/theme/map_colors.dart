@@ -116,4 +116,77 @@ final class FactMapColors {
 
   /// Der Schlagschatten unter beiden Ringen, `rgba(0,0,0,0.45)`.
   static const Color targetRingShadow = Color(0x73000000);
+
+  /// Die Farben der gekauften Spur zu [brightness] (P44d).
+  static FactTrailColors trailOf(Brightness brightness) =>
+      brightness == Brightness.dark
+      ? FactTrailColors.dark
+      : FactTrailColors.light;
+
+  /// Die Teilchen des Funkelns beim Sammeln (P44d), `mapSparkleBurst`,
+  /// `screen-map.jsx:983`. In beiden Themes gleich, wie in der Quelle.
+  static const List<Color> sparkle = <Color>[
+    Color(0xFFF5C518),
+    Color(0xFFFFF4C2),
+    Color(0xFFE8380D),
+    Color(0xFFFFFFFF),
+    Color(0xFFD4A017),
+  ];
+
+  /// Der Schein um jedes Teilchen, `rgba(245,197,24,0.9)`.
+  static const Color sparkleGlow = Color(0xE6F5C518);
+}
+
+/// Farben der gekauften Spur auf der Karte (P44d), `screen-map.jsx:2818-2842`.
+///
+/// Die Deckkraft steht im Alphakanal; der Karten-Host gibt sie als
+/// `line-opacity` weiter. Die Quelle zieht die Farben nach dem Theme nach
+/// (`mapTrailSync` mit `mapDark`), hier wählt sie das Theme der App wie beim
+/// Kartenstil.
+@immutable
+final class FactTrailColors {
+  /// Erzeugt eine Fassung.
+  const FactTrailColors({
+    required this.footprint,
+    required this.footprintHalo,
+    required this.goldGlow,
+    required this.gold,
+    required this.goldCore,
+  });
+
+  /// Hell: Punkte in `#E8380D` mit weißem Saum zu 0,7, Gold mit Schein zu
+  /// 0,5.
+  static const FactTrailColors light = FactTrailColors(
+    footprint: Color(0xF2E8380D),
+    footprintHalo: Color(0xB3FFFFFF),
+    goldGlow: Color(0x80D4A017),
+    gold: Color(0xF2D4A017),
+    goldCore: Color(0xF2FFF4C2),
+  );
+
+  /// Dunkel: Punkte in `#FF6A3D` mit fast schwarzem Saum zu 0,55, Gold
+  /// heller (`#F0C030`) mit kräftigerem Schein zu 0,75.
+  static const FactTrailColors dark = FactTrailColors(
+    footprint: Color(0xF2FF6A3D),
+    footprintHalo: Color(0x8C0E1116),
+    goldGlow: Color(0xBFD4A017),
+    gold: Color(0xF2F0C030),
+    goldCore: Color(0xF2FFF4C2),
+  );
+
+  /// Die Punkte der Fußspur, Deckkraft 0,95.
+  final Color footprint;
+
+  /// Der Saum unter den Punkten, damit sie auf Grün und nachts lesbar
+  /// bleiben.
+  final Color footprintHalo;
+
+  /// Der breite, unscharfe Schein der goldenen Spur.
+  final Color goldGlow;
+
+  /// Die goldene Linie, Deckkraft 0,95.
+  final Color gold;
+
+  /// Der helle Kern der goldenen Linie, Deckkraft 0,95.
+  final Color goldCore;
 }

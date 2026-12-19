@@ -3,6 +3,7 @@ import 'package:fact_app/core/localization/language_preference_store.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/app_theme.dart';
 import 'package:fact_app/features/collection/application/generated/wallet_cities.g.dart';
+import 'package:fact_app/features/collection/application/library_kiosk_look.dart';
 import 'package:fact_app/features/collection/application/library_shelf.dart';
 import 'package:fact_app/features/collection/presentation/library_geometry.dart';
 import 'package:fact_app/features/collection/presentation/widgets/library_book_spine.dart';
@@ -13,6 +14,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../../../support/app_fonts.dart';
 import '../../../../support/text_contrast.dart';
+import '../../kiosk_covers.dart';
 
 /// Ein Buchrücken, `02_Frontend/app/screen-wallet.jsx:958-1010`.
 void main() {
@@ -52,12 +54,16 @@ void main() {
     int volumeNumber = 1,
     VoidCallback? onTap,
     AppLanguage language = AppLanguage.de,
+    List<LibrarySticker> stickers = const <LibrarySticker>[],
   }) async {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
           languagePreferenceStoreProvider.overrideWithValue(
             InMemoryLanguagePreferenceStore(language),
+          ),
+          libraryStickersProvider.overrideWithValue(
+            <String, List<LibrarySticker>>{volume.cityKey: stickers},
           ),
         ],
         child: MaterialApp(
@@ -248,6 +254,21 @@ void main() {
       });
     }
 
+    for (final (String name, LibraryCover cover) in kioskCovers) {
+      testWidgets('P44d: Einband $name besteht', (tester) async {
+        await pumpSpine(
+          tester,
+          volume: libraryVolumeWithCover(volumeWith(name: 'Göttingen'), cover),
+          volumeNumber: 12,
+        );
+
+        final Evaluation result = await specifiedTextContrastGuideline.evaluate(
+          tester,
+        );
+        expect(result.passed, isTrue, reason: result.reason);
+      });
+    }
+
     testWidgets('Zähler und Bandnummer sind deckend', (tester) async {
       await pumpSpine(tester, volume: volumeWith());
 
@@ -259,6 +280,43 @@ void main() {
           return true;
         });
       }
+    });
+  });
+
+  group('P44d: Sticker auf dem Rücken', () {
+    const List<LibrarySticker> three = <LibrarySticker>[
+      LibrarySticker(glyph: '⛪', label: 'A'),
+      LibrarySticker(glyph: '🌉', label: 'B'),
+      LibrarySticker(glyph: '⛵', label: 'C'),
+    ];
+
+    testWidgets('höchstens zwei, auch auf dem kürzesten Band', (tester) async {
+      await pumpSpine(
+        tester,
+        volume: volumeWith(collected: 0),
+        stickers: three,
+      );
+
+      expect(find.byKey(LibraryBookSpine.stickersKey('muenchen')), findsOne);
+      expect(find.text('⛪'), findsOneWidget);
+      expect(find.text('🌉'), findsOneWidget);
+      expect(find.text('⛵'), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('die Vorlesehilfe bleibt ein Satz', (tester) async {
+      await pumpSpine(tester, volume: volumeWith(), stickers: three);
+
+      expect(find.bySemanticsLabel('A'), findsNothing);
+    });
+
+    testWidgets('ohne Sticker keine Reihe', (tester) async {
+      await pumpSpine(tester, volume: volumeWith());
+
+      expect(
+        find.byKey(LibraryBookSpine.stickersKey('muenchen')),
+        findsNothing,
+      );
     });
   });
 }

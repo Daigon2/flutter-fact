@@ -28,10 +28,12 @@ library;
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/typography.dart';
+import 'package:fact_app/features/collection/application/library_kiosk_look.dart';
 import 'package:fact_app/features/collection/application/library_shelf.dart';
 import 'package:fact_app/features/collection/presentation/library_geometry.dart';
 import 'package:fact_app/features/collection/presentation/library_look.dart';
 import 'package:fact_app/features/collection/presentation/library_spine_ink.dart';
+import 'package:fact_app/features/collection/presentation/widgets/library_sticker_badge.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -47,6 +49,10 @@ class LibraryBookSpine extends ConsumerWidget {
 
   /// Die Kennung eines Buchrückens, für Tests und für das Tutorial.
   static Key spineKey(String cityKey) => Key('library-spine-$cityKey');
+
+  /// Die Kennung der Sticker auf einem Rücken (P44d), für Tests.
+  static Key stickersKey(String cityKey) =>
+      Key('library-spine-stickers-$cityKey');
 
   /// Der Band, der hier steht.
   final LibraryVolume volume;
@@ -91,6 +97,9 @@ class LibraryBookSpine extends ConsumerWidget {
       },
     );
     final LibrarySpineInk ink = librarySpineInkOn(_color(volume.palette.color));
+    final List<LibrarySticker> stickers =
+        ref.watch(libraryStickersProvider)[volume.cityKey] ??
+        const <LibrarySticker>[];
 
     return Semantics(
       button: true,
@@ -127,6 +136,20 @@ class LibraryBookSpine extends ConsumerWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: <Widget>[
               _ribbon(),
+              // P44d: höchstens zwei gekaufte Sticker unter dem Goldband
+              // (`spineStickers.slice(0, 2)`, `screen-wallet.jsx:1018`).
+              if (stickers.isNotEmpty)
+                Padding(
+                  key: stickersKey(volume.cityKey),
+                  padding: const EdgeInsets.only(top: 5),
+                  child: Column(
+                    spacing: 3,
+                    children: <Widget>[
+                      for (final LibrarySticker sticker in stickers.take(2))
+                        LibraryStickerBadge.spine(sticker),
+                    ],
+                  ),
+                ),
               Expanded(child: _title(name, ink)),
               _counterPlate(ink),
               const SizedBox(height: volumeNumberSpacing),

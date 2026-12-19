@@ -5,6 +5,7 @@ import 'package:fact_app/app/creator/creator_city.dart';
 import 'package:fact_app/app/daily/daily_city_links.dart';
 import 'package:fact_app/app/daily/map_daily_composition.dart';
 import 'package:fact_app/app/kiosk/avatar_outfit_composition.dart';
+import 'package:fact_app/app/kiosk/kiosk_effects_composition.dart';
 import 'package:fact_app/app/launch/launch_veil.dart';
 import 'package:fact_app/app/onboarding/key_value_tour_store.dart';
 import 'package:fact_app/app/onboarding/onboarding_providers.dart';
@@ -22,6 +23,7 @@ import 'package:fact_app/features/city/data/key_value_city_intro_seen_store.dart
 import 'package:fact_app/features/city/data/supabase_city_repository.dart';
 import 'package:fact_app/features/city/domain/value_objects/city_point.dart';
 import 'package:fact_app/features/collection/application/collect_fact_service.dart';
+import 'package:fact_app/features/collection/application/library_kiosk_look.dart';
 import 'package:fact_app/features/collection/data/repositories/supabase_collection_repository.dart';
 import 'package:fact_app/features/creator/application/creator_providers.dart';
 import 'package:fact_app/features/creator/data/key_value_creator_draft_store.dart';
@@ -36,6 +38,7 @@ import 'package:fact_app/features/daily/data/key_value_trip_wishlist_store.dart'
 import 'package:fact_app/features/daily/data/supabase_daily_repository.dart';
 import 'package:fact_app/features/discovery/application/location_prime_providers.dart';
 import 'package:fact_app/features/discovery/application/map_daily_providers.dart';
+import 'package:fact_app/features/discovery/application/map_kiosk_effects.dart';
 import 'package:fact_app/features/discovery/application/map_orientation_providers.dart';
 import 'package:fact_app/features/discovery/data/key_value_location_prime_store.dart';
 import 'package:fact_app/features/discovery/data/key_value_map_daily_activity_store.dart';
@@ -462,6 +465,24 @@ List<Override> productionOverrides({required KeyValueStore preferences}) {
     // Grund wie eine Zeile darüber.
     avatarOutfitProvider.overrideWith(
       (ref) => avatarOutfitOfItems(ref.watch(equippedItemKeysProvider)),
+    ),
+    // P44d: Spur und Funkeln auf der Karte, Einband und Sticker im
+    // Reisebuch. Derselbe Grund: `discovery` und `collection` sehen den Kiosk
+    // nicht.
+    mapWalkTrailStyleProvider.overrideWith(
+      (ref) => mapWalkTrailStyleOfItems(ref.watch(equippedItemKeysProvider)),
+    ),
+    mapCollectSparkleProvider.overrideWith(
+      (ref) => collectSparkleOfItems(ref.watch(equippedItemKeysProvider)),
+    ),
+    libraryCoverProvider.overrideWith(
+      (ref) => libraryCoverOfItems(ref.watch(equippedItemKeysProvider)),
+    ),
+    libraryStickersProvider.overrideWith(
+      (ref) => libraryStickersOf(
+        ref.watch(ownedItemKeysProvider),
+        ref.watch(appStringsProvider),
+      ),
     ),
     // P60: gelesene Tage für die Lese-Serie im Pass. Ohne diesen Override
     // stünde sie nach jedem Neustart auf 0.

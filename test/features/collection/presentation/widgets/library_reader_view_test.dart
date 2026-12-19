@@ -4,6 +4,7 @@ import 'package:fact_app/core/localization/app_language.dart';
 import 'package:fact_app/core/localization/language_preference_store.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/app_theme.dart';
+import 'package:fact_app/features/collection/application/library_kiosk_look.dart';
 import 'package:fact_app/features/collection/application/library_reader.dart';
 import 'package:fact_app/features/collection/application/library_shelf.dart';
 import 'package:fact_app/features/collection/presentation/library_reader_look.dart';
@@ -22,6 +23,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../../support/app_fonts.dart';
+import '../../../../support/text_contrast.dart';
+import '../../kiosk_covers.dart';
 
 /// Die Buchseite, `02_Frontend/app/screen-wallet.jsx:1413-1824`.
 void main() {
@@ -80,6 +83,7 @@ void main() {
     AppLanguage language = AppLanguage.de,
     Brightness brightness = Brightness.light,
     double bottomBar = 0,
+    LibraryVolume? volume,
   }) async {
     tester.view
       ..physicalSize = const Size(390, 1200) * 3
@@ -102,7 +106,7 @@ void main() {
               : FactTheme.dark(),
           home: Scaffold(
             body: LibraryReaderView(
-              volume: munich,
+              volume: volume ?? munich,
               page: page,
               onBack: onBack,
               onOpenFact: onOpenFact ?? (FactId _) {},
@@ -117,6 +121,56 @@ void main() {
   /// Eine Seite mit [fact] als einziger, also ohne Nachbarn.
   LibraryReaderPage single(Fact fact) =>
       LibraryReaderPage(fact: fact, number: 1, count: 1);
+
+  /// Die Texte, die die Kontrastprüfung bemängelt, aus ihrer Begründung.
+  Future<Set<String>> contrastFailures(
+    WidgetTester tester, {
+    required Brightness brightness,
+    required LibraryVolume volume,
+  }) async {
+    await pumpReader(
+      tester,
+      page: single(
+        factWith(
+          id: 1,
+          title: 'Der Alte Peter',
+          body: 'Erster Absatz.',
+          bodyToday: 'Heute.',
+        ),
+      ),
+      brightness: brightness,
+      volume: volume,
+    );
+    final Evaluation result = await specifiedTextContrastGuideline.evaluate(
+      tester,
+    );
+    return RegExp(
+      r'"([^"]+)": ',
+    ).allMatches(result.reason ?? '').map((m) => m.group(1)!).toSet();
+  }
+
+  // Der Leser hatte bis P44d keine Kontrastprüfung. Mit ihr zeigt sich: er
+  // verfehlt sie schon in Stadtfarbe (E-190). Hier gilt deshalb, dass ein
+  // Einband nichts schlechter macht als die Stadtfarbe von München.
+  group('P44d: ein Einband macht den Leser nicht schlechter', () {
+    for (final (String name, LibraryCover cover) in kioskCovers) {
+      for (final Brightness brightness in Brightness.values) {
+        testWidgets('$name, ${brightness.name}', (tester) async {
+          final Set<String> city = await contrastFailures(
+            tester,
+            brightness: brightness,
+            volume: munich,
+          );
+          final Set<String> covered = await contrastFailures(
+            tester,
+            brightness: brightness,
+            volume: libraryVolumeWithCover(munich, cover),
+          );
+          expect(covered.difference(city), isEmpty, reason: '$city');
+        });
+      }
+    }
+  });
 
   group('Inhalt', () {
     testWidgets('der Titel steht da', (tester) async {

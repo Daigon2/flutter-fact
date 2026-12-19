@@ -5,6 +5,7 @@ import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/language_preference_store.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/app_theme.dart';
+import 'package:fact_app/features/collection/application/library_kiosk_look.dart';
 import 'package:fact_app/features/collection/presentation/pages/collection_page.dart';
 import 'package:fact_app/features/collection/presentation/widgets/library_book_spine.dart';
 import 'package:fact_app/features/collection/presentation/widgets/library_chapters_view.dart';
@@ -67,6 +68,7 @@ void main() {
     Set<String> introCities = const <String>{},
     ValueChanged<String>? onReplayIntro,
     Widget? Function(String cityKey)? readSlotFor,
+    LibraryCover? cover,
   }) async {
     tester.view
       ..physicalSize = const Size(390, 1800) * 3
@@ -80,6 +82,7 @@ void main() {
             InMemoryLanguagePreferenceStore(language),
           ),
           allFactsProvider.overrideWith((ref) async => facts),
+          libraryCoverProvider.overrideWithValue(cover),
           collectedFactsStoreProvider.overrideWithValue(
             InMemoryCollectedFactsStore(collected.map(FactId.new).toList()),
           ),
@@ -339,6 +342,31 @@ void main() {
 
     expect(muenchen, lessThan(rom));
     expect(rom, lessThan(bologna));
+  });
+
+  testWidgets('P44d: der Einband färbt jeden Band im Regal', (tester) async {
+    await pumpPage(
+      tester,
+      facts: <Fact>[
+        factWith(id: 1, city: 'München'),
+        factWith(id: 3, city: 'Rom'),
+      ],
+      cover: const LibraryCover(from: '#1F2A44', to: '#0E1424'),
+    );
+
+    for (final String key in <String>['muenchen', 'rom']) {
+      final BoxDecoration box =
+          tester
+                  .widget<Container>(find.byKey(LibraryBookSpine.spineKey(key)))
+                  .decoration!
+              as BoxDecoration;
+      expect((box.gradient! as LinearGradient).colors, const <Color>[
+        Color(0xFF0E1424),
+        Color(0xFF1F2A44),
+        Color(0xFF1F2A44),
+        Color(0xFF1F2A44),
+      ], reason: key);
+    }
   });
 
   testWidgets('der Zähler auf dem Rücken zählt nur die eigene Stadt', (
