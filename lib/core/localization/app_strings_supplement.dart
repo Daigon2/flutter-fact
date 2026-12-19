@@ -103,6 +103,8 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     // Programm und kennt diese Lagen nicht. Eigener Wortlaut, J19 in
     // `docs/rebuild/fragen.md`.
     'map.cities.titleUnknown': 'Unsere Städte',
+    // P65: Vorlesetext der Stadtkugel unter Zoom 11. Die PWA hat keinen.
+    'map.cityOrb.aria': '{city}, {stories}. Tippen, um hinzufliegen',
     'map.cities.empty':
         'Noch ist keine Stadt freigeschaltet. Schau bald wieder vorbei.',
     'map.cities.failed':
@@ -501,6 +503,7 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'profil.deleteUnknownBody':
         'The connection dropped before we got an answer. Your account may already be deleted, or it may not. We check as soon as you open the app again while online. You can also try again right away.',
     'map.cities.titleUnknown': 'Our cities',
+    'map.cityOrb.aria': '{city}, {stories}. Tap to fly there',
     'map.cities.empty': 'No city is live yet. Check back soon.',
     'map.cities.failed':
         "We can't load the cities right now. Check your connection.",

@@ -16,7 +16,7 @@ steht in den Dokumenten der Tabelle.
 
 ## Stand
 
-**Zuletzt aktualisiert:** 18.12.2026, nach P22 bis P24, P54, P56 bis P58, P17 bis P21b, P25, P59, dem Abgleich P55, P60 bis P64.
+**Zuletzt aktualisiert:** 18.12.2026, nach P22 bis P24, P54, P56 bis P58, P17 bis P21b, P25, P59, dem Abgleich P55, P60 bis P65.
 
 - **35 von 50 Schritten** stehen auf `[x]`: 1 bis 22, 25 bis 27, 31, 33 bis 37,
   39 und 45 bis 47. Davon sind **20, 22 und 31 nur lokal fertig.**
@@ -38,8 +38,8 @@ steht in den Dokumenten der Tabelle.
 ## Als Nächstes
 
 Die Reihenfolge steht in `docs/rebuild/queue.md` und wird nur dort gepflegt.
-Das oberste offene Paket ist dran. Stand 18.12.2026 nach P54: als Nächstes P65
-und P66 aus dem Abgleich (`p55-abgleich.md`); P55 (Abgleich mit der Web-App) ganz zum Schluss. Die Teststadt ist gebaut und
+Das oberste offene Paket ist dran. Stand 18.12.2026 nach P54: als Nächstes P66
+aus dem Abgleich (`p55-abgleich.md`); P55 (Abgleich mit der Web-App) ganz zum Schluss. Die Teststadt ist gebaut und
 wartet auf D2, D12 und Janeks Ja. P14b (Webseite zum Löschen) gehört nicht in
 dieses Repo. Janek hat J1 bis J29 nach Empfehlung entschieden, offen sind J20
 (Bilder der Stadt-Intros), J30, J31, J33, J37 bis J39, Texte zu J41 und J42; was noch zu bauen ist, steht in P41 und P44.
@@ -98,6 +98,14 @@ Die letzten fünf Einträge, neueste zuerst. Wer einen neuen einträgt, streicht
 den ältesten; die vollständigen Einträge bis zum 04.09.2026 stehen im Archiv
 `docs/protocol/2026-08-bis-12.md`, neuere werden dort angehängt.
 
+### 19.12.2026, Kartenbild (P65)
+
+Himmel und Vignette hell und dunkel, Stadtkugeln unter Zoom 11 (still bei
+„Bewegung reduzieren“), Ring am Ballon des Fakts, der unten steht. Dunst unter
+den nahen Ballons (J57). **Überraschend (E-170):** den Rückfall bei
+Kachelfehlern kann man nicht bauen, `maplibre_gl` meldet in 0.26.2 und 0.27.0 kein
+Fehlerereignis. Das echte MapLibre-Bild ist am Gerät noch nicht gesehen.
+
 ### 19.12.2026, Daily-Reste (P64)
 
 Reiseliste je Gast oder Konto (J56), „Mehr aus …“, „Hast du schon vor Ort
@@ -130,11 +138,3 @@ Audio-Modus, Tempo, Stimme, Kopfhörer und Hilfe im Profil; Tempo und Stimme
 wirken über `speechPreferencesProvider` überall, wo vorgelesen wird.
 **Überraschend:** der Hinweiston klang im Neubau immer seitlich, obwohl E-71
 „mittig“ behauptete; die PWA zeigt „Langsam“ bei normalem Tempo (E-161).
-
-### 19.12.2026, Profil mit Pass, Design und Figur (P60)
-
-Pass oben im Profil, Hell/Dunkel je Gerät (`fact_theme`), Wahl der Figur bis auf
-die Karte (`fact_avatar`), Benutzername über die eigene Profilzeile. Die
-Passnummer entfällt (J52). **Überraschend (E-160):** die Lese-Serie der PWA
-steht morgens auf 0, und Wiederlesen löscht einen Tag; beides behoben. Der
-Figurwechsel in der WebView ist am Gerät noch nicht gesehen.

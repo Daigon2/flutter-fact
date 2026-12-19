@@ -123,7 +123,10 @@ Pakete P06 bis P11.
   Daily-Reste (P64, fertig: Reiseliste je Konto, „Mehr aus einer Stadt“,
   „Mehr über …“, Hinweis zum gesammelten Fakt, Fortsetzen nach zehn Minuten,
   Zone des Kontos über `set_daily_timezone`; E-167 bis E-169, D26, J56,
-  `p64-daily.md`).
+  `p64-daily.md`),
+  Kartenbild (P65, fertig: Himmel und Vignette hell und dunkel, Stadtkugeln
+  unter Zoom 11 mit Flug, Ring am Ballon der Karte unten; Kachelfehler nicht
+  baubar; E-170 bis E-173, J57, `p65-kartenbild.md`).
   Sie stehen nur in
   `docs/rebuild/queue.md`.
 - **Die Titel** sind die aus `REBUILD_STATUS.md`, wo nötig ins Deutsche

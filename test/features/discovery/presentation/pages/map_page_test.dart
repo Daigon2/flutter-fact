@@ -10,6 +10,7 @@ import 'package:fact_app/core/localization/app_language.dart';
 import 'package:fact_app/core/localization/language_preference_store.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/app_theme.dart';
+import 'package:fact_app/features/city/application/city_overview_providers.dart';
 import 'package:fact_app/features/city/application/city_providers.dart';
 import 'package:fact_app/features/city/domain/entities/city.dart';
 import 'package:fact_app/features/city/domain/value_objects/city_point.dart';
@@ -30,6 +31,7 @@ import 'package:fact_app/features/discovery/presentation/fact_overlay.dart';
 import 'package:fact_app/features/discovery/presentation/fact_way_target_pin.dart';
 import 'package:fact_app/features/discovery/presentation/map_camera_intents.dart';
 import 'package:fact_app/features/discovery/presentation/map_mode.dart';
+import 'package:fact_app/features/discovery/presentation/notifiers/fact_card_target_providers.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/fact_overlay_providers.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/fact_way_providers.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/map_mode_providers.dart';
@@ -187,6 +189,14 @@ void main() {
           InMemoryLanguagePreferenceStore(language),
         ),
         citiesProvider.overrideWith((ref) async => cities),
+        // P65: die Stadtkugeln unter Zoom 11 zählen Geschichten je Stadt.
+        // Ohne diese Zeile lüde jede Gruppen-Prüfung auf kleinem Zoom alle
+        // Fakten über ein fehlendes Repository und hinterließe einen
+        // Wiederholungs-Timer. Die Kugeln selbst prüft
+        // `map_city_orbs_test.dart`.
+        cityStoryCountsProvider.overrideWithValue(
+          const AsyncValue<Map<String, int>>.data(<String, int>{}),
+        ),
         if (withFakeHost) mapHostProvider.overrideWithValue(host),
         if (diagnostics != null)
           diagnosticSinkProvider.overrideWithValue(diagnostics),
@@ -1499,7 +1509,7 @@ void main() {
 
       expect(
         host.registeredImages,
-        hasLength(factCategoryStyles.length * factBalloonStates.length),
+        hasLength(factCategoryStyles.length * factBalloonStates.length * 2),
       );
       expect(host.registeredImages.first.styleId, 'fact.hist.uncollected');
       // 3 ist das Bildverhältnis, mit dem `flutter test` rechnet. Wer hier
@@ -1590,7 +1600,7 @@ void main() {
 
       expect(
         host.registeredImages,
-        hasLength(factCategoryStyles.length * factBalloonStates.length),
+        hasLength(factCategoryStyles.length * factBalloonStates.length * 2),
       );
       expect(host.overlays, isEmpty);
     });
@@ -1617,7 +1627,7 @@ void main() {
 
       expect(
         host.registeredImages,
-        hasLength(factCategoryStyles.length * factBalloonStates.length),
+        hasLength(factCategoryStyles.length * factBalloonStates.length * 2),
       );
     });
   });
@@ -1708,6 +1718,43 @@ void main() {
       container.read(factWayProvider.notifier).clear();
       await tester.pump();
       expect(idsOfLastOverlay(), <String>['nah', 'fern']);
+    });
+
+    testWidgets('das Ziel der Karte unten liegt nativ mit Ring (P65)', (
+      tester,
+    ) async {
+      final ProviderContainer container = newContainer(
+        overlay: overlayWithNearbyFact,
+      );
+      await tester.runAsync(() async {
+        await pumpPage(tester, container: container);
+        await tester.pump();
+        await awaitBalloons(tester);
+      });
+      await mapComesAlive(tester, zoom: 16);
+
+      container.read(factCardTargetProvider.notifier).show('fern');
+      await tester.pump();
+
+      final MapOverlayPoint far = host.overlays.last.points.last;
+      expect(far.id, 'fern');
+      expect(far.styleId, endsWith('-target'));
+      expect(
+        far.state,
+        overlayWithNearbyFact.points.last.state,
+        reason: 'der Zustand bleibt der Sammelzustand',
+      );
+      expect(
+        host.overlays.last.points.first.styleId,
+        isNot(endsWith('-target')),
+      );
+
+      container.read(factCardTargetProvider.notifier).show(null);
+      await tester.pump();
+      expect(
+        host.overlays.last.points.last.styleId,
+        isNot(endsWith('-target')),
+      );
     });
 
     testWidgets('bei zu kleinem Zoom ist er wieder drin', (tester) async {

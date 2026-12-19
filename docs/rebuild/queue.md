@@ -515,7 +515,7 @@ Jagd-Feinschliff und Creator bei ihren Schritten nach v1.
   auch im Stadt-Intro), „Mehr aus einer Stadt“, „Mehr über …“, Hinweis „kennst
   du schon“ beim Sammeln, Fortsetzen nach zehn Minuten (`:494-499`), Zeitzone über
   `set_daily_timezone`. Teilen als Bild wartet auf J49. *Fertig, wenn* jeder Punkt einen Test hat.
-- [ ] **P65 Kartenbild.** Himmelsverlauf und Vignette (`screen-map.jsx:5001-5017`),
+- [x] **P65 Kartenbild.** Erledigt am 19.12.2026, `p65-kartenbild.md`: Himmel und Vignette hell und dunkel, Stadtkugeln unter Zoom 11 mit Flug, Ring am Ballon der Karte unten (nativ und lebend); Kachelfehler nicht baubar, weil `maplibre_gl` kein Fehlerereignis meldet; E-170 bis E-173, J57. Himmelsverlauf und Vignette (`screen-map.jsx:5001-5017`),
   Stadtkugel je Stadt unter Zoom 11, Tipp fliegt hin (`:3641-3650`), Ring um den
   Ziel-Marker (`:4955-4966`). Rückfall bei Kachelfehlern (`:2966`) nur, wenn
   `maplibre_gl` ein Fehlerereignis meldet, sonst als Fund notieren. *Fertig,

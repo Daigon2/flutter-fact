@@ -38,6 +38,7 @@ library;
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
+import 'package:fact_app/core/theme/map_colors.dart';
 import 'package:fact_app/features/discovery/presentation/fact_categories.dart';
 import 'package:fact_app/map/domain/map_overlay.dart';
 import 'package:flutter/foundation.dart';
@@ -159,6 +160,18 @@ const Offset factGoldCheckOverhang = Offset(6, -5);
 /// von beiden verschwände lautlos.
 String factBalloonStyleId(String categoryKey, String state) =>
     'fact.$categoryKey.$state';
+
+/// Die Stil-Kennung desselben Ballons mit Ring am Ziel (P65).
+///
+/// Ein eigenes Bild und keine Eigenschaft im GeoJSON, weil `maplibre_gl
+/// 0.26.2` keine Malwerte zur Laufzeit ändern kann (`setPaintProperty` fehlt,
+/// siehe `map_surface.dart`). Der Zustand im GeoJSON bleibt der Sammelzustand;
+/// das Ziel ist keine Eigenschaft des Fakts, sondern der Karte unten.
+///
+/// Drei Teile wie [factBalloonStyleId], damit [factBalloonCategoryOf] auch
+/// diese Kennung zurückführt.
+String factBalloonTargetStyleId(String categoryKey, String state) =>
+    'fact.$categoryKey.$state-target';
 
 /// Der Rückweg: welche Kategorie hinter einer Stil-Kennung steckt.
 ///
@@ -546,15 +559,18 @@ Future<List<MapOverlayImage>> buildFactBalloonImages({
   required double pixelRatio,
 }) async {
   final List<MapOverlayImage> images = <MapOverlayImage>[];
-  for (final FactCategoryStyle style in factCategoryStyles) {
-    for (final String state in factBalloonStates) {
-      images.add(
-        await buildFactBalloonImage(
-          style,
-          pixelRatio: pixelRatio,
-          state: state,
-        ),
-      );
+  for (final bool targeted in <bool>[false, true]) {
+    for (final FactCategoryStyle style in factCategoryStyles) {
+      for (final String state in factBalloonStates) {
+        images.add(
+          await buildFactBalloonImage(
+            style,
+            pixelRatio: pixelRatio,
+            state: state,
+            targeted: targeted,
+          ),
+        );
+      }
     }
   }
   return images;
@@ -571,11 +587,12 @@ Future<MapOverlayImage> buildFactBalloonImage(
   FactCategoryStyle style, {
   required double pixelRatio,
   String state = factNotCollectedState,
+  bool targeted = false,
 }) async {
   final ui.PictureRecorder recorder = ui.PictureRecorder();
   final Canvas canvas = Canvas(recorder);
   canvas.scale(pixelRatio);
-  paintFactBalloon(canvas, style, state: state);
+  paintFactBalloon(canvas, style, state: state, targeted: targeted);
 
   final ui.Picture picture = recorder.endRecording();
   final ui.Image image = await picture.toImage(
@@ -597,7 +614,9 @@ Future<MapOverlayImage> buildFactBalloonImage(
   }
 
   return MapOverlayImage(
-    styleId: factBalloonStyleId(style.key, state),
+    styleId: targeted
+        ? factBalloonTargetStyleId(style.key, state)
+        : factBalloonStyleId(style.key, state),
     bytes: data.buffer.asUint8List(),
     pixelRatio: pixelRatio,
   );
@@ -632,6 +651,9 @@ Future<MapOverlayImage> buildFactBalloonImage(
 /// `.coin-float-wrap` schwebt; der Schatten ändert nur seine Größe, nicht
 /// seinen Platz.
 ///
+/// [targeted] gibt dem Kopf den Ring des Fakts, der unten in der Karte steht
+/// (P65, `screen-map.jsx:4955-4966`), statt seiner üblichen Schatten.
+///
 /// Die Zeichenreihenfolge ist die von CSS: Schatten liegen hinter dem Element,
 /// und unter mehreren `box-shadow`-Einträgen liegt der zuerst genannte oben.
 /// Gezeichnet wird deshalb von hinten nach vorn.
@@ -642,6 +664,7 @@ void paintFactBalloon(
   double spinDegrees = 0,
   double floatProgress = 0,
   String state = factNotCollectedState,
+  bool targeted = false,
 }) {
   final bool collected = state == factCollectedState;
   final double headRadius = metrics.headDiameter / 2;
@@ -652,7 +675,11 @@ void paintFactBalloon(
 
   canvas.save();
   _applySpin(canvas, headCenter, spinDegrees);
-  if (collected) {
+  if (targeted) {
+    // P65: `!important` in der Quelle, der Ring ersetzt jeden anderen
+    // Schatten des Kopfes, auch den Schein in der Nähe.
+    _paintTargetRing(canvas, headCenter, headRadius);
+  } else if (collected) {
     _paintGoldHeadShadows(canvas, metrics, headCenter);
   } else {
     _paintHeadShadows(canvas, style, metrics, headCenter);
@@ -884,6 +911,35 @@ void _applySpin(Canvas canvas, Offset headCenter, double spinDegrees) {
     ..translate(headCenter.dx, headCenter.dy)
     ..transform(matrix.storage)
     ..translate(-headCenter.dx, -headCenter.dy);
+}
+
+/// Der Ring um den Kopf des Fakts, der unten in der Karte steht (P65).
+///
+/// `box-shadow: 0 0 0 3px #fff, 0 0 0 6px #E8380D, 0 3px 12px
+/// rgba(0,0,0,0.45)` (`screen-map.jsx:4964`), von hinten nach vorn: erst der
+/// Schlagschatten, dann Rot mit Streuung 6, darüber Weiß mit Streuung 3. Die
+/// Kopffüllung deckt danach die Mitte. Im ruhenden Bild reicht der Ring bis 6
+/// Pixel über den Kopf hinaus und bleibt damit im freien Rand von 12.
+void _paintTargetRing(Canvas canvas, Offset headCenter, double headRadius) {
+  canvas
+    ..drawCircle(
+      headCenter.translate(0, 3),
+      headRadius,
+      Paint()
+        ..color = FactMapColors.targetRingShadow
+        // Blur-Radius 12 heißt Standardabweichung 6.
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 6),
+    )
+    ..drawCircle(
+      headCenter,
+      headRadius + 6,
+      Paint()..color = FactMapColors.targetRingOuter,
+    )
+    ..drawCircle(
+      headCenter,
+      headRadius + 3,
+      Paint()..color = FactMapColors.targetRingInner,
+    );
 }
 
 /// Die Schatten des Kopfes, von hinten nach vorn.

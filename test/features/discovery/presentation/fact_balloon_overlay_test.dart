@@ -7,6 +7,7 @@ import 'package:fact_app/features/discovery/presentation/fact_balloon_motion.dar
 import 'package:fact_app/features/discovery/presentation/fact_balloon_overlay.dart';
 import 'package:fact_app/features/discovery/presentation/fact_categories.dart';
 import 'package:fact_app/features/discovery/presentation/fact_proximity.dart';
+import 'package:fact_app/features/discovery/presentation/notifiers/fact_card_target_providers.dart';
 import 'package:fact_app/map/application/map_host_providers.dart';
 import 'package:fact_app/map/domain/map_camera.dart';
 import 'package:fact_app/map/domain/map_camera_intent.dart';
@@ -140,6 +141,36 @@ void main() {
       await mapComesAlive(tester);
 
       expect(paintersOf(tester), hasLength(1));
+    });
+
+    testWidgets('P65: nur der Ballon der Karte unten trägt den Ring', (
+      tester,
+    ) async {
+      const MapScreenPoint at = MapScreenPoint(
+        xInScreenPixels: 200,
+        yInScreenPixels: 400,
+        isInFrontOfCamera: true,
+      );
+      host.projectionAnswer = <MapScreenPoint?>[at, at];
+      final ProviderContainer container = containerWith(
+        FactProximity(
+          points: <FactProximityPoint>[
+            pointAt('7', meters: 30),
+            pointAt('8', meters: 60),
+          ],
+        ),
+      );
+      await pumpOverlay(tester, container: container);
+      await mapComesAlive(tester);
+      expect(paintersOf(tester).where((p) => p.targeted), isEmpty);
+
+      container.read(factCardTargetProvider.notifier).show('8');
+      await tester.pump();
+
+      final List<FactBalloonPainter> painters = paintersOf(tester);
+      expect(painters, hasLength(2));
+      // Rückwärts gezeichnet: '8' liegt zuerst im Baum.
+      expect(painters.map((p) => p.targeted), <bool>[true, false]);
     });
 
     testWidgets('ohne Ortung ist die Fläche leer', (tester) async {

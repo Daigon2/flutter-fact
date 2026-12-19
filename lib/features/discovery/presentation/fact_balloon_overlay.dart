@@ -85,6 +85,7 @@ import 'package:fact_app/features/discovery/presentation/fact_balloon_motion.dar
 import 'package:fact_app/features/discovery/presentation/fact_categories.dart';
 import 'package:fact_app/features/discovery/presentation/fact_overlay.dart';
 import 'package:fact_app/features/discovery/presentation/fact_proximity.dart';
+import 'package:fact_app/features/discovery/presentation/notifiers/fact_card_target_providers.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/fact_way_providers.dart';
 import 'package:fact_app/map/application/map_host_providers.dart';
 import 'package:fact_app/map/domain/map_camera.dart';
@@ -393,6 +394,8 @@ class _FactBalloonOverlayState extends ConsumerState<FactBalloonOverlay>
     // gezeichnet: Drehwinkel und Projektion laufen weiter, damit er nach dem
     // Weg ohne Sprung wieder dasteht.
     final String? wayTargetId = ref.watch(factWayProvider)?.factId;
+    // P65: der Ballon zur Karte unten trägt den Ring.
+    final String? cardTargetId = ref.watch(factCardTargetProvider);
     // Die Projektion liefert Gerätepixel, `Positioned` rechnet in logischen.
     // Begründung und Messung stehen an [_balloonAt].
     final double pixelRatio = MediaQuery.devicePixelRatioOf(context);
@@ -417,6 +420,7 @@ class _FactBalloonOverlayState extends ConsumerState<FactBalloonOverlay>
                 at,
                 scale,
                 isNearest: point.id == nearestId,
+                isTarget: point.id == cardTargetId,
                 pixelRatio: pixelRatio,
               ),
       ],
@@ -466,6 +470,7 @@ class _FactBalloonOverlayState extends ConsumerState<FactBalloonOverlay>
     MapScreenPoint at,
     double scale, {
     required bool isNearest,
+    required bool isTarget,
     required double pixelRatio,
   }) {
     final void Function(FactProximityPoint)? onBalloonTap = widget.onBalloonTap;
@@ -506,6 +511,7 @@ class _FactBalloonOverlayState extends ConsumerState<FactBalloonOverlay>
               spinDegrees: _spin.angleOf(point.id),
               // **Nur der nächste hüpft**, siehe `FactProximity.nearest`.
               floatProgress: isNearest ? factBalloonFloatProgress(_elapsed) : 0,
+              targeted: isTarget,
             ),
           ),
         ),
@@ -531,6 +537,7 @@ class FactBalloonPainter extends CustomPainter {
     required this.scale,
     required this.spinDegrees,
     required this.floatProgress,
+    this.targeted = false,
   });
 
   /// Farbe und Zeichen der Kategorie.
@@ -551,6 +558,9 @@ class FactBalloonPainter extends CustomPainter {
   /// steigt, und der Bodenschatten schrumpft und verblasst mit ihm.
   final double floatProgress;
 
+  /// Ob der Ballon zur Karte unten gehört und den Ring trägt (P65).
+  final bool targeted;
+
   @override
   void paint(Canvas canvas, Size size) {
     canvas
@@ -562,6 +572,7 @@ class FactBalloonPainter extends CustomPainter {
       metrics: metrics,
       spinDegrees: spinDegrees,
       floatProgress: floatProgress,
+      targeted: targeted,
     );
     canvas.restore();
   }
@@ -572,5 +583,6 @@ class FactBalloonPainter extends CustomPainter {
       oldDelegate.metrics != metrics ||
       oldDelegate.scale != scale ||
       oldDelegate.spinDegrees != spinDegrees ||
-      oldDelegate.floatProgress != floatProgress;
+      oldDelegate.floatProgress != floatProgress ||
+      oldDelegate.targeted != targeted;
 }

@@ -25,6 +25,7 @@ import 'package:fact_app/features/discovery/presentation/fact_way_target_pin.dar
 import 'package:fact_app/features/discovery/presentation/map_camera_intents.dart';
 import 'package:fact_app/features/discovery/presentation/map_daily_card.dart';
 import 'package:fact_app/features/discovery/presentation/map_mode.dart';
+import 'package:fact_app/features/discovery/presentation/notifiers/fact_card_target_providers.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/fact_overlay_providers.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/fact_way_providers.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/map_flight_requests.dart';
@@ -1581,7 +1582,7 @@ void main() {
     });
 
     testWidgets('alles gesammelt: weder Pille noch Karte', (tester) async {
-      await ready(
+      final ProviderContainer container = await ready(
         tester,
         points: <MapOverlayPoint>[pointAt('7', 300)],
         collectedFacts: const <FactId>[FactId(7)],
@@ -1589,6 +1590,21 @@ void main() {
 
       expect(find.byType(FactNextPill), findsNothing);
       expect(find.byType(FactTeaserCard), findsNothing);
+      // P65: ohne Karte unten kein Ring.
+      expect(container.read(factCardTargetProvider), isNull);
+    });
+
+    testWidgets('Ring (P65): der Fakt der Karte unten ist das Ziel, auch der '
+        'nächste hinter der Pille', (tester) async {
+      // `mapCardFact = mapTeaserFact || nearbyFact` (`sm:4955-4958`).
+      final ProviderContainer container = await ready(
+        tester,
+        points: <MapOverlayPoint>[pointAt('7', 900), pointAt('8', 320)],
+      );
+      expect(container.read(factCardTargetProvider), '8');
+
+      await expandPill(tester);
+      expect(container.read(factCardTargetProvider), '8');
     });
 
     testWidgets('die Pille klappt die Karte zum nächsten Fakt auf, und die '
@@ -1911,6 +1927,28 @@ void main() {
         locate: false,
       );
       expect(find.byType(MapDailyCard), findsOneWidget);
+    });
+
+    testWidgets('Ring (P65): steht die Geschichte unten, trägt kein Ballon '
+        'den Ring', (tester) async {
+      // Die Quelle rechnet `mapCardFact` ohne die Geschichte des Tages
+      // (`sm:4955-4958`) und rahmt `nearbyFact` auch dann, wenn unten die
+      // Geschichte steht (E-171). Hier zeigt der Ring nur, worauf unten
+      // etwas verweist.
+      await ready(tester, points: <MapOverlayPoint>[pointAt('8', 900)]);
+      final ProviderContainer container = ProviderScope.containerOf(
+        tester.element(find.byType(FactCollectOverlay)),
+      );
+      // Eingeklappt: die Pille verweist auf '8'.
+      expect(find.byType(FactNextPill), findsOneWidget);
+      expect(container.read(factCardTargetProvider), '8');
+
+      // Aufgeklappt und der Fakt weiter als 600 m: unten die Geschichte.
+      await tester.tap(find.byType(FactNextPill));
+      await tester.pump();
+      await tester.pump(MapDailyCard.enterIn);
+      expect(find.byType(MapDailyCard), findsOneWidget);
+      expect(container.read(factCardTargetProvider), isNull);
     });
 
     testWidgets('das Kreuz blendet sie für heute aus, mit Vorlesetext', (

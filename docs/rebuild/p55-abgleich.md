@@ -30,24 +30,24 @@ eine Antwort (J49 bis J51, D4, D17, D19, D23).
 | Rundgang: Setup, Route, Live-Werte, Panel, Hinweise, Rätsel | Spec 1.1, `screen-map.jsx:747-1009`, `:1574-1638`, `:2897-3764`; Delta C | bewusst weggelassen | E3, Schritte 41 bis 44 nach v1; Umschalter ausgeblendet (J6, P32) |
 | Karte dreht mit dem Kompass, Norden oben, zurück zu mir | Spec 1.2, `:2804-2895`; Delta A Kamera | gebaut | Schritt 14, P26 (`map_compass_button.dart`, `map_orientation.dart`); am Gerät ungeprüft |
 | Kamera folgt der Position, Sky-Fall, Zoom 17,4 | Spec 1.3, `:2653-2677`, `:1727-1748`; Delta A | gebaut | Schritt 13, P26 (`map_camera_intents.dart`) |
-| Rückfall bei Kachelfehlern (dreimal in 10 s, Stil neu laden) | Spec 1.3, `:1704-1723`, heute `:2966` | fehlt | P65 |
+| Rückfall bei Kachelfehlern (dreimal in 10 s, Stil neu laden) | Spec 1.3, `:1704-1723`, heute `:2966` | fehlt | P65: nicht baubar, `maplibre_gl` meldet keinen Kachelfehler; E-170 |
 | Münz-Animation am nächsten Ballon | Spec 1.4, `:2205-2325` | gebaut | Schritt 17 (`fact_balloon_motion.dart`) |
 | Figur an der Position, Puls, Drop-in, Lichtkegel, Jubel, Großkopf-Figur, Aufnäher | Spec 1.5, `:655-683`; Delta A Avatar und Figur | gebaut | Schritt 18, P30, P31, P31b (`user_marker_overlay.dart`, `lib/map/presentation/avatar/`); Entfernungsschild fällt wie im Oktober weg |
 | Münzflug beim Sammeln, automatisch sammeln unter 18 m | Spec 1.6, `:1157-1201`, `:1471-1488` | gebaut | Schritte 20 und 22, P29 (`fact_collect_burst.dart`, `fact_auto_collect.dart`) |
 | Meldung „Fakt entdeckt“ bei 20 m | Spec 1.6, `:3807-3825` | bewusst weggelassen | tote Anzeige der Quelle, `setAutoToast` wird nie aufgerufen (`REBUILD_STATUS.md`, Schritt 22) |
 | Gruppen mit drei Ebenen, Aufklappen per Tipp | Spec 1.7, `:1918-2029` | gebaut | Schritt 15 (`fact_overlay.dart`, `fact_group_expand.dart`) |
-| Stadtkugel je Stadt unter Zoom 11 | Spec 1.7, `:1805-1833`, heute `:3641-3650` | fehlt | P65 |
+| Stadtkugel je Stadt unter Zoom 11 | Spec 1.7, `:1805-1833`, heute `:3641-3650` | gebaut | P65 (`map_city_orbs.dart`), E-172, E-173 |
 | Überlappende Marker auffächern | Spec 1.7, `:2077-2101` | bewusst weggelassen | E9: im Stand vom 25.10. nicht mehr vorhanden |
 | Vorschau beim Tipp auf ferne Ballons, Hook, „Einsammeln“ und „Weg zeigen“ | Spec 1.8, `:3843-3903`; Delta A Sammelradius | gebaut | P27 (`fact_teaser_card.dart`), Hook P28 |
 | Stadtname folgt der Kartenmitte | Spec 1.9, `:2993-3008` | gebaut | P11 (`current_city_providers.dart`) |
-| Himmelsverlauf und Vignette über der Karte | Spec 1.10, `:3086-3101`, heute `:5001-5017` | fehlt | P65 |
+| Himmelsverlauf und Vignette über der Karte | Spec 1.10, `:3086-3101`, heute `:5001-5017` | gebaut | P65 (`map_atmosphere.dart`) |
 | Münzpille antippen | Spec 1.11, `:3125-3137`; Delta A Münz-Blase | anders gelöst | Der Zielstand ersetzt den Toast „X Fakten in 1 km“ durch die Münz- und Level-Blase (E9, P35, J12) |
 | Landmarken im Kartenstil unterdrückt | Spec 1.12 | gebaut | Schritt 12, gebackener Stil |
 | Tutorial an echten Bildschirmflächen | Spec 1.13 | gebaut | P33, `lib/core/anchors/` |
 | Fakten-Karte unten, einklappbar | Delta A | gebaut | P27 |
 | „Weg zeigen“ als Luftlinie | Delta B | gebaut | P27, E-109 |
 | „Weg zeigen“ als echter Fußweg | Delta B, `b22338b` | fehlt | P41 (offen, J7) |
-| Ring um den Marker des Ziel-Fakts | `screen-map.jsx:4955-4966` (`p27-ballon-tipp.md`) | fehlt | P65 |
+| Ring um den Marker des Ziel-Fakts | `screen-map.jsx:4955-4966` (`p27-ballon-tipp.md`) | gebaut | P65 (`fact_card_target_providers.dart`, `factOverlayWithTarget`), E-171 |
 | Weg verschwindet, wenn man die Karte verschiebt | `screen-map.jsx:2948-2952` (`p27-ballon-tipp.md`) | fehlt | J51 |
 | Städte-Blatt am Stadtnamen | Delta B | gebaut | P42 |
 | Stadt-Intro bei Ankunft | Delta B | gebaut | P43; Bilder J20 |

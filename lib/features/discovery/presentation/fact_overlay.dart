@@ -10,6 +10,7 @@ library;
 
 import 'package:fact_app/core/diagnostics/diagnostic_sink.dart';
 import 'package:fact_app/features/discovery/presentation/fact_balloon_images.dart';
+import 'package:fact_app/features/discovery/presentation/fact_categories.dart';
 import 'package:fact_app/features/facts/application/fact_category.dart';
 import 'package:fact_app/features/facts/domain/entities/fact.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_coordinates.dart';
@@ -217,6 +218,41 @@ MapOverlay factOverlayWithout(MapOverlay overlay, Set<String> hiddenIds) {
     points: <MapOverlayPoint>[
       for (final MapOverlayPoint point in overlay.points)
         if (!hiddenIds.contains(point.id)) point,
+    ],
+    grouping: overlay.grouping,
+    minZoom: overlay.minZoom,
+    maxZoom: overlay.maxZoom,
+  );
+}
+
+/// Gibt dem Punkt [targetId] das Bild mit Ring (P65, `screen-map.jsx:4955-4966`).
+///
+/// Der Ring zeigt, welcher Ballon zur Karte unten gehört. Nur die
+/// Stil-Kennung wechselt, Zustand, Lage, Gruppierung und Zoomgrenzen bleiben.
+/// Ohne Ziel oder bei einem Ziel, das nicht nativ liegt, kommt **dieselbe**
+/// Überlagerung zurück, aus demselben Grund wie bei [factOverlayWithout].
+MapOverlay factOverlayWithTarget(MapOverlay overlay, String? targetId) {
+  if (targetId == null ||
+      !overlay.points.any((MapOverlayPoint point) => point.id == targetId)) {
+    return overlay;
+  }
+  return MapOverlay(
+    id: overlay.id,
+    points: <MapOverlayPoint>[
+      for (final MapOverlayPoint point in overlay.points)
+        if (point.id == targetId)
+          MapOverlayPoint(
+            id: point.id,
+            position: point.position,
+            styleId: factBalloonTargetStyleId(
+              (factBalloonCategoryOf(point.styleId) ?? unknownFactCategoryStyle)
+                  .key,
+              point.state,
+            ),
+            state: point.state,
+          )
+        else
+          point,
     ],
     grouping: overlay.grouping,
     minZoom: overlay.minZoom,
