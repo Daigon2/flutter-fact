@@ -12,6 +12,9 @@ import 'package:fact_app/features/collection/application/collection_sync.dart';
 import 'package:fact_app/features/collection/domain/entities/collect_attempt.dart';
 import 'package:fact_app/features/collection/domain/entities/collect_outcome.dart';
 import 'package:fact_app/features/collection/domain/repositories/collection_repository.dart';
+import 'package:fact_app/features/creator/application/creator_providers.dart';
+import 'package:fact_app/features/creator/data/key_value_creator_draft_store.dart';
+import 'package:fact_app/features/creator/domain/submission_repository.dart';
 import 'package:fact_app/features/daily/application/daily_providers.dart';
 import 'package:fact_app/features/daily/application/daily_session.dart';
 import 'package:fact_app/features/daily/domain/entities/daily_story.dart';
@@ -39,6 +42,7 @@ import 'package:fact_app/kernel/puzzle_difficulty.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../features/creator/fake_submission_repository.dart';
 import '../../features/facts/fake_saved_facts_repository.dart';
 import '../../features/identity/fake_auth_repository.dart';
 import '../../features/progression/fake_leaderboard_repository.dart';
@@ -227,6 +231,37 @@ void main() {
         );
       });
 
+      test('Creator-Entwurf: creatorDraftProvider', () async {
+        await world.container
+            .read(creatorDraftProvider.notifier)
+            .edit((d) => d.copyWith(title: 'Von A'));
+        expect(world.container.read(creatorDraftProvider).title, 'Von A');
+
+        await leave();
+
+        expect(world.container.read(creatorDraftProvider).title, isEmpty);
+        expect(
+          world.device.readString(KeyValueCreatorDraftStore.storageKeyFor(a)),
+          isNull,
+        );
+      });
+
+      test('Meine Geschichten: mySubmissionsProvider', () async {
+        world.container.listen(mySubmissionsProvider, (_, _) {});
+        expect(
+          (await world.container.read(mySubmissionsProvider.future))!.single.id,
+          _aSubmission,
+        );
+
+        await leave();
+
+        expect(
+          (await world.container.read(mySubmissionsProvider.future)) ??
+              const <MySubmission>[],
+          isEmpty,
+        );
+      });
+
       test('Daily: dailyFeedProvider', () async {
         DailyKey key() => (
           account: world.container.read(dailyAccountProvider),
@@ -353,6 +388,7 @@ const int _aFact = 1;
 const int _aSaved = 5;
 const String _aPuzzle = 'pa';
 const String _aStory = 'a-story';
+const String _aSubmission = 'a-submission';
 const ProgressSnapshot _aProgress = ProgressSnapshot(
   coinBalance: 120,
   xp: 300,
@@ -433,6 +469,20 @@ final class _World {
         progressionAccountProvider.overrideWith(session),
         huntAccountProvider.overrideWith(session),
         dailyAccountProvider.overrideWith(session),
+        creatorAccountProvider.overrideWith(session),
+        creatorDraftStoreProvider.overrideWithValue(
+          KeyValueCreatorDraftStore(device),
+        ),
+        submissionRepositoryProvider.overrideWithValue(
+          FakeSubmissionRepository()
+            ..byAccount[a] = <MySubmission>[
+              MySubmission(
+                id: _aSubmission,
+                state: SubmissionState.submitted,
+                createdAt: DateTime.utc(2026, 12, 19),
+              ),
+            ],
+        ),
         collectionSignedInProvider.overrideWith(
           (ref) => ref.watch(authSessionProvider).isSignedIn,
         ),

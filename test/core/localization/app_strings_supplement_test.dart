@@ -153,6 +153,16 @@ void main() {
         'medal.guest',
         'medal.loadFailed',
         'showcase.saveFailed',
+        // P66: der Creator ohne Münzversprechen und ohne Karte (J59), dazu
+        // die Zustände der Einreichung, die die PWA nicht kennt.
+        'creator.reviewPending',
+        'creator.submittedThanks',
+        'creator.submitFailed',
+        'creator.tooLong',
+        'wallet.myStoryDraft',
+        'wallet.myStoryRejected',
+        'wallet.myStoryWithdrawn',
+        'wallet.myStoriesFailed',
         'challenge.setup.startCta',
         'challenge.hotspot.here',
         'challenge.hotspot.densityLocalHigh',

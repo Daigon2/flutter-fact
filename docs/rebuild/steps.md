@@ -82,7 +82,7 @@ Pakete P06 bis P11.
 | 47 | Kapitel und Lesemodus | fertig; „Frag Claude" (E-83) **nach v1** | `public.collected_facts`, `public.facts` (noch nicht angeschlossen) | `collection` |
 | 48 | Rangliste | fertig (P10, P24); Migration noch nicht live (D2), am Gerät nicht angesehen | `get_ranking`, `get_my_ranking` je Stadt und Woche (`20261218110000_ranking_city_week`), `get_player_card` | `progression` |
 | 49 | Medaillen (statt Trophäen) | fertig (P23); Migration noch nicht live (D2), Vitrine fehlt | `get_my_medals`, Vergabe per Trigger (`20261218100000_medal_tiers`), Vitrine über `set_showcase_medal`, `get_player_card` | `progression` |
-| 50 | Creator und Paritäts-Sweep | gesperrt `[!]`; Paritäts-Sweep erledigt (P55), Creator ohne Foto ist P66, Foto D23 | `save_submission`, `transition_submission`, `list_my_submissions`, `get_my_submission`; fehlt: Storage für Fotos | `creator` (Vorschlag) |
+| 50 | Creator und Paritäts-Sweep | Creator ohne Foto gebaut (P66, `p66-creator.md`), nur lokal; Paritäts-Sweep erledigt (P55); Foto D23, Freigabe D27 | `save_submission`, `transition_submission`, `list_my_submissions`, `get_my_submission`; fehlt: Storage für Fotos | `creator` |
 
 ## Was nicht in dieser Tabelle steht
 

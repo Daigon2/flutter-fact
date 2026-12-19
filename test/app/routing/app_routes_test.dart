@@ -56,8 +56,8 @@ void main() {
   String branchPath(StatefulShellBranch branch) =>
       (branch.routes.single as GoRoute).path;
 
-  test('der Routenbaum besteht aus einer Shell und sieben Seiten daneben', () {
-    expect($appRoutes, hasLength(8));
+  test('der Routenbaum besteht aus einer Shell und acht Seiten daneben', () {
+    expect($appRoutes, hasLength(9));
     expect($appRoutes.whereType<StatefulShellRoute>(), hasLength(1));
   });
 
@@ -77,6 +77,8 @@ void main() {
       // P22: das Vollbild der Geschichte des Tages, ohne Tab-Leiste wie das
       // Blatt der PWA.
       '/daily',
+      // P66: der Creator, ein Vollbild über dem Profil.
+      '/creator',
       '/login',
       '/new-password',
       '/signup',

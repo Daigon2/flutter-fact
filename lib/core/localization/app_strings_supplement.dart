@@ -464,6 +464,27 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     // schreibt nur ins Gerät und kennt den Fall nicht.
     'showcase.saveFailed':
         'Die Vitrine ließ sich nicht speichern. Hast du gerade Netz?',
+    // P66: der Creator ohne Münzversprechen und ohne „auf der Karte als In
+    // Prüfung“, denn beides gibt es nicht (`creator.pendingTitle`,
+    // `creator.reviewNote` und `creator.submittedToast` der PWA behaupten
+    // es). Wortlaut in J59.
+    'creator.reviewPending':
+        'Die Redaktion prüft deine Geschichte. Bis zur Freigabe siehst nur du '
+        'sie, unter „Meine Geschichten“ im Reisebuch.',
+    'creator.submittedThanks':
+        'Danke! Deine Geschichte ist eingereicht und wird jetzt geprüft.',
+    // Die PWA meldet nie einen Fehler, sie zeigt Erfolg auch ohne Server.
+    'creator.submitFailed':
+        'Das Senden hat nicht geklappt. Dein Entwurf bleibt gespeichert, '
+        'versuch es gleich noch einmal.',
+    'creator.tooLong':
+        'Dein Text ist zu lang zum Senden. Kürze ihn bitte etwas.',
+    // P66: die Zustände, die der Server kennt und die PWA nicht zeigt.
+    'wallet.myStoryDraft': 'Entwurf',
+    'wallet.myStoryRejected': 'Nicht freigegeben',
+    'wallet.myStoryWithdrawn': 'Zurückgezogen',
+    'wallet.myStoriesFailed':
+        'Deine Geschichten ließen sich nicht laden. Hast du gerade Netz?',
   },
   AppLanguage.en: <String, String>{
     'auth.divider.or': 'or',
@@ -651,6 +672,21 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'medal.guest': 'You earn medals with an account.',
     'medal.loadFailed': 'Your medals couldn’t be loaded. Are you online?',
     'showcase.saveFailed': 'Your showcase couldn’t be saved. Are you online?',
+    'creator.reviewPending':
+        'Our editors will review your story. Until it’s approved, only you can '
+        'see it, under “My stories” in your travel book.',
+    'creator.submittedThanks':
+        'Thanks! Your story has been submitted and is now being reviewed.',
+    'creator.submitFailed':
+        'Sending didn’t work. Your draft is saved, so just try again in a '
+        'moment.',
+    'creator.tooLong':
+        'Your text is too long to send. Please shorten it a little.',
+    'wallet.myStoryDraft': 'Draft',
+    'wallet.myStoryRejected': 'Not approved',
+    'wallet.myStoryWithdrawn': 'Withdrawn',
+    'wallet.myStoriesFailed':
+        'Your stories couldn’t be loaded. Are you online?',
   },
 };
 
