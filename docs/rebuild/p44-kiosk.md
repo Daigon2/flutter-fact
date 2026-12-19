@@ -38,6 +38,18 @@ beiden, muss die andere mit; P44b bindet die App per Test an die Tabelle.
   Zuwachs über eine Server-Funktion nach.
 - `reward_sources.command_operation` ist für Level leer, nur für Level (D29).
 
+**Level aus und wieder an.** Setzt `configure_level_reward_rule` ein Level
+auf 0 Münzen, ist seine Regel inaktiv, und wer es in dieser Zeit erreicht,
+bekommt nichts. Wird es wieder eingeschaltet, zahlt `pay_level_rewards` es
+jedem, der es erreicht und noch nicht bekommen hat, beim **nächsten
+XP-Zuwachs** nach, nicht schon beim Einschalten. Das ist gewollt (jedes
+erreichte Level genau einmal), belegt in `99_kiosk_p70.test.sql` (P70). Wer
+ein Level dauerhaft abschaffen will, lässt es aus. Seit P70 liest die
+Schleife die Regel mit `for share` (Migration
+`20261219100000_level_rewards_rule_lock.sql`), dieselbe Sperre wie der
+Claim-Trigger: eine gleichzeitige Konfiguration lässt das Sammeln nicht mehr
+mit 23514 scheitern.
+
 **Kiosk.** 41 Teile aus `kiosk.jsx` in `app.cosmetic_items`, Preise in
 `private.cosmetic_prices` (eigene Tabelle, damit ein Preis sich ändern lässt,
 ohne die Freigabe der Metadaten aufzuheben). 28 sind zu kaufen. Die fünf
@@ -76,7 +88,11 @@ wie bisher über `set_equipment`.
 
 - `collect_fact` liefert `coin_balance` vor der Level-Zahlung, und die Quittung
   speichert diesen Stand. Nach einem Fund, der ein Level bringt, liest die App
-  das Guthaben neu und fragt `get_my_level_rewards` für den Hinweis.
+  das Guthaben neu und fragt `get_my_level_rewards` für den Hinweis. Seit
+  P70 auf jedem Weg, auch wenn die Anfrage scheitert oder das Gerät noch
+  kein Level gemerkt hat. Auch nach einem Kauf liest die App neu, statt das
+  Guthaben der Antwort zu nehmen: eine wiederholte Operation bekommt die
+  Quittung des ersten Versuchs mit dem Guthaben von damals.
 - Namen auf Englisch: `label` ist der deutsche Name wie bei den Medaillen. Die
   App übersetzt über `item_key`; die englischen Namen stehen in `kiosk.jsx:30-82`.
 - Farben, Modelle und Verläufe (`color`, `model`, `from`/`to`, `glyph`) sind
@@ -238,7 +254,7 @@ nichts unter `android/`, `ios/` oder `assets/`.
 | Funkeln | `lib/features/discovery/presentation/map_sparkle_burst.dart`, in `FactCollectOverlay` |
 | Nähte Einband und Sticker, Regal mit Einband | `lib/features/collection/application/library_kiosk_look.dart` |
 | Sticker auf Deckel und Rücken | `widgets/library_sticker_badge.dart`, `library_cover_view.dart`, `library_book_spine.dart` |
-| Besitz für Sticker | `ownedItemKeysProvider` in `kiosk_providers.dart` |
+| Besitz für Sticker | `ownedItemKeysProvider` in `kiosk_providers.dart`, seit P70 aus `owned_items` von `get_my_customization` |
 | Teil-Schlüssel zu Spur, Funkeln, Einband, Stickern | `lib/app/kiosk/kiosk_effects_composition.dart`, gesetzt in `bootstrap.dart` |
 
 **Architektur.** Wie P44c: `discovery` und `collection` sehen den Kiosk

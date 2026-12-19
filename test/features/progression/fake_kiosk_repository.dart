@@ -121,6 +121,7 @@ class FakeKioskRepository implements KioskRepository {
     return equipments[account] = KioskEquipment(
       version: current.version + 1,
       itemsBySlot: next,
+      ownedKeys: current.ownedKeys,
     );
   }
 

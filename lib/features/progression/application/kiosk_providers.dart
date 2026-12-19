@@ -69,15 +69,22 @@ final equippedItemKeysProvider = Provider.autoDispose<Map<String, String>>((
 /// Was das angemeldete Konto besitzt, Schlüssel der Teile (P44d). Für die
 /// Sticker im Reisebuch, die nach Besitz kleben und nicht nach Auswahl.
 ///
-/// Aus dem Katalog des Kontos, also wie [equippedItemKeysProvider] je Konto
-/// und leer für Gäste, solange er lädt und wenn er nicht zu lesen ist.
+/// Wie [equippedItemKeysProvider] je Konto und leer für Gäste. Der Besitz
+/// kommt aus `get_my_customization` (`owned_items`), das nicht nach dem
+/// Status des Teils filtert: geht ein gekauftes Teil auf Entwurf zurück, fällt
+/// es aus dem Katalog, bleibt aber hier (P70). Dazu der Besitz aus dem
+/// Katalog, der nach einem Kauf als Erstes neu liest.
 final ownedItemKeysProvider = Provider.autoDispose<Set<String>>((ref) {
   final String? account = ref.watch(progressionAccountProvider);
   if (account == null) {
     return const <String>{};
   }
+  final KioskEquipment? equipment = ref
+      .watch(kioskEquipmentProvider(account))
+      .value;
   final KioskCatalog? catalog = ref.watch(kioskCatalogProvider(account)).value;
   return <String>{
+    ...?equipment?.ownedKeys,
     for (final KioskItem item in catalog?.items ?? const <KioskItem>[])
       if (item.owned) item.key,
   };
@@ -184,8 +191,8 @@ class KioskPurchaseNotifier extends Notifier<KioskPurchaseState> {
 
   /// Kauft [item] zum angezeigten Preis.
   ///
-  /// Nach dem Kauf steht das Guthaben aus der Antwort in der Münzpille, der
-  /// Katalog liest neu, und das Teil wird angezogen, wie in der PWA
+  /// Nach dem Kauf lesen Münzpille und Katalog neu, und das Teil wird
+  /// angezogen, wie in der PWA
   /// (`screen-profil.jsx:537-544`). Bei 40001 liest der Katalog neu, und der
   /// nächste Kauf zeigt und schickt den neuen Preis mit neuer Operation.
   Future<void> buy(KioskItem item) async {
@@ -217,9 +224,10 @@ class KioskPurchaseNotifier extends Notifier<KioskPurchaseState> {
         return;
       }
       state = KioskPurchaseState(done: purchase);
-      ref
-          .read(progressProvider(account).notifier)
-          .applyCoinBalance(purchase.coinBalance);
+      // Neu lesen statt das Guthaben der Antwort zu nehmen: auf einen
+      // wiederholten Versuch antwortet der Server mit der Quittung des
+      // ersten, samt dem Guthaben von damals (P70).
+      ref.invalidate(progressProvider(account));
       ref.invalidate(kioskCatalogProvider(account));
       // Nur, solange jemand die Auswahl zeigt (der Kiosk); sonst gäbe es
       // niemanden, der den neuen Stand hält.
@@ -283,7 +291,10 @@ class LevelUpNoticeNotifier extends Notifier<List<LevelUpNotice>> {
       ).select((AsyncValue<ProgressSnapshot> p) => p.hasError ? null : p.value),
       (ProgressSnapshot? before, ProgressSnapshot? after) {
         if (after != null) {
-          unawaited(_check(account, levelForXp(after.xp).level));
+          final int level = levelForXp(after.xp).level;
+          final bool rose =
+              before != null && level > levelForXp(before.xp).level;
+          unawaited(_check(account, level, rose: rose));
         }
       },
       fireImmediately: true,
@@ -293,16 +304,22 @@ class LevelUpNoticeNotifier extends Notifier<List<LevelUpNotice>> {
 
   bool _checking = false;
 
-  Future<void> _check(String account, int level) async {
+  Future<void> _check(String account, int level, {required bool rose}) async {
+    // Steigt das Level im angezeigten Stand, hat der Server Level-Münzen
+    // gezahlt, die in der Antwort des Sammelns fehlen (P70). Neu gelesen wird
+    // dann auf jedem Weg, auch ohne Merkzettel und wenn die Anfrage scheitert.
+    bool reread = rose;
     final LevelUpSeenStore store = ref.read(levelUpSeenStoreProvider);
     final int? seen = store.read(account);
     if (seen == null) {
       // Erster Stand auf diesem Gerät: still übernehmen, ohne Anfrage. Die
       // Kurve der App ist per Test die des Servers.
       await store.write(account, level);
+      _reread(account, reread);
       return;
     }
     if (level <= seen || _checking) {
+      _reread(account, reread);
       return;
     }
     _checking = true;
@@ -324,11 +341,22 @@ class LevelUpNoticeNotifier extends Notifier<List<LevelUpNotice>> {
       state = <LevelUpNotice>[...state, ...check.notices];
       // Die Level-Münzen stehen im Guthaben, aber nicht in der Antwort des
       // Sammelns. Neu lesen; das Level ändert sich dadurch nicht.
-      ref.invalidate(progressProvider(account));
+      reread = true;
     } on KioskFailure {
       // Beim nächsten Anstieg wieder; der Merkzettel bleibt, wie er war.
     } finally {
       _checking = false;
+      _reread(account, reread);
+    }
+  }
+
+  /// Liest den Stand von [account] neu, wenn [needed] und das Konto noch
+  /// angemeldet ist.
+  void _reread(String account, bool needed) {
+    if (needed &&
+        ref.mounted &&
+        ref.read(progressionAccountProvider) == account) {
+      ref.invalidate(progressProvider(account));
     }
   }
 

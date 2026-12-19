@@ -110,6 +110,10 @@ class SupabaseKioskRepository implements KioskRepository {
           for (final Map<String, Object?> row in _rows(map['equipment']))
             row['slot']! as String: row['item_key']! as String,
         }),
+        ownedKeys: Set<String>.unmodifiable(<String>{
+          for (final Map<String, Object?> row in _rows(map['owned_items']))
+            row['item_key']! as String,
+        }),
       );
     });
   }

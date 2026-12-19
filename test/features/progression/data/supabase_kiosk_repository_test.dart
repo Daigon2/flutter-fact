@@ -270,6 +270,29 @@ void main() {
     expect(equipment.itemsBySlot, <String, String>{'shirt': 'shirt_navy'});
   });
 
+  test('P70: Besitz aus owned_items, auch für Teile im Entwurf', () async {
+    final KioskEquipment equipment = await (await repository(
+      onRpc: (r) => reply(r, <String, Object?>{
+        'version': 2,
+        'equipment': <Object?>[],
+        'selected_medals': <Object?>[],
+        'owned_items': <Object?>[
+          <String, Object?>{
+            'item_id': navyId,
+            'item_key': 'shirt_navy',
+            'slot': 'shirt',
+            'label': 'T-Shirt Marineblau',
+            'public_safe': true,
+            'status': 'draft',
+          },
+        ],
+        'earned_medals': <Object?>[],
+      }),
+    )).equipment(anna);
+    expect(calls.single.url.path, endsWith('/rpc/get_my_customization'));
+    expect(equipment.ownedKeys, <String>{'shirt_navy'});
+  });
+
   test('eine geänderte Auswahl meldet sich als Konflikt', () async {
     await expectLater(
       (await repository(
