@@ -20,7 +20,9 @@ import 'package:fact_app/features/facts/domain/value_objects/fact_coordinates.da
 import 'package:fact_app/features/facts/domain/value_objects/fact_id.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_text.dart';
 import 'package:fact_app/features/settings/application/audio_mode_providers.dart';
+import 'package:fact_app/features/settings/application/audio_settings_providers.dart';
 import 'package:fact_app/features/settings/domain/audio_mode_store.dart';
+import 'package:fact_app/features/settings/domain/audio_settings.dart';
 import 'package:fact_app/map/domain/map_overlay.dart';
 import 'package:fact_app/map/domain/map_position.dart';
 import 'package:fact_app/services/audio/tone_providers.dart';
@@ -29,6 +31,7 @@ import 'package:fact_app/services/location/device_position.dart';
 import 'package:fact_app/services/location/location_providers.dart';
 import 'package:fact_app/services/speech/speech_providers.dart';
 import 'package:fact_app/services/speech/speech_service.dart';
+import 'package:fact_app/services/speech/speech_voice.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -85,9 +88,13 @@ void main() {
     MapMode mode = MapMode.factFinder,
     List<FactId> collected = const <FactId>[],
     AppLanguage language = AppLanguage.de,
+    AudioSettingsStore? audioSettings,
   }) {
     final ProviderContainer container = ProviderContainer(
       overrides: [
+        audioSettingsStoreProvider.overrideWithValue(
+          audioSettings ?? InMemoryAudioSettingsStore(),
+        ),
         locationServiceProvider.overrideWithValue(location),
         toneServiceProvider.overrideWithValue(tone),
         speechServiceProvider.overrideWithValue(speech),
@@ -364,20 +371,21 @@ void main() {
       expect(tone.balances.single, closeTo(0, 0.001));
     });
 
-    test('ein Fakt im Osten klingt rechts', () async {
+    MapOverlayPoint eastOfUser() => MapOverlayPoint(
+      id: '7',
+      position: MapPosition(
+        latitude: user.latitude,
+        longitude: user.longitude + 0.0005,
+      ),
+      styleId: 'hist-uncollected',
+      state: 'uncollected',
+    );
+
+    test('ein Fakt im Osten klingt mit Kopfhörer-Modus rechts', () async {
       final ProviderContainer container = newContainer(
-        points: <MapOverlayPoint>[
-          MapOverlayPoint(
-            id: '7',
-            position: MapPosition(
-              latitude: user.latitude,
-              longitude: user.longitude + 0.0005,
-            ),
-            styleId: 'hist-uncollected',
-            state: 'uncollected',
-          ),
-        ],
+        points: <MapOverlayPoint>[eastOfUser()],
         facts: <Fact>[factWith(7, 'Alter Peter')],
+        audioSettings: InMemoryAudioSettingsStore(headphones: true),
       );
       await start(container);
 
@@ -385,6 +393,45 @@ void main() {
       await pumpEventQueue();
 
       expect(tone.balances.single, closeTo(1, 0.001));
+    });
+
+    test(
+      'ohne Kopfhörer-Modus klingt er mittig, wie die Quelle (P61)',
+      () async {
+        // `audio-player.jsx:319`: der StereoPanner hängt nur im
+        // Kopfhörer-Modus davor.
+        final ProviderContainer container = newContainer(
+          points: <MapOverlayPoint>[eastOfUser()],
+          facts: <Fact>[factWith(7, 'Alter Peter')],
+        );
+        await start(container);
+
+        await emitFix(container);
+        await pumpEventQueue();
+
+        expect(tone.balances.single, 0);
+      },
+    );
+  });
+
+  group('die Ansage nimmt Tempo und Stimme aus dem Profil (P61)', () {
+    test('Langsam und die gewählte Stimme', () async {
+      final ProviderContainer container = newContainer(
+        points: <MapOverlayPoint>[pointAt('7', 40)],
+        facts: <Fact>[factWith(7, 'Alter Peter')],
+        audioSettings: InMemoryAudioSettingsStore(
+          tempo: SpeechTempo.slow,
+          voiceId: 'Anna',
+        ),
+      );
+      await start(container);
+
+      await emitFix(container);
+      await Future<void>.delayed(factBeaconSpeechDelay);
+      await pumpEventQueue();
+
+      expect(speech.rates.single, 0.85);
+      expect(speech.voiceIds.single, 'Anna');
     });
   });
 
@@ -437,6 +484,8 @@ class _RecordingSpeechService implements SpeechService {
 
   final List<String> spoken = <String>[];
   final List<String> languageTags = <String>[];
+  final List<double> rates = <double>[];
+  final List<String?> voiceIds = <String?>[];
 
   void close() => _states.close();
 
@@ -448,10 +497,16 @@ class _RecordingSpeechService implements SpeechService {
     required String text,
     required String languageTag,
     double rate = defaultSpeechRate,
+    String? voiceId,
   }) async {
     spoken.add(text);
     languageTags.add(languageTag);
+    rates.add(rate);
+    voiceIds.add(voiceId);
   }
+
+  @override
+  Future<List<SpeechVoice>> voices() async => const <SpeechVoice>[];
 
   @override
   Future<void> pause() async {}

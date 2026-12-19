@@ -99,9 +99,10 @@ Future<void> showAudioActivationDialog(BuildContext context) {
 ///    Plattform-Berechtigung samt Sensor-Paket, also eine eigene Entscheidung
 ///    mit Store-Folgen (Nutzungszweck im `Info.plist`). Nicht gebaut.
 /// 3. `AudioPlayer.announceHelp()` nach 400 ms (`:415`), also gesprochene
-///    Hilfe. Hängt an E-15 in `REBUILD_STATUS.md`. Nicht gebaut.
-/// 4. `fact_audio_help_shown` (`:413-414`). Steuert ausschließlich Punkt 3 und
-///    hat ohne ihn keinen Konsumenten. Siehe `AudioModeStore`.
+///    Hilfe. Seit P61 gebaut, in [AudioModeNotifier.set], ohne die Pause.
+/// 4. `fact_audio_help_shown` (`:413-414`). Seit P61 gebaut: die Hilfe kommt
+///    beim ersten Einschalten auf dem Gerät einmal, egal ob hier oder im
+///    Profil.
 ///
 /// Die Gesten-Freigabe des Browsers (`audio-player.jsx:44-51`,
 /// `window.__factAudioGestureOk`) ist eine reine Web-Beschränkung: iOS Safari
@@ -109,8 +110,8 @@ Future<void> showAudioActivationDialog(BuildContext context) {
 /// stillschweigend. Native Sprachausgabe kennt diese Regel nicht. Es gibt
 /// dafür also nichts nachzubauen, und niemand muss danach suchen.
 ///
-/// **Nach diesem Schritt setzt der Dialog eine Präferenz, die noch nichts
-/// bewirkt.** Es gibt keine Wiedergabe, die sie liest.
+/// Die Präferenz lesen die Fakt-Akte (Schritt 25) und die Karte (Schritt 26);
+/// ausschalten lässt sie sich im Profil (P61).
 ///
 /// ## Zwei bewusste Abweichungen im Layout, und wie weit sie tragen
 ///

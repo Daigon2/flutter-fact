@@ -16,7 +16,7 @@ steht in den Dokumenten der Tabelle.
 
 ## Stand
 
-**Zuletzt aktualisiert:** 18.12.2026, nach P22 bis P24, P54, P56 bis P58, P17 bis P21b, P25, P59, dem Abgleich P55 und P60.
+**Zuletzt aktualisiert:** 18.12.2026, nach P22 bis P24, P54, P56 bis P58, P17 bis P21b, P25, P59, dem Abgleich P55, P60 und P61.
 
 - **35 von 50 Schritten** stehen auf `[x]`: 1 bis 22, 25 bis 27, 31, 33 bis 37,
   39 und 45 bis 47. Davon sind **20, 22 und 31 nur lokal fertig.**
@@ -38,7 +38,7 @@ steht in den Dokumenten der Tabelle.
 ## Als Nächstes
 
 Die Reihenfolge steht in `docs/rebuild/queue.md` und wird nur dort gepflegt.
-Das oberste offene Paket ist dran. Stand 18.12.2026 nach P54: als Nächstes P61
+Das oberste offene Paket ist dran. Stand 18.12.2026 nach P54: als Nächstes P62
 bis P66 aus dem Abgleich (`p55-abgleich.md`); P55 (Abgleich mit der Web-App) ganz zum Schluss. Die Teststadt ist gebaut und
 wartet auf D2, D12 und Janeks Ja. P14b (Webseite zum Löschen) gehört nicht in
 dieses Repo. Janek hat J1 bis J29 nach Empfehlung entschieden, offen sind J20
@@ -98,6 +98,13 @@ Die letzten fünf Einträge, neueste zuerst. Wer einen neuen einträgt, streicht
 den ältesten; die vollständigen Einträge bis zum 04.09.2026 stehen im Archiv
 `docs/protocol/2026-08-bis-12.md`, neuere werden dort angehängt.
 
+### 19.12.2026, Audio-Einstellungen im Profil (P61)
+
+Audio-Modus, Tempo, Stimme, Kopfhörer und Hilfe im Profil; Tempo und Stimme
+wirken über `speechPreferencesProvider` überall, wo vorgelesen wird.
+**Überraschend:** der Hinweiston klang im Neubau immer seitlich, obwohl E-71
+„mittig“ behauptete; die PWA zeigt „Langsam“ bei normalem Tempo (E-161).
+
 ### 19.12.2026, Profil mit Pass, Design und Figur (P60)
 
 Pass oben im Profil, Hell/Dunkel je Gerät (`fact_theme`), Wahl der Figur bis auf
@@ -129,12 +136,3 @@ Zeilen in `lib` und `tool` von 145 auf 7 Herkunftsangaben, vier Punkte in die
 Doku verschoben (`p25-kommentare.md`). **Überraschend:** `auth_providers.dart`
 versichert noch, beim Abmelden sei nichts kontobezogen; das ist längst falsch
 und wird in P59 geprüft.
-
-### 18.12.2026, Jagd nach einem Neustart fortsetzen (P21b)
-
-Nutzlast-Fassung 3 in `active_hunt.dart` trägt je Station Fakt, Rätsel, Ausgang,
-Coins und Weg-Hinweise; `HuntRun.resume` baut den Plan neu oder verwirft die Jagd.
-Nachtrag in ADR-007, Speichervertrag unverändert. **Überraschend (E-158):** der
-Jagd-Schlüssel galt fürs ganze Gerät, mit dem Fortsetzen hätte ein anderes
-Konto die Jagd übernommen; jetzt je Konto. Gast nimmt die Jagd beim Anmelden mit
-(J48 wie empfohlen).

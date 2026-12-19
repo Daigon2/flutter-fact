@@ -15,6 +15,7 @@ import 'package:fact_app/features/facts/domain/value_objects/fact_id.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_text.dart';
 import 'package:fact_app/services/speech/speech_providers.dart';
 import 'package:fact_app/services/speech/speech_service.dart';
+import 'package:fact_app/services/speech/speech_voice.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -810,7 +811,11 @@ class RecordingSpeechService implements SpeechService {
     required String text,
     required String languageTag,
     double rate = defaultSpeechRate,
+    String? voiceId,
   }) async => spoken.add('$text|$languageTag');
+
+  @override
+  Future<List<SpeechVoice>> voices() async => const <SpeechVoice>[];
 
   @override
   Future<void> pause() async {}

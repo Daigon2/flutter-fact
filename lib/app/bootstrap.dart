@@ -56,9 +56,11 @@ import 'package:fact_app/features/puzzles/application/puzzle_providers.dart';
 import 'package:fact_app/features/puzzles/data/repositories/supabase_puzzle_repository.dart';
 import 'package:fact_app/features/settings/application/appearance_providers.dart';
 import 'package:fact_app/features/settings/application/audio_mode_providers.dart';
+import 'package:fact_app/features/settings/application/audio_settings_providers.dart';
 import 'package:fact_app/features/settings/application/text_size_providers.dart';
 import 'package:fact_app/features/settings/data/key_value_appearance_stores.dart';
 import 'package:fact_app/features/settings/data/key_value_audio_mode_store.dart';
+import 'package:fact_app/features/settings/data/key_value_audio_settings_store.dart';
 import 'package:fact_app/features/settings/data/key_value_language_preference_store.dart';
 import 'package:fact_app/features/settings/data/key_value_text_size_store.dart';
 import 'package:fact_app/features/settings/domain/appearance.dart';
@@ -378,6 +380,10 @@ List<Override> productionOverrides({required KeyValueStore preferences}) {
     tourStoreProvider.overrideWithValue(KeyValueTourStore(preferences)),
     audioModeStoreProvider.overrideWithValue(
       KeyValueAudioModeStore(preferences),
+    ),
+    // P61: Tempo, Stimme, Kopfhörer und die Hilfe, je Gerät wie in der PWA.
+    audioSettingsStoreProvider.overrideWithValue(
+      KeyValueAudioSettingsStore(preferences),
     ),
     // P26c: Norden oben oder Mitdrehen, je Gerät wie in der PWA.
     mapOrientationStoreProvider.overrideWithValue(

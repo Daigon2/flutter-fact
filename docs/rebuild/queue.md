@@ -492,11 +492,12 @@ Jagd-Feinschliff und Creator bei ihren Schritten nach v1.
 ### Aus dem Abgleich P55 (`docs/rebuild/p55-abgleich.md`)
 
 - [x] **P60 Profil: Pass-Kopf, Design, Figur.** Erledigt am 19.12.2026 (`p60-profil.md`): Pass mit Name, Fakten, Münzen und Lese-Serie, Design hell und dunkel, Figur am Gerät bis zur Karte; zwei Fehler der Serie behoben (E-160), Passnummer weggelassen (J52).
-- [ ] **P61 Audio-Einstellungen im Profil** (E-71). Modus, Tempo, Stimme aus
+- [x] **P61 Audio-Einstellungen im Profil** (E-71). Modus, Tempo, Stimme aus
   den Gerätestimmen der Sprache, Kopfhörer, Hilfe (`screen-profil.jsx:772-792`,
   `:1443-1455`). Tempo über die Umrechnung in `_pluginRate`, nie direkt ans
   Paket. *Fertig, wenn* jede Einstellung wirkt, gespeichert bleibt und ein Test
   die Verdopplung des Tempos ausschließt.
+  Erledigt: alle fünf Zeilen wirken auf Akte, Reisebuch, Kartenansage und Hilfe, am Gerät gespeichert; E-161, J53, `p61-audio.md`.
 - [ ] **P62 Medaillen-Reste** (aus P23). Vitrine mit drei Plätzen über
   `set_showcase_medal`, kleine Vitrine in der Ranglistenzeile, Profilrahmen in
   Medaillenfarbe, Hinweis beim Aufstieg (`medal.toast`), Stempel „Stadt

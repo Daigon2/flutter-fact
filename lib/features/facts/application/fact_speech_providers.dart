@@ -25,6 +25,7 @@ library;
 import 'dart:async';
 
 import 'package:fact_app/features/facts/domain/value_objects/fact_id.dart';
+import 'package:fact_app/features/settings/application/audio_settings_providers.dart';
 import 'package:fact_app/services/speech/speech_providers.dart';
 import 'package:fact_app/services/speech/speech_service.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -125,9 +126,17 @@ class FactSpeechNotifier extends Notifier<FactSpeechStatus> {
     required String languageTag,
   }) async {
     state = FactSpeechStatus(factId: factId, state: SpeechState.speaking);
+    // Tempo und Stimme aus dem Profil (P61), das Tempo in der menschlichen
+    // Einheit; umgerechnet wird erst im Adapter.
+    final SpeechPreferences preferences = ref.read(speechPreferencesProvider);
     await ref
         .read(speechServiceProvider)
-        .speak(text: text, languageTag: languageTag);
+        .speak(
+          text: text,
+          languageTag: languageTag,
+          rate: preferences.rate,
+          voiceId: preferences.voiceId,
+        );
   }
 
   /// Hält den laufenden Vortrag an.

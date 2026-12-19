@@ -190,7 +190,7 @@ eine Antwort (J49 bis J51, D4, D17, D19, D23).
 | Tages-Ballon abschaltbar | Delta A | gebaut | P54 |
 | Design hell und dunkel | `profil.theme` | gebaut | P60 (`p60-profil.md`) |
 | Figur wählen | `profil.avatarMale`, `profil.avatarFemale`; E-84 | gebaut | P60 (`p60-profil.md`) |
-| Audio: Modus, Tempo, Stimme, Kopfhörer, Hilfe | Spec 5.3, `screen-profil.jsx:772-792`; E-71 | fehlt | P61 |
+| Audio: Modus, Tempo, Stimme, Kopfhörer, Hilfe | Spec 5.3, `screen-profil.jsx:772-792`; E-71 | gebaut | P61 (`p61-audio.md`) |
 | In der Rangliste zeigen | P10b | gebaut | P10b, J22 |
 | Rechtliches, Datenschutz | Delta B | gebaut | P40; öffnen wartet auf D6, ein Impressum fehlt auch in der PWA |
 | Aufklappzustand der Bereiche | `screen-profil.jsx:1282` | anders gelöst | gilt für die Sitzung statt dauerhaft (`p40-anmeldung-profil.md`) |
@@ -212,7 +212,7 @@ eine Antwort (J49 bis J51, D4, D17, D19, D23).
 Neue Pakete, eingereiht in `docs/rebuild/queue.md` vor P55:
 
 - **P60** Profil: Pass-Kopf, Design-Schalter, Figur wählen.
-- **P61** Audio-Einstellungen im Profil (E-71).
+- **P61** Audio-Einstellungen im Profil (E-71). Gebaut (`p61-audio.md`).
 - **P62** Medaillen-Reste: Vitrine, Rahmen, Aufstiegs-Hinweis, Stempel „Stadt komplett“.
 - **P63** Reisebuch-Reste: Lücken-Zeile, „Schon gelesen“, Intro erneut.
 - **P64** Daily-Reste: Reiseliste, „Mehr aus …“, „kennst du schon“, Fortsetzen, Zeitzone.

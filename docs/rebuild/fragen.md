@@ -494,6 +494,26 @@ ist, führt in die Irre. Fehlt sie dir, ist 2 in einer Zeile zurück.
 
 **Entschieden (19.12.2026, nach Janeks Regel wie empfohlen):** Möglichkeit 1, die Passnummer entfällt. Gebaut in P60.
 
+### J53 Wie heißen die Stimmen in der Auswahl?
+**Lage, gesehen mit P61:** Die Stimmenwahl im Profil zeigt die Namen, die das
+Gerät meldet, wie die PWA die Namen des Browsers zeigt. Auf dem iPhone sind
+das Vornamen („Anna“, „Helena“). Android meldet technische Namen wie
+`de-de-x-deb-local` oder `de-de-x-nfh-network`, mit denen niemand etwas
+anfangen kann.
+**Möglichkeiten:**
+1. Die Namen des Geräts, wie die PWA (so gebaut).
+2. Auf Android durchzählen: „Stimme 1“, „Stimme 2“, mit dem Zusatz „braucht
+   Internet“ für Netzstimmen. Das braucht zwei neue Texte in Deutsch und
+   Englisch.
+3. Eine Probe zum Anhören neben jeder Stimme, statt sich auf den Namen zu
+   verlassen.
+
+**Empfehlung:** 1, bis ein echtes Android-Gerät zeigt, was dort steht. Sind
+es die technischen Namen, dann 2; der Umbau ist klein und zurückholbar. 3 ist
+schön, aber eine eigene Funktion.
+
+**Entschieden (19.12.2026, nach Janeks Regel wie empfohlen):** vorerst die Namen des Geräts, nach der Prüfung am Gerät neu ansehen.
+
 ### J45 Zu blasse Schrift: welche Farben bekommen Texte?
 **Lage, gemessen mit P20:** Flutter prüft in Tests den Kontrast nach WCAG
 (4,5 : 1 für normale Schrift, 3 : 1 ab 18 Punkt). Auf Karte, Akte,

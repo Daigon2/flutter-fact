@@ -49,6 +49,8 @@
 /// `implements SpeechService`.
 library;
 
+import 'package:fact_app/services/speech/speech_voice.dart';
+
 /// Was die Sprachausgabe gerade tut.
 ///
 /// Drei Zustände und nicht zwei Wahrheitswerte. Die Quelle führt
@@ -94,6 +96,10 @@ abstract interface class SpeechService {
   ///
   /// [rate] ist die Sprechgeschwindigkeit, 1,0 ist normal.
   ///
+  /// [voiceId] ist die Stimme, die der Nutzer gewählt hat ([SpeechVoice.id]),
+  /// `null` für „Standard“. Passt sie nicht zur Sprache des Textes oder gibt
+  /// es sie auf dem Gerät nicht mehr, wählt der Dienst selbst (P61).
+  ///
   /// **Ein laufender Vortrag wird abgebrochen.** Die Quelle ruft als erste
   /// Zeile ihres `play` ein `this.stop()` (`audio-player.jsx:221`), und das
   /// ist auch die einzige sinnvolle Wahl: zwei gleichzeitige Stimmen sind
@@ -107,7 +113,13 @@ abstract interface class SpeechService {
     required String text,
     required String languageTag,
     double rate,
+    String? voiceId,
   });
+
+  /// Die Stimmen des Geräts, für die Wahl im Profil (P61).
+  ///
+  /// Leer, wenn das Gerät keine meldet oder die Abfrage scheitert. Wirft nicht.
+  Future<List<SpeechVoice>> voices();
 
   /// Hält den laufenden Vortrag an.
   ///
@@ -127,14 +139,9 @@ abstract interface class SpeechService {
 
 /// Die Standard-Sprechgeschwindigkeit, `1.0` in der Quelle.
 ///
-/// `Storage.getAudioRate()` hat `1.0` als Rückfall (`storage.jsx:168`), und
-/// **eine Einstellung dafür gibt es im Neubau noch nicht.** Die Quelle hat
-/// einen Schieber im Profil; er kommt mit dem Einstellungs-Bildschirm, und
-/// dann wird daraus ein siebter Speicher am `KeyValueStore`. Bis dahin ist die
-/// Zahl eine Konstante und keine erfundene Einstellung.
-///
-/// Dasselbe gilt für die Stimmenwahl (`Storage.getAudioVoice()`): sie hängt
-/// laut Schrittliste an E-15 und ist offen.
+/// `Storage.getAudioRate()` hat `1.0` als Rückfall (`storage.jsx:296`). Die
+/// Wahl im Profil gibt es seit P61 (`SpeechTempo` in `features/settings`);
+/// diese Zahl gilt nur noch für Aufrufer, die keine Einstellung mitgeben.
 const double defaultSpeechRate = 1;
 
 /// Der untätige Standard: eine Sprachausgabe, die nichts sagt.
@@ -162,7 +169,11 @@ final class _UnavailableSpeechService implements SpeechService {
     required String text,
     required String languageTag,
     double rate = defaultSpeechRate,
+    String? voiceId,
   }) async {}
+
+  @override
+  Future<List<SpeechVoice>> voices() async => const <SpeechVoice>[];
 
   @override
   Future<void> pause() async {}

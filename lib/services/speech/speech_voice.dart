@@ -79,6 +79,13 @@ final class SpeechVoice {
   /// Ob die Daten der Stimme auf dem Gerät liegen.
   final bool isInstalled;
 
+  /// Die Kennung, unter der eine Wahl gespeichert wird (P61).
+  ///
+  /// Auf iOS die eindeutige Kennung, auf Android der Name, der dort schon
+  /// eindeutig ist (`de-de-x-deb-local`). Die Quelle speichert dafür
+  /// `voiceURI` (`screen-profil.jsx:2102`).
+  String get id => identifier ?? name;
+
   /// Die Form, die `setVoice` erwartet.
   ///
   /// iOS sucht zuerst über die Kennung (`SwiftFlutterTtsPlugin.swift:359-370`),
@@ -155,6 +162,51 @@ SpeechVoice? bestSpeechVoice(Iterable<SpeechVoice> voices, String languageTag) {
     }
   }
   return best;
+}
+
+/// Die Stimme für [languageTag], mit der Wahl des Nutzers [preferredId] (P61).
+///
+/// Die gewählte Stimme gilt, wenn es sie gibt, sie installiert ist und ihre
+/// Sprache zu der des Textes passt, wie `selectVoice` der Quelle
+/// (`audio-player.jsx:90-93`). Sonst wählt [bestSpeechVoice]: eine englische
+/// Stimme liest keinen deutschen Text, auch wenn sie gewählt ist.
+SpeechVoice? chosenSpeechVoice(
+  Iterable<SpeechVoice> voices,
+  String languageTag, {
+  String? preferredId,
+}) {
+  if (preferredId != null) {
+    final String language = _primary(_normalized(languageTag));
+    for (final SpeechVoice voice in voices) {
+      if (voice.id == preferredId &&
+          voice.isInstalled &&
+          _primary(_normalized(voice.locale)) == language) {
+        return voice;
+      }
+    }
+  }
+  return bestSpeechVoice(voices, languageTag);
+}
+
+/// Die Stimmen, die das Profil für [languageCode] zur Wahl stellt (P61).
+///
+/// Nur installierte Stimmen der Sprache, wie die Liste der Quelle
+/// (`screen-profil.jsx:1449`), und jede Kennung nur einmal: dieselbe Kennung
+/// zweimal machte eine Auswahlliste mehrdeutig. Die Reihenfolge ist die des
+/// Geräts.
+List<SpeechVoice> selectableSpeechVoices(
+  Iterable<SpeechVoice> voices,
+  String languageCode,
+) {
+  final String language = _primary(_normalized(languageCode));
+  final Set<String> seen = <String>{};
+  return <SpeechVoice>[
+    for (final SpeechVoice voice in voices)
+      if (voice.isInstalled &&
+          _primary(_normalized(voice.locale)) == language &&
+          seen.add(voice.id))
+        voice,
+  ];
 }
 
 /// Spaßstimmen, `ap:108`. Wortgrenzen, damit „Morgan“ nicht als „organ“ gilt.

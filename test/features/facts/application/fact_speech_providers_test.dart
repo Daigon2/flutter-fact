@@ -4,6 +4,7 @@ import 'package:fact_app/features/facts/application/fact_speech_providers.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_id.dart';
 import 'package:fact_app/services/speech/speech_providers.dart';
 import 'package:fact_app/services/speech/speech_service.dart';
+import 'package:fact_app/services/speech/speech_voice.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -375,10 +376,14 @@ class _FakeSpeechService implements SpeechService {
     required String text,
     required String languageTag,
     double rate = defaultSpeechRate,
+    String? voiceId,
   }) {
     spoken.add('$text|$languageTag');
     return blockSpeak ? Completer<void>().future : Future<void>.value();
   }
+
+  @override
+  Future<List<SpeechVoice>> voices() async => const <SpeechVoice>[];
 
   @override
   Future<void> pause() async => commands.add('pause');

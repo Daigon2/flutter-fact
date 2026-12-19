@@ -111,7 +111,9 @@ Pakete P06 bis P11.
   P60 bis P66 sowie J49 bis J51 und D23, `p55-abgleich.md`), Profil mit
   Pass, Design und Figur (P60, fertig: Name, Fakten, Münzen und Lese-Serie im
   Pass, hell und dunkel am Gerät, Figur bis auf die Karte; E-160, J52,
-  `p60-profil.md`).
+  `p60-profil.md`), Audio-Einstellungen im Profil (P61, fertig: Modus,
+  Tempo, Stimme, Kopfhörer und Hilfe wirken auf jeden Vortrag, am Gerät
+  gespeichert, Tempo nie verdoppelt; E-161, J53, `p61-audio.md`).
   Sie stehen nur in
   `docs/rebuild/queue.md`.
 - **Die Titel** sind die aus `REBUILD_STATUS.md`, wo nötig ins Deutsche
