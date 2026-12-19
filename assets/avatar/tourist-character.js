@@ -60,10 +60,10 @@
 
   // FACT P31: das neue Modell der PWA (`8631979`, Aufnäher-Plätze aus
   // `29882d3`), wörtlich `tourist-character.js:768-991` am Stand e24d67d
-  // ohne die Kiosk-Konstante EXPLORER_HEAD. Herausgenommen sind die alten
-  // Bauten buildCharacter und buildFemaleCharacter samt PALETTE_F,
-  // roundedBox und makeToonGradient: mount ruft sie in der PWA seit
-  // `8631979` nicht mehr auf, und hier gibt es keinen Kiosk, der sie bräuchte.
+  // Herausgenommen sind die alten Bauten buildCharacter und
+  // buildFemaleCharacter samt PALETTE_F und roundedBox: mount ruft sie in der
+  // PWA seit `8631979` nicht mehr auf. Die Kiosk-Kleidung steht seit P44c
+  // hinter buildExplorer.
   // ----------------------------------------------------------------------
   //  Großkopf-Entdecker (Grill R8, entschieden 2026-10-19)
   //  Chibi-Proportionen: großer Kopf, kompakter Körper, Entdecker-Weste,
@@ -289,6 +289,235 @@
   }
 
   // ----------------------------------------------------------------------
+  //  FACT P44c: Kiosk-Kleidung, nachgebaut nach der PWA am Stand e24d67d
+  //  (`tourist-character.js:41-55`, `:777`, `:995-1176`, `:1448-1561`).
+  //  Übernommen ist nur, was am Großkopf-Entdecker wirkt: Kopf-Teile, Brille,
+  //  der eigens gebaute Mantel und das Umfärben von Hemd, Rucksack und Schal.
+  //  Die Bauten für Rucksack, Schal und Mantel der alten Figur ruft die PWA am
+  //  Entdecker nie auf (`isExplorer`), sie fehlen hier mit `roundedBox`.
+  //  Kamera steht HINTER der Figur: Gesicht zeigt nach +z, der Rücken (−z)
+  //  ist die Seite, die man auf der Karte sieht.
+  // ----------------------------------------------------------------------
+
+  // Kopf relativ zur alten Figur, für die Kiosk-Kopfteile (PWA :777).
+  const EXPLORER_HEAD = 1.44;
+
+  // Der Vier-Stufen-Verlauf, mit dem die PWA die Kiosk-Teile schattiert.
+  function makeToonGradient(THREE) {
+    const c = document.createElement('canvas');
+    c.width = 4; c.height = 1;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#555'; ctx.fillRect(0, 0, 1, 1);
+    ctx.fillStyle = '#999'; ctx.fillRect(1, 0, 1, 1);
+    ctx.fillStyle = '#cfcfcf'; ctx.fillRect(2, 0, 1, 1);
+    ctx.fillStyle = '#ffffff'; ctx.fillRect(3, 0, 1, 1);
+    const tex = new THREE.CanvasTexture(c);
+    tex.minFilter = THREE.NearestFilter;
+    tex.magFilter = THREE.NearestFilter;
+    tex.generateMipmaps = false;
+    return tex;
+  }
+
+  // Mantel für den Großkopf-Entdecker: offener Rock bis übers Knie,
+  // Schulterpasse, Stehkragen, Ärmel an den Armgelenken.
+  function buildExplorerCoat(THREE, item, grad) {
+    const c = item.color != null ? item.color : 0x6b4a2b;
+    const dk = new THREE.Color(c).multiplyScalar(0.72);
+    const mat = (col, dbl) => new THREE.MeshToonMaterial({ color: col, gradientMap: grad, side: dbl ? THREE.DoubleSide : THREE.FrontSide });
+    const main = new THREE.Group();
+    const gap = 0.5;
+    const skirt = new THREE.Mesh(new THREE.CylinderGeometry(0.33, 0.42, 0.66, 20, 1, true, gap, Math.PI * 2 - gap * 2), mat(c, true));
+    skirt.position.y = 0.2;
+    main.add(skirt);
+    const yoke = new THREE.Mesh(new THREE.SphereGeometry(0.36, 20, 8, 0, Math.PI * 2, 0, Math.PI / 2), mat(c, true));
+    yoke.position.y = 0.48; yoke.scale.set(1.05, 0.5, 1.02);
+    main.add(yoke);
+    const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.27, 0.24, 0.12, 18, 1, true, 0.7, Math.PI * 2 - 1.4), mat(dk, true));
+    collar.position.y = 0.6;
+    main.add(collar);
+    const belt = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.06, 0.04), mat(dk));
+    belt.position.set(0, 0.16, -0.41);
+    main.add(belt);
+    const extras = [];
+    ['armL', 'armR'].forEach((j, i) => {
+      const sl = new THREE.Group();
+      const side = i ? 1 : -1;
+      sl.rotation.z = side * 0.45;
+      const sleeve = new THREE.Mesh(new THREE.CapsuleGeometry(0.095, 0.15, 6, 12), mat(c));
+      sleeve.position.y = -0.11;
+      sl.add(sleeve);
+      extras.push({ joint: j, obj: sl });
+    });
+    return { main, extras };
+  }
+
+  // Kopf-Teile und Brille. Jedes Teil ist eine eigene Gruppe am Kopfgelenk
+  // und macht so jede Animation mit. Unbekanntes Modell: `null`, die Figur
+  // trägt dann einfach nichts.
+  function buildOutfitItem(THREE, slot, item, ctx) {
+    const grad = ctx.grad;
+    const col = (c) => new THREE.Color(c);
+    const dk = (c, f) => col(c).multiplyScalar(f == null ? 0.72 : f);
+    const lt = (c, f) => col(c).lerp(new THREE.Color(0xffffff), f == null ? 0.45 : f);
+    const mat = (c, double) => new THREE.MeshToonMaterial({
+      color: c, gradientMap: grad, side: double ? THREE.DoubleSide : THREE.FrontSide,
+    });
+    const mesh = (geom, material, x, y, z) => {
+      const o = new THREE.Mesh(geom, material);
+      o.position.set(x || 0, y || 0, z || 0);
+      return o;
+    };
+    const c = item.color != null ? item.color : 0x888888;
+    const g = new THREE.Group();
+    g.name = 'outfit-' + slot;
+    const parts = { main: g, extras: [] };
+
+    if (slot === 'head') {
+      switch (item.model) {
+        case 'cap': {
+          g.add(mesh(new THREE.SphereGeometry(0.385, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2), mat(c), 0, 0.06, 0));
+          const brim = mesh(new THREE.CylinderGeometry(0.34, 0.34, 0.035, 14, 1, false, -Math.PI / 2, Math.PI), mat(dk(c)), 0, 0.06, 0.19);
+          brim.scale.set(1, 1, 1.4);
+          g.add(brim);
+          g.add(mesh(new THREE.SphereGeometry(0.035, 6, 5), mat(dk(c)), 0, 0.445, 0));
+          // Verschluss-Bogen hinten: von der Kamera aus gut zu sehen
+          const arch = mesh(new THREE.TorusGeometry(0.07, 0.016, 4, 8, Math.PI), mat(dk(c, 0.55)), 0, 0.075, -0.372);
+          arch.rotation.y = Math.PI;
+          g.add(arch);
+          break;
+        }
+        case 'beanie': {
+          const crown = mesh(new THREE.SphereGeometry(0.385, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2), mat(c), 0, 0.08, 0);
+          crown.scale.set(1, 1.05, 1);
+          g.add(crown);
+          g.add(mesh(new THREE.CylinderGeometry(0.395, 0.4, 0.11, 16), mat(dk(c, 0.8)), 0, 0.09, 0));
+          const ribMat = mat(dk(c, 0.62));
+          const ribGeom = new THREE.BoxGeometry(0.02, 0.1, 0.015);
+          for (let i = 0; i < 8; i++) {
+            const a = (i / 8) * Math.PI * 2;
+            const rib = mesh(ribGeom, ribMat, Math.sin(a) * 0.402, 0.09, Math.cos(a) * 0.402);
+            rib.rotation.y = a;
+            g.add(rib);
+          }
+          g.add(mesh(new THREE.SphereGeometry(0.085, 8, 6), mat(item.color2 != null ? item.color2 : lt(c, 0.6)), 0, 0.5, 0));
+          break;
+        }
+        case 'sunhat': {
+          g.add(mesh(new THREE.CylinderGeometry(0.3, 0.37, 0.24, 16), mat(c), 0, 0.24, 0));
+          g.add(mesh(new THREE.CylinderGeometry(0.368, 0.375, 0.06, 16), mat(item.color2 != null ? item.color2 : dk(c, 0.5)), 0, 0.16, 0));
+          const brim = mesh(new THREE.CylinderGeometry(0.66, 0.66, 0.025, 20), mat(lt(c, 0.12)), 0, 0.125, 0);
+          brim.rotation.x = 0.05;
+          g.add(brim);
+          break;
+        }
+        case 'tracht': {
+          g.add(mesh(new THREE.CylinderGeometry(0.24, 0.33, 0.26, 14), mat(c), 0, 0.25, 0));
+          const top = mesh(new THREE.SphereGeometry(0.24, 12, 4, 0, Math.PI * 2, 0, Math.PI / 2), mat(c), 0, 0.38, 0);
+          top.scale.set(1, 0.32, 1);
+          g.add(top);
+          g.add(mesh(new THREE.CylinderGeometry(0.47, 0.47, 0.025, 18), mat(dk(c, 0.85)), 0, 0.125, 0));
+          const cord = mesh(new THREE.TorusGeometry(0.318, 0.02, 5, 20), mat(0xe9dcb8), 0, 0.165, 0);
+          cord.rotation.x = Math.PI / 2;
+          g.add(cord);
+          // Gamsbart hinten links (zur Kamera gedreht), Spitze hell
+          const a = Math.PI + 0.6;
+          const tuft = new THREE.Group();
+          tuft.position.set(Math.sin(a) * 0.3, 0.17, Math.cos(a) * 0.3);
+          tuft.rotation.set(-0.25, 0, 0.3);
+          tuft.add(mesh(new THREE.SphereGeometry(0.03, 6, 4), mat(0xc8c8c8), 0, 0, 0));
+          const brush = mesh(new THREE.ConeGeometry(0.06, 0.22, 7), mat(0x3a3530), 0, 0.12, 0);
+          brush.rotation.x = Math.PI;
+          tuft.add(brush);
+          const tip = mesh(new THREE.SphereGeometry(0.065, 7, 5), mat(0xd8cfbd), 0, 0.235, 0);
+          tip.scale.set(1, 0.55, 1);
+          tuft.add(tip);
+          g.add(tuft);
+          break;
+        }
+        case 'laurel': {
+          const base = mesh(new THREE.TorusGeometry(0.372, 0.014, 4, 24), mat(dk(c, 0.55)), 0, 0.11, 0);
+          base.rotation.x = Math.PI / 2;
+          g.add(base);
+          const leafGeom = new THREE.SphereGeometry(0.075, 6, 4);
+          const leafA = mat(c), leafB = mat(dk(c, 0.75));
+          const N = 12;
+          for (let row = 0; row < 2; row++) {
+            for (let i = 0; i < N; i++) {
+              const a = ((i + row * 0.5) / N) * Math.PI * 2;
+              const pivot = new THREE.Group();
+              pivot.rotation.y = a;
+              const leaf = mesh(leafGeom, row ? leafB : leafA, 0, row ? 0.13 : 0.09, 0.378);
+              leaf.scale.set(1, 0.42, 0.25);
+              leaf.rotation.z = row ? -0.55 : 0.55;
+              pivot.add(leaf);
+              g.add(pivot);
+            }
+          }
+          break;
+        }
+        case 'skipper': {
+          g.add(mesh(new THREE.CylinderGeometry(0.37, 0.37, 0.1, 16), mat(0x15181f), 0, 0.18, 0));
+          g.add(mesh(new THREE.CylinderGeometry(0.41, 0.375, 0.14, 16), mat(c), 0, 0.3, 0));
+          const visor = mesh(new THREE.CylinderGeometry(0.27, 0.27, 0.03, 12, 1, false, -Math.PI / 2, Math.PI), mat(0x0d0f14), 0, 0.15, 0.3);
+          visor.scale.set(1, 1, 0.75);
+          visor.rotation.x = 0.18;
+          g.add(visor);
+          const gold = mat(0xe0b040);
+          g.add(mesh(new THREE.BoxGeometry(0.34, 0.018, 0.018), gold, 0, 0.205, 0.37));
+          const btn = new THREE.SphereGeometry(0.025, 6, 4);
+          g.add(mesh(btn, gold, -0.37, 0.19, 0.05));
+          g.add(mesh(btn, gold, 0.37, 0.19, 0.05));
+          break;
+        }
+        case 'tricorn': {
+          const hm = mat(c, true);
+          g.add(mesh(new THREE.CylinderGeometry(0.75, 0.67, 0.17, 3, 1, true), hm, 0, 0.225, 0));
+          g.add(mesh(new THREE.CylinderGeometry(0.67, 0.67, 0.025, 3), hm, 0, 0.14, 0));
+          const crownMat = mat(dk(c, 0.85));
+          g.add(mesh(new THREE.CylinderGeometry(0.3, 0.34, 0.2, 14), crownMat, 0, 0.26, 0));
+          const dome = mesh(new THREE.SphereGeometry(0.3, 12, 4, 0, Math.PI * 2, 0, Math.PI / 2), crownMat, 0, 0.36, 0);
+          dome.scale.set(1, 0.35, 1);
+          g.add(dome);
+          const cock = mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.02, 10), mat(0xe8e0cc), -0.32, 0.25, 0.2);
+          cock.rotation.set(Math.PI / 2, 0, -0.6);
+          g.add(cock);
+          break;
+        }
+        default: return null;
+      }
+      return parts;
+    }
+
+    if (slot === 'eyes') {
+      if (item.model !== 'sunglasses') return null;
+      const fz = ctx.female ? 0.365 : 0.34;
+      const ex = ctx.female ? 0.392 : 0.372;
+      const lens = mat(c);
+      const frame = mat(dk(c, 0.6));
+      const lensGeom = new THREE.CylinderGeometry(0.085, 0.085, 0.025, 12);
+      [-1, 1].forEach(side => {
+        const l = mesh(lensGeom, lens, side * 0.125, -0.01, fz);
+        l.rotation.x = Math.PI / 2;
+        l.scale.set(1.15, 1, 0.85);
+        g.add(l);
+        const x0 = side * 0.215, z0 = fz - 0.04, x1 = side * ex, z1 = -0.04;
+        const dx = x1 - x0, dz = z1 - z0, len = Math.hypot(dx, dz);
+        const arm = mesh(new THREE.BoxGeometry(0.022, 0.028, len), frame, (x0 + x1) / 2, 0.0, (z0 + z1) / 2);
+        arm.rotation.y = Math.atan2(dx, dz);
+        g.add(arm);
+        g.add(mesh(new THREE.BoxGeometry(0.022, 0.07, 0.022), frame, x1 * 0.98, -0.035, z1 - 0.01));
+      });
+      g.add(mesh(new THREE.BoxGeometry(0.06, 0.022, 0.022), frame, 0, 0.02, fz + 0.005));
+      // Sportband quer über den Hinterkopf: von hinten klar lesbar
+      const band = mesh(new THREE.TorusGeometry(ex, 0.013, 4, 14, Math.PI), frame, 0, -0.03, -0.02);
+      band.rotation.set(Math.PI / 2, 0, 0);
+      g.add(band);
+      return parts;
+    }
+    return null;
+  }
+
+  // ----------------------------------------------------------------------
   //  Animations — pure procedural, no external clips needed.
   // ----------------------------------------------------------------------
   // FACT P30: wie lange ein Jubel dauert, 1,3 s wie in der PWA.
@@ -444,6 +673,104 @@
     }
     if (opts.patches) setPatches(opts.patches);
 
+    // FACT P44c: Kiosk-Hemd. Färbt alle Hemdflächen um, die dunklere
+    // Kragenfarbe wird abgeleitet. `null` heißt Originalfarbe (PWA :1435-1450).
+    // Abweichung: erkannt wird über `Color.equals` statt über `getHex()`,
+    // damit eine Farbraum-Umrechnung den Vergleich nicht verfehlt; und kein
+    // Klonen der Materialien, weil der Entdecker jedem Mesh ein eigenes gibt
+    // (die PWA klont und lässt das alte Material liegen).
+    const basePal = J.palette;
+    const baseShirt = new THREE.Color(basePal.shirt);
+    const baseShirtDark = new THREE.Color(basePal.shirtDark);
+    const shirtMeshes = [];
+    tourist.traverse(o => {
+      if (!o.isMesh || o.userData.__hull || !o.material || !o.material.color) return;
+      if (o.material.color.equals(baseShirt)) shirtMeshes.push({ o, dark: false });
+      else if (o.material.color.equals(baseShirtDark)) shirtMeshes.push({ o, dark: true });
+    });
+    function setShirt(color) {
+      const main = color != null ? new THREE.Color(color) : baseShirt.clone();
+      const dark = color != null ? main.clone().multiplyScalar(0.78) : baseShirtDark.clone();
+      shirtMeshes.forEach(({ o, dark: isDark }) => o.material.color.copy(isDark ? dark : main));
+    }
+
+    // FACT P44c: Kiosk-Kleidung, outfit = { shirt, head, eyes, back, neck,
+    // coat }. Kopf und Brille werden gebaut und auf den großen Kopf skaliert,
+    // der Mantel ist eigens für den Entdecker gebaut, Rucksack und Schal
+    // färben die eigenen Teile der Figur um.
+    const outfitGrad = makeToonGradient(THREE);
+    const outMat = explorerOutlineMat(THREE);
+    const worn = { head: null, eyes: null, coat: null };
+    const OUTFIT_JOINT = { head: 'head', eyes: 'head', coat: 'hips' };
+    function fitToBody(slot, parts) {
+      if (slot === 'head' || slot === 'eyes') {
+        // Brille etwas schmaler als der Kopf-Faktor, sonst wirkt sie wuchtig
+        parts.main.scale.multiplyScalar(slot === 'eyes' ? EXPLORER_HEAD * 0.92 : EXPLORER_HEAD);
+        if (slot === 'head') parts.main.position.y += 0.06;
+      }
+      addHull(THREE, parts.main, 0.05, outMat);
+      parts.extras.forEach(e => addHull(THREE, e.obj, 0.05, outMat));
+    }
+    const explorerTint = { back: null, neck: null };
+    function tintExplorer(slot, it) {
+      const key = it ? (it.model + '|' + it.color + '|' + it.color2) : '';
+      if (explorerTint[slot] === key) return;
+      explorerTint[slot] = key;
+      if (slot === 'back') {
+        const pm = J.packMats;
+        const base = it && it.color != null ? new THREE.Color(it.color) : new THREE.Color(EXPLORER.pack);
+        pm.body.color.copy(base);
+        pm.flap.color.copy(it && it.color != null ? base.clone().multiplyScalar(0.72) : new THREE.Color(EXPLORER.packDark));
+      } else {
+        const sm = J.scarfMats;
+        sm.main.color.set(it && it.color != null ? it.color : EXPLORER.scarf);
+        sm.end.color.set(it && it.color2 != null ? it.color2 : (it && it.color != null ? new THREE.Color(it.color).multiplyScalar(0.8) : EXPLORER.scarfDark));
+      }
+    }
+    // Abweichung von der PWA: die Umrisshülle teilt sich ein Material mit
+    // allen Teilen. Die PWA entsorgt es mit dem ersten abgelegten Teil, und
+    // three.js baut es beim nächsten Bild neu. Hier bleibt es bis dispose().
+    function disposeOutfitObj(obj) {
+      if (obj.parent) obj.parent.remove(obj);
+      obj.traverse(o => {
+        if (o.userData.__hull) return;
+        if (o.geometry) o.geometry.dispose();
+        if (o.material) (Array.isArray(o.material) ? o.material : [o.material]).forEach(mt => mt.dispose());
+      });
+    }
+    function removeWorn(slot) {
+      const w = worn[slot];
+      if (!w) return;
+      disposeOutfitObj(w.parts.main);
+      w.parts.extras.forEach(e => disposeOutfitObj(e.obj));
+      worn[slot] = null;
+    }
+    function setOutfit(outfit) {
+      outfit = outfit || {};
+      if (Object.prototype.hasOwnProperty.call(outfit, 'shirt')) setShirt(outfit.shirt);
+      const ctx = { grad: outfitGrad, female: opts.gender === 'female' };
+      ['coat', 'head', 'eyes', 'back', 'neck'].forEach(slot => {
+        const it = outfit[slot] || null;
+        if (slot === 'back' || slot === 'neck') { tintExplorer(slot, it); return; }
+        const key = it && it.model ? (it.model + '|' + it.color + '|' + it.color2) : '';
+        if (worn[slot] && worn[slot].key === key) return;
+        removeWorn(slot);
+        if (!key) return;
+        const parts = slot === 'coat'
+          ? (it.model === 'coat' ? buildExplorerCoat(THREE, it, outfitGrad) : null)
+          : buildOutfitItem(THREE, slot, it, ctx);
+        if (!parts) return; // unbekanntes Modell: einfach nichts tragen
+        fitToBody(slot, parts);
+        J[OUTFIT_JOINT[slot]].add(parts.main);
+        parts.extras.forEach(e => J[e.joint].add(e.obj));
+        worn[slot] = { key, parts };
+      });
+      // Standardhut und Haar darunter weg, sobald ein Kopf-Teil sitzt.
+      (J.capParts || []).forEach(o => { o.visible = !worn.head; });
+      (J.hairUnderHat || []).forEach(o => { o.visible = !worn.head; });
+    }
+    if (opts.outfit) setOutfit(opts.outfit);
+
     // Renderer -------------------------------------------------------
     const renderer = new THREE.WebGLRenderer({
       antialias: true,
@@ -520,6 +847,9 @@
       setYaw(v) { opts.autoRotate = false; opts.yaw = v; },
       // FACT P31: Stadt-Aufnäher, siehe setPatches oben.
       setPatches,
+      // FACT P44c: Kiosk-Kleidung, siehe setOutfit oben.
+      setShirt,
+      setOutfit,
       // FACT P36: Bildschleife anhalten und wieder starten.
       setPaused(v) {
         const next = !!v;

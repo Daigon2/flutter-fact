@@ -44,6 +44,7 @@ import 'package:fact_app/features/identity/domain/first_launch_store.dart';
 import 'package:fact_app/features/identity/domain/repositories/auth_repository.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/auth_providers.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/first_launch_providers.dart';
+import 'package:fact_app/features/progression/application/kiosk_providers.dart';
 import 'package:fact_app/features/progression/application/leaderboard_providers.dart';
 import 'package:fact_app/features/progression/application/progress_providers.dart';
 import 'package:fact_app/features/puzzles/application/puzzle_providers.dart';
@@ -60,6 +61,7 @@ import 'package:fact_app/features/settings/domain/audio_mode_store.dart';
 import 'package:fact_app/features/settings/domain/audio_settings.dart';
 import 'package:fact_app/features/settings/domain/text_size.dart';
 import 'package:fact_app/map/presentation/avatar/avatar_motion.dart';
+import 'package:fact_app/map/presentation/avatar/avatar_outfit.dart';
 import 'package:fact_app/map/presentation/avatar/avatar_providers.dart';
 import 'package:fact_app/services/audio/audioplayers_tone_service.dart';
 import 'package:fact_app/services/audio/tone_providers.dart';
@@ -311,6 +313,26 @@ void main() {
       expect(container.read(avatarGenderProvider), AvatarGender.female);
       expect(preferences.readString('fact_avatar'), 'female');
     });
+
+    test(
+      'P44c: die Figur auf der Karte trägt, was das Konto angezogen hat',
+      () {
+        final container = ProviderContainer(
+          overrides: <Override>[
+            ..._overrides(),
+            equippedItemKeysProvider.overrideWithValue(const <String, String>{
+              'head': 'head_cap_blue',
+            }),
+          ],
+        );
+        addTearDown(container.dispose);
+
+        expect(
+          container.read(avatarOutfitProvider).pieces[AvatarOutfitSlot.head],
+          const AvatarOutfitPiece(AvatarOutfitModel.cap, 0x2b5fa8),
+        );
+      },
+    );
 
     test('legt die Gast-Tipps des Daily in den Gerätespeicher (P22)', () async {
       final InMemoryKeyValueStore preferences = InMemoryKeyValueStore();

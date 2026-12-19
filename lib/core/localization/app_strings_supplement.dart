@@ -488,12 +488,13 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     // P44b: der Kiosk kauft auf dem Server. Die PWA bucht im Gerät, kennt
     // weder Gäste ohne Kauf noch einen geänderten Preis, kein Netz oder eine
     // Ablehnung, und verspricht Wirkungen, die es im Neubau noch nicht gibt
-    // (J60).
+    // (J60). Seit P44c steht unter Avatar und Profil wieder die Erklärung
+    // der PWA; nur Karte und Reisebuch tragen noch diesen Satz (P44d).
     'kiosk.guestHint':
         'Kaufen geht mit einem Konto. Ansehen kannst du alles auch so.',
-    'kiosk.effectsLater':
-        'Was du kaufst, gehört dir und bleibt ausgewählt. Auf Karte, Figur, '
-        'Reisebuch und Profil siehst du es mit einem der nächsten Updates.',
+    'kiosk.notVisibleYet':
+        'Was du hier kaufst, gehört dir und bleibt ausgewählt. Zu sehen ist '
+        'es mit einem der nächsten Updates.',
     'kiosk.priceChanged':
         'Der Preis hat sich gerade geändert, er liegt jetzt bei {n} Coins. '
         'Abgebucht wurde nichts.',
@@ -751,10 +752,9 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
         'Your stories couldn’t be loaded. Are you online?',
     'kiosk.guestHint':
         'Buying needs an account. You can look at everything without one.',
-    'kiosk.effectsLater':
-        'Whatever you buy is yours and stays selected. It will show up on '
-        'the map, your figure, the travel book and your profile in one of '
-        'the next updates.',
+    'kiosk.notVisibleYet':
+        'What you buy here is yours and stays selected. You’ll see it in one '
+        'of the next updates.',
     'kiosk.priceChanged':
         'The price has just changed and is now {n} coins. Nothing was '
         'charged.',

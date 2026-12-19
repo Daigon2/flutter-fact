@@ -16,6 +16,7 @@ import 'package:fact_app/map/domain/map_viewport.dart';
 import 'package:fact_app/map/presentation/avatar/avatar_beam.dart';
 import 'package:fact_app/map/presentation/avatar/avatar_look.dart';
 import 'package:fact_app/map/presentation/avatar/avatar_motion.dart';
+import 'package:fact_app/map/presentation/avatar/avatar_outfit.dart';
 import 'package:fact_app/map/presentation/avatar/avatar_providers.dart';
 import 'package:fact_app/map/presentation/avatar/user_marker_overlay.dart';
 import 'package:flutter/foundation.dart';
@@ -72,6 +73,7 @@ void main() {
     List<int> patchColors = const <int>[],
     AnchorId? anchorId,
     AvatarGender gender = AvatarGender.male,
+    AvatarOutfit outfit = AvatarOutfit.none,
   }) async {
     tester.view
       ..physicalSize = Size(400, 800) * devicePixelRatio
@@ -83,6 +85,7 @@ void main() {
         overrides: [
           mapHostProvider.overrideWithValue(host),
           avatarGenderProvider.overrideWithValue(gender),
+          avatarOutfitProvider.overrideWithValue(outfit),
           avatarFigureBuilderProvider.overrideWithValue((AvatarFigure figure) {
             figures.add(figure);
             animations.add(figure.animation);
@@ -333,6 +336,31 @@ void main() {
     });
   });
 
+  group('Kleidung (P44c)', () {
+    testWidgets('ohne Auswahl trägt die Figur nichts', (tester) async {
+      host.projectionAnswer = const <MapScreenPoint?>[at200x400];
+      await pumpMarker(tester, position: marienplatz);
+      expect(figures.last.outfit, AvatarOutfit.none);
+    });
+
+    testWidgets('die Kleidung des Kontos kommt bei der Figur an', (
+      tester,
+    ) async {
+      const AvatarOutfit outfit = AvatarOutfit(
+        shirt: 0x23395d,
+        pieces: <AvatarOutfitSlot, AvatarOutfitPiece>{
+          AvatarOutfitSlot.head: AvatarOutfitPiece(
+            AvatarOutfitModel.cap,
+            0x2b5fa8,
+          ),
+        },
+      );
+      host.projectionAnswer = const <MapScreenPoint?>[at200x400];
+      await pumpMarker(tester, position: marienplatz, outfit: outfit);
+      expect(figures.last.outfit, outfit);
+    });
+  });
+
   group('Laufen', () {
     testWidgets('die erste Ortung gibt idle weiter', (tester) async {
       host.projectionAnswer = const <MapScreenPoint?>[at200x400];
@@ -353,6 +381,7 @@ void main() {
           overrides: [
             mapHostProvider.overrideWithValue(host),
             avatarGenderProvider.overrideWithValue(AvatarGender.male),
+            avatarOutfitProvider.overrideWithValue(AvatarOutfit.none),
             avatarFigureBuilderProvider.overrideWithValue((
               AvatarFigure figure,
             ) {
@@ -385,6 +414,7 @@ void main() {
           overrides: [
             mapHostProvider.overrideWithValue(host),
             avatarGenderProvider.overrideWithValue(AvatarGender.male),
+            avatarOutfitProvider.overrideWithValue(AvatarOutfit.none),
             avatarFigureBuilderProvider.overrideWithValue((
               AvatarFigure figure,
             ) {

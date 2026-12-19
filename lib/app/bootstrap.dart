@@ -4,6 +4,7 @@ import 'package:fact_app/app/app.dart';
 import 'package:fact_app/app/creator/creator_city.dart';
 import 'package:fact_app/app/daily/daily_city_links.dart';
 import 'package:fact_app/app/daily/map_daily_composition.dart';
+import 'package:fact_app/app/kiosk/avatar_outfit_composition.dart';
 import 'package:fact_app/app/launch/launch_veil.dart';
 import 'package:fact_app/app/onboarding/key_value_tour_store.dart';
 import 'package:fact_app/app/onboarding/onboarding_providers.dart';
@@ -456,6 +457,11 @@ List<Override> productionOverrides({required KeyValueStore preferences}) {
         FigureChoice.male => AvatarGender.male,
         FigureChoice.female => AvatarGender.female,
       },
+    ),
+    // P44c: die Figur trägt, was das Konto im Kiosk angezogen hat. Derselbe
+    // Grund wie eine Zeile darüber.
+    avatarOutfitProvider.overrideWith(
+      (ref) => avatarOutfitOfItems(ref.watch(equippedItemKeysProvider)),
     ),
     // P60: gelesene Tage für die Lese-Serie im Pass. Ohne diesen Override
     // stünde sie nach jedem Neustart auf 0.

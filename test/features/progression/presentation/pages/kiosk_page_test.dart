@@ -47,6 +47,7 @@ void main() {
     ThemeData? theme,
     AppLanguage language = AppLanguage.de,
     FakeKioskRepository? repository,
+    KioskFigureBuilder? figureBuilder,
   }) async {
     tester.view
       ..physicalSize = const Size(390, 1800) * 3
@@ -76,6 +77,7 @@ void main() {
                     onClose: () => events.add('close'),
                     onSignIn: () => events.add('sign-in'),
                     cityNames: const <String, String>{'muenchen': 'München'},
+                    figureBuilder: figureBuilder,
                   ),
                 ),
               ),
@@ -93,6 +95,104 @@ void main() {
     await tester.tap(button);
     await tester.pumpAndSettle();
   }
+
+  testWidgets('P44c: die 3D-Figur trägt das Angezogene und probiert an', (
+    tester,
+  ) async {
+    kiosk.equipments[anna] = const KioskEquipment(
+      version: 1,
+      itemsBySlot: <String, String>{'head': 'head_cap_blue'},
+    );
+    final List<Map<String, String>> built = <Map<String, String>>[];
+    await pump(
+      tester,
+      figureBuilder: (Map<String, String> itemsBySlot) {
+        built.add(itemsBySlot);
+        return SizedBox(key: ValueKey<String>('figur-${built.length}'));
+      },
+    );
+    expect(built.last, <String, String>{'head': 'head_cap_blue'});
+    // Ohne 3D steht hier das Symbol; mit ihr nicht.
+    expect(find.text('👦'), findsNothing);
+
+    await tester.tap(find.text('T-Shirt'));
+    await tester.pumpAndSettle();
+    await tapButton(tester, 'shirt', 'shirt_navy');
+    expect(find.text('SO SIEHT ES AUS'), findsOneWidget);
+    expect(
+      built,
+      anyElement(
+        equals(<String, String>{
+          'head': 'head_cap_blue',
+          'shirt': 'shirt_navy',
+        }),
+      ),
+    );
+    // Anprobieren zieht nichts an.
+    expect(kiosk.calls.where((String c) => c.startsWith('equip:')), isEmpty);
+  });
+
+  testWidgets('P44c: Einband und Rahmen probiert die Figur nicht an', (
+    tester,
+  ) async {
+    final List<Map<String, String>> built = <Map<String, String>>[];
+    await pump(
+      tester,
+      figureBuilder: (Map<String, String> itemsBySlot) {
+        built.add(itemsBySlot);
+        return const SizedBox();
+      },
+    );
+    await tester.tap(find.byKey(KioskPage.tabKey('book')));
+    await tester.pumpAndSettle();
+    final int before = built.length;
+    await tapButton(tester, 'cover', 'cover_linen');
+    expect(find.text('SO SIEHT ES AUS'), findsOneWidget);
+    expect(built.length, before);
+  });
+
+  testWidgets('P44c: die Erklärung der PWA nur, wo das Gekaufte zu sehen ist', (
+    tester,
+  ) async {
+    String sub() =>
+        tester.widget<Text>(find.byKey(KioskPage.categorySubKey)).data!;
+    const String later =
+        'Was du hier kaufst, gehört dir und bleibt ausgewählt. Zu sehen ist '
+        'es mit einem der nächsten Updates.';
+    await pump(tester);
+    expect(
+      sub(),
+      'Was du hier kaufst, trägt dein Avatar auf der Karte bei jedem Schritt.',
+    );
+    for (final (String tab, String expected) in <(String, String)>[
+      ('map', later),
+      ('book', later),
+      ('profile', 'Rahmen und Titel stehen in deinem Profil.'),
+    ]) {
+      await tester.ensureVisible(find.byKey(KioskPage.tabKey(tab)));
+      await tester.tap(find.byKey(KioskPage.tabKey(tab)));
+      await tester.pumpAndSettle();
+      expect(sub(), expected, reason: tab);
+    }
+    // Unter „Profil“ und über allem steht kein „später“ mehr (J60).
+    expect(find.textContaining('mit einem der nächsten Updates'), findsNothing);
+    await expectMeetsGuidelines(tester, skip: guidelinesAwaitingDecision);
+  });
+
+  testWidgets('P44c: englisch ebenso', (tester) async {
+    await pump(tester, language: AppLanguage.en);
+    expect(
+      tester.widget<Text>(find.byKey(KioskPage.categorySubKey)).data,
+      'Whatever you buy here, your avatar wears on the map with every step.',
+    );
+    await tester.tap(find.byKey(KioskPage.tabKey('map')));
+    await tester.pumpAndSettle();
+    expect(
+      tester.widget<Text>(find.byKey(KioskPage.categorySubKey)).data,
+      'What you buy here is yours and stays selected. You’ll see it in one '
+      'of the next updates.',
+    );
+  });
 
   testWidgets('ein Gast sieht alles, kaufen führt zur Anmeldung', (
     tester,
@@ -269,9 +369,7 @@ void main() {
     expect(find.textContaining('Navy T-shirt'), findsOneWidget);
     expect(
       find.text(
-        'Whatever you buy is yours and stays selected. It will show up on '
-        'the map, your figure, the travel book and your profile in one of '
-        'the next updates.',
+        'Whatever you buy here, your avatar wears on the map with every step.',
       ),
       findsOneWidget,
     );

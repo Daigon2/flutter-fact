@@ -314,11 +314,16 @@ Stand in `lib/`, bevor es baut.
   `city-intros.jsx` erzeugt; Herkunft der Bilder: J20.
 - [x] **P44a Kiosk und Level-Münzen auf dem Server.** Erledigt am 19.12.2026, nur lokal (`docs/rebuild/p44-kiosk.md`, E-179, E-180, D28, D29).
 - [x] **P44b Kiosk in der App.** Erledigt am 19.12.2026: Kauf mit Serverpreis und wiederholbarer Operation, Anziehen, Anprobe in 2D, Gäste mit Bundle-Katalog, Level-Hinweis je Level und Konto, Zugänge aus Profil, Münz-Blase und „Dein Weg“ (`p44-kiosk.md`, E-181 bis E-185, J60, D30).
-- [ ] **P44c Gekauftes sichtbar machen.** Die 3D-Figur zieht an, was das
-  Konto trägt (`setOutfit` aus der PWA nachbauen, `tourist-character.js`
-  kann heute keine Kleidung, E-183), Spur und Funkeln auf der Karte, Einband
-  und Sticker im Reisebuch, Rahmen und Titel im Profil und in der Rangliste.
-  Danach fällt der Hinweis `kiosk.effectsLater` weg (J60). Braucht P44b.
+- [x] **P44c Gekauftes sichtbar machen.** Erledigt am 19.12.2026: 3D-Figur mit `setOutfit` auf Karte und in der Anprobe, Rahmen und Titel im Profil, Titel in der eigenen Ranglistenzeile (`p44-kiosk.md`, E-183, J61, D31).
+- [ ] **P44d Spur, Funkeln, Einband und Sticker.** Aus P44c abgetrennt. Spur
+  hinter der Figur auf der Karte (Teilstücke je Gang, Sprung über 200 m
+  beginnt ein neues, `screen-map.jsx:2752-2790`) und Funkeln beim Sammeln
+  (`mapSparkleBurst`, still bei „Bewegung reduzieren“); Einband färbt alle
+  Bände (Regal, Deckel, Kapitel, Leser; helle Einbände abgedunkelt für weiße
+  Schrift, `screen-wallet.jsx:188-209`), Sticker kleben auf dem Band ihrer
+  Stadt (Besitz, nicht Auswahl, `:217-222`; heute alle Entwurf, D28). Danach
+  fällt `kiosk.notVisibleYet` unter „Karte“ und „Reisebuch“ weg. Spur und
+  Funkeln nur am Gerät wirklich zu prüfen (MapLibre). Braucht P44c.
 
 Was in bestehende Pakete einfließt, steht dort: Rätsel-Toleranzen in P13
 und P21, Medaillen-Stufen in P23, Daily als Feed in P22 (nach J5),

@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:fact_app/map/presentation/avatar/avatar_bridge.dart';
 import 'package:fact_app/map/presentation/avatar/avatar_motion.dart';
+import 'package:fact_app/map/presentation/avatar/avatar_outfit.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// Die JavaScript-Aufrufe an die Figur, und der Vertrag zur HTML-Datei.
@@ -611,7 +612,7 @@ void main() {
     });
 
     test(
-      'tourist-character.js ist das Modell der Quelle plus P30, P31 und P36',
+      'tourist-character.js ist das Modell der Quelle plus P30, P31, P36 und P44c',
       () {
         // Die Datei des eingefrorenen Ports, ergänzt um markierte Stellen:
         // „FACT P30“ (`cheer`, `CHEER_SECONDS`, das Vormerken in `play`),
@@ -621,7 +622,7 @@ void main() {
         // werden **Zeichen**, nicht Bytes: `readAsStringSync` liest UTF-8, und
         // die Datei trägt Mehrfachbyte-Zeichen. Jede Änderung zieht die Zahl
         // bewusst mit.
-        expect(normalizedLength('assets/avatar/tourist-character.js'), 25330);
+        expect(normalizedLength('assets/avatar/tourist-character.js'), 41600);
         final String marked = File(
           'assets/avatar/tourist-character.js',
         ).readAsStringSync();
@@ -639,6 +640,13 @@ void main() {
           marked.split('FACT P36').length - 1,
           2,
           reason: 'Jede Änderung aus P36 trägt die Marke.',
+        );
+        // P44c: die Kiosk-Kleidung der PWA (Kopf, Brille, Mantel, Hemd,
+        // Umfärben von Rucksack und Schal), samt Abweichungen.
+        expect(
+          marked.split('FACT P44c').length - 1,
+          4,
+          reason: 'Jede Änderung aus P44c trägt die Marke.',
         );
         final String content = File(
           'assets/avatar/tourist-character.js',
@@ -658,6 +666,165 @@ void main() {
       final File license = File('assets/avatar/LICENSE-three.js.txt');
       expect(license.existsSync(), isTrue);
       expect(license.readAsStringSync(), contains('MIT'));
+    });
+  });
+
+  group('Kleidung (P44c)', () {
+    const AvatarOutfit outfit = AvatarOutfit(
+      shirt: 0x23395d,
+      pieces: <AvatarOutfitSlot, AvatarOutfitPiece>{
+        AvatarOutfitSlot.head: AvatarOutfitPiece(
+          AvatarOutfitModel.cap,
+          0x2b5fa8,
+        ),
+        AvatarOutfitSlot.neck: AvatarOutfitPiece(
+          AvatarOutfitModel.scarf,
+          0x2e6fc0,
+          color2: 0xffffff,
+        ),
+      },
+    );
+
+    test('setOutfit bekommt jeden Platz, leere als null', () {
+      expect(
+        avatarSetOutfitScript(outfit),
+        'window.FactAvatar && FactAvatar.setOutfit({shirt: 0x23395d, '
+        "head: {model: 'cap', color: 0x2b5fa8, color2: null}, eyes: null, "
+        "back: null, neck: {model: 'scarf', color: 0x2e6fc0, color2: 0xffffff}, "
+        'coat: null});',
+      );
+    });
+
+    test('nichts angezogen legt alles ab', () {
+      expect(
+        avatarSetOutfitScript(AvatarOutfit.none),
+        'window.FactAvatar && FactAvatar.setOutfit({shirt: null, head: null, '
+        'eyes: null, back: null, neck: null, coat: null});',
+      );
+    });
+
+    test(
+      'ein Teil auf dem falschen Platz oder mit kaputter Farbe fällt heraus',
+      () {
+        const AvatarOutfit wrong = AvatarOutfit(
+          shirt: 0x1000000,
+          pieces: <AvatarOutfitSlot, AvatarOutfitPiece>{
+            AvatarOutfitSlot.eyes: AvatarOutfitPiece(AvatarOutfitModel.cap, 1),
+            AvatarOutfitSlot.coat: AvatarOutfitPiece(
+              AvatarOutfitModel.coat,
+              -1,
+            ),
+          },
+        );
+        expect(
+          avatarSetOutfitScript(wrong),
+          'window.FactAvatar && FactAvatar.setOutfit({shirt: null, head: null, '
+          'eyes: null, back: null, neck: null, coat: null});',
+        );
+      },
+    );
+
+    test('der erste Abgleich schickt keine leere Kleidung', () {
+      // Die Seite startet ohne Kleidung; ein leeres setOutfit wäre ein
+      // Aufruf ohne Wirkung.
+      final List<String> scripts = avatarScriptsToSend(
+        isReady: true,
+        animation: AvatarAnimation.idle,
+        gender: AvatarGender.male,
+      );
+      expect(
+        scripts,
+        isNot(contains(avatarSetOutfitScript(AvatarOutfit.none))),
+      );
+    });
+
+    test('der erste Abgleich schickt die Kleidung des Kontos', () {
+      final List<String> scripts = avatarScriptsToSend(
+        isReady: true,
+        animation: AvatarAnimation.idle,
+        gender: AvatarGender.male,
+        outfit: outfit,
+      );
+      expect(scripts, contains(avatarSetOutfitScript(outfit)));
+    });
+
+    test('unveränderte Kleidung geht nicht noch einmal hinaus', () {
+      final List<String> scripts = avatarScriptsToSend(
+        isReady: true,
+        animation: AvatarAnimation.idle,
+        gender: AvatarGender.male,
+        outfit: outfit,
+        sentAnimation: AvatarAnimation.idle,
+        sentGender: AvatarGender.male,
+        sentYawDegrees: 0,
+        sentPatchColors: const <int>[],
+        // Gleich nach Wert, nicht dieselbe Instanz: der Provider baut sie
+        // bei jeder Auswertung neu.
+        sentOutfit: AvatarOutfit(
+          shirt: outfit.shirt,
+          pieces: {...outfit.pieces},
+        ),
+      );
+      expect(scripts, isEmpty);
+    });
+
+    test('eine geänderte Kleidung geht hinaus, nach der Fassung', () {
+      final List<String> scripts = avatarScriptsToSend(
+        isReady: true,
+        animation: AvatarAnimation.idle,
+        gender: AvatarGender.female,
+        outfit: outfit,
+        sentAnimation: AvatarAnimation.idle,
+        sentGender: AvatarGender.male,
+        sentYawDegrees: 0,
+        sentPatchColors: const <int>[],
+        sentOutfit: AvatarOutfit.none,
+      );
+      expect(scripts, <String>[
+        avatarSetGenderScript(AvatarGender.female),
+        avatarSetOutfitScript(outfit),
+      ]);
+    });
+
+    test('vor dem Laden geht keine Kleidung hinaus', () {
+      expect(
+        avatarScriptsToSend(
+          isReady: false,
+          animation: AvatarAnimation.idle,
+          gender: AvatarGender.male,
+          outfit: outfit,
+        ),
+        isEmpty,
+      );
+    });
+
+    test('Seite und Figur kennen setOutfit und jedes Modell', () {
+      // `runJavaScript` meldet keinen Fehler des Skripts: ein Modell, das
+      // Dart schickt und die Seite verwirft, wäre ein Teil, das niemand sieht.
+      final String html = File('assets/avatar/index.html').readAsStringSync();
+      final String figure = File(
+        'assets/avatar/tourist-character.js',
+      ).readAsStringSync();
+      expect(html, contains('setOutfit: function'));
+      expect(html, contains('instanz.setOutfit(kleidung)'));
+      expect(html, contains('outfit: kleidung,'));
+      expect(figure, contains('function setOutfit(outfit)'));
+      expect(figure, contains('if (opts.outfit) setOutfit(opts.outfit);'));
+      expect(figure, contains('      setOutfit,'));
+      for (final AvatarOutfitModel model in AvatarOutfitModel.values) {
+        expect(html, contains("'${model.jsName}'"), reason: model.jsName);
+        final bool built = switch (model.slot) {
+          AvatarOutfitSlot.head => figure.contains("case '${model.jsName}':"),
+          AvatarOutfitSlot.eyes || AvatarOutfitSlot.coat =>
+            figure.contains("model !== '${model.jsName}'") ||
+                figure.contains("model === '${model.jsName}'"),
+          // Rucksack und Schal färben die Teile der Figur um, ohne Modell.
+          AvatarOutfitSlot.back || AvatarOutfitSlot.neck => figure.contains(
+            "if (slot === 'back' || slot === 'neck') { tintExplorer(slot, it);",
+          ),
+        };
+        expect(built, isTrue, reason: model.jsName);
+      }
     });
   });
 }

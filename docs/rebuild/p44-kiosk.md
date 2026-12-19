@@ -162,6 +162,63 @@ Die Namen der Teile stehen als `kiosk.item.<key>` in
 Level-Münzen und Auswahl wiederholen nicht still im Hintergrund
 (`retry: null`): der Kiosk hat einen Knopf dafür.
 
+## P44c: Gekauftes sichtbar (19.12.2026)
+
+Quelle: `tourist-character.js:41-55`, `:777`, `:995-1305`, `:1435-1561`,
+`kiosk.jsx:20-83` und `:130-140`, `screen-profil.jsx:17-38`, `:300-360`,
+`:1329-1340`, `:1640-1690` am Stand `e24d67d`.
+
+| Teil | Datei |
+|---|---|
+| Kleidung der Figur: `setShirt`, `setOutfit`, Kopfmodelle, Brille, Mantel | `assets/avatar/tourist-character.js` (Marke „FACT P44c“) |
+| Prüfung von Platz, Modell und Farben, Kleidung überlebt den Fassungswechsel | `assets/avatar/index.html` (`setOutfit`, `pruefeKleidung`) |
+| Modelle als `enum`, Skript ohne freien Text | `lib/map/presentation/avatar/avatar_outfit.dart`, `avatar_bridge.dart` |
+| Naht in den Karten-Host | `avatarOutfitProvider` in `avatar_providers.dart` |
+| Teil-Schlüssel zu Modell und Farben | `lib/app/kiosk/avatar_outfit_composition.dart`, Modelle in `kiosk_look.dart` |
+| Was das Konto trägt | `equippedItemKeysProvider` in `kiosk_providers.dart` |
+| 3D-Figur im Kiosk und in der Anprobe | `KioskPage.figureBuilder`, gesetzt in `KioskRoute` |
+| Rahmen und Titel im Pass | `ProfilePassportFacts.kioskFrame`, `.title` |
+| Titel in der eigenen Ranglistenzeile | `leaderboard_section.dart` |
+
+**Figur.** Der Karten-Host kennt keine Kiosk-Teile (Regel 18): `lib/app/`
+übersetzt die angezogenen Schlüssel über `kioskLooks` in Modell und Farben,
+`bootstrap.dart` setzt `avatarOutfitProvider` wie die Fassung der Figur.
+`avatarScriptsToSend` schickt die Kleidung nur bei einer Änderung nach Wert;
+die leere beim ersten Abgleich nicht, weil die Seite ohne Kleidung startet.
+Übernommen ist nur, was die PWA am Großkopf-Entdecker wirklich aufruft:
+Rucksack und Schal färben die eigenen Teile der Figur um, der Mantel ist der
+eigens gebaute; die Bauten für die alte Figur und `roundedBox` fehlen.
+
+**Anprobe.** Über der Abteilung „Avatar“ und im Kaufblatt steht die 3D-Figur
+mit dem, was das Konto trägt, und dem angetippten Teil darauf, frontal
+(180 Grad) wie in der PWA, ohne Drehen per Wischen (J61). Einband, Rahmen,
+Titel, Spur und Funkeln zeigt die Anprobe weiter in 2D. Ohne
+`figureBuilder` (Tests) bleibt alles 2D.
+
+**Profil und Rangliste.** Der gekaufte Rahmen liegt als Verlauf innen im
+Medaillenrahmen, der Titel steht unter dem Namen in Weiß (Gold erreicht auf
+dem roten Pass nur 3,9 : 1, J61). In der Rangliste steht der Titel nur in der
+eigenen Zeile, in `ink2`: die Titel anderer liefert kein Server (D31).
+
+**Unterzeilen (J60).** `kiosk.effectsLater` ist weg. Unter jeder Abteilung
+steht die Unterzeile der PWA, wenn ihre Wirkung zu sehen ist (Avatar,
+Profil), sonst `kiosk.notVisibleYet` (Karte, Reisebuch, bis P44d).
+Neuer Text auf Englisch: „What you buy here is yours and stays selected.
+You’ll see it in one of the next updates.“
+
+**Belegt.** Brücke und Vertrag zu beiden Assets 11 neue Tests, Marker 2,
+Zusammensetzung 5, `bootstrap_test.dart` 1, Kiosk 4, Pass 4, Rangliste 2.
+Mutationsproben von Hand, danach zurückgesetzt: Kleidung nie senden (Brücke),
+Platzprüfung weg (Zusammensetzung), jede Abteilung „sichtbar“ (Kiosk), Titel
+im Pass nie zeigen (Pass), Titel in jeder Zeile (Rangliste) machen je
+mindestens einen Test rot. Das JavaScript prüft ein Rauchtest in Node mit
+dem echten `three.min.js` und einem Ersatz für WebGL: jedes Kopfmodell
+hängt am Kopf und blendet den Standardhut aus, Brille, Mantel mit Ärmeln,
+Umfärben von Rucksack, Schal und Hemd und zurück, Kleidung beim Aufbau, beide
+Fassungen (58 Prüfungen; ohne „Hut ausblenden“ 14 rot). Der Test liegt nicht
+im Repository, weil es keinen JS-Testlauf gibt. **Am Gerät nicht gesehen:**
+Sitz und Größe der Teile im WebView, die Figur im Kiosk.
+
 ## Rückweg
 
 Die Migration ist additiv. Zurück ginge: Trigger

@@ -18,6 +18,8 @@ final class ProfilePassportFacts {
     this.medalFrameTier,
     this.sealed = false,
     this.showcase,
+    this.kioskFrame,
+    this.title,
   });
 
   /// Ein Gast ohne Zahlen, Vorgabe, solange die Route nichts reicht.
@@ -57,6 +59,15 @@ final class ProfilePassportFacts {
   /// Die Vitrine neben dem Namen. Sie gehört `progression`; die Route
   /// reicht sie fertig herein.
   final Widget? showcase;
+
+  /// Der gekaufte Profilrahmen als Verlauf von, bis (P44c), innen im
+  /// Medaillenrahmen wie `screen-profil.jsx:1653-1656`. `null` ohne Rahmen.
+  final (Color, Color)? kioskFrame;
+
+  /// Der gekaufte Titel unter dem Namen (P44c, `:1683-1687`), schon in der
+  /// App-Sprache. Weiß statt des Golds der PWA: Gold erreicht auf dem roten
+  /// Pass nur etwa 3,9 : 1 (J61).
+  final String? title;
 }
 
 /// Der Pass oben im Profil, P60.
@@ -92,6 +103,9 @@ class ProfilePassport extends StatelessWidget {
 
   /// Schlüssel des Design-Knopfs, für Tests.
   static const Key themeToggleKey = Key('profile-passport-theme');
+
+  /// Schlüssel des gekauften Rahmens, für Tests (P44c).
+  static const Key kioskFrameKey = Key('profile-passport-kiosk-frame');
 
   /// Verlauf der Kopfkarte im Reisebuch (`library_look.dart`, J47). Als
   /// Wert und nicht als Import: `profile` sieht `collection/presentation`
@@ -268,6 +282,18 @@ class ProfilePassport extends StatelessWidget {
                   if (isSignedIn) ?facts.showcase,
                 ],
               ),
+              if (isSignedIn && facts.title != null) ...<Widget>[
+                const SizedBox(height: 2),
+                Text(
+                  facts.title!,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: FactTypography.emphasis.copyWith(
+                    fontSize: 14,
+                    color: _white,
+                  ),
+                ),
+              ],
               if (!isSignedIn) ...<Widget>[
                 const SizedBox(height: 4),
                 Text(
@@ -321,7 +347,22 @@ class ProfilePassport extends StatelessWidget {
                       ),
                     ],
             ),
-            child: figureBox,
+            child: switch (facts.kioskFrame) {
+              null => figureBox,
+              (final Color from, final Color to) => Container(
+                key: ProfilePassport.kioskFrameKey,
+                padding: const EdgeInsets.all(3),
+                decoration: BoxDecoration(
+                  borderRadius: const BorderRadius.all(Radius.circular(17)),
+                  gradient: LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: <Color>[from, to],
+                  ),
+                ),
+                child: figureBox,
+              ),
+            },
           ),
           if (facts.sealed)
             Positioned(
