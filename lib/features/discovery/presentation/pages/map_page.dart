@@ -1277,7 +1277,13 @@ class _MapPageState extends ConsumerState<MapPage> {
     // direkt nach `setCollectAnim` (`screen-map.jsx:4906`).
     _cheers.value++;
     // In `fact_collect_booking.dart`, weil auch die Akte sammelt (P38).
-    bookFactCollect(ref, factId: id, fix: fix, isMounted: () => mounted);
+    bookFactCollect(
+      ref,
+      factId: id,
+      fix: fix,
+      isMounted: () => mounted,
+      messenger: ScaffoldMessenger.maybeOf(context),
+    );
   }
 
   /// Das Fakt-Blatt öffnen, `onSelectFact` in `screen-map.jsx:3075`.

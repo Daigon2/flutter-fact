@@ -16,7 +16,7 @@ steht in den Dokumenten der Tabelle.
 
 ## Stand
 
-**Zuletzt aktualisiert:** 18.12.2026, nach P22 bis P24, P54, P56 bis P58, P17 bis P21b, P25, P59, dem Abgleich P55, P60 bis P66, P44a bis P44d, P67 und P68.
+**Zuletzt aktualisiert:** 18.12.2026, nach P22 bis P24, P54, P56 bis P58, P17 bis P21b, P25, P59, dem Abgleich P55, P60 bis P66, P44a bis P44d, P67 bis P69.
 
 - **35 von 50 Schritten** stehen auf `[x]`: 1 bis 22, 25 bis 27, 31, 33 bis 37,
   39 und 45 bis 47. Davon sind **20, 22 und 31 nur lokal fertig.**
@@ -39,8 +39,8 @@ steht in den Dokumenten der Tabelle.
 
 Die Reihenfolge steht in `docs/rebuild/queue.md` und wird nur dort gepflegt.
 Das oberste offene Paket ist dran. Stand 19.12.2026 nach P66: der Abgleich mit der
-Web-App (P55, `p55-abgleich.md`) und alle Pakete daraus sind erledigt. Alles Baubare ist
-erledigt; P41, P14b und P49 hängen an Fragen. Die Teststadt ist gebaut und
+Web-App (P55, `p55-abgleich.md`) und alle Pakete daraus sind erledigt. Als Nächstes P70
+(Kiosk-Befunde) und P71 (Löschseite); P41, P14b und P49 hängen an Fragen. Die Teststadt ist gebaut und
 wartet auf D2, D12 und Janeks Ja. P14b (Webseite zum Löschen) gehört nicht in
 dieses Repo. Janek hat J1 bis J29 nach Empfehlung entschieden, offen sind J20
 (Bilder der Stadt-Intros), J30, J31, J33, J37 bis J39, Texte zu J41 und J42, dazu J49 (Teilen, braucht ein neues Paket) und die Texte zu J60; was noch zu bauen ist, steht in P41 und P44.
@@ -99,6 +99,14 @@ Die letzten fünf Einträge, neueste zuerst. Wer einen neuen einträgt, streicht
 den ältesten; die vollständigen Einträge bis zum 04.09.2026 stehen im Archiv
 `docs/protocol/2026-08-bis-12.md`, neuere werden dort angehängt.
 
+### 19.12.2026, Abgelehntes Sammeln sichtbar (P69)
+
+Lehnt der Server ein Sammeln ab, sagt die App den Grund in einem Satz (Uhr,
+Entfernung, GPS, nicht live, Anmeldung, Netz). **Überraschend:** „Messung zu
+alt“ und „Uhr falsch“ schickt der Server mit demselben Text, und „schon
+gesammelt“ ist gar keine Ablehnung, sondern Erfolg mit 0 Münzen (E-200,
+E-201). Die Serverregel selbst wartet weiter auf D13. J66 wie empfohlen.
+
 ### 19.12.2026, Prüfung misst Verläufe (P68)
 
 Die Kontrastprüfung malt Flächen mit Verlauf einzeln und zählt jede
@@ -132,11 +140,3 @@ in der eigenen Ranglistenzeile. Spur, Funkeln, Einband und Sticker in P44d.
 **Überraschend (E-187):** die PWA zieht dem Großkopf-Entdecker gar nichts an, sie
 färbt nur seine eigenen Teile um. Das JS prüft nur ein Node-Rauchtest, am Gerät
 ist der Sitz der Teile nicht gesehen.
-
-### 19.12.2026, Kiosk in der App (P44b)
-
-Route `/kiosk`: Kauf mit Serverpreis und wiederholbarer Operation, Anziehen,
-Anprobe in 2D, Hinweis auf Level-Münzen je Konto. **Überraschend:** die 3D-Figur
-kann keine Kleidung tragen (kein `setOutfit`), Gekauftes ist deshalb noch nirgends
-zu sehen; dafür P44c und der Hinweis aus J60. Gäste haben keine Sitzung und
-sehen einen Katalog aus dem Bundle, den ein Test an die Migration bindet (D30).

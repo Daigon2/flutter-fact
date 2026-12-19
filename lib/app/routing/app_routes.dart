@@ -123,6 +123,7 @@ import 'package:fact_app/map/presentation/avatar/avatar_providers.dart';
 import 'package:fact_app/map/presentation/avatar/user_marker_overlay.dart';
 import 'package:fact_app/map/presentation/map_surface.dart';
 import 'package:fact_app/services/location/device_position.dart';
+import 'package:flutter/material.dart' show ScaffoldMessenger;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -422,6 +423,7 @@ class FactRoute extends GoRouteData with $FactRoute {
             factId: factId,
             fix: fix,
             isMounted: () => context.mounted,
+            messenger: ScaffoldMessenger.maybeOf(context),
           ),
           // P21: die Rätsel zum Fakt. Die Akte zeigt sie erst, wenn er
           // gesammelt ist, der Zugang bleibt also hinter dem Besuch vor Ort.

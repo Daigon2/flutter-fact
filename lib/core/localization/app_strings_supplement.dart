@@ -545,6 +545,24 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'kiosk.item.title_legende': 'Lebende Legende',
     'kiosk.item.sticker_wei': 'Sticker Goethes Feder',
     'kiosk.item.coat_explorer': 'Entdecker-Mantel',
+    // Abgelehntes Sammeln (P69, E-120). Die PWA schreibt die Ablehnung nur ins
+    // Protokoll. Vorläufig, Frage J66.
+    'collect.notice.clock':
+        'Für diesen Fund gab es keine Münzen, weil die Uhrzeit deines Handys wohl nicht stimmt. Prüf Datum und Uhrzeit in den Einstellungen, am besten auf automatisch.',
+    'collect.notice.distance':
+        'Für diesen Fund gab es keine Münzen, weil du laut Standort mehr als 50 Meter entfernt warst.',
+    'collect.notice.location':
+        'Für diesen Fund gab es keine Münzen, weil dein Standort zu ungenau war.',
+    'collect.notice.fact':
+        'Für diesen Fund gab es keine Münzen, weil der Fakt gerade nicht freigegeben ist.',
+    'collect.notice.account':
+        'Für diesen Fund gab es keine Münzen, weil du nicht mehr angemeldet bist. Melde dich wieder an, damit deine Funde zählen.',
+    'collect.notice.network':
+        'Für diesen Fund gab es keine Münzen, weil keine Verbindung zum Server zustande kam.',
+    'collect.notice.unconfirmed':
+        'Dein Fund ist gespeichert, aber der Server hat ihn nicht bestätigt.',
+    'collect.notice.alreadyCollected':
+        'Diesen Fakt hast du schon einmal gesammelt. Münzen gibt es dafür nur beim ersten Mal.',
   },
   AppLanguage.en: <String, String>{
     'auth.divider.or': 'or',
@@ -800,6 +818,22 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'kiosk.item.title_legende': 'Living Legend',
     'kiosk.item.sticker_wei': "Goethe's quill sticker",
     'kiosk.item.coat_explorer': "Explorer's coat",
+    'collect.notice.clock':
+        "No coins for this find, as your phone's clock seems to be off. Check date and time in Settings, ideally set to automatic.",
+    'collect.notice.distance':
+        'No coins for this find, as your location put you more than 50 metres away.',
+    'collect.notice.location':
+        "No coins for this find, as your location wasn't precise enough.",
+    'collect.notice.fact':
+        "No coins for this find, as this fact isn't available right now.",
+    'collect.notice.account':
+        "No coins for this find, as you're no longer signed in. Sign in again so your finds count.",
+    'collect.notice.network':
+        "No coins for this find, as the app couldn't reach the server.",
+    'collect.notice.unconfirmed':
+        "Your find is saved, but the server didn't confirm it.",
+    'collect.notice.alreadyCollected':
+        "You've collected this fact before. Coins are only given the first time.",
   },
 };
 

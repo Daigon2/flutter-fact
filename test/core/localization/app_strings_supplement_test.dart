@@ -223,6 +223,16 @@ void main() {
         'hunt.station.factHere',
         'hunt.result.missedOnly.one',
         'hunt.result.missedOnly.other',
+        // Abgelehntes Sammeln (P69, J66). Die PWA schreibt es nur ins
+        // Protokoll, eine Vorlage gibt es nicht.
+        'collect.notice.clock',
+        'collect.notice.distance',
+        'collect.notice.location',
+        'collect.notice.fact',
+        'collect.notice.account',
+        'collect.notice.network',
+        'collect.notice.unconfirmed',
+        'collect.notice.alreadyCollected',
       });
     });
 

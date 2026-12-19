@@ -922,6 +922,34 @@ golden, der Rätselkopf ist kaum anders. Rückholbar: je eine Konstante in
 
 **Entschieden (19.12.2026, nach Janeks Regel wie empfohlen):** so gebaut in P68.
 
+### J66 Abgelehntes Sammeln: Wortlaut der Hinweise
+**Lage, gebaut mit P69:** Lehnt der Server ein Sammeln ab, gab es bisher keine
+Münzen und keinen Grund (E-120). Jetzt erscheint ein Satz unten über der
+Seite. Die PWA hat dafür keinen Text, alle acht Sätze sind neu und vorläufig
+(`lib/core/localization/app_strings_supplement.dart`, Schlüssel
+`collect.notice.*`). Der wichtigste ist der zur Uhr: „Für diesen Fund gab es
+keine Münzen, weil die Uhrzeit deines Handys wohl nicht stimmt. Prüf Datum und
+Uhrzeit in den Einstellungen, am besten auf automatisch.“ Dazu Abstand,
+ungenauer Standort, Fakt nicht freigegeben, abgemeldet, keine Verbindung,
+„gespeichert, aber nicht bestätigt“ und „schon einmal gesammelt“. Englisch
+steht daneben. Liste und Zuordnung in `docs/rebuild/p69-sammeln-abgelehnt.md`.
+Ein abgelehnter Fakt bleibt gesammelt und wird später ohne Münzen nachgetragen;
+deshalb verspricht kein Satz einen zweiten Versuch.
+**Möglichkeiten:**
+1. Die Sätze so lassen, jeder beginnt mit „Für diesen Fund gab es keine
+   Münzen, weil …“ und nennt den Grund.
+2. Kürzer und ohne Grund („Dieser Fund hat nicht gezählt.“), der Grund nur
+   im Protokoll. Weniger Text, aber die Uhr behebt dann niemand.
+3. Wie 1, und zusätzlich bleibt ein abgelehnter Fakt sammelbar, damit der
+   Nutzer nach dem Stellen der Uhr noch einmal tippen kann. Das ändert den
+   Ablauf der lokalen Sammlung und wäre ein eigenes Paket.
+**Empfehlung:** 1, gebaut. Der Grund ist der Zweck des Pakets, und bei der Uhr
+kann nur der Nutzer selbst helfen. Option 3 lohnt erst, wenn D13 entschieden
+ist: wird das Zeitfenster auf dem Server großzügiger, tritt der Fall kaum noch
+auf. Rückholbar: nur Texte.
+
+**Entschieden (19.12.2026, nach Janeks Regel wie empfohlen):** so gebaut in P69; die Sätze sind vorläufig, Janek liest sie.
+
 ### J45 Zu blasse Schrift: welche Farben bekommen Texte?
 **Lage, gemessen mit P20:** Flutter prüft in Tests den Kontrast nach WCAG
 (4,5 : 1 für normale Schrift, 3 : 1 ab 18 Punkt). Auf Karte, Akte,

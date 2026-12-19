@@ -13,6 +13,8 @@ library;
 import 'package:fact_app/core/async/detached_work.dart';
 import 'package:fact_app/core/diagnostics/diagnostic_sink.dart';
 import 'package:fact_app/core/diagnostics/diagnostics_providers.dart';
+import 'package:fact_app/core/localization/app_strings.dart';
+import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/features/collection/application/collect_fact_service.dart';
 import 'package:fact_app/features/collection/domain/entities/collect_outcome.dart';
 import 'package:fact_app/features/collection/domain/failures/collect_failure.dart';
@@ -20,6 +22,7 @@ import 'package:fact_app/features/facts/application/collected_facts_providers.da
 import 'package:fact_app/features/facts/domain/value_objects/fact_id.dart';
 import 'package:fact_app/features/progression/application/progress_providers.dart';
 import 'package:fact_app/services/location/device_position.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Gemeldet, wenn `collect_fact` ein Sammeln ablehnt (P08c).
@@ -29,6 +32,49 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// öffentlichen Koordinate des Fakts wäre sie eine Standortspur
 /// (`security.md` §6).
 const String factCollectRejectedEvent = 'discovery.collect.rejected';
+
+/// Der Satz, wenn der Server antwortet, dieser Fakt sei schon gebucht (P69).
+///
+/// Keine Ablehnung: `collect_fact` antwortet mit Erfolg, `already_claimed`
+/// und null Münzen. Erreichbar, wenn die lokale Sammlung den Fakt nicht
+/// kennt, der Server aber schon (neues Gerät, Abgleich noch nicht durch).
+const String collectAlreadyClaimedKey = 'collect.notice.alreadyCollected';
+
+/// Wie lange ein Hinweis zum Sammeln steht. Die Sätze sind lang, und wer
+/// gerade jubelt, schaut nicht sofort hin.
+const Duration collectNoticeDuration = Duration(seconds: 6);
+
+/// Der Textschlüssel für [failure], ein Satz je Ablehnung (P69, E-120).
+///
+/// - `clock`: Messung zu alt **oder** Uhr falsch gestellt. Der Server meldet
+///   beides mit demselben Text (`GPS measurement exceeds 30s age or 5s
+///   future skew`), die Vorprüfung im Gerät auch; unterscheiden lässt es
+///   sich nicht. Der Satz schickt in die Einstellungen für Datum und Uhrzeit,
+///   weil eine falsche Uhr der Fall ist, den der Nutzer selbst beheben kann.
+/// - `location`: GPS zu ungenau oder keine gültige Position.
+/// - `unconfirmed`: der Server hat geantwortet, aber nicht mit einer
+///   bekannten Ablehnung, oder die Kennung kollidierte. Ob gebucht wurde,
+///   ist offen, der Satz verspricht deshalb nichts über Münzen.
+/// - `network`: die Anfrage kam nicht an.
+String collectNoticeKey(CollectFailure failure) => switch (failure) {
+  CollectMeasurementStale() => 'collect.notice.clock',
+  CollectOutOfRange() => 'collect.notice.distance',
+  CollectGpsTooInaccurate() ||
+  CollectInvalidPosition() => 'collect.notice.location',
+  CollectFactUnavailable() => 'collect.notice.fact',
+  CollectAccountRequired() => 'collect.notice.account',
+  CollectOperationConflict() => 'collect.notice.unconfirmed',
+  CollectUnavailable(reachedServer: true) => 'collect.notice.unconfirmed',
+  CollectUnavailable() => 'collect.notice.network',
+};
+
+void _showCollectNotice(ScaffoldMessengerState? messenger, String text) {
+  messenger
+    ?..hideCurrentSnackBar()
+    ..showSnackBar(
+      SnackBar(duration: collectNoticeDuration, content: Text(text)),
+    );
+}
 
 /// Bucht das Sammeln von [factId], `onCollectFact` in `screen-map.jsx:3069`.
 ///
@@ -45,11 +91,17 @@ const String factCollectRejectedEvent = 'discovery.collect.rejected';
 /// [isMounted] fragt, ob der Aufrufer noch steht, wenn die Antwort kommt;
 /// erst dann wird der Stand des Servers übernommen. [onConfirmed] bekommt die
 /// Bestätigung auf jeden Fall; die Schnitzeljagd zählt damit ihre Coins.
+///
+/// [messenger] zeigt den Satz, wenn der Server ablehnt oder nichts gutschreibt
+/// (P69). Er wird beim Aufruf gelesen und nicht mit der Antwort: dann ist die
+/// Akte vielleicht schon zu, der Messenger der App steht aber noch, und der
+/// Satz erscheint auf der Seite, auf der der Nutzer jetzt ist.
 void bookFactCollect(
   WidgetRef ref, {
   required int factId,
   required DevicePosition? fix,
   required bool Function() isMounted,
+  required ScaffoldMessengerState? messenger,
   void Function(CollectOutcome outcome)? onConfirmed,
 }) {
   // `read` und nicht `watch`: das ist ein Befehl aus einem Rückruf und
@@ -68,6 +120,8 @@ void bookFactCollect(
   // Jetzt gelesen und nicht erst mit der Antwort: bis dahin kann ein anderes
   // Konto angemeldet sein, und das bekäme sonst diese Münzen angezeigt.
   final String? account = ref.read(progressionAccountProvider);
+  // Ebenso jetzt: mit der Antwort kann `ref` schon abgebaut sein.
+  final AppStrings strings = ref.read(appStringsProvider);
   reportDetached(
     ref
         .read(collectFactServiceProvider)
@@ -82,6 +136,12 @@ void bookFactCollect(
           (CollectOutcome? outcome) {
             if (outcome != null) {
               onConfirmed?.call(outcome);
+              if (outcome.alreadyClaimed) {
+                _showCollectNotice(
+                  messenger,
+                  strings.text(collectAlreadyClaimedKey),
+                );
+              }
             }
             // Der Stand aus derselben Transaktion wie die Buchung. Ein
             // Gast bekommt `null` und behält seine 0.
@@ -103,6 +163,10 @@ void bookFactCollect(
               DiagnosticEvent(factCollectRejectedEvent, <String, String>{
                 'failure': error.runtimeType.toString(),
               }),
+            );
+            _showCollectNotice(
+              messenger,
+              strings.text(collectNoticeKey(error)),
             );
           },
         ),
