@@ -16,7 +16,7 @@ steht in den Dokumenten der Tabelle.
 
 ## Stand
 
-**Zuletzt aktualisiert:** 18.12.2026, nach P22 bis P24, P54, P56 bis P58, P17 bis P21b, P25, P59, dem Abgleich P55, P60 bis P66.
+**Zuletzt aktualisiert:** 18.12.2026, nach P22 bis P24, P54, P56 bis P58, P17 bis P21b, P25, P59, dem Abgleich P55, P60 bis P66 und P44a.
 
 - **35 von 50 Schritten** stehen auf `[x]`: 1 bis 22, 25 bis 27, 31, 33 bis 37,
   39 und 45 bis 47. Davon sind **20, 22 und 31 nur lokal fertig.**
@@ -39,8 +39,8 @@ steht in den Dokumenten der Tabelle.
 
 Die Reihenfolge steht in `docs/rebuild/queue.md` und wird nur dort gepflegt.
 Das oberste offene Paket ist dran. Stand 19.12.2026 nach P66: der Abgleich mit der
-Web-App (P55, `p55-abgleich.md`) und alle Pakete daraus sind erledigt. Offen sind
-nur P41, P44, P14b und P49, die an Fragen hängen. Die Teststadt ist gebaut und
+Web-App (P55, `p55-abgleich.md`) und alle Pakete daraus sind erledigt. Als Nächstes P44b
+(Kiosk in der App); P41, P14b und P49 hängen an Fragen. Die Teststadt ist gebaut und
 wartet auf D2, D12 und Janeks Ja. P14b (Webseite zum Löschen) gehört nicht in
 dieses Repo. Janek hat J1 bis J29 nach Empfehlung entschieden, offen sind J20
 (Bilder der Stadt-Intros), J30, J31, J33, J37 bis J39, Texte zu J41 und J42, dazu J49 (Teilen, braucht ein neues Paket); was noch zu bauen ist, steht in P41 und P44.
@@ -99,6 +99,15 @@ Die letzten fünf Einträge, neueste zuerst. Wer einen neuen einträgt, streicht
 den ältesten; die vollständigen Einträge bis zum 04.09.2026 stehen im Archiv
 `docs/protocol/2026-08-bis-12.md`, neuere werden dort angehängt.
 
+### 19.12.2026, Kiosk und Level-Münzen in der Datenbank (P44a)
+
+Migration `20261219090000_kiosk_level_rewards.sql`: Katalog mit den Preisen der
+PWA, `buy_cosmetic_item` (Serverpreis, Sperre je Konto, idempotent),
+`get_kiosk`, `get_my_level_rewards`; Level-Münzen je Level genau einmal über
+einen Trigger auf `progress_totals`, mit Nachzahlung. 734 pgTAP-Tests.
+**Überraschend:** die Levelkurve gab es bisher nur in der App; die PWA zahlt
+Level-Münzen je Browser (E-179). D28, D29 an Dairen.
+
 ### 19.12.2026, Geschichten einreichen ohne Foto (P66)
 
 Feature `creator` mit Route `/creator`, „Meine Geschichten“ und Hinweis im Profil;
@@ -132,11 +141,3 @@ Lücken-Zeile mit „Auf der Karte suchen“ (die Karte fliegt zur Stadt, J55),
 schreibt; D25). **Überraschend:** die ganzseitigen Kontrastprüfungen fanden zwei
 ältere Fehler im Reisebuch (E-166); der Kartenknopf der PWA fliegt nirgendwohin
 (E-165).
-
-### 19.12.2026, Medaillen-Reste (P62)
-
-Vitrine mit drei Plätzen auf dem Server (`set_showcase_medal`, vorhandenes RPC),
-kleine Vitrine in Pass, Rangliste und Spielerkarte, Profilrahmen, Hinweis beim
-Aufstieg je Konto, Stempel „Stadtsiegel“ (J54). **Überraschend (E-162):** in der
-PWA erreichen die Medaillen-Extras niemanden, die Vitrine liegt nur im Gerät
-und die Ranglistenzeile liest `id` statt `key`. D24 an Dairen.
