@@ -16,9 +16,12 @@ import 'package:fact_app/features/discovery/presentation/fact_group_expand.dart'
 import 'package:fact_app/features/discovery/presentation/fact_overlay.dart';
 import 'package:fact_app/features/discovery/presentation/fact_proximity.dart';
 import 'package:fact_app/features/discovery/presentation/location_status_layer.dart';
+import 'package:fact_app/features/discovery/presentation/map_atmosphere.dart';
 import 'package:fact_app/features/discovery/presentation/map_camera_intents.dart';
+import 'package:fact_app/features/discovery/presentation/map_city_orbs.dart';
 import 'package:fact_app/features/discovery/presentation/map_daily_balloon.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/fact_beacon_providers.dart';
+import 'package:fact_app/features/discovery/presentation/notifiers/fact_card_target_providers.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/fact_overlay_providers.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/fact_way_providers.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/map_mode_providers.dart';
@@ -630,10 +633,26 @@ class _MapPageState extends ConsumerState<MapPage> {
       _wayTargetId = id;
       _deliverOverlay();
     });
+
+    // P65: der Ballon des Fakts, der unten in der Karte steht, bekommt den
+    // Ring. Nativ heißt das ein anderes Bild, siehe `factOverlayWithTarget`.
+    ref.listenManual<String?>(factCardTargetProvider, (
+      String? previous,
+      String? next,
+    ) {
+      if (next == _cardTargetId) {
+        return;
+      }
+      _cardTargetId = next;
+      _deliverOverlay();
+    });
   }
 
   /// Der Fakt, zu dem gerade ein Weg führt, oder `null` (P27d).
   String? _wayTargetId;
+
+  /// Der Fakt der Karte unten, oder `null` (P65).
+  String? _cardTargetId;
 
   /// Was nicht nativ liegt: die lebenden Ballons und das Ziel eines Wegs.
   ///
@@ -801,7 +820,12 @@ class _MapPageState extends ConsumerState<MapPage> {
     }
     ref
         .read(mapHostProvider)
-        .setOverlay(factOverlayWithout(overlay, _nativeHiddenIds));
+        .setOverlay(
+          factOverlayWithTarget(
+            factOverlayWithout(overlay, _nativeHiddenIds),
+            _cardTargetId,
+          ),
+        );
   }
 
   @override
@@ -1308,6 +1332,13 @@ class _MapPageState extends ConsumerState<MapPage> {
       fit: StackFit.expand,
       children: <Widget>[
         widget.mapSurface,
+        // P65: Himmel und Vignette über dem Kartenbild, unter allem, was
+        // Flutter selbst auf die Karte setzt. Begründung im Kopf von
+        // `map_atmosphere.dart`.
+        const MapAtmosphere(),
+        // P65: die Stadtkugeln unter Zoom 11, wo keine Ballons stehen. Unter
+        // den Ballons und der Karte unten, wie die Marker der Quelle.
+        const MapCityOrbs(),
         // **Unmittelbar über der Kartenfläche und im selben `Stack`.** Die
         // Bildschirmlagen, die das Karten-SDK liefert, zählen ab der linken
         // oberen Ecke **der Karte** (`controller.dart:1779`); ein Rahmen

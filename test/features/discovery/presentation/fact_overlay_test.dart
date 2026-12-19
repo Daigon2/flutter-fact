@@ -268,6 +268,50 @@ void main() {
     });
   });
 
+  group('Ring am Ziel (P65)', () {
+    MapOverlayPoint point(String id, String state) => MapOverlayPoint(
+      id: id,
+      position: const MapPosition(latitude: 48.1351, longitude: 11.582),
+      styleId: factBalloonStyleId('myth', state),
+      state: state,
+    );
+
+    final MapOverlay overlay = MapOverlay(
+      id: factOverlayId,
+      points: <MapOverlayPoint>[
+        point('1', factNotCollectedState),
+        point('2', factCollectedState),
+      ],
+      grouping: factOverlayGrouping,
+      minZoom: factOverlayMinZoom,
+    );
+
+    test(
+      'nur der Zielpunkt bekommt das Bild mit Ring, sein Zustand bleibt',
+      () {
+        final MapOverlay ringed = factOverlayWithTarget(overlay, '2');
+
+        expect(ringed.points.first, overlay.points.first);
+        expect(
+          ringed.points.last.styleId,
+          factBalloonTargetStyleId('myth', factCollectedState),
+        );
+        expect(ringed.points.last.state, factCollectedState);
+        expect(ringed.points.last.position, overlay.points.last.position);
+        expect(ringed.grouping, factOverlayGrouping);
+        expect(ringed.minZoom, factOverlayMinZoom);
+      },
+    );
+
+    test('ohne Ziel oder mit fremdem Ziel dieselbe Überlagerung', () {
+      expect(identical(factOverlayWithTarget(overlay, null), overlay), isTrue);
+      expect(
+        identical(factOverlayWithTarget(overlay, 'gibtsnicht'), overlay),
+        isTrue,
+      );
+    });
+  });
+
   group('Der Sammelzustand', () {
     // Gesammelt und ungesammelt haben je einen eigenen Bildsatz.
 

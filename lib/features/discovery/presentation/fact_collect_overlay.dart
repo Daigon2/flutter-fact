@@ -88,6 +88,7 @@ import 'package:fact_app/features/discovery/presentation/fact_way_target_pin.dar
 import 'package:fact_app/features/discovery/presentation/map_camera_intents.dart';
 import 'package:fact_app/features/discovery/presentation/map_daily_card.dart';
 import 'package:fact_app/features/discovery/presentation/map_mode.dart';
+import 'package:fact_app/features/discovery/presentation/notifiers/fact_card_target_providers.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/fact_overlay_providers.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/fact_way_providers.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/map_flight_requests.dart';
@@ -826,6 +827,12 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
   Widget build(BuildContext context) {
     final _FactBurst? burst = _burst;
     final Widget? bottomCard = _bottomCard(context);
+    // Wer das Ziel schreibt, hält es auch am Leben: ohne Hörer ginge der
+    // `autoDispose`-Wert zwischen zwei Bildern verloren, etwa solange kein
+    // lebender Ballon ihn beobachtet. Ein Hörer und kein `watch`, dieser
+    // Aufbau hängt nicht an seinem eigenen Ergebnis.
+    ref.listen(factCardTargetProvider, (_, _) {});
+    _publishCardTarget();
     return Stack(
       // **`expand` und nicht der Standard**, aus demselben Grund wie in
       // `fact_balloon_overlay.dart`: ein Stapel mit lauter gesetzten Kindern
@@ -879,6 +886,7 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
     final bool huntActive = ref.watch(huntRunningProvider);
     final MapMode mode = ref.watch(mapModeProvider);
     final List<FactId> collected = ref.watch(collectedFactsProvider);
+    _cardTargetId = null;
     if (huntActive || mode != MapMode.factFinder) {
       return null;
     }
@@ -898,6 +906,12 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
     if (card == null || live == null) {
       return null;
     }
+    // P65: ab hier zeigt unten etwas auf genau diesen Fakt, Karte oder
+    // Pille, und sein Ballon bekommt den Ring. Steht stattdessen die
+    // Geschichte des Tages unten (oben zurückgekehrt), gibt es keinen Ring;
+    // die Quelle zeichnet ihn dann trotzdem um `nearbyFact`, an einem
+    // Ballon, auf den unten nichts verweist (E-171).
+    _cardTargetId = card.factId;
     final FactTapDecision decision = live;
     if (_teaser == null && _nextCollapsed && !near) {
       // Eingeklappt: „Von selbst wieder auf geht die Karte nur im
@@ -947,6 +961,31 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
       bottom: FactTeaserCard.bottomOffsetFor(safeBottom),
       child: child,
     );
+  }
+
+  /// Der Fakt, auf den unten Karte oder Pille zeigen, gesetzt von
+  /// [_bottomCard] bei jedem Aufbau (P65).
+  String? _cardTargetId;
+
+  /// Der zuletzt an [factCardTargetProvider] gemeldete Wert.
+  String? _publishedCardTargetId;
+
+  /// Meldet das Ziel nach dem Bild, und nur bei einer Änderung.
+  ///
+  /// **Nach dem Bild**, weil ein Provider während eines Aufbaus nicht
+  /// geschrieben werden darf; der Ring erscheint damit ein Bild nach der
+  /// Karte. Gelesen wird im Rückruf der dann aktuelle Wert, nicht der beim
+  /// Anmelden.
+  void _publishCardTarget() {
+    if (_cardTargetId == _publishedCardTargetId) {
+      return;
+    }
+    _publishedCardTargetId = _cardTargetId;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        ref.read(factCardTargetProvider.notifier).show(_publishedCardTargetId);
+      }
+    });
   }
 
   /// Die Geschichte des Tages unten statt der Fakten-Karte, oder `null`

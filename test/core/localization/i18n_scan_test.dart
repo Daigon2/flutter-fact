@@ -163,6 +163,8 @@ const Set<String> _developerCalls = <String>{
 const Map<String, String> _nonKeyTemplates = <String, String>{
   'lib/features/discovery/presentation/fact_balloon_images.dart|fact.{}.{}':
       'Name eines Ballonbilds im Kartenstil, kein Text.',
+  'lib/features/discovery/presentation/fact_balloon_images.dart|fact.{}.{}-target':
+      'Name des Ballonbilds mit Ring am Ziel (P65), kein Text.',
 };
 
 /// Literale, die als Oberflächentext erlaubt sind, mit Grund.

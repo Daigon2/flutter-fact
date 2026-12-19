@@ -456,7 +456,9 @@ void main() {
         pixelRatio: 1,
       );
 
-      final int expected = factCategoryStyles.length * factBalloonStates.length;
+      // P65: dazu je Paar die Fassung mit Ring am Ziel.
+      final int expected =
+          factCategoryStyles.length * factBalloonStates.length * 2;
       expect(images, hasLength(expected));
       expect(
         images.map((MapOverlayImage image) => image.styleId).toSet(),
@@ -466,6 +468,13 @@ void main() {
       expect(
         images.map((MapOverlayImage image) => image.styleId),
         contains('fact.hist.collected'),
+      );
+      expect(
+        images.map((MapOverlayImage image) => image.styleId),
+        containsAll(<String>[
+          factBalloonTargetStyleId('hist', factNotCollectedState),
+          factBalloonTargetStyleId('hist', factCollectedState),
+        ]),
       );
     });
 
@@ -745,6 +754,56 @@ void main() {
       final double atHalf = (await pixelAt(half, cx, 122)).a;
       expect(atHalf, lessThan((await pixelAt(resting, cx, 122)).a));
       expect(atHalf, greaterThan((await pixelAt(floating, cx, 122)).a));
+    });
+  });
+
+  group('Ring am Ziel (P65)', () {
+    // `box-shadow: 0 0 0 3px #fff, 0 0 0 6px #E8380D, 0 3px 12px
+    // rgba(0,0,0,0.45)` an `.coin-head` (`screen-map.jsx:4964`). Ruhender
+    // Kopf: Mitte (25 | 25), Radius 13. Weiß reicht bis 16, Rot bis 19.
+    for (final String state in factBalloonStates) {
+      test('$state: weißer, dann roter Ring, der Kopf bleibt', () async {
+        final FactCategoryStyle style = factCategoryStylesByKey['hist']!;
+        final MapOverlayImage image = await buildFactBalloonImage(
+          style,
+          pixelRatio: 1,
+          state: state,
+          targeted: true,
+        );
+        expect(image.styleId, factBalloonTargetStyleId('hist', state));
+        final ui.Image decoded = await decode(image);
+        addTearDown(decoded.dispose);
+
+        expect(await pixelAt(decoded, 25, 25 - 17), const Color(0xFFE8380D));
+        expect(await pixelAt(decoded, 25, 25 - 14), const Color(0xFFFFFFFF));
+        expect(await pixelAt(decoded, 25 - 17, 25), const Color(0xFFE8380D));
+        if (state == factNotCollectedState) {
+          expect(await pixelAt(decoded, 25, 15), style.color);
+        }
+      });
+    }
+
+    test('ohne Ziel kein Ring', () async {
+      final MapOverlayImage image = await buildFactBalloonImage(
+        factCategoryStylesByKey['hist']!,
+        pixelRatio: 1,
+      );
+      final ui.Image decoded = await decode(image);
+      addTearDown(decoded.dispose);
+
+      expect(
+        await pixelAt(decoded, 25, 25 - 17),
+        isNot(const Color(0xFFE8380D)),
+      );
+    });
+
+    test('die Kennung des Ziels führt zur selben Kategorie zurück', () {
+      expect(
+        factBalloonCategoryOf(
+          factBalloonTargetStyleId('hist', factNotCollectedState),
+        ),
+        factCategoryStylesByKey['hist'],
+      );
     });
   });
 }

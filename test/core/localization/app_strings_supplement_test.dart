@@ -100,6 +100,7 @@ void main() {
         'tour.journal.body',
         'challenge.hotspot.noCityHere',
         'map.cities.titleUnknown',
+        'map.cityOrb.aria',
         'map.cities.empty',
         'map.cities.failed',
         'map.teaser.gpsTooInaccurate',

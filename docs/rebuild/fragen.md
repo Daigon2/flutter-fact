@@ -624,6 +624,25 @@ jemand mehrere Geräte nutzt.
 
 **Entschieden (19.12.2026, nach Janeks Regel wie empfohlen):** die Reiseliste des Gastes geht beim Anmelden ins Konto, so gebaut in P64.
 
+### J57 Liegt der Himmelsdunst über den nahen Ballons?
+**Lage, gebaut mit P65:** In der PWA liegen Himmelsverlauf und Vignette über
+allen Ballons (`screen-map.jsx:5001-5017`, `zIndex:1` über den Markern). Ein
+Ballon am oberen Bildrand steht dort im hellblauen Dunst, im dunklen Modus
+unter einem fast schwarzen Rand. Im Neubau sind die Ballons der näheren 150
+Meter, die Figur und die Karte unten eigene Flächen über der Karte.
+**Möglichkeiten:**
+1. Dunst über dem Kartenbild, nahe Ballons, Figur und Karte unten darüber
+   (so gebaut). Ferne Ballons liegen wie in der PWA im Dunst.
+2. Dunst über allen Ballons wie in der PWA, Figur und Karte unten darüber.
+
+**Empfehlung:** 1. Die nahen Ballons sind die, die man antippt und sammelt;
+im Dunst sind sie schwerer zu erkennen, und der Ring am Ziel verlöre seine
+Farbe. Rückholbar in einer Zeile (`MapAtmosphere` im `Stack` von
+`lib/features/discovery/presentation/pages/map_page.dart` hinter
+`FactCollectOverlay` setzen, dann aber auch über der Figur).
+
+**Entschieden (19.12.2026, nach Janeks Regel wie empfohlen):** der Dunst liegt unter den nahen Ballons, so gebaut in P65.
+
 ### J45 Zu blasse Schrift: welche Farben bekommen Texte?
 **Lage, gemessen mit P20:** Flutter prüft in Tests den Kontrast nach WCAG
 (4,5 : 1 für normale Schrift, 3 : 1 ab 18 Punkt). Auf Karte, Akte,

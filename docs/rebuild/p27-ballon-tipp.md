@@ -245,7 +245,8 @@ zeigen“, und nah dran gibt es keinen Pfeil mehr, wie in der Quelle.
   Tour-Karte gibt es noch nicht.
 - **Nicht gebaut:** der Ring um den Marker des Fakts, der unten steht
   (`fact-target-style`, `sm:4955-4966`), und die Geschichte des Tages
-  (`:5929-5942`). Beides fehlt im Neubau auch sonst.
+  (`:5929-5942`). Beides fehlt im Neubau auch sonst. Nachgetragen: die
+  Geschichte des Tages mit P54, der Ring mit P65 (`p65-kartenbild.md`).
 - **Die Fahrt in die Übersicht kommt einen Umlauf später.** Ob das Ziel im
   Bild steht, sagt hier die asynchrone Projektion des Hosts, in der Quelle
   ein synchrones `project`. Ändert sich in der Lücke der Fakt oder der Weg,
