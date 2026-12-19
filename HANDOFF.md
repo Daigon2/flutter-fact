@@ -16,7 +16,7 @@ steht in den Dokumenten der Tabelle.
 
 ## Stand
 
-**Zuletzt aktualisiert:** 18.12.2026, nach P22 bis P24, P54, P56 bis P58, P17 bis P21b, P25, P59, dem Abgleich P55, P60 bis P66, P44a bis P44d und P67.
+**Zuletzt aktualisiert:** 18.12.2026, nach P22 bis P24, P54, P56 bis P58, P17 bis P21b, P25, P59, dem Abgleich P55, P60 bis P66, P44a bis P44d, P67 und P68.
 
 - **35 von 50 Schritten** stehen auf `[x]`: 1 bis 22, 25 bis 27, 31, 33 bis 37,
   39 und 45 bis 47. Davon sind **20, 22 und 31 nur lokal fertig.**
@@ -39,8 +39,8 @@ steht in den Dokumenten der Tabelle.
 
 Die Reihenfolge steht in `docs/rebuild/queue.md` und wird nur dort gepflegt.
 Das oberste offene Paket ist dran. Stand 19.12.2026 nach P66: der Abgleich mit der
-Web-App (P55, `p55-abgleich.md`) und alle Pakete daraus sind erledigt. Als Nächstes P68
-(Prüfung misst Verläufe); P41, P14b und P49 hängen an Fragen. Die Teststadt ist gebaut und
+Web-App (P55, `p55-abgleich.md`) und alle Pakete daraus sind erledigt. Alles Baubare ist
+erledigt; P41, P14b und P49 hängen an Fragen. Die Teststadt ist gebaut und
 wartet auf D2, D12 und Janeks Ja. P14b (Webseite zum Löschen) gehört nicht in
 dieses Repo. Janek hat J1 bis J29 nach Empfehlung entschieden, offen sind J20
 (Bilder der Stadt-Intros), J30, J31, J33, J37 bis J39, Texte zu J41 und J42, dazu J49 (Teilen, braucht ein neues Paket) und die Texte zu J60; was noch zu bauen ist, steht in P41 und P44.
@@ -99,6 +99,14 @@ Die letzten fünf Einträge, neueste zuerst. Wer einen neuen einträgt, streicht
 den ältesten; die vollständigen Einträge bis zum 04.09.2026 stehen im Archiv
 `docs/protocol/2026-08-bis-12.md`, neuere werden dort angehängt.
 
+### 19.12.2026, Prüfung misst Verläufe (P68)
+
+Die Kontrastprüfung malt Flächen mit Verlauf einzeln und zählt jede
+Verlaufsfarbe unter den Glyphen, die schlechteste entscheidet. 26 Tests fielen
+durch, drei Stellen: Stadtkugel (2,36), Unterzeile der Jagd-Blase (3,86),
+Rätselkopf (4,06); alle behoben (E-197 bis E-199, J65). **Überraschend:** drei
+Stellen reichten für 26 rote Tests.
+
 ### 19.12.2026, Kontrast-Reste (P67)
 
 Rangliste, Leser (12 Städte, 4 Einbände), Jagd, Stadtübersicht, Intro, Splash,
@@ -132,12 +140,3 @@ Anprobe in 2D, Hinweis auf Level-Münzen je Konto. **Überraschend:** die 3D-Fig
 kann keine Kleidung tragen (kein `setOutfit`), Gekauftes ist deshalb noch nirgends
 zu sehen; dafür P44c und der Hinweis aus J60. Gäste haben keine Sitzung und
 sehen einen Katalog aus dem Bundle, den ein Test an die Migration bindet (D30).
-
-### 19.12.2026, Kiosk und Level-Münzen in der Datenbank (P44a)
-
-Migration `20261219090000_kiosk_level_rewards.sql`: Katalog mit den Preisen der
-PWA, `buy_cosmetic_item` (Serverpreis, Sperre je Konto, idempotent),
-`get_kiosk`, `get_my_level_rewards`; Level-Münzen je Level genau einmal über
-einen Trigger auf `progress_totals`, mit Nachzahlung. 734 pgTAP-Tests.
-**Überraschend:** die Levelkurve gab es bisher nur in der App; die PWA zahlt
-Level-Münzen je Browser (E-179). D28, D29 an Dairen.

@@ -80,6 +80,9 @@ Prüfung umzubauen, prüft der Test des Intro-Knopfs jede Stützstelle des
 Verlaufs gegen Weiß. Wer neue Schrift auf einen Verlauf setzt, braucht einen
 solchen Test.
 
+Überholt durch P68 (`p68-verlaeufe.md`): die Prüfung misst Verläufe jetzt
+selbst.
+
 ## Mutationsproben
 
 Von Hand zurückgedreht, jeweils rot, danach wiederhergestellt: Seitenzahl

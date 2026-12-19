@@ -94,8 +94,11 @@ class ChallengeBubble extends StatelessWidget {
   /// dem Rot hinter ihr (`#DB340C`) 2,9 : 1, deckend 4,7.
   static const Color counterColor = Color(0xFFFFFFFF);
 
-  /// `color: 'rgba(255,255,255,0.88)'` an der Unterzeile, `:1024`.
-  static const Color subtitleColor = Color.fromRGBO(255, 255, 255, 0.88);
+  /// Die Quelle setzt `rgba(255,255,255,0.88)` an der Unterzeile, `:1024`.
+  /// Hier deckendes Weiß (P68, E-198): die Unterzeile reicht in den Verlauf
+  /// hinein, und mit 88 Prozent maß die 13 Pixel große Schrift dort auf
+  /// `#DC350C` 3,86 : 1.
+  static const Color subtitleColor = Color(0xFFFFFFFF);
 
   /// `#FFE066` an einem erledigten Fortschrittsbalken, `:1033`.
   static const Color progressDoneColor = Color(0xFFFFE066);

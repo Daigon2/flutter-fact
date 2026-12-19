@@ -322,10 +322,7 @@ Was in bestehende Pakete einfließt, steht dort: Rätsel-Toleranzen in P13
 und P21, Medaillen-Stufen in P23, Daily als Feed in P22 (nach J5),
 Spielerkarte mit Geschichten und Titel in P10, Reisebuch-Bereiche in P09c,
 Jagd-Feinschliff und Creator bei ihren Schritten nach v1.
-- [ ] **P68 Kontrastprüfung misst Verläufe** (E-191). `test/support/text_contrast.dart`
-  misst Text auf einem Verlauf gegen jeden Farbstopp, nicht nur gegen die Pixel
-  an einer Stelle. Erst rot an einem Verlauf mit zu hellem Ende, dann grün;
-  was dabei durchfällt, wird behoben. Schwellen bleiben.
+- [x] **P68 Kontrastprüfung misst Verläufe** (E-191). Erledigt am 19.12.2026: Text auf einem Verlauf zählt gegen jede Verlaufsfarbe unter seinen Glyphen, Schwellen unverändert; behoben Stadtkugel, Unterzeile der Jagd-Blase und Kopf des Rätsels (`p68-verlaeufe.md`, E-197 bis E-199, J65).
 - [x] **P10 Rangliste** über `get_leaderboard` und `get_player_card`.
   Erledigt am 16.12.2026 (`docs/rebuild/p10-rangliste.md`): Liste, eigener
   Platz und Spielerkarte im Profil, Platz im Reisebuch. Geschichten und Titel
