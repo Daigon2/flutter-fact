@@ -46,6 +46,7 @@ import 'package:fact_app/app/account/account_deletion.dart';
 import 'package:fact_app/app/account/account_sign_out.dart';
 import 'package:fact_app/app/city/city_flows.dart';
 import 'package:fact_app/app/city/city_intro_host.dart';
+import 'package:fact_app/app/collection/library_links.dart';
 import 'package:fact_app/app/daily/map_daily_composition.dart';
 import 'package:fact_app/app/onboarding/onboarding_host.dart';
 import 'package:fact_app/app/onboarding/onboarding_providers.dart';
@@ -441,25 +442,37 @@ class CollectionRoute extends GoRouteData with $CollectionRoute {
 
   /// P10: der eigene Platz gehört `progression`, der Weg ins Profil der App.
   static Widget _collection(int overviewRequests) => Consumer(
-    builder: (BuildContext context, WidgetRef ref, Widget? child) =>
-        CollectionPage(
-          overviewRequests: overviewRequests,
-          ownRank: ref.watch(ownRankProvider),
-          onOpenRanking: () => const ProfileRoute().go(context),
-          onOpenUncollected: (Fact fact) => _openSaved(context, ref, fact),
-          todaySlot: DailyTodayRow(
-            onOpen: () => unawaited(const DailyRoute().push<void>(context)),
-          ),
-          // P23: die Medaillen gehören `progression` (Regel 8).
-          medalsEarned: ref.watch(earnedMedalCountProvider),
-          medalSlot: const MedalSection(),
-          // P62: der Stempel am Buchdeckel, Kennungen wie die Bände.
-          sealedCities: <String>{
-            for (final String slug
-                in ref.watch(ownMedalFlairProvider).sealedCitySlugs)
-              libraryCityKeyOfName(slug),
-          },
+    builder: (BuildContext context, WidgetRef ref, Widget? child) {
+      // P63: Städte für Lücke, Intro und „Schon gelesen“. Solange sie laden,
+      // fehlen Intro und Liste, der Weg zur Karte bleibt.
+      final List<City> cities =
+          ref.watch(citiesProvider).value ?? const <City>[];
+      void showMap() => const MapRoute().go(context);
+      return CollectionPage(
+        overviewRequests: overviewRequests,
+        ownRank: ref.watch(ownRankProvider),
+        onOpenRanking: () => const ProfileRoute().go(context),
+        onOpenUncollected: (Fact fact) => _openSaved(context, ref, fact),
+        todaySlot: DailyTodayRow(
+          onOpen: () => unawaited(const DailyRoute().push<void>(context)),
         ),
+        // P23: die Medaillen gehören `progression` (Regel 8).
+        medalsEarned: ref.watch(earnedMedalCountProvider),
+        medalSlot: const MedalSection(),
+        // P62: der Stempel am Buchdeckel, Kennungen wie die Bände.
+        sealedCities: <String>{
+          for (final String slug
+              in ref.watch(ownMedalFlairProvider).sealedCitySlugs)
+            libraryCityKeyOfName(slug),
+        },
+        onFindOnMap: (String key) =>
+            findVolumeOnMap(ref, cities, key, showMap: showMap),
+        introCities: libraryIntroKeys(cities),
+        onReplayIntro: (String key) =>
+            replayVolumeIntro(context, ref, cities, key, showMap: showMap),
+        readSlotFor: (String key) => libraryReadSlot(cities, key),
+      );
+    },
   );
 
   /// Öffnet die Akte und schickt die Karte darunter zum Fakt (J40).

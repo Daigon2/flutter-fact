@@ -145,6 +145,49 @@ void main() {
     expect(feed.answered, isNull);
   });
 
+  test(
+    'der Leseverlauf eines Kontos kommt aus get_daily_history (P63)',
+    () async {
+      final List<DailyEntry> read = await repository(
+        () => (
+          200,
+          <Object?>[
+            <String, Object?>{
+              'history': history,
+              'question': question,
+              'reveal': reveal,
+            },
+            // Eine unbekannte Art fällt weg, statt den Verlauf zu sperren.
+            <String, Object?>{
+              'history': history,
+              'question': <String, Object?>{...question, 'format': 'neu'},
+              'reveal': reveal,
+            },
+          ],
+        ),
+      ).history(languageCode: 'en');
+      expect(read, hasLength(1));
+      expect(read.single.reveal!.title, 'Titel');
+      expect(read.single.reveal!.cityId, 'stadt');
+      expect(read.single.record!.cityId, 'stadt');
+      final Map<String, Object?> sent =
+          jsonDecode(requests.single.body) as Map<String, Object?>;
+      expect(sent['p_language'], 'en');
+      // Das Höchste, was die Funktion annimmt (`between 1 and 100`).
+      expect(sent['p_limit'], 100);
+      expect(requests.single.url.path, endsWith('/rpc/get_daily_history'));
+    },
+  );
+
+  test('ein Gast bekommt vom Leseverlauf den falschen Weg zu hören', () async {
+    await expectLater(
+      repository(
+        () => (401, error('42501', 'registered account required')),
+      ).history(languageCode: 'de'),
+      throwsA(isA<DailyWrongIdentity>()),
+    );
+  });
+
   test('Abgabe eines Kontos schickt Kennung und Zeitpunkt', () async {
     final DailyOutcome outcome =
         await repository(

@@ -19,14 +19,13 @@
 /// weil er dasselbe tut wie der Deckel; hier hat er trotzdem seinen eigenen
 /// Erkenner, damit die Vorlesehilfe ihn benennen kann.
 ///
-/// ## Drei Teile fehlen, alle drei aus dem Grund der Quelle selbst
+/// ## Zwei Teile fehlen, beide aus dem Grund der Quelle selbst
 ///
 /// * Die **Weiterlesen-Pille** (`:561-573`) hängt an `Storage.getLastRead()`.
 ///   Einen Leseverlauf gibt es nicht, und die Quelle zeigt die Pille nur bei
 ///   `{lastFact && …}`. Siehe `collection_page.dart`.
-/// * Der **Intro-Knopf** (`:582-601`) hängt an `CITY_INTROS`, einem eigenen
-///   Datensatz mit Willkommenstexten je Stadt. Auch er steht nur bei
-///   `{introKey && …}`, und ohne die Daten gibt es keinen Schlüssel.
+/// * Der **Intro-Knopf** ist seit P63 da ([onReplayIntro]), zusammen mit der
+///   Lücken-Zeile eines leeren Bands und „Schon gelesen“ ([readSlot]).
 /// * Die Kachel **„seit"** zeigt ein Datum aus dem Leseverlauf. Ohne
 ///   Zeitstempel steht dort `—`, und zwar genau das Zeichen, das die Quelle
 ///   bei leerem Verlauf zeigt. Siehe `wallet.statSincePlaceholder`.
@@ -46,6 +45,7 @@ import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/features/collection/application/library_shelf.dart';
 import 'package:fact_app/features/collection/presentation/library_illustrations.dart';
+import 'package:fact_app/features/collection/presentation/widgets/library_gap_row.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -59,8 +59,26 @@ class LibraryCoverView extends ConsumerWidget {
     this.onOpenChapters,
     this.year,
     this.sealed = false,
+    this.onFindOnMap,
+    this.onReplayIntro,
+    this.readSlot,
     super.key,
   });
+
+  /// Der Weg zur Karte aus der Lücken-Zeile eines leeren Bands (P63,
+  /// `screen-wallet.jsx:543-545`). Ohne ihn steht die Zeile nicht da.
+  final VoidCallback? onFindOnMap;
+
+  /// Das Willkommens-Intro der Stadt noch einmal (P63, `:566-582`). `null`
+  /// heißt: die Stadt hat keines, der Knopf fehlt.
+  final VoidCallback? onReplayIntro;
+
+  /// „Schon gelesen“ (P63, `:583-590`). Gehört `daily`; die App-Komposition
+  /// reicht es hinein (Regel 8).
+  final Widget? readSlot;
+
+  /// Die Kennung des Intro-Knopfes, für Tests.
+  static const Key introKey = Key('library-cover-intro');
 
   /// Die Kennung des Deckels, für Tests.
   static const Key coverKey = Key('library-cover');
@@ -435,10 +453,63 @@ class LibraryCoverView extends ConsumerWidget {
         ),
         _stats(strings),
         const SizedBox(height: 14),
-        _chaptersButton(strings),
+        // Ein noch leerer Band zeigt den Weg zur Karte statt der Kapitel,
+        // damit er keine Sackgasse ist (`:543-545`). Mit Gesammeltem gehört
+        // die Lücke ins Inhaltsverzeichnis.
+        if (_gapRow(strings) case final Widget gap)
+          gap
+        else
+          _chaptersButton(strings),
+        if (onReplayIntro case final VoidCallback replay) ...<Widget>[
+          const SizedBox(height: 8),
+          _introButton(strings, replay),
+        ],
+        ?readSlot,
       ],
     ),
   );
+
+  Widget? _gapRow(AppStrings strings) {
+    final VoidCallback? find = onFindOnMap;
+    final int missing = volume.total - volume.collected;
+    if (find == null || volume.collected > 0 || missing <= 0) {
+      return null;
+    }
+    return LibraryGapRow(
+      missing: missing,
+      cityName: volume.nameIn(strings.language.code),
+      onFindOnMap: find,
+      onDark: true,
+    );
+  }
+
+  /// „Willkommens-Intro ansehen“ (`:566-582`).
+  ///
+  /// Rand durchgezogen statt gestrichelt (Flutter kennt keinen gestrichelten
+  /// Rand). Schrift in [smallTextColor] statt Weiß mit 85 Prozent: dieselbe
+  /// Farbe wie die kleinen Zeilen, über alle Städte gemessen (J36).
+  Widget _introButton(AppStrings strings, VoidCallback replay) =>
+      OutlinedButton(
+        key: introKey,
+        onPressed: replay,
+        style: OutlinedButton.styleFrom(
+          foregroundColor: smallTextColor,
+          minimumSize: const Size.fromHeight(48),
+          side: const BorderSide(color: Color(0x66FFFFFF)),
+          shape: const RoundedRectangleBorder(
+            borderRadius: BorderRadius.all(Radius.circular(12)),
+          ),
+        ),
+        child: Text(
+          '✨ ${strings.text('wallet.replayIntro')}',
+          style: FactTypography.heading.copyWith(
+            fontWeight: FontWeight.w800,
+            fontSize: 14,
+            letterSpacing: 0.2,
+            color: smallTextColor,
+          ),
+        ),
+      );
 
   /// Das rote Abzeichen (`:521-531`).
   ///
@@ -560,6 +631,9 @@ class LibraryCoverView extends ConsumerWidget {
     key: chaptersKey,
     onTap: onOpenChapters,
     child: Container(
+      // Mindestens 48 hoch (P63, E-166): mit 11er Schrift und 10 Pixeln Rand
+      // maß der Knopf 47, unter der Tippfläche aus J46.
+      constraints: const BoxConstraints(minHeight: 48),
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       decoration: BoxDecoration(
         color: const Color(0x0FFFFFFF),

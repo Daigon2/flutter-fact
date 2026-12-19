@@ -32,6 +32,11 @@ abstract interface class DailyRepository {
     String? choiceId,
     num? number,
   });
+
+  /// Was ein Konto schon gelesen hat, das Neueste zuerst, mit Auflösung in
+  /// [languageCode] (P63). Nur für ein Konto; ein Gast bekommt
+  /// [DailyWrongIdentity].
+  Future<List<DailyEntry>> history({required String languageCode});
 }
 
 /// Der Standard, bis `bootstrap.dart` die Supabase-Umsetzung einsetzt.
@@ -68,6 +73,10 @@ class _UnavailableDailyRepository implements DailyRepository {
     String? choiceId,
     num? number,
   }) async => throw _failure;
+
+  @override
+  Future<List<DailyEntry>> history({required String languageCode}) async =>
+      throw _failure;
 }
 
 /// Was ein Gast am Gerät beantwortet hat, bis es beim Anmelden ins Konto geht.

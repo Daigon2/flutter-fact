@@ -43,7 +43,10 @@ Future<void> openCityOverview(BuildContext context, WidgetRef ref) async {
 ///
 /// Auch ein Intro aus dem Städte-Blatt zählt als gesehen (`app.jsx:836-847`):
 /// wer es kennt, braucht keine Einladung mehr.
-Future<void> openCityIntro(
+///
+/// Gibt zurück, ob ein Flug zur Karte bestellt ist. Wer das Intro aus dem
+/// Reisebuch öffnet (P63), muss dann noch auf die Karte wechseln.
+Future<bool> openCityIntro(
   BuildContext context,
   WidgetRef ref,
   City city,
@@ -54,13 +57,15 @@ Future<void> openCityIntro(
   final CityIntroSeenNotifier seen = ref.read(cityIntroSeenProvider.notifier);
   final CityIntroTarget? target = await showCityIntro(context, city);
   reportDetached(seen.markSeen(city.slug), origin: 'app.city.intro_seen');
-  if (target != null) {
-    flights.toFact(
-      factId: '${target.factId.value}',
-      position: MapPosition(
-        latitude: target.latitude,
-        longitude: target.longitude,
-      ),
-    );
+  if (target == null) {
+    return false;
   }
+  flights.toFact(
+    factId: '${target.factId.value}',
+    position: MapPosition(
+      latitude: target.latitude,
+      longitude: target.longitude,
+    ),
+  );
+  return true;
 }

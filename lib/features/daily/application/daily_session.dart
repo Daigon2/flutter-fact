@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:fact_app/features/daily/application/daily_providers.dart';
+import 'package:fact_app/features/daily/application/daily_read_providers.dart';
 import 'package:fact_app/features/daily/domain/daily_stats.dart';
 import 'package:fact_app/features/daily/domain/daily_walk.dart';
 import 'package:fact_app/features/daily/domain/entities/daily_story.dart';
@@ -354,5 +355,8 @@ class DailySession extends Notifier<DailySessionState> {
     );
     // Die Zeile im Reisebuch soll den neuen Stand zeigen.
     ref.invalidate(dailyFeedProvider(key));
+    // Und „Schon gelesen“ am Buchdeckel darunter (P63). Für einen Gast reicht
+    // der neue Eintrag am Gerät, die Liste beobachtet ihn.
+    ref.invalidate(dailyReadHistoryProvider(key));
   }
 }

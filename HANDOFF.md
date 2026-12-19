@@ -16,7 +16,7 @@ steht in den Dokumenten der Tabelle.
 
 ## Stand
 
-**Zuletzt aktualisiert:** 18.12.2026, nach P22 bis P24, P54, P56 bis P58, P17 bis P21b, P25, P59, dem Abgleich P55, P60 bis P62.
+**Zuletzt aktualisiert:** 18.12.2026, nach P22 bis P24, P54, P56 bis P58, P17 bis P21b, P25, P59, dem Abgleich P55, P60 bis P63.
 
 - **35 von 50 Schritten** stehen auf `[x]`: 1 bis 22, 25 bis 27, 31, 33 bis 37,
   39 und 45 bis 47. Davon sind **20, 22 und 31 nur lokal fertig.**
@@ -38,7 +38,7 @@ steht in den Dokumenten der Tabelle.
 ## Als Nächstes
 
 Die Reihenfolge steht in `docs/rebuild/queue.md` und wird nur dort gepflegt.
-Das oberste offene Paket ist dran. Stand 18.12.2026 nach P54: als Nächstes P63
+Das oberste offene Paket ist dran. Stand 18.12.2026 nach P54: als Nächstes P64
 bis P66 aus dem Abgleich (`p55-abgleich.md`); P55 (Abgleich mit der Web-App) ganz zum Schluss. Die Teststadt ist gebaut und
 wartet auf D2, D12 und Janeks Ja. P14b (Webseite zum Löschen) gehört nicht in
 dieses Repo. Janek hat J1 bis J29 nach Empfehlung entschieden, offen sind J20
@@ -98,6 +98,15 @@ Die letzten fünf Einträge, neueste zuerst. Wer einen neuen einträgt, streicht
 den ältesten; die vollständigen Einträge bis zum 04.09.2026 stehen im Archiv
 `docs/protocol/2026-08-bis-12.md`, neuere werden dort angehängt.
 
+### 19.12.2026, Reisebuch-Reste (P63)
+
+Lücken-Zeile mit „Auf der Karte suchen“ (die Karte fliegt zur Stadt, J55),
+„N in der Stadt“, „Willkommens-Intro ansehen“ und „Schon gelesen“ (mit Konto
+über `get_daily_history`, für Gäste über `reveal_daily_guess`, das nichts
+schreibt; D25). **Überraschend:** die ganzseitigen Kontrastprüfungen fanden zwei
+ältere Fehler im Reisebuch (E-166); der Kartenknopf der PWA fliegt nirgendwohin
+(E-165).
+
 ### 19.12.2026, Medaillen-Reste (P62)
 
 Vitrine mit drei Plätzen auf dem Server (`set_showcase_medal`, vorhandenes RPC),
@@ -128,11 +137,3 @@ Figurwechsel in der WebView ist am Gerät noch nicht gesehen.
 J49 bis J51 und D23. **Überraschend:** viele Punkte der Spec vom 23.07. gibt es in
 der PWA vom 25.10. gar nicht mehr (Chat-Lösen der Jagd, Entdecken-Bildschirm);
 nach E9 zählen sie als weggelassen.
-
-### 18.12.2026, Kontowechsel ohne Datenreste (P59)
-
-22 kontobezogene Zustände mit „A, Abmelden, Gast“ und „A direkt auf B“ geprüft
-(`test/app/account/account_switch_test.dart`), drei Lecks behoben (E-159).
-**Überraschend:** offline Gesammeltes von A wäre nach einem Wechsel B
-gutgeschrieben worden, weil `record_offline_collection` keine Kennung trägt und
-die Schleife die Sitzung nicht neu prüfte; `ref.mounted` reicht dort nicht.

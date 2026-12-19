@@ -107,6 +107,19 @@ final class FakeDailyRepository implements DailyRepository {
     return _outcome(versionId, action, choiceId);
   }
 
+  /// Was `history` liefert, je Sprache (P63).
+  final Map<String, List<DailyEntry>> historyResult =
+      <String, List<DailyEntry>>{};
+
+  /// Wie oft `history` gefragt wurde.
+  int historyCalls = 0;
+
+  @override
+  Future<List<DailyEntry>> history({required String languageCode}) async {
+    historyCalls++;
+    return historyResult[languageCode] ?? const <DailyEntry>[];
+  }
+
   void _check(String versionId) {
     final DailyFailure? failure = actionFailure;
     if (failure != null) {

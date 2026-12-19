@@ -56,8 +56,8 @@ void main() {
       // `wallet.`-Schlüssel des Reisebuchs: `shelfVolumeLabel`
       // (`screen-wallet.jsx:968`, ein hartcodiertes deutsches `aria-label`,
       // das genau die Nutzer trifft, die es am wenigsten umgehen können),
-      // `coverBrand` (`:531`), `statSincePlaceholder` (`:551`) und
-      // `chaptersTotal` (`:780`, beide Sprachen stehen wörtlich in der Quelle).
+      // `coverBrand` (`:531`) und `statSincePlaceholder` (`:551`).
+      // `chaptersTotal` ist seit P63 durch `wallet.totalInCity` ersetzt.
       //
       // Hartcodiertes Deutsch der Quelle ist ein Defekt und keine Parität
       // (E-61): die englische Karte trägt einen eigenen Wortlaut. Welche
@@ -173,7 +173,6 @@ void main() {
         'wallet.shelfVolumeLabel',
         'wallet.coverBrand',
         'wallet.statSincePlaceholder',
-        'wallet.chaptersTotal',
         // Rätsel und Jagd gegen den Server (P21). Eigener Wortlaut.
         'puzzle.section.title',
         'puzzle.signInHint',
