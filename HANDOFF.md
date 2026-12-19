@@ -16,7 +16,7 @@ steht in den Dokumenten der Tabelle.
 
 ## Stand
 
-**Zuletzt aktualisiert:** 18.12.2026, nach P22 bis P24, P54, P56 bis P58, P17 bis P21b, P25, P59, dem Abgleich P55, P60 bis P66, P44a und P44b.
+**Zuletzt aktualisiert:** 18.12.2026, nach P22 bis P24, P54, P56 bis P58, P17 bis P21b, P25, P59, dem Abgleich P55, P60 bis P66, P44a bis P44c.
 
 - **35 von 50 Schritten** stehen auf `[x]`: 1 bis 22, 25 bis 27, 31, 33 bis 37,
   39 und 45 bis 47. Davon sind **20, 22 und 31 nur lokal fertig.**
@@ -39,8 +39,8 @@ steht in den Dokumenten der Tabelle.
 
 Die Reihenfolge steht in `docs/rebuild/queue.md` und wird nur dort gepflegt.
 Das oberste offene Paket ist dran. Stand 19.12.2026 nach P66: der Abgleich mit der
-Web-App (P55, `p55-abgleich.md`) und alle Pakete daraus sind erledigt. Als Nächstes P44c
-(Gekauftes sichtbar machen); P41, P14b und P49 hängen an Fragen. Die Teststadt ist gebaut und
+Web-App (P55, `p55-abgleich.md`) und alle Pakete daraus sind erledigt. Als Nächstes P44d
+(Spur, Funkeln, Einband, Sticker); P41, P14b und P49 hängen an Fragen. Die Teststadt ist gebaut und
 wartet auf D2, D12 und Janeks Ja. P14b (Webseite zum Löschen) gehört nicht in
 dieses Repo. Janek hat J1 bis J29 nach Empfehlung entschieden, offen sind J20
 (Bilder der Stadt-Intros), J30, J31, J33, J37 bis J39, Texte zu J41 und J42, dazu J49 (Teilen, braucht ein neues Paket) und die Texte zu J60; was noch zu bauen ist, steht in P41 und P44.
@@ -99,6 +99,15 @@ Die letzten fünf Einträge, neueste zuerst. Wer einen neuen einträgt, streicht
 den ältesten; die vollständigen Einträge bis zum 04.09.2026 stehen im Archiv
 `docs/protocol/2026-08-bis-12.md`, neuere werden dort angehängt.
 
+### 19.12.2026, Gekauftes an Figur und Profil (P44c)
+
+`setOutfit` in `assets/avatar/tourist-character.js` nachgebaut: die Figur trägt das
+Angezogene auf der Karte und in der 3D-Anprobe; Rahmen und Titel im Profil, Titel
+in der eigenen Ranglistenzeile. Spur, Funkeln, Einband und Sticker in P44d.
+**Überraschend (E-187):** die PWA zieht dem Großkopf-Entdecker gar nichts an, sie
+färbt nur seine eigenen Teile um. Das JS prüft nur ein Node-Rauchtest, am Gerät
+ist der Sitz der Teile nicht gesehen.
+
 ### 19.12.2026, Kiosk in der App (P44b)
 
 Route `/kiosk`: Kauf mit Serverpreis und wiederholbarer Operation, Anziehen,
@@ -131,12 +140,3 @@ Himmel und Vignette hell und dunkel, Stadtkugeln unter Zoom 11 (still bei
 den nahen Ballons (J57). **Überraschend (E-170):** den Rückfall bei
 Kachelfehlern kann man nicht bauen, `maplibre_gl` meldet in 0.26.2 und 0.27.0 kein
 Fehlerereignis. Das echte MapLibre-Bild ist am Gerät noch nicht gesehen.
-
-### 19.12.2026, Daily-Reste (P64)
-
-Reiseliste je Gast oder Konto (J56), „Mehr aus …“, „Hast du schon vor Ort
-gesammelt“, Fortsetzen binnen zehn Minuten, Zeitzone des Geräts über
-`set_daily_timezone`. **Überraschend:** Dart kennt keinen IANA-Zonennamen, dafür
-gibt es jetzt einen kleinen Plattformkanal `fact/time_zone` in `MainActivity.kt`
-und `AppDelegate.swift` (iOS nicht kompiliert). `set_daily_timezone` verlangt eine
-Fassung, die keine Funktion liefert (D26).

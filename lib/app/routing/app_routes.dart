@@ -49,6 +49,7 @@ import 'package:fact_app/app/city/city_intro_host.dart';
 import 'package:fact_app/app/collection/library_links.dart';
 import 'package:fact_app/app/daily/daily_city_links.dart';
 import 'package:fact_app/app/daily/map_daily_composition.dart';
+import 'package:fact_app/app/kiosk/avatar_outfit_composition.dart';
 import 'package:fact_app/app/onboarding/onboarding_host.dart';
 import 'package:fact_app/app/onboarding/onboarding_providers.dart';
 import 'package:fact_app/app/puzzles/fact_puzzle_page.dart';
@@ -96,12 +97,14 @@ import 'package:fact_app/features/identity/presentation/pages/signup_page.dart';
 import 'package:fact_app/features/identity/presentation/pages/splash_page.dart';
 import 'package:fact_app/features/profile/presentation/pages/profile_page.dart';
 import 'package:fact_app/features/profile/presentation/widgets/profile_passport.dart';
+import 'package:fact_app/features/progression/application/kiosk_providers.dart';
 import 'package:fact_app/features/progression/application/leaderboard_providers.dart';
 import 'package:fact_app/features/progression/application/medal_flair_providers.dart';
 import 'package:fact_app/features/progression/application/medal_providers.dart';
 import 'package:fact_app/features/progression/application/progress_providers.dart';
 import 'package:fact_app/features/progression/domain/entities/leaderboard_filter.dart';
 import 'package:fact_app/features/progression/domain/entities/medal_board.dart';
+import 'package:fact_app/features/progression/presentation/kiosk_look.dart';
 import 'package:fact_app/features/progression/presentation/medal_look.dart';
 import 'package:fact_app/features/progression/presentation/pages/kiosk_page.dart';
 import 'package:fact_app/features/progression/presentation/widgets/leaderboard_section.dart';
@@ -115,6 +118,8 @@ import 'package:fact_app/features/settings/application/appearance_providers.dart
 import 'package:fact_app/features/settings/domain/appearance.dart';
 import 'package:fact_app/features/settings/presentation/widgets/audio_activation_dialog.dart';
 import 'package:fact_app/map/domain/map_position.dart';
+import 'package:fact_app/map/presentation/avatar/avatar_motion.dart';
+import 'package:fact_app/map/presentation/avatar/avatar_providers.dart';
 import 'package:fact_app/map/presentation/avatar/user_marker_overlay.dart';
 import 'package:fact_app/map/presentation/map_surface.dart';
 import 'package:fact_app/services/location/device_position.dart';
@@ -625,6 +630,7 @@ ProfilePassportFacts _passportFacts(WidgetRef ref) {
       ? null
       : ref.watch(ownUsernameProvider(account));
   final MedalFlair flair = ref.watch(ownMedalFlairProvider);
+  final Map<String, String> worn = ref.watch(equippedItemKeysProvider);
   return ProfilePassportFacts(
     username: username?.value,
     usernameKnown:
@@ -645,6 +651,9 @@ ProfilePassportFacts _passportFacts(WidgetRef ref) {
     showcase: flair.showcase.isEmpty
         ? null
         : ShowcaseStrip(medals: flair.showcase),
+    // P44c: gekaufter Rahmen und Titel, aus `progression` wie die Medaillen.
+    kioskFrame: kioskFrameOf(worn['frame']),
+    title: kioskTitleOf(ref.watch(appStringsProvider), worn['title']),
   );
 }
 
@@ -817,6 +826,10 @@ class KioskRoute extends GoRouteData with $KioskRoute {
   Widget build(BuildContext context, GoRouterState state) => Consumer(
     builder: (BuildContext context, WidgetRef ref, Widget? child) {
       final String language = ref.watch(appLanguageProvider).code;
+      final AvatarFigureBuilder buildFigure = ref.watch(
+        avatarFigureBuilderProvider,
+      );
+      final AvatarGender gender = ref.watch(avatarGenderProvider);
       return KioskPage(
         onClose: () =>
             context.canPop() ? context.pop() : const ProfileRoute().go(context),
@@ -827,6 +840,18 @@ class KioskRoute extends GoRouteData with $KioskRoute {
           FigureChoice.male => '👦',
           FigureChoice.female => '👧',
         },
+        // P44c: die 3D-Figur der Karte, angezogen mit dem, was der Kiosk
+        // zeigt oder anprobiert. Über `avatarFigureBuilderProvider`, damit ein
+        // Test keinen WebView braucht. Frontal (180 Grad) wie die Anprobe der
+        // PWA (`screen-profil.jsx:318-320`).
+        figureBuilder: (Map<String, String> itemsBySlot) => buildFigure(
+          AvatarFigure(
+            animation: AvatarAnimation.idle,
+            yawDegrees: 180,
+            gender: gender,
+            outfit: avatarOutfitOfItems(itemsBySlot),
+          ),
+        ),
         coinsPerStory: MapPage.collectCoinAmount,
         cityNames: <String, String>{
           for (final City city

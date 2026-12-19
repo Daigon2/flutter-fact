@@ -134,7 +134,11 @@ Pakete P06 bis P11.
   Kiosk in der App (P44b, fertig: Kauf mit Serverpreis und wiederholbarer
   Operation, Anziehen, Anprobe in 2D, Gäste sehen den Katalog aus dem Bundle,
   Level-Hinweis je Level; E-181 bis E-185, J60, D30; sichtbare Wirkung der
-  Teile folgt mit P44c).
+  Teile folgt mit P44c),
+  Gekauftes sichtbar (P44c, fertig: 3D-Figur trägt Hemd, Kopf, Brille,
+  Rucksack, Schal und Mantel auf der Karte und in der Anprobe, Rahmen und
+  Titel im Profil, Titel in der eigenen Ranglistenzeile; E-183 behoben,
+  E-186, E-187, J61, D31; Spur, Funkeln, Einband und Sticker in P44d).
   Sie stehen nur in
   `docs/rebuild/queue.md`.
 - **Die Titel** sind die aus `REBUILD_STATUS.md`, wo nötig ins Deutsche

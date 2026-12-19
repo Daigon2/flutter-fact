@@ -168,7 +168,7 @@ void main() {
         // Hinweis auf noch fehlende Wirkung (J60) und die Namen der Teile,
         // die die PWA nur im Code führt (`kiosk.jsx:30-82`).
         'kiosk.guestHint',
-        'kiosk.effectsLater',
+        'kiosk.notVisibleYet',
         'kiosk.priceChanged',
         'kiosk.buyUnreachable',
         'kiosk.buyRejected',

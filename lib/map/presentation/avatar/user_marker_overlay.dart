@@ -100,6 +100,7 @@ import 'package:fact_app/map/domain/map_screen_point.dart';
 import 'package:fact_app/map/presentation/avatar/avatar_beam.dart';
 import 'package:fact_app/map/presentation/avatar/avatar_look.dart';
 import 'package:fact_app/map/presentation/avatar/avatar_motion.dart';
+import 'package:fact_app/map/presentation/avatar/avatar_outfit.dart';
 import 'package:fact_app/map/presentation/avatar/avatar_providers.dart';
 import 'package:fact_app/map/presentation/avatar/avatar_scale.dart';
 import 'package:fact_app/map/presentation/avatar/avatar_yaw.dart';
@@ -431,6 +432,7 @@ class _UserMarkerOverlayState extends ConsumerState<UserMarkerOverlay>
       avatarFigureBuilderProvider,
     );
     final AvatarGender gender = ref.watch(avatarGenderProvider);
+    final AvatarOutfit outfit = ref.watch(avatarOutfitProvider);
     final ValueListenable<int>? cheers = widget.cheers;
     final ValueListenable<double?>? heading = widget.headingDegrees;
     final double mapBearing = view?.bearing ?? 0;
@@ -447,6 +449,7 @@ class _UserMarkerOverlayState extends ConsumerState<UserMarkerOverlay>
       ),
       patchColors: widget.patchColors,
       gender: gender,
+      outfit: outfit,
     );
     final List<Listenable> listenables = <Listenable>[?cheers, ?heading];
     Widget figure = SizedBox(

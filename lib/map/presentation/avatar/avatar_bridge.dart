@@ -27,7 +27,8 @@
 /// ## Kein Wert kommt von außen
 ///
 /// Die Funktionen nehmen einen `enum`, ganze Zahlen (Drehung und
-/// Aufnäher-Farben, P31) oder gar nichts, keine Zeichenkette.
+/// Aufnäher-Farben, P31), Kleidung aus Modell-`enum` und Farben (P44c) oder
+/// gar nichts, keine Zeichenkette.
 /// Damit kann nichts eingeschleust werden, und die Frage nach dem Maskieren
 /// stellt sich nicht: es gibt keinen Aufrufer, der einen freien Text übergeben
 /// könnte. Wer das ändert, muss hier maskieren, und dieser Satz ist der Grund,
@@ -37,6 +38,7 @@ library;
 import 'dart:math' as math;
 
 import 'package:fact_app/map/presentation/avatar/avatar_motion.dart';
+import 'package:fact_app/map/presentation/avatar/avatar_outfit.dart';
 import 'package:flutter/foundation.dart';
 
 /// Der Name der Schnittstelle, die `assets/avatar/index.html` anlegt.
@@ -95,6 +97,11 @@ String avatarSetPatchesScript(List<int> colors) {
       .join(', ');
   return 'window.$avatarBridgeName && $avatarBridgeName.setPatches([$list]);';
 }
+
+/// Zieht der Figur [outfit] an (P44c), siehe `avatar_outfit.dart`.
+String avatarSetOutfitScript(AvatarOutfit outfit) =>
+    'window.$avatarBridgeName && '
+    '$avatarBridgeName.setOutfit(${avatarOutfitLiteral(outfit)});';
 
 /// Wie viele Aufnäher-Plätze die Figur hat (`patchSlots`).
 const int avatarPatchSlots = 4;
@@ -186,6 +193,13 @@ const String avatarIsReadyScript =
 /// Beim ersten Abgleich gehen beide hinaus, auch leere Aufnäher und die
 /// Drehung 0: `index.html` merkt sich die Werte, und ein ausdrückliches
 /// „keine“ ist billiger als eine Annahme über den Anfangszustand der Seite.
+///
+/// ## Kleidung (P44c)
+///
+/// [outfit] gegen [sentOutfit] nach Wert. Beim ersten Abgleich geht sie
+/// hinaus, auch leer, aus demselben Grund wie die Aufnäher. Sie steht nach
+/// der Fassung: `setGender` baut die Figur neu, und `index.html` zieht die
+/// gemerkte Kleidung beim Neuaufbau selbst wieder an.
 List<String> avatarScriptsToSend({
   required bool isReady,
   required AvatarAnimation animation,
@@ -198,6 +212,8 @@ List<String> avatarScriptsToSend({
   int? sentCheers,
   int? sentYawDegrees,
   List<int>? sentPatchColors,
+  AvatarOutfit outfit = AvatarOutfit.none,
+  AvatarOutfit? sentOutfit,
   bool paused = false,
   bool? sentPaused,
 }) {
@@ -215,6 +231,8 @@ List<String> avatarScriptsToSend({
     if (yawDegrees != sentYawDegrees) avatarSetYawScript(yawDegrees),
     if (sentPatchColors == null || !listEquals(patchColors, sentPatchColors))
       avatarSetPatchesScript(patchColors),
+    if (outfit != (sentOutfit ?? AvatarOutfit.none))
+      avatarSetOutfitScript(outfit),
     if (sentCheers != null && cheers > sentCheers) avatarCheerScript,
   ];
 }

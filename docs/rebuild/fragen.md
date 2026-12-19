@@ -565,6 +565,23 @@ kann er ohnehin nicht, und nach der Anmeldung gilt der Serverpreis.
 ist 1 richtig. Der Katalog enthält nichts Persönliches. Einzelheiten in
 `docs/rebuild/p44-kiosk.md`.
 
+### D31 Sollen andere sehen, was jemand im Kiosk gekauft hat?
+**Lage, gefunden mit P44c:** Die App zeigt den gekauften Titel jetzt in der
+eigenen Zeile der Rangliste und Rahmen und Titel im eigenen Profil. Was andere
+Spieler tragen, liefert keine Funktion: `get_leaderboard` und
+`get_player_card` nennen Name, Punkte, Platz und Vitrine, aber weder Titel noch
+Rahmen noch Figur. Die PWA zeigt aus demselben Grund nur den eigenen Titel
+(`screen-profil.jsx:21`, `row.title` gibt es dort nicht). Damit sieht jeder in
+der Rangliste bei sich etwas, das die anderen bei ihm nicht sehen; die
+Spielerkarte zeigt deshalb bewusst keinen Titel (P10).
+**Möglichkeiten:**
+1. So lassen: Gekauftes ist nur für einen selbst sichtbar.
+2. `get_leaderboard` und `get_player_card` liefern je Eintrag `title_key` und
+   `frame_key` aus `user_equipment` (öffentliche Kiosk-Teile, nichts
+   Persönliches), die App zeigt sie bei allen.
+**Empfehlung:** 2. Ein Titel ist zum Zeigen gekauft, und erst dann ist die
+Rangliste für alle gleich. Bis dahin 1, so gebaut.
+
 ## An Janek
 
 ### J49 Teilen von Akte und Tagesgeschichte
@@ -791,6 +808,34 @@ nichts.“, „Der Kauf kam nicht durch. Versuch es noch einmal, doppelt bezahls
 du nicht.“ Alle stehen in `app_strings_supplement.dart`.
 
 **Entschieden (19.12.2026, nach Janeks Regel wie empfohlen):** Möglichkeit 1, P44c vor der Veröffentlichung. Die neuen Texte sind vorläufig und liegen Janek noch zum Lesen vor, wie J41 und J42.
+
+**Nachtrag P44c (19.12.2026):** Der Satz über der Liste ist weg. Unter
+„Avatar“ und „Profil“ steht wieder die Unterzeile der PWA, weil Figur,
+Rahmen und Titel jetzt zu sehen sind. Unter „Karte“ und „Reisebuch“ steht,
+bis P44d fertig ist: „Was du hier kaufst, gehört dir und bleibt ausgewählt.
+Zu sehen ist es mit einem der nächsten Updates.“ (`kiosk.notVisibleYet`).
+
+### J61 Gekauftes zeigen: Farbe des Titels, Anprobe ohne Drehen
+**Lage, gebaut mit P44c:** Die PWA setzt den gekauften Titel in Gold,
+`#F5C518` im Pass, `#C99A00` auf der Spielerkarte. Auf dem roten Pass (J47)
+erreicht dieses Gold nur etwa 3,9 : 1, `#C99A00` auf Creme etwa 2,3 : 1; beides
+unter der Grenze aus P57. Gebaut: Titel im Pass in Weiß wie der Name, in der
+eigenen Ranglistenzeile in `ink2` unter dem Namen. Die PWA zeigt den eigenen
+Titel nicht in der Zeile, sondern auf der Spielerkarte; die zeigt hier aber,
+was andere sehen (P10, D31). Dazu die 3D-Anprobe im Kiosk: sie schaut nach
+vorn und lässt sich nicht drehen; die PWA dreht sie per Wischen und lässt sie
+einmal winken.
+**Möglichkeiten:**
+1. So lassen (Weiß, `ink2`, Zeile, feste Vorderansicht).
+2. Gold behalten und den Titel auf einen dunklen Grund setzen, etwa als
+   kleines Schild.
+3. Drehen per Wischen nachbauen (die Figur nimmt heute keine Gesten an, das
+   bräuchte eine eigene Geste über dem WebView).
+**Empfehlung:** 1 jetzt. 2 ist eine Gestaltungsfrage, die sich lohnt, wenn
+Titel für alle sichtbar werden (D31). 3 erst, wenn jemand die Rückseite in der
+Anprobe vermisst: Rucksack und Schal sieht man auch auf der Karte.
+
+**Entschieden (19.12.2026, nach Janeks Regel wie empfohlen):** so gebaut in P44c.
 
 ### J45 Zu blasse Schrift: welche Farben bekommen Texte?
 **Lage, gemessen mit P20:** Flutter prüft in Tests den Kontrast nach WCAG

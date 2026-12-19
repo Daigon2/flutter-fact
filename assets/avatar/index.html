@@ -69,6 +69,39 @@
       var aufnaeher = [];
       // P36: angehalten überlebt ein Neuaufsetzen der Szene.
       var angehalten = false;
+      // P44c: Kiosk-Kleidung, überlebt ein Neuaufsetzen der Szene.
+      var kleidung = null;
+      var MODELLE = {
+        head: ['cap', 'beanie', 'sunhat', 'tracht', 'laurel', 'skipper', 'tricorn'],
+        eyes: ['sunglasses'],
+        back: ['backpack'],
+        neck: ['scarf'],
+        coat: ['coat'],
+      };
+      function farbe(wert) {
+        return (typeof wert === 'number' && wert >= 0 && wert <= 0xffffff) ? wert : null;
+      }
+      // Nur bekannte Plätze, bekannte Modelle und Farben 0xRRGGBB kommen
+      // durch; alles andere trägt die Figur nicht.
+      function pruefeKleidung(wert) {
+        var aus = { shirt: null, head: null, eyes: null, back: null, neck: null, coat: null };
+        if (!wert || typeof wert !== 'object') {
+          return aus;
+        }
+        aus.shirt = farbe(wert.shirt);
+        Object.keys(MODELLE).forEach(function (platz) {
+          var teil = wert[platz];
+          if (!teil || typeof teil !== 'object' || MODELLE[platz].indexOf(teil.model) < 0) {
+            return;
+          }
+          var c = farbe(teil.color);
+          if (c === null) {
+            return;
+          }
+          aus[platz] = { model: teil.model, color: c, color2: farbe(teil.color2) };
+        });
+        return aus;
+      }
 
       function mount() {
         if (!window.FactTourist || !host) {
@@ -93,6 +126,7 @@
           // Grenze, ab der es nicht mehr besser aussieht.
           pixelRatio: Math.min(window.devicePixelRatio || 1, 2),
           patches: aufnaeher,
+          outfit: kleidung,
         });
         if (drehung !== null) {
           instanz.setYaw(drehung);
@@ -103,7 +137,7 @@
         return true;
       }
 
-      // Die Schnittstelle, die Flutter aufruft. Absichtlich klein: fünf
+      // Die Schnittstelle, die Flutter aufruft. Absichtlich klein: sechs
       // Setzer, ein Ereignis und eine Frage. Alles, was mehr wäre, würde Zustand in den
       // WebView legen, und der ist die Seite, die man nicht testen kann.
       window.FactAvatar = {
@@ -158,6 +192,17 @@
             instanz.setPatches(aufnaeher);
           }
           return aufnaeher.length;
+        },
+        // P44c: was das Konto trägt oder gerade anprobiert. Gibt zurück, wie
+        // viele Plätze belegt sind.
+        setOutfit: function (wert) {
+          kleidung = pruefeKleidung(wert);
+          if (instanz) {
+            instanz.setOutfit(kleidung);
+          }
+          return Object.keys(kleidung).filter(function (k) {
+            return kleidung[k] !== null;
+          }).length;
         },
         // P36: Bildschleife anhalten (Karte nicht vorn, App im Hintergrund)
         // und wieder starten. Spart Akku, die Figur steht dann still.

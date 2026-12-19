@@ -17,6 +17,7 @@
 library;
 
 import 'package:fact_app/map/presentation/avatar/avatar_motion.dart';
+import 'package:fact_app/map/presentation/avatar/avatar_outfit.dart';
 import 'package:fact_app/map/presentation/avatar/avatar_view.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
@@ -36,6 +37,7 @@ final class AvatarFigure {
     this.yawDegrees = 0,
     this.patchColors = const <int>[],
     this.gender = AvatarGender.male,
+    this.outfit = AvatarOutfit.none,
   });
 
   /// Was die Figur tut.
@@ -53,6 +55,9 @@ final class AvatarFigure {
   /// Welche Fassung läuft (P60, E-84), aus [avatarGenderProvider].
   final AvatarGender gender;
 
+  /// Was die Figur trägt (P44c), aus [avatarOutfitProvider].
+  final AvatarOutfit outfit;
+
   @override
   bool operator ==(Object other) =>
       other is AvatarFigure &&
@@ -60,6 +65,7 @@ final class AvatarFigure {
       other.cheers == cheers &&
       other.yawDegrees == yawDegrees &&
       other.gender == gender &&
+      other.outfit == outfit &&
       listEquals(other.patchColors, patchColors);
 
   @override
@@ -68,13 +74,14 @@ final class AvatarFigure {
     cheers,
     yawDegrees,
     gender,
+    outfit,
     Object.hashAll(patchColors),
   );
 
   @override
   String toString() =>
       'AvatarFigure(${animation.jsName}, cheers: $cheers, '
-      'yaw: $yawDegrees, patches: $patchColors, ${gender.jsName})';
+      'yaw: $yawDegrees, patches: $patchColors, ${gender.jsName}, $outfit)';
 }
 
 /// Baut die Figur für [figure].
@@ -92,6 +99,7 @@ final Provider<AvatarFigureBuilder> avatarFigureBuilderProvider =
             yawDegrees: figure.yawDegrees,
             patchColors: figure.patchColors,
             gender: figure.gender,
+            outfit: figure.outfit,
           ),
     );
 
@@ -106,4 +114,15 @@ final Provider<AvatarFigureBuilder> avatarFigureBuilderProvider =
 /// `avatarScriptsToSend` setzt die Szene genau einmal neu auf.
 final Provider<AvatarGender> avatarGenderProvider = Provider<AvatarGender>(
   (ref) => AvatarGender.male,
+);
+
+/// Was die Figur trägt, P44c.
+///
+/// Dieselbe Naht wie [avatarGenderProvider]: die angezogenen Teile gehören
+/// `progression`, und der Karten-Host sieht kein Feature (Regel 18). Hier
+/// steht die Vorgabe der Figur, nichts angezogen; `productionOverrides` in
+/// `lib/app/bootstrap.dart` verbindet den Provider mit der Auswahl des
+/// Kontos.
+final Provider<AvatarOutfit> avatarOutfitProvider = Provider<AvatarOutfit>(
+  (ref) => AvatarOutfit.none,
 );

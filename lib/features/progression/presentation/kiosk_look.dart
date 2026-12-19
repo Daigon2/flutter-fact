@@ -27,7 +27,15 @@ enum KioskTier {
 /// Aussehen und Name eines Teils.
 final class KioskLook {
   /// Erzeugt den Eintrag.
-  const KioskLook(this.tier, {this.color, this.from, this.to, this.glyph});
+  const KioskLook(
+    this.tier, {
+    this.color,
+    this.from,
+    this.to,
+    this.glyph,
+    this.model,
+    this.color2,
+  });
 
   /// Preisstufe.
   final KioskTier tier;
@@ -43,6 +51,14 @@ final class KioskLook {
 
   /// Symbol (Spur, Funkeln, Sticker).
   final String? glyph;
+
+  /// Modell der 3D-Figur (`setOutfit` in `tourist-character.js`), P44c.
+  /// `null` beim Hemd, das nur eine Farbe ist, und bei allem, was die Figur
+  /// nicht trägt.
+  final String? model;
+
+  /// Zweite Farbe des Modells (Schal), `kiosk.jsx:56-57`.
+  final Color? color2;
 }
 
 /// Der Name eines Teils, `kiosk.item.<key>` in `AppStrings`. Kennt die App
@@ -78,6 +94,13 @@ final class KioskCategory {
 
   /// Ob die Abteilung die Figur zeigt.
   bool get showsFigure => key == 'avatar';
+
+  /// Ob das Gekaufte dieser Abteilung schon irgendwo zu sehen ist (P44c).
+  /// Nur dann steht die Erklärung der PWA darunter („trägt dein Avatar“,
+  /// „stehen in deinem Profil“); sonst `kiosk.notVisibleYet` (J60). Spur
+  /// und Funkeln auf der Karte, Einband und Sticker im Reisebuch kommen mit
+  /// P44d.
+  bool get effectVisible => key == 'avatar' || key == 'profile';
 }
 
 /// Die Abteilungen in Reiterfolge.
@@ -106,6 +129,30 @@ const List<KioskCategory> kioskCategories = <KioskCategory>[
 
 /// Plätze ohne Zeile „Standard“, `PROF_KIOSK_NO_STD`: Sticker sammelt man,
 /// man zieht keinen an.
+/// Der Verlauf des Profilrahmens [key] (P44c), `null` ohne Rahmen oder für
+/// ein Teil ohne Verlauf im Bundle.
+(Color, Color)? kioskFrameOf(String? key) {
+  final KioskLook? look = key == null ? null : kioskLooks[key];
+  final Color? from = look?.from;
+  final Color? to = look?.to;
+  return from == null || to == null || !key!.startsWith('frame_')
+      ? null
+      : (from, to);
+}
+
+/// Der Name des Titels [key] in der App-Sprache (P44c), `null` ohne Titel
+/// oder für einen Schlüssel, der kein Titel ist.
+String? kioskTitleOf(AppStrings strings, String? key) =>
+    key == null || !key.startsWith('title_')
+    ? null
+    : kioskItemName(strings, key);
+
+/// Die Plätze, die die 3D-Figur trägt (P44c), die der Abteilung „Avatar“.
+final Set<String> kioskFigureSlots = kioskCategories
+    .firstWhere((KioskCategory c) => c.showsFigure)
+    .slots
+    .toSet();
+
 const Set<String> kioskSlotsWithoutStandard = <String>{'sticker'};
 
 /// Symbol eines Platzes ohne eigenes Teil-Symbol, `screen-profil.jsx:575`.
@@ -133,20 +180,78 @@ const Map<String, KioskLook> kioskLooks = <String, KioskLook>{
   'shirt_berry': KioskLook(KioskTier.entry, color: Color(0xFF9B2C5A)),
   'shirt_night': KioskLook(KioskTier.mid, color: Color(0xFF1B1B1F)),
   'shirt_gold': KioskLook(KioskTier.goal, color: Color(0xFFC9A227)),
-  'head_cap_blue': KioskLook(KioskTier.entry, color: Color(0xFF2B5FA8)),
-  'head_cap_green': KioskLook(KioskTier.entry, color: Color(0xFF2F8A4C)),
-  'head_beanie': KioskLook(KioskTier.mid, color: Color(0xFF8A3B2E)),
-  'head_sunhat': KioskLook(KioskTier.mid, color: Color(0xFFE8D7A8)),
-  'head_tracht': KioskLook(KioskTier.mid, color: Color(0xFF3D4A2F)),
-  'head_laurel': KioskLook(KioskTier.mid, color: Color(0xFF7A9A3A)),
-  'head_skipper': KioskLook(KioskTier.mid, color: Color(0xFF1F2F4A)),
-  'head_tricorn': KioskLook(KioskTier.mid, color: Color(0xFF2A2320)),
-  'head_straw': KioskLook(KioskTier.mid, color: Color(0xFFD9B45A)),
-  'eyes_sun': KioskLook(KioskTier.mid, color: Color(0xFF111111)),
-  'back_pack': KioskLook(KioskTier.mid, color: Color(0xFF7A5230)),
-  'neck_scarf_muc': KioskLook(KioskTier.mid, color: Color(0xFF2E6FC0)),
-  'neck_scarf_rom': KioskLook(KioskTier.mid, color: Color(0xFF8E1B1B)),
-  'coat_explorer': KioskLook(KioskTier.goal, color: Color(0xFF6B4A2B)),
+  'head_cap_blue': KioskLook(
+    KioskTier.entry,
+    color: Color(0xFF2B5FA8),
+    model: 'cap',
+  ),
+  'head_cap_green': KioskLook(
+    KioskTier.entry,
+    color: Color(0xFF2F8A4C),
+    model: 'cap',
+  ),
+  'head_beanie': KioskLook(
+    KioskTier.mid,
+    color: Color(0xFF8A3B2E),
+    model: 'beanie',
+  ),
+  'head_sunhat': KioskLook(
+    KioskTier.mid,
+    color: Color(0xFFE8D7A8),
+    model: 'sunhat',
+  ),
+  'head_tracht': KioskLook(
+    KioskTier.mid,
+    color: Color(0xFF3D4A2F),
+    model: 'tracht',
+  ),
+  'head_laurel': KioskLook(
+    KioskTier.mid,
+    color: Color(0xFF7A9A3A),
+    model: 'laurel',
+  ),
+  'head_skipper': KioskLook(
+    KioskTier.mid,
+    color: Color(0xFF1F2F4A),
+    model: 'skipper',
+  ),
+  'head_tricorn': KioskLook(
+    KioskTier.mid,
+    color: Color(0xFF2A2320),
+    model: 'tricorn',
+  ),
+  'head_straw': KioskLook(
+    KioskTier.mid,
+    color: Color(0xFFD9B45A),
+    model: 'sunhat',
+  ),
+  'eyes_sun': KioskLook(
+    KioskTier.mid,
+    color: Color(0xFF111111),
+    model: 'sunglasses',
+  ),
+  'back_pack': KioskLook(
+    KioskTier.mid,
+    color: Color(0xFF7A5230),
+    model: 'backpack',
+  ),
+  'neck_scarf_muc': KioskLook(
+    KioskTier.mid,
+    color: Color(0xFF2E6FC0),
+    model: 'scarf',
+    color2: Color(0xFFFFFFFF),
+  ),
+  'neck_scarf_rom': KioskLook(
+    KioskTier.mid,
+    color: Color(0xFF8E1B1B),
+    model: 'scarf',
+    color2: Color(0xFFE0A82E),
+  ),
+  'coat_explorer': KioskLook(
+    KioskTier.goal,
+    color: Color(0xFF6B4A2B),
+    model: 'coat',
+  ),
   'sparkle_collect': KioskLook(KioskTier.mid, glyph: '✨'),
   'trail_dots': KioskLook(KioskTier.mid, glyph: '👣', color: Color(0xFFE8380D)),
   'trail_gold': KioskLook(KioskTier.goal, glyph: '✦', color: Color(0xFFD4A017)),

@@ -56,6 +56,7 @@ import 'package:fact_app/core/async/detached_work.dart';
 import 'package:fact_app/core/lifecycle/app_foreground.dart';
 import 'package:fact_app/map/presentation/avatar/avatar_bridge.dart';
 import 'package:fact_app/map/presentation/avatar/avatar_motion.dart';
+import 'package:fact_app/map/presentation/avatar/avatar_outfit.dart';
 import 'package:flutter/material.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
@@ -71,6 +72,7 @@ class AvatarView extends StatefulWidget {
     this.cheers = 0,
     this.yawDegrees = 0,
     this.patchColors = const <int>[],
+    this.outfit = AvatarOutfit.none,
     super.key,
   });
 
@@ -96,6 +98,9 @@ class AvatarView extends StatefulWidget {
   /// Die Farben der Stadt-Aufnäher, `0xRRGGBB`, höchstens vier (P31).
   final List<int> patchColors;
 
+  /// Was die Figur trägt (P44c).
+  final AvatarOutfit outfit;
+
   @override
   State<AvatarView> createState() => _AvatarViewState();
 }
@@ -118,6 +123,7 @@ class _AvatarViewState extends State<AvatarView> {
   int? _sentCheers;
   int? _sentYawDegrees;
   List<int>? _sentPatchColors;
+  AvatarOutfit? _sentOutfit;
   bool? _sentPaused;
 
   /// Ob der Zweig der Karte vorn liegt, aus [TickerMode] (P36).
@@ -180,6 +186,7 @@ class _AvatarViewState extends State<AvatarView> {
             _sentCheers = null;
             _sentYawDegrees = null;
             _sentPatchColors = null;
+            _sentOutfit = null;
             _sentPaused = null;
             _ready = true;
             _sync();
@@ -239,6 +246,8 @@ class _AvatarViewState extends State<AvatarView> {
       sentCheers: _sentCheers,
       sentYawDegrees: _sentYawDegrees,
       sentPatchColors: _sentPatchColors,
+      outfit: widget.outfit,
+      sentOutfit: _sentOutfit,
       paused: _paused,
       sentPaused: _sentPaused,
     );
@@ -261,6 +270,7 @@ class _AvatarViewState extends State<AvatarView> {
     _sentCheers = widget.cheers;
     _sentYawDegrees = widget.yawDegrees;
     _sentPatchColors = widget.patchColors;
+    _sentOutfit = widget.outfit;
     _sentPaused = _paused;
   }
 

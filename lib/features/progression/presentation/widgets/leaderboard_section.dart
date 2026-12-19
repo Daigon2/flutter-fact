@@ -4,11 +4,13 @@ import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
+import 'package:fact_app/features/progression/application/kiosk_providers.dart';
 import 'package:fact_app/features/progression/application/leaderboard_providers.dart';
 import 'package:fact_app/features/progression/application/progress_providers.dart';
 import 'package:fact_app/features/progression/domain/entities/leaderboard_filter.dart';
 import 'package:fact_app/features/progression/domain/entities/ranked_player.dart';
 import 'package:fact_app/features/progression/domain/leaderboard.dart';
+import 'package:fact_app/features/progression/presentation/kiosk_look.dart';
 import 'package:fact_app/features/progression/presentation/medal_look.dart';
 import 'package:fact_app/features/progression/presentation/widgets/player_card_sheet.dart';
 import 'package:fact_app/features/progression/presentation/widgets/ranked_medal_badge.dart';
@@ -52,6 +54,10 @@ class LeaderboardSection extends ConsumerWidget {
         ? null
         : arrangeLeaderboard(top: players, own: own);
     final RankedPlayer? ownBelow = board?.ownBelow;
+    final String? ownTitle = kioskTitleOf(
+      strings,
+      ref.watch(equippedItemKeysProvider)['title'],
+    );
     final LeaderboardFilterNotifier select = ref.read(
       leaderboardFilterProvider.notifier,
     );
@@ -127,6 +133,7 @@ class LeaderboardSection extends ConsumerWidget {
                   ? '${row.player.username} (${strings.text('ranking.youLabel')})'
                   : row.player.username,
               isOwn: row.isOwn,
+              title: row.isOwn ? ownTitle : null,
               strings: strings,
             ),
         if (ownBelow != null)
@@ -136,6 +143,7 @@ class LeaderboardSection extends ConsumerWidget {
               player: ownBelow,
               name: strings.text('ranking.myRank'),
               isOwn: true,
+              title: ownTitle,
               strings: strings,
             ),
           ),
@@ -217,6 +225,7 @@ class _PlayerRow extends StatelessWidget {
     required this.name,
     required this.isOwn,
     required this.strings,
+    this.title,
     super.key,
   });
 
@@ -227,6 +236,14 @@ class _PlayerRow extends StatelessWidget {
   final bool isOwn;
   final AppStrings strings;
 
+  /// Der gekaufte Titel, nur in der eigenen Zeile (P44c). Die Titel der
+  /// anderen liefert keine Funktion des Servers (D31). Die PWA zeigt den
+  /// eigenen Titel auf der Spielerkarte (`screen-profil.jsx:21-38`); hier in
+  /// der eigenen, als „Du“ markierten Zeile, weil die Karte zeigt, was andere
+  /// sehen (P10). In `ink2` statt des Golds `#C99A00` der PWA, das auf Creme
+  /// nur etwa 2,3 : 1 erreicht (J61).
+  final String? title;
+
   @override
   Widget build(BuildContext context) {
     final FactColors colors = context.factColors;
@@ -234,12 +251,31 @@ class _PlayerRow extends StatelessWidget {
     final bool onPodium = player.rank <= _podium.length;
     void open() => unawaited(showPlayerCardSheet(context, player));
 
-    final Widget nameText = Text(
+    final String? title = this.title;
+    final Widget nameLine = Text(
       name,
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
       style: FactTypography.heading.copyWith(fontSize: 14, color: colors.ink),
     );
+    final Widget nameText = title == null
+        ? nameLine
+        : Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              nameLine,
+              Text(
+                title,
+                key: Key('ranked-title-${player.handle}'),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: FactTypography.emphasis.copyWith(
+                  fontSize: 13,
+                  color: colors.ink2,
+                ),
+              ),
+            ],
+          );
     final Widget pointsText = Text(
       points,
       style: FactTypography.mono.copyWith(fontSize: 12, color: colors.ink2),
@@ -270,6 +306,7 @@ class _PlayerRow extends StatelessWidget {
           params: <String, String>{'n': '${player.rank}'},
         ),
         name,
+        ?title,
         points,
         if (shown.isNotEmpty)
           '${strings.text('showcase.title')}: ${shown.map((RankedMedal m) => MedalLook.nameOf(strings, m.key, m.title)).join(', ')}',

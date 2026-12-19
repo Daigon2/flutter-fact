@@ -47,6 +47,25 @@ final kioskEquipmentProvider = AsyncNotifierProvider.autoDispose
       retry: (int retryCount, Object error) => null,
     );
 
+/// Was das angemeldete Konto gerade trägt, Schlüssel des Teils je Platz
+/// (P44c). Für Figur, Reisebuch und Profil.
+///
+/// Leer für Gäste, solange die Auswahl lädt und wenn sie nicht zu lesen ist:
+/// dann zeigt jede Stelle ihren Standard, und das ist dasselbe, was ein Konto
+/// ohne Kauf sieht. Je Konto über [kioskEquipmentProvider], damit B nie die
+/// Auswahl von A trägt (E-100); ein Anziehen im Kiosk kommt hier ohne Neuladen
+/// an.
+final equippedItemKeysProvider = Provider.autoDispose<Map<String, String>>((
+  ref,
+) {
+  final String? account = ref.watch(progressionAccountProvider);
+  if (account == null) {
+    return const <String, String>{};
+  }
+  return ref.watch(kioskEquipmentProvider(account)).value?.itemsBySlot ??
+      const <String, String>{};
+});
+
 /// Hält die Auswahl eines Kontos.
 class KioskEquipmentNotifier extends AsyncNotifier<KioskEquipment> {
   /// [account] ist das Konto.

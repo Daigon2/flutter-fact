@@ -23,11 +23,11 @@ import 'package:go_router/go_router.dart';
 ///
 /// * Ein Gast sieht alles, kaufen geht nur mit Konto (Runde 2). Die PWA
 ///   bucht auch für Gäste, aber nur im Gerät.
-/// * Die Figur ist ein Bild aus Symbol und Farbe, nicht die 3D-Figur: die
-///   Figur im Bundle kann keine Kleidung tragen (P44c).
-/// * Die Erklärungen der Abteilungen versprechen Wirkungen auf Karte, Figur,
-///   Reisebuch und Profil, die es noch nicht gibt. Statt ihrer steht ein
-///   Satz, der sagt, was gilt (J60).
+/// * Seit P44c steht die 3D-Figur mit der Kleidung über der Abteilung
+///   „Avatar“ und in der Anprobe ([figureBuilder]). Sie schaut nach vorn und
+///   lässt sich nicht drehen; die PWA dreht sie per Wischen.
+/// * Unter jeder Abteilung steht die Erklärung der PWA, aber nur, wo die
+///   Wirkung wirklich zu sehen ist; sonst ein ehrlicher Satz (J60, P44c).
 class KioskPage extends ConsumerStatefulWidget {
   /// Erzeugt die Seite.
   const KioskPage({
@@ -36,6 +36,7 @@ class KioskPage extends ConsumerStatefulWidget {
     this.figure = '👦',
     this.coinsPerStory = 50,
     this.cityNames = const <String, String>{},
+    this.figureBuilder,
     super.key,
   });
 
@@ -47,6 +48,10 @@ class KioskPage extends ConsumerStatefulWidget {
 
   /// Die gewählte Figur als Symbol, aus `settings`.
   final String figure;
+
+  /// Die 3D-Figur mit den Teilen je Platz (P44c), von `KioskRoute`
+  /// hereingereicht. `null` im Test: dann Symbol und Farben.
+  final KioskFigureBuilder? figureBuilder;
 
   /// Münzen je gesammelter Geschichte, für „Sammle noch N Geschichten“.
   final int coinsPerStory;
@@ -66,6 +71,9 @@ class KioskPage extends ConsumerStatefulWidget {
 
   /// Schlüssel des Hauptknopfs im Kaufblatt.
   static const Key sheetActionKey = ValueKey<String>('kiosk-sheet-action');
+
+  /// Schlüssel der Zeile unter den Reitern, für Tests (P44c).
+  static const Key categorySubKey = ValueKey<String>('kiosk-category-sub');
 
   @override
   ConsumerState<KioskPage> createState() => _KioskPageState();
@@ -130,11 +138,6 @@ class _KioskPageState extends ConsumerState<KioskPage> {
                     ),
                     const SizedBox(height: 12),
                   ],
-                  _Notice(
-                    text: strings.text('kiosk.effectsLater'),
-                    colors: colors,
-                  ),
-                  const SizedBox(height: 12),
                   if (purchase.done case final KioskPurchase done)
                     _Status(
                       text:
@@ -221,10 +224,23 @@ class _KioskPageState extends ConsumerState<KioskPage> {
           ],
         ),
       ),
-      const SizedBox(height: 14),
+      const SizedBox(height: 10),
+      Text(
+        strings.text(
+          category.effectVisible ? category.subKey : 'kiosk.notVisibleYet',
+        ),
+        key: KioskPage.categorySubKey,
+        style: FactTypography.bodyText.copyWith(
+          fontSize: 13,
+          height: 1.4,
+          color: colors.ink3Text,
+        ),
+      ),
+      const SizedBox(height: 12),
       if (category.showsFigure) ...<Widget>[
         _FigureStage(
           figure: widget.figure,
+          figure3d: widget.figureBuilder?.call(equipment.itemsBySlot),
           colors: colors,
           worn: <Color>[
             for (final String slot in category.slots)
@@ -432,12 +448,29 @@ class _KioskPageState extends ConsumerState<KioskPage> {
         fallback: item,
         account: account,
         figure: widget.figure,
+        figureBuilder: widget.figureBuilder,
         coinsPerStory: widget.coinsPerStory,
         cityNames: widget.cityNames,
         onSignIn: widget.onSignIn,
       ),
     );
   }
+}
+
+/// Baut die 3D-Figur mit den Teilen je Platz (Schlüssel des Teils), P44c.
+///
+/// Die Figur gehört dem Karten-Host, und `progression` darf ihn nicht sehen
+/// (Regel 18); `KioskRoute` reicht sie deshalb herein.
+typedef KioskFigureBuilder = Widget Function(Map<String, String> itemsBySlot);
+
+/// Die 3D-Anprobe: was das Konto trägt, und [item] auf seinem Platz. Nur für
+/// Teile an der Figur und nur, wenn eine Figur hereingereicht ist.
+Widget? _tryOnFigure(WidgetRef ref, KioskItem item, KioskFigureBuilder? build) {
+  if (build == null || !kioskFigureSlots.contains(item.slot)) {
+    return null;
+  }
+  final Map<String, String> worn = ref.watch(equippedItemKeysProvider);
+  return build(<String, String>{...worn, item.slot: item.key});
 }
 
 /// Name eines Teils in der Sprache des Nutzers.
@@ -860,22 +893,25 @@ class _Swatch extends StatelessWidget {
 
 /// Die Figur mit den Farben dessen, was sie trägt.
 ///
-/// Die Quelle zeigt hier die 3D-Figur mit `setOutfit` (`:267-384`). Die
-/// Figur im Bundle (`assets/avatar/tourist-character.js`) kann keine
-/// Kleidung tragen; das nachzuziehen ist P44c. Bis dahin Symbol und Farben.
+/// Die Quelle zeigt hier die 3D-Figur mit `setOutfit` (`:267-384`). Seit
+/// P44c auch hier, wenn `figureBuilder` gesetzt ist ([figure3d]); ohne ihn
+/// (Tests) Symbol und Farben.
 class _FigureStage extends StatelessWidget {
   const _FigureStage({
     required this.figure,
     required this.colors,
     required this.worn,
+    this.figure3d,
   });
 
   final String figure;
+  final Widget? figure3d;
   final FactColors colors;
   final List<Color> worn;
 
   @override
   Widget build(BuildContext context) {
+    final Widget? figure3d = this.figure3d;
     return ExcludeSemantics(
       child: Container(
         height: 150,
@@ -888,33 +924,37 @@ class _FigureStage extends StatelessWidget {
             colors: <Color>[Color(0xF2FFECBE), Color(0x2EF5C518)],
           ),
         ),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          spacing: 8,
-          children: <Widget>[
-            Text(
-              figure,
-              textScaler: TextScaler.noScaling,
-              style: const TextStyle(fontSize: 64),
-            ),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              spacing: 6,
-              children: <Widget>[
-                for (final Color c in worn)
-                  Container(
-                    width: 16,
-                    height: 16,
-                    decoration: BoxDecoration(
-                      color: c,
-                      shape: BoxShape.circle,
-                      border: Border.all(color: const Color(0xFFFFFFFF)),
-                    ),
+        // P44c: die 3D-Figur im Seitenverhältnis des Kartenmarkers (72 zu
+        // 100), sonst steht sie gestaucht.
+        child: figure3d != null
+            ? Center(child: SizedBox(width: 104, height: 144, child: figure3d))
+            : Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                spacing: 8,
+                children: <Widget>[
+                  Text(
+                    figure,
+                    textScaler: TextScaler.noScaling,
+                    style: const TextStyle(fontSize: 64),
                   ),
-              ],
-            ),
-          ],
-        ),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    spacing: 6,
+                    children: <Widget>[
+                      for (final Color c in worn)
+                        Container(
+                          width: 16,
+                          height: 16,
+                          decoration: BoxDecoration(
+                            color: c,
+                            shape: BoxShape.circle,
+                            border: Border.all(color: const Color(0xFFFFFFFF)),
+                          ),
+                        ),
+                    ],
+                  ),
+                ],
+              ),
       ),
     );
   }
@@ -932,6 +972,7 @@ class _BuySheet extends ConsumerWidget {
     required this.fallback,
     required this.account,
     required this.figure,
+    required this.figureBuilder,
     required this.coinsPerStory,
     required this.cityNames,
     required this.onSignIn,
@@ -941,6 +982,7 @@ class _BuySheet extends ConsumerWidget {
   final KioskItem fallback;
   final String? account;
   final String figure;
+  final KioskFigureBuilder? figureBuilder;
   final int coinsPerStory;
   final Map<String, String> cityNames;
   final VoidCallback onSignIn;
@@ -1039,7 +1081,13 @@ class _BuySheet extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: 8),
-          _TryOn(item: item, look: look, figure: figure, name: name),
+          _TryOn(
+            item: item,
+            look: look,
+            figure: figure,
+            name: name,
+            figure3d: _tryOnFigure(ref, item, figureBuilder),
+          ),
           const SizedBox(height: 14),
           Row(
             spacing: 14,
@@ -1171,7 +1219,10 @@ class _TryOn extends StatelessWidget {
     required this.look,
     required this.figure,
     required this.name,
+    this.figure3d,
   });
+
+  final Widget? figure3d;
 
   final KioskItem item;
   final KioskLook? look;
@@ -1181,6 +1232,7 @@ class _TryOn extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final FactColors colors = context.factColors;
+    final Widget? figure3d = this.figure3d;
     final KioskLook? look = this.look;
     final Color? from = look?.from;
     final Color? to = look?.to;
@@ -1245,6 +1297,12 @@ class _TryOn extends StatelessWidget {
         look?.glyph ?? kioskSlotGlyph(item.slot),
         textScaler: TextScaler.noScaling,
         style: TextStyle(fontSize: 56, color: look?.color),
+      ),
+      // P44c: die 3D-Figur mit dem Teil, wenn eine da ist.
+      _ when figure3d != null => SizedBox(
+        width: 116,
+        height: 160,
+        child: figure3d,
       ),
       _ => Stack(
         clipBehavior: Clip.none,

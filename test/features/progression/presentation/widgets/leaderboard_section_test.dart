@@ -5,10 +5,12 @@ import 'package:fact_app/core/localization/app_language.dart';
 import 'package:fact_app/core/localization/language_preference_store.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/app_theme.dart';
+import 'package:fact_app/features/progression/application/kiosk_providers.dart';
 import 'package:fact_app/features/progression/application/leaderboard_providers.dart';
 import 'package:fact_app/features/progression/application/progress_providers.dart';
 import 'package:fact_app/features/progression/domain/entities/leaderboard_filter.dart';
 import 'package:fact_app/features/progression/domain/entities/ranked_player.dart';
+import 'package:fact_app/features/progression/domain/kiosk.dart';
 import 'package:fact_app/features/progression/presentation/widgets/leaderboard_section.dart';
 import 'package:fact_app/features/progression/presentation/widgets/player_card_sheet.dart';
 import 'package:fact_app/features/progression/presentation/widgets/ranked_medal_badge.dart';
@@ -19,6 +21,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../support/app_fonts.dart';
+import '../../../../support/text_contrast.dart';
+import '../../fake_kiosk_repository.dart';
 import '../../fake_leaderboard_repository.dart';
 
 /// Rangliste und Spielerkarte, `RnkLeaderboard` und `RnkPlayerCard` in
@@ -69,6 +73,7 @@ void main() {
     double textScale = 1,
     ThemeData? theme,
     List<RankingCity> cities = const <RankingCity>[],
+    Map<String, String> worn = const <String, String>{},
   }) async {
     tester.view
       ..physicalSize = size * 3
@@ -83,6 +88,13 @@ void main() {
         ),
         leaderboardRepositoryProvider.overrideWithValue(repository),
         progressionAccountProvider.overrideWith((ref) => account),
+        kioskRepositoryProvider.overrideWithValue(
+          FakeKioskRepository()
+            ..equipments['konto-1'] = KioskEquipment(
+              version: 1,
+              itemsBySlot: worn,
+            ),
+        ),
       ],
       retry: (int count, Object error) => null,
     );
@@ -238,6 +250,39 @@ void main() {
     expect(find.text('ben (Du)'), findsOneWidget);
     expect(find.text('anna'), findsOneWidget);
     expect(find.text('Dein Rang'), findsNothing);
+  });
+
+  testWidgets('P44c: der gekaufte Titel steht nur in der eigenen Zeile', (
+    tester,
+  ) async {
+    final SemanticsHandle semantics = tester.ensureSemantics();
+    repository.ownByAccount['konto-1'] = ben;
+    await pumpSection(
+      tester,
+      worn: const <String, String>{'title': 'title_chronist'},
+    );
+
+    expect(find.text('Stadtchronist'), findsOneWidget);
+    expect(find.byKey(Key('ranked-title-${ben.handle}')), findsOneWidget);
+    expect(
+      find.bySemanticsLabel(RegExp('ben \\(Du\\), Stadtchronist,')),
+      findsOneWidget,
+    );
+    final SpecifiedTextContrastGuideline contrast =
+        const SpecifiedTextContrastGuideline();
+    final Evaluation result = await contrast.evaluate(tester);
+    // E-186: die Filterknöpfe darüber fallen schon vor P44c knapp durch;
+    // geprüft wird hier nur, dass der Titel nicht darunter ist.
+    expect(result.reason ?? '', isNot(contains('Stadtchronist')));
+    semantics.dispose();
+  });
+
+  testWidgets('P44c: ohne Titel bleibt die eigene Zeile, wie sie war', (
+    tester,
+  ) async {
+    repository.ownByAccount['konto-1'] = ben;
+    await pumpSection(tester);
+    expect(find.byKey(Key('ranked-title-${ben.handle}')), findsNothing);
   });
 
   testWidgets('wer weiter hinten steht, sieht seinen Platz darunter', (

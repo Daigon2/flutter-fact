@@ -21,12 +21,14 @@ import 'package:fact_app/features/identity/presentation/notifiers/auth_providers
 import 'package:fact_app/features/identity/presentation/notifiers/first_launch_providers.dart';
 import 'package:fact_app/features/profile/presentation/pages/profile_page.dart';
 import 'package:fact_app/features/profile/presentation/widgets/profile_passport.dart';
+import 'package:fact_app/features/progression/application/kiosk_providers.dart';
 import 'package:fact_app/features/progression/application/leaderboard_providers.dart';
 import 'package:fact_app/features/progression/application/medal_flair_providers.dart';
 import 'package:fact_app/features/progression/application/medal_providers.dart';
 import 'package:fact_app/features/progression/application/progress_providers.dart';
 import 'package:fact_app/features/progression/domain/entities/medal_board.dart';
 import 'package:fact_app/features/progression/domain/entities/progress_snapshot.dart';
+import 'package:fact_app/features/progression/domain/kiosk.dart';
 import 'package:fact_app/features/progression/domain/medal_showcase.dart';
 import 'package:fact_app/features/progression/domain/repositories/progress_repository.dart';
 import 'package:fact_app/features/settings/application/appearance_providers.dart';
@@ -39,6 +41,7 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../../../support/accessibility.dart';
 import '../../../../support/app_fonts.dart';
 import '../../../identity/fake_auth_repository.dart';
+import '../../../progression/fake_kiosk_repository.dart';
 import '../../../progression/fake_leaderboard_repository.dart';
 import '../../../progression/fake_medal_repository.dart';
 import '../../../progression/fake_showcase_repository.dart';
@@ -66,6 +69,7 @@ void main() {
     Size screen = const Size(390, 844),
     MedalBoard? board,
     MedalShowcase? showcase,
+    Map<String, String> worn = const <String, String>{},
   }) async {
     auth = FakeAuthRepository(initial: session)
       ..ownUsernames['user-1'] = username;
@@ -103,6 +107,13 @@ void main() {
               ..byAccount.addAll(<String, MedalShowcase>{'user-1': ?showcase}),
           ),
           progressRepositoryProvider.overrideWithValue(_Coins(coins)),
+          kioskRepositoryProvider.overrideWithValue(
+            FakeKioskRepository()
+              ..equipments['user-1'] = KioskEquipment(
+                version: 1,
+                itemsBySlot: worn,
+              ),
+          ),
           progressionAccountProvider.overrideWith(
             (ref) => ref.watch(authSessionProvider).userId,
           ),
@@ -144,6 +155,63 @@ void main() {
 
   ThemeMode themeMode(WidgetTester tester) =>
       tester.widget<MaterialApp>(find.byType(MaterialApp)).themeMode!;
+
+  group('Gekaufter Rahmen und Titel (P44c)', () {
+    testWidgets('ohne Kauf weder Rahmen noch Titel', (tester) async {
+      await pumpApp(tester, session: signedIn, username: 'janek');
+      expect(
+        inPassport(find.byKey(ProfilePassport.kioskFrameKey)),
+        findsNothing,
+      );
+      expect(inPassport(find.text('Spürnase')), findsNothing);
+    });
+
+    testWidgets('Rahmen im Verlauf und Titel unter dem Namen, lesbar', (
+      tester,
+    ) async {
+      await pumpApp(
+        tester,
+        session: signedIn,
+        username: 'janek',
+        worn: const <String, String>{
+          'frame': 'frame_ocean',
+          'title': 'title_spurnase',
+        },
+      );
+      final Container frame = tester.widget<Container>(
+        inPassport(find.byKey(ProfilePassport.kioskFrameKey)),
+      );
+      expect(
+        (frame.decoration! as BoxDecoration).gradient,
+        const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: <Color>[Color(0xFF1F6FB2), Color(0xFF3CC2C9)],
+        ),
+      );
+      expect(inPassport(find.text('Spürnase')), findsOneWidget);
+      await expectMeetsGuidelines(tester, skip: guidelinesAwaitingDecision);
+    });
+
+    testWidgets('englisch heißt der Titel englisch', (tester) async {
+      await pumpApp(
+        tester,
+        session: signedIn,
+        username: 'janek',
+        language: AppLanguage.en,
+        worn: const <String, String>{'title': 'title_spurnase'},
+      );
+      expect(inPassport(find.text('Sleuth')), findsOneWidget);
+    });
+
+    testWidgets('ein Gast sieht keinen Titel', (tester) async {
+      await pumpApp(
+        tester,
+        worn: const <String, String>{'title': 'title_spurnase'},
+      );
+      expect(inPassport(find.text('Spürnase')), findsNothing);
+    });
+  });
 
   group('Rahmen, Siegel und Vitrine (P62)', () {
     testWidgets('der Rahmen trägt die beste Stufe, die Ecke das Siegel, '
