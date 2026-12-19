@@ -35,6 +35,7 @@ final class KioskLook {
     this.glyph,
     this.model,
     this.color2,
+    this.city,
   });
 
   /// Preisstufe.
@@ -59,6 +60,11 @@ final class KioskLook {
 
   /// Zweite Farbe des Modells (Schal), `kiosk.jsx:56-57`.
   final Color? color2;
+
+  /// Stadt eines Stickers als Bandschlüssel (`libraryCityKeyOfName`, also
+  /// `muenchen` für `münchen` aus `kiosk.jsx:67-74`), P44d. Der Server kennt
+  /// sie nicht: sie sagt nur, auf welchem Band der Sticker klebt.
+  final String? city;
 }
 
 /// Der Name eines Teils, `kiosk.item.<key>` in `AppStrings`. Kennt die App
@@ -94,13 +100,6 @@ final class KioskCategory {
 
   /// Ob die Abteilung die Figur zeigt.
   bool get showsFigure => key == 'avatar';
-
-  /// Ob das Gekaufte dieser Abteilung schon irgendwo zu sehen ist (P44c).
-  /// Nur dann steht die Erklärung der PWA darunter („trägt dein Avatar“,
-  /// „stehen in deinem Profil“); sonst `kiosk.notVisibleYet` (J60). Spur
-  /// und Funkeln auf der Karte, Einband und Sticker im Reisebuch kommen mit
-  /// P44d.
-  bool get effectVisible => key == 'avatar' || key == 'profile';
 }
 
 /// Die Abteilungen in Reiterfolge.
@@ -275,14 +274,14 @@ const Map<String, KioskLook> kioskLooks = <String, KioskLook>{
     from: Color(0xFFB8862B),
     to: Color(0xFF6E4D12),
   ),
-  'sticker_muc': KioskLook(KioskTier.entry, glyph: '⛪'),
-  'sticker_rom': KioskLook(KioskTier.entry, glyph: '🏟️'),
-  'sticker_reg': KioskLook(KioskTier.entry, glyph: '🌉'),
-  'sticker_pas': KioskLook(KioskTier.entry, glyph: '⛵'),
-  'sticker_wei': KioskLook(KioskTier.entry, glyph: '🪶'),
-  'sticker_pir': KioskLook(KioskTier.entry, glyph: '🧂'),
-  'sticker_goe': KioskLook(KioskTier.entry, glyph: '🎓'),
-  'sticker_bol': KioskLook(KioskTier.entry, glyph: '🗼'),
+  'sticker_muc': KioskLook(KioskTier.entry, glyph: '⛪', city: 'muenchen'),
+  'sticker_rom': KioskLook(KioskTier.entry, glyph: '🏟️', city: 'rom'),
+  'sticker_reg': KioskLook(KioskTier.entry, glyph: '🌉', city: 'regensburg'),
+  'sticker_pas': KioskLook(KioskTier.entry, glyph: '⛵', city: 'passau'),
+  'sticker_wei': KioskLook(KioskTier.entry, glyph: '🪶', city: 'weimar'),
+  'sticker_pir': KioskLook(KioskTier.entry, glyph: '🧂', city: 'piran'),
+  'sticker_goe': KioskLook(KioskTier.entry, glyph: '🎓', city: 'goettingen'),
+  'sticker_bol': KioskLook(KioskTier.entry, glyph: '🗼', city: 'bologna'),
   'frame_simple': KioskLook(
     KioskTier.mid,
     from: Color(0xFFE8380D),

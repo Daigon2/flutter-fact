@@ -226,9 +226,9 @@ class _KioskPageState extends ConsumerState<KioskPage> {
       ),
       const SizedBox(height: 10),
       Text(
-        strings.text(
-          category.effectVisible ? category.subKey : 'kiosk.notVisibleYet',
-        ),
+        // P44d: jede Abteilung wirkt sichtbar, also steht überall die
+        // Erklärung der PWA (J60 erledigt).
+        strings.text(category.subKey),
         key: KioskPage.categorySubKey,
         style: FactTypography.bodyText.copyWith(
           fontSize: 13,

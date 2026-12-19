@@ -43,9 +43,11 @@ import 'dart:math' as math;
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/typography.dart';
+import 'package:fact_app/features/collection/application/library_kiosk_look.dart';
 import 'package:fact_app/features/collection/application/library_shelf.dart';
 import 'package:fact_app/features/collection/presentation/library_illustrations.dart';
 import 'package:fact_app/features/collection/presentation/widgets/library_gap_row.dart';
+import 'package:fact_app/features/collection/presentation/widgets/library_sticker_badge.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -123,6 +125,9 @@ class LibraryCoverView extends ConsumerWidget {
   /// Die Kennung des Stempels, für Tests.
   static const Key sealKey = Key('library-cover-seal');
 
+  /// Die Kennung der Sticker-Reihe (P44d), für Tests.
+  static const Key stickersKey = Key('library-cover-stickers');
+
   /// Wie viel Höhe die Illustration bekommt (`height: '58%'`, `:481`).
   static const double illustrationHeightFactor = 0.58;
 
@@ -162,6 +167,9 @@ class LibraryCoverView extends ConsumerWidget {
     final Color dark = _color(volume.palette.colorDk);
     final Color mid = _color(volume.palette.color);
     final Color light = _color(volume.palette.colorLt);
+    final List<LibrarySticker> stickers =
+        ref.watch(libraryStickersProvider)[volume.cityKey] ??
+        const <LibrarySticker>[];
 
     return Semantics(
       button: true,
@@ -177,7 +185,7 @@ class LibraryCoverView extends ConsumerWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: <Widget>[
-                    _illustration(context, strings, dark, mid, light),
+                    _illustration(context, strings, dark, mid, light, stickers),
                     Transform.translate(
                       offset: const Offset(0, -textOverlap),
                       child: _textBlock(strings, light),
@@ -203,6 +211,7 @@ class LibraryCoverView extends ConsumerWidget {
     Color dark,
     Color mid,
     Color light,
+    List<LibrarySticker> stickers,
   ) => SizedBox(
     // `height: '58%'` bezieht sich in der Quelle auf die Höhe des
     // Bildschirms, nicht auf den Inhalt. Genommen wird deshalb die Höhe des
@@ -232,6 +241,22 @@ class LibraryCoverView extends ConsumerWidget {
             child: const SizedBox.expand(),
           ),
           if (sealed) _sealStamp(strings),
+          if (stickers.isNotEmpty)
+            Positioned(
+              key: stickersKey,
+              top: 62,
+              right: 16,
+              child: IgnorePointer(
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  spacing: 8,
+                  children: <Widget>[
+                    for (int i = 0; i < stickers.length; i++)
+                      LibraryStickerBadge.cover(stickers[i], index: i),
+                  ],
+                ),
+              ),
+            ),
           Positioned(
             bottom: 12,
             right: 16,
@@ -382,6 +407,10 @@ class LibraryCoverView extends ConsumerWidget {
   );
 
   /// Der Weg zurück ins Regal (`:512-518`).
+  ///
+  /// In [smallTextColor] statt Weiß mit 60 Prozent der Quelle (E-188): im
+  /// Einband Leinen (P44d) liegt der Link auf hellem Grund und erreichte
+  /// 3,6 zu 1, gemessen mit `expectMeetsGuidelines`.
   Widget _back(AppStrings strings) => Positioned(
     top: 14,
     left: 22,
@@ -396,7 +425,7 @@ class LibraryCoverView extends ConsumerWidget {
             fontWeight: FontWeight.w800,
             fontSize: 12,
             letterSpacing: 0.5,
-            color: const Color(0x99FFFFFF),
+            color: smallTextColor,
           ),
         ),
       ),

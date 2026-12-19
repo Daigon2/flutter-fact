@@ -3,6 +3,7 @@ import 'package:fact_app/core/localization/language_preference_store.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/app_theme.dart';
 import 'package:fact_app/features/collection/application/generated/wallet_cities.g.dart';
+import 'package:fact_app/features/collection/application/library_kiosk_look.dart';
 import 'package:fact_app/features/collection/application/library_shelf.dart';
 import 'package:fact_app/features/collection/presentation/library_illustrations.dart';
 import 'package:fact_app/features/collection/presentation/widgets/library_cover_view.dart';
@@ -14,6 +15,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../../../support/accessibility.dart';
 import '../../../../support/app_fonts.dart';
+import '../../kiosk_covers.dart';
 
 /// Das Stadt-Cover, `02_Frontend/app/screen-wallet.jsx:460-616`.
 void main() {
@@ -60,6 +62,7 @@ void main() {
     VoidCallback? onFindOnMap,
     VoidCallback? onReplayIntro,
     Widget? readSlot,
+    List<LibrarySticker> stickers = const <LibrarySticker>[],
   }) async {
     tester.view
       ..physicalSize = size * 3
@@ -73,6 +76,9 @@ void main() {
         overrides: [
           languagePreferenceStoreProvider.overrideWithValue(
             InMemoryLanguagePreferenceStore(language),
+          ),
+          libraryStickersProvider.overrideWithValue(
+            <String, List<LibrarySticker>>{volume.cityKey: stickers},
           ),
         ],
         child: MaterialApp(
@@ -95,6 +101,42 @@ void main() {
     );
     await tester.pump();
   }
+
+  group('P44d: Einband und Sticker', () {
+    testWidgets('Sticker kleben oben rechts und tragen ihren Namen', (
+      tester,
+    ) async {
+      await pumpCover(
+        tester,
+        volume: volumeWith(),
+        stickers: const <LibrarySticker>[
+          LibrarySticker(glyph: '⛪', label: 'Sticker Frauenkirche'),
+        ],
+      );
+
+      expect(find.byKey(LibraryCoverView.stickersKey), findsOneWidget);
+      expect(find.bySemanticsLabel('Sticker Frauenkirche'), findsOneWidget);
+      await expectMeetsGuidelines(tester);
+    });
+
+    testWidgets('ohne Sticker keine Reihe', (tester) async {
+      await pumpCover(tester, volume: volumeWith());
+      expect(find.byKey(LibraryCoverView.stickersKey), findsNothing);
+    });
+
+    for (final (String name, LibraryCover cover) in kioskCovers) {
+      testWidgets('Deckel im Einband $name besteht alle vier Prüfungen', (
+        tester,
+      ) async {
+        await pumpCover(
+          tester,
+          volume: libraryVolumeWithCover(volumeWith(), cover),
+          onFindOnMap: () {},
+        );
+        await expectMeetsGuidelines(tester);
+      });
+    }
+  });
 
   group('P63', () {
     testWidgets(
@@ -465,6 +507,12 @@ void main() {
         for (final WalletCityRecord city in walletCityRecords)
           (city.key, city.colorDk, city.colorLt),
         ('Vorgabe', walletCityDefault.colorDk, walletCityDefault.colorLt),
+        // P44d: die vier Einbände aus dem Kiosk, wie `wltCity` sie färbt.
+        for (final (String name, LibraryCover cover) in kioskCovers)
+          () {
+            final WalletCityRecord p = libraryPaletteWithCover(munich, cover);
+            return (name, p.colorDk, p.colorLt);
+          }(),
       ];
       expect(covers.length, greaterThan(10));
 

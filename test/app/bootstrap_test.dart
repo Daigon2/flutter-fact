@@ -24,8 +24,10 @@ import 'package:fact_app/features/city/application/current_city_providers.dart';
 import 'package:fact_app/features/city/data/key_value_city_intro_seen_store.dart';
 import 'package:fact_app/features/city/domain/value_objects/city_point.dart';
 import 'package:fact_app/features/collection/application/collect_fact_service.dart';
+import 'package:fact_app/features/collection/application/library_kiosk_look.dart';
 import 'package:fact_app/features/daily/application/daily_providers.dart';
 import 'package:fact_app/features/daily/data/key_value_daily_guest_store.dart';
+import 'package:fact_app/features/discovery/application/map_kiosk_effects.dart';
 import 'package:fact_app/features/discovery/application/map_orientation_providers.dart';
 import 'package:fact_app/features/discovery/data/key_value_map_orientation_store.dart';
 import 'package:fact_app/features/discovery/domain/map_orientation.dart';
@@ -333,6 +335,31 @@ void main() {
         );
       },
     );
+
+    test('P44d: Spur, Funkeln, Einband und Sticker aus dem Kiosk', () {
+      final container = ProviderContainer(
+        overrides: <Override>[
+          ..._overrides(),
+          equippedItemKeysProvider.overrideWithValue(const <String, String>{
+            'trail': 'trail_gold',
+            'sparkle': 'sparkle_collect',
+            'cover': 'cover_ink',
+          }),
+          ownedItemKeysProvider.overrideWithValue(const <String>{
+            'sticker_rom',
+          }),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      expect(container.read(mapWalkTrailStyleProvider), MapWalkTrailStyle.gold);
+      expect(container.read(mapCollectSparkleProvider), isTrue);
+      expect(
+        container.read(libraryCoverProvider),
+        const LibraryCover(from: '#1F2A44', to: '#0E1424'),
+      );
+      expect(container.read(libraryStickersProvider).keys, <String>['rom']);
+    });
 
     test('legt die Gast-Tipps des Daily in den Gerätespeicher (P22)', () async {
       final InMemoryKeyValueStore preferences = InMemoryKeyValueStore();

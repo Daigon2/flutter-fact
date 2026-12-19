@@ -987,6 +987,178 @@ void main() {
           throwsArgumentError,
         );
       });
+
+      group('Spur mit eigenem Aussehen (P44d)', () {
+        const MapPosition far = MapPosition(latitude: 48.2, longitude: 11.7);
+        const MapLineStroke halo = MapLineStroke(
+          name: 'glow',
+          color: 0xFFFFFFFF,
+          width: 8,
+          opacity: 0.7,
+          dash: <double>[0, 1.25],
+        );
+        const MapLineStroke dots = MapLineStroke(
+          name: 'line',
+          color: 0xFFE8380D,
+          width: 5,
+          opacity: 0.95,
+          dash: <double>[0, 2],
+        );
+        final MapRouteLine trail = MapRouteLine.styled(
+          id: 'walk',
+          segments: const <List<MapPosition>>[
+            <MapPosition>[munich, target],
+            <MapPosition>[far, far],
+          ],
+          strokes: const <MapLineStroke>[halo, dots],
+        );
+
+        test('je Strich eine Ebene, Breite wächst mit dem Zoom', () async {
+          host
+            ..bindSurface(driver)
+            ..setRouteLine(trail);
+          await host.debugSettled;
+
+          expect(driver.calls, <String>[
+            'addSource:walk.line-source',
+            'addLineLayer:walk.line-glow',
+            'addLineLayer:walk.line-line',
+          ]);
+          final LineLayerProperties first = driver.lineLayers.first.properties;
+          expect(first.lineColor, '#FFFFFF');
+          expect(first.lineOpacity, 0.7);
+          expect(first.lineDasharray, <double>[0, 1.25]);
+          // `width(base)` in `screen-map.jsx:2817`.
+          expect(first.lineWidth, <Object>[
+            'interpolate',
+            <Object>['linear'],
+            <Object>['zoom'],
+            13,
+            8 * 0.6,
+            17,
+            8,
+            20,
+            8 * 1.6,
+          ]);
+          expect(driver.lineLayers.last.properties.lineColor, '#E8380D');
+          for (final RecordedLineLayer layer in driver.lineLayers) {
+            expect(layer.properties.lineCap, 'round');
+            expect(layer.enableInteraction, isFalse);
+          }
+        });
+
+        test('mehrere Teilstücke werden ein MultiLineString', () async {
+          host
+            ..bindSurface(driver)
+            ..setRouteLine(trail);
+          await host.debugSettled;
+
+          final GeojsonSourceProperties source =
+              driver.sources['walk.line-source']! as GeojsonSourceProperties;
+          final Map<String, dynamic> geometry = lineGeometryOf(
+            source.data as Map<String, dynamic>,
+          );
+          expect(geometry['type'], 'MultiLineString');
+          expect(
+            (geometry['coordinates'] as List<List<List<double>>>).length,
+            2,
+          );
+        });
+
+        test('ein anderes Aussehen baut die Ebenen neu', () async {
+          host
+            ..bindSurface(driver)
+            ..setRouteLine(trail);
+          await host.debugSettled;
+          driver.calls.clear();
+
+          host.setRouteLine(
+            MapRouteLine.styled(
+              id: 'walk',
+              segments: trail.segments,
+              strokes: const <MapLineStroke>[dots],
+            ),
+          );
+          await host.debugSettled;
+
+          expect(driver.calls, <String>[
+            'removeLayer:walk.line-line',
+            'removeLayer:walk.line-glow',
+            'removeSource:walk.line-source',
+            'addSource:walk.line-source',
+            'addLineLayer:walk.line-line',
+          ]);
+        });
+
+        test('gleiches Aussehen tauscht nur die Daten', () async {
+          host
+            ..bindSurface(driver)
+            ..setRouteLine(trail);
+          await host.debugSettled;
+          driver.calls.clear();
+
+          host.setRouteLine(
+            MapRouteLine.styled(
+              id: 'walk',
+              segments: const <List<MapPosition>>[
+                <MapPosition>[munich, far],
+              ],
+              strokes: const <MapLineStroke>[halo, dots],
+            ),
+          );
+          await host.debugSettled;
+
+          expect(driver.calls, <String>['setGeoJsonSource:walk.line-source']);
+        });
+
+        test('Entfernen nimmt die Ebenen der Spur', () async {
+          host
+            ..bindSurface(driver)
+            ..setRouteLine(trail);
+          await host.debugSettled;
+          driver.calls.clear();
+
+          host.removeRouteLine('walk');
+          await host.debugSettled;
+
+          expect(driver.calls, <String>[
+            'removeLayer:walk.line-line',
+            'removeLayer:walk.line-glow',
+            'removeSource:walk.line-source',
+          ]);
+        });
+
+        test('jedes Teilstück braucht zwei Punkte, mindestens eins', () {
+          expect(
+            () => MapRouteLine.styled(
+              id: 'x',
+              segments: const <List<MapPosition>>[
+                <MapPosition>[munich],
+              ],
+              strokes: const <MapLineStroke>[dots],
+            ),
+            throwsArgumentError,
+          );
+          expect(
+            () => MapRouteLine.styled(
+              id: 'x',
+              segments: const <List<MapPosition>>[],
+              strokes: const <MapLineStroke>[dots],
+            ),
+            throwsArgumentError,
+          );
+          expect(
+            () => MapRouteLine.styled(
+              id: 'x',
+              segments: const <List<MapPosition>>[
+                <MapPosition>[munich, far],
+              ],
+              strokes: const <MapLineStroke>[],
+            ),
+            throwsArgumentError,
+          );
+        });
+      });
     });
 
     group('handleFeatureTapped', () {

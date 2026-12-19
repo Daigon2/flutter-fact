@@ -243,3 +243,24 @@ const double libraryTrophyCardRadius = 14;
 /// Die Deckkraft des Zeichens einer gesperrten Trophäe
 /// (`screen-wallet.jsx:1066`).
 const double libraryTrophyLockedGlyphOpacity = 0.42;
+
+/// Der Grund eines Stickers auf dem Band (P44d), `#FFF8EE`
+/// (`screen-wallet.jsx:472`, `:1021`).
+const Color libraryStickerFill = Color(0xFFFFF8EE);
+
+/// Der Rand eines Stickers, `#fff`.
+const Color libraryStickerBorder = Color(0xFFFFFFFF);
+
+/// Der Schatten eines Stickers auf dem Deckel, `0 4px 12px rgba(0,0,0,0.35)`.
+const BoxShadow libraryStickerShadow = BoxShadow(
+  color: Color(0x59000000),
+  offset: Offset(0, 4),
+  blurRadius: 12,
+);
+
+/// Der Schatten eines Stickers auf dem Rücken, `0 1px 3px rgba(0,0,0,0.4)`.
+const BoxShadow librarySpineStickerShadow = BoxShadow(
+  color: Color(0x66000000),
+  offset: Offset(0, 1),
+  blurRadius: 3,
+);

@@ -492,9 +492,6 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     // der PWA; nur Karte und Reisebuch tragen noch diesen Satz (P44d).
     'kiosk.guestHint':
         'Kaufen geht mit einem Konto. Ansehen kannst du alles auch so.',
-    'kiosk.notVisibleYet':
-        'Was du hier kaufst, gehört dir und bleibt ausgewählt. Zu sehen ist '
-        'es mit einem der nächsten Updates.',
     'kiosk.priceChanged':
         'Der Preis hat sich gerade geändert, er liegt jetzt bei {n} Coins. '
         'Abgebucht wurde nichts.',
@@ -752,9 +749,6 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
         'Your stories couldn’t be loaded. Are you online?',
     'kiosk.guestHint':
         'Buying needs an account. You can look at everything without one.',
-    'kiosk.notVisibleYet':
-        'What you buy here is yours and stays selected. You’ll see it in one '
-        'of the next updates.',
     'kiosk.priceChanged':
         'The price has just changed and is now {n} coins. Nothing was '
         'charged.',

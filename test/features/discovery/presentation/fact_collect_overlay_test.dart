@@ -10,6 +10,7 @@ import 'package:fact_app/features/challenges/domain/active_hunt_store.dart';
 import 'package:fact_app/features/challenges/domain/entities/active_hunt.dart';
 import 'package:fact_app/features/challenges/domain/value_objects/hunt_duration.dart';
 import 'package:fact_app/features/discovery/application/map_daily_providers.dart';
+import 'package:fact_app/features/discovery/application/map_kiosk_effects.dart';
 import 'package:fact_app/features/discovery/domain/map_daily.dart';
 import 'package:fact_app/features/discovery/presentation/fact_auto_collect.dart';
 import 'package:fact_app/features/discovery/presentation/fact_balloon_images.dart';
@@ -25,6 +26,7 @@ import 'package:fact_app/features/discovery/presentation/fact_way_target_pin.dar
 import 'package:fact_app/features/discovery/presentation/map_camera_intents.dart';
 import 'package:fact_app/features/discovery/presentation/map_daily_card.dart';
 import 'package:fact_app/features/discovery/presentation/map_mode.dart';
+import 'package:fact_app/features/discovery/presentation/map_sparkle_burst.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/fact_card_target_providers.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/fact_overlay_providers.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/fact_way_providers.dart';
@@ -122,6 +124,7 @@ void main() {
     ActiveHunt? storedHunt,
     Completer<MapOverlay>? overlayGate,
     MapDailyInvite? dailyInvite,
+    bool sparkle = false,
   }) {
     final ProviderContainer container = ProviderContainer(
       overrides: [
@@ -160,6 +163,7 @@ void main() {
         // lebender Ballon gezeichnet wird.
         factProximityProvider.overrideWithValue(proximity),
         mapDailyInviteProvider.overrideWithValue(dailyInvite),
+        mapCollectSparkleProvider.overrideWithValue(sparkle),
       ],
     );
     addTearDown(container.dispose);
@@ -2100,6 +2104,56 @@ void main() {
         Offset(200 / ratio, 400 / ratio),
       );
       expect(host.projected.single, <MapPosition>[northOf(20)]);
+    });
+
+    group('Funkeln beim Sammeln (P44d)', () {
+      Future<void> collectWith(WidgetTester tester, {required bool on}) async {
+        host.projectionAnswer = <MapScreenPoint?>[
+          const MapScreenPoint(
+            xInScreenPixels: 200,
+            yInScreenPixels: 400,
+            isInFrontOfCamera: true,
+          ),
+        ];
+        await pumpOverlay(
+          tester,
+          container: newContainer(
+            points: <MapOverlayPoint>[pointAt('7', 20)],
+            facts: <Fact>[factWith(7, 'Alter Peter')],
+            sparkle: on,
+          ),
+        );
+        await locateUser(tester);
+        await tap(tester, tapOn('7', 20));
+      }
+
+      testWidgets('angezogen: funkelt am Ballon', (tester) async {
+        await collectWith(tester, on: true);
+
+        expect(find.byType(MapSparkleBurst), findsOneWidget);
+        expect(
+          tester.widget<MapSparkleBurst>(find.byType(MapSparkleBurst)).origin,
+          tester.widget<FactCollectBurst>(find.byType(FactCollectBurst)).origin,
+        );
+      });
+
+      testWidgets('ohne Teil kein Funkeln', (tester) async {
+        await collectWith(tester, on: false);
+
+        expect(find.byType(FactCollectBurst), findsOneWidget);
+        expect(find.byType(MapSparkleBurst), findsNothing);
+      });
+
+      testWidgets('bei „Bewegung reduzieren“ kein Funkeln', (tester) async {
+        tester.platformDispatcher.accessibilityFeaturesTestValue =
+            const FakeAccessibilityFeatures(disableAnimations: true);
+        addTearDown(
+          tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
+        );
+        await collectWith(tester, on: true);
+
+        expect(find.byType(MapSparkleBurst), findsNothing);
+      });
     });
 
     testWidgets('die Zahl im Münzflug ist die übergebene', (tester) async {

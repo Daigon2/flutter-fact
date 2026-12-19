@@ -58,6 +58,7 @@ import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/features/collection/application/library_categories.dart';
 import 'package:fact_app/features/collection/application/library_city_key.dart';
+import 'package:fact_app/features/collection/application/library_kiosk_look.dart';
 import 'package:fact_app/features/collection/application/library_providers.dart';
 import 'package:fact_app/features/collection/application/library_reader.dart';
 import 'package:fact_app/features/collection/application/library_shelf.dart';
@@ -240,8 +241,10 @@ class _CollectionPageState extends ConsumerState<CollectionPage> {
   @override
   Widget build(BuildContext context) {
     final FactColors colors = context.factColors;
+    // P44d: mit Einband. Regal, Deckel, Kapitel und Leser bekommen ihre
+    // Farben von hier, die Aufnäher der Figur nicht.
     final AsyncValue<List<LibraryVolume>> shelf = ref.watch(
-      libraryShelfProvider,
+      libraryShownShelfProvider,
     );
     final List<LibraryVolume>? volumes = shelf.value;
 

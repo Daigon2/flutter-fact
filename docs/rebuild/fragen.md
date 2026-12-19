@@ -815,6 +815,10 @@ Rahmen und Titel jetzt zu sehen sind. Unter „Karte“ und „Reisebuch“ steh
 bis P44d fertig ist: „Was du hier kaufst, gehört dir und bleibt ausgewählt.
 Zu sehen ist es mit einem der nächsten Updates.“ (`kiosk.notVisibleYet`).
 
+**Nachtrag P44d (19.12.2026):** Spur, Funkeln, Einband und Sticker sind zu
+sehen, `kiosk.notVisibleYet` ist gelöscht. Unter jeder Abteilung steht die
+Unterzeile der PWA. J60 ist damit ganz erledigt.
+
 ### J61 Gekauftes zeigen: Farbe des Titels, Anprobe ohne Drehen
 **Lage, gebaut mit P44c:** Die PWA setzt den gekauften Titel in Gold,
 `#F5C518` im Pass, `#C99A00` auf der Spielerkarte. Auf dem roten Pass (J47)
@@ -836,6 +840,37 @@ Titel für alle sichtbar werden (D31). 3 erst, wenn jemand die Rückseite in der
 Anprobe vermisst: Rucksack und Schal sieht man auch auf der Karte.
 
 **Entschieden (19.12.2026, nach Janeks Regel wie empfohlen):** so gebaut in P44c.
+
+### J62 Einband Leinen: dunkler als in der PWA?
+**Lage, gemessen mit P44d:** Die PWA dunkelt helle Einbände für weiße
+Schrift um 35 Prozent ab. Beim Leinen ergibt das `#8C8472`, Weiß darauf
+3,7 : 1; in den Chips der Kapitel-Kopfkarte (weißer Schleier) nur noch
+3,1 : 1 (E-189). Auch der Zurück-Link auf dem Deckel (Weiß zu 60 Prozent)
+fällt im Leinen auf 3,6 : 1 (E-188).
+**Möglichkeiten:**
+1. Leinen so weit abdunkeln, bis Weiß 6 : 1 erreicht (`#615B4F`, ein
+   dunkles Graubraun), Zurück-Link in `smallTextColor` (Weiß zu 85 Prozent)
+   auf jedem Deckel.
+2. Leinen hell lassen und die Schrift im Leinen dunkel setzen, wie der
+   Buchrücken es seit J47 tut.
+3. Leinen aus dem Kiosk nehmen.
+**Empfehlung:** 1, gebaut. Rückholbar mit einer Zahl. 2 wäre näher am Stoff,
+braucht aber eine zweite Schriftfarbe auf Deckel, Kopfkarte und Leser.
+
+**Entschieden (19.12.2026, nach Janeks Regel wie empfohlen):** so gebaut in P44d.
+
+### J63 Die Spur zeichnet nur, solange sie angezogen ist
+**Lage, gebaut mit P44d:** Die PWA zeichnet den gelaufenen Weg einer Sitzung
+immer mit und zeigt ihn, sobald eine Spur angezogen wird; sie zählt daraus
+auch Kilometer. Hier entsteht der Verlauf erst mit angezogener Spur und
+verschwindet beim Ablegen: wer die Spur mitten im Gang kauft, sieht nur den
+Weg ab dann. Einen Kilometerzähler gibt es im Neubau nicht.
+**Möglichkeiten:**
+1. So lassen: kein Bewegungsverlauf im Speicher ohne sichtbaren Zweck.
+2. Wie die PWA immer mitzeichnen (nur im Speicher, nie gesendet).
+**Empfehlung:** 1, gebaut. 2 ist eine Zeile, wenn Kilometer kommen.
+
+**Entschieden (19.12.2026, nach Janeks Regel wie empfohlen):** so gebaut in P44d.
 
 ### J45 Zu blasse Schrift: welche Farben bekommen Texte?
 **Lage, gemessen mit P20:** Flutter prüft in Tests den Kontrast nach WCAG
