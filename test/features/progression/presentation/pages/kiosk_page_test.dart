@@ -17,14 +17,20 @@ import '../../../../support/accessibility.dart';
 import '../../../../support/app_fonts.dart';
 import '../../fake_kiosk_repository.dart';
 
+/// Der Stand des Servers: das Guthaben, das der Kiosk-Fake nach einem Kauf
+/// führt, sonst [coins]. Nach einem Kauf liest die App neu (P70).
 class _Progress implements ProgressRepository {
-  _Progress(this.coins);
+  _Progress(this.coins, this.kiosk);
 
   int coins;
+  final FakeKioskRepository kiosk;
 
   @override
-  Future<ProgressSnapshot> read(String userId) async =>
-      ProgressSnapshot(coinBalance: coins, xp: 60, score: 0);
+  Future<ProgressSnapshot> read(String userId) async => ProgressSnapshot(
+    coinBalance: kiosk.catalogs[userId]?.coinBalance ?? coins,
+    xp: 60,
+    score: 0,
+  );
 }
 
 /// Der Kiosk (P44b).
@@ -61,7 +67,9 @@ void main() {
             InMemoryLanguagePreferenceStore(language),
           ),
           progressionAccountProvider.overrideWithValue(account),
-          progressRepositoryProvider.overrideWithValue(_Progress(coins)),
+          progressRepositoryProvider.overrideWithValue(
+            _Progress(coins, repository ?? kiosk),
+          ),
           kioskRepositoryProvider.overrideWithValue(repository ?? kiosk),
         ],
         // Ein echter Router: das Kaufblatt schließt mit `context.pop()`

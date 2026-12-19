@@ -139,7 +139,11 @@ final class KioskPurchase {
 /// Was das Konto gerade angezogen hat, `get_my_customization`.
 final class KioskEquipment {
   /// Erzeugt den Stand.
-  const KioskEquipment({required this.version, required this.itemsBySlot});
+  const KioskEquipment({
+    required this.version,
+    required this.itemsBySlot,
+    this.ownedKeys = const <String>{},
+  });
 
   /// Kein Konto oder noch nichts gewählt.
   static const KioskEquipment none = KioskEquipment(
@@ -152,6 +156,11 @@ final class KioskEquipment {
 
   /// Schlüssel des Teils je Platz. Ein fehlender Platz trägt „Standard“.
   final Map<String, String> itemsBySlot;
+
+  /// Schlüssel aller Teile im Besitz (`owned_items`), unabhängig davon, ob
+  /// das Teil gerade im Katalog steht (P70): ein Teil, das auf Entwurf
+  /// zurückgeht, bleibt gekauft.
+  final Set<String> ownedKeys;
 }
 
 /// Warum der Kiosk etwas nicht konnte.

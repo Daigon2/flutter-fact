@@ -58,13 +58,19 @@ void main() {
       )).items.firstWhere((i) => i.key == key);
 
   group('Kaufen', () {
-    test('Guthaben aus der Antwort, Katalog neu, Teil angezogen', () async {
+    test('Guthaben neu gelesen, Katalog neu, Teil angezogen', () async {
       final ProviderContainer c = scope();
       c.listen(kioskCatalogProvider(a), (_, _) {});
       c.listen(kioskEquipmentProvider(a), (_, _) {});
       c.listen(progressProvider(a), (_, _) {});
       await c.read(progressProvider(a).future);
       final KioskItem navy = await item(c, 'shirt_navy');
+      // Der Stand des Servers nach dem Kauf.
+      progress.byAccount[a] = const ProgressSnapshot(
+        coinBalance: 900,
+        xp: 60,
+        score: 0,
+      );
 
       await c.read(kioskPurchaseProvider(a).notifier).buy(navy);
       await pumpEventQueue();
@@ -103,6 +109,38 @@ void main() {
       expect(kiosk.buys, hasLength(2));
       expect(kiosk.buys[1].operationId, kiosk.buys[0].operationId);
       expect(c.read(kioskPurchaseProvider(a)).pending, isNull);
+    });
+
+    test('P70: ein wiederholter Kauf nimmt nicht das alte Guthaben der '
+        'Quittung', () async {
+      // Erster Versuch ohne Antwort, dazwischen gesammelt; der Server
+      // antwortet beim zweiten Versuch mit der Quittung des ersten (900),
+      // obwohl das Konto inzwischen 1100 hat.
+      final _StaleReceipt stale = _StaleReceipt(kiosk);
+      final ProviderContainer c = ProviderContainer(
+        overrides: [
+          kioskRepositoryProvider.overrideWithValue(stale),
+          progressRepositoryProvider.overrideWithValue(progress),
+          progressionAccountProvider.overrideWithValue(a),
+          levelUpSeenStoreProvider.overrideWithValue(seen),
+        ],
+      );
+      addTearDown(c.dispose);
+      c.listen(progressProvider(a), (_, _) {});
+      await c.read(progressProvider(a).future);
+      progress.byAccount[a] = const ProgressSnapshot(
+        coinBalance: 1100,
+        xp: 80,
+        score: 0,
+      );
+
+      await c
+          .read(kioskPurchaseProvider(a).notifier)
+          .buy(await item(c, 'shirt_navy'));
+      await pumpEventQueue();
+
+      expect(c.read(kioskPurchaseProvider(a)).done?.coinBalance, 900);
+      expect(c.read(progressProvider(a)).value?.coinBalance, 1100);
     });
 
     test('ein anderes Teil bekommt eine neue Operation', () async {
@@ -196,6 +234,23 @@ void main() {
     expect(conflict.reads, 2);
   });
 
+  test('P70: Besitz bleibt, wenn ein Teil aus dem Katalog verschwindet '
+      '(zurück auf Entwurf)', () async {
+    // Der Katalog zeigt nur aktive Teile; das gekaufte Sticker-Teil steht
+    // dort nicht mehr, im Besitz laut get_my_customization schon.
+    kiosk.equipments[a] = const KioskEquipment(
+      version: 1,
+      itemsBySlot: <String, String>{},
+      ownedKeys: <String>{'sticker_old'},
+    );
+    final ProviderContainer c = scope();
+    c.listen(ownedItemKeysProvider, (_, _) {});
+    await c.read(kioskCatalogProvider(a).future);
+    await c.read(kioskEquipmentProvider(a).future);
+    await pumpEventQueue();
+    expect(c.read(ownedItemKeysProvider), contains('sticker_old'));
+  });
+
   group('Hinweis beim Level-Aufstieg', () {
     LevelRewards rewards(int level) => LevelRewards(
       xp: 0,
@@ -266,6 +321,60 @@ void main() {
       expect(seen.read(a), 1);
     });
 
+    test('P70: scheitert die Anfrage, liest der Aufstieg das Guthaben '
+        'trotzdem neu', () async {
+      await seen.write(a, 2);
+      kiosk.rewardsError = const KioskUnreachable('x');
+      final ProviderContainer c = scope();
+      c.listen(levelUpNoticeProvider, (_, _) {});
+      await c.read(progressProvider(a).future);
+      await pumpEventQueue();
+
+      c
+          .read(progressProvider(a).notifier)
+          .applyServerTotals(coinBalance: 1010, xp: 130, score: 0);
+      progress.byAccount[a] = const ProgressSnapshot(
+        coinBalance: 1110,
+        xp: 130,
+        score: 0,
+      );
+      await pumpEventQueue();
+
+      expect(seen.read(a), 2);
+      expect(c.read(progressProvider(a)).value?.coinBalance, 1110);
+    });
+
+    test('P70: ohne Merkzettel liest der Aufstieg das Guthaben trotzdem '
+        'neu', () async {
+      // Ein Gerätespeicher, der still nicht schreibt, hält „noch nichts
+      // gemerkt“ fest.
+      final ProviderContainer c = ProviderContainer(
+        overrides: [
+          kioskRepositoryProvider.overrideWithValue(kiosk),
+          progressRepositoryProvider.overrideWithValue(progress),
+          progressionAccountProvider.overrideWithValue(a),
+          levelUpSeenStoreProvider.overrideWithValue(_ForgetfulStore()),
+        ],
+      );
+      addTearDown(c.dispose);
+      c.listen(levelUpNoticeProvider, (_, _) {});
+      await c.read(progressProvider(a).future);
+      await pumpEventQueue();
+
+      c
+          .read(progressProvider(a).notifier)
+          .applyServerTotals(coinBalance: 1010, xp: 130, score: 0);
+      progress.byAccount[a] = const ProgressSnapshot(
+        coinBalance: 1110,
+        xp: 130,
+        score: 0,
+      );
+      await pumpEventQueue();
+
+      expect(c.read(progressProvider(a)).value?.coinBalance, 1110);
+      expect(c.read(levelUpNoticeProvider), isEmpty);
+    });
+
     test('ein Gast bekommt nichts und fragt nichts', () async {
       final ProviderContainer c = scope(account: null);
       c.listen(levelUpNoticeProvider, (_, _) {});
@@ -274,6 +383,48 @@ void main() {
       expect(kiosk.calls, isEmpty);
     });
   });
+}
+
+/// Antwortet beim Kauf wie ein wiederholter Aufruf: mit der Quittung des
+/// ersten Versuchs und deren Guthaben.
+class _StaleReceipt extends _ConflictOnce {
+  _StaleReceipt(super.inner);
+
+  @override
+  Future<KioskPurchase> buy(
+    String account, {
+    required String itemId,
+    required int shownPrice,
+    required String operationId,
+  }) async => const KioskPurchase(
+    itemKey: 'shirt_navy',
+    slot: 'shirt',
+    alreadyOwned: false,
+    paidCoins: 100,
+    coinBalance: 900,
+  );
+
+  @override
+  Future<KioskEquipment> equip(
+    String account, {
+    required String slot,
+    required String? itemId,
+    required int expectedVersion,
+  }) => _inner.equip(
+    account,
+    slot: slot,
+    itemId: itemId,
+    expectedVersion: expectedVersion,
+  );
+}
+
+/// Ein Gerätespeicher, der nie etwas behält.
+class _ForgetfulStore implements LevelUpSeenStore {
+  @override
+  int? read(String account) => null;
+
+  @override
+  Future<void> write(String account, int level) async {}
 }
 
 class _ConflictOnce implements KioskRepository {
