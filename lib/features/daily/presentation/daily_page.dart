@@ -2,8 +2,9 @@
 /// `daily-story.jsx:504-1056` am Stand `e24d67d` (P22).
 ///
 /// Ratefrage, Stempel, kurze Geschichte, Woche und Statistik, danach
-/// „Nächste Geschichte“ quer durch die Städte. Teilen, Reiseliste, „Mehr über
-/// …“ und die Stadt-Auswahl fehlen noch (`docs/rebuild/p22-daily.md`).
+/// „Nächste Geschichte“ quer durch die Städte. Seit P64 auch Reiseliste,
+/// „Mehr über …“, „Mehr aus einer Stadt“ und der Hinweis zum gesammelten
+/// Fakt (`docs/rebuild/p64-daily.md`); Teilen wartet auf J49.
 library;
 
 import 'package:fact_app/core/localization/app_strings.dart';
@@ -15,6 +16,7 @@ import 'package:fact_app/features/daily/application/daily_session.dart';
 import 'package:fact_app/features/daily/domain/daily_stats.dart';
 import 'package:fact_app/features/daily/domain/daily_walk.dart';
 import 'package:fact_app/features/daily/domain/entities/daily_story.dart';
+import 'package:fact_app/features/daily/presentation/daily_city_extras.dart';
 import 'package:fact_app/features/daily/presentation/daily_number_text.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -25,8 +27,13 @@ class DailyPage extends ConsumerWidget {
   const DailyPage({
     required this.onClose,
     required this.onBackToMap,
+    this.onOpenCity,
     super.key,
   });
+
+  /// Öffnet eine Stadt aus „Mehr über …“ oder der Reiseliste: ihr Intro,
+  /// ohne Intro die Karte dort. Kommt aus der App-Komposition (P64).
+  final ValueChanged<String>? onOpenCity;
 
   /// Schließen.
   final VoidCallback onClose;
@@ -80,8 +87,13 @@ class DailyPage extends ConsumerWidget {
       DailyPhase.ready when card == null => _End(
         state: state,
         onBackToMap: onBackToMap,
+        onOpenCity: onOpenCity,
       ),
-      DailyPhase.ready => _CardView(state: state, session: session),
+      DailyPhase.ready => _CardView(
+        state: state,
+        session: session,
+        onOpenCity: onOpenCity,
+      ),
     };
 
     return Scaffold(
@@ -100,6 +112,8 @@ class DailyPage extends ConsumerWidget {
                           .text(
                             card == null || card.isToday
                                 ? 'daily.kicker'
+                                : card.inCity
+                                ? 'daily.cities.kicker'
                                 : 'daily.feed.kicker',
                           )
                           .toUpperCase(),
@@ -160,10 +174,15 @@ class _Message extends StatelessWidget {
 }
 
 class _End extends ConsumerWidget {
-  const _End({required this.state, required this.onBackToMap});
+  const _End({
+    required this.state,
+    required this.onBackToMap,
+    required this.onOpenCity,
+  });
 
   final DailySessionState state;
   final VoidCallback onBackToMap;
+  final ValueChanged<String>? onOpenCity;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -184,16 +203,22 @@ class _End extends ConsumerWidget {
           ),
         ),
         if (!nothingEver) _StatsView(stats: stats),
+        DailyWishList(onOpenCity: onOpenCity),
       ],
     );
   }
 }
 
 class _CardView extends ConsumerStatefulWidget {
-  const _CardView({required this.state, required this.session});
+  const _CardView({
+    required this.state,
+    required this.session,
+    required this.onOpenCity,
+  });
 
   final DailySessionState state;
   final DailySession session;
+  final ValueChanged<String>? onOpenCity;
 
   @override
   ConsumerState<_CardView> createState() => _CardViewState();
@@ -223,6 +248,10 @@ class _CardViewState extends ConsumerState<_CardView> {
     final String languageCode = ref.watch(appLanguageProvider).code;
 
     return ListView(
+      // Eine neue Karte beginnt oben (`scrollTop = 0`, `:552`): eine eigene
+      // Liste je Geschichte. Sonst stand nach der Wahl einer Stadt unten die
+      // Leiste, und die neue Geschichte oben blieb ungesehen.
+      key: ValueKey<String>('daily-card-${question.storyId}'),
       padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
       children: <Widget>[
         if (state.storyGone)
@@ -314,6 +343,11 @@ class _CardViewState extends ConsumerState<_CardView> {
               ),
             ],
           ),
+          DailyStoryCityActions(
+            cityId: reveal.cityId ?? question.cityId ?? record.cityId,
+            factId: reveal.factId,
+            onOpenCity: widget.onOpenCity,
+          ),
           if (state.stats case final DailyStats stats) _StatsView(stats: stats),
           if (walk.canAdvance)
             Padding(
@@ -324,7 +358,15 @@ class _CardViewState extends ConsumerState<_CardView> {
                 child: Text(strings.text('daily.next')),
               ),
             ),
+          if (walk.canAdvance)
+            DailyCityStrip(
+              choices: walk.cityChoices,
+              selected: walk.cityFilter,
+              onPick: widget.session.pickCity,
+              onClear: widget.session.clearCity,
+            ),
         ],
+        DailyWishList(onOpenCity: widget.onOpenCity),
       ],
     );
   }

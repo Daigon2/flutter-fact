@@ -510,7 +510,7 @@ Jagd-Feinschliff und Creator bei ihren Schritten nach v1.
   (`screen-wallet.jsx:568-582`, öffnet P43). *Fertig, wenn* alle vier in DE und
   EN mit Einzahl stehen und getestet sind.
   Erledigt: alle vier, „in der Stadt“ im Inhaltsverzeichnis wie die Quelle, gelesen aus `get_daily_history`, Karte fliegt zur Stadt; E-164 bis E-166, J55, D25, `p63-reisebuch.md`.
-- [ ] **P64 Daily-Reste** (`p22-daily.md`, „Nicht gebaut“). Reiseliste „Stadt
+- [x] **P64 Daily-Reste** (`p22-daily.md`, „Nicht gebaut“). Erledigt am 19.12.2026, `p64-daily.md`: Reiseliste je Konto, Stadt-Auswahl, „Mehr über …“, gesammelt-Hinweis, Fortsetzen, Zeitzone über einen Plattformkanal; E-167 bis E-169, D26, J56. Reiseliste „Stadt
   für meine Reise merken“ lokal wie `fact_trip_wishlist` (`daily-story.jsx:95-110`,
   auch im Stadt-Intro), „Mehr aus einer Stadt“, „Mehr über …“, Hinweis „kennst
   du schon“ beim Sammeln, Fortsetzen nach zehn Minuten (`:494-499`), Zeitzone über

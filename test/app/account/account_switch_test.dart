@@ -578,4 +578,11 @@ final class _Daily implements DailyRepository {
   @override
   Future<List<DailyEntry>> history({required String languageCode}) async =>
       const <DailyEntry>[];
+
+  @override
+  Future<int> setTimezone({
+    required String zone,
+    required int expectedVersion,
+    required String operationId,
+  }) => throw UnimplementedError();
 }

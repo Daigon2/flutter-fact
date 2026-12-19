@@ -1,4 +1,8 @@
+import 'package:fact_app/features/daily/domain/daily_resume.dart';
 import 'package:fact_app/features/daily/domain/entities/daily_story.dart';
+
+/// Eine Stadt in „Mehr aus einer Stadt“ mit der Zahl offener Geschichten.
+typedef DailyCityChoice = ({String cityId, int count});
 
 /// Eine Karte im Vollbild.
 final class DailyCard {
@@ -7,6 +11,7 @@ final class DailyCard {
     required this.question,
     required this.isToday,
     required this.isReadCard,
+    this.inCity = false,
   });
 
   /// Die Frage.
@@ -17,6 +22,9 @@ final class DailyCard {
 
   /// Lese-Karte: die Geschichte steht gleich offen da, ohne Frage.
   final bool isReadCard;
+
+  /// Kommt aus der gewählten Stadt, Kopfzeile „Mehr aus dieser Stadt“.
+  final bool inCity;
 }
 
 /// Der Weg durch heute und den Feed, `DailyStorySheet` in
@@ -38,14 +46,20 @@ final class DailyWalk {
     required this._queue,
     required this._records,
     required this.card,
-    required this._feedCount,
+    required this.feedCount,
+    this.cityFilter,
   });
 
   /// Beginnt mit [feed]. [localRecords] sind die Einträge am Gerät, die der
   /// Server noch nicht kennt.
+  ///
+  /// Mit [resume] geht es weiter, wo jemand war ([resumeKind], P64): dieselbe
+  /// Karte, oder am selben Tag eine neue mit Stadt und Rätsel-Takt.
   factory DailyWalk.start({
     required DailyFeed feed,
     Iterable<DailyRecord> localRecords = const <DailyRecord>[],
+    DailyResume? resume,
+    DailyResumeKind resumeKind = DailyResumeKind.none,
   }) {
     final Map<String, DailyRecord> records = <String, DailyRecord>{};
     void remember(DailyRecord record) =>
@@ -56,6 +70,10 @@ final class DailyWalk {
       remember(scheduledRecord);
     }
     localRecords.forEach(remember);
+    final DailyRecord? resumedRecord = resume?.record;
+    if (resumeKind == DailyResumeKind.sameCard && resumedRecord != null) {
+      remember(resumedRecord);
+    }
 
     final DailyEntry? scheduled = feed.today;
     final DailyRecord? scheduledDone = scheduled == null
@@ -88,6 +106,18 @@ final class DailyWalk {
       card: null,
       feedCount: 0,
     );
+    if (resume != null && resumeKind == DailyResumeKind.sameCard) {
+      return empty._with(
+        card: resume.card,
+        feedCount: resume.feedCount,
+        cityFilter: resume.cityFilter,
+      );
+    }
+    if (resume != null && resumeKind == DailyResumeKind.sameDay) {
+      return empty
+          ._with(cityFilter: resume.cityFilter)
+          ._next(resume.feedCount + 1);
+    }
     if (today != null && !records.containsKey(today.question.storyId)) {
       return empty._with(
         card: DailyCard(
@@ -112,9 +142,51 @@ final class DailyWalk {
   /// Die Karte, die gerade offen ist, `null` am Ende.
   final DailyCard? card;
 
+  /// Der Rätsel-Takt: jede vierte Feed-Karte ist ein Rätsel.
+  final int feedCount;
+
+  /// Die gewählte Stadt aus „Mehr aus einer Stadt“, `null` für alle.
+  final String? cityFilter;
+
   final List<DailyQuestion> _queue;
   final Map<String, DailyRecord> _records;
-  final int _feedCount;
+
+  /// Die Städte mit offenen Geschichten, die meisten zuerst (`cityChoices`,
+  /// `:611-612`). Ohne die offene Karte und ohne „Welche Stadt?“, deren
+  /// Antwort sonst feststünde.
+  List<DailyCityChoice> get cityChoices {
+    final Map<String, int> counts = <String, int>{};
+    for (final DailyQuestion question in _open) {
+      final String? city = question.cityId;
+      if (city != null && question.format != DailyFormat.city) {
+        counts[city] = (counts[city] ?? 0) + 1;
+      }
+    }
+    final List<DailyCityChoice> choices = <DailyCityChoice>[
+      for (final MapEntry<String, int> entry in counts.entries)
+        (cityId: entry.key, count: entry.value),
+    ];
+    // `sort` ist nicht stabil; bei gleicher Zahl bleibt die Feed-Reihenfolge.
+    final List<String> order = counts.keys.toList();
+    choices.sort((DailyCityChoice a, DailyCityChoice b) {
+      final int byCount = b.count.compareTo(a.count);
+      return byCount != 0
+          ? byCount
+          : order.indexOf(a.cityId).compareTo(order.indexOf(b.cityId));
+    });
+    return choices;
+  }
+
+  Iterable<DailyQuestion> get _open => _queue.where(
+    (DailyQuestion q) =>
+        !_records.containsKey(q.storyId) && q.storyId != card?.question.storyId,
+  );
+
+  DailyQuestion? _firstIn(String cityId) => _open
+      .where(
+        (DailyQuestion q) => q.cityId == cityId && q.format != DailyFormat.city,
+      )
+      .firstOrNull;
 
   /// Alle bekannten Einträge, je Geschichte der erste.
   Iterable<DailyRecord> get records => _records.values;
@@ -143,20 +215,47 @@ final class DailyWalk {
   }
 
   /// Die nächste Karte, oder das Ende.
-  DailyWalk advance() => _next(_feedCount + 1);
+  DailyWalk advance() => _next(feedCount + 1);
+
+  /// Wählt [cityId] (`pickCity`, `:607`): gibt es dort eine offene
+  /// Geschichte, kommt sie als nächste Karte. Die Wahl gilt so oder so.
+  DailyWalk pickCity(String cityId) {
+    final DailyWalk chosen = _with(cityFilter: cityId);
+    final DailyQuestion? first = _firstIn(cityId);
+    if (first == null) {
+      return chosen;
+    }
+    return chosen._show(first, feedCount + 1, inCity: true);
+  }
+
+  /// „Alle Städte“: die Wahl ist aufgehoben, die Karte bleibt.
+  DailyWalk clearCity() => _with(clearCityFilter: true);
+
+  DailyWalk _show(DailyQuestion question, int count, {required bool inCity}) =>
+      _with(
+        card: DailyCard(
+          question: question,
+          isToday: false,
+          isReadCard: count % _quizEvery != _quizEvery - 1,
+          inCity: inCity,
+        ),
+        feedCount: count,
+      );
 
   DailyWalk _next(int feedCount) {
+    final String? city = cityFilter;
+    if (city != null) {
+      final DailyQuestion? inCity = _firstIn(city);
+      if (inCity != null) {
+        return _show(inCity, feedCount, inCity: true);
+      }
+      // Die Stadt ist leer: weiter quer durch alle (`:603`).
+      return _with(clearCityFilter: true)._next(feedCount);
+    }
     for (final DailyQuestion question in _queue) {
       if (!_records.containsKey(question.storyId) &&
           question.storyId != card?.question.storyId) {
-        return _with(
-          card: DailyCard(
-            question: question,
-            isToday: false,
-            isReadCard: feedCount % _quizEvery != _quizEvery - 1,
-          ),
-          feedCount: feedCount,
-        );
+        return _show(question, feedCount, inCity: false);
       }
     }
     // Sicherheitsnetz der Quelle (`:600`): ist heute noch offen, kommt es
@@ -182,12 +281,15 @@ final class DailyWalk {
     bool clearCard = false,
     Map<String, DailyRecord>? records,
     int? feedCount,
+    String? cityFilter,
+    bool clearCityFilter = false,
   }) => DailyWalk._(
     serverDay: serverDay,
     today: today,
     queue: _queue,
     records: records ?? _records,
     card: clearCard ? null : (card ?? this.card),
-    feedCount: feedCount ?? _feedCount,
+    feedCount: feedCount ?? this.feedCount,
+    cityFilter: clearCityFilter ? null : (cityFilter ?? this.cityFilter),
   );
 }

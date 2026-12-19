@@ -42,6 +42,9 @@ final class FakeDailyRepository implements DailyRepository {
 
   static final DateTime day = DateTime.utc(2026, 12, 17);
 
+  /// Der Fakt in jeder Auflösung (P64), `null` ohne.
+  int? revealFactId;
+
   @override
   Future<DailyFeed> feed({
     required String languageCode,
@@ -81,7 +84,7 @@ final class FakeDailyRepository implements DailyRepository {
     }
     final String story = versionId.substring(2);
     final DailyOutcome outcome =
-        _byStory[story] ?? _outcome(versionId, action, choiceId);
+        _byStory[story] ?? _outcome(versionId, action, choiceId, revealFactId);
     _byStory[story] = outcome;
     _byOperation[operationId] = outcome;
     return outcome;
@@ -104,7 +107,7 @@ final class FakeDailyRepository implements DailyRepository {
       recordedAt: null,
     ));
     _check(versionId);
-    return _outcome(versionId, action, choiceId);
+    return _outcome(versionId, action, choiceId, revealFactId);
   }
 
   /// Was `history` liefert, je Sprache (P63).
@@ -118,6 +121,29 @@ final class FakeDailyRepository implements DailyRepository {
   Future<List<DailyEntry>> history({required String languageCode}) async {
     historyCalls++;
     return historyResult[languageCode] ?? const <DailyEntry>[];
+  }
+
+  /// Die Zone des Kontos beim Server und ihre Fassung (P64).
+  String? zone;
+
+  /// Die Fassung der Zone, 0 ohne Eintrag.
+  int zoneVersion = 0;
+
+  /// Alle Aufrufe von `setTimezone` als (Zone, erwartete Fassung).
+  final List<(String, int)> zoneCalls = <(String, int)>[];
+
+  @override
+  Future<int> setTimezone({
+    required String zone,
+    required int expectedVersion,
+    required String operationId,
+  }) async {
+    zoneCalls.add((zone, expectedVersion));
+    if (expectedVersion != zoneVersion) {
+      throw const DailyVersionConflict(code: '40001');
+    }
+    this.zone = zone;
+    return ++zoneVersion;
   }
 
   void _check(String versionId) {
@@ -134,6 +160,7 @@ final class FakeDailyRepository implements DailyRepository {
     String versionId,
     DailyAction action,
     String? choiceId,
+    int? factId,
   ) {
     final String story = versionId.substring(2);
     return DailyOutcome(
@@ -153,6 +180,7 @@ final class FakeDailyRepository implements DailyRepository {
           source: 'Quelle',
           correctChoiceId: 'c2',
           cityId: 'stadt-$story',
+          factId: factId,
         ),
         'en': DailyReveal(
           title: 'Title $story',
@@ -160,6 +188,7 @@ final class FakeDailyRepository implements DailyRepository {
           source: 'Source',
           correctChoiceId: 'c2',
           cityId: 'stadt-$story',
+          factId: factId,
         ),
       },
     );

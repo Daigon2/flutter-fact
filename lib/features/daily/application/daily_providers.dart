@@ -1,4 +1,5 @@
 import 'package:fact_app/core/types/operation_id.dart';
+import 'package:fact_app/features/daily/application/daily_extras_providers.dart';
 import 'package:fact_app/features/daily/domain/entities/daily_story.dart';
 import 'package:fact_app/features/daily/domain/failures/daily_failure.dart';
 import 'package:fact_app/features/daily/domain/repositories/daily_repository.dart';
@@ -126,7 +127,7 @@ final dailyFeedProvider = FutureProvider.autoDispose
         for (final DailyRecord record in ref.watch(dailyGuestRecordsProvider))
           record.storyId,
       };
-      return ref
-          .watch(dailyRepositoryProvider)
-          .feed(languageCode: key.languageCode, exclude: exclude);
+      ref.watch(dailyRepositoryProvider);
+      // P64: für ein Konto zuerst die Zone des Geräts, damit der Tag stimmt.
+      return loadDailyFeed(ref, key, exclude: exclude);
     }, retry: (int retryCount, Object error) => null);

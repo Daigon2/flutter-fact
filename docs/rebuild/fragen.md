@@ -456,6 +456,28 @@ Einträge, ältere fehlen in der Liste).
 **Empfehlung:** 1, solange niemand mehr als ein paar Dutzend Geschichten als
 Gast liest. Wenn die Aufrufe auffallen: 3.
 
+### D26 Zone des Kontos: woher kennt die App die Fassung, und was gilt für Gäste?
+**Lage, gebaut mit P64:** Den Daily-Tag rechnet der Server nach der Zone des
+Kontos (`app.daily_account_settings`), ohne Eintrag nach `Europe/Berlin`. Die
+App setzt die Zone jetzt über `set_daily_timezone`, sobald das Gerät in einer
+anderen steht. Die Funktion verlangt die erwartete Fassung
+(`p_expected_version`), aber keine Funktion liefert sie zum Lesen. Die App
+merkt sich deshalb je Konto die zuletzt bestätigte Fassung am Gerät. Nach einer
+Neuinstallation, oder wenn ein zweites Gerät die Zone geändert hat, kennt sie
+die Fassung nicht: der Aufruf endet mit `40001`, und die Zone bleibt, wie sie
+war, bis zum nächsten Start der App. Gäste können die Zone gar nicht setzen
+(nur `authenticated`); für sie wechselt der Tag immer um 4 Uhr Berliner Zeit,
+in New York also um 22 Uhr.
+**Möglichkeiten:**
+1. `get_daily_feed` liefert neben `timezone` auch die Fassung
+   (`timezone_version`). Eine Zeile im Vertrag, keine neue Tabelle.
+2. `set_daily_timezone` nimmt `null` als „gilt, was zuletzt kam“.
+3. Für Gäste ein Parameter `p_timezone` an `get_daily_feed` und
+   `reveal_daily_guess`, geprüft wie `daily_valid_timezone`.
+
+**Empfehlung:** 1 jetzt, 3 vor dem Start im Ausland. Bis dahin läuft die App
+mit der gemerkten Fassung und gibt bei einem Konflikt still auf.
+
 ## An Janek
 
 ### J49 Teilen von Akte und Tagesgeschichte
@@ -581,6 +603,26 @@ nur, wenn die Stadt zu sehen ist. Rückholbar in einer Zeile
 (`findVolumeOnMap` in `lib/app/collection/library_links.dart`).
 
 **Entschieden (19.12.2026, nach Janeks Regel wie empfohlen):** die Karte fliegt zur Stadt, so gebaut in P63.
+
+### J56 Was passiert mit der Reiseliste beim Anmelden und Abmelden?
+**Lage, gebaut mit P64:** In der PWA gehört die Reiseliste
+(`fact_trip_wishlist`) dem Gerät. Beim Abmelden bleibt sie stehen, und wer
+sich danach anmeldet, sieht die Reiseziele des Vorgängers (E-168). Im Neubau
+gehört sie dem Gast oder einem Konto, das Abmelden löscht die des Kontos.
+Offen ist, was beim Anmelden mit der Liste des Gastes passiert.
+**Möglichkeiten:**
+1. Sie wandert ins Konto, wie die gesammelten Fakten (so gebaut). Danach ist
+   die Gast-Liste leer.
+2. Sie bleibt beim Gast, das Konto beginnt leer.
+3. Die Liste kommt auf den Server und ist auf jedem Gerät dieselbe (braucht
+   eine Tabelle, also Dairen).
+
+**Empfehlung:** 1. Wer sich nach dem Merken anmeldet, will seine Städte
+behalten. Rückholbar in `TripWishlist.build`
+(`lib/features/daily/application/daily_extras_providers.dart`). 3 erst, wenn
+jemand mehrere Geräte nutzt.
+
+**Entschieden (19.12.2026, nach Janeks Regel wie empfohlen):** die Reiseliste des Gastes geht beim Anmelden ins Konto, so gebaut in P64.
 
 ### J45 Zu blasse Schrift: welche Farben bekommen Texte?
 **Lage, gemessen mit P20:** Flutter prüft in Tests den Kontrast nach WCAG

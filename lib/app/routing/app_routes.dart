@@ -47,6 +47,7 @@ import 'package:fact_app/app/account/account_sign_out.dart';
 import 'package:fact_app/app/city/city_flows.dart';
 import 'package:fact_app/app/city/city_intro_host.dart';
 import 'package:fact_app/app/collection/library_links.dart';
+import 'package:fact_app/app/daily/daily_city_links.dart';
 import 'package:fact_app/app/daily/map_daily_composition.dart';
 import 'package:fact_app/app/onboarding/onboarding_host.dart';
 import 'package:fact_app/app/onboarding/onboarding_providers.dart';
@@ -733,9 +734,18 @@ class DailyRoute extends GoRouteData with $DailyRoute {
   const DailyRoute();
 
   @override
-  Widget build(BuildContext context, GoRouterState state) => DailyPage(
-    onClose: () => _closeToMap(context),
-    onBackToMap: () => const MapRoute().go(context),
+  Widget build(BuildContext context, GoRouterState state) => Consumer(
+    builder: (BuildContext context, WidgetRef ref, Widget? child) => DailyPage(
+      onClose: () => _closeToMap(context),
+      onBackToMap: () => const MapRoute().go(context),
+      // P64: „Mehr über …“ und die Reiseliste, über `lib/app/daily/`.
+      onOpenCity: (String cityId) => openDailyCity(
+        context,
+        ref,
+        cityId,
+        showMap: () => const MapRoute().go(context),
+      ),
+    ),
   );
 }
 

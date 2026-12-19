@@ -38,3 +38,10 @@ final class DailyWrongIdentity extends DailyFailure {
   /// Erzeugt den Fehler.
   const DailyWrongIdentity({super.code, super.stackTrace});
 }
+
+/// Der Server kennt einen anderen Stand als den erwarteten (`40001`), etwa
+/// weil ein anderes Gerät die Zone des Kontos schon gesetzt hat (P64).
+final class DailyVersionConflict extends DailyFailure {
+  /// Erzeugt den Fehler.
+  const DailyVersionConflict({super.code, super.stackTrace});
+}

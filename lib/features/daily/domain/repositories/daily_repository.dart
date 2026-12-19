@@ -37,6 +37,16 @@ abstract interface class DailyRepository {
   /// [languageCode] (P63). Nur für ein Konto; ein Gast bekommt
   /// [DailyWrongIdentity].
   Future<List<DailyEntry>> history({required String languageCode});
+
+  /// Setzt die Zone, nach der der Server den Daily-Tag eines Kontos rechnet
+  /// (`set_daily_timezone`, P64). [expectedVersion] ist die zuletzt
+  /// bestätigte Fassung, 0 ohne Eintrag. Liefert die neue Fassung; ein
+  /// anderer Stand wirft [DailyVersionConflict].
+  Future<int> setTimezone({
+    required String zone,
+    required int expectedVersion,
+    required String operationId,
+  });
 }
 
 /// Der Standard, bis `bootstrap.dart` die Supabase-Umsetzung einsetzt.
@@ -77,6 +87,13 @@ class _UnavailableDailyRepository implements DailyRepository {
   @override
   Future<List<DailyEntry>> history({required String languageCode}) async =>
       throw _failure;
+
+  @override
+  Future<int> setTimezone({
+    required String zone,
+    required int expectedVersion,
+    required String operationId,
+  }) async => throw _failure;
 }
 
 /// Was ein Gast am Gerät beantwortet hat, bis es beim Anmelden ins Konto geht.

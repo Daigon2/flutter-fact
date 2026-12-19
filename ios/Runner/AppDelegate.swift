@@ -12,5 +12,18 @@ import UIKit
 
   func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
     GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
+    // P64: die IANA-Zone des Geräts für den Daily-Tag des Servers
+    // (lib/services/time_zone/platform_time_zone.dart).
+    if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "FactTimeZone") {
+      let channel = FlutterMethodChannel(
+        name: "fact/time_zone", binaryMessenger: registrar.messenger())
+      channel.setMethodCallHandler { call, result in
+        if call.method == "current" {
+          result(TimeZone.current.identifier)
+        } else {
+          result(FlutterMethodNotImplemented)
+        }
+      }
+    }
   }
 }
