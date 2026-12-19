@@ -504,11 +504,12 @@ Jagd-Feinschliff und Creator bei ihren Schritten nach v1.
   komplett“ am Buchdeckel (`screen-wallet.jsx:479-487`). *Fertig, wenn* die
   Vitrine auf der Spielerkarte erscheint und der Hinweis je Stufe genau einmal kommt.
   Erledigt: Vitrine über `set_showcase_medal`, Rahmen, Siegel-Ecke, Hinweis je Stufe einmal, Stempel als „Stadtsiegel“; E-162, E-163, J54, D24, `p62-medaillen.md`.
-- [ ] **P63 Reisebuch-Reste.** Lücken-Zeile mit „Auf der Karte suchen“
+- [x] **P63 Reisebuch-Reste.** Lücken-Zeile mit „Auf der Karte suchen“
   (`screen-wallet.jsx:233-252`), „N in der Stadt“ am Deckel (`:679`), „Schon
   gelesen“ je Stadt (`daily-story.jsx:419`), „Willkommens-Intro ansehen“
   (`screen-wallet.jsx:568-582`, öffnet P43). *Fertig, wenn* alle vier in DE und
   EN mit Einzahl stehen und getestet sind.
+  Erledigt: alle vier, „in der Stadt“ im Inhaltsverzeichnis wie die Quelle, gelesen aus `get_daily_history`, Karte fliegt zur Stadt; E-164 bis E-166, J55, D25, `p63-reisebuch.md`.
 - [ ] **P64 Daily-Reste** (`p22-daily.md`, „Nicht gebaut“). Reiseliste „Stadt
   für meine Reise merken“ lokal wie `fact_trip_wishlist` (`daily-story.jsx:95-110`,
   auch im Stadt-Intro), „Mehr aus einer Stadt“, „Mehr über …“, Hinweis „kennst

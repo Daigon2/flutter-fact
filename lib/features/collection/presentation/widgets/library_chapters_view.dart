@@ -35,6 +35,7 @@ import 'package:fact_app/features/collection/application/library_categories.dart
 import 'package:fact_app/features/collection/application/library_shelf.dart';
 import 'package:fact_app/features/collection/presentation/library_chapter_look.dart';
 import 'package:fact_app/features/collection/presentation/library_look.dart';
+import 'package:fact_app/features/collection/presentation/widgets/library_gap_row.dart';
 import 'package:fact_app/features/facts/application/fact_category.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -47,6 +48,7 @@ class LibraryChaptersView extends ConsumerWidget {
     required this.chapters,
     this.onBack,
     this.onOpenChapter,
+    this.onFindOnMap,
     super.key,
   });
 
@@ -82,6 +84,10 @@ class LibraryChaptersView extends ConsumerWidget {
   /// ist, hängt an der Sortierung der gesammelten Fakten, und die gehört zum
   /// Lesemodus. `null` heißt „der Lesemodus fehlt noch".
   final void Function(String categoryKey)? onOpenChapter;
+
+  /// Der Weg zur Karte aus der Lücken-Zeile (P63, `:691-695`). Ohne ihn
+  /// steht die Zeile nicht da, wie `if (!onNav) return null` der Quelle.
+  final VoidCallback? onFindOnMap;
 
   /// Der Außenabstand der Kopfkarte, `4px 18px 14px` (`:642`).
   static const EdgeInsets headerPadding = EdgeInsets.fromLTRB(18, 4, 18, 14);
@@ -125,6 +131,11 @@ class LibraryChaptersView extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
             _header(strings, cityColor, cityDark),
+            if (_gapRow(strings) case final Widget gap)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(18, 0, 18, 14),
+                child: gap,
+              ),
             _tocPill(strings, cityColor, cityDark),
             Padding(
               padding: listPadding,
@@ -151,6 +162,20 @@ class LibraryChaptersView extends ConsumerWidget {
           ],
         ),
       ),
+    );
+  }
+
+  /// Die Sammlergeist-Lücke (`:691-695`), solange in der Stadt etwas fehlt.
+  Widget? _gapRow(AppStrings strings) {
+    final VoidCallback? find = onFindOnMap;
+    final int missing = volume.total - volume.collected;
+    if (find == null || missing <= 0) {
+      return null;
+    }
+    return LibraryGapRow(
+      missing: missing,
+      cityName: volume.nameIn(strings.language.code),
+      onFindOnMap: find,
     );
   }
 
@@ -252,10 +277,14 @@ class LibraryChaptersView extends ConsumerWidget {
                               started,
                             ),
                           ),
+                          // „N in der Stadt“ (`:679`, P63): alle Geschichten
+                          // der Stadt, `cityFacts.length`. Vorher
+                          // `~{total} gesamt` aus einem älteren Stand, mit
+                          // einer Tilde vor einer genauen Zahl.
                           _HeaderChip(
                             label: strings.text(
-                              'wallet.chaptersTotal',
-                              params: <String, String>{'total': '$total'},
+                              'wallet.totalInCity',
+                              params: <String, String>{'n': '${volume.total}'},
                             ),
                           ),
                         ],
@@ -505,7 +534,10 @@ class _HeaderChip extends StatelessWidget {
             if (number != null)
               TextSpan(
                 text: '$number ',
-                style: const TextStyle(color: Color(0xFFFFE066)),
+                // Gold `#FFE066` der Quelle misst auf dem Münchner Verlauf
+                // 3,7 bis 4,2 : 1 (P63, E-166). Weiß wie die Zahlen der
+                // Kopfkarte im Regal, nach J47.
+                style: const TextStyle(color: libraryHeaderNumberColor),
               ),
             TextSpan(text: label),
           ],

@@ -92,10 +92,10 @@ eine Antwort (J49 bis J51, D4, D17, D19, D23).
 | Platz in der Rangliste im Kopf | Spec 4.7, `:816-826` | gebaut | P10, P24 |
 | Bereich „Gemerkt“ | Delta A | gebaut | P09c |
 | Doppelzählung der Geschichten | Delta A, `6bec29b` | gebaut | P09b, E-74 |
-| Lücken-Zeile je Stadt mit „Auf der Karte suchen“, „N in der Stadt“ am Deckel | Delta A; `screen-wallet.jsx:233-252`, `:679` | fehlt | P63 |
+| Lücken-Zeile je Stadt mit „Auf der Karte suchen“, „N in der Stadt“ am Deckel | Delta A; `screen-wallet.jsx:233-252`, `:679` | gebaut | P63 (`library_gap_row.dart`), E-165 |
 | Bereich „Meine Geschichten“ | Delta A | fehlt | P66 |
-| „Schon gelesen“ je Stadt | `daily-story.jsx:419`, `screen-wallet.jsx:583`; `p22-daily.md` | fehlt | P63 |
-| Willkommens-Intro erneut ansehen | `screen-wallet.jsx:568-582` | fehlt | P63 |
+| „Schon gelesen“ je Stadt | `daily-story.jsx:419`, `screen-wallet.jsx:583`; `p22-daily.md` | gebaut | P63 (`daily_read_list.dart`), E-164 |
+| Willkommens-Intro erneut ansehen | `screen-wallet.jsx:568-582` | gebaut | P63 (`library_cover_view.dart`) |
 | Stempel „Stadt komplett“ | `screen-wallet.jsx:479-487`; `p23-medaillen.md` | gebaut | P62, als „Stadtsiegel“ (J54) |
 | Bild groß ansehen im Lesemodus | `screen-wallet.jsx:1402`, `:1497` | fehlt | D4 |
 

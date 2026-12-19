@@ -21,6 +21,13 @@ class SupabaseDailyRepository implements DailyRepository {
   /// Raten als Gast.
   static const String guessFunction = 'reveal_daily_guess';
 
+  /// Der Leseverlauf eines Kontos (P63), nur mit Konto aufrufbar.
+  static const String historyFunction = 'get_daily_history';
+
+  /// Das Höchste, was `get_daily_history` annimmt (`between 1 and 100`).
+  /// Ältere Einträge fehlen in „Schon gelesen“; siehe `p63-reisebuch.md`.
+  static const int historyLimit = 100;
+
   /// So viele offene Geschichten holt ein Aufruf, die Obergrenze des Servers.
   static const int feedLimit = 50;
 
@@ -102,6 +109,21 @@ class SupabaseDailyRepository implements DailyRepository {
     return _read(
       guessFunction,
       () => _outcome(answer! as Map<String, Object?>),
+    );
+  }
+
+  @override
+  Future<List<DailyEntry>> history({required String languageCode}) async {
+    final Object? answer = await _call(historyFunction, <String, dynamic>{
+      'p_language': languageCode,
+      'p_limit': historyLimit,
+    });
+    return _read(
+      historyFunction,
+      () => <DailyEntry>[
+        for (final Object? row in answer! as List<Object?>)
+          ?_entry(row! as Map<String, Object?>),
+      ],
     );
   }
 

@@ -116,7 +116,10 @@ Pakete P06 bis P11.
   gespeichert, Tempo nie verdoppelt; E-161, J53, `p61-audio.md`),
   Medaillen-Reste (P62, fertig: Vitrine auf dem Server, kleine Vitrine in
   Pass und Rangliste, Rahmen in Medaillenfarbe, Hinweis je Stufe genau
-  einmal, Stempel am Buchdeckel; E-162, E-163, J54, D24, `p62-medaillen.md`).
+  einmal, Stempel am Buchdeckel; E-162, E-163, J54, D24, `p62-medaillen.md`),
+  Reisebuch-Reste (P63, fertig: Lücken-Zeile mit Flug zur Stadt, „N in der
+  Stadt“, „Schon gelesen“ je Stadt aus dem Server-Verlauf, Intro erneut;
+  E-164 bis E-166, J55, D25, `p63-reisebuch.md`).
   Sie stehen nur in
   `docs/rebuild/queue.md`.
 - **Die Titel** sind die aus `REBUILD_STATUS.md`, wo nötig ins Deutsche

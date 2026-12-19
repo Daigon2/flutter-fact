@@ -86,8 +86,26 @@ class CollectionPage extends ConsumerStatefulWidget {
     this.medalsEarned = 0,
     this.medalSlot,
     this.sealedCities = const <String>{},
+    this.onFindOnMap,
+    this.introCities = const <String>{},
+    this.onReplayIntro,
+    this.readSlotFor,
     super.key,
   });
+
+  /// „Auf der Karte suchen“ aus der Lücken-Zeile (P63), mit dem Bandschlüssel.
+  /// Wohin die Karte fliegt, weiß die App-Komposition.
+  final ValueChanged<String>? onFindOnMap;
+
+  /// Bandschlüssel der Städte mit Willkommens-Intro (P63). Die Intros gehören
+  /// `city`; die App-Komposition reicht die Schlüssel hinein (Regel 8).
+  final Set<String> introCities;
+
+  /// Spielt das Intro einer Stadt noch einmal ab (P63).
+  final ValueChanged<String>? onReplayIntro;
+
+  /// „Schon gelesen“ für einen Band (P63), `null` für keinen. Gehört `daily`.
+  final Widget? Function(String cityKey)? readSlotFor;
 
   /// Wie oft der Reisebuch-Tab erneut angetippt wurde, während er aktiv war.
   ///
@@ -335,6 +353,17 @@ class _CollectionPageState extends ConsumerState<CollectionPage> {
             .where((LibraryChapter chapter) => chapter.isStarted)
             .length,
         sealed: widget.sealedCities.contains(volume.cityKey),
+        onFindOnMap: _findOnMap(volume),
+        onReplayIntro: switch ((
+          widget.onReplayIntro,
+          widget.introCities.contains(volume.cityKey),
+        )) {
+          (final ValueChanged<String> replay, true) => () => replay(
+            volume.cityKey,
+          ),
+          _ => null,
+        },
+        readSlot: widget.readSlotFor?.call(volume.cityKey),
         onBack: () => setState(() {
           _openCityKey = null;
           _view = _LibraryView.library;
@@ -343,6 +372,12 @@ class _CollectionPageState extends ConsumerState<CollectionPage> {
       ),
     );
   }
+
+  VoidCallback? _findOnMap(LibraryVolume volume) =>
+      switch (widget.onFindOnMap) {
+        final ValueChanged<String> find => () => find(volume.cityKey),
+        null => null,
+      };
 
   Widget _chapters(LibraryVolume volume) => SafeArea(
     child: LibraryChaptersView(
@@ -355,6 +390,7 @@ class _CollectionPageState extends ConsumerState<CollectionPage> {
           ref.watch(libraryChaptersProvider(volume.cityKey)).value ??
           const <LibraryChapter>[],
       onBack: () => setState(() => _view = _LibraryView.cover),
+      onFindOnMap: _findOnMap(volume),
       onOpenChapter: (String categoryKey) => setState(() {
         _readerCategoryKey = categoryKey;
         // Ohne Fakt: der Lesemodus nimmt den ersten seiner Folge. Was der

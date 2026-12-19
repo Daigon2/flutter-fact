@@ -9,6 +9,7 @@ import 'package:fact_app/features/collection/presentation/pages/collection_page.
 import 'package:fact_app/features/collection/presentation/widgets/library_book_spine.dart';
 import 'package:fact_app/features/collection/presentation/widgets/library_chapters_view.dart';
 import 'package:fact_app/features/collection/presentation/widgets/library_cover_view.dart';
+import 'package:fact_app/features/collection/presentation/widgets/library_gap_row.dart';
 import 'package:fact_app/features/collection/presentation/widgets/library_header_card.dart';
 import 'package:fact_app/features/collection/presentation/widgets/library_reader_footer.dart';
 import 'package:fact_app/features/collection/presentation/widgets/library_reader_view.dart';
@@ -62,6 +63,10 @@ void main() {
     Widget? medalSlot,
     int medalsEarned = 0,
     ThemeData? theme,
+    ValueChanged<String>? onFindOnMap,
+    Set<String> introCities = const <String>{},
+    ValueChanged<String>? onReplayIntro,
+    Widget? Function(String cityKey)? readSlotFor,
   }) async {
     tester.view
       ..physicalSize = const Size(390, 1800) * 3
@@ -90,6 +95,10 @@ void main() {
               onOpenUncollected: onOpenUncollected,
               medalSlot: medalSlot,
               medalsEarned: medalsEarned,
+              onFindOnMap: onFindOnMap,
+              introCities: introCities,
+              onReplayIntro: onReplayIntro,
+              readSlotFor: readSlotFor,
             ),
           ),
         ),
@@ -612,6 +621,72 @@ void main() {
         ),
         findsOneWidget,
       );
+    });
+  });
+
+  group('Reisebuch-Reste (P63)', () {
+    testWidgets('die Lücke im leeren Band und im Inhaltsverzeichnis nennt '
+        'den Band', (tester) async {
+      final List<String> asked = <String>[];
+      await pumpPage(
+        tester,
+        facts: <Fact>[
+          factWith(id: 1, city: 'Rom'),
+          factWith(id: 2, city: 'München'),
+          factWith(id: 3, city: 'München'),
+        ],
+        collected: <int>[2],
+        onFindOnMap: asked.add,
+      );
+
+      await tester.tap(find.byKey(LibraryBookSpine.spineKey('rom')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(LibraryCoverView.chaptersKey), findsNothing);
+      await tester.tap(find.byKey(LibraryGapRow.buttonKey));
+      expect(asked, <String>['rom']);
+
+      await tester.tap(find.byKey(LibraryCoverView.backKey));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(LibraryBookSpine.spineKey('muenchen')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(LibraryCoverView.chaptersKey));
+      await tester.pumpAndSettle();
+      expect(
+        find.text('1 Geschichte in München wartet noch auf dich'),
+        findsOneWidget,
+      );
+      expect(find.text('2 in der Stadt'), findsOneWidget);
+      await tester.tap(find.byKey(LibraryGapRow.buttonKey));
+      expect(asked, <String>['rom', 'muenchen']);
+    });
+
+    testWidgets('Intro und „Schon gelesen“ nur für ihre Stadt', (tester) async {
+      final List<String> intros = <String>[];
+      await pumpPage(
+        tester,
+        facts: <Fact>[
+          factWith(id: 1, city: 'Rom'),
+          factWith(id: 2, city: 'München'),
+        ],
+        collected: <int>[1, 2],
+        introCities: <String>{'muenchen'},
+        onReplayIntro: intros.add,
+        readSlotFor: (String key) =>
+            key == 'muenchen' ? const Text('gelesen in München') : null,
+      );
+
+      await tester.tap(find.byKey(LibraryBookSpine.spineKey('rom')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(LibraryCoverView.introKey), findsNothing);
+      expect(find.text('gelesen in München'), findsNothing);
+
+      await tester.tap(find.byKey(LibraryCoverView.backKey));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(LibraryBookSpine.spineKey('muenchen')));
+      await tester.pumpAndSettle();
+      expect(find.text('gelesen in München'), findsOneWidget);
+      await tester.tap(find.byKey(LibraryCoverView.introKey));
+      expect(intros, <String>['muenchen']);
     });
   });
 

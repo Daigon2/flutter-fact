@@ -439,6 +439,23 @@ goldenen Kreis.
 **Empfehlung:** 1, beim nächsten Datenbank-PR. Die Stufe ist so öffentlich wie
 die Vitrine selbst, und die App braucht nur ein Feld mehr im Adapter.
 
+### D25 „Schon gelesen“ für Gäste über `reveal_daily_guess`?
+**Lage, gebaut mit P63:** Ein Gast hat am Gerät nur Kennung, Stadt und Tipp
+jeder gelesenen Geschichte (`fact_daily_answers`), keinen Titel. Für
+„Schon gelesen“ am Buchdeckel fragt die App deshalb `reveal_daily_guess`
+mit genau dem gespeicherten Tipp noch einmal, einmal je Geschichte der
+offenen Stadt. Die Funktion speichert nichts und gibt nur zurück, was der
+Gast schon gesehen hat. Konten lesen `get_daily_history` (höchstens 100
+Einträge, ältere fehlen in der Liste).
+**Möglichkeiten:**
+1. So lassen.
+2. Eine schmale Lese-Funktion für Gäste: Titel je Fassung ohne Lösung.
+3. Titel beim Raten am Gerät mitspeichern (keine Server-Änderung, aber ein
+   neues Format von `fact_daily_answers`).
+
+**Empfehlung:** 1, solange niemand mehr als ein paar Dutzend Geschichten als
+Gast liest. Wenn die Aufrufe auffallen: 3.
+
 ## An Janek
 
 ### J49 Teilen von Akte und Tagesgeschichte
@@ -545,6 +562,25 @@ ab P63 „Noch 12 Geschichten“: komplett ist die Stadt dann nicht.
 Rückholbar in einer Zeile.
 
 **Entschieden (19.12.2026, nach Janeks Regel wie empfohlen):** „Stadtsiegel“, so gebaut in P62.
+
+### J55 Wohin führt „Auf der Karte suchen“ im Reisebuch?
+**Lage, gebaut mit P63:** Die Lücken-Zeile („3 Geschichten in Göttingen
+warten noch auf dich“) hat einen Knopf zur Karte. Die PWA schaltet nur auf
+den Karten-Reiter (`screen-wallet.jsx:247`); wer in München steht und den
+Band Göttingen offen hat, sieht dort keine der fehlenden Geschichten (E-165).
+Ähnlich beim Intro aus dem Reisebuch: tippt man darin auf einen Ort, fliegt
+die Karte hin.
+**Möglichkeiten:**
+1. Die Karte fliegt zum Mittelpunkt der Stadt, dann der Reiterwechsel. Beim
+   Intro geht es nur auf die Karte, wenn darin ein Ort gewählt wurde (so
+   gebaut).
+2. Nur der Reiterwechsel wie in der PWA, die Karte bleibt, wo sie war.
+
+**Empfehlung:** 1. Der Knopf verspricht „auf der Karte suchen“, und das geht
+nur, wenn die Stadt zu sehen ist. Rückholbar in einer Zeile
+(`findVolumeOnMap` in `lib/app/collection/library_links.dart`).
+
+**Entschieden (19.12.2026, nach Janeks Regel wie empfohlen):** die Karte fliegt zur Stadt, so gebaut in P63.
 
 ### J45 Zu blasse Schrift: welche Farben bekommen Texte?
 **Lage, gemessen mit P20:** Flutter prüft in Tests den Kontrast nach WCAG

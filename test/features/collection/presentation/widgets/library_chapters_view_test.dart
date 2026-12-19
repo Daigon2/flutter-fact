@@ -5,10 +5,12 @@ import 'package:fact_app/core/theme/app_theme.dart';
 import 'package:fact_app/features/collection/application/library_categories.dart';
 import 'package:fact_app/features/collection/application/library_shelf.dart';
 import 'package:fact_app/features/collection/presentation/widgets/library_chapters_view.dart';
+import 'package:fact_app/features/collection/presentation/widgets/library_gap_row.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../../../support/accessibility.dart';
 import '../../../../support/app_fonts.dart';
 
 /// Das Inhaltsverzeichnis, `02_Frontend/app/screen-wallet.jsx:617-780`.
@@ -34,6 +36,16 @@ void main() {
     total: 20,
   );
 
+  LibraryVolume volumeOf({required int collected, required int total}) =>
+      LibraryVolume(
+        cityKey: munich.cityKey,
+        name: munich.name,
+        palette: munich.palette,
+        hasOwnPalette: true,
+        collected: collected,
+        total: total,
+      );
+
   /// Alle elf Kapitel aus zwei Listen: gesammelt und gesamt.
   ///
   /// **Kürzere Listen werden mit Nullen aufgefüllt.** Ein Test nennt nur die
@@ -55,6 +67,9 @@ void main() {
     required List<LibraryChapter> chapters,
     VoidCallback? onBack,
     void Function(String)? onOpenChapter,
+    VoidCallback? onFindOnMap,
+    LibraryVolume? volume,
+    ThemeData? theme,
     AppLanguage language = AppLanguage.de,
   }) async {
     tester.view
@@ -70,13 +85,14 @@ void main() {
           ),
         ],
         child: MaterialApp(
-          theme: FactTheme.light(),
+          theme: theme ?? FactTheme.light(),
           home: Scaffold(
             body: LibraryChaptersView(
-              volume: munich,
+              volume: volume ?? munich,
               chapters: chapters,
               onBack: onBack,
               onOpenChapter: onOpenChapter,
+              onFindOnMap: onFindOnMap,
             ),
           ),
         ),
@@ -96,10 +112,71 @@ void main() {
       expect(find.text('München'), findsOneWidget);
       expect(find.text('5 Geschichten'), findsOneWidget);
       expect(find.text('2 Kapitel'), findsOneWidget);
-      // `~{total} gesamt` mit der Tilde der Quelle.
-      expect(find.text('~19 gesamt'), findsOneWidget);
+      // P63: `wallet.totalInCity` wie die PWA vom 25.10.2026 (`:679`), die
+      // Zahl aller Geschichten der Stadt (`cityFacts.length`). Vorher
+      // `~{total} gesamt` mit einer Tilde vor einer genauen Zahl.
+      expect(find.text('20 in der Stadt'), findsOneWidget);
+      expect(find.textContaining('~'), findsNothing);
     },
   );
+
+  group('Lücken-Zeile (P63)', () {
+    testWidgets('mit Lücke: Satz in Einzahl und Knopf zur Karte', (
+      tester,
+    ) async {
+      int taps = 0;
+      await pumpChapters(
+        tester,
+        chapters: chaptersOf(<int>[3], <int>[4]),
+        volume: volumeOf(collected: 19, total: 20),
+        onFindOnMap: () => taps++,
+      );
+
+      expect(
+        find.text('1 Geschichte in München wartet noch auf dich'),
+        findsOneWidget,
+      );
+      await tester.tap(find.byKey(LibraryGapRow.buttonKey));
+      expect(taps, 1);
+      await expectMeetsGuidelines(tester);
+    });
+
+    testWidgets('Mehrzahl, englisch, hell und dunkel lesbar', (tester) async {
+      for (final ThemeData theme in <ThemeData>[
+        FactTheme.light(),
+        FactTheme.dark(),
+      ]) {
+        await pumpChapters(
+          tester,
+          chapters: chaptersOf(<int>[3], <int>[4]),
+          onFindOnMap: () {},
+          language: AppLanguage.en,
+          theme: theme,
+        );
+        expect(
+          find.text('15 stories in Munich are still waiting for you'),
+          findsOneWidget,
+        );
+        expect(find.textContaining('Find them on the map'), findsOneWidget);
+        await expectMeetsGuidelines(tester);
+      }
+    });
+
+    testWidgets('ohne Lücke oder ohne Weg zur Karte keine Zeile', (
+      tester,
+    ) async {
+      await pumpChapters(
+        tester,
+        chapters: chaptersOf(<int>[3], <int>[3]),
+        volume: volumeOf(collected: 20, total: 20),
+        onFindOnMap: () {},
+      );
+      expect(find.byKey(LibraryGapRow.rowKey), findsNothing);
+
+      await pumpChapters(tester, chapters: chaptersOf(<int>[3], <int>[4]));
+      expect(find.byKey(LibraryGapRow.rowKey), findsNothing);
+    });
+  });
 
   testWidgets('auf Englisch steht die Stadt englisch in der Kopfkarte', (
     tester,
@@ -300,7 +377,7 @@ void main() {
 
     expect(find.text('Historical'), findsOneWidget);
     expect(find.text('2 Stories'), findsOneWidget);
-    expect(find.text('~7 total'), findsOneWidget);
+    expect(find.text('20 in this city'), findsOneWidget);
     expect(find.text('‹ My Travel Book'), findsOneWidget);
   });
 }

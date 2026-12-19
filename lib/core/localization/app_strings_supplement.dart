@@ -428,18 +428,10 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     // dieser steht für ein fehlendes Datum und nicht für eine
     // fehlende Dauer, und ein Test soll das benennen können.
     'wallet.statSincePlaceholder': '—',
-
-    // Der dritte Chip im Kopf der Kapitelliste,
-    // `screen-wallet.jsx:780`:
-    // `~{total} {lang === 'de' ? 'gesamt' : 'total'}`. Ein Ternär im
-    // JSX, also kein `t()`-Aufruf und kein Schlüssel; **beide Sprachen
-    // stehen aber wörtlich in der Quelle**, wie bei
-    // `fact.sourceMissing`, und genau die sind übernommen.
-    //
-    // Die Tilde ist mit übernommen. Sie sagt „etwa“, obwohl die
-    // Zahl exakt ist: `total` ist `cityFacts.length`. Eine Eigenart der
-    // Quelle und keine Ungenauigkeit von uns.
-    'wallet.chaptersTotal': '~{total} gesamt',
+    // Der dritte Chip im Kopf der Kapitelliste war bis P63
+    // `wallet.chaptersTotal` („~{total} gesamt“, ein Ternär aus einem
+    // älteren Stand). Seit P63 steht dort `wallet.totalInCity` der PWA
+    // vom 25.10.2026 (`screen-wallet.jsx:679`), ohne die Tilde.
     // Medaillen (P23). Namen, Einheiten und Stufen führt die PWA als Daten in
     // `medals.jsx` (`name`, `unit`, `FACT_MEDAL_TIERS`), nicht als Schlüssel.
     // Wortlaut von dort, ohne die weichen Trennstriche.
@@ -635,7 +627,6 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'wallet.shelfVolumeLabel': 'Open {city}, {collected} of {total}',
     'wallet.coverBrand': 'FACT Travel Guide',
     'wallet.statSincePlaceholder': '—',
-    'wallet.chaptersTotal': '~{total} total',
     'medal.name.collector': 'Story Collector',
     'medal.name.globetrotter': 'Globetrotter',
     'medal.name.riddler': 'Riddle Fox',

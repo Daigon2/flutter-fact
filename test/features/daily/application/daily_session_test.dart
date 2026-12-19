@@ -1,4 +1,5 @@
 import 'package:fact_app/features/daily/application/daily_providers.dart';
+import 'package:fact_app/features/daily/application/daily_read_providers.dart';
 import 'package:fact_app/features/daily/application/daily_session.dart';
 import 'package:fact_app/features/daily/domain/entities/daily_story.dart';
 import 'package:fact_app/features/daily/domain/failures/daily_failure.dart';
@@ -130,6 +131,16 @@ void main() {
       expect(server.calls.single.kind, 'submit');
       expect(server.calls.single.operationId, 'op-1');
       expect(guestStore.read(), isEmpty);
+    });
+
+    test('eine Abgabe lädt „Schon gelesen“ neu (P63)', () async {
+      final ProviderContainer c = container(account: 'konto-a');
+      c.listen(dailyReadHistoryProvider(accountKey), (_, _) {});
+      await open(c, accountKey);
+      expect(server.historyCalls, 1);
+      await c.read(dailySessionProvider(accountKey).notifier).choose('c2');
+      await settle();
+      expect(server.historyCalls, 2);
     });
 
     test(

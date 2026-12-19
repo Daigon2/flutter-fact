@@ -6,6 +6,7 @@ import 'package:fact_app/features/collection/application/generated/wallet_cities
 import 'package:fact_app/features/collection/application/library_shelf.dart';
 import 'package:fact_app/features/collection/presentation/library_illustrations.dart';
 import 'package:fact_app/features/collection/presentation/widgets/library_cover_view.dart';
+import 'package:fact_app/features/collection/presentation/widgets/library_gap_row.dart';
 import 'package:fact_app/features/facts/presentation/fact_category_look.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -56,6 +57,9 @@ void main() {
     Size size = const Size(390, 844),
     double textScale = 1,
     bool sealed = false,
+    VoidCallback? onFindOnMap,
+    VoidCallback? onReplayIntro,
+    Widget? readSlot,
   }) async {
     tester.view
       ..physicalSize = size * 3
@@ -81,6 +85,9 @@ void main() {
               onOpenChapters: onOpenChapters,
               year: year,
               sealed: sealed,
+              onFindOnMap: onFindOnMap,
+              onReplayIntro: onReplayIntro,
+              readSlot: readSlot,
             ),
           ),
         ),
@@ -88,6 +95,87 @@ void main() {
     );
     await tester.pump();
   }
+
+  group('P63', () {
+    testWidgets(
+      'ein leerer Band zeigt die Lücke mit Weg zur Karte statt der Kapitel',
+      (tester) async {
+        int taps = 0;
+        int chapters = 0;
+        await pumpCover(
+          tester,
+          volume: volumeWith(collected: 0, total: 1),
+          startedChapters: 0,
+          onFindOnMap: () => taps++,
+          onOpenChapters: () => chapters++,
+        );
+
+        expect(
+          find.text('1 Geschichte in München wartet noch auf dich'),
+          findsOneWidget,
+        );
+        expect(find.byKey(LibraryCoverView.chaptersKey), findsNothing);
+        await tester.tap(find.byKey(LibraryGapRow.buttonKey));
+        expect(taps, 1);
+        expect(chapters, 0, reason: 'der Knopf öffnet nicht den Deckel');
+        await expectMeetsGuidelines(tester);
+      },
+    );
+
+    testWidgets('mit Gesammeltem gehört die Lücke ins Inhaltsverzeichnis', (
+      tester,
+    ) async {
+      await pumpCover(tester, volume: volumeWith(), onFindOnMap: () {});
+      expect(find.byKey(LibraryGapRow.rowKey), findsNothing);
+      expect(find.byKey(LibraryCoverView.chaptersKey), findsOneWidget);
+    });
+
+    testWidgets('Intro erneut ansehen nur mit Intro, deutsch und englisch', (
+      tester,
+    ) async {
+      await pumpCover(tester, volume: volumeWith());
+      expect(find.byKey(LibraryCoverView.introKey), findsNothing);
+
+      int intros = 0;
+      int chapters = 0;
+      await pumpCover(
+        tester,
+        volume: volumeWith(),
+        onReplayIntro: () => intros++,
+        onOpenChapters: () => chapters++,
+      );
+      expect(find.textContaining('Willkommens-Intro ansehen'), findsOneWidget);
+      await tester.tap(find.byKey(LibraryCoverView.introKey));
+      expect(intros, 1);
+      expect(chapters, 0);
+      await expectMeetsGuidelines(tester);
+
+      await pumpCover(
+        tester,
+        volume: volumeWith(),
+        onReplayIntro: () {},
+        language: AppLanguage.en,
+      );
+      expect(find.textContaining('Replay welcome intro'), findsOneWidget);
+    });
+
+    testWidgets('„Schon gelesen“ kommt von außen und steht unter dem Intro', (
+      tester,
+    ) async {
+      await pumpCover(
+        tester,
+        volume: volumeWith(),
+        onReplayIntro: () {},
+        readSlot: const Text('gelesen', key: Key('slot')),
+      );
+      expect(
+        tester.getTopLeft(find.byKey(const Key('slot'))).dy,
+        greaterThan(
+          tester.getTopLeft(find.byKey(LibraryCoverView.introKey)).dy,
+        ),
+      );
+    });
+  });
 
   testWidgets('der Deckel zeigt Marke, Band, Titel und Untertitel', (
     tester,

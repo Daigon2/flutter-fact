@@ -574,4 +574,8 @@ final class _Daily implements DailyRepository {
     String? choiceId,
     num? number,
   }) => throw UnimplementedError();
+
+  @override
+  Future<List<DailyEntry>> history({required String languageCode}) async =>
+      const <DailyEntry>[];
 }
