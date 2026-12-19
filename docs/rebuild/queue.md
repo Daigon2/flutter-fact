@@ -329,10 +329,9 @@ Jagd-Feinschliff und Creator bei ihren Schritten nach v1.
   App-Seite auf Fehler (doppelt kaufen, negativer Stand, Preisänderung, Gast).
   Was er belegt findet, wird mit Test behoben, SQL nur als Migration.
   Erledigt am 19.12.2026 (`docs/rebuild/p70-kiosk-pruefung.md`): vier Befunde mit Test behoben (E-202 bis E-205), eine Migration mit Sperre, 21 neue pgTAP-Tests.
-- [ ] **P71 Text für die Löschseite** (Vorarbeit für P14b). Fertiger Seitentext
-  auf Deutsch und Englisch in `docs/store/konto-loeschen.md`: App-Name, Schritte,
-  was gelöscht wird und was bleibt, Kontaktadresse als Platzhalter. Veröffentlicht
-  wird er außerhalb dieses Repos.
+- [x] **P71 Text für die Löschseite** (Vorarbeit für P14b). Erledigt am 19.12.2026:
+  Seitentext Deutsch und Englisch in `docs/store/konto-loeschen.md`, Platzhalter für
+  Entwickler, Kontakt und Fristen; online erst nach D2 und dem Löschskript aus J67.
 - [x] **P10 Rangliste** über `get_leaderboard` und `get_player_card`.
   Erledigt am 16.12.2026 (`docs/rebuild/p10-rangliste.md`): Liste, eigener
   Platz und Spielerkarte im Profil, Platz im Reisebuch. Geschichten und Titel

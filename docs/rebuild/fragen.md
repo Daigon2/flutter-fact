@@ -950,6 +950,31 @@ auf. Rückholbar: nur Texte.
 
 **Entschieden (19.12.2026, nach Janeks Regel wie empfohlen):** so gebaut in P69; die Sätze sind vorläufig, Janek liest sie.
 
+### J67 Konto löschen ohne App: Frist und Nachweis
+**Lage:** Google Play verlangt eine Webseite, über die man sein Konto ohne App
+löschen lassen kann (P14b). Der Text steht in `docs/store/konto-loeschen.md`, der
+Weg ist eine E-Mail. Das Team kann ein fremdes Konto heute aber nicht löschen:
+`delete_my_account()` nimmt nur das Konto aus dem Token, und „Delete user“ im
+Supabase-Dashboard scheitert an `on delete restrict`. Offen ist außerdem, welche
+Frist die Seite nennt und wie wir prüfen, dass eine Anfrage wirklich vom Konto
+kommt.
+**Möglichkeiten:**
+1. E-Mail von der Adresse des Kontos, erledigt innerhalb eines Monats
+   (Höchstfrist nach Art. 12 Abs. 3 DSGVO). Ausgeführt mit einem SQL-Skript, das
+   die Kontokennung als Token-Inhalt setzt und dieselbe Funktion aufruft. Dairen
+   prüft das am echten Projekt.
+2. Wie 1, aber mit kürzerer Zusage, etwa 7 Tage.
+3. Eine Webseite mit Anmeldung, die selbst `delete_my_account()` aufruft. Keine
+   Handarbeit im Team, dafür muss außerhalb dieses Repos gebaut werden.
+**Empfehlung:** 1. Solche Anfragen werden selten sein, ein Monat hält die
+gesetzliche Frist ein, und gelöscht wird mit genau der getesteten Funktion. Kommt
+eine Mail nicht von der Kontoadresse, schreiben wir an die Kontoadresse und
+löschen erst nach Bestätigung.
+
+**Entschieden (19.12.2026, nach Janeks Regel wie empfohlen):** Möglichkeit 1.
+Das Skript schreibt und prüft Dairen am echten Projekt; bis dahin geht die Seite
+nicht online.
+
 ### J45 Zu blasse Schrift: welche Farben bekommen Texte?
 **Lage, gemessen mit P20:** Flutter prüft in Tests den Kontrast nach WCAG
 (4,5 : 1 für normale Schrift, 3 : 1 ab 18 Punkt). Auf Karte, Akte,
