@@ -5,6 +5,7 @@ import 'package:fact_app/core/localization/app_language.dart';
 import 'package:fact_app/core/localization/language_preference_store.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/app_theme.dart';
+import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/features/progression/application/kiosk_providers.dart';
 import 'package:fact_app/features/progression/application/leaderboard_providers.dart';
 import 'package:fact_app/features/progression/application/progress_providers.dart';
@@ -74,6 +75,7 @@ void main() {
     ThemeData? theme,
     List<RankingCity> cities = const <RankingCity>[],
     Map<String, String> worn = const <String, String>{},
+    bool onSection = false,
   }) async {
     tester.view
       ..physicalSize = size * 3
@@ -109,6 +111,11 @@ void main() {
               GoRoute(
                 path: '/',
                 builder: (context, state) => Scaffold(
+                  // P67: im Profil steht die Rangliste auf `surface2`
+                  // (`ProfileSection`), ohne [onSection] auf `bg`.
+                  backgroundColor: onSection
+                      ? context.factColors.surface2
+                      : null,
                   body: SingleChildScrollView(
                     padding: const EdgeInsets.all(30),
                     child: LeaderboardSection(cities: cities),
@@ -268,13 +275,50 @@ void main() {
       find.bySemanticsLabel(RegExp('ben \\(Du\\), Stadtchronist,')),
       findsOneWidget,
     );
-    final SpecifiedTextContrastGuideline contrast =
-        const SpecifiedTextContrastGuideline();
-    final Evaluation result = await contrast.evaluate(tester);
-    // E-186: die Filterknöpfe darüber fallen schon vor P44c knapp durch;
-    // geprüft wird hier nur, dass der Titel nicht darunter ist.
-    expect(result.reason ?? '', isNot(contains('Stadtchronist')));
+    // Seit P67 (E-186) besteht die ganze Rangliste, nicht nur der Titel.
+    final Evaluation result = await specifiedTextContrastGuideline.evaluate(
+      tester,
+    );
+    expect(result.passed, isTrue, reason: result.reason);
     semantics.dispose();
+  });
+
+  // P67, E-186: die gewählten Filterknöpfe fielen knapp unter 4,5 : 1, weil
+  // `goldText` und `redText` gegen `surface2` gemessen sind und nicht gegen
+  // den getönten Grund des gewählten Knopfs. Geprüft wird jede Wahl, auf
+  // dem Grund im Profil (`surface2`) und auf `bg`, hell und dunkel.
+  group('P67: die ganze Rangliste besteht die Kontrastprüfung', () {
+    const List<RankingCity> cities = <RankingCity>[
+      RankingCity(id: CityId('berlin'), name: 'Berlin'),
+    ];
+    for (final Brightness brightness in Brightness.values) {
+      for (final bool onSection in <bool>[true, false]) {
+        for (final (String period, String city) in <(String, String)>[
+          ('Woche', 'Global'),
+          ('Gesamt', 'Berlin'),
+        ]) {
+          testWidgets('${brightness.name}, ${onSection ? 'surface2' : 'bg'}, '
+              '$period und $city gewählt', (tester) async {
+            repository.ownByAccount['konto-1'] = far;
+            await pumpSection(
+              tester,
+              cities: cities,
+              onSection: onSection,
+              theme: brightness == Brightness.light
+                  ? FactTheme.light()
+                  : FactTheme.dark(),
+            );
+            await tester.tap(find.text(period));
+            await tester.tap(find.text(city));
+            await tester.pumpAndSettle();
+
+            final Evaluation result = await specifiedTextContrastGuideline
+                .evaluate(tester);
+            expect(result.passed, isTrue, reason: result.reason);
+          });
+        }
+      }
+    }
   });
 
   testWidgets('P44c: ohne Titel bleibt die eigene Zeile, wie sie war', (

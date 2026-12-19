@@ -4,6 +4,7 @@ import 'package:fact_app/core/localization/app_language.dart';
 import 'package:fact_app/core/localization/language_preference_store.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/app_theme.dart';
+import 'package:fact_app/features/collection/application/generated/wallet_cities.g.dart';
 import 'package:fact_app/features/collection/application/library_kiosk_look.dart';
 import 'package:fact_app/features/collection/application/library_reader.dart';
 import 'package:fact_app/features/collection/application/library_shelf.dart';
@@ -122,21 +123,40 @@ void main() {
   LibraryReaderPage single(Fact fact) =>
       LibraryReaderPage(fact: fact, number: 1, count: 1);
 
-  /// Die Texte, die die Kontrastprüfung bemängelt, aus ihrer Begründung.
-  Future<Set<String>> contrastFailures(
+  /// Ein Band in der Palette [record].
+  LibraryVolume volumeOf(WalletCityRecord record) => LibraryVolume(
+    cityKey: record.key,
+    name: record.name.de,
+    palette: record,
+    hasOwnPalette: record.key.isNotEmpty,
+    collected: 3,
+    total: 20,
+  );
+
+  /// Prüft die ganze Seite: mittlere Seite (beide Blätter-Knöpfe aktiv), alle
+  /// vier Absätze, also Initiale, Kategorie, Titel, Fußleiste.
+  Future<void> expectReadable(
     WidgetTester tester, {
     required Brightness brightness,
     required LibraryVolume volume,
   }) async {
     await pumpReader(
       tester,
-      page: single(
-        factWith(
-          id: 1,
+      page: LibraryReaderPage(
+        fact: factWith(
+          id: 2,
           title: 'Der Alte Peter',
           body: 'Erster Absatz.',
+          bodyExtra:
+              'Zweiter Absatz mit genug Wörtern, um als Fließtext zu '
+              'gelten, und noch ein paar mehr dazu.',
+          bodyBackground: 'Hintergrund.',
           bodyToday: 'Heute.',
         ),
+        number: 2,
+        count: 3,
+        previous: factWith(id: 1),
+        next: factWith(id: 3),
       ),
       brightness: brightness,
       volume: volume,
@@ -144,29 +164,36 @@ void main() {
     final Evaluation result = await specifiedTextContrastGuideline.evaluate(
       tester,
     );
-    return RegExp(
-      r'"([^"]+)": ',
-    ).allMatches(result.reason ?? '').map((m) => m.group(1)!).toSet();
+    expect(result.passed, isTrue, reason: result.reason);
   }
 
-  // Der Leser hatte bis P44d keine Kontrastprüfung. Mit ihr zeigt sich: er
-  // verfehlt sie schon in Stadtfarbe (E-190). Hier gilt deshalb, dass ein
-  // Einband nichts schlechter macht als die Stadtfarbe von München.
-  group('P44d: ein Einband macht den Leser nicht schlechter', () {
+  // P67, E-190: der Leser hatte bis P44d keine Kontrastprüfung und verfehlte
+  // sie schon in Stadtfarbe. Geprüft wird jede Palette aus den Daten (alle
+  // Städte und die Vorgabe) und jeder Einband des Kiosks, hell und dunkel.
+  group('P67: der Leser besteht die Kontrastprüfung', () {
+    for (final WalletCityRecord record in <WalletCityRecord>[
+      ...walletCityRecords,
+      walletCityDefault,
+    ]) {
+      for (final Brightness brightness in Brightness.values) {
+        final String name = record.key.isEmpty ? 'Vorgabe' : record.key;
+        testWidgets('$name, ${brightness.name}', (tester) async {
+          await expectReadable(
+            tester,
+            brightness: brightness,
+            volume: volumeOf(record),
+          );
+        });
+      }
+    }
     for (final (String name, LibraryCover cover) in kioskCovers) {
       for (final Brightness brightness in Brightness.values) {
         testWidgets('$name, ${brightness.name}', (tester) async {
-          final Set<String> city = await contrastFailures(
-            tester,
-            brightness: brightness,
-            volume: munich,
-          );
-          final Set<String> covered = await contrastFailures(
+          await expectReadable(
             tester,
             brightness: brightness,
             volume: libraryVolumeWithCover(munich, cover),
           );
-          expect(covered.difference(city), isEmpty, reason: '$city');
         });
       }
     }

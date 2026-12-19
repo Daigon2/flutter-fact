@@ -266,66 +266,72 @@ class _HuntPauseViewState extends ConsumerState<HuntPauseView> {
     required FactColors colors,
   }) {
     return Positioned.fill(
-      child: DecoratedBox(
-        // `rgba(0,0,0,0.65)`, `:2868`.
-        decoration: const BoxDecoration(color: Color(0xA6000000)),
-        child: Center(
-          child: Padding(
-            padding: const EdgeInsets.all(20),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 320),
-              child: DecoratedBox(
-                // `#1C1712` / `#FFF8EE`, `:2873`, beide Male [FactColors.surface]
-                // in ihrem jeweiligen Theme, nachgeschlagen und nicht geraten.
-                decoration: BoxDecoration(
-                  color: colors.surface,
-                  borderRadius: const BorderRadius.all(Radius.circular(18)),
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.all(24),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: <Widget>[
-                      Text(
-                        strings.text('hunt.abort.confirm'),
-                        textAlign: TextAlign.center,
-                        style: FactTypography.bodyText.copyWith(
-                          fontSize: 15,
-                          height: 1.5,
-                          color: colors.ink,
+      // Die Seite darunter ist verdunkelt und nicht mehr zu bedienen, also
+      // auch nicht für den Screenreader da (P67). Gemessen: ohne das maß die
+      // Kontrastprüfung die verdunkelte Stationsliste mit 1,97 : 1 mit.
+      child: BlockSemantics(
+        child: DecoratedBox(
+          // `rgba(0,0,0,0.65)`, `:2868`.
+          decoration: const BoxDecoration(color: Color(0xA6000000)),
+          child: Center(
+            child: Padding(
+              padding: const EdgeInsets.all(20),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 320),
+                child: DecoratedBox(
+                  // `#1C1712` / `#FFF8EE`, `:2873`, beide Male [FactColors.surface]
+                  // in ihrem jeweiligen Theme, nachgeschlagen und nicht geraten.
+                  decoration: BoxDecoration(
+                    color: colors.surface,
+                    borderRadius: const BorderRadius.all(Radius.circular(18)),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.all(24),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: <Widget>[
+                        Text(
+                          strings.text('hunt.abort.confirm'),
+                          textAlign: TextAlign.center,
+                          style: FactTypography.bodyText.copyWith(
+                            fontSize: 15,
+                            height: 1.5,
+                            color: colors.ink,
+                          ),
                         ),
-                      ),
-                      const SizedBox(height: 18),
-                      _filledButton(
-                        key: HuntPauseView.confirmAbortKey,
-                        label: strings.text('hunt.abort.yes'),
-                        colors: colors,
-                        onTap: () {
-                          widget.onAbort();
-                          setState(() => _showAbortConfirm = false);
-                        },
-                      ),
-                      const SizedBox(height: 8),
-                      GestureDetector(
-                        key: HuntPauseView.cancelAbortKey,
-                        behavior: HitTestBehavior.opaque,
-                        onTap: () => setState(() => _showAbortConfirm = false),
-                        child: Semantics(
-                          button: true,
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(vertical: 10),
-                            child: Text(
-                              strings.text('hunt.abort.no'),
-                              textAlign: TextAlign.center,
-                              style: FactTypography.bodyText.copyWith(
-                                fontSize: 13,
-                                color: colors.ink,
+                        const SizedBox(height: 18),
+                        _filledButton(
+                          key: HuntPauseView.confirmAbortKey,
+                          label: strings.text('hunt.abort.yes'),
+                          colors: colors,
+                          onTap: () {
+                            widget.onAbort();
+                            setState(() => _showAbortConfirm = false);
+                          },
+                        ),
+                        const SizedBox(height: 8),
+                        GestureDetector(
+                          key: HuntPauseView.cancelAbortKey,
+                          behavior: HitTestBehavior.opaque,
+                          onTap: () =>
+                              setState(() => _showAbortConfirm = false),
+                          child: Semantics(
+                            button: true,
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 10),
+                              child: Text(
+                                strings.text('hunt.abort.no'),
+                                textAlign: TextAlign.center,
+                                style: FactTypography.bodyText.copyWith(
+                                  fontSize: 13,
+                                  color: colors.ink,
+                                ),
                               ),
                             ),
                           ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               ),

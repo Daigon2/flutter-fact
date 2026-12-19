@@ -315,7 +315,9 @@ class _HuntStartPointViewState extends ConsumerState<HuntStartPointView> {
                     onTap: widget.onBack,
                     child: DecoratedBox(
                       decoration: BoxDecoration(
-                        color: colors.red,
+                        // Trägt weiße Schrift in 14 Pixeln: auf `red` maß
+                        // die 4,2 : 1, auf `redFill` 4,6 (J45, P67).
+                        color: colors.redFill,
                         // `borderRadius: 12`, `:3047`.
                         borderRadius: const BorderRadius.all(
                           Radius.circular(12),

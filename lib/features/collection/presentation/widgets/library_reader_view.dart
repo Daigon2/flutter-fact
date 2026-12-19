@@ -69,6 +69,7 @@ import 'package:fact_app/core/async/detached_work.dart';
 import 'package:fact_app/core/localization/app_language.dart';
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
+import 'package:fact_app/core/theme/readable_ink.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/features/collection/application/library_categories.dart';
 import 'package:fact_app/features/collection/application/library_reader.dart';
@@ -184,6 +185,7 @@ class LibraryReaderView extends ConsumerWidget {
                             language: language,
                             cityColor: cityColor,
                             cityDark: cityDark,
+                            palette: palette,
                             content: content,
                           ),
                           const SizedBox(height: libraryReaderHeaderGap),
@@ -222,6 +224,7 @@ class LibraryReaderView extends ConsumerWidget {
     required AppLanguage language,
     required Color cityColor,
     required Color cityDark,
+    required LibraryReaderPalette palette,
     required FactText content,
   }) {
     final LibraryChapterLook look = libraryChapterLookOf(
@@ -278,7 +281,13 @@ class LibraryReaderView extends ConsumerWidget {
                         fontSize: 10.5,
                         letterSpacing: 0.6,
                         height: 1,
-                        color: cityDark,
+                        color: palette.cityInk(
+                          cityDark,
+                          ground: Color.alphaBlend(
+                            cityColor.withAlpha(categoryFillAlpha),
+                            palette.page,
+                          ),
+                        ),
                       ),
                     ),
                   ),
@@ -308,7 +317,7 @@ class LibraryReaderView extends ConsumerWidget {
         fontSize: libraryReaderTitleSize,
         height: 1.15,
         letterSpacing: -0.3,
-        color: cityDark,
+        color: palette.cityInk(cityDark, minimum: readableLargeTextContrast),
         shadows: <Shadow>[
           Shadow(
             color: cityColor.withAlpha(titleShadowAlpha),
@@ -412,7 +421,10 @@ class LibraryReaderView extends ConsumerWidget {
               fontWeight: FontWeight.w900,
               fontSize: libraryReaderDropCapSize,
               height: libraryReaderDropCapHeight,
-              color: cityColor,
+              color: palette.cityInk(
+                cityColor,
+                minimum: readableLargeTextContrast,
+              ),
             ),
           ),
           TextSpan(text: rest),
@@ -654,7 +666,7 @@ class _BackPill extends StatelessWidget {
           gradient: const LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: <Color>[libraryReaderBrandLight, libraryReaderBrand],
+            colors: libraryReaderButtonColors,
           ),
         ),
         child: Padding(

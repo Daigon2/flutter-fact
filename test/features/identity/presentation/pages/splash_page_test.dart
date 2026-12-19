@@ -27,12 +27,15 @@ import 'package:fact_app/features/identity/presentation/widgets/splash_pin_field
 import 'package:fact_app/features/identity/presentation/widgets/splash_pressable.dart';
 import 'package:fact_app/features/identity/presentation/widgets/splash_quote.dart';
 import 'package:fact_app/features/identity/presentation/widgets/splash_stats_strip.dart';
+import 'package:fact_app/features/settings/application/appearance_providers.dart';
+import 'package:fact_app/features/settings/domain/appearance.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../../support/app_fonts.dart';
+import '../../../../support/text_contrast.dart';
 
 /// Der Startbildschirm und die Weiche, die beim Erstlauf dorthin führt.
 ///
@@ -82,9 +85,13 @@ void main() {
   Widget app({
     required AppLanguage language,
     Future<List<Fact>> Function()? facts,
+    ThemeChoice theme = ThemeChoice.light,
   }) {
     return ProviderScope(
       overrides: [
+        themeChoiceStoreProvider.overrideWithValue(
+          InMemoryThemeChoiceStore(choice: theme),
+        ),
         languagePreferenceStoreProvider.overrideWithValue(
           InMemoryLanguagePreferenceStore(language),
         ),
@@ -130,10 +137,13 @@ void main() {
     WidgetTester tester, {
     AppLanguage language = AppLanguage.de,
     Future<List<Fact>> Function()? facts,
+    ThemeChoice theme = ThemeChoice.light,
   }) async {
     useDeviceSurface(tester);
     useReducedMotion(tester);
-    await tester.pumpWidget(app(language: language, facts: facts));
+    await tester.pumpWidget(
+      app(language: language, facts: facts, theme: theme),
+    );
     await tester.pumpAndSettle();
   }
 
@@ -154,6 +164,28 @@ void main() {
     await tester.tap(finder);
     await tester.pumpAndSettle();
   }
+
+  group('P67: jede Schrift ist auf ihrem Grund lesbar', () {
+    for (final ThemeChoice theme in ThemeChoice.values) {
+      for (final AppLanguage language in <AppLanguage>[
+        AppLanguage.de,
+        AppLanguage.en,
+      ]) {
+        testWidgets('${theme.name}, ${language.code}', (tester) async {
+          await pumpSplash(tester, language: language, theme: theme);
+          // Hoch genug für alles ohne Scrollen: Text unter dem Rand des
+          // Scrollbereichs prüft die Kontrastprüfung nicht (P66).
+          tester.view.physicalSize = const Size(390 * 3, 1200 * 3);
+          await tester.pumpAndSettle();
+          expect(find.byType(SplashPage), findsOneWidget);
+          final Evaluation r = await specifiedTextContrastGuideline.evaluate(
+            tester,
+          );
+          expect(r.passed, isTrue, reason: r.reason);
+        });
+      }
+    }
+  });
 
   group('Die Weiche beim Erstlauf', () {
     testWidgets('offener Erstlauf führt auf den Startbildschirm', (

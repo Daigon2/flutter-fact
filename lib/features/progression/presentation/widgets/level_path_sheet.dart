@@ -389,9 +389,12 @@ class LevelPathRow extends StatelessWidget {
                             horizontal: 8,
                             vertical: 2,
                           ),
-                          decoration: const BoxDecoration(
-                            color: Color(0xFFE8380D),
-                            borderRadius: BorderRadius.all(
+                          decoration: BoxDecoration(
+                            // Trägt weiße Schrift in 11 Pixeln: auf
+                            // `#E8380D` maß die 4,2 : 1, auf `redFill` 4,6
+                            // (J45, P67).
+                            color: colors.redFill,
+                            borderRadius: const BorderRadius.all(
                               Radius.circular(999),
                             ),
                           ),

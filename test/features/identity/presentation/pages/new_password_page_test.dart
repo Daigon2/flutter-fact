@@ -1,0 +1,87 @@
+import 'package:fact_app/core/localization/app_language.dart';
+import 'package:fact_app/core/localization/language_preference_store.dart';
+import 'package:fact_app/core/localization/localization_providers.dart';
+import 'package:fact_app/core/theme/app_theme.dart';
+import 'package:fact_app/core/widgets/primary_button.dart';
+import 'package:fact_app/features/identity/domain/entities/auth_session.dart';
+import 'package:fact_app/features/identity/presentation/notifiers/auth_providers.dart';
+import 'package:fact_app/features/identity/presentation/pages/new_password_page.dart';
+import 'package:fact_app/features/identity/presentation/widgets/auth_error_box.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import '../../../../support/app_fonts.dart';
+import '../../../../support/text_contrast.dart';
+import '../../fake_auth_repository.dart';
+
+/// „Neues Passwort“ als Bildschirm (P40). Hier nur die Lesbarkeit (P67);
+/// Speichern, Fehler und Weiche prüfen `new_password_notifier_test.dart` und
+/// `profile_page_test.dart`.
+void main() {
+  setUpAll(loadAppFonts);
+
+  late FakeAuthRepository auth;
+
+  setUp(() {
+    auth = FakeAuthRepository(
+      initial: const AuthSession.signedIn(userId: 'user-1'),
+    );
+  });
+
+  tearDown(() async {
+    await auth.close();
+  });
+
+  Future<void> pumpPage(WidgetTester tester, ThemeData theme) async {
+    tester.view
+      ..physicalSize = const Size(390 * 3, 900 * 3)
+      ..devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          languagePreferenceStoreProvider.overrideWithValue(
+            InMemoryLanguagePreferenceStore(AppLanguage.de),
+          ),
+          authRepositoryProvider.overrideWithValue(auth),
+        ],
+        child: MaterialApp(
+          theme: theme,
+          home: NewPasswordPage(onDone: () {}),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+  }
+
+  group('P67: jede Schrift ist auf ihrem Grund lesbar', () {
+    Future<void> expectReadable(WidgetTester tester) async {
+      final Evaluation r = await specifiedTextContrastGuideline.evaluate(
+        tester,
+      );
+      expect(r.passed, isTrue, reason: r.reason);
+    }
+
+    for (final (String name, ThemeData Function() theme)
+        in <(String, ThemeData Function())>[
+          ('hell', FactTheme.light),
+          ('dunkel', FactTheme.dark),
+        ]) {
+      testWidgets('$name, leer', (WidgetTester tester) async {
+        await pumpPage(tester, theme());
+        await expectReadable(tester);
+      });
+
+      testWidgets('$name, mit Fehler', (WidgetTester tester) async {
+        await pumpPage(tester, theme());
+        await tester.enterText(find.byType(TextField).at(0), 'geheim1');
+        await tester.enterText(find.byType(TextField).at(1), 'geheim2');
+        await tester.tap(find.byType(PrimaryButton));
+        await tester.pumpAndSettle();
+        expect(find.byType(AuthErrorBox), findsOneWidget);
+        await expectReadable(tester);
+      });
+    }
+  });
+}

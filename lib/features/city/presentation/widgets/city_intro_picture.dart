@@ -65,9 +65,14 @@ class CityIntroPicture extends StatelessWidget {
                   borderRadius: BorderRadius.all(Radius.circular(6)),
                 ),
                 child: Padding(
+                  // Oben und unten 4 statt 2 (P67): mit 2 lag der Rand des
+                  // Schilds so knapp an der Schrift, dass die Kontrastprüfung
+                  // neben dem Schild maß, auf dem Bild selbst (`#4A7FA5`,
+                  // 4,0 : 1). Auf dem Schild steht die Schrift auch über
+                  // reinem Weiß noch bei 5,3 : 1.
                   padding: const EdgeInsets.symmetric(
                     horizontal: 6,
-                    vertical: 2,
+                    vertical: 4,
                   ),
                   child: Text(
                     image.credit,

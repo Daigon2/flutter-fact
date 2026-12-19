@@ -872,6 +872,30 @@ Weg ab dann. Einen Kilometerzähler gibt es im Neubau nicht.
 
 **Entschieden (19.12.2026, nach Janeks Regel wie empfohlen):** so gebaut in P44d.
 
+### J64 Stadtfarbe als Schrift auf dunklem Papier, Orange unter Weiß
+**Lage, gemessen mit P67:** Im Leser des Reisebuchs stehen Kategorie, Titel
+und Initiale in Stadtfarbe auf dem Papier. Im dunklen Theme ist das
+Dunkelblau auf Dunkelbraun: der Titel misst je nach Stadt 1,3 bis 2,5 : 1,
+im Einband Tinte 1,03 : 1, die Kategorie bis 1,05 : 1 (E-190). Im hellen
+Theme reicht jede Stadt und jeder Einband. Dazu trägt der Knopf „Stadt-Intro
+ansehen“ in der Stadtübersicht weißen Text auf einem Verlauf, dessen
+oranges Ende `#F07A2A` nur 2,8 : 1 schafft (E-191).
+**Möglichkeiten:**
+1. Rechnen statt festlegen: die Stadtfarbe bleibt, wo sie reicht, und
+   bekommt sonst gerade so viel Weiß beigemischt, bis sie besteht (3 : 1 für
+   Titel und Initiale, 4,5 : 1 für die Kategorie). Der Farbton bleibt, die
+   Titel werden im Dunkeln heller und etwas blasser, etwa Münchens Titel
+   `#4A6B90` statt `#0D3A6B`. Das Orange wird um 10 Prozent dunkler
+   (`#D86E26`, 3,4 : 1).
+2. Im dunklen Theme die helle Schwester `colorLt` jeder Stadt nehmen.
+   Kräftiger, aber für jede Stadt und jeden Einband einzeln zu prüfen.
+3. Titel im Dunkeln in Papierweiß, Stadtfarbe nur für Initiale und Pille.
+**Empfehlung:** 1, gebaut (`readableInkOn` in
+`lib/core/theme/readable_ink.dart`); jede neue Stadt und jeder neue Einband
+besteht damit von selbst. Rückholbar in einer Zeile je Stelle.
+
+**Entschieden (19.12.2026, nach Janeks Regel wie empfohlen):** Möglichkeit 1, so gebaut in P67.
+
 ### J45 Zu blasse Schrift: welche Farben bekommen Texte?
 **Lage, gemessen mit P20:** Flutter prüft in Tests den Kontrast nach WCAG
 (4,5 : 1 für normale Schrift, 3 : 1 ab 18 Punkt). Auf Karte, Akte,

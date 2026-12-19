@@ -143,7 +143,10 @@ Pakete P06 bis P11.
   der Figur hell und dunkel, Funkeln beim Sammeln ohne „Bewegung
   reduzieren“, Einband färbt Regal, Deckel, Kapitel und Leser, Sticker nach
   Besitz auf Deckel und Rücken, Unterzeilen der PWA unter jeder Abteilung;
-  E-188 bis E-190, J62, J63).
+  E-188 bis E-190, J62, J63),
+  Kontrast-Reste (P67, fertig: Rangliste, Leser und vierzehn weitere
+  Oberflächen hell und dunkel unter der vollen Kontrastprüfung; E-186 und
+  E-190 behoben, E-191 bis E-196, J64).
   Sie stehen nur in
   `docs/rebuild/queue.md`.
 - **Die Titel** sind die aus `REBUILD_STATUS.md`, wo nötig ins Deutsche

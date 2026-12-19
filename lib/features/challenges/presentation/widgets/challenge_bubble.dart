@@ -89,8 +89,10 @@ class ChallengeBubble extends StatelessWidget {
     offset: Offset(0, 2),
   );
 
-  /// `color: 'rgba(255,255,255,0.7)'` am Zähler, `:1019`.
-  static const Color counterColor = Color.fromRGBO(255, 255, 255, 0.7);
+  /// Die Quelle setzt `rgba(255,255,255,0.7)` am Zähler, `:1019`. Hier
+  /// deckendes Weiß (P67): die 10 Pixel kleine Schrift maß mit 70 Prozent auf
+  /// dem Rot hinter ihr (`#DB340C`) 2,9 : 1, deckend 4,7.
+  static const Color counterColor = Color(0xFFFFFFFF);
 
   /// `color: 'rgba(255,255,255,0.88)'` an der Unterzeile, `:1024`.
   static const Color subtitleColor = Color.fromRGBO(255, 255, 255, 0.88);

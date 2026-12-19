@@ -13,6 +13,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../support/app_fonts.dart';
+import '../../../../support/text_contrast.dart';
 import '../../fake_kiosk_repository.dart';
 
 /// „Dein Weg“, `ProfLevelPath` in `screen-profil.jsx:1197-1268` (P35), mit
@@ -31,6 +32,7 @@ void main() {
     double textScale = 1,
     String? account,
     VoidCallback? onOpenKiosk,
+    ThemeData? theme,
   }) async {
     tester.view
       ..physicalSize = size * 3
@@ -53,7 +55,7 @@ void main() {
         // Ein echter Router: das Blatt schließt mit `context.pop()` (ADR-004),
         // und das verlangt go_router über sich.
         child: MaterialApp.router(
-          theme: FactTheme.light(),
+          theme: theme ?? FactTheme.light(),
           routerConfig: GoRouter(
             routes: <RouteBase>[
               GoRoute(
@@ -76,6 +78,34 @@ void main() {
     await tester.tap(find.text('öffnen'));
     await tester.pumpAndSettle();
   }
+
+  group('P67: jede Schrift ist auf ihrem Grund lesbar', () {
+    for (final (String name, ThemeData Function() theme)
+        in <(String, ThemeData Function())>[
+          ('hell', FactTheme.light),
+          ('dunkel', FactTheme.dark),
+        ]) {
+      for (final String? account in <String?>[null, 'anna']) {
+        testWidgets('$name, ${account == null ? 'ohne' : 'mit'} Konto', (
+          tester,
+        ) async {
+          // Hoch genug für alle zehn Zeilen ohne Scrollen: Text unter dem
+          // Rand des Scrollbereichs prüft die Kontrastprüfung nicht (P66).
+          await pumpSheet(
+            tester,
+            xp: 130,
+            account: account,
+            size: const Size(390, 2000),
+            theme: theme(),
+          );
+          final Evaluation r = await specifiedTextContrastGuideline.evaluate(
+            tester,
+          );
+          expect(r.passed, isTrue, reason: r.reason);
+        });
+      }
+    }
+  });
 
   testWidgets('öffnet sich als Blatt mit Titel und allen zehn Leveln', (
     tester,

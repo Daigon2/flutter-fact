@@ -27,6 +27,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../support/app_fonts.dart';
+import '../../../support/text_contrast.dart';
 import '../fake_puzzle_repository.dart';
 
 const Puzzle _text = Puzzle(
@@ -68,7 +69,11 @@ void main() {
     now = DateTime(2026, 12, 16, 12);
   });
 
-  Future<void> pumpBody(WidgetTester tester, Widget body) async {
+  Future<void> pumpBody(
+    WidgetTester tester,
+    Widget body, {
+    ThemeData? theme,
+  }) async {
     container = ProviderContainer(
       overrides: [
         puzzleRepositoryProvider.overrideWithValue(repository),
@@ -88,7 +93,7 @@ void main() {
       UncontrolledProviderScope(
         container: container,
         child: MaterialApp(
-          theme: FactTheme.light(),
+          theme: theme ?? FactTheme.light(),
           home: Scaffold(body: body),
         ),
       ),
@@ -102,10 +107,12 @@ void main() {
     Puzzle puzzle = _text,
     VoidCallback? onSignIn,
     VoidCallback? onSkip,
+    ThemeData? theme,
   }) {
     repository.puzzles.putIfAbsent('de', () => <Puzzle>[puzzle]);
     return pumpBody(
       tester,
+      theme: theme,
       PuzzleView(
         factId: 7,
         puzzleId: 'p1',
@@ -134,6 +141,113 @@ void main() {
 
   String typed(WidgetTester tester) =>
       tester.widget<EditableText>(find.byType(EditableText)).controller.text;
+
+  group('P67: jede Schrift ist auf ihrem Grund lesbar', () {
+    /// Hoch genug für alles ohne Scrollen: Text unter dem Rand des
+    /// Scrollbereichs prüft die Kontrastprüfung nicht (P66).
+    void useTallSurface(WidgetTester tester) {
+      tester.view
+        ..physicalSize = const Size(390 * 3, 1400 * 3)
+        ..devicePixelRatio = 3;
+      addTearDown(tester.view.reset);
+    }
+
+    Future<void> expectReadable(WidgetTester tester) async {
+      final Evaluation r = await specifiedTextContrastGuideline.evaluate(
+        tester,
+      );
+      expect(r.passed, isTrue, reason: r.reason);
+    }
+
+    for (final (String name, ThemeData Function() theme)
+        in <(String, ThemeData Function())>[
+          ('hell', FactTheme.light),
+          ('dunkel', FactTheme.dark),
+        ]) {
+      testWidgets('$name, Frage mit Tipp-Knopf', (tester) async {
+        useTallSurface(tester);
+        repository.hintList = const <PuzzleHint>[
+          PuzzleHint(number: 1, price: 5, isOpen: false),
+        ];
+        await pumpView(tester, theme: theme());
+        expect(find.byKey(PuzzleHintPanel.buttonKey), findsOneWidget);
+        await expectReadable(tester);
+      });
+
+      testWidgets('$name, Auswahl', (tester) async {
+        useTallSurface(tester);
+        await pumpView(tester, puzzle: _choice, theme: theme());
+        await expectReadable(tester);
+      });
+
+      testWidgets('$name, richtig mit Erklärung', (tester) async {
+        useTallSurface(tester);
+        repository.onSubmit = (_) async =>
+            right(explanation: 'Seit 1920 steht sie dort.');
+        await pumpView(tester, theme: theme());
+        await answer(tester, '16');
+        expect(find.textContaining('Richtig!'), findsOneWidget);
+        await expectReadable(tester);
+      });
+
+      testWidgets('$name, falsch mit Rest', (tester) async {
+        useTallSurface(tester);
+        repository.onSubmit = (_) async => wrong();
+        await pumpView(tester, theme: theme());
+        await answer(tester, '17');
+        expect(find.text(strings.text('puzzle.tryAgain')), findsOneWidget);
+        await expectReadable(tester);
+      });
+
+      testWidgets('$name, gesperrt', (tester) async {
+        useTallSurface(tester);
+        repository.onSubmit = (_) async =>
+            wrong(left: 0, lockedUntil: DateTime(2026, 12, 17, 12, 5).toUtc());
+        await pumpView(tester, theme: theme());
+        await answer(tester, '17');
+        expect(find.text('Ausgang: gesperrt'), findsOneWidget);
+        await expectReadable(tester);
+      });
+
+      testWidgets('$name, ohne Netz', (tester) async {
+        useTallSurface(tester);
+        repository.onSubmit = (_) async => throw const PuzzleUnavailable();
+        await pumpView(tester, theme: theme());
+        await answer(tester, '16');
+        expect(find.text(strings.text('puzzle.noReply')), findsOneWidget);
+        await expectReadable(tester);
+      });
+
+      testWidgets('$name, offener Tipp', (tester) async {
+        useTallSurface(tester);
+        repository
+          ..hintList = const <PuzzleHint>[
+            PuzzleHint(number: 1, price: 0, isOpen: false),
+            PuzzleHint(number: 2, price: 5, isOpen: false),
+          ]
+          ..onReveal = (_) async => const PuzzleHintPurchase(
+            number: 1,
+            text: 'Schau hoch.',
+            paidCoins: 0,
+            coinBalance: 0,
+          );
+        await pumpView(tester, theme: theme());
+        await tester.tap(find.byKey(PuzzleHintPanel.buttonKey));
+        await tester.pump();
+        await tester.pump();
+        expect(find.text('Schau hoch.'), findsOneWidget);
+        await expectReadable(tester);
+      });
+
+      testWidgets('$name, als Gast', (tester) async {
+        useTallSurface(tester);
+        account = null;
+        await pumpView(tester, theme: theme());
+        expect(find.byKey(PuzzleView.signInKey), findsOneWidget);
+        await expectReadable(tester);
+      });
+    }
+  });
 
   group('Antworten', () {
     testWidgets('richtig: Coins und Erklärung des Servers', (tester) async {

@@ -1,5 +1,6 @@
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
+import 'package:fact_app/core/theme/readable_ink.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/features/city/application/city_intro_providers.dart';
 import 'package:fact_app/features/city/application/city_overview_providers.dart';
@@ -84,6 +85,10 @@ final class _SheetColors {
   final Color ink;
   final Color soft;
   final Color line;
+
+  /// [_accent] als Schrift auf [background] (P67): `#E8380D` maß auf
+  /// `#FFFDF8` 4,1 : 1 und auf `#1C1814` 4,2.
+  Color get accentText => readableInkOn(_accent, grounds: <Color>[background]);
 }
 
 const Color _accent = Color(0xFFE8380D);
@@ -321,7 +326,10 @@ class _IntroButton extends StatelessWidget {
           gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: <Color>[_accent, Color(0xFFF07A2A)],
+            // P67, E-191, J64: das Ende der Quelle, `#F07A2A`, trägt Weiß
+            // nur mit 2,8 : 1, unter 3 : 1 für große Schrift. Um 10 Prozent
+            // abgedunkelt bleibt es Orange und kommt auf 3,4 : 1.
+            colors: <Color>[_accent, Color(0xFFD86E26)],
           ),
         ),
         child: Row(
@@ -433,7 +441,7 @@ class _CityRow extends StatelessWidget {
                             style: FactTypography.bodyText.copyWith(
                               fontSize: 12,
                               fontWeight: FontWeight.w700,
-                              color: _accent,
+                              color: colors.accentText,
                             ),
                           ),
                       ],

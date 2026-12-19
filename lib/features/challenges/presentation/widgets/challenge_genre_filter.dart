@@ -169,10 +169,12 @@ class ChallengeGenreFilter extends ConsumerWidget {
       onTap: () => onToggle(genre),
       child: DecoratedBox(
         decoration: BoxDecoration(
-          color: on ? colors.red : colors.surface,
+          // Gewählt trägt die Kachel weiße Schrift in 9 Pixeln: auf `red`
+          // maß die 4,2 : 1, auf `redFill` 4,6 (J45, P67).
+          color: on ? colors.redFill : colors.surface,
           borderRadius: const BorderRadius.all(Radius.circular(tileRadius)),
           border: Border.all(
-            color: on ? colors.red : colors.border,
+            color: on ? colors.redFill : colors.border,
             width: tileBorderWidth,
           ),
         ),

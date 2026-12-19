@@ -2,6 +2,7 @@ import 'package:fact_app/core/localization/app_language.dart';
 import 'package:fact_app/core/localization/language_preference_store.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/app_theme.dart';
+import 'package:fact_app/core/theme/readable_ink.dart';
 import 'package:fact_app/features/city/application/city_overview_providers.dart';
 import 'package:fact_app/features/city/application/city_providers.dart';
 import 'package:fact_app/features/city/application/current_city_providers.dart';
@@ -16,6 +17,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../support/app_fonts.dart';
+import '../../../support/text_contrast.dart';
 
 const City _muenchen = City(
   id: CityId('m'),
@@ -52,6 +54,7 @@ void main() {
     Size size = const Size(390, 844),
     double textScale = 1,
     Future<List<City>> Function()? cities,
+    ThemeData? theme,
   }) async {
     choice = null;
     closed = false;
@@ -75,7 +78,7 @@ void main() {
           positionCityProvider.overrideWithValue(positionCity),
         ],
         child: MaterialApp.router(
-          theme: FactTheme.light(),
+          theme: theme ?? FactTheme.light(),
           routerConfig: GoRouter(
             routes: <RouteBase>[
               GoRoute(
@@ -106,6 +109,82 @@ void main() {
         for (final MapEntry<City, int?> entry in counts.entries)
           CityOverviewEntry(city: entry.key, storyCount: entry.value),
       ]);
+
+  group('P67: jede Schrift ist auf ihrem Grund lesbar', () {
+    Future<void> expectReadable(WidgetTester tester) async {
+      final Evaluation r = await specifiedTextContrastGuideline.evaluate(
+        tester,
+      );
+      expect(r.passed, isTrue, reason: r.reason);
+    }
+
+    for (final (String name, ThemeData Function() theme)
+        in <(String, ThemeData Function())>[
+          ('hell', FactTheme.light),
+          ('dunkel', FactTheme.dark),
+        ]) {
+      testWidgets('$name, Liste mit Ortung und Intro-Knopf', (tester) async {
+        await pumpSheet(
+          tester,
+          overview: rows(<City, int?>{
+            _muenchen: 1023,
+            _wien: 1,
+            _dachau: null,
+          }),
+          mapCity: _wien,
+          positionCity: _muenchen,
+          theme: theme(),
+        );
+        expect(find.text('Du bist hier'), findsOneWidget);
+        await expectReadable(tester);
+
+        // E-191: die Prüfung nimmt die häufigste Farbe um den Text als
+        // Grund und übersieht so das helle Ende eines Verlaufs. Deshalb hier
+        // jede Stützstelle unter der weißen Schrift des Intro-Knopfs.
+        final Iterable<Gradient> gradients = tester
+            .widgetList<Container>(
+              find.ancestor(
+                of: find.textContaining('Stadt-Intro'),
+                matching: find.byType(Container),
+              ),
+            )
+            .map((Container c) => c.decoration)
+            .whereType<BoxDecoration>()
+            .map((BoxDecoration d) => d.gradient)
+            .whereType<Gradient>();
+        expect(gradients, isNotEmpty);
+        for (final Gradient gradient in gradients) {
+          for (final Color stop in gradient.colors) {
+            expect(
+              contrastBetween(const Color(0xFFFFFFFF), stop),
+              // 15 Pixel in `w900` sind große Schrift.
+              greaterThanOrEqualTo(readableLargeTextContrast),
+              reason: '$stop',
+            );
+          }
+        }
+      });
+
+      testWidgets('$name, gescheitert', (tester) async {
+        await pumpSheet(
+          tester,
+          cities: () async => throw StateError('offline'),
+          theme: theme(),
+        );
+        expect(find.byKey(CityOverviewSheet.retryKey), findsOneWidget);
+        await expectReadable(tester);
+      });
+
+      testWidgets('$name, lädt noch', (tester) async {
+        await pumpSheet(
+          tester,
+          overview: const AsyncValue<List<CityOverviewEntry>>.loading(),
+          theme: theme(),
+        );
+        await expectReadable(tester);
+      });
+    }
+  });
 
   testWidgets('Titel mit der Zahl der Zeilen, je Zeile Flagge und Anzahl', (
     tester,
