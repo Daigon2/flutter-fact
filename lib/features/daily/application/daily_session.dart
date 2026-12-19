@@ -1,7 +1,9 @@
 import 'dart:async';
 
+import 'package:fact_app/features/daily/application/daily_extras_providers.dart';
 import 'package:fact_app/features/daily/application/daily_providers.dart';
 import 'package:fact_app/features/daily/application/daily_read_providers.dart';
+import 'package:fact_app/features/daily/domain/daily_resume.dart';
 import 'package:fact_app/features/daily/domain/daily_stats.dart';
 import 'package:fact_app/features/daily/domain/daily_walk.dart';
 import 'package:fact_app/features/daily/domain/entities/daily_story.dart';
@@ -154,8 +156,62 @@ class DailySession extends Notifier<DailySessionState> {
 
   @override
   DailySessionState build() {
+    // Beim Schließen merken, wann man zuletzt drin war (`:571`). Vorher
+    // gelesen: nach dem Abbau darf `ref` nicht mehr lesen.
+    final DailyResumeMemory resume = ref.read(dailyResumeProvider.notifier);
+    final DateTime Function() clock = ref.read(dailyClockProvider);
+    // Riverpod verbietet, im Abbau einen anderen Provider zu ändern; die
+    // Zeit wird jetzt genommen und gleich danach eingetragen.
+    ref.onDispose(() {
+      final DateTime closed = clock();
+      scheduleMicrotask(() => resume.closedAt(closed));
+    });
     unawaited(Future<void>.microtask(_load));
     return const DailySessionState();
+  }
+
+  /// „Mehr aus einer Stadt“ (P64): die nächste Karte kommt aus [cityId].
+  /// Erst nach der Auflösung, wie „Nächste Geschichte“.
+  Future<void> pickCity(String cityId) async {
+    final DailyWalk? walk = state.walk;
+    if (walk == null || !walk.canAdvance || state.busy) {
+      return;
+    }
+    await _show(walk.pickCity(cityId));
+  }
+
+  /// „Alle Städte“.
+  void clearCity() {
+    final DailyWalk? walk = state.walk;
+    if (walk == null) {
+      return;
+    }
+    state = state._copy(walk: walk.clearCity());
+    _remember();
+  }
+
+  /// Merkt die offene Karte für das Fortsetzen (`dailySaveResume`, `:567`).
+  void _remember() {
+    final DailyWalk? walk = state.walk;
+    final DailyCard? card = walk?.card;
+    if (walk == null || card == null || !ref.mounted) {
+      return;
+    }
+    ref
+        .read(dailyResumeProvider.notifier)
+        .save(
+          DailyResume(
+            account: key.account,
+            languageCode: key.languageCode,
+            card: card,
+            serverDay: walk.serverDay,
+            feedCount: walk.feedCount,
+            cityFilter: walk.cityFilter,
+            at: ref.read(dailyClockProvider)().toUtc(),
+            record: walk.recordFor(card.question.storyId),
+            reveal: state.reveals[card.question.storyId],
+          ),
+        );
   }
 
   /// Lädt den Feed noch einmal.
@@ -198,7 +254,6 @@ class DailySession extends Notifier<DailySessionState> {
       return;
     }
     state = const DailySessionState();
-    final DailyRepository repository = ref.read(dailyRepositoryProvider);
     final DailyFeed feed;
     try {
       if (key.account != null) {
@@ -210,8 +265,9 @@ class DailySession extends Notifier<DailySessionState> {
         await ref.read(dailyHandoverProvider.future);
       }
       final List<DailyRecord> guest = ref.read(dailyGuestRecordsProvider);
-      feed = await repository.feed(
-        languageCode: key.languageCode,
+      feed = await loadDailyFeed(
+        ref,
+        key,
         exclude: <String>{for (final DailyRecord r in guest) r.storyId},
       );
     } on DailyFailure catch (failure) {
@@ -226,16 +282,38 @@ class DailySession extends Notifier<DailySessionState> {
     if (!ref.mounted) {
       return;
     }
-    final DailyWalk walk = DailyWalk.start(
-      feed: feed,
-      localRecords: ref.read(dailyGuestRecordsProvider),
+    final List<DailyRecord> local = ref.read(dailyGuestRecordsProvider);
+    // Ist heute offen? Erst ohne Fortsetzen gerechnet, die Regel braucht es.
+    final DailyWalk fresh = DailyWalk.start(feed: feed, localRecords: local);
+    final DailyResume? resume = ref.read(dailyResumeProvider);
+    final DailyResumeKind kind = dailyResumeKind(
+      resume: resume,
+      account: key.account,
+      languageCode: key.languageCode,
+      serverDay: feed.serverDay,
+      now: ref.read(dailyClockProvider)(),
+      openTodayStoryId: fresh.today != null && !fresh.todayDone
+          ? fresh.today!.question.storyId
+          : null,
     );
+    final DailyWalk walk = kind == DailyResumeKind.none
+        ? fresh
+        : DailyWalk.start(
+            feed: feed,
+            localRecords: local,
+            resume: resume,
+            resumeKind: kind,
+          );
     final DailyEntry? today = feed.today;
+    final DailyReveal? resumedReveal = kind == DailyResumeKind.sameCard
+        ? resume?.reveal
+        : null;
     state = DailySessionState(
       phase: DailyPhase.ready,
       reveals: <String, DailyReveal>{
         if (today != null && today.reveal != null)
           today.question.storyId: today.reveal!,
+        ?resume?.card.question.storyId: ?resumedReveal,
       },
     );
     await _show(walk);
@@ -249,6 +327,7 @@ class DailySession extends Notifier<DailySessionState> {
       clearStamp: true,
       storyGone: false,
     );
+    _remember();
     final DailyCard? card = walk.card;
     if (card != null &&
         card.isReadCard &&
@@ -353,6 +432,7 @@ class DailySession extends Notifier<DailySessionState> {
       clearPending: true,
       stampFor: action == DailyAction.read ? null : record.storyId,
     );
+    _remember();
     // Die Zeile im Reisebuch soll den neuen Stand zeigen.
     ref.invalidate(dailyFeedProvider(key));
     // Und „Schon gelesen“ am Buchdeckel darunter (P63). Für einen Gast reicht

@@ -46,16 +46,24 @@ Future<void> openCityOverview(BuildContext context, WidgetRef ref) async {
 ///
 /// Gibt zurück, ob ein Flug zur Karte bestellt ist. Wer das Intro aus dem
 /// Reisebuch öffnet (P63), muss dann noch auf die Karte wechseln.
+///
+/// [lastCardAction] reicht `showCityIntro` durch (P64, aus der Geschichte des
+/// Tages).
 Future<bool> openCityIntro(
   BuildContext context,
   WidgetRef ref,
-  City city,
-) async {
+  City city, {
+  CityIntroActionBuilder? lastCardAction,
+}) async {
   final MapFlightRequestNotifier flights = ref.read(
     mapFlightRequestProvider.notifier,
   );
   final CityIntroSeenNotifier seen = ref.read(cityIntroSeenProvider.notifier);
-  final CityIntroTarget? target = await showCityIntro(context, city);
+  final CityIntroTarget? target = await showCityIntro(
+    context,
+    city,
+    lastCardAction: lastCardAction,
+  );
   reportDetached(seen.markSeen(city.slug), origin: 'app.city.intro_seen');
   if (target == null) {
     return false;

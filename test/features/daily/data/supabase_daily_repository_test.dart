@@ -216,6 +216,72 @@ void main() {
     expect(sent['p_action'], 'answer');
   });
 
+  test('die Zone des Kontos geht mit Fassung und Kennung hoch (P64)', () async {
+    final int version =
+        await repository(
+          () => (
+            200,
+            <String, Object?>{
+              'api_version': 1,
+              'entity_version': 3,
+              'data': <String, Object?>{
+                'timezone': 'America/New_York',
+                'server_day': '2026-12-17',
+              },
+            },
+          ),
+        ).setTimezone(
+          zone: 'America/New_York',
+          expectedVersion: 2,
+          operationId: 'op-z',
+        );
+    expect(version, 3);
+    expect(requests.single.url.path, endsWith('/rpc/set_daily_timezone'));
+    expect(jsonDecode(requests.single.body), <String, Object?>{
+      'p_zone': 'America/New_York',
+      'p_expected_version': 2,
+      'p_operation': 'op-z',
+    });
+  });
+
+  test('eine andere Fassung beim Server ist ein Konflikt', () async {
+    await expectLater(
+      repository(
+        () => (409, error('40001', 'Daily timezone version conflict')),
+      ).setTimezone(zone: 'Asia/Tokyo', expectedVersion: 0, operationId: 'o'),
+      throwsA(isA<DailyVersionConflict>()),
+    );
+  });
+
+  test('der Feed nennt die Zone des Servers, die Auflösung den Fakt', () async {
+    final DailyFeed feed = await repository(
+      () => (
+        200,
+        <String, Object?>{
+          'server_day': '2026-12-17',
+          'timezone': 'Europe/Berlin',
+          'today': null,
+          'next': <Object?>[],
+          'answered': null,
+        },
+      ),
+    ).feed(languageCode: 'de');
+    expect(feed.timezone, 'Europe/Berlin');
+
+    final DailyOutcome outcome = await repository(
+      () => (
+        200,
+        <String, Object?>{
+          'history': history,
+          'reveal': <String, Object?>{
+            'de': <String, Object?>{...reveal, 'fact_id': 42},
+          },
+        },
+      ),
+    ).guess(versionId: 'v1', action: DailyAction.read);
+    expect(outcome.reveals['de']!.factId, 42);
+  });
+
   test('ein Gast rät über reveal_daily_guess', () async {
     final DailyOutcome outcome = await repository(
       () => (

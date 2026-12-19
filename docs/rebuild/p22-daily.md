@@ -58,10 +58,10 @@ Stand 18.12.2026. Entscheidung J5: Daily als Feed wie die PWA am Stand
 
 ## Nicht gebaut
 
-(„Schon gelesen“ je Stadt ist seit P63 gebaut, `p63-reisebuch.md`.) Stadt-Auswahl „Mehr aus einer Stadt“, Teilen als Bild, Reiseliste,
-„Mehr über …“, Hinweis „kennst du schon“ beim Sammeln, Fortsetzen nach zehn
-Minuten. Zeitzone des Kontos setzen (`set_daily_timezone`) ruft die App nicht
-auf; es gilt Europe/Berlin.
+(„Schon gelesen“ je Stadt ist seit P63 gebaut, `p63-reisebuch.md`.) Teilen
+als Bild (J49). Stadt-Auswahl, Reiseliste, „Mehr über …“, der Hinweis zum
+gesammelten Fakt, Fortsetzen und die Zone des Kontos sind seit P64 gebaut
+(`p64-daily.md`).
 
 ## P54 Eingänge auf der Karte
 

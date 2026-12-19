@@ -16,6 +16,8 @@ import 'package:fact_app/features/collection/domain/entities/collect_attempt.dar
 import 'package:fact_app/features/collection/domain/entities/collect_outcome.dart';
 import 'package:fact_app/features/collection/domain/failures/collect_failure.dart';
 import 'package:fact_app/features/collection/domain/repositories/collection_repository.dart';
+import 'package:fact_app/features/daily/data/key_value_daily_zone_version_store.dart';
+import 'package:fact_app/features/daily/data/key_value_trip_wishlist_store.dart';
 import 'package:fact_app/features/discovery/data/key_value_location_prime_store.dart';
 import 'package:fact_app/features/discovery/data/key_value_map_orientation_store.dart';
 import 'package:fact_app/features/facts/application/collected_facts_providers.dart';
@@ -86,6 +88,8 @@ void main() {
     KeyValueAudioSettingsStore.voiceKey: 'Helena',
     KeyValueAudioSettingsStore.headphonesKey: true,
     KeyValueAudioSettingsStore.helpKey: true,
+    // P64: die Reiseliste des Gastes gehört dem Gast.
+    KeyValueTripWishlistStore.storageKey: '["gast-stadt"]',
   };
 
   Object? stored(String key) => device.readString(key) ?? device.readBool(key);
@@ -117,6 +121,9 @@ void main() {
       otherCollection: '[3]',
       savedOf('user-1'): '[1]',
       savedOf('user-2'): '[4]',
+      KeyValueTripWishlistStore.storageKeyFor('user-1'): '["rom"]',
+      KeyValueTripWishlistStore.storageKeyFor('user-2'): '["wien"]',
+      KeyValueDailyZoneVersionStore.storageKeyFor('user-1'): '3',
     });
     auth = FakeAuthRepository(
       initial: const AuthSession.signedIn(userId: 'user-1'),
@@ -170,6 +177,17 @@ void main() {
     expect(auth.signOutCount, 1);
     expect(stored(accountCollection), isNull);
     expect(stored(savedOf('user-1')), isNull);
+    // P64: Reiseliste und Zonen-Fassung des Kontos gehen, die des anderen
+    // Kontos bleibt.
+    expect(stored(KeyValueTripWishlistStore.storageKeyFor('user-1')), isNull);
+    expect(
+      stored(KeyValueDailyZoneVersionStore.storageKeyFor('user-1')),
+      isNull,
+    );
+    expect(
+      stored(KeyValueTripWishlistStore.storageKeyFor('user-2')),
+      '["wien"]',
+    );
     expect(stored(savedOf('user-2')), '[4]');
     expect(stored(KeyValueActiveHuntStore.storageKeyFor('user-1')), isNull);
     expect(stored(KeyValueActiveHuntStore.storageKey), guestHunt);

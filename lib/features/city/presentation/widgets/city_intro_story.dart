@@ -14,11 +14,23 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+/// Baut den Knopf, der auf der letzten Karte den Abschluss-Knopf ersetzt, in
+/// den Farben des Intros (P64).
+typedef CityIntroActionBuilder = Widget Function(Color accent, Color ink);
+
 /// Öffnet das Stadt-Intro zu [city] über der ganzen App (P43).
 ///
 /// Liefert den Fakt, zu dem der letzte Knopf führen soll, sonst `null`. Hat die
 /// Stadt kein Intro, passiert nichts.
-Future<CityIntroTarget?> showCityIntro(BuildContext context, City city) async {
+///
+/// [lastCardAction] kommt von außen, wenn das Intro aus der Geschichte des
+/// Tages geöffnet wird: gibt es keinen nahen Fakt, steht er statt
+/// „Los geht's“ auf der letzten Karte (`screen-city-intro.jsx:435-456`).
+Future<CityIntroTarget?> showCityIntro(
+  BuildContext context,
+  City city, {
+  CityIntroActionBuilder? lastCardAction,
+}) async {
   final CityIntro? intro = cityIntroOf(city.slug);
   if (intro == null) {
     return null;
@@ -29,8 +41,11 @@ Future<CityIntroTarget?> showCityIntro(BuildContext context, City city) async {
     transitionDuration: MediaQuery.disableAnimationsOf(context)
         ? Duration.zero
         : const Duration(milliseconds: 200),
-    pageBuilder: (BuildContext context, _, _) =>
-        CityIntroStory(city: city, intro: intro),
+    pageBuilder: (BuildContext context, _, _) => CityIntroStory(
+      city: city,
+      intro: intro,
+      lastCardAction: lastCardAction,
+    ),
     transitionBuilder: (_, Animation<double> animation, _, Widget child) =>
         FadeTransition(opacity: animation, child: child),
   );
@@ -88,7 +103,15 @@ String formatCityIntroDistance(double meters) => meters < 1000
 /// `screen-city-intro.jsx:168-506`.
 class CityIntroStory extends ConsumerStatefulWidget {
   /// Erzeugt die Karten zu [intro].
-  const CityIntroStory({required this.city, required this.intro, super.key});
+  const CityIntroStory({
+    required this.city,
+    required this.intro,
+    this.lastCardAction,
+    super.key,
+  });
+
+  /// Ersetzt den Abschluss-Knopf, solange kein Fakt in der Nähe ist.
+  final CityIntroActionBuilder? lastCardAction;
 
   /// Die Fläche, auf der getippt und gewischt wird.
   static const Key sheetKey = ValueKey<String>('city-intro-sheet');
@@ -320,6 +343,10 @@ class _CityIntroStoryState extends ConsumerState<CityIntroStory> {
     final CityIntroTarget? target = ref.watch(
       cityIntroTargetProvider(widget.city),
     );
+    final CityIntroActionBuilder? action = widget.lastCardAction;
+    if (target == null && action != null) {
+      return action(colors.accent, colors.ink);
+    }
     return _CtaButton(
       label: target == null
           ? strings.text('cityintro.cta')

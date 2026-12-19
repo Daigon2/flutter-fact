@@ -136,11 +136,11 @@ eine Antwort (J49 bis J51, D4, D17, D19, D23).
 | Feed quer durch alle Städte | Delta D | gebaut | P22, J5, D20 |
 | Gäste raten, Abgabe beim Anmelden | Delta D | gebaut | P22, D20 |
 | Zeile „Heute“ im Reisebuch, Karte unten, Schalter im Profil | Delta A | gebaut | P22, P54 |
-| Reiseliste „Stadt für meine Reise merken“ | `daily-story.jsx:95-110`, `:593`, `:994`; `screen-city-intro.jsx:435-456` | fehlt | P64 |
-| „Mehr aus einer Stadt“ und „Mehr über …“ | `p22-daily.md` | fehlt | P64 |
-| Hinweis „kennst du schon“ beim Sammeln | `p22-daily.md` | fehlt | P64 |
-| Fortsetzen nach zehn Minuten | `daily-story.jsx:494-499` | fehlt | P64 |
-| Zeitzone des Kontos setzen | `set_daily_timezone`; `p22-daily.md` | fehlt | P64 |
+| Reiseliste „Stadt für meine Reise merken“ | `daily-story.jsx:95-110`, `:593`, `:994`; `screen-city-intro.jsx:435-456` | gebaut | P64, E-167, E-168 |
+| „Mehr aus einer Stadt“ und „Mehr über …“ | `p22-daily.md` | gebaut | P64 |
+| Hinweis „kennst du schon“ beim Sammeln | `p22-daily.md` | gebaut | P64, E-169 |
+| Fortsetzen nach zehn Minuten | `daily-story.jsx:494-499` | gebaut | P64 |
+| Zeitzone des Kontos setzen | `set_daily_timezone`; `p22-daily.md` | gebaut | P64, D26 |
 | Teilen als Bild | `p22-daily.md` | fehlt | J49 |
 | Ballon dreht sich und glänzt | `p22-daily.md`, P54 | bewusst weggelassen | J44 |
 | Lösung im Bündel, Auswertung am Gerät | E-144, E-145 | anders gelöst | Server wertet aus (P22) |
@@ -215,7 +215,7 @@ Neue Pakete, eingereiht in `docs/rebuild/queue.md` vor P55:
 - **P61** Audio-Einstellungen im Profil (E-71). Gebaut (`p61-audio.md`).
 - **P62** Medaillen-Reste: Vitrine, Rahmen, Aufstiegs-Hinweis, Stempel „Stadt komplett“.
 - **P63** Reisebuch-Reste: Lücken-Zeile, „Schon gelesen“, Intro erneut.
-- **P64** Daily-Reste: Reiseliste, „Mehr aus …“, „kennst du schon“, Fortsetzen, Zeitzone.
+- **P64** Daily-Reste: Reiseliste, „Mehr aus …“, „kennst du schon“, Fortsetzen, Zeitzone. Gebaut (`p64-daily.md`).
 - **P65** Kartenbild: Himmelsverlauf, Vignette, Stadtkugeln, Ring am Ziel, Kachelfehler.
 - **P66** Creator ohne Foto, „Meine Geschichten“, Creator-Hinweis im Profil.
 

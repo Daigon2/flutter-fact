@@ -215,6 +215,7 @@ void main() {
       AppLanguage language = AppLanguage.de,
       Size size = const Size(390, 844),
       double textScale = 1,
+      CityIntroActionBuilder? action,
     }) async {
       result = null;
       closed = false;
@@ -238,7 +239,11 @@ void main() {
                     body: Center(
                       child: TextButton(
                         onPressed: () async {
-                          result = await showCityIntro(context, city);
+                          result = await showCityIntro(
+                            context,
+                            city,
+                            lastCardAction: action,
+                          );
                           closed = true;
                         },
                         child: const Text('öffnen'),
@@ -374,6 +379,35 @@ void main() {
       await tester.pumpAndSettle();
       expect(closed, isTrue);
       expect(result, isNull);
+    });
+
+    testWidgets('aus der Geschichte des Tages steht ohne nahen Fakt der '
+        'Knopf von außen am Ende, mit nahem Fakt der Weg dorthin (P64)', (
+      tester,
+    ) async {
+      Widget action(Color accent, Color ink) =>
+          const Text('Reiseliste', key: Key('von-aussen'));
+      await pumpIntro(tester, action: action);
+      for (var i = 0; i < 4; i++) {
+        await tapSide(tester, 0.8);
+      }
+      expect(find.byKey(const Key('von-aussen')), findsOneWidget);
+      expect(find.text("Los geht's →"), findsNothing);
+
+      await pumpIntro(
+        tester,
+        action: action,
+        target: (
+          factId: const FactId(7),
+          latitude: 48.1,
+          longitude: 11.5,
+          distanceInMeters: 320.4,
+        ),
+      );
+      for (var i = 0; i < 4; i++) {
+        await tapSide(tester, 0.8);
+      }
+      expect(find.byKey(const Key('von-aussen')), findsNothing);
     });
 
     testWidgets('✕, Zurück-Taste und Escape schließen', (tester) async {

@@ -17,6 +17,8 @@ import 'package:fact_app/core/preferences/key_value_store.dart';
 import 'package:fact_app/features/challenges/application/active_hunt_providers.dart';
 import 'package:fact_app/features/challenges/data/key_value_active_hunt_store.dart';
 import 'package:fact_app/features/collection/application/collection_sync.dart';
+import 'package:fact_app/features/daily/data/key_value_daily_zone_version_store.dart';
+import 'package:fact_app/features/daily/data/key_value_trip_wishlist_store.dart';
 import 'package:fact_app/features/facts/application/read_days_providers.dart';
 import 'package:fact_app/features/facts/data/key_value_collected_facts_store.dart';
 import 'package:fact_app/features/facts/data/key_value_read_days_store.dart';
@@ -59,6 +61,12 @@ List<String> accountScopedKeys(String userId) => <String>[
   // P62: welche Medaillenstufen schon gemeldet sind, wie `seen_medals` in
   // `clearUserScope` (`storage.jsx:102`).
   KeyValueMedalSeenStore.storageKeyFor(userId),
+  // P64: die Reiseliste des Kontos. Die PWA löscht `fact_trip_wishlist`
+  // beim Abmelden nicht, der Nächste sah die Reiseziele des Vorgängers
+  // (E-168). Die Liste des Gastes bleibt.
+  KeyValueTripWishlistStore.storageKeyFor(userId),
+  // P64: die zuletzt bestätigte Fassung der Daily-Zone des Kontos.
+  KeyValueDailyZoneVersionStore.storageKeyFor(userId),
 ];
 
 /// Entfernt alle [accountScopedKeys] von [userId] aus [store].

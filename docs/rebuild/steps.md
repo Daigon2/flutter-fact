@@ -119,7 +119,11 @@ Pakete P06 bis P11.
   einmal, Stempel am Buchdeckel; E-162, E-163, J54, D24, `p62-medaillen.md`),
   Reisebuch-Reste (P63, fertig: Lücken-Zeile mit Flug zur Stadt, „N in der
   Stadt“, „Schon gelesen“ je Stadt aus dem Server-Verlauf, Intro erneut;
-  E-164 bis E-166, J55, D25, `p63-reisebuch.md`).
+  E-164 bis E-166, J55, D25, `p63-reisebuch.md`),
+  Daily-Reste (P64, fertig: Reiseliste je Konto, „Mehr aus einer Stadt“,
+  „Mehr über …“, Hinweis zum gesammelten Fakt, Fortsetzen nach zehn Minuten,
+  Zone des Kontos über `set_daily_timezone`; E-167 bis E-169, D26, J56,
+  `p64-daily.md`).
   Sie stehen nur in
   `docs/rebuild/queue.md`.
 - **Die Titel** sind die aus `REBUILD_STATUS.md`, wo nötig ins Deutsche

@@ -24,6 +24,9 @@ class SupabaseDailyRepository implements DailyRepository {
   /// Der Leseverlauf eines Kontos (P63), nur mit Konto aufrufbar.
   static const String historyFunction = 'get_daily_history';
 
+  /// Die Zone des Kontos (P64), nur mit Konto aufrufbar.
+  static const String timezoneFunction = 'set_daily_timezone';
+
   /// Das Höchste, was `get_daily_history` annimmt (`between 1 and 100`).
   /// Ältere Einträge fehlen in „Schon gelesen“; siehe `p63-reisebuch.md`.
   static const int historyLimit = 100;
@@ -65,8 +68,27 @@ class SupabaseDailyRepository implements DailyRepository {
                 for (final Object? row in answered)
                   ?_record(row! as Map<String, Object?>),
               ],
+        timezone: data['timezone'] as String?,
       );
     });
+  }
+
+  @override
+  Future<int> setTimezone({
+    required String zone,
+    required int expectedVersion,
+    required String operationId,
+  }) async {
+    final Object? answer = await _call(timezoneFunction, <String, dynamic>{
+      'p_zone': zone,
+      'p_expected_version': expectedVersion,
+      'p_operation': operationId,
+    });
+    return _read(
+      timezoneFunction,
+      () =>
+          ((answer! as Map<String, Object?>)['entity_version']! as num).toInt(),
+    );
   }
 
   @override
@@ -223,6 +245,7 @@ class SupabaseDailyRepository implements DailyRepository {
     correctChoiceId: row['correct_choice_id'] as String?,
     expectedNumber: row['expected_number'] as num?,
     cityId: row['city_id'] as String?,
+    factId: (row['fact_id'] as num?)?.toInt(),
   );
 
   static DailyRecord? _record(Map<String, Object?> row, {String? cityId}) {
@@ -264,6 +287,7 @@ class SupabaseDailyRepository implements DailyRepository {
         'published Daily version required',
       ) => DailyStoryGone(code: code, stackTrace: s),
       ('22023', _) => DailyInputRejected(code: code, stackTrace: s),
+      ('40001', _) => DailyVersionConflict(code: code, stackTrace: s),
       _ => DailyUnavailable(code: code, stackTrace: s),
     };
   }

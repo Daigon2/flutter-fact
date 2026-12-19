@@ -138,6 +138,7 @@ final class DailyReveal {
     this.correctChoiceId,
     this.expectedNumber,
     this.cityId,
+    this.factId,
   });
 
   /// Überschrift der Geschichte.
@@ -161,6 +162,10 @@ final class DailyReveal {
 
   /// Die Stadt der Geschichte.
   final String? cityId;
+
+  /// Der Fakt hinter der Geschichte (`fact_id`), `null` ohne Fakt. Für den
+  /// Hinweis „Hast du schon vor Ort gesammelt“ (P64).
+  final int? factId;
 }
 
 /// Ein Eintrag im Verlauf: was mit einer Geschichte passiert ist.
@@ -241,6 +246,7 @@ final class DailyFeed {
     this.today,
     this.next = const <DailyQuestion>[],
     this.answered,
+    this.timezone,
   });
 
   /// Der heutige Daily-Tag des Servers, UTC-Mitternacht.
@@ -254,6 +260,10 @@ final class DailyFeed {
 
   /// Der Verlauf des Kontos, `null` für Gäste.
   final List<DailyRecord>? answered;
+
+  /// Die IANA-Zone, nach der der Server [serverDay] rechnet (`timezone`).
+  /// Für ein Konto die gesetzte Zone, sonst `Europe/Berlin` (P64).
+  final String? timezone;
 }
 
 /// Was der Server zu einer Abgabe sagt.
