@@ -9,6 +9,7 @@ import 'package:fact_app/features/progression/application/medal_providers.dart';
 import 'package:fact_app/features/progression/application/progress_providers.dart';
 import 'package:fact_app/features/progression/domain/entities/medal_board.dart';
 import 'package:fact_app/features/progression/presentation/medal_look.dart';
+import 'package:fact_app/features/progression/presentation/widgets/showcase_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -27,10 +28,18 @@ import 'package:go_router/go_router.dart';
 /// * Gezeigt werden nur Medaillen, die man verdienen kann, und schon verdiente
 ///   (E-95). Fußgänger und Teamspieler fehlen also, bis es Kilometer und
 ///   Gruppenrunden auf dem Server gibt (J42).
-/// * Die Vitrine und der Hinweis beim Aufstieg fehlen noch.
+/// * Die Vitrine (P62) steht nur im Profil, wie in der Quelle, und
+///   speichert auf dem Server ([ShowcaseCard]).
 class MedalSection extends ConsumerWidget {
   /// Erzeugt den Bereich.
-  const MedalSection({this.showHeading = true, super.key});
+  const MedalSection({
+    this.showHeading = true,
+    this.showShowcase = false,
+    super.key,
+  });
+
+  /// Mit der Vitrine obenauf, wie im Profil (`screen-profil.jsx:1825`).
+  final bool showShowcase;
 
   /// Mit Überschrift und „x / y“, wie im Reisebuch. Ohne steht dort die
   /// Einleitung, wie im Profil, dessen Rahmen den Titel schon trägt.
@@ -68,6 +77,8 @@ class MedalSection extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
+        if (showShowcase && board != null)
+          ShowcaseCard(account: account, board: board),
         if (showHeading)
           Padding(
             padding: const EdgeInsets.only(bottom: 10),
@@ -225,9 +236,12 @@ class _MedalCard extends StatelessWidget {
                 ),
                 Text(
                   MedalLook.tierName(strings, medal.tier),
+                  // Nicht in der Stufenfarbe wie `color: c` in der Quelle:
+                  // Silber misst auf Creme 2,5 : 1, Bronze 3,3 : 1 (E-163).
+                  // Die Farbe tragen Kreis und Rand.
                   style: FactTypography.heading.copyWith(
                     fontSize: 12,
-                    color: medal.isEarned ? tierColor : colors.ink3Text,
+                    color: medal.isEarned ? colors.ink2 : colors.ink3Text,
                   ),
                 ),
                 ClipRRect(

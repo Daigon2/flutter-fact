@@ -45,11 +45,27 @@ abstract final class MedalLook {
   static bool isKnown(MedalProgress medal) => glyphs.containsKey(medal.key);
 
   /// Symbol der Medaille.
-  static String glyph(MedalProgress medal) => glyphs[medal.key] ?? unknownGlyph;
+  static String glyph(MedalProgress medal) => glyphOf(medal.key);
+
+  /// Symbol zum Schlüssel [key], auch für die Vitrine anderer (P62).
+  static String glyphOf(String key) => glyphs[key] ?? unknownGlyph;
 
   /// Name in der App-Sprache, sonst der Titel aus der Datenbank.
   static String name(AppStrings strings, MedalProgress medal) =>
-      isKnown(medal) ? strings.text('medal.name.${medal.key}') : medal.title;
+      nameOf(strings, medal.key, medal.title);
+
+  /// Name zum Schlüssel [key], sonst [title] aus der Datenbank. Die PWA
+  /// zeigt in der Rangliste den Titel der Datenbank, also immer Deutsch; hier
+  /// gilt die App-Sprache.
+  static String nameOf(AppStrings strings, String key, String title) =>
+      glyphs.containsKey(key) ? strings.text('medal.name.$key') : title;
+
+  /// Name eines Stadtkenners, `medal.cityExpert`.
+  static String cityExpert(AppStrings strings, String city) =>
+      strings.text('medal.cityExpert', params: <String, String>{'city': city});
+
+  /// Symbol des Stadtkenners, wie im Hinweis der Quelle (`app.jsx:291`).
+  static const String cityGlyph = '🏙️';
 
   /// Einheit des Zählers, leer für eine unbekannte Medaille.
   static String unit(AppStrings strings, MedalProgress medal) =>

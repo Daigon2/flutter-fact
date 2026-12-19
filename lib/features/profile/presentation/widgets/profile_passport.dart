@@ -14,6 +14,10 @@ final class ProfilePassportFacts {
     required this.streakDays,
     this.username,
     this.usernameKnown = true,
+    this.medalFrame,
+    this.medalFrameTier,
+    this.sealed = false,
+    this.showcase,
   });
 
   /// Ein Gast ohne Zahlen, Vorgabe, solange die Route nichts reicht.
@@ -38,6 +42,21 @@ final class ProfilePassportFacts {
 
   /// Tage in Folge mit einer gelesenen Geschichte.
   final int streakDays;
+
+  /// Farbe der besten Medaillenstufe für den Rahmen um die Figur, `null`
+  /// ohne Stufe (P62, `screen-profil.jsx:1644-1652`).
+  final Color? medalFrame;
+
+  /// Name dieser Stufe für den Screenreader, `null` ohne Stufe.
+  final String? medalFrameTier;
+
+  /// Ob eine Stadt das Stadtsiegel hat; dann trägt der Rahmen die
+  /// Siegel-Ecke (`:1663-1669`).
+  final bool sealed;
+
+  /// Die Vitrine neben dem Namen. Sie gehört `progression`; die Route
+  /// reicht sie fertig herein.
+  final Widget? showcase;
 }
 
 /// Der Pass oben im Profil, P60.
@@ -45,9 +64,10 @@ final class ProfilePassportFacts {
 /// Quelle: Kopf, Spielerkarte und Lese-Serie in `screen-profil.jsx:1612-1758`,
 /// hier zu einer Karte zusammengezogen. Übernommen sind Überschrift, Knopf
 /// für das Design, Figur, Name, Fakten, Münzen und die Serie mit ihrer
-/// Erklärung. Was anderswo im Profil steht oder fehlt, bleibt weg: Level
-/// (Pfad im Reisebuch), Medaillen (eigener Bereich), Vitrine und Rahmen
-/// (P62), Titel und Kiosk (P44), eigene Geschichten (P66).
+/// Erklärung, dazu seit P62 Rahmen in Medaillenfarbe, Siegel-Ecke und die
+/// kleine Vitrine. Was anderswo im Profil steht oder fehlt, bleibt weg: Level
+/// (Pfad im Reisebuch), Medaillen (eigener Bereich), Titel und Kiosk (P44),
+/// eigene Geschichten (P66).
 ///
 /// ## Abweichungen von der Quelle, beide mit Grund
 ///
@@ -205,38 +225,48 @@ class ProfilePassport extends StatelessWidget {
         : facts.usernameKnown
         ? facts.username ?? strings.text('profil.explorer')
         : '';
+    final Widget figureBox = Container(
+      width: 56,
+      height: 56,
+      alignment: Alignment.center,
+      decoration: const BoxDecoration(
+        color: _veil,
+        borderRadius: BorderRadius.all(Radius.circular(16)),
+      ),
+      child: Text(
+        figure,
+        textScaler: TextScaler.noScaling,
+        style: const TextStyle(fontSize: 30),
+      ),
+    );
     return Row(
       children: <Widget>[
-        ExcludeSemantics(
-          child: Container(
-            width: 56,
-            height: 56,
-            alignment: Alignment.center,
-            decoration: const BoxDecoration(
-              color: _veil,
-              borderRadius: BorderRadius.all(Radius.circular(16)),
-            ),
-            child: Text(
-              figure,
-              textScaler: TextScaler.noScaling,
-              style: const TextStyle(fontSize: 30),
-            ),
-          ),
-        ),
+        if (isSignedIn)
+          _frame(figureBox)
+        else
+          ExcludeSemantics(child: figureBox),
         const SizedBox(width: 12),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
-              Text(
-                name,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: FactTypography.displayTitle.copyWith(
-                  fontSize: 20,
-                  height: 1.2,
-                  color: _white,
-                ),
+              Row(
+                spacing: 8,
+                children: <Widget>[
+                  Flexible(
+                    child: Text(
+                      name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: FactTypography.displayTitle.copyWith(
+                        fontSize: 20,
+                        height: 1.2,
+                        color: _white,
+                      ),
+                    ),
+                  ),
+                  if (isSignedIn) ?facts.showcase,
+                ],
               ),
               if (!isSignedIn) ...<Widget>[
                 const SizedBox(height: 4),
@@ -253,6 +283,68 @@ class ProfilePassport extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+
+  /// Der Rahmen in der Farbe der besten Stufe (P62), „nie kaufbar“ wie
+  /// in der Quelle. Ohne Stufe der helle Schleier, mit Siegel eine Ecke mit
+  /// Medaille.
+  Widget _frame(Widget figureBox) {
+    final Color? frame = facts.medalFrame;
+    return Semantics(
+      image: true,
+      label: <String>[
+        strings.text(
+          'profil.frameAria',
+          params: <String, String>{
+            'tier': facts.medalFrameTier ?? strings.text('medal.none'),
+          },
+        ),
+        if (facts.sealed) strings.text('medal.seal'),
+      ].join(', '),
+      excludeSemantics: true,
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: <Widget>[
+          Container(
+            padding: const EdgeInsets.all(3),
+            decoration: BoxDecoration(
+              color: frame ?? _veil,
+              borderRadius: const BorderRadius.all(Radius.circular(19)),
+              boxShadow: frame == null
+                  ? null
+                  : <BoxShadow>[
+                      // `0 0 14px ${color}66`, `:1651`.
+                      BoxShadow(
+                        color: frame.withValues(alpha: 0.4),
+                        blurRadius: 14,
+                      ),
+                    ],
+            ),
+            child: figureBox,
+          ),
+          if (facts.sealed)
+            Positioned(
+              right: -6,
+              bottom: -6,
+              child: Container(
+                width: 26,
+                height: 26,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: const Color(0xFF1A2030),
+                  shape: BoxShape.circle,
+                  border: Border.all(color: const Color(0xFFD4A017), width: 2),
+                ),
+                child: const Text(
+                  '🏅',
+                  textScaler: TextScaler.noScaling,
+                  style: TextStyle(fontSize: 14),
+                ),
+              ),
+            ),
+        ],
+      ),
     );
   }
 

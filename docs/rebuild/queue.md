@@ -498,11 +498,12 @@ Jagd-Feinschliff und Creator bei ihren Schritten nach v1.
   Paket. *Fertig, wenn* jede Einstellung wirkt, gespeichert bleibt und ein Test
   die Verdopplung des Tempos ausschließt.
   Erledigt: alle fünf Zeilen wirken auf Akte, Reisebuch, Kartenansage und Hilfe, am Gerät gespeichert; E-161, J53, `p61-audio.md`.
-- [ ] **P62 Medaillen-Reste** (aus P23). Vitrine mit drei Plätzen über
+- [x] **P62 Medaillen-Reste** (aus P23). Vitrine mit drei Plätzen über
   `set_showcase_medal`, kleine Vitrine in der Ranglistenzeile, Profilrahmen in
   Medaillenfarbe, Hinweis beim Aufstieg (`medal.toast`), Stempel „Stadt
   komplett“ am Buchdeckel (`screen-wallet.jsx:479-487`). *Fertig, wenn* die
   Vitrine auf der Spielerkarte erscheint und der Hinweis je Stufe genau einmal kommt.
+  Erledigt: Vitrine über `set_showcase_medal`, Rahmen, Siegel-Ecke, Hinweis je Stufe einmal, Stempel als „Stadtsiegel“; E-162, E-163, J54, D24, `p62-medaillen.md`.
 - [ ] **P63 Reisebuch-Reste.** Lücken-Zeile mit „Auf der Karte suchen“
   (`screen-wallet.jsx:233-252`), „N in der Stadt“ am Deckel (`:679`), „Schon
   gelesen“ je Stadt (`daily-story.jsx:419`), „Willkommens-Intro ansehen“

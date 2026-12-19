@@ -96,7 +96,7 @@ eine Antwort (J49 bis J51, D4, D17, D19, D23).
 | Bereich „Meine Geschichten“ | Delta A | fehlt | P66 |
 | „Schon gelesen“ je Stadt | `daily-story.jsx:419`, `screen-wallet.jsx:583`; `p22-daily.md` | fehlt | P63 |
 | Willkommens-Intro erneut ansehen | `screen-wallet.jsx:568-582` | fehlt | P63 |
-| Stempel „Stadt komplett“ | `screen-wallet.jsx:479-487`; `p23-medaillen.md` | fehlt | P62 |
+| Stempel „Stadt komplett“ | `screen-wallet.jsx:479-487`; `p23-medaillen.md` | gebaut | P62, als „Stadtsiegel“ (J54) |
 | Bild groß ansehen im Lesemodus | `screen-wallet.jsx:1402`, `:1497` | fehlt | D4 |
 
 ## Rätsel und Schnitzeljagd
@@ -152,7 +152,7 @@ eine Antwort (J49 bis J51, D4, D17, D19, D23).
 | Rangliste Woche und Gesamt, Stadtfilter, eigener Platz | Spec 5.1, `screen-profil.jsx:3-132` | gebaut | P10, P24 |
 | Spielerkarte | Delta A | gebaut | P10; Geschichten und Titel warten auf D8 |
 | Trophäen | Spec 5.2, `:184-203` | anders gelöst | P23: Medaillen statt Trophäen, E-95, J42 |
-| Vitrine, kleine Vitrine in der Ranglistenzeile, Profilrahmen in Medaillenfarbe, Hinweis beim Aufstieg | Delta A Medaillen; `p23-medaillen.md`, `p10-rangliste.md` | fehlt | P62 |
+| Vitrine, kleine Vitrine in der Ranglistenzeile, Profilrahmen in Medaillenfarbe, Hinweis beim Aufstieg | Delta A Medaillen; `p23-medaillen.md`, `p10-rangliste.md` | gebaut | P62 (`p62-medaillen.md`); Stufe fremder Medaillen wartet auf D24 |
 | Pass-Kopf mit Name, Münzen, Geschichten, Serie | Spec 5 („gut portiert“); `profil.passport`, `profil.streakSub` | gebaut | P60 (`p60-profil.md`) |
 | Anthropic-Schlüssel im Profil | Spec 5.4 | bewusst weggelassen | E-13, E3 |
 | Gast-Hinweis, Anmelden und Abmelden | Spec 5 | gebaut | P40, P59 |

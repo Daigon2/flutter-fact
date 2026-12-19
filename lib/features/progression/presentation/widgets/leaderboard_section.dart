@@ -9,7 +9,9 @@ import 'package:fact_app/features/progression/application/progress_providers.dar
 import 'package:fact_app/features/progression/domain/entities/leaderboard_filter.dart';
 import 'package:fact_app/features/progression/domain/entities/ranked_player.dart';
 import 'package:fact_app/features/progression/domain/leaderboard.dart';
+import 'package:fact_app/features/progression/presentation/medal_look.dart';
 import 'package:fact_app/features/progression/presentation/widgets/player_card_sheet.dart';
+import 'package:fact_app/features/progression/presentation/widgets/ranked_medal_badge.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -244,6 +246,20 @@ class _PlayerRow extends StatelessWidget {
     );
     // Bei großer Schrift passen Name und Punkte nicht nebeneinander.
     final bool stacked = MediaQuery.textScalerOf(context).scale(14) > 19;
+    // P62: die kleine Vitrine neben dem Namen (`screen-profil.jsx:184-194`).
+    // Die PWA las dort `id` statt `key` und zeigte sie darum nie (E-162).
+    final List<RankedMedal> shown = player.medals.take(3).toList();
+    final Widget? showcase = shown.isEmpty
+        ? null
+        : Row(
+            key: Key('ranked-medals-${player.handle}'),
+            mainAxisSize: MainAxisSize.min,
+            spacing: 2,
+            children: <Widget>[
+              for (final RankedMedal medal in shown)
+                RankedMedalBadge(medalKey: medal.key),
+            ],
+          );
 
     return Semantics(
       container: true,
@@ -255,6 +271,8 @@ class _PlayerRow extends StatelessWidget {
         ),
         name,
         points,
+        if (shown.isNotEmpty)
+          '${strings.text('showcase.title')}: ${shown.map((RankedMedal m) => MedalLook.nameOf(strings, m.key, m.title)).join(', ')}',
       ].join(', '),
       hint: strings.text(
         'ranking.cardOpenAria',
@@ -294,12 +312,13 @@ class _PlayerRow extends StatelessWidget {
                 child: stacked
                     ? Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
-                        children: <Widget>[nameText, pointsText],
+                        children: <Widget>[nameText, ?showcase, pointsText],
                       )
                     : Row(
                         spacing: 10,
                         children: <Widget>[
                           Expanded(child: nameText),
+                          ?showcase,
                           pointsText,
                         ],
                       ),

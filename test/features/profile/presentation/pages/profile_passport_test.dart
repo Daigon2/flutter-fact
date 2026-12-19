@@ -22,9 +22,12 @@ import 'package:fact_app/features/identity/presentation/notifiers/first_launch_p
 import 'package:fact_app/features/profile/presentation/pages/profile_page.dart';
 import 'package:fact_app/features/profile/presentation/widgets/profile_passport.dart';
 import 'package:fact_app/features/progression/application/leaderboard_providers.dart';
+import 'package:fact_app/features/progression/application/medal_flair_providers.dart';
 import 'package:fact_app/features/progression/application/medal_providers.dart';
 import 'package:fact_app/features/progression/application/progress_providers.dart';
+import 'package:fact_app/features/progression/domain/entities/medal_board.dart';
 import 'package:fact_app/features/progression/domain/entities/progress_snapshot.dart';
+import 'package:fact_app/features/progression/domain/medal_showcase.dart';
 import 'package:fact_app/features/progression/domain/repositories/progress_repository.dart';
 import 'package:fact_app/features/settings/application/appearance_providers.dart';
 import 'package:fact_app/features/settings/data/key_value_appearance_stores.dart';
@@ -38,6 +41,7 @@ import '../../../../support/app_fonts.dart';
 import '../../../identity/fake_auth_repository.dart';
 import '../../../progression/fake_leaderboard_repository.dart';
 import '../../../progression/fake_medal_repository.dart';
+import '../../../progression/fake_showcase_repository.dart';
 
 /// Pass-Kopf, Design-Schalter und Figur im Profil (P60), durch die ganze
 /// App: Weiche, Routen und Adapter sind echt, die Ablage am Gerät auch.
@@ -60,6 +64,8 @@ void main() {
     int collected = 0,
     AppLanguage language = AppLanguage.de,
     Size screen = const Size(390, 844),
+    MedalBoard? board,
+    MedalShowcase? showcase,
   }) async {
     auth = FakeAuthRepository(initial: session)
       ..ownUsernames['user-1'] = username;
@@ -88,7 +94,14 @@ void main() {
           leaderboardRepositoryProvider.overrideWithValue(
             FakeLeaderboardRepository(),
           ),
-          medalRepositoryProvider.overrideWithValue(FakeMedalRepository()),
+          medalRepositoryProvider.overrideWithValue(
+            FakeMedalRepository()
+              ..boards.addAll(<String, MedalBoard>{'user-1': ?board}),
+          ),
+          showcaseRepositoryProvider.overrideWithValue(
+            FakeShowcaseRepository()
+              ..byAccount.addAll(<String, MedalShowcase>{'user-1': ?showcase}),
+          ),
           progressRepositoryProvider.overrideWithValue(_Coins(coins)),
           progressionAccountProvider.overrideWith(
             (ref) => ref.watch(authSessionProvider).userId,
@@ -131,6 +144,62 @@ void main() {
 
   ThemeMode themeMode(WidgetTester tester) =>
       tester.widget<MaterialApp>(find.byType(MaterialApp)).themeMode!;
+
+  group('Rahmen, Siegel und Vitrine (P62)', () {
+    testWidgets('der Rahmen trägt die beste Stufe, die Ecke das Siegel, '
+        'neben dem Namen steht die Vitrine', (tester) async {
+      final SemanticsHandle semantics = tester.ensureSemantics();
+      holdPlatformViews(tester);
+      await pumpApp(
+        tester,
+        session: signedIn,
+        username: 'janek',
+        board: medalBoardWith(
+          tier: MedalTier.silver,
+          cities: const <CityMedalProgress>[
+            CityMedalProgress(
+              slug: 'rom',
+              names: <String, String>{'de': 'Rom'},
+              have: 9,
+              total: 10,
+              percent: 90,
+              sealed: true,
+              tier: MedalTier.gold,
+            ),
+          ],
+        ),
+        showcase: const MedalShowcase(keys: <String>['collector'], version: 1),
+      );
+      expect(
+        find.bySemanticsLabel(
+          'Profilbild, Rahmen in der Farbe deiner besten Medaille: Gold, '
+          'Stadtsiegel',
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.bySemanticsLabel('Vitrine: Geschichtensammler'),
+        findsOneWidget,
+      );
+      await expectMeetsGuidelines(tester);
+      semantics.dispose();
+    });
+
+    testWidgets('ohne Medaille kein Rahmen in Farbe und keine Vitrine', (
+      tester,
+    ) async {
+      final SemanticsHandle semantics = tester.ensureSemantics();
+      await pumpApp(tester, session: signedIn, username: 'janek');
+      expect(
+        find.bySemanticsLabel(
+          'Profilbild, Rahmen in der Farbe deiner besten Medaille: Noch keine Stufe',
+        ),
+        findsOneWidget,
+      );
+      expect(find.bySemanticsLabel(RegExp('^Vitrine:')), findsNothing);
+      semantics.dispose();
+    });
+  });
 
   group('Pass-Kopf', () {
     testWidgets('mit Konto: Name, Fakten, Münzen und Serie', (tester) async {

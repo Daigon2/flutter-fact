@@ -85,6 +85,7 @@ class CollectionPage extends ConsumerStatefulWidget {
     this.todaySlot,
     this.medalsEarned = 0,
     this.medalSlot,
+    this.sealedCities = const <String>{},
     super.key,
   });
 
@@ -119,6 +120,10 @@ class CollectionPage extends ConsumerStatefulWidget {
   /// gehören `progression`; die App-Komposition reicht sie hinein (Regel 8).
   /// Sie ersetzen die Trophäenzeile, wie in der Quelle seit `daf6dc0`.
   final Widget? medalSlot;
+
+  /// Bandschlüssel der Städte mit Stadtsiegel, für den Stempel am Deckel
+  /// (P62). Vom Server über die App-Komposition (Regel 8).
+  final Set<String> sealedCities;
 
   /// Die Kennung des Medaillenbereichs, für Tests.
   static const Key medalsKey = Key('library-medals');
@@ -329,6 +334,7 @@ class _CollectionPageState extends ConsumerState<CollectionPage> {
         startedChapters: chapters
             .where((LibraryChapter chapter) => chapter.isStarted)
             .length,
+        sealed: widget.sealedCities.contains(volume.cityKey),
         onBack: () => setState(() {
           _openCityKey = null;
           _view = _LibraryView.library;

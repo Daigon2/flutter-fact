@@ -47,11 +47,14 @@ import 'package:fact_app/features/identity/data/repositories/supabase_auth_repos
 import 'package:fact_app/features/identity/presentation/notifiers/auth_providers.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/first_launch_providers.dart';
 import 'package:fact_app/features/progression/application/leaderboard_providers.dart';
+import 'package:fact_app/features/progression/application/medal_flair_providers.dart';
 import 'package:fact_app/features/progression/application/medal_providers.dart';
 import 'package:fact_app/features/progression/application/progress_providers.dart';
+import 'package:fact_app/features/progression/data/key_value_medal_seen_store.dart';
 import 'package:fact_app/features/progression/data/supabase_leaderboard_repository.dart';
 import 'package:fact_app/features/progression/data/supabase_medal_repository.dart';
 import 'package:fact_app/features/progression/data/supabase_progress_repository.dart';
+import 'package:fact_app/features/progression/data/supabase_showcase_repository.dart';
 import 'package:fact_app/features/puzzles/application/puzzle_providers.dart';
 import 'package:fact_app/features/puzzles/data/repositories/supabase_puzzle_repository.dart';
 import 'package:fact_app/features/settings/application/appearance_providers.dart';
@@ -320,6 +323,15 @@ List<Override> productionOverrides({required KeyValueStore preferences}) {
     // P23: Medaillen und Stufen vom Server.
     medalRepositoryProvider.overrideWith(
       (ref) => SupabaseMedalRepository(ref.watch(supabaseClientProvider)),
+    ),
+    // P62: Vitrine auf dem Server, Merkzettel des Aufstiegs-Hinweises am
+    // Gerät. Ohne den ersten bliebe die Vitrine leer, ohne den zweiten käme
+    // nach jedem Neustart kein Hinweis für das, was dazwischen geschah.
+    showcaseRepositoryProvider.overrideWith(
+      (ref) => SupabaseShowcaseRepository(ref.watch(supabaseClientProvider)),
+    ),
+    medalSeenStoreProvider.overrideWithValue(
+      KeyValueMedalSeenStore(preferences),
     ),
     progressionAccountProvider.overrideWith(
       (ref) => ref.watch(authSessionProvider).userId,

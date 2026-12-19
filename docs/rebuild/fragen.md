@@ -424,6 +424,21 @@ Supabase. Die PWA schickt das Foto als Base64 im Datensatz mit
 1024 px hat als JPEG meist mehr), und es umginge die Prüfung der Medien. Bis zur Antwort baut P66 den Creator ohne Foto (Möglichkeit 3), das
 lässt sich ohne Umbau erweitern.
 
+### D24 Stufe der Vitrinen-Medaillen in Rangliste und Spielerkarte
+**Lage, gesehen mit P62:** `get_leaderboard`, `get_player_card` und die
+Rangliste je Stadt liefern in `medals[]` nur `key` und `title`. Die PWA zeigt
+fremde Vitrinen-Medaillen in ihrer Stufenfarbe (`rnkRowShowcase`,
+`screen-profil.jsx:5-15`), las dort aber `id` statt `key` und zeigte darum nie
+eine (E-162). Der Neubau zeigt sie jetzt, ohne Stufe in einem neutralen
+goldenen Kreis.
+**Möglichkeiten:**
+1. `'tier', um.tier` in den `jsonb_build_object` der drei Funktionen, aus
+   `app.user_medals` (eine Zeile je Funktion, keine neue Spalte).
+2. So lassen.
+
+**Empfehlung:** 1, beim nächsten Datenbank-PR. Die Stufe ist so öffentlich wie
+die Vitrine selbst, und die App braucht nur ein Feld mehr im Adapter.
+
 ## An Janek
 
 ### J49 Teilen von Akte und Tagesgeschichte
@@ -513,6 +528,23 @@ es die technischen Namen, dann 2; der Umbau ist klein und zurückholbar. 3 ist
 schön, aber eine eigene Funktion.
 
 **Entschieden (19.12.2026, nach Janeks Regel wie empfohlen):** vorerst die Namen des Geräts, nach der Prüfung am Gerät neu ansehen.
+
+### J54 Was steht auf dem Stempel am Buchdeckel?
+**Lage, gebaut mit P62:** Die PWA stempelt „Stadt komplett“ auf den Deckel,
+sobald das Stadtsiegel erreicht ist, und das ist bei 80 Prozent der
+Geschichten (`screen-wallet.jsx:479-487`, `wltCitySealed`). Daneben stünde
+ab P63 „Noch 12 Geschichten“: komplett ist die Stadt dann nicht.
+**Möglichkeiten:**
+1. „Stadtsiegel“ / „City seal“, der Name aus der Medaillenübersicht, ab 80
+   Prozent (so gebaut, Schlüssel `medal.seal`).
+2. „Stadt komplett“ erst bei 100 Prozent, das Siegel bleibt bei 80 ohne
+   Stempel.
+3. Beides: Stempel „Stadtsiegel“ ab 80, „Stadt komplett“ ab 100.
+
+**Empfehlung:** 1. Ein Wort für eine Sache, und es braucht keinen neuen Text.
+Rückholbar in einer Zeile.
+
+**Entschieden (19.12.2026, nach Janeks Regel wie empfohlen):** „Stadtsiegel“, so gebaut in P62.
 
 ### J45 Zu blasse Schrift: welche Farben bekommen Texte?
 **Lage, gemessen mit P20:** Flutter prüft in Tests den Kontrast nach WCAG
