@@ -130,7 +130,11 @@ Pakete P06 bis P11.
   Kiosk und Level-Münzen auf dem Server (P44a, nur lokal fertig: 28 Teile zu
   Preisen der PWA, Kauf über `buy_cosmetic_item`, Level 2 bis 10 zahlen je
   einmal 50 bis 1000 Münzen, Nachzahlung; E-179, E-180, D28, D29,
-  `p44-kiosk.md`; die App folgt mit P44b).
+  `p44-kiosk.md`),
+  Kiosk in der App (P44b, fertig: Kauf mit Serverpreis und wiederholbarer
+  Operation, Anziehen, Anprobe in 2D, Gäste sehen den Katalog aus dem Bundle,
+  Level-Hinweis je Level; E-181 bis E-185, J60, D30; sichtbare Wirkung der
+  Teile folgt mit P44c).
   Sie stehen nur in
   `docs/rebuild/queue.md`.
 - **Die Titel** sind die aus `REBUILD_STATUS.md`, wo nötig ins Deutsche

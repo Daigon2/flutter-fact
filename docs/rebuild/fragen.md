@@ -550,6 +550,21 @@ nur für Level). Die Levelkurve steht dafür neu in `private.levels`.
 Journalzeile gebunden wie beim Rätsel, und kein Client kann eine Zahlung
 auslösen oder vergessen. Einzelheiten in `docs/rebuild/p44-kiosk.md`.
 
+### D30 Darf `get_kiosk` ohne Sitzung antworten?
+**Lage, gefunden mit P44b:** `get_kiosk` ist für Gastkonten gedacht, aber ein
+Gast in der App hat keine Supabase-Sitzung (anonyme Konten gibt es im Neubau
+nicht). Die App kann die Funktion für Gäste also nicht aufrufen. Gebaut ist
+ein Katalog im Bundle, den ein Test gegen die Migration hält; ändert sich ein
+Preis am Server, sieht ein Gast den alten, bis die App neu erscheint. Kaufen
+kann er ohnehin nicht, und nach der Anmeldung gilt der Serverpreis.
+**Möglichkeiten:**
+1. So lassen (Bundle für Gäste).
+2. `get_kiosk` für die Rolle `anon` freigeben, nur Katalog und Preise, ohne
+   Besitz und Guthaben.
+**Empfehlung:** 2, sobald Preise am Server gepflegt werden sollen; bis dahin
+ist 1 richtig. Der Katalog enthält nichts Persönliches. Einzelheiten in
+`docs/rebuild/p44-kiosk.md`.
+
 ## An Janek
 
 ### J49 Teilen von Akte und Tagesgeschichte
@@ -749,6 +764,33 @@ eine Frage der Belohnungen und gehört mit D27 zusammen entschieden. Die
 Wörter stehen in `app_strings_supplement.dart` und sind schnell geändert.
 
 **Entschieden (19.12.2026, nach Janeks Regel wie empfohlen):** Texte ohne Münzen, so gebaut in P66.
+
+### J60 Kiosk schon jetzt, obwohl Gekauftes noch nirgends zu sehen ist?
+**Lage, gebaut mit P44b:** Kaufen, Anziehen und Anprobieren gehen. Was man
+kauft, sieht man danach aber nirgends: die 3D-Figur kann keine Kleidung
+tragen (E-183), Spur, Funkeln, Einband, Rahmen und Titel zeigt noch kein
+Bildschirm. Die PWA verspricht unter jeder Kategorie, wo das Teil erscheint
+(„Spur hinter dir auf der Karte“ und so weiter), und die Profil-Kachel sagt
+„Kleidung für deinen Avatar“. Die Unterzeilen der Kategorien habe ich
+deshalb weggelassen und ersetze sie durch einen Satz über der Liste:
+„Was du kaufst, gehört dir und bleibt ausgewählt. Zu sehen ist es auf
+Karte, Figur, Reisebuch und Profil mit einem der nächsten Updates.“
+(englisch in `p44-kiosk.md`). Neues Paket dafür: P44c in `queue.md`.
+**Möglichkeiten:**
+1. Kiosk jetzt mit diesem Hinweis, P44c vor der Veröffentlichung (so gebaut).
+2. Kiosk erst zeigen, wenn P44c fertig ist (Zugänge ausblenden).
+3. Ohne Hinweis, wie die PWA.
+
+**Empfehlung:** 1. Münzen ausgeben ist das, worauf die Level-Münzen zielen,
+und der Satz verspricht nichts Falsches. 3 wäre wieder ein Versprechen, das
+die App nicht hält (E-44). Mit P44c fällt der Satz weg, und die Unterzeilen
+der PWA kommen zurück. Zweite Frage dazu: sind dir die neuen Texte recht?
+„Kaufen geht mit einem Konto. Ansehen kannst du alles auch so.“, „Der Preis
+hat sich gerade geändert, er liegt jetzt bei {n} Coins. Abgebucht wurde
+nichts.“, „Der Kauf kam nicht durch. Versuch es noch einmal, doppelt bezahlst
+du nicht.“ Alle stehen in `app_strings_supplement.dart`.
+
+**Entschieden (19.12.2026, nach Janeks Regel wie empfohlen):** Möglichkeit 1, P44c vor der Veröffentlichung. Die neuen Texte sind vorläufig und liegen Janek noch zum Lesen vor, wie J41 und J42.
 
 ### J45 Zu blasse Schrift: welche Farben bekommen Texte?
 **Lage, gemessen mit P20:** Flutter prüft in Tests den Kontrast nach WCAG
@@ -1234,6 +1276,11 @@ you collect earns 10 XP.“). Das ist der erste Satz des vorhandenen Textes und
 bräuchte nur dein Ja. Sagst du bei J3 oder J4 Nein, braucht die Münz-Blase
 einen neuen Text.
 Einzelheiten in `docs/rebuild/p35-muenz-level.md`.
+
+**Erledigt mit P44b (19.12.2026):** „Zum Kiosk“ steht in der Münz-Blase und
+unten in „Dein Weg“; „Dein Weg“ zeigt für ein Konto Untertitel, Münzen je
+Level (vom Server) und die Teile, die ein Level freischaltet. Gäste bekommen
+keine Münzen und sehen weiter nur Level, Namen, Stand und Titel.
 
 ### J13 Was sagt die Standort-Erklärkarte über den Standort?
 **Muss vor der Veröffentlichung entschieden sein:** der heutige Satz ist

@@ -25,6 +25,7 @@ import 'package:fact_app/features/facts/data/key_value_collected_facts_store.dar
 import 'package:fact_app/features/facts/domain/value_objects/fact_id.dart';
 import 'package:fact_app/features/identity/domain/entities/auth_session.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/auth_providers.dart';
+import 'package:fact_app/features/progression/application/kiosk_providers.dart';
 import 'package:fact_app/features/progression/application/leaderboard_providers.dart';
 import 'package:fact_app/features/progression/application/medal_providers.dart';
 import 'package:fact_app/features/progression/application/progress_providers.dart';
@@ -33,6 +34,8 @@ import 'package:fact_app/features/progression/domain/entities/leaderboard_filter
 import 'package:fact_app/features/progression/domain/entities/medal_board.dart';
 import 'package:fact_app/features/progression/domain/entities/progress_snapshot.dart';
 import 'package:fact_app/features/progression/domain/entities/ranked_player.dart';
+import 'package:fact_app/features/progression/domain/kiosk.dart';
+import 'package:fact_app/features/progression/domain/level_rewards.dart';
 import 'package:fact_app/features/progression/domain/repositories/progress_repository.dart';
 import 'package:fact_app/features/puzzles/application/puzzle_progress_providers.dart';
 import 'package:fact_app/features/puzzles/application/puzzle_providers.dart';
@@ -45,6 +48,7 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../features/creator/fake_submission_repository.dart';
 import '../../features/facts/fake_saved_facts_repository.dart';
 import '../../features/identity/fake_auth_repository.dart';
+import '../../features/progression/fake_kiosk_repository.dart';
 import '../../features/progression/fake_leaderboard_repository.dart';
 import '../../features/progression/fake_medal_repository.dart';
 import '../../features/puzzles/fake_puzzle_repository.dart';
@@ -147,6 +151,33 @@ void main() {
         }
 
         expect(world.container.read(earnedMedalCountProvider), 0);
+      });
+
+      test('Kiosk: kioskCatalogProvider', () async {
+        String? now() => world.container.read(progressionAccountProvider);
+        final KioskCatalog before = await world.container.read(
+          kioskCatalogProvider(now()).future,
+        );
+        expect(before.coinBalance, 777);
+        expect(before.items.where((i) => i.owned), isNotEmpty);
+
+        await leave();
+        final KioskCatalog after = await world.container.read(
+          kioskCatalogProvider(now()).future,
+        );
+
+        expect(after.coinBalance, isNot(777));
+        expect(after.items.where((i) => i.owned), isEmpty);
+      });
+
+      test('Hinweis beim Level-Aufstieg: levelUpNoticeProvider', () async {
+        world.container.listen(levelUpNoticeProvider, (_, _) {});
+        world.container.read(levelUpNoticeProvider.notifier).state =
+            const <LevelUpNotice>[LevelUpNotice(level: 3, coins: 150)];
+
+        await leave();
+
+        expect(world.container.read(levelUpNoticeProvider), isEmpty);
       });
 
       test('eigener Ranglistenplatz: ownRankProvider', () async {
@@ -505,6 +536,18 @@ final class _World {
         savedFactsRepositoryProvider.overrideWithValue(saved),
         progressRepositoryProvider.overrideWithValue(_Progress(a)),
         medalRepositoryProvider.overrideWithValue(medals),
+        kioskRepositoryProvider.overrideWithValue(
+          FakeKioskRepository()
+            ..catalogs[a] = KioskCatalog(
+              level: 4,
+              coinBalance: 777,
+              items: <KioskItem>[
+                for (final KioskItem item
+                    in FakeKioskRepository.accountCatalog().items)
+                  item.copyWith(owned: item.key == 'shirt_navy'),
+              ],
+            ),
+        ),
         leaderboardRepositoryProvider.overrideWithValue(leaderboard),
         puzzleRepositoryProvider.overrideWithValue(puzzles),
         dailyRepositoryProvider.overrideWithValue(_Daily(auth, a)),

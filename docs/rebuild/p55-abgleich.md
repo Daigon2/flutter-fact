@@ -159,7 +159,7 @@ eine Antwort (J49 bis J51, D4, D17, D19, D23).
 | Konto löschen | Delta A | gebaut | P14 (live mit D2 und D10) |
 | Benutzername inline ändern | Delta A | anders gelöst | Runde 2: einmalig (P06) |
 | Mitspieler | `profil.coPlayers` | bewusst weggelassen | E3 |
-| Kiosk mit Kleidung, Level-Münzen | Delta D | fehlt | P44 (offen, J3, J4) |
+| Kiosk mit Kleidung, Level-Münzen | Delta D | gebaut | P44a, P44b; sichtbare Wirkung der Teile mit P44c (J60) |
 | Creator-Hinweis im Profil | Spec 5; `profil.creatorTeaser` | gebaut | P66 |
 | Gast-Sammlung geht beim Anmelden mit | Delta D | gebaut | P09b, J2 |
 | Abmelden löscht kontobezogene Daten | Delta A Anmeldung | gebaut | P59, E-159 |

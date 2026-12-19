@@ -26,6 +26,7 @@ import 'package:fact_app/features/facts/data/key_value_read_days_store.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_id.dart';
 import 'package:fact_app/features/identity/domain/entities/auth_session.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/auth_providers.dart';
+import 'package:fact_app/features/progression/data/key_value_level_up_seen_store.dart';
 import 'package:fact_app/features/progression/data/key_value_medal_seen_store.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -62,6 +63,9 @@ List<String> accountScopedKeys(String userId) => <String>[
   // P62: welche Medaillenstufen schon gemeldet sind, wie `seen_medals` in
   // `clearUserScope` (`storage.jsx:102`).
   KeyValueMedalSeenStore.storageKeyFor(userId),
+  // P44b: das höchste gemeldete Level. Die PWA merkt `level_paid` je
+  // Browser und nimmt es beim Abmelden nicht mit (E-179).
+  KeyValueLevelUpSeenStore.storageKeyFor(userId),
   // P64: die Reiseliste des Kontos. Die PWA löscht `fact_trip_wishlist`
   // beim Abmelden nicht, der Nächste sah die Reiseziele des Vorgängers
   // (E-168). Die Liste des Gastes bleibt.

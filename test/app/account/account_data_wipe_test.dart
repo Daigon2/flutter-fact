@@ -34,6 +34,7 @@ import 'package:fact_app/features/identity/data/key_value_first_launch_store.dar
 import 'package:fact_app/features/identity/domain/entities/auth_session.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/auth_providers.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/first_launch_providers.dart';
+import 'package:fact_app/features/progression/data/key_value_level_up_seen_store.dart';
 import 'package:fact_app/features/settings/data/key_value_appearance_stores.dart';
 import 'package:fact_app/features/settings/data/key_value_audio_mode_store.dart';
 import 'package:fact_app/features/settings/data/key_value_audio_settings_store.dart';
@@ -127,6 +128,8 @@ void main() {
       KeyValueDailyZoneVersionStore.storageKeyFor('user-1'): '3',
       KeyValueCreatorDraftStore.storageKeyFor('user-1'): '{"title":"A"}',
       KeyValueCreatorDraftStore.storageKeyFor('user-2'): '{"title":"B"}',
+      KeyValueLevelUpSeenStore.storageKeyFor('user-1'): '4',
+      KeyValueLevelUpSeenStore.storageKeyFor('user-2'): '6',
     });
     auth = FakeAuthRepository(
       initial: const AuthSession.signedIn(userId: 'user-1'),
@@ -198,6 +201,9 @@ void main() {
       stored(KeyValueCreatorDraftStore.storageKeyFor('user-2')),
       '{"title":"B"}',
     );
+    // P44b: das gemeldete Level des Kontos geht, das des anderen bleibt.
+    expect(stored(KeyValueLevelUpSeenStore.storageKeyFor('user-1')), isNull);
+    expect(stored(KeyValueLevelUpSeenStore.storageKeyFor('user-2')), '6');
     expect(stored(KeyValueActiveHuntStore.storageKeyFor('user-1')), isNull);
     expect(stored(KeyValueActiveHuntStore.storageKey), guestHunt);
     expect(stored(KeyValueFirstLaunchStore.storageKey), isNull);

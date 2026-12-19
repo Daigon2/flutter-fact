@@ -13,6 +13,7 @@ List<RouteBase> get $appRoutes => [
   $huntPuzzleRoute,
   $dailyRoute,
   $creatorRoute,
+  $kioskRoute,
   $loginRoute,
   $newPasswordRoute,
   $signupRoute,
@@ -318,6 +319,32 @@ mixin $CreatorRoute on GoRouteData {
 
   @override
   String get location => GoRouteData.$location('/creator');
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) =>
+      context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
+}
+
+RouteBase get $kioskRoute => GoRouteData.$route(
+  path: '/kiosk',
+  hasOverriddenOnExit: false,
+  factory: $KioskRoute._fromState,
+);
+
+mixin $KioskRoute on GoRouteData {
+  static KioskRoute _fromState(GoRouterState state) => const KioskRoute();
+
+  @override
+  String get location => GoRouteData.$location('/kiosk');
 
   @override
   void go(BuildContext context) => context.go(location);

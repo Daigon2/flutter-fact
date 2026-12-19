@@ -2,8 +2,10 @@ import 'package:fact_app/core/localization/app_language.dart';
 import 'package:fact_app/core/localization/language_preference_store.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/app_theme.dart';
+import 'package:fact_app/features/progression/application/kiosk_providers.dart';
 import 'package:fact_app/features/progression/application/progress_providers.dart';
 import 'package:fact_app/features/progression/domain/entities/progress_snapshot.dart';
+import 'package:fact_app/features/progression/domain/level_rewards.dart';
 import 'package:fact_app/features/progression/presentation/widgets/level_path_sheet.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -11,11 +13,15 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../support/app_fonts.dart';
+import '../../fake_kiosk_repository.dart';
 
-/// „Dein Weg“, `ProfLevelPath` in `screen-profil.jsx:1197-1268`, als reine
-/// Anzeige ohne Münzen und ohne Kiosk (J4, P35).
+/// „Dein Weg“, `ProfLevelPath` in `screen-profil.jsx:1197-1268` (P35), mit
+/// Münzen und Kiosk nur für ein Konto (P44b).
 void main() {
   setUpAll(loadAppFonts);
+
+  late FakeKioskRepository kiosk;
+  setUp(() => kiosk = FakeKioskRepository());
 
   Future<void> pumpSheet(
     WidgetTester tester, {
@@ -23,6 +29,8 @@ void main() {
     AppLanguage language = AppLanguage.de,
     Size size = const Size(390, 844),
     double textScale = 1,
+    String? account,
+    VoidCallback? onOpenKiosk,
   }) async {
     tester.view
       ..physicalSize = size * 3
@@ -39,6 +47,8 @@ void main() {
           shownProgressProvider.overrideWithValue(
             ProgressSnapshot(coinBalance: 0, xp: xp, score: 0),
           ),
+          progressionAccountProvider.overrideWithValue(account),
+          kioskRepositoryProvider.overrideWithValue(kiosk),
         ],
         // Ein echter Router: das Blatt schließt mit `context.pop()` (ADR-004),
         // und das verlangt go_router über sich.
@@ -51,7 +61,8 @@ void main() {
                 builder: (context, state) => Scaffold(
                   body: Center(
                     child: TextButton(
-                      onPressed: () => showLevelPathSheet(context),
+                      onPressed: () =>
+                          showLevelPathSheet(context, onOpenKiosk: onOpenKiosk),
                       child: const Text('öffnen'),
                     ),
                   ),
@@ -112,7 +123,50 @@ void main() {
     expect(find.text('Noch 1 Geschichte'), findsOneWidget);
   });
 
-  testWidgets('ohne Münzen, ohne Kiosk, ohne Münz-Versprechen (J4)', (
+  testWidgets('mit Konto: Münzen vom Server, Freischaltungen, „Zum Kiosk“', (
+    tester,
+  ) async {
+    kiosk.rewards['anna'] = const LevelRewards(
+      xp: 130,
+      level: 3,
+      steps: <LevelReward>[
+        LevelReward(level: 2, minXp: 40, coins: 50, paidCoins: 50),
+        LevelReward(level: 3, minXp: 120, coins: 100, paidCoins: 100),
+        LevelReward(level: 5, minXp: 350, coins: 250),
+      ],
+    );
+    var opened = 0;
+    await pumpSheet(
+      tester,
+      xp: 130,
+      account: 'anna',
+      onOpenKiosk: () => opened++,
+    );
+
+    expect(
+      find.textContaining('Jede gesammelte Geschichte bringt 10 XP.'),
+      findsOneWidget,
+    );
+    expect(find.text('🪙 +50'), findsOneWidget);
+    expect(find.text('🪙 +100'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('🔓 Entdecker-Mantel'),
+      200,
+      scrollable: find.byType(Scrollable).last,
+    );
+    expect(find.text('🪙 +250'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('🛍 Zum Kiosk'),
+      200,
+      scrollable: find.byType(Scrollable).last,
+    );
+    await tester.tap(find.text('🛍 Zum Kiosk'));
+    await tester.pumpAndSettle();
+    expect(opened, 1);
+    expect(find.byType(LevelPathSheet), findsNothing);
+  });
+
+  testWidgets('als Gast ohne Münzen, ohne Kiosk, ohne Münz-Versprechen (J4)', (
     tester,
   ) async {
     await pumpSheet(tester, xp: 130);

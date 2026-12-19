@@ -72,4 +72,21 @@ class ProgressNotifier extends AsyncNotifier<ProgressSnapshot> {
       ProgressSnapshot(coinBalance: coinBalance, xp: xp, score: score),
     );
   }
+
+  /// Übernimmt das Guthaben nach einem Kauf im Kiosk (P44b), XP und Punkte
+  /// bleiben. Ohne bekannten Stand wird neu gelesen.
+  void applyCoinBalance(int coinBalance) {
+    final ProgressSnapshot? current = state.value;
+    if (current == null) {
+      ref.invalidateSelf();
+      return;
+    }
+    state = AsyncData<ProgressSnapshot>(
+      ProgressSnapshot(
+        coinBalance: coinBalance,
+        xp: current.xp,
+        score: current.score,
+      ),
+    );
+  }
 }

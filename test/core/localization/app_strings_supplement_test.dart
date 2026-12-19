@@ -5,6 +5,7 @@ import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/app_strings_supplement.dart';
 import 'package:fact_app/core/localization/generated/app_strings_index.g.dart';
 import 'package:fact_app/features/discovery/presentation/map_mode.dart';
+import 'package:fact_app/features/progression/presentation/kiosk_look.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// Verhalten der handgepflegten Ergänzung (E-39).
@@ -163,6 +164,19 @@ void main() {
         'wallet.myStoryRejected',
         'wallet.myStoryWithdrawn',
         'wallet.myStoriesFailed',
+        // P44b: Zustände des Kaufs, die die PWA nicht kennt (E-185), der
+        // Hinweis auf noch fehlende Wirkung (J60) und die Namen der Teile,
+        // die die PWA nur im Code führt (`kiosk.jsx:30-82`).
+        'kiosk.guestHint',
+        'kiosk.effectsLater',
+        'kiosk.priceChanged',
+        'kiosk.buyUnreachable',
+        'kiosk.buyRejected',
+        'kiosk.retry',
+        'kiosk.loadFailed',
+        'kiosk.equipFailed',
+        'kiosk.cityFrom',
+        for (final String key in kioskLooks.keys) 'kiosk.item.$key',
         'challenge.setup.startCta',
         'challenge.hotspot.here',
         'challenge.hotspot.densityLocalHigh',

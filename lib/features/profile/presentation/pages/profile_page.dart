@@ -9,6 +9,7 @@ import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/primary_button.dart';
 import 'package:fact_app/features/profile/presentation/widgets/delete_account_dialog.dart';
 import 'package:fact_app/features/profile/presentation/widgets/profile_audio_settings.dart';
+import 'package:fact_app/features/profile/presentation/widgets/profile_kiosk_tile.dart';
 import 'package:fact_app/features/profile/presentation/widgets/profile_passport.dart';
 import 'package:fact_app/features/profile/presentation/widgets/profile_section.dart';
 import 'package:fact_app/features/profile/presentation/widgets/profile_setting_row.dart';
@@ -45,6 +46,7 @@ class ProfilePage extends ConsumerWidget {
     this.medals,
     this.dailyOnMap,
     this.creatorHint,
+    this.onOpenKiosk,
     this.passport = ProfilePassportFacts.empty,
     super.key,
   });
@@ -98,6 +100,11 @@ class ProfilePage extends ConsumerWidget {
   /// herein.
   final Widget? creatorHint;
 
+  /// Öffnet den Kiosk (P44b), `screen-profil.jsx:1765-1780`. Der Kiosk
+  /// gehört `progression`, die Route reicht das Ziel herein. Ohne Ziel kein
+  /// Eingang.
+  final VoidCallback? onOpenKiosk;
+
   /// Name, Fakten, Münzen und Serie für den Pass (P60). Sie gehören
   /// `identity`, `progression` und `facts`; die Route reicht sie herein.
   final ProfilePassportFacts passport;
@@ -138,6 +145,14 @@ class ProfilePage extends ConsumerWidget {
                 ),
               ),
               const SizedBox(height: 16),
+              if (onOpenKiosk case final VoidCallback open) ...<Widget>[
+                ProfileKioskTile(
+                  strings: strings,
+                  coins: isSignedIn ? passport.coins : null,
+                  onOpen: open,
+                ),
+                const SizedBox(height: 12),
+              ],
               if (creatorHint case final Widget hint) ...<Widget>[
                 hint,
                 const SizedBox(height: 12),
@@ -302,7 +317,8 @@ class ProfilePage extends ConsumerWidget {
 
   /// Die Figur, `screen-profil.jsx:1967-2004` (P60, E-84). Der Hinweis steht,
   /// bis einmal gewählt wurde, wie `avatarChosen` der Quelle. Die Farbe des
-  /// Shirts daneben gehört zum Kiosk (P44) und fehlt hier.
+  /// Shirts daneben gehört zum Kiosk; sie fehlt, bis die Figur Kleidung
+  /// tragen kann (P44c).
   Widget _figureRow(WidgetRef ref, AppStrings strings) => ProfileSettingRow(
     icon: '🧑',
     label: strings.text('profil.avatarLabel'),

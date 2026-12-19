@@ -92,6 +92,76 @@ wie bisher über `set_equipment`.
 - Stadt-Teile warten auf D28 (Sichtbarkeit in der Rangliste, ein Sticker je
   Stadt).
 
+## P44b: der Kiosk in der App (19.12.2026)
+
+Der Kiosk gehört `progression`. Zugänge: die Kachel im Profil, „Zum Kiosk“ in
+der Münz-Blase der Karte und unten in „Dein Weg“. Route `/kiosk`
+(`KioskRoute`), als Vollbild über dem Tab wie der Creator.
+
+| Teil | Datei |
+|---|---|
+| Fachbegriffe, Sperre nach Level, Fehlerarten | `lib/features/progression/domain/kiosk.dart` |
+| Hinweis je Level, einmal je Konto | `lib/features/progression/domain/level_rewards.dart` |
+| Adapter für die fünf Funktionen, Fehlercodes | `lib/features/progression/data/supabase_kiosk_repository.dart` |
+| Katalog für Gäste im Bundle (D30) | `lib/features/progression/data/bundled_kiosk_catalog.dart` |
+| Kauf, Anziehen, Level-Hinweis | `lib/features/progression/application/kiosk_providers.dart` |
+| Namen, Farben, Kategorien | `lib/features/progression/presentation/kiosk_look.dart` |
+| Bildschirm, Kaufblatt, Anprobe | `lib/features/progression/presentation/pages/kiosk_page.dart` |
+| Level-Hinweis | `lib/features/progression/presentation/widgets/level_up_toast.dart` |
+
+**Kaufen.** Die App schickt den angezeigten Preis und eine Operation. Die
+Operation bleibt, bis eine Antwort da ist: kommt keine (kein Netz, Zeitlimit),
+bleibt sie stehen, und „Noch einmal versuchen“ schickt dieselbe. Der Server
+liefert dann die gespeicherte Antwort, abgebucht wird einmal. Ein anderes Teil
+oder ein anderer Preis bekommt eine neue Operation. `40001` lädt den Katalog
+neu, das Blatt zeigt den neuen Preis und sagt, dass nichts abgebucht wurde.
+`55000` mit zu wenig Münzen übernimmt das Guthaben aus `detail`. Nach dem Kauf
+gilt das Guthaben der Antwort, und das Teil wird angezogen.
+
+**Anziehen.** Über `set_equipment` mit der Fassung aus `get_my_customization`.
+Ein Konflikt (`40001`) liest die Auswahl neu, statt zu raten. Gekaufte Teile
+wirken noch nirgends sichtbar (E-182); der Kiosk sagt das (`kiosk.effectsLater`,
+J60).
+
+**Anprobieren.** In 2D über der Figur: Hemdfarbe als Fläche, Kopf, Brille,
+Rucksack, Schal und Mantel als Zeichen an der Figur, Einband und Rahmen als
+Verlauf, Titel als Schrift. Die 3D-Figur kann keine Kleidung tragen (E-183);
+das holt P44c nach.
+
+**Gäste.** Ohne Konto gibt es keine Sitzung, `get_kiosk` ist für die App also
+nicht erreichbar. Gäste sehen den Katalog aus dem Bundle, ein Test hält ihn
+gleich mit der Migration (Schlüssel, Fach, Preis, Mindestlevel, Reihenfolge).
+Kaufen führt zur Anmeldung (D30).
+
+**Level-Hinweis.** Merkt sich je Konto das höchste gemeldete Level
+(`fact_seen_level.<konto>`, beim Abmelden gelöscht). Beim ersten Start nach
+dem Update wird der Stand still übernommen, ohne Hinweis für alte Level.
+Steigt das Level, fragt die App `get_my_level_rewards` und zeigt je Level
+einen Hinweis mit den Münzen, die der Server wirklich gezahlt hat, und liest
+danach das Guthaben neu (die Quittung von `collect_fact` kennt die Zahlung
+nicht). Steht gerade ein Medaillen-Hinweis, wartet er. Scheitert die Abfrage,
+bleibt das Level ungemeldet und kommt beim nächsten Fund (E-181).
+
+**Stadt-Teile.** `get_kiosk` nennt die Bedingung, aber nicht, wie viele
+Geschichten das Konto in der Stadt hat. Die App zeigt die Bedingung
+(`kiosk.cityFrom`) und lässt den Server entscheiden. Heute sind alle
+Stadt-Teile Entwurf (D28).
+
+**Belegt.** Domäne 7, Adapter und Vertrag 16, Application 11, Bildschirm 9,
+Hinweis 4, „Dein Weg“ 8, Münz-Blase und Profil je ein neuer Test, Konto-Wechsel
+und Abmelden erweitert. Der Vertragstest liest die Migration: Signaturen,
+Antwortschlüssel, Fehlercodes, Bundle gegen Katalog und Levelkurve gegen
+`private.levels`. Mutationsproben von Hand, danach zurückgesetzt: immer eine
+neue Operation statt der stehenden macht zwei Tests rot (Application und
+Bildschirm), `40001` als Ablehnung statt als Preisänderung einen, ein Preis
+im Gast-Katalog von 100 auf 90 einen (Vertragstest).
+
+Die Namen der Teile stehen als `kiosk.item.<key>` in
+`app_strings_supplement.dart`; die PWA führt sie nur im Code
+(`kiosk.jsx:30-82`), der i18n-Scan hätte sie als Literal gemeldet. Katalog,
+Level-Münzen und Auswahl wiederholen nicht still im Hintergrund
+(`retry: null`): der Kiosk hat einen Knopf dafür.
+
 ## Rückweg
 
 Die Migration ist additiv. Zurück ginge: Trigger
