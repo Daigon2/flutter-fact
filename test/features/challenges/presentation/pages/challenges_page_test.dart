@@ -44,8 +44,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../../support/app_fonts.dart';
-
 import '../../../../support/fake_notifiers.dart';
+import '../../../../support/text_contrast.dart';
 
 /// Der Schnitzeljagd-Assistent, `02_Frontend/app/screen-challenge.jsx:1584`.
 ///
@@ -86,6 +86,7 @@ void main() {
     String? account,
     // `null` heißt: der Server hat noch nicht geantwortet.
     List<PuzzleProgress>? progress = const <PuzzleProgress>[],
+    ThemeData? theme,
   }) async {
     tester.view
       ..physicalSize = size * 3
@@ -120,7 +121,7 @@ void main() {
             progressionAccountProvider.overrideWithValue(account),
         ],
         child: MaterialApp(
-          theme: FactTheme.light(),
+          theme: theme ?? FactTheme.light(),
           home: Scaffold(
             body: overview == null
                 ? ChallengesPage(onBackToMap: () {})
@@ -169,6 +170,90 @@ void main() {
     );
     await tapAt(tester, find.byKey(ChallengeSetupView.startKey));
   }
+
+  group('P67: jede Schrift ist auf ihrem Grund lesbar', () {
+    // Hoch genug, dass der ganze Assistent ohne Scrollen dasteht: Text unter
+    // dem Rand des Scrollbereichs prüft die Kontrastprüfung nicht (P66).
+    const Size tall = Size(390, 2200);
+
+    Future<void> expectReadable(WidgetTester tester) async {
+      final Evaluation r = await specifiedTextContrastGuideline.evaluate(
+        tester,
+      );
+      expect(r.passed, isTrue, reason: r.reason);
+    }
+
+    for (final (String name, ThemeData Function() theme)
+        in <(String, ThemeData Function())>[
+          ('hell', FactTheme.light),
+          ('dunkel', FactTheme.dark),
+        ]) {
+      testWidgets('$name, Assistent leer', (WidgetTester tester) async {
+        await pump(tester, size: tall, theme: theme());
+        await expectReadable(tester);
+      });
+
+      // Ein anderer Titel schiebt den Zähler an eine andere Stelle des
+      // Verlaufs der Kopfblase.
+      testWidgets('$name, Assistent auf Englisch', (WidgetTester tester) async {
+        await pump(
+          tester,
+          size: tall,
+          theme: theme(),
+          language: AppLanguage.en,
+        );
+        await expectReadable(tester);
+      });
+
+      testWidgets('$name, Assistent mit Stufe, Dauer und Thema', (
+        WidgetTester tester,
+      ) async {
+        await pump(tester, size: tall, theme: theme());
+        await tapAt(
+          tester,
+          find.byKey(ChallengeSetupView.difficultyKey(PuzzleDifficulty.leicht)),
+        );
+        await tapAt(
+          tester,
+          find.byKey(ChallengeSetupView.durationKey(HuntDuration.thirty)),
+        );
+        await tapAt(
+          tester,
+          find.byKey(ChallengeGenreFilter.tileKey(ChallengeGenre.history)),
+        );
+        await expectReadable(tester);
+      });
+
+      testWidgets('$name, Startpunkt-Picker', (WidgetTester tester) async {
+        await pump(tester, theme: theme());
+        await goToPicker(tester);
+        expect(find.byType(HuntStartPointView), findsOneWidget);
+        await expectReadable(tester);
+      });
+
+      testWidgets('$name, Meldung über dem Assistenten', (
+        WidgetTester tester,
+      ) async {
+        await pump(
+          tester,
+          size: tall,
+          theme: theme(),
+          facts: <Fact>[
+            for (final Fact fact in _munichFacts())
+              fact.copyWith(categoryId: fact.id.value <= 3 ? 'hist' : 'geo'),
+          ],
+        );
+        await tapAt(
+          tester,
+          find.byKey(ChallengeGenreFilter.tileKey(ChallengeGenre.myth)),
+        );
+        await goToPicker(tester);
+        await tapAt(tester, find.byKey(HuntStartPointView.startKey));
+        expect(find.byKey(ChallengesPage.toastKey), findsOneWidget);
+        await expectReadable(tester);
+      });
+    }
+  });
 
   group('E-114: unter der Statusleiste', () {
     // Gesehen am Emulator (P46): die Uhr stand im Titel der Kopfblase und im

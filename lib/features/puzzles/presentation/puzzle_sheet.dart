@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/colors.dart';
+import 'package:fact_app/core/theme/readable_ink.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/css_gradient_geometry.dart';
 import 'package:fact_app/features/puzzles/domain/entities/puzzle.dart';
@@ -145,8 +146,10 @@ class PuzzleSheet extends ConsumerWidget {
     0.18,
   );
 
-  /// `color: 'rgba(255,255,255,0.78)'` an der Stationszeile, `:149`.
-  static const Color stationLineColor = Color.fromRGBO(255, 255, 255, 0.85);
+  /// Die Quelle setzt `rgba(255,255,255,0.78)` an der Stationszeile, `:149`.
+  /// Hier deckendes Weiß (P67): mit 85 Prozent maß die 11 Pixel kleine
+  /// Schrift auf dem Rot des Kopfes (`#DA340C`) 3,75 : 1, deckend 4,7.
+  static const Color stationLineColor = Color(0xFFFFFFFF);
 
   /// `textShadow: '0 2px 0 rgba(120,20,2,0.4)'` an der Typbeschriftung,
   /// `:152`.
@@ -499,11 +502,18 @@ class PuzzleSheet extends ConsumerWidget {
     AppStrings strings, {
     required bool isDark,
   }) {
+    final Color card = isDark ? taskCardDark : taskCardLight;
+    // Die Karte tönt den Grund des Blatts: im dunklen Theme maß `redText`
+    // auf dem getönten Grund (`#27231E`) 4,47 : 1 (P67).
+    final Color labelInk = readableInkOn(
+      colors.redText,
+      grounds: <Color>[Color.alphaBlend(card, colors.surface)],
+    );
     return Container(
       key: taskCardKey,
       margin: const EdgeInsets.only(bottom: taskCardBottomSpacing),
       decoration: BoxDecoration(
-        color: isDark ? taskCardDark : taskCardLight,
+        color: card,
         borderRadius: const BorderRadius.all(Radius.circular(taskCardRadius)),
         // `borderLeft: '3px solid var(--stamp)'`, `:183`. Nur links, deshalb
         // `Border(left: …)` und nicht `Border.all`.
@@ -526,7 +536,7 @@ class PuzzleSheet extends ConsumerWidget {
               // `letterSpacing` ein `px` an, der Wert ist also absolut und
               // wird nicht mit der Schriftgröße multipliziert.
               letterSpacing: 1.5,
-              color: colors.redText,
+              color: labelInk,
               // Die Karte setzt `lineHeight: 1.5` (`:187`), und die
               // Beschriftung erbt sie in CSS. Ausdrücklich gesetzter Wert der
               // Quelle, also nach E-40 zu übernehmen.

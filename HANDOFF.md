@@ -16,7 +16,7 @@ steht in den Dokumenten der Tabelle.
 
 ## Stand
 
-**Zuletzt aktualisiert:** 18.12.2026, nach P22 bis P24, P54, P56 bis P58, P17 bis P21b, P25, P59, dem Abgleich P55, P60 bis P66, P44a bis P44d.
+**Zuletzt aktualisiert:** 18.12.2026, nach P22 bis P24, P54, P56 bis P58, P17 bis P21b, P25, P59, dem Abgleich P55, P60 bis P66, P44a bis P44d und P67.
 
 - **35 von 50 Schritten** stehen auf `[x]`: 1 bis 22, 25 bis 27, 31, 33 bis 37,
   39 und 45 bis 47. Davon sind **20, 22 und 31 nur lokal fertig.**
@@ -39,8 +39,8 @@ steht in den Dokumenten der Tabelle.
 
 Die Reihenfolge steht in `docs/rebuild/queue.md` und wird nur dort gepflegt.
 Das oberste offene Paket ist dran. Stand 19.12.2026 nach P66: der Abgleich mit der
-Web-App (P55, `p55-abgleich.md`) und alle Pakete daraus sind erledigt. Der Kiosk ist damit
-fertig; P41, P14b und P49 hängen an Fragen. Die Teststadt ist gebaut und
+Web-App (P55, `p55-abgleich.md`) und alle Pakete daraus sind erledigt. Als Nächstes P68
+(Prüfung misst Verläufe); P41, P14b und P49 hängen an Fragen. Die Teststadt ist gebaut und
 wartet auf D2, D12 und Janeks Ja. P14b (Webseite zum Löschen) gehört nicht in
 dieses Repo. Janek hat J1 bis J29 nach Empfehlung entschieden, offen sind J20
 (Bilder der Stadt-Intros), J30, J31, J33, J37 bis J39, Texte zu J41 und J42, dazu J49 (Teilen, braucht ein neues Paket) und die Texte zu J60; was noch zu bauen ist, steht in P41 und P44.
@@ -99,6 +99,14 @@ Die letzten fünf Einträge, neueste zuerst. Wer einen neuen einträgt, streicht
 den ältesten; die vollständigen Einträge bis zum 04.09.2026 stehen im Archiv
 `docs/protocol/2026-08-bis-12.md`, neuere werden dort angehängt.
 
+### 19.12.2026, Kontrast-Reste (P67)
+
+Rangliste, Leser (12 Städte, 4 Einbände), Jagd, Stadtübersicht, Intro, Splash,
+Level-Pfad, Spielerkarte, Rätsel und Rundgang stehen jetzt unter der vollen
+Prüfung, hell und dunkel; was durchfiel, ist behoben, im Dunkeln über
+`readableInkOn` (J64). **Überraschend (E-191):** die Prüfung übersieht die
+hellen Enden von Verläufen; dafür P68.
+
 ### 19.12.2026, Spur, Funkeln, Einband und Sticker (P44d)
 
 Spur als Kartenlinie unter den Ballons (nur im Speicher, nie gesendet), Funkeln
@@ -133,11 +141,3 @@ PWA, `buy_cosmetic_item` (Serverpreis, Sperre je Konto, idempotent),
 einen Trigger auf `progress_totals`, mit Nachzahlung. 734 pgTAP-Tests.
 **Überraschend:** die Levelkurve gab es bisher nur in der App; die PWA zahlt
 Level-Münzen je Browser (E-179). D28, D29 an Dairen.
-
-### 19.12.2026, Geschichten einreichen ohne Foto (P66)
-
-Feature `creator` mit Route `/creator`, „Meine Geschichten“ und Hinweis im Profil;
-Entwurf und Operationskennungen je Konto am Gerät, damit ein erneuter Tipp kein
-Doppel erzeugt. **Überraschend:** die Freigabe auf dem Server kann eine
-eingereichte Geschichte praktisch nie veröffentlichen (D27). Und die
-Kontrastprüfung maß unsichtbaren Text gegen die Tab-Leiste (E-178), jetzt behoben.

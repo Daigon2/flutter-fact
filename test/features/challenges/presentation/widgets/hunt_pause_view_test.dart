@@ -17,6 +17,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../../../support/app_fonts.dart';
+import '../../../../support/text_contrast.dart';
+
 /// Der Pause-Bildschirm, `HuntPauseScreen` in
 /// `02_Frontend/app/screen-challenge.jsx:2797-2895`. Schritt 39.
 ///
@@ -34,6 +37,7 @@ void main() {
     VoidCallback? onAbort,
     String? cityName = 'München',
     AppLanguage? language,
+    ThemeData? theme,
   }) async {
     await tester.pumpWidget(
       ProviderScope(
@@ -43,7 +47,7 @@ void main() {
           ),
         ],
         child: MaterialApp(
-          theme: FactTheme.light(),
+          theme: theme ?? FactTheme.light(),
           home: Scaffold(
             body: HuntPauseView(
               run: run,
@@ -58,6 +62,38 @@ void main() {
   }
 
   final AppStrings strings = AppStrings.of(AppLanguage.de);
+
+  setUpAll(loadAppFonts);
+
+  group('P67: jede Schrift ist auf ihrem Grund lesbar', () {
+    for (final (String name, ThemeData Function() theme)
+        in <(String, ThemeData Function())>[
+          ('hell', FactTheme.light),
+          ('dunkel', FactTheme.dark),
+        ]) {
+      testWidgets('$name, Stationsliste', (WidgetTester tester) async {
+        tester.view
+          ..physicalSize = const Size(390, 1600)
+          ..devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        await pumpPause(tester, run: _mixedRun(), theme: theme());
+        final Evaluation r = await specifiedTextContrastGuideline.evaluate(
+          tester,
+        );
+        expect(r.passed, isTrue, reason: r.reason);
+      });
+
+      testWidgets('$name, Rückfrage', (WidgetTester tester) async {
+        await pumpPause(tester, run: _mixedRun(), theme: theme());
+        await tester.tap(find.byKey(HuntPauseView.abortButtonKey));
+        await tester.pump();
+        final Evaluation r = await specifiedTextContrastGuideline.evaluate(
+          tester,
+        );
+        expect(r.passed, isTrue, reason: r.reason);
+      });
+    }
+  });
 
   testWidgets('E-122: die Rückfrage verdunkelt den ganzen Bildschirm', (
     WidgetTester tester,

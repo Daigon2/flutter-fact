@@ -18,6 +18,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../support/app_fonts.dart';
+import '../../../support/text_contrast.dart';
 
 const City _muenchen = City(
   id: CityId('m'),
@@ -49,6 +50,7 @@ void main() {
       AppLanguage language = AppLanguage.de,
       Size size = const Size(390, 844),
       double textScale = 1,
+      ThemeData? theme,
     }) async {
       opened = 0;
       dismissed = 0;
@@ -61,7 +63,7 @@ void main() {
             ),
           ],
           child: MaterialApp(
-            theme: FactTheme.light(),
+            theme: theme ?? FactTheme.light(),
             home: Scaffold(
               body: Stack(
                 fit: StackFit.expand,
@@ -81,6 +83,22 @@ void main() {
       );
       await tester.pumpAndSettle();
     }
+
+    group('P67: jede Schrift ist auf ihrem Grund lesbar', () {
+      for (final (String name, ThemeData Function() theme)
+          in <(String, ThemeData Function())>[
+            ('hell', FactTheme.light),
+            ('dunkel', FactTheme.dark),
+          ]) {
+        testWidgets(name, (tester) async {
+          await pumpInvite(tester, theme: theme());
+          final Evaluation r = await specifiedTextContrastGuideline.evaluate(
+            tester,
+          );
+          expect(r.passed, isTrue, reason: r.reason);
+        });
+      }
+    });
 
     testWidgets('nennt Stadt und Anzahl und trägt den Bildnachweis', (
       tester,
@@ -216,6 +234,7 @@ void main() {
       Size size = const Size(390, 844),
       double textScale = 1,
       CityIntroActionBuilder? action,
+      ThemeData? theme,
     }) async {
       result = null;
       closed = false;
@@ -230,7 +249,7 @@ void main() {
             cityIntroTargetProvider(city).overrideWithValue(target),
           ],
           child: MaterialApp.router(
-            theme: FactTheme.light(),
+            theme: theme ?? FactTheme.light(),
             routerConfig: GoRouter(
               routes: <RouteBase>[
                 GoRoute(
@@ -269,6 +288,26 @@ void main() {
       );
       await tester.pumpAndSettle();
     }
+
+    group('P67: jede Schrift ist auf ihrem Grund lesbar', () {
+      for (final (String name, ThemeData Function() theme)
+          in <(String, ThemeData Function())>[
+            ('hell', FactTheme.light),
+            ('dunkel', FactTheme.dark),
+          ]) {
+        testWidgets('$name, jede Karte', (tester) async {
+          await pumpIntro(tester, theme: theme());
+          final int cards = intro(_muenchen).cards.length;
+          for (var i = 0; i <= cards; i++) {
+            final Evaluation r = await specifiedTextContrastGuideline.evaluate(
+              tester,
+            );
+            expect(r.passed, isTrue, reason: 'Karte $i: ${r.reason}');
+            if (i < cards) await tapSide(tester, 0.8);
+          }
+        });
+      }
+    });
 
     testWidgets('beginnt mit der Willkommenskarte', (tester) async {
       await pumpIntro(tester);

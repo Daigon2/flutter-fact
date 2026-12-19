@@ -39,6 +39,7 @@
 /// als Byte. `0.30 * 255 = 76,5 → 77 = 0x4D`.
 library;
 
+import 'package:fact_app/core/theme/readable_ink.dart';
 import 'package:flutter/material.dart';
 
 /// Das Rot des Lesemodus, `BRAND` (`screen-wallet.jsx:1562`).
@@ -55,6 +56,20 @@ const Color libraryReaderBrandLight = Color(0xFFFF6B3D);
 ///
 /// Weicht von `FactColors.redDark` ab. Warum, steht im Kopf dieser Datei.
 const Color libraryReaderBrandDark = Color(0xFFB82707);
+
+/// Der Verlauf unter weißer Schrift: Zurück und die beiden Blätter-Knöpfe
+/// (P67, E-190).
+///
+/// Die Quelle nimmt [libraryReaderBrandLight] nach [libraryReaderBrand]
+/// (`:1601`, `:1768`). Weiß darauf misst 3,2 : 1 am hellen Ende, 3,7 in der
+/// Mitte. J45 hat für rote Flächen mit weißer Schrift `FactColors.redFill`
+/// entschieden (`#DC360D`, Weiß 4,6); der Verlauf läuft deshalb von dort
+/// nach [libraryReaderBrandDark], dem dunklen Rand der Knöpfe (Weiß 6,0).
+/// Der Rand bleibt, wie er war.
+const List<Color> libraryReaderButtonColors = <Color>[
+  Color(0xFFDC360D),
+  libraryReaderBrandDark,
+];
 
 /// Die Farben der Buchseite, hell und dunkel.
 @immutable
@@ -101,6 +116,29 @@ final class LibraryReaderPalette {
   /// Theme und nicht aus einem eigenen Schalter.
   static LibraryReaderPalette of(Brightness brightness) =>
       brightness == Brightness.dark ? dark : light;
+
+  /// Die Seitenzahl als Schrift auf der Fußleiste (P67, E-190).
+  ///
+  /// [libraryReaderPageNumberColor] der Quelle misst auf [footer] 3,9 : 1
+  /// (hell) und 3,8 : 1 (dunkel). Der Balken darunter behält die Farbe der
+  /// Quelle; nur die Ziffern werden gerade so weit nachgedunkelt
+  /// (dunkel: aufgehellt), bis sie 4,5 : 1 erreichen.
+  Color get pageNumberInk =>
+      readableInkOn(libraryReaderPageNumberColor, grounds: <Color>[footer]);
+
+  /// Eine Stadtfarbe als Schrift auf [ground] (P67, E-190, J64).
+  ///
+  /// Die Quelle setzt Kategorie, Titel und Initiale in Stadtfarbe auf das
+  /// Papier, im dunklen Theme also Dunkelblau auf Dunkelbraun (bis 1,05 : 1
+  /// im Einband Tinte). Die Stadtfarbe bleibt, wo sie reicht, und bekommt
+  /// sonst gerade so viel Weiß beigemischt (auf hellem Papier Schwarz), bis
+  /// sie [minimum] erreicht. [ground] ist [page], außer unter einer getönten
+  /// Pille.
+  Color cityInk(
+    Color city, {
+    Color? ground,
+    double minimum = readableTextContrast,
+  }) => readableInkOn(city, grounds: <Color>[ground ?? page], minimum: minimum);
 }
 
 /// Die Breite des Buchrückens am linken Rand (`screen-wallet.jsx:1576`).

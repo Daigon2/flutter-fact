@@ -15,6 +15,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../support/app_fonts.dart';
+import '../../../support/text_contrast.dart';
 
 /// Der Rahmen des Rätsel-Sheets, `02_Frontend/app/puzzle-sheet.jsx:204-283`.
 ///
@@ -325,9 +326,11 @@ void main() {
       // **Gegen die Konstante zu prüfen, prüft nichts.** Die erste Fassung
       // schrieb hier `PuzzleSheet.stationLineColor` auf beide Seiten; eine
       // Mutationsprobe an genau dieser Konstante hat die Suite überlebt.
-      // Deshalb steht rechts der Wert aus `puzzle-sheet.jsx:149` und nicht
-      // der Name aus dem Prüfgegenstand.
-      expect(station.color, const Color.fromRGBO(255, 255, 255, 0.85));
+      // Deshalb steht rechts ein Wert und nicht der Name aus dem
+      // Prüfgegenstand. Deckendes Weiß statt der 0,78 aus
+      // `puzzle-sheet.jsx:149`: durchscheinend war die Zeile auf dem Rot
+      // nicht lesbar (P67).
+      expect(station.color, const Color(0xFFFFFFFF));
       expect(label.color, const Color(0xFFFFFFFF));
       // `textShadow: '0 2px 0 rgba(120,20,2,0.4)'`, `:152`, wieder als Wert
       // und nicht als Name.
@@ -410,6 +413,48 @@ void main() {
       expect(decoration.color, const Color.fromRGBO(255, 255, 255, 0.05));
       expect(decoration.boxShadow, isNull);
     });
+  });
+
+  group('P67: jede Schrift ist auf ihrem Grund lesbar', () {
+    for (final (String name, ThemeData Function() theme)
+        in <(String, ThemeData Function())>[
+          ('hell', FactTheme.light),
+          ('dunkel', FactTheme.dark),
+        ]) {
+      for (final int? station in <int?>[2, null]) {
+        testWidgets('$name, ${station == null ? 'ohne' : 'mit'} Station', (
+          tester,
+        ) async {
+          useSurface(tester);
+          await tester.pumpWidget(
+            ProviderScope(
+              overrides: [
+                languagePreferenceStoreProvider.overrideWithValue(
+                  InMemoryLanguagePreferenceStore(AppLanguage.de),
+                ),
+              ],
+              child: MaterialApp(
+                theme: theme(),
+                home: Scaffold(
+                  body: PuzzleSheet(
+                    puzzle: puzzleFixture(),
+                    number: 3,
+                    stationNumber: station,
+                    onClose: () {},
+                    child: const SizedBox.shrink(),
+                  ),
+                ),
+              ),
+            ),
+          );
+          await tester.pump();
+          final Evaluation r = await specifiedTextContrastGuideline.evaluate(
+            tester,
+          );
+          expect(r.passed, isTrue, reason: r.reason);
+        });
+      }
+    }
   });
 
   group('Die gezeichnete Blase', () {

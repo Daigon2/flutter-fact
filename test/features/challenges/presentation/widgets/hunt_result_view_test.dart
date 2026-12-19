@@ -15,13 +15,19 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../../../support/app_fonts.dart';
+import '../../../../support/text_contrast.dart';
+
 /// Der Ergebnisbildschirm, `HuntResultScreen` in
 /// `02_Frontend/app/screen-challenge.jsx:2952-2977`. Schritt 39.
 void main() {
+  setUpAll(loadAppFonts);
+
   Future<void> pumpResult(
     WidgetTester tester, {
     required HuntRun run,
     VoidCallback? onClose,
+    ThemeData? theme,
   }) async {
     await tester.pumpWidget(
       ProviderScope(
@@ -31,7 +37,7 @@ void main() {
           ),
         ],
         child: MaterialApp(
-          theme: FactTheme.light(),
+          theme: theme ?? FactTheme.light(),
           home: Scaffold(
             body: HuntResultView(run: run, onClose: onClose ?? () {}),
           ),
@@ -60,6 +66,27 @@ void main() {
     expect(find.text('1 übersprungen'), findsOneWidget);
     expect(find.text('Du warst 37 Minuten unterwegs'), findsOneWidget);
     expect(find.textContaining('Punkte'), findsNothing);
+  });
+
+  group('P67: jede Schrift ist auf ihrem Grund lesbar', () {
+    final HuntRun run = HuntRun.start(_plan(stopCount: 4), startedAt: _start)
+        .solveStop(0, coins: 10, at: _start)
+        .solveStop(1, coins: 0, at: _start)
+        .missStop(2, at: _start)
+        .skipStop(3, at: _start.add(const Duration(minutes: 37)));
+    for (final (String name, ThemeData Function() theme)
+        in <(String, ThemeData Function())>[
+          ('hell', FactTheme.light),
+          ('dunkel', FactTheme.dark),
+        ]) {
+      testWidgets(name, (WidgetTester tester) async {
+        await pumpResult(tester, run: run, theme: theme());
+        final Evaluation r = await specifiedTextContrastGuideline.evaluate(
+          tester,
+        );
+        expect(r.passed, isTrue, reason: r.reason);
+      });
+    }
   });
 
   testWidgets('große Schrift auf kleinem Gerät läuft nicht über', (

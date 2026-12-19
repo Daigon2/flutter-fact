@@ -15,6 +15,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../../support/app_fonts.dart';
+import '../../../../support/text_contrast.dart';
 
 /// Der Startpunkt-Picker, `HotspotPickView` in
 /// `02_Frontend/app/screen-challenge.jsx:2979-3102`.
@@ -49,6 +50,7 @@ void main() {
     Size size = const Size(390, 844),
     double textScale = 1,
     AppLanguage language = AppLanguage.de,
+    ThemeData? theme,
   }) async {
     tester.view
       ..physicalSize = size * 3
@@ -65,7 +67,7 @@ void main() {
           ),
         ],
         child: MaterialApp(
-          theme: FactTheme.light(),
+          theme: theme ?? FactTheme.light(),
           home: Scaffold(
             body: HuntStartPointView(
               options: options,
@@ -82,6 +84,30 @@ void main() {
 
   AppStrings stringsOf([AppLanguage language = AppLanguage.de]) =>
       AppStrings.of(language);
+
+  group('P67: jede Schrift ist auf ihrem Grund lesbar', () {
+    for (final (String name, ThemeData Function() theme)
+        in <(String, ThemeData Function())>[
+          ('hell', FactTheme.light),
+          ('dunkel', FactTheme.dark),
+        ]) {
+      testWidgets('$name, mit Zeilen', (WidgetTester tester) async {
+        await pump(tester, options: _twoOptions, theme: theme());
+        final Evaluation r = await specifiedTextContrastGuideline.evaluate(
+          tester,
+        );
+        expect(r.passed, isTrue, reason: r.reason);
+      });
+
+      testWidgets('$name, ohne Auswahl', (WidgetTester tester) async {
+        await pump(tester, options: const <HuntStartOption>[], theme: theme());
+        final Evaluation r = await specifiedTextContrastGuideline.evaluate(
+          tester,
+        );
+        expect(r.passed, isTrue, reason: r.reason);
+      });
+    }
+  });
 
   group('Kopfbereich', () {
     testWidgets('zeigt Zähler, Überschrift und Unterzeile', (

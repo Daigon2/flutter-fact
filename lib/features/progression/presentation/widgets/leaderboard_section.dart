@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/colors.dart';
+import 'package:fact_app/core/theme/readable_ink.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/features/progression/application/kiosk_providers.dart';
 import 'package:fact_app/features/progression/application/leaderboard_providers.dart';
@@ -180,6 +181,23 @@ class _FilterButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final FactColors colors = context.factColors;
     final Color accent = round ? colors.red : colors.goldDark;
+    final Color tint = accent.withValues(alpha: 0.15);
+    // P67, E-186: `goldText` und `redText` sind gegen die Flächen des Themes
+    // gemessen, nicht gegen den getönten Grund des gewählten Knopfs. Darauf
+    // kamen sie auf 4,05 bis 4,45 : 1. Die Schrift wird gerade so weit
+    // nachgedunkelt (dunkel: aufgehellt), bis sie auf dem Schleier über jeder
+    // Fläche besteht, auf der die Rangliste stehen kann.
+    final Color selectedInk = readableInkOn(
+      round ? colors.redText : colors.goldText,
+      grounds: <Color>[
+        for (final Color surface in <Color>[
+          colors.bg,
+          colors.surface,
+          colors.surface2,
+        ])
+          Color.alphaBlend(tint, surface),
+      ],
+    );
     return Semantics(
       button: true,
       selected: selected,
@@ -194,7 +212,7 @@ class _FilterButton extends StatelessWidget {
           padding: EdgeInsets.symmetric(horizontal: round ? 14 : 12),
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            color: selected ? accent.withValues(alpha: 0.15) : null,
+            color: selected ? tint : null,
             borderRadius: BorderRadius.all(Radius.circular(round ? 24 : 8)),
             border: Border.all(
               color: selected
@@ -207,9 +225,7 @@ class _FilterButton extends StatelessWidget {
             maxLines: 1,
             style: FactTypography.heading.copyWith(
               fontSize: 13,
-              color: selected
-                  ? (round ? colors.redText : colors.goldText)
-                  : colors.ink2,
+              color: selected ? selectedInk : colors.ink2,
             ),
           ),
         ),

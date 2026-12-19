@@ -15,6 +15,7 @@ import 'package:fact_app/core/anchors/anchor_target.dart';
 import 'package:fact_app/core/localization/app_language.dart';
 import 'package:fact_app/core/localization/language_preference_store.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
+import 'package:fact_app/core/theme/app_theme.dart';
 import 'package:fact_app/features/discovery/presentation/discovery_anchors.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/map_settle_providers.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/user_location_providers.dart';
@@ -28,6 +29,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../support/app_fonts.dart';
+import '../../support/text_contrast.dart';
 
 /// Das Tutorial nach P33, `docs/rebuild/p33-tutorial.md`.
 ///
@@ -79,6 +81,7 @@ void main() {
     Size size = const Size(390, 844),
     Rect collection = collectionRect,
     Rect challenges = challengesRect,
+    ThemeData? theme,
   }) async {
     useSurface(tester, size);
     final List<int> finished = <int>[];
@@ -101,6 +104,7 @@ void main() {
             ),
         ],
         child: MaterialApp(
+          theme: theme,
           builder: (BuildContext context, Widget? child) => AnchorScope(
             knownMissingAnchors: DiscoveryAnchors.knownMissing,
             child: child!,
@@ -156,6 +160,31 @@ void main() {
     await tester.pump();
     await tester.pump();
   }
+
+  group('P67: jede Schrift ist auf ihrem Grund lesbar', () {
+    for (final (String name, ThemeData Function() theme)
+        in <(String, ThemeData Function())>[
+          ('hell', FactTheme.light),
+          ('dunkel', FactTheme.dark),
+        ]) {
+      for (final bool realBalloon in <bool>[true, false]) {
+        testWidgets(
+          '$name, jeder Schritt, ${realBalloon ? 'echter' : 'Muster-'}Ballon',
+          (tester) async {
+            useReducedMotion(tester);
+            await pumpHarness(tester, realBalloon: realBalloon, theme: theme());
+            for (var step = 1; step <= 4; step++) {
+              expect(find.text('$step VON 4'), findsOneWidget);
+              final Evaluation r = await specifiedTextContrastGuideline
+                  .evaluate(tester);
+              expect(r.passed, isTrue, reason: 'Schritt $step: ${r.reason}');
+              if (step < 4) await next(tester);
+            }
+          },
+        );
+      }
+    }
+  });
 
   group('Vier Schritte mit Spotlight', () {
     testWidgets('in der Reihenfolge der Quelle, jeder auf seinem Ziel', (

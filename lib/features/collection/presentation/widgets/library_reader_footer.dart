@@ -103,7 +103,11 @@ class LibraryReaderFooter extends ConsumerWidget {
                 onTap: onPrevious,
               ),
               Expanded(
-                child: _Counter(page: page, strings: strings),
+                child: _Counter(
+                  page: page,
+                  strings: strings,
+                  ink: palette.pageNumberInk,
+                ),
               ),
               _TurnButton(
                 buttonKey: nextKey,
@@ -122,10 +126,17 @@ class LibraryReaderFooter extends ConsumerWidget {
 
 /// Die Seitenzahl mit ihrem Balken (`screen-wallet.jsx:1777-1786`).
 class _Counter extends StatelessWidget {
-  const _Counter({required this.page, required this.strings});
+  const _Counter({
+    required this.page,
+    required this.strings,
+    required this.ink,
+  });
 
   final LibraryReaderPage page;
   final AppStrings strings;
+
+  /// Die Schriftfarbe der Seitenzahl, [LibraryReaderPalette.pageNumberInk].
+  final Color ink;
 
   @override
   Widget build(BuildContext context) {
@@ -146,7 +157,7 @@ class _Counter extends StatelessWidget {
             fontSize: 10,
             fontWeight: FontWeight.w600,
             letterSpacing: 1,
-            color: libraryReaderPageNumberColor,
+            color: ink,
           ),
         ),
         const SizedBox(height: 4),
@@ -230,10 +241,7 @@ class _TurnButton extends StatelessWidget {
                   ? const LinearGradient(
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
-                      colors: <Color>[
-                        libraryReaderBrandLight,
-                        libraryReaderBrand,
-                      ],
+                      colors: libraryReaderButtonColors,
                     )
                   : null,
               border: Border.all(

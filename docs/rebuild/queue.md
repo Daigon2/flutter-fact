@@ -316,11 +316,16 @@ Stand in `lib/`, bevor es baut.
 - [x] **P44b Kiosk in der App.** Erledigt am 19.12.2026: Kauf mit Serverpreis und wiederholbarer Operation, Anziehen, Anprobe in 2D, Gäste mit Bundle-Katalog, Level-Hinweis je Level und Konto, Zugänge aus Profil, Münz-Blase und „Dein Weg“ (`p44-kiosk.md`, E-181 bis E-185, J60, D30).
 - [x] **P44c Gekauftes sichtbar machen.** Erledigt am 19.12.2026: 3D-Figur mit `setOutfit` auf Karte und in der Anprobe, Rahmen und Titel im Profil, Titel in der eigenen Ranglistenzeile (`p44-kiosk.md`, E-183, J61, D31).
 - [x] **P44d Spur, Funkeln, Einband und Sticker.** Erledigt am 19.12.2026: Spur hinter der Figur hell und dunkel, Funkeln beim Sammeln (still bei „Bewegung reduzieren“), Einband färbt alle Bände, Sticker nach Besitz, Unterzeilen der PWA statt `kiosk.notVisibleYet` (`p44-kiosk.md`, E-188 bis E-190, J62, J63; Spur und Funkeln am Gerät ungeprüft).
+- [x] **P67 Kontrast-Reste (E-186, E-190).** Erledigt am 19.12.2026: Rangliste, Leser (jede Stadt, jeder Einband) und alle Seiten ohne volle Kontrastprüfung hell und dunkel darunter, Schrift über `readableInkOn` statt neuer Markenfarben (`p67-kontrast-reste.md`, E-191 bis E-196, J64).
 
 Was in bestehende Pakete einfließt, steht dort: Rätsel-Toleranzen in P13
 und P21, Medaillen-Stufen in P23, Daily als Feed in P22 (nach J5),
 Spielerkarte mit Geschichten und Titel in P10, Reisebuch-Bereiche in P09c,
 Jagd-Feinschliff und Creator bei ihren Schritten nach v1.
+- [ ] **P68 Kontrastprüfung misst Verläufe** (E-191). `test/support/text_contrast.dart`
+  misst Text auf einem Verlauf gegen jeden Farbstopp, nicht nur gegen die Pixel
+  an einer Stelle. Erst rot an einem Verlauf mit zu hellem Ende, dann grün;
+  was dabei durchfällt, wird behoben. Schwellen bleiben.
 - [x] **P10 Rangliste** über `get_leaderboard` und `get_player_card`.
   Erledigt am 16.12.2026 (`docs/rebuild/p10-rangliste.md`): Liste, eigener
   Platz und Spielerkarte im Profil, Platz im Reisebuch. Geschichten und Titel
