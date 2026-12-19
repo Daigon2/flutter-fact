@@ -151,6 +151,7 @@ void main() {
         'medal.tier.platinum',
         'medal.guest',
         'medal.loadFailed',
+        'showcase.saveFailed',
         'challenge.setup.startCta',
         'challenge.hotspot.here',
         'challenge.hotspot.densityLocalHigh',

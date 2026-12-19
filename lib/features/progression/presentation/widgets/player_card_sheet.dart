@@ -5,6 +5,8 @@ import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/features/progression/application/leaderboard_providers.dart';
 import 'package:fact_app/features/progression/application/progress_providers.dart';
 import 'package:fact_app/features/progression/domain/entities/ranked_player.dart';
+import 'package:fact_app/features/progression/presentation/medal_look.dart';
+import 'package:fact_app/features/progression/presentation/widgets/ranked_medal_badge.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -187,8 +189,10 @@ class PlayerCardSheet extends ConsumerWidget {
     ];
   }
 
+  /// Die Vitrine, `screen-profil.jsx:44-56`: Symbol und Name je Medaille,
+  /// der Name in der App-Sprache (P62).
   static Widget _showcase(
-    List<String> medals,
+    List<RankedMedal> medals,
     AppStrings strings,
     FactColors colors,
   ) => Column(
@@ -205,20 +209,14 @@ class PlayerCardSheet extends ConsumerWidget {
           ),
         ),
       ),
-      for (final String medal in medals)
+      for (final RankedMedal medal in medals)
         Row(
-          spacing: 8,
+          spacing: 10,
           children: <Widget>[
-            const ExcludeSemantics(
-              child: Text(
-                '🏅',
-                textScaler: TextScaler.noScaling,
-                style: TextStyle(fontSize: 22),
-              ),
-            ),
+            RankedMedalBadge(medalKey: medal.key, size: 36),
             Expanded(
               child: Text(
-                medal,
+                MedalLook.nameOf(strings, medal.key, medal.title),
                 style: FactTypography.bodyText.copyWith(
                   fontSize: 14,
                   color: colors.ink,

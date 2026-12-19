@@ -39,6 +39,8 @@
 /// laufenden Systems erwartet, wird am 1. Januar rot.
 library;
 
+import 'dart:math' as math;
+
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/typography.dart';
@@ -56,6 +58,7 @@ class LibraryCoverView extends ConsumerWidget {
     this.onBack,
     this.onOpenChapters,
     this.year,
+    this.sealed = false,
     super.key,
   });
 
@@ -93,6 +96,14 @@ class LibraryCoverView extends ConsumerWidget {
 
   /// Das Jahr in der Untertitelzeile, siehe den Kopf dieser Datei.
   final int? year;
+
+  /// Ob die Stadt das Stadtsiegel hat (P62). Dann steht der Stempel auf der
+  /// Illustration (`screen-wallet.jsx:479-487`). Die Angabe kommt vom Server
+  /// über die Route; das Reisebuch kennt keine Medaillen.
+  final bool sealed;
+
+  /// Die Kennung des Stempels, für Tests.
+  static const Key sealKey = Key('library-cover-seal');
 
   /// Wie viel Höhe die Illustration bekommt (`height: '58%'`, `:481`).
   static const double illustrationHeightFactor = 0.58;
@@ -202,6 +213,7 @@ class LibraryCoverView extends ConsumerWidget {
             ),
             child: const SizedBox.expand(),
           ),
+          if (sealed) _sealStamp(strings),
           Positioned(
             bottom: 12,
             right: 16,
@@ -230,6 +242,48 @@ class LibraryCoverView extends ConsumerWidget {
       ),
     ),
   );
+
+  /// Der Stempel (P62), `screen-wallet.jsx:479-487`: schräg, doppelter
+  /// goldener Rand, gelbe Schrift auf dunklem Schleier.
+  ///
+  /// Der Text ist „Stadtsiegel“ und nicht `wallet.sealStamp` „Stadt
+  /// komplett“ der Quelle: das Siegel kommt ab 80 Prozent, und „komplett“
+  /// stünde neben noch fehlenden Geschichten (E-162, J54).
+  Widget _sealStamp(AppStrings strings) {
+    final String label = strings.text('medal.seal');
+    return Positioned(
+      left: 30,
+      bottom: 44,
+      child: IgnorePointer(
+        child: Semantics(
+          label: label,
+          image: true,
+          excludeSemantics: true,
+          child: Transform.rotate(
+            key: sealKey,
+            angle: -10 * math.pi / 180,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+              decoration: BoxDecoration(
+                color: const Color(0x8C000000),
+                borderRadius: const BorderRadius.all(Radius.circular(8)),
+                border: Border.all(color: const Color(0xFFF5C518), width: 3),
+              ),
+              child: Text(
+                '\u{1F3C5} ${label.toUpperCase()}',
+                style: FactTypography.heading.copyWith(
+                  fontWeight: FontWeight.w900,
+                  fontSize: 15,
+                  letterSpacing: 1.2,
+                  color: const Color(0xFFFFE066),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 
   /// Der Buchrücken am linken Rand (`:503-508`).
   Widget _spine(Color dark, Color mid) => Positioned(

@@ -155,6 +155,29 @@ final class MedalBoard {
   /// Wie viele Medaillen verdient sind, der Zähler in „x / y“.
   int get earnedCount => medals.where((MedalProgress m) => m.isEarned).length;
 
+  /// Die höchste Stufe über Medaillen und Stadtkenner, `null` ohne eine
+  /// (`factBestMedalTier` in `medals.jsx:112`). Sie färbt den Profilrahmen
+  /// (P62).
+  MedalTier? get bestTier {
+    MedalTier? best;
+    for (final MedalTier? tier in <MedalTier?>[
+      for (final MedalProgress m in medals) m.tier,
+      for (final CityMedalProgress c in cities) c.tier,
+    ]) {
+      if (tier != null && (best == null || tier.index > best.index)) {
+        best = tier;
+      }
+    }
+    return best;
+  }
+
+  /// Kennungen der Städte mit Stadtsiegel, für den Stempel am Buchdeckel und
+  /// die Siegel-Ecke im Profil (P62).
+  Set<String> get sealedCitySlugs => <String>{
+    for (final CityMedalProgress c in cities)
+      if (c.sealed) c.slug,
+  };
+
   /// Städte, in denen schon etwas gesammelt ist.
   List<CityMedalProgress> get startedCities =>
       cities.where((CityMedalProgress c) => c.have > 0).toList();

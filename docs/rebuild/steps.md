@@ -113,7 +113,10 @@ Pakete P06 bis P11.
   Pass, hell und dunkel am Gerät, Figur bis auf die Karte; E-160, J52,
   `p60-profil.md`), Audio-Einstellungen im Profil (P61, fertig: Modus,
   Tempo, Stimme, Kopfhörer und Hilfe wirken auf jeden Vortrag, am Gerät
-  gespeichert, Tempo nie verdoppelt; E-161, J53, `p61-audio.md`).
+  gespeichert, Tempo nie verdoppelt; E-161, J53, `p61-audio.md`),
+  Medaillen-Reste (P62, fertig: Vitrine auf dem Server, kleine Vitrine in
+  Pass und Rangliste, Rahmen in Medaillenfarbe, Hinweis je Stufe genau
+  einmal, Stempel am Buchdeckel; E-162, E-163, J54, D24, `p62-medaillen.md`).
   Sie stehen nur in
   `docs/rebuild/queue.md`.
 - **Die Titel** sind die aus `REBUILD_STATUS.md`, wo nötig ins Deutsche

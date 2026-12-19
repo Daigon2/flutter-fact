@@ -62,6 +62,7 @@ import 'package:fact_app/features/challenges/presentation/pages/challenges_page.
 import 'package:fact_app/features/challenges/presentation/widgets/hunt_pill.dart';
 import 'package:fact_app/features/city/application/city_providers.dart';
 import 'package:fact_app/features/city/domain/entities/city.dart';
+import 'package:fact_app/features/collection/application/library_city_key.dart';
 import 'package:fact_app/features/collection/application/library_providers.dart';
 import 'package:fact_app/features/collection/presentation/pages/collection_page.dart';
 import 'package:fact_app/features/daily/presentation/daily_map_switch.dart';
@@ -91,13 +92,17 @@ import 'package:fact_app/features/identity/presentation/pages/splash_page.dart';
 import 'package:fact_app/features/profile/presentation/pages/profile_page.dart';
 import 'package:fact_app/features/profile/presentation/widgets/profile_passport.dart';
 import 'package:fact_app/features/progression/application/leaderboard_providers.dart';
+import 'package:fact_app/features/progression/application/medal_flair_providers.dart';
 import 'package:fact_app/features/progression/application/medal_providers.dart';
 import 'package:fact_app/features/progression/application/progress_providers.dart';
 import 'package:fact_app/features/progression/domain/entities/leaderboard_filter.dart';
+import 'package:fact_app/features/progression/domain/entities/medal_board.dart';
+import 'package:fact_app/features/progression/presentation/medal_look.dart';
 import 'package:fact_app/features/progression/presentation/widgets/leaderboard_section.dart';
 import 'package:fact_app/features/progression/presentation/widgets/level_path_sheet.dart';
 import 'package:fact_app/features/progression/presentation/widgets/medal_section.dart';
 import 'package:fact_app/features/progression/presentation/widgets/ranking_visibility_switch.dart';
+import 'package:fact_app/features/progression/presentation/widgets/showcase_card.dart';
 import 'package:fact_app/features/puzzles/domain/entities/puzzle.dart';
 import 'package:fact_app/features/puzzles/presentation/widgets/fact_puzzle_section.dart';
 import 'package:fact_app/features/settings/presentation/widgets/audio_activation_dialog.dart';
@@ -448,6 +453,12 @@ class CollectionRoute extends GoRouteData with $CollectionRoute {
           // P23: die Medaillen gehören `progression` (Regel 8).
           medalsEarned: ref.watch(earnedMedalCountProvider),
           medalSlot: const MedalSection(),
+          // P62: der Stempel am Buchdeckel, Kennungen wie die Bände.
+          sealedCities: <String>{
+            for (final String slug
+                in ref.watch(ownMedalFlairProvider).sealedCitySlugs)
+              libraryCityKeyOfName(slug),
+          },
         ),
   );
 
@@ -532,7 +543,7 @@ class ProfileRoute extends GoRouteData with $ProfileRoute {
           // P10: die Rangliste gehört `progression` (Regel 8), die Städte
           // für ihre Filter kommen aus `city` (P24).
           ranking: LeaderboardSection(cities: _rankingCities(ref)),
-          medals: const MedalSection(showHeading: false),
+          medals: const MedalSection(showHeading: false, showShowcase: true),
           rankingVisibility: const RankingVisibilitySwitch(),
           // P54: der Schalter gehört `daily` (Regel 8).
           dailyOnMap: const DailyMapSwitch(),
@@ -567,6 +578,7 @@ ProfilePassportFacts _passportFacts(WidgetRef ref) {
   final AsyncValue<String?>? username = account == null
       ? null
       : ref.watch(ownUsernameProvider(account));
+  final MedalFlair flair = ref.watch(ownMedalFlairProvider);
   return ProfilePassportFacts(
     username: username?.value,
     usernameKnown:
@@ -574,6 +586,19 @@ ProfilePassportFacts _passportFacts(WidgetRef ref) {
     facts: ref.watch(collectedFactsProvider).length,
     coins: ref.watch(shownProgressProvider).coinBalance,
     streakDays: ref.watch(readingStreakProvider),
+    // P62: Rahmen, Siegel und Vitrine gehören `progression` (Regel 8).
+    medalFrame: flair.bestTier == null ? null : MedalLook.color(flair.bestTier),
+    medalFrameTier: switch (flair.bestTier) {
+      null => null,
+      final MedalTier tier => MedalLook.tierNameOf(
+        ref.watch(appStringsProvider),
+        tier,
+      ),
+    },
+    sealed: flair.sealedCitySlugs.isNotEmpty,
+    showcase: flair.showcase.isEmpty
+        ? null
+        : ShowcaseStrip(medals: flair.showcase),
   );
 }
 

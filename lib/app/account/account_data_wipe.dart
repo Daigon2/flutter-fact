@@ -23,6 +23,7 @@ import 'package:fact_app/features/facts/data/key_value_read_days_store.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_id.dart';
 import 'package:fact_app/features/identity/domain/entities/auth_session.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/auth_providers.dart';
+import 'package:fact_app/features/progression/data/key_value_medal_seen_store.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Die Schlüssel, die zum Konto [userId] gehören.
@@ -55,6 +56,9 @@ List<String> accountScopedKeys(String userId) => <String>[
   // (`storage.jsx:100`). Ein Schlüssel für das Gerät, kein Kontoschlüssel:
   // ein Gast, der sich anmeldet, behält seine Serie.
   KeyValueReadDaysStore.storageKey,
+  // P62: welche Medaillenstufen schon gemeldet sind, wie `seen_medals` in
+  // `clearUserScope` (`storage.jsx:102`).
+  KeyValueMedalSeenStore.storageKeyFor(userId),
 ];
 
 /// Entfernt alle [accountScopedKeys] von [userId] aus [store].

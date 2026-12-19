@@ -194,14 +194,15 @@ class SupabaseLeaderboardRepository implements LeaderboardRepository {
     );
   }
 
-  static List<String> _medals(Object? raw) => raw is! List<Object?>
-      ? const <String>[]
-      : List<String>.unmodifiable(<String>[
+  static List<RankedMedal> _medals(Object? raw) => raw is! List<Object?>
+      ? const <RankedMedal>[]
+      : List<RankedMedal>.unmodifiable(<RankedMedal>[
           for (final Object? medal in raw)
             if (medal case {
+              'key': final String key,
               'title': final String title,
-            } when title.trim().isNotEmpty)
-              title,
+            } when key.trim().isNotEmpty && title.trim().isNotEmpty)
+              RankedMedal(key: key, title: title),
         ]);
 
   static String _text(Map<String, Object?> row, String field) {

@@ -466,6 +466,10 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'medal.guest': 'Medaillen verdienst du mit einem Konto.',
     'medal.loadFailed':
         'Die Medaillen ließen sich nicht laden. Hast du gerade Netz?',
+    // P62: die Vitrine speichert auf dem Server und kann scheitern; die PWA
+    // schreibt nur ins Gerät und kennt den Fall nicht.
+    'showcase.saveFailed':
+        'Die Vitrine ließ sich nicht speichern. Hast du gerade Netz?',
   },
   AppLanguage.en: <String, String>{
     'auth.divider.or': 'or',
@@ -652,6 +656,7 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'medal.tier.platinum': 'Platinum',
     'medal.guest': 'You earn medals with an account.',
     'medal.loadFailed': 'Your medals couldn’t be loaded. Are you online?',
+    'showcase.saveFailed': 'Your showcase couldn’t be saved. Are you online?',
   },
 };
 

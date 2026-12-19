@@ -11,6 +11,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../../../support/accessibility.dart';
 import '../../../../support/app_fonts.dart';
 
 /// Das Stadt-Cover, `02_Frontend/app/screen-wallet.jsx:460-616`.
@@ -54,6 +55,7 @@ void main() {
     AppLanguage language = AppLanguage.de,
     Size size = const Size(390, 844),
     double textScale = 1,
+    bool sealed = false,
   }) async {
     tester.view
       ..physicalSize = size * 3
@@ -78,6 +80,7 @@ void main() {
               onBack: onBack,
               onOpenChapters: onOpenChapters,
               year: year,
+              sealed: sealed,
             ),
           ),
         ),
@@ -95,6 +98,21 @@ void main() {
     expect(find.text('BAND 1 · BAYERN · HAUPTSTADT'), findsOneWidget);
     expect(find.text('München'), findsOneWidget);
     expect(find.text('MEINE REISE · 2026'), findsOneWidget);
+  });
+
+  testWidgets('mit Stadtsiegel steht der Stempel am Deckel, lesbar (P62)', (
+    tester,
+  ) async {
+    await pumpCover(tester, volume: volumeWith());
+    expect(find.byKey(LibraryCoverView.sealKey), findsNothing);
+
+    await pumpCover(tester, volume: volumeWith(), sealed: true);
+    expect(find.byKey(LibraryCoverView.sealKey), findsOneWidget);
+    // Ab 80 Prozent, darum nicht „Stadt komplett“ (J54).
+    expect(find.textContaining('STADTSIEGEL'), findsOneWidget);
+    expect(find.textContaining('KOMPLETT'), findsNothing);
+    expect(find.bySemanticsLabel('Stadtsiegel'), findsOneWidget);
+    await expectMeetsGuidelines(tester);
   });
 
   testWidgets('auf Englisch stehen Stadt und Region englisch da (E-94)', (

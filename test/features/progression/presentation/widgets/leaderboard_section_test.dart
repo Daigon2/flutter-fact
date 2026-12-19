@@ -11,6 +11,7 @@ import 'package:fact_app/features/progression/domain/entities/leaderboard_filter
 import 'package:fact_app/features/progression/domain/entities/ranked_player.dart';
 import 'package:fact_app/features/progression/presentation/widgets/leaderboard_section.dart';
 import 'package:fact_app/features/progression/presentation/widgets/player_card_sheet.dart';
+import 'package:fact_app/features/progression/presentation/widgets/ranked_medal_badge.dart';
 import 'package:fact_app/kernel/city_id.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -30,7 +31,7 @@ void main() {
     username: 'anna',
     score: 120,
     rank: 1,
-    medals: <String>['Nachtwächter'],
+    medals: <RankedMedal>[RankedMedal(key: 'nightowl', title: 'Nachtwächter')],
   );
   const RankedPlayer ben = RankedPlayer(
     handle: 'handle-ben',
@@ -321,6 +322,26 @@ void main() {
     expect(find.textContaining('lässt sich gerade nicht laden'), findsOne);
   });
 
+  testWidgets('die Zeile zeigt die kleine Vitrine und liest sie vor (P62)', (
+    tester,
+  ) async {
+    await pumpSection(tester);
+    expect(
+      find.bySemanticsLabel(
+        RegExp(r'^Platz 1, anna, 120 Punkte, Vitrine: Nachteule$'),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('ranked-medals-handle-anna')),
+        matching: find.byType(RankedMedalBadge),
+      ),
+      findsOneWidget,
+    );
+    expect(find.byKey(const Key('ranked-medals-handle-ben')), findsNothing);
+  });
+
   group('Spielerkarte', () {
     testWidgets('zeigt Name, Platz, Punkte und Vitrine', (tester) async {
       await pumpSection(tester);
@@ -331,7 +352,9 @@ void main() {
       expect(find.byType(PlayerCardSheet), findsOneWidget);
       expect(find.text('Platz 1 · 120 Punkte'), findsOneWidget);
       expect(find.text('Vitrine'), findsOneWidget);
-      expect(find.text('Nachtwächter'), findsOneWidget);
+      // P62: der Name in der App-Sprache, nicht der Titel der Datenbank.
+      expect(find.text('Nachteule'), findsOneWidget);
+      expect(find.text('Nachtwächter'), findsNothing);
 
       await tester.tap(find.text('Schließen'));
       await tester.pumpAndSettle();
@@ -357,7 +380,9 @@ void main() {
         username: 'ben',
         score: 200,
         rank: 7,
-        medals: <String>['Frühaufsteher'],
+        medals: <RankedMedal>[
+          RankedMedal(key: 'earlybird', title: 'Frühaufsteher'),
+        ],
       );
       await pumpSection(tester);
       await tester.tap(find.text('ben'));
@@ -450,7 +475,14 @@ void main() {
             username: 'stadtfuchs_aus_muenchen_',
             score: 1234567,
             rank: 1,
-            medals: <String>['Donaudampfschifffahrtsgesellschaft', 'B', 'C'],
+            medals: <RankedMedal>[
+              RankedMedal(
+                key: 'x',
+                title: 'Donaudampfschifffahrtsgesellschaft',
+              ),
+              RankedMedal(key: 'y', title: 'B'),
+              RankedMedal(key: 'z', title: 'C'),
+            ],
           );
           // Emoji lässt der Server heute nicht zu; ein Name darf die Zeile
           // trotzdem nie sprengen.

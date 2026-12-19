@@ -177,7 +177,9 @@ void main() {
         ]),
       ).top(filter: LeaderboardFilter.initial, limit: 10);
 
-      expect(players.single.medals, <String>['Nachtwächter']);
+      expect(players.single.medals, const <RankedMedal>[
+        RankedMedal(key: 'nacht', title: 'Nachtwächter'),
+      ]);
     });
 
     final Map<String, Object?> broken = <String, Object?>{
