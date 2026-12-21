@@ -233,6 +233,8 @@ void main() {
         'collect.notice.network',
         'collect.notice.unconfirmed',
         'collect.notice.alreadyCollected',
+        // P72: die Datenschutzerklärung geht nicht auf (J68).
+        'legal.privacyOpenFailed',
       });
     });
 

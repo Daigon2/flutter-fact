@@ -16,7 +16,7 @@ steht in den Dokumenten der Tabelle.
 
 ## Stand
 
-**Zuletzt aktualisiert:** 18.12.2026, nach P22 bis P24, P54, P56 bis P58, P17 bis P21b, P25, P59, dem Abgleich P55, P60 bis P66, P44a bis P44d, P67 bis P71.
+**Zuletzt aktualisiert:** 21.12.2026, nach P22 bis P24, P54, P56 bis P58, P17 bis P21b, P25, P59, dem Abgleich P55, P60 bis P66, P44a bis P44d, P67 bis P72, Go-live-Plan P80 (21.12.2026).
 
 - **35 von 50 Schritten** stehen auf `[x]`: 1 bis 22, 25 bis 27, 31, 33 bis 37,
   39 und 45 bis 47. Davon sind **20, 22 und 31 nur lokal fertig.**
@@ -38,16 +38,18 @@ steht in den Dokumenten der Tabelle.
 ## Als Nächstes
 
 Die Reihenfolge steht in `docs/rebuild/queue.md` und wird nur dort gepflegt.
-Das oberste offene Paket ist dran. Stand 19.12.2026 nach P66: der Abgleich mit der
-Web-App (P55, `p55-abgleich.md`) und alle Pakete daraus sind erledigt. Alles Baubare ist
-erledigt; P41, P14b und P49 hängen an Fragen. Die Teststadt ist gebaut und
-wartet auf D2, D12 und Janeks Ja. P14b (Webseite zum Löschen) gehört nicht in
-dieses Repo. Janek hat J1 bis J29 nach Empfehlung entschieden, offen sind J20
-(Bilder der Stadt-Intros), J30, J31, J33, J37 bis J39, Texte zu J41 und J42, dazu J49 (Teilen, braucht ein neues Paket) und die Texte zu J60; was noch zu bauen ist, steht in P41 und P44.
-An Dairen offen: D2 bis D27, Wortlaut in
-`docs/rebuild/fragen.md`. Am Gerät zu prüfen steht je Paket in der
-Warteschlange (Figur, Linie). Docker läuft;
-`npx supabase@2.116.0 db start` und `… test db` gehen lokal.
+Das oberste offene Paket ist dran. Stand 21.12.2026: Dairen hat in PR #72
+geantwortet, Janek in `docs/rebuild/antworten-janek-2026-12-21.md`. Daraus
+kommen P72 bis P79; P72 ist gebaut, P73 bis P77 sind offen, P78 und P79 warten
+auf Dairen. Für den Store-Start gibt es seit 21.12.2026 einen Plan mit Quellen
+und Zeitplan in `docs/store/go-live.md` und die Pakete P80 bis P90. Janek hat
+J69 bis J71 beantwortet: Zielgruppe ab 16, App unter seinem Namen, Google-Play-
+Privatkonto mit Pflichttest (12 Tester, 14 Tage), noch keine App in der Play
+Console. Offen an Janek: die Domain der Website (J71), dazu J20, J30, J31, J33,
+J37 bis J39, J49, Texte zu J41, J42, J60. **Der wichtigste Termin ist Dairens
+Freigabe der 13 ausstehenden Migrationen**: erst danach läuft die App gegen das
+Live-Backend, erst danach kann der Pflichttest bei Google sinnvoll starten.
+Wochengrenze der Schleife seit 21.12.2026: 80 %.
 
 Eine Frage an Dairen prägt den Ablauf (`docs/rebuild/fragen.md`): D2, wie
 Migrationen von `main` live kommen. Testdaten dürfen seit 16.12.2026 in die
@@ -99,6 +101,16 @@ Die letzten fünf Einträge, neueste zuerst. Wer einen neuen einträgt, streicht
 den ältesten; die vollständigen Einträge bis zum 04.09.2026 stehen im Archiv
 `docs/protocol/2026-08-bis-12.md`, neuere werden dort angehängt.
 
+### 21.12.2026, Datenschutz-Link und Go-live-Plan (P72, P80)
+
+`url_launcher` 6.3.3 gepinnt hinter dem Port `LinkOpener`; die
+Datenschutzerklärung öffnet aus Registrierung und Profil, ohne Browser kommt
+eine Meldung mit Adresse (J68). Dazu `docs/store/go-live.md` aus zwei Prüfungen
+der aktuellen Store-Regeln. **Überraschend:** beide Stores verlangen Melden und
+Blockieren für Geschichten und Ranglisten-Namen, die Moderation vor der
+Veröffentlichung reicht nicht (P84); und Apple nimmt ein Kleingewerbe nur als
+Person an, Handelsnamen gar nicht.
+
 ### 19.12.2026, Text für die Löschseite (P71)
 
 Fertiger Seitentext für Google Play in `docs/store/konto-loeschen.md`, Deutsch
@@ -131,11 +143,3 @@ Verlaufsfarbe unter den Glyphen, die schlechteste entscheidet. 26 Tests fielen
 durch, drei Stellen: Stadtkugel (2,36), Unterzeile der Jagd-Blase (3,86),
 Rätselkopf (4,06); alle behoben (E-197 bis E-199, J65). **Überraschend:** drei
 Stellen reichten für 26 rote Tests.
-
-### 19.12.2026, Kontrast-Reste (P67)
-
-Rangliste, Leser (12 Städte, 4 Einbände), Jagd, Stadtübersicht, Intro, Splash,
-Level-Pfad, Spielerkarte, Rätsel und Rundgang stehen jetzt unter der vollen
-Prüfung, hell und dunkel; was durchfiel, ist behoben, im Dunkeln über
-`readableInkOn` (J64). **Überraschend (E-191):** die Prüfung übersieht die
-hellen Enden von Verläufen; dafür P68.

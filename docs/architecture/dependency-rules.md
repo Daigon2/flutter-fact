@@ -105,6 +105,9 @@ independent business domain.
     callback from the route in `lib/app/routing/`. The only exception is
     `lib/main.dart`, the entry point (allow-list in the checker). Tests are
     not covered. See `docs/rebuild/p18-importe.md`.
+28. `url_launcher` may only be imported below `lib/services/links/` (P72).
+    One entry covers the whole family, all platform packages carry the main
+    package name as a prefix. Pages open an address through `LinkOpener`.
 
 Rules 19 to 22 and rules 24 to 26 give a vendor SDK one home directory. They are not a ban, they
 are an assignment: the map SDK belongs to the map host, the geolocation SDK

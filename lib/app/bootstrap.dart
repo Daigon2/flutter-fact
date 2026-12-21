@@ -87,6 +87,8 @@ import 'package:fact_app/map/presentation/avatar/avatar_providers.dart';
 import 'package:fact_app/services/audio/audioplayers_tone_service.dart';
 import 'package:fact_app/services/audio/tone_providers.dart';
 import 'package:fact_app/services/diagnostics/console_diagnostic_sink.dart';
+import 'package:fact_app/services/links/link_providers.dart';
+import 'package:fact_app/services/links/url_launcher_link_opener.dart';
 import 'package:fact_app/services/location/device_position.dart';
 import 'package:fact_app/services/location/geolocator_location_service.dart';
 import 'package:fact_app/services/location/location_providers.dart';
@@ -383,6 +385,10 @@ List<Override> productionOverrides({required KeyValueStore preferences}) {
       ref.onDispose(service.dispose);
       return service;
     }),
+    // P72: die Datenschutzerklärung im Browser. Ohne diesen Override meldet
+    // jeder Link „ließ sich nicht öffnen“. Kein `onDispose`, der Adapter hält
+    // nichts.
+    linkOpenerProvider.overrideWithValue(const UrlLauncherLinkOpener()),
     // Der Standard `unavailableFactRepository` wirft, statt eine leere Liste
     // zu liefern, und genau deshalb ist dieser Override kein stiller Ausfall
     // mehr, sondern ein sichtbarer. Er steht trotzdem im Test, weil ohne ihn

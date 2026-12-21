@@ -36,10 +36,13 @@ import 'package:fact_app/features/progression/presentation/pages/kiosk_page.dart
 import 'package:fact_app/features/progression/presentation/widgets/ranking_visibility_switch.dart';
 import 'package:fact_app/features/settings/application/text_size_providers.dart';
 import 'package:fact_app/features/settings/domain/text_size.dart';
+import 'package:fact_app/services/links/legal_links.dart';
+import 'package:fact_app/services/links/link_providers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../../../services/links/fake_link_opener.dart';
 import '../../../../support/accessibility.dart';
 import '../../../../support/app_fonts.dart';
 import '../../../identity/fake_auth_repository.dart';
@@ -56,6 +59,7 @@ void main() {
   late InMemoryTextSizeStore textSize;
   late FakeLeaderboardRepository leaderboard;
   late FakeMedalRepository medals;
+  late FakeLinkOpener links;
 
   const AuthSession signedIn = AuthSession.signedIn(userId: 'user-1');
 
@@ -65,7 +69,9 @@ void main() {
     TextSize size = TextSize.normal,
     AppLanguage language = AppLanguage.de,
     Size screen = const Size(390, 844),
+    bool linkOpens = true,
   }) async {
+    links = FakeLinkOpener(succeeds: linkOpens);
     auth = FakeAuthRepository(initial: session);
     addTearDown(auth.close);
     firstLaunch = InMemoryFirstLaunchStore(hasLaunched: true);
@@ -109,6 +115,7 @@ void main() {
             (ref) => ref.watch(authSessionProvider).userId,
           ),
           allFactsProvider.overrideWith((ref) async => const <Fact>[]),
+          linkOpenerProvider.overrideWithValue(links),
         ],
         child: const FactApp(),
       ),
@@ -161,6 +168,45 @@ void main() {
 
       await tapText(tester, 'Rechtliches & Konto');
       expect(find.text(ProfilePage.privacyAddress), findsNothing);
+    });
+
+    testWidgets(
+      'ein Tipp auf die Adresse öffnet die Datenschutzerklärung (P72)',
+      (WidgetTester tester) async {
+        await pumpApp(tester);
+        await openProfile(tester);
+        await tapText(tester, 'Rechtliches & Konto');
+
+        await tapText(tester, ProfilePage.privacyAddress);
+
+        expect(links.opened, <Uri>[privacyPolicyUri]);
+        expect(find.byType(SnackBar), findsNothing);
+        expect(
+          tester.getSemantics(
+            find.bySemanticsLabel(ProfilePage.privacyAddress),
+          ),
+          isSemantics(isLink: true, hasTapAction: true),
+        );
+      },
+    );
+
+    testWidgets('ohne Browser sagt das Profil, wo die Seite steht (P72)', (
+      WidgetTester tester,
+    ) async {
+      await pumpApp(tester, linkOpens: false);
+      await openProfile(tester);
+      await tapText(tester, 'Rechtliches & Konto');
+
+      await tapText(tester, ProfilePage.privacyAddress);
+
+      expect(links.opened, <Uri>[privacyPolicyUri]);
+      expect(
+        find.text(
+          'Die Datenschutzerklärung ließ sich nicht öffnen. Du findest sie '
+          'unter fact-cityguide.netlify.app/privacy.html.',
+        ),
+        findsOneWidget,
+      );
     });
 
     testWidgets('der Kopf sagt einem Screenreader, ob er offen ist', (

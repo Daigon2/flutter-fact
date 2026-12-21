@@ -97,6 +97,10 @@ schon in `pubspec.lock` (6.3.2), kommt also nicht neu in die App.
 **Empfehlung:** ja. Wer einwilligt, muss den Text vorher mit einem Tipp lesen
 können, und für die Prüfung in den Stores gehört der Link ohnehin hinein.
 
+**Erledigt (21.12.2026, P72):** Dairen hat freigegeben, `url_launcher 6.3.3`
+steht fest gepinnt in `pubspec.yaml`. Der Link ist in Registrierung und Profil
+gebaut, siehe `docs/rebuild/p72-datenschutz-link.md`.
+
 ### D7 Darf die Stadt-Kennung in den geteilten Kern?
 **Lage:** Seit P11 trägt jeder Fakt die Kennung seiner Stadt, und die
 Stadtliste trägt dieselbe. Beide Domänen brauchen den Typ `CityId`, dürfen
@@ -974,6 +978,49 @@ löschen erst nach Bestätigung.
 **Entschieden (19.12.2026, nach Janeks Regel wie empfohlen):** Möglichkeit 1.
 Das Skript schreibt und prüft Dairen am echten Projekt; bis dahin geht die Seite
 nicht online.
+
+### J68 Was sagt die App, wenn die Datenschutzerklärung nicht aufgeht?
+**Lage:** Seit P72 öffnet ein Tipp auf die Datenschutzerklärung (Registrierung
+und Profil) die Seite im Browser. Ist keiner da oder lehnt das Gerät ab, zeigt
+die App unten eine kurze Meldung. Die PWA kennt den Fall nicht, sie öffnet einen
+Browser-Tab. Der Text ist vorläufig, Schlüssel `legal.privacyOpenFailed`:
+„Die Datenschutzerklärung ließ sich nicht öffnen. Du findest sie unter
+fact-cityguide.netlify.app/privacy.html.“ Englisch: „Couldn't open the privacy
+policy. You can find it at fact-cityguide.netlify.app/privacy.html.“
+**Möglichkeiten:**
+1. So lassen: die Adresse steht in der Meldung, man kann sie abschreiben.
+2. Kürzer, ohne Adresse („Die Seite ließ sich nicht öffnen.“).
+**Empfehlung:** 1. Wer keinen Browser hat, braucht die Adresse, sonst ist die
+Meldung eine Sackgasse.
+
+
+### J69 Zielgruppe und Mindestalter
+**Lage:** Beide Stores fragen nach Zielgruppe und Altersfreigabe. Ein Stadtspiel
+mit Figur und Münzen kann für Google kindlich wirken; unter 13 gilt die strenge
+Families-Richtlinie. In Deutschland braucht die Einwilligung in die
+Datenverarbeitung unter 16 die Eltern (DSGVO Art. 8).
+**Entschieden (21.12.2026, Janek):** Zielgruppe ab 16. Die App lässt sich das
+bei der Registrierung bestätigen (P90).
+
+### J70 Kontoart und Anbieter in den Stores
+**Lage:** Renova Studio ist ein Kleingewerbe. Apple nimmt Einzelunternehmen nur
+als Person auf, Handelsnamen nicht.
+**Entschieden (21.12.2026, Janek):** Die App läuft unter Janeks Namen und gehört
+ihm. Google Play: das bestehende Privatkonto, also Pflichttest mit 12 Testern
+über 14 Tage. Apple: Anmeldung als Person. Die eigene Adresse darf öffentlich
+im Store stehen (DSA-Händlerangaben).
+
+### J71 Endgültige App-Kennung
+**Lage:** Die Kennung lässt sich nach dem ersten Upload nicht mehr ändern. Heute
+gibt es drei: Android `de.factapp.fact_app`, iOS `de.factapp.factApp`, Deep Link
+`de.factapp.fact`. Eine Kennung in umgekehrter Domain-Schreibweise sollte zu
+einer Domain passen, die uns gehört.
+**Offen an Janek:** Welche Domain hat die bestehende Website? Ist in der Play
+Console schon eine App angelegt oder ein Build hochgeladen?
+**Antwort Janek (21.12.2026):** In der Play Console ist noch keine App angelegt.
+Die Kennung ist also frei wählbar. Offen bleibt die Domain.
+**Empfehlung:** Eine einzige Kennung für Android und iOS, passend zur eigenen
+Domain, festgelegt vor dem ersten Upload (P81).
 
 ### J45 Zu blasse Schrift: welche Farben bekommen Texte?
 **Lage, gemessen mit P20:** Flutter prüft in Tests den Kontrast nach WCAG
