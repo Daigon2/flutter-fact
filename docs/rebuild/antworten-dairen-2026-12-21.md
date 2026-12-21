@@ -1,0 +1,54 @@
+# Antworten auf „Fragen an Dairen“ vom 20.12.2026
+
+Stand: 21.12.2026. Diese Entscheidungen gelten für die weitere Arbeit am Flutter-Repository. **Keine Freigabe, die dreizehn neuen Migrationen gesammelt in Produktion auszuführen.** Änderungen an Datenbank und API gehen künftig als geprüfte Migration samt Tests über GitHub-PRs. Das Supabase-Projekt wird nicht durch manuelle Schema-SQL-Aufrufe fortgeschrieben.
+
+## Vor der nächsten Produktionseinführung: D2
+
+Das bisherige Zielprojekt ist `ulnhwlynoecztcykbqtj` („Daigon2's Project“). Im Repository liegen 25 Migrationsdateien: die zwölf bis `20261212084716_my_submissions_read` und dreizehn spätere Dateien. Die zwölf älteren wurden zuletzt am 13.12. live bestätigt. **Der Live-Migrationsstand am 21.12. ist unbestätigt:** Die Supabase-Datenbankverbindung des Connectors liefert für `postgres` und `supabase_read_only_user` den Fehler `28P01 password authentication failed`. Die Projektverwaltung meldet das Projekt als `ACTIVE_HEALTHY`, was keine Aussage über die angewendeten Migrationen ist. Auch der Status der GitHub-Integration („Deploy to production“) ist noch nicht verifiziert.
+
+Deshalb weder die GitHub-Produktionsautomatik einschalten noch einen PR nach `main` mergen, bevor die Verbindung, der verknüpfte Projekt-Ref, der Deploy-Schalter und die Migrationshistorie geprüft sind. Nach Reparatur die dreizehn ausstehenden Dateien gegen den tatsächlichen Live-Stand und eine frische lokale Datenbank prüfen, insbesondere die Lösch- und Sprachmigration. Wenn die Integration genutzt wird: PR-Gates und erforderliche Supabase-Prüfung vor Merge, Deployment-Logs und Nachprüfung nach Merge. Laut [Supabase GitHub-Integration](https://supabase.com/docs/guides/deployment/branching/github-integration) wendet „Deploy to production“ beim Push/Merge fehlende Migrationen aus `supabase/migrations` an; ein bloßer Merge beweist keinen erfolgreichen Deploy. Konfigurations- und Seed-Dateien werden im persistenten Produktionszweig standardmäßig nicht mit ausgerollt. Ein CI-Deployment ist eine mögliche Alternative, aber nur mit geschützter Produktionsumgebung, eindeutigem Projekt-Ref und überprüfter Historie. **Kein manuelles Einspielen der dreizehn Dateien im SQL-Editor als Abkürzung.**
+
+Die Teststadt aus `supabase/teststadt/` nicht in Produktion laden. Ihr Rückbau deaktiviert zwanzig Schutztrigger und schreibt Spieljournale um. Der lokale Test `pruefen.sh` gehört in die CI auf eine Wegwerf-Datenbank; ein mobiler End-to-End-Test gehört in eine isolierte Testumgebung. Testdaten und echte Spielkonten nicht vermischen.
+
+## Die sechs Punkte aus dem PDF
+
+### 1. Wartende Migrationen (D2)
+
+**Entscheidung:** Ja zu einem PR-basierten Deploy-Prozess; nein zum sofortigen Sammel-Deploy. Der aktuelle Connection-Fehler und die beiden ungeprüften Migrationen unten sind Blocker. Janek kann alle übrigen Arbeiten auf Branches fortsetzen. Die GitHub-Integration ist erst dann Produktionsweg, wenn ihr Zielprojekt und der Schalter nachweislich stimmen und eine PR-Prüfung den gesamten ausstehenden Stand freigibt. Die Teststadt bleibt aus dem Produktionsprojekt heraus.
+
+### 2. Passwort-Link (D5)
+
+**Entscheidung:** `de.factapp.fact://passwort-neu` ist als vorläufiger mobiler Rücksprung in Ordnung. Janek kann App-Link-Handling, Passwort-Reset und Tests als eigenen PR bauen. Die **exakte** URL muss zusätzlich in Supabase Auth → URL Configuration → Redirect URLs für das richtige Projekt eingetragen und auf Android/iOS mit einer echten Test-Mail geprüft werden. `supabase/config.toml` enthält derzeit nur lokale URLs; eine Änderung daran allein konfiguriert Produktion standardmäßig nicht. Produktions-Auth-Konfiguration erst nach Prüfung des verbundenen Projekts ändern. Für spätere geteilte Links können verifizierte App/Universal Links folgen.
+
+### 3. Konto löschen (D10)
+
+**Entscheidung:** Das Ergebnis aus D24–D28 bleibt: Nach bestätigtem Antrag sofort sperren; persönliche Daten entfernen; veröffentlichte Inhalte ohne rückführbare Autorzuordnung erhalten; vor Antrag optionalen Export anbieten. Die jetzige Migration `20261216120000_delete_account.sql` **nicht in Produktion ausrollen**. Sie löscht direkt aus mehreren von Supabase verwalteten `auth.*`-Tabellen, umgeht über eine Sonderrolle fünfzehn Schutztrigger und durchsucht identifizierenden Freitext nicht. Das ist keine ausreichend geprüfte Umsetzung des beschlossenen Löschvertrags. Der produktive Auth-Delete soll über einen eng begrenzten serverseitigen Admin-API-Schritt erfolgen, nachdem DB-Sperre, entkoppelte Historie und Storage-Besitz geregelt sind. Bereits ausgestellte JWTs müssen trotz Auth-Delete für FACT-Aktionen gesperrt bleiben. Ein Test mit künstlichem JWT oder gesetzten Claims ersetzt keinen echten Auth-/PostgREST-Test. Rechte, Logs, Backups, gesetzliche Retention und die Möglichkeit, Löschanfragen ohne App zu bearbeiten, sind vor Store-Start zu prüfen. Die Kontolöschung darf als spätes Paket kommen; sie darf vorher nicht als betriebsbereit angezeigt werden.
+
+### 4. Routendienst (P41)
+
+**Entscheidung:** Einen echten Fußweg nur über einen serverseitigen Proxy/Edge Function mit geheimem ORS-Schlüssel anbieten; nie einen Schlüssel in die App oder ins Repository schreiben. Der öffentliche Standardplan wird derzeit mit 0 € und 2.000 Directions-Anfragen pro Tag / 40 pro Minute beworben; die konkrete Kontingentanzeige des später angelegten Kontos und die aktuellen Nutzungsbedingungen sind vor Aktivierung maßgeblich. Den aktuellen Host `api.heigit.org` verwenden, nicht den abgekündigten `api.openrouteservice.org`. Der Dienst braucht Limits pro Konto/Gerät, Caching, Timeouts und einen gut erkennbaren Luftlinien-Rückfall. Kein Schlüssel oder kostenpflichtiger Tarif wird ohne Bedarf angelegt. Nach Freigabe eines kostenlosen Kontos kann Janek das Secret nur in der Edge-Function-Umgebung setzen und die Funktion per PR deployen. [ORS-Pläne](https://openrouteservice.org/plans/), [API-Einschränkungen](https://giscience.github.io/openrouteservice/hosted-api-restrictions), [Hostwechsel](https://ask.openrouteservice.org/t/deprecating-api-openrouteservice-org-in-favour-of-api-heigit-org/7912).
+
+### 5. Sammeln bei falscher Geräteuhr (D13)
+
+**Entscheidung:** Ja zu einer gemeldeten Messalter-Dauer in Millisekunden statt einer absoluten Geräte-Uhrzeit. Der Client muss die Dauer aus einer monotonen Uhr bis zum Sendezeitpunkt ermitteln; der Server prüft `0 <= age_ms <= 30000`, die gemeldete Genauigkeit weiterhin höchstens 30 m und den Abstand höchstens 50 m. Eine neue, klar versionierte RPC-Signatur oder ein sicherer Übergangsvertrag soll alte Clients nicht versehentlich als frische Messungen behandeln. Der Wert bleibt eine nicht unabhängig beweisbare Clientangabe; weder bisheriger Zeitstempel noch Altersdauer schützt gegen ein manipuliertes Gerät. Kein nachträgliches Bezahlen offline vorgemerkter Funde.
+
+### 6. Neue Fakten, Hooks, Bilder, Rätsel, Hinweise und Englisch (D3/D4/D9/D11)
+
+**Entscheidung:** Die bestehende redaktionelle Entwurf- und Freigabestrecke erweitern. Ein breites, direkt in Tabellen schreibendes Import-RPC mit `service_role` wird nicht eingeführt. Die Pipeline darf strukturierte Entwürfe mit stabiler externer ID/idempotenter Wiederholung anlegen; Redaktion prüft und veröffentlicht über dieselben Validierungen wie manuelle Inhalte. Hook, Übersetzungen, Rätseloptionen, private Lösung und Hinweise brauchen dafür explizite Editor-Verträge und Tests. `get_fact_text` kann den Hook ergänzen, sobald der Client diese Schnittstelle benutzt; der aktuelle Flutter-Lesepfad braucht ihn bereits in `public.facts`.
+
+Ein **Fakt** darf gemäß D11 mit gekennzeichnetem deutschem Fallback erscheinen. Die Migration `20261216140000_base_languages.sql` verlangt dagegen immer freigegebenes Englisch, auch für Fakten. **Vor Deployment korrigieren:** fehlendes Englisch darf die Veröffentlichung eines deutschen Fakts nicht blockieren. Ein Rätsel ist nur in den jeweils vollständig freigegebenen Sprachfassungen spielbar; Deutsch und Englisch müssen nicht zwangsläufig beide vorhanden sein. Hinweise werden pro Sprachfassung geprüft. Die globale Hinweispreisregel ist als anpassbare Regel sinnvoll; eine einmal veröffentlichte Hint-Fassung bleibt unveränderlich.
+
+Das `hint_media`-Bild erst anbieten, wenn Paket 012 einen geprüften Upload-/Finalisierungspfad und unveränderliche finale Bilddateien hat. Metadaten wie Asset-ID, Bildunterschrift, Quelle und Urheber dürfen in der öffentlichen Faktprojektion stehen, sofern das Asset `ready` und veröffentlicht ist. **Keine dauerhafte öffentliche Bucket-URL** als erster Schritt: die vereinbarte Sperrwirkung nach wenigen Minuten lässt sich mit kurzlebigen signierten URLs kontrollierter erreichen. Der Client fordert die Bild-URL bei Bedarf über einen eng begrenzten Serverpfad an. Finale Pfade dürfen nicht überschrieben werden.
+
+Rätsellösungen dürfen niemals im öffentlichen Fragetext stehen. Den Import ab `→ ANTWORT_KURZ` bereinigen, den Seed korrigieren und `validate_puzzle` so absichern, dass solche Marker und vergleichbare Lösungsanhänge nicht veröffentlicht werden. Der neue `puzzle_solved`-Belohnungsanlass ist als typisierte Grundlage in Ordnung, **Betrag 0** bleibt bis zu einer eigenen Freigabe. Die Migration mit diesen Regeln darf erst nach Tests gegen echte öffentliche API-Antworten in den Rollout.
+
+## Weitere berührte Fragen aus `fragen.md`
+
+- **D6:** `url_launcher` als direkt deklarierte, fest gepinnte Abhängigkeit ist für den Datenschutz-Link freigegeben; Linkziel und Öffnen auf Android/iOS testen.
+- **D7:** `CityId` darf im gemeinsamen Kern bleiben, wenn ADR-008 und der bestehende Architekturtest die reine, vendorfreie Form sichern.
+- **D8:** Öffentliche Spielerkarte/Rangliste bleiben bei den ausdrücklich beschlossenen Feldern: Username, Rang/Punkte, gewählte sichere Ausrüstung und Medaillen, ohne Stadt. Keine XP, Story-Zahl oder Levelnummer ohne neue Sichtbarkeitsentscheidung. Konten mit 0 Punkten nicht allein wegen Registrierung in der Rangliste zeigen; die private eigene Karte ist davon getrennt.
+- **D9:** `puzzle_solved` als typisierte Ursache akzeptiert, noch ohne Auszahlung; öffentliche Fragetexte mit Lösungsmarkern vor dem ersten Seed sperren.
+- **D11:** Editor-Verträge für Hinweise und Übersetzungen ergänzen. Trigger und Funktionen so organisieren, dass die entscheidende Fachregel gut testbar und nicht doppelt widersprüchlich ist; die jetzige Pflicht zu beiden Sprachen für Fakten ist abzubauen.
+- **D12:** `pruefen.sh` in der Wegwerf-CI ausführen, sofern Laufzeit/Gates grün bleiben. `laden.sql`/`entfernen.sql` nicht im Live-Projekt verwenden; keine produktiven Trigger für Testdaten abschalten.
+
+Diese Antworten sind Produkt- und Architekturentscheidungen. Die nötigen Code-/SQL-Korrekturen bekommen eigene PRs mit Tests. Bis dahin bleibt der dreizehnteilige Backlog **ohne Produktionsfreigabe**.
