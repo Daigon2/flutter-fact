@@ -1,5 +1,10 @@
 # P16 Englisch als Grundsprache
 
+> **Seit P91 (22.12.2026) anders gebaut:** keine eigenen Trigger mehr. Die
+> Sprachen stehen in `private.app_languages()`, `validate_fact` und
+> `validate_puzzle` prüfen sie (J75, D11). Die Meldungen haben sich geändert;
+> Stand in `docs/rebuild/p91-einspielbarer-stand.md`, Abschnitt 4.
+
 Stand 16.12.2026. Grundlage ist die Entscheidung E8 vom 15.12.2026: Deutsch und
 Englisch sind beide Grundsprachen jedes Fakts. Verhaltensquelle der App-Seite ist
 die PWA, HEAD `e24d67d`.

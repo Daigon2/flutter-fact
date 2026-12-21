@@ -342,7 +342,7 @@ ausstehenden SQL-Stand, bevor er den Deploy wieder einschaltet.
 
 - [x] **P72 Datenschutz-Link mit `url_launcher`** (D6). Erledigt am 21.12.2026 (`docs/rebuild/p72-datenschutz-link.md`): `url_launcher 6.3.3` gepinnt, Link in Registrierung und Profil, ohne Browser eine Meldung mit der Adresse, Regel 28.
 - [x] **P73 „Konto löschen“ nicht als betriebsbereit zeigen** (Dairen, D10). Erledigt am 21.12.2026 (`docs/rebuild/p73-loeschen-ehrlich.md`): Eintrag bleibt, erklärt das Löschen per E-Mail mit vorbereiteter Mail, kein Server-Aufruf; ein Schalter `inAppAccountDeletionLive` holt P14 zurück; Texte vorläufig, J72.
-- [ ] **P91 Einspielbarer Datenbank-Stand** (vor P74). Dairen spielt alle
+- [x] **P91 Einspielbarer Datenbank-Stand** (vor P74). Dairen spielt alle
   wartenden Dateien in einem Schritt ein, die Integration nimmt alle der Reihe
   nach. Deshalb im Repository umbauen, solange nichts davon live war:
   `20261216120000_delete_account.sql` und `20261216130000_puzzle_hints.sql` so,
@@ -352,6 +352,9 @@ ausstehenden SQL-Stand, bevor er den Deploy wieder einschaltet.
   Funktion (PR #72, Pflicht bleibt, J75), Rätsel-Belohnung mit Hinweisen 10/7/4,
   nie unter 1, Hinweise ohne Münzpreis (J30). `supabase db reset` und
   `test db` lokal. Dairen prüft vor dem Deploy.
+  Erledigt am 22.12.2026 (`docs/rebuild/p91-einspielbarer-stand.md`): Lösch-Migration leer, Hinweise ohne Löschteil,
+  Sprachregel in `validate_fact`/`validate_puzzle` über `private.app_languages()`, Lohn nach Hinweisen in der neuen
+  Datei `20261222090000_puzzle_reward_hints.sql`; pgTAP 753 grün, Teststadt 61 von 61. E-210 bis E-213, D32, J78.
 - [ ] **P92 Fakten archivieren.** Redaktionsfunktion `published` zu `archived`
   (der Trigger erlaubt es schon). Gesammeltes und Münzen bleiben (J74). Migration
   mit pgTAP.
@@ -367,7 +370,7 @@ ausstehenden SQL-Stand, bevor er den Deploy wieder einschaltet.
   Passwort“. Tests. Die Redirect-URL in Supabase trägt Dairen ein.
 - [ ] **P75 `pruefen.sh` in der Wegwerf-CI** (D12). Läuft in der CI gegen die
   lokale Datenbank; `laden.sql` und `entfernen.sql` nie gegen das Live-Projekt.
-- [ ] **P76 Lösungen raus aus den Rätseltexten** (D9, E-101). Seed bereinigen,
+- [x] **P76 Lösungen raus aus den Rätseltexten** (D9, E-101). Erledigt am 22.12.2026 mit P91. Seed bereinigen,
   `validate_puzzle` weist bekannte Lösungsmarker ab. Migration mit pgTAP.
 - [ ] **P77 Messalter statt Geräteuhr beim Sammeln** (D13, P49). Erst der
   Nachweis, wie auf Android und iOS das echte Alter des GPS-Fix bestimmt wird;

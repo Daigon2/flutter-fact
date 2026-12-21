@@ -1,5 +1,10 @@
 # P14 Konto löschen
 
+> **Seit P91 (22.12.2026) nicht mehr gebaut.** Dairen hat diesen Weg für die
+> Produktion abgelehnt (D10). Die Migration ist leer, `60_konto_loeschen` prüft,
+> dass nichts davon übrig ist. Dieses Dokument bleibt als Vorarbeit für den
+> neuen Weg (P79); siehe `docs/rebuild/p91-einspielbarer-stand.md`, Abschnitt 3.
+
 Stand 16.12.2026. Pflicht für beide Stores. Verhaltensquelle ist die PWA.
 Kürzel: `sp` = `screen-profil.jsx`, `app` = `app.jsx`.
 

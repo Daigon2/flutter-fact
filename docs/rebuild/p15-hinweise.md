@@ -1,5 +1,9 @@
 # P15 Hinweise zu Rätseln: lesen und kaufen
 
+> **Seit P91 (22.12.2026):** Hinweise kosten keine Münzen und senken den Lohn
+> des Rätsels (J30, 10/7/4, nie unter 1). Der Löschteil dieser Migration ist
+> entfernt. Stand in `docs/rebuild/p91-einspielbarer-stand.md`.
+
 Stand 16.12.2026. Verhaltensquelle ist die PWA, HEAD `e24d67d`. Kürzel:
 `ps` = `puzzle-sheet.jsx`, `sm` = `screen-map.jsx`, `st` = `storage.jsx`,
 `tr` = `translations.jsx`. Die App-Seite ist P21.

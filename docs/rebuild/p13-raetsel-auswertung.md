@@ -96,7 +96,9 @@ select private.configure_puzzle_reward_rule(
   'Grund der Änderung', gen_random_uuid());
 ```
 
-Dreimal 0 schaltet wieder aus. Wer ein Rätsel löst, solange die Regel aus ist,
+Dreimal 0 schaltet wieder aus. Seit P91 (J30) ist die Regel der Ausgangswert:
+jeder aufgedeckte Hinweis zieht 3 Münzen ab, nie unter 1
+(`20261222090000_puzzle_reward_hints.sql`, `docs/rebuild/p91-einspielbarer-stand.md`). Wer ein Rätsel löst, solange die Regel aus ist,
 bekommt später nichts nachgezahlt.
 
 **Höchstens einmal** sichern drei Dinge unabhängig voneinander: die Sperre je

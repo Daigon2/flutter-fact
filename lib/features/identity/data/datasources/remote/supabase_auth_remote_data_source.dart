@@ -435,9 +435,11 @@ class SupabaseAuthRemoteDataSource implements AuthRemoteDataSource {
     }
   }
 
-  /// Löscht das Konto aus dem Token, ohne Parameter
-  /// (`20261216120000_delete_account.sql`). Die PWA ruft denselben Namen, hatte
-  /// dahinter aber nie eine Funktion (E-103).
+  /// Löscht das Konto aus dem Token, ohne Parameter. Die PWA ruft denselben
+  /// Namen, hatte dahinter aber nie eine Funktion (E-103). Seit P91 legt auch
+  /// keine Migration sie an (Dairen, D10); gerufen wird sie nur, wenn
+  /// `inAppAccountDeletionLive` an ist, und ohne Funktion antwortet der Server
+  /// mit `PGRST202`, also [AuthRequestRejected].
   static const String deleteAccountFunction = 'delete_my_account';
 
   /// SQLSTATE, solange das Konto eine aktive Rolle hat.

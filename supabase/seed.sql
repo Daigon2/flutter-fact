@@ -65,9 +65,7 @@ begin
   ;
   insert into app.puzzles (fact_id) values (v_fact) returning id into v_puzzle;
   insert into app.puzzle_versions (puzzle_id, revision_no, presentation_type, evaluation_type, difficulty, gps_radius_m) values (v_puzzle, 1, 'vor-ort', 'text', 'mittel', 150) returning id into v_version;
-  insert into app.puzzle_texts (puzzle_version_id, language_code, question) values (v_version, 'de', 'Wie viele Gebäuseseiten umgeben den Brunnenhof in einem Karree?
-
-→ ANTWORT_KURZ: 4');
+  insert into app.puzzle_texts (puzzle_version_id, language_code, question) values (v_version, 'de', 'Wie viele Gebäuseseiten umgeben den Brunnenhof in einem Karree?');
   insert into private.puzzle_solutions (puzzle_version_id, language_code, explanation, accepted_texts) values (v_version, 'de', 'Der Brunnenhof wird von vier Gebäudeseiten in einem Karree umgeben – ein klassischer Renaissance-Innenhof der Residenz.', array['4']::text[]);
 end
 $seed$;
@@ -99,15 +97,11 @@ begin
   ;
   insert into app.puzzles (fact_id) values (v_fact) returning id into v_puzzle;
   insert into app.puzzle_versions (puzzle_id, revision_no, presentation_type, evaluation_type, difficulty, gps_radius_m) values (v_puzzle, 1, 'vor-ort', 'text', 'mittel', 150) returning id into v_version;
-  insert into app.puzzle_texts (puzzle_version_id, language_code, question) values (v_version, 'de', 'Stell dich auf den schwarzen Fußabdruck im Westeingang. Siehst du die Fenster der Frauenkirche? Mach einen Schritt vorwärts. Jetzt?
-
-→ ANTWORT_KURZ: Nein, dann Ja');
+  insert into app.puzzle_texts (puzzle_version_id, language_code, question) values (v_version, 'de', 'Stell dich auf den schwarzen Fußabdruck im Westeingang. Siehst du die Fenster der Frauenkirche? Mach einen Schritt vorwärts. Jetzt?');
   insert into private.puzzle_solutions (puzzle_version_id, language_code, explanation, accepted_texts) values (v_version, 'de', 'Von der Stelle des Teufelstritts sieht man keine Fenster (der Teufel hatte recht) – aber sobald man einen Schritt vorwärts tritt, werden die Fenster sichtbar.', array['Nein, dann Ja']::text[]);
   insert into app.puzzles (fact_id) values (v_fact) returning id into v_puzzle;
   insert into app.puzzle_versions (puzzle_id, revision_no, presentation_type, evaluation_type, difficulty, gps_radius_m) values (v_puzzle, 1, 'vor-ort', 'text', 'schwer', 150) returning id into v_version;
-  insert into app.puzzle_texts (puzzle_version_id, language_code, question) values (v_version, 'de', 'Wie viele Zwiebeltürme hat die Frauenkirche?
-
-→ ANTWORT_KURZ: 2');
+  insert into app.puzzle_texts (puzzle_version_id, language_code, question) values (v_version, 'de', 'Wie viele Zwiebeltürme hat die Frauenkirche?');
   insert into private.puzzle_solutions (puzzle_version_id, language_code, explanation, accepted_texts) values (v_version, 'de', 'Die Frauenkirche hat zwei charakteristische Zwiebeltürme, die Münchens Skyline prägen.', array['2']::text[]);
 end
 $seed$;
@@ -125,9 +119,7 @@ begin
   ;
   insert into app.puzzles (fact_id) values (v_fact) returning id into v_puzzle;
   insert into app.puzzle_versions (puzzle_id, revision_no, presentation_type, evaluation_type, difficulty, gps_radius_m) values (v_puzzle, 1, 'vor-ort', 'text', 'leicht', 150) returning id into v_version;
-  insert into app.puzzle_texts (puzzle_version_id, language_code, question) values (v_version, 'de', 'Wie viele Türme siehst du auf der Fassade der Theatinerkirche am Odeonsplatz?
-
-→ ANTWORT_KURZ: zwei');
+  insert into app.puzzle_texts (puzzle_version_id, language_code, question) values (v_version, 'de', 'Wie viele Türme siehst du auf der Fassade der Theatinerkirche am Odeonsplatz?');
   insert into private.puzzle_solutions (puzzle_version_id, language_code, explanation, accepted_texts) values (v_version, 'de', 'Die Theatinerkirche hat zwei charakteristische Türme auf ihrer barocken Fassade am Odeonsplatz – ein ikonisches Merkmal der Münchner Silhouette.', array['zwei']::text[]);
 end
 $seed$;
@@ -145,15 +137,11 @@ begin
   ;
   insert into app.puzzles (fact_id) values (v_fact) returning id into v_puzzle;
   insert into app.puzzle_versions (puzzle_id, revision_no, presentation_type, evaluation_type, difficulty, gps_radius_m) values (v_puzzle, 1, 'vor-ort', 'text', 'leicht', 150) returning id into v_version;
-  insert into app.puzzle_texts (puzzle_version_id, language_code, question) values (v_version, 'de', 'In welchem Jahrhundert wurde Augustiner gegründet? Suche nach einer Jahreszahl am Haus oder auf einem Schild.
-
-→ ANTWORT_KURZ: 1328, 14. Jahrhundert');
+  insert into app.puzzle_texts (puzzle_version_id, language_code, question) values (v_version, 'de', 'In welchem Jahrhundert wurde Augustiner gegründet? Suche nach einer Jahreszahl am Haus oder auf einem Schild.');
   insert into private.puzzle_solutions (puzzle_version_id, language_code, explanation, accepted_texts) values (v_version, 'de', 'Augustiner wurde um 1328 von Augustinermönchen gegründet – damit Münchens älteste Brauerei, deutlich älter als Hofbräu oder Löwenbräu.', array['1328, 14. Jahrhundert']::text[]);
   insert into app.puzzles (fact_id) values (v_fact) returning id into v_puzzle;
   insert into app.puzzle_versions (puzzle_id, revision_no, presentation_type, evaluation_type, difficulty, gps_radius_m) values (v_puzzle, 1, 'vor-ort', 'text', 'mittel', 150) returning id into v_version;
-  insert into app.puzzle_texts (puzzle_version_id, language_code, question) values (v_version, 'de', 'Zähle die Kassetten in einer vollständigen Reihe der originalen Kassettendecke – wie viele sind es ungefähr?
-
-→ ANTWORT_KURZ: etwa 30–40 Kassetten');
+  insert into app.puzzle_texts (puzzle_version_id, language_code, question) values (v_version, 'de', 'Zähle die Kassetten in einer vollständigen Reihe der originalen Kassettendecke – wie viele sind es ungefähr?');
   insert into private.puzzle_solutions (puzzle_version_id, language_code, explanation, accepted_texts) values (v_version, 'de', 'Die originale Kassettendecke im Stammhaus zeigt ein klassisches Muster mit etwa 30–40 sichtbaren Kassetten pro Reihe – typisch für bayerische Gasthof-Architektur.', array['etwa 30–40 Kassetten']::text[]);
 end
 $seed$;

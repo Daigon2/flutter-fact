@@ -19,7 +19,7 @@
 do $teststadt$
 declare
   v_city uuid; v_fact bigint; v_puzzle uuid; v_version uuid;
-  v_neu integer := 0; v_zahl bigint; v_fehlt text;
+  v_neu integer := 0; v_zahl bigint; v_fehlt text; v_publisher uuid;
   -- Die Mitte von Göttingen.
   v_mitte extensions.geography := 'SRID=4326;POINT(9.939755 51.535106)';
 begin
@@ -36,16 +36,24 @@ select string_agg(name, ', ' order by name) into v_fehlt from (values
   ('20261216090000_fact_text_hook', exists (select 1 from pg_attribute where attrelid = to_regclass('app.fact_texts') and attname = 'hook')),
   ('20261216100000_public_cities', to_regclass('public.cities') is not null),
   ('20261216110000_puzzle_answers', to_regprocedure('public.submit_puzzle_answer(uuid,text,text,uuid)') is not null),
-  ('20261216120000_delete_account', to_regprocedure('public.delete_my_account()') is not null),
   ('20261216130000_puzzle_hints', to_regclass('app.puzzle_hint_purchases') is not null),
-  ('20261216140000_base_languages', to_regprocedure('private.require_puzzle_languages()') is not null),
-  ('20261216160000_read_access', to_regprocedure('public.get_my_puzzle_progress()') is not null)
+  ('20261216140000_base_languages', to_regprocedure('private.app_languages()') is not null),
+  ('20261216160000_read_access', to_regprocedure('public.get_my_puzzle_progress()') is not null),
+  ('20261222090000_puzzle_reward_hints', to_regprocedure('private.puzzle_reward_coins(bigint,integer)') is not null)
 ) m(name, da) where not da;
 if v_fehlt is null and not exists (select 1 from private.reward_config_commands where operation_id = '70000000-0000-4000-8000-000000000047') then
   v_fehlt := '20261216150000_puzzle_reward';
 end if;
 if v_fehlt is not null then
   raise exception 'Abbruch: diese Migrationen fehlen noch: %.', v_fehlt;
+end if;
+
+-- Eine Fassung nennt immer, wer sie veröffentlicht hat (P91: published_by
+-- bleibt Pflicht). Das ist das älteste Konto mit aktiver Redaktionsrolle.
+select user_id into v_publisher from private.user_roles
+  where role in ('editor', 'admin') and revoked_at is null order by granted_at, user_id limit 1;
+if v_publisher is null then
+  raise exception 'Abbruch: es gibt kein Konto mit Redaktionsrolle, das als Herausgeber in den Fassungen stehen kann.';
 end if;
 
 -- Die Stadt -------------------------------------------------------------------
@@ -98,7 +106,7 @@ if not exists (select 1 from app.fact_external_ids where source_system = 'fact_t
     (v_fact, 1, 'Wikipedia: Göttingen Hauptbahnhof'),
     (v_fact, 2, 'Wikipedia: Göttingen #Wissenschaft')
   ;
-  insert into private.fact_revisions (fact_id, revision_no, published_by, snapshot) values (v_fact, 1, null, jsonb_build_object('source', 'teststadt', 'nr', 'GOE_058'));
+  insert into private.fact_revisions (fact_id, revision_no, published_by, snapshot) values (v_fact, 1, v_publisher, jsonb_build_object('source', 'teststadt', 'nr', 'GOE_058'));
   update app.facts set status = 'published', published_revision = 1, published_at = now() where id = v_fact;
   insert into app.puzzles (fact_id) values (v_fact) returning id into v_puzzle;
   insert into app.puzzle_versions (puzzle_id, revision_no, presentation_type, evaluation_type, difficulty, gps_radius_m) values (v_puzzle, 1, 'mcq', 'choice', 'mittel', 150) returning id into v_version;
@@ -160,7 +168,7 @@ if not exists (select 1 from app.fact_external_ids where source_system = 'fact_t
   insert into app.fact_sources (fact_id, position, citation) values
     (v_fact, 1, 'Wikipedia: J. Robert Oppenheimer, Kai Bird/Martin J. Sherwin: American Prometheus (2005)')
   ;
-  insert into private.fact_revisions (fact_id, revision_no, published_by, snapshot) values (v_fact, 1, null, jsonb_build_object('source', 'teststadt', 'nr', 'GOE_061'));
+  insert into private.fact_revisions (fact_id, revision_no, published_by, snapshot) values (v_fact, 1, v_publisher, jsonb_build_object('source', 'teststadt', 'nr', 'GOE_061'));
   update app.facts set status = 'published', published_revision = 1, published_at = now() where id = v_fact;
   insert into app.puzzles (fact_id) values (v_fact) returning id into v_puzzle;
   insert into app.puzzle_versions (puzzle_id, revision_no, presentation_type, evaluation_type, difficulty, gps_radius_m) values (v_puzzle, 1, 'inschrift', 'text', 'leicht', 150) returning id into v_version;
@@ -224,7 +232,7 @@ if not exists (select 1 from app.fact_external_ids where source_system = 'fact_t
   insert into app.fact_sources (fact_id, position, citation) values
     (v_fact, 1, 'Wikipedia: Julius Wellhausen')
   ;
-  insert into private.fact_revisions (fact_id, revision_no, published_by, snapshot) values (v_fact, 1, null, jsonb_build_object('source', 'teststadt', 'nr', 'GOE_062'));
+  insert into private.fact_revisions (fact_id, revision_no, published_by, snapshot) values (v_fact, 1, v_publisher, jsonb_build_object('source', 'teststadt', 'nr', 'GOE_062'));
   update app.facts set status = 'published', published_revision = 1, published_at = now() where id = v_fact;
   insert into app.puzzles (fact_id) values (v_fact) returning id into v_puzzle;
   insert into app.puzzle_versions (puzzle_id, revision_no, presentation_type, evaluation_type, difficulty, gps_radius_m) values (v_puzzle, 1, 'vor-ort', 'text', 'leicht', 150) returning id into v_version;
@@ -288,7 +296,7 @@ if not exists (select 1 from app.fact_external_ids where source_system = 'fact_t
   insert into app.fact_sources (fact_id, position, citation) values
     (v_fact, 1, 'Wikipedia: Carl Friedrich Gauß, Konstruktion des 17-Ecks')
   ;
-  insert into private.fact_revisions (fact_id, revision_no, published_by, snapshot) values (v_fact, 1, null, jsonb_build_object('source', 'teststadt', 'nr', 'GOE_066'));
+  insert into private.fact_revisions (fact_id, revision_no, published_by, snapshot) values (v_fact, 1, v_publisher, jsonb_build_object('source', 'teststadt', 'nr', 'GOE_066'));
   update app.facts set status = 'published', published_revision = 1, published_at = now() where id = v_fact;
   insert into app.puzzles (fact_id) values (v_fact) returning id into v_puzzle;
   insert into app.puzzle_versions (puzzle_id, revision_no, presentation_type, evaluation_type, difficulty, gps_radius_m) values (v_puzzle, 1, 'vor-ort', 'text', 'leicht', 150) returning id into v_version;
@@ -352,7 +360,7 @@ if not exists (select 1 from app.fact_external_ids where source_system = 'fact_t
   insert into app.fact_sources (fact_id, position, citation) values
     (v_fact, 1, 'Wikipedia: Percy Ernst Schramm')
   ;
-  insert into private.fact_revisions (fact_id, revision_no, published_by, snapshot) values (v_fact, 1, null, jsonb_build_object('source', 'teststadt', 'nr', 'GOE_067'));
+  insert into private.fact_revisions (fact_id, revision_no, published_by, snapshot) values (v_fact, 1, v_publisher, jsonb_build_object('source', 'teststadt', 'nr', 'GOE_067'));
   update app.facts set status = 'published', published_revision = 1, published_at = now() where id = v_fact;
   insert into app.puzzles (fact_id) values (v_fact) returning id into v_puzzle;
   insert into app.puzzle_versions (puzzle_id, revision_no, presentation_type, evaluation_type, difficulty, gps_radius_m) values (v_puzzle, 1, 'inschrift', 'text', 'leicht', 150) returning id into v_version;
@@ -416,7 +424,7 @@ if not exists (select 1 from app.fact_external_ids where source_system = 'fact_t
   insert into app.fact_sources (fact_id, position, citation) values
     (v_fact, 1, 'Wikipedia: Dietrich Bonhoeffer')
   ;
-  insert into private.fact_revisions (fact_id, revision_no, published_by, snapshot) values (v_fact, 1, null, jsonb_build_object('source', 'teststadt', 'nr', 'GOE_071'));
+  insert into private.fact_revisions (fact_id, revision_no, published_by, snapshot) values (v_fact, 1, v_publisher, jsonb_build_object('source', 'teststadt', 'nr', 'GOE_071'));
   update app.facts set status = 'published', published_revision = 1, published_at = now() where id = v_fact;
   insert into app.puzzles (fact_id) values (v_fact) returning id into v_puzzle;
   insert into app.puzzle_versions (puzzle_id, revision_no, presentation_type, evaluation_type, difficulty, gps_radius_m) values (v_puzzle, 1, 'vor-ort', 'text', 'leicht', 150) returning id into v_version;
@@ -480,7 +488,7 @@ if not exists (select 1 from app.fact_external_ids where source_system = 'fact_t
   insert into app.fact_sources (fact_id, position, citation) values
     (v_fact, 1, 'Wikipedia: Otto Hahn')
   ;
-  insert into private.fact_revisions (fact_id, revision_no, published_by, snapshot) values (v_fact, 1, null, jsonb_build_object('source', 'teststadt', 'nr', 'GOE_073'));
+  insert into private.fact_revisions (fact_id, revision_no, published_by, snapshot) values (v_fact, 1, v_publisher, jsonb_build_object('source', 'teststadt', 'nr', 'GOE_073'));
   update app.facts set status = 'published', published_revision = 1, published_at = now() where id = v_fact;
   insert into app.puzzles (fact_id) values (v_fact) returning id into v_puzzle;
   insert into app.puzzle_versions (puzzle_id, revision_no, presentation_type, evaluation_type, difficulty, gps_radius_m) values (v_puzzle, 1, 'inschrift', 'text', 'leicht', 150) returning id into v_version;
@@ -544,7 +552,7 @@ if not exists (select 1 from app.fact_external_ids where source_system = 'fact_t
   insert into app.fact_sources (fact_id, position, citation) values
     (v_fact, 1, 'Wikipedia: Zoologisches Museum der Universität Göttingen')
   ;
-  insert into private.fact_revisions (fact_id, revision_no, published_by, snapshot) values (v_fact, 1, null, jsonb_build_object('source', 'teststadt', 'nr', 'GOE_075'));
+  insert into private.fact_revisions (fact_id, revision_no, published_by, snapshot) values (v_fact, 1, v_publisher, jsonb_build_object('source', 'teststadt', 'nr', 'GOE_075'));
   update app.facts set status = 'published', published_revision = 1, published_at = now() where id = v_fact;
   insert into app.puzzles (fact_id) values (v_fact) returning id into v_puzzle;
   insert into app.puzzle_versions (puzzle_id, revision_no, presentation_type, evaluation_type, difficulty, gps_radius_m) values (v_puzzle, 1, 'vor-ort', 'text', 'leicht', 150) returning id into v_version;
@@ -608,7 +616,7 @@ if not exists (select 1 from app.fact_external_ids where source_system = 'fact_t
   insert into app.fact_sources (fact_id, position, citation) values
     (v_fact, 1, 'Wikipedia: Friedrich Gustav Jacob Henle')
   ;
-  insert into private.fact_revisions (fact_id, revision_no, published_by, snapshot) values (v_fact, 1, null, jsonb_build_object('source', 'teststadt', 'nr', 'GOE_078'));
+  insert into private.fact_revisions (fact_id, revision_no, published_by, snapshot) values (v_fact, 1, v_publisher, jsonb_build_object('source', 'teststadt', 'nr', 'GOE_078'));
   update app.facts set status = 'published', published_revision = 1, published_at = now() where id = v_fact;
   insert into app.puzzles (fact_id) values (v_fact) returning id into v_puzzle;
   insert into app.puzzle_versions (puzzle_id, revision_no, presentation_type, evaluation_type, difficulty, gps_radius_m) values (v_puzzle, 1, 'inschrift', 'text', 'leicht', 150) returning id into v_version;
@@ -672,7 +680,7 @@ if not exists (select 1 from app.fact_external_ids where source_system = 'fact_t
   insert into app.fact_sources (fact_id, position, citation) values
     (v_fact, 1, 'Wikipedia: Georg Heinrich August Ewald')
   ;
-  insert into private.fact_revisions (fact_id, revision_no, published_by, snapshot) values (v_fact, 1, null, jsonb_build_object('source', 'teststadt', 'nr', 'GOE_080'));
+  insert into private.fact_revisions (fact_id, revision_no, published_by, snapshot) values (v_fact, 1, v_publisher, jsonb_build_object('source', 'teststadt', 'nr', 'GOE_080'));
   update app.facts set status = 'published', published_revision = 1, published_at = now() where id = v_fact;
   insert into app.puzzles (fact_id) values (v_fact) returning id into v_puzzle;
   insert into app.puzzle_versions (puzzle_id, revision_no, presentation_type, evaluation_type, difficulty, gps_radius_m) values (v_puzzle, 1, 'inschrift', 'text', 'leicht', 150) returning id into v_version;

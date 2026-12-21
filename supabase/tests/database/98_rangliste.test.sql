@@ -9,7 +9,7 @@
 
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(49);
+select plan(46);
 
 select set_config('t.a', 'a2400000-0000-4000-8000-00000000000a', true),
        set_config('t.b', 'a2400000-0000-4000-8000-00000000000b', true),
@@ -231,14 +231,6 @@ select set_config('t.hidden_rows', (select count(*)::text from private.progress_
 reset role;
 select is(current_setting('t.hidden_rows'), '0', 'die Leserolle sieht keine Journalzeile von Ausgeblendeten und Namenlosen');
 select is(current_setting('t.anna_rows'), '2', 'wohl die von Gelisteten');
-
--- 7. Ein gelöschtes Konto verschwindet ---------------------------------------------------------------
-select pg_temp.login(current_setting('t.e'));
-select is(pg_temp.try('select public.delete_my_account()'), 'ok', 'Emil löscht sein Konto');
-select results_eq($$ select * from pg_temp.board(current_setting('t.berlin'), 'week') $$,
-  $$ values ('p24_anna', 10::bigint, 1::bigint), ('p24_bert', 10, 1) $$,
-  'Emil ist aus der Woche verschwunden, die anderen rücken auf');
-select is((select count(*) from pg_temp.board(null, 'all') where username = 'p24_emil'), 0::bigint, 'und aus der Gesamtliste');
 
 select * from finish();
 rollback;

@@ -50,7 +50,6 @@ perform pg_advisory_xact_lock(hashtextextended('fact.teststadt', 0));
 
 select string_agg(name, ', ' order by name) into v_fehlt from (values
   ('20261216110000_puzzle_answers', to_regclass('app.puzzle_attempts') is not null),
-  ('20261216120000_delete_account', to_regprocedure('public.delete_my_account()') is not null),
   ('20261216130000_puzzle_hints', to_regclass('app.puzzle_hint_purchases') is not null)
 ) m(name, da) where not da;
 if v_fehlt is not null then

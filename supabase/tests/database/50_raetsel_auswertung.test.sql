@@ -204,7 +204,7 @@ select set_config('t.r4', pg_temp.answer('lohn', 'Blau', 'de', 'a1300000-0000-40
 select is(current_setting('t.r4')::jsonb ->> 'correct', 'true', 'die Wiederholung hat keinen Versuch gekostet');
 select is(current_setting('t.r4')::jsonb ->> 'explanation', 'Erklärung de', 'richtig: die Erklärung in der gefragten Sprache');
 select is(current_setting('t.r4')::jsonb - 'explanation' - 'puzzle_id' - 'puzzle_version_id' - 'language',
-  '{"correct":true,"already_solved":false,"attempts_left":null,"locked_until":null,"rewarded":true,"credited_coins":10,"credited_xp":0,"credited_score":0,"coin_balance":110,"xp":0,"score":0}'::jsonb,
+  '{"correct":true,"already_solved":false,"attempts_left":null,"locked_until":null,"rewarded":true,"credited_coins":10,"credited_xp":0,"credited_score":0,"hints_used":0,"coin_balance":110,"xp":0,"score":0}'::jsonb,
   'J24: 10 Münzen, keine XP, keine Punkte');
 -- Genau einmal: dieselbe Operation, eine neue und die andere Sprache.
 select is(pg_temp.answer('lohn', 'Blau', 'de', 'a1300000-0000-4000-8000-000000000003')::text, current_setting('t.r4'), 'die wiederholte Anfrage zahlt nicht noch einmal');
@@ -236,7 +236,7 @@ select is(pg_temp.answer('pause', 'Blau') ->> 'rewarded', 'false', 'vorher Gelö
 select is(pg_temp.answer('lohn2', 'Rot') ->> 'rewarded', 'false', 'falsch: keine Belohnung');
 select set_config('t.r5', pg_temp.answer('lohn2', 'Blau', 'de', 'a1300000-0000-4000-8000-000000000002')::text, true);
 select is((current_setting('t.r5')::jsonb - 'explanation' - 'puzzle_id' - 'puzzle_version_id' - 'language'),
-  '{"correct":true,"already_solved":false,"attempts_left":null,"locked_until":null,"rewarded":true,"credited_coins":7,"credited_xp":3,"credited_score":2,"coin_balance":117,"xp":3,"score":2}'::jsonb,
+  '{"correct":true,"already_solved":false,"attempts_left":null,"locked_until":null,"rewarded":true,"credited_coins":7,"credited_xp":3,"credited_score":2,"hints_used":0,"coin_balance":117,"xp":3,"score":2}'::jsonb,
   'richtig: genau die Regel');
 select is(pg_temp.answer('lohn2', 'Blau', 'de', 'a1300000-0000-4000-8000-000000000002')::text, current_setting('t.r5'), 'die Wiederholung zahlt nicht noch einmal');
 select is(pg_temp.answer('lohn2', 'Blau') ->> 'credited_coins', '0', 'eine neue Operation auch nicht');

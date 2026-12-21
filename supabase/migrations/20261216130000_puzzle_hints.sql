@@ -2,12 +2,19 @@ begin;
 -- 017 (P15): Hinweise zu Rätseln lesen und kaufen. Regeln, Vertrag und
 -- Abweichungen von der PWA: docs/rebuild/p15-hinweise.md.
 --
--- Rein additiv zum Vertrag in public: zwei neue Funktionen. Ausgeliefert kostet
--- jeder Hinweis 0 Münzen, wie der Tipp der PWA („kostenlos“). Ob er etwas kostet,
--- ist Frage J30; umstellen geht ohne neue Migration.
+-- Rein additiv zum Vertrag in public: zwei neue Funktionen. Jeder Hinweis
+-- kostet 0 Münzen (J30, entschieden 22.12.2026). Wer Hinweise aufdeckt, bekommt
+-- für das Rätsel weniger; das rechnet 20261222090000_puzzle_reward_hints.sql.
+-- Die Preisregel bleibt als anpassbare Regel (Dairen, PR #72).
 --
 -- private.puzzle_hints.cost_rule_id bleibt leer und gesperrt: veröffentlichte
 -- Hinweise sind unveränderlich, ein Preis an der Zeile ließe sich nie ändern.
+--
+-- Bis P91 stand am Ende dieser Datei eine neue Fassung von
+-- private.delete_my_account und eine Ausnahme für die Rolle fact_eraser im
+-- Wächter der Käufe. Beides ist entfernt, solange die Datei nie live war
+-- (docs/rebuild/p91-einspielbarer-stand.md). Käufe sind für jede Rolle
+-- unveränderlich.
 
 -- Preise je Hinweisnummer. Für höhere Nummern gilt der letzte Preis, {0} heißt
 -- also: alle kostenlos. Es gilt die Zeile mit der höchsten version.
@@ -56,7 +63,7 @@ create table app.puzzle_hint_purchases (
  foreign key(user_id,operation_id) references private.command_receipts(actor_id,operation_id) on delete restrict deferrable initially deferred
 );
 create index puzzle_hint_purchase_version_fk on app.puzzle_hint_purchases(puzzle_id,puzzle_version_id);
-create trigger puzzle_hint_purchase_immutable before update or delete on app.puzzle_hint_purchases for each row when (current_user<>'fact_eraser') execute function private.append_only();
+create trigger puzzle_hint_purchase_immutable before update or delete on app.puzzle_hint_purchases for each row execute function private.append_only();
 alter table app.puzzle_hint_purchases enable row level security;
 revoke all on app.puzzle_hint_purchases from public,anon,authenticated,service_role;
 grant select,insert on app.puzzle_hint_purchases to fact_runtime;
@@ -119,8 +126,8 @@ begin
   price:=private.puzzle_hint_price(p_number);
   if price is distinct from p_shown_price then raise exception using errcode='40001',message='hint price changed',detail=price::text; end if;
   if price>0 then
-   -- Journal vor Guthaben: sein Fremdschlüssel hält die Profilzeile, auf die
-   -- auch delete_my_account zuerst zugreift. Andersherum könnten sich beide sperren.
+   -- Journal vor Guthaben: sein Fremdschlüssel hält zuerst die Profilzeile.
+   -- Ein späterer Löschweg (P79) muss dieselbe Reihenfolge nehmen.
    insert into private.wallet_entries(user_id,kind,source_key,coin_delta) values(actor,'purchase','puzzle_hint:'||v_puzzle::text||':'||p_number::text,-price) returning id into entry_id;
    update app.wallet_balances set coin_balance=coin_balance-price,version=version+1,updated_at=clock_timestamp() where user_id=actor and coin_balance>=price;
    if not found then raise exception using errcode='55000',message='not enough coins',detail=coalesce((select coin_balance from app.wallet_balances where user_id=actor),0)::text; end if;
@@ -148,69 +155,4 @@ alter function private.get_puzzle_hints(uuid,text) owner to fact_runtime;
 alter function private.buy_puzzle_hint(uuid,text,integer,bigint,uuid) owner to fact_runtime;
 revoke create on schema private from fact_runtime;
 
--- Konto löschen (P14): die Käufe gehören dem Konto und gehen mit. Der Rumpf ist
--- der aus 20261216120000, neu ist nur die Zeile mit puzzle_hint_purchases. Sie
--- steht vor wallet_entries, weil ein Kauf auf seine Buchung zeigt.
-grant select(user_id),delete on app.puzzle_hint_purchases to fact_eraser;
-create policy erase_own on app.puzzle_hint_purchases for delete to fact_eraser using(user_id=(select private.request_actor()));
-create policy erase_read on app.puzzle_hint_purchases for select to fact_eraser using(true);
-grant create on schema private to fact_eraser;
-set local role fact_eraser;
-create or replace function private.delete_my_account() returns jsonb language plpgsql security definer set search_path='' as $$
-declare actor uuid:=private.request_actor(); had_profile boolean; had_login boolean;
-begin
- if actor is null or coalesce((private.request_claims()->>'is_anonymous')::boolean,false) then raise exception using errcode='42501',message='registered account required'; end if;
- -- Wartet auf laufende Aufrufe des Kontos und hält neue auf: jede neue Zeile
- -- braucht für ihren Fremdschlüssel genau diese Profilzeile.
- perform 1 from app.profiles where id=actor for update;
- had_profile:=found;
- if had_profile then
-  if exists(select 1 from private.user_roles where user_id=actor and revoked_at is null) then raise exception using errcode='55000',message='active role must be revoked before account deletion'; end if;
-  -- Veröffentlichtes und Redaktionsarbeit bleiben, ohne Person.
-  update private.fact_revisions r set
-   published_by=nullif(r.published_by,actor),
-   submission_id=case when exists(select 1 from app.fact_submissions s where s.id=r.submission_id and s.author_id=actor) then null else r.submission_id end,
-   snapshot=case when r.snapshot->'fact'->>'author_id'=actor::text then jsonb_set(r.snapshot,'{fact,author_id}','null') else r.snapshot end
-  where r.published_by=actor or r.submission_id in (select s.id from app.fact_submissions s where s.author_id=actor) or r.fact_id in (select f.id from app.facts f where f.author_id=actor);
-  update app.facts set author_id=null where author_id=actor;
-  update app.daily_stories set created_by=null where created_by=actor;
-  update app.daily_story_versions set created_by=null where created_by=actor;
-  update app.daily_schedule set planned_by=null where planned_by=actor;
-  update app.media_assets m set owner_id=null where m.owner_id=actor and exists(select 1 from app.fact_media fm where fm.media_id=m.id);
-  update app.fact_submissions set reviewer_id=null where reviewer_id=actor;
-  update private.user_roles set granted_by=null where granted_by=actor;
-  -- Redaktionshandlungen bleiben nachvollziehbar, alles übrige geht.
-  update private.audit_log set actor_id=null where actor_id=actor and action in ('approve','reject','publish','save_draft','daily_draft','daily_publish','daily_plan');
-  delete from private.audit_log where actor_id=actor;
-  -- Kinder vor Eltern.
-  delete from app.user_equipment where user_id=actor;
-  delete from app.user_cosmetic_items where user_id=actor;
-  delete from app.user_medal_showcase where user_id=actor;
-  delete from app.user_medals where user_id=actor;
-  delete from app.player_customizations where user_id=actor;
-  delete from app.wallet_balances where user_id=actor;
-  delete from app.progress_totals where user_id=actor;
-  delete from app.puzzle_hint_purchases where user_id=actor;
-  delete from private.wallet_entries where user_id=actor;
-  delete from private.progress_entries where user_id=actor;
-  delete from private.reward_claims where user_id=actor;
-  delete from private.reward_cause_claims where user_id=actor;
-  delete from private.reward_sources where command_actor=actor;
-  delete from app.puzzle_attempts where user_id=actor;
-  delete from app.daily_answers where user_id=actor;
-  delete from app.daily_account_settings where user_id=actor;
-  delete from app.collected_facts where user_id=actor;
-  delete from app.saved_facts where user_id=actor;
-  delete from app.fact_submissions where author_id=actor;
-  delete from app.media_assets where owner_id=actor;
-  delete from private.command_receipts where actor_id=actor;
-  delete from private.user_roles where user_id=actor;
-  delete from app.account_preferences where user_id=actor;
-  delete from app.profiles where id=actor;
- end if;
- had_login:=private.erase_auth_account();
- return jsonb_build_object('api_version',1,'server_time',clock_timestamp(),'data',jsonb_build_object('deleted',true,'already_deleted',not (had_profile or had_login)));
-end $$;
-reset role;
-revoke create on schema private from fact_eraser;
 commit;

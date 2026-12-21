@@ -269,11 +269,22 @@ const Set<String> _countTypes = <String>{
   'tap-counter',
 };
 
+/// Der Lösungsanhang des Altbestands, „→ ANTWORT_KURZ: 4“, bis zum Ende.
+/// Dieselbe Form schneidet die PWA ab (`hunt-generator.jsx:93-104`), und
+/// `validate_puzzle` lehnt sie ab (P76, E-101).
+final RegExp _solutionTail = RegExp(
+  r'\s*(?:→|->)?\s*ANTWORT[_ ]KURZ\s*:.*$',
+  caseSensitive: false,
+  dotAll: true,
+);
+
 /// Plant ein Rätsel aus `puzzle_fit`, oder null, wenn Dairens Schema es
 /// noch nicht abbilden kann oder die Altdaten unbrauchbar sind.
 PuzzlePlan? planPuzzle(Map<String, Object?> p) {
   final String type = (p['type'] as String?)?.trim() ?? '';
-  final String question = (p['question'] as String?)?.trim() ?? '';
+  final String question = ((p['question'] as String?) ?? '')
+      .replaceFirst(_solutionTail, '')
+      .trim();
   final String expected = '${p['expected'] ?? ''}'.trim();
   if (type.isEmpty || question.isEmpty) {
     return null;
