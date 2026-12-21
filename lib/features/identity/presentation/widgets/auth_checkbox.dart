@@ -1,5 +1,6 @@
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
@@ -18,6 +19,7 @@ class AuthCheckbox extends StatelessWidget {
     required this.label,
     required this.onChanged,
     this.labelSpans,
+    this.link,
     super.key,
   });
 
@@ -57,13 +59,22 @@ class AuthCheckbox extends StatelessWidget {
   /// "Nutzungsbedingungen" und "Datenschutzerklärung" rot und fett
   /// (`screen-auth.jsx:782-784`).
   ///
-  /// **Die beiden roten Teile sind in der Quelle keine Links.** Ein Tap darauf
-  /// trifft den `onClick` des umschließenden `<div>` und kippt nur das Kästchen.
-  /// Es gibt im PWA-Ordner eine `privacy.html`, die von hier **nicht** verlinkt
-  /// ist. Deshalb nimmt dieser Parameter `InlineSpan` ohne Erkenner: ein
-  /// `TapGestureRecognizer` bräuchte eine Lebensdauer-Verwaltung und würde
-  /// Verhalten hinzufügen, das die Quelle nicht hat.
+  /// Die PWA vom 25.10.2026 setzt dort einen echten Link
+  /// (`AuthPrivacyLink`, `screen-auth.jsx:191-199`), der mit
+  /// `stopPropagation` das Kästchen nicht kippt. Dieser Kommentar sagte bis
+  /// P72 das Gegenteil, nach einem älteren Stand der Quelle (E-206). Die
+  /// Registrierung trägt dafür einen `TapGestureRecognizer` in ihrem Span; der
+  /// Erkenner gehört dem Aufrufer, der ihn anlegt und freigibt. Dieses Widget
+  /// ist zustandslos und reicht die Spans nur durch.
   final List<InlineSpan>? labelSpans;
+
+  /// Ein Link in der Beschriftung, für den Screenreader.
+  ///
+  /// Die Semantik dieses Widgets schließt die Kinder aus, damit es als ein
+  /// Kontrollkästchen angesagt wird. Ein Erkenner in [labelSpans] ist für einen
+  /// Screenreader damit unerreichbar. Hier wird er zu einer eigenen Aktion
+  /// namens [link].label, die [link].onTap auslöst (P72).
+  final ({String label, VoidCallback onTap})? link;
 
   /// Wird beim Tippen aufgerufen. Die Quelle übergibt keinen neuen Wert, der
   /// Aufrufer kippt ihn selbst; hier genauso, damit der Zustand beim Besitzer
@@ -81,6 +92,13 @@ class AuthCheckbox extends StatelessWidget {
       container: true,
       excludeSemantics: true,
       label: label,
+      customSemanticsActions: switch (link) {
+        (:final String label, :final VoidCallback onTap) =>
+          <CustomSemanticsAction, VoidCallback>{
+            CustomSemanticsAction(label: label): onTap,
+          },
+        null => null,
+      },
       child: GestureDetector(
         // Ohne das ist die Lücke zwischen Kästchen und Text nicht antippbar.
         behavior: HitTestBehavior.opaque,

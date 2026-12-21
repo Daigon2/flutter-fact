@@ -671,6 +671,14 @@ class TonVersuch {}
   // Ä17: und in einer Domäne greift Regel 4 mit einem eigenen Eintrag.
   // Anders als flutter_tts trägt audioplayers kein `flutter_`-Präfix, fiele
   // dort also sonst nur unter die allgemeine Erlaubnisliste.
+  // Regel 28: das Öffnen von Webadressen gehört dem Link-Dienst, auch in
+  // einer Seite, die einen Link zeigt (P72), und auch in der Familie.
+  'lib/features/profile/presentation/link_versuch.dart': r'''
+import 'package:url_launcher/url_launcher.dart';
+import 'package:url_launcher_android/url_launcher_android.dart';
+
+class LinkVersuch {}
+''',
   'lib/features/tours/domain/entities/ton_in_domaene.dart': r'''
 import 'package:audioplayers/audioplayers.dart';
 
@@ -759,6 +767,13 @@ class SprachAdapter {}
 import 'package:audioplayers/audioplayers.dart';
 
 class TonAdapter {}
+''',
+  // Regel 28 Gegenprobe: im Link-Dienst ist url_launcher erlaubt. Sonst
+  // hätte die Regel kein Ziel, sondern wäre ein Verbot ohne Ort.
+  'lib/services/links/link_adapter.dart': r'''
+import 'package:url_launcher/url_launcher.dart';
+
+class LinkAdapter {}
 ''',
   // Ä14 Gegenprobe: eine Feature-Domäne darf den Kern importieren. Das ist die
   // Gegenprobe, um die es Dairen mit D-18 ging: ohne sie ist Regel 23 nur eine
@@ -1185,6 +1200,7 @@ void main() {
         'lib/app/sprache_daneben.dart',
         'lib/features/discovery/presentation/ton_versuch.dart',
         'lib/features/tours/domain/entities/ton_in_domaene.dart',
+        'lib/features/profile/presentation/link_versuch.dart',
         'lib/features/tours/presentation/pages/fremdes_feature_verschachtelt.dart',
         'lib/map/presentation/luecke_eigenes_data.dart',
         'lib/map/presentation/fremdes_feature_data_regel17.dart',
@@ -2053,6 +2069,17 @@ void main() {
         'lib/features/discovery/presentation/ton_versuch.dart',
         <(int, String)>[
           (1, 'Regel 26: die Tonwiedergabe gehört dem Ton-Dienst'),
+        ],
+      );
+    });
+
+    test('Regel 28: url_launcher außerhalb des Link-Dienstes', () {
+      erwarteFunde(
+        verstoss,
+        'lib/features/profile/presentation/link_versuch.dart',
+        <(int, String)>[
+          (1, 'Regel 28: das Öffnen von Webadressen gehört dem Link-Dienst'),
+          (2, 'Regel 28: das Öffnen von Webadressen gehört dem Link-Dienst'),
         ],
       );
     });

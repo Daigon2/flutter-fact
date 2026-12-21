@@ -30,10 +30,14 @@ import 'package:fact_app/features/identity/presentation/widgets/signup_progress_
 import 'package:fact_app/features/identity/presentation/widgets/splash_pressable.dart';
 import 'package:fact_app/features/identity/presentation/widgets/username_field.dart';
 import 'package:fact_app/kernel/city_id.dart';
+import 'package:fact_app/services/links/legal_links.dart';
+import 'package:fact_app/services/links/link_providers.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../../../services/links/fake_link_opener.dart';
 import '../../../../support/accessibility.dart';
 import '../../../../support/app_fonts.dart';
 import '../../fake_auth_repository.dart';
@@ -62,11 +66,13 @@ void main() {
   late InMemoryFirstLaunchStore firstLaunch;
   late FakeAuthRepository auth;
   late _Cities cities;
+  late FakeLinkOpener links;
 
   setUp(() {
     firstLaunch = InMemoryFirstLaunchStore();
     auth = FakeAuthRepository();
     cities = _Cities();
+    links = FakeLinkOpener();
   });
 
   tearDown(() async {
@@ -110,6 +116,7 @@ void main() {
         authRepositoryProvider.overrideWithValue(auth),
         cityRepositoryProvider.overrideWithValue(cities),
         randomIndexProvider.overrideWithValue((_) => suggestionIndex),
+        linkOpenerProvider.overrideWithValue(links),
       ],
       child: const FactApp(),
     );
@@ -304,13 +311,95 @@ void main() {
         checkbox.label,
         'Ich habe die Datenschutzerklärung gelesen und bin einverstanden.',
       );
-      // Der mittlere Teil ist hervorgehoben, aber noch kein Link (Frage D6),
-      // und zusammen ergeben die Teile genau den Satz.
+      // Der mittlere Teil ist hervorgehoben und seit P72 ein Link, und
+      // zusammen ergeben die Teile genau den Satz.
       final List<TextSpan> spans = checkbox.labelSpans!.cast<TextSpan>();
       expect(spans, hasLength(3));
       expect(spans[1].text, 'Datenschutzerklärung');
       expect(spans[1].style?.fontWeight, FontWeight.w700);
       expect(spans.map((TextSpan s) => s.text).join(), checkbox.label);
+    });
+
+    testWidgets('ein Tipp auf „Datenschutzerklärung“ öffnet sie (P72)', (
+      tester,
+    ) async {
+      await pumpSignup(tester);
+      await tester.ensureVisible(find.byType(AuthCheckbox));
+      await tester.pumpAndSettle();
+
+      await tester.tapOnText(
+        find.textRange.ofSubstring('Datenschutzerklärung'),
+      );
+      await tester.pumpAndSettle();
+
+      expect(links.opened, <Uri>[privacyPolicyUri]);
+      // Der Tipp auf den Link setzt das Kästchen nicht: wer liest, hat noch
+      // nicht eingewilligt.
+      expect(
+        tester.widget<AuthCheckbox>(find.byType(AuthCheckbox)).checked,
+        isFalse,
+      );
+    });
+
+    testWidgets('ein Tipp neben den Link setzt weiter das Kästchen', (
+      tester,
+    ) async {
+      await pumpSignup(tester);
+      await tester.ensureVisible(find.byType(AuthCheckbox));
+      await tester.pumpAndSettle();
+
+      await tester.tapOnText(find.textRange.ofSubstring('einverstanden'));
+      await tester.pumpAndSettle();
+
+      expect(links.opened, isEmpty);
+      expect(
+        tester.widget<AuthCheckbox>(find.byType(AuthCheckbox)).checked,
+        isTrue,
+      );
+    });
+
+    testWidgets('ein Screenreader erreicht den Link als eigene Aktion', (
+      tester,
+    ) async {
+      final SemanticsHandle semantics = tester.ensureSemantics();
+      await pumpSignup(tester);
+
+      final SemanticsNode node = tester.getSemantics(find.byType(AuthCheckbox));
+      final int actionId = CustomSemanticsAction.getIdentifier(
+        const CustomSemanticsAction(label: 'Datenschutzerklärung'),
+      );
+      expect(node.getSemanticsData().customSemanticsActionIds, <int>[actionId]);
+      node.owner!.performAction(
+        node.id,
+        SemanticsAction.customAction,
+        actionId,
+      );
+      await tester.pumpAndSettle();
+
+      expect(links.opened, <Uri>[privacyPolicyUri]);
+      semantics.dispose();
+    });
+
+    testWidgets('ohne Browser nennt die Registrierung die Adresse', (
+      tester,
+    ) async {
+      links.succeeds = false;
+      await pumpSignup(tester);
+      await tester.ensureVisible(find.byType(AuthCheckbox));
+      await tester.pumpAndSettle();
+
+      await tester.tapOnText(
+        find.textRange.ofSubstring('Datenschutzerklärung'),
+      );
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text(
+          'Die Datenschutzerklärung ließ sich nicht öffnen. Du findest sie '
+          'unter fact-cityguide.netlify.app/privacy.html.',
+        ),
+        findsOneWidget,
+      );
     });
 
     testWidgets('auf Englisch stehen die englischen Texte', (tester) async {

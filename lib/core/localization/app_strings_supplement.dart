@@ -563,6 +563,11 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
         'Dein Fund ist gespeichert, aber der Server hat ihn nicht bestätigt.',
     'collect.notice.alreadyCollected':
         'Diesen Fakt hast du schon einmal gesammelt. Münzen gibt es dafür nur beim ersten Mal.',
+    // P72: die Datenschutzerklärung geht nicht auf, etwa weil kein Browser
+    // da ist. Die PWA kennt den Fall nicht, sie öffnet ein Browser-Tab.
+    // Vorläufig, Frage J68.
+    'legal.privacyOpenFailed':
+        'Die Datenschutzerklärung ließ sich nicht öffnen. Du findest sie unter {address}.',
   },
   AppLanguage.en: <String, String>{
     'auth.divider.or': 'or',
@@ -834,6 +839,8 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
         "Your find is saved, but the server didn't confirm it.",
     'collect.notice.alreadyCollected':
         "You've collected this fact before. Coins are only given the first time.",
+    'legal.privacyOpenFailed':
+        "Couldn't open the privacy policy. You can find it at {address}.",
   },
 };
 

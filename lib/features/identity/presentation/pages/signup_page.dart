@@ -28,6 +28,9 @@ import 'package:fact_app/features/identity/presentation/widgets/signup_progress_
 import 'package:fact_app/features/identity/presentation/widgets/splash_pressable.dart';
 import 'package:fact_app/features/identity/presentation/widgets/username_field.dart';
 import 'package:fact_app/kernel/city_id.dart';
+import 'package:fact_app/services/links/legal_links.dart';
+import 'package:fact_app/services/links/link_providers.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -133,6 +136,12 @@ class _SignupPageState extends ConsumerState<SignupPage> {
   final TextEditingController _password = TextEditingController();
   final TextEditingController _citySearch = TextEditingController();
 
+  /// Der Tipp auf „Datenschutzerklärung“ in der Einwilligung (P72). Ein
+  /// Erkenner im Span braucht einen Besitzer, der ihn freigibt; das ist dieser
+  /// Zustand.
+  late final TapGestureRecognizer _privacyTap = TapGestureRecognizer()
+    ..onTap = () => unawaited(_openPrivacy());
+
   /// `React.useState('')` (`screen-auth.jsx:680`): nichts ist vorausgewählt.
   CityId? _homeCityId;
 
@@ -146,6 +155,7 @@ class _SignupPageState extends ConsumerState<SignupPage> {
     _email.dispose();
     _password.dispose();
     _citySearch.dispose();
+    _privacyTap.dispose();
     super.dispose();
   }
 
@@ -488,8 +498,11 @@ class _SignupPageState extends ConsumerState<SignupPage> {
   /// Die Einwilligung, `screen-auth.jsx:878-886`.
   ///
   /// Ein Satz (`signup.consent`) mit der Datenschutzerklärung an der Stelle
-  /// `{privacy}`, rot und fett. In der PWA ist sie ein Link; hier noch nicht,
-  /// weil die App keine Adresse öffnen kann (Frage D6).
+  /// `{privacy}`, rot, fett und unterstrichen. Seit P72 ein Link, der die
+  /// Seite im Browser öffnet (D6), wie `AuthPrivacyLink` der PWA
+  /// (`screen-auth.jsx:191-199`). Ein Tipp daneben setzt weiter das Kästchen,
+  /// ein Tipp auf den Link nicht; die Quelle sorgt dafür mit
+  /// `stopPropagation`.
   Widget _terms(AppStrings strings, FactColors colors) {
     final privacy = strings.text('signup.agbPrivacy');
     // Der Platzhalter wird zu einer Marke, an der sich der Satz teilen lässt:
@@ -503,17 +516,46 @@ class _SignupPageState extends ConsumerState<SignupPage> {
     final highlight = TextStyle(
       color: colors.redText,
       fontWeight: FontWeight.w700,
+      // `textDecoration: 'underline'` aus `AuthPrivacyLink`, seit P72.
+      decoration: TextDecoration.underline,
     );
     return AuthCheckbox(
       checked: _termsAccepted,
       label: parts.join(privacy),
       labelSpans: <InlineSpan>[
         TextSpan(text: parts.first),
-        TextSpan(text: privacy, style: highlight),
+        TextSpan(text: privacy, style: highlight, recognizer: _privacyTap),
         TextSpan(text: parts.skip(1).join(privacy)),
       ],
+      link: (label: privacy, onTap: () => unawaited(_openPrivacy())),
       onChanged: _toggleTerms,
     );
+  }
+
+  /// Öffnet die Datenschutzerklärung; geht sie nicht auf, nennt eine kurze
+  /// Meldung die Adresse (P72).
+  Future<void> _openPrivacy() async {
+    // Vor der Lücke holen: danach ist der Zustand womöglich schon weg.
+    final ScaffoldMessengerState? messenger = ScaffoldMessenger.maybeOf(
+      context,
+    );
+    final AppStrings strings = ref.read(appStringsProvider);
+    final bool opened = await ref
+        .read(linkOpenerProvider)
+        .open(privacyPolicyUri);
+    if (opened) return;
+    messenger
+      ?..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(
+            strings.text(
+              'legal.privacyOpenFailed',
+              params: const <String, String>{'address': privacyPolicyAddress},
+            ),
+          ),
+        ),
+      );
   }
 
   /// `screen-auth.jsx:806-811`.

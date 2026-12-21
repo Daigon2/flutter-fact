@@ -24,7 +24,7 @@ ab, im selben Commit.
 7. Nie committen: `env.json`, Backups, `.deck/`, PDFs, Daten aus dem
    Altbackup jenseits des kleinen Seeds.
 8. Nutzungsgrenze (Janek, 18.12.2026): bei jedem Schleifendurchlauf die
-   Wochennutzung prüfen (`get_usage`, „Weekly · all models“). Ab 40 %
+   Wochennutzung prüfen (`get_usage`, „Weekly · all models“). Ab 80 % (Janek, 21.12.2026, vorher 40 %)
    das laufende Paket committen und pushen, die Schleife anhalten und
    Janek Bescheid geben.
 9. Besser als die Quelle (Janek, 18.12.2026): Fehler, Bugs und Logikfehler der
@@ -332,6 +332,80 @@ Jagd-Feinschliff und Creator bei ihren Schritten nach v1.
 - [x] **P71 Text für die Löschseite** (Vorarbeit für P14b). Erledigt am 19.12.2026:
   Seitentext Deutsch und Englisch in `docs/store/konto-loeschen.md`, Platzhalter für
   Entwickler, Kontakt und Fristen; online erst nach D2 und dem Löschskript aus J67.
+
+## Nach Dairens Antworten (21.12.2026)
+
+Grundlage: `docs/rebuild/antworten-dairen-2026-12-21.md` (PR #72) und
+`docs/rebuild/antworten-janek-2026-12-21.md`. „Deploy to production“ ist aus,
+gemergte Migrationen gehen also nicht live. Dairen prüft den ganzen
+ausstehenden SQL-Stand, bevor er den Deploy wieder einschaltet.
+
+- [x] **P72 Datenschutz-Link mit `url_launcher`** (D6). Erledigt am 21.12.2026 (`docs/rebuild/p72-datenschutz-link.md`): `url_launcher 6.3.3` gepinnt, Link in Registrierung und Profil, ohne Browser eine Meldung mit der Adresse, Regel 28.
+- [ ] **P73 „Konto löschen“ nicht als betriebsbereit zeigen** (Dairen, D10). Bis
+  der neue Löschweg live ist, verspricht die App kein sofortiges Löschen. Lage
+  und Wortlaut prüfen; neue Texte vorläufig mit J-Frage. Der Store verlangt den
+  Weg in der App, also nicht einfach ausblenden, sondern ehrlich beschreiben.
+- [ ] **P74 Passwort-Rücksprung in die App** (D5). `de.factapp.fact://passwort-neu`
+  in Android-Manifest und iOS-Info.plist, Empfang in der App, Seite „neues
+  Passwort“. Tests. Die Redirect-URL in Supabase trägt Dairen ein.
+- [ ] **P75 `pruefen.sh` in der Wegwerf-CI** (D12). Läuft in der CI gegen die
+  lokale Datenbank; `laden.sql` und `entfernen.sql` nie gegen das Live-Projekt.
+- [ ] **P76 Lösungen raus aus den Rätseltexten** (D9, E-101). Seed bereinigen,
+  `validate_puzzle` weist bekannte Lösungsmarker ab. Migration mit pgTAP.
+- [ ] **P77 Messalter statt Geräteuhr beim Sammeln** (D13, P49). Erst der
+  Nachweis, wie auf Android und iOS das echte Alter des GPS-Fix bestimmt wird;
+  geht das nicht verlässlich, Vertrag behalten und bei Uhrfehler neu messen.
+  Tests mit falscher Uhr, altem Cache-Fix und Uhrwechsel. Server prüft
+  `0 <= age_ms <= 30000`, alte Clients gelten nie als frisch.
+- [?] **P78 „Nur Deutsch“ als Ausnahme der Zweisprachigkeit** (Janek, 21.12.).
+  Wartet auf Dairens Antwort, wo die Markierung liegt.
+- [?] **P79 Neuer Löschweg über die Admin-API** (D10). Wartet auf Dairens Vertrag.
+
+## Go-live in den Stores (Janek, 21.12.2026)
+
+Plan, Quellen und Zeitplan: `docs/store/go-live.md`. Alles, was die Stores
+verlangen, wird hier vorbereitet; Konten und Signaturschlüssel liegen bei Janek
+und Dairen und nie im Repository. Reihenfolge nach Vorlaufzeit.
+
+- [x] **P80 Go-live-Plan.** Erledigt am 21.12.2026: `docs/store/go-live.md`
+  aus zwei Prüfungen der Store-Regeln; Entscheidungen J69 bis J71.
+- [ ] **P89 Rechtstexte und Webseiten.** Entwürfe für Datenschutzerklärung,
+  Nutzungsbedingungen (mit Regeln für eingereichte Geschichten und
+  Benutzernamen), Impressum, Support-Seite und Löschseite, abgeleitet aus dem
+  tatsächlichen Datenfluss der App (Supabase EU, Standort beim Sammeln,
+  OpenFreeMap, Sprachausgabe auf dem Gerät). Deutsch und Englisch. Rechtliche
+  Prüfung durch Janek. Wo die Seiten auf der bestehenden Website liegen, fragt
+  das Paket bei Janek ab, bevor es Adressen in die App schreibt.
+- [ ] **P90 Mindestalter 16** (J69). Bei der Registrierung bestätigt man, mindestens
+  16 zu sein; Texte Deutsch und Englisch, Nutzungsbedingungen und Store-Angaben
+  passend. Tests.
+- [ ] **P84 Melden und Blockieren** (Pflicht in beiden Stores). Melden an
+  Geschichte und Spielerkarte, Nutzer blockieren, Filter für Benutzernamen.
+  Serverteil als Migration in Dairens Schema mit pgTAP, zur Prüfung durch
+  Dairen; App-Teil mit Tests. Neue Tabelle für Meldungen ist ein Schema-Vertrag:
+  Entwurf bauen, in `fragen.md` als D-Frage zur Freigabe.
+- [ ] **P83 Pflichtangaben in der App.** Impressum einblenden, Support-Kontakt,
+  Lizenzseite, Kartennachweis OpenStreetMap und OpenFreeMap sichtbar auf der
+  Karte. Tests.
+- [ ] **P82 Release-Builds vorbereiten.** Android: Signatur über nicht
+  eingecheckte `key.properties` (Vorlage `key.properties.example`, Eintrag in
+  `.gitignore`), AAB, Probe-Build mit Wegwerfschlüssel, 16-KB-Prüfung der
+  nativen Bibliotheken. iOS: `PrivacyInfo.xcprivacy`,
+  `ITSAppUsesNonExemptEncryption = false`, Standort-Text Deutsch und Englisch
+  über `InfoPlist.strings`, `knownRegions` mit `de`, nur iPhone
+  (`TARGETED_DEVICE_FAMILY = "1"`, Empfehlung). Kein echter Schlüssel im Repo.
+- [?] **P81 Endgültige App-Kennung** (J71). Wartet auf Janeks Antwort zur
+  Domain und darauf, ob in der Play Console schon eine App angelegt ist.
+- [ ] **P86 Store-Einträge.** Titel, Kurz- und Langtext Deutsch und Englisch;
+  Antworten für Datensicherheit (Google), App Privacy (Apple), Altersfreigabe
+  und Zielgruppe ab 16, abgeleitet aus dem Code. In `docs/store/`.
+- [ ] **P85 Prüferpaket.** Prüfnotizen Deutsch und Englisch, Ablauf für das
+  Prüferkonto (was darin gesammelt, gekauft und eingereicht sein muss),
+  Drehbuch für das Video vom Sammeln, Leitfaden für die Tester. In `docs/store/`.
+- [ ] **P87 Screenshots** für beide Stores, Deutsch und Englisch, möglichst
+  automatisch aus Golden- oder Integrationstests erzeugt.
+- [?] **P88 Absturzberichte** (Sentry, Crashlytics oder keine). Neues Paket,
+  eventuell Kosten und Datenschutz: J-Frage, nicht ohne Janeks Ja.
 - [x] **P10 Rangliste** über `get_leaderboard` und `get_player_card`.
   Erledigt am 16.12.2026 (`docs/rebuild/p10-rangliste.md`): Liste, eigener
   Platz und Spielerkarte im Profil, Platz im Reisebuch. Geschichten und Titel

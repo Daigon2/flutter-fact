@@ -51,5 +51,14 @@
             <action android:name="android.intent.action.PROCESS_TEXT"/>
             <data android:mimeType="text/plain"/>
         </intent>
+        <!-- P72: Webseiten wie die Datenschutzerklärung über url_launcher.
+             Ab Android 11 sieht die App andere Apps nur mit diesem Eintrag.
+             launchUrl selbst kommt ohne ihn aus (es fängt
+             ActivityNotFoundException ab), canLaunchUrl nicht; die
+             Paketbeschreibung empfiehlt ihn deshalb. -->
+        <intent>
+            <action android:name="android.intent.action.VIEW"/>
+            <data android:scheme="https"/>
+        </intent>
     </queries>
 </manifest>

@@ -18,6 +18,8 @@ import 'package:fact_app/features/settings/application/appearance_providers.dart
 import 'package:fact_app/features/settings/application/text_size_providers.dart';
 import 'package:fact_app/features/settings/domain/appearance.dart';
 import 'package:fact_app/features/settings/domain/text_size.dart';
+import 'package:fact_app/services/links/legal_links.dart';
+import 'package:fact_app/services/links/link_providers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -54,11 +56,10 @@ class ProfilePage extends ConsumerWidget {
   /// Adresse der Datenschutzerklärung, dieselbe Seite wie `privacy.html` in
   /// der PWA (`screen-profil.jsx:2157`).
   ///
-  /// Als Text und nicht als Knopf: ohne `url_launcher` kann die App keine
-  /// Adresse öffnen (Frage D6). Das Impressum fehlt wie in der PWA, bis die
-  /// Seite fertig ist (`FACT_IMPRESSUM_READY`, `screen-profil.jsx:2162`).
-  static const String privacyAddress =
-      'fact-cityguide.netlify.app/privacy.html';
+  /// Seit P72 ein Link, der die Seite im Browser öffnet (D6). Das Impressum
+  /// fehlt wie in der PWA, bis die Seite fertig ist (`FACT_IMPRESSUM_READY`,
+  /// `screen-profil.jsx:2162`).
+  static const String privacyAddress = privacyPolicyAddress;
 
   /// Ob ein Konto angemeldet ist.
   final bool isSignedIn;
@@ -194,7 +195,7 @@ class ProfilePage extends ConsumerWidget {
               ProfileSection(
                 icon: '§',
                 title: strings.text('profil.legalSection'),
-                child: _legal(context, strings, colors),
+                child: _legal(context, ref, strings, colors),
               ),
               const SizedBox(height: 20),
               if (isSignedIn)
@@ -338,44 +339,86 @@ class ProfilePage extends ConsumerWidget {
     ),
   );
 
-  /// `screen-profil.jsx:2155-2179`.
-  Widget _legal(BuildContext context, AppStrings strings, FactColors colors) =>
-      Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          Text(
-            strings.text('profil.privacy'),
-            style: FactTypography.heading.copyWith(
-              fontSize: 14,
-              color: colors.ink,
+  /// Öffnet die Datenschutzerklärung; geht sie nicht auf, nennt eine kurze
+  /// Meldung die Adresse (P72).
+  Future<void> _openPrivacy(
+    BuildContext context,
+    WidgetRef ref,
+    AppStrings strings,
+  ) async {
+    // Vor der Lücke holen: danach ist der Kontext womöglich nicht mehr da.
+    final ScaffoldMessengerState? messenger = ScaffoldMessenger.maybeOf(
+      context,
+    );
+    final bool opened = await ref
+        .read(linkOpenerProvider)
+        .open(privacyPolicyUri);
+    if (opened) return;
+    messenger
+      ?..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(
+            strings.text(
+              'legal.privacyOpenFailed',
+              params: const <String, String>{'address': privacyAddress},
             ),
           ),
-          const SizedBox(height: 4),
-          SelectableText(
-            privacyAddress,
-            style: FactTypography.bodyText.copyWith(
-              fontSize: 14,
-              color: colors.ink2,
-            ),
-          ),
-          if (isSignedIn) ...<Widget>[
-            const SizedBox(height: 8),
-            TextButton(
-              onPressed: isSigningOut
-                  ? null
-                  : () => unawaited(_askDelete(context, strings)),
-              style: TextButton.styleFrom(
-                minimumSize: const Size(48, 48),
-                padding: EdgeInsets.zero,
-                alignment: Alignment.centerLeft,
-                foregroundColor: colors.redText,
-                textStyle: FactTypography.heading.copyWith(fontSize: 14),
-              ),
-              child: Text(strings.text('profil.deleteAccount')),
-            ),
-          ],
-        ],
+        ),
       );
+  }
+
+  /// `screen-profil.jsx:2155-2179`.
+  Widget _legal(
+    BuildContext context,
+    WidgetRef ref,
+    AppStrings strings,
+    FactColors colors,
+  ) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: <Widget>[
+      Text(
+        strings.text('profil.privacy'),
+        style: FactTypography.heading.copyWith(fontSize: 14, color: colors.ink),
+      ),
+      // P72: ein Link statt markierbaren Texts. Die Adresse bleibt sichtbar,
+      // damit sie auch ohne Browser abzuschreiben ist. Kein Abstand darüber
+      // mehr: die Tippfläche von 48 Pixeln trägt ihn schon.
+      TextButton(
+        onPressed: () => unawaited(_openPrivacy(context, ref, strings)),
+        style: TextButton.styleFrom(
+          minimumSize: const Size(48, 48),
+          padding: EdgeInsets.zero,
+          alignment: Alignment.centerLeft,
+          foregroundColor: colors.ink2,
+          textStyle: FactTypography.bodyText.copyWith(
+            fontSize: 14,
+            decoration: TextDecoration.underline,
+          ),
+        ),
+        // Innen und nicht außen: der Knopf fasst seine Kinder zu einem
+        // Knoten zusammen, ein `Semantics` außen bliebe ein eigener ohne
+        // Wirkung auf die Ansage.
+        child: Semantics(link: true, child: const Text(privacyAddress)),
+      ),
+      if (isSignedIn) ...<Widget>[
+        const SizedBox(height: 8),
+        TextButton(
+          onPressed: isSigningOut
+              ? null
+              : () => unawaited(_askDelete(context, strings)),
+          style: TextButton.styleFrom(
+            minimumSize: const Size(48, 48),
+            padding: EdgeInsets.zero,
+            alignment: Alignment.centerLeft,
+            foregroundColor: colors.redText,
+            textStyle: FactTypography.heading.copyWith(fontSize: 14),
+          ),
+          child: Text(strings.text('profil.deleteAccount')),
+        ),
+      ],
+    ],
+  );
 
   /// `screen-profil.jsx:2195-2204`.
   Widget _signOutButton(

@@ -520,6 +520,23 @@ const _toneSdkBans = <Ban>[
   ),
 ];
 
+/// Regel 28: das Öffnen von Webadressen kennt nur der Link-Dienst (P72).
+///
+/// Dieselbe Bauart wie die Regeln 21, 22 und 24 bis 26. **Ein Eintrag
+/// genügt**: alle acht Pakete der Familie (`url_launcher_android`, `_ios`,
+/// `_linux`, `_macos`, `_web`, `_windows`, `_platform_interface`) tragen den
+/// Namen des Hauptpakets als Präfix, in `pubspec.lock` geprüft. In einer
+/// Domäne meldet die allgemeine Erlaubnisliste; ein eigener Eintrag in
+/// [_domainBans] lohnt nicht, weil keine Domäne je eine Adresse öffnet.
+const _linkSdkBans = <Ban>[
+  Ban(
+    r'^package:url_launcher',
+    'Regel 28: das Öffnen von Webadressen gehört dem Link-Dienst unter '
+        '$_linkHome. Der Rest der App kennt nur den Vertrag des Dienstes, '
+        'nicht das Vendor-Paket',
+  ),
+];
+
 /// Gate 7: ADR-005 verbietet ein zweites DI-System, projektweit.
 const _globalBans = <Ban>[
   Ban(r'^package:get_it', 'ADR-005: GetIt ist ausgeschlossen'),
@@ -613,6 +630,11 @@ final _layers = <LayerRule>[
     name: 'ton-sdk',
     pathMatch: _ausserhalbToneHome,
     bans: _toneSdkBans,
+  ),
+  LayerRule(
+    name: 'link-sdk',
+    pathMatch: _ausserhalbLinkHome,
+    bans: _linkSdkBans,
   ),
   // Gate 7 gilt projektweit, nicht nur im Produktionscode. Ein GetIt-Container
   // in einem Test, einem Integrationstest oder einem Werkzeugskript ist
@@ -727,6 +749,11 @@ const _speechHome = 'lib/services/speech/';
 /// siehe den Kopfkommentar von `lib/services/audio/tone_service.dart`.
 const _toneHome = 'lib/services/audio/';
 
+/// Der Link-Dienst, der einzige Ort, an dem `url_launcher` vorkommen darf.
+///
+/// Siehe den Kopfkommentar von `lib/services/links/link_opener.dart`.
+const _linkHome = 'lib/services/links/';
+
 /// Alles unterhalb von `lib/`, außer [_mapHome] und außer jeder Domäne.
 ///
 /// Die erste Ausnahme ist der Zweck der Regel: der Host darf das SDK.
@@ -795,6 +822,13 @@ final _ausserhalbSpeechHome = RegExp(
 /// die genauere.
 final _ausserhalbToneHome = RegExp(
   '^lib/(?!${_toneHome.substring('lib/'.length)})(?!(?:[^/]+/)*domain/)',
+);
+
+/// Alles unterhalb von `lib/`, außer [_linkHome] und außer jeder Domäne.
+///
+/// Wortgleich zu den fünf darüber aufgebaut.
+final _ausserhalbLinkHome = RegExp(
+  '^lib/(?!${_linkHome.substring('lib/'.length)})(?!(?:[^/]+/)*domain/)',
 );
 
 /// Alles unterhalb von `lib/`, außer [_avatarHome] und außer jeder Domäne.
