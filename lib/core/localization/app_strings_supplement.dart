@@ -568,6 +568,17 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     // Vorläufig, Frage J68.
     'legal.privacyOpenFailed':
         'Die Datenschutzerklärung ließ sich nicht öffnen. Du findest sie unter {address}.',
+    // P73: Konto löschen per E-Mail, bis Dairens neuer Löschweg live ist
+    // (D10). Die PWA hat dafür keinen Text. Vorläufig, Frage J72; die Frist
+    // kommt aus J67.
+    'profil.deleteByMailTitle': 'Dein Konto löschen',
+    'profil.deleteByMailBody':
+        'In der App geht das gerade noch nicht. Schreib uns eine E-Mail an {address}, am besten von der Adresse, mit der du bei FACT angemeldet bist. Wir löschen dein Konto innerhalb eines Monats und schreiben dir, sobald es erledigt ist.',
+    'profil.deleteByMailBtn': 'E-Mail schreiben',
+    'profil.deleteByMailOpenFailed':
+        'Das E-Mail-Programm ließ sich nicht öffnen. Schreib uns bitte an {address}.',
+    'profil.deleteMailSubject': 'Konto löschen',
+    'profil.deleteMailBody': 'Bitte löscht mein FACT-Konto.\n\nMein Username: ',
   },
   AppLanguage.en: <String, String>{
     'auth.divider.or': 'or',
@@ -841,6 +852,14 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
         "You've collected this fact before. Coins are only given the first time.",
     'legal.privacyOpenFailed':
         "Couldn't open the privacy policy. You can find it at {address}.",
+    'profil.deleteByMailTitle': 'Delete your account',
+    'profil.deleteByMailBody':
+        "You can't do this in the app just yet. Email us at {address}, ideally from the address you use to sign in to FACT. We'll delete your account within one month and let you know once it's done.",
+    'profil.deleteByMailBtn': 'Write an email',
+    'profil.deleteByMailOpenFailed':
+        "Couldn't open your email app. Please write to us at {address}.",
+    'profil.deleteMailSubject': 'Delete account',
+    'profil.deleteMailBody': 'Please delete my FACT account.\n\nMy username: ',
   },
 };
 

@@ -16,7 +16,7 @@ steht in den Dokumenten der Tabelle.
 
 ## Stand
 
-**Zuletzt aktualisiert:** 21.12.2026, nach P22 bis P24, P54, P56 bis P58, P17 bis P21b, P25, P59, dem Abgleich P55, P60 bis P66, P44a bis P44d, P67 bis P72, Go-live-Plan P80 (21.12.2026).
+**Zuletzt aktualisiert:** 22.12.2026, nach P22 bis P24, P54, P56 bis P58, P17 bis P21b, P25, P59, dem Abgleich P55, P60 bis P66, P44a bis P44d, P67 bis P73, Go-live-Plan P80.
 
 - **35 von 50 Schritten** stehen auf `[x]`: 1 bis 22, 25 bis 27, 31, 33 bis 37,
   39 und 45 bis 47. Davon sind **20, 22 und 31 nur lokal fertig.**
@@ -38,22 +38,24 @@ steht in den Dokumenten der Tabelle.
 ## Als Nächstes
 
 Die Reihenfolge steht in `docs/rebuild/queue.md` und wird nur dort gepflegt.
-Das oberste offene Paket ist dran. Stand 21.12.2026: Dairen hat in PR #72
-geantwortet, Janek in `docs/rebuild/antworten-janek-2026-12-21.md`. Daraus
-kommen P72 bis P79; P72 ist gebaut, P73 bis P77 sind offen, P78 und P79 warten
-auf Dairen. Für den Store-Start gibt es seit 21.12.2026 einen Plan mit Quellen
-und Zeitplan in `docs/store/go-live.md` und die Pakete P80 bis P90. Janek hat
-J69 bis J71 beantwortet: Zielgruppe ab 16, App unter seinem Namen, Google-Play-
-Privatkonto mit Pflichttest (12 Tester, 14 Tage), noch keine App in der Play
-Console. Offen an Janek: die Domain der Website (J71), dazu J20, J30, J31, J33,
-J37 bis J39, J49, Texte zu J41, J42, J60. **Der wichtigste Termin ist Dairens
-Freigabe der 13 ausstehenden Migrationen**: erst danach läuft die App gegen das
-Live-Backend, erst danach kann der Pflichttest bei Google sinnvoll starten.
-Wochengrenze der Schleife seit 21.12.2026: 80 %.
+Das oberste offene Paket ist dran. Stand 22.12.2026: P72 und P73 sind gebaut,
+als Nächstes kommt **P91, der einspielbare Datenbank-Stand**. Dairen spielt alle
+wartenden Migrationen in einem Schritt ein, und die Lösch-Migration darf dabei
+nicht mit live gehen. Danach P92 bis P95, P74 bis P77 und die Store-Pakete
+(Plan in `docs/store/go-live.md`). Was Dairen tun muss, steht englisch in
+`docs/handover/dairen-todo.md`; `AGENTS.md` führt sein Codex dorthin. Diese
+Liste in jedem Paket mitpflegen. Janek hat am 21. und 22.12. J20, J30, J31,
+J37 bis J39, J49 und J69 bis J77 entschieden: unter anderem Website
+`www.fact-guide.com`, App-Kennung `com.factguide.app`, Sentry, Teilen, jeder
+Fakt in jeder Sprache. Offen an Janek: J76 (Mailanbieter, Empfehlung Brevo),
+die Wortlaute J41, J42, J60, J66, J68, J72. **Der wichtigste Termin ist T0**:
+Backend live mit Inhalten und Mailversand. Erst danach kann der Pflichttest
+bei Google (12 Tester, 14 Tage) sinnvoll starten.
 
 Eine Frage an Dairen prägt den Ablauf (`docs/rebuild/fragen.md`): D2, wie
-Migrationen von `main` live kommen. Testdaten dürfen seit 16.12.2026 in die
-Produktion, als löschbare Teststadt (P45), ein Testprojekt braucht es nicht. Der Merge der Hook-Migration hat nichts
+Migrationen von `main` live kommen. Eine Teststadt gibt es in Produktion nicht
+(Dairen, PR #72); getestet wird mit echten Pipeline-Fakten, die bei Bedarf
+archiviert werden (J33, J74). Der Merge der Hook-Migration hat nichts
 ausgespielt; bis D2 beantwortet ist, gilt jeder Datenbank-PR trotzdem so, als
 ginge er beim Merge sofort live.
 
@@ -101,6 +103,17 @@ Die letzten fünf Einträge, neueste zuerst. Wer einen neuen einträgt, streicht
 den ältesten; die vollständigen Einträge bis zum 04.09.2026 stehen im Archiv
 `docs/protocol/2026-08-bis-12.md`, neuere werden dort angehängt.
 
+### 22.12.2026, „Konto löschen“ ehrlich und Entscheidungsrunde (P73)
+
+Bis Dairens neuer Löschweg steht, ruft „Konto löschen“ den Server nicht mehr,
+sondern erklärt den Weg per E-Mail an `support@fact-guide.com` und öffnet eine
+vorbereitete Mail. Der Schalter `inAppAccountDeletionLive` holt den alten Weg
+mit einer Zeile zurück. Dazu Dairens Liste und `AGENTS.md`, von einem Prüfer
+gegengelesen. **Überraschend:** „Alles außer der Lösch-Migration einspielen“
+geht nicht, weil `puzzle_hints` auf deren Rolle `fact_eraser` aufbaut; und der
+eingebaute Mailversand von Supabase erreicht nur Teammitglieder, Tester
+bekämen keine Bestätigungsmail.
+
 ### 21.12.2026, Datenschutz-Link und Go-live-Plan (P72, P80)
 
 `url_launcher` 6.3.3 gepinnt hinter dem Port `LinkOpener`; die
@@ -135,11 +148,3 @@ Entfernung, GPS, nicht live, Anmeldung, Netz). **Überraschend:** „Messung zu
 alt“ und „Uhr falsch“ schickt der Server mit demselben Text, und „schon
 gesammelt“ ist gar keine Ablehnung, sondern Erfolg mit 0 Münzen (E-200,
 E-201). Die Serverregel selbst wartet weiter auf D13. J66 wie empfohlen.
-
-### 19.12.2026, Prüfung misst Verläufe (P68)
-
-Die Kontrastprüfung malt Flächen mit Verlauf einzeln und zählt jede
-Verlaufsfarbe unter den Glyphen, die schlechteste entscheidet. 26 Tests fielen
-durch, drei Stellen: Stadtkugel (2,36), Unterzeile der Jagd-Blase (3,86),
-Rätselkopf (4,06); alle behoben (E-197 bis E-199, J65). **Überraschend:** drei
-Stellen reichten für 26 rote Tests.

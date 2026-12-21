@@ -1,0 +1,144 @@
+# Dairen: open items
+
+Maintained by the Claude sessions in this repository; reviewed against the
+sources on 21.12.2026. Last updated 21.12.2026. Each item says what to do, why,
+and where the detail lives. Only items that need your project access, your
+admin rights or your schema judgement are here. Everything Claude or Janek can
+do is done by them and only comes to you as a PR to review.
+
+## The situation in one paragraph
+
+The Flutter app is about 90 % feature-complete. Production Supabase
+(`ulnhwlynoecztcykbqtj`) runs the schema as of 12.12.2026 and holds no content.
+Thirteen migrations merged since then (every file in `supabase/migrations/`
+dated 20261216 or later) are not deployed; you turned "Deploy to production"
+off. The app already calls functions that only exist in them (kiosk, level and
+puzzle coins, daily feed, weekly ranking, medal tiers). **The launch date
+depends on one day: the backend is live and has content (T0).** Google Play
+needs a 14-day closed test with 12 testers on Janek's personal account, and
+that test is only meaningful from T0 on. Store plan: `docs/store/go-live.md`.
+Rules for any change: `CLAUDE.md` (applies to Codex too), rules at the top of
+`docs/rebuild/queue.md`, `docs/ai/escalation.md`.
+
+## Must before T0
+
+1. **Database access.** Pooler/direct login fails with `28P01 password
+   authentication failed`, for you and for the Supabase MCP. Nobody can
+   verify production until this works.
+2. **Deploy path (D2).** Find why the earlier deploy did not happen and decide
+   how `main` reaches production. Note: the integration applies every missing
+   file in order, so the repository must be deployable as a whole (see 4).
+3. **Backups without the Pro plan, for now** (Janek, 21.12.2026: no 25 USD per
+   month until public launch). Two free measures instead:
+   - a full `pg_dump` by hand right before the deploy in item 4, plus a restore
+     drill into a local or throwaway database;
+   - a nightly automated `pg_dump`, encrypted, stored somewhere private. **Not**
+     as an artifact or file of this public repository: it would contain
+     testers' accounts.
+
+   Whether and when to switch to Pro (daily backups) Janek decides later,
+   possibly not even at public launch. Until then the nightly dump is the only
+   backup, so it must run reliably and its restore must be tested. Note: free
+   projects pause after about a week without activity.
+4. **Review the deploy-ready SQL PR, then deploy.** Deploying "everything except
+   `20261216120000_delete_account.sql`" does not work:
+   `20261216130000_puzzle_hints.sql` (lines 59, 154–156) depends on the
+   `fact_eraser` role from that file and replaces `private.delete_my_account`.
+   Since neither file was ever live, Claude rebuilds both in the repository so
+   the in-app deletion path is not deployed, and bundles in one PR what must be
+   live before real content arrives: puzzle solution markers (P76, D9), the
+   language rule cleanup (one testable rule instead of trigger plus function,
+   your point in PR #72; the requirement itself stays, see Should 1), and the
+   matching pgTAP changes (`60_konto_loeschen`). You review that PR against a
+   fresh database, then deploy once. While reviewing, check these points that
+   are already built into the pending files:
+   - D20 daily feed: everything scheduled up to today plus unscheduled reserve;
+     guests guess via `reveal_daily_guess` without storage. Rate limit needed?
+   - D21 medals: triggers on `collected_facts` and `puzzle_attempts`, tiers only
+     rise. Check `fact_runtime` rights on `user_medals` and write load.
+   - D22 weekly ranking computed live; switch to a stored table if "city total"
+     exceeds about 300 ms. Check that `fact_public_reader` reads the journal
+     only as intended (security relevant).
+   - D14, D16, D17, D29: built as recommended in `docs/rebuild/fragen.md`.
+5. **Auth in production.** Custom SMTP (the default sender only mails team
+   members, so testers would get no confirmation or reset mails), site URL,
+   mail templates in German and English. A paid SMTP provider is Janek's
+   decision. Add the redirect `com.factguide.app://passwort-neu` (D5; app id decided 22.12.2026, J71) once the
+   final app id is fixed (J71).
+6. **Editor role and content path.** Give Janek's account the editor role in
+   production so pipeline facts can go through the normal draft and approve
+   path (no service-role import, your answer in PR #72). The editor contracts
+   for hook, translation, puzzle and hint (D3, D11) are needed for that: Claude
+   drafts them as a migration PR, you say yes or adjust.
+7. **After the deploy:** compare the migration list with the repository, run the
+   Supabase advisors, smoke-test with Janek's and your real accounts, and decide
+   who watches logs and failures.
+
+## Must before store submission
+
+1. **New account deletion path (D10).** Admin API step plus JWT revocation,
+   storage ownership, no claims script (your answer in PR #72). Both stores test
+   deletion during review, end to end, including submitted stories. Until then
+   the app sends deletion requests by email (P73). Define the contract (name,
+   inputs, error codes, what is deleted when); Claude builds the app side and
+   the SQL as a PR for your review. Deletion without the app (J67) also needs:
+   who processes requests, log retention, and a list to re-delete after a
+   restore.
+2. **Release pipeline, admin part.** Claude writes the workflow files (AAB build,
+   later iOS). You set what needs admin rights on `Daigon2/flutter-fact`:
+   GitHub secrets and a protected environment for release jobs. The upload key
+   and Play App Signing belong to Janek as account holder.
+3. **iOS build environment.** The iOS app has never been built. Choose macOS
+   access (a Mac or a cloud runner such as Codemagic or GitHub macOS runners,
+   Xcode 26) and run a first build early: first builds almost always need fixes
+   (pods, plugins, signing). Janek enrolls at Apple as an individual; on an
+   individual account you cannot join the developer team, so Janek creates the
+   App Store Connect API key for signing **[unverified]**.
+4. **Report and block review.** Both stores require reporting of content and
+   users and blocking for public user content (stories, leaderboard names).
+   Claude drafts the migration (reports, blocks, username filter, P84) in your
+   schema; you review.
+5. **Android check.** Janek has no Android phone. Please test P72 (privacy
+   link), P74 (password reset return) and the fix-age evidence of P77 on a
+   real device, and consider being one of the 12 testers.
+
+## Should, can wait until after launch
+
+1. **Language rule, for information.** Janek decided (21.12.2026, final): every
+   fact, puzzle and hint exists in every app language, today German and
+   English; everyone sees everything in their own language. No per-fact
+   exceptions, no German fallback (D11 fallback dropped). So the requirement in
+   `20261216140000_base_languages.sql` stays; please do not remove it. Nothing
+   to do unless you object.
+2. **ORS account (P41).** Free plan, key only in the Edge Function environment,
+   host `api.heigit.org`. Janek can create it; you only place the key.
+
+## What Claude builds next (so nothing is done twice)
+
+Full queue with details, in German: `docs/rebuild/queue.md`, section "Nach
+Dairens Antworten" and "Go-live in den Stores". Top open packages, in order:
+
+| Package | What | Needs you |
+|---|---|---|
+| P91 | Deploy-ready SQL state: rebuild delete_account/puzzle_hints so the old deletion path is not deployed, solution markers, one testable language rule, puzzle reward 10/7/4 with hints | review, then deploy (Must 4) |
+| P92 | Archive RPC for facts | review |
+| P93 | Editor contracts draft (hook, translation, puzzle, hint) | yes or adjust (Must 6) |
+| P94 | Share as link (`share_plus`) | no |
+| P95 | City intro images bundled with the app | no |
+| P74 | Password reset return to the app, app id `com.factguide.app` | redirect entry (Must 5) |
+| P75 | `pruefen.sh` in throwaway CI | no |
+| P76 | Puzzle solution markers (part of P91) | review |
+| P77 | Fix age instead of device clock in `collect_fact` | review |
+| P89, P90, P84, P83, P82, P81, P86, P85, P87, P88 | Store packages: legal pages, age 16 confirmation, report and block, imprint and licences, release build prep, app id, store texts, reviewer kit, screenshots, Sentry | P84 review, P82 secrets (Submission 2) |
+
+## Nothing needed from you
+
+- Archiving facts: there is no archive RPC, only the trigger allows
+  `published` to `archived`. Claude builds the RPC. Janek decided (21.12.2026):
+  whoever collected an archived fact keeps it and its coins.
+- Reviewer access: store reviewers prepare nothing remote; Janek prepares a
+  reviewer account on site plus a video. No server bypass of the location check.
+- Open questions decided without you or deferred: D15, D25, D30 (no server
+  change); D19 (new package, Janek); after launch: D18, D23, D24, D26, D27,
+  D28, D31. D2 to D13 were answered in PR #72 except D2, D3, D10, D11, which
+  are covered above.

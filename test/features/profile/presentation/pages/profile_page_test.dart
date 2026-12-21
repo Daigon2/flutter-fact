@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:fact_app/app/account/account_deletion.dart';
 import 'package:fact_app/app/app.dart';
 import 'package:fact_app/app/onboarding/onboarding_providers.dart';
 import 'package:fact_app/app/onboarding/tour_overlay.dart';
@@ -70,6 +71,7 @@ void main() {
     AppLanguage language = AppLanguage.de,
     Size screen = const Size(390, 844),
     bool linkOpens = true,
+    bool inAppDeletion = false,
   }) async {
     links = FakeLinkOpener(succeeds: linkOpens);
     auth = FakeAuthRepository(initial: session);
@@ -116,6 +118,7 @@ void main() {
           ),
           allFactsProvider.overrideWith((ref) async => const <Fact>[]),
           linkOpenerProvider.overrideWithValue(links),
+          inAppAccountDeletionProvider.overrideWithValue(inAppDeletion),
         ],
         child: const FactApp(),
       ),
@@ -552,6 +555,155 @@ void main() {
     }
   });
 
+  // P73: bis Dairens neuer Löschweg live ist (D10), beantragt man das
+  // Löschen per E-Mail. Der Eintrag bleibt, weil beide Stores ihn in der App
+  // verlangen. Der Schalter steht hier auf dem Standard.
+  group('Konto löschen per E-Mail (P73)', () {
+    Future<void> openMailDialog(WidgetTester tester) async {
+      await openProfile(tester);
+      await tapText(tester, 'Rechtliches & Konto');
+      await tapText(tester, 'Konto löschen');
+    }
+
+    Finder writeMail() =>
+        find.widgetWithText(PrimaryButton, 'E-Mail schreiben');
+
+    testWidgets('ein Gast sieht den Eintrag nicht', (
+      WidgetTester tester,
+    ) async {
+      await pumpApp(tester);
+      await openProfile(tester);
+      await tapText(tester, 'Rechtliches & Konto');
+
+      expect(find.text('Konto löschen'), findsNothing);
+    });
+
+    testWidgets('erklärt den Weg per E-Mail, nennt Adresse und Frist und '
+        'verspricht kein sofortiges Löschen', (WidgetTester tester) async {
+      await pumpApp(tester, session: signedIn);
+      await openMailDialog(tester);
+
+      expect(find.text('Dein Konto löschen'), findsOneWidget);
+      expect(find.textContaining(accountDeletionEmailAddress), findsOneWidget);
+      expect(find.textContaining('innerhalb eines Monats'), findsOneWidget);
+      expect(find.textContaining('Sammlung'), findsOneWidget);
+      expect(
+        find.textContaining('Veröffentlichte Geschichten'),
+        findsOneWidget,
+      );
+      // Nichts aus dem Ablauf, der heute nicht betriebsbereit ist.
+      expect(find.text('Konto wirklich löschen?'), findsNothing);
+      expect(find.text('Endgültig löschen'), findsNothing);
+      expect(find.byType(CheckboxListTile), findsNothing);
+      expect(writeMail(), findsOneWidget);
+    });
+
+    testWidgets('„E-Mail schreiben“ öffnet eine vorbereitete Mail und ruft '
+        'den Server nicht', (WidgetTester tester) async {
+      await pumpApp(tester, session: signedIn);
+      await openMailDialog(tester);
+      await tester.ensureVisible(writeMail());
+      await tester.tap(writeMail());
+      await tester.pumpAndSettle();
+
+      expect(links.opened, hasLength(1));
+      final Uri mail = links.opened.single;
+      expect(mail.scheme, 'mailto');
+      expect(mail.path, accountDeletionEmailAddress);
+      expect(mail.queryParameters['subject'], 'Konto löschen');
+      expect(mail.queryParameters['body'], contains('FACT-Konto'));
+      expect(find.text('Dein Konto löschen'), findsNothing);
+      expect(auth.deleteAccountCount, 0);
+      expect(auth.accountExistsCount, 0);
+      expect(auth.signOutCount, 0);
+      expect(find.byType(ProfilePage), findsOneWidget);
+    });
+
+    testWidgets('auf Englisch kommt die Mail auf Englisch', (
+      WidgetTester tester,
+    ) async {
+      await pumpApp(tester, session: signedIn, language: AppLanguage.en);
+      await openProfile(tester);
+      await tapText(tester, 'Legal & account');
+      await tapText(tester, 'Delete account');
+      final Finder button = find.widgetWithText(
+        PrimaryButton,
+        'Write an email',
+      );
+      await tester.ensureVisible(button);
+      await tester.tap(button);
+      await tester.pumpAndSettle();
+
+      expect(links.opened.single.queryParameters['subject'], 'Delete account');
+    });
+
+    testWidgets('geht kein Mailprogramm auf, nennt eine Meldung die Adresse', (
+      WidgetTester tester,
+    ) async {
+      await pumpApp(tester, session: signedIn, linkOpens: false);
+      await openMailDialog(tester);
+      await tester.ensureVisible(writeMail());
+      await tester.tap(writeMail());
+      await tester.pumpAndSettle();
+
+      expect(links.opened, hasLength(1));
+      expect(find.textContaining('ließ sich nicht öffnen'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(SnackBar),
+          matching: find.textContaining(accountDeletionEmailAddress),
+        ),
+        findsOneWidget,
+      );
+      expect(auth.deleteAccountCount, 0);
+    });
+
+    testWidgets('Abbrechen öffnet nichts', (WidgetTester tester) async {
+      await pumpApp(tester, session: signedIn);
+      await openMailDialog(tester);
+      await tapText(tester, 'Abbrechen');
+
+      expect(links.opened, isEmpty);
+      expect(auth.deleteAccountCount, 0);
+      expect(find.byType(ProfilePage), findsOneWidget);
+    });
+
+    for (final AppLanguage language in AppLanguage.values) {
+      testWidgets('passt bei 320 px und doppelter Schrift (${language.code})', (
+        WidgetTester tester,
+      ) async {
+        final bool german = language == AppLanguage.de;
+        tester.platformDispatcher.textScaleFactorTestValue = 2;
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+        await pumpApp(
+          tester,
+          session: signedIn,
+          language: language,
+          screen: const Size(320, 568),
+        );
+        await openProfile(tester);
+        await tapText(
+          tester,
+          german ? 'Rechtliches & Konto' : 'Legal & account',
+        );
+        await tapText(tester, german ? 'Konto löschen' : 'Delete account');
+        final Finder button = find.widgetWithText(
+          PrimaryButton,
+          german ? 'E-Mail schreiben' : 'Write an email',
+        );
+        await tester.ensureVisible(button);
+        await tester.pumpAndSettle();
+        await tester.tap(button);
+        await tester.pumpAndSettle();
+
+        expect(links.opened, hasLength(1));
+        expect(find.byType(ProfilePage), findsOneWidget);
+      });
+    }
+  });
+
+  // P14 mit eingeschaltetem Schalter: der Weg über den Server, wie er
+  // zurückkommt, sobald Dairens neuer Löschweg live ist.
   group('Konto löschen (P14)', () {
     Future<void> openDialog(WidgetTester tester) async {
       await openProfile(tester);
@@ -583,7 +735,7 @@ void main() {
 
     testWidgets('sagt, was verloren geht und was bleibt, und löscht nicht ohne '
         'den zweiten Schritt', (WidgetTester tester) async {
-      await pumpApp(tester, session: signedIn);
+      await pumpApp(tester, session: signedIn, inAppDeletion: true);
       await openDialog(tester);
 
       expect(find.textContaining('nicht rückgängig'), findsOneWidget);
@@ -609,7 +761,7 @@ void main() {
     testWidgets('das Kästchen ist beim nächsten Öffnen wieder leer', (
       WidgetTester tester,
     ) async {
-      await pumpApp(tester, session: signedIn);
+      await pumpApp(tester, session: signedIn, inAppDeletion: true);
       await openDialog(tester);
       await tester.tap(find.byType(CheckboxListTile));
       await tester.pumpAndSettle();
@@ -622,7 +774,7 @@ void main() {
 
     testWidgets('bestätigt sperrt es die App, meldet ab und sagt es auf dem '
         'Startbildschirm', (WidgetTester tester) async {
-      await pumpApp(tester, session: signedIn);
+      await pumpApp(tester, session: signedIn, inAppDeletion: true);
       await openDialog(tester);
       auth.deleteAccountGate = Completer<void>();
       await confirmDeletion(tester);
@@ -651,7 +803,7 @@ void main() {
     testWidgets('ohne Netz bleibt man angemeldet und erfährt es', (
       WidgetTester tester,
     ) async {
-      await pumpApp(tester, session: signedIn);
+      await pumpApp(tester, session: signedIn, inAppDeletion: true);
       await openDialog(tester);
       auth.accountExistsFailures.add(const AuthBackendUnavailable());
       await confirmDeletion(tester);
@@ -667,7 +819,7 @@ void main() {
     testWidgets('eine Redaktionsrolle wird erklärt', (
       WidgetTester tester,
     ) async {
-      await pumpApp(tester, session: signedIn);
+      await pumpApp(tester, session: signedIn, inAppDeletion: true);
       await openDialog(tester);
       auth.deleteAccountFailure = const AuthAccountHasRole();
       await confirmDeletion(tester);
@@ -679,7 +831,7 @@ void main() {
     testWidgets('ein unklarer Ausgang behauptet nichts', (
       WidgetTester tester,
     ) async {
-      await pumpApp(tester, session: signedIn);
+      await pumpApp(tester, session: signedIn, inAppDeletion: true);
       await openDialog(tester);
       auth
         ..deleteAccountFailure = const AuthBackendUnavailable()
@@ -698,7 +850,7 @@ void main() {
     testWidgets('ein Screenreader hört die Meldung und nichts darunter', (
       WidgetTester tester,
     ) async {
-      await pumpApp(tester, session: signedIn);
+      await pumpApp(tester, session: signedIn, inAppDeletion: true);
       await openDialog(tester);
       auth.accountExistsFailures.add(const AuthBackendUnavailable());
       await confirmDeletion(tester);
@@ -723,6 +875,7 @@ void main() {
           session: signedIn,
           language: language,
           screen: const Size(320, 568),
+          inAppDeletion: true,
         );
         await openProfile(tester);
         await tapText(

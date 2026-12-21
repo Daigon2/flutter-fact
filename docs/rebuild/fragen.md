@@ -605,6 +605,8 @@ weil App-Links nicht eingerichtet sind (dasselbe Thema wie D5).
 funktioniert auch bei jemandem ohne App. Das neue Paket braucht deine Freigabe.
 Die Tagesgeschichte als Bild kommt danach, sie braucht zusätzlich ein Bild aus
 einem Widget.
+**Entschieden (22.12.2026, Janek):** Teilen ist wichtig. Teilen als Link in
+Version 1 mit `share_plus` (neues Paket freigegeben), als Bild danach (P94).
 
 ### J50 Damals/Heute in v1?
 **Lage, gesehen mit P55:** In der PWA zeigt die Akte bei Fakten mit altem Foto
@@ -1021,6 +1023,75 @@ Console schon eine App angelegt oder ein Build hochgeladen?
 Die Kennung ist also frei wählbar. Offen bleibt die Domain.
 **Empfehlung:** Eine einzige Kennung für Android und iOS, passend zur eigenen
 Domain, festgelegt vor dem ersten Upload (P81).
+**Entschieden (22.12.2026, Janek):** Die Website ist `www.fact-guide.com`. Die
+App-Kennung wird `com.factguide.app` für Android und iOS (Bindestrich ist bei
+Android nicht erlaubt). Daraus folgt der Passwort-Rücksprung
+`com.factguide.app://passwort-neu` (D5). Support-Adresse
+`support@fact-guide.com`, legt Janek bei Hostinger an (P81, P89).
+
+### J72 „Konto löschen“ per E-Mail: Wortlaut, Adresse und Frist
+**Lage:** Dairen lässt den Löschweg aus P14 nicht live gehen (D10). Seit P73
+ruft „Konto löschen“ den Server deshalb nicht mehr, sondern erklärt den Weg per
+E-Mail und öffnet auf Wunsch eine vorbereitete Mail. Der Eintrag bleibt, weil
+beide Stores ihn in der App verlangen. Alle Texte sind vorläufig
+(`app_strings_supplement.dart`, `profil.deleteByMail*`, `profil.deleteMail*`):
+- Titel „Dein Konto löschen“ / „Delete your account“.
+- „In der App geht das gerade noch nicht. Schreib uns eine E-Mail an
+  {address}, am besten von der Adresse, mit der du bei FACT angemeldet bist.
+  Wir löschen dein Konto innerhalb eines Monats und schreiben dir, sobald es
+  erledigt ist.“ Darunter die bekannten Sätze, was verloren geht und was
+  bleibt.
+- Knopf „E-Mail schreiben“ / „Write an email“; ohne Mailprogramm „Das
+  E-Mail-Programm ließ sich nicht öffnen. Schreib uns bitte an {address}.“
+- Die Mail: Betreff „Konto löschen“, Text „Bitte löscht mein FACT-Konto.“ und
+  eine Zeile „Mein Username:“.
+
+**Offen an Janek:**
+1. **Die Adresse** (`[Kontakt-E-Mail]` in `docs/store/konto-loeschen.md`).
+   Heute steht `kontakt@fact.invalid` in `lib/services/links/legal_links.dart`,
+   eine Adresse, die nie zugestellt wird. Vor dem ersten Upload ersetzen.
+2. **Die Frist** (`[Bearbeitungsfrist]`). Die App sagt „innerhalb eines Monats“,
+   wie in J67 entschieden.
+3. **Der Wortlaut**, Deutsch und Englisch.
+
+**Empfehlung:** Eine Adresse, die jemand wirklich liest, und der Wortlaut wie
+oben. Die Zusage ist erst ehrlich, wenn das Team ein fremdes Konto auch löschen
+kann (J67, D10, E-209); das muss vor dem Store-Start stehen. Sobald Dairens
+neuer Löschweg live ist, wird `inAppAccountDeletionLive` in
+`lib/app/account/account_deletion.dart` auf `true` gesetzt, und die App löscht
+wieder selbst.
+**Teilweise entschieden (22.12.2026):** Adresse ist `support@fact-guide.com`
+(J71), Frist ein Monat (J67). Der Wortlaut bleibt vorläufig, bis Janek ihn liest.
+
+### J73 Backups ohne Pro-Tarif
+**Lage:** Tägliche Backups gibt es bei Supabase erst im Pro-Tarif (25 USD im
+Monat). Heute gibt es gar keine.
+**Entschieden (21.12.2026, Janek):** vorerst kein Pro-Tarif, eventuell auch beim
+öffentlichen Start noch nicht. Stattdessen kostenlos: ein vollständiger
+`pg_dump` von Hand vor dem Deploy und ein nächtlicher, verschlüsselter Dump an
+einem privaten Ort, nie im öffentlichen Repository. Steht in
+`docs/handover/dairen-todo.md`.
+
+### J74 Archivierte Fakten
+**Entschieden (21.12.2026, Janek):** Wer einen später archivierten Fakt gesammelt
+hat, behält ihn samt Münzen (P92).
+
+### J75 Sprachen, endgültige Fassung
+**Entschieden (21.12.2026, Janek):** Jeder Fakt, jedes Rätsel und jeder Hinweis
+gibt es in jeder Sprache der App, heute Deutsch und Englisch. Alle sehen alles in
+ihrer Sprache. Keine Ausnahme „nur Deutsch“, kein deutscher Rückfall. Ersetzt die
+Zwischenfassung; P78 entfällt.
+
+### J76 Mailversand für Bestätigung und Passwort
+**Lage:** Der eingebaute Versand von Supabase schickt nur an Teammitglieder.
+Kostenlos: Brevo (300 am Tag, EU) oder Resend (100 am Tag, 3.000 im Monat, USA).
+Der Wechsel ist später nur ein Eintrag in Supabase.
+**Empfehlung:** Brevo zum Start. **Offen an Janek.**
+
+### J77 Absturzberichte
+**Entschieden (22.12.2026, Janek):** Sentry, kostenloser Tarif mit Speicher in
+der EU, ohne personenbezogene Daten. Neues Paket freigegeben. Der Schlüssel
+(DSN) kommt beim Bauen hinein, nie ins Repository (P88).
 
 ### J45 Zu blasse Schrift: welche Farben bekommen Texte?
 **Lage, gemessen mit P20:** Flutter prüft in Tests den Kontrast nach WCAG
@@ -1226,6 +1297,7 @@ einzeln lösen und bekommt einmal 10 Coins. Dafür brauchen sie einen Platz.
 **Empfehlung:** 1. Viele Fragen lassen sich nur vor Ort beantworten, und die Akte liest
 man, wenn man gerade davorsteht. Wer die Frage zu Hause im Buch findet, verbraucht seine
 zwei Versuche mit Raten. **Bis dahin gebaut:** 1.
+**Entschieden (22.12.2026, Janek, wie empfohlen):** 1, Rätsel nur vor Ort in der Akte.
 
 ### J38 Wie sollen die Kategorien heißen?
 **Lage, gesehen mit P48 (E-130):** App und Datenbank benennen fünf Kategorien
@@ -1247,6 +1319,7 @@ verschieden. Die Nutzer sehen überall den Namen aus der App.
 **Empfehlung:** 1. Die Namen der App sind kürzer und passen in die Pille und auf die
 Karte. Wer Fakten pflegt, liest dann dasselbe Wort wie der Nutzer. **Bis dahin
 gebaut:** die App zeigt ihre eigenen Namen, die Farbe hängt nicht mehr daran.
+**Entschieden (22.12.2026, Janek, wie empfohlen):** 1, die Namen der App.
 
 ### J37 Soll „Das bist du“ auch beim allerersten Start kommen?
 **Lage, gesehen mit P46:** Beim ersten Start läuft das Tutorial, bevor die App nach
@@ -1259,6 +1332,7 @@ Profil noch einmal startet.
 
 **Empfehlung:** 1. Die eigene Figur erkennt man auch ohne Erklärung, und eine
 Standort-Abfrage als allererstes Bild schreckt ab.
+**Entschieden (22.12.2026, Janek, wie empfohlen):** 1.
 
 ### J33 Wo willst du die Teststadt ausprobieren?
 **Lage:** Die Teststadt liegt in Göttingen. Von den Testdaten gibt es nur dort
@@ -1275,6 +1349,9 @@ ist, sieht sie auf der Karte, kann dort aber nichts sammeln.
 **Empfehlung:** 2, wenn du am echten Handy testen willst, denn Ankommen, Kompass und
 Vibration zeigt kein Emulator. Schick mir dann zehn Punkte auf der Karte, zu denen
 du gern läufst. **Bis dahin gebaut:** Göttingen.
+**Erledigt (22.12.2026):** Es gibt keine Teststadt in Produktion mehr (Dairen,
+PR #72; Janek, `antworten-janek-2026-12-21.md` 2.2). Getestet wird mit echten
+Pipeline-Fakten in München.
 
 ### J20 Woher kommen die Bilder der Stadt-Intros?
 **Lage:** Die 16 Bilder liegen bei Wikimedia und werden, wie in der PWA, bei
@@ -1290,6 +1367,8 @@ ohne Netz. Ein neues Stadt-Intro braucht ohnehin ein App-Update, weil auch sein
 Text in der App steckt. Janek hat nachgefragt, seine Antwort steht aus.
 **Bis dahin gebaut:** wie in der PWA, ohne Bild bleibt ein Farbverlauf stehen.
 Einzelheiten in `docs/rebuild/p42-p43-staedte.md`.
+**Entschieden (22.12.2026, Janek: „so wie du es am besten hältst“):** die 16
+Bilder verkleinert mit der App ausliefern, mit Bildnachweis (P95).
 
 ### J30 Kostet ein Hinweis beim Rätsel Münzen?
 **Lage:** Wer bei einem Rätsel nicht weiterkommt, kann sich einen Hinweis zeigen
@@ -1310,6 +1389,9 @@ weiterspielen statt aufgeben, und Münzen kann man noch nirgends sonst ausgeben
 **Bis dahin gebaut:** 1. Umstellen ist ein SQL-Befehl ohne App-Update. Wer einen
 Hinweis schon offen hat, zahlt nie nach. Einzelheiten in
 `docs/rebuild/p15-hinweise.md`.
+**Entschieden (22.12.2026, Janek):** Hinweise kosten keine Münzen. Wer Hinweise
+nimmt, bekommt für das Rätsel weniger: 10 Münzen ohne Hinweis, 7 mit einem, 4
+mit zwei, nie weniger als 1. Gebaut am Server im gebündelten Datenbank-PR (P91).
 
 ### J31 Wer übersetzt die alten Geschichten und Rätsel?
 **Lage:** Seit du Englisch zur Grundsprache gemacht hast, erscheint nur noch, was
@@ -1360,6 +1442,8 @@ J1 bis J29 ohne J20. Es gilt jeweils die Empfehlung, „bis dahin gebaut“ ist
 gebaut. Noch offen, weil sie eigene Pakete sind: J3 und J4 (Kiosk und Level-Münzen,
 P44), J5 (Daily als Feed, P22), J7 (Fußweg über den Server, P41). Bis P44 nennt die
 Münz-Blase den Kiosk, so empfiehlt es J12. Alle übrigen stehen wie empfohlen im Code.
+**Entschieden (22.12.2026, Janek, wie empfohlen):** die alten Geschichten und
+Rätsel bleiben liegen; die Pipeline erzeugt alles neu und zweisprachig.
 
 ### J1 Sehen Gäste im Münzflug „+50 🪙“?
 **Lage:** Seit P08c bucht nur ein angemeldetes Konto Münzen auf dem Server

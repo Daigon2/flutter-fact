@@ -341,11 +341,28 @@ gemergte Migrationen gehen also nicht live. Dairen prüft den ganzen
 ausstehenden SQL-Stand, bevor er den Deploy wieder einschaltet.
 
 - [x] **P72 Datenschutz-Link mit `url_launcher`** (D6). Erledigt am 21.12.2026 (`docs/rebuild/p72-datenschutz-link.md`): `url_launcher 6.3.3` gepinnt, Link in Registrierung und Profil, ohne Browser eine Meldung mit der Adresse, Regel 28.
-- [ ] **P73 „Konto löschen“ nicht als betriebsbereit zeigen** (Dairen, D10). Bis
-  der neue Löschweg live ist, verspricht die App kein sofortiges Löschen. Lage
-  und Wortlaut prüfen; neue Texte vorläufig mit J-Frage. Der Store verlangt den
-  Weg in der App, also nicht einfach ausblenden, sondern ehrlich beschreiben.
-- [ ] **P74 Passwort-Rücksprung in die App** (D5). `de.factapp.fact://passwort-neu`
+- [x] **P73 „Konto löschen“ nicht als betriebsbereit zeigen** (Dairen, D10). Erledigt am 21.12.2026 (`docs/rebuild/p73-loeschen-ehrlich.md`): Eintrag bleibt, erklärt das Löschen per E-Mail mit vorbereiteter Mail, kein Server-Aufruf; ein Schalter `inAppAccountDeletionLive` holt P14 zurück; Texte vorläufig, J72.
+- [ ] **P91 Einspielbarer Datenbank-Stand** (vor P74). Dairen spielt alle
+  wartenden Dateien in einem Schritt ein, die Integration nimmt alle der Reihe
+  nach. Deshalb im Repository umbauen, solange nichts davon live war:
+  `20261216120000_delete_account.sql` und `20261216130000_puzzle_hints.sql` so,
+  dass der Löschweg aus P14 nicht live geht (Rolle `fact_eraser`,
+  `private.delete_my_account`; pgTAP `60_konto_loeschen` anpassen). Im selben PR:
+  Lösungsmarker (P76), Sprachregel als eine testbare Regel statt Trigger plus
+  Funktion (PR #72, Pflicht bleibt, J75), Rätsel-Belohnung mit Hinweisen 10/7/4,
+  nie unter 1, Hinweise ohne Münzpreis (J30). `supabase db reset` und
+  `test db` lokal. Dairen prüft vor dem Deploy.
+- [ ] **P92 Fakten archivieren.** Redaktionsfunktion `published` zu `archived`
+  (der Trigger erlaubt es schon). Gesammeltes und Münzen bleiben (J74). Migration
+  mit pgTAP.
+- [ ] **P93 Redaktionsverträge entwerfen** (D3, D11). Hook, Übersetzung, Rätsel
+  und Hinweis über den Entwurfs- und Freigabeweg, ohne service_role. Als
+  Migration zum Ja oder Nein von Dairen.
+- [ ] **P94 Teilen als Link** (J49). `share_plus` gepinnt hinter einem Port, Link
+  auf `fact-guide.com`, Akte und Tagesgeschichte. Tests.
+- [ ] **P95 Stadtbilder mit der App** (J20). Die 16 Bilder verkleinert als
+  Assets, Bildnachweis bleibt, kein Abruf bei Wikimedia mehr.
+- [ ] **P74 Passwort-Rücksprung in die App** (D5). Setzt P81 voraus (Kennung `com.factguide.app`), daher P81 im selben Zug. `com.factguide.app://passwort-neu`
   in Android-Manifest und iOS-Info.plist, Empfang in der App, Seite „neues
   Passwort“. Tests. Die Redirect-URL in Supabase trägt Dairen ein.
 - [ ] **P75 `pruefen.sh` in der Wegwerf-CI** (D12). Läuft in der CI gegen die
@@ -357,8 +374,7 @@ ausstehenden SQL-Stand, bevor er den Deploy wieder einschaltet.
   geht das nicht verlässlich, Vertrag behalten und bei Uhrfehler neu messen.
   Tests mit falscher Uhr, altem Cache-Fix und Uhrwechsel. Server prüft
   `0 <= age_ms <= 30000`, alte Clients gelten nie als frisch.
-- [?] **P78 „Nur Deutsch“ als Ausnahme der Zweisprachigkeit** (Janek, 21.12.).
-  Wartet auf Dairens Antwort, wo die Markierung liegt.
+- [x] **P78 entfällt** (J75, 21.12.2026): keine Ausnahme „nur Deutsch“, jeder Fakt in jeder Sprache der App.
 - [?] **P79 Neuer Löschweg über die Admin-API** (D10). Wartet auf Dairens Vertrag.
 
 ## Go-live in den Stores (Janek, 21.12.2026)
@@ -394,8 +410,9 @@ und Dairen und nie im Repository. Reihenfolge nach Vorlaufzeit.
   `ITSAppUsesNonExemptEncryption = false`, Standort-Text Deutsch und Englisch
   über `InfoPlist.strings`, `knownRegions` mit `de`, nur iPhone
   (`TARGETED_DEVICE_FAMILY = "1"`, Empfehlung). Kein echter Schlüssel im Repo.
-- [?] **P81 Endgültige App-Kennung** (J71). Wartet auf Janeks Antwort zur
-  Domain und darauf, ob in der Play Console schon eine App angelegt ist.
+- [ ] **P81 App-Kennung `com.factguide.app`** (J71, entschieden 22.12.2026). Android
+  `applicationId`, iOS Bundle ID und Deep-Link-Schema vereinheitlichen, Passwort-
+  Rücksprung `com.factguide.app://passwort-neu`. Vor dem ersten Upload.
 - [ ] **P86 Store-Einträge.** Titel, Kurz- und Langtext Deutsch und Englisch;
   Antworten für Datensicherheit (Google), App Privacy (Apple), Altersfreigabe
   und Zielgruppe ab 16, abgeleitet aus dem Code. In `docs/store/`.
@@ -404,8 +421,8 @@ und Dairen und nie im Repository. Reihenfolge nach Vorlaufzeit.
   Drehbuch für das Video vom Sammeln, Leitfaden für die Tester. In `docs/store/`.
 - [ ] **P87 Screenshots** für beide Stores, Deutsch und Englisch, möglichst
   automatisch aus Golden- oder Integrationstests erzeugt.
-- [?] **P88 Absturzberichte** (Sentry, Crashlytics oder keine). Neues Paket,
-  eventuell Kosten und Datenschutz: J-Frage, nicht ohne Janeks Ja.
+- [ ] **P88 Absturzberichte mit Sentry** (J77). Gepinnt hinter einem Port, EU,
+  ohne personenbezogene Daten, DSN nur beim Bauen (`--dart-define`), nie im Repo.
 - [x] **P10 Rangliste** über `get_leaderboard` und `get_player_card`.
   Erledigt am 16.12.2026 (`docs/rebuild/p10-rangliste.md`): Liste, eigener
   Platz und Spielerkarte im Profil, Platz im Reisebuch. Geschichten und Titel

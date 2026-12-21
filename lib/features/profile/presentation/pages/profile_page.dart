@@ -7,6 +7,7 @@ import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/primary_button.dart';
+import 'package:fact_app/features/profile/presentation/widgets/delete_account_by_mail_dialog.dart';
 import 'package:fact_app/features/profile/presentation/widgets/delete_account_dialog.dart';
 import 'package:fact_app/features/profile/presentation/widgets/profile_audio_settings.dart';
 import 'package:fact_app/features/profile/presentation/widgets/profile_kiosk_tile.dart';
@@ -19,6 +20,7 @@ import 'package:fact_app/features/settings/application/text_size_providers.dart'
 import 'package:fact_app/features/settings/domain/appearance.dart';
 import 'package:fact_app/features/settings/domain/text_size.dart';
 import 'package:fact_app/services/links/legal_links.dart';
+import 'package:fact_app/services/links/link_opener.dart';
 import 'package:fact_app/services/links/link_providers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -42,6 +44,7 @@ class ProfilePage extends ConsumerWidget {
     required this.onSignIn,
     required this.onSignOut,
     required this.onDeleteAccount,
+    required this.inAppDeletion,
     required this.onReplayTutorial,
     required this.ranking,
     required this.rankingVisibility,
@@ -73,8 +76,14 @@ class ProfilePage extends ConsumerWidget {
   /// Das Abmelden ist bestätigt.
   final VoidCallback onSignOut;
 
-  /// Das Löschen des Kontos ist bestätigt (P14).
+  /// Das Löschen des Kontos ist bestätigt (P14). Nur gerufen, wenn
+  /// [inAppDeletion] an ist.
   final VoidCallback onDeleteAccount;
+
+  /// Ob „Konto löschen“ den Server-Weg aus P14 nimmt. Aus heißt: der Eintrag
+  /// erklärt das Löschen per E-Mail (P73, D10). Der Schalter gehört der App
+  /// (`inAppAccountDeletionProvider`), die Route reicht ihn herein.
+  final bool inAppDeletion;
 
   /// „Einführung noch einmal zeigen“.
   final VoidCallback onReplayTutorial;
@@ -116,10 +125,58 @@ class ProfilePage extends ConsumerWidget {
     }
   }
 
-  Future<void> _askDelete(BuildContext context, AppStrings strings) async {
+  Future<void> _askDelete(
+    BuildContext context,
+    WidgetRef ref,
+    AppStrings strings,
+  ) async {
+    if (!inAppDeletion) {
+      return _askDeleteByMail(context, ref, strings);
+    }
     if (await confirmDeleteAccount(context, strings)) {
       onDeleteAccount();
     }
+  }
+
+  /// P73: erklärt den Weg per E-Mail und öffnet auf Wunsch eine vorbereitete
+  /// Mail. Geht kein Mailprogramm auf, nennt eine kurze Meldung die Adresse.
+  Future<void> _askDeleteByMail(
+    BuildContext context,
+    WidgetRef ref,
+    AppStrings strings,
+  ) async {
+    // Vor den Lücken holen: danach ist der Kontext womöglich nicht mehr da.
+    final ScaffoldMessengerState? messenger = ScaffoldMessenger.maybeOf(
+      context,
+    );
+    final LinkOpener links = ref.read(linkOpenerProvider);
+    final bool wantsMail = await askDeleteAccountByMail(
+      context,
+      strings,
+      address: accountDeletionEmailAddress,
+    );
+    if (!wantsMail) return;
+    final bool opened = await links.open(
+      accountDeletionMailUri(
+        subject: strings.text('profil.deleteMailSubject'),
+        body: strings.text('profil.deleteMailBody'),
+      ),
+    );
+    if (opened) return;
+    messenger
+      ?..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(
+            strings.text(
+              'profil.deleteByMailOpenFailed',
+              params: const <String, String>{
+                'address': accountDeletionEmailAddress,
+              },
+            ),
+          ),
+        ),
+      );
   }
 
   @override
@@ -406,7 +463,7 @@ class ProfilePage extends ConsumerWidget {
         TextButton(
           onPressed: isSigningOut
               ? null
-              : () => unawaited(_askDelete(context, strings)),
+              : () => unawaited(_askDelete(context, ref, strings)),
           style: TextButton.styleFrom(
             minimumSize: const Size(48, 48),
             padding: EdgeInsets.zero,
