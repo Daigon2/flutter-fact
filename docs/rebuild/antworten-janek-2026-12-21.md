@@ -32,43 +32,25 @@ Alles aus PR #72 gilt, außer den zwei Punkten in Abschnitt 2. Im Einzelnen:
 
 ## 2. Entscheidungen von Janek
 
-### 2.1 Zweisprachig als Regel, „nur Deutsch“ als bewusste Ausnahme
+### 2.1 Jeder Fakt in jeder Sprache der App (E8 gilt, D11-Rückfall entfällt)
 
-Janek bestätigt den Kern von E8 vom 16.12.2026: **FACT ist grundsätzlich komplett
-zweisprachig.** Jeder Fakt kommt auf Deutsch und Englisch, die Pipeline liefert
-beide Fassungen von Anfang an.
+Janek bestätigt E8 vom 16.12.2026, und zwar ohne Ausnahme (Fassung vom
+21.12.2026, ersetzt die Zwischenfassung mit „nur Deutsch“): **Jeder Fakt gibt es
+in jeder Sprache der App, heute Deutsch und Englisch.** Alle Nutzer sehen alle
+Fakten, jeweils in ihrer Sprache. Eine Ausnahme für einzelne Fakten gibt es
+nicht, auch keinen deutschen Rückfall für englische Nutzer.
 
-Davon gibt es eine Ausnahme, die die Redaktion bewusst setzt: Manche Fakten ergeben
-nur auf Deutsch Sinn, etwa ein Wortspiel, ein Dialektausdruck oder eine Inschrift,
-um deren Wortlaut es geht. Solche Fakten werden als **„nur Deutsch“** markiert.
+Folgen:
 
-Die Regel dazu:
-
-- **Standard:** veröffentlicht wird nur mit freigegebenem Deutsch und Englisch.
-- **Ausnahme:** ein Fakt mit der Markierung „nur Deutsch“ darf ohne Englisch
-  veröffentlicht werden. Die Markierung setzt die Redaktion ausdrücklich je Fakt,
-  sie entsteht nie von selbst, weil eine Übersetzung fehlt.
-- **Wer die App auf Englisch nutzt, sieht einen „nur Deutsch“-Fakt gar nicht**:
-  nicht auf der Karte, nicht in der Jagd, nicht im Reisebuch. Einen deutschen Text
-  mit Hinweis („nur auf Deutsch verfügbar“) bekommen englische Nutzer nicht zu
-  sehen. Begründung: Wer die App auf Englisch nutzt, soll Englisch sehen.
-- Unterschied zum D11-Rückfall aus PR #72: dort erscheint ein fehlendes Englisch als
-  gekennzeichneter deutscher Text. Das entfällt. Fehlt Englisch ohne Markierung, ist
-  der Fakt nicht veröffentlichbar.
-- Rätsel und Hinweise folgen ihrem Fakt: bei einem zweisprachigen Fakt in beiden
-  Sprachen, bei einem „nur Deutsch“-Fakt nur auf Deutsch.
-- Der alte Bestand bleibt liegen (Empfehlung zu J31).
-
-Folgen für `20261216140000_base_languages.sql`: Die Pflicht zu beiden Sprachen
-bleibt als Standard, braucht aber die Ausnahme über die Markierung. Die übrigen
-Punkte aus PR #72 zur Sprachmigration (testbare Fachregel, keine doppelte
-widersprüchliche Prüfung in Trigger und Funktion) bleiben gültig.
-
-**Frage an Dairen:** Wo soll die Markierung liegen (Spalte am Fakt, zum Beispiel
-`languages` als Liste, oder ein Feld `german_only`)? Und zählen Stadt-Medaillen
-und Fortschritt je Stadt für englische Nutzer nur die Fakten, die sie sehen
-können? Empfehlung aus dem Flutter-Repo: ja, sonst kann ein englischer Nutzer eine
-Stadt nie vollständig sammeln.
+- `20261216140000_base_languages.sql` muss in diesem Punkt **nicht**
+  zurückgebaut werden: Die Pflicht zu beiden Sprachen für Fakten ist gewollt.
+  Die übrigen Punkte aus PR #72 (testbare Fachregel, keine doppelte
+  widersprüchliche Prüfung in Trigger und Funktion) bleiben gültig.
+- Rätsel und Hinweise folgen derselben Regel: spielbar nur in allen Sprachen.
+- Kommt später eine Sprache dazu, gilt die Pflicht auch für sie, bevor sie in
+  der App wählbar ist.
+- Die neuen Fakten aus Janeks Pipeline kommen von Anfang an zweisprachig. Der
+  alte Bestand bleibt liegen (Empfehlung zu J31).
 
 ### 2.2 Testen ohne „Teststadt“-Skript
 

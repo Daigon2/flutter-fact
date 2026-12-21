@@ -45,6 +45,7 @@ void main() {
     AuthSession session = const AuthSession.signedIn(userId: 'user-1'),
     String? marker,
     FakeAuthRepository? server,
+    bool inAppDeletion = true,
   }) {
     device = InMemoryKeyValueStore(<String, Object>{
       // Dem Gast und dem Gerät.
@@ -63,6 +64,7 @@ void main() {
     container = ProviderContainer(
       overrides: [
         authRepositoryProvider.overrideWithValue(auth),
+        inAppAccountDeletionProvider.overrideWithValue(inAppDeletion),
         firstLaunchStoreProvider.overrideWithValue(
           KeyValueFirstLaunchStore(device),
         ),
@@ -124,6 +126,28 @@ void main() {
     expect(container.read(authSessionProvider).userId, 'user-1');
     expect(auth.signOutCount, 0);
   }
+
+  // P73: bis Dairens neuer Löschweg live ist (D10), darf nichts in der App
+  // den alten Server-Aufruf erreichen, auch kein Aufruf am Knopf vorbei.
+  group('Schalter aus (P73)', () {
+    test('der Standard ist aus, solange D10 offen ist', () {
+      expect(inAppAccountDeletionLive, isFalse);
+      final ProviderContainer plain = ProviderContainer();
+      addTearDown(plain.dispose);
+      expect(plain.read(inAppAccountDeletionProvider), isFalse);
+    });
+
+    test('delete() fragt den Server nicht und rührt nichts an', () async {
+      start(inAppDeletion: false);
+      await delete();
+
+      expect(status(), AccountDeletionStatus.idle);
+      expect(auth.deleteAccountCount, 0);
+      expect(auth.accountExistsCount, 0);
+      expect(stored(pending), isNull);
+      expectNothingTouched();
+    });
+  });
 
   group('Erfolg', () {
     test('meldet ab und lässt vom Konto nichts am Gerät', () async {

@@ -10,6 +10,25 @@ import 'package:fact_app/features/identity/presentation/notifiers/auth_providers
 import 'package:fact_app/features/identity/presentation/notifiers/sign_out_notifier.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+/// Ob „Konto löschen“ in der App den Server ruft (P14) oder per E-Mail
+/// beantragt wird (P73).
+///
+/// **Der eine Schalter für den Rückweg.** Dairen (D10, 21.12.2026): die
+/// Migration `20261216120000_delete_account.sql` geht so nicht live, und bis
+/// der neue Löschweg läuft, darf die App das Löschen nicht als betriebsbereit
+/// zeigen. Steht der neue Weg, wird hier `true` gesetzt; Profil und
+/// [AccountDeletionNotifier] lesen nur [inAppAccountDeletionProvider]. Der
+/// Test `der Standard ist aus, solange D10 offen ist` in
+/// `test/app/account/account_deletion_test.dart` fällt dann absichtlich und
+/// wird mit umgestellt.
+const bool inAppAccountDeletionLive = false;
+
+/// [inAppAccountDeletionLive] als Provider, damit Tests den P14-Weg
+/// weiter prüfen können, solange er in der App nicht erreichbar ist.
+final Provider<bool> inAppAccountDeletionProvider = Provider<bool>(
+  (ref) => inAppAccountDeletionLive,
+);
+
 /// Wo das Löschen des Kontos steht. Alles außer [idle] zeigt
 /// `AccountDeletionOverlay` über der App.
 enum AccountDeletionStatus {
@@ -62,7 +81,11 @@ class AccountDeletionNotifier extends Notifier<AccountDeletionStatus> {
   }
 
   /// Löscht das angemeldete Konto. Die Bestätigung holt der Aufrufer ein.
+  ///
+  /// Tut nichts, solange [inAppAccountDeletionProvider] aus ist (P73): kein
+  /// Aufruf am Profil vorbei soll den alten Server-Weg erreichen.
   Future<void> delete() async {
+    if (!ref.read(inAppAccountDeletionProvider)) return;
     final String? userId = ref.read(authSessionProvider).userId;
     if (userId == null || state == AccountDeletionStatus.running) {
       return;

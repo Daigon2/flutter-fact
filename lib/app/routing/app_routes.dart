@@ -607,6 +607,9 @@ class ProfileRoute extends GoRouteData with $ProfileRoute {
             ref.read(accountSignOutProvider.notifier).signOut(),
             origin: 'app.account.sign_out',
           ),
+          // P73: bis Dairens neuer Löschweg live ist (D10), beantragt man
+          // das Löschen per E-Mail. Der Schalter steht an einer Stelle.
+          inAppDeletion: ref.watch(inAppAccountDeletionProvider),
           onDeleteAccount: () => reportDetached(
             ref.read(accountDeletionProvider.notifier).delete(),
             origin: 'app.account.delete',

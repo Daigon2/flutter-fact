@@ -235,6 +235,13 @@ void main() {
         'collect.notice.alreadyCollected',
         // P72: die Datenschutzerklärung geht nicht auf (J68).
         'legal.privacyOpenFailed',
+        // P73: Konto löschen per E-Mail, bis D10 erledigt ist (J72).
+        'profil.deleteByMailTitle',
+        'profil.deleteByMailBody',
+        'profil.deleteByMailBtn',
+        'profil.deleteByMailOpenFailed',
+        'profil.deleteMailSubject',
+        'profil.deleteMailBody',
       });
     });
 

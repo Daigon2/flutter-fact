@@ -9,7 +9,8 @@ keine Rechtsberatung.
 
 Anbieter in den Stores soll **Renova Studio** sein (Janek, 21.12.2026).
 Renova Studio ist ein **Kleingewerbe**, also ein Einzelunternehmen (Janek,
-21.12.2026). Damit gilt in Abschnitt 2 jeweils der Fall „Einzelunternehmen“:
+21.12.2026). Entschieden (J70): Die App läuft unter Janeks Namen, Google über
+sein bestehendes Privatkonto, Apple als Person. Website: `www.fact-guide.com`. Damit gilt in Abschnitt 2 jeweils der Fall „Einzelunternehmen“:
 bei Apple Anmeldung als Person, bei Google Privatkonto oder, falls D&B eine
 Nummer vergibt, Organisationskonto.
 
@@ -27,7 +28,7 @@ später Wochen kosten, wenn er erst nach „Backend fertig“ beginnt.
 | Geschlossener Test bei Google: 12 Tester, 14 Tage ohne Unterbrechung (nur Privatkonten) | 14 Tage plus Prüfung des Produktionsantrags | Janek, Dairen |
 | Website mit Datenschutzerklärung, Impressum, AGB, Support, Löschseite | 1 bis 3 Wochen mit rechtlicher Prüfung | Janek, Texte von Claude |
 | Zugang zu macOS für iOS-Builds (Mac oder Cloud-Build) und erster iOS-Build | 1 bis 5 Tage, beim ersten Build fast sicher Nacharbeit | Dairen |
-| Backend live: Migrationen, Backups, neuer Löschweg | hängt an Dairen | Dairen, Claude |
+| Backend live: Migrationen eingespielt, Sicherung, Mailversand, Redaktionsrolle und erste Münchner Fakten | hängt an Dairen | Dairen, Claude, Janek |
 
 ## 2. Die Kontoart
 
@@ -78,7 +79,7 @@ die Frage vor die Kontoanlage.
 
 | Anforderung | Store | Stand im Repo | Was fehlt | Paket |
 |---|---|---|---|---|
-| App-Kennung endgültig (nach dem ersten Upload nicht mehr änderbar) | beide | drei verschiedene: Android `de.factapp.fact_app`, iOS `de.factapp.factApp`, Deep Link `de.factapp.fact` | Entscheidung, ob `factapp.de` uns gehört; eine Kennung für beide | P81 |
+| App-Kennung endgültig (nach dem ersten Upload nicht mehr änderbar) | beide | entschieden 22.12.2026: `com.factguide.app` für Android und iOS (J71); heute noch drei alte Kennungen im Code | vereinheitlichen vor dem ersten Upload | P81 |
 | Release-Signatur, AAB, Play App Signing | Google | Release mit Debug-Schlüssel signiert | Upload-Schlüssel außerhalb des Repos, `key.properties`, CI-Secret | P82, Dairen |
 | Target API 36 | Google | erfüllt (Flutter 3.44.1) | nichts | |
 | 16-KB-Speicherseiten (Updates ohne ab 01.02.2027 gesperrt) | Google | [ungeprüft] für MapLibre | Prüfung im APK Analyzer | P82 |
@@ -130,8 +131,10 @@ Deshalb Play App Signing nutzen.
 
 ## 5. Zeitplan
 
-T0 ist der Tag, an dem das Backend live ist (Migrationen eingespielt, Backups,
-neuer Löschweg). Er hängt an Dairen.
+T0 ist der Tag, an dem das Backend live ist und Inhalte hat: Migrationen
+eingespielt (P91), Sicherung (J73), Mailversand (J76), Redaktionsrolle für
+Janek und erste Münchner Fakten. Er hängt vor allem an Dairen. Der neue
+Löschweg gehört nicht zu T0, sondern muss vor dem Einreichen stehen.
 
 Voraussetzung für die Zahlen: Konten, DSA-Angaben, Website und erster
 iOS-Build sind **vor T0** erledigt. Sonst verschiebt sich alles um diesen
