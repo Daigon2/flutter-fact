@@ -16,7 +16,7 @@ steht in den Dokumenten der Tabelle.
 
 ## Stand
 
-**Zuletzt aktualisiert:** 22.12.2026, nach P22 bis P24, P54, P56 bis P58, P17 bis P21b, P25, P59, dem Abgleich P55, P60 bis P66, P44a bis P44d, P67 bis P73, P91, Go-live-Plan P80.
+**Zuletzt aktualisiert:** 22.12.2026, nach P22 bis P24, P54, P56 bis P58, P17 bis P21b, P25, P59, dem Abgleich P55, P60 bis P66, P44a bis P44d, P67 bis P73, P91, P92, Go-live-Plan P80.
 
 - **35 von 50 Schritten** stehen auf `[x]`: 1 bis 22, 25 bis 27, 31, 33 bis 37,
   39 und 45 bis 47. Davon sind **20, 22 und 31 nur lokal fertig.**
@@ -35,10 +35,10 @@ steht in den Dokumenten der Tabelle.
 ## Als Nächstes
 
 Die Reihenfolge steht in `docs/rebuild/queue.md` und wird nur dort gepflegt.
-Das oberste offene Paket ist dran. Stand 22.12.2026: P72, P73 und **P91** sind
+Das oberste offene Paket ist dran. Stand 22.12.2026: P72, P73, **P91** und P92 sind
 gebaut. P91 macht den Datenbank-Stand einspielbar: Dairen prüft diesen einen PR
 gegen eine frische Datenbank und spielt dann alles in einem Schritt ein. Als
-Nächstes P92 bis P95, P74, P75, P77 und die Store-Pakete (Plan in
+Nächstes P93 bis P96, P74, P75, P77 und die Store-Pakete (Plan in
 `docs/store/go-live.md`). Was Dairen tun muss, steht englisch in
 `docs/handover/dairen-todo.md`; `AGENTS.md` führt sein Codex dorthin. Diese
 Liste in jedem Paket mitpflegen. Janek hat am 21. und 22.12. J20, J30, J31,
@@ -100,6 +100,15 @@ Die letzten fünf Einträge, neueste zuerst. Wer einen neuen einträgt, streicht
 den ältesten; die vollständigen Einträge bis zum 04.09.2026 stehen im Archiv
 `docs/protocol/2026-08-bis-12.md`, neuere werden dort angehängt.
 
+### 22.12.2026, Fakten archivieren (P92)
+
+`archive_fact` für Redaktion und Admin, gebaut wie `publish_fact` (Version,
+Grund, `audit_log`, wiederholbar). Archivierte Fakten verschwinden aus Karte,
+Jagd, Rätseln und Daily; wer sie gesammelt hat, behält sie samt Münzen (J74)
+und liest sie über `get_my_archived_facts` (J79, App-Teil P96). **Überraschend:**
+Daily-Geschichten zu archivierten Fakten blieben im Feed stehen (E-214), und der
+Stadtfortschritt hätte dem Sammler den Fakt wieder abgezogen (E-215).
+
 ### 22.12.2026, Einspielbarer Datenbank-Stand (P91, P76)
 
 Die nie ausgespielten Migrationen sind an Ort und Stelle umgebaut: die
@@ -139,12 +148,3 @@ und Englisch, nur mit dem, was `delete_my_account` wirklich löscht.
 **Überraschend:** das Team kann ein fremdes Konto heute gar nicht löschen,
 die Funktion nimmt nur das eigene, und das Dashboard scheitert an `on delete
 restrict`; daher J67 (E-Mail, ein Monat, Skript von Dairen).
-
-### 19.12.2026, Kiosk unabhängig geprüft (P70)
-
-Ein Prüfer, der den Kiosk nicht gebaut hat, fand nichts Schweres (Doppelkauf,
-Minus, fremde Münzen halten), aber vier kleine Fehler; alle mit Test behoben:
-Guthaben nach Kauf und Aufstieg neu gelesen, Besitz aus `owned_items` statt
-aus dem Katalog, `pay_level_rewards` sperrt die Regel (Migration
-`20261219100000`). **Überraschend:** die Quittung einer wiederholten
-Operation trägt das alte Guthaben, idempotent heißt nicht aktuell (E-202ff.).
