@@ -96,6 +96,8 @@ the scavenger hunt and the compass. None of this sends it to us.
    stored with the story and, if we publish it, becomes the story's public
    place on the map (section 6).
 
+The card that explains location in the app names the same two cases.
+
 The legal basis is Art. 6(1)(b) GDPR. You grant access to location on the
 device through your operating system's permission prompt.
 

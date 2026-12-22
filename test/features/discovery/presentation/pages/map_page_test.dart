@@ -39,6 +39,7 @@ import 'package:fact_app/features/discovery/presentation/notifiers/map_settle_pr
 import 'package:fact_app/features/discovery/presentation/notifiers/user_location_providers.dart';
 import 'package:fact_app/features/discovery/presentation/pages/map_page.dart';
 import 'package:fact_app/features/discovery/presentation/user_marker_cues.dart';
+import 'package:fact_app/features/discovery/presentation/widgets/map_attribution.dart';
 import 'package:fact_app/features/discovery/presentation/widgets/map_top_chrome.dart';
 import 'package:fact_app/features/facts/application/collected_facts_providers.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_id.dart';
@@ -358,6 +359,43 @@ void main() {
         expect(anchorOf(anchor), findsOneWidget, reason: anchor.value);
       }
       expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('P83: der Kartennachweis steht unten links über der Leiste', (
+      tester,
+    ) async {
+      // Die Höhe der Tab-Leiste kommt in der App als unteres Padding an
+      // (`Scaffold.extendBody`); hier steht sie für die Leiste.
+      const double barHeight = 90;
+      tester.view.padding = const FakeViewPadding(bottom: barHeight * 3);
+      addTearDown(tester.view.reset);
+      await pumpPage(tester, container: newContainer());
+      await tester.pumpAndSettle();
+
+      final Finder attribution = find.byType(MapAttribution);
+      expect(attribution, findsOneWidget);
+      final Rect rect = tester.getRect(attribution);
+      final Size screen =
+          tester.view.physicalSize / tester.view.devicePixelRatio;
+      expect(rect.left, MapAttribution.sideInset);
+      expect(rect.bottom, screen.height - barHeight - MapAttribution.bottomGap);
+      expect(
+        find.text('© OpenStreetMap-Mitwirkende · OpenFreeMap · © OpenMapTiles'),
+        findsOneWidget,
+      );
+      // Ein Tipp trifft ihn und nicht eine Ebene darüber.
+      final Finder chipFinder = find.descendant(
+        of: attribution,
+        matching: find.byType(DecoratedBox),
+      );
+      final RenderObject chip = tester.renderObject(chipFinder);
+      expect(
+        tester
+            .hitTestOnBinding(tester.getCenter(chipFinder))
+            .path
+            .any((entry) => entry.target == chip),
+        isTrue,
+      );
     });
 
     testWidgets('zeigt einem Gast ohne Stadt den leeren Stand', (tester) async {

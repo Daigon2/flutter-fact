@@ -102,6 +102,8 @@ Fakten, die Schnitzeljagd und den Kompass. Dafür geht er nicht an uns.
    der Geschichte. Er wird mit ihr gespeichert und wird, wenn wir die Geschichte
    veröffentlichen, zu ihrem öffentlichen Ort auf der Karte (Abschnitt 6).
 
+Die Erklärkarte vor der Standortabfrage in der App nennt dieselben zwei Fälle.
+
 Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO. Den Zugriff auf den Standort am
 Gerät erlaubst du über die Abfrage deines Betriebssystems.
 

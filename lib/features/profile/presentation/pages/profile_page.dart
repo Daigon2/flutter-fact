@@ -48,6 +48,8 @@ class ProfilePage extends ConsumerWidget {
     required this.onReplayTutorial,
     required this.ranking,
     required this.rankingVisibility,
+    required this.onOpenImprint,
+    required this.appVersion,
     this.medals,
     this.dailyOnMap,
     this.creatorHint,
@@ -59,10 +61,21 @@ class ProfilePage extends ConsumerWidget {
   /// Adresse der Datenschutzerklärung, dieselbe Seite wie `privacy.html` in
   /// der PWA (`screen-profil.jsx:2157`).
   ///
-  /// Seit P72 ein Link, der die Seite im Browser öffnet (D6). Das Impressum
-  /// fehlt wie in der PWA, bis die Seite fertig ist (`FACT_IMPRESSUM_READY`,
-  /// `screen-profil.jsx:2162`).
+  /// Seit P72 ein Link, der die Seite im Browser öffnet (D6). Das Impressum,
+  /// das die PWA bis zu einer fertigen Seite ausblendet
+  /// (`FACT_IMPRESSUM_READY`, `screen-profil.jsx:2162`), zeigt die App seit
+  /// P83 selbst an ([onOpenImprint]).
   static const String privacyAddress = privacyPolicyAddress;
+
+  /// Der Name auf der Lizenzseite, wie `MaterialApp.title`.
+  static const String appName = 'FACT';
+
+  /// Öffnet das Impressum in der App (P83). Die Route gehört der App.
+  final VoidCallback onOpenImprint;
+
+  /// Die Version der App, etwa `1.0.0 (1)` (P83). Sie gehört der App
+  /// (`lib/app/app_version.dart`), die Route reicht sie herein.
+  final String appVersion;
 
   /// Ob ein Konto angemeldet ist.
   final bool isSignedIn;
@@ -425,7 +438,56 @@ class ProfilePage extends ConsumerWidget {
       );
   }
 
-  /// `screen-profil.jsx:2155-2179`.
+  /// Öffnet eine vorbereitete Mail an den Support, mit der Version im Text
+  /// (P83). Geht kein Mailprogramm auf, nennt eine Meldung die Adresse.
+  Future<void> _openSupport(
+    BuildContext context,
+    WidgetRef ref,
+    AppStrings strings,
+  ) async {
+    // Vor der Lücke holen: danach ist der Kontext womöglich nicht mehr da.
+    final ScaffoldMessengerState? messenger = ScaffoldMessenger.maybeOf(
+      context,
+    );
+    final bool opened = await ref
+        .read(linkOpenerProvider)
+        .open(
+          supportMailUri(
+            subject: strings.text('profil.supportMailSubject'),
+            body: strings.text(
+              'profil.supportMailBody',
+              params: <String, String>{'version': appVersion},
+            ),
+          ),
+        );
+    if (opened) return;
+    messenger
+      ?..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(
+            strings.text(
+              'profil.supportOpenFailed',
+              params: const <String, String>{'address': supportEmailAddress},
+            ),
+          ),
+        ),
+      );
+  }
+
+  /// Flutters Lizenzseite mit Name, Version und dem Nachweis der Kartendaten
+  /// (P83). Über dem ganzen Bildschirm, ohne Tab-Leiste: die Liste ist lang.
+  void _openLicenses(BuildContext context, AppStrings strings) =>
+      showLicensePage(
+        context: context,
+        applicationName: appName,
+        applicationVersion: appVersion,
+        applicationLegalese: strings.text('imprint.mapDataBody'),
+        useRootNavigator: true,
+      );
+
+  /// `screen-profil.jsx:2155-2179`, dazu Impressum, Hilfe, Lizenzen und
+  /// Version (P83).
   Widget _legal(
     BuildContext context,
     WidgetRef ref,
@@ -458,6 +520,17 @@ class ProfilePage extends ConsumerWidget {
         // Wirkung auf die Ansage.
         child: Semantics(link: true, child: const Text(privacyAddress)),
       ),
+      const SizedBox(height: 4),
+      _LegalRow(label: strings.text('profil.imprint'), onTap: onOpenImprint),
+      _LegalRow(
+        label: strings.text('profil.support'),
+        subtitle: supportEmailAddress,
+        onTap: () => unawaited(_openSupport(context, ref, strings)),
+      ),
+      _LegalRow(
+        label: strings.text('profil.licenses'),
+        onTap: () => _openLicenses(context, strings),
+      ),
       if (isSignedIn) ...<Widget>[
         const SizedBox(height: 8),
         TextButton(
@@ -474,6 +547,18 @@ class ProfilePage extends ConsumerWidget {
           child: Text(strings.text('profil.deleteAccount')),
         ),
       ],
+      // P83: die Hilfe fragt nach der Version (`docs/legal/support.de.md`).
+      const SizedBox(height: 8),
+      Text(
+        strings.text(
+          'profil.version',
+          params: <String, String>{'version': appVersion},
+        ),
+        style: FactTypography.bodyText.copyWith(
+          fontSize: 12.5,
+          color: colors.ink3Text,
+        ),
+      ),
     ],
   );
 
@@ -497,4 +582,65 @@ class ProfilePage extends ConsumerWidget {
     ),
     child: Text(strings.text('profil.signOut')),
   );
+}
+
+/// Ein Eintrag unter Rechtliches, der eine Seite oder Mail öffnet (P83):
+/// Beschriftung, darunter wahlweise ein Hinweis, rechts ein Pfeil wie bei
+/// `linkRow` der PWA (`screen-profil.jsx:2157-2167`).
+///
+/// Bündig mit dem Link zur Datenschutzerklärung darüber, deshalb ohne
+/// eigenen Seitenabstand und nicht als [ProfileSettingRow].
+class _LegalRow extends StatelessWidget {
+  const _LegalRow({required this.label, required this.onTap, this.subtitle});
+
+  final String label;
+  final String? subtitle;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final FactColors colors = context.factColors;
+    return Semantics(
+      button: true,
+      container: true,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 48),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 6),
+            child: Row(
+              children: <Widget>[
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: <Widget>[
+                      Text(
+                        label,
+                        style: FactTypography.heading.copyWith(
+                          fontSize: 14,
+                          color: colors.ink,
+                        ),
+                      ),
+                      if (subtitle case final String sub)
+                        Text(
+                          sub,
+                          style: FactTypography.bodyText.copyWith(
+                            fontSize: 12.5,
+                            color: colors.ink3Text,
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+                Icon(Icons.chevron_right, size: 20, color: colors.ink3Text),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }

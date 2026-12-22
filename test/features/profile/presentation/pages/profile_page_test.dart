@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:fact_app/app/account/account_deletion.dart';
 import 'package:fact_app/app/app.dart';
+import 'package:fact_app/app/app_version.dart';
 import 'package:fact_app/app/onboarding/onboarding_providers.dart';
 import 'package:fact_app/app/onboarding/tour_overlay.dart';
 import 'package:fact_app/app/onboarding/tour_store.dart';
@@ -27,6 +28,7 @@ import 'package:fact_app/features/identity/presentation/pages/new_password_page.
 import 'package:fact_app/features/identity/presentation/pages/signup_page.dart';
 import 'package:fact_app/features/identity/presentation/pages/splash_page.dart';
 import 'package:fact_app/features/identity/presentation/widgets/auth_field.dart';
+import 'package:fact_app/features/profile/presentation/pages/imprint_page.dart';
 import 'package:fact_app/features/profile/presentation/pages/profile_page.dart';
 import 'package:fact_app/features/progression/application/leaderboard_providers.dart';
 import 'package:fact_app/features/progression/application/medal_providers.dart';
@@ -165,8 +167,8 @@ void main() {
       await tapText(tester, 'Rechtliches & Konto');
       expect(find.text('Datenschutz'), findsOneWidget);
       expect(find.text(ProfilePage.privacyAddress), findsOneWidget);
-      // Das Impressum ist wie in der PWA verborgen, bis es fertig ist.
-      expect(find.text('Impressum'), findsNothing);
+      // P83: anders als in der PWA ist das Impressum da (E-249).
+      expect(find.text('Impressum'), findsOneWidget);
 
       await tapText(tester, 'Rechtliches & Konto');
       expect(find.text(ProfilePage.privacyAddress), findsNothing);
@@ -554,6 +556,134 @@ void main() {
     }
   });
 
+  // P83: Impressum, Hilfe, Lizenzen und Version. Für Gast und Konto gleich,
+  // deshalb hier als Gast.
+  group('Pflichtangaben (P83)', () {
+    Future<void> openLegal(WidgetTester tester) async {
+      await openProfile(tester);
+      await tapText(tester, 'Rechtliches & Konto');
+    }
+
+    testWidgets('Rechtliches zeigt Impressum, Hilfe, Lizenzen und Version', (
+      WidgetTester tester,
+    ) async {
+      await pumpApp(tester);
+      await openLegal(tester);
+
+      expect(find.text('Impressum'), findsOneWidget);
+      expect(find.text('Hilfe und Kontakt'), findsOneWidget);
+      expect(find.text(supportEmailAddress), findsOneWidget);
+      expect(find.text('Open-Source-Lizenzen'), findsOneWidget);
+      expect(find.text('Version $appVersionLabel'), findsOneWidget);
+    });
+
+    testWidgets('das Impressum öffnet sich in der App und führt zurück', (
+      WidgetTester tester,
+    ) async {
+      await pumpApp(tester);
+      await openLegal(tester);
+
+      await tapText(tester, 'Impressum');
+
+      expect(find.byType(ImprintPage), findsOneWidget);
+      expect(find.textContaining('Janek Postpischil'), findsWidgets);
+      expect(links.opened, isEmpty);
+      // Im Zweig des Profils, die Tab-Leiste bleibt.
+      expect(find.byType(FloatingTabBar), findsOneWidget);
+
+      await tester.tap(find.bySemanticsLabel('‹ Profil'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(ImprintPage), findsNothing);
+      expect(find.byType(ProfilePage), findsOneWidget);
+    });
+
+    testWidgets('„Hilfe und Kontakt“ öffnet eine Mail mit der Version', (
+      WidgetTester tester,
+    ) async {
+      await pumpApp(tester);
+      await openLegal(tester);
+
+      await tapText(tester, 'Hilfe und Kontakt');
+
+      expect(links.opened, <Uri>[
+        supportMailUri(
+          subject: 'FACT: Frage oder Problem',
+          body: 'Worum geht es?\n\n\n\nFACT-Version: $appVersionLabel',
+        ),
+      ]);
+      expect(find.byType(SnackBar), findsNothing);
+    });
+
+    testWidgets('auf Englisch kommt die Support-Mail auf Englisch', (
+      WidgetTester tester,
+    ) async {
+      await pumpApp(tester, language: AppLanguage.en);
+      await openProfile(tester);
+      await tapText(tester, 'Legal & account');
+
+      await tapText(tester, 'Help and contact');
+
+      final Uri mail = links.opened.single;
+      expect(mail.path, supportEmailAddress);
+      expect(mail.queryParameters['subject'], 'FACT: question or problem');
+      expect(
+        mail.queryParameters['body'],
+        'What is it about?\n\n\n\nFACT version: $appVersionLabel',
+      );
+    });
+
+    testWidgets('geht kein Mailprogramm auf, nennt eine Meldung die Adresse', (
+      WidgetTester tester,
+    ) async {
+      await pumpApp(tester, linkOpens: false);
+      await openLegal(tester);
+
+      await tapText(tester, 'Hilfe und Kontakt');
+
+      expect(links.opened, hasLength(1));
+      expect(
+        find.descendant(
+          of: find.byType(SnackBar),
+          matching: find.text(
+            'Das E-Mail-Programm ließ sich nicht öffnen. Schreib uns bitte '
+            'an $supportEmailAddress.',
+          ),
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('die Lizenzseite nennt App und Version', (
+      WidgetTester tester,
+    ) async {
+      await pumpApp(tester);
+      await openLegal(tester);
+
+      await tester.ensureVisible(find.text('Open-Source-Lizenzen'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Open-Source-Lizenzen'));
+      // Kein `pumpAndSettle`: die Lizenzseite zeigt beim Laden einen
+      // drehenden Kreis, der nie zur Ruhe kommt.
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+
+      expect(find.byType(LicensePage), findsOneWidget);
+      expect(find.text('FACT'), findsWidgets);
+      expect(find.text(appVersionLabel), findsOneWidget);
+    });
+
+    testWidgets('aufgeklappt erfüllt Rechtliches die Prüfungen', (
+      WidgetTester tester,
+    ) async {
+      holdPlatformViews(tester);
+      await pumpApp(tester, screen: _tall);
+      await openLegal(tester);
+
+      await expectMeetsGuidelines(tester, skip: guidelinesAwaitingDecision);
+    });
+  });
+
   // P73: bis Dairens neuer Löschweg live ist (D10), beantragt man das
   // Löschen per E-Mail. Der Eintrag bleibt, weil beide Stores ihn in der App
   // verlangen. Der Schalter steht hier auf dem Standard.
@@ -583,7 +713,14 @@ void main() {
       await openMailDialog(tester);
 
       expect(find.text('Dein Konto löschen'), findsOneWidget);
-      expect(find.textContaining(accountDeletionEmailAddress), findsOneWidget);
+      // Im Dialog; seit P83 steht die Adresse auch unter „Hilfe und Kontakt“.
+      expect(
+        find.descendant(
+          of: find.byType(Dialog),
+          matching: find.textContaining(accountDeletionEmailAddress),
+        ),
+        findsOneWidget,
+      );
       expect(find.textContaining('innerhalb eines Monats'), findsOneWidget);
       expect(find.textContaining('Sammlung'), findsOneWidget);
       expect(

@@ -118,6 +118,8 @@ void main() {
     expect(const CollectionRoute().location, '/collection');
     expect(const ChallengesRoute().location, '/challenges');
     expect(const ProfileRoute().location, '/profile');
+    // P83: im Zweig des Profils, die Tab-Leiste bleibt sichtbar.
+    expect(const ImprintRoute().location, '/profile/imprint');
     expect(const SplashRoute().location, '/splash');
     expect(const KioskRoute().location, '/kiosk');
     expect(const LoginRoute().location, '/login');

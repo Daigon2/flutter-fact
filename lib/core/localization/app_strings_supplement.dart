@@ -65,8 +65,13 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     // `collect_fact` bekommt Breite und Länge. Wer den Standort an einer
     // weiteren Stelle verschickt, etwa für den Fußweg (P41), muss diesen Satz
     // vorher ändern.
+    //
+    // P83 (E-238): Janeks Satz aus J13 sagte „nur beim Sammeln … nicht
+    // gespeichert“. Der Creator schickt den Standort aber mit jeder
+    // Geschichte, und dort wird er gespeichert. Der neue Satz nennt beide
+    // Fälle wie Abschnitt 4 der Datenschutzerklärung. Vorläufig, J84.
     'map.locPrime.bodyTrue':
-        'Damit FACT dir zeigt, was um dich herum passiert ist, braucht die App deinen Standort. Er geht nur beim Sammeln an FACT und wird dort nicht gespeichert.',
+        'Damit FACT dir zeigt, was um dich herum passiert ist, braucht die App deinen Standort. FACT bekommt ihn nur in zwei Fällen: beim Sammeln, um zu prüfen, ob du vor Ort bist, und wenn du eine eigene Geschichte einreichst. Dann wird er als Ort der Geschichte gespeichert.',
     // Tutorial, Schritt 4 nur über das Reisebuch (P47, J10).
     'tour.journal.body':
         'Im Reisebuch findest du jede Geschichte wieder, die du gesammelt hast.',
@@ -642,6 +647,36 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
         'Das hat nicht geklappt. Prüf deine Verbindung und versuch es noch einmal.',
     // Namensfilter (P84): der Server lehnt den Namen ab (23514).
     'username.notAllowed': 'Nicht erlaubt',
+    // P83: Pflichtangaben. Die PWA versteckt das Impressum
+    // (`FACT_IMPRESSUM_READY`, `screen-profil.jsx:2162`) und hat weder Hilfe,
+    // Lizenzseite, Version noch einen Kartennachweis (E-247, E-249). Der
+    // Text des Impressums folgt dem Entwurf `docs/legal/impressum.de.md`;
+    // alles vorläufig, J84.
+    'profil.support': 'Hilfe und Kontakt',
+    'profil.supportOpenFailed':
+        'Das E-Mail-Programm ließ sich nicht öffnen. Schreib uns bitte an {address}.',
+    'profil.supportMailSubject': 'FACT: Frage oder Problem',
+    'profil.supportMailBody': 'Worum geht es?\n\n\n\nFACT-Version: {version}',
+    'profil.licenses': 'Open-Source-Lizenzen',
+    'profil.version': 'Version {version}',
+    'imprint.operator': 'Angaben gemäß § 5 DDG',
+    'imprint.contact': 'Kontakt',
+    'imprint.email': 'E-Mail: {address}',
+    'imprint.responsible':
+        'Verantwortlich für den Inhalt nach § 18 Abs. 2 MStV',
+    'imprint.dispute': 'Verbraucherstreitbeilegung',
+    'imprint.disputeBody':
+        'Wir sind nicht bereit und nicht verpflichtet, an Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen.',
+    'imprint.mapData': 'Kartendaten',
+    'imprint.mapDataBody':
+        'Kartendaten © OpenStreetMap-Mitwirkende, verfügbar unter der Open Database License. Kartenkacheln von OpenFreeMap, Kartenschema © OpenMapTiles.',
+    // Kartennachweis, immer sichtbar auf der Karte (P83). Die PWA schaltet
+    // ihn auf der Hauptkarte ab (`attributionControl: false`,
+    // `screen-map.jsx:2934`, E-247).
+    'map.attribution.osm': '© OpenStreetMap-Mitwirkende',
+    'map.attribution.hint': 'Öffnet die Urheberrechtsseite von OpenStreetMap',
+    'map.attribution.openFailed':
+        'Die Seite ließ sich nicht öffnen. Du findest sie unter {address}.',
   },
   AppLanguage.en: <String, String>{
     'auth.divider.or': 'or',
@@ -656,7 +691,7 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'tour.hunt.body':
         'Tap “{tabHunt}” at the bottom to start a scavenger hunt through the city.',
     'map.locPrime.bodyTrue':
-        'To show you what happened right where you are standing, FACT needs your location. It is only sent to FACT when you collect a story and is not stored.',
+        'To show you what happened right where you are standing, FACT needs your location. FACT only receives it in two cases: when you collect a story, to check that you are really there, and when you submit a story of your own. It is then saved as that story\'s location.',
     'tour.journal.body':
         'Your Travel Book keeps every story you\'ve collected.',
     'challenge.hotspot.noCityHere':
@@ -973,6 +1008,29 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'moderation.error.unavailable':
         "That didn't work. Check your connection and try again.",
     'username.notAllowed': 'Not allowed',
+    'profil.support': 'Help and contact',
+    'profil.supportOpenFailed':
+        "Couldn't open your email app. Please write to us at {address}.",
+    'profil.supportMailSubject': 'FACT: question or problem',
+    'profil.supportMailBody':
+        'What is it about?\n\n\n\nFACT version: {version}',
+    'profil.licenses': 'Open-source licences',
+    'profil.version': 'Version {version}',
+    'imprint.operator':
+        'Information under Section 5 DDG (German Digital Services Act)',
+    'imprint.contact': 'Contact',
+    'imprint.email': 'Email: {address}',
+    'imprint.responsible': 'Responsible for content under Section 18(2) MStV',
+    'imprint.dispute': 'Consumer dispute resolution',
+    'imprint.disputeBody':
+        'We are neither willing nor obliged to take part in dispute resolution proceedings before a consumer arbitration board.',
+    'imprint.mapData': 'Map data',
+    'imprint.mapDataBody':
+        'Map data © OpenStreetMap contributors, available under the Open Database License. Map tiles by OpenFreeMap, map schema © OpenMapTiles.',
+    'map.attribution.osm': '© OpenStreetMap contributors',
+    'map.attribution.hint': 'Opens the OpenStreetMap copyright page',
+    'map.attribution.openFailed':
+        "Couldn't open the page. You can find it at {address}.",
   },
 };
 

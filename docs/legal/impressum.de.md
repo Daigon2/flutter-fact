@@ -38,4 +38,4 @@ deren Abschaltung im Juli 2025 nicht mehr nötig]
 ## Kartendaten
 
 Kartendaten © OpenStreetMap-Mitwirkende, verfügbar unter der Open Database
-License. Kartenkacheln von OpenFreeMap.
+License. Kartenkacheln von OpenFreeMap, Kartenschema © OpenMapTiles.

@@ -16,7 +16,7 @@ steht in den Dokumenten der Tabelle.
 
 ## Stand
 
-**Zuletzt aktualisiert:** 22.12.2026, nach P22 bis P24, P54, P56 bis P58, P17 bis P21b, P25, P59, dem Abgleich P55, P60 bis P66, P44a bis P44d, P67 bis P75, P77, P81, P84, P89, P90, P91 bis P94, P96, Go-live-Plan P80.
+**Zuletzt aktualisiert:** 22.12.2026, nach P22 bis P24, P54, P56 bis P58, P17 bis P21b, P25, P59, dem Abgleich P55, P60 bis P66, P44a bis P44d, P67 bis P75, P77, P81, P83, P84, P89, P90, P91 bis P94, P96, Go-live-Plan P80.
 
 - **35 von 50 Schritten** stehen auf `[x]`: 1 bis 22, 25 bis 27, 31, 33 bis 37,
   39 und 45 bis 47. Davon sind **20, 22 und 31 nur lokal fertig.**
@@ -35,7 +35,7 @@ steht in den Dokumenten der Tabelle.
 ## Als Nächstes
 
 Die Reihenfolge steht in `docs/rebuild/queue.md` und wird nur dort gepflegt.
-Das oberste offene Paket ist dran. Stand 22.12.2026: P72 bis P75, P77, P81, P84, P89, P90, **P91** bis P94 und P96 sind
+Das oberste offene Paket ist dran. Stand 22.12.2026: P72 bis P75, P77, P81, P83, P84, P89, P90, **P91** bis P94 und P96 sind
 gebaut. P91 macht den Datenbank-Stand einspielbar: Dairen prüft diesen einen PR
 gegen eine frische Datenbank und spielt dann alles in einem Schritt ein. Als
 Nächstes P95 (wartet auf Janeks Ja zum Download) und die Store-Pakete (Plan in
@@ -100,6 +100,16 @@ Die letzten fünf Einträge, neueste zuerst. Wer einen neuen einträgt, streicht
 den ältesten; die vollständigen Einträge bis zum 04.09.2026 stehen im Archiv
 `docs/protocol/2026-08-bis-12.md`, neuere werden dort angehängt.
 
+### 22.12.2026, Pflichtangaben in der App (P83)
+
+Unter „Rechtliches & Konto“ stehen Impressum (in der App, Anschrift noch als
+sichtbarer Platzhalter, E-250), „Hilfe und Kontakt“ per Mail an
+support@fact-guide.com, die Open-Source-Lizenzen und die Version. Die Karte
+nennt immer OpenStreetMap, OpenFreeMap und OpenMapTiles; ein Tipp öffnet die
+OSM-Seite. Der Standort-Satz sagt jetzt auch, dass eine eingereichte Geschichte
+ihren Ort mitschickt (E-238, J84). **Überraschend:** MapLibre zeigte nur ein
+kleines „i“, und das verschwand unter der Tab-Leiste (E-248).
+
 ### 22.12.2026, Melden und Blockieren (P84)
 
 Server: Meldungen zu Geschichten und Spielern, Blocks, Namensfilter, 82
@@ -136,12 +146,3 @@ Netzfehlern laufen auf der monotonen Uhr. Der Vertrag bleibt `p_measured_at`,
 keine Migration. **Überraschend:** Dairens `age_ms` ist unter Android nicht
 erfüllbar, `geolocator_android` reicht nur `Location.getTime()` weiter, nicht
 die monotone Fixzeit. Ein iPhone mit falscher Uhr wird weiter abgelehnt (E-237, D13).
-
-### 22.12.2026, Teststadt-Prüfung in der CI (P75)
-
-Gate 5d lässt `pruefen.sh` in der Wegwerf-Datenbank der CI laufen (D12). Davor
-prüft `ziel_test.sh` die neue Zielsperre `ziel.sh`: Sie weist mit Exit 3 jeden
-Container außer `supabase_db_*` und jeden Docker-Dienst außer localhost ab,
-bevor Docker angesprochen wird. **Überraschend:** `pruefen.sh` benutzt gar keine
-URL, sondern `docker exec`; eine Sperre auf die Adresse allein hätte nichts
-verhindert. Deshalb prüft zusätzlich `pruefen.sql` die Serveradresse selbst.

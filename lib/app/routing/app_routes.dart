@@ -44,6 +44,7 @@ import 'dart:async';
 
 import 'package:fact_app/app/account/account_deletion.dart';
 import 'package:fact_app/app/account/account_sign_out.dart';
+import 'package:fact_app/app/app_version.dart';
 import 'package:fact_app/app/city/city_flows.dart';
 import 'package:fact_app/app/city/city_intro_host.dart';
 import 'package:fact_app/app/collection/library_links.dart';
@@ -96,6 +97,7 @@ import 'package:fact_app/features/identity/presentation/pages/login_page.dart';
 import 'package:fact_app/features/identity/presentation/pages/new_password_page.dart';
 import 'package:fact_app/features/identity/presentation/pages/signup_page.dart';
 import 'package:fact_app/features/identity/presentation/pages/splash_page.dart';
+import 'package:fact_app/features/profile/presentation/pages/imprint_page.dart';
 import 'package:fact_app/features/profile/presentation/pages/profile_page.dart';
 import 'package:fact_app/features/profile/presentation/widgets/profile_passport.dart';
 import 'package:fact_app/features/progression/application/kiosk_providers.dart';
@@ -162,7 +164,12 @@ part 'app_routes.g.dart';
     ),
     TypedStatefulShellBranch<ProfileBranch>(
       routes: <TypedRoute<RouteData>>[
-        TypedGoRoute<ProfileRoute>(path: '/profile'),
+        TypedGoRoute<ProfileRoute>(
+          path: '/profile',
+          routes: <TypedRoute<RouteData>>[
+            TypedGoRoute<ImprintRoute>(path: 'imprint'),
+          ],
+        ),
       ],
     ),
   ],
@@ -629,7 +636,26 @@ class ProfileRoute extends GoRouteData with $ProfileRoute {
           },
           // P44b: der Kiosk gehört `progression` (Regel 8).
           onOpenKiosk: () => unawaited(const KioskRoute().push<void>(context)),
+          // P83: Impressum in der App, Version für Hilfe und Lizenzseite.
+          onOpenImprint: () =>
+              unawaited(const ImprintRoute().push<void>(context)),
+          appVersion: appVersionLabel,
         ),
+  );
+}
+
+/// Das Impressum, `/profile/imprint` (P83).
+///
+/// Im Zweig des Profils und nicht als Vollbild wie der Kiosk: es ist eine
+/// Leseseite, und die Tab-Leiste darf bleiben. Die PWA hat keine (E-249).
+class ImprintRoute extends GoRouteData with $ImprintRoute {
+  /// Erzeugt die Route.
+  const ImprintRoute();
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) => ImprintPage(
+    onClose: () =>
+        context.canPop() ? context.pop() : const ProfileRoute().go(context),
   );
 }
 

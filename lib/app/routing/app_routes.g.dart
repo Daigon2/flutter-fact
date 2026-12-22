@@ -63,6 +63,13 @@ RouteBase get $appShellRoute => StatefulShellRouteData.$route(
           path: '/profile',
           hasOverriddenOnExit: false,
           factory: $ProfileRoute._fromState,
+          routes: [
+            GoRouteData.$route(
+              path: 'imprint',
+              hasOverriddenOnExit: false,
+              factory: $ImprintRoute._fromState,
+            ),
+          ],
         ),
       ],
     ),
@@ -165,6 +172,26 @@ mixin $ProfileRoute on GoRouteData {
 
   @override
   String get location => GoRouteData.$location('/profile');
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) =>
+      context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
+}
+
+mixin $ImprintRoute on GoRouteData {
+  static ImprintRoute _fromState(GoRouterState state) => const ImprintRoute();
+
+  @override
+  String get location => GoRouteData.$location('/profile/imprint');
 
   @override
   void go(BuildContext context) => context.go(location);

@@ -38,4 +38,4 @@ platform was shut down in July 2025]
 ## Map data
 
 Map data © OpenStreetMap contributors, available under the Open Database
-License. Map tiles by OpenFreeMap.
+License. Map tiles by OpenFreeMap, map schema © OpenMapTiles.

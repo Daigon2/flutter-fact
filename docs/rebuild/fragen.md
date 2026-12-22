@@ -733,6 +733,37 @@ ergänzen, ohne Migration.
 
 ## An Janek
 
+### J84 Standort-Satz auf der Karte und die Texte der Pflichtangaben
+**Lage, gebaut mit P83:** Dein Satz auf der Standort-Erklärkarte (J13) sagte
+„Er geht nur beim Sammeln an FACT und wird dort nicht gespeichert.“ Das stimmt
+nicht: mit jeder eingereichten Geschichte geht der genaue Standort mit und wird
+als ihr Ort gespeichert (E-238). Vorläufig steht jetzt da
+(`map.locPrime.bodyTrue` in `app_strings_supplement.dart`):
+- „Damit FACT dir zeigt, was um dich herum passiert ist, braucht die App deinen
+  Standort. FACT bekommt ihn nur in zwei Fällen: beim Sammeln, um zu prüfen, ob
+  du vor Ort bist, und wenn du eine eigene Geschichte einreichst. Dann wird er
+  als Ort der Geschichte gespeichert.“
+- „To show you what happened right where you are standing, FACT needs your
+  location. FACT only receives it in two cases: when you collect a story, to
+  check that you are really there, and when you submit a story of your own. It
+  is then saved as that story's location.“
+
+Ein Test verlangt, dass beide Fälle genannt sind und nichts „nicht gespeichert“
+verspricht; der Wortlaut selbst ist frei. Ebenfalls neu und vorläufig: unter
+Rechtliches „Impressum“, „Hilfe und Kontakt“ (öffnet eine Mail an
+support@fact-guide.com, Betreff „FACT: Frage oder Problem“, im Text die
+Version), „Open-Source-Lizenzen“ und „Version 1.0.0 (1)“; auf der Karte unten
+links „© OpenStreetMap-Mitwirkende · OpenFreeMap · © OpenMapTiles“. Das
+Impressum folgt `docs/legal/impressum.de.md`, ohne die `[PRÜFEN]`-Zeilen, und
+zeigt für die Anschrift sichtbar `[ADRESSE]`, bis du sie in
+`lib/features/profile/domain/imprint_details.dart` einträgst (E-250).
+**Frage:** Passt der Standort-Satz? Und soll der Creator vor dem Einreichen
+zusätzlich sagen, dass der Ort öffentlich wird (etwa „Reich nicht von zu Hause
+ein“)?
+**Empfehlung:** Satz so lassen, er ist lang, aber sagt beides. Den Creator-
+Hinweis bauen, als eigener kleiner Schritt nach deinem Wortlaut. Die Anschrift
+brauche ich vor dem ersten Upload.
+
 ### J83 Wortlaut für Melden und Blockieren
 **Lage, gebaut mit P84:** Unter jeder Geschichte stehen „Geschichte melden“ und,
 bei einer Geschichte aus der Community, „Verfasser blockieren“. Auf einer
@@ -790,6 +821,12 @@ deutsch erwartet wird, und die App kann je nach Sprache die passende Seite
 öffnen. Alle zehn Seiten einzeln, ohne Endung `.html`, damit ein späterer
 Wechsel des Webhosters die Adressen nicht bricht. Die Adressen schreibt erst P83
 in die App, nach deiner Antwort. **Offen an Janek.**
+**Nachtrag P83 (22.12.2026):** P83 kam ohne Website-Adresse aus. Impressum und
+Hilfe stehen in der App selbst, Hilfe als Mail an support@fact-guide.com, die
+Lizenzen über Flutters eigene Seite. Die Datenschutzerklärung zeigt weiter auf
+die alte PWA-Seite. Offen bleiben damit nur Datenschutz, Bedingungen und die
+Löschseite; sobald du antwortest, kommt die Adresse an genau eine Stelle
+(`lib/services/links/legal_links.dart`), mit Test.
 
 ### J80 Geteilte Links: Seiten auf der Website und der Satz davor
 **Lage, gebaut mit P94:** Akte und Geschichte des Tages lassen sich teilen (J49).
