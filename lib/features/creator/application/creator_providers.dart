@@ -9,7 +9,10 @@ import 'dart:convert';
 
 import 'package:fact_app/core/types/operation_id.dart';
 import 'package:fact_app/features/creator/domain/story_draft.dart';
+import 'package:fact_app/features/creator/domain/story_place.dart';
 import 'package:fact_app/features/creator/domain/submission_repository.dart';
+import 'package:fact_app/map/domain/map_camera.dart';
+import 'package:fact_app/map/domain/map_position.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Das angemeldete Konto, `null` für den Gast. `bootstrap.dart` setzt die
@@ -36,6 +39,27 @@ final creatorCityAtProvider =
       (ref) =>
           (double latitude, double longitude) => null,
     );
+
+/// Ob die Städteliste da ist. Ohne sie weiß die App nicht, ob an einem Ort
+/// eine FACT-Stadt ist, und sagt dann auch nicht, dass dort keine sei (P99).
+/// `lib/app/creator/` setzt sie aus `city` ein.
+final creatorCitiesKnownProvider = Provider<bool>((ref) => true);
+
+/// Der weite Blick, wenn die App weder den Standort noch eine Stadt kennt: die
+/// bewohnte Welt, ohne eine Stadt zu raten.
+const MapCameraView creatorWorldView = MapCameraView(
+  center: MapPosition(latitude: 25, longitude: 10),
+  zoom: 0.5,
+  bearing: 0,
+  pitch: 0,
+);
+
+/// Wo die Karte zum Wählen ohne eigenen Standort beginnt (P99): an der letzten
+/// Ortung oder in der letzten Stadt, sonst weit. `lib/app/creator/` setzt den
+/// Wert ein.
+final creatorMapStartProvider = Provider<MapCameraView>(
+  (ref) => creatorWorldView,
+);
 
 /// Neue Operationskennungen; Tests setzen eine feste Folge ein.
 final creatorOperationIdProvider = Provider<String Function()>(
@@ -134,11 +158,11 @@ class CreatorSubmitter extends Notifier<CreatorSubmitStatus> {
     return CreatorSubmitStatus.idle;
   }
 
-  /// Reicht den Entwurf am Ort ein. Liefert `null` bei Erfolg und auch bei
-  /// einem zweiten Tipp, während der erste unterwegs ist.
+  /// Reicht den Entwurf ein: am gewählten Ort, sonst am eigenen Standort
+  /// [ownPlace] (P99). Liefert `null` bei Erfolg und auch bei einem zweiten
+  /// Tipp, während der erste unterwegs ist.
   Future<SubmissionFailureKind?> submit({
-    required double latitude,
-    required double longitude,
+    required StoryPlace? ownPlace,
     required String languageCode,
   }) async {
     if (state == CreatorSubmitStatus.sending) {
@@ -149,6 +173,13 @@ class CreatorSubmitter extends Notifier<CreatorSubmitStatus> {
       return SubmissionFailureKind.account;
     }
     final StoryDraft draft = ref.read(creatorDraftProvider);
+    final StoryPlace? at = draft.placeOr(ownPlace);
+    if (at == null) {
+      return SubmissionFailureKind.invalid;
+    }
+    final StoryPlace(:double latitude, :double longitude) = at;
+    // Außerhalb jeder Stadt fehlt `city_id`; eingereicht wird trotzdem, die
+    // Redaktion entscheidet (Janek, 22.12.2026; D36).
     final CreatorPlace? place = ref.read(creatorCityAtProvider)(
       latitude,
       longitude,

@@ -11,6 +11,8 @@ library;
 
 import 'dart:convert';
 
+import 'package:fact_app/features/creator/domain/story_place.dart';
+
 /// Mindestlänge des Textes, `CR_MIN_BODY` (`screen-creator.jsx:17`).
 const int creatorMinBody = 80;
 
@@ -180,8 +182,10 @@ final class SubmissionAttempt {
   );
 }
 
-/// Der Entwurf, wie er am Gerät liegt. Der Standort gehört nicht dazu: er
-/// wird bei jedem Öffnen neu gemessen, wie in der Quelle.
+/// Der Entwurf, wie er am Gerät liegt.
+///
+/// Der eigene Standort gehört nicht dazu: er wird bei jedem Öffnen neu
+/// gemessen, wie in der Quelle. Ein auf der Karte gewählter Ort schon (P99).
 final class StoryDraft {
   /// Erzeugt den Entwurf.
   const StoryDraft({
@@ -190,6 +194,7 @@ final class StoryDraft {
     this.body = '',
     this.categoryId,
     this.source = '',
+    this.place,
     this.attempt,
   });
 
@@ -208,6 +213,7 @@ final class StoryDraft {
       body: text('body'),
       categoryId: category is String ? category : null,
       source: text('source'),
+      place: StoryPlace.fromJson(json['place']),
       attempt: SubmissionAttempt.fromJson(json['attempt']),
     );
   }
@@ -227,6 +233,9 @@ final class StoryDraft {
   /// Quelle, wie getippt; leer ohne Quelle.
   final String source;
 
+  /// Der auf der Karte gewählte Ort, `null` für den eigenen Standort (P99).
+  final StoryPlace? place;
+
   /// Der laufende Einreichungsversuch.
   final SubmissionAttempt? attempt;
 
@@ -236,8 +245,13 @@ final class StoryDraft {
       body.isEmpty &&
       source.isEmpty &&
       categoryId == null &&
+      place == null &&
       attempt == null &&
       step == 1;
+
+  /// Wo die Geschichte liegt: am gewählten Ort, sonst am eigenen Standort
+  /// [own]. `null`, wenn es beides nicht gibt.
+  StoryPlace? placeOr(StoryPlace? own) => place ?? own;
 
   /// Länge des Textes ohne Rand, in Zeichen. Ein Emoji zählt einmal; die
   /// Quelle zählt UTF-16-Einheiten und damit doppelt.
@@ -317,7 +331,7 @@ final class StoryDraft {
   }
 
   /// Eine Kopie mit geänderten Feldern. [clearCategory] nimmt die Kategorie
-  /// zurück, [clearAttempt] den Versuch.
+  /// zurück, [clearPlace] den gewählten Ort, [clearAttempt] den Versuch.
   StoryDraft copyWith({
     int? step,
     String? title,
@@ -325,6 +339,8 @@ final class StoryDraft {
     String? categoryId,
     bool clearCategory = false,
     String? source,
+    StoryPlace? place,
+    bool clearPlace = false,
     SubmissionAttempt? attempt,
     bool clearAttempt = false,
   }) => StoryDraft(
@@ -333,6 +349,7 @@ final class StoryDraft {
     body: body ?? this.body,
     categoryId: clearCategory ? null : (categoryId ?? this.categoryId),
     source: source ?? this.source,
+    place: clearPlace ? null : (place ?? this.place),
     attempt: clearAttempt ? null : (attempt ?? this.attempt),
   );
 
@@ -343,6 +360,7 @@ final class StoryDraft {
     'body': body,
     'category_id': categoryId,
     'source': source,
+    'place': place?.toJson(),
     'attempt': attempt?.toJson(),
   };
 
@@ -354,11 +372,12 @@ final class StoryDraft {
       other.body == body &&
       other.categoryId == categoryId &&
       other.source == source &&
+      other.place == place &&
       other.attempt == attempt;
 
   @override
   int get hashCode =>
-      Object.hash(step, title, body, categoryId, source, attempt);
+      Object.hash(step, title, body, categoryId, source, place, attempt);
 }
 
 /// Länge von [value] in Bytes, so wie `octet_length(value::text)` sie für

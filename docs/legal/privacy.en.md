@@ -82,7 +82,7 @@ location while it is open, never in the background.
 On your device, the app uses your location for the map, the distance to facts,
 the scavenger hunt and the compass. None of this sends it to us.
 
-**Your location is sent to us in exactly two cases:**
+**A location is sent to us in exactly two cases:**
 
 1. **When you collect with an account.** The app sends latitude, longitude,
    the accuracy of the reading, the time of the reading and the number of the
@@ -93,10 +93,11 @@ the scavenger hunt and the compass. None of this sends it to us.
    collection therefore shows roughly where you were and when. Only you and, as
    far as operation requires, we can see your collection. Without a connection
    the app notes a fact and later sends only its number, without a location.
-2. **When you submit a story.** A story belongs to the place where you submit
-   it. The app therefore sends your exact location with the story. It is
-   stored with the story and, if we publish it, becomes the story's public
-   place on the map (section 6).
+2. **When you submit a story.** Every story has a place. It is preset to your
+   own exact location, and you can choose a different spot on the map instead.
+   The app sends only the place you have set. It is stored with the story and,
+   if we publish it, becomes the story's public place on the map (section 6). If
+   you choose a different spot, we do not learn where you are yourself.
 
 The card that explains location in the app names the same two cases.
 
@@ -141,7 +142,7 @@ people made about you]
 ## 6. Submitted stories
 
 When you submit a story, we store its title, text, category, source, language,
-city, your location at the time of submitting (section 4), its review status
+city, the place you have set (section 4), its review status
 and a note from the editorial team about the decision. Before you submit, your
 draft is kept on your device only.
 

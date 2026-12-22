@@ -1,7 +1,7 @@
 # Dairen: open items
 
 Maintained by the Claude sessions in this repository; reviewed against the
-sources on 21.12.2026. Last updated 22.12.2026 (P98). Each item says what to do, why,
+sources on 21.12.2026. Last updated 22.12.2026 (P103). Each item says what to do, why,
 and where the detail lives. Only items that need your project access, your
 admin rights or your schema judgement are here. Everything Claude or Janek can
 do is done by them and only comes to you as a PR to review.
@@ -19,6 +19,50 @@ needs a 14-day closed test with 12 testers on Janek's personal account, and
 that test is only meaningful from T0 on. Store plan: `docs/store/go-live.md`.
 Rules for any change: `CLAUDE.md` (applies to Codex too), rules at the top of
 `docs/rebuild/queue.md`, `docs/ai/escalation.md`.
+
+## Call of 22.12.2026, Dairen and Janek
+
+What the two of you agreed, so nobody has to ask again:
+
+- **Migrations: approved.** They may go live automatically from `main` as long as
+  the database holds no real content. From the first real content on, every
+  deploy gets reviewed first (D2). Two steps are yours: finish PR #97, then
+  switch "Deploy to production" on.
+- **Backups can wait** while the database is empty. Before the first real
+  content the dump and the restore drill are due (Must 3).
+- **Mail is Janek's job:** SMTP provider and the support mailbox. You only enter
+  the SMTP values if Janek has no access to the auth settings.
+- **Own stories (E-260): yes.** Claude builds the `is_mine` flag as a PR (P104).
+- **Age 16 (D34):** the checkbox stays as it is. Whether the server stores a
+  proof is decided later, together with the terms.
+- **Places outside a city (D36):** a story belongs to the actual town or village.
+  In the travel book it appears with the nearest larger FACT city. Claude writes
+  the proposal as a PR (P106).
+- **Account deletion (D10):** required by both stores. Claude drafts the
+  contract, you review it (P105).
+- **Secrets:** Janek hands you the values, you store them. Names below. Never by
+  chat, in an issue or in this repository, which is public.
+
+| Name | Where it belongs | Who has the value |
+|---|---|---|
+| `ORS_API_KEY` | Supabase, Edge Function secrets | Janek has a key; the function comes with P41 |
+| `SENTRY_DSN` | GitHub, protected environment `release` | Janek, once the Sentry project exists |
+| `ANDROID_UPLOAD_KEYSTORE_BASE64`, `ANDROID_UPLOAD_STORE_PASSWORD`, `ANDROID_UPLOAD_KEY_ALIAS`, `ANDROID_UPLOAD_KEY_PASSWORD` | GitHub, protected environment `release` | Janek creates the upload key |
+| SMTP host, port, user, password | Supabase, Authentication, SMTP settings | Janek, from the mail provider |
+
+The Anthropic key is not needed: the Flutter app has no chat with a fact today.
+
+**Two findings for PR #97** (read and measured locally, nothing changed there):
+
+1. Gate 5d is red because `supabase/teststadt/laden.sql:44` and its generator
+   `tool/build_test_city.dart:178` still look for
+   `private.puzzle_reward_coins(bigint,integer)`, which the PR drops. Change both
+   to `(bigint,integer,bigint,bigint)`.
+2. Already on `main`: in `private.submit_puzzle_answer`, `join ... for share of c`
+   returns no row when a rule change commits while the answer waits for the
+   lock. The puzzle then counts as solved but never pays (reproduced with two
+   sessions). Suggested, not tested: lock `reward_cause_current` first, then read
+   the rule version in a second query.
 
 ## Must before T0
 
@@ -151,12 +195,12 @@ Rules for any change: `CLAUDE.md` (applies to Codex too), rules at the top of
    Deploy together with P91. The app shows "not available yet" until then
    (PGRST202). Since P98 the app also calls `get_my_blocks` and `unblock_user`
    (profile, "Blocked people"), exactly as they are in the migration.
-   **One gap (E-275):** `private.get_my_archived_facts()` in
-   `20261222100000_archive_fact.sql` does not check `private.story_blocked`, so
-   an archived story by a blocked author stays in the travel book of someone who
-   collected it. Fix: `and not private.story_blocked(f.id)` in its `where`
-   (`story_blocked` reads `request_actor()`, like the function itself).
-   Claude drafts it if you say yes.
+   **Two read paths closed (E-275, P103):** `private.get_my_archived_facts()` and
+   `public.get_fact_text` now check `private.story_blocked`, in
+   `20261222170000_blocked_stories_submission_languages.sql`. The same file
+   rejects submissions in an unsupported language with `22023` when saving,
+   submitting and approving, as you decided in D33. Bodies otherwise unchanged,
+   no table touched. Details: `docs/rebuild/p103-blocks-und-sprachen.md`.
 5. **Reviewer demo account, after T0** (P85, `docs/store/prueferpaket.md`
    section 3). Janek creates it in production through the normal sign-up and
    fills it by really playing in Munich (12 collected facts, puzzles, kiosk
@@ -170,9 +214,9 @@ Rules for any change: `CLAUDE.md` (applies to Codex too), rules at the top of
 
 7. **Own stories are not recognisable (E-260, P97).** `public.facts` does not
    expose `created_by`, so the app shows "block author" under the user's own
-   story, and tapping it ends in a wrong "no longer exists" message. Please
-   expose a boolean such as `is_mine` (not the raw author id) or tell Claude
-   which existing field to use.
+   story, and tapping it ends in a wrong "no longer exists" message. You agreed
+   on 22.12.2026 that the server may say so; Claude builds a boolean `is_mine`
+   (never the raw author id) as a PR (P104).
 
 ## Should, can wait until after launch
 
@@ -183,13 +227,23 @@ Rules for any change: `CLAUDE.md` (applies to Codex too), rules at the top of
    `20261216140000_base_languages.sql` stays; please do not remove it. Nothing
    to do unless you object.
 2. **ORS account (P41).** Free plan, key only in the Edge Function environment,
-   host `api.heigit.org`. Janek can create it; you only place the key.
+   host `api.heigit.org`. Janek has a key and hands it to you; you only place it.
 3. **Proof of the age 16 confirmation (D34).** P90 added a sign-up checkbox
    "I am at least 16"; the app sends nothing for it, and nothing exists in the
    schema. Recommendation: later, together with accepting the terms (E-241),
    store terms version and timestamp via sign-up metadata and the `auth.users`
-   trigger, no birth date. Answer yes or no; Claude drafts the migration only
-   after your yes.
+   trigger, no birth date. In the call of 22.12.2026 you left this open on
+   purpose: nothing to do until the terms are final.
+4. **Stories outside any FACT city (D36, with D27).** Since P99 people can pick
+   the place of their own story on the map, anywhere (Janek, 22.12.2026). The app
+   submits without `city_id` when no city is within 30 km, and approval rejects
+   that, so these stories stay "in review". You both want the real town or village
+   on the story (call of 22.12.2026). Recommendation: a column
+   `app.cities.kind` (`city` or `place`), `facts.city_id` stays mandatory, lists,
+   city ranking and city completion use `kind = 'city'` only, and the server
+   derives the city from the coordinates at approval instead of trusting the
+   client (E-279). The table of what depends on the city is in
+   `docs/rebuild/fragen.md`, D36. Claude writes the proposal as a PR (P106).
 
 ## What Claude builds next (so nothing is done twice)
 
@@ -208,7 +262,9 @@ Dairens Antworten" and "Go-live in den Stores". Top open packages, in order:
 | P76 | Puzzle solution markers (part of P91) | review |
 | P77 | Built 22.12.2026: `geolocator_android` only passes `Location.getTime()`, so `age_ms` is not reliable on Android; contract `p_measured_at` kept, the app re-measures once on an implausible age, no migration. Open for you under D13: an iPhone with a wrong clock is still rejected (E-237). See `docs/rebuild/p77-messalter.md` | review |
 | P88 | Crash reports with Sentry: built, `docs/rebuild/p88-absturzberichte.md`. Off unless the build gets `--dart-define=SENTRY_DSN=...`; only a DSN on `ingest.de.sentry.io` is accepted. iOS deployment target is now 15.0 (required by `sentry_flutter` 10.9.0, Swift Package Manager only, E-263) | Once Janek has the Sentry project: add the secret `SENTRY_DSN` to the protected `release` environment and pass it in the release job, never print it. On the first macOS build: check that Swift Package Manager resolves `sentry-cocoa`, then look at the privacy report |
-| P98 | List to undo blocks in the profile, and reduced motion: built 22.12.2026, `docs/rebuild/p98-blocks-aufheben.md`. No migration | E-275 (Must 4) |
+| P98 | List to undo blocks in the profile, and reduced motion: built 22.12.2026, `docs/rebuild/p98-blocks-aufheben.md`. No migration | no, E-275 is closed with P103 |
+| P103 | Archived stories of blocked authors, unsupported submission languages: built 22.12.2026, `docs/rebuild/p103-blocks-und-sprachen.md` | review with the deploy |
+| P99 | Pick the place of an own story on the map: built 22.12.2026, `docs/rebuild/p99-ort-waehlen.md`. No migration, payload keys unchanged | D36 (Should 4) |
 | P89, P90, P84, P83, P82, P81, P86, P85 | Store packages: legal pages, age 16 confirmation, report and block, imprint and licences, release build prep, app id, store texts, reviewer kit | P84 review, P82 secrets (Submission 2) |
 | P87 | Store screenshots: built 22.12.2026, `docs/rebuild/p87-screenshots.md`. One command (`dart run tool/store_screenshots.dart`, needs a running Android emulator, uses no Supabase). About 6 MB of PNGs in `docs/store/screenshots/google-play/`; the App Store set is git-ignored. Not part of CI, only quick widget and file checks run there | E-270: our map draws the underground level of the Marienplatz station as a building on the square. Say if you prefer a fix in OpenStreetMap or in our style. On the first macOS build, please capture the App Store set in the simulator |
 

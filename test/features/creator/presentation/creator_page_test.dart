@@ -3,7 +3,9 @@ import 'package:fact_app/core/localization/language_preference_store.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/app_theme.dart';
 import 'package:fact_app/features/creator/application/creator_providers.dart';
+import 'package:fact_app/features/creator/domain/story_place.dart';
 import 'package:fact_app/features/creator/domain/submission_repository.dart';
+import 'package:fact_app/features/creator/presentation/creator_place_text.dart';
 import 'package:fact_app/features/creator/presentation/notifiers/creator_position_provider.dart';
 import 'package:fact_app/features/creator/presentation/pages/creator_page.dart';
 import 'package:fact_app/features/creator/presentation/widgets/creator_profile_hint.dart';
@@ -49,9 +51,13 @@ void main() {
     String? account = 'anna',
     ThemeData? theme,
     AppLanguage language = AppLanguage.de,
+    CreatorDraftStore? store,
+    bool citiesKnown = true,
+    Size size = const Size(390, 1600),
+    double textScale = 1,
   }) async {
     tester.view
-      ..physicalSize = const Size(390, 1600) * 3
+      ..physicalSize = size * 3
       ..devicePixelRatio = 3;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
@@ -64,6 +70,10 @@ void main() {
           submissionRepositoryProvider.overrideWithValue(server),
           locationServiceProvider.overrideWithValue(gps),
           locationPermissionServiceProvider.overrideWithValue(permission),
+          creatorDraftStoreProvider.overrideWithValue(
+            store ?? InMemoryCreatorDraftStore(),
+          ),
+          creatorCitiesKnownProvider.overrideWithValue(citiesKnown),
           creatorCityAtProvider.overrideWithValue(
             (double lat, double lng) =>
                 lat > 40 ? (cityId: 'muc', name: 'München') : null,
@@ -71,6 +81,12 @@ void main() {
         ],
         child: MaterialApp(
           theme: theme ?? FactTheme.light(),
+          builder: (BuildContext context, Widget? child) => MediaQuery(
+            data: MediaQuery.of(
+              context,
+            ).copyWith(textScaler: TextScaler.linear(textScale)),
+            child: child!,
+          ),
           home: Scaffold(body: child),
         ),
       ),
@@ -82,7 +98,18 @@ void main() {
     onClose: () => events.add('close'),
     onSignIn: () => events.add('sign-in'),
     onShowStories: () => events.add('stories'),
+    onChoosePlace: () => events.add('choose-place'),
   );
+
+  ProviderContainer containerOf(WidgetTester tester) =>
+      ProviderScope.containerOf(tester.element(find.byType(CreatorPage)));
+
+  Future<void> choose(WidgetTester tester, StoryPlace place) async {
+    await containerOf(
+      tester,
+    ).read(creatorDraftProvider.notifier).edit((d) => d.copyWith(place: place));
+    await tester.pump();
+  }
 
   Future<void> fillStepOne(WidgetTester tester) async {
     await tester.enterText(find.byKey(CreatorPage.titleKey), 'Die Villa');
@@ -191,6 +218,16 @@ void main() {
     await pump(tester, page());
     await tester.pump();
     expect(find.text('STANDORT NICHT VERFÜGBAR'), findsOneWidget);
+    // Kein Ende mehr (P99): der Weg weiter führt über die Karte.
+    expect(
+      find.text(
+        'Wir finden deinen Standort gerade nicht. Wähl den Ort einfach auf '
+        'der Karte.',
+      ),
+      findsOneWidget,
+    );
+    await tester.tap(find.text('Ort auf der Karte wählen'));
+    expect(events, <String>['choose-place']);
     permission.access = DeviceLocationAccess.granted;
     await tester.tap(find.text('Erneut versuchen'));
     await tester.pump();
@@ -210,6 +247,140 @@ void main() {
     expect(find.text('STANDORT NICHT VERFÜGBAR'), findsOneWidget);
   });
 
+  group('Ort (P99)', () {
+    const String outside =
+        'Hier gibt es noch keine FACT-Stadt. Einreichen kannst du trotzdem, '
+        'die Redaktion entscheidet.';
+    const String public =
+        'Nach der Freigabe sehen alle diesen Ort auf der Karte.';
+
+    testWidgets('der eigene Standort ist voreingestellt, der andere Weg steht '
+        'daneben', (tester) async {
+      await pump(tester, page());
+      // Schon während der Suche: niemand muss zehn Sekunden warten.
+      expect(find.text('Anderen Ort wählen'), findsOneWidget);
+      gps.emit(at(48.1, 11.5));
+      await tester.pump();
+      await tester.pump();
+      expect(find.text('STANDORT ERKANNT'), findsOneWidget);
+      expect(find.text(public), findsOneWidget);
+      expect(find.text(outside), findsNothing);
+      expect(find.text('Mein Standort'), findsNothing);
+      await tester.tap(find.byKey(CreatorPage.choosePlaceKey));
+      expect(events, <String>['choose-place']);
+    });
+
+    testWidgets('ein gewählter Ort gilt ohne Standortzugriff bis zum '
+        'Einreichen, auch fern jeder Stadt', (tester) async {
+      permission
+        ..access = DeviceLocationAccess.denied
+        ..answer = DeviceLocationAccess.denied;
+      await pump(tester, page());
+      await tester.pump();
+      await choose(tester, const StoryPlace(latitude: 39.5, longitude: 2.7));
+      expect(find.text('GEWÄHLTER ORT'), findsOneWidget);
+      expect(find.text('39.5000° N · 2.7000° E'), findsOneWidget);
+      expect(find.text(outside), findsOneWidget);
+      expect(find.text('Dein Standort'), findsNothing);
+      expect(find.text('Ort ändern'), findsOneWidget);
+
+      await fillStepOne(tester);
+      await tester.tap(find.byKey(CreatorPage.nextKey));
+      await tester.pump();
+      await tester.tap(find.byKey(CreatorPage.nextKey));
+      await tester.pump();
+      expect(find.text('Gewählter Ort'), findsOneWidget);
+      expect(find.text('39.5000° N · 2.7000° E'), findsOneWidget);
+      expect(find.text(outside), findsOneWidget);
+      expect(find.text(public), findsOneWidget);
+      await tester.tap(find.byKey(CreatorPage.nextKey));
+      await tester.pumpAndSettle();
+      expect(server.payloads.single, contains('"latitude":39.5'));
+      expect(server.payloads.single, isNot(contains('city_id')));
+      expect(find.textContaining('Danke!'), findsOneWidget);
+    });
+
+    testWidgets('mit gewähltem Ort wird nicht nach dem Standort gefragt, '
+        '„Mein Standort“ führt zurück', (tester) async {
+      permission.access = DeviceLocationAccess.askable;
+      final InMemoryCreatorDraftStore store = InMemoryCreatorDraftStore();
+      await store.write('anna', <String, Object?>{
+        'title': 'Alt',
+        'place': <String, Object?>{'latitude': 48.2, 'longitude': 11.6},
+      });
+      await pump(tester, page(), store: store);
+      await tester.pump();
+      expect(permission.requests, 0);
+      expect(find.text('48.2000° N · 11.6000° E'), findsOneWidget);
+      await tester.tap(find.byKey(CreatorPage.ownPlaceKey));
+      await tester.pump();
+      await tester.pump();
+      expect(permission.requests, 1);
+      gps.emit(at(48.1, 11.5));
+      await tester.pump();
+      await tester.pump();
+      expect(find.text('STANDORT ERKANNT'), findsOneWidget);
+      expect(store.read('anna')?['place'], isNull);
+      expect(store.read('anna')?['title'], 'Alt');
+    });
+
+    testWidgets('die Vorschau sagt, wenn es der eigene Standort ist', (
+      tester,
+    ) async {
+      await pump(tester, page(), language: AppLanguage.en);
+      gps.emit(at(48.1, 11.5));
+      await tester.pump();
+      await tester.pump();
+      await fillStepOne(tester);
+      await tester.tap(find.byKey(CreatorPage.nextKey));
+      await tester.pump();
+      await tester.tap(find.byKey(CreatorPage.nextKey));
+      await tester.pump();
+      expect(find.text('Your location'), findsOneWidget);
+      expect(find.text('Chosen place'), findsNothing);
+      expect(
+        find.text(
+          'Once it’s approved, everyone can see this place on the map.',
+        ),
+        findsOneWidget,
+      );
+    });
+
+    for (final AppLanguage language in AppLanguage.values) {
+      testWidgets('320 Punkte mit doppelter Schrift, ${language.code}: kein '
+          'Schritt läuft über', (tester) async {
+        await pump(
+          tester,
+          page(),
+          language: language,
+          size: const Size(320, 3200),
+          textScale: 2,
+        );
+        gps.emit(at(48.1, 11.5));
+        await tester.pump();
+        await choose(tester, const StoryPlace(latitude: 39.5, longitude: 2.7));
+        await fillStepOne(tester);
+        for (int step = 1; step <= 3; step++) {
+          expect(tester.takeException(), isNull, reason: 'Schritt $step');
+          await expectMeetsGuidelines(tester, skip: guidelinesAwaitingDecision);
+          if (step == 3) break;
+          await tester.tap(find.byKey(CreatorPage.nextKey));
+          await tester.pumpAndSettle();
+        }
+      });
+    }
+
+    testWidgets('ohne Städteliste behauptet die App nicht, hier sei keine '
+        'Stadt', (tester) async {
+      await pump(tester, page(), citiesKnown: false);
+      gps.emit(at(48.1, 11.5));
+      await tester.pump();
+      await choose(tester, const StoryPlace(latitude: 39.5, longitude: 2.7));
+      expect(find.text(outside), findsNothing);
+      expect(find.text(public), findsOneWidget);
+    });
+  });
+
   for (final (String name, ThemeData theme) in <(String, ThemeData)>[
     ('hell', FactTheme.light()),
     ('dunkel', FactTheme.dark()),
@@ -221,6 +392,8 @@ void main() {
       gps.emit(at(48.1, 11.5));
       await tester.pump();
       await tester.pump();
+      await expectMeetsGuidelines(tester, skip: guidelinesAwaitingDecision);
+      await choose(tester, const StoryPlace(latitude: 39.5, longitude: 2.7));
       await tester.enterText(find.byKey(CreatorPage.titleKey), 'T');
       await tester.tap(find.byKey(CreatorPage.categoryKey('fun')));
       await tester.pump();

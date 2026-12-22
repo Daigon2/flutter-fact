@@ -38,7 +38,7 @@ und die Prüfung der Supabase-Werte (`lib/app/bootstrap.dart:177,291`).
 | Rangliste und Spielerkarte | ja, wenn andere Spieler Punkte haben | `20261218110000_ranking_city_week.sql:89-99` |
 | Spieler melden und blockieren | ja, auf der Spielerkarte | `moderation_composition.dart:41-54` |
 | Geschichte melden, Verfasser blockieren | ja, in der Akte eines gemerkten Fakts (Teilansicht) und seit P97 unter jeder Seite im Leser des Reisebuchs | `app_routes.dart:450`, `moderation_composition.dart` (`readerStoryModerationActions`) |
-| Geschichte einreichen | technisch ja, ab 5 gesammelten Fakten; fern jeder Stadt geht sie ohne Stadt ein und wird bei der Prüfung abgelehnt | `creator_profile_hint.dart:6`, `creator_city.dart:4-9` |
+| Geschichte einreichen | ja, ab 5 gesammelten Fakten; der Ort lässt sich auf der Karte wählen (P99). Fern jeder Stadt geht sie ohne Stadt ein und wartet in der Prüfung (D36) | `creator_profile_hint.dart:6`, `creator_place_page.dart` |
 | Konto anlegen | ja, mit Bestätigungsmail (braucht SMTP, `dairen-todo.md`, Must before T0, Punkt 5) | `signup_notifier.dart:210-214` |
 | Konto löschen | heute nur per vorbereiteter Mail (E-258) | `account_deletion.dart:25` |
 
@@ -58,7 +58,7 @@ länger nicht: Apple begrenzt das Notizfeld auf 4000 Zeichen
 ```text
 FACT ist ein Stadtführer, den man zu Fuß spielt. Die Karte zeigt Orte in München, an denen etwas passiert ist. Wer höchstens 50 m entfernt ist und eine GPS-Genauigkeit von 30 m oder besser hat, sammelt den Ort ein, liest seine ganze Geschichte und löst seine Rätsel. Unser Server prüft das noch einmal. Aus der Ferne lässt sich deshalb nichts sammeln, und diese Version hat keinen Testmodus und keine Standort-Ausnahme. Das Sammeln vor Ort zeigt das Video: [VIDEO-LINK]
 
-Warum Standort: Die App fragt nur, solange sie geöffnet ist. Sie zeigt damit deine Position auf der Karte und prüft beim Sammeln die Entfernung. Reicht jemand eine Geschichte ein, wird der Standort nach Freigabe durch unsere Redaktion zum Ort der Geschichte. Ohne Erlaubnis funktionieren Karte, Geschichte des Tages und der Rest der App weiter.
+Warum Standort: Die App fragt nur, solange sie geöffnet ist. Sie zeigt damit deine Position auf der Karte und prüft beim Sammeln die Entfernung. Reicht jemand eine Geschichte ein, ist der eigene Standort als Ort voreingestellt, man kann auch eine andere Stelle auf der Karte wählen. Nach der Freigabe durch unsere Redaktion ist dieser Ort öffentlich. Ohne Erlaubnis funktionieren Karte, Geschichte des Tages und der Rest der App weiter.
 
 Mit dem Prüferkonto (Zugangsdaten im Feld für die Anmeldung) geht von überall:
 1. Anmelden: Tab „Profil“, „Anmelden / Konto erstellen“.
@@ -80,7 +80,7 @@ Kontakt während der Prüfung: support@fact-guide.com, [TELEFON].
 ```text
 FACT is a city guide you play on foot. The map shows places in Munich where something happened. When you are within 50 m of a place and your GPS accuracy is 30 m or better, you collect it, read its full story and solve its riddles. Our server repeats this check. Nothing can be collected from a distance, and this build has no test mode and no location override. The video shows collecting on site in Munich: [VIDEO-LINK]
 
-Why location: FACT asks only while the app is in use. It shows your position on the map and checks the distance when you collect. If a user submits a story, that location becomes the story's place once our editors approve it. Without permission the map, the daily story and the rest of the app keep working.
+Why location: FACT asks only while the app is in use. It shows your position on the map and checks the distance when you collect. If a user submits a story, its place is preset to their location, and they can choose a different spot on the map. Once our editors approve the story, that place is public. Without permission the map, the daily story and the rest of the app keep working.
 
 With the demo account (see Sign-In Information) you can test from anywhere:
 1. Sign in: Profile tab, "Sign in / Create account".

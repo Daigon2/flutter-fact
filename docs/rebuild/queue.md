@@ -300,7 +300,7 @@ Stand in `lib/`, bevor es baut.
 
 - [ ] **P41 „Weg zeigen“ mit Fußweg.** J7 ist entschieden: Routendienst über
   eine Edge Function, der Schlüssel liegt nur dort. Vor dem Bau Grenze und
-  Kosten von ORS prüfen. Den neuen Schlüssel hinterlegt Dairen. Ohne Antwort
+  Kosten von ORS prüfen. Den Schlüssel gibt Janek an Dairen (22.12.2026), Dairen hinterlegt ihn. Ohne Antwort
   des Servers bleibt die Luftlinie aus P27. **Vorher den Standort-Satz ändern**
   (`map.locPrime.bodyTrue`): „Er geht nur beim Sammeln an FACT“ stimmt dann nicht
   mehr, dasselbe gilt für die Datenschutzerklärung.
@@ -436,6 +436,36 @@ und Dairen und nie im Repository. Reihenfolge nach Vorlaufzeit.
   blockierten Personen im Profil mit „Aufheben“; nahe Ballons stehen still, wenn
   jemand Bewegungen am Gerät reduziert hat.
   Erledigt am 22.12.2026 (`docs/rebuild/p98-blocks-aufheben.md`): Seite `/profile/blocked` auf `get_my_blocks` und `unblock_user`, danach lädt neu, was ausgeblendet war; „Bewegung reduzieren“ wirkt jetzt auch auf dem iPhone (E-273). Behoben dazu E-274, offen E-275 bis E-277, Texte J93. Nicht gegen einen echten Server und nicht am Gerät geprüft.
+- [x] **P99 Ort einer eigenen Geschichte auf der Karte wählen** (J84, Janek:
+  „sehr wichtig“). Der eigene Standort ist voreingestellt, daneben „Anderen Ort
+  wählen“. Auch ohne Standortzugriff, auch fern jeder FACT-Stadt.
+  Erledigt am 22.12.2026 (`docs/rebuild/p99-ort-waehlen.md`): Kartenseite mit fester Nadel, Tasten statt Ziehen möglich, der Ort liegt im Entwurf und geht unverändert mit, Standort-Satz, iOS-Text, Rechts- und Store-Entwürfe angepasst. Keine Migration: Freigeben lässt sich eine Geschichte ohne Stadt erst nach D36. E-278 bis E-281.
+- [ ] **P100 Store-Bilder mit Text** (J91). Mehrere Entwürfe zur Wahl, Deutsch und
+  Englisch, nicht wie aus einer Vorlage. *Fertig, wenn* Janek einen gewählt hat und
+  `tool/store_screenshots.dart` ihn für beide Stores erzeugt.
+- [ ] **P101 Kleinteile aus J78, J86 und J92.** Knopf „Tipp anzeigen“ mit dem Satz
+  „Jeder Tipp senkt deine Belohnung um 3 Münzen.“; ein Tipp auf den Ballon eines
+  gesammelten Fakts öffnet vor Ort die Akte mit den Rätseln wieder (erst messen);
+  Karte 1 zu München: „1158 zum ersten Mal erwähnt“, ohne die beiden Firmen.
+- [x] **P103 Blockierte Geschichten und Sprachen von Einreichungen** (E-275, D33).
+  Erledigt am 22.12.2026 (`docs/rebuild/p103-blocks-und-sprachen.md`): zwei
+  Lesewege fragen jetzt den Block ab, eine fremde Sprache wird schon beim Speichern
+  mit `22023` abgelehnt. Die versionierten Hinweisabzüge (D32) baut Dairen in PR #97.
+- [ ] **P107 Ort wählen neu gestalten** (Janek, 22.12.2026, zum Stand von P99:
+  nicht gut genug). Adresse oder Ort eintippen, die Karte springt hin; keine
+  Pfeiltasten; Karte über die ganze Seite. Vor P100 dran.
+- [ ] **P104 Eigene Geschichten erkennen** (E-260, Dairen: ja). `is_mine` als
+  Ja oder Nein in `public.facts`, nie die Kennung des Verfassers; in der App kein
+  „Verfasser blockieren“ an der eigenen Geschichte.
+- [ ] **P105 Vertrag zum Löschen des Kontos** (D10, P79). Entwurf für Dairen nach
+  den Vorgaben aus PR #72: Name, Eingaben, Fehlercodes, was wann gelöscht wird.
+  *Fertig, wenn* Dairen ihn geprüft hat; dann baut P79 ihn.
+- [ ] **P106 Orte außerhalb einer FACT-Stadt** (D36, D27). Eigener Ort je
+  Geschichte, im Reisebuch bei der nächsten FACT-Stadt. Vorschlag als PR an Dairen,
+  Umsetzung nach dem Start.
+- [ ] **P102 Webseite für geteilte Geschichten** (J80), nach T0, gehört zur Website.
+  Eine Vorlage unter `/fact/<Nummer>` und `/daily/<Kennung>`, die die Geschichte
+  zeigt wie die App, darunter „App laden“. Inhalt aus der Datenbank, keine Web-App.
 - [x] **P88 Absturzberichte mit Sentry** (J77). Gepinnt hinter einem Port, EU,
   ohne personenbezogene Daten, DSN nur beim Bauen (`--dart-define`), nie im Repo.
   Erledigt am 22.12.2026: `sentry_flutter 10.9.0`, ohne DSN aus, andere Region als EU abgelehnt, jeder Bericht aus erlaubten Feldern neu gebaut, native Abstürze aus (J88), iOS ab 15; offen Sentry-Projekt durch Janek und Einwilligung (J87), nie gegen ein echtes Projekt gesendet (`docs/rebuild/p88-absturzberichte.md`, E-261 bis E-264).

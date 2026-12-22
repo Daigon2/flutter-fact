@@ -71,7 +71,7 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     // Geschichte, und dort wird er gespeichert. Der neue Satz nennt beide
     // Fälle wie Abschnitt 4 der Datenschutzerklärung. Vorläufig, J84.
     'map.locPrime.bodyTrue':
-        'Damit FACT dir zeigt, was um dich herum passiert ist, braucht die App deinen Standort. FACT bekommt ihn nur in zwei Fällen: beim Sammeln, um zu prüfen, ob du vor Ort bist, und wenn du eine eigene Geschichte einreichst. Dann wird er als Ort der Geschichte gespeichert.',
+        'Damit FACT dir zeigt, was um dich herum passiert ist, braucht die App deinen Standort. FACT bekommt ihn nur in zwei Fällen: beim Sammeln, um zu prüfen, ob du vor Ort bist, und als Ort einer Geschichte, die du selbst einreichst. Diesen Ort speichern wir. Du kannst dafür auch eine andere Stelle auf der Karte wählen.',
     // Tutorial, Schritt 4 nur über das Reisebuch (P47, J10).
     'tour.journal.body':
         'Im Reisebuch findest du jede Geschichte wieder, die du gesammelt hast.',
@@ -499,6 +499,41 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
         'versuch es gleich noch einmal.',
     'creator.tooLong':
         'Dein Text ist zu lang zum Senden. Kürze ihn bitte etwas.',
+    // P99: der Ort einer eigenen Geschichte. Die PWA kennt nur den eigenen
+    // Standort und endet ohne ihn (`creator.locationUnavailableBody`).
+    'creator.place.chooseOther': 'Anderen Ort wählen',
+    'creator.place.chooseOnMap': 'Ort auf der Karte wählen',
+    'creator.place.change': 'Ort ändern',
+    'creator.place.chosen': 'Gewählter Ort',
+    'creator.place.noFix':
+        'Wir finden deinen Standort gerade nicht. Wähl den Ort einfach auf '
+        'der Karte.',
+    'creator.place.title': 'Ort wählen',
+    'creator.place.mapLabel':
+        'Karte mit einer festen Nadel in der Mitte. Die Tasten darunter '
+        'verschieben die Karte.',
+    'creator.place.hint':
+        'Schieb die Karte, bis die Nadel richtig steht, oder tipp auf die '
+        'Stelle.',
+    'creator.place.tooFar':
+        'Such die Gegend und zoom dann heran, damit der Ort genau stimmt.',
+    'creator.place.closer': 'Näher heran',
+    'creator.place.confirm': 'Diesen Ort nehmen',
+    'creator.place.fromYou': '{distance} von deinem Standort entfernt',
+    'creator.place.ownMissing':
+        'Dein Standort ist gerade nicht zu finden. Such den Ort auf der '
+        'Karte.',
+    'creator.place.north': '{distance} nach Norden',
+    'creator.place.east': '{distance} nach Osten',
+    'creator.place.south': '{distance} nach Süden',
+    'creator.place.west': '{distance} nach Westen',
+    'creator.place.zoomIn': 'Vergrößern',
+    'creator.place.zoomOut': 'Verkleinern',
+    'creator.place.outside':
+        'Hier gibt es noch keine FACT-Stadt. Einreichen kannst du trotzdem, '
+        'die Redaktion entscheidet.',
+    'creator.place.public':
+        'Nach der Freigabe sehen alle diesen Ort auf der Karte.',
     // P66: die Zustände, die der Server kennt und die PWA nicht zeigt.
     'wallet.myStoryDraft': 'Entwurf',
     'wallet.myStoryRejected': 'Nicht freigegeben',
@@ -734,7 +769,7 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'tour.hunt.body':
         'Tap “{tabHunt}” at the bottom to start a scavenger hunt through the city.',
     'map.locPrime.bodyTrue':
-        'To show you what happened right where you are standing, FACT needs your location. FACT only receives it in two cases: when you collect a story, to check that you are really there, and when you submit a story of your own. It is then saved as that story\'s location.',
+        'To show you what happened right where you are standing, FACT needs your location. FACT only receives it in two cases: when you collect a story, to check that you are really there, and as the place of a story you submit yourself. We save that place. You can also pick a different spot on the map for it.',
     'tour.journal.body':
         'Your Travel Book keeps every story you\'ve collected.',
     'challenge.hotspot.noCityHere':
@@ -925,6 +960,36 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
         'moment.',
     'creator.tooLong':
         'Your text is too long to send. Please shorten it a little.',
+    'creator.place.chooseOther': 'Choose another place',
+    'creator.place.chooseOnMap': 'Choose the place on the map',
+    'creator.place.change': 'Change place',
+    'creator.place.chosen': 'Chosen place',
+    'creator.place.noFix':
+        'We can’t find your location right now. Just choose the place on the '
+        'map.',
+    'creator.place.title': 'Choose a place',
+    'creator.place.mapLabel':
+        'Map with a fixed pin in the middle. The buttons below move the map.',
+    'creator.place.hint':
+        'Move the map until the pin is in the right spot, or tap the spot.',
+    'creator.place.tooFar':
+        'Find the area, then zoom in so the place is exact.',
+    'creator.place.closer': 'Zoom in closer',
+    'creator.place.confirm': 'Use this place',
+    'creator.place.fromYou': '{distance} from your location',
+    'creator.place.ownMissing':
+        'We can’t find your location right now. Look for the place on the map.',
+    'creator.place.north': '{distance} north',
+    'creator.place.east': '{distance} east',
+    'creator.place.south': '{distance} south',
+    'creator.place.west': '{distance} west',
+    'creator.place.zoomIn': 'Zoom in',
+    'creator.place.zoomOut': 'Zoom out',
+    'creator.place.outside':
+        'There is no FACT city here yet. You can still submit your story, our '
+        'editors will decide.',
+    'creator.place.public':
+        'Once it’s approved, everyone can see this place on the map.',
     'wallet.myStoryDraft': 'Draft',
     'wallet.myStoryRejected': 'Not approved',
     'wallet.myStoryWithdrawn': 'Withdrawn',

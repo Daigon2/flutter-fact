@@ -680,5 +680,7 @@ List<Override> productionOverrides({
       (ref) => SupabaseSubmissionRepository(ref.watch(supabaseClientProvider)),
     ),
     creatorCityAtProvider.overrideWith(creatorCityAtOf),
+    creatorCitiesKnownProvider.overrideWith(creatorCitiesKnownOf),
+    creatorMapStartProvider.overrideWith(creatorMapStartOf),
   ];
 }

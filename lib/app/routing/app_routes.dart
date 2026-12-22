@@ -72,6 +72,7 @@ import 'package:fact_app/features/collection/application/library_city_key.dart';
 import 'package:fact_app/features/collection/application/library_providers.dart';
 import 'package:fact_app/features/collection/presentation/pages/collection_page.dart';
 import 'package:fact_app/features/creator/presentation/pages/creator_page.dart';
+import 'package:fact_app/features/creator/presentation/pages/creator_place_page.dart';
 import 'package:fact_app/features/creator/presentation/widgets/creator_profile_hint.dart';
 import 'package:fact_app/features/creator/presentation/widgets/my_stories_section.dart';
 import 'package:fact_app/features/daily/presentation/daily_map_switch.dart';
@@ -85,6 +86,7 @@ import 'package:fact_app/features/discovery/presentation/notifiers/map_flight_re
 import 'package:fact_app/features/discovery/presentation/notifiers/user_location_providers.dart';
 import 'package:fact_app/features/discovery/presentation/pages/map_page.dart';
 import 'package:fact_app/features/discovery/presentation/user_marker_cues.dart';
+import 'package:fact_app/features/discovery/presentation/widgets/map_attribution.dart';
 import 'package:fact_app/features/facts/application/collected_facts_providers.dart';
 import 'package:fact_app/features/facts/application/fact_providers.dart';
 import 'package:fact_app/features/facts/application/read_days_providers.dart';
@@ -124,9 +126,11 @@ import 'package:fact_app/features/settings/application/appearance_providers.dart
 import 'package:fact_app/features/settings/domain/appearance.dart';
 import 'package:fact_app/features/settings/presentation/widgets/audio_activation_dialog.dart';
 import 'package:fact_app/map/domain/map_position.dart';
+import 'package:fact_app/map/domain/map_spot_picker.dart';
 import 'package:fact_app/map/presentation/avatar/avatar_motion.dart';
 import 'package:fact_app/map/presentation/avatar/avatar_providers.dart';
 import 'package:fact_app/map/presentation/avatar/user_marker_overlay.dart';
+import 'package:fact_app/map/presentation/map_spot_surface.dart';
 import 'package:fact_app/map/presentation/map_surface.dart';
 import 'package:fact_app/services/location/device_position.dart';
 import 'package:flutter/material.dart' show ScaffoldMessenger;
@@ -890,6 +894,28 @@ class CreatorRoute extends GoRouteData with $CreatorRoute {
     onSignIn: () =>
         unawaited(const LoginRoute(returnToOrigin: true).push<void>(context)),
     onShowStories: () => const CollectionRoute().go(context),
+    onChoosePlace: () =>
+        unawaited(const CreatorPlaceRoute().push<void>(context)),
+  );
+}
+
+/// Den Ort einer eigenen Geschichte auf der Karte wählen, `/creator-place`
+/// (P99).
+///
+/// Eine zweite Karte über der ersten, mit eigener Steuerung. Fläche und
+/// Nachweis setzt die Route ein (Regeln 8 und 18). Der Ort geht über den
+/// Entwurf zurück, nicht über den Rückgabewert der Route.
+@TypedGoRoute<CreatorPlaceRoute>(path: '/creator-place')
+class CreatorPlaceRoute extends GoRouteData with $CreatorPlaceRoute {
+  /// Erzeugt die Route.
+  const CreatorPlaceRoute();
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) => CreatorPlacePage(
+    map: (MapSpotPicker picker) => MapSpotSurface(picker: picker),
+    attribution: const MapAttribution(),
+    onClose: () =>
+        context.canPop() ? context.pop() : const CreatorRoute().go(context),
   );
 }
 
