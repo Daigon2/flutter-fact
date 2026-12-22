@@ -754,11 +754,14 @@ String _walletCityText(
 ///
 /// **Streng, wo die Quelle still zurückfällt.** Dort liest `titleEn || title`
 /// einen fehlenden englischen Text als deutschen. Hier bricht der Lauf ab, also
-/// kann ein englischer Nutzer keinen deutschen Absatz sehen. Ein Bild ohne
-/// Nachweis bricht ebenfalls ab.
+/// kann ein englischer Nutzer keinen deutschen Absatz sehen.
 ///
-/// Nicht übernommen: `emoji` (die Quelle zeigt es nicht), `width`, `height`,
-/// `license` (steht im Nachweis) und `meta`.
+/// Vom Bild kommt nur, **ob** die Karte eines hat (P95): die Datei und der
+/// ganze Nachweis liegen in der App, `lib/features/city/application/
+/// city_pictures.dart`. Adresse und Kurznachweis der Quelle entfallen, weil
+/// sie unvollständig sind und nicht mehr zu jedem Bild passen.
+///
+/// Nicht übernommen: `emoji` (die Quelle zeigt es nicht) und `meta`.
 String _renderCityIntros(String source, _Report report) {
   final value = _JsLiteral.read(source, 'window.CITY_INTROS');
   if (value is! Map<String, Object?> || value.isEmpty) {
@@ -798,9 +801,9 @@ String _renderCityIntros(String source, _Report report) {
           'Willkommenskarte sein.',
         );
       }
-      final image = _introImage(card['image'], where);
+      final hasPicture = _introHasPicture(card['image'], where);
       cards++;
-      if (image != null) {
+      if (hasPicture) {
         images++;
       }
       final gradient = card['gradient'];
@@ -815,7 +818,8 @@ String _renderCityIntros(String source, _Report report) {
                   'number: ${_dartString(_introText(card, 'num', where))}, '}'
         'gradientStart: ${_introColor(gradient[0], where)}, '
         'gradientEnd: ${_introColor(gradient[1], where)}, '
-        '${image == null ? '' : 'image: $image, '}),',
+        '${hasPicture ? 'pictureId: ${_dartString('${slug}_${i + 1}')}, ' : ''}'
+        '),',
       );
     }
     rows.writeln('],),');
@@ -857,23 +861,19 @@ String _introColor(Object? value, String where) {
   return '0xFF${value.substring(1).toUpperCase()}';
 }
 
-/// Das Bild der Karte als Dart-Ausdruck, oder `null` beim reinen Verlauf.
-String? _introImage(Object? value, String where) {
+/// Ob die Karte ein eigenes Bild hat oder nur den Verlauf.
+bool _introHasPicture(Object? value, String where) {
   if (value == null) {
-    return null;
+    return false;
   }
   if (value is! Map<String, Object?>) {
     _fail('city-intros.jsx: $where, "image" ist kein Objekt.');
   }
   if (value['source'] == 'gradient') {
-    return null;
+    return false;
   }
-  final url = _introText(value, 'url', where);
-  if (Uri.tryParse(url)?.scheme != 'https') {
-    _fail('city-intros.jsx: $where, "url" ist keine https-Adresse.');
-  }
-  return 'CityIntroImage(url: ${_dartString(url)}, '
-      'credit: ${_dartString(_introText(value, 'credit', where))})';
+  _introText(value, 'url', where);
+  return true;
 }
 
 // ── Gemeinsames ──────────────────────────────────────────────────────────────

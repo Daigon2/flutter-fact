@@ -58,8 +58,8 @@ Datenbank wurde nicht angesehen.
 | Zeitzone wird gespeichert | `set_daily_timezone` in `lib/features/daily/data/supabase_daily_repository.dart:28`, `lib/services/time_zone/platform_time_zone.dart`, `app.daily_account_settings.timezone` |
 | Keine Käufe gegen Geld | Keine Bezahl-Abhängigkeit in `pubspec.yaml`; Kiosk kauft mit Münzen (`buy_cosmetic_item`) |
 | OpenFreeMap | `assets/map/fact_map_style.json`, `fact_map_style_night.json` (Kacheln, Schriften, Symbole von `tiles.openfreemap.org`) |
-| Wikimedia | `lib/features/city/application/generated/city_intros.g.dart` (Adressen auf `upload.wikimedia.org`), geladen über `NetworkImage` in `city_intro_picture.dart:16` |
-| Keine weiteren fremden Hosts | Schriften liegen in `assets/fonts/`, Three.js in `assets/avatar/three.min.js`, kein Netzaufruf in `assets/avatar/index.html` |
+| Bilder der Stadt-Einführungen kommen mit der App, kein Abruf bei Wikimedia | seit P95: `assets/city/`, `lib/features/city/application/city_pictures.dart`; `city_pictures_test.dart` sperrt Netzbilder unter `lib/features/city`. Links in den Nachweisen öffnen nur auf Tipp (`city_picture_credit.dart`) |
+| Keine weiteren fremden Hosts | `Image.network` steht nur noch in `lib/features/facts/presentation/pages/fact_page.dart` für Bilder zu Fakten; keine Migration liefert dafür eine Adresse (siehe unten). Schriften liegen in `assets/fonts/`, Three.js in `assets/avatar/three.min.js`, kein Netzaufruf in `assets/avatar/index.html` |
 | Sprachausgabe auf dem Gerät | `flutter_tts` in `lib/services/speech/flutter_tts_speech_service.dart` |
 | Teilen über das System, Link ohne Person | `lib/services/share/share_links.dart`, `share_plus_link_sharer.dart`; J80 |
 | Gerätespeicher | Schlüssel `fact_*` in `lib/**/key_value_*_store.dart`; Trennung je Konto `storageKeyFor` |
@@ -72,9 +72,9 @@ Datenbank wurde nicht angesehen.
 
 ## Offene Punkte `[PRÜFEN]`
 
-Gezählt über alle zehn Seiten: 102 Stellen, 51 je Sprache (Datenschutz 22,
-Bedingungen 14, Hilfe 5, Impressum 5, Löschseite 5; Stand nach P85, der den
-Absatz zu Melden und Blockieren ergänzt hat, E-256). Inhaltlich
+Gezählt über alle zehn Seiten: 106 Stellen, 53 je Sprache (Datenschutz 24,
+Bedingungen 14, Hilfe 5, Impressum 5, Löschseite 5; Stand nach P95, mit den
+Stellen zu Sentry aus P88 und ohne die zu Wikimedia). Inhaltlich
 sind es diese:
 
 **Vor dem Veröffentlichen zwingend:**
@@ -102,7 +102,7 @@ sind es diese:
 **Rechtliche Einschätzung durch Janek oder eine Fachperson:**
 
 8. Rechtsgrundlagen, besonders „sichtbar in der Rangliste“ als Grundeinstellung
-   (J22) und berechtigtes Interesse bei OpenFreeMap und Wikimedia.
+   (J22) und berechtigtes Interesse bei OpenFreeMap.
 9. Drittlandübermittlung je Anbieter (Data Privacy Framework oder
    Standardvertragsklauseln).
 10. Haftungsklausel, Änderungsklausel (Zustimmungsfiktion), Umfang der
@@ -127,7 +127,8 @@ Im Register in `REBUILD_STATUS.md` als E-238 bis E-241:
   FACT. Der Creator schickt ihn aber mit jeder Geschichte und speichert ihn, und
   die Sammlung selbst zeigt, wann man wo war.
 - **E-239** Die Bilder der Stadt-Einführungen kommen direkt von Wikimedia
-  (USA); in keinem Datenschutztext erwähnt.
+  (USA); in keinem Datenschutztext erwähnt. Behoben mit P95: die Bilder kommen
+  mit der App.
 - **E-240** Die Wochenrangliste je Stadt zeigt öffentlich, in welcher Stadt
   eine Person in dieser Woche gespielt hat. Der Hinweis bei der Registrierung
   nennt nur Name, Punkte und Platz.
@@ -141,7 +142,8 @@ Erklärung nennt das in Abschnitt 3.
 
 Nicht in den Texten, weil heute nicht wirksam: Bilder zu Fakten
 (`hint_media`) erscheinen nie (D4). Kommen sie, gehört ihre Herkunft in
-Abschnitt 9.
+Abschnitt 9: die Akte lädt sie dann aus dem Netz, und die Pipeline nennt als
+Quelle Wikimedia (E-268).
 
 ## Schreibregeln
 

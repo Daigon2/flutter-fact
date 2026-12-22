@@ -82,7 +82,8 @@ Knopf und hat keinen Pfeil.
 
 `tool/generate_curated_data.dart` liest `city-intros.jsx` und schreibt
 `lib/features/city/application/generated/city_intros.g.dart`, Schlüssel ist der
-Slug. Fehlt ein Text in einer der beiden Sprachen, bricht der Lauf ab. Die
+Slug. Fehlt ein Text in einer der beiden Sprachen, bricht der Lauf ab. Vom Bild
+schreibt er nur die Kennung; Datei und Nachweis gehören der App (P95). Die
 Datenbank hat mit `app.city_texts.intro` ein Feld, das heute leer ist und nur
 einen Absatz fasst, keine fünf Karten.
 
@@ -121,7 +122,8 @@ ersten Fund als erledigt.
 2. „Du bist hier“ steht an der Stadt, in der man steht, nicht an der, die man
    gerade ansieht (E-91).
 3. Der Bildnachweis steht überall, wo das Bild steht, auch auf der Einladung
-   und auf den eingefärbten Karten (E-92).
+   und auf den eingefärbten Karten (E-92). Seit P95 öffnet ein Tipp darauf den
+   vollständigen Nachweis, und Bilder unter CC BY-SA werden nicht eingefärbt.
 4. Bei null oder unbekannter Anzahl entfällt die Zeile „0 Geschichten hier“
    (E-93).
 5. Fließtext linksbündig statt Blocksatz, den Flutter ohne Silbentrennung mit
@@ -141,7 +143,7 @@ ersten Fund als erledigt.
 - Wer ohne Ortung in eine Stadt fliegt und danach die Ortung einschaltet, wird
   beim ersten Fix zu sich geholt. So macht es die PWA auch (Sky-Fall beim ersten
   Fix, `sm:3962`).
-- Die Bilder kommen von Wikimedia, wie in der PWA. Ohne Netz oder bei Drosselung
-  bleibt der Farbverlauf stehen. Frage J20.
+- Seit P95 kommen die Bilder mit der App (J20), siehe `p95-stadtbilder.md`. Ein
+  neues Bild braucht deshalb ein App-Update, wie der Text auch.
 - Ist die View `public.cities` nicht da, gibt es keine Städte, also auch keine
   Einladung.

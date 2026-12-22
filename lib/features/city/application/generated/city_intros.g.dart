@@ -19,11 +19,7 @@ const Map<String, CityIntro> cityIntrosBySlug = <String, CityIntro>{
         ),
         gradientStart: 0xFF1A3A5C,
         gradientEnd: 0xFF4A7FA5,
-        image: CityIntroImage(
-          url:
-              'https://upload.wikimedia.org/wikipedia/commons/thumb/d/d1/Munich_-_View_from_Alter_Peter.jpg/1280px-Munich_-_View_from_Alter_Peter.jpg',
-          credit: 'Andrew Parlette · CC BY 2.0 · Wikimedia Commons',
-        ),
+        pictureId: 'muenchen_1',
       ),
       CityIntroCard(
         title: CityIntroText(
@@ -38,11 +34,7 @@ const Map<String, CityIntro> cityIntrosBySlug = <String, CityIntro>{
         number: '1 / 4',
         gradientStart: 0xFF2C4A2E,
         gradientEnd: 0xFF7FA878,
-        image: CityIntroImage(
-          url:
-              'https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3b/Isar_Museumsinsel_Ludwigsbruecke_Muellersches_Volksbad-1.jpg/1280px-Isar_Museumsinsel_Ludwigsbruecke_Muellersches_Volksbad-1.jpg',
-          credit: 'Rufus46 · CC BY-SA 3.0 · Wikimedia Commons',
-        ),
+        pictureId: 'muenchen_2',
       ),
       CityIntroCard(
         title: CityIntroText(
@@ -57,11 +49,7 @@ const Map<String, CityIntro> cityIntrosBySlug = <String, CityIntro>{
         number: '2 / 4',
         gradientStart: 0xFF3B1F5E,
         gradientEnd: 0xFF9B7FC7,
-        image: CityIntroImage(
-          url:
-              'https://thumb.wikimedia.org/wikipedia/commons/thumb/9/94/M%C3%BCnchen_Odeonsplatz_Ludwigstra%C3%9Fe_September_2020_1.jpg/1280px-M%C3%BCnchen_Odeonsplatz_Ludwigstra%C3%9Fe_September_2020_1.jpg',
-          credit: 'Kajebi II · CC BY-SA 4.0 · Wikimedia Commons',
-        ),
+        pictureId: 'muenchen_3',
       ),
       CityIntroCard(
         title: CityIntroText(
@@ -76,11 +64,7 @@ const Map<String, CityIntro> cityIntrosBySlug = <String, CityIntro>{
         number: '3 / 4',
         gradientStart: 0xFF7C2D12,
         gradientEnd: 0xFFDC2626,
-        image: CityIntroImage(
-          url:
-              'https://thumb.wikimedia.org/wikipedia/commons/thumb/7/76/Olympiapark_M%C3%BCnchen_im_Fr%C3%BChjahr_mit_Olympiaturm.jpg/1280px-Olympiapark_M%C3%BCnchen_im_Fr%C3%BChjahr_mit_Olympiaturm.jpg',
-          credit: 'Ursula Jaeger · CC BY-SA 4.0 · Wikimedia Commons',
-        ),
+        pictureId: 'muenchen_4',
       ),
       CityIntroCard(
         title: CityIntroText(
@@ -95,11 +79,7 @@ const Map<String, CityIntro> cityIntrosBySlug = <String, CityIntro>{
         number: '4 / 4',
         gradientStart: 0xFF0F766E,
         gradientEnd: 0xFF5EEAD4,
-        image: CityIntroImage(
-          url:
-              'https://thumb.wikimedia.org/wikipedia/commons/thumb/7/79/2013-07-16_Eisbach_Englischer_Garten_Munich_0320.jpg/1280px-2013-07-16_Eisbach_Englischer_Garten_Munich_0320.jpg',
-          credit: 'Tobias Klenze · CC BY-SA 3.0 · Wikimedia Commons',
-        ),
+        pictureId: 'muenchen_5',
       ),
     ],
   ),
@@ -114,11 +94,7 @@ const Map<String, CityIntro> cityIntrosBySlug = <String, CityIntro>{
         ),
         gradientStart: 0xFF7C2D12,
         gradientEnd: 0xFFD97706,
-        image: CityIntroImage(
-          url:
-              'https://upload.wikimedia.org/wikipedia/commons/7/7e/Trevi_Fountain%2C_Rome%2C_Italy_2_-_May_2007.jpg',
-          credit: 'Diliff · CC BY 3.0 · Wikimedia Commons',
-        ),
+        pictureId: 'rom_1',
       ),
       CityIntroCard(
         title: CityIntroText(
@@ -195,11 +171,7 @@ const Map<String, CityIntro> cityIntrosBySlug = <String, CityIntro>{
         ),
         gradientStart: 0xFF78350F,
         gradientEnd: 0xFFD97706,
-        image: CityIntroImage(
-          url:
-              'https://upload.wikimedia.org/wikipedia/commons/thumb/a/a7/Regensburg_danube_night_jan25.jpg/1280px-Regensburg_danube_night_jan25.jpg',
-          credit: 'Noahidsmith · CC BY-SA 4.0 · Wikimedia Commons',
-        ),
+        pictureId: 'regensburg_1',
       ),
       CityIntroCard(
         title: CityIntroText(
@@ -276,11 +248,7 @@ const Map<String, CityIntro> cityIntrosBySlug = <String, CityIntro>{
         ),
         gradientStart: 0xFF365314,
         gradientEnd: 0xFF84CC16,
-        image: CityIntroImage(
-          url:
-              'https://upload.wikimedia.org/wikipedia/commons/thumb/2/2d/Panorama_Weimar-.jpg/1280px-Panorama_Weimar-.jpg',
-          credit: 'Raimond Spekking · CC BY-SA 4.0 · Wikimedia Commons',
-        ),
+        pictureId: 'weimar_1',
       ),
       CityIntroCard(
         title: CityIntroText(
@@ -357,11 +325,7 @@ const Map<String, CityIntro> cityIntrosBySlug = <String, CityIntro>{
         ),
         gradientStart: 0xFF1E3A8A,
         gradientEnd: 0xFF6366F1,
-        image: CityIntroImage(
-          url:
-              'https://upload.wikimedia.org/wikipedia/commons/8/8a/Goettingen_Marktplatz_Oct06_Antilived.jpg',
-          credit: 'Daniel Schwen · CC BY 2.5 · Wikimedia Commons',
-        ),
+        pictureId: 'goettingen_1',
       ),
       CityIntroCard(
         title: CityIntroText(
@@ -438,11 +402,7 @@ const Map<String, CityIntro> cityIntrosBySlug = <String, CityIntro>{
         ),
         gradientStart: 0xFF7C2D12,
         gradientEnd: 0xFFB45309,
-        image: CityIntroImage(
-          url:
-              'https://upload.wikimedia.org/wikipedia/commons/thumb/b/bf/N%C3%BCrnberger_Burg_im_Herbst_2013.jpg/1280px-N%C3%BCrnberger_Burg_im_Herbst_2013.jpg',
-          credit: 'DALIBRI · CC BY-SA 3.0 · Wikimedia Commons',
-        ),
+        pictureId: 'nuernberg_1',
       ),
       CityIntroCard(
         title: CityIntroText(
@@ -519,11 +479,7 @@ const Map<String, CityIntro> cityIntrosBySlug = <String, CityIntro>{
         ),
         gradientStart: 0xFF0C4A6E,
         gradientEnd: 0xFF0EA5E9,
-        image: CityIntroImage(
-          url:
-              'https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bf/Dreifl%C3%BCsseeck-Passau-Aerial_%28P1140080E%29.jpg/1280px-Dreifl%C3%BCsseeck-Passau-Aerial_%28P1140080E%29.jpg',
-          credit: 'Hgmichna · CC0 · Wikimedia Commons',
-        ),
+        pictureId: 'passau_1',
       ),
       CityIntroCard(
         title: CityIntroText(
@@ -600,11 +556,7 @@ const Map<String, CityIntro> cityIntrosBySlug = <String, CityIntro>{
         ),
         gradientStart: 0xFF7F1D1D,
         gradientEnd: 0xFFDC2626,
-        image: CityIntroImage(
-          url:
-              'https://thumb.wikimedia.org/wikipedia/commons/thumb/3/33/Wien%2C_Stephansdom%2C_Blick_vom_S%C3%BCdturm_--_2018_--_3271-3.jpg/1280px-Wien%2C_Stephansdom%2C_Blick_vom_S%C3%BCdturm_--_2018_--_3271-3.jpg',
-          credit: 'Dietmar Rabich · CC BY-SA 4.0 · Wikimedia Commons',
-        ),
+        pictureId: 'wien_1',
       ),
       CityIntroCard(
         title: CityIntroText(
@@ -681,11 +633,7 @@ const Map<String, CityIntro> cityIntrosBySlug = <String, CityIntro>{
         ),
         gradientStart: 0xFF7C2D12,
         gradientEnd: 0xFFEA580C,
-        image: CityIntroImage(
-          url:
-              'https://upload.wikimedia.org/wikipedia/commons/thumb/9/91/Salzburg_%2848489551981%29.jpg/1280px-Salzburg_%2848489551981%29.jpg',
-          credit: 'Jorge Franganillo · CC BY 2.0 · Wikimedia Commons',
-        ),
+        pictureId: 'salzburg_1',
       ),
       CityIntroCard(
         title: CityIntroText(
@@ -762,11 +710,7 @@ const Map<String, CityIntro> cityIntrosBySlug = <String, CityIntro>{
         ),
         gradientStart: 0xFF7F1D1D,
         gradientEnd: 0xFFB91C1C,
-        image: CityIntroImage(
-          url:
-              'https://upload.wikimedia.org/wikipedia/commons/thumb/3/37/K%C3%B6nigstuhl%2C_Heidelberg%2C_U-17.jpg/1280px-K%C3%B6nigstuhl%2C_Heidelberg%2C_U-17.jpg',
-          credit: 'Jörg Braukmann · CC BY-SA 4.0 · Wikimedia Commons',
-        ),
+        pictureId: 'heidelberg_1',
       ),
       CityIntroCard(
         title: CityIntroText(
@@ -843,11 +787,7 @@ const Map<String, CityIntro> cityIntrosBySlug = <String, CityIntro>{
         ),
         gradientStart: 0xFF9A3412,
         gradientEnd: 0xFFF97316,
-        image: CityIntroImage(
-          url:
-              'https://upload.wikimedia.org/wikipedia/commons/thumb/d/dd/Torri_di_Bologna%2C_Bologna.jpg/1280px-Torri_di_Bologna%2C_Bologna.jpg',
-          credit: 'Fabio Ciminelli · CC BY-SA 4.0 · Wikimedia Commons',
-        ),
+        pictureId: 'bologna_1',
       ),
       CityIntroCard(
         title: CityIntroText(
@@ -924,11 +864,7 @@ const Map<String, CityIntro> cityIntrosBySlug = <String, CityIntro>{
         ),
         gradientStart: 0xFF0C4A6E,
         gradientEnd: 0xFF38BDF8,
-        image: CityIntroImage(
-          url:
-              'https://upload.wikimedia.org/wikipedia/commons/thumb/c/c1/Piran%2C_Slovenia%2C_Viewpoint.jpg/1280px-Piran%2C_Slovenia%2C_Viewpoint.jpg',
-          credit: 'Etienne O. Dallaire · CC BY 4.0 · Wikimedia Commons',
-        ),
+        pictureId: 'piran_1',
       ),
       CityIntroCard(
         title: CityIntroText(de: 'Reich durch Salz', en: 'Rich From Salt'),

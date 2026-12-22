@@ -677,6 +677,27 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'map.attribution.hint': 'Öffnet die Urheberrechtsseite von OpenStreetMap',
     'map.attribution.openFailed':
         'Die Seite ließ sich nicht öffnen. Du findest sie unter {address}.',
+    // Bildnachweise der Stadt-Intros (P95). Die PWA zeigt nur eine Zeile ohne
+    // Titel und ohne Links (E-265). Wortlaut vorläufig, J89.
+    'cityintro.credit.label': 'Bildnachweis: {credit}',
+    'cityintro.credit.hint': 'Öffnet den vollständigen Nachweis',
+    'cityintro.credit.title': 'Bildnachweis',
+    'cityintro.credit.pageTitle': 'Bildnachweise',
+    'cityintro.credit.pageIntro':
+        'Diese Fotos zeigt FACT in den Einführungen zu den Städten. Danke an alle, die sie freigegeben haben.',
+    'cityintro.credit.titleBy': '„{title}“ von {author}',
+    'cityintro.credit.editedBy': 'bearbeitet von {editor}',
+    'cityintro.credit.changes': 'Ausschnitt, verkleinert',
+    'cityintro.credit.changesPlates': 'Autokennzeichen unkenntlich gemacht',
+    'cityintro.credit.changesTint': 'eingefärbt',
+    'cityintro.credit.changesTintSome': 'auf manchen Karten eingefärbt',
+    'cityintro.credit.source': 'Quelle: Wikimedia Commons',
+    'cityintro.credit.original': 'Original bei Flickr',
+    'cityintro.credit.license': 'Lizenz: {name}',
+    'cityintro.credit.publicDomain': 'gemeinfrei',
+    'cityintro.credit.publicDomainLink': 'Gemeinfrei, Erklärung des Urhebers',
+    'cityintro.credit.openFailed':
+        'Die Seite ließ sich nicht öffnen. Du findest sie unter {address}',
   },
   AppLanguage.en: <String, String>{
     'auth.divider.or': 'or',
@@ -1031,6 +1052,25 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'map.attribution.hint': 'Opens the OpenStreetMap copyright page',
     'map.attribution.openFailed':
         "Couldn't open the page. You can find it at {address}.",
+    'cityintro.credit.label': 'Image credit: {credit}',
+    'cityintro.credit.hint': 'Opens the full credit',
+    'cityintro.credit.title': 'Image credit',
+    'cityintro.credit.pageTitle': 'Image credits',
+    'cityintro.credit.pageIntro':
+        'FACT shows these photos in its introductions to the cities. Thanks to everyone who made them free to use.',
+    'cityintro.credit.titleBy': '“{title}” by {author}',
+    'cityintro.credit.editedBy': 'edited by {editor}',
+    'cityintro.credit.changes': 'Cropped, reduced in size',
+    'cityintro.credit.changesPlates': 'number plates obscured',
+    'cityintro.credit.changesTint': 'tinted',
+    'cityintro.credit.changesTintSome': 'tinted on some cards',
+    'cityintro.credit.source': 'Source: Wikimedia Commons',
+    'cityintro.credit.original': 'Original on Flickr',
+    'cityintro.credit.license': 'Licence: {name}',
+    'cityintro.credit.publicDomain': 'public domain',
+    'cityintro.credit.publicDomainLink': "Public domain, author's statement",
+    'cityintro.credit.openFailed':
+        "Couldn't open the page. You can find it at {address}",
   },
 };
 

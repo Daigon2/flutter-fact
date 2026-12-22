@@ -12,6 +12,7 @@ import 'package:fact_app/core/localization/app_language.dart';
 import 'package:fact_app/core/localization/language_preference_store.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/widgets/primary_button.dart';
+import 'package:fact_app/features/city/presentation/pages/city_picture_credits_page.dart';
 import 'package:fact_app/features/collection/presentation/widgets/library_header_card.dart';
 import 'package:fact_app/features/daily/presentation/daily_map_switch.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/map_settle_providers.dart';
@@ -595,6 +596,25 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byType(ImprintPage), findsNothing);
+      expect(find.byType(ProfilePage), findsOneWidget);
+    });
+
+    testWidgets('die Bildnachweise öffnen sich in der App und führen zurück '
+        '(P95)', (WidgetTester tester) async {
+      await pumpApp(tester);
+      await openLegal(tester);
+
+      await tapText(tester, 'Bildnachweise');
+
+      expect(find.byType(CityPictureCreditsPage), findsOneWidget);
+      expect(find.textContaining('Andrew Parlette'), findsOneWidget);
+      expect(links.opened, isEmpty);
+      expect(find.byType(FloatingTabBar), findsOneWidget);
+
+      await tester.tap(find.bySemanticsLabel('‹ Profil'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(CityPictureCreditsPage), findsNothing);
       expect(find.byType(ProfilePage), findsOneWidget);
     });
 

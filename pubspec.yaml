@@ -189,6 +189,19 @@ flutter:
     - assets/avatar/three.min.js
     - assets/avatar/tourist-character.js
 
+    # Die 16 Bilder der Stadt-Intros (P95), zusammen 2,9 MB, 1080 Pixel breit.
+    # Jedes braucht einen vollständigen Nachweis in
+    # lib/features/city/application/city_pictures.dart, sonst ist
+    # city_pictures_test.dart rot.
+    - assets/city/
+
+    # Lizenztexte für die Lizenzseite im Profil (P95),
+    # lib/app/licenses/bundled_licenses.dart.
+    - assets/fonts/OFL-DMSans.txt
+    - assets/fonts/OFL-JetBrainsMono.txt
+    - assets/fonts/OFL-Nunito.txt
+    - assets/avatar/LICENSE-three.js.txt
+
   fonts:
     - family: Nunito
       fonts:

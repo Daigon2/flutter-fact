@@ -49,6 +49,7 @@ class ProfilePage extends ConsumerWidget {
     required this.ranking,
     required this.rankingVisibility,
     required this.onOpenImprint,
+    required this.onOpenImageCredits,
     required this.appVersion,
     this.medals,
     this.dailyOnMap,
@@ -72,6 +73,10 @@ class ProfilePage extends ConsumerWidget {
 
   /// Öffnet das Impressum in der App (P83). Die Route gehört der App.
   final VoidCallback onOpenImprint;
+
+  /// Öffnet die Bildnachweise der Stadt-Intros (P95). Sie gehören `city`, die
+  /// Route reicht das Ziel herein.
+  final VoidCallback onOpenImageCredits;
 
   /// Die Version der App, etwa `1.0.0 (1)` (P83). Sie gehört der App
   /// (`lib/app/app_version.dart`), die Route reicht sie herein.
@@ -530,6 +535,10 @@ class ProfilePage extends ConsumerWidget {
       _LegalRow(
         label: strings.text('profil.licenses'),
         onTap: () => _openLicenses(context, strings),
+      ),
+      _LegalRow(
+        label: strings.text('cityintro.credit.pageTitle'),
+        onTap: onOpenImageCredits,
       ),
       if (isSignedIn) ...<Widget>[
         const SizedBox(height: 8),

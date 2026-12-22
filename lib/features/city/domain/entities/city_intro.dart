@@ -13,19 +13,6 @@ final class CityIntroText {
   String inLanguage(String languageCode) => languageCode == 'de' ? de : en;
 }
 
-/// Ein Bild samt Nachweis. Ohne Nachweis gibt es kein Bild: die Lizenzen
-/// verlangen ihn.
-final class CityIntroImage {
-  /// Erzeugt das Bild.
-  const CityIntroImage({required this.url, required this.credit});
-
-  /// Adresse des Bildes.
-  final String url;
-
-  /// Urheber, Lizenz und Fundstelle in einer Zeile.
-  final String credit;
-}
-
 /// Eine Karte des Stadt-Intros.
 final class CityIntroCard {
   /// Erzeugt die Karte.
@@ -36,7 +23,7 @@ final class CityIntroCard {
     required this.gradientEnd,
     this.chapter,
     this.number,
-    this.image,
+    this.pictureId,
   });
 
   /// Überschrift. Auf der ersten Karte ist das der Name der Stadt.
@@ -57,8 +44,8 @@ final class CityIntroCard {
   /// Ende des Farbverlaufs, ARGB.
   final int gradientEnd;
 
-  /// Eigenes Bild, oder `null`.
-  final CityIntroImage? image;
+  /// Kennung des eigenen Bildes in `cityPicturesById` (P95), oder `null`.
+  final String? pictureId;
 }
 
 /// Das Intro einer Stadt: eine Willkommenskarte und die Geschichten danach.

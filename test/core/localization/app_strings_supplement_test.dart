@@ -307,6 +307,25 @@ void main() {
         'map.attribution.osm',
         'map.attribution.hint',
         'map.attribution.openFailed',
+        // P95: Bildnachweise der Stadt-Intros. Die PWA hat nur eine Zeile
+        // ohne Links (E-265, J89).
+        'cityintro.credit.label',
+        'cityintro.credit.hint',
+        'cityintro.credit.title',
+        'cityintro.credit.pageTitle',
+        'cityintro.credit.pageIntro',
+        'cityintro.credit.titleBy',
+        'cityintro.credit.editedBy',
+        'cityintro.credit.changes',
+        'cityintro.credit.changesPlates',
+        'cityintro.credit.changesTint',
+        'cityintro.credit.changesTintSome',
+        'cityintro.credit.source',
+        'cityintro.credit.original',
+        'cityintro.credit.license',
+        'cityintro.credit.publicDomain',
+        'cityintro.credit.publicDomainLink',
+        'cityintro.credit.openFailed',
       });
     });
 

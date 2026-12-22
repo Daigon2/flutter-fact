@@ -24,7 +24,7 @@ ab, im selben Commit.
 7. Nie committen: `env.json`, Backups, `.deck/`, PDFs, Daten aus dem
    Altbackup jenseits des kleinen Seeds.
 8. Nutzungsgrenze (Janek, 18.12.2026): bei jedem Schleifendurchlauf die
-   Wochennutzung prüfen (`get_usage`, „Weekly · all models“). Ab 90 % (Janek, 22.12.2026, vorher 80 %)
+   Wochennutzung prüfen (`get_usage`, „Weekly · all models“). Ab 95 % (Janek, 22.12.2026, vorher 90 %)
    das laufende Paket committen und pushen, die Schleife anhalten und
    Janek Bescheid geben.
 9. Besser als die Quelle (Janek, 18.12.2026): Fehler, Bugs und Logikfehler der
@@ -358,8 +358,9 @@ ausstehenden SQL-Stand, bevor er den Deploy wieder einschaltet.
 - [x] **P92 Fakten archivieren.** Erledigt am 22.12.2026 (`docs/rebuild/p92-archivieren.md`): `archive_fact` nur für die Redaktion, Daily filtert archivierte Fakten, Stadtfortschritt und `get_my_archived_facts` für Sammler (J74, J79); pgTAP `91_archivieren`, E-214 bis E-218.
 - [x] **P93 Redaktionsverträge.** Erledigt am 22.12.2026 (`docs/rebuild/p93-redaktionsvertraege.md`): Hook, externe Kennung, Hinweise und Übersetzung bei der Freigabe über die Entwurfsbefehle, Sprachen aus `app_languages()`, ohne service_role; pgTAP `89_redaktionsvertraege`, E-219 bis E-223, D33, wartet auf Dairens Ja.
 - [x] **P94 Teilen als Link** (J49). Erledigt am 22.12.2026 (`docs/rebuild/p94-teilen.md`): `share_plus 13.3.1` gepinnt hinter `LinkSharer`, Regel 29, Akte und Tagesgeschichte teilen `www.fact-guide.com/fact/<id>` und `/daily/<id>`, auch Gäste; E-224, E-225, Website offen als J80.
-- [ ] **P95 Stadtbilder mit der App** (J20). Die 16 Bilder verkleinert als
+- [x] **P95 Stadtbilder mit der App** (J20). Die 16 Bilder verkleinert als
   Assets, Bildnachweis bleibt, kein Abruf bei Wikimedia mehr.
+  Erledigt am 22.12.2026 (`docs/rebuild/p95-stadtbilder.md`): 2,9 MB in `assets/city/`, drei Bilder durch gemeinfreie ersetzt, voller Nachweis auf Tipp und unter Rechtliches, CC BY-SA wird nicht eingefärbt, Schriften und three.js auf der Lizenzseite; E-239 behoben, E-265 bis E-268, Wortlaut J89, Motiv J90.
 - [x] **P96 Archivierte Fakten im Reisebuch** (J79, E-216, E-218). Erledigt am 22.12.2026 (`docs/rebuild/p96-archivierte-im-reisebuch.md`): `get_my_archived_facts()` über das Fakten-Repository, nur Reisebuch und Akte, ohne Funktion am Server (`PGRST202`) alles wie vorher; Hinweis in der Akte vorläufig (J79), E-226, E-227.
 - [x] **P74 Passwort-Rücksprung in die App** (D5). Setzt P81 voraus (Kennung `com.factguide.app`), daher P81 im selben Zug. `com.factguide.app://passwort-neu`
   in Android-Manifest und iOS-Info.plist, Empfang in der App, Seite „neues

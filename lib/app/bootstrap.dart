@@ -7,6 +7,7 @@ import 'package:fact_app/app/daily/map_daily_composition.dart';
 import 'package:fact_app/app/kiosk/avatar_outfit_composition.dart';
 import 'package:fact_app/app/kiosk/kiosk_effects_composition.dart';
 import 'package:fact_app/app/launch/launch_veil.dart';
+import 'package:fact_app/app/licenses/bundled_licenses.dart';
 import 'package:fact_app/app/onboarding/key_value_tour_store.dart';
 import 'package:fact_app/app/onboarding/onboarding_providers.dart';
 import 'package:fact_app/app/startup_failure_app.dart';
@@ -160,6 +161,9 @@ Future<void> bootstrap({
   // derselben Marke.
   final Stopwatch launchClock = Stopwatch()..start();
   WidgetsFlutterBinding.ensureInitialized();
+
+  // P95: Schriften und three.js auf der Lizenzseite.
+  registerBundledLicenses();
 
   // P88: so früh wie möglich, damit auch ein Fehler beim Start ankommt. Ohne
   // `--dart-define=SENTRY_DSN=…` geschieht hier nichts.
