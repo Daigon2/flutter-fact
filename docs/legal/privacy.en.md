@@ -129,13 +129,14 @@ later how our moderators decided and the note they wrote. Only our moderators
 see a report, and even their list does not show who sent it; the reported
 person never finds out. If you block someone, we store who blocked whom and
 whether it applies to the leaderboard or to stories, and for stories the one
-where it happened. The blocked person is not told. When you delete your
+where it happened. The blocked person is not told. You can undo any block in
+your profile, and we then delete it. When you delete your
 account, we delete your reports and every block you set or that concerns you.
 The legal basis is Art. 6(1)(f) GDPR; our legitimate interest is protecting you
 and others from unlawful or hurtful content. [PRÜFEN: publish only once
 reporting and blocking are live on the server (D35); deletion depends on the
 new deletion flow (P79, D10), which also decides what happens to reports other
-people made about you; a block cannot be lifted in the app yet (E-245)]
+people made about you]
 
 ## 6. Submitted stories
 

@@ -11,6 +11,15 @@ class FakeModerationRepository implements ModerationRepository {
   /// Die Blocks in Reihenfolge.
   final List<ModerationTarget> blocks = <ModerationTarget>[];
 
+  /// Was [myBlocks] liefert. [unblock] nimmt den Eintrag heraus.
+  List<BlockedEntry> blocked = <BlockedEntry>[];
+
+  /// Wie oft die Liste geladen wurde.
+  int listCalls = 0;
+
+  /// Die Aufhebungen in Reihenfolge, als Block und Kennung.
+  final List<(String, String)> unblocks = <(String, String)>[];
+
   /// Die Antwort auf eine Meldung.
   ReportOutcome outcome = ReportOutcome.reported;
 
@@ -43,5 +52,27 @@ class FakeModerationRepository implements ModerationRepository {
     if (failure != null) {
       throw failure;
     }
+  }
+
+  @override
+  Future<List<BlockedEntry>> myBlocks() async {
+    listCalls++;
+    await gate?.future;
+    final ModerationFailure? failure = this.failure;
+    if (failure != null) {
+      throw failure;
+    }
+    return List<BlockedEntry>.of(blocked);
+  }
+
+  @override
+  Future<void> unblock(String blockId, {required String operationId}) async {
+    unblocks.add((blockId, operationId));
+    await gate?.future;
+    final ModerationFailure? failure = this.failure;
+    if (failure != null) {
+      throw failure;
+    }
+    blocked = blocked.where((BlockedEntry e) => e.blockId != blockId).toList();
   }
 }

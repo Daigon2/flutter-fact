@@ -5,9 +5,21 @@
 /// (`20261222120000_report_block.sql`); die App wählt nur Ziel und Grund.
 library;
 
+/// Was ein Block ausblendet.
+enum BlockScope {
+  /// Die Geschichten einer Person, nie ihren Platz in der Rangliste.
+  stories,
+
+  /// Zeile und Karte in der Rangliste.
+  player,
+}
+
 /// Was gemeldet oder blockiert wird.
 sealed class ModerationTarget {
   const ModerationTarget();
+
+  /// Was ein Block auf dieses Ziel ausblendet.
+  BlockScope get scope;
 
   /// Die Zielart, wie der Server sie erwartet.
   String get wireType;
@@ -25,6 +37,9 @@ final class StoryTarget extends ModerationTarget {
 
   /// Die ID des Fakts.
   final int factId;
+
+  @override
+  BlockScope get scope => BlockScope.stories;
 
   @override
   String get wireType => 'fact';
@@ -49,6 +64,9 @@ final class PlayerTarget extends ModerationTarget {
   final String handle;
 
   @override
+  BlockScope get scope => BlockScope.player;
+
+  @override
   String get wireType => 'player';
 
   @override
@@ -60,6 +78,55 @@ final class PlayerTarget extends ModerationTarget {
 
   @override
   int get hashCode => Object.hash(PlayerTarget, handle);
+}
+
+/// Ein eigener Block, wie der Server ihn nennt (P98).
+sealed class BlockedEntry {
+  const BlockedEntry({required this.blockId});
+
+  /// Die Kennung des Blocks, nicht der Person.
+  final String blockId;
+
+  /// Was der Block ausblendet.
+  BlockScope get scope;
+}
+
+/// Eine Person aus der Rangliste. Ihr Name war beim Blockieren zu sehen.
+final class BlockedPlayer extends BlockedEntry {
+  /// Der Block [blockId] auf [username].
+  const BlockedPlayer({required super.blockId, this.username});
+
+  /// Der heutige Name, `null`, wenn die Person keinen mehr hat.
+  final String? username;
+
+  @override
+  BlockScope get scope => BlockScope.player;
+}
+
+/// Wer eine Geschichte geschrieben hat. Wer das ist, weiß die App nicht, und
+/// sie darf es nicht zeigen: der Block merkt sich nur die Geschichte, über die
+/// er entstand.
+final class BlockedStoryAuthor extends BlockedEntry {
+  /// Der Block [blockId] über die Geschichte mit den Titeln [titles].
+  const BlockedStoryAuthor({
+    required super.blockId,
+    this.titles = const <String, String>{},
+  });
+
+  /// Die Titel der Geschichte je Sprachkürzel. Leer, wenn es keinen
+  /// freigegebenen mehr gibt.
+  final Map<String, String> titles;
+
+  @override
+  BlockScope get scope => BlockScope.stories;
+
+  /// Der Titel für [languageCode], sonst Deutsch, Englisch oder irgendeiner.
+  String? titleIn(String languageCode) => <String?>[
+    titles[languageCode],
+    titles['de'],
+    titles['en'],
+    ...titles.values,
+  ].nonNulls.where((String title) => title.trim().isNotEmpty).firstOrNull;
 }
 
 /// Die Gründe, die der Server annimmt, in der Reihenfolge der Auswahl.
@@ -162,7 +229,7 @@ final class ModerationFailure implements Exception {
 
 /// Der Server-Vertrag für Melden und Blockieren.
 ///
-/// Beide Methoden werfen [ModerationFailure].
+/// Alle Methoden werfen [ModerationFailure].
 abstract interface class ModerationRepository {
   /// Meldet [target] mit [reason] und optionaler Begründung [details].
   Future<ReportOutcome> report(
@@ -174,6 +241,15 @@ abstract interface class ModerationRepository {
   /// Blockiert, wer hinter [target] steht. Noch einmal blockieren ändert
   /// nichts.
   Future<void> block(ModerationTarget target);
+
+  /// Die eigenen Blocks, neueste zuerst.
+  Future<List<BlockedEntry>> myBlocks();
+
+  /// Hebt den Block [blockId] auf. Ist er schon weg, gilt das als Erfolg.
+  ///
+  /// Wer nach einem Fehler noch einmal sendet, nimmt dieselbe [operationId]:
+  /// der Server beantwortet sie dann mit dem ersten Ergebnis.
+  Future<void> unblock(String blockId, {required String operationId});
 }
 
 /// Der Standard, solange `bootstrap()` keinen Adapter einsetzt.
@@ -197,4 +273,11 @@ class _UnavailableModerationRepository implements ModerationRepository {
 
   @override
   Future<void> block(ModerationTarget target) async => throw _error;
+
+  @override
+  Future<List<BlockedEntry>> myBlocks() async => throw _error;
+
+  @override
+  Future<void> unblock(String blockId, {required String operationId}) async =>
+      throw _error;
 }

@@ -153,8 +153,9 @@ Blockierst du jemanden auf der Spielerkarte, siehst du Namen und Karte nicht
 mehr in der Rangliste. Blockierst du an einer Geschichte die Person, die sie
 eingereicht hat, siehst du ihre Geschichten nicht mehr. Das eine blendet das
 andere nicht aus, damit niemand über einen Block erfährt, wer eine Geschichte
-geschrieben hat. [PRÜFEN: so gebaut mit P84; eine Liste zum Aufheben fehlt in
-der App noch (E-245)]
+geschrieben hat. Aufheben kannst du einen Block im Profil unter „Rechtliches &
+Konto“ bei „Blockierte Personen“. [PRÜFEN: so gebaut mit P84 und P98; gilt erst,
+wenn Melden und Blockieren auf dem Server live sind (D35)]
 
 **Begründung und Widerspruch.** Entfernen wir etwas von dir oder sperren wir
 dein Konto, sagen wir dir, was und warum. Du kannst uns an

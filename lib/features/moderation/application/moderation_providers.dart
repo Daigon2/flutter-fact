@@ -1,3 +1,4 @@
+import 'package:fact_app/core/types/operation_id.dart';
 import 'package:fact_app/features/moderation/domain/moderation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -6,9 +7,38 @@ final moderationRepositoryProvider = Provider<ModerationRepository>(
   (ref) => unavailableModerationRepository,
 );
 
-/// Ob ein Konto angemeldet ist. `moderation` darf `identity` nicht
-/// importieren (Regel 10); die Komposition reicht nur diese Antwort hinein.
-final moderationSignedInProvider = Provider<bool>((ref) => false);
+/// Die Kennung des angemeldeten Kontos, `null` für einen Gast. `moderation`
+/// darf `identity` nicht importieren (Regel 10); die Komposition reicht nur
+/// diese Antwort hinein.
+final moderationAccountProvider = Provider<String?>((ref) => null);
+
+/// Ob ein Konto angemeldet ist.
+final moderationSignedInProvider = Provider<bool>(
+  (ref) => ref.watch(moderationAccountProvider) != null,
+);
+
+/// Lädt neu, was ein Block ausblendet. Fakten und Rangliste gehören anderen
+/// Features, `bootstrap()` setzt deshalb die Verdrahtung ein.
+final moderationReloadProvider = Provider<void Function(BlockScope)>(
+  (ref) => (BlockScope scope) {},
+);
+
+/// Erzeugt die Kennung für das Aufheben.
+final moderationOperationIdProvider = Provider<String Function()>(
+  (ref) => newOperationId,
+);
+
+/// Die eigenen Blocks des Kontos im Schlüssel, neueste zuerst (P98).
+///
+/// Das Konto ist der Schlüssel und kein `ref.watch`: sonst zeigte Riverpod
+/// nach einem Kontowechsel die Liste des vorigen Kontos, bis die neue da ist
+/// (E-100).
+final myBlocksProvider = FutureProvider.autoDispose
+    .family<List<BlockedEntry>, String>(
+      (ref, account) => ref.watch(moderationRepositoryProvider).myBlocks(),
+      // Die Seite hat einen Knopf dafür.
+      retry: (int retryCount, Object error) => null,
+    );
 
 /// Wie eine Meldung oder ein Block ausging.
 sealed class ModerationResult {
@@ -30,6 +60,12 @@ final class BlockDone extends ModerationResult {
   const BlockDone();
 }
 
+/// Der Block ist aufgehoben.
+final class UnblockDone extends ModerationResult {
+  /// Erzeugt das Ergebnis.
+  const UnblockDone();
+}
+
 /// Nicht geklappt, mit dem Grund für den Nutzer.
 final class ModerationFailed extends ModerationResult {
   /// Erzeugt das Ergebnis.
@@ -39,7 +75,7 @@ final class ModerationFailed extends ModerationResult {
   final ModerationFailureKind kind;
 }
 
-/// Meldet und blockiert, eine Anfrage zur Zeit.
+/// Meldet, blockiert und hebt auf, eine Anfrage zur Zeit.
 ///
 /// Der Zustand sagt, ob gerade eine läuft; der Knopf ist dann gesperrt. Ein
 /// zweiter Aufruf in dieser Zeit tut nichts und liefert `null`, damit ein
@@ -54,6 +90,9 @@ final moderationProvider = NotifierProvider<ModerationNotifier, bool>(
 
 /// Siehe [moderationProvider].
 class ModerationNotifier extends Notifier<bool> {
+  /// Die Kennungen begonnener Aufhebungen je Block, bis der Server antwortet.
+  final Map<String, String> _unblockOperations = <String, String>{};
+
   @override
   bool build() => false;
 
@@ -72,7 +111,27 @@ class ModerationNotifier extends Notifier<bool> {
   /// Blockiert, wer hinter [target] steht.
   Future<ModerationResult?> block(ModerationTarget target) => _run(() async {
     await ref.read(moderationRepositoryProvider).block(target);
+    // Die Liste kann in einem anderen Reiter noch offen sein.
+    ref.invalidate(myBlocksProvider);
     return const BlockDone();
+  });
+
+  /// Hebt [entry] auf und lädt neu, was er ausgeblendet hat.
+  ///
+  /// Das Neuladen steht hier und nicht an der Seite: wer sie während der
+  /// Anfrage verlässt, soll das Ausgeblendete trotzdem wieder sehen.
+  Future<ModerationResult?> unblock(BlockedEntry entry) => _run(() async {
+    final String operationId = _unblockOperations.putIfAbsent(
+      entry.blockId,
+      ref.read(moderationOperationIdProvider),
+    );
+    await ref
+        .read(moderationRepositoryProvider)
+        .unblock(entry.blockId, operationId: operationId);
+    _unblockOperations.remove(entry.blockId);
+    ref.invalidate(myBlocksProvider);
+    ref.read(moderationReloadProvider)(entry.scope);
+    return const UnblockDone();
   });
 
   Future<ModerationResult?> _run(

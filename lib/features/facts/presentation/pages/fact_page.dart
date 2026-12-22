@@ -2305,7 +2305,11 @@ class _FactPageState extends ConsumerState<FactPage> {
       Scrollable.ensureVisible(
         target,
         alignment: 0.5,
-        duration: FactPage.sourceJumpDuration,
+        // P98: Flutter kürzt eine Scrollfahrt bei reduzierter Bewegung nicht
+        // von selbst (`AnimationController.unbounded`).
+        duration: MediaQuery.disableAnimationsOf(context)
+            ? Duration.zero
+            : FactPage.sourceJumpDuration,
         curve: Curves.easeInOut,
       ),
     );

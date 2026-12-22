@@ -37,6 +37,28 @@ void main() {
         ),
       );
 
+  testWidgets('bei reduzierter Bewegung steht sie sofort da', (tester) async {
+    await tester.pumpWidget(
+      const MediaQuery(
+        data: MediaQueryData(disableAnimations: true),
+        child: Directionality(
+          textDirection: TextDirection.ltr,
+          child: Center(child: ChallengeToast(message: 'Fehler')),
+        ),
+      ),
+    );
+
+    expect(find.text('Fehler'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(ChallengeToast),
+        matching: find.byType(Opacity),
+      ),
+      findsNothing,
+    );
+    expect(tester.binding.transientCallbackCount, 0);
+  });
+
   group('Die Einblendung', () {
     testWidgets('startet unsichtbar', (WidgetTester tester) async {
       await pumpToast(tester);

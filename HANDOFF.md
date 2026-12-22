@@ -16,7 +16,7 @@ steht in den Dokumenten der Tabelle.
 
 ## Stand
 
-**Zuletzt aktualisiert:** 22.12.2026, nach P22 bis P24, P54, P56 bis P58, P17 bis P21b, P25, P59, dem Abgleich P55, P60 bis P66, P44a bis P44d, P67 bis P75, P77, P81 bis P97, Go-live-Plan P80.
+**Zuletzt aktualisiert:** 22.12.2026, nach P22 bis P24, P54, P56 bis P58, P17 bis P21b, P25, P59, dem Abgleich P55, P60 bis P66, P44a bis P44d, P67 bis P75, P77, P81 bis P98, Go-live-Plan P80.
 
 - **35 von 50 Schritten** stehen auf `[x]`: 1 bis 22, 25 bis 27, 31, 33 bis 37,
   39 und 45 bis 47. Davon sind **20, 22 und 31 nur lokal fertig.**
@@ -35,7 +35,7 @@ steht in den Dokumenten der Tabelle.
 ## Als Nächstes
 
 Die Reihenfolge steht in `docs/rebuild/queue.md` und wird nur dort gepflegt.
-Das oberste offene Paket ist dran. Stand 22.12.2026: P72 bis P75, P77, P81 bis P97
+Das oberste offene Paket ist dran. Stand 22.12.2026: P72 bis P75, P77, P81 bis P98
 sind gebaut. P91 macht den Datenbank-Stand
 einspielbar: Dairen prüft gegen eine frische Datenbank und spielt alles in einem
 Schritt ein. Offen in der Warteschlange: P41
@@ -43,7 +43,7 @@ Schritt ein. Offen in der Warteschlange: P41
 Codex dorthin. Diese Liste in jedem Paket mitpflegen. **Blockiert das Einreichen:**
 Löschen per Mail reicht den Stores voraussichtlich nicht (E-258), P79 und D10 vorher.
 Offen an Janek: Postfach support@ anlegen (die Domain hat keinen MX-Eintrag), Brevo
-(J76), J78 bis J92 (Website-Adressen J81, Store-Texte J85, Sentry J87), Wortlaute
+(J76), J78 bis J93 (Website-Adressen J81, Store-Texte J85, Sentry J87), Wortlaute
 J41, J42, J60, J66, J68, J72, rechtliche Prüfung von
 `docs/legal/`. **Der wichtigste Termin ist T0**: Backend live mit Inhalten und
 Mailversand. Erst danach startet der Pflichttest bei Google (12 Tester, 14 Tage).
@@ -99,6 +99,16 @@ Die letzten fünf Einträge, neueste zuerst. Wer einen neuen einträgt, streicht
 den ältesten; die vollständigen Einträge bis zum 04.09.2026 stehen im Archiv
 `docs/protocol/2026-08-bis-12.md`, neuere werden dort angehängt.
 
+### 22.12.2026, Blocks aufheben und weniger Bewegung (P98)
+
+Im Profil unter „Rechtliches & Konto“ steht „Blockierte Personen“, dort hebt man
+Blocks auf (`get_my_blocks`, `unblock_user`, live erst mit D35). Bei Geschichten
+steht nur der Titel, nie der Name. Danach laden Fakten oder Rangliste neu. Nahe
+Ballons, Münzflug und drei weitere Stellen achten auf „Bewegung reduzieren“.
+**Überraschend:** iOS meldet das als `reduceMotion`, `MediaQuery` liest nur
+`disableAnimations`. Auf dem iPhone kam die Einstellung deshalb nirgends an
+(E-273, behoben mit `AppReducedMotion`). Offen: E-275 bis E-277.
+
 ### 22.12.2026, Screenshots für beide Stores (P87)
 
 `dart run tool/store_screenshots.dart` nimmt acht Bildschirme der echten App am
@@ -129,12 +139,3 @@ jetzt 15 (E-263). Anschrift im Impressum eingetragen (E-250), Titel „FACT:
 Stadtgeschichten“ entschieden (J85). **Überraschend:** Sentry misst auf Android
 auch ohne DSN Startzeiten und lässt den nativen Teil trotz Schalter an; beides
 geht nur im Manifest aus (E-261, E-262).
-
-### 22.12.2026, Melden im Leser des Reisebuchs (P97)
-
-Der Leser zeigt unter jeder Seite dieselben Knöpfe wie die Akte: „Geschichte
-melden“ und bei Nutzer-Geschichten „Verfasser blockieren“, nicht an archivierten
-Fakten. Nach einem Block fällt die Geschichte aus dem Reisebuch. Rätsel im Leser
-fragt J86 (Empfehlung: bei J39 bleiben). **Überraschend:** eigene Geschichten
-erkennt die App nicht, weil `public.facts` kein `created_by` liefert; man sieht
-an der eigenen Geschichte „Verfasser blockieren“ (E-260, braucht Dairen).

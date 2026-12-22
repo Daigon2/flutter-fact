@@ -1,7 +1,7 @@
 # Dairen: open items
 
 Maintained by the Claude sessions in this repository; reviewed against the
-sources on 21.12.2026. Last updated 22.12.2026 (P85). Each item says what to do, why,
+sources on 21.12.2026. Last updated 22.12.2026 (P98). Each item says what to do, why,
 and where the detail lives. Only items that need your project access, your
 admin rights or your schema judgement are here. Everything Claude or Janek can
 do is done by them and only comes to you as a PR to review.
@@ -149,7 +149,14 @@ Rules for any change: `CLAUDE.md` (applies to Codex too), rules at the top of
      (audit log); the reporter is never in the list;
    - limits: 10 reports per 24 h, 500 blocks, `54000` when exceeded.
    Deploy together with P91. The app shows "not available yet" until then
-   (PGRST202).
+   (PGRST202). Since P98 the app also calls `get_my_blocks` and `unblock_user`
+   (profile, "Blocked people"), exactly as they are in the migration.
+   **One gap (E-275):** `private.get_my_archived_facts()` in
+   `20261222100000_archive_fact.sql` does not check `private.story_blocked`, so
+   an archived story by a blocked author stays in the travel book of someone who
+   collected it. Fix: `and not private.story_blocked(f.id)` in its `where`
+   (`story_blocked` reads `request_actor()`, like the function itself).
+   Claude drafts it if you say yes.
 5. **Reviewer demo account, after T0** (P85, `docs/store/prueferpaket.md`
    section 3). Janek creates it in production through the normal sign-up and
    fills it by really playing in Munich (12 collected facts, puzzles, kiosk
@@ -201,6 +208,7 @@ Dairens Antworten" and "Go-live in den Stores". Top open packages, in order:
 | P76 | Puzzle solution markers (part of P91) | review |
 | P77 | Built 22.12.2026: `geolocator_android` only passes `Location.getTime()`, so `age_ms` is not reliable on Android; contract `p_measured_at` kept, the app re-measures once on an implausible age, no migration. Open for you under D13: an iPhone with a wrong clock is still rejected (E-237). See `docs/rebuild/p77-messalter.md` | review |
 | P88 | Crash reports with Sentry: built, `docs/rebuild/p88-absturzberichte.md`. Off unless the build gets `--dart-define=SENTRY_DSN=...`; only a DSN on `ingest.de.sentry.io` is accepted. iOS deployment target is now 15.0 (required by `sentry_flutter` 10.9.0, Swift Package Manager only, E-263) | Once Janek has the Sentry project: add the secret `SENTRY_DSN` to the protected `release` environment and pass it in the release job, never print it. On the first macOS build: check that Swift Package Manager resolves `sentry-cocoa`, then look at the privacy report |
+| P98 | List to undo blocks in the profile, and reduced motion: built 22.12.2026, `docs/rebuild/p98-blocks-aufheben.md`. No migration | E-275 (Must 4) |
 | P89, P90, P84, P83, P82, P81, P86, P85 | Store packages: legal pages, age 16 confirmation, report and block, imprint and licences, release build prep, app id, store texts, reviewer kit | P84 review, P82 secrets (Submission 2) |
 | P87 | Store screenshots: built 22.12.2026, `docs/rebuild/p87-screenshots.md`. One command (`dart run tool/store_screenshots.dart`, needs a running Android emulator, uses no Supabase). About 6 MB of PNGs in `docs/store/screenshots/google-play/`; the App Store set is git-ignored. Not part of CI, only quick widget and file checks run there | E-270: our map draws the underground level of the Marienplatz station as a building on the square. Say if you prefer a fix in OpenStreetMap or in our style. On the first macOS build, please capture the App Store set in the simulator |
 

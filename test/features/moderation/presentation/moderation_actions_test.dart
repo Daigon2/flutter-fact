@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:fact_app/core/localization/app_language.dart';
 import 'package:fact_app/core/localization/language_preference_store.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
@@ -16,9 +18,12 @@ import '../fake_moderation_repository.dart';
 void main() {
   late FakeModerationRepository repository;
   late int blocked;
+  late List<BlockScope> reloads;
+  late GoRouter router;
   setUp(() {
     repository = FakeModerationRepository();
     blocked = 0;
+    reloads = <BlockScope>[];
   });
 
   Future<void> pump(
@@ -32,8 +37,13 @@ void main() {
       ..physicalSize = const Size(390 * 3, 844 * 3)
       ..devicePixelRatio = 3;
     addTearDown(tester.view.reset);
-    final GoRouter router = GoRouter(
+    router = GoRouter(
       routes: <RouteBase>[
+        GoRoute(
+          path: '/anderswo',
+          builder: (BuildContext context, GoRouterState state) =>
+              const SizedBox.shrink(),
+        ),
         GoRoute(
           path: '/',
           builder: (BuildContext context, GoRouterState state) => Scaffold(
@@ -58,6 +68,7 @@ void main() {
           ),
           moderationRepositoryProvider.overrideWithValue(repository),
           moderationSignedInProvider.overrideWithValue(signedIn),
+          moderationReloadProvider.overrideWithValue(reloads.add),
         ],
         child: MaterialApp.router(
           theme: FactTheme.light(),
@@ -144,6 +155,11 @@ void main() {
     await tester.tap(find.byKey(ModerationActions.blockButtonKey));
     await tester.pumpAndSettle();
     expect(find.text('bert blockieren?'), findsOneWidget);
+    // P98: vorher sagen, dass es kein Weg ohne Rückkehr ist.
+    expect(
+      find.textContaining('Das kannst du später wieder aufheben.'),
+      findsOneWidget,
+    );
 
     // Abbrechen tut nichts.
     await tester.tap(find.text('Abbrechen'));
@@ -156,10 +172,33 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(repository.blocks.single, const PlayerTarget('h-bert'));
-    expect(find.text('bert ist blockiert.'), findsOneWidget);
+    expect(
+      find.text(
+        'bert ist blockiert. Aufheben kannst du das im Profil unter '
+        '„Rechtliches & Konto“ bei „Blockierte Personen“.',
+      ),
+      findsOneWidget,
+    );
     expect(blocked, 0, reason: 'erst nach dem Dialog');
     await closeDialog(tester);
     expect(blocked, 1);
+  });
+
+  testWidgets('wer die Seite während des Blocks verlässt, sieht die Inhalte '
+      'trotzdem nicht mehr (E-274)', (tester) async {
+    repository.gate = Completer<void>();
+    await pump(tester, target: const StoryTarget(5));
+    await tester.tap(find.byKey(ModerationActions.blockButtonKey));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(ModerationActions.confirmBlockKey));
+    await tester.pumpAndSettle();
+
+    router.go('/anderswo');
+    await tester.pumpAndSettle();
+    repository.gate!.complete();
+    await tester.pumpAndSettle();
+
+    expect(reloads, <BlockScope>[BlockScope.stories]);
   });
 
   testWidgets('eine redaktionelle Geschichte hat niemanden zum Blockieren', (

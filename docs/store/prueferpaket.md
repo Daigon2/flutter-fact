@@ -66,7 +66,7 @@ Mit dem Prüferkonto (Zugangsdaten im Feld für die Anmeldung) geht von überall
 3. Reisebuch: Fakten, die das Konto in München vor Ort gesammelt hat, mit ganzem Text und Vorlesen. Unter „Gemerkt“ liegen Fakten, die noch nicht gesammelt sind; sie öffnen die Akte mit dem ersten Absatz.
 4. Geschichte des Tages: als Hinweis auf der Karte oder als Zeile im Reisebuch. Raten geht überall.
 5. Profil: Level, Münzen, Medaillen, Rangliste. Im Kiosk kauft man mit Münzen Kleidung für die eigene Figur. Echtes Geld gibt es in FACT nicht, also auch keine In-App-Käufe.
-6. Melden und Blockieren: in der Rangliste auf eine Spielerkarte tippen, dort „Melden“ und „Blockieren“. Für Geschichten: im Reisebuch unter „Gemerkt“ eine Geschichte öffnen, unten „Geschichte melden“ und bei Geschichten von Nutzern „Verfasser blockieren“.
+6. Melden und Blockieren: in der Rangliste auf eine Spielerkarte tippen, dort „Melden“ und „Blockieren“. Für Geschichten: im Reisebuch unter „Gemerkt“ eine Geschichte öffnen, unten „Geschichte melden“ und bei Geschichten von Nutzern „Verfasser blockieren“. Aufheben: Profil, „Rechtliches & Konto“, „Blockierte Personen“.
 7. Meine Geschichten: im Reisebuch, eine eingereichte Geschichte wartet auf die Redaktion.
 8. Konto löschen: [PRÜFEN: Weg nach P79 eintragen]. Bitte dafür ein eigenes neues Konto anlegen, nicht das Prüferkonto löschen.
 
@@ -88,7 +88,7 @@ With the demo account (see Sign-In Information) you can test from anywhere:
 3. Travel Book: facts this account collected on site in Munich, with full text and read-aloud. "Saved" holds facts not collected yet; they open the first paragraph.
 4. Daily story: the card on the map or in the Travel Book. Guessing works anywhere.
 5. Profile: level, coins, medals, leaderboard. In the Shop, coins buy clothes for your character. FACT has no real money and no in-app purchases.
-6. Report and block: on the leaderboard, tap a player card, then "Report" or "Block". For stories: open one under "Saved" in the Travel Book, then "Report story" at the bottom, and "Block author" on stories written by users.
+6. Report and block: on the leaderboard, tap a player card, then "Report" or "Block". For stories: open one under "Saved" in the Travel Book, then "Report story" at the bottom, and "Block author" on stories written by users. To undo a block: Profile, "Legal & account", "Blocked people".
 7. My stories: in the Travel Book, one submitted story is waiting for review by our editors.
 8. Delete account: [PRÜFEN: path after P79]. Please create a new account to try this rather than deleting the demo account.
 
@@ -108,7 +108,7 @@ weitere Hinweise:
 Collecting places requires being within 50 m in Munich; the server checks the location and there is no remote override. With this account you can read facts already collected (Travel Book), see coins, level, medals and the leaderboard, buy items in the Shop with in-game coins, answer the daily story, and report or block players (leaderboard, player card) and stories (Travel Book, Saved). Video of collecting on site: [VIDEO-LINK]
 ```
 
-[PRÜFEN: Zeichengrenze des Feldes beim Eintragen; der Text hat 432 Zeichen, die englischen Notizen für Apple 2105, beides per
+[PRÜFEN: Zeichengrenze des Feldes beim Eintragen; der Text hat 432 Zeichen, die englischen Notizen für Apple 2168, beides per
 Skript gezählt.
 Ob Google den Zugang schon für den geschlossenen Test prüft, ist nicht
 nachgelesen. Sicherer ist, Konto und Anleitung vor dem ersten Hochladen in den
@@ -172,8 +172,9 @@ schließt sie mit der Notiz „Store-Prüfung“ als `dismissed`.
 Einmal anmelden und durchsehen: Inhalt vollständig, Münzen noch über 300,
 Geschichte des Tages für die nächsten zwei Wochen geplant, Passwort im
 Passwort-Manager gleich dem in beiden Konsolen. Hat ein Prüfer etwas
-verändert (Kauf, Block), ist das kein Fehler; aufheben lässt sich ein Block in
-der App heute nicht (E-245).
+verändert (Kauf, Block), ist das kein Fehler. Einen Block hebst du im Profil
+unter „Rechtliches & Konto“ bei „Blockierte Personen“ wieder auf (P98), damit der
+nächste Prüfer die Ziele wieder sieht.
 
 ## 4. Drehbuch für das Video vom Sammeln
 

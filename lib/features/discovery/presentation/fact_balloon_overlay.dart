@@ -47,6 +47,13 @@
 /// [_syncTicker]: ein Ticker ohne Arbeit fordert trotzdem jedes Bild an und
 /// kostet Akku.
 ///
+/// ## Bewegung reduzieren (E-271)
+///
+/// Hat jemand Bewegungen am Gerät reduziert, läuft der Taktgeber nicht: der
+/// Ballon steht, zeigt nach vorn und bleibt antippbar. Größe und Lage folgen
+/// weiter der Entfernung und der Karte, das ist Auskunft und keine Animation.
+/// Die Quelle dreht und hüpft auch dann.
+///
 /// ## Was bewusst fehlt
 ///
 /// Das goldene Aussehen (es gibt weder Auslöser noch Bild) und das
@@ -183,6 +190,9 @@ class _FactBalloonOverlayState extends ConsumerState<FactBalloonOverlay>
   bool _projectionInFlight = false;
   bool _projectionPending = false;
 
+  /// Ob das Gerät reduzierte Bewegung verlangt (E-271).
+  bool _reduceMotion = false;
+
   @override
   void initState() {
     super.initState();
@@ -195,6 +205,18 @@ class _FactBalloonOverlayState extends ConsumerState<FactBalloonOverlay>
         .read(mapHostProvider)
         .cameraChanges
         .listen(_onCameraChange);
+  }
+
+  /// Läuft auch, wenn die Einstellung sich ändert, während die Karte offen
+  /// ist. Der Neuaufbau folgt danach von selbst.
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final bool reduceMotion = MediaQuery.disableAnimationsOf(context);
+    if (reduceMotion != _reduceMotion) {
+      _reduceMotion = reduceMotion;
+      _syncTicker();
+    }
   }
 
   @override
@@ -319,8 +341,8 @@ class _FactBalloonOverlayState extends ConsumerState<FactBalloonOverlay>
     );
   }
 
-  /// Startet den Taktgeber, wenn es etwas zu bewegen gibt, und stellt ihn
-  /// sonst ab.
+  /// Startet den Taktgeber, wenn es etwas zu bewegen gibt und Bewegung erlaubt
+  /// ist, und stellt ihn sonst ab.
   ///
   /// **Ein laufender Ticker fordert jedes Bild an**, auch wenn er nichts tut.
   /// Ohne dieses Abstellen liefe die Anzeige dauerhaft auf 60 Bildern je
@@ -335,15 +357,17 @@ class _FactBalloonOverlayState extends ConsumerState<FactBalloonOverlay>
   /// **Ausdrücklich nicht aus `build` gerufen, und das ist gemessen.**
   /// `Ticker.start` legt über `SchedulerBinding.scheduleFrameCallback` einen
   /// Bildrückruf an, und das bricht während der Aufbauphase mit einer
-  /// Zusicherung ab. Gerufen wird deshalb an den zwei Stellen, an denen sich
-  /// die Antwort überhaupt ändern kann: bei einer neuen Zoomstufe und bei
-  /// einer neuen Nachbarschaft. Beide laufen außerhalb des Bildaufbaus.
+  /// Zusicherung ab. Gerufen wird deshalb an den drei Stellen, an denen sich
+  /// die Antwort überhaupt ändern kann: bei einer neuen Zoomstufe, bei einer
+  /// neuen Nachbarschaft und in [didChangeDependencies], wenn jemand die
+  /// Bewegung am Gerät umstellt.
   void _syncTicker() {
     final List<FactProximityPoint> points = _pointsToDraw(
       ref.read(factProximityProvider),
     );
+    // Auch ohne Bewegung: aus dieser Liste nimmt die Projektion ihre Punkte.
     _animated = points;
-    if (points.isNotEmpty) {
+    if (points.isNotEmpty && !_reduceMotion) {
       if (!_ticker.isActive) {
         _lastTick = Duration.zero;
         // `start()` gibt eine `TickerFuture` zurück, die erst beim Anhalten
@@ -356,6 +380,8 @@ class _FactBalloonOverlayState extends ConsumerState<FactBalloonOverlay>
     if (_ticker.isActive) {
       _ticker.stop();
       _spin.advance(const <FactProximityPoint>[], Duration.zero);
+      // Sonst bliebe der Kopf auf halber Höhe stehen.
+      _elapsed = Duration.zero;
     }
   }
 
