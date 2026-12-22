@@ -110,6 +110,19 @@ class SignupPage extends ConsumerStatefulWidget {
   /// `marginBottom: 18` unter der Einwilligung.
   static const double termsBottomSpacing = 18;
 
+  /// Abstand zwischen der Einwilligung und dem Kästchen für das Alter (P90).
+  /// Die Quelle hat nur ein Kästchen; 12 setzt die beiden als Paar ab, ohne
+  /// dass sie wie ein Absatz wirken.
+  static const double ageCheckboxTopSpacing = 12;
+
+  /// Das Kästchen der Datenschutz-Zustimmung (P72), für Tests.
+  static const Key privacyConsentKey = ValueKey<String>('signupPrivacyConsent');
+
+  /// Das Kästchen „mindestens 16“ (P90), für Tests.
+  static const Key ageConfirmationKey = ValueKey<String>(
+    'signupAgeConfirmation',
+  );
+
   /// `marginBottom: 26` unter den Fremdanmeldungen.
   static const double oauthBottomSpacing = 26;
 
@@ -147,6 +160,10 @@ class _SignupPageState extends ConsumerState<SignupPage> {
 
   /// `React.useState(false)`: die Einwilligung ist beim Öffnen **nicht** gesetzt.
   bool _termsAccepted = false;
+
+  /// Das Mindestalter (P90, J69), beim Öffnen ebenfalls **nicht** gesetzt:
+  /// eine vorausgefüllte Bestätigung bestätigt nichts.
+  bool _ageConfirmed = false;
   bool _passwordVisible = false;
 
   @override
@@ -202,6 +219,7 @@ class _SignupPageState extends ConsumerState<SignupPage> {
           username: _username.text,
           usernameStatus: ref.read(usernameCheckProvider),
           termsAccepted: _termsAccepted,
+          ageConfirmed: _ageConfirmed,
           homeCity: _selectedIn(_cities)?.id,
         );
     if (!signedIn || !mounted) {
@@ -228,6 +246,8 @@ class _SignupPageState extends ConsumerState<SignupPage> {
   }
 
   void _toggleTerms() => setState(() => _termsAccepted = !_termsAccepted);
+
+  void _toggleAge() => setState(() => _ageConfirmed = !_ageConfirmed);
 
   void _togglePasswordVisibility() =>
       setState(() => _passwordVisible = !_passwordVisible);
@@ -444,7 +464,23 @@ class _SignupPageState extends ConsumerState<SignupPage> {
             padding: const EdgeInsets.only(
               bottom: SignupPage.termsBottomSpacing,
             ),
-            child: _terms(strings, colors),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                _terms(strings, colors),
+                const SizedBox(height: SignupPage.ageCheckboxTopSpacing),
+                // P90: ein eigenes Kästchen und kein Zusatz im Satz der
+                // Einwilligung. Die Datenschutz-Zustimmung bleibt, wie P72 sie
+                // gebaut hat; wer nur eins von beiden setzt, bekommt eine
+                // Meldung, die genau das fehlende nennt.
+                AuthCheckbox(
+                  key: SignupPage.ageConfirmationKey,
+                  checked: _ageConfirmed,
+                  label: strings.text('signup.ageConfirm'),
+                  onChanged: _toggleAge,
+                ),
+              ],
+            ),
           ),
           Opacity(
             opacity: submitting ? SignupPage.submittingOpacity : 1,
@@ -520,6 +556,7 @@ class _SignupPageState extends ConsumerState<SignupPage> {
       decoration: TextDecoration.underline,
     );
     return AuthCheckbox(
+      key: SignupPage.privacyConsentKey,
       checked: _termsAccepted,
       label: parts.join(privacy),
       labelSpans: <InlineSpan>[

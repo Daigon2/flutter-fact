@@ -93,7 +93,7 @@ die Frage vor die Kontoanlage.
 | Datenschutzerklärung als öffentliche URL, Link in der App | beide | Link offen | Text, Hosting, Link | P72, P89 |
 | Impressum, Support-Kontakt, Lizenzen, Kartennachweis OpenStreetMap | Recht, Apple 1.2 | Impressum ausgeblendet; Kartennachweis [ungeprüft] | einblenden, Support-Adresse, Lizenzseite | P83 |
 | Formulare Datensicherheit (Google) und App Privacy (Apple) | beide | nichts | Antworten aus dem Code ableiten | P86 |
-| Zielgruppe und Altersfreigabe | beide | nichts | Fragebogen; Zielgruppe festlegen | P86, Janek |
+| Zielgruppe und Altersfreigabe | beide | Zielgruppe ab 16 (J69); die Registrierung lässt sich das bestätigen (P90) | Fragebogen zur Altersfreigabe, Zielgruppe „16 und älter“ angeben | P86, Janek |
 | Zugang für die Prüfer | beide | nichts | Prüferkonto mit Inhalt, Prüfnotizen, Video vom Sammeln in München | P85 |
 | Store-Texte, Icon, Grafiken, Screenshots Deutsch und Englisch | beide | Icon 1024 vorhanden | Texte, Feature-Grafik 1024×500, Screenshots | P86, P87 |
 

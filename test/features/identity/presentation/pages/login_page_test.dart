@@ -416,9 +416,10 @@ void main() {
       expect(find.byType(AuthCheckbox), findsNothing);
       expect(find.text('Angemeldet bleiben'), findsNothing);
       // Die Gegenprobe zum Finder: dieselbe Suche findet auf der
-      // Registrierung sehr wohl ein Kästchen, das Bauteil lebt also weiter.
+      // Registrierung sehr wohl Kästchen, das Bauteil lebt also weiter:
+      // Datenschutz und, seit P90, das Mindestalter.
       await tapText(tester, 'Konto erstellen');
-      expect(find.byType(AuthCheckbox), findsOneWidget);
+      expect(find.byType(AuthCheckbox), findsNWidgets(2));
     });
 
     testWidgets('unter dem Passwortfeld steht der Feldabstand der Quelle', (

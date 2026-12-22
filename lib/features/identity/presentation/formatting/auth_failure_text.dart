@@ -50,6 +50,11 @@ const String authRequiredKey = 'onboarding.errRequired';
 /// Schlüssel für die fehlende Zustimmung, PWA `screen-auth.jsx:729`.
 const String authTermsNotAcceptedKey = 'signup.errAcceptTerms';
 
+/// Schlüssel für das nicht bestätigte Mindestalter (P90). Die PWA kennt die
+/// Prüfung nicht (E-242); der Text steht in `app_strings_supplement.dart` und
+/// ist vorläufig (J82).
+const String authAgeNotConfirmedKey = 'signup.errConfirmAge';
+
 /// Schlüssel für einen fehlenden oder unbrauchbaren Username, PWA
 /// `screen-auth.jsx:723-727`.
 ///
@@ -99,6 +104,7 @@ String authFailureTextKey(Object error) {
     // die Begründung in `LoginNotifier` und `SignupNotifier`.
     LoginInputIncomplete() || SignupInputIncomplete() => authRequiredKey,
     SignupTermsNotAccepted() => authTermsNotAcceptedKey,
+    SignupAgeNotConfirmed() => authAgeNotConfirmedKey,
     SignupUsernameUnusable() => authUsernameRequiredKey,
     NewPasswordTooShort() => newPasswordTooShortKey,
     NewPasswordMismatch() => newPasswordMismatchKey,

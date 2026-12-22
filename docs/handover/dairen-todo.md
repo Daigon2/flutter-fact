@@ -133,6 +133,12 @@ Rules for any change: `CLAUDE.md` (applies to Codex too), rules at the top of
    to do unless you object.
 2. **ORS account (P41).** Free plan, key only in the Edge Function environment,
    host `api.heigit.org`. Janek can create it; you only place the key.
+3. **Proof of the age 16 confirmation (D34).** P90 added a sign-up checkbox
+   "I am at least 16"; the app sends nothing for it, and nothing exists in the
+   schema. Recommendation: later, together with accepting the terms (E-241),
+   store terms version and timestamp via sign-up metadata and the `auth.users`
+   trigger, no birth date. Answer yes or no; Claude drafts the migration only
+   after your yes.
 
 ## What Claude builds next (so nothing is done twice)
 

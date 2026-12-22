@@ -594,6 +594,11 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
         'Das E-Mail-Programm ließ sich nicht öffnen. Schreib uns bitte an {address}.',
     'profil.deleteMailSubject': 'Konto löschen',
     'profil.deleteMailBody': 'Bitte löscht mein FACT-Konto.\n\nMein Username: ',
+    // P90: Mindestalter 16 bei der Registrierung (J69). Die PWA fragt das
+    // Alter nicht ab (E-242). Vorläufig, Frage J82.
+    'signup.ageConfirm': 'Ich bin mindestens 16 Jahre alt.',
+    'signup.errConfirmAge':
+        'Bitte bestätige, dass du mindestens 16 Jahre alt bist.',
   },
   AppLanguage.en: <String, String>{
     'auth.divider.or': 'or',
@@ -883,6 +888,9 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
         "Couldn't open your email app. Please write to us at {address}.",
     'profil.deleteMailSubject': 'Delete account',
     'profil.deleteMailBody': 'Please delete my FACT account.\n\nMy username: ',
+    'signup.ageConfirm': 'I am at least 16 years old.',
+    'signup.errConfirmAge':
+        'Please confirm that you are at least 16 years old.',
   },
 };
 

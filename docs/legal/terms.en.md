@@ -19,7 +19,7 @@ charge.
 FACT is meant for people aged 16 and over. Only people who are at least 16 may
 create an account, and you confirm this when you sign up. If we learn that an
 account belongs to someone younger, we may delete it. [PRÜFEN: the
-confirmation is built in P90]
+confirmation is in the app since P90; it is not stored on the server (D34)]
 
 ## 3. Guests and accounts
 

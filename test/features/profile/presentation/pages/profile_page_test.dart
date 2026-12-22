@@ -26,7 +26,6 @@ import 'package:fact_app/features/identity/presentation/pages/login_page.dart';
 import 'package:fact_app/features/identity/presentation/pages/new_password_page.dart';
 import 'package:fact_app/features/identity/presentation/pages/signup_page.dart';
 import 'package:fact_app/features/identity/presentation/pages/splash_page.dart';
-import 'package:fact_app/features/identity/presentation/widgets/auth_checkbox.dart';
 import 'package:fact_app/features/identity/presentation/widgets/auth_field.dart';
 import 'package:fact_app/features/profile/presentation/pages/profile_page.dart';
 import 'package:fact_app/features/progression/application/leaderboard_providers.dart';
@@ -968,9 +967,11 @@ void main() {
       expect(find.text('Abmelden'), findsOneWidget);
     });
 
-    testWidgets('nach der Registrierung aus dem Profil', (
-      WidgetTester tester,
-    ) async {
+    /// Der Weg eines Gastes zum Konto: Profil, „Konto erstellen“, Formular.
+    Future<void> fillSignupFromProfile(
+      WidgetTester tester, {
+      required bool confirmAge,
+    }) async {
       await pumpApp(tester);
       await openProfile(tester);
       await tapText(tester, 'Anmelden / Konto erstellen →');
@@ -981,14 +982,38 @@ void main() {
       await tester.pump(const Duration(seconds: 1));
       await tester.enterText(find.byType(AuthField).at(0), 'jan@example.de');
       await tester.enterText(find.byType(AuthField).at(1), 'geheim1');
-      await tester.ensureVisible(find.byType(AuthCheckbox));
-      await tester.tap(find.byType(AuthCheckbox));
-      await tester.pumpAndSettle();
+      final List<Key> boxes = <Key>[
+        SignupPage.privacyConsentKey,
+        if (confirmAge) SignupPage.ageConfirmationKey,
+      ];
+      for (final Key box in boxes) {
+        await tester.ensureVisible(find.byKey(box));
+        await tester.tap(find.byKey(box));
+        await tester.pumpAndSettle();
+      }
       await tapText(tester, 'Jetzt registrieren →');
+    }
+
+    testWidgets('nach der Registrierung aus dem Profil', (
+      WidgetTester tester,
+    ) async {
+      await fillSignupFromProfile(tester, confirmAge: true);
 
       expect(auth.signUpCount, 1);
       expect(find.byType(SignupPage), findsNothing);
       expect(find.byType(ProfilePage), findsOneWidget);
+    });
+
+    testWidgets('auch ein Gast bestätigt beim Wechsel zum Konto das '
+        'Mindestalter (P90)', (WidgetTester tester) async {
+      await fillSignupFromProfile(tester, confirmAge: false);
+
+      expect(auth.signUpCount, 0);
+      expect(find.byType(SignupPage), findsOneWidget);
+      expect(
+        find.text('Bitte bestätige, dass du mindestens 16 Jahre alt bist.'),
+        findsOneWidget,
+      );
     });
 
     testWidgets('mit dem Pfeil, auch aus der Registrierung', (

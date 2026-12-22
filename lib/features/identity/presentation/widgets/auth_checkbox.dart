@@ -11,7 +11,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 /// `onClick` auf den umschließenden `<div>`.
 ///
 /// Geteilter Baustein für Anmeldung und Registrierung (dort für die
-/// Einwilligung).
+/// Einwilligung und seit P90 für das Mindestalter).
 class AuthCheckbox extends StatelessWidget {
   /// Erzeugt das Kästchen.
   const AuthCheckbox({

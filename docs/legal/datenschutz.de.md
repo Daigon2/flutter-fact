@@ -38,7 +38,9 @@ der Fakten an uns, kein Standort.
 Für ein Konto brauchen wir deine E-Mail-Adresse, ein Passwort und einen
 Benutzernamen. Freiwillig kannst du einen Heimatort aus der Liste der
 FACT-Städte wählen. Bei der Registrierung bestätigst du, dass du mindestens 16
-Jahre alt bist (Abschnitt 13). [PRÜFEN: Bestätigung wird mit P90 gebaut]
+Jahre alt bist (Abschnitt 13). Wir speichern dazu weder dein Alter noch dein
+Geburtsdatum. [PRÜFEN: Bestätigung seit P90 in der App, Nachweis auf dem Server
+offen (D34)]
 
 Mit Konto speichern wir auf unserem Server:
 

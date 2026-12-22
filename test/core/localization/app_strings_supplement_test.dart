@@ -251,6 +251,9 @@ void main() {
         'profil.deleteByMailOpenFailed',
         'profil.deleteMailSubject',
         'profil.deleteMailBody',
+        // P90: Mindestalter 16, die PWA fragt es nicht ab (E-242, J82).
+        'signup.ageConfirm',
+        'signup.errConfirmAge',
       });
     });
 
