@@ -92,6 +92,7 @@ class CollectionPage extends ConsumerStatefulWidget {
     this.introCities = const <String>{},
     this.onReplayIntro,
     this.readSlotFor,
+    this.moderation,
     super.key,
   });
 
@@ -108,6 +109,11 @@ class CollectionPage extends ConsumerStatefulWidget {
 
   /// „Schon gelesen“ für einen Band (P63), `null` für keinen. Gehört `daily`.
   final Widget? Function(String cityKey)? readSlotFor;
+
+  /// Melden und Blockieren unter der Buchseite (P97), oder `null`. Gehört
+  /// `moderation`; die App-Komposition reicht es hinein (Regel 8), wie in
+  /// die Akte.
+  final Widget? Function(Fact fact)? moderation;
 
   /// Wie oft der Reisebuch-Tab erneut angetippt wurde, während er aktiv war.
   ///
@@ -482,6 +488,7 @@ class _CollectionPageState extends ConsumerState<CollectionPage> {
         }
       }),
       onOpenFact: (FactId id) => setState(() => _readerFactId = id.value),
+      moderation: widget.moderation,
     );
   }
 }

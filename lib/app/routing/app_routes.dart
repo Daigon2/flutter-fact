@@ -507,6 +507,8 @@ class CollectionRoute extends GoRouteData with $CollectionRoute {
         onReplayIntro: (String key) =>
             replayVolumeIntro(context, ref, cities, key, showMap: showMap),
         readSlotFor: (String key) => libraryReadSlot(cities, key),
+        // P97: dieselben Knöpfe wie in der Akte, auch im Leser.
+        moderation: (Fact fact) => readerStoryModerationActions(ref, fact),
       );
     },
   );

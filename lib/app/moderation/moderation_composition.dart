@@ -22,6 +22,28 @@ import 'package:go_router/go_router.dart';
 /// Nach einem Block fehlt die Geschichte in `public.facts`. Die Karte lädt
 /// neu, und die Akte geht zurück, wenn es ein Zurück gibt.
 Widget storyModerationActions(BuildContext context, WidgetRef ref, Fact fact) =>
+    _storyActions(
+      ref,
+      fact,
+      leave: () {
+        if (context.mounted && context.canPop()) {
+          context.pop();
+        }
+      },
+    );
+
+/// Dieselben Knöpfe unter einer Seite im Leser des Reisebuchs (P97, E-259).
+///
+/// Nach einem Block lädt dasselbe neu wie bei der Akte. Das Reisebuch liest
+/// `travelBookFactsProvider`, und der hängt an `allFactsProvider`: die
+/// Geschichten der Person fallen also heraus, und der Leser steht wieder im
+/// Inhaltsverzeichnis, wenn die offene Seite darunter verschwindet. Kein
+/// `pop` wie bei der Akte: der Leser ist ein Zustand des Reiters und keine
+/// eigene Route, es gibt nichts, was sich schließen müsste.
+Widget readerStoryModerationActions(WidgetRef ref, Fact fact) =>
+    _storyActions(ref, fact);
+
+Widget _storyActions(WidgetRef ref, Fact fact, {VoidCallback? leave}) =>
     ModerationActions(
       key: ValueKey<int>(fact.id.value),
       target: StoryTarget(fact.id.value),
@@ -30,9 +52,7 @@ Widget storyModerationActions(BuildContext context, WidgetRef ref, Fact fact) =>
         ref
           ..invalidate(allFactsProvider)
           ..invalidate(fetchedFactProvider(fact.id));
-        if (context.mounted && context.canPop()) {
-          context.pop();
-        }
+        leave?.call();
       },
     );
 
