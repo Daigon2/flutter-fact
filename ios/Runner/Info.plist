@@ -5,9 +5,16 @@
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>FACT zeigt dir Fakten in deiner Umgebung an.</string>
+	<string>To show you what happened right where you are standing, FACT needs your location. FACT only receives it in two cases: when you collect a story, to check that you are really there, and when you submit a story of your own. It is then saved as that story's location.</string>
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
+	<key>CFBundleLocalizations</key>
+	<array>
+		<string>en</string>
+		<string>de</string>
+	</array>
 	<key>CFBundleDisplayName</key>
 	<string>FACT</string>
 	<key>CFBundleExecutable</key>

@@ -80,14 +80,14 @@ die Frage vor die Kontoanlage.
 | Anforderung | Store | Stand im Repo | Was fehlt | Paket |
 |---|---|---|---|---|
 | App-Kennung endgültig (nach dem ersten Upload nicht mehr änderbar) | beide | `com.factguide.app` für Android und iOS (J71), seit P81 am 22.12.2026 überall im Code, auch als Schema des Passwort-Rücksprungs; Debug-APK geprüft | erledigt; in Play Console und App Store Connect genau so anlegen | P81 |
-| Release-Signatur, AAB, Play App Signing | Google | Release mit Debug-Schlüssel signiert | Upload-Schlüssel außerhalb des Repos, `key.properties`, CI-Secret | P82, Dairen |
+| Release-Signatur, AAB, Play App Signing | Google | seit P82 aus `key.properties`, AAB ohne Datei gesperrt (`release-builds.md`) | Upload-Schlüssel anlegen, CI-Secrets, cmdline-tools (E-252) | P82, Dairen |
 | Target API 36 | Google | erfüllt (Flutter 3.44.1) | nichts | |
-| 16-KB-Speicherseiten (Updates ohne ab 01.02.2027 gesperrt) | Google | [ungeprüft] für MapLibre | Prüfung im APK Analyzer | P82 |
+| 16-KB-Speicherseiten (Updates ohne ab 01.02.2027 gesperrt) | Google | alle 64-Bit-Bibliotheken bestehen, auch MapLibre (E-253) | `libapp.so` und ZIP-Ausrichtung am fertigen AAB | P82 |
 | Xcode 26, iOS-26-SDK, Mindest-iOS 13 | Apple | Deployment-Target 13.0; iOS nie gebaut | macOS, erster Build | P82, Dairen |
-| Datenschutz-Manifest `PrivacyInfo.xcprivacy` | Apple | fehlt | Manifest; Plugins ohne eigenes prüfen (flutter_tts, maplibre_gl, audioplayers, flutter_rotation_sensor, app_links) | P82 |
-| Verschlüsselungsangabe `ITSAppUsesNonExemptEncryption` | Apple | fehlt | `false`, da nur HTTPS | P82 |
-| Standort-Text Deutsch und Englisch | Apple | nur Deutsch, sehr knapp, `knownRegions` nur `en` | `InfoPlist.strings` de und en, Zweck klar benennen | P82 |
-| Nur iPhone oder auch iPad | Apple | `TARGETED_DEVICE_FAMILY = "1,2"` | Entscheidung; bei iPad prüft Apple auch dort und will iPad-Screenshots | P82 |
+| Datenschutz-Manifest `PrivacyInfo.xcprivacy` | Apple | seit P82 angelegt, Plugins geprüft (E-254) | Privacy Report beim ersten Archiv-Build | P82 |
+| Verschlüsselungsangabe `ITSAppUsesNonExemptEncryption` | Apple | seit P82 `false` | nichts | P82 |
+| Standort-Text Deutsch und Englisch | Apple | seit P82 über `InfoPlist.strings`, wortgleich mit dem Satz in der App, `knownRegions` mit `de` | nichts | P82 |
+| Nur iPhone oder auch iPad | Apple | seit P82 nur iPhone (`TARGETED_DEVICE_FAMILY = 1`) | nichts | P82 |
 | Melden von Inhalten **und** Nutzern, Blockieren, Namensfilter | beide (Google UGC, Apple 1.2) | Moderation vor Veröffentlichung, Melden nur bei Touren | Melden an Geschichte und Spielerkarte, Blockieren, Filter für Benutzernamen, Serverteil | P84, Dairen |
 | Konto löschen in der App und als Webseite | beide | App ja, Serverteil im Umbau; Seitentext mit Platzhaltern | neuer Löschweg live, Seite online | P79, P14b |
 | Datenschutzerklärung als öffentliche URL, Link in der App | beide | Link offen | Text, Hosting, Link | P72, P89 |

@@ -1,0 +1,12 @@
+# Vorlage für android/key.properties (P82). Kopieren, umbenennen in
+# key.properties und die Werte eintragen. Die echte Datei steht in .gitignore
+# und gehört nie ins Repository, genauso wenig wie der Schlüssel selbst.
+# Ablauf: docs/store/release-builds.md
+#
+# storeFile: Pfad zum Upload-Schlüssel (.jks). Relativ gilt ab android/app/,
+# besser ist ein absoluter Pfad außerhalb des Repositorys. Unter Windows mit
+# Schrägstrichen schreiben, etwa C:/Users/NAME/keys/fact-upload.jks
+storeFile=CHANGE_ME_PATH_TO_UPLOAD_KEYSTORE.jks
+storePassword=CHANGE_ME
+keyAlias=upload
+keyPassword=CHANGE_ME

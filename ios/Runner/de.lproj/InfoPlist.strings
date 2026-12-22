@@ -1,0 +1,2 @@
+/* P82: Systemabfrage für den Standort. Derselbe Satz wie map.locPrime.bodyTrue in der App (P83, J84); test/app/release_config_test.dart hält beide gleich. */
+"NSLocationWhenInUseUsageDescription" = "Damit FACT dir zeigt, was um dich herum passiert ist, braucht die App deinen Standort. FACT bekommt ihn nur in zwei Fällen: beim Sammeln, um zu prüfen, ob du vor Ort bist, und wenn du eine eigene Geschichte einreichst. Dann wird er als Ort der Geschichte gespeichert.";

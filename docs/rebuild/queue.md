@@ -403,13 +403,14 @@ und Dairen und nie im Repository. Reihenfolge nach Vorlaufzeit.
   Lizenzseite, Kartennachweis OpenStreetMap und OpenFreeMap sichtbar auf der
   Karte. Tests.
   Erledigt am 22.12.2026: Impressum in der App, Hilfe als Mail mit Version, Lizenzseite, Version, Kartennachweis auf der Karte, Standort-Satz richtiggestellt; keine Website-Adresse (J81), Anschrift Platzhalter (E-238, E-247 bis E-250, J84, `docs/rebuild/p83-pflichtangaben.md`).
-- [ ] **P82 Release-Builds vorbereiten.** Android: Signatur über nicht
+- [x] **P82 Release-Builds vorbereiten.** Android: Signatur über nicht
   eingecheckte `key.properties` (Vorlage `key.properties.example`, Eintrag in
   `.gitignore`), AAB, Probe-Build mit Wegwerfschlüssel, 16-KB-Prüfung der
   nativen Bibliotheken. iOS: `PrivacyInfo.xcprivacy`,
   `ITSAppUsesNonExemptEncryption = false`, Standort-Text Deutsch und Englisch
   über `InfoPlist.strings`, `knownRegions` mit `de`, nur iPhone
   (`TARGETED_DEVICE_FAMILY = "1"`, Empfehlung). Kein echter Schlüssel im Repo.
+  Erledigt am 22.12.2026: Signatur aus `key.properties`, AAB ohne Datei gesperrt, Probe mit Wegwerfschlüssel, 16 KB an allen 64-Bit-Bibliotheken bestanden, iOS-Manifest, Standort-Text DE/EN, nur iPhone; offen `libapp.so` und cmdline-tools (`docs/store/release-builds.md`, E-251 bis E-255).
 - [x] **P81 App-Kennung `com.factguide.app`** (J71, entschieden 22.12.2026). Android
   `applicationId`, iOS Bundle ID und Deep-Link-Schema vereinheitlichen, Passwort-
   Rücksprung `com.factguide.app://passwort-neu`. Vor dem ersten Upload.

@@ -109,6 +109,11 @@ Rules for any change: `CLAUDE.md` (applies to Codex too), rules at the top of
    later iOS). You set what needs admin rights on `Daigon2/flutter-fact`:
    GitHub secrets and a protected environment for release jobs. The upload key
    and Play App Signing belong to Janek as account holder.
+   **P82 (22.12.2026):** release signing reads the uncommitted
+   `android/key.properties` (template `android/key.properties.example`);
+   `bundleRelease` refuses to run without it. Key creation, the four CI
+   secrets and the missing Android SDK Command-line Tools (E-252) are in
+   `docs/store/release-builds.md`.
 3. **iOS build environment.** The iOS app has never been built. Choose macOS
    access (a Mac or a cloud runner such as Codemagic or GitHub macOS runners,
    Xcode 26) and run a first build early: first builds almost always need fixes
