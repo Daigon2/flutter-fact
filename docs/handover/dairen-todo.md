@@ -1,7 +1,7 @@
 # Dairen: open items
 
 Maintained by the Claude sessions in this repository; reviewed against the
-sources on 21.12.2026. Last updated 21.12.2026. Each item says what to do, why,
+sources on 21.12.2026. Last updated 22.12.2026. Each item says what to do, why,
 and where the detail lives. Only items that need your project access, your
 admin rights or your schema judgement are here. Everything Claude or Janek can
 do is done by them and only comes to you as a PR to review.
@@ -147,7 +147,7 @@ Dairens Antworten" and "Go-live in den Stores". Top open packages, in order:
 | P94 | Share as link (`share_plus 13.3.1`): built, `docs/rebuild/p94-teilen.md`; links `www.fact-guide.com/fact/<id>` and `/daily/<id>`, website pages still missing (J80) | no |
 | P95 | City intro images bundled with the app | no |
 | P74 | Password reset return to the app, app id `com.factguide.app`: built (P74 and P81, `docs/rebuild/p74-p81-kennung-und-ruecksprung.md`) | redirect entry and real-mail test (Must 5) |
-| P75 | `pruefen.sh` in throwaway CI | no |
+| P75 | `pruefen.sh` in throwaway CI: built (22.12.2026) as your D12 answer says. New step "Gate 5d" at the end of job `schema` in `.github/workflows/gates.yml`, after `supabase test db`: runs `supabase/teststadt/ziel_test.sh` (guard test, no DB, no network) and `pruefen.sh` (load and remove inside one rolled-back transaction, under 3 s locally). No secrets, no new actions, nothing new pinned. The guard `ziel.sh` refuses any container other than `supabase_db_*` and any Docker endpoint other than localhost/127.0.0.1/::1 with exit 3 before Docker is contacted; `pruefen.sql` also aborts unless the server address is socket or loopback. Script headers now say "never against production" (D12). Details: `docs/rebuild/p45-teststadt.md`, section 6 | review the workflow change (you own CI) |
 | P76 | Puzzle solution markers (part of P91) | review |
 | P77 | Fix age instead of device clock in `collect_fact` | review |
 | P89, P90, P84, P83, P82, P81, P86, P85, P87, P88 | Store packages: legal pages, age 16 confirmation, report and block, imprint and licences, release build prep, app id, store texts, reviewer kit, screenshots, Sentry | P84 review, P82 secrets (Submission 2) |
