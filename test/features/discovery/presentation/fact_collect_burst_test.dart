@@ -344,6 +344,36 @@ void main() {
       expect(find.text('+10 🪙'), findsNothing);
     });
 
+    testWidgets('bei reduzierter Bewegung steht nur die Zahl da, ohne Flug', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        const MediaQuery(
+          data: MediaQueryData(disableAnimations: true),
+          child: Directionality(
+            textDirection: TextDirection.ltr,
+            child: FactCollectBurst(origin: Offset(200, 400), coinAmount: 50),
+          ),
+        ),
+      );
+
+      expect(find.byType(FactCollectBurstCoin), findsNothing);
+      final Finder amount = find.textContaining('+50');
+      final Offset start = tester.getCenter(amount);
+      double opacity() => tester
+          .widget<Opacity>(
+            find.ancestor(of: amount, matching: find.byType(Opacity)).first,
+          )
+          .opacity;
+      expect(opacity(), 1);
+      expect(tester.binding.transientCallbackCount, 0);
+
+      // Die Zahl bleibt lesbar, bis `FactCollectOverlay` alles wegnimmt.
+      await tester.pump(const Duration(milliseconds: 1300));
+      expect(tester.getCenter(amount), start);
+      expect(opacity(), 1);
+    });
+
     testWidgets('die Fläche verschluckt keine Geste', (tester) async {
       // `pointerEvents:'none'`, `:1183`. Ohne das gehörte die Karte für 1,25
       // Sekunden niemandem.

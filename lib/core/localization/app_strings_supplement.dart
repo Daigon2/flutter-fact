@@ -636,6 +636,28 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'moderation.blockedAuthor':
         'Blockiert. Geschichten dieser Person siehst du nicht mehr.',
     'moderation.blockedPlayer': '{name} ist blockiert.',
+    // Blockierte Personen (P98). Wortlaut vorläufig, offen in J93.
+    'moderation.undoLater': 'Das kannst du später wieder aufheben.',
+    'moderation.undoWhere':
+        'Aufheben kannst du das im Profil unter „{section}“ bei „{page}“.',
+    'moderation.blocks.title': 'Blockierte Personen',
+    'moderation.blocks.intro':
+        'Hier stehen alle, die du blockiert hast. Jeden Block kannst du wieder aufheben.',
+    'moderation.blocks.empty': 'Du hast niemanden blockiert.',
+    'moderation.blocks.signedOut':
+        'Blockieren geht nur mit Konto. Melde dich an, dann siehst du hier deine Liste.',
+    'moderation.blocks.unnamedPlayer': 'Person ohne Namen',
+    'moderation.blocks.storyAuthor': 'Verfasser von „{title}“',
+    'moderation.blocks.untitledStoryAuthor': 'Verfasser einer Geschichte',
+    'moderation.blocks.playerScope': 'In deiner Rangliste ausgeblendet',
+    'moderation.blocks.storyScope': 'Geschichten ausgeblendet',
+    'moderation.blocks.lift': 'Aufheben',
+    'moderation.blocks.liftLabel': 'Block aufheben: {name}',
+    'moderation.blocks.liftPlayerBody':
+        'Du siehst diese Person dann wieder in der Rangliste.',
+    'moderation.blocks.liftStoryBody':
+        'Du siehst dann wieder alle Geschichten dieser Person.',
+    'moderation.blocks.lifted': 'Der Block ist aufgehoben.',
     'moderation.error.accountRequired':
         'Melden und Blockieren gehen nur mit Konto. Melde dich an und versuch es noch einmal.',
     'moderation.error.limit':
@@ -1019,6 +1041,27 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'moderation.blockedAuthor':
         "Blocked. You won't see stories by this person any more.",
     'moderation.blockedPlayer': '{name} is blocked.',
+    'moderation.undoLater': 'You can undo this later.',
+    'moderation.undoWhere':
+        'To undo this, open your profile and go to “{section}”, then “{page}”.',
+    'moderation.blocks.title': 'Blocked people',
+    'moderation.blocks.intro':
+        'Everyone you have blocked is listed here. You can unblock them at any time.',
+    'moderation.blocks.empty': "You haven't blocked anyone.",
+    'moderation.blocks.signedOut':
+        'You need an account to block people. Sign in to see your list here.',
+    'moderation.blocks.unnamedPlayer': 'Person without a name',
+    'moderation.blocks.storyAuthor': 'Author of “{title}”',
+    'moderation.blocks.untitledStoryAuthor': 'Author of a story',
+    'moderation.blocks.playerScope': 'Hidden from your leaderboard',
+    'moderation.blocks.storyScope': 'Stories hidden',
+    'moderation.blocks.lift': 'Unblock',
+    'moderation.blocks.liftLabel': 'Unblock: {name}',
+    'moderation.blocks.liftPlayerBody':
+        "You'll see this person on the leaderboard again.",
+    'moderation.blocks.liftStoryBody':
+        "You'll see all stories by this person again.",
+    'moderation.blocks.lifted': 'Unblocked.',
     'moderation.error.accountRequired':
         'You need an account to report or block. Sign in and try again.',
     'moderation.error.limit':

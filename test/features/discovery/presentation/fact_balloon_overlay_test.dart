@@ -662,6 +662,121 @@ void main() {
     );
   });
 
+  group('Bewegung reduziert (E-271)', () {
+    const MapScreenPoint at = MapScreenPoint(
+      xInScreenPixels: 300,
+      yInScreenPixels: 600,
+      isInFrontOfCamera: true,
+    );
+
+    /// Die Einstellung am Gerät, wie das System sie meldet.
+    void reduceMotion(WidgetTester tester, {required bool on}) {
+      tester.platformDispatcher.accessibilityFeaturesTestValue =
+          FakeAccessibilityFeatures(disableAnimations: on);
+      addTearDown(
+        tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
+      );
+    }
+
+    void expectStill(WidgetTester tester) {
+      final FactBalloonPainter painter = paintersOf(tester).single;
+      expect(painter.spinDegrees, 0, reason: 'der Ballon zeigt nach vorn');
+      expect(painter.floatProgress, 0, reason: 'der Kopf steht');
+      expect(
+        tester.binding.transientCallbackCount,
+        0,
+        reason: 'kein Taktgeber fordert Bilder an',
+      );
+    }
+
+    testWidgets('der nahe Ballon steht still und zeigt nach vorn', (
+      tester,
+    ) async {
+      reduceMotion(tester, on: true);
+      host.projectionAnswer = <MapScreenPoint?>[at];
+      await pumpOverlay(
+        tester,
+        container: containerWith(
+          FactProximity(points: <FactProximityPoint>[pointAt('7', meters: 10)]),
+        ),
+      );
+      await mapComesAlive(tester);
+      await tester.pump(const Duration(milliseconds: 550));
+
+      expectStill(tester);
+    });
+
+    testWidgets('er folgt der Karte und lässt sich antippen', (tester) async {
+      reduceMotion(tester, on: true);
+      host.projectionAnswer = <MapScreenPoint?>[at];
+      final List<String> tapped = <String>[];
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: containerWith(
+            FactProximity(
+              points: <FactProximityPoint>[pointAt('7', meters: 10)],
+            ),
+          ),
+          child: MaterialApp(
+            home: Stack(
+              fit: StackFit.expand,
+              children: <Widget>[
+                FactBalloonOverlay(
+                  onBalloonTap: (FactProximityPoint point) =>
+                      tapped.add(point.id),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+      await mapComesAlive(tester);
+      final Offset before = tester.getCenter(
+        find.byKey(const ValueKey<String>('7')),
+      );
+
+      host.projectionAnswer = <MapScreenPoint?>[
+        const MapScreenPoint(
+          xInScreenPixels: 600,
+          yInScreenPixels: 900,
+          isInFrontOfCamera: true,
+        ),
+      ];
+      await mapComesAlive(tester);
+
+      final Finder balloon = find.byKey(const ValueKey<String>('7'));
+      expect(tester.getCenter(balloon), isNot(before));
+      await tester.tap(balloon);
+      expect(tapped, <String>['7']);
+    });
+
+    testWidgets('ein Umschalten zur Laufzeit wirkt sofort, in beide '
+        'Richtungen', (tester) async {
+      reduceMotion(tester, on: false);
+      host.projectionAnswer = <MapScreenPoint?>[at];
+      await pumpOverlay(
+        tester,
+        container: containerWith(
+          FactProximity(points: <FactProximityPoint>[pointAt('7', meters: 10)]),
+        ),
+      );
+      await mapComesAlive(tester);
+      await tester.pump(const Duration(milliseconds: 550));
+      expect(paintersOf(tester).single.spinDegrees, greaterThan(0));
+      expect(paintersOf(tester).single.floatProgress, greaterThan(0));
+
+      reduceMotion(tester, on: true);
+      await tester.pump();
+      expectStill(tester);
+
+      reduceMotion(tester, on: false);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(paintersOf(tester).single.spinDegrees, greaterThan(0));
+    });
+  });
+
   group('Die Projektion', () {
     testWidgets('jede Kamerameldung fragt neu', (tester) async {
       host.projectionAnswer = <MapScreenPoint?>[

@@ -933,6 +933,34 @@ void main() {
       // "vollständig sichtbar" und nicht "zentriert".
     });
 
+    testWidgets('bei reduzierter Bewegung ist die Quellenliste sofort da', (
+      tester,
+    ) async {
+      tester.platformDispatcher.accessibilityFeaturesTestValue =
+          const FakeAccessibilityFeatures(disableAnimations: true);
+      addTearDown(
+        tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
+      );
+      await pumpFact(
+        tester,
+        fact: factFixture(
+          body:
+              'Ein Satz mit Beleg.[1] '
+              '${'Und danach noch viel Text, damit die Quellenliste weit '
+                      'unterhalb der sichtbaren Flaeche zu liegen kommt. ' * 8}',
+        ),
+      );
+
+      await tester.tap(inBody(find.text('[1]')));
+      await tester.pump();
+
+      // Ein Bild und keine Fahrt über 300 Millisekunden (P98).
+      expect(
+        tester.getRect(find.byKey(FactPage.sourcesKey)).bottom,
+        lessThanOrEqualTo(tester.view.physicalSize.height / 3 + 0.01),
+      );
+    });
+
     testWidgets('eine Ziffer über den Quellen hinaus ist jetzt ein Ziel', (
       tester,
     ) async {

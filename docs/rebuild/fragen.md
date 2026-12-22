@@ -733,6 +733,24 @@ ergänzen, ohne Migration.
 
 ## An Janek
 
+### J93 Wortlaut für „Blockierte Personen“
+**Lage, gebaut mit P98:** Im Profil unter „Rechtliches & Konto“ steht jetzt
+„Blockierte Personen“ / “Blocked people”, nur mit Konto. Dort hebt man Blocks
+wieder auf. Alle Texte sind vorläufig, in `app_strings_supplement.dart` unter
+`moderation.blocks.*`. Die wichtigsten:
+- Einträge: der Name aus der Rangliste, sonst „Verfasser von „Der Mönch““ / “Author
+  of “The monk””. Bei einer Geschichte steht nie ein Name, sonst verriete der
+  Block, wer sie geschrieben hat.
+- Knopf „Aufheben“ / “Unblock”, danach „Der Block ist aufgehoben.“ / “Unblocked.”
+- Leer: „Du hast niemanden blockiert.“ / “You haven't blocked anyone.”
+- Beim Blockieren steht dazu: „Das kannst du später wieder aufheben.“, danach
+  „Aufheben kannst du das im Profil unter „Rechtliches & Konto“ bei „Blockierte
+  Personen“.“
+
+**Möglichkeiten:** so lassen, umformulieren, oder „Verfasser“ zusammen mit J83
+geschlechtsneutral fassen, etwa „Geschichte „Der Mönch““.
+**Empfehlung:** so lassen. Entscheidest du J83 neu, ziehe ich diese Seite mit.
+
 ### J92 Drei Stellen in der Einführung zu München
 **Lage, geprüft mit P87:** Die erste Karte steht auf einem Store-Bild, deshalb
 habe ich ihre Aussagen nachgelesen, dazu die letzte Karte (E-272). Die Texte

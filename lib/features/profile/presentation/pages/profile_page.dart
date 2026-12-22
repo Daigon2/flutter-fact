@@ -50,6 +50,7 @@ class ProfilePage extends ConsumerWidget {
     required this.rankingVisibility,
     required this.onOpenImprint,
     required this.onOpenImageCredits,
+    required this.onOpenBlocked,
     required this.appVersion,
     this.medals,
     this.dailyOnMap,
@@ -77,6 +78,10 @@ class ProfilePage extends ConsumerWidget {
   /// Öffnet die Bildnachweise der Stadt-Intros (P95). Sie gehören `city`, die
   /// Route reicht das Ziel herein.
   final VoidCallback onOpenImageCredits;
+
+  /// Öffnet „Blockierte Personen“ (P98), nur mit Konto. Die Seite gehört
+  /// `moderation`, die Route reicht das Ziel herein.
+  final VoidCallback onOpenBlocked;
 
   /// Die Version der App, etwa `1.0.0 (1)` (P83). Sie gehört der App
   /// (`lib/app/app_version.dart`), die Route reicht sie herein.
@@ -541,6 +546,10 @@ class ProfilePage extends ConsumerWidget {
         onTap: onOpenImageCredits,
       ),
       if (isSignedIn) ...<Widget>[
+        _LegalRow(
+          label: strings.text('moderation.blocks.title'),
+          onTap: onOpenBlocked,
+        ),
         const SizedBox(height: 8),
         TextButton(
           onPressed: isSigningOut

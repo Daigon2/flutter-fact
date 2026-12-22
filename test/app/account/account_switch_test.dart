@@ -25,6 +25,8 @@ import 'package:fact_app/features/facts/data/key_value_collected_facts_store.dar
 import 'package:fact_app/features/facts/domain/value_objects/fact_id.dart';
 import 'package:fact_app/features/identity/domain/entities/auth_session.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/auth_providers.dart';
+import 'package:fact_app/features/moderation/application/moderation_providers.dart';
+import 'package:fact_app/features/moderation/domain/moderation.dart';
 import 'package:fact_app/features/progression/application/kiosk_providers.dart';
 import 'package:fact_app/features/progression/application/leaderboard_providers.dart';
 import 'package:fact_app/features/progression/application/medal_providers.dart';
@@ -48,6 +50,7 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../features/creator/fake_submission_repository.dart';
 import '../../features/facts/fake_saved_facts_repository.dart';
 import '../../features/identity/fake_auth_repository.dart';
+import '../../features/moderation/fake_moderation_repository.dart';
 import '../../features/progression/fake_kiosk_repository.dart';
 import '../../features/progression/fake_leaderboard_repository.dart';
 import '../../features/progression/fake_medal_repository.dart';
@@ -293,6 +296,24 @@ void main() {
         );
       });
 
+      test('Blockierte Personen: myBlocksProvider', () async {
+        // Wie die Seite: der Schlüssel ist das Konto, ohne Konto keine Liste.
+        Future<List<BlockedEntry>> shown() async {
+          final String? account = world.container.read(
+            moderationAccountProvider,
+          );
+          return account == null
+              ? const <BlockedEntry>[]
+              : world.container.read(myBlocksProvider(account).future);
+        }
+
+        expect((await shown()).single.blockId, _aBlock);
+
+        await leave();
+
+        expect(await shown(), isEmpty);
+      });
+
       test('Daily: dailyFeedProvider', () async {
         DailyKey key() => (
           account: world.container.read(dailyAccountProvider),
@@ -419,6 +440,7 @@ const int _aFact = 1;
 const int _aSaved = 5;
 const String _aPuzzle = 'pa';
 const String _aStory = 'a-story';
+const String _aBlock = 'block-von-a';
 const String _aSubmission = 'a-submission';
 const ProgressSnapshot _aProgress = ProgressSnapshot(
   coinBalance: 120,
@@ -432,6 +454,18 @@ List<String> _storyIds(List<DailyRecord>? records) => <String>[
 ];
 
 /// Gerät, Server und Container, verdrahtet wie in `bootstrap()`.
+/// Nur A hat jemanden blockiert.
+class _Blocks extends FakeModerationRepository {
+  _Blocks(this._isA);
+
+  final bool Function() _isA;
+
+  @override
+  Future<List<BlockedEntry>> myBlocks() async => <BlockedEntry>[
+    if (_isA()) const BlockedPlayer(blockId: _aBlock, username: 'bert'),
+  ];
+}
+
 final class _World {
   _World({required String a, required String b}) {
     final String aHunt = jsonEncode(
@@ -501,6 +535,10 @@ final class _World {
         huntAccountProvider.overrideWith(session),
         dailyAccountProvider.overrideWith(session),
         creatorAccountProvider.overrideWith(session),
+        moderationAccountProvider.overrideWith(session),
+        moderationRepositoryProvider.overrideWith(
+          (ref) => _Blocks(() => auth.currentSession().userId == a),
+        ),
         creatorDraftStoreProvider.overrideWithValue(
           KeyValueCreatorDraftStore(device),
         ),

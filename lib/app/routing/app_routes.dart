@@ -98,6 +98,7 @@ import 'package:fact_app/features/identity/presentation/pages/login_page.dart';
 import 'package:fact_app/features/identity/presentation/pages/new_password_page.dart';
 import 'package:fact_app/features/identity/presentation/pages/signup_page.dart';
 import 'package:fact_app/features/identity/presentation/pages/splash_page.dart';
+import 'package:fact_app/features/moderation/presentation/pages/blocked_people_page.dart';
 import 'package:fact_app/features/profile/presentation/pages/imprint_page.dart';
 import 'package:fact_app/features/profile/presentation/pages/profile_page.dart';
 import 'package:fact_app/features/profile/presentation/widgets/profile_passport.dart';
@@ -170,6 +171,7 @@ part 'app_routes.g.dart';
           routes: <TypedRoute<RouteData>>[
             TypedGoRoute<ImprintRoute>(path: 'imprint'),
             TypedGoRoute<CityPictureCreditsRoute>(path: 'image-credits'),
+            TypedGoRoute<BlockedPeopleRoute>(path: 'blocked'),
           ],
         ),
       ],
@@ -646,6 +648,9 @@ class ProfileRoute extends GoRouteData with $ProfileRoute {
           // P95: die Stadtbilder gehören `city` (Regel 8).
           onOpenImageCredits: () =>
               unawaited(const CityPictureCreditsRoute().push<void>(context)),
+          // P98: die Blocks gehören `moderation` (Regel 8).
+          onOpenBlocked: () =>
+              unawaited(const BlockedPeopleRoute().push<void>(context)),
           appVersion: appVersionLabel,
         ),
   );
@@ -679,6 +684,21 @@ class CityPictureCreditsRoute extends GoRouteData
         onClose: () =>
             context.canPop() ? context.pop() : const ProfileRoute().go(context),
       );
+}
+
+/// Die eigenen Blocks, `/profile/blocked` (P98). Im Zweig des Profils wie das
+/// Impressum.
+class BlockedPeopleRoute extends GoRouteData with $BlockedPeopleRoute {
+  /// Erzeugt die Route.
+  const BlockedPeopleRoute();
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) => BlockedPeoplePage(
+    onClose: () =>
+        context.canPop() ? context.pop() : const ProfileRoute().go(context),
+    onSignIn: () =>
+        unawaited(const LoginRoute(returnToOrigin: true).push<void>(context)),
+  );
 }
 
 /// Was der Pass im Profil zeigt (P60), aus vier Features zusammengesetzt.

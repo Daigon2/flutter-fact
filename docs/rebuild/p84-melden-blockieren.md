@@ -111,8 +111,8 @@ ohne Migration. Schon vergebene Namen prüft niemand nach.
   Aktionen.
 - `PGRST202` (Funktion fehlt, solange die Migration nicht eingespielt ist)
   ergibt „noch nicht freigeschaltet“.
-- Eine Liste zum Aufheben von Blocks fehlt (E-245); der Server hat
-  `get_my_blocks` und `unblock_user` schon.
+- Blocks hebt man seit P98 im Profil auf, unter „Rechtliches & Konto“ bei
+  „Blockierte Personen“ (E-245, `p98-blocks-aufheben.md`).
 
 ## 6. Was Dairen prüft
 

@@ -73,6 +73,20 @@ void main() {
     expect(SystemChrome.latestStyle, SystemUiOverlayStyle.dark);
   });
 
+  testWidgets('„Bewegung reduzieren“ vom iPhone gilt in der ganzen App (P98)', (
+    tester,
+  ) async {
+    tester.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(reduceMotion: true);
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    await pumpApp(tester, AppLanguage.de);
+
+    expect(
+      MediaQuery.disableAnimationsOf(tester.element(find.byType(Scaffold))),
+      isTrue,
+    );
+  });
+
   testWidgets('Material-Rahmentexte kommen auf Deutsch', (tester) async {
     await pumpApp(tester, AppLanguage.de);
 

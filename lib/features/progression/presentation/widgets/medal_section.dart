@@ -589,7 +589,9 @@ class _CityExpertsState extends State<_CityExperts> {
                       ExcludeSemantics(
                         child: AnimatedRotation(
                           turns: _open ? 0.5 : 0,
-                          duration: const Duration(milliseconds: 200),
+                          duration: MediaQuery.disableAnimationsOf(context)
+                              ? Duration.zero
+                              : const Duration(milliseconds: 200),
                           child: Text(
                             '▾',
                             style: TextStyle(

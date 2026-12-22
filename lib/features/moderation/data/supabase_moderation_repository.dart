@@ -1,12 +1,13 @@
 import 'package:fact_app/core/diagnostics/diagnostic_sink.dart';
 import 'package:fact_app/core/types/operation_id.dart';
+import 'package:fact_app/features/moderation/data/blocked_entry_mapper.dart';
 import 'package:fact_app/features/moderation/domain/moderation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-/// Der Adapter auf `public.report_content` und `public.block_user` (P84,
-/// `20261222120000_report_block.sql`).
+/// Der Adapter auf `report_content`, `block_user`, `get_my_blocks` und
+/// `unblock_user` (P84 und P98, `20261222120000_report_block.sql`).
 ///
-/// Bis Dairen den Stand einspielt, fehlen beide Funktionen in der
+/// Bis Dairen den Stand einspielt, fehlen die Funktionen in der
 /// Produktion. PostgREST antwortet dann mit `PGRST202`, und die App sagt
 /// „noch nicht verfügbar“, statt still zu scheitern.
 class SupabaseModerationRepository implements ModerationRepository {
@@ -14,6 +15,7 @@ class SupabaseModerationRepository implements ModerationRepository {
   SupabaseModerationRepository(
     this._client, {
     this._diagnostics = const SilentDiagnosticSink(),
+    this._timeout = const Duration(seconds: 15),
   });
 
   /// Meldet eine Geschichte oder eine Spielerin.
@@ -22,14 +24,24 @@ class SupabaseModerationRepository implements ModerationRepository {
   /// Blockiert, wer hinter dem Ziel steht.
   static const String blockFunction = 'block_user';
 
+  /// Die eigenen Blocks.
+  static const String listBlocksFunction = 'get_my_blocks';
+
+  /// Hebt einen Block auf.
+  static const String unblockFunction = 'unblock_user';
+
   /// Die Funktion fehlt im Schema-Cache von PostgREST.
   static const String functionMissingCode = 'PGRST202';
 
   /// Gemeldet, wenn eine Anfrage scheiterte.
   static const String failedEvent = 'moderation.request_failed';
 
+  /// Gemeldet, wenn einzelne Blocks nicht zu lesen waren.
+  static const String unreadableBlocksEvent = 'moderation.unreadable_blocks';
+
   final SupabaseClient _client;
   final DiagnosticSink _diagnostics;
+  final Duration _timeout;
 
   @override
   Future<ReportOutcome> report(
@@ -74,9 +86,60 @@ class SupabaseModerationRepository implements ModerationRepository {
     );
   }
 
-  Future<Object?> _call(String function, Map<String, dynamic> params) async {
+  @override
+  Future<List<BlockedEntry>> myBlocks() async {
+    final Object? answer = await _call(listBlocksFunction);
+    if (answer is List<Object?>) {
+      final List<BlockedEntry> blocks = answer
+          .map(blockedEntryFrom)
+          .nonNulls
+          .toList();
+      if (blocks.length == answer.length) {
+        return blocks;
+      }
+      if (blocks.isNotEmpty) {
+        _diagnostics.report(
+          DiagnosticEvent(unreadableBlocksEvent, <String, String>{
+            'skipped': '${answer.length - blocks.length}',
+          }),
+        );
+        return blocks;
+      }
+    }
+    // Eine leere Liste hieße „niemand blockiert“, und das stimmte nicht.
+    throw _report(
+      const ModerationFailure(
+        ModerationFailureKind.unavailable,
+        'unreadable_blocks',
+      ),
+    );
+  }
+
+  @override
+  Future<void> unblock(String blockId, {required String operationId}) async {
+    final Object? answer = await _call(unblockFunction, <String, dynamic>{
+      'p_block_id': blockId,
+      'p_operation': operationId,
+    });
+    // `removed: false` heißt: den Block gibt es schon nicht mehr.
+    if (answer case {
+      'data': {'block_id': final String id, 'removed': bool _},
+    } when id == blockId) {
+      return;
+    }
+    throw _report(
+      const ModerationFailure(
+        ModerationFailureKind.unavailable,
+        'unreadable_unblock',
+      ),
+    );
+  }
+
+  Future<Object?> _call(String function, [Map<String, dynamic>? params]) async {
     try {
-      return await _client.rpc<Object?>(function, params: params);
+      return await _client
+          .rpc<Object?>(function, params: params)
+          .timeout(_timeout);
     } on PostgrestException catch (error) {
       throw _report(failureOf(error.code));
     } catch (error) {

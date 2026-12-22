@@ -137,14 +137,14 @@ mit welcher Notiz. Die Meldung sieht nur unsere Moderation, und auch sie sieht
 in ihrer Liste nicht, wer gemeldet hat; die gemeldete Person erfährt es nie.
 Blockierst du jemanden, speichern wir, wer wen blockiert und ob es um die
 Rangliste oder um Geschichten geht, bei Geschichten auch, an welcher es
-geschah. Die blockierte Person erfährt davon nichts. Löschst du dein Konto,
+geschah. Die blockierte Person erfährt davon nichts. Du kannst jeden Block im
+Profil wieder aufheben, dann löschen wir ihn. Löschst du dein Konto,
 löschen wir deine Meldungen und jeden Block, den du gesetzt hast oder der dich
 betrifft. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO; unser berechtigtes
 Interesse ist, dich und andere vor rechtswidrigen oder verletzenden Inhalten zu
 schützen. [PRÜFEN: erst veröffentlichen, wenn Melden und Blockieren auf dem
 Server live sind (D35); Löschen hängt am neuen Löschweg (P79, D10); was mit
-Meldungen anderer über dich geschieht, legt dieser Weg fest; einen Block aufheben
-kann man in der App noch nicht (E-245)]
+Meldungen anderer über dich geschieht, legt dieser Weg fest]
 
 ## 6. Eingereichte Geschichten
 

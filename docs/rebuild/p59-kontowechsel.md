@@ -19,6 +19,7 @@ gebraucht. Jedes Feature hat einen eigenen Kontoschlüssel, den
 | `huntAccountProvider` | `challenges` |
 | `dailyAccountProvider` | `daily` |
 | `collectionSignedInProvider` | `collection` (nur ob, nicht wer) |
+| `moderationAccountProvider` | `moderation` |
 
 Die Features kennen `identity` nicht (Regel 10), sie lesen nur ihren
 Schlüssel. Daran hängen sie auf drei Arten:
@@ -69,6 +70,7 @@ Weg nach dem Wechsel.
 | Gerät: `fact_collected.<Konto>`, `fact_saved.<Konto>`, `fact_active_challenge.<Konto>` | `accountDataWipeGuardProvider` löscht beim Verlassen | `account_data_wipe_test.dart` |
 | `creatorDraftProvider` (P66) | Speicher je Konto, `accountScopedKeys` | „Creator-Entwurf: creatorDraftProvider“ |
 | `mySubmissionsProvider` (P66) | beobachtet `creatorAccountProvider` | „Meine Geschichten: mySubmissionsProvider“ |
+| `myBlocksProvider` (P98) | Familie je Konto (1) | „Blockierte Personen: myBlocksProvider“ |
 
 Nicht kontobezogen, geprüft und bewusst ohne Zurücksetzen: Sprache,
 Schriftgröße, Audio-Modus, Kartenausrichtung, Standort-Erklärkarte,

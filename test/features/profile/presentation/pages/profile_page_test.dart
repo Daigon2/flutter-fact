@@ -29,6 +29,9 @@ import 'package:fact_app/features/identity/presentation/pages/new_password_page.
 import 'package:fact_app/features/identity/presentation/pages/signup_page.dart';
 import 'package:fact_app/features/identity/presentation/pages/splash_page.dart';
 import 'package:fact_app/features/identity/presentation/widgets/auth_field.dart';
+import 'package:fact_app/features/moderation/application/moderation_providers.dart';
+import 'package:fact_app/features/moderation/domain/moderation.dart';
+import 'package:fact_app/features/moderation/presentation/pages/blocked_people_page.dart';
 import 'package:fact_app/features/profile/presentation/pages/imprint_page.dart';
 import 'package:fact_app/features/profile/presentation/pages/profile_page.dart';
 import 'package:fact_app/features/progression/application/leaderboard_providers.dart';
@@ -49,6 +52,7 @@ import '../../../../services/links/fake_link_opener.dart';
 import '../../../../support/accessibility.dart';
 import '../../../../support/app_fonts.dart';
 import '../../../identity/fake_auth_repository.dart';
+import '../../../moderation/fake_moderation_repository.dart';
 import '../../../progression/fake_leaderboard_repository.dart';
 import '../../../progression/fake_medal_repository.dart';
 
@@ -119,6 +123,15 @@ void main() {
             (ref) => ref.watch(authSessionProvider).userId,
           ),
           allFactsProvider.overrideWith((ref) async => const <Fact>[]),
+          moderationAccountProvider.overrideWith(
+            (ref) => ref.watch(authSessionProvider).userId,
+          ),
+          moderationRepositoryProvider.overrideWithValue(
+            FakeModerationRepository()
+              ..blocked = <BlockedEntry>[
+                const BlockedPlayer(blockId: 'b1', username: 'bert'),
+              ],
+          ),
           linkOpenerProvider.overrideWithValue(links),
           inAppAccountDeletionProvider.overrideWithValue(inAppDeletion),
         ],
@@ -616,6 +629,37 @@ void main() {
 
       expect(find.byType(CityPictureCreditsPage), findsNothing);
       expect(find.byType(ProfilePage), findsOneWidget);
+    });
+
+    testWidgets('„Blockierte Personen“ öffnet die Liste des Kontos und führt '
+        'zurück (P98)', (WidgetTester tester) async {
+      await pumpApp(tester, session: const AuthSession.signedIn(userId: 'u'));
+      await openLegal(tester);
+
+      await tapText(tester, 'Blockierte Personen');
+
+      expect(find.byType(BlockedPeoplePage), findsOneWidget);
+      expect(find.text('bert'), findsOneWidget);
+      expect(find.byType(FloatingTabBar), findsOneWidget);
+
+      await tester.tap(find.bySemanticsLabel('‹ Profil'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(BlockedPeoplePage), findsNothing);
+      expect(find.byType(ProfilePage), findsOneWidget);
+    });
+
+    testWidgets('ein Gast sieht den Eintrag nicht, und über die Adresse führt '
+        'die Seite zur Anmeldung (P98)', (WidgetTester tester) async {
+      await pumpApp(tester);
+      await openLegal(tester);
+      expect(find.text('Blockierte Personen'), findsNothing);
+
+      const BlockedPeopleRoute().go(tester.element(find.byType(ProfilePage)));
+      await tester.pumpAndSettle();
+      await tapText(tester, 'Anmelden');
+
+      expect(find.byType(LoginPage), findsOneWidget);
     });
 
     testWidgets('„Hilfe und Kontakt“ öffnet eine Mail mit der Version', (

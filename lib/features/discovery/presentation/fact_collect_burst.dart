@@ -360,7 +360,22 @@ final class FactCollectLabelFrame {
       );
 }
 
+/// Die Zahl bei reduzierter Bewegung: über dem Ballon, ruhig und voll da. Es
+/// ist die zweite Stützstelle aus [factCollectLabelFrameAt].
+const FactCollectLabelFrame factCollectStillLabelFrame = FactCollectLabelFrame(
+  xInPixels: 0,
+  xFraction: -0.5,
+  yFraction: -0.7,
+  scale: 1,
+  opacity: 1,
+);
+
 /// Der Münzflug über der Karte, siehe den Bibliothekskopf.
+///
+/// Bei reduzierter Bewegung fliegt nichts, und die Zahl steht still, bis
+/// `FactCollectOverlay` alles wegnimmt (P98). Ohne das ließe Flutter den ganzen
+/// Flug auf Android in einem Zwanzigstel der Zeit durchlaufen
+/// (`AnimationBehavior.normal`), und die Gutschrift wäre nicht zu lesen.
 class FactCollectBurst extends StatefulWidget {
   /// Erzeugt den Münzflug an der Bildschirmlage [origin].
   const FactCollectBurst({
@@ -412,6 +427,8 @@ class _FactCollectBurstState extends State<FactCollectBurst>
   /// [factCollectBurstDistances].
   late final List<double> _distances;
 
+  bool _reduceMotion = false;
+
   @override
   void initState() {
     super.initState();
@@ -431,6 +448,15 @@ class _FactCollectBurstState extends State<FactCollectBurst>
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    if (_reduceMotion) {
+      _controller.stop();
+    }
+  }
+
+  @override
   void dispose() {
     _controller.dispose();
     super.dispose();
@@ -441,6 +467,20 @@ class _FactCollectBurstState extends State<FactCollectBurst>
     // `pointerEvents:'none'` (`:1183`): die Fläche liegt über der ganzen
     // Karte, und ein Tipp während des Fluges gehört weiter der Karte. Ohne
     // das verschluckte der Münzflug 1,25 Sekunden lang jede Geste.
+    if (_reduceMotion) {
+      return IgnorePointer(
+        child: Stack(
+          fit: StackFit.expand,
+          children: <Widget>[
+            _FactCollectBurstLabel(
+              origin: widget.origin,
+              coinAmount: widget.coinAmount,
+              frame: factCollectStillLabelFrame,
+            ),
+          ],
+        ),
+      );
+    }
     return IgnorePointer(
       child: AnimatedBuilder(
         animation: _controller,

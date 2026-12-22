@@ -38,6 +38,7 @@ import 'package:fact_app/features/facts/application/read_days_providers.dart';
 import 'package:fact_app/features/facts/application/saved_facts_providers.dart';
 import 'package:fact_app/features/facts/data/key_value_collected_facts_store.dart';
 import 'package:fact_app/features/facts/domain/collected_facts_store.dart';
+import 'package:fact_app/features/facts/domain/entities/fact.dart';
 import 'package:fact_app/features/facts/domain/repositories/fact_repository.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_id.dart';
 import 'package:fact_app/features/identity/data/key_value_first_launch_store.dart';
@@ -48,6 +49,7 @@ import 'package:fact_app/features/identity/domain/repositories/auth_repository.d
 import 'package:fact_app/features/identity/presentation/notifiers/auth_providers.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/first_launch_providers.dart';
 import 'package:fact_app/features/moderation/application/moderation_providers.dart';
+import 'package:fact_app/features/moderation/domain/moderation.dart';
 import 'package:fact_app/features/progression/application/kiosk_providers.dart';
 import 'package:fact_app/features/progression/application/leaderboard_providers.dart';
 import 'package:fact_app/features/progression/application/progress_providers.dart';
@@ -240,6 +242,27 @@ void main() {
       addTearDown(container.dispose);
 
       expect(container.read(moderationSignedInProvider), isTrue);
+    });
+
+    test('P98: das Aufheben eines Blocks lädt die Fakten neu', () async {
+      int loads = 0;
+      final container = ProviderContainer(
+        overrides: [
+          ..._overrides(),
+          allFactsProvider.overrideWith((ref) async {
+            loads++;
+            return const <Fact>[];
+          }),
+        ],
+      );
+      addTearDown(container.dispose);
+      container.listen(allFactsProvider, (_, _) {});
+      await container.read(allFactsProvider.future);
+
+      container.read(moderationReloadProvider)(BlockScope.stories);
+      await container.read(allFactsProvider.future);
+
+      expect(loads, 2);
     });
 
     test('P84: bindet moderationRepositoryProvider an Supabase', () {

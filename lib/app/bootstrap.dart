@@ -8,6 +8,7 @@ import 'package:fact_app/app/kiosk/avatar_outfit_composition.dart';
 import 'package:fact_app/app/kiosk/kiosk_effects_composition.dart';
 import 'package:fact_app/app/launch/launch_veil.dart';
 import 'package:fact_app/app/licenses/bundled_licenses.dart';
+import 'package:fact_app/app/moderation/moderation_composition.dart';
 import 'package:fact_app/app/onboarding/key_value_tour_store.dart';
 import 'package:fact_app/app/onboarding/onboarding_providers.dart';
 import 'package:fact_app/app/startup_failure_app.dart';
@@ -390,16 +391,19 @@ List<Override> productionOverrides({
     ),
     // P84: Melden und Blockieren. Ohne diesen Override sagt jeder Knopf
     // „hat nicht geklappt“. `moderation` darf `identity` nicht importieren,
-    // die Komposition reicht nur, ob jemand angemeldet ist.
+    // die Komposition reicht nur die Kennung des Kontos.
     moderationRepositoryProvider.overrideWith(
       (ref) => SupabaseModerationRepository(
         ref.watch(supabaseClientProvider),
         diagnostics: ref.watch(diagnosticSinkProvider),
       ),
     ),
-    moderationSignedInProvider.overrideWith(
-      (ref) => ref.watch(authSessionProvider).isSignedIn,
+    moderationAccountProvider.overrideWith(
+      (ref) => ref.watch(authSessionProvider).userId,
     ),
+    // P98: ohne ihn blieben Geschichten und Zeilen nach dem Aufheben eines
+    // Blocks bis zum nächsten Start verschwunden.
+    moderationReloadProvider.overrideWith(reloadHiddenByBlock),
     // P23: Medaillen und Stufen vom Server.
     medalRepositoryProvider.overrideWith(
       (ref) => SupabaseMedalRepository(ref.watch(supabaseClientProvider)),

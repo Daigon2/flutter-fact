@@ -55,6 +55,39 @@ class ChallengeToast extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final Widget body = DecoratedBox(
+      decoration: BoxDecoration(
+        color: ChallengeToast.background,
+        // `borderRadius: 14`, `:4412`.
+        borderRadius: const BorderRadius.all(Radius.circular(14)),
+        border: Border.all(color: ChallengeToast.borderColor),
+        boxShadow: const <BoxShadow>[
+          // `0 8px 24px rgba(0,0,0,0.45)`, `:4415`.
+          BoxShadow(
+            color: Color.fromRGBO(0, 0, 0, 0.45),
+            offset: Offset(0, 8),
+            blurRadius: 24,
+          ),
+        ],
+      ),
+      child: Padding(
+        // `padding: '12px 18px'`, `:4412`.
+        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+        child: Text(
+          message,
+          textAlign: TextAlign.center,
+          // `fontFamily: 'Nunito', fontWeight: 800, fontSize: 13`, `:4413`.
+          style: FactTypography.heading.copyWith(
+            fontSize: 13,
+            color: ChallengeToast.textColor,
+          ),
+        ),
+      ),
+    );
+    // P98: bei reduzierter Bewegung sofort da, ohne Weg und Einblenden.
+    if (MediaQuery.maybeDisableAnimationsOf(context) ?? false) {
+      return body;
+    }
     // Der Startpunkt der Einblendung, `@keyframes factToastIn` in
     // `index.html:45`: zehn Pixel tiefer, auf 92 Prozent, unsichtbar.
     return TweenAnimationBuilder<double>(
@@ -68,35 +101,7 @@ class ChallengeToast extends StatelessWidget {
           child: Transform.scale(scale: 0.92 + 0.08 * t, child: child),
         ),
       ),
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: ChallengeToast.background,
-          // `borderRadius: 14`, `:4412`.
-          borderRadius: const BorderRadius.all(Radius.circular(14)),
-          border: Border.all(color: ChallengeToast.borderColor),
-          boxShadow: const <BoxShadow>[
-            // `0 8px 24px rgba(0,0,0,0.45)`, `:4415`.
-            BoxShadow(
-              color: Color.fromRGBO(0, 0, 0, 0.45),
-              offset: Offset(0, 8),
-              blurRadius: 24,
-            ),
-          ],
-        ),
-        child: Padding(
-          // `padding: '12px 18px'`, `:4412`.
-          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
-          child: Text(
-            message,
-            textAlign: TextAlign.center,
-            // `fontFamily: 'Nunito', fontWeight: 800, fontSize: 13`, `:4413`.
-            style: FactTypography.heading.copyWith(
-              fontSize: 13,
-              color: ChallengeToast.textColor,
-            ),
-          ),
-        ),
-      ),
+      child: body,
     );
   }
 }

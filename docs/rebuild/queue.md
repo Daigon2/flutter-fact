@@ -432,6 +432,10 @@ und Dairen und nie im Repository. Reihenfolge nach Vorlaufzeit.
 - [x] **P87 Screenshots** für beide Stores, Deutsch und Englisch, möglichst
   automatisch aus Golden- oder Integrationstests erzeugt.
   Erledigt am 22.12.2026 (`docs/rebuild/p87-screenshots.md`): `dart run tool/store_screenshots.dart` nimmt acht Bildschirme der echten App am Emulator auf, dazu die Feature-Grafik; der Satz für Google Play liegt in `docs/store/screenshots/`, der für Apple entsteht mit demselben Befehl und ist ein Platzhalter bis zum ersten iOS-Build. Nach T0 neu aufnehmen. E-269 behoben, E-270 bis E-272 offen, Text auf den Bildern J91, Stadtkarte München J92.
+- [x] **P98 Blocks aufheben und Bewegung reduzieren** (E-245, E-271). Liste der
+  blockierten Personen im Profil mit „Aufheben“; nahe Ballons stehen still, wenn
+  jemand Bewegungen am Gerät reduziert hat.
+  Erledigt am 22.12.2026 (`docs/rebuild/p98-blocks-aufheben.md`): Seite `/profile/blocked` auf `get_my_blocks` und `unblock_user`, danach lädt neu, was ausgeblendet war; „Bewegung reduzieren“ wirkt jetzt auch auf dem iPhone (E-273). Behoben dazu E-274, offen E-275 bis E-277, Texte J93. Nicht gegen einen echten Server und nicht am Gerät geprüft.
 - [x] **P88 Absturzberichte mit Sentry** (J77). Gepinnt hinter einem Port, EU,
   ohne personenbezogene Daten, DSN nur beim Bauen (`--dart-define`), nie im Repo.
   Erledigt am 22.12.2026: `sentry_flutter 10.9.0`, ohne DSN aus, andere Region als EU abgelehnt, jeder Bericht aus erlaubten Feldern neu gebaut, native Abstürze aus (J88), iOS ab 15; offen Sentry-Projekt durch Janek und Einwilligung (J87), nie gegen ein echtes Projekt gesendet (`docs/rebuild/p88-absturzberichte.md`, E-261 bis E-264).

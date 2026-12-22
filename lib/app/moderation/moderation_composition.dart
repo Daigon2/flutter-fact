@@ -16,6 +16,24 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+/// Lädt neu, was ein Block mit diesem Bereich ausblendet (P98).
+///
+/// Karte, Reisebuch, Merkliste, Jagd und Stadtzahlen lesen alle
+/// [allFactsProvider], eine offene Akte dazu [fetchedFactProvider]. Akten und
+/// Spielerkarten laden als ganze Familie neu: ein Block nennt weder die
+/// Geschichten noch die Kennung der Person.
+void Function(BlockScope) reloadHiddenByBlock(Ref ref) =>
+    (BlockScope scope) => switch (scope) {
+      BlockScope.stories =>
+        ref
+          ..invalidate(allFactsProvider)
+          ..invalidate(fetchedFactProvider),
+      BlockScope.player =>
+        ref
+          ..invalidate(leaderboardProvider)
+          ..invalidate(playerCardProvider),
+    };
+
 /// Melden unter jeder Geschichte, Blockieren nur unter einer aus der
 /// Community: eine redaktionelle hat niemanden, den man blockieren könnte.
 ///

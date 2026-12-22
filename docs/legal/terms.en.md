@@ -144,8 +144,9 @@ versa. You can also report by email to support@fact-guide.com.
 player card, you no longer see their name and card on the leaderboard. If you
 block the person who submitted a story, you no longer see their stories. One
 does not hide the other, so that nobody can use a block to find out who wrote
-a story. [PRÜFEN: built this way in P84; the app has no list to undo a block
-yet (E-245)]
+a story. You can undo a block in your profile under “Legal & account”, “Blocked
+people”. [PRÜFEN: built this way in P84 and P98; applies only once reporting and
+blocking are live on the server (D35)]
 
 **Reasons and appeal.** If we remove something of yours or suspend your
 account, we tell you what and why. If you think the decision is wrong, write to

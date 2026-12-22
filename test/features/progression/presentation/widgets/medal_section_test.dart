@@ -296,6 +296,31 @@ void main() {
     expect(find.text('Köln · 40'), findsOneWidget);
   });
 
+  testWidgets('bei reduzierter Bewegung kippt der Pfeil ohne Drehung (P98)', (
+    tester,
+  ) async {
+    tester.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(disableAnimations: true);
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    await pump(tester);
+
+    await tester.tap(find.byKey(MedalSection.citiesToggleKey));
+    await tester.pump();
+
+    expect(
+      tester
+          .widget<RotationTransition>(
+            find.ancestor(
+              of: find.text('▾'),
+              matching: find.byType(RotationTransition),
+            ),
+          )
+          .turns
+          .value,
+      0.5,
+    );
+  });
+
   testWidgets('ohne angefangene Stadt sagt es das', (tester) async {
     repository.boards['konto-1'] = medalBoardWith(
       cities: const <CityMedalProgress>[koeln],

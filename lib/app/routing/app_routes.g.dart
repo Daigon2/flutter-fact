@@ -74,6 +74,11 @@ RouteBase get $appShellRoute => StatefulShellRouteData.$route(
               hasOverriddenOnExit: false,
               factory: $CityPictureCreditsRoute._fromState,
             ),
+            GoRouteData.$route(
+              path: 'blocked',
+              hasOverriddenOnExit: false,
+              factory: $BlockedPeopleRoute._fromState,
+            ),
           ],
         ),
       ],
@@ -218,6 +223,27 @@ mixin $CityPictureCreditsRoute on GoRouteData {
 
   @override
   String get location => GoRouteData.$location('/profile/image-credits');
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) =>
+      context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
+}
+
+mixin $BlockedPeopleRoute on GoRouteData {
+  static BlockedPeopleRoute _fromState(GoRouterState state) =>
+      const BlockedPeopleRoute();
+
+  @override
+  String get location => GoRouteData.$location('/profile/blocked');
 
   @override
   void go(BuildContext context) => context.go(location);

@@ -7,6 +7,7 @@ import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/primary_button.dart';
 import 'package:fact_app/features/moderation/application/moderation_providers.dart';
 import 'package:fact_app/features/moderation/domain/moderation.dart';
+import 'package:fact_app/features/moderation/presentation/moderation_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -130,7 +131,7 @@ class ModerationActions extends ConsumerWidget {
     if (result == null || !context.mounted) {
       return;
     }
-    await _tell(context, strings, _messageOf(result));
+    await tellModeration(context, strings, _messageOf(strings, result));
   }
 
   /// Ohne Konto sagt die App das gleich, statt erst nach Grund oder
@@ -139,10 +140,11 @@ class ModerationActions extends ConsumerWidget {
     if (ref.read(moderationSignedInProvider)) {
       return false;
     }
-    await _tell(
+    final AppStrings strings = ref.read(appStringsProvider);
+    await tellModeration(
       context,
-      ref.read(appStringsProvider),
-      _messageOf(const ModerationFailed(ModerationFailureKind.accountRequired)),
+      strings,
+      strings.text(moderationFailureKey(ModerationFailureKind.accountRequired)),
     );
     return true;
   }
@@ -156,13 +158,22 @@ class ModerationActions extends ConsumerWidget {
     if (!confirmed || !context.mounted) {
       return;
     }
+    // Vor der Anfrage geholt: danach kann die Seite weg sein und `ref` mit ihr.
+    final void Function(BlockScope) reload = ref.read(moderationReloadProvider);
     final ModerationResult? result = await ref
         .read(moderationProvider.notifier)
         .block(target);
-    if (result == null || !context.mounted) {
+    if (result == null) {
       return;
     }
-    await _tell(context, strings, _messageOf(result));
+    if (!context.mounted) {
+      // E-274: sonst blieben die Inhalte bis zum nächsten Laden stehen.
+      if (result is BlockDone) {
+        reload(target.scope);
+      }
+      return;
+    }
+    await tellModeration(context, strings, _messageOf(strings, result));
     if (result is BlockDone) {
       onBlocked?.call();
     }
@@ -172,15 +183,17 @@ class ModerationActions extends ConsumerWidget {
       await showDialog<bool>(
         context: context,
         useRootNavigator: true,
-        builder: (BuildContext context) => _MessageDialog(
+        builder: (BuildContext context) => ModerationDialog(
           title: strings.text(switch (target) {
             StoryTarget() => 'moderation.blockAuthorTitle',
             PlayerTarget() => 'moderation.blockPlayerTitle',
           }, params: _nameParams),
-          body: strings.text(switch (target) {
-            StoryTarget() => 'moderation.blockAuthorBody',
-            PlayerTarget() => 'moderation.blockPlayerBody',
-          }, params: _nameParams),
+          body:
+              '${strings.text(switch (target) {
+                StoryTarget() => 'moderation.blockAuthorBody',
+                PlayerTarget() => 'moderation.blockPlayerBody',
+              }, params: _nameParams)} '
+              '${strings.text('moderation.undoLater')}',
           primaryKey: confirmBlockKey,
           primaryLabel: strings.text('moderation.blockConfirm'),
           secondaryLabel: strings.text('common.cancel'),
@@ -188,38 +201,35 @@ class ModerationActions extends ConsumerWidget {
       ) ??
       false;
 
-  String Function(AppStrings) _messageOf(ModerationResult result) =>
-      (AppStrings strings) => strings.text(switch (result) {
-        ReportDone(outcome: ReportOutcome.reported) => 'moderation.reported',
-        ReportDone(outcome: ReportOutcome.alreadyReported) =>
-          'moderation.alreadyReported',
-        BlockDone() => switch (target) {
-          StoryTarget() => 'moderation.blockedAuthor',
-          PlayerTarget() => 'moderation.blockedPlayer',
-        },
-        ModerationFailed(:final ModerationFailureKind kind) => switch (kind) {
-          ModerationFailureKind.accountRequired =>
-            'moderation.error.accountRequired',
-          ModerationFailureKind.limitReached => 'moderation.error.limit',
-          ModerationFailureKind.notAvailableYet =>
-            'moderation.error.notAvailableYet',
-          ModerationFailureKind.targetGone => 'moderation.error.gone',
-          ModerationFailureKind.unavailable => 'moderation.error.unavailable',
-        },
-      }, params: _nameParams);
-
-  static Future<void> _tell(
-    BuildContext context,
-    AppStrings strings,
-    String Function(AppStrings) message,
-  ) => showDialog<bool>(
-    context: context,
-    useRootNavigator: true,
-    builder: (BuildContext context) => _MessageDialog(
-      body: message(strings),
-      primaryLabel: strings.text('common.close'),
-    ),
-  );
+  /// Der Satz zum Ergebnis. Nach einem Block steht dahinter, wo man ihn
+  /// aufhebt (P98).
+  String _messageOf(AppStrings strings, ModerationResult result) {
+    final String message = strings.text(switch (result) {
+      ReportDone(outcome: ReportOutcome.reported) => 'moderation.reported',
+      ReportDone(outcome: ReportOutcome.alreadyReported) =>
+        'moderation.alreadyReported',
+      BlockDone() => switch (target) {
+        StoryTarget() => 'moderation.blockedAuthor',
+        PlayerTarget() => 'moderation.blockedPlayer',
+      },
+      UnblockDone() => 'moderation.blocks.lifted',
+      ModerationFailed(:final ModerationFailureKind kind) =>
+        moderationFailureKey(kind),
+    }, params: _nameParams);
+    if (result is! BlockDone) {
+      return message;
+    }
+    // Die Namen aus dem Profil selbst, damit der Hinweis nie auf eine
+    // Überschrift zeigt, die dort anders heißt.
+    final String undo = strings.text(
+      'moderation.undoWhere',
+      params: <String, String>{
+        'section': strings.text('profil.legalSection'),
+        'page': strings.text('moderation.blocks.title'),
+      },
+    );
+    return '$message $undo';
+  }
 }
 
 /// Grund wählen, optional ein Satz dazu, absenden. Schließt sich mit dem
@@ -345,84 +355,6 @@ class _ReportSheetState extends ConsumerState<_ReportSheet> {
             child: Text(strings.text('common.cancel')),
           ),
         ],
-      ),
-    );
-  }
-}
-
-/// Ein schlichter Dialog: optional ein Titel, ein Satz, ein oder zwei Knöpfe.
-/// Liefert `true` für den Hauptknopf.
-class _MessageDialog extends StatelessWidget {
-  const _MessageDialog({
-    required this.body,
-    required this.primaryLabel,
-    this.title,
-    this.primaryKey,
-    this.secondaryLabel,
-  });
-
-  final String? title;
-  final String body;
-  final String primaryLabel;
-  final Key? primaryKey;
-  final String? secondaryLabel;
-
-  @override
-  Widget build(BuildContext context) {
-    final FactColors colors = context.factColors;
-    final String? title = this.title;
-    final String? secondaryLabel = this.secondaryLabel;
-    return Dialog(
-      backgroundColor: colors.surface2,
-      insetPadding: const EdgeInsets.all(20),
-      shape: RoundedRectangleBorder(
-        borderRadius: const BorderRadius.all(Radius.circular(20)),
-        side: BorderSide(color: colors.border2),
-      ),
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 360),
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: <Widget>[
-              if (title != null) ...<Widget>[
-                Text(
-                  title,
-                  style: FactTypography.emphasis.copyWith(
-                    fontSize: 20,
-                    color: colors.ink,
-                  ),
-                ),
-                const SizedBox(height: 8),
-              ],
-              Text(
-                body,
-                style: FactTypography.bodyText.copyWith(
-                  fontSize: 15,
-                  height: 1.5,
-                  color: colors.ink2,
-                ),
-              ),
-              const SizedBox(height: 18),
-              PrimaryButton(
-                key: primaryKey,
-                label: primaryLabel,
-                onPressed: () => context.pop(true),
-              ),
-              if (secondaryLabel != null)
-                TextButton(
-                  onPressed: () => context.pop(false),
-                  style: TextButton.styleFrom(
-                    foregroundColor: colors.ink2,
-                    minimumSize: const Size.fromHeight(48),
-                  ),
-                  child: Text(secondaryLabel),
-                ),
-            ],
-          ),
-        ),
       ),
     );
   }

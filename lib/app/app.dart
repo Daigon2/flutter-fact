@@ -3,6 +3,7 @@ import 'package:fact_app/app/account/account_deletion.dart';
 import 'package:fact_app/app/account/account_deletion_overlay.dart';
 import 'package:fact_app/app/launch/launch_veil.dart';
 import 'package:fact_app/app/routing/app_router.dart';
+import 'package:fact_app/app/theme/app_reduced_motion.dart';
 import 'package:fact_app/app/theme/app_text_scale.dart';
 import 'package:fact_app/core/anchors/anchor_scope.dart';
 import 'package:fact_app/core/lifecycle/app_foreground.dart';
@@ -111,11 +112,14 @@ class FactApp extends ConsumerWidget {
             value: Theme.of(context).brightness == Brightness.dark
                 ? SystemUiOverlayStyle.light
                 : SystemUiOverlayStyle.dark,
-            child: AppTextScale(
-              size: textSize,
-              child: hold == null
-                  ? scoped
-                  : LaunchVeil(hold: hold, child: scoped),
+            // P98: „Bewegung reduzieren“ vom iPhone, auf alles darunter.
+            child: AppReducedMotion(
+              child: AppTextScale(
+                size: textSize,
+                child: hold == null
+                    ? scoped
+                    : LaunchVeil(hold: hold, child: scoped),
+              ),
             ),
           );
         },
