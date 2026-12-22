@@ -45,6 +45,17 @@ abstract interface class FactRepository {
   /// erwartungsgemäß verbirgt.
   Future<FactBatch> fetchFactById(FactId id);
 
+  /// Die archivierten Fakten, die das angemeldete Konto gesammelt hat (P96,
+  /// J79).
+  ///
+  /// Jeder Fakt trägt `Fact.isArchived`. Sie gehören ins Reisebuch und in die
+  /// Akte, nie auf die Karte: [fetchFacts] liefert sie nicht.
+  ///
+  /// Kennt der Server die Funktion noch nicht, ist das Ergebnis leer und kein
+  /// Fehlschlag: die App sieht dann aus wie vor P96. Ohne Konto, ohne Netz
+  /// oder bei jeder anderen Ablehnung wirft es eine [FactFailure].
+  Future<FactBatch> fetchMyArchivedFacts();
+
   /// Wie [fetchFacts], aber als Strom, der bei Änderungen erneut liefert.
   ///
   /// Die Signatur steht heute, damit Supabase-Realtime später kein Bruch ist:
@@ -108,6 +119,11 @@ final class _UnavailableFactRepository implements FactRepository {
 
   @override
   Future<FactBatch> fetchFactById(FactId id) async {
+    throw const FactBackendUnreachable(code: _code);
+  }
+
+  @override
+  Future<FactBatch> fetchMyArchivedFacts() async {
     throw const FactBackendUnreachable(code: _code);
   }
 

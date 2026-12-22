@@ -280,6 +280,11 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     // den Titel (`screen-fact.jsx:311-316`); vorläufig gebaut nach dem Muster
     // von `daily.shareText`, Wortlaut offen als J80.
     'fact.shareText': 'FACT · {title}',
+    // Die Akte eines archivierten Fakts, den dieses Konto gesammelt hat
+    // (P96, J79). Die PWA kennt kein Archiv; Wortlaut vorläufig, offen in J79.
+    'fact.archivedNote':
+        'Archiviert. Auf der Karte steht diese Geschichte nicht mehr, in '
+        'deinem Reisebuch bleibt sie.',
     // Die Akte, wenn der Fakt nicht am Gerät liegt und nicht kommt (E-141).
     'fact.loadFailed':
         'Dieser Fakt ließ sich nicht laden. Hast du gerade Netz?',
@@ -693,6 +698,9 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
         'This fact is still saved. Check your connection and try again.',
     'fact.saveGone': 'This fact no longer exists.',
     'fact.shareText': 'FACT · {title}',
+    'fact.archivedNote':
+        'Archived. This story is no longer on the map, but it stays in your '
+        'travel book.',
     'fact.loadFailed': 'This fact couldn’t be loaded. Are you online?',
     'library.loadFailed': 'Your stories couldn’t be loaded. Are you online?',
     'daily.loadFailed': 'The stories couldn’t be loaded. Are you online?',

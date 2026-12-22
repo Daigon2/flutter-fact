@@ -713,6 +713,15 @@ Zwei Kleinigkeiten, ebenfalls nach Empfehlung gebaut:
 
 Rückholbar: alles liegt in einer Migration, Daten ändern sich dadurch nicht.
 
+**App-Teil gebaut (P96, 22.12.2026):** Der Fakt steht im Reisebuch, zählt im
+Buchrücken seiner Stadt mit und öffnet sich in der Akte. Dort fehlen Teilen
+und Merken (ein schon gemerkter behält das Lesezeichen, damit es sich
+entfernen lässt). Unter der Aktenzeile steht ein Satz, vorläufig formuliert:
+„Archiviert. Auf der Karte steht diese Geschichte nicht mehr, in deinem
+Reisebuch bleibt sie.“ / „Archived. This story is no longer on the map, but it
+stays in your travel book.“ (`fact.archivedNote`). **Offen an Janek:** nur der
+Wortlaut, oder ob der Satz ganz wegfallen soll.
+
 ### J78 „Tipp anzeigen (kostenlos)“ stimmt nur noch halb
 **Lage:** Seit P91 kostet ein Tipp keine Münzen, senkt aber den Lohn für das
 Rätsel (J30: 10, 7, 4, nie unter 1). Auf dem Knopf steht weiter „Tipp anzeigen

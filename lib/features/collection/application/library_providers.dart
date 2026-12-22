@@ -34,11 +34,20 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// **Kein Stadtfilter.** Das Regal ist der Ort, an dem die Mehrstädtigkeit
 /// sichtbar wird: jede Stadt mit Fakten bekommt einen Band. Ein Filter auf die
 /// aktive Stadt wäre hier genau falsch.
+///
+/// ## Mit den eigenen archivierten Fakten (P96, J79)
+///
+/// Die Bände, Kapitel und der Lesemodus lesen [travelBookFactsProvider] und
+/// nicht `allFactsProvider`: ein archivierter Fakt, den dieses Konto gesammelt
+/// hat, bleibt lesbar und zählt in Zähler und Nenner seiner Stadt, wie im
+/// Stadtfortschritt des Servers (E-215). Auf der Karte steht er nicht mehr.
 final FutureProvider<List<LibraryVolume>> libraryShelfProvider =
     FutureProvider<List<LibraryVolume>>((ref) async {
       // Vor dem `await` gelesen, damit die Abhängigkeit an diesem Provider
       // hängt und nicht an der Reihenfolge der Mikrotasks.
-      final Future<List<Fact>> facts = ref.watch(allFactsProvider.future);
+      final Future<List<Fact>> facts = ref.watch(
+        travelBookFactsProvider.future,
+      );
       final Set<int> collected = ref
           .watch(collectedFactsProvider)
           .map((FactId id) => id.value)
@@ -56,7 +65,9 @@ final FutureProvider<List<LibraryVolume>> libraryShelfProvider =
 /// Rechnung zu viel.
 final libraryChaptersProvider =
     FutureProvider.family<List<LibraryChapter>, String>((ref, cityKey) async {
-      final Future<List<Fact>> facts = ref.watch(allFactsProvider.future);
+      final Future<List<Fact>> facts = ref.watch(
+        travelBookFactsProvider.future,
+      );
       final Set<int> collected = ref
           .watch(collectedFactsProvider)
           .map((FactId id) => id.value)
@@ -87,12 +98,16 @@ final Provider<List<int>> avatarPatchColorsProvider = Provider<List<int>>(
 /// Die gemerkten Fakten, das Älteste zuerst (P09c).
 ///
 /// `null`, wenn etwas gemerkt ist, die Fakten dazu aber nicht geladen sind.
+///
+/// Aus [travelBookFactsProvider] (P96): ein gemerkter, gesammelter Fakt, der
+/// inzwischen archiviert ist, bleibt hier stehen, und über seine Akte lässt
+/// sich das Lesezeichen entfernen.
 final librarySavedFactsProvider = Provider.autoDispose<List<Fact>?>((ref) {
   final List<FactId> saved = ref.watch(savedFactsProvider);
   if (saved.isEmpty) {
     return const <Fact>[];
   }
-  final List<Fact>? facts = ref.watch(allFactsProvider).value;
+  final List<Fact>? facts = ref.watch(travelBookFactsProvider).value;
   if (facts == null) {
     return null;
   }
@@ -194,7 +209,7 @@ final class LibraryReaderKey {
 final libraryReaderOrderProvider =
     Provider.family<List<Fact>, LibraryReaderKey>((ref, key) {
       final List<Fact> facts =
-          ref.watch(allFactsProvider).value ?? const <Fact>[];
+          ref.watch(travelBookFactsProvider).value ?? const <Fact>[];
       final Set<int> collected = ref
           .watch(collectedFactsProvider)
           .map((FactId id) => id.value)

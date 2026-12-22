@@ -80,7 +80,12 @@ class FactMapper {
   /// Liste, kommt ein leeres Ergebnis mit einem
   /// `FactDefectKind.responseNotAList` zurück. Geworfen wird nicht: ob daraus
   /// ein Fehlschlag wird, entscheidet das Repository.
-  FactMappingResult mapRecords(Object? raw) {
+  ///
+  /// [archived] sagt, dass die Zeilen aus `get_my_archived_facts()` kommen
+  /// (P96). Sie haben die Form von `public.facts` und tragen deshalb
+  /// `is_approved: true`; die Fakten kommen hier als archiviert und nicht
+  /// veröffentlicht heraus, siehe `Fact.isArchived`.
+  FactMappingResult mapRecords(Object? raw, {bool archived = false}) {
     if (raw is! List) {
       return FactMappingResult(
         facts: const <Fact>[],
@@ -101,7 +106,7 @@ class FactMapper {
     for (final element in raw) {
       final Object? record = element;
       try {
-        final fact = mapRecord(record, defects: defects);
+        final fact = mapRecord(record, defects: defects, archived: archived);
         if (fact != null) {
           facts.add(fact);
         }
@@ -133,7 +138,13 @@ class FactMapper {
   /// `titel`. Beides ist in der Datenbank `not null` beziehungsweise erzeugt.
   /// Alles andere hat einen sinnvollen Ausfallwert, und deshalb degradiert
   /// alles andere nur.
-  Fact? mapRecord(Object? raw, {required List<FactDefect> defects}) {
+  ///
+  /// [archived] wie bei [mapRecords].
+  Fact? mapRecord(
+    Object? raw, {
+    required List<FactDefect> defects,
+    bool archived = false,
+  }) {
     final reader = RawRecordReader(raw);
 
     if (!reader.isRecord) {
@@ -212,7 +223,10 @@ class FactMapper {
       rating: reader.optionalDouble('rating') ?? 0,
       ratingCount: reader.optionalInt('bewertungen') ?? 0,
       isUserCreated: reader.boolOr('is_user_created', orElse: false),
-      isApproved: reader.boolOr('is_approved', orElse: false),
+      // Ein archivierter Fakt ist nicht mehr veröffentlicht, auch wenn seine
+      // Zeile `is_approved: true` sagt (E-226).
+      isApproved: !archived && reader.boolOr('is_approved', orElse: false),
+      isArchived: archived,
       createdBy: reader.optionalString('created_by'),
       createdAtUtc: reader.optionalUtcTimestamp('created_at'),
       media: _readMedia(reader),

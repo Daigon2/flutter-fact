@@ -192,6 +192,9 @@ class _RecordingFactRepository implements FactRepository {
       FactBatch(facts: list, report: FactImportReport.clean);
 
   @override
+  Future<FactBatch> fetchMyArchivedFacts() async => FactBatch.empty;
+
+  @override
   Stream<FactBatch> watchFacts({FactQuery query = FactQuery.all}) =>
       throw UnsupportedError('nicht gebraucht');
 }
