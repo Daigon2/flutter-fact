@@ -169,6 +169,28 @@ void main() {
         'creator.submittedThanks',
         'creator.submitFailed',
         'creator.tooLong',
+        // P99: den Ort auf der Karte wählen, die PWA kennt nur GPS.
+        'creator.place.chooseOther',
+        'creator.place.chooseOnMap',
+        'creator.place.change',
+        'creator.place.chosen',
+        'creator.place.noFix',
+        'creator.place.title',
+        'creator.place.mapLabel',
+        'creator.place.hint',
+        'creator.place.tooFar',
+        'creator.place.closer',
+        'creator.place.confirm',
+        'creator.place.fromYou',
+        'creator.place.ownMissing',
+        'creator.place.north',
+        'creator.place.east',
+        'creator.place.south',
+        'creator.place.west',
+        'creator.place.zoomIn',
+        'creator.place.zoomOut',
+        'creator.place.outside',
+        'creator.place.public',
         'wallet.myStoryDraft',
         'wallet.myStoryRejected',
         'wallet.myStoryWithdrawn',
@@ -1010,21 +1032,22 @@ void main() {
         });
       }
 
-      test('der vorläufige Wortlaut aus J84', () {
+      test('der vorläufige Wortlaut aus J84, seit P99 mit der Karte', () {
         expect(
           AppStrings.of(AppLanguage.de).text('map.locPrime.bodyTrue'),
           'Damit FACT dir zeigt, was um dich herum passiert ist, braucht die '
           'App deinen Standort. FACT bekommt ihn nur in zwei Fällen: beim '
-          'Sammeln, um zu prüfen, ob du vor Ort bist, und wenn du eine eigene '
-          'Geschichte einreichst. Dann wird er als Ort der Geschichte '
-          'gespeichert.',
+          'Sammeln, um zu prüfen, ob du vor Ort bist, und als Ort einer '
+          'Geschichte, die du selbst einreichst. Diesen Ort speichern wir. Du '
+          'kannst dafür auch eine andere Stelle auf der Karte wählen.',
         );
         expect(
           AppStrings.of(AppLanguage.en).text('map.locPrime.bodyTrue'),
           'To show you what happened right where you are standing, FACT needs '
           'your location. FACT only receives it in two cases: when you collect '
-          'a story, to check that you are really there, and when you submit a '
-          "story of your own. It is then saved as that story's location.",
+          'a story, to check that you are really there, and as the place of a '
+          'story you submit yourself. We save that place. You can also pick a '
+          'different spot on the map for it.',
         );
       });
     },

@@ -7,6 +7,11 @@ unten in „Beantwortet".
 ## An Dairen
 
 ### D2 Deployt die GitHub-Integration `main` automatisch?
+**Beantwortet (22.12.2026, Dairen und Janek im Gespräch):** Automatisch von `main`,
+solange keine echten Inhalte in der Datenbank stehen, danach vorsichtiger und mit
+Prüfung. Die wartenden Migrationen sind freigegeben. Den Schalter „Deploy to
+production“ legt Dairen um, nach PR #97.
+
 **Lage:** Im Supabase-Dashboard ist ein Projekt mit `Daigon2/flutter-fact`
 verbunden. Ab jetzt kommen Datenbankänderungen als Migration per PR nach
 `main` (Janek merged).
@@ -165,6 +170,9 @@ Seed und der Import sind bereinigt. Einzelheiten in
 `docs/rebuild/p91-einspielbarer-stand.md`.
 
 ### D10 Konto löschen: Ausnahme in deinen Wächtern, und vier Dinge am Projekt
+**Stand 22.12.2026 (Gespräch):** Dairen weiß, dass beide Stores das Löschen prüfen.
+Claude entwirft den Vertrag, Dairen prüft ihn (P105).
+
 **Lage, so gebaut:** `delete_my_account()` löscht ein Konto samt `auth.users`
 (`20261216120000_delete_account.sql`). Dafür habe ich in dein Schema eingegriffen:
 - Neue Rolle `fact_eraser`. Deine Wächter (`append_only`, `guard_fact`,
@@ -548,6 +556,11 @@ einen Fakt machen:
 **Empfehlung:** 1. Von Nutzern Englisch und eine Quelle zu verlangen, würde
 kaum jemand schaffen; die Redaktion übersetzt ohnehin. Bis zur Antwort reicht
 P66 ein, was es hat, und die Geschichten warten als „In Prüfung“.
+**Ergänzt mit P99 (22.12.2026):** Janek will die Grenze von 30 km um eine
+FACT-Stadt nicht mehr. Seitdem kann eine Geschichte von überall kommen, auch von
+zu Hause aus über einen anderen Ort. Was der Server mit einem Ort ohne Stadt
+macht, steht in D36. Der Rest von D27 (Übersetzung, Quelle, Titel in der Liste)
+bleibt wie oben.
 
 ### D28 Kiosk-Teile, die eine Stadt verraten
 **Lage, gesehen mit P44a:** Die PWA verkauft fünf Hüte erst nach zehn
@@ -648,6 +661,7 @@ gebuchte Betrag im Journal steht. Einzelheiten in
 **Von Dairen am 22.12.2026 als Grundlage freigegeben:**
 Punkte 1 bis 3 als Startpunkt. Zu Punkt 4:
 Einreichungen in nicht unterstützten Sprachen mit `22023` ablehnen.
+Gebaut mit P103 (`docs/rebuild/p103-blocks-und-sprachen.md`).
 Die Pipeline muss Rätsel-Operationen stabil wiederverwenden; vor
 wiederholbaren Massenimporten eine externe Rätselkennung prüfen.
 **Lage, gebaut mit P93:** Hook, Hinweise und Englisch kommen über die
@@ -675,6 +689,9 @@ eine Sprache außerhalb der App nirgends angezeigt und nie übersetzt wird; das
 baue ich nach deinem Ja, es ändert das Verhalten für Einreichungen.
 
 ### D34 Soll der Server festhalten, dass jemand „mindestens 16“ bestätigt hat?
+**Stand 22.12.2026 (Gespräch):** Das Kästchen bleibt. Ob der Server etwas festhält,
+entscheiden Dairen und Janek später mit den Nutzungsbedingungen.
+
 **Codex-Empfehlung vom 22.12.2026, noch nicht von Dairen bestätigt:**
 Kein Geburtsdatum. Nachweis der
 Alters-Selbstauskunft erst zusammen mit versionierten Nutzungsbedingungen
@@ -746,6 +763,59 @@ Grenzen.
 wird die App in beiden Stores voraussichtlich abgelehnt. Die Liste der
 verbotenen Namensteile ist ein Anfang; du kannst sie direkt in der Tabelle
 ergänzen, ohne Migration.
+### D36 Wohin gehört eine Geschichte ohne FACT-Stadt?
+**Richtung geklärt (22.12.2026, Dairen und Janek im Gespräch):** Die Geschichte
+gehört zu dem Ort, in dem sie wirklich liegt. Im Reisebuch steht sie bei der
+nächsten größeren FACT-Stadt, etwa als „München und Umgebung“, damit ein Dorf mit
+einer Geschichte kein eigenes Buch bekommt. Das ist Möglichkeit 2 mit einer
+Änderung: statt eines gemeinsamen Bands „Unterwegs“ nennt jeder Ort seine Stadt.
+„Unterwegs“ bleibt für Orte, die weit weg von jeder FACT-Stadt sind. Vorschlag als
+PR in P106. Zum Start kommen die Fakten vor allem von FACT selbst, es eilt nicht.
+
+**Lage, mit P99:** Janek hat am 22.12.2026 entschieden, dass man Geschichten von
+überall einreichen kann, auch weit weg von jeder FACT-Stadt, und dass sie eines
+Tages auf der Karte stehen können. Die App reicht sie ein und lässt `city_id` weg,
+wie bisher. Freigeben kann sie niemand: `app.facts.city_id` ist `not null`
+(`20261021225153_foundation.sql:105`), `approve_new_fact_submission` verlangt
+`city_id` als Text (`20261222110000_editor_contracts.sql:285`), und veröffentlicht
+wird nur in einer Stadt mit Status `live` (`20261216140000_base_languages.sql:60`).
+
+An der Stadt hängt mehr als der Name. Nachgelesen am 22.12.2026:
+
+| Teil | Was ohne Stadt geschieht |
+|---|---|
+| Karte | `public.facts` verbindet hart mit `app.cities`. Ohne Stadt fehlt die Geschichte ganz. Die App selbst könnte sie zeigen, `Fact.city` darf dort leer sein. |
+| Sammeln | `private.collect_fact` sperrt die Zeile der Stadt und bricht ohne sie ab. Dasselbe gilt für Rätsel, Tipps und offline gemerkte Funde. |
+| Reisebuch | Ein Band je Stadt. `libraryCityKeyOf` liefert ohne Stadt nichts: Die Geschichte wäre gesammelt, stünde aber in keinem Band. |
+| Fortschritt, Stadtsiegel | Zählen je Stadt. Ein Ort mit einer einzigen Geschichte wäre nach einem Tipp „komplett“. |
+| Medaillen, Woche | Brauchen `cities.timezone` für die Ortszeit. |
+| Rangliste | Punkte gesamt gehen auch ohne Stadt, die Rangliste je Stadt nicht. |
+| Schnitzeljagd | `factsInCity` lässt sie weg. Mit ein, zwei Geschichten ginge ohnehin keine Jagd. |
+| Auswahllisten | Städte-Blatt, Heimatort, Tagesgeschichte und Filter der Rangliste nehmen jede Stadt aus `public.cities`. Jedes Dorf stünde dort neben München. |
+
+**Möglichkeiten:**
+1. **Ein Ort ist eine ganz normale Stadt.** Die Redaktion legt vor der Freigabe
+   eine Zeile in `app.cities` an, mit Name, Mittelpunkt und Zeitzone. Geht ohne
+   Migration, aber der Ort steht danach in allen Listen aus der letzten Zeile, und
+   sein Umkreis von 30 km verschluckt die Nachbarorte.
+2. **Ein Ort ist eine Stadt der Art „Ort“.** Neue Spalte `app.cities.kind`, `city`
+   oder `place`, voreingestellt `city`. `city_id` bleibt Pflicht, Karte, Sammeln,
+   Rätsel und Zeitzone gehen ohne Änderung. `public.cities` liefert die Art mit. Auswahllisten,
+   Rangliste je Stadt, Stadtsiegel und die Zählung „in N Städten“ nehmen nur
+   `city`. Im Reisebuch kommen alle Orte zusammen in einen Band „Unterwegs“.
+   Bei der Freigabe wählt der Server die nächste Stadt im Umkreis von 30 km selbst
+   aus den Koordinaten; gibt es keine, nennt die Redaktion einen vorhandenen oder
+   neuen Ort.
+3. **`city_id` darf leer sein.** Klingt am kleinsten, ist aber der größte Umbau:
+   jede Verbindung aus der Tabelle oben muss den leeren Fall lernen, dazu die
+   Zeitzone, das Archiv und die Sichtbarkeitsregeln.
+
+**Empfehlung:** 2, zusammen mit D27, nach dem Start. Der Umbau ist klein und
+ändert nichts an vorhandenen Zeilen. Dass der Server die Stadt aus den Koordinaten
+nimmt, behebt nebenbei E-279. Eilt vorher ein einzelner Ort, geht 1. Bis zu deiner
+Antwort warten solche Geschichten als „In Prüfung“, und die App sagt das vorher:
+„Hier gibt es noch keine FACT-Stadt. Einreichen kannst du trotzdem, die Redaktion
+entscheidet.“ Ich schreibe die Migration nach deinem Ja, als PR zur Prüfung.
 
 ## An Janek
 
@@ -766,6 +836,7 @@ wieder auf. Alle Texte sind vorläufig, in `app_strings_supplement.dart` unter
 **Möglichkeiten:** so lassen, umformulieren, oder „Verfasser“ zusammen mit J83
 geschlechtsneutral fassen, etwa „Geschichte „Der Mönch““.
 **Empfehlung:** so lassen. Entscheidest du J83 neu, ziehe ich diese Seite mit.
+**Entschieden (22.12.2026, Janek):** Wortlaut so lassen.
 
 ### J92 Drei Stellen in der Einführung zu München
 **Lage, geprüft mit P87:** Die erste Karte steht auf einem Store-Bild, deshalb
@@ -788,6 +859,7 @@ kommen aus der PWA.
    BY-SA, das wollte ich auf Werbebildern vermeiden.
 
 **Empfehlung:** 2. Der Text wird in der PWA geändert und dann übernommen.
+**Entschieden (22.12.2026, Janek, wie empfohlen):** 2. Umsetzung in P101.
 
 ### J91 Soll auf den Store-Bildern eine Zeile Text stehen?
 **Lage, gebaut mit P87:** Die Bilder zeigen nur die App, ohne Überschrift. Google
@@ -816,6 +888,9 @@ Store-Seite aus installieren, 2 ausprobieren.
 Figur. Sie zeigt am besten, worum es geht, kann bei Google aber die Frage
 auslösen, ob die App sich an Kinder richtet (Zielgruppe ab 16, J69). Dann käme
 die Akte nach vorn.
+**Entschieden (22.12.2026, Janek):** Doch mit Text, also 2. Die Außenwirkung ist ihm sehr
+wichtig, die Bilder dürfen nicht nach Vorlage aussehen. Mehrere Entwürfe zur
+Wahl in P100; die Zeilen oben sind nur ein erster Vorschlag.
 
 ### J90 Welches Bild passt zu „Surfen mitten in der Stadt“?
 **Lage, gebaut mit P95:** Die letzte Karte zu München erzählt von den Surfern am
@@ -831,6 +906,8 @@ aber nicht, wovon der Text spricht.
 
 **Empfehlung:** 2, sobald du einmal dort bist. Bis dahin 1. Der Tausch ist eine
 Datei und ein Eintrag in `lib/features/city/application/city_pictures.dart`.
+**Entschieden (22.12.2026, Janek, nach der Regel „ohne Antwort gilt die Empfehlung“):** 1
+bis zum eigenen Foto, dann 2.
 
 ### J89 Wortlaut der Bildnachweise
 **Lage, gebaut mit P95:** Auf jedem Stadtbild steht kurz „Urheber · Lizenz“. Ein
@@ -849,6 +926,7 @@ allen 16. Die PWA hat dafür keine Texte, sie sind vorläufig, in
 **Frage:** Passt das so?
 **Empfehlung:** so lassen. Die Angaben zu Änderungen müssen bleiben, die Lizenzen
 verlangen sie; die Einleitung ist frei.
+**Entschieden (22.12.2026, Janek):** Wortlaut so lassen.
 
 ### J88 Auch native Abstürze an Sentry melden?
 **Lage, gebaut mit P88:** Die App meldet Fehler aus dem eigenen Dart-Code.
@@ -864,6 +942,7 @@ Store-Angaben.
 **Empfehlung:** 1. Du hast „keine personenbezogenen Daten“ entschieden, und nur
 so ist es belegbar. Zeigen die Stores nach dem Start viele Abstürze, die niemand
 erklären kann, neu entscheiden.
+**Entschieden (22.12.2026, Janek, wie empfohlen):** 1, native Abstürze bleiben aus.
 
 ### J87 Absturzberichte: Einwilligung, Schalter oder nichts davon?
 **Lage, gebaut mit P88:** Sobald ein Build die Adresse des Sentry-Projekts
@@ -884,6 +963,9 @@ einen Schalter zum Abwählen?
 Schalter macht den Widerspruch nach Art. 21 DSGVO leicht. Verlangt sie eine
 Einwilligung, dann 3. Noch nicht gebaut, weil Grundstellung und Wortlaut an der
 Antwort hängen. **Bis dahin keinen Build mit DSN an Nutzer geben.**
+**Stand 22.12.2026:** Ein Konto bei Sentry gibt es schon, es fehlt ein eigenes
+Projekt für FACT. Dabei prüfen, dass der Speicherort die EU ist, sonst nimmt die
+App die Adresse nicht an. Die Frage oben bleibt offen.
 
 ### J86 Rätsel eines gesammelten Fakts im Reisebuch?
 **Lage, gesehen mit P97 (E-259):** Die Rätsel zu einem Fakt stehen nur in der
@@ -909,6 +991,8 @@ Reisebuchs stehen?
 nur vor Ort beantworten, und zu Hause verbraucht man die zwei Versuche mit
 Raten. Es fehlt nur der Weg zurück vor Ort, nicht ein zweiter Ort für die
 Rätsel. Nicht gebaut; P97 hat nur das Melden in den Leser gebracht.
+**Entschieden (22.12.2026, Janek, wie empfohlen):** 1. Kein Rätsel im Reisebuch, aber ein
+Tipp auf den Ballon vor Ort öffnet sie wieder. Umsetzung in P101.
 
 ### J85 Store-Texte für Google Play und App Store freigeben
 **Lage, mit P86:** Titel, Kurz- und Langtext, Apples Untertitel, Werbetext und
@@ -931,6 +1015,8 @@ App, P79) und die Adressen aus J81.
 **Titel entschieden (22.12.2026, Janek):** „FACT: Stadtgeschichten“, FACT in
 Großbuchstaben. Englisch nach Empfehlung „FACT: City Stories“. Die übrigen
 Store-Texte sind noch nicht freigegeben.
+**Stand 22.12.2026:** Janek liest die übrigen Texte selbst. Bis dahin gelten sie
+**nicht** als freigegeben.
 
 ### J84 Standort-Satz auf der Karte und die Texte der Pflichtangaben
 **Lage, gebaut mit P83:** Dein Satz auf der Standort-Erklärkarte (J13) sagte
@@ -961,6 +1047,13 @@ ein“)?
 **Empfehlung:** Satz so lassen, er ist lang, aber sagt beides. Den Creator-
 Hinweis bauen, als eigener kleiner Schritt nach deinem Wortlaut. Die Anschrift
 brauche ich vor dem ersten Upload.
+**Entschieden (22.12.2026, Janek):** Kein Hinweis „nicht von zu Hause“. Stattdessen ist der
+eigene Standort voreingestellt, und man kann einen anderen Ort auf der Karte
+wählen, auch weit weg von jeder FACT-Stadt. Gebaut mit P99
+(`docs/rebuild/p99-ort-waehlen.md`). Der Standort-Satz sagt jetzt, dass FACT den
+Ort einer Geschichte speichert und dass man dafür auch eine andere Stelle wählen
+kann. Wo man den Ort bestätigt, steht: „Nach der Freigabe sehen alle diesen Ort
+auf der Karte.“
 
 ### J83 Wortlaut für Melden und Blockieren
 **Lage, gebaut mit P84:** Unter jeder Geschichte stehen „Geschichte melden“ und,
@@ -975,6 +1068,7 @@ anderes“.
 **Möglichkeiten:** so lassen oder umformulieren; „Verfasser“ geschlechtsneutral
 fassen, etwa „Person blockieren“.
 **Empfehlung:** so lassen. Wer die Texte ändert, ändert nur die Datei.
+**Entschieden (22.12.2026, Janek):** Wortlaut so lassen.
 
 ### J82 Wortlaut der Altersbestätigung
 **Lage, gebaut mit P90:** Unter „Ich habe die Datenschutzerklärung gelesen und
@@ -992,6 +1086,7 @@ nichts zum Nachlesen böte. Sobald es sie gibt, lassen sich Alter und Bedingunge
 in einem Kästchen zusammenführen (E-241).
 **Frage:** Passt der Wortlaut so?
 **Empfehlung:** So lassen. Kurz, in der Ich-Form wie die Zustimmung darüber.
+**Entschieden (22.12.2026, Janek):** Wortlaut so lassen.
 
 ### J81 Wo liegen die Rechtstexte auf www.fact-guide.com?
 **Lage, mit P89:** Die Entwürfe für Datenschutzerklärung, Nutzungsbedingungen,
@@ -1069,6 +1164,12 @@ Tagesgeschichte. Möglich wäre etwas Einladenderes, etwa „Kennst du diese
 Geschichte? {Titel}“ / „Do you know this story? {title}“. **Empfehlung:** so
 lassen, bis die Website-Seite steht; der Link trägt die Einladung. **Offen an
 Janek**, beide Fragen.
+**Entschieden (22.12.2026, Janek):** Der Empfänger sieht die Geschichte als Webseite, so wie
+in der App, darunter „App laden“. Eine Vorlage für alle Geschichten, der Inhalt
+kommt aus der Datenbank, keine Web-App dahinter. Umsetzung in P102, nach T0, sie
+gehört zur Website. Dort klären, ob die Seite den ganzen Text zeigt oder nur den
+Teil, den die App fern vom Ort zeigt. Bis dahin die Weiterleitung aus 2. Der Satz
+vor dem Link bleibt.
 
 ### J79 Wie zeigt sich ein archivierter Fakt dem, der ihn gesammelt hat?
 **Lage, gebaut mit P92:** Die Redaktion kann einen Fakt jetzt archivieren. Danach
@@ -1106,6 +1207,7 @@ entfernen lässt). Unter der Aktenzeile steht ein Satz, vorläufig formuliert:
 Reisebuch bleibt sie.“ / „Archived. This story is no longer on the map, but it
 stays in your travel book.“ (`fact.archivedNote`). **Offen an Janek:** nur der
 Wortlaut, oder ob der Satz ganz wegfallen soll.
+**Entschieden (22.12.2026, Janek):** Der Satz bleibt.
 
 ### J78 „Tipp anzeigen (kostenlos)“ stimmt nur noch halb
 **Lage:** Seit P91 kostet ein Tipp keine Münzen, senkt aber den Lohn für das
@@ -1122,6 +1224,7 @@ Server.
 **Empfehlung:** 2. Der Knopf bleibt kurz, und der Satz erklärt die Regel, ohne
 dass jemand „−3 Münzen“ für einen Preis hält. **Offen an Janek**, gebaut wird
 erst mit dem Wortlaut.
+**Entschieden (22.12.2026, Janek, wie empfohlen):** 2. Umsetzung in P101.
 
 ### J49 Teilen von Akte und Tagesgeschichte
 **Lage, gesehen mit P55:** Die PWA teilt einen Fakt als Link `?fact=<id>` und
@@ -1361,6 +1464,7 @@ Zu sehen ist es mit einem der nächsten Updates.“ (`kiosk.notVisibleYet`).
 **Nachtrag P44d (19.12.2026):** Spur, Funkeln, Einband und Sticker sind zu
 sehen, `kiosk.notVisibleYet` ist gelöscht. Unter jeder Abteilung steht die
 Unterzeile der PWA. J60 ist damit ganz erledigt.
+**Entschieden (22.12.2026, Janek):** so lassen.
 
 ### J61 Gekauftes zeigen: Farbe des Titels, Anprobe ohne Drehen
 **Lage, gebaut mit P44c:** Die PWA setzt den gekauften Titel in Gold,
@@ -1492,6 +1596,7 @@ ist: wird das Zeitfenster auf dem Server großzügiger, tritt der Fall kaum noch
 auf. Rückholbar: nur Texte.
 
 **Entschieden (19.12.2026, nach Janeks Regel wie empfohlen):** so gebaut in P69; die Sätze sind vorläufig, Janek liest sie.
+**Entschieden (22.12.2026, Janek):** Wortlaut so lassen.
 
 ### J67 Konto löschen ohne App: Frist und Nachweis
 **Lage:** Google Play verlangt eine Webseite, über die man sein Konto ohne App
@@ -1531,7 +1636,7 @@ policy. You can find it at fact-cityguide.netlify.app/privacy.html.“
 2. Kürzer, ohne Adresse („Die Seite ließ sich nicht öffnen.“).
 **Empfehlung:** 1. Wer keinen Browser hat, braucht die Adresse, sonst ist die
 Meldung eine Sackgasse.
-
+**Entschieden (22.12.2026, Janek):** Wortlaut so lassen.
 
 ### J69 Zielgruppe und Mindestalter
 **Lage:** Beide Stores fragen nach Zielgruppe und Altersfreigabe. Ein Stadtspiel
@@ -1601,6 +1706,7 @@ neuer Löschweg live ist, wird `inAppAccountDeletionLive` in
 wieder selbst.
 **Teilweise entschieden (22.12.2026):** Adresse ist `support@fact-guide.com`
 (J71), Frist ein Monat (J67). Der Wortlaut bleibt vorläufig, bis Janek ihn liest.
+**Wortlaut entschieden (22.12.2026, Janek):** so lassen.
 
 ### J73 Backups ohne Pro-Tarif
 **Lage:** Tägliche Backups gibt es bei Supabase erst im Pro-Tarif (25 USD im
@@ -1789,6 +1895,7 @@ wenn Städte wirklich wachsen.
 **Texte:** bitte die zwei Sätze lesen, sie stehen in
 `app_strings_supplement.dart`.
 **Entschieden (18.12.2026, nach Janeks Regel wie empfohlen):** 1. Offen bleibt nur das Lesen der Texte.
+**Texte bestätigt (22.12.2026, Janek):** so lassen.
 
 ### J41 Wo öffnet man die Geschichte des Tages?
 **Lage, gebaut mit P22:** In der PWA führen fünf Wege hinein: ein goldener Ballon
@@ -1811,6 +1918,7 @@ die Geschichte niemand. Bis dahin bleibt es bei der Zeile.
 **Gebaut (P54, 18.12.2026):** Ballon, Karte unten und Schalter im Profil, mit
 den Texten der PWA; neue Texte brauchte es nicht. Offen bleiben die
 Sprechblasen (J44).
+**Texte bestätigt (22.12.2026, Janek):** so lassen.
 
 ### J40 Soll die Karte zu einem gemerkten Fakt fahren?
 **Lage, gesehen mit P09c (E-138):** Im Reisebuch steht jetzt „Gemerkt“. Tippst du dort auf

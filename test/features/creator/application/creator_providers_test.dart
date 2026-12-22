@@ -3,6 +3,7 @@ import 'dart:convert';
 
 import 'package:fact_app/features/creator/application/creator_providers.dart';
 import 'package:fact_app/features/creator/domain/story_draft.dart';
+import 'package:fact_app/features/creator/domain/story_place.dart';
 import 'package:fact_app/features/creator/domain/submission_repository.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -26,7 +27,8 @@ void main() {
         creatorDraftStoreProvider.overrideWithValue(store),
         creatorOperationIdProvider.overrideWithValue(() => 'op-${n++}'),
         creatorCityAtProvider.overrideWithValue(
-          (double lat, double lng) => (cityId: 'muc', name: 'München'),
+          (double lat, double lng) =>
+              lat > 40 ? (cityId: 'muc', name: 'München') : null,
         ),
         creatorAccountProvider.overrideWith((ref) => who),
       ],
@@ -44,9 +46,25 @@ void main() {
             d.copyWith(title: 'Titel', body: 'x' * 80, categoryId: 'hist'),
       );
 
-  Future<SubmissionFailureKind?> send(ProviderContainer c) => c
+  const StoryPlace here = StoryPlace(latitude: 48.1, longitude: 11.5);
+
+  Future<SubmissionFailureKind?> send(
+    ProviderContainer c, {
+    StoryPlace? own = here,
+  }) => c
       .read(creatorSubmitProvider.notifier)
-      .submit(latitude: 48.1, longitude: 11.5, languageCode: 'de');
+      .submit(ownPlace: own, languageCode: 'de');
+
+  Future<void> choose(ProviderContainer c, StoryPlace? place) => c
+      .read(creatorDraftProvider.notifier)
+      .edit(
+        (StoryDraft d) => place == null
+            ? d.copyWith(clearPlace: true)
+            : d.copyWith(place: place),
+      );
+
+  Map<String, Object?> sent(int index) =>
+      jsonDecode(server.payloads[index]) as Map<String, Object?>;
 
   test('Entwurf liegt je Konto am Gerät, ein leerer wird entfernt', () async {
     final ProviderContainer c = container();
@@ -129,6 +147,81 @@ void main() {
       expect(server.created, 1);
     },
   );
+
+  group('gewählter Ort (P99)', () {
+    const StoryPlace village = StoryPlace(latitude: 39.5, longitude: 2.7);
+
+    test('geht statt des eigenen Standorts hinaus, ohne Stadt ohne '
+        'city_id', () async {
+      final ProviderContainer c = container();
+      await fill(c);
+      await choose(c, village);
+      expect(await send(c), isNull);
+      expect(sent(0)['latitude'], 39.5);
+      expect(sent(0)['longitude'], 2.7);
+      expect(sent(0).containsKey('city_id'), isFalse);
+      expect(c.read(creatorSubmitProvider), CreatorSubmitStatus.done);
+    });
+
+    test('reicht auch ganz ohne eigenen Standort', () async {
+      final ProviderContainer c = container();
+      await fill(c);
+      expect(await send(c, own: null), SubmissionFailureKind.invalid);
+      expect(server.calls, isEmpty);
+      await choose(c, village);
+      expect(await send(c, own: null), isNull);
+      expect(server.created, 1);
+    });
+
+    test('liegt im Gerätespeicher und ist nach einem Neustart da', () async {
+      final ProviderContainer c = container();
+      await choose(c, village);
+      expect(store.read(anna)?['place'], <String, Object?>{
+        'latitude': 39.5,
+        'longitude': 2.7,
+      });
+      c.invalidate(creatorDraftProvider);
+      expect(c.read(creatorDraftProvider).place, village);
+      await choose(c, null);
+      expect(store.read(anna), isNull);
+    });
+
+    test('nach dem Speichern geändert: neue Kennungen, dieselbe '
+        'Einreichung', () async {
+      final ProviderContainer c = container();
+      await fill(c);
+      server.failSubmit = SubmissionFailureKind.unavailable;
+      await send(c);
+      server.failSubmit = null;
+      await choose(c, village);
+      expect(await send(c), isNull);
+      expect(server.calls, <String>[
+        'save op-0',
+        'submit op-1',
+        'save op-2',
+        'submit op-3',
+      ]);
+      expect(server.idsSent, <String?>[null, 's1', 's1', 's1']);
+      expect(server.created, 1);
+      expect(sent(1)['latitude'], 39.5);
+    });
+
+    test('unverändert nach einem Netzfehler: dieselbe Kennung, auch wenn die '
+        'Ortung inzwischen woanders steht', () async {
+      final ProviderContainer c = container();
+      await fill(c);
+      await choose(c, village);
+      server.failSave = SubmissionFailureKind.unavailable;
+      await send(c);
+      server.failSave = null;
+      await send(c, own: const StoryPlace(latitude: 50, longitude: 8));
+      expect(server.calls.where((s) => s.startsWith('save')), <String>[
+        'save op-0',
+        'save op-0',
+      ]);
+      expect(server.created, 1);
+    });
+  });
 
   test('ein zweiter Tipp während des Sendens schickt nichts', () async {
     final ProviderContainer c = container();

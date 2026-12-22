@@ -180,7 +180,7 @@ bei Google deshalb nicht als „Weitergabe“.
 
 | Frage | Antwort | Beleg |
 |---|---|---|
-| Erhebt oder teilt die App Nutzerdaten der Pflichtkategorien? | Ja | Konto, Sammlung, Standort beim Sammeln und Einreichen |
+| Erhebt oder teilt die App Nutzerdaten der Pflichtkategorien? | Ja | Konto, Sammlung, Standort beim Sammeln und als voreingestellter Ort einer eingereichten Geschichte |
 | Werden alle Daten bei der Übertragung verschlüsselt? | Ja | Supabase nur über HTTPS; Karte über `https://tiles.openfreemap.org` (`assets/map/fact_map_style.json`); kein `http://` in `lib/`, kein `usesCleartextTraffic`, kein `NSAllowsArbitraryLoads` |
 | Können Nutzer verlangen, dass ihre Daten gelöscht werden? | Ja | heute per E-Mail an support@fact-guide.com, innerhalb eines Monats (J67, J72, P73) |
 | Können Nutzer in der App ein Konto anlegen? | Ja, mit E-Mail und Passwort („Nutzername und Passwort“) | `signUpWithPassword`; keine Anmeldung über Google, Apple oder andere |
@@ -205,7 +205,7 @@ immer anfallen; sonst bei E-Mail, Nutzer-IDs und Spielaktionen „erforderlich�
 
 | Kategorie, Datentyp | Erhoben | Geteilt | Zweck | Optional | Was genau, Beleg |
 |---|---|---|---|---|---|
-| Standort, **genauer Standort** | Ja | Nein | App-Funktionen; Betrugsprävention und Sicherheit | optional | Beim Sammeln Breite, Länge, Genauigkeit, Messzeit an `collect_fact`; gespeichert wird nur eine Prüfsumme, aber die Sammlung zeigt Ort und Zeit (E-238). Beim Einreichen einer Geschichte gespeichert in `app.fact_submissions.draft_payload`. Nur im Vordergrund. Nicht flüchtig, wegen der Geschichten. |
+| Standort, **genauer Standort** | Ja | Nein | App-Funktionen; Betrugsprävention und Sicherheit | optional | Beim Sammeln Breite, Länge, Genauigkeit, Messzeit an `collect_fact`; gespeichert wird nur eine Prüfsumme, aber die Sammlung zeigt Ort und Zeit (E-238). Beim Einreichen einer Geschichte wird der eingestellte Ort in `app.fact_submissions.draft_payload` gespeichert; voreingestellt ist der eigene Standort, man kann eine andere Stelle auf der Karte wählen (P99). Nur im Vordergrund. Nicht flüchtig, wegen der Geschichten. |
 | Standort, ungefährer Standort | Nein | Nein | | | Kein `ACCESS_BACKGROUND_LOCATION`, keine Ableitung aus der IP. Heimatort und Zeitzone siehe unten. |
 | Personenbezogene Daten, **E-Mail-Adresse** | Ja | Nein | App-Funktionen; Kontoverwaltung | optional | Anmeldung, Bestätigungs- und Passwort-Mails |
 | Personenbezogene Daten, **Nutzer-IDs** | Ja | Nein | App-Funktionen; Kontoverwaltung | optional | Benutzername, zufällige öffentliche Kennung, Konto-ID von Supabase |
@@ -254,7 +254,7 @@ Alles als Text oder Foto eines Ortes, nichts davon als Darstellung.
 | Drogen, Alkohol, Tabak | Ja, Erwähnung von Alkohol | Brauereien, Hofbräuhaus, Weißbier; keine Aufforderung zum Trinken |
 | Anstößige Symbole | Nein | NS-Geschichte nur als Text, keine Symbole [PRÜFEN: Bilder zu Fakten erscheinen heute nie (D4); kommen sie, neu prüfen] |
 | Können Nutzer miteinander interagieren oder Inhalte austauschen? | Ja | Eingereichte Geschichten erscheinen nach Prüfung; Benutzernamen stehen in der Rangliste. Kein Chat, keine Kommentare (E3). Melden und Blockieren seit P84 (Server noch nicht live, D35). |
-| Teilt die App den aktuellen Standort mit anderen? | Nein | Der Ort einer eingereichten Geschichte wird erst nach Prüfung und ohne Namen öffentlich. [PRÜFEN: J84, ob der Creator davor warnt, nicht von zu Hause einzureichen] |
+| Teilt die App den aktuellen Standort mit anderen? | Nein | Der Ort einer eingereichten Geschichte wird erst nach Prüfung und ohne Namen öffentlich. Man stellt ihn selbst ein, und der Creator sagt vor dem Einreichen, dass ihn danach alle sehen (P99, J84). |
 | Digitale Käufe | Nein | |
 | Uneingeschränkter Internetzugang | Nein | Links öffnen im Browser des Systems; die WebView zeigt nur die lokale Spielfigur |
 

@@ -12,7 +12,7 @@ Profil. Quelle ist die PWA vom 25.10.2026 (`screen-creator.jsx`,
 | Teil | Wo | Quelle |
 |---|---|---|
 | Creator in drei Schritten: Ort und Wissen, Quelle, Vorschau | `lib/features/creator/presentation/pages/creator_page.dart`, Route `/creator` | `screen-creator.jsx`, vier Schritte mit Foto (J58) |
-| Standort nur aus GPS, zehn Sekunden, „Erneut versuchen“ | `creator_position_provider.dart` | `screen-creator.jsx:94-125` |
+| Standort aus GPS, zehn Sekunden, „Erneut versuchen“; seit P99 auch auf der Karte wählbar (`p99-ort-waehlen.md`) | `creator_position_provider.dart` | `screen-creator.jsx:94-125` |
 | Prüfung: Titel Pflicht und höchstens 120, Kategorie Pflicht, Text ab 80 Zeichen, Nutzlast höchstens 64 KB | `domain/story_draft.dart` | `screen-creator.jsx:17`, `:412`, `:457-462`; Server `octet_length(p_payload::text)>65536` |
 | Einreichen über `save_submission` und `transition_submission` (`submit`) | `application/creator_providers.dart`, `data/supabase_submission_repository.dart` | `app.jsx:1278-1295` schrieb direkt in `facts` |
 | Entwurf je Konto am Gerät, das Abmelden löscht ihn | `data/key_value_creator_draft_store.dart`, `accountScopedKeys` | `fact_creator_draft` ohne Konto (E-174) |

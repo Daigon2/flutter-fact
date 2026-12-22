@@ -16,7 +16,7 @@ steht in den Dokumenten der Tabelle.
 
 ## Stand
 
-**Zuletzt aktualisiert:** 22.12.2026, nach P22 bis P24, P54, P56 bis P58, P17 bis P21b, P25, P59, dem Abgleich P55, P60 bis P66, P44a bis P44d, P67 bis P75, P77, P81 bis P98, Go-live-Plan P80.
+**Zuletzt aktualisiert:** 22.12.2026, nach P22 bis P24, P54, P56 bis P58, P17 bis P21b, P25, P59, dem Abgleich P55, P60 bis P66, P44a bis P44d, P67 bis P75, P77, P81 bis P99, P103, Go-live-Plan P80.
 
 - **35 von 50 Schritten** stehen auf `[x]`: 1 bis 22, 25 bis 27, 31, 33 bis 37,
   39 und 45 bis 47. Davon sind **20, 22 und 31 nur lokal fertig.**
@@ -35,8 +35,8 @@ steht in den Dokumenten der Tabelle.
 ## Als Nächstes
 
 Die Reihenfolge steht in `docs/rebuild/queue.md` und wird nur dort gepflegt.
-Das oberste offene Paket ist dran. Stand 22.12.2026: P72 bis P75, P77, P81 bis P98
-sind gebaut. P91 macht den Datenbank-Stand
+Das oberste offene Paket ist dran. Stand 22.12.2026: P72 bis P75, P77, P81 bis P99 und
+P103 sind gebaut. P91 macht den Datenbank-Stand
 einspielbar: Dairen prüft gegen eine frische Datenbank und spielt alles in einem
 Schritt ein. Offen in der Warteschlange: P41
 (ORS-Schlüssel bei Dairen), P14b, P49. Was Dairen tun muss, steht englisch in `docs/handover/dairen-todo.md`; `AGENTS.md` führt sein
@@ -48,12 +48,12 @@ J41, J42, J60, J66, J68, J72, rechtliche Prüfung von
 `docs/legal/`. **Der wichtigste Termin ist T0**: Backend live mit Inhalten und
 Mailversand. Erst danach startet der Pflichttest bei Google (12 Tester, 14 Tage).
 
-Eine Frage an Dairen prägt den Ablauf (`docs/rebuild/fragen.md`): D2, wie
-Migrationen von `main` live kommen. Eine Teststadt gibt es in Produktion nicht
+D2 ist beantwortet (22.12.2026): Migrationen gehen automatisch von `main` live,
+solange dort keine echten Inhalte stehen. Den Schalter legt Dairen nach PR #97 um.
+Was Dairen und Janek dazu besprochen haben, steht oben in `dairen-todo.md`. Eine Teststadt gibt es in Produktion nicht
 (Dairen, PR #72); getestet wird mit echten Pipeline-Fakten, die bei Bedarf
-archiviert werden (J33, J74). Der Merge der Hook-Migration hat nichts
-ausgespielt; bis D2 beantwortet ist, gilt jeder Datenbank-PR trotzdem so, als
-ginge er beim Merge sofort live.
+archiviert werden (J33, J74). Jeder Datenbank-PR gilt so, als ginge er beim Merge
+sofort live.
 
 ## Rechner einrichten
 
@@ -99,6 +99,16 @@ Die letzten fünf Einträge, neueste zuerst. Wer einen neuen einträgt, streicht
 den ältesten; die vollständigen Einträge bis zum 04.09.2026 stehen im Archiv
 `docs/protocol/2026-08-bis-12.md`, neuere werden dort angehängt.
 
+### 22.12.2026, Ort auf der Karte wählen, zwei Server-Lücken (P99, P103)
+
+Im Creator ist der eigene Standort voreingestellt, „Anderen Ort wählen“ öffnet eine
+Karte mit fester Nadel, auch ohne Ortung und fern jeder FACT-Stadt. Freigeben lässt
+sich eine Geschichte ohne Stadt erst nach D36 (P106). Auf dem Server fehlen jetzt
+auch archivierte Geschichten blockierter Verfasser, und fremde Sprachen lehnt schon
+das Speichern ab. **Überraschend:** Die Hauptkarte zeigt keine Ortsnamen, ohne sie
+findet niemand seinen Heimatort; und sie meldet beim Start immer München (E-280).
+Einmal schloss sich die Kartenseite am Emulator von selbst, Ursache unbekannt.
+
 ### 22.12.2026, Blocks aufheben und weniger Bewegung (P98)
 
 Im Profil unter „Rechtliches & Konto“ steht „Blockierte Personen“, dort hebt man
@@ -128,14 +138,3 @@ Nachweise pflegt die App in `city_pictures.dart`, nicht der Generator. München
 (Karte 5), Rom und Weimar zeigen neue, gemeinfreie Bilder (J90). Schriften und
 three.js stehen jetzt auf der Lizenzseite. **Überraschend:** `hint_media` käme aus
 dem Netz ohne vollen Nachweis, sobald der Server Bilder liefert (E-268).
-
-### 22.12.2026, Absturzberichte mit Sentry (P88)
-
-`sentry_flutter` 10.9.0 hinter `lib/services/crash_reporting/` (Regel 30). Aus,
-solange der Build keine `SENTRY_DSN` bekommt; nur EU-Adressen werden angenommen.
-Berichte entstehen aus einer Liste erlaubter Felder, Texte werden bereinigt.
-**Kein Build mit DSN an Nutzer, bis J87 (Einwilligung) geklärt ist.** iOS-Minimum
-jetzt 15 (E-263). Anschrift im Impressum eingetragen (E-250), Titel „FACT:
-Stadtgeschichten“ entschieden (J85). **Überraschend:** Sentry misst auf Android
-auch ohne DSN Startzeiten und lässt den nativen Teil trotz Schalter an; beides
-geht nur im Manifest aus (E-261, E-262).

@@ -110,10 +110,11 @@ Wenn du eine Geschichte einreichst, sicherst du zu, dass
 
 ### 8.2 Ort der Geschichte
 
-Eine Geschichte gehört an den Ort, an dem du sie einreichst. Die App schickt
-deshalb deinen genauen Standort mit. Wird die Geschichte veröffentlicht, ist
-dieser Ort ihr öffentlicher Ort auf der Karte. Reiche eine Geschichte deshalb
-nicht von zu Hause oder einem anderen privaten Ort ein.
+Jede Geschichte hat einen Ort. Voreingestellt ist dein genauer Standort, du
+kannst auch eine andere Stelle auf der Karte wählen. Wähl den Ort, an dem die
+Geschichte spielt. Wird sie veröffentlicht, sehen ihn alle auf der Karte. Liegt
+er in keiner FACT-Stadt, kannst du trotzdem einreichen; ob und wann die
+Geschichte erscheint, entscheidet die Redaktion.
 
 ### 8.3 Prüfung
 

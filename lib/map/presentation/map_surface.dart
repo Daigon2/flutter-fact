@@ -405,10 +405,11 @@ class _MapSurfaceState extends ConsumerState<MapSurface> {
 /// durch jede Suite und fiele erst am Gerät auf, als Karte, die sich beim
 /// Neigen dreht.
 ///
-/// Der Gegenweg `_positionOf` bleibt privat: er ist über
+/// Öffentlich, weil die Karte zum Wählen eines Orts (`map_spot_surface.dart`)
+/// dieselbe Umrechnung braucht. Der Gegenweg `_positionOf` bleibt privat: er
+/// ist über
 /// `MapLibreMap.initialCameraPosition` von außen sichtbar und damit ohnehin
 /// zugesichert.
-@visibleForTesting
 MapCameraView mapCameraViewOf(CameraPosition position) => MapCameraView(
   center: MapPosition(
     latitude: position.target.latitude,

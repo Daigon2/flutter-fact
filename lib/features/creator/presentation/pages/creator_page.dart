@@ -7,20 +7,13 @@ import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/primary_button.dart';
 import 'package:fact_app/features/creator/application/creator_providers.dart';
 import 'package:fact_app/features/creator/domain/story_draft.dart';
+import 'package:fact_app/features/creator/domain/story_place.dart';
 import 'package:fact_app/features/creator/domain/submission_repository.dart';
+import 'package:fact_app/features/creator/presentation/creator_place_text.dart';
 import 'package:fact_app/features/creator/presentation/notifiers/creator_position_provider.dart';
 import 'package:fact_app/features/facts/application/fact_category.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
-/// Breite und Länge mit Himmelsrichtung, vier Nachkommastellen.
-///
-/// Die Quelle schreibt immer „° N“ und „° E“ (`screen-creator.jsx:304`), auch
-/// südlich des Äquators und westlich von Greenwich; dort stünde ein Minus vor
-/// „N“ (E-176).
-String creatorCoordinates(double latitude, double longitude) =>
-    '${latitude.abs().toStringAsFixed(4)}° ${latitude < 0 ? 'S' : 'N'} · '
-    '${longitude.abs().toStringAsFixed(4)}° ${longitude < 0 ? 'W' : 'E'}';
 
 /// Eine eigene Geschichte schreiben, `screen-creator.jsx` (P66).
 ///
@@ -29,6 +22,9 @@ String creatorCoordinates(double latitude, double longitude) =>
 /// Konto-Blatt der Quelle (`app.jsx:864-866`); einreichen kann nur ein Konto
 /// (`private.command_begin` verlangt es).
 ///
+/// Der Ort ist der eigene Standort, oder einer, den man auf der Karte wählt
+/// (P99, [CreatorPlacePage]). Ohne Ortung ist das der Weg weiter.
+///
 /// Die Wege nach außen kommen als Rückrufe aus `app_routes.dart` (Regel 27).
 class CreatorPage extends ConsumerStatefulWidget {
   /// Erzeugt die Seite.
@@ -36,6 +32,7 @@ class CreatorPage extends ConsumerStatefulWidget {
     required this.onClose,
     required this.onSignIn,
     required this.onShowStories,
+    required this.onChoosePlace,
     super.key,
   });
 
@@ -47,6 +44,15 @@ class CreatorPage extends ConsumerStatefulWidget {
 
   /// Nach dem Einreichen zu „Meine Geschichten“.
   final VoidCallback onShowStories;
+
+  /// Zur Karte, auf der man einen anderen Ort wählt (P99).
+  final VoidCallback onChoosePlace;
+
+  /// „Anderen Ort wählen“, „Ort ändern“ oder „Ort auf der Karte wählen“.
+  static const Key choosePlaceKey = Key('creator-choose-place');
+
+  /// „Mein Standort“, zurück zur Voreinstellung.
+  static const Key ownPlaceKey = Key('creator-own-place');
 
   /// Der Knopf „Weiter“ und „Einreichen“.
   static const Key nextKey = Key('creator-next');
@@ -104,12 +110,11 @@ class _CreatorPageState extends ConsumerState<CreatorPage> {
     unawaited(ref.read(creatorDraftProvider.notifier).edit(change));
   }
 
-  Future<void> _submit(CreatorFix fix) async {
+  Future<void> _submit(StoryPlace? ownPlace) async {
     final SubmissionFailureKind? failure = await ref
         .read(creatorSubmitProvider.notifier)
         .submit(
-          latitude: fix.latitude,
-          longitude: fix.longitude,
+          ownPlace: ownPlace,
           languageCode: ref.read(appLanguageProvider).code,
         );
     if (mounted) {
@@ -235,7 +240,10 @@ class _CreatorPageState extends ConsumerState<CreatorPage> {
   ];
 
   List<Widget> _step(AppStrings strings, FactColors colors, StoryDraft draft) {
-    final AsyncValue<CreatorFix> fix = ref.watch(creatorPositionProvider);
+    // Mit einem gewählten Ort fragt der Creator nicht nach dem Standort.
+    final AsyncValue<CreatorFix>? fix = draft.place == null
+        ? ref.watch(creatorPositionProvider)
+        : null;
     switch (draft.step) {
       case 2:
         return <Widget>[
@@ -259,7 +267,8 @@ class _CreatorPageState extends ConsumerState<CreatorPage> {
           ),
         ];
       case 3:
-        final CreatorFix? at = fix.value;
+        final StoryPlace? own = _placeOf(fix?.value);
+        final StoryPlace? at = draft.placeOr(own);
         final bool ready =
             at != null &&
             draft.problemAt(
@@ -277,7 +286,7 @@ class _CreatorPageState extends ConsumerState<CreatorPage> {
           _preview(strings, colors, draft, at),
           const SizedBox(height: 14),
           if (at == null) ...<Widget>[
-            _location(strings, colors, fix),
+            _location(strings, colors, draft, fix),
             const SizedBox(height: 14),
           ],
           Container(
@@ -309,7 +318,7 @@ class _CreatorPageState extends ConsumerState<CreatorPage> {
             label: strings.text(
               sending ? 'creator.submitting' : 'creator.submit',
             ),
-            onNext: ready && !sending ? () => unawaited(_submit(at)) : null,
+            onNext: ready && !sending ? () => unawaited(_submit(own)) : null,
             onBack: sending ? null : () => _edit((d) => d.copyWith(step: 2)),
           ),
         ];
@@ -317,7 +326,7 @@ class _CreatorPageState extends ConsumerState<CreatorPage> {
         final StoryDraftProblem? problem = draft.problem;
         final bool typed = draft.title.isNotEmpty || draft.body.isNotEmpty;
         return <Widget>[
-          _location(strings, colors, fix),
+          _location(strings, colors, draft, fix),
           const SizedBox(height: 16),
           _label(strings.text('creator.titleLabel'), colors),
           _field(
@@ -333,11 +342,12 @@ class _CreatorPageState extends ConsumerState<CreatorPage> {
           _label(strings.text('creator.categoryLabel'), colors),
           _categories(strings, colors, draft.categoryId),
           const SizedBox(height: 14),
-          Row(
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 8,
             children: <Widget>[
-              Expanded(
-                child: _label(strings.text('creator.bodyLabel'), colors),
-              ),
+              _label(strings.text('creator.bodyLabel'), colors),
               Text(
                 '${draft.bodyLength >= creatorMinBody ? '✓ ' : ''}'
                 '${strings.text('creator.bodyCounter', params: <String, String>{'n': '${draft.bodyLength}', 'min': '$creatorMinBody'})}',
@@ -389,55 +399,75 @@ class _CreatorPageState extends ConsumerState<CreatorPage> {
     required String label,
     required VoidCallback? onNext,
     VoidCallback? onBack,
-  }) => Row(
-    children: <Widget>[
-      if (onBack != null ||
-          ref.watch(creatorDraftProvider).step > 1) ...<Widget>[
-        OutlinedButton(
-          key: CreatorPage.backKey,
-          onPressed: onBack,
-          style: OutlinedButton.styleFrom(
-            minimumSize: const Size(48, 52),
-            foregroundColor: context.factColors.ink,
-            side: BorderSide(color: context.factColors.border2),
-            shape: const RoundedRectangleBorder(
-              borderRadius: BorderRadius.all(Radius.circular(16)),
-            ),
-            textStyle: FactTypography.emphasis.copyWith(fontSize: 15),
-          ),
-          child: Text('← ${strings.text('creator.back')}'),
+  }) {
+    final Widget next = PrimaryButton(
+      key: CreatorPage.nextKey,
+      label: label,
+      onPressed: onNext,
+    );
+    if (onBack == null && ref.watch(creatorDraftProvider).step <= 1) {
+      return next;
+    }
+    final Widget back = OutlinedButton(
+      key: CreatorPage.backKey,
+      onPressed: onBack,
+      style: OutlinedButton.styleFrom(
+        minimumSize: const Size(48, 52),
+        foregroundColor: context.factColors.ink,
+        side: BorderSide(color: context.factColors.border2),
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.all(Radius.circular(16)),
         ),
-        const SizedBox(width: 10),
-      ],
-      Expanded(
-        child: PrimaryButton(
-          key: CreatorPage.nextKey,
-          label: label,
-          onPressed: onNext,
-        ),
+        textStyle: FactTypography.emphasis.copyWith(fontSize: 15),
       ),
-    ],
-  );
+      child: Text('← ${strings.text('creator.back')}'),
+    );
+    // Bei großer Schrift untereinander, sonst bräche „Einreichen“ im Wort um.
+    return MediaQuery.textScalerOf(context).scale(1) > 1.4
+        ? Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[next, const SizedBox(height: 12), back],
+          )
+        : Row(
+            children: <Widget>[
+              back,
+              const SizedBox(width: 10),
+              Expanded(child: next),
+            ],
+          );
+  }
 
+  static StoryPlace? _placeOf(CreatorFix? fix) => fix == null
+      ? null
+      : StoryPlace(latitude: fix.latitude, longitude: fix.longitude);
+
+  /// Wo die Geschichte liegt: der eigene Standort oder der gewählte Ort, und
+  /// immer der Weg zum anderen (P99).
   Widget _location(
     AppStrings strings,
     FactColors colors,
-    AsyncValue<CreatorFix> fix,
+    StoryDraft draft,
+    AsyncValue<CreatorFix>? fix,
   ) {
-    final CreatorFix? at = fix.value;
-    final String heading = at != null
-        ? strings.text('creator.locationFound')
-        : fix.hasError
-        ? strings.text('creator.locationUnavailable')
-        : strings.text('creator.locationSearching');
+    final StoryPlace? chosen = draft.place;
+    final CreatorFix? own = fix?.value;
+    final StoryPlace? at = draft.placeOr(_placeOf(own));
+    final bool failed = at == null && (fix?.hasError ?? false);
+    final String heading = strings.text(
+      chosen != null
+          ? 'creator.place.chosen'
+          : own != null
+          ? 'creator.locationFound'
+          : failed
+          ? 'creator.locationUnavailable'
+          : 'creator.locationSearching',
+    );
     return Container(
       padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
       decoration: BoxDecoration(
         color: colors.surface2,
         borderRadius: const BorderRadius.all(Radius.circular(16)),
-        border: Border.all(
-          color: fix.hasError && at == null ? colors.red : colors.border,
-        ),
+        border: Border.all(color: failed ? colors.red : colors.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -452,51 +482,84 @@ class _CreatorPageState extends ConsumerState<CreatorPage> {
           ),
           const SizedBox(height: 3),
           if (at != null) ...<Widget>[
-            Text(
-              ref
-                      .watch(creatorCityAtProvider)(at.latitude, at.longitude)
-                      ?.name ??
-                  strings.text('creator.locationYours'),
-              style: FactTypography.heading.copyWith(
-                fontWeight: FontWeight.w800,
-                fontSize: 15,
-                color: colors.ink,
-              ),
+            CreatorPlaceLines(
+              latitude: at.latitude,
+              longitude: at.longitude,
+              unnamed: chosen == null
+                  ? strings.text('creator.locationYours')
+                  : null,
+              accuracyInMeters: own?.accuracyInMeters,
             ),
-            const SizedBox(height: 3),
-            Text(
-              '${creatorCoordinates(at.latitude, at.longitude)} · '
-              '±${at.accuracyInMeters.round()} m',
-              style: FactTypography.mono.copyWith(
-                fontSize: 11,
-                color: colors.ink3Text,
-              ),
-            ),
-          ] else if (fix.hasError) ...<Widget>[
-            Text(
-              strings.text('creator.locationUnavailableBody'),
-              style: _bodyStyle(colors),
-            ),
-            const SizedBox(height: 10),
-            OutlinedButton(
-              onPressed: () =>
-                  unawaited(ref.read(creatorPositionProvider.notifier).retry()),
-              style: OutlinedButton.styleFrom(
-                minimumSize: const Size(48, 48),
-                foregroundColor: colors.ink,
-                side: BorderSide(color: colors.border2),
-              ),
-              child: Text(strings.text('creator.locationRetry')),
-            ),
+            const SizedBox(height: 8),
+            CreatorPlaceNotes(latitude: at.latitude, longitude: at.longitude),
           ] else
             Text(
-              strings.text('creator.locationRequesting'),
+              strings.text(
+                failed ? 'creator.place.noFix' : 'creator.locationRequesting',
+              ),
               style: _bodyStyle(colors),
             ),
+          const SizedBox(height: 10),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: <Widget>[
+              _placeButton(
+                colors,
+                key: CreatorPage.choosePlaceKey,
+                icon: Icons.map_outlined,
+                label: strings.text(
+                  failed
+                      ? 'creator.place.chooseOnMap'
+                      : chosen == null
+                      ? 'creator.place.chooseOther'
+                      : 'creator.place.change',
+                ),
+                onPressed: widget.onChoosePlace,
+              ),
+              if (chosen != null)
+                _placeButton(
+                  colors,
+                  key: CreatorPage.ownPlaceKey,
+                  icon: Icons.my_location,
+                  label: strings.text('map.myLocation'),
+                  onPressed: () => _edit((d) => d.copyWith(clearPlace: true)),
+                ),
+              if (failed)
+                _placeButton(
+                  colors,
+                  icon: Icons.refresh,
+                  label: strings.text('creator.locationRetry'),
+                  onPressed: () => unawaited(
+                    ref.read(creatorPositionProvider.notifier).retry(),
+                  ),
+                ),
+            ],
+          ),
         ],
       ),
     );
   }
+
+  Widget _placeButton(
+    FactColors colors, {
+    required IconData icon,
+    required String label,
+    required VoidCallback onPressed,
+    Key? key,
+  }) => OutlinedButton.icon(
+    key: key,
+    onPressed: onPressed,
+    style: OutlinedButton.styleFrom(
+      minimumSize: const Size(48, 48),
+      foregroundColor: colors.ink,
+      side: BorderSide(color: colors.border2),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+      textStyle: FactTypography.emphasis.copyWith(fontSize: 14),
+    ),
+    icon: Icon(icon, size: 18),
+    label: Text(label),
+  );
 
   /// Kategorie Pflicht, ein zweiter Tipp nimmt sie zurück
   /// (`screen-creator.jsx:420-440`). Gewählt mit Rand und Tönung in der
@@ -551,12 +614,14 @@ class _CreatorPageState extends ConsumerState<CreatorPage> {
             children: <Widget>[
               ExcludeSemantics(child: Text(category.emoji)),
               const SizedBox(width: 6),
-              Text(
-                strings.text(category.nameKey),
-                style: FactTypography.heading.copyWith(
-                  fontWeight: FontWeight.w800,
-                  fontSize: 14,
-                  color: colors.ink,
+              Flexible(
+                child: Text(
+                  strings.text(category.nameKey),
+                  style: FactTypography.heading.copyWith(
+                    fontWeight: FontWeight.w800,
+                    fontSize: 14,
+                    color: colors.ink,
+                  ),
                 ),
               ),
             ],
@@ -570,7 +635,7 @@ class _CreatorPageState extends ConsumerState<CreatorPage> {
     AppStrings strings,
     FactColors colors,
     StoryDraft draft,
-    CreatorFix? at,
+    StoryPlace? at,
   ) {
     final String? categoryId = draft.categoryId;
     final FactCategory? category = categoryId == null
@@ -615,13 +680,17 @@ class _CreatorPageState extends ConsumerState<CreatorPage> {
           if (at != null) ...<Widget>[
             const SizedBox(height: 10),
             Text(
-              '${ref.watch(creatorCityAtProvider)(at.latitude, at.longitude)?.name ?? strings.text('creator.locationYours')}'
-              ' · ${creatorCoordinates(at.latitude, at.longitude)}',
-              style: FactTypography.mono.copyWith(
-                fontSize: 11,
-                color: colors.ink3Text,
+              strings.text(
+                draft.place == null
+                    ? 'creator.locationYours'
+                    : 'creator.place.chosen',
               ),
+              style: _smallStyle(colors),
             ),
+            const SizedBox(height: 2),
+            CreatorPlaceLines(latitude: at.latitude, longitude: at.longitude),
+            const SizedBox(height: 6),
+            CreatorPlaceNotes(latitude: at.latitude, longitude: at.longitude),
           ],
           if (source.isNotEmpty) ...<Widget>[
             const SizedBox(height: 6),

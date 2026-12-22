@@ -88,7 +88,7 @@ Hintergrund.
 Auf deinem Gerät nutzt die App den Standort für die Karte, die Entfernung zu
 Fakten, die Schnitzeljagd und den Kompass. Dafür geht er nicht an uns.
 
-**An uns geht dein Standort in genau zwei Fällen:**
+**An uns geht ein Standort in genau zwei Fällen:**
 
 1. **Beim Sammeln mit Konto.** Die App schickt Breite, Länge, die Genauigkeit
    der Messung, den Zeitpunkt der Messung und die Nummer des Fakts. Der Server
@@ -99,10 +99,12 @@ Fakten, die Schnitzeljagd und den Kompass. Dafür geht er nicht an uns.
    deine Sammlung damit, wann du ungefähr wo warst. Diese Sammlung sehen nur du
    und, soweit für den Betrieb nötig, wir. Ohne Netz notiert die App einen Fakt
    und schickt später nur dessen Nummer, ohne Standort.
-2. **Beim Einreichen einer Geschichte.** Eine Geschichte gehört an den Ort, an
-   dem du sie einreichst. Die App schickt deshalb deinen genauen Standort mit
-   der Geschichte. Er wird mit ihr gespeichert und wird, wenn wir die Geschichte
-   veröffentlichen, zu ihrem öffentlichen Ort auf der Karte (Abschnitt 6).
+2. **Beim Einreichen einer Geschichte.** Jede Geschichte hat einen Ort.
+   Voreingestellt ist dein eigener genauer Standort, du kannst stattdessen eine
+   andere Stelle auf der Karte wählen. Die App schickt nur den Ort, den du
+   eingestellt hast. Er wird mit der Geschichte gespeichert und wird, wenn wir sie
+   veröffentlichen, zu ihrem öffentlichen Ort auf der Karte (Abschnitt 6). Wählst
+   du eine andere Stelle, erfahren wir nicht, wo du selbst bist.
 
 Die Erklärkarte vor der Standortabfrage in der App nennt dieselben zwei Fälle.
 
@@ -149,7 +151,7 @@ Meldungen anderer über dich geschieht, legt dieser Weg fest]
 ## 6. Eingereichte Geschichten
 
 Wenn du eine Geschichte einreichst, speichern wir Titel, Text, Kategorie,
-Quelle, Sprache, Stadt, deinen Standort beim Einreichen (Abschnitt 4), den
+Quelle, Sprache, Stadt, den Ort, den du eingestellt hast (Abschnitt 4), den
 Bearbeitungsstand und eine Notiz der Redaktion zur Entscheidung. Bevor du
 einreichst, liegt dein Entwurf nur auf deinem Gerät.
 
