@@ -75,6 +75,13 @@ final class DevicePosition {
 
   /// Wann das Gerät diese Position gemessen hat, UTC.
   ///
+  /// **Nach welcher Uhr, hängt an der Plattform** (P77,
+  /// `docs/rebuild/p77-messalter.md`): unter Android ist es
+  /// `Location.getTime()`, bei GPS die Uhr der Satelliten und sonst meist die
+  /// Geräteuhr; unter iOS `CLLocation.timestamp`, die Geräteuhr. Eine
+  /// monotone Zeit des Fix reicht `geolocator` nicht weiter. Mit der Uhr des
+  /// Geräts verglichen ist das Alter deshalb nur plausibel, nicht bewiesen.
+  ///
   /// `collect_fact` nimmt nur Messungen, die höchstens 30 s alt sind. Der
   /// Zeitpunkt gehört deshalb zur Gleichheit: zwei Messungen am selben Ort
   /// zu verschiedenen Zeiten sind verschiedene Messungen, und Riverpod darf

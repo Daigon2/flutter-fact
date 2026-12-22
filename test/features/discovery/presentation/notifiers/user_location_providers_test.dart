@@ -302,6 +302,82 @@ void main() {
     );
   });
 
+  group('Neu messen beim Sammeln (P77)', () {
+    test('nextFix liefert die nächste angenommene Ortung, nicht die '
+        'stehende', () async {
+      final container = newContainer();
+      container.read(userLocationProvider);
+      service.emit(fix(accuracy: 5));
+      await pumpEventQueue();
+
+      final Future<DevicePosition?> next = container
+          .read(userLocationProvider.notifier)
+          .nextFix();
+      final DevicePosition fresh = DevicePosition(
+        latitude: 48.1352,
+        longitude: 11.5821,
+        accuracyInMeters: 6,
+        measuredAtUtc: DateTime.utc(2026, 12, 15, 18, 0, 1),
+      );
+      service.emit(fresh);
+
+      expect(await next, fresh);
+    });
+
+    test(
+      'eine verworfene, zu ungenaue Ortung beantwortet nextFix nicht',
+      () async {
+        final container = newContainer();
+        container.read(userLocationProvider);
+        DevicePosition? answer;
+        bool answered = false;
+        unawaited(
+          container.read(userLocationProvider.notifier).nextFix().then((
+            DevicePosition? position,
+          ) {
+            answered = true;
+            answer = position;
+          }),
+        );
+
+        service.emit(fix(accuracy: 80));
+        await pumpEventQueue();
+        expect(answered, isFalse);
+
+        service.emit(fix(accuracy: 5));
+        await pumpEventQueue();
+        expect(answered, isTrue);
+        expect(answer, fix(accuracy: 5));
+      },
+    );
+
+    test(
+      'ohne neue Ortung antwortet nextFix nach der Frist mit null',
+      () async {
+        final container = newContainer();
+        container.read(userLocationProvider);
+        service.emit(fix(accuracy: 5));
+        await pumpEventQueue();
+
+        expect(
+          await container
+              .read(userLocationProvider.notifier)
+              .nextFix(timeout: Duration.zero),
+          isNull,
+          reason: 'die stehende Ortung ist keine neue Messung',
+        );
+      },
+    );
+
+    test('die Frist ist die der Quelle, zehn Sekunden', () {
+      // `timeout: 10000` in `screen-map.jsx:2748`.
+      expect(
+        UserLocationNotifier.remeasureTimeout,
+        const Duration(seconds: 10),
+      );
+    });
+  });
+
   test('das Entsorgen beendet das Abonnement', () async {
     final container = ProviderContainer(
       overrides: [locationServiceProvider.overrideWithValue(service)],

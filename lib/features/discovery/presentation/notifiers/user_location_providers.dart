@@ -21,6 +21,8 @@
 /// beide. Beendet wird er erst, wenn der Provider entsorgt wird.
 library;
 
+import 'dart:async';
+
 import 'package:fact_app/core/diagnostics/diagnostic_sink.dart';
 import 'package:fact_app/core/diagnostics/diagnostics_providers.dart';
 import 'package:fact_app/core/lifecycle/app_foreground.dart';
@@ -83,6 +85,36 @@ class UserLocationNotifier extends Notifier<UserLocationState> {
   /// Wann zuletzt eine Ortung angenommen oder die Suche gestartet wurde,
   /// `lastAcceptedAt` (`screen-map.jsx:4108`, `:4112`).
   DateTime? _lastAcceptedAt;
+
+  /// Wie lange [nextFix] auf eine neue Ortung wartet.
+  ///
+  /// Die Frist der Quelle für eine Ortung, `timeout: 10000` in
+  /// `screen-map.jsx:2748`.
+  static const Duration remeasureTimeout = Duration(seconds: 10);
+
+  /// Wer gerade auf die nächste angenommene Ortung wartet.
+  final List<Completer<DevicePosition?>> _waitingForFix =
+      <Completer<DevicePosition?>>[];
+
+  /// Die **nächste** angenommene Ortung, oder `null` nach [timeout] (P77).
+  ///
+  /// Für das Sammeln, wenn die stehende Ortung nicht im Messfenster liegt.
+  /// Die stehende zählt ausdrücklich nicht: sie kann nach der Rückkehr aus
+  /// dem Hintergrund Minuten alt sein (der Stand überlebt den Neuaufbau,
+  /// siehe [build]), und genau sie wäre sonst wieder die Antwort. Eine zu
+  /// ungenaue Ortung beantwortet die Frage ebenfalls nicht, sie wird ja auch
+  /// nicht angenommen.
+  Future<DevicePosition?> nextFix({Duration timeout = remeasureTimeout}) {
+    final Completer<DevicePosition?> waiting = Completer<DevicePosition?>();
+    _waitingForFix.add(waiting);
+    return waiting.future.timeout(
+      timeout,
+      onTimeout: () {
+        _waitingForFix.remove(waiting);
+        return null;
+      },
+    );
+  }
 
   @override
   UserLocationState build() {
@@ -150,6 +182,12 @@ class UserLocationNotifier extends Notifier<UserLocationState> {
       fix: position,
       acceptedFixes: state.acceptedFixes + 1,
     );
+    final List<Completer<DevicePosition?>> waiting =
+        List<Completer<DevicePosition?>>.of(_waitingForFix);
+    _waitingForFix.clear();
+    for (final Completer<DevicePosition?> each in waiting) {
+      each.complete(position);
+    }
   }
 
   /// Ein Fehler auf dem Strom nimmt die letzte Ortung **nicht** zurück.

@@ -18,6 +18,7 @@ import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/features/collection/application/collect_fact_service.dart';
 import 'package:fact_app/features/collection/domain/entities/collect_outcome.dart';
 import 'package:fact_app/features/collection/domain/failures/collect_failure.dart';
+import 'package:fact_app/features/discovery/presentation/notifiers/user_location_providers.dart';
 import 'package:fact_app/features/facts/application/collected_facts_providers.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_id.dart';
 import 'package:fact_app/features/progression/application/progress_providers.dart';
@@ -67,6 +68,17 @@ String collectNoticeKey(CollectFailure failure) => switch (failure) {
   CollectUnavailable(reachedServer: true) => 'collect.notice.unconfirmed',
   CollectUnavailable() => 'collect.notice.network',
 };
+
+/// Eine Ortung als Messung fürs Sammeln (P77).
+///
+/// Eigene Funktion, damit ein vertauschtes Feld ohne Gerät auffällt.
+@visibleForTesting
+CollectFix collectFixOf(DevicePosition position) => (
+  latitude: position.latitude,
+  longitude: position.longitude,
+  accuracyMeters: position.accuracyInMeters,
+  measuredAtUtc: position.measuredAtUtc,
+);
 
 void _showCollectNotice(ScaffoldMessengerState? messenger, String text) {
   messenger
@@ -131,6 +143,18 @@ void bookFactCollect(
           longitude: fix.longitude,
           accuracyMeters: fix.accuracyInMeters,
           measuredAtUtc: fix.measuredAtUtc,
+          // P77: liegt die Ortung nicht im Messfenster, einmal auf die
+          // nächste warten. Erst dann gelesen und nur, solange der Aufrufer
+          // steht; sonst ist `ref` vielleicht schon abgebaut.
+          remeasure: () async {
+            if (!isMounted()) {
+              return null;
+            }
+            final DevicePosition? next = await ref
+                .read(userLocationProvider.notifier)
+                .nextFix();
+            return next == null ? null : collectFixOf(next);
+          },
         )
         .then<void>(
           (CollectOutcome? outcome) {

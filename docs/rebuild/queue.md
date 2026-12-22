@@ -368,11 +368,7 @@ ausstehenden SQL-Stand, bevor er den Deploy wieder einschaltet.
 - [x] **P75 `pruefen.sh` in der Wegwerf-CI** (D12). Erledigt am 22.12.2026: Gate 5d im Job `schema`, Zielsperre `ziel.sh` mit Test, nie gegen das Live-Projekt (`docs/rebuild/p45-teststadt.md`, Abschnitt 6).
 - [x] **P76 Lösungen raus aus den Rätseltexten** (D9, E-101). Erledigt am 22.12.2026 mit P91. Seed bereinigen,
   `validate_puzzle` weist bekannte Lösungsmarker ab. Migration mit pgTAP.
-- [ ] **P77 Messalter statt Geräteuhr beim Sammeln** (D13, P49). Erst der
-  Nachweis, wie auf Android und iOS das echte Alter des GPS-Fix bestimmt wird;
-  geht das nicht verlässlich, Vertrag behalten und bei Uhrfehler neu messen.
-  Tests mit falscher Uhr, altem Cache-Fix und Uhrwechsel. Server prüft
-  `0 <= age_ms <= 30000`, alte Clients gelten nie als frisch.
+- [x] **P77 Messalter statt Geräteuhr beim Sammeln** (D13, P49). Erledigt am 22.12.2026: Android liefert keine monotone Fixzeit, also bleibt `p_measured_at`; unplausibles Alter heißt einmal neu messen, nie senden (`p77-messalter.md`, E-234 bis E-237).
 - [x] **P78 entfällt** (J75, 21.12.2026): keine Ausnahme „nur Deutsch“, jeder Fakt in jeder Sprache der App.
 - [?] **P79 Neuer Löschweg über die Admin-API** (D10). Wartet auf Dairens Vertrag.
 
