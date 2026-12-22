@@ -16,7 +16,7 @@ steht in den Dokumenten der Tabelle.
 
 ## Stand
 
-**Zuletzt aktualisiert:** 22.12.2026, nach P22 bis P24, P54, P56 bis P58, P17 bis P21b, P25, P59, dem Abgleich P55, P60 bis P66, P44a bis P44d, P67 bis P75, P77, P81 bis P84, P89, P90, P91 bis P94, P96, Go-live-Plan P80.
+**Zuletzt aktualisiert:** 22.12.2026, nach P22 bis P24, P54, P56 bis P58, P17 bis P21b, P25, P59, dem Abgleich P55, P60 bis P66, P44a bis P44d, P67 bis P75, P77, P81 bis P84, P86, P89, P90, P91 bis P94, P96, Go-live-Plan P80.
 
 - **35 von 50 Schritten** stehen auf `[x]`: 1 bis 22, 25 bis 27, 31, 33 bis 37,
   39 und 45 bis 47. Davon sind **20, 22 und 31 nur lokal fertig.**
@@ -35,7 +35,7 @@ steht in den Dokumenten der Tabelle.
 ## Als Nächstes
 
 Die Reihenfolge steht in `docs/rebuild/queue.md` und wird nur dort gepflegt.
-Das oberste offene Paket ist dran. Stand 22.12.2026: P72 bis P75, P77, P81 bis P84, P89, P90, **P91** bis P94 und P96 sind
+Das oberste offene Paket ist dran. Stand 22.12.2026: P72 bis P75, P77, P81 bis P84, P86, P89, P90, **P91** bis P94 und P96 sind
 gebaut. P91 macht den Datenbank-Stand einspielbar: Dairen prüft diesen einen PR
 gegen eine frische Datenbank und spielt dann alles in einem Schritt ein. Als
 Nächstes P95 (wartet auf Janeks Ja zum Download) und die Store-Pakete (Plan in
@@ -100,6 +100,16 @@ Die letzten fünf Einträge, neueste zuerst. Wer einen neuen einträgt, streicht
 den ältesten; die vollständigen Einträge bis zum 04.09.2026 stehen im Archiv
 `docs/protocol/2026-08-bis-12.md`, neuere werden dort angehängt.
 
+### 22.12.2026, Store-Einträge als Entwurf (P86)
+
+`docs/store/eintrag-google-play.md` und `eintrag-app-store.md`: Titel, Texte,
+Stichwörter DE/EN mit gezählten Zeichen, Antworten für Datensicherheit, App
+Privacy und Altersfreigabe. Titelvorschlag „FACT: Stadtgeschichten“ bzw.
+„FACT: City Stories“ (J85). 30 Stellen `[PRÜFEN]`. **Überraschend:** Löschen
+per Mail reicht für die Prüfung in beiden Stores voraussichtlich nicht; damit
+blockiert P79 (D10) das Einreichen (E-258). Dazu fehlen in
+`PrivacyInfo.xcprivacy` drei Datentypen (E-257).
+
 ### 22.12.2026, Release-Builds vorbereitet (P82)
 
 Android signiert Release-Bundles nur noch über ein nicht eingechecktes
@@ -138,13 +148,3 @@ Unter der Datenschutz-Zustimmung steht ein eigenes Kästchen „Ich bin mindeste
 Gast zum Konto. An den Server geht nichts, ob er einen Nachweis führen soll,
 fragt D34. Texte vorläufig (J82). **Überraschend:** die PWA fragt das Alter gar
 nicht ab (E-242), obwohl die Stores es für die Altersangabe erwarten.
-
-### 22.12.2026, Entwürfe der Rechtstexte (P89)
-
-Datenschutzerklärung, Nutzungsbedingungen, Impressum, Support- und Löschseite
-liegen deutsch und englisch in `docs/legal/`, abgeleitet aus Code und
-Migrationen, mit Quellen in `docs/legal/README.md`. 102 Stellen sind als
-`[PRÜFEN]` markiert (Region, Löschfrist, Mailanbieter, Fristen). Janek prüft
-rechtlich, J81 klärt die Adressen auf der Website. **Überraschend:** die
-Standortkarte sagt, der Standort gehe nur beim Sammeln an FACT, der Creator
-speichert ihn aber mit jeder eingereichten Geschichte (E-238).
