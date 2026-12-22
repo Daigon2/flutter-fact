@@ -73,6 +73,9 @@ import 'package:fact_app/services/location/device_position.dart';
 import 'package:fact_app/services/location/geolocator_location_service.dart';
 import 'package:fact_app/services/location/location_providers.dart';
 import 'package:fact_app/services/location/location_service.dart';
+import 'package:fact_app/services/share/link_sharer.dart';
+import 'package:fact_app/services/share/share_plus_link_sharer.dart';
+import 'package:fact_app/services/share/share_providers.dart';
 import 'package:fact_app/services/speech/flutter_tts_speech_service.dart';
 import 'package:fact_app/services/speech/speech_providers.dart';
 import 'package:fact_app/services/speech/speech_service.dart';
@@ -825,6 +828,22 @@ void main() {
       addTearDown(container.dispose);
 
       expect(container.read(toneServiceProvider), same(unavailableToneService));
+    });
+
+    test('bindet linkSharerProvider an das Teilen-Menü des Geräts (P94)', () {
+      // Ohne diesen Override meldet jeder Teilen-Knopf nur den Link als
+      // Hinweis, weil der Standard nichts öffnet.
+      final container = ProviderContainer(overrides: _overrides());
+      addTearDown(container.dispose);
+
+      expect(container.read(linkSharerProvider), isA<SharePlusLinkSharer>());
+    });
+
+    test('ohne den Override teilt nichts', () {
+      final container = ProviderContainer();
+      addTearDown(container.dispose);
+
+      expect(container.read(linkSharerProvider), same(unavailableLinkSharer));
     });
 
     test('bindet speechServiceProvider an die Sprachausgabe des Geräts', () {

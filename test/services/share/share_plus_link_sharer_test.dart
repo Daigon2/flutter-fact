@@ -1,0 +1,71 @@
+import 'package:fact_app/services/share/link_sharer.dart';
+import 'package:fact_app/services/share/share_links.dart';
+import 'package:fact_app/services/share/share_plus_link_sharer.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:share_plus/share_plus.dart';
+
+/// Der Adapter auf `share_plus` (P94), ohne Plattformkanal: Teilen und
+/// Zwischenablage sind eingesetzt.
+void main() {
+  final ShareMessage message = ShareMessage(
+    text: 'FACT · Die Glyptothek',
+    link: factShareUri(1),
+    origin: const Rect.fromLTWH(300, 50, 44, 44),
+  );
+
+  test('öffnet das Teilen-Menü mit Text und Link als Text', () async {
+    final List<ShareParams> calls = <ShareParams>[];
+    final List<String> copied = <String>[];
+    final sharer = SharePlusLinkSharer(
+      share: (ShareParams params) async => calls.add(params),
+      copy: (String text) async => copied.add(text),
+    );
+
+    expect(await sharer.share(message), ShareOutcome.opened);
+    expect(calls, hasLength(1));
+    final ShareParams params = calls.single;
+    // Als Text und nicht als `uri`: `share_plus` lässt nicht beides zu, und
+    // nur der Text kommt in jeder Ziel-App mit dem Satz davor an.
+    expect(params.text, message.body);
+    expect(params.uri, isNull);
+    expect(params.subject, message.text);
+    expect(params.sharePositionOrigin, message.origin);
+    expect(params.files, isNull);
+    expect(copied, isEmpty);
+  });
+
+  test(
+    'scheitert die Plattform, kommt der Text in die Zwischenablage',
+    () async {
+      final List<String> copied = <String>[];
+      final sharer = SharePlusLinkSharer(
+        share: (_) async => throw PlatformException(code: 'NO_ACTIVITY'),
+        copy: (String text) async => copied.add(text),
+      );
+
+      expect(await sharer.share(message), ShareOutcome.copied);
+      expect(copied, <String>[message.body]);
+    },
+  );
+
+  test('ohne Plattformkanal ebenso', () async {
+    final List<String> copied = <String>[];
+    final sharer = SharePlusLinkSharer(
+      share: (_) async => throw MissingPluginException(),
+      copy: (String text) async => copied.add(text),
+    );
+
+    expect(await sharer.share(message), ShareOutcome.copied);
+    expect(copied, <String>[message.body]);
+  });
+
+  test('geht auch die Zwischenablage nicht, meldet er failed', () async {
+    final sharer = SharePlusLinkSharer(
+      share: (_) async => throw MissingPluginException(),
+      copy: (_) async => throw MissingPluginException(),
+    );
+
+    expect(await sharer.share(message), ShareOutcome.failed);
+  });
+}

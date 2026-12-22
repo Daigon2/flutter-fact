@@ -133,7 +133,7 @@ Dairens Antworten" and "Go-live in den Stores". Top open packages, in order:
 | P91 | Deploy-ready SQL state: rebuild delete_account/puzzle_hints so the old deletion path is not deployed, solution markers, one testable language rule, puzzle reward 10/7/4 with hints | review, then deploy (Must 4) |
 | P92 | Archive RPC for facts: built (`20261222100000_archive_fact.sql`, `docs/rebuild/p92-archivieren.md`), also touches `daily_available`, `daily_feed`, `daily_today` and `get_my_medals` | review |
 | P93 | Editor contracts (hook, translation, puzzle, hint, external id): built, `docs/rebuild/p93-redaktionsvertraege.md` | built, yes or adjust (Must 6, D33) |
-| P94 | Share as link (`share_plus`) | no |
+| P94 | Share as link (`share_plus 13.3.1`): built, `docs/rebuild/p94-teilen.md`; links `www.fact-guide.com/fact/<id>` and `/daily/<id>`, website pages still missing (J80) | no |
 | P95 | City intro images bundled with the app | no |
 | P74 | Password reset return to the app, app id `com.factguide.app` | redirect entry (Must 5) |
 | P75 | `pruefen.sh` in throwaway CI | no |

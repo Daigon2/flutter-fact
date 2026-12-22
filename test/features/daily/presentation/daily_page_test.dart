@@ -6,10 +6,13 @@ import 'package:fact_app/features/daily/domain/repositories/daily_repository.dar
 import 'package:fact_app/features/daily/presentation/daily_number_text.dart';
 import 'package:fact_app/features/daily/presentation/daily_page.dart';
 import 'package:fact_app/features/daily/presentation/daily_today_row.dart';
+import 'package:fact_app/services/share/link_sharer.dart';
+import 'package:fact_app/services/share/share_providers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../../services/share/fake_link_sharer.dart';
 import '../../../support/accessibility.dart';
 import '../fake_daily_repository.dart';
 
@@ -28,11 +31,16 @@ void main() {
     closed = 0;
   });
 
-  Future<void> pump(WidgetTester tester, Widget child) async {
+  Future<void> pump(
+    WidgetTester tester,
+    Widget child, {
+    FakeLinkSharer? sharer,
+  }) async {
     final ProviderContainer container = ProviderContainer(
       overrides: [
         dailyRepositoryProvider.overrideWithValue(server),
         dailyGuestStoreProvider.overrideWithValue(InMemoryDailyGuestStore()),
+        if (sharer != null) linkSharerProvider.overrideWithValue(sharer),
       ],
     );
     addTearDown(container.dispose);
@@ -137,6 +145,67 @@ void main() {
     await tester.pump();
     await tester.pump();
     await expectMeetsGuidelines(tester, skip: guidelinesAwaitingDecision);
+  });
+
+  group('Teilen (P94, J49)', () {
+    Future<void> answer(WidgetTester tester) async {
+      await tester.tap(find.byKey(DailyPage.choiceKey('c2')));
+      await tester.pump();
+      await tester.pump();
+      await tester.scrollUntilVisible(find.byKey(DailyPage.shareKey), 200);
+    }
+
+    testWidgets('erst nach der Auflösung, dann Anreißer und Link, als Gast', (
+      WidgetTester tester,
+    ) async {
+      // Wie in der PWA steht der Knopf in der Auflösung
+      // (`daily-story.jsx:910-914`), und geteilt wird der Anreißer, nie die
+      // Lösung. Ein Konto braucht es nicht: der Fake ist ein Gast.
+      final FakeLinkSharer sharer = FakeLinkSharer();
+      await pump(tester, page(), sharer: sharer);
+      expect(find.byKey(DailyPage.shareKey), findsNothing);
+
+      await answer(tester);
+      await tester.tap(find.byKey(DailyPage.shareKey));
+      await tester.pump();
+
+      final ShareMessage message = sharer.shared.single;
+      expect(message.text, 'FACT · Geschichte des Tages: Anreißer h');
+      expect(message.link.toString(), 'https://www.fact-guide.com/daily/h');
+      expect(message.body, isNot(contains('Titel h')));
+      expect(message.origin, isNotNull);
+      expect(find.byType(SnackBar), findsNothing);
+    });
+
+    testWidgets('ohne Teilen-Menü: Text kopiert', (WidgetTester tester) async {
+      final FakeLinkSharer sharer = FakeLinkSharer(
+        outcome: ShareOutcome.copied,
+      );
+      await pump(tester, page(), sharer: sharer);
+      await answer(tester);
+
+      await tester.tap(find.byKey(DailyPage.shareKey));
+      await tester.pump();
+      await tester.pump();
+
+      expect(find.text('Text kopiert'), findsOneWidget);
+    });
+
+    testWidgets('geht gar nichts, steht der Link selbst da', (
+      WidgetTester tester,
+    ) async {
+      final FakeLinkSharer sharer = FakeLinkSharer(
+        outcome: ShareOutcome.failed,
+      );
+      await pump(tester, page(), sharer: sharer);
+      await answer(tester);
+
+      await tester.tap(find.byKey(DailyPage.shareKey));
+      await tester.pump();
+      await tester.pump();
+
+      expect(find.text('https://www.fact-guide.com/daily/h'), findsOneWidget);
+    });
   });
 
   test('Zahlen wie toLocaleString', () {

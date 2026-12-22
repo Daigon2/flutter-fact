@@ -16,7 +16,7 @@ steht in den Dokumenten der Tabelle.
 
 ## Stand
 
-**Zuletzt aktualisiert:** 22.12.2026, nach P22 bis P24, P54, P56 bis P58, P17 bis P21b, P25, P59, dem Abgleich P55, P60 bis P66, P44a bis P44d, P67 bis P73, P91 bis P93, Go-live-Plan P80.
+**Zuletzt aktualisiert:** 22.12.2026, nach P22 bis P24, P54, P56 bis P58, P17 bis P21b, P25, P59, dem Abgleich P55, P60 bis P66, P44a bis P44d, P67 bis P73, P91 bis P94, Go-live-Plan P80.
 
 - **35 von 50 Schritten** stehen auf `[x]`: 1 bis 22, 25 bis 27, 31, 33 bis 37,
   39 und 45 bis 47. Davon sind **20, 22 und 31 nur lokal fertig.**
@@ -35,17 +35,17 @@ steht in den Dokumenten der Tabelle.
 ## Als Nächstes
 
 Die Reihenfolge steht in `docs/rebuild/queue.md` und wird nur dort gepflegt.
-Das oberste offene Paket ist dran. Stand 22.12.2026: P72, P73, **P91**, P92 und P93 sind
+Das oberste offene Paket ist dran. Stand 22.12.2026: P72, P73, **P91** bis P94 sind
 gebaut. P91 macht den Datenbank-Stand einspielbar: Dairen prüft diesen einen PR
 gegen eine frische Datenbank und spielt dann alles in einem Schritt ein. Als
-Nächstes P94 bis P96, P74, P75, P77 und die Store-Pakete (Plan in
+Nächstes P95, P96, P74, P75, P77 und die Store-Pakete (Plan in
 `docs/store/go-live.md`). Was Dairen tun muss, steht englisch in
 `docs/handover/dairen-todo.md`; `AGENTS.md` führt sein Codex dorthin. Diese
 Liste in jedem Paket mitpflegen. Janek hat am 21. und 22.12. J20, J30, J31,
 J37 bis J39, J49 und J69 bis J77 entschieden: unter anderem Website
 `www.fact-guide.com`, App-Kennung `com.factguide.app`, Sentry, Teilen, jeder
 Fakt in jeder Sprache. Offen an Janek: J76 (Mailanbieter, Empfehlung Brevo),
-J78 (Hinweis-Knopf), die Wortlaute J41, J42, J60, J66, J68, J72. **Der
+J78 (Hinweis-Knopf), J79, J80 (Website-Seiten für geteilte Links), die Wortlaute J41, J42, J60, J66, J68, J72. **Der
 wichtigste Termin ist T0**: Backend live mit Inhalten und Mailversand. Erst
 danach kann der Pflichttest bei Google (12 Tester, 14 Tage) sinnvoll starten.
 
@@ -100,6 +100,14 @@ Die letzten fünf Einträge, neueste zuerst. Wer einen neuen einträgt, streicht
 den ältesten; die vollständigen Einträge bis zum 04.09.2026 stehen im Archiv
 `docs/protocol/2026-08-bis-12.md`, neuere werden dort angehängt.
 
+### 22.12.2026, Teilen als Link (P94)
+
+`share_plus` 13.3.1 gepinnt hinter dem Port `LinkSharer`, Regel 29. Akte und
+Tagesgeschichte (erst nach der Auflösung) teilen einen Satz und einen Link auf
+`www.fact-guide.com/fact/<id>` bzw. `/daily/<id>`, ohne Nutzerkennung. Ohne
+Teilen-Menü wird kopiert, sonst der Link gezeigt. **Überraschend:** die Website
+kennt diese Adressen noch nicht; jeder geteilte Link liefe heute ins Leere (J80).
+
 ### 22.12.2026, Redaktionsverträge für die Pipeline (P93)
 
 Der Entwurfsweg nimmt jetzt Anreißer (1 bis 60 Zeichen), eine externe Kennung
@@ -139,13 +147,3 @@ gegengelesen. **Überraschend:** „Alles außer der Lösch-Migration einspielen
 geht nicht, weil `puzzle_hints` auf deren Rolle `fact_eraser` aufbaut; und der
 eingebaute Mailversand von Supabase erreicht nur Teammitglieder, Tester
 bekämen keine Bestätigungsmail.
-
-### 21.12.2026, Datenschutz-Link und Go-live-Plan (P72, P80)
-
-`url_launcher` 6.3.3 gepinnt hinter dem Port `LinkOpener`; die
-Datenschutzerklärung öffnet aus Registrierung und Profil, ohne Browser kommt
-eine Meldung mit Adresse (J68). Dazu `docs/store/go-live.md` aus zwei Prüfungen
-der aktuellen Store-Regeln. **Überraschend:** beide Stores verlangen Melden und
-Blockieren für Geschichten und Ranglisten-Namen, die Moderation vor der
-Veröffentlichung reicht nicht (P84); und Apple nimmt ein Kleingewerbe nur als
-Person an, Handelsnamen gar nicht.

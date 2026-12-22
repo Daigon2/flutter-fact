@@ -25,6 +25,8 @@ import 'package:fact_app/features/facts/presentation/pages/fact_page.dart';
 import 'package:fact_app/features/settings/application/audio_mode_providers.dart';
 import 'package:fact_app/features/settings/domain/audio_mode_store.dart';
 import 'package:fact_app/services/location/device_position.dart';
+import 'package:fact_app/services/share/link_sharer.dart';
+import 'package:fact_app/services/share/share_providers.dart';
 import 'package:fact_app/services/speech/speech_providers.dart';
 import 'package:fact_app/services/speech/speech_service.dart';
 import 'package:fact_app/services/speech/speech_voice.dart';
@@ -34,6 +36,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../services/share/fake_link_sharer.dart';
 import '../../../../support/accessibility.dart';
 import '../../../../support/app_fonts.dart';
 import '../../../../support/text_contrast.dart';
@@ -154,6 +157,7 @@ void main() {
     // Gesetzt heißt: angemeldet, und dieser Server antwortet.
     FakeSavedFactsRepository? savedOnServer,
     ThemeData? theme,
+    FakeLinkSharer? sharer,
   }) async {
     useSurface(tester, size: size);
     final GoRouter router = GoRouter(
@@ -204,6 +208,7 @@ void main() {
           // sagt nichts. Für den Knopf reicht das nicht: geprüft wird, dass
           // er den Befehl **abgibt**.
           if (speech != null) speechServiceProvider.overrideWithValue(speech),
+          if (sharer != null) linkSharerProvider.overrideWithValue(sharer),
           if (savedOnServer != null) ...[
             savedFactsRepositoryProvider.overrideWithValue(savedOnServer),
             collectedFactsAccountProvider.overrideWithValue('anna'),
@@ -355,6 +360,113 @@ void main() {
         await tester.pump(FactPage.noticeDuration);
       }
       semantics.dispose();
+    });
+  });
+
+  group('Teilen (P94, J49)', () {
+    testWidgets('teilt Titel und Link auf die Website, auch als Gast', (
+      tester,
+    ) async {
+      // Die PWA fragt vor dem Teilen nach keinem Konto
+      // (`screen-fact.jsx:311-326`), und `pumpFact` ohne `savedOnServer` ist
+      // ein Gast.
+      final SemanticsHandle semantics = tester.ensureSemantics();
+      final FakeLinkSharer sharer = FakeLinkSharer();
+      await pumpFact(tester, fact: factFixture(), sharer: sharer);
+      expect(
+        find.bySemanticsLabel(stringsOf().text('fact.shareAria')),
+        findsOneWidget,
+      );
+
+      await tester.tap(find.byKey(FactPage.shareButtonKey));
+      await tester.pump();
+
+      final ShareMessage message = sharer.shared.single;
+      expect(message.text, 'FACT · Die Glyptothek');
+      expect(message.link.toString(), 'https://www.fact-guide.com/fact/1');
+      // Das iPad hängt das Menü an den Knopf, nicht an die Bildschirmmitte.
+      expect(
+        message.origin,
+        tester.getRect(find.byKey(FactPage.shareButtonKey)),
+      );
+      // Ging das Menü auf, sagt die Akte nichts dazu.
+      expect(find.byKey(FactPage.noticeKey), findsNothing);
+      semantics.dispose();
+    });
+
+    testWidgets('englisch mit dem englischen Titel', (tester) async {
+      final FakeLinkSharer sharer = FakeLinkSharer();
+      await pumpFact(
+        tester,
+        fact: factFixture(title: 'The Glyptothek'),
+        language: AppLanguage.en,
+        sharer: sharer,
+      );
+
+      await tester.tap(find.byKey(FactPage.shareButtonKey));
+      await tester.pump();
+
+      expect(sharer.shared.single.text, 'FACT · The Glyptothek');
+    });
+
+    testWidgets('ohne Titel nur der Markenname vor dem Link', (tester) async {
+      final FakeLinkSharer sharer = FakeLinkSharer();
+      await pumpFact(
+        tester,
+        fact: factFixture(title: '  '),
+        sharer: sharer,
+      );
+
+      await tester.tap(find.byKey(FactPage.shareButtonKey));
+      await tester.pump();
+
+      expect(
+        sharer.shared.single.body,
+        'FACT\nhttps://www.fact-guide.com/fact/1',
+      );
+    });
+
+    testWidgets('ohne Teilen-Menü: Link kopiert', (tester) async {
+      final FakeLinkSharer sharer = FakeLinkSharer(
+        outcome: ShareOutcome.copied,
+      );
+      await pumpFact(tester, fact: factFixture(), sharer: sharer);
+
+      await tester.tap(find.byKey(FactPage.shareButtonKey));
+      await tester.pump();
+
+      expect(find.text(stringsOf().text('fact.linkCopied')), findsOneWidget);
+      await tester.pump(FactPage.noticeDuration);
+      expect(find.byKey(FactPage.noticeKey), findsNothing);
+    });
+
+    testWidgets('geht gar nichts, steht der Link selbst da', (tester) async {
+      // Wie die PWA, die dann `showToast(url)` zeigt: so kann man ihn
+      // wenigstens abschreiben.
+      final FakeLinkSharer sharer = FakeLinkSharer(
+        outcome: ShareOutcome.failed,
+      );
+      await pumpFact(tester, fact: factFixture(), sharer: sharer);
+
+      await tester.tap(find.byKey(FactPage.shareButtonKey));
+      await tester.pump();
+
+      expect(find.text('https://www.fact-guide.com/fact/1'), findsOneWidget);
+      await tester.pump(FactPage.noticeDuration);
+    });
+
+    testWidgets('sitzt rechts neben dem Lesezeichen, wie in der Quelle', (
+      tester,
+    ) async {
+      // `screen-fact.jsx:446-466`: Lesezeichen, dann Teilen, 8 Abstand.
+      await pumpFact(tester, fact: factFixture());
+
+      final Rect save = tester.getRect(find.byKey(FactPage.saveButtonKey));
+      final Rect share = tester.getRect(find.byKey(FactPage.shareButtonKey));
+      expect(share.size, const Size(44, 44));
+      expect(share.top, save.top);
+      expect(share.right, closeTo(390 - FactPage.navigationRowInset, 0.01));
+      expect(share.left - save.right, closeTo(FactPage.navigationGap, 0.01));
     });
   });
 
@@ -1478,10 +1590,12 @@ void main() {
   });
 
   group('Was hier nicht steht', () {
-    testWidgets('keine Kommentare, kein Teilen', (tester) async {
+    testWidgets('keine Kommentare, und Teilen nur einmal oben', (tester) async {
       // Sammeln und Vorlesen prüft dieser Test nicht; die Zusicherungen zum
-      // Sammeln stehen in der Gruppe „Ehrliche Münzanzeige". Teilen braucht
-      // App-Links und bleibt eine eigene Frage.
+      // Sammeln stehen in der Gruppe „Ehrliche Münzanzeige". Teilen gibt es
+      // seit P94 als Knopf oben rechts, siehe die Gruppe „Teilen“; die alte
+      // Emoji-Leiste der Quelle bleibt draußen.
+      final SemanticsHandle semantics = tester.ensureSemantics();
       await pumpFact(tester, fact: factFixture());
 
       final AppStrings strings = stringsOf();
@@ -1497,8 +1611,9 @@ void main() {
       expect(find.text('🏷️'), findsNothing);
       expect(
         find.bySemanticsLabel(strings.text('fact.shareAria')),
-        findsNothing,
+        findsOneWidget,
       );
+      semantics.dispose();
     });
   });
 

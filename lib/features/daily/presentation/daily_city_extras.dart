@@ -28,8 +28,13 @@ class DailyStoryCityActions extends ConsumerWidget {
     required this.cityId,
     required this.factId,
     this.onOpenCity,
+    this.share,
     super.key,
   });
+
+  /// Der Teilen-Knopf (P94). Steht wie in der Quelle rechts neben der
+  /// Reiseliste (`daily-story.jsx:899-915`), ohne Stadt allein.
+  final Widget? share;
 
   /// „Hast du schon vor Ort gesammelt“.
   static const Key collectedKey = Key('daily-collected');
@@ -64,6 +69,7 @@ class DailyStoryCityActions extends ConsumerWidget {
     final bool saved =
         id != null && ref.watch(tripWishlistProvider).contains(id);
     final ValueChanged<String>? open = onOpenCity;
+    final Widget? share = this.share;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -80,32 +86,21 @@ class DailyStoryCityActions extends ConsumerWidget {
               ),
             ),
           ),
+        if (share != null && (id == null || city == null)) ...<Widget>[
+          const SizedBox(height: 20),
+          Align(alignment: AlignmentDirectional.centerStart, child: share),
+        ],
         if (id != null && city != null) ...<Widget>[
           const SizedBox(height: 20),
-          Semantics(
-            toggled: saved,
-            child: OutlinedButton(
-              key: wishKey,
-              style: OutlinedButton.styleFrom(
-                minimumSize: const Size.fromHeight(48),
-                foregroundColor: saved ? colors.redText : colors.ink,
-                backgroundColor: saved ? colors.redSoft : null,
-                side: BorderSide(
-                  color: saved ? colors.redText : colors.border,
-                  width: 1.5,
-                ),
-                shape: const RoundedRectangleBorder(
-                  borderRadius: BorderRadius.all(Radius.circular(14)),
-                ),
-                textStyle: FactTypography.emphasis.copyWith(fontSize: 14.5),
-              ),
-              onPressed: () => _toggle(context, ref, id, city.nameIn(language)),
-              child: Text(
-                saved
-                    ? '♥ ${strings.text('daily.saved')}'
-                    : '♡ ${strings.text('daily.save')}',
-              ),
-            ),
+          Row(
+            children: <Widget>[
+              Expanded(child: _wishButton(context, ref, id, city, saved)),
+              if (share != null) ...<Widget>[
+                // `gap: 10`, `:899`.
+                const SizedBox(width: 10),
+                share,
+              ],
+            ],
           ),
           if (city.hasIntro && open != null)
             Padding(
@@ -130,6 +125,44 @@ class DailyStoryCityActions extends ConsumerWidget {
             ),
         ],
       ],
+    );
+  }
+
+  /// „Stadt für meine Reise merken“.
+  Widget _wishButton(
+    BuildContext context,
+    WidgetRef ref,
+    String id,
+    DailyCityInfo city,
+    bool saved,
+  ) {
+    final AppStrings strings = ref.watch(appStringsProvider);
+    final FactColors colors = context.factColors;
+    final String language = ref.watch(appLanguageProvider).code;
+    return Semantics(
+      toggled: saved,
+      child: OutlinedButton(
+        key: wishKey,
+        style: OutlinedButton.styleFrom(
+          minimumSize: const Size.fromHeight(48),
+          foregroundColor: saved ? colors.redText : colors.ink,
+          backgroundColor: saved ? colors.redSoft : null,
+          side: BorderSide(
+            color: saved ? colors.redText : colors.border,
+            width: 1.5,
+          ),
+          shape: const RoundedRectangleBorder(
+            borderRadius: BorderRadius.all(Radius.circular(14)),
+          ),
+          textStyle: FactTypography.emphasis.copyWith(fontSize: 14.5),
+        ),
+        onPressed: () => _toggle(context, ref, id, city.nameIn(language)),
+        child: Text(
+          saved
+              ? '♥ ${strings.text('daily.saved')}'
+              : '♡ ${strings.text('daily.save')}',
+        ),
+      ),
     );
   }
 
