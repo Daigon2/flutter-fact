@@ -4,6 +4,12 @@
   P82: Datenschutz-Manifest der App. Herleitung in docs/store/release-builds.md.
   Kein Tracking, keine Tracking-Domains. Gesammelt wird nur, was die App zum
   Funktionieren braucht, alles an das Konto gebunden.
+  P85 (E-257): ProductInteraction für gelesen, übersprungen oder beantwortet
+  bei der Geschichte des Tages (app.daily_answers) und das Handlungsprotokoll
+  (private.audit_log); OtherDataTypes für den freiwilligen Heimatort
+  (app.account_preferences.hometown_city_id) und die Zeitzone des Geräts
+  (app.daily_account_settings.timezone). Dieselben Typen stehen im
+  App-Privacy-Formular, docs/store/eintrag-app-store.md Abschnitt 3.
   Die Gründe für Required-Reason-APIs decken den Code ab, der ohne eigenes
   Manifest in die App gelinkt wird: UserDefaults (CA92.1, maplibre_gl),
   Datei-Metadaten im App-Container (C617.1, package_info_plus und share_plus,
@@ -69,6 +75,30 @@
 		<dict>
 			<key>NSPrivacyCollectedDataType</key>
 			<string>NSPrivacyCollectedDataTypeGameplayContent</string>
+			<key>NSPrivacyCollectedDataTypeLinked</key>
+			<true/>
+			<key>NSPrivacyCollectedDataTypeTracking</key>
+			<false/>
+			<key>NSPrivacyCollectedDataTypePurposes</key>
+			<array>
+				<string>NSPrivacyCollectedDataTypePurposeAppFunctionality</string>
+			</array>
+		</dict>
+		<dict>
+			<key>NSPrivacyCollectedDataType</key>
+			<string>NSPrivacyCollectedDataTypeProductInteraction</string>
+			<key>NSPrivacyCollectedDataTypeLinked</key>
+			<true/>
+			<key>NSPrivacyCollectedDataTypeTracking</key>
+			<false/>
+			<key>NSPrivacyCollectedDataTypePurposes</key>
+			<array>
+				<string>NSPrivacyCollectedDataTypePurposeAppFunctionality</string>
+			</array>
+		</dict>
+		<dict>
+			<key>NSPrivacyCollectedDataType</key>
+			<string>NSPrivacyCollectedDataTypeOtherDataTypes</string>
 			<key>NSPrivacyCollectedDataTypeLinked</key>
 			<true/>
 			<key>NSPrivacyCollectedDataTypeTracking</key>

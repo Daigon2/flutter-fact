@@ -120,6 +120,21 @@ The legal basis is Art. 6(1)(b) GDPR, because the leaderboard is part of the
 game, and Art. 6(1)(f) GDPR for "visible" as the default. [PRÜFEN: whether
 "visible" by default holds up (J22)]
 
+**Reporting and blocking.** With an account you can report a published story
+or a person on the leaderboard. We then store who reported, what was reported, the reason picked
+from the list, your optional sentence (500 characters at most), the time, and
+later how our moderators decided and the note they wrote. Only our moderators
+see a report, and even their list does not show who sent it; the reported
+person never finds out. If you block someone, we store who blocked whom and
+whether it applies to the leaderboard or to stories, and for stories the one
+where it happened. The blocked person is not told. When you delete your
+account, we delete your reports and every block you set or that concerns you.
+The legal basis is Art. 6(1)(f) GDPR; our legitimate interest is protecting you
+and others from unlawful or hurtful content. [PRÜFEN: publish only once
+reporting and blocking are live on the server (D35); deletion depends on the
+new deletion flow (P79, D10), which also decides what happens to reports other
+people made about you; a block cannot be lifted in the app yet (E-245)]
+
 ## 6. Submitted stories
 
 When you submit a story, we store its title, text, category, source, language,

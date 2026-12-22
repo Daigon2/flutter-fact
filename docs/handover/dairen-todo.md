@@ -1,7 +1,7 @@
 # Dairen: open items
 
 Maintained by the Claude sessions in this repository; reviewed against the
-sources on 21.12.2026. Last updated 22.12.2026. Each item says what to do, why,
+sources on 21.12.2026. Last updated 22.12.2026 (P85). Each item says what to do, why,
 and where the detail lives. Only items that need your project access, your
 admin rights or your schema judgement are here. Everything Claude or Janek can
 do is done by them and only comes to you as a PR to review.
@@ -145,7 +145,14 @@ Rules for any change: `CLAUDE.md` (applies to Codex too), rules at the top of
    - limits: 10 reports per 24 h, 500 blocks, `54000` when exceeded.
    Deploy together with P91. The app shows "not available yet" until then
    (PGRST202).
-5. **Android check.** Janek has no Android phone. Please test P72 (privacy
+5. **Reviewer demo account, after T0** (P85, `docs/store/prueferpaket.md`
+   section 3). Janek creates it in production through the normal sign-up and
+   fills it by really playing in Munich (12 collected facts, puzzles, kiosk
+   items, a story under review). Your part: confirmation mails must work
+   ("Must before T0", item 5), and nobody deletes or alters the account in cleanups. No role, no
+   SQL seeding, no location exception. Credentials live only in the password
+   manager and the two store consoles, never in the repository.
+6. **Android check.** Janek has no Android phone. Please test P72 (privacy
    link), P74 (password reset return) and the fix-age evidence of P77 on a
    real device, and consider being one of the 12 testers.
 

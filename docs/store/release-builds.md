@@ -135,6 +135,8 @@ nur App-Funktion:
 | `UserID` | Konto-ID, Benutzername in der Rangliste |
 | `OtherUserContent` | eingereichte Geschichten |
 | `GameplayContent` | Sammlung, Münzen, Level, Kiosk auf dem Server |
+| `ProductInteraction` | seit P85 (E-257): gelesen, übersprungen oder beantwortet bei der Geschichte des Tages, Handlungsprotokoll |
+| `OtherDataTypes` | seit P85 (E-257): freiwilliger Heimatort, Zeitzone des Geräts |
 
 Sentry (J77, noch nicht eingebaut) bringt Absturzdaten dazu; mit dem
 Einbau kommt `CrashData` ins Manifest und in die App-Privacy-Antworten (P86).
