@@ -440,9 +440,12 @@ und Dairen und nie im Repository. Reihenfolge nach Vorlaufzeit.
   „sehr wichtig“). Der eigene Standort ist voreingestellt, daneben „Anderen Ort
   wählen“. Auch ohne Standortzugriff, auch fern jeder FACT-Stadt.
   Erledigt am 22.12.2026 (`docs/rebuild/p99-ort-waehlen.md`): Kartenseite mit fester Nadel, Tasten statt Ziehen möglich, der Ort liegt im Entwurf und geht unverändert mit, Standort-Satz, iOS-Text, Rechts- und Store-Entwürfe angepasst. Keine Migration: Freigeben lässt sich eine Geschichte ohne Stadt erst nach D36. E-278 bis E-281.
-- [ ] **P100 Store-Bilder mit Text** (J91). Mehrere Entwürfe zur Wahl, Deutsch und
-  Englisch, nicht wie aus einer Vorlage. *Fertig, wenn* Janek einen gewählt hat und
-  `tool/store_screenshots.dart` ihn für beide Stores erzeugt.
+- [~] **P100 Store-Bilder mit Text** (J91). Janek hat am 22.12.2026 die **helle**
+  Reihe gewählt, die dunkle bleibt fertig in Reserve. Offen: Die Handys sind zu
+  breit, weil die Aufnahmen 16:9 sind; neu aufnehmen in 1080 x 2340, Rahmen im
+  echten Verhältnis, unten angeschnitten statt gestaucht. Dazu mehr Ballons auf der
+  Karte, mehrere Bände im Regal, „Tipp anzeigen“ frei, Englisch, Format für Apple.
+  *Fertig, wenn* `tool/store_screenshots.dart` beide Reihen für beide Stores erzeugt.
 - [ ] **P101 Kleinteile aus J78, J86 und J92.** Knopf „Tipp anzeigen“ mit dem Satz
   „Jeder Tipp senkt deine Belohnung um 3 Münzen.“; ein Tipp auf den Ballon eines
   gesammelten Fakts öffnet vor Ort die Akte mit den Rätseln wieder (erst messen);
@@ -451,14 +454,25 @@ und Dairen und nie im Repository. Reihenfolge nach Vorlaufzeit.
   Erledigt am 22.12.2026 (`docs/rebuild/p103-blocks-und-sprachen.md`): zwei
   Lesewege fragen jetzt den Block ab, eine fremde Sprache wird schon beim Speichern
   mit `22023` abgelehnt. Die versionierten Hinweisabzüge (D32) baut Dairen in PR #97.
-- [ ] **P107 Ort wählen neu gestalten** (Janek, 22.12.2026, zum Stand von P99:
-  nicht gut genug). Adresse oder Ort eintippen, die Karte springt hin; keine
-  Pfeiltasten; Karte über die ganze Seite. Vor P100 dran.
+- [~] **P107 Creator neu** (Janek, 22.12.2026; ersetzt die Oberfläche aus P66 und
+  P99). Zwölf Entscheidungen aus zwei Fragerunden, Entwurf A „Der Ballon trägt“:
+  Adresse eintippen und die Karte springt hin, schreiben, Titel und Ballon wählen,
+  Vorschau; danach langer Druck auf die Karte, blasser eigener Ballon bis zur
+  Freigabe, Rückfrage mit „Überarbeiten“. Vor P100 dran.
+- [x] **P108 Server-Teil zum Creator.** Erledigt am 22.12.2026
+  (`docs/rebuild/p108-creator-server.md`): Redaktion ergänzt Kategorie, Stadt und
+  Quelle und verbessert die Form, freiwilliger Name, 50 Münzen nach der Freigabe,
+  außer man gibt die eigene Geschichte frei, `is_mine` (Server-Teil von P104),
+  abgelehnte Geschichten überarbeiten. Live erst nach Review und Deploy.
+- [ ] **P109 Adresssuche mit festem Dienst**, vor dem Start in den Stores. Bis dahin
+  Photon von komoot, das nur für gelegentliche Suchen gedacht ist. Zuerst prüfen, ob
+  der ORS-Schlüssel aus P41 dafür reicht, über eine eigene Edge Function. Danach
+  Datenschutzerklärung und Store-Angaben anpassen.
 - [ ] **P104 Eigene Geschichten erkennen** (E-260, Dairen: ja). `is_mine` als
   Ja oder Nein in `public.facts`, nie die Kennung des Verfassers; in der App kein
   „Verfasser blockieren“ an der eigenen Geschichte.
-- [ ] **P105 Vertrag zum Löschen des Kontos** (D10, P79). Entwurf für Dairen nach
-  den Vorgaben aus PR #72: Name, Eingaben, Fehlercodes, was wann gelöscht wird.
+- [?] **P105 Vertrag zum Löschen des Kontos** (D10, P79). Der Entwurf liegt seit
+  22.12.2026 bei Dairen: `docs/rebuild/p105-vertrag-konto-loeschen.md`.
   *Fertig, wenn* Dairen ihn geprüft hat; dann baut P79 ihn.
 - [ ] **P106 Orte außerhalb einer FACT-Stadt** (D36, D27). Eigener Ort je
   Geschichte, im Reisebuch bei der nächsten FACT-Stadt. Vorschlag als PR an Dairen,
