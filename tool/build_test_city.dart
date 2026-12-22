@@ -135,11 +135,13 @@ const String _template = r'''
 -- TESTSTADT LADEN (P45). Erzeugt von tool/build_test_city.dart, nicht von Hand
 -- bearbeiten. Anleitung Schritt für Schritt: docs/rebuild/p45-teststadt.md
 --
--- NUR VON HAND, im SQL-Editor von Supabase, von Janek oder Dairen. Nie als
--- Migration, nie aus der CI, nie aus der App.
--- Wann: erst nach dem ausdrücklichen Ja von Janek zu genau diesem Schritt, und erst
--- wenn die Migrationen aus Frage D2 eingespielt sind. Fehlt eine, bricht das
--- Skript ab und nennt sie.
+-- NIE GEGEN DAS LIVE-PROJEKT (D12, Dairen am 21.12.2026). Läuft nur über
+-- supabase/teststadt/pruefen.sh an einer lokalen oder Wegwerf-Datenbank, dort in
+-- einer Transaktion, die am Ende zurückgenommen wird. Nie als Migration, nie aus
+-- der App. Wer es woanders einsetzen will, braucht erst eine neue Entscheidung
+-- von Dairen und Janek; die Anleitung für das echte Projekt nach E4 gilt nicht mehr.
+-- Braucht die Migrationen aus Frage D2. Fehlt eine, bricht das Skript ab und
+-- nennt sie.
 --
 -- Was es tut: legt die Stadt „Teststadt Göttingen“ an, mit @@ANZAHL_FAKTEN@@ Fakten und
 -- @@ANZAHL_RAETSEL@@ Rätseln auf Deutsch und Englisch. Alles trägt den Kurznamen

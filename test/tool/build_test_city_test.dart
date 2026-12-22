@@ -5,7 +5,8 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../tool/build_test_city.dart';
 
 /// P45: die beiden Skripte der Teststadt, soweit man sie ohne Datenbank prüfen
-/// kann. Was sie tun, prüft `supabase/teststadt/pruefen.sh` lokal.
+/// kann. Was sie tun, prüft `supabase/teststadt/pruefen.sh`, lokal und seit
+/// P75 in der CI an der Wegwerf-Datenbank.
 void main() {
   final String seed = File(seedPath).readAsStringSync();
   final String load = File(loadPath).readAsStringSync();
@@ -100,10 +101,12 @@ void main() {
     'entfernen.sql': remove,
   }.entries) {
     group(script.key, () {
-      test('sagt im Kopf, wer es wann ausführt', () {
+      // D12: nie gegen das Live-Projekt, nur über pruefen.sh (P75).
+      test('sagt im Kopf, wo es laufen darf', () {
         final String head = script.value.substring(0, 1800);
-        expect(head, contains('NUR VON HAND'));
-        expect(head, contains('ausdrücklichen Ja'));
+        expect(head, contains('NIE GEGEN DAS LIVE-PROJEKT (D12'));
+        expect(head, contains('supabase/teststadt/pruefen.sh'));
+        expect(head, isNot(contains('SQL-Editor')));
         expect(head, contains('D2'));
         expect(head, contains('docs/rebuild/p45-teststadt.md'));
       });
@@ -148,12 +151,28 @@ void main() {
       File('supabase/config.toml').readAsStringSync(),
       isNot(contains('teststadt')),
     );
+    // P75 (D12): die CI darf genau zwei Befehle aus dem Ordner aufrufen, die
+    // Zielsperre und die Prüfung. Laden und Entfernen laufen dort nur innerhalb
+    // der zurückgenommenen Transaktion von pruefen.sql, nie für sich.
+    const Set<String> allowed = <String>{
+      'bash supabase/teststadt/ziel_test.sh',
+      'bash supabase/teststadt/pruefen.sh',
+    };
+    final List<String> calls = <String>[];
     for (final FileSystemEntity file in Directory(
       '.github/workflows',
     ).listSync()) {
       if (file is File) {
-        expect(file.readAsStringSync(), isNot(contains('teststadt')));
+        for (final String line in lf(file.readAsStringSync()).split('\n')) {
+          final String code = line.trim();
+          if (code.startsWith('#') || !code.contains('teststadt')) {
+            continue;
+          }
+          calls.add(code);
+        }
       }
     }
+    expect(calls.toSet(), allowed);
+    expect(calls, hasLength(allowed.length));
   });
 }

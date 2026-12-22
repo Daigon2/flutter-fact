@@ -4,11 +4,18 @@ Stand 16.12.2026. Entscheidung E4: Testdaten dürfen in die echte Datenbank, als
 Stadt, die sich wieder entfernen lässt. Gebaut und geprüft ist alles nur lokal.
 **Live ist nichts davon gelaufen.**
 
+**Überholt seit D12 (Dairen, 21.12.2026, von Janek übernommen):** `laden.sql`
+und `entfernen.sql` werden im Live-Projekt nicht verwendet, und für Testdaten
+werden dort keine Wächter abgeschaltet. Abschnitt 1 beschreibt den alten Weg
+über den SQL-Editor und gilt nicht mehr. Beide Skripte laufen nur noch über
+`pruefen.sh`, lokal und in der CI (Abschnitt 6).
+
 | Datei | Wofür |
 |---|---|
 | `supabase/teststadt/laden.sql` | legt die Teststadt an |
 | `supabase/teststadt/entfernen.sql` | nimmt sie restlos heraus |
-| `supabase/teststadt/pruefen.sh`, `pruefen.sql` | prüfen beide, nur lokal |
+| `supabase/teststadt/pruefen.sh`, `pruefen.sql` | prüfen beide, lokal und in der CI |
+| `supabase/teststadt/ziel.sh`, `ziel_test.sh` | Zielsperre für `pruefen.sh` und ihr Test (P75) |
 | `tool/build_test_city.dart` | baut `laden.sql` aus `supabase/seed.sql` |
 
 ## 1. Anleitung
@@ -209,8 +216,32 @@ Verglichen wird jede Zeile aus `app`, `private`, `auth` und `storage`.
 **Nicht geprüft:** das echte Projekt, der SQL-Editor selbst (nur nachgestellt, das
 ganze Skript als eine Abfrage) und die App gegen eine geladene Teststadt.
 
-**Nicht in der CI.** Die Vorgabe war: nie aus der CI. Dort läuft nur
-`test/tool/build_test_city_test.dart`, ohne Datenbank. Folge: ändert eine spätere
-Migration das Schema, merkt das niemand von selbst. Vor jedem echten Einsatz also
-einmal `supabase db reset` und `pruefen.sh`. Ob die Prüfung doch in die CI soll, wo
-die Datenbank ohnehin weggeworfen wird, ist Teil von D12.
+Seit P91 sind es 61 Prüfungen, drei Löschfälle sind mit dem alten Löschweg
+herausgefallen.
+
+## 6. In der CI (P75)
+
+Seit dem 22.12.2026 läuft die Prüfung im Job `schema` von
+`.github/workflows/gates.yml` als Gate 5d, nach `supabase test db` und an
+derselben Wegwerf-Datenbank. Ändert eine Migration das Schema so, dass Laden oder
+Entfernen bricht, wird der Pull Request rot. Lokal gemessen: unter drei Sekunden.
+
+`pruefen.sh` kennt keine Verbindungsadresse. Es ruft `docker exec` im Container
+der lokalen Supabase auf. Drei Sperren halten es vom Live-Projekt fern:
+
+1. `ziel.sh` weist jeden Container außer `supabase_db_*` und jeden Docker-Dienst
+   außer `localhost`, `127.0.0.1` und `::1` ab, aus `DOCKER_HOST` wie aus dem
+   Docker-Kontext. Exit 3, bevor Docker etwas anspricht.
+2. psql läuft im Container ohne `PGHOST`, `PGHOSTADDR`, `PGPORT`, `PGSERVICE`
+   und Verwandte, spricht also nur über den eigenen Socket.
+3. `pruefen.sql` bricht vor dem ersten Schritt ab, wenn die Serveradresse weder
+   leer (Socket) noch Loopback ist.
+
+`ziel_test.sh` prüft die erste Sperre mit 23 Fällen, ohne Datenbank und ohne Netz:
+Docker ist dort durch eine Funktion ersetzt, die jeden Aufruf mitschreibt. Zwei
+Fälle laufen ganz durch `pruefen.sh` und belegen, dass bei fremdem Ziel kein
+einziger Docker-Befehl abgesetzt wird. Die CI startet es im selben Schritt vor
+`pruefen.sh`. Lokal: `bash supabase/teststadt/ziel_test.sh`.
+
+`test/tool/build_test_city_test.dart` erlaubt in den Workflows genau diese zwei
+Aufrufe aus `supabase/teststadt/`, keinen weiteren.

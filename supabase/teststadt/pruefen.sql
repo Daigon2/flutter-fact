@@ -13,6 +13,17 @@
 \pset tuples_only on
 \pset pager off
 
+-- P75, D12: nur an einer Datenbank auf demselben Rechner. Über den Socket im
+-- Container ist die Serveradresse leer, über TCP muss sie die eigene Loopback sein.
+do $ziel$
+begin
+  if inet_server_addr() is not null
+     and not (inet_server_addr() <<= '127.0.0.0/8'::inet or inet_server_addr() = '::1'::inet) then
+    raise exception 'Abbruch: pruefen.sql läuft nur an einer lokalen Datenbank, nicht an %.', inet_server_addr();
+  end if;
+end
+$ziel$;
+
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;

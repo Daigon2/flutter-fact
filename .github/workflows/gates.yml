@@ -168,3 +168,19 @@ jobs:
 
       - name: Gate 5c, pgTAP-Vertragstests
         run: supabase test db
+
+      # P75, D12 (Dairen, 21.12.2026): die Teststadt-Skripte gegen dieselbe
+      # Wegwerf-Datenbank, damit eine Schema-Änderung sie nicht unbemerkt
+      # bricht. `pruefen.sh` lädt und entfernt die Teststadt in einer einzigen
+      # Transaktion und nimmt am Ende alles zurück; die beiden SQL-Skripte
+      # laufen nie für sich, und nie gegen das Live-Projekt.
+      #
+      # Zuerst prüft `ziel_test.sh` die Zielsperre in `ziel.sh`: jeder Container
+      # außer `supabase_db_*` und jeder Docker-Dienst außer localhost,
+      # 127.0.0.1 und ::1 wird mit Exit 3 abgewiesen, bevor Docker etwas
+      # anspricht. Ohne Datenbank, ohne Netz, ohne Geheimnis. Dauer lokal
+      # gemessen: unter drei Sekunden für beides.
+      - name: Gate 5d, Teststadt laden und entfernen, nur an dieser Datenbank
+        run: |
+          bash supabase/teststadt/ziel_test.sh
+          bash supabase/teststadt/pruefen.sh

@@ -1,10 +1,11 @@
 -- TESTSTADT ENTFERNEN (P45). Anleitung: docs/rebuild/p45-teststadt.md
 --
--- NUR VON HAND, im SQL-Editor von Supabase, von Janek oder Dairen. Nie als
--- Migration, nie aus der CI, nie aus der App.
--- Wann: vor dem Start der App, oder sobald das Testen vorbei ist. Erst nach dem
--- ausdrücklichen Ja von Janek zu genau diesem Schritt, denn was hier gelöscht
--- wird, ist endgültig weg. Auch dafür müssen die Migrationen aus Frage D2 da sein.
+-- NIE GEGEN DAS LIVE-PROJEKT (D12, Dairen am 21.12.2026). Läuft nur über
+-- supabase/teststadt/pruefen.sh an einer lokalen oder Wegwerf-Datenbank, dort in
+-- einer Transaktion, die am Ende zurückgenommen wird. Nie als Migration, nie aus
+-- der App. Wer es woanders einsetzen will, braucht erst eine neue Entscheidung
+-- von Dairen und Janek; die Anleitung für das echte Projekt nach E4 gilt nicht mehr.
+-- Braucht die Migrationen aus Frage D2.
 --
 -- Was es tut: löscht die Stadt teststadt-goettingen mit allem, was Konten dort
 -- gesammelt, gemerkt, gelöst und gekauft haben. Münzen, XP und Punkte aus der

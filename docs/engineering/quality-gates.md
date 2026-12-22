@@ -156,7 +156,16 @@ npm install --global supabase@2.116.0   # pinned, same version locally
 supabase db start                       # Gate 5: all migrations from an empty database
 supabase db lint --level warning        # Gate 5b: linter over the resulting schema
 supabase test db                        # Gate 5c: pgTAP tests in supabase/tests/database/
+bash supabase/teststadt/ziel_test.sh    # Gate 5d: target guard of pruefen.sh, no database
+bash supabase/teststadt/pruefen.sh      # Gate 5d: test city load and remove, rolled back
 ```
+
+- **Gate 5d** (P75, D12) loads and removes the test city inside one rolled-back
+  transaction on the same throwaway database. `ziel.sh` refuses any container
+  other than `supabase_db_*` and any Docker endpoint other than localhost,
+  127.0.0.1 or ::1 with exit 3 before Docker is contacted; `ziel_test.sh`
+  proves that. `laden.sql` and `entfernen.sql` never run against production.
+  Details: `docs/rebuild/p45-teststadt.md`, section 6.
 
 - **Gate 5** applies the twelve migrations in `supabase/migrations/`
   (Dairen's schema, identical to the live database as of 2026-12-15) to an
