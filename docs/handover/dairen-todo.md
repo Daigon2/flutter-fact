@@ -76,8 +76,10 @@ Rules for any change: `CLAUDE.md` (applies to Codex too), rules at the top of
 6. **Editor role and content path.** Give Janek's account the editor role in
    production so pipeline facts can go through the normal draft and approve
    path (no service-role import, your answer in PR #72). The editor contracts
-   for hook, translation, puzzle and hint (D3, D11) are needed for that: Claude
-   drafts them as a migration PR, you say yes or adjust.
+   for hook, translation, puzzle and hint (D3, D11) are needed for that.
+   **Built in P93 (22.12.2026), yes or adjust:** contract table at the top of
+   `docs/rebuild/p93-redaktionsvertraege.md`, migration
+   `20261222110000_editor_contracts.sql`, four choices of mine in D33.
 7. **After the deploy:** compare the migration list with the repository, run the
    Supabase advisors, smoke-test with Janek's and your real accounts, and decide
    who watches logs and failures.
@@ -130,7 +132,7 @@ Dairens Antworten" and "Go-live in den Stores". Top open packages, in order:
 |---|---|---|
 | P91 | Deploy-ready SQL state: rebuild delete_account/puzzle_hints so the old deletion path is not deployed, solution markers, one testable language rule, puzzle reward 10/7/4 with hints | review, then deploy (Must 4) |
 | P92 | Archive RPC for facts: built (`20261222100000_archive_fact.sql`, `docs/rebuild/p92-archivieren.md`), also touches `daily_available`, `daily_feed`, `daily_today` and `get_my_medals` | review |
-| P93 | Editor contracts draft (hook, translation, puzzle, hint) | yes or adjust (Must 6) |
+| P93 | Editor contracts (hook, translation, puzzle, hint, external id): built, `docs/rebuild/p93-redaktionsvertraege.md` | built, yes or adjust (Must 6, D33) |
 | P94 | Share as link (`share_plus`) | no |
 | P95 | City intro images bundled with the app | no |
 | P74 | Password reset return to the app, app id `com.factguide.app` | redirect entry (Must 5) |

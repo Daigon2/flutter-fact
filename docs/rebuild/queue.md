@@ -356,9 +356,7 @@ ausstehenden SQL-Stand, bevor er den Deploy wieder einschaltet.
   Sprachregel in `validate_fact`/`validate_puzzle` über `private.app_languages()`, Lohn nach Hinweisen in der neuen
   Datei `20261222090000_puzzle_reward_hints.sql`; pgTAP 753 grün, Teststadt 61 von 61. E-210 bis E-213, D32, J78.
 - [x] **P92 Fakten archivieren.** Erledigt am 22.12.2026 (`docs/rebuild/p92-archivieren.md`): `archive_fact` nur für die Redaktion, Daily filtert archivierte Fakten, Stadtfortschritt und `get_my_archived_facts` für Sammler (J74, J79); pgTAP `91_archivieren`, E-214 bis E-218.
-- [ ] **P93 Redaktionsverträge entwerfen** (D3, D11). Hook, Übersetzung, Rätsel
-  und Hinweis über den Entwurfs- und Freigabeweg, ohne service_role. Als
-  Migration zum Ja oder Nein von Dairen.
+- [x] **P93 Redaktionsverträge.** Erledigt am 22.12.2026 (`docs/rebuild/p93-redaktionsvertraege.md`): Hook, externe Kennung, Hinweise und Übersetzung bei der Freigabe über die Entwurfsbefehle, Sprachen aus `app_languages()`, ohne service_role; pgTAP `89_redaktionsvertraege`, E-219 bis E-223, D33, wartet auf Dairens Ja.
 - [ ] **P94 Teilen als Link** (J49). `share_plus` gepinnt hinter einem Port, Link
   auf `fact-guide.com`, Akte und Tagesgeschichte. Tests.
 - [ ] **P95 Stadtbilder mit der App** (J20). Die 16 Bilder verkleinert als

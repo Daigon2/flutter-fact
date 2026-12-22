@@ -49,6 +49,10 @@ zeigt die Spalte in `public.facts`. Drei Dinge brauchen dich:
 mit Dienstrolle); 2 so lassen, das ist dieselbe Regel wie für jedes Feld;
 3 ergänzen, sobald jemand die Funktion braucht.
 
+**Gebaut (P93, 22.12.2026), nach Dairens Antwort ohne Dienstrolle:**
+`save_editor_fact_draft` nimmt `hook` je Sprache an. Vertrag und offene
+Festlegungen: `docs/rebuild/p93-redaktionsvertraege.md`, D33.
+
 ### D4 Wie kommt das Bild einer Geschichte in `public.facts`?
 **Lage:** Seit P38 zeigt die Akte oben das Bild der Geschichte, mit Lade-
 und Fehlerzustand. Die App liest dafür `hint_media` (Adresse, Vorschau,
@@ -215,6 +219,10 @@ Redaktionsfunktionen, bevor echte Inhalte kommen. Einzelheiten in
 in `validate_fact` und `validate_puzzle`, die Sprachen stehen in
 `private.app_languages()`. Die beiden Trigger gibt es nicht mehr. Der Teil zu
 `delete_my_account` entfällt mit D10.
+
+**Gebaut (P93, 22.12.2026):** Frage 2 mit `hints` in `save_editor_puzzle_draft`,
+Frage 3 mit `p_translations` in `approve_new_fact_submission`. Vertrag:
+`docs/rebuild/p93-redaktionsvertraege.md`, D33.
 
 ### D12 Teststadt: Wächter für die Dauer eines Skripts abschalten?
 **Lage, so gebaut, aber nirgends live gelaufen:** Janek will eine Teststadt in der
@@ -616,6 +624,31 @@ mehr an deiner Regel ändert deren Vertrag für einen Anlass, der sie als
 einziger braucht. Umstellen auf 2 geht später ohne Datenverlust, weil jeder
 gebuchte Betrag im Journal steht. Einzelheiten in
 `docs/rebuild/p91-einspielbarer-stand.md`.
+
+### D33 Redaktionsverträge: vier Festlegungen in P93
+**Lage, gebaut mit P93:** Hook, Hinweise und Englisch kommen über die
+Entwurfsbefehle und die Freigabe hinein, wie du am 21.12.2026 entschieden hast.
+Der Vertrag steht als Tabelle oben in `docs/rebuild/p93-redaktionsvertraege.md`,
+Migration `20261222110000_editor_contracts.sql`. Vier Stellen habe ich selbst
+festgelegt:
+1. `external_ref` im Faktentwurf schreibt in dein `app.fact_external_ids`. Die
+   Quelle ist ein kurzer Bezeichner (`^[a-z][a-z0-9_]{1,31}$`), ein Fakt hat je
+   Quelle genau eine Kennung, ein zweiter Lauf bekommt `23505` mit der ID im
+   `detail`. Rätsel haben keine Kennung: verliert die Pipeline ihre
+   `operation_id`, legt ein zweiter Lauf ein zweites Rätsel an.
+2. Die Freigabe mit Übersetzungen ist eine zweite Form von
+   `approve_new_fact_submission` (Argument `p_translations`), keine Funktion mit
+   eigenem Namen. Die alte Form ruft die neue.
+3. Höchstens zehn Hinweise je Sprache.
+4. Die Freigabe prüft die Sprache des Textes der Person nicht gegen
+   `app_languages()` (E-223). Unverändert gelassen.
+
+**Möglichkeiten:** jede Stelle so lassen oder anpassen; bei 1 zusätzlich eine
+Kennung für Rätsel, bei 2 ein eigener Name, bei 4 eine Ablehnung mit `22023`.
+**Empfehlung:** 1 bis 3 so lassen; die Rätsel-Kennung erst, wenn die Pipeline
+wirklich zweimal läuft, weil sie die Rätseltabelle ändert. Bei 4 ablehnen, weil
+eine Sprache außerhalb der App nirgends angezeigt und nie übersetzt wird; das
+baue ich nach deinem Ja, es ändert das Verhalten für Einreichungen.
 
 ## An Janek
 
