@@ -29,6 +29,9 @@ steht in den Dokumenten der Tabelle.
 - **Die Datenbank ist Dairens Schema** (ADR-011). Live steht der Stand bis
   20261212; alle neueren Dateien in `supabase/migrations/` warten auf Dairens
   Prüfung und einen gemeinsamen Deploy (P91). Die Live-Datenbank ist leer.
+- **D32:** Hinweisabzug und Mindestlohn für Rätsel sind im PR als versionierte
+  Regelparameter vorbereitet (Start: 3 beziehungsweise 1 Coin). Vor dem
+  gemeinsamen Deploy müssen die PR-Gates und die Backup-Restore-Probe bestehen.
 - **CI:** Job `schema` baut die Migrationen von null (Gate 5), lintet (5b) und
   führt pgTAP aus (5c); das September-Schema und ADR-010 sind verworfen.
 

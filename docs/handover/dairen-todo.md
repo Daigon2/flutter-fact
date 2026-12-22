@@ -44,7 +44,9 @@ Rules for any change: `CLAUDE.md` (applies to Codex too), rules at the top of
 4. **Review the deploy-ready SQL state, then deploy.** Dairen's read-only audit
    and product answers are in `docs/rebuild/antworten-dairen-2026-12-22.md`.
    Language, puzzle reward, level bonuses and kiosk prices are confirmed.
-   D32 still needs the hint deduction and lower bound in a versioned rule.
+   D32 is implemented in the pending PR: hint deduction and minimum are
+   immutable parameters of each puzzle reward rule version (initially 3/1).
+   Its pgTAP/CI gate and the backup/restore drill must pass before deploy.
    Deploying "everything except
    `20261216120000_delete_account.sql`" does not work:
    `20261216130000_puzzle_hints.sql` (lines 59, 154–156) depends on the
@@ -60,8 +62,7 @@ Rules for any change: `CLAUDE.md` (applies to Codex too), rules at the top of
    lives once in `private.app_languages()`, `validate_puzzle` rejects solution
    markers, and the new `20261222090000_puzzle_reward_hints.sql` pays 10/7/4/1
    coins depending on hints used (Janek, J30; hints themselves are free). Also
-   D32 (is the 3-coin step as a fixed number in code fine? recommendation: yes)
-   and E-211 (without the old role the lint prints 15 "permission denied", the
+   E-211 (without the old role the lint prints 15 "permission denied", the
    gate stays green). You review that PR against a fresh database, then deploy
    once. While reviewing, check these points that are already built into the
    pending files:
