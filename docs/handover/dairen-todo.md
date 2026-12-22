@@ -10,7 +10,7 @@ do is done by them and only comes to you as a PR to review.
 
 The Flutter app is about 90 % feature-complete. Production Supabase
 (`ulnhwlynoecztcykbqtj`) runs the schema as of 12.12.2026 and holds no content.
-Thirteen migrations merged since then (every file in `supabase/migrations/`
+Seventeen migrations merged since then (every file in `supabase/migrations/`
 dated 20261216 or later) are not deployed; you turned "Deploy to production"
 off. The app already calls functions that only exist in them (kiosk, level and
 puzzle coins, daily feed, weekly ranking, medal tiers). **The launch date
@@ -22,9 +22,10 @@ Rules for any change: `CLAUDE.md` (applies to Codex too), rules at the top of
 
 ## Must before T0
 
-1. **Database access.** Pooler/direct login fails with `28P01 password
-   authentication failed`, for you and for the Supabase MCP. Nobody can
-   verify production until this works.
+1. **Database access.** The Supabase connector successfully read the live
+   migration history and selected schema objects on 22.12.2026; its earlier
+   `28P01` error was not reproducible in those calls. Direct/pooler login for
+   `pg_dump` and the deploy path still needs its own verification.
 2. **Deploy path (D2).** Find why the earlier deploy did not happen and decide
    how `main` reaches production. Note: the integration applies every missing
    file in order, so the repository must be deployable as a whole (see 4).
@@ -40,7 +41,11 @@ Rules for any change: `CLAUDE.md` (applies to Codex too), rules at the top of
    possibly not even at public launch. Until then the nightly dump is the only
    backup, so it must run reliably and its restore must be tested. Note: free
    projects pause after about a week without activity.
-4. **Review the deploy-ready SQL PR, then deploy.** Deploying "everything except
+4. **Review the deploy-ready SQL state, then deploy.** Dairen's read-only audit
+   and product answers are in `docs/rebuild/antworten-dairen-2026-12-22.md`.
+   Language, puzzle reward, level bonuses and kiosk prices are confirmed.
+   D32 still needs the hint deduction and lower bound in a versioned rule.
+   Deploying "everything except
    `20261216120000_delete_account.sql`" does not work:
    `20261216130000_puzzle_hints.sql` (lines 59, 154–156) depends on the
    `fact_eraser` role from that file and replaces `private.delete_my_account`.
