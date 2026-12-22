@@ -365,8 +365,7 @@ ausstehenden SQL-Stand, bevor er den Deploy wieder einschaltet.
   in Android-Manifest und iOS-Info.plist, Empfang in der App, Seite „neues
   Passwort“. Tests. Die Redirect-URL in Supabase trägt Dairen ein.
   Erledigt am 22.12.2026 (`docs/rebuild/p74-p81-kennung-und-ruecksprung.md`): „Vergessen?“ zurück, Link über `detectSessionInUriPredicate` selbst eingelöst, Fehlschlag mit Meldung auf der Anmeldung, fremde Tokens abgewiesen; E-229 bis E-231, Gerätetest mit echter Mail offen (Dairen, Must 5).
-- [ ] **P75 `pruefen.sh` in der Wegwerf-CI** (D12). Läuft in der CI gegen die
-  lokale Datenbank; `laden.sql` und `entfernen.sql` nie gegen das Live-Projekt.
+- [x] **P75 `pruefen.sh` in der Wegwerf-CI** (D12). Erledigt am 22.12.2026: Gate 5d im Job `schema`, Zielsperre `ziel.sh` mit Test, nie gegen das Live-Projekt (`docs/rebuild/p45-teststadt.md`, Abschnitt 6).
 - [x] **P76 Lösungen raus aus den Rätseltexten** (D9, E-101). Erledigt am 22.12.2026 mit P91. Seed bereinigen,
   `validate_puzzle` weist bekannte Lösungsmarker ab. Migration mit pgTAP.
 - [ ] **P77 Messalter statt Geräteuhr beim Sammeln** (D13, P49). Erst der
