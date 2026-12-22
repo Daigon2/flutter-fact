@@ -623,6 +623,10 @@ Spielerkarte zeigt deshalb bewusst keinen Titel (P10).
 Rangliste für alle gleich. Bis dahin 1, so gebaut.
 
 ### D32 Abzug je Hinweis: Zahl in der Funktion oder eigene Regel?
+**Antwort Dairen, 22.12.2026:** Die Staffel 10/7/4/1 gilt. Abzug und
+Untergrenze sollen vor dem ersten Produktionsdeploy versioniert und ohne
+spätere Codeänderung anpassbar sein; siehe
+`docs/rebuild/antworten-dairen-2026-12-22.md`.
 **Lage, gebaut mit P91 (J30):** Hinweise kosten keine Münzen, aber jeder
 aufgedeckte Hinweis senkt den Lohn eines Rätsels um 3, nie unter 1 (10, 7, 4,
 1). Der Ausgangswert bleibt deine Regel `puzzle_solved`. Die 3 und die 1 stehen
@@ -641,6 +645,10 @@ gebuchte Betrag im Journal steht. Einzelheiten in
 `docs/rebuild/p91-einspielbarer-stand.md`.
 
 ### D33 Redaktionsverträge: vier Festlegungen in P93
+**Antwort Dairen, 22.12.2026:** Punkte 1 bis 3 als Startpunkt. Zu Punkt 4:
+Einreichungen in nicht unterstützten Sprachen mit `22023` ablehnen.
+Die Pipeline muss Rätsel-Operationen stabil wiederverwenden; vor
+wiederholbaren Massenimporten eine externe Rätselkennung prüfen.
 **Lage, gebaut mit P93:** Hook, Hinweise und Englisch kommen über die
 Entwurfsbefehle und die Freigabe hinein, wie du am 21.12.2026 entschieden hast.
 Der Vertrag steht als Tabelle oben in `docs/rebuild/p93-redaktionsvertraege.md`,
@@ -666,6 +674,9 @@ eine Sprache außerhalb der App nirgends angezeigt und nie übersetzt wird; das
 baue ich nach deinem Ja, es ändert das Verhalten für Einreichungen.
 
 ### D34 Soll der Server festhalten, dass jemand „mindestens 16“ bestätigt hat?
+**Antwort Dairen, 22.12.2026:** Kein Geburtsdatum. Nachweis der
+Alters-Selbstauskunft erst zusammen mit versionierten Nutzungsbedingungen
+und deren Annahme einführen.
 **Lage, gebaut mit P90:** Janek hat entschieden, dass FACT sich an Personen ab
 16 richtet (J69). Die Registrierung hat dafür jetzt ein eigenes Kästchen, ohne
 Haken wird kein Konto angelegt. Die App schickt dabei **nichts** mit: kein
@@ -692,6 +703,9 @@ in einem Schritt in deinem Schema. Bis dahin bleibt es bei 1. Ich baue den
 Serverteil erst nach deinem Ja, als Migration zur Prüfung durch dich.
 
 ### D35 Melden, Blockieren, Namensfilter: zwei neue Tabellen zur Freigabe
+**Technische Rückmeldung Dairen, 22.12.2026:** Getrennte Blockarten und die
+Startgrenzen sind vertretbar; P84 bleibt Teil der Prüfung vor Produktionsdeploy.
+Der spätere Kontolöschpfad muss Meldungen und Blocks einbeziehen.
 **Lage, gebaut mit P84:** Beide Stores verlangen Melden und Blockieren für
 Geschichten und Benutzernamen (`docs/store/go-live.md`). Migration
 `20261222120000_report_block.sql`, pgTAP `99_melden_blockieren.test.sql`
