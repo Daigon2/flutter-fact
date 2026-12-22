@@ -667,6 +667,33 @@ baue ich nach deinem Ja, es ändert das Verhalten für Einreichungen.
 
 ## An Janek
 
+### J81 Wo liegen die Rechtstexte auf www.fact-guide.com?
+**Lage, mit P89:** Die Entwürfe für Datenschutzerklärung, Nutzungsbedingungen,
+Impressum, Hilfe und Konto löschen liegen deutsch und englisch in `docs/legal/`
+(Übersicht und offene Punkte in `docs/legal/README.md`). Die App verlinkt heute
+noch die alte Datenschutzerklärung der PWA,
+`fact-cityguide.netlify.app/privacy.html` (`lib/services/links/legal_links.dart`).
+Beide Stores verlangen feste Adressen: die Datenschutzerklärung im Store-Eintrag
+und in der App, Google zusätzlich die Löschseite. Diese Adressen ändern sich
+nach dem ersten Upload nur mit einem neuen Build, und einmal eingereicht sind sie
+ein Versprechen wie die geteilten Links (J80).
+**Frage:** Unter welchen Pfaden sollen die Seiten liegen? Und gibt es auf der
+Website schon eine Sprachumschaltung, an die sie sich halten müssen?
+**Möglichkeiten:**
+1. Deutsch ohne Präfix, Englisch unter `/en/`: `/datenschutz`,
+   `/nutzungsbedingungen`, `/impressum`, `/support`, `/konto-loeschen` und
+   `/en/privacy`, `/en/terms`, `/en/imprint`, `/en/support`,
+   `/en/delete-account`.
+2. Eine Seite je Thema mit beiden Sprachen untereinander (`/datenschutz` mit
+   englischem Teil darunter).
+3. Beide Sprachen mit Präfix (`/de/…`, `/en/…`).
+
+**Empfehlung:** 1. Kurze deutsche Adressen passen zum Impressum, das ohnehin
+deutsch erwartet wird, und die App kann je nach Sprache die passende Seite
+öffnen. Alle zehn Seiten einzeln, ohne Endung `.html`, damit ein späterer
+Wechsel des Webhosters die Adressen nicht bricht. Die Adressen schreibt erst P83
+in die App, nach deiner Antwort. **Offen an Janek.**
+
 ### J80 Geteilte Links: Seiten auf der Website und der Satz davor
 **Lage, gebaut mit P94:** Akte und Geschichte des Tages lassen sich teilen (J49).
 Geteilt wird ein kurzer Satz und darunter ein Link auf die eigene Website (J71):

@@ -1,0 +1,283 @@
+# Privacy policy for the FACT app
+
+> **Draft (P89), as of 22.12.2026.** For legal review by Janek Postpischil, do
+> not publish. Every `[PRÜFEN: …]` marks a point the code does not prove or that
+> depends on an open decision. The source of each statement is listed in
+> `docs/legal/README.md`. The German version is the reference text.
+
+Effective date: [DATE OF PUBLICATION]
+
+## 1. Controller
+
+Janek Postpischil
+[ADRESSE]
+Email: support@fact-guide.com
+
+We have not appointed a data protection officer because we are not required to.
+[PRÜFEN: Section 38 BDSG, fewer than 20 people regularly processing data]
+
+## 2. Using FACT without an account
+
+You can use FACT as a guest. We then do not create an account for you on our
+server. Your collection, saved facts, answers to the story of the day, an
+unfinished scavenger hunt and your settings stay on your device (section 10).
+
+Even as a guest, the app loads content over the internet: cities, facts and
+riddles from our server (section 9.1), map tiles from OpenFreeMap (9.4) and the
+pictures in city introductions from Wikimedia (9.5). As with any request on the
+internet, each of these servers receives your IP address and technical details
+of the request. Guests collect on the device only, so your location is not sent
+to us. If you later create an account or sign in, the app moves your guest
+collection into your account once. Only the numbers of the facts are sent to
+us, no location.
+
+## 3. Your account
+
+To create an account we need your email address, a password and a username.
+You may also pick a home city from the list of FACT cities. When you sign up,
+you confirm that you are at least 16 years old (section 13). [PRÜFEN: the
+confirmation is built in P90]
+
+With an account, we store the following on our server:
+
+| What | Why |
+|---|---|
+| Email address, password (hashed only, never in plain text), sign-in times, active sessions | Sign-in, confirmation and password emails |
+| The sign-in service's log, containing your email address and IP address | Security, detecting abuse [PRÜFEN: content and retention at Supabase Auth] |
+| Username, a random public identifier, whether you want to appear on the leaderboard | Player card and leaderboard |
+| Home city (if chosen), content language | Settings |
+| Your device's time zone (for example "Europe/Berlin") | So that "today" for the story of the day is your day |
+| Collected facts with time and kind (collected on site, or noted while offline), saved facts with time | Collection, travel book, city progress |
+| Coins, experience points, points and the history of how you earned and spent them | Game progress, level, leaderboard |
+| Items bought with coins in the kiosk and equipped, how your character looks, medals and the medals shown on your card | Player card, character |
+| Riddle answers (right or wrong, language, time) and tips you revealed | Riddles, rewards |
+| Your action on the story of the day (read, skipped, answered), your answer, whether it was right, time and time zone | Story of the day |
+| Stories you submit (section 6) | Submitting and reviewing |
+| A receipt for every action that changes something: kind of action, time, result and a checksum of the data sent | So that a repeated request (for example after a dropped connection) is not booked twice |
+| A log of certain actions (for example changed settings, submitted stories) | Accountability, detecting abuse |
+
+Coins and items are play money. FACT sells nothing for real money and does not
+process payment details.
+
+The legal basis is Art. 6(1)(b) GDPR: we need this data to provide the game to
+you under the terms of use. For sign-in logs, receipts and the action log we
+also rely on Art. 6(1)(f) GDPR; our legitimate interest is secure, traceable
+operation without double bookings.
+
+When you sign up, the sign-in service first stores your chosen username and
+home city as extra details on your login. The home city is removed there once
+it has been taken over. The username stays there until you delete your account.
+
+## 4. Your location
+
+The app asks for your location so it can show you what happened around you,
+and so that facts can only be collected on site. Without permission you can
+still look at the map, but you cannot collect anything nearby. You can withdraw
+the permission at any time in your phone's settings. The app only uses your
+location while it is open, never in the background.
+
+On your device, the app uses your location for the map, the distance to facts,
+the scavenger hunt and the compass. None of this sends it to us.
+
+**Your location is sent to us in exactly two cases:**
+
+1. **When you collect with an account.** The app sends latitude, longitude,
+   the accuracy of the reading, the time of the reading and the number of the
+   fact. The server uses this to check that you are no more than 50 metres
+   away. It does not store the coordinates; it keeps only a checksum of the
+   request to recognise repeats. What it does store is **that** you collected
+   this fact at this time. Because every fact has a fixed place, your
+   collection therefore shows roughly where you were and when. Only you and, as
+   far as operation requires, we can see your collection. Without a connection
+   the app notes a fact and later sends only its number, without a location.
+2. **When you submit a story.** A story belongs to the place where you submit
+   it. The app therefore sends your exact location with the story. It is
+   stored with the story and, if we publish it, becomes the story's public
+   place on the map (section 6).
+
+The legal basis is Art. 6(1)(b) GDPR. You grant access to location on the
+device through your operating system's permission prompt.
+
+## 5. What other people see
+
+**Leaderboard and player card.** Once you have a username, you appear on the
+leaderboards. They show your username, your points and your rank, including on
+a city's weekly leaderboard. Anyone on a city's leaderboard collected there
+that week, or solved a riddle about a fact in that city. Your player card also
+shows the items you have equipped and the medals you picked. Nobody sees your
+email address, your home city or your collection.
+
+In your profile you can turn off "Show me on the leaderboard". You then no
+longer appear on any leaderboard, and other people can no longer open your
+player card.
+
+The leaderboards can technically be read without an account.
+
+The legal basis is Art. 6(1)(b) GDPR, because the leaderboard is part of the
+game, and Art. 6(1)(f) GDPR for "visible" as the default. [PRÜFEN: whether
+"visible" by default holds up (J22)]
+
+## 6. Submitted stories
+
+When you submit a story, we store its title, text, category, source, language,
+city, your location at the time of submitting (section 4), its review status
+and a note from the editorial team about the decision. Before you submit, your
+draft is kept on your device only.
+
+Our editorial team reads every story before it appears. It is published
+without your username. Please do not put information about other people in
+your story unless it is already publicly known.
+
+The legal basis is Art. 6(1)(b) GDPR.
+
+## 7. Emails
+
+We only send emails you trigger: to confirm your address and to reset your
+password. We do not send newsletters or advertising. The emails are sent
+through [MAILANBIETER] (section 9.2).
+
+If you write to support@fact-guide.com, we process your message and address to
+answer you (Art. 6(1)(b) or (f) GDPR). The mailbox is hosted by Hostinger
+(section 9.3).
+
+## 8. Deleting your account
+
+You can have your account deleted at any time. How it works and what is
+deleted is described at [LINK DELETE ACCOUNT PAGE]. At the moment this works by
+email to support@fact-guide.com, and we complete it within one month.
+
+## 9. Service providers and other recipients
+
+### 9.1 Supabase (server and database)
+
+Our server, database and sign-in run on Supabase, Inc., USA. [PRÜFEN: contract
+party and address per the data processing agreement] Supabase processes the
+data on our behalf under Art. 28 GDPR. The database is located in a data
+centre in the EU. [PRÜFEN: project region in the Supabase dashboard, not
+recorded in the repository] Supabase logs requests to the server, including
+the IP address. [PRÜFEN: content and retention of server logs on the booked
+plan]
+
+### 9.2 Email delivery
+
+[MAILANBIETER, address] sends confirmation and password emails on our behalf.
+The provider receives your email address and the content of the email.
+[PRÜFEN: provider not chosen yet (J76, recommendation Brevo); add seat, server
+location and data processing agreement]
+
+### 9.3 Hostinger (mailbox and website)
+
+The mailbox support@fact-guide.com and the website www.fact-guide.com are
+hosted by Hostinger. [PRÜFEN: contract party, server location, data processing;
+whether the website is hosted there]
+
+### 9.4 OpenFreeMap (map tiles)
+
+The map loads tiles, fonts and symbols from tiles.openfreemap.org. OpenFreeMap
+receives your IP address and can tell from the requested tiles which part of
+the map you are looking at. That is usually the area you are in. No personal
+data from your account is sent to OpenFreeMap. The legal basis is
+Art. 6(1)(f) GDPR; our legitimate interest is a map without running our own
+tile server. [PRÜFEN: operator, server location and logging at OpenFreeMap]
+
+Map data comes from OpenStreetMap (© OpenStreetMap contributors).
+
+### 9.5 Wikimedia (pictures in city introductions)
+
+The app loads the pictures in a city's introduction directly from
+upload.wikimedia.org. The Wikimedia Foundation, Inc. (USA) receives your IP
+address and learns which picture was requested. The legal basis is
+Art. 6(1)(f) GDPR. [PRÜFEN: host the pictures ourselves or keep it this way
+(E-239)]
+
+### 9.6 Sentry (crash reports)
+
+[PRÜFEN: add this section only once P88 is built.] If the app crashes, it sends
+a crash report to Sentry (Functional Software, Inc., USA), stored in the EU.
+The report contains the technical location of the error, the app and operating
+system version and the device model, but no username, no email address and no
+location. [PRÜFEN: that the SDK is configured without personal data and without
+storing IP addresses] The legal basis is Art. 6(1)(f) GDPR; our legitimate
+interest is an app that does not crash.
+
+### 9.7 App Store and Google Play
+
+You download FACT from Apple's App Store or Google Play. Apple and Google
+process data under their own responsibility, for example for downloads and
+updates. We have no influence on this.
+
+## 10. What is stored on your device
+
+The app stores what it needs to work on your device: your language, text size
+and display settings, speech settings, whether you have seen the introduction
+and tips, as a guest your collection, saved facts and answers, an unfinished
+scavenger hunt and the draft of a story. With an account it keeps collection
+and saved facts separate per account, so a second account on the same device
+cannot see them. It also stores your sign-in session. FACT sets no advertising
+or analytics identifiers.
+
+This storage is strictly necessary for the service you use (Section 25(2) no. 2
+TDDDG). Uninstalling the app removes it.
+
+## 11. Speech, compass and sharing
+
+**Speech.** When you let the app read a fact aloud, it uses your operating
+system's text-to-speech. The text is spoken on the device, and we do not send
+it anywhere. [PRÜFEN: whether Android text-to-speech sends text to Google for
+some voices]
+
+**Compass.** The map's direction comes from your device's sensors and stays
+there.
+
+**Sharing.** When you share a fact or the story of the day, the app opens your
+operating system's share menu with a short text and a link to
+www.fact-guide.com. The link contains only what is shared, never who shares
+it. You decide where the text goes, and the rules of that app apply.
+
+## 12. How long we keep data
+
+- **Account data** is kept until you delete your account. How deletion works and
+  what remains is described on the deletion page.
+- **Published stories** stay in FACT after your account is deleted, but without
+  any link to you. [PRÜFEN: depends on the new deletion path (P79, D10)]
+- **Database backups** contain your account until they are overwritten after
+  [BACKUP-FRIST]. [PRÜFEN: J73 plans a nightly encrypted dump in a private
+  location; decide location and retention]
+- **Server and sign-in logs** are deleted by the provider after
+  [PROTOKOLL-FRIST]. [PRÜFEN: retention on the booked Supabase plan]
+- **Support emails** are deleted once the request is settled, unless we are
+  required to keep them. [PRÜFEN: concrete period]
+
+## 13. Minimum age
+
+FACT is meant for people aged 16 and over. Only people who are at least 16 may
+create an account. If we learn that an account belongs to someone younger, we
+delete it.
+
+## 14. Transfers outside the EU
+
+Supabase, Inc., the Wikimedia Foundation and Sentry are based in the USA. Where
+data reaches the USA, we rely on the European Commission's adequacy decision
+for the EU-U.S. Data Privacy Framework if the provider is certified, and
+otherwise on the Commission's standard contractual clauses. [PRÜFEN:
+certification per provider and the basis in each contract]
+
+## 15. Your rights
+
+You have the right of access (Art. 15 GDPR), rectification (Art. 16), erasure
+(Art. 17), restriction of processing (Art. 18) and data portability (Art. 20).
+Where we rely on legitimate interests, you can object to the processing on
+grounds relating to your particular situation (Art. 21). Write to
+support@fact-guide.com, ideally from the address of your account.
+
+You can also lodge a complaint with a data protection supervisory authority,
+for example the one responsible for us: [AUFSICHTSBEHÖRDE]. [PRÜFEN: depends on
+Janek's place of residence; in Bavaria the Bayerisches Landesamt für
+Datenschutzaufsicht]
+
+There is no automated decision-making within the meaning of Art. 22 GDPR.
+
+## 16. Changes
+
+If the app changes so that different data is processed, we will update this
+policy. The current version is always available at [LINK PRIVACY].
