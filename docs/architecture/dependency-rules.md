@@ -112,6 +112,10 @@ independent business domain.
     One entry covers the family (`share_plus_platform_interface`). Pages
     share through `LinkSharer`; the shared addresses come from
     `lib/services/share/share_links.dart`.
+30. `sentry_flutter` and `sentry` may only be imported below
+    `lib/services/crash_reporting/` (P88). One entry covers both. Nothing else
+    reports to Sentry: a call past the service would bypass the filter that
+    removes personal data.
 
 Rules 19 to 22 and rules 24 to 26 give a vendor SDK one home directory. They are not a ban, they
 are an assignment: the map SDK belongs to the map host, the geolocation SDK

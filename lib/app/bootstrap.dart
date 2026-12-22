@@ -89,6 +89,9 @@ import 'package:fact_app/map/presentation/avatar/avatar_motion.dart';
 import 'package:fact_app/map/presentation/avatar/avatar_providers.dart';
 import 'package:fact_app/services/audio/audioplayers_tone_service.dart';
 import 'package:fact_app/services/audio/tone_providers.dart';
+import 'package:fact_app/services/crash_reporting/crash_reporter.dart';
+import 'package:fact_app/services/crash_reporting/crash_reporting_setup.dart';
+import 'package:fact_app/services/crash_reporting/sentry_crash_reporter.dart';
 import 'package:fact_app/services/diagnostics/console_diagnostic_sink.dart';
 import 'package:fact_app/services/links/link_providers.dart';
 import 'package:fact_app/services/links/url_launcher_link_opener.dart';
@@ -141,13 +144,30 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 /// `supabaseClientProvider` wird erst beim ersten Lesen ausgewertet, also nur in
 /// Tests, die ihn selbst überschreiben. Ohne `--dart-define` laufen die Tests
 /// deshalb unverändert.
-Future<void> bootstrap() async {
+///
+/// ## Absturzberichte (P88)
+///
+/// [crashReporter] startet nur mit einer gültigen [crashReportingDsn], und der
+/// Start wartet nicht darauf. Beide sind Parameter, damit ein Test genau das
+/// zeigen kann.
+Future<void> bootstrap({
+  CrashReporter crashReporter = const SentryCrashReporter(),
+  String crashReportingDsn = crashReportingDsnFromEnvironment,
+}) async {
   // P34: die Mindestzeit des Lade-Splashs zählt ab hier, wie `MIN_MS` der PWA
   // ab dem Laden der Seite. Was Supabase und der Gerätespeicher davon schon
   // verbrauchen, sieht der Nutzer bereits als Startbild des Systems, mit
   // derselben Marke.
   final Stopwatch launchClock = Stopwatch()..start();
   WidgetsFlutterBinding.ensureInitialized();
+
+  // P88: so früh wie möglich, damit auch ein Fehler beim Start ankommt. Ohne
+  // `--dart-define=SENTRY_DSN=…` geschieht hier nichts.
+  startCrashReporting(
+    dsn: crashReportingDsn,
+    reporter: crashReporter,
+    sink: diagnosticSinkForBuild(debugBuild: kDebugMode),
+  );
 
   // P74: der Link aus der Passwort-Mail kommt beim Kaltstart schon während
   // `initializeSupabase`. Der Briefkasten hebt ihn auf, bis die Anmeldung

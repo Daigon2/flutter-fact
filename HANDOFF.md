@@ -16,7 +16,7 @@ steht in den Dokumenten der Tabelle.
 
 ## Stand
 
-**Zuletzt aktualisiert:** 22.12.2026, nach P22 bis P24, P54, P56 bis P58, P17 bis P21b, P25, P59, dem Abgleich P55, P60 bis P66, P44a bis P44d, P67 bis P75, P77, P81 bis P86, P89 bis P94, P96, P97, Go-live-Plan P80.
+**Zuletzt aktualisiert:** 22.12.2026, nach P22 bis P24, P54, P56 bis P58, P17 bis P21b, P25, P59, dem Abgleich P55, P60 bis P66, P44a bis P44d, P67 bis P75, P77, P81 bis P86, P88 bis P94, P96, P97, Go-live-Plan P80.
 
 - **35 von 50 Schritten** stehen auf `[x]`: 1 bis 22, 25 bis 27, 31, 33 bis 37,
   39 und 45 bis 47. Davon sind **20, 22 und 31 nur lokal fertig.**
@@ -36,15 +36,15 @@ steht in den Dokumenten der Tabelle.
 
 Die Reihenfolge steht in `docs/rebuild/queue.md` und wird nur dort gepflegt.
 Das oberste offene Paket ist dran. Stand 22.12.2026: P72 bis P75, P77, P81 bis P86,
-P89, P90, **P91** bis P94, P96 und P97 sind gebaut. P91 macht den Datenbank-Stand
+P88 bis P94, P96 und P97 sind gebaut. P91 macht den Datenbank-Stand
 einspielbar: Dairen prüft gegen eine frische Datenbank und spielt alles in einem
-Schritt ein. Offen in der Warteschlange: P95 (wartet auf Janeks Ja zum Download),
-P87 Screenshots, P88 Sentry, P41 (ORS-Schlüssel bei Dairen), P14b, P49. Was Dairen
+Schritt ein. Offen in der Warteschlange: P95 (Download erlaubt, drei
+Bilder werden ersetzt), P87 Screenshots, P41 (ORS-Schlüssel bei Dairen), P14b, P49. Was Dairen
 tun muss, steht englisch in `docs/handover/dairen-todo.md`; `AGENTS.md` führt sein
 Codex dorthin. Diese Liste in jedem Paket mitpflegen. **Blockiert das Einreichen:**
 Löschen per Mail reicht den Stores voraussichtlich nicht (E-258), P79 und D10 vorher.
-Offen an Janek: J76 Mailanbieter, J78 bis J86 (darunter Website-Adressen J81,
-Store-Texte J85), Wortlaute J41, J42, J60, J66, J68, J72, rechtliche Prüfung von
+Offen an Janek: Postfach support@ anlegen (die Domain hat keinen MX-Eintrag), Brevo
+(J76), J78 bis J88 (Website-Adressen J81, Store-Texte J85, Sentry J87), Wortlaute J41, J42, J60, J66, J68, J72, rechtliche Prüfung von
 `docs/legal/`. **Der wichtigste Termin ist T0**: Backend live mit Inhalten und
 Mailversand. Erst danach startet der Pflichttest bei Google (12 Tester, 14 Tage).
 
@@ -99,6 +99,17 @@ Die letzten fünf Einträge, neueste zuerst. Wer einen neuen einträgt, streicht
 den ältesten; die vollständigen Einträge bis zum 04.09.2026 stehen im Archiv
 `docs/protocol/2026-08-bis-12.md`, neuere werden dort angehängt.
 
+### 22.12.2026, Absturzberichte mit Sentry (P88)
+
+`sentry_flutter` 10.9.0 hinter `lib/services/crash_reporting/` (Regel 30). Aus,
+solange der Build keine `SENTRY_DSN` bekommt; nur EU-Adressen werden angenommen.
+Berichte entstehen aus einer Liste erlaubter Felder, Texte werden bereinigt.
+**Kein Build mit DSN an Nutzer, bis J87 (Einwilligung) geklärt ist.** iOS-Minimum
+jetzt 15 (E-263). Anschrift im Impressum eingetragen (E-250), Titel „FACT:
+Stadtgeschichten“ entschieden (J85). **Überraschend:** Sentry misst auf Android
+auch ohne DSN Startzeiten und lässt den nativen Teil trotz Schalter an; beides
+geht nur im Manifest aus (E-261, E-262).
+
 ### 22.12.2026, Melden im Leser des Reisebuchs (P97)
 
 Der Leser zeigt unter jeder Seite dieselben Knöpfe wie die Akte: „Geschichte
@@ -126,14 +137,3 @@ Privacy und Altersfreigabe. Titelvorschlag „FACT: Stadtgeschichten“ bzw.
 per Mail reicht für die Prüfung in beiden Stores voraussichtlich nicht; damit
 blockiert P79 (D10) das Einreichen (E-258). Dazu fehlen in
 `PrivacyInfo.xcprivacy` drei Datentypen (E-257).
-
-### 22.12.2026, Release-Builds vorbereitet (P82)
-
-Android signiert Release-Bundles nur noch über ein nicht eingechecktes
-`android/key.properties` (Vorlage `key.properties.example`); ohne sie bricht
-`bundleRelease` mit klarer Meldung ab. iOS hat `PrivacyInfo.xcprivacy`,
-`ITSAppUsesNonExemptEncryption = false`, Standort-Texte DE/EN über
-`InfoPlist.strings` und nur iPhone. Ablauf in `docs/store/release-builds.md`.
-Alle 64-Bit-Bibliotheken bestehen die 16-KB-Ausrichtung. **Überraschend:**
-`flutter build appbundle` endet trotz fertigem Bundle mit Exit 1, weil auf dem
-Rechner die SDK Command-line Tools fehlen (E-252); das AAB selbst ist ungemessen (E-253).

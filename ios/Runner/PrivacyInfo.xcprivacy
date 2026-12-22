@@ -10,6 +10,8 @@
   (app.account_preferences.hometown_city_id) und die Zeitzone des Geräts
   (app.daily_account_settings.timezone). Dieselben Typen stehen im
   App-Privacy-Formular, docs/store/eintrag-app-store.md Abschnitt 3.
+  P88: CrashData für Absturzberichte über Sentry, nicht mit dem Konto
+  verknüpft: der Bericht trägt weder Konto noch Gerätekennung.
   Die Gründe für Required-Reason-APIs decken den Code ab, der ohne eigenes
   Manifest in die App gelinkt wird: UserDefaults (CA92.1, maplibre_gl),
   Datei-Metadaten im App-Container (C617.1, package_info_plus und share_plus,
@@ -101,6 +103,18 @@
 			<string>NSPrivacyCollectedDataTypeOtherDataTypes</string>
 			<key>NSPrivacyCollectedDataTypeLinked</key>
 			<true/>
+			<key>NSPrivacyCollectedDataTypeTracking</key>
+			<false/>
+			<key>NSPrivacyCollectedDataTypePurposes</key>
+			<array>
+				<string>NSPrivacyCollectedDataTypePurposeAppFunctionality</string>
+			</array>
+		</dict>
+		<dict>
+			<key>NSPrivacyCollectedDataType</key>
+			<string>NSPrivacyCollectedDataTypeCrashData</string>
+			<key>NSPrivacyCollectedDataTypeLinked</key>
+			<false/>
 			<key>NSPrivacyCollectedDataTypeTracking</key>
 			<false/>
 			<key>NSPrivacyCollectedDataTypePurposes</key>

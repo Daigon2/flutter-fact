@@ -10,7 +10,9 @@
 Janek Postpischil
 [PRÜFEN: Geschäftsbezeichnung „Renova Studio“ als Zusatz nennen oder
 weglassen; Apple führt die App unter dem bürgerlichen Namen (J70)]
-[ADRESSE]
+Deisenhofener Straße 47
+81539 München
+Deutschland
 
 ## Kontakt
 
@@ -26,7 +28,7 @@ Zeile.]
 
 ## Verantwortlich für den Inhalt nach § 18 Abs. 2 MStV
 
-Janek Postpischil, [ADRESSE]
+Janek Postpischil, Deisenhofener Straße 47, 81539 München
 
 ## Verbraucherstreitbeilegung
 

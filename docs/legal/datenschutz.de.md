@@ -10,7 +10,9 @@ Stand dieser Erklärung: [DATUM DER VERÖFFENTLICHUNG]
 ## 1. Verantwortlicher
 
 Janek Postpischil
-[ADRESSE]
+Deisenhofener Straße 47
+81539 München
+Deutschland
 E-Mail: support@fact-guide.com
 
 Einen Datenschutzbeauftragten haben wir nicht benannt, weil keine Pflicht dazu
@@ -220,14 +222,22 @@ Art. 6 Abs. 1 lit. f DSGVO. [PRÜFEN: Bilder selbst hosten oder so lassen
 
 ### 9.6 Sentry (Absturzberichte)
 
-[PRÜFEN: Abschnitt erst aufnehmen, wenn P88 gebaut ist.] Stürzt die App ab,
-schickt sie einen Absturzbericht an Sentry (Functional Software, Inc., USA),
-gespeichert in der EU. Der Bericht enthält die technische Fehlerstelle, App-
-und Betriebssystemversion und das Gerätemodell, aber keinen Benutzernamen, keine
-E-Mail-Adresse und keinen Standort. [PRÜFEN: dass das SDK ohne
-personenbezogene Daten und ohne IP-Speicherung eingestellt ist] Rechtsgrundlage
-ist Art. 6 Abs. 1 lit. f DSGVO; unser berechtigtes Interesse ist eine App, die
-nicht abstürzt.
+[PRÜFEN: Abschnitt erst veröffentlichen, wenn die App mit einem
+Sentry-Projekt gebaut wird; ohne sendet sie nichts.] Tritt in der App ein Fehler
+auf, den sie nicht selbst behandelt, schickt sie einen Bericht an Sentry
+(Functional Software, Inc., USA), gespeichert in der EU. Der Bericht enthält die
+technische Fehlerstelle, den Zeitpunkt, App- und Betriebssystemversion und das
+Gerätemodell. Konto, Benutzername und eine Kennung deines Geräts stehen nicht
+darin. E-Mail-Adressen, Koordinaten und Zugangsschlüssel entfernt die App aus
+der Fehlermeldung, bevor sie den Bericht abschickt.
+
+Bei der Übertragung sieht Sentry technisch bedingt deine IP-Adresse; wir haben
+eingestellt, dass sie nicht gespeichert wird. [PRÜFEN: Einstellung im
+Sentry-Projekt durch Janek, siehe `docs/rebuild/p88-absturzberichte.md`] Berichte
+werden nach [SENTRY-FRIST] gelöscht. [PRÜFEN: Frist im gebuchten Tarif]
+Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO; unser berechtigtes Interesse ist
+eine App, die nicht abstürzt. [PRÜFEN: ob eine Einwilligung oder ein Schalter zum
+Abwählen nötig ist (J87)]
 
 ### 9.7 App Store und Google Play
 
@@ -248,6 +258,11 @@ FACT nicht.
 
 Dieser Speicher ist für den Dienst, den du nutzt, unbedingt erforderlich
 (§ 25 Abs. 2 Nr. 2 TDDDG). Wenn du die App deinstallierst, ist er weg.
+
+Für Absturzberichte (Abschnitt 9.6) legt das Programm von Sentry einen noch nicht
+gesendeten Bericht und eine zufällige Kennung der Installation auf deinem Gerät
+ab. Die Kennung schickt die App nicht mit. [PRÜFEN: ob auch das nach § 25 Abs. 2
+Nr. 2 TDDDG ohne Einwilligung zulässig ist (J87)]
 
 ## 11. Sprachausgabe, Kompass und Teilen
 

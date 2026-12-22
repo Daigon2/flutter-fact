@@ -687,6 +687,14 @@ import 'package:share_plus_platform_interface/share_plus_platform_interface.dart
 
 class TeilenVersuch {}
 ''',
+  // Regel 30: Absturzberichte gehören dem Dienst (P88). Auch die Komposition
+  // kennt nur den Port, und auch das reine Dart-Paket `sentry` fällt darunter.
+  'lib/app/absturz_versuch.dart': r'''
+import 'package:sentry_flutter/sentry_flutter.dart';
+import 'package:sentry/sentry.dart';
+
+class AbsturzVersuch {}
+''',
   'lib/features/tours/domain/entities/ton_in_domaene.dart': r'''
 import 'package:audioplayers/audioplayers.dart';
 
@@ -789,6 +797,12 @@ class LinkAdapter {}
 import 'package:share_plus/share_plus.dart';
 
 class TeilenAdapter {}
+''',
+  // Regel 30 Gegenprobe: im eigenen Verzeichnis ist das Paket erlaubt.
+  'lib/services/crash_reporting/absturz_adapter.dart': r'''
+import 'package:sentry_flutter/sentry_flutter.dart';
+
+class AbsturzAdapter {}
 ''',
   // Ä14 Gegenprobe: eine Feature-Domäne darf den Kern importieren. Das ist die
   // Gegenprobe, um die es Dairen mit D-18 ging: ohne sie ist Regel 23 nur eine
@@ -1217,6 +1231,7 @@ void main() {
         'lib/features/tours/domain/entities/ton_in_domaene.dart',
         'lib/features/profile/presentation/link_versuch.dart',
         'lib/features/daily/presentation/teilen_versuch.dart',
+        'lib/app/absturz_versuch.dart',
         'lib/features/tours/presentation/pages/fremdes_feature_verschachtelt.dart',
         'lib/map/presentation/luecke_eigenes_data.dart',
         'lib/map/presentation/fremdes_feature_data_regel17.dart',
@@ -2109,6 +2124,13 @@ void main() {
           (2, 'Regel 29: das Teilen gehört dem Teilen-Dienst'),
         ],
       );
+    });
+
+    test('Regel 30: Sentry außerhalb des Dienstes für Absturzberichte', () {
+      erwarteFunde(verstoss, 'lib/app/absturz_versuch.dart', <(int, String)>[
+        (1, 'Regel 30: Absturzberichte gehören dem Dienst'),
+        (2, 'Regel 30: Absturzberichte gehören dem Dienst'),
+      ]);
     });
 
     test('Ä17: in einer Domäne meldet Regel 4 und nicht Regel 26', () {

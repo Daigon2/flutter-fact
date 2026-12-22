@@ -553,6 +553,22 @@ const _shareSdkBans = <Ban>[
   ),
 ];
 
+/// Regel 30: Absturzberichte kennt nur der Dienst dafür (P88).
+///
+/// Dieselbe Bauart wie die Regeln 28 und 29. **Ein Eintrag genügt**: `sentry`
+/// und `sentry_flutter` sind die einzigen Pakete der Familie in
+/// `pubspec.lock`, und beide tragen das Präfix. Hier wiegt die Grenze
+/// schwerer als bei den Nachbarn: jeder Aufruf am Dienst vorbei könnte Daten
+/// anhängen, die der Filter des Dienstes nie sieht.
+const _crashSdkBans = <Ban>[
+  Ban(
+    r'^package:sentry',
+    'Regel 30: Absturzberichte gehören dem Dienst unter $_crashHome. Der '
+        'Rest der App kennt nur den Vertrag des Dienstes, nicht das '
+        'Vendor-Paket',
+  ),
+];
+
 /// Gate 7: ADR-005 verbietet ein zweites DI-System, projektweit.
 const _globalBans = <Ban>[
   Ban(r'^package:get_it', 'ADR-005: GetIt ist ausgeschlossen'),
@@ -656,6 +672,11 @@ final _layers = <LayerRule>[
     name: 'teilen-sdk',
     pathMatch: _ausserhalbShareHome,
     bans: _shareSdkBans,
+  ),
+  LayerRule(
+    name: 'absturz-sdk',
+    pathMatch: _ausserhalbCrashHome,
+    bans: _crashSdkBans,
   ),
   // Gate 7 gilt projektweit, nicht nur im Produktionscode. Ein GetIt-Container
   // in einem Test, einem Integrationstest oder einem Werkzeugskript ist
@@ -780,6 +801,12 @@ const _linkHome = 'lib/services/links/';
 /// Siehe den Kopfkommentar von `lib/services/share/link_sharer.dart`.
 const _shareHome = 'lib/services/share/';
 
+/// Der Dienst für Absturzberichte, der einzige Ort für `sentry_flutter`.
+///
+/// Siehe den Kopfkommentar von
+/// `lib/services/crash_reporting/crash_reporter.dart`.
+const _crashHome = 'lib/services/crash_reporting/';
+
 /// Alles unterhalb von `lib/`, außer [_mapHome] und außer jeder Domäne.
 ///
 /// Die erste Ausnahme ist der Zweck der Regel: der Host darf das SDK.
@@ -862,6 +889,13 @@ final _ausserhalbLinkHome = RegExp(
 /// Wortgleich zu [_ausserhalbLinkHome] aufgebaut.
 final _ausserhalbShareHome = RegExp(
   '^lib/(?!${_shareHome.substring('lib/'.length)})(?!(?:[^/]+/)*domain/)',
+);
+
+/// Alles unterhalb von `lib/`, außer [_crashHome] und außer jeder Domäne.
+///
+/// Wortgleich zu [_ausserhalbLinkHome] aufgebaut.
+final _ausserhalbCrashHome = RegExp(
+  '^lib/(?!${_crashHome.substring('lib/'.length)})(?!(?:[^/]+/)*domain/)',
 );
 
 /// Alles unterhalb von `lib/`, außer [_avatarHome] und außer jeder Domäne.

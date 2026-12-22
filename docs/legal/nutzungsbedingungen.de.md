@@ -10,7 +10,7 @@ Stand: [DATUM DER VERÖFFENTLICHUNG]
 ## 1. Wer FACT anbietet
 
 FACT ist eine App für Geschichten an echten Orten einer Stadt. Anbieter ist
-Janek Postpischil, [ADRESSE], E-Mail support@fact-guide.com (im Folgenden
+Janek Postpischil, Deisenhofener Straße 47, 81539 München, E-Mail support@fact-guide.com (im Folgenden
 „wir“). Diese Bedingungen gelten für die App FACT und alle Inhalte, die du
 darin nutzt oder einreichst. FACT ist kostenlos.
 

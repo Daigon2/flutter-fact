@@ -4,6 +4,24 @@ Stand 22.12.2026. Wie ein Store-Build entsteht, was im Repository liegt und
 was nie hineingehört. Der Plan für den Go-live steht in `go-live.md`, die
 Befunde als E-251 bis E-255 in `REBUILD_STATUS.md`.
 
+## Der Befehl
+
+```
+flutter build appbundle --release ^
+  --dart-define-from-file=env.json ^
+  --dart-define=SENTRY_DSN=https://<SCHLUESSEL>@o<ORG>.ingest.de.sentry.io/<PROJEKT>
+```
+
+`env.json` trägt die Supabase-Werte und ist nicht eingecheckt; `SENTRY_DSN` darf
+auch dort stehen. Ohne `SENTRY_DSN` baut die App genauso und meldet keine
+Abstürze (P88). Eine DSN außerhalb der EU-Region lehnt sie ab und bleibt
+ebenfalls stumm, im Release-Build ohne Hinweis. Deshalb nach dem ersten Build mit
+DSN einen Testfehler auslösen und in Sentry nachsehen.
+
+Symbole hochzuladen ist heute nicht nötig, weil der Befehl weder `--obfuscate`
+noch `--split-debug-info` setzt. Was sich sonst ändern müsste, steht am Ende von
+`docs/rebuild/p88-absturzberichte.md`.
+
 ## Android: Upload-Schlüssel und `key.properties`
 
 Die Release-Signatur liest `android/app/build.gradle.kts` aus
@@ -66,7 +84,7 @@ Not built yet; the workflow comes with the release pipeline item in
   `android/key.properties` with `storeFile=$RUNNER_TEMP/upload.jks` and the
   three secrets. Nothing is echoed; the file lives only in the runner.
 - Then `flutter build appbundle --release --dart-define-from-file=env.json`
-  (also written from secrets) and upload of the `.aab` as an artifact or to
+  (also written from secrets, including `SENTRY_DSN`, P88) and upload of the `.aab` as an artifact or to
   the Play Console internal track.
 
 ### Voraussetzung auf dem Build-Rechner: Android SDK Command-line Tools
@@ -77,9 +95,20 @@ entfernt sind (`flutter_tools/lib/src/android/gradle.dart`,
 `_isAabStrippedOfDebugSymbols`). `apkanalyzer` gehört zu den „Android SDK
 Command-line Tools“. Fehlen sie, endet der Befehl mit Exit-Code 1 und
 „Release app bundle failed to strip debug symbols“, **obwohl Gradle das AAB
-fertig gebaut und signiert hat** (E-252). Einmal installieren: Android Studio,
-SDK Manager, SDK Tools, „Android SDK Command-line Tools (latest)“. Im CI-Image
-von GitHub sind sie vorhanden **[ungeprüft]**.
+fertig gebaut und signiert hat** (E-252). Installiert werden sie im SDK Manager
+von Android Studio, Reiter „SDK Tools“, „Android SDK Command-line Tools
+(latest)“. Im CI-Image von GitHub sind sie vorhanden **[ungeprüft]**.
+
+**Dieselbe Meldung kommt, wenn der SDK-Pfad ein Leerzeichen enthält**, etwa im
+Benutzernamen: `apkanalyzer.bat` startet dann nicht. Das SDK muss dafür nicht
+umziehen, der Kurzpfad von Windows genügt. Vor dem Build in PowerShell:
+
+```powershell
+$env:ANDROID_HOME = (New-Object -ComObject Scripting.FileSystemObject).GetFolder("$env:LOCALAPPDATA\Android\Sdk").ShortPath
+```
+
+Gemessen am 22.12.2026: ohne die Zeile Exit 1, mit ihr Exit 0 und ein AAB von
+78,6 MB (Wegwerf-Schlüssel, ohne DSN und ohne `env.json`).
 
 ### 16-KB-Speicherseiten
 
@@ -93,7 +122,8 @@ in das AAB packt (Engine `c416acfe…`, Gradle-Cache):
 | `libflutter.so` | Flutter-Engine 3.44.1 | 0x10000 | 0x10000 | 0x10000 |
 | `libmaplibre.so` | `org.maplibre.gl:android-sdk-opengl:13.3.0` | 0x4000 | 0x4000 | 0x1000 (zulässig) |
 | `libdatastore_shared_counter.so` | AndroidX DataStore | 0x4000 | 0x4000 | 0x4000 |
-| `libdartjni.so` | Paket `jni` | 0x4000 | 0x4000 | 0x4000 |
+| `libdartjni.so` | Paket `jni`, seit P88 in 1.3.0, neu gemessen | 0x4000 | 0x4000 | 0x4000 |
+| `libsentry.so`, `libsentry-android.so` | Sentry (P88), liegt bei, bleibt aber abgeschaltet | 0x4000 | 0x4000 | 0x4000 |
 
 Keine 64-Bit-Bibliothek fällt durch. Nicht gemessen sind `libapp.so` (der
 AOT-Code der App) und die ZIP-Ausrichtung im fertigen AAB, weil beide nur unter
@@ -110,6 +140,9 @@ Oder in Android Studio: Build, Analyze APK, Spalte „Alignment“.
 
 ## iOS
 
+**Mindestens iOS 15** seit P88: `sentry_flutter` 10.9.0 verlangt es und kommt nur
+noch über den Swift Package Manager, der in Flutter 3.44.1 an ist (E-263).
+
 Unter Windows nicht baubar. Die Dateien sind statisch angelegt und werden von
 `test/app/release_config_test.dart` geparst.
 
@@ -125,8 +158,8 @@ Xcode schreibt einen einzelnen Wert ohne Anführungszeichen
 
 ### Herleitung des Datenschutz-Manifests
 
-Gesammelte Daten, alle an das Konto gebunden, keine davon für Tracking, Zweck
-nur App-Funktion:
+Gesammelte Daten, bis auf `CrashData` alle an das Konto gebunden, keine davon
+für Tracking, Zweck nur App-Funktion:
 
 | Typ | Woher |
 |---|---|
@@ -137,9 +170,7 @@ nur App-Funktion:
 | `GameplayContent` | Sammlung, Münzen, Level, Kiosk auf dem Server |
 | `ProductInteraction` | seit P85 (E-257): gelesen, übersprungen oder beantwortet bei der Geschichte des Tages, Handlungsprotokoll |
 | `OtherDataTypes` | seit P85 (E-257): freiwilliger Heimatort, Zeitzone des Geräts |
-
-Sentry (J77, noch nicht eingebaut) bringt Absturzdaten dazu; mit dem
-Einbau kommt `CrashData` ins Manifest und in die App-Privacy-Antworten (P86).
+| `CrashData` | seit P88: Fehlerberichte an Sentry, nicht mit dem Konto verknüpft |
 
 Required-Reason-APIs. Apple verlangt sie im Manifest dessen, der sie aufruft.
 Flutter (`Flutter.framework`) und MapLibre Native bringen eigene Manifeste mit
@@ -148,7 +179,8 @@ Fassung: Flutter C617.1, 0A2A.1, 35F9.1; MapLibre C617.1, 35F9.1, CA92.1).
 Plugins mit eigenem Manifest: `app_links`, `flutter_rotation_sensor`,
 `geolocator_apple`, `native_device_orientation`, `package_info_plus`,
 `share_plus`, `shared_preferences_foundation`, `url_launcher_ios`,
-`webview_flutter_wkwebview`. Ohne Manifest: `audioplayers_darwin`,
+`webview_flutter_wkwebview`; für `sentry_flutter` liegt es in `sentry-cocoa`.
+Ohne Manifest: `audioplayers_darwin`,
 `flutter_tts`, `maplibre_gl`; `path_provider_foundation` 2.6.0 hat keinen
 nativen Code mehr (FFI).
 

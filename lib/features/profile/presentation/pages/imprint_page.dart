@@ -17,8 +17,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 ///
 /// Inhalt nach dem Entwurf `docs/legal/impressum.de.md`. Was dort noch
 /// `[PRÜFEN]` ist (Telefon, Umsatzsteuer, Geschäftsbezeichnung), fehlt hier
-/// bewusst; die Anschrift steht als sichtbarer Platzhalter
-/// ([imprintPostalAddress]).
+/// bewusst. Die Anschrift steht in [imprintPostalAddress].
 ///
 /// Alles lässt sich markieren und kopieren ([SelectionArea]), ohne dass jede
 /// Zeile eine eigene Tippfläche wird.
