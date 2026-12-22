@@ -355,9 +355,7 @@ ausstehenden SQL-Stand, bevor er den Deploy wieder einschaltet.
   Erledigt am 22.12.2026 (`docs/rebuild/p91-einspielbarer-stand.md`): Lösch-Migration leer, Hinweise ohne Löschteil,
   Sprachregel in `validate_fact`/`validate_puzzle` über `private.app_languages()`, Lohn nach Hinweisen in der neuen
   Datei `20261222090000_puzzle_reward_hints.sql`; pgTAP 753 grün, Teststadt 61 von 61. E-210 bis E-213, D32, J78.
-- [ ] **P92 Fakten archivieren.** Redaktionsfunktion `published` zu `archived`
-  (der Trigger erlaubt es schon). Gesammeltes und Münzen bleiben (J74). Migration
-  mit pgTAP.
+- [x] **P92 Fakten archivieren.** Erledigt am 22.12.2026 (`docs/rebuild/p92-archivieren.md`): `archive_fact` nur für die Redaktion, Daily filtert archivierte Fakten, Stadtfortschritt und `get_my_archived_facts` für Sammler (J74, J79); pgTAP `91_archivieren`, E-214 bis E-218.
 - [ ] **P93 Redaktionsverträge entwerfen** (D3, D11). Hook, Übersetzung, Rätsel
   und Hinweis über den Entwurfs- und Freigabeweg, ohne service_role. Als
   Migration zum Ja oder Nein von Dairen.
@@ -365,6 +363,10 @@ ausstehenden SQL-Stand, bevor er den Deploy wieder einschaltet.
   auf `fact-guide.com`, Akte und Tagesgeschichte. Tests.
 - [ ] **P95 Stadtbilder mit der App** (J20). Die 16 Bilder verkleinert als
   Assets, Bildnachweis bleibt, kein Abruf bei Wikimedia mehr.
+- [ ] **P96 Archivierte Fakten im Reisebuch** (J79, E-216, E-218). Die App liest
+  `get_my_archived_facts()` und zeigt diese Fakten im Reisebuch und auf der
+  Akte, nicht auf der Karte und nicht in der Jagd. Ein Daily-Verweis auf einen
+  Fakt, den es nicht mehr gibt, führt nicht ins Leere. Tests.
 - [ ] **P74 Passwort-Rücksprung in die App** (D5). Setzt P81 voraus (Kennung `com.factguide.app`), daher P81 im selben Zug. `com.factguide.app://passwort-neu`
   in Android-Manifest und iOS-Info.plist, Empfang in der App, Seite „neues
   Passwort“. Tests. Die Redirect-URL in Supabase trägt Dairen ein.

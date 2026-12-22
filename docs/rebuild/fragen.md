@@ -619,6 +619,34 @@ gebuchte Betrag im Journal steht. Einzelheiten in
 
 ## An Janek
 
+### J79 Wie zeigt sich ein archivierter Fakt dem, der ihn gesammelt hat?
+**Lage, gebaut mit P92:** Die Redaktion kann einen Fakt jetzt archivieren. Danach
+ist er auf der Karte, in Jagd, Rätseln und Daily weg. J74 sagt, wer ihn gesammelt
+hat, behält ihn samt Münzen. Offen war, wie er für diese Person aussieht.
+**Möglichkeiten:**
+1. Er bleibt im eigenen Reisebuch lesbar und zählt im Stadtfortschritt weiter mit.
+   Auf der Karte erscheint er nicht mehr, auch nicht für den Sammler.
+2. Er verschwindet überall, nur die Zahl der gesammelten Fakten bleibt.
+3. Er bleibt auch auf der Karte des Sammlers stehen.
+
+**Empfehlung, so gebaut:** 1. Wer dort war, soll seine Geschichte wieder lesen
+können, und ein Stadtsiegel darf nicht verschwinden, weil wir aufräumen. Auf der
+Karte hätte er nichts mehr zu tun: sammeln und Rätsel gehen nicht mehr. Der
+Server liefert ihn über `get_my_archived_facts()`. Die App liest das noch nicht;
+das baut P96.
+
+Zwei Kleinigkeiten, ebenfalls nach Empfehlung gebaut:
+
+- **Daily:** Eine Tagesgeschichte zu einem archivierten Fakt erscheint nicht mehr
+  im Feed und nicht mehr als „heute“. Wer sie schon beantwortet hat, liest sie
+  weiter. Ist die archivierte Geschichte für heute geplant, bleibt „heute“ leer,
+  bis die Redaktion eine andere plant.
+- **Offline gemerkt, nach dem Archivieren übertragen:** wird abgelehnt. Wann das
+  Gerät den Fakt gemerkt hat, kann der Server nicht prüfen, und eine solche
+  Notiz bringt keine Münzen.
+
+Rückholbar: alles liegt in einer Migration, Daten ändern sich dadurch nicht.
+
 ### J78 „Tipp anzeigen (kostenlos)“ stimmt nur noch halb
 **Lage:** Seit P91 kostet ein Tipp keine Münzen, senkt aber den Lohn für das
 Rätsel (J30: 10, 7, 4, nie unter 1). Auf dem Knopf steht weiter „Tipp anzeigen
@@ -1122,6 +1150,9 @@ einem privaten Ort, nie im öffentlichen Repository. Steht in
 ### J74 Archivierte Fakten
 **Entschieden (21.12.2026, Janek):** Wer einen später archivierten Fakt gesammelt
 hat, behält ihn samt Münzen (P92).
+**Umgesetzt (P92, 22.12.2026):** `archive_fact` für die Redaktion. Sammlung,
+Münzen, XP, Punkte und Medaillen bleiben, getestet in `91_archivieren`. Wie der
+Fakt dann für den Sammler aussieht: J79.
 
 ### J75 Sprachen, endgültige Fassung
 **Entschieden (21.12.2026, Janek):** Jeder Fakt, jedes Rätsel und jeder Hinweis

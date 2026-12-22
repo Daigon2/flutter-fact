@@ -129,7 +129,7 @@ Dairens Antworten" and "Go-live in den Stores". Top open packages, in order:
 | Package | What | Needs you |
 |---|---|---|
 | P91 | Deploy-ready SQL state: rebuild delete_account/puzzle_hints so the old deletion path is not deployed, solution markers, one testable language rule, puzzle reward 10/7/4 with hints | review, then deploy (Must 4) |
-| P92 | Archive RPC for facts | review |
+| P92 | Archive RPC for facts: built (`20261222100000_archive_fact.sql`, `docs/rebuild/p92-archivieren.md`), also touches `daily_available`, `daily_feed`, `daily_today` and `get_my_medals` | review |
 | P93 | Editor contracts draft (hook, translation, puzzle, hint) | yes or adjust (Must 6) |
 | P94 | Share as link (`share_plus`) | no |
 | P95 | City intro images bundled with the app | no |
@@ -141,9 +141,9 @@ Dairens Antworten" and "Go-live in den Stores". Top open packages, in order:
 
 ## Nothing needed from you
 
-- Archiving facts: there is no archive RPC, only the trigger allows
-  `published` to `archived`. Claude builds the RPC. Janek decided (21.12.2026):
-  whoever collected an archived fact keeps it and its coins.
+- Archiving facts: Claude built the RPC with P92 (see the table above). Janek
+  decided (21.12.2026): whoever collected an archived fact keeps it and its
+  coins.
 - Reviewer access: store reviewers prepare nothing remote; Janek prepares a
   reviewer account on site plus a video. No server bypass of the location check.
 - Open questions decided without you or deferred: D15, D25, D30 (no server
