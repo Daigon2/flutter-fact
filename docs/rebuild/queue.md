@@ -360,10 +360,7 @@ ausstehenden SQL-Stand, bevor er den Deploy wieder einschaltet.
 - [x] **P94 Teilen als Link** (J49). Erledigt am 22.12.2026 (`docs/rebuild/p94-teilen.md`): `share_plus 13.3.1` gepinnt hinter `LinkSharer`, Regel 29, Akte und Tagesgeschichte teilen `www.fact-guide.com/fact/<id>` und `/daily/<id>`, auch Gäste; E-224, E-225, Website offen als J80.
 - [ ] **P95 Stadtbilder mit der App** (J20). Die 16 Bilder verkleinert als
   Assets, Bildnachweis bleibt, kein Abruf bei Wikimedia mehr.
-- [ ] **P96 Archivierte Fakten im Reisebuch** (J79, E-216, E-218). Die App liest
-  `get_my_archived_facts()` und zeigt diese Fakten im Reisebuch und auf der
-  Akte, nicht auf der Karte und nicht in der Jagd. Ein Daily-Verweis auf einen
-  Fakt, den es nicht mehr gibt, führt nicht ins Leere. Tests.
+- [x] **P96 Archivierte Fakten im Reisebuch** (J79, E-216, E-218). Erledigt am 22.12.2026 (`docs/rebuild/p96-archivierte-im-reisebuch.md`): `get_my_archived_facts()` über das Fakten-Repository, nur Reisebuch und Akte, ohne Funktion am Server (`PGRST202`) alles wie vorher; Hinweis in der Akte vorläufig (J79), E-226, E-227.
 - [ ] **P74 Passwort-Rücksprung in die App** (D5). Setzt P81 voraus (Kennung `com.factguide.app`), daher P81 im selben Zug. `com.factguide.app://passwort-neu`
   in Android-Manifest und iOS-Info.plist, Empfang in der App, Seite „neues
   Passwort“. Tests. Die Redirect-URL in Supabase trägt Dairen ein.

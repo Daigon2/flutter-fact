@@ -171,6 +171,9 @@ class _OfflineAfterList implements FactRepository {
       throw const FactBackendUnreachable(code: 'offline');
 
   @override
+  Future<FactBatch> fetchMyArchivedFacts() async => FactBatch.empty;
+
+  @override
   Stream<FactBatch> watchFacts({FactQuery query = FactQuery.all}) =>
       throw UnsupportedError('nicht gebraucht');
 }

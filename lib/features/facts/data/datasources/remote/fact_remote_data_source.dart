@@ -34,4 +34,12 @@ abstract interface class FactRemoteDataSource {
   /// freigegebenen Fakt verbergen. Autorisierung bleibt beim Server
   /// (`security.md` §1).
   Future<Object?> fetchFactById(int id);
+
+  /// `public.get_my_archived_facts()`: die archivierten Fakten, die das eigene
+  /// Konto gesammelt hat, als Liste in der Form einer Zeile aus `public.facts`
+  /// (P92, P96).
+  ///
+  /// Fehlt die Funktion auf dem Server, wirft das eine `FactRequestRejected`
+  /// mit `PGRST202`; was daraus wird, entscheidet das Repository.
+  Future<Object?> fetchMyArchivedFacts();
 }

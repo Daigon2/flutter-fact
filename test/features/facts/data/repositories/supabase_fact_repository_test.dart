@@ -341,6 +341,82 @@ void main() {
     });
   });
 
+  group('fetchMyArchivedFacts (P96, J79)', () {
+    test('liest die Liste und markiert jeden Fakt als archiviert', () async {
+      final repository = SupabaseFactRepository(
+        dataSource: FakeFactDataSource(
+          <Map<String, dynamic>>[],
+          archivedRows: rowsFor(<int>[7, 9]),
+        ),
+      );
+
+      final batch = await repository.fetchMyArchivedFacts();
+
+      expect(batch.facts.map((fact) => fact.id.value), <int>[7, 9]);
+      expect(batch.facts.every((fact) => fact.isArchived), isTrue);
+      expect(batch.facts.any((fact) => fact.isApproved), isFalse);
+      expect(batch.report.isClean, isTrue);
+    });
+
+    test('fehlt die Funktion auf dem Server, ist die Liste leer', () async {
+      // Die Live-Datenbank, solange `20261222100000_archive_fact.sql` dort
+      // wartet: PostgREST antwortet 404 mit PGRST202.
+      final sink = RecordingDiagnosticSink();
+      final repository = SupabaseFactRepository(
+        dataSource: FailingDataSource(
+          const FactRequestRejected(code: 'PGRST202'),
+        ),
+        diagnostics: sink,
+      );
+
+      final batch = await repository.fetchMyArchivedFacts();
+
+      expect(batch.facts, isEmpty);
+      expect(batch.report.isClean, isTrue);
+      // Einmal gemeldet, damit jemand sieht, dass die Migration fehlt.
+      expect(sink.names, <String>[
+        SupabaseFactRepository.archivedUnavailableEventName,
+      ]);
+    });
+
+    test('jeder andere Fehlschlag geht durch', () async {
+      for (final FactFailure failure in <FactFailure>[
+        const FactRequestRejected(code: '42883'),
+        const FactAccessDenied(code: '42501'),
+        const FactBackendUnreachable(code: 'SocketException'),
+      ]) {
+        final repository = SupabaseFactRepository(
+          dataSource: FailingDataSource(failure),
+        );
+
+        await expectLater(
+          repository.fetchMyArchivedFacts(),
+          throwsA(same(failure)),
+          reason: '${failure.code}',
+        );
+      }
+    });
+
+    test('Mängel landen im Bericht wie bei der Liste', () async {
+      final rows = rowsFor(<int>[7, 8]);
+      rows[1].remove('titel');
+      final sink = RecordingDiagnosticSink();
+      final repository = SupabaseFactRepository(
+        dataSource: FakeFactDataSource(
+          <Map<String, dynamic>>[],
+          archivedRows: rows,
+        ),
+        diagnostics: sink,
+      );
+
+      final batch = await repository.fetchMyArchivedFacts();
+
+      expect(batch.facts.map((fact) => fact.id.value), <int>[7]);
+      expect(batch.report.discardedFactCount, 1);
+      expect(sink.names, <String>[SupabaseFactRepository.defectEventName]);
+    });
+  });
+
   group('watchFacts', () {
     test('sagt deutlich, dass Realtime noch nicht entschieden ist', () {
       final repository = SupabaseFactRepository(
@@ -387,7 +463,10 @@ List<Map<String, dynamic>> citiesFixture() {
 
 /// Attrappe, die echte Seitenbildung nachbildet.
 class FakeFactDataSource implements FactRemoteDataSource {
-  FakeFactDataSource(this.rows);
+  FakeFactDataSource(this.rows, {this.archivedRows = const <Object?>[]});
+
+  /// Was `get_my_archived_facts()` liefert.
+  final Object? archivedRows;
 
   /// Der gesamte Bestand, aus dem Seiten geschnitten werden.
   final List<Map<String, dynamic>> rows;
@@ -410,6 +489,9 @@ class FakeFactDataSource implements FactRemoteDataSource {
 
   @override
   Future<Object?> fetchFactById(int id) async => rows;
+
+  @override
+  Future<Object?> fetchMyArchivedFacts() async => archivedRows;
 }
 
 /// Attrappe, die etwas liefert, das gar keine Liste ist.
@@ -427,6 +509,9 @@ class BrokenShapeDataSource implements FactRemoteDataSource {
 
   @override
   Future<Object?> fetchFactById(int id) async => response;
+
+  @override
+  Future<Object?> fetchMyArchivedFacts() async => response;
 }
 
 /// Attrappe, die sofort scheitert.
@@ -444,6 +529,9 @@ class FailingDataSource implements FactRemoteDataSource {
 
   @override
   Future<Object?> fetchFactById(int id) async => throw failure;
+
+  @override
+  Future<Object?> fetchMyArchivedFacts() async => throw failure;
 }
 
 /// Attrappe, die erst auf der zweiten Seite scheitert.
@@ -466,4 +554,7 @@ class FailOnSecondPageDataSource implements FactRemoteDataSource {
 
   @override
   Future<Object?> fetchFactById(int id) async => firstPage;
+
+  @override
+  Future<Object?> fetchMyArchivedFacts() async => const <Object?>[];
 }

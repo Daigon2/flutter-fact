@@ -241,6 +241,9 @@ class FactPage extends ConsumerStatefulWidget {
   /// Der Knopf zum Teilen, für Tests (P94).
   static const Key shareButtonKey = Key('fact-share');
 
+  /// Der Hinweis auf einem archivierten Fakt, für Tests (P96).
+  static const Key archivedNoteKey = Key('fact-archived-note');
+
   /// Die kurze Rückmeldung nach dem Merken, für Tests.
   static const Key noticeKey = Key('fact-notice');
 
@@ -1066,8 +1069,13 @@ class _FactPageState extends ConsumerState<FactPage> {
             ?_heroCaption(content, media, strings, imageUrl != null),
             if (media?.sourceUrl != null) _heroAttribution(media!),
             _navigationRow(context, strings),
-            _saveButton(fact.id, strings),
-            _shareButton(fact.id, content.title, strings),
+            // P96: ein archivierter Fakt lässt sich nicht mehr merken
+            // (`set_saved(true)` lehnt ab) und nicht teilen: der Link führte
+            // auf eine Seite, die außer dem Sammler niemand öffnen kann. Ein
+            // schon gemerkter behält das Lesezeichen, damit es sich entfernen
+            // lässt.
+            ?_saveButton(fact, strings),
+            if (!fact.isArchived) _shareButton(fact.id, content.title, strings),
           ],
         ),
       ),
@@ -1232,10 +1240,16 @@ class _FactPageState extends ConsumerState<FactPage> {
   );
 
   /// Das Lesezeichen oben rechts, `screen-fact.jsx` am Stand `e24d67d`.
-  Widget _saveButton(FactId factId, AppStrings strings) {
+  ///
+  /// `null` bei einem archivierten Fakt, der nicht gemerkt ist (P96).
+  Widget? _saveButton(Fact fact, AppStrings strings) {
+    final FactId factId = fact.id;
     final bool isSaved = ref.watch(
       savedFactsProvider.select((List<FactId> ids) => ids.contains(factId)),
     );
+    if (fact.isArchived && !isSaved) {
+      return null;
+    }
     return Positioned(
       top: FactPage.navigationRowTop - FactPage.tapInset,
       // Links neben Teilen, `gap: 8`.
@@ -1477,6 +1491,10 @@ class _FactPageState extends ConsumerState<FactPage> {
           children: <Widget>[
             _pullHandle(palette),
             _categoryRow(fact, content, look, palette, strings),
+            if (fact.isArchived) ...<Widget>[
+              const SizedBox(height: 10),
+              _archivedNote(palette, strings),
+            ],
             const SizedBox(height: 12),
             _title(content, palette),
             const SizedBox(height: 12),
@@ -1509,6 +1527,21 @@ class _FactPageState extends ConsumerState<FactPage> {
       ),
     );
   }
+
+  /// Ein Satz unter der Aktenzeile, dass dieser Fakt archiviert ist (P96, J79).
+  ///
+  /// Kein Gegenstück in der PWA, die kennt kein Archiv. Er erklärt, warum
+  /// Teilen und Merken fehlen und der Ort nicht mehr auf der Karte steht.
+  /// Wortlaut vorläufig, offen in J79.
+  Widget _archivedNote(FactDetailPalette palette, AppStrings strings) => Text(
+    strings.text('fact.archivedNote'),
+    key: FactPage.archivedNoteKey,
+    style: FactTypography.bodyText.copyWith(
+      fontSize: 13,
+      height: 1.4,
+      color: palette.ink2,
+    ),
+  );
 
   /// `:348-350`: 36 mal 4, Radius 2, `padding: '12px 0 8px'`.
   Widget _pullHandle(FactDetailPalette palette) => Padding(

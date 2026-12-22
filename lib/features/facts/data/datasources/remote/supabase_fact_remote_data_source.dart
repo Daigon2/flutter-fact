@@ -26,6 +26,9 @@ class SupabaseFactRemoteDataSource implements FactRemoteDataSource {
   /// Name der Tabelle.
   static const String table = 'facts';
 
+  /// Die Funktion für die eigenen archivierten Fakten (P92, P96).
+  static const String archivedFunction = 'get_my_archived_facts';
+
   /// PostgREST-Codes, die eine verweigerte Berechtigung bedeuten.
   ///
   /// `42501` ist der SQLSTATE `insufficient_privilege`, den eine abgelehnte
@@ -65,6 +68,13 @@ class SupabaseFactRemoteDataSource implements FactRemoteDataSource {
     return _translateFailures(
       () =>
           _client.from(table).select().eq('id', id).limit(1).timeout(_timeout),
+    );
+  }
+
+  @override
+  Future<Object?> fetchMyArchivedFacts() {
+    return _translateFailures(
+      () => _client.rpc<Object?>(archivedFunction).timeout(_timeout),
     );
   }
 

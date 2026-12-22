@@ -5,6 +5,7 @@ import 'package:fact_app/features/facts/data/datasources/remote/supabase_fact_re
 import 'package:fact_app/features/facts/data/mappers/fact_mapper.dart';
 import 'package:fact_app/features/facts/domain/entities/fact.dart';
 import 'package:fact_app/features/facts/domain/entities/fact_batch.dart';
+import 'package:fact_app/features/facts/domain/failures/fact_failure.dart';
 import 'package:fact_app/features/facts/domain/repositories/fact_repository.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_defect.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_id.dart';
@@ -49,6 +50,13 @@ class SupabaseFactRepository implements FactRepository {
   /// Name des Ereignisses, unter dem Datenmängel gemeldet werden.
   static const String defectEventName = 'facts.mapping_defects';
 
+  /// Name des Ereignisses, wenn der Server `get_my_archived_facts` nicht kennt.
+  static const String archivedUnavailableEventName =
+      'facts.archived_unavailable';
+
+  /// Der PostgREST-Code für eine Funktion, die es auf dem Server nicht gibt.
+  static const String functionMissingCode = 'PGRST202';
+
   final FactRemoteDataSource _dataSource;
   final FactMapper _mapper;
   final DiagnosticSink _diagnostics;
@@ -90,6 +98,36 @@ class SupabaseFactRepository implements FactRepository {
   Future<FactBatch> fetchFactById(FactId id) async {
     final raw = await _dataSource.fetchFactById(id.value);
     final result = _mapper.mapRecords(raw);
+    return _finish(
+      facts: result.facts,
+      defects: result.defects,
+      query: FactQuery.all,
+    );
+  }
+
+  /// Die archivierten Fakten des Kontos (P96).
+  ///
+  /// ## Warum eine fehlende Funktion kein Fehlschlag ist
+  ///
+  /// Die Live-Datenbank hat `get_my_archived_facts` erst nach dem Deploy der
+  /// Migration `20261222100000_archive_fact.sql` (P91). Bis dahin antwortet
+  /// PostgREST mit `PGRST202`. Ohne die Funktion kann auch noch kein Fakt
+  /// archiviert sein, das Reisebuch ist also mit einer leeren Liste genau
+  /// richtig. Gemeldet wird es trotzdem, nur der Name, damit jemand sieht,
+  /// dass die Migration fehlt.
+  @override
+  Future<FactBatch> fetchMyArchivedFacts() async {
+    final Object? raw;
+    try {
+      raw = await _dataSource.fetchMyArchivedFacts();
+    } on FactRequestRejected catch (failure) {
+      if (failure.code != functionMissingCode) {
+        rethrow;
+      }
+      _diagnostics.report(DiagnosticEvent(archivedUnavailableEventName));
+      return FactBatch.empty;
+    }
+    final result = _mapper.mapRecords(raw, archived: true);
     return _finish(
       facts: result.facts,
       defects: result.defects,

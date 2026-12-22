@@ -129,6 +129,9 @@ void main() {
         // Der Satz vor dem geteilten Link (P94). Die PWA teilt nur den
         // Titel; vorläufig, Wortlaut offen als J80.
         'fact.shareText',
+        // Der Hinweis auf einem archivierten Fakt in der Akte (P96). Die PWA
+        // kennt kein Archiv; vorläufig, Wortlaut offen in J79.
+        'fact.archivedNote',
         // Laden ohne Netz (E-141). Die PWA nennt den Fakt dann „nicht
         // gefunden“ und zeigt im Reisebuch ein leeres Regal.
         'fact.loadFailed',

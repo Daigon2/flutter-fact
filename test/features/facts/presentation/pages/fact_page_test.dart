@@ -158,6 +158,8 @@ void main() {
     FakeSavedFactsRepository? savedOnServer,
     ThemeData? theme,
     FakeLinkSharer? sharer,
+    // Was der Gast schon gemerkt hat.
+    List<FactId> saved = const <FactId>[],
   }) async {
     useSurface(tester, size: size);
     final GoRouter router = GoRouter(
@@ -216,6 +218,10 @@ void main() {
           audioModeStoreProvider.overrideWithValue(
             InMemoryAudioModeStore(enabled: audioMode),
           ),
+          if (saved.isNotEmpty)
+            savedFactsStoreForAccountProvider(
+              null,
+            ).overrideWithValue(InMemoryCollectedFactsStore(saved)),
           collectedFactsStoreProvider.overrideWithValue(
             InMemoryCollectedFactsStore(
               collected ? const <FactId>[factId] : const <FactId>[],
@@ -360,6 +366,63 @@ void main() {
         await tester.pump(FactPage.noticeDuration);
       }
       semantics.dispose();
+    });
+  });
+
+  group('archiviert (P96, J79)', () {
+    testWidgets('lesbar, mit Hinweis, ohne Teilen und ohne Merken', (
+      tester,
+    ) async {
+      final FakeLinkSharer sharer = FakeLinkSharer();
+      await pumpFact(
+        tester,
+        fact: factFixture().copyWith(isArchived: true),
+        sharer: sharer,
+      );
+
+      expect(find.text('Die Glyptothek'), findsOneWidget);
+      expect(find.byKey(FactPage.archivedNoteKey), findsOneWidget);
+      expect(find.text(stringsOf().text('fact.archivedNote')), findsOneWidget);
+      // Ein geteilter Link führte auf eine Seite, die niemand sonst öffnen
+      // kann, und `set_saved(true)` lehnt der Server ab.
+      expect(find.byKey(FactPage.shareButtonKey), findsNothing);
+      expect(find.byKey(FactPage.saveButtonKey), findsNothing);
+      expect(find.byKey(FactPage.collectButtonKey), findsNothing);
+    });
+
+    testWidgets('englisch mit englischem Hinweis', (tester) async {
+      await pumpFact(
+        tester,
+        fact: factFixture().copyWith(isArchived: true),
+        language: AppLanguage.en,
+      );
+
+      expect(
+        find.text(stringsOf(AppLanguage.en).text('fact.archivedNote')),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('schon gemerkt: das Lesezeichen bleibt, zum Entfernen', (
+      tester,
+    ) async {
+      await pumpFact(
+        tester,
+        fact: factFixture().copyWith(isArchived: true),
+        saved: const <FactId>[factId],
+      );
+
+      expect(find.byKey(FactPage.saveButtonKey), findsOneWidget);
+    });
+
+    testWidgets('ein veröffentlichter Fakt trägt keinen Hinweis', (
+      tester,
+    ) async {
+      await pumpFact(tester, fact: factFixture());
+
+      expect(find.byKey(FactPage.archivedNoteKey), findsNothing);
+      expect(find.byKey(FactPage.shareButtonKey), findsOneWidget);
+      expect(find.byKey(FactPage.saveButtonKey), findsOneWidget);
     });
   });
 

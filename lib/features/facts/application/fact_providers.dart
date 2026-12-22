@@ -31,8 +31,11 @@
 /// dort.
 library;
 
+import 'package:fact_app/features/facts/application/collected_facts_providers.dart';
+import 'package:fact_app/features/facts/domain/archived_facts.dart';
 import 'package:fact_app/features/facts/domain/entities/fact.dart';
 import 'package:fact_app/features/facts/domain/entities/fact_batch.dart';
+import 'package:fact_app/features/facts/domain/failures/fact_failure.dart';
 import 'package:fact_app/features/facts/domain/repositories/fact_repository.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_id.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_query.dart';
@@ -81,6 +84,66 @@ final FutureProvider<List<Fact>> allFactsProvider = FutureProvider<List<Fact>>((
   final FactBatch batch = await repository.fetchFacts(query: FactQuery.all);
   return batch.facts;
 });
+
+/// Die archivierten Fakten, die das angemeldete Konto gesammelt hat (P96, J79).
+///
+/// ## Nur für Reisebuch und Akte
+///
+/// Karte, Jagd und Daily lesen [allFactsProvider], und dort kommt ein
+/// archivierter Fakt nie vor. Wer ihn sehen darf, liest
+/// [travelBookFactsProvider] oder [factByIdProvider].
+///
+/// ## Ein Gast fragt nicht
+///
+/// Ohne Konto antwortet der Server `42501`. Der Provider hängt am Konto: ein
+/// Wechsel fragt für das neue Konto neu, und nach dem Abmelden bleibt keine
+/// Liste der Vorgängerin stehen.
+///
+/// ## Scheitern ist still, und das ist Absicht
+///
+/// Kein Netz, keine Berechtigung, ein Server ohne die Funktion: das Reisebuch
+/// sieht dann aus wie vor P96, statt wegen einer Zusatzliste einen Fehler zu
+/// zeigen. Was das Repository meldet, landet in der Diagnose. Ohne stille
+/// Wiederholung, wie bei [fetchedFactProvider]: es gibt nichts, worauf ein
+/// Nutzer warten müsste. Neu gefragt wird beim nächsten Start oder
+/// Kontowechsel.
+final FutureProvider<List<Fact>> myArchivedFactsProvider =
+    FutureProvider<List<Fact>>((ref) async {
+      final String? account = ref.watch(collectedFactsAccountProvider);
+      if (account == null) {
+        return const <Fact>[];
+      }
+      final FactRepository repository = ref.watch(factRepositoryProvider);
+      try {
+        final FactBatch batch = await repository.fetchMyArchivedFacts();
+        return batch.facts;
+      } on FactFailure {
+        return const <Fact>[];
+      }
+    }, retry: (int retryCount, Object error) => null);
+
+/// Die Fakten des Reisebuchs: alle veröffentlichten und dazu die eigenen
+/// archivierten (P96, J79, E-216).
+///
+/// Das Regal zählt damit einen archivierten, gesammelten Fakt in Zähler und
+/// Nenner seiner Stadt weiter, wie der Server im Stadtfortschritt (E-215).
+/// Die Regel steht in [withArchivedFacts].
+///
+/// Scheitert die Liste der veröffentlichten Fakten, bleibt das ein Fehler
+/// dieses Providers; die archivierten scheitern nie, siehe
+/// [myArchivedFactsProvider].
+final FutureProvider<List<Fact>> travelBookFactsProvider =
+    FutureProvider<List<Fact>>((ref) async {
+      // Beide vor dem ersten `await` gelesen, aus demselben Grund wie oben.
+      final Future<List<Fact>> published = ref.watch(allFactsProvider.future);
+      final Future<List<Fact>> archived = ref.watch(
+        myArchivedFactsProvider.future,
+      );
+      return withArchivedFacts(
+        published: await published,
+        archived: await archived,
+      );
+    });
 
 /// Ein einzelner Fakt frisch vom Server, bei jedem Öffnen einmal.
 ///
@@ -132,6 +195,17 @@ final factByIdProvider = FutureProvider.autoDispose.family<Fact?, FactId>((
           facts.value?.where((Fact fact) => fact.id == id).firstOrNull,
     ),
   );
+  // P96: ein eigener archivierter Fakt. `public.facts` verbirgt ihn, der
+  // Einzelabruf liefert also `null`, und die Akte bliebe sonst leer.
+  final Fact? archived = ref.watch(
+    myArchivedFactsProvider.select(
+      (AsyncValue<List<Fact>> facts) =>
+          facts.value?.where((Fact fact) => fact.id == id).firstOrNull,
+    ),
+  );
   // Synchron, damit die Akte ohne ein Bild Ladekreis aufgeht.
-  return fetched ?? held ?? ref.watch(fetchedFactProvider(id).future);
+  return fetched ??
+      held ??
+      archived ??
+      ref.watch(fetchedFactProvider(id).future);
 }, retry: (int retryCount, Object error) => null);

@@ -210,6 +210,9 @@ class _FakeFactRepository implements FactRepository {
       );
 
   @override
+  Future<FactBatch> fetchMyArchivedFacts() async => FactBatch.empty;
+
+  @override
   Stream<FactBatch> watchFacts({FactQuery query = FactQuery.all}) =>
       throw UnsupportedError('nicht gebraucht');
 }

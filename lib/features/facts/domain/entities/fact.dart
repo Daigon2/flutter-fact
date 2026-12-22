@@ -51,6 +51,7 @@ class Fact {
     this.ratingCount = 0,
     this.isUserCreated = false,
     this.isApproved = false,
+    this.isArchived = false,
     this.createdBy,
     this.createdAtUtc,
     this.media,
@@ -143,6 +144,19 @@ class Fact {
   /// Fakten nur dem Ersteller, und ein Modell, das sie stillschweigend als
   /// veröffentlicht führt, würde diesen Unterschied verwischen.
   final bool isApproved;
+
+  /// Archiviert, und nur deshalb noch da, weil dieses Konto ihn gesammelt hat
+  /// (P96, J74, J79).
+  ///
+  /// Kommt aus `get_my_archived_facts()` und nie aus `public.facts`: dort ist
+  /// ein archivierter Fakt für niemanden mehr sichtbar. Die Zeile selbst sagt
+  /// es nicht, sie hat die Form einer Zeile aus `public.facts`. Gesetzt wird es
+  /// deshalb von dem, der die Zeile dort geholt hat (`FactMapper.mapRecords`
+  /// mit `archived: true`).
+  ///
+  /// Ein archivierter Fakt steht im Reisebuch und in der Akte, nie auf der
+  /// Karte, in der Jagd oder im Daily.
+  final bool isArchived;
 
   /// `created_by`, die Kennung des Erstellers bei Nutzer-Fakten.
   final String? createdBy;
@@ -288,6 +302,7 @@ class Fact {
     int? ratingCount,
     bool? isUserCreated,
     bool? isApproved,
+    bool? isArchived,
     String? createdBy,
     DateTime? createdAtUtc,
     FactMedia? media,
@@ -312,6 +327,7 @@ class Fact {
       ratingCount: ratingCount ?? this.ratingCount,
       isUserCreated: isUserCreated ?? this.isUserCreated,
       isApproved: isApproved ?? this.isApproved,
+      isArchived: isArchived ?? this.isArchived,
       createdBy: createdBy ?? this.createdBy,
       createdAtUtc: createdAtUtc ?? this.createdAtUtc,
       media: media ?? this.media,
@@ -341,6 +357,7 @@ class Fact {
       other.ratingCount == ratingCount &&
       other.isUserCreated == isUserCreated &&
       other.isApproved == isApproved &&
+      other.isArchived == isArchived &&
       other.createdBy == createdBy &&
       other.createdAtUtc == createdAtUtc &&
       other.media == media &&
@@ -366,6 +383,7 @@ class Fact {
     ratingCount,
     isUserCreated,
     isApproved,
+    isArchived,
     createdBy,
     createdAtUtc,
     media,
