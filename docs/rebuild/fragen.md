@@ -623,8 +623,8 @@ Spielerkarte zeigt deshalb bewusst keinen Titel (P10).
 Rangliste für alle gleich. Bis dahin 1, so gebaut.
 
 ### D32 Abzug je Hinweis: Zahl in der Funktion oder eigene Regel?
-**Dairen bestätigte am 22.12.2026 die Staffel 10/7/4/1.** Technischer Vorschlag
-von Codex: Abzug und Untergrenze vor dem ersten Produktionsdeploy versionieren
+**Dairen bestätigte am 22.12.2026 die Staffel 10/7/4/1 und gab vor:**
+Abzug und Untergrenze vor dem ersten Produktionsdeploy versionieren
 und ohne spätere Codeänderung anpassbar machen; siehe
 `docs/rebuild/antworten-dairen-2026-12-22.md`.
 **Lage, gebaut mit P91 (J30):** Hinweise kosten keine Münzen, aber jeder
@@ -645,7 +645,7 @@ gebuchte Betrag im Journal steht. Einzelheiten in
 `docs/rebuild/p91-einspielbarer-stand.md`.
 
 ### D33 Redaktionsverträge: vier Festlegungen in P93
-**Codex-Empfehlung vom 22.12.2026, noch nicht von Dairen bestätigt:**
+**Von Dairen am 22.12.2026 als Grundlage freigegeben:**
 Punkte 1 bis 3 als Startpunkt. Zu Punkt 4:
 Einreichungen in nicht unterstützten Sprachen mit `22023` ablehnen.
 Die Pipeline muss Rätsel-Operationen stabil wiederverwenden; vor
@@ -705,7 +705,7 @@ in einem Schritt in deinem Schema. Bis dahin bleibt es bei 1. Ich baue den
 Serverteil erst nach deinem Ja, als Migration zur Prüfung durch dich.
 
 ### D35 Melden, Blockieren, Namensfilter: zwei neue Tabellen zur Freigabe
-**Codex-Review vom 22.12.2026, noch keine Schemafreigabe:** Getrennte Blockarten und die
+**Von Dairen am 22.12.2026 als Grundlage freigegeben:** Getrennte Blockarten und die
 Startgrenzen sind vertretbar; P84 bleibt Teil der Prüfung vor Produktionsdeploy.
 Der spätere Kontolöschpfad muss Meldungen und Blocks einbeziehen.
 **Lage, gebaut mit P84:** Beide Stores verlangen Melden und Blockieren für
