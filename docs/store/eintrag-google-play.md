@@ -263,7 +263,7 @@ Alles als Text oder Foto eines Ortes, nichts davon als Darstellung.
 | Frage | Antwort |
 |---|---|
 | Altersgruppen der Zielgruppe | **16 bis 17** und **18 und älter** (J69) |
-| Könnte die App unbeabsichtigt Kinder ansprechen? | Nein. Begründung für Google: Die Inhalte sind Stadtgeschichte für Erwachsene, auch Gewaltverbrechen und NS-Zeit; die Registrierung verlangt die Bestätigung „mindestens 16“ (P90). Spielfigur und Münzen sind Beiwerk. [PRÜFEN: Google kann trotzdem nachfragen; die Antwort muss zu Screenshots und Icon passen (P87)] |
+| Könnte die App unbeabsichtigt Kinder ansprechen? | Nein. Begründung für Google: Die Inhalte sind Stadtgeschichte für Erwachsene, auch Gewaltverbrechen und NS-Zeit; die Registrierung verlangt die Bestätigung „mindestens 16“ (P90). Spielfigur und Münzen sind Beiwerk. [PRÜFEN: Google kann trotzdem nachfragen; die Antwort muss zu Screenshots und Icon passen. Die Bilder aus P87 zeigen auf der Karte die gezeichnete Spielfigur, dazu Münzen und Medaillen, sonst vor allem Text] |
 | Werbung | Nein |
 | Nachrichten-App, Gesundheits-App, Finanzfunktionen, Behörden-App | Nein |
 | COVID-19-Kontaktverfolgung | Nein |

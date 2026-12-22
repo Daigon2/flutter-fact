@@ -220,7 +220,6 @@ class _FilterButton extends StatelessWidget {
         child: Container(
           constraints: const BoxConstraints(minHeight: 48),
           padding: EdgeInsets.symmetric(horizontal: round ? 14 : 12),
-          alignment: Alignment.center,
           decoration: BoxDecoration(
             color: selected ? tint : null,
             borderRadius: BorderRadius.all(Radius.circular(round ? 24 : 8)),
@@ -230,12 +229,17 @@ class _FilterButton extends StatelessWidget {
                   : const Color(0x4D808080),
             ),
           ),
-          child: Text(
-            label,
-            maxLines: 1,
-            style: FactTypography.heading.copyWith(
-              fontSize: 13,
-              color: selected ? selectedInk : colors.ink2,
+          // `widthFactor`, sonst nimmt der Knopf im `Wrap` die ganze Breite
+          // und „Gesamt“ rutscht unter „Woche“ (E-269).
+          child: Center(
+            widthFactor: 1,
+            child: Text(
+              label,
+              maxLines: 1,
+              style: FactTypography.heading.copyWith(
+                fontSize: 13,
+                color: selected ? selectedInk : colors.ink2,
+              ),
             ),
           ),
         ),

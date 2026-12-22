@@ -95,7 +95,7 @@ die Frage vor die Kontoanlage.
 | Formulare Datensicherheit (Google) und App Privacy (Apple) | beide | nichts | Antworten aus dem Code ableiten | P86 |
 | Zielgruppe und Altersfreigabe | beide | Zielgruppe ab 16 (J69); die Registrierung lässt sich das bestätigen (P90) | Fragebogen zur Altersfreigabe, Zielgruppe „16 und älter“ angeben | P86, Janek |
 | Zugang für die Prüfer | beide | nichts | Prüferkonto mit Inhalt, Prüfnotizen, Video vom Sammeln in München | P85 |
-| Store-Texte, Icon, Grafiken, Screenshots Deutsch und Englisch | beide | Icon 1024 vorhanden | Texte, Feature-Grafik 1024×500, Screenshots | P86, P87 |
+| Store-Texte, Icon, Grafiken, Screenshots Deutsch und Englisch | beide | Icon 1024 vorhanden; Texte als Entwurf; Screenshots und Feature-Grafik 1024×500 vorläufig, mit Beispielgeschichten | Freigabe der Texte (J85), Bilder nach T0 neu aufnehmen, die für Apple im iOS-Simulator | P86, P87 |
 
 ## 4. Was für FACT besonders riskant ist
 
@@ -175,7 +175,9 @@ Alles, was ohne Konten und ohne Live-Datenbank geht, liegt als Paket in
 - **P85** Prüferkonto und Prüfnotizen, Checkliste für Tester
 - **P86** Store-Texte Deutsch und Englisch, Antworten für Datensicherheit,
   App Privacy und Altersfreigabe
-- **P87** Screenshots
+- **P87** Screenshots: gebaut am 22.12.2026, ein Befehl für beide Stores
+  (`docs/rebuild/p87-screenshots.md`). Offen: nach T0 neu aufnehmen, Satz für
+  Apple am Mac, J91
 - **P88** Absturzberichte: gebaut am 22.12.2026, ohne DSN aus. Offen: Projekt bei
   Sentry anlegen und dort die IP-Speicherung abschalten
   (`docs/rebuild/p88-absturzberichte.md`), J87
