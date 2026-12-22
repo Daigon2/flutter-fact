@@ -244,15 +244,130 @@ void main() {
       expect(find.text('ODER'), findsNothing);
     });
 
-    testWidgets('es gibt keinen Knopf für den Passwort-Reset', (tester) async {
-      // Bewusste Auslassung, siehe `LoginPage`: das Ziel des Rücksetz-Links
-      // wäre eine neue öffentliche Vertragsfläche, und der PKCE-Ablauf macht
-      // einen im Browser geöffneten Link unbrauchbar. Ein Knopf, der nichts
-      // tut, wäre schlechter als keiner.
+    testWidgets('ein gescheiterter Link aus der Mail führt hierher', (
+      tester,
+    ) async {
+      // P74: der Link kommt, während die App irgendwo steht. Die Anmeldung
+      // ist der Ort, an dem man einen neuen anfordert.
+      useDeviceSurface(tester);
+      useReducedMotion(tester);
+      await tester.pumpWidget(app(language: AppLanguage.de));
+      await tester.pumpAndSettle();
+      expect(find.byType(SplashPage), findsOneWidget);
+
+      auth.emitPasswordResetLinkFailure(const AuthResetLinkInvalid());
+      await tester.pumpAndSettle();
+
+      expect(find.byType(LoginPage), findsOneWidget);
+      expect(
+        find.text(
+          'Dieser Link ist abgelaufen oder wurde schon benutzt. Gib deine '
+          'E-Mail ein und tippe auf „Vergessen?“, dann bekommst du einen '
+          'neuen.',
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('auf Englisch erklärt er es englisch', (tester) async {
+      await pumpLogin(tester, language: AppLanguage.en);
+
+      auth.emitPasswordResetLinkFailure(const AuthResetLinkOtherDevice());
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text(
+          'Open the link on the phone where you requested it, or enter your '
+          'email here and tap “Forgot?”.',
+        ),
+        findsOneWidget,
+      );
+    });
+  });
+
+  group('Passwort vergessen (P74)', () {
+    testWidgets('ohne Adresse meldet es den Text der Quelle', (tester) async {
       await pumpLogin(tester);
 
+      await tapText(tester, 'Vergessen?');
+
+      expect(find.text('Bitte zuerst E-Mail eingeben.'), findsOneWidget);
+      expect(auth.passwordResetRequests, isEmpty);
+    });
+
+    testWidgets('schickt die Mail an die eingegebene Adresse', (tester) async {
+      await pumpLogin(tester);
+      await tester.enterText(inputOf(0), ' jan@example.de ');
+      await tester.pumpAndSettle();
+
+      await tapText(tester, 'Vergessen?');
+
+      expect(auth.passwordResetRequests, <String>['jan@example.de']);
+      expect(
+        find.text('✓ Passwort-Link an jan@example.de gesendet.'),
+        findsOneWidget,
+      );
+      expect(auth.signInCount, 0);
+    });
+
+    testWidgets('während des Sendens sagt der Knopf das', (tester) async {
+      auth.passwordResetGate = Completer<void>();
+      await pumpLogin(tester);
+      await tester.enterText(inputOf(0), 'jan@example.de');
+      await tester.pumpAndSettle();
+
+      await tapText(tester, 'Vergessen?');
+
+      expect(find.text('Wird gesendet…'), findsOneWidget);
       expect(find.text('Vergessen?'), findsNothing);
-      expect(find.text('Wird gesendet…'), findsNothing);
+      auth.passwordResetGate!.complete();
+      await tester.pumpAndSettle();
+      expect(find.text('Vergessen?'), findsOneWidget);
+    });
+
+    testWidgets('ein Fehlschlag steht in der Fehlerbox', (tester) async {
+      auth.passwordResetFailure = const AuthRateLimited();
+      await pumpLogin(tester);
+      await tester.enterText(inputOf(0), 'jan@example.de');
+      await tester.pumpAndSettle();
+
+      await tapText(tester, 'Vergessen?');
+
+      expect(find.textContaining('Passwort-Link an'), findsNothing);
+      expect(
+        find.text(
+          'Zu viele Versuche. Warte ein paar Minuten und versuch es dann '
+          'noch einmal.',
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('eine neue Mail löscht die Meldung zum alten Link', (
+      tester,
+    ) async {
+      await pumpLogin(tester);
+      auth.emitPasswordResetLinkFailure(const AuthResetLinkInvalid());
+      await tester.pumpAndSettle();
+      expect(find.textContaining('abgelaufen'), findsOneWidget);
+
+      await tester.enterText(inputOf(0), 'jan@example.de');
+      await tester.pumpAndSettle();
+      await tapText(tester, 'Vergessen?');
+
+      expect(find.textContaining('abgelaufen'), findsNothing);
+    });
+
+    testWidgets('„Vergessen?“ ist mindestens 48 Pixel hoch (J46)', (
+      tester,
+    ) async {
+      await pumpLogin(tester);
+
+      final Finder button = find.ancestor(
+        of: find.text('Vergessen?'),
+        matching: find.byType(SplashPressable),
+      );
+      expect(tester.getSize(button.first).height, greaterThanOrEqualTo(48));
     });
   });
 
@@ -330,9 +445,22 @@ void main() {
       // Die Gegenprobe: derselbe Abstand liegt zwischen den beiden Feldern.
       // Ohne sie wäre der Test auch dann grün, wenn die 12 zufällig aus einer
       // ganz anderen Quelle stammten.
+      // P74: gemessen an der Beschriftungszeile und nicht am Wort „PASSWORT“.
+      // Die Zeile trägt jetzt „Vergessen?“ mit 48 Pixeln Tippfläche (J46),
+      // die Beschriftung steht unten in ihr, direkt über dem Feld.
       final emailBottom = tester.getBottomLeft(boxOf(0)).dy;
-      final passwordLabelTop = tester.getTopLeft(find.text('PASSWORT')).dy;
+      final passwordLabelTop = tester
+          .getTopLeft(find.byType(AuthLabel).at(1))
+          .dy;
       expect(passwordLabelTop - emailBottom, 12);
+      final passwordLabelBottom = tester
+          .getBottomLeft(find.text('PASSWORT'))
+          .dy;
+      final emailLabelBottom = tester.getBottomLeft(find.text('E-MAIL')).dy;
+      expect(
+        tester.getTopLeft(boxOf(1)).dy - passwordLabelBottom,
+        tester.getTopLeft(boxOf(0)).dy - emailLabelBottom,
+      );
     });
   });
 

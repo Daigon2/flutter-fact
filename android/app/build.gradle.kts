@@ -5,7 +5,7 @@ plugins {
 }
 
 android {
-    namespace = "de.factapp.fact_app"
+    namespace = "com.factguide.app"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
@@ -15,8 +15,11 @@ android {
     }
 
     defaultConfig {
-        // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId = "de.factapp.fact_app"
+        // P81 (J71): eine Kennung für Android und iOS, nach dem ersten Upload
+        // nicht mehr änderbar. Das Schema des Passwort-Rücksprungs ist dieselbe
+        // Kennung (AndroidManifest.xml); test/app/app_id_config_test.dart prüft
+        // alle Stellen.
+        applicationId = "com.factguide.app"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion

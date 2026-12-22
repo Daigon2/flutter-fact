@@ -1,6 +1,7 @@
 import 'package:fact_app/features/identity/data/datasources/remote/auth_remote_data_source.dart';
 import 'package:fact_app/features/identity/domain/entities/auth_session.dart';
 import 'package:fact_app/features/identity/domain/entities/home_city_claim.dart';
+import 'package:fact_app/features/identity/domain/failures/auth_failure.dart';
 import 'package:fact_app/features/identity/domain/repositories/auth_repository.dart';
 import 'package:fact_app/kernel/city_id.dart';
 
@@ -58,6 +59,14 @@ class SupabaseAuthRepository implements AuthRepository {
 
   @override
   Stream<void> passwordRecoveries() => _remote.passwordRecoveries();
+
+  @override
+  Future<void> requestPasswordReset({required String email}) =>
+      _remote.requestPasswordReset(email: email);
+
+  @override
+  Stream<AuthFailure> passwordResetLinkFailures() =>
+      _remote.passwordResetLinkFailures();
 
   @override
   Future<void> updatePassword(String password) =>

@@ -46,6 +46,12 @@ abstract interface class AuthRemoteDataSource {
   /// Ein Ereignis je geöffnetem Link aus der Rücksetz-Mail, P40.
   Stream<void> passwordRecoveries();
 
+  /// Fordert die Rücksetz-Mail an, P74. Wirft [AuthFailure].
+  Future<void> requestPasswordReset({required String email});
+
+  /// Löst Links aus der Rücksetz-Mail ein und meldet die gescheiterten, P74.
+  Stream<AuthFailure> passwordResetLinkFailures();
+
   /// Setzt das Passwort des angemeldeten Kontos. Wirft [AuthFailure].
   Future<void> updatePassword(String password);
 

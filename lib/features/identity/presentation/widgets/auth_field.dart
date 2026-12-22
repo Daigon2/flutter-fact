@@ -1,25 +1,47 @@
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
+import 'package:fact_app/features/identity/presentation/widgets/splash_pressable.dart';
 import 'package:flutter/material.dart';
+
+/// Der rote Hinweis rechts in einer [AuthLabel], `hint` und `hintOnClick` in
+/// `screen-auth.jsx:58-76`. Einziger Aufrufer: „Vergessen?“ (P74).
+class AuthLabelAction {
+  /// Erzeugt den Hinweis. Ohne [onPressed] ist er reiner Text, wie in der
+  /// Quelle während des Sendens.
+  const AuthLabelAction({required this.text, this.onPressed});
+
+  /// Der Text, etwa `login.forgot`.
+  final String text;
+
+  /// Was ein Tipp tut, oder `null` für reinen Text.
+  final VoidCallback? onPressed;
+}
 
 /// Die Beschriftung über einem Eingabefeld,
 /// `02_Frontend/app/screen-auth.jsx:58-76` (`AuthLabel`).
 ///
-/// ## Der Hinweis rechts fehlt hier, und das ist Absicht
+/// ## Der Hinweis rechts (P74)
 ///
 /// Die Quelle kennt einen zweiten Inhalt in dieser Zeile: einen roten Hinweis,
 /// entweder als Knopf (mit `hintOnClick`) oder als reiner Text (ohne). Benutzt
-/// wird er an **genau einer** Stelle im ganzen Projekt, nämlich für "Vergessen?"
-/// am Passwortfeld der Anmeldung (`screen-auth.jsx:511`). Weil dieser Schritt
-/// den Passwort-Reset nicht baut (Begründung in `LoginPage`), gäbe es für den
-/// Hinweis keinen Aufrufer.
+/// wird er an genau einer Stelle, für „Vergessen?“ am Passwortfeld der
+/// Anmeldung (`screen-auth.jsx:624-625`), hier [action].
 ///
-/// Deshalb steht er hier nicht. Ein Parameter, den niemand setzt, ist kein
-/// Vorbau, sondern ungetesteter Code, der beim ersten echten Aufrufer trotzdem
-/// noch einmal angefasst wird. Wenn der Reset kommt, kommt er mit.
+/// **Abweichung von der Quelle:** der Knopf ist dort `padding: 8px 0;
+/// margin: -8px 0`, also etwa 33 Pixel hoch, ohne die Zeile zu verschieben.
+/// Hier misst er [AuthField.minTapSize] (J46), und in Flutter nimmt nur ein
+/// Knopf einen Tipp an, der auch so viel Platz belegt. Die Zeile wird deshalb
+/// 48 Pixel hoch; Beschriftung und Hinweis stehen unten in ihr, direkt über dem
+/// Feld, der zusätzliche Raum liegt darüber.
 class AuthLabel extends StatelessWidget {
   /// Erzeugt die Beschriftung.
-  const AuthLabel({required this.text, this.suffix, super.key});
+  const AuthLabel({required this.text, this.suffix, this.action, super.key});
+
+  /// `fontSize: 14` des Hinweises.
+  static const double actionFontSize = 14;
+
+  /// Der Hinweis rechts, oder `null`.
+  final AuthLabelAction? action;
 
   /// `fontSize: 9`.
   static const double fontSize = 9;
@@ -49,6 +71,45 @@ class AuthLabel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final Widget label = _label(context);
+    final AuthLabelAction? hint = action;
+    if (hint == null) {
+      return label;
+    }
+    final Widget hintText = Text(
+      hint.text,
+      style: FactTypography.heading.copyWith(
+        fontSize: actionFontSize,
+        color: context.factColors.redText,
+        decoration: hint.onPressed == null ? null : TextDecoration.underline,
+        decorationColor: context.factColors.redText,
+      ),
+    );
+    final Widget tapArea = ConstrainedBox(
+      constraints: const BoxConstraints(
+        minWidth: AuthField.minTapSize,
+        minHeight: AuthField.minTapSize,
+      ),
+      child: Align(
+        alignment: Alignment.bottomRight,
+        widthFactor: 1,
+        heightFactor: 1,
+        child: hintText,
+      ),
+    );
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.end,
+      children: <Widget>[
+        Expanded(child: label),
+        if (hint.onPressed case final VoidCallback onPressed)
+          SplashPressable(onPressed: onPressed, child: tapArea)
+        else
+          tapArea,
+      ],
+    );
+  }
+
+  Widget _label(BuildContext context) {
     final style = FactTypography.mono.copyWith(
       fontSize: fontSize,
       color: context.factColors.ink3Text,
@@ -103,6 +164,7 @@ class AuthField extends StatefulWidget {
     this.keyboardType,
     this.autofillHints,
     this.trailing,
+    this.labelAction,
     super.key,
   });
 
@@ -199,6 +261,9 @@ class AuthField extends StatefulWidget {
   /// Optionaler Anhang rechts in der Box, etwa der Sichtbarkeitsschalter.
   final Widget? trailing;
 
+  /// Optionaler Hinweis rechts in der Beschriftung, siehe [AuthLabel.action].
+  final AuthLabelAction? labelAction;
+
   @override
   State<AuthField> createState() => _AuthFieldState();
 }
@@ -238,7 +303,7 @@ class _AuthFieldState extends State<AuthField> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          AuthLabel(text: widget.label),
+          AuthLabel(text: widget.label, action: widget.labelAction),
           const SizedBox(height: AuthLabel.bottomSpacing),
           AnimatedContainer(
             duration: AuthField.focusDuration,

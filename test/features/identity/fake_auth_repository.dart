@@ -119,7 +119,10 @@ class FakeAuthRepository implements AuthRepository {
 
   /// Schließt den Strom. Für [close_sinks] und damit kein Test einen offenen
   /// Controller hinterlässt.
-  Future<void> close() => _sessions.close();
+  Future<void> close() async {
+    await _sessions.close();
+    await _resetLinkFailures.close();
+  }
 
   @override
   AuthSession currentSession() => _current;
@@ -262,6 +265,38 @@ class FakeAuthRepository implements AuthRepository {
 
   @override
   Stream<void> passwordRecoveries() => _recoveries.stream;
+
+  final StreamController<AuthFailure> _resetLinkFailures =
+      StreamController<AuthFailure>.broadcast();
+
+  /// Meldet einen Link aus der Rücksetz-Mail, der nicht einzulösen war (P74).
+  void emitPasswordResetLinkFailure(AuthFailure failure) =>
+      _resetLinkFailures.add(failure);
+
+  @override
+  Stream<AuthFailure> passwordResetLinkFailures() => _resetLinkFailures.stream;
+
+  /// Was [requestPasswordReset] wirft, oder `null` für Erfolg.
+  AuthFailure? passwordResetFailure;
+
+  /// Hält [requestPasswordReset] an, bis der Test ihn freigibt.
+  Completer<void>? passwordResetGate;
+
+  /// Alle Adressen, für die eine Rücksetz-Mail angefordert wurde.
+  final List<String> passwordResetRequests = <String>[];
+
+  @override
+  Future<void> requestPasswordReset({required String email}) async {
+    passwordResetRequests.add(email);
+    final open = passwordResetGate;
+    if (open != null) {
+      await open.future;
+    }
+    final problem = passwordResetFailure;
+    if (problem != null) {
+      throw problem;
+    }
+  }
 
   /// Was [updatePassword] wirft, oder `null` für Erfolg.
   AuthFailure? updatePasswordFailure;

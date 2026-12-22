@@ -43,6 +43,12 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     // Trennlinie auf Anmeldung und Registrierung (P46, E-125). Die PWA schrieb
     // das Wort fest auf Deutsch ins Markup.
     'auth.divider.or': 'oder',
+    // Link aus der Rücksetz-Mail, der sich nicht einlösen ließ (P74). Die PWA
+    // kennt den Fall nicht, ihr Link landet im Browser. Wortlaut vorläufig.
+    'auth.resetLink.invalid':
+        'Dieser Link ist abgelaufen oder wurde schon benutzt. Gib deine E-Mail ein und tippe auf „Vergessen?“, dann bekommst du einen neuen.',
+    'auth.resetLink.otherDevice':
+        'Öffne den Link auf dem Handy, auf dem du ihn angefordert hast. Oder gib hier deine E-Mail ein und tippe auf „Vergessen?“.',
     // Kategorie, die diese App-Version nicht kennt: Kapitel im Reisebuch, und
     // Name in Karte und Akte, falls der Server keinen mitschickt (P48).
     'cat.unknown': 'Weitere',
@@ -591,6 +597,10 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
   },
   AppLanguage.en: <String, String>{
     'auth.divider.or': 'or',
+    'auth.resetLink.invalid':
+        'This link has expired or was already used. Enter your email and tap “Forgot?” to get a new one.',
+    'auth.resetLink.otherDevice':
+        'Open the link on the phone where you requested it, or enter your email here and tap “Forgot?”.',
     'cat.unknown': 'Other',
     'challenge.hero.descSolo':
         'Crack the clues, solve riddles on the spot and collect facts as you go.',

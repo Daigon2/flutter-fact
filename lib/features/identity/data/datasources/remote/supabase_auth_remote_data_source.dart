@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:fact_app/core/types/operation_id.dart';
 import 'package:fact_app/features/identity/data/datasources/remote/auth_remote_data_source.dart';
+import 'package:fact_app/features/identity/data/password_reset_link.dart';
 import 'package:fact_app/features/identity/domain/entities/auth_session.dart';
 import 'package:fact_app/features/identity/domain/entities/home_city_claim.dart';
 import 'package:fact_app/features/identity/domain/failures/auth_failure.dart';
@@ -38,10 +39,14 @@ class SupabaseAuthRemoteDataSource implements AuthRemoteDataSource {
   ///
   /// Die Zeitlimits sind nur für Tests verstellbar; die App nimmt
   /// [authTimeout] und [shortAuthTimeout].
+  ///
+  /// `passwordResetLinks` sind die Rücksprünge aus der Passwort-Mail, in der
+  /// App aus `PasswordResetLinkInbox.links` (P74). Ohne sie kommt nie einer.
   SupabaseAuthRemoteDataSource(
     this._client, {
     this._timeout = authTimeout,
     this._shortTimeout = shortAuthTimeout,
+    this._passwordResetLinks = const Stream<Uri>.empty(),
   });
 
   /// Fehlercode für falsche Zugangsdaten.
@@ -204,6 +209,7 @@ class SupabaseAuthRemoteDataSource implements AuthRemoteDataSource {
   final SupabaseClient _client;
   final Duration _timeout;
   final Duration _shortTimeout;
+  final Stream<Uri> _passwordResetLinks;
 
   GoTrueClient get _auth => _client.auth;
 
@@ -394,16 +400,123 @@ class SupabaseAuthRemoteDataSource implements AuthRemoteDataSource {
 
   /// Das Ereignis `passwordRecovery` des Vendors, P40.
   ///
-  /// GoTrue meldet es, wenn die App über den Link aus der Rücksetz-Mail
-  /// geöffnet wurde (`gotrue_client.dart:458-459` und `:1061` in
-  /// `gotrue 2.27.2`); `supabase_flutter` liest eingehende Links selbst. Ohne
-  /// eingerichteten Deep Link kommt das Ereignis nie (Frage D5).
+  /// GoTrue meldet es, wenn der Code aus der Rücksetz-Mail eingetauscht ist
+  /// (`gotrue_client.dart:458-459` in `gotrue 2.27.2`). Eingetauscht wird seit
+  /// P74 in [passwordResetLinkFailures], nicht mehr im SDK.
   @override
   Stream<void> passwordRecoveries() => _auth.onAuthStateChange
       .where(
         (AuthState state) => state.event == AuthChangeEvent.passwordRecovery,
       )
       .map((AuthState _) {});
+
+  /// `resetPasswordForEmail`, `screen-auth.jsx:553-571`, P74.
+  ///
+  /// Die PWA schickt ihre Web-Adresse als Rücksprung mit. Hier ist es
+  /// [passwordResetRedirectUrl], und das ist Pflicht und nicht Geschmack:
+  /// `supabase_flutter` fordert die Mail im PKCE-Ablauf an und legt den
+  /// Code-Verifier auf **diesem** Gerät ab (`gotrue_client.dart:1113-1130`).
+  /// Ein Link, der woanders landet, lässt sich nicht eintauschen.
+  @override
+  Future<void> requestPasswordReset({required String email}) async {
+    try {
+      await _auth
+          .resetPasswordForEmail(email, redirectTo: passwordResetRedirectUrl)
+          .timeout(_timeout);
+    } catch (error, stackTrace) {
+      throw translateError(error, stackTrace);
+    }
+  }
+
+  /// Meldung von GoTrue, wenn der Code-Verifier fehlt
+  /// (`gotrue_client.dart:431` in `gotrue 2.27.2`). Die Ausnahme trägt keinen
+  /// Code, nur diesen Text.
+  static const String missingCodeVerifierMessage =
+      'Code verifier could not be found in local storage.';
+
+  /// Parameter, die einen Link mit fertiger Sitzung statt Code ausmachen.
+  static const List<String> implicitGrantParameters = <String>[
+    'access_token',
+    'refresh_token',
+  ];
+
+  /// Parameter, mit denen GoTrue einen Link als gescheitert zurückschickt.
+  static const List<String> linkErrorParameters = <String>[
+    'error',
+    'error_code',
+    'error_description',
+  ];
+
+  /// Löst jeden Rücksprung aus [_passwordResetLinks] ein und meldet die, die
+  /// scheitern, P74.
+  ///
+  /// Ein Erfolg kommt nicht hier an, sondern als `PASSWORD_RECOVERY` auf
+  /// [passwordRecoveries]: GoTrue meldet ihn beim Eintauschen selbst.
+  ///
+  /// Eingelöst wird nur, solange jemand zuhört. Bis dahin hält
+  /// `PasswordResetLinkInbox` die Links fest.
+  @override
+  Stream<AuthFailure> passwordResetLinkFailures() =>
+      _passwordResetLinks.asyncExpand((Uri link) async* {
+        try {
+          await redeemPasswordResetLink(link);
+        } on AuthFailure catch (failure) {
+          yield failure;
+        }
+      });
+
+  /// Tauscht den Code aus [link] gegen eine Sitzung, P74.
+  ///
+  /// ## Nur Code, nie ein fertiges Token
+  ///
+  /// `getSessionFromUrl` nimmt auch im PKCE-Modus einen Link mit
+  /// `access_token` an und meldet den Nutzer damit an, ohne zu prüfen, wer
+  /// ihn angefordert hat (`gotrue_client.dart:1014-1060`). Das Schema
+  /// `com.factguide.app` kann jede App und jede Webseite aufrufen; ein
+  /// untergeschobenes Token meldete den Nutzer im Konto eines Fremden an. Ein
+  /// solcher Link wird deshalb nicht eingelöst, sondern als ungültig gemeldet.
+  /// Die Mail unseres Projekts trägt im PKCE-Ablauf immer einen Code.
+  ///
+  /// ## Fehlerbild
+  ///
+  /// - kein Netz, Zeitlimit: [AuthBackendUnavailable], wie überall;
+  /// - zu viele Versuche: [AuthRateLimited];
+  /// - Verifier fehlt, also anderes Gerät: [AuthResetLinkOtherDevice];
+  /// - alles andere (abgelaufen, benutzt, Fehler im Link): [AuthResetLinkInvalid].
+  @visibleForTesting
+  Future<void> redeemPasswordResetLink(Uri link) async {
+    final Map<String, String> parameters = <String, String>{
+      ...Uri.splitQueryString(link.fragment),
+      ...link.queryParameters,
+    };
+    if (implicitGrantParameters.any(parameters.containsKey)) {
+      throw const AuthResetLinkInvalid(code: 'implicit_grant_refused');
+    }
+    // GoTrue schickt einen abgelaufenen oder benutzten Link mit Fehler statt
+    // Code zurück, etwa `error_code=otp_expired`. Das ist immer der Link und
+    // nie das Netz, auch wenn der Beschreibungstext anderes nahelegt.
+    if (linkErrorParameters.any(parameters.containsKey)) {
+      throw AuthResetLinkInvalid(
+        code: parameters['error_code'] ?? parameters['error'],
+      );
+    }
+    try {
+      await _auth.getSessionFromUrl(link).timeout(_timeout);
+    } catch (error, stackTrace) {
+      if (error is AuthException &&
+          error.message == missingCodeVerifierMessage) {
+        throw AuthResetLinkOtherDevice(
+          code: 'code_verifier_missing',
+          stackTrace: stackTrace,
+        );
+      }
+      final AuthFailure failure = translateError(error, stackTrace);
+      if (failure is AuthBackendUnavailable || failure is AuthRateLimited) {
+        throw failure;
+      }
+      throw AuthResetLinkInvalid(code: failure.code, stackTrace: stackTrace);
+    }
+  }
 
   /// `sb.auth.updateUser({ password })`, `screen-auth.jsx:927`, mit dem
   /// Zeitlimit der PWA.

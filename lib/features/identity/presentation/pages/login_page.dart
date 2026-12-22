@@ -10,10 +10,12 @@ import 'package:fact_app/features/identity/presentation/formatting/auth_failure_
 import 'package:fact_app/features/identity/presentation/navigation/return_to_origin.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/first_launch_providers.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/login_notifier.dart';
+import 'package:fact_app/features/identity/presentation/notifiers/password_reset_notifiers.dart';
 import 'package:fact_app/features/identity/presentation/widgets/auth_divider.dart';
 import 'package:fact_app/features/identity/presentation/widgets/auth_error_box.dart';
 import 'package:fact_app/features/identity/presentation/widgets/auth_field.dart';
 import 'package:fact_app/features/identity/presentation/widgets/auth_header.dart';
+import 'package:fact_app/features/identity/presentation/widgets/auth_notice_box.dart';
 import 'package:fact_app/features/identity/presentation/widgets/auth_oauth_row.dart';
 import 'package:fact_app/features/identity/presentation/widgets/auth_top_glow.dart';
 import 'package:fact_app/features/identity/presentation/widgets/splash_pressable.dart';
@@ -23,35 +25,19 @@ import 'package:go_router/go_router.dart';
 
 /// Die Anmeldung, `02_Frontend/app/screen-auth.jsx:428-556` (`LoginScreen`).
 ///
-/// ## Was hier absichtlich fehlt: der Passwort-Reset
+/// ## Passwort vergessen (P74)
 ///
-/// Der Bildschirm „Neues Passwort“ und das Ereignis `PASSWORD_RECOVERY` sind
-/// gebaut. Der Knopf zum Auslösen fehlt, bis die App einen Deep Link hat
-/// (Frage D5 in `docs/rebuild/fragen.md`), aus den Gründen unten.
+/// „Vergessen?“ am Passwort-Label fordert die Rücksetz-Mail an, wie
+/// `handleForgot` der Quelle (`screen-auth.jsx:553-571`): ohne Adresse
+/// `login.errResetNoEmail`, während des Sendens `login.sending` als reiner
+/// Text, danach `login.resetSent` im grünen Kasten. Anders als die Quelle
+/// führt der Link nicht auf eine Web-Adresse, sondern zurück in die App
+/// (`com.factguide.app://passwort-neu`, D5); `supabase_flutter` legt den
+/// Code-Verifier dafür auf diesem Gerät ab (PKCE).
 ///
-/// Die Quelle hängt am Passwort-Label einen Knopf "Vergessen?", der
-/// `resetPasswordForEmail` mit `redirectTo: window.location.origin + '/'`
-/// aufruft (`screen-auth.jsx:440-457`). Beides gibt es hier nicht, und zwar aus
-/// einem geprüften Grund, nicht aus Zeitmangel:
-///
-/// 1. **Eine Web-Origin existiert in einer App nicht.** Ein Deep-Link-Ziel für
-///    den Reset wäre eine neue öffentliche Vertragsfläche und gehört nicht in
-///    diesen Schritt.
-/// 2. **Der naheliegende Ausweg ist nachweislich kaputt.** `redirectTo`
-///    weglassen und die im Supabase-Projekt konfigurierte Standard-URL greifen
-///    lassen, würde eine Mail schicken, deren Link niemand einlösen kann:
-///    `supabase_flutter 2.17.2` benutzt standardmäßig
-///    `AuthFlowType.pkce` (`supabase-2.16.1`,
-///    `supabase_client_options.dart:42`), und `resetPasswordForEmail` legt den
-///    zugehörigen Code-Verifier **auf dem Gerät** ab
-///    (`gotrue_client.dart:1113-1130`). Der Link landet dann in der PWA, die den
-///    Verifier nicht hat, und der Tausch scheitert.
-///
-/// **Was der Nutzer sieht:** die Label-Zeile über dem Passwortfeld zeigt nur
-/// "PASSWORT". Kein Knopf, der nichts tut, und kein roter Text, der wie ein
-/// Knopf aussieht. Wer sein Passwort vergessen hat, setzt es solange über die
-/// PWA zurück. Das ist eine offene Stelle und gehört als solche in den
-/// Statusbericht, nicht als Kommentar an einen tauben Knopf.
+/// Ließ sich ein Link nicht einlösen, öffnet der Router diese Seite, und die
+/// Meldung aus `passwordResetLinkFailureProvider` steht in der Fehlerbox. Sie
+/// verschwindet, sobald der Nutzer handelt: neue Mail, Anmelden oder Zurück.
 ///
 /// ## "Angemeldet bleiben" gibt es hier nicht
 ///
@@ -196,6 +182,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
   /// `context.pop()` würde werfen; dann führt der Pfeil dorthin, wo die Quelle
   /// ihn hinführt.
   void _close() {
+    _dismissLinkFailure();
     if (context.canPop()) {
       context.pop();
       return;
@@ -206,7 +193,36 @@ class _LoginPageState extends ConsumerState<LoginPage> {
   /// `unawaited` und nicht `reportDetached`: dieses `Future` trägt keinen
   /// Schreibvorgang. Es kann auch nicht scheitern, weil [LoginNotifier.signIn]
   /// jeden Fehlschlag in seinen Zustand legt statt zu werfen.
-  void _submit() => unawaited(_signIn());
+  void _submit() {
+    _dismissLinkFailure();
+    // Die Quelle leert beim Anmelden die Meldung zur Mail (`setResetMsg('')`).
+    if (!ref.read(passwordResetRequestProvider).isLoading) {
+      ref.invalidate(passwordResetRequestProvider);
+    }
+    unawaited(_signIn());
+  }
+
+  /// „Vergessen?“, P74. `unawaited` aus demselben Grund wie bei [_submit]:
+  /// [PasswordResetRequestNotifier.request] legt jeden Fehlschlag in seinen
+  /// Zustand.
+  void _forgot() {
+    _dismissLinkFailure();
+    // Die Quelle leert die Fehlerbox der Anmeldung (`setError('')`). Nicht
+    // während einer laufenden Anmeldung: die verlöre sonst ihren Notifier.
+    if (!ref.read(loginProvider).isLoading) {
+      ref.invalidate(loginProvider);
+    }
+    unawaited(
+      ref
+          .read(passwordResetRequestProvider.notifier)
+          .request(email: _email.text),
+    );
+  }
+
+  /// Die Meldung zu einem gescheiterten Link ist mit der ersten Handlung
+  /// verbraucht.
+  void _dismissLinkFailure() =>
+      ref.read(passwordResetLinkFailureProvider.notifier).dismiss();
 
   Future<void> _signIn() async {
     final succeeded = await ref
@@ -329,6 +345,13 @@ class _LoginPageState extends ConsumerState<LoginPage> {
   /// Fremdanmeldungen. Warum das Kästchen fehlt, steht oben.
   Widget _form(AppStrings strings, AsyncValue<void> submission) {
     final submitting = submission.isLoading;
+    final AsyncValue<String?> reset = ref.watch(passwordResetRequestProvider);
+    // Eine Fehlerbox, wie in der Quelle (`AuthError msg={error}`): der Fehler
+    // der letzten Handlung, sonst die Meldung zum gescheiterten Link (P74).
+    final Object? error =
+        submission.error ??
+        reset.error ??
+        ref.watch(passwordResetLinkFailureProvider);
     return Padding(
       padding: const EdgeInsets.symmetric(
         horizontal: LoginPage.formHorizontalPadding,
@@ -336,11 +359,20 @@ class _LoginPageState extends ConsumerState<LoginPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          if (submission.error case final Object error)
+          if (error != null)
             AuthErrorBox(
               message: strings.text(
                 authFailureTextKey(error),
                 params: authFailureTextParams(error),
+              ),
+            ),
+          // `screen-auth.jsx:611-617`, derselbe grüne Kasten wie der Hinweis
+          // zur Bestätigungsmail der Registrierung.
+          if (reset case AsyncData<String?>(value: final String address))
+            AuthNoticeBox(
+              message: strings.text(
+                'login.resetSent',
+                params: <String, String>{'email': address},
               ),
             ),
           AuthField(
@@ -359,6 +391,13 @@ class _LoginPageState extends ConsumerState<LoginPage> {
             obscureText: !_passwordVisible,
             autofillHints: const <String>[AutofillHints.password],
             trailing: _passwordVisibilityToggle(strings),
+            // `screen-auth.jsx:624-625`: während des Sendens reiner Text.
+            labelAction: reset.isLoading
+                ? AuthLabelAction(text: strings.text('login.sending'))
+                : AuthLabelAction(
+                    text: strings.text('login.forgot'),
+                    onPressed: _forgot,
+                  ),
           ),
           Opacity(
             opacity: submitting ? LoginPage.submittingOpacity : 1,

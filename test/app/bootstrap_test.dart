@@ -41,6 +41,7 @@ import 'package:fact_app/features/facts/domain/collected_facts_store.dart';
 import 'package:fact_app/features/facts/domain/repositories/fact_repository.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_id.dart';
 import 'package:fact_app/features/identity/data/key_value_first_launch_store.dart';
+import 'package:fact_app/features/identity/data/password_reset_link.dart';
 import 'package:fact_app/features/identity/domain/entities/auth_session.dart';
 import 'package:fact_app/features/identity/domain/first_launch_store.dart';
 import 'package:fact_app/features/identity/domain/repositories/auth_repository.dart';
@@ -94,8 +95,10 @@ import '../support/fake_notifiers.dart';
 /// [productionOverrides] verlangt den Speicher ohne Standardwert: ein
 /// Standard dort wäre genau der stille Ausfall, den diese Datei überall
 /// sonst nachweist. Der Preis ist dieser Helfer.
-List<Override> _overrides({KeyValueStore? preferences}) =>
-    productionOverrides(preferences: preferences ?? InMemoryKeyValueStore());
+List<Override> _overrides({KeyValueStore? preferences}) => productionOverrides(
+  preferences: preferences ?? InMemoryKeyValueStore(),
+  passwordResetLinks: PasswordResetLinkInbox(),
+);
 
 /// Die Overrides des Betriebs.
 ///

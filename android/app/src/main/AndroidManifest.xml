@@ -34,6 +34,25 @@
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
+            <!-- P74 (D5): der Link aus der Passwort-Mail,
+                 com.factguide.app://passwort-neu. Eigenes Schema statt
+                 App Link: braucht keine Prüfdatei auf einem Server. Das
+                 Schema ist die App-Kennung (P81, J71). -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data
+                    android:scheme="com.factguide.app"
+                    android:host="passwort-neu"/>
+            </intent-filter>
+            <!-- P74: Flutter reicht eingehende Links sonst zusätzlich an den
+                 Router weiter, der für diese Adresse keine Route kennt. Den
+                 Link liest nur supabase_flutter (über app_links), die
+                 Anmeldung löst ihn ein. -->
+            <meta-data
+                android:name="flutter_deeplinking_enabled"
+                android:value="false"/>
         </activity>
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->

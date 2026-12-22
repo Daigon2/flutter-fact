@@ -76,6 +76,9 @@ void main() {
       expect(supplementTextsFor(AppLanguage.de).keys.toSet(), {
         // Trennlinie auf Anmeldung und Registrierung (P46, E-125).
         'auth.divider.or',
+        // Link aus der Rücksetz-Mail, der sich nicht einlösen ließ (P74).
+        'auth.resetLink.invalid',
+        'auth.resetLink.otherDevice',
         // Unbekannte Kategorie (P48), Schnitzeljagd ohne Freunde (P50, J35).
         'cat.unknown',
         'challenge.hero.descSolo',

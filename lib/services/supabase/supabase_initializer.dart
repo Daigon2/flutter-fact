@@ -14,10 +14,22 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 ///
 /// Mehrfachaufruf ist ungefährlich: `Supabase.initialize` erkennt eine bereits
 /// laufende Instanz und kehrt zurück, ohne sie neu aufzusetzen.
-Future<void> initializeSupabase(SupabaseConfig config) async {
+///
+/// [exchangeIncomingLink] entscheidet für jeden Link, der die App öffnet, ob
+/// `supabase_flutter` ihn selbst gegen eine Sitzung eintauscht
+/// (`detectSessionInUriPredicate`). Seit P74 setzt `bootstrap.dart` dort den
+/// Briefkasten der Anmeldung ein, der immer `false` sagt und selbst eintauscht.
+/// Ohne Angabe gilt die Heuristik des SDK.
+Future<void> initializeSupabase(
+  SupabaseConfig config, {
+  bool Function(Uri link)? exchangeIncomingLink,
+}) async {
   config.ensureUsable();
   await Supabase.initialize(
     url: config.url,
     publishableKey: config.publishableKey,
+    authOptions: FlutterAuthClientOptions(
+      detectSessionInUriPredicate: exchangeIncomingLink,
+    ),
   );
 }

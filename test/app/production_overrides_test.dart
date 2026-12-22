@@ -6,6 +6,7 @@ import 'package:fact_app/features/facts/application/collected_facts_providers.da
 import 'package:fact_app/features/facts/data/key_value_collected_facts_store.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_id.dart';
 import 'package:fact_app/features/identity/data/key_value_first_launch_store.dart';
+import 'package:fact_app/features/identity/data/password_reset_link.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/auth_providers.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/first_launch_providers.dart';
 import 'package:fact_app/services/diagnostics/console_diagnostic_sink.dart';
@@ -36,7 +37,10 @@ void main() {
     });
     final container = ProviderContainer(
       overrides: [
-        ...productionOverrides(preferences: preferences),
+        ...productionOverrides(
+          preferences: preferences,
+          passwordResetLinks: PasswordResetLinkInbox(),
+        ),
         authSessionProvider.overrideWith(SignedOutSession.new),
       ],
     );
@@ -58,7 +62,10 @@ void main() {
     // Ein Hintergrunddienst baut seinen eigenen Container neben dem der App.
     // `overrideWith` bleibt je Container faul und getrennt; ein geteilter
     // Speicher-Adapter wäre ein zweiter Besitzer desselben Zustands.
-    final overrides = productionOverrides(preferences: InMemoryKeyValueStore());
+    final overrides = productionOverrides(
+      preferences: InMemoryKeyValueStore(),
+      passwordResetLinks: PasswordResetLinkInbox(),
+    );
     final first = ProviderContainer(
       overrides: [
         ...overrides,
