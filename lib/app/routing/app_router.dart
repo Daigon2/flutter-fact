@@ -1,7 +1,9 @@
 import 'package:fact_app/app/routing/app_routes.dart';
 import 'package:fact_app/app/routing/route_guards.dart';
+import 'package:fact_app/features/identity/domain/failures/auth_failure.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/auth_providers.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/first_launch_providers.dart';
+import 'package:fact_app/features/identity/presentation/notifiers/password_reset_notifiers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -56,5 +58,17 @@ final appRouterProvider = Provider<GoRouter>((ref) {
   ref.listen(authSessionProvider, (_, _) => router.refresh());
   // P40: der dritte Zustand der Weiche, der Passwort-Reset.
   ref.listen(passwordRecoveryProvider, (_, _) => router.refresh());
+  // P74: ein Link aus der Rücksetz-Mail, der sich nicht einlösen ließ, öffnet
+  // die Anmeldung; dort steht die Meldung und „Vergessen?“ für einen neuen.
+  // Ein Ereignis und kein Zustand der Weiche: die Meldung ist mit der ersten
+  // Handlung verbraucht, eine Weiche hielte den Nutzer auf `/login` fest.
+  //
+  // Dieser Listener hält den Provider außerdem ab dem Start am Leben, und nur
+  // solange er lebt, werden Links eingelöst.
+  ref.listen(passwordResetLinkFailureProvider, (_, AuthFailure? next) {
+    if (next != null) {
+      router.go(const LoginRoute().location);
+    }
+  });
   return router;
 });

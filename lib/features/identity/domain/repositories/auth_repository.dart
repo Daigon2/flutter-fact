@@ -36,13 +36,12 @@ import 'package:fact_app/kernel/city_id.dart';
 /// [signOut] kam mit dem Profil. [passwordRecoveries] und [updatePassword]
 /// tragen den Bildschirm „Neues Passwort“.
 ///
-/// ## Was hier absichtlich fehlt
+/// ## Passwort vergessen (P74)
 ///
-/// **Die Rücksetz-Mail anfordern.** Siehe die Begründung in
-/// `presentation/pages/login_page.dart`: das Ziel des Rücksetz-Links ist ein
-/// Deep Link, und den gibt es noch nicht (Frage D5 in
-/// `docs/rebuild/fragen.md`). Eine Mail, deren Link die App nicht öffnet,
-/// wäre schlechter als keine.
+/// [requestPasswordReset] schickt die Mail, deren Link zurück in die App
+/// führt (`com.factguide.app://passwort-neu`, D5). Ein eingelöster Link kommt
+/// als [passwordRecoveries] an, ein gescheiterter als
+/// [passwordResetLinkFailures].
 abstract interface class AuthRepository {
   /// Der aktuelle Anmeldezustand, sofort und ohne Netz.
   AuthSession currentSession();
@@ -157,6 +156,21 @@ abstract interface class AuthRepository {
   /// Der Nutzer ist in diesem Moment angemeldet, muss aber noch ein neues
   /// Passwort wählen. Wirft nicht.
   Stream<void> passwordRecoveries();
+
+  /// Fordert eine Rücksetz-Mail für [email] an, `screen-auth.jsx:553-571`.
+  ///
+  /// Der Link darin führt in die App zurück und funktioniert nur auf diesem
+  /// Gerät. Ob es zur Adresse ein Konto gibt, verrät die Antwort nicht. Wirft
+  /// [AuthFailure], etwa [AuthRateLimited].
+  Future<void> requestPasswordReset({required String email});
+
+  /// Ein Fehlschlag je Link aus der Rücksetz-Mail, der sich nicht einlösen
+  /// ließ: [AuthResetLinkInvalid], [AuthResetLinkOtherDevice] oder
+  /// [AuthBackendUnavailable].
+  ///
+  /// Eingelöst wird, solange jemand zuhört; ein Erfolg kommt über
+  /// [passwordRecoveries]. Wirft nicht.
+  Stream<AuthFailure> passwordResetLinkFailures();
 
   /// Setzt das Passwort des angemeldeten Kontos, `screen-auth.jsx:927`.
   ///
@@ -297,6 +311,15 @@ final class _UnavailableAuthRepository implements AuthRepository {
 
   @override
   Stream<void> passwordRecoveries() => const Stream<void>.empty();
+
+  @override
+  Future<void> requestPasswordReset({required String email}) async {
+    throw _notConfigured;
+  }
+
+  @override
+  Stream<AuthFailure> passwordResetLinkFailures() =>
+      const Stream<AuthFailure>.empty();
 
   @override
   Future<void> updatePassword(String password) async {

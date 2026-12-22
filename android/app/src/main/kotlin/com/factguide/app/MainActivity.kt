@@ -1,4 +1,4 @@
-package de.factapp.fact_app
+package com.factguide.app
 
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine

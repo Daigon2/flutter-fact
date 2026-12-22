@@ -55,6 +55,7 @@ import 'package:fact_app/features/facts/data/repositories/supabase_fact_reposito
 import 'package:fact_app/features/facts/data/repositories/supabase_saved_facts_repository.dart';
 import 'package:fact_app/features/identity/data/datasources/remote/supabase_auth_remote_data_source.dart';
 import 'package:fact_app/features/identity/data/key_value_first_launch_store.dart';
+import 'package:fact_app/features/identity/data/password_reset_link.dart';
 import 'package:fact_app/features/identity/data/repositories/supabase_auth_repository.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/auth_providers.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/first_launch_providers.dart';
@@ -146,8 +147,15 @@ Future<void> bootstrap() async {
   final Stopwatch launchClock = Stopwatch()..start();
   WidgetsFlutterBinding.ensureInitialized();
 
+  // P74: der Link aus der Passwort-Mail kommt beim Kaltstart schon während
+  // `initializeSupabase`. Der Briefkasten hebt ihn auf, bis die Anmeldung
+  // zuhört, und muss deshalb vor dem SDK stehen.
+  final PasswordResetLinkInbox passwordResetLinks = PasswordResetLinkInbox();
   try {
-    await initializeSupabase(SupabaseConfig.fromEnvironment);
+    await initializeSupabase(
+      SupabaseConfig.fromEnvironment,
+      exchangeIncomingLink: passwordResetLinks.offer,
+    );
   } on SupabaseConfigurationError catch (error) {
     runApp(StartupFailureApp(problem: error.toString()));
     return;
@@ -178,7 +186,10 @@ Future<void> bootstrap() async {
 
   runApp(
     ProviderScope(
-      overrides: productionOverrides(preferences: preferences),
+      overrides: productionOverrides(
+        preferences: preferences,
+        passwordResetLinks: passwordResetLinks,
+      ),
       child: FactApp(launchVeilHold: LaunchVeil.holdAfter(launchClock.elapsed)),
     ),
   );
@@ -249,13 +260,21 @@ Future<void> markTourDevice(
 /// Der Preis ist, dass jeder Testaufruf den Speicher mitgeben muss. Das ist der
 /// richtige Preis: er ist einmal zu zahlen und im Test sichtbar.
 ///
+/// [passwordResetLinks] ist aus demselben Grund Pflicht (P74): es muss
+/// **derselbe** Briefkasten sein, den [bootstrap] an `initializeSupabase`
+/// gibt. Ein frischer als Standardwert nähme nie einen Link an, und der Link
+/// aus der Passwort-Mail öffnete die App, ohne dass etwas geschieht.
+///
 /// ## Warum die Kette hier steht und nicht neben der Implementierung
 ///
 /// `dependency-rules.md` gibt der App-Komposition Zugriff auf "all public
 /// feature entry points and services", und nur ihr. Ein Provider neben der
 /// Supabase-Implementierung wäre für `presentation` unerreichbar (Regel: kein
 /// Import aus `data`) und damit eine Falle für den nächsten Aufrufer.
-List<Override> productionOverrides({required KeyValueStore preferences}) {
+List<Override> productionOverrides({
+  required KeyValueStore preferences,
+  required PasswordResetLinkInbox passwordResetLinks,
+}) {
   return <Override>[
     // Ohne diesen Override bleibt `SilentDiagnosticSink` stehen, und die
     // nimmt jedes Ereignis an und verwirft es. Das ist der teuerste stille
@@ -271,7 +290,10 @@ List<Override> productionOverrides({required KeyValueStore preferences}) {
     ),
     authRepositoryProvider.overrideWith(
       (ref) => SupabaseAuthRepository(
-        SupabaseAuthRemoteDataSource(ref.watch(supabaseClientProvider)),
+        SupabaseAuthRemoteDataSource(
+          ref.watch(supabaseClientProvider),
+          passwordResetLinks: passwordResetLinks.links,
+        ),
       ),
     ),
     // Ohne diesen Override bleibt der Standard stehen, und der liefert nie

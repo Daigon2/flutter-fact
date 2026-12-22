@@ -91,6 +91,12 @@ damit nur `supabase_flutter` den Link liest. Dazu `resetPasswordForEmail` mit
 Link funktioniert nur auf dem Gerät, das die Mail angefordert hat (PKCE).
 Einzelheiten in `docs/rebuild/p40-anmeldung-profil.md`.
 
+**Gebaut (22.12.2026, P74 mit P81):** wie empfohlen, aber mit dem Schema
+`com.factguide.app` statt `de.factapp.fact` (J71), also
+`com.factguide.app://passwort-neu`. Den Eintrag im Supabase-Projekt und den
+Test mit echter Mail macht Dairen (`docs/handover/dairen-todo.md`, Must 5).
+Siehe `docs/rebuild/p74-p81-kennung-und-ruecksprung.md`.
+
 ### D6 Dürfen wir `url_launcher` direkt verwenden?
 **Lage:** Die Datenschutzerklärung steht im Profil seit P40 als markierbare
 Adresse, und in der Registrierung ist das Wort hervorgehoben, aber nicht

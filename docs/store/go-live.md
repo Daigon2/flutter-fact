@@ -79,7 +79,7 @@ die Frage vor die Kontoanlage.
 
 | Anforderung | Store | Stand im Repo | Was fehlt | Paket |
 |---|---|---|---|---|
-| App-Kennung endgültig (nach dem ersten Upload nicht mehr änderbar) | beide | entschieden 22.12.2026: `com.factguide.app` für Android und iOS (J71); heute noch drei alte Kennungen im Code | vereinheitlichen vor dem ersten Upload | P81 |
+| App-Kennung endgültig (nach dem ersten Upload nicht mehr änderbar) | beide | `com.factguide.app` für Android und iOS (J71), seit P81 am 22.12.2026 überall im Code, auch als Schema des Passwort-Rücksprungs; Debug-APK geprüft | erledigt; in Play Console und App Store Connect genau so anlegen | P81 |
 | Release-Signatur, AAB, Play App Signing | Google | Release mit Debug-Schlüssel signiert | Upload-Schlüssel außerhalb des Repos, `key.properties`, CI-Secret | P82, Dairen |
 | Target API 36 | Google | erfüllt (Flutter 3.44.1) | nichts | |
 | 16-KB-Speicherseiten (Updates ohne ab 01.02.2027 gesperrt) | Google | [ungeprüft] für MapLibre | Prüfung im APK Analyzer | P82 |
@@ -164,7 +164,7 @@ schiebt das Datum um eine Woche.
 Alles, was ohne Konten und ohne Live-Datenbank geht, liegt als Paket in
 `docs/rebuild/queue.md`:
 
-- **P81** App-Kennung (Frage mit Empfehlung)
+- **P81** App-Kennung `com.factguide.app` (erledigt 22.12.2026, mit P74)
 - **P82** Release-Builds vorbereiten: Android-Signatur über nicht eingecheckte
   Datei, AAB, 16-KB-Prüfung; iOS-Manifest, Verschlüsselungsangabe,
   Standort-Text Deutsch und Englisch, iPhone oder iPad

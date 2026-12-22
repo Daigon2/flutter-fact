@@ -166,3 +166,31 @@ final class AuthPasswordRejected extends AuthFailure {
   @override
   String get kind => 'passwordRejected';
 }
+
+/// Der Link aus der Rücksetz-Mail ließ sich nicht einlösen: abgelaufen, schon
+/// benutzt oder kein Link, den diese App annimmt (P74).
+///
+/// Ein neuer Link hilft, deshalb sagt der Text das. Ein Link mit fertigem
+/// Token statt Code fällt absichtlich auch hierher, siehe
+/// `SupabaseAuthRemoteDataSource.redeemPasswordResetLink`.
+final class AuthResetLinkInvalid extends AuthFailure {
+  /// Siehe [AuthFailure].
+  const AuthResetLinkInvalid({super.code, super.stackTrace});
+
+  @override
+  String get kind => 'resetLinkInvalid';
+}
+
+/// Der Link aus der Rücksetz-Mail kam auf einem Gerät an, das ihn nicht
+/// angefordert hat (P74).
+///
+/// PKCE legt den Schlüssel zum Einlösen auf dem anfordernden Gerät ab. Ein
+/// neuer Link, auf demselben fremden Gerät angefordert, funktioniert dort;
+/// der alte nur auf dem Gerät, von dem er kam.
+final class AuthResetLinkOtherDevice extends AuthFailure {
+  /// Siehe [AuthFailure].
+  const AuthResetLinkOtherDevice({super.code, super.stackTrace});
+
+  @override
+  String get kind => 'resetLinkOtherDevice';
+}

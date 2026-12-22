@@ -22,6 +22,7 @@ library;
 import 'package:fact_app/features/identity/domain/failures/auth_failure.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/login_notifier.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/new_password_notifier.dart';
+import 'package:fact_app/features/identity/presentation/notifiers/password_reset_notifiers.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/signup_notifier.dart';
 
 /// Schlüssel für falsche Zugangsdaten, PWA `screen-auth.jsx:174`.
@@ -71,6 +72,18 @@ const String newPasswordTooShortKey = 'auth.newPw.tooShort';
 /// `screen-auth.jsx:924`.
 const String newPasswordMismatchKey = 'auth.newPw.mismatch';
 
+/// Schlüssel für „Vergessen?“ ohne Adresse, PWA `screen-auth.jsx:556`.
+const String passwordResetEmailMissingKey = 'login.errResetNoEmail';
+
+/// Schlüssel für einen abgelaufenen oder schon benutzten Link aus der
+/// Rücksetz-Mail (P74). Die PWA kennt den Fall nicht: ihr Link landet im
+/// Browser, und ein Fehlschlag dort bleibt stumm. Wortlaut vorläufig.
+const String resetLinkInvalidKey = 'auth.resetLink.invalid';
+
+/// Schlüssel für einen Link aus der Rücksetz-Mail auf dem falschen Gerät
+/// (P74, PKCE). Wortlaut vorläufig.
+const String resetLinkOtherDeviceKey = 'auth.resetLink.otherDevice';
+
 /// Der i18n-Schlüssel, der [error] dem Nutzer erklärt.
 ///
 /// Nimmt bewusst `Object` und nicht [AuthFailure]: im Fehlerkanal der
@@ -89,7 +102,10 @@ String authFailureTextKey(Object error) {
     SignupUsernameUnusable() => authUsernameRequiredKey,
     NewPasswordTooShort() => newPasswordTooShortKey,
     NewPasswordMismatch() => newPasswordMismatchKey,
+    PasswordResetEmailMissing() => passwordResetEmailMissingKey,
     // Antworten des Backends.
+    AuthResetLinkInvalid() => resetLinkInvalidKey,
+    AuthResetLinkOtherDevice() => resetLinkOtherDeviceKey,
     AuthInvalidCredentials() => authInvalidLoginKey,
     AuthEmailNotConfirmed() => authEmailNotConfirmedKey,
     AuthEmailAlreadyRegistered() => authAlreadyRegisteredKey,

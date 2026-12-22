@@ -361,9 +361,10 @@ ausstehenden SQL-Stand, bevor er den Deploy wieder einschaltet.
 - [ ] **P95 Stadtbilder mit der App** (J20). Die 16 Bilder verkleinert als
   Assets, Bildnachweis bleibt, kein Abruf bei Wikimedia mehr.
 - [x] **P96 Archivierte Fakten im Reisebuch** (J79, E-216, E-218). Erledigt am 22.12.2026 (`docs/rebuild/p96-archivierte-im-reisebuch.md`): `get_my_archived_facts()` über das Fakten-Repository, nur Reisebuch und Akte, ohne Funktion am Server (`PGRST202`) alles wie vorher; Hinweis in der Akte vorläufig (J79), E-226, E-227.
-- [ ] **P74 Passwort-Rücksprung in die App** (D5). Setzt P81 voraus (Kennung `com.factguide.app`), daher P81 im selben Zug. `com.factguide.app://passwort-neu`
+- [x] **P74 Passwort-Rücksprung in die App** (D5). Setzt P81 voraus (Kennung `com.factguide.app`), daher P81 im selben Zug. `com.factguide.app://passwort-neu`
   in Android-Manifest und iOS-Info.plist, Empfang in der App, Seite „neues
   Passwort“. Tests. Die Redirect-URL in Supabase trägt Dairen ein.
+  Erledigt am 22.12.2026 (`docs/rebuild/p74-p81-kennung-und-ruecksprung.md`): „Vergessen?“ zurück, Link über `detectSessionInUriPredicate` selbst eingelöst, Fehlschlag mit Meldung auf der Anmeldung, fremde Tokens abgewiesen; E-229 bis E-231, Gerätetest mit echter Mail offen (Dairen, Must 5).
 - [ ] **P75 `pruefen.sh` in der Wegwerf-CI** (D12). Läuft in der CI gegen die
   lokale Datenbank; `laden.sql` und `entfernen.sql` nie gegen das Live-Projekt.
 - [x] **P76 Lösungen raus aus den Rätseltexten** (D9, E-101). Erledigt am 22.12.2026 mit P91. Seed bereinigen,
@@ -409,9 +410,10 @@ und Dairen und nie im Repository. Reihenfolge nach Vorlaufzeit.
   `ITSAppUsesNonExemptEncryption = false`, Standort-Text Deutsch und Englisch
   über `InfoPlist.strings`, `knownRegions` mit `de`, nur iPhone
   (`TARGETED_DEVICE_FAMILY = "1"`, Empfehlung). Kein echter Schlüssel im Repo.
-- [ ] **P81 App-Kennung `com.factguide.app`** (J71, entschieden 22.12.2026). Android
+- [x] **P81 App-Kennung `com.factguide.app`** (J71, entschieden 22.12.2026). Android
   `applicationId`, iOS Bundle ID und Deep-Link-Schema vereinheitlichen, Passwort-
   Rücksprung `com.factguide.app://passwort-neu`. Vor dem ersten Upload.
+  Erledigt am 22.12.2026 mit P74: `applicationId`, `namespace`, Kotlin-Paket, Bundle ID von Runner und RunnerTests, Schema; Debug-APK trägt `com.factguide.app`; E-228.
 - [ ] **P86 Store-Einträge.** Titel, Kurz- und Langtext Deutsch und Englisch;
   Antworten für Datensicherheit (Google), App Privacy (Apple), Altersfreigabe
   und Zielgruppe ab 16, abgeleitet aus dem Code. In `docs/store/`.

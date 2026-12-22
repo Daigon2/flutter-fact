@@ -73,6 +73,17 @@ Rules for any change: `CLAUDE.md` (applies to Codex too), rules at the top of
    mail templates in German and English. A paid SMTP provider is Janek's
    decision. Add the redirect `com.factguide.app://passwort-neu` (D5; app id decided 22.12.2026, J71) once the
    final app id is fixed (J71).
+   **App side built in P74/P81 (22.12.2026):** the app id is now
+   `com.factguide.app` on Android and iOS, "Forgot?" sends
+   `resetPasswordForEmail` with `redirectTo: com.factguide.app://passwort-neu`,
+   and the app redeems the PKCE code itself (expired, other-device and offline
+   links show a message; links carrying a ready `access_token` are refused).
+   What you need to do: in Authentication, URL Configuration, Redirect URLs of
+   the production project add exactly
+   `com.factguide.app://passwort-neu` (no trailing slash, no wildcard). Without
+   it GoTrue falls back to the site URL and the link cannot be redeemed. Then,
+   once SMTP works, test with one real reset mail on Android and iOS, as you
+   asked in your D5 answer. Details: `docs/rebuild/p74-p81-kennung-und-ruecksprung.md`.
 6. **Editor role and content path.** Give Janek's account the editor role in
    production so pipeline facts can go through the normal draft and approve
    path (no service-role import, your answer in PR #72). The editor contracts
@@ -135,7 +146,7 @@ Dairens Antworten" and "Go-live in den Stores". Top open packages, in order:
 | P93 | Editor contracts (hook, translation, puzzle, hint, external id): built, `docs/rebuild/p93-redaktionsvertraege.md` | built, yes or adjust (Must 6, D33) |
 | P94 | Share as link (`share_plus 13.3.1`): built, `docs/rebuild/p94-teilen.md`; links `www.fact-guide.com/fact/<id>` and `/daily/<id>`, website pages still missing (J80) | no |
 | P95 | City intro images bundled with the app | no |
-| P74 | Password reset return to the app, app id `com.factguide.app` | redirect entry (Must 5) |
+| P74 | Password reset return to the app, app id `com.factguide.app`: built (P74 and P81, `docs/rebuild/p74-p81-kennung-und-ruecksprung.md`) | redirect entry and real-mail test (Must 5) |
 | P75 | `pruefen.sh` in throwaway CI | no |
 | P76 | Puzzle solution markers (part of P91) | review |
 | P77 | Fix age instead of device clock in `collect_fact` | review |
