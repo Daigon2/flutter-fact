@@ -14,8 +14,8 @@ Damit wir schnell helfen können, nenn uns bitte:
 - was du gemacht hast und was dann passiert ist,
 - dein Telefon (zum Beispiel „Pixel 8“ oder „iPhone 15“) und die Version von
   Android oder iOS,
-- die Version von FACT (steht im Store bei der App) [PRÜFEN: ob die App ihre
-  Version selbst anzeigt (P83)],
+- die Version von FACT (steht im Profil unter „Rechtliches & Konto“; schreibst
+  du über „Hilfe und Kontakt“, steht sie schon in der Mail),
 - deinen Benutzernamen, falls es um dein Konto geht.
 
 Schick uns nie dein Passwort. Niemand von FACT fragt danach.

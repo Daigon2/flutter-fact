@@ -4,8 +4,9 @@ Stand 22.12.2026. **Alles hier sind Entwürfe für Janeks rechtliche Prüfung,
 keine geprüften Rechtstexte und keine Rechtsberatung.** Veröffentlicht werden
 sie auf `www.fact-guide.com`; wo genau, fragt J81 in `docs/rebuild/fragen.md`.
 Die App verlinkt bis dahin weiter die alte Seite der PWA
-(`lib/services/links/legal_links.dart`); das ändert erst P83 mit der Antwort
-auf J81.
+(`lib/services/links/legal_links.dart`). Impressum und Hilfe zeigt sie seit P83
+selbst an, ohne Website-Adresse (`docs/rebuild/p83-pflichtangaben.md`); die
+übrigen Adressen kommen mit der Antwort auf J81.
 
 | Seite | Deutsch | Englisch |
 |---|---|---|
@@ -70,8 +71,9 @@ Datenbank wurde nicht angesehen.
 
 ## Offene Punkte `[PRÜFEN]`
 
-Gezählt über alle zehn Seiten: 102 Stellen, 51 je Sprache (Datenschutz 21,
-Bedingungen 14, Hilfe 6, Impressum 5, Löschseite 5). Inhaltlich sind es diese:
+Gezählt über alle zehn Seiten: 100 Stellen, 50 je Sprache (Datenschutz 21,
+Bedingungen 14, Hilfe 5, Impressum 5, Löschseite 5; Stand nach P83). Inhaltlich
+sind es diese:
 
 **Vor dem Veröffentlichen zwingend:**
 
@@ -109,7 +111,8 @@ Bedingungen 14, Hilfe 6, Impressum 5, Löschseite 5). Inhaltlich sind es diese:
 
 13. OpenFreeMap: Betreiber, Serverstandort, Protokolle.
 14. Sprachausgabe unter Android: ob manche Stimmen Text an Google senden.
-15. Ob die App ihre Version anzeigt (für die Hilfe-Seite; P83).
+15. ~~Ob die App ihre Version anzeigt.~~ Erledigt mit P83: unter Rechtliches
+    und in der Support-Mail.
 16. Passwort-Mail funktioniert erst mit D5.
 
 ## Funde aus dieser Arbeit

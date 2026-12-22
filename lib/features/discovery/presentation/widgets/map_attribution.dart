@@ -1,0 +1,127 @@
+import 'dart:async';
+
+import 'package:fact_app/core/localization/app_strings.dart';
+import 'package:fact_app/core/localization/localization_providers.dart';
+import 'package:fact_app/core/theme/colors.dart';
+import 'package:fact_app/core/theme/typography.dart';
+import 'package:fact_app/services/links/legal_links.dart';
+import 'package:fact_app/services/links/link_providers.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+/// Der Kartennachweis, immer sichtbar auf der Karte (P83).
+///
+/// Die Kartendaten stammen von OpenStreetMap und stehen unter der Open
+/// Database License; die verlangt einen Hinweis, den man sieht, und einen Weg
+/// zur Lizenz. Die Kacheln, Schriften und Symbole kommen von OpenFreeMap
+/// (`assets/map/fact_map_style.json`), gebaut nach dem Schema von
+/// OpenMapTiles ([schemaCredit]). Die PWA schaltet den Nachweis auf der
+/// Hauptkarte ab (`attributionControl: false`, `screen-map.jsx:2934`, E-247).
+///
+/// ## Was MapLibre selbst zeigt, und warum das nicht reicht
+///
+/// `maplibre_gl 0.26.2` zeigt nur einen kleinen Knopf „i“ unten rechts, der
+/// einen Dialog mit dem Nachweis aus der TileJSON von OpenFreeMap öffnet. Der
+/// Text selbst ist nicht zu sehen. Abschalten lässt sich der Knopf aus Dart
+/// nicht (`MapLibreMapBuilder.java:19` setzt `attributionEnabled(true)`), und
+/// unter der schwebenden Tab-Leiste liegt er verdeckt (E-248). Dieser Nachweis
+/// ersetzt ihn deshalb nicht durch einen zweiten Knopf, sondern zeigt den Text
+/// und verlinkt die Urheberrechtsseite von OpenStreetMap.
+///
+/// Ein Tipp öffnet die Seite über `LinkOpener`; geht kein Browser auf, nennt
+/// eine Meldung die Adresse.
+class MapAttribution extends ConsumerWidget {
+  /// Erzeugt den Nachweis.
+  const MapAttribution({super.key});
+
+  /// Der Name des Kachel-Dienstes, eine Marke und keine Übersetzung.
+  static const String tileProvider = 'OpenFreeMap';
+
+  /// Das Kachelschema, nach dem OpenFreeMap seine Kacheln baut. Die TileJSON
+  /// von OpenFreeMap nennt es selbst als Nachweis (gelesen am 22.12.2026 auf
+  /// `tiles.openfreemap.org/planet`: „OpenFreeMap © OpenMapTiles Data from
+  /// OpenStreetMap“), deshalb steht es hier mit.
+  static const String schemaCredit = '© OpenMapTiles';
+
+  /// Abstand über der Tab-Leiste.
+  static const double bottomGap = 4;
+
+  /// Abstand zum linken Rand, bündig mit der Tab-Leiste
+  /// (`FloatingTabBar.sideInset`).
+  static const double sideInset = 12;
+
+  Future<void> _open(BuildContext context, WidgetRef ref) async {
+    // Vor der Lücke holen: danach ist der Kontext womöglich nicht mehr da.
+    final ScaffoldMessengerState? messenger = ScaffoldMessenger.maybeOf(
+      context,
+    );
+    final AppStrings strings = ref.read(appStringsProvider);
+    final bool opened = await ref
+        .read(linkOpenerProvider)
+        .open(openStreetMapCopyrightUri);
+    if (opened) return;
+    messenger
+      ?..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(
+            strings.text(
+              'map.attribution.openFailed',
+              params: const <String, String>{
+                'address': openStreetMapCopyrightAddress,
+              },
+            ),
+          ),
+        ),
+      );
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final AppStrings strings = ref.watch(appStringsProvider);
+    final FactColors colors = context.factColors;
+    final String label =
+        '${strings.text('map.attribution.osm')} · $tileProvider · '
+        '$schemaCredit';
+    return Semantics(
+      link: true,
+      container: true,
+      excludeSemantics: true,
+      label: label,
+      hint: strings.text('map.attribution.hint'),
+      onTap: () => unawaited(_open(context, ref)),
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () => unawaited(_open(context, ref)),
+        // 48 hoch für den Finger, sichtbar ist nur die schmale Zeile darin.
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 48, minWidth: 48),
+          child: Align(
+            alignment: Alignment.bottomLeft,
+            widthFactor: 1,
+            heightFactor: 1,
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: colors.surface.withValues(alpha: 0.9),
+                borderRadius: const BorderRadius.all(Radius.circular(6)),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                // Ohne Kürzen: bei großer Schrift bricht die Zeile um, statt
+                // den Nachweis abzuschneiden.
+                child: Text(
+                  label,
+                  style: FactTypography.bodyText.copyWith(
+                    fontSize: 10.5,
+                    height: 1.3,
+                    color: colors.ink2,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

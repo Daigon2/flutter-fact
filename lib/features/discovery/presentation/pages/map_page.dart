@@ -29,6 +29,7 @@ import 'package:fact_app/features/discovery/presentation/notifiers/map_mode_prov
 import 'package:fact_app/features/discovery/presentation/notifiers/map_settle_providers.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/user_location_providers.dart';
 import 'package:fact_app/features/discovery/presentation/user_marker_cues.dart';
+import 'package:fact_app/features/discovery/presentation/widgets/map_attribution.dart';
 import 'package:fact_app/features/discovery/presentation/widgets/map_top_chrome.dart';
 import 'package:fact_app/features/progression/application/progress_providers.dart';
 import 'package:fact_app/map/application/map_host_providers.dart';
@@ -1404,6 +1405,21 @@ class _MapPageState extends ConsumerState<MapPage> {
         // `FactBalloonOverlay`, damit beide dieselbe Kartenfläche als
         // Bezugspunkt für ihre Bildschirmlagen haben.
         const DiscoveryBalloonAnchor(),
+        // P83: der Kartennachweis, immer sichtbar, unten links knapp über
+        // der Tab-Leiste. Das untere `MediaQuery`-Padding ist hier die Höhe
+        // der Leiste (`Scaffold.extendBody` in `AppShell`). Über Ballons und
+        // Münzflug, unter Jagd-Pille, Karten und Top-Chrome, die alle höher
+        // liegen und ihn nicht verdecken.
+        Positioned(
+          left: MapAttribution.sideInset,
+          right: MapAttribution.sideInset,
+          bottom:
+              MediaQuery.paddingOf(context).bottom + MapAttribution.bottomGap,
+          child: const Align(
+            alignment: Alignment.bottomLeft,
+            child: MapAttribution(),
+          ),
+        ),
         // Die Jagd-Pille, `screen-map.jsx:1011-1135`: über der Tab-Leiste und
         // unter dem Top-Chrome, wie die Quelle sie zeigt. **Vor**
         // `MapTopChrome` im Baum, damit das Chrome bei einer zufälligen

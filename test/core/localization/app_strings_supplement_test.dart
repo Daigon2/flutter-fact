@@ -287,6 +287,26 @@ void main() {
         'moderation.error.gone',
         'moderation.error.unavailable',
         'username.notAllowed',
+        // P83: Impressum, Hilfe, Lizenzen, Version und Kartennachweis. Die
+        // PWA versteckt das Impressum und hat den Rest nicht (E-247, E-249,
+        // J84).
+        'profil.support',
+        'profil.supportOpenFailed',
+        'profil.supportMailSubject',
+        'profil.supportMailBody',
+        'profil.licenses',
+        'profil.version',
+        'imprint.operator',
+        'imprint.contact',
+        'imprint.email',
+        'imprint.responsible',
+        'imprint.dispute',
+        'imprint.disputeBody',
+        'imprint.mapData',
+        'imprint.mapDataBody',
+        'map.attribution.osm',
+        'map.attribution.hint',
+        'map.attribution.openFailed',
       });
     });
 
@@ -313,6 +333,7 @@ void main() {
         'fact.shareText':
             'Markenname, Mittelpunkt und Titel, sprachfrei wie '
             '"FACT · " in daily.shareText (P94)',
+        'profil.version': 'Version heißt auf Englisch Version (P83)',
       };
 
       final Map<String, String> deutsch = supplementTextsFor(AppLanguage.de);
@@ -380,11 +401,10 @@ void main() {
   });
 
   group('P47, der Wortlaut von Janek', () {
+    // `map.locPrime.bodyTrue` stand hier bis P83 mit Janeks Satz aus J13. Der
+    // war falsch (E-238) und ist ersetzt, die Wache dafür steht in der
+    // Gruppe „P83“ unten.
     const Map<String, (String, String)> decided = <String, (String, String)>{
-      'map.locPrime.bodyTrue': (
-        'Damit FACT dir zeigt, was um dich herum passiert ist, braucht die App deinen Standort. Er geht nur beim Sammeln an FACT und wird dort nicht gespeichert.',
-        'To show you what happened right where you are standing, FACT needs your location. It is only sent to FACT when you collect a story and is not stored.',
-      ),
       'tour.journal.body': (
         'Im Reisebuch findest du jede Geschichte wieder, die du gesammelt hast.',
         "Your Travel Book keeps every story you've collected.",
@@ -912,4 +932,66 @@ void main() {
       );
     });
   });
+
+  group(
+    'P83, die Standort-Erklärkarte sagt, was wirklich geschieht (E-238)',
+    () {
+      // Der Wortlaut ist vorläufig (J84) und darf sich ändern. Was nicht
+      // wieder verloren gehen darf: beide Fälle, in denen der Standort den
+      // Server erreicht, und kein Versprechen, er werde nicht gespeichert.
+      // Abschnitt 4 von `docs/legal/datenschutz.de.md` sagt dasselbe.
+      final Map<AppLanguage, (RegExp, RegExp, RegExp)> promises =
+          <AppLanguage, (RegExp, RegExp, RegExp)>{
+            AppLanguage.de: (
+              RegExp('sammel', caseSensitive: false),
+              RegExp('einreich', caseSensitive: false),
+              RegExp(
+                r'nicht\s+gespeichert|bleibt auf deinem',
+                caseSensitive: false,
+              ),
+            ),
+            AppLanguage.en: (
+              RegExp('collect', caseSensitive: false),
+              RegExp('submit', caseSensitive: false),
+              RegExp(r'not\s+stored|stays on your', caseSensitive: false),
+            ),
+          };
+
+      for (final AppLanguage language in AppLanguage.values) {
+        test(language.code, () {
+          final String text = AppStrings.of(
+            language,
+          ).text('map.locPrime.bodyTrue');
+          final (RegExp collect, RegExp submit, RegExp falsePromise) =
+              promises[language]!;
+
+          expect(text, matches(collect), reason: 'nennt das Sammeln');
+          expect(text, matches(submit), reason: 'nennt das Einreichen');
+          expect(
+            text,
+            isNot(matches(falsePromise)),
+            reason: 'verspricht nicht, dass nichts gespeichert wird',
+          );
+        });
+      }
+
+      test('der vorläufige Wortlaut aus J84', () {
+        expect(
+          AppStrings.of(AppLanguage.de).text('map.locPrime.bodyTrue'),
+          'Damit FACT dir zeigt, was um dich herum passiert ist, braucht die '
+          'App deinen Standort. FACT bekommt ihn nur in zwei Fällen: beim '
+          'Sammeln, um zu prüfen, ob du vor Ort bist, und wenn du eine eigene '
+          'Geschichte einreichst. Dann wird er als Ort der Geschichte '
+          'gespeichert.',
+        );
+        expect(
+          AppStrings.of(AppLanguage.en).text('map.locPrime.bodyTrue'),
+          'To show you what happened right where you are standing, FACT needs '
+          'your location. FACT only receives it in two cases: when you collect '
+          'a story, to check that you are really there, and when you submit a '
+          "story of your own. It is then saved as that story's location.",
+        );
+      });
+    },
+  );
 }

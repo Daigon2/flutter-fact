@@ -15,8 +15,8 @@ To help us help you quickly, please tell us:
 - what you did and what happened next,
 - your phone (for example "Pixel 8" or "iPhone 15") and the Android or iOS
   version,
-- the FACT version (shown in the store listing) [PRÜFEN: whether the app shows
-  its own version (P83)],
+- the FACT version (shown in your profile under "Legal & account"; if you
+  write via "Help and contact", it is already in the email),
 - your username, if it is about your account.
 
 Never send us your password. Nobody at FACT will ask for it.
