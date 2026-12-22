@@ -733,6 +733,25 @@ ergänzen, ohne Migration.
 
 ## An Janek
 
+### J85 Store-Texte für Google Play und App Store freigeben
+**Lage, mit P86:** Titel, Kurz- und Langtext, Apples Untertitel, Werbetext und
+Schlüsselwörter stehen Deutsch und Englisch in `docs/store/eintrag-google-play.md`
+und `eintrag-app-store.md`, mit gezählten Zeichen. Der Langtext beginnt mit zwei
+Münchner Beispielen (Lenin in Schwabing, die geflickte Fassade der Alten
+Pinakothek); beide müssen zum Start als Fakten live sein. Dazu die Antworten für
+Datensicherheit, App Privacy und die Altersfreigabe, mit 30 Stellen `[PRÜFEN]`.
+**Frage:** Passen Titel und Texte? Empfohlene Titel, gleich in beiden Stores:
+- Deutsch: „FACT: Stadtgeschichten“
+- Englisch: „FACT: City Stories“ (wie der Name der PWA)
+
+Apple-Untertitel: „Sammle Geschichten vor Ort“ / „Stories you collect on site“.
+**Möglichkeiten:** so nehmen; „vor Ort“ in den Titel ziehen („FACT:
+Stadtgeschichten vor Ort“, genau 30 Zeichen); München in den Titel (bindet
+den Eintrag an eine Stadt, obwohl weitere kommen sollen).
+**Empfehlung:** so nehmen. Ist der Name bei Apple vergeben, die längere
+Fassung mit „vor Ort“. Vor dem Einreichen stehen noch E-258 (Löschen in der
+App, P79) und die Adressen aus J81.
+
 ### J84 Standort-Satz auf der Karte und die Texte der Pflichtangaben
 **Lage, gebaut mit P83:** Dein Satz auf der Standort-Erklärkarte (J13) sagte
 „Er geht nur beim Sammeln an FACT und wird dort nicht gespeichert.“ Das stimmt

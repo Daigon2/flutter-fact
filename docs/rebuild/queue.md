@@ -415,9 +415,10 @@ und Dairen und nie im Repository. Reihenfolge nach Vorlaufzeit.
   `applicationId`, iOS Bundle ID und Deep-Link-Schema vereinheitlichen, Passwort-
   Rücksprung `com.factguide.app://passwort-neu`. Vor dem ersten Upload.
   Erledigt am 22.12.2026 mit P74: `applicationId`, `namespace`, Kotlin-Paket, Bundle ID von Runner und RunnerTests, Schema; Debug-APK trägt `com.factguide.app`; E-228.
-- [ ] **P86 Store-Einträge.** Titel, Kurz- und Langtext Deutsch und Englisch;
+- [x] **P86 Store-Einträge.** Titel, Kurz- und Langtext Deutsch und Englisch;
   Antworten für Datensicherheit (Google), App Privacy (Apple), Altersfreigabe
   und Zielgruppe ab 16, abgeleitet aus dem Code. In `docs/store/`.
+  Erledigt am 22.12.2026 als Entwürfe für Janek: `docs/store/eintrag-google-play.md` und `eintrag-app-store.md`, Zeichen per Skript gezählt, 30 Stellen `[PRÜFEN]`; Freigabe J85, Abweichungen E-256 bis E-258.
 - [ ] **P85 Prüferpaket.** Prüfnotizen Deutsch und Englisch, Ablauf für das
   Prüferkonto (was darin gesammelt, gekauft und eingereicht sein muss),
   Drehbuch für das Video vom Sammeln, Leitfaden für die Tester. In `docs/store/`.
