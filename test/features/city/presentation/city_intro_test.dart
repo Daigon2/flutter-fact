@@ -106,10 +106,7 @@ void main() {
       await pumpInvite(tester);
       expect(find.text('Willkommen in München'), findsOneWidget);
       expect(find.text('12 GESCHICHTEN HIER'), findsOneWidget);
-      expect(
-        find.text(cityIntroOf('muenchen')!.welcome.image!.credit),
-        findsOneWidget,
-      );
+      expect(find.text('Andrew Parlette · CC BY 2.0'), findsOneWidget);
     });
 
     testWidgets('eine Geschichte in der Einzahl, auf Englisch', (tester) async {
@@ -283,8 +280,10 @@ void main() {
 
     Future<void> tapSide(WidgetTester tester, double fraction) async {
       final Rect sheet = tester.getRect(find.byKey(CityIntroStory.sheetKey));
+      // Zwischen ✕ und Bildnachweis: der ist seit P95 ein Knopf und reicht bei
+      // doppelter Schrift auf 320 Pixeln bis auf Höhe 110 hinauf.
       await tester.tapAt(
-        Offset(sheet.left + sheet.width * fraction, sheet.top + 120),
+        Offset(sheet.left + sheet.width * fraction, sheet.top + 84),
       );
       await tester.pumpAndSettle();
     }
@@ -376,11 +375,14 @@ void main() {
     });
 
     testWidgets('jede Karte mit Stadtbild trägt den Nachweis', (tester) async {
-      // Wien hat nur ein Bild; die vier Geschichten zeigen es eingefärbt.
+      // Wien hat nur ein Bild; die vier Geschichten zeigen es noch einmal.
       await pumpIntro(tester, city: _wien);
-      final String credit = intro(_wien).welcome.image!.credit;
       for (var i = 0; i < 5; i++) {
-        expect(find.text(credit), findsOneWidget, reason: 'Karte $i');
+        expect(
+          find.text('Dietmar Rabich · CC BY-SA 4.0'),
+          findsOneWidget,
+          reason: 'Karte $i',
+        );
         if (i < 4) {
           await tapSide(tester, 0.8);
         }

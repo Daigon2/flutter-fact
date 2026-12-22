@@ -632,9 +632,12 @@ window.WalletCatOrder = ['hist'];
       expect(written, contains("de: 'Teststadt', en: 'Test City'"));
       expect(written, contains("number: '1 / 1'"));
       expect(written, contains('gradientStart: 0xFF1A3A5C'));
-      expect(written, contains("credit: 'Jemand · CC BY 2.0'"));
+      // P95: nur die Kennung. Datei und Nachweis liegen in der App.
+      expect(written, contains("pictureId: 'teststadt_1'"));
+      expect(written, isNot(contains('example.org')));
+      expect(written, isNot(contains('Jemand')));
       // Die zweite Karte hat nur einen Verlauf und damit kein Bild.
-      expect('CityIntroImage('.allMatches(written), hasLength(1));
+      expect('pictureId:'.allMatches(written), hasLength(1));
 
       expect(run(<String>['--check']).exitCode, 0);
     });
@@ -659,10 +662,10 @@ window.WalletCatOrder = ['hist'];
     );
     breaks('Kapitel nur deutsch', '"chapterEn": "Start", ', '', 'chapterEn');
     breaks(
-      'Bild ohne Nachweis',
-      '"credit": "Jemand · CC BY 2.0"',
-      '"credit": ""',
-      'credit',
+      'Bild ohne Adresse',
+      '"url": "https://example.org/a.jpg"',
+      '"url": ""',
+      'url',
     );
     breaks(
       'erste Karte ist keine Willkommenskarte',

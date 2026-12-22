@@ -5,8 +5,10 @@ import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/features/city/application/city_intro_providers.dart';
+import 'package:fact_app/features/city/application/city_pictures.dart';
 import 'package:fact_app/features/city/domain/entities/city.dart';
 import 'package:fact_app/features/city/domain/entities/city_intro.dart';
+import 'package:fact_app/features/city/domain/entities/city_picture.dart';
 import 'package:fact_app/features/city/presentation/widgets/city_heading.dart';
 import 'package:fact_app/features/city/presentation/widgets/city_intro_picture.dart';
 import 'package:flutter/material.dart';
@@ -153,11 +155,11 @@ class _CityIntroStoryState extends ConsumerState<CityIntroStory> {
     // Sonst bleibt die Bildfläche beim Blättern erst leer (`:219-222`). Ein
     // Fehlschlag ist hier keiner: die Anzeige hat ihren eigenen Rückfall.
     for (final CityIntroCard card in _cards) {
-      final CityIntroImage? image = card.image;
-      if (image != null) {
+      final CityPicture? picture = cityPictureOf(card);
+      if (picture != null) {
         unawaited(
           precacheImage(
-            cityIntroImageProvider(image.url),
+            cityPictureProvider(picture),
             context,
             onError: (_, _) {},
           ),
@@ -304,7 +306,7 @@ class _CityIntroStoryState extends ConsumerState<CityIntroStory> {
             height: hero,
             child: CityIntroPicture(
               card: card,
-              fallback: widget.intro.welcome.image,
+              fallback: cityPictureOf(widget.intro.welcome),
             ),
           ),
           Container(

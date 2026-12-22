@@ -229,8 +229,9 @@ voreingestellt sichtbar (J22). [PRÜFEN: ob Google eine voreingestellte
 Sichtbarkeit noch als „vom Nutzer veranlasst“ ansieht; sonst Benutzername als
 „geteilt“ angeben]
 
-**Nicht im Formular, aber in der Erklärung:** OpenFreeMap und Wikimedia
-bekommen beim Laden von Karte und Bildern die IP-Adresse. Google fragt die
+**Nicht im Formular, aber in der Erklärung:** OpenFreeMap bekommt beim Laden
+der Karte die IP-Adresse. Die Bilder der Stadt-Einführungen liegen seit P95 in
+der App und werden nicht mehr geladen. Google fragt die
 IP-Adresse nicht als eigenen Datentyp ab, solange daraus kein Standort
 abgeleitet wird.
 

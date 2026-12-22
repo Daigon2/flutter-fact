@@ -1,26 +1,23 @@
-import 'package:fact_app/core/theme/typography.dart';
+import 'package:fact_app/features/city/application/city_pictures.dart';
 import 'package:fact_app/features/city/domain/entities/city_intro.dart';
+import 'package:fact_app/features/city/domain/entities/city_picture.dart';
+import 'package:fact_app/features/city/presentation/widgets/city_picture_credit.dart';
 import 'package:flutter/material.dart';
 
-/// Höchste Breite, in der ein Bild entpackt wird.
-///
-/// Das Bild zu Rom ist in der Quelle das Original mit 4 MB. Ohne Grenze läge es
-/// in voller Auflösung im Speicher, für eine Fläche von knapp 400 Punkten.
-const int _decodeWidth = 1280;
-
-/// Das Bild unter [url], begrenzt auf [_decodeWidth].
+/// Das Stadtbild aus dem Bundle, nie aus dem Netz (P95).
 ///
 /// Eine Stelle für Anzeige und Vorladen: nur derselbe Anbieter trifft denselben
 /// Eintrag im Zwischenspeicher.
-ImageProvider<Object> cityIntroImageProvider(String url) =>
-    ResizeImage(NetworkImage(url), width: _decodeWidth);
+ImageProvider<Object> cityPictureProvider(CityPicture picture) =>
+    AssetImage(picture.assetPath);
 
 /// Die Bildfläche einer Karte: Verlauf, darüber das Bild, darauf der Nachweis.
 ///
 /// Hat die Karte kein eigenes Bild, steht das Stadtbild da, im Ton der Karte
-/// eingefärbt (`screen-city-intro.jsx:262-268`). **Der Nachweis steht in beiden
-/// Fällen.** Die Quelle lässt ihn auf eingefärbten Karten und auf der Einladung
-/// weg, obwohl die Lizenzen ihn verlangen (E-92).
+/// eingefärbt (`screen-city-intro.jsx:262-268`), oder unverändert, wenn seine
+/// Lizenz das Einfärben ausschließt ([CityPictureLicense.allowsTint], P95).
+/// **Der Nachweis steht in jedem Fall.** Die Quelle lässt ihn auf eingefärbten
+/// Karten und auf der Einladung weg, obwohl die Lizenzen ihn verlangen (E-92).
 class CityIntroPicture extends StatelessWidget {
   /// [fallback] ist das Stadtbild für Karten ohne eigenes.
   const CityIntroPicture({required this.card, this.fallback, super.key});
@@ -29,61 +26,38 @@ class CityIntroPicture extends StatelessWidget {
   final CityIntroCard card;
 
   /// Das Bild der Willkommenskarte.
-  final CityIntroImage? fallback;
+  final CityPicture? fallback;
 
   @override
   Widget build(BuildContext context) {
-    final CityIntroImage? image = card.image ?? fallback;
+    final CityPicture? own = cityPictureOf(card);
+    final CityPicture? picture = own ?? fallback;
+    final bool tinted =
+        own == null && picture != null && picture.license.allowsTint;
     final Color start = Color(card.gradientStart);
     final Color end = Color(card.gradientEnd);
     return Stack(
       fit: StackFit.expand,
       children: <Widget>[
         DecoratedBox(decoration: _gradient(start, end)),
-        if (image != null) ...<Widget>[
+        if (picture != null) ...<Widget>[
           Image(
-            image: cityIntroImageProvider(image.url),
+            image: cityPictureProvider(picture),
             fit: BoxFit.cover,
             excludeFromSemantics: true,
-            // Ohne Netz bleibt der Verlauf stehen. Ohne diesen Zweig würfe
-            // `Image` bei jedem Ladefehler.
+            // Lässt sich das Bild nicht lesen, bleibt der Verlauf stehen. Ohne
+            // diesen Zweig würfe `Image` bei jedem Ladefehler.
             errorBuilder: (_, _, _) => const SizedBox.shrink(),
           ),
-          if (card.image == null)
+          if (tinted)
             DecoratedBox(
               decoration: _gradient(start.withAlpha(0xE6), end.withAlpha(0xB3)),
             ),
           Align(
             alignment: Alignment.bottomRight,
-            child: Padding(
-              padding: const EdgeInsets.all(8),
-              // Auf dunklem Grund: die Quelle schreibt den Nachweis im hellen
-              // Aussehen cremefarben auf einen cremefarbenen Auslauf.
-              child: DecoratedBox(
-                decoration: const BoxDecoration(
-                  color: Color(0x99000000),
-                  borderRadius: BorderRadius.all(Radius.circular(6)),
-                ),
-                child: Padding(
-                  // Oben und unten 4 statt 2 (P67): mit 2 lag der Rand des
-                  // Schilds so knapp an der Schrift, dass die Kontrastprüfung
-                  // neben dem Schild maß, auf dem Bild selbst (`#4A7FA5`,
-                  // 4,0 : 1). Auf dem Schild steht die Schrift auch über
-                  // reinem Weiß noch bei 5,3 : 1.
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 6,
-                    vertical: 4,
-                  ),
-                  child: Text(
-                    image.credit,
-                    textAlign: TextAlign.end,
-                    style: FactTypography.bodyText.copyWith(
-                      fontSize: 11,
-                      color: const Color(0xFFFDF5E8),
-                    ),
-                  ),
-                ),
-              ),
+            child: CityPictureCreditBadge(
+              picture: picture,
+              tint: tinted ? CityPictureTint.here : CityPictureTint.none,
             ),
           ),
         ],

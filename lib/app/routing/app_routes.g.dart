@@ -69,6 +69,11 @@ RouteBase get $appShellRoute => StatefulShellRouteData.$route(
               hasOverriddenOnExit: false,
               factory: $ImprintRoute._fromState,
             ),
+            GoRouteData.$route(
+              path: 'image-credits',
+              hasOverriddenOnExit: false,
+              factory: $CityPictureCreditsRoute._fromState,
+            ),
           ],
         ),
       ],
@@ -192,6 +197,27 @@ mixin $ImprintRoute on GoRouteData {
 
   @override
   String get location => GoRouteData.$location('/profile/imprint');
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) =>
+      context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
+}
+
+mixin $CityPictureCreditsRoute on GoRouteData {
+  static CityPictureCreditsRoute _fromState(GoRouterState state) =>
+      const CityPictureCreditsRoute();
+
+  @override
+  String get location => GoRouteData.$location('/profile/image-credits');
 
   @override
   void go(BuildContext context) => context.go(location);

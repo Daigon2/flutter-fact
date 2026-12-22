@@ -237,6 +237,24 @@ void main() {
       expect(invite, findsOneWidget);
     });
 
+    testWidgets('der Bildnachweis öffnet sich, danach steht sie wieder da '
+        '(P95)', (tester) async {
+      await pumpHost(tester);
+      await tester.pump(_almost + _rest);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Andrew Parlette · CC BY 2.0'));
+      await tester.pumpAndSettle();
+      expect(
+        find.text('„Munich - View from Alter Peter“ von Andrew Parlette'),
+        findsOneWidget,
+      );
+
+      await tester.tap(find.text('Schließen'));
+      await tester.pumpAndSettle();
+      expect(find.text('Bildnachweis'), findsNothing);
+      expect(invite, findsOneWidget);
+    });
+
     testWidgets('„Nicht jetzt“ ist endgültig', (tester) async {
       await pumpHost(tester);
       await tester.pump(_almost + _rest);

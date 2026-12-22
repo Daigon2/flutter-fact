@@ -25,8 +25,8 @@ server. Your collection, saved facts, answers to the story of the day, an
 unfinished scavenger hunt and your settings stay on your device (section 10).
 
 Even as a guest, the app loads content over the internet: cities, facts and
-riddles from our server (section 9.1), map tiles from OpenFreeMap (9.4) and the
-pictures in city introductions from Wikimedia (9.5). As with any request on the
+riddles from our server (section 9.1) and map tiles from OpenFreeMap (9.4). The
+pictures in city introductions are part of the app (9.5). As with any request on the
 internet, each of these servers receives your IP address and technical details
 of the request. Guests collect on the device only, so your location is not sent
 to us. If you later create an account or sign in, the app moves your guest
@@ -202,13 +202,13 @@ tile server. [PRÜFEN: operator, server location and logging at OpenFreeMap]
 
 Map data comes from OpenStreetMap (© OpenStreetMap contributors).
 
-### 9.5 Wikimedia (pictures in city introductions)
+### 9.5 Pictures in city introductions
 
-The app loads the pictures in a city's introduction directly from
-upload.wikimedia.org. The Wikimedia Foundation, Inc. (USA) receives your IP
-address and learns which picture was requested. The legal basis is
-Art. 6(1)(f) GDPR. [PRÜFEN: host the pictures ourselves or keep it this way
-(E-239)]
+The pictures in a city's introduction are part of the app. Showing them does not
+request anything from the internet. The image credits contain links to Wikimedia
+Commons, Flickr and Creative Commons. Only when you tap one of them does your
+browser open the page, and the provider then receives your IP address. Its own
+privacy policy applies there.
 
 ### 9.6 Sentry (crash reports)
 
@@ -289,7 +289,7 @@ delete it.
 
 ## 14. Transfers outside the EU
 
-Supabase, Inc., the Wikimedia Foundation and Sentry are based in the USA. Where
+Supabase, Inc. and Sentry are based in the USA. Where
 data reaches the USA, we rely on the European Commission's adequacy decision
 for the EU-U.S. Data Privacy Framework if the provider is certified, and
 otherwise on the Commission's standard contractual clauses. [PRÜFEN:

@@ -733,6 +733,39 @@ ergänzen, ohne Migration.
 
 ## An Janek
 
+### J90 Welches Bild passt zu „Surfen mitten in der Stadt“?
+**Lage, gebaut mit P95:** Die letzte Karte zu München erzählt von den Surfern am
+Eisbach. Darüber steht jetzt ein gemeinfreies Foto, das den Bach mit Felsen im
+Englischen Garten zeigt, ohne Welle und ohne Surfer. Das Bild ist schön, zeigt
+aber nicht, wovon der Text spricht.
+**Möglichkeiten:**
+1. So lassen.
+2. Ein eigenes Foto von der Welle, auf dem niemand zu erkennen ist (von hinten
+   oder aus der Entfernung). Es braucht dann keinen fremden Nachweis.
+3. Den Text der Karte ändern. Das müsste in der PWA geschehen, weil der Text von
+   dort kommt.
+
+**Empfehlung:** 2, sobald du einmal dort bist. Bis dahin 1. Der Tausch ist eine
+Datei und ein Eintrag in `lib/features/city/application/city_pictures.dart`.
+
+### J89 Wortlaut der Bildnachweise
+**Lage, gebaut mit P95:** Auf jedem Stadtbild steht kurz „Urheber · Lizenz“. Ein
+Tipp öffnet den ganzen Nachweis, unter Rechtliches gibt es „Bildnachweise“ mit
+allen 16. Die PWA hat dafür keine Texte, sie sind vorläufig, in
+`app_strings_supplement.dart` unter `cityintro.credit.*`:
+- Einleitung der Seite: „Diese Fotos zeigt FACT in den Einführungen zu den
+  Städten. Danke an alle, die sie freigegeben haben.“ / „FACT shows these photos
+  in its introductions to the cities. Thanks to everyone who made them free to
+  use.“
+- Nachweis: „‚Titel‘ von Urheber“, dazu „Ausschnitt, verkleinert“, bei Bedarf
+  „eingefärbt“ oder „Autokennzeichen unkenntlich gemacht“.
+- Links: „Quelle: Wikimedia Commons“, „Original bei Flickr“, „Lizenz: CC BY 2.0“,
+  „Gemeinfrei, Erklärung des Urhebers“.
+
+**Frage:** Passt das so?
+**Empfehlung:** so lassen. Die Angaben zu Änderungen müssen bleiben, die Lizenzen
+verlangen sie; die Einleitung ist frei.
+
 ### J88 Auch native Abstürze an Sentry melden?
 **Lage, gebaut mit P88:** Die App meldet Fehler aus dem eigenen Dart-Code.
 Stürzt stattdessen nativer Code ab (die Karte, das Betriebssystem, zu wenig
@@ -891,9 +924,12 @@ nur als Klappfenster der Startseite, ohne eigene Adresse; `/impressum` und
 `/datenschutz` antworten mit 404. Für die Stores reicht das nicht. Die Domain
 hat außerdem noch keinen Mail-Eintrag (MX), `support@fact-guide.com` kann also
 noch keine Post empfangen.
-**Stand 22.12.2026:** Die Website-Sitzung hat `/impressum` und `/datenschutz`
-als eigene Seiten gebaut, live nach Janeks Freigabe. Für die übrigen acht Seiten
-gelten die Pfade aus Möglichkeit 1, angelegt werden sie mit den geprüften Texten.
+**Stand 22.12.2026:** `https://www.fact-guide.com/impressum` und `/datenschutz`
+sind live (gemessen, 200), ohne `www` leitet die Domain mit 301 weiter. Für die
+übrigen acht Seiten gelten die Pfade aus Möglichkeit 1, angelegt werden sie mit
+den geprüften Texten. **App und Store verlinken `/datenschutz` erst, wenn dort der
+Abschnitt für diese App steht:** heute beschreibt die Seite nur die Website und
+verweist für die App auf die PWA.
 **Frage:** Unter welchen Pfaden sollen die Seiten liegen? Und gibt es auf der
 Website schon eine Sprachumschaltung, an die sie sich halten müssen?
 **Möglichkeiten:**
@@ -1791,6 +1827,9 @@ Text in der App steckt. Janek hat nachgefragt, seine Antwort steht aus.
 Einzelheiten in `docs/rebuild/p42-p43-staedte.md`.
 **Entschieden (22.12.2026, Janek: „so wie du es am besten hältst“):** die 16
 Bilder verkleinert mit der App ausliefern, mit Bildnachweis (P95).
+**Gebaut am 22.12.2026:** alle 16 liegen in der App, drei davon durch
+gemeinfreie Bilder ersetzt. Einzelheiten in `docs/rebuild/p95-stadtbilder.md`,
+neue Fragen J89 und J90.
 
 ### J30 Kostet ein Hinweis beim Rätsel Münzen?
 **Lage:** Wer bei einem Rätsel nicht weiterkommt, kann sich einen Hinweis zeigen

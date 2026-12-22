@@ -2,6 +2,7 @@ import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
+import 'package:fact_app/core/widgets/page_back_header.dart';
 import 'package:fact_app/features/profile/domain/imprint_details.dart';
 import 'package:fact_app/services/links/legal_links.dart';
 import 'package:flutter/material.dart';
@@ -40,7 +41,7 @@ class ImprintPage extends ConsumerWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
-            _Header(
+            PageBackHeader(
               title: strings.text('profil.imprint'),
               backLabel: '‹ ${strings.text('tab.profil')}',
               onClose: onClose,
@@ -76,87 +77,6 @@ class ImprintPage extends ConsumerWidget {
                       body: strings.text('imprint.mapDataBody'),
                     ),
                   ],
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-/// Zurück und Titel, im Aufbau wie die Kopfzeile des Kiosks.
-class _Header extends StatelessWidget {
-  const _Header({
-    required this.title,
-    required this.backLabel,
-    required this.onClose,
-  });
-
-  final String title;
-  final String backLabel;
-  final VoidCallback onClose;
-
-  @override
-  Widget build(BuildContext context) {
-    final FactColors colors = context.factColors;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: colors.bg,
-        border: Border(bottom: BorderSide(color: colors.border)),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
-        child: Row(
-          spacing: 10,
-          children: <Widget>[
-            Semantics(
-              button: true,
-              excludeSemantics: true,
-              label: backLabel,
-              child: GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onTap: onClose,
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(
-                    minHeight: 48,
-                    minWidth: 48,
-                  ),
-                  child: Center(
-                    widthFactor: 1,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 14,
-                        vertical: 9,
-                      ),
-                      decoration: BoxDecoration(
-                        borderRadius: const BorderRadius.all(
-                          Radius.circular(999),
-                        ),
-                        border: Border.all(color: colors.border2),
-                      ),
-                      child: Text(
-                        backLabel,
-                        style: FactTypography.emphasis.copyWith(
-                          fontSize: 13,
-                          color: colors.ink,
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-            Expanded(
-              child: Semantics(
-                header: true,
-                child: Text(
-                  title,
-                  style: FactTypography.emphasis.copyWith(
-                    fontSize: 20,
-                    color: colors.ink,
-                  ),
                 ),
               ),
             ),

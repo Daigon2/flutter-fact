@@ -50,7 +50,7 @@ eine Antwort (J49 bis J51, D4, D17, D19, D23).
 | Ring um den Marker des Ziel-Fakts | `screen-map.jsx:4955-4966` (`p27-ballon-tipp.md`) | gebaut | P65 (`fact_card_target_providers.dart`, `factOverlayWithTarget`), E-171 |
 | Weg verschwindet, wenn man die Karte verschiebt | `screen-map.jsx:2948-2952` (`p27-ballon-tipp.md`) | fehlt | J51 |
 | Städte-Blatt am Stadtnamen | Delta B | gebaut | P42 |
-| Stadt-Intro bei Ankunft | Delta B | gebaut | P43; Bilder J20 |
+| Stadt-Intro bei Ankunft | Delta B | gebaut | P43; Bilder mit der App, P95 |
 | Münz- und Level-Blase, „Dein Weg“ | Delta A | gebaut | P35 (`level_path_sheet.dart`) |
 | Standort-Erklärkarte, GPS-Pille, Tempo-Sperre, Pause im Hintergrund | Delta A | gebaut | P36 |
 | Nachtkarte im dunklen Design | Delta A | gebaut | P36; zu sehen seit dem Design-Schalter (P60) |

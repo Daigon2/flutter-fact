@@ -24,7 +24,7 @@ void main() {
       for (final CityIntro intro in cityIntrosBySlug.values) {
         expect(intro.cards, hasLength(5), reason: intro.slug);
         expect(intro.welcome.chapter, isNull, reason: intro.slug);
-        expect(intro.welcome.image, isNotNull, reason: intro.slug);
+        expect(intro.welcome.pictureId, isNotNull, reason: intro.slug);
       }
     });
 

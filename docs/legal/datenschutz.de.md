@@ -27,8 +27,8 @@ des Tages, eine angefangene Schnitzeljagd und deine Einstellungen bleiben auf
 deinem Gerät (Abschnitt 10).
 
 Auch als Gast lädt die App Inhalte aus dem Netz: Städte, Fakten und Rätsel von
-unserem Server (Abschnitt 9.1), Kartenkacheln von OpenFreeMap (9.4) und die
-Bilder der Stadt-Einführungen von Wikimedia (9.5). Dabei erhält der jeweilige
+unserem Server (Abschnitt 9.1) und Kartenkacheln von OpenFreeMap (9.4). Die
+Bilder der Stadt-Einführungen sind Teil der App (9.5). Dabei erhält der jeweilige
 Server, wie bei jedem Abruf im Internet, deine IP-Adresse und technische
 Angaben zur Anfrage. Als Gast sammelst du nur auf dem Gerät; dein Standort geht
 dabei nicht an uns. Legst du später ein Konto an oder meldest dich an, übernimmt
@@ -212,13 +212,13 @@ Serverstandort und Protokollierung bei OpenFreeMap]
 
 Die Kartendaten stammen von OpenStreetMap (© OpenStreetMap-Mitwirkende).
 
-### 9.5 Wikimedia (Bilder der Stadt-Einführungen)
+### 9.5 Bilder der Stadt-Einführungen
 
-Die Bilder in der Einführung einer Stadt lädt die App direkt von
-upload.wikimedia.org. Dabei erhält die Wikimedia Foundation, Inc. (USA) deine
-IP-Adresse und erfährt, welches Bild abgerufen wurde. Rechtsgrundlage ist
-Art. 6 Abs. 1 lit. f DSGVO. [PRÜFEN: Bilder selbst hosten oder so lassen
-(E-239)]
+Die Bilder in der Einführung einer Stadt sind Teil der App. Um sie anzuzeigen,
+ruft die App nichts aus dem Netz ab. In den Bildnachweisen stehen Links zu
+Wikimedia Commons, Flickr und Creative Commons. Erst wenn du einen davon
+antippst, öffnet dein Browser die Seite, und der Anbieter erhält deine
+IP-Adresse. Dafür gilt seine eigene Datenschutzerklärung.
 
 ### 9.6 Sentry (Absturzberichte)
 
@@ -302,7 +302,7 @@ löschen wir es.
 
 ## 14. Übermittlung in Länder außerhalb der EU
 
-Supabase, Inc., die Wikimedia Foundation und Sentry sitzen in den USA. Soweit
+Supabase, Inc. und Sentry sitzen in den USA. Soweit
 dabei Daten in die USA gelangen, stützen wir uns auf den
 Angemessenheitsbeschluss der EU-Kommission für das EU-U.S. Data Privacy
 Framework, soweit der Anbieter zertifiziert ist, und sonst auf

@@ -17,6 +17,7 @@ deshalb nicht aus der Quelle übernommen.
 | Impressum | `ImprintPage`, Route `/profile/imprint` im Zweig des Profils | Betreiber, Anschrift, Mailadresse, Verantwortlicher nach MStV, Streitbeilegung, Kartendaten. Alles markierbar (`SelectionArea`), „‹ Profil“ führt zurück, die Tab-Leiste bleibt. |
 | Hilfe und Kontakt | Eintrag unter „Rechtliches & Konto“ | öffnet über `LinkOpener` eine Mail an `support@fact-guide.com` mit Betreff und der Version im Text. Geht kein Mailprogramm auf, nennt eine Meldung die Adresse. |
 | Lizenzen | Eintrag „Open-Source-Lizenzen“ | Flutters `showLicensePage` über dem ganzen Bildschirm, mit `FACT`, Version und dem Satz zu den Kartendaten als `applicationLegalese`. |
+| Bildnachweise | Eintrag „Bildnachweise“, seit P95 | alle Nachweise der Stadtbilder, `p95-stadtbilder.md`. Die Lizenzseite nennt seit P95 auch die Schriften und three.js. |
 | Version | letzte Zeile unter Rechtliches | „Version 1.0.0 (1)“. |
 | Kartennachweis | `MapAttribution` auf der Karte | „© OpenStreetMap-Mitwirkende · OpenFreeMap · © OpenMapTiles“ (EN „contributors“), immer unten links über der Tab-Leiste. Ein Tipp öffnet `www.openstreetmap.org/copyright`. |
 | Standort-Satz | `map.locPrime.bodyTrue` | nennt Sammeln und Einreichen, verspricht kein „nicht gespeichert“ mehr (E-238). |

@@ -67,6 +67,7 @@ import 'package:fact_app/features/challenges/presentation/pages/challenges_page.
 import 'package:fact_app/features/challenges/presentation/widgets/hunt_pill.dart';
 import 'package:fact_app/features/city/application/city_providers.dart';
 import 'package:fact_app/features/city/domain/entities/city.dart';
+import 'package:fact_app/features/city/presentation/pages/city_picture_credits_page.dart';
 import 'package:fact_app/features/collection/application/library_city_key.dart';
 import 'package:fact_app/features/collection/application/library_providers.dart';
 import 'package:fact_app/features/collection/presentation/pages/collection_page.dart';
@@ -168,6 +169,7 @@ part 'app_routes.g.dart';
           path: '/profile',
           routes: <TypedRoute<RouteData>>[
             TypedGoRoute<ImprintRoute>(path: 'imprint'),
+            TypedGoRoute<CityPictureCreditsRoute>(path: 'image-credits'),
           ],
         ),
       ],
@@ -641,6 +643,9 @@ class ProfileRoute extends GoRouteData with $ProfileRoute {
           // P83: Impressum in der App, Version für Hilfe und Lizenzseite.
           onOpenImprint: () =>
               unawaited(const ImprintRoute().push<void>(context)),
+          // P95: die Stadtbilder gehören `city` (Regel 8).
+          onOpenImageCredits: () =>
+              unawaited(const CityPictureCreditsRoute().push<void>(context)),
           appVersion: appVersionLabel,
         ),
   );
@@ -659,6 +664,21 @@ class ImprintRoute extends GoRouteData with $ImprintRoute {
     onClose: () =>
         context.canPop() ? context.pop() : const ProfileRoute().go(context),
   );
+}
+
+/// Alle Bildnachweise der Stadt-Intros, `/profile/image-credits` (P95). Im
+/// Zweig des Profils wie das Impressum.
+class CityPictureCreditsRoute extends GoRouteData
+    with $CityPictureCreditsRoute {
+  /// Erzeugt die Route.
+  const CityPictureCreditsRoute();
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) =>
+      CityPictureCreditsPage(
+        onClose: () =>
+            context.canPop() ? context.pop() : const ProfileRoute().go(context),
+      );
 }
 
 /// Was der Pass im Profil zeigt (P60), aus vier Features zusammengesetzt.
