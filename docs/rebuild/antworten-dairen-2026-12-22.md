@@ -25,7 +25,7 @@ Produktionsdeploys.
   Bereits gebuchte Käufe und Level-Boni werden bei späteren Preisänderungen
   nicht rückwirkend umgeschrieben.
 
-## Antwort auf D32: Änderbarkeit der Rätselwerte
+## Technischer Vorschlag zu D32: Änderbarkeit der Rätselwerte
 
 Die 10 Coins stammen schon aus einer versionierten Regel. Der Abzug von
 3 Coins je Hinweis und die Untergrenze von 1 Coin stehen dagegen derzeit fest
@@ -38,7 +38,7 @@ für neue Lösungen. Ein Test soll eine Regeländerung zwischen zwei Lösungen
 und die unveränderte alte Buchung belegen. Das ist eine eigene geprüfte
 SQL-Änderung per PR, keine manuelle Änderung der Produktivdatenbank.
 
-## Antworten auf weitere Datenbankfragen
+## Technische Empfehlungen zu weiteren Datenbankfragen
 
 - **D33 Redaktionsverträge:** Die vier Grundentscheidungen in P93 sind als
   Startpunkt sinnvoll: Faktkennung je Quelle, bestehender Freigabename mit
@@ -46,16 +46,18 @@ SQL-Änderung per PR, keine manuelle Änderung der Produktivdatenbank.
   in einer nicht unterstützten Sprache soll mit `22023` abgelehnt werden.
   Die Pipeline muss eine stabile `operation_id` für jedes Rätsel wiederverwenden;
   vor einem wiederholbaren Massenimport ist zusätzlich eine externe
-  Rätselkennung sinnvoll.
+  Rätselkennung sinnvoll. Diese Entscheidungen sind noch nicht von Dairen
+  bestätigt.
 - **D34 Altersbestätigung:** Kein Geburtsdatum speichern. Fassung und Zeitpunkt
   einer bestätigten Nutzungsbedingung zusammen mit der Alters-Selbstauskunft
-  erst einführen, wenn die Bedingungen fertig und versioniert sind.
+  erst einführen, wenn die Bedingungen fertig und versioniert sind. Das ist
+  eine Empfehlung, keine neue Freigabe zur Datenerfassung.
 - **D35 Melden und Blockieren:** Der vorgeschlagene getrennte Block für
   Spielerkarte/Rangliste und für Geschichten schützt die anonyme
   Autorzuordnung. Die Rollenbegrenzung und Grenzen von zehn Meldungen pro
   24 Stunden und 500 Blocks sind als Startwerte vertretbar. Vor dem Rollout
   die Redaktions-RPCs, RLS und den späteren Kontolöschpfad weiter prüfen;
-  P84 legt neue personengebundene Tabellen an.
+  P84 legt neue personengebundene Tabellen an; die Schemafreigabe steht aus.
 
 ## Technischer Abgleich
 
