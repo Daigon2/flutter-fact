@@ -35,8 +35,9 @@ us, no location.
 
 To create an account we need your email address, a password and a username.
 You may also pick a home city from the list of FACT cities. When you sign up,
-you confirm that you are at least 16 years old (section 13). [PRÜFEN: the
-confirmation is built in P90]
+you confirm that you are at least 16 years old (section 13). We store neither
+your age nor your date of birth. [PRÜFEN: confirmation in the app since P90,
+proof on the server open (D34)]
 
 With an account, we store the following on our server:
 

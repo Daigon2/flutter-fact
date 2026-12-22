@@ -182,10 +182,23 @@ void main() {
     return decoration.border!.top.color;
   }
 
+  /// Das Kästchen der Datenschutz-Zustimmung (P72).
+  Finder privacyBox() => find.byKey(SignupPage.privacyConsentKey);
+
+  /// Das Kästchen „mindestens 16“ (P90).
+  Finder ageBox() => find.byKey(SignupPage.ageConfirmationKey);
+
   /// Tippt einen Username und lässt die Prüfung ablaufen.
   Future<void> enterUsername(WidgetTester tester, String value) async {
     await tester.enterText(usernameInput(), value);
     await tester.pump(UsernameCheckNotifier.checkDelay);
+  }
+
+  Future<void> tick(WidgetTester tester, Finder box) async {
+    await tester.ensureVisible(box);
+    await tester.pump();
+    await tester.tap(box);
+    await tester.pump();
   }
 
   /// Füllt das Formular vollständig aus.
@@ -195,16 +208,17 @@ void main() {
     String email = 'jan@example.de',
     String password = 'geheim',
     bool acceptTerms = true,
+    bool confirmAge = true,
   }) async {
     await enterUsername(tester, username);
     await tester.enterText(authFieldInput(0), email);
     await tester.enterText(authFieldInput(1), password);
     await tester.pump();
     if (acceptTerms) {
-      await tester.ensureVisible(find.byType(AuthCheckbox));
-      await tester.pump();
-      await tester.tap(find.byType(AuthCheckbox));
-      await tester.pump();
+      await tick(tester, privacyBox());
+    }
+    if (confirmAge) {
+      await tick(tester, ageBox());
     }
   }
 
@@ -306,7 +320,7 @@ void main() {
       // `signup.consent` mit `{privacy}` (`screen-auth.jsx:878-886`).
       await pumpSignup(tester);
 
-      final checkbox = tester.widget<AuthCheckbox>(find.byType(AuthCheckbox));
+      final checkbox = tester.widget<AuthCheckbox>(privacyBox());
       expect(
         checkbox.label,
         'Ich habe die Datenschutzerklärung gelesen und bin einverstanden.',
@@ -324,7 +338,7 @@ void main() {
       tester,
     ) async {
       await pumpSignup(tester);
-      await tester.ensureVisible(find.byType(AuthCheckbox));
+      await tester.ensureVisible(privacyBox());
       await tester.pumpAndSettle();
 
       await tester.tapOnText(
@@ -335,27 +349,21 @@ void main() {
       expect(links.opened, <Uri>[privacyPolicyUri]);
       // Der Tipp auf den Link setzt das Kästchen nicht: wer liest, hat noch
       // nicht eingewilligt.
-      expect(
-        tester.widget<AuthCheckbox>(find.byType(AuthCheckbox)).checked,
-        isFalse,
-      );
+      expect(tester.widget<AuthCheckbox>(privacyBox()).checked, isFalse);
     });
 
     testWidgets('ein Tipp neben den Link setzt weiter das Kästchen', (
       tester,
     ) async {
       await pumpSignup(tester);
-      await tester.ensureVisible(find.byType(AuthCheckbox));
+      await tester.ensureVisible(privacyBox());
       await tester.pumpAndSettle();
 
       await tester.tapOnText(find.textRange.ofSubstring('einverstanden'));
       await tester.pumpAndSettle();
 
       expect(links.opened, isEmpty);
-      expect(
-        tester.widget<AuthCheckbox>(find.byType(AuthCheckbox)).checked,
-        isTrue,
-      );
+      expect(tester.widget<AuthCheckbox>(privacyBox()).checked, isTrue);
     });
 
     testWidgets('ein Screenreader erreicht den Link als eigene Aktion', (
@@ -364,7 +372,7 @@ void main() {
       final SemanticsHandle semantics = tester.ensureSemantics();
       await pumpSignup(tester);
 
-      final SemanticsNode node = tester.getSemantics(find.byType(AuthCheckbox));
+      final SemanticsNode node = tester.getSemantics(privacyBox());
       final int actionId = CustomSemanticsAction.getIdentifier(
         const CustomSemanticsAction(label: 'Datenschutzerklärung'),
       );
@@ -385,7 +393,7 @@ void main() {
     ) async {
       links.succeeds = false;
       await pumpSignup(tester);
-      await tester.ensureVisible(find.byType(AuthCheckbox));
+      await tester.ensureVisible(privacyBox());
       await tester.pumpAndSettle();
 
       await tester.tapOnText(
@@ -421,6 +429,46 @@ void main() {
         expect(find.text(text), findsOneWidget, reason: text);
       }
       expect(find.text('Leg los.'), findsNothing);
+    });
+
+    testWidgets('unter der Zustimmung steht ein eigenes Kästchen für das '
+        'Alter, beim Öffnen leer (P90)', (tester) async {
+      await pumpSignup(tester);
+
+      final AuthCheckbox age = tester.widget<AuthCheckbox>(ageBox());
+      expect(age.label, 'Ich bin mindestens 16 Jahre alt.');
+      expect(age.checked, isFalse);
+      // Kein Link und keine Hervorhebung: es gibt nichts nachzulesen.
+      expect(age.link, isNull);
+      expect(age.labelSpans, isNull);
+      expect(find.byType(AuthCheckbox), findsNWidgets(2));
+      expect(
+        tester.getTopLeft(ageBox()).dy,
+        greaterThan(tester.getTopLeft(privacyBox()).dy),
+      );
+    });
+
+    testWidgets('ein Tipp setzt nur das Alterskästchen, ein zweiter nimmt es '
+        'zurück', (tester) async {
+      await pumpSignup(tester);
+
+      await tick(tester, ageBox());
+      expect(tester.widget<AuthCheckbox>(ageBox()).checked, isTrue);
+      expect(tester.widget<AuthCheckbox>(privacyBox()).checked, isFalse);
+
+      await tick(tester, ageBox());
+      expect(tester.widget<AuthCheckbox>(ageBox()).checked, isFalse);
+    });
+
+    testWidgets('auf Englisch heißt das Alterskästchen englisch', (
+      tester,
+    ) async {
+      await pumpSignup(tester, language: AppLanguage.en);
+
+      expect(
+        tester.widget<AuthCheckbox>(ageBox()).label,
+        'I am at least 16 years old.',
+      );
     });
 
     testWidgets('Trenner und Passwortstärke sind auf Englisch englisch', (
@@ -951,13 +999,54 @@ void main() {
       await tester.enterText(authFieldInput(0), 'jan@example.de');
       await tester.enterText(authFieldInput(1), 'geheim');
       await tester.pump();
-      await tester.ensureVisible(find.byType(AuthCheckbox));
-      await tester.pump();
-      await tester.tap(find.byType(AuthCheckbox));
-      await tester.pump();
+      await tick(tester, privacyBox());
+      await tick(tester, ageBox());
       await submit(tester);
 
       expect(find.text('Pflichtfeld'), findsOneWidget);
+      expect(auth.signUpCount, 0);
+    });
+
+    testWidgets('ohne Altersbestätigung kein Konto, sondern eine klare '
+        'Meldung (P90)', (tester) async {
+      await pumpSignup(tester);
+
+      await fillForm(tester, confirmAge: false);
+      await submit(tester);
+
+      expect(
+        find.text('Bitte bestätige, dass du mindestens 16 Jahre alt bist.'),
+        findsOneWidget,
+      );
+      expect(auth.signUpCount, 0);
+      expect(find.byType(SignupPage), findsOneWidget);
+    });
+
+    testWidgets('nach dem Setzen geht die Registrierung durch', (tester) async {
+      await pumpSignup(tester);
+
+      await fillForm(tester, confirmAge: false);
+      await submit(tester);
+      await tick(tester, ageBox());
+      await submit(tester);
+
+      expect(auth.signUpCount, 1);
+      expect(
+        find.text('Bitte bestätige, dass du mindestens 16 Jahre alt bist.'),
+        findsNothing,
+      );
+    });
+
+    testWidgets('auf Englisch ist die Meldung englisch', (tester) async {
+      await pumpSignup(tester, language: AppLanguage.en);
+
+      await fillForm(tester, confirmAge: false);
+      await tapText(tester, 'Create account →');
+
+      expect(
+        find.text('Please confirm that you are at least 16 years old.'),
+        findsOneWidget,
+      );
       expect(auth.signUpCount, 0);
     });
   });

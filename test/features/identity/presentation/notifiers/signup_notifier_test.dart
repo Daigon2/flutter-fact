@@ -37,6 +37,7 @@ void main() {
     String username = 'stadtfuchs_m',
     UsernameStatus usernameStatus = UsernameStatus.ok,
     bool termsAccepted = true,
+    bool ageConfirmed = true,
     CityId? homeCity,
   }) {
     return scope
@@ -47,6 +48,7 @@ void main() {
           username: username,
           usernameStatus: usernameStatus,
           termsAccepted: termsAccepted,
+          ageConfirmed: ageConfirmed,
           homeCity: homeCity,
         );
   }
@@ -119,6 +121,58 @@ void main() {
 
       expect(state().error, isA<SignupUsernameUnusable>());
       expect(repository.signUpCount, 0);
+    });
+  });
+
+  group('Mindestalter 16 (P90, J69)', () {
+    test('ohne Bestätigung wird kein Konto angelegt', () async {
+      openScreen();
+
+      final succeeded = await submit(ageConfirmed: false);
+
+      expect(succeeded, isFalse);
+      expect(state().error, isA<SignupAgeNotConfirmed>());
+      expect(repository.signUpCount, 0);
+    });
+
+    test('die fehlende Datenschutz-Zustimmung kommt zuerst', () async {
+      // Die Kästchen stehen in dieser Reihenfolge untereinander, und die
+      // Meldungen folgen ihnen von oben nach unten.
+      openScreen();
+
+      await submit(termsAccepted: false, ageConfirmed: false);
+
+      expect(state().error, isA<SignupTermsNotAccepted>());
+    });
+
+    test('die leeren Felder kommen vor dem Alter', () async {
+      openScreen();
+
+      await submit(email: '', ageConfirmed: false);
+
+      expect(state().error, isA<SignupInputIncomplete>());
+    });
+
+    test('das Alter kommt vor dem vergebenen Username', () async {
+      openScreen();
+
+      await submit(
+        ageConfirmed: false,
+        usernameStatus: UsernameStatus.taken,
+        username: 'schon_weg',
+      );
+
+      expect(state().error, isA<SignupAgeNotConfirmed>());
+      expect(repository.signUpCount, 0);
+    });
+
+    test('mit Bestätigung geht die Registrierung durch', () async {
+      openScreen();
+
+      final succeeded = await submit();
+
+      expect(succeeded, isTrue);
+      expect(repository.signUpCount, 1);
     });
   });
 

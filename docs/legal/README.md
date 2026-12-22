@@ -87,8 +87,9 @@ Bedingungen 14, Hilfe 6, Impressum 5, Löschseite 5). Inhaltlich sind es diese:
 5. **Melden und Blockieren** (P84): Abschnitt 9 der Bedingungen und der
    Hilfe-Absatz erst, wenn es in der App ist. Dazu die Pflichten nach dem DSA
    (Art. 16, 17) für einen Anbieter dieser Größe.
-6. **Bedingungen bei der Registrierung annehmen** (E-241), zusammen mit dem
-   Mindestalter in P90.
+6. **Bedingungen bei der Registrierung annehmen** (E-241). P90 hat nur das
+   Mindestalter gebaut; die Bedingungen folgen, sobald sie eine Adresse haben
+   (J81, J82).
 7. **Sentry** (P88): Abschnitt 9.6 erst aufnehmen, wenn es gebaut ist, und das
    SDK ohne personenbezogene Daten einstellen.
 

@@ -19,7 +19,8 @@ darin nutzt oder einreichst. FACT ist kostenlos.
 FACT richtet sich an Personen ab 16 Jahren. Ein Konto darf nur anlegen, wer
 mindestens 16 Jahre alt ist. Das bestätigst du bei der Registrierung. Erfahren
 wir, dass ein Konto einer jüngeren Person gehört, dürfen wir es löschen.
-[PRÜFEN: Bestätigung wird mit P90 gebaut]
+[PRÜFEN: Bestätigung seit P90 in der App; sie wird nicht auf dem Server
+gespeichert (D34)]
 
 ## 3. Gast und Konto
 

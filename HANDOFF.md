@@ -16,7 +16,7 @@ steht in den Dokumenten der Tabelle.
 
 ## Stand
 
-**Zuletzt aktualisiert:** 22.12.2026, nach P22 bis P24, P54, P56 bis P58, P17 bis P21b, P25, P59, dem Abgleich P55, P60 bis P66, P44a bis P44d, P67 bis P75, P77, P81, P89, P91 bis P94, P96, Go-live-Plan P80.
+**Zuletzt aktualisiert:** 22.12.2026, nach P22 bis P24, P54, P56 bis P58, P17 bis P21b, P25, P59, dem Abgleich P55, P60 bis P66, P44a bis P44d, P67 bis P75, P77, P81, P89, P90, P91 bis P94, P96, Go-live-Plan P80.
 
 - **35 von 50 Schritten** stehen auf `[x]`: 1 bis 22, 25 bis 27, 31, 33 bis 37,
   39 und 45 bis 47. Davon sind **20, 22 und 31 nur lokal fertig.**
@@ -35,7 +35,7 @@ steht in den Dokumenten der Tabelle.
 ## Als Nächstes
 
 Die Reihenfolge steht in `docs/rebuild/queue.md` und wird nur dort gepflegt.
-Das oberste offene Paket ist dran. Stand 22.12.2026: P72 bis P75, P77, P81, P89, **P91** bis P94 und P96 sind
+Das oberste offene Paket ist dran. Stand 22.12.2026: P72 bis P75, P77, P81, P89, P90, **P91** bis P94 und P96 sind
 gebaut. P91 macht den Datenbank-Stand einspielbar: Dairen prüft diesen einen PR
 gegen eine frische Datenbank und spielt dann alles in einem Schritt ein. Als
 Nächstes P95 (wartet auf Janeks Ja zum Download) und die Store-Pakete (Plan in
@@ -100,6 +100,14 @@ Die letzten fünf Einträge, neueste zuerst. Wer einen neuen einträgt, streicht
 den ältesten; die vollständigen Einträge bis zum 04.09.2026 stehen im Archiv
 `docs/protocol/2026-08-bis-12.md`, neuere werden dort angehängt.
 
+### 22.12.2026, Mindestalter 16 bei der Registrierung (P90)
+
+Unter der Datenschutz-Zustimmung steht ein eigenes Kästchen „Ich bin mindestens
+16 Jahre alt.“; ohne Haken entsteht kein Konto, auch nicht beim Wechsel vom
+Gast zum Konto. An den Server geht nichts, ob er einen Nachweis führen soll,
+fragt D34. Texte vorläufig (J82). **Überraschend:** die PWA fragt das Alter gar
+nicht ab (E-242), obwohl die Stores es für die Altersangabe erwarten.
+
 ### 22.12.2026, Entwürfe der Rechtstexte (P89)
 
 Datenschutzerklärung, Nutzungsbedingungen, Impressum, Support- und Löschseite
@@ -137,12 +145,3 @@ den Link selbst ein und führt auf „Neues Passwort“. Abgelaufene oder fremde
 Links enden mit Meldung in der Anmeldung. **Überraschend:** ohne eigene Prüfung
 hätte die App einen Link mit fremdem Token angenommen (E-230). Gerätetest mit
 echter Mail steht aus (Dairen, Must 5); iOS ist nicht gebaut.
-
-### 22.12.2026, Archivierte Fakten im Reisebuch (P96)
-
-Wer einen archivierten Fakt gesammelt hat, findet ihn im Reisebuch (Regal,
-Kapitel, Lesemodus, „Gemerkt“), und er zählt im Buchrücken so mit, wie der
-Server rechnet. Die Akte öffnet ihn mit einem Hinweissatz, ohne Teilen und
-Merken; Karte, Jagd und Daily zeigen ihn nicht. Fehlt `get_my_archived_facts`
-live noch (`PGRST202`), bleibt alles wie bisher. **Überraschend:** das Daily
-verlinkt nie auf einen Fakt (E-218), dort war also nichts abzufangen.

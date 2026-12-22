@@ -665,7 +665,50 @@ wirklich zweimal läuft, weil sie die Rätseltabelle ändert. Bei 4 ablehnen, we
 eine Sprache außerhalb der App nirgends angezeigt und nie übersetzt wird; das
 baue ich nach deinem Ja, es ändert das Verhalten für Einreichungen.
 
+### D34 Soll der Server festhalten, dass jemand „mindestens 16“ bestätigt hat?
+**Lage, gebaut mit P90:** Janek hat entschieden, dass FACT sich an Personen ab
+16 richtet (J69). Die Registrierung hat dafür jetzt ein eigenes Kästchen, ohne
+Haken wird kein Konto angelegt. Die App schickt dabei **nichts** mit: kein
+Geburtsdatum, keinen Zeitstempel, kein Feld. In `supabase/migrations/` gibt es
+keine Spalte für Alter oder Zustimmung, und `signUp` schickt wie bisher nur
+E-Mail, Passwort, Name und Heimatort. Dasselbe gilt schon für die Zustimmung zur
+Datenschutzerklärung. Weder für das eine noch für das andere gibt es also einen
+Beleg, wann und unter welcher Fassung jemand zugestimmt hat.
+**Möglichkeiten:**
+1. So lassen. Die Bestätigung ist eine Selbstauskunft, die App kann sie nicht
+   prüfen, und die Datenschutzerklärung stützt sich auf Vertrag und berechtigtes
+   Interesse, nicht auf eine Einwilligung.
+2. Ein Nachweis ohne neue Daten über die Person: Die App schickt in
+   `options.data` beim `signUp` die Fassung der Bedingungen mit, der Trigger auf
+   `auth.users` schreibt Fassung und Zeitpunkt der Bestätigung in eine Spalte
+   von `app.profiles` (oder eine kleine Tabelle). Kein Geburtsdatum.
+3. Wie 2, aber zusätzlich das Geburtsjahr. Nicht empfohlen: neue Angabe über
+   die Person, und sie belegt nicht mehr als das Kästchen.
+
+**Empfehlung:** 2, aber erst zusammen mit der Annahme der Nutzungsbedingungen
+(E-241), sobald die Bedingungen eine Adresse haben (J81). Dann gibt es eine
+Fassung, die sich festhalten lässt, und Alter, Bedingungen und Zeitpunkt landen
+in einem Schritt in deinem Schema. Bis dahin bleibt es bei 1. Ich baue den
+Serverteil erst nach deinem Ja, als Migration zur Prüfung durch dich.
+
 ## An Janek
+
+### J82 Wortlaut der Altersbestätigung
+**Lage, gebaut mit P90:** Unter „Ich habe die Datenschutzerklärung gelesen und
+bin einverstanden.“ steht jetzt ein zweites Kästchen. Die PWA hat dafür keinen
+Text (E-242). Vorläufig, in `app_strings_supplement.dart`:
+- Kästchen `signup.ageConfirm`: „Ich bin mindestens 16 Jahre alt.“ / „I am at
+  least 16 years old.“
+- Meldung ohne Haken `signup.errConfirmAge`: „Bitte bestätige, dass du
+  mindestens 16 Jahre alt bist.“ / „Please confirm that you are at least 16
+  years old.“
+
+Zwei Kästchen statt einem gemeinsamen, weil die Nutzungsbedingungen noch keine
+Adresse haben (J81) und ein Satz „ich akzeptiere die Bedingungen“ ohne Link
+nichts zum Nachlesen böte. Sobald es sie gibt, lassen sich Alter und Bedingungen
+in einem Kästchen zusammenführen (E-241).
+**Frage:** Passt der Wortlaut so?
+**Empfehlung:** So lassen. Kurz, in der Ich-Form wie die Zustimmung darüber.
 
 ### J81 Wo liegen die Rechtstexte auf www.fact-guide.com?
 **Lage, mit P89:** Die Entwürfe für Datenschutzerklärung, Nutzungsbedingungen,
@@ -1197,6 +1240,8 @@ Families-Richtlinie. In Deutschland braucht die Einwilligung in die
 Datenverarbeitung unter 16 die Eltern (DSGVO Art. 8).
 **Entschieden (21.12.2026, Janek):** Zielgruppe ab 16. Die App lässt sich das
 bei der Registrierung bestätigen (P90).
+**Gebaut (22.12.2026, P90):** eigenes Kästchen, Wortlaut vorläufig (J82);
+ein Nachweis auf dem Server ist D34.
 
 ### J70 Kontoart und Anbieter in den Stores
 **Lage:** Renova Studio ist ein Kleingewerbe. Apple nimmt Einzelunternehmen nur

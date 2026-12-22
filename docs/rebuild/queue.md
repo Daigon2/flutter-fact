@@ -390,9 +390,9 @@ und Dairen und nie im Repository. Reihenfolge nach Vorlaufzeit.
   Erledigt am 22.12.2026: Entwürfe in `docs/legal/` liegen zur rechtlichen
   Prüfung bei Janek bereit (offene Punkte in `docs/legal/README.md`, Adressen
   J81, Funde E-238 bis E-241).
-- [ ] **P90 Mindestalter 16** (J69). Bei der Registrierung bestätigt man, mindestens
+- [x] **P90 Mindestalter 16** (J69). Bei der Registrierung bestätigt man, mindestens
   16 zu sein; Texte Deutsch und Englisch, Nutzungsbedingungen und Store-Angaben
-  passend. Tests.
+  passend. Tests. Erledigt am 22.12.2026: eigenes Kästchen unter der Datenschutz-Zustimmung, ohne Haken kein Konto (auch für Gäste beim Wechsel), nichts geht an den Server (D34, J82, E-242).
 - [ ] **P84 Melden und Blockieren** (Pflicht in beiden Stores). Melden an
   Geschichte und Spielerkarte, Nutzer blockieren, Filter für Benutzernamen.
   Serverteil als Migration in Dairens Schema mit pgTAP, zur Prüfung durch

@@ -87,6 +87,11 @@ void main() {
         authFailureTextKey(const SignupTermsNotAccepted()),
         'signup.errAcceptTerms',
       );
+      // P90: eigener Satz, nicht der Text der Datenschutz-Zustimmung.
+      expect(
+        authFailureTextKey(const SignupAgeNotConfirmed()),
+        'signup.errConfirmAge',
+      );
       expect(
         authFailureTextKey(const SignupUsernameUnusable()),
         'username.required',

@@ -61,6 +61,22 @@ final class SignupTermsNotAccepted implements Exception {
   String toString() => 'SignupTermsNotAccepted()';
 }
 
+/// Das Kästchen „Ich bin mindestens 16 Jahre alt“ ist nicht gesetzt (P90,
+/// J69).
+///
+/// Die PWA fragt das Alter nicht ab, obwohl ihre `privacy.html` sagt, die App
+/// richte sich nicht an Kinder unter 16 (E-242). **Auch diese Bestätigung wird
+/// nirgends übertragen**, genau wie [SignupTermsNotAccepted]: kein
+/// Geburtsdatum, kein Zeitstempel, kein Feld in der Datenbank. Ob der Server
+/// einen Nachweis führen soll, ist D34.
+final class SignupAgeNotConfirmed implements Exception {
+  /// Erzeugt den Fehlschlag.
+  const SignupAgeNotConfirmed();
+
+  @override
+  String toString() => 'SignupAgeNotConfirmed()';
+}
+
 /// Der Username fehlt oder ist in einem Zustand, mit dem nicht abgeschickt
 /// werden darf.
 ///
@@ -89,7 +105,7 @@ class SignupNotifier extends AsyncNotifier<SignupStatus> {
   /// weiternavigieren. Alle anderen Ausgänge liefern `false` und legen ihren
   /// Grund in den Zustand.
   ///
-  /// ## Die Reihenfolge der drei Prüfungen ist Verhalten
+  /// ## Die Reihenfolge der Prüfungen ist Verhalten
   ///
   /// Genau wie `screen-auth.jsx:611-617`: erst die leeren Felder, dann die
   /// Zustimmung, dann der Username. Wer weder zugestimmt hat **noch** einen
@@ -97,6 +113,10 @@ class SignupNotifier extends AsyncNotifier<SignupStatus> {
   /// Username-Meldung. Das ist per Test festgenagelt, weil eine vertauschte
   /// Reihenfolge sonst niemandem auffällt: beide Meldungen erscheinen an
   /// derselben Stelle und beide verhindern das Abschicken.
+  ///
+  /// Seit P90 steht das Mindestalter ([ageConfirmed]) zwischen Zustimmung und
+  /// Username, in der Reihenfolge der Kästchen auf dem Formular. Die Quelle
+  /// hat diese Prüfung nicht (E-242).
   ///
   /// **Keine Formatprüfung der E-Mail-Adresse und keine Mindestlänge des
   /// Passworts.** Die Quelle hat keine, und die Länge kommt als Serverfehler
@@ -146,6 +166,7 @@ class SignupNotifier extends AsyncNotifier<SignupStatus> {
     required String username,
     required UsernameStatus usernameStatus,
     required bool termsAccepted,
+    required bool ageConfirmed,
     CityId? homeCity,
   }) async {
     if (state.isLoading) {
@@ -162,6 +183,10 @@ class SignupNotifier extends AsyncNotifier<SignupStatus> {
     }
     if (!termsAccepted) {
       _fail(const SignupTermsNotAccepted());
+      return false;
+    }
+    if (!ageConfirmed) {
+      _fail(const SignupAgeNotConfirmed());
       return false;
     }
     if (username.isEmpty || blocksSignup(usernameStatus)) {
