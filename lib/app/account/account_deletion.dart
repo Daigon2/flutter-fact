@@ -14,7 +14,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// beantragt wird (P73).
 ///
 /// **Der eine Schalter für den Rückweg.** Dairen (D10, 21.12.2026): die
-/// Migration `20261216120000_delete_account.sql` geht so nicht live, und bis
+/// Migration `20261216120000_delete_account.sql` geht so nicht live (seit P91
+/// ist sie leer, der Server hat `delete_my_account` nicht), und bis
 /// der neue Löschweg läuft, darf die App das Löschen nicht als betriebsbereit
 /// zeigen. Steht der neue Weg, wird hier `true` gesetzt; Profil und
 /// [AccountDeletionNotifier] lesen nur [inAppAccountDeletionProvider]. Der

@@ -10,7 +10,7 @@
 
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(53);
+select plan(50);
 
 select set_config('t.a', 'a2300000-0000-4000-8000-00000000000a', true),
        set_config('t.b', 'a2300000-0000-4000-8000-00000000000b', true),
@@ -227,12 +227,6 @@ select is(pg_temp.tier(current_setting('t.a'), 'collector'), 0::smallint, 'mit z
 select is((select count(*) from app.user_medal_showcase where user_id = current_setting('t.a')::uuid), 0::bigint, 'und die Vitrine ist leer');
 select is(pg_temp.tier(current_setting('t.a'), 'walker'), 2::smallint, 'eine Entwurfs-Medaille rechnet niemand nach');
 select is(pg_temp.try($$ select private.sync_medals(null, false) $$), '22023', 'ohne Konto rechnet niemand');
-
--- 12. Konto löschen ----------------------------------------------------------------------------------
-select pg_temp.login(current_setting('t.a'));
-select is(pg_temp.try('select public.delete_my_account()'), 'ok', 'Anna löscht ihr Konto');
-select is((select count(*) from app.user_medals where user_id = current_setting('t.a')::uuid), 0::bigint, 'ihre Medaillen samt Stufen sind weg');
-select is((select count(*) from app.medal_definitions where key in ('collector', 'walker')), 2::bigint, 'der Katalog bleibt');
 
 select * from finish();
 rollback;

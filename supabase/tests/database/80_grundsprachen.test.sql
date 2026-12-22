@@ -1,11 +1,16 @@
--- Deutsch und Englisch sind Grundsprachen (E8, P16): jeder Weg zur
--- Veröffentlichung verlangt beide, und öffentlich steht beides da.
+-- Jede Sprache der App ist Pflicht (E8, P16, J75): jeder Weg zur
+-- Veröffentlichung verlangt Deutsch und Englisch, ohne Ausnahme und ohne
+-- deutschen Rückfall, und öffentlich steht beides da.
+--
+-- Seit P91 ist das eine Regel: private.app_languages() nennt die Sprachen,
+-- validate_fact und validate_puzzle prüfen sie. Eigene Trigger dafür gibt es
+-- nicht mehr (Dairen, PR #72).
 --
 -- Stadt und Kategorie liefert der Seed. Alles verschwindet mit dem rollback.
 
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(32);
+select plan(36);
 
 -- 1. Was öffentlich ist, gibt es auf Englisch ----------------------------------
 set local role anon;
@@ -58,14 +63,14 @@ $$;
 
 -- 2. Fakten -------------------------------------------------------------------
 select pg_temp.login('81111111-1111-4111-8111-111111111111');
-select throws_ok($$ select pg_temp.publish('ohne') $$, '23514', 'approved complete English text required', 'ohne Englisch keine Veröffentlichung');
-select throws_ok($$ select pg_temp.publish('entwurf') $$, '23514', 'approved complete English text required', 'Englisch im Entwurf reicht nicht');
+select throws_ok($$ select pg_temp.publish('ohne') $$, '23514', 'approved complete text required in every app language', 'ohne Englisch keine Veröffentlichung');
+select throws_ok($$ select pg_temp.publish('entwurf') $$, '23514', 'approved complete text required in every app language', 'Englisch im Entwurf reicht nicht');
 select throws_ok($$ select pg_temp.publish('leer') $$, '23514', null, 'leerer englischer Text reicht nicht');
 select throws_ok($$ select pg_temp.publish('luecke') $$, '23514', 'approved translation must cover all populated German base fields', 'ein Feld nur auf Deutsch reicht nicht');
-select throws_ok($$ select pg_temp.publish('stadt') $$, '23514', 'German and English city/category names required', 'Stadt ohne englischen Namen');
-select throws_ok($$ select pg_temp.publish('kategorie') $$, '23514', 'German and English city/category names required', 'Kategorie ohne englischen Namen');
+select throws_ok($$ select pg_temp.publish('stadt') $$, '23514', 'city and category names required in every app language', 'Stadt ohne englischen Namen');
+select throws_ok($$ select pg_temp.publish('kategorie') $$, '23514', 'city and category names required in every app language', 'Kategorie ohne englischen Namen');
 select throws_ok($$ update app.facts set status = 'published', published_revision = 1, published_at = now() where id = current_setting('t.ohne')::bigint $$,
-  '23514', 'approved complete English text required', 'auch direktes SQL kommt nicht daran vorbei');
+  '23514', 'approved complete text required in every app language', 'auch direktes SQL kommt nicht daran vorbei');
 select is((select count(*) from private.fact_revisions where fact_id = current_setting('t.ohne')::bigint), 0::bigint, 'ein abgelehnter Versuch lässt keine Fassung zurück');
 select is(pg_temp.publish('gut'), '1', 'mit beiden Sprachen geht es');
 insert into app.fact_texts (fact_id, language_code, title, body, translation_status)
@@ -100,11 +105,11 @@ $$;
 select pg_temp.make_puzzle('nur_de', array['de']), pg_temp.make_puzzle('nur_en', array['en']), pg_temp.make_puzzle('de_it', array['de', 'it']),
        pg_temp.make_puzzle('hinweis_de', array['de', 'en'], '{"de":[1]}'), pg_temp.make_puzzle('hinweis_schief', array['de', 'en'], '{"de":[1,2],"en":[1,3]}'),
        pg_temp.make_puzzle('beide', array['de', 'en', 'it'], '{"de":[1,2],"en":[1,2]}');
-select throws_ok($$ select pg_temp.publish_puzzle('nur_de') $$, '23514', 'German and English puzzle texts required', 'Rätsel nur auf Deutsch');
-select throws_ok($$ select pg_temp.publish_puzzle('nur_en') $$, '23514', 'German and English puzzle texts required', 'Rätsel nur auf Englisch');
-select throws_ok($$ select pg_temp.publish_puzzle('de_it') $$, '23514', 'German and English puzzle texts required', 'Italienisch ersetzt Englisch nicht');
-select throws_ok($$ select pg_temp.publish_puzzle('hinweis_de') $$, '23514', 'every hint requires German and English', 'Hinweis nur auf Deutsch');
-select throws_ok($$ select pg_temp.publish_puzzle('hinweis_schief') $$, '23514', 'every hint requires German and English', 'gleich viele, aber verschiedene Nummern');
+select throws_ok($$ select pg_temp.publish_puzzle('nur_de') $$, '23514', 'puzzle text required in every app language', 'Rätsel nur auf Deutsch');
+select throws_ok($$ select pg_temp.publish_puzzle('nur_en') $$, '23514', 'puzzle text required in every app language', 'Rätsel nur auf Englisch');
+select throws_ok($$ select pg_temp.publish_puzzle('de_it') $$, '23514', 'puzzle text required in every app language', 'Italienisch ersetzt Englisch nicht');
+select throws_ok($$ select pg_temp.publish_puzzle('hinweis_de') $$, '23514', 'every hint required in every app language', 'Hinweis nur auf Deutsch');
+select throws_ok($$ select pg_temp.publish_puzzle('hinweis_schief') $$, '23514', 'every hint required in every app language', 'gleich viele, aber verschiedene Nummern');
 select throws_ok($$ update app.puzzle_versions set state = 'published' where id = current_setting('t.nur_de')::uuid $$, '23514', null, 'auch direktes SQL kommt nicht daran vorbei');
 select is(pg_temp.publish_puzzle('beide'), current_setting('t.beide'), 'mit beiden Sprachen geht es, eine dritte darf dazu');
 select is(jsonb_array_length(public.get_fact_puzzles(current_setting('t.ohne')::bigint, 'en')), 1, 'auf Englisch kommt genau das veröffentlichte Rätsel');
@@ -124,13 +129,22 @@ begin
 end $$;
 select set_config('t.sub_de', pg_temp.submission(array['de'])::text, true), set_config('t.sub_beide', pg_temp.submission(array['de', 'en'])::text, true);
 select throws_ok($$ select public.approve_new_fact_submission(current_setting('t.sub_de')::uuid, 2, 2::smallint, 'Gut', gen_random_uuid()) $$,
-  '23514', 'approved complete English text required', 'eine nur deutsche Einreichung lässt sich nicht freigeben');
+  '23514', 'approved complete text required in every app language', 'eine nur deutsche Einreichung lässt sich nicht freigeben');
 select is((select state::text from app.fact_submissions where id = current_setting('t.sub_de')::uuid), 'submitted', 'sie bleibt eingereicht und geht nicht verloren');
 select isnt(public.approve_new_fact_submission(current_setting('t.sub_beide')::uuid, 2, 2::smallint, 'Gut', gen_random_uuid()) #>> '{data,fact_id}', null, 'mit beiden Sprachen geht die Freigabe');
 
--- 5. Rechte -------------------------------------------------------------------
+-- 5. Eine Regel an einer Stelle -------------------------------------------------
+select is(private.app_languages(), array['de', 'en']::text[], 'die Sprachen der App stehen an genau einer Stelle');
+select ok(to_regprocedure('private.require_fact_languages()') is null and to_regprocedure('private.require_puzzle_languages()') is null,
+  'keine zweite Prüfung neben validate_fact und validate_puzzle');
+select is_empty($$ select tgname from pg_trigger where tgname in ('fact_languages', 'puzzle_version_languages') $$, 'und kein eigener Trigger dafür');
+select is_empty($$ select p.oid::regprocedure::text from pg_proc p where p.pronamespace = 'private'::regnamespace
+    and p.proname in ('validate_fact', 'validate_puzzle') and p.prosrc !~ 'private\.app_languages\(\)' $$,
+  'beide Prüfungen fragen dieselbe Liste');
+
+-- 6. Rechte -------------------------------------------------------------------
 select is_empty($$ select p.oid::regprocedure::text, r.role from pg_proc p, unnest(array['anon', 'authenticated', 'service_role']) r(role)
-  where p.pronamespace = 'private'::regnamespace and p.proname ~ '^require_(fact|puzzle)_languages$' and has_function_privilege(r.role, p.oid, 'execute') $$,
+  where p.pronamespace = 'private'::regnamespace and p.proname in ('app_languages', 'validate_fact', 'validate_puzzle') and has_function_privilege(r.role, p.oid, 'execute') $$,
   'die Prüfungen ruft niemand direkt auf');
 
 select * from finish();

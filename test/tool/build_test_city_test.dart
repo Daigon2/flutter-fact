@@ -21,6 +21,31 @@ void main() {
     );
   });
 
+  // P91: die wartenden Migrationen, wie sie eingespielt werden. Der alte
+  // Löschweg kommt nicht mit, die Sprachregel steckt in validate_fact und
+  // validate_puzzle, der Rätsel-Lohn rechnet mit Hinweisen.
+  test('beide Skripte prüfen die Migrationen in ihrem einspielbaren Stand', () {
+    for (final String sql in <String>[renderLoadScript(seed), remove]) {
+      expect(sql, isNot(contains('delete_my_account')));
+      expect(sql, isNot(contains('20261216120000_delete_account')));
+      expect(sql, isNot(contains('require_puzzle_languages')));
+    }
+    expect(
+      renderLoadScript(seed),
+      contains("to_regprocedure('private.app_languages()')"),
+    );
+    expect(
+      renderLoadScript(seed),
+      contains("('20261222090000_puzzle_reward_hints', "),
+    );
+    // published_by bleibt Pflicht, seit der alte Löschweg nicht mitkommt.
+    expect(renderLoadScript(seed), isNot(contains('values (v_fact, 1, null')));
+    expect(
+      'values (v_fact, 1, v_publisher, '.allMatches(renderLoadScript(seed)),
+      hasLength(10),
+    );
+  });
+
   group('Das Ladeskript', () {
     test('trägt zehn Fakten und 28 Rätsel, jeden Fakt genau einmal', () {
       final List<String> numbers = RegExp(
@@ -41,7 +66,9 @@ void main() {
 
     test('legt kein Konto und keine Rolle an und nennt keins', () {
       expect(load, isNot(contains('insert into auth.')));
-      expect(load, isNot(contains('user_roles')));
+      // Gelesen wird die Rolle, um den Herausgeber zu finden (P91), nie angelegt.
+      expect(load, isNot(contains('insert into private.user_roles')));
+      expect(load, isNot(contains('update private.user_roles')));
       expect(load, isNot(contains('00000000-0000-4000-8000-00000000f4c7')));
       expect(load, isNot(contains('@fact.local')));
       expect(load.toLowerCase(), isNot(contains('password')));

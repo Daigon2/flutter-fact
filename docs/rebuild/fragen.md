@@ -150,6 +150,10 @@ kommt aus dem Altbestand, `tool/import_legacy_facts.dart` übernimmt den Text so
 `validate_puzzle` solche Fragen ablehnen?
 **Empfehlung:** beides, bevor echte Fakten in die Datenbank kommen.
 
+**Umgesetzt (P91, 22.12.2026):** `validate_puzzle` lehnt Lösungsmarker ab, der
+Seed und der Import sind bereinigt. Einzelheiten in
+`docs/rebuild/p91-einspielbarer-stand.md`.
+
 ### D10 Konto löschen: Ausnahme in deinen Wächtern, und vier Dinge am Projekt
 **Lage, so gebaut:** `delete_my_account()` löscht ein Konto samt `auth.users`
 (`20261216120000_delete_account.sql`). Dafür habe ich in dein Schema eingegriffen:
@@ -180,6 +184,10 @@ kommt aus dem Altbestand, `tool/import_legacy_facts.dart` übernimmt den Text so
 **Empfehlung:** so übernehmen, 1 vor dem Ausspielen prüfen, 2 und 3 vor dem
 Store-Start. Einzelheiten in `docs/rebuild/p14-konto-loeschen.md`.
 
+**Umgesetzt (P91, 22.12.2026):** nach Dairens Antwort geht der Löschweg nicht
+live. `20261216120000_delete_account.sql` ist leer, die Rolle `fact_eraser` und
+jede Ausnahme in den Wächtern gibt es nicht. Der neue Weg ist P79.
+
 ### D11 Hinweise und Englisch: zwei Zusätze in deinem Schema, zwei Lücken
 **Lage, so gebaut:**
 - `20261216130000_puzzle_hints.sql`: Hinweise lesen und kaufen. Der Preis kommt
@@ -202,6 +210,11 @@ soll die Redaktion das Englische dazuschreiben?
 **Empfehlung:** Trigger so lassen. Für 2 und 3 je eine kleine Erweiterung der
 Redaktionsfunktionen, bevor echte Inhalte kommen. Einzelheiten in
 `docs/rebuild/p15-hinweise.md` und `docs/rebuild/p16-englisch.md`.
+
+**Umgesetzt (P91, 22.12.2026):** die Pflicht bleibt (J75), aber als eine Regel
+in `validate_fact` und `validate_puzzle`, die Sprachen stehen in
+`private.app_languages()`. Die beiden Trigger gibt es nicht mehr. Der Teil zu
+`delete_my_account` entfällt mit D10.
 
 ### D12 Teststadt: Wächter für die Dauer eines Skripts abschalten?
 **Lage, so gebaut, aber nirgends live gelaufen:** Janek will eine Teststadt in der
@@ -586,7 +599,41 @@ Spielerkarte zeigt deshalb bewusst keinen Titel (P10).
 **Empfehlung:** 2. Ein Titel ist zum Zeigen gekauft, und erst dann ist die
 Rangliste für alle gleich. Bis dahin 1, so gebaut.
 
+### D32 Abzug je Hinweis: Zahl in der Funktion oder eigene Regel?
+**Lage, gebaut mit P91 (J30):** Hinweise kosten keine Münzen, aber jeder
+aufgedeckte Hinweis senkt den Lohn eines Rätsels um 3, nie unter 1 (10, 7, 4,
+1). Der Ausgangswert bleibt deine Regel `puzzle_solved`. Die 3 und die 1 stehen
+in `private.puzzle_reward_coins`; `guard_cause_journal` rechnet damit nach, und
+`submit_puzzle_answer` bucht damit. Migration
+`20261222090000_puzzle_reward_hints.sql`, Tests in `75_raetsel_lohn_hinweise`.
+**Möglichkeiten:**
+1. So lassen. Den Abzug ändert eine neue Migration.
+2. Abzug und Untergrenze als Spalten an `reward_cause_versions`, gesetzt über
+   `configure_puzzle_reward_rule`. Dann ändert ihn ein SQL-Befehl, und jeder
+   Anspruch zeigt auf die Fassung, die beim Lösen galt.
+**Empfehlung:** 1. Janek hat genau diese Zahlen entschieden, und eine Spalte
+mehr an deiner Regel ändert deren Vertrag für einen Anlass, der sie als
+einziger braucht. Umstellen auf 2 geht später ohne Datenverlust, weil jeder
+gebuchte Betrag im Journal steht. Einzelheiten in
+`docs/rebuild/p91-einspielbarer-stand.md`.
+
 ## An Janek
+
+### J78 „Tipp anzeigen (kostenlos)“ stimmt nur noch halb
+**Lage:** Seit P91 kostet ein Tipp keine Münzen, senkt aber den Lohn für das
+Rätsel (J30: 10, 7, 4, nie unter 1). Auf dem Knopf steht weiter „Tipp anzeigen
+(kostenlos)“ und „Noch einen Tipp anzeigen (kostenlos)“, englisch „(free)“.
+Was gutgeschrieben wird, zeigt die App schon richtig, sie liest den Betrag vom
+Server.
+**Möglichkeiten:**
+1. „Tipp anzeigen (−3 Münzen Belohnung)“ / „Show a tip (−3 coins reward)“.
+2. Nur „Tipp anzeigen“ / „Show a tip“, und unter dem Knopf ein Satz: „Jeder Tipp
+   senkt deine Belohnung um 3 Münzen.“
+3. So lassen.
+
+**Empfehlung:** 2. Der Knopf bleibt kurz, und der Satz erklärt die Regel, ohne
+dass jemand „−3 Münzen“ für einen Preis hält. **Offen an Janek**, gebaut wird
+erst mit dem Wortlaut.
 
 ### J49 Teilen von Akte und Tagesgeschichte
 **Lage, gesehen mit P55:** Die PWA teilt einen Fakt als Link `?fact=<id>` und

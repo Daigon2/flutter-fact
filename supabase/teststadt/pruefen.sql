@@ -16,7 +16,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
-select plan(66);
+select plan(61);
 
 create function pg_temp.login(p_user uuid) returns void language sql as $$
   select set_config('request.jwt.claims', jsonb_build_object('sub', p_user, 'role', 'authenticated', 'is_anonymous', false)::text, true)
@@ -160,14 +160,14 @@ select pg_temp.snapshot('vorher');
 select is(pg_temp.try(:'entfernen'), 'ok', 'entfernen ohne Teststadt läuft durch');
 select pg_temp.snapshot('leer');
 select is_empty($$ select * from pg_temp.weg('vorher', 'leer') union all select * from pg_temp.weg('leer', 'vorher') $$, 'und ändert keine Zeile');
-select is(pg_temp.try_after('set local role fact_runtime; drop function private.require_puzzle_languages() cascade; reset role', :'laden'),
+select is(pg_temp.try_after('drop function private.app_languages()', :'laden'),
   'P0001 Abbruch: diese Migrationen fehlen noch: 20261216140000_base_languages.', 'laden nennt eine fehlende Migration');
 select is(pg_temp.try_after('drop view public.cities', :'laden'),
   'P0001 Abbruch: diese Migrationen fehlen noch: 20261216100000_public_cities.', 'und eine andere');
 select is(pg_temp.try_after($$ alter table private.reward_config_commands disable trigger all; delete from private.reward_config_commands where operation_id = '70000000-0000-4000-8000-000000000047' $$, :'laden'),
   'P0001 Abbruch: diese Migrationen fehlen noch: 20261216150000_puzzle_reward.', 'auch die mit den 10 Münzen');
-select is(pg_temp.try_after('alter function public.delete_my_account() rename to weg', :'entfernen'),
-  'P0001 Abbruch: diese Migrationen fehlen noch: 20261216120000_delete_account.', 'entfernen prüft das ebenfalls');
+select is(pg_temp.try_after('alter table app.puzzle_hint_purchases rename to weg', :'entfernen'),
+  'P0001 Abbruch: diese Migrationen fehlen noch: 20261216130000_puzzle_hints.', 'entfernen prüft das ebenfalls');
 select is(pg_temp.try_after('set local role service_role', :'laden'), 'P0001 Abbruch: bitte als Rolle postgres ausführen, nicht als service_role.', 'laden nur als postgres');
 select is(pg_temp.try_after('set local role service_role', :'entfernen'), 'P0001 Abbruch: bitte als Rolle postgres ausführen, nicht als service_role.', 'entfernen auch');
 select is(pg_temp.try_after($$ insert into app.cities (slug, country_code, timezone, center, status) values ('nachbar', 'DE', 'Europe/Berlin', 'SRID=4326;POINT(10.1 51.6)', 'live') $$, :'laden'),
@@ -228,11 +228,6 @@ select is(pg_temp.stand('anna'), '120/120/30/30/30/30', 'Anna hat in der Teststa
 -- hat Anna drei solche Rätsel, die Medaille muss beim Entfernen also gehen.
 insert into app.user_medals (user_id, medal_id, tier) select current_setting('t.anna')::uuid, id, 1 from app.medal_definitions where key = 'riddler';
 
--- P14 vor dem Entfernen.
-select pg_temp.login(current_setting('t.dora')::uuid);
-select is(pg_temp.try('select public.delete_my_account()'), 'ok', 'ein Konto mit Teststadt-Spielstand lässt sich vorher löschen');
-select is((select count(*) from app.puzzle_attempts where user_id = current_setting('t.dora')::uuid) + (select count(*) from private.reward_claims where user_id = current_setting('t.dora')::uuid)
-  + (select count(*) from auth.users where id = current_setting('t.dora')::uuid), 0::bigint, 'und es bleibt nichts davon');
 
 -- 4. Abbruch mitten im Löschen lässt nichts Halbes -------------------------------------------
 select pg_temp.snapshot('bespielt');
@@ -262,7 +257,8 @@ select pg_temp.snapshot('entfernt2');
 select is_empty($$ select * from pg_temp.weg('entfernt', 'entfernt2') union all select * from pg_temp.weg('entfernt2', 'entfernt') $$, 'und ändert keine Zeile');
 
 -- Der Kern: gegen den Stand vor dem Laden. Erwartet sind nur zwei Protokollzeilen,
--- neue Kategorien, Zähler und Zeitstempel bei Anna und Emil, und Doras Löschung.
+-- neue Kategorien, Zähler und Zeitstempel bei Anna, Emil und Dora, und Doras
+-- Spielstand aus der Teststadt (bis P91 wurde ihr Konto vorher gelöscht).
 select is_empty($$ select tbl, line from pg_temp.weg('vorher', 'entfernt')
     where line::text !~ current_setting('t.dora')
       and not (tbl in ('app.wallet_balances', 'app.progress_totals') and line ->> 'user_id' in (current_setting('t.anna'), current_setting('t.emil')))
@@ -271,7 +267,7 @@ select is_empty($$ select tbl, line from pg_temp.weg('vorher', 'entfernt')
 select is_empty($$ select tbl, line from pg_temp.weg('entfernt', 'vorher')
     where not (tbl = 'private.audit_log' and line ->> 'action' in ('test_city_loaded', 'test_city_removed', 'set_preferences'))
       and not (tbl in ('app.categories', 'app.category_texts') and coalesce(line ->> 'category_id', line ->> 'id') in ('fun', 'hist'))
-      and not (tbl in ('app.wallet_balances', 'app.progress_totals', 'app.account_preferences') and line ->> 'user_id' in (current_setting('t.anna'), current_setting('t.emil')))
+      and not (tbl in ('app.wallet_balances', 'app.progress_totals', 'app.account_preferences') and line ->> 'user_id' in (current_setting('t.anna'), current_setting('t.emil'), current_setting('t.dora')))
       and not (tbl = 'private.command_receipts' and line ->> 'command' = 'set_account_preferences') $$,
   'und es ist nichts übrig, was vorher nicht da war');
 select is_empty($$ select tbl, line from snap where phase = 'entfernt' and tbl <> 'private.audit_log'
@@ -284,7 +280,7 @@ select is(pg_temp.stand('emil'), '60/60/10/10/10/10', 'Emil bekommt den dort bez
 select results_eq(format('select hometown_city_id::text, content_language::text, version from app.account_preferences where user_id = %L', current_setting('t.anna')),
   $$ values (null::text, 'de'::text, 3::bigint) $$, 'Annas Heimatort ist leer, ihre Sprache nicht');
 select is((select changes from private.audit_log where action = 'test_city_removed'),
-  '{"fakten":10,"raetsel":28,"konten":2,"gesammelt":4,"geloest":3,"konten_auf_null_gesetzt":0}'::jsonb, 'das Protokoll nennt, was weg ist');
+  '{"fakten":10,"raetsel":28,"konten":3,"gesammelt":5,"geloest":4,"konten_auf_null_gesetzt":0}'::jsonb, 'das Protokoll nennt, was weg ist');
 -- Die Wächter wirken auch wieder.
 select throws_ok('delete from private.wallet_entries', '55000', null, 'das Münzjournal ist wieder nur zum Anhängen');
 select throws_ok('delete from private.command_receipts', '55000', null, 'die Quittungen auch');
@@ -293,10 +289,6 @@ select throws_ok('delete from app.puzzles', null, null, 'Rätsel auch nicht');
 select throws_ok($$ update app.fact_texts set title = 'x' where fact_id = (select min(fact) from pg_temp.spiel where slug = 'echtstadt') $$, null, null, 'und sein Text nicht ändern');
 -- Die App spielt danach normal weiter.
 select is(pg_temp.collect('anna', 'echtstadt', 2) ->> 'coin_balance', '80', 'Anna sammelt in der echten Stadt weiter');
--- P14 nach dem Entfernen.
-select pg_temp.login(current_setting('t.emil')::uuid);
-select is(pg_temp.try('select public.delete_my_account()'), 'ok', 'ein Konto mit früherem Teststadt-Spielstand lässt sich danach löschen');
-select is((select count(*) from private.wallet_entries where user_id = current_setting('t.emil')::uuid) + (select count(*) from auth.users where id = current_setting('t.emil')::uuid), 0::bigint, 'und es bleibt nichts davon');
 
 -- 7. Noch einmal laden, und Münzen von dort woanders ausgeben --------------------------------------
 select is(pg_temp.try(:'laden'), 'ok', 'nach dem Entfernen lässt sich die Teststadt wieder laden');
@@ -321,8 +313,6 @@ select is((select status from app.facts where id = current_setting('t.neu')::big
 select pg_temp.snapshot('entfernt3');
 select is_empty($$ select tbl, line from pg_temp.weg('runde2', 'entfernt3') where line::text ~ current_setting('t.bert')
     or line ->> 'city_id' = current_setting('t.echt') or line ->> 'fact_id' in (select id::text from app.facts) $$, 'Bert und die echte Stadt sind unverändert');
-select pg_temp.login(current_setting('t.clara')::uuid);
-select is(pg_temp.try('select public.delete_my_account()'), 'ok', 'auch Claras Konto mit der Korrekturbuchung lässt sich löschen');
 -- Berts Zeilen waren die ganze Zeit dieselben.
 select pg_temp.snapshot('ende');
 select is_empty($$ select * from pg_temp.weg('vorher', 'ende') where line::text ~ current_setting('t.bert') $$, 'Berts Konto ist Zeile für Zeile wie am Anfang');

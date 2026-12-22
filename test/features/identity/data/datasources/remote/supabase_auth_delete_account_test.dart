@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:fact_app/app/account/account_deletion.dart';
 import 'package:fact_app/features/identity/data/datasources/remote/supabase_auth_remote_data_source.dart';
 import 'package:fact_app/features/identity/domain/failures/auth_failure.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -110,6 +111,27 @@ void main() {
       await expectLater(
         target.deleteAccount(),
         failsWith<AuthRequestRejected>('42501'),
+      );
+    });
+
+    // P91: die Produktion bekommt delete_my_account nicht (Dairen, D10). Ruft
+    // der alte Weg sie trotzdem, antwortet PostgREST mit 404 und PGRST202.
+    // Das ist eine Absage wie jede andere, kein Absturz und kein Erfolg.
+    test('fehlt die Funktion am Server, ist das eine Absage', () async {
+      final SupabaseAuthRemoteDataSource target = await signedIn(
+        (http.Request request) => reply(request, <String, dynamic>{
+          'code': 'PGRST202',
+          'details': null,
+          'hint': null,
+          'message':
+              'Could not find the function public.delete_my_account without '
+              'parameters in the schema cache',
+        }, 404),
+      );
+
+      await expectLater(
+        target.deleteAccount(),
+        failsWith<AuthRequestRejected>('PGRST202'),
       );
     });
 
@@ -239,25 +261,22 @@ void main() {
     });
   });
 
-  test('Name, Antwort und Rollencode stehen so in der Migration', () {
-    final String sql = File(
-      'supabase/migrations/20261216120000_delete_account.sql',
-    ).readAsStringSync();
+  // P91: bis 21.12.2026 hielt dieser Test Name, Antwort und Rollencode gegen
+  // 20261216120000_delete_account.sql. Die Datei ist seitdem leer, weil der
+  // alte Löschweg nicht live gehen darf (Dairen, D10). Solange keine Migration
+  // die Funktion anlegt, darf der Schalter den Weg nicht einschalten.
+  test('ohne Funktion am Server bleibt der Weg in der App aus', () {
+    final bool serverHasFunction = Directory('supabase/migrations')
+        .listSync()
+        .whereType<File>()
+        .any(
+          (File file) => file.readAsStringSync().contains(
+            'function public.'
+            '${SupabaseAuthRemoteDataSource.deleteAccountFunction}(',
+          ),
+        );
 
-    expect(
-      sql,
-      contains(
-        'create function public.'
-        '${SupabaseAuthRemoteDataSource.deleteAccountFunction}() returns jsonb',
-      ),
-    );
-    expect(sql, contains("'data',jsonb_build_object('deleted',true"));
-    expect(
-      sql,
-      contains(
-        "errcode='${SupabaseAuthRemoteDataSource.activeRoleCode}',"
-        "message='active role must be revoked",
-      ),
-    );
+    expect(serverHasFunction, isFalse);
+    expect(inAppAccountDeletionLive, isFalse);
   });
 }

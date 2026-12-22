@@ -16,7 +16,7 @@ steht in den Dokumenten der Tabelle.
 
 ## Stand
 
-**Zuletzt aktualisiert:** 22.12.2026, nach P22 bis P24, P54, P56 bis P58, P17 bis P21b, P25, P59, dem Abgleich P55, P60 bis P66, P44a bis P44d, P67 bis P73, Go-live-Plan P80.
+**Zuletzt aktualisiert:** 22.12.2026, nach P22 bis P24, P54, P56 bis P58, P17 bis P21b, P25, P59, dem Abgleich P55, P60 bis P66, P44a bis P44d, P67 bis P73, P91, Go-live-Plan P80.
 
 - **35 von 50 Schritten** stehen auf `[x]`: 1 bis 22, 25 bis 27, 31, 33 bis 37,
   39 und 45 bis 47. Davon sind **20, 22 und 31 nur lokal fertig.**
@@ -26,31 +26,28 @@ steht in den Dokumenten der Tabelle.
   Ankunftsregeln, Spielfigur, Tab-Leiste, Tutorial, Startbild, GPS-Zustände,
   Akte, Audio, Anmeldung und Profil (P26 bis P40) sind nachgezogen. Der Link
   aus der Passwort-Mail wartet auf D5.
-- **Die Datenbank ist Dairens Schema** (ADR-011): dreiundzwanzig Migrationen in
-  `supabase/migrations/`. Die ersten zwölf sind per md5 wortgleich mit dem
-  Live-Projekt `ulnhwlynoecztcykbqtj`, **die acht vom 16.12. (Hook bis
-  Lesezugriffe) und die drei vom 18.12. (Daily-Feed, Medaillen, Rangliste) sind dort noch nicht ausgespielt** (gemessen 16.12.2026, D2). Daten in `app` und `private`, `public` nur Views und
-  RPCs als Vertrag. Die Live-Datenbank ist absichtlich leer.
+- **Die Datenbank ist Dairens Schema** (ADR-011). Live steht der Stand bis
+  20261212; alle neueren Dateien in `supabase/migrations/` warten auf Dairens
+  Prüfung und einen gemeinsamen Deploy (P91). Die Live-Datenbank ist leer.
 - **CI:** Job `schema` baut die Migrationen von null (Gate 5), lintet (5b) und
-  führt pgTAP aus (5c). Die Septemberarbeit ist gemergt (`f978c84`), 2897
-  Tests grün; das September-Schema und ADR-010 sind verworfen.
+  führt pgTAP aus (5c); das September-Schema und ADR-010 sind verworfen.
 
 ## Als Nächstes
 
 Die Reihenfolge steht in `docs/rebuild/queue.md` und wird nur dort gepflegt.
-Das oberste offene Paket ist dran. Stand 22.12.2026: P72 und P73 sind gebaut,
-als Nächstes kommt **P91, der einspielbare Datenbank-Stand**. Dairen spielt alle
-wartenden Migrationen in einem Schritt ein, und die Lösch-Migration darf dabei
-nicht mit live gehen. Danach P92 bis P95, P74 bis P77 und die Store-Pakete
-(Plan in `docs/store/go-live.md`). Was Dairen tun muss, steht englisch in
+Das oberste offene Paket ist dran. Stand 22.12.2026: P72, P73 und **P91** sind
+gebaut. P91 macht den Datenbank-Stand einspielbar: Dairen prüft diesen einen PR
+gegen eine frische Datenbank und spielt dann alles in einem Schritt ein. Als
+Nächstes P92 bis P95, P74, P75, P77 und die Store-Pakete (Plan in
+`docs/store/go-live.md`). Was Dairen tun muss, steht englisch in
 `docs/handover/dairen-todo.md`; `AGENTS.md` führt sein Codex dorthin. Diese
 Liste in jedem Paket mitpflegen. Janek hat am 21. und 22.12. J20, J30, J31,
 J37 bis J39, J49 und J69 bis J77 entschieden: unter anderem Website
 `www.fact-guide.com`, App-Kennung `com.factguide.app`, Sentry, Teilen, jeder
 Fakt in jeder Sprache. Offen an Janek: J76 (Mailanbieter, Empfehlung Brevo),
-die Wortlaute J41, J42, J60, J66, J68, J72. **Der wichtigste Termin ist T0**:
-Backend live mit Inhalten und Mailversand. Erst danach kann der Pflichttest
-bei Google (12 Tester, 14 Tage) sinnvoll starten.
+J78 (Hinweis-Knopf), die Wortlaute J41, J42, J60, J66, J68, J72. **Der
+wichtigste Termin ist T0**: Backend live mit Inhalten und Mailversand. Erst
+danach kann der Pflichttest bei Google (12 Tester, 14 Tage) sinnvoll starten.
 
 Eine Frage an Dairen prägt den Ablauf (`docs/rebuild/fragen.md`): D2, wie
 Migrationen von `main` live kommen. Eine Teststadt gibt es in Produktion nicht
@@ -103,6 +100,17 @@ Die letzten fünf Einträge, neueste zuerst. Wer einen neuen einträgt, streicht
 den ältesten; die vollständigen Einträge bis zum 04.09.2026 stehen im Archiv
 `docs/protocol/2026-08-bis-12.md`, neuere werden dort angehängt.
 
+### 22.12.2026, Einspielbarer Datenbank-Stand (P91, P76)
+
+Die nie ausgespielten Migrationen sind an Ort und Stelle umgebaut: die
+Lösch-Migration ist leer, `fact_eraser` gibt es nicht mehr, die Sprachregel
+steht einmal in `private.app_languages()`, `validate_puzzle` weist
+Lösungsmarker ab, Hinweise sind gratis und senken den Rätsel-Lohn 10, 7, 4, 1
+(J30, neue Migration `20261222090000`). **Überraschend:** ohne die alte Rolle
+meldet der Lint 15 Mal „permission denied“, das Gate bleibt trotzdem grün
+(E-211); und der Hinweis-Knopf der App sagt noch „kostenlos“, obwohl er jetzt
+Münzen am Lohn kostet (J78).
+
 ### 22.12.2026, „Konto löschen“ ehrlich und Entscheidungsrunde (P73)
 
 Bis Dairens neuer Löschweg steht, ruft „Konto löschen“ den Server nicht mehr,
@@ -140,11 +148,3 @@ Guthaben nach Kauf und Aufstieg neu gelesen, Besitz aus `owned_items` statt
 aus dem Katalog, `pay_level_rewards` sperrt die Regel (Migration
 `20261219100000`). **Überraschend:** die Quittung einer wiederholten
 Operation trägt das alte Guthaben, idempotent heißt nicht aktuell (E-202ff.).
-
-### 19.12.2026, Abgelehntes Sammeln sichtbar (P69)
-
-Lehnt der Server ein Sammeln ab, sagt die App den Grund in einem Satz (Uhr,
-Entfernung, GPS, nicht live, Anmeldung, Netz). **Überraschend:** „Messung zu
-alt“ und „Uhr falsch“ schickt der Server mit demselben Text, und „schon
-gesammelt“ ist gar keine Ablehnung, sondern Erfolg mit 0 Münzen (E-200,
-E-201). Die Serverregel selbst wartet weiter auf D13. J66 wie empfohlen.

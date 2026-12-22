@@ -110,7 +110,8 @@ select set_config('t.shown_a', pg_temp.shown()::text, true);
 
 -- Von Hand gerechnet. A: 2x sammeln, 2x lösen, Hinweise für 11 und 40.
 -- B: 1x sammeln, 1x lösen, dieselben Hinweise.
-select is(current_setting('t.shown_a')::jsonb, '[63,26,24]'::jsonb, 'A: 100 + 14 - 51 Münzen, 20 + 6 XP, 20 + 4 Punkte');
+-- A löst r2 nach drei Hinweisen: 7 - 3 * 3 wäre negativ, es bleibt 1 (J30, P91).
+select is(current_setting('t.shown_a')::jsonb, '[57,26,24]'::jsonb, 'A: 100 + 7 + 1 - 51 Münzen, 20 + 6 XP, 20 + 4 Punkte');
 select is(current_setting('t.shown_b')::jsonb, '[6,13,12]'::jsonb, 'B: 50 + 7 - 51 Münzen, 10 + 3 XP, 10 + 2 Punkte');
 select throws_ok($$ select * from private.wallet_entries $$, '42501', null, 'das Münzjournal selbst bleibt zu');
 select throws_ok($$ select * from private.progress_entries $$, '42501', null, 'das XP-Journal auch');

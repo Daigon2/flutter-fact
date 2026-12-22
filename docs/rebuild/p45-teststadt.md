@@ -120,8 +120,10 @@ Entfernen verlangt Kurzname **und** Protokollzeile.
 
 **Kein Redaktionskonto.** Der Seed legt eins mit fester Kennung und Rolle an. In
 der Produktion wäre das ein Konto mit Schreibrechten, das niemandem gehört.
-`published_by` darf seit P14 leer sein, also nennt die Teststadt niemanden. Es gibt
-kein Passwort, keine Adresse und nichts aufzuräumen.
+Als Herausgeber der Fassungen steht das älteste Konto mit aktiver Redaktionsrolle
+da, denn `published_by` bleibt Pflicht (P91; bis dahin war es leer). Ohne so ein
+Konto bricht `laden.sql` ab. Es gibt kein Passwort, keine Adresse und nichts
+aufzuräumen.
 
 **Der Inhalt ist nicht geprüft.** Die englischen Rätsel habe ich übersetzt (J31),
 und auch die Fakten gehören gegengelesen, siehe E-107 und E-108.

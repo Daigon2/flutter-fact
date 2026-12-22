@@ -173,6 +173,46 @@ void main() {
       }
     });
 
+    // P76, E-101: der Altbestand hängt die Lösung an die Frage. Die Datenbank
+    // lehnt solche Fragen ab, und jeder Gast könnte sie lesen.
+    test('schneidet die Lösung ab „→ ANTWORT_KURZ“ ab', () {
+      for (final String question in <String>[
+        'Wie viele Seiten?\n\n→ ANTWORT_KURZ: 4',
+        'Wie viele Seiten?\n-> ANTWORT KURZ: 4',
+        'Wie viele Seiten? antwort_kurz: vier',
+      ]) {
+        final plan = planPuzzle(<String, Object?>{
+          'type': 'vor-ort',
+          'question': question,
+          'expected': '4',
+          'difficulty': 'mittel',
+        });
+        expect(plan!.question, 'Wie viele Seiten?', reason: question);
+      }
+    });
+
+    test('ein Pfeil mit Tipp bleibt stehen', () {
+      final plan = planPuzzle(<String, Object?>{
+        'type': 'vor-ort',
+        'question': 'Wie viele Seiten?\n\n→ Zähl von der Brücke aus.',
+        'expected': '4',
+        'difficulty': 'mittel',
+      });
+      expect(plan!.question, 'Wie viele Seiten?\n\n→ Zähl von der Brücke aus.');
+    });
+
+    test('bleibt nach dem Abschneiden nichts übrig, gibt es kein Rätsel', () {
+      expect(
+        planPuzzle(<String, Object?>{
+          'type': 'vor-ort',
+          'question': '→ ANTWORT_KURZ: 4',
+          'expected': '4',
+          'difficulty': 'mittel',
+        }),
+        isNull,
+      );
+    });
+
     test('unbekannte Schwierigkeit fällt auf mittel', () {
       final plan = planPuzzle(<String, Object?>{
         'type': 'inschrift',

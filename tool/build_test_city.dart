@@ -77,7 +77,7 @@ String renderLoadScript(String seed) {
           "fact_id) values ('fact_teststadt', '$number', v_fact);\n",
     ),
     _editorId,
-    'null',
+    'v_publisher',
   ).replaceFirst("'source', 'legacy'", "'source', 'teststadt'");
   final String sql = '$fact${published.join()}'.replaceAll(
     _cityLookup,
@@ -153,7 +153,7 @@ const String _template = r'''
 do $teststadt$
 declare
   v_city uuid; v_fact bigint; v_puzzle uuid; v_version uuid;
-  v_neu integer := 0; v_zahl bigint; v_fehlt text;
+  v_neu integer := 0; v_zahl bigint; v_fehlt text; v_publisher uuid;
   -- Die Mitte von Göttingen.
   v_mitte extensions.geography := 'SRID=4326;POINT(9.939755 51.535106)';
 begin
@@ -170,16 +170,24 @@ select string_agg(name, ', ' order by name) into v_fehlt from (values
   ('20261216090000_fact_text_hook', exists (select 1 from pg_attribute where attrelid = to_regclass('app.fact_texts') and attname = 'hook')),
   ('20261216100000_public_cities', to_regclass('public.cities') is not null),
   ('20261216110000_puzzle_answers', to_regprocedure('public.submit_puzzle_answer(uuid,text,text,uuid)') is not null),
-  ('20261216120000_delete_account', to_regprocedure('public.delete_my_account()') is not null),
   ('20261216130000_puzzle_hints', to_regclass('app.puzzle_hint_purchases') is not null),
-  ('20261216140000_base_languages', to_regprocedure('private.require_puzzle_languages()') is not null),
-  ('20261216160000_read_access', to_regprocedure('public.get_my_puzzle_progress()') is not null)
+  ('20261216140000_base_languages', to_regprocedure('private.app_languages()') is not null),
+  ('20261216160000_read_access', to_regprocedure('public.get_my_puzzle_progress()') is not null),
+  ('20261222090000_puzzle_reward_hints', to_regprocedure('private.puzzle_reward_coins(bigint,integer)') is not null)
 ) m(name, da) where not da;
 if v_fehlt is null and not exists (select 1 from private.reward_config_commands where operation_id = '70000000-0000-4000-8000-000000000047') then
   v_fehlt := '20261216150000_puzzle_reward';
 end if;
 if v_fehlt is not null then
   raise exception 'Abbruch: diese Migrationen fehlen noch: %.', v_fehlt;
+end if;
+
+-- Eine Fassung nennt immer, wer sie veröffentlicht hat (P91: published_by
+-- bleibt Pflicht). Das ist das älteste Konto mit aktiver Redaktionsrolle.
+select user_id into v_publisher from private.user_roles
+  where role in ('editor', 'admin') and revoked_at is null order by granted_at, user_id limit 1;
+if v_publisher is null then
+  raise exception 'Abbruch: es gibt kein Konto mit Redaktionsrolle, das als Herausgeber in den Fassungen stehen kann.';
 end if;
 
 -- Die Stadt -------------------------------------------------------------------

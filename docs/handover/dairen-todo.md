@@ -49,9 +49,17 @@ Rules for any change: `CLAUDE.md` (applies to Codex too), rules at the top of
    live before real content arrives: puzzle solution markers (P76, D9), the
    language rule cleanup (one testable rule instead of trigger plus function,
    your point in PR #72; the requirement itself stays, see Should 1), and the
-   matching pgTAP changes (`60_konto_loeschen`). You review that PR against a
-   fresh database, then deploy once. While reviewing, check these points that
-   are already built into the pending files:
+   matching pgTAP changes (`60_konto_loeschen`). **Built in P91 (22.12.2026),
+   details in `docs/rebuild/p91-einspielbarer-stand.md`:** the deletion file is
+   now intentionally empty, `fact_eraser` exists nowhere, the language rule
+   lives once in `private.app_languages()`, `validate_puzzle` rejects solution
+   markers, and the new `20261222090000_puzzle_reward_hints.sql` pays 10/7/4/1
+   coins depending on hints used (Janek, J30; hints themselves are free). Also
+   D32 (is the 3-coin step as a fixed number in code fine? recommendation: yes)
+   and E-211 (without the old role the lint prints 15 "permission denied", the
+   gate stays green). You review that PR against a fresh database, then deploy
+   once. While reviewing, check these points that are already built into the
+   pending files:
    - D20 daily feed: everything scheduled up to today plus unscheduled reserve;
      guests guess via `reveal_daily_guess` without storage. Rate limit needed?
    - D21 medals: triggers on `collected_facts` and `puzzle_attempts`, tiers only
