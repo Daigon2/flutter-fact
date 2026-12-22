@@ -10,7 +10,9 @@
 Janek Postpischil
 [PRÜFEN: name the trade name "Renova Studio" as an addition or leave it out;
 Apple lists the app under the legal name (J70)]
-[ADRESSE]
+Deisenhofener Straße 47
+81539 Munich
+Germany
 
 ## Contact
 
@@ -26,7 +28,7 @@ out.]
 
 ## Responsible for content under Section 18(2) MStV
 
-Janek Postpischil, [ADRESSE]
+Janek Postpischil, Deisenhofener Straße 47, 81539 Munich, Germany
 
 ## Consumer dispute resolution
 

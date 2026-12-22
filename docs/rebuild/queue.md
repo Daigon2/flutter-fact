@@ -24,7 +24,7 @@ ab, im selben Commit.
 7. Nie committen: `env.json`, Backups, `.deck/`, PDFs, Daten aus dem
    Altbackup jenseits des kleinen Seeds.
 8. Nutzungsgrenze (Janek, 18.12.2026): bei jedem Schleifendurchlauf die
-   Wochennutzung prüfen (`get_usage`, „Weekly · all models“). Ab 80 % (Janek, 21.12.2026, vorher 40 %)
+   Wochennutzung prüfen (`get_usage`, „Weekly · all models“). Ab 90 % (Janek, 22.12.2026, vorher 80 %)
    das laufende Paket committen und pushen, die Schleife anhalten und
    Janek Bescheid geben.
 9. Besser als die Quelle (Janek, 18.12.2026): Fehler, Bugs und Logikfehler der
@@ -430,8 +430,9 @@ und Dairen und nie im Repository. Reihenfolge nach Vorlaufzeit.
   Erledigt am 22.12.2026: dieselben P84-Knöpfe unter jeder Seite des Lesers (`readerStoryModerationActions`), nicht an archivierten Fakten, nach einem Block fällt die Geschichte aus dem Reisebuch; Rätsel als J86, neu E-260.
 - [ ] **P87 Screenshots** für beide Stores, Deutsch und Englisch, möglichst
   automatisch aus Golden- oder Integrationstests erzeugt.
-- [ ] **P88 Absturzberichte mit Sentry** (J77). Gepinnt hinter einem Port, EU,
+- [x] **P88 Absturzberichte mit Sentry** (J77). Gepinnt hinter einem Port, EU,
   ohne personenbezogene Daten, DSN nur beim Bauen (`--dart-define`), nie im Repo.
+  Erledigt am 22.12.2026: `sentry_flutter 10.9.0`, ohne DSN aus, andere Region als EU abgelehnt, jeder Bericht aus erlaubten Feldern neu gebaut, native Abstürze aus (J88), iOS ab 15; offen Sentry-Projekt durch Janek und Einwilligung (J87), nie gegen ein echtes Projekt gesendet (`docs/rebuild/p88-absturzberichte.md`, E-261 bis E-264).
 - [x] **P10 Rangliste** über `get_leaderboard` und `get_player_card`.
   Erledigt am 16.12.2026 (`docs/rebuild/p10-rangliste.md`): Liste, eigener
   Platz und Spielerkarte im Profil, Platz im Reisebuch. Geschichten und Titel

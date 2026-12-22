@@ -44,6 +44,12 @@ Separate:
 
 Only unexpected defects and actionable infrastructure failures become crash/error reports.
 
+Crash reports go to Sentry (EU region) through `lib/services/crash_reporting/`
+and nowhere else (rule 30). Without `SENTRY_DSN` at build time nothing is sent.
+Never put user input into an exception message: the filter cannot recognise an
+unquoted name. Settings, limits and owner steps:
+`docs/rebuild/p88-absturzberichte.md`.
+
 ## Release environments
 
 Use at least:

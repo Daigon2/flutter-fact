@@ -112,7 +112,7 @@ Rules for any change: `CLAUDE.md` (applies to Codex too), rules at the top of
    **P82 (22.12.2026):** release signing reads the uncommitted
    `android/key.properties` (template `android/key.properties.example`);
    `bundleRelease` refuses to run without it. Key creation, the four CI
-   secrets and the missing Android SDK Command-line Tools (E-252) are in
+   secrets and the SDK path without spaces (E-252) are in
    `docs/store/release-builds.md`.
 3. **iOS build environment.** The iOS app has never been built. Choose macOS
    access (a Mac or a cloud runner such as Codemagic or GitHub macOS runners,
@@ -195,7 +195,8 @@ Dairens Antworten" and "Go-live in den Stores". Top open packages, in order:
 | P75 | `pruefen.sh` in throwaway CI: built (22.12.2026) as your D12 answer says. New step "Gate 5d" at the end of job `schema` in `.github/workflows/gates.yml`, after `supabase test db`: runs `supabase/teststadt/ziel_test.sh` (guard test, no DB, no network) and `pruefen.sh` (load and remove inside one rolled-back transaction, under 3 s locally). No secrets, no new actions, nothing new pinned. The guard `ziel.sh` refuses any container other than `supabase_db_*` and any Docker endpoint other than localhost/127.0.0.1/::1 with exit 3 before Docker is contacted; `pruefen.sql` also aborts unless the server address is socket or loopback. Script headers now say "never against production" (D12). Details: `docs/rebuild/p45-teststadt.md`, section 6 | review the workflow change (you own CI) |
 | P76 | Puzzle solution markers (part of P91) | review |
 | P77 | Built 22.12.2026: `geolocator_android` only passes `Location.getTime()`, so `age_ms` is not reliable on Android; contract `p_measured_at` kept, the app re-measures once on an implausible age, no migration. Open for you under D13: an iPhone with a wrong clock is still rejected (E-237). See `docs/rebuild/p77-messalter.md` | review |
-| P89, P90, P84, P83, P82, P81, P86, P85, P87, P88 | Store packages: legal pages, age 16 confirmation, report and block, imprint and licences, release build prep, app id, store texts, reviewer kit, screenshots, Sentry | P84 review, P82 secrets (Submission 2) |
+| P88 | Crash reports with Sentry: built, `docs/rebuild/p88-absturzberichte.md`. Off unless the build gets `--dart-define=SENTRY_DSN=...`; only a DSN on `ingest.de.sentry.io` is accepted. iOS deployment target is now 15.0 (required by `sentry_flutter` 10.9.0, Swift Package Manager only, E-263) | Once Janek has the Sentry project: add the secret `SENTRY_DSN` to the protected `release` environment and pass it in the release job, never print it. On the first macOS build: check that Swift Package Manager resolves `sentry-cocoa`, then look at the privacy report |
+| P89, P90, P84, P83, P82, P81, P86, P85, P87 | Store packages: legal pages, age 16 confirmation, report and block, imprint and licences, release build prep, app id, store texts, reviewer kit, screenshots | P84 review, P82 secrets (Submission 2) |
 
 ## Nothing needed from you
 

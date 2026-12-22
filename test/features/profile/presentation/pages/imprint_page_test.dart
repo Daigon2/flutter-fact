@@ -64,7 +64,8 @@ void main() {
     expect(find.text('Impressum'), findsOneWidget);
     expect(find.text('Angaben gemäß § 5 DDG'), findsOneWidget);
     expect(textContaining(imprintOperatorName), findsNWidgets(2));
-    // Der Platzhalter steht sichtbar da, bis Janek die Anschrift einträgt.
+    // Ohne echte Anschrift darf die App nicht in den Store (E-250).
+    expect(imprintAddressIsPlaceholder, isFalse);
     expect(textContaining(imprintPostalAddress), findsNWidgets(2));
     expect(find.text('Kontakt'), findsOneWidget);
     expect(textContaining('support@fact-guide.com'), findsOneWidget);

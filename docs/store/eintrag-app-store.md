@@ -121,8 +121,8 @@ Munich,guide,sightseeing,scavenger hunt,riddles,trivia,history,landmarks,Bavaria
 | Erheben Sie oder Partner Daten aus dieser App? | Ja |
 | Tracking (Daten mit fremden Daten verknüpft oder an Datenhändler) | Nein, bei keinem Typ; `NSPrivacyTracking` ist `false`, keine Tracking-Domains |
 
-Jeder Typ unten ist **mit der Identität verknüpft** und dient der
-**App-Funktionalität**. Bei Apple schließt das Betrugsvorbeugung und Sicherheit
+Jeder Typ unten ist **mit der Identität verknüpft** (Ausnahme: Absturzdaten)
+und dient der **App-Funktionalität**. Bei Apple schließt das Betrugsvorbeugung und Sicherheit
 ein, also auch die Prüfung „höchstens 50 m“ beim Sammeln.
 
 | Apple-Kategorie, Typ | Angeben | Im Manifest | Was genau |
@@ -136,7 +136,8 @@ ein, also auch die Prüfung „höchstens 50 m“ beim Sammeln.
 | Nutzungsdaten, **Produktinteraktion** | **Ja** | ja (`ProductInteraction`, seit P85) | Gelesen, übersprungen oder beantwortet bei der Geschichte des Tages (`app.daily_answers.action`, gesendet über `submit_daily_action`), Handlungsprotokoll (`private.audit_log`) |
 | Sonstige Daten, **andere Datentypen** | **Ja** | ja (`OtherDataTypes`, seit P85) | Heimatort aus der Liste der FACT-Städte, freiwillig bei der Registrierung (`app.account_preferences.hometown_city_id`); Zeitzone des Geräts für die Geschichte des Tages (`set_daily_timezone`, `app.daily_account_settings.timezone`). Nicht als „ungefährer Standort“ geführt, weil keins von beiden eine Ortung ist: die Stadt wählt man aus einer Liste, die Zeitzone ist eine Geräteeinstellung. So steht es auch bei Google („sonstige Angaben“). [PRÜFEN: falls Apple bei der Prüfung „ungefährer Standort“ erwartet, Manifest und Formular gemeinsam umstellen] |
 | Nutzerinhalte, Kundensupport | Nein | nein | Die Hilfe öffnet eine vorbereitete Mail in der Mail-App; was dann ankommt, verschickt der Nutzer selbst außerhalb der App. [PRÜFEN: Apple nimmt Daten, die außerhalb der App erhoben werden, aus; die vorbereitete Mail mit App-Version liegt an der Grenze] |
-| Diagnose, Absturzdaten | **heute Nein** | nein | Mit P88 (Sentry) auf „Ja, nicht verknüpft“ ändern, im Manifest ebenso |
+| Diagnose, **Absturzdaten** | **Ja, nicht verknüpft** | ja (`CrashData`, seit P88) | Fehlerberichte an Sentry in der EU, ohne Konto, Gerätekennung, Mail und Koordinaten (`docs/rebuild/p88-absturzberichte.md`). Gilt für Builds mit `SENTRY_DSN`; ohne sendet die App nichts, die Angabe schadet dann nicht |
+| Diagnose, Leistungsdaten und andere Diagnosedaten | Nein | nein | Keine Leistungsmessung, keine Sitzungen. [PRÜFEN: Das Manifest von Sentry nennt beide Typen für seinen vollen Umfang; im Privacy Report beim ersten Archiv-Build ansehen] |
 | Name, Telefonnummer, Adresse, Kontakte, Fotos, Audio, Browserverlauf, Suchverlauf, Finanzen, Gesundheit, Käufe, sensible Daten | Nein | nein | Kein Foto im Creator (D23); Kiosk-Käufe sind Spielgeld und zählen als Gameplay, nicht als „Käufe“ |
 
 **Konto löschen.** Apple verlangt, dass eine App, in der man ein Konto anlegt,

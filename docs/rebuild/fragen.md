@@ -733,6 +733,41 @@ ergänzen, ohne Migration.
 
 ## An Janek
 
+### J88 Auch native Abstürze an Sentry melden?
+**Lage, gebaut mit P88:** Die App meldet Fehler aus dem eigenen Dart-Code.
+Stürzt stattdessen nativer Code ab (die Karte, das Betriebssystem, zu wenig
+Speicher), schickt Sentry einen eigenen Bericht. Den kann unser Filter nicht
+lesen, und an ihm hängt eine Kennung der Installation. Deshalb ist dieser Teil
+aus. Google und Apple zeigen solche Abstürze kostenlos in der Play Console und in
+App Store Connect, allerdings nur von Nutzern, die dem Teilen zugestimmt haben.
+**Frage:** Reichen dir diese beiden Übersichten?
+**Möglichkeiten:** 1. Ja, so lassen. 2. Native Berichte einschalten, dann mit
+Installationskennung und einer Änderung an Datenschutzerklärung und
+Store-Angaben.
+**Empfehlung:** 1. Du hast „keine personenbezogenen Daten“ entschieden, und nur
+so ist es belegbar. Zeigen die Stores nach dem Start viele Abstürze, die niemand
+erklären kann, neu entscheiden.
+
+### J87 Absturzberichte: Einwilligung, Schalter oder nichts davon?
+**Lage, gebaut mit P88:** Sobald ein Build die Adresse des Sentry-Projekts
+bekommt, meldet die App Fehler ohne Nachfrage. Die Berichte tragen weder Konto
+noch Standort. Zwei Punkte sind trotzdem rechtlich offen: Sentry sieht beim
+Empfang die IP-Adresse, und das SDK legt auf dem Gerät eine zufällige Kennung und
+wartende Berichte ab. Für das Speichern auf dem Gerät gilt § 25 TDDDG, für das
+Senden Art. 6 DSGVO. Ob „berechtigtes Interesse“ und „unbedingt erforderlich“ das
+tragen, muss eine Fachperson sagen.
+**Frage an die Rechtsprüfung:** Geht es ohne Einwilligung? Wenn ja, braucht es
+einen Schalter zum Abwählen?
+**Möglichkeiten:**
+1. Nichts weiter, nur der Abschnitt in der Datenschutzerklärung.
+2. Schalter „Absturzberichte senden“ im Profil unter Rechtliches, anfangs an.
+3. Derselbe Schalter, anfangs aus, oder eine Frage beim ersten Start.
+
+**Empfehlung:** 2, falls die Prüfung eine Einwilligung für unnötig hält: der
+Schalter macht den Widerspruch nach Art. 21 DSGVO leicht. Verlangt sie eine
+Einwilligung, dann 3. Noch nicht gebaut, weil Grundstellung und Wortlaut an der
+Antwort hängen. **Bis dahin keinen Build mit DSN an Nutzer geben.**
+
 ### J86 Rätsel eines gesammelten Fakts im Reisebuch?
 **Lage, gesehen mit P97 (E-259):** Die Rätsel zu einem Fakt stehen nur in der
 Akte, und zwar erst nach dem Sammeln. So hast du es mit J39 entschieden
@@ -776,6 +811,9 @@ den Eintrag an eine Stadt, obwohl weitere kommen sollen).
 **Empfehlung:** so nehmen. Ist der Name bei Apple vergeben, die längere
 Fassung mit „vor Ort“. Vor dem Einreichen stehen noch E-258 (Löschen in der
 App, P79) und die Adressen aus J81.
+**Titel entschieden (22.12.2026, Janek):** „FACT: Stadtgeschichten“, FACT in
+Großbuchstaben. Englisch nach Empfehlung „FACT: City Stories“. Die übrigen
+Store-Texte sind noch nicht freigegeben.
 
 ### J84 Standort-Satz auf der Karte und die Texte der Pflichtangaben
 **Lage, gebaut mit P83:** Dein Satz auf der Standort-Erklärkarte (J13) sagte
@@ -798,9 +836,8 @@ Rechtliches „Impressum“, „Hilfe und Kontakt“ (öffnet eine Mail an
 support@fact-guide.com, Betreff „FACT: Frage oder Problem“, im Text die
 Version), „Open-Source-Lizenzen“ und „Version 1.0.0 (1)“; auf der Karte unten
 links „© OpenStreetMap-Mitwirkende · OpenFreeMap · © OpenMapTiles“. Das
-Impressum folgt `docs/legal/impressum.de.md`, ohne die `[PRÜFEN]`-Zeilen, und
-zeigt für die Anschrift sichtbar `[ADRESSE]`, bis du sie in
-`lib/features/profile/domain/imprint_details.dart` einträgst (E-250).
+Impressum folgt `docs/legal/impressum.de.md`, ohne die `[PRÜFEN]`-Zeilen. Die
+Anschrift steht seit dem 22.12.2026 drin (E-250).
 **Frage:** Passt der Standort-Satz? Und soll der Creator vor dem Einreichen
 zusätzlich sagen, dass der Ort öffentlich wird (etwa „Reich nicht von zu Hause
 ein“)?
@@ -849,6 +886,14 @@ Beide Stores verlangen feste Adressen: die Datenschutzerklärung im Store-Eintra
 und in der App, Google zusätzlich die Löschseite. Diese Adressen ändern sich
 nach dem ersten Upload nur mit einem neuen Build, und einmal eingereicht sind sie
 ein Versprechen wie die geteilten Links (J80).
+**Gemessen am 22.12.2026:** Impressum und Datenschutz gibt es auf der Website
+nur als Klappfenster der Startseite, ohne eigene Adresse; `/impressum` und
+`/datenschutz` antworten mit 404. Für die Stores reicht das nicht. Die Domain
+hat außerdem noch keinen Mail-Eintrag (MX), `support@fact-guide.com` kann also
+noch keine Post empfangen.
+**Stand 22.12.2026:** Die Website-Sitzung hat `/impressum` und `/datenschutz`
+als eigene Seiten gebaut, live nach Janeks Freigabe. Für die übrigen acht Seiten
+gelten die Pfade aus Möglichkeit 1, angelegt werden sie mit den geprüften Texten.
 **Frage:** Unter welchen Pfaden sollen die Seiten liegen? Und gibt es auf der
 Website schon eine Sprachumschaltung, an die sie sich halten müssen?
 **Möglichkeiten:**

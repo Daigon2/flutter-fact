@@ -62,6 +62,46 @@ void main() {
     });
   });
 
+  group('Android-Manifest, Absturzberichte (P88)', () {
+    final String manifest = read('android/app/src/main/AndroidManifest.xml');
+
+    test('schaltet ab, was das Dart-SDK nicht abschalten kann', () {
+      for (final String key in <String>[
+        // Native Abstürze gingen ungefiltert und mit Installationskennung raus.
+        'io.sentry.ndk.enable',
+        'io.sentry.breadcrumbs.network-events',
+        'io.sentry.additional-context',
+      ]) {
+        expect(
+          manifest,
+          matches(
+            RegExp(
+              'android:name="${RegExp.escape(key)}"\\s+android:value="false"',
+            ),
+          ),
+          reason: key,
+        );
+      }
+    });
+
+    test('ohne DSN läuft auch kein Teil von Sentry beim App-Start', () {
+      expect(
+        manifest,
+        matches(
+          RegExp(
+            r'android:name="io\.sentry\.android\.core\.SentryPerformanceProvider"'
+            r'[^>]*tools:node="remove"',
+          ),
+        ),
+      );
+    });
+
+    test('nennt keine DSN, das Repository ist öffentlich', () {
+      expect(manifest, isNot(contains('io.sentry.dsn')));
+      expect(manifest, isNot(contains('ingest.')));
+    });
+  });
+
   group('iOS Info.plist', () {
     final String plist = read('ios/Runner/Info.plist');
 
@@ -160,10 +200,18 @@ void main() {
         'NSPrivacyCollectedDataTypeProductInteraction',
         // P85 (E-257): freiwilliger Heimatort, Zeitzone des Geräts.
         'NSPrivacyCollectedDataTypeOtherDataTypes',
+        // P88: Absturzberichte, ohne Konto und ohne Gerätekennung.
+        'NSPrivacyCollectedDataTypeCrashData',
       });
-      for (final Map<String, Object?> e in byType.values) {
+      for (final MapEntry<String, Map<String, Object?>> entry
+          in byType.entries) {
+        final Map<String, Object?> e = entry.value;
         expect(e['NSPrivacyCollectedDataTypeTracking'], isFalse);
-        expect(e['NSPrivacyCollectedDataTypeLinked'], isTrue);
+        expect(
+          e['NSPrivacyCollectedDataTypeLinked'],
+          entry.key != 'NSPrivacyCollectedDataTypeCrashData',
+          reason: entry.key,
+        );
         expect(e['NSPrivacyCollectedDataTypePurposes'], <String>[
           'NSPrivacyCollectedDataTypePurposeAppFunctionality',
         ]);
@@ -198,6 +246,15 @@ void main() {
 
       expect(families, isNotEmpty);
       expect(families.toSet(), <String>{'1'});
+    });
+
+    test('mindestens iOS 15, das verlangt sentry_flutter (P88)', () {
+      expect(
+        RegExp(
+          r'IPHONEOS_DEPLOYMENT_TARGET = ([^;]+);',
+        ).allMatches(project).map((RegExpMatch m) => m.group(1)).toSet(),
+        <String>{'15.0'},
+      );
     });
 
     test('knownRegions enthält de', () {

@@ -33,9 +33,9 @@ vorläufig (J84). Der Eintrag „Impressum“ nutzt den PWA-Schlüssel
    Website ändert. Kommt J81, kann die App zusätzlich die Seite verlinken.
 2. **Was aus dem Entwurf fehlt.** Telefon, Umsatzsteuer und
    Geschäftsbezeichnung sind im Entwurf `[PRÜFEN]` und stehen nicht in der
-   App. Die Anschrift dagegen steht als sichtbarer Platzhalter `[ADRESSE]` in
-   `lib/features/profile/domain/imprint_details.dart`, mit `TODO(Janek)`.
-   Sichtbar, damit sie bei keiner Durchsicht übersehen wird (E-250).
+   App. Die Anschrift stand hier zunächst als sichtbarer Platzhalter und ist
+   seit dem 22.12.2026 eingetragen, in
+   `lib/features/profile/domain/imprint_details.dart` (E-250).
 3. **Version als Konstante.** Zur Laufzeit lesen ginge nur mit
    `package_info_plus`, einem neuen Paket. Flutter gibt `--build-name` nicht
    an den Dart-Code weiter (nachgelesen in `flutter_tools`: nur Gradle und

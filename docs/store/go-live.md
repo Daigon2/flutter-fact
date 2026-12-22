@@ -80,10 +80,10 @@ die Frage vor die Kontoanlage.
 | Anforderung | Store | Stand im Repo | Was fehlt | Paket |
 |---|---|---|---|---|
 | App-Kennung endgültig (nach dem ersten Upload nicht mehr änderbar) | beide | `com.factguide.app` für Android und iOS (J71), seit P81 am 22.12.2026 überall im Code, auch als Schema des Passwort-Rücksprungs; Debug-APK geprüft | erledigt; in Play Console und App Store Connect genau so anlegen | P81 |
-| Release-Signatur, AAB, Play App Signing | Google | seit P82 aus `key.properties`, AAB ohne Datei gesperrt (`release-builds.md`) | Upload-Schlüssel anlegen, CI-Secrets, cmdline-tools (E-252) | P82, Dairen |
+| Release-Signatur, AAB, Play App Signing | Google | seit P82 aus `key.properties`, AAB ohne Datei gesperrt (`release-builds.md`) | Upload-Schlüssel anlegen, CI-Secrets | P82, Dairen |
 | Target API 36 | Google | erfüllt (Flutter 3.44.1) | nichts | |
 | 16-KB-Speicherseiten (Updates ohne ab 01.02.2027 gesperrt) | Google | alle 64-Bit-Bibliotheken bestehen, auch MapLibre (E-253) | `libapp.so` und ZIP-Ausrichtung am fertigen AAB | P82 |
-| Xcode 26, iOS-26-SDK, Mindest-iOS 13 | Apple | Deployment-Target 13.0; iOS nie gebaut | macOS, erster Build | P82, Dairen |
+| Xcode 26, iOS-26-SDK, Mindest-iOS 13 | Apple | Deployment-Target 15.0 seit P88 (E-263); iOS nie gebaut | macOS, erster Build | P82, Dairen |
 | Datenschutz-Manifest `PrivacyInfo.xcprivacy` | Apple | seit P82 angelegt, Plugins geprüft (E-254) | Privacy Report beim ersten Archiv-Build | P82 |
 | Verschlüsselungsangabe `ITSAppUsesNonExemptEncryption` | Apple | seit P82 `false` | nichts | P82 |
 | Standort-Text Deutsch und Englisch | Apple | seit P82 über `InfoPlist.strings`, wortgleich mit dem Satz in der App, `knownRegions` mit `de` | nichts | P82 |
@@ -176,7 +176,9 @@ Alles, was ohne Konten und ohne Live-Datenbank geht, liegt als Paket in
 - **P86** Store-Texte Deutsch und Englisch, Antworten für Datensicherheit,
   App Privacy und Altersfreigabe
 - **P87** Screenshots
-- **P88** Absturzberichte (wartet auf Janek: neues Paket, eventuell Kosten)
+- **P88** Absturzberichte: gebaut am 22.12.2026, ohne DSN aus. Offen: Projekt bei
+  Sentry anlegen und dort die IP-Speicherung abschalten
+  (`docs/rebuild/p88-absturzberichte.md`), J87
 - **P89** Entwürfe für Datenschutzerklärung, AGB und Support-Seite aus dem
   tatsächlichen Datenfluss der App (rechtliche Prüfung durch Janek)
 

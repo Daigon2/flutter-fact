@@ -10,7 +10,7 @@ Effective date: [DATE OF PUBLICATION]
 ## 1. Who provides FACT
 
 FACT is an app for stories at real places in a city. It is provided by Janek
-Postpischil, [ADRESSE], email support@fact-guide.com ("we"). These terms apply
+Postpischil, Deisenhofener Straße 47, 81539 Munich, Germany, email support@fact-guide.com ("we"). These terms apply
 to the FACT app and to all content you use or submit in it. FACT is free of
 charge.
 

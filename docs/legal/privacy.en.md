@@ -10,7 +10,9 @@ Effective date: [DATE OF PUBLICATION]
 ## 1. Controller
 
 Janek Postpischil
-[ADRESSE]
+Deisenhofener Straße 47
+81539 Munich
+Germany
 Email: support@fact-guide.com
 
 We have not appointed a data protection officer because we are not required to.
@@ -210,13 +212,21 @@ Art. 6(1)(f) GDPR. [PRÜFEN: host the pictures ourselves or keep it this way
 
 ### 9.6 Sentry (crash reports)
 
-[PRÜFEN: add this section only once P88 is built.] If the app crashes, it sends
-a crash report to Sentry (Functional Software, Inc., USA), stored in the EU.
-The report contains the technical location of the error, the app and operating
-system version and the device model, but no username, no email address and no
-location. [PRÜFEN: that the SDK is configured without personal data and without
-storing IP addresses] The legal basis is Art. 6(1)(f) GDPR; our legitimate
-interest is an app that does not crash.
+[PRÜFEN: publish this section only once the app is built with a Sentry project;
+without one it sends nothing.] If an error occurs that the app does not handle
+itself, it sends a report to Sentry (Functional Software, Inc., USA), stored in
+the EU. The report contains the technical location of the error, the time, the
+app and operating system version and the device model. Your account, your
+username and an identifier of your device are not in it. The app removes email
+addresses, coordinates and access keys from the error message before it sends the
+report.
+
+For technical reasons Sentry sees your IP address during the transfer; we have
+configured it not to be stored. [PRÜFEN: setting in the Sentry project, by Janek,
+see `docs/rebuild/p88-absturzberichte.md`] Reports are deleted after
+[SENTRY-FRIST]. [PRÜFEN: period in the booked plan] The legal basis is
+Art. 6(1)(f) GDPR; our legitimate interest is an app that does not crash.
+[PRÜFEN: whether consent or an opt-out switch is required (J87)]
 
 ### 9.7 App Store and Google Play
 
@@ -236,6 +246,11 @@ or analytics identifiers.
 
 This storage is strictly necessary for the service you use (Section 25(2) no. 2
 TDDDG). Uninstalling the app removes it.
+
+For crash reports (section 9.6), Sentry's software stores a report that has not
+been sent yet and a random identifier of the installation on your device. The app
+does not send that identifier. [PRÜFEN: whether this too is allowed without
+consent under Section 25(2) no. 2 TDDDG (J87)]
 
 ## 11. Speech, compass and sharing
 

@@ -199,7 +199,8 @@ D10 stehen]
 „Optional“ heißt bei Google: Wer die App nutzt, kann die Erhebung vermeiden. Bei
 FACT ist das Konto freiwillig, Gäste spielen ohne Server-Konto, und der
 Standort ist eine Erlaubnis, die man verweigern kann. Darum steht unten überall
-„optional“. [PRÜFEN: ob Google „optional“ für Daten akzeptiert, die mit Konto
+„optional“, außer bei den Absturzprotokollen: die lassen sich nicht abwählen
+(J87). [PRÜFEN: ob Google „optional“ für Daten akzeptiert, die mit Konto
 immer anfallen; sonst bei E-Mail, Nutzer-IDs und Spielaktionen „erforderlich“]
 
 | Kategorie, Datentyp | Erhoben | Geteilt | Zweck | Optional | Was genau, Beleg |
@@ -214,7 +215,8 @@ immer anfallen; sonst bei E-Mail, Nutzer-IDs und Spielaktionen „erforderlich�
 | App-Aktivitäten, **sonstige von Nutzern erstellte Inhalte** | Ja | Nein | App-Funktionen | optional | Eingereichte Geschichten (Titel, Text, Kategorie, Quelle, Sprache); Meldungen mit Grund und optionalem Satz bis 500 Zeichen (`app.content_reports`, P84) |
 | App-Aktivitäten, **sonstige Aktionen** | Ja | Nein | App-Funktionen | optional | Gesammelte und gemerkte Fakten, Münzen, Punkte, Level, Medaillen, Kiosk-Käufe gegen Münzen, Rätselantworten und Tipps, Blocks (`app.user_blocks`, P84) |
 | App-Aktivitäten, Suchverlauf in der App | Nein | | | | Die Städtesuche läuft auf dem Gerät [PRÜFEN: ob die Städtesuche lokal filtert] |
-| App-Informationen und Leistung, Absturzprotokolle, Diagnosedaten | Nein | | | | Heute nichts. **Mit P88 (Sentry) auf „Ja, Absturzprotokolle“ ändern**, Zweck App-Funktionen und Analyse. |
+| App-Informationen und Leistung, **Absturzprotokolle** | Ja | Nein | App-Funktionen; Analyse | erforderlich | Fehlerberichte an Sentry in der EU, ohne Konto, Gerätekennung, Mail und Koordinaten (P88, `docs/rebuild/p88-absturzberichte.md`). Nicht geteilt, weil Sentry im Auftrag verarbeitet [PRÜFEN: Vertrag zur Auftragsverarbeitung geschlossen]. Gilt für Builds mit `SENTRY_DSN`. |
+| App-Informationen und Leistung, Diagnosedaten | Nein | | | | Keine Leistungsmessung, keine Sitzungen, kein Akku- oder Speicherstand |
 | Geräte- oder andere IDs | Nein | | | | Keine Werbe-ID, keine Geräte-ID; die Sitzung gehört zum Konto, nicht zum Gerät |
 | Finanzdaten, Gesundheit, Nachrichten, Fotos und Videos, Audio, Dateien, Kalender, Kontakte, Web-Browsing, installierte Apps | Nein | | | | Kein Foto im Creator (D23), Sprachausgabe auf dem Gerät, kein Zugriff auf Kontakte oder Kalender |
 

@@ -26,9 +26,9 @@ Diese Werte fehlen und dürfen nicht erfunden werden:
 
 | Platzhalter | Wer liefert | Wo |
 |---|---|---|
-| `[ADRESSE]` | Janek (ladungsfähige Anschrift, darf öffentlich sein, J70) | Datenschutz, Bedingungen, Impressum |
 | `[TELEFON]` | Janek | Impressum |
 | `[MAILANBIETER]` | Janek (J76, Empfehlung Brevo) | Datenschutz 7 und 9.2 |
+| `[SENTRY-FRIST]` | Janek (Tarif bei Sentry, P88) | Datenschutz 9.6 |
 | `[AUFSICHTSBEHÖRDE]` | ergibt sich aus Janeks Wohnsitz | Datenschutz 15 |
 | `[BACKUP-FRIST]`, `[PROTOKOLL-FRIST]` | Dairen (J73, D10) | Datenschutz 12, Löschseite |
 | `[FRIST]` für Meldungen, `[ANTWORTFRIST]` | Janek | Bedingungen 9, Hilfe |
@@ -63,7 +63,8 @@ Datenbank wurde nicht angesehen.
 | Sprachausgabe auf dem Gerät | `flutter_tts` in `lib/services/speech/flutter_tts_speech_service.dart` |
 | Teilen über das System, Link ohne Person | `lib/services/share/share_links.dart`, `share_plus_link_sharer.dart`; J80 |
 | Gerätespeicher | Schlüssel `fact_*` in `lib/**/key_value_*_store.dart`; Trennung je Konto `storageKeyFor` |
-| Keine Analyse, keine Werbung, Sentry noch nicht eingebaut | `pubspec.yaml` ohne Analyse- oder Sentry-Paket; `lib/services/diagnostics/` schreibt nur auf die Konsole; P88 offen |
+| Keine Analyse, keine Werbung | `pubspec.yaml` ohne Analyse-Paket; `lib/services/diagnostics/` schreibt nur auf die Konsole |
+| Absturzberichte ohne Konto, Gerätekennung, Mail und Koordinaten; ohne DSN aus | `lib/services/crash_reporting/`, `docs/rebuild/p88-absturzberichte.md` (P88) |
 | Löschen per E-Mail, ein Monat | `lib/services/links/legal_links.dart`, `profil.deleteByMail*` in `lib/core/localization/app_strings_supplement.dart:589-596`; J67, J72 |
 | Mindestalter 16 | J69, P90 |
 | Betreiber, Website, Support-Adresse | J70, J71 |
@@ -93,8 +94,10 @@ sind es diese:
 6. **Bedingungen bei der Registrierung annehmen** (E-241). P90 hat nur das
    Mindestalter gebaut; die Bedingungen folgen, sobald sie eine Adresse haben
    (J81, J82).
-7. **Sentry** (P88): Abschnitt 9.6 erst aufnehmen, wenn es gebaut ist, und das
-   SDK ohne personenbezogene Daten einstellen.
+7. **Sentry** (P88, gebaut am 22.12.2026, ohne DSN aus): Abschnitt 9.6
+   veröffentlichen, sobald das Projekt besteht. Vorher dort die IP-Speicherung
+   abschalten, den Vertrag zur Auftragsverarbeitung schließen und
+   `[SENTRY-FRIST]` eintragen. Einwilligung oder Schalter: J87.
 
 **Rechtliche Einschätzung durch Janek oder eine Fachperson:**
 

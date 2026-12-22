@@ -15,14 +15,11 @@ const String imprintOperatorName = 'Janek Postpischil';
 
 /// Die ladungsfähige Anschrift für das Impressum.
 ///
-/// TODO(Janek): echte Anschrift eintragen (J70, Platzhalter `[ADRESSE]` in
-/// `docs/legal/README.md`). Sie darf öffentlich sein und muss vor dem ersten
-/// Upload stehen. Zeilen mit `\n` trennen, etwa
-/// `'Musterstraße 1\n12345 Musterstadt\nDeutschland'`.
-///
-/// Bis dahin zeigt das Impressum diesen Platzhalter sichtbar an, damit er bei
-/// keiner Prüfung übersehen wird. [imprintAddressIsPlaceholder] meldet ihn.
-const String imprintPostalAddress = '[ADRESSE]';
+/// Von Janek am 22.12.2026 bestätigt und gleich mit dem Impressum der Website.
+/// Sie darf öffentlich sein (J70). Bei einem Umzug hier und in `docs/legal/`
+/// ändern. [imprintAddressIsPlaceholder] meldet, falls sie wieder fehlt.
+const String imprintPostalAddress =
+    'Deisenhofener Straße 47\n81539 München\nDeutschland';
 
 /// Ob [imprintPostalAddress] noch der Platzhalter ist.
 ///
