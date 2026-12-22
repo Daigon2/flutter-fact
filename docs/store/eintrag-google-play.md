@@ -168,7 +168,7 @@ Prüfstellen zu den Texten:
 | Datenschutzerklärung | [PRÜFEN: Adresse auf www.fact-guide.com, J81] | Entwurf `docs/legal/datenschutz.de.md`, `privacy.en.md` |
 | Werbung | Nein | kein Werbe-SDK in `pubspec.yaml` |
 | In-App-Käufe | Nein | keine Bezahl-Abhängigkeit in `pubspec.yaml`; der Kiosk kauft mit Münzen (`buy_cosmetic_item`), Münzen gibt es nur fürs Spielen |
-| App-Zugriff | Teile brauchen ein Konto; Prüferkonto und Anleitung kommen mit P85 | |
+| App-Zugriff | Teile brauchen ein Konto; Prüferkonto und Anleitung in `prueferpaket.md` (Abschnitte 2.3 und 3) | Zugangsdaten nur in der Play Console, nie im Repository |
 
 ## 3. Datensicherheit
 

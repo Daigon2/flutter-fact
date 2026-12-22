@@ -419,9 +419,14 @@ und Dairen und nie im Repository. Reihenfolge nach Vorlaufzeit.
   Antworten für Datensicherheit (Google), App Privacy (Apple), Altersfreigabe
   und Zielgruppe ab 16, abgeleitet aus dem Code. In `docs/store/`.
   Erledigt am 22.12.2026 als Entwürfe für Janek: `docs/store/eintrag-google-play.md` und `eintrag-app-store.md`, Zeichen per Skript gezählt, 30 Stellen `[PRÜFEN]`; Freigabe J85, Abweichungen E-256 bis E-258.
-- [ ] **P85 Prüferpaket.** Prüfnotizen Deutsch und Englisch, Ablauf für das
+- [x] **P85 Prüferpaket.** Prüfnotizen Deutsch und Englisch, Ablauf für das
   Prüferkonto (was darin gesammelt, gekauft und eingereicht sein muss),
   Drehbuch für das Video vom Sammeln, Leitfaden für die Tester. In `docs/store/`.
+  Erledigt am 22.12.2026: `docs/store/prueferpaket.md` (fern von München geht kein Sammeln, kein Rätsel, keine Schnitzeljagd, kein Zugang an der Prüfung vorbei; Konto legt Janek nach T0 durch echtes Spielen an), E-257 im iOS-Manifest und E-256 in Datenschutz und Löschseiten behoben, neu E-259.
+- [ ] **P97 Melden im Leser des Reisebuchs** (E-259). „Geschichte melden“ und
+  bei Nutzer-Geschichten „Verfasser blockieren“ auch im Leser, nicht nur in
+  der Akte direkt nach dem Sammeln. Ob die Rätsel eines gesammelten Fakts dort
+  ebenfalls erreichbar sein sollen, ist eine Frage an Janek.
 - [ ] **P87 Screenshots** für beide Stores, Deutsch und Englisch, möglichst
   automatisch aus Golden- oder Integrationstests erzeugt.
 - [ ] **P88 Absturzberichte mit Sentry** (J77). Gepinnt hinter einem Port, EU,

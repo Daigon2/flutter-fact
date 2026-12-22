@@ -155,6 +155,11 @@ void main() {
         'NSPrivacyCollectedDataTypeUserID',
         'NSPrivacyCollectedDataTypeOtherUserContent',
         'NSPrivacyCollectedDataTypeGameplayContent',
+        // P85 (E-257): gelesen, übersprungen oder beantwortet bei der
+        // Geschichte des Tages, Handlungsprotokoll.
+        'NSPrivacyCollectedDataTypeProductInteraction',
+        // P85 (E-257): freiwilliger Heimatort, Zeitzone des Geräts.
+        'NSPrivacyCollectedDataTypeOtherDataTypes',
       });
       for (final Map<String, Object?> e in byType.values) {
         expect(e['NSPrivacyCollectedDataTypeTracking'], isFalse);

@@ -43,6 +43,7 @@ table inventory in `docs/rebuild/p14-konto-loeschen.md`.]
 - medals, items you bought or equipped, and how your character looks
 - your answers to riddles and to the story of the day, including revealed tips
 - stories you submitted that were not published
+- your reports, and every block you set or that concerns you
 - the receipts and logs of your own actions in the app
 
 Your username becomes free again. Nobody, including us, can bring a deleted

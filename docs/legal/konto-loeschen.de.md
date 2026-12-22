@@ -45,6 +45,7 @@ Tabellenverzeichnis aus `docs/rebuild/p14-konto-loeschen.md` wieder.]
 - deine Antworten auf Rätsel und auf die Geschichte des Tages, auch aufgedeckte
   Tipps
 - Geschichten, die du eingereicht hast und die nicht veröffentlicht sind
+- deine Meldungen und jeder Block, den du gesetzt hast oder der dich betrifft
 - die Quittungen und Protokolle deiner eigenen Handlungen in der App
 
 Dein Benutzername ist danach wieder frei. Ein gelöschtes Konto kann niemand

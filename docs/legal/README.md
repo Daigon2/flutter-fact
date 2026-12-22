@@ -67,12 +67,13 @@ Datenbank wurde nicht angesehen.
 | Löschen per E-Mail, ein Monat | `lib/services/links/legal_links.dart`, `profil.deleteByMail*` in `lib/core/localization/app_strings_supplement.dart:589-596`; J67, J72 |
 | Mindestalter 16 | J69, P90 |
 | Betreiber, Website, Support-Adresse | J70, J71 |
-| Melden und Blockieren | gebaut in P84 (`docs/rebuild/p84-melden-blockieren.md`), Server noch nicht eingespielt (D35) |
+| Melden und Blockieren | gebaut in P84 (`docs/rebuild/p84-melden-blockieren.md`), Server noch nicht eingespielt (D35); was gespeichert wird und wer es sieht: `app.content_reports`, `app.user_blocks`, `list_open_reports` ohne Meldenden in `20261222120000_report_block.sql`; Absatz in Datenschutz 5 und Zeile auf der Löschseite seit P85 (E-256) |
 
 ## Offene Punkte `[PRÜFEN]`
 
-Gezählt über alle zehn Seiten: 100 Stellen, 50 je Sprache (Datenschutz 21,
-Bedingungen 14, Hilfe 5, Impressum 5, Löschseite 5; Stand nach P83). Inhaltlich
+Gezählt über alle zehn Seiten: 102 Stellen, 51 je Sprache (Datenschutz 22,
+Bedingungen 14, Hilfe 5, Impressum 5, Löschseite 5; Stand nach P85, der den
+Absatz zu Melden und Blockieren ergänzt hat, E-256). Inhaltlich
 sind es diese:
 
 **Vor dem Veröffentlichen zwingend:**

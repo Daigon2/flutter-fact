@@ -4,8 +4,9 @@ Stand 22.12.2026. **Entwurf für Janek**, nichts davon ist in App Store Connect
 eingetragen. Freigabe der Texte: J85 in `docs/rebuild/fragen.md`. Der Eintrag
 für Google und die Herleitung der Datenangaben stehen in
 `eintrag-google-play.md`; hier steht nur, was Apple anders fragt. Die
-App-Privacy-Angaben müssen zu `ios/Runner/PrivacyInfo.xcprivacy` passen, wo sie
-es nicht tun, steht es als Befund E-257 in `REBUILD_STATUS.md`.
+App-Privacy-Angaben müssen zu `ios/Runner/PrivacyInfo.xcprivacy` passen. Seit
+P85 tun sie das für jeden Typ (E-257 behoben), und
+`test/app/release_config_test.dart` hält das Manifest fest.
 
 Zeichenzahlen wie bei Google per Skript gezählt. Apple misst die Schlüsselwörter
 nach verbreiteter Erfahrung in Bytes, nicht in Zeichen, und ein Umlaut kostet
@@ -132,8 +133,8 @@ ein, also auch die Prüfung „höchstens 50 m“ beim Sammeln.
 | Identifikatoren, **Benutzer-ID** | Ja | ja (`UserID`) | Benutzername, öffentliche Kennung, Konto-ID |
 | Nutzerinhalte, **andere Nutzerinhalte** | Ja | ja (`OtherUserContent`) | Eingereichte Geschichten; Meldungen mit Grund und optionalem Satz (P84) |
 | Nutzerinhalte, **Gameplay-Inhalte** | Ja | ja (`GameplayContent`) | Sammlung, Merkliste, Münzen, Punkte, Level, Medaillen, Kiosk, Rätselantworten, Tipps, Antworten auf die Geschichte des Tages, Blocks |
-| Nutzungsdaten, **Produktinteraktion** | **Ja (Empfehlung)** | **nein** | Gelesen oder übersprungen bei der Geschichte des Tages, Handlungsprotokoll (`private.audit_log`). Fehlt im Manifest (E-257). |
-| Sonstige Daten, **andere Datentypen** | **Ja (Empfehlung)** | **nein** | Heimatort (freiwillig), Zeitzone des Geräts. [PRÜFEN: ob Apple beides überhaupt als erhobene Daten zählt; angeben schadet nicht] (E-257) |
+| Nutzungsdaten, **Produktinteraktion** | **Ja** | ja (`ProductInteraction`, seit P85) | Gelesen, übersprungen oder beantwortet bei der Geschichte des Tages (`app.daily_answers.action`, gesendet über `submit_daily_action`), Handlungsprotokoll (`private.audit_log`) |
+| Sonstige Daten, **andere Datentypen** | **Ja** | ja (`OtherDataTypes`, seit P85) | Heimatort aus der Liste der FACT-Städte, freiwillig bei der Registrierung (`app.account_preferences.hometown_city_id`); Zeitzone des Geräts für die Geschichte des Tages (`set_daily_timezone`, `app.daily_account_settings.timezone`). Nicht als „ungefährer Standort“ geführt, weil keins von beiden eine Ortung ist: die Stadt wählt man aus einer Liste, die Zeitzone ist eine Geräteeinstellung. So steht es auch bei Google („sonstige Angaben“). [PRÜFEN: falls Apple bei der Prüfung „ungefährer Standort“ erwartet, Manifest und Formular gemeinsam umstellen] |
 | Nutzerinhalte, Kundensupport | Nein | nein | Die Hilfe öffnet eine vorbereitete Mail in der Mail-App; was dann ankommt, verschickt der Nutzer selbst außerhalb der App. [PRÜFEN: Apple nimmt Daten, die außerhalb der App erhoben werden, aus; die vorbereitete Mail mit App-Version liegt an der Grenze] |
 | Diagnose, Absturzdaten | **heute Nein** | nein | Mit P88 (Sentry) auf „Ja, nicht verknüpft“ ändern, im Manifest ebenso |
 | Name, Telefonnummer, Adresse, Kontakte, Fotos, Audio, Browserverlauf, Suchverlauf, Finanzen, Gesundheit, Käufe, sensible Daten | Nein | nein | Kein Foto im Creator (D23); Kiosk-Käufe sind Spielgeld und zählen als Gameplay, nicht als „Käufe“ |
@@ -182,5 +183,5 @@ der Registrierung]
 | Telefon | [PRÜFEN: Nummer, unter der jemand während der Prüfung erreichbar ist] |
 | E-Mail | support@fact-guide.com |
 | Anmeldung erforderlich | Ja, für Sammeln mit Konto, Rätsel mit Münzen, Kiosk und Einreichen |
-| Prüferkonto, Benutzer und Passwort | [PRÜFEN: kommt mit P85; nie in dieses Repository schreiben] |
-| Notizen für die Prüfung | [PRÜFEN: Text und Video vom Sammeln in München aus P85] |
+| Prüferkonto, Benutzer und Passwort | [PRÜFERKONTO: direkt in App Store Connect eintragen, nie in dieses Repository]; Aufbau in `prueferpaket.md` Abschnitt 3 |
+| Notizen für die Prüfung | englischer Text aus `prueferpaket.md` Abschnitt 2.2, mit dem Link zum Video (Abschnitt 4) |
