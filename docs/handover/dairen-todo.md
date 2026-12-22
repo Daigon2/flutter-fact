@@ -1,7 +1,7 @@
 # Dairen: open items
 
 Maintained by the Claude sessions in this repository; reviewed against the
-sources on 21.12.2026. Last updated 22.12.2026 (P103). Each item says what to do, why,
+sources on 21.12.2026. Last updated 22.12.2026 (P108). Each item says what to do, why,
 and where the detail lives. Only items that need your project access, your
 admin rights or your schema judgement are here. Everything Claude or Janek can
 do is done by them and only comes to you as a PR to review.
@@ -32,14 +32,15 @@ What the two of you agreed, so nobody has to ask again:
   content the dump and the restore drill are due (Must 3).
 - **Mail is Janek's job:** SMTP provider and the support mailbox. You only enter
   the SMTP values if Janek has no access to the auth settings.
-- **Own stories (E-260): yes.** Claude builds the `is_mine` flag as a PR (P104).
+- **Own stories (E-260): yes.** Built as `is_mine` in `public.facts` (P108).
 - **Age 16 (D34):** the checkbox stays as it is. Whether the server stores a
   proof is decided later, together with the terms.
 - **Places outside a city (D36):** a story belongs to the actual town or village.
   In the travel book it appears with the nearest larger FACT city. Claude writes
   the proposal as a PR (P106).
-- **Account deletion (D10):** required by both stores. Claude drafts the
-  contract, you review it (P105).
+- **Account deletion (D10):** required by both stores. The draft contract is
+  ready for your review: `docs/rebuild/p105-vertrag-konto-loeschen.md`, four
+  questions in section 10. Nothing is built before your yes.
 - **Secrets:** Janek hands you the values, you store them. Names below. Never by
   chat, in an issue or in this repository, which is public.
 
@@ -149,9 +150,10 @@ The Anthropic key is not needed: the Flutter app has no chat with a fact today.
 1. **New account deletion path (D10).** Admin API step plus JWT revocation,
    storage ownership, no claims script (your answer in PR #72). Both stores test
    deletion during review, end to end, including submitted stories. Until then
-   the app sends deletion requests by email (P73). Define the contract (name,
-   inputs, error codes, what is deleted when); Claude builds the app side and
-   the SQL as a PR for your review. Deletion without the app (J67) also needs:
+   the app sends deletion requests by email (P73). Claude's draft contract
+   (name, inputs, error codes, what is deleted when) is
+   `docs/rebuild/p105-vertrag-konto-loeschen.md`: approve or change it, then
+   Claude builds SQL, Edge Function and app side as a PR (P79). Deletion without the app (J67) also needs:
    who processes requests, log retention, and a list to re-delete after a
    restore.
 2. **Release pipeline, admin part.** Claude writes the workflow files (AAB build,
@@ -215,8 +217,8 @@ The Anthropic key is not needed: the Flutter app has no chat with a fact today.
 7. **Own stories are not recognisable (E-260, P97).** `public.facts` does not
    expose `created_by`, so the app shows "block author" under the user's own
    story, and tapping it ends in a wrong "no longer exists" message. You agreed
-   on 22.12.2026 that the server may say so; Claude builds a boolean `is_mine`
-   (never the raw author id) as a PR (P104).
+   on 22.12.2026 that the server may say so. Built with P108: a boolean
+   `is_mine`, never the raw author id; live with the next deploy.
 
 ## Should, can wait until after launch
 
@@ -263,6 +265,8 @@ Dairens Antworten" and "Go-live in den Stores". Top open packages, in order:
 | P77 | Built 22.12.2026: `geolocator_android` only passes `Location.getTime()`, so `age_ms` is not reliable on Android; contract `p_measured_at` kept, the app re-measures once on an implausible age, no migration. Open for you under D13: an iPhone with a wrong clock is still rejected (E-237). See `docs/rebuild/p77-messalter.md` | review |
 | P88 | Crash reports with Sentry: built, `docs/rebuild/p88-absturzberichte.md`. Off unless the build gets `--dart-define=SENTRY_DSN=...`; only a DSN on `ingest.de.sentry.io` is accepted. iOS deployment target is now 15.0 (required by `sentry_flutter` 10.9.0, Swift Package Manager only, E-263) | Once Janek has the Sentry project: add the secret `SENTRY_DSN` to the protected `release` environment and pass it in the release job, never print it. On the first macOS build: check that Swift Package Manager resolves `sentry-cocoa`, then look at the privacy report |
 | P98 | List to undo blocks in the profile, and reduced motion: built 22.12.2026, `docs/rebuild/p98-blocks-aufheben.md`. No migration | no, E-275 is closed with P103 |
+| P108 | Server part of the new story creator: built 22.12.2026, contract in `docs/rebuild/p108-creator-server.md`. `20261222180000_creator_stories.sql`: `is_mine`, editor corrections at approval, optional author name, revising a rejected story, title and place in `list_my_submissions`. `20261222190000_story_reward.sql`: 50 coins per approved story, separate file so it can be left out | review both. In the second file: four new row policies let `fact_runtime` book coins for the author of a story the editor just approved; until now an account only booked for itself. Applies with and without PR #97. In the first file: blocking an author with a visible name hides their unnamed stories too, so a reader could link them; recommendation: keep it and say so next to the switch |
+| P105 | Draft contract for account deletion, `docs/rebuild/p105-vertrag-konto-loeschen.md`. Nothing built | your yes or changes, four questions in section 10 |
 | P103 | Archived stories of blocked authors, unsupported submission languages: built 22.12.2026, `docs/rebuild/p103-blocks-und-sprachen.md` | review with the deploy |
 | P99 | Pick the place of an own story on the map: built 22.12.2026, `docs/rebuild/p99-ort-waehlen.md`. No migration, payload keys unchanged | D36 (Should 4) |
 | P89, P90, P84, P83, P82, P81, P86, P85 | Store packages: legal pages, age 16 confirmation, report and block, imprint and licences, release build prep, app id, store texts, reviewer kit | P84 review, P82 secrets (Submission 2) |

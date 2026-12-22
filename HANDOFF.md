@@ -16,7 +16,7 @@ steht in den Dokumenten der Tabelle.
 
 ## Stand
 
-**Zuletzt aktualisiert:** 22.12.2026, nach P22 bis P24, P54, P56 bis P58, P17 bis P21b, P25, P59, dem Abgleich P55, P60 bis P66, P44a bis P44d, P67 bis P75, P77, P81 bis P99, P103, Go-live-Plan P80.
+**Zuletzt aktualisiert:** 22.12.2026, nach P22 bis P24, P54, P56 bis P58, P17 bis P21b, P25, P59, dem Abgleich P55, P60 bis P66, P44a bis P44d, P67 bis P75, P77, P81 bis P99, P103, P108, Go-live-Plan P80.
 
 - **35 von 50 Schritten** stehen auf `[x]`: 1 bis 22, 25 bis 27, 31, 33 bis 37,
   39 und 45 bis 47. Davon sind **20, 22 und 31 nur lokal fertig.**
@@ -35,13 +35,15 @@ steht in den Dokumenten der Tabelle.
 ## Als Nächstes
 
 Die Reihenfolge steht in `docs/rebuild/queue.md` und wird nur dort gepflegt.
-Das oberste offene Paket ist dran. Stand 22.12.2026: P72 bis P75, P77, P81 bis P99 und
-P103 sind gebaut. P91 macht den Datenbank-Stand
+Das oberste offene Paket ist dran. Stand 22.12.2026: P72 bis P75, P77, P81 bis P99,
+P103 und P108 (Server zum neuen Creator) sind gebaut. **In Arbeit: P107**, der
+Creator bekommt eine neue Oberfläche. P91 macht den Datenbank-Stand
 einspielbar: Dairen prüft gegen eine frische Datenbank und spielt alles in einem
 Schritt ein. Offen in der Warteschlange: P41
 (ORS-Schlüssel bei Dairen), P14b, P49. Was Dairen tun muss, steht englisch in `docs/handover/dairen-todo.md`; `AGENTS.md` führt sein
 Codex dorthin. Diese Liste in jedem Paket mitpflegen. **Blockiert das Einreichen:**
-Löschen per Mail reicht den Stores voraussichtlich nicht (E-258), P79 und D10 vorher.
+Löschen per Mail reicht den Stores voraussichtlich nicht (E-258), P79 und D10 vorher;
+der Vertragsentwurf liegt bei Dairen (P105).
 Offen an Janek: Postfach support@ anlegen (die Domain hat keinen MX-Eintrag), Brevo
 (J76), J78 bis J93 (Website-Adressen J81, Store-Texte J85, Sentry J87), Wortlaute
 J41, J42, J60, J66, J68, J72, rechtliche Prüfung von
@@ -99,6 +101,15 @@ Die letzten fünf Einträge, neueste zuerst. Wer einen neuen einträgt, streicht
 den ältesten; die vollständigen Einträge bis zum 04.09.2026 stehen im Archiv
 `docs/protocol/2026-08-bis-12.md`, neuere werden dort angehängt.
 
+### 22.12.2026, Server für den neuen Creator, Entwurf zum Kontolöschen (P108, P105)
+
+Janek hat den Creator in zwölf Punkten neu entschieden, die Oberfläche folgt mit P107.
+Der Server kann dafür jetzt Angaben ergänzen, den Namen freiwillig zeigen, nach der
+Freigabe 50 Münzen zahlen und eigene Geschichten erkennen. Ob er das schon kann,
+sagt `get_story_terms`; vorher verspricht die App nichts davon. **Überraschend:** ohne
+Quelle, Kategorie oder Stadt konnte bisher niemand eine Geschichte freigeben, obwohl der
+Creator die Quelle freiwillig abfragt (E-282). Das Kontolöschen steht nur als Vertrag da.
+
 ### 22.12.2026, Ort auf der Karte wählen, zwei Server-Lücken (P99, P103)
 
 Im Creator ist der eigene Standort voreingestellt, „Anderen Ort wählen“ öffnet eine
@@ -128,13 +139,3 @@ iOS-Build. Nach T0 alles neu aufnehmen. Die Bilder haben Fehler gezeigt, die kei
 Test sah: „Woche“ und „Gesamt“ standen untereinander (E-269, behoben).
 **Überraschend:** unsere Karte zeichnet das Sperrengeschoss unter dem Marienplatz
 als Gebäude auf den Platz (E-270).
-
-### 22.12.2026, Stadtbilder mit der App (P95)
-
-Die 16 Bilder der Stadt-Intros liegen in `assets/city/` (2,9 MB), kein Abruf bei
-Wikimedia mehr. Kurznachweis auf dem Bild, ein Tipp öffnet den vollen, alle unter
-Rechtliches, „Bildnachweise“. Bilder unter CC BY-SA werden nicht eingefärbt. Die
-Nachweise pflegt die App in `city_pictures.dart`, nicht der Generator. München
-(Karte 5), Rom und Weimar zeigen neue, gemeinfreie Bilder (J90). Schriften und
-three.js stehen jetzt auf der Lizenzseite. **Überraschend:** `hint_media` käme aus
-dem Netz ohne vollen Nachweis, sobald der Server Bilder liefert (E-268).

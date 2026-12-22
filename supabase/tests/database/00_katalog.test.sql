@@ -92,8 +92,9 @@ select results_eq(
             ('hero', 'text[]'), ('is_user_created', 'boolean'), ('is_approved', 'boolean'),
             ('version', 'bigint'), ('published_at', 'timestamp with time zone'),
             ('content_language', 'text'), ('is_language_fallback', 'boolean'), ('_i18n', 'jsonb'),
-            ('puzzle_fit', 'jsonb'), ('hook', 'text'), ('next_hints', 'text[]') $$,
-  'public.facts: genau dreißig Spalten in fester Reihenfolge'
+            ('puzzle_fit', 'jsonb'), ('hook', 'text'), ('next_hints', 'text[]'),
+            ('is_mine', 'boolean'), ('author_name', 'text') $$,
+  'public.facts: genau zweiunddreißig Spalten in fester Reihenfolge'
 );
 reset role;
 
