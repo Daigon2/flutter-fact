@@ -50,6 +50,7 @@ import 'package:fact_app/app/collection/library_links.dart';
 import 'package:fact_app/app/daily/daily_city_links.dart';
 import 'package:fact_app/app/daily/map_daily_composition.dart';
 import 'package:fact_app/app/kiosk/avatar_outfit_composition.dart';
+import 'package:fact_app/app/moderation/moderation_composition.dart';
 import 'package:fact_app/app/onboarding/onboarding_host.dart';
 import 'package:fact_app/app/onboarding/onboarding_providers.dart';
 import 'package:fact_app/app/puzzles/fact_puzzle_page.dart';
@@ -104,6 +105,7 @@ import 'package:fact_app/features/progression/application/medal_providers.dart';
 import 'package:fact_app/features/progression/application/progress_providers.dart';
 import 'package:fact_app/features/progression/domain/entities/leaderboard_filter.dart';
 import 'package:fact_app/features/progression/domain/entities/medal_board.dart';
+import 'package:fact_app/features/progression/domain/entities/ranked_player.dart';
 import 'package:fact_app/features/progression/presentation/kiosk_look.dart';
 import 'package:fact_app/features/progression/presentation/medal_look.dart';
 import 'package:fact_app/features/progression/presentation/pages/kiosk_page.dart';
@@ -437,6 +439,8 @@ class FactRoute extends GoRouteData with $FactRoute {
               ).push<void>(context),
             ),
           ),
+          // P84: Melden und Blockieren gehören `moderation`.
+          moderation: (Fact fact) => storyModerationActions(context, ref, fact),
         );
       },
     );
@@ -580,7 +584,12 @@ class ProfileRoute extends GoRouteData with $ProfileRoute {
           isSigningOut: ref.watch(accountSignOutProvider),
           // P10: die Rangliste gehört `progression` (Regel 8), die Städte
           // für ihre Filter kommen aus `city` (P24).
-          ranking: LeaderboardSection(cities: _rankingCities(ref)),
+          ranking: LeaderboardSection(
+            cities: _rankingCities(ref),
+            // P84: Melden und Blockieren auf fremden Karten.
+            playerActions: (BuildContext sheet, RankedPlayer player) =>
+                playerModerationActions(sheet, ref, player),
+          ),
           medals: const MedalSection(showHeading: false, showShowcase: true),
           rankingVisibility: const RankingVisibilitySwitch(),
           // P54: der Schalter gehört `daily` (Regel 8).

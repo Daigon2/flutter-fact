@@ -26,11 +26,20 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// steht in `docs/rebuild/p10-rangliste.md` und `p24-rangliste.md`.
 class LeaderboardSection extends ConsumerWidget {
   /// Erzeugt den Bereich.
-  const LeaderboardSection({this.cities = const <RankingCity>[], super.key});
+  const LeaderboardSection({
+    this.cities = const <RankingCity>[],
+    this.playerActions,
+    super.key,
+  });
 
   /// Die Städte für die Filter, in dieser Reihenfolge nach „Global“. Die App
   /// reicht die freigeschalteten Städte herein (Regel 8).
   final List<RankingCity> cities;
+
+  /// Melden und Blockieren auf der Spielerkarte eines anderen (P84). Die App
+  /// reicht sie herein, weil sie `moderation` gehören (Regel 8). Die eigene
+  /// Karte bekommt sie nicht.
+  final PlayerCardActions? playerActions;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -136,6 +145,7 @@ class LeaderboardSection extends ConsumerWidget {
               isOwn: row.isOwn,
               title: row.isOwn ? ownTitle : null,
               strings: strings,
+              actions: row.isOwn ? null : playerActions,
             ),
         if (ownBelow != null)
           Padding(
@@ -242,8 +252,12 @@ class _PlayerRow extends StatelessWidget {
     required this.isOwn,
     required this.strings,
     this.title,
+    this.actions,
     super.key,
   });
+
+  /// Melden und Blockieren auf der Karte, `null` für die eigene.
+  final PlayerCardActions? actions;
 
   static const List<String> _podium = <String>['🥇', '🥈', '🥉'];
 
@@ -265,7 +279,9 @@ class _PlayerRow extends StatelessWidget {
     final FactColors colors = context.factColors;
     final String points = leaderboardPoints(strings, player.score);
     final bool onPodium = player.rank <= _podium.length;
-    void open() => unawaited(showPlayerCardSheet(context, player));
+    void open() => unawaited(
+      showPlayerCardSheet(context, player, actions: isOwn ? null : actions),
+    );
 
     final String? title = this.title;
     final Widget nameLine = Text(

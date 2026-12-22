@@ -3,6 +3,11 @@ import 'package:fact_app/features/identity/domain/entities/home_city_claim.dart'
 import 'package:fact_app/features/identity/domain/failures/auth_failure.dart';
 import 'package:fact_app/kernel/city_id.dart';
 
+/// Der Code, mit dem [AuthRepository.checkUsernameTaken] und das Setzen des
+/// Namens einen gesperrten Namen ablehnen (P84): `23514` aus
+/// `check_username` und dem Wächter `guard_initial_username`.
+const String usernameNotAllowedCode = '23514';
+
 /// Zugang zur Anmeldung.
 ///
 /// Regel 13 aus `docs/architecture/dependency-rules.md`: keine DTOs, keine
@@ -110,6 +115,9 @@ abstract interface class AuthRepository {
   /// `username_changed_at` setzt, und die PWA leitet daraus eine einmalige
   /// Änderung samt Sperrfrist ab (`username.change`, `username.cooldown`,
   /// `username.locked`). Diese Schlüssel bleiben in Schritt 10 ungenutzt.
+  ///
+  /// Steht der Name auf der Sperrliste des Servers (P84), wirft die Prüfung
+  /// [AuthRequestRejected] mit dem Code [usernameNotAllowedCode].
   Future<bool> checkUsernameTaken(String username);
 
   /// Schreibt [username] in das Profil von [userId],

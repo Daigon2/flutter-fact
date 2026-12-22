@@ -17,20 +17,28 @@ String leaderboardPoints(AppStrings strings, int score) => strings.text(
   params: <String, String>{'n': '$score'},
 );
 
+/// Was die App unter eine fremde Spielerkarte stellt, Melden und Blockieren
+/// (P84). [context] ist der des Blatts, damit ein Block es schließen kann.
+typedef PlayerCardActions =
+    Widget Function(BuildContext context, RankedPlayer player);
+
 /// Öffnet die Spielerkarte zu [player] als Blatt von unten.
-Future<void> showPlayerCardSheet(BuildContext context, RankedPlayer player) =>
-    showModalBottomSheet<void>(
-      context: context,
-      useRootNavigator: true,
-      isScrollControlled: true,
-      useSafeArea: true,
-      backgroundColor: context.factColors.surface2,
-      barrierColor: const Color(0x8C000000),
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
-      ),
-      builder: (context) => PlayerCardSheet(player: player),
-    );
+Future<void> showPlayerCardSheet(
+  BuildContext context,
+  RankedPlayer player, {
+  PlayerCardActions? actions,
+}) => showModalBottomSheet<void>(
+  context: context,
+  useRootNavigator: true,
+  isScrollControlled: true,
+  useSafeArea: true,
+  backgroundColor: context.factColors.surface2,
+  barrierColor: const Color(0x8C000000),
+  shape: const RoundedRectangleBorder(
+    borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
+  ),
+  builder: (context) => PlayerCardSheet(player: player, actions: actions),
+);
 
 /// Die Spielerkarte, `RnkPlayerCard` in `screen-profil.jsx:17-72` (P10).
 ///
@@ -38,11 +46,14 @@ Future<void> showPlayerCardSheet(BuildContext context, RankedPlayer player) =>
 /// der Geschichten und Titel fehlen, weil der Server sie nicht liefert (D8).
 class PlayerCardSheet extends ConsumerWidget {
   /// Erzeugt die Karte.
-  const PlayerCardSheet({required this.player, super.key});
+  const PlayerCardSheet({required this.player, this.actions, super.key});
 
   /// Der Eintrag der angetippten Zeile. Er steht sofort da, die frische
   /// Antwort ersetzt Name und Vitrine.
   final RankedPlayer player;
+
+  /// Melden und Blockieren (P84), nur auf einer fremden Karte.
+  final PlayerCardActions? actions;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -84,8 +95,10 @@ class PlayerCardSheet extends ConsumerWidget {
                 color: colors.ink,
               ),
             )
-          else
+          else ...<Widget>[
             ..._details(_shown(player, card.value), strings, colors),
+            ?actions?.call(context, _shown(player, card.value)),
+          ],
           OutlinedButton(
             onPressed: () => context.pop(),
             style: OutlinedButton.styleFrom(

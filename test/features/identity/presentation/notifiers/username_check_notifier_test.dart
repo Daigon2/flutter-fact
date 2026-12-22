@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:fact_app/features/identity/domain/failures/auth_failure.dart';
+import 'package:fact_app/features/identity/domain/repositories/auth_repository.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/auth_providers.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/username_check_notifier.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -224,6 +225,35 @@ void main() {
 
       expect(status(), UsernameStatus.idle);
       expect(blocksSignup(status()), isFalse);
+    });
+
+    testWidgets('P84: ein gesperrter Name wird notAllowed und blockiert', (
+      tester,
+    ) async {
+      repository.checkUsernameFailure = const AuthRequestRejected(
+        code: usernameNotAllowedCode,
+      );
+      openField();
+
+      type('fact_admin');
+      await tester.pump(UsernameCheckNotifier.checkDelay);
+
+      expect(status(), UsernameStatus.notAllowed);
+      expect(blocksSignup(status()), isTrue);
+    });
+
+    testWidgets('eine andere Ablehnung bleibt ein stiller Fehlschlag', (
+      tester,
+    ) async {
+      repository.checkUsernameFailure = const AuthRequestRejected(
+        code: '22023',
+      );
+      openField();
+
+      type('stadtfuchs_m');
+      await tester.pump(UsernameCheckNotifier.checkDelay);
+
+      expect(status(), UsernameStatus.idle);
     });
   });
 

@@ -46,6 +46,7 @@ class UsernameField extends StatelessWidget {
     required this.hint,
     required this.checkingBadge,
     required this.takenBadge,
+    this.notAllowedBadge,
     super.key,
   });
 
@@ -145,12 +146,18 @@ class UsernameField extends StatelessWidget {
   /// `username.taken`.
   final String takenBadge;
 
+  /// `username.notAllowed` (P84). Ohne Text steht das Kreuz von
+  /// [UsernameStatus.invalid].
+  final String? notAllowedBadge;
+
   /// Die Rahmenfarbe zu [status].
   ///
   /// Statisch und getrennt, damit ein Test sie ohne Widget-Baum prüfen kann.
   static Color borderColorFor(UsernameStatus status, FactColors colors) {
     return switch (status) {
-      UsernameStatus.taken || UsernameStatus.invalid => errorColor,
+      UsernameStatus.taken ||
+      UsernameStatus.invalid ||
+      UsernameStatus.notAllowed => errorColor,
       UsernameStatus.ok => okColor,
       UsernameStatus.idle || UsernameStatus.checking => colors.border2,
     };
@@ -160,7 +167,9 @@ class UsernameField extends StatelessWidget {
   static Color badgeColorFor(UsernameStatus status) {
     return switch (status) {
       UsernameStatus.ok => okColor,
-      UsernameStatus.taken || UsernameStatus.invalid => errorColor,
+      UsernameStatus.taken ||
+      UsernameStatus.invalid ||
+      UsernameStatus.notAllowed => errorColor,
       // Auch für `idle`, wo es kein Abzeichen gibt: die Quelle rechnet die Farbe
       // vor der Sichtbarkeitsprüfung aus.
       UsernameStatus.idle || UsernameStatus.checking => checkingColor,
@@ -174,6 +183,7 @@ class UsernameField extends StatelessWidget {
       UsernameStatus.checking => checkingBadge,
       UsernameStatus.taken => takenBadge,
       UsernameStatus.invalid => invalidGlyph,
+      UsernameStatus.notAllowed => notAllowedBadge ?? invalidGlyph,
       UsernameStatus.ok => okGlyph,
     };
   }

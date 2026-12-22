@@ -117,8 +117,29 @@ Rules for any change: `CLAUDE.md` (applies to Codex too), rules at the top of
    App Store Connect API key for signing **[unverified]**.
 4. **Report and block review.** Both stores require reporting of content and
    users and blocking for public user content (stories, leaderboard names).
-   Claude drafts the migration (reports, blocks, username filter, P84) in your
-   schema; you review.
+   **Built in P84 (22.12.2026), decision D35:** migration
+   `20261222120000_report_block.sql`, pgTAP `99_melden_blockieren.test.sql`
+   (82 checks), details in `docs/rebuild/p84-melden-blockieren.md`. Review list:
+   - two tables in `app` (`content_reports`, `user_blocks`) and the term list
+     `private.username_blocked_terms` (61 entries, editable without migration);
+     RLS on all three, no grants to API roles, only `fact_runtime`;
+   - profile FKs are `on delete restrict` like yours (J67), so the P79 deletion
+     path must delete the account's blocks (both directions) and reports;
+     fact FKs cascade so `entfernen.sql` of the test city is not blocked;
+   - two block scopes: `player` hides the person in `ranking_board`,
+     `get_leaderboard`, `get_player_card` (ranks stay real), `stories` hides
+     their community facts in `public.facts`. Kept apart on purpose: one block
+     for both would reveal who wrote an unnamed story;
+   - `public.facts` recreated with one extra condition, body otherwise
+     identical to `20261216160000`; the three ranking functions replaced as
+     `fact_public_reader`;
+   - `guard_initial_username` and `check_username` replaced as `fact_runtime`,
+     both reject with `23514`;
+   - moderators and admins get `list_open_reports` and `resolve_report`
+     (audit log); the reporter is never in the list;
+   - limits: 10 reports per 24 h, 500 blocks, `54000` when exceeded.
+   Deploy together with P91. The app shows "not available yet" until then
+   (PGRST202).
 5. **Android check.** Janek has no Android phone. Please test P72 (privacy
    link), P74 (password reset return) and the fix-age evidence of P77 on a
    real device, and consider being one of the 12 testers.

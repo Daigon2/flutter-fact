@@ -409,6 +409,7 @@ class _SignupPageState extends ConsumerState<SignupPage> {
             hint: strings.text('username.hintOnce'),
             checkingBadge: strings.text('username.checking'),
             takenBadge: strings.text('username.taken'),
+            notAllowedBadge: strings.text('username.notAllowed'),
           ),
           AuthField(
             label: strings.text('onboarding.email'),

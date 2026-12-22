@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:fact_app/features/identity/domain/failures/auth_failure.dart';
+import 'package:fact_app/features/identity/domain/repositories/auth_repository.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/auth_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -25,6 +27,10 @@ enum UsernameStatus {
 
   /// Verstößt gegen [UsernameCheckNotifier.syntax].
   invalid,
+
+  /// Steht auf der Sperrliste des Servers (P84), etwa beleidigend oder nach
+  /// FACT-Team klingend. Kein Wert der Quelle, die kennt keinen Filter.
+  notAllowed,
 }
 
 /// Der Zustand des Username-Feldes der Registrierung.
@@ -147,6 +153,17 @@ class UsernameCheckNotifier extends Notifier<UsernameStatus> {
     final bool taken;
     try {
       taken = await ref.read(authRepositoryProvider).checkUsernameTaken(value);
+    } on AuthRequestRejected catch (error) {
+      // P84: sperrt der Server den Namen, ist das ein Fehler des Namens,
+      // nicht des Netzes, und hält die Registrierung auf. Jede andere
+      // Ablehnung bleibt wie unten ein stiller Fehlschlag der Prüfung.
+      _apply(
+        error.code == usernameNotAllowedCode
+            ? UsernameStatus.notAllowed
+            : UsernameStatus.idle,
+        generation,
+      );
+      return;
     } catch (_) {
       // Wie die Quelle: ein Fehlschlag der Prüfung ist kein Fehler des Nutzers.
       // Der Fehlschlag wird nicht gemeldet, weil er beim Registrieren erneut
@@ -177,6 +194,7 @@ class UsernameCheckNotifier extends Notifier<UsernameStatus> {
 bool blocksSignup(UsernameStatus status) => switch (status) {
   UsernameStatus.taken ||
   UsernameStatus.invalid ||
+  UsernameStatus.notAllowed ||
   UsernameStatus.checking => true,
   UsernameStatus.idle || UsernameStatus.ok => false,
 };

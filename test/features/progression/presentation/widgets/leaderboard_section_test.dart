@@ -76,6 +76,7 @@ void main() {
     List<RankingCity> cities = const <RankingCity>[],
     Map<String, String> worn = const <String, String>{},
     bool onSection = false,
+    PlayerCardActions? playerActions,
   }) async {
     tester.view
       ..physicalSize = size * 3
@@ -118,7 +119,10 @@ void main() {
                       : null,
                   body: SingleChildScrollView(
                     padding: const EdgeInsets.all(30),
-                    child: LeaderboardSection(cities: cities),
+                    child: LeaderboardSection(
+                      cities: cities,
+                      playerActions: playerActions,
+                    ),
                   ),
                 ),
               ),
@@ -257,6 +261,32 @@ void main() {
     expect(find.text('ben (Du)'), findsOneWidget);
     expect(find.text('anna'), findsOneWidget);
     expect(find.text('Dein Rang'), findsNothing);
+  });
+
+  testWidgets('P84: fremde Karten tragen die Aktionen, die eigene nicht', (
+    tester,
+  ) async {
+    repository.ownByAccount['konto-1'] = ben;
+    final List<String> built = <String>[];
+    await pumpSection(
+      tester,
+      playerActions: (BuildContext context, RankedPlayer player) {
+        built.add(player.handle);
+        return Text('Aktionen ${player.username}');
+      },
+    );
+
+    await tester.tap(find.text('anna'));
+    await tester.pumpAndSettle();
+    expect(find.text('Aktionen anna'), findsOneWidget);
+    await tester.tap(find.text('Schließen'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('ben (Du)'));
+    await tester.pumpAndSettle();
+    expect(find.byType(PlayerCardSheet), findsOneWidget);
+    expect(find.textContaining('Aktionen'), findsNothing);
+    expect(built, isNot(contains('handle-ben')));
   });
 
   testWidgets('P44c: der gekaufte Titel steht nur in der eigenen Zeile', (

@@ -103,6 +103,7 @@ class FactPage extends ConsumerStatefulWidget {
     required this.onCollect,
     this.userPosition,
     this.puzzles,
+    this.moderation,
     super.key,
   });
 
@@ -334,6 +335,11 @@ class FactPage extends ConsumerStatefulWidget {
   ///
   /// Von außen, weil sie `puzzles` gehören.
   final Widget? puzzles;
+
+  /// Melden und Blockieren unter der Geschichte (P84), oder `null`. Von
+  /// außen, weil beides `moderation` gehört. Nicht an einem archivierten
+  /// Fakt: der ist für niemanden mehr öffentlich.
+  final Widget? Function(Fact fact)? moderation;
 
   @override
   ConsumerState<FactPage> createState() => _FactPageState();
@@ -1522,6 +1528,7 @@ class _FactPageState extends ConsumerState<FactPage> {
               _sourcesCard(sources, palette, strings)
             else
               const SizedBox.shrink(),
+            if (!fact.isArchived) ?widget.moderation?.call(fact),
           ],
         ),
       ),

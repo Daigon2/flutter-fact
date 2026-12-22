@@ -59,6 +59,8 @@ import 'package:fact_app/features/identity/data/password_reset_link.dart';
 import 'package:fact_app/features/identity/data/repositories/supabase_auth_repository.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/auth_providers.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/first_launch_providers.dart';
+import 'package:fact_app/features/moderation/application/moderation_providers.dart';
+import 'package:fact_app/features/moderation/data/supabase_moderation_repository.dart';
 import 'package:fact_app/features/progression/application/kiosk_providers.dart';
 import 'package:fact_app/features/progression/application/leaderboard_providers.dart';
 import 'package:fact_app/features/progression/application/medal_flair_providers.dart';
@@ -361,6 +363,18 @@ List<Override> productionOverrides({
         ref.watch(supabaseClientProvider),
         diagnostics: ref.watch(diagnosticSinkProvider),
       ),
+    ),
+    // P84: Melden und Blockieren. Ohne diesen Override sagt jeder Knopf
+    // „hat nicht geklappt“. `moderation` darf `identity` nicht importieren,
+    // die Komposition reicht nur, ob jemand angemeldet ist.
+    moderationRepositoryProvider.overrideWith(
+      (ref) => SupabaseModerationRepository(
+        ref.watch(supabaseClientProvider),
+        diagnostics: ref.watch(diagnosticSinkProvider),
+      ),
+    ),
+    moderationSignedInProvider.overrideWith(
+      (ref) => ref.watch(authSessionProvider).isSignedIn,
     ),
     // P23: Medaillen und Stufen vom Server.
     medalRepositoryProvider.overrideWith(
