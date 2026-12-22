@@ -154,6 +154,7 @@ void main() {
     VoidCallback? onCollect,
     FactCollectReward reward = testReward,
     Widget? puzzles,
+    Widget? Function(Fact fact)? moderation,
     // Gesetzt heißt: angemeldet, und dieser Server antwortet.
     FakeSavedFactsRepository? savedOnServer,
     ThemeData? theme,
@@ -180,6 +181,7 @@ void main() {
                   collectReward: reward,
                   onCollect: onCollect ?? () {},
                   puzzles: puzzles,
+                  moderation: moderation,
                 ),
               ),
             ),
@@ -366,6 +368,41 @@ void main() {
         await tester.pump(FactPage.noticeDuration);
       }
       semantics.dispose();
+    });
+  });
+
+  group('Melden und Blockieren (P84)', () {
+    Widget actions(Fact fact) =>
+        Text('MODERATION ${fact.id.value} ${fact.isUserCreated}');
+
+    testWidgets('unter einer veröffentlichten Geschichte, mit dem Fakt', (
+      tester,
+    ) async {
+      await pumpFact(
+        tester,
+        fact: factFixture().copyWith(isUserCreated: true),
+        moderation: actions,
+      );
+
+      await tester.scrollUntilVisible(
+        find.text('MODERATION 1 true'),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      expect(find.text('MODERATION 1 true'), findsOneWidget);
+    });
+
+    testWidgets('nicht an einem archivierten Fakt', (tester) async {
+      await pumpFact(
+        tester,
+        fact: factFixture().copyWith(isArchived: true),
+        moderation: actions,
+      );
+
+      expect(
+        find.textContaining('MODERATION', skipOffstage: false),
+        findsNothing,
+      );
     });
   });
 

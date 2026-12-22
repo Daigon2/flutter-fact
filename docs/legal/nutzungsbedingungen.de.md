@@ -54,7 +54,8 @@ Nicht erlaubt sind Namen, die
 - für etwas werben oder eine Webadresse enthalten;
 - fremde Marken- oder Namensrechte verletzen.
 
-Ein Filter prüft Namen beim Vergeben. [PRÜFEN: Filter wird mit P84 gebaut]
+Ein Filter prüft Namen beim Vergeben. [PRÜFEN: Filter mit P84 gebaut, Liste
+vorläufig (E-244)]
 Verstößt ein Name gegen diese Regeln, dürfen wir ihn sperren oder dich bitten,
 einen neuen zu wählen. Bis dahin erscheinst du nicht in der Rangliste.
 
@@ -147,9 +148,13 @@ entfernen, einen Benutzernamen sperren oder ein Konto sperren. Wer gemeldet
 hat, erfährt nicht, wer gemeldet wurde, und umgekehrt. Melden geht auch per
 E-Mail an support@fact-guide.com.
 
-**Blockieren.** Du kannst andere Spielerinnen und Spieler blockieren. Ihre
-Namen und Spielerkarten siehst du dann nicht mehr. [PRÜFEN: was Blockieren
-genau ausblendet, legt P84 fest]
+**Blockieren.** Du kannst andere Spielerinnen und Spieler blockieren.
+Blockierst du jemanden auf der Spielerkarte, siehst du Namen und Karte nicht
+mehr in der Rangliste. Blockierst du an einer Geschichte die Person, die sie
+eingereicht hat, siehst du ihre Geschichten nicht mehr. Das eine blendet das
+andere nicht aus, damit niemand über einen Block erfährt, wer eine Geschichte
+geschrieben hat. [PRÜFEN: so gebaut mit P84; eine Liste zum Aufheben fehlt in
+der App noch (E-245)]
 
 **Begründung und Widerspruch.** Entfernen wir etwas von dir oder sperren wir
 dein Konto, sagen wir dir, was und warum. Du kannst uns an

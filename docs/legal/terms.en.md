@@ -52,8 +52,8 @@ Usernames are not allowed if they
 - advertise something or contain a web address;
 - infringe someone else's trademark or name rights.
 
-A filter checks names when they are assigned. [PRÜFEN: the filter is built in
-P84] If a name breaks these rules, we may block it or ask you to choose a new
+A filter checks names when they are assigned. [PRÜFEN: filter built in P84,
+list provisional (E-244)] If a name breaks these rules, we may block it or ask you to choose a new
 one. Until then you do not appear on the leaderboard.
 
 ## 5. Rules of play
@@ -140,8 +140,12 @@ something breaks these terms or the law. We review every report within
 an account. The person reporting does not learn who was reported and vice
 versa. You can also report by email to support@fact-guide.com.
 
-**Blocking.** You can block other players. You then no longer see their names
-and player cards. [PRÜFEN: P84 defines exactly what blocking hides]
+**Blocking.** You can block other players. If you block someone on their
+player card, you no longer see their name and card on the leaderboard. If you
+block the person who submitted a story, you no longer see their stories. One
+does not hide the other, so that nobody can use a block to find out who wrote
+a story. [PRÜFEN: built this way in P84; the app has no list to undo a block
+yet (E-245)]
 
 **Reasons and appeal.** If we remove something of yours or suspend your
 account, we tell you what and why. If you think the decision is wrong, write to

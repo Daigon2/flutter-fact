@@ -47,6 +47,7 @@ import 'package:fact_app/features/identity/domain/first_launch_store.dart';
 import 'package:fact_app/features/identity/domain/repositories/auth_repository.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/auth_providers.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/first_launch_providers.dart';
+import 'package:fact_app/features/moderation/application/moderation_providers.dart';
 import 'package:fact_app/features/progression/application/kiosk_providers.dart';
 import 'package:fact_app/features/progression/application/leaderboard_providers.dart';
 import 'package:fact_app/features/progression/application/progress_providers.dart';
@@ -227,6 +228,41 @@ void main() {
       addTearDown(container.dispose);
 
       expect(container.read(collectionSignedInProvider), isTrue);
+    });
+
+    test('P84: verbindet moderationSignedInProvider mit der Sitzung', () {
+      final container = ProviderContainer(
+        overrides: [
+          ..._overrides(),
+          authSessionProvider.overrideWith(_SignedInSession.new),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      expect(container.read(moderationSignedInProvider), isTrue);
+    });
+
+    test('P84: bindet moderationRepositoryProvider an Supabase', () {
+      final container = ProviderContainer(
+        overrides: [
+          ..._overrides(),
+          supabaseConfigProvider.overrideWithValue(
+            const SupabaseConfig(url: '', publishableKey: ''),
+          ),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      expect(
+        () => container.read(moderationRepositoryProvider),
+        throwsA(
+          isA<Object>().having(
+            (error) => error.toString(),
+            'toString',
+            contains('Supabase ist nicht konfiguriert'),
+          ),
+        ),
+      );
     });
 
     test('bindet progressRepositoryProvider an die Supabase-Umsetzung', () {

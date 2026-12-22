@@ -393,11 +393,12 @@ und Dairen und nie im Repository. Reihenfolge nach Vorlaufzeit.
 - [x] **P90 Mindestalter 16** (J69). Bei der Registrierung bestätigt man, mindestens
   16 zu sein; Texte Deutsch und Englisch, Nutzungsbedingungen und Store-Angaben
   passend. Tests. Erledigt am 22.12.2026: eigenes Kästchen unter der Datenschutz-Zustimmung, ohne Haken kein Konto (auch für Gäste beim Wechsel), nichts geht an den Server (D34, J82, E-242).
-- [ ] **P84 Melden und Blockieren** (Pflicht in beiden Stores). Melden an
+- [x] **P84 Melden und Blockieren** (Pflicht in beiden Stores). Melden an
   Geschichte und Spielerkarte, Nutzer blockieren, Filter für Benutzernamen.
   Serverteil als Migration in Dairens Schema mit pgTAP, zur Prüfung durch
   Dairen; App-Teil mit Tests. Neue Tabelle für Meldungen ist ein Schema-Vertrag:
   Entwurf bauen, in `fragen.md` als D-Frage zur Freigabe.
+  Erledigt am 22.12.2026: Migration `20261222120000_report_block.sql` mit 82 pgTAP-Prüfungen, Melden und Blockieren in Akte und Spielerkarte, Namensfilter beim Registrieren; Freigabe D35, Texte J83, eine Liste zum Aufheben von Blocks fehlt noch (E-245).
 - [ ] **P83 Pflichtangaben in der App.** Impressum einblenden, Support-Kontakt,
   Lizenzseite, Kartennachweis OpenStreetMap und OpenFreeMap sichtbar auf der
   Karte. Tests.

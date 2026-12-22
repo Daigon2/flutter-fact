@@ -16,7 +16,7 @@ steht in den Dokumenten der Tabelle.
 
 ## Stand
 
-**Zuletzt aktualisiert:** 22.12.2026, nach P22 bis P24, P54, P56 bis P58, P17 bis P21b, P25, P59, dem Abgleich P55, P60 bis P66, P44a bis P44d, P67 bis P75, P77, P81, P89, P90, P91 bis P94, P96, Go-live-Plan P80.
+**Zuletzt aktualisiert:** 22.12.2026, nach P22 bis P24, P54, P56 bis P58, P17 bis P21b, P25, P59, dem Abgleich P55, P60 bis P66, P44a bis P44d, P67 bis P75, P77, P81, P84, P89, P90, P91 bis P94, P96, Go-live-Plan P80.
 
 - **35 von 50 Schritten** stehen auf `[x]`: 1 bis 22, 25 bis 27, 31, 33 bis 37,
   39 und 45 bis 47. Davon sind **20, 22 und 31 nur lokal fertig.**
@@ -35,7 +35,7 @@ steht in den Dokumenten der Tabelle.
 ## Als Nächstes
 
 Die Reihenfolge steht in `docs/rebuild/queue.md` und wird nur dort gepflegt.
-Das oberste offene Paket ist dran. Stand 22.12.2026: P72 bis P75, P77, P81, P89, P90, **P91** bis P94 und P96 sind
+Das oberste offene Paket ist dran. Stand 22.12.2026: P72 bis P75, P77, P81, P84, P89, P90, **P91** bis P94 und P96 sind
 gebaut. P91 macht den Datenbank-Stand einspielbar: Dairen prüft diesen einen PR
 gegen eine frische Datenbank und spielt dann alles in einem Schritt ein. Als
 Nächstes P95 (wartet auf Janeks Ja zum Download) und die Store-Pakete (Plan in
@@ -100,6 +100,16 @@ Die letzten fünf Einträge, neueste zuerst. Wer einen neuen einträgt, streicht
 den ältesten; die vollständigen Einträge bis zum 04.09.2026 stehen im Archiv
 `docs/protocol/2026-08-bis-12.md`, neuere werden dort angehängt.
 
+### 22.12.2026, Melden und Blockieren (P84)
+
+Server: Meldungen zu Geschichten und Spielern, Blocks, Namensfilter, 82
+pgTAP-Prüfungen (Migration 20261222120000, Schema-Vertrag zur Freigabe als
+D35). App: Melden und Blockieren in der Akte und auf fremden Spielerkarten,
+„Nicht erlaubt“ am Namensfeld, ohne Serverfunktion ein klarer Hinweis. Offen:
+eine Liste zum Aufheben von Blocks (E-245). **Überraschend:** die Fremdschlüssel
+auf Profile stehen auf `restrict`; der Löschweg aus P79 muss Blocks und
+Meldungen erst entfernen, sonst scheitert das Löschen eines Kontos.
+
 ### 22.12.2026, Mindestalter 16 bei der Registrierung (P90)
 
 Unter der Datenschutz-Zustimmung steht ein eigenes Kästchen „Ich bin mindestens
@@ -135,13 +145,3 @@ Container außer `supabase_db_*` und jeden Docker-Dienst außer localhost ab,
 bevor Docker angesprochen wird. **Überraschend:** `pruefen.sh` benutzt gar keine
 URL, sondern `docker exec`; eine Sperre auf die Adresse allein hätte nichts
 verhindert. Deshalb prüft zusätzlich `pruefen.sql` die Serveradresse selbst.
-
-### 22.12.2026, App-Kennung und Passwort-Rücksprung (P81, P74)
-
-Android und iOS heißen jetzt überall `com.factguide.app` (APK per `aapt2`
-geprüft), `MainActivity` liegt im neuen Paket. „Vergessen?“ ist zurück und
-schickt die Mail mit Rücksprung `com.factguide.app://passwort-neu`; die App löst
-den Link selbst ein und führt auf „Neues Passwort“. Abgelaufene oder fremde
-Links enden mit Meldung in der Anmeldung. **Überraschend:** ohne eigene Prüfung
-hätte die App einen Link mit fremdem Token angenommen (E-230). Gerätetest mit
-echter Mail steht aus (Dairen, Must 5); iOS ist nicht gebaut.

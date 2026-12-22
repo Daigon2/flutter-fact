@@ -691,7 +691,61 @@ Fassung, die sich festhalten lässt, und Alter, Bedingungen und Zeitpunkt landen
 in einem Schritt in deinem Schema. Bis dahin bleibt es bei 1. Ich baue den
 Serverteil erst nach deinem Ja, als Migration zur Prüfung durch dich.
 
+### D35 Melden, Blockieren, Namensfilter: zwei neue Tabellen zur Freigabe
+**Lage, gebaut mit P84:** Beide Stores verlangen Melden und Blockieren für
+Geschichten und Benutzernamen (`docs/store/go-live.md`). Migration
+`20261222120000_report_block.sql`, pgTAP `99_melden_blockieren.test.sql`
+(82 Prüfungen), Begründung in `docs/rebuild/p84-melden-blockieren.md`. Der
+Entwurf des Vertrags:
+
+| Teil | Form |
+|---|---|
+| `app.content_reports` | `reporter_id`, `target_type` (`fact` oder `player`), `fact_id` oder `player_id`, `reason` aus `offensive`, `sexual`, `violence`, `spam`, `personal_data`, `impersonation`, `other`, `details` bis 500 Zeichen, `status` `open`/`resolved`/`dismissed`, `resolved_at`, `resolved_by`, `resolution_note`. Je Konto und Ziel eine offene Meldung (zwei Teilindizes). |
+| `app.user_blocks` | `blocker_id`, `blocked_id`, `scope` (`player` oder `stories`), `via_fact_id` bei `stories`, eindeutig je Konto, Person und Art. |
+| `private.username_blocked_terms` | `term`, `whole_word`. 61 Einträge, vorläufig. |
+| `report_content(type, id, reason, details, operation)` | nur mit Konto; doppelt landet auf der offenen (`duplicate: true`); höchstens 10 neue in 24 Stunden, sonst `54000`. |
+| `block_user(type, id, operation)`, `unblock_user(block_id, operation)`, `get_my_blocks()` | nur mit Konto; höchstens 500 Blocks; fremde Blocks hebt niemand auf. |
+| `list_open_reports(limit)`, `resolve_report(id, status, note, operation)` | `moderator` und `admin`; Schließen mit Notiz und Zeile in `audit_log`. Die Liste nennt nicht, wer gemeldet hat. |
+| Ausblenden | `ranking_board`, `get_leaderboard`, `get_player_card` lassen bei `player` die Zeile weg, die Plätze bleiben die echten. `public.facts` lässt bei `stories` die Geschichten der Person weg. |
+| Namensfilter | `guard_initial_username` (beide Wege, einen Namen zu setzen) und `check_username` lehnen mit `23514` ab. |
+
+Vier Stellen habe ich selbst festgelegt:
+1. **Zwei Arten von Block.** Eine Geschichte erscheint ohne Namen
+   (Nutzungsbedingungen 8.4). Würde ein Block an der Geschichte auch die
+   Rangliste leeren, verriete der Vergleich, wer sie geschrieben hat, und
+   umgekehrt. Deshalb blendet jeder Block nur aus, woher er kam.
+2. **Fremdschlüssel:** auf `app.profiles` überall `on delete restrict` wie bei
+   dir (J67, `60_konto_loeschen`). Der Löschweg aus P79 muss deshalb Blocks in
+   beide Richtungen und die Meldungen des Kontos selbst entfernen. Auf
+   `app.facts` dagegen `on delete cascade`, damit `entfernen.sql` der Teststadt
+   nicht an einer Meldung hängen bleibt.
+3. **Gäste:** ohne Profil weder Melden noch Blockieren (`42501`). Ein anonymes
+   Konto bekommt kein Profil, eine Zeile hätte nichts, worauf sie zeigt.
+4. **Grenzen:** 10 Meldungen am Tag, 500 Blocks, `54000` als Code dafür.
+
+**Möglichkeiten:** so einspielen; oder ein Block, der alles ausblendet (dann
+mit dem Leck aus 1); oder Meldungen in `private` statt `app`; oder andere
+Grenzen.
+**Empfehlung:** so einspielen, zusammen mit P91. Ohne Melden und Blockieren
+wird die App in beiden Stores voraussichtlich abgelehnt. Die Liste der
+verbotenen Namensteile ist ein Anfang; du kannst sie direkt in der Tabelle
+ergänzen, ohne Migration.
+
 ## An Janek
+
+### J83 Wortlaut für Melden und Blockieren
+**Lage, gebaut mit P84:** Unter jeder Geschichte stehen „Geschichte melden“ und,
+bei einer Geschichte aus der Community, „Verfasser blockieren“. Auf einer
+fremden Spielerkarte stehen „Melden“ und „Blockieren“. Die PWA kennt beides
+nicht (E-243), alle Sätze sind vorläufig, in `app_strings_supplement.dart`
+unter `moderation.*`, dazu „Nicht erlaubt“ am Namensfeld (`username.notAllowed`).
+Gründe: „Beleidigend oder hetzerisch“, „Sexuelle Inhalte“, „Gewalt oder
+Extremismus“, „Werbung oder Spam“, „Private Angaben über andere“ (nur
+Geschichten), „Gibt sich als jemand anderes aus“ (nur Spieler), „Etwas
+anderes“.
+**Möglichkeiten:** so lassen oder umformulieren; „Verfasser“ geschlechtsneutral
+fassen, etwa „Person blockieren“.
+**Empfehlung:** so lassen. Wer die Texte ändert, ändert nur die Datei.
 
 ### J82 Wortlaut der Altersbestätigung
 **Lage, gebaut mit P90:** Unter „Ich habe die Datenschutzerklärung gelesen und

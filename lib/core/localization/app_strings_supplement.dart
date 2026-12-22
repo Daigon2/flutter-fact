@@ -599,6 +599,49 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'signup.ageConfirm': 'Ich bin mindestens 16 Jahre alt.',
     'signup.errConfirmAge':
         'Bitte bestätige, dass du mindestens 16 Jahre alt bist.',
+    // Melden und Blockieren (P84). Die PWA kennt beides nicht, beide Stores
+    // verlangen es. Wortlaut vorläufig, offen in J83.
+    'moderation.reportStory': 'Geschichte melden',
+    'moderation.reportPlayer': 'Melden',
+    'moderation.blockAuthor': 'Verfasser blockieren',
+    'moderation.blockPlayer': 'Blockieren',
+    'moderation.reportStoryTitle': 'Geschichte melden',
+    'moderation.reportPlayerTitle': '{name} melden',
+    'moderation.reportIntro':
+        'Was verstößt gegen unsere Regeln? Wir sehen uns jede Meldung an.',
+    'moderation.reason.offensive': 'Beleidigend oder hetzerisch',
+    'moderation.reason.sexual': 'Sexuelle Inhalte',
+    'moderation.reason.violence': 'Gewalt oder Extremismus',
+    'moderation.reason.spam': 'Werbung oder Spam',
+    'moderation.reason.personal_data': 'Private Angaben über andere',
+    'moderation.reason.impersonation': 'Gibt sich als jemand anderes aus',
+    'moderation.reason.other': 'Etwas anderes',
+    'moderation.detailsLabel': 'Was sollen wir noch wissen? (freiwillig)',
+    'moderation.send': 'Melden',
+    'moderation.reported': 'Danke für deine Meldung. Wir sehen sie uns an.',
+    'moderation.alreadyReported':
+        'Das hast du schon gemeldet. Wir sehen es uns an.',
+    'moderation.blockAuthorTitle': 'Verfasser blockieren?',
+    'moderation.blockAuthorBody':
+        'Du siehst keine Geschichten mehr von der Person, die diese geschrieben hat. Wer das ist, erfährst du dabei nicht, und sie erfährt nichts von dir.',
+    'moderation.blockPlayerTitle': '{name} blockieren?',
+    'moderation.blockPlayerBody':
+        '{name} verschwindet aus deiner Rangliste, und die Spielerkarte siehst du nicht mehr. {name} erfährt davon nichts.',
+    'moderation.blockConfirm': 'Blockieren',
+    'moderation.blockedAuthor':
+        'Blockiert. Geschichten dieser Person siehst du nicht mehr.',
+    'moderation.blockedPlayer': '{name} ist blockiert.',
+    'moderation.error.accountRequired':
+        'Melden und Blockieren gehen nur mit Konto. Melde dich an und versuch es noch einmal.',
+    'moderation.error.limit':
+        'Du hast heute schon sehr viel gemeldet. Versuch es morgen wieder.',
+    'moderation.error.notAvailableYet':
+        'Melden und Blockieren sind noch nicht freigeschaltet. Versuch es in ein paar Tagen wieder.',
+    'moderation.error.gone': 'Das gibt es nicht mehr.',
+    'moderation.error.unavailable':
+        'Das hat nicht geklappt. Prüf deine Verbindung und versuch es noch einmal.',
+    // Namensfilter (P84): der Server lehnt den Namen ab (23514).
+    'username.notAllowed': 'Nicht erlaubt',
   },
   AppLanguage.en: <String, String>{
     'auth.divider.or': 'or',
@@ -891,6 +934,45 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'signup.ageConfirm': 'I am at least 16 years old.',
     'signup.errConfirmAge':
         'Please confirm that you are at least 16 years old.',
+    'moderation.reportStory': 'Report story',
+    'moderation.reportPlayer': 'Report',
+    'moderation.blockAuthor': 'Block author',
+    'moderation.blockPlayer': 'Block',
+    'moderation.reportStoryTitle': 'Report story',
+    'moderation.reportPlayerTitle': 'Report {name}',
+    'moderation.reportIntro': 'What breaks our rules? We look at every report.',
+    'moderation.reason.offensive': 'Offensive or hateful',
+    'moderation.reason.sexual': 'Sexual content',
+    'moderation.reason.violence': 'Violence or extremism',
+    'moderation.reason.spam': 'Advertising or spam',
+    'moderation.reason.personal_data': 'Private details about others',
+    'moderation.reason.impersonation': 'Pretends to be someone else',
+    'moderation.reason.other': 'Something else',
+    'moderation.detailsLabel': 'Anything else we should know? (optional)',
+    'moderation.send': 'Report',
+    'moderation.reported': "Thanks for reporting. We'll take a look.",
+    'moderation.alreadyReported':
+        "You've already reported this. We'll take a look.",
+    'moderation.blockAuthorTitle': 'Block author?',
+    'moderation.blockAuthorBody':
+        "You won't see any more stories by the person who wrote this one. You won't find out who it is, and they won't find out about you.",
+    'moderation.blockPlayerTitle': 'Block {name}?',
+    'moderation.blockPlayerBody':
+        "{name} disappears from your leaderboard and you won't see their player card any more. {name} won't be told.",
+    'moderation.blockConfirm': 'Block',
+    'moderation.blockedAuthor':
+        "Blocked. You won't see stories by this person any more.",
+    'moderation.blockedPlayer': '{name} is blocked.',
+    'moderation.error.accountRequired':
+        'You need an account to report or block. Sign in and try again.',
+    'moderation.error.limit':
+        "You've reported a lot today. Please try again tomorrow.",
+    'moderation.error.notAvailableYet':
+        "Reporting and blocking aren't switched on yet. Please try again in a few days.",
+    'moderation.error.gone': 'This no longer exists.',
+    'moderation.error.unavailable':
+        "That didn't work. Check your connection and try again.",
+    'username.notAllowed': 'Not allowed',
   },
 };
 

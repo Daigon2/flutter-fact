@@ -1,0 +1,216 @@
+import 'package:fact_app/core/localization/app_language.dart';
+import 'package:fact_app/core/localization/language_preference_store.dart';
+import 'package:fact_app/core/localization/localization_providers.dart';
+import 'package:fact_app/core/theme/app_theme.dart';
+import 'package:fact_app/features/moderation/application/moderation_providers.dart';
+import 'package:fact_app/features/moderation/domain/moderation.dart';
+import 'package:fact_app/features/moderation/presentation/moderation_actions.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+
+import '../fake_moderation_repository.dart';
+
+/// Melden und Blockieren an Geschichte und Spielerkarte (P84).
+void main() {
+  late FakeModerationRepository repository;
+  late int blocked;
+  setUp(() {
+    repository = FakeModerationRepository();
+    blocked = 0;
+  });
+
+  Future<void> pump(
+    WidgetTester tester, {
+    required ModerationTarget target,
+    bool canBlock = true,
+    bool signedIn = true,
+    String? playerName,
+  }) async {
+    tester.view
+      ..physicalSize = const Size(390 * 3, 844 * 3)
+      ..devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    final GoRouter router = GoRouter(
+      routes: <RouteBase>[
+        GoRoute(
+          path: '/',
+          builder: (BuildContext context, GoRouterState state) => Scaffold(
+            body: Center(
+              child: ModerationActions(
+                target: target,
+                canBlock: canBlock,
+                playerName: playerName,
+                onBlocked: () => blocked++,
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+    addTearDown(router.dispose);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          languagePreferenceStoreProvider.overrideWithValue(
+            InMemoryLanguagePreferenceStore(AppLanguage.de),
+          ),
+          moderationRepositoryProvider.overrideWithValue(repository),
+          moderationSignedInProvider.overrideWithValue(signedIn),
+        ],
+        child: MaterialApp.router(
+          theme: FactTheme.light(),
+          routerConfig: router,
+        ),
+      ),
+    );
+  }
+
+  Future<void> closeDialog(WidgetTester tester) async {
+    await tester.tap(find.text('Schließen'));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('Geschichte melden: Grund wählen, Satz dazu, absenden', (
+    tester,
+  ) async {
+    await pump(tester, target: const StoryTarget(42));
+
+    await tester.tap(find.byKey(ModerationActions.reportButtonKey));
+    await tester.pumpAndSettle();
+    expect(find.text('Gibt sich als jemand anderes aus'), findsNothing);
+
+    // Ohne Grund ist der Knopf gesperrt.
+    await tester.tap(find.byKey(ModerationActions.sendButtonKey));
+    await tester.pumpAndSettle();
+    expect(repository.reports, isEmpty);
+
+    await tester.tap(find.text('Private Angaben über andere'));
+    await tester.enterText(
+      find.byKey(ModerationActions.detailsFieldKey),
+      'Nennt eine Adresse',
+    );
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byKey(ModerationActions.sendButtonKey));
+    await tester.tap(find.byKey(ModerationActions.sendButtonKey));
+    await tester.pumpAndSettle();
+
+    expect(repository.reports.single, (
+      const StoryTarget(42),
+      ReportReason.personalData,
+      'Nennt eine Adresse',
+    ));
+    expect(
+      find.text('Danke für deine Meldung. Wir sehen sie uns an.'),
+      findsOneWidget,
+    );
+    await closeDialog(tester);
+    expect(blocked, 0);
+  });
+
+  testWidgets('schon gemeldet sagt das', (tester) async {
+    repository.outcome = ReportOutcome.alreadyReported;
+    await pump(
+      tester,
+      target: const PlayerTarget('h-bert'),
+      playerName: 'bert',
+    );
+
+    await tester.tap(find.byKey(ModerationActions.reportButtonKey));
+    await tester.pumpAndSettle();
+    expect(find.text('bert melden'), findsOneWidget);
+    await tester.tap(find.text('Gibt sich als jemand anderes aus'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byKey(ModerationActions.sendButtonKey));
+    await tester.tap(find.byKey(ModerationActions.sendButtonKey));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text('Das hast du schon gemeldet. Wir sehen es uns an.'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('Blockieren fragt erst und meldet den Block danach', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      target: const PlayerTarget('h-bert'),
+      playerName: 'bert',
+    );
+
+    await tester.tap(find.byKey(ModerationActions.blockButtonKey));
+    await tester.pumpAndSettle();
+    expect(find.text('bert blockieren?'), findsOneWidget);
+
+    // Abbrechen tut nichts.
+    await tester.tap(find.text('Abbrechen'));
+    await tester.pumpAndSettle();
+    expect(repository.blocks, isEmpty);
+
+    await tester.tap(find.byKey(ModerationActions.blockButtonKey));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(ModerationActions.confirmBlockKey));
+    await tester.pumpAndSettle();
+
+    expect(repository.blocks.single, const PlayerTarget('h-bert'));
+    expect(find.text('bert ist blockiert.'), findsOneWidget);
+    expect(blocked, 0, reason: 'erst nach dem Dialog');
+    await closeDialog(tester);
+    expect(blocked, 1);
+  });
+
+  testWidgets('eine redaktionelle Geschichte hat niemanden zum Blockieren', (
+    tester,
+  ) async {
+    await pump(tester, target: const StoryTarget(1), canBlock: false);
+
+    expect(find.byKey(ModerationActions.reportButtonKey), findsOneWidget);
+    expect(find.byKey(ModerationActions.blockButtonKey), findsNothing);
+  });
+
+  testWidgets('fehlt die Funktion auf dem Server, steht das da', (
+    tester,
+  ) async {
+    repository.failure = const ModerationFailure(
+      ModerationFailureKind.notAvailableYet,
+      'PGRST202',
+    );
+    await pump(tester, target: const StoryTarget(5));
+
+    await tester.tap(find.byKey(ModerationActions.blockButtonKey));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(ModerationActions.confirmBlockKey));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text(
+        'Melden und Blockieren sind noch nicht freigeschaltet. Versuch es in ein paar Tagen wieder.',
+      ),
+      findsOneWidget,
+    );
+    await closeDialog(tester);
+    expect(blocked, 0);
+  });
+
+  testWidgets('ohne Konto sagt die App das, ohne zu fragen', (tester) async {
+    await pump(tester, target: const StoryTarget(5), signedIn: false);
+    const String hint =
+        'Melden und Blockieren gehen nur mit Konto. Melde dich an und versuch es noch einmal.';
+
+    await tester.tap(find.byKey(ModerationActions.blockButtonKey));
+    await tester.pumpAndSettle();
+    expect(find.byKey(ModerationActions.confirmBlockKey), findsNothing);
+    expect(find.text(hint), findsOneWidget);
+    await closeDialog(tester);
+
+    await tester.tap(find.byKey(ModerationActions.reportButtonKey));
+    await tester.pumpAndSettle();
+    expect(find.byKey(ModerationActions.sendButtonKey), findsNothing);
+    expect(find.text(hint), findsOneWidget);
+    expect(repository.blocks, isEmpty);
+    expect(repository.reports, isEmpty);
+  });
+}
