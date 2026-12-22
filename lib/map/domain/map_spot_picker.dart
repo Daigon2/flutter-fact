@@ -11,12 +11,22 @@ import 'dart:math' as math;
 
 import 'package:fact_app/map/domain/map_camera.dart';
 import 'package:fact_app/map/domain/map_position.dart';
+import 'package:fact_app/map/domain/map_spot_name.dart';
 
 /// Der Weg zur echten Karte.
 abstract interface class MapSpotDriver {
   /// Fährt oder springt nach [view]. Fertig, sobald die Fahrt endet, auch wenn
   /// ein Finger sie anhält.
   Future<void> show(MapCameraView view, {required bool animated});
+
+  /// Wie [at] auf der Karte heißt, `null` ohne Auskunft oder sobald
+  /// [isCurrent] verneint. Aus dem, was die Karte schon geladen hat, ohne
+  /// Anfrage (P107).
+  Future<MapSpotName?> nameAt(
+    MapPosition at, {
+    required String languageCode,
+    required bool Function() isCurrent,
+  });
 }
 
 /// Wohin die Nadel gerade zeigt.
@@ -30,8 +40,11 @@ final class MapSpotPicker {
   final StreamController<MapCameraView> _settled =
       StreamController<MapCameraView>.broadcast();
 
+  final StreamController<bool> _moving = StreamController<bool>.broadcast();
+
   MapSpotDriver? _driver;
   MapCameraView _view;
+  bool _isMoving = false;
   MapCameraView? _target;
   MapCameraView? _reported;
 
@@ -42,6 +55,10 @@ final class MapSpotPicker {
   /// Jede Stelle, an der die Karte zur Ruhe kommt. Nicht jede Bewegung: davon
   /// kommen bis zu 60 in der Sekunde, und ein Vorleser käme nicht mit.
   Stream<MapCameraView> get settled => _settled.stream;
+
+  /// Ob sich die Karte gerade bewegt, bei jedem Wechsel. Solange hebt sich der
+  /// Ballon (P107).
+  Stream<bool> get moving => _moving.stream;
 
   /// Ob die Karte noch dort steht, wo sie erschien.
   bool get isUntouched => _isSame(view, initialView);
@@ -62,11 +79,15 @@ final class MapSpotPicker {
   }
 
   /// Die Karte meldet ihre Kamera.
-  void handleMove(MapCameraView view) => _view = view;
+  void handleMove(MapCameraView view) {
+    _view = view;
+    _setMoving(true);
+  }
 
   /// Die Karte steht still. Steht sie nicht am Ziel, ist die Fahrt vorbei, auch
   /// wenn ihr Ende nie gemeldet wird: es gilt, was unter der Nadel liegt.
   void handleIdle() {
+    _setMoving(false);
     final MapCameraView? target = _target;
     if (target != null && !_isSame(_view, target)) {
       _target = null;
@@ -95,10 +116,31 @@ final class MapSpotPicker {
     }
   }
 
-  /// Schließt den Strom.
+  /// Wie die Stelle unter der Nadel heißt, `null` ohne Karte, ohne Auskunft
+  /// oder wenn die Karte inzwischen woanders steht (P107).
+  Future<MapSpotName?> nameHere(String languageCode) async {
+    final MapCameraView asked = view;
+    bool isCurrent() => !_settled.isClosed && _isSame(view, asked);
+    final MapSpotName? name = await _driver?.nameAt(
+      asked.center,
+      languageCode: languageCode,
+      isCurrent: isCurrent,
+    );
+    return isCurrent() ? name : null;
+  }
+
+  /// Schließt die Ströme.
   void dispose() {
     _driver = null;
+    unawaited(_moving.close());
     unawaited(_settled.close());
+  }
+
+  void _setMoving(bool value) {
+    if (_isMoving != value && !_moving.isClosed) {
+      _isMoving = value;
+      _moving.add(value);
+    }
   }
 
   void _report() {

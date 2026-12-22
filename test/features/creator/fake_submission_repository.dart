@@ -1,7 +1,9 @@
 import 'package:fact_app/features/creator/domain/submission_repository.dart';
 
-/// Ein Server für Einreichungen, der Belege wie `private.command_begin`
-/// führt: dieselbe Kennung liefert dieselbe Antwort und legt nichts neu an.
+/// Ein Server für Einreichungen, so streng wie `private.save_submission` und
+/// `transition_submission`: dieselbe Kennung liefert dieselbe Antwort und legt
+/// nichts neu an, und eine neue Kennung auf einem fremden Stand oder einer
+/// schon eingereichten Geschichte ist ein Konflikt.
 class FakeSubmissionRepository implements SubmissionRepository {
   /// Aufrufe, `save <Kennung>` oder `submit <Kennung>`.
   final List<String> calls = <String>[];
@@ -18,11 +20,26 @@ class FakeSubmissionRepository implements SubmissionRepository {
   /// Wie viele Einreichungen angelegt sind.
   int created = 0;
 
-  /// Lässt das nächste Speichern scheitern, nachdem es angekommen ist.
+  /// Lässt jedes Speichern scheitern: `unavailable` verliert nur die Antwort,
+  /// der Befehl ist angekommen; alles andere ist eine Ablehnung.
   SubmissionFailureKind? failSave;
 
-  /// Lässt das nächste Einreichen scheitern, nachdem es angekommen ist.
+  /// Dasselbe für das Einreichen.
   SubmissionFailureKind? failSubmit;
+
+  /// Nutzlasten, die der Server beim Speichern ablehnt.
+  bool Function(String payload)? rejects;
+
+  /// Ohne Netz: kein Befehl kommt an.
+  bool isOffline = false;
+
+  /// Wie viele Einreichungen bei der Redaktion liegen.
+  int get submitted => _rows.values
+      .where((row) => row.state == SubmissionState.submitted)
+      .length;
+
+  /// Was der Server als eingereichte Fassung von [id] hat.
+  String? payloadOf(String id) => _rows[id]?.payload;
 
   /// Hält jeden Aufruf auf, bis das Future fertig ist.
   Future<void>? hold;
@@ -36,7 +53,54 @@ class FakeSubmissionRepository implements SubmissionRepository {
 
   final Map<String, SubmissionReceipt> _receipts =
       <String, SubmissionReceipt>{};
-  int _version = 0;
+  final Map<String, ({SubmissionState state, int version, String payload})>
+  _rows = <String, ({SubmissionState state, int version, String payload})>{};
+
+  SubmissionReceipt _run(
+    String operation,
+    SubmissionFailureKind? failure, {
+    required String id,
+    required int expectedVersion,
+    required SubmissionState to,
+    String? payload,
+  }) {
+    if (isOffline) {
+      throw const SubmissionFailure(SubmissionFailureKind.unavailable);
+    }
+    if (payload != null && (rejects?.call(payload) ?? false)) {
+      throw const SubmissionFailure(SubmissionFailureKind.invalid);
+    }
+    if (failure != null && failure != SubmissionFailureKind.unavailable) {
+      throw SubmissionFailure(failure);
+    }
+    final SubmissionReceipt receipt = _receipts[operation] ??= () {
+      final row = _rows[id];
+      if ((row?.version ?? 0) != expectedVersion ||
+          (row != null && row.state != SubmissionState.draft)) {
+        throw const SubmissionFailure(SubmissionFailureKind.conflict);
+      }
+      if (row == null) {
+        created++;
+      }
+      if (payload != null) {
+        payloads.add(payload);
+      }
+      _rows[id] = (
+        state: to,
+        version: expectedVersion + 1,
+        payload: payload ?? row!.payload,
+      );
+      return SubmissionReceipt(
+        submissionId: id,
+        state: to,
+        version: expectedVersion + 1,
+      );
+    }();
+    if (failure != null) {
+      throw SubmissionFailure(failure);
+    }
+    return receipt;
+  }
 
   @override
   Future<SubmissionReceipt> save(
@@ -50,21 +114,14 @@ class FakeSubmissionRepository implements SubmissionRepository {
     idsSent.add(submissionId);
     versionsSent.add(expectedVersion);
     await hold;
-    final SubmissionReceipt receipt = _receipts.putIfAbsent(operation, () {
-      payloads.add(payload);
-      if (submissionId == null) {
-        created++;
-      }
-      return SubmissionReceipt(
-        submissionId: submissionId ?? 's$created',
-        state: SubmissionState.draft,
-        version: ++_version,
-      );
-    });
-    if (failSave case final SubmissionFailureKind kind) {
-      throw SubmissionFailure(kind);
-    }
-    return receipt;
+    return _run(
+      operation,
+      failSave,
+      id: submissionId ?? 's${created + 1}',
+      expectedVersion: expectedVersion,
+      to: SubmissionState.draft,
+      payload: payload,
+    );
   }
 
   @override
@@ -78,16 +135,12 @@ class FakeSubmissionRepository implements SubmissionRepository {
     idsSent.add(submissionId);
     versionsSent.add(expectedVersion);
     await hold;
-    if (failSubmit case final SubmissionFailureKind kind) {
-      throw SubmissionFailure(kind);
-    }
-    return _receipts.putIfAbsent(
+    return _run(
       operation,
-      () => SubmissionReceipt(
-        submissionId: submissionId,
-        state: SubmissionState.submitted,
-        version: ++_version,
-      ),
+      failSubmit,
+      id: submissionId,
+      expectedVersion: expectedVersion,
+      to: SubmissionState.submitted,
     );
   }
 

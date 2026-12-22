@@ -484,42 +484,60 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     // schreibt nur ins Gerät und kennt den Fall nicht.
     'showcase.saveFailed':
         'Die Vitrine ließ sich nicht speichern. Hast du gerade Netz?',
-    // P66: der Creator ohne Münzversprechen und ohne „auf der Karte als In
-    // Prüfung“, denn beides gibt es nicht (`creator.pendingTitle`,
-    // `creator.reviewNote` und `creator.submittedToast` der PWA behaupten
-    // es). Wortlaut in J59.
-    'creator.reviewPending':
-        'Die Redaktion prüft deine Geschichte. Bis zur Freigabe siehst nur du '
-        'sie, unter „Meine Geschichten“ im Reisebuch.',
-    'creator.submittedThanks':
-        'Danke! Deine Geschichte ist eingereicht und wird jetzt geprüft.',
-    // Die PWA meldet nie einen Fehler, sie zeigt Erfolg auch ohne Server.
+    // P66, P107: der Creator. Der Ablauf ist neu (Janek, 22.12.2026), die Texte
+    // der PWA passen nicht mehr: sie versprechen Münzen (`creator.pendingTitle`),
+    // verlangen eine Kategorie (`creator.errCategory`) und fragen alles auf
+    // einmal. Die PWA meldet auch nie einen Fehler beim Senden.
+    'creator.guest.title': 'Kennst du eine Geschichte?',
+    'creator.guest.body':
+        'Erzähl, was an einem Ort passiert ist. Du brauchst nur ein '
+        'kostenloses Konto.',
+    'creator.guest.signIn': 'Anmelden oder Konto erstellen',
+    'creator.hint.title': 'Hier weiß ich was',
+    'creator.hint.body':
+        'Kennst du die Geschichte hinter einem Ort? Schreib sie auf.',
     'creator.submitFailed':
         'Das Senden hat nicht geklappt. Dein Entwurf bleibt gespeichert, '
         'versuch es gleich noch einmal.',
     'creator.tooLong':
         'Dein Text ist zu lang zum Senden. Kürze ihn bitte etwas.',
-    // P99: der Ort einer eigenen Geschichte. Die PWA kennt nur den eigenen
-    // Standort und endet ohne ihn (`creator.locationUnavailableBody`).
-    'creator.place.chooseOther': 'Anderen Ort wählen',
-    'creator.place.chooseOnMap': 'Ort auf der Karte wählen',
+    'creator.where.question': 'Wo ist es passiert?',
+    'creator.where.search': 'Adresse oder Ort suchen',
+    'creator.where.searchShort': 'Suchen',
+    'creator.where.address': 'Adresse suchen',
+    'creator.where.clear': 'Eingabe löschen',
+    'creator.where.searching': 'Einen Moment …',
+    'creator.where.found.one': '{n} Vorschlag',
+    'creator.where.found.other': '{n} Vorschläge',
+    'creator.where.noNumber':
+        'Die Nummer {number} kennt die Karte nicht. Schieb den Ballon ans '
+        'richtige Haus.',
+    'creator.where.nothing':
+        'Dazu finden wir nichts. Versuch es ohne Hausnummer oder such den Ort '
+        'auf der Karte.',
+    'creator.where.offline':
+        'Ohne Netz können wir nicht suchen. Die Karte kannst du trotzdem '
+        'schieben.',
+    'creator.where.unavailable':
+        'Die Suche ist gerade nicht erreichbar. Schieb die Karte oder tipp '
+        'auf die Stelle.',
+    // Nennt den Anbieter. Muss mit ihm wechseln, siehe
+    // `docs/rebuild/p107-ort-suche.md`.
+    'creator.where.credit':
+        'Was du hier tippst, geht an den Suchdienst Photon von komoot. '
+        'Kartendaten: OpenStreetMap.',
+    'creator.where.near': 'Bei {place}',
+    'creator.where.here': 'Genau hier',
+    'creator.where.adjust':
+        'Steht der Ballon daneben? Schieb die Karte oder tipp auf die Stelle.',
+    'creator.where.map':
+        'Karte. Der Ballon in der Mitte zeigt den Ort. Über die Aktionen '
+        'verschiebst du die Karte.',
     'creator.place.change': 'Ort ändern',
-    'creator.place.chosen': 'Gewählter Ort',
-    'creator.place.noFix':
-        'Wir finden deinen Standort gerade nicht. Wähl den Ort einfach auf '
-        'der Karte.',
-    'creator.place.title': 'Ort wählen',
-    'creator.place.mapLabel':
-        'Karte mit einer festen Nadel in der Mitte. Die Tasten darunter '
-        'verschieben die Karte.',
-    'creator.place.hint':
-        'Schieb die Karte, bis die Nadel richtig steht, oder tipp auf die '
-        'Stelle.',
     'creator.place.tooFar':
         'Such die Gegend und zoom dann heran, damit der Ort genau stimmt.',
     'creator.place.closer': 'Näher heran',
     'creator.place.confirm': 'Diesen Ort nehmen',
-    'creator.place.fromYou': '{distance} von deinem Standort entfernt',
     'creator.place.ownMissing':
         'Dein Standort ist gerade nicht zu finden. Such den Ort auf der '
         'Karte.',
@@ -534,6 +552,38 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
         'die Redaktion entscheidet.',
     'creator.place.public':
         'Nach der Freigabe sehen alle diesen Ort auf der Karte.',
+    'creator.write.what': 'Was ist hier passiert?',
+    'creator.write.who': 'Wer war dabei?',
+    'creator.write.today': 'Was sieht man heute noch davon?',
+    'creator.write.placeholder': 'Schreib es so, wie du es erzählen würdest.',
+    'creator.write.start': 'Ein paar ehrliche Sätze reichen.',
+    'creator.write.missing': 'Noch ein, zwei Sätze, dann geht es weiter.',
+    'creator.write.next': 'Weiter',
+    'creator.name.question': 'Wie heißt deine Geschichte?',
+    'creator.name.placeholder': 'z. B. Das Klavier im Hof',
+    'creator.name.source': 'Woher weißt du das?',
+    'creator.name.optional': 'Wenn du magst.',
+    'creator.name.sourcePlaceholder': 'Selbst erlebt, von Oma, aus einem Buch',
+    'creator.name.sourceShown':
+        'Deine Antwort steht später als Quelle bei der Geschichte.',
+    'creator.name.balloon': 'Welcher Ballon passt?',
+    'creator.name.balloonOpen': 'Lass es offen, dann wählt die Redaktion.',
+    'creator.name.missing': 'Ein Titel fehlt noch.',
+    'creator.name.look': 'Ansehen',
+    'creator.look.openCategory': 'Die Kategorie wählt die Redaktion.',
+    'creator.look.editors':
+        'Die Redaktion liest deine Geschichte, bevor sie erscheint. Sie glättet '
+        'Sprache und Form, den Inhalt ändert sie nicht.',
+    'creator.look.send': 'Abschicken',
+    'creator.sent.tag': 'Wird geprüft',
+    'creator.sent.title': 'Deine Geschichte ist unterwegs.',
+    'creator.sent.body':
+        'Als Nächstes liest sie die Redaktion. Den Stand findest du unter '
+        '„Meine Geschichten“ im Reisebuch.',
+    'creator.sent.earlier':
+        'Angekommen ist die frühere Fassung, denn schon das erste Senden hatte '
+        'geklappt. Was du danach geändert hast, ist nicht dabei.',
+    'creator.sent.done': 'Fertig',
     // P66: die Zustände, die der Server kennt und die PWA nicht zeigt.
     'wallet.myStoryDraft': 'Entwurf',
     'wallet.myStoryRejected': 'Nicht freigegeben',
@@ -950,33 +1000,50 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'medal.guest': 'You earn medals with an account.',
     'medal.loadFailed': 'Your medals couldn’t be loaded. Are you online?',
     'showcase.saveFailed': 'Your showcase couldn’t be saved. Are you online?',
-    'creator.reviewPending':
-        'Our editors will review your story. Until it’s approved, only you can '
-        'see it, under “My stories” in your travel book.',
-    'creator.submittedThanks':
-        'Thanks! Your story has been submitted and is now being reviewed.',
+    'creator.guest.title': 'Do you know a story?',
+    'creator.guest.body':
+        'Tell us what happened at a place. All you need is a free account.',
+    'creator.guest.signIn': 'Sign in or create an account',
+    'creator.hint.title': 'I know something here',
+    'creator.hint.body': 'Do you know the story behind a place? Write it down.',
     'creator.submitFailed':
         'Sending didn’t work. Your draft is saved, so just try again in a '
         'moment.',
     'creator.tooLong':
         'Your text is too long to send. Please shorten it a little.',
-    'creator.place.chooseOther': 'Choose another place',
-    'creator.place.chooseOnMap': 'Choose the place on the map',
+    'creator.where.question': 'Where did it happen?',
+    'creator.where.search': 'Search address or place',
+    'creator.where.searchShort': 'Search',
+    'creator.where.address': 'Search for an address',
+    'creator.where.clear': 'Clear search',
+    'creator.where.searching': 'One moment …',
+    'creator.where.found.one': '{n} suggestion',
+    'creator.where.found.other': '{n} suggestions',
+    'creator.where.noNumber':
+        'The map doesn’t know number {number}. Move the balloon to the right '
+        'house.',
+    'creator.where.nothing':
+        'We can’t find that. Try it without a house number, or look for the '
+        'place on the map.',
+    'creator.where.offline':
+        'We can’t search without a connection. You can still move the map.',
+    'creator.where.unavailable':
+        'Search isn’t available right now. Move the map or tap the spot.',
+    'creator.where.credit':
+        'What you type here goes to the search service Photon by komoot. Map '
+        'data: OpenStreetMap.',
+    'creator.where.near': 'Near {place}',
+    'creator.where.here': 'Right here',
+    'creator.where.adjust':
+        'Is the balloon a bit off? Move the map or tap the spot.',
+    'creator.where.map':
+        'Map. The balloon in the middle marks the place. Use the actions to '
+        'move the map.',
     'creator.place.change': 'Change place',
-    'creator.place.chosen': 'Chosen place',
-    'creator.place.noFix':
-        'We can’t find your location right now. Just choose the place on the '
-        'map.',
-    'creator.place.title': 'Choose a place',
-    'creator.place.mapLabel':
-        'Map with a fixed pin in the middle. The buttons below move the map.',
-    'creator.place.hint':
-        'Move the map until the pin is in the right spot, or tap the spot.',
     'creator.place.tooFar':
         'Find the area, then zoom in so the place is exact.',
     'creator.place.closer': 'Zoom in closer',
     'creator.place.confirm': 'Use this place',
-    'creator.place.fromYou': '{distance} from your location',
     'creator.place.ownMissing':
         'We can’t find your location right now. Look for the place on the map.',
     'creator.place.north': '{distance} north',
@@ -990,6 +1057,39 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
         'editors will decide.',
     'creator.place.public':
         'Once it’s approved, everyone can see this place on the map.',
+    'creator.write.what': 'What happened here?',
+    'creator.write.who': 'Who was there?',
+    'creator.write.today': 'What can you still see of it today?',
+    'creator.write.placeholder': 'Write it the way you would tell it.',
+    'creator.write.start': 'A few honest sentences are enough.',
+    'creator.write.missing': 'Another sentence or two and you’re set.',
+    'creator.write.next': 'Next',
+    'creator.name.question': 'What’s your story called?',
+    'creator.name.placeholder': 'e.g. The Piano in the Yard',
+    'creator.name.source': 'How do you know?',
+    'creator.name.optional': 'If you like.',
+    'creator.name.sourcePlaceholder':
+        'I was there, Grandma told me, I read it in a book',
+    'creator.name.sourceShown':
+        'Your answer will appear with the story as its source.',
+    'creator.name.balloon': 'Which balloon fits?',
+    'creator.name.balloonOpen': 'Leave it open and our editors will choose.',
+    'creator.name.missing': 'It still needs a title.',
+    'creator.name.look': 'Take a look',
+    'creator.look.openCategory': 'Our editors will choose the category.',
+    'creator.look.editors':
+        'Our editors read your story before it appears. They polish language '
+        'and form, but never change what it says.',
+    'creator.look.send': 'Send it',
+    'creator.sent.tag': 'Under review',
+    'creator.sent.title': 'Your story is on its way.',
+    'creator.sent.body':
+        'Our editors will read it next. You can follow its status under “My '
+        'stories” in your travel book.',
+    'creator.sent.earlier':
+        'What arrived is the earlier version, because your first attempt did '
+        'go through. The changes you made after that are not included.',
+    'creator.sent.done': 'Done',
     'wallet.myStoryDraft': 'Draft',
     'wallet.myStoryRejected': 'Not approved',
     'wallet.myStoryWithdrawn': 'Withdrawn',

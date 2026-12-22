@@ -1,5 +1,6 @@
-/// Die Kartenfläche zum Wählen eines Orts (P99): derselbe gebackene Stil wie
-/// die Hauptkarte, aber mit Namen, ohne Ballons, ohne Drehen und ohne Neigen.
+/// Die Kartenfläche zum Wählen eines Orts (P99): der gebackene Stil der
+/// Hauptkarte, ruhiger und mit Namen (P107), ohne Ballons, ohne Drehen und ohne
+/// Neigen.
 ///
 /// Warum nicht `MapSurface`: die meldet sich bei der `MapHostRegistry` an und
 /// nähme der Hauptkarte darunter den Platz weg, siehe `map_spot_picker.dart`.
@@ -12,9 +13,12 @@ import 'package:fact_app/core/async/detached_work.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/map/domain/map_camera.dart';
 import 'package:fact_app/map/domain/map_position.dart';
+import 'package:fact_app/map/domain/map_spot_name.dart';
 import 'package:fact_app/map/domain/map_spot_picker.dart';
+import 'package:fact_app/map/presentation/map_calm_style.dart';
 import 'package:fact_app/map/presentation/map_camera_driver.dart';
 import 'package:fact_app/map/presentation/map_label_style.dart';
+import 'package:fact_app/map/presentation/map_spot_names.dart';
 import 'package:fact_app/map/presentation/map_surface.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -64,10 +68,13 @@ class _MapSpotSurfaceState extends State<MapSpotSurface> {
   }
 
   Future<void> _loadStyle(Brightness brightness, String language) async {
-    final String style = mapStyleWithNames(
-      await rootBundle.loadString(factMapStyleAssetFor(brightness)),
+    final String style = calmMapStyle(
+      mapStyleWithNames(
+        await rootBundle.loadString(factMapStyleAssetFor(brightness)),
+        brightness: brightness,
+        languageCode: language,
+      ),
       brightness: brightness,
-      languageCode: language,
     );
     if (mounted && (brightness, language) == _styleOf) {
       setState(() => _style = style);
@@ -79,6 +86,7 @@ class _MapSpotSurfaceState extends State<MapSpotSurface> {
   void _onMapCreated(MapLibreMapController controller) {
     final MapSpotDriver driver = _MapLibreSpotDriver(
       MapLibreCameraDriver(controller),
+      MapSpotNames.of(controller),
     );
     _driver = driver;
     widget.picker.attach(driver);
@@ -141,12 +149,20 @@ class _MapSpotSurfaceState extends State<MapSpotSurface> {
 }
 
 class _MapLibreSpotDriver implements MapSpotDriver {
-  _MapLibreSpotDriver(this._camera);
+  _MapLibreSpotDriver(this._camera, this._names);
 
   final MapCameraDriver _camera;
+  final MapSpotNames _names;
 
   @override
   Future<void> show(MapCameraView view, {required bool animated}) => animated
       ? _camera.animate(view, mapSpotMoveDuration)
       : _camera.jump(view);
+
+  @override
+  Future<MapSpotName?> nameAt(
+    MapPosition at, {
+    required String languageCode,
+    required bool Function() isCurrent,
+  }) => _names.nameAt(at, languageCode: languageCode, isCurrent: isCurrent);
 }

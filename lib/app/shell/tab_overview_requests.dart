@@ -60,7 +60,8 @@ final class TabOverviewRequests {
   );
 }
 
-/// Besitzer des Zählerstands. Nur `AppShell` schreibt.
+/// Besitzer des Zählerstands. Es schreiben `AppShell` und der Weg vom Creator
+/// zu „Meine Geschichten“ (P107).
 class TabOverviewRequestsNotifier extends Notifier<TabOverviewRequests> {
   @override
   TabOverviewRequests build() => const TabOverviewRequests();

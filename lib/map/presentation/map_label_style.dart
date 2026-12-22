@@ -2,8 +2,8 @@
 ///
 /// Auf der Hauptkarte sind die Namen aus, wie in der Quelle
 /// (`screen-map.jsx:428-440`): dort führen die Ballons. Wer einen Ort sucht
-/// (P99), braucht sie, denn eine Adresssuche gibt es nicht. Schriften und
-/// Kacheln kommen vom selben Dienst wie sonst.
+/// (P99), braucht sie. Schriften und Kacheln kommen vom selben Dienst wie
+/// sonst.
 library;
 
 import 'dart:convert';

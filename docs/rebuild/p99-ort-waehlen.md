@@ -1,5 +1,9 @@
 # P99 Ort einer eigenen Geschichte auf der Karte wählen
 
+> **Die Oberfläche hier ist abgelöst** (P107, `p107-ort-suche.md`): keine eigene
+> Seite mehr, sondern der erste Schritt, mit Adresssuche und ohne Pfeiltasten.
+> Abschnitt 2 und die Entscheidungen 1 bis 5 gelten weiter.
+
 Stand 22.12.2026. Janek dazu: „per Default ist dein Standort, aber man kann auch
 einen Standort auf der Karte wählen … Das ist sehr wichtig.“ Keine Migration, kein
 neues Paket. Neu: E-278 bis E-281, D36. Die Texte sind vorläufig.
@@ -76,7 +80,8 @@ Tippen, Tasten, Zoom, eine unterbrochene Fahrt, „Mein Standort“,
 
 Einmal schloss sich die Kartenseite drei Sekunden nach dem Öffnen von selbst, ohne
 Fehler im Protokoll und ohne einen Ort zu übernehmen. In allen späteren Läufen
-blieb sie offen. Die Ursache ist unbekannt.
+blieb sie offen. Wahrscheinlich war es die Zurück-Geste von Android: ein Wisch vom
+Bildrand schloss die Seite, statt die Karte zu schieben (gemessen mit P107, E-285).
 
 ## 6. Tests
 
@@ -94,5 +99,4 @@ Kartenseite und Startpunkt wurden eingebaut, alle neunzehn ließen Tests scheite
   Geschichten als „In Prüfung“.
 - Nicht geprüft: eine echte Ablehnung der Freigabe am Gerät (nur im Test), die Seite in der ganzen App am Gerät, ein iPhone, TalkBack und
   VoiceOver am Gerät, Einreichen gegen einen echten Server.
-- Idee, nicht gebaut: eine Adresssuche. Sie braucht einen fremden Dienst, der jede
-  Eingabe sieht, also vorher eine Entscheidung zum Datenschutz.
+- Die Adresssuche ist mit P107 gebaut.

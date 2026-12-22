@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -44,6 +45,7 @@ void main() {
     String? signedInAs = anna,
     http.Response Function(http.Request request)? onRpc,
     bool switchAccount = false,
+    bool hangs = false,
   }) async {
     String? user = signedInAs;
     late SupabaseClient client;
@@ -75,6 +77,9 @@ void main() {
           user = bert;
           await client.auth.signInWithPassword(email: 'b@b.de', password: 'x');
         }
+        if (hangs) {
+          return Completer<http.Response>().future;
+        }
         return onRpc?.call(request) ?? reply(request, receipt('draft', 1));
       }),
     );
@@ -82,8 +87,34 @@ void main() {
     if (signedInAs != null) {
       await client.auth.signInWithPassword(email: 'a@b.de', password: 'x');
     }
-    return SupabaseSubmissionRepository(client);
+    return hangs
+        ? SupabaseSubmissionRepository(
+            client,
+            timeout: const Duration(milliseconds: 1),
+          )
+        : SupabaseSubmissionRepository(client);
   }
+
+  test('ein Server, der nie antwortet, hält niemanden fest', () async {
+    final SupabaseSubmissionRepository server = await repository(hangs: true);
+    final Matcher unavailable = throwsA(
+      isA<SubmissionFailure>().having(
+        (SubmissionFailure f) => f.kind,
+        'kind',
+        SubmissionFailureKind.unavailable,
+      ),
+    );
+    await expectLater(
+      server.submit(
+        anna,
+        submissionId: sub,
+        expectedVersion: 1,
+        operation: 'op-1',
+      ),
+      unavailable,
+    );
+    await expectLater(server.mine(anna), unavailable);
+  });
 
   group('speichern', () {
     test('legt an mit p_id null, Stand 0 und der Kennung', () async {

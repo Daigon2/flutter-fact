@@ -3,7 +3,9 @@ import 'dart:math';
 import 'package:fact_app/core/theme/app_theme.dart';
 import 'package:fact_app/map/domain/map_camera.dart';
 import 'package:fact_app/map/domain/map_position.dart';
+import 'package:fact_app/map/domain/map_spot_name.dart';
 import 'package:fact_app/map/domain/map_spot_picker.dart';
+import 'package:fact_app/map/presentation/map_calm_style.dart';
 import 'package:fact_app/map/presentation/map_label_style.dart';
 import 'package:fact_app/map/presentation/map_spot_surface.dart';
 import 'package:fact_app/map/presentation/map_surface.dart';
@@ -43,15 +45,18 @@ void main() {
   }
 
   testWidgets(
-    'Stil der Hauptkarte mit Namen, Start vom Picker, Norden bleibt oben',
+    'ruhiger Stil der Hauptkarte mit Namen, Start vom Picker, Norden bleibt oben',
     (tester) async {
       final MapLibreMap map = await pump(tester, FactTheme.light());
       expect(
         map.styleString,
-        mapStyleWithNames(
-          await rootBundle.loadString(factMapStyleAsset),
+        calmMapStyle(
+          mapStyleWithNames(
+            await rootBundle.loadString(factMapStyleAsset),
+            brightness: Brightness.light,
+            languageCode: 'en',
+          ),
           brightness: Brightness.light,
-          languageCode: 'en',
         ),
       );
       expect(map.initialCameraPosition!.target.latitude, 41.9028);
@@ -68,10 +73,13 @@ void main() {
     final MapLibreMap map = await pump(tester, FactTheme.dark());
     expect(
       map.styleString,
-      mapStyleWithNames(
-        await rootBundle.loadString(factMapNightStyleAsset),
+      calmMapStyle(
+        mapStyleWithNames(
+          await rootBundle.loadString(factMapNightStyleAsset),
+          brightness: Brightness.dark,
+          languageCode: 'en',
+        ),
         brightness: Brightness.dark,
-        languageCode: 'en',
       ),
     );
   });
@@ -100,4 +108,11 @@ class _Driver implements MapSpotDriver {
   @override
   Future<void> show(MapCameraView view, {required bool animated}) async =>
       shown.add(view);
+
+  @override
+  Future<MapSpotName?> nameAt(
+    MapPosition at, {
+    required String languageCode,
+    required bool Function() isCurrent,
+  }) async => null;
 }

@@ -49,7 +49,7 @@ Datenbank wurde nicht angesehen.
 | Benutzername 3 bis 24 Zeichen, `a-z0-9_`, eindeutig, nur einmal vergeben | `username_format` und Kommentar „Initial assignment only“ in `20261021225153_foundation.sql:43-47` |
 | Quittungen mit Prüfsumme und Ergebnis | `private.command_begin`/`command_finish`, `20261021225158_…:262-282` (SHA-256 der Argumente, Ergebnis als `jsonb`) |
 | Standort beim Sammeln: Breite, Länge, Genauigkeit, Messzeit, 50 m, 30 m | `private.collect_fact` und `check_collection_measurement`, `20261023124500_discovery_rewards.sql:94-122`; gespeichert wird `collected_facts` mit `confirmed_at`, die Koordinaten nur in der Prüfsumme |
-| Der eingestellte Ort geht beim Einreichen mit und wird gespeichert, voreingestellt der eigene Standort (P99) | `CreatorSubmitter.submit` in `lib/features/creator/application/creator_providers.dart` (`draft.placeOr`), `StoryDraft.payload` (`latitude`, `longitude`), `creator_position_provider.dart`; gespeichert in `app.fact_submissions.draft_payload`, bei Freigabe Ort des Fakts (`20261022102402_identity_editorial_compatibility.sql:36`) |
+| Der eingestellte Ort geht beim Einreichen mit und wird gespeichert, voreingestellt der eigene Standort (P99) | `CreatorSubmitter.submit` in `lib/features/creator/application/creator_providers.dart` (`draft.place`), `StoryDraft.payload` (`latitude`, `longitude`), `creator_position_provider.dart`; gespeichert in `app.fact_submissions.draft_payload`, bei Freigabe Ort des Fakts (`20261022102402_identity_editorial_compatibility.sql:36`) |
 | Kein Standort im Hintergrund | `AndroidManifest.xml` nur `ACCESS_FINE_LOCATION` und `ACCESS_COARSE_LOCATION`; `Info.plist` nur `NSLocationWhenInUseUsageDescription` |
 | Rangliste: Name, Punkte, Platz, Ausrüstung, Medaillen; Stadt und Woche; auch ohne Konto lesbar | `get_player_card` (`20261023094152_…:192-205`), `20261218110000_ranking_city_week.sql` Kopf und `:149` (`to anon`) |
 | Ausblenden versteckt auch die Spielerkarte | Zeilenregel `visible_player` (`20261216160000_read_access.sql:167`) |
@@ -58,8 +58,9 @@ Datenbank wurde nicht angesehen.
 | Zeitzone wird gespeichert | `set_daily_timezone` in `lib/features/daily/data/supabase_daily_repository.dart:28`, `lib/services/time_zone/platform_time_zone.dart`, `app.daily_account_settings.timezone` |
 | Keine Käufe gegen Geld | Keine Bezahl-Abhängigkeit in `pubspec.yaml`; Kiosk kauft mit Münzen (`buy_cosmetic_item`) |
 | OpenFreeMap | `assets/map/fact_map_style.json`, `fact_map_style_night.json` (Kacheln, Schriften, Symbole von `tiles.openfreemap.org`) |
+| Adresssuche: Text ab drei Zeichen, Sprache, Kartenmitte auf eine Nachkommastelle, IP-Adresse, kein eigener Standort; nichts am Gerät gespeichert (P107) | `PlaceQuery` in `lib/features/creator/domain/place_search.dart`, `lib/features/creator/data/photon_place_search.dart`; Wahl des Anbieters in `lib/app/creator/place_search_choice.dart`. **Gilt nur, solange Photon der Anbieter ist** |
 | Bilder der Stadt-Einführungen kommen mit der App, kein Abruf bei Wikimedia | seit P95: `assets/city/`, `lib/features/city/application/city_pictures.dart`; `city_pictures_test.dart` sperrt Netzbilder unter `lib/features/city`. Links in den Nachweisen öffnen nur auf Tipp (`city_picture_credit.dart`) |
-| Keine weiteren fremden Hosts | `Image.network` steht nur noch in `lib/features/facts/presentation/pages/fact_page.dart` für Bilder zu Fakten; keine Migration liefert dafür eine Adresse (siehe unten). Schriften liegen in `assets/fonts/`, Three.js in `assets/avatar/three.min.js`, kein Netzaufruf in `assets/avatar/index.html` |
+| Keine weiteren fremden Hosts außer Kartenkacheln und Adresssuche | `Image.network` steht nur noch in `lib/features/facts/presentation/pages/fact_page.dart` für Bilder zu Fakten; keine Migration liefert dafür eine Adresse (siehe unten). Schriften liegen in `assets/fonts/`, Three.js in `assets/avatar/three.min.js`, kein Netzaufruf in `assets/avatar/index.html` |
 | Sprachausgabe auf dem Gerät | `flutter_tts` in `lib/services/speech/flutter_tts_speech_service.dart` |
 | Teilen über das System, Link ohne Person | `lib/services/share/share_links.dart`, `share_plus_link_sharer.dart`; J80 |
 | Gerätespeicher | Schlüssel `fact_*` in `lib/**/key_value_*_store.dart`; Trennung je Konto `storageKeyFor` |
@@ -72,9 +73,9 @@ Datenbank wurde nicht angesehen.
 
 ## Offene Punkte `[PRÜFEN]`
 
-Gezählt über alle zehn Seiten: 106 Stellen, 53 je Sprache (Datenschutz 24,
+Gezählt über alle zehn Seiten: 110 Stellen, 55 je Sprache (Datenschutz 26,
 Bedingungen 14, Hilfe 5, Impressum 5, Löschseite 5; Stand nach P95, mit den
-Stellen zu Sentry aus P88 und ohne die zu Wikimedia). Inhaltlich
+Stellen zu Sentry aus P88 und zur Adresssuche aus P107, ohne die zu Wikimedia). Inhaltlich
 sind es diese:
 
 **Vor dem Veröffentlichen zwingend:**
@@ -98,6 +99,10 @@ sind es diese:
    veröffentlichen, sobald das Projekt besteht. Vorher dort die IP-Speicherung
    abschalten, den Vertrag zur Auftragsverarbeitung schließen und
    `[SENTRY-FRIST]` eintragen. Einwilligung oder Schalter: J87.
+
+   **Adresssuche** (P107, P109): Vor dem Start wechselt der Anbieter. Dann
+   Datenschutz 9.8 auf Deutsch und Englisch neu schreiben, ebenso die Angaben in
+   beiden Store-Formularen und den Satz unter dem Suchfeld.
 
 **Rechtliche Einschätzung durch Janek oder eine Fachperson:**
 

@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:fact_app/features/creator/domain/story_draft.dart';
+import 'package:fact_app/features/creator/domain/story_place.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// Entwurf, Prüfung und Nutzlast des Creators (P66).
@@ -12,6 +13,7 @@ void main() {
     body: '  $eighty  ',
     categoryId: 'hist',
     source: source ?? '',
+    place: const StoryPlace(latitude: 48.137, longitude: 11.575),
   );
 
   group('Prüfung', () {
@@ -19,12 +21,13 @@ void main() {
       expect(ready().problem, isNull);
     });
 
-    test('Titel, Kategorie, Text: in der Reihenfolge der Quelle', () {
-      expect(const StoryDraft().problem, StoryDraftProblem.title);
-      expect(const StoryDraft(title: 'T').problem, StoryDraftProblem.category);
+    test('Ort, Geschichte, Titel: in der Reihenfolge der Schritte', () {
+      const StoryPlace place = StoryPlace(latitude: 1, longitude: 1);
+      expect(const StoryDraft().problem, StoryDraftProblem.place);
+      expect(const StoryDraft(place: place).problem, StoryDraftProblem.body);
       expect(
-        const StoryDraft(title: 'T', categoryId: 'hist').problem,
-        StoryDraftProblem.body,
+        StoryDraft(place: place, body: eighty, title: '  ').problem,
+        StoryDraftProblem.title,
       );
     });
 
@@ -32,6 +35,8 @@ void main() {
       final StoryDraft short = ready().copyWith(body: '   ${'x' * 79}   ');
       expect(short.problem, StoryDraftProblem.body);
       expect(short.bodyLength, 79);
+      expect(short.missingLength, 1);
+      expect(ready().missingLength, 0);
       expect(ready().copyWith(body: 'x' * 80).problem, isNull);
     });
 
@@ -39,11 +44,17 @@ void main() {
       expect(StoryDraft(body: '😀' * 80).bodyLength, 80);
     });
 
-    test('eine unbekannte Kategorie gilt als nicht gewählt', () {
-      expect(
-        ready().copyWith(categoryId: 'mond').problem,
-        StoryDraftProblem.category,
-      );
+    test('die Kategorie darf fehlen, eine unbekannte geht nicht hinaus', () {
+      for (final StoryDraft draft in <StoryDraft>[
+        ready().copyWith(clearCategory: true),
+        ready().copyWith(categoryId: 'mond'),
+      ]) {
+        expect(draft.problem, isNull);
+        expect(
+          draft.payload(languageCode: 'de').containsKey('category_id'),
+          isFalse,
+        );
+      }
     });
 
     test('ein Titel über 120 Zeichen ist zu lang', () {
@@ -57,13 +68,9 @@ void main() {
 
   group('Nutzlast', () {
     test('die Felder, die approve_new_fact_submission kennt', () {
-      final Map<String, Object?> payload = ready(source: ' Stadtarchiv ')
-          .payload(
-            languageCode: 'de',
-            latitude: 48.137,
-            longitude: 11.575,
-            cityId: 'c1',
-          );
+      final Map<String, Object?> payload = ready(
+        source: ' Stadtarchiv ',
+      ).payload(languageCode: 'de', cityId: 'c1');
       expect(payload, <String, Object?>{
         'city_id': 'c1',
         'category_id': 'hist',
@@ -83,11 +90,7 @@ void main() {
     });
 
     test('ohne Stadt und Quelle: kein city_id, leere Quellen', () {
-      final Map<String, Object?> payload = ready().payload(
-        languageCode: 'en',
-        latitude: -33.9,
-        longitude: 18.4,
-      );
+      final Map<String, Object?> payload = ready().payload(languageCode: 'en');
       expect(payload.containsKey('city_id'), isFalse);
       expect(payload['sources'], isEmpty);
     });
@@ -106,15 +109,9 @@ void main() {
 
     test('über 64 KB ist zu lang, die Grenze des Servers', () {
       final StoryDraft huge = ready().copyWith(body: 'ä' * 33000);
-      expect(
-        huge.problemAt(languageCode: 'de', latitude: 1, longitude: 1),
-        StoryDraftProblem.tooLong,
-      );
+      expect(huge.problemIn(languageCode: 'de'), StoryDraftProblem.tooLong);
       final StoryDraft fits = ready().copyWith(body: 'ä' * 32000);
-      expect(
-        fits.problemAt(languageCode: 'de', latitude: 1, longitude: 1),
-        isNull,
-      );
+      expect(fits.problemIn(languageCode: 'de'), isNull);
     });
   });
 
@@ -161,7 +158,7 @@ void main() {
 
     test('übersteht JSON hin und zurück', () {
       final StoryDraft draft = ready(source: 'Q').copyWith(
-        step: 3,
+        step: StoryStep.preview,
         attempt: const SubmissionAttempt(
           payload: '{}',
           saveOperation: 'a',

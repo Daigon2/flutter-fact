@@ -16,6 +16,7 @@ void main() {
   late FakeSubmissionRepository server;
   late InMemoryCreatorDraftStore store;
   String? who = anna;
+  bool citiesLoaded = true;
 
   ProviderContainer container() {
     server = FakeSubmissionRepository();
@@ -26,10 +27,11 @@ void main() {
         submissionRepositoryProvider.overrideWithValue(server),
         creatorDraftStoreProvider.overrideWithValue(store),
         creatorOperationIdProvider.overrideWithValue(() => 'op-${n++}'),
-        creatorCityAtProvider.overrideWithValue(
-          (double lat, double lng) =>
-              lat > 40 ? (cityId: 'muc', name: 'München') : null,
-        ),
+        creatorCityAtProvider.overrideWith((ref) {
+          final bool isKnown = citiesLoaded;
+          return (double lat, double lng) =>
+              isKnown && lat > 40 ? (cityId: 'muc', name: 'München') : null;
+        }),
         creatorAccountProvider.overrideWith((ref) => who),
       ],
     );
@@ -37,31 +39,37 @@ void main() {
     return c;
   }
 
-  setUp(() => who = anna);
-
-  Future<void> fill(ProviderContainer c) => c
-      .read(creatorDraftProvider.notifier)
-      .edit(
-        (StoryDraft d) =>
-            d.copyWith(title: 'Titel', body: 'x' * 80, categoryId: 'hist'),
-      );
+  setUp(() {
+    who = anna;
+    citiesLoaded = true;
+  });
 
   const StoryPlace here = StoryPlace(latitude: 48.1, longitude: 11.5);
 
-  Future<SubmissionFailureKind?> send(
-    ProviderContainer c, {
-    StoryPlace? own = here,
-  }) => c
-      .read(creatorSubmitProvider.notifier)
-      .submit(ownPlace: own, languageCode: 'de');
-
-  Future<void> choose(ProviderContainer c, StoryPlace? place) => c
+  Future<void> fill(ProviderContainer c, {StoryPlace? place = here}) => c
       .read(creatorDraftProvider.notifier)
       .edit(
-        (StoryDraft d) => place == null
-            ? d.copyWith(clearPlace: true)
-            : d.copyWith(place: place),
+        (StoryDraft d) => d.copyWith(
+          title: 'Titel',
+          body: 'x' * 80,
+          categoryId: 'hist',
+          place: place,
+        ),
       );
+
+  Future<SubmissionFailureKind?> send(
+    ProviderContainer c, {
+    String languageCode = 'de',
+  }) =>
+      c.read(creatorSubmitProvider.notifier).submit(languageCode: languageCode);
+
+  Future<void> rename(ProviderContainer c, String title) => c
+      .read(creatorDraftProvider.notifier)
+      .edit((StoryDraft d) => d.copyWith(title: title));
+
+  Future<void> choose(ProviderContainer c, StoryPlace place) => c
+      .read(creatorDraftProvider.notifier)
+      .edit((StoryDraft d) => d.copyWith(place: place));
 
   Map<String, Object?> sent(int index) =>
       jsonDecode(server.payloads[index]) as Map<String, Object?>;
@@ -125,34 +133,153 @@ void main() {
     expect(server.created, 1);
   });
 
+  test('abgelehnt und danach geändert: dieselbe Einreichung bekommt den '
+      'neuen Text', () async {
+    final ProviderContainer c = container();
+    await fill(c);
+    server.failSubmit = SubmissionFailureKind.invalid;
+    expect(await send(c), SubmissionFailureKind.invalid);
+    await rename(c, 'Neu');
+    server.failSubmit = null;
+    expect(await send(c), isNull);
+    expect(server.payloadOf('s1'), contains('Neu'));
+    expect(server.idsSent.toSet(), <String?>{null, 's1'});
+    expect(server.created, 1);
+    expect(server.submitted, 1);
+  });
+
   test(
-    'geänderter Text nach dem Speichern ändert dieselbe Einreichung',
+    'schon beim Speichern abgelehnt: die geänderte Fassung geht durch',
     () async {
+      final ProviderContainer c = container();
+      await fill(c);
+      server.rejects = (String payload) => payload.contains('Titel');
+      expect(await send(c), SubmissionFailureKind.invalid);
+      await rename(c, 'Neu');
+      expect(await send(c), isNull);
+      expect(server.created, 1);
+      expect(server.payloadOf('s1'), contains('Neu'));
+      expect(c.read(creatorSubmitProvider), CreatorSubmitStatus.done);
+    },
+  );
+
+  group('Die Antwort auf das Einreichen ging verloren', () {
+    test(
+      'die Städteliste kommt dazwischen: es bleibt eine Geschichte',
+      () async {
+        citiesLoaded = false;
+        final ProviderContainer c = container();
+        await fill(c);
+        server.failSubmit = SubmissionFailureKind.unavailable;
+        await send(c);
+        server.failSubmit = null;
+        citiesLoaded = true;
+        c.invalidate(creatorCityAtProvider);
+        expect(await send(c), isNull);
+        expect(server.created, 1);
+        expect(server.submitted, 1);
+        // Nur eine späte Liste ist keine Änderung des Menschen.
+        expect(c.read(creatorSubmitProvider), CreatorSubmitStatus.done);
+        expect(server.calls, <String>[
+          'save op-0',
+          'submit op-1',
+          'submit op-1',
+        ]);
+      },
+    );
+
+    test(
+      'schon beim Speichern verloren: die Städteliste ändert nichts',
+      () async {
+        citiesLoaded = false;
+        final ProviderContainer c = container();
+        await fill(c);
+        server.failSave = SubmissionFailureKind.unavailable;
+        await send(c);
+        server.failSave = null;
+        citiesLoaded = true;
+        c.invalidate(creatorCityAtProvider);
+        expect(await send(c), isNull);
+        expect(server.created, 1);
+      },
+    );
+
+    test('dazwischen geändert: die frühere Fassung ist da, und die App sagt '
+        'es', () async {
       final ProviderContainer c = container();
       await fill(c);
       server.failSubmit = SubmissionFailureKind.unavailable;
       await send(c);
       server.failSubmit = null;
-      await c
-          .read(creatorDraftProvider.notifier)
-          .edit((StoryDraft d) => d.copyWith(title: 'Neu'));
-      await send(c);
-      expect(server.calls, <String>[
-        'save op-0',
-        'submit op-1',
-        'save op-2',
-        'submit op-3',
-      ]);
-      expect(server.idsSent, <String?>[null, 's1', 's1', 's1']);
+      await rename(c, 'Neu');
+      expect(await send(c), isNull);
       expect(server.created, 1);
-    },
-  );
+      expect(server.submitted, 1);
+      expect(server.payloadOf('s1'), contains('Titel'));
+      expect(c.read(creatorSubmitProvider), CreatorSubmitStatus.doneEarlier);
+      expect(c.read(creatorDraftProvider), const StoryDraft());
+    });
 
-  group('gewählter Ort (P99)', () {
+    test('auch nach einem Neustart der App', () async {
+      final ProviderContainer c = container();
+      await fill(c);
+      server.failSubmit = SubmissionFailureKind.unavailable;
+      await send(c);
+      server.failSubmit = null;
+      c
+        ..invalidate(creatorSubmitProvider)
+        ..invalidate(creatorDraftProvider);
+      await rename(c, 'Neu');
+      expect(await send(c), isNull);
+      expect(server.submitted, 1);
+      expect(c.read(creatorSubmitProvider), CreatorSubmitStatus.doneEarlier);
+    });
+
+    test('immer noch kein Netz: nichts geht verloren, und später bleibt es '
+        'eine', () async {
+      final ProviderContainer c = container();
+      await fill(c);
+      server.failSubmit = SubmissionFailureKind.unavailable;
+      await send(c);
+      server
+        ..failSubmit = null
+        ..isOffline = true;
+      await rename(c, 'Neu');
+      expect(await send(c), SubmissionFailureKind.unavailable);
+      expect(c.read(creatorDraftProvider).title, 'Neu');
+      server.isOffline = false;
+      expect(await send(c), isNull);
+      expect(server.submitted, 1);
+    });
+  });
+
+  test('die Sprache des Textes gilt, nicht die der App beim Senden', () async {
+    final ProviderContainer c = container();
+    await fill(c);
+    await c
+        .read(creatorDraftProvider.notifier)
+        .edit((StoryDraft d) => d.written('y' * 80, languageCode: 'de'));
+    expect(await send(c, languageCode: 'en'), isNull);
+    expect(server.payloads.single, contains('"language_code":"de"'));
+  });
+
+  test('erst „fertig“, dann ist der Entwurf leer', () async {
+    final ProviderContainer c = container();
+    await fill(c);
+    final List<CreatorSubmitStatus> atClear = <CreatorSubmitStatus>[];
+    c.listen(creatorDraftProvider, (_, StoryDraft now) {
+      if (now.isEmpty) {
+        atClear.add(c.read(creatorSubmitProvider));
+      }
+    });
+    await send(c);
+    expect(atClear, <CreatorSubmitStatus>[CreatorSubmitStatus.done]);
+  });
+
+  group('Ort (P99)', () {
     const StoryPlace village = StoryPlace(latitude: 39.5, longitude: 2.7);
 
-    test('geht statt des eigenen Standorts hinaus, ohne Stadt ohne '
-        'city_id', () async {
+    test('ohne Stadt geht er ohne city_id hinaus', () async {
       final ProviderContainer c = container();
       await fill(c);
       await choose(c, village);
@@ -163,13 +290,13 @@ void main() {
       expect(c.read(creatorSubmitProvider), CreatorSubmitStatus.done);
     });
 
-    test('reicht auch ganz ohne eigenen Standort', () async {
+    test('ohne Ort geht nichts hinaus', () async {
       final ProviderContainer c = container();
-      await fill(c);
-      expect(await send(c, own: null), SubmissionFailureKind.invalid);
+      await fill(c, place: null);
+      expect(await send(c), SubmissionFailureKind.invalid);
       expect(server.calls, isEmpty);
       await choose(c, village);
-      expect(await send(c, own: null), isNull);
+      expect(await send(c), isNull);
       expect(server.created, 1);
     });
 
@@ -182,39 +309,38 @@ void main() {
       });
       c.invalidate(creatorDraftProvider);
       expect(c.read(creatorDraftProvider).place, village);
-      await choose(c, null);
-      expect(store.read(anna), isNull);
     });
 
-    test('nach dem Speichern geändert: neue Kennungen, dieselbe '
-        'Einreichung', () async {
+    test('ein neuer Ort nach einem verlorenen Speichern nimmt auch seine '
+        'Stadt', () async {
       final ProviderContainer c = container();
       await fill(c);
-      server.failSubmit = SubmissionFailureKind.unavailable;
+      server.failSave = SubmissionFailureKind.unavailable;
       await send(c);
-      server.failSubmit = null;
+      server.failSave = null;
       await choose(c, village);
       expect(await send(c), isNull);
-      expect(server.calls, <String>[
-        'save op-0',
-        'submit op-1',
-        'save op-2',
-        'submit op-3',
-      ]);
-      expect(server.idsSent, <String?>[null, 's1', 's1', 's1']);
+      final Map<String, Object?> last =
+          jsonDecode(server.payloads.last) as Map<String, Object?>;
+      expect(last['latitude'], 39.5);
+      expect(last.containsKey('city_id'), isFalse);
+      expect(server.submitted, 1);
       expect(server.created, 1);
-      expect(sent(1)['latitude'], 39.5);
     });
 
     test('unverändert nach einem Netzfehler: dieselbe Kennung, auch wenn die '
-        'Ortung inzwischen woanders steht', () async {
+        'Stelle inzwischen einen Namen hat', () async {
       final ProviderContainer c = container();
       await fill(c);
       await choose(c, village);
       server.failSave = SubmissionFailureKind.unavailable;
       await send(c);
       server.failSave = null;
-      await send(c, own: const StoryPlace(latitude: 50, longitude: 8));
+      await choose(
+        c,
+        const StoryPlace(latitude: 39.5, longitude: 2.7, name: 'Plaça'),
+      );
+      await send(c);
       expect(server.calls.where((s) => s.startsWith('save')), <String>[
         'save op-0',
         'save op-0',

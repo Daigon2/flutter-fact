@@ -1,413 +1,703 @@
+import 'dart:async';
+import 'dart:convert';
+
 import 'package:fact_app/core/localization/app_language.dart';
-import 'package:fact_app/core/localization/language_preference_store.dart';
-import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/app_theme.dart';
 import 'package:fact_app/features/creator/application/creator_providers.dart';
+import 'package:fact_app/features/creator/domain/story_draft.dart';
 import 'package:fact_app/features/creator/domain/story_place.dart';
 import 'package:fact_app/features/creator/domain/submission_repository.dart';
-import 'package:fact_app/features/creator/presentation/creator_place_text.dart';
-import 'package:fact_app/features/creator/presentation/notifiers/creator_position_provider.dart';
-import 'package:fact_app/features/creator/presentation/pages/creator_page.dart';
+import 'package:fact_app/features/creator/presentation/widgets/creator_balloon.dart';
+import 'package:fact_app/features/creator/presentation/widgets/creator_chrome.dart';
+import 'package:fact_app/features/creator/presentation/widgets/creator_finish.dart';
+import 'package:fact_app/features/creator/presentation/widgets/creator_name.dart';
 import 'package:fact_app/features/creator/presentation/widgets/creator_profile_hint.dart';
+import 'package:fact_app/features/creator/presentation/widgets/creator_where.dart';
+import 'package:fact_app/features/creator/presentation/widgets/creator_write.dart';
 import 'package:fact_app/features/creator/presentation/widgets/my_stories_section.dart';
-import 'package:fact_app/services/location/device_position.dart';
-import 'package:fact_app/services/location/location_permission_service.dart';
-import 'package:fact_app/services/location/location_providers.dart';
+import 'package:fact_app/features/discovery/presentation/widgets/map_attribution.dart';
+import 'package:fact_app/features/facts/presentation/widgets/fact_story_preview.dart';
+import 'package:fact_app/map/domain/map_spot_name.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../support/accessibility.dart';
 import '../../../support/app_fonts.dart';
-import '../../../support/fake_location.dart';
-import '../fake_submission_repository.dart';
+import 'creator_harness.dart';
 
-/// Creator, „Meine Geschichten“ und der Hinweis im Profil (P66).
+/// Der Creator nach dem Ort (P107), der Einstieg im Profil und „Meine
+/// Geschichten“ (P66). Den Ort prüft `creator_where_test.dart`.
 void main() {
   setUpAll(loadAppFonts);
 
-  late FakeSubmissionRepository server;
-  late StreamingFakeLocationService gps;
-  late FakeLocationPermissionService permission;
-  late List<String> events;
+  late CreatorHarness phone;
+  setUp(() => phone = CreatorHarness());
 
-  setUp(() {
-    server = FakeSubmissionRepository();
-    gps = StreamingFakeLocationService();
-    permission = FakeLocationPermissionService();
-    events = <String>[];
-  });
+  const String story =
+      'Im Hof hinter der Nummer 9 stand jahrelang ein Klavier. Jeden Abend '
+      'hat jemand darauf gespielt, immer dasselbe Lied.';
 
-  DevicePosition at(double lat, double lng) => DevicePosition(
-    latitude: lat,
-    longitude: lng,
-    accuracyInMeters: 12,
-    measuredAtUtc: DateTime.utc(2026, 12, 19),
-  );
+  Map<String, Object?> sent() =>
+      jsonDecode(phone.server.payloads.single) as Map<String, Object?>;
 
-  Future<void> pump(
-    WidgetTester tester,
-    Widget child, {
-    String? account = 'anna',
-    ThemeData? theme,
-    AppLanguage language = AppLanguage.de,
-    CreatorDraftStore? store,
-    bool citiesKnown = true,
-    Size size = const Size(390, 1600),
-    double textScale = 1,
-  }) async {
-    tester.view
-      ..physicalSize = size * 3
-      ..devicePixelRatio = 3;
-    addTearDown(tester.view.reset);
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          languagePreferenceStoreProvider.overrideWithValue(
-            InMemoryLanguagePreferenceStore(language),
-          ),
-          creatorAccountProvider.overrideWith((ref) => account),
-          submissionRepositoryProvider.overrideWithValue(server),
-          locationServiceProvider.overrideWithValue(gps),
-          locationPermissionServiceProvider.overrideWithValue(permission),
-          creatorDraftStoreProvider.overrideWithValue(
-            store ?? InMemoryCreatorDraftStore(),
-          ),
-          creatorCitiesKnownProvider.overrideWithValue(citiesKnown),
-          creatorCityAtProvider.overrideWithValue(
-            (double lat, double lng) =>
-                lat > 40 ? (cityId: 'muc', name: 'München') : null,
-          ),
-        ],
-        child: MaterialApp(
-          theme: theme ?? FactTheme.light(),
-          builder: (BuildContext context, Widget? child) => MediaQuery(
-            data: MediaQuery.of(
-              context,
-            ).copyWith(textScaler: TextScaler.linear(textScale)),
-            child: child!,
-          ),
-          home: Scaffold(body: child),
-        ),
-      ),
-    );
-    await tester.pump();
-  }
-
-  Widget page() => CreatorPage(
-    onClose: () => events.add('close'),
-    onSignIn: () => events.add('sign-in'),
-    onShowStories: () => events.add('stories'),
-    onChoosePlace: () => events.add('choose-place'),
-  );
-
-  ProviderContainer containerOf(WidgetTester tester) =>
-      ProviderScope.containerOf(tester.element(find.byType(CreatorPage)));
-
-  Future<void> choose(WidgetTester tester, StoryPlace place) async {
-    await containerOf(
-      tester,
-    ).read(creatorDraftProvider.notifier).edit((d) => d.copyWith(place: place));
-    await tester.pump();
-  }
-
-  Future<void> fillStepOne(WidgetTester tester) async {
-    await tester.enterText(find.byKey(CreatorPage.titleKey), 'Die Villa');
-    await tester.tap(find.byKey(CreatorPage.categoryKey('arch')));
-    await tester.enterText(find.byKey(CreatorPage.bodyKey), 'x' * 80);
-    await tester.pump();
-  }
-
-  test('Koordinaten mit Himmelsrichtung, auch südlich und westlich', () {
-    expect(creatorCoordinates(48.13716, 11.57549), '48.1372° N · 11.5755° E');
-    expect(creatorCoordinates(-33.9249, -18.4241), '33.9249° S · 18.4241° W');
-  });
+  /// Der Kopf des einen Ballons auf dem Schreibschritt.
+  double headOf(WidgetTester tester) =>
+      tester.widget<CreatorBalloon>(find.byType(CreatorBalloon)).headSize;
 
   testWidgets('ein Gast sieht den Weg zur Anmeldung, sonst nichts', (
     tester,
   ) async {
-    await pump(tester, page(), account: null);
-    expect(
-      find.text(
-        'Freigeschaltet. Zum Schreiben brauchst du ein kostenloses Konto.',
-      ),
-      findsOneWidget,
-    );
-    expect(find.byKey(CreatorPage.titleKey), findsNothing);
-    await tester.tap(find.text('Anmelden / Konto erstellen →'));
-    expect(events, <String>['sign-in']);
-  });
-
-  testWidgets('Ort, Wissen, Quelle, Vorschau, Einreichen', (tester) async {
-    await pump(tester, page());
-    expect(find.text('STANDORT WIRD ERMITTELT …'), findsOneWidget);
-    gps.emit(at(48.13716, 11.57549));
-    await tester.pump();
-    await tester.pump();
-    expect(find.text('München'), findsOneWidget);
-    expect(find.text('48.1372° N · 11.5755° E · ±12 m'), findsOneWidget);
-
-    // Ohne Text kein Weiter.
-    await tester.tap(find.byKey(CreatorPage.nextKey));
-    await tester.pump();
-    expect(find.byKey(CreatorPage.sourceKey), findsNothing);
-
-    await fillStepOne(tester);
-    await tester.tap(find.byKey(CreatorPage.nextKey));
-    await tester.pump();
-    expect(find.textContaining('SCHRITT 2/3'), findsOneWidget);
-    await tester.enterText(find.byKey(CreatorPage.sourceKey), 'Stadtarchiv');
-    await tester.tap(find.byKey(CreatorPage.nextKey));
-    await tester.pump();
-
-    expect(find.textContaining('SCHRITT 3/3'), findsOneWidget);
-    expect(find.text('Quelle: Stadtarchiv'), findsOneWidget);
-    // Keine Münzen, solange der Server keine vergibt.
-    expect(find.textContaining('Coins'), findsNothing);
-    await tester.tap(find.byKey(CreatorPage.nextKey));
-    await tester.pumpAndSettle();
-
-    expect(server.calls.map((String c) => c.split(' ').first), <String>[
-      'save',
-      'submit',
-    ]);
-    expect(server.payloads.single, contains('"city_id":"muc"'));
-    expect(server.payloads.single, contains('"citation":"Stadtarchiv"'));
-    expect(
-      find.text(
-        'Danke! Deine Geschichte ist eingereicht und wird jetzt geprüft.',
-      ),
-      findsOneWidget,
-    );
-    await tester.tap(find.byKey(CreatorPage.nextKey));
-    expect(events, <String>['stories']);
-  });
-
-  testWidgets('scheitert das Senden, bleibt alles und es gibt einen Satz', (
-    tester,
-  ) async {
-    server.failSubmit = SubmissionFailureKind.unavailable;
-    await pump(tester, page());
-    gps.emit(at(48.1, 11.5));
-    await tester.pump();
-    await tester.pump();
-    await fillStepOne(tester);
-    await tester.tap(find.byKey(CreatorPage.nextKey));
-    await tester.pump();
-    await tester.tap(find.byKey(CreatorPage.nextKey));
-    await tester.pump();
-    await tester.tap(find.byKey(CreatorPage.nextKey));
-    await tester.pumpAndSettle();
-    expect(
-      find.text(
-        'Das Senden hat nicht geklappt. Dein Entwurf bleibt gespeichert, '
-        'versuch es gleich noch einmal.',
-      ),
-      findsOneWidget,
-    );
-    expect(find.text('Die Villa'), findsOneWidget);
+    await phone.pump(tester, account: null);
+    expect(find.text('Kennst du eine Geschichte?'), findsOneWidget);
+    expect(find.byKey(CreatorWhere.confirmKey), findsNothing);
+    expect(phone.permission.requests, 0);
+    await tester.tap(find.text('Anmelden oder Konto erstellen'));
+    expect(phone.events, <String>['sign-in']);
     await expectMeetsGuidelines(tester, skip: guidelinesAwaitingDecision);
   });
 
-  testWidgets('ohne Standortzugriff: Satz und „Erneut versuchen“', (
+  testWidgets('vom Ort bis zum Abschicken, nur mit dem, was Pflicht ist', (
     tester,
   ) async {
-    permission
-      ..access = DeviceLocationAccess.denied
-      ..answer = DeviceLocationAccess.denied;
-    await pump(tester, page());
-    await tester.pump();
-    expect(find.text('STANDORT NICHT VERFÜGBAR'), findsOneWidget);
-    // Kein Ende mehr (P99): der Weg weiter führt über die Karte.
+    await phone.pump(tester);
+    await phone.drag(tester, CreatorHarness.cameraAt(48.2, 11.6));
+    await tester.tap(find.byKey(CreatorWhere.confirmKey));
+    await tester.pumpAndSettle();
+
+    // Ohne genug Text kein Weiter, und die App sagt, was fehlt.
+    expect(find.text('Was ist hier passiert?'), findsOneWidget);
+    expect(find.text('Ein paar ehrliche Sätze reichen.'), findsOneWidget);
+    await tester.enterText(find.byKey(CreatorWrite.bodyKey), 'x' * 79);
+    await tester.pumpAndSettle();
+    const String more = 'Noch ein, zwei Sätze, dann geht es weiter.';
+    expect(find.text(more), findsOneWidget);
+    await tester.tap(find.byKey(CreatorWrite.nextKey));
+    await tester.pumpAndSettle();
+    expect(find.byKey(CreatorName.titleKey), findsNothing);
+    await tester.enterText(find.byKey(CreatorWrite.bodyKey), story);
+    await tester.pumpAndSettle();
+    expect(find.text(more), findsNothing);
+    await tester.tap(find.byKey(CreatorWrite.nextKey));
+    await tester.pumpAndSettle();
+
+    // Der Titel ist Pflicht, Quelle und Kategorie nicht.
+    expect(find.text('Ein Titel fehlt noch.'), findsOneWidget);
+    await tester.tap(find.byKey(CreatorName.nextKey));
+    await tester.pumpAndSettle();
+    expect(find.byType(FactStoryPreview), findsNothing);
+    await tester.enterText(
+      find.byKey(CreatorName.titleKey),
+      'Das Klavier\nim Hof',
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Ein Titel fehlt noch.'), findsNothing);
+    await tester.tap(find.byKey(CreatorName.nextKey));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(FactStoryPreview), findsOneWidget);
+    expect(find.text('Das Klavier im Hof'), findsOneWidget);
+    expect(find.text('Die Kategorie wählt die Redaktion.'), findsOneWidget);
     expect(
-      find.text(
-        'Wir finden deinen Standort gerade nicht. Wähl den Ort einfach auf '
-        'der Karte.',
-      ),
+      find.text('Nach der Freigabe sehen alle diesen Ort auf der Karte.'),
       findsOneWidget,
     );
-    await tester.tap(find.text('Ort auf der Karte wählen'));
-    expect(events, <String>['choose-place']);
-    permission.access = DeviceLocationAccess.granted;
-    await tester.tap(find.text('Erneut versuchen'));
-    await tester.pump();
-    gps.emit(at(10, -20));
-    await tester.pump();
-    await tester.pump();
-    expect(find.text('Dein Standort'), findsOneWidget);
-    expect(find.text('10.0000° N · 20.0000° W · ±12 m'), findsOneWidget);
+    // Weder Münzen noch Namensschalter, solange der Server beides nicht kann.
+    expect(find.textContaining(RegExp('Coin|Münz')), findsNothing);
+    expect(find.byType(Switch), findsNothing);
+
+    await tester.tap(find.byKey(CreatorPreview.sendKey));
+    await tester.pumpAndSettle();
+    expect(phone.server.calls.map((String c) => c.split(' ').first), <String>[
+      'save',
+      'submit',
+    ]);
+    expect(sent().containsKey('category_id'), isFalse);
+    expect(sent()['sources'], isEmpty);
+    expect(sent()['city_id'], 'muc');
+    expect(sent()['latitude'], 48.2);
+    expect(find.text('Deine Geschichte ist unterwegs.'), findsOneWidget);
+    expect(find.text('Wird geprüft'), findsOneWidget);
+    expect(phone.store.read('anna'), isNull);
+    await tester.tap(find.byKey(CreatorSent.storiesKey));
+    await tester.tap(find.byKey(CreatorSent.doneKey));
+    expect(phone.events, <String>['stories', 'close']);
   });
 
-  testWidgets('ohne Ortung nach zehn Sekunden: nicht verfügbar', (
+  testWidgets('Quelle und Kategorie gehen mit, ein zweiter Tipp nimmt die '
+      'Kategorie zurück', (tester) async {
+    phone.write(step: StoryStep.title, title: 'Klavier', body: story);
+    await phone.pump(tester);
+    // Alle zwölf stehen da, ohne zu wischen.
+    for (final String id in creatorCategoryIds) {
+      expect(find.byKey(CreatorName.categoryKey(id)), findsOneWidget);
+    }
+    await tester.ensureVisible(find.byKey(CreatorName.categoryKey('arch')));
+    await tester.tap(find.byKey(CreatorName.categoryKey('arch')));
+    await tester.pumpAndSettle();
+    expect(
+      tester.getSemantics(find.byKey(CreatorName.categoryKey('arch'))),
+      isSemantics(isChecked: true),
+    );
+    await tester.tap(find.byKey(CreatorName.categoryKey('arch')));
+    await tester.pumpAndSettle();
+    expect(phone.store.read('anna')?['category_id'], isNull);
+    await tester.tap(find.byKey(CreatorName.categoryKey('arch')));
+    await tester.enterText(find.byKey(CreatorName.sourceKey), 'Von Oma');
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(CreatorName.nextKey));
+    await tester.pumpAndSettle();
+    expect(find.text('Architektur'), findsOneWidget);
+    expect(find.text('Von Oma'), findsOneWidget);
+    await tester.tap(find.byKey(CreatorPreview.sendKey));
+    await tester.pumpAndSettle();
+    expect(sent()['category_id'], 'arch');
+    expect(phone.server.payloads.single, contains('"citation":"Von Oma"'));
+  });
+
+  testWidgets('scheitert das Senden, bleibt alles, es gibt einen Satz und der '
+      'zweite Versuch legt nichts doppelt an', (tester) async {
+    phone.server.failSubmit = SubmissionFailureKind.unavailable;
+    phone.write(step: StoryStep.preview, title: 'Klavier', body: story);
+    await phone.pump(tester);
+    await tester.tap(find.byKey(CreatorPreview.sendKey));
+    await tester.pumpAndSettle();
+    expect(
+      find.textContaining('Das Senden hat nicht geklappt.'),
+      findsOneWidget,
+    );
+    expect(find.text('Klavier'), findsOneWidget);
+    await expectMeetsGuidelines(tester, skip: guidelinesAwaitingDecision);
+    phone.server.failSubmit = null;
+    await tester.tap(find.byKey(CreatorPreview.sendKey));
+    await tester.pumpAndSettle();
+    expect(phone.server.created, 1);
+    expect(find.text('Deine Geschichte ist unterwegs.'), findsOneWidget);
+  });
+
+  testWidgets('kam die frühere Fassung an, sagt es die letzte Seite', (
     tester,
   ) async {
-    await pump(tester, page());
-    await tester.pump(creatorFixTimeout);
-    await tester.pump();
-    expect(find.text('STANDORT NICHT VERFÜGBAR'), findsOneWidget);
+    phone.server.failSubmit = SubmissionFailureKind.unavailable;
+    phone.write(step: StoryStep.preview, title: 'Klavier', body: story);
+    await phone.pump(tester);
+    await tester.tap(find.byKey(CreatorPreview.sendKey));
+    await tester.pumpAndSettle();
+    phone.server.failSubmit = null;
+    await tester.tap(find.byKey(CreatorTopBar.backKey));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(CreatorName.titleKey), 'Der Flügel');
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(CreatorName.nextKey));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(CreatorPreview.sendKey));
+    await tester.pumpAndSettle();
+    expect(phone.server.submitted, 1);
+    expect(phone.server.payloads.single, contains('Klavier'));
+    expect(
+      find.textContaining('Angekommen ist die frühere Fassung'),
+      findsOneWidget,
+    );
   });
 
-  group('Ort (P99)', () {
-    const String outside =
-        'Hier gibt es noch keine FACT-Stadt. Einreichen kannst du trotzdem, '
-        'die Redaktion entscheidet.';
-    const String public =
-        'Nach der Freigabe sehen alle diesen Ort auf der Karte.';
+  testWidgets('die Sprache des Textes steht mit dem ersten Zeichen fest', (
+    tester,
+  ) async {
+    phone.write(step: StoryStep.write);
+    await phone.pump(tester, language: AppLanguage.en);
+    await tester.enterText(find.byKey(CreatorWrite.bodyKey), 'A');
+    await tester.pumpAndSettle();
+    expect(phone.store.read('anna')?['language_code'], 'en');
+    await tester.enterText(find.byKey(CreatorWrite.bodyKey), '');
+    await tester.pumpAndSettle();
+    expect(phone.store.read('anna')?['language_code'], isNull);
+  });
 
-    testWidgets('der eigene Standort ist voreingestellt, der andere Weg steht '
-        'daneben', (tester) async {
-      await pump(tester, page());
-      // Schon während der Suche: niemand muss zehn Sekunden warten.
-      expect(find.text('Anderen Ort wählen'), findsOneWidget);
-      gps.emit(at(48.1, 11.5));
-      await tester.pump();
-      await tester.pump();
-      expect(find.text('STANDORT ERKANNT'), findsOneWidget);
-      expect(find.text(public), findsOneWidget);
-      expect(find.text(outside), findsNothing);
-      expect(find.text('Mein Standort'), findsNothing);
-      await tester.tap(find.byKey(CreatorPage.choosePlaceKey));
-      expect(events, <String>['choose-place']);
-    });
-
-    testWidgets('ein gewählter Ort gilt ohne Standortzugriff bis zum '
-        'Einreichen, auch fern jeder Stadt', (tester) async {
-      permission
-        ..access = DeviceLocationAccess.denied
-        ..answer = DeviceLocationAccess.denied;
-      await pump(tester, page());
-      await tester.pump();
-      await choose(tester, const StoryPlace(latitude: 39.5, longitude: 2.7));
-      expect(find.text('GEWÄHLTER ORT'), findsOneWidget);
-      expect(find.text('39.5000° N · 2.7000° E'), findsOneWidget);
-      expect(find.text(outside), findsOneWidget);
-      expect(find.text('Dein Standort'), findsNothing);
-      expect(find.text('Ort ändern'), findsOneWidget);
-
-      await fillStepOne(tester);
-      await tester.tap(find.byKey(CreatorPage.nextKey));
-      await tester.pump();
-      await tester.tap(find.byKey(CreatorPage.nextKey));
-      await tester.pump();
-      expect(find.text('Gewählter Ort'), findsOneWidget);
-      expect(find.text('39.5000° N · 2.7000° E'), findsOneWidget);
-      expect(find.text(outside), findsOneWidget);
-      expect(find.text(public), findsOneWidget);
-      await tester.tap(find.byKey(CreatorPage.nextKey));
-      await tester.pumpAndSettle();
-      expect(server.payloads.single, contains('"latitude":39.5'));
-      expect(server.payloads.single, isNot(contains('city_id')));
-      expect(find.textContaining('Danke!'), findsOneWidget);
-    });
-
-    testWidgets('mit gewähltem Ort wird nicht nach dem Standort gefragt, '
-        '„Mein Standort“ führt zurück', (tester) async {
-      permission.access = DeviceLocationAccess.askable;
-      final InMemoryCreatorDraftStore store = InMemoryCreatorDraftStore();
-      await store.write('anna', <String, Object?>{
-        'title': 'Alt',
-        'place': <String, Object?>{'latitude': 48.2, 'longitude': 11.6},
+  for (final bool byGesture in <bool>[false, true]) {
+    testWidgets('während des Sendens kommt man hinaus, der Entwurf bleibt und '
+        'der Versuch auch${byGesture ? ' (Geste)' : ''}', (tester) async {
+      final Completer<void> gate = Completer<void>();
+      addTearDown(() {
+        if (!gate.isCompleted) {
+          gate.complete();
+        }
       });
-      await pump(tester, page(), store: store);
+      phone.server.hold = gate.future;
+      phone.write(step: StoryStep.preview, title: 'Klavier', body: story);
+      await phone.pump(tester);
+      await tester.tap(find.byKey(CreatorPreview.sendKey));
       await tester.pump();
-      expect(permission.requests, 0);
-      expect(find.text('48.2000° N · 11.6000° E'), findsOneWidget);
-      await tester.tap(find.byKey(CreatorPage.ownPlaceKey));
+      if (byGesture) {
+        await phone.systemBack(tester);
+      } else {
+        await tester.tap(find.byKey(CreatorTopBar.closeKey));
+      }
+      expect(phone.events, <String>['close']);
+      expect(phone.store.read('anna')?['title'], 'Klavier');
+      expect(phone.store.read('anna')?['attempt'], isNotNull);
+    });
+  }
+
+  testWidgets('während des Sendens ändert nichts den Entwurf', (tester) async {
+    final Completer<void> gate = Completer<void>();
+    phone.server.hold = gate.future;
+    phone.write(step: StoryStep.preview, title: 'Klavier', body: story);
+    await phone.pump(tester);
+    await tester.tap(find.byKey(CreatorPreview.sendKey));
+    await tester.pump();
+    await tester.ensureVisible(find.byKey(CreatorPreview.placeKey));
+    await tester.pump();
+    await tester.tap(find.byKey(CreatorPreview.placeKey), warnIfMissed: false);
+    await tester.pump();
+    expect(find.byKey(CreatorPreview.sendKey), findsOneWidget);
+    gate.complete();
+    await tester.pumpAndSettle();
+    expect(find.text('Deine Geschichte ist unterwegs.'), findsOneWidget);
+  });
+
+  testWidgets('Zurück geht einen Schritt zurück und verliert nichts', (
+    tester,
+  ) async {
+    phone.write(step: StoryStep.preview, title: 'Klavier', body: story);
+    await phone.pump(tester);
+    await phone.systemBack(tester);
+    expect(find.widgetWithText(TextField, 'Klavier'), findsOneWidget);
+    await tester.tap(find.byKey(CreatorTopBar.backKey));
+    await tester.pumpAndSettle();
+    expect(find.widgetWithText(TextField, story), findsOneWidget);
+    await phone.systemBack(tester);
+    expect(find.text('Diesen Ort nehmen'), findsOneWidget);
+    await phone.systemBack(tester);
+    expect(find.text('davor'), findsOneWidget);
+    expect(phone.store.read('anna')?['body'], story);
+  });
+
+  testWidgets('„Ort ändern“ führt zur Karte und danach zurück zur Vorschau', (
+    tester,
+  ) async {
+    phone.write(step: StoryStep.preview, title: 'Klavier', body: story);
+    await phone.pump(tester);
+    await tester.ensureVisible(find.byKey(CreatorPreview.placeKey));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(CreatorPreview.placeKey));
+    await tester.pumpAndSettle();
+    await phone.drag(tester, CreatorHarness.cameraAt(48.3, 11.7));
+    await tester.tap(find.byKey(CreatorWhere.confirmKey));
+    await tester.pumpAndSettle();
+    expect(find.byType(FactStoryPreview), findsOneWidget);
+    expect(phone.storedPlace?.latitude, 48.3);
+  });
+
+  testWidgets('„Ort ändern“ und dann Zurück: es gilt wieder der alte Ort', (
+    tester,
+  ) async {
+    phone.write(step: StoryStep.preview, title: 'Klavier', body: story);
+    await phone.pump(tester);
+    for (final bool byGesture in <bool>[false, true]) {
+      await tester.ensureVisible(find.byKey(CreatorPreview.placeKey));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(CreatorPreview.placeKey));
+      await tester.pumpAndSettle();
+      await phone.drag(tester, CreatorHarness.cameraAt(48.3, 11.7));
+      if (byGesture) {
+        await phone.systemBack(tester);
+      } else {
+        await tester.tap(find.byKey(CreatorTopBar.backKey));
+        await tester.pumpAndSettle();
+      }
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.byType(FactStoryPreview), findsOneWidget);
+      expect(
+        phone.storedPlace,
+        const StoryPlace(latitude: 48.1, longitude: 11.5, name: 'Klenzestraße'),
+      );
+      // Und die Karte steht auch wieder dort.
+      expect(phone.picker.view.center.latitude, 48.1);
+    }
+  });
+
+  testWidgets('der alte Ort behält beim Zurück auch dann seinen Namen, wenn '
+      'die Karte woanders anfing', (tester) async {
+    phone
+      ..write(step: StoryStep.preview, title: 'Klavier', body: story)
+      ..spotName = (name: 'Zeil', kind: MapSpotNameKind.street);
+    await phone.pump(tester);
+    Future<void> change(double lat) async {
+      await tester.ensureVisible(find.byKey(CreatorPreview.placeKey));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(CreatorPreview.placeKey));
+      await tester.pumpAndSettle();
+      await phone.drag(tester, CreatorHarness.cameraAt(lat, 11.7));
+      await tester.pump(const Duration(seconds: 1));
+    }
+
+    await change(48.3);
+    await tester.tap(find.byKey(CreatorWhere.confirmKey));
+    await tester.pumpAndSettle();
+    final StoryPlace? taken = phone.storedPlace;
+    expect(taken?.name, contains('Zeil'));
+
+    await change(48.4);
+    // Der Name ist beim Ausblenden noch nicht gelesen.
+    phone.spotName = null;
+    // Die Karte fährt zurück, während der Schritt schon ausblendet. Er darf
+    // dabei nichts mehr eintragen.
+    await tester.tap(find.byKey(CreatorTopBar.backKey));
+    await tester.pumpAndSettle();
+    expect(phone.storedPlace, taken);
+  });
+
+  testWidgets('nach dem Senden sind Uhr und Akku auf der hellen Karte dunkel, '
+      'auf der dunklen hell', (tester) async {
+    for (final (ThemeData theme, SystemUiOverlayStyle style)
+        in <(ThemeData, SystemUiOverlayStyle)>[
+          (FactTheme.light(), SystemUiOverlayStyle.dark),
+          (FactTheme.dark(), SystemUiOverlayStyle.light),
+        ]) {
+      phone = CreatorHarness()
+        ..write(step: StoryStep.preview, title: 'Klavier', body: story);
+      await phone.pump(tester, theme: theme);
+      await tester.tap(find.byKey(CreatorPreview.sendKey));
       await tester.pump();
-      await tester.pump();
-      expect(permission.requests, 1);
-      gps.emit(at(48.1, 11.5));
-      await tester.pump();
-      await tester.pump();
-      expect(find.text('STANDORT ERKANNT'), findsOneWidget);
-      expect(store.read('anna')?['place'], isNull);
-      expect(store.read('anna')?['title'], 'Alt');
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(SystemChrome.latestStyle, style, reason: 'steigt');
+      await tester.pumpAndSettle();
+      expect(SystemChrome.latestStyle, style, reason: 'oben');
+      await tester.pumpWidget(const SizedBox());
+    }
+  });
+
+  testWidgets('beim Ausblenden nach dem Senden bleibt die Vorschau, wie sie '
+      'war', (tester) async {
+    phone.write(
+      step: StoryStep.preview,
+      title: 'Klavier',
+      body: story,
+      category: 'myth',
+    );
+    await phone.pump(tester);
+    await tester.tap(find.byKey(CreatorPreview.sendKey));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(phone.store.read('anna'), isNull);
+    expect(find.byType(FactStoryPreview), findsOneWidget);
+    expect(find.text('Klavier'), findsOneWidget);
+    expect(find.text('Die Kategorie wählt die Redaktion.'), findsNothing);
+    await tester.pumpAndSettle();
+    expect(find.byType(FactStoryPreview), findsNothing);
+  });
+
+  testWidgets('die Vorschau trägt den Ballon der Kategorie im Kopf', (
+    tester,
+  ) async {
+    phone.write(
+      step: StoryStep.preview,
+      title: 'Klavier',
+      body: story,
+      category: 'myth',
+    );
+    await phone.pump(tester);
+    final CreatorBalloon balloon = tester.widget(
+      find.descendant(
+        of: find.byType(FactStoryPreview),
+        matching: find.byType(CreatorBalloon),
+      ),
+    );
+    expect(balloon.category?.id, 'myth');
+  });
+
+  testWidgets('beim Titel steht „Ansehen“ über der Tastatur, und darunter, '
+      'wofür die Quelle ist', (tester) async {
+    phone.write(step: StoryStep.title, title: 'Klavier', body: story);
+    await phone.pump(tester, keyboard: 336);
+    expect(
+      find.text('Deine Antwort steht später als Quelle bei der Geschichte.'),
+      findsOneWidget,
+    );
+    final Rect next = tester.getRect(find.byKey(CreatorName.nextKey));
+    expect(next.bottom, lessThanOrEqualTo(844 - 336));
+    expect(next.width, lessThan(200));
+    await tester.tap(find.byKey(CreatorName.nextKey));
+    await tester.pumpAndSettle();
+    expect(find.byType(FactStoryPreview), findsOneWidget);
+  });
+
+  testWidgets('der Gast findet die Anmeldung unten, auch bei 320 Punkten und '
+      'doppelter Schrift', (tester) async {
+    await phone.pump(
+      tester,
+      account: null,
+      size: const Size(320, 568),
+      textScale: 2,
+    );
+    expect(tester.takeException(), isNull);
+    final Finder button = find.text('Anmelden oder Konto erstellen');
+    expect(button.hitTestable(), findsOneWidget);
+    expect(tester.getBottomLeft(button).dy, greaterThan(480));
+  });
+
+  testWidgets('Uhr und Akku bleiben in der Vorschau lesbar: hell über dem '
+      'Kopf, dunkel über dem Text', (tester) async {
+    phone.write(
+      step: StoryStep.preview,
+      title: 'Klavier',
+      body: List<String>.filled(12, story).join(' '),
+    );
+    await phone.pump(tester);
+    expect(SystemChrome.latestStyle, SystemUiOverlayStyle.light);
+    // Kurz nach dem Kopf liegt er noch unter der Uhr, aber hinter dem Schleier.
+    for (final double by in <double>[120, 300]) {
+      await tester.drag(find.byType(FactStoryPreview), Offset(0, -by));
+      await tester.pumpAndSettle();
+      expect(SystemChrome.latestStyle, SystemUiOverlayStyle.dark);
+    }
+  });
+
+  testWidgets('ein Text über 64 KB: ein Satz statt eines Fehlers', (
+    tester,
+  ) async {
+    phone.write(step: StoryStep.preview, title: 'T', body: 'ä' * 33000);
+    await phone.pump(tester);
+    expect(find.textContaining('zu lang zum Senden'), findsOneWidget);
+    await tester.tap(find.byKey(CreatorPreview.sendKey));
+    await tester.pumpAndSettle();
+    expect(phone.server.calls, isEmpty);
+  });
+
+  group('Schreiben hat Vorrang', () {
+    testWidgets('drei Zeilen lassen den Ballon groß, die vierte schickt ihn in '
+        'die Kopfzeile, und dort bleibt er', (tester) async {
+      phone.write(step: StoryStep.write);
+      await phone.pump(tester);
+      expect(headOf(tester), greaterThan(60));
+      expect(find.byType(MapAttribution).hitTestable(), findsOneWidget);
+      await tester.enterText(find.byKey(CreatorWrite.bodyKey), 'a\nb\nc');
+      await tester.pumpAndSettle();
+      expect(headOf(tester), greaterThan(60));
+      final double before = tester
+          .getTopLeft(find.byKey(CreatorWrite.bodyKey))
+          .dy;
+      await tester.enterText(find.byKey(CreatorWrite.bodyKey), 'a\nb\nc\nd');
+      await tester.pumpAndSettle();
+      expect(headOf(tester), 30);
+      expect(find.byType(MapAttribution), findsNothing);
+      expect(
+        tester.getTopLeft(find.byKey(CreatorWrite.bodyKey)).dy,
+        lessThan(before - 100),
+      );
+      await tester.enterText(find.byKey(CreatorWrite.bodyKey), 'a');
+      await tester.pumpAndSettle();
+      expect(headOf(tester), 30);
     });
 
-    testWidgets('die Vorschau sagt, wenn es der eigene Standort ist', (
+    testWidgets('jeder Anstoß ist ganz zu lesen oder gar nicht da', (
       tester,
     ) async {
-      await pump(tester, page(), language: AppLanguage.en);
-      gps.emit(at(48.1, 11.5));
-      await tester.pump();
-      await tester.pump();
-      await fillStepOne(tester);
-      await tester.tap(find.byKey(CreatorPage.nextKey));
-      await tester.pump();
-      await tester.tap(find.byKey(CreatorPage.nextKey));
-      await tester.pump();
-      expect(find.text('Your location'), findsOneWidget);
-      expect(find.text('Chosen place'), findsNothing);
+      for (final (Size size, double scale, double keyboard)
+          in <(Size, double, double)>[
+            (const Size(390, 844), 1, 0),
+            (const Size(390, 844), 1, 336),
+            (const Size(320, 568), 1, 0),
+            (const Size(320, 568), 1, 260),
+            (const Size(320, 568), 2, 0),
+            (const Size(320, 568), 2, 260),
+            (const Size(390, 844), 2, 336),
+          ]) {
+        phone = CreatorHarness()..write(step: StoryStep.write, body: story);
+        await phone.pump(
+          tester,
+          size: size,
+          textScale: scale,
+          keyboard: keyboard,
+        );
+        await tester.pumpAndSettle();
+        final String where = '$size $scale $keyboard';
+        expect(tester.takeException(), isNull, reason: where);
+        for (final String question in <String>[
+          'creator.write.who',
+          'creator.write.today',
+        ]) {
+          final Finder prompt = find.byKey(CreatorWrite.promptKey(question));
+          if (prompt.evaluate().isEmpty) {
+            expect(keyboard, greaterThan(0), reason: where);
+            continue;
+          }
+          final Rect box = tester.getRect(prompt);
+          expect(box.left, greaterThanOrEqualTo(0), reason: where);
+          expect(box.right, lessThanOrEqualTo(size.width), reason: where);
+          expect(
+            box.bottom,
+            lessThanOrEqualTo(
+              tester.getRect(find.byKey(CreatorWrite.nextKey)).top + 1,
+            ),
+            reason: where,
+          );
+          final RenderParagraph text = tester.renderObject(
+            find.descendant(of: prompt, matching: find.byType(RichText)),
+          );
+          expect(text.didExceedMaxLines, isFalse, reason: where);
+        }
+        await tester.pumpWidget(const SizedBox());
+      }
+    });
+
+    testWidgets('ein getippter Anstoß wird vorgelesen', (tester) async {
+      phone.write(step: StoryStep.write);
+      await phone.pump(tester);
+      await tester.tap(find.byKey(CreatorWrite.promptKey('creator.write.who')));
+      await tester.pumpAndSettle();
       expect(
-        find.text(
-          'Once it’s approved, everyone can see this place on the map.',
+        tester.getSemantics(
+          find.descendant(
+            of: find.byType(CreatorHeadline),
+            matching: find.text('Wer war dabei?'),
+          ),
         ),
-        findsOneWidget,
+        isSemantics(isLiveRegion: true, isHeader: true),
       );
     });
 
-    for (final AppLanguage language in AppLanguage.values) {
-      testWidgets('320 Punkte mit doppelter Schrift, ${language.code}: kein '
-          'Schritt läuft über', (tester) async {
-        await pump(
+    testWidgets('jeder Satz macht den Ballon etwas größer', (tester) async {
+      phone.write(step: StoryStep.write);
+      await phone.pump(tester);
+      final double empty = headOf(tester);
+      await tester.enterText(find.byKey(CreatorWrite.bodyKey), 'Eins. Zwei.');
+      await tester.pumpAndSettle();
+      expect(headOf(tester), empty + 12);
+    });
+
+    testWidgets('ein Anstoß tauscht die Frage und schreibt nichts in den '
+        'Text', (tester) async {
+      phone.write(step: StoryStep.write, body: 'Kurz.');
+      await phone.pump(tester);
+      await tester.tap(
+        find.byKey(CreatorWrite.promptKey('creator.write.today')),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        tester.widget<CreatorHeadline>(find.byType(CreatorHeadline)).text,
+        'Was sieht man heute noch davon?',
+      );
+      expect(
+        find.byKey(CreatorWrite.promptKey('creator.write.what')),
+        findsOneWidget,
+      );
+      expect(phone.store.read('anna')?['body'], 'Kurz.');
+    });
+
+    for (final (String name, Size size, double scale, double keyboard)
+        in <(String, Size, double, double)>[
+          ('390 Punkte', const Size(390, 844), 1, 336),
+          ('320 Punkte', const Size(320, 568), 1, 260),
+          ('320 Punkte, doppelte Schrift', const Size(320, 568), 2, 260),
+        ]) {
+      testWidgets('$name, Tastatur offen: Text und Weiter sind über ihr', (
+        tester,
+      ) async {
+        phone.write(step: StoryStep.write, body: story);
+        await phone.pump(
           tester,
-          page(),
-          language: language,
-          size: const Size(320, 3200),
-          textScale: 2,
+          size: size,
+          textScale: scale,
+          keyboard: keyboard,
         );
-        gps.emit(at(48.1, 11.5));
-        await tester.pump();
-        await choose(tester, const StoryPlace(latitude: 39.5, longitude: 2.7));
-        await fillStepOne(tester);
-        for (int step = 1; step <= 3; step++) {
-          expect(tester.takeException(), isNull, reason: 'Schritt $step');
-          await expectMeetsGuidelines(tester, skip: guidelinesAwaitingDecision);
-          if (step == 3) break;
-          await tester.tap(find.byKey(CreatorPage.nextKey));
-          await tester.pumpAndSettle();
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+        final Rect text = tester.getRect(find.byKey(CreatorWrite.bodyKey));
+        // Mindestens zwei Zeilen zum Schreiben.
+        expect(text.height, greaterThan(2 * 17 * 1.45 * scale));
+        // Auch solange noch etwas fehlt und ein Satz das sagt.
+        await tester.enterText(find.byKey(CreatorWrite.bodyKey), 'Im Hof.');
+        await tester.pumpAndSettle();
+        expect(
+          tester.getSize(find.byKey(CreatorWrite.bodyKey)).height,
+          greaterThan(2 * 17 * 1.45 * scale),
+        );
+        if (scale == 2) {
+          // Ganz eng nimmt der Satz dem Text keinen Platz weg.
+          expect(find.textContaining('Noch ein, zwei Sätze'), findsNothing);
         }
+        await tester.enterText(find.byKey(CreatorWrite.bodyKey), story);
+        await tester.pumpAndSettle();
+        final Rect next = tester.getRect(find.byKey(CreatorWrite.nextKey));
+        expect(next.bottom, lessThanOrEqualTo(size.height - keyboard));
+        await tester.tap(find.byKey(CreatorWrite.nextKey));
+        await tester.pumpAndSettle();
+        expect(find.byKey(CreatorName.titleKey), findsOneWidget);
       });
     }
+  });
 
-    testWidgets('ohne Städteliste behauptet die App nicht, hier sei keine '
-        'Stadt', (tester) async {
-      await pump(tester, page(), citiesKnown: false);
-      gps.emit(at(48.1, 11.5));
-      await tester.pump();
-      await choose(tester, const StoryPlace(latitude: 39.5, longitude: 2.7));
-      expect(find.text(outside), findsNothing);
-      expect(find.text(public), findsOneWidget);
-    });
+  testWidgets('bei reduzierter Bewegung ist der Ballon sofort oben', (
+    tester,
+  ) async {
+    phone.write(
+      step: StoryStep.preview,
+      title: 'Klavier',
+      body: story,
+      category: 'myth',
+    );
+    await phone.pump(tester, stillness: true);
+    await tester.tap(find.byKey(CreatorPreview.sendKey));
+    await tester.pump();
+    await tester.pump();
+    final CreatorBalloon balloon = tester.widget(find.byType(CreatorBalloon));
+    expect(balloon.rise, CreatorSent.height);
+    expect(balloon.paleness, 1);
+    // Er trägt die Kategorie, obwohl der Entwurf schon leer ist.
+    expect(balloon.category?.id, 'myth');
+    expect(tester.hasRunningAnimations, isFalse);
   });
 
   for (final (String name, ThemeData theme) in <(String, ThemeData)>[
     ('hell', FactTheme.light()),
     ('dunkel', FactTheme.dark()),
   ]) {
-    testWidgets('Barrierefreiheit $name: Schritt 1 mit Wahl und Fehlertext', (
-      tester,
-    ) async {
-      await pump(tester, page(), theme: theme);
-      gps.emit(at(48.1, 11.5));
-      await tester.pump();
-      await tester.pump();
-      await expectMeetsGuidelines(tester, skip: guidelinesAwaitingDecision);
-      await choose(tester, const StoryPlace(latitude: 39.5, longitude: 2.7));
-      await tester.enterText(find.byKey(CreatorPage.titleKey), 'T');
-      await tester.tap(find.byKey(CreatorPage.categoryKey('fun')));
-      await tester.pump();
-      expect(
-        find.text('Erzähl etwas mehr, mindestens 80 Zeichen.'),
-        findsOneWidget,
-      );
-      await expectMeetsGuidelines(tester, skip: guidelinesAwaitingDecision);
-    });
+    for (final (AppLanguage language, Size size, double scale)
+        in <(AppLanguage, Size, double)>[
+          (AppLanguage.de, const Size(390, 844), 1),
+          (AppLanguage.de, const Size(320, 568), 2),
+          (AppLanguage.en, const Size(320, 568), 2),
+        ]) {
+      testWidgets('$name, ${language.code}, ${size.width.round()} Punkte, '
+          'Schrift $scale: jeder Schritt passt und ist zugänglich', (
+        tester,
+      ) async {
+        phone.write(step: StoryStep.write, title: 'Klavier', body: story);
+        await phone.pump(
+          tester,
+          theme: theme,
+          language: language,
+          size: size,
+          textScale: scale,
+        );
+        for (final Key next in <Key>[
+          CreatorWrite.nextKey,
+          CreatorName.nextKey,
+          CreatorPreview.sendKey,
+          CreatorSent.storiesKey,
+        ]) {
+          await tester.pumpAndSettle();
+          expect(tester.takeException(), isNull);
+          await tester.ensureVisible(find.byKey(next));
+          await tester.pumpAndSettle();
+          expect(find.byKey(next).hitTestable(), findsOneWidget);
+          await expectMeetsGuidelines(tester, skip: guidelinesAwaitingDecision);
+          await tester.tap(find.byKey(next));
+        }
+        await tester.ensureVisible(find.byKey(CreatorSent.doneKey));
+        await tester.pumpAndSettle();
+        expect(find.byKey(CreatorSent.doneKey).hitTestable(), findsOneWidget);
+        expect(find.byType(MapAttribution).hitTestable(), findsOneWidget);
+      });
+    }
 
     testWidgets('Barrierefreiheit $name: Meine Geschichten und Hinweis', (
       tester,
     ) async {
-      server.list = <MySubmission>[
+      phone.server.list = <MySubmission>[
         for (final SubmissionState state in SubmissionState.values)
           MySubmission(
             id: state.name,
@@ -419,28 +709,16 @@ void main() {
             reviewNote: state == SubmissionState.rejected ? 'Ohne Beleg' : null,
           ),
       ];
-      await pump(
+      await phone.pump(
         tester,
-        ListView(
+        theme: theme,
+        child: ListView(
           children: <Widget>[
-            CreatorProfileHint(
-              collectedCount: 5,
-              isSignedIn: true,
-              onOpen: () => events.add('open'),
-              onSignIn: () => events.add('sign-in'),
-            ),
-            const CreatorProfileHint(
-              collectedCount: 2,
-              isSignedIn: true,
-              onOpen: _never,
-              onSignIn: _never,
-            ),
+            CreatorProfileHint(onOpen: () => phone.events.add('open')),
             const MyStoriesSection(),
           ],
         ),
-        theme: theme,
       );
-      await tester.pump();
       expect(find.text('Ohne Titel'), findsOneWidget);
       expect(find.text('Ohne Beleg'), findsOneWidget);
       await expectMeetsGuidelines(tester, skip: guidelinesAwaitingDecision);
@@ -450,7 +728,7 @@ void main() {
   testWidgets('Meine Geschichten: jeder Zustand mit eigenem Wort', (
     tester,
   ) async {
-    server.list = <MySubmission>[
+    phone.server.list = <MySubmission>[
       for (final SubmissionState state in SubmissionState.values)
         MySubmission(
           id: state.name,
@@ -459,8 +737,11 @@ void main() {
           title: 'T ${state.name}',
         ),
     ];
-    await pump(tester, const MyStoriesSection(), language: AppLanguage.en);
-    await tester.pump();
+    await phone.pump(
+      tester,
+      child: const MyStoriesSection(),
+      language: AppLanguage.en,
+    );
     for (final String label in <String>[
       'Draft',
       'Under review',
@@ -473,61 +754,66 @@ void main() {
     expect(find.text('MY STORIES'), findsOneWidget);
   });
 
-  testWidgets('Meine Geschichten: leer und für den Gast unsichtbar', (
-    tester,
-  ) async {
-    await pump(tester, const MyStoriesSection());
-    await tester.pump();
-    expect(find.text('MEINE GESCHICHTEN'), findsNothing);
-    await pump(tester, const MyStoriesSection(), account: null);
-    await tester.pump();
-    expect(find.text('MEINE GESCHICHTEN'), findsNothing);
-  });
-
-  testWidgets('Hinweis im Profil: gesperrt, Gast, Konto', (tester) async {
-    await pump(
-      tester,
-      Column(
+  testWidgets('von „abgeschickt“ springt das Reisebuch zu „Meine '
+      'Geschichten“, und nur dann', (tester) async {
+    phone.server.list = <MySubmission>[
+      MySubmission(
+        id: 's1',
+        state: SubmissionState.submitted,
+        createdAt: DateTime.utc(2026, 12, 22),
+        title: 'Klavier',
+      ),
+    ];
+    final Widget book = SingleChildScrollView(
+      child: Column(
         children: <Widget>[
-          CreatorProfileHint(
-            collectedCount: 4,
-            isSignedIn: true,
-            onOpen: () => events.add('locked'),
-            onSignIn: () => events.add('locked'),
-          ),
-          CreatorProfileHint(
-            collectedCount: 5,
-            isSignedIn: false,
-            onOpen: () => events.add('open-guest'),
-            onSignIn: () => events.add('sign-in'),
-          ),
-          CreatorProfileHint(
-            collectedCount: 9,
-            isSignedIn: true,
-            onOpen: () => events.add('open'),
-            onSignIn: () => events.add('sign-in-member'),
-          ),
+          const SizedBox(height: 2000),
+          const MyStoriesSection(),
+          const SizedBox(height: 900),
         ],
       ),
     );
-    expect(
-      find.text(
-        'Ab 5 gesammelten Geschichten kannst du eigene schreiben. '
-        'Sammle noch 1 Geschichte zum Freischalten.',
-      ),
-      findsOneWidget,
+    await phone.pump(tester, child: book);
+    await tester.pumpAndSettle();
+    expect(find.text('MEINE GESCHICHTEN').hitTestable(), findsNothing);
+    ProviderScope.containerOf(
+      tester.element(find.byType(MyStoriesSection)),
+    ).read(creatorStoriesRequestProvider.notifier).request();
+    await tester.pumpAndSettle();
+    expect(find.text('MEINE GESCHICHTEN').hitTestable(), findsOneWidget);
+    // Einmal, danach gehört das Scrollen wieder dem Menschen.
+    await tester.drag(
+      find.byType(SingleChildScrollView),
+      const Offset(0, 1500),
     );
-    await tester.tap(find.text('Eigene Geschichten schreiben'));
-    await tester.tap(
-      find.text(
-        'Freigeschaltet. Zum Schreiben brauchst du ein kostenloses Konto.',
-      ),
+    await tester.pumpAndSettle();
+    expect(find.text('MEINE GESCHICHTEN').hitTestable(), findsNothing);
+    // Auch dann, wenn die Liste neu geladen wird.
+    ProviderScope.containerOf(
+      tester.element(find.byType(MyStoriesSection)),
+    ).invalidate(mySubmissionsProvider);
+    await tester.pumpAndSettle();
+    expect(find.text('MEINE GESCHICHTEN').hitTestable(), findsNothing);
+  });
+
+  testWidgets('Meine Geschichten: leer und für den Gast unsichtbar', (
+    tester,
+  ) async {
+    await phone.pump(tester, child: const MyStoriesSection());
+    expect(find.text('MEINE GESCHICHTEN'), findsNothing);
+    await phone.pump(tester, child: const MyStoriesSection(), account: null);
+    expect(find.text('MEINE GESCHICHTEN'), findsNothing);
+  });
+
+  testWidgets('der Einstieg im Profil ist offen, ohne Fundzahl und ohne '
+      'Schloss', (tester) async {
+    await phone.pump(
+      tester,
+      account: null,
+      child: CreatorProfileHint(onOpen: () => phone.events.add('open')),
     );
-    await tester.tap(
-      find.text('Teile eigene Fakten über Orte, die du entdeckst.'),
-    );
-    expect(events, <String>['sign-in', 'open']);
+    expect(find.textContaining('Freigeschaltet'), findsNothing);
+    await tester.tap(find.text('Hier weiß ich was'));
+    expect(phone.events, <String>['open']);
   });
 }
-
-void _never() {}

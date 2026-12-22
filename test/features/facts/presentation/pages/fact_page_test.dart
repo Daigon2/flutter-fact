@@ -1066,7 +1066,12 @@ void main() {
       await pumpFact(tester, fact: factFixture());
 
       final Container card = tester.widget<Container>(
-        find.byKey(FactPage.sourcesKey),
+        find
+            .descendant(
+              of: find.byKey(FactPage.sourcesKey),
+              matching: find.byType(Container),
+            )
+            .first,
       );
       final BoxDecoration decoration = card.decoration! as BoxDecoration;
       expect(decoration.color, FactDetailPalette.light.card);

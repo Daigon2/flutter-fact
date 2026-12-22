@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/features/creator/application/creator_providers.dart';
 import 'package:fact_app/features/creator/domain/submission_repository.dart';
+import 'package:fact_app/features/creator/presentation/widgets/creator_chrome.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -13,6 +16,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// als dort kommt die Liste vom Server (`list_my_submissions`) statt aus dem
 /// Gerätespeicher, und der Zustand ist der echte: die Quelle zeigte „In
 /// Prüfung“, bis ein lokales Feld umsprang, das nie jemand umstellte (E-175).
+/// Kommt jemand vom Abschicken ([creatorStoriesRequestProvider]), rückt der
+/// Abschnitt ins Bild, sobald die Liste da ist.
 /// Ohne Münzversprechen: eine Belohnung für freigegebene Geschichten gibt es
 /// auf dem Server nicht (`20261023124500_discovery_rewards.sql:3`).
 class MyStoriesSection extends ConsumerWidget {
@@ -32,6 +37,24 @@ class MyStoriesSection extends ConsumerWidget {
     final AppStrings strings = ref.watch(appStringsProvider);
     final FactColors colors = context.factColors;
     final List<MySubmission>? stories = mine.value;
+    if (ref.watch(creatorStoriesRequestProvider) && !mine.isLoading) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!context.mounted || !ref.read(creatorStoriesRequestProvider)) {
+          return;
+        }
+        ref.read(creatorStoriesRequestProvider.notifier).done();
+        unawaited(
+          Scrollable.ensureVisible(
+            context,
+            alignment: 0.1,
+            duration: MediaQuery.disableAnimationsOf(context)
+                ? Duration.zero
+                : const Duration(milliseconds: 320),
+            curve: creatorCurve,
+          ),
+        );
+      });
+    }
     if (mine.hasError && stories == null) {
       return Padding(
         padding: const EdgeInsets.fromLTRB(22, 10, 22, 14),

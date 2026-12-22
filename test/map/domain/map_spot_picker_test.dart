@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:fact_app/map/domain/map_camera.dart';
 import 'package:fact_app/map/domain/map_position.dart';
+import 'package:fact_app/map/domain/map_spot_name.dart';
 import 'package:fact_app/map/domain/map_spot_picker.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -16,6 +17,21 @@ class FakeSpotDriver implements MapSpotDriver {
     final Completer<void> done = Completer<void>();
     running.add(done);
     return done.future;
+  }
+
+  final List<MapPosition> asked = <MapPosition>[];
+  final Completer<MapSpotName?> name = Completer<MapSpotName?>();
+  late bool Function() isCurrent;
+
+  @override
+  Future<MapSpotName?> nameAt(
+    MapPosition at, {
+    required String languageCode,
+    required bool Function() isCurrent,
+  }) {
+    asked.add(at);
+    this.isCurrent = isCurrent;
+    return name.future;
   }
 }
 
@@ -64,6 +80,47 @@ void main() {
     await ride;
     expect(picker.view, at(41.95, 12.5));
   });
+
+  test('meldet Bewegung nur, wenn sie beginnt und wenn sie endet', () async {
+    final MapSpotPicker picker = MapSpotPicker(rome);
+    final List<bool> moving = <bool>[];
+    picker.moving.listen(moving.add);
+    picker
+      ..handleMove(at(41.91, 12.5))
+      ..handleMove(at(41.92, 12.5))
+      ..handleIdle()
+      ..handleIdle();
+    await pumpEventQueue();
+    expect(moving, <bool>[true, false]);
+  });
+
+  test('fragt die Karte nach dem Namen unter der Nadel', () async {
+    const MapSpotName tal = (name: 'Tal', kind: MapSpotNameKind.street);
+    final MapSpotPicker picker = MapSpotPicker(rome);
+    expect(await picker.nameHere('de'), isNull, reason: 'noch keine Karte');
+
+    final FakeSpotDriver driver = FakeSpotDriver();
+    picker.attach(driver);
+    final Future<MapSpotName?> name = picker.nameHere('de');
+    driver.name.complete(tal);
+    expect(await name, tal);
+    expect(driver.asked, <MapPosition>[rome.center]);
+  });
+
+  test(
+    'ein Name von vorhin gilt nicht mehr, wenn die Karte weiter ist',
+    () async {
+      final MapSpotPicker picker = MapSpotPicker(rome);
+      final FakeSpotDriver driver = FakeSpotDriver();
+      picker.attach(driver);
+      final Future<MapSpotName?> name = picker.nameHere('de');
+      expect(driver.isCurrent(), isTrue);
+      picker.handleMove(at(42, 12.5));
+      expect(driver.isCurrent(), isFalse);
+      driver.name.complete((name: 'Tal', kind: MapSpotNameKind.street));
+      expect(await name, isNull);
+    },
+  );
 
   test('eine zweite Fahrt überlebt das Ende der ersten', () async {
     final MapSpotPicker picker = MapSpotPicker(rome);

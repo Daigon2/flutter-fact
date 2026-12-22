@@ -1,5 +1,9 @@
 # P66 Creator ohne Foto
 
+> **Die Oberfläche hier ist abgelöst** (P107, `p107-ort-suche.md`): anderer Ablauf,
+> Kategorie freiwillig, keine Sperre bis fünf Funde. Abschnitt 2 zu den doppelten
+> Einreichungen und Abschnitt 3 zur Nutzlast gelten weiter.
+
 Stand 19.12.2026. Baut Schritt 50 ohne Foto (D23): eine eigene Geschichte
 schreiben und einreichen, „Meine Geschichten“ im Reisebuch und den Hinweis im
 Profil. Quelle ist die PWA vom 25.10.2026 (`screen-creator.jsx`,

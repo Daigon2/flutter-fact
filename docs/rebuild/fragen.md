@@ -819,6 +819,17 @@ entscheidet.“ Ich schreibe die Migration nach deinem Ja, als PR zur Prüfung.
 
 ## An Janek
 
+### J94 Muss man zu einer eigenen Geschichte eine Quelle angeben?
+**Lage, gefunden mit P107 (E-287):** Du hast entschieden, dass „Woher weißt du das?“
+im neuen Creator freiwillig ist. Die Nutzungsbedingungen (Entwurf, Abschnitt 8.1)
+lassen einen aber zusichern, „du eine Quelle angibst, wo es eine gibt“. Wer das Feld
+leer lässt, verstößt damit gegen die Bedingungen, obwohl die App es erlaubt.
+
+**Möglichkeiten:** den Satzteil streichen, sodass nur bleibt, dass die Geschichte nach
+bestem Wissen stimmt, oder das Feld zur Pflicht machen.
+**Empfehlung:** streichen, Deutsch und Englisch. Die Quelle prüft und ergänzt ohnehin
+die Redaktion vor der Freigabe. Der Rechtsprüfung mitgeben.
+
 ### J93 Wortlaut für „Blockierte Personen“
 **Lage, gebaut mit P98:** Im Profil unter „Rechtliches & Konto“ steht jetzt
 „Blockierte Personen“ / “Blocked people”, nur mit Konto. Dort hebt man Blocks
