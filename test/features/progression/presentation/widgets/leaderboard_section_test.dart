@@ -195,6 +195,16 @@ void main() {
       ]);
     });
 
+    testWidgets('E-269: Woche und Gesamt stehen nebeneinander', (tester) async {
+      await pumpSection(tester);
+
+      final Rect week = tester.getRect(find.bySemanticsLabel('Woche'));
+      final Rect allTime = tester.getRect(find.bySemanticsLabel('Gesamt'));
+      expect(allTime.top, week.top);
+      expect(allTime.left, greaterThan(week.right));
+      expect(week.height, greaterThanOrEqualTo(48));
+    });
+
     testWidgets('Stadt und Zeitraum laden ihre Liste und den eigenen Platz '
         'darin', (tester) async {
       repository

@@ -16,7 +16,7 @@ steht in den Dokumenten der Tabelle.
 
 ## Stand
 
-**Zuletzt aktualisiert:** 22.12.2026, nach P22 bis P24, P54, P56 bis P58, P17 bis P21b, P25, P59, dem Abgleich P55, P60 bis P66, P44a bis P44d, P67 bis P75, P77, P81 bis P86, P88 bis P97, Go-live-Plan P80.
+**Zuletzt aktualisiert:** 22.12.2026, nach P22 bis P24, P54, P56 bis P58, P17 bis P21b, P25, P59, dem Abgleich P55, P60 bis P66, P44a bis P44d, P67 bis P75, P77, P81 bis P97, Go-live-Plan P80.
 
 - **35 von 50 Schritten** stehen auf `[x]`: 1 bis 22, 25 bis 27, 31, 33 bis 37,
   39 und 45 bis 47. Davon sind **20, 22 und 31 nur lokal fertig.**
@@ -35,15 +35,15 @@ steht in den Dokumenten der Tabelle.
 ## Als Nächstes
 
 Die Reihenfolge steht in `docs/rebuild/queue.md` und wird nur dort gepflegt.
-Das oberste offene Paket ist dran. Stand 22.12.2026: P72 bis P75, P77, P81 bis P86,
-P88 bis P97 sind gebaut. P91 macht den Datenbank-Stand
+Das oberste offene Paket ist dran. Stand 22.12.2026: P72 bis P75, P77, P81 bis P97
+sind gebaut. P91 macht den Datenbank-Stand
 einspielbar: Dairen prüft gegen eine frische Datenbank und spielt alles in einem
-Schritt ein. Offen in der Warteschlange: P87 Screenshots, P41
+Schritt ein. Offen in der Warteschlange: P41
 (ORS-Schlüssel bei Dairen), P14b, P49. Was Dairen tun muss, steht englisch in `docs/handover/dairen-todo.md`; `AGENTS.md` führt sein
 Codex dorthin. Diese Liste in jedem Paket mitpflegen. **Blockiert das Einreichen:**
 Löschen per Mail reicht den Stores voraussichtlich nicht (E-258), P79 und D10 vorher.
 Offen an Janek: Postfach support@ anlegen (die Domain hat keinen MX-Eintrag), Brevo
-(J76), J78 bis J90 (Website-Adressen J81, Store-Texte J85, Sentry J87), Wortlaute
+(J76), J78 bis J92 (Website-Adressen J81, Store-Texte J85, Sentry J87), Wortlaute
 J41, J42, J60, J66, J68, J72, rechtliche Prüfung von
 `docs/legal/`. **Der wichtigste Termin ist T0**: Backend live mit Inhalten und
 Mailversand. Erst danach startet der Pflichttest bei Google (12 Tester, 14 Tage).
@@ -99,6 +99,16 @@ Die letzten fünf Einträge, neueste zuerst. Wer einen neuen einträgt, streicht
 den ältesten; die vollständigen Einträge bis zum 04.09.2026 stehen im Archiv
 `docs/protocol/2026-08-bis-12.md`, neuere werden dort angehängt.
 
+### 22.12.2026, Screenshots für beide Stores (P87)
+
+`dart run tool/store_screenshots.dart` nimmt acht Bildschirme der echten App am
+Emulator auf, Deutsch und Englisch, dazu Googles Feature-Grafik. Der Satz für
+Google Play liegt im Repo, der für Apple ist ein Platzhalter bis zum ersten
+iOS-Build. Nach T0 alles neu aufnehmen. Die Bilder haben Fehler gezeigt, die kein
+Test sah: „Woche“ und „Gesamt“ standen untereinander (E-269, behoben).
+**Überraschend:** unsere Karte zeichnet das Sperrengeschoss unter dem Marienplatz
+als Gebäude auf den Platz (E-270).
+
 ### 22.12.2026, Stadtbilder mit der App (P95)
 
 Die 16 Bilder der Stadt-Intros liegen in `assets/city/` (2,9 MB), kein Abruf bei
@@ -128,12 +138,3 @@ Fakten. Nach einem Block fällt die Geschichte aus dem Reisebuch. Rätsel im Les
 fragt J86 (Empfehlung: bei J39 bleiben). **Überraschend:** eigene Geschichten
 erkennt die App nicht, weil `public.facts` kein `created_by` liefert; man sieht
 an der eigenen Geschichte „Verfasser blockieren“ (E-260, braucht Dairen).
-
-### 22.12.2026, Prüferpaket (P85)
-
-`docs/store/prueferpaket.md`: Prüfnotizen DE/EN, Ablauf für das Prüferkonto
-(Janek füllt es nach T0 durch echtes Spielen), Drehbuch für das Video vom
-Sammeln, Leitfaden für die zwölf Google-Tester. E-256 und E-257 behoben.
-**Überraschend:** fern von München geht weder Sammeln noch Rätsel noch
-Schnitzeljagd, und einen Umweg gibt es bewusst nicht; die Prüfer sehen diese
-Teile nur im Video. Im Reisebuch-Leser fehlen Melden und Rätsel (E-259, P97).

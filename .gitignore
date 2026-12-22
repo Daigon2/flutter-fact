@@ -40,6 +40,12 @@ android/app/release/
 ios/Pods/
 ios/.symlinks/
 
+# === Store-Bilder ===
+# Nur der Satz für Google Play liegt im Repo, siehe
+# docs/rebuild/p87-screenshots.md. Neu erzeugen:
+#   dart run tool/store_screenshots.dart
+docs/store/screenshots/app-store/
+
 # === Claude local ===
 .claude/settings.local.json
 .claude/launch.json

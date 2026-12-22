@@ -429,8 +429,9 @@ und Dairen und nie im Repository. Reihenfolge nach Vorlaufzeit.
   der Akte direkt nach dem Sammeln. Ob die Rätsel eines gesammelten Fakts dort
   ebenfalls erreichbar sein sollen, ist eine Frage an Janek.
   Erledigt am 22.12.2026: dieselben P84-Knöpfe unter jeder Seite des Lesers (`readerStoryModerationActions`), nicht an archivierten Fakten, nach einem Block fällt die Geschichte aus dem Reisebuch; Rätsel als J86, neu E-260.
-- [ ] **P87 Screenshots** für beide Stores, Deutsch und Englisch, möglichst
+- [x] **P87 Screenshots** für beide Stores, Deutsch und Englisch, möglichst
   automatisch aus Golden- oder Integrationstests erzeugt.
+  Erledigt am 22.12.2026 (`docs/rebuild/p87-screenshots.md`): `dart run tool/store_screenshots.dart` nimmt acht Bildschirme der echten App am Emulator auf, dazu die Feature-Grafik; der Satz für Google Play liegt in `docs/store/screenshots/`, der für Apple entsteht mit demselben Befehl und ist ein Platzhalter bis zum ersten iOS-Build. Nach T0 neu aufnehmen. E-269 behoben, E-270 bis E-272 offen, Text auf den Bildern J91, Stadtkarte München J92.
 - [x] **P88 Absturzberichte mit Sentry** (J77). Gepinnt hinter einem Port, EU,
   ohne personenbezogene Daten, DSN nur beim Bauen (`--dart-define`), nie im Repo.
   Erledigt am 22.12.2026: `sentry_flutter 10.9.0`, ohne DSN aus, andere Region als EU abgelehnt, jeder Bericht aus erlaubten Feldern neu gebaut, native Abstürze aus (J88), iOS ab 15; offen Sentry-Projekt durch Janek und Einwilligung (J87), nie gegen ein echtes Projekt gesendet (`docs/rebuild/p88-absturzberichte.md`, E-261 bis E-264).

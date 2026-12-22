@@ -733,6 +733,56 @@ ergänzen, ohne Migration.
 
 ## An Janek
 
+### J92 Drei Stellen in der Einführung zu München
+**Lage, geprüft mit P87:** Die erste Karte steht auf einem Store-Bild, deshalb
+habe ich ihre Aussagen nachgelesen, dazu die letzte Karte (E-272). Die Texte
+kommen aus der PWA.
+- „Gegründet 1158“: belegt ist, dass München in dem Jahr zum ersten Mal erwähnt
+  wird. Die Stadt feiert danach ihren Geburtstag, streng genommen kann sie älter
+  sein.
+- „heute Heimat von BMW und Siemens“: stimmt. Im Store-Bild stehen damit aber zwei
+  fremde Marken.
+- „Heute stehen am Eisbach Surfer im Neoprenanzug Schlange“: die Welle war 2025
+  monatelang weg, seit Ostern 2026 wird wieder gesurft. Das kann sich schnell
+  ändern.
+
+**Möglichkeiten:**
+1. Alles so lassen.
+2. Karte 1 ändern: „1158 zum ersten Mal erwähnt“ / “First mentioned in 1158”, ohne
+   die beiden Firmen. Karte 5 vor dem Start noch einmal prüfen.
+3. Für das Store-Bild eine andere Karte nehmen. Die Fotos dort stehen unter CC
+   BY-SA, das wollte ich auf Werbebildern vermeiden.
+
+**Empfehlung:** 2. Der Text wird in der PWA geändert und dann übernommen.
+
+### J91 Soll auf den Store-Bildern eine Zeile Text stehen?
+**Lage, gebaut mit P87:** Die Bilder zeigen nur die App, ohne Überschrift. Google
+will Text nur, wenn er nötig ist, und auf höchstens einem Fünftel der Fläche.
+Viele Apps schreiben trotzdem eine Zeile darüber, weil man die Bilder in der Suche
+klein sieht.
+**Möglichkeiten:**
+1. Ohne Text, wie jetzt.
+2. Eine kurze Zeile über jedem Bild. Vorläufiger Vorschlag:
+
+| Bild | Deutsch | Englisch |
+|---|---|---|
+| Karte | Hier gibt es was zu erzählen | There is a story here |
+| Akte | Geh hin und sammle sie | Walk over and collect it |
+| Reisebuch | Was du schon gefunden hast | What you have found so far |
+| Rätsel | Schau genau hin | Take a close look |
+| Schnitzeljagd | Eine Runde durch die Stadt | A round through the city |
+| Tagesgeschichte | Jeden Tag eine Frage | One question a day |
+| Stadt-Intro | Erst mal ankommen | Get your bearings |
+| Rangliste | Wer kennt die Stadt besser? | Who knows the city better? |
+
+**Empfehlung:** 1 für den ersten Eintrag. Das hält die Bilder ehrlich und spart
+das Übersetzen bei jeder neuen Aufnahme. Wenn nach dem Start wenige von der
+Store-Seite aus installieren, 2 ausprobieren.
+**Dazu eine Sache zum Ansehen:** Das erste Bild ist die Karte mit der gezeichneten
+Figur. Sie zeigt am besten, worum es geht, kann bei Google aber die Frage
+auslösen, ob die App sich an Kinder richtet (Zielgruppe ab 16, J69). Dann käme
+die Akte nach vorn.
+
 ### J90 Welches Bild passt zu „Surfen mitten in der Stadt“?
 **Lage, gebaut mit P95:** Die letzte Karte zu München erzählt von den Surfern am
 Eisbach. Darüber steht jetzt ein gemeinfreies Foto, das den Bach mit Felsen im
