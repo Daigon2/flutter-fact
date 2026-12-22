@@ -89,9 +89,16 @@ class GeolocatorLocationService
   /// und die hat in Schritt 13 ohnehin keinen Empfänger; sie gehört zum
   /// Nutzermarker (`gpsSearching`, Schritt 16).
   ///
-  /// **`maximumAge: 0` (`:2748`) braucht kein Gegenstück.** Der Strom des
-  /// Pakets liefert ausschließlich frische Ortungen; einen zwischengespeicherten
-  /// Wert gäbe es nur über `getLastKnownPosition`, und das ruft hier niemand.
+  /// **`maximumAge: 0` (`:2748`) hat kein Gegenstück, und der Strom liefert
+  /// nicht nur frische Ortungen** (P77, E-234). Gelesen in `geolocator_apple
+  /// 2.3.14`, `GeolocationHandler.m:157-173`: alte Ortungen verwirft das Paket
+  /// nur für die Einzelabfrage (`:164`, älter als 5 s), der Strom reicht auch
+  /// eine zwischengespeicherte `CLLocation` weiter. Unter Android setzt
+  /// `geolocator_android 5.0.3` kein `setMaxUpdateAgeMillis`
+  /// (`FusedLocationClient.java:102-108`), der Fused-Dienst darf also eine
+  /// Ortung bis zum Intervall alt liefern. Wie alt sie ist, steht nur in ihrer
+  /// eigenen Zeit, [DevicePosition.measuredAtUtc]; das Sammeln prüft sie und
+  /// misst neu, siehe `CollectFactService` und `docs/rebuild/p77-messalter.md`.
   ///
   /// Bewusst kein `AndroidSettings` und kein `AppleSettings`: die Quelle setzt
   /// genau drei Optionen, und keine davon ist plattformabhängig. Eine

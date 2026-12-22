@@ -263,6 +263,15 @@ später ohne Münzen an.
 **Empfehlung:** 1. Lügen kann ein manipuliertes Telefon über das Alter genauso wie
 heute über die Uhrzeit, der Schutz wird also nicht schwächer. **Noch nichts gebaut.**
 
+**Stand P77 (22.12.2026):** Dairens Bedingung (21.12.) ist unter Android nicht
+erfüllbar: `geolocator_android 5.0.3` reicht nur `Location.getTime()` weiter, nicht
+die monotone Fixzeit (`p77-messalter.md`). Der Vertrag `p_measured_at` bleibt; die
+App misst bei unplausiblem Alter einmal neu und sendet nie einen alten Fix. Offen
+bleibt das iPhone mit falsch gestellter Uhr: es sendet, der Server lehnt ab
+(E-237). Lösen ließe sich das nur mit `age_ms` plus eigenem Plattformcode für die
+monotone Fixzeit unter Android, also einer neuen Entscheidung (Paket oder
+Plattformcode). Empfehlung: so lassen, bis Nutzer davon berichten.
+
 ### D14 Kategorienamen auch auf Englisch mitliefern?
 **Lage, gemessen mit P48 (E-129):** `public.facts` liefert `category_id` und dazu
 `kategorie`, das deutsche Label. Das englische aus `app.category_texts` fehlt in der

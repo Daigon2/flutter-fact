@@ -30,6 +30,34 @@ final collectWaitProvider = Provider<Future<void> Function(Duration)>(
   (ref) => Future<void>.delayed,
 );
 
+/// Eine monotone Uhr: die seit einem festen Punkt vergangene Zeit (P77).
+///
+/// Monoton heißt: sie springt nicht, wenn jemand die Uhr des Geräts stellt
+/// oder ein Zeitabgleich sie korrigiert. [Stopwatch] läuft auf der
+/// monotonen Uhr der Plattform. Tests ersetzen sie.
+final collectElapsedProvider = Provider<Duration Function()>((ref) {
+  final Stopwatch watch = Stopwatch()..start();
+  return () => watch.elapsed;
+});
+
+/// Eine Ortung, so wie das Sammeln sie braucht.
+///
+/// Ein Record und kein Typ aus `services/location`: die Anwendungsschicht
+/// eines Features kennt den Ortungsdienst nicht, die Präsentation übersetzt.
+typedef CollectFix = ({
+  double latitude,
+  double longitude,
+  double accuracyMeters,
+  DateTime measuredAtUtc,
+});
+
+/// Fragt einmal nach einer **neuen** Ortung (P77).
+///
+/// Antwortet `null`, wenn innerhalb seiner eigenen Frist keine kommt. Die
+/// Frist gehört dem Anbieter, nicht dem Dienst: nur er weiß, ob überhaupt
+/// ein Ortungsstrom läuft.
+typedef CollectRemeasure = Future<CollectFix?> Function();
+
 /// Der Dienst hinter dem Sammeln auf der Karte.
 final collectFactServiceProvider = Provider<CollectFactService>(
   (ref) => CollectFactService(
@@ -37,6 +65,7 @@ final collectFactServiceProvider = Provider<CollectFactService>(
     isSignedIn: () => ref.read(collectionSignedInProvider),
     now: ref.watch(collectClockProvider),
     wait: ref.watch(collectWaitProvider),
+    elapsed: ref.watch(collectElapsedProvider),
   ),
 );
 
@@ -59,6 +88,25 @@ final collectFactServiceProvider = Provider<CollectFactService>(
 /// Bleibt das Netz weg, steht der Fakt nur in der lokalen Sammlung. Ihn als
 /// `record_offline_collection` nachzutragen (ohne Münzen, so will es das
 /// Schema) gehört zum Abgleich der Sammlung mit dem Server in P09.
+///
+/// ## Alter der Messung und falsche Uhr (P77, D13)
+///
+/// Der Vertrag bleibt `p_measured_at`, die Zeit des Fix selbst. Ein Alter
+/// in Millisekunden ließe sich unter Android nicht belegen:
+/// `geolocator_android` reicht nur `Location.getTime()` weiter, die monotone
+/// Zeit des Fix nicht (`docs/rebuild/p77-messalter.md`). Daraus folgen zwei
+/// Regeln:
+///
+/// * **Unplausibel heißt: einmal neu messen, nie glauben.** Liegt die
+///   Messung nach der Geräteuhr außerhalb des Fensters (zu alt oder aus der
+///   Zukunft), kann das ein alter Fix aus dem Zwischenspeicher sein oder eine
+///   falsche Uhr; unterscheiden lässt es sich nicht. Der Dienst fragt dann
+///   genau einmal über [CollectRemeasure] nach einer neuen Ortung, und die
+///   muss dieselbe Vorprüfung bestehen. Ein alter Fix wird so nie gesendet.
+/// * **Nach der Prüfung zählt die monotone Uhr.** Ob eine Wiederholung noch
+///   im Fenster liegt, rechnet der Dienst aus dem geprüften Alter plus der
+///   seitdem monoton vergangenen Zeit. Ein Stellen der Uhr zwischen zwei
+///   Versuchen ändert daran nichts.
 class CollectFactService {
   /// Erzeugt den Dienst.
   CollectFactService({
@@ -66,6 +114,7 @@ class CollectFactService {
     required this._isSignedIn,
     required this._now,
     required this._wait,
+    required this._elapsed,
   });
 
   /// Die Pausen vor der ersten, zweiten und dritten Wiederholung.
@@ -79,31 +128,57 @@ class CollectFactService {
   final bool Function() _isSignedIn;
   final DateTime Function() _now;
   final Future<void> Function(Duration) _wait;
+  final Duration Function() _elapsed;
 
   /// `null` für Gäste. Wirft [CollectFailure], wenn die Vorprüfung oder der
   /// Server ablehnt.
+  ///
+  /// [remeasure] holt eine neue Ortung, wenn die übergebene nicht im
+  /// Messfenster liegt; ohne ihn bleibt es bei der Ablehnung.
   Future<CollectOutcome?> collect({
     required int factId,
     required double latitude,
     required double longitude,
     required double accuracyMeters,
     required DateTime measuredAtUtc,
+    CollectRemeasure? remeasure,
   }) async {
     if (!_isSignedIn()) {
       return null;
     }
-    final CollectAttempt attempt = CollectAttempt(
+    final String operationId = newOperationId();
+    CollectAttempt attemptOf(CollectFix fix) => CollectAttempt(
       factId: factId,
+      latitude: fix.latitude,
+      longitude: fix.longitude,
+      accuracyMeters: fix.accuracyMeters,
+      measuredAtUtc: fix.measuredAtUtc,
+      operationId: operationId,
+    );
+    CollectAttempt attempt = attemptOf((
       latitude: latitude,
       longitude: longitude,
       accuracyMeters: accuracyMeters,
       measuredAtUtc: measuredAtUtc,
-      operationId: newOperationId(),
-    );
-    final CollectFailure? rejected = attempt.precheck(nowUtc: _now());
+    ));
+    DateTime checkedAt = _now();
+    CollectFailure? rejected = attempt.precheck(nowUtc: checkedAt);
+    if (rejected is CollectMeasurementStale && remeasure != null) {
+      final CollectFix? fresh = await _remeasureOnce(remeasure);
+      if (fresh == null) {
+        throw rejected;
+      }
+      attempt = attemptOf(fresh);
+      checkedAt = _now();
+      rejected = attempt.precheck(nowUtc: checkedAt);
+    }
     if (rejected != null) {
       throw rejected;
     }
+    // Ab hier die monotone Uhr: das geprüfte Alter plus die seitdem
+    // vergangene Zeit, unabhängig davon, ob jemand die Geräteuhr stellt.
+    final Duration ageWhenChecked = checkedAt.difference(attempt.measuredAtUtc);
+    final Duration elapsedWhenChecked = _elapsed();
     for (int retry = 0; ; retry++) {
       try {
         return await _repository.collect(attempt);
@@ -114,10 +189,21 @@ class CollectFactService {
         await _wait(retryDelays[retry]);
         // Außerhalb des Fensters nähme der Server die Messung nicht mehr.
         // Gemeldet wird trotzdem der Netzfehler, er ist der eigentliche Grund.
-        if (attempt.precheck(nowUtc: _now()) != null) {
+        final Duration age = ageWhenChecked + (_elapsed() - elapsedWhenChecked);
+        if (age > CollectAttempt.maxMeasurementAge) {
           rethrow;
         }
       }
+    }
+  }
+
+  /// Fragt genau einmal nach einer neuen Ortung. Ein Fehler zählt wie
+  /// keine Antwort: die Ablehnung der alten Messung bleibt dann stehen.
+  Future<CollectFix?> _remeasureOnce(CollectRemeasure remeasure) async {
+    try {
+      return await remeasure();
+    } on Object {
+      return null;
     }
   }
 }

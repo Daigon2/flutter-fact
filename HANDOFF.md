@@ -16,7 +16,7 @@ steht in den Dokumenten der Tabelle.
 
 ## Stand
 
-**Zuletzt aktualisiert:** 22.12.2026, nach P22 bis P24, P54, P56 bis P58, P17 bis P21b, P25, P59, dem Abgleich P55, P60 bis P66, P44a bis P44d, P67 bis P75, P81, P91 bis P94, P96, Go-live-Plan P80.
+**Zuletzt aktualisiert:** 22.12.2026, nach P22 bis P24, P54, P56 bis P58, P17 bis P21b, P25, P59, dem Abgleich P55, P60 bis P66, P44a bis P44d, P67 bis P75, P77, P81, P91 bis P94, P96, Go-live-Plan P80.
 
 - **35 von 50 Schritten** stehen auf `[x]`: 1 bis 22, 25 bis 27, 31, 33 bis 37,
   39 und 45 bis 47. Davon sind **20, 22 und 31 nur lokal fertig.**
@@ -35,10 +35,10 @@ steht in den Dokumenten der Tabelle.
 ## Als Nächstes
 
 Die Reihenfolge steht in `docs/rebuild/queue.md` und wird nur dort gepflegt.
-Das oberste offene Paket ist dran. Stand 22.12.2026: P72 bis P75, P81, **P91** bis P94 und P96 sind
+Das oberste offene Paket ist dran. Stand 22.12.2026: P72 bis P75, P77, P81, **P91** bis P94 und P96 sind
 gebaut. P91 macht den Datenbank-Stand einspielbar: Dairen prüft diesen einen PR
 gegen eine frische Datenbank und spielt dann alles in einem Schritt ein. Als
-Nächstes P95 (wartet auf Janeks Ja zum Download), P77 und die Store-Pakete (Plan in
+Nächstes P95 (wartet auf Janeks Ja zum Download) und die Store-Pakete (Plan in
 `docs/store/go-live.md`). Was Dairen tun muss, steht englisch in
 `docs/handover/dairen-todo.md`; `AGENTS.md` führt sein Codex dorthin. Diese
 Liste in jedem Paket mitpflegen. Janek hat am 21. und 22.12. J20, J30, J31,
@@ -100,6 +100,15 @@ Die letzten fünf Einträge, neueste zuerst. Wer einen neuen einträgt, streicht
 den ältesten; die vollständigen Einträge bis zum 04.09.2026 stehen im Archiv
 `docs/protocol/2026-08-bis-12.md`, neuere werden dort angehängt.
 
+### 22.12.2026, Messalter beim Sammeln (P77)
+
+Die App misst genau einmal neu, wenn das Alter eines Fixes unplausibel ist
+(höchstens 10 s), und schickt nie einen alten Fix. Wiederholungen nach
+Netzfehlern laufen auf der monotonen Uhr. Der Vertrag bleibt `p_measured_at`,
+keine Migration. **Überraschend:** Dairens `age_ms` ist unter Android nicht
+erfüllbar, `geolocator_android` reicht nur `Location.getTime()` weiter, nicht
+die monotone Fixzeit. Ein iPhone mit falscher Uhr wird weiter abgelehnt (E-237, D13).
+
 ### 22.12.2026, Teststadt-Prüfung in der CI (P75)
 
 Gate 5d lässt `pruefen.sh` in der Wegwerf-Datenbank der CI laufen (D12). Davor
@@ -135,12 +144,3 @@ Tagesgeschichte (erst nach der Auflösung) teilen einen Satz und einen Link auf
 `www.fact-guide.com/fact/<id>` bzw. `/daily/<id>`, ohne Nutzerkennung. Ohne
 Teilen-Menü wird kopiert, sonst der Link gezeigt. **Überraschend:** die Website
 kennt diese Adressen noch nicht; jeder geteilte Link liefe heute ins Leere (J80).
-
-### 22.12.2026, Redaktionsverträge für die Pipeline (P93)
-
-Der Entwurfsweg nimmt jetzt Anreißer (1 bis 60 Zeichen), eine externe Kennung
-gegen Doppel-Importe, Hinweise zum Rätsel und bei der Freigabe fehlende
-Übersetzungen an, alles gegen `private.app_languages()` und ohne service_role.
-Englische Vertragstabelle für Dairen in `docs/rebuild/p93-redaktionsvertraege.md`,
-vier Festlegungen als D33. **Überraschend:** ein zweiter Import desselben Fakts
-scheiterte bisher nicht klar, jetzt kommt `23505` mit der Fakt-ID im `detail`.
