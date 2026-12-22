@@ -16,7 +16,7 @@ steht in den Dokumenten der Tabelle.
 
 ## Stand
 
-**Zuletzt aktualisiert:** 22.12.2026, nach P22 bis P24, P54, P56 bis P58, P17 bis P21b, P25, P59, dem Abgleich P55, P60 bis P66, P44a bis P44d, P67 bis P75, P77, P81 bis P86, P89, P90, P91 bis P94, P96, Go-live-Plan P80.
+**Zuletzt aktualisiert:** 22.12.2026, nach P22 bis P24, P54, P56 bis P58, P17 bis P21b, P25, P59, dem Abgleich P55, P60 bis P66, P44a bis P44d, P67 bis P75, P77, P81 bis P86, P89 bis P94, P96, P97, Go-live-Plan P80.
 
 - **35 von 50 Schritten** stehen auf `[x]`: 1 bis 22, 25 bis 27, 31, 33 bis 37,
   39 und 45 bis 47. Davon sind **20, 22 und 31 nur lokal fertig.**
@@ -35,19 +35,18 @@ steht in den Dokumenten der Tabelle.
 ## Als Nächstes
 
 Die Reihenfolge steht in `docs/rebuild/queue.md` und wird nur dort gepflegt.
-Das oberste offene Paket ist dran. Stand 22.12.2026: P72 bis P75, P77, P81 bis P86, P89, P90, **P91** bis P94 und P96 sind
-gebaut. P91 macht den Datenbank-Stand einspielbar: Dairen prüft diesen einen PR
-gegen eine frische Datenbank und spielt dann alles in einem Schritt ein. Als
-Nächstes P95 (wartet auf Janeks Ja zum Download) und die Store-Pakete (Plan in
-`docs/store/go-live.md`). Was Dairen tun muss, steht englisch in
-`docs/handover/dairen-todo.md`; `AGENTS.md` führt sein Codex dorthin. Diese
-Liste in jedem Paket mitpflegen. Janek hat am 21. und 22.12. J20, J30, J31,
-J37 bis J39, J49 und J69 bis J77 entschieden: unter anderem Website
-`www.fact-guide.com`, App-Kennung `com.factguide.app`, Sentry, Teilen, jeder
-Fakt in jeder Sprache. Offen an Janek: J76 (Mailanbieter, Empfehlung Brevo),
-J78 (Hinweis-Knopf), J79, J80 (Website-Seiten für geteilte Links), die Wortlaute J41, J42, J60, J66, J68, J72. **Der
-wichtigste Termin ist T0**: Backend live mit Inhalten und Mailversand. Erst
-danach kann der Pflichttest bei Google (12 Tester, 14 Tage) sinnvoll starten.
+Das oberste offene Paket ist dran. Stand 22.12.2026: P72 bis P75, P77, P81 bis P86,
+P89, P90, **P91** bis P94, P96 und P97 sind gebaut. P91 macht den Datenbank-Stand
+einspielbar: Dairen prüft gegen eine frische Datenbank und spielt alles in einem
+Schritt ein. Offen in der Warteschlange: P95 (wartet auf Janeks Ja zum Download),
+P87 Screenshots, P88 Sentry, P41 (ORS-Schlüssel bei Dairen), P14b, P49. Was Dairen
+tun muss, steht englisch in `docs/handover/dairen-todo.md`; `AGENTS.md` führt sein
+Codex dorthin. Diese Liste in jedem Paket mitpflegen. **Blockiert das Einreichen:**
+Löschen per Mail reicht den Stores voraussichtlich nicht (E-258), P79 und D10 vorher.
+Offen an Janek: J76 Mailanbieter, J78 bis J86 (darunter Website-Adressen J81,
+Store-Texte J85), Wortlaute J41, J42, J60, J66, J68, J72, rechtliche Prüfung von
+`docs/legal/`. **Der wichtigste Termin ist T0**: Backend live mit Inhalten und
+Mailversand. Erst danach startet der Pflichttest bei Google (12 Tester, 14 Tage).
 
 Eine Frage an Dairen prägt den Ablauf (`docs/rebuild/fragen.md`): D2, wie
 Migrationen von `main` live kommen. Eine Teststadt gibt es in Produktion nicht
@@ -100,6 +99,15 @@ Die letzten fünf Einträge, neueste zuerst. Wer einen neuen einträgt, streicht
 den ältesten; die vollständigen Einträge bis zum 04.09.2026 stehen im Archiv
 `docs/protocol/2026-08-bis-12.md`, neuere werden dort angehängt.
 
+### 22.12.2026, Melden im Leser des Reisebuchs (P97)
+
+Der Leser zeigt unter jeder Seite dieselben Knöpfe wie die Akte: „Geschichte
+melden“ und bei Nutzer-Geschichten „Verfasser blockieren“, nicht an archivierten
+Fakten. Nach einem Block fällt die Geschichte aus dem Reisebuch. Rätsel im Leser
+fragt J86 (Empfehlung: bei J39 bleiben). **Überraschend:** eigene Geschichten
+erkennt die App nicht, weil `public.facts` kein `created_by` liefert; man sieht
+an der eigenen Geschichte „Verfasser blockieren“ (E-260, braucht Dairen).
+
 ### 22.12.2026, Prüferpaket (P85)
 
 `docs/store/prueferpaket.md`: Prüfnotizen DE/EN, Ablauf für das Prüferkonto
@@ -129,23 +137,3 @@ Android signiert Release-Bundles nur noch über ein nicht eingechecktes
 Alle 64-Bit-Bibliotheken bestehen die 16-KB-Ausrichtung. **Überraschend:**
 `flutter build appbundle` endet trotz fertigem Bundle mit Exit 1, weil auf dem
 Rechner die SDK Command-line Tools fehlen (E-252); das AAB selbst ist ungemessen (E-253).
-
-### 22.12.2026, Pflichtangaben in der App (P83)
-
-Unter „Rechtliches & Konto“ stehen Impressum (in der App, Anschrift noch als
-sichtbarer Platzhalter, E-250), „Hilfe und Kontakt“ per Mail an
-support@fact-guide.com, die Open-Source-Lizenzen und die Version. Die Karte
-nennt immer OpenStreetMap, OpenFreeMap und OpenMapTiles; ein Tipp öffnet die
-OSM-Seite. Der Standort-Satz sagt jetzt auch, dass eine eingereichte Geschichte
-ihren Ort mitschickt (E-238, J84). **Überraschend:** MapLibre zeigte nur ein
-kleines „i“, und das verschwand unter der Tab-Leiste (E-248).
-
-### 22.12.2026, Melden und Blockieren (P84)
-
-Server: Meldungen zu Geschichten und Spielern, Blocks, Namensfilter, 82
-pgTAP-Prüfungen (Migration 20261222120000, Schema-Vertrag zur Freigabe als
-D35). App: Melden und Blockieren in der Akte und auf fremden Spielerkarten,
-„Nicht erlaubt“ am Namensfeld, ohne Serverfunktion ein klarer Hinweis. Offen:
-eine Liste zum Aufheben von Blocks (E-245). **Überraschend:** die Fremdschlüssel
-auf Profile stehen auf `restrict`; der Löschweg aus P79 muss Blocks und
-Meldungen erst entfernen, sonst scheitert das Löschen eines Kontos.

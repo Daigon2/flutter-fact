@@ -423,10 +423,11 @@ und Dairen und nie im Repository. Reihenfolge nach Vorlaufzeit.
   Prüferkonto (was darin gesammelt, gekauft und eingereicht sein muss),
   Drehbuch für das Video vom Sammeln, Leitfaden für die Tester. In `docs/store/`.
   Erledigt am 22.12.2026: `docs/store/prueferpaket.md` (fern von München geht kein Sammeln, kein Rätsel, keine Schnitzeljagd, kein Zugang an der Prüfung vorbei; Konto legt Janek nach T0 durch echtes Spielen an), E-257 im iOS-Manifest und E-256 in Datenschutz und Löschseiten behoben, neu E-259.
-- [ ] **P97 Melden im Leser des Reisebuchs** (E-259). „Geschichte melden“ und
+- [x] **P97 Melden im Leser des Reisebuchs** (E-259). „Geschichte melden“ und
   bei Nutzer-Geschichten „Verfasser blockieren“ auch im Leser, nicht nur in
   der Akte direkt nach dem Sammeln. Ob die Rätsel eines gesammelten Fakts dort
   ebenfalls erreichbar sein sollen, ist eine Frage an Janek.
+  Erledigt am 22.12.2026: dieselben P84-Knöpfe unter jeder Seite des Lesers (`readerStoryModerationActions`), nicht an archivierten Fakten, nach einem Block fällt die Geschichte aus dem Reisebuch; Rätsel als J86, neu E-260.
 - [ ] **P87 Screenshots** für beide Stores, Deutsch und Englisch, möglichst
   automatisch aus Golden- oder Integrationstests erzeugt.
 - [ ] **P88 Absturzberichte mit Sentry** (J77). Gepinnt hinter einem Port, EU,

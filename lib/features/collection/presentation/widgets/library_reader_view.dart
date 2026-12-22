@@ -79,6 +79,7 @@ import 'package:fact_app/features/collection/presentation/library_reader_look.da
 import 'package:fact_app/features/collection/presentation/widgets/library_reader_footer.dart';
 import 'package:fact_app/features/facts/application/fact_category.dart';
 import 'package:fact_app/features/facts/application/fact_speech_providers.dart';
+import 'package:fact_app/features/facts/domain/entities/fact.dart';
 import 'package:fact_app/features/facts/domain/fact_prose.dart';
 import 'package:fact_app/features/facts/domain/spoken_fact_text.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_id.dart';
@@ -94,6 +95,7 @@ class LibraryReaderView extends ConsumerWidget {
     required this.page,
     required this.onOpenFact,
     this.onBack,
+    this.moderation,
     super.key,
   });
 
@@ -129,6 +131,15 @@ class LibraryReaderView extends ConsumerWidget {
 
   /// Einen Nachbarn öffnen. Bekommt dessen Kennung.
   final void Function(FactId factId) onOpenFact;
+
+  /// Melden und Blockieren unter dem Text (P97, E-259), oder `null`.
+  ///
+  /// Kein Gegenstück in der PWA, die hat beides nirgends (E-243). Von außen,
+  /// weil beides `moderation` gehört, und mit derselben Regel wie die Akte
+  /// (`FactPage.moderation`): nicht an einem archivierten Fakt, der ist für
+  /// niemanden mehr öffentlich. Ohne diesen Weg meldete nur, wer die Akte
+  /// direkt nach dem Sammeln noch offen hat.
+  final Widget? Function(Fact fact)? moderation;
 
   /// Die Deckkraft der Fläche der Kategorie-Pille, `${city.color}1F`
   /// (`:1637`).
@@ -192,6 +203,15 @@ class LibraryReaderView extends ConsumerWidget {
                           _title(content, cityColor, cityDark, palette),
                           const SizedBox(height: libraryReaderTitleGap),
                           ..._paragraphs(content, cityColor, palette),
+                          if (!page.fact.isArchived)
+                            if (moderation?.call(page.fact)
+                                case final Widget actions)
+                              Padding(
+                                padding: const EdgeInsets.only(
+                                  top: libraryReaderParagraphGap,
+                                ),
+                                child: actions,
+                              ),
                         ],
                       ),
                     ),

@@ -156,6 +156,12 @@ Rules for any change: `CLAUDE.md` (applies to Codex too), rules at the top of
    link), P74 (password reset return) and the fix-age evidence of P77 on a
    real device, and consider being one of the 12 testers.
 
+7. **Own stories are not recognisable (E-260, P97).** `public.facts` does not
+   expose `created_by`, so the app shows "block author" under the user's own
+   story, and tapping it ends in a wrong "no longer exists" message. Please
+   expose a boolean such as `is_mine` (not the raw author id) or tell Claude
+   which existing field to use.
+
 ## Should, can wait until after launch
 
 1. **Language rule, for information.** Janek decided (21.12.2026, final): every

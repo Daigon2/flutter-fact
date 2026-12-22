@@ -99,8 +99,14 @@ ohne Migration. Schon vergebene Namen prüft niemand nach.
   voneinander und nicht von `moderation` wissen dürfen.
 - Melden öffnet ein Blatt mit Gründen und einem optionalen Satz; Blockieren
   fragt erst. Ohne Konto sagt die App das sofort, ohne Netz.
+- Seit P97 stehen dieselben Knöpfe auch unter jeder Seite im Leser des
+  Reisebuchs (`CollectionPage.moderation`, `readerStoryModerationActions`),
+  mit derselben Regel wie in der Akte (E-259).
 - Nach einem Block lädt die Karte neu und die Akte geht zurück, oder die
-  Rangliste lädt neu und die Spielerkarte schließt sich.
+  Rangliste lädt neu und die Spielerkarte schließt sich. Im Leser fällt die
+  Geschichte aus dem Reisebuch, und das Inhaltsverzeichnis steht wieder da.
+- Eigene Geschichten erkennt die App nicht, weil `public.facts` kein
+  `created_by` liefert; dort steht also auch „Verfasser blockieren“ (E-260).
 - An der eigenen Zeile der Rangliste und an archivierten Fakten gibt es keine
   Aktionen.
 - `PGRST202` (Funktion fehlt, solange die Migration nicht eingespielt ist)

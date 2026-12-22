@@ -85,6 +85,7 @@ void main() {
     Brightness brightness = Brightness.light,
     double bottomBar = 0,
     LibraryVolume? volume,
+    Widget? Function(Fact fact)? moderation,
   }) async {
     tester.view
       ..physicalSize = const Size(390, 1200) * 3
@@ -111,6 +112,7 @@ void main() {
               page: page,
               onBack: onBack,
               onOpenFact: onOpenFact ?? (FactId _) {},
+              moderation: moderation,
             ),
           ),
         ),
@@ -869,6 +871,100 @@ void main() {
         LibraryReaderPalette.of(Brightness.dark),
         same(LibraryReaderPalette.dark),
       );
+    });
+  });
+
+  // P97 (E-259): Melden und Blockieren auch im Leser, nicht nur in der Akte.
+  // Die Knöpfe gehören `moderation`; der Leser bekommt sie von außen, wie die
+  // Akte (`FactPage.moderation`), und zeigt sie unter dem letzten Absatz.
+  group('Melden und Blockieren (P97)', () {
+    const Key slotKey = Key('test-moderation-slot');
+
+    testWidgets('steht unter dem Text und bekommt den Fakt dieser Seite', (
+      tester,
+    ) async {
+      final List<FactId> asked = <FactId>[];
+      final Fact story = factWith(
+        id: 7,
+        body: 'Erster Absatz.',
+        bodyToday: 'Heute steht er noch.',
+      ).copyWith(isUserCreated: true);
+      await pumpReader(
+        tester,
+        page: single(story),
+        moderation: (Fact fact) {
+          asked.add(fact.id);
+          return const SizedBox(key: slotKey, height: 48);
+        },
+      );
+
+      expect(find.byKey(slotKey), findsOneWidget);
+      expect(asked, everyElement(const FactId(7)));
+      expect(
+        find.descendant(
+          of: find.byKey(LibraryReaderView.scrollKey),
+          matching: find.byKey(slotKey),
+        ),
+        findsOneWidget,
+        reason: 'die Knöpfe laufen mit dem Text, nicht über der Fußleiste',
+      );
+      expect(
+        tester.getTopLeft(find.byKey(slotKey)).dy,
+        greaterThan(
+          tester
+              .getBottomLeft(find.byKey(LibraryReaderView.paragraphKey(4)))
+              .dy,
+        ),
+      );
+    });
+
+    testWidgets('an einem archivierten Fakt nicht, wie in der Akte', (
+      tester,
+    ) async {
+      final List<FactId> asked = <FactId>[];
+      await pumpReader(
+        tester,
+        page: single(factWith(id: 8, body: 'Text.').copyWith(isArchived: true)),
+        moderation: (Fact fact) {
+          asked.add(fact.id);
+          return const SizedBox(key: slotKey, height: 48);
+        },
+      );
+
+      expect(find.byKey(slotKey), findsNothing);
+      expect(asked, isEmpty);
+    });
+
+    testWidgets('ein Tipp auf die Knöpfe blättert nicht', (tester) async {
+      final Fact middle = factWith(id: 2, body: 'Text.');
+      final List<FactId> opened = <FactId>[];
+      int taps = 0;
+      await pumpReader(
+        tester,
+        page: LibraryReaderPage(
+          fact: middle,
+          number: 2,
+          count: 3,
+          previous: factWith(id: 1),
+          next: factWith(id: 3),
+        ),
+        onOpenFact: opened.add,
+        moderation: (Fact fact) => Align(
+          alignment: Alignment.centerRight,
+          child: TextButton(
+            key: slotKey,
+            onPressed: () => taps++,
+            child: const Text('Melden'),
+          ),
+        ),
+      );
+
+      // Rechts liegt das Drittel, das vorwärts blättert. Der Knopf gewinnt.
+      await tester.tap(find.byKey(slotKey));
+      await tester.pumpAndSettle();
+
+      expect(taps, 1);
+      expect(opened, isEmpty);
     });
   });
 }

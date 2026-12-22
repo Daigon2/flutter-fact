@@ -37,7 +37,7 @@ und die Prüfung der Supabase-Werte (`lib/app/bootstrap.dart:177,291`).
 | Kiosk ansehen und mit Münzen kaufen | ja, mit Konto und genug Münzen | `kiosk_page.dart:24` |
 | Rangliste und Spielerkarte | ja, wenn andere Spieler Punkte haben | `20261218110000_ranking_city_week.sql:89-99` |
 | Spieler melden und blockieren | ja, auf der Spielerkarte | `moderation_composition.dart:41-54` |
-| Geschichte melden, Verfasser blockieren | ja, in der Akte eines gemerkten Fakts (Teilansicht) | `app_routes.dart:450` |
+| Geschichte melden, Verfasser blockieren | ja, in der Akte eines gemerkten Fakts (Teilansicht) und seit P97 unter jeder Seite im Leser des Reisebuchs | `app_routes.dart:450`, `moderation_composition.dart` (`readerStoryModerationActions`) |
 | Geschichte einreichen | technisch ja, ab 5 gesammelten Fakten; fern jeder Stadt geht sie ohne Stadt ein und wird bei der Prüfung abgelehnt | `creator_profile_hint.dart:6`, `creator_city.dart:4-9` |
 | Konto anlegen | ja, mit Bestätigungsmail (braucht SMTP, `dairen-todo.md`, Must before T0, Punkt 5) | `signup_notifier.dart:210-214` |
 | Konto löschen | heute nur per vorbereiteter Mail (E-258) | `account_deletion.dart:25` |

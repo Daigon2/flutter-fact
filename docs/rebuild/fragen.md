@@ -733,6 +733,31 @@ ergänzen, ohne Migration.
 
 ## An Janek
 
+### J86 Rätsel eines gesammelten Fakts im Reisebuch?
+**Lage, gesehen mit P97 (E-259):** Die Rätsel zu einem Fakt stehen nur in der
+Akte, und zwar erst nach dem Sammeln. So hast du es mit J39 entschieden
+(„Rätsel nur vor Ort in der Akte“). Die Akte öffnet sich aber direkt nach dem
+Sammeln, und wer sie schließt, landet beim nächsten Mal im Leser des
+Reisebuchs. Dort gibt es seit P97 „Geschichte melden“, aber keine Rätsel. Wer
+die Akte zu früh zumacht, kommt an ungelöste Rätsel dieses Fakts womöglich
+nicht mehr heran. Nicht gemessen ist, ob ein erneuter Tipp auf den goldenen
+Ballon vor Ort die Akte wieder öffnet.
+**Frage:** Sollen die Rätsel eines gesammelten Fakts auch im Leser des
+Reisebuchs stehen?
+**Möglichkeiten:**
+1. Nein, bei J39 bleiben. Dafür sicherstellen, dass ein Tipp auf den Ballon
+   eines gesammelten Fakts vor Ort die Akte mit den Rätseln wieder öffnet
+   (erst messen, dann bei Bedarf bauen).
+2. Ja, unter dem Text im Leser, dieselben Rätsel wie in der Akte. Dann sind sie
+   auch zu Hause lösbar, und J39 ist zurückgenommen.
+3. Im Leser nur ein Hinweis „Rätsel offen, vor Ort lösbar“ ohne die Rätsel
+   selbst.
+
+**Empfehlung:** 1. Die Begründung aus J39 gilt weiter: viele Fragen lassen sich
+nur vor Ort beantworten, und zu Hause verbraucht man die zwei Versuche mit
+Raten. Es fehlt nur der Weg zurück vor Ort, nicht ein zweiter Ort für die
+Rätsel. Nicht gebaut; P97 hat nur das Melden in den Leser gebracht.
+
 ### J85 Store-Texte für Google Play und App Store freigeben
 **Lage, mit P86:** Titel, Kurz- und Langtext, Apples Untertitel, Werbetext und
 Schlüsselwörter stehen Deutsch und Englisch in `docs/store/eintrag-google-play.md`
