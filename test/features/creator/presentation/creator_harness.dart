@@ -16,8 +16,13 @@ import 'package:fact_app/features/creator/presentation/widgets/creator_balloon.d
 import 'package:fact_app/features/discovery/presentation/widgets/map_attribution.dart';
 import 'package:fact_app/features/facts/application/fact_category.dart';
 import 'package:fact_app/features/facts/presentation/widgets/fact_story_preview.dart';
+import 'package:fact_app/map/application/map_host_providers.dart';
 import 'package:fact_app/map/domain/map_camera.dart';
+import 'package:fact_app/map/domain/map_host.dart';
+import 'package:fact_app/map/domain/map_overlay.dart';
+import 'package:fact_app/map/domain/map_overlay_tap.dart';
 import 'package:fact_app/map/domain/map_position.dart';
+import 'package:fact_app/map/domain/map_screen_point.dart';
 import 'package:fact_app/map/domain/map_spot_name.dart';
 import 'package:fact_app/map/domain/map_spot_picker.dart';
 import 'package:fact_app/services/location/device_position.dart';
@@ -44,6 +49,22 @@ class CreatorHarness {
 
   /// Ob die Karte fuhr (`true`) oder sprang.
   final List<bool> rides = <bool>[];
+
+  /// Wie spät es ist.
+  DateTime now = DateTime.utc(2026, 12, 22, 12);
+
+  /// Wer angemeldet ist, siehe [signIn].
+  String? who;
+
+  /// Meldet jemanden an oder ab, während die Seite offen ist.
+  Future<void> signIn(WidgetTester tester, String? account) async {
+    who = account;
+    ProviderScope.containerOf(
+      tester.element(find.byType(Scaffold).last),
+    ).invalidate(creatorAccountProvider);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+  }
 
   /// Wie die Karte die Stelle nennt.
   MapSpotName? spotName;
@@ -119,7 +140,10 @@ class CreatorHarness {
     bool stillness = false,
     bool hasSearch = true,
     bool citiesKnown = true,
+    CreatorEntry? entry,
+    MapHost? host,
   }) async {
+    who = account;
     tester.view
       ..physicalSize = size * 3
       ..devicePixelRatio = 3
@@ -131,7 +155,10 @@ class CreatorHarness {
           languagePreferenceStoreProvider.overrideWithValue(
             InMemoryLanguagePreferenceStore(language),
           ),
-          creatorAccountProvider.overrideWith((ref) => account),
+          creatorAccountProvider.overrideWith((ref) => who),
+          creatorEntryProvider.overrideWith(() => _FirstEntry(entry)),
+          creatorClockProvider.overrideWithValue(() => now),
+          if (host != null) mapHostProvider.overrideWithValue(host),
           submissionRepositoryProvider.overrideWithValue(server),
           creatorDraftStoreProvider.overrideWithValue(store),
           locationServiceProvider.overrideWithValue(gps),
@@ -199,6 +226,140 @@ class CreatorHarness {
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
   }
+}
+
+class _FirstEntry extends CreatorEntries {
+  _FirstEntry(this.first);
+
+  final CreatorEntry? first;
+
+  @override
+  CreatorEntry? build() => first;
+}
+
+/// Eine Hauptkarte, auf die man lange drücken kann. Ein Grad ist
+/// [pointsPerDegree] Punkte, die Mitte liegt bei 200 | 400.
+class FakePressMap implements MapHost {
+  FakePressMap({this.zoom = 16});
+
+  static const double pointsPerDegree = 1000;
+  double zoom;
+  double latitude = 48.1;
+  double longitude = 11.5;
+
+  final StreamController<MapPosition> _presses =
+      StreamController<MapPosition>.broadcast();
+  final StreamController<MapCameraView> _cameras =
+      StreamController<MapCameraView>.broadcast();
+  final StreamController<MapOverlayPointTap> _taps =
+      StreamController<MapOverlayPointTap>.broadcast();
+  final StreamController<MapOverlayGroupTap> _groups =
+      StreamController<MapOverlayGroupTap>.broadcast();
+
+  Future<void> press(
+    WidgetTester tester, {
+    double latitude = 48.1,
+    double longitude = 11.5,
+  }) async {
+    _presses.add(MapPosition(latitude: latitude, longitude: longitude));
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> tapFact(WidgetTester tester) => tapPoint(tester, '7');
+
+  Future<void> tapPoint(
+    WidgetTester tester,
+    String id, {
+    String overlay = 'discovery.facts',
+  }) async {
+    _taps.add(
+      MapOverlayPointTap(
+        overlayId: overlay,
+        pointId: id,
+        position: const MapPosition(latitude: 48.1, longitude: 11.5),
+      ),
+    );
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> tapCluster(WidgetTester tester) async {
+    _groups.add(
+      const MapOverlayGroupTap(
+        overlayId: 'discovery.facts',
+        position: MapPosition(latitude: 48.1, longitude: 11.5),
+      ),
+    );
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> moveTo(
+    WidgetTester tester, {
+    double? latitude,
+    double? zoom,
+  }) async {
+    this.latitude = latitude ?? this.latitude;
+    this.zoom = zoom ?? this.zoom;
+    _cameras.add(camera);
+    await tester.pumpAndSettle();
+  }
+
+  @override
+  MapCameraView get camera =>
+      CreatorHarness.cameraAt(latitude, longitude, zoom);
+
+  @override
+  Stream<MapPosition> get longPresses => _presses.stream;
+
+  @override
+  Stream<MapCameraView> get cameraChanges => _cameras.stream;
+
+  @override
+  Stream<MapOverlayPointTap> get pointTaps => _taps.stream;
+
+  @override
+  Stream<MapOverlayGroupTap> get groupTaps => _groups.stream;
+
+  /// Im Geräteraster, wie das SDK: das Telefon hat Faktor 3.
+  @override
+  Future<List<MapScreenPoint?>> projectToScreen(
+    List<MapPosition> positions,
+  ) async {
+    projections++;
+    return <MapScreenPoint?>[
+      for (final MapPosition p in positions)
+        MapScreenPoint(
+          xInScreenPixels:
+              (200 + (p.longitude - longitude) * pointsPerDegree) * 3,
+          yInScreenPixels:
+              (400 - (p.latitude - latitude) * pointsPerDegree) * 3,
+          isInFrontOfCamera: true,
+        ),
+    ];
+  }
+
+  /// Wie oft jemand Bildschirmlagen wollte.
+  int projections = 0;
+
+  /// Was in der Karte liegt, und welche Bilder sie kennt.
+  final Map<String, MapOverlay> overlays = <String, MapOverlay>{};
+  final Set<String> images = <String>{};
+  int overlayCalls = 0;
+
+  @override
+  void registerOverlayImages(List<MapOverlayImage> images) => this.images
+      .addAll(<String>[for (final MapOverlayImage i in images) i.styleId]);
+
+  @override
+  void setOverlay(MapOverlay overlay) {
+    overlayCalls++;
+    overlays[overlay.id] = overlay;
+  }
+
+  @override
+  void removeOverlay(String overlayId) => overlays.remove(overlayId);
+
+  @override
+  Object? noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
 /// Eine Karte, die sofort da ist, wo man sie hinschickt.

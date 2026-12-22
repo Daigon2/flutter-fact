@@ -303,6 +303,11 @@ void main() {
       ]);
     });
 
+    test('eine feste Größe wächst nicht mit der Karte', () {
+      expect(overlayPointProperties(hasFixedSize: true).iconSize, 1);
+      expect(overlayPointProperties().iconSize, overlayPointSizeExpression);
+    });
+
     test('die Filter trennen Gruppen von einzelnen Punkten', () {
       expect(groupFilter, <Object>['has', 'point_count']);
       expect(singlePointFilter, <Object>[
@@ -1290,6 +1295,56 @@ void main() {
         expect(tap.overlayId, 'events.today');
       });
     });
+
+    group('eine Überlagerung unter einer anderen (P107)', () {
+      const MapOverlay under = MapOverlay(
+        id: 'creator.stories',
+        points: <MapOverlayPoint>[point],
+        below: 'discovery.facts',
+      );
+      String? belowOf(String layerId) => driver.layers
+          .lastWhere((RecordedLayer layer) => layer.layerId == layerId)
+          .belowLayerId;
+
+      test('liegt die andere schon da, kommt sie unter deren unterste '
+          'Ebene', () async {
+        host
+          ..bindSurface(driver)
+          ..setOverlay(grouped)
+          ..setOverlay(under);
+        await host.debugSettled;
+        expect(belowOf('creator.stories.points'), 'discovery.facts.groups');
+      });
+
+      test(
+        'kommt die andere danach, legt die sich von selbst darüber',
+        () async {
+          host
+            ..bindSurface(driver)
+            ..setOverlay(under)
+            ..setOverlay(grouped);
+          await host.debugSettled;
+          expect(belowOf('creator.stories.points'), isNull);
+          expect(
+            driver.calls.indexOf('addSymbolLayer:creator.stories.points'),
+            lessThan(
+              driver.calls.indexOf('addCircleLayer:discovery.facts.groups'),
+            ),
+          );
+        },
+      );
+
+      test('gibt es die andere nicht mehr, wird trotzdem gezeichnet', () async {
+        host
+          ..bindSurface(driver)
+          ..setOverlay(grouped)
+          ..setOverlay(under)
+          ..removeOverlay('discovery.facts');
+        await host.debugSettled;
+        expect(belowOf('creator.stories.points'), isNull);
+        expect(host.debugInstalledOverlayIds, <String>['creator.stories']);
+      });
+    });
   });
 }
 
@@ -1299,11 +1354,13 @@ class RecordedLayer {
     required this.layerId,
     required this.minzoom,
     required this.filter,
+    required this.belowLayerId,
   });
 
   final String layerId;
   final double? minzoom;
   final Object? filter;
+  final String? belowLayerId;
 }
 
 /// Ein Aufruf von `addLineLayer`, wie er ankam (P27d).
@@ -1368,10 +1425,16 @@ class RecordingOverlayDriver implements MapOverlayDriver {
     double? minzoom,
     double? maxzoom,
     Object? filter,
+    String? belowLayerId,
   }) async {
     calls.add('addCircleLayer:$layerId');
     layers.add(
-      RecordedLayer(layerId: layerId, minzoom: minzoom, filter: filter),
+      RecordedLayer(
+        layerId: layerId,
+        minzoom: minzoom,
+        filter: filter,
+        belowLayerId: belowLayerId,
+      ),
     );
   }
 
@@ -1383,10 +1446,16 @@ class RecordingOverlayDriver implements MapOverlayDriver {
     double? minzoom,
     double? maxzoom,
     Object? filter,
+    String? belowLayerId,
   }) async {
     calls.add('addSymbolLayer:$layerId');
     layers.add(
-      RecordedLayer(layerId: layerId, minzoom: minzoom, filter: filter),
+      RecordedLayer(
+        layerId: layerId,
+        minzoom: minzoom,
+        filter: filter,
+        belowLayerId: belowLayerId,
+      ),
     );
   }
 

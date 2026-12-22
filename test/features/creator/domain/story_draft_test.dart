@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:fact_app/features/creator/domain/story_draft.dart';
 import 'package:fact_app/features/creator/domain/story_place.dart';
+import 'package:fact_app/features/creator/domain/submission_repository.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// Entwurf, Prüfung und Nutzlast des Creators (P66).
@@ -174,5 +175,95 @@ void main() {
         const StoryDraft(),
       );
     });
+  });
+
+  group('Überarbeiten (P107)', () {
+    const MyStory returned = MyStory(
+      id: 's9',
+      state: SubmissionState.rejected,
+      title: 'Klavier',
+      body: 'Es stand hier.',
+      languageCode: 'en',
+      categoryId: 'myth',
+      source: 'Oma',
+      place: StoryPlace(latitude: 48.1, longitude: 11.5),
+      reviewNote: 'Wann war das?',
+    );
+
+    test('übernimmt alles und beginnt beim Text', () {
+      final StoryDraft draft = StoryDraft.revising(returned);
+      expect(draft.step, StoryStep.write);
+      expect(draft.title, 'Klavier');
+      expect(draft.body, 'Es stand hier.');
+      expect(draft.languageCode, 'en');
+      expect(draft.categoryId, 'myth');
+      expect(draft.source, 'Oma');
+      expect(draft.place, returned.place);
+      expect(draft.revision, (id: 's9', note: 'Wann war das?'));
+      expect(draft.attempt, isNull);
+    });
+
+    test('ohne Ort beginnt es bei der Karte', () {
+      final StoryDraft draft = StoryDraft.revising(
+        const MyStory(
+          id: 's9',
+          state: SubmissionState.rejected,
+          title: 'Klavier',
+          body: 'Es stand hier.',
+        ),
+      );
+      expect(draft.step, StoryStep.place);
+      expect(draft.isEmpty, isFalse);
+    });
+
+    test('der Verweis geht mit und übersteht Ändern und Speichern', () {
+      final StoryDraft draft = StoryDraft.revising(returned)
+          .written('Es stand 1998 hier.', languageCode: 'de')
+          .copyWith(title: 'Das Klavier');
+      expect(draft.payload(languageCode: 'de')['revises_submission_id'], 's9');
+      expect(StoryDraft.fromJson(draft.toJson()), draft);
+      expect(
+        ready().payload(languageCode: 'de'),
+        isNot(contains('revises_submission_id')),
+      );
+    });
+
+    test('ist alles gelöscht, gehört der neue Text nicht mehr zur alten '
+        'Geschichte', () {
+      StoryDraft body(StoryDraft d, String text) =>
+          d.written(text, languageCode: 'de');
+      final List<StoryDraft Function(StoryDraft)> clearing =
+          <StoryDraft Function(StoryDraft)>[
+            (StoryDraft d) => d.copyWith(title: ' '),
+            (StoryDraft d) => d.copyWith(source: ''),
+            (StoryDraft d) => body(d, ' '),
+          ];
+      // Gleich, welches Feld als letztes leer wird.
+      for (int last = 0; last < clearing.length; last++) {
+        StoryDraft draft = StoryDraft.revising(returned);
+        for (int i = 1; i <= clearing.length; i++) {
+          expect(draft.revision, isNotNull);
+          draft = clearing[(last + i) % clearing.length](draft);
+        }
+        expect(draft.revision, isNull);
+        final StoryDraft other = body(
+          draft,
+          'Etwas ganz anderes.',
+        ).copyWith(title: 'Brunnen');
+        expect(
+          other.payload(languageCode: 'de'),
+          isNot(contains('revises_submission_id')),
+        );
+      }
+    });
+  });
+
+  test('ein Entwurf nur mit Ort enthält noch nichts, was fehlen würde', () {
+    const StoryPlace place = StoryPlace(latitude: 1, longitude: 1);
+    expect(const StoryDraft(place: place).hasStory, isFalse);
+    expect(const StoryDraft(place: place, body: ' ').hasStory, isFalse);
+    expect(const StoryDraft(body: 'x').hasStory, isTrue);
+    expect(const StoryDraft(title: 'x').hasStory, isTrue);
+    expect(const StoryDraft(source: 'x').hasStory, isTrue);
   });
 }

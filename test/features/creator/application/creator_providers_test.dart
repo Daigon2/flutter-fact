@@ -18,6 +18,8 @@ void main() {
   String? who = anna;
   bool citiesLoaded = true;
 
+  DateTime now = DateTime.utc(2026, 12, 22);
+
   ProviderContainer container() {
     server = FakeSubmissionRepository();
     store = InMemoryCreatorDraftStore();
@@ -27,6 +29,7 @@ void main() {
         submissionRepositoryProvider.overrideWithValue(server),
         creatorDraftStoreProvider.overrideWithValue(store),
         creatorOperationIdProvider.overrideWithValue(() => 'op-${n++}'),
+        creatorClockProvider.overrideWithValue(() => now),
         creatorCityAtProvider.overrideWith((ref) {
           final bool isKnown = citiesLoaded;
           return (double lat, double lng) =>
@@ -377,6 +380,167 @@ void main() {
     expect(server.calls, isEmpty);
   });
 
+  group('Überarbeiten', () {
+    test('legt eine neue Einreichung mit Verweis an', () async {
+      final ProviderContainer c = container();
+      await c
+          .read(creatorDraftProvider.notifier)
+          .replace(
+            StoryDraft.revising(
+              MyStory(
+                id: 'alt',
+                state: SubmissionState.rejected,
+                title: 'Titel',
+                body: 'x' * 80,
+                place: here,
+              ),
+            ),
+          );
+      expect(await send(c), isNull);
+      expect(server.idsSent.first, isNull);
+      expect(server.versionsSent.first, 0);
+      expect(sent(0)['revises_submission_id'], 'alt');
+    });
+
+    test('ersetzen nimmt den Versuch des alten Entwurfs nicht mit', () async {
+      final ProviderContainer c = container();
+      await fill(c);
+      server.failSave = SubmissionFailureKind.unavailable;
+      await send(c);
+      expect(c.read(creatorDraftProvider).attempt, isNotNull);
+      await c
+          .read(creatorDraftProvider.notifier)
+          .replace(const StoryDraft(place: here, step: StoryStep.write));
+      expect(c.read(creatorDraftProvider).attempt, isNull);
+      expect(store.read(anna)?['attempt'], isNull);
+    });
+  });
+
+  group('Auf der Karte', () {
+    MySubmission waiting(String id) => MySubmission(
+      id: id,
+      state: SubmissionState.submitted,
+      createdAt: DateTime.utc(2026, 12, 22),
+      place: here,
+      isReadable: true,
+    );
+
+    test('jedes Konto sieht nur seine, der Gast keine', () async {
+      final ProviderContainer c = container();
+      server
+        ..byAccount[anna] = <MySubmission>[waiting('a')]
+        ..byAccount['bert'] = <MySubmission>[waiting('b')];
+      List<String> shown() => <String>[
+        for (final MySubmission s in c.read(storiesOnMapProvider)) s.id,
+      ];
+      c.listen(storiesOnMapProvider, (_, _) {});
+      await pumpEventQueue();
+      expect(shown(), <String>['a']);
+
+      who = 'bert';
+      c.invalidate(creatorAccountProvider);
+      // Sofort, nicht erst wenn die neue Liste da ist.
+      expect(shown(), isEmpty);
+      await pumpEventQueue();
+      expect(shown(), <String>['b']);
+
+      who = null;
+      c.invalidate(creatorAccountProvider);
+      expect(shown(), isEmpty);
+      await pumpEventQueue();
+      expect(shown(), isEmpty);
+    });
+
+    test('nach dem Abschicken steht die neue da', () async {
+      final ProviderContainer c = container();
+      c.listen(storiesOnMapProvider, (_, _) {});
+      await pumpEventQueue();
+      expect(c.read(storiesOnMapProvider), isEmpty);
+      await fill(c);
+      server.list = <MySubmission>[waiting('s1')];
+      await send(c);
+      await pumpEventQueue();
+      expect(c.read(storiesOnMapProvider).single.id, 's1');
+    });
+
+    group('kommt die App nach vorn', () {
+      late ProviderContainer c;
+      setUp(() async {
+        now = DateTime.utc(2026, 12, 22, 12);
+        c = container();
+        server.list = <MySubmission>[waiting('a')];
+        c
+          ..listen(storiesOnMapProvider, (_, _) {})
+          ..listen(mySubmissionsProvider, (_, _) {});
+        await pumpEventQueue();
+      });
+      Future<void> comeBack(Duration later) async {
+        now = now.add(later);
+        c.read(storiesOnMapRefreshProvider).onResume();
+        await pumpEventQueue();
+      }
+
+      test('lädt nur die Karte nach, höchstens einmal in der Minute', () async {
+        expect((server.waitingLoads, server.mineLoads), (1, 1));
+        // Gerade erst geladen.
+        await comeBack(const Duration(seconds: 59));
+        expect(server.waitingLoads, 1);
+        await comeBack(const Duration(seconds: 1));
+        expect(server.waitingLoads, 2);
+        await comeBack(const Duration(seconds: 30));
+        expect(server.waitingLoads, 2);
+        await comeBack(const Duration(minutes: 2));
+        expect((server.waitingLoads, server.mineLoads), (3, 1));
+      });
+
+      test(
+        'hat die Redaktion entschieden, erfährt es auch die Liste',
+        () async {
+          server.list = const <MySubmission>[];
+          await comeBack(const Duration(minutes: 5));
+          expect(c.read(storiesOnMapProvider), isEmpty);
+          expect(server.mineLoads, 2);
+          expect(c.read(mySubmissionsProvider).value, isEmpty);
+        },
+      );
+
+      test('ohne Netz bleibt stehen, was da war', () async {
+        server.isOffline = true;
+        await comeBack(const Duration(minutes: 5));
+        expect(c.read(storiesOnMapProvider).single.id, 'a');
+        expect(server.mineLoads, 1);
+      });
+
+      test('ein Gast fragt nichts', () async {
+        who = null;
+        c.invalidate(creatorAccountProvider);
+        await comeBack(const Duration(minutes: 5));
+        expect((server.waitingLoads, server.mineLoads), (1, 1));
+      });
+    });
+  });
+
+  test('Meine Geschichten: beim Kontowechsel steht nichts vom vorigen '
+      'Konto', () async {
+    final ProviderContainer c = container();
+    MySubmission of(String id) => MySubmission(
+      id: id,
+      state: SubmissionState.draft,
+      createdAt: DateTime.utc(2026, 12, 22),
+    );
+    server
+      ..byAccount[anna] = <MySubmission>[of('a')]
+      ..byAccount['bert'] = <MySubmission>[of('b')];
+    c.listen(mySubmissionsProvider, (_, _) {});
+    await pumpEventQueue();
+    expect(c.read(mySubmissionsProvider).value?.single.id, 'a');
+    who = 'bert';
+    c.invalidate(creatorAccountProvider);
+    expect(c.read(mySubmissionsProvider).value, isNull);
+    await pumpEventQueue();
+    expect(c.read(mySubmissionsProvider).value?.single.id, 'b');
+  });
+
   test('Meine Geschichten: leer für den Gast, sonst vom Server', () async {
     final ProviderContainer c = container();
     server.list = <MySubmission>[
@@ -386,9 +550,11 @@ void main() {
         createdAt: DateTime.utc(2026, 12, 19),
       ),
     ];
-    expect((await c.read(mySubmissionsProvider.future))?.single.id, 's9');
+    c.listen(mySubmissionsProvider, (_, _) {});
+    await pumpEventQueue();
+    expect(c.read(mySubmissionsProvider).value?.single.id, 's9');
     who = null;
     final ProviderContainer guest = container();
-    expect(await guest.read(mySubmissionsProvider.future), isNull);
+    expect(guest.read(mySubmissionsProvider).value, isNull);
   });
 }

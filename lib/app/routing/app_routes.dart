@@ -48,6 +48,7 @@ import 'package:fact_app/app/app_version.dart';
 import 'package:fact_app/app/city/city_flows.dart';
 import 'package:fact_app/app/city/city_intro_host.dart';
 import 'package:fact_app/app/collection/library_links.dart';
+import 'package:fact_app/app/creator/creator_on_main_map.dart';
 import 'package:fact_app/app/daily/daily_city_links.dart';
 import 'package:fact_app/app/daily/map_daily_composition.dart';
 import 'package:fact_app/app/kiosk/avatar_outfit_composition.dart';
@@ -71,8 +72,11 @@ import 'package:fact_app/features/city/presentation/pages/city_picture_credits_p
 import 'package:fact_app/features/collection/application/library_city_key.dart';
 import 'package:fact_app/features/collection/application/library_providers.dart';
 import 'package:fact_app/features/collection/presentation/pages/collection_page.dart';
+import 'package:fact_app/features/creator/application/creator_providers.dart';
 import 'package:fact_app/features/creator/domain/story_draft.dart';
+import 'package:fact_app/features/creator/domain/submission_repository.dart';
 import 'package:fact_app/features/creator/presentation/pages/creator_page.dart';
+import 'package:fact_app/features/creator/presentation/pages/my_story_page.dart';
 import 'package:fact_app/features/creator/presentation/widgets/creator_balloon.dart';
 import 'package:fact_app/features/creator/presentation/widgets/creator_profile_hint.dart';
 import 'package:fact_app/features/creator/presentation/widgets/my_stories_section.dart';
@@ -322,6 +326,20 @@ class MapRoute extends GoRouteData with $MapRoute {
             ),
             onShowResult: () => const ChallengesRoute().go(context),
           ),
+          // P107: der Creator auf der Karte, derselbe Grund.
+          ownStories: OwnStoriesOnMainMap(
+            onOpen: (String id) =>
+                unawaited(MyStoryRoute(submissionId: id).push<void>(context)),
+          ),
+          storyPrompt: StoryPromptOnMainMap(
+            onOpen: (CreatorSpotEntry entry) => unawaited(
+              openCreatorWith(
+                entry,
+                entries: ref.read(creatorEntryProvider.notifier),
+                push: () => const CreatorRoute().push<void>(context),
+              ),
+            ),
+          ),
           // P35: „Alle Level ansehen“ in der Level-Blase. Das Blatt gehört
           // `progression`, die Blase `discovery`; Regel 8 lässt nur diesen
           // Adapter beide sehen.
@@ -505,7 +523,17 @@ class CollectionRoute extends GoRouteData with $CollectionRoute {
         medalsEarned: ref.watch(earnedMedalCountProvider),
         medalSlot: const MedalSection(),
         // P66: „Meine Geschichten“ gehört `creator` (Regel 8).
-        myStoriesSlot: const MyStoriesSection(),
+        myStoriesSlot: MyStoriesSection(
+          onOpen: (String id) =>
+              unawaited(MyStoryRoute(submissionId: id).push<void>(context)),
+          onRevise: (String id) => unawaited(
+            openCreatorWith(
+              CreatorRevisionEntry(id),
+              entries: ref.read(creatorEntryProvider.notifier),
+              push: () => const CreatorRoute().push<void>(context),
+            ),
+          ),
+        ),
         // P62: der Stempel am Buchdeckel, Kennungen wie die Bände.
         sealedCities: <String>{
           for (final String slug
@@ -894,19 +922,11 @@ class CreatorRoute extends GoRouteData with $CreatorRoute {
   static Widget _page(BuildContext context, WidgetRef ref) => CreatorPage(
     map: (MapSpotPicker picker) => MapSpotSurface(picker: picker),
     attribution: const MapAttribution(),
-    preview: (StoryDraft draft) => FactStoryPreview(
-      title: draft.title.trim(),
-      body: draft.body.trim(),
-      source: draft.source.trim(),
+    preview: (StoryDraft draft) => _storyPreview(
+      title: draft.title,
+      body: draft.body,
+      source: draft.source,
       categoryId: draft.categoryId,
-      balloon: CreatorBalloon(
-        headSize: 84,
-        category: switch (draft.categoryId) {
-          final String id => FactCategory.ofId(id),
-          null => null,
-        },
-        hasGround: false,
-      ),
     ),
     onClose: () =>
         context.canPop() ? context.pop() : const ProfileRoute().go(context),
@@ -922,6 +942,69 @@ class CreatorRoute extends GoRouteData with $CreatorRoute {
     },
   );
 }
+
+/// Eine eigene Geschichte lesen, `/my-story/…` (P107).
+///
+/// Ein Vollbild über Karte oder Reisebuch, wie der Creator. Kein Fakt und darum
+/// auch nicht unter dessen Route: hier gilt weder Abstand noch Sammeln.
+@TypedGoRoute<MyStoryRoute>(path: '/my-story/:submissionId')
+class MyStoryRoute extends GoRouteData with $MyStoryRoute {
+  /// Erzeugt die Route.
+  const MyStoryRoute({required this.submissionId});
+
+  /// Kennung der Einreichung.
+  final String submissionId;
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) => Consumer(
+    builder: (BuildContext context, WidgetRef ref, Widget? child) =>
+        MyStoryPage(
+          submissionId: submissionId,
+          preview: (MyStory story) => _storyPreview(
+            title: story.title,
+            body: story.body,
+            source: story.source,
+            categoryId: story.categoryId,
+            // Wie auf der Karte: blass, solange nur du sie siehst.
+            isPale: story.state != SubmissionState.approved,
+          ),
+          onClose: () => context.canPop()
+              ? context.pop()
+              : const CollectionRoute().go(context),
+          // Statt dieser Seite: nach dem Abschicken führte Zurück sonst wieder
+          // zur alten Fassung mit „Überarbeiten“.
+          onRevise: () {
+            ref
+                .read(creatorEntryProvider.notifier)
+                .set(CreatorRevisionEntry(submissionId));
+            const CreatorRoute().pushReplacement(context);
+          },
+        ),
+  );
+}
+
+/// Eine eigene Geschichte im Aussehen der Fakt-Seite, mit ihrem Ballon.
+Widget _storyPreview({
+  required String title,
+  required String body,
+  required String source,
+  required String? categoryId,
+  bool isPale = false,
+}) => FactStoryPreview(
+  title: title.trim(),
+  body: body.trim(),
+  source: source.trim(),
+  categoryId: categoryId,
+  balloon: CreatorBalloon(
+    headSize: 84,
+    category: switch (categoryId) {
+      final String id => FactCategory.ofId(id),
+      null => null,
+    },
+    hasGround: false,
+    paleness: isPale ? 1 : 0,
+  ),
+);
 
 /// Der Kiosk, `/kiosk` (P44b).
 ///

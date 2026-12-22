@@ -5799,6 +5799,9 @@ eine Fundstelle.
 | E-291 | **„Ort ändern“ und dann Zurück ließ den verschobenen Ort stehen.** Neu mit P107, vor dem Ausliefern gefunden. Dazu konnte der alte Straßenname auf den neuen Koordinaten stehen. Zurück stellt jetzt Ort und Karte wieder her, und ein gespeicherter Name gilt nur, wenn der Ballon dort steht. | 2 | behoben (P107), Tests |
 | E-292 | **Das Einreichen hatte kein Zeitlimit und verriegelte solange die Seite.** Gefunden mit P107, vorhanden seit P66: Antwortete der Server nie, führten weder Schließen noch die Zurück-Geste hinaus. Jetzt 15 Sekunden wie bei den anderen Adaptern, und hinaus kommt man immer; Entwurf und Kennungen bleiben. | 2 | behoben (P107), Tests |
 | E-293 | **Eine deutsche Geschichte ging als englische hinaus**, wenn jemand die App vor dem Abschicken umstellte. Vorhanden seit P66: die Sprache kam aus der App und nicht aus dem Entwurf. Jetzt steht sie mit dem ersten Zeichen fest. | 2 | behoben (P107), Tests |
+| E-294 | **„Überarbeiten“ bleibt an einer zurückgegebenen Geschichte stehen, auch wenn die neue Fassung längst unterwegs ist.** Gefunden mit P107, Teil 2: `list_my_submissions` nennt keinen Nachfolger, die App kann es also nicht wissen. Eine zweite Überarbeitung nimmt der Server an, sie wäre doppelt. Vorschlag: ein Feld in der Liste, das die neue Einreichung nennt. | 3 | offen, Server |
+| E-295 | **Ein verworfener Entwurf kann auf dem Server liegen bleiben.** Ging das Speichern durch und das Einreichen nicht, und fängt jemand danach etwas Neues an, steht der alte als „Nicht abgeschickt“ in „Meine Geschichten“. Weiterschreiben oder löschen lässt er sich dort nicht. | 3 | offen |
+| E-296 | **„Meine Geschichten“ zeigte nach einem Kontowechsel kurz die Liste des vorigen Kontos**, bis die neue geladen war. Vorhanden seit P66: der Provider behält beim Nachladen seinen alten Wert. Jetzt hat jedes Konto seinen eigenen Eintrag. | 2 | behoben (P107), Test |
 
 ## Wie Tests hier blind werden
 

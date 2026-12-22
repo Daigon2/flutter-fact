@@ -1,14 +1,17 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:fact_app/app/creator/creator_on_main_map.dart';
 import 'package:fact_app/core/localization/app_language.dart';
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/language_preference_store.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
+import 'package:fact_app/core/theme/app_theme.dart';
 import 'package:fact_app/features/challenges/application/active_hunt_providers.dart';
 import 'package:fact_app/features/challenges/domain/active_hunt_store.dart';
 import 'package:fact_app/features/challenges/domain/entities/active_hunt.dart';
 import 'package:fact_app/features/challenges/domain/value_objects/hunt_duration.dart';
+import 'package:fact_app/features/creator/presentation/widgets/creator_on_map.dart';
 import 'package:fact_app/features/discovery/application/map_daily_providers.dart';
 import 'package:fact_app/features/discovery/application/map_kiosk_effects.dart';
 import 'package:fact_app/features/discovery/domain/map_daily.dart';
@@ -177,6 +180,8 @@ void main() {
     double Function()? nextDouble,
     VoidCallback? onOpenDaily,
     VoidCallback? onHideDailyToday,
+    Widget? ownStories,
+    Widget? storyPrompt,
   }) async {
     await tester.pumpWidget(
       UncontrolledProviderScope(
@@ -210,6 +215,8 @@ void main() {
                   nextDouble: nextDouble ?? () => 0.5,
                   onOpenDaily: onOpenDaily,
                   onHideDailyToday: onHideDailyToday,
+                  ownStories: ownStories,
+                  storyPrompt: storyPrompt,
                 ),
               ),
             ],
@@ -319,6 +326,99 @@ void main() {
 
       expect(collected, isEmpty);
       expect(find.byType(FactTeaserCard), findsOneWidget);
+    });
+
+    testWidgets('„Hier weiß ich was“ steht über den Ballons und unter der '
+        'Karte unten (P107)', (tester) async {
+      final ProviderContainer container = newContainer(
+        points: <MapOverlayPoint>[pointAt('7', 100)],
+        facts: <Fact>[factWith(7, 'Alter Peter')],
+      );
+      const Key prompt = Key('prompt');
+      await pumpOverlay(
+        tester,
+        container: container,
+        storyPrompt: const SizedBox(key: prompt),
+      );
+      await locateUser(tester);
+      await tap(tester, tapOn('7', 100));
+      final List<Widget> drawn = tester.allWidgets.toList();
+      int at(Finder finder) => drawn.indexOf(tester.widget(finder));
+      final List<int> order = <int>[
+        at(find.byType(FactBalloonOverlay)),
+        at(find.byKey(prompt)),
+        at(find.byType(FactTeaserCard)),
+      ];
+      expect(order, <int>[...order]..sort());
+    });
+
+    group('„Hier weiß ich was“ geht zu (P107),', () {
+      MapScreenPoint screenAt(double x, double y) => MapScreenPoint(
+        xInScreenPixels: x,
+        yInScreenPixels: y,
+        isInFrontOfCamera: true,
+      );
+
+      Widget prompt() => Theme(
+        data: FactTheme.light(),
+        child: StoryPromptOnMainMap(onOpen: (_) {}),
+      );
+
+      /// Weit weg von allem anderen, oben links im Bild.
+      Future<void> askAt(WidgetTester tester, MapPosition at) async {
+        host
+          ..projectionAnswer = <MapScreenPoint?>[screenAt(300, 1200)]
+          ..pressLong(at);
+        await tester.pump();
+        await tester.pump();
+        await tester.pump();
+        expect(find.byKey(CreatorMapPrompt.openKey), findsOneWidget);
+      }
+
+      testWidgets('wenn man einen lebenden Ballon antippt', (tester) async {
+        final ProviderContainer container = newContainer(
+          points: <MapOverlayPoint>[],
+          facts: <Fact>[factWith(7, 'Alter Peter')],
+          proximity: FactProximity(
+            points: <FactProximityPoint>[
+              FactProximityPoint(
+                id: '7',
+                position: northOf(100),
+                style: factCategoryStylesByKey['hist']!,
+                distanceInMeters: 100,
+              ),
+            ],
+          ),
+        );
+        await pumpOverlay(tester, container: container, storyPrompt: prompt());
+        await locateUser(tester);
+        host.projectionAnswer = <MapScreenPoint?>[screenAt(1500, 900)];
+        await mapComesAlive(tester);
+        await askAt(tester, northOf(300));
+        await tester.tap(find.byKey(const ValueKey<String>('7')));
+        await tester.pump();
+        expect(collected, isEmpty);
+        expect(find.byType(FactTeaserCard), findsOneWidget);
+        expect(find.byKey(CreatorMapPrompt.openKey), findsNothing);
+      });
+
+      testWidgets('wenn man an einem Fakt ankommt', (tester) async {
+        final ProviderContainer container = newContainer(
+          points: <MapOverlayPoint>[pointAt('7', 100)],
+          facts: <Fact>[factWith(7, 'Alter Peter')],
+        );
+        await pumpOverlay(tester, container: container, storyPrompt: prompt());
+        await startFarAway(tester);
+        await mapComesAlive(tester);
+        await askAt(tester, northOf(300));
+        // Laufen allein nimmt ihn nicht weg.
+        await locateUser(tester, metersNorth: -200);
+        expect(find.byKey(CreatorMapPrompt.openKey), findsOneWidget);
+        await locateUser(tester, metersNorth: 90);
+        expect(collected, <String>['7']);
+        expect(find.byKey(CreatorMapPrompt.openKey), findsNothing);
+        await tester.pump(factCollectRevealDelay);
+      });
     });
 
     testWidgets('eine Ortung, die schon vorlag, wird beim Entstehen gelesen', (
@@ -3055,6 +3155,15 @@ Future<void> _popSheet(WidgetTester tester) async {
 /// **Er muss ein Doppelgänger sein:** der echte bekommt seine Kamera erst aus
 /// `onMapCreated`, und das läuft ohne Plattformkanal nie.
 class _FakeCollectMapHost implements MapHost {
+  final StreamController<MapPosition> _longPresses =
+      StreamController<MapPosition>.broadcast();
+
+  @override
+  Stream<MapPosition> get longPresses => _longPresses.stream;
+
+  /// Ein langer Druck auf die Karte (P107).
+  void pressLong(MapPosition at) => _longPresses.add(at);
+
   /// Ob die Kamera dem Nutzer folgt; ein Test stellt sie frei.
   @override
   bool followsUser = true;
@@ -3171,6 +3280,7 @@ class _FakeCollectMapHost implements MapHost {
       _cameras.close(),
       _freedByUser.close(),
       _pointTaps.close(),
+      _longPresses.close(),
     ]);
   }
 }

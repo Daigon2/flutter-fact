@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:fact_app/features/creator/data/supabase_submission_repository.dart';
+import 'package:fact_app/features/creator/domain/story_place.dart';
 import 'package:fact_app/features/creator/domain/submission_repository.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -263,7 +264,9 @@ void main() {
         });
       },
     )).mine(anna);
-    expect(body(calls.first), <String, Object?>{'p_limit': 20});
+    expect(body(calls.first), <String, Object?>{'p_limit': 50});
+    // Der alte Server: alles wie bisher, aber nichts zum Öffnen.
+    expect(mine.any((MySubmission s) => s.isReadable), isFalse);
     expect(calls.skip(1).map((r) => r.url.path.split('/').last).toSet(), {
       'get_my_submission',
     });
@@ -273,6 +276,136 @@ void main() {
     expect(mine.first.reviewNote, 'Ohne Beleg');
     expect(mine.last.reviewNote, isNull);
     expect(mine.last.createdAt, DateTime.utc(2026, 12, 18, 10));
+  });
+
+  group('mit den neuen Feldern (P108)', () {
+    Map<String, Object?> row(
+      String id,
+      String state, {
+      Object? latitude = 48.1,
+      Object? longitude = 11.5,
+      String? note,
+    }) => <String, Object?>{
+      'id': id,
+      'state': state,
+      'version': 2,
+      'created_at': '2026-12-18T10:00:00+00:00',
+      'title': 'Klavier',
+      'category_id': 'myth',
+      'latitude': latitude,
+      'longitude': longitude,
+      'review_note': note,
+    };
+    http.Response list(http.Request r, List<Object?> items) =>
+        reply(r, <String, Object?>{'items': items, 'next_cursor': null});
+
+    test('steht alles in der Liste, fragt niemand einzeln nach', () async {
+      final List<MySubmission> mine = await (await repository(
+        onRpc: (r) => list(r, <Object?>[
+          row(sub, 'submitted'),
+          row(sub2, 'rejected', latitude: null, note: ' Wann war das? '),
+        ]),
+      )).mine(anna);
+      expect(calls, hasLength(1));
+      expect(mine.first.isReadable, isTrue);
+      expect(mine.first.title, 'Klavier');
+      expect(mine.first.categoryId, 'myth');
+      expect(
+        mine.first.place,
+        const StoryPlace(latitude: 48.1, longitude: 11.5),
+      );
+      expect(mine.last.place, isNull);
+      expect(mine.last.isReadable, isTrue);
+      expect(mine.last.reviewNote, 'Wann war das?');
+    });
+
+    test('für die Karte: nur eingereicht und nur mit ganzem Ort', () async {
+      final List<MySubmission> waiting = await (await repository(
+        onRpc: (r) => list(r, <Object?>[
+          row(sub, 'submitted'),
+          row('a', 'submitted', longitude: null),
+          row('b', 'submitted', latitude: 95),
+          row('c', 'approved'),
+          row('d', 'rejected'),
+          row('e', 'draft'),
+        ]),
+      )).waiting(anna);
+      expect(waiting.map((MySubmission s) => s.id), <String>[sub]);
+    });
+
+    test('kennt der Server die Felder nicht, bleibt die Karte leer, ohne '
+        'einzeln nachzufragen', () async {
+      final List<MySubmission> waiting = await (await repository(
+        onRpc: (r) => list(r, <Object?>[
+          <String, Object?>{
+            'id': sub,
+            'state': 'submitted',
+            'created_at': '2026-12-18T10:00:00+00:00',
+          },
+        ]),
+      )).waiting(anna);
+      expect(waiting, isEmpty);
+      expect(calls, hasLength(1));
+    });
+  });
+
+  group('eine Geschichte lesen', () {
+    test('mit allem, was eingereicht wurde', () async {
+      final MyStory story = await (await repository(
+        onRpc: (r) => reply(r, <String, Object?>{
+          'id': sub,
+          'state': 'rejected',
+          'review_note': 'Wann war das?',
+          'draft_payload': <String, Object?>{
+            'city_id': 'muc',
+            'category_id': 'myth',
+            'latitude': 48.1,
+            'longitude': 11.5,
+            'texts': <Object?>[
+              <String, Object?>{
+                'language_code': 'en',
+                'title': 'Piano',
+                'body': 'It stood here.',
+              },
+            ],
+            'sources': <Object?>[
+              <String, Object?>{'position': 1, 'citation': 'Oma'},
+              <String, Object?>{'position': 2, 'citation': 'Buch'},
+            ],
+          },
+        }),
+      )).story(anna, sub);
+      expect(calls.single.url.path, endsWith('/rpc/get_my_submission'));
+      expect(body(calls.single), <String, Object?>{'p_id': sub});
+      expect(story.id, sub);
+      expect(story.state, SubmissionState.rejected);
+      expect(story.title, 'Piano');
+      expect(story.body, 'It stood here.');
+      expect(story.languageCode, 'en');
+      expect(story.categoryId, 'myth');
+      expect(story.source, 'Oma, Buch');
+      expect(story.place, const StoryPlace(latitude: 48.1, longitude: 11.5));
+      expect(story.reviewNote, 'Wann war das?');
+    });
+
+    test('ohne Text ist sie nicht lesbar', () async {
+      for (final Object? payload in <Object?>[
+        null,
+        <String, Object?>{'texts': 'x'},
+        <String, Object?>{'texts': <Object?>[]},
+      ]) {
+        await expectLater(
+          (await repository(
+            onRpc: (r) => reply(r, <String, Object?>{
+              'id': sub,
+              'state': 'submitted',
+              'draft_payload': payload,
+            }),
+          )).story(anna, sub),
+          throwsA(isA<SubmissionFailure>()),
+        );
+      }
+    });
   });
 
   test('fehlt ein Titel, bleibt der Eintrag trotzdem', () async {

@@ -192,6 +192,8 @@ final class MapOverlay {
     this.grouping,
     this.minZoom,
     this.maxZoom,
+    this.below,
+    this.hasFixedSize = false,
   });
 
   /// Die Kennung dieser Überlagerung, eindeutig über alle Features hinweg.
@@ -219,6 +221,17 @@ final class MapOverlay {
   /// aus, das andere hört nur mit dem Gruppieren auf.
   final double? maxZoom;
 
+  /// Die Kennung der Überlagerung, unter der diese liegt, gleich welche zuerst
+  /// kam. `null` heißt obenauf.
+  ///
+  /// Das entscheidet auch über den Tipp: das Karten-SDK meldet nur die oberste
+  /// getroffene Ebene.
+  final String? below;
+
+  /// Ob die Bilder in jeder Zoomstufe gleich groß bleiben, etwa weil Schrift
+  /// darauf steht.
+  final bool hasFixedSize;
+
   @override
   bool operator ==(Object other) =>
       other is MapOverlay &&
@@ -226,11 +239,20 @@ final class MapOverlay {
       _listsEqual(other.points, points) &&
       other.grouping == grouping &&
       other.minZoom == minZoom &&
-      other.maxZoom == maxZoom;
+      other.maxZoom == maxZoom &&
+      other.below == below &&
+      other.hasFixedSize == hasFixedSize;
 
   @override
-  int get hashCode =>
-      Object.hash(id, Object.hashAll(points), grouping, minZoom, maxZoom);
+  int get hashCode => Object.hash(
+    id,
+    Object.hashAll(points),
+    grouping,
+    minZoom,
+    maxZoom,
+    below,
+    hasFixedSize,
+  );
 
   /// Ohne die Punkte, nur ihre Anzahl.
   ///

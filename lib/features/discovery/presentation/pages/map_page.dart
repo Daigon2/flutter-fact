@@ -154,6 +154,8 @@ class MapPage extends ConsumerStatefulWidget {
     required this.mapSurface,
     this.userMarker,
     this.huntOverlay,
+    this.ownStories,
+    this.storyPrompt,
     this.onShowLevelPath,
     this.onOpenKiosk,
     this.onShowCities,
@@ -199,6 +201,13 @@ class MapPage extends ConsumerStatefulWidget {
   /// laufende Jagd, trotzdem ein Widget zu bauen (und via `challenges`
   /// aufzulösen), nur um es sofort nichts zeichnen zu lassen.
   final Widget? huntOverlay;
+
+  /// Die eigenen, noch ungeprüften Geschichten (P107). Sie gehören `creator`
+  /// (Regel 8), siehe [FactCollectOverlay.ownStories].
+  final Widget? ownStories;
+
+  /// „Hier weiß ich was“ nach einem langen Druck (P107), ebenso.
+  final Widget? storyPrompt;
 
   /// Öffnet „Dein Weg“, das Ziel von „Alle Level ansehen“ in der
   /// Level-Blase (P35).
@@ -1394,6 +1403,8 @@ class _MapPageState extends ConsumerState<MapPage> {
             final VoidCallback open => MapDailyBalloon(onOpen: open),
             null => null,
           },
+          ownStories: widget.ownStories,
+          storyPrompt: widget.storyPrompt,
           onOpenDaily: widget.onOpenDaily,
           onHideDailyToday: widget.onHideDailyToday,
           coinAmount: MapPage.collectCoinAmount,

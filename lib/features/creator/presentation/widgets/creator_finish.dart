@@ -63,32 +63,9 @@ class CreatorPreview extends ConsumerStatefulWidget {
 }
 
 class _CreatorPreviewState extends ConsumerState<CreatorPreview> {
-  /// Ab hier liegt Text unter der Kopfzeile. Darüber steht nur das Titelbild.
-  static const double _reading = 90;
-
-  final ScrollController _scroll = ScrollController();
-  bool _isReading = false;
-
   /// Was zuletzt zu sehen war. Nach dem Abschicken ist der Entwurf leer, und
   /// die Seite blendet noch aus.
   StoryDraft _shown = const StoryDraft();
-
-  @override
-  void initState() {
-    super.initState();
-    _scroll.addListener(() {
-      final bool isReading = _scroll.offset > _reading;
-      if (isReading != _isReading) {
-        setState(() => _isReading = isReading);
-      }
-    });
-  }
-
-  @override
-  void dispose() {
-    _scroll.dispose();
-    super.dispose();
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -113,115 +90,35 @@ class _CreatorPreviewState extends ConsumerState<CreatorPreview> {
         : failure == SubmissionFailureKind.invalid
         ? 'creator.tooLong'
         : 'creator.submitFailed';
-    final double top = MediaQuery.paddingOf(context).top;
-    return ColoredBox(
-      color: colors.bg,
-      child: Column(
+    return CreatorReading(
+      preview: widget.preview(draft),
+      below: _afterwards(strings, colors, draft),
+      backLabel: strings.text('common.back'),
+      closeLabel: strings.text('common.close'),
+      onBack: widget.onBack,
+      onClose: widget.onClose,
+      footer: Column(
+        mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          Expanded(
-            child: Stack(
-              children: <Widget>[
-                SingleChildScrollView(
-                  controller: _scroll,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: <Widget>[
-                      widget.preview(draft),
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
-                        child: _afterwards(strings, colors, draft),
-                      ),
-                    ],
-                  ),
-                ),
-                // Der Text läuft nicht unter Uhr und Akku durch.
-                Positioned(
-                  top: 0,
-                  left: 0,
-                  right: 0,
-                  height: top + CreatorTopBar.height + 12,
-                  child: IgnorePointer(
-                    child: AnimatedOpacity(
-                      opacity: _isReading ? 1 : 0,
-                      duration: creatorMotion(context, 160),
-                      // Der Schleier hat die Farbe des Blatts, der Kopf
-                      // darunter will helle Zeichen.
-                      child: CreatorStatusBar(
-                        child: DecoratedBox(
-                          decoration: BoxDecoration(
-                            gradient: LinearGradient(
-                              begin: Alignment.topCenter,
-                              end: Alignment.bottomCenter,
-                              colors: <Color>[
-                                colors.bg,
-                                colors.bg,
-                                colors.bg.withValues(alpha: 0),
-                              ],
-                              stops: const <double>[0, 0.72, 1],
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-                Positioned(
-                  top: top,
-                  left: 0,
-                  right: 0,
-                  child: CreatorTopBar(
-                    backLabel: strings.text('common.back'),
-                    closeLabel: strings.text('common.close'),
-                    onBack: widget.onBack,
-                    onClose: widget.onClose,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          DecoratedBox(
-            decoration: BoxDecoration(
-              color: colors.bg,
-              border: Border(top: BorderSide(color: colors.border)),
-            ),
-            child: Padding(
-              padding: EdgeInsets.fromLTRB(
-                20,
-                12,
-                20,
-                math.max(MediaQuery.paddingOf(context).bottom, 12) + 8,
+          if (trouble != null) ...<Widget>[
+            Semantics(
+              liveRegion: true,
+              child: Text(
+                strings.text(trouble),
+                style: creatorText(colors).copyWith(color: colors.redText),
               ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: <Widget>[
-                  if (trouble != null) ...<Widget>[
-                    Semantics(
-                      liveRegion: true,
-                      child: Text(
-                        strings.text(trouble),
-                        style: creatorText(
-                          colors,
-                        ).copyWith(color: colors.redText),
-                      ),
-                    ),
-                    const SizedBox(height: 10),
-                  ],
-                  Opacity(
-                    opacity: problem == null && !isSending ? 1 : 0.45,
-                    child: PrimaryButton(
-                      key: CreatorPreview.sendKey,
-                      label: strings.text(
-                        isSending ? 'creator.submitting' : 'creator.look.send',
-                      ),
-                      onPressed: problem == null && !isSending
-                          ? widget.onSend
-                          : null,
-                    ),
-                  ),
-                ],
+            ),
+            const SizedBox(height: 10),
+          ],
+          Opacity(
+            opacity: problem == null && !isSending ? 1 : 0.45,
+            child: PrimaryButton(
+              key: CreatorPreview.sendKey,
+              label: strings.text(
+                isSending ? 'creator.submitting' : 'creator.look.send',
               ),
+              onPressed: problem == null && !isSending ? widget.onSend : null,
             ),
           ),
         ],
@@ -413,7 +310,9 @@ class _CreatorSentState extends ConsumerState<CreatorSent>
                           child: Opacity(
                             opacity: ((t - 0.6) / 0.4).clamp(0, 1),
                             child: Center(
-                              child: _Tag(strings.text('creator.sent.tag')),
+                              child: CreatorTag(
+                                strings.text('creator.sent.tag'),
+                              ),
                             ),
                           ),
                         ),
@@ -510,33 +409,4 @@ class _CreatorSentState extends ConsumerState<CreatorSent>
       ),
     ),
   );
-}
-
-class _Tag extends StatelessWidget {
-  const _Tag(this.text);
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    final FactColors colors = context.factColors;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: colors.surface,
-        borderRadius: const BorderRadius.all(Radius.circular(999)),
-        border: Border.all(color: colors.border),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-        child: Text(
-          text,
-          textAlign: TextAlign.center,
-          style: FactTypography.heading.copyWith(
-            fontSize: 14,
-            color: colors.ink,
-          ),
-        ),
-      ),
-    );
-  }
 }

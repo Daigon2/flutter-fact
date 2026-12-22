@@ -44,6 +44,10 @@ class FakeSubmissionRepository implements SubmissionRepository {
   /// Hält jeden Aufruf auf, bis das Future fertig ist.
   Future<void>? hold;
 
+  /// Wie oft „Meine Geschichten“ und die Ballons der Karte geladen wurden.
+  int mineLoads = 0;
+  int waitingLoads = 0;
+
   /// Was [mine] liefert.
   List<MySubmission> list = const <MySubmission>[];
 
@@ -145,6 +149,38 @@ class FakeSubmissionRepository implements SubmissionRepository {
   }
 
   @override
-  Future<List<MySubmission>> mine(String account) async =>
-      byAccount[account] ?? list;
+  Future<List<MySubmission>> mine(String account) {
+    mineLoads++;
+    return _of(account);
+  }
+
+  Future<List<MySubmission>> _of(String account) async {
+    if (isOffline) {
+      throw const SubmissionFailure(SubmissionFailureKind.unavailable);
+    }
+    return byAccount[account] ?? list;
+  }
+
+  @override
+  Future<List<MySubmission>> waiting(String account) async {
+    waitingLoads++;
+    return <MySubmission>[
+      for (final MySubmission story in await _of(account))
+        if (story.isWaitingOnMap) story,
+    ];
+  }
+
+  /// Was [story] zu einer Kennung liefert.
+  final Map<String, MyStory> stories = <String, MyStory>{};
+
+  @override
+  Future<MyStory> story(String account, String id) async {
+    calls.add('story $id');
+    await hold;
+    final MyStory? found = isOffline ? null : stories[id];
+    if (found == null) {
+      throw const SubmissionFailure(SubmissionFailureKind.unavailable);
+    }
+    return found;
+  }
 }

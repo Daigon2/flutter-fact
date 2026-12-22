@@ -410,6 +410,9 @@ void main() {
 }
 
 class _FakeHost implements MapHost {
+  @override
+  Stream<MapPosition> get longPresses => const Stream<MapPosition>.empty();
+
   final StreamController<MapCameraView> _cameras =
       StreamController<MapCameraView>.broadcast();
 

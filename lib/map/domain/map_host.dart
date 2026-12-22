@@ -225,6 +225,13 @@ abstract interface class MapHost {
   /// gehört; `discovery` tut genau das innerhalb von 150 Metern.
   Stream<MapOverlayPointTap> get pointTaps;
 
+  /// Meldet, wo jemand lange auf die Karte drückt (P107).
+  ///
+  /// Das SDK erkennt die Geste selbst: sie kommt nicht, wenn der Finger
+  /// schiebt, und ein kurzer Tipp auf einen Punkt meldet weiter [pointTaps].
+  /// Ein langer Druck auf ein Widget **über** der Karte erreicht sie nicht.
+  Stream<MapPosition> get longPresses;
+
   /// Rechnet [positions] in Bildschirmlagen um, in derselben Reihenfolge.
   ///
   /// ## Warum das hier steht, obwohl der Prüfstein oben eng ist

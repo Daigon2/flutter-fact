@@ -327,6 +327,9 @@ class _MapSurfaceState extends ConsumerState<MapSurface> {
 
   void _onCameraIdle() => _host.handleCameraIdle();
 
+  void _onLongPress(Point<double> point, LatLng at) =>
+      _host.handleLongPress(at);
+
   static CameraPosition _positionOf(MapCameraView view) => CameraPosition(
     target: LatLng(view.center.latitude, view.center.longitude),
     zoom: view.zoom,
@@ -379,6 +382,8 @@ class _MapSurfaceState extends ConsumerState<MapSurface> {
           onMapCreated: _onMapCreated,
           onCameraMove: _onCameraMove,
           onCameraIdle: _onCameraIdle,
+          // P107: „Hier weiß ich was“. Kommt nicht beim Schieben.
+          onMapLongClick: _onLongPress,
           // P36: nach einem Wechsel hell/dunkel die eigenen Ebenen neu.
           onStyleLoadedCallback: _onStyleLoaded,
           // Die App zeichnet ihren eigenen Kompass im Top-Chrome

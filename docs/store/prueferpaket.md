@@ -156,7 +156,7 @@ Abgeleitet aus dem, was jeder Bildschirm zum Füllen braucht:
 | die Figur etwas trägt | **ein oder zwei Teile im Kiosk gekauft und angelegt** | Preise ab 100 Münzen (`20261219090000_kiosk_level_rewards.sql:249-256`) |
 | der Prüfer selbst kaufen kann | **mindestens 300 Münzen übrig** lassen | billigstes Teil 100, drei Käufe möglich |
 | Melden und Blockieren an Geschichten erreichbar sind | **drei Fakten gemerkt, nicht gesammelt:** ein redaktioneller Fakt und eine veröffentlichte Geschichte **eines anderen Kontos** | Die Akte ist fern nur über „Gemerkt“ erreichbar; „Verfasser blockieren“ gibt es nur bei Nutzer-Geschichten, das eigene Konto kann man nicht blockieren |
-| „Meine Geschichten“ etwas zeigt | **eine Geschichte in München eingereicht**, Stand „in Prüfung“, nicht freigeben | `my_stories_section.dart:47,166-184` |
+| „Meine Geschichten“ etwas zeigt | **eine Geschichte in München eingereicht**, Stand „Wird geprüft“, nicht freigeben | `my_stories_section.dart`, `story_state.dart` |
 | die Geschichte des Tages eine Geschichte hat | an mehreren Tagen geantwortet; die Redaktion plant den ganzen Prüfzeitraum ein | `daily_answers`; ohne geplante Geschichte bleibt die Karte leer |
 | die Rangliste nicht nur aus dem Prüfer besteht | andere Konten mit Punkten, etwa die Tester aus dem geschlossenen Test | Rangliste zeigt nur Namen mit Punkten über 0 |
 

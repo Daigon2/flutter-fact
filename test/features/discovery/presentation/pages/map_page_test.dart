@@ -2686,6 +2686,9 @@ const City _rom = City(
 /// `onMapCreated`, und das läuft ohne Plattformkanal nie
 /// (`maplibre_map.dart:390-418`).
 class FakeMapHost implements MapHost {
+  @override
+  Stream<MapPosition> get longPresses => const Stream<MapPosition>.empty();
+
   /// Ob die Kamera folgt (P26c); Tests stellen es um.
   bool following = true;
 

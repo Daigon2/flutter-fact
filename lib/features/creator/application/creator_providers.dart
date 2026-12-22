@@ -14,6 +14,8 @@ import 'package:fact_app/features/creator/domain/submission_repository.dart';
 import 'package:fact_app/map/domain/map_camera.dart';
 import 'package:fact_app/map/domain/map_position.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart'
+    show FutureProviderFamily, ProviderOrFamily;
 
 /// Das angemeldete Konto, `null` für den Gast. `bootstrap.dart` setzt die
 /// Sitzung ein.
@@ -99,6 +101,10 @@ class CreatorDraft extends Notifier<StoryDraft> {
     state = next;
     await _persist(account, next);
   }
+
+  /// Beginnt mit [draft] neu. Wer das ruft, hat vorher gefragt, falls schon
+  /// etwas geschrieben war ([StoryDraft.hasStory]).
+  Future<void> replace(StoryDraft draft) => edit((_) => draft);
 
   /// Setzt den Versuch von [account], solange es noch dessen Entwurf ist.
   Future<void> _attempt(String account, SubmissionAttempt? attempt) async {
@@ -255,7 +261,7 @@ class CreatorSubmitter extends Notifier<CreatorSubmitStatus> {
       }
       await drafts._clear(account);
       if (ref.mounted) {
-        ref.invalidate(mySubmissionsProvider);
+        refreshMyStories(ref.invalidate);
       }
       return null;
     } on SubmissionFailure catch (failure) {
@@ -283,14 +289,169 @@ class CreatorSubmitter extends Notifier<CreatorSubmitStatus> {
   }
 }
 
+/// Die Einreichungen eines Kontos. Je Konto ein eigener Eintrag: ein gemeinsamer
+/// hielte nach einem Kontowechsel die Liste des vorigen fest, bis die neue da
+/// ist.
+final FutureProviderFamily<List<MySubmission>, String> _submissionsOfProvider =
+    FutureProvider.autoDispose.family<List<MySubmission>, String>(
+      (Ref ref, String account) =>
+          ref.watch(submissionRepositoryProvider).mine(account),
+    );
+
 /// „Meine Geschichten“: die eigenen Einreichungen, `null` für den Gast.
-final mySubmissionsProvider = FutureProvider<List<MySubmission>?>((ref) async {
+final mySubmissionsProvider = Provider<AsyncValue<List<MySubmission>?>>((ref) {
   final String? account = ref.watch(creatorAccountProvider);
-  if (account == null) {
-    return null;
-  }
-  return ref.watch(submissionRepositoryProvider).mine(account);
+  return account == null
+      ? const AsyncData<List<MySubmission>?>(null)
+      : ref.watch(_submissionsOfProvider(account));
 });
+
+final FutureProviderFamily<List<MySubmission>, String> _waitingOfProvider =
+    FutureProvider.autoDispose.family<List<MySubmission>, String>((
+      Ref ref,
+      String account,
+    ) async {
+      final StoriesOnMapRefresh refresh = ref.read(storiesOnMapRefreshProvider)
+        .._noteLoad();
+      final List<MySubmission> stories = await ref
+          .watch(submissionRepositoryProvider)
+          .waiting(account);
+      if (ref.mounted) {
+        refresh._noteStories(account, stories);
+      }
+      return stories;
+    });
+
+/// Die eigenen Geschichten, die als blasser Ballon auf der Karte stehen (P107).
+/// Leer für den Gast, ohne Netz und solange der Server keinen Ort nennt;
+/// gemeldet wird davon nichts, die Karte ist auch ohne sie vollständig.
+final storiesOnMapProvider = Provider<List<MySubmission>>((ref) {
+  final String? account = ref.watch(creatorAccountProvider);
+  return account == null
+      ? const <MySubmission>[]
+      : ref.watch(_waitingOfProvider(account)).value ?? const <MySubmission>[];
+});
+
+/// Lädt nach dem Abschicken beide Listen neu.
+void refreshMyStories(void Function(ProviderOrFamily provider) invalidate) {
+  invalidate(_submissionsOfProvider);
+  invalidate(_waitingOfProvider);
+}
+
+/// Die Uhr für [StoriesOnMapRefresh]; ein Test stellt sie.
+final creatorClockProvider = Provider<DateTime Function()>(
+  (ref) => DateTime.now,
+);
+
+/// Holt nach, was die Redaktion entschieden hat, während die App weg war.
+final storiesOnMapRefreshProvider = Provider<StoriesOnMapRefresh>(
+  StoriesOnMapRefresh._,
+);
+
+/// Siehe [storiesOnMapRefreshProvider].
+class StoriesOnMapRefresh {
+  StoriesOnMapRefresh._(this._ref);
+
+  static const Duration _pause = Duration(minutes: 1);
+
+  final Ref _ref;
+  DateTime? _loadedAt;
+
+  /// Was je Konto zuletzt auf der Karte stand.
+  final Map<String, Set<String>> _ids = <String, Set<String>>{};
+  bool _isCatchingUp = false;
+
+  void _noteLoad() => _loadedAt = _ref.read(creatorClockProvider)();
+
+  /// Die App ist wieder vorn. Lädt nur die Ballons der Karte, ein Aufruf, und
+  /// höchstens einmal in der Minute: wer zwischen zwei Apps wechselt, fragt
+  /// sonst jedes Mal. „Meine Geschichten“ lädt erst nach, wenn sich dort etwas
+  /// geändert hat, denn vor P108 kostet sie einen Aufruf je Eintrag.
+  void onResume() {
+    final String? account = _ref.read(creatorAccountProvider);
+    final DateTime? loadedAt = _loadedAt;
+    if (account == null ||
+        (loadedAt != null &&
+            _ref.read(creatorClockProvider)().difference(loadedAt).abs() <
+                _pause)) {
+      return;
+    }
+    _isCatchingUp = true;
+    _ref.invalidate(_waitingOfProvider(account));
+  }
+
+  void _noteStories(String account, List<MySubmission> stories) {
+    final Set<String> ids = <String>{
+      for (final MySubmission story in stories) story.id,
+    };
+    final Set<String>? before = _ids[account];
+    _ids[account] = ids;
+    final bool isSame =
+        before != null &&
+        before.length == ids.length &&
+        before.containsAll(ids);
+    if (_isCatchingUp && before != null && !isSame) {
+      _ref.invalidate(_submissionsOfProvider(account));
+    }
+    _isCatchingUp = false;
+  }
+}
+
+/// Eine eigene Geschichte zum Lesen. Mit dem Konto im Schlüssel, aus demselben
+/// Grund wie oben.
+final FutureProviderFamily<MyStory, ({String account, String id})>
+myStoryProvider = FutureProvider.autoDispose
+    .family<MyStory, ({String account, String id})>(
+      (Ref ref, ({String account, String id}) key) =>
+          ref.watch(submissionRepositoryProvider).story(key.account, key.id),
+      // Wer wartet, bekommt nach dem ersten Fehlschlag „Nochmal versuchen“.
+      retry: (int retryCount, Object error) => null,
+    );
+
+/// Womit der Creator aufgeht, wenn er nicht einfach den Entwurf zeigt.
+sealed class CreatorEntry {
+  const CreatorEntry();
+}
+
+/// Mit einer Stelle von der Hauptkarte.
+final class CreatorSpotEntry extends CreatorEntry {
+  /// An [place]. Aus der Ferne gedrückt ([isExact] falsch) trifft der Finger
+  /// kein Haus, dann beginnt es bei „Wo ist es passiert?“.
+  const CreatorSpotEntry(this.place, {required this.isExact});
+
+  /// Die Stelle.
+  final StoryPlace place;
+
+  /// Ob die Karte nah genug war.
+  final bool isExact;
+}
+
+/// Mit einer zurückgegebenen Geschichte.
+final class CreatorRevisionEntry extends CreatorEntry {
+  /// Zu [submissionId].
+  const CreatorRevisionEntry(this.submissionId);
+
+  /// Die alte Einreichung.
+  final String submissionId;
+}
+
+/// Womit der Creator als Nächstes aufgeht. Nur im Arbeitsspeicher: eine Stelle,
+/// die ein Gast gedrückt hat, gehört nicht auf das Gerät.
+final creatorEntryProvider = NotifierProvider<CreatorEntries, CreatorEntry?>(
+  CreatorEntries.new,
+);
+
+/// Besitzer von [creatorEntryProvider].
+class CreatorEntries extends Notifier<CreatorEntry?> {
+  @override
+  CreatorEntry? build() => null;
+
+  /// Vor dem Öffnen des Creators.
+  void set(CreatorEntry entry) => state = entry;
+
+  /// Verbraucht, oder der Creator ist wieder zu.
+  void clear() => state = null;
+}
 
 /// Ob das Reisebuch zu „Meine Geschichten“ springen soll. Der Abschnitt steht
 /// weit unten; wer nach dem Abschicken dorthin will, soll ihn nicht suchen.

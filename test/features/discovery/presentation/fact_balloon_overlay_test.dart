@@ -1292,6 +1292,9 @@ final NotifierProvider<ProbeProximity, FactProximity> probeProximityProvider =
 /// `onMapCreated`, und das läuft ohne Plattformkanal nie.
 class FakeMapHost implements MapHost {
   @override
+  Stream<MapPosition> get longPresses => const Stream<MapPosition>.empty();
+
+  @override
   bool get followsUser => true;
 
   final StreamController<MapCameraView> _cameras =

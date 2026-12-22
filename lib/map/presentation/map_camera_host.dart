@@ -206,6 +206,11 @@ class MapCameraHost implements MapHost {
   final StreamController<MapCameraView> _cameraChanges =
       StreamController<MapCameraView>.broadcast();
 
+  /// Meldet den langen Druck. Siehe [longPresses]. `broadcast` aus dem Grund an
+  /// [_cameraChanges].
+  final StreamController<MapPosition> _longPresses =
+      StreamController<MapPosition>.broadcast();
+
   /// Meldet „vom Nutzer freigeschoben“. Siehe [cameraFreedByUser].
   /// `broadcast` aus dem Grund an [_cameraChanges].
   final StreamController<void> _cameraFreedByUser =
@@ -388,6 +393,7 @@ class MapCameraHost implements MapHost {
     _overlays.dispose();
     unawaited(_cameraChanges.close());
     unawaited(_cameraFreedByUser.close());
+    unawaited(_longPresses.close());
   }
 
   // ---------------------------------------------------------------------------
@@ -533,6 +539,12 @@ class MapCameraHost implements MapHost {
     at: at,
   );
 
+  /// Das SDK meldet einen langen Druck. Ruft die Kartenfläche aus
+  /// `onMapLongClick`.
+  void handleLongPress(LatLng at) => _longPresses.add(
+    MapPosition(latitude: at.latitude, longitude: at.longitude),
+  );
+
   // ---------------------------------------------------------------------------
   // MapHost
   // ---------------------------------------------------------------------------
@@ -554,6 +566,9 @@ class MapCameraHost implements MapHost {
 
   @override
   Stream<MapOverlayPointTap> get pointTaps => _overlays.pointTaps;
+
+  @override
+  Stream<MapPosition> get longPresses => _longPresses.stream;
 
   /// Nimmt eine Absicht an, fragt das Gate und führt aus oder meldet.
   ///
