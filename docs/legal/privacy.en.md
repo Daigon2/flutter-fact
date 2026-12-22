@@ -94,10 +94,12 @@ the scavenger hunt and the compass. None of this sends it to us.
    far as operation requires, we can see your collection. Without a connection
    the app notes a fact and later sends only its number, without a location.
 2. **When you submit a story.** Every story has a place. It is preset to your
-   own exact location, and you can choose a different spot on the map instead.
-   The app sends only the place you have set. It is stored with the story and,
-   if we publish it, becomes the story's public place on the map (section 6). If
-   you choose a different spot, we do not learn where you are yourself.
+   own exact location. Instead, you can search for an address or choose a
+   different spot on the map. The app sends only the place you have set. It is
+   stored with the story and, if we publish it, becomes the story's public place
+   on the map (section 6). If you choose a different spot, we do not learn where
+   you are yourself. Section 9.8 explains what happens when you search for an
+   address.
 
 The card that explains location in the app names the same two cases.
 
@@ -235,6 +237,26 @@ Art. 6(1)(f) GDPR; our legitimate interest is an app that does not crash.
 You download FACT from Apple's App Store or Google Play. Apple and Google
 process data under their own responsibility, for example for downloads and
 updates. We have no influence on this.
+
+### 9.8 Photon (address search)
+
+[PRÜFEN: this section describes the search service used during testing. The
+provider changes before the public launch, and this section must then be rewritten
+(`docs/rebuild/p107-ort-suche.md`)] If you search for an address while submitting
+a story, the app asks Photon, a service of komoot GmbH (photon.komoot.io). This
+starts at three characters and happens while you type. If you type nothing, no
+request is sent.
+
+The service receives the text you typed, the app's language, your IP address and
+the name of the app. So that nearby results come first, the app also sends the
+centre of the map section you are looking at, roughly rounded to about ten
+kilometres. That is often the area you are in. The service does not receive your
+exact location or any details of your account. The app remembers the results only
+until you close it.
+
+The legal basis is Art. 6(1)(f) GDPR; our legitimate interest is letting you find
+a place by its address. [PRÜFEN: address, server location and logging; we found
+nothing published by komoot about this for the service]
 
 ## 10. What is stored on your device
 

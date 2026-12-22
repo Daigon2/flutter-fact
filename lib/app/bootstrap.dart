@@ -2,6 +2,7 @@ import 'package:fact_app/app/account/account_data_wipe.dart';
 import 'package:fact_app/app/account/account_deletion_marker.dart';
 import 'package:fact_app/app/app.dart';
 import 'package:fact_app/app/creator/creator_city.dart';
+import 'package:fact_app/app/creator/place_search_choice.dart';
 import 'package:fact_app/app/daily/daily_city_links.dart';
 import 'package:fact_app/app/daily/map_daily_composition.dart';
 import 'package:fact_app/app/kiosk/avatar_outfit_composition.dart';
@@ -28,6 +29,7 @@ import 'package:fact_app/features/collection/application/collect_fact_service.da
 import 'package:fact_app/features/collection/application/library_kiosk_look.dart';
 import 'package:fact_app/features/collection/data/repositories/supabase_collection_repository.dart';
 import 'package:fact_app/features/creator/application/creator_providers.dart';
+import 'package:fact_app/features/creator/application/place_search_providers.dart';
 import 'package:fact_app/features/creator/data/key_value_creator_draft_store.dart';
 import 'package:fact_app/features/creator/data/supabase_submission_repository.dart';
 import 'package:fact_app/features/daily/application/daily_extras_providers.dart';
@@ -679,6 +681,8 @@ List<Override> productionOverrides({
     submissionRepositoryProvider.overrideWith(
       (ref) => SupabaseSubmissionRepository(ref.watch(supabaseClientProvider)),
     ),
+    // P107: wer Adressen sucht. Hier und nur hier wird der Anbieter gewählt.
+    placeSearchProvider.overrideWith(placeSearchOf),
     creatorCityAtProvider.overrideWith(creatorCityAtOf),
     creatorCitiesKnownProvider.overrideWith(creatorCitiesKnownOf),
     creatorMapStartProvider.overrideWith(creatorMapStartOf),

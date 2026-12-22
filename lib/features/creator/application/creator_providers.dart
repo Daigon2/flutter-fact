@@ -125,6 +125,16 @@ class CreatorDraft extends Notifier<StoryDraft> {
       .write(account, draft.isEmpty ? null : draft.toJson());
 }
 
+/// Die Stadt am Ort des Entwurfs, `null` ohne Ort oder außerhalb jeder Stadt.
+final creatorCityOfDraftProvider = Provider<CreatorPlace?>((ref) {
+  final StoryPlace? place = ref.watch(
+    creatorDraftProvider.select((StoryDraft draft) => draft.place),
+  );
+  return place == null
+      ? null
+      : ref.watch(creatorCityAtProvider)(place.latitude, place.longitude);
+});
+
 /// Wo das Einreichen steht.
 enum CreatorSubmitStatus {
   /// Nichts unterwegs.
@@ -135,6 +145,13 @@ enum CreatorSubmitStatus {
 
   /// Eingereicht.
   done,
+
+  /// Eingereicht ist eine frühere Fassung. Die Antwort darauf war verloren
+  /// gegangen, und inzwischen wurde etwas geändert.
+  doneEarlier;
+
+  /// Ob eine Geschichte bei der Redaktion liegt.
+  bool get isDone => this == done || this == doneEarlier;
 }
 
 /// Das Einreichen.
@@ -148,7 +165,10 @@ final creatorSubmitProvider =
 /// Erst `save_submission`, dann `transition_submission` mit `submit`. Beide
 /// Kennungen hängen am Entwurf und überstehen einen Neustart: nach einem
 /// Netzfehler schickt der nächste Tipp dieselben, und der Server antwortet aus
-/// seinem Beleg, statt eine zweite Einreichung anzulegen. Die Quelle
+/// seinem Beleg, statt eine zweite Einreichung anzulegen. Hat jemand
+/// dazwischen etwas geändert, klärt der nächste Tipp zuerst den alten Befehl:
+/// eine eingereichte Geschichte lässt sich nicht mehr ändern, und eine neue
+/// daneben wäre doppelt. Die Quelle
 /// schickte ohne Kennung, löschte den Entwurf vor der Antwort und meldete
 /// Erfolg, auch wenn nichts ankam (E-175).
 class CreatorSubmitter extends Notifier<CreatorSubmitStatus> {
@@ -158,13 +178,9 @@ class CreatorSubmitter extends Notifier<CreatorSubmitStatus> {
     return CreatorSubmitStatus.idle;
   }
 
-  /// Reicht den Entwurf ein: am gewählten Ort, sonst am eigenen Standort
-  /// [ownPlace] (P99). Liefert `null` bei Erfolg und auch bei einem zweiten
-  /// Tipp, während der erste unterwegs ist.
-  Future<SubmissionFailureKind?> submit({
-    required StoryPlace? ownPlace,
-    required String languageCode,
-  }) async {
+  /// Reicht den Entwurf ein. Liefert `null` bei Erfolg und auch bei einem
+  /// zweiten Tipp, während der erste unterwegs ist.
+  Future<SubmissionFailureKind?> submit({required String languageCode}) async {
     if (state == CreatorSubmitStatus.sending) {
       return null;
     }
@@ -173,67 +189,73 @@ class CreatorSubmitter extends Notifier<CreatorSubmitStatus> {
       return SubmissionFailureKind.account;
     }
     final StoryDraft draft = ref.read(creatorDraftProvider);
-    final StoryPlace? at = draft.placeOr(ownPlace);
-    if (at == null) {
-      return SubmissionFailureKind.invalid;
-    }
-    final StoryPlace(:double latitude, :double longitude) = at;
     // Außerhalb jeder Stadt fehlt `city_id`; eingereicht wird trotzdem, die
     // Redaktion entscheidet (Janek, 22.12.2026; D36).
-    final CreatorPlace? place = ref.read(creatorCityAtProvider)(
-      latitude,
-      longitude,
-    );
-    if (draft.problemAt(
-          languageCode: languageCode,
-          latitude: latitude,
-          longitude: longitude,
-          cityId: place?.cityId,
-        ) !=
-        null) {
+    final String? cityId = ref.read(creatorCityOfDraftProvider)?.cityId;
+    if (draft.problemIn(languageCode: languageCode, cityId: cityId) != null) {
       return SubmissionFailureKind.invalid;
     }
     final CreatorDraft drafts = ref.read(creatorDraftProvider.notifier);
     final SubmissionRepository server = ref.read(submissionRepositoryProvider);
-    SubmissionAttempt attempt = SubmissionAttempt.forPayload(
-      jsonEncode(
-        draft.payload(
-          languageCode: languageCode,
-          latitude: latitude,
-          longitude: longitude,
-          cityId: place?.cityId,
-        ),
-      ),
-      previous: draft.attempt,
-      newId: ref.read(creatorOperationIdProvider),
+    final String payload = jsonEncode(
+      draft.payload(languageCode: languageCode, cityId: cityId),
     );
+    SubmissionAttempt? attempt = draft.attempt;
+
+    Future<void> save() async {
+      final SubmissionAttempt now = attempt!;
+      await drafts._attempt(account, now);
+      final SubmissionReceipt saved = await server.save(
+        account,
+        submissionId: now.submissionId,
+        expectedVersion: now.version ?? 0,
+        payload: now.payload,
+        operation: now.saveOperation,
+      );
+      attempt = now.saved(
+        submissionId: saved.submissionId,
+        version: saved.version,
+      );
+      await drafts._attempt(account, attempt);
+    }
+
     state = CreatorSubmitStatus.sending;
     try {
-      await drafts._attempt(account, attempt);
-      if (!attempt.isSaved) {
-        final SubmissionReceipt saved = await server.save(
-          account,
-          submissionId: attempt.submissionId,
-          expectedVersion: attempt.version ?? 0,
-          payload: attempt.payload,
-          operation: attempt.saveOperation,
+      if (attempt != null && attempt!.payload != payload && !attempt!.isSaved) {
+        // Auch hier kann nur die Antwort fehlen. Ohne diesen Schritt bliebe ein
+        // verwaister Entwurf in „Meine Geschichten“ stehen.
+        await save();
+      }
+      if (attempt == null || !attempt!.isSubmitOpen) {
+        attempt = SubmissionAttempt.forPayload(
+          payload,
+          previous: attempt,
+          newId: ref.read(creatorOperationIdProvider),
         );
-        attempt = attempt.saved(
-          submissionId: saved.submissionId,
-          version: saved.version,
-        );
+        if (!attempt!.isSaved) {
+          await save();
+        }
+        // Vor dem Senden: auch wer die App jetzt beendet, fragt später nach.
+        attempt = attempt!.submitting(isOpen: true);
         await drafts._attempt(account, attempt);
       }
+      final SubmissionAttempt sent = attempt!;
       await server.submit(
         account,
-        submissionId: attempt.submissionId!,
-        expectedVersion: attempt.version!,
-        operation: attempt.submitOperation,
+        submissionId: sent.submissionId!,
+        expectedVersion: sent.version!,
+        operation: sent.submitOperation,
       );
-      await drafts._clear(account);
-      ref.invalidate(mySubmissionsProvider);
+      // Erst melden, dann leeren: mit leerem Entwurf stünde die Seite sonst
+      // kurz wieder beim Ort und fragte nach dem Standort.
       if (ref.mounted) {
-        state = CreatorSubmitStatus.done;
+        state = sent.payload == payload
+            ? CreatorSubmitStatus.done
+            : CreatorSubmitStatus.doneEarlier;
+      }
+      await drafts._clear(account);
+      if (ref.mounted) {
+        ref.invalidate(mySubmissionsProvider);
       }
       return null;
     } on SubmissionFailure catch (failure) {
@@ -241,6 +263,17 @@ class CreatorSubmitter extends Notifier<CreatorSubmitStatus> {
         // Der Stand auf dem Server passt nicht mehr: der nächste Tipp legt
         // eine neue Einreichung an, der Text bleibt.
         await drafts._attempt(account, null);
+      } else if (failure.kind == SubmissionFailureKind.invalid) {
+        // Abgelehnt, also sicher nicht eingereicht: Änderungen gehen wieder.
+        // Schon beim Speichern abgelehnt heißt, der Server hat nichts; der
+        // nächste Tipp darf den abgelehnten Text nicht wiederholen.
+        final SubmissionAttempt? rejected = attempt;
+        await drafts._attempt(
+          account,
+          rejected == null || !rejected.isSaved
+              ? null
+              : rejected.submitting(isOpen: false),
+        );
       }
       if (ref.mounted) {
         state = CreatorSubmitStatus.idle;
@@ -248,9 +281,6 @@ class CreatorSubmitter extends Notifier<CreatorSubmitStatus> {
       return failure.kind;
     }
   }
-
-  /// Zurück auf Anfang, wenn der Creator wieder geöffnet wird.
-  void reset() => state = CreatorSubmitStatus.idle;
 }
 
 /// „Meine Geschichten“: die eigenen Einreichungen, `null` für den Gast.
@@ -261,3 +291,21 @@ final mySubmissionsProvider = FutureProvider<List<MySubmission>?>((ref) async {
   }
   return ref.watch(submissionRepositoryProvider).mine(account);
 });
+
+/// Ob das Reisebuch zu „Meine Geschichten“ springen soll. Der Abschnitt steht
+/// weit unten; wer nach dem Abschicken dorthin will, soll ihn nicht suchen.
+final creatorStoriesRequestProvider =
+    NotifierProvider<CreatorStoriesRequest, bool>(CreatorStoriesRequest.new);
+
+/// Besitzer von [creatorStoriesRequestProvider]. Ein Zustand und kein Ereignis:
+/// das Reisebuch ist vielleicht noch gar nicht aufgebaut.
+class CreatorStoriesRequest extends Notifier<bool> {
+  @override
+  bool build() => false;
+
+  /// Die letzte Seite des Creators bittet darum.
+  void request() => state = true;
+
+  /// Der Abschnitt ist zu sehen.
+  void done() => state = false;
+}

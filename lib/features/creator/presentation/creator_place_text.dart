@@ -1,14 +1,12 @@
-/// Was der Creator über einen Ort sagt, in der Auswahl auf der Karte, in
-/// Schritt 1 und in der Vorschau dasselbe (P99).
+/// Wie der Creator einen Ort nennt (P99, P107).
 library;
 
+import 'package:fact_app/core/localization/app_language.dart';
 import 'package:fact_app/core/localization/app_strings.dart';
-import 'package:fact_app/core/localization/localization_providers.dart';
-import 'package:fact_app/core/theme/colors.dart';
-import 'package:fact_app/core/theme/typography.dart';
-import 'package:fact_app/features/creator/application/creator_providers.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:fact_app/map/domain/map_spot_name.dart';
+
+/// Überschrift und zweite Zeile zu einem Ort.
+typedef CreatorPlaceTitle = ({String heading, String detail});
 
 /// Breite und Länge mit Himmelsrichtung, vier Nachkommastellen.
 ///
@@ -19,100 +17,51 @@ String creatorCoordinates(double latitude, double longitude) =>
     '${latitude.abs().toStringAsFixed(4)}° ${latitude < 0 ? 'S' : 'N'} · '
     '${longitude.abs().toStringAsFixed(4)}° ${longitude < 0 ? 'W' : 'E'}';
 
-/// Stadt und Koordinaten eines Orts. Ohne Stadt steht [unnamed] da, und fehlt
-/// auch das, nur die Koordinaten.
-class CreatorPlaceLines extends ConsumerWidget {
-  /// Erzeugt die Zeilen.
-  const CreatorPlaceLines({
-    required this.latitude,
-    required this.longitude,
-    this.unnamed,
-    this.accuracyInMeters,
-    super.key,
-  });
+/// Der Name aus der Karte: eine Straße heißt, wie sie heißt, ein Ort in der
+/// Nähe wird zu „Bei Andechs“.
+String? creatorSpotName(MapSpotName? spot, AppStrings strings) =>
+    switch (spot) {
+      null => null,
+      (:final String name, kind: MapSpotNameKind.street) => name,
+      (:final String name, kind: MapSpotNameKind.place) => strings.text(
+        'creator.where.near',
+        params: <String, String>{'place': name},
+      ),
+    };
 
-  /// Breite.
-  final double latitude;
-
-  /// Länge.
-  final double longitude;
-
-  /// Name außerhalb jeder Stadt, etwa „Dein Standort“.
-  final String? unnamed;
-
-  /// Genauigkeit einer Ortung.
-  final double? accuracyInMeters;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final FactColors colors = context.factColors;
-    final String? name =
-        ref.watch(creatorCityAtProvider)(latitude, longitude)?.name ?? unnamed;
-    final double? accuracy = accuracyInMeters;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: <Widget>[
-        if (name != null) ...<Widget>[
-          Text(
-            name,
-            style: FactTypography.heading.copyWith(
-              fontWeight: FontWeight.w800,
-              fontSize: 15,
-              color: colors.ink,
-            ),
-          ),
-          const SizedBox(height: 3),
-        ],
-        Text(
-          '${creatorCoordinates(latitude, longitude)}'
-          '${accuracy == null ? '' : ' · ±${accuracy.round()} m'}',
-          style: FactTypography.mono.copyWith(
-            fontSize: 11,
-            color: colors.ink3Text,
-          ),
-        ),
-      ],
+/// Wie ein Ort überschrieben wird.
+///
+/// [name] kommt aus der Suche oder von der Karte, [city] aus dem eigenen
+/// Katalog. Ist beides unbekannt, stehen die Koordinaten da: sie sind immer
+/// wahr.
+CreatorPlaceTitle creatorPlaceTitle(
+  AppStrings strings, {
+  required double latitude,
+  required double longitude,
+  String? name,
+  String? city,
+}) {
+  final String coordinates = creatorCoordinates(latitude, longitude);
+  if (name != null) {
+    return (
+      heading: name,
+      detail: city == null || city == name ? coordinates : city,
     );
   }
+  return (
+    heading: city ?? strings.text('creator.where.here'),
+    detail: coordinates,
+  );
 }
 
-/// Zwei Sätze, die dort stehen, wo man einen Ort bestätigt: ob es hier noch
-/// keine FACT-Stadt gibt, und dass der Ort öffentlich wird.
-class CreatorPlaceNotes extends ConsumerWidget {
-  /// Erzeugt die Sätze.
-  const CreatorPlaceNotes({
-    required this.latitude,
-    required this.longitude,
-    super.key,
-  });
-
-  /// Breite.
-  final double latitude;
-
-  /// Länge.
-  final double longitude;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final AppStrings strings = ref.watch(appStringsProvider);
-    // Ohne Städteliste ist „keine Stadt“ keine Auskunft, sondern Unwissen.
-    final bool outside =
-        ref.watch(creatorCitiesKnownProvider) &&
-        ref.watch(creatorCityAtProvider)(latitude, longitude) == null;
-    final TextStyle style = FactTypography.bodyText.copyWith(
-      fontSize: 13,
-      height: 1.45,
-      color: context.factColors.ink2,
-    );
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: <Widget>[
-        if (outside) ...<Widget>[
-          Text(strings.text('creator.place.outside'), style: style),
-          const SizedBox(height: 4),
-        ],
-        Text(strings.text('creator.place.public'), style: style),
-      ],
-    );
+/// Eine Entfernung: „320 m“, „1,4 km“, ab hundert Kilometern ohne Komma.
+String formatCreatorDistance(double meters, AppLanguage language) {
+  if (meters < 999.5) {
+    return '${meters.round()} m';
   }
+  final double kilometers = (meters / 100).round() / 10;
+  final bool whole = kilometers >= 100 || kilometers == kilometers.round();
+  final String number = kilometers.toStringAsFixed(whole ? 0 : 1);
+  return '${language == AppLanguage.de ? number.replaceAll('.', ',') : number}'
+      ' km';
 }

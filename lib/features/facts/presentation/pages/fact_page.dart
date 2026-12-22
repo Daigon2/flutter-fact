@@ -26,6 +26,7 @@ import 'package:fact_app/features/facts/presentation/fact_category_look.dart';
 import 'package:fact_app/features/facts/presentation/fact_collect_gate.dart';
 import 'package:fact_app/features/facts/presentation/fact_detail_palette.dart';
 import 'package:fact_app/features/facts/presentation/fact_sources.dart';
+import 'package:fact_app/features/facts/presentation/widgets/fact_sheet_parts.dart';
 import 'package:fact_app/features/settings/application/audio_mode_providers.dart';
 import 'package:fact_app/map/domain/map_position.dart';
 import 'package:fact_app/services/location/device_position.dart';
@@ -177,12 +178,6 @@ class FactPage extends ConsumerStatefulWidget {
 
   /// `width/height: 22` des Chevrons, ebenda `:444`.
   static const double chevronSize = 22;
-
-  /// `height: 96` der Verdunkelung am oberen Hero-Rand, `:280`.
-  static const double heroTopDimHeight = 96;
-
-  /// `height: 140` der Aufblendung am unteren Hero-Rand, `:284`.
-  static const double heroBottomFadeHeight = 140;
 
   /// `bottom: 72` der Bildunterschrift, `:286`.
   static const double heroCaptionBottom = 72;
@@ -971,13 +966,6 @@ class _FactPageState extends ConsumerState<FactPage> {
   ) {
     final FactMedia? media = fact.media;
     final String? imageUrl = media?.previewUrl;
-    final Size box = Size(MediaQuery.sizeOf(context).width, height);
-    // `linear-gradient(160deg, hero[0] 0%, hero[1] 100%)`, `:269`.
-    final ({Alignment begin, Alignment end}) heroGradient =
-        cssLinearGradientEnds(angleDegrees: 160, box: box);
-    // `linear-gradient(135deg, ${cat.color}22 0%, transparent 50%)`, `:282`.
-    final ({Alignment begin, Alignment end}) tintGradient =
-        cssLinearGradientEnds(angleDegrees: 135, box: box);
 
     return SizedBox(
       key: FactPage.heroKey,
@@ -986,91 +974,42 @@ class _FactPageState extends ConsumerState<FactPage> {
         child: Stack(
           fit: StackFit.expand,
           children: <Widget>[
-            DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: heroGradient.begin,
-                  end: heroGradient.end,
-                  colors: _heroColors(fact),
-                ),
-              ),
-            ),
-            if (imageUrl != null)
-              Image.network(
-                imageUrl,
-                key: FactPage.heroImageKey,
-                fit: BoxFit.cover,
-                // `objectPosition: 'center 25%'`, `:276`. In Alignment-Einheiten
-                // ist 25 Prozent von oben `2 * 0.25 - 1 = -0.5`.
-                alignment: const Alignment(0, -0.5),
-                // `loading="lazy"` ohne Platzhalter (`:405`): bis das erste
-                // Bild da ist, sieht man den Verlauf darunter. Ein eigener
-                // Schlüssel macht den Zustand prüfbar, ohne etwas zu zeigen.
-                frameBuilder:
-                    (
-                      BuildContext context,
-                      Widget child,
-                      int? frame,
-                      bool wasSynchronouslyLoaded,
-                    ) => wasSynchronouslyLoaded || frame != null
-                    ? child
-                    : const SizedBox.shrink(key: FactPage.heroImageLoadingKey),
-                // Ohne diesen Zweig wirft `Image` im Debug-Build bei jedem
-                // Ladefehler, und in `flutter test` scheitert **jede**
-                // Netzanfrage. Die Quelle zeigt bei einem kaputten Bild den
-                // Verlauf darunter, also tut es das hier auch.
-                errorBuilder: (_, _, _) =>
-                    const SizedBox.shrink(key: FactPage.heroImageErrorKey),
-              ),
-            // `linear-gradient(rgba(0,0,0,0.35), transparent)`, `:280-281`.
-            // Ohne Winkel heißt in CSS `to bottom`.
-            Positioned(
-              top: 0,
-              left: 0,
-              right: 0,
-              height: FactPage.heroTopDimHeight,
-              child: const DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: <Color>[Color(0x59000000), Color(0x00000000)],
-                  ),
-                ),
-              ),
-            ),
-            DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: tintGradient.begin,
-                  end: tintGradient.end,
-                  // `${cat.color}22` ist die Kategoriefarbe mit Alpha 0x22.
-                  colors: <Color>[
-                    look.color.withAlpha(0x22),
-                    const Color(0x00000000),
-                  ],
-                  stops: const <double>[0, 0.5],
-                ),
-              ),
-            ),
-            // `linear-gradient(transparent, ${bg})`, `:284`.
-            Positioned(
-              bottom: 0,
-              left: 0,
-              right: 0,
-              height: FactPage.heroBottomFadeHeight,
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: <Color>[
-                      palette.background.withAlpha(0),
-                      palette.background,
-                    ],
-                  ),
-                ),
-              ),
+            FactHeroBackdrop(
+              colors: factHeroGradientOf(fact.heroColors),
+              tint: look.color,
+              palette: palette,
+              height: height,
+              image: imageUrl == null
+                  ? null
+                  : Image.network(
+                      imageUrl,
+                      key: FactPage.heroImageKey,
+                      fit: BoxFit.cover,
+                      // `objectPosition: 'center 25%'`, `:276`. In Alignment-Einheiten
+                      // ist 25 Prozent von oben `2 * 0.25 - 1 = -0.5`.
+                      alignment: const Alignment(0, -0.5),
+                      // `loading="lazy"` ohne Platzhalter (`:405`): bis das erste
+                      // Bild da ist, sieht man den Verlauf darunter. Ein eigener
+                      // Schlüssel macht den Zustand prüfbar, ohne etwas zu zeigen.
+                      frameBuilder:
+                          (
+                            BuildContext context,
+                            Widget child,
+                            int? frame,
+                            bool wasSynchronouslyLoaded,
+                          ) => wasSynchronouslyLoaded || frame != null
+                          ? child
+                          : const SizedBox.shrink(
+                              key: FactPage.heroImageLoadingKey,
+                            ),
+                      // Ohne diesen Zweig wirft `Image` im Debug-Build bei jedem
+                      // Ladefehler, und in `flutter test` scheitert **jede**
+                      // Netzanfrage. Die Quelle zeigt bei einem kaputten Bild den
+                      // Verlauf darunter, also tut es das hier auch.
+                      errorBuilder: (_, _, _) => const SizedBox.shrink(
+                        key: FactPage.heroImageErrorKey,
+                      ),
+                    ),
             ),
             ?_heroCaption(content, media, strings, imageUrl != null),
             if (media?.sourceUrl != null) _heroAttribution(media!),
@@ -1086,28 +1025,6 @@ class _FactPageState extends ConsumerState<FactPage> {
         ),
       ),
     );
-  }
-
-  /// `hero: text[] default array['#2C3E50','#4A6741']` in der Datenbank, in der
-  /// Quelle `fact.hero?.[0] || '#2A1A30'` und `fact.hero?.[1] || '#1C1408'`
-  /// (`:269`).
-  ///
-  /// Der Mapper lässt nur Hex-Werte durch und setzt sonst `Fact.defaultHeroColors`,
-  /// die Liste hat hier also im Regelfall genau zwei Einträge. Der Notnagel
-  /// deckt einen dritten Fall ab, den die Quelle nicht kennt: eine Liste mit
-  /// einem einzigen Wert ergäbe in Flutter einen `LinearGradient` mit einer
-  /// Farbe, und der wirft.
-  List<Color> _heroColors(Fact fact) {
-    final List<Color> parsed = <Color>[
-      for (final String value in fact.heroColors)
-        if (_hexColor(value) case final Color color) color,
-    ];
-    if (parsed.length >= 2) {
-      return parsed;
-    }
-    return <Color>[
-      for (final String value in Fact.defaultHeroColors) _hexColor(value)!,
-    ];
   }
 
   /// Die Bildzeile, `:414-426`, oder `null`, wenn sie nichts zu sagen hat.
@@ -1495,14 +1412,14 @@ class _FactPageState extends ConsumerState<FactPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
-            _pullHandle(palette),
+            FactPullHandle(palette: palette),
             _categoryRow(fact, content, look, palette, strings),
             if (fact.isArchived) ...<Widget>[
               const SizedBox(height: 10),
               _archivedNote(palette, strings),
             ],
             const SizedBox(height: 12),
-            _title(content, palette),
+            FactTitle(content.title ?? '', palette: palette),
             const SizedBox(height: 12),
             _listenButton(fact, look, palette, strings, language),
             // `marginBottom: 14` am Knopf, `:553`.
@@ -1525,7 +1442,13 @@ class _FactPageState extends ConsumerState<FactPage> {
             if (collected) _discoveredBanner(look, palette, strings),
             if (collected) ?widget.puzzles,
             if (sources.isNotEmpty)
-              _sourcesCard(sources, palette, strings)
+              FactSourcesCard(
+                key: FactPage.sourcesKey,
+                anchor: _sourcesAnchor,
+                heading: strings.text('fact.sources'),
+                sources: sources,
+                palette: palette,
+              )
             else
               const SizedBox.shrink(),
             if (!fact.isArchived) ?widget.moderation?.call(fact),
@@ -1550,24 +1473,6 @@ class _FactPageState extends ConsumerState<FactPage> {
     ),
   );
 
-  /// `:348-350`: 36 mal 4, Radius 2, `padding: '12px 0 8px'`.
-  Widget _pullHandle(FactDetailPalette palette) => Padding(
-    padding: const EdgeInsets.only(top: 12, bottom: 8),
-    child: Center(
-      child: Container(
-        width: 36,
-        height: 4,
-        decoration: BoxDecoration(
-          // `rgba(0,0,0,0.12)` hell, `rgba(255,255,255,0.15)` dunkel, `:349`.
-          color: palette == FactDetailPalette.light
-              ? const Color(0x1F000000)
-              : const Color(0x26FFFFFF),
-          borderRadius: const BorderRadius.all(Radius.circular(2)),
-        ),
-      ),
-    ),
-  );
-
   /// `:353-369`.
   Widget _categoryRow(
     Fact fact,
@@ -1586,7 +1491,19 @@ class _FactPageState extends ConsumerState<FactPage> {
         // sich den freien Platz mit Nummer und Ort, und der Kategoriename
         // bekäme ein Auslassungszeichen, obwohl er Platz hätte. Der
         // Skalierungstest sichert die Messung zu.
-        _categoryChip(fact, look, palette, strings),
+        FactCategoryChip(
+          look: look,
+          palette: palette,
+          // `t('cat.' + catKey, lang)`, `:365`. Bei einer unbekannten
+          // Kategorie der Name vom Server.
+          label:
+              unlistedCategoryLabel(
+                fact,
+                languageCode: strings.language.code,
+                fallbackLanguageCode: AppLanguage.fallback.code,
+              ) ??
+              strings.text(look.nameKey),
+        ),
         // `gap: 8` an der Zeile, `:353`.
         const SizedBox(width: 8),
         _fileNumber(fact, palette, strings),
@@ -1666,100 +1583,6 @@ class _FactPageState extends ConsumerState<FactPage> {
   }
 
   /// `:354-366`.
-  Widget _categoryChip(
-    Fact fact,
-    FactCategory look,
-    FactDetailPalette palette,
-    AppStrings strings,
-  ) {
-    final Color fill = look.color.withAlpha(factCategoryChipFillAlpha);
-    return Container(
-      padding: const EdgeInsets.fromLTRB(7, 4, 10, 4),
-      decoration: BoxDecoration(
-        // `${cat.color}18` und `1px solid ${cat.color}44`, `:357`.
-        color: fill,
-        border: Border.fromBorderSide(
-          BorderSide(color: look.color.withAlpha(0x44)),
-        ),
-        borderRadius: const BorderRadius.all(Radius.circular(999)),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: <Widget>[
-          _categoryGlyph(look),
-          const SizedBox(width: 5),
-          Flexible(
-            child: Text(
-              // `t('cat.' + catKey, lang)`, `:365`. Bei einer unbekannten
-              // Kategorie der Name vom Server.
-              unlistedCategoryLabel(
-                    fact,
-                    languageCode: strings.language.code,
-                    fallbackLanguageCode: AppLanguage.fallback.code,
-                  ) ??
-                  strings.text(look.nameKey),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: FactTypography.heading.copyWith(
-                fontSize: 12,
-                color: readableCategoryColor(
-                  look,
-                  surface: Color.alphaBlend(fill, palette.background),
-                  ink: palette.ink,
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  /// `:359-364`: 20 mal 20, Radius 6, Verlauf `145deg`, harter Schatten
-  /// `0 2px 0 ${cat.dk}`, Zeichen in Größe 11.
-  Widget _categoryGlyph(FactCategory look) {
-    const Size box = Size.square(20);
-    final ({Alignment begin, Alignment end}) gradient = cssLinearGradientEnds(
-      angleDegrees: 145,
-      box: box,
-    );
-    return MediaQuery.withNoTextScaling(
-      // Die Kachel hat eine feste Kantenlänge; ein mitwachsendes Zeichen
-      // sprengte sie. Dieselbe Regel wie bei `AuthWordmarkSmall`.
-      child: Container(
-        width: box.width,
-        height: box.height,
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: gradient.begin,
-            end: gradient.end,
-            colors: <Color>[look.color.withAlpha(0xcc), look.color],
-          ),
-          borderRadius: const BorderRadius.all(Radius.circular(6)),
-          boxShadow: <BoxShadow>[
-            BoxShadow(color: look.darkColor, offset: const Offset(0, 2)),
-          ],
-        ),
-        child: Text(
-          look.emoji,
-          style: const TextStyle(fontSize: 11, height: 1),
-        ),
-      ),
-    );
-  }
-
-  /// Der Titel, `:534`. Seit `d7474cf` allein in seiner Zeile; der
-  /// Vorlesen-Knopf steht darunter ([_listenButton]).
-  Widget _title(FactText content, FactDetailPalette palette) => Text(
-    content.title ?? '',
-    style: FactTypography.emphasis.copyWith(
-      fontSize: 24,
-      height: 1.2,
-      color: palette.ink,
-    ),
-  );
-
   /// Der Vorlesen-Knopf, `:543-562`: beschriftet, unter dem Titel.
   ///
   /// ## Immer sichtbar
@@ -2202,11 +2025,7 @@ class _FactPageState extends ConsumerState<FactPage> {
 
   /// Ein Absatz mit Zitat-Hochziffern, `:407`.
   Widget _paragraph(String? text, FactDetailPalette palette, int sourceCount) {
-    final TextStyle bodyStyle = FactTypography.bodyText.copyWith(
-      fontSize: 15,
-      height: 1.65,
-      color: palette.ink2,
-    );
+    final TextStyle bodyStyle = factParagraphStyle(palette);
     return Padding(
       // `margin: '0 0 10px'`, `:407`.
       padding: const EdgeInsets.only(bottom: 10),
@@ -2316,107 +2135,8 @@ class _FactPageState extends ConsumerState<FactPage> {
   }
 
   /// `:477-498`.
-  Widget _sourcesCard(
-    List<FactSource> sources,
-    FactDetailPalette palette,
-    AppStrings strings,
-  ) {
-    return Container(
-      key: FactPage.sourcesKey,
-      margin: const EdgeInsets.only(bottom: 16),
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-      decoration: BoxDecoration(
-        color: palette.card,
-        border: Border.fromBorderSide(BorderSide(color: palette.border)),
-        borderRadius: const BorderRadius.all(Radius.circular(14)),
-      ),
-      child: Column(
-        key: _sourcesAnchor,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          Text(
-            // `textTransform: 'uppercase'`, `:479`.
-            strings.text('fact.sources').toUpperCase(),
-            style: FactTypography.mono.copyWith(
-              fontSize: 9,
-              color: palette.ink3,
-              letterSpacing: 0.2,
-            ),
-          ),
-          const SizedBox(height: 6),
-          for (final (int index, FactSource source) in sources.indexed) ...[
-            if (index > 0) const SizedBox(height: 5),
-            _sourceRow(index, source, palette),
-          ],
-        ],
-      ),
-    );
-  }
-
-  /// `:482-494`, ohne die Verlinkung. Begründung in `fact_sources.dart`.
-  Widget _sourceRow(int index, FactSource source, FactDetailPalette palette) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.baseline,
-      textBaseline: TextBaseline.alphabetic,
-      children: <Widget>[
-        ConstrainedBox(
-          // `width: 18, flexShrink: 0`, `:483`. Als Mindestbreite und nicht
-          // als feste: bei doppelter Systemschrift passt "[10]" sonst nicht
-          // mehr hinein, und CSS hätte an dieser Stelle dasselbe Problem, nur
-          // ohne mitwachsende Schrift.
-          constraints: const BoxConstraints(minWidth: 18),
-          child: Text(
-            '[${index + 1}]',
-            style: FactTypography.mono.copyWith(
-              fontSize: 9,
-              color: palette.ink3,
-            ),
-          ),
-        ),
-        const SizedBox(width: 6),
-        Expanded(
-          child: Text(
-            source.name,
-            style: FactTypography.bodyText.copyWith(
-              fontSize: 13,
-              height: 1.4,
-              // `q.url ? cat.color : (q.missing ? ink3 : ink2)`, `:486` und
-              // `:490`. Ohne Verlinkung bleiben die beiden hinteren Fälle.
-              color: source.missing ? palette.ink3 : palette.ink2,
-              // `fontStyle: q.missing ? 'italic' : 'normal'`, `:490`.
-              //
-              // **Nicht gemessen, ob daraus auf dem Schirm eine Schräge
-              // wird:** `pubspec.yaml` führt für DM Sans nur Regular, Medium
-              // und SemiBold, keinen kursiven Schnitt, und ob die Engine
-              // für eine eigene Schriftfamilie eine Kursive nachbildet, ist
-              // hier nicht nachgeprüft. Die Zeile steht trotzdem, weil sie
-              // der Quelle entspricht und mit einem kursiven Schnitt sofort
-              // wirkt. Tragendes Unterscheidungsmerkmal ist die blassere
-              // Farbe eine Zeile darüber, und die ist gemessen.
-              fontStyle: source.missing ? FontStyle.italic : FontStyle.normal,
-            ),
-          ),
-        ),
-      ],
-    );
-  }
 }
 
 /// Die Klammern, mit denen die Pipeline Bildunterschriften schreibt,
 /// `/^\[\s*|\s*\]$/g` in `screen-fact.jsx:420`.
 final RegExp _pipelineBrackets = RegExp(r'^\[\s*|\s*\]$');
-
-/// `#RRGGBB` in eine Farbe, oder `null`.
-///
-/// Der Mapper lässt in `Fact.heroColors` nur Hex-Werte durch, dieser Weg ist
-/// also der Normalfall und keine Rettung.
-Color? _hexColor(String value) {
-  if (value.length != 7 || !value.startsWith('#')) {
-    return null;
-  }
-  final int? rgb = int.tryParse(value.substring(1), radix: 16);
-  if (rgb == null) {
-    return null;
-  }
-  return Color(0xFF000000 | rgb);
-}

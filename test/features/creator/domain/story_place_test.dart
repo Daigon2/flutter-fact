@@ -7,21 +7,24 @@ import 'package:flutter_test/flutter_test.dart';
 /// Der Ort einer eigenen Geschichte und sein Platz im Entwurf (P99).
 void main() {
   const StoryPlace rome = StoryPlace(latitude: 41.9028, longitude: 12.4964);
-  const StoryPlace own = StoryPlace(latitude: 48.1, longitude: 11.5);
   final StoryDraft ready = StoryDraft(
     title: 'Titel',
     body: 'x' * 80,
     categoryId: 'hist',
   );
 
-  test('ohne Wahl gilt der eigene Standort, sonst der gewählte Ort', () {
-    expect(ready.placeOr(own), own);
-    expect(ready.placeOr(null), isNull);
-    expect(ready.copyWith(place: rome).placeOr(own), rome);
-    expect(ready.copyWith(place: rome).placeOr(null), rome);
+  test('der Name bleibt am Gerät und geht nicht hinaus', () {
+    const StoryPlace named = StoryPlace(
+      latitude: 41.9028,
+      longitude: 12.4964,
+      name: 'Via Nazionale',
+    );
+    expect(StoryPlace.fromJson(named.toJson()), named);
+    expect(named.isSameSpot(rome), isTrue);
+    expect(named, isNot(rome));
     expect(
-      ready.copyWith(place: rome).copyWith(clearPlace: true).placeOr(own),
-      own,
+      jsonEncode(ready.copyWith(place: named).payload(languageCode: 'de')),
+      isNot(contains('Nazionale')),
     );
   });
 
@@ -31,10 +34,10 @@ void main() {
   });
 
   test('der Ort übersteht den Gerätespeicher', () {
-    final StoryDraft draft = ready.copyWith(place: rome, step: 2);
+    final StoryDraft draft = ready.copyWith(place: rome, step: StoryStep.title);
     final Object? stored = jsonDecode(jsonEncode(draft.toJson()));
     expect(StoryDraft.fromJson(stored! as Map<String, Object?>), draft);
-    expect(draft, isNot(ready.copyWith(step: 2)));
+    expect(draft, isNot(ready.copyWith(step: StoryStep.title)));
   });
 
   test('ein Entwurf von vor P99 lädt ohne Ort, der Rest bleibt', () {
@@ -48,8 +51,26 @@ void main() {
     });
     expect(old.place, isNull);
     expect(old.title, 'Alt');
-    expect(old.step, 2);
-    expect(old.problem, isNull);
+    // Ohne Ort beginnt es beim Ort, der Text wartet.
+    expect(old.step, StoryStep.place);
+    expect(old.problem, StoryDraftProblem.place);
+  });
+
+  test('ein Entwurf mit Ort von vor P107 geht dort weiter, wo er war', () {
+    for (final (int before, StoryStep now) in <(int, StoryStep)>[
+      (1, StoryStep.write),
+      (2, StoryStep.title),
+      (3, StoryStep.preview),
+    ]) {
+      expect(
+        StoryDraft.fromJson(<String, Object?>{
+          'step': before,
+          'title': 'Alt',
+          'place': rome.toJson(),
+        }).step,
+        now,
+      );
+    }
   });
 
   test('ein unlesbarer Ort kostet nur den Ort', () {
@@ -95,11 +116,7 @@ void main() {
       'Neues', () {
     final Map<String, Object?> payload = ready
         .copyWith(place: rome)
-        .payload(
-          languageCode: 'de',
-          latitude: rome.latitude,
-          longitude: rome.longitude,
-        );
+        .payload(languageCode: 'de');
     // `approve_new_fact_submission` lehnt jedes andere Feld ab
     // (`20261222110000_editor_contracts.sql:283`).
     expect(payload.keys, <String>[

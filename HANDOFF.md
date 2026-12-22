@@ -16,7 +16,7 @@ steht in den Dokumenten der Tabelle.
 
 ## Stand
 
-**Zuletzt aktualisiert:** 22.12.2026, nach P22 bis P24, P54, P56 bis P58, P17 bis P21b, P25, P59, dem Abgleich P55, P60 bis P66, P44a bis P44d, P67 bis P75, P77, P81 bis P99, P103, P108, Go-live-Plan P80.
+**Zuletzt aktualisiert:** 22.12.2026, nach P22 bis P24, P54, P56 bis P58, P17 bis P21b, P25, P59, dem Abgleich P55, P60 bis P66, P44a bis P44d, P67 bis P75, P77, P81 bis P99, P103, P107 (Teil 1), P108, Go-live-Plan P80.
 
 - **35 von 50 Schritten** stehen auf `[x]`: 1 bis 22, 25 bis 27, 31, 33 bis 37,
   39 und 45 bis 47. Davon sind **20, 22 und 31 nur lokal fertig.**
@@ -37,7 +37,7 @@ steht in den Dokumenten der Tabelle.
 Die Reihenfolge steht in `docs/rebuild/queue.md` und wird nur dort gepflegt.
 Das oberste offene Paket ist dran. Stand 22.12.2026: P72 bis P75, P77, P81 bis P99,
 P103 und P108 (Server zum neuen Creator) sind gebaut. **In Arbeit: P107**, der
-Creator bekommt eine neue Oberfläche. P91 macht den Datenbank-Stand
+neue Creator; Teil 1 steht, Teil 2 (Karte, „Überarbeiten“) folgt. P91 macht den Datenbank-Stand
 einspielbar: Dairen prüft gegen eine frische Datenbank und spielt alles in einem
 Schritt ein. Offen in der Warteschlange: P41
 (ORS-Schlüssel bei Dairen), P14b, P49. Was Dairen tun muss, steht englisch in `docs/handover/dairen-todo.md`; `AGENTS.md` führt sein
@@ -45,7 +45,7 @@ Codex dorthin. Diese Liste in jedem Paket mitpflegen. **Blockiert das Einreichen
 Löschen per Mail reicht den Stores voraussichtlich nicht (E-258), P79 und D10 vorher;
 der Vertragsentwurf liegt bei Dairen (P105).
 Offen an Janek: Postfach support@ anlegen (die Domain hat keinen MX-Eintrag), Brevo
-(J76), J78 bis J93 (Website-Adressen J81, Store-Texte J85, Sentry J87), Wortlaute
+(J76), J78 bis J94 (Website-Adressen J81, Store-Texte J85, Sentry J87), Wortlaute
 J41, J42, J60, J66, J68, J72, rechtliche Prüfung von
 `docs/legal/`. **Der wichtigste Termin ist T0**: Backend live mit Inhalten und
 Mailversand. Erst danach startet der Pflichttest bei Google (12 Tester, 14 Tage).
@@ -101,6 +101,15 @@ Die letzten fünf Einträge, neueste zuerst. Wer einen neuen einträgt, streicht
 den ältesten; die vollständigen Einträge bis zum 04.09.2026 stehen im Archiv
 `docs/protocol/2026-08-bis-12.md`, neuere werden dort angehängt.
 
+### 22.12.2026, neuer Creator, Teil 1 (P107)
+
+Adresse eintippen, die Karte springt hin, schreiben, Titel und Ballon wählen,
+Vorschau, abschicken. Pfeiltasten und die Sperre bis fünf Funde sind weg. Die Suche
+läuft über Photon, nur bis zum Start (P109). **Überraschend:** Ging beim Abschicken
+nur die Antwort verloren, konnte dieselbe Geschichte zweimal ankommen, seit P66. Kein
+Test sah es, weil der Ersatz-Server nachsichtiger war als der echte (E-289). Und ein
+Wisch vom Bildrand schließt unter Android die Kartenseite (E-285).
+
 ### 22.12.2026, Server für den neuen Creator, Entwurf zum Kontolöschen (P108, P105)
 
 Janek hat den Creator in zwölf Punkten neu entschieden, die Oberfläche folgt mit P107.
@@ -129,13 +138,3 @@ Ballons, Münzflug und drei weitere Stellen achten auf „Bewegung reduzieren“
 **Überraschend:** iOS meldet das als `reduceMotion`, `MediaQuery` liest nur
 `disableAnimations`. Auf dem iPhone kam die Einstellung deshalb nirgends an
 (E-273, behoben mit `AppReducedMotion`). Offen: E-275 bis E-277.
-
-### 22.12.2026, Screenshots für beide Stores (P87)
-
-`dart run tool/store_screenshots.dart` nimmt acht Bildschirme der echten App am
-Emulator auf, Deutsch und Englisch, dazu Googles Feature-Grafik. Der Satz für
-Google Play liegt im Repo, der für Apple ist ein Platzhalter bis zum ersten
-iOS-Build. Nach T0 alles neu aufnehmen. Die Bilder haben Fehler gezeigt, die kein
-Test sah: „Woche“ und „Gesamt“ standen untereinander (E-269, behoben).
-**Überraschend:** unsere Karte zeichnet das Sperrengeschoss unter dem Marienplatz
-als Gebäude auf den Platz (E-270).

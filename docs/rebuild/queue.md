@@ -459,15 +459,25 @@ und Dairen und nie im Repository. Reihenfolge nach Vorlaufzeit.
   Adresse eintippen und die Karte springt hin, schreiben, Titel und Ballon wählen,
   Vorschau; danach langer Druck auf die Karte, blasser eigener Ballon bis zur
   Freigabe, Rückfrage mit „Überarbeiten“. Vor P100 dran.
+  **Teil 1 erledigt am 22.12.2026** (`docs/rebuild/p107-ort-suche.md`, E-285 bis
+  E-293): von der Adresssuche bis zum Abschicken. **Offen, Teil 2:** langer Druck,
+  blasser Ballon auf der Hauptkarte, „Überarbeiten“, „Meine Geschichten“ im neuen
+  Aussehen und die eigene Geschichte dort lesen.
 - [x] **P108 Server-Teil zum Creator.** Erledigt am 22.12.2026
   (`docs/rebuild/p108-creator-server.md`): Redaktion ergänzt Kategorie, Stadt und
   Quelle und verbessert die Form, freiwilliger Name, 50 Münzen nach der Freigabe,
   außer man gibt die eigene Geschichte frei, `is_mine` (Server-Teil von P104),
   abgelehnte Geschichten überarbeiten. Live erst nach Review und Deploy.
 - [ ] **P109 Adresssuche mit festem Dienst**, vor dem Start in den Stores. Bis dahin
-  Photon von komoot, das nur für gelegentliche Suchen gedacht ist. Zuerst prüfen, ob
-  der ORS-Schlüssel aus P41 dafür reicht, über eine eigene Edge Function. Danach
-  Datenschutzerklärung und Store-Angaben anpassen.
+  Photon von komoot, das nur für gelegentliche Suchen gedacht ist. Geprüft am
+  22.12.2026: der ORS-Schlüssel aus P41 reicht, über eine eigene Edge Function.
+  Kostenlos sind 3000 Adressabfragen am Tag und 100 in der Minute, getrennt von den
+  Fußwegen (https://account.heigit.org/info/plans). Gewerbliche Nutzung verbieten die
+  Bedingungen nicht, sie erlauben sie aber auch nicht ausdrücklich: vor dem Start bei
+  HeiGIT nachfragen (https://account.heigit.org/info/tos). Personenbezogene Daten
+  dürfen nicht hin, also ohne IP-Adresse und Kennung der Person weiterreichen.
+  Nachweis der Datenquellen ist Pflicht. Was beim Wechsel zu ändern ist, auch in
+  Datenschutzerklärung und Store-Angaben, steht in `p107-ort-suche.md`, Abschnitt 3.
 - [ ] **P104 Eigene Geschichten erkennen** (E-260, Dairen: ja). `is_mine` als
   Ja oder Nein in `public.facts`, nie die Kennung des Verfassers; in der App kein
   „Verfasser blockieren“ an der eigenen Geschichte.

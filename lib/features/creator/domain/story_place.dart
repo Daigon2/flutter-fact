@@ -1,11 +1,15 @@
 /// Der Ort einer eigenen Geschichte (P99).
 ///
-/// Voreingestellt ist der eigene Standort, wählen kann man jeden Ort der Welt
+/// Die Karte beginnt am eigenen Standort, wählen kann man jeden Ort der Welt
 /// (Janek, 22.12.2026). Der Server prüft beim Einreichen keine Anwesenheit; er
 /// nimmt Breite und Länge, wie sie kommen.
 final class StoryPlace {
   /// Erzeugt den Ort.
-  const StoryPlace({required this.latitude, required this.longitude});
+  const StoryPlace({
+    required this.latitude,
+    required this.longitude,
+    this.name,
+  });
 
   /// Der Ort unter der Nadel, wie die Karte ihn liefert.
   ///
@@ -15,7 +19,9 @@ final class StoryPlace {
   factory StoryPlace.picked({
     required double latitude,
     required double longitude,
+    String? name,
   }) => StoryPlace(
+    name: name,
     latitude: _sixDigits(latitude),
     longitude: _sixDigits((longitude + 180) % 360 - 180),
   );
@@ -25,6 +31,10 @@ final class StoryPlace {
 
   /// Länge in Grad.
   final double longitude;
+
+  /// Wie die Stelle für den Schreibenden heißt: der Suchtreffer oder die Straße
+  /// auf der Karte (P107). Nur am Gerät; der Server kennt kein Feld dafür.
+  final String? name;
 
   /// Aus dem Gerätespeicher, `null` bei unlesbarem Inhalt.
   static StoryPlace? fromJson(Object? raw) {
@@ -36,12 +46,14 @@ final class StoryPlace {
     if (latitude is! num || longitude is! num) {
       return null;
     }
+    final Object? name = raw['name'];
     // Als „liegt drin“ gefragt: mit `NaN` ist jeder Vergleich falsch.
     final bool isValid = latitude.abs() <= 90 && longitude.abs() <= 180;
     return isValid
         ? StoryPlace(
             latitude: latitude.toDouble(),
             longitude: longitude.toDouble(),
+            name: name is String ? name : null,
           )
         : null;
   }
@@ -50,6 +62,7 @@ final class StoryPlace {
   Map<String, Object?> toJson() => <String, Object?>{
     'latitude': latitude,
     'longitude': longitude,
+    'name': ?name,
   };
 
   static double _sixDigits(double degrees) =>
@@ -59,10 +72,15 @@ final class StoryPlace {
   bool operator ==(Object other) =>
       other is StoryPlace &&
       other.latitude == latitude &&
-      other.longitude == longitude;
+      other.longitude == longitude &&
+      other.name == name;
+
+  /// Ob es dieselbe Stelle ist, egal wie sie heißt.
+  bool isSameSpot(StoryPlace other) =>
+      other.latitude == latitude && other.longitude == longitude;
 
   @override
-  int get hashCode => Object.hash(latitude, longitude);
+  int get hashCode => Object.hash(latitude, longitude, name);
 
   /// Ohne Koordinaten, damit keine in ein Protokoll gerät (`security.md` §6).
   @override

@@ -100,11 +100,12 @@ Fakten, die Schnitzeljagd und den Kompass. Dafür geht er nicht an uns.
    und, soweit für den Betrieb nötig, wir. Ohne Netz notiert die App einen Fakt
    und schickt später nur dessen Nummer, ohne Standort.
 2. **Beim Einreichen einer Geschichte.** Jede Geschichte hat einen Ort.
-   Voreingestellt ist dein eigener genauer Standort, du kannst stattdessen eine
-   andere Stelle auf der Karte wählen. Die App schickt nur den Ort, den du
-   eingestellt hast. Er wird mit der Geschichte gespeichert und wird, wenn wir sie
-   veröffentlichen, zu ihrem öffentlichen Ort auf der Karte (Abschnitt 6). Wählst
-   du eine andere Stelle, erfahren wir nicht, wo du selbst bist.
+   Voreingestellt ist dein eigener genauer Standort. Du kannst stattdessen eine
+   Adresse suchen oder eine andere Stelle auf der Karte wählen. Die App schickt
+   nur den Ort, den du eingestellt hast. Er wird mit der Geschichte gespeichert und
+   wird, wenn wir sie veröffentlichen, zu ihrem öffentlichen Ort auf der Karte
+   (Abschnitt 6). Wählst du eine andere Stelle, erfahren wir nicht, wo du selbst
+   bist. Was bei der Suche nach einer Adresse passiert, steht in Abschnitt 9.8.
 
 Die Erklärkarte vor der Standortabfrage in der App nennt dieselben zwei Fälle.
 
@@ -246,6 +247,27 @@ Abwählen nötig ist (J87)]
 Du lädst FACT über den App Store von Apple oder über Google Play. Dabei
 verarbeiten Apple und Google Daten in eigener Verantwortung, etwa für Download
 und Updates. Darauf haben wir keinen Einfluss.
+
+### 9.8 Photon (Adresssuche)
+
+[PRÜFEN: Dieser Abschnitt beschreibt den Suchdienst der Testphase. Vor dem
+öffentlichen Start wechselt der Anbieter, dann muss der Abschnitt neu geschrieben
+werden (`docs/rebuild/p107-ort-suche.md`)] Suchst du beim Einreichen einer
+Geschichte nach einer Adresse, fragt die App den Dienst Photon der komoot GmbH
+(photon.komoot.io). Das passiert ab drei Zeichen und während du tippst. Tippst du
+nichts ein, geht keine Anfrage hinaus.
+
+Der Dienst erhält den getippten Text, die Sprache der App, deine IP-Adresse und
+den Namen der App. Damit nahe Treffer zuerst kommen, schickt sie außerdem die
+Mitte des Kartenausschnitts mit, den du gerade siehst, grob gerundet auf ungefähr
+zehn Kilometer. Oft ist das die Gegend, in der du bist. Deinen genauen Standort
+und Angaben zu deinem Konto erhält der Dienst nicht. Die Treffer merkt sich die
+App nur, bis du sie schließt.
+
+Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO; unser berechtigtes Interesse ist,
+dass du einen Ort über seine Adresse findest. [PRÜFEN: Anschrift, Serverstandort
+und Protokollierung; komoot veröffentlicht dazu für diesen Dienst nichts, das wir
+gefunden haben]
 
 ## 10. Was auf deinem Gerät gespeichert wird
 

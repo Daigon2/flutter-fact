@@ -12,8 +12,12 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 /// der Adapter vor und nach jeder Anfrage, dass die Sitzung noch dem Konto
 /// gehört (E-100).
 class SupabaseSubmissionRepository implements SubmissionRepository {
-  /// Erzeugt den Adapter.
-  SupabaseSubmissionRepository(this._client);
+  /// Erzeugt den Adapter. Nach [_timeout] ohne Antwort gilt der Server als
+  /// nicht erreichbar, wie bei den anderen Adaptern.
+  SupabaseSubmissionRepository(
+    this._client, {
+    this._timeout = const Duration(seconds: 15),
+  });
 
   /// Anlegen oder Ändern eines Entwurfs.
   static const String saveFunction = 'save_submission';
@@ -31,6 +35,7 @@ class SupabaseSubmissionRepository implements SubmissionRepository {
   static const int pageSize = 20;
 
   final SupabaseClient _client;
+  final Duration _timeout;
 
   @override
   Future<SubmissionReceipt> save(
@@ -177,7 +182,9 @@ class SupabaseSubmissionRepository implements SubmissionRepository {
     _ensureAccount(account);
     final Object? answer;
     try {
-      answer = await _client.rpc<Object?>(function, params: params);
+      answer = await _client
+          .rpc<Object?>(function, params: params)
+          .timeout(_timeout);
     } on PostgrestException catch (error) {
       throw SubmissionFailure(switch (error.code) {
         '42501' => SubmissionFailureKind.account,
@@ -186,7 +193,7 @@ class SupabaseSubmissionRepository implements SubmissionRepository {
         _ => SubmissionFailureKind.unavailable,
       }, '${error.code}');
     } on Exception catch (error) {
-      // Netzfehler: der Befehl ist vielleicht angekommen. Wer erneut sendet,
+      // Netzfehler oder keine Antwort: der Befehl ist vielleicht angekommen. Wer erneut sendet,
       // nimmt dieselbe Kennung, und der Server antwortet aus dem Beleg.
       throw SubmissionFailure(SubmissionFailureKind.unavailable, '$error');
     }

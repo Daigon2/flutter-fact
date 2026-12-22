@@ -111,8 +111,8 @@ Wenn du eine Geschichte einreichst, sicherst du zu, dass
 ### 8.2 Ort der Geschichte
 
 Jede Geschichte hat einen Ort. Voreingestellt ist dein genauer Standort, du
-kannst auch eine andere Stelle auf der Karte wählen. Wähl den Ort, an dem die
-Geschichte spielt. Wird sie veröffentlicht, sehen ihn alle auf der Karte. Liegt
+kannst auch eine Adresse suchen oder eine andere Stelle auf der Karte wählen.
+Wähl den Ort, an dem die Geschichte spielt. Wird sie veröffentlicht, sehen ihn alle auf der Karte. Liegt
 er in keiner FACT-Stadt, kannst du trotzdem einreichen; ob und wann die
 Geschichte erscheint, entscheidet die Redaktion.
 

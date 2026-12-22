@@ -105,7 +105,7 @@ When you submit a story, you promise that
 ### 8.2 Where the story is placed
 
 Every story has a place. It is preset to your exact location, and you can also
-choose a different spot on the map. Choose the place where the story happened.
+search for an address or choose a different spot on the map. Choose the place where the story happened.
 If it is published, everyone can see that place on the map. If it is not in a
 FACT city, you can still submit the story; our editors decide whether and when
 it appears.

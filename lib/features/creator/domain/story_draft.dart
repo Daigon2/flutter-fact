@@ -1,9 +1,10 @@
 /// Der Entwurf einer eigenen Geschichte, seine Prüfung und die Nutzlast für
-/// `save_submission` (P66).
+/// `save_submission` (P66, P107).
 ///
-/// Quelle: `02_Frontend/app/screen-creator.jsx`. Die Grenzen der Quelle
-/// (Titel Pflicht und höchstens 120 Zeichen, Kategorie Pflicht, Text
-/// mindestens 80 Zeichen) prüft die App vor dem Senden. Die Wahrheit hat der
+/// Pflicht sind Ort, Geschichte und Titel; die Kategorie darf offen bleiben,
+/// dann wählt sie die Redaktion (Janek, 22.12.2026; die Quelle verlangt sie,
+/// `screen-creator.jsx:457-462`). Die Längen der Quelle, Titel höchstens 120 und
+/// Text mindestens 80 Zeichen, prüft die App vor dem Senden. Die Wahrheit hat der
 /// Server: er nimmt nur ein JSON-Objekt bis 64 KB
 /// (`20261021225158_editorial_puzzles.sql:288`), und wie eine Geschichte
 /// freigegeben wird, prüft erst `approve_new_fact_submission`.
@@ -42,17 +43,31 @@ const List<String> creatorCategoryIds = <String>[
   'heute',
 ];
 
-/// Was einem Entwurf zum Einreichen fehlt, in der Reihenfolge, in der die
-/// Quelle es meldet (`screen-creator.jsx:457-462`).
-enum StoryDraftProblem {
-  /// Kein Titel.
+/// Wo jemand in seiner Geschichte steht (P107).
+enum StoryStep {
+  /// „Wo?“, auf der Karte.
+  place,
+
+  /// „Was ist hier passiert?“
+  write,
+
+  /// Titel, dazu freiwillig Quelle und Kategorie.
   title,
 
-  /// Keine Kategorie.
-  category,
+  /// So liest man sie später.
+  preview,
+}
+
+/// Was einem Entwurf zum Einreichen fehlt, in der Reihenfolge der Schritte.
+enum StoryDraftProblem {
+  /// Kein Ort.
+  place,
 
   /// Zu wenig Text.
   body,
+
+  /// Kein Titel.
+  title,
 
   /// Zu lang für den Server.
   tooLong,
@@ -73,6 +88,7 @@ final class SubmissionAttempt {
     this.submissionId,
     this.version,
     this.isSaved = false,
+    this.isSubmitOpen = false,
   });
 
   /// Der Versuch für [payload]: [previous], wenn der Inhalt gleich ist, sonst
@@ -115,6 +131,10 @@ final class SubmissionAttempt {
   /// Ob der Server [payload] unter [submissionId] bestätigt hat.
   final bool isSaved;
 
+  /// Ob das Einreichen unterwegs war und niemand weiß, ob es ankam. Dann
+  /// klärt der nächste Versuch das zuerst, mit derselben Kennung.
+  final bool isSubmitOpen;
+
   /// Der Versuch, nachdem der Server gespeichert hat.
   SubmissionAttempt saved({
     required String submissionId,
@@ -128,6 +148,30 @@ final class SubmissionAttempt {
     isSaved: true,
   );
 
+  /// Derselbe gespeicherte Versuch, mit offenem oder geklärtem Einreichen.
+  SubmissionAttempt submitting({required bool isOpen}) => SubmissionAttempt(
+    payload: payload,
+    saveOperation: saveOperation,
+    submitOperation: submitOperation,
+    submissionId: submissionId,
+    version: version,
+    isSaved: isSaved,
+    isSubmitOpen: isOpen,
+  );
+
+  /// Ob dieser Versuch schon eine Aussage zur Stadt an [place] trägt, und
+  /// welche.
+  ({String? cityId})? cityAt(StoryPlace place) {
+    final Object? sent = jsonDecode(payload);
+    if (sent is! Map<String, Object?> ||
+        sent['latitude'] != place.latitude ||
+        sent['longitude'] != place.longitude) {
+      return null;
+    }
+    final Object? city = sent['city_id'];
+    return (cityId: city is String ? city : null);
+  }
+
   /// Für den Gerätespeicher.
   Map<String, Object?> toJson() => <String, Object?>{
     'payload': payload,
@@ -136,6 +180,7 @@ final class SubmissionAttempt {
     'submission_id': submissionId,
     'version': version,
     'saved': isSaved,
+    'submit_open': isSubmitOpen,
   };
 
   /// Aus dem Gerätespeicher, `null` bei unlesbarem Inhalt.
@@ -149,15 +194,22 @@ final class SubmissionAttempt {
     if (payload is! String || save is! String || submit is! String) {
       return null;
     }
+    try {
+      jsonDecode(payload);
+    } on FormatException {
+      return null;
+    }
     final Object? id = raw['submission_id'];
     final Object? version = raw['version'];
+    final bool isSaved = raw['saved'] == true && id is String && version is int;
     return SubmissionAttempt(
       payload: payload,
       saveOperation: save,
       submitOperation: submit,
       submissionId: id is String ? id : null,
       version: version is int ? version : null,
-      isSaved: raw['saved'] == true && id is String && version is int,
+      isSaved: isSaved,
+      isSubmitOpen: isSaved && raw['submit_open'] == true,
     );
   }
 
@@ -169,7 +221,8 @@ final class SubmissionAttempt {
       other.submitOperation == submitOperation &&
       other.submissionId == submissionId &&
       other.version == version &&
-      other.isSaved == isSaved;
+      other.isSaved == isSaved &&
+      other.isSubmitOpen == isSubmitOpen;
 
   @override
   int get hashCode => Object.hash(
@@ -179,19 +232,22 @@ final class SubmissionAttempt {
     submissionId,
     version,
     isSaved,
+    isSubmitOpen,
   );
 }
 
 /// Der Entwurf, wie er am Gerät liegt.
 ///
-/// Der eigene Standort gehört nicht dazu: er wird bei jedem Öffnen neu
-/// gemessen, wie in der Quelle. Ein auf der Karte gewählter Ort schon (P99).
+/// Der eigene Standort gehört erst dazu, wenn ihn jemand als Ort nimmt. Eine
+/// gewählte Stelle liegt sofort hier, damit sie eine Zurück-Geste übersteht
+/// (P107).
 final class StoryDraft {
   /// Erzeugt den Entwurf.
   const StoryDraft({
-    this.step = 1,
+    this.step = StoryStep.place,
     this.title = '',
     this.body = '',
+    this.languageCode,
     this.categoryId,
     this.source = '',
     this.place,
@@ -200,26 +256,43 @@ final class StoryDraft {
 
   /// Aus dem Gerätespeicher. Unlesbares fällt auf den leeren Entwurf.
   factory StoryDraft.fromJson(Map<String, Object?> json) {
-    final Object? step = json['step'];
+    final StoryPlace? place = StoryPlace.fromJson(json['place']);
     final Object? category = json['category_id'];
+    final Object? language = json['language_code'];
     String text(String key) {
       final Object? value = json[key];
       return value is String ? value : '';
     }
 
     return StoryDraft(
-      step: step is int && step >= 1 && step <= 3 ? step : 1,
+      step: place == null ? StoryStep.place : _stepOf(json),
       title: text('title'),
       body: text('body'),
+      languageCode: language is String ? language : null,
       categoryId: category is String ? category : null,
       source: text('source'),
-      place: StoryPlace.fromJson(json['place']),
+      place: place,
       attempt: SubmissionAttempt.fromJson(json['attempt']),
     );
   }
 
-  /// Der Schritt, 1 bis 3.
-  final int step;
+  static StoryStep _stepOf(Map<String, Object?> json) {
+    for (final StoryStep step in StoryStep.values) {
+      if (step.name == json['stage']) {
+        return step;
+      }
+    }
+    // Entwürfe von vor P107 zählen drei Schritte: Wissen, Quelle, Vorschau.
+    return switch (json['step']) {
+      1 => StoryStep.write,
+      2 => StoryStep.title,
+      3 => StoryStep.preview,
+      _ => StoryStep.place,
+    };
+  }
+
+  /// Der Schritt.
+  final StoryStep step;
 
   /// Titel, wie getippt.
   final String title;
@@ -227,13 +300,18 @@ final class StoryDraft {
   /// Text, wie getippt.
   final String body;
 
-  /// Kennung der Kategorie, `null` ohne Wahl.
+  /// Die Sprache des Textes: die der App, als jemand zu schreiben begann. Wer
+  /// danach umstellt, hat seine Geschichte trotzdem nicht übersetzt.
+  /// `null` ohne Text und in Entwürfen von vor P107.
+  final String? languageCode;
+
+  /// Kennung der Kategorie, `null` ohne Wahl. Dann wählt die Redaktion.
   final String? categoryId;
 
   /// Quelle, wie getippt; leer ohne Quelle.
   final String source;
 
-  /// Der auf der Karte gewählte Ort, `null` für den eigenen Standort (P99).
+  /// Der Ort, `null` solange keiner gewählt ist.
   final StoryPlace? place;
 
   /// Der laufende Einreichungsversuch.
@@ -247,27 +325,27 @@ final class StoryDraft {
       categoryId == null &&
       place == null &&
       attempt == null &&
-      step == 1;
-
-  /// Wo die Geschichte liegt: am gewählten Ort, sonst am eigenen Standort
-  /// [own]. `null`, wenn es beides nicht gibt.
-  StoryPlace? placeOr(StoryPlace? own) => place ?? own;
+      step == StoryStep.place;
 
   /// Länge des Textes ohne Rand, in Zeichen. Ein Emoji zählt einmal; die
   /// Quelle zählt UTF-16-Einheiten und damit doppelt.
   int get bodyLength => body.trim().runes.length;
 
+  /// Wie viele Zeichen der Geschichte noch fehlen, 0 wenn sie reicht.
+  int get missingLength =>
+      bodyLength >= creatorMinBody ? 0 : creatorMinBody - bodyLength;
+
   /// Was noch fehlt, ohne die Größe der Nutzlast.
   StoryDraftProblem? get problem {
+    if (place == null) {
+      return StoryDraftProblem.place;
+    }
+    if (missingLength > 0) {
+      return StoryDraftProblem.body;
+    }
     final String trimmedTitle = title.trim();
     if (trimmedTitle.isEmpty) {
       return StoryDraftProblem.title;
-    }
-    if (!creatorCategoryIds.contains(categoryId)) {
-      return StoryDraftProblem.category;
-    }
-    if (bodyLength < creatorMinBody) {
-      return StoryDraftProblem.body;
     }
     if (trimmedTitle.runes.length > creatorMaxTitle) {
       return StoryDraftProblem.tooLong;
@@ -275,24 +353,14 @@ final class StoryDraft {
     return null;
   }
 
-  /// Was noch fehlt, mit der Größe der Nutzlast am Ort.
-  StoryDraftProblem? problemAt({
-    required String languageCode,
-    required double latitude,
-    required double longitude,
-    String? cityId,
-  }) {
+  /// Was noch fehlt, mit der Größe der Nutzlast.
+  StoryDraftProblem? problemIn({required String languageCode, String? cityId}) {
     final StoryDraftProblem? missing = problem;
     if (missing != null) {
       return missing;
     }
     final int bytes = jsonbTextBytes(
-      payload(
-        languageCode: languageCode,
-        latitude: latitude,
-        longitude: longitude,
-        cityId: cityId,
-      ),
+      payload(languageCode: languageCode, cityId: cityId),
     );
     return bytes > submissionPayloadLimit ? StoryDraftProblem.tooLong : null;
   }
@@ -302,23 +370,25 @@ final class StoryDraft {
   /// In den Feldern, die `approve_new_fact_submission` liest
   /// (`20261022102402_identity_editorial_compatibility.sql:36`): eine
   /// Fremdform hätte der Server später als `unsupported submission payload
-  /// fields` abgelehnt. Ohne Stadt fehlt `city_id`, ohne Quelle bleibt
-  /// `sources` leer; beides lehnt die Freigabe heute ab (D27).
-  Map<String, Object?> payload({
-    required String languageCode,
-    required double latitude,
-    required double longitude,
-    String? cityId,
-  }) {
+  /// fields` abgelehnt. Ohne Stadt fehlt `city_id`, ohne Kategorie
+  /// `category_id`, ohne Quelle bleibt `sources` leer; das ergänzt die Redaktion
+  /// (P108). Nur mit [place].
+  ///
+  /// [languageCode] gilt nur, wenn der Entwurf keine eigene Sprache hat, und
+  /// [cityId] nur, solange kein Versuch an diesem Ort unterwegs war: eine
+  /// Städteliste, die zwischen zwei Versuchen lädt, ist keine Änderung.
+  Map<String, Object?> payload({required String languageCode, String? cityId}) {
+    final StoryPlace(:double latitude, :double longitude) = place!;
     final String citation = source.trim();
+    final ({String? cityId})? before = attempt?.cityAt(place!);
     return <String, Object?>{
-      'city_id': ?cityId,
-      'category_id': categoryId,
+      'city_id': ?(before == null ? cityId : before.cityId),
+      if (creatorCategoryIds.contains(categoryId)) 'category_id': categoryId,
       'latitude': latitude,
       'longitude': longitude,
       'texts': <Object?>[
         <String, Object?>{
-          'language_code': languageCode,
+          'language_code': this.languageCode ?? languageCode,
           'title': title.trim(),
           'body': body.trim(),
         },
@@ -330,34 +400,50 @@ final class StoryDraft {
     };
   }
 
+  /// Der Entwurf mit [body] als Text. Die Sprache steht fest, sobald das erste
+  /// Zeichen steht, und ist wieder offen, wenn alles gelöscht ist.
+  StoryDraft written(String body, {required String languageCode}) => StoryDraft(
+    step: step,
+    title: title,
+    body: body,
+    languageCode: body.trim().isEmpty
+        ? null
+        : this.languageCode ?? languageCode,
+    categoryId: categoryId,
+    source: source,
+    place: place,
+    attempt: attempt,
+  );
+
   /// Eine Kopie mit geänderten Feldern. [clearCategory] nimmt die Kategorie
-  /// zurück, [clearPlace] den gewählten Ort, [clearAttempt] den Versuch.
+  /// zurück, [clearAttempt] den Versuch.
   StoryDraft copyWith({
-    int? step,
+    StoryStep? step,
     String? title,
     String? body,
     String? categoryId,
     bool clearCategory = false,
     String? source,
     StoryPlace? place,
-    bool clearPlace = false,
     SubmissionAttempt? attempt,
     bool clearAttempt = false,
   }) => StoryDraft(
     step: step ?? this.step,
     title: title ?? this.title,
     body: body ?? this.body,
+    languageCode: languageCode,
     categoryId: clearCategory ? null : (categoryId ?? this.categoryId),
     source: source ?? this.source,
-    place: clearPlace ? null : (place ?? this.place),
+    place: place ?? this.place,
     attempt: clearAttempt ? null : (attempt ?? this.attempt),
   );
 
   /// Für den Gerätespeicher.
   Map<String, Object?> toJson() => <String, Object?>{
-    'step': step,
+    'stage': step.name,
     'title': title,
     'body': body,
+    'language_code': languageCode,
     'category_id': categoryId,
     'source': source,
     'place': place?.toJson(),
@@ -370,14 +456,23 @@ final class StoryDraft {
       other.step == step &&
       other.title == title &&
       other.body == body &&
+      other.languageCode == languageCode &&
       other.categoryId == categoryId &&
       other.source == source &&
       other.place == place &&
       other.attempt == attempt;
 
   @override
-  int get hashCode =>
-      Object.hash(step, title, body, categoryId, source, place, attempt);
+  int get hashCode => Object.hash(
+    step,
+    title,
+    body,
+    languageCode,
+    categoryId,
+    source,
+    place,
+    attempt,
+  );
 }
 
 /// Länge von [value] in Bytes, so wie `octet_length(value::text)` sie für

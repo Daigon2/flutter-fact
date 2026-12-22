@@ -38,7 +38,7 @@ und die Prüfung der Supabase-Werte (`lib/app/bootstrap.dart:177,291`).
 | Rangliste und Spielerkarte | ja, wenn andere Spieler Punkte haben | `20261218110000_ranking_city_week.sql:89-99` |
 | Spieler melden und blockieren | ja, auf der Spielerkarte | `moderation_composition.dart:41-54` |
 | Geschichte melden, Verfasser blockieren | ja, in der Akte eines gemerkten Fakts (Teilansicht) und seit P97 unter jeder Seite im Leser des Reisebuchs | `app_routes.dart:450`, `moderation_composition.dart` (`readerStoryModerationActions`) |
-| Geschichte einreichen | ja, ab 5 gesammelten Fakten; der Ort lässt sich auf der Karte wählen (P99). Fern jeder Stadt geht sie ohne Stadt ein und wartet in der Prüfung (D36) | `creator_profile_hint.dart:6`, `creator_place_page.dart` |
+| Geschichte einreichen | ja, mit Konto, seit P107 ohne Mindestzahl an Funden; den Ort sucht man als Adresse oder auf der Karte. Fern jeder Stadt geht sie ohne Stadt ein und wartet in der Prüfung (D36) | `creator_profile_hint.dart`, `creator_where.dart` |
 | Konto anlegen | ja, mit Bestätigungsmail (braucht SMTP, `dairen-todo.md`, Must before T0, Punkt 5) | `signup_notifier.dart:210-214` |
 | Konto löschen | heute nur per vorbereiteter Mail (E-258) | `account_deletion.dart:25` |
 
@@ -58,7 +58,7 @@ länger nicht: Apple begrenzt das Notizfeld auf 4000 Zeichen
 ```text
 FACT ist ein Stadtführer, den man zu Fuß spielt. Die Karte zeigt Orte in München, an denen etwas passiert ist. Wer höchstens 50 m entfernt ist und eine GPS-Genauigkeit von 30 m oder besser hat, sammelt den Ort ein, liest seine ganze Geschichte und löst seine Rätsel. Unser Server prüft das noch einmal. Aus der Ferne lässt sich deshalb nichts sammeln, und diese Version hat keinen Testmodus und keine Standort-Ausnahme. Das Sammeln vor Ort zeigt das Video: [VIDEO-LINK]
 
-Warum Standort: Die App fragt nur, solange sie geöffnet ist. Sie zeigt damit deine Position auf der Karte und prüft beim Sammeln die Entfernung. Reicht jemand eine Geschichte ein, ist der eigene Standort als Ort voreingestellt, man kann auch eine andere Stelle auf der Karte wählen. Nach der Freigabe durch unsere Redaktion ist dieser Ort öffentlich. Ohne Erlaubnis funktionieren Karte, Geschichte des Tages und der Rest der App weiter.
+Warum Standort: Die App fragt nur, solange sie geöffnet ist. Sie zeigt damit deine Position auf der Karte und prüft beim Sammeln die Entfernung. Reicht jemand eine Geschichte ein, ist der eigene Standort als Ort voreingestellt, man kann auch eine Adresse suchen oder eine andere Stelle auf der Karte wählen. Nach der Freigabe durch unsere Redaktion ist dieser Ort öffentlich. Ohne Erlaubnis funktionieren Karte, Geschichte des Tages und der Rest der App weiter.
 
 Mit dem Prüferkonto (Zugangsdaten im Feld für die Anmeldung) geht von überall:
 1. Anmelden: Tab „Profil“, „Anmelden / Konto erstellen“.
@@ -80,7 +80,7 @@ Kontakt während der Prüfung: support@fact-guide.com, [TELEFON].
 ```text
 FACT is a city guide you play on foot. The map shows places in Munich where something happened. When you are within 50 m of a place and your GPS accuracy is 30 m or better, you collect it, read its full story and solve its riddles. Our server repeats this check. Nothing can be collected from a distance, and this build has no test mode and no location override. The video shows collecting on site in Munich: [VIDEO-LINK]
 
-Why location: FACT asks only while the app is in use. It shows your position on the map and checks the distance when you collect. If a user submits a story, its place is preset to their location, and they can choose a different spot on the map. Once our editors approve the story, that place is public. Without permission the map, the daily story and the rest of the app keep working.
+Why location: FACT asks only while the app is in use. It shows your position on the map and checks the distance when you collect. If a user submits a story, its place is preset to their location, and they can search for an address or choose a different spot on the map. Once our editors approve the story, that place is public. Without permission the map, the daily story and the rest of the app keep working.
 
 With the demo account (see Sign-In Information) you can test from anywhere:
 1. Sign in: Profile tab, "Sign in / Create account".
@@ -151,7 +151,6 @@ Abgeleitet aus dem, was jeder Bildschirm zum Füllen braucht:
 | Damit … | im Konto | Herleitung |
 |---|---|---|
 | Reisebuch, Stadtband und Stempel Inhalt haben | mindestens **12 Fakten vor Ort gesammelt**, aus mehreren Kategorien und Vierteln | Sammlung aus `collected_facts`; Medaille „Sammler“ in Bronze ab 10 bestätigten Sammlungen (`20261218100000_medal_tiers.sql:31-38`) |
-| der Creator offen ist | ab 5 gesammelten Fakten (oben erfüllt) | `creatorUnlockCount = 5` |
 | Rätsel-Medaille und Münzen da sind | **mindestens 5 Rätsel ohne Tipp gelöst**, eins mit Tipp | 10 Münzen ohne Tipp, 3 weniger je Tipp (`20261222090000_puzzle_reward_hints.sql`); Medaille zählt saubere Lösungen |
 | das Level über 1 liegt | ergibt sich: 50 Münzen, 10 Erfahrung und 10 Punkte je Sammlung | `20261023124500_discovery_rewards.sql:60`; Stufen in `20261219090000_kiosk_level_rewards.sql:24` |
 | die Figur etwas trägt | **ein oder zwei Teile im Kiosk gekauft und angelegt** | Preise ab 100 Münzen (`20261219090000_kiosk_level_rewards.sql:249-256`) |
@@ -238,7 +237,7 @@ Was du ausprobieren kannst
 - Im Spielen-Tab eine Schnitzeljagd starten (vor Ort).
 - Im Profil Sprache, Schriftgröße und dunkle Darstellung umstellen.
 - In der Rangliste eine Spielerkarte öffnen.
-- Ab fünf gesammelten Fakten eine eigene Geschichte einreichen. Sie wird wirklich geprüft und kann veröffentlicht werden, schreib also nur, was stimmt.
+- Im Profil unter „Hier weiß ich was“ eine eigene Geschichte einreichen. Sie wird wirklich geprüft und kann veröffentlicht werden, schreib also nur, was stimmt.
 
 Fehler melden
 Im Profil unter „Rechtliches & Konto“ öffnet „Hilfe und Kontakt“ eine Mail an uns, in der die App-Version schon steht. Schreib dazu:
@@ -274,7 +273,7 @@ What to try
 - Start a scavenger hunt in the Play tab (on site).
 - In your profile, change language, text size and dark mode.
 - Open a player card on the leaderboard.
-- Once you have collected five facts, submit a story of your own. It is really reviewed and may be published, so only write what is true.
+- In your profile, under "I know something here", submit a story of your own. It is really reviewed and may be published, so only write what is true.
 
 Reporting a bug
 In your profile, under "Legal & account", "Help and contact" opens an email to us with the app version already filled in. Please add:

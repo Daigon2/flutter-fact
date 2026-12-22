@@ -1,7 +1,7 @@
 # Dairen: open items
 
 Maintained by the Claude sessions in this repository; reviewed against the
-sources on 21.12.2026. Last updated 22.12.2026 (P108). Each item says what to do, why,
+sources on 21.12.2026. Last updated 22.12.2026 (P107). Each item says what to do, why,
 and where the detail lives. Only items that need your project access, your
 admin rights or your schema judgement are here. Everything Claude or Janek can
 do is done by them and only comes to you as a PR to review.
@@ -265,6 +265,7 @@ Dairens Antworten" and "Go-live in den Stores". Top open packages, in order:
 | P77 | Built 22.12.2026: `geolocator_android` only passes `Location.getTime()`, so `age_ms` is not reliable on Android; contract `p_measured_at` kept, the app re-measures once on an implausible age, no migration. Open for you under D13: an iPhone with a wrong clock is still rejected (E-237). See `docs/rebuild/p77-messalter.md` | review |
 | P88 | Crash reports with Sentry: built, `docs/rebuild/p88-absturzberichte.md`. Off unless the build gets `--dart-define=SENTRY_DSN=...`; only a DSN on `ingest.de.sentry.io` is accepted. iOS deployment target is now 15.0 (required by `sentry_flutter` 10.9.0, Swift Package Manager only, E-263) | Once Janek has the Sentry project: add the secret `SENTRY_DSN` to the protected `release` environment and pass it in the release job, never print it. On the first macOS build: check that Swift Package Manager resolves `sentry-cocoa`, then look at the privacy report |
 | P98 | List to undo blocks in the profile, and reduced motion: built 22.12.2026, `docs/rebuild/p98-blocks-aufheben.md`. No migration | no, E-275 is closed with P103 |
+| P107 | New story creator in the app, part 1: built 22.12.2026, `docs/rebuild/p107-ort-suche.md`. No migration, same payload keys, `city_id` and `category_id` stay optional. Address search runs on the public Photon server (komoot) for testing only; before launch it moves to openrouteservice behind an Edge Function with the `ORS_API_KEY` you store anyway (P109) | nothing now |
 | P108 | Server part of the new story creator: built 22.12.2026, contract in `docs/rebuild/p108-creator-server.md`. `20261222180000_creator_stories.sql`: `is_mine`, editor corrections at approval, optional author name, revising a rejected story, title and place in `list_my_submissions`. `20261222190000_story_reward.sql`: 50 coins per approved story, separate file so it can be left out | review both. In the second file: four new row policies let `fact_runtime` book coins for the author of a story the editor just approved; until now an account only booked for itself. Applies with and without PR #97. In the first file: blocking an author with a visible name hides their unnamed stories too, so a reader could link them; recommendation: keep it and say so next to the switch |
 | P105 | Draft contract for account deletion, `docs/rebuild/p105-vertrag-konto-loeschen.md`. Nothing built | your yes or changes, four questions in section 10 |
 | P103 | Archived stories of blocked authors, unsupported submission languages: built 22.12.2026, `docs/rebuild/p103-blocks-und-sprachen.md` | review with the deploy |

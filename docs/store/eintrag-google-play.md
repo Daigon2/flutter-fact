@@ -205,7 +205,7 @@ immer anfallen; sonst bei E-Mail, Nutzer-IDs und Spielaktionen „erforderlich�
 
 | Kategorie, Datentyp | Erhoben | Geteilt | Zweck | Optional | Was genau, Beleg |
 |---|---|---|---|---|---|
-| Standort, **genauer Standort** | Ja | Nein | App-Funktionen; Betrugsprävention und Sicherheit | optional | Beim Sammeln Breite, Länge, Genauigkeit, Messzeit an `collect_fact`; gespeichert wird nur eine Prüfsumme, aber die Sammlung zeigt Ort und Zeit (E-238). Beim Einreichen einer Geschichte wird der eingestellte Ort in `app.fact_submissions.draft_payload` gespeichert; voreingestellt ist der eigene Standort, man kann eine andere Stelle auf der Karte wählen (P99). Nur im Vordergrund. Nicht flüchtig, wegen der Geschichten. |
+| Standort, **genauer Standort** | Ja | Nein | App-Funktionen; Betrugsprävention und Sicherheit | optional | Beim Sammeln Breite, Länge, Genauigkeit, Messzeit an `collect_fact`; gespeichert wird nur eine Prüfsumme, aber die Sammlung zeigt Ort und Zeit (E-238). Beim Einreichen einer Geschichte wird der eingestellte Ort in `app.fact_submissions.draft_payload` gespeichert; voreingestellt ist der eigene Standort, man kann eine Adresse suchen oder eine andere Stelle auf der Karte wählen (P99, P107). Nur im Vordergrund. Nicht flüchtig, wegen der Geschichten. |
 | Standort, ungefährer Standort | Nein | Nein | | | Kein `ACCESS_BACKGROUND_LOCATION`, keine Ableitung aus der IP. Heimatort und Zeitzone siehe unten. |
 | Personenbezogene Daten, **E-Mail-Adresse** | Ja | Nein | App-Funktionen; Kontoverwaltung | optional | Anmeldung, Bestätigungs- und Passwort-Mails |
 | Personenbezogene Daten, **Nutzer-IDs** | Ja | Nein | App-Funktionen; Kontoverwaltung | optional | Benutzername, zufällige öffentliche Kennung, Konto-ID von Supabase |
@@ -214,7 +214,7 @@ immer anfallen; sonst bei E-Mail, Nutzer-IDs und Spielaktionen „erforderlich�
 | App-Aktivitäten, **App-Interaktionen** | Ja | Nein | App-Funktionen; Betrugsprävention und Sicherheit | optional | Geschichte des Tages gelesen, übersprungen, beantwortet (`app.daily_answers`); Protokoll bestimmter Handlungen (`private.audit_log`); Quittungen je Befehl (`private.command_receipts`) |
 | App-Aktivitäten, **sonstige von Nutzern erstellte Inhalte** | Ja | Nein | App-Funktionen | optional | Eingereichte Geschichten (Titel, Text, Kategorie, Quelle, Sprache); Meldungen mit Grund und optionalem Satz bis 500 Zeichen (`app.content_reports`, P84) |
 | App-Aktivitäten, **sonstige Aktionen** | Ja | Nein | App-Funktionen | optional | Gesammelte und gemerkte Fakten, Münzen, Punkte, Level, Medaillen, Kiosk-Käufe gegen Münzen, Rätselantworten und Tipps, Blocks (`app.user_blocks`, P84) |
-| App-Aktivitäten, Suchverlauf in der App | Nein | | | | Die Städtesuche läuft auf dem Gerät [PRÜFEN: ob die Städtesuche lokal filtert] |
+| App-Aktivitäten, Suchverlauf in der App | [PRÜFEN] | [PRÜFEN] | App-Funktionen | optional | Die Städtesuche läuft auf dem Gerät [PRÜFEN: ob die Städtesuche lokal filtert]. Die Adresssuche beim Einreichen einer Geschichte (P107) schickt den getippten Text, die Sprache und die auf etwa zehn Kilometer gerundete Kartenmitte an Photon der komoot GmbH. Das ist keine Verarbeitung in unserem Auftrag, also eher „geteilt“; ob Google die Suche als vom Nutzer veranlasst ausnimmt, ist offen. **Beim Wechsel des Anbieters vor dem Start neu ausfüllen** (P109) |
 | App-Informationen und Leistung, **Absturzprotokolle** | Ja | Nein | App-Funktionen; Analyse | erforderlich | Fehlerberichte an Sentry in der EU, ohne Konto, Gerätekennung, Mail und Koordinaten (P88, `docs/rebuild/p88-absturzberichte.md`). Nicht geteilt, weil Sentry im Auftrag verarbeitet [PRÜFEN: Vertrag zur Auftragsverarbeitung geschlossen]. Gilt für Builds mit `SENTRY_DSN`. |
 | App-Informationen und Leistung, Diagnosedaten | Nein | | | | Keine Leistungsmessung, keine Sitzungen, kein Akku- oder Speicherstand |
 | Geräte- oder andere IDs | Nein | | | | Keine Werbe-ID, keine Geräte-ID; die Sitzung gehört zum Konto, nicht zum Gerät |
@@ -230,7 +230,7 @@ Sichtbarkeit noch als „vom Nutzer veranlasst“ ansieht; sonst Benutzername al
 „geteilt“ angeben]
 
 **Nicht im Formular, aber in der Erklärung:** OpenFreeMap bekommt beim Laden
-der Karte die IP-Adresse. Die Bilder der Stadt-Einführungen liegen seit P95 in
+der Karte die IP-Adresse, Photon (komoot GmbH) bei der Adresssuche im Creator. Die Bilder der Stadt-Einführungen liegen seit P95 in
 der App und werden nicht mehr geladen. Google fragt die
 IP-Adresse nicht als eigenen Datentyp ab, solange daraus kein Standort
 abgeleitet wird.

@@ -71,8 +71,9 @@ import 'package:fact_app/features/city/presentation/pages/city_picture_credits_p
 import 'package:fact_app/features/collection/application/library_city_key.dart';
 import 'package:fact_app/features/collection/application/library_providers.dart';
 import 'package:fact_app/features/collection/presentation/pages/collection_page.dart';
+import 'package:fact_app/features/creator/domain/story_draft.dart';
 import 'package:fact_app/features/creator/presentation/pages/creator_page.dart';
-import 'package:fact_app/features/creator/presentation/pages/creator_place_page.dart';
+import 'package:fact_app/features/creator/presentation/widgets/creator_balloon.dart';
 import 'package:fact_app/features/creator/presentation/widgets/creator_profile_hint.dart';
 import 'package:fact_app/features/creator/presentation/widgets/my_stories_section.dart';
 import 'package:fact_app/features/daily/presentation/daily_map_switch.dart';
@@ -88,12 +89,14 @@ import 'package:fact_app/features/discovery/presentation/pages/map_page.dart';
 import 'package:fact_app/features/discovery/presentation/user_marker_cues.dart';
 import 'package:fact_app/features/discovery/presentation/widgets/map_attribution.dart';
 import 'package:fact_app/features/facts/application/collected_facts_providers.dart';
+import 'package:fact_app/features/facts/application/fact_category.dart';
 import 'package:fact_app/features/facts/application/fact_providers.dart';
 import 'package:fact_app/features/facts/application/read_days_providers.dart';
 import 'package:fact_app/features/facts/domain/entities/fact.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_coordinates.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_id.dart';
 import 'package:fact_app/features/facts/presentation/pages/fact_page.dart';
+import 'package:fact_app/features/facts/presentation/widgets/fact_story_preview.dart';
 import 'package:fact_app/features/identity/domain/entities/auth_session.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/auth_providers.dart';
 import 'package:fact_app/features/identity/presentation/pages/login_page.dart';
@@ -611,18 +614,9 @@ class ProfileRoute extends GoRouteData with $ProfileRoute {
           rankingVisibility: const RankingVisibilitySwitch(),
           // P54: der Schalter gehört `daily` (Regel 8).
           dailyOnMap: const DailyMapSwitch(),
-          // P66: der Hinweis gehört `creator`, die Zahl der Funde `facts`.
+          // P66: der Einstieg gehört `creator`.
           creatorHint: CreatorProfileHint(
-            collectedCount: ref.watch(collectedFactsProvider).length,
-            isSignedIn: ref.watch(
-              authSessionProvider.select(
-                (AuthSession session) => session.isSignedIn,
-              ),
-            ),
             onOpen: () => unawaited(const CreatorRoute().push<void>(context)),
-            onSignIn: () => unawaited(
-              const LoginRoute(returnToOrigin: true).push<void>(context),
-            ),
           ),
           // P60: Name, Fakten, Münzen und Serie für den Pass.
           passport: _passportFacts(ref),
@@ -882,40 +876,50 @@ class DailyRoute extends GoRouteData with $DailyRoute {
 /// PWA führt nach dem Einreichen auf die Karte (`app.jsx:1292-1293`), wo die
 /// Geschichte als „In Prüfung“ stünde; hier steht sie nicht auf der Karte,
 /// darum führt der Weg zu „Meine Geschichten“ im Reisebuch (J59).
+///
+/// Die Karte zum Wählen des Orts ist eine zweite neben der Hauptkarte, mit
+/// eigener Steuerung (P99). Fläche, Nachweis und Vorschau setzt die Route ein
+/// (Regeln 8 und 18).
 @TypedGoRoute<CreatorRoute>(path: '/creator')
 class CreatorRoute extends GoRouteData with $CreatorRoute {
   /// Erzeugt die Route.
   const CreatorRoute();
 
   @override
-  Widget build(BuildContext context, GoRouterState state) => CreatorPage(
+  Widget build(BuildContext context, GoRouterState state) => Consumer(
+    builder: (BuildContext context, WidgetRef ref, Widget? child) =>
+        _page(context, ref),
+  );
+
+  static Widget _page(BuildContext context, WidgetRef ref) => CreatorPage(
+    map: (MapSpotPicker picker) => MapSpotSurface(picker: picker),
+    attribution: const MapAttribution(),
+    preview: (StoryDraft draft) => FactStoryPreview(
+      title: draft.title.trim(),
+      body: draft.body.trim(),
+      source: draft.source.trim(),
+      categoryId: draft.categoryId,
+      balloon: CreatorBalloon(
+        headSize: 84,
+        category: switch (draft.categoryId) {
+          final String id => FactCategory.ofId(id),
+          null => null,
+        },
+        hasGround: false,
+      ),
+    ),
     onClose: () =>
         context.canPop() ? context.pop() : const ProfileRoute().go(context),
     onSignIn: () =>
         unawaited(const LoginRoute(returnToOrigin: true).push<void>(context)),
-    onShowStories: () => const CollectionRoute().go(context),
-    onChoosePlace: () =>
-        unawaited(const CreatorPlaceRoute().push<void>(context)),
-  );
-}
-
-/// Den Ort einer eigenen Geschichte auf der Karte wählen, `/creator-place`
-/// (P99).
-///
-/// Eine zweite Karte über der ersten, mit eigener Steuerung. Fläche und
-/// Nachweis setzt die Route ein (Regeln 8 und 18). Der Ort geht über den
-/// Entwurf zurück, nicht über den Rückgabewert der Route.
-@TypedGoRoute<CreatorPlaceRoute>(path: '/creator-place')
-class CreatorPlaceRoute extends GoRouteData with $CreatorPlaceRoute {
-  /// Erzeugt die Route.
-  const CreatorPlaceRoute();
-
-  @override
-  Widget build(BuildContext context, GoRouterState state) => CreatorPlacePage(
-    map: (MapSpotPicker picker) => MapSpotSurface(picker: picker),
-    attribution: const MapAttribution(),
-    onClose: () =>
-        context.canPop() ? context.pop() : const CreatorRoute().go(context),
+    // Zum Regal, auch wenn im Reisebuch noch ein Band offen ist: nur dort steht
+    // „Meine Geschichten“.
+    onShowStories: () {
+      ref
+          .read(tabOverviewRequestsProvider.notifier)
+          .request(ShellTab.collection);
+      const CollectionRoute().go(context);
+    },
   );
 }
 
