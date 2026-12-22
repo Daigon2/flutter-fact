@@ -29,6 +29,9 @@ import 'package:fact_app/features/facts/presentation/fact_sources.dart';
 import 'package:fact_app/features/settings/application/audio_mode_providers.dart';
 import 'package:fact_app/map/domain/map_position.dart';
 import 'package:fact_app/services/location/device_position.dart';
+import 'package:fact_app/services/share/link_sharer.dart';
+import 'package:fact_app/services/share/share_links.dart';
+import 'package:fact_app/services/share/share_providers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -56,7 +59,6 @@ import 'package:go_router/go_router.dart';
 ///   Datenvertrag, keine Entscheidung.
 /// * **Damals/Heute** (`:701-715`). Schritt 24, braucht die
 ///   Kamera-Berechtigung (E-20).
-/// * **Teilen** (`:302-326`). Braucht App-Links und ist eine eigene Frage.
 /// * **Das Reveal nach dem Sammeln in der Akte** (`:764-871`). Heute führt
 ///   jeder Weg hierher über den Münzflug der Karte; wer in der Akte sammelt,
 ///   sieht das Banner.
@@ -69,6 +71,13 @@ import 'package:go_router/go_router.dart';
 ///   `CustomPainter`; wer sie nachzieht, findet die Werte hier.
 /// Weggelassen und nicht leer gebaut: ein Knopf, der nichts tut, ist gegenüber
 /// dem Nutzer eine Unwahrheit (E-33).
+///
+/// ## Teilen (P94, J49)
+///
+/// Rechts neben dem Lesezeichen, wie `:446-466`. Geteilt werden Titel und ein
+/// Link auf `www.fact-guide.com/fact/<Kennung>`, nie der Text der Akte: der
+/// gehört weiter nur dem, der vor Ort war. Auch Gäste dürfen teilen, die
+/// Quelle fragt nach keinem Konto.
 ///
 /// ## Die zwei Texte ohne PWA-Schlüssel
 ///
@@ -151,6 +160,9 @@ class FactPage extends ConsumerStatefulWidget {
   /// `left: 16` und `right: 16` der Navigationszeile, `:302`.
   static const double navigationRowInset = 16;
 
+  /// `gap: 8` zwischen Merken und Teilen, `screen-fact.jsx:446`.
+  static const double navigationGap = 8;
+
   /// `width/height: 44` beider Knöpfe, `screen-fact.jsx:439` am Stand `e24d67d`.
   static const double backButtonSize = 44;
 
@@ -225,6 +237,9 @@ class FactPage extends ConsumerStatefulWidget {
 
   /// Der Knopf zum Merken, für Tests (P09c).
   static const Key saveButtonKey = Key('fact-save');
+
+  /// Der Knopf zum Teilen, für Tests (P94).
+  static const Key shareButtonKey = Key('fact-share');
 
   /// Die kurze Rückmeldung nach dem Merken, für Tests.
   static const Key noticeKey = Key('fact-notice');
@@ -432,13 +447,7 @@ class _FactPageState extends ConsumerState<FactPage> {
         account != ref.read(collectedFactsAccountProvider)) {
       return;
     }
-    _noticeTimer?.cancel();
-    setState(() => _notice = ref.read(appStringsProvider).text(message));
-    _noticeTimer = Timer(FactPage.noticeDuration, () {
-      if (mounted) {
-        setState(() => _notice = null);
-      }
-    });
+    _showNotice(ref.read(appStringsProvider).text(message));
   }
 
   @override
@@ -1058,6 +1067,7 @@ class _FactPageState extends ConsumerState<FactPage> {
             if (media?.sourceUrl != null) _heroAttribution(media!),
             _navigationRow(context, strings),
             _saveButton(fact.id, strings),
+            _shareButton(fact.id, content.title, strings),
           ],
         ),
       ),
@@ -1228,7 +1238,12 @@ class _FactPageState extends ConsumerState<FactPage> {
     );
     return Positioned(
       top: FactPage.navigationRowTop - FactPage.tapInset,
-      right: FactPage.navigationRowInset - FactPage.tapInset,
+      // Links neben Teilen, `gap: 8`.
+      right:
+          FactPage.navigationRowInset -
+          FactPage.tapInset +
+          FactPage.backButtonSize +
+          FactPage.navigationGap,
       child: Semantics(
         button: true,
         label: strings.text(isSaved ? 'fact.unsaveAria' : 'fact.saveAria'),
@@ -1272,7 +1287,117 @@ class _FactPageState extends ConsumerState<FactPage> {
     );
   }
 
-  /// `:302-326`, nur der linke Knopf. Der rechte ist [_saveButton].
+  /// Teilen ganz rechts, `screen-fact.jsx:452-455` (P94).
+  Widget _shareButton(FactId factId, String? title, AppStrings strings) {
+    return Positioned(
+      top: FactPage.navigationRowTop - FactPage.tapInset,
+      right: FactPage.navigationRowInset - FactPage.tapInset,
+      child: Semantics(
+        button: true,
+        label: strings.text('fact.shareAria'),
+        child: Builder(
+          builder: (BuildContext context) => GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: () => reportDetached(
+              _share(factId, title, _buttonRect(context)),
+              origin: 'facts.share',
+            ),
+            child: Padding(
+              padding: const EdgeInsets.all(FactPage.tapInset),
+              child: Container(
+                key: FactPage.shareButtonKey,
+                width: FactPage.backButtonSize,
+                height: FactPage.backButtonSize,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: const Color(0x47000000),
+                  borderRadius: BorderRadius.circular(
+                    FactPage.backButtonRadius,
+                  ),
+                  border: Border.all(color: const Color(0x33FFFFFF)),
+                ),
+                // Das Zeichen der Quelle: Pfeil nach oben aus einer Schale.
+                child: SvgPicture.string(
+                  '<svg width="20" height="20" viewBox="0 0 24 24" '
+                  'fill="none" stroke="#fff" stroke-width="2" '
+                  'stroke-linecap="round" stroke-linejoin="round">'
+                  '<path d="M12 3v12"/><path d="M7 8l5-5 5 5"/>'
+                  '<path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/>'
+                  '</svg>',
+                  width: 20,
+                  height: 20,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// Der Markenname, in keiner Sprache übersetzt.
+  static const String _brand = 'FACT';
+
+  /// Der sichtbare Knopf in globalen Koordinaten, ohne den Tipp-Rand. Daran
+  /// hängt das iPad das Teilen-Menü auf.
+  static Rect? _buttonRect(BuildContext context) {
+    final RenderObject? box = context.findRenderObject();
+    if (box is! RenderBox || !box.hasSize) {
+      return null;
+    }
+    return (box.localToGlobal(Offset.zero) & box.size).deflate(
+      FactPage.tapInset,
+    );
+  }
+
+  /// Teilt Titel und Link (P94). Ging das Menü auf, sagt die Akte nichts;
+  /// sonst sagt sie, dass der Link kopiert ist, oder zeigt ihn selbst.
+  ///
+  /// Ohne Titel (die Spalte ist nullbar) steht nur der Markenname vor dem
+  /// Link, statt „FACT · “ mit nichts dahinter.
+  Future<void> _share(FactId factId, String? title, Rect? origin) async {
+    final AppStrings strings = ref.read(appStringsProvider);
+    final Uri link = factShareUri(factId.value);
+    final String shownTitle = title?.trim() ?? '';
+    final ShareOutcome outcome = await ref
+        .read(linkSharerProvider)
+        .share(
+          ShareMessage(
+            text: shownTitle.isEmpty
+                ? _brand
+                : strings.text(
+                    'fact.shareText',
+                    params: <String, String>{'title': shownTitle},
+                  ),
+            link: link,
+            origin: origin,
+          ),
+        );
+    if (!mounted) {
+      return;
+    }
+    switch (outcome) {
+      case ShareOutcome.opened:
+        return;
+      case ShareOutcome.copied:
+        _showNotice(strings.text('fact.linkCopied'));
+      case ShareOutcome.failed:
+        _showNotice(link.toString());
+    }
+  }
+
+  void _showNotice(String text) {
+    _noticeTimer?.cancel();
+    setState(() => _notice = text);
+    _noticeTimer = Timer(FactPage.noticeDuration, () {
+      if (mounted) {
+        setState(() => _notice = null);
+      }
+    });
+  }
+
+  /// `:302-326`, nur der linke Knopf. Rechts stehen [_saveButton] und
+  /// [_shareButton].
   Widget _navigationRow(BuildContext context, AppStrings strings) {
     return Positioned(
       top: FactPage.navigationRowTop - FactPage.tapInset,

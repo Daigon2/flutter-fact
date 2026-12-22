@@ -93,6 +93,8 @@ import 'package:fact_app/services/location/device_position.dart';
 import 'package:fact_app/services/location/geolocator_location_service.dart';
 import 'package:fact_app/services/location/location_providers.dart';
 import 'package:fact_app/services/preferences/shared_preferences_key_value_store.dart';
+import 'package:fact_app/services/share/share_plus_link_sharer.dart';
+import 'package:fact_app/services/share/share_providers.dart';
 import 'package:fact_app/services/speech/flutter_tts_speech_service.dart';
 import 'package:fact_app/services/speech/speech_providers.dart';
 import 'package:fact_app/services/supabase/supabase_config.dart';
@@ -389,6 +391,10 @@ List<Override> productionOverrides({required KeyValueStore preferences}) {
     // jeder Link „ließ sich nicht öffnen“. Kein `onDispose`, der Adapter hält
     // nichts.
     linkOpenerProvider.overrideWithValue(const UrlLauncherLinkOpener()),
+    // P94: Teilen von Akte und Tagesgeschichte. Ohne diesen Override zeigt
+    // jeder Teilen-Knopf nur den Link als Hinweis. Kein `onDispose`, der
+    // Adapter hält nichts.
+    linkSharerProvider.overrideWithValue(const SharePlusLinkSharer()),
     // Der Standard `unavailableFactRepository` wirft, statt eine leere Liste
     // zu liefern, und genau deshalb ist dieser Override kein stiller Ausfall
     // mehr, sondern ein sichtbarer. Er steht trotzdem im Test, weil ohne ihn

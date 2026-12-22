@@ -679,6 +679,14 @@ import 'package:url_launcher_android/url_launcher_android.dart';
 
 class LinkVersuch {}
 ''',
+  // Regel 29: das Teilen gehört dem Teilen-Dienst (P94), auch in einer Seite
+  // mit Teilen-Knopf, und auch das Plattform-Interface der Familie.
+  'lib/features/daily/presentation/teilen_versuch.dart': r'''
+import 'package:share_plus/share_plus.dart';
+import 'package:share_plus_platform_interface/share_plus_platform_interface.dart';
+
+class TeilenVersuch {}
+''',
   'lib/features/tours/domain/entities/ton_in_domaene.dart': r'''
 import 'package:audioplayers/audioplayers.dart';
 
@@ -774,6 +782,13 @@ class TonAdapter {}
 import 'package:url_launcher/url_launcher.dart';
 
 class LinkAdapter {}
+''',
+  // Regel 29 Gegenprobe: im Teilen-Dienst ist share_plus erlaubt. Sonst
+  // hätte die Regel kein Ziel, sondern wäre ein Verbot ohne Ort.
+  'lib/services/share/teilen_adapter.dart': r'''
+import 'package:share_plus/share_plus.dart';
+
+class TeilenAdapter {}
 ''',
   // Ä14 Gegenprobe: eine Feature-Domäne darf den Kern importieren. Das ist die
   // Gegenprobe, um die es Dairen mit D-18 ging: ohne sie ist Regel 23 nur eine
@@ -1201,6 +1216,7 @@ void main() {
         'lib/features/discovery/presentation/ton_versuch.dart',
         'lib/features/tours/domain/entities/ton_in_domaene.dart',
         'lib/features/profile/presentation/link_versuch.dart',
+        'lib/features/daily/presentation/teilen_versuch.dart',
         'lib/features/tours/presentation/pages/fremdes_feature_verschachtelt.dart',
         'lib/map/presentation/luecke_eigenes_data.dart',
         'lib/map/presentation/fremdes_feature_data_regel17.dart',
@@ -2080,6 +2096,17 @@ void main() {
         <(int, String)>[
           (1, 'Regel 28: das Öffnen von Webadressen gehört dem Link-Dienst'),
           (2, 'Regel 28: das Öffnen von Webadressen gehört dem Link-Dienst'),
+        ],
+      );
+    });
+
+    test('Regel 29: share_plus außerhalb des Teilen-Dienstes', () {
+      erwarteFunde(
+        verstoss,
+        'lib/features/daily/presentation/teilen_versuch.dart',
+        <(int, String)>[
+          (1, 'Regel 29: das Teilen gehört dem Teilen-Dienst'),
+          (2, 'Regel 29: das Teilen gehört dem Teilen-Dienst'),
         ],
       );
     });

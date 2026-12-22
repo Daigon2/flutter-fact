@@ -652,6 +652,39 @@ baue ich nach deinem Ja, es ändert das Verhalten für Einreichungen.
 
 ## An Janek
 
+### J80 Geteilte Links: Seiten auf der Website und der Satz davor
+**Lage, gebaut mit P94:** Akte und Geschichte des Tages lassen sich teilen (J49).
+Geteilt wird ein kurzer Satz und darunter ein Link auf die eigene Website (J71):
+
+- Fakt: `https://www.fact-guide.com/fact/<Nummer>`, Satz „FACT · {Titel}“.
+- Tagesgeschichte: `https://www.fact-guide.com/daily/<Kennung>`, Satz
+  „FACT · Geschichte des Tages: {Anreißer}“ (der Satz kommt aus der PWA).
+
+Im Link steht nie, wer teilt, nur was geteilt wird. **Die Website kennt diese
+Adressen noch nicht.** Wer heute einen geteilten Link antippt, landet auf einer
+Fehlerseite. Die PWA verlinkte ihre Netlify-Adresse, und für die Tagesgeschichte
+nur die Startseite (E-224, E-225).
+
+**Frage 1, die Seiten:**
+1. Zwei schlichte Seiten auf `www.fact-guide.com`: Titel des Fakts oder Frage
+   der Tagesgeschichte, ein Bild, dazu „App laden“ für Android und iOS. Kein
+   ganzer Fakt-Text, denn den liest man in der App nur vor Ort. Bei
+   „Welche Stadt?“ verrät die Seite die Stadt nicht.
+2. Nur eine Weiterleitung von `/fact/*` und `/daily/*` auf die Startseite.
+3. Weiterleitung in die Web-App.
+
+**Empfehlung:** 2 sofort (eine Weiterleitungsregel beim Webhoster), 1 vor dem
+öffentlichen Start. Mit 1 kann später auch ein App-Link die App direkt öffnen
+(J49, Möglichkeit 2), weil die Pfade dafür schon feststehen. Die Adressen sind
+ab jetzt ein Versprechen: einmal geteilte Links lassen sich nicht zurückholen.
+
+**Frage 2, der Satz vor dem Fakt-Link:** Die PWA teilt nur den Titel. Gebaut ist
+vorläufig „FACT · {Titel}“ in beiden Sprachen, nach dem Muster der
+Tagesgeschichte. Möglich wäre etwas Einladenderes, etwa „Kennst du diese
+Geschichte? {Titel}“ / „Do you know this story? {title}“. **Empfehlung:** so
+lassen, bis die Website-Seite steht; der Link trägt die Einladung. **Offen an
+Janek**, beide Fragen.
+
 ### J79 Wie zeigt sich ein archivierter Fakt dem, der ihn gesammelt hat?
 **Lage, gebaut mit P92:** Die Redaktion kann einen Fakt jetzt archivieren. Danach
 ist er auf der Karte, in Jagd, Rätseln und Daily weg. J74 sagt, wer ihn gesammelt
@@ -715,6 +748,8 @@ Die Tagesgeschichte als Bild kommt danach, sie braucht zusätzlich ein Bild aus
 einem Widget.
 **Entschieden (22.12.2026, Janek):** Teilen ist wichtig. Teilen als Link in
 Version 1 mit `share_plus` (neues Paket freigegeben), als Bild danach (P94).
+**Umgesetzt (P94, 22.12.2026):** Link auf `www.fact-guide.com`, Akte und
+Tagesgeschichte, auch für Gäste. Was die Website dafür braucht: J80.
 
 ### J50 Damals/Heute in v1?
 **Lage, gesehen mit P55:** In der PWA zeigt die Akte bei Fakten mit altem Foto

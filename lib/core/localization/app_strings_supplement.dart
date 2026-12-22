@@ -276,6 +276,10 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
         'Der Fakt ist noch gemerkt. Prüf deine Verbindung und versuch es noch '
         'einmal.',
     'fact.saveGone': 'Diesen Fakt gibt es nicht mehr.',
+    // Der Satz vor dem Link beim Teilen eines Fakts (P94). Die PWA teilt nur
+    // den Titel (`screen-fact.jsx:311-316`); vorläufig gebaut nach dem Muster
+    // von `daily.shareText`, Wortlaut offen als J80.
+    'fact.shareText': 'FACT · {title}',
     // Die Akte, wenn der Fakt nicht am Gerät liegt und nicht kommt (E-141).
     'fact.loadFailed':
         'Dieser Fakt ließ sich nicht laden. Hast du gerade Netz?',
@@ -688,6 +692,7 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'fact.unsaveFailed':
         'This fact is still saved. Check your connection and try again.',
     'fact.saveGone': 'This fact no longer exists.',
+    'fact.shareText': 'FACT · {title}',
     'fact.loadFailed': 'This fact couldn’t be loaded. Are you online?',
     'library.loadFailed': 'Your stories couldn’t be loaded. Are you online?',
     'daily.loadFailed': 'The stories couldn’t be loaded. Are you online?',

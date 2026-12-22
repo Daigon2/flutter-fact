@@ -126,6 +126,9 @@ void main() {
         'fact.saveFailed',
         'fact.unsaveFailed',
         'fact.saveGone',
+        // Der Satz vor dem geteilten Link (P94). Die PWA teilt nur den
+        // Titel; vorläufig, Wortlaut offen als J80.
+        'fact.shareText',
         // Laden ohne Netz (E-141). Die PWA nennt den Fakt dann „nicht
         // gefunden“ und zeigt im Reisebuch ein leeres Regal.
         'fact.loadFailed',
@@ -265,6 +268,9 @@ void main() {
         'wallet.statSincePlaceholder': 'ein Gedankenstrich, sprachfrei',
         'medal.tier.bronze': 'Bronze heißt auf Englisch Bronze (medals.jsx)',
         'medal.tier.gold': 'Gold heißt auf Englisch Gold (medals.jsx)',
+        'fact.shareText':
+            'Markenname, Mittelpunkt und Titel, sprachfrei wie '
+            '"FACT · " in daily.shareText (P94)',
       };
 
       final Map<String, String> deutsch = supplementTextsFor(AppLanguage.de);

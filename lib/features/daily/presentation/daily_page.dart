@@ -4,7 +4,7 @@
 /// Ratefrage, Stempel, kurze Geschichte, Woche und Statistik, danach
 /// „Nächste Geschichte“ quer durch die Städte. Seit P64 auch Reiseliste,
 /// „Mehr über …“, „Mehr aus einer Stadt“ und der Hinweis zum gesammelten
-/// Fakt (`docs/rebuild/p64-daily.md`); Teilen wartet auf J49.
+/// Fakt (`docs/rebuild/p64-daily.md`). Seit P94 „Teilen“ als Link (J49).
 library;
 
 import 'package:fact_app/core/localization/app_strings.dart';
@@ -18,6 +18,7 @@ import 'package:fact_app/features/daily/domain/daily_walk.dart';
 import 'package:fact_app/features/daily/domain/entities/daily_story.dart';
 import 'package:fact_app/features/daily/presentation/daily_city_extras.dart';
 import 'package:fact_app/features/daily/presentation/daily_number_text.dart';
+import 'package:fact_app/features/daily/presentation/daily_share_button.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -52,6 +53,9 @@ class DailyPage extends ConsumerWidget {
 
   /// „Direkt lesen“.
   static const Key skipKey = Key('daily-skip');
+
+  /// „Teilen“ unter der aufgelösten Geschichte (P94).
+  static const Key shareKey = DailyShareButton.buttonKey;
 
   /// Die Geschichte nach der Auflösung.
   static const Key storyKey = Key('daily-story');
@@ -347,6 +351,7 @@ class _CardViewState extends ConsumerState<_CardView> {
             cityId: reveal.cityId ?? question.cityId ?? record.cityId,
             factId: reveal.factId,
             onOpenCity: widget.onOpenCity,
+            share: DailyShareButton(question: question),
           ),
           if (state.stats case final DailyStats stats) _StatsView(stats: stats),
           if (walk.canAdvance)

@@ -108,6 +108,10 @@ independent business domain.
 28. `url_launcher` may only be imported below `lib/services/links/` (P72).
     One entry covers the whole family, all platform packages carry the main
     package name as a prefix. Pages open an address through `LinkOpener`.
+29. `share_plus` may only be imported below `lib/services/share/` (P94).
+    One entry covers the family (`share_plus_platform_interface`). Pages
+    share through `LinkSharer`; the shared addresses come from
+    `lib/services/share/share_links.dart`.
 
 Rules 19 to 22 and rules 24 to 26 give a vendor SDK one home directory. They are not a ban, they
 are an assignment: the map SDK belongs to the map host, the geolocation SDK

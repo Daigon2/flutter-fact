@@ -357,8 +357,7 @@ ausstehenden SQL-Stand, bevor er den Deploy wieder einschaltet.
   Datei `20261222090000_puzzle_reward_hints.sql`; pgTAP 753 grün, Teststadt 61 von 61. E-210 bis E-213, D32, J78.
 - [x] **P92 Fakten archivieren.** Erledigt am 22.12.2026 (`docs/rebuild/p92-archivieren.md`): `archive_fact` nur für die Redaktion, Daily filtert archivierte Fakten, Stadtfortschritt und `get_my_archived_facts` für Sammler (J74, J79); pgTAP `91_archivieren`, E-214 bis E-218.
 - [x] **P93 Redaktionsverträge.** Erledigt am 22.12.2026 (`docs/rebuild/p93-redaktionsvertraege.md`): Hook, externe Kennung, Hinweise und Übersetzung bei der Freigabe über die Entwurfsbefehle, Sprachen aus `app_languages()`, ohne service_role; pgTAP `89_redaktionsvertraege`, E-219 bis E-223, D33, wartet auf Dairens Ja.
-- [ ] **P94 Teilen als Link** (J49). `share_plus` gepinnt hinter einem Port, Link
-  auf `fact-guide.com`, Akte und Tagesgeschichte. Tests.
+- [x] **P94 Teilen als Link** (J49). Erledigt am 22.12.2026 (`docs/rebuild/p94-teilen.md`): `share_plus 13.3.1` gepinnt hinter `LinkSharer`, Regel 29, Akte und Tagesgeschichte teilen `www.fact-guide.com/fact/<id>` und `/daily/<id>`, auch Gäste; E-224, E-225, Website offen als J80.
 - [ ] **P95 Stadtbilder mit der App** (J20). Die 16 Bilder verkleinert als
   Assets, Bildnachweis bleibt, kein Abruf bei Wikimedia mehr.
 - [ ] **P96 Archivierte Fakten im Reisebuch** (J79, E-216, E-218). Die App liest
