@@ -1,0 +1,168 @@
+# Release-Builds (P82)
+
+Stand 22.12.2026. Wie ein Store-Build entsteht, was im Repository liegt und
+was nie hineingehört. Der Plan für den Go-live steht in `go-live.md`, die
+Befunde als E-251 bis E-255 in `REBUILD_STATUS.md`.
+
+## Android: Upload-Schlüssel und `key.properties`
+
+Die Release-Signatur liest `android/app/build.gradle.kts` aus
+`android/key.properties`. Diese Datei und jeder Schlüssel (`*.jks`,
+`*.keystore`) stehen in `.gitignore`. Eingecheckt ist nur die Vorlage
+`android/key.properties.example` mit Platzhaltern;
+`test/app/release_config_test.dart` prüft, dass es so bleibt.
+
+Verhalten ohne `key.properties`:
+
+| Befehl | Ergebnis |
+|---|---|
+| `flutter build appbundle --release` (Gradle `bundleRelease`) | bricht nach etwa 5 s ab: „Release bundle refused: android/key.properties not found“ |
+| `flutter build apk --release`, `flutter run --release` | baut mit dem Debug-Schlüssel und gibt eine laute Warnung aus; nur für das eigene Gerät |
+| Debug-Builds | unverändert |
+
+Das AAB ist das, was in die Play Console geht. Ein mit dem Debug-Schlüssel
+signiertes AAB lehnt Google beim Hochladen ab; die Vorlage von Flutter hat
+genau das still getan. Deshalb scheitert hier der Build und nicht erst der
+Upload. Fehlt in der Datei ein Wert, bricht jeder Gradle-Lauf mit dem Namen
+des fehlenden Schlüssels ab.
+
+### Upload key: create once (account holder, see `dairen-todo.md`)
+
+The upload key is not the app signing key. With Play App Signing, Google keeps
+the app signing key; the upload key only proves that an upload comes from us,
+and Google can reset it if it is lost. Play App Signing is therefore the
+recommendation in `go-live.md`.
+
+1. Create the key **outside the repository**, for example in
+   `%USERPROFILE%\keys\`:
+
+   ```
+   keytool -genkeypair -v -keystore %USERPROFILE%\keys\fact-upload.jks ^
+     -storetype JKS -keyalg RSA -keysize 2048 -validity 10000 -alias upload
+   ```
+
+   `keytool` ships with Android Studio (`<Android Studio>\jbr\bin\keytool.exe`).
+   It asks for the passwords; use a password manager, never a chat or a file
+   in the repository.
+2. Back up the `.jks` file and both passwords in two places (password manager
+   plus an offline copy). Losing it means a reset request to Google, which
+   takes days.
+3. Copy `android/key.properties.example` to `android/key.properties` and fill
+   in the four values. `storeFile` takes an absolute path with forward
+   slashes, e.g. `C:/Users/NAME/keys/fact-upload.jks`.
+4. `git status` must not list `key.properties` or the key. If it does, stop
+   and fix `.gitignore` first.
+
+### CI (GitHub Actions)
+
+Not built yet; the workflow comes with the release pipeline item in
+`docs/handover/dairen-todo.md`. Planned shape:
+
+- Repository secrets (or, better, secrets of a protected `release`
+  environment): `ANDROID_UPLOAD_KEYSTORE_BASE64` (the `.jks`, base64),
+  `ANDROID_UPLOAD_STORE_PASSWORD`, `ANDROID_UPLOAD_KEY_PASSWORD`,
+  `ANDROID_UPLOAD_KEY_ALIAS`.
+- A step decodes the keystore to `$RUNNER_TEMP/upload.jks` and writes
+  `android/key.properties` with `storeFile=$RUNNER_TEMP/upload.jks` and the
+  three secrets. Nothing is echoed; the file lives only in the runner.
+- Then `flutter build appbundle --release --dart-define-from-file=env.json`
+  (also written from secrets) and upload of the `.aab` as an artifact or to
+  the Play Console internal track.
+
+### Voraussetzung auf dem Build-Rechner: Android SDK Command-line Tools
+
+`flutter build appbundle --release` prüft nach dem Gradle-Lauf mit
+`apkanalyzer`, ob die Debug-Symbole aus `libflutter.so` und `libapp.so`
+entfernt sind (`flutter_tools/lib/src/android/gradle.dart`,
+`_isAabStrippedOfDebugSymbols`). `apkanalyzer` gehört zu den „Android SDK
+Command-line Tools“. Fehlen sie, endet der Befehl mit Exit-Code 1 und
+„Release app bundle failed to strip debug symbols“, **obwohl Gradle das AAB
+fertig gebaut und signiert hat** (E-252). Einmal installieren: Android Studio,
+SDK Manager, SDK Tools, „Android SDK Command-line Tools (latest)“. Im CI-Image
+von GitHub sind sie vorhanden **[ungeprüft]**.
+
+### 16-KB-Speicherseiten
+
+Google verlangt für Updates ab dem 01.02.2027 native Bibliotheken, deren
+LOAD-Segmente auf 16 KB ausgerichtet sind (gilt für 64-Bit-ABIs). Gemessen am
+22.12.2026 mit `llvm-readelf -lW` aus NDK 28.2 an den Bibliotheken, die Gradle
+in das AAB packt (Engine `c416acfe…`, Gradle-Cache):
+
+| Bibliothek | Herkunft | arm64-v8a | x86_64 | 32-Bit |
+|---|---|---|---|---|
+| `libflutter.so` | Flutter-Engine 3.44.1 | 0x10000 | 0x10000 | 0x10000 |
+| `libmaplibre.so` | `org.maplibre.gl:android-sdk-opengl:13.3.0` | 0x4000 | 0x4000 | 0x1000 (zulässig) |
+| `libdatastore_shared_counter.so` | AndroidX DataStore | 0x4000 | 0x4000 | 0x4000 |
+| `libdartjni.so` | Paket `jni` | 0x4000 | 0x4000 | 0x4000 |
+
+Keine 64-Bit-Bibliothek fällt durch. Nicht gemessen sind `libapp.so` (der
+AOT-Code der App) und die ZIP-Ausrichtung im fertigen AAB, weil beide nur unter
+`build/` liegen und dieser Ordner für den Agenten gesperrt war (E-253).
+Nachholen mit dem fertigen AAB:
+
+```
+bundletool build-apks --bundle=build/app/outputs/bundle/release/app-release.aab --output=app.apks --mode=universal
+# app.apks entpacken, dann:
+<sdk>/build-tools/37.0.0/zipalign -c -P 16 -v 4 universal.apk
+```
+
+Oder in Android Studio: Build, Analyze APK, Spalte „Alignment“.
+
+## iOS
+
+Unter Windows nicht baubar. Die Dateien sind statisch angelegt und werden von
+`test/app/release_config_test.dart` geparst.
+
+| Datei | Inhalt |
+|---|---|
+| `ios/Runner/PrivacyInfo.xcprivacy` | kein Tracking, gesammelte Daten, Gründe für Required-Reason-APIs; als Ressource im Runner-Target |
+| `ios/Runner/Info.plist` | `ITSAppUsesNonExemptEncryption = false` (nur HTTPS über das System), Standort-Text englisch als Grundwert, `CFBundleLocalizations` en und de |
+| `ios/Runner/{de,en}.lproj/InfoPlist.strings` | Standort-Text der Systemabfrage, wortgleich mit `map.locPrime.bodyTrue` (P83, J84); der Test hält beide gleich |
+| `ios/Runner.xcodeproj/project.pbxproj` | `knownRegions` mit `de`, `TARGETED_DEVICE_FAMILY = 1` (nur iPhone), Manifest und `InfoPlist.strings` als Ressourcen |
+
+Xcode schreibt einen einzelnen Wert ohne Anführungszeichen
+(`TARGETED_DEVICE_FAMILY = 1;`); der Test nimmt beide Schreibweisen.
+
+### Herleitung des Datenschutz-Manifests
+
+Gesammelte Daten, alle an das Konto gebunden, keine davon für Tracking, Zweck
+nur App-Funktion:
+
+| Typ | Woher |
+|---|---|
+| `PreciseLocation` | Sammeln (Prüfung auf 50 m), Ort einer eingereichten Geschichte (E-238) |
+| `EmailAddress` | Anmeldung über Supabase Auth |
+| `UserID` | Konto-ID, Benutzername in der Rangliste |
+| `OtherUserContent` | eingereichte Geschichten |
+| `GameplayContent` | Sammlung, Münzen, Level, Kiosk auf dem Server |
+
+Sentry (J77, noch nicht eingebaut) bringt Absturzdaten dazu; mit dem
+Einbau kommt `CrashData` ins Manifest und in die App-Privacy-Antworten (P86).
+
+Required-Reason-APIs. Apple verlangt sie im Manifest dessen, der sie aufruft.
+Flutter (`Flutter.framework`) und MapLibre Native bringen eigene Manifeste mit
+(gelesen am 22.12.2026 auf GitHub, jeweils Hauptzweig, nicht die gebaute
+Fassung: Flutter C617.1, 0A2A.1, 35F9.1; MapLibre C617.1, 35F9.1, CA92.1).
+Plugins mit eigenem Manifest: `app_links`, `flutter_rotation_sensor`,
+`geolocator_apple`, `native_device_orientation`, `package_info_plus`,
+`share_plus`, `shared_preferences_foundation`, `url_launcher_ios`,
+`webview_flutter_wkwebview`. Ohne Manifest: `audioplayers_darwin`,
+`flutter_tts`, `maplibre_gl`; `path_provider_foundation` 2.6.0 hat keinen
+nativen Code mehr (FFI).
+
+Das App-Manifest deckt, was sonst niemand erklärt (E-254):
+
+| Kategorie | Grund | Aufrufer |
+|---|---|---|
+| `UserDefaults` | CA92.1 | `maplibre_gl` (`MapLibreMapController.swift:396`, ohne eigenes Manifest) |
+| `FileTimestamp` | C617.1 | `package_info_plus` (`NSFileCreationDate`, `fileModificationDate`) und `share_plus` (`attributesOfItemAtPath`), deren Manifeste die API nicht nennen |
+
+Nicht erklärt, weil kein Code ohne eigenes Manifest sie nutzt: Systemstartzeit
+(35F9.1), freier Speicher (E174.1), aktive Tastaturen. Gesucht wurde in den
+nativen Quellen aller iOS-Plugins aus `.flutter-plugins-dependencies` nach
+`UserDefaults`, `systemUptime`, `mach_absolute_time`, Datei-Attributen,
+`statfs`, `volumeAvailableCapacity` und `activeInputModes`.
+
+Beim ersten iOS-Build (Dairen, macOS) prüfen: Xcode, Product, Archive, dann
+„Generate Privacy Report“. Der Bericht fasst alle Manifeste zusammen und zeigt,
+ob Apple etwas vermisst.
