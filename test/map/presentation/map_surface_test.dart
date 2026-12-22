@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:fact_app/core/diagnostics/diagnostics_providers.dart';
 import 'package:fact_app/core/theme/app_theme.dart';
 import 'package:fact_app/core/theme/colors.dart';
@@ -260,6 +262,20 @@ void main() {
     // erzeugtes Closure-Literal ist niemals gleich dem des vorigen Aufbaus.
     expect(first.onCameraMove, second.onCameraMove);
     expect(first.onCameraIdle, second.onCameraIdle);
+  });
+
+  testWidgets('ein langer Druck kommt beim Host an (P107)', (tester) async {
+    await pumpSurface(tester);
+    await tester.pumpAndSettle();
+    final Future<MapPosition> pressed = container
+        .read(mapHostProvider)
+        .longPresses
+        .first;
+    tester.widget<MapLibreMap>(find.byType(MapLibreMap)).onMapLongClick!(
+      const Point<double>(1, 2),
+      const LatLng(48.1, 11.5),
+    );
+    expect(await pressed, const MapPosition(latitude: 48.1, longitude: 11.5));
   });
 
   testWidgets('startet mit der Kamera, die von außen kommt', (tester) async {

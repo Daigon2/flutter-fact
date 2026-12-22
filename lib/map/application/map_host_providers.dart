@@ -112,11 +112,16 @@ final class MapHostRegistry implements MapHost {
   final StreamController<MapOverlayPointTap> _pointTaps =
       StreamController<MapOverlayPointTap>.broadcast();
 
+  /// Der lange Druck (P107), aus demselben Grund wie [_groupTaps].
+  final StreamController<MapPosition> _longPresses =
+      StreamController<MapPosition>.broadcast();
+
   MapHost? _host;
   StreamSubscription<MapCameraView>? _subscription;
   StreamSubscription<void>? _freedByUserSubscription;
   StreamSubscription<MapOverlayGroupTap>? _groupTapsSubscription;
   StreamSubscription<MapOverlayPointTap>? _pointTapsSubscription;
+  StreamSubscription<MapPosition>? _longPressesSubscription;
 
   /// Die zuletzt registrierten Bilder, nach Stil-Kennung.
   ///
@@ -163,6 +168,7 @@ final class MapHostRegistry implements MapHost {
     unawaited(_freedByUserSubscription?.cancel());
     unawaited(_groupTapsSubscription?.cancel());
     unawaited(_pointTapsSubscription?.cancel());
+    unawaited(_longPressesSubscription?.cancel());
     _host = host;
     _subscription = host.cameraChanges.listen(_cameraChanges.add);
     _freedByUserSubscription = host.cameraFreedByUser.listen(
@@ -170,6 +176,7 @@ final class MapHostRegistry implements MapHost {
     );
     _groupTapsSubscription = host.groupTaps.listen(_groupTaps.add);
     _pointTapsSubscription = host.pointTaps.listen(_pointTaps.add);
+    _longPressesSubscription = host.longPresses.listen(_longPresses.add);
     // Bilder vor Überlagerungen: ein Symbol-Layer ohne sein Bild zeichnet
     // nichts, und zwar ohne Fehlermeldung.
     if (_images.isNotEmpty) {
@@ -205,10 +212,12 @@ final class MapHostRegistry implements MapHost {
     unawaited(_freedByUserSubscription?.cancel());
     unawaited(_groupTapsSubscription?.cancel());
     unawaited(_pointTapsSubscription?.cancel());
+    unawaited(_longPressesSubscription?.cancel());
     _subscription = null;
     _freedByUserSubscription = null;
     _groupTapsSubscription = null;
     _pointTapsSubscription = null;
+    _longPressesSubscription = null;
     _host = null;
     return true;
   }
@@ -219,10 +228,12 @@ final class MapHostRegistry implements MapHost {
     unawaited(_freedByUserSubscription?.cancel());
     unawaited(_groupTapsSubscription?.cancel());
     unawaited(_pointTapsSubscription?.cancel());
+    unawaited(_longPressesSubscription?.cancel());
     _subscription = null;
     _freedByUserSubscription = null;
     _groupTapsSubscription = null;
     _pointTapsSubscription = null;
+    _longPressesSubscription = null;
     _host = null;
     _images.clear();
     _overlays.clear();
@@ -231,6 +242,7 @@ final class MapHostRegistry implements MapHost {
     unawaited(_cameraFreedByUser.close());
     unawaited(_groupTaps.close());
     unawaited(_pointTaps.close());
+    unawaited(_longPresses.close());
   }
 
   @override
@@ -291,6 +303,10 @@ final class MapHostRegistry implements MapHost {
   /// er still und meldet das nicht.**
   @override
   Stream<MapOverlayPointTap> get pointTaps => _pointTaps.stream;
+
+  /// Wie [pointTaps]: ohne Host still.
+  @override
+  Stream<MapPosition> get longPresses => _longPresses.stream;
 
   @override
   void submitIntent(MapCameraIntent intent) {

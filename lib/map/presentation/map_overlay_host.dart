@@ -391,7 +391,14 @@ class MapOverlayHost {
   /// `setGeoJsonSource` in eine Quelle, die es nicht gibt, und die
   /// Überlagerung fehlte bis zum nächsten Binden. Scheitert erst ein Layer,
   /// steht die Quelle, und die Markierung bleibt.
+  ///
+  /// Worunter die Ebenen kommen ([MapOverlay.below]), wird wie bei
+  /// [_installRouteLine] beim Einreihen gefragt. Kommt die andere erst danach,
+  /// legt sie sich von selbst darüber.
   void _install(MapOverlay overlay) {
+    final String? above = _installed.contains(overlay.below)
+        ? overlay.below
+        : null;
     _installed.add(overlay.id);
     final int generation = _surfaceGeneration;
     _enqueue('map.overlay.install', (MapOverlayDriver driver) async {
@@ -411,6 +418,10 @@ class MapOverlayHost {
         rethrow;
       }
 
+      // Ihre Quelle kann inzwischen gescheitert sein, dann fehlt die Ebene.
+      final String? below = above != null && _installed.contains(above)
+          ? _lowestLayerIdOf(above)
+          : null;
       if (overlay.grouping != null) {
         for (final MapOverlayGroupLayer layer in overlayGroupCircleLayers(
           overlay.id,
@@ -422,6 +433,7 @@ class MapOverlayHost {
             minzoom: overlay.minZoom,
             maxzoom: overlay.maxZoom,
             filter: groupFilter,
+            belowLayerId: below,
           );
         }
         await driver.addSymbolLayer(
@@ -431,15 +443,17 @@ class MapOverlayHost {
           minzoom: overlay.minZoom,
           maxzoom: overlay.maxZoom,
           filter: groupFilter,
+          belowLayerId: below,
         );
       }
 
       await driver.addSymbolLayer(
         sourceId,
         overlayPointLayerId(overlay.id),
-        overlayPointProperties(),
+        overlayPointProperties(hasFixedSize: overlay.hasFixedSize),
         minzoom: overlay.minZoom,
         maxzoom: overlay.maxZoom,
+        belowLayerId: below,
         // Ohne Gruppierung trägt kein Feature `point_count`, der Filter ist
         // dann für jedes wahr. Er steht trotzdem, weil er sonst genau in dem
         // Moment fehlte, in dem eine Überlagerung gruppiert wird.
@@ -522,19 +536,23 @@ class MapOverlayHost {
   /// [_installed] ist eine Menge mit Einfügereihenfolge, und die zuerst
   /// angelegte Überlagerung liegt im SDK zuunterst. Ihre unterste Ebene ist
   /// der Grundkreis der Gruppen, ohne Gruppierung der Punkt-Layer, siehe
-  /// [_install].
+  /// [_install]. Eine, die später mit [MapOverlay.below] darunter kam, zählt
+  /// nicht; die Linie liegt dann über ihr.
   String? _lowestOverlayLayerId() {
     for (final String overlayId in _installed) {
-      final MapOverlay? overlay = _overlays[overlayId];
-      if (overlay == null) {
-        continue;
+      final String? layerId = _lowestLayerIdOf(overlayId);
+      if (layerId != null) {
+        return layerId;
       }
-      return overlay.grouping != null
-          ? overlayGroupCircleLayerIds(overlayId).first
-          : overlayPointLayerId(overlayId);
     }
     return null;
   }
+
+  String? _lowestLayerIdOf(String overlayId) => switch (_overlays[overlayId]) {
+    null => null,
+    MapOverlay(grouping: null) => overlayPointLayerId(overlayId),
+    MapOverlay() => overlayGroupCircleLayerIds(overlayId).first,
+  };
 
   /// Meldet jeden Punkt, dessen Bild niemand registriert hat.
   ///
@@ -1071,12 +1089,15 @@ const List<Object> overlayPointSizeExpression = <Object>[
 /// wie `new mapboxgl.Marker({ element: el, anchor: 'bottom' })` in
 /// `screen-map.jsx:2187`.
 /// Der Kopf des Ballons schwebt darüber, am Boden steht sein Schatten.
-SymbolLayerProperties overlayPointProperties() => const SymbolLayerProperties(
-  iconImage: <Object>['get', overlayStyleProperty],
-  iconSize: overlayPointSizeExpression,
-  iconAnchor: 'bottom',
-  iconAllowOverlap: true,
-);
+///
+/// [hasFixedSize] siehe [MapOverlay.hasFixedSize].
+SymbolLayerProperties overlayPointProperties({bool hasFixedSize = false}) =>
+    SymbolLayerProperties(
+      iconImage: const <Object>['get', overlayStyleProperty],
+      iconSize: hasFixedSize ? 1 : overlayPointSizeExpression,
+      iconAnchor: 'bottom',
+      iconAllowOverlap: true,
+    );
 
 // -----------------------------------------------------------------------------
 // Linien (P27d)

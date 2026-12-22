@@ -16,7 +16,7 @@ steht in den Dokumenten der Tabelle.
 
 ## Stand
 
-**Zuletzt aktualisiert:** 22.12.2026, nach P22 bis P24, P54, P56 bis P58, P17 bis P21b, P25, P59, dem Abgleich P55, P60 bis P66, P44a bis P44d, P67 bis P75, P77, P81 bis P99, P103, P107 (Teil 1), P108, Go-live-Plan P80.
+**Zuletzt aktualisiert:** 22.12.2026, nach P22 bis P24, P54, P56 bis P58, P17 bis P21b, P25, P59, dem Abgleich P55, P60 bis P66, P44a bis P44d, P67 bis P75, P77, P81 bis P99, P103, P107, P108, Go-live-Plan P80.
 
 - **35 von 50 Schritten** stehen auf `[x]`: 1 bis 22, 25 bis 27, 31, 33 bis 37,
   39 und 45 bis 47. Davon sind **20, 22 und 31 nur lokal fertig.**
@@ -36,8 +36,8 @@ steht in den Dokumenten der Tabelle.
 
 Die Reihenfolge steht in `docs/rebuild/queue.md` und wird nur dort gepflegt.
 Das oberste offene Paket ist dran. Stand 22.12.2026: P72 bis P75, P77, P81 bis P99,
-P103 und P108 (Server zum neuen Creator) sind gebaut. **In Arbeit: P107**, der
-neue Creator; Teil 1 steht, Teil 2 (Karte, „Überarbeiten“) folgt. P91 macht den Datenbank-Stand
+P103, P107 (neuer Creator) und P108 (sein Server-Teil) sind gebaut. **Als Nächstes:
+P100**, die Store-Bilder in der hellen Reihe. P91 macht den Datenbank-Stand
 einspielbar: Dairen prüft gegen eine frische Datenbank und spielt alles in einem
 Schritt ein. Offen in der Warteschlange: P41
 (ORS-Schlüssel bei Dairen), P14b, P49. Was Dairen tun muss, steht englisch in `docs/handover/dairen-todo.md`; `AGENTS.md` führt sein
@@ -101,6 +101,15 @@ Die letzten fünf Einträge, neueste zuerst. Wer einen neuen einträgt, streicht
 den ältesten; die vollständigen Einträge bis zum 04.09.2026 stehen im Archiv
 `docs/protocol/2026-08-bis-12.md`, neuere werden dort angehängt.
 
+### 22.12.2026, neuer Creator, Teil 2 (P107)
+
+Ein langer Druck auf die Karte setzt „Hier weiß ich was“, eigene Geschichten stehen
+blass auf der Karte, man kann sie lesen und nach einer Rückgabe überarbeiten. Alles
+außer dem langen Druck zeigt sich erst, wenn P108 live ist. **Überraschend:** Nur
+Fakten bis 150 Meter sind Flutter-Widgets, alle anderen und die Gruppen zeichnet das
+Karten-SDK darunter. Ein Widget auf der Karte nimmt ihnen deshalb jeden Tipp weg,
+egal an welcher Stelle im Baum es steht. Offen: E-294, E-295 (P110).
+
 ### 22.12.2026, neuer Creator, Teil 1 (P107)
 
 Adresse eintippen, die Karte springt hin, schreiben, Titel und Ballon wählen,
@@ -128,13 +137,3 @@ auch archivierte Geschichten blockierter Verfasser, und fremde Sprachen lehnt sc
 das Speichern ab. **Überraschend:** Die Hauptkarte zeigt keine Ortsnamen, ohne sie
 findet niemand seinen Heimatort; und sie meldet beim Start immer München (E-280).
 Einmal schloss sich die Kartenseite am Emulator von selbst, Ursache unbekannt.
-
-### 22.12.2026, Blocks aufheben und weniger Bewegung (P98)
-
-Im Profil unter „Rechtliches & Konto“ steht „Blockierte Personen“, dort hebt man
-Blocks auf (`get_my_blocks`, `unblock_user`, live erst mit D35). Bei Geschichten
-steht nur der Titel, nie der Name. Danach laden Fakten oder Rangliste neu. Nahe
-Ballons, Münzflug und drei weitere Stellen achten auf „Bewegung reduzieren“.
-**Überraschend:** iOS meldet das als `reduceMotion`, `MediaQuery` liest nur
-`disableAnimations`. Auf dem iPhone kam die Einstellung deshalb nirgends an
-(E-273, behoben mit `AppReducedMotion`). Offen: E-275 bis E-277.

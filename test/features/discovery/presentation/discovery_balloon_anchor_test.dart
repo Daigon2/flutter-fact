@@ -823,6 +823,9 @@ final NotifierProvider<ProbeProximity, FactProximity> probeProximityProvider =
 /// dieselbe Sache zweimal getestet.
 class FakeAnchorMapHost implements MapHost {
   @override
+  Stream<MapPosition> get longPresses => const Stream<MapPosition>.empty();
+
+  @override
   bool get followsUser => true;
 
   final StreamController<MapCameraView> _cameras =

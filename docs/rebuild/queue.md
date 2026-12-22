@@ -454,15 +454,20 @@ und Dairen und nie im Repository. Reihenfolge nach Vorlaufzeit.
   Erledigt am 22.12.2026 (`docs/rebuild/p103-blocks-und-sprachen.md`): zwei
   Lesewege fragen jetzt den Block ab, eine fremde Sprache wird schon beim Speichern
   mit `22023` abgelehnt. Die versionierten Hinweisabzüge (D32) baut Dairen in PR #97.
-- [~] **P107 Creator neu** (Janek, 22.12.2026; ersetzt die Oberfläche aus P66 und
+- [x] **P107 Creator neu** (Janek, 22.12.2026; ersetzt die Oberfläche aus P66 und
   P99). Zwölf Entscheidungen aus zwei Fragerunden, Entwurf A „Der Ballon trägt“:
   Adresse eintippen und die Karte springt hin, schreiben, Titel und Ballon wählen,
   Vorschau; danach langer Druck auf die Karte, blasser eigener Ballon bis zur
   Freigabe, Rückfrage mit „Überarbeiten“. Vor P100 dran.
   **Teil 1 erledigt am 22.12.2026** (`docs/rebuild/p107-ort-suche.md`, E-285 bis
-  E-293): von der Adresssuche bis zum Abschicken. **Offen, Teil 2:** langer Druck,
-  blasser Ballon auf der Hauptkarte, „Überarbeiten“, „Meine Geschichten“ im neuen
-  Aussehen und die eigene Geschichte dort lesen.
+  E-293): von der Adresssuche bis zum Abschicken. **Teil 2 erledigt am
+  22.12.2026** (Abschnitt 8, E-294 bis E-296): langer Druck, blasser Ballon auf der
+  Hauptkarte, eigene Geschichte lesen, „Überarbeiten“, „Meine Geschichten“ neu.
+  Sichtbar ist das meiste davon erst, wenn P108 live ist.
+- [ ] **P110 Eigene Einreichungen aufräumen** (E-294, E-295). `list_my_submissions`
+  nennt zu einer zurückgegebenen Geschichte die neue Fassung, damit „Überarbeiten“
+  dort verschwindet, und der Server lehnt eine zweite Überarbeitung ab. Verwirft
+  jemand einen schon gespeicherten Entwurf, zieht die App ihn auch dort zurück.
 - [x] **P108 Server-Teil zum Creator.** Erledigt am 22.12.2026
   (`docs/rebuild/p108-creator-server.md`): Redaktion ergänzt Kategorie, Stadt und
   Quelle und verbessert die Form, freiwilliger Name, 50 Münzen nach der Freigabe,

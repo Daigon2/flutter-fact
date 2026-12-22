@@ -13,6 +13,7 @@ import 'package:fact_app/features/creator/presentation/widgets/creator_chrome.da
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 /// „Was ist hier passiert?“ (P107).
 ///
@@ -59,6 +60,9 @@ class CreatorWrite extends ConsumerStatefulWidget {
 
   /// „Weiter“.
   static const Key nextKey = Key('creator-next');
+
+  /// Was die Redaktion schrieb.
+  static const Key noteKey = Key('creator-write-note');
 
   /// Der Anstoß mit dem Schlüssel [question].
   static Key promptKey(String question) => Key('creator-prompt-$question');
@@ -384,7 +388,35 @@ class _CreatorWriteState extends ConsumerState<CreatorWrite> {
         if (isCompact && hasPrompts && !isCramped) _prompts(strings, colors),
         Row(
           children: <Widget>[
-            Expanded(child: hintLine ?? const SizedBox.shrink()),
+            Expanded(
+              child: switch (draft.revision?.note) {
+                final String note when !isCramped => Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    ?hintLine,
+                    TextButton(
+                      key: CreatorWrite.noteKey,
+                      onPressed: () => unawaited(_showNote(strings, note)),
+                      style: TextButton.styleFrom(
+                        foregroundColor: colors.redText,
+                        minimumSize: const Size(48, 48),
+                        padding: EdgeInsets.zero,
+                        alignment: AlignmentDirectional.centerStart,
+                        textStyle: FactTypography.emphasis.copyWith(
+                          fontSize: 14,
+                        ),
+                      ),
+                      child: MediaQuery.withClampedTextScaling(
+                        maxScaleFactor: creatorHeadingMaxScale,
+                        child: Text(strings.text('creator.write.note')),
+                      ),
+                    ),
+                  ],
+                ),
+                _ => hintLine ?? const SizedBox.shrink(),
+              },
+            ),
             const SizedBox(width: 12),
             CreatorNextButton(
               key: CreatorWrite.nextKey,
@@ -396,6 +428,23 @@ class _CreatorWriteState extends ConsumerState<CreatorWrite> {
       ],
     );
   }
+
+  /// Was die Redaktion zur ersten Fassung schrieb. Als eigenes Fenster: neben
+  /// offener Tastatur wäre für mehr als eine Zeile kein Platz.
+  Future<void> _showNote(AppStrings strings, String note) => showDialog<void>(
+    context: context,
+    builder: (BuildContext context) => AlertDialog(
+      scrollable: true,
+      title: Text(strings.text('creator.story.note')),
+      content: Text(note),
+      actions: <Widget>[
+        TextButton(
+          onPressed: () => context.pop(),
+          child: Text(strings.text('common.close')),
+        ),
+      ],
+    ),
+  );
 
   /// Über die ganze Breite und umbrochen: ein Anstoß, den man erst wegwischen
   /// muss, um ihn zu lesen, stößt nichts an.

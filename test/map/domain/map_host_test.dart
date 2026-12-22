@@ -21,6 +21,9 @@ const MapPosition rome = MapPosition(latitude: 41.896, longitude: 12.4822);
 /// Genau dafür ist der Vertrag so deklariert.
 class FakeMapHost implements MapHost {
   @override
+  Stream<MapPosition> get longPresses => const Stream<MapPosition>.empty();
+
+  @override
   bool get followsUser => true;
 
   final StreamController<MapCameraView> _controller =

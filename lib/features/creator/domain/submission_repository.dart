@@ -1,6 +1,8 @@
 /// Einreichungen des eigenen Kontos auf dem Server (P66).
 library;
 
+import 'package:fact_app/features/creator/domain/story_place.dart';
+
 /// Der Zustand einer Einreichung, `app.fact_submissions.state`.
 enum SubmissionState {
   /// Gespeichert, aber nicht eingereicht.
@@ -57,6 +59,9 @@ final class MySubmission {
     required this.createdAt,
     this.title,
     this.reviewNote,
+    this.categoryId,
+    this.place,
+    this.isReadable = false,
   });
 
   /// Kennung.
@@ -72,6 +77,64 @@ final class MySubmission {
   final String? title;
 
   /// Begründung der Ablehnung; der Server gibt sie nur bei `rejected` heraus.
+  final String? reviewNote;
+
+  /// Kennung der Kategorie, `null` ohne.
+  final String? categoryId;
+
+  /// Der Ort, `null` wenn er fehlt oder nur zur Hälfte da ist.
+  final StoryPlace? place;
+
+  /// Ob man sie öffnen und überarbeiten kann. Das geht erst mit dem Server aus
+  /// P108; davor bleibt „Meine Geschichten“ eine Liste.
+  final bool isReadable;
+
+  /// Ob sie als blasser Ballon auf die Karte gehört: bei der Redaktion und mit
+  /// Ort. Nach der Freigabe steht dort der Fakt.
+  bool get isWaitingOnMap =>
+      state == SubmissionState.submitted && place != null;
+}
+
+/// Eine eigene Geschichte zum Lesen, so wie sie eingereicht wurde.
+final class MyStory {
+  /// Erzeugt sie.
+  const MyStory({
+    required this.id,
+    required this.state,
+    required this.title,
+    required this.body,
+    this.languageCode,
+    this.categoryId,
+    this.source = '',
+    this.place,
+    this.reviewNote,
+  });
+
+  /// Kennung der Einreichung.
+  final String id;
+
+  /// Zustand.
+  final SubmissionState state;
+
+  /// Titel.
+  final String title;
+
+  /// Text.
+  final String body;
+
+  /// Sprache des Textes.
+  final String? languageCode;
+
+  /// Kennung der Kategorie, `null` ohne.
+  final String? categoryId;
+
+  /// Quelle, leer ohne.
+  final String source;
+
+  /// Der Ort.
+  final StoryPlace? place;
+
+  /// Was die Redaktion dazu schrieb, nur bei `rejected`.
   final String? reviewNote;
 }
 
@@ -105,7 +168,7 @@ final class SubmissionFailure implements Exception {
   String toString() => 'SubmissionFailure(${kind.name} $detail)';
 }
 
-/// Die drei Funktionen, die der Creator braucht.
+/// Was der Creator vom Server braucht.
 abstract interface class SubmissionRepository {
   /// `save_submission`: legt an ([submissionId] `null`, [expectedVersion] 0)
   /// oder ändert einen Entwurf.
@@ -127,6 +190,13 @@ abstract interface class SubmissionRepository {
 
   /// Die eigenen Einreichungen, neueste zuerst.
   Future<List<MySubmission>> mine(String account);
+
+  /// Die eigenen, die als blasser Ballon auf die Karte gehören. Leer, solange
+  /// der Server in der Liste keinen Ort nennt.
+  Future<List<MySubmission>> waiting(String account);
+
+  /// Eine eigene Einreichung mit Text.
+  Future<MyStory> story(String account, String id);
 }
 
 /// Platzhalter, bis die Komposition den echten Adapter einsetzt.
@@ -160,6 +230,12 @@ class _UnavailableSubmissionRepository implements SubmissionRepository {
 
   @override
   Future<List<MySubmission>> mine(String account) async => throw _failure;
+
+  @override
+  Future<List<MySubmission>> waiting(String account) async => throw _failure;
+
+  @override
+  Future<MyStory> story(String account, String id) async => throw _failure;
 }
 
 /// Wo der Entwurf am Gerät liegt, je Konto.

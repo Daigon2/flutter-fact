@@ -36,6 +36,11 @@ void main() {
   late CreatorHarness phone;
   setUp(() => phone = CreatorHarness());
 
+  MyStoriesSection stories() => MyStoriesSection(
+    onOpen: (String id) => phone.events.add('open $id'),
+    onRevise: (String id) => phone.events.add('revise $id'),
+  );
+
   const String story =
       'Im Hof hinter der Nummer 9 stand jahrelang ein Klavier. Jeden Abend '
       'hat jemand darauf gespielt, immer dasselbe Lied.';
@@ -715,7 +720,7 @@ void main() {
         child: ListView(
           children: <Widget>[
             CreatorProfileHint(onOpen: () => phone.events.add('open')),
-            const MyStoriesSection(),
+            stories(),
           ],
         ),
       );
@@ -737,16 +742,12 @@ void main() {
           title: 'T ${state.name}',
         ),
     ];
-    await phone.pump(
-      tester,
-      child: const MyStoriesSection(),
-      language: AppLanguage.en,
-    );
+    await phone.pump(tester, child: stories(), language: AppLanguage.en);
     for (final String label in <String>[
-      'Draft',
+      'Not sent',
       'Under review',
       'Approved',
-      'Not approved',
+      'Back to you',
       'Withdrawn',
     ]) {
       expect(find.text(label), findsOneWidget, reason: label);
@@ -768,7 +769,7 @@ void main() {
       child: Column(
         children: <Widget>[
           const SizedBox(height: 2000),
-          const MyStoriesSection(),
+          stories(),
           const SizedBox(height: 900),
         ],
       ),
@@ -796,12 +797,45 @@ void main() {
     expect(find.text('MEINE GESCHICHTEN').hitTestable(), findsNothing);
   });
 
+  testWidgets('Meine Geschichten: ein Tipp liest, eine zurückgegebene lässt '
+      'sich überarbeiten; der alte Server kann beides nicht', (tester) async {
+    MySubmission returned({required bool isReadable}) => MySubmission(
+      id: 's9',
+      state: SubmissionState.rejected,
+      createdAt: DateTime.utc(2026, 12, 22),
+      title: 'Klavier',
+      categoryId: 'myth',
+      reviewNote: 'Wann war das?',
+      isReadable: isReadable,
+    );
+    phone.server.list = <MySubmission>[returned(isReadable: true)];
+    await phone.pump(tester, child: ListView(children: <Widget>[stories()]));
+    await tester.pumpAndSettle();
+    expect(find.text('Wann war das?'), findsOneWidget);
+    expect(
+      tester.widget<CreatorBalloon>(find.byType(CreatorBalloon)).category?.id,
+      'myth',
+    );
+    await tester.tap(find.text('Klavier'));
+    await tester.tap(find.byKey(MyStoriesSection.reviseKey('s9')));
+    expect(phone.events, <String>['open s9', 'revise s9']);
+
+    phone.server.list = <MySubmission>[returned(isReadable: false)];
+    await phone.signIn(tester, null);
+    await phone.signIn(tester, 'anna');
+    await tester.pumpAndSettle();
+    expect(find.text('Wann war das?'), findsOneWidget);
+    expect(find.byKey(MyStoriesSection.reviseKey('s9')), findsNothing);
+    await tester.tap(find.text('Klavier'));
+    expect(phone.events, hasLength(2));
+  });
+
   testWidgets('Meine Geschichten: leer und für den Gast unsichtbar', (
     tester,
   ) async {
-    await phone.pump(tester, child: const MyStoriesSection());
+    await phone.pump(tester, child: stories());
     expect(find.text('MEINE GESCHICHTEN'), findsNothing);
-    await phone.pump(tester, child: const MyStoriesSection(), account: null);
+    await phone.pump(tester, child: stories(), account: null);
     expect(find.text('MEINE GESCHICHTEN'), findsNothing);
   });
 

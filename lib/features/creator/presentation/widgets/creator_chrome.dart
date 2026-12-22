@@ -307,7 +307,7 @@ class CreatorTopBar extends StatelessWidget {
     required this.backLabel,
     required this.closeLabel,
     required this.onBack,
-    required this.onClose,
+    this.onClose,
     super.key,
   });
 
@@ -329,8 +329,9 @@ class CreatorTopBar extends StatelessWidget {
   /// Einen Schritt zurück.
   final VoidCallback onBack;
 
-  /// Den Creator verlassen; der Entwurf bleibt.
-  final VoidCallback onClose;
+  /// Den Creator verlassen; der Entwurf bleibt. `null`, wo Zurück schon
+  /// hinausführt.
+  final VoidCallback? onClose;
 
   @override
   Widget build(BuildContext context) => SizedBox(
@@ -346,14 +347,308 @@ class CreatorTopBar extends StatelessWidget {
             label: backLabel,
             onPressed: onBack,
           ),
-          CreatorRoundButton(
-            key: closeKey,
-            icon: Icons.close,
-            label: closeLabel,
-            onPressed: onClose,
-          ),
+          if (onClose case final VoidCallback onClose)
+            CreatorRoundButton(
+              key: closeKey,
+              icon: Icons.close,
+              label: closeLabel,
+              onPressed: onClose,
+            ),
         ],
       ),
     ),
   );
+}
+
+/// Ein kleines Schild auf der Landkarte.
+class CreatorTag extends StatelessWidget {
+  /// Erzeugt es.
+  const CreatorTag(this.text, {super.key});
+
+  /// Was darauf steht.
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final FactColors colors = context.factColors;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: colors.surface,
+        borderRadius: const BorderRadius.all(Radius.circular(999)),
+        border: Border.all(color: colors.border),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+        child: Text(
+          text,
+          textAlign: TextAlign.center,
+          style: FactTypography.heading.copyWith(
+            fontSize: 14,
+            color: colors.ink,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Eine Geschichte zum Lesen: [preview] wie auf der Fakt-Seite, darunter
+/// [below], am unteren Rand fest [footer].
+class CreatorReading extends StatefulWidget {
+  /// Erzeugt sie.
+  const CreatorReading({
+    required this.preview,
+    required this.below,
+    required this.backLabel,
+    required this.closeLabel,
+    required this.onBack,
+    this.onClose,
+    this.footer,
+    super.key,
+  });
+
+  /// Die Geschichte.
+  final Widget preview;
+
+  /// Was nicht auf der Fakt-Seite steht.
+  final Widget below;
+
+  /// Der Hauptknopf, `null` ohne.
+  final Widget? footer;
+
+  /// Siehe [CreatorTopBar].
+  final String backLabel;
+
+  /// Siehe [CreatorTopBar].
+  final String closeLabel;
+
+  /// Siehe [CreatorTopBar].
+  final VoidCallback onBack;
+
+  /// Siehe [CreatorTopBar].
+  final VoidCallback? onClose;
+
+  @override
+  State<CreatorReading> createState() => _CreatorReadingState();
+}
+
+class _CreatorReadingState extends State<CreatorReading> {
+  /// Ab hier liegt Text unter der Kopfzeile. Darüber steht nur das Titelbild.
+  static const double _reading = 90;
+
+  final ScrollController _scroll = ScrollController();
+  bool _isReading = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _scroll.addListener(() {
+      final bool isReading = _scroll.offset > _reading;
+      if (isReading != _isReading) {
+        setState(() => _isReading = isReading);
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final FactColors colors = context.factColors;
+    final EdgeInsets safe = MediaQuery.paddingOf(context);
+    return ColoredBox(
+      color: colors.bg,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          Expanded(
+            child: Stack(
+              children: <Widget>[
+                SingleChildScrollView(
+                  controller: _scroll,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: <Widget>[
+                      widget.preview,
+                      Padding(
+                        padding: EdgeInsets.fromLTRB(
+                          20,
+                          4,
+                          20,
+                          24 + (widget.footer == null ? safe.bottom : 0),
+                        ),
+                        child: widget.below,
+                      ),
+                    ],
+                  ),
+                ),
+                // Der Text läuft nicht unter Uhr und Akku durch.
+                Positioned(
+                  top: 0,
+                  left: 0,
+                  right: 0,
+                  height: safe.top + CreatorTopBar.height + 12,
+                  child: IgnorePointer(
+                    child: AnimatedOpacity(
+                      opacity: _isReading ? 1 : 0,
+                      duration: creatorMotion(context, 160),
+                      // Der Schleier hat die Farbe des Blatts, der Kopf
+                      // darunter will helle Zeichen.
+                      child: CreatorStatusBar(
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              begin: Alignment.topCenter,
+                              end: Alignment.bottomCenter,
+                              colors: <Color>[
+                                colors.bg,
+                                colors.bg,
+                                colors.bg.withValues(alpha: 0),
+                              ],
+                              stops: const <double>[0, 0.72, 1],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                Positioned(
+                  top: safe.top,
+                  left: 0,
+                  right: 0,
+                  child: CreatorTopBar(
+                    backLabel: widget.backLabel,
+                    closeLabel: widget.closeLabel,
+                    onBack: widget.onBack,
+                    onClose: widget.onClose,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          if (widget.footer case final Widget footer)
+            DecoratedBox(
+              decoration: BoxDecoration(
+                color: colors.bg,
+                border: Border(top: BorderSide(color: colors.border)),
+              ),
+              child: Padding(
+                padding: EdgeInsets.fromLTRB(
+                  20,
+                  12,
+                  20,
+                  math.max(safe.bottom, 12) + 8,
+                ),
+                child: footer,
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Ein Halt vor der Geschichte: der Ballon, ein Satz und ein bis zwei Wege
+/// weiter. Ohne [title] wird noch geladen.
+class CreatorStop extends StatelessWidget {
+  /// Erzeugt ihn.
+  const CreatorStop({
+    required this.balloon,
+    required this.backLabel,
+    required this.onBack,
+    this.title,
+    this.body,
+    this.actions = const <Widget>[],
+    super.key,
+  });
+
+  /// Der Ballon darüber, reine Zierde.
+  final Widget balloon;
+
+  /// Die Überschrift.
+  final String? title;
+
+  /// Der Satz darunter.
+  final String? body;
+
+  /// Die Knöpfe am unteren Rand.
+  final List<Widget> actions;
+
+  /// Name des Zurück-Knopfs.
+  final String backLabel;
+
+  /// Verlassen.
+  final VoidCallback onBack;
+
+  @override
+  Widget build(BuildContext context) {
+    final FactColors colors = context.factColors;
+    return Scaffold(
+      backgroundColor: colors.bg,
+      body: SafeArea(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(8, 4, 8, 0),
+                child: CreatorRoundButton(
+                  key: CreatorTopBar.backKey,
+                  icon: Icons.arrow_back_ios_new,
+                  label: backLabel,
+                  onPressed: onBack,
+                ),
+              ),
+            ),
+            Expanded(
+              child: Center(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.fromLTRB(24, 0, 24, 16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: <Widget>[
+                      Center(child: ExcludeSemantics(child: balloon)),
+                      SizedBox(height: isCreatorTight(context) ? 10 : 20),
+                      if (title case final String title)
+                        CreatorHeadline(
+                          title,
+                          size: 26,
+                          align: TextAlign.center,
+                        )
+                      else
+                        const Center(child: CircularProgressIndicator()),
+                      if (body case final String body) ...<Widget>[
+                        const SizedBox(height: 10),
+                        Text(
+                          body,
+                          textAlign: TextAlign.center,
+                          style: creatorText(colors, 16),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            // Fest am unteren Rand: bei großer Schrift läge er sonst unter dem
+            // Bild, und niemand sähe, dass man scrollen kann.
+            if (actions.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(24, 8, 24, 20),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: actions,
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
 }

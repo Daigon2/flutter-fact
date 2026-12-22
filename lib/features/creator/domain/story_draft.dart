@@ -13,6 +13,7 @@ library;
 import 'dart:convert';
 
 import 'package:fact_app/features/creator/domain/story_place.dart';
+import 'package:fact_app/features/creator/domain/submission_repository.dart';
 
 /// Mindestlänge des Textes, `CR_MIN_BODY` (`screen-creator.jsx:17`).
 const int creatorMinBody = 80;
@@ -236,6 +237,10 @@ final class SubmissionAttempt {
   );
 }
 
+/// Die zurückgegebene Einreichung, die ein Entwurf überarbeitet, und was die
+/// Redaktion dazu schrieb.
+typedef StoryRevision = ({String id, String? note});
+
 /// Der Entwurf, wie er am Gerät liegt.
 ///
 /// Der eigene Standort gehört erst dazu, wenn ihn jemand als Ort nimmt. Eine
@@ -252,7 +257,21 @@ final class StoryDraft {
     this.source = '',
     this.place,
     this.attempt,
+    this.revision,
   });
+
+  /// Eine zurückgegebene Geschichte zum Überarbeiten. Die alte Einreichung ist
+  /// auf dem Server abgeschlossen; gesendet wird eine neue mit Verweis (P108).
+  factory StoryDraft.revising(MyStory story) => StoryDraft(
+    step: story.place == null ? StoryStep.place : StoryStep.write,
+    title: story.title,
+    body: story.body,
+    languageCode: story.languageCode,
+    categoryId: story.categoryId,
+    source: story.source,
+    place: story.place,
+    revision: (id: story.id, note: story.reviewNote),
+  );
 
   /// Aus dem Gerätespeicher. Unlesbares fällt auf den leeren Entwurf.
   factory StoryDraft.fromJson(Map<String, Object?> json) {
@@ -273,7 +292,17 @@ final class StoryDraft {
       source: text('source'),
       place: place,
       attempt: SubmissionAttempt.fromJson(json['attempt']),
+      revision: _revisionOf(json['revision']),
     );
+  }
+
+  static StoryRevision? _revisionOf(Object? raw) {
+    if (raw is! Map<String, Object?>) {
+      return null;
+    }
+    final Object? id = raw['id'];
+    final Object? note = raw['note'];
+    return id is String ? (id: id, note: note is String ? note : null) : null;
   }
 
   static StoryStep _stepOf(Map<String, Object?> json) {
@@ -317,6 +346,16 @@ final class StoryDraft {
   /// Der laufende Einreichungsversuch.
   final SubmissionAttempt? attempt;
 
+  /// Was überarbeitet wird, `null` bei einer neuen Geschichte.
+  final StoryRevision? revision;
+
+  /// Ob schon etwas geschrieben ist, das beim Verwerfen fehlen würde. Ein Ort
+  /// allein ist mit einem Druck auf die Karte wieder da.
+  bool get hasStory =>
+      title.trim().isNotEmpty ||
+      body.trim().isNotEmpty ||
+      source.trim().isNotEmpty;
+
   /// Ob noch nichts eingegeben ist.
   bool get isEmpty =>
       title.isEmpty &&
@@ -325,6 +364,7 @@ final class StoryDraft {
       categoryId == null &&
       place == null &&
       attempt == null &&
+      revision == null &&
       step == StoryStep.place;
 
   /// Länge des Textes ohne Rand, in Zeichen. Ein Emoji zählt einmal; die
@@ -397,6 +437,7 @@ final class StoryDraft {
         if (citation.isNotEmpty)
           <String, Object?>{'position': 1, 'citation': citation},
       ],
+      'revises_submission_id': ?revision?.id,
     };
   }
 
@@ -413,7 +454,16 @@ final class StoryDraft {
     source: source,
     place: place,
     attempt: attempt,
+    revision: _revisionFor(title, body, source),
   );
+
+  /// Wer Titel, Text und Quelle geleert hat, schreibt danach etwas Neues: es
+  /// gehört nicht mehr zur zurückgegebenen Geschichte.
+  ({String id, String? note})? _revisionFor(
+    String title,
+    String body,
+    String source,
+  ) => '$title$body$source'.trim().isEmpty ? null : revision;
 
   /// Eine Kopie mit geänderten Feldern. [clearCategory] nimmt die Kategorie
   /// zurück, [clearAttempt] den Versuch.
@@ -436,6 +486,11 @@ final class StoryDraft {
     source: source ?? this.source,
     place: place ?? this.place,
     attempt: clearAttempt ? null : (attempt ?? this.attempt),
+    revision: _revisionFor(
+      title ?? this.title,
+      body ?? this.body,
+      source ?? this.source,
+    ),
   );
 
   /// Für den Gerätespeicher.
@@ -448,6 +503,13 @@ final class StoryDraft {
     'source': source,
     'place': place?.toJson(),
     'attempt': attempt?.toJson(),
+    'revision': switch (revision) {
+      (:final String id, :final String? note) => <String, Object?>{
+        'id': id,
+        'note': note,
+      },
+      null => null,
+    },
   };
 
   @override
@@ -460,7 +522,8 @@ final class StoryDraft {
       other.categoryId == categoryId &&
       other.source == source &&
       other.place == place &&
-      other.attempt == attempt;
+      other.attempt == attempt &&
+      other.revision == revision;
 
   @override
   int get hashCode => Object.hash(
@@ -472,6 +535,7 @@ final class StoryDraft {
     source,
     place,
     attempt,
+    revision,
   );
 }
 

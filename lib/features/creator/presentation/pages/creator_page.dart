@@ -9,6 +9,7 @@ import 'package:fact_app/features/creator/application/creator_providers.dart';
 import 'package:fact_app/features/creator/domain/story_draft.dart';
 import 'package:fact_app/features/creator/domain/story_place.dart';
 import 'package:fact_app/features/creator/domain/submission_repository.dart';
+import 'package:fact_app/features/creator/presentation/creator_place_text.dart';
 import 'package:fact_app/features/creator/presentation/widgets/creator_balloon.dart';
 import 'package:fact_app/features/creator/presentation/widgets/creator_chrome.dart';
 import 'package:fact_app/features/creator/presentation/widgets/creator_finish.dart';
@@ -16,6 +17,9 @@ import 'package:fact_app/features/creator/presentation/widgets/creator_name.dart
 import 'package:fact_app/features/creator/presentation/widgets/creator_where.dart';
 import 'package:fact_app/features/creator/presentation/widgets/creator_write.dart';
 import 'package:fact_app/features/facts/application/fact_category.dart';
+import 'package:fact_app/map/domain/map_camera.dart';
+import 'package:fact_app/map/domain/map_position.dart';
+import 'package:fact_app/map/domain/map_spot_name.dart';
 import 'package:fact_app/map/domain/map_spot_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -28,6 +32,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// Seite über **einer** Karte, damit zwischen den Schritten nichts neu lädt. Was
 /// jemand eingibt, steht sofort im Entwurf; Zurück führt einen Schritt zurück
 /// und verliert nichts.
+///
+/// Womit sie beginnt, sagt [creatorEntryProvider]: mit dem Entwurf, mit einer
+/// Stelle von der Hauptkarte oder mit einer zurückgegebenen Geschichte.
 ///
 /// Ohne Konto zeigt die Seite den Weg zur Anmeldung; einreichen kann nur ein
 /// Konto (`private.command_begin` verlangt es).
@@ -65,17 +72,172 @@ class CreatorPage extends ConsumerWidget {
   /// Nach dem Einreichen zu „Meine Geschichten“.
   final VoidCallback onShowStories;
 
+  /// „Weiterschreiben“ am angefangenen Entwurf.
+  static const Key keepKey = Key('creator-entry-keep');
+
+  /// „Verwerfen und …“.
+  static const Key replaceKey = Key('creator-entry-replace');
+
+  /// Noch einmal laden.
+  static const Key retryKey = Key('creator-entry-retry');
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final String? account = ref.watch(creatorAccountProvider);
     return account == null
         ? _Guest(onClose: onClose, onSignIn: onSignIn)
-        : _Flow(key: ValueKey<String>(account), page: this);
+        : _Entrance(
+            key: ValueKey<String>(account),
+            account: account,
+            page: this,
+          );
+  }
+}
+
+/// Setzt den Entwurf auf, bevor [_Flow] ihn liest, und fragt vorher, wenn dafür
+/// etwas Angefangenes weichen müsste.
+class _Entrance extends ConsumerStatefulWidget {
+  const _Entrance({required this.account, required this.page, super.key});
+
+  final String account;
+  final CreatorPage page;
+
+  @override
+  ConsumerState<_Entrance> createState() => _EntranceState();
+}
+
+enum _Arrival { arriving, asking, failed, open }
+
+class _EntranceState extends ConsumerState<_Entrance> {
+  late final CreatorEntry? _entry = ref.read(creatorEntryProvider);
+  late _Arrival _now = _entry == null ? _Arrival.open : _Arrival.arriving;
+
+  @override
+  void initState() {
+    super.initState();
+    if (_entry != null) {
+      // Beim Aufbau darf kein Provider geschrieben werden.
+      WidgetsBinding.instance.addPostFrameCallback((_) => _arrive());
+    }
+  }
+
+  void _arrive() {
+    if (!mounted) {
+      return;
+    }
+    // Verbraucht: das nächste Konto auf dieser Seite beginnt ohne sie.
+    ref.read(creatorEntryProvider.notifier).clear();
+    final StoryDraft draft = ref.read(creatorDraftProvider);
+    final CreatorEntry? entry = _entry;
+    final bool isUnderWay =
+        entry is CreatorRevisionEntry &&
+        draft.revision?.id == entry.submissionId;
+    if (isUnderWay ||
+        ref.read(creatorSubmitProvider) == CreatorSubmitStatus.sending) {
+      setState(() => _now = _Arrival.open);
+    } else if (draft.hasStory) {
+      setState(() => _now = _Arrival.asking);
+    } else {
+      unawaited(_begin());
+    }
+  }
+
+  Future<void> _begin() async {
+    final StoryDraft draft;
+    switch (_entry!) {
+      case CreatorSpotEntry(:final StoryPlace place, :final bool isExact):
+        draft = StoryDraft(
+          place: place,
+          step: isExact ? StoryStep.write : StoryStep.place,
+        );
+      case CreatorRevisionEntry(:final String submissionId):
+        setState(() => _now = _Arrival.arriving);
+        final MyStory? story = await _load(submissionId);
+        if (!mounted) {
+          return;
+        }
+        // Nur eine zurückgegebene lässt sich überarbeiten (40001).
+        if (story == null || story.state != SubmissionState.rejected) {
+          setState(() => _now = _Arrival.failed);
+          return;
+        }
+        draft = StoryDraft.revising(story);
+    }
+    unawaited(ref.read(creatorDraftProvider.notifier).replace(draft));
+    setState(() => _now = _Arrival.open);
+  }
+
+  Future<MyStory?> _load(String id) async {
+    try {
+      return await ref
+          .read(submissionRepositoryProvider)
+          .story(widget.account, id);
+    } on SubmissionFailure {
+      return null;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_now == _Arrival.open) {
+      return _Flow(page: widget.page);
+    }
+    final AppStrings strings = ref.watch(appStringsProvider);
+    final StoryDraft draft = ref.watch(creatorDraftProvider);
+    final String title = draft.title.trim();
+    return CreatorStop(
+      balloon: CreatorBalloon(headSize: isCreatorTight(context) ? 48 : 84),
+      backLabel: strings.text('common.back'),
+      onBack: widget.page.onClose,
+      title: switch (_now) {
+        _Arrival.asking => strings.text('creator.entry.title'),
+        _Arrival.failed => strings.text('creator.story.failedTitle'),
+        _ => null,
+      },
+      body: switch (_now) {
+        _Arrival.asking =>
+          title.isEmpty
+              ? strings.text('creator.entry.untitled')
+              : strings.text(
+                  'creator.entry.body',
+                  params: <String, String>{'title': title},
+                ),
+        _Arrival.failed => strings.text('creator.story.failed'),
+        _ => null,
+      },
+      actions: switch (_now) {
+        _Arrival.asking => <Widget>[
+          PrimaryButton(
+            key: CreatorPage.keepKey,
+            label: strings.text('creator.entry.keep'),
+            onPressed: () => setState(() => _now = _Arrival.open),
+          ),
+          const SizedBox(height: 10),
+          CreatorQuietButton(
+            key: CreatorPage.replaceKey,
+            label: strings.text(
+              _entry is CreatorRevisionEntry
+                  ? 'creator.entry.revise'
+                  : 'creator.entry.replace',
+            ),
+            onPressed: () => unawaited(_begin()),
+          ),
+        ],
+        _Arrival.failed => <Widget>[
+          PrimaryButton(
+            key: CreatorPage.retryKey,
+            label: strings.text('creator.locationRetry'),
+            onPressed: () => unawaited(_begin()),
+          ),
+        ],
+        _ => const <Widget>[],
+      },
+    );
   }
 }
 
 class _Flow extends ConsumerStatefulWidget {
-  const _Flow({required this.page, super.key});
+  const _Flow({required this.page});
 
   final CreatorPage page;
 
@@ -127,7 +289,48 @@ class _FlowState extends ConsumerState<_Flow> {
       }
     });
     _category = _categoryOf(draft);
+    _settled = _picker.settled.listen((_) => unawaited(_nameSpot()));
   }
+
+  late final StreamSubscription<MapCameraView> _settled;
+
+  /// Eine Stelle von der Hauptkarte bringt keinen Namen mit. Sobald diese Karte
+  /// steht, weiß sie ihn. Beim Schritt „Wo?“ fragt `CreatorWhere` selbst.
+  Future<void> _nameSpot() async {
+    final StoryPlace? place = ref.read(creatorDraftProvider).place;
+    final MapPosition center = _picker.view.center;
+    if (place == null ||
+        place.name != null ||
+        !_canName ||
+        center.distanceInMetersTo(
+              MapPosition(latitude: place.latitude, longitude: place.longitude),
+            ) >
+            1) {
+      return;
+    }
+    final MapSpotName? spot = await _picker.nameHere(
+      ref.read(appLanguageProvider).code,
+    );
+    if (!mounted || spot == null) {
+      return;
+    }
+    if (_canName && ref.read(creatorDraftProvider).place == place) {
+      _edit(
+        (StoryDraft draft) => draft.copyWith(
+          place: StoryPlace(
+            latitude: place.latitude,
+            longitude: place.longitude,
+            name: creatorSpotName(spot, ref.read(appStringsProvider)),
+          ),
+        ),
+      );
+    }
+  }
+
+  bool get _canName =>
+      _sent == null &&
+      !_isSending &&
+      ref.read(creatorDraftProvider).step != StoryStep.place;
 
   /// Zuletzt gewählt. Beim Erfolg ist der Entwurf schon leer.
   FactCategory? _category;
@@ -143,6 +346,7 @@ class _FlowState extends ConsumerState<_Flow> {
     _title.dispose();
     _body.dispose();
     _source.dispose();
+    unawaited(_settled.cancel());
     _picker.dispose();
     super.dispose();
   }
@@ -349,68 +553,18 @@ class _Guest extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final AppStrings strings = ref.watch(appStringsProvider);
-    final FactColors colors = context.factColors;
-    return Scaffold(
-      backgroundColor: colors.bg,
-      body: SafeArea(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: <Widget>[
-            Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(8, 4, 8, 0),
-                child: CreatorRoundButton(
-                  key: CreatorTopBar.backKey,
-                  icon: Icons.arrow_back_ios_new,
-                  label: strings.text('common.back'),
-                  onPressed: onClose,
-                ),
-              ),
-            ),
-            Expanded(
-              child: Center(
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.fromLTRB(24, 0, 24, 16),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: <Widget>[
-                      Center(
-                        child: ExcludeSemantics(
-                          child: CreatorBalloon(
-                            headSize: isCreatorTight(context) ? 48 : 84,
-                          ),
-                        ),
-                      ),
-                      SizedBox(height: isCreatorTight(context) ? 10 : 20),
-                      CreatorHeadline(
-                        strings.text('creator.guest.title'),
-                        size: 26,
-                        align: TextAlign.center,
-                      ),
-                      const SizedBox(height: 10),
-                      Text(
-                        strings.text('creator.guest.body'),
-                        textAlign: TextAlign.center,
-                        style: creatorText(colors, 16),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-            // Fest am unteren Rand: bei großer Schrift läge er sonst unter dem
-            // Bild, und niemand sähe, dass man scrollen kann.
-            Padding(
-              padding: const EdgeInsets.fromLTRB(24, 8, 24, 20),
-              child: PrimaryButton(
-                label: strings.text('creator.guest.signIn'),
-                onPressed: onSignIn,
-              ),
-            ),
-          ],
+    return CreatorStop(
+      balloon: CreatorBalloon(headSize: isCreatorTight(context) ? 48 : 84),
+      title: strings.text('creator.guest.title'),
+      body: strings.text('creator.guest.body'),
+      backLabel: strings.text('common.back'),
+      onBack: onClose,
+      actions: <Widget>[
+        PrimaryButton(
+          label: strings.text('creator.guest.signIn'),
+          onPressed: onSignIn,
         ),
-      ),
+      ],
     );
   }
 }

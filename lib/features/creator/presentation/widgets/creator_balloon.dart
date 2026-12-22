@@ -56,35 +56,44 @@ class CreatorBalloon extends StatelessWidget {
   /// Die Mitte des Kopfes ohne [rise], von oben gemessen.
   double get headY => _metrics.headCenter.dy * _scale;
 
+  _BalloonPainter _painter(FactColors colors) {
+    final FactCategory? category = this.category;
+    return _BalloonPainter(
+      color: category == null ? colors.red : Color(category.colorArgb),
+      darkColor: category == null
+          ? colors.redDark
+          : Color(category.darkColorArgb),
+      glyph: category?.emoji ?? '!',
+      metrics: _metrics,
+      scale: _scale,
+      rise: rise,
+      hasGround: hasGround,
+    );
+  }
+
+  // Zur Farbe des Papiers hin, in beiden Modi: entsättigt würde aus Rot Braun,
+  // und zum dunklen Blatt hin verschwände er.
+  ColorFilter get _pale => ColorFilter.mode(
+    FactColors.light.bg.withValues(alpha: 0.55 * paleness),
+    BlendMode.srcATop,
+  );
+
+  /// Malt ihn ohne Widget, für ein Bild in der Karte.
+  void paintOn(Canvas canvas, FactColors colors) {
+    canvas.saveLayer(null, Paint()..colorFilter = paleness == 0 ? null : _pale);
+    _painter(colors).paint(canvas, size);
+    canvas.restore();
+  }
+
   @override
   Widget build(BuildContext context) {
-    final FactColors colors = context.factColors;
-    final FactCategory? category = this.category;
     final Widget drawing = CustomPaint(
       size: size,
-      painter: _BalloonPainter(
-        color: category == null ? colors.red : Color(category.colorArgb),
-        darkColor: category == null
-            ? colors.redDark
-            : Color(category.darkColorArgb),
-        glyph: category?.emoji ?? '!',
-        metrics: _metrics,
-        scale: _scale,
-        rise: rise,
-        hasGround: hasGround,
-      ),
+      painter: _painter(context.factColors),
     );
     return paleness == 0
         ? drawing
-        : ColorFiltered(
-            // Zur Farbe des Papiers hin, in beiden Modi: entsättigt würde aus
-            // Rot Braun, und zum dunklen Blatt hin verschwände er.
-            colorFilter: ColorFilter.mode(
-              FactColors.light.bg.withValues(alpha: 0.55 * paleness),
-              BlendMode.srcATop,
-            ),
-            child: drawing,
-          );
+        : ColorFiltered(colorFilter: _pale, child: drawing);
   }
 }
 

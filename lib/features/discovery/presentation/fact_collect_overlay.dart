@@ -92,6 +92,7 @@ import 'package:fact_app/features/discovery/presentation/map_mode.dart';
 import 'package:fact_app/features/discovery/presentation/map_sparkle_burst.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/fact_card_target_providers.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/fact_overlay_providers.dart';
+import 'package:fact_app/features/discovery/presentation/notifiers/fact_touch_providers.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/fact_way_providers.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/map_flight_requests.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/map_mode_providers.dart';
@@ -132,6 +133,8 @@ class FactCollectOverlay extends ConsumerStatefulWidget {
     this.nextDouble,
     this.userMarker,
     this.dailyBalloon,
+    this.ownStories,
+    this.storyPrompt,
     this.onOpenDaily,
     this.onHideDailyToday,
     super.key,
@@ -193,6 +196,16 @@ class FactCollectOverlay extends ConsumerStatefulWidget {
   /// Karte unten. In der Quelle ist er ein Marker im Kartencontainer
   /// (`z-index: 3`, `index.html:105`), Münzflug und Karte liegen darüber.
   final Widget? dailyBalloon;
+
+  /// Die eigenen, noch ungeprüften Geschichten (P107). Der Baustein zeichnet
+  /// selbst nichts, er legt eine eigene Überlagerung in die Karte, unter die
+  /// der Fakten. Seine Stelle in diesem Stapel entscheidet also nichts: nur die
+  /// lebenden Ballons sind Widgets, alle anderen Fakten und die Gruppen liegen
+  /// in der Karte, und den Tipp bekommt dort die oberste Ebene.
+  final Widget? ownStories;
+
+  /// „Hier weiß ich was“ (P107), über Ballons und Figur, unter der Karte unten.
+  final Widget? storyPrompt;
 
   /// Öffnet die Geschichte des Tages (P54). Ohne Ziel steht unten nie die
   /// Geschichte, nur die Fakten-Karte.
@@ -576,11 +589,14 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
   /// gefragt: zwei Wege mit zwei Regeln wären zwei Gelegenheiten, sich zu
   /// widersprechen, und die Abweichung sähe aus wie ein Ballon, der manchmal
   /// nicht sammelt.
-  void _onBalloonTap(FactProximityPoint point) => _handleTap(
-    factId: point.id,
-    factPosition: point.position,
-    style: point.style,
-  );
+  void _onBalloonTap(FactProximityPoint point) {
+    ref.read(factTouchesProvider).note();
+    _handleTap(
+      factId: point.id,
+      factPosition: point.position,
+      style: point.style,
+    );
+  }
 
   /// Die Regel anwenden und verzweigen, `screen-map.jsx:2129-2145`.
   void _handleTap({
@@ -778,6 +794,7 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
     required MapPosition factPosition,
   }) {
     _collecting = true;
+    ref.read(factTouchesProvider).note();
     widget.onCollected(factId, _fix);
     _revealTimer?.cancel();
     _revealTimer = Timer(factCollectRevealDelay, () => _reveal(factId));
@@ -841,6 +858,7 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
       // nimmt sonst die kleinste erlaubte Größe an und schneidet hart.
       fit: StackFit.expand,
       children: <Widget>[
+        ?widget.ownStories,
         FactBalloonOverlay(onBalloonTap: _onBalloonTap),
         // Über den Ballons, wie in der Quelle (`z-index: MAP_AVATAR_Z - 50`,
         // `sm:2664`), und unter Münzflug und Karte.
@@ -851,6 +869,7 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
         // P54: der Tagesballon neben der Figur, über ihr und unter Münzflug
         // und Karte unten.
         ?widget.dailyBalloon,
+        ?widget.storyPrompt,
         if (burst != null)
           FactCollectBurst(
             // Ein Schlüssel je Fakt: ein zweiter Sammelvorgang bekommt eine

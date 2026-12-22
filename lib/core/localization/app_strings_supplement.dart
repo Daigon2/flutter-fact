@@ -584,9 +584,35 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
         'Angekommen ist die frühere Fassung, denn schon das erste Senden hatte '
         'geklappt. Was du danach geändert hast, ist nicht dabei.',
     'creator.sent.done': 'Fertig',
+    'creator.write.note': 'Hinweis der Redaktion',
+    'creator.map.center': 'Geschichte zur Kartenmitte schreiben',
+    'creator.entry.title': 'Du schreibst schon an einer Geschichte.',
+    'creator.entry.body':
+        '„{title}“ ist noch nicht abgeschickt. Fängst du neu an, ist der Text '
+        'weg.',
+    'creator.entry.untitled':
+        'Sie ist noch nicht abgeschickt. Fängst du neu an, ist der Text weg.',
+    'creator.entry.keep': 'Weiterschreiben',
+    'creator.entry.replace': 'Verwerfen und neu anfangen',
+    'creator.entry.revise': 'Verwerfen und die andere überarbeiten',
+    'creator.story.failedTitle': 'Das hat nicht geklappt.',
+    'creator.story.failed':
+        'Die Geschichte ließ sich nicht laden. Hast du gerade Netz?',
+    'creator.story.note': 'Das schreibt die Redaktion',
+    'creator.story.revise': 'Überarbeiten',
+    'creator.state.draft':
+        'Sie ist gespeichert, liegt aber noch nicht bei der Redaktion.',
+    'creator.state.submitted':
+        'Unsere Redaktion liest sie. Bis dahin siehst nur du sie.',
+    'creator.state.approved':
+        'Sie steht auf der Karte. Einzelne Wörter kann die Redaktion geändert '
+        'haben.',
+    'creator.state.rejected':
+        'Noch passt etwas nicht. Überarbeite sie und schick sie wieder ab.',
+    'creator.state.withdrawn': 'Sie wird nicht mehr geprüft.',
     // P66: die Zustände, die der Server kennt und die PWA nicht zeigt.
-    'wallet.myStoryDraft': 'Entwurf',
-    'wallet.myStoryRejected': 'Nicht freigegeben',
+    'wallet.myStoryDraft': 'Nicht abgeschickt',
+    'wallet.myStoryRejected': 'Zurück an dich',
     'wallet.myStoryWithdrawn': 'Zurückgezogen',
     'wallet.myStoriesFailed':
         'Deine Geschichten ließen sich nicht laden. Hast du gerade Netz?',
@@ -1090,8 +1116,31 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
         'What arrived is the earlier version, because your first attempt did '
         'go through. The changes you made after that are not included.',
     'creator.sent.done': 'Done',
-    'wallet.myStoryDraft': 'Draft',
-    'wallet.myStoryRejected': 'Not approved',
+    'creator.write.note': 'Note from our editors',
+    'creator.map.center': 'Write a story about the middle of the map',
+    'creator.entry.title': 'You’re already writing a story.',
+    'creator.entry.body':
+        '“{title}” hasn’t been sent yet. If you start a new one, its text is '
+        'gone.',
+    'creator.entry.untitled':
+        'It hasn’t been sent yet. If you start a new one, its text is gone.',
+    'creator.entry.keep': 'Keep writing',
+    'creator.entry.replace': 'Discard it and start fresh',
+    'creator.entry.revise': 'Discard it and revise the other one',
+    'creator.story.failedTitle': 'That didn’t work.',
+    'creator.story.failed': 'The story couldn’t be loaded. Are you online?',
+    'creator.story.note': 'What our editors say',
+    'creator.story.revise': 'Revise',
+    'creator.state.draft': 'It’s saved, but our editors don’t have it yet.',
+    'creator.state.submitted':
+        'Our editors are reading it. Until then, only you can see it.',
+    'creator.state.approved':
+        'It’s on the map. Our editors may have changed a word here or there.',
+    'creator.state.rejected':
+        'Something isn’t quite right yet. Revise it and send it again.',
+    'creator.state.withdrawn': 'It’s no longer being reviewed.',
+    'wallet.myStoryDraft': 'Not sent',
+    'wallet.myStoryRejected': 'Back to you',
     'wallet.myStoryWithdrawn': 'Withdrawn',
     'wallet.myStoriesFailed':
         'Your stories couldn’t be loaded. Are you online?',

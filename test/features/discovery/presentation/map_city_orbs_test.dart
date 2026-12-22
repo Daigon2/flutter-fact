@@ -302,6 +302,9 @@ const List<MapScreenPoint?> _twoPoints = <MapScreenPoint?>[
 ];
 
 class _FakeMapHost implements MapHost {
+  @override
+  Stream<MapPosition> get longPresses => const Stream<MapPosition>.empty();
+
   final StreamController<MapCameraView> _cameras =
       StreamController<MapCameraView>.broadcast();
 

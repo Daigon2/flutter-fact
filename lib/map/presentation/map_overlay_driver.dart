@@ -77,6 +77,7 @@ abstract interface class MapOverlayDriver {
     double? minzoom,
     double? maxzoom,
     Object? filter,
+    String? belowLayerId,
   });
 
   /// Legt einen Symbol-Layer an.
@@ -87,6 +88,7 @@ abstract interface class MapOverlayDriver {
     double? minzoom,
     double? maxzoom,
     Object? filter,
+    String? belowLayerId,
   });
 
   /// Legt einen Linien-Layer an (P27d).
@@ -144,6 +146,7 @@ class MapLibreOverlayDriver implements MapOverlayDriver {
     double? minzoom,
     double? maxzoom,
     Object? filter,
+    String? belowLayerId,
   }) => _controller.addCircleLayer(
     sourceId,
     layerId,
@@ -151,6 +154,7 @@ class MapLibreOverlayDriver implements MapOverlayDriver {
     minzoom: minzoom,
     maxzoom: maxzoom,
     filter: filter,
+    belowLayerId: belowLayerId,
   );
 
   @override
@@ -161,6 +165,7 @@ class MapLibreOverlayDriver implements MapOverlayDriver {
     double? minzoom,
     double? maxzoom,
     Object? filter,
+    String? belowLayerId,
   }) => _controller.addSymbolLayer(
     sourceId,
     layerId,
@@ -168,6 +173,7 @@ class MapLibreOverlayDriver implements MapOverlayDriver {
     minzoom: minzoom,
     maxzoom: maxzoom,
     filter: filter,
+    belowLayerId: belowLayerId,
   );
 
   @override

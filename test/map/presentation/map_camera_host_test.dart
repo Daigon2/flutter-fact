@@ -181,6 +181,7 @@ class RecordingOverlayDriver implements MapOverlayDriver {
     double? minzoom,
     double? maxzoom,
     Object? filter,
+    String? belowLayerId,
   }) async => calls.add('addCircleLayer:$layerId');
 
   @override
@@ -191,6 +192,7 @@ class RecordingOverlayDriver implements MapOverlayDriver {
     double? minzoom,
     double? maxzoom,
     Object? filter,
+    String? belowLayerId,
   }) async => calls.add('addSymbolLayer:$layerId');
 
   @override

@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:fact_app/features/creator/domain/story_place.dart';
 import 'package:fact_app/features/creator/domain/submission_repository.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -31,8 +32,12 @@ class SupabaseSubmissionRepository implements SubmissionRepository {
   /// Eine eigene Einreichung mit Entwurf.
   static const String getFunction = 'get_my_submission';
 
-  /// So viele zeigt „Meine Geschichten“, der Standard des Servers.
-  static const int pageSize = 20;
+  /// So viele holt die App, die Obergrenze des Servers je Seite.
+  static const int pageSize = 50;
+
+  /// So viele zeigt „Meine Geschichten“ vor P108. Dort kostet jede eine eigene
+  /// Anfrage.
+  static const int legacyPageSize = 20;
 
   final SupabaseClient _client;
   final Duration _timeout;
@@ -69,12 +74,72 @@ class SupabaseSubmissionRepository implements SubmissionRepository {
 
   @override
   Future<List<MySubmission>> mine(String account) async {
+    final List<MySubmission> rows = await _list(account);
+    if (rows.every((MySubmission row) => row.isReadable)) {
+      return rows;
+    }
+    // Vor P108 nennt die Liste keinen Titel; er steht nur im Entwurf. Fehlt
+    // er, bleibt der Eintrag mit „Ohne Titel“ stehen (D27).
+    return Future.wait(<Future<MySubmission>>[
+      for (final MySubmission row in rows.take(legacyPageSize))
+        _detailed(account, row),
+    ]);
+  }
+
+  @override
+  Future<List<MySubmission>> waiting(String account) async => <MySubmission>[
+    for (final MySubmission row in await _list(account))
+      if (row.isWaitingOnMap) row,
+  ];
+
+  @override
+  Future<MyStory> story(String account, String id) async {
+    final Object? answer = await _call(account, getFunction, <String, Object?>{
+      'p_id': id,
+    });
+    try {
+      final Map<String, Object?> detail = answer! as Map<String, Object?>;
+      final Map<String, Object?> payload =
+          detail['draft_payload']! as Map<String, Object?>;
+      final Map<String, Object?> text =
+          (payload['texts']! as List<Object?>).first! as Map<String, Object?>;
+      final SubmissionState state = SubmissionState.ofName(detail['state'])!;
+      return MyStory(
+        id: id,
+        state: state,
+        title: _text(text['title']) ?? '',
+        body: _text(text['body'])!,
+        languageCode: _text(text['language_code']),
+        categoryId: _text(payload['category_id']),
+        source: _sourcesOf(payload['sources']),
+        place: StoryPlace.fromJson(payload),
+        reviewNote: state == SubmissionState.rejected
+            ? _text(detail['review_note'])
+            : null,
+      );
+    } on Object {
+      throw const SubmissionFailure(
+        SubmissionFailureKind.unavailable,
+        'unreadable',
+      );
+    }
+  }
+
+  static String? _text(Object? raw) =>
+      raw is String && raw.trim().isNotEmpty ? raw.trim() : null;
+
+  static String _sourcesOf(Object? raw) => <String>[
+    if (raw is List<Object?>)
+      for (final Object? source in raw)
+        if (source is Map<String, Object?>) ?_text(source['citation']),
+  ].join(', ');
+
+  Future<List<MySubmission>> _list(String account) async {
     final Object? answer = await _call(account, listFunction, <String, Object?>{
       'p_limit': pageSize,
     });
-    final List<({String id, SubmissionState state, DateTime createdAt})> rows;
     try {
-      rows = <({String id, SubmissionState state, DateTime createdAt})>[
+      return <MySubmission>[
         for (final Object? item
             in (answer! as Map<String, Object?>)['items']! as List<Object?>)
           _row(item! as Map<String, Object?>),
@@ -85,30 +150,24 @@ class SupabaseSubmissionRepository implements SubmissionRepository {
         'unreadable',
       );
     }
-    // Die Liste nennt keinen Titel; er steht nur im Entwurf. Fehlt er, bleibt
-    // der Eintrag mit „Ohne Titel“ stehen (D27).
-    return Future.wait(<Future<MySubmission>>[
-      for (final row in rows) _detailed(account, row),
-    ]);
   }
 
-  Future<MySubmission> _detailed(
-    String account,
-    ({String id, SubmissionState state, DateTime createdAt}) row,
-  ) async {
+  Future<MySubmission> _detailed(String account, MySubmission row) async {
     String? title;
     String? note;
+    String? categoryId;
     try {
       final Map<String, Object?> detail =
           (await _call(account, getFunction, <String, Object?>{
                 'p_id': row.id,
               }))!
               as Map<String, Object?>;
-      title = _titleOf(detail['draft_payload']);
-      final Object? rawNote = detail['review_note'];
-      note = rawNote is String && rawNote.trim().isNotEmpty
-          ? rawNote.trim()
+      final Object? payload = detail['draft_payload'];
+      title = _titleOf(payload);
+      categoryId = payload is Map<String, Object?>
+          ? _text(payload['category_id'])
           : null;
+      note = _text(detail['review_note']);
     } on SubmissionFailure catch (failure) {
       if (failure.kind == SubmissionFailureKind.account) {
         rethrow;
@@ -122,6 +181,7 @@ class SupabaseSubmissionRepository implements SubmissionRepository {
       createdAt: row.createdAt,
       title: title,
       reviewNote: row.state == SubmissionState.rejected ? note : null,
+      categoryId: categoryId,
     );
   }
 
@@ -135,21 +195,25 @@ class SupabaseSubmissionRepository implements SubmissionRepository {
     }
     for (final Object? text in texts) {
       if (text is Map<String, Object?>) {
-        final Object? title = text['title'];
-        if (title is String && title.trim().isNotEmpty) {
-          return title.trim();
+        final String? title = _text(text['title']);
+        if (title != null) {
+          return title;
         }
       }
     }
     return null;
   }
 
-  static ({String id, SubmissionState state, DateTime createdAt}) _row(
-    Map<String, Object?> item,
-  ) => (
+  /// Die fünf Felder aus P108 sind immer alle da oder keines.
+  static MySubmission _row(Map<String, Object?> item) => MySubmission(
     id: item['id']! as String,
     state: SubmissionState.ofName(item['state'])!,
     createdAt: DateTime.parse(item['created_at']! as String).toUtc(),
+    title: _text(item['title']),
+    reviewNote: _text(item['review_note']),
+    categoryId: _text(item['category_id']),
+    place: StoryPlace.fromJson(item),
+    isReadable: item.containsKey('latitude'),
   );
 
   Future<SubmissionReceipt> _command(

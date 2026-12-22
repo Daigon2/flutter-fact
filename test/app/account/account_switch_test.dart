@@ -282,15 +282,17 @@ void main() {
 
       test('Meine Geschichten: mySubmissionsProvider', () async {
         world.container.listen(mySubmissionsProvider, (_, _) {});
+        await pumpEventQueue();
         expect(
-          (await world.container.read(mySubmissionsProvider.future))!.single.id,
+          world.container.read(mySubmissionsProvider).value?.single.id,
           _aSubmission,
         );
 
         await leave();
+        await pumpEventQueue();
 
         expect(
-          (await world.container.read(mySubmissionsProvider.future)) ??
+          world.container.read(mySubmissionsProvider).value ??
               const <MySubmission>[],
           isEmpty,
         );

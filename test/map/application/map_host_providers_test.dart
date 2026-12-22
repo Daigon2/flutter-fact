@@ -135,6 +135,15 @@ class FakeMapHost implements MapHost {
   @override
   Stream<MapOverlayPointTap> get pointTaps => _pointTaps.stream;
 
+  final StreamController<MapPosition> _longPresses =
+      StreamController<MapPosition>.broadcast();
+
+  @override
+  Stream<MapPosition> get longPresses => _longPresses.stream;
+
+  /// Tut so, als hätte jemand lange auf die Karte gedrückt.
+  void pressAt(MapPosition at) => _longPresses.add(at);
+
   /// Tut so, als hätte das SDK einen Tipp auf eine Gruppe gemeldet.
   void tapGroup(MapOverlayGroupTap tap) => _groupTaps.add(tap);
 
@@ -145,6 +154,7 @@ class FakeMapHost implements MapHost {
     _freedByUser.close(),
     _groupTaps.close(),
     _pointTaps.close(),
+    _longPresses.close(),
   ]);
 }
 
@@ -187,6 +197,7 @@ class _NoopOverlayDriver implements MapOverlayDriver {
     double? minzoom,
     double? maxzoom,
     Object? filter,
+    String? belowLayerId,
   }) async {}
 
   @override
@@ -197,6 +208,7 @@ class _NoopOverlayDriver implements MapOverlayDriver {
     double? minzoom,
     double? maxzoom,
     Object? filter,
+    String? belowLayerId,
   }) async {}
 
   @override
@@ -627,6 +639,32 @@ void main() {
       expect(seen, hasLength(1));
       expect(seen.single.overlayId, 'discovery.facts');
     });
+  });
+
+  test('Der lange Druck überlebt einen Wechsel des Hosts, vom alten kommt '
+      'nichts mehr (P107)', () async {
+    final List<MapPosition> seen = <MapPosition>[];
+    final StreamSubscription<MapPosition> subscription = registry.longPresses
+        .listen(seen.add);
+    addTearDown(subscription.cancel);
+    registry.attach(host);
+    host.pressAt(munich);
+    await pumpEventQueue();
+    registry.detach(host);
+    host.pressAt(munich);
+
+    final MapCameraHost real = MapCameraHost(diagnostics: sink);
+    addTearDown(real.dispose);
+    registry
+      ..attach(real)
+      ..detach(real)
+      ..attach(real);
+    real.handleLongPress(const LatLng(41.9, 12.5));
+    await pumpEventQueue();
+    expect(seen, <MapPosition>[
+      munich,
+      const MapPosition(latitude: 41.9, longitude: 12.5),
+    ]);
   });
 
   group('Der Punkt-Tipp-Strom', () {

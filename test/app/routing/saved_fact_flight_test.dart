@@ -200,6 +200,9 @@ class _Location implements LocationService {
 /// Schreibt die Kameraabsichten mit. Der echte Host bekommt seine Kamera erst
 /// über den Plattformkanal, den es im Test nicht gibt.
 class _Host implements MapHost {
+  @override
+  Stream<MapPosition> get longPresses => const Stream<MapPosition>.empty();
+
   final List<MapCameraIntent> submitted = <MapCameraIntent>[];
   final StreamController<MapCameraView> _cameras =
       StreamController<MapCameraView>.broadcast();
