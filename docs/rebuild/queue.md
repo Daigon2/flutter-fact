@@ -380,13 +380,16 @@ und Dairen und nie im Repository. Reihenfolge nach Vorlaufzeit.
 
 - [x] **P80 Go-live-Plan.** Erledigt am 21.12.2026: `docs/store/go-live.md`
   aus zwei Prüfungen der Store-Regeln; Entscheidungen J69 bis J71.
-- [ ] **P89 Rechtstexte und Webseiten.** Entwürfe für Datenschutzerklärung,
+- [x] **P89 Rechtstexte und Webseiten.** Entwürfe für Datenschutzerklärung,
   Nutzungsbedingungen (mit Regeln für eingereichte Geschichten und
   Benutzernamen), Impressum, Support-Seite und Löschseite, abgeleitet aus dem
   tatsächlichen Datenfluss der App (Supabase EU, Standort beim Sammeln,
   OpenFreeMap, Sprachausgabe auf dem Gerät). Deutsch und Englisch. Rechtliche
   Prüfung durch Janek. Wo die Seiten auf der bestehenden Website liegen, fragt
   das Paket bei Janek ab, bevor es Adressen in die App schreibt.
+  Erledigt am 22.12.2026: Entwürfe in `docs/legal/` liegen zur rechtlichen
+  Prüfung bei Janek bereit (offene Punkte in `docs/legal/README.md`, Adressen
+  J81, Funde E-238 bis E-241).
 - [ ] **P90 Mindestalter 16** (J69). Bei der Registrierung bestätigt man, mindestens
   16 zu sein; Texte Deutsch und Englisch, Nutzungsbedingungen und Store-Angaben
   passend. Tests.

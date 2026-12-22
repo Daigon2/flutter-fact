@@ -1,0 +1,142 @@
+# Rechtstexte für FACT (P89)
+
+Stand 22.12.2026. **Alles hier sind Entwürfe für Janeks rechtliche Prüfung,
+keine geprüften Rechtstexte und keine Rechtsberatung.** Veröffentlicht werden
+sie auf `www.fact-guide.com`; wo genau, fragt J81 in `docs/rebuild/fragen.md`.
+Die App verlinkt bis dahin weiter die alte Seite der PWA
+(`lib/services/links/legal_links.dart`); das ändert erst P83 mit der Antwort
+auf J81.
+
+| Seite | Deutsch | Englisch |
+|---|---|---|
+| Datenschutzerklärung | `datenschutz.de.md` | `privacy.en.md` |
+| Nutzungsbedingungen | `nutzungsbedingungen.de.md` | `terms.en.md` |
+| Impressum | `impressum.de.md` | `imprint.en.md` |
+| Hilfe und Kontakt | `support.de.md` | `support.en.md` |
+| Konto löschen | `konto-loeschen.de.md` | `delete-account.en.md` |
+
+Die deutsche Fassung ist jeweils der Bezugstext. `docs/store/konto-loeschen.md`
+bleibt die Vorlage für den späteren Ablauf in der App; die Löschseite hier
+beschreibt den heutigen Weg per E-Mail.
+
+## Platzhalter
+
+Diese Werte fehlen und dürfen nicht erfunden werden:
+
+| Platzhalter | Wer liefert | Wo |
+|---|---|---|
+| `[ADRESSE]` | Janek (ladungsfähige Anschrift, darf öffentlich sein, J70) | Datenschutz, Bedingungen, Impressum |
+| `[TELEFON]` | Janek | Impressum |
+| `[MAILANBIETER]` | Janek (J76, Empfehlung Brevo) | Datenschutz 7 und 9.2 |
+| `[AUFSICHTSBEHÖRDE]` | ergibt sich aus Janeks Wohnsitz | Datenschutz 15 |
+| `[BACKUP-FRIST]`, `[PROTOKOLL-FRIST]` | Dairen (J73, D10) | Datenschutz 12, Löschseite |
+| `[FRIST]` für Meldungen, `[ANTWORTFRIST]` | Janek | Bedingungen 9, Hilfe |
+| `[LINK …]`, `[DATUM DER VERÖFFENTLICHUNG]` | nach J81 | überall |
+
+## Woher die Aussagen stammen
+
+Gelesen am 22.12.2026 in Code und Migrationen dieses Repositorys. Die Live-
+Datenbank wurde nicht angesehen.
+
+| Aussage | Quelle |
+|---|---|
+| Gäste haben kein Konto auf dem Server, sammeln lokal | Kein `signInAnonymously` in `lib/`; `collect_fact` verlangt ein registriertes Konto (`private.command_begin`, `20261021225158_editorial_puzzles.sql:262-266`); Gastspeicher `lib/features/facts/data/key_value_collected_facts_store.dart` |
+| Gast-Sammlung geht beim Anmelden ins Konto, nur Nummern | `lib/features/collection/application/collection_sync.dart:39-65`, `record_offline_collection(p_fact_id, p_operation)` in `20261022102352_collection_progression_foundation.sql:101`; J2 |
+| Registrierung: E-Mail, Passwort, Name, optional Heimatort | `signUpWithPassword` in `lib/features/identity/data/datasources/remote/supabase_auth_remote_data_source.dart:366-399` |
+| Name und Heimatort zuerst als Zusatzangabe am Login, Heimatort danach entfernt | ebenda `:689-790` (`pendingUsernameMetadataKey`, `pendingHomeCityMetadataKey`, `updateUser(data: {hometown_city_id: null})`); den Namen entfernt niemand |
+| Tabellen eines Kontos | `app.profiles`, `app.account_preferences`, `private.user_roles`, `private.audit_log`, `private.command_receipts` (`20261021225153_foundation.sql:39-71`); `app.collected_facts`, `app.saved_facts`, Journale und Summen (`20261022102352_…:3-70`); Ausrüstung und Medaillen (`20261023094152_…:16-44`); `app.daily_account_settings`, `app.daily_answers` (`20261209120552_daily_content.sql:7,62`); `app.puzzle_attempts` (`20261216110000_puzzle_answers.sql:15`); `app.puzzle_hint_purchases` (`20261216130000_puzzle_hints.sql:53`); `app.fact_submissions`, `app.media_assets` (`20261021225158_…:2,25`); Verzeichnis in `docs/rebuild/p14-konto-loeschen.md` Abschnitt 2 |
+| Benutzername 3 bis 24 Zeichen, `a-z0-9_`, eindeutig, nur einmal vergeben | `username_format` und Kommentar „Initial assignment only“ in `20261021225153_foundation.sql:43-47` |
+| Quittungen mit Prüfsumme und Ergebnis | `private.command_begin`/`command_finish`, `20261021225158_…:262-282` (SHA-256 der Argumente, Ergebnis als `jsonb`) |
+| Standort beim Sammeln: Breite, Länge, Genauigkeit, Messzeit, 50 m, 30 m | `private.collect_fact` und `check_collection_measurement`, `20261023124500_discovery_rewards.sql:94-122`; gespeichert wird `collected_facts` mit `confirmed_at`, die Koordinaten nur in der Prüfsumme |
+| Standort beim Einreichen geht mit und wird gespeichert | `StoryDraft.payload` (`latitude`, `longitude`) in `lib/features/creator/domain/story_draft.dart:290-320`, `creator_position_provider.dart`; gespeichert in `app.fact_submissions.draft_payload`, bei Freigabe Ort des Fakts (`20261022102402_identity_editorial_compatibility.sql:36`) |
+| Kein Standort im Hintergrund | `AndroidManifest.xml` nur `ACCESS_FINE_LOCATION` und `ACCESS_COARSE_LOCATION`; `Info.plist` nur `NSLocationWhenInUseUsageDescription` |
+| Rangliste: Name, Punkte, Platz, Ausrüstung, Medaillen; Stadt und Woche; auch ohne Konto lesbar | `get_player_card` (`20261023094152_…:192-205`), `20261218110000_ranking_city_week.sql` Kopf und `:149` (`to anon`) |
+| Ausblenden versteckt auch die Spielerkarte | Zeilenregel `visible_player` (`20261216160000_read_access.sql:167`) |
+| Geschichten erscheinen ohne Verfasser | `public.facts` liefert kein `author_id` (`20261216160000_read_access.sql:159ff.`) |
+| Moderation vor Veröffentlichung | Zustände `draft`, `submitted`, `approved`, `rejected`, `withdrawn` in `app.fact_submissions`; Anzeige „abgelehnt“ in `lib/features/creator/presentation/widgets/my_stories_section.dart:177` |
+| Zeitzone wird gespeichert | `set_daily_timezone` in `lib/features/daily/data/supabase_daily_repository.dart:28`, `lib/services/time_zone/platform_time_zone.dart`, `app.daily_account_settings.timezone` |
+| Keine Käufe gegen Geld | Keine Bezahl-Abhängigkeit in `pubspec.yaml`; Kiosk kauft mit Münzen (`buy_cosmetic_item`) |
+| OpenFreeMap | `assets/map/fact_map_style.json`, `fact_map_style_night.json` (Kacheln, Schriften, Symbole von `tiles.openfreemap.org`) |
+| Wikimedia | `lib/features/city/application/generated/city_intros.g.dart` (Adressen auf `upload.wikimedia.org`), geladen über `NetworkImage` in `city_intro_picture.dart:16` |
+| Keine weiteren fremden Hosts | Schriften liegen in `assets/fonts/`, Three.js in `assets/avatar/three.min.js`, kein Netzaufruf in `assets/avatar/index.html` |
+| Sprachausgabe auf dem Gerät | `flutter_tts` in `lib/services/speech/flutter_tts_speech_service.dart` |
+| Teilen über das System, Link ohne Person | `lib/services/share/share_links.dart`, `share_plus_link_sharer.dart`; J80 |
+| Gerätespeicher | Schlüssel `fact_*` in `lib/**/key_value_*_store.dart`; Trennung je Konto `storageKeyFor` |
+| Keine Analyse, keine Werbung, Sentry noch nicht eingebaut | `pubspec.yaml` ohne Analyse- oder Sentry-Paket; `lib/services/diagnostics/` schreibt nur auf die Konsole; P88 offen |
+| Löschen per E-Mail, ein Monat | `lib/services/links/legal_links.dart`, `profil.deleteByMail*` in `lib/core/localization/app_strings_supplement.dart:589-596`; J67, J72 |
+| Mindestalter 16 | J69, P90 |
+| Betreiber, Website, Support-Adresse | J70, J71 |
+| Melden und Blockieren | geplant in P84 (`docs/rebuild/queue.md`), nicht gebaut |
+
+## Offene Punkte `[PRÜFEN]`
+
+Gezählt über alle zehn Seiten: 102 Stellen, 51 je Sprache (Datenschutz 21,
+Bedingungen 14, Hilfe 6, Impressum 5, Löschseite 5). Inhaltlich sind es diese:
+
+**Vor dem Veröffentlichen zwingend:**
+
+1. **Region des Supabase-Projekts.** Im Repository steht sie nirgends. Die
+   Erklärung sagt „EU“; das muss im Dashboard stimmen. Dazu Vertragspartner und
+   Auftragsverarbeitungsvertrag.
+2. **Mailanbieter** (J76) mit Sitz, Serverstandort und Vertrag.
+3. **Löschweg** (P79, D10, J67): Die Löschseite verspricht einen Monat. Heute
+   kann das Team ein fremdes Konto nicht löschen (E-209). Was bleibt
+   (veröffentlichte Geschichten ohne Person), hängt am neuen Weg.
+4. **Fristen** für Sicherungen, Server- und Anmeldeprotokolle (J73, D10) und
+   Support-Mails.
+5. **Melden und Blockieren** (P84): Abschnitt 9 der Bedingungen und der
+   Hilfe-Absatz erst, wenn es in der App ist. Dazu die Pflichten nach dem DSA
+   (Art. 16, 17) für einen Anbieter dieser Größe.
+6. **Bedingungen bei der Registrierung annehmen** (E-241), zusammen mit dem
+   Mindestalter in P90.
+7. **Sentry** (P88): Abschnitt 9.6 erst aufnehmen, wenn es gebaut ist, und das
+   SDK ohne personenbezogene Daten einstellen.
+
+**Rechtliche Einschätzung durch Janek oder eine Fachperson:**
+
+8. Rechtsgrundlagen, besonders „sichtbar in der Rangliste“ als Grundeinstellung
+   (J22) und berechtigtes Interesse bei OpenFreeMap und Wikimedia.
+9. Drittlandübermittlung je Anbieter (Data Privacy Framework oder
+   Standardvertragsklauseln).
+10. Haftungsklausel, Änderungsklausel (Zustimmungsfiktion), Umfang der
+    Nutzungsrechte an eingereichten Geschichten, § 36 VSBG.
+11. Impressum: Geschäftsbezeichnung „Renova Studio“ ja oder nein, Telefon,
+    Umsatzsteuer-Identifikationsnummer, Aufsichtsbehörde.
+12. Ob ein Datenschutzbeauftragter nötig ist (nach heutigem Stand nein).
+
+**Technisch nachzuprüfen:**
+
+13. OpenFreeMap: Betreiber, Serverstandort, Protokolle.
+14. Sprachausgabe unter Android: ob manche Stimmen Text an Google senden.
+15. Ob die App ihre Version anzeigt (für die Hilfe-Seite; P83).
+16. Passwort-Mail funktioniert erst mit D5.
+
+## Funde aus dieser Arbeit
+
+Im Register in `REBUILD_STATUS.md` als E-238 bis E-241:
+
+- **E-238** Die Standort-Erklärkarte sagt, der Standort gehe nur beim Sammeln an
+  FACT. Der Creator schickt ihn aber mit jeder Geschichte und speichert ihn, und
+  die Sammlung selbst zeigt, wann man wo war.
+- **E-239** Die Bilder der Stadt-Einführungen kommen direkt von Wikimedia
+  (USA); in keinem Datenschutztext erwähnt.
+- **E-240** Die Wochenrangliste je Stadt zeigt öffentlich, in welcher Stadt
+  eine Person in dieser Woche gespielt hat. Der Hinweis bei der Registrierung
+  nennt nur Name, Punkte und Platz.
+- **E-241** Die Registrierung fragt nur die Datenschutzerklärung ab, nicht die
+  Nutzungsbedingungen, und formuliert sie als Einwilligung.
+
+Kleiner Punkt ohne eigenen Eintrag: Der gewünschte Benutzername bleibt als
+`name` in den Zusatzangaben des Logins stehen, auch wenn er nie vergeben wurde
+(etwa weil er schon belegt war). Er verschwindet erst mit dem Konto. Die
+Erklärung nennt das in Abschnitt 3.
+
+Nicht in den Texten, weil heute nicht wirksam: Bilder zu Fakten
+(`hint_media`) erscheinen nie (D4). Kommen sie, gehört ihre Herkunft in
+Abschnitt 9.
+
+## Schreibregeln
+
+Für jede Überarbeitung gelten die Regeln aus Janeks globalen Anweisungen: keine
+Gedankenstriche als Pause, keine gleich gebauten Dreierreihen, keine
+Floskeln oder Modewörter, wechselnde Satzlänge, echte Umlaute.
