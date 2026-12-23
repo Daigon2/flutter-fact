@@ -229,6 +229,7 @@ class FactMapper {
       isArchived: archived,
       // Fehlt, bis P108 auf dem Server liegt. Dann `false`, ohne Mangel.
       isMine: reader.boolOr('is_mine', orElse: false),
+      authorName: reader.optionalString('author_name'),
       createdBy: reader.optionalString('created_by'),
       createdAtUtc: reader.optionalUtcTimestamp('created_at'),
       media: _readMedia(reader),

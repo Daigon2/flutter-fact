@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:fact_app/features/creator/domain/story_terms.dart';
 import 'package:fact_app/features/creator/domain/submission_repository.dart';
 
 /// Ein Server für Einreichungen, so streng wie `private.save_submission` und
@@ -235,6 +236,54 @@ class FakeSubmissionRepository implements SubmissionRepository {
         if (story.isWaitingOnMap) story,
     ];
   }
+
+  /// Was `get_story_terms` antwortet, `null` bei einem Server vor P108.
+  StoryTerms? termsAnswer;
+
+  /// Wie oft danach gefragt wurde.
+  int termsLoads = 0;
+
+  @override
+  Future<StoryTerms> terms(String account) async {
+    termsLoads++;
+    final StoryTerms? answer = isOffline ? null : termsAnswer;
+    if (answer == null) {
+      throw const SubmissionFailure(SubmissionFailureKind.unavailable);
+    }
+    return answer;
+  }
+
+  /// Welche Namen an erschienenen Geschichten stehen, je Fakt.
+  final Map<int, bool> namesShown = <int, bool>{};
+
+  /// Lässt [setAuthorName] scheitern: `unavailable` verliert nur die Antwort.
+  SubmissionFailureKind? failName;
+
+  @override
+  Future<bool> setAuthorName(
+    String account, {
+    required int factId,
+    required bool isShown,
+    required String operation,
+  }) async {
+    calls.add('name $factId $isShown $operation');
+    await hold;
+    if (failName != null && failName != SubmissionFailureKind.unavailable) {
+      throw SubmissionFailure(failName!);
+    }
+    final bool answer = _names[operation] ??= isShown;
+    if (answer != isShown) {
+      // `operation_id payload conflict`.
+      throw const SubmissionFailure(SubmissionFailureKind.invalid);
+    }
+    namesShown[factId] = isShown;
+    if (failName != null) {
+      throw SubmissionFailure(failName!);
+    }
+    return answer;
+  }
+
+  final Map<String, bool> _names = <String, bool>{};
 
   /// Was [story] zu einer Kennung liefert.
   final Map<String, MyStory> stories = <String, MyStory>{};

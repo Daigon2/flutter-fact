@@ -258,6 +258,98 @@ void main() {
     });
   });
 
+  group('Name an der Geschichte (P111)', () {
+    Map<String, Object?> payload(StoryDraft d, {required bool canShowName}) =>
+        d.payload(languageCode: 'de', canShowName: canShowName);
+
+    test('ab Werk aus, und dann steht nichts davon in der Nutzlast', () {
+      expect(ready().showsAuthorName, isFalse);
+      expect(
+        payload(ready(), canShowName: true),
+        isNot(contains('show_author_name')),
+      );
+    });
+
+    test('eingeschaltet geht er mit, aber nur, wenn der Server ihn kennt', () {
+      final StoryDraft named = ready().copyWith(showsAuthorName: true);
+      expect(payload(named, canShowName: true)['show_author_name'], isTrue);
+      expect(
+        payload(named, canShowName: false),
+        isNot(contains('show_author_name')),
+      );
+      // Ohne Angabe gilt die vorsichtige Seite.
+      expect(
+        named.payload(languageCode: 'de'),
+        isNot(contains('show_author_name')),
+      );
+    });
+
+    test('übersteht den Gerätespeicher und Ändern, und zählt beim '
+        'Vergleich', () {
+      final StoryDraft named = ready().copyWith(showsAuthorName: true);
+      expect(named, isNot(ready()));
+      expect(StoryDraft.fromJson(named.toJson()), named);
+      expect(named.copyWith(title: 'Anders').showsAuthorName, isTrue);
+      expect(
+        named.written('Anders', languageCode: 'de').showsAuthorName,
+        isTrue,
+      );
+      expect(named.copyWith(showsAuthorName: false), ready());
+      // Alles andere als ein klares Ja heißt nein.
+      for (final Object? raw in <Object?>[null, 'true', 1]) {
+        expect(
+          StoryDraft.fromJson(<String, Object?>{
+            ...named.toJson(),
+            'show_author_name': raw,
+          }).showsAuthorName,
+          isFalse,
+        );
+      }
+    });
+
+    test('wer alles löscht, schreibt etwas Neues, und dafür hat niemand '
+        'zugestimmt', () {
+      final StoryDraft named = ready().copyWith(showsAuthorName: true);
+      expect(
+        named
+            .copyWith(title: '')
+            .written('', languageCode: 'de')
+            .showsAuthorName,
+        isFalse,
+      );
+      expect(
+        named
+            .written('', languageCode: 'de')
+            .copyWith(title: ' ')
+            .showsAuthorName,
+        isFalse,
+      );
+    });
+
+    test('Überarbeiten und Weiterschreiben behalten die Wahl', () {
+      MyStory story({required bool isNamed}) => MyStory(
+        id: 's9',
+        state: SubmissionState.rejected,
+        title: 'Klavier',
+        body: 'Es stand hier.',
+        showsAuthorName: isNamed,
+      );
+      for (final bool isNamed in <bool>[true, false]) {
+        expect(
+          StoryDraft.revising(story(isNamed: isNamed)).showsAuthorName,
+          isNamed,
+        );
+        expect(
+          StoryDraft.continuing(
+            story(isNamed: isNamed),
+            newId: () => 'op',
+          ).showsAuthorName,
+          isNamed,
+        );
+      }
+    });
+  });
+
   test('ein Entwurf nur mit Ort enthält noch nichts, was fehlen würde', () {
     const StoryPlace place = StoryPlace(latitude: 1, longitude: 1);
     expect(const StoryDraft(place: place).hasStory, isFalse);

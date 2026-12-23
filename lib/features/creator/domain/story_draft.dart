@@ -258,6 +258,7 @@ final class StoryDraft {
     this.place,
     this.attempt,
     this.revision,
+    this.showsAuthorName = false,
   });
 
   /// Eine zurückgegebene Geschichte zum Überarbeiten. Die alte Einreichung ist
@@ -271,6 +272,7 @@ final class StoryDraft {
     source: story.source,
     place: story.place,
     revision: (id: story.id, note: story.reviewNote),
+    showsAuthorName: story.showsAuthorName,
   );
 
   /// Eine gespeicherte, aber nie abgeschickte Geschichte zum Weiterschreiben
@@ -290,6 +292,7 @@ final class StoryDraft {
       categoryId: draft.categoryId,
       source: draft.source,
       place: draft.place,
+      showsAuthorName: draft.showsAuthorName,
       revision: switch (story.revisesId) {
         final String id => (id: id, note: note),
         null => null,
@@ -328,6 +331,7 @@ final class StoryDraft {
       place: place,
       attempt: SubmissionAttempt.fromJson(json['attempt']),
       revision: _revisionOf(json['revision']),
+      showsAuthorName: json['show_author_name'] == true,
     );
   }
 
@@ -384,6 +388,10 @@ final class StoryDraft {
   /// Was überarbeitet wird, `null` bei einer neuen Geschichte.
   final StoryRevision? revision;
 
+  /// Ob der eigene Benutzername an der Geschichte stehen soll (P111). Nein,
+  /// solange niemand den Schalter umgelegt hat.
+  final bool showsAuthorName;
+
   /// Ob schon etwas geschrieben ist, das beim Verwerfen fehlen würde. Ein Ort
   /// allein ist mit einem Druck auf die Karte wieder da.
   bool get hasStory =>
@@ -435,7 +443,7 @@ final class StoryDraft {
       return missing;
     }
     final int bytes = jsonbTextBytes(
-      payload(languageCode: languageCode, cityId: cityId),
+      payload(languageCode: languageCode, cityId: cityId, canShowName: true),
     );
     return bytes > submissionPayloadLimit ? StoryDraftProblem.tooLong : null;
   }
@@ -452,7 +460,16 @@ final class StoryDraft {
   /// [languageCode] gilt nur, wenn der Entwurf keine eigene Sprache hat, und
   /// [cityId] nur, solange kein Versuch an diesem Ort unterwegs war: eine
   /// Städteliste, die zwischen zwei Versuchen lädt, ist keine Änderung.
-  Map<String, Object?> payload({required String languageCode, String? cityId}) {
+  ///
+  /// Der Name geht nur als Ja hinaus und nur, wenn der Server ihn kennt
+  /// ([canShowName]). Ein fehlendes Feld heißt dort nein (P108). So ändert sich
+  /// die Nutzlast auch dann nicht, wenn die App erst zwischen zwei Versuchen
+  /// erfährt, was der Server kann.
+  Map<String, Object?> payload({
+    required String languageCode,
+    String? cityId,
+    bool canShowName = false,
+  }) {
     final StoryPlace(:double latitude, :double longitude) = place!;
     final String citation = source.trim();
     final ({String? cityId})? before = attempt?.cityAt(place!);
@@ -473,6 +490,7 @@ final class StoryDraft {
           <String, Object?>{'position': 1, 'citation': citation},
       ],
       'revises_submission_id': ?revision?.id,
+      if (canShowName && showsAuthorName) 'show_author_name': true,
     };
   }
 
@@ -489,16 +507,15 @@ final class StoryDraft {
     source: source,
     place: place,
     attempt: attempt,
-    revision: _revisionFor(title, body, source),
+    revision: _isCleared(title, body, source) ? null : revision,
+    showsAuthorName: showsAuthorName && !_isCleared(title, body, source),
   );
 
   /// Wer Titel, Text und Quelle geleert hat, schreibt danach etwas Neues: es
-  /// gehört nicht mehr zur zurückgegebenen Geschichte.
-  ({String id, String? note})? _revisionFor(
-    String title,
-    String body,
-    String source,
-  ) => '$title$body$source'.trim().isEmpty ? null : revision;
+  /// gehört nicht mehr zur zurückgegebenen Geschichte, und das Ja zum Namen galt
+  /// der alten.
+  static bool _isCleared(String title, String body, String source) =>
+      '$title$body$source'.trim().isEmpty;
 
   /// Eine Kopie mit geänderten Feldern. [clearCategory] nimmt die Kategorie
   /// zurück, [clearAttempt] den Versuch.
@@ -512,21 +529,26 @@ final class StoryDraft {
     StoryPlace? place,
     SubmissionAttempt? attempt,
     bool clearAttempt = false,
-  }) => StoryDraft(
-    step: step ?? this.step,
-    title: title ?? this.title,
-    body: body ?? this.body,
-    languageCode: languageCode,
-    categoryId: clearCategory ? null : (categoryId ?? this.categoryId),
-    source: source ?? this.source,
-    place: place ?? this.place,
-    attempt: clearAttempt ? null : (attempt ?? this.attempt),
-    revision: _revisionFor(
+    bool? showsAuthorName,
+  }) {
+    final bool isCleared = _isCleared(
       title ?? this.title,
       body ?? this.body,
       source ?? this.source,
-    ),
-  );
+    );
+    return StoryDraft(
+      step: step ?? this.step,
+      title: title ?? this.title,
+      body: body ?? this.body,
+      languageCode: languageCode,
+      categoryId: clearCategory ? null : (categoryId ?? this.categoryId),
+      source: source ?? this.source,
+      place: place ?? this.place,
+      attempt: clearAttempt ? null : (attempt ?? this.attempt),
+      revision: isCleared ? null : revision,
+      showsAuthorName: !isCleared && (showsAuthorName ?? this.showsAuthorName),
+    );
+  }
 
   /// Für den Gerätespeicher.
   Map<String, Object?> toJson() => <String, Object?>{
@@ -538,6 +560,7 @@ final class StoryDraft {
     'source': source,
     'place': place?.toJson(),
     'attempt': attempt?.toJson(),
+    'show_author_name': showsAuthorName,
     'revision': switch (revision) {
       (:final String id, :final String? note) => <String, Object?>{
         'id': id,
@@ -558,7 +581,8 @@ final class StoryDraft {
       other.source == source &&
       other.place == place &&
       other.attempt == attempt &&
-      other.revision == revision;
+      other.revision == revision &&
+      other.showsAuthorName == showsAuthorName;
 
   @override
   int get hashCode => Object.hash(
@@ -571,6 +595,7 @@ final class StoryDraft {
     place,
     attempt,
     revision,
+    showsAuthorName,
   );
 }
 

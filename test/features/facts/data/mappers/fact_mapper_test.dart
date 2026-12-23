@@ -82,6 +82,23 @@ void main() {
       expect(mapped(<String, Object?>{'is_mine': true}).mineFor, isNull);
     });
 
+    test('author_name: der Name, wenn der Server einen nennt, sonst nichts '
+        '(P111)', () {
+      String? named(Map<String, Object?> overrides) {
+        final result = mapper.mapRecords(<Object?>[
+          factRow(overrides: overrides),
+        ]);
+        expect(result.defects, isEmpty);
+        return result.facts.single.authorName;
+      }
+
+      expect(named(<String, Object?>{'author_name': 'anna_9'}), 'anna_9');
+      expect(named(<String, Object?>{'author_name': null}), isNull);
+      expect(named(<String, Object?>{'author_name': ' '}), isNull);
+      // Der Server vor P108 liefert die Spalte nicht.
+      expect(named(const <String, Object?>{}), isNull);
+    });
+
     test('Hinweis, Themenname und Rätselsprachen kommen je Sprache (P52)', () {
       final result = mapper.mapRecords(<Object?>[
         factRow(
