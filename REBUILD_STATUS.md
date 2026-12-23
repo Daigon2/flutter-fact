@@ -5818,6 +5818,8 @@ eine Fundstelle.
 | E-312 | **Nach einer Freigabe erschienen die Münzen erst beim nächsten Sammeln, Kauf oder Neustart.** Die App liest den Stand jetzt neu, sobald sie die Entscheidung bemerkt. | 3 | behoben (P111) |
 | E-313 | **Steht ein Benutzername inzwischen auf der Verbotsliste, zeigt die eigene Seite ihn weiter an der Geschichte, andere sehen nichts.** Der Server bestätigt `show_author_name: true` mit `author_name: null`. | 3 | offen, selten |
 | E-314 | **Während der Prüfung lässt sich die Wahl des Namens in der App nicht ändern.** Der Server könnte die Einreichung zurückziehen (`withdraw`), die App bietet es nicht an. Öffentlich ist in der Zeit nichts, der Datenschutztext verweist auf eine Mail. | 3 | offen, J107 |
+| E-315 | **Nach verlorener Verbindung beim Abschicken kann geänderter Text verloren gehen.** Ist die alte Fassung inzwischen erschienen, leert die App den Entwurf. Sie sagt, dass die Änderungen fehlen, holen kann man sie nicht mehr. | 2 | offen, P112 |
+| E-316 | **Kam die Geschichte inzwischen von der Redaktion zurück, reicht die App sie neu ein, ohne den Grund zu zeigen.** Dazu bleibt eine zurückgezogene Fassung bis zum nächsten Laden als „in Prüfung“ stehen, wenn danach eine Antwort verloren geht. | 3 | offen, P112 |
 
 ## Wie Tests hier blind werden
 

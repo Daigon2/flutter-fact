@@ -42,7 +42,7 @@ P103, P104, P107 (neuer Creator) und P108 (sein Server-Teil) sind gebaut, P106 l
 Vorschlag bei Dairen. P110, P41 und P109
 (Fußweg und Adresssuche über den Server) auch; die beiden Functions sind noch nicht
 eingespielt, der Schlüssel fehlt. P111 (Name an der eigenen Geschichte) ist
-fertig. **In Arbeit ist nichts**, offen in der Warteschlange sind nur Pakete, die warten:
+fertig. **Als Nächstes:** P112, kleiner Nachtrag dazu. Der Rest der Warteschlange wartet:
 P14b und P102 auf die Website, P49 auf D13, P79, P105 und P106 auf Dairen. Was Dairen tun muss, steht englisch in `docs/handover/dairen-todo.md`; `AGENTS.md` führt sein
 Codex dorthin. Diese Liste in jedem Paket mitpflegen. **Blockiert das Einreichen:**
 Löschen per Mail reicht den Stores voraussichtlich nicht (E-258), P79 und D10 vorher;

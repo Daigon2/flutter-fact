@@ -123,6 +123,13 @@ die Antwort fehlt“ je mit an, aus, neuem Text, Neustart und einer weiteren ver
 jedem Schritt, dazu ein alter Befehl, der mittendrin ankommt.
 Weitere 25 gezielte Fehler in den neuen Stellen, alle von einem Test gefunden.
 
+Die Serverschritte dahinter liefen am 23.12.2026 per SQL gegen die lokale Datenbank mit allen 35
+Migrationen, 16 Prüfungen, alle wie erwartet: Entwurf ohne Namen neu speichern und einreichen, ein
+altes Einreichen prallt ab (`40001`), Zurückziehen macht den Weg für eine neue Fassung frei, auch
+bei einer Überarbeitung (vorher `23505`), nach der Freigabe geht Zurückziehen nicht mehr, und ein
+spätes Einschalten des Namens mit verbrauchter Kennung prallt ab (`22023`). Der Dart-Code selbst
+sprach dabei nicht mit der Datenbank.
+
 Die Vorschau und die eigene Geschichte liefen hell und dunkel, auf Deutsch und Englisch, bei 320
 Punkten Breite mit doppelter Schrift durch die Prüfung auf Tippflächen, Beschriftung und Kontrast.
 Die eigene Geschichte lief mit doppelter Schrift nur auf Englisch.
@@ -130,8 +137,6 @@ Die eigene Geschichte lief mit doppelter Schrift nur auf Englisch.
 ## 8. Nicht geprüft
 
 - Kein Lauf gegen den echten Server und keiner auf einem Telefon.
-- Das Zurückziehen und neu Einreichen lief nur gegen den Stellvertreter im Test. Er folgt
-  `20261223100000_story_revisions.sql` bei Stand, Zustand und Kennung.
 - Ist ein verlorenes Einreichen noch unterwegs und tippt danach niemand mehr auf „Abschicken“, kann
   die alte Fassung ankommen, auch mit Namen. Die Person sieht sie dann unter „Meine Geschichten“ in
   Prüfung. Verhindern kann das nur der Server.
