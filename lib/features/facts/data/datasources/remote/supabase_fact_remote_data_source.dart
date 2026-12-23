@@ -52,17 +52,15 @@ class SupabaseFactRemoteDataSource implements FactRemoteDataSource {
 
   @override
   Future<Object?> fetchPublishedFactPage({
-    required int offset,
+    required int? after,
     required int pageSize,
   }) {
-    return _translateFailures(
-      () => _client
-          .from(table)
-          .select()
-          .eq('is_approved', true)
+    return _translateFailures(() {
+      final published = _client.from(table).select().eq('is_approved', true);
+      return (after == null ? published : published.gt('id', after))
           .order('id', ascending: true)
-          .range(offset, offset + pageSize - 1),
-    );
+          .limit(pageSize);
+    });
   }
 
   @override

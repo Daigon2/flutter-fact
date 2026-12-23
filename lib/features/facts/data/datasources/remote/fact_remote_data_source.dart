@@ -16,13 +16,17 @@
 /// Der Aufrufer ist deshalb gezwungen, den Mapper zu benutzen. Er kann mit
 /// einem `Object?` nichts anderes anfangen.
 abstract interface class FactRemoteDataSource {
-  /// Eine Seite veröffentlichter Fakten, aufsteigend nach `id`.
+  /// Höchstens [pageSize] veröffentlichte Fakten, aufsteigend nach `id`, und nur
+  /// solche mit einer Kennung über [after]. Beim ersten Mal ist [after] `null`.
+  ///
+  /// Der Server darf weniger liefern, als da ist (`max_rows`). Fertig ist eine
+  /// Liste erst, wenn nichts mehr kommt.
   ///
   /// Wirft eine `FactFailure`, wenn das Backend nicht geantwortet hat. Eine
   /// leere oder unerwartet geformte Antwort ist **kein** Fehlschlag und kommt
   /// unverändert zurück.
   Future<Object?> fetchPublishedFactPage({
-    required int offset,
+    required int? after,
     required int pageSize,
   });
 

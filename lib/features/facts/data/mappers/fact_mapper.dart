@@ -23,6 +23,7 @@ class FactMappingResult {
     required List<Fact> facts,
     required List<FactDefect> defects,
     required this.recordCount,
+    required this.lastId,
   }) : facts = List<Fact>.unmodifiable(facts),
        defects = List<FactDefect>.unmodifiable(defects);
 
@@ -35,6 +36,11 @@ class FactMappingResult {
   /// Wie viele Elemente die Antwort hatte, unabhängig davon, wie viele davon
   /// brauchbar waren. `-1`, wenn die Antwort gar keine Liste war.
   final int recordCount;
+
+  /// Die höchste lesbare Kennung der Antwort, auch von einem Datensatz, der
+  /// sonst unbrauchbar war. Nach ihr geht es mit der nächsten Seite weiter.
+  /// `null`, wenn keine lesbar war.
+  final int? lastId;
 }
 
 /// Wandelt Rohantworten der `facts`-Tabelle in Fakten um.
@@ -98,13 +104,19 @@ class FactMapper {
           ),
         ],
         recordCount: -1,
+        lastId: null,
       );
     }
 
     final facts = <Fact>[];
     final defects = <FactDefect>[];
+    int? lastId;
     for (final element in raw) {
       final Object? record = element;
+      final int? id = RawRecordReader(record).optionalInt('id');
+      if (id != null && (lastId == null || id > lastId)) {
+        lastId = id;
+      }
       try {
         final fact = mapRecord(record, defects: defects, archived: archived);
         if (fact != null) {
@@ -125,6 +137,7 @@ class FactMapper {
       facts: facts,
       defects: defects,
       recordCount: raw.length,
+      lastId: lastId,
     );
   }
 

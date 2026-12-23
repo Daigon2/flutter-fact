@@ -1,6 +1,9 @@
+import 'dart:math';
+
 import 'package:fact_app/core/diagnostics/diagnostic_sink.dart';
 import 'package:fact_app/features/facts/data/datasources/remote/fact_remote_data_source.dart';
 import 'package:fact_app/features/facts/data/repositories/supabase_fact_repository.dart';
+import 'package:fact_app/features/facts/domain/entities/fact_batch.dart';
 import 'package:fact_app/features/facts/domain/failures/fact_failure.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_defect.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_id.dart';
@@ -20,14 +23,15 @@ import '../fact_row_fixtures.dart';
 /// die Seitenbildung wirklich nach.
 void main() {
   group('Seitenbildung', () {
-    test('eine Antwort unter der Seitengröße beendet den Lauf', () async {
+    test('erst eine leere Seite beendet den Lauf', () async {
       final source = FakeFactDataSource(rowsFor(<int>[1, 2, 3]));
       final repository = SupabaseFactRepository(dataSource: source);
 
       final batch = await repository.fetchFacts();
 
       expect(batch.facts, hasLength(3));
-      expect(source.requestedOffsets, orderedEquals(<int>[0]));
+      // Eine kurze Seite reicht nicht: der Server könnte sie gekürzt haben.
+      expect(source.requestedAfter, <int?>[null, 3]);
       expect(batch.report.isClean, isTrue);
     });
 
@@ -43,40 +47,106 @@ void main() {
       expect(batch.report.isClean, isTrue);
     });
 
-    test('volle Seiten werden nachgeladen, bis die letzte kürzer ist', () async {
-      // 2500 Zeilen bei einer Seitengröße von 1000: drei Anfragen.
+    test('volle Seiten werden nachgeladen, bis nichts mehr kommt', () async {
       final source = FakeFactDataSource(
         rowsFor(List<int>.generate(2500, (index) => index + 1)),
       );
-      final repository = SupabaseFactRepository(dataSource: source);
+      final repository = SupabaseFactRepository(
+        dataSource: source,
+        pageSize: 1000,
+      );
 
       final batch = await repository.fetchFacts();
 
       expect(batch.facts, hasLength(2500));
-      expect(
-        source.requestedOffsets,
-        orderedEquals(<int>[0, SupabaseFactRepository.pageSize, 2000]),
-      );
+      expect(source.requestedAfter, <int?>[null, 1000, 2000, 2500]);
       // Die Reihenfolge bleibt aufsteigend nach id, über Seitengrenzen hinweg.
       expect(batch.facts.first.id.value, 1);
       expect(batch.facts.last.id.value, 2500);
     });
 
-    test('genau eine volle Seite fragt eine zweite, leere Seite an', () async {
-      final source = FakeFactDataSource(
-        rowsFor(
-          List<int>.generate(
-            SupabaseFactRepository.pageSize,
-            (index) => index + 1,
+    test(
+      'ein Server, der jede Antwort kürzt, verschluckt keinen Fakt',
+      () async {
+        final repository = SupabaseFactRepository(
+          dataSource: FakeFactDataSource(
+            rowsFor(<int>[1, 2, 3, 4, 5, 6, 7]),
+            maxRows: 3,
           ),
-        ),
+          pageSize: 5,
+        );
+
+        final batch = await repository.fetchFacts();
+
+        expect(idsOf(batch), <int>[1, 2, 3, 4, 5, 6, 7]);
+      },
+    );
+
+    test('was zwischen zwei Seiten geschieht, kostet keinen anderen Fakt '
+        'und verdoppelt keinen', () async {
+      final source = FakeFactDataSource(rowsFor(<int>[10, 20, 30, 40, 50]));
+      source.beforePage = (int page) {
+        if (page == 2) {
+          // 10 wird archiviert: mit OFFSET rückte 30 auf und fiele durch.
+          // 5 wird veröffentlicht: mit OFFSET käme 20 ein zweites Mal.
+          // 45 wird veröffentlicht und ist gleich dabei.
+          source.rows
+            ..removeWhere((row) => row['id'] == 10)
+            ..insertAll(0, rowsFor(<int>[5]))
+            ..insertAll(4, rowsFor(<int>[45]));
+        }
+      };
+      final repository = SupabaseFactRepository(
+        dataSource: source,
+        pageSize: 2,
       );
-      final repository = SupabaseFactRepository(dataSource: source);
 
       final batch = await repository.fetchFacts();
 
-      expect(batch.facts, hasLength(SupabaseFactRepository.pageSize));
-      expect(source.requestedOffsets, hasLength(2));
+      expect(idsOf(batch), <int>[10, 20, 30, 40, 45, 50]);
+      expect(batch.report.isClean, isTrue);
+    });
+
+    test('Kennungen als Text blättern genauso', () async {
+      final rows = rowsFor(<int>[9, 10, 11, 100]);
+      for (final row in rows) {
+        row['id'] = '${row['id']}';
+      }
+      final source = FakeFactDataSource(rows);
+
+      final batch = await SupabaseFactRepository(
+        dataSource: source,
+        pageSize: 2,
+      ).fetchFacts();
+
+      expect(idsOf(batch), <int>[9, 10, 11, 100]);
+      expect(source.requestedAfter, <int?>[null, 10, 100]);
+    });
+
+    test('ein unbrauchbarer Fakt am Ende der Seite hält nichts auf', () async {
+      final rows = rowsFor(<int>[1, 2, 3, 4]);
+      rows[1].remove('titel');
+
+      final batch = await SupabaseFactRepository(
+        dataSource: FakeFactDataSource(rows),
+        pageSize: 2,
+      ).fetchFacts();
+
+      expect(idsOf(batch), <int>[1, 3, 4]);
+      expect(batch.report.defects.single.field, 'titel');
+    });
+
+    test('ein Server ohne Fortschritt beendet den Lauf mit Befund', () async {
+      final batch = await SupabaseFactRepository(
+        dataSource: BrokenShapeDataSource(rowsFor(<int>[1, 2])),
+        pageSize: 2,
+      ).fetchFacts();
+
+      expect(idsOf(batch), <int>[1, 2]);
+      expect(
+        batch.report.defects.single.kind,
+        FactDefectKind.unexpectedMappingError,
+      );
     });
 
     test('Mängel aus mehreren Seiten landen in einem Bericht', () async {
@@ -451,6 +521,10 @@ List<Map<String, dynamic>> rowsFor(List<int> ids) {
       .toList();
 }
 
+/// Die Kennungen in der Reihenfolge, in der sie ankamen.
+List<int> idsOf(FactBatch batch) =>
+    batch.facts.map((fact) => fact.id.value).toList();
+
 /// Vier Zeilen aus drei Städten, eine davon ohne Stadt.
 List<Map<String, dynamic>> citiesFixture() {
   return <Map<String, dynamic>>[
@@ -463,7 +537,11 @@ List<Map<String, dynamic>> citiesFixture() {
 
 /// Attrappe, die echte Seitenbildung nachbildet.
 class FakeFactDataSource implements FactRemoteDataSource {
-  FakeFactDataSource(this.rows, {this.archivedRows = const <Object?>[]});
+  FakeFactDataSource(
+    this.rows, {
+    this.archivedRows = const <Object?>[],
+    this.maxRows,
+  });
 
   /// Was `get_my_archived_facts()` liefert.
   final Object? archivedRows;
@@ -471,20 +549,27 @@ class FakeFactDataSource implements FactRemoteDataSource {
   /// Der gesamte Bestand, aus dem Seiten geschnitten werden.
   final List<Map<String, dynamic>> rows;
 
-  /// Welche Offsets abgefragt wurden, in Reihenfolge.
-  final List<int> requestedOffsets = <int>[];
+  /// Nach welchen Kennungen gefragt wurde, in Reihenfolge.
+  final List<int?> requestedAfter = <int?>[];
+
+  /// `max_rows` des Servers: mehr kommt nie, auch wenn mehr verlangt ist.
+  final int? maxRows;
+
+  /// Was am Server passiert, bevor er die so-und-sovielte Seite beantwortet.
+  void Function(int page)? beforePage;
 
   @override
   Future<Object?> fetchPublishedFactPage({
-    required int offset,
+    required int? after,
     required int pageSize,
   }) async {
-    requestedOffsets.add(offset);
-    if (offset >= rows.length) {
-      return <Map<String, dynamic>>[];
-    }
-    final end = (offset + pageSize).clamp(0, rows.length);
-    return rows.sublist(offset, end);
+    requestedAfter.add(after);
+    beforePage?.call(requestedAfter.length);
+    int? idOf(Map<String, dynamic> row) => int.tryParse('${row['id']}');
+    return rows
+        .where((row) => after == null || (idOf(row) ?? 0) > after)
+        .take(maxRows == null ? pageSize : min(pageSize, maxRows!))
+        .toList();
   }
 
   @override
@@ -503,7 +588,7 @@ class BrokenShapeDataSource implements FactRemoteDataSource {
 
   @override
   Future<Object?> fetchPublishedFactPage({
-    required int offset,
+    required int? after,
     required int pageSize,
   }) async => response;
 
@@ -523,7 +608,7 @@ class FailingDataSource implements FactRemoteDataSource {
 
   @override
   Future<Object?> fetchPublishedFactPage({
-    required int offset,
+    required int? after,
     required int pageSize,
   }) async => throw failure;
 
@@ -543,10 +628,10 @@ class FailOnSecondPageDataSource implements FactRemoteDataSource {
 
   @override
   Future<Object?> fetchPublishedFactPage({
-    required int offset,
+    required int? after,
     required int pageSize,
   }) async {
-    if (offset == 0) {
+    if (after == null) {
       return firstPage;
     }
     throw const FactRequestRejected(code: '42703');
