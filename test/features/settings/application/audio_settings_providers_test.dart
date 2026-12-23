@@ -3,7 +3,9 @@ import 'package:fact_app/core/localization/language_preference_store.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/preferences/key_value_store.dart';
 import 'package:fact_app/features/facts/application/fact_speech_providers.dart';
+import 'package:fact_app/features/facts/domain/entities/fact.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_id.dart';
+import 'package:fact_app/features/facts/domain/value_objects/fact_text.dart';
 import 'package:fact_app/features/settings/application/audio_mode_providers.dart';
 import 'package:fact_app/features/settings/application/audio_settings_providers.dart';
 import 'package:fact_app/features/settings/data/key_value_audio_settings_store.dart';
@@ -173,10 +175,12 @@ void main() {
 
       await container
           .read(factSpeechProvider.notifier)
-          .speak(
-            factId: const FactId(7),
-            text: 'Ein Fakt',
-            languageTag: 'de-DE',
+          .read(
+            const Fact(
+              id: FactId(7),
+              content: FactText(title: 'Ein Fakt'),
+            ),
+            whole: true,
           );
 
       expect(speech.calls.single.rate, 1.25);
@@ -267,7 +271,7 @@ void main() {
               AppLanguage.de,
               'Öffnest du die Geschichte, lese ich sie dir vor.',
             ),
-            (AppLanguage.en, 'Open the story and I will read it to you.'),
+            (AppLanguage.en, 'Open the story and I will read it to you'),
           ]) {
         test(
           'nennt keine Geste, die es nicht gibt (E-421, ${language.code})',

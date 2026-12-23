@@ -3,7 +3,7 @@ import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/features/settings/application/audio_settings_providers.dart';
 import 'package:fact_app/features/settings/domain/audio_mode_store.dart';
 import 'package:fact_app/features/settings/domain/audio_settings.dart';
-import 'package:fact_app/services/speech/speech_providers.dart';
+import 'package:fact_app/services/speech/voice.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Riverpod-Komposition der Audio-Guide-Präferenz (ADR-005: Riverpod ist der
@@ -117,8 +117,9 @@ class AudioModeNotifier extends Notifier<bool> {
     );
     final SpeechPreferences preferences = ref.read(speechPreferencesProvider);
     return ref
-        .read(speechServiceProvider)
+        .read(voiceProvider.notifier)
         .speak(
+          owner: VoiceOwner.announcement,
           text: '$opening ${strings.text('audio.help.how')}',
           languageTag: helpLanguageTagFor(ref.read(appLanguageProvider).code),
           rate: preferences.rate,

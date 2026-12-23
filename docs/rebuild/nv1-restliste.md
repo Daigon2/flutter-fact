@@ -152,3 +152,37 @@ Lesen. Die alte Spalte `quelle` bleibt, bis keine App sie mehr braucht. Die Bele
 **J15 gehört neu auf den Tisch.** Damals war die Empfehlung, das Vorlesen vorerst zu beenden, bis es den Mini-Player gibt. Der
 kommt jetzt. Neue Empfehlung: Beim Wechsel der Seite weiterlesen (P131b, sofort), beim Sperren des Bildschirms erst mit P131g,
 weil Apple die Berechtigung bei der Prüfung begründet haben will.
+
+## 10. Mini-Player: was in welchem Fall passiert (P131b, gebaut)
+
+Vor dem Bau durchgegangen, Fall für Fall. Regel dahinter: **Die Stimme läuft nie ohne Knopf, und sie redet nie in etwas hinein,
+das sie stört.** Entschieden nach der Regel aus `refine-feature` (umkehrbar, kein Geld, keine Daten), J15 ist beantwortet.
+
+| Was passiert | Was die Stimme tut |
+|---|---|
+| Seite oder Reiter wechseln | liest weiter, der Mini-Player steht über der Leiste |
+| Andere Geschichte öffnen, im Buch umblättern | die alte endet, wie `stopIfOther` im Prototyp |
+| Zurück zur laufenden Geschichte, Audio-Modus an | liest weiter, beginnt nicht von vorn |
+| Ende der Geschichte | aus der Akte: der Player verschwindet. Aus dem Reisebuch: er bleibt mit „noch einmal“ und „nächste“ |
+| Ende der Stadt | „nächste“ ist aus, „noch einmal“ und ✕ gehen |
+| „Nächste“, während die vorgelesene Buchseite offen ist | die Seite blättert mit. Im Prototyp bleibt sie stehen |
+| Seite über den Reitern (Kiosk, Creator, Anmeldung, Tagesgeschichte) | wartet, dort gibt es keinen Player. Zurück innerhalb von zwei Minuten spricht sie weiter, danach steht der Player angehalten da |
+| Rätsel geht auf, Schnitzeljagd beginnt | endet: die Geschichte enthält oft die Antwort |
+| Abmelden, anderes Konto | endet. Vom Gast zum Konto läuft sie weiter |
+| Jemanden blockieren | endet, egal wessen Geschichte läuft |
+| Audio-Modus ausschalten | endet |
+| Sprache wechseln | die laufende bleibt in ihrer Sprache, die nächste kommt in der neuen. Eine offene Akte im Audio-Modus liest neu, wenn sie gerade dran ist |
+| Geschichte wird archiviert | läuft zu Ende, der Text ist schon da. Auch die Reihe im Buch bleibt heil |
+| Ansage in der Nähe | wartet, bis die Geschichte zu Ende ist oder angehalten wird, samt Ton. Der Prototyp bricht die Geschichte ab |
+| Hilfe wird verlangt | die laufende Geschichte endet. Eine angehaltene bleibt stehen und beginnt danach von vorn, weil das Gerät sich nur eine Stelle merkt |
+| Bildschirm gesperrt, App im Hintergrund | endet, bis P131g |
+| Anruf | Android zeigt den Anruf über der App, also wie Hintergrund. iOS hält die Stimme an, der Player zeigt ▶. **Nur am Gerät prüfbar** |
+| Bluetooth-Kopfhörer weg | spricht über den Lautsprecher weiter. Das erfährt die App ohne neues Paket nicht, gehört zu P131g |
+| Vorleser (TalkBack, VoiceOver) an | keine Meldung von selbst außer „klappt gerade nicht“. Knöpfe mit Namen, 48 Punkte |
+| Keine Stimme, keine Sprachausgabe | nach spätestens zehn Sekunden sagt der Player, dass es nicht klappt, mit ✕ |
+| Leser im Reisebuch ohne Reiterleiste | der Player steht über dem unteren Rand |
+| 320 breit, große Schrift | der Titel steht über den Knöpfen statt daneben |
+
+**Wie es gebaut ist.** Die Stimme gehört `voiceProvider` (`services/speech/voice.dart`), Ansage, Hilfe und Geschichte gehen alle da
+durch. Welche Geschichte läuft, weiß `factSpeechProvider`. Was die App von sich aus beendet, steht an einer Stelle:
+`app/shell/story_voice_guard.dart`.

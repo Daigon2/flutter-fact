@@ -5,6 +5,7 @@ import 'package:fact_app/app/account/account_deletion.dart';
 import 'package:fact_app/app/account/account_deletion_overlay.dart';
 import 'package:fact_app/app/launch/launch_veil.dart';
 import 'package:fact_app/app/routing/app_router.dart';
+import 'package:fact_app/app/shell/story_voice_guard.dart';
 import 'package:fact_app/app/theme/app_reduced_motion.dart';
 import 'package:fact_app/app/theme/app_text_scale.dart';
 import 'package:fact_app/core/anchors/anchor_scope.dart';
@@ -85,6 +86,8 @@ class FactApp extends ConsumerWidget {
     // P12b: der Heimatort aus der Registrierung geht nach der Anmeldung hoch,
     // oder beim nächsten Start, wenn das nicht klappte.
     ref.listen<void>(homeCityClaimProvider, (_, _) {});
+    // P131b: wann das Vorlesen aufhört oder wartet.
+    ref.listen<void>(storyVoiceGuardProvider, (_, _) {});
     final TextSize textSize = ref.watch(textSizeProvider);
     final ThemeChoice theme = ref.watch(themeChoiceProvider);
 

@@ -60,6 +60,12 @@
 ///    einen zweiten `speak` verwerfen würde (`:304-310`), greift deshalb nie.
 ///    Wer die Einstellung einschaltet, muss diese Sperre mitbedenken.
 ///
+/// 5. **Ohne Sprachausgabe kommt `speak` nie zurück** (P131b). Android startet
+///    sie dann immer wieder neu und stellt den Aufruf jedes Mal zurück
+///    (`FlutterTtsPlugin.kt`, `ismServiceConnectionUsable`), ohne Fehler. Auch
+///    ein Text über 4000 Zeichen landet dort. Deshalb zählt [startTimeout]
+///    bis zum ersten Wort, und danach heißt es [SpeechState.failed].
+///
 /// ## Was hier bewusst fehlt
 ///
 /// **Eine eigene Stimmenwahl.** Die gewählte Stimme kommt als `voiceId` mit
@@ -84,15 +90,12 @@ final class FlutterTtsSpeechService implements SpeechService {
   /// braucht. Ohne diesen Haken wäre dieser Adapter nur am Gerät prüfbar.
   FlutterTtsSpeechService({FlutterTts? tts}) : _tts = tts ?? FlutterTts() {
     _tts
-      ..setStartHandler(() => _emit(SpeechState.speaking))
-      ..setCompletionHandler(() => _emit(SpeechState.idle))
-      ..setCancelHandler(() => _emit(SpeechState.idle))
+      ..setStartHandler(_onStarted)
+      ..setCompletionHandler(() => _onEnded(SpeechState.finished))
+      ..setCancelHandler(() => _onEnded(SpeechState.idle))
       ..setPauseHandler(() => _emit(SpeechState.paused))
-      ..setContinueHandler(() => _emit(SpeechState.speaking))
-      // Ein Fehlschlag ist kein eigener Zustand, sondern Stille. Der Vertrag
-      // sagt es so, und der Knopf soll danach wieder „Abspielen" zeigen und
-      // nicht auf „Pause" hängen bleiben.
-      ..setErrorHandler((dynamic message) => _emit(SpeechState.idle));
+      ..setContinueHandler(_onStarted)
+      ..setErrorHandler((dynamic message) => _fail());
   }
 
   final FlutterTts _tts;
@@ -141,6 +144,7 @@ final class FlutterTtsSpeechService implements SpeechService {
     double rate = defaultSpeechRate,
     String? voiceId,
   }) async {
+    final int turn = _expectStart();
     // **`_guard(_tts.stop)` und nicht das öffentliche [stop].** Der
     // Unterschied ist ein `idle`, das hier niemand braucht: es liegt zwischen
     // zwei Vorträgen, kein Knopf soll dabei aufblinken, und ein Verbraucher,
@@ -148,9 +152,13 @@ final class FlutterTtsSpeechService implements SpeechService {
     // gesetzten neuen Vortrag mit wegräumen. Das `speaking` kommt vom
     // Startmelder.
     await _guard(_tts.stop);
+    if (turn != _turn) {
+      return;
+    }
     if (text.isEmpty) {
       // Nichts zu sprechen heißt: es ist still. Anders als zwischen zwei
       // Vorträgen ist das ein Endzustand, und der Knopf muss ihn sehen.
+      _startOver();
       _emit(SpeechState.idle);
       return;
     }
@@ -160,18 +168,91 @@ final class FlutterTtsSpeechService implements SpeechService {
       languageTag,
       preferredId: voiceId,
     );
-    await _guard(() async {
+    try {
       // **Erst die Sprache, dann die Stimme.** `setLanguage` setzt auf iOS
       // die Stimme zurück (`SwiftFlutterTtsPlugin.swift:248-255`). Ohne
       // passende Stimme bleibt es bei der Sprache, und das Gerät nimmt seine
       // Standardstimme dafür.
-      await _tts.setLanguage(languageTag);
-      if (voice != null) {
+      final dynamic known = turn == _turn
+          ? await _tts.setLanguage(languageTag)
+          : null;
+      if (known == 0 && voice == null && turn == _turn) {
+        // Die Sprache gibt es hier nicht. Weiterzusprechen hieße, einen
+        // deutschen Text mit einer fremden Stimme zu lesen, oder auf einem
+        // Android ohne Sprachausgabe für immer zu warten (Eigenheit 5).
+        _fail();
+        return;
+      }
+      if (voice != null && turn == _turn) {
         await _tts.setVoice(voice.toPlatform());
       }
-      await _tts.setSpeechRate(_pluginRate(rate));
-      await _tts.speak(text);
+      if (turn == _turn) {
+        await _tts.setSpeechRate(_pluginRate(rate));
+      }
+      if (turn == _turn) {
+        await _tts.speak(text);
+      }
+    } on Object {
+      // Absichtlich alles, wie in [_guard].
+      if (turn == _turn) {
+        _fail();
+      }
+    }
+  }
+
+  /// Zählt die Vorträge. Wer nach einem `await` eine andere Zahl vorfindet,
+  /// ist überholt und spricht nicht mehr: sonst käme eine beendete Geschichte
+  /// doch noch, sobald die Stimmenliste geladen ist.
+  int _turn = 0;
+
+  /// Läuft, solange der angeforderte Vortrag noch nicht begonnen hat.
+  Timer? _startTimer;
+
+  /// Anhalten, sobald das erste Wort kommt.
+  bool _pauseOnStart = false;
+
+  /// Wie lange auf das erste Wort gewartet wird. Das Paket startet die
+  /// Sprachausgabe von Android erst beim ersten Aufruf, und eine Stimme aus
+  /// dem Netz braucht dazu die Antwort des Servers.
+  static const Duration startTimeout = Duration(seconds: 10);
+
+  int _expectStart() {
+    _startOver();
+    _startTimer = Timer(startTimeout, () {
+      _turn++;
+      unawaited(_guard(_tts.stop));
+      _fail();
     });
+    return ++_turn;
+  }
+
+  /// Vergisst, worauf gewartet wurde.
+  void _startOver() {
+    _startTimer?.cancel();
+    _startTimer = null;
+    _pauseOnStart = false;
+  }
+
+  void _onStarted() {
+    final bool pauseNow = _pauseOnStart;
+    _startOver();
+    _emit(SpeechState.speaking);
+    if (pauseNow) {
+      unawaited(_guard(_tts.pause));
+    }
+  }
+
+  /// Ende oder Abbruch. Solange der neue Vortrag nicht begonnen hat, gehört
+  /// die Meldung noch zum alten (Android schickt sie verspätet).
+  void _onEnded(SpeechState state) {
+    if (_startTimer == null) {
+      _emit(state);
+    }
+  }
+
+  void _fail() {
+    _startOver();
+    _emit(SpeechState.failed);
   }
 
   /// Die Stimmen des Geräts, oder keine.
@@ -200,7 +281,13 @@ final class FlutterTtsSpeechService implements SpeechService {
   Future<List<SpeechVoice>> voices() => _availableVoices();
 
   @override
-  Future<void> pause() => _guard(_tts.pause);
+  Future<void> pause() async {
+    if (_startTimer != null) {
+      _pauseOnStart = true;
+      return;
+    }
+    await _guard(_tts.pause);
+  }
 
   /// Setzt fort, durch ein erneutes `speak` mit **demselben** Text.
   ///
@@ -213,16 +300,19 @@ final class FlutterTtsSpeechService implements SpeechService {
     if (text == null) {
       return;
     }
+    _expectStart();
     await _guard(() => _tts.speak(text));
   }
 
   @override
   Future<void> stop() async {
-    await _guard(_tts.stop);
-    // **Nach `_guard` und ohne Bedingung.** Der Zustand muss auch dann auf
+    _turn++;
+    _startOver();
+    // **Vor `_guard` und ohne Bedingung.** Der Zustand muss auch dann auf
     // `idle` fallen, wenn der Plattformkanal gerade nicht antwortet, sonst
     // hängt der Knopf auf „Pause".
     _emit(SpeechState.idle);
+    await _guard(_tts.stop);
   }
 
   /// Gibt die Mittel des Adapters frei.

@@ -44,7 +44,8 @@ import 'package:fact_app/features/settings/application/audio_settings_providers.
 import 'package:fact_app/map/domain/map_overlay.dart';
 import 'package:fact_app/services/audio/tone_providers.dart';
 import 'package:fact_app/services/location/device_position.dart';
-import 'package:fact_app/services/speech/speech_providers.dart';
+import 'package:fact_app/services/speech/speech_service.dart';
+import 'package:fact_app/services/speech/voice.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Der Pfad des Hinweistons, wie er in `pubspec.yaml` steht.
@@ -121,6 +122,13 @@ class FactBeaconNotifier extends Notifier<int> {
     if (ref.read(mapModeProvider) != MapMode.factFinder) {
       return;
     }
+    // P131b: eine Geschichte wird nicht unterbrochen. Vor der Suche, damit der
+    // Fakt nicht als angesagt gilt: ist die Geschichte zu Ende und er noch in
+    // der Nähe, kommt die Ansage nach. Die Quelle bricht die Geschichte ab
+    // (`audio-player.jsx:351`, `synth.cancel()`).
+    if (_storyIsRunning) {
+      return;
+    }
     final Duration now = ref.read(factBeaconClockProvider)();
     final Duration? last = _lastAnnouncement;
     if (last != null && now - last < factBeaconInterval) {
@@ -185,15 +193,17 @@ class FactBeaconNotifier extends Notifier<int> {
               : 0,
         );
     await Future<void>.delayed(factBeaconSpeechDelay);
-    if (!ref.mounted) {
+    // Oder jemand hat in diesem Augenblick eine Geschichte geöffnet.
+    if (!ref.mounted || _storyIsRunning) {
       return;
     }
     final AppStrings strings = ref.read(appStringsProvider);
     final String title = _titleOf(target.id);
     final SpeechPreferences preferences = ref.read(speechPreferencesProvider);
     await ref
-        .read(speechServiceProvider)
+        .read(voiceProvider.notifier)
         .speak(
+          owner: VoiceOwner.announcement,
           rate: preferences.rate,
           voiceId: preferences.voiceId,
           text: strings.text(
@@ -207,6 +217,9 @@ class FactBeaconNotifier extends Notifier<int> {
           languageTag: speechLanguageTagFor(ref.read(appLanguageProvider).code),
         );
   }
+
+  bool get _storyIsRunning =>
+      ref.read(factSpeechProvider).state == SpeechState.speaking;
 
   /// Der Titel zu einer Kennung, oder eine leere Zeichenkette.
   ///

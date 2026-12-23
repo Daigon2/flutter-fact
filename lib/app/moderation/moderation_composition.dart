@@ -6,7 +6,9 @@
 /// nach einem Block neu geladen wird.
 library;
 
+import 'package:fact_app/core/async/detached_work.dart';
 import 'package:fact_app/features/facts/application/fact_providers.dart';
+import 'package:fact_app/features/facts/application/fact_speech_providers.dart';
 import 'package:fact_app/features/facts/domain/entities/fact.dart';
 import 'package:fact_app/features/moderation/domain/moderation.dart';
 import 'package:fact_app/features/moderation/presentation/moderation_actions.dart';
@@ -27,8 +29,15 @@ import 'package:go_router/go_router.dart';
 ///
 /// Auch ein Block der Person selbst betrifft die Geschichten: der Server nennt
 /// ihren Namen dort nicht mehr (`author_name`, P108).
-void Function(BlockScope) reloadHiddenByBlock(Ref ref) =>
-    (BlockScope scope) => _reload(ref.invalidate, scope);
+void Function(BlockScope) reloadHiddenByBlock(Ref ref) => (BlockScope scope) {
+  _reload(ref.invalidate, scope);
+  _silence(ref.read(factSpeechProvider.notifier));
+};
+
+/// Wer jemanden blockiert, will ihn nicht weiter hören (P131b). Die laufende
+/// Geschichte nennt ihren Erzähler nicht, also endet jede.
+void _silence(FactSpeechNotifier story) =>
+    reportDetached(story.stop(), origin: 'app.moderation.silence');
 
 void _reload(
   void Function(ProviderOrFamily provider) invalidate,
@@ -107,6 +116,7 @@ Widget? _storyActions(
     canBlock: fact.isUserCreated,
     onBlocked: () {
       _reload(ref.invalidate, BlockScope.stories);
+      _silence(ref.read(factSpeechProvider.notifier));
       leave?.call();
     },
   );
@@ -126,6 +136,7 @@ Widget playerModerationActions(
   playerName: player.username,
   onBlocked: () {
     _reload(ref.invalidate, BlockScope.player);
+    _silence(ref.read(factSpeechProvider.notifier));
     if (sheetContext.mounted) {
       sheetContext.pop();
     }

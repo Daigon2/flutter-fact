@@ -115,7 +115,13 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'audio.help.off':
         'Der Audio-Guide ist gerade aus. Schaltest du ihn ein, geht es so.',
     'audio.help.how':
-        'Kommst du einer Sehenswürdigkeit nahe, hörst du einen Hinweiston und ihren Namen. Öffnest du die Geschichte, lese ich sie dir vor. Viel Spaß beim Entdecken.',
+        'Kommst du einer Sehenswürdigkeit nahe, hörst du einen Hinweiston und ihren Namen. Öffnest du die Geschichte, lese ich sie dir vor. Anhalten und beenden kannst du mich unten auf dem Bildschirm. Viel Spaß beim Entdecken.',
+    // Mini-Player (P131b). Die Knöpfe heißen wie in der PWA, dazu die beiden,
+    // die es dort nur als Geste gibt, und der Fall ohne Stimme.
+    'audio.player.again': 'Noch einmal von vorn',
+    'audio.player.next': 'Nächste Geschichte',
+    'audio.player.noVoice':
+        'Das Vorlesen klappt gerade nicht. Vielleicht fehlt deinem Handy die Stimme für diese Sprache.',
     'audio.beacon.near': '{titel}, {distance} Meter, auf {clock} Uhr.',
     'audio.dialog.bodyTrue':
         'Lass dir die Geschichten vorlesen, statt auf den Bildschirm zu schauen. Auch für blinde und sehbehinderte Menschen gemacht. Kommst du einer Sehenswürdigkeit nahe, hörst du einen Hinweiston und ihren Namen. Öffnest du die Geschichte, liest die App sie dir vor.\n\nTipp für blinde Nutzer: Schalte zusätzlich den Screen-Reader deines Geräts ein (VoiceOver beim iPhone, TalkBack bei Android).\n\nIm Profil kannst du den Modus jederzeit wieder ausschalten.',
@@ -1019,7 +1025,11 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'audio.help.off':
         'The audio guide is off right now. This is how it works once you turn it on.',
     'audio.help.how':
-        'When you get close to a landmark, you will hear a tone and its name. Open the story and I will read it to you. Enjoy exploring.',
+        'When you get close to a landmark, you will hear a tone and its name. Open the story and I will read it to you. You can pause or stop me at the bottom of the screen. Enjoy exploring.',
+    'audio.player.again': 'Start again',
+    'audio.player.next': 'Next story',
+    'audio.player.noVoice':
+        "Reading aloud isn't working right now. Your phone may not have a voice for this language.",
     'audio.beacon.near': "{titel}, {distance} meters, at {clock} o'clock.",
     'audio.dialog.bodyTrue':
         "Have the stories read to you instead of looking at the screen. Also made for blind and visually impaired people. When you get close to a landmark, you will hear a tone and its name. Open the story and the app reads it to you.\n\nTip for blind users: also turn on your device's screen reader (VoiceOver on iPhone, TalkBack on Android).\n\nYou can switch this mode off in your profile at any time.",
