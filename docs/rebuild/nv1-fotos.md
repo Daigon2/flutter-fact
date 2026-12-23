@@ -502,6 +502,37 @@ Schrift 3,0 auf 320 Punkten brach „Antworten“ im ruhenden Knopf mitten im Wo
 **Offen, bis man es einschalten kann:** D47 mit F10, das Einspielwerkzeug (F12), Bilder mit `solvable_without_picture`
 aus der Redaktion und die Proben 6 und 7 am echten Handy (`nv1-fotos-faelle.md`, Abschnitt 4).
 
+### Stand von F10 und F12 (23.12.2026)
+
+Als Vorschlag an Dairen gebaut, `p128-vorschlag-bildraetsel.md`, Zweig `vorschlag/p128-bilder`. Nichts davon ist angenommen
+oder live. Die Adapter für Damals/Heute, Titelbild und Bildrätsel laufen gegen den lokalen Stapel,
+`test/server_contract/picture_contract.dart`.
+
+**Anders als geplant:**
+
+- **Pfade statt Adressen.** Die Datenbank kennt die Adresse des Projekts nicht. `storedPictureAddress` setzt sie davor und
+  nimmt nur Pfade in `published-media` an.
+- **`get_fact_media(p_fact_id)` ohne Sprache**, die Texte kommen in allen Sprachen, wie der Port es braucht.
+- **Zwei fertige Dateien je Bild** (1600 und 480), kein WebP. Verkleinern könnten Server und Werkzeug nur mit einem neuen Paket.
+- **Ein fertiges Bild lässt sich nur sperren.** Wer etwas ändert, spielt ein neues Bild ein. Ein zurückgezogenes kommt
+  nur mit höherer `FASSUNG` wieder. In Zwischenspeichern kann es noch bis zu 24 Stunden liegen.
+- **Den Nachweis vor dem Lösen zu verbergen ist Sache der App** (`credit_reveals_answer`), lesen lässt er sich über die
+  Schnittstelle trotzdem. Es geht um höchstens 10 Coins.
+
+**Befunde:**
+
+- **E-535** Funktionen nur für den Server scheiterten mit „permission denied for schema private“, obwohl alle
+  Datenbanktests grün waren: Die liefen als `postgres`. Jetzt laufen sie als `service_role` (behoben).
+- **E-539** `get_editor_puzzle_draft` gab Bild und Fläche nicht zurück, die Redaktion hätte ihren Entwurf nicht
+  prüfen können (behoben).
+- **E-540** Fakten haben für die Redaktion keinen Weg, die Kennung der Pipeline zu lesen. Das Werkzeug sucht sie über einen
+  Schreibversuch, der scheitern muss. Lokale Beispielfakten haben gar keine Kennung.
+- **E-541** Das Titelbild in `public.facts` kostete 4 ms je Bild, bei 300 Bildern 1,2 Sekunden auf die ganze Liste. Der
+  Rumpf ist jetzt flach, der Unterschied geht im Messrauschen unter (behoben).
+- **E-542** `hint_media` nannte nur eine deutsche Unterschrift und gar keinen Alternativtext. Jetzt kommen alle Texte je
+  Sprache, `FactMedia.textFor` wählt sie mit dem Rückfall von `Fact.contentFor`, und der Lesemodus zeigt und liest sie vor
+  (behoben). Offen ist eine Zeile im Kopf der Akte.
+
 ## 8. Selbst gegrillt
 
 - **Schummler: Ich lese die Lösung mit oder taste das Bild ab.** Die Fläche verlässt den Server erst nach dem Lösen.
