@@ -823,6 +823,13 @@ entscheidet.“ Ich schreibe die Migration nach deinem Ja, als PR zur Prüfung.
 
 ## An Janek
 
+### J99 Was steht auf der Karte zu einer schon gesammelten Geschichte?
+**Lage (P101):** Tippst du von weiter weg auf den Ballon einer Geschichte, die du schon
+hast, versprach die Karte bisher noch einmal Münzen.
+
+**Empfehlung, so gebaut:** „Schon gesammelt. Vor Ort kannst du die Geschichte wieder
+öffnen.“ / “Already collected. Once you’re there, you can open the story again.”
+
 ### J98 Store-Bilder: welche Städte im Regal, und passen die englischen Titel?
 **Lage (P100):** Auf dem letzten Bild stehen München, Regensburg, Passau, Weimar und
 Göttingen im Regal. Zum Start ist nur München sicher dabei. Wer das Bild sieht, sucht
@@ -911,7 +918,8 @@ kommen aus der PWA.
    BY-SA, das wollte ich auf Werbebildern vermeiden.
 
 **Empfehlung:** 2. Der Text wird in der PWA geändert und dann übernommen.
-**Entschieden (22.12.2026, Janek, wie empfohlen):** 2. Umsetzung in P101.
+**Entschieden (22.12.2026, Janek, wie empfohlen):** 2. In der App fertig seit P101
+(23.12.2026). Die PWA zeigt weiter den alten Satz (E-302).
 
 ### J91 Soll auf den Store-Bildern eine Zeile Text stehen?
 **Lage, gebaut mit P87:** Die Bilder zeigen nur die App, ohne Überschrift. Google

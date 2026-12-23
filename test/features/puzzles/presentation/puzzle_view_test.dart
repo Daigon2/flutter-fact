@@ -492,6 +492,98 @@ void main() {
   });
 
   group('Tipps', () {
+    /// Beschriftung und Satz in beiden Sprachen (J78).
+    const Map<AppLanguage, ({String first, String more, String cost})> wording =
+        <AppLanguage, ({String first, String more, String cost})>{
+          AppLanguage.de: (
+            first: '💡 Tipp anzeigen',
+            more: '💡 Noch einen Tipp anzeigen',
+            cost: 'Jeder Tipp senkt deine Belohnung um 3 Münzen.',
+          ),
+          AppLanguage.en: (
+            first: '💡 Show a tip',
+            more: '💡 Show another tip',
+            cost: 'Each tip lowers your reward by 3 coins.',
+          ),
+        };
+
+    for (final MapEntry<AppLanguage, ({String first, String more, String cost})>
+        entry
+        in wording.entries) {
+      testWidgets('${entry.key.code}: der Knopf ohne „kostenlos“, darunter '
+          'der Satz zur Belohnung', (tester) async {
+        tester.view
+          ..physicalSize = const Size(390 * 3, 1400 * 3)
+          ..devicePixelRatio = 3;
+        addTearDown(tester.view.reset);
+        repository
+          ..puzzles['en'] = const <Puzzle>[
+            Puzzle(
+              id: 'p1',
+              versionId: 'v1',
+              languageCode: 'en',
+              question: 'Which number is above the door?',
+              type: 'inschrift',
+            ),
+          ]
+          ..hintList = const <PuzzleHint>[
+            PuzzleHint(number: 1, price: 0, isOpen: false),
+            PuzzleHint(number: 2, price: 0, isOpen: false),
+          ]
+          ..onReveal = (sent) async => PuzzleHintPurchase(
+            number: sent.number,
+            text: 'T${sent.number}',
+            paidCoins: 0,
+            coinBalance: 0,
+          );
+        await pumpView(tester);
+        unawaited(
+          container.read(appLanguageProvider.notifier).select(entry.key),
+        );
+        await tester.pump();
+        await tester.pump();
+
+        // Bevor jemand gefragt hat.
+        expect(find.text(entry.value.first), findsOneWidget);
+        expect(find.text(entry.value.cost), findsOneWidget);
+
+        // Einer offen, einer zu.
+        await tester.tap(find.byKey(PuzzleHintPanel.buttonKey));
+        await tester.pump();
+        await tester.pump();
+        expect(find.text(entry.value.more), findsOneWidget);
+        expect(find.text(entry.value.cost), findsOneWidget);
+
+        // Alle offen: kein Knopf, also auch kein Satz.
+        await tester.tap(find.byKey(PuzzleHintPanel.buttonKey));
+        await tester.pump();
+        await tester.pump();
+        expect(find.byKey(PuzzleHintPanel.buttonKey), findsNothing);
+        expect(find.text(entry.value.cost), findsNothing);
+      });
+    }
+
+    testWidgets('kein Satz, wo der nächste Tipp nichts mehr abzieht', (
+      tester,
+    ) async {
+      // 10, 7, 4, 1: nach dem dritten Tipp ist der Mindestlohn erreicht. Der
+      // Server erlaubt mehr als drei, und beim vierten wäre der Satz falsch.
+      repository.hintList = const <PuzzleHint>[
+        PuzzleHint(number: 1, price: 0, isOpen: true, text: 'A'),
+        PuzzleHint(number: 2, price: 0, isOpen: true, text: 'B'),
+        PuzzleHint(number: 3, price: 0, isOpen: true, text: 'C'),
+        PuzzleHint(number: 4, price: 5, isOpen: false),
+      ];
+      await pumpView(tester);
+      await tester.ensureVisible(find.byKey(PuzzleHintPanel.buttonKey));
+      await tester.tap(find.byKey(PuzzleHintPanel.buttonKey));
+      await tester.pump();
+      await tester.pump();
+
+      expect(find.byKey(PuzzleHintPanel.buttonKey), findsOneWidget);
+      expect(find.byKey(PuzzleHintPanel.rewardNoteKey), findsNothing);
+    });
+
     testWidgets('der erste kostenlose kommt mit einem Tipp', (tester) async {
       repository
         ..hintList = const <PuzzleHint>[

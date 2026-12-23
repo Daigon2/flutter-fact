@@ -12,6 +12,8 @@
 ///    **sofort**, die Bildschirmlage des Ballons wird geholt, die Münzen
 ///    fliegen, und nach 1400 Millisekunden ist die Animation weg und das
 ///    Fakt-Blatt offen.
+/// 4. Ist der Fakt **schon gesammelt**, öffnet der Tipp vor Ort sofort das
+///    Blatt, ohne Buchung und ohne Münzflug (P101, J86).
 ///
 /// ## Warum dieses Widget die Ballon-Überlagerung enthält
 ///
@@ -599,6 +601,13 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
   }
 
   /// Die Regel anwenden und verzweigen, `screen-map.jsx:2129-2145`.
+  ///
+  /// **Ein schon gesammelter Fakt öffnet vor Ort nur sein Blatt** (P101, J86).
+  /// Die Quelle sammelt ihn noch einmal: Münzflug, Jubel und ein Aufruf an den
+  /// Server, der null Münzen gutschreibt. Der Rätsel wegen soll man
+  /// zurückkommen können, einen neuen Fund gibt es dabei nicht. Zu schnell
+  /// oder zu ungenau sperrt das Buchen und nicht das Lesen, wie
+  /// `FactCollectGate.onSite` in der Akte.
   void _handleTap({
     required String factId,
     required MapPosition factPosition,
@@ -614,6 +623,14 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
       speedInMetersPerSecond: fix?.speedInMetersPerSecond,
       fact: factPosition,
     );
+    if ((decision.collects || decision.isLocked) &&
+        _isCollected(factId, ref.read(collectedFactsProvider))) {
+      _onCardFactChange(null);
+      setState(() => _teaser = null);
+      ref.read(factTouchesProvider).note();
+      widget.onOpenFact(factId);
+      return;
+    }
     if (decision.collects) {
       // `setTeaserFactRef.current?.(null)` vor `triggerCollect` (`:2132`):
       // wer sammelt, soll nicht gleichzeitig die Vorschau eines anderen
@@ -1143,6 +1160,10 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
   /// | nah, GPS genau genug | `map.teaser.here` | `Einsammeln` |
   /// | nah, GPS zu ungenau | `map.teaser.gpsTooInaccurate` | `Einsammeln` |
   /// | nah, schneller als 2 m/s (P36) | `map.tooFast` | `Einsammeln` |
+  /// | fern, schon gesammelt (P101) | `map.teaser.collected` | wie oben |
+  /// | nah, schon gesammelt (P101) | `map.teaser.collected` | `Fakt öffnen` |
+  ///
+  /// Ein schon gesammelter Fakt zeigt auch keine Münzen: es gibt keine mehr.
   ///
   /// **`map.teaser.here` kommt nur so vor:** ein Tipp in der Sammelzone mit
   /// gutem GPS sammelt sofort und öffnet diese Karte gar nicht, wer aber mit
@@ -1157,12 +1178,16 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
     final AppStrings strings = ref.watch(appStringsProvider);
     final bool wayActive = ref.watch(factWayProvider)?.factId == teaser.factId;
     final bool near = decision.collects || decision.isLocked;
+    final bool collected = _isCollected(
+      teaser.factId,
+      ref.watch(collectedFactsProvider),
+    );
     final double? distance = decision.distanceInMeters;
     final String verb = strings.text(
       wayActive ? 'map.cta.hideWay' : 'tour.cta.showWay',
     );
     final String cta = near
-        ? strings.text('map.nfb.collect')
+        ? strings.text(collected ? 'map.nfb.openFact' : 'map.nfb.collect')
         : teaser.inOverview
         // In der Übersicht ohne Entfernung (`mapCardCta`, `:4979-4983`).
         ? strings.text('map.cta.backToMe')
@@ -1172,8 +1197,10 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
     return FactTeaserCard(
       style: teaser.style,
       categoryName: _categoryNameOf(teaser, strings),
-      coins: widget.coinAmount,
-      line: decision.collects
+      coins: collected ? null : widget.coinAmount,
+      line: collected
+          ? strings.text('map.teaser.collected')
+          : decision.collects
           ? strings.text('map.teaser.here')
           : decision.gpsTooInaccurate
           ? strings.text('map.teaser.gpsTooInaccurate')
@@ -1262,8 +1289,9 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
     }
     final FactTapDecision decision = _liveDecision(teaser);
     if (decision.collects || decision.isLocked) {
-      // „Einsammeln“. **Die Regel wird mit der jetzigen Ortung neu
-      // gefragt**, statt blind zu sammeln oder gar nichts zu tun: ist die
+      // „Einsammeln“, oder „Fakt öffnen“ an einem gesammelten. **Die Regel
+      // wird mit der jetzigen Ortung neu gefragt**, statt blind zu sammeln oder
+      // gar nichts zu tun: ist die
       // Ortung weiter ungenauer als 30 m, sammelt nichts, und die Karte bleibt
       // stehen, denn `collect_fact` lehnte genau diese Messung ab, und ein
       // Münzflug ohne Gutschrift wäre ein Versprechen, das der Server bricht

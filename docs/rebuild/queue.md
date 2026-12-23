@@ -445,10 +445,10 @@ und Dairen und nie im Repository. Reihenfolge nach Vorlaufzeit.
   Reserve, Deutsch und Englisch, Google Play und App Store, Handys in echten Maßen.
   Ein Befehl baut alle 40 Bilder; sie liegen außerhalb des Repos, bis J98 geklärt
   ist. Vor dem Einreichen bei Apple: vier Aufnahmen vom iPhone einsetzen.
-- [ ] **P101 Kleinteile aus J78, J86 und J92.** Knopf „Tipp anzeigen“ mit dem Satz
-  „Jeder Tipp senkt deine Belohnung um 3 Münzen.“; ein Tipp auf den Ballon eines
-  gesammelten Fakts öffnet vor Ort die Akte mit den Rätseln wieder (erst messen);
-  Karte 1 zu München: „1158 zum ersten Mal erwähnt“, ohne die beiden Firmen.
+- [x] **P101 Kleinteile aus J78, J86 und J92.** Erledigt am 23.12.2026
+  (`docs/rebuild/p101-kleinteile.md`, E-300 bis E-304): „Tipp anzeigen“ mit dem Satz
+  zur Belohnung, ein gesammelter Ballon öffnet vor Ort gleich die Akte, Karte 1 zu
+  München ohne die Firmen. E-277 behoben, E-276 bleibt offen.
 - [x] **P103 Blockierte Geschichten und Sprachen von Einreichungen** (E-275, D33).
   Erledigt am 22.12.2026 (`docs/rebuild/p103-blocks-und-sprachen.md`): zwei
   Lesewege fragen jetzt den Block ab, eine fremde Sprache wird schon beim Speichern
@@ -482,9 +482,9 @@ und Dairen und nie im Repository. Reihenfolge nach Vorlaufzeit.
   dürfen nicht hin, also ohne IP-Adresse und Kennung der Person weiterreichen.
   Nachweis der Datenquellen ist Pflicht. Was beim Wechsel zu ändern ist, auch in
   Datenschutzerklärung und Store-Angaben, steht in `p107-ort-suche.md`, Abschnitt 3.
-- [ ] **P104 Eigene Geschichten erkennen** (E-260, Dairen: ja). `is_mine` als
-  Ja oder Nein in `public.facts`, nie die Kennung des Verfassers; in der App kein
-  „Verfasser blockieren“ an der eigenen Geschichte.
+- [x] **P104 Eigene Geschichten erkennen** (E-260). Erledigt am 23.12.2026, zusammen
+  mit P101: An der eigenen Geschichte steht weder Melden noch Blockieren. Wirkt,
+  sobald P108 live ist.
 - [?] **P105 Vertrag zum Löschen des Kontos** (D10, P79). Der Entwurf liegt seit
   22.12.2026 bei Dairen: `docs/rebuild/p105-vertrag-konto-loeschen.md`.
   *Fertig, wenn* Dairen ihn geprüft hat; dann baut P79 ihn.

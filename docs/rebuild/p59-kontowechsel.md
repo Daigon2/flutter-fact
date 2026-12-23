@@ -71,6 +71,7 @@ Weg nach dem Wechsel.
 | `creatorDraftProvider` (P66) | Speicher je Konto, `accountScopedKeys` | „Creator-Entwurf: creatorDraftProvider“ |
 | `mySubmissionsProvider` (P66) | beobachtet `creatorAccountProvider` | „Meine Geschichten: mySubmissionsProvider“ |
 | `myBlocksProvider` (P98) | Familie je Konto (1) | „Blockierte Personen: myBlocksProvider“ |
+| `allFactsProvider`, `fetchedFactProvider` (P104): `is_mine` und die ausgeblendeten Geschichten blockierter Personen | beobachtet den Schlüssel (3). Die alten Fakten bleiben bis zur Antwort stehen, deshalb trägt jeder eigene Fakt in `mineFor` das Konto der Abfrage | „eigene Geschichte: allFactsProvider und fetchedFactProvider“ |
 
 Nicht kontobezogen, geprüft und bewusst ohne Zurücksetzen: Sprache,
 Schriftgröße, Audio-Modus, Kartenausrichtung, Standort-Erklärkarte,

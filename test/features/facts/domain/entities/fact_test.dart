@@ -309,6 +309,9 @@ void main() {
         'ratingCount': base.copyWith(ratingCount: 1),
         'isUserCreated': base.copyWith(isUserCreated: false),
         'isApproved': base.copyWith(isApproved: false),
+        'isArchived': base.copyWith(isArchived: true),
+        'isMine': base.copyWith(isMine: true),
+        'mineFor': base.copyWith(mineFor: 'user-a'),
         'createdBy': base.copyWith(createdBy: 'xyz'),
         'createdAtUtc': base.copyWith(createdAtUtc: DateTime.utc(2027)),
         'media': base.copyWith(
@@ -324,7 +327,7 @@ void main() {
         ),
       };
 
-      expect(variants, hasLength(22));
+      expect(variants, hasLength(25));
       variants.forEach((field, variant) {
         expect(
           variant,
@@ -332,6 +335,21 @@ void main() {
           reason: 'Feld $field fehlt in == oder copyWith',
         );
       });
+    });
+
+    test('eigene Geschichte nur für das Konto, für das sie geladen wurde '
+        '(P104)', () {
+      final Fact mine = factWith().copyWith(isMine: true, mineFor: 'user-a');
+
+      expect(mine.isOwnStoryOf('user-a'), isTrue);
+      expect(mine.isOwnStoryOf('user-b'), isFalse);
+      expect(mine.isOwnStoryOf(null), isFalse);
+      // Ohne Konto geladen, oder nicht die eigene.
+      expect(factWith().copyWith(isMine: true).isOwnStoryOf(null), isFalse);
+      expect(
+        factWith().copyWith(mineFor: 'user-a').isOwnStoryOf('user-a'),
+        isFalse,
+      );
     });
 
     test('copyWith ohne Argumente liefert einen gleichen Fakt', () {
