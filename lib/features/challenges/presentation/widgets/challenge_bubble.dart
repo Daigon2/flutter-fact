@@ -132,7 +132,8 @@ class ChallengeBubble extends StatelessWidget {
   /// Der laufende Schritt, einsbasiert.
   final int step;
 
-  /// Wie viele Positionen der Zähler zeigt.
+  /// Wie viele Positionen der Zähler zeigt. Bei einer gibt es nichts zu
+  /// zählen, dann fehlen Zähler und Balken.
   final int totalSteps;
 
   @override
@@ -182,7 +183,7 @@ class ChallengeBubble extends StatelessWidget {
                         ),
                       ),
                     ),
-                    _progress(),
+                    if (totalSteps > 1) _progress(),
                   ],
                 ),
               ),
@@ -290,6 +291,9 @@ class ChallengeBubble extends StatelessWidget {
       color: counterColor,
     );
     final Widget titleText = WholeWordText(title, style: titleStyle);
+    if (totalSteps <= 1) {
+      return titleText;
+    }
     final Widget counter = Text(
       key: counterKey,
       '$step/$totalSteps',

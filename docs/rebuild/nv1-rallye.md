@@ -1,7 +1,7 @@
 # Rallye und alles, was man zusammen spielt: Analyse und Vorschlag
 
-Stand 23.12.2026. **Gebaut sind R1 und R2** (Regeln, Port, Attrappe, Vertragstest) sowie **R5 und R6** (Spielen und Ergebnis, als
-Seite ohne Weg dorthin). Wie man auf R2 aufbaut, steht in 6.6, was R5 und R6 für R7 bereitlegen, in 6.7. Grundlage sind der Prototyp (Stand 26.10.2026), seine zwei
+Stand 23.12.2026. **Gebaut sind R1 bis R7**, alles ohne Server und hinter dem Schalter `rally`. Wie man auf R2 aufbaut, steht in
+6.6, das Spiel und das Ergebnis in 6.7, die Einbindung in die App und der Probebetrieb in 6.8. Grundlage sind der Prototyp (Stand 26.10.2026), seine zwei
 Migrationen vom 17. und 18.10., die Entwürfe vom 03.06., 05.06. und 17.10. und das Schema in `supabase/migrations`.
 Umfasst Schritt 40 aus `steps.md` (Gruppe, Koop, Teams), die Rallye mit Spielleitung, den Schnellstart mit Freunden
 und die Bibliothek der Vorlagen.
@@ -809,7 +809,7 @@ die letzte Person beendet die Runde. `p_leave_other` gehört zum Inhalt der Quit
 `22023 operation_id payload conflict`. Zeigt der Code auf die eigene Runde, wird nichts verlassen. Beide Runden in fester Reihenfolge
 sperren (kleinere Kennung zuerst), sonst blockieren sich zwei Leute, die gegenläufig wechseln.
 
-**So schließt R7 R3 und R4 an**
+**So sind R3 und R4 angeschlossen** (R7)
 
 - `roundSetupConnections` (`lib/app/rally/round_setup_connections.dart`) in `bootstrap.dart` einhängen: Konto, Fakten, Standort.
   Ohne sie werfen die drei Provider sofort. `askForRoundLocation(ref)` ist `onAllowLocation`.
@@ -819,8 +819,6 @@ sperren (kleinere Kennung zuerst), sonst blockieren sich zwei Leute, die gegenl�
 - `map` und `attribution` wie beim Creator, `placeNear` und `cityName` aus Fakten und Städten, `nameSuggestion` aus dem Profil,
   `hasHuntWaiting` aus der Jagd, `onReport` über das Meldeblatt und danach `ReportMember`.
 - Noch leer: `linkOf` und `pictureOf` (J144), `RoundAgeNotice` (J141).
-- Den Test „kein Text auf Spielen-Tab und Tutorial verspricht Freunde (J35)“ löschen, sobald die Runde in der App hängt. Bis dahin
-  nimmt er `rally` aus.
 - `currentRoundProvider` behält nach einer Absage den Stand, bis `DismissResult` durch ist, und nach einer Entfernung
   `wasRemoved`, bis `acknowledgeRemoval()` kommt.
 
@@ -831,17 +829,8 @@ Frage haben, und die Punkte einer Zeile der Rangliste haben die Teile `answers`,
 
 **Die Seite.** `RallyRoundPage` (`lib/app/rally/rally_round_page.dart`) zeigt die ganze Runde ab dem Start bis zum Ergebnis. Sie
 bekommt vier Dinge: `onClose`, `onOpenFact`, `onCreateAccount` und den Warteraum aus R4 als `waitingRoom`. Darunter liegt
-`RoundPage` im Feature, die Karte, Eingabe und Fakt als Bausteine von außen bekommt. Erreichbar ist nichts davon.
-
-**Was R7 tun muss**
-
-1. **`roundActionsProvider` an der Wurzel der App lesen**, solange der Schalter an ist (`ref.listen` reicht). Einmal gelesen, sendet die
-   Reihe auch weiter, wenn die Runden-Seite verdeckt oder zu ist. Nach einem Neustart fängt sie aber erst an, wenn sie jemand liest. Öffnet
-   dann niemand die Seite, bleiben Antworten vom letzten Mal liegen, bis sie zu spät kommen.
-2. `rallyAccountProvider` mit der Sitzung verbinden, bei Gästen mit deren Kennung. Der Speicher der Reihe und das Löschen beim Abmelden
-   sind schon angeschlossen (`bootstrap.dart`, `account_data_wipe.dart`).
-3. Nach dem Start `roundEntryProvider` fragen: `none`, `page` oder `card` (T79).
-4. Den Test „kein Text auf Spielen-Tab und Tutorial verspricht Freunde“ löschen (J35). Bis dahin nimmt er `rally.` aus (E-477).
+`RoundPage` im Feature, die Karte, Eingabe und Fakt als Bausteine von außen bekommt. Den Warteraum gibt sie als ganze Seite weiter,
+auch dann noch, wenn die Runde aus ihm heraus abgesagt wird: Er erklärt, was geschah.
 
 **Die Reihe** (`application/round_actions.dart`) gibt zwei Zusagen: Eine Aktion geht mit derselben Kennung hinaus, bis der Server
 geantwortet hat, und jede Antwort, die nicht zählt, hinterlässt einen `ActionNotice`. Geprüft mit 60 gewürfelten Runden
@@ -863,8 +852,55 @@ lässt die Hinweise weg, schlägt er an.
 - **E-476** Warum ein Team keinen Zielbonus bekam, weiß nur der Server, und der Stand sagt es nicht. Der Prototyp rechnete es auf dem
   Handy aus. Vorschlag an Dairen mit R8: ein Feld `speed_refused` je Zeile der Rangliste (`too_fast`, `too_many_reported`,
   `skipped`). Bis dahin zeigt die App keinen Grund.
-- **E-477** Die Wache zu J35 verbietet Wörter wie „Freunde“ in jedem Text der App. Mit der Rallye stimmt sie nicht mehr. Sie nimmt jetzt
-  `rally.` aus, R7 löscht sie.
+- **E-477** Die Wache zu J35 verbot Wörter wie „Freunde“ in jedem Text der App. Mit der Rallye stimmte sie nicht mehr, R7 hat sie
+  gelöscht.
+
+### 6.8 In der App (R7)
+
+**Ausprobieren.** `flutter run --dart-define=NEW_FEATURES=rally --dart-define=RALLY_TRIAL=true`, dann „Spielen“ und „Mit Freunden oder
+Familie“. Unter jeder Seite der Rallye liegt ein blauer Streifen „Probebetrieb ohne Server“. Er sagt, welche Antwort als richtig gilt,
+fügt Mitspieler hinzu (Mia, Ben, Lea) und verschickt auf Wunsch eine Einladung, der man mit dem Code beitritt. Beendet man die App, ist
+die Runde weg, denn der gespielte Server lebt nur im Speicher. Ohne `RALLY_TRIAL` sagt jede Seite, dass es gerade nicht geht. In einem
+Release-Build ist der Probebetrieb eine Konstante `false` (`rallyTrialIsBuiltIn`), auch wenn jemand den Schalter mitgibt.
+
+**Wo was liegt**, alles in `lib/app/rally/`:
+
+| Datei | Aufgabe |
+|---|---|
+| `rally_composition.dart` | `rallyOverrides()` für `bootstrap.dart`, `ownRoundProvider`, `roundIsActiveProvider` und `rallyBackgroundProvider`. Hier schließt R10 den Server an, in `_roundsOf` |
+| `rally_play_tab.dart` | „Alleine oder mit Freunden?“ vor der Schnitzeljagd, die eigene Runde, der Hinweis nach einer Entfernung |
+| `rally_screens.dart` | die drei Seiten mit Karte, Orten, Namen und Meldeblatt |
+| `round_pill_or.dart` | auf der Karte die Runde an der Stelle der Jagd |
+| `rally_trial.dart`, `rally_trial_strip.dart` | der Probebetrieb |
+
+**Ruhe.** `groupRoundRunningProvider` (in `challenges`) sagt, dass eine Runde läuft, und `huntRunningProvider` schließt sie ein. Daran
+hängen Rundgang, Fragen des Creators, Ballon des Tages und Standort-Hinweise, sie ruhen also von selbst. Das Sammeln auf der Karte
+geht weiter. Die Jagd selbst wird nicht angefasst und steht danach da wie vorher.
+
+**Nach dem Start** öffnet die erste Antwort des Servers die Runde, wenn man auf der Karte steht. Wer schon woanders ist oder erst später
+Netz bekommt, sieht die Pille und die Karte unter „Spielen“ und wird nicht unterbrochen.
+
+**Anders als geplant**
+
+| Geplant | Gebaut | Warum |
+|---|---|---|
+| `/join/:code` mit R7 | kommt mit R12 | ohne die Seite auf der Website führt kein Link dorthin |
+| „Rallye planen“ in der Auswahl | fehlt | kommt mit Stufe 2, eine Karte ohne Ziel wäre ein leeres Versprechen |
+| Knopf „Mit Einladungscode beitreten“ | „Mit Code beitreten“ | so nennt ihn die Einladung, und Eingeladene suchen genau diese Worte |
+| Schalter `RALLY=fake` | `NEW_FEATURES=rally` und `RALLY_TRIAL=true` | ein Schalter für alle Funktionen (P124), der Probebetrieb extra |
+
+**„Mehr lesen“** öffnet die Akte über der Karte. Zurück führt auf die Karte, die Pille wieder in die Runde.
+
+**Funde**
+
+- **E-473** Wer in eine andere Runde wechselte, verlor Antworten, die nach einem Aussetzer noch auf den nächsten Versuch warteten. Der
+  Beitritt schickt sie jetzt vorher ab.
+- **E-474** Die Einladung schickte Freunde zu einem Knopf „Mit Code beitreten“, der im Prototyp „Mit Einladungscode beitreten“ heißt.
+  Ein Test hält beide Texte zusammen.
+- **E-478** Der große Knopf der App brach bei größter Schrift im Wort. Behoben an der Quelle (`WholeWordText`), dazu in Jagd-Pille,
+  laufender Jagd, Meldeblatt und der Rückfrage zum Abmelden.
+- **E-479** Noch offen: Der Kopf des Profils („Mein Profil“) bricht bei dreifacher Schrift auf 320 dp mitten im Wort, und auf der Karte
+  verdeckt eine Pille dort einen Teil des Kartennachweises. Beides gab es schon vor der Rallye.
 
 ## 7. Arbeitspakete
 
@@ -881,7 +917,7 @@ wartet auf die Datenbank.
 | R4 [ohne], **gebaut** | Beitreten per Code, Warteraum, Teilen mit Code und Text; leere Stelle `RoundCodePicture` für den QR-Code | zwei Provider-Container auf einem Fake, T61 bis T66 | R2 |
 | R5 [ohne], **gebaut** | Spielen: Weg, Ankunft, „Wir kommen nicht hin“, Frage, Teamantwort, Reihe wartender Aktionen, Sammeln | Seite mit Fake, T67 bis T77 | R2 |
 | R6 [ohne], **gebaut** | Ergebnis, Coins, Einladung zum Konto, Wiederkommen nach Neustart | `RoundView` und Seite, T78 bis T80 | R2 |
-| R7 [ohne] | Schalter, Routen, Spielen-Tab, Karte der eigenen Runde, Ruhe für Jagd und Rundgang, Abmelden, Streifen „Probebetrieb“ mit gespielter Mitspielerin, Ablauf am Stück auf dem Emulator | App-Test mit `RALLY=fake`, T81 bis T86 | R3 bis R6 |
+| R7 [ohne], gebaut | Schalter, Routen, Spielen-Tab, Karte der eigenen Runde, Ruhe für Jagd und Rundgang, Abmelden, Streifen „Probebetrieb“ mit gespielter Mitspielerin, Ablauf am Stück auf dem Emulator | `rally_full_round_test.dart` (zwei Handys, Funkloch, Neustart, Gastgeber geht, Gast), T81 bis T86. Der Ablauf auf dem Emulator steht aus (P121) | R3 bis R6 |
 | R8 [Dairen] | Tabellen, Funktionen, Rechte, Frist für Stufe 1; Kennzeichen „rallyetauglich“ | Datenbanktests T87 bis T89, dazu T6 und T7 | D42 bis D45, D51 |
 | R9 [Dairen] | Gastkonten samt E-404, Umwandeln, E-444 und der Frage „angemeldet?“ in der App. `lib` kennt heute keine anonymen Konten, ein Gast sähe wie angemeldet aus | Zustand der Anmeldung in `identity`; jede bestehende Funktion weist Gäste ab, T90 bis T93, T50 | J140, D42 |
 | R10 [Dairen] | `SupabaseRallyRounds` mit Broadcast und Nachfragen | Vertragstest aus R2 gegen die lokale Datenbank, T94 bis T96 | R8, R9 |

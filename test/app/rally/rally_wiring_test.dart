@@ -12,6 +12,7 @@ import 'package:fact_app/features/challenges/application/hunt_plan.dart';
 import 'package:fact_app/features/challenges/application/hunt_run.dart';
 import 'package:fact_app/features/challenges/domain/value_objects/hunt_duration.dart';
 import 'package:fact_app/features/challenges/presentation/pages/challenges_page.dart';
+import 'package:fact_app/features/challenges/presentation/widgets/challenge_bubble.dart';
 import 'package:fact_app/features/challenges/presentation/widgets/challenge_setup_view.dart';
 import 'package:fact_app/features/challenges/presentation/widgets/hunt_pause_view.dart';
 import 'package:fact_app/features/challenges/presentation/widgets/hunt_pill.dart';
@@ -28,6 +29,7 @@ import 'package:fact_app/features/rally/presentation/pages/waiting_room_page.dar
 import 'package:fact_app/features/rally/presentation/widgets/own_round_card.dart';
 import 'package:fact_app/features/rally/presentation/widgets/play_parts.dart';
 import 'package:fact_app/features/rally/presentation/widgets/round_look.dart';
+import 'package:fact_app/features/settings/domain/appearance.dart';
 import 'package:fact_app/kernel/puzzle_difficulty.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -267,6 +269,7 @@ void main() {
     expect(find.byType(OwnRoundPill), findsOneWidget);
     await app.go(_play);
     expect(find.byType(OwnRoundCard), findsOneWidget);
+    expect(find.byKey(ChallengeBubble.counterKey), findsNothing);
     expect(app.text('round.join.huntWaits'), findsOneWidget);
     expect(find.byKey(RallyPlayTab.soloKey), findsNothing);
     expect(find.byType(HuntPauseView), findsNothing);
@@ -544,12 +547,12 @@ void main() {
 
   group('T84: 320 breit, Schrift 3.0', () {
     for (final AppLanguage language in AppLanguage.values) {
-      for (final Brightness brightness in Brightness.values) {
-        testWidgets('${language.code}, ${brightness.name}', (tester) async {
-          size(tester, 320, 700);
-          tester.platformDispatcher
-            ..textScaleFactorTestValue = 3
-            ..platformBrightnessTestValue = brightness;
+      for (final ThemeChoice theme in ThemeChoice.values) {
+        testWidgets('${language.code}, ${theme.name}', (tester) async {
+          // Hoch genug, dass unter der durchsichtigen Leiste nichts liegt. Was
+          // dort durchscheint, mäße die Kontrastprüfung mit.
+          size(tester, 320, 1600);
+          tester.platformDispatcher.textScaleFactorTestValue = 3;
           addTearDown(tester.platformDispatcher.clearAllTestValues);
 
           Future<void> check() async {
@@ -574,6 +577,7 @@ void main() {
             tester,
             anna,
             language: language,
+            theme: theme,
             hunt: _hunt(),
             trial: trial,
           );
@@ -588,6 +592,7 @@ void main() {
           await tester.pumpAndSettle();
           await app.go(_play);
           await check();
+          tester.view.physicalSize = const Size(320, 700);
           await app.go(_map);
           expect(find.byType(OwnRoundPill), findsOneWidget);
           expectNoBrokenWords(tester);

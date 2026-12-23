@@ -44,6 +44,8 @@ import 'package:fact_app/features/rally/data/key_value_round_queue_store.dart';
 import 'package:fact_app/features/rally/domain/entities/round_snapshot.dart';
 import 'package:fact_app/features/rally/domain/rally_rounds.dart';
 import 'package:fact_app/features/rally/domain/value_objects/round_ids.dart';
+import 'package:fact_app/features/settings/application/appearance_providers.dart';
+import 'package:fact_app/features/settings/domain/appearance.dart';
 import 'package:fact_app/services/location/device_position.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -89,6 +91,7 @@ final class RallyApp {
     KeyValueStore? storage,
     HuntRun? hunt,
     this.language = AppLanguage.de,
+    this.theme = ThemeChoice.light,
     RallyTrial? trial,
   }) : storage = storage ?? InMemoryKeyValueStore(),
        auth = FakeAuthRepository(
@@ -123,6 +126,9 @@ final class RallyApp {
         languagePreferenceStoreProvider.overrideWithValue(
           InMemoryLanguagePreferenceStore(language),
         ),
+        themeChoiceStoreProvider.overrideWithValue(
+          InMemoryThemeChoiceStore(choice: theme),
+        ),
         firstLaunchStoreProvider.overrideWithValue(
           InMemoryFirstLaunchStore(hasLaunched: true),
         ),
@@ -148,6 +154,9 @@ final class RallyApp {
 
   /// Die Sprache der App.
   final AppLanguage language;
+
+  /// Hell oder dunkel, wie im Profil gewählt.
+  final ThemeChoice theme;
 
   /// Was am Gerät liegt.
   final KeyValueStore storage;
@@ -229,6 +238,7 @@ final class RallyApp {
       isOn: isOn,
       storage: storage,
       language: language,
+      theme: theme,
     );
   }
 

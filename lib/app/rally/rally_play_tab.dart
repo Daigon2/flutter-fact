@@ -96,7 +96,8 @@ class _RallyPlayTabState extends ConsumerState<RallyPlayTab> {
     if (round != null && ref.watch(roundIsActiveProvider)) {
       _isSolo = null;
       return _page(
-        subtitleKey: 'rally.quick.lobby.kicker',
+        subtitleKey: 'rally.app.quick.title',
+        totalSteps: 1,
         children: <Widget>[
           OwnRoundCard(round: round, onOpen: widget.onOpenRound),
           if (hasHunt)
@@ -158,7 +159,11 @@ class _RallyPlayTabState extends ConsumerState<RallyPlayTab> {
     );
   }
 
-  Widget _page({required String subtitleKey, required List<Widget> children}) {
+  Widget _page({
+    required String subtitleKey,
+    required List<Widget> children,
+    int totalSteps = 3,
+  }) {
     final AppStrings strings = ref.watch(appStringsProvider);
     return SafeArea(
       bottom: false,
@@ -172,7 +177,7 @@ class _RallyPlayTabState extends ConsumerState<RallyPlayTab> {
                 title: strings.text('tab.challenge'),
                 subtitle: strings.text(subtitleKey),
                 step: 1,
-                totalSteps: 3,
+                totalSteps: totalSteps,
               ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 22, 16, 16),
