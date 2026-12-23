@@ -61,6 +61,23 @@ nicht hinein: seit D12 (21.12.2026) laufen `laden.sql` und `entfernen.sql` nur
 über `pruefen.sh` an der lokalen oder der CI-Datenbank
 (`docs/rebuild/p45-teststadt.md`).
 
+## Neue Teile einschalten (P124)
+
+Alles, was nach v1 kommt, hat einen Schalter und ist ab Werk aus. Alles an, in der
+PowerShell und in der Bash gleich:
+
+```
+flutter run --dart-define-from-file=env.json "--dart-define=NEW_FEATURES=all"
+```
+
+Einzeln geht es mit einer Liste, `"--dart-define=NEW_FEATURES=then-and-now,comments"`. Die
+Anführungszeichen schützen das Komma. Die Namen: `walking-tour`, `rally`, `creator-photo`,
+`picture-puzzles`, `then-and-now`, `comments`, `ai-guide`. Ein falscher Name bricht den Start
+im Debug-Build mit einer Meldung ab; in der fertigen App bleibt die Funktion nur aus.
+`flutter test` läuft ohne die Angabe, Tests schalten über `newFeaturesProvider`.
+
+Wie ein neuer Teil an seinen Schalter kommt, steht in `lib/app/new_features/new_features.dart`.
+
 ## Datenbank lokal (Docker)
 
 Docker Desktop ist auf Janeks Rechner seit dem 15.12.2026 installiert. **Nach
