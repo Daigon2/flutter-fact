@@ -1,0 +1,326 @@
+# Rundgang (Schritte 41 bis 44): was der Prototyp kann und wie wir ihn bauen
+
+Stand 23.12.2026, Analyse vor dem Bau. Kein App-Code und keine Migration geändert. Quelle ist der Prototyp unter `02_Frontend/app/` (Stand `e24d67d`). `sm` steht für
+`screen-map.jsx`, `tp` für `tour-planner.js`. Janeks Entscheidungen vom 19.10.2026 heißen
+R5, R6 und R10 (`06_Planung/Grill_Runde5` und `Grill_Runde10`). Die beiden älteren
+Spezifikationen (13.05. und 28.06.) sind dort überholt, wo R5 bis R10 etwas anderes sagen.
+
+## 1. Was er heute tut
+**Hinein.** Auf der Karte liegt der Umschalter „Entdecken / Rundgang“ (`sm:5153-5193`),
+während einer Schnitzeljagd ist er weg. Ein Tipp auf „Rundgang“ öffnet das Planungsblatt
+(`sm:1055-1382`). Das Tutorial zeigt in Schritt 3 auf den Knopf (`screen-tour.jsx:23-28`).
+
+**Planen.** Startpunkt ist der eigene Standort oder ein „Anderer Ort“ (`sm:1387-1555`):
+bekannte Startpunkte (40 in 9 Städten, `tour-starts.jsx`), Suche nach Geschichten und
+Adressen oder ein Tipp auf die Karte. Zeit: 60, 90, 120, 180 Minuten oder in
+Zehnerschritten von 30 bis 300. Dazu Themen oder eine von 15 fertigen Routen
+(`hunt-routes.jsx`). Das Ergebnis ist immer ein Rundweg zurück zum Start.
+
+**Ansehen.** Nummerierte Stopps, gestrichelte Linie, „9 Stopps · 2,1 km · ca. 84 Min“.
+Stopps lassen sich entfernen, mit „+ 1 Stopp“ ergänzen (R6-5) und auf der Karte zeigen.
+
+**Gehen.** „Tour starten“ (`sm:4925`) braucht eine Ortung. Unten steht die türkise Karte
+„Stopp 1 / 9“ (`sm:5897-5919`), darüber ein Abzeichen mit Metern, Stopps und Minuten
+(`sm:5258`), dahinter ein Blatt mit Liste und „Beenden“ samt Rückfrage (`sm:5297-5448`).
+Innerhalb von 18 m springt die Geschichte auf (`sm:2362-2391`), Einsammeln bringt 50
+Münzen. Die Akte trägt „Tourstopp 2 von 9“ oder „Abstecher am Weg“
+(`screen-fact.jsx:511-526`, R6-4). Rätsel sind abgeschaltet (`sm:1016`, R6-1).
+
+**Heraus.** Nach dem letzten Stopp kommt „Tour geschafft!“ mit „Fertig“ (`sm:5770-5815`).
+Der Rückweg zum Start fehlt dann. Eine Belohnung für den Rundgang selbst gibt es nicht.
+
+**Rand.** Gäste und Konten verhalten sich gleich. Ohne Ortung lässt sich mit gewähltem
+Startpunkt planen, aber nicht losgehen. Wo nichts liegt, steht `tour.noStops`; unter sechs
+Geschichten im Umkreis von 1 km bietet das Blatt Startpunkte an (`sm:2555`). Ohne Netz plant
+er weiter, Adresssuche und Weg fallen aus. Der Plan hält laut Code 24 Stunden (`sm:2180-2190`).
+
+## 2. Was probiert ist und was nur gelesen
+**Probiert** im Browser ohne Fenster (412 × 915, hell, Zugriffe auf Server und Routendienst
+gesperrt): Umschalter, Planen, Startpunkte, Kartentipp, Vorschau, Start, kompletter Gang
+über alle Stopps, Stopp 3 vor Stopp 1, Neuladen unterwegs, Wechsel zu „Entdecken“, Plan aus
+München in Göttingen geöffnet, Ortung mitten im Gang weg, Englisch.
+
+**Gerechnet** in Node mit den 827 Fakten, die der Prototyp mitbringt (München, Göttingen):
+Zeiten von 30 bis 300 Minuten, Themen, Startpunkte, Wiederholbarkeit, dünne Gegenden, dazu
+ein besserer Suchalgorithmus zum Vergleich. Alle diese Fakten haben weder Qualitätsnote noch
+Genre. 636 von ihnen fehlt die `id`; für die Messung bekamen alle eine künstliche.
+
+**Gemessen** ist auch der Umweg gegenüber der Luftlinie: Wegenetz aus den Kartenkacheln, 3-m-Raster,
+kürzester Weg für 244 Teilstücke von acht Startpunkten. Ein Routendienst war nicht beteiligt.
+
+**Nur gelesen:** Hinweis-Blatt mit bezahlten Hinweisen, Vorlesen ab 150 m, Adresssuche,
+Jagd neben einem laufenden Rundgang, verweigerte Ortung, fertige Route im Blatt, dunkles
+Design, echter Weg vom Routendienst.
+**Gar nicht geprüft:** Akku, echtes Telefon, echter Spaziergang.
+
+## 3. Fehler und Lücken
+| Nr. | Befund | Beleg | Lösung |
+|---|---|---|---|
+| E-375 | **Derselbe Wunsch ergibt andere Routen.** Der Planer nimmt bei Gleichstand, was zuerst in der Liste steht, und plant nach 150 m Bewegung und nach jedem Start neu. | 50 Läufe mit gemischter Reihenfolge: 38 verschiedene Routen. Start um 50 m verschoben: im Mittel bleiben 12 % der Stopps gleich. | Feste Reihenfolge nach Fakt-Nummer. Ein gezeigter Vorschlag bleibt stehen, bis jemand „Neu planen“ tippt. |
+| E-376 | **App geschlossen, Rundgang weg.** Nur der Wunsch wird gemerkt, nicht der Gang. Und die 24 Stunden beginnen bei jedem Öffnen neu. | Neu geladen: kein Rundgang, danach zehn andere Stopps. Ein 23 Stunden alter Plan war nach dem Öffnen 8 Sekunden alt. | Laufenden Rundgang wie die Schnitzeljagd sichern. Die Frist zählt ab der letzten eigenen Änderung. |
+| E-377 | **Kein Stopp lässt sich auslassen.** Ein Stopp hinter einem Zaun verhindert den Abschluss. Wer Stopp 3 zuerst erreicht, wird zu Stopp 1 zurückgeschickt. | Durchgespielt; im Code gibt es keine Funktion dafür. | „Auslassen“, und weiter geht es immer hinter dem zuletzt erreichten Stopp. |
+| E-378 | **Der Rundgang verrät die Geschichten.** Vorschau, Liste und Karte zeigen volle Titel, der Tipp auf eine Nummer öffnet die Akte mit dem ersten Absatz. Englische Nutzer lesen deutsche Titel, wenn die Übersetzung fehlt. | Aus 709 m Entfernung gelesen; `sm:1221`, `sm:4551`. | Vor dem Sammeln nur Kategorie, Entfernung und Anreißer, dieselbe Teaserkarte wie beim Entdecken. |
+| E-379 | **Stillstehen zählt als Laufen.** Jede Bewegung über 2 m wird addiert (`sm:3975-3981`). | 60 Ortungen mit 4,5 m Streuung am selben Fleck: „499 m gelaufen“. | Erst ab 25 m oder der doppelten Messungenauigkeit zählen, siehe Abschnitt 4. |
+| E-380 | **Ohne Ortung und in der falschen Stadt läuft alles weiter.** | Start in Göttingen mit Münchner Plan ging, die Karte sagt „395,4 km“. Ohne Ortung stand nach zwölf Sekunden unverändert „Aktiv“. | Ab 10 km kein Start. Ohne brauchbare Ortung ruht die Anzeige und sagt warum. |
+| E-381 | **Die Luftlinie gibt sich als Weg aus.** Scheitert der Routendienst, zeichnet die Karte still gerade Linien. Der Hinweistext spricht von einer blauen Linie, sie ist orange. | `sm:192`, `translations.jsx:1029`. Echte Wege sind im Mittel 1,43-mal so lang wie die Luftlinie, jedes zehnte Teilstück mindestens 1,86-mal. | „Luftlinie“ dazuschreiben, Faktor 1,35 statt 1,3, Zeiten mit „ca.“. |
+| E-382 | **Themen und fertige Routen halten nicht, was sie sagen.** Unter fünf passenden Fakten verschwindet das Thema ohne ein Wort. Eine fertige Route ist nur ein Kreis auf der Karte und ignoriert die Zeit. | „Natur“ am Marktplatz Göttingen: 0 von 6 Stopps passen. „Bier & Braukunst“ hat dieselben fünf Stopps wie „Altstadt Klassiker“; einer handelt von Bier. | Ehrlich melden, wie viele Stopps passen. Fertige Routen mit fester Stoppliste (J137). |
+| E-383 | **Die Karten kommen sich in die Quere.** Im Modus „Entdecken“ verdeckt die Karte zum nächsten Fakt die Stopp-Karte. Bei Ankunft gewinnt der nächste Fakt, auch wenn er nicht zum Rundgang gehört. Ein Tipp auf den Ballon eines Stopps bietet bezahlte Hinweise an, obwohl R6-1 das ausschließt. | Letzten Stopp von Hand sammeln müssen, weil ein Nachbar aufsprang; `sm:5924`, `sm:3421-3428`. | Eine Karte unten, Stopp vor Abstecher, keine Hinweise. |
+| E-384 | **Suchtext und Standort gehen direkt an fremde Dienste.** Die Adresssuche fragt aus der App heraus, der Weg samt Startpunkt liegt ohne Ablauf im Gerätespeicher. | `sm:1424`, `sm:4620-4638`, `sm:161-194`. | Nur über `place-search` und `walking-route`, kein Weg wird gespeichert. |
+
+**Kleineres, gleich mit erledigt.** 300 Minuten ergeben 20 Stopps und nur 234 Minuten, weil
+bei 20 Schluss ist. „+ 1 Stopp“ sprengt die Zeit: 60 Minuten plus fünf Stopps sind 86.
+Die Zeit umstellen löscht alle Handänderungen. Liegt ein Stopp am Start, verdeckt seine
+Nummer die Startfahne. „Rundgang“, „Tour“ und „Stadtführung“ stehen nebeneinander.
+
+**Kein Weg zum Schummeln oder für doppelte Belohnung.** Münzen kommen allein vom Einsammeln, und
+darüber entscheidet in der App `collect_fact`. Ein Rundgang verdient nichts dazu.
+
+**Der Algorithmus selbst ist gut genug.** Eine aufwendigere Suche fand über 33 Fälle 5,5 %
+mehr Stopps (362 statt 343) bei 3 % weniger Weg und brauchte bis zu 300 ms statt 13 bis 63.
+Das lohnt nicht. Wir übernehmen das Verfahren und beseitigen seine Fehler.
+
+## 4. Wie wir es besser bauen
+**Begriffe, überall gleich.**
+
+| Begriff | Bedeutung |
+|---|---|
+| Rundgang | Der Modus und das Ergebnis: ein Weg über mehrere Stopps, zurück zum Startpunkt |
+| Startpunkt | Wo der Rundweg beginnt und endet; eigener Standort, bekannter Ort, Suche oder Kartenpunkt |
+| Vorschlag | Eine berechnete Route, noch nicht begonnen; sie ändert sich nur auf Wunsch |
+| Laufender Rundgang | Ein begonnener Vorschlag mit dem Stand jedes Stopps |
+| Stopp | Ein Fakt auf der Route: offen, erreicht oder ausgelassen |
+| Abstecher | Ein Fakt am Weg, der kein Stopp ist |
+| Themenroute | Von der Redaktion festgelegte Stoppliste mit Namen |
+
+„Tour“ heißt im Code heute das Tutorial (`lib/app/onboarding/tour_*.dart`). Diese Klassen
+heißen künftig `Tutorial…`, damit das Wort dem Feature `tours` gehört.
+
+**Planen**
+
+1. Umschalter, Planungsblatt, Vorschau und Stopp-Karte sehen aus wie im Prototyp.
+2. Zeiten 60, 90, 120, 180 bleiben, der Regler geht von 30 bis **240** statt 300. Vier Stunden
+   füllt der Planer noch (gemessen 218 Minuten), fünf nicht mehr.
+3. Rechnung: 4,2 km/h, Luftlinie mal **1,35**, **6 Minuten** je Stopp, höchstens 20 Stopps.
+   Mit 1,3 lag die Ansage bei 17 Rundwegen in München und Göttingen zwischen 9 % über und
+   10 % unter dem gemessenen Weg, am Englischen Garten rund 20 % darunter.
+4. In den Topf kommen freigegebene, nicht archivierte Fakten mit Ort. Gesammelte und eigene in
+   Prüfung bleiben draußen, wie heute (`sm:2509-2512`), dazu solche, deren Sammeln noch wartet.
+5. Mindestabstand der Stopps `max(35, 60 + 0,6 × Minuten)` Meter, erstes Teilstück bis 900 m,
+   weitere bis 650 m, bei dünner Lage gelockert auf das 1,5- und Zweifache. So steht es im
+   Prototyp.
+6. **Neu:** Fakten nach Nummer sortieren, bei Gleichstand gewinnt die kleinere. Nach dem
+   Glätten der Reihenfolge noch einmal auffüllen. Ein Stopp bis 50 m vom Start wird Stopp 1.
+7. Ab drei Stopps gibt es einen Rundgang. Darunter steht: „Hier liegen zu wenige Geschichten
+   für einen Rundgang“, mit den drei nächsten Startpunkten. In Göttingen passiert das 3 km
+   vom Marktplatz in 21 von 24 Richtungen, bei 2 km in einer.
+8. Bleibt der Vorschlag über 15 % unter der gewünschten Zeit, sagt das Blatt es: „Mehr als 82
+   Minuten geben die Geschichten hier nicht her.“ Bei Themen: „3 von 6 Stopps passen zu Natur.“
+9. „+ 1 Stopp“ bleibt und zeigt die neue Zeit. Wer die Zeit umstellt, nachdem er Stopps
+   geändert hat, wird gefragt, ob neu geplant werden soll.
+
+**Losgehen und unterwegs**
+
+1. Start weiter als 800 m weg: „Zuerst zum Startpunkt, 2,3 km.“ Ab 10 km lässt sich der
+   Vorschlag ansehen, aber nicht starten, mit Angebot „Hier neu planen“.
+2. Nächster Stopp ist der erste offene **hinter dem zuletzt erreichten**, dann von vorn. Wer
+   zuerst bei 3 ist, geht zu 4; 1 und 2 kommen am Ende. „Auslassen“ steht auf der Karte und
+   im Blatt und lässt sich dort zurücknehmen.
+3. Erreicht heißt gesammelt oder ohne Netz vorgemerkt. Das Aufspringen bleibt bei 18 m und
+   Schritttempo, die Grenze von 50 m und 30 m Genauigkeit beim Sammeln auch.
+4. Liegt ein offener Stopp in den 18 m, gewinnt er vor jedem Nachbarn. Der Nachbar springt
+   erst auf, wenn die Akte des Stopps zu ist.
+5. „Weg zeigen“ holt den Fußweg zum nächsten Stopp und nur zu diesem. Ohne Tipp geht kein
+   Standort hinaus, die Datenschutzerklärung bleibt damit richtig (Abschnitt 4 dort).
+6. Nach dem letzten Stopp heißt das Ziel „Zurück zum Start“. Innerhalb von 50 m oder mit
+   „Hier beenden“ kommt der Abschluss: Stopps, Abstecher, Meter, geplante und echte Zeit.
+7. **Gelaufene Meter:** nur Ortungen bis 30 m Genauigkeit, neuer Punkt erst ab 25 m oder der
+   doppelten Ungenauigkeit, Sprünge über 200 m zählen nicht. Nachgerechnet mit 4,5 m Streuung:
+   im Stehen 0 m, bei 720 m Weg 743 m. Mit den 5 m, die `WalkTrail` heute nutzt, wären es
+   in zehn Minuten Stillstand über 4 km. Das ist der ungünstigste Fall mit unabhängigen Fehlern.
+8. **Ortung weg:** nach 20 Sekunden ohne brauchbare Ortung „Standort wird gesucht“, die letzte
+   Entfernung wird blass, die Uhr läuft weiter. Die Liste der Stopps bleibt bedienbar.
+9. **App beendet:** Beim Öffnen ist der Rundgang da, wo er war, mit einer Zeile „Weiter bei
+   Stopp 4 von 9“. Ist die letzte Ortung über 24 Stunden her, fragt die App einmal:
+   weitergehen oder beenden. Verschwindet ein Fakt inzwischen, gilt sein Stopp als ausgelassen.
+10. Während einer Schnitzeljagd lässt sich kein Rundgang starten und umgekehrt. Beide fragen,
+    ob der andere beendet werden soll.
+11. **Akku:** Die Ortung läuft auf der Karte schon heute in höchster Genauigkeit und stoppt im
+    Hintergrund (P36). Der Rundgang fügt nichts hinzu. In der Hosentasche springt nichts auf (J138).
+
+**Was ohne Fußweg vom Server fehlt.** Der Rundgang funktioniert ganz: planen, gehen, sammeln,
+abschließen. Es fehlt die gezeichnete Straße. Reihenfolge und Zeit beruhen ohnehin auf der
+Luftlinie; ein Umweg über eine Brücke oder um einen Park fällt erst unterwegs auf. Kurze
+Teilstücke halten den Fehler klein, der längste gemessene Umweg war das 3,2-Fache.
+
+**Lassen wir weg:** Rätsel und Hinweise (R6-1, damit entfällt Schritt 44), Belohnung für den
+Abschluss, Sprachführung, Teilen eines Rundgangs, Ziehen der Reihenfolge, Öffnungszeiten.
+Vorlesen vor der Ankunft (heute ab 150 m) entfällt auch: Es nimmt die Geschichte vorweg.
+
+## 5. Vorschlag für die Datenbank (Dairen)
+**Für den Rundgang selbst brauchen wir nichts.** Planen und Gehen laufen auf dem Gerät, Münzen
+bucht `collect_fact`, ohne Netz `record_offline_collection`. `offline-and-sync.md` sieht für
+Tours eine Warteschlange mit Serverstand vor. Unsere Empfehlung ist, darauf zu verzichten:
+Ein gespeicherter Rundgang wäre ein Bewegungsprofil, und kein Nutzen steht dagegen. Damit gibt
+es bei Kontolöschung und Blockieren auf dem Server nichts Neues zu tun.
+
+**Vorhanden:** `app.cities`, `city_texts`, `facts`, `categories`, `genres`, `private.app_languages()`,
+`private.command_receipts`, `private.audit_log`, das Muster der Redaktionsverträge (P93).
+
+**Vorschlag, nur für Inhalte (D40):**
+
+| Tabelle | Spalten | Regeln |
+|---|---|---|
+| `app.tour_starts` | `id uuid`, `city_id`, `slug`, `location geography(point,4326)`, `sort_order`, `status`, `version` | `unique(city_id, slug)`, Status `draft/published/archived` |
+| `app.tour_start_texts` | `tour_start_id`, `language_code`, `name` | Schlüssel auf beide, Name 1 bis 60 Zeichen |
+| `app.tour_routes` | `id uuid`, `city_id`, `slug`, `tour_start_id`, `sort_order`, `status`, `version` | wie oben |
+| `app.tour_route_texts` | `route_id`, `language_code`, `name`, `description` | 1 bis 60 und 1 bis 300 Zeichen |
+| `app.tour_route_stops` | `route_id`, `position smallint`, `fact_id` | `unique(route_id, fact_id)`, `on delete restrict`, Position 1 bis 20 |
+
+- **Lesen:** Views `public.tour_starts` und `public.tour_routes`, `security_invoker`, für
+  `anon` und `authenticated`, nur veröffentlichte Zeilen aus Städten mit Status `live`, Texte
+  in der Form `_i18n` wie bei `public.cities`. Die Route liefert `fact_ids` in Reihenfolge und lässt
+  zurückgezogene Fakten weg. Bleiben unter drei, erscheint sie nicht.
+- **Blockieren:** Die App zeigt nur Stopps, die sie aus `public.facts` kennt. Geschichten
+  blockierter Personen fallen dadurch heraus, ohne eigene Regel.
+- **Schreiben:** `save_editor_tour_start(p_id, p_expected_version, p_payload, p_operation)`,
+  `save_editor_tour_route(…)` mit denselben Parametern, `publish_…` und `archive_…` mit `p_reason`. Rolle
+  `editor` oder `admin`, Quittung und Protokollzeile wie in P93.
+- **Fehler:** `42501 editor role required`, `22023 operation_id required`, `22023 operation_id
+  payload conflict`, `40001 tour route state/version conflict`, `23514 approved complete text
+  required in every app language`, `23514 route needs 3 to 20 published facts of its city`.
+
+**Fußweg über alle Stopps (D41):** `walking-route` nimmt heute `from` und `to`. Ein Feld
+`stops` (1 bis 21 Punkte, aufeinanderfolgende höchstens 10 km auseinander, sonst `400`) holte
+den ganzen Rundweg in **einer** Anfrage statt in bis zu zwölf. Bei 2000 freien Anfragen am Tag ist
+das der Unterschied zwischen rund 170 und 2000 Rundgängen, ohne Neuberechnungen. Zu prüfen
+bleibt, ob der Dienst so viele Zwischenpunkte annimmt.
+Dann ginge aber der ganze Plan hinaus, und die Datenschutzerklärung bekäme einen Satz mehr.
+
+## 6. Aufbau in der App
+`lib/features/tours/` ist leer bis auf `.gitkeep`. Drei Module tragen fast alles:
+
+**Planer** (`application/tour_planner.dart`), reine Funktion ohne Uhr, Zufall und Netz:
+
+```dart
+TourProposal planTour(TourWish wish, Iterable<Fact> facts);
+TourProposal editTour(TourPlan plan, TourEdit edit, Iterable<Fact> facts);
+```
+
+`TourProposal` ist versiegelt: `TourPlanned(plan, shortfall, matchingStops)` oder
+`TooFewStories(found)`. Suche, Lockerung, Glätten und Auffüllen bleiben innen. Vorbild ist
+`hunt_route_generator.dart`.
+
+**Laufender Rundgang** (`domain/entities/tour_run.dart`), unveränderlicher Zustand:
+`run.apply(event, at)` liefert den neuen Stand. Ereignisse: Stopp erreicht, Abstecher gesammelt,
+ausgelassen, wieder aufgenommen, Ortung, am Start, beendet. Nächster Stopp, Meter und Restzeit sind
+abgeleitet. Regeln wie „weiter hinter dem zuletzt erreichten“ stehen nur hier.
+
+**Speicher** (`domain/active_tour_store.dart`), Port mit zwei Adaptern: Schlüsselspeicher und
+Arbeitsspeicher, nach `key_value_active_hunt_store.dart`. Je Konto, mit Version, nur Nummern
+und keine Texte, Unlesbares wird verworfen und gemeldet. Ein Gast, der sich anmeldet, nimmt den
+Rundgang mit, wie bei der Jagd.
+
+**Kein Port für Startpunkte.** Solange es nur die mitgelieferte Liste gibt, wäre er eine leere
+Naht. Er kommt mit D40, wenn der zweite Adapter da ist.
+
+| Stelle | Wiederverwendet |
+|---|---|
+| Startpunkte | `tool/generate_curated_data.dart` erzeugt `tour_starts.g.dart`, Muster `hunt_hotspots.g.dart` |
+| Startpunkt suchen, Karte antippen | `creator/domain/place_search.dart`, `map/domain/map_spot_picker.dart` |
+| Fußweg | `discovery/domain/walking_routes.dart`, `application/way_route.dart` mit „m zu Fuß“ und „m Luftlinie“ |
+| Linie und Nummern | `map/domain/map_route_line.dart`, `map_camera_fit.dart` |
+| Ankunft | `discovery/domain/fact_arrival.dart`, neu: bevorzugte Fakten |
+| Themen | `challenge_genre.dart`; die Zuordnung zieht nach `facts/application`, weil `presentation` privat ist |
+| Umschalter | `map_mode.dart`, `MapTopChrome`, `tutorial_steps.dart` (heute `tour_steps.dart`) |
+
+**Wer kennt wen.** `tours` liest Fakten, Discovery liest vom Rundgang nur `tourRunProvider` aus
+`tours/application`, so wie heute `huntRunningProvider` (ADR-007). Standort, Karte und Suche
+reicht `lib/app/tours/` herein. Blatt und Unterwegs-Karte liegen als `tourOverlay` auf der
+Kartenseite wie `huntOverlay`; eine eigene Route braucht nur der Startpunkt-Picker.
+
+## 7. Arbeitspakete
+Jedes Paket läuft mit `mattpocock-skills:tdd`, getestet wird nur an der genannten Naht. Alle
+bis RG9 gehen ohne Server.
+
+| Paket | Liefert | Naht und Tests | Braucht |
+|---|---|---|---|
+| RG1 | Tutorial-Klassen umbenannt, Themenzuordnung nach `facts` gezogen | vorhandene Tests bleiben grün, kein neues Verhalten | nichts |
+| RG2 | Planer | `planTour`, `editTour`: Zahlen aus dem Prototyp als feste Erwartung, gemischte Eingabe gibt dieselbe Route, zu wenige Fakten, Themen, Zeit, Start am Stopp | RG1 |
+| RG3 | Startpunkte als erzeugte Liste | Werkzeug mit `--check`; jede Stadt mit deutschem und englischem Namen | nichts |
+| RG4 | Laufender Rundgang und Speicher | `TourRun.apply` (3 vor 1, auslassen, Zittern, Sprung, 24 Stunden) und Port-Vertrag für beide Adapter | RG2 |
+| RG5 | Planungsblatt und Startpunkt-Wahl | Widget: Wunsch hinein, Vorschlag heraus; ohne Ortung, zu wenig Geschichten, Englisch, große Schrift | RG2, RG3 |
+| RG6 | Vorschau auf der Karte, Stopps ändern | Widget und Kartenaufträge; vor dem Sammeln erscheint kein Titel | RG5 |
+| RG7 | Unterwegs: Stopp-Karte, Abzeichen, Blatt, Rückweg, Abschluss, Fortsetzen | Widget mit Ersatz-Ortung und Ersatz-Uhr | RG4, RG6 |
+| RG8 | Zusammenspiel mit der Karte: Stopp vor Abstecher, Schild in der Akte, eine Karte unten, Jagd und Rundgang schließen sich aus, Fußweg zum nächsten Stopp | Ankunftsregel als reine Funktion, sonst Kartenseite mit Ersatz hinter `WalkingRoutes` | RG7 |
+| RG9 | Schalter: Umschalter sichtbar, Tutorial-Schritt 3, Texte DE und EN, Satz zur Speicherung am Gerät in der Datenschutzerklärung, Lauf im Emulator mit aufgezeichnetem Weg | Tutorial und Kopfzeile in beiden Stellungen; ein echter Spaziergang mit Akkumessung | RG8 |
+| RG10 | Themenrouten vom Server | Vertragstest der Views, Port für Startpunkte und Routen mit zweitem Adapter | **Dairen, D40**, J137 |
+| RG11 | Ganzer Fußweg in einer Anfrage | Vertragstest der Function gegen Ersatzdienst | **Dairen, D41** |
+
+Vor RG9 bleibt `MapMode.switcherVisible` auf `false`, kein Nutzer sieht etwas. Umgeschaltet
+wird nach einem echten Spaziergang.
+
+## 8. Harte Fragen an den Entwurf
+**Produkt: Anfangs gibt es wenige Fakten. Fällt das nicht auseinander?** Es wird enger. Mit den
+alten Daten kamen 1 km neben dem Göttinger Marktplatz noch 6 bis 7 Stopps in 90 Minuten
+zusammen, 2 km daneben meist 3. Darum die Grenze bei drei Stopps und der Verweis auf Startpunkte.
+Für den neuen Bestand muss die Messung wiederholt werden, sobald er steht.
+
+**Produkt: Warum darf der Rundgang keine Titel zeigen?** Das ist seit Runde 9 entschieden, der
+Titel kommt erst mit dem Sammeln. Fehlt einem Fakt der Anreißer (J127), stehen Kategorie und Entfernung da.
+
+**Spieler, der schummelt: Kann ich mit dem Rundgang Münzen holen?** Nein. Er sendet nichts und
+verdient nichts. Eine vorgetäuschte Ortung hilft beim Sammeln so viel oder wenig wie ohne ihn. Wer alles
+auslässt, liest am Ende „0 von 9 Stopps“.
+
+**Eltern: Schickt die App mein Kind nachts durch den Park oder über eine Schnellstraße?** Der Planer
+kennt weder Tageszeit noch Verkehr. Vor dem ersten Rundgang steht deshalb ein Satz: Die Route
+ist ein Vorschlag, achte auf Verkehr und Wege. Niemand sonst sieht, wo jemand geht.
+
+**Datenschutz: Was entsteht neu?** Am Gerät Startpunkt, Stopp-Nummern, Zeiten und Metersumme,
+aber kein aufgezeichneter Weg. Beenden löscht sie. Bei Abmeldung bleibt der Eintrag unter dem Konto
+liegen, bei Kontolöschung muss er mit weg; RG4 prüft das. An den Server geht nur, was
+„Weg zeigen“ und die Adresssuche heute schon schicken.
+
+**Dairen: Was passiert bei zwei Geräten?** Jedes hat seinen eigenen Rundgang. Sammelt eines
+einen Stopp, gilt er am anderen nach dem nächsten Abgleich als erreicht. Doppelte Münzen
+verhindert `collect_fact`.
+
+**Dairen: Reicht das freie Kontingent?** Je „Weg zeigen“ sind es bis zu zehn Anfragen, bei zwölf
+Stopps im schlechtesten Fall 120. Meist wird es eine je Stopp sein. Der Zähler gegen Missbrauch (J102) wird
+mit dem Rundgang dringender, D41 senkt den Bedarf.
+
+**Führt die Luftlinie nicht über die Isar?** Doch. Der Planer kennt keine Brücken. Von 244
+Teilstücken waren 20 mehr als doppelt so lang wie die Luftlinie. „Auslassen“ fängt das auf,
+beheben könnte es nur ein Routendienst schon beim Planen, und der kostet Kontingent.
+
+## 9. Offene Fragen
+**J136 Wie heißt es überall?** Heute stehen „Rundgang“, „Tour“ und „Stadtführung“ nebeneinander.
+a) deutsch „Rundgang“, englisch „Tour“; b) beide „Tour“; c) englisch „Walk“.
+**Empfehlung: a.** So steht es schon auf dem Umschalter. Der Tutorial-Satz „FACT stellt dir eine
+Tour zusammen“ wird zu „einen Rundgang“.
+
+**J137 Was wird aus den 15 fertigen Routen?** Sie sind heute nur Kreise auf der Karte und halten
+ihr Thema nicht. a) weglassen, bis es echte Themenrouten mit fester Stoppliste gibt; b) als
+Gebiete ohne Themenversprechen übernehmen („Altstadt“, „Schwabing“); c) unverändert übernehmen.
+**Empfehlung: a.** Die alten Fakten werden ohnehin ersetzt. Bekannte Startpunkte und Themenwahl
+decken den Anfang ab, danach zwei bis drei kuratierte Routen je Stadt.
+
+**J138 Handy in der Tasche?** Sperrt sich der Bildschirm, springt kein Stopp auf. a) so lassen
+und beim Start einen Satz dazu zeigen; b) Bildschirm während des Rundgangs wach halten, dafür
+braucht es ein neues Paket und mehr Akku; c) Standort im Hintergrund mit neuer Erlaubnis,
+strengerer Store-Prüfung und neuem Datenschutztext. **Empfehlung: a**, nach dem ersten echten
+Spaziergang neu ansehen und dann eher b als c.
+
+**J139 Kostenlos und unbegrenzt?** In den Runden 12 und 13 steht die Idee „ein Rundgang je Stadt
+frei, mehr mit Stadtpass“. a) alles frei, nichts vorbereiten; b) Zähler und Sperre gleich
+mitbauen. **Empfehlung: a.** Eine Sperre bräuchte einen Serverstand und Rundgänge im Konto, genau
+die Daten, die wir sonst nicht hätten.
+
+**D40 Tabellen für Startpunkte und Themenrouten, und kein Serverstand für den Rundgang?**
+a) beides wie in Abschnitt 5; b) Inhalte dauerhaft in der App mitliefern; c) auch den laufenden
+Rundgang speichern. **Empfehlung: a.** Bis die Tabellen da sind, liefert die App die Startpunkte
+mit. Die Zeile „Tours“ in `offline-and-sync.md` wäre dann anzupassen.
+
+**D41 `walking-route` um `stops` erweitern?** a) jetzt nicht, je Teilstück fragen; b) gleich
+erweitern. **Empfehlung: a**, bis der Schlüssel eingerichtet ist und echte Zahlen da sind. Wird
+das Kontingent knapp, ist b der erste Hebel.
