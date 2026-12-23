@@ -255,7 +255,7 @@ Alles als Text oder Foto eines Ortes, nichts davon als Darstellung.
 | Grobe Sprache | Nein | Redaktionelle Texte; Geschichten von Nutzern werden vor dem Erscheinen geprüft |
 | Drogen, Alkohol, Tabak | Ja, Erwähnung von Alkohol | Brauereien, Hofbräuhaus, Weißbier; keine Aufforderung zum Trinken |
 | Anstößige Symbole | Nein | NS-Geschichte nur als Text, keine Symbole [PRÜFEN: Bilder zu Fakten erscheinen heute nie (D4); kommen sie, neu prüfen] |
-| Können Nutzer miteinander interagieren oder Inhalte austauschen? | Ja | Eingereichte Geschichten erscheinen nach Prüfung; Benutzernamen stehen in der Rangliste und, wenn die Person es will, an ihrer Geschichte (P111). Kein Chat, keine Kommentare (E3). Melden und Blockieren seit P84 (Server noch nicht live, D35). |
+| Können Nutzer miteinander interagieren oder Inhalte austauschen? | Ja | Eingereichte Geschichten erscheinen nach Prüfung; Benutzernamen stehen in der Rangliste und, wenn die Person es will, an ihrer Geschichte (P111). Kein Chat, keine Kommentare (E3). Melden und Blockieren seit P84 (Server live seit 23.12.2026). |
 | Teilt die App den aktuellen Standort mit anderen? | Nein | Der Ort einer eingereichten Geschichte wird erst nach Prüfung öffentlich, mit dem Benutzernamen nur, wenn die Person ihn dafür einschaltet (P111). Man stellt ihn selbst ein, und der Creator sagt vor dem Einreichen, dass ihn danach alle sehen (P99, J84). |
 | Digitale Käufe | Nein | |
 | Uneingeschränkter Internetzugang | Nein | Links öffnen im Browser des Systems; die WebView zeigt nur die lokale Spielfigur |

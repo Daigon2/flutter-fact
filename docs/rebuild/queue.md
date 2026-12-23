@@ -476,9 +476,10 @@ und Dairen und nie im Repository. Reihenfolge nach Vorlaufzeit.
   Function `place-search`, eingeschaltet mit `--dart-define=PLACE_SEARCH=ors`. Bis
   dahin bleibt Photon von komoot, das nur für gelegentliche Suchen gedacht ist.
   Vor dem Start: HeiGIT fragen (J101), zehn Suchen vergleichen, umschalten (J103).
-- [~] **P111 Name an der eigenen Geschichte, Münzen nach der Freigabe** (P108, E-283).
-  Schalter ab Werk aus, Betrag vom Server, vorher Nutzungsbedingungen 8.4 und
-  Datenschutz ändern.
+- [x] **P111 Name an der eigenen Geschichte, Münzen nach der Freigabe** (P108, E-283).
+  Erledigt am 23.12.2026 (`docs/rebuild/p111-name-und-muenzen.md`): Schalter „Mit meinem
+  Namen“, ab Werk aus, nach der Freigabe jederzeit änderbar, „Erzählt von …“ an der
+  Geschichte, Betrag vom Server. Rechtstexte in beiden Sprachen angepasst.
 - [x] **P104 Eigene Geschichten erkennen** (E-260). Erledigt am 23.12.2026, zusammen
   mit P101: An der eigenen Geschichte steht weder Melden noch Blockieren. Wirkt,
   weil P108 seit dem 23.12.2026 live ist.

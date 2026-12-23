@@ -823,6 +823,28 @@ entscheidet.“ Ich schreibe die Migration nach deinem Ja, als PR zur Prüfung.
 
 ## An Janek
 
+### J107 Eine Geschichte während der Prüfung zurückziehen?
+**Lage (P111, E-314):** Ist eine Geschichte abgeschickt, lässt sie sich in der App erst
+wieder ändern, wenn die Redaktion entschieden hat. Der Server könnte sie vorher
+zurückgeben.
+
+**Empfehlung:** Für den Start reicht eine Mail an support@. Den Knopf baue ich, wenn
+jemand danach fragt.
+
+### J106 Hinweis zum Blockieren am Namensschalter
+**Lage (P111):** „Blockiert dich jemand an dieser Geschichte, verschwinden für diese Person
+auch deine Geschichten ohne Namen. Daran kann sie merken, von wem die sind.“ Das macht
+die Karte länger, ist aber die Wahrheit.
+
+**Empfehlung, so gebaut:** behalten. Er steht im Creator erst da, wenn der Schalter an ist.
+
+### J105 Wortlaut zu Name und Münzen
+**Lage (P111):** „Mit meinem Namen“, „Erzählt von anna_9“, englisch „Show my name“, „Told
+by anna_9“. Dazu „50 Münzen, wenn jemand aus der Redaktion deine Geschichte freigibt. Für
+selbst freigegebene gibt es keine.“
+
+**Empfehlung, so gebaut:** so lassen.
+
 ### J103 Wann wechselt die Adresssuche zu openrouteservice?
 **Lage (P109):** Beide Dienste sind eingebaut, gewählt wird beim Bauen der App. Wie gut
 der neue in Dörfern und bei Hausnummern trifft, weiß noch niemand.
