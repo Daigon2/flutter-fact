@@ -44,10 +44,12 @@ import 'package:fact_app/features/discovery/application/location_prime_providers
 import 'package:fact_app/features/discovery/application/map_daily_providers.dart';
 import 'package:fact_app/features/discovery/application/map_kiosk_effects.dart';
 import 'package:fact_app/features/discovery/application/map_orientation_providers.dart';
+import 'package:fact_app/features/discovery/application/way_route.dart';
 import 'package:fact_app/features/discovery/data/key_value_location_prime_store.dart';
 import 'package:fact_app/features/discovery/data/key_value_map_daily_activity_store.dart';
 import 'package:fact_app/features/discovery/data/key_value_map_daily_speech_store.dart';
 import 'package:fact_app/features/discovery/data/key_value_map_orientation_store.dart';
+import 'package:fact_app/features/discovery/data/server_walking_routes.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/user_location_providers.dart';
 import 'package:fact_app/features/facts/application/collected_facts_providers.dart';
 import 'package:fact_app/features/facts/application/fact_providers.dart';
@@ -683,6 +685,12 @@ List<Override> productionOverrides({
     ),
     // P107: wer Adressen sucht. Hier und nur hier wird der Anbieter gewählt.
     placeSearchProvider.overrideWith(placeSearchOf),
+    placeSearchCreditProvider.overrideWith(placeSearchCreditOf),
+    // P41: der Fußweg zu „Weg zeigen“. Ohne diesen Override bliebe es überall
+    // bei der Luftlinie, ohne Fehler.
+    walkingRoutesProvider.overrideWith(
+      (ref) => ServerWalkingRoutes(ref.watch(guestFunctionsProvider)),
+    ),
     creatorCityAtProvider.overrideWith(creatorCityAtOf),
     creatorCitiesKnownProvider.overrideWith(creatorCitiesKnownOf),
     creatorMapStartProvider.overrideWith(creatorMapStartOf),

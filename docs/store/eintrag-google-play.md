@@ -205,7 +205,7 @@ immer anfallen; sonst bei E-Mail, Nutzer-IDs und Spielaktionen „erforderlich�
 
 | Kategorie, Datentyp | Erhoben | Geteilt | Zweck | Optional | Was genau, Beleg |
 |---|---|---|---|---|---|
-| Standort, **genauer Standort** | Ja | Nein | App-Funktionen; Betrugsprävention und Sicherheit | optional | Beim Sammeln Breite, Länge, Genauigkeit, Messzeit an `collect_fact`; gespeichert wird nur eine Prüfsumme, aber die Sammlung zeigt Ort und Zeit (E-238). Beim Einreichen einer Geschichte wird der eingestellte Ort in `app.fact_submissions.draft_payload` gespeichert; voreingestellt ist der eigene Standort, man kann eine Adresse suchen oder eine andere Stelle auf der Karte wählen (P99, P107). Nur im Vordergrund. Nicht flüchtig, wegen der Geschichten. |
+| Standort, **genauer Standort** | Ja | Nein | App-Funktionen; Betrugsprävention und Sicherheit | optional | Beim Sammeln Breite, Länge, Genauigkeit, Messzeit an `collect_fact`; gespeichert wird nur eine Prüfsumme, aber die Sammlung zeigt Ort und Zeit (E-238). Beim Einreichen einer Geschichte wird der eingestellte Ort in `app.fact_submissions.draft_payload` gespeichert; voreingestellt ist der eigene Standort, man kann eine Adresse suchen oder eine andere Stelle auf der Karte wählen (P99, P107). Bei „Weg zeigen“ geht der Standort auf etwa zehn Meter gerundet über unseren Server an openrouteservice (HeiGIT), ohne Konto und IP-Adresse (P41) [PRÜFEN: „geteilt“, falls HeiGIT nicht in unserem Auftrag verarbeitet]. Nur im Vordergrund. Nicht flüchtig, wegen der Geschichten. |
 | Standort, ungefährer Standort | Nein | Nein | | | Kein `ACCESS_BACKGROUND_LOCATION`, keine Ableitung aus der IP. Heimatort und Zeitzone siehe unten. |
 | Personenbezogene Daten, **E-Mail-Adresse** | Ja | Nein | App-Funktionen; Kontoverwaltung | optional | Anmeldung, Bestätigungs- und Passwort-Mails |
 | Personenbezogene Daten, **Nutzer-IDs** | Ja | Nein | App-Funktionen; Kontoverwaltung | optional | Benutzername, zufällige öffentliche Kennung, Konto-ID von Supabase |
@@ -230,7 +230,8 @@ Sichtbarkeit noch als „vom Nutzer veranlasst“ ansieht; sonst Benutzername al
 „geteilt“ angeben]
 
 **Nicht im Formular, aber in der Erklärung:** OpenFreeMap bekommt beim Laden
-der Karte die IP-Adresse, Photon (komoot GmbH) bei der Adresssuche im Creator. Die Bilder der Stadt-Einführungen liegen seit P95 in
+der Karte die IP-Adresse, Photon (komoot GmbH) bei der Adresssuche im Creator.
+openrouteservice bekommt sie nicht, dort fragt unser Server (P41). Die Bilder der Stadt-Einführungen liegen seit P95 in
 der App und werden nicht mehr geladen. Google fragt die
 IP-Adresse nicht als eigenen Datentyp ab, solange daraus kein Standort
 abgeleitet wird.

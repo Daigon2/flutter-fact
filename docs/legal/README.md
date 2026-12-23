@@ -59,8 +59,10 @@ Datenbank wurde nicht angesehen.
 | Keine Käufe gegen Geld | Keine Bezahl-Abhängigkeit in `pubspec.yaml`; Kiosk kauft mit Münzen (`buy_cosmetic_item`) |
 | OpenFreeMap | `assets/map/fact_map_style.json`, `fact_map_style_night.json` (Kacheln, Schriften, Symbole von `tiles.openfreemap.org`) |
 | Adresssuche: Text ab drei Zeichen, Sprache, Kartenmitte auf eine Nachkommastelle, IP-Adresse, kein eigener Standort; nichts am Gerät gespeichert (P107) | `PlaceQuery` in `lib/features/creator/domain/place_search.dart`, `lib/features/creator/data/photon_place_search.dart`; Wahl des Anbieters in `lib/app/creator/place_search_choice.dart`. **Gilt nur, solange Photon der Anbieter ist** |
+| Fußweg: gerundeter Standort und Ziel über die eigene Edge Function an openrouteservice, ohne IP-Adresse und Konto, nichts gespeichert, höchstens zehn Anfragen je gezeigtem Weg, nicht über zehn Kilometer; auch an unseren Server geht keine Sitzung, nur der öffentliche Schlüssel (`guestFunctionsProvider` in `lib/services/supabase/supabase_providers.dart`) (P41) | `WalkingQuestion` in `lib/features/discovery/domain/walking_routes.dart`, `lib/features/discovery/application/way_route.dart`, `supabase/functions/walking-route/`; `docs/rebuild/p41-fussweg.md` |
+| Adresssuche mit `PLACE_SEARCH=ors`: über die eigene Edge Function; Text und Treffer zehn Minuten verwendet, gelöscht mit der nächsten Suche oder dem Ende der Instanz (P109) | `lib/features/creator/data/server_place_search.dart`, `supabase/functions/place-search/memory.ts` |
 | Bilder der Stadt-Einführungen kommen mit der App, kein Abruf bei Wikimedia | seit P95: `assets/city/`, `lib/features/city/application/city_pictures.dart`; `city_pictures_test.dart` sperrt Netzbilder unter `lib/features/city`. Links in den Nachweisen öffnen nur auf Tipp (`city_picture_credit.dart`) |
-| Keine weiteren fremden Hosts außer Kartenkacheln und Adresssuche | `Image.network` steht nur noch in `lib/features/facts/presentation/pages/fact_page.dart` für Bilder zu Fakten; keine Migration liefert dafür eine Adresse (siehe unten). Schriften liegen in `assets/fonts/`, Three.js in `assets/avatar/three.min.js`, kein Netzaufruf in `assets/avatar/index.html` |
+| Keine weiteren fremden Hosts außer Kartenkacheln und Adresssuche; openrouteservice fragt nur der Server | `Image.network` steht nur noch in `lib/features/facts/presentation/pages/fact_page.dart` für Bilder zu Fakten; keine Migration liefert dafür eine Adresse (siehe unten). Schriften liegen in `assets/fonts/`, Three.js in `assets/avatar/three.min.js`, kein Netzaufruf in `assets/avatar/index.html` |
 | Sprachausgabe auf dem Gerät | `flutter_tts` in `lib/services/speech/flutter_tts_speech_service.dart` |
 | Teilen über das System, Link ohne Person | `lib/services/share/share_links.dart`, `share_plus_link_sharer.dart`; J80 |
 | Gerätespeicher | Schlüssel `fact_*` in `lib/**/key_value_*_store.dart`; Trennung je Konto `storageKeyFor` |
@@ -73,9 +75,10 @@ Datenbank wurde nicht angesehen.
 
 ## Offene Punkte `[PRÜFEN]`
 
-Gezählt über alle zehn Seiten: 110 Stellen, 55 je Sprache (Datenschutz 26,
+Gezählt über alle zehn Seiten: 114 Stellen, 57 je Sprache (Datenschutz 28,
 Bedingungen 14, Hilfe 5, Impressum 5, Löschseite 5; Stand nach P95, mit den
-Stellen zu Sentry aus P88 und zur Adresssuche aus P107, ohne die zu Wikimedia). Inhaltlich
+Stellen zu Sentry aus P88, zur Adresssuche aus P107 und zu openrouteservice aus P41
+und P109, ohne die zu Wikimedia). Inhaltlich
 sind es diese:
 
 **Vor dem Veröffentlichen zwingend:**
@@ -100,9 +103,14 @@ sind es diese:
    abschalten, den Vertrag zur Auftragsverarbeitung schließen und
    `[SENTRY-FRIST]` eintragen. Einwilligung oder Schalter: J87.
 
-   **Adresssuche** (P107, P109): Vor dem Start wechselt der Anbieter. Dann
-   Datenschutz 9.8 auf Deutsch und Englisch neu schreiben, ebenso die Angaben in
-   beiden Store-Formularen und den Satz unter dem Suchfeld.
+   **Adresssuche** (P107, P109): Vor dem Start wechselt der Anbieter. Mit
+   `PLACE_SEARCH=ors` entfällt Datenschutz 9.8, und die Absätze zur Adresssuche in 9.9 gelten.
+   Dazu die Angaben in beiden Store-Formularen anpassen. Der Satz unter dem Suchfeld
+   wechselt von selbst.
+
+   **Fußweg** (P41): Mit HeiGIT klären, ob ein Vertrag zur Auftragsverarbeitung
+   nötig ist, was protokolliert wird und ob die gewerbliche Nutzung im freien
+   Kontingent erlaubt ist.
 
 **Rechtliche Einschätzung durch Janek oder eine Fachperson:**
 

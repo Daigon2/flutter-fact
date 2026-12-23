@@ -142,7 +142,15 @@ dart format --output=none --set-exit-if-changed lib test tool
 flutter analyze --fatal-infos
 flutter test
 dart run tool/check_architecture.dart
+node --test "supabase/functions/tests/*-test.ts"
 ```
+
+The last line covers the Edge Functions in `supabase/functions/` (Gate 4b). It
+needs Node 22.18 or newer, no package and no Deno: only the `index.ts` files
+may use `Deno`, and a test enforces that. It does not start the Edge Runtime.
+After a change to an `index.ts` or to the key check, run
+`supabase functions serve` locally as well; what to look at is in
+`docs/rebuild/p41-fussweg.md`, section 7.
 
 ### Database gates (job `schema`)
 

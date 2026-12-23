@@ -5,7 +5,7 @@
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>To show you what happened right where you are standing, FACT needs your location. FACT only receives it in two cases: when you collect a story, to check that you are really there, and as the place of a story you submit yourself. We save that place. You can also pick a different spot on the map for it.</string>
+	<string>To show you what happened right where you are standing, FACT needs your location. FACT only receives it when you do something that needs it. When you collect a story, we use it to check that you are really there. While you have FACT show you the way to a story, it goes through our server to openrouteservice, a service that works out the walking route. A story you submit yourself is saved with its place. That is your location unless you pick a different spot on the map.</string>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<key>CFBundleDevelopmentRegion</key>

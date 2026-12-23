@@ -29,7 +29,8 @@ riddles from our server (section 9.1) and map tiles from OpenFreeMap (9.4). The
 pictures in city introductions are part of the app (9.5). As with any request on the
 internet, each of these servers receives your IP address and technical details
 of the request. Guests collect on the device only, so your location is not sent
-to us. If you later create an account or sign in, the app moves your guest
+to us when you do. If you ask the app to show you the way, your location is sent
+even without an account (section 4). If you later create an account or sign in, the app moves your guest
 collection into your account once. Only the numbers of the facts are sent to
 us, no location.
 
@@ -82,7 +83,7 @@ location while it is open, never in the background.
 On your device, the app uses your location for the map, the distance to facts,
 the scavenger hunt and the compass. None of this sends it to us.
 
-**A location is sent to us in exactly two cases:**
+**A location is sent to us in exactly three cases:**
 
 1. **When you collect with an account.** The app sends latitude, longitude,
    the accuracy of the reading, the time of the reading and the number of the
@@ -100,8 +101,17 @@ the scavenger hunt and the compass. None of this sends it to us.
    on the map (section 6). If you choose a different spot, we do not learn where
    you are yourself. Section 9.8 explains what happens when you search for an
    address.
+3. **When you tap “Show the way”.** The app sends your location, rounded to about
+   ten metres, and the place of the fact to our server. The server uses them to ask
+   the service openrouteservice for the walking route (section 9.9). As long as you
+   have the way shown and the map is visible, the app sends your current location
+   again: when you stray from the route, or when no route has arrived yet and you
+   have walked at least 100 metres further. That is ten requests at most until you
+   hide the way or pick another destination. The app does not include any details of
+   your account, even if you are signed in. We store neither your location nor the
+   route. The app does not ask for places more than ten kilometres away.
 
-The card that explains location in the app names the same two cases.
+The card that explains location in the app names the same three cases.
 
 The legal basis is Art. 6(1)(b) GDPR. You grant access to location on the
 device through your operating system's permission prompt.
@@ -257,6 +267,35 @@ until you close it.
 The legal basis is Art. 6(1)(f) GDPR; our legitimate interest is letting you find
 a place by its address. [PRÜFEN: address, server location and logging; we found
 nothing published by komoot about this for the service]
+
+### 9.9 openrouteservice (walking routes)
+
+The walking route to a fact is worked out by openrouteservice, a service of HeiGIT
+gGmbH in Heidelberg, Germany. Our server asks it in the cases named in section 4. The
+service receives your location, rounded to about ten metres, and the place of the
+fact. It does not receive your IP address or any details of your account, because
+the request comes from our server.
+
+The legal basis is Art. 6(1)(b) GDPR: the route you ask for cannot be worked out
+without your location. [PRÜFEN: address, data processing agreement or separate
+responsibility, logging and retention at HeiGIT]
+
+[PRÜFEN: this paragraph and the next only apply once the app is built with
+`PLACE_SEARCH=ors`. Section 9.8 is then removed] If you search for an address while
+submitting a story, that search also goes through our server to openrouteservice.
+This starts at three characters and happens while you type. The service receives the
+text you typed, the app's language and the centre of the map section, roughly
+rounded to about ten kilometres. It does not receive your IP address or any details
+of your account.
+
+Our server keeps the text and the results in memory and uses them for ten minutes, so
+that identical searches are not sent twice. After that it deletes them with the next
+search it answers, or when the program ends. It does not record who searched. The app
+remembers results until you close it. The legal basis is
+Art. 6(1)(f) GDPR; our legitimate interest is letting you find a place by its
+address.
+
+Routes and addresses: © openrouteservice by HeiGIT, data from OpenStreetMap.
 
 ## 10. What is stored on your device
 

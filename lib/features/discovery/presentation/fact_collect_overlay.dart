@@ -75,6 +75,7 @@ import 'package:fact_app/features/discovery/application/fact_collect_limits.dart
 import 'package:fact_app/features/discovery/application/map_daily_providers.dart';
 import 'package:fact_app/features/discovery/application/map_kiosk_effects.dart';
 import 'package:fact_app/features/discovery/application/next_fact.dart';
+import 'package:fact_app/features/discovery/application/way_route.dart';
 import 'package:fact_app/features/discovery/domain/fact_arrival.dart';
 import 'package:fact_app/features/discovery/domain/map_daily.dart';
 import 'package:fact_app/features/discovery/presentation/fact_auto_collect.dart';
@@ -235,12 +236,12 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
   /// und dort ist `ref` nicht mehr zu benutzen.
   late final MapHost _host;
 
-  /// Ob die Linie des Wegs gerade beim Host liegt (P27d).
+  /// Die Linie des Wegs, die gerade beim Host liegt (P27d), oder `null`.
   ///
-  /// Damit ein Löschen ohne Linie nicht `removeRouteLine` ruft. Der Host
-  /// verkraftet das, aber ein Aufruf ohne Anlass wäre in jeder Auswertung
-  /// der Aufrufe ein falscher Befund.
-  bool _lineShown = false;
+  /// Damit ein Löschen ohne Linie nicht `removeRouteLine` ruft und dieselbe
+  /// Linie nicht zweimal gesetzt wird: eine Ortung ändert Standort und Fußweg,
+  /// und beide ziehen sie nach (P41).
+  MapRouteLine? _shownLine;
 
   /// Ob gerade gesammelt wird.
   ///
@@ -397,9 +398,22 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
     // vergessene ließe eine Linie ohne Weg liegen. Er hält den Provider
     // nebenbei am Leben, der sonst als `autoDispose` mit dem letzten
     // Beobachter verschwände.
-    ref.listenManual<FactWay?>(
-      factWayProvider,
-      (FactWay? previous, FactWay? next) => _syncRouteLine(),
+    ref.listenManual<FactWay?>(factWayProvider, (
+      FactWay? previous,
+      FactWay? next,
+    ) {
+      if (next == null) {
+        ref.read(wayRouteProvider.notifier).clear();
+      } else {
+        _followWay(next);
+      }
+      _syncRouteLine();
+    });
+
+    // P41: die Antwort des Servers ersetzt die Luftlinie.
+    ref.listenManual<WayRoute>(
+      wayRouteProvider,
+      (WayRoute? previous, WayRoute next) => _syncRouteLine(),
     );
 
     // **`listenManual` mit `fireImmediately` und nicht `ref.listen` im
@@ -523,9 +537,9 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
     // die Linie liegt aber beim Host, und die Registry hebt sie auf. Ohne
     // diese Zeile stünde sie beim nächsten Kartenbildschirm wieder da, ohne
     // Karte zum Ballon und ohne Zielpin.
-    if (_lineShown) {
+    if (_shownLine != null) {
       _host.removeRouteLine(factWayLineId);
-      _lineShown = false;
+      _shownLine = null;
     }
     _revealTimer?.cancel();
     _revealTimer = null;
@@ -1183,6 +1197,9 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
       ref.watch(collectedFactsProvider),
     );
     final double? distance = decision.distanceInMeters;
+    final String? wayLength = wayActive && !near
+        ? _wayLengthOf(ref.watch(wayRouteProvider), strings)
+        : null;
     final String verb = strings.text(
       wayActive ? 'map.cta.hideWay' : 'tour.cta.showWay',
     );
@@ -1191,7 +1208,7 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
         : teaser.inOverview
         // In der Übersicht ohne Entfernung (`mapCardCta`, `:4979-4983`).
         ? strings.text('map.cta.backToMe')
-        : distance == null
+        : distance == null || wayLength != null
         ? verb
         : '${formatFactTeaserDistance(distance)} · $verb';
     return FactTeaserCard(
@@ -1209,6 +1226,7 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
           ? strings.text('map.tooFast')
           : _hookOf(teaser.factId) ?? strings.text('map.teaser.fallback'),
       cta: cta,
+      wayLength: wayLength,
       collapseLabel: strings.text('map.nfb.collapse'),
       onOpen: () => _onTeaserAction(teaser),
       onCollapse: near ? null : _collapseCard,
@@ -1216,6 +1234,21 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
           ? FactTeaserEntrance.expand
           : FactTeaserEntrance.fade,
     );
+  }
+
+  /// Was die Zahl zum gezeigten Weg bedeutet (P41), `null` ohne Fußwege.
+  static String? _wayLengthOf(WayRoute route, AppStrings strings) {
+    final double? meters = route.meters;
+    return meters == null
+        ? null
+        : strings.text(
+            route.kind == WayRouteKind.onFoot
+                ? 'map.way.onFoot'
+                : 'map.way.beeline',
+            params: <String, String>{
+              'distance': formatFactTeaserDistance(meters),
+            },
+          );
   }
 
   /// Der Hook zu [factId] **nur** in der Sprache der App, oder `null` (P28).
@@ -1475,6 +1508,7 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
     }
     final MapPosition user = mapPositionOf(fix);
     if (!factTapCollectsAt(user.distanceInMetersTo(way.target))) {
+      _followWay(way);
       _syncRouteLine();
       return;
     }
@@ -1485,18 +1519,32 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
     }
   }
 
-  /// Zieht die Linie beim Host nach: Luftlinie Nutzer → Ziel, solange es
-  /// einen Weg und eine Ortung gibt, sonst keine.
+  /// Sagt dem Fußweg, wo der Nutzer steht (P41). Wann daraus eine Anfrage
+  /// wird, entscheidet `way_route.dart`; bei verdeckter Karte nie.
+  void _followWay(FactWay way) {
+    final DevicePosition? fix = _fix;
+    if (fix != null) {
+      ref
+          .read(wayRouteProvider.notifier)
+          .follow(
+            user: mapPositionOf(fix),
+            target: way.target,
+            mayAsk: _mapTabVisible && _routeIsCurrent,
+          );
+    }
+  }
+
+  /// Zieht die Linie beim Host nach, solange es einen Weg und eine Ortung
+  /// gibt: den Fußweg, wenn einer da ist (P41), sonst die Luftlinie.
   ///
   /// Mit Ortung und ohne Weg ist die Linie weg; mit Weg und ohne Ortung
-  /// bleibt sie, wo sie ist, bis zum ersten Fix. Der Fußweg (ORS, J7) ersetzt
-  /// die Luftlinie erst mit P41.
+  /// bleibt sie, wo sie ist, bis zum ersten Fix.
   void _syncRouteLine() {
     final FactWay? way = ref.read(factWayProvider);
     if (way == null) {
-      if (_lineShown) {
+      if (_shownLine != null) {
         _host.removeRouteLine(factWayLineId);
-        _lineShown = false;
+        _shownLine = null;
       }
       return;
     }
@@ -1504,13 +1552,17 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
     if (fix == null) {
       return;
     }
-    _host.setRouteLine(
-      MapRouteLine(
-        id: factWayLineId,
-        path: <MapPosition>[mapPositionOf(fix), way.target],
-      ),
+    final WayRoute route = ref.read(wayRouteProvider);
+    final MapRouteLine line = MapRouteLine(
+      id: factWayLineId,
+      path: route.kind == WayRouteKind.onFoot
+          ? route.path
+          : <MapPosition>[mapPositionOf(fix), way.target],
     );
-    _lineShown = true;
+    if (line != _shownLine) {
+      _host.setRouteLine(line);
+      _shownLine = line;
+    }
   }
 
   /// Die Karte hat sich bewegt (P27d).
