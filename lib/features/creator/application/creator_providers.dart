@@ -703,9 +703,13 @@ final FutureProviderFamily<List<MySubmission>, String> _submissionsOfProvider =
       Ref ref,
       String account,
     ) async {
+      ref.read(myStoriesRefreshProvider)._noteLoad();
       final List<MySubmission> stories = await ref
           .watch(submissionRepositoryProvider)
           .mine(account);
+      if (ref.mounted) {
+        ref.read(storiesOnMapRefreshProvider)._noteList(account, stories);
+      }
       _retryDiscards(ref);
       return stories;
     });
@@ -728,21 +732,91 @@ final mySubmissionsProvider = Provider<AsyncValue<List<MySubmission>?>>((ref) {
 /// Was davon in „Meine Geschichten“ steht, `null` ohne Konto und solange nichts
 /// geladen ist. Verworfenes und Zurückgezogenes fehlt, denn das hat jemand
 /// gelöscht; vor P108 bleibt alles, wie es war.
+///
+/// Von jeder Geschichte steht nur die neueste Fassung da (E-334): eine
+/// zurückgegebene fehlt, sobald ihre Überarbeitung in derselben Liste steht,
+/// auch als Entwurf. Ist die weg, kommt die alte wieder. Nennt der Server eine
+/// neue, die noch nicht in der Liste ist, bleibt die alte: lieber kurz die alte
+/// als gar keine.
 final myStoriesProvider = Provider<List<MySubmission>?>((ref) {
   final Set<String> discards = ref.watch(creatorDiscardsProvider);
-  final List<MySubmission>? stories = ref.watch(mySubmissionsProvider).value;
-  return stories == null
-      ? null
-      : <MySubmission>[
-          for (final MySubmission story in stories)
-            if (!story.isReadable ||
-                (story.state != SubmissionState.withdrawn &&
-                    !(story.isUnsent && discards.contains(story.id))))
-              discards.contains(story.revisedBy?.id)
-                  ? story.withoutSuccessor
-                  : story,
-        ];
+  final List<MySubmission>? all = ref.watch(mySubmissionsProvider).value;
+  if (all == null) {
+    return null;
+  }
+  final List<MySubmission> stories = <MySubmission>[
+    for (final MySubmission story in all)
+      if (!story.isReadable ||
+          (story.state != SubmissionState.withdrawn &&
+              !(story.isUnsent && discards.contains(story.id))))
+        story,
+  ];
+  final Set<String> ids = <String>{
+    for (final MySubmission story in stories) story.id,
+  };
+  return <MySubmission>[
+    for (final MySubmission story in stories)
+      if (!ids.contains(story.revisedBy?.id))
+        discards.contains(story.revisedBy?.id) ? story.withoutSuccessor : story,
+  ];
 });
+
+/// Lädt „Meine Geschichten“ neu, wenn das Reisebuch aufgeht (E-333).
+final myStoriesRefreshProvider = Provider<MyStoriesRefresh>(MyStoriesRefresh._);
+
+/// Siehe [myStoriesRefreshProvider].
+class MyStoriesRefresh {
+  MyStoriesRefresh._(this._ref);
+
+  /// So lange gilt eine geladene Liste als frisch. Wer zwischen den Reitern hin
+  /// und her tippt, fragt sonst jedes Mal.
+  static const Duration pause = Duration(seconds: 15);
+
+  final Ref _ref;
+  DateTime? _loadedAt;
+
+  void _noteLoad() => _loadedAt = _ref.read(creatorClockProvider)();
+
+  /// „Meine Geschichten“ ist zu sehen. Die alte Liste bleibt stehen, bis die
+  /// neue da ist, auch wenn die scheitert.
+  void onOpen() {
+    final String? account = _ref.read(creatorAccountProvider);
+    final DateTime? loadedAt = _loadedAt;
+    if (account == null ||
+        // Lädt schon oder zum ersten Mal.
+        _ref.read(_submissionsOfProvider(account)).isLoading ||
+        (loadedAt != null &&
+            _ref.read(creatorClockProvider)().difference(loadedAt).abs() <
+                pause)) {
+      return;
+    }
+    _ref.invalidate(_submissionsOfProvider(account));
+  }
+
+  /// Jemand hat [story] geöffnet und weiß damit mehr als die Liste. Verglichen
+  /// wird nur nach dem Laden der Geschichte, also höchstens eine Abfrage je
+  /// geöffneter Seite, auch wenn die Liste danach noch immer alt ist.
+  void _noteStory(String account, MyStory story) {
+    if (!_ref.exists(_submissionsOfProvider(account))) {
+      return;
+    }
+    final AsyncValue<List<MySubmission>> list = _ref.read(
+      _submissionsOfProvider(account),
+    );
+    final List<MySubmission>? stories = list.value;
+    if (list.isLoading || stories == null) {
+      return;
+    }
+    for (final MySubmission known in stories) {
+      if (known.id == story.id &&
+          known.state == story.state &&
+          known.revisedBy == story.revisedBy) {
+        return;
+      }
+    }
+    _ref.invalidate(_submissionsOfProvider(account));
+  }
+}
 
 final FutureProviderFamily<List<MySubmission>, String> _waitingOfProvider =
     FutureProvider.autoDispose.family<List<MySubmission>, String>((
@@ -819,6 +893,32 @@ class StoriesOnMapRefresh {
     _ref.invalidate(_waitingOfProvider(account));
   }
 
+  /// „Meine Geschichten“ kam neu vom Server. Ist dort entschieden, was die
+  /// Karte noch als wartend zeigt, lädt sie einmal nach, und der Kontostand
+  /// auch.
+  void _noteList(String account, List<MySubmission> stories) {
+    final Set<String>? waiting = _ids[account];
+    if (waiting == null ||
+        !_ref.exists(_waitingOfProvider(account)) ||
+        _ref.read(_waitingOfProvider(account)).isLoading) {
+      return;
+    }
+    final Set<String> decided = <String>{
+      for (final MySubmission story in stories)
+        if (story.state != SubmissionState.submitted &&
+            waiting.contains(story.id))
+          story.id,
+    };
+    if (decided.isEmpty) {
+      return;
+    }
+    // Schon gemeldet, die Karte meldet sie nicht noch einmal.
+    _ids[account] = waiting.difference(decided);
+    _ref
+      ..read(storyDecidedProvider)(account)
+      ..invalidate(_waitingOfProvider(account));
+  }
+
   void _noteStories(String account, List<MySubmission> stories) {
     final Set<String> ids = <String>{
       for (final MySubmission story in stories) story.id,
@@ -844,8 +944,15 @@ class StoriesOnMapRefresh {
 final FutureProviderFamily<MyStory, ({String account, String id})>
 myStoryProvider = FutureProvider.autoDispose
     .family<MyStory, ({String account, String id})>(
-      (Ref ref, ({String account, String id}) key) =>
-          ref.watch(submissionRepositoryProvider).story(key.account, key.id),
+      (Ref ref, ({String account, String id}) key) async {
+        final MyStory story = await ref
+            .watch(submissionRepositoryProvider)
+            .story(key.account, key.id);
+        if (ref.mounted) {
+          ref.read(myStoriesRefreshProvider)._noteStory(key.account, story);
+        }
+        return story;
+      },
       // Wer wartet, bekommt nach dem ersten Fehlschlag „Nochmal versuchen“.
       retry: (int retryCount, Object error) => null,
     );

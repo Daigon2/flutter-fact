@@ -23,11 +23,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// weiterschreiben oder löschen. Anders als in der Quelle kommt die Liste vom Server (`list_my_submissions`) statt aus dem
 /// Gerätespeicher, und der Zustand ist der echte: die Quelle zeigte „In
 /// Prüfung“, bis ein lokales Feld umsprang, das nie jemand umstellte (E-175).
+/// Geht der Reiter auf, lädt die Liste nach ([MyStoriesRefresh], E-333); bis
+/// dahin bleibt die alte stehen.
 /// Kommt jemand vom Abschicken ([creatorStoriesRequestProvider]), rückt der
 /// Abschnitt ins Bild, sobald die Liste da ist.
 /// Hier steht nichts von Münzen: was eine Freigabe bringt, sagt die Vorschau vor
 /// dem Abschicken (P111).
-class MyStoriesSection extends ConsumerWidget {
+class MyStoriesSection extends ConsumerStatefulWidget {
   /// Erzeugt den Abschnitt.
   const MyStoriesSection({
     required this.onOpen,
@@ -60,10 +62,48 @@ class MyStoriesSection extends ConsumerWidget {
   /// „Löschen“ in einer Zeile.
   static Key removeKey(String id) => Key('my-story-remove-$id');
 
+  @override
+  ConsumerState<MyStoriesSection> createState() => _MyStoriesSectionState();
+}
+
+class _MyStoriesSectionState extends ConsumerState<MyStoriesSection> {
   static const BorderRadius _radius = BorderRadius.all(Radius.circular(18));
 
+  late final AppLifecycleListener _lifecycle;
+  bool _isVisible = false;
+
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  void initState() {
+    super.initState();
+    _lifecycle = AppLifecycleListener(onResume: _refresh);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Im verborgenen Reiter und unter einer anderen Seite ist er aus.
+    final bool isVisible = TickerMode.valuesOf(context).enabled;
+    if (isVisible && !_isVisible) {
+      // Erst nach dem Bild, im Aufbau darf niemand neu laden.
+      WidgetsBinding.instance.addPostFrameCallback((_) => _refresh());
+    }
+    _isVisible = isVisible;
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
+
+  void _refresh() {
+    if (mounted && _isVisible) {
+      ref.read(myStoriesRefreshProvider).onOpen();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final AsyncValue<List<MySubmission>?> mine = ref.watch(
       mySubmissionsProvider,
     );
@@ -137,7 +177,7 @@ class MyStoriesSection extends ConsumerWidget {
           ),
           for (int i = 0; i < stories.length; i++) ...<Widget>[
             if (i > 0) const SizedBox(height: 8),
-            _row(context, ref, strings, colors, stories[i]),
+            _row(strings, colors, stories[i]),
           ],
         ],
       ),
@@ -146,8 +186,6 @@ class MyStoriesSection extends ConsumerWidget {
 
   /// Was sich mit [story] tun lässt.
   List<Widget> _actions(
-    BuildContext context,
-    WidgetRef ref,
     AppStrings strings,
     FactColors colors,
     MySubmission story,
@@ -173,24 +211,24 @@ class MyStoriesSection extends ConsumerWidget {
     return <Widget>[
       if (story.canRevise)
         action(
-          reviseKey(story.id),
+          MyStoriesSection.reviseKey(story.id),
           'creator.story.revise',
-          () => onRevise(story.id),
+          () => widget.onRevise(story.id),
         )
       else if (newer != null)
         action(
-          newerKey(story.id),
+          MyStoriesSection.newerKey(story.id),
           'creator.story.newer',
-          () => onOpen(newer.id),
+          () => widget.onOpen(newer.id),
         ),
       if (story.isUnsent) ...<Widget>[
         action(
-          continueKey(story.id),
+          MyStoriesSection.continueKey(story.id),
           'creator.entry.keep',
-          () => onContinue(story.id),
+          () => widget.onContinue(story.id),
         ),
         action(
-          removeKey(story.id),
+          MyStoriesSection.removeKey(story.id),
           'creator.story.remove',
           () => unawaited(removeStory(context, ref, story.id)),
           isQuiet: true,
@@ -199,15 +237,9 @@ class MyStoriesSection extends ConsumerWidget {
     ];
   }
 
-  Widget _row(
-    BuildContext context,
-    WidgetRef ref,
-    AppStrings strings,
-    FactColors colors,
-    MySubmission story,
-  ) {
+  Widget _row(AppStrings strings, FactColors colors, MySubmission story) {
     final String? note = story.reviewNote;
-    final List<Widget> actions = _actions(context, ref, strings, colors, story);
+    final List<Widget> actions = _actions(strings, colors, story);
     final Widget head = Padding(
       padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
       child: Row(
@@ -260,7 +292,7 @@ class MyStoriesSection extends ConsumerWidget {
       ),
     );
     return Material(
-      key: rowKey(story.id),
+      key: MyStoriesSection.rowKey(story.id),
       color: colors.surface,
       shape: RoundedRectangleBorder(
         borderRadius: _radius,
@@ -273,7 +305,7 @@ class MyStoriesSection extends ConsumerWidget {
           if (story.isReadable)
             Semantics(
               button: true,
-              child: InkWell(onTap: () => onOpen(story.id), child: head),
+              child: InkWell(onTap: () => widget.onOpen(story.id), child: head),
             )
           else
             head,

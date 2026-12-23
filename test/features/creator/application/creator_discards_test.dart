@@ -191,10 +191,8 @@ void main() {
       ];
     expect((await stories())!.map((MySubmission s) => s.id), <String>[
       's4',
-      's9',
       's8',
     ]);
-    expect(c.read(myStoriesProvider)![1].canRevise, isFalse);
     await drafts().discard('s4');
     await settle();
     final List<MySubmission> left = c.read(myStoriesProvider)!;
@@ -240,9 +238,7 @@ void main() {
     await stories();
     await drafts().discard('s4');
     await settle();
-    final List<MySubmission> left = c.read(myStoriesProvider)!;
-    expect(left.map((MySubmission s) => s.id), <String>['s4', 's9']);
-    expect(left.last.canRevise, isFalse);
+    expect(c.read(myStoriesProvider)!.single.id, 's4');
   });
 
   test('beim Server vor P108 bleibt die Liste, wie sie war', () async {
