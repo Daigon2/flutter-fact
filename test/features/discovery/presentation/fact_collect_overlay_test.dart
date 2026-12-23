@@ -207,6 +207,7 @@ void main() {
     Widget? ownStories,
     Widget? storyPrompt,
     Widget? nudge,
+    Widget? userMarker,
   }) async {
     await tester.pumpWidget(
       UncontrolledProviderScope(
@@ -244,6 +245,7 @@ void main() {
                   ownStories: ownStories,
                   storyPrompt: storyPrompt,
                   nudge: nudge,
+                  userMarker: userMarker,
                 ),
               ),
             ],
@@ -1627,6 +1629,61 @@ void main() {
       await tester.pump();
 
       expect(host.routeLines.single.path, <MapPosition>[user, northOf(1200)]);
+    });
+
+    testWidgets('liegt die Figur über einem Ballon, bekommt der Ballon den '
+        'Tipp (P121, Fund 21)', (tester) async {
+      host.projectionAnswer = <MapScreenPoint?>[onScreen];
+      int figureTaps = 0;
+      await pumpOverlay(
+        tester,
+        container: newContainer(
+          points: <MapOverlayPoint>[pointAt('7', 100)],
+          facts: <Fact>[factWith(7, 'Alter Peter')],
+          proximity: FactProximity(
+            points: <FactProximityPoint>[
+              FactProximityPoint(
+                id: '7',
+                position: northOf(100),
+                style: factCategoryStylesByKey['hist']!,
+                distanceInMeters: 100,
+              ),
+            ],
+          ),
+        ),
+        // Die Figur steht bei 100, 200 logischen Pixeln, genau über dem Pin.
+        userMarker: Stack(
+          children: <Widget>[
+            Positioned(
+              left: 60,
+              top: 120,
+              width: 80,
+              height: 160,
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: () => figureTaps++,
+              ),
+            ),
+          ],
+        ),
+      );
+      await mapComesAlive(tester);
+      await locateUser(tester);
+      await tester.pump();
+      final Rect balloon = tester.getRect(
+        find.byKey(const ValueKey<String>('7')),
+      );
+      expect(balloon.center.dx, closeTo(100, 1));
+
+      await tester.tapAt(balloon.center);
+      await tester.pump();
+      expect(figureTaps, 0);
+      expect(find.byType(FactTeaserCard), findsOneWidget);
+
+      // Neben dem Ballon gehört der Tipp weiter der Figur.
+      await tester.tapAt(Offset(100, balloon.bottom + 40));
+      await tester.pump();
+      expect(figureTaps, 1);
     });
 
     testWidgets('der Zielpin steht am Ziel, der Ballon des Ziels nicht mehr', (

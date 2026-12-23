@@ -124,6 +124,7 @@ import 'package:fact_app/map/domain/map_screen_point.dart';
 import 'package:fact_app/map/domain/map_viewport.dart';
 import 'package:fact_app/services/location/device_position.dart';
 import 'package:fact_app/services/reachability/server_reachability.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -997,6 +998,9 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
     widget.onOpenFact(factId);
   }
 
+  /// Die Ebene der Ballons, damit die Figur ihnen den Tipp lassen kann.
+  final GlobalKey _balloonLayerKey = GlobalKey();
+
   @override
   Widget build(BuildContext context) {
     final _FactBurst? burst = _burst;
@@ -1015,13 +1019,17 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
       children: <Widget>[
         ?widget.ownStories,
         if (!ref.watch(mapShowsTourRouteProvider))
-          FactBalloonOverlay(onBalloonTap: _onBalloonTap),
+          FactBalloonOverlay(
+            key: _balloonLayerKey,
+            onBalloonTap: _onBalloonTap,
+          ),
         // Über den Ballons, wie in der Quelle (`z-index: MAP_AVATAR_Z - 50`,
         // `sm:2664`), und unter Münzflug und Karte.
         const FactWayTargetPin(),
         // P30: die Figur vor allen Pins und unter Münzflug und Karte, siehe
         // [FactCollectOverlay.userMarker].
-        ?widget.userMarker,
+        if (widget.userMarker case final Widget marker)
+          _YieldsTapsTo(layer: _balloonLayerKey, child: marker),
         // P54: der Tagesballon neben der Figur, über ihr und unter Münzflug
         // und Karte unten.
         ?widget.dailyBalloon,
@@ -1906,4 +1914,44 @@ class _FactTeaser {
     zoomBeforeOverview: inOverview ? zoomBeforeOverview : null,
     isForTour: isForTour,
   );
+}
+
+/// Lässt einen Tipp zu [layer] durch, wenn dort etwas liegt (P121, E-519).
+///
+/// Am eigenen Ort steht die Figur genau vor dem Ballon, wie in der Quelle. Der
+/// Tipp gilt dann der Geschichte und nicht der Figur.
+class _YieldsTapsTo extends SingleChildRenderObjectWidget {
+  const _YieldsTapsTo({required this.layer, required super.child});
+
+  final GlobalKey layer;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderYieldsTapsTo(layer);
+
+  @override
+  void updateRenderObject(
+    BuildContext context,
+    _RenderYieldsTapsTo renderObject,
+  ) => renderObject.layerKey = layer;
+}
+
+class _RenderYieldsTapsTo extends RenderProxyBox {
+  _RenderYieldsTapsTo(this.layerKey);
+
+  GlobalKey layerKey;
+
+  @override
+  bool hitTest(BoxHitTestResult result, {required Offset position}) {
+    final RenderObject? below = layerKey.currentContext?.findRenderObject();
+    if (below is RenderBox &&
+        below.hasSize &&
+        below.hitTest(
+          BoxHitTestResult(),
+          position: below.globalToLocal(localToGlobal(position)),
+        )) {
+      return false;
+    }
+    return super.hitTest(result, position: position);
+  }
 }
