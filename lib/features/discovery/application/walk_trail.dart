@@ -1,10 +1,16 @@
 /// Der gelaufene Weg dieser Sitzung, für die gekaufte Spur (P44d).
 ///
-/// Regeln aus `screen-map.jsx:2752-2885` (`mapWalkTrackRef`): nur Ortungen
-/// bis 30 m Genauigkeit, mindestens 5 m Abstand zum letzten Punkt, ein Sprung
-/// über 200 m (GPS-Ausreißer, App lange im Hintergrund) beginnt ein neues
-/// Teilstück statt einer Linie quer durch die Stadt, höchstens 500 Punkte,
-/// die ältesten fallen zuerst weg.
+/// Vorlage ist `screen-map.jsx:2752-2885` (`mapWalkTrackRef`): Punkte ab 5 m
+/// Abstand, höchstens 500, die ältesten fallen zuerst weg. **Ob jemand
+/// überhaupt gegangen ist, entscheidet dagegen die gemeinsame Regel
+/// [walkedStep]** (E-430): Mit den 5 m der Quelle allein wuchs die Spur im
+/// Stehen um 130 bis 1.470 m in zehn Minuten und verdrängte dabei den echten
+/// Weg aus den 500 Punkten. Gezeichnet wird mit der milderen Grenze
+/// [walkedDrawingFactor], sonst fehlten Hausecken.
+///
+/// Bis zum nächsten Schritt sammelt [_tail] die Punkte dazwischen. So bleibt
+/// die Linie so fein wie vorher und reicht bis an die Figur, sie wächst aber
+/// erst, wenn wirklich jemand geht.
 ///
 /// Reiner Wert ohne Flutter und ohne Riverpod; wer ihn hält, steht in
 /// `walk_trail_providers.dart`. Nie gespeichert: der Weg lebt nur im
@@ -12,84 +18,125 @@
 library;
 
 import 'package:fact_app/map/domain/map_position.dart';
+import 'package:fact_app/map/domain/walked_step.dart';
 
 /// Die Teilstücke des gelaufenen Wegs.
 final class WalkTrail {
-  const WalkTrail._(this.segments, this._last);
+  const WalkTrail._(this.segments, this._anchor, this._tail);
 
   /// Noch nichts gelaufen.
-  static const WalkTrail empty = WalkTrail._(<List<MapPosition>>[], null);
+  static const WalkTrail empty = WalkTrail._(
+    <List<MapPosition>>[],
+    null,
+    <MapPosition>[],
+  );
 
-  /// Gröbste Ortung, die zählt (`acc <= 30`).
-  static const double maxAccuracyInMeters = 30;
-
-  /// Kleinster Abstand zum letzten Punkt (`d < 5`).
+  /// Kleinster Abstand zweier gezeichneter Punkte (`d < 5`).
   static const double minStepInMeters = 5;
-
-  /// Ab hier beginnt ein neues Teilstück (`d > 200`).
-  static const double jumpInMeters = 200;
 
   /// Höchstzahl der Punkte (`MAP_TRAIL_MAX_PTS`).
   static const int maxPoints = 500;
 
-  /// Die Teilstücke, das älteste zuerst. Eins davon kann einen einzigen
-  /// Punkt haben; gezeichnet wird [drawable].
+  /// So viel länger darf der Weg über einen Punkt sein als der gerade. Eine
+  /// Hausecke im rechten Winkel hat höchstens 1,42 und bleibt.
+  static const double _maxDetour = 1.5;
+
+  /// Die bestätigten Teilstücke, das älteste zuerst. Eins davon kann einen
+  /// einzigen Punkt haben; gezeichnet wird [drawable].
   final List<List<MapPosition>> segments;
 
-  /// Die letzte angenommene Ortung, auch nach einem Sprung.
-  final MapPosition? _last;
+  /// Der letzte gezählte Punkt, siehe [walkedStep].
+  final MapPosition? _anchor;
 
-  /// Die Teilstücke mit mindestens zwei Punkten, die eine Linie ergeben.
+  /// Der Weg vom Anker zur Figur. Es bleiben nur Punkte, die auf dem Weg
+  /// dorthin liegen: Zittern und Umkehren falten sich darin zusammen.
+  final List<MapPosition> _tail;
+
+  /// Die Teilstücke mit mindestens zwei Punkten, die eine Linie ergeben, das
+  /// letzte bis an die Figur.
+  ///
+  /// Wer noch keinen Schritt gegangen ist, sieht nichts. Ein Stummel, der im
+  /// Sitzen um die Figur kreist, wäre schlechter als keine Spur.
   List<List<MapPosition>> get drawable => <List<MapPosition>>[
-    for (final List<MapPosition> segment in segments)
-      if (segment.length >= 2) segment,
+    for (final (int i, List<MapPosition> segment) in segments.indexed)
+      if (segment.length >= 2)
+        i == segments.length - 1
+            ? <MapPosition>[...segment, ..._tail]
+            : segment,
   ];
 
   /// Der Weg nach der Ortung [at] mit [accuracyInMeters].
   WalkTrail add(MapPosition at, {required double accuracyInMeters}) {
-    if (!(accuracyInMeters <= maxAccuracyInMeters)) {
+    if (!isUsableForWalking(accuracyInMeters)) {
       return this;
     }
-    final MapPosition? last = _last;
-    if (last == null) {
-      return WalkTrail._(<List<MapPosition>>[
-        ...segments,
-        <MapPosition>[at],
-      ], at);
+    // Ohne Tempo: die Spur zeigt wie in der Quelle auch die Fahrt mit dem
+    // Rad. Nur beim Zählen macht das einen Unterschied.
+    switch (walkedStep(
+      anchor: _anchor,
+      at: at,
+      accuracyInMeters: accuracyInMeters,
+      factor: walkedDrawingFactor,
+    )) {
+      case WalkedStep.ignored:
+        return WalkTrail._(segments, _anchor, _tailTo(at));
+      case WalkedStep.walked || WalkedStep.rode:
+        final List<MapPosition> tail = _tailTo(at);
+        return _confirmed(
+          _extended(<MapPosition>[...tail, if (tail.lastOrNull != at) at]),
+          at,
+        );
+      case WalkedStep.anchored:
+        return _confirmed(<List<MapPosition>>[
+          <MapPosition>[at],
+        ], at);
+      case WalkedStep.jumped:
+        // Was bis zum Sprung zu sehen war, bleibt stehen.
+        return _confirmed(<List<MapPosition>>[
+          if (segments.last.length < 2) ...segments else ..._extended(_tail),
+          <MapPosition>[at],
+        ], at);
     }
-    final double distance = last.distanceInMetersTo(at);
-    if (distance < minStepInMeters) {
-      return this;
-    }
-    final List<List<MapPosition>> next = <List<MapPosition>>[
-      for (final List<MapPosition> segment in segments)
-        List<MapPosition>.of(segment),
-    ];
-    if (next.isEmpty) {
-      next.add(<MapPosition>[]);
-    }
-    if (distance > jumpInMeters && next.last.isNotEmpty) {
-      next.add(<MapPosition>[]);
-    }
-    next.last.add(at);
+  }
 
-    int total = next.fold<int>(0, (int n, List<MapPosition> s) => n + s.length);
-    while (total > maxPoints && next.isNotEmpty) {
-      final List<MapPosition> first = next.first;
-      final int cut = first.length < total - maxPoints
-          ? first.length
-          : total - maxPoints;
-      first.removeRange(0, cut);
-      total -= cut;
-      if (first.isEmpty && next.length > 1) {
-        next.removeAt(0);
-      } else if (first.isEmpty) {
-        break;
+  /// Die Teilstücke, das letzte um [points] verlängert.
+  List<List<MapPosition>> _extended(List<MapPosition> points) =>
+      <List<MapPosition>>[
+        ...segments.take(segments.length - 1),
+        <MapPosition>[...segments.last, ...points],
+      ];
+
+  List<MapPosition> _tailTo(MapPosition at) {
+    final MapPosition anchor = _anchor!;
+    final double reach = anchor.distanceInMetersTo(at);
+    final List<MapPosition> kept = <MapPosition>[
+      ..._tail.takeWhile((MapPosition point) {
+        final double there = anchor.distanceInMetersTo(point);
+        return there < reach &&
+            there + point.distanceInMetersTo(at) <= reach * _maxDetour;
+      }),
+    ];
+    if ((kept.lastOrNull ?? anchor).distanceInMetersTo(at) >= minStepInMeters) {
+      kept.add(at);
+    }
+    return List<MapPosition>.unmodifiable(kept);
+  }
+
+  static WalkTrail _confirmed(
+    List<List<MapPosition>> segments,
+    MapPosition at,
+  ) {
+    int surplus =
+        segments.fold<int>(0, (int n, List<MapPosition> s) => n + s.length) -
+        maxPoints;
+    final List<List<MapPosition>> kept = <List<MapPosition>>[];
+    for (final List<MapPosition> segment in segments) {
+      final int cut = surplus.clamp(0, segment.length);
+      surplus -= cut;
+      if (cut < segment.length) {
+        kept.add(List<MapPosition>.unmodifiable(segment.skip(cut)));
       }
     }
-    return WalkTrail._(<List<MapPosition>>[
-      for (final List<MapPosition> segment in next)
-        List<MapPosition>.unmodifiable(segment),
-    ], at);
+    return WalkTrail._(kept, at, const <MapPosition>[]);
   }
 }
