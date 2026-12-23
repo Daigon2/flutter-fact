@@ -5898,7 +5898,7 @@ eine Fundstelle.
 | E-473 | **Beim Wechsel der Runde gingen Antworten verloren**, die noch auf einen neuen Versuch warteten. | 2 | behoben (P126) |
 | E-474 | **Die Einladung nannte einen Knopf, den es so nicht gab.** Beide heißen jetzt „Mit Code beitreten“, abweichend vom Prototyp. | 3 | behoben (P126) |
 | E-475 | **Der Prototyp verspricht Gästen in einer Runde Coins, die sie nie bekommen.** | 2 | eigener Text (P126) |
-| E-476 | **Das Ergebnis sagt nicht, warum es keinen Abschlussbonus gab.** | 3 | offen, für R8: Feld `speed_refused` je Zeile |
+| E-476 | **Das Ergebnis sagt nicht, warum es keinen Abschlussbonus gab.** | 3 | Server liefert `speed_refused` (PR 121), die App zeigt es noch nicht |
 | E-478 | **Der rote Knopf brach bei sehr großer Schrift mitten im Wort.** | 2 | behoben (P126) |
 | E-479 | **Bei größter Schrift auf 320 px bricht „Mein Profil“ im Wort**, und die Leiste einer Runde liegt über einem Teil der Kartenrechte. | 3 | offen |
 | E-480 | **`PrimaryButton` blendet sich gesperrt nicht selbst ab**, das ist Sache des Aufrufers. Nachgezählt: Alle taten es bis auf die Zustimmung der Ortsfragen. | 3 | behoben |
@@ -5912,6 +5912,9 @@ eine Fundstelle.
 | E-491, E-492 | **Zwei Regeln der Belegprüfung waren zu weich:** 1,5 wurde zu 15, und halb belegte Sätze kamen durch. | 1 | behoben (P130), P130c misst nach |
 | E-493 | **Textstellen der KI zählen Zeichen womöglich anders als JavaScript.** Gesucht wird darum nach dem Wortlaut. | 2 | behoben (P130) |
 | E-494 | **Eine englische Antwort auf ein deutsches Ortsblatt ist nur an Zahlen, Daten und Namen prüfbar.** | 2 | offen, J167 |
+| E-495 | **Ein Handy ohne Anmeldung hätte den Rallye-Server alle 15 Sekunden gefragt.** | 2 | behoben im Entwurf PR 121 |
+| E-496 | **Eine Runde mit 8 Handys sendet 40 Signale statt der geplanten 25** und lädt bis zu 4 MB. | 3 | offen, eine Antwort „nichts Neues“ würde rund die Hälfte sparen |
+| E-497 | **Schaltet der Server die Rallye ab, fragen die Handys weiter alle 15 Sekunden.** | 3 | offen, App |
 | E-545 | **„Neue Fragen ab Montag“ hieß auf einem Handy mit Londoner Zeit „ab Sonntag“.** Hier waren die Tests grün, erst das CI (UTC) zeigte es. | 2 | behoben (P130) |
 
 ## Wie Tests hier blind werden

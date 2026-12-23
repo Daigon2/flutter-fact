@@ -519,8 +519,9 @@ und Dairen und nie im Repository. Reihenfolge nach Vorlaufzeit.
   RG10 und RG11 auf D40, D41.
 - [ ] **P126 Rallye und Spielen mit Freunden** (Schritt 40). Plan `nv1-rallye.md`, Fälle und
   Tests `nv1-rallye-faelle.md`. R1 bis R7 fertig, hinter dem Schalter, im Probebetrieb
-  ohne Server spielbar (Plan, 6.8). R8 bis R10 entstehen als Vorschlag für Dairen (D42 bis
-  D45, D51). Danach Stufe 2: R13, dann R14 und R16, dann R15 und R17, dann R18.
+  ohne Server spielbar (Plan, 6.8). R8, R10 und der Server-Teil von R11 liegen als
+  Entwurf bei Dairen (PR 121, nie selbst mergen; D42 bis D45, D51, D55 bis D57). Vor dem
+  Einschalten: E-463 lösen, stündliches Aufräumen, Gastkonten (R9). Danach Stufe 2: R13, dann R14 und R16, dann R15 und R17, dann R18.
 - [ ] **P127 Fotos im Creator, Bildrätsel** (D23, J58, J128). Plan `nv1-fotos.md`, Fälle
   `nv1-fotos-faelle.md`. F4 und F5 fertig, F6 bis F8 warten auf J149. Server: D46, D47.
 - [x] **P128 Damals/Heute** (Schritt 24, J50, D4). F1 bis F3 fertig, Bilder liefert erst D47.
