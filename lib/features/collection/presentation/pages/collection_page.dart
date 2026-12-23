@@ -95,6 +95,7 @@ class CollectionPage extends ConsumerStatefulWidget {
     this.introCities = const <String>{},
     this.onReplayIntro,
     this.readSlotFor,
+    this.placeQuestions,
     this.moderation,
     this.currentCityKey,
     this.onReadingChanged,
@@ -114,6 +115,10 @@ class CollectionPage extends ConsumerStatefulWidget {
 
   /// „Schon gelesen“ für einen Band (P63), `null` für keinen. Gehört `daily`.
   final Widget? Function(String cityKey)? readSlotFor;
+
+  /// Die Ortsfragen unter der Buchseite (P130), oder `null`. Gehören
+  /// `place_questions` (Regel 8).
+  final Widget? Function(Fact fact, Color accent)? placeQuestions;
 
   /// Melden und Blockieren unter der Buchseite (P97), oder `null`. Gehört
   /// `moderation`; die App-Komposition reicht es hinein (Regel 8), wie in
@@ -602,6 +607,7 @@ class _CollectionPageState extends ConsumerState<CollectionPage> {
         page: page,
         onBack: close,
         onOpenFact: (FactId id) => setState(() => _readerFactId = id.value),
+        placeQuestions: widget.placeQuestions,
         moderation: widget.moderation,
         initialOffset: lastRead?.factId == shownId ? lastRead!.offset : 0,
         onScrolled: (double offset) => _remember(shownId, offset: offset),

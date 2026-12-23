@@ -58,6 +58,7 @@ import 'package:fact_app/app/moderation/moderation_composition.dart';
 import 'package:fact_app/app/new_features/new_features.dart';
 import 'package:fact_app/app/onboarding/onboarding_host.dart';
 import 'package:fact_app/app/onboarding/onboarding_providers.dart';
+import 'package:fact_app/app/place_questions/place_questions_composition.dart';
 import 'package:fact_app/app/profile/passport_values.dart';
 import 'package:fact_app/app/puzzles/fact_puzzle_page.dart';
 import 'package:fact_app/app/puzzles/hunt_puzzle_page.dart';
@@ -114,6 +115,7 @@ import 'package:fact_app/features/facts/application/read_days_providers.dart';
 import 'package:fact_app/features/facts/domain/entities/fact.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_coordinates.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_id.dart';
+import 'package:fact_app/features/facts/presentation/fact_category_look.dart';
 import 'package:fact_app/features/facts/presentation/pages/fact_page.dart';
 import 'package:fact_app/features/facts/presentation/pages/then_and_now_page.dart';
 import 'package:fact_app/features/facts/presentation/widgets/fact_story_preview.dart';
@@ -125,6 +127,7 @@ import 'package:fact_app/features/identity/presentation/pages/new_password_page.
 import 'package:fact_app/features/identity/presentation/pages/signup_page.dart';
 import 'package:fact_app/features/identity/presentation/pages/splash_page.dart';
 import 'package:fact_app/features/moderation/presentation/pages/blocked_people_page.dart';
+import 'package:fact_app/features/place_questions/application/place_question_providers.dart';
 import 'package:fact_app/features/profile/presentation/pages/imprint_page.dart';
 import 'package:fact_app/features/profile/presentation/pages/profile_page.dart';
 import 'package:fact_app/features/profile/presentation/widgets/profile_passport.dart';
@@ -512,10 +515,11 @@ class FactRoute extends GoRouteData with $FactRoute {
             fix: fix,
             isMounted: () => context.mounted,
             messenger: ScaffoldMessenger.maybeOf(context),
-            // P129b: jetzt darf man hier auch schreiben.
+            // P129b, P130: jetzt darf man hier auch schreiben und fragen.
             onConfirmed: (_) {
               if (context.mounted) {
                 ref.read(commentReloadsProvider.notifier).request();
+                ref.read(placeQuestionReloadsProvider.notifier).request();
               }
             },
           ),
@@ -539,6 +543,18 @@ class FactRoute extends GoRouteData with $FactRoute {
                   onOpen: () => unawaited(
                     ThenAndNowRoute(factId: factId).push<void>(context),
                   ),
+                )
+              : null,
+          // P130: Fragen an die KI, hinter dem Schalter `ai-guide`.
+          placeQuestions: ref.watch(placeQuestionsAreOnProvider)
+              ? (Fact fact) => placeQuestionsOf(
+                  factId: factId,
+                  accent: FactCategory.ofId(fact.categoryId).color,
+                  onSignIn: () => unawaited(
+                    const LoginRoute(returnToOrigin: true).push<void>(context),
+                  ),
+                  onOpenKiosk: () =>
+                      unawaited(const KioskRoute().push<void>(context)),
                 )
               : null,
           // P129: Herz und Kommentare, hinter dem Schalter `comments`.
@@ -656,6 +672,18 @@ class CollectionRoute extends GoRouteData with $CollectionRoute {
         onReplayIntro: (String key) =>
             replayVolumeIntro(context, ref, cities, key, showMap: showMap),
         readSlotFor: (String key) => libraryReadSlot(cities, key),
+        // P130: dieselben Ortsfragen wie in der Akte.
+        placeQuestions: ref.watch(placeQuestionsAreOnProvider)
+            ? (Fact fact, Color accent) => placeQuestionsOf(
+                factId: fact.id.value,
+                accent: accent,
+                onSignIn: () => unawaited(
+                  const LoginRoute(returnToOrigin: true).push<void>(context),
+                ),
+                onOpenKiosk: () =>
+                    unawaited(const KioskRoute().push<void>(context)),
+              )
+            : null,
         // P97: dieselben Knöpfe wie in der Akte, auch im Leser.
         moderation: (Fact fact) => readerStoryModerationActions(
           ref,
@@ -766,6 +794,8 @@ class ProfileRoute extends GoRouteData with $ProfileRoute {
           rankingVisibility: const RankingVisibilitySwitch(),
           // P54: der Schalter gehört `daily` (Regel 8).
           dailyOnMap: const DailyMapSwitch(),
+          // P130: der Widerruf der Einwilligung, hinter `ai-guide`.
+          placeConsent: placeConsentSwitchOf(ref),
           // P66: der Einstieg gehört `creator`.
           creatorHint: CreatorProfileHint(
             onOpen: () => unawaited(const CreatorRoute().push<void>(context)),
