@@ -159,6 +159,6 @@ begin
    jsonb_build_object('created_at',items->(v_limit-1)->'created_at','id',items->(v_limit-1)->'id')
   else null end);
 end $$;
-reset role;
+set local role postgres;
 revoke create on schema private from fact_runtime;
 commit;

@@ -47,7 +47,7 @@ create policy ranking_fact_city on app.facts for select to fact_public_reader us
 create policy ranking_city_zone on app.cities for select to fact_public_reader using(true);
 set local role fact_runtime;
 grant execute on function private.request_claims(),private.request_actor() to fact_public_reader;
-reset role;
+set local role postgres;
 
 -- Jede Buchung mit Punkten und der Stadt, aus der sie stammt. Zwei Zweige
 -- statt einer Verknüpfung über coalesce: so kommt der Filter nach Stadt bis

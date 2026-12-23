@@ -318,7 +318,7 @@ begin
  if not private.username_allowed(p_username) then raise exception using errcode='23514',message='username not allowed'; end if;
  return exists(select 1 from app.profiles p where p.username=lower(p_username));
 end $$;
-reset role;
+set local role postgres;
 revoke create on schema private from fact_runtime;
 
 -- Rangliste und Spielerkarte: ein Spieler-Block nimmt die Zeile heraus, die
@@ -372,7 +372,7 @@ create or replace function private.get_player_card(p_public_handle uuid) returns
   from app.user_medal_showcase showcase join app.medal_definitions m on m.id=showcase.medal_id where showcase.user_id=p.user_id),'[]'::jsonb))
  from ranked p where p.public_handle=p_public_handle and not private.actor_blocks(p.user_id,'player')
 $$;
-reset role;
+set local role postgres;
 revoke create on schema private from fact_public_reader;
 
 -- Geschichten: eine Geschichte der blockierten Verfasserin fehlt in der Karte.

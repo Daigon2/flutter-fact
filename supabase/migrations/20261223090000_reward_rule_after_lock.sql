@@ -89,7 +89,7 @@ begin
  end if;
  return result;
 end $$;
-reset role;
+set local role postgres;
 revoke create on schema private from fact_runtime;
 
 create or replace function private.pay_story_reward() returns trigger language plpgsql security invoker set search_path='' as $$

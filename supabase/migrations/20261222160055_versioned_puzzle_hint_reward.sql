@@ -197,7 +197,7 @@ begin
  end if;
  return result;
 end $$;
-reset role;
+set local role postgres;
 revoke create on schema private from fact_runtime;
 drop function private.puzzle_reward_coins(bigint,integer);
 commit;

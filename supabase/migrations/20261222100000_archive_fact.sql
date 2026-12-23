@@ -184,6 +184,6 @@ begin
     left join app.collected_facts cf on cf.fact_id=f.id and cf.user_id=actor and cf.confirmed_at is not null
     where c.status='live' group by c.id,c.slug) x),'[]'::jsonb));
 end $$;
-reset role;
+set local role postgres;
 revoke create on schema private from fact_runtime;
 commit;
