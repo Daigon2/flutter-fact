@@ -98,6 +98,18 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     // Kategorie, die diese App-Version nicht kennt: Kapitel im Reisebuch, und
     // Name in Karte und Akte, falls der Server keinen mitschickt (P48).
     'cat.unknown': 'Weitere',
+    // Audio-Guide (P131a, E-421). Ersetzen `audio.help.greeting`,
+    // `audio.beacon.prompt` und `audio.dialog.body` der PWA: die sagen Gesten
+    // an, die es hier nicht gibt (J158), und versprechen, dass die Geschichte
+    // von selbst losgeht. Von selbst kommen nur der Ton und der Name.
+    'audio.help.on': 'Audio-Guide aktiviert.',
+    'audio.help.off':
+        'Der Audio-Guide ist gerade aus. Schaltest du ihn ein, geht es so.',
+    'audio.help.how':
+        'Kommst du einer Sehenswürdigkeit nahe, hörst du einen Hinweiston und ihren Namen. Öffnest du die Geschichte, lese ich sie dir vor. Viel Spaß beim Entdecken.',
+    'audio.beacon.near': '{titel}, {distance} Meter, auf {clock} Uhr.',
+    'audio.dialog.bodyTrue':
+        'Lass dir die Geschichten vorlesen, statt auf den Bildschirm zu schauen. Auch für blinde und sehbehinderte Menschen gemacht. Kommst du einer Sehenswürdigkeit nahe, hörst du einen Hinweiston und ihren Namen. Öffnest du die Geschichte, liest die App sie dir vor.\n\nTipp für blinde Nutzer: Schalte zusätzlich den Screen-Reader deines Geräts ein (VoiceOver beim iPhone, TalkBack bei Android).\n\nIm Profil kannst du den Modus jederzeit wieder ausschalten.',
     // Schnitzeljagd und Tutorial-Schritt 3 ohne Freunde, bis es die
     // Gruppen-Jagd gibt (P50, J35). Ersetzen `challenge.hero.desc`,
     // `tour.step7.title` und `tour.step7.body` der PWA.
@@ -987,6 +999,14 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
         'free account. Everything you’ve collected comes with you.',
     'profil.nextLevel': 'Next level: {name}',
     'cat.unknown': 'Other',
+    'audio.help.on': 'Audio guide on.',
+    'audio.help.off':
+        'The audio guide is off right now. This is how it works once you turn it on.',
+    'audio.help.how':
+        'When you get close to a landmark, you will hear a tone and its name. Open the story and I will read it to you. Enjoy exploring.',
+    'audio.beacon.near': "{titel}, {distance} meters, at {clock} o'clock.",
+    'audio.dialog.bodyTrue':
+        "Have the stories read to you instead of looking at the screen. Also made for blind and visually impaired people. When you get close to a landmark, you will hear a tone and its name. Open the story and the app reads it to you.\n\nTip for blind users: also turn on your device's screen reader (VoiceOver on iPhone, TalkBack on Android).\n\nYou can switch this mode off in your profile at any time.",
     'challenge.hero.descSolo':
         'Crack the clues, solve riddles on the spot and collect facts as you go.',
     'tour.hunt.title': 'Scavenger hunt',

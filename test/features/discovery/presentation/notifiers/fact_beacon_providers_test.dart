@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:fact_app/core/localization/app_language.dart';
-import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/language_preference_store.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/features/discovery/presentation/fact_audio_beacon.dart';
@@ -202,18 +201,24 @@ void main() {
       await Future<void>.delayed(factBeaconSpeechDelay);
       await pumpEventQueue();
 
-      // `audio.beacon.prompt`, genau nördlich also zwölf Uhr.
-      expect(
-        speech.spoken.single,
-        AppStrings.of(AppLanguage.de).text(
-          'audio.beacon.prompt',
-          params: const <String, String>{
-            'titel': 'Alter Peter',
-            'distance': '40',
-            'clock': '12',
-          },
-        ),
+      // Genau nördlich, also zwölf Uhr. Mehr steht nicht da: das doppelte
+      // Tippen aus `audio.beacon.prompt` gibt es in der App nicht (E-421).
+      expect(speech.spoken.single, 'Alter Peter, 40 Meter, auf 12 Uhr.');
+    });
+
+    test('auf Englisch endet die Ansage ebenso nach der Richtung', () async {
+      final ProviderContainer container = newContainer(
+        points: <MapOverlayPoint>[pointAt('7', 40)],
+        facts: <Fact>[factWith(7, 'Alter Peter')],
+        language: AppLanguage.en,
       );
+      await start(container);
+
+      await emitFix(container);
+      await Future<void>.delayed(factBeaconSpeechDelay);
+      await pumpEventQueue();
+
+      expect(speech.spoken.single, "Alter Peter, 40 meters, at 12 o'clock.");
     });
 
     test('auf Englisch geht das englische Kennzeichen mit', () async {

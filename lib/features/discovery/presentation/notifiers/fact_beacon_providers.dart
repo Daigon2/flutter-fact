@@ -197,7 +197,7 @@ class FactBeaconNotifier extends Notifier<int> {
           rate: preferences.rate,
           voiceId: preferences.voiceId,
           text: strings.text(
-            'audio.beacon.prompt',
+            'audio.beacon.near',
             params: <String, String>{
               'titel': title,
               'distance': '${distanceInMeters.round()}',
