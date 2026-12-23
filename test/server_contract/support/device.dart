@@ -6,6 +6,8 @@ import 'package:fact_app/features/city/data/supabase_city_repository.dart';
 import 'package:fact_app/features/collection/data/repositories/supabase_collection_repository.dart';
 import 'package:fact_app/features/collection/domain/entities/collect_attempt.dart';
 import 'package:fact_app/features/collection/domain/entities/collect_outcome.dart';
+import 'package:fact_app/features/comments/data/supabase_comment_repository.dart';
+import 'package:fact_app/features/comments/data/supabase_comment_review_repository.dart';
 import 'package:fact_app/features/creator/data/supabase_submission_repository.dart';
 import 'package:fact_app/features/daily/data/supabase_daily_repository.dart';
 import 'package:fact_app/features/facts/data/datasources/remote/supabase_fact_remote_data_source.dart';
@@ -88,6 +90,13 @@ class Device {
       SupabaseModerationRepository(client, diagnostics: diagnostics);
   late final SupabaseSubmissionRepository submissions =
       SupabaseSubmissionRepository(client);
+
+  late final SupabaseCommentRepository comments = SupabaseCommentRepository(
+    client,
+    diagnostics: diagnostics,
+  );
+  late final SupabaseCommentReviewRepository commentReview =
+      SupabaseCommentReviewRepository(client, diagnostics: diagnostics);
 
   /// Das angemeldete Konto.
   String get id => client.auth.currentUser!.id;

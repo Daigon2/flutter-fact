@@ -10,8 +10,8 @@ import 'package:flutter_test/flutter_test.dart';
 
 /// Ein Server, gegen den der Vertragssatz läuft.
 ///
-/// Der Fake erfüllt ihn sofort. Für den echten (P129g, Gate 5e) baut ein
-/// zweiter Adapter Konten und Geschichten im lokalen Stapel.
+/// Zwei gibt es: der Fake im Unit-Test und die lokale Supabase in Gate 5e
+/// (`test/server_contract/comments_contract.dart`, P129g).
 abstract interface class CommentWorld {
   /// Ein neues Konto, liefert seine Kennung.
   Future<String> newAccount({bool hasName = true, bool isModerator = false});
@@ -34,7 +34,8 @@ abstract interface class CommentWorld {
   /// Setzt den Namen von [account] auf die Verbotsliste.
   Future<void> banNameOf(String account);
 
-  /// Der Münzstand.
+  /// Der Münzstand. Auf dem echten Server zahlt auch das Sammeln, deshalb
+  /// vergleichen die Tests immer mit dem Stand davor.
   Future<int> coinsOf(String account);
 
   /// Lässt Zeit vergehen. `null`, wenn der Server das nicht kann; die Tests
@@ -300,19 +301,21 @@ void commentContract(
       '(F9)', () async {
     final String mod = await moderator();
     final (String visitor, int fact) = await writer();
+    final int before = await world.coinsOf(visitor);
     final PostedComment first = await post(visitor, fact, 'War da');
     await decide(mod, first.id, CommentDecision.approve);
-    expect(await world.coinsOf(visitor), 2);
+    expect(await world.coinsOf(visitor), before + 2);
     await world.user(visitor).delete(first.id, operationId: newOperationId());
     final PostedComment second = await post(visitor, fact, 'Noch einmal');
     await decide(mod, second.id, CommentDecision.approve);
-    expect(await world.coinsOf(visitor), 2);
+    expect(await world.coinsOf(visitor), before + 2);
 
     final (String faker, int far) = await writer(onSite: false);
+    final int untouched = await world.coinsOf(faker);
     expect((await world.user(faker).page(far)).coinsPossible, isFalse);
     final PostedComment third = await post(faker, far, 'Nur behauptet');
     await decide(mod, third.id, CommentDecision.approve);
-    expect(await world.coinsOf(faker), 0);
+    expect(await world.coinsOf(faker), untouched);
   });
 
   test('ein Block blendet Kommentare aus und passt zur Zahl, das Herz '
@@ -413,6 +416,7 @@ void commentContract(
       'nicht, wartende werden entschieden (F15)', () async {
     final String mod = await moderator();
     final (String account, int fact) = await writer();
+    final int before = await world.coinsOf(account);
     final PostedComment waiting = await post(account, fact, 'Wartet noch');
     await world.archive(fact);
 
@@ -438,7 +442,7 @@ void commentContract(
         .user(account)
         .setLiked(fact, liked: false, operationId: newOperationId());
     await decide(mod, waiting.id, CommentDecision.approve);
-    expect(await world.coinsOf(account), 2);
+    expect(await world.coinsOf(account), before + 2);
   });
 
   test('nur die Übergänge der Tabelle gehen, alles andere ist ein '
@@ -623,7 +627,10 @@ void commentContract(
         continue;
       }
       final (String fresh, int story) = await writer();
-      await post(fresh, story, both[0]! as String);
+      // U+0000 kommt nie an: die App nimmt es heraus, und weder JSON in
+      // Postgres noch ein Textfeld kann es tragen.
+      final String raw = (both[0]! as String).replaceAll('\u0000', '');
+      await post(fresh, story, raw);
       expect((await world.user(fresh).page(story)).mine.single.text, both[1]);
     }
   });
