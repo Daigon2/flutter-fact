@@ -26,3 +26,19 @@ final supabaseClientProvider = Provider<SupabaseClient>((ref) {
   config.ensureUsable();
   return Supabase.instance.client;
 });
+
+/// Edge Functions, die niemanden kennen müssen (P41, P109).
+///
+/// `SupabaseClient.functions` legt die Sitzung eines angemeldeten Menschen
+/// jeder Anfrage bei. Diese Functions brauchen sie nicht, also geht nur der
+/// öffentliche Schlüssel mit.
+final guestFunctionsProvider = Provider<FunctionsClient>((ref) {
+  final SupabaseConfig config = ref.watch(supabaseConfigProvider);
+  config.ensureUsable();
+  final FunctionsClient functions = FunctionsClient(
+    '${config.url}/functions/v1',
+    <String, String>{'apikey': config.publishableKey},
+  );
+  ref.onDispose(functions.dispose);
+  return functions;
+});

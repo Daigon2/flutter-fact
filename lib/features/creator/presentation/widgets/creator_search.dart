@@ -265,7 +265,7 @@ class CreatorSearch extends ConsumerWidget {
         Padding(
           padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
           child: Text(
-            strings.text('creator.where.credit'),
+            strings.text(ref.watch(placeSearchCreditProvider)),
             style: creatorText(colors, 12),
           ),
         ),

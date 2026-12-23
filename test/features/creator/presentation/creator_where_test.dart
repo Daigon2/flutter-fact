@@ -35,6 +35,16 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  testWidgets('P109: unter dem Feld steht der Dienst, der wirklich sucht', (
+    tester,
+  ) async {
+    phone.searchCredit = 'creator.where.creditOrs';
+    await phone.pump(tester);
+    await type(tester, 'Kloster Andechs');
+    expect(find.textContaining('© openrouteservice by HeiGIT'), findsOneWidget);
+    expect(find.textContaining('komoot'), findsNothing);
+  });
+
   testWidgets('Adresse tippen, Vorschlag wählen: die Karte steht dort, und der '
       'Ort heißt wie der Treffer', (tester) async {
     await phone.pump(tester);

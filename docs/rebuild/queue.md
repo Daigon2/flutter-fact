@@ -298,12 +298,10 @@ Stand in `lib/`, bevor es baut.
 
 ### PWA-Nachzug, nach P12
 
-- [ ] **P41 „Weg zeigen“ mit Fußweg.** J7 ist entschieden: Routendienst über
-  eine Edge Function, der Schlüssel liegt nur dort. Vor dem Bau Grenze und
-  Kosten von ORS prüfen. Den Schlüssel gibt Janek an Dairen (22.12.2026), Dairen hinterlegt ihn. Ohne Antwort
-  des Servers bleibt die Luftlinie aus P27. **Vorher den Standort-Satz ändern**
-  (`map.locPrime.bodyTrue`): „Er geht nur beim Sammeln an FACT“ stimmt dann nicht
-  mehr, dasselbe gilt für die Datenschutzerklärung.
+- [x] **P41 „Weg zeigen“ mit Fußweg** (J7). Gebaut am 23.12.2026
+  (`docs/rebuild/p41-fussweg.md`): Edge Function `walking-route`, in der App erst die
+  Luftlinie, dann der Fußweg. Sichtbar erst, wenn `ORS_API_KEY` hinterlegt und die
+  Function eingespielt ist. Der Standort-Satz ist angepasst (J100).
 - [x] **P42 Städte-Blatt** am Stadtnamen: „FACT gibt es in N Städten“,
   Antippen fliegt hin. Braucht P11, P12. Erledigt am 16.12.2026
   (`docs/rebuild/p42-p43-staedte.md`); zeigt Städte, sobald die View
@@ -473,17 +471,14 @@ und Dairen und nie im Repository. Reihenfolge nach Vorlaufzeit.
   (`docs/rebuild/p108-creator-server.md`): Redaktion ergänzt Kategorie, Stadt und
   Quelle und verbessert die Form, freiwilliger Name, 50 Münzen nach der Freigabe,
   außer man gibt die eigene Geschichte frei, `is_mine` (Server-Teil von P104),
-  abgelehnte Geschichten überarbeiten. Live erst nach Review und Deploy.
-- [ ] **P109 Adresssuche mit festem Dienst**, vor dem Start in den Stores. Bis dahin
-  Photon von komoot, das nur für gelegentliche Suchen gedacht ist. Geprüft am
-  22.12.2026: der ORS-Schlüssel aus P41 reicht, über eine eigene Edge Function.
-  Kostenlos sind 3000 Adressabfragen am Tag und 100 in der Minute, getrennt von den
-  Fußwegen (https://account.heigit.org/info/plans). Gewerbliche Nutzung verbieten die
-  Bedingungen nicht, sie erlauben sie aber auch nicht ausdrücklich: vor dem Start bei
-  HeiGIT nachfragen (https://account.heigit.org/info/tos). Personenbezogene Daten
-  dürfen nicht hin, also ohne IP-Adresse und Kennung der Person weiterreichen.
-  Nachweis der Datenquellen ist Pflicht. Was beim Wechsel zu ändern ist, auch in
-  Datenschutzerklärung und Store-Angaben, steht in `p107-ort-suche.md`, Abschnitt 3.
+  abgelehnte Geschichten überarbeiten. Live seit 23.12.2026.
+- [x] **P109 Adresssuche mit festem Dienst.** Gebaut am 23.12.2026 mit P41: Edge
+  Function `place-search`, eingeschaltet mit `--dart-define=PLACE_SEARCH=ors`. Bis
+  dahin bleibt Photon von komoot, das nur für gelegentliche Suchen gedacht ist.
+  Vor dem Start: HeiGIT fragen (J101), zehn Suchen vergleichen, umschalten (J103).
+- [~] **P111 Name an der eigenen Geschichte, Münzen nach der Freigabe** (P108, E-283).
+  Schalter ab Werk aus, Betrag vom Server, vorher Nutzungsbedingungen 8.4 und
+  Datenschutz ändern.
 - [x] **P104 Eigene Geschichten erkennen** (E-260). Erledigt am 23.12.2026, zusammen
   mit P101: An der eigenen Geschichte steht weder Melden noch Blockieren. Wirkt,
   weil P108 seit dem 23.12.2026 live ist.

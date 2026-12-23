@@ -123,6 +123,10 @@ Französisch lehnt der Server mit 400 ab, die App fragt dann auf Englisch.
 
 ## 3. Wenn der Anbieter wechselt (P109)
 
+Der Wechsel ist gebaut und wartet auf den Schlüssel, siehe
+`docs/rebuild/p41-fussweg.md`, Abschnitt 5. Die Liste gilt für jeden weiteren
+Anbieter; den Satz unter dem Suchfeld wählt `placeSearchCreditOf`.
+
 1. Eine neue Klasse neben `lib/features/creator/data/photon_place_search.dart`, die
    `PlaceSearch` erfüllt.
 2. Die Wahl in `lib/app/creator/place_search_choice.dart`. Das ist die einzige

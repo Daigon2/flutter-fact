@@ -142,6 +142,7 @@ class FactTeaserCard extends StatelessWidget {
     required this.cta,
     required this.collapseLabel,
     required this.onOpen,
+    this.wayLength,
     this.onCollapse,
     this.entrance = FactTeaserEntrance.fade,
     super.key,
@@ -205,6 +206,14 @@ class FactTeaserCard extends StatelessWidget {
   /// Die Beschriftung der Handlungspille, `cta` (`:2050`).
   final String cta;
 
+  /// Wie weit der gezeigte Weg noch ist und was die Zahl bedeutet, „850 m zu
+  /// Fuß“ oder „600 m Luftlinie“ (P41). `null` ohne Weg.
+  ///
+  /// Eine eigene Zeile und nicht in der Pille: dort bliebe für beide Angaben auf
+  /// schmalen Telefonen kein Platz. Sie steht vom Tipp an da, die Antwort des
+  /// Servers ändert nur die Wörter und verschiebt nichts.
+  final String? wayLength;
+
   /// Die Vorlesehilfe des Pfeils, `map.nfb.collapse`.
   final String collapseLabel;
 
@@ -234,6 +243,7 @@ class FactTeaserCard extends StatelessWidget {
           // `marginBottom: 8` der Kopfzeile, `:2016`.
           const SizedBox(height: 8),
           _body(),
+          if (wayLength case final String length) _wayLength(length),
           _pill(),
         ],
       ),
@@ -452,6 +462,20 @@ class FactTeaserCard extends StatelessWidget {
       // das Zeichen bei großer Schrift nicht aus dem Kreis wächst.
       textScaler: TextScaler.noScaling,
       style: const TextStyle(fontSize: 21, height: 1),
+    ),
+  );
+
+  Widget _wayLength(String length) => Padding(
+    // Bündig mit der Zeile neben dem Ballonkopf.
+    padding: const EdgeInsets.only(top: 4, left: headSize + bodyGap),
+    child: Text(
+      length,
+      style: FactTypography.emphasis.copyWith(
+        fontSize: 13,
+        height: 1.25,
+        color: const Color(0xFFFFFFFF),
+        shadows: const <Shadow>[FactTeaserPalette.lineShadow],
+      ),
     ),
   );
 

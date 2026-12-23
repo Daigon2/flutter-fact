@@ -45,7 +45,7 @@ What the two of you agreed, so nobody has to ask again:
 
 | Name | Where it belongs | Who has the value |
 |---|---|---|
-| `ORS_API_KEY` | Supabase, Edge Function secrets | Janek has a key; the function comes with P41 |
+| `ORS_API_KEY` | Supabase, Edge Function secrets | Janek; please a **new** key, not the one of the PWA. The functions are ready (P41) |
 | `SENTRY_DSN` | GitHub, protected environment `release` | Janek, once the Sentry project exists |
 | `ANDROID_UPLOAD_KEYSTORE_BASE64`, `ANDROID_UPLOAD_STORE_PASSWORD`, `ANDROID_UPLOAD_KEY_ALIAS`, `ANDROID_UPLOAD_KEY_PASSWORD` | GitHub, protected environment `release` | Janek creates the upload key |
 | SMTP host, port, user, password | Supabase, Authentication, SMTP settings | Janek, from the mail provider |
@@ -243,7 +243,17 @@ The Anthropic key is not needed: the Flutter app has no chat with a fact today.
    `20261216140000_base_languages.sql` stays; please do not remove it. Nothing
    to do unless you object.
 2. **ORS account (P41).** Free plan, key only in the Edge Function environment,
-   host `api.heigit.org`. Janek has a key and hands it to you; you only place it.
+   host `api.heigit.org`. The two functions `walking-route` and `place-search` are
+   built and in the repository. To switch them on:
+   1. Set `ORS_API_KEY` in the dashboard under Edge Functions, Secrets. Janek gives
+      you a new key, not the PWA's.
+   2. `npx supabase@2.116.0 functions deploy walking-route place-search --project-ref ulnhwlynoecztcykbqtj`
+   3. In the app tap "Weg zeigen". The line above the map must say "zu Fuß" instead of
+      "Luftlinie".
+
+   `verify_jwt` is off for both on purpose: guests have no session, and the
+   publishable keys are no JWTs. The functions check the `apikey` header themselves.
+   Until then the app shows the straight line, nothing breaks.
 3. **Proof of the age 16 confirmation (D34).** P90 added a sign-up checkbox
    "I am at least 16"; the app sends nothing for it, and nothing exists in the
    schema. Recommendation: later, together with accepting the terms (E-241),
@@ -281,6 +291,7 @@ Dairens Antworten" and "Go-live in den Stores". Top open packages, in order:
 | P98 | List to undo blocks in the profile, and reduced motion: built 22.12.2026, `docs/rebuild/p98-blocks-aufheben.md`. No migration | no, E-275 is closed with P103 |
 | P107 | New story creator in the app: built 22.12.2026, `docs/rebuild/p107-ort-suche.md`. No migration. New payload key in use: `revises_submission_id` (P108). Until P108 is live the app hides own stories on the map, reading and revising. `city_id` and `category_id` stay optional. Address search runs on the public Photon server (komoot) for testing only; before launch it moves to openrouteservice behind an Edge Function with the `ORS_API_KEY` you store anyway (P109) | nothing now |
 | P108 | Server part of the new story creator: built 22.12.2026, contract in `docs/rebuild/p108-creator-server.md`. `20261222180000_creator_stories.sql`: `is_mine`, editor corrections at approval, optional author name, revising a rejected story, title and place in `list_my_submissions`. `20261222190000_story_reward.sql`: 50 coins per approved story, separate file so it can be left out | review both. In the second file: four new row policies let `fact_runtime` book coins for the author of a story the editor just approved; until now an account only booked for itself. Applies with and without PR #97. In the first file: blocking an author with a visible name hides their unnamed stories too, so a reader could link them; recommendation: keep it and say so next to the switch |
+| P41, P109 | Walking route and address search as Edge Functions with their own tests (`node --test`, Gate 4b in CI): built 23.12.2026, `docs/rebuild/p41-fussweg.md`. No migration | set the key and deploy, see above |
 | P110 | One revision per returned story, `revised_by` in `list_my_submissions` and `get_my_submission`, new error `23505`: built 23.12.2026, `docs/rebuild/p110-eigene-einreichungen.md`. `20261223090000_reward_rule_after_lock.sql`, `20261223100000_story_revisions.sql` | look over both files |
 | P101, P104 | Puzzle tip button names the 3-coin step, a collected balloon reopens the sheet, no report or block on own stories (`is_mine`): built 23.12.2026, `docs/rebuild/p101-kleinteile.md`. No migration | no |
 | P105 | Draft contract for account deletion, `docs/rebuild/p105-vertrag-konto-loeschen.md`. Nothing built | your yes or changes, four questions in section 10 |

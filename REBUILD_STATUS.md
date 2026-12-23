@@ -5810,6 +5810,9 @@ eine Fundstelle.
 | E-302 | **Die PWA zeigt in der Einführung zu München weiter den alten Satz** („Gegründet 1158“, zwei Firmen). Die App korrigiert ihn beim Erzeugen (`_introCorrections` in `tool/generate_curated_data.dart`) und meldet sich, wenn die PWA den Satz selbst ändert. | 3 | offen, PWA |
 | E-303 | **Die Datenbank begrenzt die Zahl der Tipps je Rätsel nicht.** Ab dem vierten Tipp ist der Mindestlohn erreicht, der Satz „Jeder Tipp senkt deine Belohnung um 3 Münzen“ wäre dann falsch. Die App lässt ihn dort weg. | 3 | offen, Server, eilt nicht |
 | E-304 | **`app_id_config_test.dart` scheitert, wenn Git `MainActivity.kt` mit Windows-Zeilenenden auscheckt**, etwa in einem frischen Worktree. Auf GitHub ist der Test grün. Der Test liest jetzt zeilenweise. | 3 | behoben (P101) |
+| E-305 | **Die PWA fragt den Fußweg bei einer abgeschalteten Adresse an.** `api.openrouteservice.org` ist laut Forum des Anbieters seit November 2026 aus, der Nachfolger ist `api.heigit.org`. Der Fußweg der PWA ist damit vermutlich tot und fällt still auf die Luftlinie zurück. Gelesen, nicht gemessen. | 3 | Neubau richtig gebaut (P41), PWA offen |
+| E-306 | **Standort-Satz und Datenschutzerklärung nannten nur zwei Fälle, in denen ein Standort zu uns geht.** Mit dem Fußweg sind es drei. Angepasst in App, iOS-Abfrage, Datenschutz und Store-Texten, deutsch und englisch. | 2 | behoben (P41), Wortlaut J100 |
+| E-307 | **Wer den öffentlichen Schlüssel der App herausliest, kann das Tageskontingent für Fußwege und Adressen leeren.** Die Bremse zählt je laufender Instanz. Folge: alle sehen die Luftlinie, Kosten entstehen nicht. Ein Tageszähler bräuchte eine Migration. | 3 | offen, J102 |
 
 ## Wie Tests hier blind werden
 

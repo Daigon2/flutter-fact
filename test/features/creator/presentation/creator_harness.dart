@@ -45,6 +45,9 @@ class CreatorHarness {
   final InMemoryCreatorDraftStore store = InMemoryCreatorDraftStore();
   final FakePlaceSearch search = FakePlaceSearch();
 
+  /// Der Satz unter dem Suchfeld, der den Suchdienst nennt (P109).
+  String searchCredit = photonCreditKey;
+
   /// Was die Seite nach außen meldet.
   final List<String> events = <String>[];
 
@@ -185,6 +188,7 @@ class CreatorHarness {
           creatorMapStartProvider.overrideWithValue(start),
           creatorCitiesKnownProvider.overrideWithValue(citiesKnown),
           placeSearchProvider.overrideWithValue(hasSearch ? search : null),
+          placeSearchCreditProvider.overrideWithValue(searchCredit),
           creatorCityAtProvider.overrideWithValue(
             (double lat, double lng) =>
                 lat > 40 ? (cityId: 'muc', name: 'München') : null,
