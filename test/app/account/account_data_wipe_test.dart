@@ -128,6 +128,8 @@ void main() {
       KeyValueDailyZoneVersionStore.storageKeyFor('user-1'): '3',
       KeyValueCreatorDraftStore.storageKeyFor('user-1'): '{"title":"A"}',
       KeyValueCreatorDraftStore.storageKeyFor('user-2'): '{"title":"B"}',
+      KeyValueCreatorDraftStore.discardedKeyFor('user-1'): '["s1"]',
+      KeyValueCreatorDraftStore.discardedKeyFor('user-2'): '["s2"]',
       KeyValueLevelUpSeenStore.storageKeyFor('user-1'): '4',
       KeyValueLevelUpSeenStore.storageKeyFor('user-2'): '6',
     });
@@ -197,6 +199,11 @@ void main() {
     expect(stored(savedOf('user-2')), '[4]');
     // P66: der Creator-Entwurf des Kontos geht, der des anderen bleibt.
     expect(stored(KeyValueCreatorDraftStore.storageKeyFor('user-1')), isNull);
+    expect(stored(KeyValueCreatorDraftStore.discardedKeyFor('user-1')), isNull);
+    expect(
+      stored(KeyValueCreatorDraftStore.discardedKeyFor('user-2')),
+      '["s2"]',
+    );
     expect(
       stored(KeyValueCreatorDraftStore.storageKeyFor('user-2')),
       '{"title":"B"}',

@@ -89,6 +89,8 @@ class _CreatorPreviewState extends ConsumerState<CreatorPreview> {
         ? null
         : failure == SubmissionFailureKind.invalid
         ? 'creator.tooLong'
+        : failure == SubmissionFailureKind.superseded
+        ? 'creator.superseded'
         : 'creator.submitFailed';
     return CreatorReading(
       preview: widget.preview(draft),

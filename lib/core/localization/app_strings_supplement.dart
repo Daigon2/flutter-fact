@@ -600,6 +600,21 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
         'Die Geschichte ließ sich nicht laden. Hast du gerade Netz?',
     'creator.story.note': 'Das schreibt die Redaktion',
     'creator.story.revise': 'Überarbeiten',
+    // P110: eine neue Fassung ist unterwegs, und nie Abgeschicktes.
+    'creator.entry.continue': 'Verwerfen und die andere weiterschreiben',
+    'creator.story.newer': 'Neuere Fassung ansehen',
+    'creator.story.newerTitle': 'Die hast du schon überarbeitet.',
+    'creator.story.newerBody':
+        'Die neuere Fassung steht im Reisebuch unter „Meine Geschichten“.',
+    'creator.story.remove': 'Löschen',
+    'creator.story.removeTitle': 'Geschichte löschen?',
+    'creator.story.removeBody':
+        'Du hast sie noch nicht abgeschickt. Danach ist der Text weg.',
+    'creator.state.revised': 'Dazu gibt es schon eine neuere Fassung von dir.',
+    'creator.superseded':
+        'Zu dieser Geschichte gibt es schon eine neuere Fassung. Du findest '
+        'sie im Reisebuch unter „Meine Geschichten“. Dein Text hier bleibt '
+        'gespeichert.',
     'creator.state.draft':
         'Sie ist gespeichert, liegt aber noch nicht bei der Redaktion.',
     'creator.state.submitted':
@@ -1131,6 +1146,19 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'creator.story.failed': 'The story couldn’t be loaded. Are you online?',
     'creator.story.note': 'What our editors say',
     'creator.story.revise': 'Revise',
+    'creator.entry.continue': 'Discard it and continue the other one',
+    'creator.story.newer': 'See the newer version',
+    'creator.story.newerTitle': 'You’ve already revised this one.',
+    'creator.story.newerBody':
+        'You’ll find the newer version under “My stories” in your travel book.',
+    'creator.story.remove': 'Delete',
+    'creator.story.removeTitle': 'Delete this story?',
+    'creator.story.removeBody':
+        'You haven’t sent it yet. Once it’s deleted, the text is gone.',
+    'creator.state.revised': 'You already have a newer version of this one.',
+    'creator.superseded':
+        'There’s already a newer version of this story. You’ll find it under '
+        '“My stories” in your travel book. What you wrote here stays saved.',
     'creator.state.draft': 'It’s saved, but our editors don’t have it yet.',
     'creator.state.submitted':
         'Our editors are reading it. Until then, only you can see it.',

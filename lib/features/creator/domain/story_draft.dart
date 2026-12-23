@@ -273,6 +273,41 @@ final class StoryDraft {
     revision: (id: story.id, note: story.reviewNote),
   );
 
+  /// Eine gespeicherte, aber nie abgeschickte Geschichte zum Weiterschreiben
+  /// (P110). Gesendet wird dieselbe Einreichung, keine zweite daneben. [note] ist
+  /// der Hinweis zu der zurückgegebenen, die sie überarbeitet.
+  factory StoryDraft.continuing(
+    MyStory story, {
+    required String Function() newId,
+    String? note,
+  }) {
+    final StoryDraft draft = StoryDraft.revising(story);
+    return StoryDraft(
+      step: draft.step,
+      title: draft.title,
+      body: draft.body,
+      languageCode: draft.languageCode,
+      categoryId: draft.categoryId,
+      source: draft.source,
+      place: draft.place,
+      revision: switch (story.revisesId) {
+        final String id => (id: id, note: note),
+        null => null,
+      },
+      attempt: switch (story.saved) {
+        (:final String payload, :final int version) => SubmissionAttempt(
+          payload: payload,
+          saveOperation: newId(),
+          submitOperation: newId(),
+          submissionId: story.id,
+          version: version,
+          isSaved: true,
+        ),
+        null => null,
+      },
+    );
+  }
+
   /// Aus dem Gerätespeicher. Unlesbares fällt auf den leeren Entwurf.
   factory StoryDraft.fromJson(Map<String, Object?> json) {
     final StoryPlace? place = StoryPlace.fromJson(json['place']);
