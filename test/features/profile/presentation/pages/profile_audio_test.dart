@@ -243,6 +243,30 @@ void main() {
       expect(find.text('Stimme'), findsNothing);
     });
 
+    testWidgets('die Kennungen von Android werden lesbar (P121, E-558)', (
+      tester,
+    ) async {
+      await pumpApp(
+        tester,
+        voices: const <SpeechVoice>[
+          SpeechVoice(name: 'de-de-x-nfh-local', locale: 'de-DE'),
+          SpeechVoice(
+            name: 'de-de-x-nfh-network',
+            locale: 'de-DE',
+            requiresNetwork: true,
+          ),
+          SpeechVoice(name: 'de-at-x-abc-local', locale: 'de-AT'),
+        ],
+      );
+      await openAudio(tester);
+      await tapVisible(tester, find.byType(DropdownButton<String>));
+
+      expect(find.textContaining('-x-'), findsNothing);
+      expect(find.text('Stimme 1 · österreichisch'), findsWidgets);
+      expect(find.text('Stimme 2'), findsWidgets);
+      expect(find.text('Stimme 2 · nur online'), findsWidgets);
+    });
+
     testWidgets('ab zwei Stimmen: Standard und die Stimmen der Sprache', (
       tester,
     ) async {

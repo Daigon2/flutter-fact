@@ -138,6 +138,15 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'audio.player.next': 'Nächste Geschichte',
     'audio.player.noVoice':
         'Das Vorlesen klappt gerade nicht. Vielleicht fehlt deinem Handy die Stimme für diese Sprache.',
+    // Stimmen ohne Namen (P121, E-558). Android meldet nur Kennungen.
+    'audio.voice.numbered': 'Stimme {n}',
+    'audio.voice.online': 'nur online',
+    'audio.voice.accent.AT': 'österreichisch',
+    'audio.voice.accent.CH': 'schweizerisch',
+    'audio.voice.accent.GB': 'britisch',
+    'audio.voice.accent.US': 'amerikanisch',
+    'audio.voice.accent.AU': 'australisch',
+    'audio.voice.accent.IN': 'indisch',
     'audio.beacon.near': '{titel}, {distance} Meter, auf {clock} Uhr.',
     'audio.dialog.bodyTrue':
         'Lass dir die Geschichten vorlesen, statt auf den Bildschirm zu schauen. Auch für blinde und sehbehinderte Menschen gemacht. Kommst du einer Sehenswürdigkeit nahe, hörst du einen Hinweiston und ihren Namen. Öffnest du die Geschichte, liest die App sie dir vor.\n\nTipp für blinde Nutzer: Schalte zusätzlich den Screen-Reader deines Geräts ein (VoiceOver beim iPhone, TalkBack bei Android).\n\nIm Profil kannst du den Modus jederzeit wieder ausschalten.',
@@ -1621,6 +1630,14 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'audio.player.next': 'Next story',
     'audio.player.noVoice':
         "Reading aloud isn't working right now. Your phone may not have a voice for this language.",
+    'audio.voice.numbered': 'Voice {n}',
+    'audio.voice.online': 'online only',
+    'audio.voice.accent.AT': 'Austrian',
+    'audio.voice.accent.CH': 'Swiss',
+    'audio.voice.accent.GB': 'British',
+    'audio.voice.accent.US': 'American',
+    'audio.voice.accent.AU': 'Australian',
+    'audio.voice.accent.IN': 'Indian',
     'audio.beacon.near': "{titel}, {distance} meters, at {clock} o'clock.",
     'audio.dialog.bodyTrue':
         "Have the stories read to you instead of looking at the screen. Also made for blind and visually impaired people. When you get close to a landmark, you will hear a tone and its name. Open the story and the app reads it to you.\n\nTip for blind users: also turn on your device's screen reader (VoiceOver on iPhone, TalkBack on Android).\n\nYou can switch this mode off in your profile at any time.",

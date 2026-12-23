@@ -69,6 +69,14 @@ void main() {
       // (J13), Tutorial-Schritt 4 (J10) und die Jagd außerhalb jeder Stadt
       // (J18).
       expect(supplementTextsFor(AppLanguage.de).keys.toSet(), {
+        'audio.voice.numbered',
+        'audio.voice.online',
+        'audio.voice.accent.AT',
+        'audio.voice.accent.CH',
+        'audio.voice.accent.GB',
+        'audio.voice.accent.US',
+        'audio.voice.accent.AU',
+        'audio.voice.accent.IN',
         // Trennlinie auf Anmeldung und Registrierung (P46, E-125).
         'auth.divider.or',
         // Stadt-Intro (P131e).
@@ -1503,12 +1511,12 @@ void main() {
 
   test('Tipps kosten keine Coins, die Coin-Blase behauptet das auch nicht '
       '(P121, E-568)', () {
-    final String de = AppStrings.of(AppLanguage.de).text(
-      'map.coinsWithAccount',
-    );
-    final String en = AppStrings.of(AppLanguage.en).text(
-      'map.coinsWithAccount',
-    );
+    final String de = AppStrings.of(
+      AppLanguage.de,
+    ).text('map.coinsWithAccount');
+    final String en = AppStrings.of(
+      AppLanguage.en,
+    ).text('map.coinsWithAccount');
     expect(de, isNot(contains('Tipps')));
     expect(de, contains('gelöste Rätsel'));
     expect(en, isNot(contains('hint')));
