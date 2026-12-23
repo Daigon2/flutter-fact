@@ -108,6 +108,8 @@ void main() {
         'map.cities.empty',
         'map.cities.failed',
         'map.teaser.gpsTooInaccurate',
+        // P101: Karte zu einem schon gesammelten Fakt.
+        'map.teaser.collected',
         'username.hintOnce',
         'fact.fileNumber',
         'challenge.bubbleTitle',
@@ -309,6 +311,7 @@ void main() {
         'puzzle.hint.ask',
         'puzzle.hint.next',
         'puzzle.hint.buy',
+        'puzzle.hint.lowersReward',
         'puzzle.hint.none',
         'puzzle.hint.priceChanged',
         'puzzle.hint.tooExpensive',

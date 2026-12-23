@@ -63,6 +63,25 @@ void main() {
       expect(fact.content.caption, '[ Glyptothek · Königsplatz ]');
     });
 
+    test('is_mine: die eigene Geschichte, und ohne die Spalte keine '
+        '(P104)', () {
+      Fact mapped(Map<String, Object?> overrides) {
+        final result = mapper.mapRecords(<Object?>[
+          factRow(overrides: overrides),
+        ]);
+        expect(result.defects, isEmpty);
+        return result.facts.single;
+      }
+
+      expect(mapped(<String, Object?>{'is_mine': true}).isMine, isTrue);
+      expect(mapped(<String, Object?>{'is_mine': false}).isMine, isFalse);
+      expect(mapped(<String, Object?>{'is_mine': null}).isMine, isFalse);
+      // Der Server vor P108 liefert die Spalte nicht. Kein Mangel.
+      expect(mapped(const <String, Object?>{}).isMine, isFalse);
+      // Für welches Konto das gilt, weiß erst, wer gefragt hat.
+      expect(mapped(<String, Object?>{'is_mine': true}).mineFor, isNull);
+    });
+
     test('Hinweis, Themenname und Rätselsprachen kommen je Sprache (P52)', () {
       final result = mapper.mapRecords(<Object?>[
         factRow(

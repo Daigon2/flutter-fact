@@ -8,7 +8,8 @@
 /// `onClick={onOpen}` sitzt am äußeren `div` (`:2010`), der Handlungsknopf
 /// unten hat keinen eigenen Handler. Was die Handlung **ist**, entscheidet
 /// der Aufrufer (`fact_collect_overlay.dart`): fern den Weg zeigen, nah
-/// einsammeln. Das Fakt-Blatt öffnet sie nie. Die alte Vorschau trug dazu
+/// einsammeln, und nah an einem schon gesammelten Fakt das Blatt öffnen
+/// (P101). Von fern öffnet sie es nie. Die alte Vorschau trug dazu
 /// den Satz der Quelle „KEIN onClick mehr. Die Vorschau IST das Erlebnis fuer
 /// entfernte Fakten; der Detail-Screen darf nur vor Ort geoeffnet werden"
 /// (`:3882-3885` alt), und die Regel gilt weiter: wer hier einen dritten
@@ -194,8 +195,9 @@ class FactTeaserCard extends StatelessWidget {
   /// Der Name der Kategorie in der Sprache des Nutzers, `t('cat.'+…)`.
   final String categoryName;
 
-  /// Die Münzen rechts oben, `{points} 🪙` (`:2023`).
-  final int coins;
+  /// Die Münzen rechts oben, `{points} 🪙` (`:2023`). `null` zeigt keine: ein
+  /// schon gesammelter Fakt bringt keine mehr (P101).
+  final int? coins;
 
   /// Die Zeile neben dem Ballonkopf, `title` (`:2045`).
   final String line;
@@ -341,19 +343,21 @@ class FactTeaserCard extends StatelessWidget {
           ),
         ),
       ),
-      const SizedBox(width: 6),
-      Text(
-        '$coins 🪙',
-        maxLines: 1,
-        // `JetBrains Mono, 9.5, 700, letterSpacing .18em`, Akzentfarbe.
-        style: FactTypography.mono.copyWith(
-          fontSize: 9.5,
-          fontWeight: FontWeight.w700,
-          letterSpacing: 9.5 * 0.18,
-          color: FactTeaserPalette.accent,
-          shadows: const <Shadow>[FactTeaserPalette.coinShadow],
+      if (coins case final int coins) ...<Widget>[
+        const SizedBox(width: 6),
+        Text(
+          '$coins 🪙',
+          maxLines: 1,
+          // `JetBrains Mono, 9.5, 700, letterSpacing .18em`, Akzentfarbe.
+          style: FactTypography.mono.copyWith(
+            fontSize: 9.5,
+            fontWeight: FontWeight.w700,
+            letterSpacing: 9.5 * 0.18,
+            color: FactTeaserPalette.accent,
+            shadows: const <Shadow>[FactTeaserPalette.coinShadow],
+          ),
         ),
-      ),
+      ],
       // `gap: 2`, dann der Platz, den der Pfeil in der Zeile belegt. Gezeichnet
       // wird er hier, getroffen wird er über [_collapseTarget]. Ohne
       // [onCollapse] gibt es ihn nicht (`{onCollapse && …}`, `:2028`).

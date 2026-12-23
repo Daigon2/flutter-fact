@@ -382,13 +382,15 @@ class MapRoute extends GoRouteData with $MapRoute {
 ///
 /// Ein Ballon-Tipp führt deshalb **nicht** unmittelbar hierher: innerhalb von
 /// 150 Metern löst er das Sammeln aus, außerhalb zeigt er nur eine
-/// Mini-Kachel (`:2129-2145`). Der Weg in die Akte führt über das Sammeln.
+/// Mini-Kachel (`:2129-2145`). Der Weg in die Akte führt über das Sammeln,
+/// und ist der Fakt schon gesammelt, vor Ort direkt hierher (P101).
 ///
 /// **Es gibt genau einen Einstieg, und er trägt die Bedingung.**
 /// `_MapPageState._onOpenFact` in
 /// `features/discovery/presentation/pages/map_page.dart` navigiert hierher,
 /// und zwar 1400 Millisekunden nach einem Tipp, der `decideFactTap` passiert
-/// hat: also nur mit Ortung und nur innerhalb des Sammelradius. Der Test
+/// hat, bei einem schon gesammelten Fakt sofort: also nur mit Ortung und nur
+/// innerhalb des Sammelradius. Der Test
 /// „genau ein Einstieg im Bestand, und er liegt hinter der
 /// Näherungsbedingung" in `test/app/routing/app_routes_test.dart` nagelt
 /// beides fest. Wer einen **zweiten** legt, muss die Bedingung mitbringen;
@@ -449,6 +451,8 @@ class FactRoute extends GoRouteData with $FactRoute {
             longitude: at?.longitude ?? 0,
           ),
         );
+        // P104: nach einem Wechsel ist die eigene Geschichte eine fremde.
+        final String? account = ref.watch(collectedFactsAccountProvider);
         return FactPage(
           factId: FactId(factId),
           userPosition: fix,
@@ -476,7 +480,8 @@ class FactRoute extends GoRouteData with $FactRoute {
             ),
           ),
           // P84: Melden und Blockieren gehören `moderation`.
-          moderation: (Fact fact) => storyModerationActions(context, ref, fact),
+          moderation: (Fact fact) =>
+              storyModerationActions(context, ref, fact, account: account),
         );
       },
     );
@@ -511,6 +516,7 @@ class CollectionRoute extends GoRouteData with $CollectionRoute {
       final List<City> cities =
           ref.watch(citiesProvider).value ?? const <City>[];
       void showMap() => const MapRoute().go(context);
+      final String? account = ref.watch(collectedFactsAccountProvider);
       return CollectionPage(
         overviewRequests: overviewRequests,
         ownRank: ref.watch(ownRankProvider),
@@ -554,7 +560,8 @@ class CollectionRoute extends GoRouteData with $CollectionRoute {
             replayVolumeIntro(context, ref, cities, key, showMap: showMap),
         readSlotFor: (String key) => libraryReadSlot(cities, key),
         // P97: dieselben Knöpfe wie in der Akte, auch im Leser.
-        moderation: (Fact fact) => readerStoryModerationActions(ref, fact),
+        moderation: (Fact fact) =>
+            readerStoryModerationActions(ref, fact, account: account),
       );
     },
   );

@@ -70,6 +70,11 @@
 // Skript dort einmal läuft, soll `--check` es melden und nicht eine Kopie im
 // Neubau die alten Zahlen konservieren.
 //
+// Eine entschiedene Abweichung vom Wortlaut der PWA steht als Eintrag in
+// [_introCorrections], nie als Handänderung in `generated/`. Findet der Lauf
+// den alten Satz nicht mehr, ist er rot: dann hat die PWA ihn geändert, und
+// der Eintrag gehört geprüft oder gelöscht.
+//
 // ── Was das Werkzeug ausdrücklich nicht entscheidet ────────────────────────
 //
 // **Die Stadt-Identität (E-11).** Die Datendateien der PWA sind nicht
@@ -747,6 +752,96 @@ String _walletCityText(
 
 // ── city-intros.jsx ──────────────────────────────────────────────────────────
 
+/// Ein Satz, der in der App anders lautet als in der PWA.
+///
+/// Wie die Ergänzung in `app_strings_supplement.dart` eine Notlösung mit
+/// eingebautem Ende: das PWA-Repository wird von hier aus nie geändert
+/// (CLAUDE.md), und ohne diesen Weg müsste ein entschiedener Text auf eine
+/// Änderung dort warten.
+class _IntroCorrection {
+  const _IntroCorrection({
+    required this.slug,
+    required this.card,
+    required this.field,
+    required this.from,
+    required this.to,
+    required this.reason,
+  });
+
+  /// Der Slug der Stadt.
+  final String slug;
+
+  /// Die Karte, ab 1.
+  final int card;
+
+  /// Das Feld der Quelle, etwa `body` oder `bodyEn`.
+  final String field;
+
+  /// Der Wortlaut der PWA.
+  final String from;
+
+  /// Der entschiedene Wortlaut.
+  final String to;
+
+  /// Wer das wo entschieden hat.
+  final String reason;
+}
+
+const _introCorrections = <_IntroCorrection>[
+  _IntroCorrection(
+    slug: 'muenchen',
+    card: 1,
+    field: 'body',
+    from:
+        'Gegründet 1158 an der Isar, groß geworden unter 700 Jahren '
+        'Wittelsbachern, heute Heimat von BMW und Siemens.',
+    to:
+        '1158 zum ersten Mal erwähnt, groß geworden an der Isar unter '
+        '700 Jahren Wittelsbachern.',
+    reason: 'J92, Janek, 22.12.2026',
+  ),
+  _IntroCorrection(
+    slug: 'muenchen',
+    card: 1,
+    field: 'bodyEn',
+    from:
+        'Founded on the river Isar in 1158, it grew big under the '
+        'Wittelsbach dynasty, which ruled for 700 years, and is home to BMW '
+        'and Siemens today.',
+    to:
+        'First mentioned in 1158, it grew big on the river Isar under the '
+        'Wittelsbach dynasty, which ruled for 700 years.',
+    reason: 'J92, Janek, 22.12.2026',
+  ),
+];
+
+/// [card] mit den entschiedenen Sätzen aus [_introCorrections].
+Map<String, Object?> _correctIntroCard(
+  Map<String, Object?> card,
+  String slug,
+  int number,
+  _Report report,
+) {
+  final corrected = Map<String, Object?>.of(card);
+  for (final entry in _introCorrections) {
+    if (entry.slug != slug || entry.card != number) {
+      continue;
+    }
+    final where = '$slug, Karte $number, "${entry.field}"';
+    final text = corrected[entry.field];
+    if (text is! String || !text.contains(entry.from)) {
+      _fail(
+        'city-intros.jsx: $where trägt den Satz nicht mehr, den die App '
+        'ersetzt (${entry.reason}). Den Eintrag in _introCorrections prüfen, '
+        'und löschen, wenn die PWA den neuen Wortlaut hat.',
+      );
+    }
+    corrected[entry.field] = text.replaceFirst(entry.from, entry.to);
+    report.note('city-intros.jsx: $where weicht ab, ${entry.reason}.');
+  }
+  return corrected;
+}
+
 /// Baut `city_intros.g.dart` aus `window.CITY_INTROS`, P43.
 ///
 /// Der Schlüssel ist der `slug` der Quelle, derselbe wie in `public.cities`.
@@ -790,11 +885,12 @@ String _renderCityIntros(String source, _Report report) {
       'cards: <CityIntroCard>[',
     );
     for (var i = 0; i < list.length; i++) {
-      final card = list[i];
+      final raw = list[i];
       final where = '$slug, Karte ${i + 1}';
-      if (card is! Map<String, Object?>) {
+      if (raw is! Map<String, Object?>) {
         _fail('city-intros.jsx: $where ist kein Objekt.');
       }
+      final card = _correctIntroCard(raw, slug, i + 1, report);
       if ((card['isWelcome'] == true) != (i == 0)) {
         _fail(
           'city-intros.jsx: $where, genau die erste Karte muss die '
