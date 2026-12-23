@@ -679,6 +679,9 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
         'Blockiert dich jemand an dieser Geschichte, verschwinden für diese '
         'Person auch deine Geschichten ohne Namen. Daran kann sie merken, von '
         'wem die sind.',
+    'creator.byline.blocked':
+        'Dein Benutzername ist nicht mehr erlaubt, deshalb steht er hier '
+        'nicht.',
     'creator.byline.unsure': 'Das ist vielleicht noch nicht angekommen.',
     'creator.byline.refused': 'Das hat nicht geklappt. Es bleibt, wie es war.',
     'creator.coins.one':
@@ -1267,6 +1270,8 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'creator.byline.block':
         'If someone blocks you on this story, your stories without a name '
         'disappear for them too. That can tell them who wrote those.',
+    'creator.byline.blocked':
+        'Your username is no longer allowed, so it isn’t shown here.',
     'creator.byline.unsure': 'This may not have gone through yet.',
     'creator.byline.refused': 'That didn’t work. Nothing has changed.',
     'creator.coins.one':
