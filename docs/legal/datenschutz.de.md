@@ -176,7 +176,9 @@ Benutzernamen, außer du schaltest ihn vor dem Abschicken ein. Dann können ihn
 alle lesen, die die Geschichte öffnen, auch ohne Konto. Der Schalter gilt für
 jede Geschichte einzeln und hängt nicht davon ab, ob du in der Rangliste
 erscheinst. Wir speichern deine Wahl mit der Einreichung und nach der
-Veröffentlichung, seit wann der Name an der Geschichte steht.
+Veröffentlichung, seit wann der Name an der Geschichte steht. Schaltest du ihn
+an einer erschienenen Geschichte ein oder aus, steht das auch in der Quittung zu
+dieser Aktion (Abschnitt 3), beim Einschalten mit deinem Benutzernamen.
 
 Solange die Redaktion prüft, ist weder die Geschichte noch dein Name öffentlich,
 und die Wahl lässt sich in der App nicht ändern. Willst du sie vorher ändern,
