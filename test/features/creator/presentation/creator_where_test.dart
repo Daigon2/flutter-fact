@@ -472,6 +472,92 @@ void main() {
     expect(phone.picker.view.zoom, greaterThan(13));
   });
 
+  group('E-332: wer bei offener Suche die Karte anfasst, will die Karte', () {
+    const Offset onMap = Offset(195, 640);
+
+    Future<void> search(WidgetTester tester) async {
+      phone.write(step: StoryStep.place);
+      await phone.pump(tester);
+      await type(tester, 'Kloster');
+      expect(find.byKey(CreatorWhere.confirmKey), findsNothing);
+      expect(tester.testTextInput.isVisible, isTrue);
+    }
+
+    void expectClosed(WidgetTester tester) {
+      expect(find.text('Diesen Ort nehmen').hitTestable(), findsOneWidget);
+      expect(find.text('Bergstraße 2, 82346 Andechs'), findsNothing);
+      expect(tester.testTextInput.isVisible, isFalse);
+      expect(
+        tester
+            .widget<TextField>(find.byKey(CreatorSearch.fieldKey))
+            .controller!
+            .text,
+        isEmpty,
+      );
+    }
+
+    testWidgets('ein Tipp schließt Suche und Tastatur, und die Karte bekommt '
+        'ihn trotzdem', (tester) async {
+      await search(tester);
+      await tester.tapAt(onMap);
+      await tester.pumpAndSettle();
+      expectClosed(tester);
+      expect(phone.events, <String>['map-tap']);
+    });
+
+    testWidgets('Schieben auch, und zwar gleich beim Anfassen', (tester) async {
+      await search(tester);
+      final TestGesture finger = await tester.startGesture(onMap);
+      await finger.moveBy(const Offset(0, 60));
+      await tester.pumpAndSettle();
+      expectClosed(tester);
+      await finger.up();
+    });
+
+    testWidgets('auch ein leeres Feld mit offener Tastatur', (tester) async {
+      phone.write(step: StoryStep.place);
+      await phone.pump(tester);
+      await tester.tap(find.byKey(CreatorSearch.fieldKey));
+      await tester.pumpAndSettle();
+      expect(find.byKey(CreatorWhere.confirmKey), findsNothing);
+      await tester.tapAt(onMap);
+      await tester.pumpAndSettle();
+      expectClosed(tester);
+    });
+
+    testWidgets('auch die Schritte des Vorlesers', (tester) async {
+      await search(tester);
+      tester
+          .widget<Semantics>(find.byKey(CreatorWhere.mapKey))
+          .properties
+          .customSemanticsActions!
+          .values
+          .first();
+      await tester.pumpAndSettle();
+      expectClosed(tester);
+    });
+
+    testWidgets('fährt die Karte von selbst, bleibt die Suche offen', (
+      tester,
+    ) async {
+      await phone.pump(tester);
+      await type(tester, 'Kloster');
+      phone.locate(48.1, 11.5);
+      await tester.pumpAndSettle();
+      expect(phone.picker.view.center.latitude, 48.1);
+      expect(find.text('Bergstraße 2, 82346 Andechs'), findsOneWidget);
+    });
+
+    testWidgets('ein Tipp neben die Vorschläge in der Liste schließt nichts', (
+      tester,
+    ) async {
+      await search(tester);
+      await tester.tap(find.textContaining('Photon von komoot'));
+      await tester.pumpAndSettle();
+      expect(find.text('Bergstraße 2, 82346 Andechs'), findsOneWidget);
+    });
+  });
+
   testWidgets('ein Vorleser erfährt, dass Vorschläge da sind', (tester) async {
     await phone.pump(tester);
     await type(tester, 'Kloster');
