@@ -270,7 +270,9 @@ class RouteOverview extends StatelessWidget {
         const SizedBox(height: 12),
         _line(context, '📍', _start, isStrong: true),
         if (route.isMoved)
-          _line(context, '🚶', strings.plural('round.setup.walk', walk)),
+          _line(context, '🚶', strings.plural('round.setup.walk', walk))
+        else if (!hasChosenStart)
+          _line(context, '🙈', strings.text('round.setup.start.hereBody')),
         const SizedBox(height: 12),
         Wrap(spacing: 8, runSpacing: 8, children: actions),
         if (note case final String note)

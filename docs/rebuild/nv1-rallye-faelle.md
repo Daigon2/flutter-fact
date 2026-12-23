@@ -468,6 +468,7 @@ mit zwei Containern an einer Attrappe, **S** Seiten, **DB** pgTAP, **A** die gan
 | T56 | unter 3 Stationen am Standort, Fleck in 2 km, Fleck in 6 km | | Start verlegt mit Gehzeit in der Dauer, Absage | ebenso | R3 |
 | T57 | Rätsel nur auf Deutsch, Schätzfrage, ein passendes | Route bauen | nur das passende | ebenso | R3 |
 | T58 | kein Standort, verweigert, ungenau | Seite öffnen | Startpunkt wählbar, nie der Marienplatz | S | R3 |
+| T58a | guter Standort, Start „hier“ | anlegen; oder Karte öffnen und gleich bestätigen | keine Anfrage enthält den genauen Standort, immer dasselbe Gitterfeld; ein geschobener Punkt bleibt genau (E-471) | rein, P, S | R3 |
 | T59 | `StationsNotEligible` einmal, viermal | „Los“ | baut neu, danach freundliche Absage | S | R3 |
 | T60 | Gast | „Los“ | Anmeldung, danach ist die Auswahl noch da | S | R3 |
 | T61 | B tritt bei | A sieht den Warteraum | B erscheint ohne Zutun | P | R4 |

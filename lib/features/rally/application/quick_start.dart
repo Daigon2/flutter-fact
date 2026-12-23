@@ -44,6 +44,16 @@ final class QuickStart {
   /// Die vorgeschlagene Route. Ohne Startpunkt oder Fakten gibt es keine.
   final RoundRoute? route;
 
+  /// Der Start, wie ihn der Server und alle mit dem Code sehen.
+  ///
+  /// Auf der Karte gewählt oder zu einer Station gerückt: genau dieser Punkt.
+  /// Der eigene Standort geht nur grob hinaus (E-471).
+  RoundPoint? get sharedStart => switch (route) {
+    null => null,
+    final RoundRoute route =>
+      hasChosenStart || route.isMoved ? route.start : route.start.coarse,
+  };
+
   /// Am Startpunkt gibt es zu wenige Stationen.
   final bool isTooThin;
 
@@ -220,7 +230,7 @@ class QuickStartNotifier extends Notifier<QuickStart> {
     final RoundRequest request = RoundRequest(
       cityId: route.cityId,
       puzzleVersionIds: route.puzzleVersionIds,
-      startPoint: route.start,
+      startPoint: state.sharedStart!,
       duration: state.duration,
       teamCount: state.teamCount,
       name: RoundName.clean(state.name),

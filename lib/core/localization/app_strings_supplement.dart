@@ -1055,7 +1055,9 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'round.setup.start.pick': 'Startpunkt wählen',
     'round.setup.start.other': 'Anderer Startpunkt',
     'round.setup.start.own': 'Bei uns starten',
-    'round.setup.start.here': 'Start: genau hier',
+    'round.setup.start.here': 'Start: hier in der Nähe',
+    'round.setup.start.hereBody':
+        'Die anderen sehen ihn nur auf etwa 100 m genau.',
     'round.setup.start.chosen': 'Start: euer Punkt auf der Karte',
     'round.setup.start.moved': 'Start: {name}, {distance} von euch',
     'round.setup.start.movedChosen':
@@ -1085,9 +1087,9 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'round.existing.back': 'Zurück zu deiner Runde',
     'round.setup.map.title': 'Wo startet ihr?',
     'round.setup.map.hint':
-        'Schiebt die Karte, bis der Startpunkt unter der Fahne liegt.',
+        'Schiebt die Karte, bis der Startpunkt unter der Fahne liegt. Genau diesen Punkt sehen die anderen.',
     'round.setup.map.confirm': 'Hier starten',
-    'round.setup.map.own': 'Mein Standort',
+    'round.setup.map.own': 'In unsere Nähe',
     'round.setup.map.label': 'Karte mit dem Startpunkt in der Mitte',
     'round.sending': 'Einen Moment …',
     'round.retry': 'Noch mal versuchen',
@@ -1118,7 +1120,7 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'round.join.offline':
         'Zum Beitreten brauchst du Netz. Dein Code bleibt stehen.',
     'round.join.city': 'Runde in {city}',
-    'round.join.start': 'Start: {place}',
+    'round.join.start': 'Start in der Nähe von {place}',
     'round.join.minutes': '{n} Minuten',
     'round.join.stations': '{n} Stationen',
     'round.join.late': 'Die Runde läuft schon. Du steigst direkt ein.',
@@ -1156,6 +1158,7 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
         'Der Gastgeber ist gegangen. Starten kann jetzt jeder von euch.',
     'round.room.tip':
         'Lass den Standort an, dann öffnen sich die Fragen von selbst.',
+    'round.room.startNear': 'Start in der Nähe von',
     'round.room.showStart': 'Auf der Karte zeigen',
     'round.room.more': 'Mehr zu {name}',
     'round.room.removeInfo':
@@ -1946,7 +1949,9 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'round.setup.start.pick': 'Pick a starting point',
     'round.setup.start.other': 'Different start',
     'round.setup.start.own': 'Start where we are',
-    'round.setup.start.here': 'Start: right here',
+    'round.setup.start.here': 'Start: around here',
+    'round.setup.start.hereBody':
+        'The others only see it to within about 100 m.',
     'round.setup.start.chosen': 'Start: your point on the map',
     'round.setup.start.moved': 'Start: {name}, {distance} from you',
     'round.setup.start.movedChosen':
@@ -1976,9 +1981,9 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'round.existing.back': 'Back to your round',
     'round.setup.map.title': 'Where do you start?',
     'round.setup.map.hint':
-        'Move the map until your starting point is under the flag.',
+        'Move the map until your starting point is under the flag. That exact spot is what the others see.',
     'round.setup.map.confirm': 'Start here',
-    'round.setup.map.own': 'My location',
+    'round.setup.map.own': 'Go near us',
     'round.setup.map.label': 'Map with the starting point in the middle',
     'round.sending': 'One moment …',
     'round.retry': 'Try again',
@@ -2007,7 +2012,7 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'round.join.offline':
         'You need a connection to join. Your code stays right here.',
     'round.join.city': 'Round in {city}',
-    'round.join.start': 'Starting at {place}',
+    'round.join.start': 'Starting near {place}',
     'round.join.minutes': '{n} minutes',
     'round.join.stations': '{n} stops',
     'round.join.late': 'The round is already on. You jump straight in.',
@@ -2044,6 +2049,7 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'round.room.noLead': 'The host has left. Any of you can start now.',
     'round.room.tip':
         'Leave your location on and the questions open by themselves.',
+    'round.room.startNear': 'Starting near',
     'round.room.showStart': 'Show on the map',
     'round.room.more': 'More about {name}',
     'round.room.removeInfo':

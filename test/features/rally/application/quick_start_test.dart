@@ -59,6 +59,40 @@ void main() {
     expect(now().teamCount, 1);
   });
 
+  group('E-471 der eigene Standort bleibt auf dem Handy:', () {
+    const RoundPoint home = RoundPoint(48.137154, 11.576124);
+
+    Future<RoundRequest> requestFrom({RoundPoint? chosen}) async {
+      final _Requests rounds = _Requests(host.phone);
+      phone
+        ..rounds = rounds
+        ..position = const PositionKnown(home, accuracyMeters: 8);
+      start();
+      if (chosen != null) {
+        notifier().chooseStart(chosen);
+      }
+      notifier().rename('Lea');
+      expect(await notifier().open(), isTrue);
+      return rounds.requests.single;
+    }
+
+    test('verlangt wird nur die Gegend, gerechnet wird genau', () async {
+      final RoundRequest request = await requestFrom();
+      expect(phone.wishes.first.start, home);
+      expect(request.startPoint, home.coarse);
+      expect(request.startPoint, isNot(home));
+      expect(
+        container.read(currentRoundProvider).snapshot!.startPoint,
+        home.coarse,
+      );
+    });
+
+    test('ein auf der Karte gewählter Punkt bleibt, wie er ist', () async {
+      const RoundPoint fountain = RoundPoint(48.141234, 11.565678);
+      expect((await requestFrom(chosen: fountain)).startPoint, fountain);
+    });
+  });
+
   test('sie erscheint, sobald beides da ist', () async {
     final AsyncValue<RoundRoutePlanner> loaded = phone.planner;
     phone
@@ -325,4 +359,27 @@ abstract base class _OnlyOpen implements RallyRounds {
 
   @override
   Stream<RoundUpdate> watch(RoundId id) => throw UnimplementedError();
+}
+
+/// Merkt sich, was zum Server ging.
+class _Requests implements RallyRounds {
+  _Requests(this._inner);
+
+  final RallyRounds _inner;
+  final List<RoundRequest> requests = <RoundRequest>[];
+
+  @override
+  Future<RoundSnapshot> open(RoundRequest request, String operationId) {
+    requests.add(request);
+    return _inner.open(request, operationId);
+  }
+
+  @override
+  Future<RoundSnapshot?> current() => _inner.current();
+
+  @override
+  Stream<RoundUpdate> watch(RoundId id) => _inner.watch(id);
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }

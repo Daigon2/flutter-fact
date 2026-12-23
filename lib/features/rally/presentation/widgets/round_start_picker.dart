@@ -36,7 +36,7 @@ class RoundStartPicker extends ConsumerStatefulWidget {
   /// Die Karte für Vorleser.
   static const Key mapKey = Key('round-start-map');
 
-  /// Zum eigenen Standort.
+  /// In die Nähe des eigenen Standorts.
   static const Key ownKey = Key('round-start-own');
 
   /// Baut die Karte. Sie kommt von außen, weil kein Feature
@@ -49,7 +49,7 @@ class RoundStartPicker extends ConsumerStatefulWidget {
   /// Wo die Karte beginnt.
   final RoundPoint initial;
 
-  /// Der eigene Standort, wenn er taugt.
+  /// In der Nähe des eigenen Standorts, wenn er taugt. Nie genau dort (E-471).
   final RoundPoint? own;
 
   /// Zurück, ohne zu wählen.

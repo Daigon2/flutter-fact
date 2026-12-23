@@ -793,6 +793,14 @@ sich drei Minuten lang nichts, bekommt niemand einen neuen Stand, und der Knopf 
 Server hätte den Start abgelehnt. *Lösung:* Die Seite liest nach Ablauf erst neu und rechnet dann mit `serverNow`. Ohne Netz
 erscheint der Knopf nie. **Für R10:** `lastSeen` muss in jedem Abruf frisch sein, auch wenn sich `version` nicht ändert.
 
+**E-471, Schwere 1. Der Code verriet, wo der Gastgeber wohnt.** Wer zu Hause startet, schickte seinen genauen Standort als
+Startpunkt, und Vorschau und Warteraum zeigten ihn jedem mit dem Code. *Lösung:* Der eigene Standort verlässt das Handy nur auf ein
+festes Gitter von rund 100 m gerundet (`RoundPoint.coarse`, höchstens etwa 71 m daneben). Fest und nicht zufällig, sonst käme die
+Adresse im Mittel vieler Runden wieder heraus. Gerechnet wird die Route weiter mit dem genauen Ort. Ein auf der Karte gewählter
+Punkt bleibt, wie er ist; dort steht, dass ihn alle genau so sehen, und die Karte beginnt selbst nur in der Nähe, damit niemand
+seinen Standort ungewollt bestätigt. Zu einer Station gerückte Starts sind ohnehin öffentliche Orte. **Für R8:** `p_start` kommt
+gerundet an, der Server darf daraus keine genaue Entfernung zur ersten Station ableiten.
+
 **So schließt R7 R3 und R4 an**
 
 - `roundSetupConnections` (`lib/app/rally/round_setup_connections.dart`) in `bootstrap.dart` einhängen: Konto, Fakten, Standort.

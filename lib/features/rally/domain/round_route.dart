@@ -55,7 +55,8 @@ final class RoundRoute {
   /// In welcher Stadt sie liegt.
   final CityId cityId;
 
-  /// Wo sie beginnt. Weicht vom Wunsch ab, wenn dort zu wenig war.
+  /// Wo sie beginnt. Weicht vom Wunsch ab, wenn dort zu wenig war. Kann der
+  /// genaue eigene Standort sein, also nie so versenden (E-471).
   final RoundPoint start;
 
   /// Wie die Gegend heißt, in die der Start gerückt ist.

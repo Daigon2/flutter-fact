@@ -72,7 +72,7 @@ void main() {
     await type(tester, opened.code!.value.toLowerCase());
 
     expect(find.text('Runde in München'), findsOneWidget);
-    expect(find.text('Start: Hofgarten'), findsOneWidget);
+    expect(find.text('Start in der Nähe von Hofgarten'), findsOneWidget);
     expect(find.text('60 Minuten'), findsOneWidget);
     expect(find.text('3 Stationen'), findsOneWidget);
     expect(find.text('2 Teams'), findsOneWidget);

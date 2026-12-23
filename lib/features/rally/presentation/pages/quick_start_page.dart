@@ -195,23 +195,21 @@ class _QuickStartPageState extends ConsumerState<QuickStartPage> {
   Widget _picker() {
     final RoundPosition position = ref.read(roundPositionProvider);
     final QuickStart form = ref.read(quickStartProvider);
-    final RoundPoint? own = switch (position) {
-      PositionKnown(isGoodEnough: true, :final RoundPoint point) => point,
+    // Was hier bestätigt wird, sehen alle mit dem Code. Die Karte beginnt
+    // deshalb nur in der Nähe; genauer wird es erst, wer sie selbst schiebt.
+    final RoundPoint? near = switch (position) {
+      PositionKnown(:final RoundPoint point) => point.coarse,
       _ => null,
     };
-    final RoundRoute? route = form.route;
     return RoundStartPicker(
       map: widget.map,
       attribution: widget.attribution,
       initial:
-          (route != null && !route.isMoved ? route.start : null) ??
-          own ??
+          (form.route?.isMoved ?? true ? null : form.sharedStart) ??
           // Zu ungenau für einen Start, für den Ausschnitt reicht es.
-          switch (position) {
-            PositionKnown(:final RoundPoint point) => point,
-            _ => widget.mapStart,
-          },
-      own: own,
+          near ??
+          widget.mapStart,
+      own: position is PositionKnown && position.isGoodEnough ? near : null,
       onBack: () => setState(() => _isPicking = false),
       onDone: (RoundPoint point) {
         _form.chooseStart(point);

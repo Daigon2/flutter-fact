@@ -68,8 +68,38 @@ void main() {
     expect(find.text('3'), findsOneWidget);
     expect(find.text('1,8 km'), findsOneWidget);
     expect(find.text('41'), findsOneWidget);
-    expect(find.text('Start: genau hier'), findsOneWidget);
+    expect(find.text('Start: hier in der Nähe'), findsOneWidget);
+    expect(
+      find.text('Die anderen sehen ihn nur auf etwa 100 m genau.'),
+      findsOneWidget,
+    );
     expect(await host.phone.current(), isNull);
+  });
+
+  testWidgets('E-471: die Karte beginnt nie auf dem eigenen Standort', (
+    WidgetTester tester,
+  ) async {
+    const RoundPoint home = RoundPoint(48.137154, 11.576124);
+    phone.position = const PositionKnown(home, accuracyMeters: 8);
+    final ProviderContainer container = await show(tester);
+    await tapRound(tester, find.byKey(QuickStartPage.pickStartKey));
+    // Bestätigt ohne zu schieben: Der Punkt ist trotzdem nicht der genaue.
+    await tapRound(tester, find.byKey(RoundStartPicker.confirmKey));
+    expect(phone.wishes.last.start, home.coarse);
+
+    // Auch „In unsere Nähe“ führt nur dorthin.
+    await tapRound(tester, find.byKey(QuickStartPage.pickStartKey));
+    map.moveTo(centre);
+    await tapRound(tester, find.byKey(RoundStartPicker.ownKey));
+    await tapRound(tester, find.byKey(RoundStartPicker.confirmKey));
+    expect(phone.wishes.last.start, home.coarse);
+
+    await tapRound(tester, find.byKey(RoundNameField.suggestionKey));
+    await tapRound(tester, find.byKey(QuickStartPage.goKey));
+    expect(
+      container.read(currentRoundProvider).snapshot!.startPoint,
+      home.coarse,
+    );
   });
 
   testWidgets('vom Antippen bis zur offenen Runde', (
@@ -148,14 +178,14 @@ void main() {
       await tapRound(tester, find.byKey(QuickStartPage.pickStartKey));
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
-      expect(find.text('Start: genau hier'), findsOneWidget);
+      expect(find.text('Start: hier in der Nähe'), findsOneWidget);
 
       await tapRound(tester, find.byKey(QuickStartPage.pickStartKey));
       map.moveTo(centre);
       await tapRound(tester, find.byKey(RoundStartPicker.confirmKey));
       await tapRound(tester, find.byKey(QuickStartPage.ownStartKey));
       expect(phone.wishes.last.start, testStart);
-      expect(find.text('Start: genau hier'), findsOneWidget);
+      expect(find.text('Start: hier in der Nähe'), findsOneWidget);
     });
 
     testWidgets('ein verlegter Start nennt Ort, Entfernung und Gehzeit', (
@@ -321,7 +351,7 @@ void main() {
       phone.account = null;
       await show(tester, PhoneLook.worst);
       expect(shownText(tester), isNot(matches(RegExp('[äöüßÄÖÜ]'))));
-      expect(find.text('Start: right here'), findsOneWidget);
+      expect(find.text('Start: around here'), findsOneWidget);
     });
 
     testWidgets('auch bei größter Schrift bleibt eine Karte übrig', (

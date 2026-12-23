@@ -507,7 +507,7 @@ class _WaitingRoomPageState extends ConsumerState<WaitingRoomPage> {
         children: <Widget>[
           if (place != null) ...<Widget>[
             RoundKicker(
-              strings.text('rally.quick.lobby.meetJoin'),
+              strings.text('round.room.startNear'),
               color: context.factColors.ink2,
             ),
             WholeWordText(place, style: roundHeading(context.factColors, 18)),
