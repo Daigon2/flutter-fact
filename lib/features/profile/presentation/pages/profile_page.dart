@@ -10,10 +10,13 @@ import 'package:fact_app/core/widgets/primary_button.dart';
 import 'package:fact_app/features/profile/presentation/widgets/delete_account_by_mail_dialog.dart';
 import 'package:fact_app/features/profile/presentation/widgets/delete_account_dialog.dart';
 import 'package:fact_app/features/profile/presentation/widgets/profile_audio_settings.dart';
+import 'package:fact_app/features/profile/presentation/widgets/profile_guest_box.dart';
+import 'package:fact_app/features/profile/presentation/widgets/profile_header_band.dart';
 import 'package:fact_app/features/profile/presentation/widgets/profile_kiosk_tile.dart';
 import 'package:fact_app/features/profile/presentation/widgets/profile_passport.dart';
 import 'package:fact_app/features/profile/presentation/widgets/profile_section.dart';
 import 'package:fact_app/features/profile/presentation/widgets/profile_setting_row.dart';
+import 'package:fact_app/features/profile/presentation/widgets/profile_streak_card.dart';
 import 'package:fact_app/features/profile/presentation/widgets/sign_out_dialog.dart';
 import 'package:fact_app/features/settings/application/appearance_providers.dart';
 import 'package:fact_app/features/settings/application/text_size_providers.dart';
@@ -30,7 +33,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// Gebaut sind die Rangliste (P10), Einstellungen (Sprache, Schriftgröße,
 /// Tutorial erneut), der aufklappbare Bereich Rechtliches und An- oder
 /// Abmelden, die Medaillen (P23), Pass, Design und Figur (P60) sowie der
-/// Audio-Guide (P61). Die Vitrine fehlt noch. Der
+/// Audio-Guide (P61). Aufbau und Reihenfolge folgen seit P123 der Quelle:
+/// Kopfband, Pass, für Gäste der Hinweis aufs Konto, Lesesträhne, Kiosk. Der
 /// Benutzername ist einmalig (Runde 2) und hat deshalb keinen Knopf zum
 /// Ändern.
 ///
@@ -56,6 +60,8 @@ class ProfilePage extends ConsumerWidget {
     this.dailyOnMap,
     this.creatorHint,
     this.onOpenKiosk,
+    this.onOpenLevels,
+    this.shirt,
     this.passport = ProfilePassportFacts.empty,
     super.key,
   });
@@ -138,8 +144,17 @@ class ProfilePage extends ConsumerWidget {
   /// Eingang.
   final VoidCallback? onOpenKiosk;
 
-  /// Name, Fakten, Münzen und Serie für den Pass (P60). Sie gehören
-  /// `identity`, `progression` und `facts`; die Route reicht sie herein.
+  /// Öffnet „Dein Weg“ mit allen Leveln (P123). Das Blatt gehört
+  /// `progression`, die Route reicht das Ziel herein.
+  final VoidCallback? onOpenLevels;
+
+  /// Farbe und Name des gekauften Shirts, für den Punkt neben „Avatar“
+  /// (P123). `null` heißt Standard.
+  final ({Color color, String name})? shirt;
+
+  /// Was Pass und Lese-Serie zeigen (P60, P123). Die Werte gehören
+  /// `identity`, `progression`, `creator` und `facts`; die Route reicht sie
+  /// herein.
   final ProfilePassportFacts passport;
 
   Future<void> _askSignOut(BuildContext context, AppStrings strings) async {
@@ -206,33 +221,47 @@ class ProfilePage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final AppStrings strings = ref.watch(appStringsProvider);
     final FactColors colors = context.factColors;
+    final bool isDark = ref.watch(themeChoiceProvider) == ThemeChoice.dark;
     return Material(
       color: colors.bg,
       child: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(16, 22, 16, 32),
+          // Oben `margin: 8px`, dazu 4: der Rahmen der Quelle rechnet für die
+          // Statusleiste ein paar Pixel mehr als die Telefone.
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
-              ProfilePassport(
+              ProfileHeaderBand(
                 strings: strings,
-                facts: passport,
-                isSignedIn: isSignedIn,
-                isDark: ref.watch(themeChoiceProvider) == ThemeChoice.dark,
-                figure: _figureGlyph(ref.watch(shownFigureProvider)),
+                isDark: isDark,
                 onToggleTheme: () => reportDetached(
                   ref.read(themeChoiceProvider.notifier).toggle(),
                   origin: 'profile.theme',
                 ),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: 12),
+              ProfilePassport(
+                strings: strings,
+                facts: passport,
+                isSignedIn: isSignedIn,
+                figure: _figureGlyph(ref.watch(shownFigureProvider)),
+                onOpenLevels: onOpenLevels,
+              ),
+              const SizedBox(height: 12),
+              if (!isSignedIn) ...<Widget>[
+                ProfileGuestBox(strings: strings),
+                const SizedBox(height: 12),
+              ],
+              ProfileStreakCard(strings: strings, days: passport.streakDays),
+              const SizedBox(height: 14),
               if (onOpenKiosk case final VoidCallback open) ...<Widget>[
                 ProfileKioskTile(
                   strings: strings,
                   coins: isSignedIn ? passport.coins : null,
                   onOpen: open,
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: 10),
               ],
               if (creatorHint case final Widget hint) ...<Widget>[
                 hint,
@@ -244,7 +273,7 @@ class ProfilePage extends ConsumerWidget {
                   title: strings.text('medal.title'),
                   child: board,
                 ),
-                const SizedBox(height: 12),
+                SizedBox(height: isSignedIn ? 12 : 22),
               ],
               if (isSignedIn) ...<Widget>[
                 ProfileSection(
@@ -262,7 +291,7 @@ class ProfilePage extends ConsumerWidget {
                 ),
               ),
               const SizedBox(height: 12),
-              _settings(ref, strings, colors),
+              _settings(ref, strings, colors, isDark: isDark),
               const SizedBox(height: 12),
               // P61, `screen-profil.jsx:2047`: nach den Einstellungen und
               // aufklappbar wie Rechtliches.
@@ -294,8 +323,15 @@ class ProfilePage extends ConsumerWidget {
     );
   }
 
-  /// `screen-profil.jsx:1844-2045`, soweit es die Einstellung im Neubau gibt.
-  Widget _settings(WidgetRef ref, AppStrings strings, FactColors colors) {
+  /// `screen-profil.jsx:1844-2045`, in der Reihenfolge der Quelle (P123). „In
+  /// der Rangliste zeigen“ gibt es nur hier (P10b) und steht beim anderen
+  /// Schalter.
+  Widget _settings(
+    WidgetRef ref,
+    AppStrings strings,
+    FactColors colors, {
+    required bool isDark,
+  }) {
     final Widget divider = Divider(height: 1, color: colors.border);
     return DecoratedBox(
       decoration: BoxDecoration(
@@ -306,6 +342,8 @@ class ProfilePage extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
+          _usernameRow(strings, colors),
+          divider,
           ProfileSettingRow(
             icon: '🌐',
             label: strings.text('profil.language'),
@@ -322,6 +360,8 @@ class ProfilePage extends ConsumerWidget {
             ),
           ),
           divider,
+          _themeRow(ref, strings, colors, isDark: isDark),
+          divider,
           ProfileSettingRow(
             icon: '🔠',
             label: strings.text('profil.textSize'),
@@ -330,6 +370,8 @@ class ProfilePage extends ConsumerWidget {
                 TextSize.normal: strings.text('profil.textSizeNormal'),
                 TextSize.large: strings.text('profil.textSizeLarge'),
               },
+              // `fontSize: val === 'large' ? 15 : 13`.
+              fontSizes: const <TextSize, double>{TextSize.large: 15},
               selected: ref.watch(textSizeProvider),
               onSelected: (TextSize size) => reportDetached(
                 ref.read(textSizeProvider.notifier).select(size),
@@ -338,8 +380,10 @@ class ProfilePage extends ConsumerWidget {
             ),
           ),
           divider,
-          _themeRow(ref, strings),
-          divider,
+          if (ref.watch(figureChoiceProvider) == null) ...<Widget>[
+            _figureHint(strings, colors, isDark: isDark),
+            divider,
+          ],
           _figureRow(ref, strings),
           divider,
           if (dailyOnMap case final Widget daily) ...<Widget>[
@@ -347,6 +391,7 @@ class ProfilePage extends ConsumerWidget {
               icon: '🎈',
               label: strings.text('daily.setting'),
               subtitle: strings.text('daily.settingSub'),
+              isTrailingBeside: true,
               trailing: daily,
             ),
             divider,
@@ -375,49 +420,128 @@ class ProfilePage extends ConsumerWidget {
     FigureChoice.female => '👧',
   };
 
-  /// Design hell und dunkel, `screen-profil.jsx:1933-1951` (P60). Dieselbe
-  /// Wahl wie der Knopf im Pass, als Wahlchips wie die Schriftgröße.
-  Widget _themeRow(WidgetRef ref, AppStrings strings) {
-    final ThemeChoice theme = ref.watch(themeChoiceProvider);
+  /// Der Benutzername, `screen-profil.jsx:1851-1863`, nur zum Lesen: er ist
+  /// einmalig (Runde 2). Unbekannt ohne Netz ist er ein Strich (E-330).
+  Widget _usernameRow(AppStrings strings, FactColors colors) {
+    final String? username = passport.username;
+    final bool isKnown = !isSignedIn || passport.usernameKnown;
     return ProfileSettingRow(
-      icon: theme == ThemeChoice.dark ? '🌙' : '☀️',
-      label: strings.text('profil.theme'),
-      trailing: ProfileChoice<ThemeChoice>(
-        options: <ThemeChoice, String>{
-          ThemeChoice.light: strings.text('profil.themeLight'),
-          ThemeChoice.dark: strings.text('profil.themeDark'),
-        },
-        selected: theme,
-        onSelected: (ThemeChoice choice) => reportDetached(
-          ref.read(themeChoiceProvider.notifier).select(choice),
-          origin: 'profile.theme',
+      icon: '🏷',
+      label: strings.text('username.label'),
+      value: !isSignedIn
+          ? strings.text('profil.usernameSigninReq')
+          : !isKnown
+          ? '–'
+          : username == null
+          ? strings.text('profil.usernameNotSet')
+          : '@$username',
+      valueColor: isSignedIn && username != null ? colors.redText : null,
+      valueSemantics: isKnown
+          ? null
+          : strings.text(
+              'standing.unknownAria',
+              params: <String, String>{'what': strings.text('username.label')},
+            ),
+    );
+  }
+
+  /// Design hell und dunkel, `screen-profil.jsx:1933-1951` (P60). Dieselbe
+  /// Wahl wie der Knopf im Kopfband. Der gewählte Knopf ist hell schwarz und
+  /// dunkel gold, ohne Kante (P123).
+  Widget _themeRow(
+    WidgetRef ref,
+    AppStrings strings,
+    FactColors colors, {
+    required bool isDark,
+  }) => ProfileSettingRow(
+    icon: isDark ? '🌙' : '☀️',
+    label: strings.text('profil.theme'),
+    trailing: ProfileChoice<ThemeChoice>(
+      options: <ThemeChoice, String>{
+        ThemeChoice.light: strings.text('profil.themeLight'),
+        ThemeChoice.dark: strings.text('profil.themeDark'),
+      },
+      icons: const <ThemeChoice, String>{
+        ThemeChoice.light: '☀️',
+        ThemeChoice.dark: '🌙',
+      },
+      selectedFill: isDark ? colors.gold : const Color(0xFF1A1208),
+      selectedInk: isDark ? const Color(0xFF1A1208) : const Color(0xFFFFFFFF),
+      hasShadow: false,
+      selected: ref.watch(themeChoiceProvider),
+      onSelected: (ThemeChoice choice) => reportDetached(
+        ref.read(themeChoiceProvider.notifier).select(choice),
+        origin: 'profile.theme',
+      ),
+    ),
+  );
+
+  /// Der Hinweis über der Figur, bis einmal gewählt wurde, wie `avatarChosen`
+  /// der Quelle (`screen-profil.jsx:1969-1978`).
+  Widget _figureHint(
+    AppStrings strings,
+    FactColors colors, {
+    required bool isDark,
+  }) {
+    final String hint = strings.text('profil.avatarHint');
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+      color: Color.alphaBlend(
+        const Color(0xFFF5C518).withValues(alpha: isDark ? 0.10 : 0.15),
+        colors.surface2,
+      ),
+      child: Text(
+        '👇 $hint',
+        semanticsLabel: hint,
+        style: FactTypography.bodyText.copyWith(
+          fontSize: 13,
+          height: 1.4,
+          color: colors.ink,
         ),
       ),
     );
   }
 
-  /// Die Figur, `screen-profil.jsx:1967-2004` (P60, E-84). Der Hinweis steht,
-  /// bis einmal gewählt wurde, wie `avatarChosen` der Quelle. Die Farbe des
-  /// Shirts daneben gehört zum Kiosk; sie fehlt, bis die Figur Kleidung
-  /// tragen kann (P44c).
-  Widget _figureRow(WidgetRef ref, AppStrings strings) => ProfileSettingRow(
-    icon: '🧑',
-    label: strings.text('profil.avatarLabel'),
-    subtitle: ref.watch(figureChoiceProvider) == null
-        ? strings.text('profil.avatarHint')
-        : null,
-    trailing: ProfileChoice<FigureChoice>(
-      options: <FigureChoice, String>{
-        FigureChoice.male: strings.text('profil.avatarMale'),
-        FigureChoice.female: strings.text('profil.avatarFemale'),
-      },
-      selected: ref.watch(shownFigureProvider),
-      onSelected: (FigureChoice choice) => reportDetached(
-        ref.read(figureChoiceProvider.notifier).select(choice),
-        origin: 'profile.figure',
+  /// Die Figur, `screen-profil.jsx:1980-2004` (P60, E-84), mit der Farbe des
+  /// Shirts neben dem Namen (P123).
+  Widget _figureRow(WidgetRef ref, AppStrings strings) {
+    final FigureChoice figure = ref.watch(shownFigureProvider);
+    return ProfileSettingRow(
+      icon: '🧑',
+      label: strings.text('profil.avatarLabel'),
+      labelTrailing: _ShirtDot(
+        // Ohne gekauftes Shirt die Farbe, die die Figur von selbst trägt.
+        color:
+            shirt?.color ??
+            switch (figure) {
+              FigureChoice.male => const Color(0xFFE85A2A),
+              FigureChoice.female => const Color(0xFF1F9D94),
+            },
+        label: strings.text(
+          'profil.shirtAria',
+          params: <String, String>{
+            'name': shirt?.name ?? strings.text('kiosk.standard'),
+          },
+        ),
       ),
-    ),
-  );
+      trailing: ProfileChoice<FigureChoice>(
+        options: <FigureChoice, String>{
+          FigureChoice.male: strings.text('profil.avatarMale'),
+          FigureChoice.female: strings.text('profil.avatarFemale'),
+        },
+        icons: const <FigureChoice, String>{
+          FigureChoice.male: '👦',
+          FigureChoice.female: '👧',
+        },
+        hasShadow: false,
+        selected: figure,
+        onSelected: (FigureChoice choice) => reportDetached(
+          ref.read(figureChoiceProvider.notifier).select(choice),
+          origin: 'profile.figure',
+        ),
+      ),
+    );
+  }
 
   /// Öffnet die Datenschutzerklärung; geht sie nicht auf, nennt eine kurze
   /// Meldung die Adresse (P72).
@@ -599,6 +723,32 @@ class ProfilePage extends ConsumerWidget {
       textStyle: FactTypography.emphasis.copyWith(fontSize: 15),
     ),
     child: Text(strings.text('profil.signOut')),
+  );
+}
+
+/// Der Farbpunkt des Shirts, `screen-profil.jsx:1983-1995`.
+class _ShirtDot extends StatelessWidget {
+  const _ShirtDot({required this.color, required this.label});
+
+  final Color color;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    image: true,
+    label: label,
+    child: Container(
+      width: 18,
+      height: 18,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: color,
+        border: Border.all(color: const Color(0xB3FFFFFF), width: 2),
+        boxShadow: const <BoxShadow>[
+          BoxShadow(color: Color(0x40000000), spreadRadius: 1),
+        ],
+      ),
+    ),
   );
 }
 

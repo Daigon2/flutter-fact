@@ -56,18 +56,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// `Spacer` in einem Scrollbereich, weil er dort unbegrenzt viel Platz
 /// verlangt.
 ///
-/// ## Safe Area: der ganze Bildschirm rückt ein, nicht nur der Inhalt
+/// ## Safe Area: der Inhalt rückt ein, der Verlauf nicht (P123)
 ///
-/// Belegt, nicht abgewogen. `index.html:101-107` setzt auf Mobil
-/// `padding-top: env(safe-area-inset-top)` und `padding-bottom` an den `body`
-/// und rechnet `#root` auf `100dvh` minus beide Insets. `ScreenFrame` ist mit
-/// `height: 100%` das Kind darin (`chrome.jsx:133-136`). Der **ganze**
-/// Bildschirm wird also nach unten geschoben, Verlauf eingeschlossen. Die
-/// Ballons hängen an der Wortmarke und rücken mit ihr ohnehin ein.
-///
-/// Dass `chrome.jsx:128,144,146` Statusleiste und Home-Indikator nur in der
-/// Desktop-Rahmenansicht zeichnet, sagt darüber nichts: das ist die Attrappe
-/// für die Vorschau am Rechner, nicht die Behandlung echter Geräte-Insets.
+/// Die PWA setzt die Insets als `padding` an den `body` (`index.html:101-107`)
+/// und schiebt damit den ganzen Bildschirm samt Verlauf nach unten. In der App
+/// standen dadurch zwei schwarze Balken über und unter dem Bild. Der Verlauf
+/// füllt jetzt alles, auch hinter Status- und Gestenleiste. Wortmarke und
+/// Ballons rücken weiter gemeinsam ein, sie hängen aneinander.
 ///
 /// ## Schmale Geräte und große Systemschrift: gemessen, nicht geschätzt
 ///
@@ -85,14 +80,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 ///
 /// - [FactWordmark] folgt der Textgrößen-Einstellung nicht. Ohne das lief die
 ///   Logo-Zeile bei Skalierung 2.0 auf 390 Pixeln um 65 Pixel über.
-/// - Der Kopfhörer-Knopf in [SplashLanguageRow] ist in der Breite gedeckelt.
-///   Ohne das nahm er den Sprachkarten bei 360 Pixeln und Skalierung 2.0 so
-///   viel Platz, dass deren innere Zeile um 3,8 Pixel überlief.
-///
-/// **Was das nicht sagt:** wie es aussieht. Kein Überlauf heißt nicht lesbar.
-/// Bei Skalierung 2.0 auf 320 Pixeln bricht der Untertitel der Sprachkarten
-/// nach jedem Wort um. Das ist am Gerät zu beurteilen, und dafür braucht es den
-/// ersten Gerätebuild, siehe `HANDOFF.md`.
+/// - [SplashLanguageRow] stellt ihre drei Felder untereinander, wenn sie
+///   nebeneinander nicht passen, ohne einen Namen zu zerbrechen (P123).
 class SplashPage extends ConsumerStatefulWidget {
   /// Erzeugt den Startbildschirm.
   const SplashPage({
@@ -129,27 +118,16 @@ class SplashPage extends ConsumerStatefulWidget {
   /// Stylesheet liest, baut das Falsche.
   static const double entryOffset = 24;
 
-  /// Was rings um den Bildschirm und hinter ihm liegt: `#0f0d0a`.
+  /// Was hinter dem Bildschirm liegt: `#0f0d0a`, der `body`-Hintergrund der
+  /// PWA auf Mobil (`index.html:101-103`).
   ///
-  /// Das ist der `body`-Hintergrund der PWA auf Mobil (`index.html:101-103`).
-  /// Er ist an genau zwei Stellen zu sehen, und beide sind dieselbe Fläche:
+  /// Zu sehen ist er nur während der Eintritts-Animation: in den 24 Pixeln, die
+  /// der einfahrende Bildschirm freilässt, und unter der Deckkraftblende. Danach
+  /// deckt der Verlauf ihn ganz zu (bis P123 blieben Streifen hinter Status- und
+  /// Gestenleiste frei).
   ///
-  /// - in den Streifen über und unter der Safe Area, weil das Inset ein
-  ///   `padding` des `body` ist und der `body` seinen Hintergrund unter das
-  ///   Padding legt;
-  /// - während der Eintritts-Animation, also in den 24 Pixeln, die der
-  ///   einfahrende Bildschirm freilässt, und unter der Deckkraftblende.
-  ///   `.screen-transition` umschließt in `app.jsx:1050-1052` den ganzen
-  ///   `SplashScreen` **samt** `ScreenFrame`; es bewegt sich also alles
-  ///   gemeinsam, und dahinter liegt `#root` ohne eigenen Hintergrund
-  ///   (`index.html:64-70`), damit der `body`.
-  ///
-  /// Bewusst **nicht** `tok.bg` aus `useAuthTokens` (`screen-auth.jsx:11`).
-  /// Diese Farbe ist auf diesem Bildschirm überhaupt nicht sichtbar: der
-  /// vierschichtige Verlauf liegt mit `position: absolute; inset: 0` darüber
-  /// (`screen-auth.jsx:274-277`) und deckt sie vollständig ab. Dazu wäre
-  /// `#13100E` das `tok.bg` des **dunklen** Themes, während `app.dart` bewusst
-  /// hell startet (`storage.jsx:117`).
+  /// Bewusst **nicht** `tok.bg` aus `useAuthTokens` (`screen-auth.jsx:11`):
+  /// diese Farbe ist auf diesem Bildschirm nirgends sichtbar.
   static const Color surface = Color(0xFF0F0D0A);
 
   /// Was der Kopfhörer-Knopf auslöst.
@@ -290,17 +268,20 @@ class _SplashPageState extends ConsumerState<SplashPage>
         backgroundColor: SplashPage.surface,
         body: _EntryTransition(
           progress: _entry,
-          // Die `SafeArea` umschließt den ganzen Stapel, weil das Inset in der
-          // Quelle ein `padding` des `body` ist und damit auch Verlauf und Pins
-          // verschiebt. Siehe die Rechnung im Klassenkommentar.
-          child: SafeArea(
-            child: Stack(
-              fit: StackFit.expand,
-              children: <Widget>[
-                const SplashBackdrop(),
-                _content(strings, language, stats),
-              ],
-            ),
+          // P123: der Verlauf füllt den ganzen Bildschirm, auch hinter Status-
+          // und Gestenleiste. Nur der Inhalt hält Abstand. Siehe den
+          // Klassenkommentar.
+          child: Stack(
+            fit: StackFit.expand,
+            children: <Widget>[
+              const SplashBackdrop(),
+              // Unten trägt der letzte Abstand die Gestenleiste: der Inhalt
+              // scrollt dahinter durch, statt an ihr abgeschnitten zu werden.
+              SafeArea(
+                bottom: false,
+                child: _content(strings, language, stats),
+              ),
+            ],
           ),
         ),
       ),
@@ -319,7 +300,9 @@ class _SplashPageState extends ConsumerState<SplashPage>
           constraints: BoxConstraints(minHeight: constraints.maxHeight),
           child: IntrinsicHeight(
             child: Padding(
-              padding: layout.contentPadding,
+              padding:
+                  layout.contentPadding +
+                  EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: <Widget>[

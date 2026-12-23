@@ -11,13 +11,12 @@ import 'package:flutter/widgets.dart';
 /// Sprachauswahl und Audio-Knopf des Startbildschirms,
 /// `screen-auth.jsx:331-372`.
 ///
-/// ## Die Sprachtexte sind absichtlich nicht übersetzt
+/// ## Jede Karte spricht ihre eigene Sprache
 ///
-/// `screen-auth.jsx:334` sagt es wörtlich: "Subs intentionally not translated —
-/// each language shows in its own tongue". Eine Karte zeigt ihre eigene Sprache,
-/// unabhängig davon, welche gerade aktiv ist. Deshalb stehen `Deutsch`,
-/// `Weiter auf Deutsch`, `English` und `Continue in English` hier als Literale.
-/// Der Schlüssel `lang.continue` ist **nicht** dasselbe und ersetzt sie nicht.
+/// Der Untertitel kommt aus `splash.langContinue`, gelesen in der Sprache der
+/// Karte und nicht in der aktiven: „App auf Deutsch“ und „App in English“,
+/// `window.t('splash.langContinue', code)` in der Quelle (P123). Die Namen
+/// `Deutsch` und `English` stehen als Literale hier.
 class SplashLanguageRow extends StatelessWidget {
   /// Erzeugt die Zeile.
   const SplashLanguageRow({
@@ -74,6 +73,11 @@ class SplashLanguageRow extends StatelessWidget {
   /// `IntrinsicHeight` legt. Siehe die Begründung an [_FieldRow].
   static const double compactBelowWidth = 390;
 
+  /// Seit P123 sind Karten und Knopf innen je 4 Pixel schmaler (Maße vom
+  /// Oktober). Die Zahlen oben stammen von vorher; bei 360 Pixeln gewinnt die
+  /// Zeile damit 12 Pixel, und die Flagge von 30 ginge gerade so auf. Die
+  /// Schwelle bleibt, weil „gerade so“ kein Spielraum ist.
+
   /// Die Flaggenbreite für eine Gerätebreite von [width] logischen Pixeln.
   static double flagSizeFor(double width) =>
       width < compactBelowWidth ? compactFlagSize : flagSize;
@@ -87,14 +91,26 @@ class SplashLanguageRow extends StatelessWidget {
   /// Rahmenstärke aller drei Felder, `1.5px solid`.
   static const double fieldBorderWidth = 1.5;
 
-  /// Innenabstand aller drei Felder, `padding: '11px 14px'`.
-  static const EdgeInsets fieldPadding = EdgeInsets.symmetric(
-    horizontal: 14,
-    vertical: 11,
+  /// Innenabstand einer Sprachkarte, `padding: '10px 12px'`.
+  static const EdgeInsets cardPadding = EdgeInsets.symmetric(
+    horizontal: 12,
+    vertical: 10,
   );
 
-  /// Schriftgröße des Kopfhörer-Emojis, `fontSize: 28`.
-  static const double audioEmojiSize = 28;
+  /// `minHeight: 52` einer Sprachkarte.
+  static const double cardMinHeight = 52;
+
+  /// Innenabstand des Kopfhörer-Knopfs, `padding: '8px 10px'`.
+  static const EdgeInsets audioPadding = EdgeInsets.symmetric(
+    horizontal: 10,
+    vertical: 8,
+  );
+
+  /// `minWidth: 56` des Kopfhörer-Knopfs.
+  static const double audioMinWidth = 56;
+
+  /// Schriftgröße des Kopfhörer-Emojis, `fontSize: 24`.
+  static const double audioEmojiSize = 24;
 
   /// Texte der aktiven Sprache, für den Audio-Knopf.
   final AppStrings strings;
@@ -121,14 +137,12 @@ class SplashLanguageRow extends StatelessWidget {
           language: AppLanguage.de,
           kind: FlagKind.de,
           label: 'Deutsch',
-          subtitle: 'Weiter auf Deutsch',
           flagWidth: flagWidth,
         ),
         _languageCard(
           language: AppLanguage.en,
           kind: FlagKind.gb,
           label: 'English',
-          subtitle: 'Continue in English',
           flagWidth: flagWidth,
         ),
         _audioGuideButton(),
@@ -140,7 +154,6 @@ class SplashLanguageRow extends StatelessWidget {
     required AppLanguage language,
     required FlagKind kind,
     required String label,
-    required String subtitle,
     required double flagWidth,
   }) {
     final selected = language == activeLanguage;
@@ -150,7 +163,8 @@ class SplashLanguageRow extends StatelessWidget {
       // [SplashPressable.selected].
       selected: selected,
       child: Container(
-        padding: fieldPadding,
+        padding: cardPadding,
+        constraints: const BoxConstraints(minHeight: cardMinHeight),
         decoration: BoxDecoration(
           color: selected
               ? const Color.fromRGBO(232, 56, 13, 0.18)
@@ -193,11 +207,11 @@ class SplashLanguageRow extends StatelessWidget {
                       color: const Color(0xFFFFFFFF),
                     ),
                   ),
-                  const SizedBox(height: 2),
+                  const SizedBox(height: 3),
                   Text(
-                    subtitle,
+                    AppStrings.of(language).text('splash.langContinue'),
                     style: FactTypography.bodyText.copyWith(
-                      fontSize: 11,
+                      fontSize: 12,
                       color: const Color.fromRGBO(255, 255, 255, 0.65),
                     ),
                   ),
@@ -223,7 +237,8 @@ class SplashLanguageRow extends StatelessWidget {
       // `aria-label` der Quelle ist derselbe Schlüssel wie die Beschriftung.
       semanticLabel: label,
       child: Container(
-        padding: fieldPadding,
+        padding: audioPadding,
+        constraints: const BoxConstraints(minWidth: audioMinWidth),
         decoration: const BoxDecoration(
           color: Color.fromRGBO(255, 255, 255, 0.06),
           borderRadius: BorderRadius.all(Radius.circular(cornerRadius)),
@@ -238,7 +253,7 @@ class SplashLanguageRow extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.center,
           spacing: 4,
           children: <Widget>[
-            // `fontSize: 28`, ohne feste Zeilenhöhe: die Quelle setzt keine,
+            // `fontSize: 24`, ohne feste Zeilenhöhe: die Quelle setzt keine,
             // und eine gekappte Zeile schneidet dem Emoji die Oberkante ab.
             const Text('🎧', style: TextStyle(fontSize: audioEmojiSize)),
             _TwoLineFloor(
@@ -262,7 +277,7 @@ class SplashLanguageRow extends StatelessWidget {
 }
 
 /// Die drei Felder der Sprachzeile: nebeneinander, gleich hoch, mit [spacing]
-/// dazwischen.
+/// dazwischen. Ist dafür kein Platz, untereinander, siehe unten.
 ///
 /// Erwartet genau drei Kinder in dieser Reihenfolge: Sprachkarte, Sprachkarte,
 /// Kopfhörer-Knopf.
@@ -331,9 +346,13 @@ class SplashLanguageRow extends StatelessWidget {
 /// bei 360 mit der kleinen Flagge: Karten 116, Knopf 68, beide Titel
 /// einzeilig.
 ///
-/// Bei Systemschriftgröße 2.0 gilt dasselbe auf jedem Format: die Untergrenze
-/// des Knopfes bindet, die Karten bekommen den Rest, die Texte brechen um.
-/// Überlaufen darf dabei nichts, das ist per Test zugesichert.
+/// ## Wenn es nebeneinander nicht passt (P123)
+///
+/// Auf 320 Pixeln und bei großer Schrift ist die Zeile schmaler als die drei
+/// Mindestbreiten zusammen. Bis P123 schrumpften die Karten trotzdem, und die
+/// Namen brachen mitten im Wort („Deuts / ch“). Jetzt rutscht der Knopf unter
+/// die beiden Karten, und reicht auch das nicht, stehen alle drei
+/// untereinander, jeder über die volle Breite. Der Bildschirm scrollt dann.
 class _FieldRow extends MultiChildRenderObjectWidget {
   const _FieldRow({required this.spacing, required super.children});
 
@@ -429,23 +448,58 @@ class _RenderFieldRow extends RenderBox
     return (card: math.max((free - button) / 2, 0), button: button);
   }
 
-  /// Die drei Felder mit ihrer Breite, in Zeichenreihenfolge.
-  List<(RenderBox, double)> _fields(({double card, double button}) widths) {
-    return <(RenderBox, double)>[
-      (_firstCard, widths.card),
-      (_secondCard, widths.card),
-      (_audioButton, widths.button),
+  /// Die Zeilen mit ihren Feldern und deren Breite, siehe [_FieldRow].
+  List<List<(RenderBox, double)>> _rows(double width) {
+    if (width.isFinite) {
+      final double pair = 2 * _cardFloor + spacing;
+      if (pair > width) {
+        return <List<(RenderBox, double)>>[
+          <(RenderBox, double)>[(_firstCard, width)],
+          <(RenderBox, double)>[(_secondCard, width)],
+          <(RenderBox, double)>[(_audioButton, width)],
+        ];
+      }
+      final double button = _audioButton.getMinIntrinsicWidth(_unbounded);
+      if (pair + spacing + button > width) {
+        final double card = (width - spacing) / 2;
+        return <List<(RenderBox, double)>>[
+          <(RenderBox, double)>[(_firstCard, card), (_secondCard, card)],
+          <(RenderBox, double)>[(_audioButton, width)],
+        ];
+      }
+    }
+    final ({double card, double button}) widths = _distribute(width);
+    return <List<(RenderBox, double)>>[
+      <(RenderBox, double)>[
+        (_firstCard, widths.card),
+        (_secondCard, widths.card),
+        (_audioButton, widths.button),
+      ],
     ];
   }
 
-  double _totalWidth(({double card, double button}) widths) =>
-      2 * widths.card + widths.button + 2 * spacing;
+  double _rowWidth(List<(RenderBox, double)> row) => row.fold(
+    (row.length - 1) * spacing,
+    (double sum, (RenderBox, double) field) => sum + field.$2,
+  );
+
+  /// Die Höhe aller Zeilen samt Abständen; [heightOf] misst ein Feld.
+  double _heightOf(
+    List<List<(RenderBox, double)>> rows,
+    double Function(RenderBox field, double width) heightOf,
+  ) {
+    double height = (rows.length - 1) * spacing;
+    for (final List<(RenderBox, double)> row in rows) {
+      height += row
+          .map(((RenderBox, double) field) => heightOf(field.$1, field.$2))
+          .reduce(math.max);
+    }
+    return height;
+  }
 
   @override
   double computeMinIntrinsicWidth(double height) =>
-      2 * _cardFloor +
-      _audioButton.getMinIntrinsicWidth(_unbounded) +
-      2 * spacing;
+      math.max(_cardFloor, _audioButton.getMinIntrinsicWidth(_unbounded));
 
   @override
   double computeMaxIntrinsicWidth(double height) =>
@@ -461,25 +515,24 @@ class _RenderFieldRow extends RenderBox
   @override
   double computeMaxIntrinsicHeight(double width) => _intrinsicHeight(width);
 
-  double _intrinsicHeight(double width) {
-    var height = 0.0;
-    for (final (field, fieldWidth) in _fields(_distribute(width))) {
-      height = math.max(height, field.getMaxIntrinsicHeight(fieldWidth));
-    }
-    return height;
-  }
+  double _intrinsicHeight(double width) => _heightOf(
+    _rows(width),
+    (RenderBox field, double width) => field.getMaxIntrinsicHeight(width),
+  );
 
   @override
   Size computeDryLayout(BoxConstraints constraints) {
-    final widths = _distribute(constraints.maxWidth);
-    var height = 0.0;
-    for (final (field, fieldWidth) in _fields(widths)) {
-      final size = field.getDryLayout(
-        BoxConstraints(minWidth: fieldWidth, maxWidth: fieldWidth),
-      );
-      height = math.max(height, size.height);
-    }
-    return constraints.constrain(Size(_totalWidth(widths), height));
+    final List<List<(RenderBox, double)>> rows = _rows(constraints.maxWidth);
+    return constraints.constrain(
+      Size(
+        _rowWidth(rows.first),
+        _heightOf(
+          rows,
+          (RenderBox field, double width) =>
+              field.getDryLayout(BoxConstraints.tightFor(width: width)).height,
+        ),
+      ),
+    );
   }
 
   @override
@@ -489,39 +542,39 @@ class _RenderFieldRow extends RenderBox
       '_FieldRow erwartet Sprachkarte, Sprachkarte und Kopfhörer-Knopf, '
       'bekommen hat es $childCount Kinder.',
     );
-    final widths = _distribute(constraints.maxWidth);
-    final fields = _fields(widths);
-
-    // Erster Durchgang: endgültige Breite, Höhe frei. Erst danach ist bekannt,
-    // welches der drei Felder das höchste ist.
-    var height = 0.0;
-    for (final (field, fieldWidth) in fields) {
-      field.layout(
-        BoxConstraints(minWidth: fieldWidth, maxWidth: fieldWidth),
-        parentUsesSize: true,
-      );
-      height = math.max(height, field.size.height);
+    final List<List<(RenderBox, double)>> rows = _rows(constraints.maxWidth);
+    double y = 0;
+    for (final List<(RenderBox, double)> row in rows) {
+      // Erster Durchgang: endgültige Breite, Höhe frei. Erst danach ist
+      // bekannt, welches Feld der Zeile das höchste ist.
+      double height = 0;
+      for (final (RenderBox field, double width) in row) {
+        field.layout(
+          BoxConstraints.tightFor(width: width),
+          parentUsesSize: true,
+        );
+        height = math.max(height, field.size.height);
+      }
+      // Zweiter Durchgang: alle Felder der Zeile auf diese Höhe, das ist
+      // `align-items: stretch` des Flex-Containers. Ohne ihn wäre der Rahmen
+      // des kürzeren Feldes niedriger als der des höchsten.
+      //
+      // Bewusst ein echtes zweites Layout und nicht die intrinsische Höhe der
+      // Kinder: die intrinsische Höhe eines `Row` schätzt die Breitenverteilung
+      // seiner Flex-Kinder, und eine Schätzung, die zu niedrig ausfällt, würde
+      // Text abschneiden.
+      double x = 0;
+      for (final (RenderBox field, double width) in row) {
+        field.layout(
+          BoxConstraints.tightFor(width: width, height: height),
+          parentUsesSize: true,
+        );
+        (field.parentData! as _FieldParentData).offset = Offset(x, y);
+        x += width + spacing;
+      }
+      y += height + spacing;
     }
-    height = constraints.constrainHeight(height);
-
-    // Zweiter Durchgang: alle Felder auf diese Höhe, das ist
-    // `align-items: stretch` des Flex-Containers. Ohne ihn wäre der Rahmen des
-    // kürzeren Feldes niedriger als der des höchsten.
-    //
-    // Bewusst ein echtes zweites Layout und nicht die intrinsische Höhe der
-    // Kinder: die intrinsische Höhe eines `Row` schätzt die Breitenverteilung
-    // seiner Flex-Kinder, und eine Schätzung, die zu niedrig ausfällt, würde
-    // Text abschneiden.
-    var x = 0.0;
-    for (final (field, fieldWidth) in fields) {
-      field.layout(
-        BoxConstraints.tightFor(width: fieldWidth, height: height),
-        parentUsesSize: true,
-      );
-      (field.parentData! as _FieldParentData).offset = Offset(x, 0);
-      x += fieldWidth + spacing;
-    }
-    size = constraints.constrain(Size(_totalWidth(widths), height));
+    size = constraints.constrain(Size(_rowWidth(rows.first), y - spacing));
   }
 
   @override

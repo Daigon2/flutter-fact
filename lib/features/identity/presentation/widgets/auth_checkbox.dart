@@ -1,5 +1,6 @@
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
+import 'package:fact_app/core/widgets/word_fit.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -23,23 +24,32 @@ class AuthCheckbox extends StatelessWidget {
     super.key,
   });
 
-  /// Kantenlänge des Kästchens, `width/height: 20`.
-  static const double boxSize = 20;
+  /// Kantenlänge des Kästchens, `width/height: 24`.
+  static const double boxSize = 24;
 
-  /// `borderRadius: 6`.
-  static const double cornerRadius = 6;
+  /// `borderRadius: 7`.
+  static const double cornerRadius = 7;
 
-  /// `border: 1.5px solid` im nicht gesetzten Zustand.
-  static const double borderWidth = 1.5;
+  /// `border: 2px solid`.
+  static const double borderWidth = 2;
 
-  /// `gap: 10` zwischen Kästchen und Beschriftung.
-  static const double gap = 10;
+  /// `gap: 12` zwischen Kästchen und Beschriftung.
+  static const double gap = 12;
 
-  /// Kantenlänge des Häkchens, `width/height: 12`.
-  static const double checkSize = 12;
+  /// Kleinste Höhe der Zeile, 48 statt der 44 der Quelle (J46).
+  static const double minRowHeight = 48;
 
-  /// `fontSize: 12` der Beschriftung.
-  static const double labelFontSize = 12;
+  /// `padding: '4px 0'`.
+  static const double verticalPadding = 4;
+
+  /// `transition: all 0.15s` am Kästchen.
+  static const Duration checkDuration = Duration(milliseconds: 150);
+
+  /// Kantenlänge des Häkchens, `width/height: 14`.
+  static const double checkSize = 14;
+
+  /// `fontSize: 14` der Beschriftung.
+  static const double labelFontSize = 14;
 
   /// `lineHeight: 1.45` der Beschriftung.
   static const double labelLineHeight = 1.45;
@@ -103,27 +113,42 @@ class AuthCheckbox extends StatelessWidget {
         // Ohne das ist die Lücke zwischen Kästchen und Text nicht antippbar.
         behavior: HitTestBehavior.opaque,
         onTap: onChanged,
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            // `marginTop: 1` am Kästchen, damit es zur ersten Textzeile passt.
-            Padding(
-              padding: const EdgeInsets.only(top: 1),
-              child: _box(colors),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: minRowHeight),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: verticalPadding),
+            child: Row(
+              children: <Widget>[
+                _box(colors, isStill: MediaQuery.disableAnimationsOf(context)),
+                const SizedBox(width: gap),
+                Expanded(
+                  child: LayoutBuilder(
+                    builder: (context, constraints) =>
+                        _label(context, colors, constraints.maxWidth),
+                  ),
+                ),
+              ],
             ),
-            const SizedBox(width: gap),
-            Expanded(child: _label(colors)),
-          ],
+          ),
         ),
       ),
     );
   }
 
-  Widget _label(FactColors colors) {
-    final style = FactTypography.bodyText.copyWith(
+  Widget _label(BuildContext context, FactColors colors, double maxWidth) {
+    final base = FactTypography.bodyText.copyWith(
       fontSize: labelFontSize,
       color: colors.ink2,
       height: labelLineHeight,
+    );
+    // Gemessen im fetten Schnitt des Links, dem breitesten in der Zeile.
+    final style = base.copyWith(
+      fontSize: keepingWordsWhole(
+        context,
+        label,
+        base.copyWith(fontWeight: FontWeight.w700),
+        maxWidth: maxWidth,
+      ).fontSize,
     );
     if (labelSpans case final List<InlineSpan> spans) {
       return Text.rich(TextSpan(children: spans), style: style);
@@ -131,17 +156,20 @@ class AuthCheckbox extends StatelessWidget {
     return Text(label, style: style);
   }
 
-  Widget _box(FactColors colors) {
-    return Container(
+  Widget _box(FactColors colors, {required bool isStill}) {
+    return AnimatedContainer(
+      duration: isStill ? Duration.zero : checkDuration,
+      curve: Curves.ease,
       width: boxSize,
       height: boxSize,
       alignment: Alignment.center,
       decoration: BoxDecoration(
-        color: checked ? colors.red : null,
+        // Durchsichtiges Rot statt nichts, sonst liefe der Übergang über Grau.
+        color: checked ? colors.red : colors.red.withValues(alpha: 0),
         borderRadius: const BorderRadius.all(Radius.circular(cornerRadius)),
         border: Border.fromBorderSide(
           BorderSide(
-            color: checked ? colors.red : colors.border2,
+            color: checked ? colors.red : colors.ink3Text,
             width: borderWidth,
           ),
         ),

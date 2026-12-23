@@ -25,13 +25,21 @@ class AuthHeader extends StatelessWidget {
 
   /// `padding: '8px 20px 0'`.
   static const EdgeInsets padding = EdgeInsets.only(
-    left: 20,
+    left: 20 - backTapInset,
     right: 20,
-    top: 8,
+    top: 8 - backTapInset,
   );
 
-  /// Kantenlänge des Zurück-Knopfes, `width/height: 38`.
-  static const double backButtonSize = 38;
+  /// Schlüssel des sichtbaren Zurück-Knopfs, für Tests.
+  static const Key backButtonKey = Key('auth-back');
+
+  /// Kantenlänge des Zurück-Knopfes, `width/height: 44`.
+  static const double backButtonSize = 44;
+
+  /// Unsichtbarer Rand um den Knopf, damit er 48 Pixel annimmt (J46). Die
+  /// Zeile rückt dafür um so viel nach links und oben, der Knopf steht damit
+  /// genau dort, wo ihn die Quelle hat.
+  static const double backTapInset = 2;
 
   /// `borderRadius: 12` am Zurück-Knopf.
   static const double backButtonRadius = 12;
@@ -61,13 +69,20 @@ class AuthHeader extends StatelessWidget {
     return Padding(
       padding: padding,
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: <Widget>[
           if (onBack case final VoidCallback back)
             _backButton(colors, back)
           else
-            const SizedBox(width: backButtonSize),
-          if (title case final String text) _title(text, colors),
+            const SizedBox(width: backButtonSize + 2 * backTapInset),
+          // `Expanded` statt `space-between`: bei doppelter Schrift auf 320
+          // Pixeln lief die Zeile um 20 Pixel über (E-366), jetzt bricht der
+          // Titel um.
+          Expanded(
+            child: switch (title) {
+              final String text => _title(text, colors),
+              null => const SizedBox.shrink(),
+            },
+          ),
           const AuthWordmarkSmall(),
         ],
       ),
@@ -78,28 +93,32 @@ class AuthHeader extends StatelessWidget {
     return SplashPressable(
       onPressed: back,
       semanticLabel: backLabel,
-      child: Container(
-        width: backButtonSize,
-        height: backButtonSize,
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          color: colors.surface2,
-          borderRadius: const BorderRadius.all(
-            Radius.circular(backButtonRadius),
+      child: Padding(
+        padding: const EdgeInsets.all(backTapInset),
+        child: Container(
+          key: backButtonKey,
+          width: backButtonSize,
+          height: backButtonSize,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: colors.surface2,
+            borderRadius: const BorderRadius.all(
+              Radius.circular(backButtonRadius),
+            ),
+            border: Border.fromBorderSide(BorderSide(color: colors.border2)),
           ),
-          border: Border.fromBorderSide(BorderSide(color: colors.border)),
-        ),
-        // Der Pfad kommt unverändert aus der Quelle. Warum SVG und kein
-        // `CustomPainter`: die Pfaddaten **sind** die Verhaltensquelle, wer sie
-        // abtippt, kann sie falsch abtippen, und im Diff sieht das niemand.
-        // Dieselbe Begründung wie in `app/shell/shell_tab_icon.dart`.
-        child: SvgPicture.string(
-          '<svg width="16" height="16" viewBox="0 0 16 16" fill="none">'
-          '<path d="M10 3L5 8l5 5" stroke="currentColor" stroke-width="2" '
-          'stroke-linecap="round" stroke-linejoin="round"/></svg>',
-          width: chevronSize,
-          height: chevronSize,
-          theme: SvgTheme(currentColor: colors.ink),
+          // Der Pfad kommt unverändert aus der Quelle. Warum SVG und kein
+          // `CustomPainter`: die Pfaddaten **sind** die Verhaltensquelle, wer sie
+          // abtippt, kann sie falsch abtippen, und im Diff sieht das niemand.
+          // Dieselbe Begründung wie in `app/shell/shell_tab_icon.dart`.
+          child: SvgPicture.string(
+            '<svg width="16" height="16" viewBox="0 0 16 16" fill="none">'
+            '<path d="M10 3L5 8l5 5" stroke="currentColor" stroke-width="2" '
+            'stroke-linecap="round" stroke-linejoin="round"/></svg>',
+            width: chevronSize,
+            height: chevronSize,
+            theme: SvgTheme(currentColor: colors.ink),
+          ),
         ),
       ),
     );
@@ -108,9 +127,10 @@ class AuthHeader extends StatelessWidget {
   Widget _title(String text, FactColors colors) {
     return Text(
       text.toUpperCase(),
+      textAlign: TextAlign.center,
       style: FactTypography.mono.copyWith(
-        fontSize: 10,
-        color: colors.ink3Text,
+        fontSize: 11,
+        color: colors.ink2,
         letterSpacing: 0.25,
       ),
     );

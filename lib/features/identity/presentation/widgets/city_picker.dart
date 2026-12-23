@@ -39,7 +39,7 @@ class CityPicker extends StatelessWidget {
   /// `padding: '10px 14px'` der Suchbox.
   static const EdgeInsets searchPadding = EdgeInsets.symmetric(
     horizontal: 14,
-    vertical: 10,
+    vertical: 14,
   );
 
   /// `borderRadius: 14` der Suchbox.
@@ -47,15 +47,6 @@ class CityPicker extends StatelessWidget {
 
   /// `border: 1.5px solid` der Suchbox.
   static const double searchBorderWidth = 1.5;
-
-  /// Unsichtbarer Rand über und unter der Suchbox (J46, P57).
-  ///
-  /// Sichtbar misst die Box 41 Pixel (18 Zeile, zweimal 10 Innenabstand,
-  /// zweimal 1,5 Rand). Das Eingabefeld reicht 3,5 Pixel über ihren Rand
-  /// hinaus und misst so 48, die Tippfläche, die Android verlangt. Vorher nahm
-  /// nur die Textzeile (18 Pixel) einen Tipp an, wie bei `AuthField` vor
-  /// E-155. Die Abstände darüber und darunter wachsen um je 3,5 Pixel.
-  static const double searchTapInset = 3.5;
 
   /// Tippfläche des „×“ zum Leeren der Suche (J46, P57). Vorher war sie so
   /// groß wie das Zeichen, 9 × 21 Pixel. Das Zeichen bleibt rechts stehen,
@@ -68,14 +59,14 @@ class CityPicker extends StatelessWidget {
   /// `marginBottom: 8` unter der Suchbox.
   static const double searchBottomSpacing = 8;
 
-  /// `fontSize: 14` der Sucheingabe. **Nicht** die 15 der Formularfelder.
-  static const double searchFontSize = 14;
+  /// `fontSize: 16` der Sucheingabe, wie die übrigen Felder.
+  static const double searchFontSize = 16;
 
-  /// `fontSize: 14` der Lupe.
-  static const double magnifierFontSize = 14;
+  /// `fontSize: 15` des Zeichens links.
+  static const double magnifierFontSize = 15;
 
-  /// `opacity: 0.7` der Lupe.
-  static const double magnifierOpacity = 0.7;
+  /// `opacity: 0.75` des Zeichens links.
+  static const double magnifierOpacity = 0.75;
 
   /// `fontSize: 16` des Löschen-Zeichens.
   static const double clearFontSize = 16;
@@ -113,8 +104,8 @@ class CityPicker extends StatelessWidget {
   /// `fontSize: 14` des Stadtnamens.
   static const double nameFontSize = 14;
 
-  /// `fontSize: 10` des Ländercodes.
-  static const double countryFontSize = 10;
+  /// Der Ländercode, 11: kleiner steht nirgends Schrift (P123).
+  static const double countryFontSize = 11;
 
   /// Die Lupe, in der Quelle als Zeichen hingeschrieben.
   static const String magnifierGlyph = '🔍';
@@ -206,8 +197,6 @@ class CityPicker extends StatelessWidget {
     return Stack(
       children: <Widget>[
         Positioned.fill(
-          top: searchTapInset,
-          bottom: searchTapInset,
           child: DecoratedBox(
             decoration: BoxDecoration(
               color: colors.surface2,
@@ -243,10 +232,7 @@ class CityPicker extends StatelessWidget {
                     isCollapsed: true,
                     border: InputBorder.none,
                     contentPadding: EdgeInsets.symmetric(
-                      vertical:
-                          searchPadding.top +
-                          searchBorderWidth +
-                          searchTapInset,
+                      vertical: searchPadding.top + searchBorderWidth,
                     ),
                     hintText: searchPlaceholder,
                     hintStyle: inputStyle.copyWith(color: colors.ink3Text),
@@ -302,7 +288,7 @@ class CityPicker extends StatelessWidget {
         child: Text(
           noMatchLabel,
           style: FactTypography.bodyText.copyWith(
-            fontSize: searchFontSize,
+            fontSize: 14,
             color: colors.ink3Text,
           ),
         ),
