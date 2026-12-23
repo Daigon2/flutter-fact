@@ -245,3 +245,21 @@ vollständigen Reset, bei der CLI auch die Zeilen in `supabase_migrations`.
 
 `public.cities` nimmt seine Rechte jetzt ausdrücklich zurück, bevor es Lesen erlaubt
 (E-299).
+
+## 11. Eingespielt am 23.12.2026
+
+Um 02:08 Uhr mit `supabase db push` von `main` (fec4017), nach Janeks Freigabe. 23
+Dateien, Exit-Code 0.
+
+| Prüfung | Ergebnis |
+|---|---|
+| Vorher | Stand 20261212084716, keine Konten, keine Fakten; Aufbau und Einstellungen gesichert, außerhalb des Repos |
+| Liste der Migrationen | alle 35 Dateien |
+| Aufbau live gegen lokalen Reset | 12356 Zeilen, kein Unterschied |
+| Tabellen ohne Zeilenschutz in `app`, `private`, `public` | keine |
+| Rechte der Gäste in `public` | nur Lesen, nur `cities` und `facts` |
+| Abfrage wie die App als Gast | Städte, Fakten und Tagesgeschichte antworten leer, Kiosk und eigene Geschichten lehnen ab |
+
+Nicht geprüft: die Hinweise (Advisors) im Dashboard und die App mit einem echten Konto,
+denn dafür fehlt noch der Mailversand.
+

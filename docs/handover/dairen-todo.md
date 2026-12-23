@@ -9,12 +9,11 @@ do is done by them and only comes to you as a PR to review.
 ## The situation in one paragraph
 
 The Flutter app is about 90 % feature-complete. Production Supabase
-(`ulnhwlynoecztcykbqtj`) runs the schema as of 12.12.2026 and holds no content.
-Seventeen migrations merged since then (every file in `supabase/migrations/`
-dated 20261216 or later) are not deployed; you turned "Deploy to production"
-off. The app already calls functions that only exist in them (kiosk, level and
-puzzle coins, daily feed, weekly ranking, medal tiers). **The launch date
-depends on one day: the backend is live and has content (T0).** Google Play
+(`ulnhwlynoecztcykbqtj`) runs every migration in `main` up to
+`20261223100000_story_revisions.sql` since 23.12.2026, 02:08, and holds no content
+and no accounts yet. **The launch date depends on one day: the backend is live and
+has content (T0).** What is missing for it: mail delivery, the editor role and the
+first facts. Google Play
 needs a 14-day closed test with 12 testers on Janek's personal account, and
 that test is only meaningful from T0 on. Store plan: `docs/store/go-live.md`.
 Rules for any change: `CLAUDE.md` (applies to Codex too), rules at the top of
@@ -53,7 +52,18 @@ What the two of you agreed, so nobody has to ask again:
 
 The Anthropic key is not needed: the Flutter app has no chat with a fact today.
 
-## Update 23.12.2026: PR #97 is taken over, Claude deploys
+## Update 23.12.2026: the migrations are live
+
+- **Deployed on 23.12.2026, 02:08,** by Claude at Janek's request, with
+  `supabase db push` from `main` (fec4017): 23 files, exit code 0. Before that the
+  database had no accounts and no content; structure and settings were dumped first.
+- **Checked afterwards:** the migration list has all 35 files; a schema dump of
+  production and one of a local full reset are identical line by line; every table in
+  `app`, `private` and `public` has row level security; guests can only read
+  `public.cities` and `public.facts`. Rules in force: puzzle 10/3/1, story 50.
+- **Your next steps here:** close PR #97, look over the files you have not reviewed
+  yet, run the advisors once in the dashboard. Decide whether "Deploy to production"
+  goes back on. There is nothing pending, so switching it on changes nothing by itself.
 
 - **Your PR #97 is in.** Its commits were taken over with you as author, your branch
   was not touched. You can close the PR. Its text about gates and the restore drill is
@@ -65,9 +75,7 @@ The Anthropic key is not needed: the Flutter app has no chat with a fact today.
 - **Rehearsed locally** from 20261212084716 with all 23 files, once as `postgres` and
   once as the CLI's login role. Schema, owners, grants, policies and migration rows
   match a full reset (`docs/rebuild/p91-einspielbarer-stand.md`, section 10).
-- **Please keep "Deploy to production" off** until you have seen the result here, so
-  the integration and the CLI do not run at the same time.
-- Once deployed, these files must not be edited any more, only followed by
+- These files are live and must not be edited any more, only followed by
   new ones. New migrations end a role block with `set local role postgres`, not
   `reset role` (checked by `test/tool/migrations_test.dart`).
 
@@ -224,7 +232,7 @@ The Anthropic key is not needed: the Flutter app has no chat with a fact today.
    expose `created_by`, so the app shows "block author" under the user's own
    story, and tapping it ends in a wrong "no longer exists" message. You agreed
    on 22.12.2026 that the server may say so. Built with P108: a boolean
-   `is_mine`, never the raw author id; live with the next deploy.
+   `is_mine`, never the raw author id; live since 23.12.2026.
 
 ## Should, can wait until after launch
 
