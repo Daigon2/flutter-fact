@@ -88,6 +88,7 @@ void main() {
     List<PuzzleProgress>? progress = const <PuzzleProgress>[],
     ThemeData? theme,
     Future<bool> Function()? mayStart,
+    VoidCallback? onBackToMap,
   }) async {
     tester.view
       ..physicalSize = size * 3
@@ -126,7 +127,7 @@ void main() {
           home: Scaffold(
             body: overview == null
                 ? ChallengesPage(
-                    onBackToMap: () {},
+                    onBackToMap: onBackToMap ?? () {},
                     onOpenStory: (_) {},
                     mayStart: mayStart,
                   )
@@ -1413,6 +1414,62 @@ void main() {
         expect(tester.takeException(), isNull);
       },
     );
+  });
+
+  group('E-522: vom Start bis „Fertig“', () {
+    testWidgets('eine Jagd beginnt auf der Karte, wie im Prototyp', (
+      WidgetTester tester,
+    ) async {
+      int toMap = 0;
+      await pump(tester, facts: _munichFacts(), onBackToMap: () => toMap++);
+      await goToPicker(tester);
+      expect(toMap, 0);
+      await tapAt(tester, find.byKey(HuntStartPointView.startKey));
+
+      expect(toMap, 1);
+      expect(find.byType(HuntPauseView), findsOneWidget);
+    });
+
+    testWidgets('findet sich keine Jagd, bleibt man hier', (
+      WidgetTester tester,
+    ) async {
+      int toMap = 0;
+      await pump(tester, onBackToMap: () => toMap++);
+      await goToPicker(tester);
+      await tapAt(tester, find.byKey(HuntStartPointView.startKey));
+
+      expect(toMap, 0);
+      expect(find.byType(ChallengeSetupView), findsOneWidget);
+    });
+
+    for (final bool aborts in <bool>[false, true]) {
+      testWidgets('nach „${aborts ? 'Ja, beenden' : 'Fertig'}“ steht der '
+          'Assistent am Anfang und nicht mitten in der alten Auswahl', (
+        WidgetTester tester,
+      ) async {
+        await pump(tester, facts: _munichFacts());
+        await goToPicker(tester);
+        await tapAt(tester, find.byKey(HuntStartPointView.startKey));
+        if (aborts) {
+          await tapAt(tester, find.byKey(HuntPauseView.abortButtonKey));
+          await tapAt(tester, find.byKey(HuntPauseView.confirmAbortKey));
+        } else {
+          final ProviderContainer container = ProviderScope.containerOf(
+            tester.element(find.byType(ChallengesPage)),
+          );
+          final int count = container.read(huntRunProvider)!.stops.length;
+          for (int i = 0; i < count; i++) {
+            await container.read(huntRunProvider.notifier).skipStop(i);
+          }
+          await tester.pumpAndSettle();
+          await tapAt(tester, find.byKey(HuntResultView.closeKey));
+        }
+
+        expect(find.byType(HuntStartPointView), findsNothing);
+        expect(find.byKey(ChallengeSetupView.startKey), findsOneWidget);
+        expect(_startEnabled(tester), isFalse);
+      });
+    }
   });
 
   // P32: der Spielen-Tab wird erneut angetippt. Die Quelle verlässt dabei nur

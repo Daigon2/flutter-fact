@@ -244,40 +244,44 @@ class _ChallengesPageState extends ConsumerState<ChallengesPage> {
         strings.plural('hunt.gen.fewer', plan.stops.length),
       if (!progress.isComplete) strings.text('hunt.gen.progressUnknown'),
     ];
-    if (notes.isNotEmpty) {
-      _showToast(notes.join('\n'));
-    }
+    unawaited(_launch(plan, notes));
+  }
 
-    // `unawaited` und keine `async`-Methode: `HuntRunNotifier._apply` setzt
-    // den Zustand **synchron**, bevor sie auf den Schreibvorgang wartet
-    // (siehe dort), also sieht `huntRunProvider` den neuen Lauf schon vor dem
-    // nächsten Frame, ganz ohne dass hier auf das zurückgegebene `Future`
-    // gewartet wird. Ein `await` hier würde also nur die Rückkehr aus einem
-    // `VoidCallback` verzögern, ohne das Ergebnis zu nutzen.
-    //
-    // **Den Schreibfehlschlag fängt nicht `_apply`**, das behandelt nur
-    // `toActiveHunt() == null`, sondern der **Speicher**:
-    // `SharedPreferencesKeyValueStore._write` fängt `on Object` und meldet an
-    // die Diagnose-Senke, das Future endet also nie mit einem Fehler. Das gilt
-    // für die heutige Umsetzung und nicht für den Vertrag: eine
-    // `ActiveHuntStore`-Umsetzung, die wirft, liefe mit `unawaited` in einen
-    // unbehandelten Fehler. Wer eine solche einhängt, sieht hier nach.
+  /// Startet [plan] und führt auf die Karte, wo die Jagd stattfindet, wie
+  /// `huntStart` (`app.jsx:1467-1471`). Ohne das stand man vor einer Liste
+  /// leerer Stationen (E-522).
+  Future<void> _launch(HuntPlan plan, List<String> notes) async {
     final Future<bool> Function()? mayStart = widget.mayStart;
-    if (mayStart == null) {
-      unawaited(ref.read(huntRunProvider.notifier).start(plan));
+    if (mayStart != null && !await mayStart()) {
       return;
     }
-    unawaited(
-      mayStart().then((bool starts) async {
-        if (starts && mounted) {
-          await ref.read(huntRunProvider.notifier).start(plan);
-        }
-      }),
-    );
+    if (!mounted) {
+      return;
+    }
+    // Der Zustand steht sofort, nur das Speichern läuft weiter. Schlägt es
+    // fehl, meldet das der Speicher selbst an die Diagnose.
+    unawaited(ref.read(huntRunProvider.notifier).start(plan));
+    if (ref.read(huntRunProvider) == null) {
+      return;
+    }
+    if (notes.isNotEmpty) {
+      // Nicht [_showToast]: der bliebe auf dieser Seite zurück.
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(notes.join('\n'))));
+    }
+    widget.onBackToMap();
   }
 
   @override
   Widget build(BuildContext context) {
+    // Die Auswahl gilt für eine Jagd. Bliebe sie stehen, stünde man nach
+    // „Fertig“ mitten in der alten (E-522).
+    ref.listen(huntRunProvider, (_, HuntRun? next) {
+      if (next != null) {
+        _choice = null;
+      }
+    });
     final HuntRun? run = ref.watch(huntRunProvider);
     final _HuntChoice? choice = _choice;
     final String? toast = _toast;

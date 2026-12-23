@@ -210,10 +210,16 @@ class _HuntPauseViewState extends ConsumerState<HuntPauseView> {
                   // Die Stationsliste, `:2840-2847`.
                   HuntStopList(run: run, onOpenStory: widget.onOpenStory),
                   const SizedBox(height: 24),
-                  // „Zurück zur Karte", `:2849-2855`.
+                  // Führt auf die Karte, `:2849-2855`. Der Knopf nennt das
+                  // Ziel und nicht, woher man kam (E-522).
                   _filledButton(
                     key: HuntPauseView.backToMapKey,
-                    label: strings.text('hunt.backToMap'),
+                    label: strings.text(
+                      'hunt.toStation',
+                      params: <String, String>{
+                        'n': '${run.currentStopIndex + 1}',
+                      },
+                    ),
                     colors: colors,
                     onTap: widget.onBackToMap,
                   ),

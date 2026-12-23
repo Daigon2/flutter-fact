@@ -371,6 +371,8 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     // Auf den Dauer-Karten. Wie viele es werden, hängt an den Wegen (E-521).
     'hunt.stopsUpTo.one': 'bis zu 1 Station',
     'hunt.stopsUpTo.other': 'bis zu {n} Stationen',
+    // Der Weg aus der Stationsliste zurück auf die Karte (E-522).
+    'hunt.toStation': 'Weiter zu Station {n}',
     'hunt.gen.noneInLanguage':
         'Auf Deutsch gibt es hier noch keine passenden Rätsel.',
     'hunt.gen.allDone':
@@ -1698,6 +1700,7 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'daily.none': 'There’s no story yet. The first one is on its way.',
     'hunt.stopsUpTo.one': 'up to 1 stop',
     'hunt.stopsUpTo.other': 'up to {n} stops',
+    'hunt.toStation': 'On to stop {n}',
     'hunt.gen.noneInLanguage':
         'There are no matching riddles in English here yet.',
     'hunt.gen.allDone':

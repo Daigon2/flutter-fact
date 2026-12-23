@@ -360,7 +360,17 @@ void main() {
   });
 
   group('Die Knöpfe', () {
-    testWidgets('„Zurück zur Karte" ruft onBackToMap', (
+    testWidgets('E-522: der Weg weiter nennt die Station, zu der er führt', (
+      WidgetTester tester,
+    ) async {
+      final HuntRun run = HuntRun.start(_plan(stopCount: 3), startedAt: _start);
+      await pumpPause(tester, run: run);
+      expect(find.text('Weiter zu Station 1'), findsOneWidget);
+      await pumpPause(tester, run: run.skipStop(0, at: _start));
+      expect(find.text('Weiter zu Station 2'), findsOneWidget);
+    });
+
+    testWidgets('„Weiter zu Station …“ ruft onBackToMap', (
       WidgetTester tester,
     ) async {
       bool tapped = false;
