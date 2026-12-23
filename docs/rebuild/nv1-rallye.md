@@ -758,6 +758,8 @@ Ganz ausgeschrieben, mit zwei Handys nebeneinander: `test/features/rally/two_pho
   die Runde für diese Person vorbei ist, bei einer Entfernung mit `RemovedFromRound`.
 - Vor jedem Aufruf eine Kennung bilden (`newOperationId()`) und bei einer **Wiederholung dieselbe** nehmen.
 - Fehlt der Attrappe etwas, was der echte Server könnte, zuerst den Vertrag ergänzen (`rally_contract.dart`), nicht nur sie.
+- **R7 schließt den Dienst an** (`rallyRoundsProvider` in `lib/app/`) und streicht ihn aus `_notInTheAppYet` in
+  `test/app/production_connections_test.dart`. Vergisst es eins von beiden, schlägt dieser Test an.
 - **Wem gehört was?** R4, R5 und R6 brauchen alle `currentRoundProvider`. Empfehlung: R4 legt ihn an, R5 die Reihe
   `roundActionsProvider`. Bis dahin bekommt jede Seite Stand und Rückrufe von außen. In R2 fehlen beide mit Absicht.
 
