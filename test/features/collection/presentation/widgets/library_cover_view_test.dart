@@ -266,9 +266,7 @@ void main() {
     expect(find.text('MEINE REISE · 1999'), findsOneWidget);
   });
 
-  testWidgets('zwei Kennzahlen stehen da, „seit" fehlt (J114)', (
-    tester,
-  ) async {
+  testWidgets('zwei Kennzahlen stehen da, „seit" fehlt (J114)', (tester) async {
     // Es gibt keinen Leseverlauf mit Zeitstempeln. Eine Kachel mit einem
     // Strich las sich wie ein Fehler (E-335).
     await pumpCover(
