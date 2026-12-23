@@ -1,4 +1,5 @@
 import 'package:fact_app/core/async/detached_work.dart';
+import 'package:fact_app/core/async/load_recovery.dart';
 import 'package:fact_app/features/progression/application/leaderboard_providers.dart';
 import 'package:fact_app/features/progression/application/progress_providers.dart';
 import 'package:fact_app/features/progression/domain/entities/medal_board.dart';
@@ -29,9 +30,10 @@ final myMedalsProvider = FutureProvider.autoDispose.family<MedalBoard, String>((
       }
     },
   );
-  final MedalBoard board = await ref
-      .watch(medalRepositoryProvider)
-      .mine(account);
+  final MedalBoard board = await loadWithRecovery(
+    ref,
+    () => ref.watch(medalRepositoryProvider).mine(account),
+  );
   // P117, E-330. Nicht mehr nach dem Abmelden, siehe `ProgressNotifier`.
   if (ref.mounted && ref.read(progressionAccountProvider) == account) {
     reportDetached(
@@ -42,7 +44,7 @@ final myMedalsProvider = FutureProvider.autoDispose.family<MedalBoard, String>((
     );
   }
   return board;
-});
+}, retry: leaveToLoadRecovery);
 
 /// Wie viele Medaillen das angemeldete Konto hat, für den Zähler im
 /// Reisebuch. Ohne Konto, beim Laden und nach einem Fehler `0`: Medaillen

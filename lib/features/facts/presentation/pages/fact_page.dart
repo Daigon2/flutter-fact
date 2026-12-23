@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:fact_app/core/async/detached_work.dart';
+import 'package:fact_app/core/async/load_recovery.dart';
 import 'package:fact_app/core/localization/app_language.dart';
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/distance_text.dart';
@@ -663,8 +664,9 @@ class _FactPageState extends ConsumerState<FactPage> {
                 PrimaryButton(
                   key: FactPage.retryKey,
                   label: strings.text('creator.locationRetry'),
-                  onPressed: () =>
-                      ref.invalidate(fetchedFactProvider(widget.factId)),
+                  onPressed: () => ref
+                      .read(loadRecoveryProvider)
+                      .retryNow(also: fetchedFactProvider(widget.factId)),
                 ),
               ],
             ),

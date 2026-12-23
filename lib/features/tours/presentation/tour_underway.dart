@@ -4,6 +4,7 @@ library;
 
 import 'dart:async';
 
+import 'package:fact_app/core/async/load_recovery.dart';
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/features/facts/application/fact_providers.dart';
@@ -320,7 +321,9 @@ class _TourUnderwayState extends ConsumerState<TourUnderway> {
       primary: hasFailed
           ? (
               label: strings.text('creator.locationRetry'),
-              onTap: () => ref.invalidate(allFactsProvider),
+              onTap: () => ref
+                  .read(loadRecoveryProvider)
+                  .retryNow(also: allFactsProvider),
               key: null,
             )
           : null,

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:fact_app/core/async/load_recovery.dart';
 import 'package:fact_app/core/types/operation_id.dart';
 import 'package:fact_app/features/progression/application/progress_providers.dart';
 import 'package:fact_app/features/progression/domain/entities/progress_snapshot.dart';
@@ -24,27 +25,32 @@ final levelUpSeenStoreProvider = Provider<LevelUpSeenStore>(
 /// Der Katalog für [account] (`null` für Gäste), je Konto geführt wie alle
 /// Stände in `progression` (E-100): B sieht nie Besitz oder Guthaben von A.
 ///
-/// Ohne stilles Wiederholen: der Kiosk hat dafür einen Knopf, und ohne Netz
-/// soll die App den Server nicht im Hintergrund weiter fragen.
+/// Ohne Netz fragt die App den Server nicht im Hintergrund weiter: der Kiosk
+/// hat einen Knopf, und solange er offen ist, holt [loadWithRecovery] ihn nach.
 final kioskCatalogProvider = FutureProvider.autoDispose
     .family<KioskCatalog, String?>(
-      (ref, account) => ref.watch(kioskRepositoryProvider).catalog(account),
-      retry: (int retryCount, Object error) => null,
+      (ref, account) => loadWithRecovery(
+        ref,
+        () => ref.watch(kioskRepositoryProvider).catalog(account),
+      ),
+      retry: leaveToLoadRecovery,
     );
 
 /// Die Level-Münzen von [account], für „Dein Weg“.
 final levelRewardsProvider = FutureProvider.autoDispose
     .family<LevelRewards, String>(
-      (ref, account) =>
-          ref.watch(kioskRepositoryProvider).levelRewards(account),
-      retry: (int retryCount, Object error) => null,
+      (ref, account) => loadWithRecovery(
+        ref,
+        () => ref.watch(kioskRepositoryProvider).levelRewards(account),
+      ),
+      retry: leaveToLoadRecovery,
     );
 
 /// Was [account] angezogen hat, mit Anziehen über `set_equipment`.
 final kioskEquipmentProvider = AsyncNotifierProvider.autoDispose
     .family<KioskEquipmentNotifier, KioskEquipment, String>(
       KioskEquipmentNotifier.new,
-      retry: (int retryCount, Object error) => null,
+      retry: leaveToLoadRecovery,
     );
 
 /// Was das angemeldete Konto gerade trägt, Schlüssel des Teils je Platz
@@ -99,8 +105,10 @@ class KioskEquipmentNotifier extends AsyncNotifier<KioskEquipment> {
   final String account;
 
   @override
-  Future<KioskEquipment> build() =>
-      ref.watch(kioskRepositoryProvider).equipment(account);
+  Future<KioskEquipment> build() => loadWithRecovery(
+    ref,
+    () => ref.watch(kioskRepositoryProvider).equipment(account),
+  );
 
   /// Zieht [item] auf [slot] an, `null` für „Standard“. Gibt den Fehler
   /// zurück, `null` bei Erfolg.

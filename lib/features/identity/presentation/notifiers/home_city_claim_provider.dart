@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:fact_app/core/async/load_recovery.dart';
 import 'package:fact_app/core/diagnostics/diagnostic_sink.dart';
 import 'package:fact_app/core/diagnostics/diagnostics_providers.dart';
 import 'package:fact_app/features/identity/domain/entities/auth_session.dart';
@@ -10,7 +11,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Was [homeCityClaimProvider] an die Diagnose meldet.
 abstract final class HomeCityClaimEvents {
-  /// Der Versuch ist gescheitert, der nächste Start wiederholt ihn.
+  /// Der Versuch ist gescheitert, der nächste folgt mit der Verbindung.
   static const String failed = 'identity.home_city.claim_failed';
 
   /// Die gewählte Stadt ist nicht mehr freigeschaltet.
@@ -31,6 +32,9 @@ final Provider<void> homeCityClaimProvider = Provider<void>((ref) {
     AuthSession? previous,
     AuthSession next,
   ) {
+    if (next.userId != previous?.userId) {
+      ref.read(loadRecoveryProvider).forget(homeCityClaimProvider);
+    }
     if (next.isSignedIn && next.userId != previous?.userId) {
       unawaited(_claim(ref));
     }
@@ -48,6 +52,11 @@ Future<void> _claim(Ref ref) async {
       sink.report(DiagnosticEvent(HomeCityClaimEvents.cityUnavailable));
     }
   } on Object catch (error, stackTrace) {
+    if (ref.mounted && error is AuthBackendUnavailable) {
+      ref
+          .read(loadRecoveryProvider)
+          .waitFor(homeCityClaimProvider, () => unawaited(_claim(ref)));
+    }
     final String? code = error is AuthFailure ? error.code : null;
     sink.report(
       DiagnosticEvent(HomeCityClaimEvents.failed, <String, String>{

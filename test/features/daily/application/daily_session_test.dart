@@ -1,3 +1,4 @@
+import 'package:fact_app/core/async/load_recovery.dart';
 import 'package:fact_app/features/daily/application/daily_providers.dart';
 import 'package:fact_app/features/daily/application/daily_read_providers.dart';
 import 'package:fact_app/features/daily/application/daily_session.dart';
@@ -226,6 +227,21 @@ void main() {
         final DailySessionState failed = await open(c, accountKey);
         expect(failed.phase, DailyPhase.failed);
         await c.read(dailySessionProvider(accountKey).notifier).reload();
+        expect(
+          c.read(dailySessionProvider(accountKey)).phase,
+          DailyPhase.ready,
+        );
+      },
+    );
+
+    test(
+      'nach einem Funkloch lädt das Vollbild von selbst (P121, E-553)',
+      () async {
+        server.feedFailure = const DailyUnavailable(code: 'offline');
+        final ProviderContainer c = container(account: 'konto-a');
+        await open(c, accountKey);
+        c.read(loadRecoveryProvider).retryNow();
+        await settle();
         expect(
           c.read(dailySessionProvider(accountKey)).phase,
           DailyPhase.ready,

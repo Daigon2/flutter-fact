@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:fact_app/core/async/load_recovery.dart';
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/colors.dart';
@@ -122,7 +123,9 @@ class MedalSection extends ConsumerWidget {
             alignment: AlignmentDirectional.centerStart,
             child: OutlinedButton(
               key: retryKey,
-              onPressed: () => ref.invalidate(myMedalsProvider(account)),
+              onPressed: () => ref
+                  .read(loadRecoveryProvider)
+                  .retryNow(also: myMedalsProvider(account)),
               style: OutlinedButton.styleFrom(
                 minimumSize: const Size(48, 48),
                 foregroundColor: colors.ink,

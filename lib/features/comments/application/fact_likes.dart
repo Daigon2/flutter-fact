@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:fact_app/core/async/load_recovery.dart';
 import 'package:fact_app/features/comments/application/comment_providers.dart';
 import 'package:fact_app/features/comments/application/comment_thread.dart';
 import 'package:fact_app/features/comments/domain/comment.dart';
@@ -123,14 +124,15 @@ class FactLikeNotifier extends Notifier<FactLike> {
 /// Eine Liste der eigenen Herzen kennt der Vertrag nicht. Hat das Konto dort
 /// schon eines, ändert der Aufruf nichts.
 ///
-/// Scheitert etwas, bleibt der Rest beim Gast und Riverpod versucht es mit
-/// wachsender Pause erneut. Fehlen die Funktionen auf dem Server, nicht.
+/// Scheitert es am Netz, bleibt der Rest beim Gast und geht hoch, sobald der
+/// Server wieder zu erreichen ist. Fehlen die Funktionen auf dem Server, nicht.
 final guestLikesSyncProvider = FutureProvider<void>((ref) async {
   final String? account = ref.watch(commentAccountProvider);
   if (account == null) {
     return;
   }
   final CommentRepository repository = ref.watch(commentRepositoryProvider);
+  final void Function() finishLater = reloadLater(ref);
   final List<int> guest = ref.read(guestLikeStoreProvider).read();
   final Set<int> settled = <int>{};
   CommentFailure? interrupted;
@@ -170,14 +172,10 @@ final guestLikesSyncProvider = FutureProvider<void>((ref) async {
     ref.read(commentReloadsProvider.notifier).request();
   }
   if (interrupted != null) {
+    if (interrupted.kind == CommentFailureKind.offline ||
+        interrupted.kind == CommentFailureKind.unclear) {
+      finishLater();
+    }
     throw interrupted;
   }
-}, retry: _retryLikes);
-
-Duration? _retryLikes(int count, Object error) =>
-    error is CommentFailure &&
-        (error.kind == CommentFailureKind.offline ||
-            error.kind == CommentFailureKind.unclear) &&
-        count < 8
-    ? Duration(seconds: 2 << count)
-    : null;
+}, retry: leaveToLoadRecovery);

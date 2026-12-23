@@ -1,4 +1,5 @@
 import 'package:fact_app/core/async/detached_work.dart';
+import 'package:fact_app/core/async/load_recovery.dart';
 import 'package:fact_app/features/progression/domain/entities/progress_snapshot.dart';
 import 'package:fact_app/features/progression/domain/level.dart';
 import 'package:fact_app/features/progression/domain/repositories/last_standing_store.dart';
@@ -26,7 +27,10 @@ final progressionAccountProvider = Provider<String?>((ref) => null);
 /// Gäste stehen bei [ProgressSnapshot.zero], ohne Netz (Runde 2: Münzen
 /// gibt es erst mit Konto).
 final progressProvider = AsyncNotifierProvider.autoDispose
-    .family<ProgressNotifier, ProgressSnapshot, String?>(ProgressNotifier.new);
+    .family<ProgressNotifier, ProgressSnapshot, String?>(
+      ProgressNotifier.new,
+      retry: leaveToLoadRecovery,
+    );
 
 /// Der letzte bekannte Stand je Konto. Die Komposition setzt den
 /// Gerätespeicher ein.
@@ -78,9 +82,10 @@ class ProgressNotifier extends AsyncNotifier<ProgressSnapshot> {
     if (account == null) {
       return ProgressSnapshot.zero;
     }
-    final ProgressSnapshot progress = await ref
-        .watch(progressRepositoryProvider)
-        .read(account);
+    final ProgressSnapshot progress = await loadWithRecovery(
+      ref,
+      () => ref.watch(progressRepositoryProvider).read(account),
+    );
     _remember(progress);
     return progress;
   }

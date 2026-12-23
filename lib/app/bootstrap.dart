@@ -20,6 +20,7 @@ import 'package:fact_app/app/place_questions/place_questions_composition.dart';
 import 'package:fact_app/app/rally/rally_composition.dart';
 import 'package:fact_app/app/startup_failure_app.dart';
 import 'package:fact_app/app/tours/tours_composition.dart';
+import 'package:fact_app/core/async/load_recovery.dart';
 import 'package:fact_app/core/diagnostics/diagnostics_providers.dart';
 import 'package:fact_app/core/localization/app_language.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
@@ -360,6 +361,10 @@ List<Override> productionOverrides({
       socketServerProbe(
         Uri.tryParse(SupabaseConfig.fromEnvironment.url) ?? Uri(),
       ),
+    ),
+    // P121, E-553: dieselbe Probe, bevor Gescheitertes noch einmal lädt.
+    loadRecoveryProbeProvider.overrideWith(
+      (ref) => ref.watch(serverProbeProvider),
     ),
     authRepositoryProvider.overrideWith(
       (ref) => SupabaseAuthRepository(

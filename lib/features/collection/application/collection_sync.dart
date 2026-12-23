@@ -1,3 +1,4 @@
+import 'package:fact_app/core/async/load_recovery.dart';
 import 'package:fact_app/core/types/operation_id.dart';
 import 'package:fact_app/features/collection/application/collect_fact_service.dart';
 import 'package:fact_app/features/collection/domain/failures/collect_failure.dart';
@@ -44,9 +45,14 @@ class ConfirmedCollectionNotifier extends Notifier<Map<String, Set<int>>> {
 ///    nachgetragen. Aus der Gast-Liste verschwindet nur, was angekommen ist,
 ///    damit ein zweites Konto die Gast-Funde nicht noch einmal bekommt.
 ///
-/// Scheitert schon das Lesen, endet der Provider im Fehler, und Riverpod
-/// versucht es mit wachsender Pause erneut.
-final collectionSyncProvider = FutureProvider<void>((ref) async {
+/// Scheitert schon das Lesen, endet der Provider im Fehler. In beiden Fällen
+/// geht es weiter, sobald der Server wieder zu erreichen ist (E-553).
+final collectionSyncProvider = FutureProvider<void>(
+  (ref) => loadWithRecovery(ref, () => _syncCollection(ref)),
+  retry: leaveToLoadRecovery,
+);
+
+Future<void> _syncCollection(Ref ref) async {
   final String? account = ref.watch(collectedFactsAccountProvider);
   if (account == null) {
     return;
@@ -54,6 +60,7 @@ final collectionSyncProvider = FutureProvider<void>((ref) async {
   final CollectionRepository repository = ref.watch(
     collectionRepositoryProvider,
   );
+  final void Function() finishLater = reloadLater(ref);
   final List<int> server = await repository.collectedFactIds(account);
   if (!ref.mounted) {
     return;
@@ -66,8 +73,9 @@ final collectionSyncProvider = FutureProvider<void>((ref) async {
     for (final FactId id in guestStore.readCollectedFacts()) id.value,
   ];
   final Set<int> known = server.toSet();
+  final Set<FactId> before = ref.read(collectedFactsProvider).toSet();
   final List<int> candidates = <int>[
-    for (final FactId id in ref.read(collectedFactsProvider)) id.value,
+    for (final FactId id in before) id.value,
     ...guest,
   ].where((int id) => !known.contains(id)).toSet().toList();
 
@@ -102,6 +110,9 @@ final collectionSyncProvider = FutureProvider<void>((ref) async {
 
   await ref.read(collectedFactsProvider.notifier).replaceAll(<FactId>[
     for (final int id in <int>[...server, ...recorded, ...pending]) FactId(id),
+    // Was währenddessen gesammelt wurde, kennt die Liste des Servers nicht.
+    for (final FactId id in ref.read(collectedFactsProvider))
+      if (!before.contains(id)) id,
   ]);
   ref.read(confirmedCollectionProvider.notifier).confirm(account, <int>{
     ...known,
@@ -112,4 +123,7 @@ final collectionSyncProvider = FutureProvider<void>((ref) async {
     for (final int id in guest)
       if (!settled.contains(id)) FactId(id),
   ]);
-});
+  if (pending.isNotEmpty) {
+    finishLater();
+  }
+}

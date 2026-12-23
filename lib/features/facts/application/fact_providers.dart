@@ -31,6 +31,7 @@
 /// dort.
 library;
 
+import 'package:fact_app/core/async/load_recovery.dart';
 import 'package:fact_app/features/facts/application/collected_facts_providers.dart';
 import 'package:fact_app/features/facts/domain/archived_facts.dart';
 import 'package:fact_app/features/facts/domain/entities/fact.dart';
@@ -92,15 +93,23 @@ Fact _markOwn(Fact fact, String? account) =>
 /// Fakten stehen. Beim Start kostet das keine zweite Abfrage: die gespeicherte
 /// Sitzung ist vor dem ersten Lesen da, und ein erneuertes Token ändert die
 /// Kennung nicht.
+///
+/// ## Ohne Netz gestartet (E-553)
+///
+/// Ein Fehlschlag steht sofort als Fehler da, und [loadWithRecovery] holt die
+/// Fakten nach, sobald der Server wieder zu erreichen ist.
 final FutureProvider<List<Fact>> allFactsProvider = FutureProvider<List<Fact>>((
   ref,
 ) async {
   // Vor dem `await` gelesen, aus demselben Grund wie unten.
   final String? account = ref.watch(collectedFactsAccountProvider);
   final FactRepository repository = ref.watch(factRepositoryProvider);
-  final FactBatch batch = await repository.fetchFacts(query: FactQuery.all);
+  final FactBatch batch = await loadWithRecovery(
+    ref,
+    () => repository.fetchFacts(query: FactQuery.all),
+  );
   return <Fact>[for (final Fact fact in batch.facts) _markOwn(fact, account)];
-});
+}, retry: leaveToLoadRecovery);
 
 /// Die archivierten Fakten, die das angemeldete Konto gesammelt hat (P96, J79).
 ///
@@ -124,10 +133,8 @@ final FutureProvider<List<Fact>> allFactsProvider = FutureProvider<List<Fact>>((
 ///
 /// Kein Netz, keine Berechtigung, ein Server ohne die Funktion: das Reisebuch
 /// sieht dann aus wie vor P96, statt wegen einer Zusatzliste einen Fehler zu
-/// zeigen. Was das Repository meldet, landet in der Diagnose. Ohne stille
-/// Wiederholung, wie bei [fetchedFactProvider]: es gibt nichts, worauf ein
-/// Nutzer warten müsste. Neu gefragt wird beim nächsten Start oder
-/// Kontowechsel.
+/// zeigen. Was das Repository meldet, landet in der Diagnose. Neu gefragt
+/// wird, sobald der Server wieder zu erreichen ist (E-553).
 final FutureProvider<List<Fact>> myArchivedFactsProvider =
     FutureProvider<List<Fact>>((ref) async {
       final String? account = ref.watch(collectedFactsAccountProvider);
@@ -138,7 +145,10 @@ final FutureProvider<List<Fact>> myArchivedFactsProvider =
       }
       final FactRepository repository = ref.watch(factRepositoryProvider);
       try {
-        final FactBatch batch = await repository.fetchMyArchivedFacts();
+        final FactBatch batch = await loadWithRecovery(
+          ref,
+          repository.fetchMyArchivedFacts,
+        );
         final List<Fact> facts = <Fact>[
           for (final Fact fact in batch.facts) _markOwn(fact, account),
         ];
@@ -149,7 +159,7 @@ final FutureProvider<List<Fact>> myArchivedFactsProvider =
       } on FactFailure {
         return ref.mounted ? last.facts : const <Fact>[];
       }
-    }, retry: (int retryCount, Object error) => null);
+    }, retry: leaveToLoadRecovery);
 
 final Provider<_LastArchived> _lastArchivedProvider = Provider<_LastArchived>(
   (ref) => _LastArchived(),
@@ -190,16 +200,16 @@ final FutureProvider<List<Fact>> travelBookFactsProvider =
         published: await published,
         archived: await archived,
       );
-    });
+    }, retry: leaveToLoadRecovery);
 
 /// Ein einzelner Fakt frisch vom Server, bei jedem Öffnen einmal.
 ///
 /// Die Akte liest [factByIdProvider]. Wer noch einmal laden will, wirft
 /// **diesen** Provider weg.
 ///
-/// Ohne stille Wiederholung: Riverpod versuchte es sonst zehnmal und meldete
+/// Riverpod wiederholt nicht selbst: es versuchte es sonst zehnmal und meldete
 /// dabei die ganze Zeit „lädt“ (E-141). Die Akte zeigt den Fehler und einen
-/// Knopf.
+/// Knopf, und [loadWithRecovery] holt den Fakt nach.
 // Der Typ `FutureProviderFamily` liegt in `flutter_riverpod/misc.dart`, ein
 // zweiter Import nur für die Annotation lohnt nicht.
 // ignore: strict_top_level_inference
@@ -211,10 +221,13 @@ final fetchedFactProvider = FutureProvider.autoDispose.family<Fact?, FactId>((
   // Konto hängt er aus demselben Grund wie [allFactsProvider].
   final String? account = ref.watch(collectedFactsAccountProvider);
   final FactRepository repository = ref.watch(factRepositoryProvider);
-  final FactBatch batch = await repository.fetchFactById(id);
+  final FactBatch batch = await loadWithRecovery(
+    ref,
+    () => repository.fetchFactById(id),
+  );
   final Fact? fact = batch.singleOrNull;
   return fact == null ? null : _markOwn(fact, account);
-}, retry: (int retryCount, Object error) => null);
+}, retry: leaveToLoadRecovery);
 
 /// Ein einzelner Fakt, für die Akte-Ansicht.
 ///
@@ -258,4 +271,4 @@ final factByIdProvider = FutureProvider.autoDispose.family<Fact?, FactId>((
       held ??
       archived ??
       ref.watch(fetchedFactProvider(id).future);
-}, retry: (int retryCount, Object error) => null);
+}, retry: leaveToLoadRecovery);

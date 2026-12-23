@@ -4,6 +4,8 @@ import 'package:fact_app/features/discovery/application/location_prime_providers
 import 'package:fact_app/features/discovery/domain/location_status.dart';
 import 'package:fact_app/features/discovery/presentation/location_status_layer.dart';
 import 'package:fact_app/features/discovery/presentation/widgets/location_status_views.dart';
+import 'package:fact_app/features/facts/application/fact_providers.dart';
+import 'package:fact_app/features/facts/domain/entities/fact.dart';
 import 'package:fact_app/services/location/device_position.dart';
 import 'package:fact_app/services/location/location_permission_service.dart';
 import 'package:fact_app/services/location/location_providers.dart';
@@ -37,6 +39,7 @@ void main() {
         locationPermissionServiceProvider.overrideWithValue(permissions),
         locationPrimeStoreProvider.overrideWithValue(store),
         locationPrimeHeldProvider.overrideWithValue(held),
+        allFactsProvider.overrideWith((ref) async => const <Fact>[]),
       ],
     );
     addTearDown(container.dispose);
@@ -145,6 +148,7 @@ void main() {
       overrides: [
         locationPermissionServiceProvider.overrideWithValue(permissions),
         locationServiceProvider.overrideWithValue(positions),
+        allFactsProvider.overrideWith((ref) async => const <Fact>[]),
       ],
     );
     addTearDown(container.dispose);

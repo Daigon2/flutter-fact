@@ -276,6 +276,7 @@ void main() {
         'map.cityOrb.aria',
         'map.cities.empty',
         'map.cities.failed',
+        'map.stories.failed',
         'map.teaser.gpsTooInaccurate',
         // P101: Karte zu einem schon gesammelten Fakt.
         'map.teaser.collected',

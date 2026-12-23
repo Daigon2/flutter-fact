@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:fact_app/core/async/load_recovery.dart';
 import 'package:fact_app/core/localization/app_language.dart';
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
@@ -175,8 +176,9 @@ class _KioskPageState extends ConsumerState<KioskPage> {
                         colors: colors,
                         action: _PillButton(
                           label: strings.text('kiosk.retry'),
-                          onTap: () =>
-                              ref.invalidate(kioskCatalogProvider(account)),
+                          onTap: () => ref
+                              .read(loadRecoveryProvider)
+                              .retryNow(also: kioskCatalogProvider(account)),
                         ),
                       ),
                     ],

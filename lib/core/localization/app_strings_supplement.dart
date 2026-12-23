@@ -212,6 +212,9 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
         'Noch ist keine Stadt freigeschaltet. Schau bald wieder vorbei.',
     'map.cities.failed':
         'Die Städte lassen sich gerade nicht laden. Prüf deine Verbindung.',
+    // P121, E-553: Hinweis auf der leeren Karte. Die PWA sagte dazu nichts.
+    'map.stories.failed':
+        'Die Geschichten laden gerade nicht. Sobald es wieder geht, kommen sie von selbst.',
     // Karte zum Ballon, Entscheidung E2: gesammelt wird erst unter 50 m
     // und mit GPS-Genauigkeit bis 30 m (`collect_fact`). Die PWA sammelt
     // bei 150 m und hat für diese Lage keinen Text. Eigener Wortlaut nach
@@ -1660,6 +1663,8 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'map.cities.empty': 'No city is live yet. Check back soon.',
     'map.cities.failed':
         "We can't load the cities right now. Check your connection.",
+    'map.stories.failed':
+        "We can't load the stories right now. They'll appear as soon as the connection is back.",
     // Siehe den deutschen Eintrag `map.teaser.gpsTooInaccurate`.
     'map.teaser.gpsTooInaccurate':
         'GPS not precise enough yet. Wait a moment or step into the open.',
