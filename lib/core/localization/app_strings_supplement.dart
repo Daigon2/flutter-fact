@@ -323,6 +323,12 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'puzzle.hint.tooExpensive': 'Dafür hast du noch nicht genug Coins.',
 
     // Nach dem Rätsel einer Station.
+    // Die Geschichte einer erledigten Station (E-520). Eigener Wortlaut.
+    'hunt.story.read': 'Geschichte lesen',
+    'hunt.story.afterPuzzle':
+        'Dieser Ort gehört zu deiner Schnitzeljagd. Seine Geschichte liest du nach dem Rätsel.',
+    'hunt.result.openStory':
+        'Tippe auf einen Ort, um seine Geschichte zu lesen.',
     'hunt.station.total.one': 'An dieser Station: +1 Coin',
     'hunt.station.total.other': 'An dieser Station: +{n} Coins',
     'hunt.station.factHere': 'Der Fakt dieser Station liegt noch hier.',
@@ -1662,6 +1668,10 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'puzzle.hint.priceChanged':
         'The price has just changed. You haven’t paid anything.',
     'puzzle.hint.tooExpensive': 'You don’t have enough coins for that yet.',
+    'hunt.story.read': 'Read the story',
+    'hunt.story.afterPuzzle':
+        'This place is part of your hunt. You can read its story after the riddle.',
+    'hunt.result.openStory': 'Tap a place to read its story.',
     'hunt.station.total.one': 'At this stop: +1 coin',
     'hunt.station.total.other': 'At this stop: +{n} coins',
     'hunt.station.factHere': 'This stop’s fact is still here to collect.',

@@ -68,6 +68,7 @@ class ChallengesPage extends ConsumerStatefulWidget {
   /// Erzeugt die Seite.
   const ChallengesPage({
     required this.onBackToMap,
+    required this.onOpenStory,
     this.overviewRequests = 0,
     this.onBackToStart,
     this.mayStart,
@@ -80,6 +81,10 @@ class ChallengesPage extends ConsumerStatefulWidget {
   /// und kein Feature `lib/app/` importiert (P18). Verpflichtend wie
   /// `DailyPage.onBackToMap`: ein Knopf ohne Ziel wäre ein stiller Defekt.
   final VoidCallback onBackToMap;
+
+  /// Öffnet die Geschichte einer erledigten Station (E-520). Die Route gehört
+  /// der App.
+  final ValueChanged<int> onOpenStory;
 
   /// Wie oft der Spielen-Tab erneut angetippt wurde, während er aktiv war.
   ///
@@ -281,7 +286,11 @@ class _ChallengesPageState extends ConsumerState<ChallengesPage> {
         // Die Meldung liegt über allen drei Zweigen, `:4163-4167` und der
         // ganze `<Stack>` der Quelle, unverändert seit Schritt 35.
         if (run != null && run.isFinished)
-          HuntResultView(run: run, onClose: _endHunt)
+          HuntResultView(
+            run: run,
+            onClose: _endHunt,
+            onOpenStory: widget.onOpenStory,
+          )
         else if (run != null)
           HuntPauseView(
             run: run,
@@ -292,6 +301,7 @@ class _ChallengesPageState extends ConsumerState<ChallengesPage> {
             ),
             onBackToMap: widget.onBackToMap,
             onAbort: _endHunt,
+            onOpenStory: widget.onOpenStory,
             onPlayWithFriends: widget.onBackToStart,
           )
         else ...<Widget>[

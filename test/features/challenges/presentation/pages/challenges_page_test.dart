@@ -125,12 +125,17 @@ void main() {
           theme: theme ?? FactTheme.light(),
           home: Scaffold(
             body: overview == null
-                ? ChallengesPage(onBackToMap: () {}, mayStart: mayStart)
+                ? ChallengesPage(
+                    onBackToMap: () {},
+                    onOpenStory: (_) {},
+                    mayStart: mayStart,
+                  )
                 : ListenableBuilder(
                     listenable: overview,
                     builder: (context, _) => ChallengesPage(
                       overviewRequests: overview.value,
                       onBackToMap: () {},
+                      onOpenStory: (_) {},
                     ),
                   ),
           ),
@@ -658,7 +663,7 @@ void main() {
             home: Scaffold(
               body: RepaintBoundary(
                 key: boundaryKey,
-                child: ChallengesPage(onBackToMap: () {}),
+                child: ChallengesPage(onBackToMap: () {}, onOpenStory: (_) {}),
               ),
             ),
           ),

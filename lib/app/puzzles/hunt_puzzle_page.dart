@@ -39,11 +39,15 @@ class HuntPuzzlePage extends ConsumerStatefulWidget {
     required this.onClose,
     required this.onSignIn,
     required this.onShowResult,
+    required this.onOpenStory,
     super.key,
   });
 
   /// Weiter zur nächsten Station oder zum Ergebnis.
   static const Key nextKey = Key('hunt-puzzle-next');
+
+  /// Öffnet die Geschichte des Orts, erst wenn das Rätsel erledigt ist.
+  static const Key storyKey = Key('hunt-puzzle-story');
 
   /// Sammelt den Fakt der Station nach.
   static const Key collectKey = Key('hunt-puzzle-collect');
@@ -62,6 +66,9 @@ class HuntPuzzlePage extends ConsumerStatefulWidget {
 
   /// Führt zum Ergebnis der Jagd.
   final VoidCallback onShowResult;
+
+  /// Öffnet die Geschichte des Fakts. Zurück geht es genau hierher (E-520).
+  final ValueChanged<int> onOpenStory;
 
   @override
   ConsumerState<HuntPuzzlePage> createState() => _HuntPuzzlePageState();
@@ -263,6 +270,20 @@ class _HuntPuzzlePageState extends ConsumerState<HuntPuzzlePage> {
           ),
           onPressed: run.isFinished ? widget.onShowResult : widget.onClose,
         ),
+        if (stop.opensStory(isCollected: isCollected)) ...<Widget>[
+          const SizedBox(height: 12),
+          OutlinedButton(
+            key: HuntPuzzlePage.storyKey,
+            onPressed: () => widget.onOpenStory(stop.stop.fact.id.value),
+            style: OutlinedButton.styleFrom(
+              minimumSize: const Size.fromHeight(48),
+            ),
+            child: Text(
+              strings.text('hunt.story.read'),
+              textAlign: TextAlign.center,
+            ),
+          ),
+        ],
       ],
     );
   }
