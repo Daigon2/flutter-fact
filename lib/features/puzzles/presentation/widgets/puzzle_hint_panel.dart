@@ -2,6 +2,7 @@ import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
+import 'package:fact_app/core/widgets/dashed_border_painter.dart';
 import 'package:fact_app/features/puzzles/application/puzzle_session.dart';
 import 'package:fact_app/features/puzzles/domain/entities/puzzle.dart';
 import 'package:fact_app/features/puzzles/domain/entities/puzzle_hint.dart';
@@ -98,22 +99,29 @@ class PuzzleHintPanel extends ConsumerWidget {
         if (hints == null || next != null) ...<Widget>[
           Padding(
             padding: const EdgeInsets.only(top: 16),
-            child: OutlinedButton(
-              key: buttonKey,
-              onPressed: session.isLoadingHints ? null : onShowNext,
-              style: OutlinedButton.styleFrom(
-                minimumSize: const Size.fromHeight(48),
-                padding: const EdgeInsets.all(12),
-                foregroundColor: colors.ink2,
-                side: BorderSide(color: colors.ink2),
-                shape: const RoundedRectangleBorder(
-                  borderRadius: BorderRadius.all(Radius.circular(12)),
-                ),
+            // `border: 1px dashed`, Radius 12.
+            child: CustomPaint(
+              foregroundPainter: DashedBorderPainter(
+                color: colors.ink2,
+                borderRadius: const BorderRadius.all(Radius.circular(12)),
               ),
-              child: Text(
-                '💡 ${_label(hints, next, strings)}',
-                textAlign: TextAlign.center,
-                style: body.copyWith(color: colors.ink2),
+              child: OutlinedButton(
+                key: buttonKey,
+                onPressed: session.isLoadingHints ? null : onShowNext,
+                style: OutlinedButton.styleFrom(
+                  minimumSize: const Size.fromHeight(48),
+                  padding: const EdgeInsets.all(12),
+                  foregroundColor: colors.ink2,
+                  side: BorderSide.none,
+                  shape: const RoundedRectangleBorder(
+                    borderRadius: BorderRadius.all(Radius.circular(12)),
+                  ),
+                ),
+                child: Text(
+                  '💡 ${_label(hints, next, strings)}',
+                  textAlign: TextAlign.center,
+                  style: body.copyWith(color: colors.ink2),
+                ),
               ),
             ),
           ),

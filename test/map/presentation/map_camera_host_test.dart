@@ -80,6 +80,13 @@ class FakeCameraDriver implements MapCameraDriver {
     return Future<bool?>.value(true);
   }
 
+  /// Die gesetzten oberen Ränder, in Stilpixeln.
+  final List<double> topInsets = <double>[];
+
+  @override
+  Future<void> setTopInset(double insetInScreenPixels) async =>
+      topInsets.add(insetInScreenPixels);
+
   /// Beantwortet die zuletzt gestartete Animation.
   Future<void> answerLast(bool? result) async {
     pending.last.complete(result);
@@ -1159,8 +1166,12 @@ void main() {
       heightInScreenPixels: 914.29,
     );
     const double measuredRatio = 2.625;
-    const double readingInFront = -1047.95;
-    const double readingBehind = -1053.83;
+    // Gemessen ohne oberen Rand. Seit P123 steht die Kameramitte um den
+    // halben Rand tiefer, und jede Ablesung mit ihr.
+    final double shift =
+        measuredSurface.topInsetInScreenPixels * measuredRatio / 2;
+    final double readingInFront = -1047.95 + shift;
+    final double readingBehind = -1053.83 + shift;
 
     test('ohne gemessene Fläche gilt jeder Punkt als vor der Kamera', () async {
       // Der Startvorgang: die Fläche ist noch nicht gemeldet, also gibt es
@@ -1185,8 +1196,8 @@ void main() {
         devicePixelRatio: measuredRatio,
       );
       projections.answer = <Point<num>>[
-        const Point<num>(540, readingInFront),
-        const Point<num>(540, readingBehind),
+        Point<num>(540, readingInFront),
+        Point<num>(540, readingBehind),
       ];
 
       final List<MapScreenPoint?> located = await host.projectToScreen(
@@ -1207,7 +1218,7 @@ void main() {
       // Platzierungstest der Ballons: mit nur einem wäre die Multiplikation
       // durch eine beliebige Konstante zu ersetzen. Dieselbe Fläche, dieselbe
       // Ablesung, zwei Faktoren, zwei Antworten. Bei 2,625 liegt der Horizont
-      // bei −1049,5 und die Ablesung darunter; bei 1 liegt er bei −400,0 und
+      // bei −713,5 und die Ablesung darunter; bei 1 liegt er bei −272,0 und
       // die Ablesung darüber.
       Future<bool> inFrontAtRatio(double ratio) async {
         host.handleViewportChange(measuredSurface, devicePixelRatio: ratio);
@@ -1240,7 +1251,7 @@ void main() {
           measuredSurface,
           devicePixelRatio: measuredRatio,
         );
-        projections.answer = <Point<num>>[const Point<num>(540, readingBehind)];
+        projections.answer = <Point<num>>[Point<num>(540, readingBehind)];
 
         final List<MapScreenPoint?> located = await host.projectToScreen(
           <MapPosition>[munich],
@@ -1290,6 +1301,58 @@ void main() {
       host.handleViewportChange(size, devicePixelRatio: 1);
 
       expect(host.viewport, size);
+    });
+
+    group('der obere Rand, der die Figur nach unten rückt (P123)', () {
+      const MapViewport size = MapViewport(
+        widthInScreenPixels: 400,
+        heightInScreenPixels: 800,
+      );
+
+      test('geht nach dem Binden an die Karte, gleiche Größe nur einmal', () {
+        host.handleViewportChange(size, devicePixelRatio: 1);
+        bind();
+        host.handleViewportChange(size, devicePixelRatio: 1);
+        host.handleViewportChange(size, devicePixelRatio: 2);
+
+        expect(driver.topInsets, <double>[size.topInsetInScreenPixels]);
+        expect(driver.topInsets.single, closeTo(224, 1e-9));
+      });
+
+      test('zieht bei einer Drehung des Geräts nach', () {
+        bind();
+        host
+          ..handleViewportChange(size, devicePixelRatio: 1)
+          ..handleViewportChange(
+            const MapViewport(
+              widthInScreenPixels: 800,
+              heightInScreenPixels: 400,
+            ),
+            devicePixelRatio: 1,
+          );
+
+        expect(driver.topInsets.last, closeTo(112, 1e-9));
+        expect(driver.topInsets, hasLength(2));
+      });
+
+      test('eine neue Karte bekommt ihn wieder', () {
+        bind();
+        host.handleViewportChange(size, devicePixelRatio: 1);
+        host.unbindSurface();
+        bind();
+        host.handleViewportChange(size, devicePixelRatio: 1);
+
+        expect(driver.topInsets, hasLength(2));
+      });
+
+      test('das Setzen zählt nicht als Geste des Nutzers', () {
+        bind();
+        host.handleViewportChange(size, devicePixelRatio: 1);
+        host.handleCameraMove(host.camera!);
+
+        expect(host.followsUser, isTrue);
+        expect(host.debugUserIsGesturing, isFalse);
+      });
     });
 
     test('bindSurface löscht die Fläche nicht', () {

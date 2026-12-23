@@ -42,6 +42,14 @@ void main() {
       expect(cities['m']!.nameIn('de'), 'München');
       expect(cities['m']!.hasIntro, isTrue);
       expect(cities['x']!.hasIntro, isFalse);
+      // Der Kopf der Geschichte zeigt das Bild der Willkommenskarte (P123).
+      expect(cities['m']!.pictureAsset, 'assets/city/muenchen_1.jpg');
+      expect(cities['x']!.pictureAsset, isNull);
+      expect(
+        cities['m']!.gradientStart,
+        isNot(cities['x']!.gradientStart),
+        reason: 'der Verlauf aus dem Intro',
+      );
       expect(c.read(dailyCollectedFactIdsProvider), <int>{3, 9});
     },
   );

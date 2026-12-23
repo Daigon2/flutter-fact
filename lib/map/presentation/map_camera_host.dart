@@ -358,6 +358,8 @@ class MapCameraHost implements MapHost {
     // Binden ohne Projektionsnaht darf nicht die Naht der **alten** Karte
     // stehen lassen.
     _projections = projections;
+    _topInset = null;
+    _applyTopInset();
     _cameraChanges.add(camera);
   }
 
@@ -529,6 +531,32 @@ class MapCameraHost implements MapHost {
   }) {
     _viewport = viewport;
     _devicePixelRatio = devicePixelRatio;
+    _applyTopInset();
+  }
+
+  /// Der zuletzt an die laufende Karte gegebene obere Rand.
+  double? _topInset;
+
+  /// Rückt den Punkt, auf den die Kamera schaut, auf
+  /// [mapFocusHeightShare] der Höhe (P123).
+  ///
+  /// Läuft, sobald Karte und Größe da sind, und wieder, wenn sich die Größe
+  /// ändert. Als eigene Bewegung angemeldet: die Karte meldet das Setzen als
+  /// Kamerabewegung, und die soll nicht als Finger des Nutzers zählen.
+  void _applyTopInset() {
+    final MapCameraDriver? driver = _driver;
+    final MapViewport? viewport = _viewport;
+    final MapCameraView? view = _camera;
+    if (driver == null || viewport == null || view == null) {
+      return;
+    }
+    final double inset = viewport.topInsetInScreenPixels;
+    if (inset == _topInset) {
+      return;
+    }
+    _topInset = inset;
+    _steerTo(_now() + steeringGrace, view.bearing);
+    reportDetached(driver.setTopInset(inset), origin: 'map.host.top_inset');
   }
 
   /// Das SDK meldet einen Tipp. Ruft die Kartenfläche aus
@@ -774,6 +802,7 @@ class MapCameraHost implements MapHost {
     }
     return cameraHorizonYInDevicePixels(
       viewportHeightInDevicePixels: viewport.heightInScreenPixels * ratio,
+      topInsetInDevicePixels: viewport.topInsetInScreenPixels * ratio,
       pitchInDegrees: view.pitch,
     );
   }
