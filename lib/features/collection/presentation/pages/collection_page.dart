@@ -266,8 +266,6 @@ class _CollectionPageState extends ConsumerState<CollectionPage> {
     return shown;
   }
 
-  /// Ob dieser Bildaufbau eine Buchseite zeigt. [_view] allein sagt es nicht:
-  /// verschwindet die Seite, steht wieder das Inhaltsverzeichnis da.
   /// „Nächste“ im Mini-Player blättert um, solange die Seite offen liegt, die
   /// gerade vorgelesen wurde (P131b). In der Quelle bleibt die alte Seite
   /// stehen, und die Stimme liest etwas anderes, als dort steht.
@@ -282,6 +280,8 @@ class _CollectionPageState extends ConsumerState<CollectionPage> {
     }
   }
 
+  /// Ob dieser Bildaufbau eine Buchseite zeigt. [_view] allein sagt es nicht:
+  /// verschwindet die Seite, steht wieder das Inhaltsverzeichnis da.
   bool _pageOpen = false;
 
   void _reportReading(bool reading) {

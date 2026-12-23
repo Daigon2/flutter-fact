@@ -74,11 +74,13 @@ import 'package:fact_app/features/identity/presentation/notifiers/auth_providers
 import 'package:fact_app/features/identity/presentation/notifiers/first_launch_providers.dart';
 import 'package:fact_app/features/moderation/application/moderation_providers.dart';
 import 'package:fact_app/features/moderation/data/supabase_moderation_repository.dart';
+import 'package:fact_app/features/progression/application/kiosk_nudge_provider.dart';
 import 'package:fact_app/features/progression/application/kiosk_providers.dart';
 import 'package:fact_app/features/progression/application/leaderboard_providers.dart';
 import 'package:fact_app/features/progression/application/medal_flair_providers.dart';
 import 'package:fact_app/features/progression/application/medal_providers.dart';
 import 'package:fact_app/features/progression/application/progress_providers.dart';
+import 'package:fact_app/features/progression/data/key_value_kiosk_nudge_store.dart';
 import 'package:fact_app/features/progression/data/key_value_last_standing_store.dart';
 import 'package:fact_app/features/progression/data/key_value_level_up_seen_store.dart';
 import 'package:fact_app/features/progression/data/key_value_medal_seen_store.dart';
@@ -456,6 +458,9 @@ List<Override> productionOverrides({
       KeyValueLastCityCountStore(preferences),
     ),
     lastReadStoreProvider.overrideWithValue(KeyValueLastReadStore(preferences)),
+    kioskNudgeStoreProvider.overrideWithValue(
+      KeyValueKioskNudgeStore(preferences),
+    ),
     levelUpSeenStoreProvider.overrideWithValue(
       KeyValueLevelUpSeenStore(preferences),
     ),

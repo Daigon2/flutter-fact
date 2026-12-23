@@ -381,6 +381,38 @@ void main() {
     expect(find.byType(LibraryReaderView), findsNothing);
   });
 
+  // P131e, R9: die Quelle zeigt bei einer falschen Kennung „Diese Seite fehlt“.
+  // Hier öffnet nur eine geladene Geschichte den Leser. Übrig bleibt, dass sie
+  // verschwindet, während sie offen ist.
+  testWidgets('verschwindet die offene Seite, steht das Verzeichnis da', (
+    tester,
+  ) async {
+    await pumpPage(
+      tester,
+      facts: <Fact>[
+        factWith(id: 1, city: 'München', title: 'Der Löwe'),
+        factWith(id: 2, city: 'München', title: 'Der Turm'),
+      ],
+      saved: <int>[1],
+      collected: <int>[1, 2],
+    );
+    await tester.tap(find.byKey(LibrarySavedSection.rowKey(1)));
+    await tester.pumpAndSettle();
+    expect(find.byType(LibraryReaderView), findsOneWidget);
+
+    final ProviderContainer container = ProviderScope.containerOf(
+      tester.element(find.byType(CollectionPage)),
+    );
+    container.read(collectedFactsProvider.notifier).state = const <FactId>[
+      FactId(2),
+    ];
+    await tester.pumpAndSettle();
+
+    expect(find.byType(LibraryReaderView), findsNothing);
+    expect(find.byType(LibraryChaptersView), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   // P123, E-80.
   group('Weiterlesen', () {
     final List<Fact> facts = <Fact>[

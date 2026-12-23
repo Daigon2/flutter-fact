@@ -119,6 +119,9 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     // Mini-Player (P131b). Die Knöpfe heißen wie in der PWA, dazu die beiden,
     // die es dort nur als Geste gibt, und der Fall ohne Stimme.
     'audio.player.again': 'Noch einmal von vorn',
+    // Stadt-Intro aus der Geschichte des Tages (P131e). Die PWA schreibt auch
+    // bei einer einzigen „1 Geschichten warten“.
+    'daily.intro.countOne': 'Eine Geschichte wartet in {city}',
     'audio.player.next': 'Nächste Geschichte',
     'audio.player.noVoice':
         'Das Vorlesen klappt gerade nicht. Vielleicht fehlt deinem Handy die Stimme für diese Sprache.',
@@ -1027,6 +1030,7 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'audio.help.how':
         'When you get close to a landmark, you will hear a tone and its name. Open the story and I will read it to you. You can pause or stop me at the bottom of the screen. Enjoy exploring.',
     'audio.player.again': 'Start again',
+    'daily.intro.countOne': 'One story waiting in {city}',
     'audio.player.next': 'Next story',
     'audio.player.noVoice':
         "Reading aloud isn't working right now. Your phone may not have a voice for this language.",

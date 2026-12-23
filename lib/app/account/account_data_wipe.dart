@@ -29,6 +29,7 @@ import 'package:fact_app/features/facts/domain/value_objects/fact_id.dart';
 import 'package:fact_app/features/identity/data/key_value_last_username_store.dart';
 import 'package:fact_app/features/identity/domain/entities/auth_session.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/auth_providers.dart';
+import 'package:fact_app/features/progression/data/key_value_kiosk_nudge_store.dart';
 import 'package:fact_app/features/progression/data/key_value_last_standing_store.dart';
 import 'package:fact_app/features/progression/data/key_value_level_up_seen_store.dart';
 import 'package:fact_app/features/progression/data/key_value_medal_seen_store.dart';
@@ -70,6 +71,8 @@ List<String> accountScopedKeys(String userId) => <String>[
   // P44b: das höchste gemeldete Level. Die PWA merkt `level_paid` je
   // Browser und nimmt es beim Abmelden nicht mit (E-179).
   KeyValueLevelUpSeenStore.storageKeyFor(userId),
+  // P131e: ob der Hinweis auf den Kiosk schon da war.
+  KeyValueKioskNudgeStore.storageKeyFor(userId),
   // P64: die Reiseliste des Kontos. Die PWA löscht `fact_trip_wishlist`
   // beim Abmelden nicht, der Nächste sah die Reiseziele des Vorgängers
   // (E-168). Die Liste des Gastes bleibt.

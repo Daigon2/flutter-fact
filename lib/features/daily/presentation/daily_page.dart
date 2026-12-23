@@ -7,6 +7,7 @@
 /// Fakt (`docs/rebuild/p64-daily.md`). Seit P94 „Teilen“ als Link (J49).
 library;
 
+import 'package:fact_app/core/async/detached_work.dart';
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/colors.dart';
@@ -20,6 +21,7 @@ import 'package:fact_app/features/daily/presentation/daily_city_extras.dart';
 import 'package:fact_app/features/daily/presentation/daily_number_text.dart';
 import 'package:fact_app/features/daily/presentation/daily_share_button.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Das Vollbild.
@@ -233,6 +235,26 @@ class _CardViewState extends ConsumerState<_CardView> {
   /// Startwert, weil die Mitte einmal genau auf der Lösung lag (`:550`).
   num? _guess;
   String? _forStory;
+
+  /// Kurz spürbar, ob es stimmte (P131e, `daily-story.jsx:631`). Überspringen
+  /// ist keine Antwort und bleibt still.
+  @override
+  void didUpdateWidget(_CardView oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final String? answered = widget.state.stampFor;
+    if (answered == null || answered == oldWidget.state.stampFor) {
+      return;
+    }
+    final bool? correct = widget.state.walk?.recordFor(answered)?.correct;
+    if (correct != null) {
+      reportDetached(
+        correct
+            ? HapticFeedback.successNotification()
+            : HapticFeedback.mediumImpact(),
+        origin: 'daily.haptics',
+      );
+    }
+  }
 
   @override
   Widget build(BuildContext context) {

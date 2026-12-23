@@ -284,7 +284,12 @@ class _PlayerRow extends StatelessWidget {
     final String points = leaderboardPoints(strings, player.score);
     final bool onPodium = player.rank <= _podium.length;
     void open() => unawaited(
-      showPlayerCardSheet(context, player, actions: isOwn ? null : actions),
+      showPlayerCardSheet(
+        context,
+        player,
+        actions: isOwn ? null : actions,
+        isOwn: isOwn,
+      ),
     );
 
     final String? title = this.title;

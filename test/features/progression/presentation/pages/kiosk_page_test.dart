@@ -3,6 +3,7 @@ import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/language_preference_store.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/app_theme.dart';
+import 'package:fact_app/features/progression/application/kiosk_nudge_provider.dart';
 import 'package:fact_app/features/progression/application/kiosk_providers.dart';
 import 'package:fact_app/features/progression/application/progress_providers.dart';
 import 'package:fact_app/features/progression/domain/entities/progress_snapshot.dart';
@@ -163,6 +164,15 @@ void main() {
     await tapButton(tester, 'cover', 'cover_linen');
     expect(find.text('SO SIEHT ES AUS'), findsOneWidget);
     expect(built.length, before);
+  });
+
+  testWidgets('P131e: wer im Kiosk war, bekommt den Hinweis auf der Karte '
+      'nicht mehr', (tester) async {
+    await pump(tester);
+    final ProviderContainer container = ProviderScope.containerOf(
+      tester.element(find.byType(KioskPage)),
+    );
+    expect(container.read(kioskNudgeStoreProvider).wasShown(anna), isTrue);
   });
 
   testWidgets('P44d: unter jeder Abteilung die Erklärung der PWA', (

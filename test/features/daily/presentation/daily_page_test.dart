@@ -9,6 +9,7 @@ import 'package:fact_app/features/daily/presentation/daily_today_row.dart';
 import 'package:fact_app/services/share/link_sharer.dart';
 import 'package:fact_app/services/share/share_providers.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -80,6 +81,49 @@ void main() {
     await tester.pump();
     expect(find.text('Titel a'), findsOneWidget, reason: 'Lese-Karte');
     expect(find.text('Frage a'), findsNothing);
+  });
+
+  testWidgets('nach der Antwort vibriert das Handy, sonst nie (P131e)', (
+    WidgetTester tester,
+  ) async {
+    // `daily-story.jsx:631`: ein Muster für richtig, eines für alles andere.
+    final List<Object?> haptics = <Object?>[];
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.platform,
+      (MethodCall call) async {
+        if (call.method == 'HapticFeedback.vibrate') {
+          haptics.add(call.arguments);
+        }
+        return null;
+      },
+    );
+    addTearDown(
+      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        null,
+      ),
+    );
+
+    for (final (String choice, String expected) in <(String, String)>[
+      ('c2', 'HapticFeedbackType.successNotification'),
+      ('c1', 'HapticFeedbackType.mediumImpact'),
+    ]) {
+      haptics.clear();
+      await pump(tester, page());
+      await tester.tap(find.byKey(DailyPage.choiceKey(choice)));
+      await tester.pump();
+      await tester.pump();
+      expect(haptics, <String>[expected]);
+      await tester.pumpWidget(const SizedBox());
+    }
+
+    haptics.clear();
+    await pump(tester, page());
+    await tester.tap(find.byKey(DailyPage.skipKey));
+    await tester.pump();
+    await tester.pump();
+    expect(find.text('Titel h'), findsOneWidget);
+    expect(haptics, isEmpty);
   });
 
   testWidgets(

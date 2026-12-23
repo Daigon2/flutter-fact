@@ -77,6 +77,8 @@ void main() {
       expect(supplementTextsFor(AppLanguage.de).keys.toSet(), {
         // Trennlinie auf Anmeldung und Registrierung (P46, E-125).
         'auth.divider.or',
+        // Stadt-Intro (P131e).
+        'daily.intro.countOne',
         // Mini-Player (P131b).
         'audio.player.again',
         'audio.player.next',

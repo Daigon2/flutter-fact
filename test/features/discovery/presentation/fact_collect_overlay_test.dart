@@ -200,6 +200,7 @@ void main() {
     VoidCallback? onHideDailyToday,
     Widget? ownStories,
     Widget? storyPrompt,
+    Widget? nudge,
   }) async {
     await tester.pumpWidget(
       UncontrolledProviderScope(
@@ -235,6 +236,7 @@ void main() {
                   onHideDailyToday: onHideDailyToday,
                   ownStories: ownStories,
                   storyPrompt: storyPrompt,
+                  nudge: nudge,
                 ),
               ),
             ],
@@ -368,6 +370,47 @@ void main() {
         at(find.byType(FactTeaserCard)),
       ];
       expect(order, <int>[...order]..sort());
+    });
+
+    group('ein Hinweis unten (P131e)', () {
+      const Widget nudge = SizedBox(key: Key('nudge'), height: 80);
+      final Finder nudgeFinder = find.byKey(const Key('nudge'));
+
+      Future<void> pumpAt(
+        WidgetTester tester,
+        double meters, {
+        ActiveHunt? activeHunt,
+      }) async {
+        final ProviderContainer container = newContainer(
+          points: <MapOverlayPoint>[pointAt('7', meters)],
+          facts: <Fact>[factWith(7, 'Alter Peter')],
+          activeHunt: activeHunt,
+        );
+        await pumpOverlay(tester, container: container, nudge: nudge);
+        await locateUser(tester);
+        await tester.pump();
+      }
+
+      testWidgets('steht statt des nächsten Fakts, nicht darüber', (
+        tester,
+      ) async {
+        await pumpAt(tester, 100);
+        expect(nudgeFinder, findsOneWidget);
+        expect(find.byType(FactTeaserCard), findsNothing);
+      });
+
+      testWidgets('weicht einem angetippten Fakt', (tester) async {
+        await pumpAt(tester, 100);
+        await tap(tester, tapOn('7', 100));
+        expect(nudgeFinder, findsNothing);
+        expect(find.byType(FactTeaserCard), findsOneWidget);
+      });
+
+      testWidgets('weicht einem Fakt, den man sammeln kann', (tester) async {
+        await pumpAt(tester, 40);
+        expect(nudgeFinder, findsNothing);
+        expect(find.byType(FactTeaserCard), findsOneWidget);
+      });
     });
 
     group('„Hier weiß ich was“ geht zu (P107),', () {

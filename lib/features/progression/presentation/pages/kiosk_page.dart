@@ -7,6 +7,7 @@ import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/css_gradient_geometry.dart';
+import 'package:fact_app/features/progression/application/kiosk_nudge_provider.dart';
 import 'package:fact_app/features/progression/application/kiosk_providers.dart';
 import 'package:fact_app/features/progression/application/progress_providers.dart';
 import 'package:fact_app/features/progression/domain/kiosk.dart';
@@ -88,6 +89,17 @@ class _KioskPageState extends ConsumerState<KioskPage> {
   String _category = kioskCategories.first.key;
   String? _openSlot;
   bool _equipFailed = false;
+
+  @override
+  void initState() {
+    super.initState();
+    // Wer hier ist, braucht den Hinweis auf der Karte nicht mehr (P131e).
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        ref.read(kioskNudgeProvider.notifier).dismiss();
+      }
+    });
+  }
 
   @override
   Widget build(BuildContext context) {

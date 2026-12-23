@@ -289,6 +289,7 @@ void main() {
     await tester.tap(find.text('anna'));
     await tester.pumpAndSettle();
     expect(find.text('Aktionen anna'), findsOneWidget);
+    expect(find.textContaining('Das ist deine Spielerkarte'), findsNothing);
     await tester.tap(find.text('Schließen'));
     await tester.pumpAndSettle();
 
@@ -297,6 +298,8 @@ void main() {
     expect(find.byType(PlayerCardSheet), findsOneWidget);
     expect(find.textContaining('Aktionen'), findsNothing);
     expect(built, isNot(contains('handle-ben')));
+    // P131e, `screen-profil.jsx:60-62`.
+    expect(find.textContaining('Das ist deine Spielerkarte'), findsOneWidget);
   });
 
   testWidgets('P44c: der gekaufte Titel steht nur in der eigenen Zeile', (

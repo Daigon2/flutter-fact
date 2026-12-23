@@ -185,6 +185,7 @@ final class DailyRecord {
     this.correct,
     this.near = false,
     this.cityId,
+    this.factId,
     this.operationId,
     this.recordedAt,
   });
@@ -215,6 +216,10 @@ final class DailyRecord {
 
   /// Die Stadt der Geschichte, für „Städte kennengelernt“.
   final String? cityId;
+
+  /// Der Fakt zur Geschichte, nur am Gerät eines Gastes (P131e). Ein Konto
+  /// liest ihn aus dem Verlauf des Servers.
+  final int? factId;
 
   /// Die Kennung für die Übergabe, nur am Gerät eines Gastes.
   final String? operationId;
