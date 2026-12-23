@@ -368,6 +368,9 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
         'Die letzte Geschichte gibt es nicht mehr. Hier ist die nächste.',
     'daily.none': 'Gerade gibt es noch keine Geschichte. Bald kommt die erste.',
     // Warum es gerade keine Jagd gibt oder nur eine mit Vorbehalt (P52).
+    // Auf den Dauer-Karten. Wie viele es werden, hängt an den Wegen (E-521).
+    'hunt.stopsUpTo.one': 'bis zu 1 Station',
+    'hunt.stopsUpTo.other': 'bis zu {n} Stationen',
     'hunt.gen.noneInLanguage':
         'Auf Deutsch gibt es hier noch keine passenden Rätsel.',
     'hunt.gen.allDone':
@@ -1693,6 +1696,8 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'daily.sendFailed': 'Your answer hasn’t arrived yet. Are you online?',
     'daily.gone': 'The last story is no longer available. Here’s the next one.',
     'daily.none': 'There’s no story yet. The first one is on its way.',
+    'hunt.stopsUpTo.one': 'up to 1 stop',
+    'hunt.stopsUpTo.other': 'up to {n} stops',
     'hunt.gen.noneInLanguage':
         'There are no matching riddles in English here yet.',
     'hunt.gen.allDone':

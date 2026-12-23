@@ -623,7 +623,7 @@ class _ChallengeSetupViewState extends ConsumerState<ChallengeSetupView> {
       .copyWith(fontSize: 17, height: 1.1, color: colors.ink);
 
   String _stopsText(HuntDuration duration, AppStrings strings) =>
-      strings.plural('challenge.stopsN', duration.stopCount).toUpperCase();
+      strings.plural('hunt.stopsUpTo', duration.stopCount).toUpperCase();
 
   TextStyle _stopsStyle(FactColors colors) => FactTypography.mono.copyWith(
     fontSize: 11,

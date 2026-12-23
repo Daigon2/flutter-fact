@@ -235,11 +235,12 @@ class _ChallengesPageState extends ConsumerState<ChallengesPage> {
     }
 
     // Eine zu kurze Jagd ist kein Fehlschlag, aber sie wird gesagt, wie in der
-    // PWA vom Oktober (`hunt.gen.fewer`).
+    // PWA vom Oktober (`hunt.gen.fewer`). Eine Station weniger, die trotzdem
+    // die ganze Zeit füllt, ist nicht kürzer.
     // Dasselbe gilt, wenn der Stand des Kontos nie ankam: dann sind womöglich
     // gelöste Rätsel dabei.
     final List<String> notes = <String>[
-      if (plan.stops.length < choice.duration.stopCount)
+      if (isHuntShorterThanAsked(plan, point))
         strings.plural('hunt.gen.fewer', plan.stops.length),
       if (!progress.isComplete) strings.text('hunt.gen.progressUnknown'),
     ];

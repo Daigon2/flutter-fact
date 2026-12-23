@@ -34,6 +34,8 @@
 /// der Grund, warum sie nicht im Bildschirm steht.
 library;
 
+import 'dart:math' as math;
+
 import 'package:fact_app/features/challenges/application/hunt_hotspot.dart';
 import 'package:fact_app/features/facts/domain/entities/fact.dart';
 import 'package:fact_app/map/domain/map_position.dart';
@@ -55,9 +57,9 @@ const double huntWalkingSpeedKmh = 4.5;
 
 /// Umwegfaktor auf die Luftlinie, `:3020`.
 ///
-/// Die Quelle rechnet `(m / 1000) / 4.5 * 60 * 1.3`, also Luftlinie in
-/// Stunden, mal 60 zu Minuten, mal 1,3 für den Umweg gegenüber der Luftlinie.
-const double huntWalkingDetourFactor = 1.3;
+/// Die Quelle rechnet mit 1,3. Gemessen waren es 1,43 (E-381), und mit dem
+/// kleineren Wert stünde jede Zeit zu kurz da (E-521).
+const double huntWalkingDetourFactor = 1.43;
 
 /// Die Beschriftungen, die die Quelle für die Dichte kennt.
 ///
@@ -195,15 +197,16 @@ HuntDensityLabel hotspotDensityLabelOf(String density) => switch (density) {
 /// `Math.round` rundet in JavaScript zur nächsten Ganzzahl und bei genau `.5`
 /// nach oben; Darts `round` rundet bei `.5` vom Nullpunkt weg. Für die hier
 /// ausschließlich positiven Werte ist das dasselbe.
-int walkingMinutesFor(double distanceInMeters) {
-  final double minutes =
-      (distanceInMeters / 1000) /
-      huntWalkingSpeedKmh *
-      60 *
-      huntWalkingDetourFactor;
-  final int rounded = minutes.round();
-  return rounded < 1 ? 1 : rounded;
-}
+int walkingMinutesFor(double distanceInMeters) =>
+    math.max(1, walkingTimeInMinutes(distanceInMeters).round());
+
+/// Gehzeit für [distanceInMeters] Luftlinie, nicht gerundet.
+double walkingTimeInMinutes(double distanceInMeters) =>
+    distanceInMeters /
+    1000 *
+    huntWalkingDetourFactor /
+    huntWalkingSpeedKmh *
+    60;
 
 /// Baut die Zeilen der Auswahl, `:3022-3038`.
 ///

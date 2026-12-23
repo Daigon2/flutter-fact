@@ -453,11 +453,11 @@ void main() {
       // `:1910-1913`. Die erwarteten Zahlen stehen hier ausgeschrieben, damit
       // die Zusicherung nicht über dieselbe Aufzählung läuft wie der Code.
       expect(find.text('30 Min.'), findsOneWidget);
-      expect(find.text('5 STATIONEN'), findsOneWidget);
+      expect(find.text('BIS ZU 4 STATIONEN'), findsOneWidget);
       expect(find.text('60 Min.'), findsOneWidget);
-      expect(find.text('7 STATIONEN'), findsOneWidget);
+      expect(find.text('BIS ZU 7 STATIONEN'), findsOneWidget);
       expect(find.text('90 Min.'), findsOneWidget);
-      expect(find.text('9 STATIONEN'), findsOneWidget);
+      expect(find.text('BIS ZU 9 STATIONEN'), findsOneWidget);
     });
   });
 
@@ -625,7 +625,7 @@ void main() {
       await pump(tester, language: AppLanguage.en);
 
       expect(find.text('DURATION'), findsOneWidget);
-      expect(find.text('5 STOPS'), findsOneWidget);
+      expect(find.text('UP TO 4 STOPS'), findsOneWidget);
       expect(find.text('Start'), findsOneWidget);
     });
   });
@@ -1209,12 +1209,12 @@ void main() {
       testWidgets('reicht es nicht für die volle Länge, sagt die App es', (
         WidgetTester tester,
       ) async {
-        await pump(tester, facts: threeHistoric());
+        await pump(tester, facts: threeHistoric().skip(1).toList());
         await startWith(tester, FactTopic.history);
 
         expect(find.byType(HuntPauseView), findsOneWidget);
         expect(
-          find.text(stringsOf().plural('hunt.gen.fewer', 3)),
+          find.text(stringsOf().plural('hunt.gen.fewer', 2)),
           findsOneWidget,
         );
       });
