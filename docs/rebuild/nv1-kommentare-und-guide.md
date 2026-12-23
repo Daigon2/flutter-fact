@@ -1,7 +1,8 @@
 # Kommentare, Herzen und Fragen zum Ort (P129, P130)
 
-Stand 23.12.2026, am selben Tag von außen nachgeprüft. Es gibt noch keinen Code und keine Migration dazu. Pfade mit
-`pwa:` meinen `02_Frontend/app/` im Lese-Repo. Fälle, Tests und Texte in beiden Sprachen: `nv1-kommentare-faelle.md`.
+Stand 23.12.2026, am selben Tag von außen nachgeprüft. Die App-Seite der Kommentare (P129a bis P129e) ist gebaut, hinter dem
+Schalter `comments`: was steht und was beim Bauen anders wurde, sagt Abschnitt 10. Migration und Ortsfragen fehlen noch. Pfade
+mit `pwa:` meinen `02_Frontend/app/` im Lese-Repo. Fälle, Tests und Texte in beiden Sprachen: `nv1-kommentare-faelle.md`.
 
 Zwei Verwechslungen vorweg. `p25-kommentare.md` handelt von Kommentaren im Quellcode und hilft hier nicht. Und was der Bauplan
 „KI-Guide“ oder „Frag Claude“ nennt, heißt im Prototyp seit Oktober „Erfahre mehr über diesen Ort“. Weil „Audio-Guide“ in der
@@ -160,14 +161,16 @@ für jeden Text laden dazu ein, bei jedem Fakt „Erster“ zu schreiben.
 | wartend | sichtbar | Moderation „freigeben“ | `visible_at`, `approved_at`, Coins |
 | wartend | abgelehnt | Moderation, mit Grund | `refused_at` |
 | sichtbar | entfernt | Moderation, mit Grund | `refused_at`, offene Meldungen dazu werden geschlossen |
-| sichtbar | sichtbar | Moderation „angesehen“ | `approved_at` |
+| sichtbar | sichtbar | Moderation „angesehen“ | `approved_at`, offene Meldungen dazu werden geschlossen |
+| gelöscht, mit offener Meldung | gelöscht | Moderation „angesehen“ | Meldung geschlossen, sonst nichts |
+| gelöscht, mit offener Meldung | gelöscht | Moderation „entfernen“, mit Grund | `refused_at`, Meldung geschlossen |
 | abgelehnt, entfernt | sichtbar | Moderation nach Widerspruch | `refused_at` wieder leer, Coins, falls noch nie gezahlt |
 | wartend, sichtbar, abgelehnt, entfernt | gelöscht | die Person, jederzeit | Text weg, die Zeitpunkte bleiben |
 | abgelehnt, entfernt | gelöscht | sechs Monate nach der Entscheidung | Text und Notiz weg |
 
 Gelöscht ist das Ende. Jeder andere Zustand hat einen Weg hinaus. Jede andere Bewegung ist `40001`. Löscht jemand einen gemeldeten
 Kommentar, bevor die Moderation ihn liest, bleibt die Abschrift in der Meldung, und „entfernen“ trägt nur noch `refused_at` ein:
-wegräumen rettet kein Vertrauen. Weil gelöschte Zeilen ihre Zeitpunkte behalten, zählen auch frühere Freigaben weiter.
+wegräumen rettet kein Vertrauen. War die Meldung unbegründet, schließt „angesehen“ sie ohne Folgen. Weil gelöschte Zeilen ihre Zeitpunkte behalten, zählen auch frühere Freigaben weiter.
 
 **Zahlen**
 
@@ -317,8 +320,8 @@ RLS ohne Rechte für `anon` und `authenticated`, wie bei P84. Zugriff nur über 
 | `delete_comment(p_comment_id, p_operation)` | Verfasserin | `state: deleted`, wiederholbar, geht auch bei `comments_enabled = false` | `42501` fremder oder unbekannter |
 | `get_my_comments(p_cursor, p_limit)` | Konto | eigene, außer gelöschte, mit Zustand, Grund, Notiz, Fakt und Titeln | `42501`, `22023` |
 | `set_fact_like(p_fact_id, p_liked, p_operation)` | Konto | `liked`, `like_count` | `42501`, `22023` Fakt nicht veröffentlicht (Wegnehmen geht immer), `54000` |
-| `get_comment_news()`, `mark_comment_news_seen(p_fact_id, p_until)` | Konto | je eigener Geschichte die Zahl und `server_time` | `42501` |
-| `list_comments_for_review(p_queue, p_cursor, p_limit)` | `moderator`, `admin` | `pending`, `reported` oder `unchecked`: Text oder Abschrift, Treffer der Liste, Fakt mit Titel, Benutzername, Zahl der Ablehnungen in 90 Tagen, offene Meldungen. Ohne E-Mail, ohne die Meldenden | `42501`, `22023` |
+| `get_comment_news()`, `mark_comment_news_seen(p_fact_id, p_until)` | Konto | `server_time` und `stories[]` mit `fact_id`, `submission_id`, `count` je eigener Geschichte mit Neuem | `42501` |
+| `list_comments_for_review(p_queue, p_cursor, p_limit)` | `moderator`, `admin` | `pending`, `reported`, `unchecked` oder `refused` (abgelehnt und entfernt, jüngste Entscheidung zuerst): Text oder Abschrift, Treffer der Liste, Fakt mit Titel, Benutzername, Zahl der Ablehnungen in 90 Tagen, offene Meldungen. Ohne E-Mail, ohne die Meldenden | `42501`, `22023` |
 | `decide_comment(p_comment_id, p_decision, p_reason, p_note, p_operation)` | dieselben | neuer Zustand, Zeile im Protokoll ohne den Text. `approve`, `reject`, `remove`, `restore`, `check` | `42501`, `22023` Grund fehlt, `40001` Zustand passt nicht |
 
 **Fehler von `post_comment`**, in dieser Reihenfolge geprüft. Die App liest den Namen in `message`, nie nur den Code:
@@ -519,7 +522,7 @@ die Fragen J153 und J154 ändern nur Werte auf dem Server.
 | P129b | Schreiben, Entwurf, verlorene Antwort, Anmeldung und Namenswahl unterwegs, Löschen, alle Sätze | `CommentText` als reine Funktion, Notifier am Port, Router-Test (Fälle B) | P129a |
 | P129c | Herz mit Zahl, Gastherzen beim Anmelden | Notifier am Port (Fälle C) | P129a |
 | P129d | „Meine Kommentare“, neue Kommentare in „Meine Geschichten“, Melden und Blockieren am Kommentar | Widget-Test und Notifier am Port (Fälle D) | P129b |
-| P129e | Prüfseite für die Moderation mit den drei Listen, dazu E-447 im Meldeblatt | Widget-Test mit Fake (Fälle E) | P129a |
+| P129e | Prüfseite für die Moderation mit den vier Listen, dazu E-447 im Meldeblatt | Widget-Test mit Fake (Fälle E) | P129a |
 | P129f | Migration nach Abschnitt 5, als PR-Entwurf | pgTAP über die öffentlichen Funktionen (Fälle F) | D48 |
 | P129g | Supabase-Adapter, Rechtstexte | derselbe Vertragssatz gegen den lokalen Stapel (Gate 5e) | P129b bis P129f |
 | P130a | Bauteil Ortsfragen mit Fake auf beiden Seiten: Einwilligung, Antwort, Beleg, keine Antwort, verlorene Antwort, Pause, Gast, Melden | Vertragssatz und Notifier am Port, Widget-Test (Fälle G) | frei, P124 |
@@ -611,3 +614,41 @@ Altersfreigabe und Datenweitergabe.
 Aufbewahrung, Paket für TypeScript, Bedrock, Google Cloud), supabase.com/docs (Functions: Grenzen, Hintergrundarbeit),
 privacy.claude.com, support.claude.com Artikel 9307344 (Minderjährige), Apple App Review Guidelines, Google-Play-Richtlinien zu
 KI- und Nutzerinhalten. Zu Art. 50 der KI-Verordnung nur Kanzleitexte, der Gesetzestext gehört in die Rechtsprüfung.
+
+## 10. Kommentare: was gebaut ist (P129a bis P129e, 23.12.2026)
+
+Alles hinter `NEW_FEATURES=comments`. Ist der Schalter aus, gibt es keinen Knopf, keine der beiden Seiten und keine Anfrage
+(`test/app/comments/comments_wiring_test.dart`, gegen die ganze App). Der Fake hält den Vertrag aus Abschnitt 4 und 5;
+`test/features/comments/comment_contract.dart` ist so geschrieben, dass P129g denselben Satz gegen den lokalen Stapel laufen
+lässt. Der Supabase-Adapter ist da und gegen erfundene Antworten geprüft, gegen einen echten Server noch nie.
+
+**Formen, auf die sich der Adapter verlässt.** Für P129f genauso bauen oder hier ändern:
+
+- Lesende Funktionen liefern das Objekt direkt, schreibende in `{"data": {…}}` wie `report_content`.
+- `can_comment.reason` benutzt dieselben Namen wie `message` bei `post_comment`.
+- Zeile in `items[]` und `mine[]`: `id, text, language, state, created_at, visible_at, is_mine, username, is_author, reason, note`.
+- Zeile in `get_my_comments`: `id, fact_id, titles {de, en}, text, state, created_at, reason, note`, Hülle `items[], next_cursor`.
+- Zeile in `list_comments_for_review`: `id, text, reported_text, language, state, created_at, fact_id, fact_title, username,
+  hits[], recent_refusals, open_reports`.
+
+**Beim Bauen entschieden**, nach der Regel aus `refine-feature`:
+
+| Lage | Entscheidung | Warum |
+|---|---|---|
+| Widerspruch gegen eine Ablehnung | vierte Liste „Abgelehnt“ (`refused`) mit „Doch zeigen“ | mit drei Listen hatte `restore` keinen Ort: niemand käme an einen abgelehnten Kommentar wieder heran |
+| gemeldet, dann von der Person gelöscht, Meldung unbegründet | „Angesehen“ schließt die Meldung | sonst gäbe es nur „Entfernen“, und das kostet ein harmloses Konto sein Vertrauen |
+| neue Kommentare in „Meine Geschichten“ | der Hinweis nennt auch `submission_id` | die Liste kennt nur Einreichungen, nicht die Fakten daraus |
+| Verfasserin hat ihre Geschichte nie gesammelt | Feld und Kommentare stehen auch auf der Seite der eigenen Geschichte | auf der Akte sähe sie aus der Ferne nur den ersten Absatz und keine Kommentare |
+| Hinweis gesehen | sobald die Kommentare der Geschichte geladen sind, egal auf welcher der beiden Seiten | |
+| Gastherzen beim Anmelden, eines gibt es im Konto schon (C3) | wird trotzdem geschickt, der Server ändert nichts | der Vertrag kennt keine Liste der eigenen Herzen |
+| Verbindung gescheitert | „Kein Netz“ nur, wenn die Anfrage das Handy nachweislich nie verließ (Name nicht aufgelöst, Verbindung abgelehnt, Netz nicht erreichbar) oder der Server mit einem Fehler geantwortet hat. Abgerissen, Zeitgrenze, Status 502 und 504, unlesbare Antwort: „unklar“ | sonst schickte jemand denselben Text ein zweites Mal mit neuer Kennung |
+| noch einmal senden, wieder kein Netz | bleibt gesperrt | der Ausgang des ersten Versuchs ist weiter offen |
+| 20 Entwürfe voll | einer mit offenem Ausgang fällt zuletzt weg | er trägt die Kennung |
+| Benutzername gewählt, Antwort verloren | beim nächsten Versuch fragt die App nach dem eigenen Namen und nimmt ihn | `set_username` lehnt den zweiten Versuch mit `55000` ab |
+| „Meine Kommentare“ ohne Netz | der Eintrag im Profil steht trotzdem da | sonst fehlte bis zum nächsten Start der einzige Weg zum eigenen Text |
+| Kommentar unter einer archivierten Geschichte | ohne angefangenen Text fehlt das Feld ganz, mit einem steht er gesperrt da | |
+| Satz beim Blockieren | nennt Kommentare nur, wenn der Schalter an ist | in Version 1 gibt es keine |
+
+**Was fehlt, bis es an gehen kann:** die Migration (P129f, D48), der Vertragssatz gegen den lokalen Stapel und die Rechtstexte
+(P129g), die vier Punkte „Von Hand“ aus `nv1-kommentare-faelle.md`, und J153 und J154. Dazu ein Satz bei der Registrierung:
+unter dem Namensfeld steht „Sichtbar in der Rangliste“, mit Kommentaren steht der Name auch dort.

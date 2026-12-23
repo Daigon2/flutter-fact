@@ -106,9 +106,11 @@ gibt es nicht. Da fehlt also nichts.
 | Trostplatz „eigener Rang, ganze Welt“ unter der Rangliste | eigene Zeile mit Rang | P24 |
 | Meldung „Benutzername nicht gespeichert“ nach der Registrierung | Fehler bleibt sichtbar, man geht nicht weiter | `signup_notifier.dart:144-152` |
 
-**Aufräumen in der App:** `trophy_list.dart` samt Test hat seit P23 keinen Aufrufer mehr und kann weg.
+**Aufräumen in der App:** `trophy_list.dart` samt Test hatte seit P23 keinen Aufrufer mehr und ist gelöscht.
 
 ## 7. Arbeitspakete
+
+**Gebaut am 23.12.2026: P131a, b, d, e, f und h, siehe Abschnitt 11.** Offen sind P131c und P131g.
 
 Alle außer P131b und P131g gehen ohne neue Entscheidung. Jedes beginnt mit einem roten Test an der genannten Naht.
 
@@ -142,6 +144,8 @@ Lesen. Die alte Spalte `quelle` bleibt, bis keine App sie mehr braucht. Die Bele
 
 ## 9. Offene Frage
 
+**Entschieden am 23.12.2026:** J158 Möglichkeit 1, J15 wie unten empfohlen.
+
 **J158 Gesten im Audio-Modus nachbauen?**
 
 1. Nein. Ansage berichtigen (P131a), dafür Knöpfe im Mini-Player und später die Kopfhörertaste.
@@ -152,3 +156,106 @@ Lesen. Die alte Spalte `quelle` bleibt, bis keine App sie mehr braucht. Die Bele
 **J15 gehört neu auf den Tisch.** Damals war die Empfehlung, das Vorlesen vorerst zu beenden, bis es den Mini-Player gibt. Der
 kommt jetzt. Neue Empfehlung: Beim Wechsel der Seite weiterlesen (P131b, sofort), beim Sperren des Bildschirms erst mit P131g,
 weil Apple die Berechtigung bei der Prüfung begründet haben will.
+
+## 10. Mini-Player: was in welchem Fall passiert (P131b, gebaut)
+
+Vor dem Bau durchgegangen, Fall für Fall. Regel dahinter: **Die Stimme läuft nie ohne Knopf, und sie redet nie in etwas hinein,
+das sie stört.** Entschieden nach der Regel aus `refine-feature` (umkehrbar, kein Geld, keine Daten), J15 ist beantwortet.
+
+| Was passiert | Was die Stimme tut |
+|---|---|
+| Seite oder Reiter wechseln | liest weiter, der Mini-Player steht über der Leiste |
+| Andere Geschichte öffnen, im Buch umblättern | die alte endet, wie `stopIfOther` im Prototyp |
+| Zurück zur laufenden Geschichte, Audio-Modus an | liest weiter, beginnt nicht von vorn |
+| Ende der Geschichte | aus der Akte: der Player verschwindet. Aus dem Reisebuch: er bleibt mit „noch einmal“ und „nächste“ |
+| Ende der Stadt | „nächste“ ist aus, „noch einmal“ und ✕ gehen |
+| „Nächste“, während die vorgelesene Buchseite offen ist | die Seite blättert mit. Im Prototyp bleibt sie stehen |
+| Seite über den Reitern (Kiosk, Creator, Anmeldung, Tagesgeschichte) | wartet, dort gibt es keinen Player. Zurück innerhalb von zwei Minuten spricht sie weiter, danach steht der Player angehalten da |
+| Rätsel geht auf, Schnitzeljagd beginnt | endet: die Geschichte enthält oft die Antwort |
+| Abmelden, anderes Konto | endet. Vom Gast zum Konto läuft sie weiter |
+| Jemanden blockieren | endet, egal wessen Geschichte läuft |
+| Audio-Modus ausschalten | endet |
+| Sprache wechseln | die laufende bleibt in ihrer Sprache, die nächste kommt in der neuen. Eine offene Akte im Audio-Modus liest neu, wenn sie gerade dran ist |
+| Geschichte wird archiviert | läuft zu Ende, der Text ist schon da. Auch die Reihe im Buch bleibt heil |
+| Ansage in der Nähe | wartet, bis die Geschichte zu Ende ist oder angehalten wird, samt Ton. Der Prototyp bricht die Geschichte ab |
+| Hilfe wird verlangt | die laufende Geschichte endet. Eine angehaltene bleibt stehen und beginnt danach von vorn, weil das Gerät sich nur eine Stelle merkt |
+| Bildschirm gesperrt, App im Hintergrund | endet, bis P131g |
+| Anruf | Android zeigt den Anruf über der App, also wie Hintergrund. iOS hält die Stimme an, der Player zeigt ▶. **Nur am Gerät prüfbar** |
+| Bluetooth-Kopfhörer weg | spricht über den Lautsprecher weiter. Das erfährt die App ohne neues Paket nicht, gehört zu P131g |
+| Vorleser (TalkBack, VoiceOver) an | keine Meldung von selbst außer „klappt gerade nicht“. Knöpfe mit Namen, 48 Punkte |
+| Keine Stimme, keine Sprachausgabe | nach spätestens zehn Sekunden sagt der Player, dass es nicht klappt, mit ✕ |
+| Leser im Reisebuch ohne Reiterleiste | der Player steht über dem unteren Rand |
+| 320 breit, große Schrift | der Titel steht über den Knöpfen statt daneben |
+
+**Wie es gebaut ist.** Die Stimme gehört `voiceProvider` (`services/speech/voice.dart`), Ansage, Hilfe und Geschichte gehen alle da
+durch. Welche Geschichte läuft, weiß `factSpeechProvider`. Was die App von sich aus beendet, steht an einer Stelle:
+`app/shell/story_voice_guard.dart`.
+
+## 11. Stand der Pakete (23.12.2026)
+
+| Paket | Stand | Abweichung vom Plan |
+|---|---|---|
+| P131a | gebaut | Auch der Dialog beim Einschalten versprach zu viel und hat einen neuen Text |
+| P131b | gebaut, Fälle in Abschnitt 10 | Anruf, Bluetooth und der echte Klang sind nur am Gerät zu prüfen |
+| P131d | gebaut, `lib/app/broken_screen.dart` | keine |
+| P131e | gebaut | „Diese Seite fehlt“ nicht gebaut, Grund unten |
+| P131f | gebaut | Auf eine Leinwand gezeichnet statt aus einem Widget. So ändern Schriftgröße und Nachtmodus das Bild nicht |
+| P131h | gebaut, `tool/compare_prototype_keys.dart` | keine |
+| `trophy_list.dart` | gelöscht, dazu `trophy_tier_look.dart` | Katalog und erzeugte Daten der Trophäen bleiben, `generate_curated_data.dart` erzeugt sie noch. Auch sie zeigt niemand mehr |
+
+**J15 und J158 sind entschieden:** keine Gesten, und das Vorlesen läuft beim Wechsel der Seite weiter. Beim Sperren endet es, bis
+P131g kommt.
+
+### Kiosk-Hinweis: wann er kommt
+
+| Fall | Was passiert |
+|---|---|
+| Ab 100 Coins, Karte offen | steht unten, wo sonst der nächste Fakt oder die Geschichte des Tages steht |
+| Fakt angetippt oder nah genug zum Sammeln | dessen Karte geht vor, danach ist der Hinweis wieder da |
+| Schnitzeljagd, Rundgang, Tutorial, Standortkarte | wartet |
+| Mini-Player offen | steht darüber. Im Prototyp verdeckt er ihn |
+| Anderer Reiter oder Akte davor | gilt nicht als gesehen |
+| App beendet, während er da war | kommt nicht wieder |
+| Coins sinken, während er da ist | bleibt, bis ihn jemand schließt |
+| Kiosk selbst gefunden | kommt nicht mehr |
+| Gast | nie, er hat keine Coins |
+| Zweites Konto am selben Gerät | bekommt seinen eigenen. Der Prototyp merkt es sich je Browser |
+| Abmelden und wieder anmelden, oder ein neues Telefon | kommt noch einmal, wenn 100 Coins da sind. Die Merkung liegt am Gerät und geht beim Abmelden mit (P59). Genau einmal je Konto ginge nur mit einem Feld auf dem Server, das ist der Hinweis nicht wert |
+
+### „Diese Seite fehlt“ im Leser
+
+Der Leser hat keine Adresse, er geht nur aus dem Verzeichnis auf, und dort steht nur, was geladen ist. Verschwindet die offene
+Seite (Redaktion archiviert, Person blockiert), zeigt das Buch wieder sein Verzeichnis. Ein Test hält das fest. Eine Fehlerseite
+sähe niemand je. Kommen Links aus Nachrichten (P102), braucht die Akte so etwas, nicht der Leser.
+
+### Bild der Geschichte des Tages
+
+- Drauf stehen Stadt, Frage, das eigene Ergebnis und die Adresse. Nie die Lösung, der Titel oder der Text der Geschichte.
+- Die Stadt kommt nur aus der Frage, nicht aus der Auflösung. Bei „Welche Stadt?“ steht „Rätselstadt“, und auch der Farbverlauf
+  ist dann neutral.
+- Eine lange Frage wird kleiner gesetzt. Der Prototyp schneidet sie nach sieben Zeilen ab.
+- Dauert das Bild länger als vier Sekunden oder klappt es nicht, gehen Satz und Link wie bisher hinaus.
+- **iOS:** „Bild sichern“ im Teilen-Menü verlangt den Satz `NSPhotoLibraryAddUsageDescription`, ohne ihn beendet das System die
+  App. Er ist drin, auf Deutsch und Englisch, nur zum Hinzufügen. Lesen kann FACT die Fotos nicht.
+
+### Abgleich der Texte
+
+`dart run tool/compare_prototype_keys.dart` nennt jeden Text, den der Prototyp zeigt und die App nicht. Was fehlen darf, steht mit
+Grund in `tool/prototype_keys_accepted.txt`. Ist etwas gebaut, meldet das Werkzeug den Eintrag als veraltet. Wer also P125 bis P130
+abschließt, lässt es einmal laufen.
+
+Stand heute: 1994 benutzte Texte, davon 1036 für die Rallye. Ohne Grund fehlt keiner. Der erste Lauf fand zwei kleine Lücken im
+Kiosk. Der Band zu einem Sticker steht jetzt da (Sticker sind auf dem Server noch Entwurf). Offen ist: Ein Titel, den man durch
+sein Level hat, heißt nur „Gehört dir“.
+
+Was er nicht sieht, ist alles ohne Text: Bewegung, Ton, Gesten.
+
+### Funde
+
+- **E-450 (App, behoben):** Ohne Stimme oder Sprachausgabe am Telefon stand das Vorlesen für immer auf „spricht“, und Pause half
+  nicht. Jetzt sagt die App nach spätestens zehn Sekunden, dass es nicht klappt.
+- **E-451 (App, behoben):** Die Ansage in der Nähe brach eine laufende Geschichte ab, und danach zeigte der Knopf den falschen Stand.
+- **E-452 (App, behoben):** Wer im Profil die Sprache wechselte, hörte plötzlich die Akte vorlesen, die in einem anderen Reiter
+  offen lag.
+- **E-453 (Prototyp):** Der Kiosk-Hinweis gilt je Browser statt je Konto und liegt über dem Mini-Player.
+- **E-454 (Prototyp):** Auf dem Teilbild fehlt einer langen Frage das Ende, und wer genau richtig schätzt, liest „0 daneben“.

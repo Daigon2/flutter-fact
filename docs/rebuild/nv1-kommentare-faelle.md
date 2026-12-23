@@ -69,7 +69,7 @@ passiert, welcher Test es beweist und welcher Satz dasteht. Eine Kennung wie B7 
 |---|---|---|
 | keiner | eine Zeile „Warst du dort?“, keine Null (A1) | wie sonst |
 | einer, drei, vier | bis drei ohne „Alle“, ab vier mit (A1) | wie sonst |
-| sehr viele (10.000) | 20 je Seite nach `visible_at` und Kennung, nichts doppelt, nichts übersprungen, wenn oben neue dazukommen (F14) | drei Listen auf der Prüfseite, je 50 (E1) |
+| sehr viele (10.000) | 20 je Seite nach `visible_at` und Kennung, nichts doppelt, nichts übersprungen, wenn oben neue dazukommen (F14) | vier Listen auf der Prüfseite, je 50 (E1) |
 | archiviert | nur wer gesammelt oder geschrieben hat (F15) | nein. Wartende werden noch entschieden, mit Coins (F15) |
 | korrigiert | bleibt am Fakt (F15) | Grund „überholt“ ohne Folgen (F5) |
 | entfernt, während jemand liest | bleibt bis zum nächsten Laden, melden gibt „gibt es nicht mehr“ (D8) | 40001 für die zweite Entscheidung (F16) |
@@ -168,11 +168,13 @@ passiert, welcher Test es beweist und welcher Satz dasteht. Eine Kennung wie B7 
 
 | Nr. | Gegeben | Wenn | Dann |
 |---|---|---|---|
-| E1 | drei Listen, 51 wartende | geöffnet | 50 und mehr beim Scrollen; Treffer markiert; Name auch, wenn gesperrt; frische Ablehnungen oben |
+| E1 | vier Listen, 51 wartende | geöffnet | 50 und mehr beim Scrollen; Treffer markiert; Name auch, wenn gesperrt; frische Ablehnungen oben |
 | E2 | keine Rolle | Adresse geöffnet, Server `42501` | Satz und zurück, kein Eintrag im Profil |
 | E3 | ablehnen ohne Grund, `other` ohne Notiz | bestätigt | gesperrt |
 | E4 | `40001` | entschieden | „Schon entschieden“, Liste neu |
 | E5 | Antwort verloren | noch einmal | dieselbe Kennung |
+| E7 | gemeldet, danach von der Person gelöscht | „Angesehen“; „Entfernen“ | Meldung zu, Vertrauen bleibt; Meldung zu, Vertrauen weg |
+| E8 | abgelehnt, Widerspruch per Mail | „Doch zeigen“ in der Liste „Abgelehnt“ | sichtbar |
 | E6 | Meldeblatt, 100 Familien-Emojis | gesendet | gesperrt ab 500 Codepunkten (E-447) |
 
 ### F. Server (P129f), Naht: pgTAP über die öffentlichen Funktionen

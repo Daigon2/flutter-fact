@@ -28,6 +28,31 @@ void main() {
     return result.facts.single.puzzles.single;
   }
 
+  test('ein Bildrätsel kommt nicht in den Katalog der Schnitzeljagd', () {
+    // Der Server lässt sie in `puzzle_fit` weg (F10). Rutscht eins durch, wäre
+    // es eine Station, die niemand lösen kann.
+    final result = mapper.mapRecords(<Object?>[
+      factRow(
+        overrides: <String, Object?>{
+          'puzzle_fit': <Object?>[
+            puzzleRowKombi(
+              overrides: <String, Object?>{
+                'image': <String, Object?>{'small': 'https://x.invalid/a.jpg'},
+              },
+            ),
+            puzzleRowKombi(
+              overrides: <String, Object?>{'evaluation_type': 'region'},
+            ),
+            puzzleRowKombi(
+              overrides: <String, Object?>{'evaluation_type': 'choice'},
+            ),
+          ],
+        },
+      ),
+    ]);
+    expect(result.facts.single.puzzles, hasLength(1));
+  });
+
   group('Kombi-Rätsel, der Fall mit den meisten Feldern', () {
     test('alle Rechenfelder kommen an', () {
       final puzzle = onlyPuzzle(puzzleRowKombi());

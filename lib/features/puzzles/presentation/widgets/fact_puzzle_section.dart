@@ -46,11 +46,17 @@ class FactPuzzleSection extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final AppStrings strings = ref.watch(appStringsProvider);
     final FactColors colors = context.factColors;
-    final ({int factId, String languageCode}) key = (
+    final FactPuzzlesKey key = (
       factId: factId,
       languageCode: strings.language.code,
     );
     final AsyncValue<List<Puzzle>> loaded = ref.watch(factPuzzlesProvider(key));
+    // Scheitern nur die Bildrätsel, fehlen sie ohne Meldung: ob es hier welche
+    // gibt, weiß die App dann nicht (F4).
+    final List<Puzzle> known = <Puzzle>[
+      ...?loaded.value,
+      ...?ref.watch(factPicturePuzzlesProvider(key)).value,
+    ];
     // Von leicht nach schwer, ohne Stufe zuletzt. Der Server sagt keine
     // Reihenfolge zu.
     final List<Puzzle> puzzles = <Puzzle>[
@@ -58,7 +64,7 @@ class FactPuzzleSection extends ConsumerWidget {
         ...PuzzleDifficulty.values,
         null,
       ])
-        ...?loaded.value?.where((Puzzle puzzle) => puzzle.difficulty == level),
+        ...known.where((Puzzle puzzle) => puzzle.difficulty == level),
     ];
     final bool failed = loaded.hasError && !loaded.isLoading;
     if (puzzles.isEmpty && !failed) {
@@ -89,7 +95,9 @@ class FactPuzzleSection extends ConsumerWidget {
               alignment: Alignment.centerLeft,
               child: TextButton(
                 key: retryKey,
-                onPressed: () => ref.invalidate(factPuzzlesProvider(key)),
+                onPressed: () => ref
+                  ..invalidate(factPuzzlesProvider(key))
+                  ..invalidate(factPicturePuzzlesProvider(key)),
                 child: Text(strings.text('creator.locationRetry')),
               ),
             ),

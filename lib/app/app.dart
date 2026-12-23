@@ -3,8 +3,10 @@ import 'dart:async' show unawaited;
 import 'package:fact_app/app/account/account_data_wipe.dart';
 import 'package:fact_app/app/account/account_deletion.dart';
 import 'package:fact_app/app/account/account_deletion_overlay.dart';
+import 'package:fact_app/app/comments/comments_composition.dart';
 import 'package:fact_app/app/launch/launch_veil.dart';
 import 'package:fact_app/app/routing/app_router.dart';
+import 'package:fact_app/app/shell/story_voice_guard.dart';
 import 'package:fact_app/app/theme/app_reduced_motion.dart';
 import 'package:fact_app/app/theme/app_text_scale.dart';
 import 'package:fact_app/core/anchors/anchor_scope.dart';
@@ -76,6 +78,8 @@ class FactApp extends ConsumerWidget {
     // P22: was ein Gast bei der Geschichte des Tages geraten hat, geht beim
     // Anmelden ins Konto.
     ref.listen<AsyncValue<void>>(dailyHandoverProvider, (_, _) {});
+    // P129a: Herzen eines Gastes, nur mit dem Schalter `comments`.
+    ref.listen<void>(commentsBackgroundProvider, (_, _) {});
 
     // P40: löscht die Daten eines Kontos am Gerät, sobald es nicht mehr
     // angemeldet ist.
@@ -85,6 +89,8 @@ class FactApp extends ConsumerWidget {
     // P12b: der Heimatort aus der Registrierung geht nach der Anmeldung hoch,
     // oder beim nächsten Start, wenn das nicht klappte.
     ref.listen<void>(homeCityClaimProvider, (_, _) {});
+    // P131b: wann das Vorlesen aufhört oder wartet.
+    ref.listen<void>(storyVoiceGuardProvider, (_, _) {});
     final TextSize textSize = ref.watch(textSizeProvider);
     final ThemeChoice theme = ref.watch(themeChoiceProvider);
 
@@ -111,6 +117,9 @@ class FactApp extends ConsumerWidget {
         // Bezugsfläche der Bildschirm statt des dargestellten Rahmens.
         builder: (context, child) {
           final Widget anchored = AnchorScope(
+            // P131d: ein neuer Router baut jede Seite neu, während die alten noch
+            // stehen. Mit derselben Verwaltung läge jeder Anker doppelt darin.
+            key: ObjectKey(router),
             knownMissingAnchors: DiscoveryAnchors.knownMissing,
             // `child` ist bei `MaterialApp.router` nur in Ausnahmefällen null;
             // ein `SizedBox.shrink()` ist dann die ehrlichere Antwort als ein

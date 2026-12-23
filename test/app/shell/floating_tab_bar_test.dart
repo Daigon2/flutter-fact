@@ -30,6 +30,7 @@ void main() {
     double textScale = 1,
     bool reducedMotion = false,
     Brightness brightness = Brightness.light,
+    Set<ShellTab> marked = const <ShellTab>{},
   }) async {
     taps = <ShellTab>[];
     tester.view
@@ -59,13 +60,37 @@ void main() {
               : FactTheme.light(),
           home: Scaffold(
             body: const SizedBox.expand(),
-            bottomNavigationBar: _Holder(onTap: (tab) => taps.add(tab)),
+            bottomNavigationBar: _Holder(
+              onTap: (tab) => taps.add(tab),
+              marked: marked,
+            ),
           ),
         ),
       ),
     );
     await tester.pumpAndSettle();
   }
+
+  testWidgets('ein Punkt am Reiter mit Neuem, auch für den Screenreader, und '
+      'nichts verrutscht (P129d)', (tester) async {
+    await pumpBar(tester);
+    expect(find.byKey(FloatingTabBar.dotKey), findsNothing);
+    final Rect before = tester.getRect(find.byType(FloatingTabBar));
+    await pumpBar(tester, marked: <ShellTab>{ShellTab.collection});
+    expect(find.byKey(FloatingTabBar.dotKey), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byWidgetPredicate(
+          (w) =>
+              w is AnchorTarget && w.anchorId == ShellTab.collection.anchorId,
+        ),
+        matching: find.byKey(FloatingTabBar.dotKey),
+      ),
+      findsOneWidget,
+    );
+    expect(find.bySemanticsLabel('Reisebuch, neue Kommentare'), findsOneWidget);
+    expect(tester.getRect(find.byType(FloatingTabBar)), before);
+  });
 
   Finder lens() => find.byKey(FloatingTabBar.lensKey);
 
@@ -323,7 +348,9 @@ void main() {
 }
 
 class _Holder extends StatefulWidget {
-  const _Holder({required this.onTap});
+  const _Holder({required this.onTap, this.marked = const <ShellTab>{}});
+
+  final Set<ShellTab> marked;
 
   final ValueChanged<ShellTab> onTap;
 
@@ -337,6 +364,7 @@ class _HolderState extends State<_Holder> {
   @override
   Widget build(BuildContext context) => FloatingTabBar(
     current: _current,
+    marked: widget.marked,
     onSelected: (tab) {
       widget.onTap(tab);
       setState(() => _current = tab);

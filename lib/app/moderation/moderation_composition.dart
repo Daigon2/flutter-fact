@@ -6,7 +6,11 @@
 /// nach einem Block neu geladen wird.
 library;
 
+import 'package:fact_app/core/async/detached_work.dart';
+import 'package:fact_app/features/comments/application/comment_news.dart';
+import 'package:fact_app/features/comments/application/comment_thread.dart';
 import 'package:fact_app/features/facts/application/fact_providers.dart';
+import 'package:fact_app/features/facts/application/fact_speech_providers.dart';
 import 'package:fact_app/features/facts/domain/entities/fact.dart';
 import 'package:fact_app/features/moderation/domain/moderation.dart';
 import 'package:fact_app/features/moderation/presentation/moderation_actions.dart';
@@ -27,8 +31,21 @@ import 'package:go_router/go_router.dart';
 ///
 /// Auch ein Block der Person selbst betrifft die Geschichten: der Server nennt
 /// ihren Namen dort nicht mehr (`author_name`, P108).
-void Function(BlockScope) reloadHiddenByBlock(Ref ref) =>
-    (BlockScope scope) => _reload(ref.invalidate, scope);
+void Function(BlockScope) reloadHiddenByBlock(Ref ref) => (BlockScope scope) {
+  _reload(ref.invalidate, scope);
+  _silence(ref.read(factSpeechProvider.notifier));
+};
+
+/// Wer jemanden blockiert, will ihn nicht weiter hören (P131b). Die laufende
+/// Geschichte nennt ihren Erzähler nicht, also endet jede.
+void _silence(FactSpeechNotifier story) =>
+    reportDetached(story.stop(), origin: 'app.moderation.silence');
+
+/// Dasselbe aus einem Widget heraus.
+void reloadAfterBlock(WidgetRef ref, BlockScope scope) {
+  _reload(ref.invalidate, scope);
+  _silence(ref.read(factSpeechProvider.notifier));
+}
 
 void _reload(
   void Function(ProviderOrFamily provider) invalidate,
@@ -37,6 +54,9 @@ void _reload(
   if (scope == BlockScope.player) {
     invalidate(leaderboardProvider);
     invalidate(playerCardProvider);
+    // P129d: ihre Kommentare, samt Zahl. Ohne offene Liste tut das nichts.
+    invalidate(commentThreadProvider);
+    invalidate(commentNewsProvider);
   }
   invalidate(allFactsProvider);
   invalidate(myArchivedFactsProvider);
@@ -106,7 +126,7 @@ Widget? _storyActions(
     onSignIn: onSignIn,
     canBlock: fact.isUserCreated,
     onBlocked: () {
-      _reload(ref.invalidate, BlockScope.stories);
+      reloadAfterBlock(ref, BlockScope.stories);
       leave?.call();
     },
   );
@@ -125,7 +145,7 @@ Widget playerModerationActions(
   onSignIn: onSignIn,
   playerName: player.username,
   onBlocked: () {
-    _reload(ref.invalidate, BlockScope.player);
+    reloadAfterBlock(ref, BlockScope.player);
     if (sheetContext.mounted) {
       sheetContext.pop();
     }

@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:fact_app/core/async/detached_work.dart';
-import 'package:fact_app/core/lifecycle/app_foreground.dart';
 import 'package:fact_app/core/localization/app_language.dart';
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/distance_text.dart';
@@ -19,7 +18,6 @@ import 'package:fact_app/features/facts/application/saved_facts_providers.dart';
 import 'package:fact_app/features/facts/domain/entities/fact.dart';
 import 'package:fact_app/features/facts/domain/entities/fact_media.dart';
 import 'package:fact_app/features/facts/domain/failures/save_fact_failure.dart';
-import 'package:fact_app/features/facts/domain/spoken_fact_text.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_coordinates.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_id.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_text.dart';
@@ -61,8 +59,6 @@ import 'package:go_router/go_router.dart';
 ///
 /// ## Was hier bewusst fehlt, jedes mit seinem Auslöser
 ///
-/// * **Herz und Kommentare** (`:637-652`, `:717-759`). Kein Feature, kein
-///   Datenvertrag, keine Entscheidung.
 /// * **Damals/Heute** (`:701-715`). Schritt 24, braucht die
 ///   Kamera-Berechtigung (E-20).
 /// * **Das Reveal nach dem Sammeln in der Akte** (`:764-871`). Heute führt
@@ -112,6 +108,8 @@ class FactPage extends ConsumerStatefulWidget {
     this.puzzles,
     this.thenAndNow,
     this.moderation,
+    this.reactions,
+    this.conversation,
     super.key,
   });
 
@@ -361,6 +359,14 @@ class FactPage extends ConsumerStatefulWidget {
   /// Fakt: der ist für niemanden mehr öffentlich.
   final Widget? Function(Fact fact)? moderation;
 
+  /// Herz und Zahl der Kommentare gleich unter dem Text (P129), oder `null`.
+  /// `onJump` springt zu [conversation].
+  final Widget? Function(Fact fact, VoidCallback onJump)? reactions;
+
+  /// Die Kommentare ganz unten (P129), oder `null`. Beide nur, wo der ganze
+  /// Text offen ist: ein Kommentar kann die Pointe verraten.
+  final Widget? Function(Fact fact)? conversation;
+
   @override
   ConsumerState<FactPage> createState() => _FactPageState();
 }
@@ -370,6 +376,7 @@ class _FactPageState extends ConsumerState<FactPage> {
   bool _showMore = false;
 
   final GlobalKey _sourcesAnchor = GlobalKey();
+  final GlobalKey _conversationAnchor = GlobalKey();
 
   /// Die Rückmeldung zum Merken, solange sie sichtbar ist.
   String? _notice;
@@ -399,26 +406,10 @@ class _FactPageState extends ConsumerState<FactPage> {
   /// überlebt hat.
   ProviderSubscription<AsyncValue<Fact?>>? _factSubscription;
 
-  /// Der Besitzer des Vortrags, beim Aufbau gemerkt (P39).
-  ///
-  /// **Gemerkt und nicht in `dispose` gelesen:** Riverpod erlaubt `ref` im
-  /// `dispose` eines Widgets nicht mehr (`flutter_riverpod 3.4.2`,
-  /// `consumer.dart:469-477`), und genau dort wird er gebraucht.
-  late final FactSpeechNotifier _speech;
-
   @override
   void initState() {
     super.initState();
-    _speech = ref.read(factSpeechProvider.notifier);
-    // **Im Hintergrund endet der Vortrag** (P39). `inactive` zählt als
-    // Vordergrund (`isForegroundLifecycle`): eine heruntergezogene
-    // Mitteilungsleiste soll nicht mitten im Satz abbrechen. Ob ein Vortrag
-    // bei gesperrtem Bildschirm weiterlaufen soll, ist J15.
-    ref.listenManual(appForegroundProvider, (bool? previous, bool next) {
-      if (!next) {
-        reportDetached(_speech.stop(), origin: 'facts.speech.background');
-      }
-    });
+    _endOtherStory();
     // **`listenManual` mit `fireImmediately` und nicht `ref.listen` im
     // `build`**, dieselbe Begründung wie in `map_page.dart` und
     // `fact_collect_overlay.dart`: `ref.listen` kennt den Schalter in
@@ -427,11 +418,19 @@ class _FactPageState extends ConsumerState<FactPage> {
     // Provider gebaut, und dann käme nie eine Ausgabe.
     _listenToFact();
     // Die Sprache ist die zweite Abhängigkeit der Quelle. Ein Wechsel während
-    // der geöffneten Akte liest neu vor, weil der Text ein anderer ist.
-    ref.listenManual(
-      appLanguageProvider,
-      (AppLanguage? previous, AppLanguage next) => _maybeSpeakOnOpen(),
-    );
+    // der geöffneten Akte liest neu vor, weil der Text ein anderer ist. Aber
+    // nur, wenn diese Geschichte gerade läuft: die Akte bleibt im Karten-Reiter
+    // offen, während jemand im Profil die Sprache wechselt.
+    ref.listenManual(appLanguageProvider, (
+      AppLanguage? previous,
+      AppLanguage next,
+    ) {
+      if (ref.read(factSpeechProvider).isSpeaking(widget.factId)) {
+        _maybeSpeakOnOpen();
+      } else if (_autoSpokenFor != null) {
+        _autoSpokenFor = '${widget.factId.value}|${next.code}';
+      }
+    });
   }
 
   @override
@@ -447,6 +446,7 @@ class _FactPageState extends ConsumerState<FactPage> {
       // `_showMore` schon abfängt: go_router baut dieselbe Seite mit einer
       // anderen Kennung neu.
       _autoSpokenFor = null;
+      _endOtherStory();
       _saveTaps++;
       _noticeTimer?.cancel();
       _notice = null;
@@ -488,20 +488,22 @@ class _FactPageState extends ConsumerState<FactPage> {
     _noticeTimer?.cancel();
     _factSubscription?.close();
     _factSubscription = null;
-    // **Wer die Akte verlässt, beendet ihren Vortrag** (P39), aber nur ihren
-    // eigenen (`stopFor`). Die Quelle lässt ihn weiterlaufen, weil ihr
-    // Mini-Player ein ✕ hat; der Platz dafür ist hier leer.
-    //
-    // **In einer Mikroaufgabe und nicht sofort:** `dispose` läuft im Abbau
-    // des Baums, und Riverpod verbietet, dort einen Provider zu ändern
-    // (`provider_scope.dart:370-385` nennt `dispose` ausdrücklich).
-    final FactSpeechNotifier speech = _speech;
-    final FactId factId = widget.factId;
-    reportDetached(
-      Future<void>.microtask(() => speech.stopFor(factId)),
-      origin: 'facts.speech.leave',
-    );
+    // Der Vortrag läuft weiter (P131b, J15). Beendet wird er im Mini-Player.
     super.dispose();
+  }
+
+  /// Wer eine andere Geschichte öffnet, beendet die vorige, wie `stopIfOther`
+  /// in `screen-fact.jsx:186-191`. Nach dem Bild, weil Riverpod im Aufbau
+  /// keinen Provider ändern lässt.
+  void _endOtherStory() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        reportDetached(
+          ref.read(factSpeechProvider.notifier).stopUnless(widget.factId),
+          origin: 'facts.speech.other_story',
+        );
+      }
+    });
   }
 
   /// Meldet sich am Fakt dieser Seite an und schließt eine alte Anmeldung.
@@ -576,47 +578,29 @@ class _FactPageState extends ConsumerState<FactPage> {
     if (_autoSpokenFor == key) {
       return;
     }
+    final bool firstLook = _autoSpokenFor == null;
     _autoSpokenFor = key;
-    _speak(fact, language);
+    // Wer zu seiner Geschichte zurückkommt, hört sie weiter und nicht von
+    // vorn (P131b). Auch eine angehaltene bleibt angehalten.
+    final FactSpeechStatus running = ref.read(factSpeechProvider);
+    if (firstLook &&
+        (running.isSpeaking(fact.id) || running.isPaused(fact.id))) {
+      return;
+    }
+    _speak(fact);
   }
 
-  /// Schickt die Vorlesefassung an den Sprachdienst.
-  ///
-  /// Der Text kommt aus `spokenFactText` und nicht aus den Widgets: die
-  /// gleiche Sprachfassung wie auf dem Bildschirm, aber ohne die
-  /// Zitat-Hochziffern, siehe die Begründung dort.
-  ///
-  /// Fern nur Titel und erster Absatz ([spokenFactTeaser], G15), derselbe
-  /// Schnitt wie auf dem Bildschirm.
-  ///
-  /// **Die Stimme folgt dem Text, nicht der App** (P39, [spokenFactVersion]):
-  /// ein Fakt ohne Übersetzung wird in einer englischen App deutsch und mit
-  /// deutscher Stimme gelesen, samt deutschem „Den Rest hörst du vor Ort.“.
-  void _speak(Fact fact, AppLanguage language) {
-    final SpokenFactVersion version = spokenFactVersion(
-      fact,
-      languageCode: language.code,
-      fallbackLanguageCode: AppLanguage.fallback.code,
-    );
-    final AppLanguage spokenLanguage =
-        AppLanguage.fromCode(version.languageCode) ?? AppLanguage.fallback;
-    final String text = _canReadAll(ref.read(isFactCollectedProvider(fact.id)))
-        ? spokenFactText(version.content)
-        : spokenFactTeaser(
-            version.content,
-            restNote: AppStrings.of(spokenLanguage).text('audio.teaserRest'),
-          );
-    reportDetached(
-      ref
-          .read(factSpeechProvider.notifier)
-          .speak(
-            factId: fact.id,
-            text: text,
-            languageTag: speechLanguageTagFor(version.languageCode),
-          ),
-      origin: 'facts.speech.speak',
-    );
-  }
+  /// Liest vor, was auf dem Bildschirm zu lesen ist: fern nur Titel und erster
+  /// Absatz (G15). Text, Sprache und Stimme wählt [FactSpeechNotifier.read].
+  void _speak(Fact fact) => reportDetached(
+    ref
+        .read(factSpeechProvider.notifier)
+        .read(
+          fact,
+          whole: _canReadAll(ref.read(isFactCollectedProvider(fact.id))),
+        ),
+    origin: 'facts.speech.speak',
+  );
 
   /// `canReadAll` aus `screen-fact.jsx:262`: gesammelt oder vor Ort.
   bool _canReadAll(bool collected) => collected || widget.collectGate.onSite;
@@ -1538,6 +1522,11 @@ class _FactPageState extends ConsumerState<FactPage> {
               ),
             ),
             if (collected) _discoveredBanner(look, palette, strings),
+            if (canReadAll)
+              ?widget.reactions?.call(
+                fact,
+                () => _jumpTo(_conversationAnchor, alignment: 0.15),
+              ),
             if (collected) ?widget.puzzles,
             if (sources.isNotEmpty)
               FactSourcesCard(
@@ -1551,6 +1540,9 @@ class _FactPageState extends ConsumerState<FactPage> {
               const SizedBox.shrink(),
             if (collected) ?widget.thenAndNow,
             if (!fact.isArchived) ?widget.moderation?.call(fact),
+            if (canReadAll)
+              if (widget.conversation?.call(fact) case final Widget talk)
+                KeyedSubtree(key: _conversationAnchor, child: talk),
           ],
         ),
       ),
@@ -1708,7 +1700,7 @@ class _FactPageState extends ConsumerState<FactPage> {
             reportDetached(notifier.resume(), origin: 'facts.speech.resume');
             return;
           }
-          _speak(fact, language);
+          _speak(fact);
         },
         child: Container(
           constraints: const BoxConstraints(minHeight: FactPage.minTapHeight),
@@ -2182,15 +2174,17 @@ class _FactPageState extends ConsumerState<FactPage> {
   /// Scroll-Rand, und die 40 Pixel von Hand nachzurechnen hieße, eine
   /// CSS-Feinheit zu simulieren, die hier keinen Zweck erfüllt: die Quelle
   /// setzt sie für eine klebende Kopfzeile, und diese Seite hat keine.
-  void _jumpToSources() {
-    final BuildContext? target = _sourcesAnchor.currentContext;
+  void _jumpToSources() => _jumpTo(_sourcesAnchor, alignment: 0.5);
+
+  void _jumpTo(GlobalKey anchor, {required double alignment}) {
+    final BuildContext? target = anchor.currentContext;
     if (target == null) {
       return;
     }
     unawaited(
       Scrollable.ensureVisible(
         target,
-        alignment: 0.5,
+        alignment: alignment,
         // P98: Flutter kürzt eine Scrollfahrt bei reduzierter Bewegung nicht
         // von selbst (`AnimationController.unbounded`).
         duration: MediaQuery.disableAnimationsOf(context)

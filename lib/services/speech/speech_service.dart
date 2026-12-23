@@ -53,7 +53,7 @@ import 'package:fact_app/services/speech/speech_voice.dart';
 
 /// Was die Sprachausgabe gerade tut.
 ///
-/// Drei Zustände und nicht zwei Wahrheitswerte. Die Quelle führt
+/// Zustände und nicht zwei Wahrheitswerte. Die Quelle führt
 /// `isPlaying` und `isPaused` getrennt (`audio-player.jsx:55-57`) und muss sie
 /// an jeder Abfrage zusammenrechnen; ihr eigener Knopf tut das in drei
 /// Zweigen (`screen-fact.jsx:376-378`). Mit einem Wert gibt es die vierte,
@@ -67,6 +67,14 @@ enum SpeechState {
 
   /// Angehalten, und fortsetzbar.
   paused,
+
+  /// Zu Ende gesprochen (P131b). Etwas anderes als [idle]: nur danach fragt
+  /// der Mini-Player, ob es weitergehen soll.
+  finished,
+
+  /// Es kam keine Stimme zustande (P131b). Ohne diesen Wert zeigt der Knopf
+  /// „Pause“, während nichts zu hören ist.
+  failed,
 }
 
 /// Woher die App die Sprachausgabe bekommt.
@@ -80,7 +88,7 @@ abstract interface class SpeechService {
   /// (`audio-player.jsx:319-325`).
   ///
   /// Der Strom endet nicht von sich aus, und ein Fehlschlag der Ausgabe
-  /// beendet ihn auch nicht: er meldet dann [SpeechState.idle]. Eine
+  /// beendet ihn auch nicht: er meldet dann [SpeechState.failed]. Eine
   /// Sprachausgabe, die einmal nicht kann, ist kein Grund, den Knopf für den
   /// Rest der Sitzung stumm zu schalten.
   Stream<SpeechState> stateUpdates();
@@ -106,7 +114,7 @@ abstract interface class SpeechService {
   /// keine Funktion.
   ///
   /// **Wirft nicht.** Scheitert die Ausgabe, bleibt es still und der Zustand
-  /// fällt auf [SpeechState.idle]. Die Quelle macht es genauso und begründet
+  /// fällt auf [SpeechState.failed]. Die Quelle macht es genauso und begründet
   /// es an drei Stellen mit demselben `console.warn`: ein Vorlesen, das nicht
   /// klappt, darf den Bildschirm nicht mitnehmen.
   Future<void> speak({

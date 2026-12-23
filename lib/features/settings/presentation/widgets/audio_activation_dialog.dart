@@ -345,7 +345,7 @@ class AudioActivationDialog extends ConsumerWidget {
   /// erhalten bleiben.
   Widget _body(AppStrings strings) {
     return Text(
-      strings.text('audio.dialog.body'),
+      strings.text('audio.dialog.bodyTrue'),
       // Gewicht 600 hat in `FactTypography` keine eigene Rolle, weil
       // `styles.css` dafür keine Klasse führt. Abgeleitet aus `heading`
       // (Nunito 800), genauso wie in `lib/app/shell/floating_tab_bar.dart:193`.

@@ -18,6 +18,7 @@ import 'package:fact_app/features/collection/domain/entities/collect_attempt.dar
 import 'package:fact_app/features/collection/domain/entities/collect_outcome.dart';
 import 'package:fact_app/features/collection/domain/failures/collect_failure.dart';
 import 'package:fact_app/features/collection/domain/repositories/collection_repository.dart';
+import 'package:fact_app/features/comments/data/key_value_comment_stores.dart';
 import 'package:fact_app/features/creator/data/key_value_creator_draft_store.dart';
 import 'package:fact_app/features/daily/data/key_value_daily_zone_version_store.dart';
 import 'package:fact_app/features/daily/data/key_value_trip_wishlist_store.dart';
@@ -37,6 +38,7 @@ import 'package:fact_app/features/identity/data/key_value_last_username_store.da
 import 'package:fact_app/features/identity/domain/entities/auth_session.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/auth_providers.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/first_launch_providers.dart';
+import 'package:fact_app/features/progression/data/key_value_kiosk_nudge_store.dart';
 import 'package:fact_app/features/progression/data/key_value_last_standing_store.dart';
 import 'package:fact_app/features/progression/data/key_value_level_up_seen_store.dart';
 import 'package:fact_app/features/rally/application/round_actions.dart';
@@ -159,6 +161,11 @@ void main() {
       KeyValueLastReadStore.storageKeyFor('user-2'): '2,80',
       KeyValueRoundQueueStore.storageKeyFor('user-1'): '[]',
       KeyValueRoundQueueStore.storageKeyFor('user-2'): '[]',
+      KeyValueKioskNudgeStore.storageKeyFor('user-1'): '1',
+      KeyValueKioskNudgeStore.storageKeyFor('user-2'): '1',
+      // P129: angefangene Kommentare.
+      KeyValueCommentDraftStore.storageKeyFor('user-1'): '[]',
+      KeyValueCommentDraftStore.storageKeyFor('user-2'): '[{}]',
       KeyValueLevelUpSeenStore.storageKeyFor('user-1'): '4',
       KeyValueLevelUpSeenStore.storageKeyFor('user-2'): '6',
     });
@@ -280,10 +287,17 @@ void main() {
             KeyValueLastReadStore.storageKeyFor('user-2'),
             '2,80',
           ),
+          (
+            KeyValueCommentDraftStore.storageKeyFor('user-1'),
+            KeyValueCommentDraftStore.storageKeyFor('user-2'),
+            '[{}]',
+          ),
         ]) {
       expect(stored(own), isNull, reason: own);
       expect(stored(other), kept, reason: other);
     }
+    expect(stored(KeyValueKioskNudgeStore.storageKeyFor('user-1')), isNull);
+    expect(stored(KeyValueKioskNudgeStore.storageKeyFor('user-2')), '1');
     expect(stored(KeyValueLevelUpSeenStore.storageKeyFor('user-1')), isNull);
     expect(stored(KeyValueLevelUpSeenStore.storageKeyFor('user-2')), '6');
     expect(stored(KeyValueActiveHuntStore.storageKeyFor('user-1')), isNull);

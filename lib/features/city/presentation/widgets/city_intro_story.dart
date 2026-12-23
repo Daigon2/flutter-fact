@@ -5,6 +5,7 @@ import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/features/city/application/city_intro_providers.dart';
+import 'package:fact_app/features/city/application/city_overview_providers.dart';
 import 'package:fact_app/features/city/application/city_pictures.dart';
 import 'package:fact_app/features/city/domain/entities/city.dart';
 import 'package:fact_app/features/city/domain/entities/city_intro.dart';
@@ -347,7 +348,39 @@ class _CityIntroStoryState extends ConsumerState<CityIntroStory> {
     );
     final CityIntroActionBuilder? action = widget.lastCardAction;
     if (target == null && action != null) {
-      return action(colors.accent, colors.ink);
+      final int count =
+          ref.watch(cityStoryCountsProvider).value?[widget.city.slug] ?? 0;
+      return Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          // `screen-city-intro.jsx:439`. Ohne Geschichten keine Zeile.
+          if (count > 0)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: Text(
+                strings
+                    .text(
+                      count == 1 ? 'daily.intro.countOne' : 'daily.intro.count',
+                      params: <String, String>{
+                        'n': '$count',
+                        'city': widget.city.nameIn(
+                          ref.watch(appLanguageProvider).code,
+                        ),
+                      },
+                    )
+                    .toUpperCase(),
+                textAlign: TextAlign.center,
+                style: FactTypography.mono.copyWith(
+                  fontSize: 11,
+                  letterSpacing: 11 * 0.08,
+                  color: colors.mute,
+                ),
+              ),
+            ),
+          action(colors.accent, colors.ink),
+        ],
+      );
     }
     return _CtaButton(
       label: target == null

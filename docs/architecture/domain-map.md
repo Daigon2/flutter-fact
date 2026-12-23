@@ -144,6 +144,24 @@ Puzzles never references Tours or Challenges, so the graph stays acyclic.
 Puzzles evaluates, it does not reward: a puzzle reward is a specification owned
 by the consuming feature, and applying it belongs to Progression.
 
+### Comments
+
+Owns:
+
+- comments and hearts on facts, their review state and reasons;
+- drafts and guest hearts on the device;
+- the review queues for moderators;
+- the number of new comments on a person's own stories.
+
+It does not own:
+
+- whether a fact was collected;
+- the username;
+- blocking and reporting;
+- the coins a comment earns, which the server books and Progression shows.
+
+Comments never imports another feature. `lib/app/comments/` answers its questions about account, collection and coins. Built behind the switch `comments` (P129).
+
 ### Profile
 
 Owns:
@@ -200,6 +218,7 @@ Puzzles <─────── Challenges
 Challenges ────> Discovery read model (active hunt, ADR-007)
 Progression ───> Profile read model
 Collection ────> Profile read model
+Facts ─────────> Comments
 ```
 
 Arrows indicate allowed conceptual references, not permission to import another feature's presentation or data layer.

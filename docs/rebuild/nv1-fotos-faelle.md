@@ -120,7 +120,10 @@ welcher Lage passiert und welcher Test es beweist.
 | I6 | Server liefert unbekannte Antwortart | geladen | das Rätsel erscheint nicht, nie ein leeres Textfeld |
 | I7 | Quelle verrät die Lösung | gelöst; später noch einmal geöffnet | voller Nachweis, Erklärung; „schon gelöst“ |
 | I8 | Schalter aus | Fakt geöffnet | nur Rätsel ohne Bild, keine Anfrage nach Bildrätseln |
-| I9 | 320 dp, Schrift 3,0, lange Frage | geöffnet | Bild mindestens 40 % hoch, alles erreichbar |
+| I9 | 320 dp, Schrift 3,0, lange Frage | geöffnet | Bild mindestens 40 % hoch und ganz unter der Kopfzeile zu sehen, alles erreichbar |
+| I10 | Bildschirmleser, Bild lädt nicht | geantwortet | geht, die Beschreibung zählt |
+| I11 | ohne Sehen nicht lösbar | geöffnet | der Bildschirmleser sagt es vor der ersten Antwort |
+| I12 | nur die Bildrätsel laden nicht | Akte geöffnet | die anderen Rätsel stehen da |
 
 **F5, Naht: Umrechnung als reine Funktion (R1 bis R3), sonst Ansicht mit Ersatz.**
 
@@ -134,6 +137,14 @@ welcher Lage passiert und welcher Test es beweist.
 | R6 | zwei Versuche frei | einmal falsch getippt | zweiter Versuch, Liste nicht mehr angeboten |
 | R7 | Stelle gewählt | richtig beantwortet | Fläche und Erklärung sichtbar, Farbe nicht das einzige Zeichen |
 | R8 | Server sagt 55000, weil der andere Weg schon gewählt ist | geantwortet | Satz, die Ansicht wechselt auf den gewählten Weg |
+| R9 | Bildschirmleser | geöffnet | gleich die Liste, mit dem Satz über den einen Versuch |
+| R10 | Stelle bestätigt, Antwort verloren, geschlossen | geöffnet, „Hier ist es“ | dieselbe Stelle, gleiche Kennung, ein Versuch |
+| R11 | Stelle oder Listenwahl gesetzt | Weg gewechselt | nichts gewählt, nichts gesendet |
+| R12 | zwei Finger, Finger neben dem Bild, Bild nicht geladen, Gast | angetippt | keine Stelle |
+| R13 | einmal falsch getippt | 24 Stunden später geöffnet | die Liste ist wieder da |
+
+I1 bis I12 und R1 bis R13 sind gebaut (23.12.2026): `test/features/puzzles/presentation/picture_puzzle_test.dart`,
+`spot_puzzle_test.dart`, `picture_point_test.dart` und `test/features/puzzles/data/supabase_puzzle_repository_test.dart`.
 
 **F6, Naht: `PhotoPreparer` mit echten Testdateien (selbst gemacht, ohne echten Ort), `PhotoSource` als Ersatz.**
 Q1: JPEG mit GPS, Kameraname und Vorschaubild: im Ergebnis nichts davon. Q2: jede der acht EXIF-Drehungen steht richtig. Q3: 8000 × 6000

@@ -62,6 +62,11 @@ void main() {
   late ProviderContainer container;
   final AppStrings strings = AppStrings.of(AppLanguage.de);
 
+  final String noReply = strings.text(
+    'puzzle.noReply',
+    params: <String, String>{'button': strings.text('puzzle.answer')},
+  );
+
   setUpAll(loadAppFonts);
   setUpAll(() => WidgetController.hitTestWarningShouldBeFatal = true);
   tearDownAll(() => WidgetController.hitTestWarningShouldBeFatal = false);
@@ -217,7 +222,7 @@ void main() {
         repository.onSubmit = (_) async => throw const PuzzleUnavailable();
         await pumpView(tester, theme: theme());
         await answer(tester, '16');
-        expect(find.text(strings.text('puzzle.noReply')), findsOneWidget);
+        expect(find.text(noReply), findsOneWidget);
         await expectReadable(tester);
       });
 
@@ -363,7 +368,7 @@ void main() {
       await pumpView(tester);
       await answer(tester, '16');
 
-      expect(find.text(strings.text('puzzle.noReply')), findsOneWidget);
+      expect(find.text(noReply), findsOneWidget);
       expect(typed(tester), '16');
 
       repository.onSubmit = (_) async => right();

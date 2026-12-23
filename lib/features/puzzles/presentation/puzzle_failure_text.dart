@@ -1,18 +1,32 @@
 import 'package:fact_app/core/localization/app_strings.dart';
+import 'package:fact_app/features/puzzles/application/puzzle_session.dart';
 import 'package:fact_app/features/puzzles/domain/failures/puzzle_failure.dart';
 
-/// Warum eine Antwort nicht ausgewertet wurde.
-String puzzleFailureText(PuzzleFailure failure, AppStrings strings) =>
-    strings.text(switch (failure) {
-      PuzzleSignInRequired() => 'puzzle.signInHint',
-      PuzzleNotAvailable() => 'puzzle.gone',
-      PuzzleOutdated() => 'puzzle.outdated',
-      PuzzleAnswerUnreadable() => 'puzzle.unreadable',
-      PuzzleAttemptsExhausted() => 'puzzle.lockedUnknown',
-      PuzzleHintPriceChanged() ||
-      PuzzleHintTooExpensive() ||
-      PuzzleUnavailable() => 'puzzle.noReply',
-    });
+/// Warum eine Antwort nicht ausgewertet wurde. [button] ist die Aufschrift des
+/// Knopfs, der sie noch einmal schickt, [openRoute] der Weg, der bei einer
+/// Bildstelle offen ist.
+String puzzleFailureText(
+  PuzzleFailure failure,
+  AppStrings strings, {
+  String? button,
+  SpotRoute? openRoute,
+}) => strings.text(
+  switch (failure) {
+    PuzzleSignInRequired() => 'puzzle.signInHint',
+    PuzzleNotAvailable() => 'puzzle.gone',
+    PuzzleOutdated() => 'puzzle.outdated',
+    PuzzleAnswerUnreadable() => 'puzzle.unreadable',
+    PuzzleAttemptsExhausted() => 'puzzle.lockedUnknown',
+    PuzzleOtherRouteChosen() =>
+      openRoute == SpotRoute.list
+          ? 'puzzle.spot.useListAgain'
+          : 'puzzle.spot.usePictureAgain',
+    PuzzleHintPriceChanged() ||
+    PuzzleHintTooExpensive() ||
+    PuzzleUnavailable() => 'puzzle.noReply',
+  },
+  params: <String, String>{'button': button ?? strings.text('puzzle.answer')},
+);
 
 /// Warum ein Tipp nicht aufgedeckt wurde.
 String puzzleHintFailureText(PuzzleFailure failure, AppStrings strings) =>

@@ -67,6 +67,66 @@ void main() {
         recordedAt: DateTime.utc(2026, 12, 17, 9, minute),
       );
 
+  group('ein Fakt, den man aus der Geschichte des Tages kennt (P131e)', () {
+    // `dailyKnownFactBonus`, `daily-story.jsx:182-195`: nur, wer geraten hat.
+    DailyEntry known(String id, {required int fact, required bool? correct}) =>
+        DailyEntry(
+          question: dailyQuestion(id),
+          record: DailyRecord(
+            storyId: id,
+            versionId: 'v-$id',
+            action: correct == null ? DailyAction.skip : DailyAction.answer,
+            day: FakeDailyRepository.day,
+            correct: correct,
+          ),
+          reveal: DailyReveal(
+            title: 'Titel',
+            body: 'Text',
+            source: 'Quelle',
+            factId: fact,
+          ),
+        );
+
+    test('Konto: aus dem Verlauf, übersprungen zählt nicht', () async {
+      server.historyResult['de'] = <DailyEntry>[
+        known('a', fact: 7, correct: false),
+        known('b', fact: 8, correct: null),
+      ];
+      final ProviderContainer c = container(account: 'konto-a');
+
+      expect(await dailyKnowsFact(c.read, 7), isTrue);
+      expect(await dailyKnowsFact(c.read, 8), isFalse);
+      expect(await dailyKnowsFact(c.read, 9), isFalse);
+    });
+
+    test('Gast: aus dem Eintrag am Gerät, ohne Anfrage', () async {
+      await guestStore.replace(<DailyRecord>[
+        DailyRecord(
+          storyId: 'a',
+          versionId: 'v-a',
+          action: DailyAction.answer,
+          day: FakeDailyRepository.day,
+          correct: true,
+          factId: 7,
+        ),
+      ]);
+      final ProviderContainer c = container();
+
+      expect(await dailyKnowsFact(c.read, 7), isTrue);
+      expect(await dailyKnowsFact(c.read, 8), isFalse);
+      expect(server.calls, isEmpty);
+    });
+
+    test('ohne Netz kommt der Hinweis nicht, und nichts bricht', () async {
+      final ProviderContainer c = ProviderContainer(
+        overrides: [dailyAccountProvider.overrideWithValue('konto-a')],
+      );
+      addTearDown(c.dispose);
+
+      expect(await dailyKnowsFact(c.read, 7), isFalse);
+    });
+  });
+
   group('Konto', () {
     test(
       'nimmt den Verlauf des Servers, nur die Stadt, in seiner Reihenfolge',

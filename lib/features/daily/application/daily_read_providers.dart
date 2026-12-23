@@ -20,11 +20,13 @@
 /// ([DailyKey]), ein Kontowechsel sieht nie die Liste des vorigen.
 library;
 
+import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/features/daily/application/daily_providers.dart';
 import 'package:fact_app/features/daily/domain/entities/daily_story.dart';
 import 'package:fact_app/features/daily/domain/failures/daily_failure.dart';
 import 'package:fact_app/features/daily/domain/repositories/daily_repository.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show ProviderListenable;
 
 /// Eine gelesene Geschichte mit ihrer Auflösung.
 final class DailyReadStory {
@@ -58,6 +60,35 @@ final dailyReadHistoryProvider = FutureProvider.autoDispose
             DailyReadStory(storyId: entry.question.storyId, reveal: reveal),
       ];
     }, retry: (int retryCount, Object error) => null);
+
+/// Ob jemand zu [factId] schon in der Geschichte des Tages geraten hat
+/// (P131e), `dailyKnownFactBonus` in `daily-story.jsx:182-195`. Übersprungen
+/// und nur gelesen zählt nicht. Ohne Netz `false`: der Hinweis ist nett, mehr
+/// nicht.
+///
+/// [read] ist `ref.read` und wird nur vor dem ersten Warten benutzt, damit die
+/// Seite, die fragt, danach schließen darf.
+Future<bool> dailyKnowsFact(
+  T Function<T>(ProviderListenable<T> provider) read,
+  int factId,
+) async {
+  if (read(dailyAccountProvider) == null) {
+    return read(dailyGuestRecordsProvider).any(
+      (DailyRecord record) => record.factId == factId && record.correct != null,
+    );
+  }
+  try {
+    final List<DailyEntry> entries = await read(
+      dailyRepositoryProvider,
+    ).history(languageCode: read(appLanguageProvider).code);
+    return entries.any(
+      (DailyEntry entry) =>
+          entry.reveal?.factId == factId && entry.record?.correct != null,
+    );
+  } on DailyFailure {
+    return false;
+  }
+}
 
 /// „Schon gelesen“ für eine Stadt, das Neueste zuerst.
 ///
