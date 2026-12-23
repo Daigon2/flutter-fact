@@ -73,6 +73,9 @@ import 'package:fact_app/app/shell/branch_cross_fade.dart';
 import 'package:fact_app/app/shell/reading_mode.dart';
 import 'package:fact_app/app/shell/shell_tab.dart';
 import 'package:fact_app/app/shell/tab_overview_requests.dart';
+import 'package:fact_app/app/tours/hunt_or_tour.dart';
+import 'package:fact_app/app/tours/tours_composition.dart';
+import 'package:fact_app/app/tours/tours_on_main_map.dart';
 import 'package:fact_app/core/async/detached_work.dart';
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
@@ -154,6 +157,9 @@ import 'package:fact_app/features/puzzles/presentation/widgets/fact_puzzle_secti
 import 'package:fact_app/features/settings/application/appearance_providers.dart';
 import 'package:fact_app/features/settings/domain/appearance.dart';
 import 'package:fact_app/features/settings/presentation/widgets/audio_activation_dialog.dart';
+import 'package:fact_app/features/tours/application/tour_on_map.dart';
+import 'package:fact_app/features/tours/presentation/pages/tour_start_page.dart';
+import 'package:fact_app/features/tours/presentation/widgets/tour_start_options.dart';
 import 'package:fact_app/map/domain/map_position.dart';
 import 'package:fact_app/map/domain/map_spot_picker.dart';
 import 'package:fact_app/map/presentation/avatar/avatar_motion.dart';
@@ -360,6 +366,12 @@ class MapRoute extends GoRouteData with $MapRoute {
               onShowResult: () => const ChallengesRoute().go(context),
             ),
           ),
+          // P125: der Rundgang, derselbe Grund. Ohne Schalter gibt es ihn
+          // nicht, siehe `tours_composition.dart`.
+          tourOverlay: ToursOnMainMap(
+            onPickOnMap: () =>
+                const TourStartRoute().push<TourPickedStart>(context),
+          ),
           // P107: der Creator auf der Karte, derselbe Grund.
           ownStories: OwnStoriesOnMainMap(
             onOpen: (String id) =>
@@ -534,16 +546,20 @@ class FactRoute extends GoRouteData with $FactRoute {
           ),
           // P21: die Rätsel zum Fakt. Die Akte zeigt sie erst, wenn er
           // gesammelt ist, der Zugang bleibt also hinter dem Besuch vor Ort.
-          puzzles: FactPuzzleSection(
-            factId: factId,
-            onOpen: (Puzzle puzzle, {required int number}) => unawaited(
-              FactPuzzleRoute(
-                factId: factId,
-                puzzleId: puzzle.id,
-                number: number,
-              ).push<void>(context),
-            ),
-          ),
+          // Unterwegs auf einem Rundgang gibt es keine (R6-1), danach wieder.
+          puzzles: ref.watch(tourIsWalkingProvider)
+              ? null
+              : FactPuzzleSection(
+                  factId: factId,
+                  onOpen: (Puzzle puzzle, {required int number}) => unawaited(
+                    FactPuzzleRoute(
+                      factId: factId,
+                      puzzleId: puzzle.id,
+                      number: number,
+                    ).push<void>(context),
+                  ),
+                ),
+          tourNote: tourNoteFor(ref, factId),
           // F2: ohne den Schalter gibt es weder Knopf noch Frage.
           thenAndNow:
               ref.watch(newFeaturesProvider).contains(NewFeature.thenAndNow)
@@ -720,10 +736,13 @@ class ChallengesRoute extends GoRouteData with $ChallengesRoute {
       onOpenRound: () => unawaited(const RallyRoundRoute().push<void>(context)),
       onNewRound: () => unawaited(const RallyNewRoute().push<void>(context)),
       onJoinRound: () => unawaited(const RallyJoinRoute().push<void>(context)),
-      hunt: (VoidCallback? onBackToStart) => ChallengesPage(
-        overviewRequests: overviewRequests,
-        onBackToMap: () => const MapRoute().go(context),
-        onBackToStart: onBackToStart,
+      hunt: (VoidCallback? onBackToStart) => Consumer(
+        builder: (BuildContext context, WidgetRef ref, _) => ChallengesPage(
+          overviewRequests: overviewRequests,
+          mayStart: () => mayStartHunt(context, ref),
+          onBackToMap: () => const MapRoute().go(context),
+          onBackToStart: onBackToStart,
+        ),
       ),
     ),
   );
@@ -1325,6 +1344,26 @@ class CreatorRoute extends GoRouteData with $CreatorRoute {
           .request(ShellTab.collection);
       const CollectionRoute().go(context);
     },
+  );
+}
+
+/// Den Startpunkt eines Rundgangs auf der Karte zeigen, `/tour-start` (P125).
+/// Gibt den Punkt zurück. Hinter `NEW_FEATURES`.
+@TypedGoRoute<TourStartRoute>(path: '/tour-start')
+class TourStartRoute extends GoRouteData with $TourStartRoute {
+  /// Erzeugt die Route.
+  const TourStartRoute();
+
+  @override
+  String? redirect(BuildContext context, GoRouterState state) =>
+      mapUnlessOn(context, NewFeature.walkingTour);
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) => TourStartPage(
+    map: (MapSpotPicker picker) => MapSpotSurface(picker: picker),
+    attribution: const MapAttribution(),
+    onDone: (TourPickedStart? picked) =>
+        context.canPop() ? context.pop(picked) : const MapRoute().go(context),
   );
 }
 

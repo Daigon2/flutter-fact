@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:fact_app/core/lifecycle/app_foreground.dart';
 import 'package:fact_app/core/preferences/key_value_store.dart';
 import 'package:fact_app/features/facts/application/collected_facts_providers.dart';
 import 'package:fact_app/features/facts/application/fact_providers.dart';
@@ -15,6 +16,7 @@ import 'package:fact_app/features/tours/domain/active_tour_store.dart';
 import 'package:fact_app/features/tours/domain/entities/saved_tour.dart';
 import 'package:fact_app/features/tours/domain/entities/tour_run.dart';
 import 'package:fact_app/map/domain/map_position.dart';
+import 'package:flutter/widgets.dart' show AppLifecycleState;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -406,7 +408,7 @@ void main() {
     });
 
     test('auch wartend lässt er sich beenden', () async {
-      await walking();
+      tour(await walking()).collectedHere(const FactId(101));
       await pumpEventQueue();
       loadFacts = () => Future<List<Fact>>.error(StateError('kein Netz'));
       final ProviderContainer container = await open();
@@ -431,6 +433,116 @@ void main() {
         expect(run(await open()).phase, TourPhase.underway);
       },
     );
+  });
+
+  group('Beenden', () {
+    test('U13: ohne erreichten Stopp gibt es kein Ergebnis', () async {
+      final ProviderContainer container = await walking();
+      tour(container)
+        ..skip(const FactId(101))
+        ..end();
+      expect(state(container), isNull);
+      await pumpEventQueue();
+      expect(saved(), isNull);
+    });
+
+    test('U8: gibt es keine Geschichte mehr, sagt es der Rundgang', () async {
+      final ProviderContainer container = await walking();
+      expect(run(container).hasOnlyLostStops, isFalse);
+      loadFacts = () async => <Fact>[factAt(900, north: 50)];
+      container.invalidate(allFactsProvider);
+      await pumpEventQueue();
+      expect(run(container).hasOnlyLostStops, isTrue);
+      expect(run(container).isGone(101), isTrue);
+    });
+
+    test('U8: ausgelassene Stopps sind nicht verschwunden', () async {
+      final ProviderContainer container = await walking();
+      for (final Fact stop in facts) {
+        tour(container).skip(stop.id);
+      }
+      expect(run(container).hasOnlyLostStops, isFalse);
+    });
+  });
+
+  group('Zurück aus dem Hintergrund', () {
+    void leaveAndReturn(ProviderContainer container, Duration away) {
+      final AppForegroundNotifier app = container.read(
+        appForegroundProvider.notifier,
+      )..apply(AppLifecycleState.paused);
+      now = now.add(away);
+      app.apply(AppLifecycleState.resumed);
+    }
+
+    test('ein Vorschlag hält 24 Stunden', () async {
+      final ProviderContainer container = await open();
+      tour(container).propose(plan());
+      leaveAndReturn(container, const Duration(hours: 24));
+      expect(state(container), isA<TourProposed>());
+      leaveAndReturn(container, const Duration(seconds: 1));
+      expect(state(container), isNull);
+      await pumpEventQueue();
+      expect(saved(), isNull);
+    });
+
+    test('ein Rundgang hält 7 Tage und fragt ab 24 Stunden', () async {
+      final ProviderContainer container = await walking();
+      leaveAndReturn(container, const Duration(hours: 24));
+      expect((state(container)! as TourRunning).isAsking, isFalse);
+      leaveAndReturn(container, const Duration(seconds: 1));
+      expect((state(container)! as TourRunning).isAsking, isTrue);
+      leaveAndReturn(container, const Duration(days: 6, seconds: -1));
+      expect(state(container), isA<TourRunning>());
+      leaveAndReturn(container, const Duration(seconds: 1));
+      expect(state(container), isNull);
+      await pumpEventQueue();
+      expect(saved(), isNull);
+    });
+
+    test('ein Ergebnis hält 24 Stunden', () async {
+      final ProviderContainer container = await walking();
+      tour(container)
+        ..collectedHere(const FactId(101))
+        ..end();
+      leaveAndReturn(container, const Duration(hours: 24));
+      expect(run(container).phase, TourPhase.ended);
+      leaveAndReturn(container, const Duration(seconds: 1));
+      expect(state(container), isNull);
+    });
+
+    test('U10: eine Ortung beantwortet die Frage nicht', () async {
+      final ProviderContainer container = await walking();
+      now = now.add(const Duration(hours: 25));
+      void locate() => tour(container).locate(
+        tourStopPosition(factAt(1, north: 500)),
+        accuracyInMeters: 5,
+        isWalking: true,
+      );
+      locate();
+      locate();
+      expect((state(container)! as TourRunning).isAsking, isTrue);
+      tour(container).continueWalking();
+      expect((state(container)! as TourRunning).isAsking, isFalse);
+      now = now.add(const Duration(minutes: 5));
+      locate();
+      expect((state(container)! as TourRunning).isAsking, isFalse);
+    });
+  });
+
+  test('U5: „Weiter bei“ gilt bis zum nächsten Stopp', () async {
+    await walking();
+    await pumpEventQueue();
+    final ProviderContainer container = await open();
+    expect((state(container)! as TourRunning).isResumed, isTrue);
+    now = later(5);
+    tour(container).locate(
+      tourStopPosition(factAt(1, north: 500)),
+      accuracyInMeters: 5,
+      isWalking: true,
+    );
+    expect((state(container)! as TourRunning).isResumed, isTrue);
+    tour(container).skip(const FactId(101));
+    expect((state(container)! as TourRunning).isResumed, isFalse);
   });
 
   group('Speicher', () {

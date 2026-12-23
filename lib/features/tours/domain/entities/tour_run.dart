@@ -242,6 +242,20 @@ final class TourRun {
     return null;
   }
 
+  /// Ob es den Fakt [factId] nach dem letzten Laden nicht mehr gibt.
+  bool isGone(int factId) => _gone.contains(factId);
+
+  /// Ob nichts mehr zu tun ist, weil es die Geschichten nicht mehr gibt, und
+  /// kein Stopp je erreicht wurde. Dann wäre „Zum Startpunkt“ ein Hohn.
+  bool get hasOnlyLostStops =>
+      endedAt == null &&
+      nextStopIndex == null &&
+      reachedCount == 0 &&
+      stops.any(
+        (TourRunStop stop) =>
+            stop.state == TourStopState.open && _gone.contains(stop.factId),
+      );
+
   /// So viele Stopps sind eingesammelt.
   int get reachedCount => stops
       .where((TourRunStop stop) => stop.state == TourStopState.reached)

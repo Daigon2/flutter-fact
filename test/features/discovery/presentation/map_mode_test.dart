@@ -37,8 +37,8 @@ void main() {
     });
 
     test('zeigen auf die Schlüssel der PWA', () {
-      expect(MapMode.factFinder.labelKey, 'map.factFinder');
-      expect(MapMode.tour.labelKey, 'map.tour');
+      expect(MapMode.factFinder.labelKey, 'map.mode.explore');
+      expect(MapMode.tour.labelKey, 'map.mode.tour');
     });
   });
 

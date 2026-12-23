@@ -21,10 +21,7 @@ _Words _wordsOf(RoundSnapshot round, AppStrings strings) {
         title: strings.text('round.own.open.title'),
         body: strings.text(
           'round.own.open.body',
-          params: <String, String>{
-            'n': '${round.present.length}',
-            'code': round.code?.value ?? '',
-          },
+          params: <String, String>{'n': '${round.present.length}'},
         ),
         action: strings.text('round.own.open.action'),
       );
