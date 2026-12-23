@@ -41,7 +41,8 @@ class CommentTextButton extends StatelessWidget {
       style: TextButton.styleFrom(
         foregroundColor: isStrong ? colors.redText : colors.ink2,
         minimumSize: const Size(48, 48),
-        padding: const EdgeInsets.symmetric(horizontal: 4),
+        // Bündig mit dem Text darüber.
+        padding: EdgeInsets.zero,
         textStyle: FactTypography.heading.copyWith(fontSize: 14),
       ),
       child: Text(label),
