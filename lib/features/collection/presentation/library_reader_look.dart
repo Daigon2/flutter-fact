@@ -226,9 +226,6 @@ const double libraryReaderDropCapSize = 64;
 /// Die Zeilenhöhe der Initiale (`screen-wallet.jsx:1649`).
 const double libraryReaderDropCapHeight = 0.85;
 
-/// Der Abstand rechts neben der Initiale (`screen-wallet.jsx:1650`).
-const double libraryReaderDropCapGap = 8;
-
 /// Die Mindesthöhe der Fußleiste (`screen-wallet.jsx:1762`).
 const double libraryReaderFooterHeight = 78;
 

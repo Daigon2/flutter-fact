@@ -47,7 +47,8 @@
 /// Buchstaben herumlaufen. Flutters Textsatz kennt kein Umfließen; es gäbe es
 /// nur mit einem eigenen `RenderObject`. Die Initiale steht hier deshalb
 /// **in** der ersten Zeile, in ihrer Größe und ihrer Farbe. Die erste Zeile
-/// wird dadurch hoch, der Rest läuft normal weiter.
+/// wird dadurch hoch, der Rest läuft normal weiter. Der Abstand der Quelle
+/// (`marginRight: 8`) fehlt deshalb: in der Zeile läse er sich als „D er“.
 library;
 
 import 'dart:math' as math;
@@ -591,7 +592,6 @@ class _DropCapBody extends StatelessWidget {
       fontWeight: FontWeight.w900,
       fontSize: libraryReaderDropCapSize,
       height: libraryReaderDropCapHeight,
-      letterSpacing: libraryReaderDropCapGap,
       color: color,
     );
     // Passt das erste Wort neben den großen Buchstaben nicht mehr in die
@@ -611,11 +611,7 @@ class _DropCapBody extends StatelessWidget {
         children: <InlineSpan>[
           TextSpan(
             text: initial,
-            style: initialStyle.copyWith(
-              fontSize: size,
-              letterSpacing:
-                  libraryReaderDropCapGap * size / libraryReaderDropCapSize,
-            ),
+            style: initialStyle.copyWith(fontSize: size),
           ),
           TextSpan(text: rest),
         ],
