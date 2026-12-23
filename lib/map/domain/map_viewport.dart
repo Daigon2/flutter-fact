@@ -51,6 +51,24 @@
 /// einem dritten Feld zu asymmetrischer Gleichheit führen.
 library;
 
+import 'dart:math' as math;
+
+/// Bei welchem Anteil der Kartenhöhe der Punkt steht, auf den die Kamera
+/// schaut, von oben gezählt. Folgt die Kamera dem Nutzer, steht dort die Figur.
+///
+/// **Die eine Zahl für „Figur weiter unten, mehr Sicht nach vorn“ (P123).** Die
+/// Quelle setzt `MAP_FOLLOW_PADDING = { top: 320 }` (`screen-map.jsx:779`),
+/// verglichen kam dort 0,64 heraus. Ein Anteil statt fester 320 Pixel, weil die
+/// Figur auf einem Handy mit 640 Pixeln Höhe sonst hinter der Karte zum Ballon
+/// stünde.
+///
+/// 0,5 schaltet den Versatz ganz ab: die Kamera schaut dann wieder auf die
+/// Bildmitte, und jede Rechnung, die davon abhängt, folgt von selbst.
+///
+/// **Nicht am Gerät geprüft.** Ob `updateContentInsets` auf beiden Plattformen
+/// genau diesen Punkt trifft, zeigt erst ein Handy.
+const double mapFocusHeightShare = 0.64;
+
 /// Die Größe der Kartenfläche, in Stilpixeln (logischen Pixeln).
 final class MapViewport {
   /// Erzeugt eine Kartenflächen-Größe, ohne Prüfung.
@@ -69,6 +87,17 @@ final class MapViewport {
 
   /// Höhe der Kartenfläche, in Stilpixeln.
   final double heightInScreenPixels;
+
+  /// Wie viel oben für die Kamera nicht zählt, in Stilpixeln.
+  ///
+  /// Die Kamera schaut auf die Mitte dessen, was darunter bleibt, siehe
+  /// [mapFocusHeightShare].
+  double get topInsetInScreenPixels =>
+      math.max(0, (2 * mapFocusHeightShare - 1) * heightInScreenPixels);
+
+  /// Die Zeile, auf die die Kamera schaut, in Stilpixeln von oben.
+  double get focusYInScreenPixels =>
+      (heightInScreenPixels + topInsetInScreenPixels) / 2;
 
   @override
   bool operator ==(Object other) =>

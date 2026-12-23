@@ -20,6 +20,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../../../support/app_fonts.dart';
 import '../../../../support/text_contrast.dart';
+import '../../../../support/unbroken_words.dart';
 
 /// Der Pause-Bildschirm, `HuntPauseScreen` in
 /// `02_Frontend/app/screen-challenge.jsx:2797-2895`. Schritt 39.
@@ -208,6 +209,8 @@ void main() {
               expect(text.textScaler.scale(10), moreOrLessEquals(10 * scale));
             }
             expect(tester.takeException(), isNull);
+            // E-348: auch „Schnitzeljagd“ in der Überschrift nicht.
+            expectNoBrokenWords(tester);
           });
         }
       }
@@ -224,6 +227,29 @@ void main() {
       expect(left.center.dx, moreOrLessEquals(87.5, epsilon: 0.5));
       expect(right.center.dx, moreOrLessEquals(232.5, epsilon: 0.5));
     });
+  });
+
+  testWidgets('Schriftgrößen und Tippflächen wie im Prototyp', (
+    WidgetTester tester,
+  ) async {
+    await pumpPause(tester, run: _mixedRun());
+    double sizeOf(Finder f) => tester.widget<Text>(f).style!.fontSize!;
+    expect(sizeOf(find.textContaining('München · ')), 14);
+    expect(sizeOf(find.text('STATIONEN').first), 11);
+    expect(sizeOf(find.text('STATIONEN').last), 12);
+    expect(sizeOf(find.text(strings.text('challenge.title'))), 26);
+    expect(sizeOf(find.text(strings.text('hunt.abort'))), 14);
+    expect(
+      tester.getSize(find.byKey(HuntPauseView.abortButtonKey)).height,
+      greaterThanOrEqualTo(44),
+    );
+    await tester.ensureVisible(find.byKey(HuntPauseView.abortButtonKey));
+    await tester.tap(find.byKey(HuntPauseView.abortButtonKey));
+    await tester.pump();
+    expect(
+      tester.getSize(find.byKey(HuntPauseView.cancelAbortKey)).height,
+      greaterThanOrEqualTo(44),
+    );
   });
 
   group('Die Stationsliste', () {

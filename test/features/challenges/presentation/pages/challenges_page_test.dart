@@ -11,7 +11,6 @@ import 'package:fact_app/features/challenges/application/active_hunt_providers.d
 import 'package:fact_app/features/challenges/application/hunt_plan.dart';
 import 'package:fact_app/features/challenges/application/hunt_run.dart';
 import 'package:fact_app/features/challenges/domain/value_objects/hunt_duration.dart';
-import 'package:fact_app/features/challenges/presentation/challenge_genre.dart';
 import 'package:fact_app/features/challenges/presentation/pages/challenges_page.dart';
 import 'package:fact_app/features/challenges/presentation/widgets/challenge_bubble.dart';
 import 'package:fact_app/features/challenges/presentation/widgets/challenge_genre_filter.dart';
@@ -24,6 +23,7 @@ import 'package:fact_app/features/city/application/current_city_providers.dart';
 import 'package:fact_app/features/city/domain/entities/city.dart';
 import 'package:fact_app/features/city/domain/repositories/city_repository.dart';
 import 'package:fact_app/features/facts/application/fact_providers.dart';
+import 'package:fact_app/features/facts/application/fact_topic.dart';
 import 'package:fact_app/features/facts/domain/entities/fact.dart';
 import 'package:fact_app/features/facts/domain/entities/fact_puzzle.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_city.dart';
@@ -231,7 +231,7 @@ void main() {
         );
         await tapAt(
           tester,
-          find.byKey(ChallengeGenreFilter.tileKey(ChallengeGenre.history)),
+          find.byKey(ChallengeGenreFilter.tileKey(FactTopic.history)),
         );
         await expectReadable(tester);
       });
@@ -257,7 +257,7 @@ void main() {
         );
         await tapAt(
           tester,
-          find.byKey(ChallengeGenreFilter.tileKey(ChallengeGenre.myth)),
+          find.byKey(ChallengeGenreFilter.tileKey(FactTopic.myth)),
         );
         await goToPicker(tester);
         await tapAt(tester, find.byKey(HuntStartPointView.startKey));
@@ -433,7 +433,7 @@ void main() {
       // `:1851-1853`. Die kürzere `challenge.easyDesc` gehört zum alten
       // Demo-Pfad und darf hier gerade nicht stehen.
       expect(
-        find.text(stringsOf().text('challenge.setup.easyDesc')),
+        find.text(stringsOf().text('challenge.solo.easyLong')),
         findsOneWidget,
       );
       expect(find.text(stringsOf().text('challenge.easyDesc')), findsNothing);
@@ -446,15 +446,12 @@ void main() {
 
       // `:1910-1913`. Die erwarteten Zahlen stehen hier ausgeschrieben, damit
       // die Zusicherung nicht über dieselbe Aufzählung läuft wie der Code.
-      final String suffix = stringsOf()
-          .text('challenge.setup.stopsSuffix')
-          .toUpperCase();
-      expect(find.text('30 min'), findsOneWidget);
-      expect(find.text('5 $suffix'), findsOneWidget);
-      expect(find.text('60 min'), findsOneWidget);
-      expect(find.text('7 $suffix'), findsOneWidget);
-      expect(find.text('90 min'), findsOneWidget);
-      expect(find.text('9 $suffix'), findsOneWidget);
+      expect(find.text('30 Min.'), findsOneWidget);
+      expect(find.text('5 STATIONEN'), findsOneWidget);
+      expect(find.text('60 Min.'), findsOneWidget);
+      expect(find.text('7 STATIONEN'), findsOneWidget);
+      expect(find.text('90 Min.'), findsOneWidget);
+      expect(find.text('9 STATIONEN'), findsOneWidget);
     });
   });
 
@@ -517,8 +514,8 @@ void main() {
     ) async {
       await pump(tester);
 
-      expect(ChallengeGenre.values, hasLength(7));
-      for (final ChallengeGenre genre in ChallengeGenre.values) {
+      expect(FactTopic.values, hasLength(7));
+      for (final FactTopic genre in FactTopic.values) {
         expect(
           find.byKey(ChallengeGenreFilter.tileKey(genre)),
           findsOneWidget,
@@ -549,7 +546,7 @@ void main() {
 
       await tapAt(
         tester,
-        find.byKey(ChallengeGenreFilter.tileKey(ChallengeGenre.history)),
+        find.byKey(ChallengeGenreFilter.tileKey(FactTopic.history)),
       );
       expect(
         find.text('1 Thema gewählt, dadurch gibt es weniger Fakten.'),
@@ -558,7 +555,7 @@ void main() {
 
       await tapAt(
         tester,
-        find.byKey(ChallengeGenreFilter.tileKey(ChallengeGenre.myth)),
+        find.byKey(ChallengeGenreFilter.tileKey(FactTopic.myth)),
       );
       expect(
         find.text('2 Themen gewählt, dadurch gibt es weniger Fakten.'),
@@ -572,7 +569,7 @@ void main() {
       await pump(tester);
 
       final Finder tile = find.byKey(
-        ChallengeGenreFilter.tileKey(ChallengeGenre.nature),
+        ChallengeGenreFilter.tileKey(FactTopic.nature),
       );
       await tapAt(tester, tile);
       await tapAt(tester, tile);
@@ -587,11 +584,11 @@ void main() {
 
       await tapAt(
         tester,
-        find.byKey(ChallengeGenreFilter.tileKey(ChallengeGenre.arts)),
+        find.byKey(ChallengeGenreFilter.tileKey(FactTopic.arts)),
       );
       await tapAt(
         tester,
-        find.byKey(ChallengeGenreFilter.tileKey(ChallengeGenre.people)),
+        find.byKey(ChallengeGenreFilter.tileKey(FactTopic.people)),
       );
       await tapAt(tester, find.byKey(ChallengeGenreFilter.clearKey));
 
@@ -616,7 +613,7 @@ void main() {
       );
     });
 
-    testWidgets('auch die Beschriftungen aus der Ergänzung', (
+    testWidgets('auch Dauer, Stationen und Startknopf', (
       WidgetTester tester,
     ) async {
       await pump(tester, language: AppLanguage.en);
@@ -1166,7 +1163,7 @@ void main() {
     });
 
     group('Themenwahl, E-131', () {
-      Future<void> startWith(WidgetTester tester, ChallengeGenre genre) async {
+      Future<void> startWith(WidgetTester tester, FactTopic genre) async {
         await tapAt(tester, find.byKey(ChallengeGenreFilter.tileKey(genre)));
         await goToPicker(tester);
         await tapAt(tester, find.byKey(HuntStartPointView.startKey));
@@ -1181,7 +1178,7 @@ void main() {
         WidgetTester tester,
       ) async {
         await pump(tester, facts: threeHistoric());
-        await startWith(tester, ChallengeGenre.history);
+        await startWith(tester, FactTopic.history);
 
         expect(find.byType(HuntPauseView), findsOneWidget);
         expect(
@@ -1194,7 +1191,7 @@ void main() {
         WidgetTester tester,
       ) async {
         await pump(tester, facts: threeHistoric());
-        await startWith(tester, ChallengeGenre.myth);
+        await startWith(tester, FactTopic.myth);
 
         expect(find.byType(HuntPauseView), findsNothing);
         expect(
@@ -1213,7 +1210,7 @@ void main() {
         WidgetTester tester,
       ) async {
         await pump(tester, facts: threeHistoric());
-        await startWith(tester, ChallengeGenre.nature);
+        await startWith(tester, FactTopic.nature);
 
         expect(find.byType(HuntPauseView), findsOneWidget);
         expect(find.byKey(ChallengesPage.toastKey), findsNothing);

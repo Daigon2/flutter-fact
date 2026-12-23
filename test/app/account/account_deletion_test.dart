@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:fact_app/app/account/account_data_wipe.dart';
 import 'package:fact_app/app/account/account_deletion.dart';
 import 'package:fact_app/app/account/account_deletion_marker.dart';
-import 'package:fact_app/app/onboarding/key_value_tour_store.dart';
+import 'package:fact_app/app/onboarding/key_value_tutorial_store.dart';
 import 'package:fact_app/core/lifecycle/app_foreground.dart';
 import 'package:fact_app/core/preferences/key_value_store.dart';
 import 'package:fact_app/features/challenges/application/active_hunt_providers.dart';
@@ -51,7 +51,7 @@ void main() {
       // Dem Gast und dem Gerät.
       KeyValueCollectedFactsStore.storageKey: '[9]',
       KeyValueTextSizeStore.storageKey: 'large',
-      KeyValueTourStore.storageKey: true,
+      KeyValueTutorialStore.storageKey: true,
       // Dem Konto. Kein Abgleich hat je etwas bestätigt.
       own: '[1,2]',
       KeyValueActiveHuntStore.storageKey: '{}',
@@ -117,7 +117,7 @@ void main() {
     expect(stored(other), '[3]', reason: 'anderes Konto');
     expect(stored(KeyValueCollectedFactsStore.storageKey), '[9]');
     expect(stored(KeyValueTextSizeStore.storageKey), 'large');
-    expect(device.readBool(KeyValueTourStore.storageKey), isTrue);
+    expect(device.readBool(KeyValueTutorialStore.storageKey), isTrue);
   }
 
   void expectNothingTouched() {

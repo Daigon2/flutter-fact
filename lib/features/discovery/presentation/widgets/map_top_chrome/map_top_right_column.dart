@@ -26,6 +26,7 @@ class MapTopRightColumn extends StatelessWidget {
     required this.coins,
     required this.level,
     required this.levelPercent,
+    required this.compassSymbol,
     required this.bearingDegrees,
     required this.isCompassDead,
     required this.compassTooltip,
@@ -61,6 +62,9 @@ class MapTopRightColumn extends StatelessWidget {
 
   /// Fortschritt im Level in Prozent.
   final double levelPercent;
+
+  /// Was der Kompass zeigt.
+  final MapCompassSymbol compassSymbol;
 
   /// Blickrichtung der Karte in Grad.
   final double bearingDegrees;
@@ -151,6 +155,7 @@ class MapTopRightColumn extends StatelessWidget {
         const SizedBox(height: levelToCompassGap - MapCompassButton.tapInset),
         MapCompassButton(
           palette: palette,
+          symbol: compassSymbol,
           bearingDegrees: bearingDegrees,
           isDead: isCompassDead,
           tooltip: compassTooltip,

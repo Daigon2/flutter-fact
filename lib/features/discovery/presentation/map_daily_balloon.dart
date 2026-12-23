@@ -715,7 +715,7 @@ class _BalloonFigure extends StatelessWidget {
                   text,
                   textScaler: TextScaler.noScaling,
                   style: FactTypography.heading.copyWith(
-                    fontSize: 10,
+                    fontSize: 11,
                     fontWeight: FontWeight.w900,
                     height: 1,
                     letterSpacing: 0.7,

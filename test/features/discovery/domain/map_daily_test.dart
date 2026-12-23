@@ -74,7 +74,7 @@ void main() {
     test('während Tutorial, Jagd oder nach dem Loslaufen', () {
       expect(
         showsDailyBalloon(
-          const MapDailyInvite(headline: 'T', duringTour: true),
+          const MapDailyInvite(headline: 'T', duringTutorial: true),
           huntActive: false,
           inMoment: true,
         ),

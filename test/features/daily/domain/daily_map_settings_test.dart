@@ -8,12 +8,12 @@ void main() {
     bool eligible({
       bool on = true,
       int starts = 2,
-      bool tourShown = true,
+      bool tutorialShown = true,
       int collected = 0,
     }) => dailyBalloonEligible(
       balloonOn: on,
       appStarts: starts,
-      tourShown: tourShown,
+      tutorialShown: tutorialShown,
       collectedCount: collected,
     );
 
@@ -31,9 +31,9 @@ void main() {
     });
 
     test('ohne gesehenes Tutorial erst ab dem dritten Start', () {
-      expect(eligible(tourShown: false, starts: 2), isFalse);
-      expect(eligible(tourShown: false, starts: 1, collected: 4), isFalse);
-      expect(eligible(tourShown: false, starts: 3), isTrue);
+      expect(eligible(tutorialShown: false, starts: 2), isFalse);
+      expect(eligible(tutorialShown: false, starts: 1, collected: 4), isFalse);
+      expect(eligible(tutorialShown: false, starts: 3), isTrue);
     });
   });
 

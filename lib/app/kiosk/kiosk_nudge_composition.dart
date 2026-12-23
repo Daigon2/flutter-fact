@@ -11,6 +11,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 final Provider<bool> kioskNudgeOnMapProvider = Provider<bool>(
   (ref) =>
       ref.watch(kioskNudgeProvider) &&
-      !ref.watch(tourPendingProvider) &&
+      !ref.watch(tutorialPendingProvider) &&
       ref.watch(locationAccessProvider) != LocationPhase.primeCard,
 );

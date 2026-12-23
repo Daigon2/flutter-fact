@@ -28,6 +28,7 @@
 //   hunt-routes.jsx    229 Zeilen   Tourplaner, und Schritt 34 hat sie deshalb
 //                                   ausgelassen
 //   city-intros.jsx   1405 Zeilen   Stadt-Intros, P43
+//   tour-starts.jsx     73 Zeilen   Startpunkte des Rundgangs, P125
 //
 // Dieses Skript ist der Weg für alle. Eine neue Quelle kostet einen Eintrag
 // in [_curatedSources] plus eine Render-Funktion, keinen zweiten Aufruf im Gate-Block und kein zweites
@@ -90,6 +91,7 @@
 // `lib/features/challenges/application/hunt_hotspot.dart`.
 
 import 'dart:io';
+import 'dart:math' as math;
 
 /// Standardpfad des PWA-Verzeichnisses, siehe CLAUDE.md, Abschnitt
 /// "Reference repository (read-only)". Nur Lesezugriff.
@@ -103,6 +105,7 @@ class _CuratedSource {
     required this.sourceFile,
     required this.outputPath,
     required this.render,
+    this.checkedAgainst,
   });
 
   /// Dateiname in `02_Frontend/app/`.
@@ -113,6 +116,10 @@ class _CuratedSource {
 
   /// Baut den Dart-Quelltext aus dem Inhalt der Quelldatei.
   final String Function(String source, _Report report) render;
+
+  /// Eine zweite Quelldatei, an der [render] die erste prüft. Ihr Inhalt
+  /// hängt hinter dem der ersten; [_JsLiteral.read] findet beide am Namen.
+  final String? checkedAgainst;
 }
 
 /// Alle kuratierten Quellen. Eine neue kostet einen Eintrag und eine
@@ -157,6 +164,13 @@ const _curatedSources = <_CuratedSource>[
     outputPath: 'lib/features/city/application/generated/city_intros.g.dart',
     render: _renderCityIntros,
   ),
+  _CuratedSource(
+    sourceFile: 'tour-starts.jsx',
+    outputPath: 'lib/features/tours/application/generated/tour_starts.g.dart',
+    render: _renderTourStarts,
+    // Welche Städte es gibt.
+    checkedAgainst: 'wallet-colors.jsx',
+  ),
 ];
 
 void main(List<String> args) {
@@ -187,15 +201,23 @@ void main(List<String> args) {
 
   final report = _Report();
   final files = <String, String>{};
-  for (final source in sources) {
-    final file = File(
-      '${sourceDir.path}${Platform.pathSeparator}${source.sourceFile}',
-    );
+  String read(String name) {
+    final file = File('${sourceDir.path}${Platform.pathSeparator}$name');
     if (!file.existsSync()) {
       stderr.writeln('Quelldatei nicht gefunden: ${file.path}');
       exit(2);
     }
-    files[source.outputPath] = source.render(file.readAsStringSync(), report);
+    return file.readAsStringSync();
+  }
+
+  for (final source in sources) {
+    final companion = source.checkedAgainst;
+    files[source.outputPath] = source.render(
+      companion == null
+          ? read(source.sourceFile)
+          : '${read(source.sourceFile)}\n${read(companion)}',
+      report,
+    );
   }
 
   if (options.checkOnly) {
@@ -376,6 +398,115 @@ const Map<String, List<HuntHotspotRecord>> huntHotspotRecordsByCityName =
     <String, List<HuntHotspotRecord>>{
 $rows};
 ''';
+}
+
+// ── tour-starts.jsx ──────────────────────────────────────────────────────────
+
+/// Näher dürfen zwei Startpunkte einer Stadt nicht liegen. Die Regel steht im
+/// Kopf der Quelle („nicht zwei Punkte 150 m auseinander“).
+const double _minTourStartGapInMeters = 150;
+
+/// Baut `tour_starts.g.dart` aus `window.TOUR_STARTS` (P125, RG3).
+///
+/// Bricht ab statt zu raten: bei doppelter Kennung, fehlendem deutschem oder
+/// englischem Namen, zwei zu nahen Orten und einer Stadt, die
+/// `window.WalletCities` nicht kennt. Ein Tippfehler im Stadtnamen fiele in der
+/// App sonst nie auf, die Liste wäre dort einfach leer.
+String _renderTourStarts(String source, _Report report) {
+  final value = _JsLiteral.read(source, 'window.TOUR_STARTS');
+  final cities = _JsLiteral.read(source, 'window.WalletCities');
+  if (value is! Map<String, Object?> || cities is! Map<String, Object?>) {
+    _fail('tour-starts.jsx: Startpunkte oder Städte sind kein Objekt.');
+  }
+  final known = <Object?>{
+    for (final city in cities.values)
+      if (city case {'name': {'de': final String name}}) name,
+  };
+
+  final rows = StringBuffer();
+  final ids = <String>{};
+  for (final MapEntry(key: city, value: list) in value.entries) {
+    if (!known.contains(city)) {
+      _fail('tour-starts.jsx: unbekannte Stadt "$city".');
+    }
+    if (list is! List<Object?>) {
+      _fail('tour-starts.jsx: "$city" trägt keine Liste.');
+    }
+    rows.writeln('  ${_dartString(city)}: <TourStartRecord>[');
+    final placed = <(String, num, num)>[];
+    for (final raw in list) {
+      if (raw case {
+        'id': final String id,
+        'emoji': final String emoji,
+        'lat': final num lat,
+        'lng': final num lng,
+        'name': final Map<String, Object?> names,
+      }) {
+        if (!ids.add(id)) {
+          _fail('tour-starts.jsx: Kennung "$id" kommt doppelt vor.');
+        }
+        String name(String language, String label) {
+          final text = names[language];
+          if (text is! String || text.trim().isEmpty) {
+            _fail('tour-starts.jsx: "$id" fehlt ein $label Name.');
+          }
+          return text;
+        }
+
+        for (final (otherId, otherLat, otherLng) in placed) {
+          final meters = _metersBetween(lat, lng, otherLat, otherLng);
+          if (meters < _minTourStartGapInMeters) {
+            _fail(
+              'tour-starts.jsx: "$id" und "$otherId" liegen nur '
+              '${meters.round()} m auseinander.',
+            );
+          }
+        }
+        placed.add((id, lat, lng));
+        rows.writeln(
+          '    (id: ${_dartString(id)}, emoji: ${_dartString(emoji)}, '
+          'nameDe: ${_dartString(name('de', 'deutscher'))}, '
+          'nameEn: ${_dartString(name('en', 'englischer'))}, '
+          'latitude: ${_dartDouble(lat)}, longitude: ${_dartDouble(lng)}),',
+        );
+      } else {
+        _fail('tour-starts.jsx: unvollständiger Eintrag in "$city": $raw');
+      }
+    }
+    rows.writeln('  ],');
+  }
+  report.note(
+    'tour-starts.jsx: ${value.length} Städte, ${ids.length} Startpunkte.',
+  );
+
+  return '''
+${_fileHeaderComment('tour-starts.jsx')}
+/// Ein bekannter Startpunkt, wörtlich wie in der Quelle.
+typedef TourStartRecord = ({
+  String id,
+  String emoji,
+  String nameDe,
+  String nameEn,
+  double latitude,
+  double longitude,
+});
+
+/// Die Startpunkte je Stadt, Schlüssel ist der deutsche Anzeigename der
+/// Quelle. Verglichen wird in `tour_start_spots.dart`.
+const Map<String, List<TourStartRecord>> tourStartRecordsByCityName =
+    <String, List<TourStartRecord>>{
+$rows};
+''';
+}
+
+double _metersBetween(num latA, num lngA, num latB, num lngB) {
+  double radians(num degrees) => degrees * math.pi / 180;
+  final dLat = math.sin(radians(latB - latA) / 2);
+  final dLng = math.sin(radians(lngB - lngA) / 2);
+  final a =
+      dLat * dLat +
+      math.cos(radians(latA)) * math.cos(radians(latB)) * dLng * dLng;
+  return 2 * 6371000 * math.asin(math.sqrt(a));
 }
 
 // ── wallet-colors.jsx ────────────────────────────────────────────────────────

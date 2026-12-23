@@ -153,7 +153,7 @@ class _HuntPauseViewState extends ConsumerState<HuntPauseView> {
                   // keine kuratierte Themenroute, die gibt es im Neubau nicht;
                   // hier steht deshalb **immer** der Rückfallzweig der Quelle,
                   // und das ist keine weggelassene Fallunterscheidung.
-                  Text(
+                  WholeWordText(
                     strings.text('challenge.title'),
                     style: FactTypography.emphasis.copyWith(
                       fontSize: 26,
@@ -166,7 +166,7 @@ class _HuntPauseViewState extends ConsumerState<HuntPauseView> {
                   Text(
                     subline,
                     style: FactTypography.bodyText.copyWith(
-                      fontSize: 13,
+                      fontSize: 14,
                       color: _inkSoft(isDark),
                     ),
                   ),
@@ -192,7 +192,7 @@ class _HuntPauseViewState extends ConsumerState<HuntPauseView> {
                   Text(
                     strings.text('hunt.stat.stations').toUpperCase(),
                     style: FactTypography.bodyText.copyWith(
-                      fontSize: 11,
+                      fontSize: 12,
                       fontWeight: FontWeight.w700,
                       letterSpacing: 1.2,
                       color: _inkSoft(isDark),
@@ -313,13 +313,15 @@ class _HuntPauseViewState extends ConsumerState<HuntPauseView> {
                               setState(() => _showAbortConfirm = false),
                           child: Semantics(
                             button: true,
-                            child: Padding(
+                            child: Container(
                               padding: const EdgeInsets.symmetric(vertical: 10),
+                              constraints: const BoxConstraints(minHeight: 44),
+                              alignment: Alignment.center,
                               child: Text(
                                 strings.text('hunt.abort.no'),
                                 textAlign: TextAlign.center,
                                 style: FactTypography.bodyText.copyWith(
-                                  fontSize: 13,
+                                  fontSize: 14,
                                   color: colors.ink,
                                 ),
                               ),
@@ -359,8 +361,9 @@ class _HuntPauseViewState extends ConsumerState<HuntPauseView> {
               BoxShadow(color: colors.redDark, offset: const Offset(0, 3)),
             ],
           ),
-          child: Padding(
+          child: Container(
             padding: const EdgeInsets.all(14),
+            constraints: const BoxConstraints(minHeight: 48),
             child: Text(
               label,
               textAlign: TextAlign.center,
@@ -394,13 +397,14 @@ class _HuntPauseViewState extends ConsumerState<HuntPauseView> {
             border: Border.all(color: colors.red, width: 1),
             borderRadius: const BorderRadius.all(Radius.circular(14)),
           ),
-          child: Padding(
+          child: Container(
             padding: const EdgeInsets.all(11),
+            constraints: const BoxConstraints(minHeight: 44),
             child: Text(
               label,
               textAlign: TextAlign.center,
               style: FactTypography.bodyText.copyWith(
-                fontSize: 13,
+                fontSize: 14,
                 fontWeight: FontWeight.w600,
                 color: colors.redText,
               ),
@@ -469,7 +473,7 @@ class _HuntStatTile extends StatelessWidget {
   );
 
   TextStyle get _labelStyle => FactTypography.bodyText.copyWith(
-    fontSize: 10,
+    fontSize: 11,
     letterSpacing: 1,
     color: _inkSoft(isDark),
   );
@@ -573,6 +577,17 @@ class _StopRow extends StatelessWidget {
         : numbered(isOpenAndCurrent ? 'hunt.stop.current' : 'hunt.stop.n');
     final Color titleColor = showsTitle ? colors.ink : _inkSoft(isDark);
 
+    final TextStyle labelStyle = FactTypography.bodyText.copyWith(
+      fontSize: 14,
+      fontWeight: isOpenAndCurrent ? FontWeight.w800 : FontWeight.w500,
+      color: titleColor,
+    );
+    final TextStyle coinsStyle = FactTypography.mono.copyWith(
+      fontWeight: FontWeight.w700,
+      color: colors.goldText,
+    );
+    final String coins = strings.plural('hunt.coinsPlus', stop.coinsEarned);
+
     return DecoratedBox(
       decoration: BoxDecoration(
         border: isLast
@@ -588,53 +603,62 @@ class _StopRow extends StatelessWidget {
       ),
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 12),
-        child: Row(
-          children: <Widget>[
-            // Bilder statt der Schriftzeichen der Quelle: „▶“ zeichnet manches
-            // Gerät als breites Emoji, dann klebt es am Wort (E-337).
-            Icon(icon, size: 18, color: iconColor),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Text(
-                    label,
-                    style: FactTypography.bodyText.copyWith(
-                      fontSize: 14,
-                      fontWeight: isOpenAndCurrent
-                          ? FontWeight.w800
-                          : FontWeight.w500,
-                      color: titleColor,
-                    ),
+        child: LayoutBuilder(
+          builder: (BuildContext context, BoxConstraints constraints) {
+            const double iconSize = 18;
+            const double gap = 10;
+            // Passt „+3 Coins“ nicht neben das längste Wort, steht es darunter.
+            final bool coinsBeside =
+                iconSize +
+                    2 * gap +
+                    longestWordWidth(context, label, labelStyle) +
+                    longestWordWidth(
+                      context,
+                      coins.replaceAll(' ', '\u00A0'),
+                      coinsStyle,
+                    ) <=
+                constraints.maxWidth;
+            final Widget? reward = stop.coinsEarned > 0
+                ? Text(coins, style: coinsStyle)
+                : null;
+            return Row(
+              children: <Widget>[
+                // Bilder statt der Schriftzeichen der Quelle: „▶“ zeichnet
+                // manches Gerät als breites Emoji, dann klebt es am Wort
+                // (E-337).
+                Icon(icon, size: iconSize, color: iconColor),
+                const SizedBox(width: gap),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Text(label, style: labelStyle),
+                      // Aus der Ferne falsch geantwortet heißt: kein Fakt.
+                      // Dann steht das auch nicht da.
+                      if (status == HuntStopStatus.missed)
+                        Text(
+                          strings.text(
+                            isCollected
+                                ? 'hunt.stop.missed'
+                                : 'puzzle.missedStation',
+                          ),
+                          style: FactTypography.bodyText.copyWith(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                            color: colors.redText,
+                          ),
+                        ),
+                      if (!coinsBeside) ?reward,
+                    ],
                   ),
-                  // Aus der Ferne falsch geantwortet heißt: kein Fakt. Dann
-                  // steht das auch nicht da.
-                  if (status == HuntStopStatus.missed)
-                    Text(
-                      strings.text(
-                        isCollected
-                            ? 'hunt.stop.missed'
-                            : 'puzzle.missedStation',
-                      ),
-                      style: FactTypography.bodyText.copyWith(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                        color: colors.redText,
-                      ),
-                    ),
-                ],
-              ),
-            ),
-            if (stop.coinsEarned > 0)
-              Text(
-                strings.plural('hunt.coinsPlus', stop.coinsEarned),
-                style: FactTypography.mono.copyWith(
-                  fontWeight: FontWeight.w700,
-                  color: colors.goldText,
                 ),
-              ),
-          ],
+                if (reward != null && coinsBeside) ...<Widget>[
+                  const SizedBox(width: gap),
+                  reward,
+                ],
+              ],
+            );
+          },
         ),
       ),
     );
@@ -644,13 +668,13 @@ class _StopRow extends StatelessWidget {
 /// `inkSoft`, `:2813`. Literal in der Quelle und kein Token, wörtlich
 /// übernommen aus `hunt_start_point_view.dart`.
 Color _inkSoft(bool isDark) => isDark
-    ? const Color.fromRGBO(255, 255, 255, 0.55)
-    : const Color.fromRGBO(0, 0, 0, 0.55);
+    ? const Color.fromRGBO(255, 255, 255, 0.62)
+    : const Color.fromRGBO(0, 0, 0, 0.62);
 
 /// `inkMute`, `:2914`. Ebenfalls Literal.
 Color _inkMute(bool isDark) => isDark
-    ? const Color.fromRGBO(255, 255, 255, 0.30)
-    : const Color.fromRGBO(0, 0, 0, 0.30);
+    ? const Color.fromRGBO(255, 255, 255, 0.45)
+    : const Color.fromRGBO(0, 0, 0, 0.45);
 
 /// `cardBg`, `:2812`. Ebenfalls Literal, und **nicht** dasselbe wie die
 /// Kachel-Hintergrundfarbe, siehe [_HuntStatTile].

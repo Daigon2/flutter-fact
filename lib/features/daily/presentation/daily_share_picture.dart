@@ -86,7 +86,9 @@ DailyShareCard dailyShareCard({
     address: shareHost,
     gradient: mystery
         ? dailyShareMysteryGradient
-        : city?.gradient ?? dailyShareDefaultGradient,
+        : city == null
+        ? dailyShareDefaultGradient
+        : (city.gradientStart, city.gradientEnd),
   );
 }
 

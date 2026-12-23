@@ -137,6 +137,44 @@ A progression status calculated from accumulated valid activity. It must not be 
 
 A named achievement unlocked by satisfying explicit criteria. Trophies are optional motivation and should not distort the central learning experience.
 
+## Rally terms (playing with friends)
+
+One word per thing. `Tour` is the guided walk and `Challenge session` the solo hunt on the device; a rally round
+belongs to the server. Full rules: `docs/rebuild/nv1-rallye-faelle.md`.
+
+### Round (German: Runde, `RoundSnapshot`)
+
+One game, played once, with a code and a fixed set of stations. It is open, running, finished or cancelled and never
+goes back.
+
+### Waiting room (Warteraum)
+
+An open round. It expires three hours after it was created.
+
+### Lead (Leitung) and host (Gastgeber)
+
+The lead may steer a round. A host is a lead who also plays, which is always the case in a quick start.
+
+### Member (Mitspieler, `RoundMember`)
+
+A person in one round, with a name that exists only there. Two phones of the same account are one member.
+
+### Team (`RoundTeam`)
+
+One or more members who answer together. Playing "together" means exactly one team.
+
+### Station (`RoundStation`)
+
+A place of the round and, usually, a question. Every team visits the same stations in its own order.
+
+### Arrival (Ankunft, `ArrivalKind`)
+
+Confirmed by location or reported by a member. Many reported arrivals cost the speed bonus and the coins, never points.
+
+### Team answer (Teamantwort, `TeamAnswer`)
+
+The one answer that counts for a team and an attempt. A slower second one is superseded, which is not an error.
+
 ## Content and trust terms
 
 ### Published fact

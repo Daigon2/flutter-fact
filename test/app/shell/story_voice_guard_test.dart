@@ -1,6 +1,6 @@
 import 'package:fact_app/app/app.dart';
 import 'package:fact_app/app/onboarding/onboarding_providers.dart';
-import 'package:fact_app/app/onboarding/tour_store.dart';
+import 'package:fact_app/app/onboarding/tutorial_store.dart';
 import 'package:fact_app/app/routing/app_router.dart';
 import 'package:fact_app/app/routing/app_routes.dart';
 import 'package:fact_app/app/shell/floating_tab_bar.dart';
@@ -73,8 +73,8 @@ void main() {
           firstLaunchStoreProvider.overrideWithValue(
             InMemoryFirstLaunchStore(hasLaunched: true),
           ),
-          tourStoreProvider.overrideWithValue(
-            InMemoryTourStore(hasSeenTour: true),
+          tutorialStoreProvider.overrideWithValue(
+            InMemoryTutorialStore(hasSeenTutorial: true),
           ),
           allFactsProvider.overrideWith((ref) async => facts),
           collectedFactsStoreProvider.overrideWithValue(

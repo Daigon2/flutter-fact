@@ -19,6 +19,7 @@ library;
 
 import 'package:fact_app/map/domain/map_camera.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/painting.dart' show EdgeInsets;
 import 'package:maplibre_gl/maplibre_gl.dart';
 
 /// Was der Host vom Karten-SDK braucht.
@@ -43,6 +44,12 @@ abstract interface class MapCameraDriver {
   /// Rückgabe wie bei [animate], mit derselben Asymmetrie
   /// (`controller.dart:424-431`).
   Future<bool?> jump(MapCameraView target);
+
+  /// Lässt oben [insetInScreenPixels] für die Kamera aus (P123).
+  ///
+  /// Der Mittelpunkt der Kamera bleibt derselbe Ort, er steht danach um den
+  /// halben Rand tiefer im Bild.
+  Future<void> setTopInset(double insetInScreenPixels);
 }
 
 /// Die Fassung, die wirklich mit `maplibre_gl` spricht.
@@ -75,6 +82,13 @@ class MapLibreCameraDriver implements MapCameraDriver {
   @override
   Future<bool?> jump(MapCameraView target) =>
       _controller.moveCamera(updateFor(target));
+
+  /// `map.setPadding({ top })` der Quelle heißt hier `updateContentInsets`
+  /// (`controller.dart:958`). Android rechnet die Pixeldichte selbst ein
+  /// (`MapLibreMapController.java:867-875`). **Nur am Gerät prüfbar.**
+  @override
+  Future<void> setTopInset(double insetInScreenPixels) => _controller
+      .updateContentInsets(EdgeInsets.only(top: insetInScreenPixels));
 
   /// Übersetzt einen [MapCameraView] in die Kameraangabe des SDK.
   ///

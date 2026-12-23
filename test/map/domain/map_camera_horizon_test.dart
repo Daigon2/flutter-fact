@@ -91,6 +91,15 @@ void main() {
       expect(at(45), lessThan(at(60)));
     });
 
+    test('ein oberer Rand schiebt ihn um die Hälfte nach unten', () {
+      double at(double inset) => cameraHorizonYInDevicePixels(
+        viewportHeightInDevicePixels: 2400,
+        pitchInDegrees: 58,
+        topInsetInDevicePixels: inset,
+      );
+      expect(at(600) - at(0), closeTo(300, 1e-6));
+    });
+
     test('bei 90 Grad liegt er in der Bildmitte', () {
       // `cot(90°) = 0`. Erreichbar ist das nicht, die Karte klemmt die
       // Neigung selbst (`camera.dart:33-35`); die Zeile hält den Rand

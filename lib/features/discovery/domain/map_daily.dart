@@ -26,9 +26,23 @@ final class MapDailyInvite {
     this.allRead = false,
     this.eligible = true,
     this.hiddenToday = false,
-    this.duringTour = false,
+    this.duringTutorial = false,
     this.day,
+    this.pictureAsset,
+    this.gradientStart = 0xFF3B2A1E,
+    this.gradientEnd = 0xFF8A6A4A,
   });
+
+  /// Das Stadtbild im Bundle für die Karte unten, `null` ohne Bild oder
+  /// solange die Stadt nicht verraten ist (P123).
+  final String? pictureAsset;
+
+  /// Der Verlauf hinter dem Bild, ARGB. Vorgabe ist der braune für eine
+  /// Stadt, die noch nicht verraten ist (`DAILY_MYSTERY_GRAD`).
+  final int gradientStart;
+
+  /// Das Ende des Verlaufs, ARGB.
+  final int gradientEnd;
 
   /// Der Teaser, nach dem Beantworten der Titel (`daily-story.jsx:400`).
   final String headline;
@@ -54,7 +68,7 @@ final class MapDailyInvite {
   final bool hiddenToday;
 
   /// Ob das Tutorial noch kommt oder läuft (`tourReady && !tourAllDone`).
-  final bool duringTour;
+  final bool duringTutorial;
 
   /// Der Daily-Tag des Servers, an dem die Geschichte gilt. Danach richtet
   /// sich, ob die Blase „Heute“ heute schon kam (P56).
@@ -70,8 +84,11 @@ final class MapDailyInvite {
       other.allRead == allRead &&
       other.eligible == eligible &&
       other.hiddenToday == hiddenToday &&
-      other.duringTour == duringTour &&
-      other.day == day;
+      other.duringTutorial == duringTutorial &&
+      other.day == day &&
+      other.pictureAsset == pictureAsset &&
+      other.gradientStart == gradientStart &&
+      other.gradientEnd == gradientEnd;
 
   @override
   int get hashCode => Object.hash(
@@ -82,8 +99,11 @@ final class MapDailyInvite {
     allRead,
     eligible,
     hiddenToday,
-    duringTour,
+    duringTutorial,
     day,
+    pictureAsset,
+    gradientStart,
+    gradientEnd,
   );
 }
 
@@ -147,7 +167,7 @@ bool showsDailyBalloon(
 }) =>
     invite != null &&
     invite.eligible &&
-    !invite.duringTour &&
+    !invite.duringTutorial &&
     !huntActive &&
     inMoment;
 

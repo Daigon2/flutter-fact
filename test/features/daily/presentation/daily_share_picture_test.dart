@@ -21,7 +21,8 @@ void main() {
     'm': DailyCityInfo(
       name: 'München',
       names: <String, String>{'en': 'Munich'},
-      gradient: (0xFF112233, 0xFF445566),
+      gradientStart: 0xFF112233,
+      gradientEnd: 0xFF445566,
     ),
   };
 

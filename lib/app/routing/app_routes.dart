@@ -54,12 +54,15 @@ import 'package:fact_app/app/daily/map_daily_composition.dart';
 import 'package:fact_app/app/kiosk/avatar_outfit_composition.dart';
 import 'package:fact_app/app/kiosk/kiosk_nudge_composition.dart';
 import 'package:fact_app/app/moderation/moderation_composition.dart';
+import 'package:fact_app/app/new_features/new_features.dart';
 import 'package:fact_app/app/onboarding/onboarding_host.dart';
 import 'package:fact_app/app/onboarding/onboarding_providers.dart';
 import 'package:fact_app/app/profile/passport_values.dart';
 import 'package:fact_app/app/puzzles/fact_puzzle_page.dart';
 import 'package:fact_app/app/puzzles/hunt_puzzle_page.dart';
 import 'package:fact_app/app/routing/fact_detail_composition.dart';
+import 'package:fact_app/app/routing/new_feature_route.dart';
+import 'package:fact_app/app/routing/sheet_transition_page.dart';
 import 'package:fact_app/app/shell/app_shell.dart';
 import 'package:fact_app/app/shell/branch_cross_fade.dart';
 import 'package:fact_app/app/shell/reading_mode.dart';
@@ -87,10 +90,12 @@ import 'package:fact_app/features/creator/presentation/widgets/my_stories_sectio
 import 'package:fact_app/features/daily/presentation/daily_map_switch.dart';
 import 'package:fact_app/features/daily/presentation/daily_page.dart';
 import 'package:fact_app/features/daily/presentation/daily_today_row.dart';
+import 'package:fact_app/features/discovery/domain/location_status.dart';
 import 'package:fact_app/features/discovery/presentation/discovery_anchors.dart';
 import 'package:fact_app/features/discovery/presentation/fact_collect_booking.dart';
 import 'package:fact_app/features/discovery/presentation/fact_collect_decision.dart';
 import 'package:fact_app/features/discovery/presentation/fact_proximity.dart';
+import 'package:fact_app/features/discovery/presentation/notifiers/location_access_providers.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/map_flight_requests.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/user_location_providers.dart';
 import 'package:fact_app/features/discovery/presentation/pages/map_page.dart';
@@ -104,7 +109,9 @@ import 'package:fact_app/features/facts/domain/entities/fact.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_coordinates.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_id.dart';
 import 'package:fact_app/features/facts/presentation/pages/fact_page.dart';
+import 'package:fact_app/features/facts/presentation/pages/then_and_now_page.dart';
 import 'package:fact_app/features/facts/presentation/widgets/fact_story_preview.dart';
+import 'package:fact_app/features/facts/presentation/widgets/then_and_now_button.dart';
 import 'package:fact_app/features/identity/domain/entities/auth_session.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/auth_providers.dart';
 import 'package:fact_app/features/identity/presentation/pages/login_page.dart';
@@ -437,6 +444,16 @@ class FactRoute extends GoRouteData with $FactRoute {
   /// Zeile tiefer und nirgendwo sonst.
   final int factId;
 
+  /// Kommt herein wie in der PWA, siehe [SheetEntrance] (P123).
+  @override
+  Page<void> buildPage(BuildContext context, GoRouterState state) =>
+      sheetTransitionPage(
+        context: context,
+        state: state,
+        entrance: SheetEntrance.fact,
+        child: build(context, state),
+      );
+
   @override
   Widget build(BuildContext context, GoRouterState state) {
     return Consumer(
@@ -499,6 +516,16 @@ class FactRoute extends GoRouteData with $FactRoute {
               ).push<void>(context),
             ),
           ),
+          // F2: ohne den Schalter gibt es weder Knopf noch Frage.
+          thenAndNow:
+              ref.watch(newFeaturesProvider).contains(NewFeature.thenAndNow)
+              ? ThenAndNowButton(
+                  factId: FactId(factId),
+                  onOpen: () => unawaited(
+                    ThenAndNowRoute(factId: factId).push<void>(context),
+                  ),
+                )
+              : null,
           // P84: Melden und Blockieren gehören `moderation`.
           moderation: (Fact fact) => storyModerationActions(
             context,
@@ -732,7 +759,7 @@ class ProfileRoute extends GoRouteData with $ProfileRoute {
             origin: 'app.account.delete',
           ),
           onReplayTutorial: () {
-            ref.read(tourReplayProvider.notifier).request();
+            ref.read(tutorialReplayProvider.notifier).request();
             const MapRoute().go(context);
           },
           // P44b: der Kiosk gehört `progression` (Regel 8).
@@ -925,6 +952,16 @@ class FactPuzzleRoute extends GoRouteData with $FactPuzzleRoute {
   /// Die Stelle in der Liste der Akte, ab 1.
   final int number;
 
+  /// Kommt herein wie in der PWA, siehe [SheetEntrance] (P123).
+  @override
+  Page<void> buildPage(BuildContext context, GoRouterState state) =>
+      sheetTransitionPage(
+        context: context,
+        state: state,
+        entrance: SheetEntrance.puzzle,
+        child: build(context, state),
+      );
+
   @override
   Widget build(BuildContext context, GoRouterState state) => FactPuzzlePage(
     factId: factId,
@@ -936,6 +973,45 @@ class FactPuzzleRoute extends GoRouteData with $FactPuzzleRoute {
   );
 }
 
+/// „Damals & Heute“ zu einem Fakt, F2. Hinter `NEW_FEATURES`.
+///
+/// Neben der Shell wie das Rätsel, die Reiter lägen sonst auf dem Bild. Wer die
+/// Adresse direkt öffnet und den Fakt nicht hat, landet auf der Fakt-Seite.
+@TypedGoRoute<ThenAndNowRoute>(path: '/then-and-now/:factId')
+class ThenAndNowRoute extends GoRouteData with $ThenAndNowRoute {
+  /// Erzeugt die Route.
+  const ThenAndNowRoute({required this.factId});
+
+  /// `facts.id`, ein `int` aus demselben Grund wie bei [FactRoute].
+  final int factId;
+
+  @override
+  String? redirect(BuildContext context, GoRouterState state) =>
+      mapUnlessOn(context, NewFeature.thenAndNow);
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) {
+    void showFact() => FactRoute(factId: factId).go(context);
+    return Consumer(
+      builder: (BuildContext context, WidgetRef ref, Widget? child) =>
+          ThenAndNowPage(
+            factId: FactId(factId),
+            onClose: () => context.canPop() ? context.pop() : showFact(),
+            onUnavailable: showFact,
+            // F3: gefragt wird hier nie. Entzieht jemand die Freigabe, zählt
+            // auch die letzte Ortung nicht mehr.
+            position: ref.watch(locationAccessProvider) == LocationPhase.active
+                ? ref.watch(
+                    userLocationProvider.select(
+                      (UserLocationState state) => state.fix,
+                    ),
+                  )
+                : null,
+          ),
+    );
+  }
+}
+
 /// Das Rätsel einer Station der Schnitzeljagd, P21.
 @TypedGoRoute<HuntPuzzleRoute>(path: '/hunt/:stopIndex')
 class HuntPuzzleRoute extends GoRouteData with $HuntPuzzleRoute {
@@ -944,6 +1020,16 @@ class HuntPuzzleRoute extends GoRouteData with $HuntPuzzleRoute {
 
   /// Die Station, ab 0.
   final int stopIndex;
+
+  /// Kommt herein wie in der PWA, siehe [SheetEntrance] (P123).
+  @override
+  Page<void> buildPage(BuildContext context, GoRouterState state) =>
+      sheetTransitionPage(
+        context: context,
+        state: state,
+        entrance: SheetEntrance.puzzle,
+        child: build(context, state),
+      );
 
   @override
   Widget build(BuildContext context, GoRouterState state) => HuntPuzzlePage(
@@ -974,11 +1060,23 @@ class DailyRoute extends GoRouteData with $DailyRoute {
   /// Erzeugt die Route.
   const DailyRoute();
 
+  /// Kommt herein wie in der PWA, siehe [SheetEntrance] (P123).
+  @override
+  Page<void> buildPage(BuildContext context, GoRouterState state) =>
+      sheetTransitionPage(
+        context: context,
+        state: state,
+        entrance: SheetEntrance.daily,
+        child: build(context, state),
+      );
+
   @override
   Widget build(BuildContext context, GoRouterState state) => Consumer(
     builder: (BuildContext context, WidgetRef ref, Widget? child) => DailyPage(
       onClose: () => _closeToMap(context),
       onBackToMap: () => const MapRoute().go(context),
+      creditBuilder: (BuildContext context, String cityId) =>
+          dailyCityCredit(ref, cityId),
       // P64: „Mehr über …“ und die Reiseliste, über `lib/app/daily/`.
       onOpenCity: (String cityId) => openDailyCity(
         context,

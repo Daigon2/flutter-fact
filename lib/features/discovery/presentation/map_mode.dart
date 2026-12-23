@@ -64,7 +64,7 @@ enum MapMode {
   /// * `DiscoveryAnchors.knownMissing` nimmt die beiden Knopf-Anker auf,
   ///   solange er aus ist, damit ein fehlender Knopf nicht
   ///   in Debug anschlägt;
-  /// * `TourSteps.all` zeigt in Schritt 3 auf den Rundgang-Knopf, wenn er an
+  /// * `TutorialSteps.all` zeigt in Schritt 3 auf den Rundgang-Knopf, wenn er an
   ///   ist, und sonst auf den Spielen-Tab (P33).
   ///
   /// Ohne Umschalter bleibt der Modus bei [initial]; Leuchtfeuer und

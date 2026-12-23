@@ -4,9 +4,9 @@ import 'dart:convert';
 import 'package:fact_app/app/account/account_data_wipe.dart';
 import 'package:fact_app/app/account/account_deletion_marker.dart';
 import 'package:fact_app/app/bootstrap.dart';
-import 'package:fact_app/app/onboarding/key_value_tour_store.dart';
+import 'package:fact_app/app/onboarding/key_value_tutorial_store.dart';
 import 'package:fact_app/app/onboarding/onboarding_providers.dart';
-import 'package:fact_app/app/onboarding/tour_store.dart';
+import 'package:fact_app/app/onboarding/tutorial_store.dart';
 import 'package:fact_app/core/diagnostics/diagnostic_sink.dart';
 import 'package:fact_app/core/diagnostics/diagnostics_providers.dart';
 import 'package:fact_app/core/localization/app_language.dart';
@@ -76,6 +76,10 @@ import 'package:fact_app/features/settings/domain/appearance.dart';
 import 'package:fact_app/features/settings/domain/audio_mode_store.dart';
 import 'package:fact_app/features/settings/domain/audio_settings.dart';
 import 'package:fact_app/features/settings/domain/text_size.dart';
+import 'package:fact_app/features/tours/application/active_tour_providers.dart';
+import 'package:fact_app/features/tours/data/key_value_active_tour_store.dart';
+import 'package:fact_app/features/tours/domain/entities/saved_tour.dart';
+import 'package:fact_app/features/tours/domain/entities/tour_run.dart';
 import 'package:fact_app/map/presentation/avatar/avatar_motion.dart';
 import 'package:fact_app/map/presentation/avatar/avatar_outfit.dart';
 import 'package:fact_app/map/presentation/avatar/avatar_providers.dart';
@@ -87,6 +91,8 @@ import 'package:fact_app/services/location/device_position.dart';
 import 'package:fact_app/services/location/geolocator_location_service.dart';
 import 'package:fact_app/services/location/location_providers.dart';
 import 'package:fact_app/services/location/location_service.dart';
+import 'package:fact_app/services/orientation/orientation_providers.dart';
+import 'package:fact_app/services/orientation/rotation_sensor_orientation_service.dart';
 import 'package:fact_app/services/reachability/server_reachability.dart';
 import 'package:fact_app/services/share/link_sharer.dart';
 import 'package:fact_app/services/share/share_plus_link_sharer.dart';
@@ -101,6 +107,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 
+import '../features/tours/tour_run_fixtures.dart';
 import '../support/active_hunt_fixtures.dart';
 import '../support/fake_notifiers.dart';
 
@@ -130,7 +137,7 @@ void main() {
 
       await markTourDevice(preferences, now: now);
 
-      expect(KeyValueTourStore(preferences).firstLaunchAt(), now);
+      expect(KeyValueTutorialStore(preferences).firstLaunchAt(), now);
     });
 
     test('Startbildschirm schon gesehen: kein Neuling', () async {
@@ -140,7 +147,7 @@ void main() {
 
       await markTourDevice(preferences, now: now);
 
-      expect(KeyValueTourStore(preferences).firstLaunchAt(), isNull);
+      expect(KeyValueTutorialStore(preferences).firstLaunchAt(), isNull);
     });
 
     test('als Gast schon gesammelt: kein Neuling', () async {
@@ -150,7 +157,7 @@ void main() {
 
       await markTourDevice(preferences, now: now);
 
-      expect(KeyValueTourStore(preferences).firstLaunchAt(), isNull);
+      expect(KeyValueTutorialStore(preferences).firstLaunchAt(), isNull);
     });
   });
   // **Der Sprachdienst baut im Konstruktor einen Methodenkanal-Handler**,
@@ -592,6 +599,18 @@ void main() {
       );
     });
 
+    test('bindet orientationServiceProvider an den Kompass des Geräts', () {
+      // E-425: der Eintrag fehlte seit Schritt 14. Der Standard liefert nie
+      // eine Richtung, die Karte drehte sich also auf keinem Gerät mit.
+      final container = ProviderContainer(overrides: _overrides());
+      addTearDown(container.dispose);
+
+      expect(
+        container.read(orientationServiceProvider),
+        isA<RotationSensorOrientationService>(),
+      );
+    });
+
     test('ohne die Overrides liefert der Ortungsdienst nichts', () {
       // Die Gegenprobe, wie oben. `same` und nicht `isA`: der Standard ist eine
       // Konstante, damit ein Test ihn identifizieren kann.
@@ -740,17 +759,17 @@ void main() {
       expect(container.read(firstLaunchStoreProvider).hasLaunched(), isTrue);
     });
 
-    test('bindet tourStoreProvider an den übergebenen Speicher', () {
+    test('bindet tutorialStoreProvider an den übergebenen Speicher', () {
       final container = ProviderContainer(
         overrides: _overrides(
           preferences: InMemoryKeyValueStore(<String, Object>{
-            KeyValueTourStore.storageKey: true,
+            KeyValueTutorialStore.storageKey: true,
           }),
         ),
       );
       addTearDown(container.dispose);
 
-      expect(container.read(tourStoreProvider).hasSeenTour(), isTrue);
+      expect(container.read(tutorialStoreProvider).hasSeenTutorial(), isTrue);
     });
 
     test('fragt für die Erreichbarkeit den Server aus der Konfiguration '
@@ -962,6 +981,33 @@ void main() {
       expect(container.read(activeHuntStoreProvider).readActiveHunt(), hunt);
     });
 
+    test('bindet den Rundgang an Speicher und Konto (P125)', () {
+      String saved(int stops) =>
+          jsonEncode(SavedTourRun(runOf(stops)).toPayload());
+      final container = ProviderContainer(
+        overrides: [
+          ..._overrides(
+            preferences: InMemoryKeyValueStore(<String, Object>{
+              KeyValueActiveTourStore.storageKey: saved(2),
+              KeyValueActiveTourStore.storageKeyFor('u-1'): saved(5),
+            }),
+          ),
+          authSessionProvider.overrideWith(SignedOutSession.new),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      int stopsOf(String? account) => switch (container
+          .read(activeTourStoreForAccountProvider(account))
+          .read()) {
+        SavedTourRun(:final TourRun run) => run.stops.length,
+        _ => 0,
+      };
+      expect(stopsOf(null), 2);
+      expect(stopsOf('u-1'), 5);
+      expect(container.read(tourAccountProvider), isNull);
+    });
+
     test('bindet toneServiceProvider an die Tonwiedergabe', () {
       // Ohne diesen Override bleibt der Audio-Beacon stumm und spricht nur.
       final container = ProviderContainer(overrides: _overrides());
@@ -1134,7 +1180,10 @@ void main() {
         container.read(firstLaunchStoreProvider),
         isA<InMemoryFirstLaunchStore>(),
       );
-      expect(container.read(tourStoreProvider), isA<InMemoryTourStore>());
+      expect(
+        container.read(tutorialStoreProvider),
+        isA<InMemoryTutorialStore>(),
+      );
       expect(
         container.read(audioModeStoreProvider),
         isA<InMemoryAudioModeStore>(),

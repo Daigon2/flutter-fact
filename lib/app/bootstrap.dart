@@ -12,7 +12,8 @@ import 'package:fact_app/app/kiosk/kiosk_effects_composition.dart';
 import 'package:fact_app/app/launch/launch_veil.dart';
 import 'package:fact_app/app/licenses/bundled_licenses.dart';
 import 'package:fact_app/app/moderation/moderation_composition.dart';
-import 'package:fact_app/app/onboarding/key_value_tour_store.dart';
+import 'package:fact_app/app/new_features/new_features.dart';
+import 'package:fact_app/app/onboarding/key_value_tutorial_store.dart';
 import 'package:fact_app/app/onboarding/onboarding_providers.dart';
 import 'package:fact_app/app/startup_failure_app.dart';
 import 'package:fact_app/core/diagnostics/diagnostics_providers.dart';
@@ -101,6 +102,8 @@ import 'package:fact_app/features/settings/data/key_value_audio_settings_store.d
 import 'package:fact_app/features/settings/data/key_value_language_preference_store.dart';
 import 'package:fact_app/features/settings/data/key_value_text_size_store.dart';
 import 'package:fact_app/features/settings/domain/appearance.dart';
+import 'package:fact_app/features/tours/application/active_tour_providers.dart';
+import 'package:fact_app/features/tours/data/key_value_active_tour_store.dart';
 import 'package:fact_app/map/presentation/avatar/avatar_motion.dart';
 import 'package:fact_app/map/presentation/avatar/avatar_providers.dart';
 import 'package:fact_app/services/audio/audioplayers_tone_service.dart';
@@ -114,6 +117,8 @@ import 'package:fact_app/services/links/url_launcher_link_opener.dart';
 import 'package:fact_app/services/location/device_position.dart';
 import 'package:fact_app/services/location/geolocator_location_service.dart';
 import 'package:fact_app/services/location/location_providers.dart';
+import 'package:fact_app/services/orientation/orientation_providers.dart';
+import 'package:fact_app/services/orientation/rotation_sensor_orientation_service.dart';
 import 'package:fact_app/services/preferences/shared_preferences_key_value_store.dart';
 import 'package:fact_app/services/reachability/server_reachability.dart';
 import 'package:fact_app/services/reachability/socket_server_probe.dart';
@@ -179,6 +184,10 @@ Future<void> bootstrap({
   final Stopwatch launchClock = Stopwatch()..start();
   WidgetsFlutterBinding.ensureInitialized();
 
+  // P124: ein Tippfehler in `NEW_FEATURES` soll hier auffallen und nicht erst
+  // dort, wo jemand den ersten Schalter liest.
+  newFeaturesOf(newFeatureNames);
+
   // P95: Schriften und three.js auf der Lizenzseite.
   registerBundledLicenses();
 
@@ -243,7 +252,7 @@ Future<void> bootstrap({
 
 /// Markiert das Gerät für die Neulingsfrage des Tutorials (P33).
 ///
-/// Hier und nicht in `KeyValueTourStore`, weil nur die Komposition die
+/// Hier und nicht in `KeyValueTutorialStore`, weil nur die Komposition die
 /// Schlüssel der anderen Speicher kennt: „schon benutzt“ heißt wie in der
 /// Quelle (`app.jsx:90-91`) Startbildschirm gesehen, Tour gesehen oder als
 /// Gast etwas gesammelt. `fact_user` der Quelle gibt es hier nicht; die
@@ -251,7 +260,7 @@ Future<void> bootstrap({
 Future<void> markTourDevice(
   KeyValueStore preferences, {
   required DateTime now,
-}) => KeyValueTourStore(preferences).markDevice(
+}) => KeyValueTutorialStore(preferences).markDevice(
   now: now,
   usedBeforeKeys: const <String>[
     KeyValueFirstLaunchStore.storageKey,
@@ -356,6 +365,13 @@ List<Override> productionOverrides({
     locationServiceProvider.overrideWith(
       (ref) => const GeolocatorLocationService(),
     ),
+    // E-425: der Kompass. Fehlte seit Schritt 14; ohne diesen Override dreht
+    // sich die Karte nie mit, und nach fünf Sekunden gilt er als tot.
+    orientationServiceProvider.overrideWith(
+      (ref) => RotationSensorOrientationService(
+        sink: ref.watch(diagnosticSinkProvider),
+      ),
+    ),
     // P36: Freigabe lesen und erst nach der Erklärkarte erfragen. Ohne
     // diesen Override gälte der Standard „freigegeben“, und die Karte
     // zeigte nie die Erklärkarte und nie „Standort aus“.
@@ -385,7 +401,7 @@ List<Override> productionOverrides({
     // (`mapTourDone`, `screen-map.jsx:5856`). `discovery` sieht
     // `app/onboarding` nicht, die Komposition reicht die Antwort hinein.
     locationPrimeHeldProvider.overrideWith(
-      (ref) => ref.watch(tourPendingProvider),
+      (ref) => ref.watch(tutorialPendingProvider),
     ),
     // P08c: Sammeln bucht auf dem Server. Ohne diesen Override antwortet
     // jedes Sammeln mit `CollectUnavailable`, und Münzen blieben aus.
@@ -528,7 +544,7 @@ List<Override> productionOverrides({
     firstLaunchStoreProvider.overrideWithValue(
       KeyValueFirstLaunchStore(preferences),
     ),
-    tourStoreProvider.overrideWithValue(KeyValueTourStore(preferences)),
+    tutorialStoreProvider.overrideWithValue(KeyValueTutorialStore(preferences)),
     audioModeStoreProvider.overrideWithValue(
       KeyValueAudioModeStore(preferences),
     ),
@@ -637,6 +653,18 @@ List<Override> productionOverrides({
       ),
     ),
     huntAccountProvider.overrideWith(
+      (ref) => ref.watch(authSessionProvider).userId,
+    ),
+    // P125: Vorschlag und Rundgang je Konto. Die Umsetzung ordnet ihre
+    // Schreibaufträge selbst, deshalb genau eine je Konto.
+    activeTourStoreForAccountProvider.overrideWith(
+      (ref, String? account) => KeyValueActiveTourStore(
+        preferences,
+        sink: ref.watch(diagnosticSinkProvider),
+        account: account,
+      ),
+    ),
+    tourAccountProvider.overrideWith(
       (ref) => ref.watch(authSessionProvider).userId,
     ),
     // P09b: je Konto eine eigene Liste, der Gast unter dem Schlüssel der

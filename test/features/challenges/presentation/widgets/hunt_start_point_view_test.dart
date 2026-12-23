@@ -117,14 +117,8 @@ void main() {
 
       // `:3055`, in Großbuchstaben durch `textTransform` am Element (`:3054`).
       expect(find.text('SCHRITT 2 VON 2'), findsOneWidget);
-      expect(
-        find.text(stringsOf().text('challenge.hotspot.title')),
-        findsOneWidget,
-      );
-      expect(
-        find.text(stringsOf().text('challenge.hotspot.subtitle')),
-        findsOneWidget,
-      );
+      expect(find.text(stringsOf().text('hunt.spot.title')), findsOneWidget);
+      expect(find.text(stringsOf().text('hunt.spot.sub')), findsOneWidget);
     });
 
     testWidgets('der Zähler ist auf Englisch übersetzt', (
@@ -138,14 +132,13 @@ void main() {
   });
 
   group('Die Zeilen', () {
-    testWidgets('„Hier wo ich bin" trägt die gezählte Beschriftung', (
+    testWidgets('„Hier, wo ich bin“ trägt die gezählte Beschriftung', (
       WidgetTester tester,
     ) async {
       await pump(tester, options: _twoOptions);
 
-      expect(find.text('Hier wo ich bin'), findsOneWidget);
-      // `:3005`, mit Haken und nicht mit Diamant.
-      expect(find.text('Hohe Faktendichte ✓'), findsOneWidget);
+      expect(find.text('Hier, wo ich bin'), findsOneWidget);
+      expect(find.text('Viele Fakten in der Nähe'), findsOneWidget);
     });
 
     testWidgets('ein Hotspot trägt Name, Dichte und Fußweg', (
@@ -156,10 +149,7 @@ void main() {
       expect(find.text('Marienplatz'), findsOneWidget);
       // `${densityToLabel(h.density)} · ~${walkMin(h.dist)} Min Fußweg`,
       // `:3034`. Das Trennzeichen steht in der Quelle außerhalb des Textes.
-      expect(
-        find.text('Hohe Faktendichte 💎 · ~17 Min Fußweg'),
-        findsOneWidget,
-      );
+      expect(find.text('Viele Fakten · ca. 17 Min. zu Fuß'), findsOneWidget);
     });
 
     testWidgets('ohne Fußweg steht nur die Dichte da', (
@@ -176,7 +166,7 @@ void main() {
         ],
       );
 
-      expect(find.text('Mittlere Faktendichte ✨'), findsOneWidget);
+      expect(find.text('Einige Fakten'), findsOneWidget);
       expect(find.textContaining('·'), findsNothing);
     });
 
@@ -485,23 +475,56 @@ void main() {
   });
 
   group('Maße', () {
-    testWidgets('zwischen Überschrift und Unterzeile liegen dreizehn Pixel', (
+    testWidgets('Schriftgrößen wie im Prototyp', (WidgetTester tester) async {
+      await pump(tester, options: _twoOptions);
+      double sizeOf(String text) =>
+          tester.widget<Text>(find.text(text)).style!.fontSize!;
+      expect(sizeOf('SCHRITT 2 VON 2'), 12);
+      expect(sizeOf(stringsOf().text('hunt.spot.title')), 26);
+      expect(sizeOf(stringsOf().text('hunt.spot.sub')), 14);
+      expect(sizeOf('Marienplatz'), 15);
+      expect(sizeOf('Viele Fakten in der Nähe'), 13);
+      expect(sizeOf('Schnitzeljagd starten'), 16);
+      expect(sizeOf('Zurück'), 14);
+    });
+
+    testWidgets('Knöpfe sind mit dem Finger zu treffen', (
+      WidgetTester tester,
+    ) async {
+      await pump(tester, options: _twoOptions);
+      expect(
+        tester.getSize(find.byKey(HuntStartPointView.startKey)).height,
+        greaterThanOrEqualTo(48),
+      );
+      expect(
+        tester.getSize(find.byKey(HuntStartPointView.backKey)).height,
+        greaterThanOrEqualTo(44),
+      );
+
+      await pump(tester, options: const <HuntStartOption>[]);
+      expect(
+        tester.getSize(find.byKey(HuntStartPointView.backKey)).height,
+        greaterThanOrEqualTo(44),
+      );
+    });
+
+    testWidgets('zwischen Überschrift und Unterzeile liegen vierzehn Pixel', (
       WidgetTester tester,
     ) async {
       // `margin: '0 0 6px'` an der Überschrift (`:3057`) trifft auf den
       // oberen Standardrand des `<p>`, den `styles.css` nirgends zurücksetzt:
-      // `1em` bei `font-size: 13`, also 13. Ränder fallen zusammen, es gilt
-      // 13 und nicht 6.
+      // `1em` bei `font-size: 14`, also 14. Ränder fallen zusammen, es gilt
+      // 14 und nicht 6.
       await pump(tester, options: _twoOptions);
 
       final Rect title = tester.getRect(
-        find.text(stringsOf().text('challenge.hotspot.title')),
+        find.text(stringsOf().text('hunt.spot.title')),
       );
       final Rect subtitle = tester.getRect(
-        find.text(stringsOf().text('challenge.hotspot.subtitle')),
+        find.text(stringsOf().text('hunt.spot.sub')),
       );
 
-      expect(subtitle.top - title.bottom, closeTo(13, 0.01));
+      expect(subtitle.top - title.bottom, closeTo(14, 0.01));
     });
 
     testWidgets('zwischen zwei Zeilen liegen zehn Pixel', (

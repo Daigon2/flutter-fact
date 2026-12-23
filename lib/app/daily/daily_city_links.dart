@@ -8,10 +8,13 @@ library;
 import 'package:fact_app/app/city/city_flows.dart';
 import 'package:fact_app/core/async/detached_work.dart';
 import 'package:fact_app/features/city/application/city_intro_providers.dart';
+import 'package:fact_app/features/city/application/city_pictures.dart';
 import 'package:fact_app/features/city/application/city_providers.dart';
 import 'package:fact_app/features/city/domain/entities/city.dart';
 import 'package:fact_app/features/city/domain/entities/city_intro.dart';
+import 'package:fact_app/features/city/domain/entities/city_picture.dart';
 import 'package:fact_app/features/city/domain/value_objects/city_point.dart';
+import 'package:fact_app/features/city/presentation/widgets/city_picture_credit.dart';
 import 'package:fact_app/features/daily/application/daily_extras_providers.dart';
 import 'package:fact_app/features/daily/presentation/daily_city_extras.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/map_flight_requests.dart';
@@ -21,19 +24,42 @@ import 'package:fact_app/map/domain/map_position.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// Für `dailyCitiesProvider`: jede Stadt aus `app.cities` nach Kennung.
+/// Für `dailyCitiesProvider`: jede Stadt aus `app.cities` nach Kennung, mit
+/// Bild und Verlauf der Willkommenskarte ihres Intros.
 Map<String, DailyCityInfo> dailyCitiesOf(Ref ref) => <String, DailyCityInfo>{
   for (final City city in ref.watch(citiesProvider).value ?? const <City>[])
-    city.id.value: DailyCityInfo(
-      name: city.name,
-      names: city.names,
-      hasIntro: cityIntroOf(city.slug) != null,
-      gradient: switch (cityIntroOf(city.slug)?.cards.firstOrNull) {
-        final CityIntroCard card => (card.gradientStart, card.gradientEnd),
-        null => null,
-      },
-    ),
+    city.id.value: dailyCityInfoOf(city),
 };
+
+/// [city], wie die Geschichte des Tages sie zeigt.
+DailyCityInfo dailyCityInfoOf(City city) {
+  final CityIntroCard? welcome = cityIntroOf(city.slug)?.welcome;
+  return welcome == null
+      ? DailyCityInfo(name: city.name, names: city.names)
+      : DailyCityInfo(
+          name: city.name,
+          names: city.names,
+          hasIntro: true,
+          pictureAsset: cityPictureOf(welcome)?.assetPath,
+          gradientStart: welcome.gradientStart,
+          gradientEnd: welcome.gradientEnd,
+        );
+}
+
+/// Der Nachweis zum Bild der Stadt [cityId] im Kopf des Vollbilds (P95),
+/// `null` ohne Bild.
+Widget? dailyCityCredit(WidgetRef ref, String cityId) {
+  final City? city = (ref.read(citiesProvider).value ?? const <City>[])
+      .where((City c) => c.id.value == cityId)
+      .firstOrNull;
+  final CityIntroCard? welcome = city == null
+      ? null
+      : cityIntroOf(city.slug)?.welcome;
+  final CityPicture? picture = welcome == null ? null : cityPictureOf(welcome);
+  return picture == null
+      ? null
+      : CityPictureCreditBadge(picture: picture, tint: CityPictureTint.none);
+}
 
 /// Für `dailyCollectedFactIdsProvider`: die Sammlung des Kontos oder Gastes.
 Set<int> dailyCollectedOf(Ref ref) => <int>{

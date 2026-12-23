@@ -171,6 +171,9 @@ class _NoopCameraDriver implements MapCameraDriver {
 
   @override
   Future<bool?> jump(MapCameraView target) async => null;
+
+  @override
+  Future<void> setTopInset(double insetInScreenPixels) async {}
 }
 
 /// Ein `MapOverlayDriver`, der nichts tut. Reicht, um eine Überlagerung

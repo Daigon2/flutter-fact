@@ -1,8 +1,11 @@
+import 'dart:math' as math;
+
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
-import 'package:fact_app/features/challenges/presentation/challenge_genre.dart';
+import 'package:fact_app/core/widgets/longest_word.dart';
+import 'package:fact_app/features/facts/application/fact_topic.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -21,8 +24,15 @@ class ChallengeGenreFilter extends ConsumerWidget {
     super.key,
   });
 
-  /// `gridTemplateColumns: 'repeat(4, 1fr)'`, `:1555`.
+  /// `gridTemplateColumns: 'repeat(4, 1fr)'`, `:1555`. Passt ein Wort nicht in
+  /// die Kachel, sind es weniger.
   static const int columns = 4;
+
+  /// `minHeight: 52` an einer Kachel.
+  static const double tileMinHeight = 52;
+
+  /// `minHeight: 44` an der Kopfzeile und am Knopf darin.
+  static const double headerMinHeight = 44;
 
   /// `gap: 6` im Gitter, `:1555`.
   static const double gridGap = 6;
@@ -45,8 +55,8 @@ class ChallengeGenreFilter extends ConsumerWidget {
   /// `gap: 2` zwischen Sinnbild und Beschriftung, `:1560`.
   static const double tileGap = 2;
 
-  /// `marginTop: 5` über der Hinweiszeile, `:1573`.
-  static const double hintTopSpacing = 5;
+  /// `marginTop: 6` über der Hinweiszeile.
+  static const double hintTopSpacing = 6;
 
   /// Der Knopf, der die Auswahl leert, für Tests.
   static const Key clearKey = Key('challenge-genre-clear');
@@ -55,14 +65,13 @@ class ChallengeGenreFilter extends ConsumerWidget {
   static const Key hintKey = Key('challenge-genre-hint');
 
   /// Die Kachel zu [genre], für Tests.
-  static Key tileKey(ChallengeGenre genre) =>
-      Key('challenge-genre-${genre.name}');
+  static Key tileKey(FactTopic genre) => Key('challenge-genre-${genre.name}');
 
   /// Die gewählten Themen. Leer heißt: kein Filter.
-  final Set<ChallengeGenre> selected;
+  final Set<FactTopic> selected;
 
   /// Schaltet ein Thema um, `:1973`.
-  final ValueChanged<ChallengeGenre> onToggle;
+  final ValueChanged<FactTopic> onToggle;
 
   /// Leert die Auswahl.
   ///
@@ -83,36 +92,52 @@ class ChallengeGenreFilter extends ConsumerWidget {
       children: <Widget>[
         Padding(
           padding: const EdgeInsets.only(bottom: headerBottomSpacing),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: <Widget>[
-              Flexible(
-                child: Text(
-                  strings.text('challenge.setup.topicsLabel'),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: headerMinHeight),
+            // Bei größter Schrift rutscht der Knopf unter die Überschrift.
+            child: Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              runAlignment: WrapAlignment.center,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: <Widget>[
+                Text(
+                  strings.text('challenge.genre.title'),
                   style: FactTypography.heading.copyWith(
-                    fontSize: 13,
+                    fontSize: 14,
                     color: colors.ink,
                   ),
                 ),
-              ),
-              if (!allClear)
-                GestureDetector(
-                  key: clearKey,
-                  behavior: HitTestBehavior.opaque,
-                  onTap: onClear,
-                  child: Text(
-                    strings.text('challenge.setup.topicsClear'),
-                    style: FactTypography.bodyText.copyWith(
-                      fontSize: 11,
-                      // `color: 'var(--stamp)'`, `:1549`.
-                      color: colors.redText,
+                if (!allClear)
+                  Semantics(
+                    button: true,
+                    child: GestureDetector(
+                      key: clearKey,
+                      behavior: HitTestBehavior.opaque,
+                      onTap: onClear,
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(
+                          minHeight: headerMinHeight,
+                        ),
+                        child: Center(
+                          widthFactor: 1,
+                          child: Text(
+                            strings.text('challenge.genre.all'),
+                            style: FactTypography.bodyText.copyWith(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                              // `color: 'var(--stamp)'`, `:1549`.
+                              color: colors.redText,
+                            ),
+                          ),
+                        ),
+                      ),
                     ),
                   ),
-                ),
-            ],
+              ],
+            ),
           ),
         ),
-        _grid(context, strings, colors),
+        _grid(strings, colors),
         if (!allClear)
           Padding(
             key: hintKey,
@@ -120,7 +145,7 @@ class ChallengeGenreFilter extends ConsumerWidget {
             child: Text(
               strings.plural('challenge.genre.filtered', selected.length),
               style: FactTypography.bodyText.copyWith(
-                fontSize: 10,
+                fontSize: 12,
                 color: colors.ink2,
               ),
             ),
@@ -129,12 +154,36 @@ class ChallengeGenreFilter extends ConsumerWidget {
     );
   }
 
-  /// Vier Spalten, zwei Zeilen, `:1555-1571`.
+  /// Vier Spalten, zwei Zeilen, `:1555-1571`. Bräche „Persönlichkeit“ mitten
+  /// im Wort, sind es so viele Spalten weniger, bis es passt.
   ///
   /// `IntrinsicHeight` je Zeile, weil ein CSS-Gitter alle Zellen einer Zeile
   /// gleich hoch macht und „Persönlichkeit" mehr Zeilen braucht als „Natur".
-  Widget _grid(BuildContext context, AppStrings strings, FactColors colors) {
-    final List<ChallengeGenre> genres = ChallengeGenre.values;
+  Widget _grid(AppStrings strings, FactColors colors) => LayoutBuilder(
+    builder: (BuildContext context, BoxConstraints constraints) {
+      final double longest = FactTopic.values
+          .map(
+            (FactTopic genre) => longestWordWidth(
+              context,
+              strings.text(genre.labelKey),
+              _labelStyle(colors.ink),
+            ),
+          )
+          .reduce(math.max);
+      int count = columns;
+      while (count > 1 &&
+          (constraints.maxWidth - gridGap * (count - 1)) / count -
+                  tilePadding.horizontal -
+                  2 * tileBorderWidth <
+              longest) {
+        count--;
+      }
+      return _rows(count, strings, colors);
+    },
+  );
+
+  Widget _rows(int columns, AppStrings strings, FactColors colors) {
+    final List<FactTopic> genres = FactTopic.values;
     final List<Widget> rows = <Widget>[];
     for (int start = 0; start < genres.length; start += columns) {
       if (rows.isNotEmpty) {
@@ -161,7 +210,10 @@ class ChallengeGenreFilter extends ConsumerWidget {
     return Column(mainAxisSize: MainAxisSize.min, children: rows);
   }
 
-  Widget _tile(ChallengeGenre genre, AppStrings strings, FactColors colors) {
+  TextStyle _labelStyle(Color color) =>
+      FactTypography.heading.copyWith(fontSize: 11, height: 1.2, color: color);
+
+  Widget _tile(FactTopic genre, AppStrings strings, FactColors colors) {
     final bool on = selected.contains(genre);
     return GestureDetector(
       key: tileKey(genre),
@@ -169,7 +221,7 @@ class ChallengeGenreFilter extends ConsumerWidget {
       onTap: () => onToggle(genre),
       child: DecoratedBox(
         decoration: BoxDecoration(
-          // Gewählt trägt die Kachel weiße Schrift in 9 Pixeln: auf `red`
+          // Gewählt trägt die Kachel weiße Schrift in 11 Pixeln: auf `red`
           // maß die 4,2 : 1, auf `redFill` 4,6 (J45, P67).
           color: on ? colors.redFill : colors.surface,
           borderRadius: const BorderRadius.all(Radius.circular(tileRadius)),
@@ -178,23 +230,23 @@ class ChallengeGenreFilter extends ConsumerWidget {
             width: tileBorderWidth,
           ),
         ),
-        child: Padding(
-          padding: tilePadding,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: <Widget>[
-              Text(genre.emoji, style: const TextStyle(fontSize: 16)),
-              const SizedBox(height: tileGap),
-              Text(
-                strings.text(genre.labelKey),
-                textAlign: TextAlign.center,
-                style: FactTypography.heading.copyWith(
-                  fontSize: 9,
-                  height: 1.2,
-                  color: on ? const Color(0xFFFFFFFF) : colors.ink,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: tileMinHeight),
+          child: Padding(
+            padding: tilePadding,
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                Text(genre.emoji, style: const TextStyle(fontSize: 16)),
+                const SizedBox(height: tileGap),
+                Text(
+                  strings.text(genre.labelKey),
+                  textAlign: TextAlign.center,
+                  style: _labelStyle(on ? const Color(0xFFFFFFFF) : colors.ink),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

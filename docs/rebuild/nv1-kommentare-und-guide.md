@@ -1,7 +1,7 @@
 # Kommentare, Herzen und Fragen zum Ort (P129, P130)
 
-Stand 23.12.2026. Analyse vor dem Bauen, es gibt noch keinen Code und keine Migration dazu. Pfade mit `pwa:` meinen
-`02_Frontend/app/` im Lese-Repo.
+Stand 23.12.2026, am selben Tag von außen nachgeprüft. Es gibt noch keinen Code und keine Migration dazu. Pfade mit
+`pwa:` meinen `02_Frontend/app/` im Lese-Repo. Fälle, Tests und Texte in beiden Sprachen: `nv1-kommentare-faelle.md`.
 
 Zwei Verwechslungen vorweg. `p25-kommentare.md` handelt von Kommentaren im Quellcode und hilft hier nicht. Und was der Bauplan
 „KI-Guide“ oder „Frag Claude“ nennt, heißt im Prototyp seit Oktober „Erfahre mehr über diesen Ort“. Weil „Audio-Guide“ in der
@@ -60,7 +60,12 @@ Teil von P130c.
 | E-418 | **300 Coins für nichts.** Der Kauf erhöht nur den Zähler im Gerät (10 auf 15). Der Server hört trotzdem bei 10 auf, die gekaufte Frage scheitert also. | `pwa:screen-profil.jsx:529`, ausprobiert; Grenze in `2026-06-20_ai_proxy.sql:21-31`, gelesen | Abbuchen und Gutschreiben in einem Befehl auf dem Server |
 | E-419 | **Der KI-Zugang steht jedem Konto offen.** Modell, Anweisung und Verlauf kommen vom Gerät. Wer die Adresse kennt, nutzt damit das teuerste Modell für beliebige Zwecke. Die Rückgabe `ai_refund()` darf ebenfalls jeder aufrufen: eine Frage stellen, eine zurückgeben, ohne Ende. | `functions/llm/index.ts:60-62`, `2026-06-20_ai_proxy.sql:53-54`, gelesen | Das Gerät schickt nur Fakt, Sprache und Frage; zurückgeben kann nur die Function |
 | E-420 | **Die KI erzählt aus dem Gedächtnis.** Die Anweisung verlangt „etwas NEUES“ über den Text hinaus, mit Namen und Jahreszahlen, ohne Quelle, und verbietet, mit einer Wissenslücke zu enden. Das ist eine Einladung zum Erfinden. Kein Hinweis sagt, dass eine KI antwortet und wohin die Frage geht. | `pwa:api.jsx:360-378` | Nur aus geprüften Texten antworten, mit Beleg, Kennzeichnung und Einwilligung |
-| E-424 | **Unsere Wortliste für Benutzernamen passt nicht auf Kommentare.** Sie würde „die Mauer ist dick“ und „in der Nazizeit“ ablehnen. | `20261222120000_report_block.sql:79-96` | Eigene Liste, und ein Treffer lehnt nicht ab, er schickt den Text zur Prüfung |
+| E-424 | **Unsere Wortliste für Benutzernamen passt nicht auf Kommentare.** Sie sucht ihre Einträge überall im Text und würde „1488 war die Frauenkirche fertig“, „in der Nazizeit“, „St. Ignazius“ und „ein Ansporn“ ablehnen (`1488`, `nazi`, `porn`). Umgekehrt fände sie „dick“ nie, weil sie Wörter nur an Unterstrichen trennt. | `20261222120000_report_block.sql:79-96` und `:123-134`, gelesen | Eigene Liste, eigener Vergleich, und ein Treffer lehnt nicht ab, er schickt den Text zur Prüfung |
+| E-445 | **„Gesammelt“ beweist keinen Besuch.** `record_offline_collection` nimmt jeden veröffentlichten Fakt ohne Ort an, für Funde im Funkloch und aus der Gastzeit. Mit einer veränderten App gilt damit alles als gesammelt. Die erste Fassung dieses Plans hielt das für einen Schutz gegen Coins ohne Weg. | `20261022102352_collection_progression_foundation.sql:101-112`, gelesen | Schreiben darf, wer gesammelt hat. Coins nur, wenn der Server den Besuch geprüft hat (`confirmed_at`) |
+| E-446 | **Quittungen vergessen nichts.** `command_finish` legt die ganze Antwort in `private.command_receipts` ab, und die Tabelle lässt weder Ändern noch Löschen zu. Gäbe `post_comment` den Kommentar zurück, bliebe sein Text nach dem Löschen liegen. | `20261021225158_editorial_puzzles.sql:275-282`, `20261021225153_foundation.sql:93` | Quittungen tragen nur Kennung, Zustand und Zahlen, nie Text |
+| E-447 | **Eine Meldung mit vielen Emojis scheitert, und die App sagt „gibt es nicht mehr“.** Das Feld zählt sichtbare Zeichen, der Server Codepunkte, ein Familien-Emoji sind bis zu sieben. Der Server antwortet `22023`, das die App immer als verschwundenes Ziel liest. Steht heute schon so in der App. | `moderation_actions.dart:350`, `supabase_moderation_repository.dart:161`, `20261222120000_report_block.sql:152`, gelesen | Kommentare zählen auf beiden Seiten Codepunkte. Das Meldeblatt bekommt dieselbe Zählung in P129e |
+| E-448 | **Unser Rahmen für Functions trägt keine Ortsfrage.** `_shared/http.ts` nimmt höchstens 2.048 **Byte** an, Rückfrage samt voriger Antwort sind gut 7.000. Er reicht das Token der Person nicht weiter, und `guestFunctionsProvider` in der App schickt gar keins mit. Jeden unerwarteten Fehler nennt er `upstream_down`. Der erste Entwurf wollte ihn unverändert nehmen. | `_shared/http.ts:55-95`, `supabase_providers.dart`, gelesen | Größe je Function, Anfragekopf an `answer`, neue Kürzel. In der App `EdgeFunctionCall` mit den Functions der angemeldeten Sitzung |
+| E-449 | **Ein einziger Beleg deckte vier erfundene Sätze.** Der erste Entwurf zeigte jede Antwort, die irgendwo ein Zitat trägt. Die Schnittstelle liefert aber Blöcke mit und ohne Beleg im Wechsel und sichert nur zu, dass die Stelle im Dokument existiert, nicht, dass sie den Satz stützt. | Anthropic, Seite „Citations“, gelesen 23.12.2026 | Beleg je Satz, Zahlen werden verglichen, der Rest wird im Fragensatz gemessen |
 
 Drei Schwächen ohne Nummer. Überschrift und Zähler der Ortsfragen und die Zeit am Kommentar stehen in nur 11 px
 Schreibmaschinenschrift. Die Liste mit eigenem Scrollfenster in einer scrollenden Seite fängt den Finger ein. Und 2 Coins sofort
@@ -75,84 +80,217 @@ für jeden Text laden dazu ein, bei jedem Fakt „Erster“ zu schreiben.
 | **Kommentar** | kurzer Text eines Kontos unter einem Fakt, ein Beitrag ohne Antwortkette | Geschichte (wird ein eigener Fakt) |
 | **Herz** | „gefällt mir“ zu einem Fakt | Merken (persönliche Liste) |
 | **wartend, sichtbar, abgelehnt, entfernt, gelöscht** | die fünf Zustände. Abgelehnt war nie zu sehen, entfernt schon. Gelöscht hat die Person selbst | |
-| **vertrautes Konto** | drei freigegebene Kommentare und seit 90 Tagen keiner abgelehnt oder entfernt | Rolle der Redaktion |
+| **vertrautes Konto** | mindestens drei von Menschen freigegebene Kommentare, und in den letzten 90 Tagen keiner abgelehnt oder entfernt | Rolle der Redaktion |
+| **milder Grund** | „überholt“ oder „verrät ein Rätsel“. Der Kommentar geht weg, das Vertrauen bleibt | die übrigen Gründe |
 | **Ortsfrage** | eine Frage an die KI zu genau einem Fakt | Rätsel, Audio-Guide |
 | **Ortsblatt** | von uns geprüfter Hintergrundtext zu einem Fakt, nur für Ortsfragen | Fakttext |
+| **belegt** | der Satz trägt mindestens ein Zitat aus Fakttext oder Ortsblatt, und seine Zahlen stehen in der zitierten Stelle | wahr |
 | **Beleg** | der Absatz unserer Texte, auf den sich die Antwort stützt | Quelle (die fremde Seite dahinter) |
-| **Vorrat** | freie Fragen der Woche plus gekaufte | Coins |
+| **Vorrat** | freie Fragen der Woche plus gekaufte | Coins, und das Budget (unser Geld) |
 
 ### Kommentare und Herzen
 
-- **Lesen** dürfen alle, auch Gäste, aber erst auf der offenen Faktseite. Vorher könnte ein Kommentar die Pointe verraten. Unter
-  dem Fakt stehen die neuesten drei, „Alle 12 Kommentare“ öffnet ein Blatt mit dem Rest. Aussehen von Karte, Feld und Pfeil wie
-  im Prototyp.
-- **Schreiben** darf, wer ein Konto mit Benutzernamen hat und den Fakt gesammelt oder selbst geschrieben hat. Das passt zum
-  Spiel („ich war dort“) und nimmt Werbekonten den Anreiz.
-- **1 bis 500 Zeichen**, ab 400 läuft ein Zähler mit. Keine Links. 10 Kommentare in 24 Stunden, 3 je Fakt. Derselbe Text an zwei
-  Fakten am selben Tag wird abgelehnt.
-- **Erst prüfen, dann zeigen:** der eigene Kommentar steht sofort da, mit „Wird noch geprüft, nur du siehst ihn“. Ein vertrautes
-  Konto erscheint gleich für alle, außer die Wortliste schlägt an (J153).
-- **Ablehnen und Entfernen** nennen einen Grund. Die Person sieht ihren Text mit Grund und dem Weg zum Widerspruch per Mail.
-  Still verschwinden lassen wir nichts.
-- **2 Coins** je Fakt einmal, erst wenn der Kommentar sichtbar wird, höchstens fünfmal am Tag. Löschen und neu schreiben zahlt
-  nicht noch einmal (J154).
-- **Herz** zählt je Konto einmal. Die Zahl steht erst ab 1 da. Bei Gästen bleibt das Herz auf dem Gerät und geht beim Anmelden
-  mit, wie heute schon die Merkliste.
-- **Verfasserin benachrichtigen:** in „Meine Geschichten“ steht „2 neue Kommentare“, am Reiter ein Punkt. Keine Push-Nachricht,
-  denn die hat weder der Prototyp noch die App. Schreibt sie selbst unter ihre Geschichte, bekommt sie nur dann ein Zeichen als
-  Verfasserin, wenn ihr Name dort ohnehin steht. Sonst verriete der Kommentar, von wem die Geschichte ist.
-- **Archivierter Fakt:** wer ihn gesammelt hat, liest die Kommentare weiter. Neue gehen nicht.
-- **Sprachen:** gemischt in einer Liste. Ein deutscher Kommentar trägt bei englischer App das Zeichen „DE“ und wird vom Vorleser
-  deutsch gesprochen. Übersetzt wird nicht.
-- **Ohne Netz:** zuletzt Geladenes bleibt lesbar, der Entwurf bleibt je Fakt auf dem Gerät. Keine Warteschlange, die Stunden
-  später etwas veröffentlicht. Derselbe Entwurf übersteht den Weg durch die Anmeldung, damit ist der verlorene Gasttext behoben.
-- **Was wegbleibt:** Antworten auf Kommentare, Erwähnungen mit @, Bilder, Bearbeiten, Herzen an Kommentaren. Jedes davon macht
-  aus der Faktseite ein Forum, das jemand hüten muss.
+- **Lesen** dürfen alle, auch Gäste, aber nur, wo der ganze Text offen ist (`canReadAll` der Akte: gesammelt oder vor Ort).
+  Vorher könnte ein Kommentar die Pointe verraten. Das ist eine Regel der App und kein Geheimnis: der Server kann einen Gast
+  nicht nach seinem Ort fragen. Wie im Prototyp steht die Zeile mit Herz und „💬 12 Kommentare“ gleich unter dem Text, ein Tipp
+  auf die Zahl springt hinunter. Ganz unten, nach Rätseln, Quellen und „Geschichte melden“, folgen Feld und die neuesten drei.
+  „Alle 12 Kommentare“ öffnet ein Blatt, das je 20 nachlädt. Karte, Feld und Pfeil sehen aus wie im Prototyp.
+- **Die Verfasserin** liest die Kommentare ihrer Geschichte auch über „Meine Geschichten“. Sie hat sie oft nie gesammelt, und
+  die Akte zeigt ihr dann nur den Anreißer.
+- **Schreiben** darf, wer ein Konto mit Benutzernamen hat und den Fakt gesammelt oder selbst geschrieben hat. Ob das geht und
+  warum nicht, sagt der Server in `can_comment`. Wer keinen Namen hat, wählt ihn an Ort und Stelle (heute geht das nur bei der
+  Registrierung).
+- **1 bis 500 Zeichen**, gezählt in Codepunkten nach dem Aufräumen, ab 400 läuft ein Zähler mit. 10 Kommentare in 24 Stunden,
+  gelöschte zählen mit. 3 je Fakt, gezählt werden nur wartende und sichtbare. Derselbe Text in 24 Stunden wird abgelehnt.
+- **Keine Links.** Abgelehnt wird nur, was sicher einer ist: `http://`, `https://`, `www.` oder ein kleingeschriebener Name mit
+  einer der Endungen com, net, org, info, eu, de, app, shop, io. „St.Peter“, „Hausnr.5“ und „fertig.Da“ gehen durch. Mail und
+  Telefonnummer gehen in die Prüfung.
+- **Erst prüfen, dann zeigen:** der eigene Kommentar steht sofort da, mit „Wird noch geprüft. Bis dahin siehst nur du ihn.“ Ein
+  vertrautes Konto erscheint gleich für alle, außer die Wortliste schlägt an (J153).
+- **Vertrauen verlieren:** nach einer Ablehnung oder Entfernung geht jeder neue Kommentar 90 Tage lang wieder in die Prüfung.
+  Schon sichtbare bleiben stehen. Damit trotzdem jemand hinsieht, hat die Prüfseite eine Liste „Sichtbar, noch nicht angesehen“,
+  und dort stehen Konten mit einer frischen Ablehnung oben. Milde Gründe zählen nicht.
+- **Schreibpause:** drei ernste Ablehnungen in 30 Tagen, und das Konto schreibt 30 Tage ab der drittletzten nichts Neues. Sonst
+  kostet jemand die Moderation jeden Tag zehn Texte. Lesen, Löschen und Herzen gehen weiter, und die App nennt das Datum.
+- **Ablehnen und Entfernen** nennen einen Grund. Den sieht die Person an der Geschichte **und** unter „Meine Kommentare“ im
+  Profil, samt dem Weg zum Widerspruch per Mail. Nur auf der Faktseite fände sie ihn nie: sie müsste noch einmal zu genau dieser
+  Geschichte gehen.
+- **„Meine Kommentare“** (`/profile/comments`) listet alles Eigene mit Zustand und Löschen. Ohne diese Seite käme niemand mehr an
+  seinen Text, sobald der Schalter aus, die Verfasserin blockiert oder die Geschichte archiviert ist.
+- **Ändern geht nicht**, nur löschen und neu schreiben. Der neue Text geht wieder in die Prüfung. Coins gibt es nicht noch einmal.
+- **2 Coins** je Konto und Fakt einmal, sobald der Kommentar zum ersten Mal sichtbar wird. Ob ein Kommentar zählt, steht schon
+  beim Abschicken fest: der Server hat den Besuch geprüft, für den Fakt wurde noch nie gezahlt, und in den 24 Stunden davor
+  zählten weniger als fünf. Hinge es am Tag der Freigabe, verlöre jemand Coins, weil wir langsam prüfen. Entfernen nimmt nichts
+  zurück (Bedingungen, Abschnitt 7). Das Feld nennt die 2 Coins nur, wenn `coins_possible` stimmt (J154).
+- **Herz** zählt je Konto einmal, Coins gibt es dafür nicht. Die Zahl steht erst ab 1 da und zählt alle, auch wen man blockiert
+  hat: sonst verriete die Zahl vor und nach dem Block, ob die Person ein Herz gegeben hat. Ein Gast sieht dieselbe Zahl, sein
+  eigenes Herz liegt am Gerät und zählt nicht mit. Beim Anmelden gehen Gastherzen ins Konto, nach dem Muster von
+  `savedFactsSyncProvider`: vereinigt, einzeln, und am Gerät verschwindet nur, was angekommen ist.
+- **Die Zahl der Kommentare** ist immer die Zahl derer, die dieselbe Person öffnen kann: sichtbar und nicht von ihr blockiert.
+  Wartende, abgelehnte und entfernte stecken in keiner Zahl, auch nicht in der für die Verfasserin.
+- **Verfasserin benachrichtigen:** in „Meine Geschichten“ steht „2 neue Kommentare“, am Reiter ein Punkt. Neu heißt: sichtbar
+  geworden, seit sie **diese** Geschichte zuletzt geöffnet hat. Zählte die Schreibzeit, fehlte jeder Kommentar, der einen Tag auf
+  die Prüfung wartet. Keine Push-Nachricht, denn die hat weder der Prototyp noch die App.
+- **Namenlos bleibt namenlos:** schreibt die Verfasserin unter ihre eigene Geschichte, trägt der Kommentar nur dann „Verfasserin“,
+  wenn ihr Name dort ohnehin steht. Die Regeln in `can_comment` sieht nur sie selbst.
+- **Archivierter Fakt:** wer ihn gesammelt oder geschrieben hat, liest weiter und löscht Eigenes. Neue Kommentare und neue Herzen
+  gehen nicht. Was schon wartet, wird noch entschieden.
+- **Korrigierter Fakt:** Kommentare bleiben, sie hängen am Fakt und nicht an einer Fassung. Meldet einer einen Fehler, den wir
+  behoben haben, nimmt ihn die Moderation mit dem milden Grund „überholt“ heraus.
+- **Sprachen:** gemischt in einer Liste. Gespeichert wird die Sprache der App beim Schreiben. Ein Kommentar in der anderen trägt
+  „DE“ oder „EN“ und wird vom Vorleser in seiner Sprache gesprochen. Wer mit deutscher App englisch schreibt, wird falsch
+  gekennzeichnet, das nehmen wir hin. Übersetzt wird nicht.
+- **Ohne Netz:** Geladenes bleibt lesbar, solange die App läuft. Auf das Gerät schreiben wir fremde Kommentare nicht, sonst
+  überlebten dort gelöschte und blockierte. Der eigene Entwurf bleibt je Fakt liegen, auch nach einem Absturz. Eine Warteschlange,
+  die Stunden später etwas veröffentlicht, gibt es nicht.
+- **Antwort verloren:** der Text ist vielleicht schon da. Das Feld wird gesperrt, und „Noch einmal senden“ schickt denselben Text
+  mit derselben Kennung, auch nach einem Neustart. Erst wenn klar ist, was galt, lässt sich der Text wieder ändern. Sonst stünde
+  er zweimal in leicht verschiedener Form da.
+- **Entwurf und Anmeldung:** der Entwurf des Gastes geht an das Konto, mit dem er sich von dieser Seite aus anmeldet, und nur für
+  diesen Fakt. Beim Abmelden verschwinden die Entwürfe des Kontos.
+- **Was wegbleibt:** Antworten auf Kommentare, Erwähnungen mit @, Bilder, Bearbeiten, Herzen an Kommentaren, das Fenster „Erste
+  Trophäe“ (im Schema gibt es keine Medaille für Kommentare). Kommentare stehen auch nicht im Leser des Reisebuchs.
+
+**Zustände eines Kommentars**
+
+| Von | Nach | Durch | Nebenwirkung |
+|---|---|---|---|
+| neu | wartend | Konto ohne Vertrauen, `review_mode = all`, oder ein Treffer der Liste, der in jeder Einstellung zur Prüfung führt | keine |
+| neu | sichtbar | vertrautes Konto oder `review_mode = none`, beides nur ohne Treffer | `visible_at`, Coins |
+| wartend | sichtbar | Moderation „freigeben“ | `visible_at`, `approved_at`, Coins |
+| wartend | abgelehnt | Moderation, mit Grund | `refused_at` |
+| sichtbar | entfernt | Moderation, mit Grund | `refused_at`, offene Meldungen dazu werden geschlossen |
+| sichtbar | sichtbar | Moderation „angesehen“ | `approved_at` |
+| abgelehnt, entfernt | sichtbar | Moderation nach Widerspruch | `refused_at` wieder leer, Coins, falls noch nie gezahlt |
+| wartend, sichtbar, abgelehnt, entfernt | gelöscht | die Person, jederzeit | Text weg, die Zeitpunkte bleiben |
+| abgelehnt, entfernt | gelöscht | sechs Monate nach der Entscheidung | Text und Notiz weg |
+
+Gelöscht ist das Ende. Jeder andere Zustand hat einen Weg hinaus. Jede andere Bewegung ist `40001`. Löscht jemand einen gemeldeten
+Kommentar, bevor die Moderation ihn liest, bleibt die Abschrift in der Meldung, und „entfernen“ trägt nur noch `refused_at` ein:
+wegräumen rettet kein Vertrauen. Weil gelöschte Zeilen ihre Zeitpunkte behalten, zählen auch frühere Freigaben weiter.
+
+**Zahlen**
+
+| Regel | Zahl | Genau an der Grenze | Woher |
+|---|---|---|---|
+| Länge | 1 bis 500 Codepunkte | 500 geht, 501 nicht | wie Meldungen (P84) |
+| je Konto | 10 in 24 Stunden | der elfte wartet, bis der erste 24 Stunden alt ist | wie Meldungen (P84) |
+| je Konto und Fakt | 3 wartende oder sichtbare | nach dem Löschen ist wieder Platz | Vorschlag |
+| Coins | 2, je Fakt einmal, 5 in 24 Stunden | der sechste zahlt nie, auch später nicht | 2 aus dem Prototyp, 5 Vorschlag |
+| Vertrauen | 3 Freigaben, 90 Tage ohne Ablehnung | genau 90 Tage nach der Ablehnung wieder vertraut | Vorschlag |
+| Schreibpause | 3 Ablehnungen in 30 Tagen | endet 30 Tage nach der drittletzten | Vorschlag |
+| Aufbewahrung | 6 Monate nach Ablehnung oder Entfernung | danach geht kein Widerspruch mehr | Mindestfrist für Beschwerden in Art. 20 DSA |
+| Seite | 3 auf der Akte, 20 im Blatt, höchstens 50 | | Prototyp zeigt alle, 3 ist Vorschlag |
+| neue Herzen | 500 in 24 Stunden | der Rest geht am nächsten Tag hoch | wie Blocks (P84), nur gegen Automaten |
+| Zeitgrenze | 15 Sekunden | danach gilt die Antwort als verloren | alle Adapter der App |
+
+Alle Zahlen stehen in `private.comment_settings`, außer Coins (Belohnungsregel), Seitenlänge und Zeitgrenze.
 
 ### Ortsfragen
 
 - **Wo:** wie im Prototyp auf der Lesebuchseite, dazu auf der Faktseite nach dem Sammeln. Beide zeigen dasselbe Bauteil. Es
-  erscheint nur, wenn der Fakt ein Ortsblatt hat.
+  erscheint nur, wenn der Fakt ein gültiges Ortsblatt hat. Vor dem Sammeln steht dort ein Hinweis statt des Feldes.
 - **Einwilligung vor der ersten Frage:** „Hier antwortet eine KI. Deine Frage und unsere Texte zu diesem Ort gehen dafür an
-  Anthropic in den USA. Schreib nichts Persönliches hinein.“ Mit „Einverstanden“ und „Lieber nicht“. In den Einstellungen
-  widerrufbar.
+  Anthropic in den USA. Schreib nichts Persönliches hinein.“ Mit „Einverstanden“ und „Lieber nicht“. Sie gilt für das Konto,
+  also auch auf dem zweiten Gerät, und für genau diesen Wortlaut: ändert sich Anbieter oder Text, steigt die Fassung, und die
+  App fragt neu. Wer sie in den Einstellungen widerruft, stellt keine Frage mehr. Eine Frage, die schon unterwegs ist, lässt
+  sich nicht zurückholen, ihre Antwort erscheint noch. Gekaufte Fragen bleiben liegen, bis die Person wieder zustimmt.
 - **Kennzeichnung:** über jeder Antwort steht „KI-Antwort“, darunter „Aus: Ortsblatt, Bau des Turms“ mit Link zur Quelle.
-  Daneben „Antwort melden“.
-- **Wahr bleiben:** die KI bekommt nur Fakttext und Ortsblatt als Dokumente mit eingeschalteter Zitierfunktion. **Kommt eine
-  Antwort ohne einen einzigen Beleg zurück, zeigt der Server sie nicht**, sondern „Dazu steht in unseren Texten nichts. Frag
-  gern etwas anderes zu diesem Ort.“ Das kostet keine Frage. Die Prüfung ist ein Vergleich im Code, kein guter Vorsatz im
-  Prompt. Sie sichert, dass es einen Beleg gibt, nicht, dass jeder Halbsatz stimmt. Das misst der Fragensatz aus P130c.
+  Daneben „Antwort melden“ mit dem Satz, dass Frage und Antwort dabei an uns gehen.
+- **Wahr bleiben:** die KI bekommt nur Fakttext und Ortsblatt als Dokumente mit eingeschalteter Zitierfunktion. Der Server prüft
+  danach im Code, nicht mit einer Bitte im Prompt:
+  1. Er zerlegt die Antwort in Sätze. Unbelegte Sätze am Anfang oder Ende („Gute Frage!“) fallen weg.
+  2. Steht ein unbelegter Satz mittendrin, bleibt nichts übrig, oder enthält der Text einen Link, eine Mailadresse oder eine
+     Telefonnummer, gibt es keine Antwort.
+  3. Jede Zahl in Ziffern muss in der zitierten Stelle **desselben** Satzes stehen. 1488 aus einer Stelle, die 1468 nennt,
+     fällt damit auf. „Vor 538 Jahren“ auch, obwohl es stimmt: lieber eine Antwort zu wenig.
+
+  Keine Antwort heißt: „Dazu steht in unseren Texten nichts. Frag gern etwas anderes zu diesem Ort.“ Das kostet keine Frage. Ob
+  ein Satz ohne Zahl zu seiner Stelle passt oder nur zur Hälfte belegt ist, kann der Code nicht sehen. Das misst der Fragensatz aus P130c.
 - **Warum ein Ortsblatt nötig ist:** in vier gemessenen Datensätzen des Prototyps hat ein Fakt im Mittel 700 bis 1.000 Zeichen.
   Wer den Text gerade gelesen hat, fragt nach etwas, das nicht darin steht. Allein auf dieser Grundlage käme meist „steht nicht
   in unseren Texten“ (J156).
-- **Vorrat:** 5 freie Fragen je Woche, neu ab Montag. 5 weitere für 300 Coins, höchstens zweimal je Woche. Gekaufte verfallen
+- **Sprache:** die KI antwortet in der Sprache der App, egal in welcher gefragt wurde. Gibt es das Ortsblatt nur in der
+  Grundsprache des Fakts, bekommt sie dieses, und die Überschrift am Beleg bleibt in dessen Sprache.
+- **Korrigiert, archiviert:** ein Ortsblatt gehört zu einer Fassung des Fakts. Wird der Fakt korrigiert, gilt es erst wieder nach
+  neuer Freigabe, sonst widerspräche die KI dem neuen Text. Archivierte Fakten beantworten nichts mehr.
+- **Fakten aus der Community:** ihr Text geht nicht an die KI, nur das Ortsblatt. Ein in einer Geschichte versteckter Befehl träfe
+  sonst andere Leute. Ohne Ortsblatt keine Ortsfragen.
+- **Vorrat:** 5 freie Fragen je Woche, 5 weitere für 300 Coins, höchstens zweimal je Woche. Die Woche beginnt Montag 0 Uhr in
+  **einer** Zeitzone für alle (Einstellung, Start `Europe/Berlin`). Die Uhr des Handys oder die Stadt des Fakts würden zu
+  doppelten Wochen einladen. Die App zeigt den Zeitpunkt in Ortszeit. Erst werden die freien verbraucht. Gekaufte verfallen
   nicht. Gezählt wird nur eine Frage mit Antwort (J157).
-- **Bremsen gegen Dauerfeuer:** 300 Zeichen je Frage, 10 Versuche je Stunde, 20 am Tag, auch die ohne Antwort.
+- **Rückfrage:** schickt genau das vorige Paar mit und ist eine eigene Frage.
+- **Bremsen gegen Dauerfeuer:** 10 Versuche je Stunde und 20 in 24 Stunden, auch die ohne Antwort.
+- **Verlorene Antwort:** App beendet, Funkloch, Zeitgrenze. Frage und Kennung liegen auf dem Gerät, das Feld bleibt gesperrt, bis
+  „Noch einmal holen“ oder „Verwerfen“. Dieselbe Kennung fragt die KI neu und kostet nichts extra. Hatte der Server schon eine
+  Antwort gebucht, geht das genau einmal.
+- **Antwort bleibt** auf dem Gerät, je Fakt die letzte, höchstens 20. Der Prototyp warf sie beim Umblättern weg, bei einer
+  bezahlten Antwort wäre das ärgerlich. Abmelden und Kontowechsel löschen sie. Auf dem Server liegt weder Frage noch Antwort,
+  nur dass gefragt wurde. Ausnahme ist eine Meldung.
 - **Gast:** Hinweis und Weg zur Anmeldung wie im Prototyp, die Frage bleibt als Entwurf stehen.
 - **Budget leer oder Anbieter gestört:** „Die Ortsfragen machen gerade Pause. Deine Fragen bleiben dir.“ Der Kiosk verkauft dann
-  keine.
-- **Antwort bleibt** auf dem Gerät, bis man das Buch verlässt, auch beim Umblättern. Auf dem Server liegt weder Frage noch
-  Antwort, nur dass gefragt wurde.
+  keine. Er verkauft auch keine ohne Einwilligung, sonst kauft jemand etwas, das er nicht nutzen will.
+- **Ende für immer:** stellen wir die Ortsfragen ein, bekommt jede Person für übrige gekaufte Fragen ihre Coins zurück, je Frage
+  den gezahlten Anteil, aufgerundet. Abschnitt 7 der Nutzungsbedingungen sagt, dass wir nichts wegnehmen, was schon jemandem
+  gehört.
+
+**Lebenslauf einer Ortsfrage.** Eine Kennung kann mehrere Versuche haben. Jeder Versuch hat eine Nummer, damit das späte Ergebnis
+des ersten nicht den zweiten abschließt.
+
+| Von | Ereignis | Nach | Vorrat | Budget |
+|---|---|---|---|---|
+| neu | `begin` erlaubt es | reserviert | eine Frage zurückgelegt | Höchstpreis zurückgelegt |
+| reserviert | Antwort belegt | beantwortet | eine Frage weg | tatsächlicher Preis |
+| reserviert | nichts belegt, `refusal`, `max_tokens`, leer | ohne Antwort | zurück | tatsächlicher Preis |
+| reserviert | Anbieter meldet einen Fehler | gescheitert | zurück | 0 |
+| reserviert | Zeitgrenze, Verbindung weg | gescheitert | zurück | Höchstpreis, denn ob der Anbieter abrechnet, wissen wir nicht |
+| reserviert | 2 Minuten ohne `finish` | gescheitert, ohne Lauf, nur gerechnet | zurück | Höchstpreis |
+| gescheitert durch Ablauf | `finish` kommt doch noch | bleibt gescheitert | bleibt zurück | tatsächlicher Preis |
+| ohne Antwort, gescheitert | dieselbe Kennung noch einmal | reserviert, nächster Versuch, in der jetzigen Woche | eine Frage zurückgelegt | Höchstpreis |
+| beantwortet | dieselbe Kennung zum ersten Mal wieder | wird wiederholt | bleibt weg, nichts Neues | Höchstpreis |
+| wird wiederholt | Antwort, auch eine leere | beantwortet, keine Wiederholung mehr | bleibt weg | tatsächlicher Preis |
+| wird wiederholt | gescheitert | beantwortet, Wiederholung bleibt offen | bleibt weg | wie oben |
+| reserviert, jünger als 2 Minuten | dieselbe Kennung | `55000 still running` | nichts | nichts |
+
+Dass eine leere Wiederholung die Frage nicht zurückgibt, ist Absicht. Sonst fragte jemand erst richtig und dann mit derselben
+Kennung Unsinn, und hätte alles umsonst.
+
+| Zahl | Wert | Woher |
+|---|---|---|
+| Länge der Frage | 300 Codepunkte, mindestens 3 | zwei bis drei Sätze, eigener Vorschlag |
+| Länge der Antwort | bis 120 Wörter verlangt, 1.200 Codepunkte Grenze | liest sich im Stehen |
+| Ortsblatt | höchstens 12.000 Codepunkte, mit dem Fakttext zusammen 16.000 | hält den Preis klein |
+| `max_tokens` | 1.500 | Nachdenken zählt mit, der Entwurf hatte 1.000 bei gerechneten 1.200 |
+| Zeitgrenze Modell / Function / App | 20 / 35 / 40 Sekunden | jede Stufe länger als die innere |
+| Reservierung | 2 Minuten | deutlich über der App-Grenze |
+| Versuche | 10 je Stunde, 20 in 24 Stunden | mehr als 15 bezahlbare je Woche |
+| Meldung | eine je Kennung, 500 Codepunkte Notiz | wie P84 |
 
 ### Kosten
 
-Preise laut offizieller Preisliste, abgerufen am 23.12.2026, je Million Token Eingabe und Ausgabe: Haiku 5.5 0,10 und 0,50 $,
-Sonnet 5.6 2 und 10 $, Opus 5.6 4 und 20 $.
+Preise laut offizieller Preisliste, abgerufen am 23.12.2026, je Million Token Eingabe und Ausgabe: Haiku 5.5 0,10 und 0,50 $
+(bis 100.000 Token Eingabe), Sonnet 5.6 2 und 10 $, Opus 5.6 4 und 20 $.
 
-Annahmen, geschätzt und nicht gemessen: 600 Token Anweisung, 2.000 Token Texte und Frage, 350 Token Antwort samt kurzem
-Nachdenken. Ungünstig gerechnet mit Rückfrage und längerem Nachdenken 3.000 und 1.200. Ein Monat hat 4,33 Wochen.
+Annahmen, geschätzt und nicht gemessen. **Üblich:** halb volles Ortsblatt, Fakttext, Anweisung und Frage 4.000 Token, Antwort mit
+kurzem Nachdenken 400. **Höchstpreis:** volles Ortsblatt mit Rückfrage 8.000, Ausgabe bis zur Grenze 1.500. Ein Monat hat 4,33
+Wochen. Der erste Entwurf rechnete mit 2.600 bis 3.000 Token Eingabe und nannte das eine Obergrenze. Mit vollem Ortsblatt
+stimmte das nicht.
 
 | Modell | je Frage | 1.000 Nutzer, je 3 Fragen die Woche | 1.000 Nutzer, alle schöpfen 15 aus |
 |---|---|---|---|
-| **Haiku 5.5** | 0,04 bis 0,09 Cent | 6 bis 12 $ im Monat | 28 bis 58 $ |
-| Sonnet 5.6 | 0,9 bis 1,8 Cent | 113 bis 234 $ | 565 bis 1.170 $ |
-| Opus 5.6 | 1,7 bis 3,6 Cent | 226 bis 468 $ | 1.130 bis 2.340 $ |
+| **Haiku 5.5** | 0,06 bis 0,16 Cent | 8 bis 20 $ im Monat | 39 bis 101 $ |
+| Sonnet 5.6 | 1,2 bis 3,1 Cent | 156 bis 403 $ | 779 bis 2.013 $ |
+| Opus 5.6 | 2,4 bis 6,2 Cent | 312 bis 805 $ | 1.559 bis 4.027 $ |
 
-Die Zahlen sind eine Obergrenze, denn die meisten werden nie fragen. Beträge in US-Dollar und Cent, ohne Steuern.
+20 $ im Monat reichen mit Haiku also mindestens für 12.900 Versuche, auch wenn jeder den Höchstpreis kostet. Tagesgrenze 2 $.
+Beträge in US-Dollar und Cent, ohne Steuern. Zwischenspeichern beim Anbieter lohnt nicht: es spart nur, wenn binnen fünf Minuten
+zwei Leute zum selben Fakt fragen.
 
-**Drei Schlösser vor der Rechnung:** ein Monatsbetrag und ein Tagesbetrag in unserer Datenbank, darüber eine Ausgabengrenze beim
-Anbieter, und Guthaben ohne automatisches Nachladen. Jede Frage reserviert ihren Höchstpreis, bevor sie hinausgeht. So
-überziehen auch hundert gleichzeitige Fragen das Budget nicht.
+**Drei Schlösser vor der Rechnung:** Monats- und Tagesbetrag in unserer Datenbank, darüber eine Ausgabengrenze beim Anbieter, und
+Guthaben ohne automatisches Nachladen. Jeder Versuch legt seinen Höchstpreis zurück, bevor er hinausgeht. So überziehen auch
+hundert gleichzeitige Fragen das Budget nicht. Die Grenze beim Anbieter antwortet mit Status **400**, nicht 429, und leeres
+Guthaben mit 402. Beides ist eine Pause und keine kaputte Frage, siehe Abschnitt 5.
 
 ## 5. Vorschlag für die Datenbank (Dairen, D48 und D49)
 
@@ -165,69 +303,149 @@ RLS ohne Rechte für `anon` und `authenticated`, wie bei P84. Zugriff nur über 
 
 | Tabelle | Spalten und Regeln |
 |---|---|
-| `app.fact_comments` | `id uuid`, `fact_id` (cascade wie bei Meldungen), `author_id` (restrict), `language_code`, `body` 1 bis 500 Zeichen, `state` (`pending`, `visible`, `rejected`, `removed`, `deleted`), `created_at`, `decided_at`, `decided_by`, `decision_reason`, `decision_note`. Prüfregel: `body is null` genau bei `deleted`. Indizes auf (`fact_id`, `created_at`), auf wartende und auf (`author_id`, `created_at`) |
-| `app.fact_likes` | `user_id`, `fact_id`, `created_at`, Schlüssel aus beiden |
-| `app.comment_news_seen` | `user_id`, `seen_at`, eine Zeile je Verfasserin |
-| `private.comment_review_terms` | wie `username_blocked_terms`, eigene Einträge |
-| `private.comment_settings` | eine Zeile: `enabled`, `review_mode` (`all`, `trusted`, `none`), Grenzen |
-| `app.content_reports` | dazu Ziel `comment`, `comment_id`, `reported_text` als Abschrift. Sonst löscht jemand seinen Text, bevor ihn die Moderation liest |
+| `app.fact_comments` | `id uuid`, `fact_id` (cascade wie bei Meldungen), `author_id` (restrict), `language_code`, `body`, `state` (`pending`, `visible`, `rejected`, `removed`, `deleted`), `coin_slot boolean`, `created_at`, `visible_at`, `approved_at`, `refused_at`, `decided_at`, `decided_by`, `decision_reason`, `decision_note`. `body is null` genau bei `deleted`; `visible_at` gesetzt bei `visible` und `removed`; Grund gesetzt bei `rejected` und `removed`. Indizes: sichtbare auf (`fact_id`, `visible_at desc`, `id`), wartende auf `created_at`, (`author_id`, `created_at`) |
+| `app.fact_likes` | `user_id`, `fact_id`, `created_at`, Schlüssel aus beiden, dazu ein Index auf `fact_id` für die Zahl |
+| `app.comment_news_seen` | `user_id`, `fact_id`, `seen_at`, eine Zeile **je Geschichte**. Mit einer je Verfasserin löschte das Öffnen der einen den Hinweis an der anderen |
+| `private.comment_review_terms` | `term`, `match` (`word`, `prefix`), nur Kleinbuchstaben mit ä, ö, ü, ß. Verglichen wird mit ganzen Wörtern |
+| `private.comment_settings` | eine Zeile: `comments_enabled`, `likes_enabled`, `review_mode` (`all`, `trusted`, `none`), `write_rule` (`collected`, `account`) und die Grenzen aus Abschnitt 4 |
+| `app.content_reports` | dazu Ziel `comment`, `comment_id` (cascade), `reported_text` als Abschrift, eigener Teilindex für offene Meldungen. Die Abschrift wird mit der Meldung geleert, sechs Monate nach ihrem Abschluss |
 
 | Funktion | Wer | Antwort | Fehler |
 |---|---|---|---|
-| `get_fact_comments(p_fact_id, p_before, p_limit)` | alle | `comment_count`, `like_count`, `liked`, `can_comment` samt Grund, `items[]` mit Text, Sprache, Zeit, `is_mine`, Benutzername und `player_handle` (leer, wenn die Karte abgeschaltet ist), beim eigenen auch `state` und Grund, `next_before` | `22023` |
-| `post_comment(p_fact_id, p_text, p_language, p_operation)` | Konto | der Kommentar mit `state` | `42501` kein Konto; `55000` `username required`, `fact not collected`, `fact archived`, `comments disabled`; `22023` Länge, `links not allowed`; `23505` gleicher Text; `54000` Grenze, Sekunden im `detail` |
-| `delete_comment(p_comment_id, p_operation)` | Verfasserin | `state: deleted`, wiederholbar | `42501`, `22023` |
-| `set_fact_like(p_fact_id, p_liked, p_operation)` | Konto | `liked`, `like_count` | `42501`, `22023` |
-| `get_comment_news()`, `mark_comment_news_seen(p_until)` | Konto | je eigener Geschichte die Zahl | `42501` |
-| `list_pending_comments(p_limit)` | `moderator`, `admin` | Text, Treffer der Wortliste, Fakt, ohne E-Mail | `42501` |
-| `decide_comment(p_comment_id, p_decision, p_reason, p_note, p_operation)` | dieselben | neuer Zustand, Zeile im Protokoll | `42501`, `22023`, `40001` schon entschieden |
+| `get_fact_comments(p_fact_id, p_cursor, p_limit)` | alle | `comments_enabled`, `likes_enabled`, `server_time`, `comment_count`, `like_count`, `liked`, `can_comment` (`ok`, `reason`, `until`), `coins_possible`, `mine[]` (eigene wartende, abgelehnte, entfernte, nur auf der ersten Seite), `items[]` (sichtbare, neueste zuerst nach `visible_at`), `next_cursor` | `22023` Fakt nicht lesbar oder Cursor kaputt |
+| `post_comment(p_fact_id, p_text, p_language, p_operation)` | Konto | `comment_id`, `state`, `credited_coins`, `coin_balance`. **Nie der Text** (E-446) | siehe unten |
+| `delete_comment(p_comment_id, p_operation)` | Verfasserin | `state: deleted`, wiederholbar, geht auch bei `comments_enabled = false` | `42501` fremder oder unbekannter |
+| `get_my_comments(p_cursor, p_limit)` | Konto | eigene, außer gelöschte, mit Zustand, Grund, Notiz, Fakt und Titeln | `42501`, `22023` |
+| `set_fact_like(p_fact_id, p_liked, p_operation)` | Konto | `liked`, `like_count` | `42501`, `22023` Fakt nicht veröffentlicht (Wegnehmen geht immer), `54000` |
+| `get_comment_news()`, `mark_comment_news_seen(p_fact_id, p_until)` | Konto | je eigener Geschichte die Zahl und `server_time` | `42501` |
+| `list_comments_for_review(p_queue, p_cursor, p_limit)` | `moderator`, `admin` | `pending`, `reported` oder `unchecked`: Text oder Abschrift, Treffer der Liste, Fakt mit Titel, Benutzername, Zahl der Ablehnungen in 90 Tagen, offene Meldungen. Ohne E-Mail, ohne die Meldenden | `42501`, `22023` |
+| `decide_comment(p_comment_id, p_decision, p_reason, p_note, p_operation)` | dieselben | neuer Zustand, Zeile im Protokoll ohne den Text. `approve`, `reject`, `remove`, `restore`, `check` | `42501`, `22023` Grund fehlt, `40001` Zustand passt nicht |
 
-- **Blockieren:** `block_user` nimmt `comment` als Ziel und legt einen Block der Art `player` an. Der blendet auch die
-  Kommentare aus. Ein Block der Art `stories` darf Kommentare **nicht** ausblenden: verschwände mit einer namenlosen Geschichte
-  zugleich ein Kommentar, wäre klar, wer sie schrieb. Das ist dieselbe Falle wie in P84.
-- **Coins:** Anlass `comment_visible`, Anspruch eindeutig je Konto und Fakt, nicht je Kommentar. Gebucht in der Transaktion, die
-  ihn sichtbar macht, nach dem Muster von `20261222190000_story_reward.sql`. Wer den eigenen freigibt, bekommt nichts.
-- **Konto löschen:** `erase_closed_account` (P105) löscht Kommentare, Herzen und Gesehen-Stand ganz und leert die Abschrift in
-  Meldungen. Antwortketten gibt es nicht, also bleibt keine Lücke.
+**Fehler von `post_comment`**, in dieser Reihenfolge geprüft. Die App liest den Namen in `message`, nie nur den Code:
+`42501 registered account required`; `55000 comments disabled`; `55000 username required`; `22023 published fact required` (auch bei
+einer blockierten Verfasserin, ohne den Unterschied zu verraten); `55000 fact archived`; `55000 fact not collected`;
+`22023 comment text must be 1 to 500 characters`; `22023 comment language must be an app language`; `22023 links not allowed`;
+`23505 comment repeats a recent one`; `54000 comment limit per fact`; `54000 comment limit per day` und `55000 comments paused`,
+beide mit dem Zeitpunkt im `detail`, ab dem es wieder geht.
+
+- **Text aufräumen**, auf dem Server verbindlich: NFC, Steuerzeichen und unsichtbare Zeichen weg (U+200B, U+2060, U+FEFF,
+  U+202A bis U+202E, U+2066 bis U+2069), höchstens eine Leerzeile am Stück, Ränder ab. U+200D bleibt, sonst zerfallen Emojis.
+  Übrig bleiben muss mindestens ein sichtbares Zeichen. Die App rechnet dasselbe ohne NFC, beide laufen gegen dieselben Beispiele.
+- **Gleichzeitig von zwei Geräten:** Grenzen, Vertrauen und `coin_slot` werden unter einer Sperre je Konto gelesen, sonst zählt
+  jedes Gerät neun. `decide_comment` und `delete_comment` sperren die Zeile. Reihenfolge überall: Kommentar, Belohnungsregel, Konto.
+- **Gründe:** die sieben aus P84, dazu `off_topic`, `outdated`, `spoiler`. Mild sind nur die letzten beiden. `other` verlangt eine
+  Notiz. Die Notiz liest die Person, höchstens 500 Zeichen, und so heißt auch das Feld auf der Prüfseite.
+- **Wortliste ohne Fehlalarm:** nur eindeutige Beschimpfungen. Kein `nazi`, kein `hitler`, keine Zahl: beides gehört in München
+  zur Stadtgeschichte. Der Test hält 25 harmlose Sätze dagegen.
+- **Blockieren:** `block_user` nimmt `comment` als Ziel und legt einen Block der Art `player` an, auch wenn die Person in keiner
+  Rangliste steht und auch, wenn der Kommentar inzwischen weg ist (`visible_at` war gesetzt). Der blendet ihre Kommentare aus. Ein
+  Block der Art `stories` darf das **nicht**: verschwände mit einer namenlosen Geschichte zugleich ein Kommentar, wäre klar, wer
+  sie schrieb. In der Gegenrichtung passiert nichts: die blockierte Person sieht weiter alles und erfährt nichts. Die Prüfseite
+  beachtet private Blocks der Moderation nicht.
+- **Melden:** nur sichtbare, nicht die eigenen. `list_open_reports` zählt „offene am selben Ziel“ heute über `fact_id` und
+  `player_id`. Bei einem Kommentar sind beide leer, alle gemeldeten Kommentare gälten also als **ein** Ziel. Die Bedingung braucht
+  `comment_id`.
+- **Coins:** Anlass `comment_visible`. Die Quelle ist das Paar aus Konto und Fakt, eindeutig, nicht der Kommentar. Gebucht in der
+  Transaktion, die ihn sichtbar macht, nach dem Muster von `pay_story_reward` in der Fassung aus `20261223090000` (Regel erst
+  sperren, dann lesen). Zwei Fälle bei den Zeilenregeln: das Konto schreibt selbst (vertraut), oder die Moderation gibt frei. Wer den
+  eigenen freigibt, bekommt nichts. Regel auf 0 schaltet die Coins ab, `coins_possible` wird dann falsch.
+- **Benutzername:** kommt beim Lesen aus dem Profil. Steht er inzwischen auf der Verbotsliste, ist er `null`, die App zeigt „Name
+  ausgeblendet“. `player_handle` ist leer, wenn die Karte abgeschaltet ist.
+- **Konto löschen:** ab `closed_at` (P105) fehlen Kommentare und Herzen sofort in jeder Antwort. `erase_closed_account` löscht
+  Kommentare, Herzen, Gesehen-Stand und eigene Meldungen, Meldungen anderer zu diesen Kommentaren gehen mit. Baut Dairen P105
+  zuerst, ergänzt D48 diese Funktion, sonst umgekehrt. Antwortketten gibt es nicht, also bleibt keine Lücke.
+- **Sechs Monate** brauchen jemanden, der aufräumt. Bis es einen geplanten Lauf gibt (P105 braucht ohnehin einen), räumt
+  `private.forget_old_comment_decisions()` bei jeder Entscheidung der Moderation mit auf.
 
 ### Ortsfragen (D49)
 
 | Tabelle | Spalten und Regeln |
 |---|---|
-| `private.place_sheets` | `fact_id`, `language_code`, `sections jsonb` (Überschrift, Text, Nummer aus `fact_sources`), zusammen höchstens 12.000 Zeichen, `status`, `version` |
-| `private.place_questions` | `operation_id`, `user_id`, `fact_id`, `kind` (`free`, `extra`), `state` (`reserved`, `answered`, `unanswered`, `failed`), `attempts`, Zeiten, Token und Kosten. **Kein Text** |
+| `private.place_sheets` | `fact_id`, `language_code`, `fact_revision` (gilt nur, solange sie `published_revision` gleicht), `sections jsonb` (Überschrift, Text, Kennung aus `fact_sources`), zusammen höchstens 12.000 Codepunkte, `status`, `version` |
+| `private.place_questions` | `operation_id`, `user_id`, `fact_id`, `kind` (`free`, `extra`), `state`, `attempt`, `repeated`, `week` (Beginn), Zeiten. **Kein Text**, auch keine Prüfsumme davon, denn kurze Fragen ließen sich erraten |
+| `private.place_question_attempts` | `operation_id`, `attempt`, Beginn, Ende, Ergebnis, Token, `reserved_micro`, `cost_micro` (Millionstel Dollar). Ohne Konto und ohne Fremdschlüssel: diese Zeilen überleben das Löschen eines Kontos, sonst sänke damit das verbrauchte Budget. 13 Monate |
 | `app.place_question_credits` | `user_id`, `balance >= 0` |
-| `private.place_question_settings` | `enabled`, Wochenzahl, Paketgröße, Preis, Pakete je Woche, Tages- und Monatsbudget |
-| `private.place_answer_reports` | Konto, Fakt, Frage, Antwort, Grund, Zustand. Entsteht nur, wenn jemand meldet, und wird sechs Monate nach der Entscheidung geleert |
-| `app.account_consents` | `user_id`, `kind`, `version`, `given_at`, `withdrawn_at` |
+| `private.place_question_purchases` | `user_id`, Zeit, Fragen, gezahlte Coins, `left`. Verbraucht wird die älteste zuerst, daraus folgt die Rückzahlung |
+| `private.place_question_settings` | eine Zeile: `enabled`, `consent_version`, `timezone`, Wochenzahl, Paketgröße, Preis, Pakete je Woche, `model`, Preise je Million Token, Höchstwerte für Ein- und Ausgabe, Tages- und Monatsbudget, `paused_until`, `paused_reason` |
+| `private.place_answer_reports` | Konto, Fakt, Kennung der Frage (eindeutig), Frage, Antwort, Grund, Notiz, Zustand. Text weg sechs Monate nach der Entscheidung, spätestens nach zwölf |
+| `app.account_consents` | `user_id`, `kind`, `version`, `given_at`, `withdrawn_at`. Neue Zeile je Vorgang, damit sich die Einwilligung nachweisen lässt |
 
 | Funktion | Wer | Zweck |
 |---|---|---|
-| `get_place_question_status(p_fact_id)` | alle | ob es Ortsfragen gibt, freie und gekaufte, ab wann neue, ob die Einwilligung fehlt, Paket und Preis |
-| `set_consent(p_kind, p_version, p_given, p_operation)` | Konto | Einwilligung geben und widerrufen |
-| `begin_place_question(p_user, p_fact_id, p_language, p_operation)` | nur `service_role` | prüft Konto, gesammelten Fakt, Einwilligung, Vorrat und Budget, reserviert, liefert die Dokumente. Fehler `42501`, `55000` (`consent required`, `no questions left`, `paused`, `no sheet`), `54000` |
-| `finish_place_question(p_operation, p_outcome, p_input_tokens, p_output_tokens)` | nur `service_role` | bucht ab oder gibt zurück |
-| `buy_place_questions(p_shown_price, p_operation)` | Konto | Coins und Gutschrift in einem Schritt, Muster `buy_cosmetic_item`. `40001` Preis geändert, `55000` zu wenig Coins oder Pause, `54000` Wochengrenze |
-| `report_place_answer(...)` | Konto | Frage und Antwort kommen vom Gerät und können gefälscht sein, sie sind ein Hinweis und kein Beweis |
+| `get_place_question_status(p_fact_id)` | alle | `available`, `paused`, `consent_version`, `consent_given`, `collected`, `free_left`, `extra_left`, `renews_at`, `pack_size`, `pack_price`, `packs_left`, `server_time`. Für Gäste ohne die Zahlen |
+| `set_consent(p_kind, p_version, p_given, p_operation)` | Konto | geben und widerrufen. Alte Fassung: `40001` |
+| `begin_place_question(p_user, p_fact_id, p_language, p_operation)` | nur `service_role` | prüft und reserviert, liefert Versuch, Modell, Höchstwerte und Dokumente |
+| `finish_place_question(p_operation, p_attempt, p_outcome, p_input_tokens, p_output_tokens)` | nur `service_role` | schließt genau diesen Versuch ab, zweimal gesendet ändert nichts. `p_outcome` ist `answered`, `unanswered`, `failed`, `unknown` oder `blocked` |
+| `buy_place_questions(p_shown_price, p_operation)` | Konto | Coins und Gutschrift in einem Schritt, Muster `buy_cosmetic_item`. `40001` Preis geändert, `55000` zu wenig Coins, Pause oder keine Einwilligung, `54000` Wochengrenze |
+| `report_place_answer(p_question, p_text, p_answer, p_reason, p_details, p_operation)` | Konto | nur zu einer eigenen beantworteten Frage und nur einmal. Frage und Antwort kommen vom Gerät und können gefälscht sein, sie sind ein Hinweis und kein Beweis |
+| `list_place_answer_reports()`, `decide_place_answer_report(p_id, p_decision, p_operation)` | Moderation | `sheet_wrong`, `answer_wrong` oder `no_issue`. Eine Zeile auf der Prüfseite aus P129e |
+| `get_place_question_health()` | Moderation | Verbrauch und Budget des Monats, Anteil ohne Antwort, Pause samt Grund |
+| `retire_place_questions(p_operation)` | nur Migration und Dairen | schaltet ab und zahlt übrige Fragen in Coins zurück, je Konto einmal, wiederholbar nach Abbruch |
 
-Eine Reservierung ohne Ergebnis zählt nach zwei Minuten nicht mehr. Es braucht also keinen geplanten Lauf. Ging die Antwort
-unterwegs verloren, darf dieselbe `operation_id` einmal neu fragen, ohne den Vorrat zu belasten. `begin_place_question` gehört
-nicht in die Hand der App, sonst liest jemand damit alle Ortsblätter aus. Beim Löschen des Kontos verschwinden alle Zeilen der
-Person, auch gekaufte Fragen und Meldungen.
+**Reihenfolge in `begin_place_question`** und Fehler: Konto offen, sonst `42501`. Eingeschaltet und nicht in Pause, sonst `55000
+paused`. Fakt veröffentlicht mit gültigem Ortsblatt, sonst `55000 no sheet`. Gesammelt, sonst `55000 fact not collected`.
+Einwilligung in der gültigen Fassung, sonst `55000 consent required`. Zustand der Kennung (`still running`, `already answered`),
+eine Kennung zu anderem Fakt oder Konto ist `22023`. Versuche, sonst `54000` mit Zeitpunkt im Detail. Vorrat, sonst `55000 no
+questions left`. Budget, sonst `55000 paused`. Erst eine Sperre je Konto, dann eine für das Budget, immer in dieser Reihenfolge.
+Ohne sie nähmen zwei Geräte dieselbe letzte Frage.
+
+- **Vorrat** ist gerechnet: Wochenzahl minus beantwortete und gerade reservierte freie Fragen dieser Woche, nie unter null. Senkt
+  jemand die Wochenzahl mitten in der Woche, nimmt das niemandem etwas weg, es kommt nur nichts dazu.
+- **Aufbewahren:** wer wann zu welchem Fakt gefragt hat, brauchen wir für Woche, Wiederholung und Meldung. `begin` löscht die
+  eigenen Zeilen der Person, die älter als 60 Tage sind. Mit einem geplanten Lauf (D48) geht das auch ohne neue Frage.
+- **Hingenommen:** wird der Fakt zwischen Buchung und Wiederholung archiviert oder korrigiert, gibt es die verlorene Antwort nicht
+  mehr, und die Frage bleibt gezählt. Dafür müssten zwei seltene Dinge in derselben Minute passieren.
+- **Budget** ist die Summe der Versuche von heute und diesem Monat, laufende mit `reserved_micro`.
+- **`blocked`** heißt: der Anbieter lehnt uns ab (400, 401, 402, 403, 404, oder 429 mit `enforced_spend_limit_reached`). Dann
+  steht `paused_until` für 15 Minuten, damit weder Kiosk noch App weiter anbieten, was nicht geht. Der Grund steht in
+  `get_place_question_health()`, denn protokolliert wird nichts und sonst merkte es niemand.
+- **Konto löschen:** `erase_closed_account` löscht Fragen, Guthaben, Käufe, Einwilligungen und Meldungen. Läuft gerade eine Frage,
+  findet `finish` nur noch den Versuch und bucht dessen Preis.
+- **`begin_place_question` gehört nicht in die Hand der App**, sonst liest jemand damit alle Ortsblätter aus.
 
 ### Edge Function `ask-place`
 
-`POST {fact_id, language, question, previous?, operation_id}` mit dem Token der Person. Ablauf: Token prüfen (Gast und anonyme
-Sitzung abweisen), `begin`, Modell fragen, Beleg prüfen, `finish`, antworten. Modell, Anweisung und Budget stehen auf dem
-Server. Neue Kürzel neben denen aus `_shared/http.ts`: `consent_required`, `no_questions_left`, `paused`, `no_answer`.
+`POST {fact_id, language, question, previous?, operation_id}` mit dem Token der Person, höchstens 8.192 Byte. Ablauf: Form prüfen,
+Token bei `/auth/v1/user` prüfen (Gast und anonyme Sitzung abweisen), `begin`, Modell fragen, Beleg prüfen, `finish`, antworten.
+Modell, Anweisung und Budget stehen auf dem Server. Erfolg ist immer Status 200 mit `{outcome: "answered", sentences, sources,
+status}` oder `{outcome: "unanswered", status}`, damit „keine Antwort“ kein Fehler ist. `status` erspart der App die zweite Frage
+nach dem Vorrat.
 
-- Aufruf der Messages-Schnittstelle mit `claude-haiku-5-5`, `output_config.effort: "low"`, `max_tokens: 1000`, Dokumente mit
-  `citations: {enabled: true}`. Zitate und erzwungenes JSON schließen sich dort aus, darum prüfen wir die Zitatblöcke.
-  `stop_reason` `refusal` oder `max_tokens` heißt keine Antwort, die Frage geht zurück. Zeitgrenze 20 Sekunden.
-- **Eingeschleuste Befehle:** die Frage und eine frühere Antwort stehen als Text der Person da, nie als Anweisung und nie als
-  Aussage der KI. Die KI hat keine Werkzeuge, kein Geheimnis und keine fremden Daten. Im schlimmsten Fall überlistet jemand
-  seine eigene Antwort. Der gefährlichere Weg ist ein Fakt aus der Community mit verstecktem Befehl, denn der träfe andere.
-  Deshalb gibt es Ortsfragen nur mit einem Ortsblatt der Redaktion.
+| Kürzel | Status | Wann |
+|---|---|---|
+| `sign_in_required` | 401 | kein oder abgelaufenes Token, Gast, geschlossenes Konto |
+| `consent_required` | 403 | keine Einwilligung oder alte Fassung |
+| `not_collected`, `no_sheet` | 409 | Fakt fehlt in der Sammlung, Ortsblatt fehlt oder gilt nicht mehr |
+| `no_questions_left`, `still_running`, `already_answered` | 409 | siehe Lebenslauf |
+| `limit_reached` | 429 | zu viele Versuche, mit `retryAfter` |
+| `paused` | 503 | ausgeschaltet, Budget leer, Anbieter lehnt uns ab |
+| `upstream_down` | 502 | Anbieter gestört oder zu langsam, die Frage ist zurück |
+
+- **Aufruf:** `claude-haiku-5-5`, `output_config.effort: "low"`, `max_tokens: 1500`. Fakttext und jeder Abschnitt des Ortsblatts
+  sind je ein Dokument als Klartext mit `citations: {enabled: true}`, die Schnittstelle teilt sie selbst in Sätze. Alle Dokumente
+  müssen es eingeschaltet haben. Zitate und erzwungenes JSON schließen sich aus (400), und eine Bitte um JSON im Prompt senkt die
+  Zahl der Zitate. `title` und `context` sind nicht zitierbar, dort steht deshalb nichts, was als Beleg gelten soll.
+- **Nicht mitschicken:** `temperature`, `top_p`, `top_k`, eine vorgeschriebene Antwort oder `fallbacks`. Haiku 5.5 lehnt jedes
+  davon mit 400 ab.
+- **Antwort lesen:** nach `type`, nie nach Position, denn sie beginnt oft mit einem leeren `thinking`-Block. Nur `end_turn` zählt.
+  `refusal`, `max_tokens` und alles Unbekannte heißt keine Antwort.
+- **Satz für Satz:** Grenzen kommen aus `Intl.Segmenter`, dazu eine feste Liste von Abkürzungen (St., Nr., Dr., ca., Jh., v. Chr.,
+  z. B.) und Ordnungszahlen vor Kleinwort, Monat oder Jahrhundert. Ein Satz ist belegt, wenn ein Block mit Zitat in ihm liegt.
+  Trennt sie zu oft, gibt es keine Antwort, also irrt sie zur sicheren Seite. Tausenderpunkte und Kommas zählen beim Vergleich der
+  Zahlen nicht.
+- **Zeit und Wiederholung:** das Paket wiederholt von sich aus zweimal, auch nach einer Zeitgrenze. Aus 20 Sekunden würde so eine
+  Minute und aus einem Preis drei. Deshalb `maxRetries: 0`, `timeout: 20000` und `logLevel: "off"`, denn auf der Stufe `debug`
+  schreibt es Fragen und Antworten ins Protokoll.
+- **`finish`** wird bei einem Fehler einmal wiederholt. Klappt es nicht, bekommt die Person ihre Antwort trotzdem, und die
+  Reservierung läuft ab. Der ganze Ablauf hängt an `EdgeRuntime.waitUntil`. Ob eine Function weiterläuft, wenn das Handy die
+  Verbindung schließt, sagt die Dokumentation von Supabase nicht. Darauf verlässt sich hier nichts, der Ablauf nach zwei Minuten
+  fängt es auf.
+- **Eingeschleuste Befehle:** Frage und voriges Paar gehen als JSON in **einer** Nachricht der Person hinaus, nie als Anweisung und
+  nie als Aussage der KI. Eine gefälschte vorige Antwort ist damit nur ein Zitat der Person. Die KI hat keine Werkzeuge, kein
+  Geheimnis und keine fremden Daten. Im schlimmsten Fall überlistet jemand seine eigene Antwort, und auch die muss durch die
+  Prüfung je Satz. Unsere eigenen Texte sind der gefährlichere Weg, denn sie träfen alle: nur freigegebene Ortsblätter, keine
+  Texte aus der Community, und das Importwerkzeug weist unsichtbare Zeichen (Liste aus P129) zurück.
+- **Was hinausgeht:** Frage, voriges Paar, unsere Texte, Sprache. Keine Kennung der Person, auch nicht im Feld `metadata`.
 - Nichts davon wird protokolliert, wie bei `walking-route`.
 
 ## 6. Aufbau in der App
@@ -237,50 +455,78 @@ Keine sieht die andere.
 
 ```dart
 abstract interface class CommentRepository {
-  Future<CommentPage> page(int factId, {CommentCursor? before});
-  Future<Comment> post(int factId, String text, {required String operationId});
+  Future<CommentPage> page(int factId, {String? cursor, int limit = 20});
+  Future<PostedComment> post(CommentDraft draft); // Fakt, Text, Sprache, operationId
   Future<void> delete(String commentId, {required String operationId});
   Future<LikeState> setLiked(int factId, {required bool liked, required String operationId});
+  Future<MyCommentsPage> mine({String? cursor});
+  Future<CommentNews> news();
+  Future<void> markNewsSeen(int factId, {required DateTime until});
 }
 abstract interface class PlaceQuestionRepository {
   Future<PlaceQuestionStatus> status(int factId);
-  Future<PlaceAnswer> ask(PlaceQuestion question);
-  Future<void> report(PlaceAnswer answer, String reason, {String? details});
+  Future<PlaceQuestionResult> ask(PlaceQuestion question); // Fakt, Text, Sprache, voriges Paar, operationId
+  Future<void> setConsent(int version, {required bool given, required String operationId});
+  Future<PlaceQuestionStatus> buyPack({required int shownPrice, required String operationId});
+  Future<void> report(PlaceAnswer answer, ReportReason reason, {String? details, required String operationId});
 }
 ```
 
 Beide Module sind tief: hinter `post` liegen Vertrauen, Wortliste, Grenzen und Coins, die App lernt nur den Zustand kennen.
 Jeder Port hat von Anfang an zwei Adapter, Supabase und Fake, die Naht ist also echt. In der Edge Function gibt es zwei weitere
 Nähte: `AnswerModel` (Anthropic und eine feste Antwort für Tests, später vielleicht ein anderer Anbieter) und `QuestionLedger`
-(`begin`, `finish`).
+(`begin`, `finish`). Das Paket des Anbieters steht nur in `index.ts`, damit `node --test` den Rest ohne es ausführt, wie heute bei
+`walking_route.ts`. Die Prüfung der Belege ist eine reine Funktion `supportedAnswer(blocks, documents)`.
 
+- **Fehler** sind ein `CommentFailure` mit einem Grund aus der Liste in Abschnitt 5, dazu `offline`, `unclear` (Zeitgrenze oder
+  Verbindung mitten im Aufruf weg) und `notAvailableYet` (`PGRST202`, die Migration fehlt). Beim letzten fehlt der Abschnitt, die
+  App zeigt keinen Fehler. Einen unbekannten Zustand oder Grund aus einem neueren Server zeigt sie als „Wird noch geprüft“
+  beziehungsweise ohne Grund.
+- **Wo die offenen Antworten sitzen:** J153 ist `review_mode`, J154 sind `write_rule` und die Belohnungsregel. Die App kennt nur
+  `state`, `can_comment` und `coins_possible`. „Nur Herzen“ (J153 c) ist `comments_enabled = false`, darum tragen Herz und
+  Kommentar getrennte Schalter.
+- **Ortsfragen, offene Antworten:** J155 sind `model`, Preise und Budget in den Einstellungen und der Adapter hinter
+  `AnswerModel`. J156 ist, ob es zu einem Fakt ein Ortsblatt gibt. J157 sind Wochenzahl, Paket, Preis und die Fassung der
+  Einwilligung. „10 für immer“ (J157 c) braucht als Einziges eine zweite Zählweise, sie sitzt allein in der Funktion für den Vorrat.
+- **Ortsfragen, Einbau:** `EdgeFunctionCall` mit den Functions der angemeldeten Sitzung, nicht `guestFunctionsProvider`, und 40
+  statt 15 Sekunden. Für den Kauf das Muster aus `kiosk_providers.dart` mit gemerkter Kennung. Entwurf, offene Frage und letzte
+  Antworten sind Schlüssel des Kontos in `accountScopedKeys`.
+- **Zeit:** „vor 2 Stunden“ rechnet die App mit `server_time` aus derselben Antwort, nie mit der Uhr des Handys. Gezeigt wird
+  `visible_at`, dann passt die Zeit zur Reihenfolge.
 - **Einbau:** `FactPage` hat schon den Platzhalter `moderation` vom Typ `Widget? Function(Fact)` (`fact_page.dart:343`). Genauso
-  kommen `conversation` und `placeQuestions` dazu, gefüllt in `lib/app/comments/` und `lib/app/place_questions/`. Die
-  Lesebuchseite bekommt denselben zweiten.
-- **Wiederverwendet:** `ModerationActions` und `ModerationTarget` (neues Ziel Kommentar), `reloadHiddenByBlock`,
-  `EdgeFunctionCall`, `return_to_origin.dart`, `guestFunctionsProvider`, `LinkOpener`, Kauf und Wiederholung aus
-  `lib/app/kiosk`.
-- **Auf dem Gerät:** Entwürfe und Gastherzen je Konto, eingetragen in `account_data_wipe.dart`.
-- **Neue Route:** `/profile/review` für die Moderation, sichtbar nur mit Rolle, geprüft vom Server. Heute gibt es dafür nur SQL.
-- **Schalter:** aus P124, dazu `enabled` auf dem Server. Aus heißt: der Abschnitt fehlt ganz.
+  kommen `reactions` (Herz und Zahl unter dem Text), `conversation` und `placeQuestions` dazu, gefüllt in `lib/app/comments/`
+  und `lib/app/place_questions/`. Die Lesebuchseite bekommt nur `placeQuestions`.
+- **Prüfseite:** eigener Port `CommentReviewRepository` (`queue`, `decide`), damit der Alltag nichts von der Moderation weiß.
+- **Wiederverwendet:** `ModerationActions` und `ModerationTarget` (neues Ziel `CommentTarget`, Bereich `player`, eigene Sätze),
+  `reloadHiddenByBlock` (lädt bei `player` nun auch die Kommentare, in beide Richtungen: Block setzen und aufheben),
+  `SavedFactsNotifier` als Muster für das Herz (letzter Wunsch gewinnt), `return_to_origin.dart`, `LinkOpener`.
+- **Auf dem Gerät:** Entwürfe je Konto und Fakt (höchstens 20, der älteste fällt weg) mit ihrer Kennung, Herzen des Gastes.
+  Die Schlüssel des Kontos stehen in `accountScopedKeys`, die des Gastes nicht.
+- **Nach dem Anmelden** kennt der Server die Funde des Gastes erst, wenn `collectionSyncProvider` durch ist. Solange heißt
+  `fact not collected` bei einem Fakt aus der eigenen Liste „wird noch abgeglichen“, und danach lädt der Abschnitt neu.
+- **Neue Routen:** `/profile/comments` für alle mit Konto, `/profile/review` für die Moderation, geprüft vom Server.
+- **Schalter:** `NewFeature.comments` und `NewFeature.aiGuide` aus P124, dazu die Schalter auf dem Server. Aus heißt: der Abschnitt
+  fehlt ganz, „Meine Kommentare“ bleibt, solange dort etwas steht.
 
 ## 7. Arbeitspakete
 
-Jedes beginnt mit einem roten Test an der genannten Naht. „frei“ geht sofort mit dem Fake.
+Jedes beginnt mit einem roten Test an der genannten Naht. „frei“ geht sofort mit dem Fake. P129a bis P129e warten auf niemanden:
+die Fragen J153 und J154 ändern nur Werte auf dem Server.
 
 | Paket | Liefert | Tests an welcher Naht | Hängt an |
 |---|---|---|---|
-| P129a | Kommentare lesen: Domäne, Port, Fake, Abschnitt auf der Faktseite | Widget-Test der `FactPage` mit Fake: leer, drei, viele, archiviert, Englisch, größte Schrift | frei, P124 |
-| P129b | Schreiben, Entwurf durch die Anmeldung, Löschen, alle Fehlersätze | Notifier am Port, Router-Test Gast bis zurück mit Text | P129a, J153, J154 |
-| P129c | Herz mit Zahl, Gastherzen beim Anmelden | Notifier am Port | P129a |
-| P129d | Migration nach Abschnitt 5 | pgTAP über die öffentlichen Funktionen: Block-Falle, doppelte Operation, Coins einmal je Fakt, Löschen | D48 |
-| P129e | Supabase-Adapter, Melden und Blockieren am Kommentar | Vertragstest gegen den lokalen Stapel | P129b, P129d |
-| P129f | Prüfseite für die Moderation, „neue Kommentare“ für Verfasser | Widget-Test mit Fake, pgTAP je Rolle | P129d |
-| P130a | Bauteil Ortsfragen mit Fake auf beiden Seiten: Einwilligung, Antwort, Beleg, keine Antwort, Pause | Widget-Test, Notifier am Port | frei, P124 |
-| P130b | Function `ask-place` mit fester Antwort | `node --test` an `AnswerModel` und `QuestionLedger`: ohne Beleg keine Antwort, Abbruch gibt zurück, Modell nie vom Gerät | frei |
-| P130c | Fragensatz: 60 Fragen zu 10 Fakten mit erwarteten Antworten, davon 20, auf die es keine gibt. Bezahlter Lauf, geschätzt unter 2 $ für Haiku und Sonnet zusammen | Auswertung von Hand und je Modell | J155, J156, eigenes Ja vor dem Lauf |
-| P130d | Migration, Budget, Kauf im Kiosk | pgTAP: gleichzeitige Reservierung am Budgetrand, Kauf doppelt gesendet | D49 |
-| P130e | Adapter, Rechtstexte, Ortsblätter im Importwerkzeug | Vertragstest | P130a bis P130d |
+| P129a | Domäne, Port, Fake mit den Regeln aus Abschnitt 4, Abschnitt auf der Akte, Blatt mit allen | Vertragssatz am Port, Widget-Test der `FactPage` (Fälle A) | frei |
+| P129b | Schreiben, Entwurf, verlorene Antwort, Anmeldung und Namenswahl unterwegs, Löschen, alle Sätze | `CommentText` als reine Funktion, Notifier am Port, Router-Test (Fälle B) | P129a |
+| P129c | Herz mit Zahl, Gastherzen beim Anmelden | Notifier am Port (Fälle C) | P129a |
+| P129d | „Meine Kommentare“, neue Kommentare in „Meine Geschichten“, Melden und Blockieren am Kommentar | Widget-Test und Notifier am Port (Fälle D) | P129b |
+| P129e | Prüfseite für die Moderation mit den drei Listen, dazu E-447 im Meldeblatt | Widget-Test mit Fake (Fälle E) | P129a |
+| P129f | Migration nach Abschnitt 5, als PR-Entwurf | pgTAP über die öffentlichen Funktionen (Fälle F) | D48 |
+| P129g | Supabase-Adapter, Rechtstexte | derselbe Vertragssatz gegen den lokalen Stapel (Gate 5e) | P129b bis P129f |
+| P130a | Bauteil Ortsfragen mit Fake auf beiden Seiten: Einwilligung, Antwort, Beleg, keine Antwort, verlorene Antwort, Pause, Gast, Melden | Vertragssatz und Notifier am Port, Widget-Test (Fälle G) | frei, P124 |
+| P130b | Function `ask-place` mit fester Antwort, dazu E-448 in `_shared/http.ts` | `node --test` an `supportedAnswer`, `AnswerModel` und `QuestionLedger` (Fälle H) | frei |
+| P130c | Fragensatz: 60 Fragen zu 10 Fakten mit erwarteten Antworten, davon 20, auf die es keine gibt, und 10 Versuche zu überlisten. Bezahlter Lauf, geschätzt unter 2 $ für Haiku und Sonnet zusammen | von Hand je Modell, Schwellen in Fälle K | J155, J156, eigenes Ja vor dem Lauf |
+| P130d | Migration nach Abschnitt 5, als PR-Entwurf | pgTAP über die öffentlichen Funktionen (Fälle I) | D49 |
+| P130e | Supabase-Adapter, Rechtstexte, Ortsblätter im Importwerkzeug, Kauf im Kiosk, zwei Zeilen auf der Prüfseite | derselbe Vertragssatz gegen den lokalen Stapel, Widget-Test Kiosk (Fälle J) | P129e, P130a bis P130d |
 
 **Rechtstexte dazu** (`docs/legal/`, danach juristisch prüfen): Datenschutz 5 (Kommentare, Benutzername öffentlich), neuer
 Abschnitt 9.10 für den KI-Anbieter, 12 (Fristen), 13 (Alter), 14 (USA). Nutzungsbedingungen 4, 8 und 9: Regeln für Kommentare,
@@ -293,16 +539,35 @@ Altersfreigabe und Datenweitergabe.
   Ortskundige ergänzen („die Glocke läutet nur noch samstags“) und melden Fehler. Für „schön!“ gibt es das Herz.
 - **Produkt: Leere Kommentarfelder wirken tot.** Stimmt. Bei null Kommentaren steht deshalb nur eine Zeile „Warst du dort?
   Erzähl, was dir aufgefallen ist.“, kein Kasten mit „0 Kommentare“.
-- **Schummler: Ich lösche und schreibe neu.** Der Anspruch hängt an Konto und Fakt, es zahlt einmal. **Und mit fünf Konten?**
-  Jedes muss dafür zum Ort laufen und auf Freigabe warten, für 2 Coins.
-- **Schummler: Ich breche die Antwort kurz vor dem Ende ab.** Die Function läuft zu Ende und bucht. Weil wir keine Antworten
-  speichern, fragt dieselbe Kennung die KI genau ein weiteres Mal. Danach ist Schluss.
+- **Schummler: Ich lösche und schreibe neu.** Der Anspruch hängt an Konto und Fakt, es zahlt einmal. **Und mit fünf Konten oder
+  veränderter App?** „Gesammelt“ lässt sich ohne Besuch eintragen (E-445). Coins gibt es deshalb nur nach geprüftem Besuch und
+  nach Freigabe. Einen vorgetäuschten Standort erkennt das nicht, aber dann bringt schon das Sammeln selbst mehr als 2 Coins.
+- **Schummler: Drei brave Kommentare, dann Müll.** Geht, bis zur ersten Meldung oder bis jemand die Liste „noch nicht angesehen“
+  liest. Danach steht jeder neue Text wieder in der Prüfung.
+- **Moderation: Zwei von uns entscheiden zugleich.** Die Zeile ist gesperrt, die zweite Entscheidung bekommt `40001` und sieht, was
+  gilt.
+- **Eltern: Jemand schreibt meinem Kind unter jede Geschichte.** Melden und Blockieren stehen an jedem Kommentar. Der Block wirkt
+  sofort und überall, wo der Name steht.
+- **Schummler: Ich breche die Antwort kurz vor dem Ende ab.** Bucht die Function noch, fragt dieselbe Kennung die KI genau ein
+  weiteres Mal. Bucht sie nicht mehr, war es eine Frage, die niemand gesehen hat. **Und wenn ich beim zweiten Mal etwas anderes
+  frage?** Das geht, wir speichern den Text nicht und können es nicht merken. Mit veränderter App werden aus 15 Fragen so 30, das
+  kostet uns je Konto höchstens 10 Cent im Monat zusätzlich, und 20 Versuche in 24 Stunden bleiben die Grenze.
+- **Schummler: Neues Konto, wieder fünf.** Geht. Jeder Fakt will erst gesammelt sein, und das Budget deckelt alle zusammen. Dass
+  dann ehrliche Leute in der Pause stehen, ist der Preis der harten Grenze. `get_place_question_health()` zeigt es.
+- **Produkt: Zu streng, dann kommt nie eine Antwort.** Möglich, deshalb misst P130c auch, wie viele gute Antworten die Prüfung
+  verwirft. Sind es mehr als 15 von 100, kommt zuerst das größere Modell dran. Hilft das nicht, wird die Regel für Zahlen vor dem
+  Start neu entschieden, nicht danach.
+- **Produkt: Verrät die KI die Rätsel?** Nur, was in unseren Texten steht, und die hat man da schon gelesen. Das Ortsblatt nennt
+  keine Lösung, das gehört in seine Freigabe.
 - **Eltern: Was liest mein Kind dort?** Die App ist laut Bedingungen ab 16. Kommentare sind geprüft, die KI kennt nur unsere
-  Texte. Trotzdem sind 16- und 17-Jährige minderjährig, und Anthropic verlangt für Produkte mit Minderjährigen eigene
-  Schutzmaßnahmen (J157).
+  Texte. Trotzdem sind 16- und 17-Jährige minderjährig. Anthropic erwartet für Produkte mit Minderjährigen eigene
+  Schutzmaßnahmen, einen sichtbaren Satz zum Jugendschutz auf der Website und den Hinweis auf die KI, und prüft das stichprobenartig
+  (J157). Schreibt ein Kind in Not dort hinein, bekommt es „Dazu steht in unseren Texten nichts“. Ob stattdessen eine
+  Notrufnummer erscheinen soll, gehört in dieselbe Prüfung.
 - **Datenschutz: Was geht hinaus?** Frage, vorige Frage mit Antwort, unsere Texte, Sprache. Keine Kontonummer, keine IP-Adresse
-  der Person, kein Standort. Der Anbieter löscht im Normalfall nach 30 Tagen, bei Verdacht auf Missbrauch bis zu zwei Jahre, und
-  trainiert damit nicht ohne Erlaubnis. Im direkten Zugang gibt es keine Verarbeitung nur in der EU (J155).
+  der Person, kein Standort. Der Anbieter löscht binnen 30 Tagen. Schlägt seine Missbrauchserkennung an, behält er Frage und
+  Antwort bis zu zwei Jahre und die Einstufung bis zu sieben. Er trainiert damit nicht ohne Erlaubnis. Im direkten Zugang gibt es
+  keine Verarbeitung nur in der EU (J155).
 - **Datenschutz: Dürfen wir Kommentare der KI zum Filtern geben?** Technisch leicht, aber es wäre eine neue Weitergabe. Deshalb
   nicht.
 - **Stores:** Apple 1.2 will Filter, Melden, Blockieren und einen Kontakt, 5.1.2(i) die Erlaubnis vor der Weitergabe an eine
@@ -323,21 +588,26 @@ Altersfreigabe und Datenweitergabe.
 - **J154 Wer darf schreiben, und bleiben die 2 Coins?** (a) Nur wer den Fakt gesammelt hat, 2 Coins nach Freigabe. (b) Jedes
   Konto, wie im Prototyp. (c) Ohne Coins. **Empfehlung:** a.
 - **J155 Modell, Anbieter und Monatsbudget für Ortsfragen?** (a) Haiku 5.5 direkt bei Anthropic. (b) Sonnet 5.6, rund zwanzigmal
-  so teuer. (c) Über Amazon Bedrock mit fester Region, etwa zehn Prozent Aufschlag und ein Vertrag mehr. Ob Haiku 5.5 dort in
-  einer EU-Region läuft, ist nicht geprüft. **Empfehlung:** a mit 20 $ Grenze im Monat, nachdem der Fragensatz zeigt, dass Haiku
+  so teuer. (c) Dasselbe Modell mit Verarbeitung in der EU, über Amazon Bedrock oder Google Cloud, zehn Prozent Aufschlag und ein
+  Vertrag mehr. Beide haben EU-Endpunkte und führen Haiku 5.5, ob beides zusammen geht, steht nur in ihrer Konsole.
+  **Empfehlung:** a mit 20 $ Grenze im Monat und 2 $ am Tag, nachdem der Fragensatz zeigt, dass Haiku
   reicht. Das sind laufende Kosten und eine Weitergabe in die USA, beides braucht dein ausdrückliches Ja.
 - **J156 Woher kommt das Wissen?** (a) Ortsblätter aus der Fakten-Pipeline, geprüft wie Fakten, zuerst für die 50 Münchner. (b)
   Nur der Fakttext, dann bleibt vieles ohne Antwort. (c) Das Gedächtnis der KI wie im Prototyp, mit erfundenen Details als
   Risiko. **Empfehlung:** a. Das ist zusätzliche Arbeit in der Pipeline, ohne sie lohnt der Teil nicht.
 - **J157 Fragen je Woche, und ab welchem Alter?** (a) 5 je Woche, 5 weitere für 300 Coins, ab 16 wie die ganze App, vorher
   juristisch geprüft. (b) Wie a, aber die Einwilligung verlangt „Ich bin mindestens 18“. (c) 10 Fragen für immer wie im
-  Prototyp. **Empfehlung:** a. Sagt die Prüfung nein, dann b.
-- **D48 Vertrag Kommentare:** Tabellen und Funktionen aus Abschnitt 5 so in Ordnung, samt Erweiterung von `content_reports` und
-  dem Anlass `comment_visible`? **Empfehlung:** ja, als eigener PR-Entwurf.
-- **D49 Vertrag Ortsfragen:** zwei Funktionen nur für `service_role`, der Schlüssel als Secret der Function, das Budgetschloss
-  in der Datenbank, und das offizielle Paket `@anthropic-ai/sdk` mit fester Version in Deno? **Empfehlung:** ja. Das Paket
-  bleibt hinter der Naht `AnswerModel`.
+  Prototyp. **Empfehlung:** a. Sagt die Prüfung nein, dann b. Dazu gehört: stellen wir den Dienst ein, gibt es für übrige
+  gekaufte Fragen die Coins zurück.
+- **D48 Vertrag Kommentare:** Tabellen und Funktionen aus Abschnitt 5 so in Ordnung, samt Erweiterung von `content_reports`
+  und `list_open_reports` und dem Anlass `comment_visible`, dessen Quelle Konto und Fakt ist? Und hängt sich das Aufräumen nach
+  sechs Monaten später an den geplanten Lauf aus P105? **Empfehlung:** zweimal ja, als eigener PR-Entwurf.
+- **D49 Vertrag Ortsfragen:** Tabellen und Funktionen aus Abschnitt 5, davon zwei nur für `service_role`, der Schlüssel als
+  Secret der Function, das Budgetschloss in der Datenbank, die Rückzahlung `retire_place_questions`, und das offizielle Paket
+  `@anthropic-ai/sdk` mit fester Version in Deno (unterstützt ab Deno 1.28)? **Empfehlung:** ja. Das Paket bleibt hinter der Naht
+  `AnswerModel`. Der Schlüssel bekommt beim Anbieter einen eigenen Arbeitsbereich mit eigener Ausgabengrenze.
 
-**Quellen, abgerufen am 23.12.2026:** platform.claude.com/docs (Preise, Modelle, Zitate, Datenstandort, Aufbewahrung),
+**Quellen, abgerufen am 23.12.2026:** platform.claude.com/docs (Preise, Modelle, Zitate, Fehler, Grenzen, Datenstandort,
+Aufbewahrung, Paket für TypeScript, Bedrock, Google Cloud), supabase.com/docs (Functions: Grenzen, Hintergrundarbeit),
 privacy.claude.com, support.claude.com Artikel 9307344 (Minderjährige), Apple App Review Guidelines, Google-Play-Richtlinien zu
 KI- und Nutzerinhalten. Zu Art. 50 der KI-Verordnung nur Kanzleitexte, der Gesetzestext gehört in die Rechtsprüfung.

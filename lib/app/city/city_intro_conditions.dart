@@ -35,9 +35,9 @@ final Provider<CityIntroConditions> cityIntroConditionsProvider =
         hasIntro: city != null && cityIntroOf(city.slug) != null,
         seen: ref.watch(cityIntroSeenProvider).contains(city?.slug),
         newcomer:
-            ref.watch(tourNewcomerProvider) &&
+            ref.watch(tutorialNewcomerProvider) &&
             !ref.watch(accountHasProgressProvider),
-        tutorialPending: ref.watch(tourPendingProvider),
+        tutorialPending: ref.watch(tutorialPendingProvider),
         mapSettled: ref.watch(mapSettledProvider),
         locationCardShown:
             ref.watch(locationAccessProvider) == LocationPhase.primeCard,

@@ -424,7 +424,7 @@ Rect? selectBalloonAnchorRect({
 /// ## Warum hier trotzdem dauerhaft ein Kamera-Zuhörer hängt
 ///
 /// Anders als beim Tutorial-Overlay selbst (das nur bei Schrittwechsel und
-/// Größenänderung misst, siehe `tour_overlay.dart`) muss diese Klasse selbst
+/// Größenänderung misst, siehe `tutorial_overlay.dart`) muss diese Klasse selbst
 /// wissen, wo die Karte gerade steht, denn niemand sonst fragt sie danach. Der
 /// Kamerastrom projiziert trotzdem nicht 600 Fakten je Bild: eine geografische
 /// Vorauswahl (siehe [balloonAnchorCandidatesOf]) hält die Kandidatenzahl

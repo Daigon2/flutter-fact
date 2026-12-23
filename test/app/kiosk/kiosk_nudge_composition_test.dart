@@ -16,7 +16,7 @@ void main() {
     final ProviderContainer container = ProviderContainer(
       overrides: [
         kioskNudgeProvider.overrideWithBuild((_, _) => due),
-        tourPendingProvider.overrideWithValue(tour),
+        tutorialPendingProvider.overrideWithValue(tour),
         locationAccessProvider.overrideWithBuild((_, _) => phase),
       ],
     );

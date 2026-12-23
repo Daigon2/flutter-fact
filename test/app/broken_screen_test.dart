@@ -1,7 +1,7 @@
 import 'package:fact_app/app/app.dart';
 import 'package:fact_app/app/broken_screen.dart';
 import 'package:fact_app/app/onboarding/onboarding_providers.dart';
-import 'package:fact_app/app/onboarding/tour_store.dart';
+import 'package:fact_app/app/onboarding/tutorial_store.dart';
 import 'package:fact_app/app/shell/floating_tab_bar.dart';
 import 'package:fact_app/core/localization/app_language.dart';
 import 'package:fact_app/core/localization/language_preference_store.dart';
@@ -184,8 +184,8 @@ void main() {
             firstLaunchStoreProvider.overrideWithValue(
               InMemoryFirstLaunchStore(hasLaunched: true),
             ),
-            tourStoreProvider.overrideWithValue(
-              InMemoryTourStore(hasSeenTour: true),
+            tutorialStoreProvider.overrideWithValue(
+              InMemoryTutorialStore(hasSeenTutorial: true),
             ),
             allFactsProvider.overrideWith((ref) async => const <Fact>[]),
             earnedMedalCountProvider.overrideWith(

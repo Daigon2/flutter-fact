@@ -33,6 +33,8 @@ import 'package:fact_app/features/progression/data/key_value_kiosk_nudge_store.d
 import 'package:fact_app/features/progression/data/key_value_last_standing_store.dart';
 import 'package:fact_app/features/progression/data/key_value_level_up_seen_store.dart';
 import 'package:fact_app/features/progression/data/key_value_medal_seen_store.dart';
+import 'package:fact_app/features/tours/application/active_tour_providers.dart';
+import 'package:fact_app/features/tours/data/key_value_active_tour_store.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Die Schlüssel, die zum Konto [userId] gehören.
@@ -93,6 +95,8 @@ List<String> accountScopedKeys(String userId) => <String>[
   KeyValueCreatorDraftStore.discardedKeyFor(userId),
   // P118: verworfene Entwürfe ohne Nummer, mit ihrem Text.
   KeyValueCreatorDraftStore.lostSavesKeyFor(userId),
+  // P125, E-434: Vorschlag oder Rundgang, darin steht ein Startpunkt.
+  KeyValueActiveTourStore.storageKeyFor(userId),
 ];
 
 /// Entfernt alle [accountScopedKeys] von [userId] aus [store].
@@ -171,6 +175,7 @@ Future<void> _wipe(Ref ref, String userId) async {
     return purgeAccountData(ref, userId);
   }
   await ref.read(huntRunProvider.notifier).forgetAccount(userId);
+  await _forgetTour(ref, userId);
   await ref.read(accountDataWipeProvider)(
     userId,
     confirmed: ref.read(confirmedCollectionProvider)[userId] ?? const <int>{},
@@ -180,11 +185,24 @@ Future<void> _wipe(Ref ref, String userId) async {
     ..invalidate(readDaysProvider);
 }
 
+/// Nimmt den Rundgang von [userId] aus dem Zustand und wartet noch laufende
+/// Schreibaufträge ab, die sonst nach dem Löschen ankämen.
+///
+/// Hat in dieser Sitzung niemand den Rundgang geöffnet, etwa bei
+/// ausgeschaltetem Schalter, gibt es beides nicht. Dann reicht das Löschen des
+/// Schlüssels, und das Abmelden lädt nicht extra die Fakten.
+Future<void> _forgetTour(Ref ref, String userId) async {
+  if (ref.exists(activeTourProvider)) {
+    await ref.read(activeTourProvider.notifier).forgetAccount(userId);
+  }
+}
+
 /// Entfernt alles, was am Gerät zu einem gelöschten Konto gehört, auch
 /// unbestätigte Funde, und danach die Merkung (P14). Zweimal aufrufen schadet
 /// nicht. Die Daten des Gastes und anderer Konten bleiben.
 Future<void> purgeAccountData(Ref ref, String userId) async {
   await ref.read(huntRunProvider.notifier).forgetAccount(userId);
+  await _forgetTour(ref, userId);
   await ref.read(accountDataWipeProvider)(
     userId,
     confirmed: const <int>{},
