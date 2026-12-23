@@ -514,18 +514,22 @@ und Dairen und nie im Repository. Reihenfolge nach Vorlaufzeit.
 - [x] **P124 Schalter für neue Teile.** `lib/app/new_features/new_features.dart`, beim Bauen
   mit `--dart-define=NEW_FEATURES=…`, ab Werk alles aus.
 - [ ] **P125 Rundgang** (Schritte 41 bis 44). Plan `nv1-rundgang.md`, Fälle und Tests
-  `nv1-rundgang-faelle.md`. RG1 bis RG4 im Bau. RG10 und RG11 warten auf D40, D41.
+  `nv1-rundgang-faelle.md`. RG1 bis RG4 fertig, RG5 bis RG8 im Bau. RG9 wartet auf J161,
+  RG10 und RG11 auf D40, D41.
 - [ ] **P126 Rallye und Spielen mit Freunden** (Schritt 40). Plan `nv1-rallye.md`, Fälle und
-  Tests `nv1-rallye-faelle.md`. R1 und R2 im Bau, danach R3 bis R7. Server: D42 bis D45, D51.
+  Tests `nv1-rallye-faelle.md`. R1 und R2 fertig, R3 bis R6 im Bau, danach R7. Server: D42
+  bis D45, D51.
 - [ ] **P127 Fotos im Creator, Bildrätsel** (D23, J58, J128). Plan `nv1-fotos.md`, Fälle
-  `nv1-fotos-faelle.md`. F4 und F5 baubar, F6 bis F8 warten auf J149. Server: D46, D47.
-- [ ] **P128 Damals/Heute** (Schritt 24, J50, D4). F1 bis F3 im Bau.
+  `nv1-fotos-faelle.md`. F4 und F5 fertig, F6 bis F8 warten auf J149. Server: D46, D47.
+- [x] **P128 Damals/Heute** (Schritt 24, J50, D4). F1 bis F3 fertig, Bilder liefert erst D47.
 - [ ] **P129 Kommentare und Herzen** (Schritt 23). Plan `nv1-kommentare-und-guide.md`, Fälle
-  `nv1-kommentare-faelle.md`. a bis e im Bau. Server: D48.
+  `nv1-kommentare-faelle.md`. a bis e fertig, f (Datenbankvorschlag) in Arbeit. Server: D48.
 - [ ] **P130 Ortsfragen an eine KI** (E-83). Derselbe Plan. a und b baubar, c kostet Geld und
   braucht Janeks Ja (J155). Server: D49.
-- [ ] **P131 Restliste** (`nv1-restliste.md`): Audio-Hilfe, Mini-Player, Fehlerseite,
-  Kiosk-Hinweis, Tagesgeschichte als Bild. Gehört zu Version 1. Im Bau, außer c und g.
+- [x] **P131 Restliste** (`nv1-restliste.md`), gehört zu Version 1. Fertig bis auf c (Quellen
+  antippen, D48) und g. Wer P125 bis P130 abschließt, lässt einmal
+  `dart run tool/compare_prototype_keys.dart --source <Pfad>` laufen: Es nennt Texte des Prototyps, die der
+  App fehlen, und Ausnahmen, die niemand mehr braucht.
 - [x] **P117 Konto, Funkloch, Zurück-Taste** (E-330, E-331, E-336, E-338, J111, J112,
   J115, J116). Erledigt am 23.12.2026 (`docs/rebuild/p117-konto-und-funkloch.md`). Die
   Mailvorlagen gelten erst, wenn Dairen sie einträgt. Offen: E-339 bis E-341, J119 bis J122.
