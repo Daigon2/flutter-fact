@@ -387,7 +387,7 @@ class PlayMainButton extends StatelessWidget {
             Radius.circular(PrimaryButton.cornerRadius),
           ),
         ),
-        child: Text(
+        child: WholeWordText(
           label,
           textAlign: TextAlign.center,
           style: FactTypography.emphasis.copyWith(

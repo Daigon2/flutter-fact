@@ -7,7 +7,6 @@ import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/longest_word.dart';
 import 'package:fact_app/core/widgets/page_back_header.dart';
 import 'package:fact_app/core/widgets/primary_button.dart';
-import 'package:fact_app/core/widgets/word_fit.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -360,18 +359,11 @@ class RoundMainButton extends StatelessWidget {
     padding: const EdgeInsets.only(bottom: 5),
     child: Opacity(
       opacity: onPressed == null ? 0.45 : 1,
-      child: LayoutBuilder(
-        builder: (BuildContext context, BoxConstraints box) => PrimaryButton(
-          label: label,
-          fontSize: keepingWordsWhole(
-            context,
-            label,
-            FactTypography.emphasis.copyWith(fontSize: 18),
-            maxWidth: box.maxWidth - 40,
-          ).fontSize!,
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-          onPressed: onPressed,
-        ),
+      child: PrimaryButton(
+        label: label,
+        fontSize: 18,
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+        onPressed: onPressed,
       ),
     ),
   );
