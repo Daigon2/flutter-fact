@@ -85,6 +85,7 @@ import 'package:fact_app/features/discovery/presentation/fact_balloon_overlay.da
 import 'package:fact_app/features/discovery/presentation/fact_categories.dart';
 import 'package:fact_app/features/discovery/presentation/fact_collect_burst.dart';
 import 'package:fact_app/features/discovery/presentation/fact_collect_decision.dart';
+import 'package:fact_app/features/discovery/presentation/fact_collect_spin.dart';
 import 'package:fact_app/features/discovery/presentation/fact_next_pill.dart';
 import 'package:fact_app/features/discovery/presentation/fact_overlay.dart';
 import 'package:fact_app/features/discovery/presentation/fact_proximity.dart';
@@ -654,7 +655,7 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
       // Fakts vor sich haben.
       _onCardFactChange(null);
       setState(() => _teaser = null);
-      _startCollect(factId: factId, factPosition: factPosition);
+      _startCollect(factId: factId, factPosition: factPosition, style: style);
       return;
     }
     if (_teaser?.factId == factId) {
@@ -757,7 +758,11 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
     }
     for (final MapOverlayPoint point in overlay.points) {
       if (point.id == arrived) {
-        _startCollect(factId: point.id, factPosition: point.position);
+        _startCollect(
+          factId: point.id,
+          factPosition: point.position,
+          style: factBalloonCategoryOf(point.styleId),
+        );
         return;
       }
     }
@@ -826,6 +831,7 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
   void _startCollect({
     required String factId,
     required MapPosition factPosition,
+    required FactCategoryStyle? style,
   }) {
     _collecting = true;
     // P117: der Münzflug wäre dasselbe Versprechen wie die Zahl auf der Karte.
@@ -865,6 +871,8 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
             factId: factId,
             origin: origin,
             withoutCoins: withoutCoins,
+            style: style ?? unknownFactCategoryStyle,
+            mapScale: factBalloonZoomScale(host.camera?.zoom ?? mapHomeZoom),
           ),
         );
       }),
@@ -914,6 +922,15 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
         // und Karte unten.
         ?widget.dailyBalloon,
         ?widget.storyPrompt,
+        // P123: der goldene Ballon dreht sich, unter den Münzen. Ohne Ort auf
+        // dem Bildschirm (Ursprung null) stünde er in der Ecke.
+        if (burst != null && burst.origin != Offset.zero)
+          FactCollectSpin(
+            key: ValueKey<String>('collect-spin-${burst.factId}'),
+            origin: burst.origin,
+            style: burst.style,
+            mapScale: burst.mapScale,
+          ),
         if (burst != null && !burst.withoutCoins)
           FactCollectBurst(
             // Ein Schlüssel je Fakt: ein zweiter Sammelvorgang bekommt eine
@@ -1687,10 +1704,18 @@ class _FactBurst {
     required this.factId,
     required this.origin,
     required this.withoutCoins,
+    required this.style,
+    required this.mapScale,
   });
 
   final String factId;
   final Offset origin;
+
+  /// Farbe und Zeichen des Ballons, der sich dreht.
+  final FactCategoryStyle style;
+
+  /// Die Größe der Ballons beim Zoom im Moment des Sammelns.
+  final double mapScale;
 
   /// Ob ohne Netz gesammelt wurde; dann fliegen keine Münzen.
   final bool withoutCoins;

@@ -23,6 +23,7 @@ import 'package:fact_app/features/discovery/presentation/fact_balloon_overlay.da
 import 'package:fact_app/features/discovery/presentation/fact_categories.dart';
 import 'package:fact_app/features/discovery/presentation/fact_collect_burst.dart';
 import 'package:fact_app/features/discovery/presentation/fact_collect_overlay.dart';
+import 'package:fact_app/features/discovery/presentation/fact_collect_spin.dart';
 import 'package:fact_app/features/discovery/presentation/fact_next_pill.dart';
 import 'package:fact_app/features/discovery/presentation/fact_overlay.dart';
 import 'package:fact_app/features/discovery/presentation/fact_proximity.dart';
@@ -2506,6 +2507,19 @@ void main() {
           tester.widget<MapSparkleBurst>(find.byType(MapSparkleBurst)).origin,
           tester.widget<FactCollectBurst>(find.byType(FactCollectBurst)).origin,
         );
+      });
+
+      testWidgets('der goldene Ballon dreht sich dort (P123)', (tester) async {
+        await collectWith(tester, on: false);
+
+        final FactCollectSpin spin = tester.widget<FactCollectSpin>(
+          find.byType(FactCollectSpin),
+        );
+        expect(
+          spin.origin,
+          tester.widget<FactCollectBurst>(find.byType(FactCollectBurst)).origin,
+        );
+        expect(spin.style.key, 'hist');
       });
 
       testWidgets('ohne Teil kein Funkeln', (tester) async {
