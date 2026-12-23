@@ -308,7 +308,9 @@ class PuzzleSessionNotifier extends Notifier<PuzzleSession> {
   ///
   /// Beim ersten Mal kommt die Liste. Kostet der nächste nichts, wird er gleich
   /// aufgedeckt. Kostet er etwas, steht danach der Preis auf dem Knopf, und
-  /// erst der nächste Tipp darauf kauft.
+  /// erst der nächste Tipp darauf kauft. Bringt die Liste schon geholte Tipps
+  /// mit, bleibt es bei denen: ein weiterer senkt die Belohnung und braucht
+  /// deshalb einen eigenen Druck (P121, E-512).
   Future<void> showNextHint(Puzzle puzzle) async {
     if (state.isLoadingHints || key.account == null) {
       return;
@@ -322,8 +324,13 @@ class PuzzleSessionNotifier extends Notifier<PuzzleSession> {
       if (!ref.mounted) {
         return;
       }
+      final bool bringsOpenOnes =
+          !priceWasVisible &&
+          (state.hintsFor(puzzle)?.any((PuzzleHint h) => h.isOpen) ?? false);
       final PuzzleHint? next = state.nextHintFor(puzzle);
-      if (next != null && (priceWasVisible || next.price == 0)) {
+      if (next != null &&
+          !bringsOpenOnes &&
+          (priceWasVisible || next.price == 0)) {
         await _reveal(puzzle, next);
       }
     } on PuzzleFailure catch (failure) {
@@ -355,6 +362,36 @@ class PuzzleSessionNotifier extends Notifier<PuzzleSession> {
         _emit(isLoadingHints: false);
       }
     }
+  }
+
+  /// Zeigt beim Öffnen die Tipps, die das Konto schon hat, etwa von gestern
+  /// (P121, E-512). Deckt nichts auf und kostet nichts.
+  ///
+  /// Scheitert das Laden, fehlen sie wie vorher; der Knopf holt sie dann.
+  Future<void> restoreHints(Puzzle puzzle) async {
+    if (key.account == null || state.hintsFor(puzzle) != null) {
+      return;
+    }
+    final List<PuzzleHint> hints;
+    try {
+      hints = await ref
+          .read(puzzleRepositoryProvider)
+          .hints(
+            versionId: puzzle.versionId,
+            languageCode: puzzle.languageCode,
+          );
+    } on PuzzleFailure {
+      return;
+    }
+    // Inzwischen kann der Knopf selbst geladen und aufgedeckt haben. Diese
+    // Antwort ist dann die ältere.
+    if (!ref.mounted ||
+        state.isLoadingHints ||
+        state.hintsFor(puzzle) != null ||
+        !hints.any((PuzzleHint hint) => hint.isOpen)) {
+      return;
+    }
+    _emit(hints: hints, hintsLanguageCode: puzzle.languageCode);
   }
 
   void _reloadPuzzles() => ref

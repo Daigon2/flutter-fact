@@ -585,13 +585,24 @@ void main() {
         PuzzleHint(number: 4, price: 5, isOpen: false),
       ];
       await pumpView(tester);
-      await tester.ensureVisible(find.byKey(PuzzleHintPanel.buttonKey));
-      await tester.tap(find.byKey(PuzzleHintPanel.buttonKey));
-      await tester.pump();
       await tester.pump();
 
       expect(find.byKey(PuzzleHintPanel.buttonKey), findsOneWidget);
       expect(find.byKey(PuzzleHintPanel.rewardNoteKey), findsNothing);
+    });
+
+    testWidgets('ein schon geholter Tipp steht gleich wieder da (P121)', (
+      tester,
+    ) async {
+      repository.hintList = const <PuzzleHint>[
+        PuzzleHint(number: 1, price: 0, isOpen: true, text: 'Zähl die Bögen.'),
+        PuzzleHint(number: 2, price: 0, isOpen: false),
+      ];
+      await pumpView(tester);
+      await tester.pump();
+
+      expect(find.text('Zähl die Bögen.'), findsOneWidget);
+      expect(repository.reveals, isEmpty);
     });
 
     testWidgets('der erste kostenlose kommt mit einem Tipp', (tester) async {

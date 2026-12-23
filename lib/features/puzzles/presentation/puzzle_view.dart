@@ -525,6 +525,10 @@ class _Answering extends ConsumerWidget {
         PuzzleHintPanel(
           puzzle: puzzle,
           session: session,
+          onOpened: () => reportDetached(
+            notifier.restoreHints(puzzle),
+            origin: 'puzzles.hints.restore',
+          ),
           onShowNext: () => reportDetached(
             notifier.showNextHint(puzzle),
             origin: 'puzzles.hint',
