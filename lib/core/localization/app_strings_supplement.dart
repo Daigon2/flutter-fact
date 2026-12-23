@@ -386,6 +386,8 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'daily.gone':
         'Die letzte Geschichte gibt es nicht mehr. Hier ist die nächste.',
     'daily.none': 'Gerade gibt es noch keine Geschichte. Bald kommt die erste.',
+    // „1 Städte kennengelernt“ in der PWA (E-515).
+    'daily.stats.cityOne': 'Stadt kennengelernt',
     // Warum es gerade keine Jagd gibt oder nur eine mit Vorbehalt (P52).
     'hunt.gen.noneInLanguage':
         'Auf Deutsch gibt es hier noch keine passenden Rätsel.',
@@ -1431,6 +1433,7 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'fact.loadFailed': 'This fact couldn’t be loaded. Are you online?',
     'library.loadFailed': 'Your stories couldn’t be loaded. Are you online?',
     'daily.loadFailed': 'The stories couldn’t be loaded. Are you online?',
+    'daily.stats.cityOne': 'city explored',
     'daily.sendFailed': 'Your answer hasn’t arrived yet. Are you online?',
     'daily.gone': 'The last story is no longer available. Here’s the next one.',
     'daily.none': 'There’s no story yet. The first one is on its way.',

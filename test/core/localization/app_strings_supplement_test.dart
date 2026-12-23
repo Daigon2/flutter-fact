@@ -188,6 +188,7 @@ void main() {
         'daily.sendFailed',
         'daily.gone',
         'daily.none',
+        'daily.stats.cityOne',
         // Medaillen (P23). Namen, Einheiten und Stufen stehen in der PWA als
         // Daten in `medals.jsx`; Gast-Satz und Ladefehler sind neu (J42).
         for (final String medal in <String>[

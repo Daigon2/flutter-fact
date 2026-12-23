@@ -333,6 +333,22 @@ void main() {
     },
   );
 
+  testWidgets('eine Stadt steht in der Einzahl (P121, Fund 25)', (
+    WidgetTester tester,
+  ) async {
+    await pump(tester, still: true);
+    await answer(tester);
+
+    expect(
+      find.text('Stadt kennengelernt', skipOffstage: false),
+      findsOneWidget,
+    );
+    expect(
+      find.text('Städte kennengelernt', skipOffstage: false),
+      findsNothing,
+    );
+  });
+
   group('Beim Scrollen (P121, Fund 20)', () {
     testWidgets('bleibt das × stehen, und nichts läuft durch die Uhr', (
       WidgetTester tester,

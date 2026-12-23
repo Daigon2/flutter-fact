@@ -1276,7 +1276,12 @@ class _StatsView extends ConsumerWidget {
             value: stats.rate == null ? '–' : '${stats.rate} %',
             label: strings.text('daily.stats.rate'),
           ),
-          (value: '${stats.cities}', label: strings.text('daily.stats.cities')),
+          (
+            value: '${stats.cities}',
+            label: strings.text(
+              stats.cities == 1 ? 'daily.stats.cityOne' : 'daily.stats.cities',
+            ),
+          ),
         ];
     Widget value(String text) => Text(
       text,
