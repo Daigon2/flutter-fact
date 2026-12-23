@@ -9,7 +9,7 @@ import '../../support/dart_string_literals.dart';
 
 /// i18n-Scan über `lib/` (P20).
 ///
-/// Drei Fragen, jede als eigener Test:
+/// Vier Fragen, jede als eigener Test:
 ///
 /// 1. Jedes Literal, das wie ein Textschlüssel aussieht, liefert in DE **und**
 ///    EN einen Text. Ein Schlüssel nur in DE heißt: englische Nutzer sehen
@@ -19,6 +19,7 @@ import '../../support/dart_string_literals.dart';
 /// 2. Jede Schlüssel-Vorlage wie `'medal.name.${key}'` trifft Schlüssel, und
 ///    in beiden Sprachen dieselben.
 /// 3. Kein Oberflächentext steht als Literal im Code statt in `AppStrings`.
+/// 4. Die Spielwährung heißt auf Deutsch „Coins“ und nirgends „Münzen“ (J113).
 ///
 /// Die Ausnahmen stehen unten als Liste mit Begründung. Sie darf schrumpfen,
 /// wachsen nur mit Begründung im Review.
@@ -115,7 +116,75 @@ void main() {
       reason: 'Ausnahme ohne Treffer: aus der Liste streichen',
     );
   });
+
+  test('die Währung heißt auf Deutsch „Coins“, nie „Münzen“ (J113)', () {
+    final Map<String, String> texts = _germanTexts();
+    // Gegenprobe gegen einen Scan, der nichts mehr findet.
+    expect(texts['tour.step4.title'], contains('Coins'));
+
+    final Set<String> withOldWord = <String>{
+      for (final MapEntry(:key, :value) in texts.entries)
+        if (_oldCoinWord.hasMatch(value)) key,
+    };
+    expect(
+      withOldWord,
+      _oldCoinWordInSource,
+      reason:
+          'Neuer Text der App: „Coins“ schreiben. Neuer Text der PWA: hier '
+          'eintragen und in der App durch einen eigenen Schlüssel ersetzen. '
+          'Fehlt einer: aus der Liste streichen.',
+    );
+
+    final findings = <String>[];
+    for (final MapEntry(key: path, value: source) in sources.entries) {
+      for (final lit in dartStringLiterals(source)) {
+        final v = lit.value;
+        if (_oldCoinWord.hasMatch(v) && !_realCoins.containsKey(path)) {
+          findings.add('$path:${lit.line} "$v"');
+        }
+        if (!_templateShape.hasMatch(v)) continue;
+        final pattern = RegExp(
+          '^${v.split('{}').map(RegExp.escape).join('.+')}'
+          r'(\.one|\.other)?$',
+        );
+        for (final key in _oldCoinWordInSource.where(pattern.hasMatch)) {
+          findings.add('$path:${lit.line} zeigt $key');
+        }
+      }
+    }
+    expect(findings, isEmpty);
+  });
 }
+
+/// „Münze“, „Münzen“, „Münzstand“, auch als „Muenze“.
+final RegExp _oldCoinWord = RegExp('m(ü|ue)nz', caseSensitive: false);
+
+/// Texte der Rallye, die die PWA so schreibt. Die App hat keine Rallye und
+/// zeigt sie nicht; der Test prüft, dass kein Code sie benutzt.
+const Set<String> _oldCoinWordInSource = <String>{
+  'rally.play.end.coins.one',
+  'rally.play.end.coins.other',
+  'rally.play.end.coinsWord.one',
+  'rally.play.end.coinsWord.other',
+  'rally.play.end.coinsNote',
+};
+
+/// Dateien, in denen es um echte Münzen geht.
+const Map<String, String> _realCoins = <String, String>{
+  'lib/features/city/application/generated/city_intros.g.dart':
+      'Die Münzen im Trevi-Brunnen.',
+};
+
+/// Jeder deutsche Text der App nach Schlüssel, Listen als `schluessel[0]`.
+Map<String, String> _germanTexts() => <String, String>{
+  ...?generatedTextsByLanguage[AppLanguage.de.code],
+  ...supplementTextsFor(AppLanguage.de),
+  for (final MapEntry(:key, :value)
+      in (generatedTextListsByLanguage[AppLanguage.de.code] ??
+              const <String, List<String>>{})
+          .entries)
+    for (final (int i, String text) in value.indexed) '$key[$i]': text,
+};
 
 /// Ein Textschlüssel: `bereich.name`, beliebig tief, wie in der PWA.
 final RegExp _keyShape = RegExp(r'^[a-z][A-Za-z0-9]*(\.[A-Za-z0-9_\-]+)+$');
