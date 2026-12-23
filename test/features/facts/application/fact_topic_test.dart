@@ -64,6 +64,17 @@ void main() {
     }
   });
 
+  test('„Stadt heute“ gehört zu keinem Thema', () {
+    // Die Kategorie gibt es nur in der PWA. Neu zugeordnet änderte sie, was
+    // Jagd und Rundgang unter einem Thema verstehen.
+    expect(
+      FactTopic.values.where(
+        (FactTopic topic) => topic.categories.contains(FactCategory.heute),
+      ),
+      isEmpty,
+    );
+  });
+
   test('kein Thema nimmt unbekannte Kategorien mit', () {
     for (final FactTopic genre in FactTopic.values) {
       expect(genre.categories, isNot(contains(FactCategory.unknown)));
