@@ -480,6 +480,13 @@ und Dairen und nie im Repository. Reihenfolge nach Vorlaufzeit.
   Erledigt am 23.12.2026 (`docs/rebuild/p111-name-und-muenzen.md`): Schalter „Mit meinem
   Namen“, ab Werk aus, nach der Freigabe jederzeit änderbar, „Erzählt von …“ an der
   Geschichte, Betrag vom Server. Rechtstexte in beiden Sprachen angepasst.
+- [ ] **P115 Die echte App am Emulator durchspielen**, gegen eine lokale Supabase, mit
+  Registrieren, Sammeln, Rätseln, Kiosk, eigener Geschichte und Funkloch. In Arbeit seit
+  23.12.2026.
+- [x] **P116 Kleine offene Funde** (E-276, E-278, E-279, E-313, E-250). Erledigt am
+  23.12.2026 (`docs/rebuild/p116-kleine-funde.md`): Karte springt bei „Bewegung
+  reduzieren“, Abschicken wartet auf die Städteliste, gesperrter Name auch auf der
+  eigenen Seite weg. Offen: E-345, J117, J118.
 - [x] **P114 Fakten ohne Seitensprung laden** (E-322, J109). Erledigt am 23.12.2026
   (`docs/rebuild/p113-echter-server.md`, Abschnitt P114). Statt „überspringe 8000“ fragt
   die App nach allem hinter der letzten Kennung. Mit 10.010 Fakten gemessen: langsamste
