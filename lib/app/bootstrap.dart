@@ -114,6 +114,8 @@ import 'package:fact_app/services/links/url_launcher_link_opener.dart';
 import 'package:fact_app/services/location/device_position.dart';
 import 'package:fact_app/services/location/geolocator_location_service.dart';
 import 'package:fact_app/services/location/location_providers.dart';
+import 'package:fact_app/services/orientation/orientation_providers.dart';
+import 'package:fact_app/services/orientation/rotation_sensor_orientation_service.dart';
 import 'package:fact_app/services/preferences/shared_preferences_key_value_store.dart';
 import 'package:fact_app/services/reachability/server_reachability.dart';
 import 'package:fact_app/services/reachability/socket_server_probe.dart';
@@ -356,6 +358,13 @@ List<Override> productionOverrides({
     // Eintrag.
     locationServiceProvider.overrideWith(
       (ref) => const GeolocatorLocationService(),
+    ),
+    // E-425: der Kompass. Fehlte seit Schritt 14; ohne diesen Override dreht
+    // sich die Karte nie mit, und nach fünf Sekunden gilt er als tot.
+    orientationServiceProvider.overrideWith(
+      (ref) => RotationSensorOrientationService(
+        sink: ref.watch(diagnosticSinkProvider),
+      ),
     ),
     // P36: Freigabe lesen und erst nach der Erklärkarte erfragen. Ohne
     // diesen Override gälte der Standard „freigegeben“, und die Karte
