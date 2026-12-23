@@ -1,6 +1,6 @@
 # Rundgang (Schritte 41 bis 44): was der Prototyp kann und wie wir ihn bauen
 
-Stand 23.12.2026, Analyse vor dem Bau. Kein App-Code und keine Migration geändert. Quelle ist der Prototyp unter `02_Frontend/app/` (Stand `e24d67d`). `sm` steht für
+Stand 23.12.2026, am selben Tag nachgeschärft (4a und 4b, Fälle und Tests in `nv1-rundgang-faelle.md`). Kein App-Code und keine Migration geändert. Quelle ist der Prototyp unter `02_Frontend/app/` (Stand `e24d67d`). `sm` steht für
 `screen-map.jsx`, `tp` für `tour-planner.js`. Janeks Entscheidungen vom 19.10.2026 heißen
 R5, R6 und R10 (`06_Planung/Grill_Runde5` und `Grill_Runde10`). Die beiden älteren
 Spezifikationen (13.05. und 28.06.) sind dort überholt, wo R5 bis R10 etwas anderes sagen.
@@ -105,12 +105,12 @@ heißen künftig `Tutorial…`, damit das Wort dem Feature `tours` gehört.
    10 % unter dem gemessenen Weg, am Englischen Garten rund 20 % darunter.
 4. In den Topf kommen freigegebene, nicht archivierte Fakten mit Ort. Gesammelte und eigene in
    Prüfung bleiben draußen, wie heute (`sm:2509-2512`), dazu solche, deren Sammeln noch wartet.
-5. Mindestabstand der Stopps `max(35, 60 + 0,6 × Minuten)` Meter, erstes Teilstück bis 900 m,
-   weitere bis 650 m, bei dünner Lage gelockert auf das 1,5- und Zweifache. So steht es im
-   Prototyp.
+5. Abstände, Teilstücke und Umkreis stehen genau in Abschnitt 4a.
 6. **Neu:** Fakten nach Nummer sortieren, bei Gleichstand gewinnt die kleinere. Nach dem
-   Glätten der Reihenfolge noch einmal auffüllen. Ein Stopp bis 50 m vom Start wird Stopp 1.
-7. Ab drei Stopps gibt es einen Rundgang. Darunter steht: „Hier liegen zu wenige Geschichten
+   Glätten der Reihenfolge noch einmal auffüllen. Endet der Ring höchstens 50 m vor dem Start,
+   wird er umgedreht, dann ist dieser Stopp die Nummer 1.
+7. Ab drei Stopps gibt es einen Rundgang. Reicht nur die Zeit nicht, steht da: „In 30 Minuten
+   geht hier kein Rundgang. Ab 60 Minuten schon“, mit Knopf dafür. Sonst: „Hier liegen zu wenige Geschichten
    für einen Rundgang“, mit den drei nächsten Startpunkten. In Göttingen passiert das 3 km
    vom Marktplatz in 21 von 24 Richtungen, bei 2 km in einer.
 8. Bleibt der Vorschlag über 15 % unter der gewünschten Zeit, sagt das Blatt es: „Mehr als 82
@@ -120,19 +120,22 @@ heißen künftig `Tutorial…`, damit das Wort dem Feature `tours` gehört.
 
 **Losgehen und unterwegs**
 
-1. Start weiter als 800 m weg: „Zuerst zum Startpunkt, 2,3 km.“ Ab 10 km lässt sich der
+1. Es geht immer gleich zum ersten Stopp, wie im Prototyp (`tour.start.awayNote`). Liegt der
+   Startpunkt über 800 m weg, sagt das Blatt vorher, wie weit. Ab 10 km lässt sich der
    Vorschlag ansehen, aber nicht starten, mit Angebot „Hier neu planen“.
 2. Nächster Stopp ist der erste offene **hinter dem zuletzt erreichten**, dann von vorn. Wer
    zuerst bei 3 ist, geht zu 4; 1 und 2 kommen am Ende. „Auslassen“ steht auf der Karte und
    im Blatt und lässt sich dort zurücknehmen.
-3. Erreicht heißt gesammelt oder ohne Netz vorgemerkt. Das Aufspringen bleibt bei 18 m und
+3. Erreicht heißt gesammelt oder ohne Netz vorgemerkt, und dabei bleibt es (4b). Das Aufspringen bleibt bei 18 m und
    Schritttempo, die Grenze von 50 m und 30 m Genauigkeit beim Sammeln auch.
 4. Liegt ein offener Stopp in den 18 m, gewinnt er vor jedem Nachbarn. Der Nachbar springt
    erst auf, wenn die Akte des Stopps zu ist.
 5. „Weg zeigen“ holt den Fußweg zum nächsten Stopp und nur zu diesem. Ohne Tipp geht kein
    Standort hinaus, die Datenschutzerklärung bleibt damit richtig (Abschnitt 4 dort).
-6. Nach dem letzten Stopp heißt das Ziel „Zurück zum Start“. Innerhalb von 50 m oder mit
-   „Hier beenden“ kommt der Abschluss: Stopps, Abstecher, Meter, geplante und echte Zeit.
+6. Nach dem letzten Stopp heißt das Ziel „Zum Startpunkt“. Innerhalb von 50 m wird die Karte
+   unten zu „Geschafft!“ mit „Ergebnis ansehen“. Von selbst springt nichts auf, sonst läge der
+   Abschluss über der Akte des letzten Stopps. „Hier beenden“ geht jederzeit. Der Abschluss
+   zeigt Stopps, Abstecher, Meter, geplante und echte Zeit.
 7. **Gelaufene Meter:** nur Ortungen bis 30 m Genauigkeit, neuer Punkt erst ab 25 m oder der
    doppelten Ungenauigkeit, Sprünge über 200 m zählen nicht. Nachgerechnet mit 4,5 m Streuung:
    im Stehen 0 m, bei 720 m Weg 743 m. Mit den 5 m, die `WalkTrail` heute nutzt, wären es
@@ -140,8 +143,8 @@ heißen künftig `Tutorial…`, damit das Wort dem Feature `tours` gehört.
 8. **Ortung weg:** nach 20 Sekunden ohne brauchbare Ortung „Standort wird gesucht“, die letzte
    Entfernung wird blass, die Uhr läuft weiter. Die Liste der Stopps bleibt bedienbar.
 9. **App beendet:** Beim Öffnen ist der Rundgang da, wo er war, mit einer Zeile „Weiter bei
-   Stopp 4 von 9“. Ist die letzte Ortung über 24 Stunden her, fragt die App einmal:
-   weitergehen oder beenden. Verschwindet ein Fakt inzwischen, gilt sein Stopp als ausgelassen.
+   Stopp 4 von 9“. Ist die letzte Bewegung über 24 Stunden her, fragt die App einmal:
+   weitergehen oder beenden. Verschwindet ein Fakt, führt der Weg an ihm vorbei (4b).
 10. Während einer Schnitzeljagd lässt sich kein Rundgang starten und umgekehrt. Beide fragen,
     ob der andere beendet werden soll.
 11. **Akku:** Die Ortung läuft auf der Karte schon heute in höchster Genauigkeit und stoppt im
@@ -155,6 +158,117 @@ Teilstücke halten den Fehler klein, der längste gemessene Umweg war das 3,2-Fa
 **Lassen wir weg:** Rätsel und Hinweise (R6-1, damit entfällt Schritt 44), Belohnung für den
 Abschluss, Sprachführung, Teilen eines Rundgangs, Ziehen der Reihenfolge, Öffnungszeiten.
 Vorlesen vor der Ankunft (heute ab 150 m) entfällt auch: Es nimmt die Geschichte vorweg.
+
+## 4a. Der Planer, genau (RG2)
+Diese Regeln gehen vor, wo der Prototyp etwas anderes tut. Fertige Routen entfallen (J137).
+
+| Regel | Wert |
+|---|---|
+| Umkreis der Kandidaten | `Minuten × 70 / 1,35 / 2,4` m Luftlinie um den Start, mindestens 450, höchstens 3000 |
+| Mindestabstand zweier Stopps | `max(35, 60 + 0,6 × Minuten)` m |
+| Teilstück | bis 900 m am Start und am Ende, dazwischen bis 650 m, die Grenze selbst zählt noch mit |
+| Dünne Lage, unter 3 Stopps | zweiter Lauf: Teilstücke × 1,5, Abstand × 0,7; dritter: × 2 und × 0,5; Abstand nie unter 35 m |
+| Wert eines Fakts | `(Thema passt ? 1,6 : 1) × (1 + 0,15 × Güte)`, Güte 1 bis 3, ohne Angabe 0 |
+| Auswahl | höchster `Wert / (Zusatzminuten + 1)`, bei Gleichstand die kleinere Nummer |
+| Zeit | wird nie überschritten, gerechnet ohne Runden; „+ 1 Stopp“ darf sie überschreiten |
+| Themen | ab 5 passenden im Umkreis nur diese, sonst alle mit Bonus und dem ehrlichen Satz |
+| Hinweis „mehr geben die Geschichten nicht her“ | unter 85 % der gewünschten Zeit, bei genau 85 % nicht |
+
+- **Glätten hält die Teilstücke ein (E-431).** Der Prototyp tauscht beim Entkreuzen ohne Blick auf
+  die eigene Grenze. In 23 von 792 Läufen war danach ein Teilstück zu lang. Ein Tausch zählt nur,
+  wenn beide neuen Teilstücke erlaubt sind.
+- **Auffüllen** wechselt mit dem Glätten, bis nichts mehr dazukommt.
+- **Stopp am Start:** Nur der letzte Stopp dreht den Ring. Liegt so ein Stopp mitten im Ring (6 von
+  792), bleibt er dort. Umhängen würde den Weg verlängern.
+- **Zu wenig Zeit ist nicht zu wenige Geschichten (E-432).** Bei 30 Minuten blieben 189 von 264
+  Startpunkten unter drei Stopps, 182 davon hatten mit mehr Zeit genug. Der Planer probiert darum
+  60, 90, 120, 180 und 240 Minuten, soweit länger als gewünscht:
+  `TooFewStories(found, enoughFromMinutes)`. Nur bei `null` steht der Satz über zu wenige Geschichten.
+- **`TourPlan` trägt alles, was `editTour` braucht:** Start, Minuten, Themen, Stopps in Reihenfolge und
+  die entfernten Nummern. „+ 1“ holt nichts Entferntes zurück. Erst „Neu planen“ vergisst sie.
+- **Entfernen** geht bis zu einem Stopp, der letzte bleibt. **„+ 1“**: Abstand 70 m, Teilstücke erst × 1,
+  dann × 1,5, dann × 2, höchstens 20 Stopps (im Prototyp fehlt diese Grenze hier). Geht nichts, kommt
+  derselbe Plan zurück und das Blatt sagt „Hier passt kein Stopp mehr dazu“.
+- **Wer in den Topf darf,** ist eine eigene reine Funktion: mit Ort, freigegeben, nicht archiviert, nicht
+  gesammelt oder vorgemerkt. Eigene veröffentlichte Geschichten dürfen, eigene in Prüfung nicht.
+
+**Feste Erwartungen.** Die Zahlen des Prototyps passen wegen des Faktors 1,35 nicht mehr. Diese hier
+kommen aus einer nachgebauten Referenz mit erfundenen Fakten: Zufall `s = s × 16807 mod 2147483647`,
+Wert `s / 2147483647`, Startwert 7. Je Fakt drei Züge: Winkel `2π × z`, Abstand `√z × 2500` m, Güte `⌊4z⌋`.
+Mitte und Start 48.1374, 11.5755, ein Grad sind 111320 m (Länge mal cos der Breite), Nummern 1 bis 300.
+
+| Eingabe | Stopps in Reihenfolge | Minuten |
+|---|---|---|
+| 30 | 235, 40, 106 | 26,69 |
+| 60 | 106, 84, 107, 198, 40 | 55,58 |
+| 90 | 106, 84, 107, 174, 256, 198, 40 | 78,10 |
+| 120 | 106, 159, 84, 107, 174, 61, 231, 256, 198, 40 | 117,51 |
+| 180 | 106, 159, 236, 132, 269, 261, 173, 230, 107, 174, 231, 256, 198, 40 | 169,37 |
+| 240 | 106, 159, 236, 295, 254, 132, 269, 267, 262, 127, 170, 279, 74, 261, 173, 230, 107, 40 | 232,15 |
+| 90, nur Nummern mit `(Nummer − 1) mod 3 = 1` im Thema | 236, 269, 140, 173, 230, 107 | 82,33 |
+| 90, dann 107 entfernt | 106, 84, 174, 256, 198, 40 | 71,58 |
+| danach „+ 1“ | 106, 84, 174, 231, 256, 198, 40 | 85,23 |
+| 90, dann „+ 1“, bis nichts geht | 13-mal, 20 Stopps | 209,69 |
+| 60, Start 0,0002° nördlich von Fakt 40 | 40, 198, 256, 107, 84 | 55,81 |
+| 30, Start 48.1224, 11.5615 | zu wenige: 2, genug ab 60 | |
+| 60, nur 8 Fakten bis 900 m, Startwert 3 | 7, 3, 4, 6 | 53,73 |
+
+## 4b. Der laufende Rundgang, genau (RG4)
+**Phasen.** Sie werden abgeleitet, nicht gespeichert. Aus jeder führt ein Weg hinaus.
+
+| Phase | gilt, wenn | weiter mit |
+|---|---|---|
+| unterwegs | mindestens ein erreichbarer Stopp offen | alle erreicht oder ausgelassen: Rückweg; „Beenden“: beendet |
+| Rückweg | kein Stopp mehr offen, noch nicht am Start | Ortung bis 50 m (Genauigkeit bis 30 m): angekommen; Stopp zurückgeholt: unterwegs |
+| angekommen | `arrivedAt` gesetzt | „Ergebnis ansehen“: beendet; Stopp zurückgeholt: unterwegs, `arrivedAt` leer |
+| beendet | `endedAt` gesetzt | „Fertig“ löscht den Eintrag; sonst nichts mehr |
+
+Wer beim letzten Stopp schon am Start steht, ist sofort angekommen. Das prüft der Rundgang bei jedem
+Ereignis mit der letzten brauchbaren Ortung, denn im Stehen kommt vielleicht keine neue.
+
+**Ereignisse**
+
+| Ereignis | Wirkung |
+|---|---|
+| hier eingesammelt | Stopp (auch ein ausgelassener) wird erreicht, der Zeiger springt auf ihn. Kein Stopp: Abstecher, je Fakt einmal |
+| Sammlung abgeglichen | Stopps, die ein anderes Gerät gesammelt hat, werden erreicht. **Der Zeiger bleibt**, kein Abstecher (E-433) |
+| ausgelassen, zurückgeholt | nur offen und ausgelassen wechseln; erreicht bleibt erreicht, auch wenn der Server das Sammeln später ablehnt |
+| Fakten geladen | Stopps ohne Fakt sind nicht erreichbar und werden übersprungen. Das wird nicht gespeichert: Kommt der Fakt wieder, ist der Stopp wieder da. Eine leere oder gescheiterte Liste ändert nichts |
+| Ortung | zählt Meter, setzt `lastSeenAt`, prüft die Ankunft am Start |
+| beendet | aus jeder Phase, mit Zeitpunkt |
+
+**Nächster Stopp:** der erste offene, erreichbare hinter dem Zeiger, dann von vorn. Ohne Zeiger der erste
+der Liste. Die Nummer bleibt die Stelle in der Route, „Stopp 5 von 9“ heißt also nicht „vier geschafft“.
+
+**Losgehen:** Was seit dem Planen gesammelt wurde oder verschwunden ist, fällt vorher aus der Route:
+„2 Stopps hast du schon, die Route ist kürzer.“ Bleibt keiner, wird neu geplant.
+
+**Meter:** Anker ist die letzte gezählte Ortung. Genauigkeit über 30 m: nichts. Näher als
+`max(25, 2 × Genauigkeit)`: nichts. Über 200 m oder schneller als 2 m/s (Bahn, Auto): Anker versetzen,
+nicht zählen. Sonst addieren. Der Anker wird nicht gespeichert, nach einem Neustart setzt ihn die erste
+Ortung neu. Unbekanntes Tempo zählt als Gehen, wie beim Sammeln.
+
+**Zeit:** in UTC, von `startedAt` bis `arrivedAt`, sonst bis `endedAt`. Negativ (Uhr verstellt) gilt als null.
+Über 24 Stunden zeigt der Abschluss keine Zeit. Die Frage „weitergehen oder beenden“ kommt bei mehr als
+24 Stunden seit `lastSeenAt`, bei genau 24 nicht, bei einer Uhr in der Zukunft auch nicht.
+
+**Speicher.** Ein Schlüssel je Konto mit genau einem von zwei Inhalten, so gibt es nie beides:
+
+- **Vorschlag:** Startpunkt (Koordinaten, Art, Kennung des bekannten Orts, nie der Suchtext), Minuten,
+  Themen, Stopp-Nummern, entfernte Nummern, `changedAt`. Nach 24 Stunden still verworfen. Der Prototyp
+  hält ihn ebenso lange (`sm:2184`), im Plan fehlte er.
+- **Rundgang:** Start, geplante Minuten und Meter, Stopps mit Stand, Zeiger, Abstecher, Meter,
+  `startedAt`, `lastSeenAt`, `arrivedAt`, `endedAt`.
+- Verworfen und gemeldet wird: fremde Version, 0 oder über 20 Stopps, doppelte Nummer, Zeiger außerhalb,
+  Koordinate oder Meter nicht endlich, `endedAt` vor `startedAt`.
+- Geschrieben wird bei jeder Änderung und nur dann. Schreibaufträge laufen nacheinander, ein spätes
+  Schreiben darf einen beendeten Rundgang nicht zurückholen. Scheitert das Schreiben (Speicher voll), geht
+  der Rundgang im Arbeitsspeicher weiter und die Diagnose erfährt es.
+- **Abmelden löscht den Eintrag (E-434).** Der Plan ließ ihn liegen. Die Jagd wird beim Abmelden gelöscht
+  (`accountScopedKeys`, `forgetAccount`), und hier steht zusätzlich ein Ort drin. Wer sich als Gast
+  anmeldet, nimmt Vorschlag oder Rundgang mit, der Gastschlüssel wird geleert.
+- **Ohne Netz neu gestartet** gibt es keine Fakten, denn die App speichert sie nicht. Der Eintrag bleibt,
+  die Karte sagt „Dein Rundgang wartet auf eine Verbindung“, und mit den Fakten geht es weiter.
 
 ## 5. Vorschlag für die Datenbank (Dairen)
 **Für den Rundgang selbst brauchen wir nichts.** Planen und Gehen laufen auf dem Gerät, Münzen
@@ -207,18 +321,14 @@ TourProposal editTour(TourPlan plan, TourEdit edit, Iterable<Fact> facts);
 ```
 
 `TourProposal` ist versiegelt: `TourPlanned(plan, shortfall, matchingStops)` oder
-`TooFewStories(found)`. Suche, Lockerung, Glätten und Auffüllen bleiben innen. Vorbild ist
+`TooFewStories(found, enoughFromMinutes)`. Suche, Lockerung, Glätten und Auffüllen bleiben innen. Vorbild ist
 `hunt_route_generator.dart`.
 
 **Laufender Rundgang** (`domain/entities/tour_run.dart`), unveränderlicher Zustand:
-`run.apply(event, at)` liefert den neuen Stand. Ereignisse: Stopp erreicht, Abstecher gesammelt,
-ausgelassen, wieder aufgenommen, Ortung, am Start, beendet. Nächster Stopp, Meter und Restzeit sind
-abgeleitet. Regeln wie „weiter hinter dem zuletzt erreichten“ stehen nur hier.
+`run.apply(event, at)` liefert den neuen Stand. Ereignisse, Phasen und Zahlen stehen in 4b und nur hier.
 
 **Speicher** (`domain/active_tour_store.dart`), Port mit zwei Adaptern: Schlüsselspeicher und
-Arbeitsspeicher, nach `key_value_active_hunt_store.dart`. Je Konto, mit Version, nur Nummern
-und keine Texte, Unlesbares wird verworfen und gemeldet. Ein Gast, der sich anmeldet, nimmt den
-Rundgang mit, wie bei der Jagd.
+Arbeitsspeicher, nach `key_value_active_hunt_store.dart`. Inhalt und Regeln in 4b.
 
 **Kein Port für Startpunkte.** Solange es nur die mitgelieferte Liste gibt, wäre er eine leere
 Naht. Er kommt mit D40, wenn der zweite Adapter da ist.
@@ -245,9 +355,9 @@ bis RG9 gehen ohne Server.
 | Paket | Liefert | Naht und Tests | Braucht |
 |---|---|---|---|
 | RG1 | Tutorial-Klassen umbenannt, Themenzuordnung nach `facts` gezogen | vorhandene Tests bleiben grün, kein neues Verhalten | nichts |
-| RG2 | Planer | `planTour`, `editTour`: Zahlen aus dem Prototyp als feste Erwartung, gemischte Eingabe gibt dieselbe Route, zu wenige Fakten, Themen, Zeit, Start am Stopp | RG1 |
+| RG2 | Planer | `planTour`, `editTour`, Tests P1 bis P17: feste Erwartungen aus 4a, gemischte Eingabe gibt dieselbe Route | RG1 |
 | RG3 | Startpunkte als erzeugte Liste | Werkzeug mit `--check`; jede Stadt mit deutschem und englischem Namen | nichts |
-| RG4 | Laufender Rundgang und Speicher | `TourRun.apply` (3 vor 1, auslassen, Zittern, Sprung, 24 Stunden) und Port-Vertrag für beide Adapter | RG2 |
+| RG4 | Laufender Rundgang und Speicher | `TourRun.apply` und Port-Vertrag für beide Adapter, Löschen beim Abmelden, Tests L1 bis L26 | RG2 |
 | RG5 | Planungsblatt und Startpunkt-Wahl | Widget: Wunsch hinein, Vorschlag heraus; ohne Ortung, zu wenig Geschichten, Englisch, große Schrift | RG2, RG3 |
 | RG6 | Vorschau auf der Karte, Stopps ändern | Widget und Kartenaufträge; vor dem Sammeln erscheint kein Titel | RG5 |
 | RG7 | Unterwegs: Stopp-Karte, Abzeichen, Blatt, Rückweg, Abschluss, Fortsetzen | Widget mit Ersatz-Ortung und Ersatz-Uhr | RG4, RG6 |
@@ -277,8 +387,7 @@ kennt weder Tageszeit noch Verkehr. Vor dem ersten Rundgang steht deshalb ein Sa
 ist ein Vorschlag, achte auf Verkehr und Wege. Niemand sonst sieht, wo jemand geht.
 
 **Datenschutz: Was entsteht neu?** Am Gerät Startpunkt, Stopp-Nummern, Zeiten und Metersumme,
-aber kein aufgezeichneter Weg. Beenden löscht sie. Bei Abmeldung bleibt der Eintrag unter dem Konto
-liegen, bei Kontolöschung muss er mit weg; RG4 prüft das. An den Server geht nur, was
+aber kein aufgezeichneter Weg. „Fertig“, Abmelden und Kontolöschung löschen sie; RG4 prüft das. An den Server geht nur, was
 „Weg zeigen“ und die Adresssuche heute schon schicken.
 
 **Dairen: Was passiert bei zwei Geräten?** Jedes hat seinen eigenen Rundgang. Sammelt eines
