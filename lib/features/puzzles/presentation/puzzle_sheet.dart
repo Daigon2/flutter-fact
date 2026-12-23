@@ -9,6 +9,7 @@ import 'package:fact_app/core/widgets/css_gradient_geometry.dart';
 import 'package:fact_app/core/widgets/longest_word.dart';
 import 'package:fact_app/features/puzzles/domain/entities/puzzle.dart';
 import 'package:fact_app/features/puzzles/presentation/puzzle_type_look.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -26,6 +27,7 @@ class PuzzleSheet extends ConsumerWidget {
     required this.onClose,
     required this.child,
     this.stationNumber,
+    this.picture,
     super.key,
   });
 
@@ -48,8 +50,11 @@ class PuzzleSheet extends ConsumerWidget {
   /// `gap: 12` in der Marken-Blase, `:129`.
   static const double headerGap = 12;
 
-  /// Die Quelle zeichnet 32 Pixel (`:144`), zu wenig für einen Daumen.
+  /// Der sichtbare Kreis des Schließknopfs, `:240`.
   static const double closeButtonSize = 44;
+
+  /// Seine Tippfläche. Der Kreis allein ist für Android zu klein (E-466).
+  static const double closeButtonTarget = 48;
 
   /// `padding: '20px 20px 100px'` am Inhalt, `:159`.
   static const EdgeInsets contentPadding = EdgeInsets.fromLTRB(20, 20, 20, 100);
@@ -193,6 +198,9 @@ class PuzzleSheet extends ConsumerWidget {
   /// Die Station der Schnitzeljagd, ab 1. `null` außerhalb einer Jagd.
   final int? stationNumber;
 
+  /// Das Bild zwischen Überschrift und Aufgabe, `:260-268` (F4).
+  final Widget? picture;
+
   /// Was unter der Aufgabe steht.
   final Widget child;
 
@@ -217,7 +225,7 @@ class PuzzleSheet extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
             _header(colors, strings),
-            Expanded(child: _content(colors, strings, isDark: isDark)),
+            Expanded(child: _content(context, colors, strings, isDark: isDark)),
           ],
         ),
       ),
@@ -312,12 +320,12 @@ class PuzzleSheet extends ConsumerWidget {
                 end: ends.end,
                 colors: <Color>[
                   colors.redDark,
-                  // `redFill` statt `red` und bei 70 statt 60 Prozent (P68,
-                  // E-199, J65): die Stationszeile reicht bis etwa 65
-                  // Prozent des Verlaufs, und Weiß maß dort auf `#EA3D11`
-                  // 4,06 : 1. Mit `redFill` allein (dem Rot für Flächen mit
-                  // weißer Schrift, J45) lag schon das Stück hinter dem Stop
-                  // darunter (`#E03B11`, 4,37). Das helle Ende bleibt.
+                  // `redFill` statt `red` und bei 80 statt 60 Prozent (P68,
+                  // E-199, J65): Weiß maß auf dem Verlauf der Quelle
+                  // 4,06 : 1. Die Zeile „Rätsel zu diesem Ort“ reicht auf 320
+                  // Punkten noch weiter nach rechts als „Station 1“, bei 70
+                  // Prozent blieben ihr dort 4,19 (E-466). Das helle Ende
+                  // bleibt.
                   colors.redFill,
                   // Der dritte Stop liegt in CSS bei **110 Prozent**, also
                   // außerhalb der Fläche; sichtbar ist nur, was bis 100
@@ -328,7 +336,7 @@ class PuzzleSheet extends ConsumerWidget {
                   // Rechnung wäre sichtbar zu hell.
                   Color.lerp(colors.red, colors.redLight, 0.8)!,
                 ],
-                stops: const <double>[0, 0.7, 1],
+                stops: const <double>[0, 0.8, 1],
               ),
             ),
           ),
@@ -395,18 +403,27 @@ class PuzzleSheet extends ConsumerWidget {
       onTap: onClose,
       child: GestureDetector(
         key: closeButtonKey,
+        behavior: HitTestBehavior.opaque,
         onTap: onClose,
-        child: Container(
-          width: closeButtonSize,
-          height: closeButtonSize,
-          alignment: Alignment.center,
-          decoration: const BoxDecoration(
-            color: closeButtonBackground,
-            shape: BoxShape.circle,
-          ),
-          child: const Text(
-            '×',
-            style: TextStyle(fontSize: 22, color: Color(0xFFFFFFFF)),
+        child: SizedBox.square(
+          dimension: closeButtonTarget,
+          child: Center(
+            child: Container(
+              width: closeButtonSize,
+              height: closeButtonSize,
+              alignment: Alignment.center,
+              decoration: const BoxDecoration(
+                color: closeButtonBackground,
+                shape: BoxShape.circle,
+              ),
+              child: const Text(
+                '×',
+                // Ein Zeichen in einem festen Kreis: mit dreifacher Schrift
+                // ragte es unten heraus.
+                textScaler: TextScaler.noScaling,
+                style: TextStyle(fontSize: 22, color: Color(0xFFFFFFFF)),
+              ),
+            ),
           ),
         ),
       ),
@@ -462,11 +479,12 @@ class PuzzleSheet extends ConsumerWidget {
 
   /// Der scrollbare Inhalt, `:159-196`.
   Widget _content(
+    BuildContext context,
     FactColors colors,
     AppStrings strings, {
     required bool isDark,
   }) {
-    return SingleChildScrollView(
+    final Widget content = SingleChildScrollView(
       key: contentKey,
       padding: contentPadding,
       child: Column(
@@ -492,6 +510,7 @@ class PuzzleSheet extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: headingBottomSpacing),
+          ?picture,
           if (puzzle case final Puzzle puzzle)
             _taskCard(puzzle, colors, strings, isDark: isDark),
           child,
@@ -499,6 +518,17 @@ class PuzzleSheet extends ConsumerWidget {
           // die sechs Eingabemasken sind Schritt 28 und hängen an E-08.
         ],
       ),
+    );
+    if (picture == null) {
+      return content;
+    }
+    // Android scrollt schon nach 8 Punkten. Über dem Bild wäre das zu früh:
+    // dort entscheidet die Strecke zwischen Antippen, Schieben und Scrollen.
+    return MediaQuery(
+      data: MediaQuery.of(context).copyWith(
+        gestureSettings: const DeviceGestureSettings(touchSlop: kTouchSlop),
+      ),
+      child: content,
     );
   }
 

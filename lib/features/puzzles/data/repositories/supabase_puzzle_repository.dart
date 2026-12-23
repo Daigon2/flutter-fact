@@ -2,14 +2,20 @@ import 'package:fact_app/features/facts/domain/entities/fact_puzzle.dart';
 import 'package:fact_app/features/puzzles/domain/entities/puzzle.dart';
 import 'package:fact_app/features/puzzles/domain/entities/puzzle_answer_result.dart';
 import 'package:fact_app/features/puzzles/domain/entities/puzzle_hint.dart';
+import 'package:fact_app/features/puzzles/domain/entities/puzzle_image.dart';
 import 'package:fact_app/features/puzzles/domain/entities/puzzle_progress.dart';
 import 'package:fact_app/features/puzzles/domain/failures/puzzle_failure.dart';
+import 'package:fact_app/features/puzzles/domain/repositories/picture_puzzle_repository.dart';
 import 'package:fact_app/features/puzzles/domain/repositories/puzzle_repository.dart';
 import 'package:fact_app/kernel/puzzle_difficulty.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 /// Rätsel über die RPCs aus P13 und P15.
-class SupabasePuzzleRepository implements PuzzleRepository {
+///
+/// Bildrätsel kommen über eine eigene Funktion. Es gibt sie auf dem Server erst
+/// nach D47, der Vertrag steht in `docs/rebuild/nv1-fotos.md` unter 4e.
+class SupabasePuzzleRepository
+    implements PuzzleRepository, PicturePuzzleRepository {
   /// Erzeugt den Adapter.
   SupabasePuzzleRepository(
     this._client, {
@@ -18,6 +24,9 @@ class SupabasePuzzleRepository implements PuzzleRepository {
 
   /// Rätsel eines Fakts je Sprache.
   static const String listFunction = 'get_fact_puzzles';
+
+  /// Bildrätsel eines Fakts je Sprache (F10).
+  static const String pictureListFunction = 'get_fact_picture_puzzles';
 
   /// Gelöst und gesperrt, nur das eigene Konto (P52).
   static const String progressFunction = 'get_my_puzzle_progress';
@@ -38,21 +47,30 @@ class SupabasePuzzleRepository implements PuzzleRepository {
   final Duration _timeout;
 
   @override
-  Future<List<Puzzle>> puzzlesOfFact(int factId, String languageCode) async {
-    final Object? answer = await _call(listFunction, <String, dynamic>{
+  Future<List<Puzzle>> puzzlesOfFact(int factId, String languageCode) =>
+      _list(listFunction, factId, languageCode, _puzzle);
+
+  @override
+  Future<List<Puzzle>> picturePuzzlesOfFact(int factId, String languageCode) =>
+      _list(pictureListFunction, factId, languageCode, _picturePuzzle);
+
+  Future<List<Puzzle>> _list(
+    String function,
+    int factId,
+    String languageCode,
+    Puzzle? Function(Map<String, Object?> row) read,
+  ) async {
+    final Object? answer = await _call(function, <String, dynamic>{
       'p_fact_id': factId,
       'p_language': languageCode,
     });
-    return _read(listFunction, () {
-      final List<Puzzle> puzzles = <Puzzle>[];
-      for (final Object? row in answer! as List<Object?>) {
-        final Puzzle? puzzle = _puzzle(row! as Map<String, Object?>);
-        if (puzzle != null) {
-          puzzles.add(puzzle);
-        }
-      }
-      return puzzles;
-    });
+    return _read(
+      function,
+      () => <Puzzle>[
+        for (final Object? row in answer! as List<Object?>)
+          ?read(row! as Map<String, Object?>),
+      ],
+    );
   }
 
   @override
@@ -196,9 +214,84 @@ class SupabasePuzzleRepository implements PuzzleRepository {
   static Map<String, Object?> _data(Object? response) =>
       (response! as Map<String, Object?>)['data']! as Map<String, Object?>;
 
+  /// Die Auswertungen, für die es ohne Antwortliste ein Feld gibt.
+  static const Set<String> _typedKinds = <String>{
+    'text',
+    'number',
+    'count',
+    'estimate',
+  };
+
+  /// Ein Rätsel ohne Bild. Heute nennt der Server hier keine Auswertung; nennt
+  /// er eine, muss die App sie können, sonst stünde da ein leeres Textfeld.
+  static Puzzle? _puzzle(Map<String, Object?> row) {
+    if (row['image'] != null ||
+        (row['evaluation_type'] != null && !_canAnswer(row))) {
+      return null;
+    }
+    return _withQuestion(row);
+  }
+
+  /// Ein Rätsel mit Bild, nur vollständig und nur, wenn die App es kann.
+  static Puzzle? _picturePuzzle(Map<String, Object?> row) {
+    final PuzzleImage? image = _image(row['image']);
+    return image == null || !_canAnswer(row)
+        ? null
+        : _withQuestion(row, image: image);
+  }
+
+  static bool _canAnswer(Map<String, Object?> row) =>
+      switch (row['evaluation_type']) {
+        'choice' => (row['choices'] as List<Object?>? ?? const []).isNotEmpty,
+        final Object? kind => _typedKinds.contains(kind),
+      };
+
+  static PuzzleImage? _image(Object? raw) {
+    if (raw is! Map<String, Object?>) {
+      return null;
+    }
+    final Uri? small = _webAddress(raw['small']);
+    final Uri? large = _webAddress(raw['large']);
+    final Object? width = raw['width'];
+    final Object? height = raw['height'];
+    final String? altText = _filled(raw['alt_text']);
+    if (small == null ||
+        large == null ||
+        width is! int ||
+        height is! int ||
+        width <= 0 ||
+        height <= 0 ||
+        altText == null) {
+      return null;
+    }
+    return PuzzleImage(
+      small: small,
+      large: large,
+      width: width,
+      height: height,
+      altText: altText,
+      title: _filled(raw['title']),
+      author: _filled(raw['author']),
+      license: _filled(raw['license']),
+      licenseUrl: _webAddress(raw['license_url']),
+      sourceUrl: _webAddress(raw['source_url']),
+      changes: _filled(raw['changes_note']),
+      creditRevealsAnswer: raw['credit_reveals_answer'] != false,
+      solvableWithoutPicture: raw['solvable_without_picture'] == true,
+    );
+  }
+
+  static String? _filled(Object? value) =>
+      value is String && value.trim().isNotEmpty ? value.trim() : null;
+
+  static Uri? _webAddress(Object? value) {
+    final Uri? address = value is String ? Uri.tryParse(value) : null;
+    return address != null && address.isScheme('https') ? address : null;
+  }
+
   /// `null` für ein Rätsel ohne brauchbare Frage. Ein defektes darf die
   /// anderen nicht mitreißen.
-  static Puzzle? _puzzle(Map<String, Object?> row) {
+  static Puzzle? _withQuestion(Map<String, Object?> row, {PuzzleImage? image}) {
     final String? question = puzzleQuestionWithoutAnswer(
       row['question'] as String?,
     );
@@ -220,6 +313,7 @@ class SupabasePuzzleRepository implements PuzzleRepository {
         for (int i = 0; i < ids.length; i++)
           PuzzleChoice(id: ids[i]! as String, label: labels[i]! as String),
       ],
+      image: image,
     );
   }
 

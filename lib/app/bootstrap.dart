@@ -89,6 +89,7 @@ import 'package:fact_app/features/progression/data/supabase_progress_repository.
 import 'package:fact_app/features/progression/data/supabase_showcase_repository.dart';
 import 'package:fact_app/features/puzzles/application/puzzle_providers.dart';
 import 'package:fact_app/features/puzzles/data/repositories/supabase_puzzle_repository.dart';
+import 'package:fact_app/features/puzzles/domain/repositories/picture_puzzle_repository.dart';
 import 'package:fact_app/features/settings/application/appearance_providers.dart';
 import 'package:fact_app/features/settings/application/audio_mode_providers.dart';
 import 'package:fact_app/features/settings/application/audio_settings_providers.dart';
@@ -414,6 +415,15 @@ List<Override> productionOverrides({
     // P21: ohne diesen Override gäbe es an keinem Fakt ein Rätsel.
     puzzleRepositoryProvider.overrideWith(
       (ref) => SupabasePuzzleRepository(ref.watch(supabaseClientProvider)),
+    ),
+    // F4: Bildrätsel hinter ihrem Schalter. Ist er aus, geht keine Anfrage
+    // hinaus. Die Funktion auf dem Server fehlt noch (D47), bis dahin bleiben
+    // die Rätsel auch mit Schalter weg.
+    picturePuzzleRepositoryProvider.overrideWith(
+      (ref) =>
+          ref.watch(newFeaturesProvider).contains(NewFeature.picturePuzzles)
+          ? SupabasePuzzleRepository(ref.watch(supabaseClientProvider))
+          : noPicturePuzzles,
     ),
     // P10: Rangliste und Spielerkarte.
     leaderboardRepositoryProvider.overrideWith(

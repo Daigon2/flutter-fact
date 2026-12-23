@@ -5,6 +5,7 @@ import 'package:fact_app/features/puzzles/data/repositories/supabase_puzzle_repo
 import 'package:fact_app/features/puzzles/domain/entities/puzzle.dart';
 import 'package:fact_app/features/puzzles/domain/entities/puzzle_answer_result.dart';
 import 'package:fact_app/features/puzzles/domain/entities/puzzle_hint.dart';
+import 'package:fact_app/features/puzzles/domain/entities/puzzle_image.dart';
 import 'package:fact_app/features/puzzles/domain/entities/puzzle_progress.dart';
 import 'package:fact_app/features/puzzles/domain/failures/puzzle_failure.dart';
 import 'package:fact_app/kernel/puzzle_difficulty.dart';
@@ -130,6 +131,152 @@ void main() {
         isEmpty,
       );
     });
+  });
+
+  final Map<String, Object?> image = <String, Object?>{
+    'small': 'https://bilder.invalid/m1_480.jpg',
+    'large': 'https://bilder.invalid/m1_1600.jpg',
+    'width': 1600,
+    'height': 1200,
+    'alt_text': 'Eine Häuserzeile um 1890',
+    'title': 'Blick zum Turm',
+    'author': 'Erika Beispiel',
+    'license': 'CC BY-SA 4.0',
+    'license_url': null,
+    'source_url': 'https://commons.wikimedia.org/wiki/File:X.jpg',
+    'changes_note': 'zugeschnitten',
+    'credit_reveals_answer': true,
+    'solvable_without_picture': false,
+  };
+  final Map<String, Object?> pictureRow = <String, Object?>{
+    ...row,
+    'evaluation_type': 'choice',
+    'image': image,
+  };
+
+  group('get_fact_picture_puzzles', () {
+    Future<List<Puzzle>> load(List<Map<String, Object?>> rows) =>
+        repository(() => (200, rows)).picturePuzzlesOfFact(11, 'de');
+
+    test('fragt mit Fakt und Sprache und liest Bild und Nachweis', () async {
+      final Puzzle puzzle = (await load(<Map<String, Object?>>[
+        pictureRow,
+      ])).single;
+
+      expect(requests.single.url.path, endsWith('/get_fact_picture_puzzles'));
+      expect(jsonDecode(requests.single.body), <String, Object?>{
+        'p_fact_id': 11,
+        'p_language': 'de',
+      });
+      expect(puzzle.form, PuzzleForm.choice);
+      final PuzzleImage read = puzzle.image!;
+      expect('${read.small}', endsWith('/m1_480.jpg'));
+      expect('${read.large}', endsWith('/m1_1600.jpg'));
+      expect((read.width, read.height), (1600, 1200));
+      expect(read.altText, 'Eine Häuserzeile um 1890');
+      expect(read.title, 'Blick zum Turm');
+      expect(read.author, 'Erika Beispiel');
+      expect(read.license, 'CC BY-SA 4.0');
+      expect(read.licenseUrl, isNull);
+      expect('${read.sourceUrl}', contains('File:X.jpg'));
+      expect(read.changes, 'zugeschnitten');
+      expect(read.creditRevealsAnswer, isTrue);
+      expect(read.solvableWithoutPicture, isFalse);
+    });
+
+    test('Wort und Zahl bekommen das Textfeld', () async {
+      for (final String kind in <String>[
+        'text',
+        'number',
+        'count',
+        'estimate',
+      ]) {
+        final Puzzle puzzle = (await load(<Map<String, Object?>>[
+          <String, Object?>{
+            ...pictureRow,
+            'evaluation_type': kind,
+            'choices': const <String>[],
+            'choice_ids': const <String>[],
+          },
+        ])).single;
+        expect(puzzle.form, PuzzleForm.text, reason: kind);
+      }
+    });
+
+    test('was die App nicht kann, erscheint nicht (I6)', () async {
+      final Map<String, Map<String, Object?>> broken =
+          <String, Map<String, Object?>>{
+            'unbekannte Antwortart': <String, Object?>{
+              ...pictureRow,
+              'evaluation_type': 'spiegeln',
+            },
+            'Antwortart fehlt': <String, Object?>{
+              ...pictureRow,
+              'evaluation_type': null,
+            },
+            'Fotoaufgabe': <String, Object?>{
+              ...pictureRow,
+              'evaluation_type': 'manual',
+            },
+            // Daraus würde sonst ein leeres Textfeld.
+            'Auswahl ohne Antworten': <String, Object?>{
+              ...pictureRow,
+              'choices': const <String>[],
+              'choice_ids': const <String>[],
+            },
+            'Bild fehlt': <String, Object?>{...pictureRow, 'image': null},
+            'Alternativtext fehlt': <String, Object?>{
+              ...pictureRow,
+              'image': <String, Object?>{...image, 'alt_text': ' '},
+            },
+            'keine Maße': <String, Object?>{
+              ...pictureRow,
+              'image': <String, Object?>{...image, 'height': 0},
+            },
+            'keine Webadresse': <String, Object?>{
+              ...pictureRow,
+              'image': <String, Object?>{...image, 'large': 'file:///x.jpg'},
+            },
+          };
+      for (final MapEntry<String, Map<String, Object?>> entry
+          in broken.entries) {
+        expect(
+          await load(<Map<String, Object?>>[entry.value, pictureRow]),
+          hasLength(1),
+          reason: entry.key,
+        );
+      }
+    });
+
+    test('fehlt eine Angabe zur Quelle, gilt die vorsichtige', () async {
+      final Puzzle puzzle = (await load(<Map<String, Object?>>[
+        <String, Object?>{
+          ...pictureRow,
+          'image': <String, Object?>{...image}
+            ..remove('credit_reveals_answer')
+            ..remove('solvable_without_picture'),
+        },
+      ])).single;
+      expect(puzzle.image!.creditRevealsAnswer, isTrue);
+      expect(puzzle.image!.solvableWithoutPicture, isFalse);
+    });
+  });
+
+  test('ein Bildrätsel am alten Weg wird nie zum leeren Textfeld', () async {
+    // Diese App ist irgendwann selbst die alte Fassung. Der Server lässt
+    // Bildrätsel bei `get_fact_puzzles` weg; vergisst er es, fehlt das Rätsel.
+    final List<Puzzle> puzzles = await repository(
+      () => (
+        200,
+        <Object?>[
+          pictureRow,
+          <String, Object?>{...row, 'evaluation_type': 'region'},
+          <String, Object?>{...row, 'evaluation_type': 'choice'},
+          row,
+        ],
+      ),
+    ).puzzlesOfFact(11, 'de');
+    expect(puzzles, hasLength(2));
   });
 
   group('submit_puzzle_answer', () {

@@ -330,6 +330,10 @@ void main() {
         'puzzle.alreadySolved',
         'puzzle.outdated',
         'puzzle.gone',
+        // F4: Rätsel mit Bild
+        'puzzle.picture.loading',
+        'puzzle.picture.failed',
+        'puzzle.picture.needsSight',
         'puzzle.unreadable',
         'puzzle.noReply',
         'puzzle.loadFailed',

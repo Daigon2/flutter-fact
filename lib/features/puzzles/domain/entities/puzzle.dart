@@ -1,3 +1,4 @@
+import 'package:fact_app/features/puzzles/domain/entities/puzzle_image.dart';
 import 'package:fact_app/kernel/puzzle_difficulty.dart';
 
 /// Wie ein Rätsel beantwortet wird.
@@ -44,6 +45,7 @@ final class Puzzle {
     this.type,
     this.difficulty,
     this.choices = const <PuzzleChoice>[],
+    this.image,
   });
 
   /// Die Kennung über alle Fassungen und Sprachen hinweg.
@@ -66,6 +68,9 @@ final class Puzzle {
 
   /// Die vorgegebenen Antworten, leer bei allen anderen Formen.
   final List<PuzzleChoice> choices;
+
+  /// Das Bild über der Frage, `null` bei allen anderen Rätseln.
+  final PuzzleImage? image;
 
   /// Die Eingabeform, `puzzle-sheet.jsx:334-376`.
   ///

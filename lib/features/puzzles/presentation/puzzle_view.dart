@@ -4,16 +4,20 @@ import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/readable_ink.dart';
 import 'package:fact_app/core/theme/typography.dart';
+import 'package:fact_app/core/widgets/longest_word.dart';
 import 'package:fact_app/core/widgets/primary_button.dart';
+import 'package:fact_app/core/widgets/two_step_picture.dart';
 import 'package:fact_app/features/progression/application/progress_providers.dart';
 import 'package:fact_app/features/puzzles/application/puzzle_providers.dart';
 import 'package:fact_app/features/puzzles/application/puzzle_session.dart';
 import 'package:fact_app/features/puzzles/domain/entities/puzzle.dart';
 import 'package:fact_app/features/puzzles/domain/entities/puzzle_answer_result.dart';
+import 'package:fact_app/features/puzzles/domain/entities/puzzle_image.dart';
 import 'package:fact_app/features/puzzles/presentation/puzzle_failure_text.dart';
 import 'package:fact_app/features/puzzles/presentation/puzzle_sheet.dart';
 import 'package:fact_app/features/puzzles/presentation/widgets/puzzle_answer_input.dart';
 import 'package:fact_app/features/puzzles/presentation/widgets/puzzle_hint_panel.dart';
+import 'package:fact_app/features/puzzles/presentation/widgets/puzzle_picture.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -88,41 +92,58 @@ class PuzzleView extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final AppStrings strings = ref.watch(appStringsProvider);
-    final ({int factId, String languageCode}) key = (
+    final FactPuzzlesKey key = (
       factId: factId,
       languageCode: strings.language.code,
     );
-    final AsyncValue<List<Puzzle>> loaded = ref.watch(factPuzzlesProvider(key));
-    final Puzzle? puzzle = loaded.value
-        ?.where((Puzzle candidate) => candidate.id == puzzleId)
-        .firstOrNull;
-
+    AsyncValue<List<Puzzle>> loaded = ref.watch(factPuzzlesProvider(key));
+    Puzzle? puzzle = _in(loaded);
+    if (puzzle == null && loaded.hasValue) {
+      loaded = ref.watch(factPicturePuzzlesProvider(key));
+      puzzle = _in(loaded);
+    }
+    if (puzzle == null) {
+      return PuzzleSheet(
+        puzzle: null,
+        number: number,
+        stationNumber: stationNumber,
+        onClose: onClose,
+        child: _placeholder(context, ref, strings, loaded, key),
+      );
+    }
+    // Ein anderes Konto oder eine andere Fassung fängt mit leerem Feld an,
+    // siehe `puzzleSessionProvider`.
+    final Key attempt = ValueKey<(String?, String)>((
+      ref.watch(progressionAccountProvider),
+      puzzle.versionId,
+    ));
+    if (puzzle.image case final PuzzleImage image) {
+      return _PicturePuzzle(
+        key: attempt,
+        puzzle: puzzle,
+        image: image,
+        view: this,
+      );
+    }
     return PuzzleSheet(
       puzzle: puzzle,
       number: number,
       stationNumber: stationNumber,
       onClose: onClose,
-      child: puzzle != null
-          ? _Answering(
-              // Ein anderes Konto oder eine andere Fassung fängt mit leerem
-              // Feld an, siehe `puzzleSessionProvider`.
-              key: ValueKey<(String?, String)>((
-                ref.watch(progressionAccountProvider),
-                puzzle.versionId,
-              )),
-              puzzle: puzzle,
-              view: this,
-            )
-          : _placeholder(context, ref, strings, loaded, key),
+      child: _Answering(key: attempt, puzzle: puzzle, view: this),
     );
   }
+
+  Puzzle? _in(AsyncValue<List<Puzzle>> loaded) => loaded.value
+      ?.where((Puzzle candidate) => candidate.id == puzzleId)
+      .firstOrNull;
 
   Widget _placeholder(
     BuildContext context,
     WidgetRef ref,
     AppStrings strings,
     AsyncValue<List<Puzzle>> loaded,
-    ({int factId, String languageCode}) key,
+    FactPuzzlesKey key,
   ) {
     if (loaded.isLoading) {
       return const Padding(
@@ -143,7 +164,9 @@ class PuzzleView extends ConsumerWidget {
           PrimaryButton(
             key: retryKey,
             label: strings.text('creator.locationRetry'),
-            onPressed: () => ref.invalidate(factPuzzlesProvider(key)),
+            onPressed: () => ref
+              ..invalidate(factPuzzlesProvider(key))
+              ..invalidate(factPicturePuzzlesProvider(key)),
           ),
         _SkipButton(onSkip: onSkip),
       ],
@@ -151,11 +174,99 @@ class PuzzleView extends ConsumerWidget {
   }
 }
 
+/// Ein Rätsel mit Bild: es lädt, bevor man antworten kann (F4).
+class _PicturePuzzle extends ConsumerStatefulWidget {
+  const _PicturePuzzle({
+    required this.puzzle,
+    required this.image,
+    required this.view,
+    super.key,
+  });
+
+  final Puzzle puzzle;
+  final PuzzleImage image;
+  final PuzzleView view;
+
+  @override
+  ConsumerState<_PicturePuzzle> createState() => _PicturePuzzleState();
+}
+
+class _PicturePuzzleState extends ConsumerState<_PicturePuzzle> {
+  late final TwoStepPicture _picture = TwoStepPicture(
+    small: widget.image.small,
+    large: widget.image.large,
+  );
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _load());
+  }
+
+  @override
+  void dispose() {
+    _picture.dispose();
+    super.dispose();
+  }
+
+  void _load() {
+    if (mounted) {
+      reportDetached(_picture.load(context), origin: 'puzzles.picture');
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final String? account = ref.watch(progressionAccountProvider);
+    final bool isSolved =
+        account != null &&
+        ref.watch(
+          puzzleSessionProvider((
+            account: account,
+            puzzleId: widget.puzzle.id,
+          )).select((PuzzleSession session) => session.isSolved),
+        );
+    return ListenableBuilder(
+      listenable: _picture,
+      builder: (BuildContext context, _) => PuzzleSheet(
+        puzzle: widget.puzzle,
+        number: widget.view.number,
+        stationNumber: widget.view.stationNumber,
+        onClose: widget.view.onClose,
+        picture: PuzzlePicture(
+          image: widget.image,
+          shown: _picture.shown,
+          failed: _picture.failed,
+          onRetry: _load,
+          needsSight: !isSolved && !widget.image.solvableWithoutPicture,
+          holdsBackSource: !isSolved && widget.image.creditRevealsAnswer,
+        ),
+        child: _Answering(
+          puzzle: widget.puzzle,
+          view: widget.view,
+          // Mit Bildschirmleser zählt die Beschreibung, und die ist schon da.
+          canAnswer:
+              _picture.shown != null ||
+              MediaQuery.accessibleNavigationOf(context),
+        ),
+      ),
+    );
+  }
+}
+
 class _Answering extends ConsumerWidget {
-  const _Answering({required this.puzzle, required this.view, super.key});
+  const _Answering({
+    required this.puzzle,
+    required this.view,
+    this.canAnswer = true,
+    super.key,
+  });
 
   final Puzzle puzzle;
   final PuzzleView view;
+
+  /// `false`, solange das Bild fehlt, nach dem gefragt wird.
+  final bool canAnswer;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -220,7 +331,8 @@ class _Answering extends ConsumerWidget {
             !puzzle.choices.any((PuzzleChoice c) => c.id == session.draft)
         ? ''
         : session.draft;
-    final bool canSubmit = !session.isSubmitting && draft.trim().isNotEmpty;
+    final bool canSubmit =
+        canAnswer && !session.isSubmitting && draft.trim().isNotEmpty;
     void submit() {
       if (canSubmit) {
         FocusManager.instance.primaryFocus?.unfocus();
@@ -229,14 +341,10 @@ class _Answering extends ConsumerWidget {
     }
 
     final String submitLabel = strings.text(
-      session.isSubmitting
-          ? 'puzzle.checking'
-          : puzzle.form == PuzzleForm.counter
-          ? 'puzzle.tapDone'
-          : 'puzzle.answer',
+      puzzle.form == PuzzleForm.counter ? 'puzzle.tapDone' : 'puzzle.answer',
     );
     final String? message = session.failure != null
-        ? puzzleFailureText(session.failure!, strings)
+        ? puzzleFailureText(session.failure!, strings, button: submitLabel)
         : (session.result?.attemptsLeft ?? 0) > 0
         ? strings.text('puzzle.tryAgain')
         : null;
@@ -257,7 +365,12 @@ class _Answering extends ConsumerWidget {
             onPressed: submit,
           )
         else
-          _LockedSubmit(key: PuzzleView.submitKey, label: submitLabel),
+          _LockedSubmit(
+            key: PuzzleView.submitKey,
+            label: session.isSubmitting
+                ? strings.text('puzzle.checking')
+                : submitLabel,
+          ),
         if (message != null) ...<Widget>[
           const SizedBox(height: 16),
           _Message(text: message, isError: true),
@@ -303,7 +416,7 @@ class _LockedSubmit extends StatelessWidget {
             Radius.circular(PrimaryButton.cornerRadius),
           ),
         ),
-        child: Text(
+        child: WholeWordText(
           label,
           textAlign: TextAlign.center,
           style: FactTypography.emphasis.copyWith(

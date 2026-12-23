@@ -241,7 +241,7 @@ class PuzzleSessionNotifier extends Notifier<PuzzleSession> {
         return;
       }
       if (failure is PuzzleOutdated) {
-        ref.invalidate(factPuzzlesProvider);
+        _reloadPuzzles();
       }
       _emit(
         failure: failure,
@@ -289,7 +289,7 @@ class PuzzleSessionNotifier extends Notifier<PuzzleSession> {
         return;
       }
       if (failure is PuzzleOutdated) {
-        ref.invalidate(factPuzzlesProvider);
+        _reloadPuzzles();
       }
       // Ein anderer Preis heißt: die alte Liste ist falsch. Mit der neuen steht
       // der richtige da, gekauft wird erst beim nächsten Tippen.
@@ -311,6 +311,10 @@ class PuzzleSessionNotifier extends Notifier<PuzzleSession> {
       }
     }
   }
+
+  void _reloadPuzzles() => ref
+    ..invalidate(factPuzzlesProvider)
+    ..invalidate(factPicturePuzzlesProvider);
 
   Future<void> _loadHints(Puzzle puzzle) async {
     final List<PuzzleHint> hints = await ref

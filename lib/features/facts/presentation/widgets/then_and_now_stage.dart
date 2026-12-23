@@ -1,8 +1,8 @@
-import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/theme/typography.dart';
+import 'package:fact_app/core/widgets/picture_zoom.dart';
 import 'package:fact_app/features/facts/domain/entities/then_and_now.dart';
 import 'package:flutter/material.dart';
 
@@ -52,80 +52,33 @@ class ThenAndNowStage extends StatefulWidget {
   @visibleForTesting
   static const Key nowKey = Key('then-and-now-now');
 
-  /// So weit lässt sich hineinzoomen.
-  static const double maxZoom = 4;
-
   @override
   State<ThenAndNowStage> createState() => _ThenAndNowStageState();
 }
 
 class _ThenAndNowStageState extends State<ThenAndNowStage>
     with SingleTickerProviderStateMixin {
-  final TransformationController _zoom = TransformationController();
-  late final AnimationController _run;
-  Animation<Matrix4>? _path;
+  late final PictureZoom _zoom = PictureZoom(vsync: this);
 
   /// Wie viel vom alten Bild offen liegt, 0 bis 1.
   double _open = 0.5;
   int _quarterTurns = 0;
   Offset _tapped = Offset.zero;
-  Size _size = Size.zero;
-
-  @override
-  void initState() {
-    super.initState();
-    _run = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 220),
-    )..addListener(_followRun);
-  }
 
   @override
   void dispose() {
-    _run.dispose();
     _zoom.dispose();
     super.dispose();
   }
 
-  void _followRun() {
-    if (_path case final Animation<Matrix4> path) {
-      _zoom.value = path.value;
-    }
-  }
-
-  /// Zoomt auf [scale], der Punkt [around] bleibt, wo er ist.
-  void _zoomTo(double scale, {Offset? around}) {
-    final double wanted = scale.clamp(1, ThenAndNowStage.maxZoom);
-    final Offset fixed = around ?? _size.center(Offset.zero);
-    final Offset inPicture = _zoom.toScene(fixed);
-    // Der Rand des Bildes darf nicht ins Feld wandern.
-    final double left = (fixed.dx - inPicture.dx * wanted).clamp(
-      _size.width * (1 - wanted),
-      0,
-    );
-    final double top = (fixed.dy - inPicture.dy * wanted).clamp(
-      _size.height * (1 - wanted),
-      0,
-    );
-    final Matrix4 target = Matrix4.diagonal3Values(wanted, wanted, 1)
-      ..setTranslationRaw(left, top, 0);
-    if (MediaQuery.disableAnimationsOf(context)) {
-      _run.stop();
-      _zoom.value = target;
-      return;
-    }
-    _path = Matrix4Tween(
-      begin: _zoom.value,
-      end: target,
-    ).chain(CurveTween(curve: Curves.easeOut)).animate(_run);
-    unawaited(_run.forward(from: 0));
-  }
-
-  double get _scale => _zoom.value.getMaxScaleOnAxis();
+  void _zoomTo(double scale, {Offset? around}) => _zoom.zoomTo(
+    scale,
+    around: around,
+    animate: !MediaQuery.disableAnimationsOf(context),
+  );
 
   void _rotate() {
-    _run.stop();
-    _zoom.value = Matrix4.identity();
+    _zoom.reset();
     setState(() => _quarterTurns = 1 - _quarterTurns);
   }
 
@@ -146,17 +99,17 @@ class _ThenAndNowStageState extends State<ThenAndNowStage>
             mainAxisSize: MainAxisSize.min,
             spacing: 8,
             children: <Widget>[
-              _RoundButton(
+              PictureButton(
                 icon: Icons.remove,
                 label: strings.text('thenAndNow.zoomOut'),
-                onPressed: () => _zoomTo(_scale / 2),
+                onPressed: () => _zoomTo(_zoom.scale / 2),
               ),
-              _RoundButton(
+              PictureButton(
                 icon: Icons.add,
                 label: strings.text('thenAndNow.zoomIn'),
-                onPressed: () => _zoomTo(_scale * 2),
+                onPressed: () => _zoomTo(_zoom.scale * 2),
               ),
-              _RoundButton(
+              PictureButton(
                 icon: Icons.screen_rotation_alt,
                 label: strings.text('thenAndNow.rotate'),
                 onPressed: _rotate,
@@ -169,15 +122,15 @@ class _ThenAndNowStageState extends State<ThenAndNowStage>
   }
 
   Widget _picture(BuildContext context, BoxConstraints box) {
-    _size = box.biggest;
+    final Size size = _zoom.size = box.biggest;
     final String language = widget.strings.language.code;
     final ImageProvider? nowImage = widget.nowImage;
     final Size frame = applyBoxFit(
       BoxFit.contain,
       Size(widget.then.aspectRatio, 1),
-      _size,
+      size,
     ).destination;
-    final double left = (_size.width - frame.width) / 2;
+    final double left = (size.width - frame.width) / 2;
     final bool turned = _quarterTurns.isOdd;
     final double curtain = left + frame.width * _open;
 
@@ -205,12 +158,13 @@ class _ThenAndNowStageState extends State<ThenAndNowStage>
         GestureDetector(
           onDoubleTapDown: (TapDownDetails details) =>
               _tapped = details.localPosition,
-          onDoubleTap: () => _zoomTo(_scale > 1.01 ? 1 : 2, around: _tapped),
+          onDoubleTap: () =>
+              _zoomTo(_zoom.scale > 1.01 ? 1 : 2, around: _tapped),
           child: InteractiveViewer(
             transformationController: _zoom,
-            maxScale: ThenAndNowStage.maxZoom,
+            maxScale: PictureZoom.maxScale,
             minScale: 1,
-            onInteractionStart: (_) => _run.stop(),
+            onInteractionStart: (_) => _zoom.stop(),
             child: nowImage == null
                 ? old
                 : picture(
@@ -358,30 +312,6 @@ class _Corner extends StatelessWidget {
           ),
         ),
       ),
-    ),
-  );
-}
-
-class _RoundButton extends StatelessWidget {
-  const _RoundButton({
-    required this.icon,
-    required this.label,
-    required this.onPressed,
-  });
-
-  final IconData icon;
-  final String label;
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) => IconButton(
-    onPressed: onPressed,
-    tooltip: label,
-    icon: Icon(icon, size: 22),
-    style: IconButton.styleFrom(
-      fixedSize: const Size.square(48),
-      backgroundColor: const Color(0xCC000000),
-      foregroundColor: const Color(0xFFFFFFFF),
     ),
   );
 }

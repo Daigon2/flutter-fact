@@ -243,12 +243,18 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
         'Das Rätsel wurde gerade überarbeitet. Hier ist die neue Fassung, '
         'dein Versuch zählt nicht.',
     'puzzle.gone': 'Dieses Rätsel gibt es gerade nicht.',
+    // Rätsel mit Bild (F4). Die PWA zeigt das Bild ohne diese Lagen.
+    'puzzle.picture.loading': 'Das Bild lädt',
+    'puzzle.picture.failed':
+        'Das Bild lädt gerade nicht. Antworten kannst du, sobald es da ist.',
+    'puzzle.picture.needsSight':
+        'Dieses Rätsel lässt sich nur lösen, wenn man das Bild sieht.',
     'puzzle.unreadable':
         'Damit können wir nichts anfangen. Ist eine Zahl gefragt? Dann tipp '
         'sie als Ziffer ein. Der Versuch zählt nicht.',
     'puzzle.noReply':
         'Keine Antwort vom Server. Deine Eingabe bleibt stehen. Tipp noch '
-        'einmal auf „Antworten“, doppelt gezählt wird nichts.',
+        'einmal auf „{button}“, doppelt gezählt wird nichts.',
     'puzzle.loadFailed':
         'Die Rätsel ließen sich nicht laden. Hast du gerade Netz?',
     'puzzle.notInLanguage': 'Dieses Rätsel gibt es noch nicht auf Deutsch.',
@@ -937,11 +943,16 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
         'This riddle has just been revised. Here is the new version, and '
         'your try doesn’t count.',
     'puzzle.gone': 'This riddle isn’t available right now.',
+    'puzzle.picture.loading': 'Loading the picture',
+    'puzzle.picture.failed':
+        'The picture won’t load right now. You can answer once it’s here.',
+    'puzzle.picture.needsSight':
+        'You can solve this riddle only if you can see the picture.',
     'puzzle.unreadable':
         'We can’t make sense of that. If the question asks for a number, '
         'type it in digits. This try doesn’t count.',
     'puzzle.noReply':
-        'No reply from the server. We’ve kept what you entered. Tap “Answer” '
+        'No reply from the server. We’ve kept what you entered. Tap “{button}” '
         'again, nothing gets counted twice.',
     'puzzle.loadFailed': 'The riddles couldn’t be loaded. Are you online?',
     'puzzle.notInLanguage': 'This riddle isn’t available in English yet.',
