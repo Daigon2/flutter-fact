@@ -87,7 +87,7 @@ Ersatz-Uhr und Ersatz-Konto, `accountScopedKeys`.
 | reißt mittendrin ab | Planen geht weiter, Suche nicht (B7) | geht weiter, Weg bleibt stehen | vorgemerkt, zählt (N9) | wie sonst |
 | langsam | Suche zeigt Warten, alte Antwort wird verworfen (B6) | Luftlinie, bis der Weg da ist | wie sonst | wie sonst |
 | Antwort geht nach dem Buchen verloren | nichts wird gebucht | nichts wird gebucht | Wiederholung mit gleicher Kennung, Stopp erst dann erreicht | nichts wird gebucht |
-| Server lehnt ab, Wartung | Satz in der Suche | nur Luftlinie | Stopp bleibt offen (N9) | wie sonst |
+| Server lehnt ab, Wartung | Satz in der Suche | nur Luftlinie | Stopp bleibt erreicht (N9) | wie sonst |
 | **Ort:** verweigert | ohne vorgewählten Start (B2) | kein Start, Grund steht da (K5) | geht nicht | jederzeit |
 | mittendrin entzogen | wie verweigert | „Standort wird gesucht“, Liste bleibt (U3) | geht nicht | jederzeit |
 | ungenau | über 100 m nicht vorgewählt (B2) | über 30 m keine Meter, keine Ankunft (L12) | Grenze 30 m wie überall | „Hier beenden“ |
@@ -187,11 +187,11 @@ S4: 149 m und 150 m Abstand, S5: unbekannte Stadt, jeweils Abbruch mit Grund (be
 | N2 | Stopp 4 ist dran, 4 und 6 in Reichweite; nur 6 und 7 | Ortung | 4; der nähere |
 | N3 | ausgelassener Stopp näher als ein offener | Ortung | der offene |
 | N4 | Stopp, Abstecher, kein Rundgang | Akte offen | Schild, Schild, keins; kein Rätsel während des Rundgangs |
-| N5 | Jagd läuft; Rundgang läuft | der andere wird gestartet, bejaht und verneint | erst gelöscht, dann geschrieben; nichts geändert |
+| N5 | Rundgang läuft; Jagd läuft | Jagd gestartet, bejaht und verneint; Rundgang gesucht | erst gelöscht, dann geschrieben; nichts geändert; Umschalter fehlt (E-482) |
 | N6 | beide Stände liegen da | App geöffnet | Jagd läuft, Rundgang danach |
 | N7 | Weg wird gezeigt | Stopp erreicht, ausgelassen | Weg weg, keine neue Anfrage |
 | N8 | Rückweg | Karte offen | Luftlinie und Richtung, keine Anfrage, kein Knopf |
-| N9 | Stopp in Reichweite | Sammeln vorgemerkt; vom Server abgelehnt | erreicht; offen |
+| N9 | Stopp in Reichweite | Sammeln vorgemerkt; vom Server abgelehnt | erreicht; erreicht wie der Fakt selbst (E-481) |
 | N10 | laufend | Tagesgeschichte, Begrüßung, Creator-Druck, eigene Geschichten | nichts davon auf der Karte, nach dem Ende wieder da |
 | N11 | laufend | Ballon eines Stopps getippt | Teaserkarte ohne Kaufhinweis |
 | N12 | laufend | Karte unten | genau eine |

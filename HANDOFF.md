@@ -109,6 +109,14 @@ Die letzten fünf Einträge, neueste zuerst. Wer einen neuen einträgt, streicht
 den ältesten; die vollständigen Einträge bis zum 04.09.2026 stehen im Archiv
 `docs/protocol/2026-08-bis-12.md`, neuere werden dort angehängt.
 
+### 23.12.2026, Rundgang, Rallye, Ortsfragen und der erste von sechs Testern (P121, P125, P126, P130)
+
+Alles hinter Schaltern; die Rallye spielt man mit `NEW_FEATURES=rally` und `RALLY_TRIAL=true`
+ohne Server. Vorschläge an Dairen kommen als PR-Entwurf (119) und nie in den Arbeitszweig.
+**Überraschend:** Tester 1 gab eine 3, obwohl 7000 Tests grün waren. Kein Fund war ein Absturz:
+Texte widersprechen der Regel, und unter einer Geschichte über die Pogromnacht steht Konfetti.
+So etwas sieht nur, wer die App wie ein Mensch liest. Der Bericht wird Fund für Fund behoben.
+
 ### 23.12.2026, was der App noch fehlte, und die ersten neuen Teile (P125 bis P131)
 
 Mini-Player, Fehlerseite und Teilbild gehören zu Version 1; Kommentare, Bildrätsel, Damals/Heute
@@ -135,14 +143,3 @@ Meldung über dem sichtbaren Rand (E-325), zwei Seiten, die sich eine Fassungsnu
 teilen (E-326), und die Zurück-Taste, die nur echtes Android kennt (E-327, E-329).
 P118: Der Knopf ⓘ der Karte ist nativ, was die App darüberlegt, muss ihm Platz lassen.
 P117: Je Gerät gilt nur der zuletzt angeforderte Maillink. Nie `supabase config push`.
-
-### 23.12.2026, der App-Code gegen einen echten Server (P113, P114)
-
-61 Abläufe laufen mit echten Adaptern gegen PostgREST und GoTrue, wiederholbar und auf
-GitHub. **Überraschend:** Der erste Lauf war sofort grün. Gefunden wurde erst etwas, als
-die Einstellungen wie in der Produktion standen: Mit Bestätigungspflicht meldet GoTrue
-eine schon benutzte Adresse nicht als Fehler, sondern erfindet einen Nutzer (E-321).
-Und mit 10.000 Fakten brach das seitenweise Laden für Gäste ab, nicht erst am Ende,
-sondern schon ab 4000 (E-322). Ein Index hätte nichts gebracht: Es fehlt Statistik (D37).
-**Zufall in Tests:** Kennungen sind nach jedem `db reset` andere, „das sechste Rätsel“ ist
-also jedes Mal ein anderes. Und „48.1“ steht auch in der Uhrzeit 04:42:48.130.

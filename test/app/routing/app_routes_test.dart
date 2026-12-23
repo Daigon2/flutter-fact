@@ -56,10 +56,13 @@ void main() {
   String branchPath(StatefulShellBranch branch) =>
       (branch.routes.single as GoRoute).path;
 
-  test('der Routenbaum besteht aus einer Shell und elf Seiten daneben', () {
-    expect($appRoutes, hasLength(12));
-    expect($appRoutes.whereType<StatefulShellRoute>(), hasLength(1));
-  });
+  test(
+    'der Routenbaum besteht aus einer Shell und fünfzehn Seiten daneben',
+    () {
+      expect($appRoutes, hasLength(16));
+      expect($appRoutes.whereType<StatefulShellRoute>(), hasLength(1));
+    },
+  );
 
   test('Splash, Anmeldung und Rätsel liegen außerhalb der Shell', () {
     // Innerhalb der Shell hätten sie die Tab-Leiste über sich, und ein
@@ -76,11 +79,17 @@ void main() {
       // F2: das alte Bild eines Orts, die Reiter lägen sonst darauf.
       '/then-and-now/:factId',
       '/hunt/:stopIndex',
+      // P126: die Rallye mit Freunden, hinter ihrem Schalter.
+      '/rally/new',
+      '/rally/join',
+      '/rally/round',
       // P22: das Vollbild der Geschichte des Tages, ohne Tab-Leiste wie das
       // Blatt der PWA.
       '/daily',
       // P66: der Creator, ein Vollbild über dem Profil.
       '/creator',
+      // P125: der Startpunkt eines Rundgangs auf einer eigenen Karte.
+      '/tour-start',
       // P107: eine eigene Geschichte lesen, ebenso.
       '/my-story/:submissionId',
       // P44b: der Kiosk, ebenso.
@@ -355,10 +364,10 @@ void main() {
       // importiert (Regel 27).
       //
       // Der Test nagelt drei Dinge fest: außerhalb von `app_routes.dart` ruft
-      // niemand `FactRoute(`; in `app_routes.dart` stehen genau die vier
+      // niemand `FactRoute(`; in `app_routes.dart` stehen genau die fünf
       // bekannten Aufrufe, der Sammelweg über `onOpenFact`, das Gemerkte aus
-      // dem Reisebuch (`_openSaved`, J40), „Meine Kommentare“ (P129d) und der
-      // Rückweg aus F2; und `onOpenFact` wird weiter aus
+      // dem Reisebuch (`_openSaved`, J40), „Meine Kommentare“ (P129d), der
+      // Rückweg aus F2 und die Runde mit Freunden (P126); und `onOpenFact` wird weiter aus
       // dem Sammelweg der Karte (`_onOpenFact`) gerufen. Gezählt wird je Ort
       // und nicht insgesamt: eine Prüfung auf „höchstens zwei" bliebe grün,
       // wenn einer woanders läge und der Sammelweg seinen verloren hätte.
@@ -405,6 +414,9 @@ void main() {
         // der Ferne nur den ersten Absatz (`_canReadAll`), wie unter der
         // Adresse des Fakts selbst.
         'void showFact() => FactRoute(factId: factId).go(context);',
+        // P126: „Mehr lesen“ nach einer Station der Runde. Wer sie von weitem
+        // gelöst und nicht gesammelt hat, liest nur den ersten Absatz.
+        'onOpenFact: (int factId) => FactRoute(factId: factId).go(context),',
       ]);
       expect(
         File(

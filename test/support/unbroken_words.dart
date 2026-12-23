@@ -5,8 +5,8 @@ import 'package:flutter_test/flutter_test.dart';
 ///
 /// Ein Absatz, der schmaler ist als sein längstes Wort, bricht mittendrin oder
 /// kürzt es. Text ohne Umbruch zählt nicht: der darf breiter sein als sein
-/// Kasten.
-void expectNoBrokenWords(WidgetTester tester) {
+/// Kasten. Mit [within] zählt nur, was darunter liegt.
+void expectNoBrokenWords(WidgetTester tester, {Finder? within}) {
   void walk(RenderObject object) {
     if (object is RenderParagraph && object.softWrap && object.hasSize) {
       final double needed = object.getMinIntrinsicWidth(double.infinity);
@@ -19,5 +19,9 @@ void expectNoBrokenWords(WidgetTester tester) {
     object.visitChildren(walk);
   }
 
-  walk(tester.binding.rootElement!.renderObject!);
+  walk(
+    within == null
+        ? tester.binding.rootElement!.renderObject!
+        : tester.renderObject(within),
+  );
 }

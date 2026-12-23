@@ -47,6 +47,7 @@ class ProfilePage extends ConsumerWidget {
     required this.isSigningOut,
     required this.onSignIn,
     required this.onSignOut,
+    this.signOutNote,
     required this.onDeleteAccount,
     required this.inAppDeletion,
     required this.onReplayTutorial,
@@ -59,6 +60,7 @@ class ProfilePage extends ConsumerWidget {
     required this.appVersion,
     this.medals,
     this.dailyOnMap,
+    this.placeConsent,
     this.creatorHint,
     this.onOpenKiosk,
     this.onOpenLevels,
@@ -138,6 +140,10 @@ class ProfilePage extends ConsumerWidget {
   /// herein. Für Gast und Konto, wie in der PWA.
   final Widget? dailyOnMap;
 
+  /// Der Schalter „Ortsfragen an die KI erlauben“ (P130), oder `null`. Er
+  /// gehört `place_questions`, die Route reicht ihn herein.
+  final Widget? placeConsent;
+
   /// Der Hinweis „Eigene Geschichten schreiben“ (P66),
   /// `screen-profil.jsx:1780-1817`. Er gehört `creator`, die Route reicht ihn
   /// herein.
@@ -156,13 +162,16 @@ class ProfilePage extends ConsumerWidget {
   /// (P123). `null` heißt Standard.
   final ({Color color, String name})? shirt;
 
+  /// Was das Abmelden noch beendet, für die Rückfrage. Kommt aus der Route.
+  final String? signOutNote;
+
   /// Was Pass und Lese-Serie zeigen (P60, P123). Die Werte gehören
   /// `identity`, `progression`, `creator` und `facts`; die Route reicht sie
   /// herein.
   final ProfilePassportFacts passport;
 
   Future<void> _askSignOut(BuildContext context, AppStrings strings) async {
-    if (await confirmSignOut(context, strings)) {
+    if (await confirmSignOut(context, strings, note: signOutNote)) {
       onSignOut();
     }
   }
@@ -397,6 +406,16 @@ class ProfilePage extends ConsumerWidget {
               subtitle: strings.text('daily.settingSub'),
               isTrailingBeside: true,
               trailing: daily,
+            ),
+            divider,
+          ],
+          if (placeConsent case final Widget consent) ...<Widget>[
+            ProfileSettingRow(
+              icon: '💬',
+              label: strings.text('placeQuestions.setting'),
+              subtitle: strings.text('placeQuestions.settingSub'),
+              isTrailingBeside: true,
+              trailing: consent,
             ),
             divider,
           ],

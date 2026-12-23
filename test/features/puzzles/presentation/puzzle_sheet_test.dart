@@ -117,7 +117,12 @@ void main() {
     final List<(RenderParagraph, Rect)> found = <(RenderParagraph, Rect)>[];
     void visit(RenderObject object) {
       if (object is RenderParagraph && object.hasSize) {
-        found.add((object, object.localToGlobal(Offset.zero) & object.size));
+        // Samt Verkleinerung: `WholeWordText` zeichnet lange Wörter kleiner.
+        final Rect drawn = MatrixUtils.transformRect(
+          object.getTransformTo(null),
+          Offset.zero & object.size,
+        );
+        found.add((object, drawn));
       }
       object.visitChildren(visit);
     }

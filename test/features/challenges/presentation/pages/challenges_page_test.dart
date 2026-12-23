@@ -87,6 +87,7 @@ void main() {
     // `null` heißt: der Server hat noch nicht geantwortet.
     List<PuzzleProgress>? progress = const <PuzzleProgress>[],
     ThemeData? theme,
+    Future<bool> Function()? mayStart,
   }) async {
     tester.view
       ..physicalSize = size * 3
@@ -124,7 +125,7 @@ void main() {
           theme: theme ?? FactTheme.light(),
           home: Scaffold(
             body: overview == null
-                ? ChallengesPage(onBackToMap: () {})
+                ? ChallengesPage(onBackToMap: () {}, mayStart: mayStart)
                 : ListenableBuilder(
                     listenable: overview,
                     builder: (context, _) => ChallengesPage(
@@ -1107,6 +1108,32 @@ void main() {
         expect(find.text(stringsOf().text('hunt.gen.allDone')), findsOneWidget);
         expect(find.byType(HuntPauseView), findsNothing);
       });
+
+      for (final bool isAllowed in <bool>[true, false]) {
+        testWidgets('P125: die App ${isAllowed ? 'erlaubt' : 'verbietet'} den '
+            'Start', (WidgetTester tester) async {
+          int asked = 0;
+          HuntRun? whenAsked;
+          await pump(
+            tester,
+            facts: withPuzzles(),
+            mayStart: () async {
+              asked++;
+              whenAsked = ProviderScope.containerOf(
+                tester.element(find.byType(ChallengesPage)),
+              ).read(huntRunProvider);
+              return isAllowed;
+            },
+          );
+          await start(tester);
+          expect(asked, 1);
+          expect(whenAsked, isNull);
+          expect(
+            find.byType(HuntPauseView),
+            isAllowed ? findsOneWidget : findsNothing,
+          );
+        });
+      }
 
       testWidgets('die Jagd nimmt nur, was offen ist', (
         WidgetTester tester,

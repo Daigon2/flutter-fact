@@ -375,7 +375,7 @@ beide mit dem Zeitpunkt im `detail`, ab dem es wieder geht.
 
 | Funktion | Wer | Zweck |
 |---|---|---|
-| `get_place_question_status(p_fact_id)` | alle | `available`, `paused`, `consent_version`, `consent_given`, `collected`, `free_left`, `extra_left`, `renews_at`, `pack_size`, `pack_price`, `packs_left`, `server_time`. Für Gäste ohne die Zahlen |
+| `get_place_question_status(p_fact_id)` | alle | ohne Fakt (`null`) nur der Stand des Kontos, für den Schalter in den Einstellungen; `available`, `paused`, `consent_version`, `consent_given`, `collected`, `free_left`, `extra_left`, `renews_at`, `pack_size`, `pack_price`, `packs_left`, `server_time`. Für Gäste ohne die Zahlen |
 | `set_consent(p_kind, p_version, p_given, p_operation)` | Konto | geben und widerrufen. Alte Fassung: `40001` |
 | `begin_place_question(p_user, p_fact_id, p_language, p_operation)` | nur `service_role` | prüft und reserviert, liefert Versuch, Modell, Höchstwerte und Dokumente |
 | `finish_place_question(p_operation, p_attempt, p_outcome, p_input_tokens, p_output_tokens)` | nur `service_role` | schließt genau diesen Versuch ab, zweimal gesendet ändert nichts. `p_outcome` ist `answered`, `unanswered`, `failed`, `unknown` oder `blocked` |
@@ -433,9 +433,9 @@ nach dem Vorrat.
 - **Antwort lesen:** nach `type`, nie nach Position, denn sie beginnt oft mit einem leeren `thinking`-Block. Nur `end_turn` zählt.
   `refusal`, `max_tokens` und alles Unbekannte heißt keine Antwort.
 - **Satz für Satz:** Grenzen kommen aus `Intl.Segmenter`, dazu eine feste Liste von Abkürzungen (St., Nr., Dr., ca., Jh., v. Chr.,
-  z. B.) und Ordnungszahlen vor Kleinwort, Monat oder Jahrhundert. Ein Satz ist belegt, wenn ein Block mit Zitat in ihm liegt.
-  Trennt sie zu oft, gibt es keine Antwort, also irrt sie zur sicheren Seite. Tausenderpunkte und Kommas zählen beim Vergleich der
-  Zahlen nicht.
+  z. B.) und Ordnungszahlen vor Kleinwort, Monat oder Jahrhundert. Ein Block mit Zitat in
+  einem Satz genügt nicht als Beleg (E-492), was stattdessen gilt, steht in Abschnitt 11. Trennt sie zu oft, gibt es keine Antwort,
+  also irrt sie zur sicheren Seite. Tausenderpunkte zählen beim Vergleich der Zahlen nicht, Dezimalkommas schon (E-491).
 - **Zeit und Wiederholung:** das Paket wiederholt von sich aus zweimal, auch nach einer Zeitgrenze. Aus 20 Sekunden würde so eine
   Minute und aus einem Preis drei. Deshalb `maxRetries: 0`, `timeout: 20000` und `logLevel: "off"`, denn auf der Stufe `debug`
   schreibt es Fragen und Antworten ins Protokoll.
@@ -671,3 +671,76 @@ Alles hinter `NEW_FEATURES=comments`. Ist der Schalter aus, gibt es keinen Knopf
 
 **Was fehlt, bis es an gehen kann:** Dairens Ja zur Migration (D48, D53, D54), die Rechtstexte (P129g), die vier Punkte
 „Von Hand“ aus `nv1-kommentare-faelle.md`, und J153 und J154. Dazu ein Satz bei der Registrierung: unter dem Namensfeld steht „Sichtbar in der Rangliste“, mit Kommentaren steht der Name auch dort.
+
+## 11. Ortsfragen: was gebaut ist (P130a und P130b, 23.12.2026)
+
+Die App-Seite steht hinter `NEW_FEATURES=ai-guide`. Ist der Schalter aus, gibt es kein Bauteil, keine Zeile in den Einstellungen und
+keine Anfrage (`test/app/place_questions/place_questions_wiring_test.dart`, gegen die ganze App). Auch mit Schalter zeigt sie noch
+nichts, denn der Weg zum Server kommt erst mit P130e. Geprüft ist sie gegen einen Fake im Speicher. Sein Vertragssatz
+(`place_question_contract.dart`, G17) ist so geschrieben, dass P130e ihn gegen den lokalen Stapel laufen lassen kann.
+
+Die Function `ask-place` ist fertig und mit `node --test` geprüft, aber nirgends eingespielt. Kein Anbieter wurde je gefragt, es gab
+keinen Schlüssel und keine Kosten. Die Antworten der Claude-Schnittstelle in den Tests sind nach der Dokumentation selbst
+geschrieben. `index.ts`, die einzige Datei mit dem echten Paket, ist hier weder übersetzt noch gestartet worden, weil Deno fehlt.
+
+**Formen, auf die sich die Function verlässt.** Für P130d genauso bauen oder hier ändern:
+
+- `begin_place_question` liefert `{attempt, model, max_output_tokens, documents: [{kind, heading, text, language, source_name,
+  source_url}]}`. `kind` ist `fact` oder `sheet`. Bei einem Fakt aus der Community fehlt der Fakttext schon hier, die Function kann
+  das nicht erkennen.
+- `finish_place_question` liefert den Stand wie `get_place_question_status`. Tokenzahlen dürfen `null` sein.
+- `54000` trägt den Zeitpunkt als ISO-Text im Detail.
+- `get_place_question_status(null)` gibt den Stand des Kontos ohne Fakt. Das fehlte im ersten Vorschlag.
+- Antwort an die App: `{outcome: "answered", sentences: [{text, sources: [Nummer]}], sources: [{kind, heading, language, name, url}],
+  status}` oder `{outcome: "unanswered", status}`. `status` darf `null` sein, dann fragt die App selbst nach.
+
+**Was ein Satz braucht, damit er stehen bleibt.** Ein Block mit Zitat muss ganz in ihm liegen; einer, der über zwei Sätze reicht,
+zählt für keinen von beiden. Die zitierte Stelle muss wörtlich in unserem Dokument stehen. Zahlen, Einheiten, Verneinungen und
+erkennbare Namen müssen zu ihr passen, und Wörter außerhalb der zitierten Blöcke müssen in ihr vorkommen oder Füllwörter sein. Sind
+Antwort und Stelle in derselben Sprache, muss außerdem ein Drittel der übrigen Wörter übereinstimmen, sonst zitiert ein Gedicht
+irgendetwas. Ein Satz ohne Beleg fällt am Anfang und am Ende weg. Steht er in der Mitte oder passt ein belegter Satz nicht zu seiner
+Stelle, gibt es gar keine Antwort.
+
+**Was die Prüfung nicht kann**, und was P130c deshalb messen muss: ein falsches Verb, vertauschte Rollen oder zwei vertauschte
+Jahreszahlen aus derselben Stelle, und ein einzelner erfundener deutscher Name ohne ankündigendes Wort davor.
+
+**Funde beim Bauen**
+
+- **E-490:** eine halbe Ersatzzeichen-Folge in der Frage ist gültiges JSON, aber kein gültiger Text. Der Anbieter hätte mit 400
+  geantwortet, wir hätten das als `blocked` gelesen, und **eine Person hätte die Ortsfragen für alle 15 Minuten lang abschalten
+  können**. Die Function weist solche Fragen jetzt ab, die App lässt die Hälften weg.
+- **E-491:** „Kommas zählen beim Vergleich nicht“ machte aus 1,5 eine 15. Dezimalkommas zählen jetzt.
+- **E-492:** „belegt, wenn ein Block mit Zitat in ihm liegt“ ließ halb belegte Sätze durch und Blöcke, die zwei Sätze umfassen.
+- **E-493:** die Zeichenpositionen im Zitat zählen womöglich anders als JavaScript. Die Stelle wird deshalb nach ihrem Wortlaut
+  gesucht.
+- **E-494:** eine englische Antwort auf ein deutsches Ortsblatt lässt sich nur an Zahlen, Daten und Namen prüfen. Fehlt all das im
+  Satz, gibt es keine Antwort. Englische Fragen gehen deshalb öfter leer aus, bis das Ortsblatt in beiden Sprachen da ist (J167).
+
+**Beim Bauen entschieden**, nach der Regel aus `refine-feature`:
+
+| Lage | Entscheidung | Warum |
+|---|---|---|
+| Kennung einer Frage | dieselbe, solange der Ausgang offen ist, sonst eine neue. Beim zweiten Versuch schließen nur `no_sheet`, `not_collected`, `no_questions_left`, `already_answered` und 400 ab | jeder andere Grund sagt nur etwas über den zweiten Versuch, der erste kann gezählt haben |
+| Frage offen, zweiter Versuch gestört | „unterwegs verloren“ bleibt stehen, nie „wurde nicht gezählt“ | das wüsste die App nicht |
+| „Verwerfen“ | Feld ist leer und frei | |
+| neue Fassung der Einwilligung, die diese App nicht kennt (G4) | Satz, dass die App ein Update braucht, ohne „Einverstanden“ | den Text liefert die App. Sonst stimmte jemand einem Text zu, den er nie gesehen hat |
+| Stand unbekannt | nichts geht hinaus | ohne ihn weiß die App nicht, ob eine Einwilligung da ist |
+| Gast mit gesammelter Geschichte | Feld und Kasten „Anmelden“; bricht er ab, bekommt das nächste Konto seinen Text nicht | |
+| gesammelt, aber noch nicht abgeglichen | eigener Satz mit „Noch einmal“ | „Sammle sie zuerst“ wäre falsch |
+| Vorrat | steht unter dem Feld, nicht in der Überschrift wie im Prototyp | bei großer Schrift passt beides nicht nebeneinander |
+| Weg zum Kiosk | nur wenn keine Frage mehr da ist und diese Woche noch ein Paket verkauft wird. Bis P130e hat der Kiosk kein Angebot | |
+| Zeitpunkt bei „zu viele“ | Uhr des Geräts plus `retryAfter`, aufgerundet auf Minuten; der Wochentag kommt vom Server | |
+| Schalter in den Einstellungen | fehlt für Gäste und solange es die Funktion nicht gibt. Ein erteiltes Ja bleibt immer widerrufbar | |
+| kein Ortsblatt mehr oder kein Netz | letzte Antwort und offene Frage bleiben lesbar | |
+| Tipp neben das Feld im Buch | blättert nicht um | die Seite blättert sonst auf jeden Tipp |
+
+**Für P130e:** eine Antwort mit Status 5xx ohne unser eigenes `error` heißt „unklar“ und behält die Kennung. Mit `upstream_down` ist die
+Frage zurück, und die nächste bekommt eine neue.
+
+**Was fehlt, bis es an gehen kann:** die Messung mit echten Antworten (P130c, braucht Janeks Ja), die Migration (P130d, D49), der
+Adapter, der Kauf im Kiosk, die Prüfseite, das Werkzeug für Ortsblätter und die Rechtstexte (P130e), dazu die vier Punkte „Von
+Hand“ aus `nv1-kommentare-faelle.md`.
+
+**Zwei Dinge für Janek.** J167: gibt es Ortsblätter von Anfang an auf Deutsch und Englisch? Empfehlung: ja, wegen E-494. Und beim
+Satz „Noch einmal holen kostet nichts“ stimmt eine Kleinigkeit nicht: kam die Frage nie an, zählt sie beim zweiten Mal ganz
+normal. „Noch einmal holen zählt nicht doppelt“ träfe es immer.

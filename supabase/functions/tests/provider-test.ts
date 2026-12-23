@@ -153,9 +153,16 @@ test('only the entry points know Deno', () => {
   }
 });
 
-test('config.toml opens both functions for guests', () => {
+test('only the entry points use a package', () => {
+  for (const path of sources) {
+    const packages = [...readFileSync(join(root, path), 'utf8').matchAll(/from '((?!\.{1,2}\/)[^']+)'/g)].map((match) => match[1]);
+    assert.deepEqual(packages, path === 'ask-place/index.ts' ? ['npm:@anthropic-ai/sdk@1.25.0'] : [], path);
+  }
+});
+
+test('config.toml lets every function check its callers itself', () => {
   const config = readFileSync(join(root, '..', 'config.toml'), 'utf8').replaceAll('\r', '');
-  for (const name of ['walking-route', 'place-search']) {
+  for (const name of ['walking-route', 'place-search', 'ask-place']) {
     assert.match(config, new RegExp(`\\[functions\\.${name}\\]\\n(#.*\\n)*verify_jwt = false\\n`));
     assert.ok(sources.includes(`${name}/index.ts`));
   }

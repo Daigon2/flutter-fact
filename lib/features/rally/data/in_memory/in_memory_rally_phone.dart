@@ -77,16 +77,21 @@ final class InMemoryRallyPhone implements RallyRounds {
       });
 
   @override
-  Future<RoundSnapshot> join(RoundCode code, String name, String operationId) =>
-      _call(() {
-        final (:_Round round, :_Member member) = _server._join(
-          person,
-          code,
-          name,
-          operationId,
-        );
-        return _snapshotOf(round, member);
-      });
+  Future<RoundSnapshot> join(
+    RoundCode code,
+    String name,
+    String operationId, {
+    bool leaveOther = false,
+  }) => _call(() {
+    final (:_Round round, :_Member member) = _server._join(
+      person,
+      code,
+      name,
+      operationId,
+      leaveOther: leaveOther,
+    );
+    return _snapshotOf(round, member);
+  });
 
   @override
   Future<RoundSnapshot?> current() => _call(() {

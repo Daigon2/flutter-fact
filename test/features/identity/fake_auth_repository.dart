@@ -400,12 +400,16 @@ class FakeAuthRepository implements AuthRepository {
     }
   }
 
+  /// Läuft zu Beginn von [signOut]: was vorher schon erledigt sein muss.
+  Future<void> Function()? onSignOut;
+
   /// Wie oft [signOut] gerufen wurde.
   int signOutCount = 0;
 
   @override
   Future<void> signOut() async {
     signOutCount++;
+    await onSignOut?.call();
     emit(const AuthSession.signedOut());
   }
 }

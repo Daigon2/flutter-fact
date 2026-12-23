@@ -281,7 +281,7 @@ void main() {
       await tester.pump();
 
       expect(sharer.shared.single.image, isNull);
-      expect(sharer.shared.single.link.path, '/daily/h');
+      expect(sharer.shared.single.link?.path, '/daily/h');
     });
 
     testWidgets('ohne Teilen-Menü: Text kopiert', (WidgetTester tester) async {

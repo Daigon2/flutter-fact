@@ -52,8 +52,8 @@ void main() {
 /// Gebaut, aber in der App noch von keiner Seite benutzt. Das Paket, das die
 /// Seiten einhängt, schließt den Dienst an und streicht ihn hier.
 const List<String> _notInTheAppYet = <String>[
-  // Die Rallye mit Freunden (P126), Paket R7.
-  'rallyRoundsProvider',
+  // Ortsfragen (P130), der Weg zum Server kommt mit P130e.
+  'placeQuestionRepositoryProvider',
 ];
 
 final RegExp _override = RegExp(

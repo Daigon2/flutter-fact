@@ -1,3 +1,4 @@
+import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
 /// Wie breit das längste Wort von [text] in [style] wird, mit der
@@ -41,26 +42,127 @@ class WholeWordText extends StatelessWidget {
   /// Der Text.
   final String text;
 
-  /// Sein Stil, [TextStyle.fontSize] muss gesetzt sein.
+  /// Sein Stil.
   final TextStyle style;
 
   /// Die Ausrichtung.
   final TextAlign? textAlign;
 
   @override
-  Widget build(BuildContext context) => LayoutBuilder(
-    builder: (BuildContext context, BoxConstraints constraints) {
-      final double size = style.fontSize!;
-      final double needed = longestWordWidth(context, text, style);
-      final double scale = MediaQuery.textScalerOf(context).scale(size) / size;
-      return Text(
-        text,
-        style: style,
-        textAlign: textAlign,
-        textScaler: needed <= constraints.maxWidth
-            ? null
-            : TextScaler.linear(0.98 * scale * constraints.maxWidth / needed),
-      );
-    },
+  Widget build(BuildContext context) => _KeepWordsWhole(
+    child: Text(text, style: style, textAlign: textAlign),
   );
+}
+
+/// Setzt den Text so breit wie sein längstes Wort und zeichnet ihn kleiner,
+/// wenn der Platz schmaler ist.
+///
+/// Kein `LayoutBuilder`: Der kann seine Größe nicht vorab nennen und bräche in
+/// jedem `IntrinsicHeight` ab, etwa auf dem Startbildschirm (E-478).
+class _KeepWordsWhole extends SingleChildRenderObjectWidget {
+  const _KeepWordsWhole({required Widget super.child});
+
+  @override
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderKeepWordsWhole();
+}
+
+class _RenderKeepWordsWhole extends RenderBox
+    with RenderObjectWithChildMixin<RenderBox> {
+  double _scale = 1;
+
+  /// Wie der Text bei [constraints] gesetzt und verkleinert wird.
+  ({BoxConstraints text, double scale}) _fit(BoxConstraints constraints) {
+    final double longest = child!
+        .getMinIntrinsicWidth(double.infinity)
+        .ceilToDouble();
+    return longest <= constraints.maxWidth
+        ? (text: constraints, scale: 1)
+        : (
+            text: BoxConstraints(minWidth: longest, maxWidth: longest),
+            scale: constraints.maxWidth / longest,
+          );
+  }
+
+  @override
+  double computeMinIntrinsicWidth(double height) =>
+      child!.getMinIntrinsicWidth(height);
+
+  @override
+  double computeMaxIntrinsicWidth(double height) =>
+      child!.getMaxIntrinsicWidth(height);
+
+  @override
+  double computeMinIntrinsicHeight(double width) =>
+      computeMaxIntrinsicHeight(width);
+
+  @override
+  double computeMaxIntrinsicHeight(double width) {
+    final (:BoxConstraints text, :double scale) = _fit(
+      BoxConstraints(maxWidth: width),
+    );
+    return scale * child!.getMaxIntrinsicHeight(text.maxWidth);
+  }
+
+  @override
+  Size computeDryLayout(BoxConstraints constraints) {
+    final (:BoxConstraints text, :double scale) = _fit(constraints);
+    return constraints.constrain(child!.getDryLayout(text) * scale);
+  }
+
+  @override
+  double? computeDryBaseline(
+    BoxConstraints constraints,
+    TextBaseline baseline,
+  ) {
+    final (:BoxConstraints text, :double scale) = _fit(constraints);
+    final double? inText = child!.getDryBaseline(text, baseline);
+    return inText == null ? null : inText * scale;
+  }
+
+  @override
+  void performLayout() {
+    final (:BoxConstraints text, :double scale) = _fit(constraints);
+    _scale = scale;
+    child!.layout(text, parentUsesSize: true);
+    size = constraints.constrain(child!.size * scale);
+  }
+
+  @override
+  double? computeDistanceToActualBaseline(TextBaseline baseline) {
+    final double? inText = child!.getDistanceToActualBaseline(baseline);
+    return inText == null ? null : inText * _scale;
+  }
+
+  Matrix4 get _shrink => Matrix4.diagonal3Values(_scale, _scale, 1);
+
+  @override
+  void applyPaintTransform(RenderBox child, Matrix4 transform) =>
+      transform.multiply(_shrink);
+
+  @override
+  void paint(PaintingContext context, Offset offset) {
+    layer = _scale == 1
+        ? null
+        : context.pushTransform(
+            needsCompositing,
+            offset,
+            _shrink,
+            (PaintingContext context, Offset offset) =>
+                context.paintChild(child!, offset),
+            oldLayer: layer as TransformLayer?,
+          );
+    if (_scale == 1) {
+      context.paintChild(child!, offset);
+    }
+  }
+
+  @override
+  bool hitTestChildren(BoxHitTestResult result, {required Offset position}) =>
+      result.addWithPaintTransform(
+        transform: _shrink,
+        position: position,
+        hitTest: (BoxHitTestResult result, Offset position) =>
+            child!.hitTest(result, position: position),
+      );
 }

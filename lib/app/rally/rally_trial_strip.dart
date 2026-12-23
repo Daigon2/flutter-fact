@@ -1,0 +1,186 @@
+/// Der Streifen „Probebetrieb“ unter jeder Seite der Rallye.
+library;
+
+import 'package:fact_app/app/rally/rally_trial.dart';
+import 'package:fact_app/core/async/detached_work.dart';
+import 'package:fact_app/core/localization/app_strings.dart';
+import 'package:fact_app/core/localization/localization_providers.dart';
+import 'package:fact_app/features/creator/application/creator_providers.dart';
+import 'package:fact_app/features/rally/application/current_round.dart';
+import 'package:fact_app/features/rally/application/round_setup_providers.dart';
+import 'package:fact_app/features/rally/domain/entities/round_snapshot.dart';
+import 'package:fact_app/features/rally/domain/round_route.dart';
+import 'package:fact_app/features/rally/domain/round_rules.dart';
+import 'package:fact_app/features/rally/domain/value_objects/round_code.dart';
+import 'package:fact_app/features/rally/domain/value_objects/round_ids.dart';
+import 'package:fact_app/features/rally/presentation/widgets/round_look.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+/// [child], im Probebetrieb mit einem Streifen darunter. In der echten App ist
+/// er nicht da.
+class RallyTrialStrip extends ConsumerStatefulWidget {
+  /// Erzeugt den Streifen.
+  const RallyTrialStrip({required this.child, super.key});
+
+  /// Auf- und zuklappen.
+  static const Key toggleKey = Key('rally-trial-toggle');
+
+  /// Noch jemanden mitspielen lassen.
+  static const Key addKey = Key('rally-trial-add');
+
+  /// Eine Einladung bekommen.
+  static const Key inviteKey = Key('rally-trial-invite');
+
+  /// Die Seite.
+  final Widget child;
+
+  @override
+  ConsumerState<RallyTrialStrip> createState() => _RallyTrialStripState();
+}
+
+class _RallyTrialStripState extends ConsumerState<RallyTrialStrip> {
+  bool _isOpen = false;
+  String? _said;
+
+  Future<void> _add(RallyTrial trial, RoundCode code) async {
+    final bool came = await trial.addMate(code);
+    _say(came ? null : 'round.trial.nobody');
+  }
+
+  Future<void> _beInvited(RallyTrial trial) async {
+    final RoundPosition here = ref.read(roundPositionProvider);
+    final center = ref.read(creatorMapStartProvider).center;
+    final RoundRoute? route = ref
+        .read(roundRoutePlannerProvider)
+        .value
+        ?.call(
+          RouteWish(
+            start: here is PositionKnown
+                ? here.point
+                : RoundPoint(center.latitude, center.longitude),
+            duration: RoundDuration.sixty,
+            teamCount: 1,
+          ),
+        );
+    final RoundCode? code = route == null ? null : await trial.beInvited(route);
+    _say(code == null ? 'round.trial.noRoute' : 'round.trial.invited', code);
+  }
+
+  void _say(String? key, [RoundCode? code]) {
+    if (mounted) {
+      setState(
+        () => _said = key == null
+            ? null
+            : ref
+                  .read(appStringsProvider)
+                  .text(
+                    key,
+                    params: <String, String>{'code': code?.value ?? ''},
+                  ),
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final RallyTrial? trial = ref.watch(rallyTrialProvider);
+    // Immer derselbe Baum, damit die Seite ihren Zustand behält.
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        Expanded(
+          child: MediaQuery.removePadding(
+            context: context,
+            removeBottom: trial != null,
+            child: widget.child,
+          ),
+        ),
+        if (trial != null) _strip(trial),
+      ],
+    );
+  }
+
+  Widget _strip(RallyTrial trial) {
+    final AppStrings strings = ref.watch(appStringsProvider);
+    final RoundSnapshot? round = ref.watch(currentRoundProvider).snapshot;
+    final RoundCode? code = switch (round?.state) {
+      RoundState.open || RoundState.running => round?.code,
+      RoundState.finished || RoundState.cancelled || null => null,
+    };
+    const Color ground = Color(0xFF1F2A44);
+    const Color ink = Color(0xFFFFFFFF);
+    Widget button(Key key, String label, Future<void> Function() act) =>
+        RoundQuietButton(
+          key: key,
+          label: strings.text(label),
+          color: ink,
+          borderColor: ink,
+          onPressed: () => reportDetached(act(), origin: 'rally.trial.strip'),
+        );
+    return Material(
+      color: ground,
+      child: SafeArea(
+        top: false,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            maxHeight: MediaQuery.sizeOf(context).height / 2,
+          ),
+          child: SingleChildScrollView(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                TextButton(
+                  key: RallyTrialStrip.toggleKey,
+                  onPressed: () => setState(() => _isOpen = !_isOpen),
+                  style: TextButton.styleFrom(
+                    foregroundColor: ink,
+                    minimumSize: const Size.fromHeight(48),
+                  ),
+                  child: Text(
+                    '${_isOpen ? '▾' : '▸'} ${strings.text('round.trial.title')}',
+                    textAlign: TextAlign.center,
+                  ),
+                ),
+                if (_isOpen)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      spacing: 8,
+                      children: <Widget>[
+                        Text(
+                          strings.text('round.trial.answers'),
+                          style: const TextStyle(color: ink, fontSize: 14),
+                        ),
+                        if (code != null)
+                          button(
+                            RallyTrialStrip.addKey,
+                            'round.trial.addMate',
+                            () => _add(trial, code),
+                          )
+                        else
+                          button(
+                            RallyTrialStrip.inviteKey,
+                            'round.trial.invite',
+                            () => _beInvited(trial),
+                          ),
+                        if (_said case final String said)
+                          Semantics(
+                            liveRegion: true,
+                            child: Text(
+                              said,
+                              style: const TextStyle(color: ink, fontSize: 16),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
