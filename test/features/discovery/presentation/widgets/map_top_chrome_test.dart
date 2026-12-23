@@ -782,6 +782,23 @@ void main() {
   });
 
   group('Systemschrift 2.0 auf schmalen Geräten', () {
+    testWidgets('ein kurzer Stadtname steht ganz da, auch auf 320 Pixeln', (
+      tester,
+    ) async {
+      useTextScale(tester, 2);
+      await pumpChrome(tester, size: const Size(320, 568), coins: 120);
+
+      final RenderParagraph name = tester.renderObject<RenderParagraph>(
+        find.descendant(
+          of: find.byType(MapCityPill),
+          matching: find.byType(RichText),
+        ),
+      );
+      expect(name.didExceedMaxLines, isFalse);
+      // Nie kleiner als ohne vergrößerte Schrift.
+      expect(name.textScaler.scale(24), greaterThanOrEqualTo(24));
+    });
+
     /// Die beiden Breiten aus dem Auftrag. 390 ist das Rahmenmaß der Quelle
     /// und steht zum Vergleich daneben.
     for (final width in <double>[360, 375, 390]) {
@@ -849,30 +866,35 @@ void main() {
       expect(disc.size, const Size(MapCoinPill.discSize, MapCoinPill.discSize));
     });
 
-    testWidgets('der Stadtname bleibt einzeilig und kürzt statt umzubrechen', (
-      tester,
-    ) async {
-      // Ein Umbruch ist kein Überlauf, Flutter meldet ihn nicht. Deshalb an
-      // der Zeilenzahl gemessen und nicht an einer Ausnahme.
-      useTextScale(tester, 2);
-      await pumpChrome(
-        tester,
-        size: const Size(360, 844),
-        cityName: 'Regensburg',
-      );
+    testWidgets(
+      'ein langer Stadtname bleibt einzeilig und kürzt statt umzubrechen',
+      (tester) async {
+        // Ein Umbruch ist kein Überlauf, Flutter meldet ihn nicht. Deshalb an
+        // der Zeilenzahl gemessen und nicht an einer Ausnahme. Kurze Namen
+        // werden seit P123 erst kleiner, dieser passt auch dann nicht.
+        useTextScale(tester, 2);
+        await pumpChrome(
+          tester,
+          size: const Size(320, 844),
+          cityName: 'Rothenburg ob der Tauber',
+        );
 
-      final text = tester.renderObject<RenderParagraph>(
-        find.text('Regensburg'),
-      );
-      // `getBoxesForSelection` liefert je gerenderter Zeile ein Rechteck.
-      expect(
-        text.getBoxesForSelection(
-          const TextSelection(baseOffset: 0, extentOffset: 'Regensburg'.length),
-        ),
-        hasLength(1),
-      );
-      expect(text.didExceedMaxLines, isTrue, reason: 'gekürzt, nicht gedrängt');
-    });
+        final text = tester.renderObject<RenderParagraph>(
+          find.text('Rothenburg ob der Tauber'),
+        );
+        // `getBoxesForSelection` liefert je gerenderter Zeile ein Rechteck.
+        expect(
+          text.getBoxesForSelection(
+            const TextSelection(
+              baseOffset: 0,
+              extentOffset: 'Rothenburg ob der Tauber'.length,
+            ),
+          ),
+          hasLength(1),
+        );
+        expect(text.didExceedMaxLines, isTrue, reason: 'gekürzt');
+      },
+    );
 
     testWidgets('auch bei 2.0 wird nichts gekürzt, der Umschalter '
         'verkleinert sich stattdessen', (tester) async {

@@ -2161,6 +2161,9 @@ class _FactPageState extends ConsumerState<FactPage> {
       padding: const EdgeInsets.only(left: 1),
       child: Text(
         reference.label,
+        // Der Absatz vergrößert ein `WidgetSpan` schon selbst. Ohne diese
+        // Zeile wüchse die Ziffer zweimal (E-370).
+        textScaler: TextScaler.noScaling,
         style: FactTypography.mono.copyWith(
           fontSize: 11,
           // `fontWeight: 800`. JetBrains Mono liegt im Projekt bis 600 vor,

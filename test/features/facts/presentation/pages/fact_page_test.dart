@@ -3213,6 +3213,15 @@ void main() {
       );
     });
 
+    testWidgets('große Schrift: die Hochziffer wächst einmal, nicht zweimal '
+        '(E-370)', (tester) async {
+      useTextScale(tester, 2);
+      await pumpFact(tester, fact: factFixture(body: 'Kurz.[1]'));
+
+      final Rect citation = tester.getRect(find.text('[1]').first);
+      expect(citation.height, closeTo(22, 0.5));
+    });
+
     testWidgets('größte Schrift auf 320 Pixeln: ganze Wörter, erreichbar', (
       tester,
     ) async {
