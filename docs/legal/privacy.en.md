@@ -111,7 +111,8 @@ the scavenger hunt and the compass. None of this sends it to us.
    your account, even if you are signed in. We store neither your location nor the
    route. The app does not ask for places more than ten kilometres away.
 
-The card that explains location in the app names the same three cases.
+The app names the same three cases before it asks for your location, behind the link
+"What happens with your location" on the card that explains it.
 
 The legal basis is Art. 6(1)(b) GDPR. You grant access to location on the
 device through your operating system's permission prompt.

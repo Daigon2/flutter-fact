@@ -512,8 +512,9 @@ und Dairen und nie im Repository. Reihenfolge nach Vorlaufzeit.
   `20261223110000_base_data.sql`, Werkzeug `tool/import_pipeline_facts.dart`. Lokal liefen
   alle 50 fertigen Münchner Fakten und 77 Rätsel bis in die Lesesicht. Offen: J126, J128,
   J129, D38, D39.
-- [ ] **P121 Großer Abschlusstest** (Janek, 23.12.2026), läuft: Tester 1 von 6 ist durch
-  (Gesamtnote 3), seine Funde sind behoben und werden am Schluss am Emulator nachgetestet. Mehrere Tester
+- [ ] **P121 Großer Abschlusstest** (Janek, 23.12.2026), läuft: Tester 1 und 2 von 6
+  sind durch (Gesamtnote je 3). Die Funde von Tester 1 sind behoben (PR 123), die von Tester 2
+  in Arbeit. Alles wird am Schluss am Emulator nachgetestet. Mehrere Tester
   mit verschiedenen Rollen gehen am Emulator alles durch, geben Noten und nennen, woran sie
   hängen bleiben und was technisch fehlt. Schwere Funde gleich beheben und nachtesten.
   Danach eine Anleitung für den Test auf dem echten Handy. Was an Dairen hängt (Mailversand,

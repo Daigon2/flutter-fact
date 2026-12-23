@@ -860,7 +860,8 @@ Für Dairen: D40 bis D49 und D51, ebenfalls in den Plänen.
   Start, es braucht eine kleine Datenbankänderung.
 - **J172 Kopf einer Geschichte ohne Bild: entschieden (Janek, 23.12.2026).** Ziel ist ein Bild zu
   jeder Geschichte. Bis dahin steht oben niedrig das Bild der Stadt mit „Blick über München“;
-  hat eine Stadt keines, das Farbband der Kategorie. Die kleine Karte ist verworfen.
+  hat eine Stadt keines, das Farbband der Kategorie. Die kleine Karte ist verworfen. Gebaut
+  mit 32 % der Bildschirmhöhe, die Höhe liegt Janek mit 26 und 38 % zum Vergleich vor.
 - **J173 Kurzer Text vor der Standortabfrage: ja (Janek, 23.12.2026)**, mit einem Link auf alle
   Einzelheiten.
 - **J174 Jede begonnene Stadt zählt als Medaille mit: ja (Janek, 23.12.2026).**
@@ -870,6 +871,12 @@ Für Dairen: D40 bis D49 und D51, ebenfalls in den Plänen.
   **Empfehlung, so gebaut:** ja, mit fünf dauert es rund 50 Minuten (E-521).
 - **J178 Ab wann vor einem weiten Weg zur ersten Station warnen?** **Empfehlung, so gebaut:** ab
   einem Drittel der gewählten Zeit, bei 30 Minuten also ab 10 Minuten Weg.
+- **J179 „Foto aus Weimar“ statt „Blick über Weimar“?** Drei Stadtbilder (Weimar, Regensburg,
+  Göttingen) sind von unten aufgenommen. **Empfehlung, so gebaut:** ja. Die Vorschau im Creator
+  behält ihren alten Kopf, bis dort Fotos dazukommen (P127).
+- **J180 Zwei Sätze im Datenschutz angepasst.** Die Karte vor der Standortabfrage nennt nur noch
+  das Wichtigste, der Text hinter ihrem Link alle drei Fälle. Beide Sprachfassungen sagen das
+  jetzt so. Gehört mit zur Prüfung durch den Anwalt.
 - **J181 Goldener Ballon nach jedem Start: überholt durch E12 (Janek, 23.12.2026).** Die Geschichte
   des Tages bekommt einen festen goldenen Kreis (P134). Bis der gebaut ist, steht der Ballon nach
   jedem Start da, solange sie ungelesen ist.

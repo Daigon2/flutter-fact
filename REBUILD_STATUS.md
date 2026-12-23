@@ -5937,6 +5937,10 @@ eine Fundstelle.
 | E-547 | **Bei großer Schrift lag das Ziel von „Weg zeigen“ hinter der Karte unten.** Sie wird jetzt gemessen statt geschätzt. | 2 | behoben (P121) |
 | E-548 | **Die Fußgängerzone hatte keine Straßenränder, ausgerechnet in der Altstadt.** Unsere Regel für den Kartenstil blendet alle Wege aus, und die Kartendaten führen Fußgängerstraßen als Weg. Die PWA hat denselben Fehler. | 2 | behoben (P132). Rest: kurze goldene Stücke, wo zwei Platzflächen aneinanderstoßen |
 | E-549 | **Das Blatt des Rundgangs steht ohne Bewegung da,** während Fakt, Rätsel und Geschichte des Tages von unten kommen. | 3 | offen (P133) |
+| E-573 | **Ohne Bild war die halbe Geschichte ein leerer dunkler Verlauf**, die Knöpfe hingen darin 54 px zu tief. Jetzt das Bild der Stadt, 32 % hoch, je Geschichte ein anderer Ausschnitt. | 2 | behoben (P121) |
+| E-574 | **Weiße Knöpfe vor hellem Himmel hatten 1,9:1 Kontrast.** | 2 | behoben (P121) |
+| E-575 | **„Akte #29“, der Ort doppelt und eine Bildunterschrift ohne Bild** standen über jeder Geschichte. | 3 | behoben (P121) |
+| E-576, E-577 | **Die Standortkarte passte bei Schrift 3,0 nicht auf das Handy**, und Coins und Kompass lagen darüber. | 2 | behoben (P121) |
 
 ## Wie Tests hier blind werden
 
