@@ -7,6 +7,7 @@ import 'package:fact_app/core/anchors/anchor_target.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
+import 'package:fact_app/core/widgets/longest_word.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -160,51 +161,61 @@ class FloatingTabBar extends ConsumerWidget {
                     ),
                     // `padding: '6px 6px'`, chrome.jsx:112.
                     padding: const EdgeInsets.all(6),
-                    child: Stack(
-                      children: <Widget>[
-                        Positioned.fill(
-                          child: AnimatedAlign(
-                            duration: reduceMotion
-                                ? Duration.zero
-                                : lensDuration,
-                            curve: lensCurve,
-                            // Spalte i von vier: -1, -1/3, 1/3, 1.
-                            alignment: Alignment(
-                              -1 + current.index * 2 / (count - 1),
-                              0,
-                            ),
-                            child: FractionallySizedBox(
-                              widthFactor: 1 / count,
-                              heightFactor: 1,
-                              child: _Lens(isDark: isDark),
-                            ),
-                          ),
-                        ),
-                        // `IntrinsicHeight` plus `stretch`: alle vier
-                        // Knöpfe so hoch wie der höchste. Bricht bei großer
-                        // Schrift eine Beschriftung um, wachsen die anderen
-                        // Knöpfe mit, und die Linse deckt jeden ganz ab. Ohne
-                        // `IntrinsicHeight` dehnte `stretch` die Leiste auf
-                        // die volle Höhe des Bildschirms.
-                        IntrinsicHeight(
-                          child: Row(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: <Widget>[
+                    child: LayoutBuilder(
+                      builder: (context, constraints) {
+                        final TextScaler labelScaler =
+                            _labelScaler(context, <String>[
                               for (final tab in ShellTab.values)
-                                Expanded(
-                                  child: _TabButton(
-                                    tab: tab,
-                                    label: strings.text(tab.labelKey),
-                                    isActive: tab == current,
-                                    isDark: isDark,
-                                    reduceMotion: reduceMotion,
-                                    onTap: () => onSelected(tab),
-                                  ),
+                                strings.text(tab.labelKey),
+                            ], constraints.maxWidth / count);
+                        return Stack(
+                          children: <Widget>[
+                            Positioned.fill(
+                              child: AnimatedAlign(
+                                duration: reduceMotion
+                                    ? Duration.zero
+                                    : lensDuration,
+                                curve: lensCurve,
+                                // Spalte i von vier: -1, -1/3, 1/3, 1.
+                                alignment: Alignment(
+                                  -1 + current.index * 2 / (count - 1),
+                                  0,
                                 ),
-                            ],
-                          ),
-                        ),
-                      ],
+                                child: FractionallySizedBox(
+                                  widthFactor: 1 / count,
+                                  heightFactor: 1,
+                                  child: _Lens(isDark: isDark),
+                                ),
+                              ),
+                            ),
+                            // `IntrinsicHeight` plus `stretch`: alle vier
+                            // Knöpfe so hoch wie der höchste. Bricht bei großer
+                            // Schrift eine Beschriftung um, wachsen die anderen
+                            // Knöpfe mit, und die Linse deckt jeden ganz ab. Ohne
+                            // `IntrinsicHeight` dehnte `stretch` die Leiste auf
+                            // die volle Höhe des Bildschirms.
+                            IntrinsicHeight(
+                              child: Row(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: <Widget>[
+                                  for (final tab in ShellTab.values)
+                                    Expanded(
+                                      child: _TabButton(
+                                        tab: tab,
+                                        label: strings.text(tab.labelKey),
+                                        labelScaler: labelScaler,
+                                        isActive: tab == current,
+                                        isDark: isDark,
+                                        reduceMotion: reduceMotion,
+                                        onTap: () => onSelected(tab),
+                                      ),
+                                    ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        );
+                      },
                     ),
                   ),
                   // Lichtkante oben, wie bei Glas, chrome.jsx:117-121.
@@ -265,6 +276,7 @@ class _TabButton extends StatelessWidget {
   const _TabButton({
     required this.tab,
     required this.label,
+    required this.labelScaler,
     required this.isActive,
     required this.isDark,
     required this.reduceMotion,
@@ -273,6 +285,9 @@ class _TabButton extends StatelessWidget {
 
   final ShellTab tab;
   final String label;
+
+  /// Für alle vier gleich, siehe [_labelScaler].
+  final TextScaler labelScaler;
   final bool isActive;
   final bool isDark;
   final bool reduceMotion;
@@ -344,19 +359,12 @@ class _TabButton extends StatelessWidget {
                   Text(
                     label,
                     // Nie abschneiden (G4, chrome.jsx:169-171): bricht auf
-                    // schmalen Geräten lieber in zwei Zeilen um.
+                    // schmalen Geräten lieber in zwei Zeilen um, aber nur
+                    // zwischen Wörtern.
                     textAlign: TextAlign.center,
                     softWrap: true,
-                    // Nunito 11, Zeilenhöhe 1.1, aktiv 900, inaktiv 700,
-                    // `letterSpacing: -0.1` (chrome.jsx:167-171). Gewicht 700
-                    // und 900 haben in `FactTypography` keine eigene Rolle,
-                    // die PWA setzt sie inline; deshalb die Ableitung aus
-                    // `heading` (Nunito 800).
-                    style: FactTypography.heading.copyWith(
-                      fontSize: 11,
-                      height: 1.1,
-                      letterSpacing: -0.1,
-                      fontWeight: isActive ? FontWeight.w900 : FontWeight.w700,
+                    textScaler: labelScaler,
+                    style: _labelStyle(isActive: isActive).copyWith(
                       color: foreground,
                       shadows: <Shadow>[
                         if (isDark) _labelShadowDark else _labelShadowLight,
@@ -372,6 +380,50 @@ class _TabButton extends StatelessWidget {
     );
   }
 }
+
+/// Nunito 11, Zeilenhöhe 1.1, aktiv 900, inaktiv 700, `letterSpacing: -0.1`
+/// (chrome.jsx:167-171). Gewicht 700 und 900 haben in `FactTypography` keine
+/// eigene Rolle, die PWA setzt sie inline; deshalb die Ableitung aus `heading`
+/// (Nunito 800).
+TextStyle _labelStyle({required bool isActive}) =>
+    FactTypography.heading.copyWith(
+      fontSize: _labelSize,
+      height: 1.1,
+      letterSpacing: -0.1,
+      fontWeight: isActive ? FontWeight.w900 : FontWeight.w700,
+    );
+
+const double _labelSize = 11;
+
+/// Die Schriftgröße des Geräts, aber nur so groß, dass jedes Wort aus [labels]
+/// in eine Spalte von [columnWidth] passt: „Reisebuch“ bräche sonst mitten im
+/// Wort (E-341).
+///
+/// Eine Größe für alle vier, gemessen im breiteren Schnitt des aktiven Tabs.
+/// So wechselt beim Antippen keine Beschriftung ihre Größe. Unter die Größe
+/// ohne Vergrößerung geht es nicht.
+TextScaler _labelScaler(
+  BuildContext context,
+  List<String> labels,
+  double columnWidth,
+) {
+  final TextScaler device = MediaQuery.textScalerOf(context);
+  final double scale = device.scale(_labelSize) / _labelSize;
+  if (scale <= 1) {
+    return device;
+  }
+  final double longest = labels
+      .map((l) => longestWordWidth(context, l, _labelStyle(isActive: true)))
+      .reduce(max);
+  return longest <= columnWidth
+      ? device
+      : TextScaler.linear(
+          max(1, scale * (columnWidth - _labelBreathing) / longest),
+        );
+}
+
+/// Luft neben dem verkleinerten Wort, damit es nicht an der Linse klebt.
+const double _labelBreathing = 6;
 
 /// `borderRadius: 32`, chrome.jsx:111.
 const double _barRadius = 32;

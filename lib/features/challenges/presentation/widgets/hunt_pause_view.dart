@@ -33,11 +33,14 @@
 /// hatte, las hier sonst „easy“ (E-337).
 library;
 
+import 'dart:math' as math;
+
 import 'package:fact_app/core/localization/app_language.dart';
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
+import 'package:fact_app/core/widgets/longest_word.dart';
 import 'package:fact_app/features/challenges/application/hunt_run.dart';
 import 'package:fact_app/features/facts/application/collected_facts_providers.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_id.dart';
@@ -168,25 +171,19 @@ class _HuntPauseViewState extends ConsumerState<HuntPauseView> {
                     ),
                   ),
                   const SizedBox(height: 20),
-                  // Die zwei Kacheln.
-                  Row(
-                    children: <Widget>[
-                      Expanded(
-                        child: _HuntStatTile(
-                          value: '$doneCount/${run.stops.length}',
-                          label: strings.text('hunt.stat.stations'),
-                          isDark: isDark,
-                          colors: colors,
-                        ),
+                  _HuntStatTiles(
+                    tiles: <_HuntStatTile>[
+                      _HuntStatTile(
+                        value: '$doneCount/${run.stops.length}',
+                        label: strings.text('hunt.stat.stations'),
+                        isDark: isDark,
+                        colors: colors,
                       ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: _HuntStatTile(
-                          value: '${run.coinsEarned}',
-                          label: strings.text('hunt.stat.coins'),
-                          isDark: isDark,
-                          colors: colors,
-                        ),
+                      _HuntStatTile(
+                        value: '${run.coinsEarned}',
+                        label: strings.text('hunt.stat.coins'),
+                        isDark: isDark,
+                        colors: colors,
                       ),
                     ],
                   ),
@@ -415,6 +412,40 @@ class _HuntPauseViewState extends ConsumerState<HuntPauseView> {
   }
 }
 
+/// Die zwei Kacheln nebeneinander. Passt bei großer Schrift ein Wort nicht in
+/// die halbe Breite, stehen sie untereinander: „STATIONEN“ bräche sonst mitten
+/// im Wort (E-347), und kleiner als eingestellt soll die Schrift nicht werden.
+class _HuntStatTiles extends StatelessWidget {
+  const _HuntStatTiles({required this.tiles});
+
+  final List<_HuntStatTile> tiles;
+
+  static const double _gap = 10;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (BuildContext context, BoxConstraints constraints) {
+      final double tileWidth =
+          (constraints.maxWidth - _gap * (tiles.length - 1)) / tiles.length;
+      final bool sideBySide = tiles.every(
+        (_HuntStatTile tile) => tile.minWidth(context) <= tileWidth,
+      );
+      return sideBySide
+          ? Row(
+              spacing: _gap,
+              children: <Widget>[
+                for (final _HuntStatTile tile in tiles) Expanded(child: tile),
+              ],
+            )
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: _gap,
+              children: tiles,
+            );
+    },
+  );
+}
+
 /// Eine der zwei Kacheln, `HuntStatTile`, `:2896-2909`.
 class _HuntStatTile extends StatelessWidget {
   const _HuntStatTile({
@@ -429,6 +460,28 @@ class _HuntStatTile extends StatelessWidget {
   final bool isDark;
   final FactColors colors;
 
+  static const double _sidePadding = 8;
+
+  TextStyle get _valueStyle => FactTypography.mono.copyWith(
+    fontSize: 22,
+    fontWeight: FontWeight.w800,
+    color: colors.ink,
+  );
+
+  TextStyle get _labelStyle => FactTypography.bodyText.copyWith(
+    fontSize: 10,
+    letterSpacing: 1,
+    color: _inkSoft(isDark),
+  );
+
+  /// So breit muss die Kachel sein, damit kein Wort bricht.
+  double minWidth(BuildContext context) =>
+      2 * _sidePadding +
+      math.max(
+        longestWordWidth(context, value, _valueStyle),
+        longestWordWidth(context, label.toUpperCase(), _labelStyle),
+      );
+
   @override
   Widget build(BuildContext context) {
     return DecoratedBox(
@@ -440,27 +493,18 @@ class _HuntStatTile extends StatelessWidget {
         borderRadius: const BorderRadius.all(Radius.circular(14)),
       ),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 14),
+        padding: const EdgeInsets.symmetric(
+          horizontal: _sidePadding,
+          vertical: 14,
+        ),
         child: Column(
           children: <Widget>[
-            Text(
-              value,
-              textAlign: TextAlign.center,
-              style: FactTypography.mono.copyWith(
-                fontSize: 22,
-                fontWeight: FontWeight.w800,
-                color: colors.ink,
-              ),
-            ),
+            Text(value, textAlign: TextAlign.center, style: _valueStyle),
             const SizedBox(height: 2),
             Text(
               label.toUpperCase(),
               textAlign: TextAlign.center,
-              style: FactTypography.bodyText.copyWith(
-                fontSize: 10,
-                letterSpacing: 1,
-                color: _inkSoft(isDark),
-              ),
+              style: _labelStyle,
             ),
           ],
         ),
