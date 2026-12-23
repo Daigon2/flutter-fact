@@ -78,6 +78,22 @@ npx supabase@2.116.0 test db
 Migrationen: ADR-011. Die Live-Datenbank wird nie direkt verändert, das
 Supabase-MCP nur lesend benutzt.
 
+### Port 54322 gesperrt
+
+Bricht `supabase start` mit „ports are not available … 0.0.0.0:54322“ ab, hat Windows den Bereich
+für sich reserviert, am 23.12.2026 etwa 54284 bis 54383. Nachsehen:
+
+```
+netsh int ipv4 show excludedportrange protocol=tcp
+```
+
+Die Bereiche wechseln, ein Neustart des Rechners kann sie verschieben. Ohne Neustart hilft ein
+anderer Bereich: in `supabase/config.toml` alle Ports `543xx` auf freie wie `544xx` ändern und
+`project_id` umbenennen, etwa in `fact-lokal`, damit die vorhandene lokale Datenbank unberührt
+bleibt. **Diese Änderung nicht committen.** Die App braucht dann `http://127.0.0.1:54421` als
+Adresse, die Teststadt-Prüfung `FACT_DB_CONTAINER=supabase_db_fact-lokal`. Danach
+`supabase stop` und `git checkout -- supabase/config.toml`.
+
 ## Android-Build: `JAVA_TOOL_OPTIONS`
 
 `Selector.open()` scheitert auf diesem Rechner, weil Java einen

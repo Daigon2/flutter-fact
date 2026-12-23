@@ -29,6 +29,9 @@ const int submissionPayloadLimit = 65536;
 /// (`CR_CATEGORIES`, `screen-creator.jsx:22-35`), als Kennungen von
 /// `app.categories`. Die Quelle speichert den deutschen Namen
 /// („Historisch“), der Server die Kennung.
+///
+/// Ohne `nat`: `geo` ist in der Datenbank „Geografie & Natur“ (J125). Jede
+/// Kennung hier muss es dort geben, sonst scheitert die Freigabe (E-353).
 const List<String> creatorCategoryIds = <String>[
   'hist',
   'arch',
@@ -36,13 +39,16 @@ const List<String> creatorCategoryIds = <String>[
   'myth',
   'kult',
   'kirche',
-  'nat',
   'kul',
   'geo',
   'fun',
   'dark',
   'heute',
 ];
+
+/// Die Kategorie zu einer gespeicherten Kennung. Geschichten von vor P122 können
+/// noch unter „Natur“ stehen, das gehört heute zu `geo`.
+String? storyCategoryOf(String? id) => id == 'nat' ? 'geo' : id;
 
 /// Wo jemand in seiner Geschichte steht (P107).
 enum StoryStep {
@@ -340,7 +346,7 @@ final class StoryDraft {
       title: text('title'),
       body: text('body'),
       languageCode: language is String ? language : null,
-      categoryId: category is String ? category : null,
+      categoryId: category is String ? storyCategoryOf(category) : null,
       source: text('source'),
       place: place,
       attempt: SubmissionAttempt.fromJson(json['attempt']),

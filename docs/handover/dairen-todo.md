@@ -23,9 +23,21 @@ In this order. Everything below this section is detail and background.
 
 Can wait until after launch: D36 (P106) and D37.
 
-Found on 23.12.2026: production has no city and no categories, they only exist in the
-local seed. Claude adds them as a migration (P122). Nothing to do for you except a look
-at the PR.
+**Two new questions, best answered before the first facts go live (P122):**
+
+- **D38:** `app.fact_navigation_hints` has no editor contract, so the walking hints of the
+  pipeline are lost on import. Proposal: `hints` as an optional field per language in
+  `save_editor_fact_draft`, like `hook`, and a flag on the puzzle that keeps it out of the
+  hunt until someone checked the spot.
+- **D39:** how is a published fact corrected? It can only be archived, and its external id
+  stays with the archived fact, so a corrected version cannot reuse it. Proposal: a new
+  revision of the same fact, as `published_revision` already suggests.
+
+Found on 23.12.2026: production had no city and no categories, they only existed in the
+local seed. `20261223110000_base_data.sql` adds eleven categories and München; no schema
+change. Facts of the pipeline come in through `tool/import_pipeline_facts.dart`, which
+only calls your P93 contracts as a signed-in editor. Details:
+`docs/rebuild/p122-stammdaten-und-faktenweg.md`.
 
 New since the call of 22.12.2026: the migrations are live, and the mail templates and
 both Edge Functions are ready in the repository.

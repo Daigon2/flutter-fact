@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:fact_app/features/creator/domain/story_draft.dart';
 import 'package:fact_app/features/creator/domain/story_place.dart';
 import 'package:fact_app/features/creator/domain/story_terms.dart';
 import 'package:fact_app/features/creator/domain/submission_repository.dart';
@@ -169,7 +170,7 @@ class SupabaseSubmissionRepository implements SubmissionRepository {
         title: _text(text['title']) ?? '',
         body: _text(text['body'])!,
         languageCode: _text(text['language_code']),
-        categoryId: _text(payload['category_id']),
+        categoryId: storyCategoryOf(_text(payload['category_id'])),
         source: _sourcesOf(payload['sources']),
         place: StoryPlace.fromJson(payload),
         reviewNote: state == SubmissionState.rejected
@@ -315,7 +316,7 @@ class SupabaseSubmissionRepository implements SubmissionRepository {
       final Object? payload = detail['draft_payload'];
       title = _titleOf(payload);
       categoryId = payload is Map<String, Object?>
-          ? _text(payload['category_id'])
+          ? storyCategoryOf(_text(payload['category_id']))
           : null;
       note = _text(detail['review_note']);
     } on SubmissionFailure catch (failure) {
@@ -361,7 +362,7 @@ class SupabaseSubmissionRepository implements SubmissionRepository {
     createdAt: DateTime.parse(item['created_at']! as String).toUtc(),
     title: _text(item['title']),
     reviewNote: _text(item['review_note']),
-    categoryId: _text(item['category_id']),
+    categoryId: storyCategoryOf(_text(item['category_id'])),
     place: StoryPlace.fromJson(item),
     isReadable: item.containsKey('latitude'),
     revisedBy: _successorOf(item),

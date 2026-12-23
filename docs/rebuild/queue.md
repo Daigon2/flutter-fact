@@ -480,17 +480,21 @@ und Dairen und nie im Repository. Reihenfolge nach Vorlaufzeit.
   Erledigt am 23.12.2026 (`docs/rebuild/p111-name-und-muenzen.md`): Schalter „Mit meinem
   Namen“, ab Werk aus, nach der Freigabe jederzeit änderbar, „Erzählt von …“ an der
   Geschichte, Betrag vom Server. Rechtstexte in beiden Sprachen angepasst.
-- [ ] **P119 Vergleich mit dem Prototyp** (Janek, 23.12.2026). Jeder Bildschirm neben dem
-  Prototyp, mit Bildern. Ungewollte Abweichungen danach angleichen.
+- [x] **P119 Vergleich mit dem Prototyp** (Janek, 23.12.2026). Erledigt am 23.12.2026
+  (`docs/rebuild/p119-vergleich-prototyp.md`, 56 Bildpaare). Der Grundstil stimmt, fünf
+  Stellen sind deutlich anders, weil Teile der App auf dem Stand vom Juli blieben.
+- [ ] **P123 App an den Prototyp angleichen** (Funde aus P119, E-348 bis E-350). In Arbeit,
+  drei Teile: a Reisebuch, b Profil, Kiosk und Anmeldung, c Spielen, Karte und Geschichte
+  des Tages.
 - [x] **P120 Überall „Coins“ und die letzten Umbrüche** (J113, J124, E-339, E-341, E-346,
   E-347). Erledigt am 23.12.2026 (`docs/rebuild/p120-coins-und-umbrueche.md`). Offen:
   E-348 bis E-350.
-- [ ] **P122 München und die Kategorien in die Live-Datenbank, Weg der Fakten geprobt.**
-  Gefunden am 23.12.2026: live stehen 0 Städte und 0 Kategorien, beides gibt es nur in
-  `supabase/seed.sql`, das nie in Produktion läuft. Ohne sie lässt sich kein Fakt anlegen.
-  Nötig: eine Migration mit den Stammdaten und eine lokale Probe, bei der fertige Fakten der
-  Pipeline v6 über die Redaktionsverträge (P93) bis in die App kommen.
-- [ ] **P121 Großer Abschlusstest** (Janek, 23.12.2026), nach P119 und P120. Mehrere Tester
+- [x] **P122 München und die Kategorien für die Live-Datenbank, Weg der Fakten geprobt.**
+  Erledigt am 23.12.2026 (`docs/rebuild/p122-stammdaten-und-faktenweg.md`): Migration
+  `20261223110000_base_data.sql`, Werkzeug `tool/import_pipeline_facts.dart`. Lokal liefen
+  alle 50 fertigen Münchner Fakten und 77 Rätsel bis in die Lesesicht. Offen: J126, J128,
+  J129, D38, D39.
+- [ ] **P121 Großer Abschlusstest** (Janek, 23.12.2026), nach P122 und P123. Mehrere Tester
   mit verschiedenen Rollen gehen am Emulator alles durch, geben Noten und nennen, woran sie
   hängen bleiben und was technisch fehlt. Schwere Funde gleich beheben und nachtesten.
   Danach eine Anleitung für den Test auf dem echten Handy. Was an Dairen hängt (Mailversand,

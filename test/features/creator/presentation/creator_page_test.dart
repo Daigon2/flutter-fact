@@ -343,10 +343,19 @@ void main() {
       'Kategorie zurück', (tester) async {
     phone.write(step: StoryStep.title, title: 'Klavier', body: story);
     await phone.pump(tester);
-    // Alle zwölf stehen da, ohne zu wischen.
+    // Alle elf stehen da, ohne zu wischen, und jeder hat gleich viel Platz,
+    // auch in der letzten, nicht vollen Reihe.
     for (final String id in creatorCategoryIds) {
       expect(find.byKey(CreatorName.categoryKey(id)), findsOneWidget);
     }
+    expect(find.byKey(CreatorName.categoryKey('nat')), findsNothing);
+    expect(<double>{
+      for (final String id in creatorCategoryIds)
+        tester
+            .getSize(find.byKey(CreatorName.categoryKey(id)))
+            .width
+            .roundToDouble(),
+    }, hasLength(1));
     await tester.ensureVisible(find.byKey(CreatorName.categoryKey('arch')));
     await tester.tap(find.byKey(CreatorName.categoryKey('arch')));
     await tester.pumpAndSettle();
