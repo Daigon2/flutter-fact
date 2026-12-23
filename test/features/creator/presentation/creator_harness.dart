@@ -432,9 +432,13 @@ class _FakeSpotMapState extends State<FakeSpotMap> implements MapSpotDriver {
   }) async => widget.harness.spotName;
 
   @override
-  Widget build(BuildContext context) => ColoredBox(
-    color: context.factColors.mapBg,
-    child: const SizedBox.expand(),
+  Widget build(BuildContext context) => GestureDetector(
+    behavior: HitTestBehavior.opaque,
+    onTap: () => widget.harness.events.add('map-tap'),
+    child: ColoredBox(
+      color: context.factColors.mapBg,
+      child: const SizedBox.expand(),
+    ),
   );
 }
 

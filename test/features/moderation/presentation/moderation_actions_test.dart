@@ -18,11 +18,13 @@ import '../fake_moderation_repository.dart';
 void main() {
   late FakeModerationRepository repository;
   late int blocked;
+  late int signIns;
   late List<BlockScope> reloads;
   late GoRouter router;
   setUp(() {
     repository = FakeModerationRepository();
     blocked = 0;
+    signIns = 0;
     reloads = <BlockScope>[];
   });
 
@@ -50,6 +52,7 @@ void main() {
             body: Center(
               child: ModerationActions(
                 target: target,
+                onSignIn: () => signIns++,
                 canBlock: canBlock,
                 playerName: playerName,
                 onBlocked: () => blocked++,
@@ -274,5 +277,13 @@ void main() {
     expect(find.text(hint), findsOneWidget);
     expect(repository.blocks, isEmpty);
     expect(repository.reports, isEmpty);
+
+    // E-337: der Hinweis hatte nur „Schließen“, wer sich anmelden wollte, musste
+    // die Stelle dafür selbst suchen.
+    expect(signIns, 0);
+    await tester.tap(find.byKey(ModerationActions.signInKey));
+    await tester.pumpAndSettle();
+    expect(signIns, 1);
+    expect(find.text(hint), findsNothing);
   });
 }

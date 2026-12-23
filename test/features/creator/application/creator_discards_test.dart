@@ -191,10 +191,8 @@ void main() {
       ];
     expect((await stories())!.map((MySubmission s) => s.id), <String>[
       's4',
-      's9',
       's8',
     ]);
-    expect(c.read(myStoriesProvider)![1].canRevise, isFalse);
     await drafts().discard('s4');
     await settle();
     final List<MySubmission> left = c.read(myStoriesProvider)!;
@@ -240,9 +238,7 @@ void main() {
     await stories();
     await drafts().discard('s4');
     await settle();
-    final List<MySubmission> left = c.read(myStoriesProvider)!;
-    expect(left.map((MySubmission s) => s.id), <String>['s4', 's9']);
-    expect(left.last.canRevise, isFalse);
+    expect(c.read(myStoriesProvider)!.single.id, 's4');
   });
 
   test('beim Server vor P108 bleibt die Liste, wie sie war', () async {
@@ -322,6 +318,190 @@ void main() {
     expect(server.calls, isEmpty);
     expect(store.readDiscarded(anna), <String>{'s1'});
     expect(store.readDiscarded('bert'), isEmpty);
+  });
+
+  group('E-345: ohne Antwort auf das erste Speichern kennt die App die '
+      'Nummer nicht', () {
+    /// Der Entwurf liegt auf dem Server, die App weiß es nur nicht.
+    Future<void> loseAnswer({StoryRevision? revision}) async {
+      await drafts().replace(
+        StoryDraft(
+          title: 'Titel',
+          body: 'x' * 80,
+          place: here,
+          revision: revision,
+        ),
+      );
+      server.failSave = SubmissionFailureKind.unavailable;
+      await c.read(creatorSubmitProvider.notifier).submit(languageCode: 'de');
+      server
+        ..failSave = null
+        ..calls.clear();
+      expect(c.read(creatorDraftProvider).attempt!.submissionId, isNull);
+      expect(server.stateOf('s1'), SubmissionState.draft);
+    }
+
+    bool hasOpen() => c.read(creatorDiscardsProvider.notifier).hasOpen;
+
+    test('dasselbe Speichern noch einmal nennt sie, dann geht der Entwurf '
+        'weg', () async {
+      await loseAnswer();
+      await drafts().replace(fresh);
+      expect(c.read(creatorDraftProvider), fresh);
+      await settle();
+      expect(server.calls, <String>['save op-0', 'status s1', 'withdraw s1']);
+      expect(server.created, 1);
+      expect(server.stateOf('s1'), SubmissionState.withdrawn);
+      expect(hasOpen(), isFalse);
+      expect(store.readLostSaves(anna), isEmpty);
+    });
+
+    test('ohne Netz wartet das bis nach dem Neustart', () async {
+      await loseAnswer();
+      server.isOffline = true;
+      await drafts().replace(fresh);
+      await settle();
+      expect(c.read(creatorDraftProvider), fresh);
+      expect(store.readLostSaves(anna), hasLength(1));
+
+      c
+        ..invalidate(creatorDiscardsProvider)
+        ..invalidate(creatorDraftProvider);
+      server
+        ..isOffline = false
+        ..list = <MySubmission>[row('s1', SubmissionState.draft)];
+      expect(await stories(), isEmpty);
+      expect(server.stateOf('s1'), SubmissionState.withdrawn);
+      expect(server.created, 1);
+      expect(store.readLostSaves(anna), isEmpty);
+    });
+
+    test('scheitert erst das Zurückziehen, beginnt es beim nächsten Mal von '
+        'vorn, ohne etwas anzulegen', () async {
+      await loseAnswer();
+      server.failWithdraw = SubmissionFailureKind.unavailable;
+      await drafts().replace(fresh);
+      await settle();
+      expect(hasOpen(), isTrue);
+      server.failWithdraw = null;
+      await c.read(creatorDiscardsProvider.notifier).flush();
+      expect(server.created, 1);
+      expect(server.stateOf('s1'), SubmissionState.withdrawn);
+      expect(hasOpen(), isFalse);
+    });
+
+    test('beim anderen Konto geschieht nichts', () async {
+      await loseAnswer();
+      server.isOffline = true;
+      await drafts().replace(fresh);
+      await settle();
+      who = 'bert';
+      c.invalidate(creatorAccountProvider);
+      server
+        ..isOffline = false
+        ..calls.clear();
+      await c.read(creatorDiscardsProvider.notifier).flush();
+      expect(server.calls, isEmpty);
+      expect(store.readLostSaves('bert'), isEmpty);
+      expect(store.readLostSaves(anna), hasLength(1));
+    });
+
+    test(
+      'kam das Speichern nie an, bleibt am Ende auch nichts liegen',
+      () async {
+        await drafts().replace(
+          StoryDraft(title: 'Titel', body: 'x' * 80, place: here),
+        );
+        server.isOffline = true;
+        await c.read(creatorSubmitProvider.notifier).submit(languageCode: 'de');
+        server.isOffline = false;
+        await drafts().replace(fresh);
+        await settle();
+        expect(server.stateOf('s1'), SubmissionState.withdrawn);
+        expect(server.submitted, 0);
+        expect(hasOpen(), isFalse);
+      },
+    );
+
+    test('lehnt der Server das alte Speichern ab, ist es erledigt', () async {
+      await drafts().replace(
+        StoryDraft(title: 'Titel', body: 'x' * 80, place: here),
+      );
+      server.isOffline = true;
+      await c.read(creatorSubmitProvider.notifier).submit(languageCode: 'de');
+      server
+        ..isOffline = false
+        ..failSave = SubmissionFailureKind.invalid;
+      await drafts().replace(fresh);
+      await settle();
+      expect(server.created, 0);
+      expect(hasOpen(), isFalse);
+    });
+
+    test('wer genau diesen Entwurf aus der Liste weiterschreibt, behält '
+        'ihn', () async {
+      await loseAnswer();
+      await drafts().replace(
+        StoryDraft(
+          title: 'Titel',
+          body: 'x' * 80,
+          place: here,
+          attempt: const SubmissionAttempt(
+            payload: '{}',
+            saveOperation: 'neu',
+            submitOperation: 'neu-2',
+            submissionId: 's1',
+            version: 1,
+            isSaved: true,
+          ),
+        ),
+      );
+      await settle();
+      expect(server.stateOf('s1'), SubmissionState.draft);
+      expect(hasOpen(), isFalse);
+      expect(c.read(creatorDiscardsProvider), isEmpty);
+    });
+
+    test('hat ihn jemand anderswo weitergeschrieben, bleibt er auch', () async {
+      await loseAnswer();
+      server.put('s1', SubmissionState.draft, version: 2);
+      await drafts().replace(fresh);
+      await settle();
+      expect(server.stateOf('s1'), SubmissionState.draft);
+      expect(hasOpen(), isFalse);
+      expect(c.read(creatorDiscardsProvider), isEmpty);
+    });
+
+    test('eine verworfene Überarbeitung sperrt die nächste nicht', () async {
+      const StoryRevision old = (id: 's9', note: null);
+      await loseAnswer(revision: old);
+      server.isOffline = true;
+      await drafts().replace(
+        StoryDraft(title: 'Neu', body: 'y' * 80, place: here, revision: old),
+      );
+      await settle();
+      server.isOffline = false;
+      expect(
+        await c.read(creatorSubmitProvider.notifier).submit(languageCode: 'de'),
+        isNull,
+      );
+      expect(server.stateOf('s1'), SubmissionState.withdrawn);
+      expect(server.stateOf('s2'), SubmissionState.submitted);
+    });
+
+    test('ein kaputter Eintrag am Gerät heißt: nichts vorgemerkt', () async {
+      for (final String raw in <String>[
+        'kein JSON',
+        '{"a":1}',
+        '["s1",{"operation":1,"payload":"{}"},{"operation":"a"}]',
+      ]) {
+        await device.writeString(
+          KeyValueCreatorDraftStore.lostSavesKeyFor(anna),
+          raw,
+        );
+        expect(store.readLostSaves(anna), isEmpty, reason: raw);
+      }
+    });
   });
 
   test('ein kaputter Eintrag am Gerät heißt: nichts vorgemerkt', () async {

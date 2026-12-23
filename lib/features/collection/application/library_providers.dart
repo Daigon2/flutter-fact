@@ -145,9 +145,22 @@ final librarySavedFactsProvider = Provider.autoDispose<List<Fact>?>((ref) {
 /// Uns kann das nicht passieren: `FactId` ist ein Wertobjekt mit
 /// Wertgleichheit, und die Liste kennt jeden Fakt genau einmal
 /// (`CollectedFactsNotifier.collect` prüft auf `contains`).
-final Provider<int> collectedFactCountProvider = Provider<int>(
-  (ref) => ref.watch(collectedFactsProvider).length,
-);
+///
+/// ## Gezählt wird, was das Reisebuch noch kennt (E-337)
+///
+/// Nach dem Blockieren eines Autors fehlt sein Fakt im Band, die Kennung bleibt
+/// aber gesammelt. Der Kopf sagte sonst 5 und die Bücher darunter 4. Solange die
+/// Fakten fehlen, beim Laden und nach einem Fehler, bleibt die Zahl der
+/// Kennungen.
+final Provider<int> collectedFactCountProvider = Provider<int>((ref) {
+  final List<FactId> collected = ref.watch(collectedFactsProvider);
+  final List<Fact>? facts = ref.watch(travelBookFactsProvider).value;
+  if (facts == null) {
+    return collected.length;
+  }
+  final Set<FactId> known = <FactId>{for (final Fact fact in facts) fact.id};
+  return collected.where(known.contains).length;
+});
 
 /// Wonach der Lesemodus blättert, als Schlüssel einer Provider-Familie.
 ///

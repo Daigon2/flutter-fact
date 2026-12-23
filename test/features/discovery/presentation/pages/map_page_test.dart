@@ -52,6 +52,7 @@ import 'package:fact_app/map/domain/bearing_smoothing.dart';
 import 'package:fact_app/map/domain/map_camera.dart';
 import 'package:fact_app/map/domain/map_camera_gate.dart';
 import 'package:fact_app/map/domain/map_camera_intent.dart';
+import 'package:fact_app/map/domain/map_credit_button.dart';
 import 'package:fact_app/map/domain/map_host.dart';
 import 'package:fact_app/map/domain/map_overlay.dart';
 import 'package:fact_app/map/domain/map_overlay_tap.dart';
@@ -397,6 +398,40 @@ void main() {
         isTrue,
       );
     });
+
+    for (final (Size size, double scale) in <(Size, double)>[
+      (const Size(390, 844), 1),
+      (const Size(320, 568), 1),
+      (const Size(320, 568), 2),
+    ]) {
+      testWidgets('E-248: neben dem Nachweis bleibt Platz für den Knopf der '
+          'Karte, ${size.width.toInt()} breit, Schrift $scale', (tester) async {
+        const double barHeight = 90;
+        tester.view
+          ..physicalSize = size
+          ..devicePixelRatio = 1
+          ..padding = const FakeViewPadding(bottom: barHeight);
+        addTearDown(tester.view.reset);
+        tester.platformDispatcher.textScaleFactorTestValue = scale;
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+        await pumpPage(tester, container: newContainer());
+        await tester.pumpAndSettle();
+
+        final Rect button = Rect.fromLTWH(
+          size.width - mapCreditButtonInset - mapCreditButtonSize,
+          size.height -
+              barHeight -
+              mapCreditButtonBottomGap -
+              mapCreditButtonSize,
+          mapCreditButtonSize,
+          mapCreditButtonSize,
+        );
+        expect(
+          tester.getRect(find.byType(MapAttribution)).overlaps(button),
+          isFalse,
+        );
+      });
+    }
 
     testWidgets('zeigt einem Gast ohne Stadt den leeren Stand', (tester) async {
       await pumpPage(tester, container: newContainer());

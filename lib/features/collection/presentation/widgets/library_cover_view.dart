@@ -2,7 +2,7 @@
 /// `02_Frontend/app/screen-wallet.jsx:460-616` (`WltCoverView`).
 ///
 /// Der zweite der drei Zustände: ein aufgeschlagener Buchdeckel mit
-/// Illustration, Titelblock, drei Kennzahlen und dem Weg in die Kapitel.
+/// Illustration, Titelblock, zwei Kennzahlen und dem Weg in die Kapitel.
 ///
 /// ## Der ganze Deckel ist der Knopf
 ///
@@ -26,9 +26,9 @@
 ///   `{lastFact && …}`. Siehe `collection_page.dart`.
 /// * Der **Intro-Knopf** ist seit P63 da ([onReplayIntro]), zusammen mit der
 ///   Lücken-Zeile eines leeren Bands und „Schon gelesen“ ([readSlot]).
-/// * Die Kachel **„seit"** zeigt ein Datum aus dem Leseverlauf. Ohne
-///   Zeitstempel steht dort `—`, und zwar genau das Zeichen, das die Quelle
-///   bei leerem Verlauf zeigt. Siehe `wallet.statSincePlaceholder`.
+/// * Die Kachel **„seit"** zeigt ein Datum aus dem Leseverlauf und fehlt, bis es
+///   das gibt (J114, E-335). Die Quelle zeigt ohne Verlauf `—`; das las sich
+///   wie ein Fehler. Ihre beiden Texte bleiben für später im Bestand.
 ///
 /// ## Das Jahr kommt von außen
 ///
@@ -606,9 +606,10 @@ class LibraryCoverView extends ConsumerWidget {
     );
   }
 
-  /// Die drei Kennzahlen (`:546-559`). Bei großer Systemschrift brechen sie um.
+  /// Zwei der drei Kennzahlen (`:546-559`), siehe den Kopf dieser Datei. Bei
+  /// großer Systemschrift brechen sie um.
   Widget _stats(AppStrings strings) => Wrap(
-    spacing: 16,
+    spacing: 28,
     runSpacing: 8,
     children: <Widget>[
       _stat(
@@ -621,11 +622,6 @@ class LibraryCoverView extends ConsumerWidget {
         '$startedChapters',
         strings.plural('wallet.chaptersWord', startedChapters),
       ),
-      _stat(
-        'since',
-        strings.text('wallet.statSincePlaceholder'),
-        strings.text('wallet.statSince'),
-      ),
     ],
   );
 
@@ -637,7 +633,7 @@ class LibraryCoverView extends ConsumerWidget {
         value,
         style: FactTypography.heading.copyWith(
           fontWeight: FontWeight.w900,
-          fontSize: 16,
+          fontSize: 22,
           height: 1,
           color: const Color(0xFFFFFFFF),
         ),

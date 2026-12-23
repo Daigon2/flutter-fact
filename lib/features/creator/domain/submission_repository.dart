@@ -348,6 +348,10 @@ class _UnavailableSubmissionRepository implements SubmissionRepository {
   }) async => throw _failure;
 }
 
+/// Ein erstes Speichern, dessen Antwort fehlt (E-345). Mit derselben Kennung und
+/// demselben Inhalt noch einmal geschickt, nennt der Server die Einreichung.
+typedef LostSave = ({String operation, String payload});
+
 /// Wo der Entwurf am Gerät liegt, je Konto.
 abstract interface class CreatorDraftStore {
   /// Der Entwurf von [account], `null` ohne.
@@ -361,6 +365,12 @@ abstract interface class CreatorDraftStore {
 
   /// Ersetzt sie; leer entfernt sie.
   Future<void> writeDiscarded(String account, Set<String> ids);
+
+  /// Verworfene Entwürfe, deren Nummer die App nie erfahren hat (E-345).
+  List<LostSave> readLostSaves(String account);
+
+  /// Ersetzt sie; leer entfernt sie.
+  Future<void> writeLostSaves(String account, List<LostSave> saves);
 }
 
 /// Im Arbeitsspeicher, für Tests und als Standard.
@@ -368,6 +378,15 @@ final class InMemoryCreatorDraftStore implements CreatorDraftStore {
   final Map<String, Map<String, Object?>> _drafts =
       <String, Map<String, Object?>>{};
   final Map<String, Set<String>> _discarded = <String, Set<String>>{};
+  final Map<String, List<LostSave>> _lost = <String, List<LostSave>>{};
+
+  @override
+  List<LostSave> readLostSaves(String account) =>
+      _lost[account] ?? const <LostSave>[];
+
+  @override
+  Future<void> writeLostSaves(String account, List<LostSave> saves) async =>
+      _lost[account] = saves;
 
   @override
   Set<String> readDiscarded(String account) =>

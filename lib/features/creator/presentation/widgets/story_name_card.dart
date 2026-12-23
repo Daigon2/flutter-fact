@@ -41,7 +41,8 @@ class StoryNameCard extends ConsumerWidget {
   /// Wo der Schalter steht.
   final bool isShown;
 
-  /// Ob trotz eingeschaltetem Schalter niemand den Namen sieht (E-313).
+  /// Ob trotz eingeschaltetem Schalter niemand den Namen sieht (E-313), weil er
+  /// nicht mehr erlaubt ist. Dann steht der Grund dabei (J118).
   final bool isHidden;
 
   /// Umlegen, `null` solange es nicht geht.
@@ -148,6 +149,13 @@ class StoryNameCard extends ConsumerWidget {
                     ),
                   ),
                 ),
+                if (isHidden) ...<Widget>[
+                  const SizedBox(height: 8),
+                  Text(
+                    strings.text('creator.byline.blocked'),
+                    style: creatorText(colors, 13).copyWith(color: colors.ink),
+                  ),
+                ],
                 const SizedBox(height: 10),
                 Text(detail, style: creatorText(colors, 13)),
                 if (warnsOfBlock) ...<Widget>[

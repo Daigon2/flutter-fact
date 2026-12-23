@@ -37,6 +37,16 @@ import 'package:fact_app/features/collection/presentation/widgets/library_sticke
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+/// Wie weit der Rücken mit der Systemschrift wächst.
+TextScaler librarySpineScaler(BuildContext context) => MediaQuery.textScalerOf(
+  context,
+).clamp(maxScaleFactor: librarySpineMaxTextScale);
+
+/// Um wie viel höher Buch und Leerplatz damit werden. Gemessen an der Schrift auf
+/// dem Rücken: Android vergrößert kleine Schrift stärker als große Maße.
+double librarySpineGrowth(BuildContext context) =>
+    librarySpineScaler(context).scale(10) / 10;
+
 /// Ein Band auf dem Regal.
 class LibraryBookSpine extends ConsumerWidget {
   /// Erzeugt einen Buchrücken für [volume].
@@ -82,10 +92,11 @@ class LibraryBookSpine extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final double height = libraryBookHeight(
-      collected: volume.collected,
-      total: volume.total,
-    );
+    // Das Buch wächst mit der Schrift darauf, sonst bliebe dem Titel bei der
+    // größten weniger Platz als bei der kleinsten.
+    final double height =
+        librarySpineGrowth(context) *
+        libraryBookHeight(collected: volume.collected, total: volume.total);
     final AppStrings strings = ref.watch(appStringsProvider);
     final String name = volume.nameIn(strings.language.code);
     final String label = strings.text(
@@ -101,65 +112,76 @@ class LibraryBookSpine extends ConsumerWidget {
         ref.watch(libraryStickersProvider)[volume.cityKey] ??
         const <LibrarySticker>[];
 
-    return Semantics(
-      button: true,
-      label: label,
-      // **`excludeSemantics` ist die Entsprechung von `aria-label`.** In HTML
-      // *ersetzt* das Attribut den Inhalt für Hilfstechnik, es ergänzt ihn
-      // nicht. Ohne diese Zeile lägen Titel, Zähler und Bandnummer als eigene
-      // Knoten darunter, und ein Screenreader läse den Satz und danach die
-      // Bruchteile noch einmal einzeln vor.
-      excludeSemantics: true,
-      child: GestureDetector(
-        onTap: onTap,
-        child: Container(
-          key: spineKey(volume.cityKey),
-          height: height,
-          padding: padding,
-          decoration: BoxDecoration(
-            borderRadius: libraryBookRadius,
-            boxShadow: const <BoxShadow>[libraryBookShadow],
-            gradient: LinearGradient(
-              // `90deg` in CSS zeigt nach rechts.
-              begin: Alignment.centerLeft,
-              end: Alignment.centerRight,
-              stops: libraryBookGradientStops,
-              colors: <Color>[
-                _color(volume.palette.colorDk),
-                _color(volume.palette.color),
-                _color(volume.palette.color),
-                _color(volume.palette.colorLt),
-              ],
-            ),
-          ),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: <Widget>[
-              _ribbon(),
-              // P44d: höchstens zwei gekaufte Sticker unter dem Goldband
-              // (`spineStickers.slice(0, 2)`, `screen-wallet.jsx:1018`).
-              if (stickers.isNotEmpty)
-                Padding(
-                  key: stickersKey(volume.cityKey),
-                  padding: const EdgeInsets.only(top: 5),
-                  child: Column(
-                    spacing: 3,
-                    children: <Widget>[
-                      for (final LibrarySticker sticker in stickers.take(2))
-                        LibraryStickerBadge.spine(sticker),
-                    ],
-                  ),
-                ),
-              Expanded(child: _title(name, ink)),
-              _counterPlate(ink),
-              const SizedBox(height: volumeNumberSpacing),
-              _volumeNumber(ink),
+    return MediaQuery.withClampedTextScaling(
+      maxScaleFactor: librarySpineMaxTextScale,
+      child: _spine(name, label, ink, stickers, height),
+    );
+  }
+
+  Widget _spine(
+    String name,
+    String label,
+    LibrarySpineInk ink,
+    List<LibrarySticker> stickers,
+    double height,
+  ) => Semantics(
+    button: true,
+    label: label,
+    // **`excludeSemantics` ist die Entsprechung von `aria-label`.** In HTML
+    // *ersetzt* das Attribut den Inhalt für Hilfstechnik, es ergänzt ihn
+    // nicht. Ohne diese Zeile lägen Titel, Zähler und Bandnummer als eigene
+    // Knoten darunter, und ein Screenreader läse den Satz und danach die
+    // Bruchteile noch einmal einzeln vor.
+    excludeSemantics: true,
+    child: GestureDetector(
+      onTap: onTap,
+      child: Container(
+        key: spineKey(volume.cityKey),
+        height: height,
+        padding: padding,
+        decoration: BoxDecoration(
+          borderRadius: libraryBookRadius,
+          boxShadow: const <BoxShadow>[libraryBookShadow],
+          gradient: LinearGradient(
+            // `90deg` in CSS zeigt nach rechts.
+            begin: Alignment.centerLeft,
+            end: Alignment.centerRight,
+            stops: libraryBookGradientStops,
+            colors: <Color>[
+              _color(volume.palette.colorDk),
+              _color(volume.palette.color),
+              _color(volume.palette.color),
+              _color(volume.palette.colorLt),
             ],
           ),
         ),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: <Widget>[
+            _ribbon(),
+            // P44d: höchstens zwei gekaufte Sticker unter dem Goldband
+            // (`spineStickers.slice(0, 2)`, `screen-wallet.jsx:1018`).
+            if (stickers.isNotEmpty)
+              Padding(
+                key: stickersKey(volume.cityKey),
+                padding: const EdgeInsets.only(top: 5),
+                child: Column(
+                  spacing: 3,
+                  children: <Widget>[
+                    for (final LibrarySticker sticker in stickers.take(2))
+                      LibraryStickerBadge.spine(sticker),
+                  ],
+                ),
+              ),
+            Expanded(child: _title(name, ink)),
+            _counterPlate(ink),
+            const SizedBox(height: volumeNumberSpacing),
+            _volumeNumber(ink),
+          ],
+        ),
       ),
-    );
-  }
+    ),
+  );
 
   Widget _ribbon() => Container(
     height: libraryBookRibbonHeight,
@@ -182,17 +204,20 @@ class LibraryBookSpine extends ConsumerWidget {
       // nach unten und wäre auf einem Buchrücken die andere Leserichtung.
       child: RotatedBox(
         quarterTurns: 3,
-        child: Text(
-          name.toUpperCase(),
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: TextStyle(
-            fontFamily: FactFont.display,
-            fontWeight: FontWeight.w900,
-            fontSize: 12,
-            letterSpacing: 1,
-            color: ink.text,
-            shadows: ink.shadows,
+        // Ein langer Name wird kleiner statt gekürzt: „GÖTTING…“ ist kein Ort.
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(
+            name.toUpperCase(),
+            maxLines: 1,
+            style: TextStyle(
+              fontFamily: FactFont.display,
+              fontWeight: FontWeight.w900,
+              fontSize: 12,
+              letterSpacing: 1,
+              color: ink.text,
+              shadows: ink.shadows,
+            ),
           ),
         ),
       ),
@@ -209,16 +234,19 @@ class LibraryBookSpine extends ConsumerWidget {
         color: ink.plate,
         border: Border.symmetric(horizontal: BorderSide(color: ink.plateLine)),
       ),
-      child: Text(
-        '${volume.collected}/${volume.total}',
-        textAlign: TextAlign.center,
-        style: TextStyle(
-          fontFamily: FactFont.mono,
-          fontWeight: FontWeight.w600,
-          fontSize: 9,
-          letterSpacing: 0.5,
-          height: 1,
-          color: ink.text,
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Text(
+          '${volume.collected}/${volume.total}',
+          maxLines: 1,
+          style: TextStyle(
+            fontFamily: FactFont.mono,
+            fontWeight: FontWeight.w600,
+            fontSize: 9,
+            letterSpacing: 0.5,
+            height: 1,
+            color: ink.text,
+          ),
         ),
       ),
     ),

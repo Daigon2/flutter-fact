@@ -132,7 +132,11 @@ void main() {
     ) async {
       await pumpCard(tester);
 
-      expect(find.text('320 M · WEG ZEIGEN'), findsOneWidget);
+      // Der Text groß wie in der Quelle, die Einheit nicht: „M“ sind keine
+      // Meter (E-337).
+      expect(find.text('320 m · WEG ZEIGEN'), findsOneWidget);
+      expect(factTeaserUpperCase('1.2 km · Show way'), '1.2 km · SHOW WAY');
+      expect(factTeaserUpperCase('für 2 Münzen'), 'FÜR 2 MÜNZEN');
     });
 
     testWidgets('die Zeile hat höchstens zwei Zeilen und endet mit …', (
@@ -188,7 +192,7 @@ void main() {
       await tester.pump();
       await tester.tap(find.textContaining('HISTORISCH'));
       await tester.pump();
-      await tester.tap(find.text('320 M · WEG ZEIGEN'));
+      await tester.tap(find.text('320 m · WEG ZEIGEN'));
       await tester.pump();
 
       expect(calls, <String>['open', 'open', 'open']);

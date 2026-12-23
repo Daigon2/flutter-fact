@@ -480,8 +480,15 @@ class FactRoute extends GoRouteData with $FactRoute {
             ),
           ),
           // P84: Melden und Blockieren gehören `moderation`.
-          moderation: (Fact fact) =>
-              storyModerationActions(context, ref, fact, account: account),
+          moderation: (Fact fact) => storyModerationActions(
+            context,
+            ref,
+            fact,
+            account: account,
+            onSignIn: () => unawaited(
+              const LoginRoute(returnToOrigin: true).push<void>(context),
+            ),
+          ),
         );
       },
     );
@@ -560,8 +567,14 @@ class CollectionRoute extends GoRouteData with $CollectionRoute {
             replayVolumeIntro(context, ref, cities, key, showMap: showMap),
         readSlotFor: (String key) => libraryReadSlot(cities, key),
         // P97: dieselben Knöpfe wie in der Akte, auch im Leser.
-        moderation: (Fact fact) =>
-            readerStoryModerationActions(ref, fact, account: account),
+        moderation: (Fact fact) => readerStoryModerationActions(
+          ref,
+          fact,
+          account: account,
+          onSignIn: () => unawaited(
+            const LoginRoute(returnToOrigin: true).push<void>(context),
+          ),
+        ),
       );
     },
   );
@@ -650,7 +663,14 @@ class ProfileRoute extends GoRouteData with $ProfileRoute {
             cities: _rankingCities(ref),
             // P84: Melden und Blockieren auf fremden Karten.
             playerActions: (BuildContext sheet, RankedPlayer player) =>
-                playerModerationActions(sheet, ref, player),
+                playerModerationActions(
+                  sheet,
+                  ref,
+                  player,
+                  onSignIn: () => unawaited(
+                    const LoginRoute(returnToOrigin: true).push<void>(context),
+                  ),
+                ),
           ),
           medals: const MedalSection(showHeading: false, showShowcase: true),
           rankingVisibility: const RankingVisibilitySwitch(),

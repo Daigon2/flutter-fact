@@ -62,10 +62,12 @@ Widget? storyModerationActions(
   WidgetRef ref,
   Fact fact, {
   required String? account,
+  required VoidCallback onSignIn,
 }) => _storyActions(
   ref,
   fact,
   account: account,
+  onSignIn: onSignIn,
   leave: () {
     if (context.mounted && context.canPop()) {
       context.pop();
@@ -85,12 +87,14 @@ Widget? readerStoryModerationActions(
   WidgetRef ref,
   Fact fact, {
   required String? account,
-}) => _storyActions(ref, fact, account: account);
+  required VoidCallback onSignIn,
+}) => _storyActions(ref, fact, account: account, onSignIn: onSignIn);
 
 Widget? _storyActions(
   WidgetRef ref,
   Fact fact, {
   required String? account,
+  required VoidCallback onSignIn,
   VoidCallback? leave,
 }) {
   if (fact.isOwnStoryOf(account)) {
@@ -99,6 +103,7 @@ Widget? _storyActions(
   return ModerationActions(
     key: ValueKey<int>(fact.id.value),
     target: StoryTarget(fact.id.value),
+    onSignIn: onSignIn,
     canBlock: fact.isUserCreated,
     onBlocked: () {
       _reload(ref.invalidate, BlockScope.stories);
@@ -113,9 +118,11 @@ Widget? _storyActions(
 Widget playerModerationActions(
   BuildContext sheetContext,
   WidgetRef ref,
-  RankedPlayer player,
-) => ModerationActions(
+  RankedPlayer player, {
+  required VoidCallback onSignIn,
+}) => ModerationActions(
   target: PlayerTarget(player.handle),
+  onSignIn: onSignIn,
   playerName: player.username,
   onBlocked: () {
     _reload(ref.invalidate, BlockScope.player);

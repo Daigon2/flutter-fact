@@ -49,6 +49,7 @@ import 'package:fact_app/core/diagnostics/diagnostics_providers.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/map/application/map_host_providers.dart';
 import 'package:fact_app/map/domain/map_camera.dart';
+import 'package:fact_app/map/domain/map_credit_button.dart';
 import 'package:fact_app/map/domain/map_position.dart';
 import 'package:fact_app/map/domain/map_viewport.dart';
 import 'package:fact_app/map/presentation/map_camera_driver.dart';
@@ -392,6 +393,12 @@ class _MapSurfaceState extends ConsumerState<MapSurface> {
           // (`screen-map.jsx:3145-3190`). Der native läge darunter und wäre
           // ein zweiter Knopf für dieselbe Sache.
           compassEnabled: false,
+          // E-248: über der Tab-Leiste, deren Höhe als unteres Padding
+          // ankommt, und rechts neben dem Text des Nachweises.
+          attributionButtonMargins: Point<double>(
+            mapCreditButtonInset,
+            MediaQuery.paddingOf(context).bottom + mapCreditButtonBottomGap,
+          ),
           minMaxZoomPreference: const MinMaxZoomPreference(
             null,
             factMapMaxZoom,

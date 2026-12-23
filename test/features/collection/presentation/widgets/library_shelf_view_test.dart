@@ -10,6 +10,7 @@ import 'package:fact_app/features/collection/presentation/library_look.dart';
 import 'package:fact_app/features/collection/presentation/widgets/library_book_spine.dart';
 import 'package:fact_app/features/collection/presentation/widgets/library_shelf_view.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -51,11 +52,15 @@ void main() {
     required List<LibraryVolume> volumes,
     void Function(LibraryVolume)? onOpenVolume,
     AppLanguage language = AppLanguage.de,
+    double width = 390,
+    double textScale = 1,
   }) async {
     tester.view
-      ..physicalSize = const Size(390, 1600) * 3
+      ..physicalSize = Size(width, 1600) * 3
       ..devicePixelRatio = 3;
     addTearDown(tester.view.reset);
+    tester.platformDispatcher.textScaleFactorTestValue = textScale;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
 
     await tester.pumpWidget(
       ProviderScope(
@@ -188,8 +193,96 @@ void main() {
       // Links und rechts über die Bücher hinaus, `left: -8, right: -8`.
       expect(board.left, -libraryShelfBoardOverhang);
       expect(board.right, -libraryShelfBoardOverhang);
-      expect(board.bottom, 0);
     }
+  });
+
+  group('E-337: auf dem Rücken ist alles zu lesen', () {
+    for (final double width in <double>[320, 390]) {
+      for (final double scale in <double>[1, 1.3, 2, 3]) {
+        testWidgets('Breite ${width.toInt()}, Schrift $scale', (tester) async {
+          await pumpShelf(
+            tester,
+            volumes: <LibraryVolume>[
+              volumeWith(cityKey: 'goettingen', name: 'Göttingen', total: 263),
+              volumeWith(
+                cityKey: 'muenchen',
+                name: 'München',
+                collected: 128,
+                total: 1263,
+              ),
+            ],
+            width: width,
+            textScale: scale,
+          );
+          expect(tester.takeException(), isNull);
+
+          final double boardTop = tester
+              .getTopLeft(
+                find
+                    .byWidgetPredicate(
+                      (Widget w) =>
+                          w is Positioned &&
+                          w.height == libraryShelfBoardHeight,
+                    )
+                    .first,
+              )
+              .dy;
+          for (final (String key, String name, String count)
+              in <(String, String, String)>[
+                ('goettingen', 'GÖTTINGEN', '1/263'),
+                ('muenchen', 'MÜNCHEN', '128/1263'),
+              ]) {
+            final Finder spine = find.byKey(LibraryBookSpine.spineKey(key));
+            final Rect book = tester.getRect(spine);
+            // Das Buch steht auf dem Brett, nicht dahinter.
+            expect(book.bottom, boardTop, reason: key);
+            for (final String text in <String>[name, count, '№ 7']) {
+              final Finder line = find.descendant(
+                of: spine,
+                matching: find.text(text),
+              );
+              final Rect drawn = tester.getRect(line);
+              final RenderParagraph paragraph = tester.renderObject(
+                find.descendant(of: line, matching: find.byType(RichText)),
+              );
+              expect(paragraph.didExceedMaxLines, isFalse, reason: text);
+              expect(
+                paragraph
+                    .getBoxesForSelection(
+                      TextSelection(baseOffset: 0, extentOffset: text.length),
+                    )
+                    .map((TextBox box) => box.top)
+                    .toSet(),
+                hasLength(1),
+                reason: '$text bricht nicht um',
+              );
+              expect(
+                book.contains(drawn.topLeft) &&
+                    book.contains(drawn.bottomRight),
+                isTrue,
+                reason: '$text $drawn in $book',
+              );
+            }
+          }
+        });
+      }
+    }
+
+    testWidgets('die größte Schrift macht auch den Rücken größer', (
+      tester,
+    ) async {
+      final Finder name = find.text('ROM');
+      Future<double> length(double scale) async {
+        await pumpShelf(
+          tester,
+          volumes: <LibraryVolume>[volumeWith(cityKey: 'rom', name: 'Rom')],
+          textScale: scale,
+        );
+        return tester.getRect(name).height;
+      }
+
+      expect(await length(3), greaterThan(await length(1) * 1.4));
+    });
   });
 
   testWidgets('ein Tipp auf einen Rücken meldet den richtigen Band', (
