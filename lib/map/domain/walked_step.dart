@@ -14,7 +14,7 @@
 /// 29 Prozent des Wegs, mit dem Dreifachen 10 bis 18. Das Doppelte ließe nur 2
 /// bis 10 Prozent weg, wüchse im Stehen aber wieder um Hunderte Meter.
 ///
-/// Zahlen und Herleitung: `docs/rebuild/nv1-rundgang.md`, Abschnitt 4b.
+/// Zahlen und Herleitung: `docs/rebuild/nv1-rundgang.md`, Abschnitt 7a.
 library;
 
 import 'dart:math' as math;
