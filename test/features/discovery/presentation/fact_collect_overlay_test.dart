@@ -58,6 +58,7 @@ import 'package:fact_app/map/domain/map_camera_intent.dart';
 import 'package:fact_app/map/domain/map_host.dart';
 import 'package:fact_app/map/domain/map_overlay.dart';
 import 'package:fact_app/map/domain/map_overlay_tap.dart';
+import 'package:fact_app/map/domain/map_picture.dart';
 import 'package:fact_app/map/domain/map_position.dart';
 import 'package:fact_app/map/domain/map_route_line.dart';
 import 'package:fact_app/map/domain/map_screen_point.dart';
@@ -70,6 +71,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../support/active_hunt_fixtures.dart';
+import '../../../support/app_fonts.dart';
 import '../../../support/fake_location.dart';
 import '../../../support/fake_walking_routes.dart';
 
@@ -211,12 +213,19 @@ void main() {
     Widget? storyPrompt,
     Widget? nudge,
     Widget? userMarker,
+    double textScale = 1,
   }) async {
     await tester.pumpWidget(
       UncontrolledProviderScope(
         container: container,
         child: MaterialApp(
           theme: FactTheme.light(),
+          builder: (BuildContext context, Widget? child) => MediaQuery(
+            data: MediaQuery.of(
+              context,
+            ).copyWith(textScaler: TextScaler.linear(textScale)),
+            child: child!,
+          ),
           home: Stack(
             fit: StackFit.expand,
             children: <Widget>[
@@ -1135,6 +1144,7 @@ void main() {
 
       await tester.tap(find.text('1,2 km · $showWay'));
       await tester.pump();
+      await tester.pump();
 
       final MapCameraIntent intent = host.submitted.single;
       final MapCameraOneShot expected = wayOverviewIntent(
@@ -1142,6 +1152,8 @@ void main() {
         target: northOf(1200),
         viewport: phone,
         currentPitch: 58,
+        // Die Testfläche ist 600 hoch.
+        coveredBelow: 600 - tester.getRect(find.byType(FactTeaserCard)).top,
       );
       expect(intent, isA<MapCameraOneShot>());
       expect(intent.change, expected.change);
@@ -1157,6 +1169,7 @@ void main() {
         'zurück', (tester) async {
       await cardAt(tester, 1200);
       await tester.tap(find.text('1,2 km · $showWay'));
+      await tester.pump();
       await tester.pump();
 
       await tester.tap(find.text(backToMe));
@@ -1182,6 +1195,7 @@ void main() {
       host.followsUser = false;
       await cardAt(tester, 1200);
       await tester.tap(find.text('1,2 km · $showWay'));
+      await tester.pump();
       await tester.pump();
 
       await tester.tap(find.text(backToMe));
@@ -1220,6 +1234,186 @@ void main() {
       await tester.pump();
 
       expect(host.submitted, isEmpty);
+    });
+  });
+
+  group('Die Karte unten verdeckt das Ziel nie (E-547)', () {
+    final AppStrings de = AppStrings.of(AppLanguage.de);
+    const String hook =
+        'Warum hängt am Rathaus ein Drache, der alle krank machte?';
+
+    setUpAll(loadAppFonts);
+
+    /// Karte zum Fakt in [meters] nach Norden offen, das Ziel laut Kamera bei
+    /// [targetY] Stilpixeln von oben.
+    Future<void> cardOpen(
+      WidgetTester tester, {
+      required Size size,
+      required double scale,
+      required double targetY,
+      double meters = 1200,
+    }) async {
+      tester.view
+        ..physicalSize = size
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      host
+        ..viewport = MapViewport(
+          widthInScreenPixels: size.width,
+          heightInScreenPixels: size.height,
+        )
+        ..projectionAnswer = <MapScreenPoint?>[
+          MapScreenPoint(
+            xInScreenPixels: size.width / 2,
+            yInScreenPixels: targetY,
+            isInFrontOfCamera: true,
+          ),
+        ];
+      final Fact fact = Fact(
+        id: FactId(7),
+        categoryId: 'hist',
+        content: const FactText(title: 'T', category: 'Geschichte', hook: hook),
+        coordinates: FactCoordinates(
+          latitude: user.latitude,
+          longitude: user.longitude,
+        ),
+      );
+      await pumpOverlay(
+        tester,
+        container: newContainer(
+          points: <MapOverlayPoint>[pointAt('7', meters)],
+          facts: <Fact>[fact],
+        ),
+        textScale: scale,
+      );
+      await mapComesAlive(tester, zoom: 16.2);
+      await locateUser(tester);
+      await tap(tester, tapOn('7', meters));
+      await tester.pump(FactTeaserCard.fadeIn);
+    }
+
+    final Finder card = find.byType(FactTeaserCard);
+
+    Future<void> showWay(WidgetTester tester) async {
+      await tester.tap(
+        find.textContaining(de.text('tour.cta.showWay').toUpperCase()),
+      );
+      await tester.pump();
+      await tester.pump();
+      await tester.pump(FactTeaserCard.fadeIn);
+    }
+
+    for (final (Size size, double scale) in <(Size, double)>[
+      (const Size(390, 844), 1),
+      (const Size(390, 844), 2),
+      (const Size(390, 844), 3),
+      (const Size(320, 568), 1),
+      (const Size(320, 568), 2),
+      (const Size(320, 568), 3),
+      // Nur das iPad lässt sich quer halten.
+      (const Size(1133, 744), 1),
+      (const Size(1133, 744), 3),
+    ]) {
+      testWidgets('${size.width.toInt()} × ${size.height.toInt()}, Schrift '
+          '$scale: Nutzer und Ziel stehen zwischen Kopfzeile und Karte', (
+        tester,
+      ) async {
+        await cardOpen(
+          tester,
+          size: size,
+          scale: scale,
+          targetY: size.height - 60,
+        );
+        expect(tester.takeException(), isNull);
+        expect(tester.getRect(card).top, greaterThan(150));
+
+        await showWay(tester);
+
+        final double cardTop = tester.getRect(card).top;
+        final MapCameraChange change = host.submitted.single.change;
+        for (final MapPosition place in <MapPosition>[user, northOf(1200)]) {
+          final ({double x, double y}) at = picturePointOf(
+            position: place,
+            view: MapCameraView(
+              center: change.center!,
+              zoom: change.zoom!,
+              bearing: 0,
+              pitch: change.pitch!,
+            ),
+            viewport: host.viewport!,
+          )!;
+          expect(at.y, inInclusiveRange(149.5, cardTop - 39.5));
+          expect(at.x, closeTo(size.width / 2, 0.1));
+        }
+        expect(
+          find.text(de.text('map.cta.backToMe').toUpperCase()).hitTestable(),
+          findsOneWidget,
+        );
+      });
+    }
+
+    testWidgets('knapp über der hohen Karte: das Ziel gilt nicht als frei, '
+        'mit Luft darüber schon', (tester) async {
+      const Size size = Size(390, 844);
+      // 390 breit, Schrift 2: die Karte ist höher als die früheren 320.
+      await cardOpen(tester, size: size, scale: 2, targetY: 500, meters: 100);
+      final double top = tester.getRect(card).top;
+      expect(size.height - top, greaterThan(360));
+      expect(top - 20, lessThan(size.height - 320));
+
+      host.projectionAnswer = <MapScreenPoint?>[
+        MapScreenPoint(
+          xInScreenPixels: 195,
+          yInScreenPixels: top - 20,
+          isInFrontOfCamera: true,
+        ),
+      ];
+      await showWay(tester);
+      expect(host.submitted, hasLength(1));
+    });
+
+    testWidgets('die kleine Karte lässt mehr Platz als die festen 320', (
+      tester,
+    ) async {
+      // 844 − 144 − 94 = 606: bei 540 ist das Ziel gut zu sehen.
+      await cardOpen(
+        tester,
+        size: const Size(390, 844),
+        scale: 1,
+        targetY: 540,
+      );
+      await showWay(tester);
+      expect(host.submitted, isEmpty);
+    });
+
+    testWidgets('passt der Text nicht, lässt er sich schieben, und das '
+        'klappt die Karte nicht ein', (tester) async {
+      await cardOpen(
+        tester,
+        size: const Size(320, 568),
+        scale: 3,
+        targetY: 508,
+      );
+      final Finder text = find.text(hook);
+      final double before = tester.getTopLeft(text).dy;
+      final Offset grip = tester.getTopLeft(card) + const Offset(60, 20);
+      await tester.dragFrom(grip, const Offset(0, -120));
+      await tester.pump();
+      final double scrolled = tester.getTopLeft(text).dy;
+      expect(scrolled, lessThan(before));
+
+      await tester.dragFrom(grip, const Offset(0, 90));
+      await tester.pump();
+      expect(tester.getTopLeft(text).dy, greaterThan(scrolled));
+      expect(card, findsOneWidget);
+
+      // Oben angekommen, wischt derselbe Zug die Karte weg.
+      await tester.dragFrom(grip, const Offset(0, 300));
+      await tester.pump();
+      await tester.dragFrom(grip, const Offset(0, 90));
+      await tester.pump();
+      expect(card, findsNothing);
+      expect(find.byType(FactNextPill), findsOneWidget);
     });
   });
 
@@ -1535,6 +1729,7 @@ void main() {
       await cardAt(tester, 1200);
       await tester.tap(find.text('1,2 km · $showWay'));
       await tester.pump();
+      await tester.pump();
       // Wie der echte Host: die Übersicht stellt die Kamera frei.
       host.followsUser = false;
       expect(host.submitted, hasLength(1));
@@ -1556,6 +1751,7 @@ void main() {
       final ProviderContainer container = await cardAt(tester, 1200);
       await tester.tap(find.text('1,2 km · $showWay'));
       await tester.pump();
+      await tester.pump();
 
       await tester.tap(find.byKey(FactTeaserCard.collapseTargetKey));
       await tester.pump();
@@ -1576,6 +1772,7 @@ void main() {
       );
       await tester.tap(find.text('1,2 km · $showWay'));
       await tester.pump();
+      await tester.pump();
 
       await tap(tester, tapOn('8', 600));
 
@@ -1590,6 +1787,7 @@ void main() {
         'zu mir“', (tester) async {
       await cardAt(tester, 1200);
       await tester.tap(find.text('1,2 km · $showWay'));
+      await tester.pump();
       await tester.pump();
       host.followsUser = false;
       // Eine Kamerabewegung, während sie frei steht, ändert nichts.
@@ -1767,6 +1965,8 @@ void main() {
       await locateUser(tester);
       await tap(tester, tapOn('7', meters));
       await tester.tap(find.textContaining(showWay));
+      await tester.pump();
+      // Die Übersicht misst die Karte erst, wenn sie steht (E-547).
       await tester.pump();
       expect(
         container.read(factWayProvider),

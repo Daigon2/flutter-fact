@@ -424,20 +424,28 @@ bool wayOverviewMovesCameraAt(double distanceInMeters) =>
     distanceInMeters > wayOverviewMinDistanceMeters;
 
 /// Ränder, innerhalb derer ein Ziel als „frei im Bild“ gilt, in Stilpixeln:
-/// seitlich 24, oben 150 (Kopfzeile), unten 320 (Karte und Tab-Leiste).
-/// `screen-map.jsx:4771` rechnet unten 280, die Karte reicht aber bis etwa 300
-/// und verdeckte das Ziel halb (P121, E-504).
+/// seitlich 24, oben 150 (Kopfzeile), unten die Karte zum Ballon und darüber
+/// [wayCardGap].
 const double wayTargetInViewSide = 24;
 
 /// Siehe [wayTargetInViewSide].
 const double wayTargetInViewTop = 150;
 
-/// Siehe [wayTargetInViewSide].
-const double wayTargetInViewBottom = 320;
+/// So viel Luft bleibt zwischen Ziel und Karte zum Ballon: ein ganzer Ballon.
+const double wayCardGap = 40;
+
+/// So hoch bleibt die Karte zwischen Kopfzeile und Karte zum Ballon mindestens
+/// zu sehen. Mehr Platz nimmt die Karte zum Ballon auch bei großer Schrift
+/// nicht, ihr Text lässt sich dann schieben (E-547).
+const double wayStripMinHeight = 120;
 
 /// Ob das Ziel von „Weg zeigen“ frei im Bild steht, `screen-map.jsx:4766-4772`:
-/// `pt.x > 24 && pt.x < w - 24 && pt.y > 150 && pt.y < h - 280`, unten hier
-/// [wayTargetInViewBottom].
+/// `pt.x > 24 && pt.x < w - 24 && pt.y > 150 && pt.y < h - 280`.
+///
+/// **Unten zählt die echte Karte** ([coveredBelow]: von der Unterkante des
+/// Bildschirms bis zu ihrer Oberkante) und nicht die feste 280 der Quelle: bei
+/// großer Schrift ist sie mehr als doppelt so hoch, und dann stand das Ziel
+/// dahinter (E-547).
 ///
 /// [x] und [y] in **Stilpixeln**, also die Projektion schon durch das
 /// Pixelverhältnis geteilt; [viewport] ist ohnehin in Stilpixeln. Wie
@@ -448,11 +456,12 @@ bool wayTargetFreeInView({
   required double x,
   required double y,
   required MapViewport viewport,
+  required double coveredBelow,
 }) =>
     x > wayTargetInViewSide &&
     x < viewport.widthInScreenPixels - wayTargetInViewSide &&
     y > wayTargetInViewTop &&
-    y < viewport.heightInScreenPixels - wayTargetInViewBottom;
+    y < viewport.heightInScreenPixels - coveredBelow - wayCardGap;
 
 /// Wie lange die Fahrt in die Übersicht dauert, `mapFitOverview(…, 700)`
 /// (`screen-map.jsx:4779`).
@@ -465,20 +474,33 @@ const double wayOverviewMaxZoom = 17.5;
 /// (`screen-map.jsx:2621`).
 const double wayOverviewMaxPitch = 25;
 
-/// Die Ränder der Übersicht in Stilpixeln, `screen-map.jsx:2620`: oben
-/// Kopfzeile und Knöpfe, unten die Karte zum Ballon und die Tab-Leiste.
+/// Der obere Rand der Übersicht in Stilpixeln, `screen-map.jsx:2620`:
+/// Kopfzeile und Knöpfe. Auf kleinen Bildschirmen wird er schmaler, siehe
+/// [wayOverviewStripFor].
 const double wayOverviewPaddingTop = 290;
 
-/// Siehe [wayOverviewPaddingTop].
-const double wayOverviewPaddingBottom = 320;
+/// So hoch soll der Streifen für den Weg sein, bevor die Knöpfe oben weichen.
+const double _wayOverviewStripHeight = 100;
 
-/// Der untere Rand der Übersicht auf einem [height] hohen Bildschirm.
+/// Der Streifen, in den die Übersicht Nutzer und Ziel stellt, als Zeilen von
+/// oben: zwischen Kopfzeile und Karte zum Ballon.
 ///
-/// [wayOverviewPaddingBottom], solange 100 für den Weg übrig bleiben, aber nie
-/// unter die 250 der Quelle. Auf kleinen Bildschirmen zöge der volle Rand die
-/// Übersicht sonst viel zu weit heraus.
-double wayOverviewPaddingBottomFor(double height) =>
-    (height - wayOverviewPaddingTop - 100).clamp(250, wayOverviewPaddingBottom);
+/// Oben [wayOverviewPaddingTop], solange darunter 100 bleiben, sonst weniger bis
+/// zur Kopfzeile. Unten immer über der echten Karte, siehe
+/// [wayTargetFreeInView]; die Quelle rechnet fest 250. Passt beides nicht (ein
+/// Bildschirm unter etwa 400 Höhe), geht die Karte zum Ballon vor.
+({double top, double bottom}) wayOverviewStripFor({
+  required double height,
+  required double coveredBelow,
+}) {
+  final double bottom = height - coveredBelow - wayCardGap;
+  if (bottom <= 0) {
+    return (top: 0, bottom: height);
+  }
+  final double wanted = bottom - _wayOverviewStripHeight;
+  final double top = wanted.clamp(wayTargetInViewTop, wayOverviewPaddingTop);
+  return (top: bottom - top >= 40 ? top : math.max(0, wanted), bottom: bottom);
+}
 
 /// Siehe [wayOverviewPaddingTop], links und rechts gleich.
 const double wayOverviewPaddingSide = 70;
@@ -493,20 +515,17 @@ const double wayOverviewPaddingSide = 70;
 /// behält die Blickrichtung ausdrücklich („fitBounds würde sonst nach Norden
 /// drehen“) und deckelt die Neigung auf 25. Gerechnet wird deshalb selbst:
 ///
-/// * **Zoom** mit [rectFitZoom] auf die Fläche **ohne** die Ränder, also
-///   Breite minus 140 und Höhe minus 610, höchstens [wayOverviewMaxZoom].
-/// * **Mittelpunkt** so, dass die Mitte des Rechtecks in der Mitte der
-///   beschnittenen Fläche liegt. Das ist weiter oben als der Punkt, auf den
-///   die Kamera schaut ([MapViewport.focusYInScreenPixels]); sie sieht deshalb
-///   um diesen Abstand unter die Mitte des Rechtecks. Gerechnet ohne Neigung, wie [rectFitZoom] auch; bei
-///   höchstens 25° bleibt der Fehler klein.
+/// * **Zoom** mit [rectFitZoom] auf den Streifen aus [wayOverviewStripFor] und
+///   die Breite minus 140, höchstens [wayOverviewMaxZoom].
+/// * **Mittelpunkt** so, dass das Rechteck in diesem Streifen liegt. Der ist
+///   weiter oben als der Punkt, auf den die Kamera schaut
+///   ([MapViewport.focusYInScreenPixels]); sie sieht deshalb unter die Mitte des
+///   Rechtecks.
 /// * **Neigung** `min(jetzt, 25)`, **Blickrichtung** unverändert.
 ///
-/// **Ein Bildschirm, der kleiner ist als die Ränder** (Höhe unter 540, etwa
-/// quer gehalten), bekommt in dieser Richtung die ganze Fläche, mittig im
-/// Bild. MapLibre GL JS bricht `fitBounds` dann mit einer Warnung ab;
-/// eine Übersicht mit zu knappem Rand ist hier die nützlichere Antwort als
-/// ein Knopf, der nichts tut.
+/// Gerechnet mit Neigung und Blickrichtung, dieselbe Lochkamera wie in
+/// `picturePointOf`: der Streifen ist bei großer Schrift nur 80 hoch, da stünde
+/// ein kleiner Fehler schon hinter der Karte (E-547).
 ///
 /// **[MapCameraIntent.freesCamera]**, damit der nächste GPS-Fix die Übersicht
 /// nicht zurückzieht; erst „zurück zu mir“ ([recenterIntent]) holt das
@@ -516,6 +535,7 @@ MapCameraOneShot wayOverviewIntent({
   required MapPosition target,
   required MapViewport viewport,
   required double currentPitch,
+  required double coveredBelow,
   double currentBearing = 0,
 }) {
   final MapPositionRect rect = MapPositionRect.enclosingOrNull(<MapPosition>[
@@ -524,33 +544,43 @@ MapCameraOneShot wayOverviewIntent({
   ])!;
   final double paddedWidth =
       viewport.widthInScreenPixels - 2 * wayOverviewPaddingSide;
-  final double paddedHeight =
-      viewport.heightInScreenPixels -
-      wayOverviewPaddingTop -
-      wayOverviewPaddingBottomFor(viewport.heightInScreenPixels);
-  final bool heightFits = paddedHeight > 0;
+  final ({double top, double bottom}) strip = wayOverviewStripFor(
+    height: viewport.heightInScreenPixels,
+    coveredBelow: coveredBelow,
+  );
+  final double pitch = math.min(currentPitch, wayOverviewMaxPitch);
+  final double sin = math.sin(pitch * math.pi / 180);
+  final double cos = math.cos(pitch * math.pi / 180);
+  final double distance = 1.5 * viewport.heightInScreenPixels;
+  // Wie weit vor dem Punkt, auf den die Kamera schaut, der Boden in der
+  // Bildzeile y liegt, in Stilpixeln: die Umkehrung von `picturePointOf`.
+  double aheadAt(double y) {
+    final double up = viewport.focusYInScreenPixels - y;
+    return up / (cos - up * sin / distance);
+  }
+
+  final double near = aheadAt(strip.bottom);
+  final double far = aheadAt(strip.top);
   final double zoom = rectFitZoom(
     rect: rect,
     viewport: MapViewport(
-      widthInScreenPixels: paddedWidth > 0
-          ? paddedWidth
-          : viewport.widthInScreenPixels,
-      heightInScreenPixels: heightFits
-          ? paddedHeight
-          : viewport.heightInScreenPixels,
+      // Unten im Streifen ist der Boden am nächsten und das Bild am schmalsten.
+      widthInScreenPixels:
+          (paddedWidth > 0 ? paddedWidth : viewport.widthInScreenPixels) *
+          (distance + near * sin) /
+          distance,
+      heightInScreenPixels: far - near,
     ),
     maxZoom: wayOverviewMaxZoom,
+    bearingInDegrees: currentBearing,
   );
   final MapPosition middle = rect.center;
   // Stilpixel nach Breitengrad: eine Welt von 512 · 2^zoom Pixeln umfasst
   // 360 Längengrad; in Nord-Süd-Richtung schrumpft ein Grad mit dem Kosinus
   // der Breite. Dieselbe Kachelgröße wie in [rectFitZoom].
-  final double wantedY = heightFits
-      ? wayOverviewPaddingTop + paddedHeight / 2
-      : viewport.heightInScreenPixels / 2;
   // Wie weit die Kamera im Bild nach oben sieht, negativ heißt nach unten. Oben
   // im Bild liegt die Blickrichtung, nicht immer Norden.
-  final double shiftInPixels = wantedY - viewport.focusYInScreenPixels;
+  final double shiftInPixels = -(near + far) / 2;
   final double bearing = currentBearing * math.pi / 180;
   final double degreesPerPixel =
       360 *
@@ -570,7 +600,7 @@ MapCameraOneShot wayOverviewIntent({
                 math.cos(middle.latitude * math.pi / 180),
       ),
       zoom: zoom,
-      pitch: math.min(currentPitch, wayOverviewMaxPitch),
+      pitch: pitch,
     ),
     motion: const MapCameraAnimated(wayOverviewDuration),
     origin: MapCameraIntentOrigin.discovery,

@@ -65,6 +65,7 @@
 library;
 
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:fact_app/core/async/detached_work.dart';
 import 'package:fact_app/core/localization/app_language.dart';
@@ -1241,7 +1242,14 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
           }
         },
         onPointerCancel: (_) => _swipeStartY = null,
-        child: child,
+        // Wer den Text schiebt, wischt die Karte nicht weg.
+        child: NotificationListener<ScrollUpdateNotification>(
+          onNotification: (_) {
+            _swipeStartY = null;
+            return false;
+          },
+          child: child,
+        ),
       );
     }
     return Positioned(
@@ -1481,6 +1489,16 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
         ref.watch(progressionAccountProvider) != null &&
         !ref.watch(serverReachableProvider);
     return FactTeaserCard(
+      key: _teaserCardKey,
+      maxHeight: math.max(
+        120,
+        MediaQuery.sizeOf(context).height -
+            wayTargetInViewTop -
+            wayStripMinHeight -
+            FactTeaserCard.bottomOffsetFor(
+              MediaQuery.paddingOf(context).bottom,
+            ),
+      ),
       style: teaser.style,
       categoryName: _categoryNameOf(teaser, strings),
       coins: collected || withoutCoins ? null : widget.coinAmount,
@@ -1663,6 +1681,39 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
       // Vor dem ersten Bild der Karte gibt es nichts einzupassen.
       return;
     }
+    // Erst nach dem nächsten Bild: mit dem Weg kommt die Zeile mit seiner Länge
+    // dazu, und gerechnet wird mit der Karte, wie sie dann dasteht (E-547).
+    WidgetsBinding.instance
+      ..addPostFrameCallback((_) {
+        if (mounted) {
+          _frameWay(teaser, user: user, isFar: isFar);
+        }
+      })
+      ..ensureVisualUpdate();
+  }
+
+  /// Die Karte zum Ballon, um sie zu messen.
+  final GlobalKey _teaserCardKey = GlobalKey();
+
+  /// Wie viel die Karte zum Ballon unten verdeckt, von der Unterkante bis zu
+  /// ihrer Oberkante (E-547).
+  double _coveredBelow() {
+    final RenderObject? card = _teaserCardKey.currentContext
+        ?.findRenderObject();
+    final RenderObject? area = context.findRenderObject();
+    if (card is! RenderBox || area is! RenderBox || !card.hasSize) {
+      return 0;
+    }
+    return area.size.height -
+        card.localToGlobal(Offset.zero, ancestor: area).dy;
+  }
+
+  /// Fährt in die Übersicht, wenn das Ziel nicht frei im Bild steht.
+  void _frameWay(
+    _FactTeaser teaser, {
+    required MapPosition user,
+    required bool isFar,
+  }) {
     reportDetached(
       _host.projectToScreen(<MapPosition>[teaser.position]).then((
         List<MapScreenPoint?> located,
@@ -1683,6 +1734,7 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
         if (camera == null || viewport == null) {
           return;
         }
+        final double coveredBelow = _coveredBelow();
         final MapScreenPoint? at = located.isEmpty ? null : located.first;
         // Keine Antwort oder ein gespiegelter Punkt zählt als „nicht im
         // Bild“, wie der `catch` der Quelle `onScreen` auf `false` lässt.
@@ -1698,6 +1750,7 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
             x: at.xInScreenPixels / pixelRatio,
             y: at.yInScreenPixels / pixelRatio,
             viewport: viewport,
+            coveredBelow: coveredBelow,
           )) {
             return;
           }
@@ -1712,6 +1765,7 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
             viewport: viewport,
             currentPitch: camera.pitch,
             currentBearing: camera.bearing,
+            coveredBelow: coveredBelow,
           ),
         );
         setState(() {

@@ -30,6 +30,25 @@ bool isInPicture({
   required MapCameraView view,
   required MapViewport viewport,
 }) {
+  final ({double x, double y})? at = picturePointOf(
+    position: position,
+    view: view,
+    viewport: viewport,
+  );
+  return at != null &&
+      at.x >= pictureMarginSide &&
+      at.x <= viewport.widthInScreenPixels - pictureMarginSide &&
+      at.y >= pictureMarginTop &&
+      at.y <= viewport.heightInScreenPixels - pictureMarginBottom;
+}
+
+/// Wo [position] bei dieser Kamera im Bild steht, in Stilpixeln, oder `null`
+/// hinter der Kamera. Auch außerhalb des Bildes.
+({double x, double y})? picturePointOf({
+  required MapPosition position,
+  required MapCameraView view,
+  required MapViewport viewport,
+}) {
   // Eine Welt von 512 · 2^zoom Stilpixeln umfasst 360 Längengrad, dieselbe
   // Kachelgröße wie in `map_camera_fit.dart`.
   final double pixelsPerDegree = 512 * math.pow(2, view.zoom) / 360;
@@ -50,14 +69,12 @@ bool isInPicture({
   final double distance = 1.5 * viewport.heightInScreenPixels;
   final double depth = distance + ahead * math.sin(pitch);
   if (depth <= 0) {
-    return false;
+    return null;
   }
-  final double x = viewport.widthInScreenPixels / 2 + right * distance / depth;
-  final double y =
-      viewport.focusYInScreenPixels -
-      ahead * math.cos(pitch) * distance / depth;
-  return x >= pictureMarginSide &&
-      x <= viewport.widthInScreenPixels - pictureMarginSide &&
-      y >= pictureMarginTop &&
-      y <= viewport.heightInScreenPixels - pictureMarginBottom;
+  return (
+    x: viewport.widthInScreenPixels / 2 + right * distance / depth,
+    y:
+        viewport.focusYInScreenPixels -
+        ahead * math.cos(pitch) * distance / depth,
+  );
 }
