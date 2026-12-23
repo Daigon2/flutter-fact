@@ -32,12 +32,14 @@ class SupabaseFactRemoteDataSource implements FactRemoteDataSource {
   /// PostgREST-Codes, die eine verweigerte Berechtigung bedeuten.
   ///
   /// `42501` ist der SQLSTATE `insufficient_privilege`, den eine abgelehnte
-  /// RLS-Policy auslöst. `PGRST301` ist ein abgelaufenes oder fehlendes
-  /// JWT. `PGRST302` ist eine fehlgeschlagene Anmeldung an der API.
+  /// RLS-Policy auslöst. `PGRST301` ist ein JWT, das sich nicht
+  /// prüfen lässt, `PGRST303` ein abgelaufenes (gemessen, E-320). `PGRST302`
+  /// ist eine fehlgeschlagene Anmeldung an der API.
   static const Set<String> accessDeniedCodes = <String>{
     '42501',
     'PGRST301',
     'PGRST302',
+    'PGRST303',
   };
 
   final SupabaseClient _client;

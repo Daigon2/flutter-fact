@@ -474,6 +474,55 @@ void main() {
       expect(session.isSignedIn, isFalse);
     });
 
+    test('eine vergebene Adresse ohne Fehlermeldung wird erkannt', () async {
+      // Gemessen gegen GoTrue 2.196 mit Bestätigungspflicht (P113, E-321):
+      // für eine Adresse mit bestätigtem Konto kommt ein erfundener Nutzer
+      // ohne `identities`, und es geht keine Mail raus.
+      final source = dataSource(
+        (request) => reply(request, <String, dynamic>{
+          ...userJson('u-erfunden'),
+          'confirmation_sent_at': '2026-01-01T00:00:00Z',
+          'identities': <Object?>[],
+        }),
+      );
+
+      await expectLater(
+        source.signUpWithPassword(
+          email: 'jan@example.de',
+          password: 'geheim',
+          name: 'jan',
+        ),
+        throwsA(isA<AuthEmailAlreadyRegistered>()),
+      );
+    });
+
+    test('eine neue Adresse mit Bestätigungspflicht bleibt einer', () async {
+      final source = dataSource(
+        (request) => reply(request, <String, dynamic>{
+          ...userJson('u-78'),
+          'confirmation_sent_at': '2026-01-01T00:00:00Z',
+          'identities': <Object?>[
+            <String, dynamic>{
+              'identity_id': 'i-1',
+              'id': 'u-78',
+              'user_id': 'u-78',
+              'identity_data': <String, dynamic>{},
+              'provider': 'email',
+              'created_at': '2026-01-01T00:00:00Z',
+              'last_sign_in_at': '2026-01-01T00:00:00Z',
+            },
+          ],
+        }),
+      );
+
+      final session = await source.signUpWithPassword(
+        email: 'neu@example.de',
+        password: 'geheim',
+        name: 'neu',
+      );
+      expect(session.isSignedIn, isFalse);
+    });
+
     test('der Name geht als Metadatum mit', () async {
       final source = dataSource(
         (request) => reply(request, sessionJson('u-9')),
