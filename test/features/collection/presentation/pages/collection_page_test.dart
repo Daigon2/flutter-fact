@@ -23,6 +23,7 @@ import 'package:fact_app/features/collection/presentation/widgets/library_saved_
 import 'package:fact_app/features/collection/presentation/widgets/library_shelf_view.dart';
 import 'package:fact_app/features/facts/application/collected_facts_providers.dart';
 import 'package:fact_app/features/facts/application/fact_providers.dart';
+import 'package:fact_app/features/facts/application/fact_speech_providers.dart';
 import 'package:fact_app/features/facts/application/read_days_providers.dart';
 import 'package:fact_app/features/facts/application/saved_facts_providers.dart';
 import 'package:fact_app/features/facts/domain/collected_facts_store.dart';
@@ -316,6 +317,100 @@ void main() {
       expect(opened.single.id, const FactId(2));
       expect(find.byType(LibraryReaderView), findsNothing);
     });
+  });
+
+  testWidgets('„nächste“ im Mini-Player blättert mit, Blättern beendet die '
+      'Stimme (P131b)', (tester) async {
+    await pumpPage(
+      tester,
+      facts: <Fact>[
+        factWith(id: 1, city: 'München', title: 'Der Löwe'),
+        factWith(id: 2, city: 'München', title: 'Der Turm'),
+        factWith(id: 4, city: 'München', title: 'Das Tor', category: 'myth'),
+        factWith(id: 3, city: 'Rom', title: 'Die Wölfin'),
+      ],
+      saved: <int>[1],
+      collected: <int>[1, 2, 3, 4],
+    );
+    FactId shown() => tester
+        .widget<LibraryReaderView>(find.byType(LibraryReaderView))
+        .page
+        .fact
+        .id;
+    final ProviderContainer container = ProviderScope.containerOf(
+      tester.element(find.byType(CollectionPage)),
+    );
+    final FactSpeechNotifier story = container.read(
+      factSpeechProvider.notifier,
+    );
+    FactSpeechStatus status() => container.read(factSpeechProvider);
+
+    await tester.tap(find.byKey(LibrarySavedSection.rowKey(1)));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(LibraryReaderView.listenKey));
+    await tester.pumpAndSettle();
+    expect(status().factId, const FactId(1));
+
+    // Durch alle Kapitel der Stadt, aber nicht in die nächste Stadt.
+    await story.next();
+    await tester.pumpAndSettle();
+    expect(shown(), const FactId(2));
+    expect(status().isSpeaking(const FactId(2)), isTrue);
+    await story.next();
+    await tester.pumpAndSettle();
+    expect(shown(), const FactId(4));
+    expect(status().hasNext, isFalse);
+
+    // Wer von Hand blättert, will die Seite davor nicht mehr hören.
+    final LibraryReaderView reader = tester.widget(
+      find.byType(LibraryReaderView),
+    );
+    reader.onOpenFact(const FactId(2));
+    await tester.pumpAndSettle();
+    expect(shown(), const FactId(2));
+    expect(status().isOpen, isFalse);
+
+    // Liegt eine andere Seite offen, bleibt sie liegen.
+    await tester.tap(find.byKey(LibraryReaderView.listenKey));
+    await tester.pumpAndSettle();
+    tester.widget<LibraryReaderView>(find.byType(LibraryReaderView)).onBack!();
+    await tester.pumpAndSettle();
+    await story.next();
+    await tester.pumpAndSettle();
+    expect(status().factId, const FactId(4));
+    expect(find.byType(LibraryReaderView), findsNothing);
+  });
+
+  // P131e, R9: die Quelle zeigt bei einer falschen Kennung „Diese Seite fehlt“.
+  // Hier öffnet nur eine geladene Geschichte den Leser. Übrig bleibt, dass sie
+  // verschwindet, während sie offen ist.
+  testWidgets('verschwindet die offene Seite, steht das Verzeichnis da', (
+    tester,
+  ) async {
+    await pumpPage(
+      tester,
+      facts: <Fact>[
+        factWith(id: 1, city: 'München', title: 'Der Löwe'),
+        factWith(id: 2, city: 'München', title: 'Der Turm'),
+      ],
+      saved: <int>[1],
+      collected: <int>[1, 2],
+    );
+    await tester.tap(find.byKey(LibrarySavedSection.rowKey(1)));
+    await tester.pumpAndSettle();
+    expect(find.byType(LibraryReaderView), findsOneWidget);
+
+    final ProviderContainer container = ProviderScope.containerOf(
+      tester.element(find.byType(CollectionPage)),
+    );
+    container.read(collectedFactsProvider.notifier).state = const <FactId>[
+      FactId(2),
+    ];
+    await tester.pumpAndSettle();
+
+    expect(find.byType(LibraryReaderView), findsNothing);
+    expect(find.byType(LibraryChaptersView), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 
   // P123, E-80.

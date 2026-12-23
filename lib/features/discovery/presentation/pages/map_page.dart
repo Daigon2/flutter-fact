@@ -157,6 +157,7 @@ class MapPage extends ConsumerStatefulWidget {
     this.huntOverlay,
     this.ownStories,
     this.storyPrompt,
+    this.nudge,
     this.onShowLevelPath,
     this.onOpenKiosk,
     this.onShowCities,
@@ -209,6 +210,9 @@ class MapPage extends ConsumerStatefulWidget {
 
   /// „Hier weiß ich was“ nach einem langen Druck (P107), ebenso.
   final Widget? storyPrompt;
+
+  /// Der einmalige Hinweis unten, siehe `FactCollectOverlay.nudge` (P131e).
+  final Widget? nudge;
 
   /// Öffnet „Dein Weg“, das Ziel von „Alle Level ansehen“ in der
   /// Level-Blase (P35).
@@ -1407,6 +1411,7 @@ class _MapPageState extends ConsumerState<MapPage> {
           },
           ownStories: widget.ownStories,
           storyPrompt: widget.storyPrompt,
+          nudge: widget.nudge,
           onOpenDaily: widget.onOpenDaily,
           onHideDailyToday: widget.onHideDailyToday,
           coinAmount: MapPage.collectCoinAmount,

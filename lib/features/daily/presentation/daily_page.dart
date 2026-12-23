@@ -9,6 +9,7 @@ library;
 
 import 'dart:async';
 
+import 'package:fact_app/core/async/detached_work.dart';
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/colors.dart';
@@ -28,6 +29,7 @@ import 'package:fact_app/features/daily/presentation/daily_red_button.dart';
 import 'package:fact_app/features/daily/presentation/daily_share_button.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Das Vollbild.
@@ -427,6 +429,7 @@ class _CardViewState extends ConsumerState<_CardView>
     super.didUpdateWidget(oldWidget);
     final String? stamped = widget.state.stampFor;
     if (stamped != null && stamped != oldWidget.state.stampFor) {
+      _feelResult(stamped);
       unawaited(_beforeScroll.forward(from: 0));
     }
   }
@@ -464,6 +467,20 @@ class _CardViewState extends ConsumerState<_CardView>
           duration: const Duration(milliseconds: 400),
           curve: Curves.easeInOut,
         ),
+      );
+    }
+  }
+
+  /// Kurz spürbar, ob es stimmte (P131e, `daily-story.jsx:631`). Überspringen
+  /// ist keine Antwort und bleibt still.
+  void _feelResult(String answered) {
+    final bool? correct = widget.state.walk?.recordFor(answered)?.correct;
+    if (correct != null) {
+      reportDetached(
+        correct
+            ? HapticFeedback.successNotification()
+            : HapticFeedback.mediumImpact(),
+        origin: 'daily.haptics',
       );
     }
   }
@@ -612,7 +629,11 @@ class _CardViewState extends ConsumerState<_CardView>
                           cityId: cityId,
                           factId: reveal.factId,
                           onOpenCity: widget.onOpenCity,
-                          share: DailyShareButton(question: question),
+                          share: DailyShareButton(
+                            question: question,
+                            record: record,
+                            reveal: reveal,
+                          ),
                         ),
                         if (state.stats case final DailyStats stats)
                           _StatsView(stats: stats),

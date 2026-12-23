@@ -72,6 +72,24 @@ void main() {
       expect(supplementTextsFor(AppLanguage.de).keys.toSet(), {
         // Trennlinie auf Anmeldung und Registrierung (P46, E-125).
         'auth.divider.or',
+        // Stadt-Intro (P131e).
+        'daily.intro.countOne',
+        // Mini-Player (P131b).
+        'audio.player.again',
+        'audio.player.next',
+        'audio.player.noVoice',
+        // Ersatz für einen kaputten Bildschirm (P131d).
+        'app.broken.title',
+        'app.broken.body',
+        'app.broken.restart',
+        'app.broken.toMap',
+        'app.broken.part',
+        // Audio-Guide ohne Gesten (P131a, E-421).
+        'audio.help.on',
+        'audio.help.off',
+        'audio.help.how',
+        'audio.beacon.near',
+        'audio.dialog.bodyTrue',
         // Link aus der Rücksetz-Mail, der sich nicht einlösen ließ (P74).
         'auth.resetLink.invalid',
         'auth.resetLink.otherDevice',

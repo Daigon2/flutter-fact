@@ -4,6 +4,7 @@ import 'package:fact_app/core/localization/language_preference_store.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/app_theme.dart';
 import 'package:fact_app/features/facts/application/fact_providers.dart';
+import 'package:fact_app/features/facts/application/fact_speech_providers.dart';
 import 'package:fact_app/features/facts/domain/entities/fact.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_id.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_text.dart';
@@ -131,11 +132,16 @@ void main() {
       router.push<void>('/seite').ignore();
       await tester.pumpAndSettle();
       expect((publishedLoads, archivedLoads), (1, 1));
+      await container
+          .read(factSpeechProvider.notifier)
+          .read(story, whole: true);
       tester
           .widget<ModerationActions>(find.byType(ModerationActions))
           .onBlocked!();
       await tester.pumpAndSettle();
       expect((publishedLoads, archivedLoads), (2, 2));
+      // P131b: und niemand liest seine Geschichte weiter vor.
+      expect(container.read(factSpeechProvider).isOpen, isFalse);
     });
   }
 }

@@ -49,6 +49,48 @@ void main() {
     },
   );
 
+  final ShareMessage withImage = ShareMessage(
+    text: message.text,
+    link: message.link,
+    image: ShareImage(
+      png: Uint8List.fromList(<int>[1, 2, 3]),
+      name: 'fact-daily.png',
+    ),
+  );
+
+  test('ein Bild geht als Datei mit, der Text bleibt (P131f)', () async {
+    final List<ShareParams> calls = <ShareParams>[];
+    final sharer = SharePlusLinkSharer(
+      share: (ShareParams params) async => calls.add(params),
+      copy: (String text) async => fail('nichts zu kopieren'),
+    );
+
+    expect(await sharer.share(withImage), ShareOutcome.opened);
+    final ShareParams params = calls.single;
+    expect(params.text, message.body);
+    expect(params.fileNameOverrides, <String>['fact-daily.png']);
+    expect(params.files!.single.mimeType, 'image/png');
+    expect(await params.files!.single.readAsBytes(), <int>[1, 2, 3]);
+  });
+
+  test('geht es mit Bild nicht, dann ohne (P131f)', () async {
+    final List<ShareParams> calls = <ShareParams>[];
+    final sharer = SharePlusLinkSharer(
+      share: (ShareParams params) async {
+        calls.add(params);
+        if (params.files != null) {
+          throw PlatformException(code: 'kein Platz');
+        }
+      },
+      copy: (String text) async => fail('nichts zu kopieren'),
+    );
+
+    expect(await sharer.share(withImage), ShareOutcome.opened);
+    expect(calls, hasLength(2));
+    expect(calls.last.files, isNull);
+    expect(calls.last.text, message.body);
+  });
+
   test('ohne Plattformkanal ebenso', () async {
     final List<String> copied = <String>[];
     final sharer = SharePlusLinkSharer(

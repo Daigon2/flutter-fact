@@ -1,6 +1,6 @@
 /// [LinkSharer] auf `share_plus`, P94.
 ///
-/// ## Drei Entscheidungen, im Quelltext von `share_plus 13.3.1` nachgelesen
+/// ## Vier Entscheidungen, im Quelltext von `share_plus 13.3.1` nachgelesen
 ///
 /// 1. **Text mit Link, nicht `ShareParams.uri`.** `SharePlus.share` wirft
 ///    einen `ArgumentError`, wenn `uri` und `text` zusammen kommen
@@ -14,6 +14,10 @@
 ///    der PWA ohne `navigator.share` (`screen-fact.jsx:318-324`,
 ///    `daily-story.jsx:664-665`). Die Zwischenablage ist Flutter selbst
 ///    (`Clipboard`), kein weiteres Paket.
+///
+/// 4. **Das Bild geht als Daten hinein (P131f).** `share_plus` legt es selbst
+///    in den Zwischenspeicher der App, den das System aufräumt. Scheitert
+///    das (kein Platz, Ziel nimmt keine Bilder), geht das Menü ohne Bild auf.
 ///
 /// `ShareResultStatus.dismissed` und `.unavailable` gelten beide als
 /// [ShareOutcome.opened]: das Menü war da, mehr muss die App nicht wissen.
@@ -54,20 +58,26 @@ final class SharePlusLinkSharer implements LinkSharer {
   @override
   Future<ShareOutcome> share(ShareMessage message) async {
     final String body = message.body;
-    try {
-      await _share(
-        ShareParams(
-          text: body,
-          subject: message.text,
-          sharePositionOrigin: message.origin,
-        ),
-      );
-      return ShareOutcome.opened;
-    } on Object {
-      // Absichtlich alles, wie beim Link-Dienst: ein fehlender Kanal kommt
-      // als `MissingPluginException`, eine fehlende Aktivität als
-      // `PlatformException`. Ein Menü, das nicht aufgeht, ist kein Grund,
-      // den Bildschirm mitzunehmen.
+    for (final ShareImage? image in <ShareImage?>[?message.image, null]) {
+      try {
+        await _share(
+          ShareParams(
+            text: body,
+            subject: message.text,
+            sharePositionOrigin: message.origin,
+            files: image == null
+                ? null
+                : <XFile>[XFile.fromData(image.png, mimeType: 'image/png')],
+            fileNameOverrides: image == null ? null : <String>[image.name],
+          ),
+        );
+        return ShareOutcome.opened;
+      } on Object {
+        // Absichtlich alles, wie beim Link-Dienst: ein fehlender Kanal kommt
+        // als `MissingPluginException`, eine fehlende Aktivität als
+        // `PlatformException`. Ein Menü, das nicht aufgeht, ist kein Grund,
+        // den Bildschirm mitzunehmen.
+      }
     }
     try {
       await _copy(body);

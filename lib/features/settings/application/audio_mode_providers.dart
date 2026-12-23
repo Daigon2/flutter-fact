@@ -1,8 +1,9 @@
+import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/features/settings/application/audio_settings_providers.dart';
 import 'package:fact_app/features/settings/domain/audio_mode_store.dart';
 import 'package:fact_app/features/settings/domain/audio_settings.dart';
-import 'package:fact_app/services/speech/speech_providers.dart';
+import 'package:fact_app/services/speech/voice.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Riverpod-Komposition der Audio-Guide-Präferenz (ADR-005: Riverpod ist der
@@ -104,13 +105,22 @@ class AudioModeNotifier extends Notifier<bool> {
   ///
   /// In der Sprache der App, mit Tempo und Stimme aus dem Profil. Auch bei
   /// ausgeschaltetem Audio-Guide, wie in der Quelle: wer die Hilfe hören will,
-  /// soll sie hören, bevor er sich entscheidet.
+  /// soll sie hören, bevor er sich entscheidet. Dann sagt sie das auch, statt
+  /// wie die Quelle „aktiviert“ zu melden.
+  ///
+  /// **Nur, was die App kann (P131a, E-421).** `audio.help.greeting` der
+  /// Quelle erklärt doppeltes Tippen, Wischen und Schütteln.
   Future<void> announceHelp() {
+    final AppStrings strings = ref.read(appStringsProvider);
+    final String opening = strings.text(
+      state ? 'audio.help.on' : 'audio.help.off',
+    );
     final SpeechPreferences preferences = ref.read(speechPreferencesProvider);
     return ref
-        .read(speechServiceProvider)
+        .read(voiceProvider.notifier)
         .speak(
-          text: ref.read(appStringsProvider).text('audio.help.greeting'),
+          owner: VoiceOwner.announcement,
+          text: '$opening ${strings.text('audio.help.how')}',
           languageTag: helpLanguageTagFor(ref.read(appLanguageProvider).code),
           rate: preferences.rate,
           voiceId: preferences.voiceId,

@@ -38,6 +38,7 @@ import 'package:fact_app/features/identity/data/key_value_last_username_store.da
 import 'package:fact_app/features/identity/domain/entities/auth_session.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/auth_providers.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/first_launch_providers.dart';
+import 'package:fact_app/features/progression/data/key_value_kiosk_nudge_store.dart';
 import 'package:fact_app/features/progression/data/key_value_last_standing_store.dart';
 import 'package:fact_app/features/progression/data/key_value_level_up_seen_store.dart';
 import 'package:fact_app/features/settings/data/key_value_appearance_stores.dart';
@@ -153,6 +154,8 @@ void main() {
       KeyValueLastCityCountStore.storageKeyFor('user-2'): '5',
       KeyValueLastReadStore.storageKeyFor('user-1'): '1,40',
       KeyValueLastReadStore.storageKeyFor('user-2'): '2,80',
+      KeyValueKioskNudgeStore.storageKeyFor('user-1'): '1',
+      KeyValueKioskNudgeStore.storageKeyFor('user-2'): '1',
       // P129: angefangene Kommentare.
       KeyValueCommentDraftStore.storageKeyFor('user-1'): '[]',
       KeyValueCommentDraftStore.storageKeyFor('user-2'): '[{}]',
@@ -279,6 +282,8 @@ void main() {
       expect(stored(own), isNull, reason: own);
       expect(stored(other), kept, reason: other);
     }
+    expect(stored(KeyValueKioskNudgeStore.storageKeyFor('user-1')), isNull);
+    expect(stored(KeyValueKioskNudgeStore.storageKeyFor('user-2')), '1');
     expect(stored(KeyValueLevelUpSeenStore.storageKeyFor('user-1')), isNull);
     expect(stored(KeyValueLevelUpSeenStore.storageKeyFor('user-2')), '6');
     expect(stored(KeyValueActiveHuntStore.storageKeyFor('user-1')), isNull);

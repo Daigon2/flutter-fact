@@ -5871,9 +5871,27 @@ eine Fundstelle.
 | E-372 | **Der Prototyp schneidet den Auszug nach dem Sammeln mitten im Wort ab und zeigt „[1]“.** | 3 | hier richtig gebaut (P123) |
 | E-373 | **Bei größter Schrift waren „Mün…“ und „HISTORIS…“ auf der Karte gekürzt.** | 3 | behoben (P123) |
 | E-375 bis E-449 | **Funde aus den Plänen für alles nach v1.** Sie stehen mit Beleg und Lösung in den Plänen: Rundgang E-375 bis E-384 und E-431 bis E-434, Rallye E-385 bis E-404 und E-439 bis E-444, Fotos E-405 bis E-414, Kommentare und Ortsfragen E-415 bis E-420, E-424 und E-445 bis E-449. | je Eintrag | mit P125 bis P130 |
-| E-421 | **Die Audio-Hilfe und der Hinweis in der Nähe erklären Gesten, die es in der App nicht gibt.** | 1 | im Bau (P131a) |
+| E-421 | **Die Audio-Hilfe und der Hinweis in der Nähe erklären Gesten, die es in der App nicht gibt.** | 1 | behoben (P131a) |
 | E-422 | **Quellen auf der Faktseite lassen sich nicht antippen**, weil `public.facts` keine Adresse liefert. | 3 | offen, D48 |
-| E-423 | **Der Abgleich P55 war unvollständig:** Mini-Player, Wiedergabeliste, Gesten, Absturzseite und Kiosk-Hinweis fehlten. | 2 | im Bau (P131), danach Schlüsselabgleich als Werkzeug |
+| E-423 | **Der Abgleich P55 war unvollständig:** Mini-Player, Wiedergabeliste, Gesten, Absturzseite und Kiosk-Hinweis fehlten. | 2 | behoben (P131), dazu `tool/compare_prototype_keys.dart` |
+| E-425 | **Der Kompass war in der laufenden App nie angeschlossen**, seit Schritt 14: Der Override für `orientationServiceProvider` fehlte. Die Karte drehte sich auf keinem Gerät mit. | 1 | behoben; `test/app/production_connections_test.dart` findet so etwas künftig. Am echten Gerät prüfen |
+| E-426 | **Die Blickrichtung sprang um 180 Grad**, sobald das Telefon über die Senkrechte kippte. | 2 | behoben, am Gerät prüfen |
+| E-427 | **`changes_note` hat im Datenbankvorschlag keine Sprache** und gehört in `media_texts`. | 3 | offen, D47 |
+| E-430 | **Die Spur auf der Karte wuchs im Stehen.** Simuliert in der Altstadt rund 600 m in zehn Minuten, jetzt 13 m. Gezeichnet wird ab der dreifachen, gezählt ab der vierfachen Ungenauigkeit. | 2 | behoben (P125), am Gerät prüfen |
+| E-447 | **Das Meldeblatt zählte Emojis anders als der Server** und zeigte dann einen falschen Fehler. | 2 | behoben (P129) |
+| E-450 | **Ohne Stimme am Telefon stand das Vorlesen für immer auf „spricht“.** | 2 | behoben (P131b) |
+| E-451 | **Die Ansage in der Nähe brach eine laufende Geschichte ab.** | 2 | behoben (P131b) |
+| E-452 | **Nach einem Sprachwechsel im Profil las die App eine Akte aus einem anderen Reiter vor.** | 2 | behoben (P131b) |
+| E-453, E-454 | **Prototyp:** Kiosk-Hinweis je Browser statt je Konto; das Teilbild kürzt lange Fragen und schreibt „0 daneben“. | 3 | hier richtig gebaut (P131) |
+| E-455, E-456 | **Prüfliste ohne abgelehnte Kommentare**, und ein schon gelöschter Kommentar ließ sich nur zulasten des Kontos schließen. | 2 | in App und Plan gelöst, D48 folgt |
+| E-457 | **`set_username` kennt keine Vorgangskennung.** Nach einer verlorenen Antwort scheitert die Wiederholung mit 55000; die App liest dann ihren Namen neu. | 3 | umgangen |
+| E-458 | **Der Hinweis bei der Anmeldung nennt nur die Rangliste.** Mit Kommentaren steht der Name auch dort. | 2 | beim Einschalten von P129 ändern |
+| E-460 | **Eine Ausnahme bei falschem Rundencode nähme den gezählten Versuch zurück**, die Grenze von zehn griffe nie. | 1 | offen, für R8: als Ergebnis zurückgeben |
+| E-461 | **Die Warteschlange der Rallye hatte zwei Sackgassen.** | 1 | behoben (P126 R2) |
+| E-462 | **Die Antwort „unverändert“ muss das letzte Lebenszeichen der Leitung tragen.** | 2 | offen, für R8 und R10 |
+| E-463 | **Wer allein eine Runde spielt, kann Antworten durchprobieren** und danach die 10 Coins des Einzelrätsels holen. | 2 | entschieden: keine Einzel-Coins für Rätsel, die das eigene Team gelöst hat. Für R9 |
+| E-465 | **Dem Vertrag für Bildrätsel fehlte die Antwortart.** | 2 | in Plan und App gelöst, D47 folgt |
+| E-466 bis E-468 | **Rätselseite:** Schließen-Knopf 44 statt 48 px, Kopfzeile bei 320 px mit Kontrast 4,19, falscher Knopfname nach einem Netzfehler, „Antworten“ brach im Wort. | 3 | behoben (P127) |
 
 ## Wie Tests hier blind werden
 

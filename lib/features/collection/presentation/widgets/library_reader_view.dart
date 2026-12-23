@@ -27,13 +27,6 @@
 /// aber die Datenbank liefert in `facts.quelle` einen Anzeigetext, keine
 /// Adresse.
 ///
-/// **Die Wiedergabeliste beim Vorlesen** (`:1551-1559`). Die Quelle legt die
-/// ganze Blätterfolge in den Abspieler, liest also über die Seite hinaus
-/// weiter. `SpeechService` kennt keine Liste, sondern einen Text
-/// (Schritt 25). Der Knopf liest deshalb **diese** Seite vor und blättert
-/// nicht weiter. Das ist weniger, aber nichts Falsches, und der Knopf tut
-/// etwas.
-///
 /// ## Der Lesemodus füllt den Bildschirm (P123, E-82)
 ///
 /// Die Reiter blendet die App aus, solange eine Seite offen ist, siehe
@@ -61,6 +54,7 @@ import 'package:fact_app/core/theme/readable_ink.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/longest_word.dart';
 import 'package:fact_app/features/collection/application/library_categories.dart';
+import 'package:fact_app/features/collection/application/library_providers.dart';
 import 'package:fact_app/features/collection/application/library_reader.dart';
 import 'package:fact_app/features/collection/application/library_shelf.dart';
 import 'package:fact_app/features/collection/presentation/library_chapter_look.dart';
@@ -74,7 +68,6 @@ import 'package:fact_app/features/facts/application/fact_speech_providers.dart';
 import 'package:fact_app/features/facts/domain/entities/fact.dart';
 import 'package:fact_app/features/facts/domain/entities/fact_media.dart';
 import 'package:fact_app/features/facts/domain/fact_prose.dart';
-import 'package:fact_app/features/facts/domain/spoken_fact_text.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_id.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_text.dart';
 import 'package:flutter/material.dart';
@@ -318,7 +311,7 @@ class LibraryReaderView extends ConsumerWidget {
           children: <Widget>[
             _ListenButton(
               label: strings.text('wallet.listen'),
-              onTap: () => _speak(ref, language),
+              onTap: () => _speak(ref),
             ),
             Flexible(
               child: Container(
@@ -511,29 +504,18 @@ class LibraryReaderView extends ConsumerWidget {
     );
   }
 
-  /// Schickt die Vorlesefassung dieser Seite an den Sprachdienst.
-  ///
-  /// Derselbe Weg wie in `fact_page.dart`, damit es eine Vorlesefassung gibt
-  /// und nicht zwei: der Text kommt aus `spokenFactText`, also ohne die
-  /// Zitat-Hochziffern, und die Sprache aus `spokenFactVersion` (P39): die
-  /// Stimme folgt dem Text, ein deutscher Fakt wird deutsch gelesen.
-  void _speak(WidgetRef ref, AppLanguage language) {
-    final SpokenFactVersion version = spokenFactVersion(
-      page.fact,
-      languageCode: language.code,
-      fallbackLanguageCode: AppLanguage.fallback.code,
-    );
-    reportDetached(
-      ref
-          .read(factSpeechProvider.notifier)
-          .speak(
-            factId: page.fact.id,
-            text: spokenFactText(version.content),
-            languageTag: speechLanguageTagFor(version.languageCode),
-          ),
-      origin: 'collection.reader.speak',
-    );
-  }
+  /// Liest diese Seite vor, mit den übrigen Geschichten der Stadt dahinter
+  /// (P131b, `setPlaylist` in `screen-wallet.jsx:1374`).
+  void _speak(WidgetRef ref) => reportDetached(
+    ref
+        .read(factSpeechProvider.notifier)
+        .read(
+          page.fact,
+          whole: true,
+          book: ref.read(libraryReaderOrderProvider(volume.cityKey)),
+        ),
+    origin: 'collection.reader.speak',
+  );
 
   static Color _color(String hex) =>
       Color(0xFF000000 | int.parse(hex.substring(1), radix: 16));

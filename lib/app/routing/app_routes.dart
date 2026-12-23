@@ -53,6 +53,7 @@ import 'package:fact_app/app/creator/creator_on_main_map.dart';
 import 'package:fact_app/app/daily/daily_city_links.dart';
 import 'package:fact_app/app/daily/map_daily_composition.dart';
 import 'package:fact_app/app/kiosk/avatar_outfit_composition.dart';
+import 'package:fact_app/app/kiosk/kiosk_nudge_composition.dart';
 import 'package:fact_app/app/moderation/moderation_composition.dart';
 import 'package:fact_app/app/new_features/new_features.dart';
 import 'package:fact_app/app/onboarding/onboarding_host.dart';
@@ -138,6 +139,7 @@ import 'package:fact_app/features/progression/domain/entities/ranked_player.dart
 import 'package:fact_app/features/progression/presentation/kiosk_look.dart';
 import 'package:fact_app/features/progression/presentation/medal_look.dart';
 import 'package:fact_app/features/progression/presentation/pages/kiosk_page.dart';
+import 'package:fact_app/features/progression/presentation/widgets/kiosk_nudge_card.dart';
 import 'package:fact_app/features/progression/presentation/widgets/leaderboard_section.dart';
 import 'package:fact_app/features/progression/presentation/widgets/level_path_sheet.dart';
 import 'package:fact_app/features/progression/presentation/widgets/medal_section.dart';
@@ -359,6 +361,13 @@ class MapRoute extends GoRouteData with $MapRoute {
               ),
             ),
           ),
+          // P131e: einmal der Hinweis auf den Kiosk, `app.jsx:1937`.
+          nudge: ref.watch(kioskNudgeOnMapProvider)
+              ? KioskNudgeCard(
+                  onOpenKiosk: () =>
+                      unawaited(const KioskRoute().push<void>(context)),
+                )
+              : null,
           // P35: „Alle Level ansehen“ in der Level-Blase. Das Blatt gehört
           // `progression`, die Blase `discovery`; Regel 8 lässt nur diesen
           // Adapter beide sehen.
