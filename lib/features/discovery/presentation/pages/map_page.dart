@@ -144,7 +144,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// ## Woher die Werte im Top-Chrome kommen
 ///
 /// Münzen, Level und Fortschritt kommen vom Server (P09), über
-/// `shownProgressProvider` und `shownLevelProvider`. Die Stadt-Pille zeigt
+/// `knownProgressProvider` und `knownLevelProvider`. Die Stadt-Pille zeigt
 /// `currentCityProvider` (P11), also die Stadt an der Kartenmitte, und
 /// „Unterwegs“, wenn dort keine ist. Ein Tipp auf sie öffnet das
 /// Städte-Blatt (P42), siehe [MapPage.onShowCities].
@@ -1473,12 +1473,13 @@ class _MapPageState extends ConsumerState<MapPage> {
                   .watch(currentCityProvider)
                   ?.nameIn(ref.watch(appLanguageProvider).code) ??
               ref.watch(appStringsProvider).text('map.cityNone'),
-          coins: ref.watch(shownProgressProvider).coinBalance,
-          level: ref.watch(shownLevelProvider).level,
-          levelPercent: ref.watch(shownLevelProvider).percent,
+          // E-330: ohne Netz der letzte bekannte Stand, sonst ein Strich.
+          coins: ref.watch(knownProgressProvider)?.coinBalance,
+          level: ref.watch(knownLevelProvider)?.level,
+          levelPercent: ref.watch(knownLevelProvider)?.percent ?? 0,
           // P35: die Level-Blase rechnet „Noch N Geschichten“ aus der
           // XP-Zahl, die auch Level und Prozent liefert.
-          xp: ref.watch(shownProgressProvider).xp,
+          xp: ref.watch(knownProgressProvider)?.xp,
           onShowAllLevels: widget.onShowLevelPath,
           onOpenKiosk: widget.onOpenKiosk,
           mode: mode,

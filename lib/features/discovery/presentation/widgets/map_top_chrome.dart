@@ -172,17 +172,23 @@ class MapTopChrome extends ConsumerStatefulWidget {
   final String cityName;
 
   /// Der Münzstand, `screen-map.jsx:727`.
-  final int coins;
+  ///
+  /// `null` heißt unbekannt (P117, E-330): dann steht ein Strich da.
+  final int? coins;
 
   /// Die Levelnummer, `screen-map.jsx:741`.
-  final int level;
+  ///
+  /// `null` heißt unbekannt (P117, E-330): dann steht ein Strich da.
+  final int? level;
 
   /// Fortschritt im Level in Prozent, `screen-map.jsx:732`.
   final double levelPercent;
 
   /// Die XP-Zahl, aus der die Level-Blase „Noch N Geschichten“ rechnet
   /// (P35). [level] und [levelPercent] kommen aus derselben Zahl.
-  final int xp;
+  ///
+  /// `null` heißt unbekannt, wie bei [level].
+  final int? xp;
 
   /// Ziel von „Alle Level ansehen“ in der Level-Blase, `fact-open-levels`
   /// in der Quelle (`screen-map.jsx:5075`). `null` heißt: kein Knopf.
@@ -383,14 +389,18 @@ class _MapTopChromeState extends ConsumerState<MapTopChrome> {
                     isCompassDead: isCompassDead,
                     onCompassTap: onCompassTap,
                     compassTooltip: strings.text(compassLabelKey),
-                    coinsLabel: strings.text(
-                      'map.coinsAria',
-                      params: <String, String>{'n': '$coins'},
-                    ),
-                    levelLabel: strings.text(
-                      'map.levelAria',
-                      params: <String, String>{'n': '$level'},
-                    ),
+                    coinsLabel: coins == null
+                        ? strings.text('map.coinsUnknownAria')
+                        : strings.text(
+                            'map.coinsAria',
+                            params: <String, String>{'n': '$coins'},
+                          ),
+                    levelLabel: level == null
+                        ? strings.text('map.levelUnknownAria')
+                        : strings.text(
+                            'map.levelAria',
+                            params: <String, String>{'n': '$level'},
+                          ),
                     onCoinsTap: () => _toggle(_MapInfoTopic.coins),
                     onLevelTap: () => _toggle(_MapInfoTopic.level),
                     coinsLink: _coinsLink,

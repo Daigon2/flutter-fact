@@ -87,6 +87,12 @@ void main() {
         'login.confirmResendNetwork',
         // Zahl ohne Netz und ohne gemerkten Stand (P117, E-330).
         'standing.unknownAria',
+        'standing.stale',
+        'standing.unknown',
+        'map.coinsUnknownAria',
+        'map.levelUnknownAria',
+        'map.levelPop.unknown',
+        'kiosk.balanceUnknown',
         // Unbekannte Kategorie (P48), Schnitzeljagd ohne Freunde (P50, J35).
         'cat.unknown',
         'challenge.hero.descSolo',

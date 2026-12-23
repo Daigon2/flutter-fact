@@ -15,6 +15,7 @@ import 'package:fact_app/features/facts/data/key_value_read_days_store.dart';
 import 'package:fact_app/features/facts/domain/collected_facts_store.dart';
 import 'package:fact_app/features/facts/domain/entities/fact.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_id.dart';
+import 'package:fact_app/features/identity/data/key_value_last_username_store.dart';
 import 'package:fact_app/features/identity/domain/entities/auth_session.dart';
 import 'package:fact_app/features/identity/domain/first_launch_store.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/auth_providers.dart';
@@ -26,6 +27,7 @@ import 'package:fact_app/features/progression/application/leaderboard_providers.
 import 'package:fact_app/features/progression/application/medal_flair_providers.dart';
 import 'package:fact_app/features/progression/application/medal_providers.dart';
 import 'package:fact_app/features/progression/application/progress_providers.dart';
+import 'package:fact_app/features/progression/data/key_value_last_standing_store.dart';
 import 'package:fact_app/features/progression/domain/entities/medal_board.dart';
 import 'package:fact_app/features/progression/domain/entities/progress_snapshot.dart';
 import 'package:fact_app/features/progression/domain/kiosk.dart';
@@ -70,9 +72,11 @@ void main() {
     MedalBoard? board,
     MedalShowcase? showcase,
     Map<String, String> worn = const <String, String>{},
+    bool offline = false,
   }) async {
     auth = FakeAuthRepository(initial: session)
-      ..ownUsernames['user-1'] = username;
+      ..ownUsernames['user-1'] = username
+      ..ownUsernameFailure = offline ? StateError('offline') : null;
     addTearDown(auth.close);
     tester.view
       ..physicalSize = screen * 3
@@ -83,7 +87,15 @@ void main() {
     addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
     await tester.pumpWidget(
       ProviderScope(
+        key: UniqueKey(),
+        retry: (int count, Object error) => null,
         overrides: [
+          lastStandingStoreProvider.overrideWithValue(
+            KeyValueLastStandingStore(device),
+          ),
+          lastUsernameStoreProvider.overrideWithValue(
+            KeyValueLastUsernameStore(device),
+          ),
           languagePreferenceStoreProvider.overrideWithValue(
             InMemoryLanguagePreferenceStore(language),
           ),
@@ -106,7 +118,9 @@ void main() {
             FakeShowcaseRepository()
               ..byAccount.addAll(<String, MedalShowcase>{'user-1': ?showcase}),
           ),
-          progressRepositoryProvider.overrideWithValue(_Coins(coins)),
+          progressRepositoryProvider.overrideWithValue(
+            _Coins(coins, offline: offline),
+          ),
           kioskRepositoryProvider.overrideWithValue(
             FakeKioskRepository()
               ..equipments['user-1'] = KioskEquipment(
@@ -266,6 +280,69 @@ void main() {
       );
       expect(find.bySemanticsLabel(RegExp('^Vitrine:')), findsNothing);
       semantics.dispose();
+    });
+  });
+
+  group('Start ohne Netz (E-330)', () {
+    const String stale =
+        'Gerade nicht aktualisiert. Das ist der Stand vom letzten Mal.';
+    const String unknown =
+        'Dein Stand ließ sich nicht laden. Hast du gerade Netz?';
+
+    testWidgets('Name und Coins vom letzten Mal, mit einem Satz dazu', (
+      tester,
+    ) async {
+      await pumpApp(tester, session: signedIn, username: 'janek', coins: 340);
+      expect(find.text(stale), findsNothing);
+
+      await pumpApp(tester, session: signedIn, offline: true);
+      expect(inPassport(find.text('janek')), findsOneWidget);
+      expect(inPassport(find.text('340')), findsOneWidget);
+      expect(inPassport(find.text(stale)), findsOneWidget);
+      expect(find.text('🪙 340'), findsOneWidget);
+    });
+
+    testWidgets('nie gesehen: Striche statt 0 und statt eines leeren Namens', (
+      tester,
+    ) async {
+      final SemanticsHandle semantics = tester.ensureSemantics();
+      await pumpApp(tester, session: signedIn, offline: true, collected: 2);
+
+      expect(inPassport(find.text('–')), findsNWidgets(2));
+      expect(inPassport(find.text('0')), findsNothing);
+      expect(inPassport(find.text('Entdecker')), findsNothing);
+      expect(inPassport(find.text(unknown)), findsOneWidget);
+      expect(
+        find.bySemanticsLabel('Benutzername: noch nicht bekannt'),
+        findsOneWidget,
+      );
+      expect(
+        find.bySemanticsLabel('Coins: noch nicht bekannt'),
+        findsOneWidget,
+      );
+      expect(find.text('🪙 0'), findsNothing);
+      await expectMeetsGuidelines(tester, skip: guidelinesAwaitingDecision);
+      semantics.dispose();
+    });
+
+    testWidgets('auf Englisch', (tester) async {
+      await pumpApp(
+        tester,
+        session: signedIn,
+        offline: true,
+        language: AppLanguage.en,
+      );
+      expect(
+        inPassport(find.text('We couldn’t load your numbers. Are you online?')),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('ein Gast sieht keinen Hinweis', (tester) async {
+      await pumpApp(tester, offline: true);
+      expect(inPassport(find.text('0')), findsWidgets);
+      expect(find.text(stale), findsNothing);
+      expect(find.text(unknown), findsNothing);
     });
   });
 
@@ -504,11 +581,13 @@ class _Settled extends MapSettledNotifier {
 
 /// Ein Konto mit [coins] Münzen.
 final class _Coins implements ProgressRepository {
-  const _Coins(this.coins);
+  const _Coins(this.coins, {this.offline = false});
 
   final int coins;
+  final bool offline;
 
   @override
-  Future<ProgressSnapshot> read(String userId) async =>
-      ProgressSnapshot(coinBalance: coins, xp: 0, score: 0);
+  Future<ProgressSnapshot> read(String userId) async => offline
+      ? throw const ProgressUnavailable('SocketException')
+      : ProgressSnapshot(coinBalance: coins, xp: 0, score: 0);
 }

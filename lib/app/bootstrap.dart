@@ -28,6 +28,8 @@ import 'package:fact_app/features/city/data/supabase_city_repository.dart';
 import 'package:fact_app/features/city/domain/value_objects/city_point.dart';
 import 'package:fact_app/features/collection/application/collect_fact_service.dart';
 import 'package:fact_app/features/collection/application/library_kiosk_look.dart';
+import 'package:fact_app/features/collection/application/library_providers.dart';
+import 'package:fact_app/features/collection/data/repositories/key_value_last_city_count_store.dart';
 import 'package:fact_app/features/collection/data/repositories/supabase_collection_repository.dart';
 import 'package:fact_app/features/creator/application/creator_providers.dart';
 import 'package:fact_app/features/creator/application/place_search_providers.dart';
@@ -63,6 +65,7 @@ import 'package:fact_app/features/facts/data/repositories/supabase_fact_reposito
 import 'package:fact_app/features/facts/data/repositories/supabase_saved_facts_repository.dart';
 import 'package:fact_app/features/identity/data/datasources/remote/supabase_auth_remote_data_source.dart';
 import 'package:fact_app/features/identity/data/key_value_first_launch_store.dart';
+import 'package:fact_app/features/identity/data/key_value_last_username_store.dart';
 import 'package:fact_app/features/identity/data/password_reset_link.dart';
 import 'package:fact_app/features/identity/data/repositories/supabase_auth_repository.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/auth_providers.dart';
@@ -74,6 +77,7 @@ import 'package:fact_app/features/progression/application/leaderboard_providers.
 import 'package:fact_app/features/progression/application/medal_flair_providers.dart';
 import 'package:fact_app/features/progression/application/medal_providers.dart';
 import 'package:fact_app/features/progression/application/progress_providers.dart';
+import 'package:fact_app/features/progression/data/key_value_last_standing_store.dart';
 import 'package:fact_app/features/progression/data/key_value_level_up_seen_store.dart';
 import 'package:fact_app/features/progression/data/key_value_medal_seen_store.dart';
 import 'package:fact_app/features/progression/data/supabase_kiosk_repository.dart';
@@ -427,6 +431,16 @@ List<Override> productionOverrides({
     // der gemeldeten Level am Gerät.
     kioskRepositoryProvider.overrideWith(
       (ref) => SupabaseKioskRepository(ref.watch(supabaseClientProvider)),
+    ),
+    // P117, E-330: der letzte bekannte Stand für den Start ohne Netz.
+    lastStandingStoreProvider.overrideWithValue(
+      KeyValueLastStandingStore(preferences),
+    ),
+    lastUsernameStoreProvider.overrideWithValue(
+      KeyValueLastUsernameStore(preferences),
+    ),
+    lastCityCountStoreProvider.overrideWithValue(
+      KeyValueLastCityCountStore(preferences),
     ),
     levelUpSeenStoreProvider.overrideWithValue(
       KeyValueLevelUpSeenStore(preferences),

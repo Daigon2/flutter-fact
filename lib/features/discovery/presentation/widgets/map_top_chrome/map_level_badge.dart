@@ -22,7 +22,9 @@ class MapLevelBadge extends StatelessWidget {
   final MapChromePalette palette;
 
   /// Die angezeigte Levelnummer.
-  final int level;
+  ///
+  /// `null` heißt unbekannt (P117, E-330): dann steht ein Strich da.
+  final int? level;
 
   /// Fortschritt im Level in Prozent, 0 bis 100.
   final double percent;
@@ -62,7 +64,7 @@ class MapLevelBadge extends StatelessWidget {
             ),
             child: Center(
               child: Text(
-                '$level',
+                '${level ?? '–'}',
                 // `fontWeight: 900, fontSize: 15`, `:740`.
                 style: FactTypography.emphasis.copyWith(
                   fontSize: 15,

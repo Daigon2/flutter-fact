@@ -1,6 +1,8 @@
+import 'package:fact_app/core/async/detached_work.dart';
 import 'package:fact_app/core/diagnostics/diagnostic_sink.dart';
 import 'package:fact_app/core/diagnostics/diagnostics_providers.dart';
 import 'package:fact_app/features/identity/domain/entities/auth_session.dart';
+import 'package:fact_app/features/identity/domain/last_username_store.dart';
 import 'package:fact_app/features/identity/domain/repositories/auth_repository.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -42,8 +44,28 @@ final authRepositoryProvider = Provider<AuthRepository>(
 /// auf die Sitzung behielte Riverpod beim Neuladen den vorigen Wert, und B
 /// sähe den Namen von A (E-100). `autoDispose`, damit ein nachgetragener Name
 /// beim nächsten Öffnen erscheint.
-final ownUsernameProvider = FutureProvider.autoDispose.family<String?, String>(
-  (ref, String userId) => ref.watch(authRepositoryProvider).ownUsername(userId),
+final ownUsernameProvider = FutureProvider.autoDispose.family<String?, String>((
+  ref,
+  String userId,
+) async {
+  final String? name = await ref
+      .watch(authRepositoryProvider)
+      .ownUsername(userId);
+  // P117, E-330. Nicht mehr nach dem Abmelden: das Löschen am Gerät lief dann
+  // schon.
+  if (ref.mounted && ref.read(authSessionProvider).userId == userId) {
+    reportDetached(
+      ref.read(lastUsernameStoreProvider).write(userId, name),
+      origin: 'identity.last_username',
+    );
+  }
+  return name;
+});
+
+/// Der zuletzt bekannte Name je Konto. Die Komposition setzt den
+/// Gerätespeicher ein.
+final lastUsernameStoreProvider = Provider<LastUsernameStore>(
+  (ref) => InMemoryLastUsernameStore(),
 );
 
 /// Wer gerade angemeldet ist.

@@ -210,9 +210,19 @@ class FakeAuthRepository implements AuthRepository {
   /// Jede Anfrage an [ownUsername], in Reihenfolge.
   final List<String> ownUsernameRequests = <String>[];
 
+  /// Hält die Antwort von [ownUsername] zurück.
+  Completer<void>? ownUsernameGate;
+
+  /// Der Fehler, den [ownUsername] wirft, etwa ohne Netz.
+  Object? ownUsernameFailure;
+
   @override
   Future<String?> ownUsername(String userId) async {
     ownUsernameRequests.add(userId);
+    await ownUsernameGate?.future;
+    if (ownUsernameFailure case final Object failure) {
+      throw failure;
+    }
     return ownUsernames[userId];
   }
 

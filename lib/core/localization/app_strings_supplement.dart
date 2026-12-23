@@ -63,6 +63,17 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     // Eine Zahl, die ohne Netz weder geladen noch gemerkt ist (P117, E-330).
     // Zu sehen ist ein Strich, vorgelesen wird dieser Satz.
     'standing.unknownAria': '{what}: noch nicht bekannt',
+    'standing.stale':
+        'Gerade nicht aktualisiert. Das ist der Stand vom letzten Mal.',
+    'standing.unknown':
+        'Dein Stand ließ sich nicht laden. Hast du gerade Netz?',
+    'map.coinsUnknownAria':
+        'Coins: noch nicht bekannt. Tippen für eine Erklärung',
+    'map.levelUnknownAria': 'Level noch nicht bekannt',
+    'map.levelPop.unknown':
+        'Dein Level ist noch nicht geladen. Dafür braucht die App kurz Netz.',
+    'kiosk.balanceUnknown':
+        'Wie viele Coins du hast, ist gerade nicht bekannt.',
     // Kategorie, die diese App-Version nicht kennt: Kapitel im Reisebuch, und
     // Name in Karte und Akte, falls der Server keinen mitschickt (P48).
     'cat.unknown': 'Weitere',
@@ -939,6 +950,14 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'login.confirmResendNetwork':
         'The server didn’t answer. Are you online? If so, try again.',
     'standing.unknownAria': '{what}: not known yet',
+    'standing.stale':
+        'Couldn’t refresh just now. These are your numbers from last time.',
+    'standing.unknown': 'We couldn’t load your numbers. Are you online?',
+    'map.coinsUnknownAria': 'Coins: not known yet. Tap for an explanation',
+    'map.levelUnknownAria': 'Level not known yet',
+    'map.levelPop.unknown':
+        'Your level hasn’t loaded yet. The app needs a moment online for that.',
+    'kiosk.balanceUnknown': 'We can’t tell how many coins you have right now.',
     'cat.unknown': 'Other',
     'challenge.hero.descSolo':
         'Crack the clues, solve riddles on the spot and collect facts as you go.',

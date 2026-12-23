@@ -17,6 +17,7 @@ import 'package:fact_app/core/preferences/key_value_store.dart';
 import 'package:fact_app/features/challenges/application/active_hunt_providers.dart';
 import 'package:fact_app/features/challenges/data/key_value_active_hunt_store.dart';
 import 'package:fact_app/features/collection/application/collection_sync.dart';
+import 'package:fact_app/features/collection/data/repositories/key_value_last_city_count_store.dart';
 import 'package:fact_app/features/creator/data/key_value_creator_draft_store.dart';
 import 'package:fact_app/features/daily/data/key_value_daily_zone_version_store.dart';
 import 'package:fact_app/features/daily/data/key_value_trip_wishlist_store.dart';
@@ -24,8 +25,10 @@ import 'package:fact_app/features/facts/application/read_days_providers.dart';
 import 'package:fact_app/features/facts/data/key_value_collected_facts_store.dart';
 import 'package:fact_app/features/facts/data/key_value_read_days_store.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_id.dart';
+import 'package:fact_app/features/identity/data/key_value_last_username_store.dart';
 import 'package:fact_app/features/identity/domain/entities/auth_session.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/auth_providers.dart';
+import 'package:fact_app/features/progression/data/key_value_last_standing_store.dart';
 import 'package:fact_app/features/progression/data/key_value_level_up_seen_store.dart';
 import 'package:fact_app/features/progression/data/key_value_medal_seen_store.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -75,6 +78,11 @@ List<String> accountScopedKeys(String userId) => <String>[
   // P66: der Creator-Entwurf des Kontos. Die PWA nimmt
   // `fact_creator_draft` beim Abmelden nicht mit (E-174).
   KeyValueCreatorDraftStore.storageKeyFor(userId),
+  // P117: der letzte bekannte Stand, den die App ohne Netz zeigt.
+  KeyValueLastStandingStore.progressKeyFor(userId),
+  KeyValueLastStandingStore.medalsKeyFor(userId),
+  KeyValueLastUsernameStore.storageKeyFor(userId),
+  KeyValueLastCityCountStore.storageKeyFor(userId),
   // P110: verworfene Einreichungen, die noch zurückzuziehen sind.
   KeyValueCreatorDraftStore.discardedKeyFor(userId),
 ];

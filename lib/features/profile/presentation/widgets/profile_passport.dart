@@ -14,6 +14,7 @@ final class ProfilePassportFacts {
     required this.streakDays,
     this.username,
     this.usernameKnown = true,
+    this.note,
     this.medalFrame,
     this.medalFrameTier,
     this.sealed = false,
@@ -32,15 +33,21 @@ final class ProfilePassportFacts {
   /// Der Benutzername, `null` ohne Namen.
   final String? username;
 
-  /// `false`, solange der Name noch geladen wird. Dann bleibt die Zeile leer,
-  /// statt kurz „Entdecker“ zu zeigen.
+  /// `false`, solange der Name weder geladen noch von früher bekannt ist. Dann
+  /// bleibt die Zeile leer, statt „Entdecker“ zu behaupten; steht eine [note]
+  /// da, zeigt sie einen Strich.
   final bool usernameKnown;
+
+  /// Ein Satz unter den Zahlen, wenn sie gerade nicht vom Server kommen (P117,
+  /// E-330).
+  final String? note;
 
   /// Gesammelte Fakten.
   final int facts;
 
-  /// Münzen, wie der Server sie führt.
-  final int coins;
+  /// Münzen, wie der Server sie führt. `null` heißt unbekannt: dann steht ein
+  /// Strich da und keine Null (P117, E-330).
+  final int? coins;
 
   /// Tage in Folge mit einer gelesenen Geschichte.
   final int streakDays;
@@ -159,6 +166,18 @@ class ProfilePassport extends StatelessWidget {
           const Divider(height: 1, thickness: 1, color: _line),
           const SizedBox(height: 12),
           _numbers(),
+          if (isSignedIn && facts.note != null) ...<Widget>[
+            const SizedBox(height: 10),
+            Text(
+              facts.note!,
+              textAlign: TextAlign.center,
+              style: FactTypography.bodyText.copyWith(
+                fontSize: 13,
+                height: 1.4,
+                color: _white,
+              ),
+            ),
+          ],
           const SizedBox(height: 12),
           const Divider(height: 1, thickness: 1, color: _line),
           const SizedBox(height: 12),
@@ -238,7 +257,9 @@ class ProfilePassport extends StatelessWidget {
         ? strings.text('profil.guest')
         : facts.usernameKnown
         ? facts.username ?? strings.text('profil.explorer')
-        : '';
+        : facts.note == null
+        ? ''
+        : '–';
     final Widget figureBox = Container(
       width: 56,
       height: 56,
@@ -270,6 +291,9 @@ class ProfilePassport extends StatelessWidget {
                   Flexible(
                     child: Text(
                       name,
+                      semanticsLabel: name == '–'
+                          ? _unknown(strings.text('username.label'))
+                          : null,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: FactTypography.displayTitle.copyWith(
@@ -397,13 +421,18 @@ class ProfilePassport extends StatelessWidget {
     ],
   );
 
+  String _unknown(String what) => strings.text(
+    'standing.unknownAria',
+    params: <String, String>{'what': what},
+  );
+
   /// Zahl und Bedeutung als eine Ansage, „12 Fakten“, statt drei einzelner
   /// Teile mit einem Emoji vorneweg.
-  Widget _number(String icon, int value, String labelKey) {
+  Widget _number(String icon, int? value, String labelKey) {
     final String label = strings.text(labelKey);
     return Semantics(
       container: true,
-      label: '$value $label',
+      label: value == null ? _unknown(label) : '$value $label',
       excludeSemantics: true,
       child: Column(
         children: <Widget>[
@@ -414,7 +443,7 @@ class ProfilePassport extends StatelessWidget {
           ),
           const SizedBox(height: 2),
           Text(
-            '$value',
+            '${value ?? '–'}',
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: FactTypography.displayTitle.copyWith(

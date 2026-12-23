@@ -50,10 +50,14 @@ class MapTopRightColumn extends StatelessWidget {
   final MapChromePalette palette;
 
   /// Der Münzstand.
-  final int coins;
+  ///
+  /// `null` heißt unbekannt (P117, E-330): dann steht ein Strich da.
+  final int? coins;
 
   /// Die Levelnummer.
-  final int level;
+  ///
+  /// `null` heißt unbekannt (P117, E-330): dann steht ein Strich da.
+  final int? level;
 
   /// Fortschritt im Level in Prozent.
   final double levelPercent;
