@@ -4,9 +4,12 @@ import 'package:fact_app/features/creator/application/place_search_providers.dar
 import 'package:fact_app/features/creator/domain/place_search.dart';
 import 'package:fact_app/features/creator/domain/story_draft.dart';
 import 'package:fact_app/features/creator/domain/story_place.dart';
+import 'package:fact_app/features/creator/domain/submission_repository.dart';
 import 'package:fact_app/features/creator/presentation/creator_place_text.dart';
 import 'package:fact_app/features/creator/presentation/notifiers/creator_position_provider.dart';
 import 'package:fact_app/features/creator/presentation/widgets/creator_chrome.dart';
+import 'package:fact_app/features/creator/presentation/widgets/creator_finish.dart';
+import 'package:fact_app/features/creator/presentation/widgets/creator_name.dart';
 import 'package:fact_app/features/creator/presentation/widgets/creator_search.dart';
 import 'package:fact_app/features/creator/presentation/widgets/creator_where.dart';
 import 'package:fact_app/features/creator/presentation/widgets/creator_write.dart';
@@ -139,6 +142,47 @@ void main() {
     expect(find.byKey(CreatorSearch.fieldKey), findsNothing);
     expect(find.text('Wo ist es passiert?'), findsWidgets);
     expect(find.byKey(CreatorSearch.ownKey), findsOneWidget);
+  });
+
+  testWidgets('der eigene Standort übersteht einen Neustart nach verlorener '
+      'Antwort: auf dem Server bleibt eine Geschichte (E-278)', (tester) async {
+    await phone.pump(tester);
+    phone.locate(48.13716, 11.57549);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(CreatorWhere.confirmKey));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(CreatorWrite.bodyKey), 'x' * 80);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(CreatorWrite.nextKey));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(CreatorName.titleKey), 'Klavier');
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(CreatorName.nextKey));
+    await tester.pumpAndSettle();
+    // Gespeichert ist sie, nur weiß die App das nicht.
+    phone.server.failSave = SubmissionFailureKind.unavailable;
+    await tester.tap(find.byKey(CreatorPreview.sendKey));
+    await tester.pumpAndSettle();
+    expect(phone.server.created, 1);
+    phone.server.failSave = null;
+
+    // Die App startet neu und steht zehn Zentimeter weiter.
+    await tester.pumpWidget(const SizedBox());
+    phone.locate(48.137161, 11.57549);
+    await phone.pump(tester);
+    phone.locate(48.137161, 11.57549);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(CreatorPreview.sendKey));
+    await tester.pumpAndSettle();
+    expect(phone.server.created, 1);
+    expect(phone.server.submitted, 1);
+    expect(phone.server.payloads.single, contains('48.13716,'));
+    final List<String> saves = <String>[
+      for (final String call in phone.server.calls)
+        if (call.startsWith('save')) call,
+    ];
+    expect(saves, hasLength(2));
+    expect(saves.toSet(), hasLength(1));
   });
 
   testWidgets('beginnt am eigenen Standort, legt ihn aber erst mit dem Knopf '
