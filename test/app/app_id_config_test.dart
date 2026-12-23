@@ -28,7 +28,7 @@ void main() {
         'android/app/src/main/kotlin/com/factguide/app/MainActivity.kt',
       );
       expect(activity.existsSync(), isTrue);
-      expect(activity.readAsStringSync(), startsWith('package $appId\n'));
+      expect(activity.readAsLinesSync().first, 'package $appId');
       expect(
         Directory('android/app/src/main/kotlin/de').existsSync(),
         isFalse,
