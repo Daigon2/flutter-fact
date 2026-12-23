@@ -169,7 +169,7 @@ void main() {
 
     await pump(
       tester,
-      invite: const MapDailyInvite(headline: 'T', duringTour: true),
+      invite: const MapDailyInvite(headline: 'T', duringTutorial: true),
     );
     expect(balloon, findsNothing);
   });

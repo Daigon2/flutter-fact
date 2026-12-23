@@ -5,7 +5,7 @@ import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/longest_word.dart';
-import 'package:fact_app/features/challenges/presentation/challenge_genre.dart';
+import 'package:fact_app/features/facts/application/fact_topic.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -65,14 +65,13 @@ class ChallengeGenreFilter extends ConsumerWidget {
   static const Key hintKey = Key('challenge-genre-hint');
 
   /// Die Kachel zu [genre], für Tests.
-  static Key tileKey(ChallengeGenre genre) =>
-      Key('challenge-genre-${genre.name}');
+  static Key tileKey(FactTopic genre) => Key('challenge-genre-${genre.name}');
 
   /// Die gewählten Themen. Leer heißt: kein Filter.
-  final Set<ChallengeGenre> selected;
+  final Set<FactTopic> selected;
 
   /// Schaltet ein Thema um, `:1973`.
-  final ValueChanged<ChallengeGenre> onToggle;
+  final ValueChanged<FactTopic> onToggle;
 
   /// Leert die Auswahl.
   ///
@@ -162,9 +161,9 @@ class ChallengeGenreFilter extends ConsumerWidget {
   /// gleich hoch macht und „Persönlichkeit" mehr Zeilen braucht als „Natur".
   Widget _grid(AppStrings strings, FactColors colors) => LayoutBuilder(
     builder: (BuildContext context, BoxConstraints constraints) {
-      final double longest = ChallengeGenre.values
+      final double longest = FactTopic.values
           .map(
-            (ChallengeGenre genre) => longestWordWidth(
+            (FactTopic genre) => longestWordWidth(
               context,
               strings.text(genre.labelKey),
               _labelStyle(colors.ink),
@@ -184,7 +183,7 @@ class ChallengeGenreFilter extends ConsumerWidget {
   );
 
   Widget _rows(int columns, AppStrings strings, FactColors colors) {
-    final List<ChallengeGenre> genres = ChallengeGenre.values;
+    final List<FactTopic> genres = FactTopic.values;
     final List<Widget> rows = <Widget>[];
     for (int start = 0; start < genres.length; start += columns) {
       if (rows.isNotEmpty) {
@@ -214,7 +213,7 @@ class ChallengeGenreFilter extends ConsumerWidget {
   TextStyle _labelStyle(Color color) =>
       FactTypography.heading.copyWith(fontSize: 11, height: 1.2, color: color);
 
-  Widget _tile(ChallengeGenre genre, AppStrings strings, FactColors colors) {
+  Widget _tile(FactTopic genre, AppStrings strings, FactColors colors) {
     final bool on = selected.contains(genre);
     return GestureDetector(
       key: tileKey(genre),

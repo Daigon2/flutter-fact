@@ -1,6 +1,8 @@
 import 'package:fact_app/app/account/account_data_wipe.dart';
 import 'package:fact_app/app/account/account_deletion_marker.dart';
 import 'package:fact_app/app/app.dart';
+import 'package:fact_app/app/broken_screen.dart';
+import 'package:fact_app/app/comments/comments_composition.dart';
 import 'package:fact_app/app/creator/creator_account.dart';
 import 'package:fact_app/app/creator/creator_city.dart';
 import 'package:fact_app/app/creator/place_search_choice.dart';
@@ -12,7 +14,7 @@ import 'package:fact_app/app/launch/launch_veil.dart';
 import 'package:fact_app/app/licenses/bundled_licenses.dart';
 import 'package:fact_app/app/moderation/moderation_composition.dart';
 import 'package:fact_app/app/new_features/new_features.dart';
-import 'package:fact_app/app/onboarding/key_value_tour_store.dart';
+import 'package:fact_app/app/onboarding/key_value_tutorial_store.dart';
 import 'package:fact_app/app/onboarding/onboarding_providers.dart';
 import 'package:fact_app/app/startup_failure_app.dart';
 import 'package:fact_app/core/diagnostics/diagnostics_providers.dart';
@@ -33,6 +35,11 @@ import 'package:fact_app/features/collection/application/library_providers.dart'
 import 'package:fact_app/features/collection/data/repositories/key_value_last_city_count_store.dart';
 import 'package:fact_app/features/collection/data/repositories/key_value_last_read_store.dart';
 import 'package:fact_app/features/collection/data/repositories/supabase_collection_repository.dart';
+import 'package:fact_app/features/comments/application/comment_providers.dart';
+import 'package:fact_app/features/comments/data/supabase_comment_repository.dart';
+import 'package:fact_app/features/comments/data/supabase_comment_review_repository.dart';
+import 'package:fact_app/features/comments/domain/repositories/comment_repository.dart';
+import 'package:fact_app/features/comments/domain/repositories/comment_review_repository.dart';
 import 'package:fact_app/features/creator/application/creator_providers.dart';
 import 'package:fact_app/features/creator/application/place_search_providers.dart';
 import 'package:fact_app/features/creator/application/story_name_providers.dart';
@@ -74,11 +81,13 @@ import 'package:fact_app/features/identity/presentation/notifiers/auth_providers
 import 'package:fact_app/features/identity/presentation/notifiers/first_launch_providers.dart';
 import 'package:fact_app/features/moderation/application/moderation_providers.dart';
 import 'package:fact_app/features/moderation/data/supabase_moderation_repository.dart';
+import 'package:fact_app/features/progression/application/kiosk_nudge_provider.dart';
 import 'package:fact_app/features/progression/application/kiosk_providers.dart';
 import 'package:fact_app/features/progression/application/leaderboard_providers.dart';
 import 'package:fact_app/features/progression/application/medal_flair_providers.dart';
 import 'package:fact_app/features/progression/application/medal_providers.dart';
 import 'package:fact_app/features/progression/application/progress_providers.dart';
+import 'package:fact_app/features/progression/data/key_value_kiosk_nudge_store.dart';
 import 'package:fact_app/features/progression/data/key_value_last_standing_store.dart';
 import 'package:fact_app/features/progression/data/key_value_level_up_seen_store.dart';
 import 'package:fact_app/features/progression/data/key_value_medal_seen_store.dart';
@@ -89,6 +98,7 @@ import 'package:fact_app/features/progression/data/supabase_progress_repository.
 import 'package:fact_app/features/progression/data/supabase_showcase_repository.dart';
 import 'package:fact_app/features/puzzles/application/puzzle_providers.dart';
 import 'package:fact_app/features/puzzles/data/repositories/supabase_puzzle_repository.dart';
+import 'package:fact_app/features/puzzles/domain/repositories/picture_puzzle_repository.dart';
 import 'package:fact_app/features/settings/application/appearance_providers.dart';
 import 'package:fact_app/features/settings/application/audio_mode_providers.dart';
 import 'package:fact_app/features/settings/application/audio_settings_providers.dart';
@@ -99,6 +109,8 @@ import 'package:fact_app/features/settings/data/key_value_audio_settings_store.d
 import 'package:fact_app/features/settings/data/key_value_language_preference_store.dart';
 import 'package:fact_app/features/settings/data/key_value_text_size_store.dart';
 import 'package:fact_app/features/settings/domain/appearance.dart';
+import 'package:fact_app/features/tours/application/active_tour_providers.dart';
+import 'package:fact_app/features/tours/data/key_value_active_tour_store.dart';
 import 'package:fact_app/map/presentation/avatar/avatar_motion.dart';
 import 'package:fact_app/map/presentation/avatar/avatar_providers.dart';
 import 'package:fact_app/services/audio/audioplayers_tone_service.dart';
@@ -112,6 +124,8 @@ import 'package:fact_app/services/links/url_launcher_link_opener.dart';
 import 'package:fact_app/services/location/device_position.dart';
 import 'package:fact_app/services/location/geolocator_location_service.dart';
 import 'package:fact_app/services/location/location_providers.dart';
+import 'package:fact_app/services/orientation/orientation_providers.dart';
+import 'package:fact_app/services/orientation/rotation_sensor_orientation_service.dart';
 import 'package:fact_app/services/preferences/shared_preferences_key_value_store.dart';
 import 'package:fact_app/services/reachability/server_reachability.dart';
 import 'package:fact_app/services/reachability/socket_server_probe.dart';
@@ -195,6 +209,9 @@ Future<void> bootstrap({
   // P74: der Link aus der Passwort-Mail kommt beim Kaltstart schon während
   // `initializeSupabase`. Der Briefkasten hebt ihn auf, bis die Anmeldung
   // zuhört, und muss deshalb vor dem SDK stehen.
+  // P131d: statt der grauen Fläche, wenn später ein Bildschirm bricht.
+  installBrokenScreen(debugBuild: kDebugMode);
+
   final PasswordResetLinkInbox passwordResetLinks = PasswordResetLinkInbox();
   try {
     await initializeSupabase(
@@ -242,7 +259,7 @@ Future<void> bootstrap({
 
 /// Markiert das Gerät für die Neulingsfrage des Tutorials (P33).
 ///
-/// Hier und nicht in `KeyValueTourStore`, weil nur die Komposition die
+/// Hier und nicht in `KeyValueTutorialStore`, weil nur die Komposition die
 /// Schlüssel der anderen Speicher kennt: „schon benutzt“ heißt wie in der
 /// Quelle (`app.jsx:90-91`) Startbildschirm gesehen, Tour gesehen oder als
 /// Gast etwas gesammelt. `fact_user` der Quelle gibt es hier nicht; die
@@ -250,7 +267,7 @@ Future<void> bootstrap({
 Future<void> markTourDevice(
   KeyValueStore preferences, {
   required DateTime now,
-}) => KeyValueTourStore(preferences).markDevice(
+}) => KeyValueTutorialStore(preferences).markDevice(
   now: now,
   usedBeforeKeys: const <String>[
     KeyValueFirstLaunchStore.storageKey,
@@ -355,6 +372,13 @@ List<Override> productionOverrides({
     locationServiceProvider.overrideWith(
       (ref) => const GeolocatorLocationService(),
     ),
+    // E-425: der Kompass. Fehlte seit Schritt 14; ohne diesen Override dreht
+    // sich die Karte nie mit, und nach fünf Sekunden gilt er als tot.
+    orientationServiceProvider.overrideWith(
+      (ref) => RotationSensorOrientationService(
+        sink: ref.watch(diagnosticSinkProvider),
+      ),
+    ),
     // P36: Freigabe lesen und erst nach der Erklärkarte erfragen. Ohne
     // diesen Override gälte der Standard „freigegeben“, und die Karte
     // zeigte nie die Erklärkarte und nie „Standort aus“.
@@ -384,7 +408,7 @@ List<Override> productionOverrides({
     // (`mapTourDone`, `screen-map.jsx:5856`). `discovery` sieht
     // `app/onboarding` nicht, die Komposition reicht die Antwort hinein.
     locationPrimeHeldProvider.overrideWith(
-      (ref) => ref.watch(tourPendingProvider),
+      (ref) => ref.watch(tutorialPendingProvider),
     ),
     // P08c: Sammeln bucht auf dem Server. Ohne diesen Override antwortet
     // jedes Sammeln mit `CollectUnavailable`, und Münzen blieben aus.
@@ -406,6 +430,15 @@ List<Override> productionOverrides({
     puzzleRepositoryProvider.overrideWith(
       (ref) => SupabasePuzzleRepository(ref.watch(supabaseClientProvider)),
     ),
+    // F4: Bildrätsel hinter ihrem Schalter. Ist er aus, geht keine Anfrage
+    // hinaus. Die Funktion auf dem Server fehlt noch (D47), bis dahin bleiben
+    // die Rätsel auch mit Schalter weg.
+    picturePuzzleRepositoryProvider.overrideWith(
+      (ref) =>
+          ref.watch(newFeaturesProvider).contains(NewFeature.picturePuzzles)
+          ? SupabasePuzzleRepository(ref.watch(supabaseClientProvider))
+          : noPicturePuzzles,
+    ),
     // P10: Rangliste und Spielerkarte.
     leaderboardRepositoryProvider.overrideWith(
       (ref) => SupabaseLeaderboardRepository(
@@ -424,6 +457,25 @@ List<Override> productionOverrides({
     ),
     moderationAccountProvider.overrideWith(
       (ref) => ref.watch(authSessionProvider).userId,
+    ),
+    // P129: Kommentare und Herzen. Ohne den Schalter `comments` bleibt der
+    // untätige Standard stehen, der keine einzige Anfrage stellt.
+    ...commentsOverrides(preferences),
+    commentRepositoryProvider.overrideWith(
+      (ref) => ref.watch(commentsAreOnProvider)
+          ? SupabaseCommentRepository(
+              ref.watch(supabaseClientProvider),
+              diagnostics: ref.watch(diagnosticSinkProvider),
+            )
+          : unavailableCommentRepository,
+    ),
+    commentReviewRepositoryProvider.overrideWith(
+      (ref) => ref.watch(commentsAreOnProvider)
+          ? SupabaseCommentReviewRepository(
+              ref.watch(supabaseClientProvider),
+              diagnostics: ref.watch(diagnosticSinkProvider),
+            )
+          : unavailableCommentReviewRepository,
     ),
     // P98: ohne ihn blieben Geschichten und Zeilen nach dem Aufheben eines
     // Blocks bis zum nächsten Start verschwunden.
@@ -457,6 +509,9 @@ List<Override> productionOverrides({
       KeyValueLastCityCountStore(preferences),
     ),
     lastReadStoreProvider.overrideWithValue(KeyValueLastReadStore(preferences)),
+    kioskNudgeStoreProvider.overrideWithValue(
+      KeyValueKioskNudgeStore(preferences),
+    ),
     levelUpSeenStoreProvider.overrideWithValue(
       KeyValueLevelUpSeenStore(preferences),
     ),
@@ -524,7 +579,7 @@ List<Override> productionOverrides({
     firstLaunchStoreProvider.overrideWithValue(
       KeyValueFirstLaunchStore(preferences),
     ),
-    tourStoreProvider.overrideWithValue(KeyValueTourStore(preferences)),
+    tutorialStoreProvider.overrideWithValue(KeyValueTutorialStore(preferences)),
     audioModeStoreProvider.overrideWithValue(
       KeyValueAudioModeStore(preferences),
     ),
@@ -633,6 +688,18 @@ List<Override> productionOverrides({
       ),
     ),
     huntAccountProvider.overrideWith(
+      (ref) => ref.watch(authSessionProvider).userId,
+    ),
+    // P125: Vorschlag und Rundgang je Konto. Die Umsetzung ordnet ihre
+    // Schreibaufträge selbst, deshalb genau eine je Konto.
+    activeTourStoreForAccountProvider.overrideWith(
+      (ref, String? account) => KeyValueActiveTourStore(
+        preferences,
+        sink: ref.watch(diagnosticSinkProvider),
+        account: account,
+      ),
+    ),
+    tourAccountProvider.overrideWith(
       (ref) => ref.watch(authSessionProvider).userId,
     ),
     // P09b: je Konto eine eigene Liste, der Gast unter dem Schlüssel der

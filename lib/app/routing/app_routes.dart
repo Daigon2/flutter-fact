@@ -48,17 +48,21 @@ import 'package:fact_app/app/app_version.dart';
 import 'package:fact_app/app/city/city_flows.dart';
 import 'package:fact_app/app/city/city_intro_host.dart';
 import 'package:fact_app/app/collection/library_links.dart';
+import 'package:fact_app/app/comments/comments_composition.dart';
 import 'package:fact_app/app/creator/creator_on_main_map.dart';
 import 'package:fact_app/app/daily/daily_city_links.dart';
 import 'package:fact_app/app/daily/map_daily_composition.dart';
 import 'package:fact_app/app/kiosk/avatar_outfit_composition.dart';
+import 'package:fact_app/app/kiosk/kiosk_nudge_composition.dart';
 import 'package:fact_app/app/moderation/moderation_composition.dart';
+import 'package:fact_app/app/new_features/new_features.dart';
 import 'package:fact_app/app/onboarding/onboarding_host.dart';
 import 'package:fact_app/app/onboarding/onboarding_providers.dart';
 import 'package:fact_app/app/profile/passport_values.dart';
 import 'package:fact_app/app/puzzles/fact_puzzle_page.dart';
 import 'package:fact_app/app/puzzles/hunt_puzzle_page.dart';
 import 'package:fact_app/app/routing/fact_detail_composition.dart';
+import 'package:fact_app/app/routing/new_feature_route.dart';
 import 'package:fact_app/app/routing/sheet_transition_page.dart';
 import 'package:fact_app/app/shell/app_shell.dart';
 import 'package:fact_app/app/shell/branch_cross_fade.dart';
@@ -66,6 +70,7 @@ import 'package:fact_app/app/shell/reading_mode.dart';
 import 'package:fact_app/app/shell/shell_tab.dart';
 import 'package:fact_app/app/shell/tab_overview_requests.dart';
 import 'package:fact_app/core/async/detached_work.dart';
+import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/features/challenges/presentation/pages/challenges_page.dart';
 import 'package:fact_app/features/challenges/presentation/widgets/hunt_pill.dart';
@@ -76,6 +81,10 @@ import 'package:fact_app/features/city/presentation/pages/city_picture_credits_p
 import 'package:fact_app/features/collection/application/library_city_key.dart';
 import 'package:fact_app/features/collection/application/library_providers.dart';
 import 'package:fact_app/features/collection/presentation/pages/collection_page.dart';
+import 'package:fact_app/features/comments/application/comment_providers.dart';
+import 'package:fact_app/features/comments/presentation/pages/comment_review_screen.dart';
+import 'package:fact_app/features/comments/presentation/pages/my_comments_screen.dart';
+import 'package:fact_app/features/comments/presentation/widgets/comment_reactions.dart';
 import 'package:fact_app/features/creator/application/creator_providers.dart';
 import 'package:fact_app/features/creator/domain/story_draft.dart';
 import 'package:fact_app/features/creator/domain/submission_repository.dart';
@@ -87,10 +96,12 @@ import 'package:fact_app/features/creator/presentation/widgets/my_stories_sectio
 import 'package:fact_app/features/daily/presentation/daily_map_switch.dart';
 import 'package:fact_app/features/daily/presentation/daily_page.dart';
 import 'package:fact_app/features/daily/presentation/daily_today_row.dart';
+import 'package:fact_app/features/discovery/domain/location_status.dart';
 import 'package:fact_app/features/discovery/presentation/discovery_anchors.dart';
 import 'package:fact_app/features/discovery/presentation/fact_collect_booking.dart';
 import 'package:fact_app/features/discovery/presentation/fact_collect_decision.dart';
 import 'package:fact_app/features/discovery/presentation/fact_proximity.dart';
+import 'package:fact_app/features/discovery/presentation/notifiers/location_access_providers.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/map_flight_requests.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/user_location_providers.dart';
 import 'package:fact_app/features/discovery/presentation/pages/map_page.dart';
@@ -104,7 +115,9 @@ import 'package:fact_app/features/facts/domain/entities/fact.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_coordinates.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_id.dart';
 import 'package:fact_app/features/facts/presentation/pages/fact_page.dart';
+import 'package:fact_app/features/facts/presentation/pages/then_and_now_page.dart';
 import 'package:fact_app/features/facts/presentation/widgets/fact_story_preview.dart';
+import 'package:fact_app/features/facts/presentation/widgets/then_and_now_button.dart';
 import 'package:fact_app/features/identity/domain/entities/auth_session.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/auth_providers.dart';
 import 'package:fact_app/features/identity/presentation/pages/login_page.dart';
@@ -126,6 +139,7 @@ import 'package:fact_app/features/progression/domain/entities/ranked_player.dart
 import 'package:fact_app/features/progression/presentation/kiosk_look.dart';
 import 'package:fact_app/features/progression/presentation/medal_look.dart';
 import 'package:fact_app/features/progression/presentation/pages/kiosk_page.dart';
+import 'package:fact_app/features/progression/presentation/widgets/kiosk_nudge_card.dart';
 import 'package:fact_app/features/progression/presentation/widgets/leaderboard_section.dart';
 import 'package:fact_app/features/progression/presentation/widgets/level_path_sheet.dart';
 import 'package:fact_app/features/progression/presentation/widgets/medal_section.dart';
@@ -188,6 +202,8 @@ part 'app_routes.g.dart';
             TypedGoRoute<ImprintRoute>(path: 'imprint'),
             TypedGoRoute<CityPictureCreditsRoute>(path: 'image-credits'),
             TypedGoRoute<BlockedPeopleRoute>(path: 'blocked'),
+            TypedGoRoute<MyCommentsRoute>(path: 'comments'),
+            TypedGoRoute<CommentReviewRoute>(path: 'review'),
           ],
         ),
       ],
@@ -345,6 +361,13 @@ class MapRoute extends GoRouteData with $MapRoute {
               ),
             ),
           ),
+          // P131e: einmal der Hinweis auf den Kiosk, `app.jsx:1937`.
+          nudge: ref.watch(kioskNudgeOnMapProvider)
+              ? KioskNudgeCard(
+                  onOpenKiosk: () =>
+                      unawaited(const KioskRoute().push<void>(context)),
+                )
+              : null,
           // P35: „Alle Level ansehen“ in der Level-Blase. Das Blatt gehört
           // `progression`, die Blase `discovery`; Regel 8 lässt nur diesen
           // Adapter beide sehen.
@@ -468,6 +491,7 @@ class FactRoute extends GoRouteData with $FactRoute {
         );
         // P104: nach einem Wechsel ist die eigene Geschichte eine fremde.
         final String? account = ref.watch(collectedFactsAccountProvider);
+        final bool hasComments = ref.watch(commentsAreOnProvider);
         return FactPage(
           factId: FactId(factId),
           userPosition: fix,
@@ -488,6 +512,12 @@ class FactRoute extends GoRouteData with $FactRoute {
             fix: fix,
             isMounted: () => context.mounted,
             messenger: ScaffoldMessenger.maybeOf(context),
+            // P129b: jetzt darf man hier auch schreiben.
+            onConfirmed: (_) {
+              if (context.mounted) {
+                ref.read(commentReloadsProvider.notifier).request();
+              }
+            },
           ),
           // P21: die Rätsel zum Fakt. Die Akte zeigt sie erst, wenn er
           // gesammelt ist, der Zugang bleibt also hinter dem Besuch vor Ort.
@@ -501,6 +531,32 @@ class FactRoute extends GoRouteData with $FactRoute {
               ).push<void>(context),
             ),
           ),
+          // F2: ohne den Schalter gibt es weder Knopf noch Frage.
+          thenAndNow:
+              ref.watch(newFeaturesProvider).contains(NewFeature.thenAndNow)
+              ? ThenAndNowButton(
+                  factId: FactId(factId),
+                  onOpen: () => unawaited(
+                    ThenAndNowRoute(factId: factId).push<void>(context),
+                  ),
+                )
+              : null,
+          // P129: Herz und Kommentare, hinter dem Schalter `comments`.
+          reactions: hasComments
+              ? (Fact fact, VoidCallback onJump) =>
+                    CommentReactions(factId: factId, onJump: onJump)
+              : null,
+          conversation: hasComments
+              ? (Fact fact) => commentConversation(
+                  context,
+                  ref,
+                  factId: factId,
+                  categoryId: fact.categoryId,
+                  onSignIn: () => unawaited(
+                    const LoginRoute(returnToOrigin: true).push<void>(context),
+                  ),
+                )
+              : null,
           // P84: Melden und Blockieren gehören `moderation`.
           moderation: (Fact fact) => storyModerationActions(
             context,
@@ -546,6 +602,8 @@ class CollectionRoute extends GoRouteData with $CollectionRoute {
           ref.watch(citiesProvider).value ?? const <City>[];
       void showMap() => const MapRoute().go(context);
       final String? account = ref.watch(collectedFactsAccountProvider);
+      final AppStrings strings = ref.watch(appStringsProvider);
+      final Map<String, int> news = ref.watch(storyNewsProvider);
       return CollectionPage(
         overviewRequests: overviewRequests,
         // P123: ihr Buch steht im Regal, solange nichts gesammelt ist.
@@ -565,6 +623,10 @@ class CollectionRoute extends GoRouteData with $CollectionRoute {
         medalSlot: const MedalSection(),
         // P66: „Meine Geschichten“ gehört `creator` (Regel 8).
         myStoriesSlot: MyStoriesSection(
+          newsOf: (String id) => switch (news[id]) {
+            final int count => strings.plural('comments.news', count),
+            null => null,
+          },
           onOpen: (String id) =>
               unawaited(MyStoryRoute(submissionId: id).push<void>(context)),
           onRevise: (String id) => unawaited(
@@ -734,7 +796,7 @@ class ProfileRoute extends GoRouteData with $ProfileRoute {
             origin: 'app.account.delete',
           ),
           onReplayTutorial: () {
-            ref.read(tourReplayProvider.notifier).request();
+            ref.read(tutorialReplayProvider.notifier).request();
             const MapRoute().go(context);
           },
           // P44b: der Kiosk gehört `progression` (Regel 8).
@@ -748,6 +810,10 @@ class ProfileRoute extends GoRouteData with $ProfileRoute {
           // P98: die Blocks gehören `moderation` (Regel 8).
           onOpenBlocked: () =>
               unawaited(const BlockedPeopleRoute().push<void>(context)),
+          // P129d: nur, wenn es eigene gibt.
+          onOpenComments: hasMyComments(ref)
+              ? () => unawaited(const MyCommentsRoute().push<void>(context))
+              : null,
           appVersion: appVersionLabel,
         ),
   );
@@ -796,6 +862,48 @@ class BlockedPeopleRoute extends GoRouteData with $BlockedPeopleRoute {
     onSignIn: () =>
         unawaited(const LoginRoute(returnToOrigin: true).push<void>(context)),
   );
+}
+
+/// „Meine Kommentare“, `/profile/comments` (P129d). Hinter `NEW_FEATURES`.
+class MyCommentsRoute extends GoRouteData with $MyCommentsRoute {
+  /// Erzeugt die Route.
+  const MyCommentsRoute();
+
+  @override
+  String? redirect(BuildContext context, GoRouterState state) =>
+      mapUnlessOn(context, NewFeature.comments);
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) => MyCommentsScreen(
+    onClose: () =>
+        context.canPop() ? context.pop() : const ProfileRoute().go(context),
+    onSignIn: () =>
+        unawaited(const LoginRoute(returnToOrigin: true).push<void>(context)),
+    // Wie beim Gemerkten: aus der Ferne steht dort nur der erste Absatz,
+    // solange die Geschichte nicht gesammelt ist.
+    onOpenStory: (int factId) => FactRoute(factId: factId).go(context),
+  );
+}
+
+/// Die Prüfseite der Moderation, `/profile/review` (P129e). Ohne Eintrag im
+/// Profil; ob jemand darf, entscheidet der Server. Hinter `NEW_FEATURES`.
+class CommentReviewRoute extends GoRouteData with $CommentReviewRoute {
+  /// Erzeugt die Route.
+  const CommentReviewRoute();
+
+  @override
+  String? redirect(BuildContext context, GoRouterState state) =>
+      mapUnlessOn(context, NewFeature.comments);
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) =>
+      CommentReviewScreen(
+        onClose: () =>
+            context.canPop() ? context.pop() : const ProfileRoute().go(context),
+        onSignIn: () => unawaited(
+          const LoginRoute(returnToOrigin: true).push<void>(context),
+        ),
+      );
 }
 
 /// Was der Pass im Profil zeigt (P60), aus fünf Features zusammengesetzt.
@@ -946,6 +1054,45 @@ class FactPuzzleRoute extends GoRouteData with $FactPuzzleRoute {
     onSignIn: () =>
         unawaited(const LoginRoute(returnToOrigin: true).push<void>(context)),
   );
+}
+
+/// „Damals & Heute“ zu einem Fakt, F2. Hinter `NEW_FEATURES`.
+///
+/// Neben der Shell wie das Rätsel, die Reiter lägen sonst auf dem Bild. Wer die
+/// Adresse direkt öffnet und den Fakt nicht hat, landet auf der Fakt-Seite.
+@TypedGoRoute<ThenAndNowRoute>(path: '/then-and-now/:factId')
+class ThenAndNowRoute extends GoRouteData with $ThenAndNowRoute {
+  /// Erzeugt die Route.
+  const ThenAndNowRoute({required this.factId});
+
+  /// `facts.id`, ein `int` aus demselben Grund wie bei [FactRoute].
+  final int factId;
+
+  @override
+  String? redirect(BuildContext context, GoRouterState state) =>
+      mapUnlessOn(context, NewFeature.thenAndNow);
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) {
+    void showFact() => FactRoute(factId: factId).go(context);
+    return Consumer(
+      builder: (BuildContext context, WidgetRef ref, Widget? child) =>
+          ThenAndNowPage(
+            factId: FactId(factId),
+            onClose: () => context.canPop() ? context.pop() : showFact(),
+            onUnavailable: showFact,
+            // F3: gefragt wird hier nie. Entzieht jemand die Freigabe, zählt
+            // auch die letzte Ortung nicht mehr.
+            position: ref.watch(locationAccessProvider) == LocationPhase.active
+                ? ref.watch(
+                    userLocationProvider.select(
+                      (UserLocationState state) => state.fix,
+                    ),
+                  )
+                : null,
+          ),
+    );
+  }
 }
 
 /// Das Rätsel einer Station der Schnitzeljagd, P21.
@@ -1107,6 +1254,19 @@ class MyStoryRoute extends GoRouteData with $MyStoryRoute {
               _toCreator(context, ref, CreatorContinueEntry(submissionId)),
           onOpen: (String id) =>
               unawaited(MyStoryRoute(submissionId: id).push<void>(context)),
+          // P129d: auch wer die eigene Geschichte nie gesammelt hat, liest und
+          // beantwortet hier.
+          conversation: ref.watch(commentsAreOnProvider)
+              ? (int factId, String? categoryId) => commentConversation(
+                  context,
+                  ref,
+                  factId: factId,
+                  categoryId: categoryId,
+                  onSignIn: () => unawaited(
+                    const LoginRoute(returnToOrigin: true).push<void>(context),
+                  ),
+                )
+              : null,
         ),
   );
 }

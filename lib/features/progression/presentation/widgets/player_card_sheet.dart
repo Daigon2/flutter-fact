@@ -27,6 +27,7 @@ Future<void> showPlayerCardSheet(
   BuildContext context,
   RankedPlayer player, {
   PlayerCardActions? actions,
+  bool isOwn = false,
 }) => showModalBottomSheet<void>(
   context: context,
   useRootNavigator: true,
@@ -37,7 +38,8 @@ Future<void> showPlayerCardSheet(
   shape: const RoundedRectangleBorder(
     borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
   ),
-  builder: (context) => PlayerCardSheet(player: player, actions: actions),
+  builder: (context) =>
+      PlayerCardSheet(player: player, actions: actions, isOwn: isOwn),
 );
 
 /// Die Spielerkarte, `RnkPlayerCard` in `screen-profil.jsx:17-72` (P10).
@@ -46,7 +48,12 @@ Future<void> showPlayerCardSheet(
 /// der Geschichten und Titel fehlen, weil der Server sie nicht liefert (D8).
 class PlayerCardSheet extends ConsumerWidget {
   /// Erzeugt die Karte.
-  const PlayerCardSheet({required this.player, this.actions, super.key});
+  const PlayerCardSheet({
+    required this.player,
+    this.actions,
+    this.isOwn = false,
+    super.key,
+  });
 
   /// Der Eintrag der angetippten Zeile. Er steht sofort da, die frische
   /// Antwort ersetzt Name und Vitrine.
@@ -54,6 +61,10 @@ class PlayerCardSheet extends ConsumerWidget {
 
   /// Melden und Blockieren (P84), nur auf einer fremden Karte.
   final PlayerCardActions? actions;
+
+  /// Die eigene Karte sagt dazu, wo man Vitrine und Titel einstellt
+  /// (P131e, `screen-profil.jsx:60-62`).
+  final bool isOwn;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -97,6 +108,15 @@ class PlayerCardSheet extends ConsumerWidget {
             )
           else ...<Widget>[
             ..._details(_shown(player, card.value), strings, colors),
+            if (isOwn)
+              Text(
+                strings.text('ranking.cardMeHint'),
+                style: FactTypography.bodyText.copyWith(
+                  fontSize: 13,
+                  height: 1.45,
+                  color: colors.ink2,
+                ),
+              ),
             ?actions?.call(context, _shown(player, card.value)),
           ],
           OutlinedButton(

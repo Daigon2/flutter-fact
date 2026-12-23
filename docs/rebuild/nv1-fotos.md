@@ -211,10 +211,20 @@ Meldung, denn ob es ein Bild gäbe, weiß die App dann nicht. Je Fakt gibt es h�
   in unseren Städten sind das schon 3 bis 5° (geschätzt), und das Paket korrigiert es auf Android auch mit `trueNorth` nicht.
 - **1 km/h als Grenze fürs Stehen geht nicht.** So viel rauscht die Ortung im Stehen. Und wer zum Standpunkt läuft, darf
   nicht „Bleib stehen“ lesen. Darum 0,7 m/s und nur am Standpunkt. Unbekanntes Tempo gilt als Stehen.
-- **Der Kompass kippt, wenn man das Handy hochhält.** `deviceHeadingOf` nimmt die Richtung der Oberkante. Über die
-  Senkrechte gekippt springt sie um 180°, genau in der Haltung, in der man vergleicht. Aus der Drehmatrix
-  (Zeilen a b c, d e f, g h i) nimmt man stattdessen `atan2(b − c, e − f)`, also Oberkante plus Rückseite. Flach ergibt das
-  denselben Wert wie heute, aufrecht die Blickrichtung. Die Karte gewinnt damit auch.
+- **Der Kompass kippt, wenn man das Handy hochhält.** `deviceHeadingOf` nahm die Richtung der Oberkante. Über die
+  Senkrechte gekippt springt sie um 180°, genau in der Haltung, in der man vergleicht. Gebaut ist die **Querachse** des
+  Handys: `atan2(−d, a)` aus der Drehmatrix (Zeilen a b c, d e f, g h i). Beim Kippen bleibt sie liegen, flach ergibt sie
+  denselben Wert wie bisher. Zuerst stand hier `atan2(b − c, e − f)`, Oberkante plus Rückseite. Das verdreht die Karte,
+  sobald eine Seite des Handys höher liegt. Nachgerechnet mit Blick nach Osten, soll 90°:
+
+  | Haltung | Oberkante (alt) | Oberkante plus Rückseite | Querachse (gebaut) |
+  |---|---|---|---|
+  | flach, eine Seite 20° höher | 90,0° | 71,1° | 90,0° |
+  | hochgehalten (80°), 10° wie ein Lenkrad gedreht | 44,6° | 81,5° | 88,2° |
+  | hochgehalten (80°), 20° wie ein Lenkrad gedreht | 25,5° | 73,4° | 86,4° |
+
+  Liegt weniger als 0,2 der Querachse waagerecht (Handy auf der langen Seite), gibt es keine Richtung. Die Karte behält
+  dann ihre letzte.
 - Der Kompass läuft nur, solange die Ansicht offen und vorn ist und ein Standpunkt da ist.
 - Himmelsrichtungen gibt es acht, Grenze jeweils bei 22,5°. `view_bearing` zählt gegen geografisch Nord.
 - **Kein Standpunkt auf der Fahrbahn:** Alte Aufnahmeorte liegen heute oft auf der Straße. Die Redaktion hinterlegt nur einen
@@ -233,6 +243,11 @@ Meldung, denn ob es ein Bild gäbe, weiß die App dann nicht. Je Fakt gibt es h�
 - **Eine Fläche je Fassung, nicht je Sprache.** `puzzle_solutions` hat eine Zeile je Sprache. Zwei Sprachen könnten
   verschiedene Flächen haben. Deshalb eigene Tabelle `private.puzzle_regions` mit der Fassung als Schlüssel. Die Kennungen
   der Liste sind in allen Sprachen dieselben. Ein neuer Zuschnitt des Bildes ist eine neue Fassung.
+- **Der Server nennt die Antwortart (E-465).** Ohne das Feld sieht eine Bildstelle für die App aus wie eine Auswahl mit
+  Bild. Der genaue Vertrag steht unter „Stand von F4 und F5“.
+- **Wer das Bild nicht sieht, erfährt es vorher.** Ein Alternativtext darf die Lösung nicht nennen, also ist manches
+  Bildrätsel ohne Sehen nicht lösbar. Die Redaktion setzt `solvable_without_picture`. Fehlt es oder ist es falsch, sagt der
+  Bildschirmleser: „Dieses Rätsel lässt sich nur lösen, wenn man das Bild sieht.“
 
 | Regel | Wert |
 |---|---|
@@ -353,8 +368,8 @@ Knopf, sobald ein Damals-Bild da ist. `public.facts.hint_media` bekommt das `her
 **Bildstelle:** neue Auswertung `region`, Regeln in 4e. Für die Liste gilt `correct_choice_id`. Die Antwort geht durch das
 vorhandene `submit_puzzle_answer`, als `"412;655"` oder als Kennung der Liste. Ein anderes Format ergibt 22023 und kostet
 keinen Versuch. Gemessen wird mit dem Seitenverhältnis, sonst ist der Rand im Querbild verzerrt.
-`get_fact_picture_puzzles` liefert die Felder von `get_fact_puzzles` und dazu `image` (URLs, Maße, Alternativtext,
-Nachweis), nie die Fläche. Beim Veröffentlichen prüft `validate_puzzle`: 3 bis 40 Punkte, keine Überschneidung, Fläche
+`get_fact_picture_puzzles` liefert die Felder von `get_fact_puzzles` und dazu `evaluation_type` und `image` (Felder im
+Stand von F4 und F5), nie die Fläche. Beim Veröffentlichen prüft `validate_puzzle`: 3 bis 40 Punkte, keine Überschneidung, Fläche
 samt Rand 1 bis 15 %, mindestens fünf Listeneinträge mit denselben Kennungen in jeder Sprache.
 
 **Löschen und Sperren.** Kontolöschung nimmt Eingang und veröffentlichtes Foto mit, über die Storage-API, denn SQL
@@ -384,11 +399,11 @@ Der Entwurf speichert den Pfad, die Datei liegt je Konto im App-Ordner und häng
 `accountScopedKeys`.
 
 **`features/puzzles`**: `PuzzleForm.region`, `PuzzleImage`, `ImagePoint` (Promille, kann nicht außerhalb liegen) und
-`PuzzleAnswer` als Punkt oder Listenwahl. Die Umrechnung vom Fingertipp zur Bildstelle ist eine reine Funktion (Zoom,
-Verschiebung, Ränder). Der Port `PuzzleRepository` bleibt wie er ist.
+der Weg (`SpotRoute`) als Bild oder Liste. Die Umrechnung vom Fingertipp zur Bildstelle ist eine reine Funktion (Zoom,
+Verschiebung, Ränder). Der Port `PuzzleRepository` bleibt wie er ist, Bildrätsel kommen über `PicturePuzzleRepository`.
 
 **`features/facts`**: `ThenAndNow` (Damals-Bild mit Jahrestext, Alternativtext und Standpunkt, optional Heute-Bild), der Port
-aus 4d und die reine Funktion `viewingGuide`. Route `fact/:factId/damals` unter der Karte. Der Kompass kommt aus
+aus 4d und die reine Funktion `viewingGuide`. Route `/then-and-now/:factId` neben den Reitern. Der Kompass kommt aus
 `lib/services/orientation/`. `FactMedia` bleibt das Titelbild.
 
 **Wiederverwendet:** Nachweis-Blatt und Abzeichen der Stadtbilder (`CityPictureAttribution`, `CityPictureCreditBadge`),
@@ -421,6 +436,71 @@ der genannten Nahtstelle. „Ohne Server“ heißt: Fake hinter dem Port, Schalt
 
 Reihenfolge: F1 bis F5 sofort, F6 bis F8 nach dem Ja zu J149, F9 und F10 als Vorschlag an Dairen parallel. Keines der
 Fotopakete geht an, bevor F9, F11 und F13 fertig sind.
+
+### Stand von F1, F2 und F3 (23.12.2026)
+
+Gebaut und getestet, F2 und F3 hinter `then-and-now` in `NEW_FEATURES`. F1 gilt ohne Schalter, weil es Fehler der
+Fakt-Seite behebt.
+
+**Anders als geplant:**
+
+- **Route neben den Reitern** statt unter der Karte. Dort läge die Tab-Leiste auf dem Bild, wie beim Rätsel und bei der
+  Geschichte des Tages. Schließen führt auf die Fakt-Seite, auch wenn die Adresse direkt geöffnet wurde.
+- **Texte je Sprache am Bild** (`PlacePicture.texts`). `ThenAndNowRepository.of(FactId)` bekommt keine Sprache, also
+  liefert der Server alle Sprachen, oder der Adapter fragt je Sprache. `get_fact_media(p_fact_id, p_language)` aus 5
+  passt dazu noch nicht.
+- **`changes_note` gehört in `media_texts`** (E-427). An `media_assets` hätte die Notiz keine Sprache, und in der
+  englischen App stünde „beschnitten“. Die App liest sie schon je Sprache.
+- **Kompass:** Querachse statt Oberkante plus Rückseite, siehe 4d.
+- Gedreht stehen „Damals“ und „Heute“ an der unteren Kante des Bildes, oben lägen sie unter den Knöpfen.
+
+**Offen, bis man es einschalten kann:** Bilder vom Server (D47) mit einer Umsetzung des Ports, das Einspielwerkzeug
+(F12) und die Prüfung am echten Handy (Liste in `nv1-fotos-faelle.md`). Verrät der Nachweis eines Damals-Bildes die
+Lösung eines offenen Rätsels (`credit_reveals_answer`), zeigt die Ansicht ihn heute trotzdem sofort. Das Nachweis-Blatt
+kann beide Stufen, es fehlt das Feld vom Server.
+
+### Stand von F4 und F5 (23.12.2026)
+
+Gebaut und getestet hinter `picture-puzzles` in `NEW_FEATURES`, gegen einen Server im Speicher
+(`test/support/picture_puzzle_server.dart`). Ist der Schalter aus, geht keine Anfrage hinaus.
+
+**Vertrag, den die App erwartet (für D47):**
+
+| Stelle | Inhalt |
+|---|---|
+| `get_fact_picture_puzzles`, je Zeile | Felder von `get_fact_puzzles`, dazu `evaluation_type` (`text`, `number`, `count`, `estimate`, `choice`, `region`). Unbekannt oder leer: das Rätsel erscheint nicht |
+| `image` | `small`, `large` (https), `width`, `height`, `alt_text` als Pflicht. Dazu `title`, `author`, `license`, `license_url`, `source_url`, `changes_note`, `credit_reveals_answer` (fehlt es, gilt ja), `solvable_without_picture` (fehlt es, gilt nein) |
+| Liste einer Bildstelle | `choices` und `choice_ids`, mindestens fünf. Mit weniger erscheint das Rätsel nicht |
+| `submit_puzzle_answer`, richtig | zusätzlich `region`: `[[[x, y], …], …]` in Promille. Nach einer falschen Antwort liest die App das Feld nicht |
+| anderer Weg schon gewählt | 55000 `puzzle answer route already chosen`, in `details` der Zeitpunkt, ab dem die Wahl frei ist |
+
+**Beim Bauen entschieden:**
+
+- **Eigener Port** `PicturePuzzleRepository` statt einer Erweiterung von `PuzzleRepository`. So hängt die Anfrage am
+  Schalter, und scheitert nur sie, bleiben die anderen Rätsel spielbar. In der Akte fehlen Bildrätsel dann ohne Meldung,
+  weil die App nicht weiß, ob es welche gibt.
+- **Erst die Sperre, dann der Weg.** Der Server muss „keine Versuche mehr“ vor „anderer Weg“ prüfen, denn nur die Sperre
+  nennt eine Zeit. Damit kommt R8 nur noch in einer Richtung vor: auf dem Bild getippt, dann Liste. Wer die Liste
+  verbraucht hat, ist gesperrt. Die App beherrscht trotzdem beide.
+- **Mit Bildschirmleser beginnt die Liste.** Die Beschreibung zählt dann als Bild, eine Antwort aus der Liste geht auch,
+  wenn das Bild nicht lädt. Ein Doppeltipp des Bildschirmlesers setzt keine Stelle.
+- **Die Liste sagt vorher, dass sie nur einen Versuch hat.** Wer wechselt, nimmt keine Wahl mit.
+- **Eine abgeschickte Antwort ohne Rückmeldung steht nach dem Schließen wieder da.** I4 verlangt eine leere Auswahl, aber
+  nur für nicht bestätigte. Sonst wäre die nächste Stelle ein zweiter Versuch.
+- **Nachweis und Zoomknöpfe unter dem Bild**, nicht darauf: Sie lägen sonst über einer Stelle, die man antippen soll.
+- **Ein Finger scrollt die Seite, erst vergrößert schiebt er das Bild.** Sonst käme man auf kleinen Handys nicht am Bild
+  vorbei.
+- **Die feste Kopfzeile wächst über einem Bild höchstens 1,6-fach.** Mit dreifacher Schrift blieben auf 320 × 568 Punkten
+  204 für ein Bild von 227. Die Aufgabe selbst wächst voll mit.
+- Die Zeile „Was hat sich verändert?“ aus dem Prototyp (`:268`) fehlt, die Frage sagt es schon.
+
+**Befunde:** E-465 Der geplante Vertrag nannte die Antwortart nicht (oben gelöst). E-466 Der Schließknopf jedes Rätsels
+hatte 44 statt 48 Punkte, und auf 320 Punkten Breite lag „Rätsel zu diesem Ort“ bei 4,19 : 1 (behoben). E-467 Der Satz nach
+einem Funkloch nannte immer „Antworten“, auch wo der Knopf „Fertig, ich habe alle“ heißt (behoben). E-468 Mit
+Schrift 3,0 auf 320 Punkten brach „Antworten“ im ruhenden Knopf mitten im Wort (behoben).
+
+**Offen, bis man es einschalten kann:** D47 mit F10, das Einspielwerkzeug (F12), Bilder mit `solvable_without_picture`
+aus der Redaktion und die Proben 6 und 7 am echten Handy (`nv1-fotos-faelle.md`, Abschnitt 4).
 
 ## 8. Selbst gegrillt
 

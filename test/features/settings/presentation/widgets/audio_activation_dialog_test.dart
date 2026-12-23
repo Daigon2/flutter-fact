@@ -162,7 +162,7 @@ void main() {
       expect(dialog(), findsOneWidget);
       for (final key in <String>[
         'audio.dialog.title',
-        'audio.dialog.body',
+        'audio.dialog.bodyTrue',
         'audio.dialog.activate',
         'audio.dialog.cancel',
       ]) {
@@ -178,7 +178,7 @@ void main() {
       await tapAudioGuide(tester);
 
       final rendered = tester
-          .widget<Text>(find.text(de.text('audio.dialog.body')))
+          .widget<Text>(find.text(de.text('audio.dialog.bodyTrue')))
           .data!;
 
       expect(rendered, contains('\n\n'));
@@ -237,7 +237,7 @@ void main() {
 
       for (final key in <String>[
         'audio.dialog.title',
-        'audio.dialog.body',
+        'audio.dialog.bodyTrue',
         'audio.dialog.activate',
         'audio.dialog.cancel',
       ]) {
@@ -551,7 +551,7 @@ void main() {
       expect(title.color, const Color(0xFF1A1A1A));
 
       final body = tester
-          .widget<Text>(find.text(de.text('audio.dialog.body')))
+          .widget<Text>(find.text(de.text('audio.dialog.bodyTrue')))
           .style!;
       expect(body.fontFamily, 'Nunito');
       expect(body.fontWeight, FontWeight.w600);

@@ -71,6 +71,7 @@ final class KeyValueDailyGuestStore implements DailyGuestStore {
     'near': record.near,
     'day': record.day.toIso8601String(),
     'city_id': record.cityId,
+    'fact_id': record.factId,
     'operation_id': record.operationId,
     'recorded_at': record.recordedAt?.toUtc().toIso8601String(),
   };
@@ -91,6 +92,7 @@ final class KeyValueDailyGuestStore implements DailyGuestStore {
       correct: row['correct'] as bool?,
       near: row['near'] as bool? ?? false,
       cityId: row['city_id'] as String?,
+      factId: row['fact_id'] as int?,
       operationId: row['operation_id'] as String?,
       recordedAt: recordedAt == null ? null : DateTime.parse(recordedAt),
     );

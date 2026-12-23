@@ -2596,19 +2596,11 @@ Sprachen.
 Einzelheiten in `docs/rebuild/p38-akte.md`.
 
 ### J15 Liest die App weiter, wenn der Bildschirm gesperrt ist?
-**Lage:** Seit P39 endet das Vorlesen, sobald die App in den Hintergrund
-geht (Bildschirm gesperrt, andere App geöffnet) oder die Akte geschlossen
-wird. Die PWA hat dafür einen Mini-Player mit ✕ und liest weiter; hier ist
-sein Platz noch leer. Wer das Handy beim Zuhören in die Tasche steckt, hört
-also nichts mehr.
-**Empfehlung, so gebaut:** vorerst beenden. Weiterlesen im Hintergrund
-braucht auf iOS die Hintergrund-Audio-Berechtigung, die Apple bei der
-Prüfung begründet sehen will, und einen Knopf zum Anhalten außerhalb der
-Akte (Mini-Player oder Sperrbildschirm-Steuerung). Beides gehört zusammen
-mit dem Mini-Player gebaut.
-**Alternative:** gleich weiterlesen lassen, dann kommt die Berechtigung
-jetzt (Dairen, iOS) und der Mini-Player vorgezogen.
-Einzelheiten in `docs/rebuild/p39-audio.md`.
+**Lage:** Der Prototyp liest mit einem Mini-Player weiter. Weiterlesen bei gesperrtem Bildschirm
+braucht auf dem iPhone eine Berechtigung, die Apple bei der Prüfung begründet sehen will.
+
+**So gebaut (P131b):** Das Vorlesen läuft beim Seitenwechsel im Mini-Player weiter und endet, wenn
+der Bildschirm gesperrt wird oder die App in den Hintergrund geht.
 
 ### J16 Fakt nur teilweise übersetzt: was liest die App auf Englisch vor?
 **Lage:** Die Stimme folgt seit P39 dem Text. Hat ein Fakt englischen Titel

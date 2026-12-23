@@ -52,7 +52,7 @@ welcher Lage passiert und welcher Test es beweist.
 | V9 | Genauigkeit 30 m und 31 m; Ortung 60 und 61 Sekunden alt | gilt, `unknown` |
 | V10 | Uhr zurückgestellt, Ortung aus der Zukunft | gilt |
 | V11 | kein Kompass | am Standpunkt „Schau nach Nordosten“ |
-| V12 | Handy flach, um 60° gekippt, senkrecht, 100° gekippt, Rückseite nach Osten | viermal 90° |
+| V12 | alle 45°, Handy um 0, 30, 60, 80, 90 und 100° gekippt, dazu gerade oder 10 und 20° schief; Handy auf der langen Seite | gerade genau, flach wie bisher, schief höchstens 15° daneben; keine Richtung |
 | V13 | Zugriff während der Ansicht entzogen; App im Hintergrund | kein Pfeil; Kompass hört auf und läuft danach weiter |
 | V14 | zweimal hintereinander `aligned` | eine Ansage, Haken und Text neben der Farbe |
 
@@ -120,7 +120,10 @@ welcher Lage passiert und welcher Test es beweist.
 | I6 | Server liefert unbekannte Antwortart | geladen | das Rätsel erscheint nicht, nie ein leeres Textfeld |
 | I7 | Quelle verrät die Lösung | gelöst; später noch einmal geöffnet | voller Nachweis, Erklärung; „schon gelöst“ |
 | I8 | Schalter aus | Fakt geöffnet | nur Rätsel ohne Bild, keine Anfrage nach Bildrätseln |
-| I9 | 320 dp, Schrift 3,0, lange Frage | geöffnet | Bild mindestens 40 % hoch, alles erreichbar |
+| I9 | 320 dp, Schrift 3,0, lange Frage | geöffnet | Bild mindestens 40 % hoch und ganz unter der Kopfzeile zu sehen, alles erreichbar |
+| I10 | Bildschirmleser, Bild lädt nicht | geantwortet | geht, die Beschreibung zählt |
+| I11 | ohne Sehen nicht lösbar | geöffnet | der Bildschirmleser sagt es vor der ersten Antwort |
+| I12 | nur die Bildrätsel laden nicht | Akte geöffnet | die anderen Rätsel stehen da |
 
 **F5, Naht: Umrechnung als reine Funktion (R1 bis R3), sonst Ansicht mit Ersatz.**
 
@@ -134,6 +137,14 @@ welcher Lage passiert und welcher Test es beweist.
 | R6 | zwei Versuche frei | einmal falsch getippt | zweiter Versuch, Liste nicht mehr angeboten |
 | R7 | Stelle gewählt | richtig beantwortet | Fläche und Erklärung sichtbar, Farbe nicht das einzige Zeichen |
 | R8 | Server sagt 55000, weil der andere Weg schon gewählt ist | geantwortet | Satz, die Ansicht wechselt auf den gewählten Weg |
+| R9 | Bildschirmleser | geöffnet | gleich die Liste, mit dem Satz über den einen Versuch |
+| R10 | Stelle bestätigt, Antwort verloren, geschlossen | geöffnet, „Hier ist es“ | dieselbe Stelle, gleiche Kennung, ein Versuch |
+| R11 | Stelle oder Listenwahl gesetzt | Weg gewechselt | nichts gewählt, nichts gesendet |
+| R12 | zwei Finger, Finger neben dem Bild, Bild nicht geladen, Gast | angetippt | keine Stelle |
+| R13 | einmal falsch getippt | 24 Stunden später geöffnet | die Liste ist wieder da |
+
+I1 bis I12 und R1 bis R13 sind gebaut (23.12.2026): `test/features/puzzles/presentation/picture_puzzle_test.dart`,
+`spot_puzzle_test.dart`, `picture_point_test.dart` und `test/features/puzzles/data/supabase_puzzle_repository_test.dart`.
 
 **F6, Naht: `PhotoPreparer` mit echten Testdateien (selbst gemacht, ohne echten Ort), `PhotoSource` als Ersatz.**
 Q1: JPEG mit GPS, Kameraname und Vorschaubild: im Ergebnis nichts davon. Q2: jede der acht EXIF-Drehungen steht richtig. Q3: 8000 × 6000
@@ -203,7 +214,9 @@ Echtes Handy, wenn nichts anderes dasteht.
 1. HEIC und 48-Megapixel-Bild auf einem iPhone und einem Android-Gerät: richtig gedreht, kein Absturz, kein GPS in der hochgeladenen Datei.
 2. Android mit „Aktivitäten nicht behalten“: Kamera auf, Bild machen, die App kommt mit dem Bild zurück.
 3. iOS: Kamera ablehnen, Satz lesen, in den Einstellungen erlauben, zurück.
-4. Kompass im Freien: Handy flach und aufrecht, gegen einen Kompass verglichen. Beide zeigen dieselbe Richtung auf 15° genau.
+4. Kompass im Freien: Handy flach und aufrecht, gegen einen Kompass verglichen. Beide zeigen dieselbe Richtung auf 15° genau. Dazu flach und hochgehalten nach
+   Norden, Osten, Süden und Westen, einmal Android und einmal iPhone: Nur so zeigt sich, ob die Achsen des Sensors so liegen
+   wie angenommen. Dreht sich die Karte mit? Bis zum 23.12. war der Kompass in der App gar nicht angeschlossen (E-425).
 5. Damals/Heute an einem echten Standpunkt: Der Rahmen wird grün und flackert nicht.
 6. Bildstelle auf einem kleinen Handy: zehn Versuche von drei Personen, wie oft trifft der gewollte Punkt?
 7. TalkBack und VoiceOver: Vorhang, Liste, Zuschnitt.

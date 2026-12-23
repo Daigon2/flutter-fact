@@ -34,6 +34,15 @@ window.HUNT_HOTSPOTS = {
 };
 ''';
 
+  // „München“ steht im Städteblock unten, damit ist die Stadt bekannt.
+  const validTourStarts = '''
+window.TOUR_STARTS = {
+  München: [
+    { id: 'muc-eins', emoji: '🏰', lat: 48.1373, lng: 11.5755, name: { de: 'Marktplatz', en: "St Peter's Square" } },
+  ],
+};
+''';
+
   const validTrophyBlock = '''
 window.WalletTrophies = [
   { key: 'chronist', cat: 'hist', threshold: 10, glyph: '§',
@@ -110,6 +119,9 @@ window.CITY_INTROS = {
 
   void writeIntros(String content) => writeSource('city-intros.jsx', content);
 
+  void writeTourStarts(String content) =>
+      writeSource('tour-starts.jsx', content);
+
   void writeHotspots(String content) =>
       writeSource('hunt-hotspots.js', content);
 
@@ -136,6 +148,7 @@ window.CITY_INTROS = {
     writeHotspots(validSource);
     writeWalletColors(validTrophyBlock);
     writeIntros(validIntros);
+    writeTourStarts(validTourStarts);
   });
 
   tearDown(() {
@@ -210,6 +223,74 @@ window.HUNT_HOTSPOTS = {
     expect(check.exitCode, isNot(0));
     expect(check.stderr, contains('weichen von der Quelle ab'));
     expect(check.stderr, contains(outputRelativePath));
+  });
+
+  group('Startpunkte des Rundgangs (RG3)', () {
+    const String starts =
+        'lib/features/tours/application/generated/tour_starts.g.dart';
+
+    String city(String entries, {String name = 'München'}) =>
+        'window.TOUR_STARTS = {\n  $name: [\n$entries\n  ],\n};\n';
+
+    String spot(
+      String id, {
+      double lat = 48.1373,
+      String name = "{ de: 'Platz', en: 'Square' }",
+    }) => "{ id: '$id', emoji: '🏰', lat: $lat, lng: 11.5755, name: $name },";
+
+    void expectRejected(String source, String reason) {
+      writeTourStarts(source);
+      final result = run(<String>['--only', 'tour-starts.jsx']);
+      expect(result.exitCode, isNot(0));
+      expect(result.stderr, contains(reason));
+      expect(File('${project.path}/$starts').existsSync(), isFalse);
+    }
+
+    test('S1: beide Namen kommen an, --check meldet eine Änderung', () {
+      expect(run(<String>[]).exitCode, 0);
+      expect(
+        File('${project.path}/$starts').readAsStringSync(),
+        allOf(contains('Marktplatz'), contains(r"St Peter\'s Square")),
+      );
+      expect(run(<String>['--check']).exitCode, 0);
+
+      writeTourStarts(validTourStarts.replaceFirst('48.1373', '48.1374'));
+      final check = run(<String>['--check']);
+      expect(check.exitCode, isNot(0));
+      expect(check.stderr, contains(starts));
+    });
+
+    test('S2: eine doppelte Kennung bricht ab', () {
+      expectRejected(
+        city('${spot('muc-a')}\n${spot('muc-a', lat: 48.15)}'),
+        'muc-a',
+      );
+    });
+
+    test('S3: ein fehlender Name bricht ab', () {
+      expectRejected(
+        city(spot('muc-a', name: "{ de: 'Platz' }")),
+        'englischer Name',
+      );
+      expectRejected(
+        city(spot('muc-a', name: "{ de: ' ', en: 'Square' }")),
+        'deutscher Name',
+      );
+    });
+
+    test('S4: unter 150 m Abstand bricht ab, 150 m sind genug', () {
+      // Ein Grad Breite sind 111.195 m.
+      String pair(double meters) => city(
+        '${spot('muc-a')}\n${spot('muc-b', lat: 48.1373 + meters / 111195)}',
+      );
+      expectRejected(pair(149), '149 m');
+      writeTourStarts(pair(150.1));
+      expect(run(<String>['--only', 'tour-starts.jsx']).exitCode, 0);
+    });
+
+    test('S5: eine Stadt, die es nicht gibt, bricht ab', () {
+      expectRejected(city(spot('x-a'), name: 'Muenchen'), 'Muenchen');
+    });
   });
 
   group('Drei Funde der Review von Schritt 35', () {

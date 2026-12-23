@@ -1,0 +1,40 @@
+{
+  "note": "Shared examples. The app and the server (P129f, pgTAP F17) clean and check against this list.",
+  "clean": [
+    ["  Die Glocke l\u00e4utet. ", "Die Glocke l\u00e4utet."],
+    ["a\r\nb\rc", "a\nb\nc"],
+    ["a\n\n\n\nb", "a\n\nb"],
+    ["a\n \n\t\n\u00a0\nb", "a\n\nb"],
+    ["a\tb", "a b"],
+    ["a\u200bb\u2060c\ufeffd", "abcd"],
+    ["\u202eabc\u202c \u2066x\u2069", "abc x"],
+    ["a\u0000\u0007b\u0085c", "abc"],
+    ["\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67", "\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67"],
+    ["\u200b\u2060 \n", ""]
+  ],
+  "invisible": ["\u200d", "\ufe0f", "\u200d\u200d \u00ad", "\u3164"],
+  "links": [
+    "Schau auf http://x.de",
+    "HTTP://X",
+    "https://fact-guide.com",
+    "www.x.de",
+    "WWW.beispiel.at",
+    "Kauf im laden.shop",
+    "(laden.shop)",
+    "laden.shop.",
+    "sub.laden.shop/angebot",
+    "mein-laden.io"
+  ],
+  "notLinks": [
+    "Die Kirche St.Peter",
+    "Es ist fertig.Da steht er",
+    "Hausnr.5",
+    "z.B. am Tor",
+    "Oben rechts.Dezember war kalt",
+    "Der 3.Stock, 12.30 Uhr",
+    "Schreib an max@laden.de",
+    "Schreib an max.muster@post.laden.shop",
+    "Die App. Der Shop. Info.",
+    "das deutsche.desaster"
+  ]
+}

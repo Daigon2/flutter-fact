@@ -54,6 +54,16 @@ final class PuzzleAttemptsExhausted extends PuzzleFailure {
   final DateTime? lockedUntilUtc;
 }
 
+/// Eine Bildstelle wird in 24 Stunden nur auf einem Weg beantwortet: auf dem
+/// Bild oder aus der Liste. Dieser hier war der andere. Kostet keinen Versuch.
+final class PuzzleOtherRouteChosen extends PuzzleFailure {
+  /// Erzeugt den Fehler.
+  const PuzzleOtherRouteChosen({this.freeAtUtc, super.code, super.stackTrace});
+
+  /// Ab wann die Wahl wieder frei ist.
+  final DateTime? freeAtUtc;
+}
+
 /// Der Tipp kostet inzwischen etwas anderes. Gekauft wurde nichts.
 final class PuzzleHintPriceChanged extends PuzzleFailure {
   /// Erzeugt den Fehler.

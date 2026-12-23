@@ -56,8 +56,8 @@ void main() {
   String branchPath(StatefulShellBranch branch) =>
       (branch.routes.single as GoRoute).path;
 
-  test('der Routenbaum besteht aus einer Shell und zehn Seiten daneben', () {
-    expect($appRoutes, hasLength(11));
+  test('der Routenbaum besteht aus einer Shell und elf Seiten daneben', () {
+    expect($appRoutes, hasLength(12));
     expect($appRoutes.whereType<StatefulShellRoute>(), hasLength(1));
   });
 
@@ -73,6 +73,8 @@ void main() {
     const List<String> outside = <String>[
       '/splash',
       '/puzzle/:factId/:puzzleId',
+      // F2: das alte Bild eines Orts, die Reiter lägen sonst darauf.
+      '/then-and-now/:factId',
       '/hunt/:stopIndex',
       // P22: das Vollbild der Geschichte des Tages, ohne Tab-Leiste wie das
       // Blatt der PWA.
@@ -124,6 +126,9 @@ void main() {
     expect(const ImprintRoute().location, '/profile/imprint');
     // P98: ebenso.
     expect(const BlockedPeopleRoute().location, '/profile/blocked');
+    // P129: ebenso, hinter dem Schalter `comments`.
+    expect(const MyCommentsRoute().location, '/profile/comments');
+    expect(const CommentReviewRoute().location, '/profile/review');
     expect(const SplashRoute().location, '/splash');
     expect(const KioskRoute().location, '/kiosk');
     expect(const LoginRoute().location, '/login');
@@ -350,9 +355,10 @@ void main() {
       // importiert (Regel 27).
       //
       // Der Test nagelt drei Dinge fest: außerhalb von `app_routes.dart` ruft
-      // niemand `FactRoute(`; in `app_routes.dart` stehen genau die beiden
-      // bekannten Aufrufe, der Sammelweg über `onOpenFact` und das Gemerkte
-      // aus dem Reisebuch (`_openSaved`, J40); und `onOpenFact` wird weiter aus
+      // niemand `FactRoute(`; in `app_routes.dart` stehen genau die vier
+      // bekannten Aufrufe, der Sammelweg über `onOpenFact`, das Gemerkte aus
+      // dem Reisebuch (`_openSaved`, J40), „Meine Kommentare“ (P129d) und der
+      // Rückweg aus F2; und `onOpenFact` wird weiter aus
       // dem Sammelweg der Karte (`_onOpenFact`) gerufen. Gezählt wird je Ort
       // und nicht insgesamt: eine Prüfung auf „höchstens zwei" bliebe grün,
       // wenn einer woanders läge und der Sammelweg seinen verloren hätte.
@@ -391,6 +397,14 @@ void main() {
       expect(routeCalls, <String>[
         'onOpenFact: (int factId) => FactRoute(factId: factId).go(context),',
         'FactRoute(factId: fact.id.value).go(context);',
+        // P129d: der Titel unter „Meine Kommentare“. Auch hier liest man aus
+        // der Ferne nur den ersten Absatz, solange sie nicht gesammelt ist.
+        'onOpenStory: (int factId) => FactRoute(factId: factId).go(context),',
+        // F2: „Damals & Heute“ führt zurück auf den Fakt, zu dem es gehört.
+        // Wer die Adresse ohne Besuch öffnet, landet dort auch und liest aus
+        // der Ferne nur den ersten Absatz (`_canReadAll`), wie unter der
+        // Adresse des Fakts selbst.
+        'void showFact() => FactRoute(factId: factId).go(context);',
       ]);
       expect(
         File(

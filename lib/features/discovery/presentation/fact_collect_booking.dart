@@ -18,6 +18,7 @@ import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/features/collection/application/collect_fact_service.dart';
 import 'package:fact_app/features/collection/domain/entities/collect_outcome.dart';
 import 'package:fact_app/features/collection/domain/failures/collect_failure.dart';
+import 'package:fact_app/features/daily/application/daily_read_providers.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/user_location_providers.dart';
 import 'package:fact_app/features/facts/application/collected_facts_providers.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_id.dart';
@@ -80,6 +81,10 @@ CollectFix collectFixOf(DevicePosition position) => (
   measuredAtUtc: position.measuredAtUtc,
 );
 
+/// So lange gehört der Bildschirm der Freude über den Fund, dann kommt „Die
+/// kennst du schon aus der Geschichte des Tages“ (`app.jsx:1229-1236`).
+const Duration factKnownFromDailyDelay = Duration(milliseconds: 1800);
+
 void _showCollectNotice(ScaffoldMessengerState? messenger, String text) {
   messenger
     ?..hideCurrentSnackBar()
@@ -123,6 +128,16 @@ void bookFactCollect(
     ref.read(collectedFactsProvider.notifier).collect(FactId(factId)),
     origin: 'discovery.collect.persist',
   );
+  bool rejected = false;
+  reportDetached(
+    _greetFromDaily(
+      ref,
+      factId: factId,
+      messenger: messenger,
+      isRejected: () => rejected,
+    ),
+    origin: 'discovery.collect.known_from_daily',
+  );
   if (fix == null) {
     // Ohne Ortung kann der Server nichts prüfen. Das Sammeln selbst setzt
     // eine Ortung voraus (`decideFactTap`), der Fall ist also theoretisch.
@@ -161,6 +176,7 @@ void bookFactCollect(
             if (outcome != null) {
               onConfirmed?.call(outcome);
               if (outcome.alreadyClaimed) {
+                rejected = true;
                 _showCollectNotice(
                   messenger,
                   strings.text(collectAlreadyClaimedKey),
@@ -180,6 +196,7 @@ void bookFactCollect(
             }
           },
           onError: (Object error) {
+            rejected = true;
             if (error is! CollectFailure) {
               throw error;
             }
@@ -196,4 +213,22 @@ void bookFactCollect(
         ),
     origin: 'discovery.collect.server',
   );
+}
+
+/// Sagt nach einem Augenblick, dass man den Fakt aus der Geschichte des Tages
+/// kennt. Hat der Server abgelehnt, geht dessen Satz vor.
+Future<void> _greetFromDaily(
+  WidgetRef ref, {
+  required int factId,
+  required ScaffoldMessengerState? messenger,
+  required bool Function() isRejected,
+}) async {
+  final String text = ref.read(appStringsProvider).text('daily.known');
+  if (!await dailyKnowsFact(ref.read, factId)) {
+    return;
+  }
+  await Future<void>.delayed(factKnownFromDailyDelay);
+  if (!isRejected()) {
+    _showCollectNotice(messenger, text);
+  }
 }

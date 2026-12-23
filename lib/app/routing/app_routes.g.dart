@@ -10,6 +10,7 @@ List<RouteBase> get $appRoutes => [
   $appShellRoute,
   $splashRoute,
   $factPuzzleRoute,
+  $thenAndNowRoute,
   $huntPuzzleRoute,
   $dailyRoute,
   $creatorRoute,
@@ -79,6 +80,16 @@ RouteBase get $appShellRoute => StatefulShellRouteData.$route(
               path: 'blocked',
               hasOverriddenOnExit: false,
               factory: $BlockedPeopleRoute._fromState,
+            ),
+            GoRouteData.$route(
+              path: 'comments',
+              hasOverriddenOnExit: false,
+              factory: $MyCommentsRoute._fromState,
+            ),
+            GoRouteData.$route(
+              path: 'review',
+              hasOverriddenOnExit: false,
+              factory: $CommentReviewRoute._fromState,
             ),
           ],
         ),
@@ -260,6 +271,48 @@ mixin $BlockedPeopleRoute on GoRouteData {
   void replace(BuildContext context) => context.replace(location);
 }
 
+mixin $MyCommentsRoute on GoRouteData {
+  static MyCommentsRoute _fromState(GoRouterState state) =>
+      const MyCommentsRoute();
+
+  @override
+  String get location => GoRouteData.$location('/profile/comments');
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) =>
+      context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
+}
+
+mixin $CommentReviewRoute on GoRouteData {
+  static CommentReviewRoute _fromState(GoRouterState state) =>
+      const CommentReviewRoute();
+
+  @override
+  String get location => GoRouteData.$location('/profile/review');
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) =>
+      context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
+}
+
 RouteBase get $splashRoute => GoRouteData.$route(
   path: '/splash',
   hasOverriddenOnExit: false,
@@ -329,6 +382,37 @@ T? _$convertMapValue<T>(
 ) {
   final value = map[key];
   return value == null ? null : converter(value);
+}
+
+RouteBase get $thenAndNowRoute => GoRouteData.$route(
+  path: '/then-and-now/:factId',
+  hasOverriddenOnExit: false,
+  factory: $ThenAndNowRoute._fromState,
+);
+
+mixin $ThenAndNowRoute on GoRouteData {
+  static ThenAndNowRoute _fromState(GoRouterState state) =>
+      ThenAndNowRoute(factId: int.parse(state.pathParameters['factId']!));
+
+  ThenAndNowRoute get _self => this as ThenAndNowRoute;
+
+  @override
+  String get location => GoRouteData.$location(
+    '/then-and-now/${Uri.encodeComponent(_self.factId.toString())}',
+  );
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) =>
+      context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
 }
 
 RouteBase get $huntPuzzleRoute => GoRouteData.$route(

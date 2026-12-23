@@ -1,5 +1,5 @@
 import 'package:fact_app/app/onboarding/onboarding_providers.dart';
-import 'package:fact_app/app/onboarding/tour_store.dart';
+import 'package:fact_app/app/onboarding/tutorial_store.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/map_settle_providers.dart';
 import 'package:fact_app/features/facts/application/collected_facts_providers.dart';
 import 'package:fact_app/features/facts/domain/collected_facts_store.dart';
@@ -15,20 +15,20 @@ void main() {
     test('ist ohne Datum ein Bestandsgerät', () {
       // Der sichere Standard für Tests, die mit dem Tutorial nichts zu tun
       // haben: ohne Datum erscheint die Tour nie.
-      expect(InMemoryTourStore().firstLaunchAt(), isNull);
-      expect(InMemoryTourStore().hasSeenTour(), isFalse);
+      expect(InMemoryTutorialStore().firstLaunchAt(), isNull);
+      expect(InMemoryTutorialStore().hasSeenTutorial(), isFalse);
     });
 
     test('merkt sich das Zeigen, idempotent', () async {
-      final store = InMemoryTourStore();
-      await store.markTourSeen();
-      await store.markTourSeen();
+      final store = InMemoryTutorialStore();
+      await store.markTutorialSeen();
+      await store.markTutorialSeen();
 
-      expect(store.hasSeenTour(), isTrue);
+      expect(store.hasSeenTutorial(), isTrue);
     });
 
     test('endNewcomer löscht das Datum', () async {
-      final store = InMemoryTourStore(firstLaunchAt: launch);
+      final store = InMemoryTutorialStore(firstLaunchAt: launch);
       await store.endNewcomer();
 
       expect(store.firstLaunchAt(), isNull);
@@ -37,19 +37,19 @@ void main() {
 
   group('Neuling, `app.jsx:96-101`', () {
     test('ohne Datum nie', () {
-      expect(isTourNewcomerAt(firstLaunchAt: null, now: launch), isFalse);
+      expect(isTutorialNewcomerAt(firstLaunchAt: null, now: launch), isFalse);
     });
 
     test('bis knapp vor drei Tagen ja, ab drei Tagen nein', () {
       expect(
-        isTourNewcomerAt(
+        isTutorialNewcomerAt(
           firstLaunchAt: launch,
           now: launch.add(const Duration(days: 3) - const Duration(seconds: 1)),
         ),
         isTrue,
       );
       expect(
-        isTourNewcomerAt(
+        isTutorialNewcomerAt(
           firstLaunchAt: launch,
           now: launch.add(const Duration(days: 3)),
         ),
@@ -59,16 +59,16 @@ void main() {
   });
 
   ProviderContainer container({
-    TourStore? store,
+    TutorialStore? store,
     List<FactId> collected = const <FactId>[],
     DateTime? now,
   }) {
     final c = ProviderContainer(
       overrides: [
-        tourStoreProvider.overrideWithValue(
-          store ?? InMemoryTourStore(firstLaunchAt: launch),
+        tutorialStoreProvider.overrideWithValue(
+          store ?? InMemoryTutorialStore(firstLaunchAt: launch),
         ),
-        tourClockProvider.overrideWithValue(() => now ?? launch),
+        tutorialClockProvider.overrideWithValue(() => now ?? launch),
         collectedFactsStoreProvider.overrideWithValue(
           InMemoryCollectedFactsStore(collected),
         ),
@@ -81,80 +81,83 @@ void main() {
   group('Fällig', () {
     test('erst wenn die Karte nach dem Sky-Fall steht', () {
       final c = container();
-      expect(c.read(tourDueProvider), isFalse);
+      expect(c.read(tutorialDueProvider), isFalse);
 
       c.read(mapSettledProvider.notifier).markSettled();
 
-      expect(c.read(tourDueProvider), isTrue);
+      expect(c.read(tutorialDueProvider), isTrue);
     });
 
     test('nicht für ein Bestandsgerät', () {
-      final c = container(store: InMemoryTourStore());
+      final c = container(store: InMemoryTutorialStore());
       c.read(mapSettledProvider.notifier).markSettled();
 
-      expect(c.read(tourDueProvider), isFalse);
+      expect(c.read(tutorialDueProvider), isFalse);
     });
 
     test('nicht nach drei Tagen', () {
       final c = container(now: launch.add(const Duration(days: 4)));
       c.read(mapSettledProvider.notifier).markSettled();
 
-      expect(c.read(tourDueProvider), isFalse);
+      expect(c.read(tutorialDueProvider), isFalse);
     });
 
     test('nicht, wenn sie schon gesehen ist', () {
       final c = container(
-        store: InMemoryTourStore(hasSeenTour: true, firstLaunchAt: launch),
+        store: InMemoryTutorialStore(
+          hasSeenTutorial: true,
+          firstLaunchAt: launch,
+        ),
       );
       c.read(mapSettledProvider.notifier).markSettled();
 
-      expect(c.read(tourDueProvider), isFalse);
+      expect(c.read(tutorialDueProvider), isFalse);
     });
 
     test('nicht für ein Konto mit Fortschritt', () {
       final c = container(collected: const <FactId>[FactId(17)]);
       c.read(mapSettledProvider.notifier).markSettled();
 
-      expect(c.read(tourDueProvider), isFalse);
+      expect(c.read(tutorialDueProvider), isFalse);
     });
   });
 
   group('Die Merkung „gesehen“', () {
     test('markSeen setzt den Zustand und schreibt einmal', () async {
-      final store = _CountingTourStore();
+      final store = _CountingTutorialStore();
       final c = container(store: store);
-      final notifier = c.read(tourShownProvider.notifier);
+      final notifier = c.read(tutorialShownProvider.notifier);
 
       await notifier.markSeen();
       await notifier.markSeen();
 
-      expect(c.read(tourShownProvider), isTrue);
+      expect(c.read(tutorialShownProvider), isTrue);
       expect(store.writes, 1);
     });
 
     test(
       'die Oberfläche folgt sofort, auch wenn das Schreiben scheitert',
       () async {
-        final c = container(store: _FailingTourStore());
+        final c = container(store: _FailingTutorialStore());
 
         await expectLater(
-          c.read(tourShownProvider.notifier).markSeen(),
+          c.read(tutorialShownProvider.notifier).markSeen(),
           throwsStateError,
         );
-        expect(c.read(tourShownProvider), isTrue);
+        expect(c.read(tutorialShownProvider), isTrue);
       },
     );
   });
 
   group('Neuling beenden', () {
     test('setzt den Zustand und löscht das Datum im Speicher', () async {
-      final store = InMemoryTourStore(firstLaunchAt: launch);
+      final store = InMemoryTutorialStore(firstLaunchAt: launch);
       final c = container(store: store);
-      expect(c.read(tourNewcomerProvider), isTrue);
+      expect(c.read(tutorialNewcomerProvider), isTrue);
 
-      await c.read(tourNewcomerProvider.notifier).end();
+      await c.read(tutorialNewcomerProvider.notifier).end();
 
-      expect(c.read(tourNewcomerProvider), isFalse);
+      expect(c.read(tutorialNewcomerProvider), isFalse);
       expect(store.firstLaunchAt(), isNull);
     });
   });
@@ -162,19 +165,19 @@ void main() {
 
 /// Zählt die Schreibvorgänge. Ein Fake mit Zustand, kein Mock
 /// (`docs/engineering/testing.md` §5).
-class _CountingTourStore extends InMemoryTourStore {
-  _CountingTourStore() : super(firstLaunchAt: DateTime.utc(2026, 12, 16));
+class _CountingTutorialStore extends InMemoryTutorialStore {
+  _CountingTutorialStore() : super(firstLaunchAt: DateTime.utc(2026, 12, 16));
 
   int writes = 0;
 
   @override
-  Future<void> markTourSeen() async {
+  Future<void> markTutorialSeen() async {
     writes++;
-    await super.markTourSeen();
+    await super.markTutorialSeen();
   }
 }
 
-class _FailingTourStore extends InMemoryTourStore {
+class _FailingTutorialStore extends InMemoryTutorialStore {
   @override
-  Future<void> markTourSeen() async => throw StateError('Platte voll');
+  Future<void> markTutorialSeen() async => throw StateError('Platte voll');
 }

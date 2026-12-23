@@ -1,2 +1,5 @@
 /* P82: Systemabfrage für den Standort. Derselbe Satz wie map.locPrime.bodyTrue in der App (P83, J84); test/app/release_config_test.dart hält beide gleich. */
 "NSLocationWhenInUseUsageDescription" = "Damit FACT dir zeigt, was um dich herum passiert ist, braucht die App deinen Standort. FACT bekommt ihn nur, wenn du etwas tust, das ihn braucht. Beim Sammeln prüfen wir damit, ob du vor Ort bist. Solange du dir mit „Weg zeigen“ einen Weg anzeigen lässt, geht er über unseren Server an den Dienst openrouteservice, der den Fußweg berechnet. Eine Geschichte, die du selbst einreichst, speichern wir mit ihrem Ort. Das ist dein Standort, wenn du keine andere Stelle auf der Karte wählst.";
+
+/* P131f: „Bild sichern“ im Teilen-Menü. Nur Hinzufügen, kein Lesezugriff. */
+"NSPhotoLibraryAddUsageDescription" = "Damit du das Bild zur Geschichte des Tages in deinen Fotos sichern kannst. Deine Fotos sieht FACT dabei nicht.";

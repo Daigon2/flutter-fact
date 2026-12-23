@@ -1,6 +1,13 @@
+// `fake_async` kommt mit `flutter_test`; ein eigener Eintrag in der pubspec
+// wäre ein neues Paket nur für einen Test.
+// ignore_for_file: depend_on_referenced_packages
+
+import 'dart:async';
+
 import 'package:fact_app/services/speech/flutter_tts_speech_service.dart';
 import 'package:fact_app/services/speech/speech_service.dart';
 import 'package:fact_app/services/speech/speech_voice.dart';
+import 'package:fake_async/fake_async.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_tts/flutter_tts.dart';
@@ -223,16 +230,46 @@ void main() {
         SpeechState.speaking,
         SpeechState.paused,
         SpeechState.speaking,
-        SpeechState.idle,
+        SpeechState.finished,
         SpeechState.idle,
       ]);
     });
 
-    test('ein Fehler ist Stille und kein eigener Zustand', () async {
+    test('ein Fehler ist nicht dasselbe wie ein Ende (P131b)', () async {
       final List<SpeechState> seen = <SpeechState>[];
       service.stateUpdates().listen(seen.add);
 
       tts.fireError('kein Sprecher installiert');
+      await pumpEventQueue();
+
+      expect(seen, <SpeechState>[SpeechState.failed]);
+    });
+
+    test('Abbruch und Ende des ersetzten Vortrags zählen nicht', () async {
+      // Android meldet den Abbruch des alten Vortrags, wenn der neue schon
+      // angefordert ist. Als Stille des neuen gelesen, verschwände der
+      // Mini-Player, während die Stimme spricht.
+      await service.speak(text: 'Erster', languageTag: 'de-DE');
+      tts.fireStart();
+      final List<SpeechState> seen = <SpeechState>[];
+      service.stateUpdates().listen(seen.add);
+
+      await service.speak(text: 'Zweiter', languageTag: 'de-DE');
+      tts.fireCancel();
+      tts.fireCompletion();
+      tts.fireStart();
+      await pumpEventQueue();
+
+      expect(seen, <SpeechState>[SpeechState.speaking]);
+    });
+
+    test('nach dem Beginn zählt der Abbruch wieder', () async {
+      await service.speak(text: 'Hallo', languageTag: 'de-DE');
+      tts.fireStart();
+      final List<SpeechState> seen = <SpeechState>[];
+      service.stateUpdates().listen(seen.add);
+
+      tts.fireCancel();
       await pumpEventQueue();
 
       expect(seen, <SpeechState>[SpeechState.idle]);
@@ -251,6 +288,117 @@ void main() {
 
       expect(ersterZuhoerer, <SpeechState>[SpeechState.speaking]);
       expect(zweiterZuhoerer, <SpeechState>[SpeechState.speaking]);
+    });
+  });
+
+  group('wenn keine Stimme kommt (P131b)', () {
+    test('ohne die Sprache und ohne Stimme wird nicht gesprochen', () async {
+      // Android ohne Sprachausgabe: `setLanguage` antwortet 0, und `speak`
+      // käme nie zurück (`FlutterTtsPlugin.kt`, `ismServiceConnectionUsable`).
+      tts.languageResult = 0;
+      final List<SpeechState> seen = <SpeechState>[];
+      service.stateUpdates().listen(seen.add);
+
+      await service.speak(text: 'Hallo', languageTag: 'de-DE');
+      await pumpEventQueue();
+
+      expect(tts.calls.where((String c) => c.startsWith('speak')), isEmpty);
+      expect(seen, <SpeechState>[SpeechState.failed]);
+    });
+
+    test('mit einer Stimme zählt die Antwort auf die Sprache nicht', () async {
+      tts
+        ..languageResult = 0
+        ..voices = <Object?>[
+          <Object?, Object?>{'name': 'Anna', 'locale': 'de-DE'},
+        ];
+
+      await service.speak(text: 'Hallo', languageTag: 'de-DE');
+
+      expect(tts.calls.last, 'speak:Hallo');
+    });
+
+    test('beginnt nichts, heißt es nach der Frist gescheitert', () {
+      fakeAsync((FakeAsync async) {
+        final List<SpeechState> seen = <SpeechState>[];
+        service.stateUpdates().listen(seen.add);
+        tts.hangOnSpeak = true;
+        unawaited(service.speak(text: 'Hallo', languageTag: 'de-DE'));
+
+        async.elapse(
+          FlutterTtsSpeechService.startTimeout -
+              const Duration(milliseconds: 1),
+        );
+        expect(seen, isEmpty);
+
+        async.elapse(const Duration(milliseconds: 1));
+        expect(seen, <SpeechState>[SpeechState.failed]);
+      });
+    });
+
+    test('ein langer Vortrag scheitert nicht an der Frist', () {
+      fakeAsync((FakeAsync async) {
+        unawaited(service.speak(text: 'Hallo', languageTag: 'de-DE'));
+        async.flushMicrotasks();
+        tts.fireStart();
+        final List<SpeechState> seen = <SpeechState>[];
+        service.stateUpdates().listen(seen.add);
+
+        async.elapse(const Duration(minutes: 5));
+
+        expect(seen, isEmpty);
+      });
+    });
+
+    test('beenden wartet nicht auf einen Kanal, der hängt', () {
+      fakeAsync((FakeAsync async) {
+        tts.hangOnStop = true;
+        final List<SpeechState> seen = <SpeechState>[];
+        service.stateUpdates().listen(seen.add);
+
+        unawaited(service.stop());
+        async.flushMicrotasks();
+
+        expect(seen, <SpeechState>[SpeechState.idle]);
+        tts.hangOnStop = false;
+      });
+    });
+  });
+
+  group('schnell hintereinander (P131b)', () {
+    test('beenden, bevor es losgeht: der Vortrag kommt nicht mehr', () async {
+      final Future<void> speaking = service.speak(
+        text: 'Hallo',
+        languageTag: 'de-DE',
+      );
+      await service.stop();
+      await speaking;
+
+      expect(tts.calls.where((String c) => c.startsWith('speak')), isEmpty);
+    });
+
+    test('zweimal „nächste“: nur der letzte Vortrag kommt', () async {
+      await Future.wait(<Future<void>>[
+        service.speak(text: 'Erster', languageTag: 'de-DE'),
+        service.speak(text: 'Zweiter', languageTag: 'de-DE'),
+      ]);
+
+      expect(tts.calls.where((String c) => c.startsWith('speak')), <String>[
+        'speak:Zweiter',
+      ]);
+    });
+
+    test('anhalten, bevor es losgeht, wirkt mit dem ersten Wort', () async {
+      // Sofort angehalten merkt sich Android keine Stelle und meldet danach
+      // einen Abbruch: die Geschichte wäre weg statt angehalten.
+      await service.speak(text: 'Hallo', languageTag: 'de-DE');
+      await service.pause();
+      expect(tts.calls, isNot(contains('pause')));
+
+      tts.fireStart();
+      await pumpEventQueue();
+
+      expect(tts.calls, contains('pause'));
     });
   });
 
@@ -521,19 +669,29 @@ class _FakeTts extends FlutterTts {
     return 1;
   }
 
+  /// Was `setLanguage` antwortet, 0 heißt „gibt es hier nicht“.
+  int languageResult = 1;
+
+  /// Wenn gesetzt, kehren diese Aufrufe nie zurück.
+  bool hangOnSpeak = false;
+  bool hangOnStop = false;
+
   @override
   Future<dynamic> speak(String text, {bool focus = false}) =>
-      _record('speak:$text');
+      hangOnSpeak ? Completer<dynamic>().future : _record('speak:$text');
 
   @override
   Future<dynamic> pause() => _record('pause');
 
   @override
-  Future<dynamic> stop() => _record('stop');
+  Future<dynamic> stop() =>
+      hangOnStop ? Completer<dynamic>().future : _record('stop');
 
   @override
-  Future<dynamic> setLanguage(String language) =>
-      _record('setLanguage:$language');
+  Future<dynamic> setLanguage(String language) async {
+    await _record('setLanguage:$language');
+    return languageResult;
+  }
 
   @override
   Future<dynamic> setSpeechRate(double rate) => _record('setSpeechRate:$rate');

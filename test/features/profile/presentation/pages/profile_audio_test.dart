@@ -1,6 +1,6 @@
 import 'package:fact_app/app/app.dart';
 import 'package:fact_app/app/onboarding/onboarding_providers.dart';
-import 'package:fact_app/app/onboarding/tour_store.dart';
+import 'package:fact_app/app/onboarding/tutorial_store.dart';
 import 'package:fact_app/app/routing/app_routes.dart';
 import 'package:fact_app/app/shell/floating_tab_bar.dart';
 import 'package:fact_app/core/localization/app_language.dart';
@@ -94,8 +94,8 @@ void main() {
           firstLaunchStoreProvider.overrideWithValue(
             InMemoryFirstLaunchStore(hasLaunched: true),
           ),
-          tourStoreProvider.overrideWithValue(
-            InMemoryTourStore(hasSeenTour: true),
+          tutorialStoreProvider.overrideWithValue(
+            InMemoryTutorialStore(hasSeenTutorial: true),
           ),
           mapSettledProvider.overrideWith(_Settled.new),
           authRepositoryProvider.overrideWithValue(auth),
@@ -322,7 +322,7 @@ void main() {
 
       await tapVisible(tester, find.text('Replay audio help'));
 
-      expect(speech.spoken.single.text, startsWith('Audio guide on.'));
+      expect(speech.spoken.single.text, startsWith('The audio guide is off'));
       expect(speech.spoken.single.languageTag, 'en-GB');
       expect(device.readBool(KeyValueAudioModeStore.storageKey), isNull);
     });

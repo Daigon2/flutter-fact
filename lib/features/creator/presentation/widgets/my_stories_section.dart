@@ -35,6 +35,7 @@ class MyStoriesSection extends ConsumerStatefulWidget {
     required this.onOpen,
     required this.onRevise,
     required this.onContinue,
+    this.newsOf,
     super.key,
   });
 
@@ -46,6 +47,9 @@ class MyStoriesSection extends ConsumerStatefulWidget {
 
   /// Öffnet eine nie abgeschickte zum Weiterschreiben.
   final ValueChanged<String> onContinue;
+
+  /// Was es zu einer Neues gibt, als fertiger Satz, `null` ohne (P129d).
+  final String? Function(String id)? newsOf;
 
   /// Eine Zeile.
   static Key rowKey(String id) => Key('my-story-$id');
@@ -283,6 +287,18 @@ class _MyStoriesSectionState extends ConsumerState<MyStoriesSection> {
                 ),
                 const SizedBox(height: 4),
                 StoryStateLine(story.state),
+                if (widget.newsOf?.call(story.id)
+                    case final String news) ...<Widget>[
+                  const SizedBox(height: 4),
+                  Text(
+                    news,
+                    style: FactTypography.heading.copyWith(
+                      fontSize: 14,
+                      height: 1.25,
+                      color: colors.redText,
+                    ),
+                  ),
+                ],
               ],
             ),
           ),

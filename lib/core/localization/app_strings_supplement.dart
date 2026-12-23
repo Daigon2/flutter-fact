@@ -98,6 +98,36 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     // Kategorie, die diese App-Version nicht kennt: Kapitel im Reisebuch, und
     // Name in Karte und Akte, falls der Server keinen mitschickt (P48).
     'cat.unknown': 'Weitere',
+    // Ersatz für einen Bildschirm, der beim Bauen scheitert (P131d).
+    // `app.crash.*` der PWA bittet, eine technische Meldung zu schicken.
+    'app.broken.title': 'Hier ist etwas schiefgegangen',
+    'app.broken.body':
+        'Das liegt an der App, nicht an dir. Was du gesammelt hast, bleibt gespeichert. Kommt die Seite wieder, schließ die App und öffne sie neu.',
+    'app.broken.restart':
+        'Das liegt an der App, nicht an dir. Schließ sie und öffne sie neu.',
+    'app.broken.toMap': 'Zur Karte',
+    'app.broken.part': 'Dieser Teil lässt sich gerade nicht anzeigen.',
+    // Audio-Guide (P131a, E-421). Ersetzen `audio.help.greeting`,
+    // `audio.beacon.prompt` und `audio.dialog.body` der PWA: die sagen Gesten
+    // an, die es hier nicht gibt (J158), und versprechen, dass die Geschichte
+    // von selbst losgeht. Von selbst kommen nur der Ton und der Name.
+    'audio.help.on': 'Audio-Guide aktiviert.',
+    'audio.help.off':
+        'Der Audio-Guide ist gerade aus. Schaltest du ihn ein, geht es so.',
+    'audio.help.how':
+        'Kommst du einer Sehenswürdigkeit nahe, hörst du einen Hinweiston und ihren Namen. Öffnest du die Geschichte, lese ich sie dir vor. Anhalten und beenden kannst du mich unten auf dem Bildschirm. Viel Spaß beim Entdecken.',
+    // Mini-Player (P131b). Die Knöpfe heißen wie in der PWA, dazu die beiden,
+    // die es dort nur als Geste gibt, und der Fall ohne Stimme.
+    'audio.player.again': 'Noch einmal von vorn',
+    // Stadt-Intro aus der Geschichte des Tages (P131e). Die PWA schreibt auch
+    // bei einer einzigen „1 Geschichten warten“.
+    'daily.intro.countOne': 'Eine Geschichte wartet in {city}',
+    'audio.player.next': 'Nächste Geschichte',
+    'audio.player.noVoice':
+        'Das Vorlesen klappt gerade nicht. Vielleicht fehlt deinem Handy die Stimme für diese Sprache.',
+    'audio.beacon.near': '{titel}, {distance} Meter, auf {clock} Uhr.',
+    'audio.dialog.bodyTrue':
+        'Lass dir die Geschichten vorlesen, statt auf den Bildschirm zu schauen. Auch für blinde und sehbehinderte Menschen gemacht. Kommst du einer Sehenswürdigkeit nahe, hörst du einen Hinweiston und ihren Namen. Öffnest du die Geschichte, liest die App sie dir vor.\n\nTipp für blinde Nutzer: Schalte zusätzlich den Screen-Reader deines Geräts ein (VoiceOver beim iPhone, TalkBack bei Android).\n\nIm Profil kannst du den Modus jederzeit wieder ausschalten.',
     // Schnitzeljagd und Tutorial-Schritt 3 ohne Freunde, bis es die
     // Gruppen-Jagd gibt (P50, J35). Ersetzen `challenge.hero.desc`,
     // `tour.step7.title` und `tour.step7.body` der PWA.
@@ -243,12 +273,39 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
         'Das Rätsel wurde gerade überarbeitet. Hier ist die neue Fassung, '
         'dein Versuch zählt nicht.',
     'puzzle.gone': 'Dieses Rätsel gibt es gerade nicht.',
+    // Rätsel mit Bild (F4). Die PWA zeigt das Bild ohne diese Lagen.
+    'puzzle.picture.loading': 'Das Bild lädt',
+    'puzzle.picture.failed':
+        'Das Bild lädt gerade nicht. Antworten kannst du, sobald es da ist.',
+    'puzzle.picture.needsSight':
+        'Dieses Rätsel lässt sich nur lösen, wenn man das Bild sieht.',
+    // Die Stelle im Bild (F5), nicht in der PWA.
+    'puzzle.type.spot': 'Finde die Stelle',
+    'puzzle.spot.howTo':
+        'Tippe auf die Stelle. Mit zwei Fingern kannst du vergrößern.',
+    'puzzle.spot.confirm': 'Hier ist es',
+    'puzzle.spot.useList': 'Lieber aus einer Liste wählen',
+    'puzzle.spot.usePicture': 'Lieber auf das Bild tippen',
+    'puzzle.spot.listOnce':
+        'Mit der Liste hast du nur einen Versuch, auf dem Bild zwei.',
+    'puzzle.spot.listLater':
+        'Du hast schon auf das Bild getippt. Die Liste gibt es erst nach 24 '
+        'Stunden wieder.',
+    'puzzle.spot.usePictureAgain':
+        'Du hast schon auf das Bild getippt, vielleicht auf einem anderen '
+        'Gerät. Deine Wahl aus der Liste zählt deshalb nicht. Tippe die '
+        'Stelle an.',
+    'puzzle.spot.useListAgain':
+        'Du hast schon aus der Liste gewählt, vielleicht auf einem anderen '
+        'Gerät. Dein Tippen auf das Bild zählt deshalb nicht. Wähle aus der '
+        'Liste.',
+    'puzzle.spot.found': 'Die gesuchte Stelle ist umrandet.',
     'puzzle.unreadable':
         'Damit können wir nichts anfangen. Ist eine Zahl gefragt? Dann tipp '
         'sie als Ziffer ein. Der Versuch zählt nicht.',
     'puzzle.noReply':
         'Keine Antwort vom Server. Deine Eingabe bleibt stehen. Tipp noch '
-        'einmal auf „Antworten“, doppelt gezählt wird nichts.',
+        'einmal auf „{button}“, doppelt gezählt wird nichts.',
     'puzzle.loadFailed':
         'Die Rätsel ließen sich nicht laden. Hast du gerade Netz?',
     'puzzle.notInLanguage': 'Dieses Rätsel gibt es noch nicht auf Deutsch.',
@@ -754,6 +811,155 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'moderation.error.gone': 'Das gibt es nicht mehr.',
     'moderation.error.unavailable':
         'Das hat nicht geklappt. Prüf deine Verbindung und versuch es noch einmal.',
+    // Kommentare und Herzen (P129), hinter dem Schalter `comments`. Vorläufig,
+    // bis Janek darübergelesen hat (nv1-kommentare-faelle.md, Abschnitt 3).
+    'comments.empty': 'Warst du dort? Erzähl, was dir aufgefallen ist.',
+    'comments.all': 'Alle {n} Kommentare',
+    'comments.coinsHint': '2 Coins, sobald dein Kommentar erscheint.',
+    'comments.pending': 'Wird noch geprüft. Bis dahin siehst nur du ihn.',
+    'comments.live': 'Dein Kommentar ist jetzt für alle zu lesen.',
+    'comments.credited.one': '+{n} Coin',
+    'comments.credited.other': '+{n} Coins',
+    'comments.rejected': 'Nicht veröffentlicht',
+    'comments.rejectedBecause': 'Nicht veröffentlicht: {reason}',
+    'comments.removed': 'Entfernt',
+    'comments.removedBecause': 'Entfernt: {reason}',
+    'comments.visible': 'Für alle zu lesen',
+    'comments.appeal': 'Siehst du das anders? Schreib an {address}.',
+    'comments.reason.offensive': 'Beleidigend',
+    'comments.reason.sexual': 'Sexueller Inhalt',
+    'comments.reason.violence': 'Gewalt',
+    'comments.reason.spam': 'Werbung',
+    'comments.reason.personal_data': 'Private Angaben über andere',
+    'comments.reason.impersonation': 'Gibt sich als jemand anderes aus',
+    'comments.reason.off_topic': 'Hat nichts mit dem Ort zu tun',
+    'comments.reason.outdated':
+        'Ist inzwischen überholt, danke für den Hinweis',
+    'comments.reason.spoiler': 'Verrät ein Rätsel',
+    'comments.reason.other': 'Anderer Grund',
+    'comments.failure.notCollected':
+        'Sammle die Geschichte zuerst, dann kannst du schreiben.',
+    'comments.failure.syncing':
+        'Deine Sammlung wird noch abgeglichen. Gleich kannst du schreiben.',
+    'comments.failure.usernameRequired':
+        'Kommentare stehen unter deinem Benutzernamen. Such dir zuerst einen aus.',
+    'comments.failure.factArchived':
+        'Diese Geschichte ist archiviert. Neue Kommentare gehen nicht mehr.',
+    'comments.failure.link':
+        'Links gehen hier nicht. Schreib es bitte in eigenen Worten.',
+    'comments.failure.repeated': 'Das hast du gerade schon geschrieben.',
+    'comments.failure.factLimit':
+        'Drei Kommentare je Geschichte sind die Grenze. Lösch einen, dann ist wieder Platz.',
+    'comments.failure.dayLimit':
+        'Zehn Kommentare am Tag sind die Grenze. Weiter geht es {time}.',
+    'comments.failure.dayLimitLater':
+        'Zehn Kommentare am Tag sind die Grenze. Morgen geht es weiter.',
+    'comments.failure.paused':
+        'Drei deiner Kommentare mussten wir ablehnen. Ab {date} kannst du wieder schreiben.',
+    'comments.failure.pausedLater':
+        'Drei deiner Kommentare mussten wir ablehnen. Du kannst gerade nichts Neues schreiben.',
+    'comments.failure.offline': 'Kein Netz. Dein Text bleibt hier stehen.',
+    'comments.failure.unclear':
+        'Wir wissen noch nicht, ob dein Kommentar angekommen ist.',
+    'comments.failure.accountRequired':
+        'Du bist nicht mehr angemeldet. Dein Text bleibt hier stehen.',
+    'comments.failure.factUnavailable': 'Diese Geschichte gibt es nicht mehr.',
+    'comments.failure.disabled': 'Kommentare sind gerade abgeschaltet.',
+    'comments.failure.badLength': 'Ein Kommentar hat höchstens 500 Zeichen.',
+    'comments.failure.unexpected':
+        'Das hat nicht geklappt. Versuch es bitte noch einmal.',
+    'comments.loadFailed': 'Kommentare brauchen Netz.',
+    'comments.listFailed': 'Das ließ sich nicht laden. Prüf deine Verbindung.',
+    'comments.today': 'heute um {time}',
+    'comments.tomorrow': 'morgen um {time}',
+    'comments.retry': 'Noch einmal',
+    'comments.sendAgain': 'Noch einmal senden',
+    'comments.counterAria': '{n} von {max} Zeichen',
+    'comments.delete': 'Löschen',
+    'comments.deleteTitle': 'Kommentar löschen?',
+    'comments.deleteBody': 'Das lässt sich nicht rückgängig machen.',
+    'comments.deleteFailed':
+        'Der Kommentar ist noch da. Prüf deine Verbindung und versuch es noch einmal.',
+    'comments.nameHidden': 'Name ausgeblendet',
+    'comments.you': 'Du',
+    'comments.storyAuthor': 'Hat die Geschichte geschrieben',
+    'comments.more': 'Mehr anzeigen',
+    'comments.less': 'Weniger anzeigen',
+    'comments.options': 'Melden oder blockieren: {name}',
+    'comments.language.de': 'auf Deutsch',
+    'comments.language.en': 'auf Englisch',
+    'comments.minutesAgo.one': 'vor {n} Minute',
+    'comments.minutesAgo.other': 'vor {n} Minuten',
+    'comments.hoursAgo.one': 'vor {n} Stunde',
+    'comments.hoursAgo.other': 'vor {n} Stunden',
+    'comments.daysAgo.one': 'vor {n} Tag',
+    'comments.daysAgo.other': 'vor {n} Tagen',
+    'comments.likeFailed':
+        'Das Herz ist nicht angekommen. Versuch es noch einmal.',
+    'comments.likeLimit':
+        'Für heute sind es genug Herzen. Morgen geht es weiter.',
+    'comments.likeGone': 'Dieser Geschichte kannst du kein Herz mehr geben.',
+    'comments.mine.title': 'Meine Kommentare',
+    'comments.mine.empty': 'Du hast noch nichts geschrieben.',
+    'comments.mine.signedOut':
+        'Melde dich an, dann siehst du hier deine Kommentare.',
+    'comments.mine.storyGone': 'Geschichte nicht mehr verfügbar',
+    'comments.news.one': '{n} neuer Kommentar',
+    'comments.news.other': '{n} neue Kommentare',
+    'comments.newsAria': '{tab}, neue Kommentare',
+    'comments.review.title': 'Kommentare prüfen',
+    'comments.review.pending': 'Wartend',
+    'comments.review.reported': 'Gemeldet',
+    'comments.review.unchecked': 'Nicht angesehen',
+    'comments.review.refused': 'Abgelehnt',
+    'comments.review.empty': 'Hier ist gerade nichts zu tun.',
+    'comments.review.notAllowed': 'Diese Seite ist nur für die Moderation.',
+    'comments.review.notReady':
+        'Die Prüfseite ist auf dem Server noch nicht freigeschaltet.',
+    'comments.review.approve': 'Freigeben',
+    'comments.review.reject': 'Ablehnen',
+    'comments.review.remove': 'Entfernen',
+    'comments.review.check': 'Angesehen',
+    'comments.review.restore': 'Doch zeigen',
+    'comments.review.rejectTitle': 'Kommentar ablehnen',
+    'comments.review.removeTitle': 'Kommentar entfernen',
+    'comments.review.reasonIntro':
+        'Die Person sieht den Grund unter „Meine Kommentare“.',
+    'comments.review.note': 'Notiz an die Person, sie liest das',
+    'comments.review.noteNeeded': 'Bei „Anderer Grund“ braucht es eine Notiz.',
+    'comments.review.hits': 'Prüfliste: {words}',
+    'comments.review.refusals.one': '{n} Ablehnung in 90 Tagen',
+    'comments.review.refusals.other': '{n} Ablehnungen in 90 Tagen',
+    'comments.review.reports.one': '{n} offene Meldung',
+    'comments.review.reports.other': '{n} offene Meldungen',
+    'comments.review.deleted':
+        'Inzwischen von der Person gelöscht. So stand es in der Meldung:',
+    'comments.review.unnamed': 'Ohne Benutzernamen',
+    'comments.review.conflict': 'Schon entschieden. Die Liste ist neu geladen.',
+    'comments.review.unclear':
+        'Wir wissen nicht, ob das angekommen ist. Tipp noch einmal, es zählt nur einmal.',
+    'comments.name.title': 'Dein Benutzername',
+    'comments.name.body':
+        'Unter diesem Namen lesen andere deine Kommentare. Du kannst ihn nur einmal wählen.',
+    'comments.name.save': 'Namen nehmen',
+    'comments.name.failed':
+        'Der Name ließ sich nicht speichern. Prüf deine Verbindung und versuch es noch einmal.',
+    'moderation.blockCommentBody':
+        'Du siehst keine Kommentare von {name} mehr, und {name} verschwindet aus deiner Rangliste. {name} erfährt davon nichts.',
+    'moderation.reportCommentTitle': 'Kommentar melden',
+    'moderation.blockUnnamedTitle': 'Person blockieren?',
+    'moderation.blockUnnamedBody':
+        'Du siehst keine Kommentare dieser Person mehr, und sie verschwindet aus deiner Rangliste. Sie erfährt davon nichts.',
+    'moderation.blockedUnnamed': 'Die Person ist blockiert.',
+    'comments.appealSubject': 'Mein Kommentar {id}',
+    'moderation.blockPlayerBodyWithComments':
+        '{name} verschwindet aus deiner Rangliste, und Spielerkarte und Kommentare siehst du nicht mehr. {name} erfährt davon nichts.',
+    'moderation.blocks.playerScopeWithComments':
+        'In Rangliste und Kommentaren ausgeblendet',
+    'moderation.blocks.liftPlayerBodyWithComments':
+        'Du siehst diese Person dann wieder in der Rangliste und auch ihre Kommentare.',
+    'comments.name.hint':
+        '3 bis 24 Zeichen: Buchstaben ohne Umlaute, Ziffern und _',
     // Namensfilter (P84): der Server lehnt den Namen ab (23514).
     'username.notAllowed': 'Nicht erlaubt',
     // P83: Pflichtangaben. Die PWA versteckt das Impressum
@@ -786,6 +992,32 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'map.attribution.hint': 'Öffnet die Urheberrechtsseite von OpenStreetMap',
     'map.attribution.openFailed':
         'Die Seite ließ sich nicht öffnen. Du findest sie unter {address}.',
+    // Bildnachweis für alle Bilder, mit der Zurückhaltung vor einem offenen
+    // Rätsel (F1, E-410, E-413). Die PWA kennt weder Lizenz noch Warnung.
+    'thenAndNow.hint': 'So sah es hier früher aus',
+    'thenAndNow.loadFailed': 'Das Bild lädt gerade nicht',
+    'thenAndNow.retry': 'Nochmal',
+    'thenAndNow.rotate': 'Drehen',
+    'thenAndNow.zoomIn': 'Vergrößern',
+    'thenAndNow.zoomOut': 'Verkleinern',
+    'thenAndNow.curtain': 'Vorhang',
+    'thenAndNow.share': 'Damals {percent} Prozent',
+    'thenAndNow.guide.unknown': 'Aufgenommen mit Blick nach {direction}',
+    'thenAndNow.guide.far':
+        'Aufgenommen mit Blick nach {direction}, {distance} von hier',
+    'thenAndNow.guide.walk': 'Noch {distance}, dann nach {direction} schauen',
+    'thenAndNow.guide.hold': 'Bleib kurz stehen',
+    'thenAndNow.guide.right': 'Dreh dich nach rechts',
+    'thenAndNow.guide.left': 'Dreh dich nach links',
+    'thenAndNow.guide.look': 'Schau nach {direction}',
+    'thenAndNow.guide.aligned': 'Ungefähr hier stand die Kamera',
+    'pictureCredit.author': 'Urheber: {author}',
+    'pictureCredit.noAuthor': 'Urheber unbekannt',
+    'pictureCredit.titleOnly': '„{title}“, Urheber unbekannt',
+    'pictureCredit.noLicense': 'Lizenz nicht angegeben',
+    'pictureCredit.source': 'Quelle: {name}',
+    'pictureCredit.mayReveal': 'Die Quelle kann die Lösung verraten.',
+    'pictureCredit.showAnyway': 'Trotzdem zeigen',
     // Bildnachweise der Stadt-Intros (P95). Die PWA zeigt nur eine Zeile ohne
     // Titel und ohne Links (E-265). Wortlaut vorläufig, J89.
     'cityintro.credit.label': 'Bildnachweis: {credit}',
@@ -844,6 +1076,26 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
         'free account. Everything you’ve collected comes with you.',
     'profil.nextLevel': 'Next level: {name}',
     'cat.unknown': 'Other',
+    'app.broken.title': 'Something went wrong here',
+    'app.broken.body':
+        "This is the app's fault, not yours. Everything you collected is still saved. If this page keeps coming back, close the app and open it again.",
+    'app.broken.restart':
+        "This is the app's fault, not yours. Close it and open it again.",
+    'app.broken.toMap': 'To the map',
+    'app.broken.part': "This part can't be shown right now.",
+    'audio.help.on': 'Audio guide on.',
+    'audio.help.off':
+        'The audio guide is off right now. This is how it works once you turn it on.',
+    'audio.help.how':
+        'When you get close to a landmark, you will hear a tone and its name. Open the story and I will read it to you. You can pause or stop me at the bottom of the screen. Enjoy exploring.',
+    'audio.player.again': 'Start again',
+    'daily.intro.countOne': 'One story waiting in {city}',
+    'audio.player.next': 'Next story',
+    'audio.player.noVoice':
+        "Reading aloud isn't working right now. Your phone may not have a voice for this language.",
+    'audio.beacon.near': "{titel}, {distance} meters, at {clock} o'clock.",
+    'audio.dialog.bodyTrue':
+        "Have the stories read to you instead of looking at the screen. Also made for blind and visually impaired people. When you get close to a landmark, you will hear a tone and its name. Open the story and the app reads it to you.\n\nTip for blind users: also turn on your device's screen reader (VoiceOver on iPhone, TalkBack on Android).\n\nYou can switch this mode off in your profile at any time.",
     'challenge.hero.descSolo':
         'Crack the clues, solve riddles on the spot and collect facts as you go.',
     'tour.hunt.title': 'Scavenger hunt',
@@ -911,11 +1163,33 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
         'This riddle has just been revised. Here is the new version, and '
         'your try doesn’t count.',
     'puzzle.gone': 'This riddle isn’t available right now.',
+    'puzzle.picture.loading': 'Loading the picture',
+    'puzzle.picture.failed':
+        'The picture won’t load right now. You can answer once it’s here.',
+    'puzzle.picture.needsSight':
+        'You can solve this riddle only if you can see the picture.',
+    'puzzle.type.spot': 'Find the spot',
+    'puzzle.spot.howTo': 'Tap the spot. Use two fingers to zoom in.',
+    'puzzle.spot.confirm': 'It’s here',
+    'puzzle.spot.useList': 'Choose from a list instead',
+    'puzzle.spot.usePicture': 'Tap the picture instead',
+    'puzzle.spot.listOnce':
+        'With the list you get only one try, on the picture two.',
+    'puzzle.spot.listLater':
+        'You’ve already tapped the picture. The list comes back after 24 '
+        'hours.',
+    'puzzle.spot.usePictureAgain':
+        'You’ve already tapped the picture, maybe on another device, so your '
+        'choice from the list doesn’t count. Tap the spot.',
+    'puzzle.spot.useListAgain':
+        'You’ve already chosen from the list, maybe on another device, so your '
+        'tap doesn’t count. Choose from the list.',
+    'puzzle.spot.found': 'The spot is outlined.',
     'puzzle.unreadable':
         'We can’t make sense of that. If the question asks for a number, '
         'type it in digits. This try doesn’t count.',
     'puzzle.noReply':
-        'No reply from the server. We’ve kept what you entered. Tap “Answer” '
+        'No reply from the server. We’ve kept what you entered. Tap “{button}” '
         'again, nothing gets counted twice.',
     'puzzle.loadFailed': 'The riddles couldn’t be loaded. Are you online?',
     'puzzle.notInLanguage': 'This riddle isn’t available in English yet.',
@@ -1302,6 +1576,147 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'moderation.error.gone': 'This no longer exists.',
     'moderation.error.unavailable':
         "That didn't work. Check your connection and try again.",
+    'comments.empty': 'Have you been there? Tell us what you noticed.',
+    'comments.all': 'All {n} comments',
+    'comments.coinsHint': '2 coins once your comment is live.',
+    'comments.pending': 'Being checked. Until then only you can see it.',
+    'comments.live': 'Everyone can read your comment now.',
+    'comments.credited.one': '+{n} coin',
+    'comments.credited.other': '+{n} coins',
+    'comments.rejected': 'Not published',
+    'comments.rejectedBecause': 'Not published: {reason}',
+    'comments.removed': 'Removed',
+    'comments.removedBecause': 'Removed: {reason}',
+    'comments.visible': 'Everyone can read it',
+    'comments.appeal': 'Think we got it wrong? Write to {address}.',
+    'comments.reason.offensive': 'Offensive',
+    'comments.reason.sexual': 'Sexual content',
+    'comments.reason.violence': 'Violence',
+    'comments.reason.spam': 'Advertising',
+    'comments.reason.personal_data': 'Private details about others',
+    'comments.reason.impersonation': 'Impersonation',
+    'comments.reason.off_topic': 'Not about this place',
+    'comments.reason.outdated': 'Out of date by now, thanks for the pointer',
+    'comments.reason.spoiler': 'Gives away a puzzle',
+    'comments.reason.other': 'Another reason',
+    'comments.failure.notCollected':
+        'Collect the story first, then you can comment.',
+    'comments.failure.syncing':
+        'Your collection is still syncing. You can comment in a moment.',
+    'comments.failure.usernameRequired':
+        'Comments appear under your username. Pick one first.',
+    'comments.failure.factArchived':
+        'This story is archived. It takes no new comments.',
+    'comments.failure.link':
+        "Links aren't allowed here. Please use your own words.",
+    'comments.failure.repeated': "You've just written that already.",
+    'comments.failure.factLimit':
+        'Three comments per story is the limit. Delete one to make room.',
+    'comments.failure.dayLimit':
+        'Ten comments a day is the limit. You can go on {time}.',
+    'comments.failure.dayLimitLater':
+        'Ten comments a day is the limit. You can go on tomorrow.',
+    'comments.failure.paused':
+        'We had to turn down three of your comments. You can write again from {date}.',
+    'comments.failure.pausedLater':
+        "We had to turn down three of your comments. You can't write new ones right now.",
+    'comments.failure.offline': "You're offline. Your text stays here.",
+    'comments.failure.unclear':
+        "We don't know yet whether your comment arrived.",
+    'comments.failure.accountRequired':
+        "You're no longer signed in. Your text stays here.",
+    'comments.failure.factUnavailable': 'This story no longer exists.',
+    'comments.failure.disabled': 'Comments are switched off right now.',
+    'comments.failure.badLength': 'A comment can have up to 500 characters.',
+    'comments.failure.unexpected': "That didn't work. Please try again.",
+    'comments.loadFailed': 'Comments need a connection.',
+    'comments.listFailed': "This couldn't be loaded. Check your connection.",
+    'comments.today': 'today at {time}',
+    'comments.tomorrow': 'tomorrow at {time}',
+    'comments.retry': 'Try again',
+    'comments.sendAgain': 'Send again',
+    'comments.counterAria': '{n} of {max} characters',
+    'comments.delete': 'Delete',
+    'comments.deleteTitle': 'Delete this comment?',
+    'comments.deleteBody': "You can't undo this.",
+    'comments.deleteFailed':
+        'The comment is still there. Check your connection and try again.',
+    'comments.nameHidden': 'Name hidden',
+    'comments.you': 'You',
+    'comments.storyAuthor': 'Wrote this story',
+    'comments.more': 'Show more',
+    'comments.less': 'Show less',
+    'comments.options': 'Report or block: {name}',
+    'comments.language.de': 'in German',
+    'comments.language.en': 'in English',
+    'comments.minutesAgo.one': '{n} minute ago',
+    'comments.minutesAgo.other': '{n} minutes ago',
+    'comments.hoursAgo.one': '{n} hour ago',
+    'comments.hoursAgo.other': '{n} hours ago',
+    'comments.daysAgo.one': '{n} day ago',
+    'comments.daysAgo.other': '{n} days ago',
+    'comments.likeFailed': "Your like didn't arrive. Please try again.",
+    'comments.likeLimit':
+        "That's enough likes for today. You can go on tomorrow.",
+    'comments.likeGone': 'You can no longer like this story.',
+    'comments.mine.title': 'My comments',
+    'comments.mine.empty': "You haven't written anything yet.",
+    'comments.mine.signedOut': 'Sign in to see your comments here.',
+    'comments.mine.storyGone': 'Story no longer available',
+    'comments.news.one': '{n} new comment',
+    'comments.news.other': '{n} new comments',
+    'comments.newsAria': '{tab}, new comments',
+    'comments.review.title': 'Review comments',
+    'comments.review.pending': 'Waiting',
+    'comments.review.reported': 'Reported',
+    'comments.review.unchecked': 'Not looked at',
+    'comments.review.refused': 'Turned down',
+    'comments.review.empty': 'Nothing to do here right now.',
+    'comments.review.notAllowed': 'This page is for moderators only.',
+    'comments.review.notReady': "The review page isn't switched on yet.",
+    'comments.review.approve': 'Approve',
+    'comments.review.reject': 'Turn down',
+    'comments.review.remove': 'Remove',
+    'comments.review.check': 'Looked at',
+    'comments.review.restore': 'Show after all',
+    'comments.review.rejectTitle': 'Turn down comment',
+    'comments.review.removeTitle': 'Remove comment',
+    'comments.review.reasonIntro':
+        'The person sees the reason under “My comments”.',
+    'comments.review.note': 'Note to the person, they will read it',
+    'comments.review.noteNeeded': '“Another reason” needs a note.',
+    'comments.review.hits': 'Word list: {words}',
+    'comments.review.refusals.one': '{n} turned down in 90 days',
+    'comments.review.refusals.other': '{n} turned down in 90 days',
+    'comments.review.reports.one': '{n} open report',
+    'comments.review.reports.other': '{n} open reports',
+    'comments.review.deleted':
+        'Deleted by the person since. This is what was reported:',
+    'comments.review.unnamed': 'No username',
+    'comments.review.conflict': 'Already decided. The list has been reloaded.',
+    'comments.review.unclear':
+        "We don't know whether this arrived. Tap again, it only counts once.",
+    'comments.name.title': 'Your username',
+    'comments.name.body':
+        'Others will see your comments under this name. You can only pick it once.',
+    'comments.name.save': 'Use this name',
+    'comments.name.failed':
+        "The name couldn't be saved. Check your connection and try again.",
+    'moderation.blockCommentBody':
+        "You won't see comments by {name} any more, and {name} disappears from your leaderboard. {name} won't be told.",
+    'moderation.reportCommentTitle': 'Report comment',
+    'moderation.blockUnnamedTitle': 'Block this person?',
+    'moderation.blockUnnamedBody':
+        "You won't see comments by this person any more, and they disappear from your leaderboard. They won't be told.",
+    'moderation.blockedUnnamed': 'The person is blocked.',
+    'comments.appealSubject': 'My comment {id}',
+    'moderation.blockPlayerBodyWithComments':
+        "{name} disappears from your leaderboard and you won't see their player card or comments any more. {name} won't be told.",
+    'moderation.blocks.playerScopeWithComments':
+        'Hidden from your leaderboard and comments',
+    'moderation.blocks.liftPlayerBodyWithComments':
+        "You'll see this person on the leaderboard again, and their comments too.",
+    'comments.name.hint': '3 to 24 characters: letters, digits and _',
     'username.notAllowed': 'Not allowed',
     'profil.support': 'Help and contact',
     'profil.supportOpenFailed':
@@ -1326,6 +1741,29 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'map.attribution.hint': 'Opens the OpenStreetMap copyright page',
     'map.attribution.openFailed':
         "Couldn't open the page. You can find it at {address}.",
+    'thenAndNow.hint': 'What this place used to look like',
+    'thenAndNow.loadFailed': 'The picture won’t load right now',
+    'thenAndNow.retry': 'Try again',
+    'thenAndNow.rotate': 'Rotate',
+    'thenAndNow.zoomIn': 'Zoom in',
+    'thenAndNow.zoomOut': 'Zoom out',
+    'thenAndNow.curtain': 'Curtain',
+    'thenAndNow.share': 'Then {percent} percent',
+    'thenAndNow.guide.unknown': 'Taken facing {direction}',
+    'thenAndNow.guide.far': 'Taken facing {direction}, {distance} from here',
+    'thenAndNow.guide.walk': '{distance} to go, then face {direction}',
+    'thenAndNow.guide.hold': 'Stand still for a moment',
+    'thenAndNow.guide.right': 'Turn right',
+    'thenAndNow.guide.left': 'Turn left',
+    'thenAndNow.guide.look': 'Face {direction}',
+    'thenAndNow.guide.aligned': 'The camera stood about here',
+    'pictureCredit.author': 'By {author}',
+    'pictureCredit.noAuthor': 'Unknown author',
+    'pictureCredit.titleOnly': '“{title}”, unknown author',
+    'pictureCredit.noLicense': 'Licence not stated',
+    'pictureCredit.source': 'Source: {name}',
+    'pictureCredit.mayReveal': 'The source may give the answer away.',
+    'pictureCredit.showAnyway': 'Show it anyway',
     'cityintro.credit.label': 'Image credit: {credit}',
     'cityintro.credit.hint': 'Opens the full credit',
     'cityintro.credit.title': 'Image credit',

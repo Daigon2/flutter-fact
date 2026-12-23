@@ -7,6 +7,7 @@ import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/css_gradient_geometry.dart';
+import 'package:fact_app/features/progression/application/kiosk_nudge_provider.dart';
 import 'package:fact_app/features/progression/application/kiosk_providers.dart';
 import 'package:fact_app/features/progression/application/progress_providers.dart';
 import 'package:fact_app/features/progression/domain/kiosk.dart';
@@ -88,6 +89,17 @@ class _KioskPageState extends ConsumerState<KioskPage> {
   String _category = kioskCategories.first.key;
   String? _openSlot;
   bool _equipFailed = false;
+
+  @override
+  void initState() {
+    super.initState();
+    // Wer hier ist, braucht den Hinweis auf der Karte nicht mehr (P131e).
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        ref.read(kioskNudgeProvider.notifier).dismiss();
+      }
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -715,6 +727,11 @@ class _ItemRow extends StatelessWidget {
       'kiosk.price',
       params: <String, String>{'n': '${item?.price ?? 0}'},
     );
+    // Ein Sticker gehört auf den Band seiner Stadt (`:653-658`).
+    final String? stickerCity = slot == 'sticker' ? look?.city : null;
+    final Map<String, String> onVolume = <String, String>{
+      'city': cityNames[stickerCity] ?? stickerCity ?? '',
+    };
     final String sub;
     if (item == null) {
       sub = strings.text('kiosk.standardSub');
@@ -722,10 +739,15 @@ class _ItemRow extends StatelessWidget {
       sub =
           '🔒 ${strings.text('kiosk.levelLock', params: <String, String>{'n': '$n', 'name': _levelName(strings, n)})} · 🪙 ${item.price}';
     } else if (owned) {
-      sub = strings.text('kiosk.owned');
+      sub = stickerCity == null
+          ? strings.text('kiosk.owned')
+          : strings.text('kiosk.stickerOn', params: onVolume);
     } else if (item.requiredCity case final String city) {
       sub =
           '🪙 $price · ${strings.text('kiosk.cityFrom', params: <String, String>{'n': '${item.requiredStories ?? 0}', 'city': cityNames[city] ?? city})}';
+    } else if (stickerCity != null) {
+      sub =
+          '🪙 $price · ${strings.text('kiosk.stickerCity', params: onVolume)}';
     } else {
       sub = '🪙 $price';
     }

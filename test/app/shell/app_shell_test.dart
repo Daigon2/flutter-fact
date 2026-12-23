@@ -3,7 +3,7 @@ import 'dart:async' show unawaited;
 import 'package:fact_app/app/account/account_deletion.dart';
 import 'package:fact_app/app/app.dart';
 import 'package:fact_app/app/onboarding/onboarding_providers.dart';
-import 'package:fact_app/app/onboarding/tour_store.dart';
+import 'package:fact_app/app/onboarding/tutorial_store.dart';
 import 'package:fact_app/app/shell/branch_cross_fade.dart';
 import 'package:fact_app/app/shell/floating_tab_bar.dart';
 import 'package:fact_app/app/shell/shell_tab.dart';
@@ -18,6 +18,7 @@ import 'package:fact_app/features/collection/presentation/widgets/library_book_s
 import 'package:fact_app/features/collection/presentation/widgets/library_chapters_view.dart';
 import 'package:fact_app/features/collection/presentation/widgets/library_cover_view.dart';
 import 'package:fact_app/features/collection/presentation/widgets/library_reader_footer.dart';
+import 'package:fact_app/features/collection/presentation/widgets/library_reader_view.dart';
 import 'package:fact_app/features/discovery/presentation/pages/map_page.dart';
 import 'package:fact_app/features/facts/application/collected_facts_providers.dart';
 import 'package:fact_app/features/facts/application/fact_providers.dart';
@@ -27,6 +28,7 @@ import 'package:fact_app/features/facts/domain/value_objects/fact_city.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_id.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_text.dart';
 import 'package:fact_app/features/facts/presentation/pages/fact_page.dart';
+import 'package:fact_app/features/facts/presentation/widgets/story_player_bar.dart';
 import 'package:fact_app/features/identity/domain/first_launch_store.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/first_launch_providers.dart';
 import 'package:fact_app/features/profile/presentation/pages/profile_page.dart';
@@ -68,8 +70,8 @@ void main() {
           // liegt das Tutorial-Overlay über der Shell und verschluckt jeden
           // Tipp auf die Tab-Leiste. Das Flag ist von `fact_has_launched`
           // unabhängig, ein zweites Override reicht also nicht.
-          tourStoreProvider.overrideWithValue(
-            InMemoryTourStore(hasSeenTour: true),
+          tutorialStoreProvider.overrideWithValue(
+            InMemoryTutorialStore(hasSeenTutorial: true),
           ),
           // Reisebuch, Spielen und Akte lesen die Fakten. Ohne Override
           // wiederholt Riverpod den gescheiterten Abruf über Sekunden, und der
@@ -472,6 +474,19 @@ void main() {
       tester.getRect(find.byKey(LibraryReaderFooter.nextKey)).bottom,
       lessThanOrEqualTo(screen - 34),
     );
+
+    // P131b: der Mini-Player steht hier ohne Reiter darunter.
+    expect(find.byKey(StoryPlayerBar.barKey), findsNothing);
+    await tester.tap(find.byKey(LibraryReaderView.listenKey));
+    await tester.pumpAndSettle();
+    final Rect player = tester.getRect(find.byKey(StoryPlayerBar.barKey));
+    expect(player.bottom, lessThanOrEqualTo(screen - 34));
+    expect(
+      tester.getRect(find.byKey(LibraryReaderFooter.nextKey)).bottom,
+      lessThanOrEqualTo(player.top),
+    );
+    await tester.tap(find.byKey(StoryPlayerBar.closeKey));
+    await tester.pumpAndSettle();
 
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();

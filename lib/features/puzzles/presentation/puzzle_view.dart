@@ -4,16 +4,22 @@ import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/readable_ink.dart';
 import 'package:fact_app/core/theme/typography.dart';
+import 'package:fact_app/core/widgets/longest_word.dart';
 import 'package:fact_app/core/widgets/primary_button.dart';
+import 'package:fact_app/core/widgets/two_step_picture.dart';
 import 'package:fact_app/features/progression/application/progress_providers.dart';
 import 'package:fact_app/features/puzzles/application/puzzle_providers.dart';
 import 'package:fact_app/features/puzzles/application/puzzle_session.dart';
+import 'package:fact_app/features/puzzles/domain/entities/image_point.dart';
 import 'package:fact_app/features/puzzles/domain/entities/puzzle.dart';
 import 'package:fact_app/features/puzzles/domain/entities/puzzle_answer_result.dart';
+import 'package:fact_app/features/puzzles/domain/entities/puzzle_image.dart';
+import 'package:fact_app/features/puzzles/domain/failures/puzzle_failure.dart';
 import 'package:fact_app/features/puzzles/presentation/puzzle_failure_text.dart';
 import 'package:fact_app/features/puzzles/presentation/puzzle_sheet.dart';
 import 'package:fact_app/features/puzzles/presentation/widgets/puzzle_answer_input.dart';
 import 'package:fact_app/features/puzzles/presentation/widgets/puzzle_hint_panel.dart';
+import 'package:fact_app/features/puzzles/presentation/widgets/puzzle_picture.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -55,6 +61,12 @@ class PuzzleView extends ConsumerWidget {
   /// Das Ergebnis oder die Meldung zur letzten Antwort.
   static const Key messageKey = Key('puzzle-message');
 
+  /// „Lieber aus einer Liste wählen“ bei einer Bildstelle.
+  static const Key listKey = Key('puzzle-spot-list');
+
+  /// Und zurück auf das Bild.
+  static const Key pictureKey = Key('puzzle-spot-picture');
+
   /// Zu welchem Fakt.
   final int factId;
 
@@ -88,41 +100,58 @@ class PuzzleView extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final AppStrings strings = ref.watch(appStringsProvider);
-    final ({int factId, String languageCode}) key = (
+    final FactPuzzlesKey key = (
       factId: factId,
       languageCode: strings.language.code,
     );
-    final AsyncValue<List<Puzzle>> loaded = ref.watch(factPuzzlesProvider(key));
-    final Puzzle? puzzle = loaded.value
-        ?.where((Puzzle candidate) => candidate.id == puzzleId)
-        .firstOrNull;
-
+    AsyncValue<List<Puzzle>> loaded = ref.watch(factPuzzlesProvider(key));
+    Puzzle? puzzle = _in(loaded);
+    if (puzzle == null && loaded.hasValue) {
+      loaded = ref.watch(factPicturePuzzlesProvider(key));
+      puzzle = _in(loaded);
+    }
+    if (puzzle == null) {
+      return PuzzleSheet(
+        puzzle: null,
+        number: number,
+        stationNumber: stationNumber,
+        onClose: onClose,
+        child: _placeholder(context, ref, strings, loaded, key),
+      );
+    }
+    // Ein anderes Konto oder eine andere Fassung fängt mit leerem Feld an,
+    // siehe `puzzleSessionProvider`.
+    final Key attempt = ValueKey<(String?, String)>((
+      ref.watch(progressionAccountProvider),
+      puzzle.versionId,
+    ));
+    if (puzzle.image case final PuzzleImage image) {
+      return _PicturePuzzle(
+        key: attempt,
+        puzzle: puzzle,
+        image: image,
+        view: this,
+      );
+    }
     return PuzzleSheet(
       puzzle: puzzle,
       number: number,
       stationNumber: stationNumber,
       onClose: onClose,
-      child: puzzle != null
-          ? _Answering(
-              // Ein anderes Konto oder eine andere Fassung fängt mit leerem
-              // Feld an, siehe `puzzleSessionProvider`.
-              key: ValueKey<(String?, String)>((
-                ref.watch(progressionAccountProvider),
-                puzzle.versionId,
-              )),
-              puzzle: puzzle,
-              view: this,
-            )
-          : _placeholder(context, ref, strings, loaded, key),
+      child: _Answering(key: attempt, puzzle: puzzle, view: this),
     );
   }
+
+  Puzzle? _in(AsyncValue<List<Puzzle>> loaded) => loaded.value
+      ?.where((Puzzle candidate) => candidate.id == puzzleId)
+      .firstOrNull;
 
   Widget _placeholder(
     BuildContext context,
     WidgetRef ref,
     AppStrings strings,
     AsyncValue<List<Puzzle>> loaded,
-    ({int factId, String languageCode}) key,
+    FactPuzzlesKey key,
   ) {
     if (loaded.isLoading) {
       return const Padding(
@@ -143,7 +172,9 @@ class PuzzleView extends ConsumerWidget {
           PrimaryButton(
             key: retryKey,
             label: strings.text('creator.locationRetry'),
-            onPressed: () => ref.invalidate(factPuzzlesProvider(key)),
+            onPressed: () => ref
+              ..invalidate(factPuzzlesProvider(key))
+              ..invalidate(factPicturePuzzlesProvider(key)),
           ),
         _SkipButton(onSkip: onSkip),
       ],
@@ -151,11 +182,210 @@ class PuzzleView extends ConsumerWidget {
   }
 }
 
+/// Ein Rätsel mit Bild: es lädt, bevor man antworten kann (F4).
+class _PicturePuzzle extends ConsumerStatefulWidget {
+  const _PicturePuzzle({
+    required this.puzzle,
+    required this.image,
+    required this.view,
+    super.key,
+  });
+
+  final Puzzle puzzle;
+  final PuzzleImage image;
+  final PuzzleView view;
+
+  @override
+  ConsumerState<_PicturePuzzle> createState() => _PicturePuzzleState();
+}
+
+class _PicturePuzzleState extends ConsumerState<_PicturePuzzle> {
+  late final TwoStepPicture _picture = TwoStepPicture(
+    small: widget.image.small,
+    large: widget.image.large,
+  );
+
+  /// Was gewählt, aber noch nicht abgeschickt ist: eine Stelle oder eine
+  /// Antwort aus der Liste. Nur bei einer Bildstelle, und nur solange die
+  /// Ansicht offen ist (I4).
+  String _entry = '';
+
+  /// Welchen Weg jemand selbst gewählt hat.
+  SpotRoute? _wanted;
+
+  bool get _asksForSpot => widget.puzzle.form == PuzzleForm.region;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _load());
+    _restoreSent();
+  }
+
+  /// Eine abgeschickte Antwort mit offenem Ausgang steht wieder da, sonst wäre
+  /// die nächste ein zweiter Versuch.
+  void _restoreSent() {
+    final String? account = ref.read(progressionAccountProvider);
+    if (!_asksForSpot || account == null) {
+      return;
+    }
+    final PuzzleSession session = ref.read(
+      puzzleSessionProvider((account: account, puzzleId: widget.puzzle.id)),
+    );
+    if (session.isSubmitting || session.failure is PuzzleUnavailable) {
+      _entry = session.draft;
+      _wanted = SpotRoute.of(session.draft);
+    }
+  }
+
+  @override
+  void dispose() {
+    _picture.dispose();
+    super.dispose();
+  }
+
+  void _load() {
+    if (mounted) {
+      reportDetached(_picture.load(context), origin: 'puzzles.picture');
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final String? account = ref.watch(progressionAccountProvider);
+    if (account == null) {
+      return _sheet(const PuzzleSession(), spot: null);
+    }
+    final PuzzleSessionKey key = (account: account, puzzleId: widget.puzzle.id);
+    final PuzzleSession session = ref.watch(puzzleSessionProvider(key));
+    if (!_asksForSpot) {
+      return _sheet(session, spot: null);
+    }
+    // Eine ausgewertete Stelle bleibt nicht stehen, sonst schickte der nächste
+    // Druck dieselbe falsche noch einmal.
+    ref.listen(puzzleSessionProvider(key), (
+      PuzzleSession? before,
+      PuzzleSession now,
+    ) {
+      if ((before?.isSubmitting ?? false) &&
+          !now.isSubmitting &&
+          now.failure is! PuzzleUnavailable) {
+        setState(() => _entry = '');
+      }
+    });
+    final SpotRoute? only = session.spotRouteAt(
+      ref.watch(puzzleClockProvider)(),
+    );
+    void change(VoidCallback apply) {
+      // Ein alter Fehler gehört zur alten Wahl.
+      ref.read(puzzleSessionProvider(key).notifier).setDraft('');
+      setState(apply);
+    }
+
+    return _sheet(
+      session,
+      spot: _SpotEntry(
+        entry: _entry,
+        // Mit Bildschirmleser lässt sich keine Stelle antippen.
+        route:
+            only ??
+            _wanted ??
+            (MediaQuery.accessibleNavigationOf(context)
+                ? SpotRoute.list
+                : SpotRoute.picture),
+        isRouteFixed: only != null,
+        onEntry: (String entry) => change(() => _entry = entry),
+        onRoute: (SpotRoute route) => change(() {
+          _wanted = route;
+          _entry = '';
+        }),
+      ),
+    );
+  }
+
+  Widget _sheet(PuzzleSession session, {required _SpotEntry? spot}) {
+    final bool isSolved = session.isSolved;
+    final bool byPicture = spot?.route == SpotRoute.picture;
+    final bool canPick =
+        byPicture &&
+        !isSolved &&
+        !session.isSubmitting &&
+        !session.isLockedAt(ref.watch(puzzleClockProvider)());
+    return ListenableBuilder(
+      listenable: _picture,
+      builder: (BuildContext context, _) => PuzzleSheet(
+        puzzle: widget.puzzle,
+        number: widget.view.number,
+        stationNumber: widget.view.stationNumber,
+        onClose: widget.view.onClose,
+        picture: PuzzlePicture(
+          image: widget.image,
+          shown: _picture.shown,
+          failed: _picture.failed,
+          onRetry: _load,
+          needsSight: !isSolved && !widget.image.solvableWithoutPicture,
+          holdsBackSource: !isSolved && widget.image.creditRevealsAnswer,
+          picked: byPicture && !isSolved ? ImagePoint.tryParse(_entry) : null,
+          onPick: canPick
+              ? (ImagePoint point) => spot!.onEntry(point.wire)
+              : null,
+          solution: session.result?.region ?? const <List<ImagePoint>>[],
+        ),
+        child: _Answering(
+          puzzle: widget.puzzle,
+          view: widget.view,
+          spot: spot,
+          // Mit Bildschirmleser zählt die Beschreibung, und die ist schon da.
+          // Antippen lässt sich nur, was zu sehen ist.
+          canAnswer:
+              _picture.shown != null ||
+              (!byPicture && MediaQuery.accessibleNavigationOf(context)),
+        ),
+      ),
+    );
+  }
+}
+
+/// Die Wahl bei einer Bildstelle (F5).
+final class _SpotEntry {
+  const _SpotEntry({
+    required this.entry,
+    required this.route,
+    required this.isRouteFixed,
+    required this.onEntry,
+    required this.onRoute,
+  });
+
+  /// Was gewählt ist, leer für nichts.
+  final String entry;
+
+  /// Bild oder Liste.
+  final SpotRoute route;
+
+  /// Ob der andere Weg gerade zu ist.
+  final bool isRouteFixed;
+
+  final ValueChanged<String> onEntry;
+  final ValueChanged<SpotRoute> onRoute;
+}
+
 class _Answering extends ConsumerWidget {
-  const _Answering({required this.puzzle, required this.view, super.key});
+  const _Answering({
+    required this.puzzle,
+    required this.view,
+    this.canAnswer = true,
+    this.spot,
+    super.key,
+  });
 
   final Puzzle puzzle;
   final PuzzleView view;
+
+  /// Nur bei einer Bildstelle.
+  final _SpotEntry? spot;
+
+  /// `false`, solange das Bild fehlt, nach dem gefragt wird.
+  final bool canAnswer;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -215,41 +445,58 @@ class _Answering extends ConsumerWidget {
     }
 
     // Eine Kennung aus einer überholten Fassung ist keine Antwort mehr.
-    final String draft =
-        puzzle.form == PuzzleForm.choice &&
-            !puzzle.choices.any((PuzzleChoice c) => c.id == session.draft)
+    final _SpotEntry? spot = this.spot;
+    final String draft = spot != null
+        ? spot.entry
+        : puzzle.form == PuzzleForm.choice &&
+              !puzzle.choices.any((PuzzleChoice c) => c.id == session.draft)
         ? ''
         : session.draft;
-    final bool canSubmit = !session.isSubmitting && draft.trim().isNotEmpty;
+    final bool canSubmit =
+        canAnswer && !session.isSubmitting && draft.trim().isNotEmpty;
     void submit() {
       if (canSubmit) {
         FocusManager.instance.primaryFocus?.unfocus();
+        notifier.setDraft(draft);
         reportDetached(notifier.submit(puzzle), origin: 'puzzles.submit');
       }
     }
 
+    final bool byPicture = spot?.route == SpotRoute.picture;
     final String submitLabel = strings.text(
-      session.isSubmitting
-          ? 'puzzle.checking'
+      byPicture
+          ? 'puzzle.spot.confirm'
           : puzzle.form == PuzzleForm.counter
           ? 'puzzle.tapDone'
           : 'puzzle.answer',
     );
     final String? message = session.failure != null
-        ? puzzleFailureText(session.failure!, strings)
+        ? puzzleFailureText(
+            session.failure!,
+            strings,
+            button: submitLabel,
+            openRoute: spot?.route,
+          )
         : (session.result?.attemptsLeft ?? 0) > 0
         ? strings.text('puzzle.tryAgain')
         : null;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        PuzzleAnswerInput(
-          puzzle: puzzle,
-          draft: draft,
-          enabled: !session.isSubmitting,
-          onChanged: notifier.setDraft,
-          onSubmitted: submit,
-        ),
+        if (spot != null)
+          _Note(
+            strings.text(
+              byPicture ? 'puzzle.spot.howTo' : 'puzzle.spot.listOnce',
+            ),
+          ),
+        if (!byPicture)
+          PuzzleAnswerInput(
+            puzzle: puzzle,
+            draft: draft,
+            enabled: !session.isSubmitting,
+            onChanged: spot?.onEntry ?? notifier.setDraft,
+            onSubmitted: submit,
+          ),
         if (canSubmit)
           PrimaryButton(
             key: PuzzleView.submitKey,
@@ -257,11 +504,23 @@ class _Answering extends ConsumerWidget {
             onPressed: submit,
           )
         else
-          _LockedSubmit(key: PuzzleView.submitKey, label: submitLabel),
+          _LockedSubmit(
+            key: PuzzleView.submitKey,
+            label: session.isSubmitting
+                ? strings.text('puzzle.checking')
+                : submitLabel,
+          ),
         if (message != null) ...<Widget>[
           const SizedBox(height: 16),
           _Message(text: message, isError: true),
         ],
+        if (spot != null)
+          _OtherRoute(
+            spot: spot,
+            isSubmitting: session.isSubmitting,
+            // Der Satz darüber sagt es schon.
+            isExplained: session.failure is PuzzleOtherRouteChosen,
+          ),
         PuzzleHintPanel(
           puzzle: puzzle,
           session: session,
@@ -272,6 +531,76 @@ class _Answering extends ConsumerWidget {
         ),
         _SkipButton(onSkip: view.onSkip),
       ],
+    );
+  }
+}
+
+/// Ein ruhiger Satz über oder unter der Eingabe.
+class _Note extends StatelessWidget {
+  const _Note(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(bottom: 14),
+    child: Text(
+      text,
+      style: FactTypography.bodyText.copyWith(
+        fontSize: 15,
+        height: 1.4,
+        color: context.factColors.ink2,
+      ),
+    ),
+  );
+}
+
+/// Der andere Weg zu einer Bildstelle, oder warum er gerade zu ist.
+class _OtherRoute extends ConsumerWidget {
+  const _OtherRoute({
+    required this.spot,
+    required this.isSubmitting,
+    required this.isExplained,
+  });
+
+  final _SpotEntry spot;
+  final bool isSubmitting;
+  final bool isExplained;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final AppStrings strings = ref.watch(appStringsProvider);
+    final bool byPicture = spot.route == SpotRoute.picture;
+    if (spot.isRouteFixed) {
+      return byPicture && !isExplained
+          ? Padding(
+              padding: const EdgeInsets.only(top: 12),
+              child: _Note(strings.text('puzzle.spot.listLater')),
+            )
+          : const SizedBox.shrink();
+    }
+    return Padding(
+      padding: const EdgeInsets.only(top: 8),
+      child: TextButton(
+        key: byPicture ? PuzzleView.listKey : PuzzleView.pictureKey,
+        onPressed: isSubmitting
+            ? null
+            : () =>
+                  spot.onRoute(byPicture ? SpotRoute.list : SpotRoute.picture),
+        style: TextButton.styleFrom(minimumSize: const Size.fromHeight(48)),
+        child: Text(
+          strings.text(
+            byPicture ? 'puzzle.spot.useList' : 'puzzle.spot.usePicture',
+          ),
+          textAlign: TextAlign.center,
+          style: FactTypography.bodyText.copyWith(
+            fontSize: 15,
+            fontWeight: FontWeight.w700,
+            color: context.factColors.ink,
+            decoration: TextDecoration.underline,
+          ),
+        ),
+      ),
     );
   }
 }
@@ -303,7 +632,7 @@ class _LockedSubmit extends StatelessWidget {
             Radius.circular(PrimaryButton.cornerRadius),
           ),
         ),
-        child: Text(
+        child: WholeWordText(
           label,
           textAlign: TextAlign.center,
           style: FactTypography.emphasis.copyWith(
@@ -348,6 +677,8 @@ class _Solved extends ConsumerWidget {
               strings.text('puzzle.alreadySolved'),
           ].join('\n'),
         ),
+        if (result?.region.isNotEmpty ?? false)
+          _Note(strings.text('puzzle.spot.found')),
         if (result?.explanation case final String explanation)
           Padding(
             padding: const EdgeInsets.only(bottom: 20),

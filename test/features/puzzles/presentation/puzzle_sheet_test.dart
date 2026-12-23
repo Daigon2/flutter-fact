@@ -268,7 +268,7 @@ void main() {
 
       expect(
         tester.getSize(find.byKey(PuzzleSheet.closeButtonKey)),
-        const Size(44, 44),
+        const Size(48, 48),
       );
     });
 

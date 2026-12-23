@@ -3,9 +3,9 @@ import 'package:fact_app/core/localization/language_preference_store.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/app_theme.dart';
 import 'package:fact_app/features/challenges/domain/value_objects/hunt_duration.dart';
-import 'package:fact_app/features/challenges/presentation/challenge_genre.dart';
 import 'package:fact_app/features/challenges/presentation/widgets/challenge_genre_filter.dart';
 import 'package:fact_app/features/challenges/presentation/widgets/challenge_setup_view.dart';
+import 'package:fact_app/features/facts/application/fact_topic.dart';
 import 'package:fact_app/kernel/puzzle_difficulty.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -111,9 +111,7 @@ void main() {
 
   testWidgets('„Alle Themen“ ist mit dem Finger zu treffen', (tester) async {
     await pump(tester);
-    await tester.tap(
-      find.byKey(ChallengeGenreFilter.tileKey(ChallengeGenre.myth)),
-    );
+    await tester.tap(find.byKey(ChallengeGenreFilter.tileKey(FactTopic.myth)));
     await tester.pump();
     expect(find.text('Alle Themen'), findsOneWidget);
     expect(
@@ -134,7 +132,7 @@ void main() {
     ) async {
       await pump(tester, size: size, scale: scale);
       await tester.tap(
-        find.byKey(ChallengeGenreFilter.tileKey(ChallengeGenre.myth)),
+        find.byKey(ChallengeGenreFilter.tileKey(FactTopic.myth)),
       );
       await tester.pump();
       expect(tester.takeException(), isNull);
