@@ -834,6 +834,10 @@ Nach deinem Ja schreibe ich die Migration.
 
 ## An Janek
 
+### J124 Auch in Rechtstexten und Store-Eintrag „Coins“?
+**Antwort (Janek, 23.12.2026, mit J113):** überall „Coins“. In `docs/legal/` und
+`docs/store/` geändert (P120), vor der rechtlichen Prüfung.
+
 ### J123 Darf ein verworfener Text noch einmal an den Server gehen?
 **Lage (P118, E-345):** Bricht beim ersten Abschicken die Verbindung ab, weiß die App nicht,
 ob der Text beim Server liegt. Beginnst du danach etwas Neues, fragt sie mit demselben
@@ -902,7 +906,7 @@ nach dem Sammeln sagen „Münzen“ (E-339). In P117 heißt dieselbe Frage J120
 
 **Empfehlung:** überall „Coins“, so heißen sie im Kiosk und auf der Karte.
 
-**Antwort (Janek, 23.12.2026):** ja, überall „Coins“. Wird gebaut (P120).
+**Antwort (Janek, 23.12.2026):** ja, überall „Coins“. Gebaut (P120).
 
 ### J112 Knopf „Mail noch einmal senden“?
 **Lage (P115, E-331):** Geht die Bestätigungsmail verloren, kommt niemand ins Konto.
