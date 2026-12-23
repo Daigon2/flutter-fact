@@ -463,7 +463,7 @@ und Dairen und nie im Repository. Reihenfolge nach Vorlaufzeit.
   E-293): von der Adresssuche bis zum Abschicken. **Teil 2 erledigt am
   22.12.2026** (Abschnitt 8, E-294 bis E-296): langer Druck, blasser Ballon auf der
   Hauptkarte, eigene Geschichte lesen, „Überarbeiten“, „Meine Geschichten“ neu.
-  Sichtbar ist das meiste davon erst, wenn P108 live ist.
+  Das meiste davon braucht P108, live seit 23.12.2026.
 - [x] **P110 Eigene Einreichungen aufräumen** (E-294, E-295). Erledigt am 23.12.2026
   (`docs/rebuild/p110-eigene-einreichungen.md`): je zurückgegebene Geschichte nur eine
   neue Fassung, „Neuere Fassung ansehen“ statt „Überarbeiten“, nicht Abgeschicktes
@@ -486,7 +486,7 @@ und Dairen und nie im Repository. Reihenfolge nach Vorlaufzeit.
   Datenschutzerklärung und Store-Angaben, steht in `p107-ort-suche.md`, Abschnitt 3.
 - [x] **P104 Eigene Geschichten erkennen** (E-260). Erledigt am 23.12.2026, zusammen
   mit P101: An der eigenen Geschichte steht weder Melden noch Blockieren. Wirkt,
-  sobald P108 live ist.
+  weil P108 seit dem 23.12.2026 live ist.
 - [?] **P105 Vertrag zum Löschen des Kontos** (D10, P79). Der Entwurf liegt seit
   22.12.2026 bei Dairen: `docs/rebuild/p105-vertrag-konto-loeschen.md`.
   *Fertig, wenn* Dairen ihn geprüft hat; dann baut P79 ihn.

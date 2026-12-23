@@ -26,9 +26,9 @@ steht in den Dokumenten der Tabelle.
   Ankunftsregeln, Spielfigur, Tab-Leiste, Tutorial, Startbild, GPS-Zustände,
   Akte, Audio, Anmeldung und Profil (P26 bis P40) sind nachgezogen. Der Link
   aus der Passwort-Mail wartet auf D5.
-- **Die Datenbank ist Dairens Schema** (ADR-011). Live steht der Stand bis
-  20261212; die neueren Dateien in `supabase/migrations/` spielt Claude nach
-  Janeks Freigabe vom 23.12.2026 über die CLI ein (P91). Die Live-Datenbank ist leer.
+- **Die Datenbank ist Dairens Schema** (ADR-011). Live stehen seit dem
+  23.12.2026 alle Dateien bis `20261223100000`; sie werden nicht mehr geändert, nur
+  ergänzt. Konten und Inhalte gibt es dort noch nicht.
 - **D32:** Hinweisabzug und Mindestlohn für Rätsel sind versionierte Regelparameter
   (Start: 3 beziehungsweise 1 Münze), übernommen aus Dairens PR #97.
 - **CI:** Job `schema` baut die Migrationen von null (Gate 5), lintet (5b) und
@@ -54,7 +54,8 @@ J41, J42, J60, J66, J68, J72, rechtliche Prüfung von
 Mailversand. Erst danach startet der Pflichttest bei Google (12 Tester, 14 Tage).
 
 D2 ist beantwortet (22.12.2026): Migrationen gehen automatisch von `main` live,
-solange dort keine echten Inhalte stehen. Das erste Mal spielt Claude ein, Dairens Schalter bleibt bis dahin aus.
+solange dort keine echten Inhalte stehen. Zum ersten Mal hat Claude eingespielt (23.12.2026, 23 Dateien, danach zeilengleich mit
+dem lokalen Aufbau). Ob der Schalter wieder angeht, entscheidet Dairen.
 Was Dairen und Janek dazu besprochen haben, steht oben in `dairen-todo.md`. Eine Teststadt gibt es in Produktion nicht
 (Dairen, PR #72); getestet wird mit echten Pipeline-Fakten, die bei Bedarf
 archiviert werden (J33, J74). Jeder Datenbank-PR gilt so, als ginge er beim Merge
