@@ -60,6 +60,7 @@ class ProfilePage extends ConsumerWidget {
     required this.appVersion,
     this.medals,
     this.dailyOnMap,
+    this.placeConsent,
     this.creatorHint,
     this.onOpenKiosk,
     this.onOpenLevels,
@@ -138,6 +139,10 @@ class ProfilePage extends ConsumerWidget {
   /// `screen-profil.jsx:2007-2029`. Er gehört `daily`, die Route reicht ihn
   /// herein. Für Gast und Konto, wie in der PWA.
   final Widget? dailyOnMap;
+
+  /// Der Schalter „Ortsfragen an die KI erlauben“ (P130), oder `null`. Er
+  /// gehört `place_questions`, die Route reicht ihn herein.
+  final Widget? placeConsent;
 
   /// Der Hinweis „Eigene Geschichten schreiben“ (P66),
   /// `screen-profil.jsx:1780-1817`. Er gehört `creator`, die Route reicht ihn
@@ -401,6 +406,16 @@ class ProfilePage extends ConsumerWidget {
               subtitle: strings.text('daily.settingSub'),
               isTrailingBeside: true,
               trailing: daily,
+            ),
+            divider,
+          ],
+          if (placeConsent case final Widget consent) ...<Widget>[
+            ProfileSettingRow(
+              icon: '💬',
+              label: strings.text('placeQuestions.setting'),
+              subtitle: strings.text('placeQuestions.settingSub'),
+              isTrailingBeside: true,
+              trailing: consent,
             ),
             divider,
           ],

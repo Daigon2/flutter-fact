@@ -30,6 +30,7 @@ import 'package:fact_app/features/facts/domain/value_objects/fact_id.dart';
 import 'package:fact_app/features/identity/data/key_value_last_username_store.dart';
 import 'package:fact_app/features/identity/domain/entities/auth_session.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/auth_providers.dart';
+import 'package:fact_app/features/place_questions/data/key_value_place_question_store.dart';
 import 'package:fact_app/features/progression/data/key_value_kiosk_nudge_store.dart';
 import 'package:fact_app/features/progression/data/key_value_last_standing_store.dart';
 import 'package:fact_app/features/progression/data/key_value_level_up_seen_store.dart';
@@ -100,6 +101,9 @@ List<String> accountScopedKeys(String userId) => <String>[
   KeyValueCreatorDraftStore.lostSavesKeyFor(userId),
   // P129: angefangene Kommentare des Kontos. Die des Gastes bleiben.
   KeyValueCommentDraftStore.storageKeyFor(userId),
+  // P130: Fragen und Antworten des Kontos. Der Entwurf des Gastes bleibt.
+  KeyValuePlaceQuestionStore.questionsKeyFor(userId),
+  KeyValuePlaceQuestionStore.answersKeyFor(userId),
   // P125, E-434: Vorschlag oder Rundgang, darin steht ein Startpunkt.
   KeyValueActiveTourStore.storageKeyFor(userId),
   // P126: was in der Rallye noch nicht gesendet ist.

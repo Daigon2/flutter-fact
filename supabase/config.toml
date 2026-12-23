@@ -403,13 +403,20 @@ deno_version = 2
 # [edge_runtime.secrets]
 # secret_key = "env(SECRET_VALUE)"
 
-# Both functions work without an account, so there is no user token to check. The
+# These two work without an account, so there is no user token to check. The
 # publishable key is no JWT either; the functions compare it themselves
 # (supabase/functions/_shared/http.ts). They need the secret ORS_API_KEY.
 [functions.walking-route]
 verify_jwt = false
 
 [functions.place-search]
+verify_jwt = false
+
+# Only for people with an account. The function asks the sign-in service itself:
+# that also catches closed accounts, and an expired session gets an answer the app
+# understands. Needs the secret ANTHROPIC_API_KEY, or ASK_PLACE_FIXED_ANSWER=true
+# on the local stack.
+[functions.ask-place]
 verify_jwt = false
 
 [analytics]

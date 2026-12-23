@@ -196,3 +196,13 @@ test('only the app may ask, and only with POST', async () => {
   }
   assert.equal(provider.requests.length, 0);
 });
+
+test('still reads 2,048 bytes and not one more', async () => {
+  const body = JSON.stringify({ from: FROM, to: TO });
+  for (const [bytes, status] of [[2048, 502], [2049, 400]] as const) {
+    const { handler, provider } = setup(walkingRouteHandler, FakeProvider.json({}, 500));
+    const padded = body.replace('{', `{${' '.repeat(bytes - Buffer.byteLength(body))}`);
+    assert.equal((await handler(post(padded))).status, status);
+    assert.equal(provider.requests.length, status === 502 ? 1 : 0);
+  }
+});
