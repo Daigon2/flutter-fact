@@ -56,8 +56,6 @@ import 'package:go_router/go_router.dart';
 ///
 /// ## Was hier bewusst fehlt, jedes mit seinem Auslöser
 ///
-/// * **Herz und Kommentare** (`:637-652`, `:717-759`). Kein Feature, kein
-///   Datenvertrag, keine Entscheidung.
 /// * **Damals/Heute** (`:701-715`). Schritt 24, braucht die
 ///   Kamera-Berechtigung (E-20).
 /// * **Das Reveal nach dem Sammeln in der Akte** (`:764-871`). Heute führt
@@ -106,6 +104,8 @@ class FactPage extends ConsumerStatefulWidget {
     this.userPosition,
     this.puzzles,
     this.moderation,
+    this.reactions,
+    this.conversation,
     super.key,
   });
 
@@ -342,6 +342,14 @@ class FactPage extends ConsumerStatefulWidget {
   /// Fakt: der ist für niemanden mehr öffentlich.
   final Widget? Function(Fact fact)? moderation;
 
+  /// Herz und Zahl der Kommentare gleich unter dem Text (P129), oder `null`.
+  /// `onJump` springt zu [conversation].
+  final Widget? Function(Fact fact, VoidCallback onJump)? reactions;
+
+  /// Die Kommentare ganz unten (P129), oder `null`. Beide nur, wo der ganze
+  /// Text offen ist: ein Kommentar kann die Pointe verraten.
+  final Widget? Function(Fact fact)? conversation;
+
   @override
   ConsumerState<FactPage> createState() => _FactPageState();
 }
@@ -351,6 +359,7 @@ class _FactPageState extends ConsumerState<FactPage> {
   bool _showMore = false;
 
   final GlobalKey _sourcesAnchor = GlobalKey();
+  final GlobalKey _conversationAnchor = GlobalKey();
 
   /// Die Rückmeldung zum Merken, solange sie sichtbar ist.
   String? _notice;
@@ -1492,6 +1501,11 @@ class _FactPageState extends ConsumerState<FactPage> {
               ),
             ),
             if (collected) _discoveredBanner(look, palette, strings),
+            if (canReadAll)
+              ?widget.reactions?.call(
+                fact,
+                () => _jumpTo(_conversationAnchor, alignment: 0.15),
+              ),
             if (collected) ?widget.puzzles,
             if (sources.isNotEmpty)
               FactSourcesCard(
@@ -1504,6 +1518,9 @@ class _FactPageState extends ConsumerState<FactPage> {
             else
               const SizedBox.shrink(),
             if (!fact.isArchived) ?widget.moderation?.call(fact),
+            if (canReadAll)
+              if (widget.conversation?.call(fact) case final Widget talk)
+                KeyedSubtree(key: _conversationAnchor, child: talk),
           ],
         ),
       ),
@@ -2167,15 +2184,17 @@ class _FactPageState extends ConsumerState<FactPage> {
   /// Scroll-Rand, und die 40 Pixel von Hand nachzurechnen hieße, eine
   /// CSS-Feinheit zu simulieren, die hier keinen Zweck erfüllt: die Quelle
   /// setzt sie für eine klebende Kopfzeile, und diese Seite hat keine.
-  void _jumpToSources() {
-    final BuildContext? target = _sourcesAnchor.currentContext;
+  void _jumpToSources() => _jumpTo(_sourcesAnchor, alignment: 0.5);
+
+  void _jumpTo(GlobalKey anchor, {required double alignment}) {
+    final BuildContext? target = anchor.currentContext;
     if (target == null) {
       return;
     }
     unawaited(
       Scrollable.ensureVisible(
         target,
-        alignment: 0.5,
+        alignment: alignment,
         // P98: Flutter kürzt eine Scrollfahrt bei reduzierter Bewegung nicht
         // von selbst (`AnimationController.unbounded`).
         duration: MediaQuery.disableAnimationsOf(context)
