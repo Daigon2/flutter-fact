@@ -57,6 +57,10 @@ class HuntPill extends ConsumerStatefulWidget {
   /// Ab welcher Nähe das Rätsel aufgeht, in Metern (`realDist <= 150`).
   static const double arrivalRadiusMeters = 150;
 
+  /// Erst ab hier heißt es „Du bist da“: so nah wie zum Sammeln. Aus 144 m
+  /// sieht niemand die Hausnummer, nach der gefragt wird (E-523).
+  static const double atStopRadiusMeters = 50;
+
   /// Mindesthöhe der eingeklappten Zeile.
   static const double collapsedRowHeight = 60;
 
@@ -211,7 +215,7 @@ class _HuntPillState extends ConsumerState<HuntPill> {
     final MapPosition? user = widget.userPosition;
     // Die Ankunft zählt immer, auch wenn „schwer“ keine Entfernung zeigt.
     final double? distance = user?.distanceInMetersTo(station);
-    final bool isAtStop =
+    final bool canOpen =
         distance != null && distance <= HuntPill.arrivalRadiusMeters;
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -220,11 +224,15 @@ class _HuntPillState extends ConsumerState<HuntPill> {
         _collapsedRow(
           strings: strings,
           run: run,
-          isAtStop: isAtStop,
+          sentenceKey: !canOpen
+              ? 'hunt.pill.findNext'
+              : distance <= HuntPill.atStopRadiusMeters
+              ? 'hunt.pill.atStop'
+              : 'hunt.pill.nearStop',
           distance: aids.showsDistance ? distance : null,
           bearing: aids.showsArrow ? user?.bearingInDegreesTo(station) : null,
         ),
-        if (isAtStop)
+        if (canOpen)
           Padding(
             padding: const EdgeInsets.fromLTRB(14, 0, 14, 12),
             child: _button(
@@ -242,7 +250,7 @@ class _HuntPillState extends ConsumerState<HuntPill> {
   Widget _collapsedRow({
     required AppStrings strings,
     required HuntRun run,
-    required bool isAtStop,
+    required String sentenceKey,
     required double? distance,
     required double? bearing,
   }) {
@@ -304,9 +312,7 @@ class _HuntPillState extends ConsumerState<HuntPill> {
                       ),
                       const SizedBox(height: 2),
                       WholeWordText(
-                        strings.text(
-                          isAtStop ? 'hunt.pill.atStop' : 'hunt.pill.findNext',
-                        ),
+                        strings.text(sentenceKey),
                         style: FactTypography.heading.copyWith(
                           fontSize: 14,
                           color: Colors.white,

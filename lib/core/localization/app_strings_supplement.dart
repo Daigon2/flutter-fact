@@ -373,6 +373,8 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'hunt.stopsUpTo.other': 'bis zu {n} Stationen',
     // Der Weg aus der Stationsliste zurück auf die Karte (E-522).
     'hunt.toStation': 'Weiter zu Station {n}',
+    // Zwischen 50 und 150 m geht das Rätsel schon auf, da ist man noch nicht (E-523).
+    'hunt.pill.nearStop': 'Fast da. Geh noch etwas näher heran.',
     'hunt.gen.noneInLanguage':
         'Auf Deutsch gibt es hier noch keine passenden Rätsel.',
     'hunt.gen.allDone':
@@ -1701,6 +1703,7 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'hunt.stopsUpTo.one': 'up to 1 stop',
     'hunt.stopsUpTo.other': 'up to {n} stops',
     'hunt.toStation': 'On to stop {n}',
+    'hunt.pill.nearStop': 'Almost there. Walk a little closer.',
     'hunt.gen.noneInLanguage':
         'There are no matching riddles in English here yet.',
     'hunt.gen.allDone':
