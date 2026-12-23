@@ -118,6 +118,10 @@ final FutureProvider<List<Fact>> allFactsProvider = FutureProvider<List<Fact>>((
 ///
 /// ## Scheitern ist still, und das ist Absicht
 ///
+/// War die Liste für dieses Konto schon einmal da, bleibt sie stehen: neu
+/// geladen wird auch nach einem Block und nach einer Änderung am eigenen Namen
+/// (P111), und ein Funkloch dabei soll das Reisebuch nicht leeren.
+///
 /// Kein Netz, keine Berechtigung, ein Server ohne die Funktion: das Reisebuch
 /// sieht dann aus wie vor P96, statt wegen einer Zusatzliste einen Fehler zu
 /// zeigen. Was das Repository meldet, landet in der Diagnose. Ohne stille
@@ -127,19 +131,43 @@ final FutureProvider<List<Fact>> allFactsProvider = FutureProvider<List<Fact>>((
 final FutureProvider<List<Fact>> myArchivedFactsProvider =
     FutureProvider<List<Fact>>((ref) async {
       final String? account = ref.watch(collectedFactsAccountProvider);
+      final _LastArchived last = ref.watch(_lastArchivedProvider)
+        ..keepOnly(account);
       if (account == null) {
         return const <Fact>[];
       }
       final FactRepository repository = ref.watch(factRepositoryProvider);
       try {
         final FactBatch batch = await repository.fetchMyArchivedFacts();
-        return <Fact>[
+        final List<Fact> facts = <Fact>[
           for (final Fact fact in batch.facts) _markOwn(fact, account),
         ];
+        if (ref.mounted) {
+          last.facts = facts;
+        }
+        return facts;
       } on FactFailure {
-        return const <Fact>[];
+        return ref.mounted ? last.facts : const <Fact>[];
       }
     }, retry: (int retryCount, Object error) => null);
+
+final Provider<_LastArchived> _lastArchivedProvider = Provider<_LastArchived>(
+  (ref) => _LastArchived(),
+);
+
+/// Was [myArchivedFactsProvider] zuletzt geladen hat, nur für ein Konto.
+class _LastArchived {
+  String? _account;
+  List<Fact> facts = const <Fact>[];
+
+  /// Ein anderes Konto sieht davon nichts, und nach der Rückkehr ist es weg.
+  void keepOnly(String? account) {
+    if (account != _account) {
+      _account = account;
+      facts = const <Fact>[];
+    }
+  }
+}
 
 /// Die Fakten des Reisebuchs: alle veröffentlichten und dazu die eigenen
 /// archivierten (P96, J79, E-216).
