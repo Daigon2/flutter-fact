@@ -64,12 +64,13 @@ class RotationSensorOrientationService implements OrientationService {
   ///
   /// Jedes `OrientationEvent` wird über [deviceHeadingOf] in ein
   /// `DeviceHeading` übersetzt. Liefert das `null` (siehe
-  /// `DeviceHeading.tryFrom`: nur bei `NaN` oder einer Unendlichkeit, was bei
+  /// `DeviceHeading.tryFrom`: bei `NaN` oder einer Unendlichkeit, was bei
   /// einem entarteten Quaternion des Sensors vorkommen kann, siehe
   /// `rotation_sensor_orientation_service_test.dart`), wird das Ereignis
   /// **übersprungen und nicht als Fehler behandelt**: ein einzelner
   /// unbrauchbarer Messwert ist kein Grund, den ganzen Strom zu beenden. Es
-  /// geht als [headingDiscardedEvent] an [sink].
+  /// geht als [headingDiscardedEvent] an [sink]. Ein Handy auf der langen Seite
+  /// hat keine Richtung, das Ereignis fehlt dann ohne Meldung.
   ///
   /// ## Fehler des Sensors
   ///
@@ -96,7 +97,10 @@ class RotationSensorOrientationService implements OrientationService {
   Iterable<DeviceHeading> _headingOrReportDiscard(OrientationEvent event) {
     final DeviceHeading? heading = deviceHeadingOf(event);
     if (heading == null) {
-      sink.report(DiagnosticEvent(headingDiscardedEvent));
+      // Ein hochkant liegendes Handy ist kein Messfehler.
+      if (!event.quaternion.length2.isFinite) {
+        sink.report(DiagnosticEvent(headingDiscardedEvent));
+      }
       return const Iterable<DeviceHeading>.empty();
     }
     return <DeviceHeading>[heading];
@@ -111,10 +115,25 @@ class RotationSensorOrientationService implements OrientationService {
 /// `OrientationEvent` hat einen offenen Konstruktor ohne Plattformbindung, und
 /// diese Funktion ist deshalb ohne Gerät prüfbar, siehe die Testdatei.
 ///
-/// `eulerAngles.azimuth` liegt laut eigener Doku des Pakets in Radiant, im
-/// Bereich `[0, 2π)`, mit 0 bei Blick nach Norden und π/2 bei Blick nach
-/// Osten, also im selben Drehsinn wie eine Gradzahl im Kompasssinn. Die
-/// Umrechnung ist deshalb eine reine Skalierung, keine Drehung.
+/// Gemessen wird an der Querachse des Handys: die Blickrichtung steht im
+/// rechten Winkel zu ihr. Die Oberkante (`eulerAngles.azimuth`) springt um 180
+/// Grad, sobald man das Handy über die Senkrechte kippt, also genau dann, wenn
+/// man es zum Vergleichen hochhält. Die Querachse bleibt dabei liegen, und
+/// flach ist das Ergebnis dasselbe. Osten ist die erste, Norden die zweite
+/// Zeile der Matrix.
+///
+/// Steht die Querachse fast senkrecht, liegt das Handy also auf der langen
+/// Seite, gibt es keine Richtung.
 @visibleForTesting
-DeviceHeading? deviceHeadingOf(OrientationEvent event) =>
-    DeviceHeading.tryFrom(event.eulerAngles.azimuth * 180 / math.pi);
+DeviceHeading? deviceHeadingOf(OrientationEvent event) {
+  final Matrix3 rotation = event.rotationMatrix;
+  final double east = rotation.a;
+  final double north = rotation.d;
+  if (math.sqrt(east * east + north * north) < _shortestLevelAxis) {
+    return null;
+  }
+  return DeviceHeading.tryFrom(math.atan2(-north, east) * 180 / math.pi);
+}
+
+/// So viel der Querachse muss waagerecht liegen, etwa 12 Grad.
+const double _shortestLevelAxis = 0.2;
