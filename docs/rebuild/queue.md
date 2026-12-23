@@ -480,9 +480,9 @@ und Dairen und nie im Repository. Reihenfolge nach Vorlaufzeit.
   Erledigt am 23.12.2026 (`docs/rebuild/p111-name-und-muenzen.md`): Schalter „Mit meinem
   Namen“, ab Werk aus, nach der Freigabe jederzeit änderbar, „Erzählt von …“ an der
   Geschichte, Betrag vom Server. Rechtstexte in beiden Sprachen angepasst.
-- [ ] **P117 Konto, Funkloch, Zurück-Taste** (Funde aus P115). Bestätigungsmail erneut
-  senden (J112), Vorlagen für die Mails (J111), ohne Netz keine falschen Nullen (E-330),
-  Satz zu Coins ohne Netz (J115), Zurück erst zur Karte (J116).
+- [x] **P117 Konto, Funkloch, Zurück-Taste** (E-330, E-331, E-336, E-338, J111, J112,
+  J115, J116). Erledigt am 23.12.2026 (`docs/rebuild/p117-konto-und-funkloch.md`). Die
+  Mailvorlagen gelten erst, wenn Dairen sie einträgt. Offen: E-339 bis E-341, J119 bis J122.
 - [x] **P118 Creator, Reisebuch, Kleinkram** (E-332 bis E-335, E-337, E-248, E-345,
   J118). Erledigt am 23.12.2026 (`docs/rebuild/p118-creator-und-reisebuch.md`). Am Gerät
   noch anzusehen: der Knopf ⓘ auf beiden Karten. Offen: E-346, E-347, J123.

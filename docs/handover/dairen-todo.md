@@ -148,6 +148,18 @@ The Anthropic key is not needed: the Flutter app has no chat with a fact today.
    it GoTrue falls back to the site URL and the link cannot be redeemed. Then,
    once SMTP works, test with one real reset mail on Android and iOS, as you
    asked in your D5 answer. Details: `docs/rebuild/p74-p81-kennung-und-ruecksprung.md`.
+   **Mail templates are ready (P117, 23.12.2026).** Paste them by hand under
+   Authentication, Emails, Templates:
+   - "Confirm signup": `supabase/templates/confirmation.html`, subject
+     `FACT: E-Mail bestätigen / Confirm your email`
+   - "Reset password": `supabase/templates/recovery.html`, subject
+     `FACT: Neues Passwort / New password`
+
+   Keep `{{ .ConfirmationURL }}`; `{{ .TokenHash }}` or `{{ .Token }}` do not match
+   how the app redeems the link. Set the SMTP sender name to "FACT". **Never run
+   `supabase config push`**: it would also push the local site URL and the loose
+   local limits. The page behind the site URL is still open (J121, Janek).
+   Details: `docs/rebuild/p117-konto-und-funkloch.md`.
 6. **Editor role and content path.** Give Janek's account the editor role in
    production so pipeline facts can go through the normal draft and approve
    path (no service-role import, your answer in PR #72). The editor contracts
@@ -291,7 +303,7 @@ Dairens Antworten" and "Go-live in den Stores". Top open packages, in order:
 | P98 | List to undo blocks in the profile, and reduced motion: built 22.12.2026, `docs/rebuild/p98-blocks-aufheben.md`. No migration | no, E-275 is closed with P103 |
 | P107 | New story creator in the app: built 22.12.2026, `docs/rebuild/p107-ort-suche.md`. No migration. New payload key in use: `revises_submission_id` (P108). Until P108 is live the app hides own stories on the map, reading and revising. `city_id` and `category_id` stay optional. Address search runs on the public Photon server (komoot) for testing only; before launch it moves to openrouteservice behind an Edge Function with the `ORS_API_KEY` you store anyway (P109) | nothing now |
 | P108 | Server part of the new story creator: built 22.12.2026, contract in `docs/rebuild/p108-creator-server.md`. `20261222180000_creator_stories.sql`: `is_mine`, editor corrections at approval, optional author name, revising a rejected story, title and place in `list_my_submissions`. `20261222190000_story_reward.sql`: 50 coins per approved story, separate file so it can be left out | review both. In the second file: four new row policies let `fact_runtime` book coins for the author of a story the editor just approved; until now an account only booked for itself. Applies with and without PR #97. In the first file: blocking an author with a visible name hides their unnamed stories too, so a reader could link them; recommendation: keep it and say so next to the switch |
-| P115 | The whole app was played on an Android emulator with real accounts against a local Supabase (23.12.2026, `docs/rebuild/p115-durchlauf-emulator.md`). No crash, five app fixes, no migration. Seen there: confirmation and reset mails use the English default templates, and the confirmation link lands on the site URL | nothing new, it confirms Must 5; P117 will deliver the mail templates as files |
+| P115 | The whole app was played on an Android emulator with real accounts against a local Supabase (23.12.2026, `docs/rebuild/p115-durchlauf-emulator.md`). No crash, five app fixes, no migration. Seen there: confirmation and reset mails use the English default templates, and the confirmation link lands on the site URL | nothing new, it confirms Must 5; the mail templates are in `supabase/templates/` since P117 |
 | P113 | The real app code runs against a local Supabase, 61 scenarios, new Gate 5e in the `schema` job: built 23.12.2026, `docs/rebuild/p113-echter-server.md`. No migration. Found: guests have a 3 s statement timeout, and `public.facts` with `OFFSET` ran into it at offset 4000 with 10,000 facts (E-322). Fixed in the app the same day (P114): it pages by `id > last`, slowest page 0.7 s | D37: may four small lookup tables get statistics after every change? SQL is in the document, no hurry |
 | P111 | Author name switch and coin amount in the app: built 23.12.2026, `docs/rebuild/p111-name-und-muenzen.md`. Uses `get_story_terms`, `set_story_author_name`, `show_author_name`, `author_name`. No migration. For the deletion path (P105): the name is read live from `app.profiles`, so the story must lose its link to the profile, a mere login lock is not enough. The deletion path must also cover `private.command_receipts`: every `set_story_author_name` that turns the name on stores the plain username in `result.data.author_name`. That table is append-only (trigger `receipts_append_only`) and other tables reference it with `on delete restrict`, so deleting the profile leaves those copies behind | keep in mind for P105 |
 | P41, P109 | Walking route and address search as Edge Functions with their own tests (`node --test`, Gate 4b in CI): built 23.12.2026, `docs/rebuild/p41-fussweg.md`. No migration | set the key and deploy, see above |

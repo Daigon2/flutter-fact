@@ -16,7 +16,7 @@ steht in den Dokumenten der Tabelle.
 
 ## Stand
 
-**Zuletzt aktualisiert:** 23.12.2026, nach P22 bis P24, P54, P56 bis P58, P17 bis P21b, P25, P59, dem Abgleich P55, P60 bis P66, P44a bis P44d, P67 bis P75, P77, P81 bis P101, P103, P104, P107 bis P116, P118, P41, Go-live-Plan P80.
+**Zuletzt aktualisiert:** 23.12.2026, nach P22 bis P24, P54, P56 bis P58, P17 bis P21b, P25, P59, dem Abgleich P55, P60 bis P66, P44a bis P44d, P67 bis P75, P77, P81 bis P101, P103, P104, P107 bis P118, P41, Go-live-Plan P80.
 
 - **35 von 50 Schritten** stehen auf `[x]`: 1 bis 22, 25 bis 27, 31, 33 bis 37,
   39 und 45 bis 47. Davon sind **20, 22 und 31 nur lokal fertig.**
@@ -44,8 +44,8 @@ Vorschlag bei Dairen. P110, P41 und P109
 eingespielt, der Schlüssel fehlt. P111 (Name an der eigenen Geschichte) ist
 fertig. P112 ist der Nachtrag dazu, P113 lässt den App-Code gegen eine echte lokale
 Supabase laufen (Gate 5e), P114 lädt Fakten nach der letzten Kennung statt mit `OFFSET`.
-P115 hat die App am Emulator durchgespielt, P116 und P118 haben Funde behoben. **In
-Arbeit:** P117 mit den übrigen. Der Rest der Warteschlange wartet:
+P115 hat die App am Emulator durchgespielt, P116 bis P118 haben Funde
+behoben. **Als Nächstes:** nichts Baubares ohne Antwort, die Warteschlange wartet:
 P14b und P102 auf die Website, P49 auf D13, P79, P105 und P106 auf Dairen. Was Dairen tun muss, steht englisch in `docs/handover/dairen-todo.md`; `AGENTS.md` führt sein
 Codex dorthin. Diese Liste in jedem Paket mitpflegen. **Blockiert das Einreichen:**
 Löschen per Mail reicht den Stores voraussichtlich nicht (E-258), P79 und D10 vorher;
@@ -115,6 +115,7 @@ Absturz. **Überraschend:** Alle fünf Fehler lagen dort, wo Tests nicht hinsehe
 Meldung über dem sichtbaren Rand (E-325), zwei Seiten, die sich eine Fassungsnummer
 teilen (E-326), und die Zurück-Taste, die nur echtes Android kennt (E-327, E-329).
 P118: Der Knopf ⓘ der Karte ist nativ, was die App darüberlegt, muss ihm Platz lassen.
+P117: Je Gerät gilt nur der zuletzt angeforderte Maillink. Nie `supabase config push`.
 
 ### 23.12.2026, der App-Code gegen einen echten Server (P113, P114)
 
