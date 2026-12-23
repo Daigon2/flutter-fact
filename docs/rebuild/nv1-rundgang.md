@@ -311,10 +311,10 @@ wieder auftreten. Fakten am Weg bleiben sichtbar und lassen sich sammeln.
 | Rätsel, Hinweise | nicht angeboten (R6-1), danach wieder wie sonst |
 | „Weg zeigen“ | gilt dem Ziel, auf dem man tippt. Ist der Stopp erreicht oder ausgelassen, verschwindet der Weg. Der nächste braucht einen neuen Tipp |
 | Weg zurück zum Start | **nur Luftlinie und Richtung.** Der Datenschutztext erlaubt heute nur, den Ort eines Fakts zu senden. Der Startpunkt kann die eigene Haustür sein. Knopf erst nach J161 |
-| Schnitzeljagd | Start fragt „Rundgang beenden?“ und umgekehrt. Erst den alten Stand löschen, dann den neuen schreiben. Liegen doch beide da, gewinnt die Jagd und der Rundgang wartet |
+| Schnitzeljagd | Ihr Start fragt „Rundgang beenden?“. Erst den Rundgang löschen, dann die Jagd schreiben. Umgekehrt gibt es nichts zu fragen, während einer Jagd fehlt der Umschalter (E-482). Liegen doch beide da, gewinnt die Jagd und der Rundgang wartet |
 | Tagesgeschichte, Stadt-Begrüßung | Ballon und Karte sind weg, die Begrüßung kommt danach |
 | Creator | langer Druck legt nichts an, eigene Geschichten in Prüfung sind ausgeblendet, wie bei der Jagd |
-| Sammeln scheitert am Server | der Stopp bleibt offen, die Meldung kommt aus dem Sammeln selbst |
+| Sammeln scheitert am Server | der Stopp bleibt erreicht wie der Fakt in der Sammlung (E-481), die Meldung kommt aus dem Sammeln selbst |
 | Fakt gemeldet, Person blockiert | der Stopp ist nach dem nächsten Laden nicht mehr erreichbar (4b) |
 
 **Schalter und Texte (RG9).** Ist `walking-tour` aus, fehlen Umschalter und Tutorial-Schritt, und nichts liest den
@@ -397,9 +397,10 @@ Naht. Er kommt mit D40, wenn der zweite Adapter da ist.
 | Themen | `facts/application/fact_topic.dart`, früher `challenge_genre.dart` |
 | Umschalter | `map_mode.dart`, `MapTopChrome`, `tutorial_steps.dart` |
 
-**Wer kennt wen.** `tours` liest Fakten, Discovery liest vom Rundgang nur `activeTourProvider` aus
-`tours/application`, so wie heute `huntRunningProvider` (ADR-007). Standort, Karte und Suche
-reicht `lib/app/tours/` herein. Blatt und Unterwegs-Karte liegen als `tourOverlay` auf der
+**Wer kennt wen.** `tours` liest Fakten, Discovery liest vom Rundgang `tours/application/tour_on_map.dart`
+und meldet beim Buchen den gesammelten Fakt, so wie heute bei der Jagd (ADR-007). Standort, Karte und Suche
+reicht `lib/app/tours/` herein. Weg und Einsammeln erbittet die Stopp-Karte über `tour_stop_requests.dart`,
+damit es für beides nur eine Regel gibt. Blatt und Unterwegs-Karte liegen als `tourOverlay` auf der
 Kartenseite wie `huntOverlay`; eine eigene Route braucht nur der Startpunkt-Picker.
 
 ## 7. Arbeitspakete
@@ -420,7 +421,7 @@ bis RG9 gehen ohne Server.
 | RG10 | Themenrouten vom Server | Vertragstest der Views, Port für Startpunkte und Routen mit zweitem Adapter, Tests R1 bis R6 | **Dairen, D40** |
 | RG11 | Ganzer Fußweg in einer Anfrage | Vertragstest der Function gegen Ersatzdienst, Tests W1 bis W4 | **Dairen, D41** |
 
-Vor RG9 bleibt `MapMode.switcherVisible` auf `false`, kein Nutzer sieht etwas. Umgeschaltet
+Vor RG9 bleibt der Schalter `walking-tour` aus, kein Nutzer sieht etwas. Umgeschaltet
 wird nach einem echten Spaziergang.
 
 ## 7a. Stand nach RG1 bis RG4
@@ -439,8 +440,8 @@ Gebaut und getestet, noch ohne Oberfläche. Zu sehen ist nur E-430: Die Spur auf
 | Abmelden, ohne dass jemand den Rundgang geöffnet hat | löscht den Schlüssel, ohne die Fakten zu laden |
 | Gast und Konto haben beide einen Stand | beim Anmelden gewinnt der des Gastes, wie bei der Jagd |
 
-**Offen für RG7:** Die Fristen aus 4c (24 Stunden, 7 Tage) prüft die App beim Start. Kommt sie nur aus dem Hintergrund
-zurück, prüft sie nicht. Wer sie danach verschwinden lassen will, muss beim Zurückkehren neu lesen.
+**Fristen aus dem Hintergrund:** RG4 prüfte 24 Stunden und 7 Tage nur beim Start der App. Seit RG7 auch, wenn sie
+zurückkommt (7b).
 
 **E-430, Spur und Meter.** `walkedStep` in `map/domain` ist die eine Regel für beide, mit zwei Grenzen. Gezählt wird ab
 der vierfachen Messungenauigkeit, gezeichnet ab der dreifachen, jeweils mindestens 25 m. Mit dem Vierfachen fehlten der Linie bei
@@ -459,6 +460,48 @@ bei 15 m Genauigkeit nur 359 bis 554 m. „ca.“ in der Anzeige ist also nötig
 
 **Rechenzeit des Planers** im Test auf dem Entwicklungsrechner, 5.000 Fakten im Umkreis von 1.500 m: 12 ms für 60 Minuten,
 28 ms für 120, 47 ms für 240. Auf einem einfachen Handy ist das nicht gemessen (Handliste, Punkt 3).
+
+## 7b. Stand nach RG5 bis RG8
+Ein ganzer Rundgang lässt sich planen, gehen und beenden, hinter `walking-tour`. Bei ausgeschaltetem Schalter liest niemand
+den gespeicherten Stand, und Karte, Akte und Jagd verhalten sich wie vorher (Test A1). Auf einem echten Gerät und mit
+echter Ortung ist noch nichts davon gelaufen. Es fehlen RG9 und die Handliste.
+
+**Beim Bauen entschieden**
+
+| Lücke | Regel |
+|---|---|
+| Was zeigt die Karte in der Vorschau? | nur Route und Nummern. Die übrigen Fakten sind so lange weg, sonst findet man seine Stopps nicht |
+| Etwas aufspringen lassen, während jemand plant | nein, und ein Tipp auf einen Ballon öffnet nichts hinter dem Blatt. Ebenso wenig, solange das Ergebnis zu sehen ist |
+| „− 1 Stopp“ | gibt es nicht. Jede Zeile hat ein ✕, damit bestimmt die Person, welcher geht |
+| „Losgehen“ doppelt getippt | der Knopf wartet nach dem Aufgehen der Vorschau 500 ms, sonst trifft der zweite Tipp auf „Planen“ ihn |
+| Rückfrage bei „Beenden“ | in der Karte selbst, kein Dialog. „Beenden“ nach 24 Stunden Pause fragt nicht noch einmal |
+| Beim Losgehen schon am ersten Stopp | er springt mit der nächsten Ortung auf, auch wenn er seit dem App-Start vorgemerkt ist. Nach einem Neustart der App nicht, da gilt die Regel für alle Fakten |
+| Nachbar eines Stopps | der Stopp merkt nur sich selbst vor. Der Nachbar kommt dran, sobald die Akte zu ist. Ohne Rundgang bleibt es bei einem Fakt je Fleck |
+| Ballon angetippt | dessen Karte ersetzt die des Rundgangs und lässt sich immer schließen, auch im Sammelradius. Eine offene Stopp-Liste geht dabei zu |
+| „Weg zeigen“ auf der Stopp-Karte | bringt keine zweite Karte mit. Die Übersicht der Karte endet mit dem Weg |
+| Schild „Abstecher am Weg“ | nur an Fakten, die auf diesem Rundgang gesammelt wurden. Sonst trüge es jede alte Geschichte aus der Sammlung |
+| Standort-Pille und Erklärkarte | ruhen beim Planen und unterwegs. Blatt und Karte haben eine eigene Zeile dafür |
+| Jagd beginnt, während ein Vorschlag bereitliegt | keine Frage, der Vorschlag wartet seine 24 Stunden |
+| Ein anderer Tab oder eine Akte liegt oben | Meter zählen erst nach der Rückkehr weiter, und nur Lücken bis 200 m |
+
+**Abweichungen vom Plan, mit Grund**
+
+- **E-481, N9.** „Vom Server abgelehnt, Stopp offen“ widerspricht 4b („erreicht bleibt erreicht“) und dem Sammeln selbst:
+  `CollectedFactsNotifier.collect` behält den Fakt am Gerät, die Ablehnung zeigt nur eine Meldung. Ein wieder offener Stopp
+  ließe sich also nie mehr einsammeln, und der Rundgang bliebe an ihm hängen. Er bleibt erreicht.
+- **E-482, N5.** Einen Rundgang während einer Jagd zu beginnen ist unmöglich, weil der Umschalter fehlt. Gefragt wird nur
+  vor der Jagd. Der Satz dazu heißt jetzt „Eine Schnitzeljagd und ein Rundgang gehen nicht gleichzeitig.“
+- Der Umschalter sitzt 2 px tiefer (138 statt 136), weil seine Knöpfe 48 px Tippfläche brauchen.
+
+**Funde**
+
+| Nr. | Fund | Stand |
+|---|---|---|
+| E-480 | `PrimaryButton` sieht gesperrt genauso aus wie bereit. Im Rundgang steht darum statt eines gesperrten Knopfs der Grund | offen, betrifft die ganze App |
+| E-481 | N9 im Fallplan war falsch, siehe oben | behoben im Plan |
+| E-482 | N5 verlangte eine Frage, die nie gestellt werden kann | behoben im Plan |
+| E-483 | RG4 ließ verschwundene Stopps still aus dem Vorschlag fallen. Die Vorschau sagt es jetzt | behoben |
+| E-484 | RG4 prüfte Fristen nur beim Start, und eine Ortung hätte die Frage „weitergehen?“ nach 24 Stunden von selbst beantwortet | behoben |
 
 ## 8. Harte Fragen an den Entwurf
 **Produkt: Anfangs gibt es wenige Fakten. Fällt das nicht auseinander?** Es wird enger. Mit den

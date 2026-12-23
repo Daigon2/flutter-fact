@@ -9,8 +9,13 @@ import 'package:fact_app/core/theme/app_theme.dart';
 import 'package:fact_app/features/challenges/application/active_hunt_providers.dart';
 import 'package:fact_app/features/city/application/city_providers.dart';
 import 'package:fact_app/features/city/domain/entities/city.dart';
+import 'package:fact_app/features/collection/application/collect_fact_service.dart';
+import 'package:fact_app/features/discovery/application/map_daily_providers.dart';
 import 'package:fact_app/features/discovery/application/map_orientation_providers.dart';
+import 'package:fact_app/features/discovery/application/way_route.dart';
+import 'package:fact_app/features/discovery/domain/map_daily.dart';
 import 'package:fact_app/features/discovery/domain/map_orientation.dart';
+import 'package:fact_app/features/discovery/presentation/fact_overlay.dart';
 import 'package:fact_app/features/discovery/presentation/map_mode.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/map_mode_providers.dart';
 import 'package:fact_app/features/discovery/presentation/pages/map_page.dart';
@@ -23,6 +28,7 @@ import 'package:fact_app/features/tours/application/tour_plan.dart';
 import 'package:fact_app/features/tours/application/tour_planning.dart';
 import 'package:fact_app/features/tours/data/key_value_active_tour_store.dart';
 import 'package:fact_app/map/application/map_host_providers.dart';
+import 'package:fact_app/map/domain/map_overlay_tap.dart';
 import 'package:fact_app/map/domain/map_position.dart';
 import 'package:fact_app/services/location/device_position.dart';
 import 'package:fact_app/services/location/location_providers.dart';
@@ -32,6 +38,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../features/tours/tour_fixtures.dart';
 import '../../support/fake_location.dart';
+import '../../support/fake_walking_routes.dart';
 import '../../support/recording_map_host.dart';
 
 /// Die echte Kartenseite mit dem echten Rundgang darüber. Stellvertreter sind
@@ -46,6 +53,20 @@ class TourMapHarness {
   List<Fact> facts = referenceFacts(300, 2500, seed: 7);
   bool isOn = true;
   bool isHunting = false;
+
+  final FakeWalkingRoutes routes = FakeWalkingRoutes();
+
+  /// Der Knopf zur Geschichte des Tages, oder keiner.
+  VoidCallback? onOpenDaily;
+
+  /// Was heute eingeladen wird.
+  MapDailyInvite? daily;
+
+  /// Was die App noch neben die Karte legt.
+  List<Widget> extras = const <Widget>[];
+
+  /// Was der Server zum Sammeln sagt. Ohne ihn sammelt ein Gast.
+  CollectFactService? server;
 
   /// Welche Akten aufgingen.
   final List<int> opened = <int>[];
@@ -69,6 +90,32 @@ class TourMapHarness {
 
   void select(MapMode mode) =>
       container.read(mapModeProvider.notifier).select(mode);
+
+  /// Geht mit einem Rundgang über [stops] los, der in der Mitte beginnt.
+  Future<void> setOff(WidgetTester tester, List<Fact> stops) async {
+    tour
+      ..propose(TourPlan(start: center, minutes: 90, stops: stops))
+      ..setOff();
+    await tester.pump();
+    await tester.pump();
+  }
+
+  /// Tippt auf den Ballon von [fact].
+  Future<void> tapBalloon(WidgetTester tester, Fact fact) async {
+    map.tap(
+      MapOverlayPointTap(
+        overlayId: factOverlayId,
+        pointId: '${fact.id.value}',
+        position: tourStopPosition(fact),
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+  }
+
+  /// Wartet, bis eine Akte aufgegangen sein kann.
+  Future<void> waitForFile(WidgetTester tester) =>
+      tester.pump(const Duration(seconds: 3));
 
   /// Eine Ortung [north] und [east] Meter neben der Mitte.
   Future<void> walkTo(
@@ -126,6 +173,10 @@ class TourMapHarness {
           collectedFactsStoreProvider.overrideWithValue(
             InMemoryCollectedFactsStore(),
           ),
+          walkingRoutesProvider.overrideWithValue(routes),
+          if (server case final CollectFactService server)
+            collectFactServiceProvider.overrideWithValue(server),
+          mapDailyInviteProvider.overrideWith((ref) => daily),
           allFactsProvider.overrideWith((ref) async => facts),
           citiesProvider.overrideWith((ref) async => const <City>[]),
           mapOrientationStoreProvider.overrideWithValue(
@@ -136,10 +187,16 @@ class TourMapHarness {
           theme: FactTheme.light(),
           home: Scaffold(
             extendBody: true,
-            body: MapPage(
-              mapSurface: const SizedBox.expand(),
-              onOpenFact: opened.add,
-              tourOverlay: ToursOnMainMap(onPickOnMap: () async => null),
+            body: Stack(
+              children: <Widget>[
+                MapPage(
+                  mapSurface: const SizedBox.expand(),
+                  onOpenFact: opened.add,
+                  onOpenDaily: onOpenDaily,
+                  tourOverlay: ToursOnMainMap(onPickOnMap: () async => null),
+                ),
+                ...extras,
+              ],
             ),
           ),
         ),

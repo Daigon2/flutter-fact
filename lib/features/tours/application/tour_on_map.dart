@@ -29,6 +29,24 @@ final Provider<bool> tourUnderwayProvider = Provider<bool>(
   },
 );
 
+/// Ob jemand gerade unterwegs ist, auch auf dem Rückweg. Anders als bei
+/// [tourUnderwayProvider] zählt ein Ergebnis nicht mehr.
+final Provider<bool> tourIsWalkingProvider = Provider<bool>(
+  (ref) => switch (ref.watch(tourOnMapProvider)) {
+    TourRunning(:final TourRun run) ||
+    TourWaiting(
+      saved: SavedTourRun(:final TourRun run),
+    ) => run.phase != TourPhase.ended,
+    _ => false,
+  },
+);
+
+/// Ob das Ergebnis eines beendeten Rundgangs zu sehen ist.
+final Provider<bool> tourResultIsShownProvider = Provider<bool>(
+  (ref) =>
+      ref.watch(tourUnderwayProvider) && !ref.watch(tourIsWalkingProvider),
+);
+
 /// Ob ein Vorschlag bereitliegt. Am Umschalter wird daraus ein Punkt.
 final Provider<bool> tourIsReadyProvider = Provider<bool>(
   (ref) => ref.watch(tourOnMapProvider) is TourProposed,
@@ -91,7 +109,9 @@ final class TourFactIsDetour extends TourFactRole {
   const TourFactIsDetour();
 }
 
-/// Die Rolle des Fakts im laufenden Rundgang, `null` ohne Rundgang.
+/// Die Rolle des Fakts im laufenden Rundgang, `null` ohne Rundgang und für
+/// alles, was nicht auf ihm eingesammelt wurde. Sonst trüge jede alte
+/// Geschichte aus der Sammlung das Schild „Abstecher am Weg“.
 final tourFactRoleProvider = Provider.autoDispose.family<TourFactRole?, int>((
   ref,
   int factId,
@@ -102,9 +122,11 @@ final tourFactRoleProvider = Provider.autoDispose.family<TourFactRole?, int>((
     final int index = run.stops.indexWhere(
       (TourRunStop stop) => stop.factId == factId,
     );
-    return index < 0
+    return index >= 0
+        ? TourFactIsStop(number: index + 1, total: run.stops.length)
+        : run.detours.contains(factId)
         ? const TourFactIsDetour()
-        : TourFactIsStop(number: index + 1, total: run.stops.length);
+        : null;
   }
   return null;
 });

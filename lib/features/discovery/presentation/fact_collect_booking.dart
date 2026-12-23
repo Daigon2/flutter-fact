@@ -22,6 +22,8 @@ import 'package:fact_app/features/discovery/presentation/notifiers/user_location
 import 'package:fact_app/features/facts/application/collected_facts_providers.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_id.dart';
 import 'package:fact_app/features/progression/application/progress_providers.dart';
+import 'package:fact_app/features/tours/application/active_tour_providers.dart';
+import 'package:fact_app/features/tours/application/tour_on_map.dart';
 import 'package:fact_app/services/location/device_position.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -123,6 +125,12 @@ void bookFactCollect(
     ref.read(collectedFactsProvider.notifier).collect(FactId(factId)),
     origin: 'discovery.collect.persist',
   );
+  // Derselbe Augenblick für den Rundgang: Der Stopp gilt sofort, auch ohne
+  // Netz. Lehnt der Server ab, bleibt er erreicht, denn auch die Sammlung am
+  // Gerät behält den Fakt, und ein offener Stopp ließe sich nie mehr sammeln.
+  if (ref.read(tourIsWalkingProvider)) {
+    ref.read(activeTourProvider.notifier).collectedHere(FactId(factId));
+  }
   if (fix == null) {
     // Ohne Ortung kann der Server nichts prüfen. Das Sammeln selbst setzt
     // eine Ortung voraus (`decideFactTap`), der Fall ist also theoretisch.

@@ -3,14 +3,29 @@
 library;
 
 import 'package:fact_app/core/async/detached_work.dart';
+import 'package:fact_app/core/localization/localization_providers.dart';
+import 'package:fact_app/features/discovery/application/way_route.dart';
 import 'package:fact_app/features/discovery/domain/location_status.dart';
+import 'package:fact_app/features/discovery/presentation/fact_collect_decision.dart';
+import 'package:fact_app/features/discovery/presentation/fact_collect_overlay.dart';
+import 'package:fact_app/features/discovery/presentation/fact_proximity.dart';
 import 'package:fact_app/features/discovery/presentation/map_mode.dart';
+import 'package:fact_app/features/discovery/presentation/notifiers/fact_card_target_providers.dart';
+import 'package:fact_app/features/discovery/presentation/notifiers/fact_way_providers.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/location_access_providers.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/map_mode_providers.dart';
+import 'package:fact_app/features/discovery/presentation/notifiers/tour_stop_requests.dart';
+import 'package:fact_app/features/discovery/presentation/notifiers/user_location_providers.dart';
+import 'package:fact_app/features/facts/domain/entities/fact.dart';
+import 'package:fact_app/features/facts/domain/value_objects/fact_id.dart';
+import 'package:fact_app/features/tours/application/tour_guide.dart';
 import 'package:fact_app/features/tours/application/tour_on_map.dart';
+import 'package:fact_app/features/tours/application/tour_plan.dart';
 import 'package:fact_app/features/tours/application/tour_planning.dart';
 import 'package:fact_app/features/tours/presentation/tour_overlay.dart';
+import 'package:fact_app/features/tours/presentation/tour_underway.dart';
 import 'package:fact_app/features/tours/presentation/widgets/tour_start_options.dart';
+import 'package:fact_app/services/location/device_position.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -47,6 +62,7 @@ class ToursOnMainMap extends ConsumerWidget {
       }
     });
     return TourOverlay(
+      map: _link(ref),
       isPlanning: ref.watch(mapModeProvider) == MapMode.tour,
       onClose: () => _explore(ref),
       onPickOnMap: onPickOnMap,
@@ -56,6 +72,42 @@ class ToursOnMainMap extends ConsumerWidget {
           reportDetached(_askLocation(ref), origin: 'tours.ask_location'),
     );
   }
+
+  /// Was Karte und Rundgang voneinander wissen. Vor dem Losgehen nichts.
+  TourMapLink _link(WidgetRef ref) {
+    if (!ref.watch(tourUnderwayProvider)) {
+      return const TourMapLink();
+    }
+    final Map<int, Fact> stops = ref.watch(tourRunFactsProvider);
+    final DevicePosition? fix = ref.watch(
+      userLocationProvider.select((UserLocationState state) => state.fix),
+    );
+    final TourStopRequestNotifier requests = ref.read(
+      tourStopRequestProvider.notifier,
+    );
+    return TourMapLink(
+      isCardOpen: ref.watch(factCardTargetProvider) != null,
+      wayTo: int.tryParse(ref.watch(factWayProvider)?.factId ?? ''),
+      wayLength: wayLengthText(
+        ref.watch(wayRouteProvider),
+        ref.watch(appStringsProvider),
+      ),
+      canCollect: (FactId id) => _canCollect(stops[id.value], fix),
+      onWay: (FactId id) => requests.toggleWay(id.value),
+      onCollect: (FactId id) => requests.collect(id.value),
+    );
+  }
+
+  /// Dieselbe Regel wie beim Tipp auf den Ballon.
+  static bool _canCollect(Fact? stop, DevicePosition? fix) =>
+      stop != null &&
+      fix != null &&
+      decideFactTap(
+        user: mapPositionOf(fix),
+        accuracyInMeters: fix.accuracyInMeters,
+        speedInMetersPerSecond: fix.speedInMetersPerSecond,
+        fact: tourStopPosition(stop),
+      ).collects;
 
   void _explore(WidgetRef ref) =>
       ref.read(mapModeProvider.notifier).select(MapMode.factFinder);

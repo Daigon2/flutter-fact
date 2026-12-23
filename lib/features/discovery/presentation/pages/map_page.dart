@@ -1420,8 +1420,9 @@ class _MapPageState extends ConsumerState<MapPage> {
           // P54: der Tagesballon. Er beobachtet Einladung, Ortung und Kamera
           // selbst, dieser Bildschirm baut dafür nie neu.
           dailyBalloon: switch (widget.onOpenDaily) {
-            final VoidCallback open => MapDailyBalloon(onOpen: open),
-            null => null,
+            final VoidCallback open when !ref.watch(mapHasTourProvider) =>
+              MapDailyBalloon(onOpen: open),
+            _ => null,
           },
           ownStories: widget.ownStories,
           storyPrompt: widget.storyPrompt,

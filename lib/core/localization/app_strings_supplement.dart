@@ -1070,7 +1070,7 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'walk.reachedAnnounce': 'Stopp {n} von {total} geschafft',
     'walk.homeAnnounce': 'Du bist wieder am Start',
     'walk.huntAsk':
-        'Für die Schnitzeljagd endet dein Rundgang. Rundgang beenden?',
+        'Eine Schnitzeljagd und ein Rundgang gehen nicht gleichzeitig.',
   },
   AppLanguage.en: <String, String>{
     'auth.divider.or': 'or',
@@ -1859,7 +1859,7 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'walk.result.ofTotal': '{n} of {total}',
     'walk.reachedAnnounce': 'Stop {n} of {total} done',
     'walk.homeAnnounce': 'You\'re back at the start',
-    'walk.huntAsk': 'Starting the hunt ends your tour. End the tour?',
+    'walk.huntAsk': 'You can\'t do a hunt and a tour at the same time.',
   },
 };
 

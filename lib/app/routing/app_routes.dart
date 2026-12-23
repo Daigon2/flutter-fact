@@ -68,6 +68,8 @@ import 'package:fact_app/app/shell/branch_cross_fade.dart';
 import 'package:fact_app/app/shell/reading_mode.dart';
 import 'package:fact_app/app/shell/shell_tab.dart';
 import 'package:fact_app/app/shell/tab_overview_requests.dart';
+import 'package:fact_app/app/tours/hunt_or_tour.dart';
+import 'package:fact_app/app/tours/tours_composition.dart';
 import 'package:fact_app/app/tours/tours_on_main_map.dart';
 import 'package:fact_app/core/async/detached_work.dart';
 import 'package:fact_app/core/localization/app_strings.dart';
@@ -149,6 +151,7 @@ import 'package:fact_app/features/puzzles/presentation/widgets/fact_puzzle_secti
 import 'package:fact_app/features/settings/application/appearance_providers.dart';
 import 'package:fact_app/features/settings/domain/appearance.dart';
 import 'package:fact_app/features/settings/presentation/widgets/audio_activation_dialog.dart';
+import 'package:fact_app/features/tours/application/tour_on_map.dart';
 import 'package:fact_app/features/tours/presentation/pages/tour_start_page.dart';
 import 'package:fact_app/features/tours/presentation/widgets/tour_start_options.dart';
 import 'package:fact_app/map/domain/map_position.dart';
@@ -521,16 +524,20 @@ class FactRoute extends GoRouteData with $FactRoute {
           ),
           // P21: die Rätsel zum Fakt. Die Akte zeigt sie erst, wenn er
           // gesammelt ist, der Zugang bleibt also hinter dem Besuch vor Ort.
-          puzzles: FactPuzzleSection(
-            factId: factId,
-            onOpen: (Puzzle puzzle, {required int number}) => unawaited(
-              FactPuzzleRoute(
-                factId: factId,
-                puzzleId: puzzle.id,
-                number: number,
-              ).push<void>(context),
-            ),
-          ),
+          // Unterwegs auf einem Rundgang gibt es keine (R6-1), danach wieder.
+          puzzles: ref.watch(tourIsWalkingProvider)
+              ? null
+              : FactPuzzleSection(
+                  factId: factId,
+                  onOpen: (Puzzle puzzle, {required int number}) => unawaited(
+                    FactPuzzleRoute(
+                      factId: factId,
+                      puzzleId: puzzle.id,
+                      number: number,
+                    ).push<void>(context),
+                  ),
+                ),
+          tourNote: tourNoteFor(ref, factId),
           // F2: ohne den Schalter gibt es weder Knopf noch Frage.
           thenAndNow:
               ref.watch(newFeaturesProvider).contains(NewFeature.thenAndNow)
@@ -700,9 +707,12 @@ class ChallengesRoute extends GoRouteData with $ChallengesRoute {
     tab: ShellTab.challenges,
     // P18: der Weg zur Karte kommt von hier, `challenges` kennt die Routen
     // der App nicht.
-    builder: (int overviewRequests) => ChallengesPage(
-      overviewRequests: overviewRequests,
-      onBackToMap: () => const MapRoute().go(context),
+    builder: (int overviewRequests) => Consumer(
+      builder: (BuildContext context, WidgetRef ref, _) => ChallengesPage(
+        overviewRequests: overviewRequests,
+        mayStart: () => mayStartHunt(context, ref),
+        onBackToMap: () => const MapRoute().go(context),
+      ),
     ),
   );
 }

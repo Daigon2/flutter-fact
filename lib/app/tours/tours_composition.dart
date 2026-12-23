@@ -3,6 +3,8 @@
 library;
 
 import 'package:fact_app/app/new_features/new_features.dart';
+import 'package:fact_app/core/localization/app_strings.dart';
+import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/features/challenges/application/active_hunt_providers.dart';
 import 'package:fact_app/features/discovery/domain/fact_arrival.dart';
 import 'package:fact_app/features/discovery/domain/location_status.dart';
@@ -14,6 +16,20 @@ import 'package:fact_app/map/domain/map_position.dart';
 import 'package:fact_app/services/location/device_position.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
+
+/// Das Schild in der Akte des Fakts [factId], ohne Rundgang `null` (N4).
+String? tourNoteFor(WidgetRef ref, int factId) {
+  final TourFactRole? role = ref.watch(tourFactRoleProvider(factId));
+  final AppStrings strings = ref.watch(appStringsProvider);
+  return switch (role) {
+    TourFactIsStop(:final int number, :final int total) => strings.text(
+      'walk.stop',
+      params: <String, String>{'n': '$number', 'total': '$total'},
+    ),
+    TourFactIsDetour() => strings.text('walk.detour'),
+    null => null,
+  };
+}
 
 /// Die Einsetzungen für `bootstrap.dart`.
 ///

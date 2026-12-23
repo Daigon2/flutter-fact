@@ -115,6 +115,16 @@ class _TourUnderwayState extends ConsumerState<TourUnderway> {
     });
   }
 
+  @override
+  void didUpdateWidget(TourUnderway oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // Wer neben der Liste einen Ballon antippt, will dessen Karte sehen.
+    if (widget.map.isCardOpen && !oldWidget.map.isCardOpen) {
+      _isListOpen = false;
+      _isEnding = false;
+    }
+  }
+
   ActiveTourNotifier get _tour => ref.read(activeTourProvider.notifier);
 
   void _locate(TourFix? fix) {

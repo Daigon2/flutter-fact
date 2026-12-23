@@ -5,7 +5,11 @@ import 'package:fact_app/features/discovery/presentation/widgets/location_status
 import 'package:fact_app/features/discovery/presentation/widgets/map_top_chrome.dart';
 import 'package:fact_app/features/facts/domain/entities/fact.dart';
 import 'package:fact_app/features/tours/application/active_tour_providers.dart';
+import 'package:fact_app/features/tours/data/key_value_active_tour_store.dart';
+import 'package:fact_app/features/tours/domain/entities/saved_tour.dart';
+import 'package:fact_app/features/tours/domain/entities/tour_run.dart';
 import 'package:fact_app/features/tours/presentation/tour_map_layer.dart';
+import 'package:fact_app/features/tours/presentation/widgets/tour_walk_card.dart';
 import 'package:fact_app/features/tours/presentation/widgets/tour_wish_sheet.dart';
 import 'package:fact_app/services/location/location_permission_service.dart';
 import 'package:flutter/material.dart';
@@ -25,10 +29,30 @@ void main() {
   testWidgets('A1: Schalter aus, die Karte weiß nichts vom Rundgang', (
     tester,
   ) async {
-    phone.isOn = false;
+    // Auch nicht, wenn von früher noch einer gespeichert ist.
+    await KeyValueActiveTourStore(phone.device).write(
+      SavedTourRun(
+        TourRun.start(
+          start: center,
+          plannedMinutes: 90,
+          plannedMeters: 3000,
+          factIds: const <int>[1, 2],
+          at: phone.now,
+        ),
+      ),
+    );
+    phone
+      ..isOn = false
+      ..facts = <Fact>[factAt(1, north: 300), factAt(2, north: 600)];
     await phone.pump(tester);
     await phone.walkTo(tester, 0);
     expect(find.byType(MapModeToggle), findsNothing);
+    // Einsammeln wie immer, und niemand schaut nach einem Rundgang.
+    await phone.walkTo(tester, 300);
+    await phone.waitForFile(tester);
+    expect(phone.opened, <int>[1]);
+    expect(phone.container.read(mapHasTourProvider), isFalse);
+    expect(find.byType(TourWalkCard), findsNothing);
     // Auch wer den Modus auf anderem Weg stellt, sieht kein Blatt.
     phone.select(MapMode.tour);
     await tester.pump();

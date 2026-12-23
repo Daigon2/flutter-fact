@@ -105,6 +105,82 @@ void main() {
     });
   });
 
+  group('auf einem Rundgang gehen die Stopps vor (P125)', () {
+    FactArrivalCandidate stop(String id, double meters, {bool isDue = false}) =>
+        FactArrivalCandidate(
+          factId: id,
+          distanceInMeters: meters,
+          preference: isDue
+              ? FactArrivalPreference.dueStop
+              : FactArrivalPreference.openStop,
+        );
+
+    test('N1: der Stopp gewinnt gegen den näheren Nachbarn, der danach '
+        'drankommt', () {
+      final List<FactArrivalCandidate> here = <FactArrivalCandidate>[
+        at('fremd', 5),
+        stop('stopp', 17, isDue: true),
+      ];
+      final FactArrivalStep first = armed().scan(here);
+
+      expect(first.arrivedFactId, 'stopp');
+      expect(first.arrivals.scan(here).arrivedFactId, 'fremd');
+    });
+
+    test('N2: erst der Stopp, der dran ist, sonst der nähere', () {
+      expect(
+        armed().scan(<FactArrivalCandidate>[
+          stop('6', 3),
+          stop('4', 15, isDue: true),
+        ]).arrivedFactId,
+        '4',
+      );
+      expect(
+        armed().scan(<FactArrivalCandidate>[
+          stop('7', 9),
+          stop('6', 3),
+        ]).arrivedFactId,
+        '6',
+      );
+    });
+
+    test('N3: ein ausgelassener Stopp hat keinen Vorrang', () {
+      expect(
+        armed().scan(<FactArrivalCandidate>[
+          at('ausgelassen', 2),
+          stop('offen', 16),
+        ]).arrivedFactId,
+        'offen',
+      );
+    });
+
+    test('springt ein gewöhnlicher Fakt auf, bleibt es bei einem', () {
+      final List<FactArrivalCandidate> here = <FactArrivalCandidate>[
+        at('1', 5),
+        at('2', 9),
+      ];
+      expect(
+        armed().scan(here).arrivals.scan(here).arrivedFactId,
+        isNull,
+      );
+    });
+
+    test('auch ein Stopp springt nicht beim App-Start auf', () {
+      final List<FactArrivalCandidate> here = <FactArrivalCandidate>[
+        stop('4', 3, isDue: true),
+      ];
+      final FactArrivalStep start = const FactArrivals.unarmed().scan(here);
+
+      expect(start.arrivedFactId, isNull);
+      expect(start.arrivals.scan(here).arrivedFactId, isNull);
+      expect(
+        start.arrivals.forget(<String>{'4'}).scan(here).arrivedFactId,
+        '4',
+        reason: 'wer dort losgeht, bekommt ihn',
+      );
+    });
+  });
+
   group('Wiederkommen ist wieder ein Ankommen (J9)', () {
     // Abweichung von der PWA: die leert `autoOpenedRef` nie (`sm:2152`).
 

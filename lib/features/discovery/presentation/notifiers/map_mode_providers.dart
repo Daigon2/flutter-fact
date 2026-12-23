@@ -44,6 +44,14 @@ final Provider<bool> mapShowsTourRouteProvider = Provider<bool>(
       ref.watch(tourRouteIsShownProvider),
 );
 
+/// Ob der Rundgang die Karte gerade für sich hat, beim Planen oder unterwegs.
+/// Dann ruhen Geschichte des Tages, Stadt-Begrüßung, Creator und die Karten zum
+/// Standort (N10). Ohne Schalter immer `false`.
+final Provider<bool> mapHasTourProvider = Provider<bool>(
+  (ref) =>
+      ref.watch(tourUnderwayProvider) || ref.watch(mapIsPlanningTourProvider),
+);
+
 /// Ob jemand gerade einen Rundgang plant. Dann springt kein Fakt auf, und kein
 /// Ballon öffnet eine Karte hinter dem Blatt.
 final Provider<bool> mapIsPlanningTourProvider = Provider<bool>(
