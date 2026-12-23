@@ -62,6 +62,10 @@ import 'package:fact_app/app/place_questions/place_questions_composition.dart';
 import 'package:fact_app/app/profile/passport_values.dart';
 import 'package:fact_app/app/puzzles/fact_puzzle_page.dart';
 import 'package:fact_app/app/puzzles/hunt_puzzle_page.dart';
+import 'package:fact_app/app/rally/rally_composition.dart';
+import 'package:fact_app/app/rally/rally_play_tab.dart';
+import 'package:fact_app/app/rally/rally_screens.dart';
+import 'package:fact_app/app/rally/round_pill_or.dart';
 import 'package:fact_app/app/routing/fact_detail_composition.dart';
 import 'package:fact_app/app/routing/new_feature_route.dart';
 import 'package:fact_app/app/routing/sheet_transition_page.dart';
@@ -346,15 +350,24 @@ class MapRoute extends GoRouteData with $MapRoute {
           // statt Regel 18: `challenges/presentation` ist für `discovery`
           // unerreichbar. `HuntPill` bekommt die Nutzerposition hier
           // hereingereicht, siehe seinen Kopfkommentar.
-          huntOverlay: HuntPill(
-            userPosition: fix == null
-                ? null
-                : MapPosition(latitude: fix.latitude, longitude: fix.longitude),
-            // P21: das Rätsel der Station und das Ergebnis im Reiter.
-            onOpenPuzzle: (int stopIndex) => unawaited(
-              HuntPuzzleRoute(stopIndex: stopIndex).push<void>(context),
+          // P126: in einer Runde mit Freunden ruht die Jagd, und an ihrer
+          // Stelle führt eine Pille zur Runde.
+          huntOverlay: RoundPillOr(
+            onOpen: () =>
+                unawaited(const RallyRoundRoute().push<void>(context)),
+            otherwise: HuntPill(
+              userPosition: fix == null
+                  ? null
+                  : MapPosition(
+                      latitude: fix.latitude,
+                      longitude: fix.longitude,
+                    ),
+              // P21: das Rätsel der Station und das Ergebnis im Reiter.
+              onOpenPuzzle: (int stopIndex) => unawaited(
+                HuntPuzzleRoute(stopIndex: stopIndex).push<void>(context),
+              ),
+              onShowResult: () => const ChallengesRoute().go(context),
             ),
-            onShowResult: () => const ChallengesRoute().go(context),
           ),
           // P125: der Rundgang, derselbe Grund. Ohne Schalter gibt es ihn
           // nicht, siehe `tours_composition.dart`.
@@ -744,11 +757,20 @@ class ChallengesRoute extends GoRouteData with $ChallengesRoute {
     tab: ShellTab.challenges,
     // P18: der Weg zur Karte kommt von hier, `challenges` kennt die Routen
     // der App nicht.
-    builder: (int overviewRequests) => Consumer(
-      builder: (BuildContext context, WidgetRef ref, _) => ChallengesPage(
-        overviewRequests: overviewRequests,
-        mayStart: () => mayStartHunt(context, ref),
-        onBackToMap: () => const MapRoute().go(context),
+    // P126: davor steht mit dem Schalter `rally` die Frage „Alleine oder mit
+    // Freunden?“.
+    builder: (int overviewRequests) => RallyPlayTab(
+      overviewRequests: overviewRequests,
+      onOpenRound: () => unawaited(const RallyRoundRoute().push<void>(context)),
+      onNewRound: () => unawaited(const RallyNewRoute().push<void>(context)),
+      onJoinRound: () => unawaited(const RallyJoinRoute().push<void>(context)),
+      hunt: (VoidCallback? onBackToStart) => Consumer(
+        builder: (BuildContext context, WidgetRef ref, _) => ChallengesPage(
+          overviewRequests: overviewRequests,
+          mayStart: () => mayStartHunt(context, ref),
+          onBackToMap: () => const MapRoute().go(context),
+          onBackToStart: onBackToStart,
+        ),
       ),
     ),
   );
@@ -837,6 +859,9 @@ class ProfileRoute extends GoRouteData with $ProfileRoute {
             ref.read(accountSignOutProvider.notifier).signOut(),
             origin: 'app.account.sign_out',
           ),
+          signOutNote: ref.watch(roundIsActiveProvider)
+              ? ref.watch(appStringsProvider).text('round.signOut')
+              : null,
           // P73: bis Dairens neuer Löschweg live ist (D10), beantragt man
           // das Löschen per E-Mail. Der Schalter steht an einer Stelle.
           inAppDeletion: ref.watch(inAppAccountDeletionProvider),
@@ -1153,6 +1178,16 @@ class HuntPuzzleRoute extends GoRouteData with $HuntPuzzleRoute {
   /// Die Station, ab 0.
   final int stopIndex;
 
+  /// In einer Runde mit Freunden ruht die Jagd (P126).
+  @override
+  String? redirect(BuildContext context, GoRouterState state) =>
+      ProviderScope.containerOf(
+        context,
+        listen: false,
+      ).read(roundIsActiveProvider)
+      ? const RallyRoundRoute().location
+      : null;
+
   /// Kommt herein wie in der PWA, siehe [SheetEntrance] (P123).
   @override
   Page<void> buildPage(BuildContext context, GoRouterState state) =>
@@ -1171,6 +1206,82 @@ class HuntPuzzleRoute extends GoRouteData with $HuntPuzzleRoute {
         unawaited(const LoginRoute(returnToOrigin: true).push<void>(context)),
     onShowResult: () => const ChallengesRoute().go(context),
   );
+}
+
+/// Eine Runde mit Freunden einrichten, `/rally/new` (P126).
+///
+/// Alle Wege der Rallye liegen als Vollbild über der Shell und stehen hinter
+/// dem Schalter `rally`.
+@TypedGoRoute<RallyNewRoute>(path: '/rally/new')
+class RallyNewRoute extends GoRouteData with $RallyNewRoute {
+  /// Erzeugt die Route.
+  const RallyNewRoute();
+
+  @override
+  String? redirect(BuildContext context, GoRouterState state) =>
+      mapUnlessOn(context, NewFeature.rally);
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) => RallyNewScreen(
+    onClose: () => _closeToPlay(context),
+    onSignIn: () =>
+        unawaited(const LoginRoute(returnToOrigin: true).push<void>(context)),
+    onShowRound: () => const RallyRoundRoute().pushReplacement(context),
+  );
+}
+
+/// Mit einem Code beitreten, `/rally/join` (P126).
+@TypedGoRoute<RallyJoinRoute>(path: '/rally/join')
+class RallyJoinRoute extends GoRouteData with $RallyJoinRoute {
+  /// Erzeugt die Route.
+  const RallyJoinRoute();
+
+  @override
+  String? redirect(BuildContext context, GoRouterState state) =>
+      mapUnlessOn(context, NewFeature.rally);
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) => RallyJoinScreen(
+    onClose: () => _closeToPlay(context),
+    onSignIn: () =>
+        unawaited(const LoginRoute(returnToOrigin: true).push<void>(context)),
+    onShowRound: () => const RallyRoundRoute().pushReplacement(context),
+  );
+}
+
+/// Die eigene Runde, `/rally/round` (P126): Warteraum, Spiel und Ergebnis je
+/// nach Stand. Ein Weg für alles, damit Zurück nie in einen vergangenen Stand
+/// führt.
+@TypedGoRoute<RallyRoundRoute>(path: '/rally/round')
+class RallyRoundRoute extends GoRouteData with $RallyRoundRoute {
+  /// Erzeugt die Route.
+  const RallyRoundRoute();
+
+  @override
+  String? redirect(BuildContext context, GoRouterState state) =>
+      mapUnlessOn(context, NewFeature.rally);
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) => RallyRoundScreen(
+    onClose: () => _closeToPlay(context),
+    // Wie unter „Meine Kommentare“: aus der Ferne steht dort nur der erste
+    // Absatz, solange die Geschichte nicht gesammelt ist.
+    onOpenFact: (int factId) => FactRoute(factId: factId).go(context),
+    onCreateAccount: () =>
+        unawaited(const SignupRoute(returnToOrigin: true).push<void>(context)),
+  );
+}
+
+/// Zurück, oder zu „Spielen“, wenn darunter nichts liegt.
+void _closeToPlay(BuildContext context) {
+  if (!context.mounted) {
+    return;
+  }
+  if (context.canPop()) {
+    context.pop();
+  } else {
+    const ChallengesRoute().go(context);
+  }
 }
 
 /// Zurück, oder auf die Karte, wenn darunter nichts liegt.

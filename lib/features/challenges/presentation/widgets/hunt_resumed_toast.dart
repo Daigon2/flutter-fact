@@ -76,7 +76,8 @@ class _HuntResumedToastState extends ConsumerState<HuntResumedToast> {
       (_, HuntResumed? next) => _schedule(next),
     );
     final HuntResumed? notice = ref.watch(huntResumedProvider);
-    if (notice == null) {
+    // Während einer Runde mit Freunden ruht die Jagd, da stimmte der Satz nicht.
+    if (notice == null || ref.watch(groupRoundRunningProvider)) {
       return const SizedBox.shrink();
     }
     final AppStrings strings = ref.watch(appStringsProvider);

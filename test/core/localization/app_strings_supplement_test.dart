@@ -4,7 +4,6 @@ import 'package:fact_app/core/localization/app_language.dart';
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/app_strings_supplement.dart';
 import 'package:fact_app/core/localization/generated/app_strings_index.g.dart';
-import 'package:fact_app/features/discovery/presentation/map_mode.dart';
 import 'package:fact_app/features/progression/presentation/kiosk_look.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -161,6 +160,28 @@ void main() {
         'round.fail.full',
         'round.fail.halfOver',
         'round.fail.removed',
+        'round.own.open.title',
+        'round.own.open.body',
+        'round.own.open.action',
+        'round.own.running.body',
+        'round.own.running.done',
+        'round.own.running.action',
+        'round.own.finished.title',
+        'round.own.finished.body',
+        'round.own.finished.action',
+        'round.own.cancelled.title',
+        'round.own.cancelled.action',
+        'round.choice.huntRuns',
+        'round.signOut',
+        'round.report.done',
+        'round.report.failed',
+        'round.trial.title',
+        'round.trial.answers',
+        'round.trial.addMate',
+        'round.trial.nobody',
+        'round.trial.invite',
+        'round.trial.invited',
+        'round.trial.noRoute',
         'round.join.title',
         'round.join.body',
         'round.join.code',
@@ -1085,54 +1106,6 @@ void main() {
         expect(AppStrings.of(AppLanguage.en).text(entry.key), entry.value.$2);
       });
     }
-
-    test('kein Text auf Spielen-Tab und Tutorial verspricht Freunde (J35)', () {
-      // Bis zur Gruppen-Jagd (E3). Gesucht wird in jedem erzeugten Text, den
-      // eine Datei unter `lib/` namentlich benutzt, und in der ganzen
-      // Ergänzung. Wer die Runde in die App hängt (R7), löscht diesen Test.
-      final RegExp promise = RegExp(
-        r'freund|deinen leuten|gemeinsam|friend|crew|together|invite code'
-        r'|einladungscode',
-        caseSensitive: false,
-      );
-      final String code = <String>[
-        for (final FileSystemEntity file in Directory(
-          'lib',
-        ).listSync(recursive: true))
-          if (file is File &&
-              file.path.endsWith('.dart') &&
-              !file.path.endsWith('.g.dart') &&
-              // Die Runde (P126) löst das Versprechen ein, steht aber bis R7
-              // hinter ihrem Schalter.
-              !file.uri.pathSegments.contains('rally'))
-            file.readAsStringSync(),
-      ].join();
-      // Nur neben dem Rundgang-Umschalter sichtbar, der in v1 aus ist.
-      expect(MapMode.switcherVisible, isFalse);
-      const Set<String> hidden = <String>{'tour.v3.more.body'};
-
-      for (final AppLanguage language in AppLanguage.values) {
-        final AppStrings strings = AppStrings.of(language);
-        final Iterable<String> used =
-            <String>[
-              for (final String key
-                  in generatedTextsByLanguage[language.code]!.keys)
-                if (code.contains("'$key'") && !hidden.contains(key)) key,
-              ...supplementTextsFor(language).keys,
-            ].where(
-              (String key) =>
-                  !key.startsWith('round.') && !key.startsWith('rally.'),
-            );
-        expect(used.length, greaterThan(200));
-        for (final String key in used) {
-          final String text =
-              generatedTextsByLanguage[language.code]![key] ??
-              supplementTextsFor(language)[key]!;
-          expect(text, isNot(matches(promise)), reason: '$key: $text');
-        }
-        expect(strings.hasText('tour.hunt.body'), isTrue);
-      }
-    });
 
     test('die App benutzt den falschen Standort-Satz der PWA nirgends', () {
       // E-85. Der erzeugte Schlüssel bleibt in den Tabellen, weil die PWA ihn

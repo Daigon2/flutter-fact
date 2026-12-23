@@ -305,6 +305,7 @@ schließen). „Normal“ heißt: wie im Plan 4.2 bis 4.7 beschrieben, nichts Be
 - Je Konto oder Gast gibt es **eine aktive Runde** (offen oder laufend). `open` und `join` in eine zweite liefern
   `AlreadyInRound`. Die App bietet zwei Knöpfe: „Zurück zu deiner Runde“ und „Dort gehen und hier mitmachen“. Der zweite ist
   **ein** Schritt auf dem Server (`leaveOther`): Klappt der Beitritt nicht, bleibt man in der alten Runde (E-472).
+  Vorher gehen wartende Antworten für das alte Team hinaus (E-473).
 - `current()` nennt die Runde: zuerst eine laufende, dann eine offene, dann das jüngste Ergebnis, das noch niemand
   geschlossen hat. Auf dem Gerät liegt **keine** Kennung der Runde. Damit klappt es auch auf dem zweiten Handy.
 - Eine Schnitzeljagd oder ein Rundgang **bleibt gespeichert und ruht**, solange die Runde läuft. Es wird nichts
@@ -514,7 +515,7 @@ mit zwei Containern an einer Attrappe, **S** Seiten, **DB** pgTAP, **A** die gan
 | T80 | Ergebnis geschlossen | Neustart, zweites Gerät | bleibt weg | V | R2, R6 |
 | T81 | laufende Jagd | Runde beitreten und beenden | Jagd ruht, danach unverändert da | A | R7 |
 | T82 | Runde läuft | Jagd starten | führt zur Runde | A | R7 |
-| T83 | `RALLY=off` | Spielen-Tab, `/rally/new` | kein Knopf, Umleitung, keine Verbindung | A | R7 |
+| T83 | Schalter `rally` aus | Spielen-Tab, `/rally/new` | kein Knopf, Umleitung, keine Verbindung | A | R7 |
 | T84 | 320 dp, Schrift 3.0, dunkel, Englisch | jede Seite der Stufe 1 | kein Überlauf, Kontrast, nichts Deutsches | S | R3 bis R7 |
 | T85 | Vorlesen an | Stand ändert sich | Ansagen nach 1.8 | S | R5 |
 | T86 | Abmelden in der Runde | bestätigen | erst Gehen, dann Abmelden, Gerätespeicher leer | A | R7 |

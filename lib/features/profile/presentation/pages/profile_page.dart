@@ -47,6 +47,7 @@ class ProfilePage extends ConsumerWidget {
     required this.isSigningOut,
     required this.onSignIn,
     required this.onSignOut,
+    this.signOutNote,
     required this.onDeleteAccount,
     required this.inAppDeletion,
     required this.onReplayTutorial,
@@ -161,13 +162,16 @@ class ProfilePage extends ConsumerWidget {
   /// (P123). `null` heißt Standard.
   final ({Color color, String name})? shirt;
 
+  /// Was das Abmelden noch beendet, für die Rückfrage. Kommt aus der Route.
+  final String? signOutNote;
+
   /// Was Pass und Lese-Serie zeigen (P60, P123). Die Werte gehören
   /// `identity`, `progression`, `creator` und `facts`; die Route reicht sie
   /// herein.
   final ProfilePassportFacts passport;
 
   Future<void> _askSignOut(BuildContext context, AppStrings strings) async {
-    if (await confirmSignOut(context, strings)) {
+    if (await confirmSignOut(context, strings, note: signOutNote)) {
       onSignOut();
     }
   }

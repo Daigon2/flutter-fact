@@ -5,6 +5,7 @@ import 'package:fact_app/app/account/account_deletion.dart';
 import 'package:fact_app/app/account/account_deletion_overlay.dart';
 import 'package:fact_app/app/comments/comments_composition.dart';
 import 'package:fact_app/app/launch/launch_veil.dart';
+import 'package:fact_app/app/rally/rally_composition.dart';
 import 'package:fact_app/app/routing/app_router.dart';
 import 'package:fact_app/app/shell/story_voice_guard.dart';
 import 'package:fact_app/app/theme/app_reduced_motion.dart';
@@ -80,6 +81,9 @@ class FactApp extends ConsumerWidget {
     ref.listen<AsyncValue<void>>(dailyHandoverProvider, (_, _) {});
     // P129a: Herzen eines Gastes, nur mit dem Schalter `comments`.
     ref.listen<void>(commentsBackgroundProvider, (_, _) {});
+
+    // P126: die eigene Runde mit Freunden, nur mit dem Schalter `rally`.
+    ref.listen<void>(rallyBackgroundProvider, (_, _) {});
 
     // P40: löscht die Daten eines Kontos am Gerät, sobald es nicht mehr
     // angemeldet ist.

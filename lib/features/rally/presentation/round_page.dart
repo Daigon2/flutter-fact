@@ -51,6 +51,7 @@ class RoundPage extends ConsumerStatefulWidget {
     required this.fact,
     required this.waitingRoom,
     required this.onCreateAccount,
+    this.onReport,
     super.key,
   });
 
@@ -75,8 +76,12 @@ class RoundPage extends ConsumerStatefulWidget {
   /// Der Fakt einer erledigten Station: Überschrift, sammeln, lesen.
   final Widget Function(RoundStation station) fact;
 
-  /// Der Warteraum.
+  /// Der Warteraum, eine ganze Seite. Er zeigt auch, was aus einer Runde wurde,
+  /// die nicht gestartet ist.
   final WidgetBuilder waitingRoom;
+
+  /// Meldet eine Person. `null`: Es gibt keinen Weg dorthin.
+  final ValueChanged<RoundMember>? onReport;
 
   /// Führt zum Anlegen eines Kontos.
   final VoidCallback onCreateAccount;
@@ -100,6 +105,10 @@ class _RoundPageState extends ConsumerState<RoundPage> {
   Timer? _timeUp;
   RoundClock? _timeUpBy;
 
+  /// Zuletzt stand der Warteraum da. Dann erklärt er auch, warum es ihn nicht
+  /// mehr gibt.
+  bool _wasWaiting = false;
+
   RoundActionsNotifier get _actions => ref.read(roundActionsProvider.notifier);
   AppStrings get _strings => ref.read(appStringsProvider);
 
@@ -120,6 +129,14 @@ class _RoundPageState extends ConsumerState<RoundPage> {
       _walk = RoundWalk();
       _located.clear();
       _draftOf = null;
+    }
+    _wasWaiting = switch (round?.state) {
+      RoundState.open => true,
+      RoundState.cancelled || null => _wasWaiting,
+      RoundState.running || RoundState.finished => false,
+    };
+    if (_wasWaiting) {
+      return widget.waitingRoom(context);
     }
     final List<Widget> content = round == null
         ? _withoutRound(current, strings)
@@ -214,10 +231,6 @@ class _RoundPageState extends ConsumerState<RoundPage> {
   ) {
     final RoundClock clock = current.clock!;
     final RoundView view = RoundView.of(round, clock.now);
-    if (view is WaitingRoomView) {
-      _place = 'waiting';
-      return <Widget>[widget.waitingRoom(context)];
-    }
     _watchTheClock(round, clock);
     final List<StationAction> waiting = queue.of(round.id).toList();
     final WalkStep step = _walk.follow(round, waiting);
@@ -236,6 +249,7 @@ class _RoundPageState extends ConsumerState<RoundPage> {
           round: round,
           onShowStation: (int station) => setState(() => _walk.show(station)),
           onCreateAccount: widget.onCreateAccount,
+          onReport: widget.onReport,
           onDone: () {
             reportDetached(
               _actions.closeResult(),
@@ -671,7 +685,10 @@ class _RoundPageState extends ConsumerState<RoundPage> {
   }
 
   Future<void> _showScore() async {
-    final int? station = await showScoreSheet(context);
+    final int? station = await showScoreSheet(
+      context,
+      onReport: widget.onReport,
+    );
     if (station != null && mounted) {
       setState(() => _walk.show(station));
     }

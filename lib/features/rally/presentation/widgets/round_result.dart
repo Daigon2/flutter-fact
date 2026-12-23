@@ -11,6 +11,7 @@ import 'package:fact_app/features/rally/domain/entities/round_snapshot.dart';
 import 'package:fact_app/features/rally/domain/round_rules.dart';
 import 'package:fact_app/features/rally/presentation/widgets/play_parts.dart';
 import 'package:fact_app/features/rally/presentation/widgets/reward_card.dart';
+import 'package:fact_app/features/rally/presentation/widgets/round_people.dart';
 import 'package:fact_app/features/rally/presentation/widgets/score_sheet.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -26,6 +27,7 @@ class RoundResult extends ConsumerWidget {
     required this.onShowStation,
     required this.onCreateAccount,
     required this.onDone,
+    this.onReport,
     super.key,
   });
 
@@ -37,6 +39,9 @@ class RoundResult extends ConsumerWidget {
 
   /// Führt zum Anlegen eines Kontos.
   final VoidCallback onCreateAccount;
+
+  /// Meldet eine Person. `null`: Es gibt keinen Weg dorthin.
+  final ValueChanged<RoundMember>? onReport;
 
   /// „Fertig“.
   final VoidCallback onDone;
@@ -93,6 +98,12 @@ class RoundResult extends ConsumerWidget {
             ),
           ],
         ),
+        if (onReport != null && round.present.length > 1)
+          RoundPeople(
+            present: round.present,
+            strings: strings,
+            onMore: onReport,
+          ),
         done,
       ],
     );

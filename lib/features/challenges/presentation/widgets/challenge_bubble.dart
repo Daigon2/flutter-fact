@@ -11,17 +11,17 @@ import 'package:flutter/material.dart';
 ///
 /// ## Der Zähler steht auf zwei
 ///
-/// Einstellen, dann Startpunkt. Die Quelle zählt fest bis drei (`:1634`), weil
-/// davor die Frage „Alleine oder mit Freunden?“ steht. Die fällt bis zur
-/// Gruppen-Jagd weg (J35).
+/// Einstellen, dann Startpunkt. Mit dem Schalter `rally` (P126) steht davor die
+/// Frage „Alleine oder mit Freunden?“, und es sind drei wie in der Quelle
+/// (`:1634`).
 ///
 /// ## Was von der Quelle fehlt
 ///
 /// Der `kicker` (`:1001-1007`), die kleine Zeile über dem Titel. Der Assistent
 /// setzt ihn nicht, damit ist in der Quelle auch `marginTop` des Titels 0
 /// (`:1010`). Ein Parameter, den der einzige Aufrufer nie füllt, wäre hier
-/// ungeprüfter Code. Aus demselben Grund fehlt der Zurück-Knopf
-/// (`:989-1000`): es gibt keinen Schritt davor.
+/// ungeprüfter Code. Der Zurück-Knopf (`:989-1000`) steht unter der Blase, dort
+/// ist er auch bei großer Schrift 48 Pixel hoch.
 class ChallengeBubble extends StatelessWidget {
   /// Erzeugt die Blase.
   const ChallengeBubble({
@@ -132,7 +132,8 @@ class ChallengeBubble extends StatelessWidget {
   /// Der laufende Schritt, einsbasiert.
   final int step;
 
-  /// Wie viele Positionen der Zähler zeigt.
+  /// Wie viele Positionen der Zähler zeigt. Bei einer gibt es nichts zu
+  /// zählen, dann fehlen Zähler und Balken.
   final int totalSteps;
 
   @override
@@ -182,7 +183,7 @@ class ChallengeBubble extends StatelessWidget {
                         ),
                       ),
                     ),
-                    _progress(),
+                    if (totalSteps > 1) _progress(),
                   ],
                 ),
               ),
@@ -289,7 +290,10 @@ class ChallengeBubble extends StatelessWidget {
       letterSpacing: 0.1,
       color: counterColor,
     );
-    final Widget titleText = Text(title, style: titleStyle);
+    final Widget titleText = WholeWordText(title, style: titleStyle);
+    if (totalSteps <= 1) {
+      return titleText;
+    }
     final Widget counter = Text(
       key: counterKey,
       '$step/$totalSteps',
