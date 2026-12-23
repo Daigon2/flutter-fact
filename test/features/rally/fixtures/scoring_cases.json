@@ -1,0 +1,296 @@
+{
+  "stations": [
+    {"no": "S1", "kind": "text", "answers": ["right"], "points": 100, "state": "right"},
+    {"no": "S2", "kind": "text", "hint": true, "answers": ["right"], "points": 75, "state": "right"},
+    {"no": "S3", "kind": "text", "answers": ["wrong", "right"], "points": 50, "state": "right"},
+    {"no": "S4", "kind": "text", "hint": true, "answers": ["wrong", "right"], "points": 38, "state": "right"},
+    {"no": "S5", "kind": "text", "answers": ["wrong", "wrong"], "points": 0, "state": "wrong"},
+    {"no": "S6", "kind": "choice", "answers": ["wrong"], "points": 0, "state": "wrong"},
+    {"no": "S6", "kind": "compass", "answers": ["wrong"], "points": 0, "state": "wrong"},
+    {"no": "S7", "kind": "text", "answers": [], "points": 0, "state": "skipped"}
+  ],
+  "rounds": [
+    {
+      "no": "S8", "title": "mehr Richtige schlagen das schnellere Team",
+      "stationCount": 6, "limitMinutes": 60, "legMeters": 150,
+      "teams": [
+        {"stations": [
+          {"at": "06:40", "do": "right"},
+          {"at": "13:20", "do": "right"},
+          {"at": "20:00", "do": "right"},
+          {"at": "26:40", "do": "right"},
+          {"at": "33:20", "do": "right"},
+          {"at": "40:00", "do": "right"}
+        ]},
+        {"stations": [
+          {"at": "05:50", "do": "right"},
+          {"at": "11:40", "do": "right"},
+          {"at": "17:30", "do": "right"},
+          {"at": "23:20", "do": "right"},
+          {"at": "29:10", "do": "right"},
+          {"at": "35:00", "do": "wrong"}
+        ]}
+      ],
+      "expected": [
+        {"answers": 600, "speed": 30, "rank": 1},
+        {"answers": 500, "speed": 50, "rank": 2}
+      ]
+    },
+    {
+      "no": "S9", "title": "mehr als die Hälfte selbst gemeldet: kein Tempo-Bonus",
+      "stationCount": 6, "limitMinutes": 60, "legMeters": 150,
+      "teams": [
+        {"stations": [
+          {"at": "06:40", "do": "right", "reported": true},
+          {"at": "13:20", "do": "right", "reported": true},
+          {"at": "20:00", "do": "right", "reported": true},
+          {"at": "26:40", "do": "right", "reported": true},
+          {"at": "33:20", "do": "right"},
+          {"at": "40:00", "do": "right"}
+        ]},
+        {"stations": [
+          {"at": "07:30", "do": "right"},
+          {"at": "15:00", "do": "right"},
+          {"at": "22:30", "do": "right"},
+          {"at": "30:00", "do": "right"},
+          {"at": "37:30", "do": "right"},
+          {"at": "45:00", "do": "right"}
+        ]}
+      ],
+      "expected": [
+        {"answers": 600, "speed": 0, "rank": 2},
+        {"answers": 600, "speed": 50, "rank": 1}
+      ]
+    },
+    {
+      "no": "S10", "title": "genau die Hälfte selbst gemeldet ist erlaubt",
+      "stationCount": 6, "limitMinutes": 60, "legMeters": 150,
+      "teams": [
+        {"stations": [
+          {"at": "06:40", "do": "right", "reported": true},
+          {"at": "13:20", "do": "right", "reported": true},
+          {"at": "20:00", "do": "right", "reported": true},
+          {"at": "26:40", "do": "right"},
+          {"at": "33:20", "do": "right"},
+          {"at": "40:00", "do": "right"}
+        ]},
+        {"stations": [
+          {"at": "07:30", "do": "right"},
+          {"at": "15:00", "do": "right"},
+          {"at": "22:30", "do": "right"},
+          {"at": "30:00", "do": "right"},
+          {"at": "37:30", "do": "right"},
+          {"at": "45:00", "do": "right"}
+        ]}
+      ],
+      "expected": [
+        {"answers": 600, "speed": 50, "rank": 1},
+        {"answers": 600, "speed": 30, "rank": 2}
+      ]
+    },
+    {
+      "no": "S11", "title": "eine Station auslassen kostet den Bonus nicht",
+      "stationCount": 6, "limitMinutes": 60, "legMeters": 150,
+      "teams": [
+        {"stations": [
+          {"at": "05:00", "do": "right"},
+          {"at": "10:00", "do": "right"},
+          {"at": "15:00", "do": "right"},
+          {"at": "20:00", "do": "right"},
+          {"at": "25:00", "do": "right"},
+          {"at": "30:00", "do": "skip"}
+        ]},
+        {"stations": [
+          {"at": "06:40", "do": "right"},
+          {"at": "13:20", "do": "right"},
+          {"at": "20:00", "do": "right"},
+          {"at": "26:40", "do": "right"},
+          {"at": "33:20", "do": "right"},
+          {"at": "40:00", "do": "right"}
+        ]}
+      ],
+      "expected": [
+        {"answers": 500, "speed": 50, "rank": 2},
+        {"answers": 600, "speed": 30, "rank": 1}
+      ]
+    },
+    {
+      "no": "S12", "title": "zwei schon",
+      "stationCount": 6, "limitMinutes": 60, "legMeters": 150,
+      "teams": [
+        {"stations": [
+          {"at": "04:10", "do": "right"},
+          {"at": "08:20", "do": "right"},
+          {"at": "12:30", "do": "right"},
+          {"at": "16:40", "do": "right"},
+          {"at": "20:50", "do": "skip"},
+          {"at": "25:00", "do": "skip"}
+        ]},
+        {"stations": [
+          {"at": "06:40", "do": "right"},
+          {"at": "13:20", "do": "right"},
+          {"at": "20:00", "do": "right"},
+          {"at": "26:40", "do": "right"},
+          {"at": "33:20", "do": "right"},
+          {"at": "40:00", "do": "wrong"}
+        ]}
+      ],
+      "expected": [
+        {"answers": 400, "speed": 0, "rank": 2},
+        {"answers": 500, "speed": 50, "rank": 1}
+      ]
+    },
+    {
+      "no": "S13", "title": "ein weiterer falscher Versuch schadet beim Gleichstand nicht",
+      "stationCount": 6, "limitMinutes": 60, "legMeters": 150,
+      "teams": [
+        {"stations": [
+          {"at": "12:00", "do": "right"},
+          {"at": "25:00", "do": "right"},
+          {"at": "38:00", "do": "right"},
+          {"at": "50:00", "do": "right"},
+          {"at": "58:00", "do": "wrong"}
+        ]},
+        {"stations": [
+          {"at": "13:00", "do": "right"},
+          {"at": "26:00", "do": "right"},
+          {"at": "39:00", "do": "right"},
+          {"at": "52:00", "do": "right"}
+        ]}
+      ],
+      "expected": [
+        {"answers": 400, "speed": 0, "rank": 1},
+        {"answers": 400, "speed": 0, "rank": 2}
+      ]
+    },
+    {
+      "no": "S14", "title": "Gleichstand entscheidet die letzte punktende Station",
+      "stationCount": 6, "limitMinutes": 60, "legMeters": 150,
+      "teams": [
+        {"stations": [
+          {"at": "06:20", "do": "right", "reported": true},
+          {"at": "12:40", "do": "right", "reported": true},
+          {"at": "19:00", "do": "right", "reported": true},
+          {"at": "25:20", "do": "right", "reported": true},
+          {"at": "31:40", "do": "right"},
+          {"at": "38:00", "do": "second"}
+        ]},
+        {"stations": [
+          {"at": "06:50", "do": "wrong"},
+          {"at": "13:40", "do": "right"},
+          {"at": "20:30", "do": "right"},
+          {"at": "27:20", "do": "right"},
+          {"at": "34:10", "do": "right"},
+          {"at": "41:00", "do": "right"}
+        ]}
+      ],
+      "expected": [
+        {"answers": 550, "speed": 0, "rank": 1},
+        {"answers": 500, "speed": 50, "rank": 2}
+      ]
+    },
+    {
+      "no": "S15", "title": "niemand schafft etwas: unentschieden",
+      "stationCount": 6, "limitMinutes": 60, "legMeters": 150,
+      "teams": [
+        {"stations": []},
+        {"stations": []}
+      ],
+      "expected": [
+        {"answers": 0, "speed": 0, "rank": 1},
+        {"answers": 0, "speed": 0, "rank": 1}
+      ]
+    },
+    {
+      "no": "S16", "title": "gleiche Punkte in derselben Millisekunde",
+      "stationCount": 6, "limitMinutes": 60, "legMeters": 150, "exactTime": true,
+      "teams": [
+        {"stations": [
+          {"at": "06:40", "do": "right"},
+          {"at": "13:20", "do": "right"},
+          {"at": "20:00", "do": "right"},
+          {"at": "26:40", "do": "right"},
+          {"at": "33:20", "do": "right"},
+          {"at": "40:00", "do": "right"}
+        ]},
+        {"stations": [
+          {"at": "06:40", "do": "right"},
+          {"at": "13:20", "do": "right"},
+          {"at": "20:00", "do": "right"},
+          {"at": "26:40", "do": "right"},
+          {"at": "33:20", "do": "right"},
+          {"at": "40:00", "do": "right"}
+        ]}
+      ],
+      "expected": [
+        {"answers": 600, "speed": 50, "rank": 1},
+        {"answers": 600, "speed": 50, "rank": 1}
+      ]
+    },
+    {
+      "no": "S17", "title": "schneller als zu Fuß: kein Tempo-Bonus",
+      "stationCount": 6, "limitMinutes": 60, "legMeters": 270,
+      "teams": [
+        {"stations": [
+          {"at": "02:20", "do": "right"},
+          {"at": "04:40", "do": "right"},
+          {"at": "07:00", "do": "right"},
+          {"at": "09:20", "do": "right"},
+          {"at": "11:40", "do": "right"},
+          {"at": "14:00", "do": "right"}
+        ]},
+        {"stations": [
+          {"at": "07:30", "do": "right"},
+          {"at": "15:00", "do": "right"},
+          {"at": "22:30", "do": "right"},
+          {"at": "30:00", "do": "right"},
+          {"at": "37:30", "do": "right"},
+          {"at": "45:00", "do": "right"}
+        ]}
+      ],
+      "expected": [
+        {"answers": 600, "speed": 0, "rank": 2},
+        {"answers": 600, "speed": 50, "rank": 1}
+      ]
+    },
+    {
+      "no": "S18", "title": "ein Team allein hat keinen Platz und keinen Bonus",
+      "stationCount": 6, "limitMinutes": 60, "legMeters": 150,
+      "teams": [
+        {"stations": [
+          {"at": "06:40", "do": "right"},
+          {"at": "13:20", "do": "right"},
+          {"at": "20:00", "do": "right"},
+          {"at": "26:40", "do": "right"},
+          {"at": "33:20", "do": "right"},
+          {"at": "40:00", "do": "wrong"}
+        ]}
+      ],
+      "expected": [
+        {"answers": 500, "speed": 0, "rank": null}
+      ]
+    },
+    {
+      "no": "S19", "title": "ein Team gibt auf und zählt trotzdem mit",
+      "stationCount": 6, "limitMinutes": 60, "legMeters": 150,
+      "teams": [
+        {"leavesAt": "20:00", "stations": [
+          {"at": "08:20", "do": "right"},
+          {"at": "16:40", "do": "right"}
+        ]},
+        {"stations": [
+          {"at": "07:30", "do": "right"},
+          {"at": "15:00", "do": "right"},
+          {"at": "22:30", "do": "right"},
+          {"at": "30:00", "do": "right"},
+          {"at": "37:30", "do": "right"},
+          {"at": "45:00", "do": "right"}
+        ]}
+      ],
+      "expected": [
+        {"answers": 200, "speed": 0, "rank": 2},
+        {"answers": 600, "speed": 50, "rank": 1}
+      ]
+    }
+  ]
+}
