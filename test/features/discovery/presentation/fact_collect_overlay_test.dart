@@ -517,8 +517,8 @@ void main() {
       //
       // **Schon gesammelt.** Sonst stünde der Fakt als nächster im
       // Sammelradius ohnehin unten, und die Abwesenheit der Karte hieße
-      // nichts. Ein angenommener Tipp sammelte trotzdem, denn der Tipp fragt
-      // die Sammlung nicht; `collected` bleibt also die Aussage.
+      // nichts. Ein angenommener Tipp öffnete seit P101 die Akte oder zeigte
+      // die Karte; `opened` und die Abwesenheit der Karte sind die Aussage.
       final ProviderContainer container = newContainer(
         points: <MapOverlayPoint>[pointAt('7', 50)],
         facts: <Fact>[factWith(7, 'Alter Peter')],
@@ -538,6 +538,7 @@ void main() {
       await tester.pump();
 
       expect(collected, isEmpty);
+      expect(opened, isEmpty);
       expect(find.byType(FactTeaserCard), findsNothing);
     });
 
@@ -556,6 +557,7 @@ void main() {
       await tap(tester, tapOn('999', 50));
 
       expect(collected, isEmpty);
+      expect(opened, isEmpty);
       expect(find.byType(FactTeaserCard), findsNothing);
     });
 
@@ -2359,7 +2361,10 @@ void main() {
       await tester.pump(const Duration(milliseconds: 1400));
       await tap(tester, tapOn('7', 20));
 
-      expect(collected, <String>['7', '7']);
+      // Der zweite Tipp kommt durch. Er sammelt seit P101 nicht noch einmal,
+      // sondern öffnet die Akte gleich.
+      expect(opened, <String>['7', '7']);
+      expect(collected, <String>['7']);
     });
 
     testWidgets('eine gescheiterte Projektion sammelt trotzdem und fliegt '
@@ -2467,6 +2472,140 @@ void main() {
 
       expect(find.byType(FactTeaserCard), findsNothing);
       expect(collected, <String>['nah']);
+    });
+  });
+
+  group('Ein schon gesammelter Fakt (P101, J86)', () {
+    final AppStrings de = AppStrings.of(AppLanguage.de);
+
+    Future<void> pumpCollected(
+      WidgetTester tester, {
+      required double meters,
+      AppLanguage language = AppLanguage.de,
+    }) async {
+      await pumpOverlay(
+        tester,
+        container: newContainer(
+          points: <MapOverlayPoint>[pointAt('7', meters)],
+          facts: <Fact>[factWith(7, 'Alter Peter')],
+          collectedFacts: const <FactId>[FactId(7)],
+          sparkle: true,
+          language: language,
+        ),
+      );
+    }
+
+    testWidgets('vor Ort öffnet der Tipp die Akte sofort: nicht noch einmal '
+        'gesammelt, keine Münzen, kein Funkeln', (tester) async {
+      await pumpCollected(tester, meters: 20);
+      await locateUser(tester);
+
+      await tap(tester, tapOn('7', 20));
+
+      expect(opened, <String>['7']);
+      expect(find.byType(FactCollectBurst), findsNothing);
+      expect(find.byType(MapSparkleBurst), findsNothing);
+      expect(find.byType(FactTeaserCard), findsNothing);
+
+      // Auch nach der Zeit des Münzflugs nichts weiter.
+      await tester.pump(const Duration(seconds: 2));
+      expect(collected, isEmpty);
+      expect(opened, <String>['7']);
+      expect(host.projected, isEmpty);
+    });
+
+    testWidgets('der Tipp geht danach wieder', (tester) async {
+      await pumpCollected(tester, meters: 20);
+      await locateUser(tester);
+
+      await tap(tester, tapOn('7', 20));
+      await tap(tester, tapOn('7', 20));
+
+      expect(opened, <String>['7', '7']);
+      expect(collected, isEmpty);
+    });
+
+    testWidgets('gesperrt heißt nicht fern: auch mit ungenauem GPS und zu '
+        'schnell geht die Akte auf', (tester) async {
+      // Gesperrt ist allein das Buchen, und zu buchen gibt es nichts mehr.
+      // Dieselbe Einteilung wie `FactCollectGate.onSite` in der Akte.
+      await pumpCollected(tester, meters: 20);
+      await locateUser(tester, accuracy: 32);
+      await tap(tester, tapOn('7', 20));
+      expect(opened, <String>['7']);
+
+      await locateUser(tester, speed: 6);
+      await tap(tester, tapOn('7', 20));
+      expect(opened, <String>['7', '7']);
+      expect(collected, isEmpty);
+    });
+
+    testWidgets('fern und ohne Ortung öffnet er nichts', (tester) async {
+      await pumpCollected(tester, meters: 320);
+      await tap(tester, tapOn('7', 320));
+      expect(opened, isEmpty);
+      expect(find.byType(FactTeaserCard), findsOneWidget);
+
+      await locateUser(tester);
+      await tap(tester, tapOn('7', 320));
+      await tester.pump(const Duration(seconds: 2));
+      expect(opened, isEmpty);
+      expect(collected, isEmpty);
+    });
+
+    for (final (AppLanguage language, String line) in <(AppLanguage, String)>[
+      (
+        AppLanguage.de,
+        'Schon gesammelt. Vor Ort kannst du die Geschichte wieder öffnen.',
+      ),
+      (
+        AppLanguage.en,
+        'Already collected. Once you’re there, you can open the story again.',
+      ),
+    ]) {
+      testWidgets('${language.code}: die Karte verspricht keine Münzen und '
+          'bietet nach der Ankunft das Öffnen an', (tester) async {
+        final AppStrings strings = AppStrings.of(language);
+        await pumpCollected(tester, meters: 320, language: language);
+        await locateUser(tester);
+        await tap(tester, tapOn('7', 320));
+
+        expect(find.text(line), findsOneWidget);
+        expect(find.textContaining('🪙'), findsNothing);
+        expect(
+          find.text(
+            '320 M · ${strings.text('tour.cta.showWay').toUpperCase()}',
+          ),
+          findsOneWidget,
+        );
+
+        await locateUser(tester, metersNorth: 300);
+        expect(find.text(line), findsOneWidget);
+        expect(find.text(strings.text('map.nfb.collect')), findsNothing);
+
+        await tester.tap(find.text(strings.text('map.nfb.openFact')));
+        await tester.pump();
+        expect(opened, <String>['7']);
+        expect(collected, isEmpty);
+        expect(find.byType(FactTeaserCard), findsNothing);
+      });
+    }
+
+    testWidgets('ein offener Fakt behält Münzen und „Einsammeln“', (
+      tester,
+    ) async {
+      await pumpOverlay(
+        tester,
+        container: newContainer(
+          points: <MapOverlayPoint>[pointAt('7', 30)],
+          facts: <Fact>[factWith(7, 'Alter Peter')],
+        ),
+      );
+      await locateUser(tester);
+      await tester.pump();
+
+      expect(find.text('10 🪙'), findsOneWidget);
+      expect(find.text(de.text('map.nfb.collect')), findsOneWidget);
     });
   });
 

@@ -128,6 +128,11 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     // Handlung („320 m · Weg zeigen“).
     'map.teaser.gpsTooInaccurate':
         'GPS noch zu ungenau. Kurz warten oder unter freien Himmel gehen.',
+    // Karte zu einem schon gesammelten Fakt (P101, J86). Die PWA zeigt dort
+    // Münzen und „Einsammeln“, beides gibt es nicht noch einmal. Wortlaut
+    // vorläufig.
+    'map.teaser.collected':
+        'Schon gesammelt. Vor Ort kannst du die Geschichte wieder öffnen.',
     // Hinweis unter dem Benutzernamen. Ersetzt `username.hint` der PWA
     // ("Sichtbar in der Rangliste — später änderbar"), der nicht stimmt:
     // der Name wird genau einmal gesetzt
@@ -194,8 +199,13 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'puzzle.loadFailed':
         'Die Rätsel ließen sich nicht laden. Hast du gerade Netz?',
     'puzzle.notInLanguage': 'Dieses Rätsel gibt es noch nicht auf Deutsch.',
+    // Ersetzt `puzzle.showTip` der PWA („kostenlos“): seit J30 senkt ein Tipp
+    // die Belohnung. Wortlaut entschieden in J78, der Betrag kommt aus
+    // `PuzzleRewardRule`.
     'puzzle.hint.ask': 'Tipp anzeigen',
-    'puzzle.hint.next': 'Noch einen Tipp anzeigen (kostenlos)',
+    'puzzle.hint.next': 'Noch einen Tipp anzeigen',
+    'puzzle.hint.lowersReward':
+        'Jeder Tipp senkt deine Belohnung um {n} Münzen.',
     'puzzle.hint.buy': 'Tipp anzeigen (🪙 {price})',
     'puzzle.hint.none': 'Zu diesem Rätsel gibt es keinen Tipp.',
     'puzzle.hint.priceChanged':
@@ -881,6 +891,8 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     // Siehe den deutschen Eintrag `map.teaser.gpsTooInaccurate`.
     'map.teaser.gpsTooInaccurate':
         'GPS not precise enough yet. Wait a moment or step into the open.',
+    'map.teaser.collected':
+        'Already collected. Once you’re there, you can open the story again.',
     // Siehe den deutschen Eintrag `username.hintOnce`.
     'username.hintOnce':
         'Shown in the leaderboard, 3 to 24 characters. It can’t be changed later.',
@@ -911,7 +923,8 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'puzzle.loadFailed': 'The riddles couldn’t be loaded. Are you online?',
     'puzzle.notInLanguage': 'This riddle isn’t available in English yet.',
     'puzzle.hint.ask': 'Show a tip',
-    'puzzle.hint.next': 'Show another tip (free)',
+    'puzzle.hint.next': 'Show another tip',
+    'puzzle.hint.lowersReward': 'Each tip lowers your reward by {n} coins.',
     'puzzle.hint.buy': 'Show a tip (🪙 {price})',
     'puzzle.hint.none': 'There’s no tip for this riddle.',
     'puzzle.hint.priceChanged':

@@ -14,8 +14,8 @@ const Map<String, CityIntro> cityIntrosBySlug = <String, CityIntro>{
       CityIntroCard(
         title: CityIntroText(de: 'München', en: 'Munich'),
         body: CityIntroText(
-          de: 'München ist Bayerns Hauptstadt und mit rund 1,5 Millionen Menschen die drittgrößte Stadt Deutschlands. Gegründet 1158 an der Isar, groß geworden unter 700 Jahren Wittelsbachern, heute Heimat von BMW und Siemens. Und in den Gassen der Altstadt stecken mehr Geschichten, als die meisten Münchner selbst kennen.',
-          en: 'Munich is the capital of Bavaria and, with about 1.5 million people, Germany’s third largest city. Founded on the river Isar in 1158, it grew big under the Wittelsbach dynasty, which ruled for 700 years, and is home to BMW and Siemens today. And its old town lanes hide more stories than most locals know.',
+          de: 'München ist Bayerns Hauptstadt und mit rund 1,5 Millionen Menschen die drittgrößte Stadt Deutschlands. 1158 zum ersten Mal erwähnt, groß geworden an der Isar unter 700 Jahren Wittelsbachern. Und in den Gassen der Altstadt stecken mehr Geschichten, als die meisten Münchner selbst kennen.',
+          en: 'Munich is the capital of Bavaria and, with about 1.5 million people, Germany’s third largest city. First mentioned in 1158, it grew big on the river Isar under the Wittelsbach dynasty, which ruled for 700 years. And its old town lanes hide more stories than most locals know.',
         ),
         gradientStart: 0xFF1A3A5C,
         gradientEnd: 0xFF4A7FA5,

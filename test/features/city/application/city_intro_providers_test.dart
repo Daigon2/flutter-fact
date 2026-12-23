@@ -36,6 +36,20 @@ void main() {
       }
     });
 
+    test('München, Karte 1: erste Erwähnung statt Gründung, keine Firmen '
+        '(P101, J92)', () {
+      final CityIntroText body = cityIntroOf('muenchen')!.welcome.body;
+
+      expect(body.de, contains('1158 zum ersten Mal erwähnt'));
+      expect(body.en, contains('First mentioned in 1158'));
+      for (final String text in <String>[body.de, body.en]) {
+        expect(text, isNot(contains('BMW')));
+        expect(text, isNot(contains('Siemens')));
+      }
+      expect(body.de, isNot(contains('Gegründet')));
+      expect(body.en, isNot(contains('Founded')));
+    });
+
     test('eine Stadt ohne Intro hat keins', () {
       expect(cityIntroOf('muenchen'), isNotNull);
       expect(cityIntroOf('dachau'), isNull);

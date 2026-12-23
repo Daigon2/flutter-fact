@@ -5,6 +5,7 @@ import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/features/puzzles/application/puzzle_session.dart';
 import 'package:fact_app/features/puzzles/domain/entities/puzzle.dart';
 import 'package:fact_app/features/puzzles/domain/entities/puzzle_hint.dart';
+import 'package:fact_app/features/puzzles/domain/puzzle_reward_rule.dart';
 import 'package:fact_app/features/puzzles/presentation/puzzle_failure_text.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -22,6 +23,9 @@ class PuzzleHintPanel extends ConsumerWidget {
 
   /// Der Knopf zum nächsten Tipp.
   static const Key buttonKey = Key('puzzle-hint-button');
+
+  /// Der Satz darunter, was ein Tipp an der Belohnung ändert (J78).
+  static const Key rewardNoteKey = Key('puzzle-hint-reward-note');
 
   /// Das Rätsel.
   final Puzzle puzzle;
@@ -91,7 +95,7 @@ class PuzzleHintPanel extends ConsumerWidget {
               ),
             ),
           ),
-        if (hints == null || next != null)
+        if (hints == null || next != null) ...<Widget>[
           Padding(
             padding: const EdgeInsets.only(top: 16),
             child: OutlinedButton(
@@ -113,27 +117,42 @@ class PuzzleHintPanel extends ConsumerWidget {
               ),
             ),
           ),
+          // Nur solange er stimmt, siehe [PuzzleRewardRule.hintLowersReward].
+          if (PuzzleRewardRule.hintLowersReward(next?.number ?? 1))
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Text(
+                strings.text(
+                  'puzzle.hint.lowersReward',
+                  params: const <String, String>{
+                    'n': '${PuzzleRewardRule.coinsPerHint}',
+                  },
+                ),
+                key: rewardNoteKey,
+                textAlign: TextAlign.center,
+                style: body.copyWith(fontSize: 13, color: colors.ink2),
+              ),
+            ),
+        ],
       ],
     );
   }
 
-  /// „Kostenlos“ steht erst da, wenn der Server es gesagt hat.
+  /// Der Preis steht nur da, wenn der Server einen verlangt. Heute verlangt er
+  /// keinen (J30), was ein Tipp trotzdem ändert, sagt der Satz darunter.
   static String _label(
     List<PuzzleHint>? hints,
     PuzzleHint? next,
     AppStrings strings,
   ) {
-    if (next == null) {
-      return strings.text('puzzle.hint.ask');
-    }
-    if (next.price > 0) {
+    if (next != null && next.price > 0) {
       return strings.text(
         'puzzle.hint.buy',
         params: <String, String>{'price': '${next.price}'},
       );
     }
-    return next.number == 1
-        ? strings.text('puzzle.showTip')
+    return next == null || next.number == 1
+        ? strings.text('puzzle.hint.ask')
         : strings.text('puzzle.hint.next');
   }
 }

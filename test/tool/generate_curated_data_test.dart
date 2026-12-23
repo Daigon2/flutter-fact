@@ -687,6 +687,56 @@ window.CITY_INTROS = {
       expect(result.exitCode, 1);
       expect(result.stderr, contains('teststadt'));
     });
+
+    group('entschiedene Korrektur an München, Karte 1 (P101, J92)', () {
+      const oldDe =
+          'Gegründet 1158 an der Isar, groß geworden unter 700 Jahren '
+          'Wittelsbachern, heute Heimat von BMW und Siemens.';
+      const oldEn =
+          'Founded on the river Isar in 1158, it grew big under the '
+          'Wittelsbach dynasty, which ruled for 700 years, and is home to '
+          'BMW and Siemens today.';
+
+      String munich({String de = oldDe, String en = oldEn}) => validIntros
+          .replaceFirst('"slug": "teststadt"', '"slug": "muenchen"')
+          .replaceFirst('"body": "Hallo"', '"body": "Davor. $de Danach."')
+          .replaceFirst('"bodyEn": "Hello"', '"bodyEn": "Before. $en After."');
+
+      test(
+        'ersetzt nur den Satz, in beiden Sprachen, und --check ist grün',
+        () {
+          writeIntros(munich());
+          final generate = run(<String>[]);
+          expect(generate.exitCode, 0, reason: generate.stderr);
+
+          final String written = outputIntros().readAsStringSync();
+          expect(written, contains('Davor. 1158 zum ersten Mal erwähnt'));
+          expect(written, contains('Danach.'));
+          expect(written, contains('Before. First mentioned in 1158'));
+          expect(written, contains('After.'));
+          expect(written, isNot(contains('BMW')));
+          // Der Lauf sagt, dass er von der Quelle abweicht.
+          expect(generate.stdout, contains('muenchen, Karte 1'));
+          expect(generate.stdout, contains('J92'));
+
+          expect(run(<String>['--check']).exitCode, 0);
+        },
+      );
+
+      test('ändert die PWA den Satz, ist der Lauf rot und nennt die '
+          'Korrektur', () {
+        for (final String source in <String>[
+          munich(de: 'Ein ganz neuer Satz.'),
+          munich(en: 'A brand new sentence.'),
+        ]) {
+          writeIntros(source);
+          final result = run(<String>['--check']);
+          expect(result.exitCode, 1);
+          expect(result.stderr, contains('muenchen, Karte 1'));
+          expect(result.stderr, contains('_introCorrections'));
+        }
+      });
+    });
   });
 
   group('--only: eine einzelne Quelle', () {
