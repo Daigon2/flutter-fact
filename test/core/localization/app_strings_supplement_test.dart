@@ -128,6 +128,15 @@ void main() {
         // P101: Karte zu einem schon gesammelten Fakt.
         'map.teaser.collected',
         'username.hintOnce',
+        // P123: die Einzahl von „Coins“ (E-350), das nächste Level im Pass und
+        // der Hinweis aufs Konto ohne Funktionen, die es nicht gibt (E-365).
+        'kiosk.coinLine.one',
+        'kiosk.coinLine.other',
+        'kiosk.coinAria.one',
+        'kiosk.coinAria.other',
+        'kiosk.missingOne',
+        'profil.guestBenefits',
+        'profil.nextLevel',
         'fact.fileNumber',
         'challenge.bubbleTitle',
         'challenge.setup.easyDesc',

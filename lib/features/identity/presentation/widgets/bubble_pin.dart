@@ -133,6 +133,9 @@ class BubblePin extends StatelessWidget {
       ),
       child: Text(
         category.emoji,
+        // Ein Bild in einem Ballon fester Größe, keine Schrift: bei großer
+        // Systemschrift wuchs es über den Rand hinaus (P123).
+        textScaler: TextScaler.noScaling,
         style: TextStyle(fontSize: size * 0.46, height: 1),
       ),
     );
