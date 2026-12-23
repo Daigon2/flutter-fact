@@ -124,6 +124,17 @@ String authFailureTextKey(Object error) {
   };
 }
 
+/// Wie [authFailureTextKey], für „Mail noch einmal senden“ (P117).
+///
+/// Die Sätze der Anmeldung passen hier nicht: „Zu viele Versuche“ sagt nicht,
+/// dass es um die Mail geht, und bremsen kann auch die Obergrenze des ganzen
+/// Projekts.
+String confirmationMailFailureTextKey(Object error) => switch (error) {
+  AuthRateLimited() => 'login.confirmResendRateLimit',
+  AuthBackendUnavailable() => 'login.confirmResendNetwork',
+  _ => authFailureTextKey(error),
+};
+
 /// Die Platzhalter, die der Text zu [error] braucht.
 ///
 /// Nur das zu kurze Passwort hat einen (`{n}`). `AppStrings.text` wirft, wenn

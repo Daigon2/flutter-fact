@@ -6,8 +6,10 @@ import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/primary_button.dart';
+import 'package:fact_app/features/identity/domain/failures/auth_failure.dart';
 import 'package:fact_app/features/identity/presentation/formatting/auth_failure_text.dart';
 import 'package:fact_app/features/identity/presentation/navigation/return_to_origin.dart';
+import 'package:fact_app/features/identity/presentation/notifiers/confirmation_mail_notifier.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/first_launch_providers.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/login_notifier.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/password_reset_notifiers.dart';
@@ -18,6 +20,7 @@ import 'package:fact_app/features/identity/presentation/widgets/auth_header.dart
 import 'package:fact_app/features/identity/presentation/widgets/auth_notice_box.dart';
 import 'package:fact_app/features/identity/presentation/widgets/auth_oauth_row.dart';
 import 'package:fact_app/features/identity/presentation/widgets/auth_top_glow.dart';
+import 'package:fact_app/features/identity/presentation/widgets/confirmation_mail_resend.dart';
 import 'package:fact_app/features/identity/presentation/widgets/reveal_auth_message.dart';
 import 'package:fact_app/features/identity/presentation/widgets/splash_pressable.dart';
 import 'package:flutter/material.dart';
@@ -172,6 +175,9 @@ class _LoginPageState extends ConsumerState<LoginPage> {
 
   bool _passwordVisible = false;
 
+  /// Die Adresse des letzten Versuchs, für „Mail noch einmal senden“.
+  String _attempted = '';
+
   @override
   void dispose() {
     _email.dispose();
@@ -202,6 +208,9 @@ class _LoginPageState extends ConsumerState<LoginPage> {
     // Die Quelle leert beim Anmelden die Meldung zur Mail (`setResetMsg('')`).
     if (!ref.read(passwordResetRequestProvider).isLoading) {
       ref.invalidate(passwordResetRequestProvider);
+    }
+    if (!ref.read(confirmationMailProvider).isLoading) {
+      ref.invalidate(confirmationMailProvider);
     }
     unawaited(_signIn());
   }
@@ -234,6 +243,9 @@ class _LoginPageState extends ConsumerState<LoginPage> {
       ref.read(passwordResetLinkFailureProvider.notifier).dismiss();
 
   Future<void> _signIn() async {
+    if (!ref.read(loginProvider).isLoading) {
+      _attempted = _email.text;
+    }
     final succeeded = await ref
         .read(loginProvider.notifier)
         .signIn(email: _email.text, password: _password.text);
@@ -373,12 +385,20 @@ class _LoginPageState extends ConsumerState<LoginPage> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
           if (error != null)
-            AuthErrorBox(
+            Column(
               key: _message,
-              message: strings.text(
-                authFailureTextKey(error),
-                params: authFailureTextParams(error),
-              ),
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                AuthErrorBox(
+                  message: strings.text(
+                    authFailureTextKey(error),
+                    params: authFailureTextParams(error),
+                  ),
+                ),
+                // P117, J112.
+                if (error is AuthEmailNotConfirmed)
+                  ConfirmationMailResend(address: _attempted),
+              ],
             ),
           // `screen-auth.jsx:611-617`, derselbe grüne Kasten wie der Hinweis
           // zur Bestätigungsmail der Registrierung.

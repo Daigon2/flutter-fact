@@ -79,6 +79,12 @@ void main() {
         // Link aus der Rücksetz-Mail, der sich nicht einlösen ließ (P74).
         'auth.resetLink.invalid',
         'auth.resetLink.otherDevice',
+        // Mail noch einmal senden (P117, J112).
+        'login.confirmResend',
+        'login.confirmResendWait',
+        'login.confirmResent',
+        'login.confirmResendRateLimit',
+        'login.confirmResendNetwork',
         // Unbekannte Kategorie (P48), Schnitzeljagd ohne Freunde (P50, J35).
         'cat.unknown',
         'challenge.hero.descSolo',

@@ -437,6 +437,18 @@ class SupabaseAuthRemoteDataSource implements AuthRemoteDataSource {
     }
   }
 
+  /// Ohne eigenen Rücksprung, genau wie [signUpWithPassword]: der Link
+  /// bestätigt das Konto auf dem Server und öffnet danach die „Site URL“ des
+  /// Projekts.
+  @override
+  Future<void> resendConfirmationMail({required String email}) async {
+    try {
+      await _auth.resend(type: OtpType.signup, email: email).timeout(_timeout);
+    } catch (error, stackTrace) {
+      throw translateError(error, stackTrace);
+    }
+  }
+
   /// Meldung von GoTrue, wenn der Code-Verifier fehlt
   /// (`gotrue_client.dart:431` in `gotrue 2.27.2`). Die Ausnahme trägt keinen
   /// Code, nur diesen Text.

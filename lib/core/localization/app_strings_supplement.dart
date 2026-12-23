@@ -49,6 +49,17 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
         'Dieser Link ist abgelaufen oder wurde schon benutzt. Gib deine E-Mail ein und tippe auf „Vergessen?“, dann bekommst du einen neuen.',
     'auth.resetLink.otherDevice':
         'Öffne den Link auf dem Handy, auf dem du ihn angefordert hast. Oder gib hier deine E-Mail ein und tippe auf „Vergessen?“.',
+    // Bestätigungsmail noch einmal senden (P117, J112). Die PWA kennt den Knopf
+    // nicht. „Wenn …“ mit Absicht: der Server verrät nicht, ob es das Konto
+    // gibt.
+    'login.confirmResend': 'Mail noch einmal senden',
+    'login.confirmResendWait': 'Noch einmal senden in {n} s',
+    'login.confirmResent':
+        'Wenn dein Konto noch nicht bestätigt ist, kommt gleich eine neue Mail an {email}. Schau auch im Spam nach.',
+    'login.confirmResendRateLimit':
+        'Gerade geht keine weitere Mail raus. Warte ein paar Minuten und versuch es dann noch einmal.',
+    'login.confirmResendNetwork':
+        'Der Server hat nicht geantwortet. Hast du gerade Netz? Versuch es dann noch einmal.',
     // Kategorie, die diese App-Version nicht kennt: Kapitel im Reisebuch, und
     // Name in Karte und Akte, falls der Server keinen mitschickt (P48).
     'cat.unknown': 'Weitere',
@@ -916,6 +927,14 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
         'This link has expired or was already used. Enter your email and tap “Forgot?” to get a new one.',
     'auth.resetLink.otherDevice':
         'Open the link on the phone where you requested it, or enter your email here and tap “Forgot?”.',
+    'login.confirmResend': 'Send the email again',
+    'login.confirmResendWait': 'Send again in {n} s',
+    'login.confirmResent':
+        'If your account isn’t confirmed yet, a new email is on its way to {email}. Check your spam folder too.',
+    'login.confirmResendRateLimit':
+        'We can’t send another email right now. Wait a few minutes, then try again.',
+    'login.confirmResendNetwork':
+        'The server didn’t answer. Are you online? If so, try again.',
     'cat.unknown': 'Other',
     'challenge.hero.descSolo':
         'Crack the clues, solve riddles on the spot and collect facts as you go.',

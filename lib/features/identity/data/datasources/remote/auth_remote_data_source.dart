@@ -49,6 +49,9 @@ abstract interface class AuthRemoteDataSource {
   /// Fordert die Rücksetz-Mail an, P74. Wirft [AuthFailure].
   Future<void> requestPasswordReset({required String email});
 
+  /// Schickt die Bestätigungsmail noch einmal, P117. Wirft [AuthFailure].
+  Future<void> resendConfirmationMail({required String email});
+
   /// Löst Links aus der Rücksetz-Mail ein und meldet die gescheiterten, P74.
   Stream<AuthFailure> passwordResetLinkFailures();
 

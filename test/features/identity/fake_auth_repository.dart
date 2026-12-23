@@ -298,6 +298,28 @@ class FakeAuthRepository implements AuthRepository {
     }
   }
 
+  /// Was [resendConfirmationMail] wirft, oder `null` für Erfolg.
+  AuthFailure? confirmationMailFailure;
+
+  /// Hält [resendConfirmationMail] an, bis der Test ihn freigibt.
+  Completer<void>? confirmationMailGate;
+
+  /// Alle Adressen, an die die Bestätigungsmail noch einmal ging.
+  final List<String> confirmationMails = <String>[];
+
+  @override
+  Future<void> resendConfirmationMail({required String email}) async {
+    confirmationMails.add(email);
+    final open = confirmationMailGate;
+    if (open != null) {
+      await open.future;
+    }
+    final problem = confirmationMailFailure;
+    if (problem != null) {
+      throw problem;
+    }
+  }
+
   /// Was [updatePassword] wirft, oder `null` für Erfolg.
   AuthFailure? updatePasswordFailure;
 
