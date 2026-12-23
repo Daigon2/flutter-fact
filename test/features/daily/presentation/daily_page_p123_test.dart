@@ -63,6 +63,7 @@ void main() {
     bool dark = false,
     bool still = false,
     List<String> wishes = const <String>[],
+    String creditText = 'Nachweis stadt-h',
     Widget? home,
   }) async {
     tester.view
@@ -110,7 +111,7 @@ void main() {
                     ? ColoredBox(
                         color: Colors.black,
                         child: Text(
-                          'Nachweis $id',
+                          creditText,
                           style: const TextStyle(color: Colors.white),
                         ),
                       )
@@ -360,6 +361,30 @@ void main() {
       tester.getSize(find.byKey(DailyCityStrip.chipKey('stadt-b'))).height,
       48,
       reason: '44 sichtbar, 48 für den Finger',
+    );
+  });
+
+  testWidgets('große Schrift: ein langer Nachweis liegt nicht auf der Zeile '
+      'über dem Namen', (WidgetTester tester) async {
+    const String credit = 'Ein sehr langer Name der Fotografin · CC BY-SA 4.0';
+    await pump(
+      tester,
+      size: const Size(320, 700),
+      scale: 2,
+      still: true,
+      creditText: credit,
+    );
+    final Rect above = tester.getRect(find.text(credit));
+    final Rect kicker = tester.getRect(
+      find.descendant(
+        of: find.byType(DailyHeader),
+        matching: find.text('GESCHICHTE DES TAGES'),
+      ),
+    );
+    expect(above.bottom, lessThanOrEqualTo(kicker.top));
+    expect(
+      above.right,
+      lessThanOrEqualTo(tester.getRect(find.byIcon(Icons.close)).left),
     );
   });
 

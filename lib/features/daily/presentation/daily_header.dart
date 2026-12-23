@@ -206,54 +206,60 @@ class _DailyHeaderState extends ConsumerState<DailyHeader> {
                   minHeight: DailyHeader.height,
                   minWidth: double.infinity,
                 ),
-                child: Padding(
-                  padding: EdgeInsets.fromLTRB(20, top + 60, 20, 16),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisAlignment: MainAxisAlignment.end,
-                    children: <Widget>[
-                      if (mark != null && !beside)
-                        Padding(
-                          padding: const EdgeInsets.only(bottom: 14),
-                          child: Align(
-                            alignment: Alignment.centerRight,
-                            child: FittedBox(
-                              fit: BoxFit.scaleDown,
-                              child: mark,
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: <Widget>[
+                    // Der Nachweis steht im Fluss und nicht darüber: bei großer
+                    // Schrift wird er zweizeilig und läge sonst auf der Zeile
+                    // über dem Namen. 60 hoch, damit das × Platz hat.
+                    Container(
+                      width: double.infinity,
+                      constraints: BoxConstraints(minHeight: top + 60),
+                      // Rechts steht das ×.
+                      padding: EdgeInsets.fromLTRB(4, top, 62, 0),
+                      alignment: Alignment.topLeft,
+                      child: credit,
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
+                      child: SizedBox(
+                        width: double.infinity,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: <Widget>[
+                            if (mark != null && !beside)
+                              Padding(
+                                padding: const EdgeInsets.only(bottom: 14),
+                                child: Align(
+                                  alignment: Alignment.centerRight,
+                                  child: FittedBox(
+                                    fit: BoxFit.scaleDown,
+                                    child: mark,
+                                  ),
+                                ),
+                              ),
+                            Text(
+                              widget.kicker.toUpperCase(),
+                              style: FactTypography.mono.copyWith(
+                                fontWeight: FontWeight.w600,
+                                fontSize: 11,
+                                letterSpacing: 1.1,
+                                color: Colors.white,
+                              ),
                             ),
-                          ),
-                        ),
-                      Text(
-                        widget.kicker.toUpperCase(),
-                        style: FactTypography.mono.copyWith(
-                          fontWeight: FontWeight.w600,
-                          fontSize: 11,
-                          letterSpacing: 1.1,
-                          color: Colors.white,
+                            if (name != null) ...<Widget>[
+                              const SizedBox(height: 2),
+                              WholeWordText(name, style: nameStyle),
+                            ],
+                          ],
                         ),
                       ),
-                      if (name != null) ...<Widget>[
-                        const SizedBox(height: 2),
-                        WholeWordText(name, style: nameStyle),
-                      ],
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
               ),
               if (mark != null && beside)
                 Positioned(right: 18, bottom: 22, child: mark),
-              if (credit != null)
-                Positioned(
-                  left: 4,
-                  // Rechts steht das ×.
-                  right: 62,
-                  top: top,
-                  child: Align(
-                    alignment: Alignment.topLeft,
-                    heightFactor: 1,
-                    child: credit,
-                  ),
-                ),
               Positioned(
                 // Sichtbar 44, für den Finger 48.
                 top: top + 6,
