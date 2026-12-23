@@ -103,21 +103,38 @@ class KioskEquipmentNotifier extends AsyncNotifier<KioskEquipment> {
       ref.watch(kioskRepositoryProvider).equipment(account);
 
   /// Zieht [item] auf [slot] an, `null` für „Standard“. Gibt den Fehler
-  /// zurück, `null` bei Erfolg. Nach einem Konflikt steht der Stand des
-  /// Servers da, und ein zweiter Tipp gelingt.
+  /// zurück, `null` bei Erfolg.
+  ///
+  /// Der Server zählt Ausrüstung und Vitrine mit **einer** Fassung. Steht nach
+  /// einem Konflikt auf [slot] noch dasselbe Teil, war es die Vitrine oder ein
+  /// anderer Platz, und der Wunsch geht einmal mit der neuen Fassung (P115).
+  /// Sonst gilt der Stand des Servers, und der nächste Tipp gelingt.
   Future<KioskFailure?> equip(String slot, KioskItem? item) async {
     final KioskRepository repository = ref.read(kioskRepositoryProvider);
     final KioskEquipment current = state.value ?? await future;
     if (!ref.mounted) {
       return const KioskUnreachable('disposed');
     }
+    Future<KioskEquipment> send(KioskEquipment known) => repository.equip(
+      account,
+      slot: slot,
+      itemId: item?.id,
+      expectedVersion: known.version,
+    );
     try {
-      final KioskEquipment next = await repository.equip(
-        account,
-        slot: slot,
-        itemId: item?.id,
-        expectedVersion: current.version,
-      );
+      KioskEquipment next;
+      try {
+        next = await send(current);
+      } on KioskEquipConflict {
+        final KioskEquipment fresh = await repository.equipment(account);
+        if (ref.mounted) {
+          state = AsyncData<KioskEquipment>(fresh);
+        }
+        if (fresh.itemsBySlot[slot] != current.itemsBySlot[slot]) {
+          rethrow;
+        }
+        next = await send(fresh);
+      }
       if (ref.mounted) {
         state = AsyncData<KioskEquipment>(next);
       }

@@ -215,23 +215,66 @@ void main() {
     });
   });
 
-  test('Anziehen: ein Konflikt liest den Stand neu', () async {
-    final ProviderContainer c = scope();
-    c.listen(kioskEquipmentProvider(a), (_, _) {});
-    await c.read(kioskEquipmentProvider(a).future);
-    final _ConflictOnce conflict = _ConflictOnce(kiosk);
-    final ProviderContainer c2 = ProviderContainer(
-      overrides: [kioskRepositoryProvider.overrideWithValue(conflict)],
+  group('Anziehen mit veraltetem Stand (P115)', () {
+    Future<(KioskFailure?, KioskEquipment?, _Versioned)> equipAfter(
+      KioskEquipment onServer,
+    ) async {
+      final _Versioned server = _Versioned(kiosk);
+      final ProviderContainer c = ProviderContainer(
+        overrides: [kioskRepositoryProvider.overrideWithValue(server)],
+      );
+      addTearDown(c.dispose);
+      c.listen(kioskEquipmentProvider(a), (_, _) {});
+      await c.read(kioskEquipmentProvider(a).future);
+      server.now = onServer;
+      final KioskFailure? failure = await c
+          .read(kioskEquipmentProvider(a).notifier)
+          .equip('shirt', null);
+      return (failure, c.read(kioskEquipmentProvider(a)).value, server);
+    }
+
+    test('hat nur die Vitrine den Stand hochgezählt, sitzt das Teil beim '
+        'ersten Tipp', () async {
+      final (failure, shown, server) = await equipAfter(
+        const KioskEquipment(
+          version: 4,
+          itemsBySlot: <String, String>{'shirt': 'shirt_navy'},
+        ),
+      );
+      expect(failure, isNull);
+      expect(shown?.itemsBySlot, isEmpty);
+      expect(server.expected, <int>[1, 4]);
+    });
+
+    test(
+      'hat ein anderes Gerät denselben Platz geändert, gilt dessen Stand',
+      () async {
+        final (failure, shown, server) = await equipAfter(
+          const KioskEquipment(
+            version: 2,
+            itemsBySlot: <String, String>{'shirt': 'shirt_forest'},
+          ),
+        );
+        expect(failure, isA<KioskEquipConflict>());
+        expect(shown?.itemsBySlot, <String, String>{'shirt': 'shirt_forest'});
+        expect(server.expected, <int>[1]);
+      },
     );
-    addTearDown(c2.dispose);
-    c2.listen(kioskEquipmentProvider(a), (_, _) {});
-    await c2.read(kioskEquipmentProvider(a).future);
-    final KioskFailure? failure = await c2
-        .read(kioskEquipmentProvider(a).notifier)
-        .equip('shirt', null);
-    expect(failure, isA<KioskEquipConflict>());
-    await pumpEventQueue();
-    expect(conflict.reads, 2);
+
+    test('bleibt der Konflikt, wird nicht endlos wiederholt', () async {
+      final _ConflictAlways server = _ConflictAlways(kiosk);
+      final ProviderContainer c = ProviderContainer(
+        overrides: [kioskRepositoryProvider.overrideWithValue(server)],
+      );
+      addTearDown(c.dispose);
+      c.listen(kioskEquipmentProvider(a), (_, _) {});
+      await c.read(kioskEquipmentProvider(a).future);
+      final KioskFailure? failure = await c
+          .read(kioskEquipmentProvider(a).notifier)
+          .equip('shirt', null);
+      expect(failure, isA<KioskEquipConflict>());
+      expect(server.writes, 2);
+    });
   });
 
   test('P70: Besitz bleibt, wenn ein Teil aus dem Katalog verschwindet '
@@ -387,7 +430,7 @@ void main() {
 
 /// Antwortet beim Kauf wie ein wiederholter Aufruf: mit der Quittung des
 /// ersten Versuchs und deren Guthaben.
-class _StaleReceipt extends _ConflictOnce {
+class _StaleReceipt extends _ConflictAlways {
   _StaleReceipt(super.inner);
 
   @override
@@ -427,17 +470,18 @@ class _ForgetfulStore implements LevelUpSeenStore {
   Future<void> write(String account, int level) async {}
 }
 
-class _ConflictOnce implements KioskRepository {
-  _ConflictOnce(this._inner);
+/// Prüft die Fassung wie `set_equipment`.
+class _Versioned extends _ConflictAlways {
+  _Versioned(super.inner);
 
-  final KioskRepository _inner;
-  int reads = 0;
+  KioskEquipment now = const KioskEquipment(
+    version: 1,
+    itemsBySlot: <String, String>{'shirt': 'shirt_navy'},
+  );
+  final List<int> expected = <int>[];
 
   @override
-  Future<KioskEquipment> equipment(String account) {
-    reads++;
-    return _inner.equipment(account);
-  }
+  Future<KioskEquipment> equipment(String account) async => now;
 
   @override
   Future<KioskEquipment> equip(
@@ -445,7 +489,37 @@ class _ConflictOnce implements KioskRepository {
     required String slot,
     required String? itemId,
     required int expectedVersion,
-  }) async => throw const KioskEquipConflict();
+  }) async {
+    expected.add(expectedVersion);
+    if (expectedVersion != now.version) {
+      throw const KioskEquipConflict();
+    }
+    return now = KioskEquipment(
+      version: now.version + 1,
+      itemsBySlot: <String, String>{...now.itemsBySlot}..remove(slot),
+    );
+  }
+}
+
+class _ConflictAlways implements KioskRepository {
+  _ConflictAlways(this._inner);
+
+  final KioskRepository _inner;
+  int writes = 0;
+
+  @override
+  Future<KioskEquipment> equipment(String account) => _inner.equipment(account);
+
+  @override
+  Future<KioskEquipment> equip(
+    String account, {
+    required String slot,
+    required String? itemId,
+    required int expectedVersion,
+  }) async {
+    writes++;
+    throw const KioskEquipConflict();
+  }
 
   @override
   Future<KioskCatalog> catalog(String? account) => _inner.catalog(account);

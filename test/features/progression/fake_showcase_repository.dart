@@ -2,7 +2,8 @@ import 'package:fact_app/features/progression/domain/medal_showcase.dart';
 import 'package:fact_app/features/progression/domain/repositories/showcase_repository.dart';
 
 /// Vitrine je Konto, ohne Netz (P62). Hält sich an den Server: höchstens
-/// drei Plätze, ein Stand zählt bei jeder Änderung hoch.
+/// drei Plätze, ein Stand zählt bei jeder Änderung hoch, und ein veralteter
+/// wird abgelehnt.
 class FakeShowcaseRepository implements ShowcaseRepository {
   /// Stand je Konto.
   final Map<String, MedalShowcase> byAccount = <String, MedalShowcase>{};
@@ -38,6 +39,9 @@ class FakeShowcaseRepository implements ShowcaseRepository {
       throw failure;
     }
     final MedalShowcase now = byAccount[account] ?? MedalShowcase.empty;
+    if (expectedVersion != now.version) {
+      throw const ShowcaseUnavailable('conflict');
+    }
     final List<String> keys = <String>[
       ...now.keys.where((String k) => k != key),
       if (selected) key,

@@ -36,6 +36,12 @@ final class MedalShowcase {
   /// Ob [key] noch dazukommen kann.
   bool canAdd(String key) => !contains(key) && !isFull;
 
+  /// Ob in [other] dieselben Medaillen auf denselben Plätzen stehen. Die
+  /// Fassung zählt nicht mit, die geht auch hoch, wenn jemand etwas anzieht.
+  bool holdsSameAs(MedalShowcase other) =>
+      keys.length == other.keys.length &&
+      keys.indexed.every(((int, String) e) => other.keys[e.$1] == e.$2);
+
   /// Die gewählten Medaillen aus [board], nur verdiente und in Platzfolge.
   /// Wie `chosen` in `ProfShowcase`: was der Server nicht mehr als verdient
   /// führt, fällt heraus.
