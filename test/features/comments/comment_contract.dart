@@ -28,6 +28,9 @@ abstract interface class CommentWorld {
   /// [reader] blockiert [person] als Person oder nur ihre Geschichten.
   Future<void> block(String reader, String person, {bool onlyStories = false});
 
+  /// [reporter] meldet den Kommentar.
+  Future<void> report(String commentId, String reporter);
+
   /// Setzt den Namen von [account] auf die Verbotsliste.
   Future<void> banNameOf(String account);
 
@@ -534,6 +537,49 @@ void commentContract(
     expect(own.reason, CommentReason.other);
     expect(own.note, 'Bitte ohne Namen');
   });
+
+  test(
+    'gemeldet und schon gelöscht: „angesehen“ schließt die Meldung ohne '
+    'Folgen, „entfernen“ kostet das Vertrauen, beides einmal (F16)',
+    () async {
+      final String mod = await moderator();
+      for (final (CommentDecision decision, CommentState next)
+          in <(CommentDecision, CommentState)>[
+            (CommentDecision.check, CommentState.visible),
+            (CommentDecision.remove, CommentState.pending),
+          ]) {
+        final String account = await trusted(mod);
+        final int fact = await world.newStory();
+        await world.collect(account, fact);
+        final String id = (await post(account, fact, 'Gemeldet $decision')).id;
+        await world.report(id, await world.newAccount());
+        await world.user(account).delete(id, operationId: newOperationId());
+        final CommentToReview item =
+            (await world.reviewer(mod).queue(CommentQueue.reported))
+                .items
+                .single;
+        expect(item.text, isNull);
+        expect(item.reportedText, 'Gemeldet $decision');
+
+        final CommentReason? reason = decision.needsReason
+            ? CommentReason.spam
+            : null;
+        expect(
+          await decide(mod, id, decision, reason: reason),
+          CommentState.deleted,
+        );
+        expect(
+          (await world.reviewer(mod).queue(CommentQueue.reported)).items,
+          isEmpty,
+        );
+        await expectLater(
+          decide(mod, id, decision, reason: reason),
+          refused(CommentFailureKind.conflict),
+        );
+        expect((await post(account, fact, 'Danach')).state, next);
+      }
+    },
+  );
 
   test('aufräumen, Links und Wiederholung (F17)', () async {
     final Map<String, Object?> examples =

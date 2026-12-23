@@ -52,6 +52,10 @@ class _FakeWorld implements CommentWorld {
       : _server.accounts[reader]!.blockedPeople.add(person);
 
   @override
+  Future<void> report(String commentId, String reporter) async =>
+      _server.report(commentId, reporter);
+
+  @override
   Future<void> banNameOf(String account) async =>
       _server.bannedNames.add(_server.accounts[account]!.username!);
 
