@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:fact_app/core/preferences/key_value_store.dart';
 import 'package:fact_app/features/facts/application/collected_facts_providers.dart';
@@ -13,6 +14,7 @@ import 'package:fact_app/features/tours/data/key_value_active_tour_store.dart';
 import 'package:fact_app/features/tours/domain/active_tour_store.dart';
 import 'package:fact_app/features/tours/domain/entities/saved_tour.dart';
 import 'package:fact_app/features/tours/domain/entities/tour_run.dart';
+import 'package:fact_app/map/domain/map_position.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -257,6 +259,36 @@ void main() {
         ).map((SimulatedFix fix) => (at: fix.at, accuracyInMeters: 10)),
       );
       expect(run(container).walkedInMeters, 0);
+    });
+
+    test('L13: wer nach 240 m stehen bleibt, behält rund 240 m', () async {
+      double sum = 0;
+      for (int seed = 1; seed <= 20; seed++) {
+        final ProviderContainer container = await walking();
+        int second = 0;
+        locateAll(
+          container,
+          simulatedFixes(
+            seconds: 800,
+            accuracyInMeters: 10,
+            memoryInSeconds: 45,
+            seed: seed,
+          ).map((SimulatedFix fix) {
+            final double north = 1.2 * math.min(second++, 200);
+            return (
+              at: MapPosition(
+                latitude: fix.at.latitude + north / 111195,
+                longitude: fix.at.longitude,
+              ),
+              accuracyInMeters: 10,
+            );
+          }),
+        );
+        sum += run(container).walkedInMeters;
+        tour(container).finish();
+        await pumpEventQueue();
+      }
+      expect(sum / 20, closeTo(240, 40));
     });
 
     test('L14: 720 m geradeaus sind 650 bis 790 m', () async {

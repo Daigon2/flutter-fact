@@ -1,6 +1,6 @@
 # Rundgang (Schritte 41 bis 44): was der Prototyp kann und wie wir ihn bauen
 
-Stand 23.12.2026, am selben Tag nachgeschärft (4a bis 4c, Fälle und Tests in `nv1-rundgang-faelle.md`). Kein App-Code und keine Migration geändert. Quelle ist der Prototyp unter `02_Frontend/app/` (Stand `e24d67d`). `sm` steht für
+Stand 23.12.2026, am selben Tag nachgeschärft (4a bis 4c, Fälle und Tests in `nv1-rundgang-faelle.md`). RG1 bis RG4 sind gebaut, was dabei anders wurde, steht in 7a. Quelle ist der Prototyp unter `02_Frontend/app/` (Stand `e24d67d`). `sm` steht für
 `screen-map.jsx`, `tp` für `tour-planner.js`. Janeks Entscheidungen vom 19.10.2026 heißen
 R5, R6 und R10 (`06_Planung/Grill_Runde5` und `Grill_Runde10`). Die beiden älteren
 Spezifikationen (13.05. und 28.06.) sind dort überholt, wo R5 bis R10 etwas anderes sagen.
@@ -364,21 +364,22 @@ bleibt, ob der Dienst so viele Zwischenpunkte annimmt.
 Dann ginge aber der ganze Plan hinaus, und die Datenschutzerklärung bekäme einen Satz mehr.
 
 ## 6. Aufbau in der App
-`lib/features/tours/` ist leer bis auf `.gitkeep`. Drei Module tragen fast alles:
+Drei Module in `lib/features/tours/` tragen fast alles:
 
 **Planer** (`application/tour_planner.dart`), reine Funktion ohne Uhr, Zufall und Netz:
 
 ```dart
 TourProposal planTour(TourWish wish, Iterable<Fact> facts);
-TourProposal editTour(TourPlan plan, TourEdit edit, Iterable<Fact> facts);
+TourPlan editTour(TourPlan plan, TourEdit edit, Iterable<Fact> facts);
 ```
 
-`TourProposal` ist versiegelt: `TourPlanned(plan, shortfall, matchingStops)` oder
-`TooFewStories(found, enoughFromMinutes)`. Suche, Lockerung, Glätten und Auffüllen bleiben innen. Vorbild ist
+`TourProposal` ist versiegelt: `TourPlanned(plan)` oder `TooFewStories(found, enoughFromMinutes)`.
+`fallsShort` und `matchingStops` rechnet der `TourPlan` selbst aus, so stimmen sie auch nach einer Änderung. Suche, Lockerung, Glätten und Auffüllen bleiben innen. Vorbild ist
 `hunt_route_generator.dart`.
 
 **Laufender Rundgang** (`domain/entities/tour_run.dart`), unveränderlicher Zustand:
 `run.apply(event, at)` liefert den neuen Stand. Ereignisse, Phasen und Zahlen stehen in 4b und nur hier.
+`ActiveTourNotifier` (`application/active_tour_providers.dart`) hält Vorschlag oder Rundgang, rechnet Ortungen um und speichert.
 
 **Speicher** (`domain/active_tour_store.dart`), Port mit zwei Adaptern: Schlüsselspeicher und
 Arbeitsspeicher, nach `key_value_active_hunt_store.dart`. Inhalt und Regeln in 4b.
@@ -393,10 +394,10 @@ Naht. Er kommt mit D40, wenn der zweite Adapter da ist.
 | Fußweg | `discovery/domain/walking_routes.dart`, `application/way_route.dart` mit „m zu Fuß“ und „m Luftlinie“ |
 | Linie und Nummern | `map/domain/map_route_line.dart`, `map_camera_fit.dart` |
 | Ankunft | `discovery/domain/fact_arrival.dart`, neu: bevorzugte Fakten |
-| Themen | `challenge_genre.dart`; die Zuordnung zieht nach `facts/application`, weil `presentation` privat ist |
-| Umschalter | `map_mode.dart`, `MapTopChrome`, `tutorial_steps.dart` (heute `tour_steps.dart`) |
+| Themen | `facts/application/fact_topic.dart`, früher `challenge_genre.dart` |
+| Umschalter | `map_mode.dart`, `MapTopChrome`, `tutorial_steps.dart` |
 
-**Wer kennt wen.** `tours` liest Fakten, Discovery liest vom Rundgang nur `tourRunProvider` aus
+**Wer kennt wen.** `tours` liest Fakten, Discovery liest vom Rundgang nur `activeTourProvider` aus
 `tours/application`, so wie heute `huntRunningProvider` (ADR-007). Standort, Karte und Suche
 reicht `lib/app/tours/` herein. Blatt und Unterwegs-Karte liegen als `tourOverlay` auf der
 Kartenseite wie `huntOverlay`; eine eigene Route braucht nur der Startpunkt-Picker.
@@ -421,6 +422,43 @@ bis RG9 gehen ohne Server.
 
 Vor RG9 bleibt `MapMode.switcherVisible` auf `false`, kein Nutzer sieht etwas. Umgeschaltet
 wird nach einem echten Spaziergang.
+
+## 7a. Stand nach RG1 bis RG4
+Gebaut und getestet, noch ohne Oberfläche. Zu sehen ist nur E-430: Die Spur auf der Karte wächst im Stehen kaum noch.
+
+**Beim Bauen entschieden**
+
+| Lücke | Regel |
+|---|---|
+| Schreiben „bei jeder Änderung“, aber jede Sekunde kommt eine Ortung | `lastSeenAt` rückt im Stehen höchstens einmal je Minute vor |
+| Meter nach der Ankunft | zählen nicht mehr, der Heimweg gehört nicht zum Rundgang. Wird ein Stopp zurückgeholt, zählt es wieder |
+| Uhr zurückgestellt | Ankunft und Ende liegen nie vor dem Beginn, sonst verwürfe der nächste Start den Rundgang |
+| Sammlung meldet den Fund, bevor die Karte „hier gesammelt“ sagt | der Zeiger rückt trotzdem vor |
+| Beenden, solange der Rundgang auf Fakten wartet | geht |
+| Frist des Vorschlags | läuft ab der letzten Änderung durch die Person. Ein verschwundener Stopp oder das Anmelden verlängert sie nicht |
+| Abmelden, ohne dass jemand den Rundgang geöffnet hat | löscht den Schlüssel, ohne die Fakten zu laden |
+| Gast und Konto haben beide einen Stand | beim Anmelden gewinnt der des Gastes, wie bei der Jagd |
+
+**Offen für RG7:** Die Fristen aus 4c (24 Stunden, 7 Tage) prüft die App beim Start. Kommt sie nur aus dem Hintergrund
+zurück, prüft sie nicht. Wer sie danach verschwinden lassen will, muss beim Zurückkehren neu lesen.
+
+**E-430, Spur und Meter.** `walkedStep` in `map/domain` ist die eine Regel für beide, mit zwei Grenzen. Gezählt wird ab
+der vierfachen Messungenauigkeit, gezeichnet ab der dreifachen, jeweils mindestens 25 m. Mit dem Vierfachen fehlten der Linie bei
+15 m Genauigkeit und 40-m-Blöcken 19 bis 29 % des Wegs. Zwischen zwei Schritten bleiben die Punkte ab 5 m erhalten,
+Ecken bleiben also Ecken, und die Linie reicht bis an die Figur. Nachgestellt, je 100 bis 200 Läufe:
+
+| zehn Minuten im Stehen | vorher | Spur jetzt | gezählt |
+|---|---|---|---|
+| Straße, 10 m genau, Fehler wandern langsam | 367 m | 9 m | 0 m |
+| Altstadt, 15 m genau, ebenso | 606 m | 13 m | 1 m |
+| ungünstigster Fall, Fehler springen, 10 und 15 m genau | über 4 km | 115 und 175 m | 1 m |
+| nach 240 m Gehen stehen geblieben, 10 und 15 m genau | nicht gemessen | 27 bis 333 m | 22 bis 39 m, meist der letzte echte Rest |
+
+Von 719 m geradeaus zählt die Regel 697 bis 743 m. Auf engen, eckigen Wegen zählt sie zu wenig: von 599 m um 40-m-Blöcke
+bei 15 m Genauigkeit nur 359 bis 554 m. „ca.“ in der Anzeige ist also nötig.
+
+**Rechenzeit des Planers** im Test auf dem Entwicklungsrechner, 5.000 Fakten im Umkreis von 1.500 m: 12 ms für 60 Minuten,
+28 ms für 120, 47 ms für 240. Auf einem einfachen Handy ist das nicht gemessen (Handliste, Punkt 3).
 
 ## 8. Harte Fragen an den Entwurf
 **Produkt: Anfangs gibt es wenige Fakten. Fällt das nicht auseinander?** Es wird enger. Mit den
