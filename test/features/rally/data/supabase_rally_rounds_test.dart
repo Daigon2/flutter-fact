@@ -23,6 +23,20 @@ import '../../../support/recording_diagnostic_sink.dart';
 
 const RoundId _round = RoundId('runde-1');
 
+/// Eine Sitzung, die nie abläuft: Der Ausweis ist nicht lesbar und wird es hier
+/// auch nicht.
+final String _session = jsonEncode(<String, Object?>{
+  'access_token': 'ausweis',
+  'token_type': 'bearer',
+  'user': <String, Object?>{
+    'id': 'lea',
+    'aud': 'authenticated',
+    'created_at': '2026-12-23T09:00:00Z',
+    'app_metadata': <String, Object?>{},
+    'user_metadata': <String, Object?>{},
+  },
+});
+
 /// Was der Vertrag nicht zeigen kann: Fehler, Zeit und fremde Formen. Den
 /// Ablauf prüft `test/server_contract/rally_server_contract.dart`.
 void main() {
@@ -36,8 +50,9 @@ void main() {
   SupabaseRallyRounds rounds(
     FutureOr<http.Response> Function(http.Request request) onRpc, {
     Stream<bool>? signals,
-  }) => SupabaseRallyRounds(
-    SupabaseClient(
+    bool isSignedIn = true,
+  }) {
+    final SupabaseClient client = SupabaseClient(
       'https://projekt.test',
       'sb_publishable_test',
       authOptions: AuthClientOptions(
@@ -48,11 +63,17 @@ void main() {
         calls.add(request);
         return onRpc(request);
       }),
-    ),
-    languageCode: 'en',
-    diagnostics: sink,
-    signals: signals == null ? null : (_) => signals,
-  );
+    );
+    if (isSignedIn) {
+      unawaited(client.auth.setInitialSession(_session));
+    }
+    return SupabaseRallyRounds(
+      client,
+      languageCode: 'en',
+      diagnostics: sink,
+      signals: signals == null ? null : (_) => signals,
+    );
+  }
 
   Map<String, Object?> sent() =>
       jsonDecode(calls.last.body) as Map<String, Object?>;
@@ -110,6 +131,17 @@ void main() {
       (round.reward! as RewardRefused).reason,
       RewardRefusal.tooFewStations,
     );
+  });
+
+  test('ohne Anmeldung gibt es keine Runde, und niemand fragt', () async {
+    expect(
+      await rounds(
+        (_) => throw StateError('gefragt'),
+        isSignedIn: false,
+      ).current(),
+      isNull,
+    );
+    expect(calls, isEmpty);
   });
 
   group('T96: was die App nicht versteht, verlangt eine neue:', () {

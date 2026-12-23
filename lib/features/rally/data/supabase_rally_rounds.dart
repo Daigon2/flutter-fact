@@ -90,10 +90,16 @@ final class SupabaseRallyRounds implements RallyRounds {
       ) ??
       (throw const RoundNotFound());
 
+  /// Ohne Sitzung steckt niemand in einer Runde. Die App fragt das bei jedem
+  /// Start und nach einem Fehler alle 15 Sekunden wieder.
   @override
-  Future<RoundSnapshot?> current() async => RoundMapper.snapshotOrNull(
-    await _call('rally_current', <String, dynamic>{'p_language': languageCode}),
-  );
+  Future<RoundSnapshot?> current() async => _client.auth.currentSession == null
+      ? null
+      : RoundMapper.snapshotOrNull(
+          await _call('rally_current', <String, dynamic>{
+            'p_language': languageCode,
+          }),
+        );
 
   @override
   Future<RoundReply> act(

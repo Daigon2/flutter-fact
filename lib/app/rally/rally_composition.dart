@@ -12,6 +12,7 @@ import 'package:fact_app/app/rally/rally_trial.dart';
 import 'package:fact_app/app/rally/round_setup_connections.dart';
 import 'package:fact_app/app/routing/app_router.dart';
 import 'package:fact_app/app/routing/app_routes.dart';
+import 'package:fact_app/core/diagnostics/diagnostics_providers.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/features/challenges/application/active_hunt_providers.dart';
 import 'package:fact_app/features/facts/application/fact_providers.dart';
@@ -20,8 +21,10 @@ import 'package:fact_app/features/rally/application/current_round.dart';
 import 'package:fact_app/features/rally/application/rally_providers.dart';
 import 'package:fact_app/features/rally/application/round_actions.dart';
 import 'package:fact_app/features/rally/application/round_entry.dart';
+import 'package:fact_app/features/rally/data/supabase_rally_rounds.dart';
 import 'package:fact_app/features/rally/domain/entities/round_snapshot.dart';
 import 'package:fact_app/features/rally/domain/rally_rounds.dart';
+import 'package:fact_app/services/supabase/supabase_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:go_router/go_router.dart';
@@ -42,14 +45,23 @@ List<Override> rallyOverrides([
   ),
 ];
 
-/// Den Server gibt es noch nicht (R8, R10). Bis dahin sagt jede Seite, dass es
-/// gerade nicht geht, außer im Probebetrieb.
+/// Ohne Schalter fragt niemand. Mit ihm spricht die App mit dem Server, und
+/// solange der die Rallye nicht kennt oder ausgeschaltet hat (R8), sagt jede
+/// Seite, dass es gerade nicht geht. Der Probebetrieb geht vor.
 RallyRounds _roundsOf(Ref ref) {
-  final RallyTrial? trial = ref.watch(rallyIsOnProvider)
-      ? ref.watch(rallyTrialProvider)
-      : null;
-  if (trial == null) {
+  if (!ref.watch(rallyIsOnProvider)) {
     return unavailableRallyRounds;
+  }
+  final RallyTrial? trial = ref.watch(rallyTrialProvider);
+  if (trial == null) {
+    // Je Konto ein eigener, sonst zeigte das Handy nach einem Wechsel die Runde
+    // des vorigen.
+    ref.watch(rallyAccountProvider);
+    return SupabaseRallyRounds(
+      ref.watch(supabaseClientProvider),
+      languageCode: ref.watch(appLanguageProvider).code,
+      diagnostics: ref.watch(diagnosticSinkProvider),
+    );
   }
   ref.listen<AsyncValue<List<Fact>>>(allFactsProvider, (
     _,
