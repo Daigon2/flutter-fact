@@ -265,6 +265,27 @@ derselben Wortliste, auch für die gewürfelten Codes.
 eine andere Kennung als das Gastkonto. *Lösung:* vorher sagen, verlassen, mit dem Code zurück. Wer als Gast ein neues Konto
 anlegt, behält Kennung und Platz.
 
+**Lücken in Stufe 2 und 3, gefunden beim Verfeinern** (ohne Nummer, der Bereich war aufgebraucht; Einzelheiten in
+`nv1-rallye-faelle.md`):
+
+| Schwere | Lücke | Lösung |
+|---|---|---|
+| 1 | FACT-Schätzfragen verraten im Finale ihre Lösung. 30 davon in einem Plan wären 300 Coins beim Einzelrätsel | nur eigene Schätzfragen (2.6, J165) |
+| 1 | Eine Verabredung für Samstag hätte jede andere Runde bis dahin gesperrt | Verabredung ist keine aktive Runde (2.4) |
+| 1 | Der Start hätte auch Leute verteilt, die vor Tagen beigetreten und nicht da sind | nur Anwesende bekommen ein Team (2.4) |
+| 1 | Beim Veröffentlichen gingen Treffpunkt und Ziel mit, oft die eigene Haustür | nur mit Zustimmung, Vorgabe ist die erste Station (3.3) |
+| 2 | Eine mitspielende Leitung sah alle Antworten und konnte danach selbst antworten | Rechte hängen am Schalter „Ich spiele mit“ (2.3) |
+| 2 | Alles nach 30 Minuten von selbst aufdecken nimmt der Gruppe das Finale | dann darf jede Person weiterdrücken (2.2) |
+| 2 | Ohne Schätzfragen wäre das Ergebnis sofort endgültig, ohne Zeit für Korrekturen | Auflösung gibt es immer (2.2) |
+| 2 | „Fakt mit eigener Frage“ passte in keine Art von Station | Ort und Frage sind getrennt (2.6) |
+| 2 | Der Plan zeigte auf eine Rätselfassung und wäre nach jeder Korrektur der Redaktion kaputt | er zeigt auf das Rätsel (2.6) |
+| 2 | Alarm nach 10 Minuten ohne Signal hätte auf jedem längeren Weg geläutet | ab 20 Minuten, anderer Satz (2.6) |
+| 2 | Eine Berichtigung hätte eine beliebte Vorlage bis zur Prüfung verschwinden lassen | alte Fassung bleibt sichtbar (3.2) |
+| 2 | Blockieren hätte verraten, wer eine anonyme Vorlage geschrieben hat | eigene Art `templates` (3.5) |
+| 2 | Prototyp: Ein ausgeschlossenes Team behält seinen Platz bei Schätzfragen, die anderen bekommen weniger | es zählt nicht mit (2.5) |
+| 2 | Prototyp: Die Suche nach privaten Daten liest zwei Felder, die es nicht gibt, und prüft Antworten nie | alle Texte (3.3) |
+| 3 | Prototyp: 0,2 und 0,4 sind bei 0,3 kein Gleichstand | in Tausendsteln rechnen (2.5) |
+
 **Klein, ohne eigene Nummer:**
 
 - Wer entfernt wurde, tritt mit demselben Code sofort wieder bei.
@@ -289,7 +310,8 @@ Technik.
 | Gastgeber | keine eigene Art | eine Leitung, die mitspielt |
 | Mitspieler | `RoundMember` | eine Person in einer Runde, mit Namen nur für diese Runde; auf zwei Handys dieselbe |
 | Team | `RoundTeam` | ab 1 Person; bei „zusammen“ gibt es genau eines |
-| Station | `RoundStation` | Ort mit Fakt, eigener Frage oder nur Text |
+| Station | `RoundStation` | ein Ort (Fakt oder eigener Punkt), dazu eine Frage von FACT, eine eigene oder keine |
+| Verabredung | `RoundAppointment` | eine offene geplante Runde, in der man einen Platz hat; noch keine aktive Runde |
 | Ankunft | `Arrival` | vom Standort bestätigt oder selbst gemeldet |
 | Teamantwort | `TeamAnswer` | die eine Antwort, die zählt |
 | Vorlage | `RallyTemplate` | veröffentlichte Kopie eines Plans |
@@ -334,7 +356,8 @@ Unter dem Weg steht **immer** „Wir kommen nicht hin“. Dahinter:
 
 Ist die letzte Station erledigt, ist das Team fertig. „Wir sind am Ziel“ muss niemand melden.
 
-In der geplanten Rallye kann die Leitung eine Station für alle schließen. Sie zählt dann für niemanden.
+In der geplanten Rallye kann die Leitung eine Station für alle schließen. Sie zählt dann für niemanden, auch schon
+erreichte Punkte fallen weg.
 
 ### 4.4 Punkte (Stand Prototyp, außer den fett gedruckten Stellen)
 
@@ -343,15 +366,14 @@ In der geplanten Rallye kann die Leitung eine Station für alle schließen. Sie 
 | richtig beim ersten Mal | 100 |
 | mit Hinweis | mal 0,75 |
 | beim zweiten Mal | mal 0,5 |
-| Schätzung, mehrere Teams | nach Rang 100, 70, 50, 30 |
-| **Schätzung, ein Team** | bis 5 % daneben 100, bis 15 % 70, bis 30 % 50, sonst 0 |
+| Schätzung | nach Rang 100, 70, 50, ab Platz 4 je 30. **Ausgeschlossene Teams zählen nicht mit** |
 | Tempo | niedrig 50/30/20/10, hoch 150/100/60/30, aus |
 
 Tempo gibt es **nur, wenn alle Stationen beantwortet oder erlaubt übersprungen sind**. Eigene Stationen bringen wie
 alle 100 Punkte, frei wählbare Punkte fallen weg. Rätsel mit Auswahl und Kompass haben keinen zweiten Versuch, wie beim
 Rätsel allein (der Prototyp gab ihn auch bei Auswahl). Gleichstand entscheidet die Serverzeit der letzten Station, **die
 Punkte brachte**; sonst verlöre ein Team den Gleichstand nur, weil es weiterspielt. Danach teilen sich beide den Platz.
-19 Beispiele stehen in `nv1-rallye-faelle.md` 1.5.
+Beispiele stehen in `nv1-rallye-faelle.md` 1.5 und 2.5.
 
 ### 4.5 Wer sieht was
 
@@ -359,14 +381,14 @@ Punkte brachte**; sonst verlöre ein Team den Gleichstand nur, weil es weiterspi
 |---|---|---|---|
 | Titel, Stadt, Zahl der Leute | ja | ja | ja |
 | Namen | nein | ja | ja |
-| Gästeliste | nein | nur den eigenen Namen nach Eingabe | ja |
+| Gästeliste | nein, auch nicht nach Eingabe des eigenen Namens | nein | ja |
 | Punkte und Station anderer Teams | nein | ja, nur als Zahl | ja |
-| Antworten anderer Teams | nein | geplante Rallye: in der Auflösung. Schnellstart: nur richtig oder falsch | ja |
-| Lösung | nein | nach richtiger Antwort des eigenen Teams (E-440) | wie Mitspieler |
+| Antworten anderer Teams | nein | geplante Rallye: in der Auflösung. Schnellstart: nur richtig oder falsch | wer nicht mitspielt: ja. Sonst wie Mitspieler |
+| Lösung | nein | nach richtiger Antwort des eigenen Teams (E-440), Schätzwerte in der Auflösung | FACT-Rätsel wie Mitspieler; eigene Fragen, wer nicht mitspielt |
 | Position | nein | nein | nein |
 
 Statt der Position sieht die Leitung, was sie wissen will: „Team Löwen, Station 4 von 8, zuletzt aktiv vor 6 Minuten“,
-nach 10 Minuten hervorgehoben. Eine Karte mit Punkten von Personen brauchen wir dafür nicht (J143).
+nach 20 Minuten hervorgehoben. Eine Karte mit Punkten von Personen brauchen wir dafür nicht (J143).
 
 ### 4.6 Coins und Sammlung
 
@@ -390,12 +412,12 @@ nach 10 Minuten hervorgehoben. Eine Karte mit Punkten von Personen brauchen wir 
 | App beendet, Handy neu gestartet, anderes Handy | Die App fragt den Server nach der eigenen Runde. Auf dem Gerät liegen nur Aktionen, die noch nicht gesendet sind |
 | Handy des Gastgebers aus, Schnellstart | Nichts hängt daran. Zeitende und Ergebnis rechnet der Server, starten darf nach 3 Minuten Stille jede Person, auch ein Gast |
 | Warteraum vergessen | verfällt 3 Stunden nach dem Anlegen |
-| Leitung der geplanten Rallye fällt aus | Bis zu zwei weitere Leitungen per eigenem Einladungslink. Ohne sie deckt der Server 30 Minuten nach dem Zeitende alles auf |
+| Leitung der geplanten Rallye fällt aus | Bis zu zwei weitere Leitungen, aus den Mitspielern ernannt, ohne eigenen Link. Sind alle 30 Minuten still, darf in der Auflösung jede Person weiterdrücken |
 | Runde ohne Zeitlimit | endet spätestens 12 Stunden nach dem Start |
 | Netz weg vor der Station | Weg, Karte und Fragetext sind schon geladen |
 | Netz weg beim Antworten | Ankünfte und Antworten warten als Reihe, jede mit ihrer Vorgangskennung. Das Team geht weiter, das Ergebnis kommt nach. Bis 60 Sekunden nach dem Ende nimmt der Server sie noch |
 | Zwei im Team antworten gleichzeitig | Die erste zählt. Die zweite Person sieht „Lea war schneller“ und das Ergebnis, keinen Fehler |
-| Später Beitritt | erlaubt bis zur Hälfte der Zeit, ins kleinste Team |
+| Später Beitritt | erlaubt bis zur Hälfte der Zeit, ohne Limit bis das erste Team die Hälfte geschafft hat; ins kleinste Team |
 | Falsches Team | Leitung verschiebt, solange die Person noch nicht geantwortet hat und ihr altes Team nicht leer wird |
 | Entfernt | Dieses Konto kommt nicht zurück. Ein neuer Code sperrt auch neue Geräte aus |
 | Verlassen | Person geht, Runde bleibt, mit dem Code kommt sie zurück. Geht die letzte Leitung, übernimmt die am längsten beigetretene Person mit Konto. Gibt es keine, läuft die Runde ohne Leitung weiter |
@@ -407,7 +429,11 @@ nach 10 Minuten hervorgehoben. Eine Karte mit Punkten von Personen brauchen wir 
 
 ### 4.8 Bibliothek (Stufe 3)
 
-- „Per Code teilen“ geht sofort. „Öffentlich“ geht erst nach einem Blick der Redaktion (J146).
+Zustände, Rechte und jede Lage stehen in `nv1-rallye-faelle.md`, Stufe 3.
+
+- „Per Code teilen“ geht sofort. „Öffentlich“ geht erst nach einem Blick der Redaktion (J146). Wer eine freigegebene
+  Vorlage ändert, lässt die alte Fassung bis zur Freigabe stehen.
+- Nachrichten an die Spieler gehen nie mit. Eigene Orte, Treffpunkt und Ziel nur, wenn man sie einzeln freigibt.
 - Die Vorschau zeigt Orte, Dauer und Beispielfragen, nie Lösungen.
 - Bewerten darf, wer mit Konto eine Runde aus der Vorlage **beendet** hat, die nicht von ihm selbst stammt. Der
   Durchschnitt erscheint ab drei Bewertungen.
@@ -449,19 +475,22 @@ fester Reihenfolge, Laufzeitrolle, kein direkter Zugriff auf Tabellen für `anon
 
 | Tabelle | Spalten (Auswahl) | Regeln |
 |---|---|---|
-| `app.rally_plans` | `id`, `owner_id` → profiles, `city_id`, `title` 1 bis 60, `duration_min`, `start`, `finish`, `speed`, `version`, `origin_template_id` | höchstens 50 je Konto |
-| `app.rally_plan_stations` | `plan_id`, `position`, `kind` `fact/custom/info`, `puzzle_version_id` oder eigener Text, `place`, `point` | 1 bis 30; genau eine Art gefüllt |
+| `app.rally_plans` | `id`, `owner_id` → profiles, `city_id`, `title` 1 bis 60, `language`, `audience`, `duration_min`, `start`, `finish`, `speed`, `location_gate`, letzte Einstellungen der Runde, `version`, `origin_template_id` | höchstens 50 je Konto |
+| `app.rally_plan_stations` | `plan_id`, `position`, **Ort:** `fact_id` oder `place` und `point`; **Frage:** `puzzle_id`, eigene Frage oder keine; `text`, `player_note` | 1 bis 30; höchstens eine Frage; zeigt auf das Rätsel, nicht auf eine Fassung |
 | `private.rally_custom_solutions` | `plan_station_id`, `accepted_texts` 1 bis 10, `number`, `tolerance`, `correct_choice` | nie lesbar für Clients |
-| `app.rally_rounds` | `id`, `plan_id`, `city_id`, `mode` `quick/planned`, `state`, `code`, `team_count` 1 bis 8, `assign`, `late_join`, `starts_on`, `starts_at`, `limit_min` bis 360, `started_at`, `ends_at`, `revealed`, `closed_at`, `erase_after`, `version` | `code` eindeutig, solange offen oder laufend |
+| `app.rally_rounds` | `id`, `plan_id`, `city_id`, `mode` `quick/planned`, `state`, `code`, `team_count` 1 bis 8, `assign`, `naming` `people/teams`, `late_join`, `list_only`, `location_gate`, `starts_on`, `starts_at` (Uhr der Stadt), `limit_min` bis 360, `started_at`, `ends_at`, `revealing_since`, `reveal_step`, `closed_at`, `erase_after`, `template_id`, `version` | `code` eindeutig, bis die Runde gelöscht ist. Sonst führte ein alter Zettel in eine fremde Runde |
+| `private.rally_guest_list` | `round_id`, `name`, `team_no`, `member_id` | höchstens 60; ein Eintrag je Person; geht mit der Runde |
 | `app.rally_round_stations` | Kennung der Rätselfassung, Ort und Punkt beim **Anlegen** kopiert; eigene Fragen als Kopie; `closed_for_all` | unveränderlich bis auf das Schließen |
 | `private.rally_round_solutions` | Kopie der Lösungen, **nur für eigene Fragen** (Stufe 2) | wie oben |
 | `app.rally_teams` | `round_id`, `no`, `name` (leer heißt Vorgabe der App), `route_offset`, `finished_at`, `disqualified` | |
-| `app.rally_members` | `id`, `round_id`, `user_id` (leer nach Kontolöschung), `name` 1 bis 20, `language`, `team_no`, `is_lead`, `joined_at`, `joined_at_station`, `last_seen_at`, `left_at`, `removed_at`, `dismissed_at` | eindeutig (`round_id`, `user_id`); höchstens 8 aktive im Schnellstart, 60 geplant |
-| `app.rally_team_stations` | `round_id`, `team_no`, `station_no`, `state`, `arrival` `located/reported`, `hint_at`, `outcome` `right/wrong/skipped`, `points`, `settled_at` | eine Zeile je Team und Station, sie **ist** der Zustand aus `nv1-rallye-faelle.md` 1.2; **keine Koordinaten** |
+| `app.rally_members` | `id`, `round_id`, `user_id` (leer nach Kontolöschung), `name` 1 bis 20, `language`, `team_no` (leer: Leitung ohne Team oder noch nicht da), `is_lead`, `joined_at`, `joined_at_station`, `present_at`, `last_seen_at`, `left_at`, `removed_at`, `dismissed_at` | eindeutig (`round_id`, `user_id`); höchstens 8 aktive im Schnellstart, 60 geplant |
+| `app.rally_team_stations` | `round_id`, `team_no`, `station_no`, `state`, `arrival` `located/reported`, `hint_at`, `outcome` `right/wrong/skipped/estimated/visited/closed`, `points`, `settled_at` | eine Zeile je Team und Station, sie **ist** der Zustand aus `nv1-rallye-faelle.md` 1.2; **keine Koordinaten** |
 | `app.rally_answers` | `round_id`, `team_no`, `station_no`, `attempt` 1 bis 2, `member_id`, `language`, `answer`, `correct`, `at` | eindeutig je Station und Versuch |
-| `app.rally_adjustments` | Team, `points`, `reason`, Leitung, `at` | nur anfügen |
-| `app.rally_round_results` | je Konto: `round_id`, `user_id`, Titel, Stadt, Tag, Punkte, Rang, `counts_for_medal` | bleibt nach dem Löschen der Runde, ohne andere Namen |
-| `app.rally_templates` und Stationen | Kopie eines Plans, `author_id`, `show_author`, `visibility` `link/public`, `review` `open/approved/rejected`, `share_code` | Lösungen getrennt |
+| `app.rally_adjustments` | Team, `points` oder `excluded`, `reason`, Leitung, `at` | nur anfügen, höchstens 100 je Runde |
+| `app.rally_round_results` | je Konto: `round_id`, `user_id`, Titel, Stadt, Tag, Punkte, Rang, `template_id`, `counts_for_medal` mit Grund | entsteht, wenn das Spiel endet (in der geplanten Rallye mit der Auflösung); bleibt nach dem Löschen der Runde, ohne andere Namen |
+| `app.rally_templates` | `author_id`, `author_name` oder leer, `visibility` `link/public`, `share_code`, `visible_revision_id`, `waiting_revision_id`, `held_at` | höchstens 20 je Konto |
+| `app.rally_template_revisions` und Stationen | Kopie eines Plans, `review` `open/approved/rejected`, Grund, wer geprüft hat | unveränderlich, Lösungen eigener Fragen getrennt |
+| `app.rally_adoptions` | `template_id`, `user_id` | eindeutig, nicht die eigene. Zählt Personen |
 | `app.rally_ratings` | `template_id`, `user_id`, `stars` 1 bis 5 | eindeutig, nicht die eigene |
 
 `user_id` in `rally_members` zeigt auf `auth.users` und nicht auf `profiles`, weil anonyme Konten kein Profil haben.
@@ -476,7 +505,7 @@ Lesebefehl danach ist nie nötig.
 |---|---|---|
 | `rally_preview(p_code)` | Titel, Stadt, Zahl der Leute, Teams, Sprachen | `P0002 round not found`, `54000 too many attempts` |
 | `rally_open_quick(p_city, p_puzzle_versions[], p_start, p_duration, p_teams, p_name, p_language, p_operation)` | legt an, tritt bei. Der Server prüft Stationen, Sprache und Tauglichkeit | `22023 station not eligible` mit den Fassungen im `detail`, `55000 already in a round`, `54000 open round limit` |
-| `rally_open_planned(p_plan, p_expected_version, p_settings, p_operation)` | Runde aus Plan | `40001 plan version conflict` |
+| `rally_open_planned(p_plan, p_expected_version, p_settings, p_operation)` | Runde aus Plan, friert die gültigen Rätselfassungen ein | `40001 plan version conflict`, `22023 plan not playable` mit Stationen im `detail` |
 | `rally_join(p_code, p_name, p_team, p_language, p_operation)` | beitreten oder wiederkommen; wer schon drin ist, bekommt seinen Stand | `P0002`, `55000 round half over`, `55000 already in a round`, `54000 round full`, `22023 name not allowed`, `42501 removed from round` |
 | `rally_current(p_language)` | die eigene aktive Runde, sonst das jüngste nicht geschlossene Ergebnis, sonst nichts (E-442) | |
 | `rally_get_round(p_round, p_language, p_known_version)` | Stand oder „unverändert“, immer mit `server_now`; setzt `last_seen_at` höchstens einmal je Minute | `P0002` |
@@ -485,17 +514,19 @@ Lesebefehl danach ist nie nötig.
 | `rally_answer(p_round, p_station, p_attempt, p_language, p_answer, p_operation)` | prüft, rechnet, gibt Ausgang `applied`, `superseded` oder `too_late` | `22023 answer does not fit`, `55000 round is over` |
 | `rally_hint(p_round, p_station, p_language, p_operation)` | zeigt den ersten Hinweis des Rätsels und merkt den Abzug | `P0002 no hint` |
 | `rally_skip(p_round, p_station, p_operation)` | auslassen oder auf den zweiten Versuch verzichten | `55000 not the current station` |
-| `rally_lead(p_round, p_action, p_args, p_operation)` | Stufe 1: beenden, absagen, Zahl der Teams, verschieben, entfernen, neuer Code. Stufe 2: auflösen, Station schließen, Punkte, Leitung ergänzen | `42501 lead required` |
+| `rally_lead(p_round, p_action, p_args, p_operation)` | Stufe 1: beenden, absagen, Zahl der Teams, verschieben, entfernen, neuer Code. Stufe 2: Einstellungen, Einteilung, Leitung ernennen, Station schließen, Punkte, ausschließen, auflösen (mit dem Schritt, den man sieht), löschen | `42501 lead required`, `55000 result is final`, `54000 lead limit` |
 | `rally_leave(p_round, p_operation)` | gehen, Leitung wandert | |
 | `rally_dismiss(p_round, p_operation)` | Ergebnis für diese Person schließen | |
 | `rally_report_member(p_round, p_member, p_reason, p_operation)` | Namen melden, auch als Gast; landet in der Liste der Moderation mit dem Namen von damals | `54000 report limit` (5 je Tag) |
 | `rally_claim_reward(p_round, p_operation)` | Bonus und Medaille, nur mit Konto | `42501 registered account required`; `rewarded: false` mit Grund ist kein Fehler |
-| `rally_next_round()` | Karte „Dein nächstes Event“, Tag in der Zeitzone der Stadt | |
+| `rally_appointments()` | die eigenen Verabredungen, daraus „Dein nächstes Event“; Tag in der Zeitzone der Stadt | |
+| `rally_enter(p_round, p_operation)` | „ich bin da“: öffnet eine Verabredung, vergibt nach dem Start ein Team | `55000 already in a round` |
+| `rally_choose_team(p_round, p_team, p_operation)` | nur bei Einteilung „selbst“ und beim Teamhandy | `55000 team taken` |
 | `rally_save_plan`, `rally_list_plans`, `rally_delete_plan` | Stufe 2 | `40001` |
-| `rally_publish`, `rally_search_templates`, `rally_get_template`, `rally_adopt`, `rally_rate`, `rally_review` | Stufe 3, Suche mit Seiten zu 20 | `42501`, `55000 finished round required` |
+| `rally_publish`, `rally_withdraw`, `rally_my_templates`, `rally_search_templates`, `rally_get_template`, `rally_adopt`, `rally_rate`, `rally_review` | Stufe 3, Suche mit Seiten zu 20, die nächste hinter dem letzten Eintrag. Suchen und Lesen geht ohne Konto | `42501`, `40001 template revision conflict`, `55000 finished round required` |
 
 **Zeit ohne Taktgeber.** Jede Funktion ruft zuerst `private.rally_settle(round)`. Sie schließt, was fällig ist: Zeit
-um (plus 60 Sekunden), Warteraum älter als 3 Stunden, 30 Minuten ohne Auflösung, 12 Stunden. Das Ende trägt die fällige
+um (plus 60 Sekunden), Warteraum älter als 3 Stunden, verfallener Termin, 12 Stunden nach dem Start. Das Ende trägt die fällige
 Zeit und nicht die des Lesens. So stimmt der Stand auch, wenn kein Handy und kein Zeitplan läuft. Ein stündlicher Lauf mit
 Supabase Cron schließt vergessene Runden und löscht.
 
@@ -518,7 +549,8 @@ je Adresse begrenzt Supabase. Ein beendeter Code ist sofort tot.
 - Wer von der Leitung gesperrt ist (Art `player`), bekommt bei `rally_preview` und `rally_join` „round not found“.
   Umgekehrt genauso. Sperren zwischen Mitspielern wirken nicht und werden nicht verraten, die Art `stories` nie: Sie
   verriete sonst, wer eine Geschichte geschrieben hat (P84).
-- Vorlagen gesperrter Personen fehlen in der Suche.
+- Vorlagen gesperrter Personen fehlen in der Suche, aber nur die mit angezeigtem Namen. Sonst verriete die Sperre, wer eine
+  anonyme Vorlage geschrieben hat. Für „keine Vorlagen mehr von dieser Person“ gibt es die eigene Art `templates` (D51).
 - **Frist:** 30 Tage nach dem Ende löscht der Zeitplan Namen, Gästeliste, Antworten, Ankünfte und eigene Fragen der
   Runde. Ein Schnellstart verfällt 3 Stunden nach dem Anlegen. Offene geplante Runden verfallen 30 Tage nach dem Termin,
   ohne Termin nach 90 Tagen. Übrig bleibt je Konto die eigene Zeile in `rally_round_results`.
@@ -552,6 +584,10 @@ nach, sonst als Lebenszeichen spätestens alle 60 Sekunden, im Hintergrund nie. 
 Warteraum als verlassen. Der Wechsel auf reines Nachfragen bleibt ein Austausch im Adapter, wie ADR-009 es verlangt.
 Die Grenze des kostenlosen Plans sind 200 Verbindungen, also etwa 25 volle Runden gleichzeitig. Die App verbindet sich
 nur, solange eine Runde offen ist.
+
+Eine volle geplante Rallye (60 Handys, 8 Teams, 10 Stationen) erzeugt etwa 160 Signale, das sind knapp 9.800 Nachrichten.
+Das eigene Team liest sofort, alle anderen höchstens alle 5 Sekunden mit etwas Zufall. Drei solche Runden gleichzeitig
+passen in die 200 Verbindungen, rund 200 im Monat in die 2 Mio. Nachrichten.
 
 ## 6. App-Design
 
@@ -593,7 +629,11 @@ abstract interface class RallyRounds {
   `answer` und wer sie gab, `points`, `explanation` oder leer), nach dem Ende `ranking` und `reward`. Stationen kommen
   erst mit dem Start. `explanation` ist nur nach einer richtigen Antwort gefüllt. Damit kann kein Widget die Lösung
   verraten.
-- `RallyPlans` (Stufe 2) und `RallyLibrary` (Stufe 3) sind eigene Ports.
+- Stufe 2 ergänzt `appointments()` und die Aktionen `EnterRound`, `ChooseTeam`, für Leitungen `ChangeSettings`,
+  `AssignTeams`, `RenameTeam`, `SetLead`, `CloseStation`, `AdjustPoints`, `ExcludeTeam`, `StartReveal`, `RevealNext(from)`,
+  `EraseRound`, für alle `ReportStation`. `RoundReply` bekommt `stationClosed`.
+- `RallyPlans` (Stufe 2) und `RallyLibrary` (Stufe 3) sind eigene Ports. Beide bekommen wie `RallyRounds` eine Attrappe und
+  einen Vertragstest für beide Seiten.
 
 Reine Logik in `domain`: `RoundClock` (Restzeit aus `server_now`), `RoundView` (welcher Bildschirm zu welchem Stand
 gehört), `RallyPlanCheck` (die Prüfungen des Editors), `RouteFairness`. **Punkte rechnet die App nicht**, auch nicht
@@ -674,21 +714,24 @@ Spielen-Tab erst mit Stufe 2.
 
 | Nr. | Liefert | Naht | Hängt an |
 |---|---|---|---|
-| R13 [ohne] | `RallyPlans`, Prüfungen, Fairness der Wege | reine Funktionen, Port | R1 |
-| R14 [ohne] | Übersicht, Assistent, Editor | Seiten mit Fake | R13 |
-| R15 [ohne] | Eigene Fragen und Info-Stationen | Editor und Spiel mit Fake | R14 |
-| R16 [ohne] | Runde anlegen, Gästeliste, Teams, weitere Leitung | Port, Seite | R14 |
-| R17 [ohne] | Leitungsansicht ohne Karte der Personen, Korrekturen, Station schließen | zwei Container: Leitung handelt, Team sieht es | R16 |
-| R18 [ohne] | Finale mit Auflösung | `RoundView`, Seite | R17 |
-| R19 [Dairen] | Datenbank und Adapter für R13 bis R18 | Testsatz wie R10 | R8 |
+| R13 [ohne] | `RallyPlans` mit Attrappe, `PlanRules`, Prüfungen, Fairness der Wege | reine Funktionen, Port, T99 bis T104 | R2 |
+| R14 [ohne] | Übersicht, Assistent mit Vorschlag, Editor, Ortssuche, „Tour speichern“ | Seiten mit Fake, T105 bis T108, T143 | R13, R3 |
+| R15 [ohne] | Eigene Fragen, Stationen ohne Frage, Nachrichten | Vertrag, Editor und Spiel, T109 bis T114 | R14, R5 |
+| R16 [ohne] | Runde anlegen, Termin, Gästeliste, Teams, Anwesenheit, Teamhandy | Vertrag, Seite, T115 bis T125, T144 | R13, R4 |
+| R17 [ohne] | Leitungsansicht ohne Karte der Personen, weitere Leitung, Korrekturen, Station schließen | Vertrag: Leitung handelt, Team sieht es; T126 bis T134, T148 | R16 |
+| R18 [ohne] | Finale mit Auflösung, Schätzfragen, Coins der geplanten Runde | Vertrag, `RoundView`, Seite, T135 bis T142 | R15, R17 |
+| R19 [Dairen] | Datenbank und Adapter für R13 bis R18 | die Verträge gegen die lokale Datenbank, T145, T146 | R8, R10 |
+
+Nach R13 können R14 und R16 nebeneinander gebaut werden. R14 braucht die Ortssuche aus `creator/domain/place_search.dart`,
+die vorher nach `services/` umzieht.
 
 ### Stufe 3, Bibliothek
 
 | Nr. | Liefert | Naht | Hängt an |
 |---|---|---|---|
-| R20 [ohne] | `RallyLibrary`, Liste mit Seiten, Vorschau, Übernehmen | Port, Seite | R14 |
-| R21 [ohne] | Veröffentlichen mit Prüfung auf private Daten, Bewerten, Melden | Port; die drei Muster des Prototyps als Testfälle | R20 |
-| R22 [Dairen] | Datenbank, Prüfliste der Redaktion, eigene Vorlagen je Stadt | Datenbanktests | R19, J146 |
+| R20 [ohne] | `RallyLibrary` mit Attrappe, Liste mit Seiten, Vorschau, Code, Übernehmen | Vertrag, Seite, T149 bis T157 | R14 |
+| R21 [ohne] | Veröffentlichen mit Prüfung auf private Daten, Bewerten, Melden | Vertrag; die drei Muster des Prototyps als Testfälle, T158 bis T167 | R20, R18 |
+| R22 [Dairen] | Datenbank, Prüfliste der Redaktion, eigene Vorlagen je Stadt | Vertrag und Datenbanktests, T168 bis T170 | R19, J146 |
 
 ## 8. Selbst gegrillt
 
@@ -768,7 +811,15 @@ genug für „schick mir noch mal das Ergebnis“, kurz genug für fremde Namen.
 **J165 Lösung zeigen, wenn das Team falsch lag?** Der Prototyp tat es („Richtig wäre …“). 1. Nein, nur „leider falsch“ und
 der Verweis auf den Fakt. 2. Ja, im Ergebnis am Ende. 3. Ja, und dafür zahlt das Einzelrätsel dieser Person danach nichts
 mehr. **Empfehlung: 1.** Das Einzelrätsel verschweigt die Lösung heute auch, und sie wäre dort 10 Coins wert (E-440). So
-wird gebaut; eine andere Antwort ändert den Server und einen Textblock.
+wird gebaut; eine andere Antwort ändert den Server und einen Textblock. Dieselbe Frage entscheidet über Schätzfragen von
+FACT in der geplanten Rallye: Dort muss der echte Wert im Finale stehen. Bei 1 und 2 gibt es deshalb nur eigene
+Schätzfragen, bei 3 auch die von FACT.
+
+**J164 Wie heißen die Teams von sich aus?** Der Prototyp hat Löwen, Brezn, Dackel, Kindl, Gams, Engel, Radi und Föhn. 1.
+Tiere, die in jeder Stadt und Sprache gehen: Löwen, Füchse, Eulen, Bären, Igel, Otter, Falken, Dachse. 2. Eigene Namen je
+Stadt, von der Redaktion gepflegt. 3. Münchner Namen überall. **Empfehlung: 1.** Umbenennen kann die Leitung ohnehin. Weg 2
+wäre schöner, braucht aber für jede neue Stadt acht Namen in jeder Sprache. So wird gebaut; eine andere Antwort ändert acht
+Zeilen Text.
 
 ### An Dairen
 
@@ -776,7 +827,8 @@ wird gebaut; eine andere Antwort ändert den Server und einen Textblock.
 Wiederholung liest den Stand frisch. (b) `rally_get_round` und `rally_current` schreiben: Lebenszeichen und fällige
 Übergänge. (c) Gäste dürfen einen Namen melden, die Meldung hat dann kein Profil als Absender. **Empfehlung: ja zu
 allen.** Ohne (a) lägen fremde Namen länger als 30 Tage in Quittungen, ohne (b) bräuchte es einen Takt je Minute, ohne
-(c) könnte ein Gast eine Beleidigung nur ertragen.
+(c) könnte ein Gast eine Beleidigung nur ertragen. Für Stufe 2 und 3 kommen zwei kleine Erweiterungen von P84 dazu: die Art
+`templates` beim Blockieren und der Meldegrund `unsafe_place`. Beide hängen nicht an Stufe 1.
 
 **D42 Wie sind Gäste angemeldet?** 1. Anonyme Konten von Supabase. 2. Ein geheimer Schlüssel je Teilnahme, den jede
 Funktion prüft, wie im Prototyp. 3. Keine Gäste. **Empfehlung: 1.** Private Realtime-Kanäle brauchen eine Anmeldung,
