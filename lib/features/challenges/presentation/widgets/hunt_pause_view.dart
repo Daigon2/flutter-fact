@@ -28,10 +28,9 @@
 /// „leicht", „mittel" oder „schwer". Das sind Datenwerte aus
 /// `kernel/puzzle_difficulty.dart`, und dessen Kopfkommentar verlangt
 /// ausdrücklich: „Wer sie anzeigt, übersetzt über `AppStrings` und nicht über
-/// [code]." [HuntPauseView.difficultyTextKeys] bildet das ab: drei Schlüssel,
-/// deren Werte in beiden Sprachen genau `leicht`, `mittel` und `schwer`
-/// lauten, sichtbar identisch zur Quelle und trotzdem auf dem
-/// vorgeschriebenen Weg.
+/// [code]." [HuntPauseView.difficultyTextKeys] nimmt dafür die Namen der
+/// Auswahl, „Besucher“, „Entdecker“ und „Urgestein“: wer „Visitor“ gewählt
+/// hatte, las hier sonst „easy“ (E-337).
 library;
 
 import 'package:fact_app/core/localization/app_language.dart';
@@ -88,9 +87,9 @@ class HuntPauseView extends ConsumerStatefulWidget {
   /// „Die Stufe kommt über `AppStrings`" im Bibliothekskopf.
   static const Map<PuzzleDifficulty, String> difficultyTextKeys =
       <PuzzleDifficulty, String>{
-        PuzzleDifficulty.leicht: 'challenge.huntPause.difficulty.leicht',
-        PuzzleDifficulty.mittel: 'challenge.huntPause.difficulty.mittel',
-        PuzzleDifficulty.schwer: 'challenge.huntPause.difficulty.schwer',
+        PuzzleDifficulty.leicht: 'challenge.easy',
+        PuzzleDifficulty.mittel: 'challenge.medium',
+        PuzzleDifficulty.schwer: 'challenge.hard',
       };
 
   @override
@@ -500,12 +499,15 @@ class _StopRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final HuntStopStatus status = stop.status;
     final bool isOpenAndCurrent = isCurrent && status == HuntStopStatus.pending;
-    final (String icon, Color iconColor) = switch (status) {
-      HuntStopStatus.solved => ('✓', colors.coin),
-      HuntStopStatus.missed => ('✗', colors.redText),
-      HuntStopStatus.skipped => ('–', _inkMute(isDark)),
-      HuntStopStatus.pending when isOpenAndCurrent => ('▶', colors.redText),
-      HuntStopStatus.pending => ('○', _inkMute(isDark)),
+    final (IconData icon, Color iconColor) = switch (status) {
+      HuntStopStatus.solved => (Icons.check_rounded, colors.coin),
+      HuntStopStatus.missed => (Icons.close_rounded, colors.redText),
+      HuntStopStatus.skipped => (Icons.remove_rounded, _inkMute(isDark)),
+      HuntStopStatus.pending when isOpenAndCurrent => (
+        Icons.play_arrow_rounded,
+        colors.redText,
+      ),
+      HuntStopStatus.pending => (Icons.circle_outlined, _inkMute(isDark)),
     };
 
     // Den Titel gibt es erst danach. Vorher verriete er, wohin es geht.
@@ -544,17 +546,10 @@ class _StopRow extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: 12),
         child: Row(
           children: <Widget>[
-            SizedBox(
-              width: 28,
-              child: Text(
-                icon,
-                style: TextStyle(
-                  color: iconColor,
-                  fontWeight: FontWeight.w700,
-                  fontSize: 16,
-                ),
-              ),
-            ),
+            // Bilder statt der Schriftzeichen der Quelle: „▶“ zeichnet manches
+            // Gerät als breites Emoji, dann klebt es am Wort (E-337).
+            Icon(icon, size: 18, color: iconColor),
+            const SizedBox(width: 10),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
