@@ -15,8 +15,8 @@ import 'package:fact_app/features/challenges/presentation/pages/challenges_page.
 import 'package:fact_app/features/challenges/presentation/widgets/challenge_bubble.dart';
 import 'package:fact_app/features/challenges/presentation/widgets/challenge_setup_view.dart';
 import 'package:fact_app/features/challenges/presentation/widgets/hunt_pause_view.dart';
-import 'package:fact_app/features/challenges/presentation/widgets/hunt_result_view.dart';
 import 'package:fact_app/features/challenges/presentation/widgets/hunt_pill.dart';
+import 'package:fact_app/features/challenges/presentation/widgets/hunt_result_view.dart';
 import 'package:fact_app/features/rally/application/current_round.dart';
 import 'package:fact_app/features/rally/application/round_actions.dart';
 import 'package:fact_app/features/rally/data/key_value_round_queue_store.dart';
