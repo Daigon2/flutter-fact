@@ -4,10 +4,12 @@
 /// einzige DI-Mechanismus, ohne Codegenerierung).
 library;
 
+import 'package:fact_app/core/async/detached_work.dart';
 import 'package:fact_app/features/collection/application/avatar_patches.dart';
 import 'package:fact_app/features/collection/application/library_categories.dart';
 import 'package:fact_app/features/collection/application/library_reader.dart';
 import 'package:fact_app/features/collection/application/library_shelf.dart';
+import 'package:fact_app/features/collection/domain/repositories/last_city_count_store.dart';
 import 'package:fact_app/features/facts/application/collected_facts_providers.dart';
 import 'package:fact_app/features/facts/application/fact_providers.dart';
 import 'package:fact_app/features/facts/application/saved_facts_providers.dart';
@@ -52,8 +54,41 @@ final FutureProvider<List<LibraryVolume>> libraryShelfProvider =
           .watch(collectedFactsProvider)
           .map((FactId id) => id.value)
           .toSet();
-      return libraryShelfOf(facts: await facts, collected: collected);
+      final String? account = ref.watch(collectedFactsAccountProvider);
+      final List<LibraryVolume> shelf = libraryShelfOf(
+        facts: await facts,
+        collected: collected,
+      );
+      // P117, E-330. Nicht mehr nach einem Kontowechsel: dann sind die Daten
+      // dieses Kontos am Gerät schon gelöscht.
+      if (ref.mounted && ref.read(collectedFactsAccountProvider) == account) {
+        reportDetached(
+          ref.read(lastCityCountStoreProvider).write(account, shelf.length),
+          origin: 'collection.last_city_count',
+        );
+      }
+      return shelf;
     });
+
+/// Die zuletzt berechnete Zahl der Städte je Konto. Die Komposition setzt den
+/// Gerätespeicher ein.
+final Provider<LastCityCountStore> lastCityCountStoreProvider =
+    Provider<LastCityCountStore>((ref) => InMemoryLastCityCountStore());
+
+/// Wie viele Städte einen Band haben, oder `null` für „unbekannt“: die Fakten
+/// fehlen, und dieses Gerät kannte sie nie (P117, E-330).
+final Provider<int?> knownCityCountProvider = Provider<int?>((ref) {
+  final int? current = ref.watch(libraryShelfProvider).value?.length;
+  if (current != null) {
+    return current;
+  }
+  if (ref.watch(collectedFactsProvider).isEmpty) {
+    return 0;
+  }
+  return ref
+      .watch(lastCityCountStoreProvider)
+      .read(ref.watch(collectedFactsAccountProvider));
+});
 
 /// Die sechs Kapitel eines Bands.
 ///

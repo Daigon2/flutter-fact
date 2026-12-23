@@ -20,7 +20,7 @@ void main() {
   late ProviderContainer container;
   late WidgetRef widgetRef;
 
-  Future<ProviderSubscription<ProgressSnapshot>> pumpBooking(
+  Future<ProviderSubscription<ProgressSnapshot?>> pumpBooking(
     WidgetTester tester,
   ) async {
     account = 'a';
@@ -48,7 +48,7 @@ void main() {
         ),
       ),
     );
-    final shown = container.listen(shownProgressProvider, (_, _) {});
+    final shown = container.listen(knownProgressProvider, (_, _) {});
     await tester.pump();
     bookFactCollect(
       widgetRef,
@@ -75,7 +75,7 @@ void main() {
     collection.answer.complete();
     await tester.pump();
 
-    expect(shown.read().coinBalance, 200);
+    expect(shown.read()?.coinBalance, 200);
   });
 
   testWidgets('kommt die Antwort erst nach dem Kontowechsel, bleibt der Stand '
@@ -85,11 +85,11 @@ void main() {
     account = 'b';
     container.invalidate(progressionAccountProvider);
     await tester.pump();
-    expect(shown.read().coinBalance, 7);
+    expect(shown.read()?.coinBalance, 7);
     collection.answer.complete();
     await tester.pump();
 
-    expect(shown.read().coinBalance, 7);
+    expect(shown.read()?.coinBalance, 7);
   });
 }
 

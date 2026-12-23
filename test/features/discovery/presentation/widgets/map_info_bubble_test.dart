@@ -44,8 +44,8 @@ void main() {
 
   Future<void> pumpChrome(
     WidgetTester tester, {
-    int xp = 0,
-    int coins = 120,
+    int? xp = 0,
+    int? coins = 120,
     AppLanguage language = AppLanguage.de,
     Size size = const Size(390, 844),
     double textScale = 1,
@@ -55,7 +55,7 @@ void main() {
     useSurface(tester, size: size);
     tester.platformDispatcher.textScaleFactorTestValue = textScale;
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
-    final LevelInfo info = levelForXp(xp);
+    final LevelInfo? info = xp == null ? null : levelForXp(xp);
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
@@ -81,8 +81,8 @@ void main() {
                 MapTopChrome(
                   cityName: 'München',
                   coins: coins,
-                  level: info.level,
-                  levelPercent: info.percent,
+                  level: info?.level,
+                  levelPercent: info?.percent ?? 0,
                   xp: xp,
                   mode: MapMode.factFinder,
                   onModeSelected: (_) {},
@@ -106,6 +106,59 @@ void main() {
     await tester.tap(finder);
     await tester.pumpAndSettle();
   }
+
+  group('E-330: ohne bekannten Stand', () {
+    testWidgets('stehen Striche da und keine Null', (tester) async {
+      final SemanticsHandle semantics = tester.ensureSemantics();
+      await pumpChrome(tester, xp: null, coins: null);
+
+      expect(
+        find.descendant(of: coinPill(), matching: find.text('–')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: levelBadge(), matching: find.text('–')),
+        findsOneWidget,
+      );
+      expect(
+        find.bySemanticsLabel(
+          'Coins: noch nicht bekannt. Tippen für eine Erklärung',
+        ),
+        findsOneWidget,
+      );
+      expect(find.bySemanticsLabel('Level noch nicht bekannt'), findsOneWidget);
+      semantics.dispose();
+    });
+
+    testWidgets('nennt die Level-Blase kein Level, der Weg bleibt offen', (
+      tester,
+    ) async {
+      await pumpChrome(tester, xp: null, coins: null);
+      await tapAndSettle(tester, levelBadge());
+
+      expect(
+        find.text(
+          'Dein Level ist noch nicht geladen. Dafür braucht die App kurz '
+          'Netz.',
+        ),
+        findsOneWidget,
+      );
+      expect(find.textContaining('Level 1'), findsNothing);
+      await tapAndSettle(tester, find.text('Alle Level ansehen ›'));
+      expect(showAllTaps, 1);
+    });
+
+    testWidgets('auf Englisch ebenso', (tester) async {
+      final SemanticsHandle semantics = tester.ensureSemantics();
+      await pumpChrome(tester, xp: null, coins: null, language: AppLanguage.en);
+      expect(
+        find.bySemanticsLabel('Coins: not known yet. Tap for an explanation'),
+        findsOneWidget,
+      );
+      expect(find.bySemanticsLabel('Level not known yet'), findsOneWidget);
+      semantics.dispose();
+    });
+  });
 
   group('Öffnen und Schließen', () {
     testWidgets('anfangs ist keine Blase offen', (tester) async {

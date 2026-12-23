@@ -140,6 +140,7 @@ import 'package:fact_app/map/presentation/avatar/user_marker_overlay.dart';
 import 'package:fact_app/map/presentation/map_spot_surface.dart';
 import 'package:fact_app/map/presentation/map_surface.dart';
 import 'package:fact_app/services/location/device_position.dart';
+import 'package:fact_app/services/reachability/server_reachability.dart';
 import 'package:flutter/material.dart' show ScaffoldMessenger;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -458,6 +459,13 @@ class FactRoute extends GoRouteData with $FactRoute {
           userPosition: fix,
           collectGate: factCollectGateOf(decision),
           collectReward: factDetailCollectReward,
+          // P117, E-336: gefragt wird nur, wenn der Knopf dasteht und das
+          // Konto überhaupt Coins bekäme.
+          collectWithoutCoins:
+              decision.collects &&
+              account != null &&
+              !ref.watch(collectedFactsProvider).contains(FactId(factId)) &&
+              !ref.watch(serverReachableProvider),
           // Dieselbe Buchung wie auf der Karte, mit der Ortung, auf der die
           // Lage beruht. Nur bei `collectable` erreichbar.
           onCollect: () => bookFactCollect(
@@ -763,22 +771,40 @@ class BlockedPeopleRoute extends GoRouteData with $BlockedPeopleRoute {
 
 /// Was der Pass im Profil zeigt (P60), aus vier Features zusammengesetzt.
 ///
-/// Ohne Netz bleibt die Namenszeile leer, statt „Entdecker“ zu behaupten.
-/// Münzen kommen über `shownProgressProvider`, wie die Pille auf der Karte;
-/// ein Gast steht dort bei 0 (Runde 2).
+/// Ohne Netz stehen Name und Münzen so da, wie der Server sie zuletzt genannt
+/// hat, mit einem Satz dazu; kennt das Gerät sie nicht, ein Strich (P117,
+/// E-330). Münzen kommen über `knownProgressProvider`, wie die Pille auf der
+/// Karte; ein Gast steht dort bei 0 (Runde 2).
 ProfilePassportFacts _passportFacts(WidgetRef ref) {
   final String? account = ref.watch(authSessionProvider).userId;
   final AsyncValue<String?>? username = account == null
       ? null
       : ref.watch(ownUsernameProvider(account));
+  final bool usernameLoaded =
+      username == null || (username.hasValue && !username.hasError);
+  final String? shownName = usernameLoaded
+      ? username?.value
+      : username.value ?? ref.watch(lastUsernameStoreProvider).read(account!);
+  final int? coins = ref.watch(knownProgressProvider)?.coinBalance;
+  final bool usernameKnown = usernameLoaded || shownName != null;
+  final bool loadFailed =
+      ref.watch(progressLoadFailedProvider) || (username?.hasError ?? false);
   final MedalFlair flair = ref.watch(ownMedalFlairProvider);
   final Map<String, String> worn = ref.watch(equippedItemKeysProvider);
   return ProfilePassportFacts(
-    username: username?.value,
-    usernameKnown:
-        username == null || (username.hasValue && !username.hasError),
+    username: shownName,
+    usernameKnown: usernameKnown,
+    note: !loadFailed
+        ? null
+        : ref
+              .watch(appStringsProvider)
+              .text(
+                coins != null && usernameKnown
+                    ? 'standing.stale'
+                    : 'standing.unknown',
+              ),
     facts: ref.watch(collectedFactsProvider).length,
-    coins: ref.watch(shownProgressProvider).coinBalance,
+    coins: coins,
     streakDays: ref.watch(readingStreakProvider),
     // P62: Rahmen, Siegel und Vitrine gehören `progression` (Regel 8).
     medalFrame: flair.bestTier == null ? null : MedalLook.color(flair.bestTier),

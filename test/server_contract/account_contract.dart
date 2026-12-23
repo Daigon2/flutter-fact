@@ -105,6 +105,18 @@ void accountContract(World Function() world) {
     expect(await other.auth.ownUsername(other.id), free);
   });
 
+  // P117, J112: die App sagt in beiden Fällen dasselbe, weil der Server es tut.
+  test(
+    'eine neue Bestätigungsmail verrät nicht, ob es das Konto gibt',
+    () async {
+      final Device device = Device(world().stack);
+      await device.auth.resendConfirmationMail(email: email);
+      await device.auth.resendConfirmationMail(
+        email: world().emailOf('niemand'),
+      );
+    },
+  );
+
   test('was GoTrue ablehnt, kommt als der passende Fehler an', () async {
     final Device device = Device(world().stack);
     Future<AuthSession> signUp(String email, String password) => device.auth

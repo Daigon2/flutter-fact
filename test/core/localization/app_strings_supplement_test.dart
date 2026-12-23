@@ -79,6 +79,23 @@ void main() {
         // Link aus der Rücksetz-Mail, der sich nicht einlösen ließ (P74).
         'auth.resetLink.invalid',
         'auth.resetLink.otherDevice',
+        // Mail noch einmal senden (P117, J112).
+        'login.confirmResend',
+        'login.confirmResendWait',
+        'login.confirmResent',
+        'login.confirmResendRateLimit',
+        'login.confirmResendNetwork',
+        // Zahl ohne Netz und ohne gemerkten Stand (P117, E-330).
+        // Sammeln ohne Netz (P117, J115).
+        'collect.offlineHint',
+        'fact.collectPlain',
+        'standing.unknownAria',
+        'standing.stale',
+        'standing.unknown',
+        'map.coinsUnknownAria',
+        'map.levelUnknownAria',
+        'map.levelPop.unknown',
+        'kiosk.balanceUnknown',
         // Unbekannte Kategorie (P48), Schnitzeljagd ohne Freunde (P50, J35).
         'cat.unknown',
         'challenge.hero.descSolo',

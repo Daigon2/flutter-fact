@@ -140,7 +140,8 @@ class CollectionPage extends ConsumerStatefulWidget {
   final Widget? todaySlot;
 
   /// Wie viele Medaillen verdient sind, für die Kopfkarte (P23).
-  final int medalsEarned;
+  /// `null`, solange sie unbekannt sind (P117).
+  final int? medalsEarned;
 
   /// Die Medaillen unter den Gemerkten, `screen-wallet.jsx:1169-1175`. Sie
   /// gehören `progression`; die App-Komposition reicht sie hinein (Regel 8).
@@ -299,7 +300,7 @@ class _CollectionPageState extends ConsumerState<CollectionPage> {
               children: <Widget>[
                 LibraryHeaderCard(
                   collectedCount: ref.watch(collectedFactCountProvider),
-                  cityCount: volumes?.length ?? 0,
+                  cityCount: ref.watch(knownCityCountProvider),
                   rank: widget.ownRank,
                   onRankTap: widget.onOpenRanking,
                   medalsEarned: widget.medalsEarned,

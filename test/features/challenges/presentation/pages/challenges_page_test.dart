@@ -171,6 +171,18 @@ void main() {
     await tapAt(tester, find.byKey(ChallengeSetupView.startKey));
   }
 
+  testWidgets('J116: die Zurück-Taste geht vom Startpunkt zum Assistenten, '
+      'wie der Pfeil oben', (tester) async {
+    await pump(tester);
+    await goToPicker(tester);
+    expect(find.byType(HuntStartPointView), findsOneWidget);
+
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.byType(HuntStartPointView), findsNothing);
+    expect(find.byKey(ChallengeSetupView.startKey), findsOneWidget);
+  });
+
   group('P67: jede Schrift ist auf ihrem Grund lesbar', () {
     // Hoch genug, dass der ganze Assistent ohne Scrollen dasteht: Text unter
     // dem Rand des Scrollbereichs prüft die Kontrastprüfung nicht (P66).

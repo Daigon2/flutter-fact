@@ -277,7 +277,18 @@ class _ChallengesPageState extends ConsumerState<ChallengesPage> {
           // Bleibt unsichtbar stehen, solange der Picker offen ist. So ist die
           // Auswahl noch da, wenn es zu ihr keine Jagd gibt (E-137).
           Offstage(offstage: choice != null, child: _setup()),
-          if (choice != null) _picker(choice),
+          if (choice != null)
+            // J116: wie der Pfeil oben, sonst ginge die Zurück-Taste hier an
+            // der eigenen Seite vorbei.
+            PopScope<Object?>(
+              canPop: false,
+              onPopInvokedWithResult: (bool didPop, _) {
+                if (!didPop) {
+                  setState(() => _choice = null);
+                }
+              },
+              child: _picker(choice),
+            ),
         ],
         if (toast != null)
           Positioned(

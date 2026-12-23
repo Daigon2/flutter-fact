@@ -253,6 +253,19 @@ otp_expiry = 3600
 # subject = "You have been invited"
 # content_path = "./supabase/templates/invite.html"
 
+# P117 (J111): die Mails in FACTs Wortlaut, nur für den lokalen Stack. Im
+# Projekt trägt sie jemand von Hand ein, siehe
+# docs/rebuild/p117-konto-und-funkloch.md. `supabase db push` überträgt sie
+# nicht, und `supabase config push` darf hier nie laufen: es würde auch
+# `site_url` und die lockeren lokalen Grenzen übertragen.
+[auth.email.template.confirmation]
+subject = "FACT: E-Mail bestätigen / Confirm your email"
+content_path = "./supabase/templates/confirmation.html"
+
+[auth.email.template.recovery]
+subject = "FACT: Neues Passwort / New password"
+content_path = "./supabase/templates/recovery.html"
+
 # Uncomment to customize notification email template
 # [auth.email.notification.password_changed]
 # enabled = true

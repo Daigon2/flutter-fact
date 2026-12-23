@@ -843,6 +843,25 @@ Die Redaktion bekommt ihn nicht zu sehen.
 **Empfehlung, so gebaut:** ja. Abschicken wolltest du ihn ohnehin, und sonst bliebe
 womöglich ein vergessener Entwurf liegen.
 
+### J122 Auch Medaillenrahmen, Kleidung und Titel ohne Netz zeigen?
+**Lage (P117):** Ohne Netz zeigt das Profil jetzt die letzten Zahlen. Rahmen, gekaufte
+Kleidung und Titel fehlen dort noch, bis wieder Netz da ist.
+
+**Empfehlung:** ja, zusammen mit den Fakten für unterwegs (E-142). Einzeln lohnt es kaum.
+
+### J121 Welche Seite öffnet sich nach dem Bestätigen der E-Mail?
+**Lage (P117):** Der Link in der Mail endet auf der Adresse, die Dairen im Projekt einträgt.
+Eine passende Seite gibt es noch nicht.
+
+**Empfehlung:** eine kleine Seite auf fact-guide.com, deutsch und englisch: „Deine E-Mail ist
+bestätigt, melde dich jetzt in der App an.“ Sie sollte auch den abgelaufenen Link erklären.
+
+### J119 Soll der Satz beim Sammeln ohne Netz auch die Erfahrungspunkte nennen?
+**Lage (P117):** Ohne Netz gibt es weder Coins noch Erfahrungspunkte. Der Satz nennt nur die
+Coins.
+
+**Empfehlung, so gebaut:** nein, er soll im Gehen lesbar bleiben.
+
 ### J118 Sagen, warum der eigene Name fehlt?
 **Lage (P116, E-313):** Steht ein Benutzername inzwischen auf der Verbotsliste, zeigt die
 Geschichte „Ohne Namen“, obwohl der Schalter an ist. Einen Grund nennt die App nicht.
@@ -861,13 +880,13 @@ selbst bestimmt (D36).
 **Lage (P115):** Auf Android schließt sie dort die App. Viele Apps gehen erst zum ersten
 Tab.
 
-**Empfehlung, wird gebaut (P117):** erst zur Karte, beim nächsten Mal aus der App.
+**Empfehlung, so gebaut (P117):** erst zur Karte, beim nächsten Mal aus der App.
 
 ### J115 Hinweis beim Sammeln ohne Netz?
 **Lage (P115, E-336):** Coins gibt es nur für Funde mit Netz, sonst ließe sich der Standort
 fälschen. Die Karte verspricht sie trotzdem.
 
-**Empfehlung, wird gebaut (P117):** „Ohne Netz kommt der Fund ins Reisebuch, Coins gibt es
+**Empfehlung, so gebaut (P117):** „Ohne Netz kommt der Fund ins Reisebuch, Coins gibt es
 dafür nicht.“ Englisch: „Without a connection, this goes into your travel book, but earns
 no coins.“
 
@@ -878,22 +897,24 @@ no coins.“
 
 ### J113 „Coins“ oder „Münzen“?
 **Lage (P115):** Auf Deutsch steht beides in der App, beim Rätsel sogar auf einer Seite.
-Den Satz „Tipp anzeigen (−3 Münzen Belohnung)“ hast du so freigegeben.
+Den Satz „Tipp anzeigen (−3 Münzen Belohnung)“ hast du so freigegeben. Auch die Meldungen
+nach dem Sammeln sagen „Münzen“ (E-339). In P117 heißt dieselbe Frage J120.
 
-**Empfehlung:** überall „Coins“, so heißen sie im Kiosk und auf der Karte. Noch nicht
-gebaut, weil es freigegebene Texte ändert.
+**Empfehlung:** überall „Coins“, so heißen sie im Kiosk und auf der Karte.
+
+**Antwort (Janek, 23.12.2026):** ja, überall „Coins“. Wird gebaut (P120).
 
 ### J112 Knopf „Mail noch einmal senden“?
 **Lage (P115, E-331):** Geht die Bestätigungsmail verloren, kommt niemand ins Konto.
 
-**Empfehlung, wird gebaut (P117):** ja, auf der Anmeldung unter „Bitte bestätige zuerst
+**Empfehlung, so gebaut (P117):** ja, auf der Anmeldung unter „Bitte bestätige zuerst
 deine E-Mail“, mit einer Minute Sperre.
 
 ### J111 Eigene Texte für die Mails?
 **Lage (P115):** Bestätigung und neues Passwort kommen auf Englisch und im Aussehen von
 Supabase.
 
-**Empfehlung, wird gebaut (P117):** eigene Vorlagen, deutsch und englisch in einer Mail,
+**Empfehlung, so gebaut (P117):** eigene Vorlagen, deutsch und englisch in einer Mail,
 denn Supabase kennt je Zweck nur eine. Eintragen muss sie Dairen im Projekt.
 
 ### J110 Ab wann lädt die App nur noch die gewählte Stadt?

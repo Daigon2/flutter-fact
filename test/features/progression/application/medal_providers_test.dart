@@ -60,7 +60,7 @@ void main() {
   test(
     'der Zähler zeigt nach einem Kontowechsel nie den vorigen Stand',
     () async {
-      final ProviderSubscription<int> count = container.listen(
+      final ProviderSubscription<int?> count = container.listen(
         earnedMedalCountProvider,
         (_, _) {},
       );
@@ -72,7 +72,7 @@ void main() {
       container.invalidate(progressionAccountProvider);
       expect(
         count.read(),
-        0,
+        isNull,
         reason: 'B lädt noch, A darf nicht stehen bleiben',
       );
 
@@ -82,8 +82,8 @@ void main() {
     },
   );
 
-  test('ein Fehler zählt als null, nicht als alter Stand', () async {
-    final ProviderSubscription<int> count = container.listen(
+  test('nach einem Fehler bleibt die zuletzt bekannte Zahl (E-330)', () async {
+    final ProviderSubscription<int?> count = container.listen(
       earnedMedalCountProvider,
       (_, _) {},
     );
@@ -96,7 +96,7 @@ void main() {
       container.read(myMedalsProvider('a').future),
       throwsStateError,
     );
-    expect(count.read(), 0);
+    expect(count.read(), 1);
   });
 
   test('ein neuer Spielstand liest die Medaillen neu', () async {

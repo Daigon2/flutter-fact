@@ -210,9 +210,19 @@ class FakeAuthRepository implements AuthRepository {
   /// Jede Anfrage an [ownUsername], in Reihenfolge.
   final List<String> ownUsernameRequests = <String>[];
 
+  /// Hält die Antwort von [ownUsername] zurück.
+  Completer<void>? ownUsernameGate;
+
+  /// Der Fehler, den [ownUsername] wirft, etwa ohne Netz.
+  Object? ownUsernameFailure;
+
   @override
   Future<String?> ownUsername(String userId) async {
     ownUsernameRequests.add(userId);
+    await ownUsernameGate?.future;
+    if (ownUsernameFailure case final Object failure) {
+      throw failure;
+    }
     return ownUsernames[userId];
   }
 
@@ -293,6 +303,28 @@ class FakeAuthRepository implements AuthRepository {
       await open.future;
     }
     final problem = passwordResetFailure;
+    if (problem != null) {
+      throw problem;
+    }
+  }
+
+  /// Was [resendConfirmationMail] wirft, oder `null` für Erfolg.
+  AuthFailure? confirmationMailFailure;
+
+  /// Hält [resendConfirmationMail] an, bis der Test ihn freigibt.
+  Completer<void>? confirmationMailGate;
+
+  /// Alle Adressen, an die die Bestätigungsmail noch einmal ging.
+  final List<String> confirmationMails = <String>[];
+
+  @override
+  Future<void> resendConfirmationMail({required String email}) async {
+    confirmationMails.add(email);
+    final open = confirmationMailGate;
+    if (open != null) {
+      await open.future;
+    }
+    final problem = confirmationMailFailure;
     if (problem != null) {
       throw problem;
     }

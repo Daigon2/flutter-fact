@@ -26,7 +26,7 @@ void main() {
 
   Future<void> pumpSheet(
     WidgetTester tester, {
-    int xp = 0,
+    int? xp = 0,
     AppLanguage language = AppLanguage.de,
     Size size = const Size(390, 844),
     double textScale = 1,
@@ -46,8 +46,10 @@ void main() {
           languagePreferenceStoreProvider.overrideWithValue(
             InMemoryLanguagePreferenceStore(language),
           ),
-          shownProgressProvider.overrideWithValue(
-            ProgressSnapshot(coinBalance: 0, xp: xp, score: 0),
+          knownProgressProvider.overrideWithValue(
+            xp == null
+                ? null
+                : ProgressSnapshot(coinBalance: 0, xp: xp, score: 0),
           ),
           progressionAccountProvider.overrideWithValue(account),
           kioskRepositoryProvider.overrideWithValue(kiosk),
@@ -115,6 +117,17 @@ void main() {
     expect(find.byType(LevelPathSheet), findsOneWidget);
     expect(find.text('Dein Weg'), findsOneWidget);
     expect(find.byType(LevelPathRow), findsNWidgets(10));
+  });
+
+  testWidgets('E-330: ohne bekannten Stand behauptet keine Zeile einen', (
+    tester,
+  ) async {
+    await pumpSheet(tester, xp: null, account: 'anna');
+
+    expect(find.byType(LevelPathRow), findsNWidgets(10));
+    expect(find.text('Du'), findsNothing);
+    expect(find.text('Erreicht'), findsNothing);
+    expect(find.textContaining('Noch '), findsNothing);
   });
 
   testWidgets('erreichte Level, das eigene mit „Du“, offene mit „Noch n“', (

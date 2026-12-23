@@ -101,6 +101,7 @@ class FactPage extends ConsumerStatefulWidget {
     required this.factId,
     required this.collectGate,
     required this.collectReward,
+    this.collectWithoutCoins = false,
     required this.onCollect,
     this.userPosition,
     this.puzzles,
@@ -316,6 +317,11 @@ class FactPage extends ConsumerStatefulWidget {
 
   /// Was der Sammelknopf verspricht, die Regel `discover` des Servers.
   final FactCollectReward collectReward;
+
+  /// Ob ein Sammeln jetzt keine Coins bringt, weil das Netz fehlt (P117,
+  /// E-336). Dann nennt der Knopf keinen Lohn, und der Satz der Karte steht
+  /// darüber.
+  final bool collectWithoutCoins;
 
   /// Bucht das Sammeln, nur bei [FactCollectGate.collectable] erreichbar.
   ///
@@ -816,25 +822,29 @@ class _FactPageState extends ConsumerState<FactPage> {
     final AppLanguage language = ref.watch(appLanguageProvider);
     switch (widget.collectGate) {
       case FactCollectGate.collectable:
-        return ConstrainedBox(
+        final bool plain = widget.collectWithoutCoins;
+        final Widget button = ConstrainedBox(
           constraints: const BoxConstraints(
             minHeight: FactPage.collectButtonMinHeight,
           ),
           child: PrimaryButton(
             key: FactPage.collectButtonKey,
             // `fillReward(t('fact.collect'), collectCoins)`, `:244`, `:881`.
-            label: strings.text(
-              'fact.collect',
-              params: <String, String>{
-                'coins': '${widget.collectReward.coins}',
-                'xp': '${widget.collectReward.xp}',
-              },
-            ),
+            label: plain
+                ? strings.text('fact.collectPlain')
+                : strings.text(
+                    'fact.collect',
+                    params: <String, String>{
+                      'coins': '${widget.collectReward.coins}',
+                      'xp': '${widget.collectReward.xp}',
+                    },
+                  ),
             onPressed: widget.onCollect,
             padding: const EdgeInsets.all(16),
             fontSize: 17,
           ),
         );
+        return plain ? _withOfflineHint(button, palette, strings) : button;
       case FactCollectGate.tooFar when distance != null:
         return _walkThereButton(
           context,
@@ -862,6 +872,40 @@ class _FactPageState extends ConsumerState<FactPage> {
         return _lockedButton(strings.text('fact.gpsRequired'), palette);
     }
   }
+
+  /// Der Satz der Karte über dem Sammelknopf, deckend wie [_lockedButton],
+  /// weil beides über dem Text schwebt.
+  Widget _withOfflineHint(
+    Widget button,
+    FactDetailPalette palette,
+    AppStrings strings,
+  ) => Column(
+    mainAxisSize: MainAxisSize.min,
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    spacing: 8,
+    children: <Widget>[
+      Container(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+        decoration: BoxDecoration(
+          color: palette == FactDetailPalette.light
+              ? const Color(0xFFECE5D8)
+              : const Color(0xFF2B251E),
+          borderRadius: const BorderRadius.all(Radius.circular(14)),
+          boxShadow: const <BoxShadow>[_collectButtonShadow],
+        ),
+        child: Text(
+          strings.text('collect.offlineHint'),
+          textAlign: TextAlign.center,
+          style: FactTypography.bodyText.copyWith(
+            fontSize: 14,
+            height: 1.4,
+            color: palette.ink2,
+          ),
+        ),
+      ),
+      button,
+    ],
+  );
 
   /// „Noch {dist} · Hinlaufen“, `:883-892`.
   ///

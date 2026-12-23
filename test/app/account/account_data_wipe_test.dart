@@ -12,6 +12,7 @@ import 'package:fact_app/features/challenges/domain/entities/active_hunt.dart';
 import 'package:fact_app/features/challenges/domain/value_objects/hunt_duration.dart';
 import 'package:fact_app/features/collection/application/collect_fact_service.dart';
 import 'package:fact_app/features/collection/application/collection_sync.dart';
+import 'package:fact_app/features/collection/data/repositories/key_value_last_city_count_store.dart';
 import 'package:fact_app/features/collection/domain/entities/collect_attempt.dart';
 import 'package:fact_app/features/collection/domain/entities/collect_outcome.dart';
 import 'package:fact_app/features/collection/domain/failures/collect_failure.dart';
@@ -31,9 +32,11 @@ import 'package:fact_app/features/facts/domain/value_objects/fact_coordinates.da
 import 'package:fact_app/features/facts/domain/value_objects/fact_id.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_text.dart';
 import 'package:fact_app/features/identity/data/key_value_first_launch_store.dart';
+import 'package:fact_app/features/identity/data/key_value_last_username_store.dart';
 import 'package:fact_app/features/identity/domain/entities/auth_session.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/auth_providers.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/first_launch_providers.dart';
+import 'package:fact_app/features/progression/data/key_value_last_standing_store.dart';
 import 'package:fact_app/features/progression/data/key_value_level_up_seen_store.dart';
 import 'package:fact_app/features/settings/data/key_value_appearance_stores.dart';
 import 'package:fact_app/features/settings/data/key_value_audio_mode_store.dart';
@@ -131,6 +134,15 @@ void main() {
       KeyValueCreatorDraftStore.discardedKeyFor('user-1'): '["s1"]',
       KeyValueCreatorDraftStore.discardedKeyFor('user-2'): '["s2"]',
       KeyValueCreatorDraftStore.lostSavesKeyFor('user-1'): '[]',
+      // P117: der letzte bekannte Stand für den Start ohne Netz.
+      KeyValueLastStandingStore.progressKeyFor('user-1'): '150,60,30',
+      KeyValueLastStandingStore.progressKeyFor('user-2'): '7,0,0',
+      KeyValueLastStandingStore.medalsKeyFor('user-1'): '3',
+      KeyValueLastStandingStore.medalsKeyFor('user-2'): '1',
+      KeyValueLastUsernameStore.storageKeyFor('user-1'): 'janek',
+      KeyValueLastUsernameStore.storageKeyFor('user-2'): 'mia',
+      KeyValueLastCityCountStore.storageKeyFor('user-1'): '2',
+      KeyValueLastCityCountStore.storageKeyFor('user-2'): '5',
       KeyValueLevelUpSeenStore.storageKeyFor('user-1'): '4',
       KeyValueLevelUpSeenStore.storageKeyFor('user-2'): '6',
     });
@@ -211,6 +223,32 @@ void main() {
       '{"title":"B"}',
     );
     // P44b: das gemeldete Level des Kontos geht, das des anderen bleibt.
+    for (final (String own, String other, String kept)
+        in <(String, String, String)>[
+          (
+            KeyValueLastStandingStore.progressKeyFor('user-1'),
+            KeyValueLastStandingStore.progressKeyFor('user-2'),
+            '7,0,0',
+          ),
+          (
+            KeyValueLastStandingStore.medalsKeyFor('user-1'),
+            KeyValueLastStandingStore.medalsKeyFor('user-2'),
+            '1',
+          ),
+          (
+            KeyValueLastUsernameStore.storageKeyFor('user-1'),
+            KeyValueLastUsernameStore.storageKeyFor('user-2'),
+            'mia',
+          ),
+          (
+            KeyValueLastCityCountStore.storageKeyFor('user-1'),
+            KeyValueLastCityCountStore.storageKeyFor('user-2'),
+            '5',
+          ),
+        ]) {
+      expect(stored(own), isNull, reason: own);
+      expect(stored(other), kept, reason: other);
+    }
     expect(stored(KeyValueLevelUpSeenStore.storageKeyFor('user-1')), isNull);
     expect(stored(KeyValueLevelUpSeenStore.storageKeyFor('user-2')), '6');
     expect(stored(KeyValueActiveHuntStore.storageKeyFor('user-1')), isNull);
