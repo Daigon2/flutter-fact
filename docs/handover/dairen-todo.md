@@ -23,7 +23,7 @@ In this order. Everything below this section is detail and background.
 
 Can wait until after launch: D36 (P106) and D37.
 
-**Two new questions, best answered before the first facts go live (P122):**
+**Three questions, the first two best answered before the first facts go live (P122):**
 
 - **D38:** `app.fact_navigation_hints` has no editor contract, so the walking hints of the
   pipeline are lost on import. Proposal: `hints` as an optional field per language in
@@ -32,6 +32,12 @@ Can wait until after launch: D36 (P106) and D37.
 - **D39:** how is a published fact corrected? It can only be archived, and its external id
   stays with the archived fact, so a corrected version cannot reuse it. Proposal: a new
   revision of the same fact, as `published_revision` already suggests.
+
+- **D58:** a flag for grave stories? The final test found confetti under a story about the
+  pogrom of 9 November 1938. The app now shows a calm line under every story, so nothing is
+  urgent. A column such as `tone` (`normal`, `grave`) on `app.facts`, in the editor contract, the
+  import and the views would only be needed if cheerful stories should celebrate again.
+  Recommendation: not now.
 
 **Coming to you, not urgent and not needed for version 1.** Since 23.12.2026 Claude also
 builds what the prototype has beyond version 1, behind switches that are off. The database
@@ -42,7 +48,7 @@ yes, because `main` goes live. If you want to steer early, read section 5 of a p
 | Topic | Plan | Your questions |
 |---|---|---|
 | Walking tour: start points and themed routes as content | `nv1-rundgang.md` | D40, D41 |
-| Rally and quick game with friends, guest sessions, Realtime | `nv1-rallye.md` | D42 to D45, D51 |
+| Rally and quick game with friends, guest sessions, Realtime | `p126-vorschlag-rallye.md` in draft PR #121 | D42, D43, D51, D55 to D57 |
 | Photos, picture puzzles, then and now, two buckets | `nv1-fotos.md` | D46, D47 |
 | Comments, hearts, source addresses in `public.facts` | `p129f-vorschlag-kommentare.md` in draft PR #119 | D48, D53, D54 |
 | Questions about a place to an AI | `nv1-kommentare-und-guide.md` | D49 |
@@ -52,7 +58,11 @@ The most important one is D42 (guests without an account), because it touches si
 text, it contains the three decisions with a recommendation. The app side is finished and
 switched off, so everything can be tried on a local stack in five minutes. Please do not merge
 before you have decided: `main` goes live. One part is worth taking even without the rest
-(E-485): today two simultaneous reports get past the limit of 10 a day. The rally comes next.
+(E-485): today two simultaneous reports get past the limit of 10 a day.
+
+**The second proposal is ready too: rally with friends, draft PR #121.** Again start with the cover
+text. Both drafts can be accepted alone and in either order. The question that needs the most
+thought is D42 there. Photos and picture puzzles come next.
 
 For the first iOS build: `Info.plist` has a new `NSPhotoLibraryAddUsageDescription` (add only),
 because the story of the day can be shared as a picture and iOS needs the text for "Save Image".

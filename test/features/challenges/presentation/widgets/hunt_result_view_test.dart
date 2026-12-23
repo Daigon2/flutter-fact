@@ -5,6 +5,9 @@ import 'package:fact_app/features/challenges/application/hunt_plan.dart';
 import 'package:fact_app/features/challenges/application/hunt_run.dart';
 import 'package:fact_app/features/challenges/domain/value_objects/hunt_duration.dart';
 import 'package:fact_app/features/challenges/presentation/widgets/hunt_result_view.dart';
+import 'package:fact_app/features/challenges/presentation/widgets/hunt_stop_list.dart';
+import 'package:fact_app/features/facts/application/collected_facts_providers.dart';
+import 'package:fact_app/features/facts/domain/collected_facts_store.dart';
 import 'package:fact_app/features/facts/domain/entities/fact.dart';
 import 'package:fact_app/features/facts/domain/entities/fact_puzzle.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_coordinates.dart';
@@ -28,6 +31,8 @@ void main() {
     WidgetTester tester, {
     required HuntRun run,
     VoidCallback? onClose,
+    ValueChanged<int>? onOpenStory,
+    List<int> collected = const <int>[],
     ThemeData? theme,
   }) async {
     await tester.pumpWidget(
@@ -36,11 +41,21 @@ void main() {
           languagePreferenceStoreProvider.overrideWithValue(
             InMemoryLanguagePreferenceStore(),
           ),
+          if (collected.isNotEmpty)
+            collectedFactsStoreProvider.overrideWithValue(
+              InMemoryCollectedFactsStore(<FactId>[
+                for (final int id in collected) FactId(id),
+              ]),
+            ),
         ],
         child: MaterialApp(
           theme: theme ?? FactTheme.light(),
           home: Scaffold(
-            body: HuntResultView(run: run, onClose: onClose ?? () {}),
+            body: HuntResultView(
+              run: run,
+              onClose: onClose ?? () {},
+              onOpenStory: onOpenStory ?? (_) {},
+            ),
           ),
         ),
       ),
@@ -67,6 +82,49 @@ void main() {
     expect(find.text('1 übersprungen'), findsOneWidget);
     expect(find.text('Du warst 37 Minuten unterwegs'), findsOneWidget);
     expect(find.textContaining('Punkte'), findsNothing);
+  });
+
+  testWidgets('E-520: nennt die besuchten Orte und öffnet ihre Geschichten', (
+    WidgetTester tester,
+  ) async {
+    final List<int> opened = <int>[];
+    final HuntRun run = HuntRun.start(_plan(stopCount: 3), startedAt: _start)
+        .solveStop(0, coins: 10, at: _start)
+        .missStop(1, at: _start)
+        .skipStop(2, at: _start);
+    await pumpResult(
+      tester,
+      run: run,
+      collected: <int>[1, 2, 3],
+      onOpenStory: opened.add,
+    );
+
+    expect(
+      find.text('Tippe auf einen Ort, um seine Geschichte zu lesen.'),
+      findsOneWidget,
+    );
+    for (final String title in <String>['Fakt 1', 'Fakt 2']) {
+      await tester.ensureVisible(find.text(title));
+      await tester.tap(find.text(title));
+    }
+    expect(opened, <int>[1, 2]);
+    // Ihr Rätsel ist noch offen, also auch kein Name.
+    expect(find.text('Fakt 3'), findsNothing);
+    expect(find.text('Station 3 · übersprungen'), findsOneWidget);
+    expect(find.byKey(HuntStopList.storyKey(2)), findsNothing);
+  });
+
+  testWidgets('E-520: alles übersprungen, dann fordert nichts zum Tippen auf', (
+    WidgetTester tester,
+  ) async {
+    await pumpResult(
+      tester,
+      run: HuntRun.start(
+        _plan(stopCount: 1),
+        startedAt: _start,
+      ).skipStop(0, at: _start),
+    );
+    expect(find.textContaining('Tippe auf'), findsNothing);
   });
 
   group('P67: jede Schrift ist auf ihrem Grund lesbar', () {
@@ -109,6 +167,26 @@ void main() {
     expect(tester.takeException(), isNull);
     expectNoBrokenWords(tester);
     await tester.ensureVisible(find.byKey(HuntResultView.closeKey));
+  });
+
+  testWidgets('E-520: in der Liste der Orte bricht bei Schrift 3 kein Wort', (
+    WidgetTester tester,
+  ) async {
+    tester.view
+      ..physicalSize = const Size(320, 640)
+      ..devicePixelRatio = 1;
+    tester.platformDispatcher.textScaleFactorTestValue = 3;
+    addTearDown(tester.view.reset);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await pumpResult(
+      tester,
+      run: HuntRun.start(_plan(stopCount: 3), startedAt: _start)
+          .solveStop(0, coins: 10, at: _start)
+          .missStop(1, at: _start)
+          .skipStop(2, at: _start),
+    );
+    expect(tester.takeException(), isNull);
+    expectNoBrokenWords(tester, within: find.byType(HuntStopList));
   });
 
   testWidgets('„Fertig" ruft onClose', (WidgetTester tester) async {

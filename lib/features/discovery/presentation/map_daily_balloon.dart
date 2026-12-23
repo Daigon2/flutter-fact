@@ -105,6 +105,13 @@ class _MapDailyBalloonState extends ConsumerState<MapDailyBalloon>
   Timer? _bubbleHide;
 
   bool _inMoment = false;
+
+  /// Ob seit dem Start der App noch niemand losgelaufen ist.
+  ///
+  /// Die PWA kennt nur [_inMoment]. Wer die App binnen drei Stunden neu
+  /// öffnete, hätte damit mit einem nächsten Fakt in der Nähe gar keinen Weg
+  /// zur ungelesenen Geschichte auf der Karte (E-546).
+  bool _atStart = true;
   MapPosition? _momentFrom;
   MapPosition? _anchorFrom;
   MapPosition? _placed;
@@ -201,13 +208,16 @@ class _MapDailyBalloonState extends ConsumerState<MapDailyBalloon>
       latitude: fix.latitude,
       longitude: fix.longitude,
     );
-    if (_inMoment) {
+    if (_inMoment || _atStart) {
       final MapPosition? from = _momentFrom;
       if (from == null) {
         _momentFrom = at;
       } else if (from.distanceInMetersTo(at) > mapDailyWalkAwayMeters) {
         // Losgelaufen: bis zur nächsten Pause kein Ballon.
-        setState(() => _inMoment = false);
+        setState(() {
+          _inMoment = false;
+          _atStart = false;
+        });
       }
     }
     final MapPosition? anchor = _anchorFrom;
@@ -386,8 +396,14 @@ class _MapDailyBalloonState extends ConsumerState<MapDailyBalloon>
       showsDailyBalloon(
         invite,
         huntActive: ref.read(huntRunningProvider),
-        inMoment: _inMoment,
+        inMoment: _isMomentFor(invite),
       );
+
+  /// Der Moment der PWA, oder der Start der App mit einer Geschichte, die noch
+  /// niemand gelesen oder für heute ausgeblendet hat.
+  bool _isMomentFor(MapDailyInvite? invite) =>
+      _inMoment ||
+      (_atStart && invite != null && !invite.answered && !invite.hiddenToday);
 
   @override
   Widget build(BuildContext context) {
@@ -398,7 +414,11 @@ class _MapDailyBalloonState extends ConsumerState<MapDailyBalloon>
     final MapScreenPoint? at = _screen;
     if (invite == null ||
         at == null ||
-        !showsDailyBalloon(invite, huntActive: hunt, inMoment: _inMoment)) {
+        !showsDailyBalloon(
+          invite,
+          huntActive: hunt,
+          inMoment: _isMomentFor(invite),
+        )) {
       return const SizedBox.shrink();
     }
     final AppStrings strings = ref.watch(appStringsProvider);

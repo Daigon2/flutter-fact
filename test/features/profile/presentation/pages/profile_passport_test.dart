@@ -27,6 +27,7 @@ import 'package:fact_app/features/identity/domain/entities/auth_session.dart';
 import 'package:fact_app/features/identity/domain/first_launch_store.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/auth_providers.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/first_launch_providers.dart';
+import 'package:fact_app/features/identity/presentation/pages/signup_page.dart';
 import 'package:fact_app/features/profile/presentation/pages/profile_page.dart';
 import 'package:fact_app/features/profile/presentation/widgets/profile_header_band.dart';
 import 'package:fact_app/features/profile/presentation/widgets/profile_passport.dart';
@@ -56,6 +57,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../../../support/accessibility.dart';
 import '../../../../support/app_fonts.dart';
+import '../../../../support/text_contrast.dart';
 import '../../../creator/fake_submission_repository.dart';
 import '../../../identity/fake_auth_repository.dart';
 import '../../../progression/fake_kiosk_repository.dart';
@@ -215,6 +217,19 @@ void main() {
 
   ThemeMode themeMode(WidgetTester tester) =>
       tester.widget<MaterialApp>(find.byType(MaterialApp)).themeMode!;
+
+  testWidgets('der Kasten für Gäste führt gleich zur Registrierung (P121, '
+      'Fund 25)', (tester) async {
+    await pumpApp(tester);
+    final Finder button = inside(guestKey, find.text('Konto erstellen'));
+
+    await tester.ensureVisible(button);
+    await tester.pumpAndSettle();
+    await tester.tap(button);
+    await tester.pumpAndSettle();
+
+    expect(find.byType(SignupPage), findsOneWidget);
+  });
 
   group('Gekaufter Rahmen und Titel (P44c)', () {
     testWidgets('ohne Kauf weder Rahmen noch Titel', (tester) async {
@@ -923,6 +938,38 @@ void main() {
       );
       semantics.dispose();
     });
+
+    for (final bool dark in <bool>[false, true]) {
+      testWidgets('der Knopf im Kopfband hebt sich vom Verlauf ab, '
+          '${dark ? 'dunkel' : 'hell'} (P121, Fund 25)', (tester) async {
+        if (dark) {
+          await device.writeString(KeyValueThemeChoiceStore.storageKey, 'dark');
+        }
+        await pumpApp(tester);
+        final Finder toggle = find.byKey(ProfileHeaderBand.themeToggleKey);
+        final Color ground = tester
+            .widget<Material>(
+              find.descendant(of: toggle, matching: find.byType(Material)),
+            )
+            .color!;
+        final Icon icon = tester.widget<Icon>(
+          find.descendant(of: toggle, matching: find.byType(Icon)),
+        );
+
+        // Rechts endet der Verlauf in Gold, darauf war der gelbe Mond weg.
+        expect(
+          contrastRatioOf(
+            icon.color!,
+            Color.alphaBlend(ground, ProfileHeaderBand.gold),
+          ),
+          greaterThanOrEqualTo(3),
+        );
+        expect(
+          icon.icon,
+          dark ? Icons.light_mode_rounded : Icons.dark_mode_rounded,
+        );
+      });
+    }
 
     testWidgets('dunkel übersteht den Neustart', (tester) async {
       await device.writeString(KeyValueThemeChoiceStore.storageKey, 'dark');

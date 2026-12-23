@@ -135,6 +135,11 @@ const double _maxMercatorLatitudeInDegrees = 85.051129;
 /// jede darstellbare Kamera): dann stellt die Breite ebenfalls keine
 /// Bedingung, wie oben beschrieben.
 ///
+/// **Gedrehte Karte** ([bearingInDegrees]): gerechnet wird mit dem Rahmen, den
+/// das gedrehte Rechteck im Bild braucht. Ohne die Drehung passte ein Weg nach
+/// Osten auf die Breite und stünde bei Blick nach Osten senkrecht im Bild
+/// (E-547).
+///
 /// **Negative Ergebnisse** (ein Rechteck, dessen Ausdehnung größer ist als
 /// die Welt bei Zoomstufe 0 in [viewport] passen würde) werden **nicht**
 /// geklemmt. Eine untere Grenze wie „mindestens Zoom 0" ist eine Annahme
@@ -146,6 +151,7 @@ double rectFitZoom({
   required MapPositionRect rect,
   required MapViewport viewport,
   required double maxZoom,
+  double bearingInDegrees = 0,
 }) {
   final double width = viewport.widthInScreenPixels;
   final double height = viewport.heightInScreenPixels;
@@ -153,14 +159,23 @@ double rectFitZoom({
     return maxZoom;
   }
 
-  final double longitudeSpan = rect.longitudeSpanInDegrees;
+  final double southY = _mercatorY(_clampLatitude(rect.southWest.latitude));
+  final double northY = _mercatorY(_clampLatitude(rect.northEast.latitude));
+  double longitudeSpan = rect.longitudeSpanInDegrees;
+  double latitudeSpanAsMercatorY = (southY - northY).abs();
+  if (bearingInDegrees != 0) {
+    final double sin = math.sin(bearingInDegrees * math.pi / 180).abs();
+    final double cos = math.cos(bearingInDegrees * math.pi / 180).abs();
+    final double across = math.max(0, longitudeSpan) / 360;
+    final double along = latitudeSpanAsMercatorY;
+    longitudeSpan = (across * cos + along * sin) * 360;
+    latitudeSpanAsMercatorY = across * sin + along * cos;
+  }
+
   final double? zoomForLongitude = longitudeSpan > 0
       ? _log2(width * 360 / (_referenceTileSizeInStylePixels * longitudeSpan))
       : null;
 
-  final double southY = _mercatorY(_clampLatitude(rect.southWest.latitude));
-  final double northY = _mercatorY(_clampLatitude(rect.northEast.latitude));
-  final double latitudeSpanAsMercatorY = (southY - northY).abs();
   final double? zoomForLatitude = latitudeSpanAsMercatorY > 0
       ? _log2(
           height / (_referenceTileSizeInStylePixels * latitudeSpanAsMercatorY),

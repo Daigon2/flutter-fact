@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:fact_app/core/async/detached_work.dart';
 import 'package:fact_app/features/daily/application/daily_extras_providers.dart';
 import 'package:fact_app/features/daily/application/daily_providers.dart';
 import 'package:fact_app/features/daily/application/daily_read_providers.dart';
@@ -9,6 +10,7 @@ import 'package:fact_app/features/daily/domain/daily_walk.dart';
 import 'package:fact_app/features/daily/domain/entities/daily_story.dart';
 import 'package:fact_app/features/daily/domain/failures/daily_failure.dart';
 import 'package:fact_app/features/daily/domain/repositories/daily_repository.dart';
+import 'package:fact_app/features/facts/application/read_days_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Wo das Vollbild steht.
@@ -434,6 +436,12 @@ class DailySession extends Notifier<DailySessionState> {
       stampFor: action == DailyAction.read ? null : record.storyId,
     );
     _remember();
+    // P121, E-506: ab hier steht die Geschichte da, der Tag zählt für die
+    // Lese-Serie im Profil. Eine Rechnung des Geräts, der Server kennt keine.
+    reportDetached(
+      ref.read(readDaysProvider.notifier).markRead(),
+      origin: 'daily.read_day',
+    );
     // Die Zeile im Reisebuch soll den neuen Stand zeigen.
     ref.invalidate(dailyFeedProvider(key));
     // Und „Schon gelesen“ am Buchdeckel darunter (P63). Für einen Gast reicht

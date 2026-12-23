@@ -62,6 +62,7 @@ import 'package:fact_app/app/place_questions/place_questions_composition.dart';
 import 'package:fact_app/app/profile/passport_values.dart';
 import 'package:fact_app/app/puzzles/fact_puzzle_page.dart';
 import 'package:fact_app/app/puzzles/hunt_puzzle_page.dart';
+import 'package:fact_app/app/puzzles/hunt_stories.dart';
 import 'package:fact_app/app/rally/rally_composition.dart';
 import 'package:fact_app/app/rally/rally_play_tab.dart';
 import 'package:fact_app/app/rally/rally_screens.dart';
@@ -409,6 +410,9 @@ class MapRoute extends GoRouteData with $MapRoute {
           ),
           // P44b: „Zum Kiosk“ in der Münz-Blase.
           onOpenKiosk: () => unawaited(const KioskRoute().push<void>(context)),
+          onCreateAccount: () => unawaited(
+            const SignupRoute(returnToOrigin: true).push<void>(context),
+          ),
           // P42: das Städte-Blatt an der Stadt-Pille, derselbe Grund.
           onShowCities: () => unawaited(openCityOverview(context, ref)),
           // P54: Ballon und Karte unten öffnen `/daily`, das Kreuz merkt den
@@ -416,7 +420,11 @@ class MapRoute extends GoRouteData with $MapRoute {
           onOpenDaily: () => unawaited(const DailyRoute().push<void>(context)),
           // P18: die Fakt-Seite nach dem Sammeln. `discovery` kennt die
           // Routen der App nicht und reicht nur die Kennung heraus.
-          onOpenFact: (int factId) => FactRoute(factId: factId).go(context),
+          onOpenFact: (int factId) {
+            if (!openHuntStation(context, ref, factId)) {
+              FactRoute(factId: factId).go(context);
+            }
+          },
           onHideDailyToday: () => hideDailyToday(ref),
         );
       },
@@ -491,7 +499,21 @@ class FactRoute extends GoRouteData with $FactRoute {
       );
 
   @override
-  Widget build(BuildContext context, GoRouterState state) {
+  Widget build(BuildContext context, GoRouterState state) =>
+      _FactDetail(factId: factId);
+}
+
+/// Setzt die Fakt-Akte zusammen, für [FactRoute] und [HuntStoryRoute].
+class _FactDetail extends StatelessWidget {
+  const _FactDetail({required this.factId, this.isOverHunt = false});
+
+  final int factId;
+
+  /// Über der Schnitzeljagd geöffnet.
+  final bool isOverHunt;
+
+  @override
+  Widget build(BuildContext context) {
     return Consumer(
       builder: (BuildContext context, WidgetRef ref, Widget? child) {
         // `select` und nicht der ganze Zustand: `UserLocationState` hat
@@ -551,7 +573,8 @@ class FactRoute extends GoRouteData with $FactRoute {
           // P21: die Rätsel zum Fakt. Die Akte zeigt sie erst, wenn er
           // gesammelt ist, der Zugang bleibt also hinter dem Besuch vor Ort.
           // Unterwegs auf einem Rundgang gibt es keine (R6-1), danach wieder.
-          puzzles: ref.watch(tourIsWalkingProvider)
+          // Über der Jagd auch nicht, dort führt der Weg zur nächsten Station.
+          puzzles: isOverHunt || ref.watch(tourIsWalkingProvider)
               ? null
               : FactPuzzleSection(
                   factId: factId,
@@ -769,6 +792,8 @@ class ChallengesRoute extends GoRouteData with $ChallengesRoute {
           overviewRequests: overviewRequests,
           mayStart: () => mayStartHunt(context, ref),
           onBackToMap: () => const MapRoute().go(context),
+          onOpenStory: (int factId) =>
+              unawaited(HuntStoryRoute(factId: factId).push<void>(context)),
           onBackToStart: onBackToStart,
         ),
       ),
@@ -854,6 +879,9 @@ class ProfileRoute extends GoRouteData with $ProfileRoute {
           ),
           onSignIn: () => unawaited(
             const LoginRoute(returnToOrigin: true).push<void>(context),
+          ),
+          onCreateAccount: () => unawaited(
+            const SignupRoute(returnToOrigin: true).push<void>(context),
           ),
           onSignOut: () => reportDetached(
             ref.read(accountSignOutProvider.notifier).signOut(),
@@ -1125,8 +1153,9 @@ class FactPuzzleRoute extends GoRouteData with $FactPuzzleRoute {
     puzzleId: puzzleId,
     number: number,
     onClose: () => _closeToMap(context),
+    // P121: zuerst zum neuen Konto, dort geht es auch zur Anmeldung.
     onSignIn: () =>
-        unawaited(const LoginRoute(returnToOrigin: true).push<void>(context)),
+        unawaited(const SignupRoute(returnToOrigin: true).push<void>(context)),
   );
 }
 
@@ -1202,10 +1231,48 @@ class HuntPuzzleRoute extends GoRouteData with $HuntPuzzleRoute {
   Widget build(BuildContext context, GoRouterState state) => HuntPuzzlePage(
     stopIndex: stopIndex,
     onClose: () => _closeToMap(context),
+    // P121: zuerst zum neuen Konto, dort geht es auch zur Anmeldung.
     onSignIn: () =>
-        unawaited(const LoginRoute(returnToOrigin: true).push<void>(context)),
+        unawaited(const SignupRoute(returnToOrigin: true).push<void>(context)),
     onShowResult: () => const ChallengesRoute().go(context),
+    onOpenStory: (int factId) =>
+        unawaited(HuntStoryRoute(factId: factId).push<void>(context)),
   );
+}
+
+/// Die Geschichte einer erledigten Station, E-520.
+///
+/// Dieselbe Seite wie [FactRoute], aber über der Jagd statt im Kartenreiter:
+/// so führt jedes Zurück genau dorthin, wo man in der Jagd stand. Offen ist sie
+/// nur, wenn [HuntRunStop.opensStory] es sagt, sonst geht es zur Karte. Aus der
+/// Ferne ohne Sammeln steht auch hier nur der erste Absatz.
+@TypedGoRoute<HuntStoryRoute>(path: '/hunt-story/:factId')
+class HuntStoryRoute extends GoRouteData with $HuntStoryRoute {
+  /// Erzeugt die Route.
+  const HuntStoryRoute({required this.factId});
+
+  /// `facts.id`, ein `int` aus demselben Grund wie bei [FactRoute].
+  final int factId;
+
+  @override
+  String? redirect(BuildContext context, GoRouterState state) =>
+      huntStoryIsOpen(ProviderScope.containerOf(context, listen: false), factId)
+      ? null
+      : const MapRoute().location;
+
+  /// Kommt herein wie in der PWA, siehe [SheetEntrance] (P123).
+  @override
+  Page<void> buildPage(BuildContext context, GoRouterState state) =>
+      sheetTransitionPage(
+        context: context,
+        state: state,
+        entrance: SheetEntrance.fact,
+        child: build(context, state),
+      );
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) =>
+      _FactDetail(factId: factId, isOverHunt: true);
 }
 
 /// Eine Runde mit Freunden einrichten, `/rally/new` (P126).

@@ -34,6 +34,8 @@
 /// der Grund, warum sie nicht im Bildschirm steht.
 library;
 
+import 'dart:math' as math;
+
 import 'package:fact_app/features/challenges/application/hunt_hotspot.dart';
 import 'package:fact_app/features/facts/domain/entities/fact.dart';
 import 'package:fact_app/map/domain/map_position.dart';
@@ -55,9 +57,9 @@ const double huntWalkingSpeedKmh = 4.5;
 
 /// Umwegfaktor auf die Luftlinie, `:3020`.
 ///
-/// Die Quelle rechnet `(m / 1000) / 4.5 * 60 * 1.3`, also Luftlinie in
-/// Stunden, mal 60 zu Minuten, mal 1,3 für den Umweg gegenüber der Luftlinie.
-const double huntWalkingDetourFactor = 1.3;
+/// Die Quelle rechnet mit 1,3. Gemessen waren es 1,43 (E-381), und mit dem
+/// kleineren Wert stünde jede Zeit zu kurz da (E-521).
+const double huntWalkingDetourFactor = 1.43;
 
 /// Die Beschriftungen, die die Quelle für die Dichte kennt.
 ///
@@ -101,6 +103,7 @@ class HuntStartOption {
     required this.density,
     this.hotspotName,
     this.walkingMinutes,
+    this.metersToNearestStory,
   });
 
   /// Der Punkt, mit dem die Jagd erzeugt wird, `opt.point`.
@@ -121,6 +124,11 @@ class HuntStartOption {
   /// Die Quelle hängt den Zusatz nur an, wenn sie eine Position hat
   /// (`:3034`), und nie an „Hier wo ich bin".
   final int? walkingMinutes;
+
+  /// Wie weit es zur nächsten Geschichte ist, wenn im Umkreis keine liegt.
+  ///
+  /// „Wenige Fakten hier“ hieß es auch 6,7 km davor (E-526).
+  final double? metersToNearestStory;
 
   /// Ist das die Zeile „Hier wo ich bin"?
   bool get isCurrentLocation => hotspotName == null;
@@ -145,22 +153,23 @@ int countFactsWithPuzzlesNear(
   List<Fact> facts,
   MapPosition center, {
   double radiusInMeters = huntLocalDensityRadiusInMeters,
-}) {
-  var count = 0;
+}) => _metersToStories(
+  facts,
+  center,
+).where((double meters) => meters <= radiusInMeters).length;
+
+Iterable<double> _metersToStories(List<Fact> facts, MapPosition from) sync* {
   for (final Fact fact in facts) {
     final coordinates = fact.coordinates;
-    if (coordinates == null || !fact.hasPuzzles) {
-      continue;
-    }
-    final MapPosition position = MapPosition(
-      latitude: coordinates.latitude,
-      longitude: coordinates.longitude,
-    );
-    if (center.distanceInMetersTo(position) <= radiusInMeters) {
-      count++;
+    if (coordinates != null && fact.hasPuzzles) {
+      yield from.distanceInMetersTo(
+        MapPosition(
+          latitude: coordinates.latitude,
+          longitude: coordinates.longitude,
+        ),
+      );
     }
   }
-  return count;
 }
 
 /// Die Beschriftung zu einer gezählten Dichte, `:3005-3007`.
@@ -195,15 +204,16 @@ HuntDensityLabel hotspotDensityLabelOf(String density) => switch (density) {
 /// `Math.round` rundet in JavaScript zur nächsten Ganzzahl und bei genau `.5`
 /// nach oben; Darts `round` rundet bei `.5` vom Nullpunkt weg. Für die hier
 /// ausschließlich positiven Werte ist das dasselbe.
-int walkingMinutesFor(double distanceInMeters) {
-  final double minutes =
-      (distanceInMeters / 1000) /
-      huntWalkingSpeedKmh *
-      60 *
-      huntWalkingDetourFactor;
-  final int rounded = minutes.round();
-  return rounded < 1 ? 1 : rounded;
-}
+int walkingMinutesFor(double distanceInMeters) =>
+    math.max(1, walkingTimeInMinutes(distanceInMeters).round());
+
+/// Gehzeit für [distanceInMeters] Luftlinie, nicht gerundet.
+double walkingTimeInMinutes(double distanceInMeters) =>
+    distanceInMeters /
+    1000 *
+    huntWalkingDetourFactor /
+    huntWalkingSpeedKmh *
+    60;
 
 /// Baut die Zeilen der Auswahl, `:3022-3038`.
 ///
@@ -214,30 +224,33 @@ int walkingMinutesFor(double distanceInMeters) {
 /// **Ohne [userPosition] wird nicht sortiert**, die Quelle nimmt dann die
 /// ersten drei in Dateireihenfolge (`:3012`). Das ist keine Nachlässigkeit:
 /// eine Sortierung ohne Bezugspunkt hätte keinen Schlüssel.
+///
+/// [openedAt] hält die Liste still, während sie offen ist (E-525): Es ist der
+/// Ort, an dem sie aufging. Nach ihm richtet sich die Reihenfolge, und war er
+/// noch unbekannt, kommt „Hier wo ich bin" später unten dazu.
 List<HuntStartOption> huntStartOptions({
   required List<HuntHotspot> hotspots,
   required List<Fact> facts,
   MapPosition? userPosition,
+  ({MapPosition? position})? openedAt,
 }) {
-  final List<HuntStartOption> options = <HuntStartOption>[];
+  final MapPosition? listedFrom = openedAt == null
+      ? userPosition
+      : openedAt.position;
+  final HuntStartOption? here = userPosition == null
+      ? null
+      : _here(facts, userPosition);
 
-  if (userPosition != null) {
-    options.add(
-      HuntStartOption(
-        point: userPosition,
-        density: localDensityLabelOf(
-          countFactsWithPuzzlesNear(facts, userPosition),
-        ),
-      ),
-    );
-  }
-
-  final List<HuntHotspot> nearest = userPosition == null
+  final List<HuntHotspot> nearest = listedFrom == null
       ? hotspots.take(huntHotspotOptionLimit).toList()
       : _sortedByDistance(
           hotspots,
-          userPosition,
+          listedFrom,
         ).take(huntHotspotOptionLimit).toList();
+
+  final List<HuntStartOption> options = <HuntStartOption>[
+    if (here != null && listedFrom != null) here,
+  ];
 
   for (final HuntHotspot hotspot in nearest) {
     options.add(
@@ -254,7 +267,22 @@ List<HuntStartOption> huntStartOptions({
     );
   }
 
+  if (here != null && listedFrom == null) {
+    options.add(here);
+  }
   return options;
+}
+
+HuntStartOption _here(List<Fact> facts, MapPosition position) {
+  final int count = countFactsWithPuzzlesNear(facts, position);
+  final Iterable<double> meters = _metersToStories(facts, position);
+  return HuntStartOption(
+    point: position,
+    density: localDensityLabelOf(count),
+    metersToNearestStory: count > 0 || meters.isEmpty
+        ? null
+        : meters.reduce(math.min),
+  );
 }
 
 /// Sortiert aufsteigend nach Entfernung und **stabil**.

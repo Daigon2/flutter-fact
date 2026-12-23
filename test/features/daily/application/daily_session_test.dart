@@ -4,6 +4,7 @@ import 'package:fact_app/features/daily/application/daily_session.dart';
 import 'package:fact_app/features/daily/domain/entities/daily_story.dart';
 import 'package:fact_app/features/daily/domain/failures/daily_failure.dart';
 import 'package:fact_app/features/daily/domain/repositories/daily_repository.dart';
+import 'package:fact_app/features/facts/application/read_days_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -59,6 +60,33 @@ void main() {
 
   const DailyKey guestKey = (account: null, languageCode: 'de');
   const DailyKey accountKey = (account: 'konto-a', languageCode: 'de');
+
+  group('Lese-Serie (P121, Fund 6)', () {
+    for (final DailyKey key in <DailyKey>[guestKey, accountKey]) {
+      test('die Geschichte des Tages zählt als gelesen, '
+          '${key.account == null ? 'ohne' : 'mit'} Konto', () async {
+        final ProviderContainer c = container(account: key.account);
+        await open(c, key);
+        expect(
+          c.read(readDaysProvider),
+          isEmpty,
+          reason: 'die Frage allein ist noch keine Geschichte',
+        );
+
+        await c.read(dailySessionProvider(key).notifier).choose('c2');
+        await settle();
+        expect(c.read(readDaysProvider), hasLength(1));
+      });
+    }
+
+    test('auch ohne Tipp, mit „Direkt lesen“', () async {
+      final ProviderContainer c = container();
+      await open(c, guestKey);
+      await c.read(dailySessionProvider(guestKey).notifier).skip();
+      await settle();
+      expect(c.read(readDaysProvider), hasLength(1));
+    });
+  });
 
   group('Gast', () {
     test(

@@ -23,11 +23,10 @@ import 'package:flutter_test/flutter_test.dart';
 ///
 /// ## Die Fakten liegen auf einem Meterraster
 ///
-/// [_gridFacts] legt die Fakten in einem Gitter mit 300 Metern Abstand aus.
-/// Diagonal sind das 424 Meter, also fast genau der bevorzugte Abstand von 420
-/// (`hunt-generator.jsx:126`). Damit gibt es in jedem Schritt Kandidaten im
-/// primären Fenster, und die Schleife bricht nie aus Mangel ab. Wo eine
-/// Zusicherung genau diesen Mangel braucht, steht ein eigener Bestand.
+/// [_gridFacts] legt die Fakten in einem Gitter mit 150 Metern Abstand aus,
+/// dichter als die Münchner Altstadt. Damit gibt es für jede Dauer Kandidaten,
+/// und die Schleife bricht nie aus Mangel ab. Wo eine Zusicherung genau diesen
+/// Mangel braucht, steht ein eigener Bestand.
 void main() {
   group('Bestandsfilter', () {
     test('ein Fakt ohne Rätsel ist kein Kandidat', () {
@@ -99,7 +98,7 @@ void main() {
     });
 
     test('reicht der Bestand nicht, kommt eine kürzere Jagd statt null', () {
-      // Zwei Fakten, 300 Meter auseinander, angefordert sind fünf Stationen.
+      // Zwei Fakten, 300 Meter auseinander, angefordert sind vier Stationen.
       // Die Quelle bricht die Schleife ab (`:298`) und liefert trotzdem einen
       // Plan; erst gar keine Kandidaten ergeben `null` (`:226`).
       final HuntPlan? plan = generateHuntRoute(
@@ -135,7 +134,7 @@ void main() {
           fact.copyWith(categoryId: fact.id.value.isEven ? 'hist' : 'geo'),
       ]);
 
-      expect(plan!.stops.length, 5);
+      expect(plan!.stops.length, 3);
       expect(categoriesOf(plan), <String>{'hist'});
     });
 
@@ -187,96 +186,51 @@ void main() {
   });
 
   group('Kreisbogen statt Linie', () {
-    // Beide Regeln hängen an der **Position** im Lauf: die vorletzte Station
-    // wird auf 900 Meter um den Anfang eingeschränkt, die letzte auf 600
-    // (`:279-290`). Seit der Generator nur noch die Dauer entgegennimmt, ist
-    // diese Position bei 30 Minuten der vierte und der fünfte Stopp. Die
-    // Fakten liegen deshalb so, dass der Lauf sie deterministisch erreicht;
-    // die Zwischenschritte stehen im Kommentar, damit man den Lauf nachrechnen
-    // kann, ohne ihn auszufuehren.
+    // Die letzten beiden Stationen ziehen zurück zum Anfang (`:279-290`).
+    // Der Bestand ist ein dichtes Gitter: ohne den Zwang liefe die Jagd
+    // geradeaus daran entlang.
+    for (final HuntDuration duration in HuntDuration.values) {
+      test('nach ${duration.minutes} Minuten steht man wieder in der Nähe des '
+          'Anfangs', () {
+        final HuntPlan? plan = generateHuntRoute(
+          facts: _gridFacts(),
+          difficulty: PuzzleDifficulty.leicht,
+          duration: duration,
+          startNear: const MapPosition(latitude: _lat0, longitude: _lng0),
+        );
 
-    test('die letzte Station liegt wieder nah am Anfang', () {
-      // Lauf: 1 (Start) → 2 (420 m) → 3 (420 m) → 4 (424 m).
-      //
-      // Beim fünften Stopp stehen noch Fakt 5 (550 m vom Anfang, 716 m vom
-      // letzten Stopp) und Fakt 6 (1260 m vom Anfang, 688 m vom letzten
-      // Stopp). **Ohne** den Zwang gewänne 6, weil er näher am Gipfel der
-      // Kurve liegt (0,407 gegen 0,335). Mit ihm bleibt nur 5 übrig.
-      final List<Fact> facts = <Fact>[
-        _fact(1, north: 0, east: 0),
-        _fact(2, north: 420, east: 0),
-        _fact(3, north: 840, east: 0),
-        _fact(4, north: 700, east: 400),
-        _fact(5, north: 0, east: 550),
-        _fact(6, north: 1260, east: 0),
-      ];
-
-      final HuntPlan? plan = generateHuntRoute(
-        facts: facts,
-        difficulty: PuzzleDifficulty.leicht,
-        duration: HuntDuration.thirty,
-        startNear: const MapPosition(latitude: _lat0, longitude: _lng0),
-      );
-
-      expect(_ids(plan!), <int>[1, 2, 3, 4, 5]);
-      final double zurueckWeg = plan.stops.first.position.distanceInMetersTo(
-        plan.stops.last.position,
-      );
-      // `:286`: höchstens 600 Meter zurück zum Anfang.
-      expect(zurueckWeg, lessThanOrEqualTo(600));
-    });
-
-    test('auch die vorletzte Station wird schon zurückgezogen', () {
-      // Lauf: 1 (Start) → 2 (420 m) → 3 (420 m).
-      //
-      // Beim vierten Stopp, dem vorletzten, stehen Fakt 4 (1260 m vom Anfang,
-      // 420 m vom letzten Stopp, Wert 1,0) und Fakt 5 (533 m vom Anfang, 500 m
-      // vom letzten Stopp, Wert 0,923). **Ohne** den Zwang gewänne 4. Mit ihm
-      // fällt 4 heraus, und er kommt erst als letzter Stopp dran, wo alle
-      // Stufen leerlaufen und die Bedingung fallengelassen wird (`:288`).
-      final List<Fact> facts = <Fact>[
-        _fact(1, north: 0, east: 0),
-        _fact(2, north: 420, east: 0),
-        _fact(3, north: 840, east: 0),
-        _fact(4, north: 1260, east: 0),
-        _fact(5, north: 440, east: 300),
-      ];
-
-      final HuntPlan? plan = generateHuntRoute(
-        facts: facts,
-        difficulty: PuzzleDifficulty.leicht,
-        duration: HuntDuration.thirty,
-        startNear: const MapPosition(latitude: _lat0, longitude: _lng0),
-      );
-
-      expect(_ids(plan!), <int>[1, 2, 3, 5, 4]);
-    });
+        final double back = plan!.stops.first.position.distanceInMetersTo(
+          plan.stops.last.position,
+        );
+        // `:286`: höchstens 600 Meter, und kürzer, je enger die Jagd ist.
+        expect(
+          back,
+          lessThanOrEqualTo(
+            <int, int>{4: 330, 7: 420}[duration.stopCount] ?? 600,
+          ),
+        );
+      });
+    }
 
     test('gibt es nichts in Startnähe, läuft die Jagd trotzdem weiter', () {
       // Eine Kette ohne jeden Fakt in Startnähe: `:282` und `:288` lassen die
-      // Bedingung fallen, statt die Station wegzulassen.
-      //
-      // Zugleich der Fall, den `HuntPlan.estimatedDurationMinutes` im
-      // Kommentar offen lässt: angesagt sind 30 Minuten und fünf Stationen,
-      // gebaut werden vier, weil der Bestand nicht mehr hergibt. Die Ansage
-      // bleibt trotzdem die gewählte Dauer, es wird nichts heruntergerechnet.
-      final List<Fact> facts = <Fact>[
-        _fact(1, north: 0, east: 0),
-        _fact(2, north: 400, east: 0),
-        _fact(3, north: 800, east: 0),
-        _fact(4, north: 1200, east: 0),
-      ];
-
+      // Bedingung fallen, statt die Station wegzulassen. Die Ansage bleibt die
+      // gewählte Dauer.
       final HuntPlan? plan = generateHuntRoute(
-        facts: facts,
+        facts: <Fact>[
+          _fact(1, north: 0, east: 0),
+          _fact(2, north: 400, east: 0),
+          _fact(3, north: 800, east: 0),
+          _fact(4, north: 1200, east: 0),
+        ],
         difficulty: PuzzleDifficulty.leicht,
-        duration: HuntDuration.thirty,
+        duration: HuntDuration.sixty,
         startNear: const MapPosition(latitude: _lat0, longitude: _lng0),
       );
 
       expect(_ids(plan!), <int>[1, 2, 3, 4]);
       expect(plan.stops.length, lessThan(plan.duration.stopCount));
-      expect(plan.estimatedDurationMinutes, 30);
+      expect(plan.estimatedDurationMinutes, 60);
     });
   });
 
@@ -295,7 +249,7 @@ void main() {
             for (int i = 0; i < 10; i++) _fact(i + 1, north: i * 400, east: 0),
           ],
           difficulty: PuzzleDifficulty.leicht,
-          duration: HuntDuration.thirty,
+          duration: HuntDuration.ninety,
           seed: 'probe',
         );
 
@@ -308,7 +262,7 @@ void main() {
         generateHuntRoute(
           facts: _gridFacts(),
           difficulty: PuzzleDifficulty.leicht,
-          duration: HuntDuration.thirty,
+          duration: HuntDuration.ninety,
           seed: 'muc-1',
         )!,
       );
@@ -325,7 +279,7 @@ void main() {
             for (int i = 0; i < 10; i++) _fact(i + 1, north: i * 400, east: 0),
           ],
           difficulty: PuzzleDifficulty.leicht,
-          duration: HuntDuration.thirty,
+          duration: HuntDuration.ninety,
           seed: seed,
         )!,
       );
@@ -343,7 +297,7 @@ void main() {
           _fact(3, north: 460, east: 0),
         ],
         difficulty: PuzzleDifficulty.leicht,
-        duration: HuntDuration.thirty,
+        duration: HuntDuration.ninety,
         startNear: const MapPosition(latitude: _lat0, longitude: _lng0),
       );
 
@@ -359,7 +313,7 @@ void main() {
           _fact(2, north: 1400, east: 0),
         ],
         difficulty: PuzzleDifficulty.leicht,
-        duration: HuntDuration.thirty,
+        duration: HuntDuration.ninety,
         startNear: const MapPosition(latitude: _lat0, longitude: _lng0),
       );
 
@@ -381,7 +335,7 @@ void main() {
           _fact(2, north: 420, east: 0, puzzles: both),
         ],
         difficulty: PuzzleDifficulty.leicht,
-        duration: HuntDuration.thirty,
+        duration: HuntDuration.ninety,
         startNear: const MapPosition(latitude: _lat0, longitude: _lng0),
       );
 
@@ -406,7 +360,7 @@ void main() {
           ),
         ],
         difficulty: PuzzleDifficulty.leicht,
-        duration: HuntDuration.thirty,
+        duration: HuntDuration.ninety,
         startNear: const MapPosition(latitude: _lat0, longitude: _lng0),
       );
 
@@ -431,7 +385,7 @@ void main() {
           _fact(3, north: 840, east: 0),
         ],
         difficulty: PuzzleDifficulty.leicht,
-        duration: HuntDuration.thirty,
+        duration: HuntDuration.ninety,
         startNear: const MapPosition(latitude: _lat0, longitude: _lng0),
       );
 
@@ -457,7 +411,7 @@ void main() {
           ),
         ],
         difficulty: PuzzleDifficulty.leicht,
-        duration: HuntDuration.thirty,
+        duration: HuntDuration.ninety,
         startNear: const MapPosition(latitude: _lat0, longitude: _lng0),
       );
 
@@ -479,7 +433,7 @@ void main() {
           _fact(3, north: 840, east: 0),
         ],
         difficulty: PuzzleDifficulty.leicht,
-        duration: HuntDuration.thirty,
+        duration: HuntDuration.ninety,
         startNear: const MapPosition(latitude: _lat0, longitude: _lng0),
       );
 
@@ -488,8 +442,8 @@ void main() {
   });
 
   group('Bewertung', () {
-    // **Zu den drei Kennungen in den Erwartungen.** Angefordert sind 30
-    // Minuten, also fünf Stationen, im Bestand liegen aber nur drei Fakten.
+    // **Zu den drei Kennungen in den Erwartungen.** Angefordert sind 90
+    // Minuten, also neun Stationen, im Bestand liegen aber nur drei Fakten.
     // Der Lauf setzt deshalb den Startpunkt, den Gewinner des Vergleichs und
     // danach den Verlierer, der als einziger Kandidat übrig ist und im
     // Ausweichfenster von 1400 Metern liegt (`:295`). Die Aussage jedes Tests
@@ -525,7 +479,7 @@ void main() {
             _fact(3, north: -420, east: 0, qualityScore: 3),
           ],
           difficulty: PuzzleDifficulty.leicht,
-          duration: HuntDuration.thirty,
+          duration: HuntDuration.ninety,
           startNear: const MapPosition(latitude: _lat0, longitude: _lng0),
         );
 
@@ -549,7 +503,7 @@ void main() {
           ),
         ],
         difficulty: PuzzleDifficulty.leicht,
-        duration: HuntDuration.thirty,
+        duration: HuntDuration.ninety,
         startNear: const MapPosition(latitude: _lat0, longitude: _lng0),
       );
 
@@ -566,7 +520,7 @@ void main() {
           _fact(3, north: -420, east: 0),
         ],
         difficulty: PuzzleDifficulty.leicht,
-        duration: HuntDuration.thirty,
+        duration: HuntDuration.ninety,
         startNear: const MapPosition(latitude: _lat0, longitude: _lng0),
       );
 
@@ -586,7 +540,7 @@ void main() {
           _fact(3, north: -900, east: 0, qualityScore: 3),
         ],
         difficulty: PuzzleDifficulty.leicht,
-        duration: HuntDuration.thirty,
+        duration: HuntDuration.ninety,
         startNear: const MapPosition(latitude: _lat0, longitude: _lng0),
       );
 
@@ -624,7 +578,7 @@ void main() {
           ),
         ],
         difficulty: PuzzleDifficulty.leicht,
-        duration: HuntDuration.thirty,
+        duration: HuntDuration.ninety,
         startNear: const MapPosition(latitude: _lat0, longitude: _lng0),
       );
 
@@ -647,7 +601,7 @@ void main() {
           ),
         ],
         difficulty: PuzzleDifficulty.leicht,
-        duration: HuntDuration.thirty,
+        duration: HuntDuration.ninety,
         startNear: const MapPosition(latitude: _lat0, longitude: _lng0),
       );
 
@@ -666,7 +620,7 @@ void main() {
           _fact(4, north: 0, east: 300),
         ],
         difficulty: PuzzleDifficulty.leicht,
-        duration: HuntDuration.thirty,
+        duration: HuntDuration.ninety,
         startNear: const MapPosition(latitude: _lat0, longitude: _lng0),
       );
 
@@ -684,7 +638,7 @@ void main() {
           _fact(4, north: 0, east: 300),
         ],
         difficulty: PuzzleDifficulty.leicht,
-        duration: HuntDuration.thirty,
+        duration: HuntDuration.ninety,
         startNear: const MapPosition(latitude: _lat0, longitude: _lng0),
       );
 
@@ -700,7 +654,7 @@ void main() {
           _fact(3, north: -534, east: 0, qualityScore: 2),
         ],
         difficulty: PuzzleDifficulty.leicht,
-        duration: HuntDuration.thirty,
+        duration: HuntDuration.ninety,
         startNear: const MapPosition(latitude: _lat0, longitude: _lng0),
       );
 
@@ -717,7 +671,7 @@ void main() {
           _fact(3, north: -572, east: 0, qualityScore: 2),
         ],
         difficulty: PuzzleDifficulty.leicht,
-        duration: HuntDuration.thirty,
+        duration: HuntDuration.ninety,
         startNear: const MapPosition(latitude: _lat0, longitude: _lng0),
       );
 
@@ -736,7 +690,7 @@ void main() {
           _fact(3, north: -420, east: 0, qualityScore: 1),
         ],
         difficulty: PuzzleDifficulty.leicht,
-        duration: HuntDuration.thirty,
+        duration: HuntDuration.ninety,
         startNear: const MapPosition(latitude: _lat0, longitude: _lng0),
       );
 
@@ -756,7 +710,7 @@ void main() {
           _fact(3, north: 420, east: 0),
         ],
         difficulty: PuzzleDifficulty.leicht,
-        duration: HuntDuration.thirty,
+        duration: HuntDuration.ninety,
         startNear: const MapPosition(latitude: _lat0, longitude: _lng0),
       );
 
@@ -780,7 +734,7 @@ void main() {
         startNear: const MapPosition(latitude: _lat0, longitude: _lng0),
       );
 
-      expect(plan!.stops.length, 5);
+      expect(plan!.stops.length, 4);
       expect(plan.estimatedDurationMinutes, 30);
       expect(plan.estimatedDurationMinutes, isNot(plan.stops.length * 14));
       expect(plan.duration, HuntDuration.thirty);
@@ -875,17 +829,17 @@ Fact _fact(
   );
 }
 
-/// Fünf mal fünf Fakten im Abstand von 300 Metern, Kennungen 1 bis 25.
+/// Dreizehn mal dreizehn Fakten im Abstand von 150 Metern, ab Kennung 1.
 ///
-/// Diagonal sind das 424 Meter. Der Bestand ist absichtlich großzügig: die
+/// Der Bestand ist absichtlich großzügig: die
 /// Zusicherungen dieser Gruppe gelten der Länge der Jagd, nicht der Frage, wo
 /// sie entlangführt.
 List<Fact> _gridFacts() {
   final List<Fact> facts = <Fact>[];
   int id = 1;
-  for (int row = -2; row <= 2; row++) {
-    for (int column = -2; column <= 2; column++) {
-      facts.add(_fact(id++, north: row * 300, east: column * 300));
+  for (int row = -6; row <= 6; row++) {
+    for (int column = -6; column <= 6; column++) {
+      facts.add(_fact(id++, north: row * 150, east: column * 150));
     }
   }
   return facts;

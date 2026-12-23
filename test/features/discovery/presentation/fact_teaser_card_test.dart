@@ -377,6 +377,75 @@ void main() {
     });
   });
 
+  group('Die größte Höhe (E-547)', () {
+    const String line =
+        'Warum hängt am Rathaus ein Drache, der alle krank machte?';
+
+    Future<void> pumpCapped(
+      WidgetTester tester, {
+      required double scale,
+      double maxHeight = 204,
+    }) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: MediaQuery(
+            data: MediaQueryData(textScaler: TextScaler.linear(scale)),
+            child: Center(
+              child: SizedBox(
+                width: 300,
+                child: FactTeaserCard(
+                  style: factCategoryStylesByKey['hist']!,
+                  categoryName: 'Historisch',
+                  coins: 50,
+                  line: line,
+                  cta: 'Zurück zu mir',
+                  wayLength: '1,2 km Luftlinie',
+                  collapseLabel: 'Karte einklappen',
+                  maxHeight: maxHeight,
+                  onOpen: () => calls.add('open'),
+                  onCollapse: () => calls.add('collapse'),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump(FactTeaserCard.fadeIn);
+    }
+
+    testWidgets('bei Schrift 3 bleibt sie darunter, die Handlung steht da, '
+        'der Text lässt sich schieben und vorlesen', (tester) async {
+      final SemanticsHandle handle = tester.ensureSemantics();
+      await pumpCapped(tester, scale: 3);
+
+      expect(tester.takeException(), isNull);
+      expect(tester.getSize(find.byType(FactTeaserCard)).height, 204);
+      final Finder action = find.text('ZURÜCK ZU MIR');
+      final Rect card = tester.getRect(find.byType(FactTeaserCard));
+      expect(tester.getRect(action).bottom, lessThan(card.bottom));
+      expect(tester.getRect(action).top, greaterThan(card.top));
+
+      expect(find.bySemanticsLabel(RegExp('Rathaus')), findsOneWidget);
+      expect(find.bySemanticsLabel('Karte einklappen'), findsOneWidget);
+      final SemanticsNode button = tester.getSemantics(action);
+      expect(button.label, contains('ZURÜCK ZU MIR'));
+      expect(button.flagsCollection.isButton, isTrue);
+      expect(button.getSemanticsData().hasAction(SemanticsAction.tap), isTrue);
+
+      await tester.tap(action);
+      expect(calls, <String>['open']);
+      handle.dispose();
+    });
+
+    testWidgets('bei gewohnter Schrift ändert sie nichts', (tester) async {
+      await pumpCapped(tester, scale: 1);
+      expect(find.byType(Scrollable), findsNothing);
+      final double capped = tester.getSize(find.byType(FactTeaserCard)).height;
+      await pumpCapped(tester, scale: 1, maxHeight: double.infinity);
+      expect(tester.getSize(find.byType(FactTeaserCard)).height, capped);
+    });
+  });
+
   group('Die Einblendung', () {
     Widget cardWith(
       FactTeaserEntrance entrance, {

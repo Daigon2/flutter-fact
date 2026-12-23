@@ -46,6 +46,7 @@ class ProfilePage extends ConsumerWidget {
     required this.isSignedIn,
     required this.isSigningOut,
     required this.onSignIn,
+    required this.onCreateAccount,
     required this.onSignOut,
     this.signOutNote,
     required this.onDeleteAccount,
@@ -107,6 +108,9 @@ class ProfilePage extends ConsumerWidget {
 
   /// Ein Gast will sich anmelden.
   final VoidCallback onSignIn;
+
+  /// Ein Gast will ein Konto, aus dem Kasten oben (P121).
+  final VoidCallback onCreateAccount;
 
   /// Das Abmelden ist bestätigt.
   final VoidCallback onSignOut;
@@ -263,7 +267,10 @@ class ProfilePage extends ConsumerWidget {
               ),
               const SizedBox(height: 12),
               if (!isSignedIn) ...<Widget>[
-                ProfileGuestBox(strings: strings),
+                ProfileGuestBox(
+                  strings: strings,
+                  onCreateAccount: onCreateAccount,
+                ),
                 const SizedBox(height: 12),
               ],
               ProfileStreakCard(strings: strings, days: passport.streakDays),

@@ -5898,7 +5898,7 @@ eine Fundstelle.
 | E-473 | **Beim Wechsel der Runde gingen Antworten verloren**, die noch auf einen neuen Versuch warteten. | 2 | behoben (P126) |
 | E-474 | **Die Einladung nannte einen Knopf, den es so nicht gab.** Beide heißen jetzt „Mit Code beitreten“, abweichend vom Prototyp. | 3 | behoben (P126) |
 | E-475 | **Der Prototyp verspricht Gästen in einer Runde Coins, die sie nie bekommen.** | 2 | eigener Text (P126) |
-| E-476 | **Das Ergebnis sagt nicht, warum es keinen Abschlussbonus gab.** | 3 | offen, für R8: Feld `speed_refused` je Zeile |
+| E-476 | **Das Ergebnis sagt nicht, warum es keinen Abschlussbonus gab.** | 3 | Server liefert `speed_refused` (PR 121), die App zeigt es noch nicht |
 | E-478 | **Der rote Knopf brach bei sehr großer Schrift mitten im Wort.** | 2 | behoben (P126) |
 | E-479 | **Bei größter Schrift auf 320 px bricht „Mein Profil“ im Wort**, und die Leiste einer Runde liegt über einem Teil der Kartenrechte. | 3 | offen |
 | E-480 | **`PrimaryButton` blendet sich gesperrt nicht selbst ab**, das ist Sache des Aufrufers. Nachgezählt: Alle taten es bis auf die Zustimmung der Ortsfragen. | 3 | behoben |
@@ -5912,7 +5912,29 @@ eine Fundstelle.
 | E-491, E-492 | **Zwei Regeln der Belegprüfung waren zu weich:** 1,5 wurde zu 15, und halb belegte Sätze kamen durch. | 1 | behoben (P130), P130c misst nach |
 | E-493 | **Textstellen der KI zählen Zeichen womöglich anders als JavaScript.** Gesucht wird darum nach dem Wortlaut. | 2 | behoben (P130) |
 | E-494 | **Eine englische Antwort auf ein deutsches Ortsblatt ist nur an Zahlen, Daten und Namen prüfbar.** | 2 | offen, J167 |
+| E-495 | **Ein Handy ohne Anmeldung hätte den Rallye-Server alle 15 Sekunden gefragt.** | 2 | behoben im Entwurf PR 121 |
+| E-496 | **Eine Runde mit 8 Handys sendet 40 Signale statt der geplanten 25** und lädt bis zu 4 MB. | 3 | offen, eine Antwort „nichts Neues“ würde rund die Hälfte sparen |
+| E-497 | **Schaltet der Server die Rallye ab, fragen die Handys weiter alle 15 Sekunden.** | 3 | offen, App |
+| E-500, E-501 | **Die Karte verlor die Figur:** Eine eigene Kamerabewegung, die später als 200 ms zurückkam, galt als Hand. Jetzt zählt nur ein echter Finger. | 1 | behoben (P121), am echten Handy prüfen |
+| E-502 | **Blase und Level versprachen Gästen Coins**, die es nur mit Konto gibt. | 1 | behoben (P121) |
+| E-503 | **Konfetti unter einer Geschichte über die Pogromnacht.** Unter allen Geschichten steht jetzt ein ruhiger Satz. | 1 | behoben (P121), Kennzeichen siehe D58 |
+| E-504 | **„Weg zeigen“ versteckte nahe Ziele hinter der Karte unten.** | 3 | behoben (P121) |
+| E-505 | **Gäste am Rätsel landeten bei „Wieder da?“** statt bei „Konto erstellen“. | 2 | behoben (P121) |
+| E-506 | **Die Geschichte des Tages zählte nicht für die Serie.** | 2 | behoben (P121) |
+| E-507 | **Ein falscher Benutzername nannte keinen Grund**, und die alte Meldung blieb stehen. | 2 | behoben (P121) |
+| E-508 | **Die Stadtmedaille wurde gefeiert und nirgends gezählt.** | 2 | behoben (P121), Zählweise J174 |
+| E-509 | **Die Zurück-Taste verließ bei offener Blase die App.** | 2 | behoben (P121) |
+| E-510, E-511 | **„Rätselstadt“ stand vor Lesekarten**, und die Entfernung zur nächsten Geschichte öffnete die Geschichte des Tages. | 2 | behoben (P121) |
+| E-512 | **Ein Tipp auf „Tipp zeigen“ nahm gleich den nächsten mit**, der die Belohnung senkt. | 2 | behoben (P121) |
+| E-513 bis E-519 | **Kleinkram:** aufblitzende Tageskarte, Text unter der Uhr, Einzahl in der Statistik, Kapitelnummern, Initiale, Gastkasten ohne Knopf, Figur fängt den Tipp auf den Ballon ab. | 3 | behoben (P121) |
+| E-520 | **In der Schnitzeljagd bekam niemand die Geschichten zu lesen.** Jetzt nach jedem gelösten Rätsel, in der Pause und im Ergebnis. | 1 | behoben (P121) |
+| E-521 | **„30 Minuten“ dauerten rechnerisch 49 bis 51.** Die Zahlen des Prototyps gehen nicht auf: Zehn Minuten Weg reichen nicht für fünf Strecken von mindestens 220 m. Jetzt 29, höchstens vier Stationen. | 1 | behoben (P121), J177; Gehtempo ist eine Annahme |
+| E-522 | **Nach „Fertig“ stand man mitten im Einrichten einer neuen Jagd**, und der Start führte auf eine leere Liste statt auf die Karte. | 2 | behoben (P121) |
+| E-523 | **„Du bist da“ stand schon 144 m vor der Station.** Jetzt ab 50 m, das Rätsel öffnet weiter ab 150 m. | 2 | behoben (P121) |
+| E-524 bis E-527 | **Assistent der Jagd:** Thema ohne Geschichten, springende Startliste, kein Hinweis auf einen weiten Weg zur ersten Station, Überlauf bei größter Schrift. | 3 | behoben (P121) |
 | E-545 | **„Neue Fragen ab Montag“ hieß auf einem Handy mit Londoner Zeit „ab Sonntag“.** Hier waren die Tests grün, erst das CI (UTC) zeigte es. | 2 | behoben (P130) |
+| E-546 | **Ohne Standort gab es auf der Karte keinen Weg zur Geschichte des Tages**, dabei liest man sie zu Hause. | 1 | behoben (P121), der Ballon wird mit P134 zum festen Kreis |
+| E-547 | **Bei großer Schrift lag das Ziel von „Weg zeigen“ hinter der Karte unten.** Sie wird jetzt gemessen statt geschätzt. | 2 | behoben (P121) |
 | E-548 | **Die Fußgängerzone hatte keine Straßenränder, ausgerechnet in der Altstadt.** Unsere Regel für den Kartenstil blendet alle Wege aus, und die Kartendaten führen Fußgängerstraßen als Weg. Die PWA hat denselben Fehler. | 2 | behoben (P132). Rest: kurze goldene Stücke, wo zwei Platzflächen aneinanderstoßen |
 | E-549 | **Das Blatt des Rundgangs steht ohne Bewegung da,** während Fakt, Rätsel und Geschichte des Tages von unten kommen. | 3 | offen (P133) |
 

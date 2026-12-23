@@ -16,6 +16,7 @@ import 'package:fact_app/features/challenges/presentation/widgets/challenge_bubb
 import 'package:fact_app/features/challenges/presentation/widgets/challenge_setup_view.dart';
 import 'package:fact_app/features/challenges/presentation/widgets/hunt_pause_view.dart';
 import 'package:fact_app/features/challenges/presentation/widgets/hunt_pill.dart';
+import 'package:fact_app/features/challenges/presentation/widgets/hunt_result_view.dart';
 import 'package:fact_app/features/rally/application/current_round.dart';
 import 'package:fact_app/features/rally/application/round_actions.dart';
 import 'package:fact_app/features/rally/data/key_value_round_queue_store.dart';
@@ -288,6 +289,29 @@ void main() {
     await app.tap(find.byKey(RoundPageKeys.done));
     await app.go(_play);
     expect(find.byType(HuntPauseView), findsOneWidget);
+    await app.close();
+  });
+
+  testWidgets('E-522: nach der Jagd führt „Fertig“ zur Auswahl „alleine oder '
+      'mit Freunden“', (tester) async {
+    size(tester);
+    final RallyApp app = RallyApp(
+      tester,
+      await game.account('Anna'),
+      hunt: _hunt(),
+    );
+    await app.show();
+    final HuntRunNotifier hunt = app.container.read(huntRunProvider.notifier);
+    final int count = app.container.read(huntRunProvider)!.stops.length;
+    for (int i = 0; i < count; i++) {
+      await hunt.skipStop(i);
+    }
+    await app.go(_play);
+    await app.tap(find.byKey(HuntResultView.closeKey));
+
+    expect(find.byKey(RallyPlayTab.soloKey), findsOneWidget);
+    await app.tap(find.byKey(RallyPlayTab.soloKey));
+    expect(find.byKey(ChallengeSetupView.startKey), findsOneWidget);
     await app.close();
   });
 

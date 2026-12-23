@@ -152,8 +152,19 @@ final class MedalBoard {
   /// Die Stufen des Stadtkenners in Prozent.
   final List<int> citySteps;
 
-  /// Wie viele Medaillen verdient sind, der Zähler in „x / y“.
-  int get earnedCount => medals.where((MedalProgress m) => m.isEarned).length;
+  /// Wie viele Medaillen verdient sind, das „x“ in „x / y“.
+  ///
+  /// Der Stadtkenner zählt je Stadt mit: er wird als „Neue Medaille“ gefeiert
+  /// (P121, E-508).
+  int get earnedCount =>
+      medals.where((MedalProgress m) => m.isEarned).length +
+      cities.where((CityMedalProgress c) => c.tier != null).length;
+
+  /// Wie viele Medaillen die Anzeige aufzählt, das „y“ in „x / y“.
+  ///
+  /// Mit den angefangenen Städten. Unberührte bleiben draußen, sonst stünde
+  /// jede neue Stadt als weiterer Fehlbetrag da.
+  int get shownCount => medals.length + startedCities.length;
 
   /// Die höchste Stufe über Medaillen und Stadtkenner, `null` ohne eine
   /// (`factBestMedalTier` in `medals.jsx:112`). Sie färbt den Profilrahmen

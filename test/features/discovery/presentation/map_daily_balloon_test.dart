@@ -206,10 +206,42 @@ void main() {
     handle.dispose();
   });
 
+  group('neu gestartet ohne Pause (E-546)', () {
+    DateTime recently() => now.subtract(const Duration(hours: 1));
+
+    testWidgets('ungelesen steht er da, bis jemand losläuft', (tester) async {
+      await pump(tester, lastActive: recently());
+      await locate(tester);
+      expect(balloon, findsOneWidget);
+      await locate(tester, metersNorth: 160);
+      expect(balloon, findsNothing);
+    });
+
+    testWidgets('auch ohne Ortung', (tester) async {
+      await pump(tester, lastActive: recently());
+      expect(balloon, findsOneWidget);
+    });
+
+    testWidgets('für heute ausgeblendet kommt er nicht', (tester) async {
+      await pump(
+        tester,
+        invite: const MapDailyInvite(headline: 'T', hiddenToday: true),
+        lastActive: recently(),
+      );
+      await locate(tester);
+      expect(balloon, findsNothing);
+    });
+  });
+
   testWidgets(
-    'ohne Pause kein Ballon, nach drei Stunden im Hintergrund schon',
+    'gelesen und ohne Pause kein Ballon, nach drei Stunden im Hintergrund '
+    'schon',
     (tester) async {
-      await pump(tester, lastActive: now.subtract(const Duration(hours: 1)));
+      await pump(
+        tester,
+        invite: const MapDailyInvite(headline: 'T', answered: true),
+        lastActive: now.subtract(const Duration(hours: 1)),
+      );
       await locate(tester);
       expect(balloon, findsNothing);
 

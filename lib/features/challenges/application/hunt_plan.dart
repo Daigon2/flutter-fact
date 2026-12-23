@@ -129,7 +129,7 @@ class HuntPlan {
   ///
   /// Findet der Generator weniger Stationen als die Dauer vorsieht, steht die
   /// Ansage über dem, was die Jagd wirklich kostet: 30 Minuten angesagt,
-  /// aber nur drei statt fünf Stationen gebaut. Der Fall ist an
+  /// aber nur zwei statt vier Stationen gebaut. Der Fall ist an
   /// `stops.length` gegenüber `duration.stopCount` ablesbar und wird hier
   /// **nicht** überschlagen. Eine heruntergerechnete Minutenzahl wäre eine
   /// erfundene Größe; was der Nutzer in dieser Lage sehen soll, ist eine

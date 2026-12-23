@@ -163,6 +163,7 @@ class MapPage extends ConsumerStatefulWidget {
     this.nudge,
     this.onShowLevelPath,
     this.onOpenKiosk,
+    this.onCreateAccount,
     this.onShowCities,
     this.onOpenDaily,
     this.onOpenFact,
@@ -233,6 +234,10 @@ class MapPage extends ConsumerStatefulWidget {
   /// Öffnet den Kiosk, das Ziel von „Zum Kiosk“ in der Münz-Blase (P44b).
   /// Nullbar aus demselben Grund wie [onShowLevelPath].
   final VoidCallback? onOpenKiosk;
+
+  /// Öffnet die Registrierung, das Ziel von „Konto erstellen“ in den Blasen
+  /// eines Gastes (P121).
+  final VoidCallback? onCreateAccount;
 
   /// Öffnet das Städte-Blatt, der Tipp auf die Stadt-Pille (P42).
   ///
@@ -1508,6 +1513,8 @@ class _MapPageState extends ConsumerState<MapPage> {
           xp: ref.watch(knownProgressProvider)?.xp,
           onShowAllLevels: widget.onShowLevelPath,
           onOpenKiosk: widget.onOpenKiosk,
+          isGuest: ref.watch(progressionAccountProvider) == null,
+          onCreateAccount: widget.onCreateAccount,
           mode: mode,
           showModeToggle:
               MapMode.switcherVisible ||

@@ -35,15 +35,13 @@ library;
 
 import 'dart:math' as math;
 
-import 'package:fact_app/core/localization/app_language.dart';
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/longest_word.dart';
 import 'package:fact_app/features/challenges/application/hunt_run.dart';
-import 'package:fact_app/features/facts/application/collected_facts_providers.dart';
-import 'package:fact_app/features/facts/domain/value_objects/fact_id.dart';
+import 'package:fact_app/features/challenges/presentation/widgets/hunt_stop_list.dart';
 import 'package:fact_app/kernel/puzzle_difficulty.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -56,6 +54,7 @@ class HuntPauseView extends ConsumerStatefulWidget {
     required this.cityName,
     required this.onBackToMap,
     required this.onAbort,
+    required this.onOpenStory,
     this.onPlayWithFriends,
     super.key,
   });
@@ -74,6 +73,9 @@ class HuntPauseView extends ConsumerStatefulWidget {
   /// „Ja, beenden“ in der Rückfrage, `:2880-2884`. Wird **nicht** direkt vom
   /// Abbrechen-Knopf gerufen, siehe [abortButtonKey].
   final VoidCallback onAbort;
+
+  /// Öffnet die Geschichte einer erledigten Station (E-520).
+  final ValueChanged<int> onOpenStory;
 
   /// Zur Auswahl „Alleine oder mit Freunden“ (P126). `null`: kein Knopf.
   final VoidCallback? onPlayWithFriends;
@@ -116,7 +118,6 @@ class _HuntPauseViewState extends ConsumerState<HuntPauseView> {
     final FactColors colors = context.factColors;
     final bool isDark = Theme.of(context).brightness == Brightness.dark;
     final HuntRun run = widget.run;
-    final List<FactId> collected = ref.watch(collectedFactsProvider);
     // Verpasst zählt mit: die Station ist erledigt, der Fakt gesammelt
     // (`doneCount`, `screen-challenge.jsx:967`).
     final int doneCount =
@@ -174,7 +175,7 @@ class _HuntPauseViewState extends ConsumerState<HuntPauseView> {
                     subline,
                     style: FactTypography.bodyText.copyWith(
                       fontSize: 14,
-                      color: _inkSoft(isDark),
+                      color: huntInkSoft(isDark),
                     ),
                   ),
                   const SizedBox(height: 20),
@@ -202,45 +203,23 @@ class _HuntPauseViewState extends ConsumerState<HuntPauseView> {
                       fontSize: 12,
                       fontWeight: FontWeight.w700,
                       letterSpacing: 1.2,
-                      color: _inkSoft(isDark),
+                      color: huntInkSoft(isDark),
                     ),
                   ),
                   const SizedBox(height: 8),
                   // Die Stationsliste, `:2840-2847`.
-                  DecoratedBox(
-                    decoration: BoxDecoration(
-                      color: _cardBackground(isDark),
-                      borderRadius: const BorderRadius.all(Radius.circular(14)),
-                    ),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 14,
-                        vertical: 4,
-                      ),
-                      child: Column(
-                        children: <Widget>[
-                          for (int i = 0; i < run.stops.length; i++)
-                            _StopRow(
-                              stop: run.stops[i],
-                              stationNumber: i + 1,
-                              isCurrent: i == run.currentStopIndex,
-                              isLast: i == run.stops.length - 1,
-                              isCollected: collected.contains(
-                                run.stops[i].stop.fact.id,
-                              ),
-                              isDark: isDark,
-                              colors: colors,
-                              strings: strings,
-                            ),
-                        ],
-                      ),
-                    ),
-                  ),
+                  HuntStopList(run: run, onOpenStory: widget.onOpenStory),
                   const SizedBox(height: 24),
-                  // „Zurück zur Karte", `:2849-2855`.
+                  // Führt auf die Karte, `:2849-2855`. Der Knopf nennt das
+                  // Ziel und nicht, woher man kam (E-522).
                   _filledButton(
                     key: HuntPauseView.backToMapKey,
-                    label: strings.text('hunt.backToMap'),
+                    label: strings.text(
+                      'hunt.toStation',
+                      params: <String, String>{
+                        'n': '${run.currentStopIndex + 1}',
+                      },
+                    ),
                     colors: colors,
                     onTap: widget.onBackToMap,
                   ),
@@ -492,7 +471,7 @@ class _HuntStatTile extends StatelessWidget {
   TextStyle get _labelStyle => FactTypography.bodyText.copyWith(
     fontSize: 11,
     letterSpacing: 1,
-    color: _inkSoft(isDark),
+    color: huntInkSoft(isDark),
   );
 
   /// So breit muss die Kachel sein, damit kein Wort bricht.
@@ -533,168 +512,3 @@ class _HuntStatTile extends StatelessWidget {
     );
   }
 }
-
-/// Eine Zeile der Stationsliste, `HuntStopRow`, `:2911-2950`.
-class _StopRow extends StatelessWidget {
-  const _StopRow({
-    required this.stop,
-    required this.stationNumber,
-    required this.isCurrent,
-    required this.isLast,
-    required this.isCollected,
-    required this.isDark,
-    required this.colors,
-    required this.strings,
-  });
-
-  final HuntRunStop stop;
-
-  /// Eins-basiert, `idx + 1` in der Quelle.
-  final int stationNumber;
-  final bool isCurrent;
-  final bool isLast;
-
-  /// Liegt der Fakt dieser Station in der Sammlung?
-  final bool isCollected;
-  final bool isDark;
-  final FactColors colors;
-  final AppStrings strings;
-
-  @override
-  Widget build(BuildContext context) {
-    final HuntStopStatus status = stop.status;
-    final bool isOpenAndCurrent = isCurrent && status == HuntStopStatus.pending;
-    final (IconData icon, Color iconColor) = switch (status) {
-      HuntStopStatus.solved => (Icons.check_rounded, colors.coin),
-      HuntStopStatus.missed => (Icons.close_rounded, colors.redText),
-      HuntStopStatus.skipped => (Icons.remove_rounded, _inkMute(isDark)),
-      HuntStopStatus.pending when isOpenAndCurrent => (
-        Icons.play_arrow_rounded,
-        colors.redText,
-      ),
-      HuntStopStatus.pending => (Icons.circle_outlined, _inkMute(isDark)),
-    };
-
-    // Den Titel gibt es erst danach. Vorher verriete er, wohin es geht.
-    final bool showsTitle =
-        status == HuntStopStatus.solved || status == HuntStopStatus.missed;
-    String numbered(String key) =>
-        strings.text(key, params: <String, String>{'n': '$stationNumber'});
-    // In der Sprache der App, wie `factField(f,'titel',lang)`, `:82`.
-    final String label = showsTitle
-        ? stop.stop.fact
-                  .contentFor(
-                    strings.language.code,
-                    fallbackLanguageCode: AppLanguage.fallback.code,
-                  )
-                  .title ??
-              numbered('hunt.stop.n')
-        : status == HuntStopStatus.skipped
-        ? numbered('hunt.stop.skipped')
-        : numbered(isOpenAndCurrent ? 'hunt.stop.current' : 'hunt.stop.n');
-    final Color titleColor = showsTitle ? colors.ink : _inkSoft(isDark);
-
-    final TextStyle labelStyle = FactTypography.bodyText.copyWith(
-      fontSize: 14,
-      fontWeight: isOpenAndCurrent ? FontWeight.w800 : FontWeight.w500,
-      color: titleColor,
-    );
-    final TextStyle coinsStyle = FactTypography.mono.copyWith(
-      fontWeight: FontWeight.w700,
-      color: colors.goldText,
-    );
-    final String coins = strings.plural('hunt.coinsPlus', stop.coinsEarned);
-
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        border: isLast
-            ? null
-            : Border(
-                bottom: BorderSide(
-                  // `rgba(255,255,255,0.06)` / `rgba(0,0,0,0.06)`, `:2939`.
-                  color: isDark
-                      ? const Color(0x0FFFFFFF)
-                      : const Color(0x0F000000),
-                ),
-              ),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 12),
-        child: LayoutBuilder(
-          builder: (BuildContext context, BoxConstraints constraints) {
-            const double iconSize = 18;
-            const double gap = 10;
-            // Passt „+3 Coins“ nicht neben das längste Wort, steht es darunter.
-            final bool coinsBeside =
-                iconSize +
-                    2 * gap +
-                    longestWordWidth(context, label, labelStyle) +
-                    longestWordWidth(
-                      context,
-                      coins.replaceAll(' ', '\u00A0'),
-                      coinsStyle,
-                    ) <=
-                constraints.maxWidth;
-            final Widget? reward = stop.coinsEarned > 0
-                ? Text(coins, style: coinsStyle)
-                : null;
-            return Row(
-              children: <Widget>[
-                // Bilder statt der Schriftzeichen der Quelle: „▶“ zeichnet
-                // manches Gerät als breites Emoji, dann klebt es am Wort
-                // (E-337).
-                Icon(icon, size: iconSize, color: iconColor),
-                const SizedBox(width: gap),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: <Widget>[
-                      Text(label, style: labelStyle),
-                      // Aus der Ferne falsch geantwortet heißt: kein Fakt.
-                      // Dann steht das auch nicht da.
-                      if (status == HuntStopStatus.missed)
-                        Text(
-                          strings.text(
-                            isCollected
-                                ? 'hunt.stop.missed'
-                                : 'puzzle.missedStation',
-                          ),
-                          style: FactTypography.bodyText.copyWith(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600,
-                            color: colors.redText,
-                          ),
-                        ),
-                      if (!coinsBeside) ?reward,
-                    ],
-                  ),
-                ),
-                if (reward != null && coinsBeside) ...<Widget>[
-                  const SizedBox(width: gap),
-                  reward,
-                ],
-              ],
-            );
-          },
-        ),
-      ),
-    );
-  }
-}
-
-/// `inkSoft`, `:2813`. Literal in der Quelle und kein Token, wörtlich
-/// übernommen aus `hunt_start_point_view.dart`.
-Color _inkSoft(bool isDark) => isDark
-    ? const Color.fromRGBO(255, 255, 255, 0.62)
-    : const Color.fromRGBO(0, 0, 0, 0.62);
-
-/// `inkMute`, `:2914`. Ebenfalls Literal.
-Color _inkMute(bool isDark) => isDark
-    ? const Color.fromRGBO(255, 255, 255, 0.45)
-    : const Color.fromRGBO(0, 0, 0, 0.45);
-
-/// `cardBg`, `:2812`. Ebenfalls Literal, und **nicht** dasselbe wie die
-/// Kachel-Hintergrundfarbe, siehe [_HuntStatTile].
-Color _cardBackground(bool isDark) => isDark
-    ? const Color.fromRGBO(255, 255, 255, 0.04)
-    : const Color.fromRGBO(0, 0, 0, 0.04);

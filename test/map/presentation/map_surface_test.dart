@@ -380,6 +380,34 @@ void main() {
     expect(host.viewport!.heightInScreenPixels, size.height);
   });
 
+  testWidgets('ein ziehender Finger auf der Karte ist die Hand, eine Bewegung '
+      'ohne ihn nicht (P121)', (tester) async {
+    final MapCameraHost host = MapCameraHost();
+    await pumpSurface(
+      tester,
+      child: MapSurface(
+        initialCamera: startCamera,
+        debugCreateHost: () => host,
+      ),
+    );
+    await tester.pumpAndSettle();
+    host.handleCameraMove(startCamera);
+    expect(host.debugUserIsGesturing, isFalse);
+
+    final TestGesture finger = await tester.startGesture(
+      tester.getCenter(find.byType(MapSurface)),
+    );
+    await finger.moveBy(const Offset(0, 60));
+    host.handleCameraMove(startCamera);
+    expect(host.debugUserIsGesturing, isTrue);
+
+    await finger.up();
+    host
+      ..handleCameraIdle()
+      ..handleCameraMove(startCamera);
+    expect(host.debugUserIsGesturing, isFalse);
+  });
+
   testWidgets('meldet den Skalierungsfaktor der Fläche mit', (tester) async {
     // **Der Host braucht ihn, und ohne diese Probe käme eine 1 durch.** Die
     // Projektion antwortet in Geräte-Pixeln, `MapViewport` misst in

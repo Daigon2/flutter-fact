@@ -33,14 +33,12 @@
 /// `CollectionPage.onReadingChanged`. Eine Route außerhalb der Shell braucht es
 /// dafür nicht. Wo zuletzt gelesen wurde, merkt sich `lastReadProvider`.
 ///
-/// ## Die Initiale schwimmt nicht
+/// ## Die Initiale geht über zwei Zeilen
 ///
-/// `float: left` (`:1648`) lässt die ersten zwei Zeilen um den großen
-/// Buchstaben herumlaufen. Flutters Textsatz kennt kein Umfließen; es gäbe es
-/// nur mit einem eigenen `RenderObject`. Die Initiale steht hier deshalb
-/// **in** der ersten Zeile, in ihrer Größe und ihrer Farbe. Die erste Zeile
-/// wird dadurch hoch, der Rest läuft normal weiter. Der Abstand der Quelle
-/// (`marginRight: 8`) fehlt deshalb: in der Zeile läse er sich als „D er“.
+/// Flutters Textsatz kennt kein `float: left` (`:1648`). [_DropCapBody] misst
+/// deshalb, welche Wörter in zwei Zeilen neben den Buchstaben passen, und setzt
+/// den Rest darunter. Bis P121 stand der Buchstabe in der ersten Zeile und
+/// schob sie weit vom Titel weg (E-517).
 library;
 
 import 'dart:async';
@@ -108,6 +106,15 @@ class LibraryReaderView extends ConsumerWidget {
 
   /// Die Kennung des ersten Absatzes samt Initiale, für Tests.
   static const Key bodyKey = Key('library-reader-body');
+
+  /// Die große Initiale, für Tests.
+  static const Key initialKey = Key('library-reader-initial');
+
+  /// Die Zeilen neben der Initiale, für Tests.
+  static const Key besideInitialKey = Key('library-reader-beside-initial');
+
+  /// Der Rest des ersten Absatzes darunter, für Tests.
+  static const Key belowInitialKey = Key('library-reader-below-initial');
 
   /// Die Kennung eines der drei hinteren Absätze, für Tests.
   static Key paragraphKey(int index) => Key('library-reader-paragraph-$index');
@@ -629,6 +636,127 @@ class _DropCapBody extends StatelessWidget {
       height: libraryReaderDropCapHeight,
       color: color,
     );
+    final double initialWidth = longestWordWidth(
+      context,
+      initial,
+      initialStyle,
+    );
+    final ({String beside, String below, double height, double baseline})?
+    split = _splitBeside(
+      context,
+      rest,
+      width - initialWidth - libraryReaderDropCapGap,
+    );
+    // Vorgelesen wird der Absatz am Stück und nicht „D“, „ie Ecke“.
+    return Semantics(
+      key: LibraryReaderView.bodyKey,
+      label: text,
+      excludeSemantics: true,
+      child: split == null
+          ? _inTheFirstLine(context, initial, rest, initialStyle)
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    SizedBox(
+                      width: initialWidth + libraryReaderDropCapGap,
+                      height: split.height,
+                      child: Baseline(
+                        baseline: split.baseline,
+                        baselineType: TextBaseline.alphabetic,
+                        child: Align(
+                          alignment: Alignment.topLeft,
+                          heightFactor: 1,
+                          child: Transform.translate(
+                            offset: Offset(
+                              -libraryReaderDropCapInset * initialWidth,
+                              0,
+                            ),
+                            child: Text(
+                              initial,
+                              key: LibraryReaderView.initialKey,
+                              style: initialStyle,
+                              softWrap: false,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                    Expanded(
+                      child: Text(
+                        split.beside,
+                        key: LibraryReaderView.besideInitialKey,
+                        style: style,
+                      ),
+                    ),
+                  ],
+                ),
+                if (split.below.isNotEmpty)
+                  Text(
+                    split.below,
+                    key: LibraryReaderView.belowInitialKey,
+                    style: style,
+                  ),
+              ],
+            ),
+    );
+  }
+
+  /// Welcher Teil von [rest] in zwei Zeilen von [free] passt, und wo deren
+  /// zweite Grundlinie liegt. `null`, wenn daneben kein Platz für ein Wort ist
+  /// oder der Text dort einen Absatz macht.
+  ({String beside, String below, double height, double baseline})? _splitBeside(
+    BuildContext context,
+    String rest,
+    double free,
+  ) {
+    TextStyle drawn = DefaultTextStyle.of(context).style.merge(style);
+    if (MediaQuery.boldTextOf(context)) {
+      drawn = drawn.merge(const TextStyle(fontWeight: FontWeight.bold));
+    }
+    if (free <= 0) {
+      return null;
+    }
+    final TextPainter painter = TextPainter(
+      text: TextSpan(text: rest, style: drawn),
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+    )..layout(maxWidth: free);
+    try {
+      final int first = painter
+          .getLineBoundary(const TextPosition(offset: 0))
+          .end;
+      final int second = first >= rest.length
+          ? rest.length
+          : painter.getLineBoundary(TextPosition(offset: first)).end;
+      final String beside = rest.substring(0, second);
+      if (beside.contains('\n') ||
+          longestWordWidth(context, beside, style) > free) {
+        return null;
+      }
+      final double line = painter.preferredLineHeight;
+      return (
+        beside: beside.trimRight(),
+        below: rest.substring(second).trimLeft(),
+        height: 2 * line,
+        baseline:
+            line +
+            painter.computeDistanceToActualBaseline(TextBaseline.alphabetic),
+      );
+    } finally {
+      painter.dispose();
+    }
+  }
+
+  /// Bei sehr großer Schrift: der Buchstabe steht in der ersten Zeile.
+  Widget _inTheFirstLine(
+    BuildContext context,
+    String initial,
+    String rest,
+    TextStyle initialStyle,
+  ) {
     // Passt das erste Wort neben den großen Buchstaben nicht mehr in die
     // Zeile, wird der Buchstabe kleiner, nicht das Wort zerrissen.
     final String firstWord = rest.split(RegExp(r'\s')).first;
@@ -641,12 +769,11 @@ class _DropCapBody extends StatelessWidget {
             libraryReaderDropCapSize * free / wanted * 0.96,
           );
     return Text.rich(
-      key: LibraryReaderView.bodyKey,
       TextSpan(
         children: <InlineSpan>[
           TextSpan(
             text: initial,
-            style: initialStyle.copyWith(fontSize: size),
+            style: initialStyle.copyWith(fontSize: size, height: 0.85),
           ),
           TextSpan(text: rest),
         ],

@@ -162,7 +162,9 @@ void main() {
     expect(find.byKey(MedalSection.countKey), findsOneWidget);
     expect(
       tester.widget<Text>(find.byKey(MedalSection.countKey)).data,
-      '1 / 2',
+      // P121, Fund 7: der Sammler und zweimal Stadtkenner, von zwei Medaillen
+      // und zwei angefangenen Städten. Köln ohne Fund zählt nicht mit.
+      '3 / 4',
     );
   });
 
@@ -247,6 +249,18 @@ void main() {
     );
     expect(
       find.descendant(of: sheet, matching: find.text('750 Geschichten')),
+      findsOneWidget,
+    );
+    // P121, Fund 1: das Buch zählt auch Funde ohne Konto oder ohne Netz.
+    expect(
+      find.descendant(
+        of: sheet,
+        matching: find.text(
+          'Hier zählen nur Geschichten, die du mit deinem Konto und mit Netz '
+          'gesammelt hast. Deshalb kann die Zahl kleiner sein als in deinem '
+          'Buch.',
+        ),
+      ),
       findsOneWidget,
     );
     // Silber steht, obwohl der Zähler unter 50 gesunken ist: die Stufe bleibt.

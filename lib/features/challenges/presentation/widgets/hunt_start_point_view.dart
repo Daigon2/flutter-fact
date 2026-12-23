@@ -1,7 +1,11 @@
+import 'dart:math' as math;
+
 import 'package:fact_app/core/localization/app_strings.dart';
+import 'package:fact_app/core/localization/distance_text.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
+import 'package:fact_app/core/widgets/longest_word.dart';
 import 'package:fact_app/features/challenges/application/hunt_start_options.dart';
 import 'package:fact_app/map/domain/map_position.dart';
 import 'package:flutter/material.dart';
@@ -46,6 +50,7 @@ class HuntStartPointView extends ConsumerStatefulWidget {
     required this.onBack,
     this.isLocating = false,
     this.emptyTextKey = 'challenge.hotspot.empty',
+    this.steps = 2,
     super.key,
   });
 
@@ -104,13 +109,6 @@ class HuntStartPointView extends ConsumerStatefulWidget {
   /// unteren Rand, hier fällt also nichts zusammen.
   static const double backButtonGap = 8;
 
-  /// Der Zähler der Kickerzeile, `:3055`. Die Quelle zählt 3 von 3, hier sind es seit
-  /// P50 zwei Schritte, siehe `ChallengeBubble`.
-  static const int stepNumber = 2;
-
-  /// Siehe [stepNumber]. Gleich der Gesamtzahl des Assistenten.
-  static const int totalSteps = 2;
-
   /// Die Sprachschlüssel zu den sieben Dichte-Beschriftungen.
   ///
   /// Die Zuordnung steht hier und nicht in `hunt_start_options.dart`, weil
@@ -160,6 +158,11 @@ class HuntStartPointView extends ConsumerStatefulWidget {
   /// Warum nichts da ist, weiß nur der Aufrufer (J18).
   final String emptyTextKey;
 
+  /// Aus wie vielen Schritten der Assistent besteht. Dieser hier ist der
+  /// letzte: der zweite, und der dritte, wenn vorher „alleine oder mit
+  /// Freunden“ gefragt wird.
+  final int steps;
+
   /// Der Nutzer hat gewählt, `onPick(options[selectedIdx].point)`, `:3088`.
   ///
   /// Die Quelle ruft das an genau einer Stelle, und sie übergibt **immer**
@@ -177,19 +180,26 @@ class HuntStartPointView extends ConsumerStatefulWidget {
 class _HuntStartPointViewState extends ConsumerState<HuntStartPointView> {
   /// `const [selectedIdx, setSelectedIdx] = React.useState(defaultIdx)`,
   /// `:3041`. `defaultIdx` ist immer 0, siehe Klassenkopf.
-  int _selected = 0;
+  /// Die angetippte Zeile. Bis dahin gilt [_selected].
+  int? _picked;
+
+  /// Vorausgewählt ist die erste Zeile, bei der auch etwas liegt (E-526).
+  int get _selected =>
+      _picked ??
+      math.max(
+        0,
+        widget.options.indexWhere(
+          (HuntStartOption option) => option.metersToNearestStory == null,
+        ),
+      );
 
   @override
   void didUpdateWidget(HuntStartPointView oldWidget) {
     super.didUpdateWidget(oldWidget);
-    // Die Zeilen ändern sich, während der Picker offen ist: jede neue Ortung
-    // sortiert die Hotspots um. Die Quelle hält `selectedIdx` dabei fest und
-    // wählt damit unter Umständen einen anderen Hotspot aus als vorher; das
-    // ist Parität. Was sie nicht kann und hier auffiele: eine Liste, die
-    // **kürzer** wird, ließe `options[selectedIdx]` auf `undefined` laufen.
-    // Deshalb hier die einzige Abweichung, und sie ist eine Absturzsicherung.
-    if (_selected >= widget.options.length) {
-      _selected = 0;
+    // Die Reihenfolge bleibt, solange die Liste offen ist (E-525). Kürzer
+    // werden kann sie, dann zeigte die Auswahl ins Leere.
+    if ((_picked ?? 0) >= widget.options.length) {
+      _picked = null;
     }
   }
 
@@ -217,13 +227,13 @@ class _HuntStartPointViewState extends ConsumerState<HuntStartPointView> {
               children: <Widget>[
                 // `fontSize: 12, fontWeight: 700, letterSpacing: 1.5`,
                 // `textTransform: 'uppercase'`, Farbe `var(--stamp)`, `:3054`.
-                Text(
+                WholeWordText(
                   strings
                       .text(
                         'hunt.spot.step',
                         params: <String, String>{
-                          'n': '${HuntStartPointView.stepNumber}',
-                          'total': '${HuntStartPointView.totalSteps}',
+                          'n': '${widget.steps}',
+                          'total': '${widget.steps}',
                         },
                       )
                       .toUpperCase(),
@@ -236,7 +246,7 @@ class _HuntStartPointViewState extends ConsumerState<HuntStartPointView> {
                 ),
                 // `marginBottom: 4` an der Kickerzeile, `:3054`.
                 const SizedBox(height: 4),
-                Text(
+                WholeWordText(
                   strings.text('hunt.spot.title'),
                   style: FactTypography.emphasis.copyWith(
                     fontSize: 26,
@@ -251,7 +261,7 @@ class _HuntStartPointViewState extends ConsumerState<HuntStartPointView> {
                 // zurücksetzt: `1em` bei `font-size: 14`, also 14. Ränder fallen
                 // zusammen, es gilt 14.
                 const SizedBox(height: 14),
-                Text(
+                WholeWordText(
                   strings.text('hunt.spot.sub'),
                   style: FactTypography.bodyText.copyWith(
                     fontSize: 14,
@@ -299,7 +309,7 @@ class _HuntStartPointViewState extends ConsumerState<HuntStartPointView> {
                 if (widget.isLocating)
                   ..._locating(strings, colors, isDark)
                 else
-                  Text(
+                  WholeWordText(
                     strings.text(widget.emptyTextKey),
                     style: FactTypography.bodyText.copyWith(color: colors.ink),
                   ),
@@ -333,7 +343,7 @@ class _HuntStartPointViewState extends ConsumerState<HuntStartPointView> {
                         child: Center(
                           widthFactor: 1,
                           heightFactor: 1,
-                          child: Text(
+                          child: WholeWordText(
                             strings.text('common.back'),
                             style: FactTypography.bodyText.copyWith(
                               color: const Color(0xFFFFFFFF),
@@ -360,12 +370,12 @@ class _HuntStartPointViewState extends ConsumerState<HuntStartPointView> {
   ) => <Widget>[
     const ExcludeSemantics(child: Text('📍', style: TextStyle(fontSize: 32))),
     const SizedBox(height: 8),
-    Text(
+    WholeWordText(
       strings.text('hunt.spot.locatingTitle'),
       style: FactTypography.emphasis.copyWith(fontSize: 24, color: colors.ink),
     ),
     const SizedBox(height: 8),
-    Text(
+    WholeWordText(
       strings.text('hunt.spot.locatingText'),
       style: FactTypography.bodyText.copyWith(
         fontSize: 15,
@@ -388,7 +398,7 @@ class _HuntStartPointViewState extends ConsumerState<HuntStartPointView> {
     return GestureDetector(
       key: HuntStartPointView.optionKey(index),
       behavior: HitTestBehavior.opaque,
-      onTap: () => setState(() => _selected = index),
+      onTap: () => setState(() => _picked = index),
       child: DecoratedBox(
         decoration: BoxDecoration(
           // `rgba(232,56,13,0.10)` gegen `cardBg`, `:3068`. Der ausgewählte
@@ -428,7 +438,7 @@ class _HuntStartPointViewState extends ConsumerState<HuntStartPointView> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
                   children: <Widget>[
-                    Text(
+                    WholeWordText(
                       option.isCurrentLocation
                           ? strings.text('hunt.spot.here')
                           : option.hotspotName!,
@@ -442,7 +452,7 @@ class _HuntStartPointViewState extends ConsumerState<HuntStartPointView> {
                     ),
                     // `marginBottom: 2` am Titel, `:3081`.
                     const SizedBox(height: 2),
-                    Text(
+                    WholeWordText(
                       _hintOf(option, strings),
                       style: FactTypography.bodyText.copyWith(
                         fontSize: 13,
@@ -464,6 +474,12 @@ class _HuntStartPointViewState extends ConsumerState<HuntStartPointView> {
   /// Das Trennzeichen ` · ` steht in der Quelle im Template-String und nicht
   /// im übersetzbaren Teil; deshalb steht es hier und nicht im Sprachwert.
   String _hintOf(HuntStartOption option, AppStrings strings) {
+    if (option.metersToNearestStory case final double meters) {
+      return strings.text(
+        'hunt.spot.nearestStory',
+        params: <String, String>{'d': distanceText(meters, strings.language)},
+      );
+    }
     final String density = strings.text(
       HuntStartPointView.densityTextKeys[option.density]!,
     );
@@ -557,7 +573,7 @@ class _HuntStartPointViewState extends ConsumerState<HuntStartPointView> {
             // `padding: 14`, `minHeight: 48`.
             padding: const EdgeInsets.all(14),
             constraints: const BoxConstraints(minHeight: 48),
-            child: Text(
+            child: WholeWordText(
               strings.text('hunt.spot.start'),
               textAlign: TextAlign.center,
               // `fontFamily: 'Nunito', fontWeight: 700`, `:3091`. `.h` ist
@@ -590,7 +606,7 @@ class _HuntStartPointViewState extends ConsumerState<HuntStartPointView> {
           padding: const EdgeInsets.all(10),
           constraints: const BoxConstraints(minHeight: 44),
           alignment: Alignment.center,
-          child: Text(
+          child: WholeWordText(
             strings.text('common.back'),
             textAlign: TextAlign.center,
             style: FactTypography.bodyText.copyWith(
