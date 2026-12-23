@@ -16,13 +16,10 @@
 /// wichtig: „gibt es hier nicht" und „hast du noch nicht" sehen sonst gleich
 /// aus.
 ///
-/// ## Die römische Zahl zählt über alle sechs, nicht über die sichtbaren
+/// ## Die römische Zahl zählt die sichtbaren Kapitel
 ///
-/// `wltToRoman(idx + 1)` mit `idx` aus `order.map(...)`, also **vor** dem
-/// Filter (`:629`, `:724`). Eine Stadt, die nur Mythos-Fakten hat, zeigt
-/// deshalb ein einzelnes Kapitel „III" und nicht „I". Das sieht nach einem
-/// Fehler aus und ist keiner: die Zahl ist die Kennung des Kapitels im Band
-/// und keine laufende Nummer der Liste. Ein Test nagelt es fest.
+/// Die Quelle zählt vor dem Filter (`:629`, `:724`), das Verzeichnis sprang
+/// dort und bis P121 auch hier von IV auf VI, als fehlte eine Seite (E-516).
 library;
 
 import 'package:fact_app/core/localization/app_strings.dart';
@@ -158,7 +155,10 @@ class LibraryChaptersView extends ConsumerWidget {
                           strings,
                           colors,
                           chapters[i],
-                          number: i + 1,
+                          number: chapters
+                              .take(i + 1)
+                              .where((LibraryChapter c) => c.total > 0)
+                              .length,
                           startPage: startPages[i],
                         ),
                       ),
