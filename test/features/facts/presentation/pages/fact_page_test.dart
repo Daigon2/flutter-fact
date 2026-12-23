@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:fact_app/core/lifecycle/app_foreground.dart';
 import 'package:fact_app/core/localization/app_language.dart';
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/language_preference_store.dart';
@@ -2071,12 +2070,14 @@ void main() {
     });
   });
 
-  group('Vorlesen endet mit der Akte (P39)', () {
-    testWidgets('das Verlassen der Akte beendet den eigenen Vortrag', (
+  group('Vorlesen und die Akte (P131b)', () {
+    ProviderContainer containerOf(WidgetTester tester) =>
+        ProviderScope.containerOf(tester.element(find.byType(FactPage)));
+
+    testWidgets('das Verlassen der Akte beendet den Vortrag nicht', (
       tester,
     ) async {
-      // Die Quelle lässt ihn weiterlaufen, weil ihr Mini-Player ein ✕ hat
-      // (`mini-player.jsx:67`). Der Platz dafür ist hier leer.
+      // Bis P131b tat es das (P39), weil es keinen Mini-Player gab.
       final RecordingSpeechService speech = RecordingSpeechService();
       addTearDown(speech.close);
       final GoRouter router = await pumpFact(
@@ -2091,109 +2092,89 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('KARTE'), findsOneWidget);
-      expect(speech.commands, <String>['stop']);
-    });
-
-    testWidgets('auch einen angehaltenen', (tester) async {
-      final RecordingSpeechService speech = RecordingSpeechService();
-      addTearDown(speech.close);
-      final GoRouter router = await pumpFact(
-        tester,
-        fact: factFixture(),
-        speech: speech,
-      );
-      await tester.tap(find.byKey(FactPage.listenKey));
-      await tester.pump();
-      await tester.tap(find.byKey(FactPage.listenKey));
-      speech.emit(SpeechState.paused);
-      await tester.pump();
-
-      router.go('/map');
-      await tester.pumpAndSettle();
-
-      expect(speech.commands, <String>['pause', 'stop']);
-    });
-
-    testWidgets('ohne Vortrag beendet das Verlassen nichts', (tester) async {
-      final RecordingSpeechService speech = RecordingSpeechService();
-      addTearDown(speech.close);
-      final GoRouter router = await pumpFact(
-        tester,
-        fact: factFixture(),
-        speech: speech,
-      );
-
-      router.go('/map');
-      await tester.pumpAndSettle();
-
       expect(speech.commands, isEmpty);
     });
 
-    testWidgets('der Vortrag eines anderen Fakts läuft weiter', (tester) async {
-      final RecordingSpeechService speech = RecordingSpeechService();
-      addTearDown(speech.close);
-      final GoRouter router = await pumpFact(
-        tester,
-        fact: factFixture(),
-        speech: speech,
-      );
-      final ProviderContainer container = ProviderScope.containerOf(
-        tester.element(find.byType(FactPage)),
-      );
-      await container
-          .read(factSpeechProvider.notifier)
-          .speak(
-            factId: const FactId(99),
-            text: 'Ein anderer Fakt',
-            languageTag: 'de-DE',
-          );
-
-      router.go('/map');
-      await tester.pumpAndSettle();
-
-      expect(speech.commands, isEmpty);
-      expect(container.read(factSpeechProvider).factId, const FactId(99));
-    });
-
-    testWidgets('im Hintergrund endet der Vortrag', (tester) async {
-      final RecordingSpeechService speech = RecordingSpeechService();
-      addTearDown(speech.close);
-      await pumpFact(tester, fact: factFixture(), speech: speech);
-      await tester.tap(find.byKey(FactPage.listenKey));
-      await tester.pump();
-      final ProviderContainer container = ProviderScope.containerOf(
-        tester.element(find.byType(FactPage)),
-      );
-
-      container
-          .read(appForegroundProvider.notifier)
-          .apply(AppLifecycleState.hidden);
-      await tester.pump();
-
-      expect(speech.commands, <String>['stop']);
-      expect(
-        find.text(stringsOf().text('audio.listen')),
-        findsOneWidget,
-        reason: 'der Knopf steht wieder auf Abspielen',
-      );
-    });
-
-    testWidgets('eine heruntergezogene Mitteilungsleiste beendet nichts', (
+    testWidgets('zurück zur laufenden Geschichte liest nicht von vorn', (
       tester,
     ) async {
-      // `inactive` zählt als Vordergrund (`isForegroundLifecycle`).
       final RecordingSpeechService speech = RecordingSpeechService();
       addTearDown(speech.close);
-      await pumpFact(tester, fact: factFixture(), speech: speech);
-      await tester.tap(find.byKey(FactPage.listenKey));
-      await tester.pump();
+      final GoRouter router = await pumpFact(
+        tester,
+        fact: factFixture(),
+        speech: speech,
+        audioMode: true,
+      );
+      expect(speech.spoken, hasLength(1));
 
-      ProviderScope.containerOf(
-        tester.element(find.byType(FactPage)),
-      ).read(appForegroundProvider.notifier).apply(AppLifecycleState.inactive);
-      await tester.pump();
+      router.go('/map');
+      await tester.pumpAndSettle();
+      router.go('/map/fact/${factId.value}');
+      await tester.pumpAndSettle();
 
+      expect(find.byType(FactPage), findsOneWidget);
+      expect(speech.spoken, hasLength(1));
       expect(speech.commands, isEmpty);
+    });
+
+    testWidgets('eine andere laufende Geschichte endet beim Öffnen', (
+      tester,
+    ) async {
+      final RecordingSpeechService speech = RecordingSpeechService();
+      addTearDown(speech.close);
+      final GoRouter router = await pumpFact(
+        tester,
+        fact: factFixture(),
+        speech: speech,
+      );
+      final ProviderContainer container = containerOf(tester);
+      router.go('/map');
+      await tester.pumpAndSettle();
+      await container
+          .read(factSpeechProvider.notifier)
+          .read(
+            const Fact(
+              id: FactId(99),
+              content: FactText(title: 'Anderer'),
+            ),
+            whole: true,
+          );
+
+      router.go('/map/fact/${factId.value}');
+      await tester.pumpAndSettle();
+
+      expect(speech.commands, <String>['stop']);
+      expect(container.read(factSpeechProvider).isOpen, isFalse);
+    });
+
+    testWidgets('ein Sprachwechsel liest nur vor, was gerade läuft', (
+      tester,
+    ) async {
+      // Die Akte bleibt im Karten-Reiter offen, während jemand im Profil die
+      // Sprache wechselt. Vorher begann sie dann von selbst zu sprechen.
+      final RecordingSpeechService speech = RecordingSpeechService();
+      addTearDown(speech.close);
+      await pumpFact(
+        tester,
+        fact: factFixture(),
+        speech: speech,
+        audioMode: true,
+      );
+      final ProviderContainer container = containerOf(tester);
+      final AppLanguageNotifier language = container.read(
+        appLanguageProvider.notifier,
+      );
+
+      await language.select(AppLanguage.en);
+      await tester.pumpAndSettle();
+      expect(speech.spoken, hasLength(2));
+
+      speech.emit(SpeechState.finished);
+      await tester.pumpAndSettle();
+      await language.select(AppLanguage.de);
+      await tester.pumpAndSettle();
+      expect(speech.spoken, hasLength(2));
     });
   });
 

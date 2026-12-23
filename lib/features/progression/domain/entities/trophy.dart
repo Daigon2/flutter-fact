@@ -13,10 +13,11 @@ import 'package:fact_app/features/progression/domain/value_objects/trophy_tier.d
 ///
 /// Kein Freischalt-Zeitpunkt und kein Freischalt-Status: ob eine Trophäe
 /// offen ist, ist kein Datenfeld der Definition, sondern eine Laufzeitfrage
-/// gegen die Menge freigeschalteter Schlüssel. Diese Menge kommt erst in
-/// `progression/presentation/widgets/trophy_list.dart` als Parameter dazu, mit
-/// der leeren Menge als Standard, weil `progression` heute keine Datenschicht
-/// hat: der Freischaltstand läge in `user_trophies` bei Supabase.
+/// gegen die Menge freigeschalteter Schlüssel.
+///
+/// Angezeigt wird der Katalog nirgends mehr: seit P23 gibt es Medaillen, die
+/// Liste dazu ist mit P131 weg. Geblieben sind die Daten, weil
+/// `tool/generate_curated_data.dart` sie aus der Quelle erzeugt und prüft.
 final class Trophy {
   /// Erzeugt eine Trophäendefinition.
   const Trophy({

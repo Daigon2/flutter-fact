@@ -403,6 +403,8 @@ class DailySession extends Notifier<DailySessionState> {
     if (!ref.mounted) {
       return;
     }
+    final DailyReveal? reveal =
+        outcome.reveals[key.languageCode] ?? outcome.reveals.values.firstOrNull;
     DailyRecord record = outcome.record;
     if (key.account == null) {
       record = DailyRecord(
@@ -415,6 +417,7 @@ class DailySession extends Notifier<DailySessionState> {
         correct: record.correct,
         near: record.near,
         cityId: record.cityId,
+        factId: reveal?.factId,
         operationId: pending.operationId,
         recordedAt: pending.recordedAt,
       );
@@ -423,8 +426,6 @@ class DailySession extends Notifier<DailySessionState> {
         return;
       }
     }
-    final DailyReveal? reveal =
-        outcome.reveals[key.languageCode] ?? outcome.reveals.values.firstOrNull;
     state = state._copy(
       walk: (state.walk ?? walk).withRecord(record),
       reveals: <String, DailyReveal>{...state.reveals, record.storyId: ?reveal},

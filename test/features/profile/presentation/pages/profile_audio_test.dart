@@ -322,7 +322,7 @@ void main() {
 
       await tapVisible(tester, find.text('Replay audio help'));
 
-      expect(speech.spoken.single.text, startsWith('Audio guide on.'));
+      expect(speech.spoken.single.text, startsWith('The audio guide is off'));
       expect(speech.spoken.single.languageTag, 'en-GB');
       expect(device.readBool(KeyValueAudioModeStore.storageKey), isNull);
     });
