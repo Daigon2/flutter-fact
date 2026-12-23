@@ -86,7 +86,7 @@ die Frage vor die Kontoanlage.
 | Xcode 26, iOS-26-SDK, Mindest-iOS 13 | Apple | Deployment-Target 15.0 seit P88 (E-263); iOS nie gebaut | macOS, erster Build | P82, Dairen |
 | Datenschutz-Manifest `PrivacyInfo.xcprivacy` | Apple | seit P82 angelegt, Plugins geprüft (E-254) | Privacy Report beim ersten Archiv-Build | P82 |
 | Verschlüsselungsangabe `ITSAppUsesNonExemptEncryption` | Apple | seit P82 `false` | nichts | P82 |
-| Standort-Text Deutsch und Englisch | Apple | seit P82 über `InfoPlist.strings`, wortgleich mit dem Satz in der App, `knownRegions` mit `de` | nichts | P82 |
+| Standort-Text Deutsch und Englisch | Apple | seit P82 über `InfoPlist.strings`, wortgleich mit dem kurzen Satz auf der Erklärkarte der App (J173), `knownRegions` mit `de` | nichts | P82 |
 | Nur iPhone oder auch iPad | Apple | seit P82 nur iPhone (`TARGETED_DEVICE_FAMILY = 1`) | nichts | P82 |
 | Melden von Inhalten **und** Nutzern, Blockieren, Namensfilter | beide (Google UGC, Apple 1.2) | Moderation vor Veröffentlichung, Melden nur bei Touren | Melden an Geschichte und Spielerkarte, Blockieren, Filter für Benutzernamen, Serverteil | P84, Dairen |
 | Konto löschen in der App und als Webseite | beide | App ja, Serverteil im Umbau; Seitentext mit Platzhaltern | neuer Löschweg live, Seite online | P79, P14b |

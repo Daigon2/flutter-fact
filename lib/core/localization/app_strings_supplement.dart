@@ -151,19 +151,20 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
         'Unten bei „{tabHunt}“ startest du eine Schnitzeljagd durch die Stadt.',
     // Standort-Erklärkarte (P47, J13). Ersetzt `map.locPrime.body` der PWA,
     // der mit „Er bleibt auf deinem Gerät.“ endet. Das stimmt nicht (E-85):
-    // `collect_fact` bekommt Breite und Länge. Wer den Standort an einer
-    // weiteren Stelle verschickt, muss diesen Satz vorher ändern.
+    // `collect_fact` bekommt Breite und Länge.
     //
-    // P83 (E-238): Janeks Satz aus J13 sagte „nur beim Sammeln … nicht
-    // gespeichert“. Der Creator schickt den Standort aber mit jeder
-    // Geschichte, und dort wird er gespeichert.
-    //
-    // P41: der Fußweg ist der dritte Fall. Der Satz nennt dieselben Fälle wie
-    // Abschnitt 4 der Datenschutzerklärung, und zwar immer: iOS zeigt ihn
-    // wörtlich in der Systemabfrage, und die kennt nur einen festen Text.
-    // Vorläufig, J84.
-    'map.locPrime.bodyTrue':
-        'Damit FACT dir zeigt, was um dich herum passiert ist, braucht die App deinen Standort. FACT bekommt ihn nur, wenn du etwas tust, das ihn braucht. Beim Sammeln prüfen wir damit, ob du vor Ort bist. Solange du dir mit „Weg zeigen“ einen Weg anzeigen lässt, geht er über unseren Server an den Dienst openrouteservice, der den Fußweg berechnet. Eine Geschichte, die du selbst einreichst, speichern wir mit ihrem Ort. Das ist dein Standort, wenn du keine andere Stelle auf der Karte wählst.',
+    // J173: auf der Karte und in der Systemabfrage von iOS steht der kurze
+    // Text, der lange hinter dem Link. Die drei Dateien in `ios/Runner/` tragen
+    // `map.locPrime.short` wörtlich, `release_config_test.dart` prüft es.
+    'map.locPrime.short':
+        'FACT zeigt dir Geschichten in deiner Nähe und prüft beim Sammeln, ob du vor Ort bist. Dafür braucht die App deinen Standort.',
+    'map.locPrime.detailsLink': 'Was mit deinem Standort passiert',
+    // Alle Fälle, in denen der Standort den Server erreicht, dieselben wie in
+    // Abschnitt 4 der Datenschutzerklärung: Sammeln, Fußweg (P41), eigene
+    // Geschichte (P83, E-238). Wer den Standort an einer weiteren Stelle
+    // verschickt, muss diesen Text vorher ändern. Vorläufig, J84.
+    'map.locPrime.details':
+        'Damit FACT dir zeigt, was um dich herum passiert ist, braucht die App deinen Standort. FACT bekommt ihn nur, wenn du etwas tust, das ihn braucht.\n\nBeim Sammeln prüfen wir damit, ob du vor Ort bist.\n\nSolange du dir mit „Weg zeigen“ einen Weg anzeigen lässt, geht er über unseren Server an den Dienst openrouteservice, der den Fußweg berechnet.\n\nEine Geschichte, die du selbst einreichst, speichern wir mit ihrem Ort. Das ist dein Standort, wenn du keine andere Stelle auf der Karte wählst.',
     // Tutorial, Schritt 4 nur über das Reisebuch (P47, J10).
     'tour.journal.body':
         'Im Reisebuch findest du jede Geschichte wieder, die du gesammelt hast.',
@@ -250,22 +251,12 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
         'Der Benutzername wird noch geprüft. Versuch es gleich noch einmal.',
     'signup.errUsername':
         'Der Benutzername passt noch nicht. Der Grund steht am Feld.',
-    // Die Aktennummer im Kopfbereich der Fakt-Akte,
-    // `screen-fact.jsx:367`: `Akte #{fact.nr || fact.id}`. Der Text steht
-    // dort wörtlich im JSX und nicht in `translations.jsx`, also kein
-    // `t()`-Aufruf und kein Schlüssel.
-    //
-    // Die Quelle hat nur diese eine Fassung und zeigt sie auch im
-    // englischen Modus deutsch. Der Neubau nicht: ein hartcodierter
-    // deutscher Text der Quelle ist ein Defekt und keine Vorlage (E-61),
-    // die englische Karte trägt „File #{nr}". Bekommt die PWA den
-    // Schlüssel selbst, meldet `tool/generate_i18n.dart` es und beide
-    // Einträge fallen ersatzlos weg.
-    //
-    // Der Platzhalter heißt `{nr}` wie die Spalte `facts.nr`, aus der der
-    // Wert im Regelfall kommt. Ist sie leer, setzt die Aufrufstelle die
-    // Kennung ein, wie `|| fact.id` in der Quelle.
-    'fact.fileNumber': 'Akte #{nr}',
+    // Der Kopf einer Geschichte ohne eigenes Bild (J172). Die Zeile sagt, was
+    // das Foto zeigt, damit es niemand für ein Bild des Ortes hält.
+    'fact.head.viewOver': 'Blick über {city}',
+    'fact.head.photoOf': 'Foto aus {city}',
+    // Nur für Bildschirmleser.
+    'fact.head.pictureLabel': 'Bild: {what}',
 
     // ── Rätsel-Sheet, `puzzle-sheet.jsx` ───────────────────────────────
     //
@@ -1626,8 +1617,11 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'tour.hunt.title': 'Scavenger hunt',
     'tour.hunt.body':
         'Tap “{tabHunt}” at the bottom to start a scavenger hunt through the city.',
-    'map.locPrime.bodyTrue':
-        'To show you what happened right where you are standing, FACT needs your location. FACT only receives it when you do something that needs it. When you collect a story, we use it to check that you are really there. While you have FACT show you the way to a story, it goes through our server to openrouteservice, a service that works out the walking route. A story you submit yourself is saved with its place. That is your location unless you pick a different spot on the map.',
+    'map.locPrime.short':
+        'FACT shows you stories nearby and checks that you’re there when you collect one. For that, the app needs your location.',
+    'map.locPrime.detailsLink': 'What happens with your location',
+    'map.locPrime.details':
+        'To show you what happened right where you are standing, FACT needs your location. FACT only receives it when you do something that needs it.\n\nWhen you collect a story, we use it to check that you are really there.\n\nWhile you have FACT show you the way to a story, it goes through our server to openrouteservice, a service that works out the walking route.\n\nA story you submit yourself is saved with its place. That is your location unless you pick a different spot on the map.',
     'tour.journal.body':
         'Your Travel Book keeps every story you\'ve collected.',
     'challenge.hotspot.noCityHere':
@@ -1681,9 +1675,9 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'signup.errUsername':
         'That username doesn’t work yet. You’ll find the reason next to the '
         'field.',
-    // Übersetzt, obwohl die Quelle auch hier deutsch zeigt: siehe den
-    // deutschen Eintrag `fact.fileNumber` (E-61).
-    'fact.fileNumber': 'File #{nr}',
+    'fact.head.viewOver': 'View over {city}',
+    'fact.head.photoOf': 'Photo of {city}',
+    'fact.head.pictureLabel': 'Picture: {what}',
     'puzzle.section.title': 'Riddles for this place',
     'puzzle.signInHint':
         'With an account you can solve riddles and earn coins.',

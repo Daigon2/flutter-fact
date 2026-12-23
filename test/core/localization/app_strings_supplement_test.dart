@@ -45,7 +45,7 @@ void main() {
       // gehört in die Quelle. Führt die PWA einen Schlüssel inzwischen selbst,
       // kommt er aus dem Generator und fliegt hier heraus.
       //
-      // Abgeschrieben aus der PWA: `fact.fileNumber` (`screen-fact.jsx:367`),
+      // Abgeschrieben aus der PWA:
       // `challenge.hotspot.empty` (Assistent und Startpunkt-Picker nehmen
       // sonst seit P123 die Schlüssel der PWA) und die
       // `wallet.`-Schlüssel des Reisebuchs: `shelfVolumeLabel`
@@ -269,7 +269,10 @@ void main() {
         'profil.deleteHasRole',
         'profil.deleteUnknownTitle',
         'profil.deleteUnknownBody',
-        'map.locPrime.bodyTrue',
+        // Seit J173 kurz auf der Karte, der lange Text hinter einem Link.
+        'map.locPrime.short',
+        'map.locPrime.detailsLink',
+        'map.locPrime.details',
         'tour.journal.body',
         'challenge.hotspot.noCityHere',
         'map.cities.titleUnknown',
@@ -295,7 +298,10 @@ void main() {
         'kiosk.missingOne',
         'profil.guestBenefits',
         'profil.nextLevel',
-        'fact.fileNumber',
+        // Der Kopf einer Geschichte ohne eigenes Bild (J172).
+        'fact.head.viewOver',
+        'fact.head.photoOf',
+        'fact.head.pictureLabel',
         // Kein Fakt zu den gewählten Themen (P51).
         'challenge.genre.noMatch',
         // Nichts Offenes oder nichts in der Sprache, Stand unbekannt (P52).
@@ -1171,16 +1177,16 @@ void main() {
   });
 
   group('Ein Ergänzungsschlüssel mit Platzhaltern', () {
-    const String key = 'fact.fileNumber';
+    const String key = 'fact.head.pictureLabel';
 
     test('liefert den Wortlaut in beiden Sprachen', () {
       expect(
-        AppStrings.of(AppLanguage.de).text(key, params: {'nr': '3'}),
-        'Akte #3',
+        AppStrings.of(AppLanguage.de).text(key, params: {'what': 'Isar'}),
+        'Bild: Isar',
       );
       expect(
-        AppStrings.of(AppLanguage.en).text(key, params: {'nr': '3'}),
-        'File #3',
+        AppStrings.of(AppLanguage.en).text(key, params: {'what': 'Isar'}),
+        'Picture: Isar',
       );
     });
 
@@ -1221,40 +1227,21 @@ void main() {
   });
 
   group('Die Fakt-Akte', () {
-    test('die Aktennummer ist je Sprache übersetzt', () {
-      // `screen-fact.jsx:367`: `Akte #{fact.nr || fact.id}` steht wörtlich
-      // im JSX, ohne englische Fassung. Nach E-61 ist das ein Defekt der
-      // Quelle und keine Parität; die englische Karte trägt einen eigenen
-      // Wortlaut. Die Zusicherung gilt der Karte selbst und nicht nur dem
-      // Ergebnis von `text()`, damit ein versehentlich zurückgebauter
-      // englischer Eintrag hier auffällt und nicht erst über den Rückfall
-      // verschwindet.
-      expect(
-        supplementTextsFor(AppLanguage.de)['fact.fileNumber'],
-        'Akte #{nr}',
-      );
-      expect(
-        supplementTextsFor(AppLanguage.en)['fact.fileNumber'],
-        'File #{nr}',
-      );
-      expect(
-        AppStrings.of(
-          AppLanguage.de,
-        ).text('fact.fileNumber', params: {'nr': 'MUC_004'}),
-        'Akte #MUC_004',
-      );
-      expect(
-        AppStrings.of(
-          AppLanguage.en,
-        ).text('fact.fileNumber', params: {'nr': 'MUC_004'}),
-        'File #MUC_004',
-      );
+    test('die Zeile zum Stadtbild nennt jede Stadt in der Sprache der App '
+        '(J172)', () {
+      const Map<String, String> city = <String, String>{'city': 'Rom'};
+      final AppStrings de = AppStrings.of(AppLanguage.de);
+      final AppStrings en = AppStrings.of(AppLanguage.en);
+      expect(de.text('fact.head.viewOver', params: city), 'Blick über Rom');
+      expect(en.text('fact.head.viewOver', params: city), 'View over Rom');
+      expect(de.text('fact.head.photoOf', params: city), 'Foto aus Rom');
+      expect(en.text('fact.head.photoOf', params: city), 'Photo of Rom');
     });
 
     test('die Platzhalterzeile ist je Sprache eine andere', () {
       // `screen-fact.jsx:474`, beide Wortlaute stehen dort. Gegenprobe zu
-      // einer Abschrift, die beide Karten gleich füllt wie bei der
-      // Aktennummer. Aus der Quelle erzeugt: `translations.jsx:929` (DE) und
+      // einer Abschrift, die beide Karten gleich füllt.
+      // Aus der Quelle erzeugt: `translations.jsx:929` (DE) und
       // `:2356` (EN), gelesen in `screen-fact.jsx:674`.
       expect(
         AppStrings.of(AppLanguage.de).text('fact.sourceMissing'),
@@ -1266,17 +1253,8 @@ void main() {
       );
     });
 
-    test('die Aktennummer bleibt aus der PWA-Fläche heraus', () {
-      // Bis P37 galt das für beide Schlüssel. `fact.sourceMissing` führt die
-      // PWA seit ihrem Oktober-Stand selbst (siehe oben); der Schlüssel
-      // gehört deshalb jetzt zur erzeugten Fläche. `fact.fileNumber` hat
-      // die Quelle weiterhin nicht.
+    test('die Platzhalterzeile kommt aus der PWA-Fläche', () {
       for (final language in AppLanguage.values) {
-        expect(AppStrings.of(language).hasText('fact.fileNumber'), isTrue);
-        expect(
-          AppStrings.of(language).textKeys.contains('fact.fileNumber'),
-          isFalse,
-        );
         expect(
           AppStrings.of(language).textKeys.contains('fact.sourceMissing'),
           isTrue,
@@ -1454,7 +1432,7 @@ void main() {
         test(language.code, () {
           final String text = AppStrings.of(
             language,
-          ).text('map.locPrime.bodyTrue');
+          ).text('map.locPrime.details').replaceAll('\n\n', ' ');
           final (
             RegExp collect,
             RegExp submit,
@@ -1473,9 +1451,35 @@ void main() {
         });
       }
 
-      test('der vorläufige Wortlaut aus J84, seit P41 mit dem Fußweg', () {
+      test('der kurze Text und der Link, freigegeben am 23.12. (J173)', () {
+        final AppStrings de = AppStrings.of(AppLanguage.de);
+        final AppStrings en = AppStrings.of(AppLanguage.en);
         expect(
-          AppStrings.of(AppLanguage.de).text('map.locPrime.bodyTrue'),
+          de.text('map.locPrime.short'),
+          'FACT zeigt dir Geschichten in deiner Nähe und prüft beim Sammeln, '
+          'ob du vor Ort bist. Dafür braucht die App deinen Standort.',
+        );
+        expect(
+          de.text('map.locPrime.detailsLink'),
+          'Was mit deinem Standort passiert',
+        );
+        expect(
+          en.text('map.locPrime.short'),
+          'FACT shows you stories nearby and checks that you’re there when '
+          'you collect one. For that, the app needs your location.',
+        );
+        expect(
+          en.text('map.locPrime.detailsLink'),
+          'What happens with your location',
+        );
+      });
+
+      test('der lange Text aus J84 steht Wort für Wort dahinter', () {
+        String details(AppLanguage language) => AppStrings.of(
+          language,
+        ).text('map.locPrime.details').replaceAll('\n\n', ' ');
+        expect(
+          details(AppLanguage.de),
           'Damit FACT dir zeigt, was um dich herum passiert ist, braucht die '
           'App deinen Standort. FACT bekommt ihn nur, wenn du etwas tust, das '
           'ihn braucht. Beim Sammeln prüfen wir damit, ob du vor Ort bist. '
@@ -1486,7 +1490,7 @@ void main() {
           'auf der Karte wählst.',
         );
         expect(
-          AppStrings.of(AppLanguage.en).text('map.locPrime.bodyTrue'),
+          details(AppLanguage.en),
           'To show you what happened right where you are standing, FACT needs '
           'your location. FACT only receives it when you do something that '
           'needs it. When you collect a story, we use it to check that you are '

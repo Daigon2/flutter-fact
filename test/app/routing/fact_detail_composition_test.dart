@@ -2,19 +2,24 @@ import 'dart:io';
 
 import 'package:fact_app/app/routing/app_routes.dart';
 import 'package:fact_app/app/routing/fact_detail_composition.dart';
+import 'package:fact_app/core/localization/app_language.dart';
+import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/language_preference_store.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/app_theme.dart';
+import 'package:fact_app/features/city/application/generated/city_intros.g.dart';
 import 'package:fact_app/features/discovery/presentation/fact_collect_decision.dart';
 import 'package:fact_app/features/facts/application/collected_facts_providers.dart';
 import 'package:fact_app/features/facts/application/fact_providers.dart';
 import 'package:fact_app/features/facts/domain/collected_facts_store.dart';
 import 'package:fact_app/features/facts/domain/entities/fact.dart';
+import 'package:fact_app/features/facts/domain/value_objects/fact_city.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_coordinates.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_id.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_text.dart';
 import 'package:fact_app/features/facts/presentation/fact_collect_gate.dart';
 import 'package:fact_app/features/facts/presentation/pages/fact_page.dart';
+import 'package:fact_app/features/facts/presentation/widgets/fact_story_head.dart';
 import 'package:fact_app/features/settings/application/audio_mode_providers.dart';
 import 'package:fact_app/features/settings/domain/audio_mode_store.dart';
 import 'package:fact_app/map/domain/map_position.dart';
@@ -33,6 +38,96 @@ import '../../support/fake_location.dart';
 /// Geprüft wird, dass er **dieselbe** Regel wie die Karte benutzt und keinen
 /// Grund verliert.
 void main() {
+  group('Das Stadtbild im Kopf (J172)', () {
+    final AppStrings de = AppStrings.of(AppLanguage.de);
+    final AppStrings en = AppStrings.of(AppLanguage.en);
+    Fact of(FactCity? city) =>
+        Fact(id: const FactId(1), content: const FactText(), city: city);
+
+    test('kommt aus der App und nennt die Stadt in beiden Sprachen', () {
+      const FactCity munich = FactCity('München', serverSlug: 'muenchen');
+      final FactCityPicture german = factCityPictureOf(of(munich), de)!;
+      expect(
+        (german.image as AssetImage).assetName,
+        'assets/city/muenchen_1.jpg',
+      );
+      expect(german.caption, 'Blick über München');
+      expect(german.credit.author, 'Andrew Parlette');
+      expect(german.credit.licenseName, 'CC BY 2.0');
+      expect(german.credit.sourceUrl, isNotNull);
+      expect(factCityPictureOf(of(munich), en)!.caption, 'View over Munich');
+    });
+
+    test('gilt für jede Stadt mit Bild, auch ohne Slug vom Server', () {
+      expect(
+        factCityPictureOf(of(const FactCity('Nürnberg')), en)!.caption,
+        'View over Nuremberg',
+      );
+      for (final String slug in cityIntrosBySlug.keys) {
+        for (final AppStrings strings in <AppStrings>[de, en]) {
+          final FactCityPicture? picture = factCityPictureOf(
+            of(FactCity('Egal', serverSlug: slug)),
+            strings,
+          );
+          expect(picture, isNotNull, reason: slug);
+          expect(picture!.credit.author, isNotEmpty, reason: slug);
+          expect(picture.credit.licenseUrl, isNotNull, reason: slug);
+        }
+      }
+    });
+
+    test('ein Bild vom Marktplatz heißt nicht „Blick über“', () {
+      const FactCity city = FactCity('Göttingen');
+      expect(factCityPictureOf(of(city), de)!.caption, 'Foto aus Göttingen');
+      expect(factCityPictureOf(of(city), en)!.caption, 'Photo of Göttingen');
+    });
+
+    test('ohne Stadt und in einer Stadt ohne Bild gibt es keines', () {
+      expect(factCityPictureOf(of(null), de), isNull);
+      expect(factCityPictureOf(of(const FactCity('Bamberg')), de), isNull);
+    });
+
+    testWidgets('aus Karte und Reisebuch ebenso wie über der Jagd', (
+      tester,
+    ) async {
+      for (final Widget Function(BuildContext, GoRouterState) build
+          in <Widget Function(BuildContext, GoRouterState)>[
+            const FactRoute(factId: 1).build,
+            const HuntStoryRoute(factId: 1).build,
+          ]) {
+        final GoRouter router = GoRouter(
+          routes: <RouteBase>[
+            GoRoute(
+              path: '/',
+              builder: (BuildContext context, GoRouterState state) =>
+                  Scaffold(body: build(context, state)),
+            ),
+          ],
+        );
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              factByIdProvider(
+                const FactId(1),
+              ).overrideWith((ref) => of(const FactCity('Passau'))),
+              languagePreferenceStoreProvider.overrideWithValue(
+                InMemoryLanguagePreferenceStore(AppLanguage.de),
+              ),
+            ],
+            child: MaterialApp.router(
+              theme: FactTheme.light(),
+              routerConfig: router,
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(find.text('Blick über Passau'), findsOneWidget);
+        await tester.pumpWidget(const SizedBox.shrink());
+        router.dispose();
+      }
+    });
+  });
+
   const MapPosition fact = MapPosition(latitude: 48, longitude: 11);
 
   /// 0,0001 Grad nördlich sind rund 11 Meter, also im Radius von 50 m.

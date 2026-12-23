@@ -13,8 +13,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Eine Geschichte, wie die Fakt-Seite sie nach der Freigabe zeigt (P107).
 ///
-/// Derselbe Kopf wie bei einem Fakt ohne Bild, dieselbe Kapsel, derselbe Titel,
-/// derselbe Absatz, dieselben Quellen. Was die Seite dazu an Knöpfen hat
+/// Dieselbe Kapsel, derselbe Titel, derselbe Absatz, dieselben Quellen. Im Kopf
+/// steht der Ballon statt eines Bildes: welche Stadt es wird und ob ein Foto
+/// dazukommt, entscheidet sich erst mit der Freigabe (J172). Was die Seite dazu an Knöpfen hat
 /// (Vorlesen, Merken, Sammeln), gehört nicht in eine Vorschau.
 class FactStoryPreview extends ConsumerWidget {
   /// Erzeugt sie.

@@ -542,6 +542,7 @@ class _FactDetail extends StatelessWidget {
         // P104: nach einem Wechsel ist die eigene Geschichte eine fremde.
         final String? account = ref.watch(collectedFactsAccountProvider);
         final bool hasComments = ref.watch(commentsAreOnProvider);
+        final AppStrings strings = ref.watch(appStringsProvider);
         return FactPage(
           factId: FactId(factId),
           userPosition: fix,
@@ -587,6 +588,8 @@ class _FactDetail extends StatelessWidget {
                   ),
                 ),
           tourNote: tourNoteFor(ref, factId),
+          // J172: der Kopf einer Geschichte ohne eigenes Bild.
+          cityPicture: (Fact fact) => factCityPictureOf(fact, strings),
           // F2: ohne den Schalter gibt es weder Knopf noch Frage.
           thenAndNow:
               ref.watch(newFeaturesProvider).contains(NewFeature.thenAndNow)
