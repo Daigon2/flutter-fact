@@ -456,6 +456,14 @@ void main() {
         'map.attribution.osm',
         'map.attribution.hint',
         'map.attribution.openFailed',
+        // F1: Bildnachweis für alle Bilder.
+        'pictureCredit.author',
+        'pictureCredit.noAuthor',
+        'pictureCredit.titleOnly',
+        'pictureCredit.noLicense',
+        'pictureCredit.source',
+        'pictureCredit.mayReveal',
+        'pictureCredit.showAnyway',
         // P95: Bildnachweise der Stadt-Intros. Die PWA hat nur eine Zeile
         // ohne Links (E-265, J89).
         'cityintro.credit.label',

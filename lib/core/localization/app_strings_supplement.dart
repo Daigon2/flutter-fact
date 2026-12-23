@@ -920,6 +920,15 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'map.attribution.hint': 'Öffnet die Urheberrechtsseite von OpenStreetMap',
     'map.attribution.openFailed':
         'Die Seite ließ sich nicht öffnen. Du findest sie unter {address}.',
+    // Bildnachweis für alle Bilder, mit der Zurückhaltung vor einem offenen
+    // Rätsel (F1, E-410, E-413). Die PWA kennt weder Lizenz noch Warnung.
+    'pictureCredit.author': 'Urheber: {author}',
+    'pictureCredit.noAuthor': 'Urheber nicht angegeben',
+    'pictureCredit.titleOnly': '„{title}“',
+    'pictureCredit.noLicense': 'Lizenz nicht angegeben',
+    'pictureCredit.source': 'Quelle: {name}',
+    'pictureCredit.mayReveal': 'Die Quelle kann die Lösung verraten.',
+    'pictureCredit.showAnyway': 'Trotzdem zeigen',
     // Bildnachweise der Stadt-Intros (P95). Die PWA zeigt nur eine Zeile ohne
     // Titel und ohne Links (E-265). Wortlaut vorläufig, J89.
     'cityintro.credit.label': 'Bildnachweis: {credit}',
@@ -1500,6 +1509,13 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'map.attribution.hint': 'Opens the OpenStreetMap copyright page',
     'map.attribution.openFailed':
         "Couldn't open the page. You can find it at {address}.",
+    'pictureCredit.author': 'By {author}',
+    'pictureCredit.noAuthor': 'Author not stated',
+    'pictureCredit.titleOnly': '“{title}”',
+    'pictureCredit.noLicense': 'Licence not stated',
+    'pictureCredit.source': 'Source: {name}',
+    'pictureCredit.mayReveal': 'The source may give the answer away.',
+    'pictureCredit.showAnyway': 'Show it anyway',
     'cityintro.credit.label': 'Image credit: {credit}',
     'cityintro.credit.hint': 'Opens the full credit',
     'cityintro.credit.title': 'Image credit',

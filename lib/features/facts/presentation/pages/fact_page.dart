@@ -8,6 +8,7 @@ import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/css_gradient_geometry.dart';
+import 'package:fact_app/core/widgets/picture_credit.dart';
 import 'package:fact_app/core/widgets/primary_button.dart';
 import 'package:fact_app/features/facts/application/collected_facts_providers.dart';
 import 'package:fact_app/features/facts/application/fact_category.dart';
@@ -25,10 +26,12 @@ import 'package:fact_app/features/facts/presentation/cited_text.dart';
 import 'package:fact_app/features/facts/presentation/fact_category_look.dart';
 import 'package:fact_app/features/facts/presentation/fact_collect_gate.dart';
 import 'package:fact_app/features/facts/presentation/fact_detail_palette.dart';
+import 'package:fact_app/features/facts/presentation/fact_picture_credit.dart';
 import 'package:fact_app/features/facts/presentation/fact_sources.dart';
 import 'package:fact_app/features/facts/presentation/widgets/fact_sheet_parts.dart';
 import 'package:fact_app/features/settings/application/audio_mode_providers.dart';
 import 'package:fact_app/map/domain/map_position.dart';
+import 'package:fact_app/services/links/link_providers.dart';
 import 'package:fact_app/services/location/device_position.dart';
 import 'package:fact_app/services/share/link_sharer.dart';
 import 'package:fact_app/services/share/share_links.dart';
@@ -183,11 +186,13 @@ class FactPage extends ConsumerStatefulWidget {
   /// `bottom: 72` der Bildunterschrift, `:286`.
   static const double heroCaptionBottom = 72;
 
-  /// `bottom: 74` der Urheberangabe, `:294`.
-  static const double heroAttributionBottom = 74;
+  /// So breit darf die Urheberangabe werden. Die Quelle: 72 bei 8 Pixeln
+  /// Schrift, hier im selben Verhältnis zu 11.
+  static const double heroAttributionMaxWidth = 112;
 
-  /// `right: 80` der Bildunterschrift, sobald ein Bild da ist, `:286`.
-  static const double heroCaptionRightWithImage = 80;
+  /// Der rechte Rand der Bildunterschrift, sobald ein Bild da ist. Die Quelle
+  /// lässt 80 Pixel für eine Urheberangabe in 8 Pixeln Schrift.
+  static const double heroCaptionRightWithImage = 136;
 
   /// `left: 16` der Bildunterschrift, `:286`.
   static const double heroCaptionInset = 16;
@@ -1010,6 +1015,9 @@ class _FactPageState extends ConsumerState<FactPage> {
   ) {
     final FactMedia? media = fact.media;
     final String? imageUrl = media?.previewUrl;
+    final PictureCredit? credit = media == null || imageUrl == null
+        ? null
+        : factPictureCreditOf(media, strings);
 
     return SizedBox(
       key: FactPage.heroKey,
@@ -1056,7 +1064,7 @@ class _FactPageState extends ConsumerState<FactPage> {
                     ),
             ),
             ?_heroCaption(content, media, strings, imageUrl != null),
-            if (media?.sourceUrl != null) _heroAttribution(media!),
+            if (credit != null) _heroCredit(credit),
             _navigationRow(context, strings),
             // P96: ein archivierter Fakt lässt sich nicht mehr merken
             // (`set_saved(true)` lehnt ab) und nicht teilen: der Link führte
@@ -1154,36 +1162,29 @@ class _FactPageState extends ConsumerState<FactPage> {
     );
   }
 
-  /// `© {attribution|Wikimedia}`, `:292-299`.
+  /// Urheber und Lizenz als Schild, ein Tipp öffnet den ganzen Nachweis (F1).
   ///
-  /// In der Quelle ein `<a>` auf `hint_media.source_url`. Ohne `url_launcher`
-  /// lässt sich die Seite nicht öffnen, und ein Link, der nichts tut, wäre
-  /// schlechter als die reine Angabe. Die Urheberangabe selbst bleibt, sie ist
-  /// eine Lizenzpflicht und keine Zierde.
-  Widget _heroAttribution(FactMedia media) {
-    final String attribution = media.attribution ?? 'Wikimedia';
-    final String clipped = attribution.length > 20
-        ? attribution.substring(0, 20)
-        : attribution;
-    return Positioned(
-      bottom: FactPage.heroAttributionBottom,
-      right: FactPage.heroCaptionInset,
-      child: ConstrainedBox(
-        // `maxWidth: 72`, `:295`.
-        constraints: const BoxConstraints(maxWidth: 72),
-        child: Text(
-          '© $clipped',
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: FactTypography.mono.copyWith(
-            fontSize: 8,
-            // `rgba(255,255,255,0.28)`, 0.28 * 255 = 71.4.
-            color: const Color(0x47FFFFFF),
-          ),
-        ),
+  /// Die Quelle schreibt „© Wikimedia“ und lässt die Lizenz weg (E-410).
+  /// Das Schild bringt acht Pixel Tippfläche rundum mit, der Abstand gleicht
+  /// sie aus. Es steht auf der Höhe der Bildunterschrift.
+  Widget _heroCredit(PictureCredit credit) => Positioned(
+    bottom:
+        FactPage.heroCaptionBottom -
+        FactPage.heroCaptionScrimPadding.bottom -
+        8,
+    right:
+        FactPage.heroCaptionInset - FactPage.heroCaptionScrimPadding.right - 8,
+    child: ConstrainedBox(
+      constraints: const BoxConstraints(
+        maxWidth: FactPage.heroAttributionMaxWidth + 16,
       ),
-    );
-  }
+      child: PictureCreditBadge(
+        credit: credit,
+        maxLines: 1,
+        onOpenLink: ref.watch(linkOpenerProvider).open,
+      ),
+    ),
+  );
 
   Widget _noticePill(String text) => Semantics(
     liveRegion: true,
