@@ -68,6 +68,7 @@ Weg nach dem Wechsel.
 | `huntResumedProvider` (Meldung „Jagd fortgesetzt“) | **Leck, behoben:** hing an nichts; beobachtet jetzt den Schlüssel (3) | „Hinweis „Jagd fortgesetzt“: huntResumedProvider“ |
 | `passwordRecoveryProvider` | fällt mit dem Ende der Sitzung; ein Merker, keine Daten | `new_password_notifier_test.dart`: „fällt mit dem Ende der Sitzung, …“ |
 | Gerät: `fact_collected.<Konto>`, `fact_saved.<Konto>`, `fact_active_challenge.<Konto>` | `accountDataWipeGuardProvider` löscht beim Verlassen | `account_data_wipe_test.dart` |
+| `kioskNudgeProvider` (P131e), Hinweis auf den Kiosk | beobachtet den Schlüssel (3), Speicher je Konto über `accountScopedKeys` | `kiosk_nudge_provider_test.dart`: „das nächste Konto am selben Gerät bekommt seinen eigenen“ |
 | `creatorDraftProvider` (P66) | Speicher je Konto, `accountScopedKeys` | „Creator-Entwurf: creatorDraftProvider“ |
 | `mySubmissionsProvider` (P66) | beobachtet `creatorAccountProvider` | „Meine Geschichten: mySubmissionsProvider“ |
 | `myBlocksProvider` (P98) | Familie je Konto (1) | „Blockierte Personen: myBlocksProvider“ |
