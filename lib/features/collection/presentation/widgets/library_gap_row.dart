@@ -6,9 +6,8 @@
 ///
 /// Abweichungen von der Quelle:
 ///
-/// * Der Knopf ist `redFill` statt des Verlaufs `#FF6B3D` nach `#E8380D`:
-///   Weiß auf `#FF6B3D` misst 2,8 : 1, die fette 14er Schrift braucht 3 : 1
-///   und bekommt mit `redFill` 4,6 (wie `PrimaryButton`, P57).
+/// * Der Verlauf des Knopfes ist dunkler ([libraryReaderButtonColors], J45):
+///   Weiß auf `#FF6B3D` misst 2,8 : 1.
 /// * Wohin die Karte fliegt, entscheidet der Aufrufer. Die Quelle schaltet
 ///   nur auf den Karten-Reiter (`onNav('map')`), und wer in München steht und
 ///   den Band Göttingen offen hat, sieht dort keine einzige der fehlenden
@@ -19,6 +18,8 @@ import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
+import 'package:fact_app/features/collection/presentation/library_reader_look.dart';
+import 'package:fact_app/features/collection/presentation/widgets/library_whole_word_text.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -68,7 +69,7 @@ class LibraryGapRow extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          Text(
+          LibraryWholeWordText(
             strings.plural(
               'wallet.gapWaiting',
               missing,
@@ -82,22 +83,35 @@ class LibraryGapRow extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: 10),
-          FilledButton(
-            key: buttonKey,
-            onPressed: onFindOnMap,
-            style: FilledButton.styleFrom(
-              backgroundColor: colors.redFill,
-              foregroundColor: const Color(0xFFFFFFFF),
-              minimumSize: const Size(48, 48),
-              padding: const EdgeInsets.symmetric(horizontal: 18),
-              shape: const StadiumBorder(),
-            ),
-            child: Text(
-              '🗺 ${strings.text('wallet.findOnMap')}',
-              style: FactTypography.heading.copyWith(
-                fontWeight: FontWeight.w900,
-                fontSize: 14,
-                color: const Color(0xFFFFFFFF),
+          Semantics(
+            button: true,
+            container: true,
+            child: GestureDetector(
+              key: buttonKey,
+              behavior: HitTestBehavior.opaque,
+              onTap: onFindOnMap,
+              child: Container(
+                constraints: const BoxConstraints(minHeight: 48),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 18,
+                  vertical: 10,
+                ),
+                decoration: libraryRedPillDecoration(),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: <Widget>[
+                    Flexible(
+                      child: LibraryWholeWordText(
+                        '🗺 ${strings.text('wallet.findOnMap')}',
+                        style: FactTypography.heading.copyWith(
+                          fontWeight: FontWeight.w900,
+                          fontSize: 14,
+                          color: const Color(0xFFFFFFFF),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),

@@ -5,7 +5,7 @@
 ///
 /// ## Ein Knopf am Ende der Folge bleibt stehen
 ///
-/// `opacity: prev ? 1 : 0.25` und `background: prev ? gradient : transparent`
+/// `opacity: prev ? 1 : 0.3` und `background: prev ? gradient : transparent`
 /// (`:1768-1772`): der Knopf verschwindet nicht, er wird blass und
 /// durchsichtig. Das ist dieselbe Entscheidung wie beim verschlossenen Kapitel
 /// in `library_chapters_view.dart` und derselbe Grund: eine Fläche, die
@@ -13,15 +13,18 @@
 ///
 /// ## Die Seitenzahl zählt den Zusammenhang, nicht den Band
 ///
-/// `{pageInTotal} / {totalInContext}` (`:1783`). Wer Kapitel III öffnet, sieht
-/// hier „1 / 4" und nicht „7 / 23". Warum das kein Widerspruch zur Seitenzahl
+/// Wer Kapitel III öffnet, sieht hier „S. 1 / 4" und nicht „S. 7 / 23". Warum das kein Widerspruch zur Seitenzahl
 /// in der Kapitelliste ist, steht im Kopf von `library_reader.dart`.
 library;
+
+import 'dart:math' as math;
 
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/typography.dart';
+import 'package:fact_app/core/widgets/longest_word.dart';
 import 'package:fact_app/features/collection/application/library_reader.dart';
+import 'package:fact_app/features/collection/presentation/library_look.dart';
 import 'package:fact_app/features/collection/presentation/library_reader_look.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -72,53 +75,88 @@ class LibraryReaderFooter extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final AppStrings strings = ref.watch(appStringsProvider);
 
-    return DecoratedBox(
+    final String counter = strings.text(
+      'wallet.pageOf',
+      params: <String, String>{'n': '${page.number}', 'total': '${page.count}'},
+    );
+    final Widget previous = _TurnButton(
+      disabledInk: palette.metaInk,
+      buttonKey: previousKey,
+      label: strings.text('reader.prev'),
+      chevron: '‹',
+      chevronLeading: true,
+      onTap: onPrevious,
+    );
+    final Widget next = _TurnButton(
+      disabledInk: palette.metaInk,
+      buttonKey: nextKey,
+      label: strings.text('reader.next'),
+      chevron: '›',
+      chevronLeading: false,
+      onTap: onNext,
+    );
+    final Widget count = _Counter(
+      page: page,
+      text: counter,
+      ink: palette.metaInk,
+    );
+
+    return Container(
+      constraints: const BoxConstraints(minHeight: libraryReaderFooterHeight),
+      padding: libraryReaderFooterPadding.copyWith(
+        bottom: math.max(
+          libraryReaderFooterPadding.bottom,
+          MediaQuery.paddingOf(context).bottom,
+        ),
+      ),
       decoration: BoxDecoration(
         color: palette.footer,
         border: Border(
           top: BorderSide(color: cityColor.withAlpha(borderAlpha)),
         ),
       ),
-      child: Padding(
-        // Die Tab-Leiste schwebt über der Seite (`extendBody` in `AppShell`),
-        // ihre Höhe kommt als unterer Rand an. In der PWA deckt der Lesemodus
-        // die Leiste zu (`zIndex: 200`); hier bleibt sie stehen, und die
-        // Knöpfe rücken darüber (E-118).
-        padding: libraryReaderFooterPadding.copyWith(
-          bottom:
-              libraryReaderFooterPadding.bottom +
-              MediaQuery.paddingOf(context).bottom,
-        ),
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(
-            minHeight: libraryReaderFooterHeight,
-          ),
-          child: Row(
+      child: LayoutBuilder(
+        builder: (BuildContext context, BoxConstraints constraints) {
+          final double needed =
+              _TurnButton.widthOf(context, strings.text('reader.prev')) +
+              _TurnButton.widthOf(context, strings.text('reader.next')) +
+              _Counter.widthOf(context, counter);
+          if (needed <= constraints.maxWidth) {
+            return Row(
+              children: <Widget>[
+                previous,
+                Expanded(child: count),
+                next,
+              ],
+            );
+          }
+          // Bei großer Schrift steht die Seitenzahl über den Knöpfen; in einer
+          // Reihe lief sie um 73 Pixel über den Rand (E-360).
+          return Column(
+            mainAxisSize: MainAxisSize.min,
             children: <Widget>[
-              _TurnButton(
-                buttonKey: previousKey,
-                label: strings.text('reader.prev'),
-                chevron: '‹',
-                chevronLeading: true,
-                onTap: onPrevious,
-              ),
-              Expanded(
-                child: _Counter(
-                  page: page,
-                  strings: strings,
-                  ink: palette.pageNumberInk,
-                ),
-              ),
-              _TurnButton(
-                buttonKey: nextKey,
-                label: strings.text('reader.next'),
-                chevron: '›',
-                chevronLeading: false,
-                onTap: onNext,
+              count,
+              const SizedBox(height: 6),
+              Row(
+                children: <Widget>[
+                  Expanded(
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: FittedBox(fit: BoxFit.scaleDown, child: previous),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Align(
+                      alignment: Alignment.centerRight,
+                      child: FittedBox(fit: BoxFit.scaleDown, child: next),
+                    ),
+                  ),
+                ],
               ),
             ],
-          ),
-        ),
+          );
+        },
       ),
     );
   }
@@ -126,17 +164,25 @@ class LibraryReaderFooter extends ConsumerWidget {
 
 /// Die Seitenzahl mit ihrem Balken (`screen-wallet.jsx:1777-1786`).
 class _Counter extends StatelessWidget {
-  const _Counter({
-    required this.page,
-    required this.strings,
-    required this.ink,
-  });
+  const _Counter({required this.page, required this.text, required this.ink});
 
   final LibraryReaderPage page;
-  final AppStrings strings;
 
-  /// Die Schriftfarbe der Seitenzahl, [LibraryReaderPalette.pageNumberInk].
+  /// „S. 2 / 3“.
+  final String text;
+
+  /// Die Farbe der Seitenzahl und des Balkens.
   final Color ink;
+
+  static final TextStyle _style = FactTypography.mono.copyWith(
+    fontSize: 12,
+    fontWeight: FontWeight.w600,
+    letterSpacing: 0.5,
+  );
+
+  /// Wie breit die Seitenzahl in einer Zeile wird, mit etwas Luft.
+  static double widthOf(BuildContext context, String text) =>
+      longestWordWidth(context, text.replaceAll(' ', '\u00A0'), _style) + 12;
 
   @override
   Widget build(BuildContext context) {
@@ -148,21 +194,17 @@ class _Counter extends StatelessWidget {
     final double progress = page.count > 0 ? page.number / page.count : 0;
 
     return Column(
-      mainAxisAlignment: MainAxisAlignment.center,
+      mainAxisSize: MainAxisSize.min,
       children: <Widget>[
         Text(
-          '${page.number} / ${page.count}',
+          text,
           key: LibraryReaderFooter.counterKey,
-          style: FactTypography.mono.copyWith(
-            fontSize: 10,
-            fontWeight: FontWeight.w600,
-            letterSpacing: 1,
-            color: ink,
-          ),
+          textAlign: TextAlign.center,
+          style: _style.copyWith(color: ink),
         ),
         const SizedBox(height: 4),
         ClipRRect(
-          borderRadius: BorderRadius.circular(libraryReaderProgressHeight / 2),
+          borderRadius: BorderRadius.circular(2),
           child: SizedBox(
             key: LibraryReaderFooter.progressKey,
             width: libraryReaderProgressWidth,
@@ -172,7 +214,7 @@ class _Counter extends StatelessWidget {
               child: FractionallySizedBox(
                 alignment: Alignment.centerLeft,
                 widthFactor: progress,
-                child: const ColoredBox(color: libraryReaderPageNumberColor),
+                child: ColoredBox(color: ink),
               ),
             ),
           ),
@@ -185,6 +227,7 @@ class _Counter extends StatelessWidget {
 /// Einer der beiden Blätter-Knöpfe (`screen-wallet.jsx:1765-1799`).
 class _TurnButton extends StatelessWidget {
   const _TurnButton({
+    required this.disabledInk,
     required this.buttonKey,
     required this.label,
     required this.chevron,
@@ -192,76 +235,91 @@ class _TurnButton extends StatelessWidget {
     required this.onTap,
   });
 
+  /// Die Schrift ohne Nachbarseite. Weiß wie in der Quelle wäre auf dem
+  /// hellen Papier nicht zu sehen.
+  final Color disabledInk;
+
   final Key buttonKey;
   final String label;
   final String chevron;
   final bool chevronLeading;
   final VoidCallback? onTap;
 
+  static const TextStyle _labelStyle = TextStyle(
+    fontFamily: FactFont.display,
+    fontWeight: FontWeight.w900,
+    fontSize: 13,
+    letterSpacing: 0.3,
+    color: Colors.white,
+  );
+
+  static const TextStyle _chevronStyle = TextStyle(
+    fontFamily: FactFont.display,
+    fontWeight: FontWeight.w900,
+    fontSize: 18,
+    height: 1,
+    color: Colors.white,
+  );
+
+  static const double _gap = 6;
+  static const double _side = 16;
+
+  /// Wie breit der Knopf mit [label] wird, samt Rand.
+  static double widthOf(BuildContext context, String label) =>
+      longestWordWidth(context, label, _labelStyle) +
+      longestWordWidth(context, '›', _chevronStyle) +
+      _gap +
+      2 * _side +
+      2;
+
   @override
   Widget build(BuildContext context) {
     final bool enabled = onTap != null;
-
+    final Color ink = enabled ? Colors.white : disabledInk;
     final Widget chevronText = Text(
       chevron,
-      style: const TextStyle(
-        fontFamily: FactFont.display,
-        fontWeight: FontWeight.w900,
-        fontSize: 18,
-        height: 1,
-        color: Colors.white,
-      ),
-    );
-
-    final Widget labelText = Text(
-      label.toUpperCase(),
-      style: const TextStyle(
-        fontFamily: FactFont.display,
-        fontWeight: FontWeight.w900,
-        fontSize: 10,
-        letterSpacing: 0.5,
-        color: Colors.white,
-      ),
+      style: _chevronStyle.copyWith(color: ink),
     );
 
     return Opacity(
       opacity: enabled ? 1 : libraryReaderDisabledOpacity,
       child: Semantics(
-        button: enabled,
+        button: true,
         enabled: enabled,
+        container: true,
         label: label,
         excludeSemantics: true,
+        onTap: onTap,
         child: GestureDetector(
           key: buttonKey,
+          behavior: HitTestBehavior.opaque,
           onTap: onTap,
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(999),
-              gradient: enabled
-                  ? const LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: libraryReaderButtonColors,
-                    )
-                  : null,
-              border: Border.all(
-                color: enabled
-                    ? libraryReaderBrandDark
-                    : const Color(0x00000000),
-              ),
+          child: Container(
+            margin: libraryTapMargin,
+            constraints: const BoxConstraints(minHeight: 44),
+            padding: const EdgeInsets.symmetric(
+              horizontal: _side,
+              vertical: 10,
             ),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: <Widget>[
-                  if (chevronLeading) chevronText,
-                  if (chevronLeading) const SizedBox(width: 6),
-                  labelText,
-                  if (!chevronLeading) const SizedBox(width: 6),
-                  if (!chevronLeading) chevronText,
-                ],
-              ),
+            decoration: enabled
+                ? libraryRedPillDecoration(
+                    shadows: const <BoxShadow>[
+                      BoxShadow(
+                        color: Color(0x4DE8380D),
+                        offset: Offset(0, 2),
+                        blurRadius: 6,
+                      ),
+                    ],
+                  )
+                : null,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              spacing: _gap,
+              children: <Widget>[
+                if (chevronLeading) chevronText,
+                Text(label, style: _labelStyle.copyWith(color: ink)),
+                if (!chevronLeading) chevronText,
+              ],
             ),
           ),
         ),

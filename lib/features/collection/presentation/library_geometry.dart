@@ -12,13 +12,12 @@ import 'package:fact_app/features/collection/application/library_shelf.dart';
 /// Wie viele Bände in einer Reihe stehen (`screen-wallet.jsx:933`).
 const int libraryBooksPerRow = 4;
 
-/// Wie viele Reihen das Regal mindestens zeigt (`screen-wallet.jsx:935`).
+/// Wie viele Reihen das Regal mindestens zeigt: `if (!chunks.length)
+/// chunks.push([])`.
 ///
-/// `while (chunks.length < 2) chunks.push([])`. Ein Regal mit einer Stadt hat
-/// damit eine Reihe mit einem Buch und drei Leerplätzen, plus eine zweite
-/// Reihe mit vier Leerplätzen. Das ist Absicht und kein Zufall der Quelle: das
-/// Regal soll nach etwas aussehen, das noch zu füllen ist.
-const int libraryMinimumRows = 2;
+/// Bis P123 waren es zwei, nach einem älteren Stand der Quelle. Ein Regal mit
+/// einer Stadt zeigte dann sieben leere Plätze.
+const int libraryMinimumRows = 1;
 
 /// Die kleinste Höhe eines Buchrückens (`screen-wallet.jsx:799`).
 const double libraryBookMinHeight = 165;

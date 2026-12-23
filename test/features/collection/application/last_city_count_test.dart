@@ -66,7 +66,7 @@ void main() {
     expect(container.read(knownCityCountProvider), 0);
   });
 
-  test('ein geladenes Regal schreibt seine Länge ans Gerät', () async {
+  test('ein geladenes Regal schreibt seine Städtezahl ans Gerät', () async {
     await KeyValueLastCityCountStore(device).write('a', 3);
     final ProviderContainer container = start(
       collected: <int>[],
@@ -92,6 +92,15 @@ void main() {
               palette: walletCityDefault,
               hasOwnPalette: false,
               collected: 1,
+              total: 2,
+            ),
+            // Zählt nicht: dort ist noch nichts gesammelt.
+            const LibraryVolume(
+              cityKey: 'rom',
+              name: 'Rom',
+              palette: walletCityDefault,
+              hasOwnPalette: false,
+              collected: 0,
               total: 2,
             ),
           ],

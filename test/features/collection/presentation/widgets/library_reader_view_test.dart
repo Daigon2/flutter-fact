@@ -23,8 +23,10 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../../../support/accessibility.dart';
 import '../../../../support/app_fonts.dart';
 import '../../../../support/text_contrast.dart';
+import '../../../../support/text_layout.dart';
 import '../../kiosk_covers.dart';
 
 /// Die Buchseite, `02_Frontend/app/screen-wallet.jsx:1413-1824`.
@@ -88,9 +90,15 @@ void main() {
     double bottomBar = 0,
     LibraryVolume? volume,
     Widget? Function(Fact fact)? moderation,
+    Size size = const Size(390, 1200),
+    double textScale = 1,
+    double initialOffset = 0,
+    ValueChanged<double>? onScrolled,
   }) async {
+    tester.platformDispatcher.textScaleFactorTestValue = textScale;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
     tester.view
-      ..physicalSize = const Size(390, 1200) * 3
+      ..physicalSize = size * 3
       ..padding = FakeViewPadding(bottom: bottomBar * 3)
       ..viewPadding = FakeViewPadding(bottom: bottomBar * 3)
       ..devicePixelRatio = 3;
@@ -115,6 +123,8 @@ void main() {
               onBack: onBack,
               onOpenFact: onOpenFact ?? (FactId _) {},
               moderation: moderation,
+              initialOffset: initialOffset,
+              onScrolled: onScrolled,
             ),
           ),
         ),
@@ -334,9 +344,7 @@ void main() {
       );
     });
 
-    testWidgets('der dritte Absatz ist kursiv und leicht durchsichtig', (
-      tester,
-    ) async {
+    testWidgets('der dritte Absatz ist kursiv und deckend', (tester) async {
       await pumpReader(
         tester,
         page: single(
@@ -351,12 +359,8 @@ void main() {
         FontStyle.italic,
       );
       expect(
-        tester
-            .widget<Opacity>(
-              find.descendant(of: paragraph, matching: find.byType(Opacity)),
-            )
-            .opacity,
-        0.88,
+        find.descendant(of: paragraph, matching: find.byType(Opacity)),
+        findsNothing,
       );
     });
 
@@ -458,6 +462,156 @@ void main() {
     });
   });
 
+  // P123: Größen und Farben nach dem Oktober-Prototyp.
+  group('wie im Prototyp (P123)', () {
+    LibraryReaderPage middle({String? body}) => LibraryReaderPage(
+      fact: factWith(
+        id: 2,
+        title: 'Persönlichkeiten am Marienplatz',
+        category: 'pers',
+        body: body ?? 'Ein Turm stand hier.',
+        bodyExtra: 'Ein zweiter Absatz mit genug Text darin.',
+        bodyBackground: 'Hintergrund.',
+        bodyToday: 'Heute steht er noch.',
+      ),
+      number: 12,
+      count: 23,
+      previous: factWith(id: 1),
+      next: factWith(id: 3),
+    );
+
+    double sizeOf(WidgetTester tester, Finder text) =>
+        tester.widget<Text>(text).style!.fontSize!;
+
+    for (final Brightness brightness in Brightness.values) {
+      testWidgets('Barrierefreiheit, ${brightness.name}', (tester) async {
+        await pumpReader(
+          tester,
+          page: middle(),
+          onBack: () {},
+          brightness: brightness,
+        );
+        await expectMeetsGuidelines(tester);
+      });
+    }
+
+    testWidgets('die Größen stimmen', (tester) async {
+      await pumpReader(tester, page: middle());
+
+      for (final String text in <String>[
+        'Ein zweiter Absatz mit genug Text darin.',
+        'Hintergrund.',
+        'Heute steht er noch.',
+      ]) {
+        expect(sizeOf(tester, find.text(text)), 16, reason: text);
+      }
+      expect(sizeOf(tester, find.byKey(LibraryReaderView.bodyKey)), 16);
+      expect(sizeOf(tester, find.byKey(LibraryReaderView.titleKey)), 27);
+      expect(sizeOf(tester, find.text('ZURÜCK')), 13);
+      expect(sizeOf(tester, find.text('Vorherige')), 13);
+      expect(sizeOf(tester, find.text('S. 12 / 23')), 12);
+      expect(sizeOf(tester, find.textContaining('PERSÖNLICHKEITEN')), 12);
+    });
+
+    testWidgets('dunkel stehen Titel und Initiale im hellen Ton der Stadt', (
+      tester,
+    ) async {
+      await pumpReader(tester, page: middle(), brightness: Brightness.dark);
+
+      final Text body = tester.widget<Text>(
+        find.byKey(LibraryReaderView.bodyKey),
+      );
+      expect(
+        tester
+            .widget<Text>(find.byKey(LibraryReaderView.titleKey))
+            .style!
+            .color,
+        const Color(0xFF3B82F6),
+      );
+      expect(
+        ((body.textSpan! as TextSpan).children!.first as TextSpan).style!.color,
+        const Color(0xFF3B82F6),
+      );
+    });
+
+    testWidgets('die Fußleiste endet am Bildschirmrand', (tester) async {
+      await pumpReader(tester, page: middle());
+      expect(tester.getSize(find.byType(LibraryReaderFooter)).height, 78);
+    });
+
+    for (final double scale in <double>[1, 2, 2.3, 3]) {
+      for (final Size size in const <Size>[Size(390, 844), Size(320, 640)]) {
+        testWidgets('E-360: Schrift $scale auf ${size.width}: nichts bricht, '
+            'nichts liegt übereinander', (tester) async {
+          await pumpReader(
+            tester,
+            page: middle(
+              body: 'Sehenswürdigkeiten gibt es hier seit Jahrhunderten.',
+            ),
+            size: size,
+            textScale: scale,
+          );
+          expect(tester.takeException(), isNull);
+          expect(wordsBrokenApart(), isEmpty);
+          expect(textsSmallerThan(11), isEmpty);
+          expect(find.textContaining('PERSÖNLICHKEITEN'), findsOneWidget);
+          for (final RenderParagraph text in paragraphsWithText()) {
+            expect(text.didExceedMaxLines, isFalse);
+          }
+        });
+      }
+    }
+  });
+
+  group('Stelle auf der Seite (P123)', () {
+    LibraryReaderPage pageOf(int id) => single(
+      factWith(id: id, body: 'Ein sehr langer Absatz über den Turm. ' * 80),
+    );
+    double offset(WidgetTester tester) => tester
+        .state<ScrollableState>(
+          find.descendant(
+            of: find.byKey(LibraryReaderView.scrollKey),
+            matching: find.byType(Scrollable),
+          ),
+        )
+        .position
+        .pixels;
+
+    testWidgets('E-363: die nächste Seite beginnt oben', (tester) async {
+      await pumpReader(tester, page: pageOf(1), size: const Size(390, 640));
+      await tester.drag(
+        find.byKey(LibraryReaderView.scrollKey),
+        const Offset(0, -300),
+      );
+      await tester.pumpAndSettle();
+      expect(offset(tester), greaterThan(200));
+
+      await pumpReader(tester, page: pageOf(2), size: const Size(390, 640));
+      expect(offset(tester), 0);
+    });
+
+    testWidgets('sie schlägt an der gemerkten Stelle auf und meldet jede '
+        'neue', (tester) async {
+      final List<double> reported = <double>[];
+      await pumpReader(
+        tester,
+        page: pageOf(1),
+        size: const Size(390, 640),
+        initialOffset: 250,
+        onScrolled: reported.add,
+      );
+      expect(offset(tester), 250);
+
+      await tester.drag(
+        find.byKey(LibraryReaderView.scrollKey),
+        const Offset(0, -200),
+      );
+      await tester.pumpAndSettle();
+      expect(reported.last, offset(tester));
+      expect(reported.last, greaterThan(350));
+    });
+  });
+
   group('Blättern', () {
     LibraryReaderPage middle() => LibraryReaderPage(
       fact: factWith(id: 20, title: 'Mitte'),
@@ -470,7 +624,7 @@ void main() {
     testWidgets('die Seitenzahl nennt Stand und Umfang', (tester) async {
       await pumpReader(tester, page: middle());
 
-      expect(find.text('2 / 3'), findsOneWidget);
+      expect(find.text('S. 2 / 3'), findsOneWidget);
     });
 
     testWidgets('E-118: die Blätter-Knöpfe stehen über der Tab-Leiste', (
@@ -549,7 +703,7 @@ void main() {
               ),
             )
             .opacity,
-        0.25,
+        0.3,
         reason: 'Der Knopf verschwindet nicht, er wird blass.',
       );
     });

@@ -7,9 +7,12 @@ library;
 import 'package:fact_app/core/async/detached_work.dart';
 import 'package:fact_app/features/collection/application/avatar_patches.dart';
 import 'package:fact_app/features/collection/application/library_categories.dart';
+import 'package:fact_app/features/collection/application/library_city_key.dart';
 import 'package:fact_app/features/collection/application/library_reader.dart';
 import 'package:fact_app/features/collection/application/library_shelf.dart';
+import 'package:fact_app/features/collection/domain/entities/last_read.dart';
 import 'package:fact_app/features/collection/domain/repositories/last_city_count_store.dart';
+import 'package:fact_app/features/collection/domain/repositories/last_read_store.dart';
 import 'package:fact_app/features/facts/application/collected_facts_providers.dart';
 import 'package:fact_app/features/facts/application/fact_providers.dart';
 import 'package:fact_app/features/facts/application/saved_facts_providers.dart';
@@ -63,24 +66,31 @@ final FutureProvider<List<LibraryVolume>> libraryShelfProvider =
       // dieses Kontos am Gerät schon gelöscht.
       if (ref.mounted && ref.read(collectedFactsAccountProvider) == account) {
         reportDetached(
-          ref.read(lastCityCountStoreProvider).write(account, shelf.length),
+          ref
+              .read(lastCityCountStoreProvider)
+              .write(account, _visitedCities(shelf)),
           origin: 'collection.last_city_count',
         );
       }
       return shelf;
     });
 
+/// Städte, in denen schon etwas gesammelt ist (`visitedCityN` der Quelle).
+int _visitedCities(List<LibraryVolume> shelf) =>
+    shelf.where((LibraryVolume volume) => volume.collected > 0).length;
+
 /// Die zuletzt berechnete Zahl der Städte je Konto. Die Komposition setzt den
 /// Gerätespeicher ein.
 final Provider<LastCityCountStore> lastCityCountStoreProvider =
     Provider<LastCityCountStore>((ref) => InMemoryLastCityCountStore());
 
-/// Wie viele Städte einen Band haben, oder `null` für „unbekannt“: die Fakten
-/// fehlen, und dieses Gerät kannte sie nie (P117, E-330).
+/// In wie vielen Städten schon etwas gesammelt ist, oder `null` für
+/// „unbekannt“: die Fakten fehlen, und dieses Gerät kannte sie nie (P117,
+/// E-330).
 final Provider<int?> knownCityCountProvider = Provider<int?>((ref) {
-  final int? current = ref.watch(libraryShelfProvider).value?.length;
-  if (current != null) {
-    return current;
+  final List<LibraryVolume>? shelf = ref.watch(libraryShelfProvider).value;
+  if (shelf != null) {
+    return _visitedCities(shelf);
   }
   if (ref.watch(collectedFactsProvider).isEmpty) {
     return 0;
@@ -88,6 +98,59 @@ final Provider<int?> knownCityCountProvider = Provider<int?>((ref) {
   return ref
       .watch(lastCityCountStoreProvider)
       .read(ref.watch(collectedFactsAccountProvider));
+});
+
+/// Die zuletzt gelesene Seite je Konto. Die Komposition setzt den
+/// Gerätespeicher ein.
+final Provider<LastReadStore> lastReadStoreProvider = Provider<LastReadStore>(
+  (ref) => InMemoryLastReadStore(),
+);
+
+/// Wo dieses Konto zuletzt gelesen hat (P123, E-80).
+final NotifierProvider<LastReadNotifier, LastRead?> lastReadProvider =
+    NotifierProvider<LastReadNotifier, LastRead?>(LastReadNotifier.new);
+
+/// Führt [lastReadProvider].
+final class LastReadNotifier extends Notifier<LastRead?> {
+  @override
+  LastRead? build() => ref
+      .watch(lastReadStoreProvider)
+      .read(ref.watch(collectedFactsAccountProvider));
+
+  /// Merkt sich die Seite zu [factId]. Dieselbe Seite behält ihre Stelle,
+  /// wenn kein [offset] dabei ist.
+  Future<void> remember(int factId, {double? offset}) async {
+    final LastRead? before = state;
+    final LastRead now = LastRead(
+      factId,
+      offset: offset ?? (before?.factId == factId ? before!.offset : 0),
+    );
+    if (now == before) {
+      return;
+    }
+    state = now;
+    await ref
+        .read(lastReadStoreProvider)
+        .write(ref.read(collectedFactsAccountProvider), now);
+  }
+}
+
+/// Der Fakt für „Weiterlesen“, oder `null`. Nur, was gesammelt ist und in
+/// einem Band steht, lässt sich aufschlagen.
+final Provider<Fact?> lastReadFactProvider = Provider<Fact?>((ref) {
+  final int? factId = ref.watch(
+    lastReadProvider.select((LastRead? last) => last?.factId),
+  );
+  if (factId == null ||
+      !ref.watch(collectedFactsProvider).contains(FactId(factId))) {
+    return null;
+  }
+  return (ref.watch(travelBookFactsProvider).value ?? const <Fact>[])
+      .where(
+        (Fact fact) =>
+            fact.id.value == factId && libraryCityKeyOf(fact) != null,
+      )
+      .firstOrNull;
 });
 
 /// Die sechs Kapitel eines Bands.
@@ -197,46 +260,11 @@ final Provider<int> collectedFactCountProvider = Provider<int>((ref) {
   return collected.where(known.contains).length;
 });
 
-/// Wonach der Lesemodus blättert, als Schlüssel einer Provider-Familie.
-///
-/// Eine eigene Klasse und kein Record: die Familie braucht Wertgleichheit,
-/// damit Riverpod denselben Zustand wiederfindet, und der Rest dieses Projekts
-/// schreibt Wertobjekte aus (`FactId`, `LibraryChapter`). Ein Record könnte das
-/// auch, wäre hier aber die einzige Stelle mit dieser Bauform.
-final class LibraryReaderKey {
-  /// [categoryKey] `null` blättert durch den ganzen Band.
-  const LibraryReaderKey({required this.cityKey, this.categoryKey});
-
-  /// Der Band.
-  final String cityKey;
-
-  /// Das Kapitel, oder `null` für den ganzen Band.
-  final String? categoryKey;
-
-  /// Der Zusammenhang, in dem geblättert wird.
-  LibraryReaderScope get scope => categoryKey == null
-      ? LibraryReaderScope.volume
-      : LibraryReaderScope.chapter;
-
-  @override
-  bool operator ==(Object other) =>
-      other is LibraryReaderKey &&
-      other.cityKey == cityKey &&
-      other.categoryKey == categoryKey;
-
-  @override
-  int get hashCode => Object.hash(cityKey, categoryKey);
-
-  @override
-  String toString() => 'LibraryReaderKey($cityKey, ${categoryKey ?? '*'})';
-}
-
-/// Die Blätterfolge des Lesemodus.
+/// Die Seiten des Buchs einer Stadt, in der Folge von [libraryReaderOrder].
 ///
 /// Getrennt von [libraryChaptersProvider], obwohl beide über dieselben Fakten
-/// laufen: die Kapitelliste braucht **Zähler** über alle Kategorien, der
-/// Lesemodus braucht die **Fakten** einer einzigen, sortiert. Aus Zählern
-/// bekommt man keine Nachbarseite.
+/// laufen: die Kapitelliste braucht **Zähler**, der Lesemodus die **Fakten**
+/// selbst. Aus Zählern bekommt man keine Nachbarseite.
 ///
 /// ## Der einzige synchrone Provider dieser Datei, und das ist Absicht
 ///
@@ -254,18 +282,12 @@ final class LibraryReaderKey {
 /// geladen sind. Ein `await` auf ein erfülltes Future ist hier also kein
 /// Warten, sondern nur ein verlorener Bildaufbau. `.value ?? const []` liest
 /// denselben Zustand ohne ihn.
-final libraryReaderOrderProvider =
-    Provider.family<List<Fact>, LibraryReaderKey>((ref, key) {
-      final List<Fact> facts =
-          ref.watch(travelBookFactsProvider).value ?? const <Fact>[];
-      final Set<int> collected = ref
-          .watch(collectedFactsProvider)
-          .map((FactId id) => id.value)
-          .toSet();
-      return libraryReaderOrder(
-        facts: facts,
-        cityKey: key.cityKey,
-        collected: collected,
-        categoryKey: key.categoryKey,
-      );
-    });
+final libraryReaderOrderProvider = Provider.family<List<Fact>, String>(
+  (ref, String cityKey) => libraryReaderOrder(
+    facts: ref.watch(travelBookFactsProvider).value ?? const <Fact>[],
+    cityKey: cityKey,
+    collected: <int>[
+      for (final FactId id in ref.watch(collectedFactsProvider)) id.value,
+    ],
+  ),
+);

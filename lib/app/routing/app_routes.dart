@@ -60,6 +60,7 @@ import 'package:fact_app/app/puzzles/hunt_puzzle_page.dart';
 import 'package:fact_app/app/routing/fact_detail_composition.dart';
 import 'package:fact_app/app/shell/app_shell.dart';
 import 'package:fact_app/app/shell/branch_cross_fade.dart';
+import 'package:fact_app/app/shell/reading_mode.dart';
 import 'package:fact_app/app/shell/shell_tab.dart';
 import 'package:fact_app/app/shell/tab_overview_requests.dart';
 import 'package:fact_app/core/async/detached_work.dart';
@@ -67,6 +68,7 @@ import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/features/challenges/presentation/pages/challenges_page.dart';
 import 'package:fact_app/features/challenges/presentation/widgets/hunt_pill.dart';
 import 'package:fact_app/features/city/application/city_providers.dart';
+import 'package:fact_app/features/city/application/current_city_providers.dart';
 import 'package:fact_app/features/city/domain/entities/city.dart';
 import 'package:fact_app/features/city/presentation/pages/city_picture_credits_page.dart';
 import 'package:fact_app/features/collection/application/library_city_key.dart';
@@ -534,6 +536,12 @@ class CollectionRoute extends GoRouteData with $CollectionRoute {
       final String? account = ref.watch(collectedFactsAccountProvider);
       return CollectionPage(
         overviewRequests: overviewRequests,
+        // P123: ihr Buch steht im Regal, solange nichts gesammelt ist.
+        currentCityKey: switch (ref.watch(currentCityProvider)) {
+          final City city => libraryCityKeyOfName(city.slug),
+          null => null,
+        },
+        onReadingChanged: ref.read(readingModeProvider.notifier).report,
         ownRank: ref.watch(ownRankProvider),
         onOpenRanking: () => const ProfileRoute().go(context),
         onOpenUncollected: (Fact fact) => _openSaved(context, ref, fact),

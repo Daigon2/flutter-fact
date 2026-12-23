@@ -176,3 +176,33 @@ List<LibraryVolume> libraryShelfOf({
       ),
   ];
 }
+
+/// Teilt die Bände auf: ins Regal gehören die Städte, in denen schon etwas
+/// gesammelt ist, der Rest hinter „N weitere Städte entdecken“ (P123).
+///
+/// Wer noch nichts hat, sieht das Buch von [currentCityKey], sonst das der
+/// ersten Stadt, damit das Regal nie leer ist.
+({List<LibraryVolume> onShelf, List<LibraryVolume> more}) libraryShelfSplit(
+  List<LibraryVolume> volumes, {
+  String? currentCityKey,
+}) {
+  List<LibraryVolume> onShelf = <LibraryVolume>[
+    for (final LibraryVolume volume in volumes)
+      if (volume.collected > 0) volume,
+  ];
+  if (onShelf.isEmpty && volumes.isNotEmpty) {
+    onShelf = <LibraryVolume>[
+      volumes.firstWhere(
+        (LibraryVolume volume) => volume.cityKey == currentCityKey,
+        orElse: () => volumes.first,
+      ),
+    ];
+  }
+  return (
+    onShelf: onShelf,
+    more: <LibraryVolume>[
+      for (final LibraryVolume volume in volumes)
+        if (!onShelf.contains(volume)) volume,
+    ],
+  );
+}

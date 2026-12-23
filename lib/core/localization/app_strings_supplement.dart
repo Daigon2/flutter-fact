@@ -476,14 +476,6 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     // deshalb in der Ergänzung und nicht bei der Zählerplatte.
     'wallet.shelfVolumeLabel': '{city} öffnen, {collected} von {total}',
 
-    // Das Abzeichen oben auf dem Stadt-Cover,
-    // `screen-wallet.jsx:531`: der Text `FACT Reiseführer` steht
-    // dort **hartcodiert im JSX**, ohne `t()` und ohne
-    // Schlüssel. Nach E-61 ist das ein Defekt und keine
-    // Parität, deshalb steht der englische Wert übersetzt in der
-    // anderen Karte.
-    'wallet.coverBrand': 'FACT Reiseführer',
-
     // Der Platzhalter der Kachel „seit" auf dem Cover,
     // `screen-wallet.jsx:551`:
     // `firstFoundTs ? wltFormatDateShort(firstFoundTs) : '—'`.
@@ -1138,7 +1130,6 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'challenge.huntPause.difficulty.mittel': 'medium',
     'challenge.huntPause.difficulty.schwer': 'hard',
     'wallet.shelfVolumeLabel': 'Open {city}, {collected} of {total}',
-    'wallet.coverBrand': 'FACT Travel Guide',
     'wallet.statSincePlaceholder': '—',
     'medal.name.collector': 'Story Collector',
     'medal.name.globetrotter': 'Globetrotter',

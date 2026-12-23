@@ -15,9 +15,13 @@ import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/features/challenges/presentation/pages/challenges_page.dart';
 import 'package:fact_app/features/collection/presentation/pages/collection_page.dart';
 import 'package:fact_app/features/collection/presentation/widgets/library_book_spine.dart';
+import 'package:fact_app/features/collection/presentation/widgets/library_chapters_view.dart';
 import 'package:fact_app/features/collection/presentation/widgets/library_cover_view.dart';
+import 'package:fact_app/features/collection/presentation/widgets/library_reader_footer.dart';
 import 'package:fact_app/features/discovery/presentation/pages/map_page.dart';
+import 'package:fact_app/features/facts/application/collected_facts_providers.dart';
 import 'package:fact_app/features/facts/application/fact_providers.dart';
+import 'package:fact_app/features/facts/domain/collected_facts_store.dart';
 import 'package:fact_app/features/facts/domain/entities/fact.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_city.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_id.dart';
@@ -45,6 +49,7 @@ void main() {
     WidgetTester tester, {
     AppLanguage language = AppLanguage.de,
     List<Fact> facts = const <Fact>[],
+    List<FactId> collected = const <FactId>[],
   }) async {
     await tester.pumpWidget(
       ProviderScope(
@@ -71,6 +76,9 @@ void main() {
           // Test endet mit einem offenen Zeitgeber (siehe
           // `challenges_page_test.dart`).
           allFactsProvider.overrideWith((ref) async => facts),
+          collectedFactsStoreProvider.overrideWithValue(
+            InMemoryCollectedFactsStore(collected),
+          ),
           accountDeletionProvider.overrideWith(() => deletion),
         ],
         child: const FactApp(),
@@ -417,6 +425,58 @@ void main() {
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
     expect(find.byKey(LibraryCoverView.coverKey), findsNothing);
+  });
+
+  // P123, E-82: der Lesemodus füllt den Bildschirm wie im Prototyp.
+  testWidgets('beim Lesen sind die Reiter weg, die Zurück-Taste bringt sie '
+      'wieder', (tester) async {
+    await pumpApp(
+      tester,
+      facts: const <Fact>[
+        Fact(
+          id: FactId(1),
+          content: FactText(title: 'Alter Peter'),
+          city: FactCity('München'),
+          categoryId: 'hist',
+        ),
+      ],
+      collected: const <FactId>[FactId(1)],
+    );
+    // Eine Leiste mit Gestenstreifen: der Fuß der Seite bleibt darüber.
+    tester.view.padding = FakeViewPadding(
+      bottom: 34 * tester.view.devicePixelRatio,
+    );
+    addTearDown(tester.view.reset);
+
+    await tester.tap(tabLabel('Reisebuch'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(LibraryBookSpine.spineKey('muenchen')));
+    await tester.pumpAndSettle();
+    final Finder toChapters = find.byKey(LibraryCoverView.chaptersKey);
+    await tester.ensureVisible(toChapters);
+    await tester.pumpAndSettle();
+    await tester.tap(toChapters);
+    await tester.pumpAndSettle();
+    expect(find.byType(FloatingTabBar), findsOneWidget);
+
+    final Finder chapter = find.byKey(LibraryChaptersView.chapterKey('hist'));
+    await tester.ensureVisible(chapter);
+    await tester.pumpAndSettle();
+    await tester.tap(chapter);
+    await tester.pumpAndSettle();
+    expect(find.byType(FloatingTabBar), findsNothing);
+    final double screen =
+        tester.view.physicalSize.height / tester.view.devicePixelRatio;
+    expect(tester.getRect(find.byType(LibraryReaderFooter)).bottom, screen);
+    expect(
+      tester.getRect(find.byKey(LibraryReaderFooter.nextKey)).bottom,
+      lessThanOrEqualTo(screen - 34),
+    );
+
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.byType(LibraryChaptersView), findsOneWidget);
+    expect(find.byType(FloatingTabBar), findsOneWidget);
   });
 
   // P117, J116.
