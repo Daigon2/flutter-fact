@@ -25,6 +25,7 @@ class StoryPromptOnMainMap extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) => CreatorMapPrompt(
     isEnabled:
         !ref.watch(huntRunningProvider) &&
+        !ref.watch(mapHasTourProvider) &&
         ref.watch(factWayProvider) == null &&
         ref.watch(mapModeProvider) == MapMode.factFinder,
     closesOn: ref.watch(factTouchesProvider),
@@ -42,7 +43,7 @@ class OwnStoriesOnMainMap extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => CreatorMapStories(
-    isShown: !ref.watch(huntRunningProvider),
+    isShown: !ref.watch(huntRunningProvider) && !ref.watch(mapHasTourProvider),
     below: factOverlayId,
     onOpen: onOpen,
   );

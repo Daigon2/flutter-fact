@@ -69,6 +69,7 @@ class ChallengesPage extends ConsumerStatefulWidget {
   const ChallengesPage({
     required this.onBackToMap,
     this.overviewRequests = 0,
+    this.mayStart,
     super.key,
   });
 
@@ -89,6 +90,10 @@ class ChallengesPage extends ConsumerStatefulWidget {
   /// Regel „zurück an dessen Anfang“ (`app.jsx:868-869`), siehe
   /// `docs/rebuild/p32-tabs.md`. Nur die Änderung zählt, nicht der Wert.
   final int overviewRequests;
+
+  /// Wird gefragt, bevor eine Jagd beginnt. `null` heißt immer ja. Die App
+  /// fragt hier, ob ein laufender Rundgang enden soll (P125).
+  final Future<bool> Function()? mayStart;
 
   /// Die Meldung, für Tests.
   static const Key toastKey = Key('challenges-toast');
@@ -247,7 +252,18 @@ class _ChallengesPageState extends ConsumerState<ChallengesPage> {
     // für die heutige Umsetzung und nicht für den Vertrag: eine
     // `ActiveHuntStore`-Umsetzung, die wirft, liefe mit `unawaited` in einen
     // unbehandelten Fehler. Wer eine solche einhängt, sieht hier nach.
-    unawaited(ref.read(huntRunProvider.notifier).start(plan));
+    final Future<bool> Function()? mayStart = widget.mayStart;
+    if (mayStart == null) {
+      unawaited(ref.read(huntRunProvider.notifier).start(plan));
+      return;
+    }
+    unawaited(
+      mayStart().then((bool starts) async {
+        if (starts && mounted) {
+          await ref.read(huntRunProvider.notifier).start(plan);
+        }
+      }),
+    );
   }
 
   @override

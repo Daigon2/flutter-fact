@@ -93,6 +93,7 @@ Iterable<FactArrivalCandidate> arrivalCandidatesOf({
   required MapPosition user,
   required Iterable<MapOverlayPoint> points,
   required bool Function(String factId) isEligible,
+  FactArrivalPreference Function(String factId)? preferenceOf,
 }) sync* {
   for (final MapOverlayPoint point in points) {
     if (!isEligible(point.id)) {
@@ -101,6 +102,7 @@ Iterable<FactArrivalCandidate> arrivalCandidatesOf({
     yield FactArrivalCandidate(
       factId: point.id,
       distanceInMeters: user.distanceInMetersTo(point.position),
+      preference: preferenceOf?.call(point.id) ?? FactArrivalPreference.none,
     );
   }
 }

@@ -17,6 +17,7 @@ import 'package:fact_app/app/new_features/new_features.dart';
 import 'package:fact_app/app/onboarding/key_value_tutorial_store.dart';
 import 'package:fact_app/app/onboarding/onboarding_providers.dart';
 import 'package:fact_app/app/startup_failure_app.dart';
+import 'package:fact_app/app/tours/tours_composition.dart';
 import 'package:fact_app/core/diagnostics/diagnostics_providers.dart';
 import 'package:fact_app/core/localization/app_language.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
@@ -461,6 +462,8 @@ List<Override> productionOverrides({
     // P129: Kommentare und Herzen. Ohne den Schalter `comments` bleibt der
     // untätige Standard stehen, der keine einzige Anfrage stellt.
     ...commentsOverrides(preferences),
+    // P125: der Rundgang, hinter dem Schalter `walking-tour`.
+    ...toursOverrides(),
     commentRepositoryProvider.overrideWith(
       (ref) => ref.watch(commentsAreOnProvider)
           ? SupabaseCommentRepository(

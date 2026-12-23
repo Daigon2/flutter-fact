@@ -110,6 +110,7 @@ class FactPage extends ConsumerStatefulWidget {
     this.moderation,
     this.reactions,
     this.conversation,
+    this.tourNote,
     super.key,
   });
 
@@ -366,6 +367,9 @@ class FactPage extends ConsumerStatefulWidget {
   /// Die Kommentare ganz unten (P129), oder `null`. Beide nur, wo der ganze
   /// Text offen ist: ein Kommentar kann die Pointe verraten.
   final Widget? Function(Fact fact)? conversation;
+
+  /// „Stopp 2 von 9“ während eines Rundgangs (P125), sonst `null`.
+  final String? tourNote;
 
   @override
   ConsumerState<FactPage> createState() => _FactPageState();
@@ -1481,6 +1485,10 @@ class _FactPageState extends ConsumerState<FactPage> {
           children: <Widget>[
             FactPullHandle(palette: palette),
             _categoryRow(fact, look, palette, strings),
+            if (widget.tourNote case final String note) ...<Widget>[
+              const SizedBox(height: 8),
+              FactTourNote(note),
+            ],
             if (fact.isArchived) ...<Widget>[
               const SizedBox(height: 10),
               _archivedNote(palette, strings),

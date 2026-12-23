@@ -144,8 +144,10 @@ class MapTopChrome extends ConsumerStatefulWidget {
   /// Oberkante der rechten Spalte, `screen-map.jsx:705`.
   static const double topRightColumnTop = 60;
 
-  /// Oberkante des Modus-Umschalters, `screen-map.jsx:3204`.
-  static const double modeToggleTop = 136;
+  /// Oberkante des Modus-Umschalters, 136 in der Quelle (`screen-map.jsx:3204`).
+  /// Zwei Pixel mehr, weil die größeren Tippflächen bei doppelter Schrift sonst
+  /// unter die Stadt-Pille reichen.
+  static const double modeToggleTop = 138;
 
   /// Oberkante des Kompass-Knopfes, `screen-map.jsx:3152`.
   ///
