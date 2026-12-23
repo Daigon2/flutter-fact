@@ -38,6 +38,7 @@ import 'package:fact_app/features/identity/data/key_value_last_username_store.da
 import 'package:fact_app/features/identity/domain/entities/auth_session.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/auth_providers.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/first_launch_providers.dart';
+import 'package:fact_app/features/place_questions/data/key_value_place_question_store.dart';
 import 'package:fact_app/features/progression/data/key_value_kiosk_nudge_store.dart';
 import 'package:fact_app/features/progression/data/key_value_last_standing_store.dart';
 import 'package:fact_app/features/progression/data/key_value_level_up_seen_store.dart';
@@ -159,6 +160,11 @@ void main() {
       // P129: angefangene Kommentare.
       KeyValueCommentDraftStore.storageKeyFor('user-1'): '[]',
       KeyValueCommentDraftStore.storageKeyFor('user-2'): '[{}]',
+      // P130: Fragen und Antworten.
+      KeyValuePlaceQuestionStore.questionsKeyFor('user-1'): '[]',
+      KeyValuePlaceQuestionStore.questionsKeyFor('user-2'): '[{}]',
+      KeyValuePlaceQuestionStore.answersKeyFor('user-1'): '[]',
+      KeyValuePlaceQuestionStore.answersKeyFor('user-2'): '[{}]',
       KeyValueLevelUpSeenStore.storageKeyFor('user-1'): '4',
       KeyValueLevelUpSeenStore.storageKeyFor('user-2'): '6',
     });
@@ -276,6 +282,16 @@ void main() {
           (
             KeyValueCommentDraftStore.storageKeyFor('user-1'),
             KeyValueCommentDraftStore.storageKeyFor('user-2'),
+            '[{}]',
+          ),
+          (
+            KeyValuePlaceQuestionStore.questionsKeyFor('user-1'),
+            KeyValuePlaceQuestionStore.questionsKeyFor('user-2'),
+            '[{}]',
+          ),
+          (
+            KeyValuePlaceQuestionStore.answersKeyFor('user-1'),
+            KeyValuePlaceQuestionStore.answersKeyFor('user-2'),
             '[{}]',
           ),
         ]) {

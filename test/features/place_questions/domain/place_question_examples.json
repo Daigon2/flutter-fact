@@ -1,0 +1,12 @@
+[
+  { "what": "bleibt", "raw": "Wie hoch ist er?", "clean": "Wie hoch ist er?" },
+  { "what": "Ränder und Zeilenenden", "raw": "  Wie\n\nhoch\tist er?\r\n", "clean": "Wie hoch ist er?" },
+  { "what": "Nullbreite und Richtungszeichen", "raw": "Wie\u200b ho\u202ech?\u2069\ufeff", "clean": "Wie hoch?" },
+  { "what": "weiches Trennzeichen und Hangul-Füller", "raw": "Wie\u00ad hoch\u3164?", "clean": "Wie hoch?" },
+  { "what": "Tag-Zeichen", "raw": "Wie hoch?\udb40\udc41\udb40\udc42", "clean": "Wie hoch?" },
+  { "what": "Familie bleibt eine", "raw": "Kinder? \ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\u200d\ud83d\udc66", "clean": "Kinder? \ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\u200d\ud83d\udc66" },
+  { "what": "Hautton mit Beruf", "raw": "Wer? \ud83d\udc69\ud83c\udffd\u200d\ud83d\udd27", "clean": "Wer? \ud83d\udc69\ud83c\udffd\u200d\ud83d\udd27" },
+  { "what": "loser Verbinder", "raw": "Wie\u200d hoch?\u200d", "clean": "Wie hoch?" },
+  { "what": "nur Unsichtbares", "raw": " \u200b\u200d\u2060\ufeff\u3164 ", "clean": "" },
+  { "what": "Umlaute", "raw": "Größe über alles?", "clean": "Größe über alles?" }
+]

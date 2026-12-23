@@ -162,6 +162,23 @@ It does not own:
 
 Comments never imports another feature. `lib/app/comments/` answers its questions about account, collection and coins. Built behind the switch `comments` (P129).
 
+### Place questions
+
+Owns:
+
+- questions to the AI about a place, their answers and sources;
+- the consent to send a question to the provider;
+- the open question and the last answers on the device;
+- how many questions are left, as the server reports it.
+
+It does not own:
+
+- whether a fact was collected;
+- the coins and the kiosk, which belong to Progression;
+- the review of answers. The Edge Function `ask-place` decides which sentence our texts support.
+
+Place questions never imports another feature. `lib/app/place_questions/` answers its questions about account and collection. Built behind the switch `ai-guide` (P130).
+
 ### Profile
 
 Owns:

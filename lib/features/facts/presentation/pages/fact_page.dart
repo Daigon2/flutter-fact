@@ -107,6 +107,7 @@ class FactPage extends ConsumerStatefulWidget {
     this.userPosition,
     this.puzzles,
     this.thenAndNow,
+    this.placeQuestions,
     this.moderation,
     this.reactions,
     this.conversation,
@@ -354,6 +355,10 @@ class FactPage extends ConsumerStatefulWidget {
 
   /// Der Knopf „Damals & Heute“ (F2), `null`, solange der Schalter aus ist.
   final Widget? thenAndNow;
+
+  /// Die Ortsfragen an die KI (P130), oder `null`. Auch vor dem Sammeln und
+  /// an einem archivierten Fakt: ob man fragen kann, weiß das Bauteil selbst.
+  final Widget? Function(Fact fact)? placeQuestions;
 
   /// Melden und Blockieren unter der Geschichte (P84), oder `null`. Von
   /// außen, weil beides `moderation` gehört. Nicht an einem archivierten
@@ -1547,6 +1552,7 @@ class _FactPageState extends ConsumerState<FactPage> {
             else
               const SizedBox.shrink(),
             if (collected) ?widget.thenAndNow,
+            ?widget.placeQuestions?.call(fact),
             if (!fact.isArchived) ?widget.moderation?.call(fact),
             if (canReadAll)
               if (widget.conversation?.call(fact) case final Widget talk)

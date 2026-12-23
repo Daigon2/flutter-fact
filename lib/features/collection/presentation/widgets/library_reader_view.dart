@@ -81,6 +81,7 @@ class LibraryReaderView extends ConsumerWidget {
     required this.page,
     required this.onOpenFact,
     this.onBack,
+    this.placeQuestions,
     this.moderation,
     this.initialOffset = 0,
     this.onScrolled,
@@ -122,6 +123,10 @@ class LibraryReaderView extends ConsumerWidget {
 
   /// Einen Nachbarn öffnen. Bekommt dessen Kennung.
   final void Function(FactId factId) onOpenFact;
+
+  /// Die Ortsfragen an die KI unter dem Text (P130), mit der Farbe der Stadt,
+  /// oder `null`. Von außen, weil sie `place_questions` gehören.
+  final Widget? Function(Fact fact, Color accent)? placeQuestions;
 
   /// Melden und Blockieren unter dem Text (P97, E-259), oder `null`.
   ///
@@ -235,6 +240,15 @@ class LibraryReaderView extends ConsumerWidget {
                             cityColor: cityColor,
                             initialColor: dark ? cityLight : cityColor,
                           ),
+                          if (placeQuestions?.call(page.fact, cityColor)
+                              case final Widget questions)
+                            // Ein Tipp neben das Feld blättert nicht um.
+                            GestureDetector(
+                              behavior: HitTestBehavior.opaque,
+                              excludeFromSemantics: true,
+                              onTap: () {},
+                              child: questions,
+                            ),
                           if (!page.fact.isArchived)
                             if (moderation?.call(page.fact)
                                 case final Widget actions)
