@@ -3,6 +3,7 @@ import 'package:fact_app/features/progression/application/progress_providers.dar
 import 'package:fact_app/features/progression/domain/entities/progress_snapshot.dart';
 import 'package:fact_app/features/puzzles/application/puzzle_progress_providers.dart';
 import 'package:fact_app/features/puzzles/application/puzzle_providers.dart';
+import 'package:fact_app/features/puzzles/domain/entities/image_point.dart';
 import 'package:fact_app/features/puzzles/domain/entities/puzzle.dart';
 import 'package:fact_app/features/puzzles/domain/entities/puzzle_answer_result.dart';
 import 'package:fact_app/features/puzzles/domain/entities/puzzle_hint.dart';
@@ -12,6 +13,22 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Wem ein Rätselstand gehört.
 typedef PuzzleSessionKey = ({String? account, String puzzleId});
+
+/// Wie eine Bildstelle beantwortet wird (F5).
+enum SpotRoute {
+  /// Auf dem Bild angetippt, zwei Versuche.
+  picture,
+
+  /// Aus der Liste gewählt, ein Versuch.
+  list;
+
+  /// Der Weg, zu dem [answer] gehört. Der Server unterscheidet genauso.
+  static SpotRoute of(String answer) =>
+      ImagePoint.tryParse(answer) == null ? list : picture;
+
+  /// So lange gilt ein gewählter Weg nach dem letzten Versuch.
+  static const Duration lifetime = Duration(hours: 24);
+}
 
 /// Der Stand eines Rätsels für ein Konto, solange die App läuft.
 ///
@@ -39,6 +56,8 @@ final class PuzzleSession {
     this.resultAt,
     this.failure,
     this.lockedUntilUtc,
+    this.spotRoute,
+    this.spotRouteUntilUtc,
     this.hints,
     this.hintsLanguageCode,
     this.isLoadingHints = false,
@@ -70,6 +89,12 @@ final class PuzzleSession {
   /// Bis wann keine Antwort mehr angenommen wird.
   final DateTime? lockedUntilUtc;
 
+  /// Auf welchem Weg die Bildstelle schon beantwortet wurde.
+  final SpotRoute? spotRoute;
+
+  /// Wann die Wahl wieder frei ist.
+  final DateTime? spotRouteUntilUtc;
+
   /// Die Tipps, `null` solange niemand gefragt hat.
   final List<PuzzleHint>? hints;
 
@@ -88,6 +113,10 @@ final class PuzzleSession {
   /// Nimmt der Server gerade keine Antwort an?
   bool isLockedAt(DateTime now) =>
       !isSolved && (lockedUntilUtc?.isAfter(now) ?? false);
+
+  /// Der einzige Weg, der gerade offen ist, `null` bei freier Wahl.
+  SpotRoute? spotRouteAt(DateTime now) =>
+      spotRouteUntilUtc?.isAfter(now) ?? false ? spotRoute : null;
 
   /// Die Tipps in der Sprache von [puzzle], `null`, wenn sie noch fehlen.
   List<PuzzleHint>? hintsFor(Puzzle puzzle) =>
@@ -228,7 +257,14 @@ class PuzzleSessionNotifier extends Notifier<PuzzleSession> {
             xp: result.xp,
             score: result.score,
           );
-      _emit(result: result, lockedUntilUtc: result.lockedUntilUtc);
+      final bool usedAttempt = !result.correct && !result.alreadySolved;
+      _emit(
+        result: result,
+        lockedUntilUtc: result.lockedUntilUtc,
+        spotRoute: puzzle.form == PuzzleForm.region && usedAttempt
+            ? SpotRoute.of(answer)
+            : null,
+      );
       _remember(
         isSolved: result.correct || result.alreadySolved,
         lockedUntilUtc: result.lockedUntilUtc,
@@ -247,6 +283,15 @@ class PuzzleSessionNotifier extends Notifier<PuzzleSession> {
         failure: failure,
         lockedUntilUtc: failure is PuzzleAttemptsExhausted
             ? failure.lockedUntilUtc
+            : null,
+        spotRoute: failure is PuzzleOtherRouteChosen
+            ? switch (SpotRoute.of(answer)) {
+                SpotRoute.picture => SpotRoute.list,
+                SpotRoute.list => SpotRoute.picture,
+              }
+            : null,
+        spotRouteUntilUtc: failure is PuzzleOtherRouteChosen
+            ? failure.freeAtUtc
             : null,
       );
       if (failure is PuzzleAttemptsExhausted) {
@@ -403,6 +448,8 @@ class PuzzleSessionNotifier extends Notifier<PuzzleSession> {
     PuzzleAnswerResult? result,
     PuzzleFailure? failure,
     DateTime? lockedUntilUtc,
+    SpotRoute? spotRoute,
+    DateTime? spotRouteUntilUtc,
     List<PuzzleHint>? hints,
     String? hintsLanguageCode,
     bool? isLoadingHints,
@@ -424,6 +471,11 @@ class PuzzleSessionNotifier extends Notifier<PuzzleSession> {
           : (clearResult ? null : state.resultAt),
       failure: failure ?? (clearFailure ? null : state.failure),
       lockedUntilUtc: lockedUntilUtc ?? state.lockedUntilUtc,
+      spotRoute: spotRoute ?? state.spotRoute,
+      spotRouteUntilUtc: spotRoute == null
+          ? state.spotRouteUntilUtc
+          : spotRouteUntilUtc ??
+                ref.read(puzzleClockProvider)().add(SpotRoute.lifetime),
       hints: clearHints ? null : (hints ?? state.hints),
       hintsLanguageCode: hintsLanguageCode ?? state.hintsLanguageCode,
       isLoadingHints: isLoadingHints ?? state.isLoadingHints,

@@ -12,6 +12,9 @@ enum PuzzleForm {
   /// Antippen und mitzählen.
   counter,
 
+  /// Die richtige Stelle im Bild, ersatzweise aus einer Liste (F5).
+  region,
+
   /// Getippte Antwort, Wort oder Zahl.
   text,
 }
@@ -46,7 +49,8 @@ final class Puzzle {
     this.difficulty,
     this.choices = const <PuzzleChoice>[],
     this.image,
-  });
+    this.asksForSpot = false,
+  }) : assert(!asksForSpot || image != null, 'ohne Bild gibt es keine Stelle');
 
   /// Die Kennung über alle Fassungen und Sprachen hinweg.
   final String id;
@@ -66,11 +70,14 @@ final class Puzzle {
   /// Wie schwer es ist.
   final PuzzleDifficulty? difficulty;
 
-  /// Die vorgegebenen Antworten, leer bei allen anderen Formen.
+  /// Die vorgegebenen Antworten, bei einer Bildstelle die Liste, sonst leer.
   final List<PuzzleChoice> choices;
 
   /// Das Bild über der Frage, `null` bei allen anderen Rätseln.
   final PuzzleImage? image;
+
+  /// Ob man die Stelle im [image] antippt (F5).
+  final bool asksForSpot;
 
   /// Die Eingabeform, `puzzle-sheet.jsx:334-376`.
   ///
@@ -78,6 +85,9 @@ final class Puzzle {
   /// nicht zuverlässig, dass es etwas auszuwählen gibt. Ein unbekannter Typ
   /// bekommt das Textfeld, damit kein Rätsel ohne Eingabe dasteht.
   PuzzleForm get form {
+    if (asksForSpot) {
+      return PuzzleForm.region;
+    }
     if (choices.isNotEmpty) {
       return PuzzleForm.choice;
     }

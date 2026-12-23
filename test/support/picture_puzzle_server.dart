@@ -1,8 +1,11 @@
 /// Ein Server für Bildrätsel im Speicher, mit den Regeln aus
 /// `docs/rebuild/nv1-fotos.md` 4e: Versuche in 24 Stunden, Quittungen,
-/// Fassungen (F4).
+/// Fassungen (F4), Treffer und Weg bei der Bildstelle (F5).
 library;
 
+import 'dart:math';
+
+import 'package:fact_app/features/puzzles/domain/entities/image_point.dart';
 import 'package:fact_app/features/puzzles/domain/entities/puzzle.dart';
 import 'package:fact_app/features/puzzles/domain/entities/puzzle_answer_result.dart';
 import 'package:fact_app/features/puzzles/domain/entities/puzzle_hint.dart';
@@ -33,7 +36,13 @@ PuzzleImage puzzleImage({
 /// Ein Rätsel mit dem, was nur der Server weiß.
 final class ServedPuzzle {
   /// Erzeugt es.
-  ServedPuzzle(this.puzzle, {required this.solution, this.explanation});
+  ServedPuzzle(
+    this.puzzle, {
+    required this.solution,
+    this.explanation,
+    this.region = const <List<ImagePoint>>[],
+    this.margin = 0,
+  });
 
   /// Was die App bekommt.
   Puzzle puzzle;
@@ -43,6 +52,48 @@ final class ServedPuzzle {
 
   /// Die Erklärung, nur nach der richtigen Antwort.
   final String? explanation;
+
+  /// Bei einer Bildstelle die Vielecke, in denen ein Tipp zählt.
+  final List<List<ImagePoint>> region;
+
+  /// Wie weit daneben noch zählt, in Promille der längeren Seite.
+  final int margin;
+
+  /// Stimmt [answer]?
+  bool accepts(String answer) => switch (ImagePoint.tryParse(answer)) {
+    final ImagePoint point when puzzle.form == PuzzleForm.region => region.any(
+      (List<ImagePoint> polygon) => _near(point, polygon),
+    ),
+    _ => solution == answer,
+  };
+
+  bool _near(ImagePoint point, List<ImagePoint> polygon) {
+    final PuzzleImage image = puzzle.image!;
+    final int longest = max(image.width, image.height);
+    // In Promille der längeren Seite, damit der Rand rundherum gleich ist.
+    Point<double> flat(ImagePoint p) => Point<double>(
+      p.x * image.width / longest,
+      p.y * image.height / longest,
+    );
+    final Point<double> at = flat(point);
+    bool inside = false;
+    double nearest = double.infinity;
+    for (int i = 0; i < polygon.length; i++) {
+      final Point<double> a = flat(polygon[i]);
+      final Point<double> b = flat(polygon[(i + 1) % polygon.length]);
+      if ((a.y > at.y) != (b.y > at.y) &&
+          at.x < (b.x - a.x) * (at.y - a.y) / (b.y - a.y) + a.x) {
+        inside = !inside;
+      }
+      final Point<double> side = b - a;
+      final double along =
+          (((at.x - a.x) * side.x + (at.y - a.y) * side.y) /
+                  (side.x * side.x + side.y * side.y))
+              .clamp(0, 1);
+      nearest = min(nearest, at.distanceTo(a + side * along));
+    }
+    return inside || nearest <= margin;
+  }
 }
 
 /// Der Server.
@@ -82,6 +133,10 @@ final class PicturePuzzleServer
 
   /// Wie viele Versuche gezählt haben.
   int get countedAttempts => _attempts.length;
+
+  /// Ein Versuch desselben Kontos auf einem anderen Gerät.
+  void answerElsewhere(String versionId, String answer) =>
+      _evaluate(versionId, answer);
 
   @override
   Future<List<Puzzle>> puzzlesOfFact(int factId, String languageCode) async {
@@ -147,13 +202,26 @@ final class PicturePuzzleServer
       throw const PuzzleOutdated();
     }
     final String id = served.puzzle.id;
+    final bool byPoint = ImagePoint.tryParse(answer) != null;
+    if (served.puzzle.form == PuzzleForm.region &&
+        !byPoint &&
+        !served.puzzle.choices.any((PuzzleChoice c) => c.id == answer)) {
+      throw const PuzzleAnswerUnreadable();
+    }
     final bool already = _isSolved(id);
-    final bool correct = served.solution == answer;
+    final bool correct = served.accepts(answer);
     if (!already) {
+      // Erst die Sperre: sie nennt die Zeit und gilt für beide Wege.
       if (_lockedUntil(served) case final DateTime until) {
         throw PuzzleAttemptsExhausted(lockedUntilUtc: until);
       }
-      _attempts.add(_Attempt(id, now, correct: correct));
+      if (served.puzzle.form == PuzzleForm.region &&
+          _recent(id).any((_Attempt a) => a.byPoint != byPoint)) {
+        throw PuzzleOtherRouteChosen(
+          freeAtUtc: _recent(id).last.at.add(_window),
+        );
+      }
+      _attempts.add(_Attempt(id, now, correct: correct, byPoint: byPoint));
     }
     final bool failed = !correct && !already;
     return PuzzleAnswerResult(
@@ -166,11 +234,16 @@ final class PicturePuzzleServer
       attemptsLeft: failed ? _allowed(served) - _recent(id).length : null,
       lockedUntilUtc: failed ? _lockedUntil(served) : null,
       explanation: correct ? served.explanation : null,
+      region: correct ? served.region : const <List<ImagePoint>>[],
     );
   }
 
-  int _allowed(ServedPuzzle served) =>
-      served.puzzle.form == PuzzleForm.choice ? 1 : 2;
+  int _allowed(ServedPuzzle served) => switch (served.puzzle.form) {
+    PuzzleForm.choice => 1,
+    PuzzleForm.region =>
+      _recent(served.puzzle.id).any((a) => !a.byPoint) ? 1 : 2,
+    _ => 2,
+  };
 
   Iterable<_Attempt> _of(String id) =>
       _attempts.where((_Attempt a) => a.puzzleId == id);
@@ -208,9 +281,15 @@ final class PicturePuzzleServer
 }
 
 final class _Attempt {
-  _Attempt(this.puzzleId, this.at, {required this.correct});
+  _Attempt(
+    this.puzzleId,
+    this.at, {
+    required this.correct,
+    required this.byPoint,
+  });
 
   final String puzzleId;
   final DateTime at;
   final bool correct;
+  final bool byPoint;
 }

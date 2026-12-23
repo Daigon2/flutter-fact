@@ -56,6 +56,11 @@ class PuzzleSheet extends ConsumerWidget {
   /// Seine Tippfläche. Der Kreis allein ist für Android zu klein (E-466).
   static const double closeButtonTarget = 48;
 
+  /// So weit wächst die Schrift der festen Kopfzeile über einem Bild höchstens.
+  /// Mit dreifacher Schrift nähme sie auf einem kleinen Handy so viel Platz,
+  /// dass man das Bild nie ganz sähe. Die Aufgabe selbst wächst voll mit.
+  static const double headerMaxScaleWithPicture = 1.6;
+
   /// `padding: '20px 20px 100px'` am Inhalt, `:159`.
   static const EdgeInsets contentPadding = EdgeInsets.fromLTRB(20, 20, 20, 100);
 
@@ -279,19 +284,24 @@ class PuzzleSheet extends ConsumerWidget {
               ),
               Padding(
                 padding: headerPadding,
-                child: Row(
-                  children: <Widget>[
-                    _closeButton(strings),
-                    const SizedBox(width: headerGap),
-                    Expanded(child: _headerTexts(meta.label, strings)),
-                    const SizedBox(width: headerGap),
-                    Text(
-                      meta.icon,
-                      key: typeIconKey,
-                      // `fontSize: 28`, `:156`.
-                      style: const TextStyle(fontSize: 28),
-                    ),
-                  ],
+                child: MediaQuery.withClampedTextScaling(
+                  maxScaleFactor: picture == null
+                      ? double.infinity
+                      : headerMaxScaleWithPicture,
+                  child: Row(
+                    children: <Widget>[
+                      _closeButton(strings),
+                      const SizedBox(width: headerGap),
+                      Expanded(child: _headerTexts(meta.label, strings)),
+                      const SizedBox(width: headerGap),
+                      Text(
+                        meta.icon,
+                        key: typeIconKey,
+                        // `fontSize: 28`, `:156`.
+                        style: const TextStyle(fontSize: 28),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ],

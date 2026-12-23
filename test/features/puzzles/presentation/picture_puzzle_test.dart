@@ -1,12 +1,5 @@
 import 'package:fact_app/core/localization/app_language.dart';
-import 'package:fact_app/core/localization/language_preference_store.dart';
-import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/app_theme.dart';
-import 'package:fact_app/features/progression/application/progress_providers.dart';
-import 'package:fact_app/features/progression/domain/entities/progress_snapshot.dart';
-import 'package:fact_app/features/progression/domain/repositories/progress_repository.dart';
-import 'package:fact_app/features/puzzles/application/puzzle_progress_providers.dart';
-import 'package:fact_app/features/puzzles/application/puzzle_providers.dart';
 import 'package:fact_app/features/puzzles/domain/entities/puzzle.dart';
 import 'package:fact_app/features/puzzles/domain/entities/puzzle_image.dart';
 import 'package:fact_app/features/puzzles/presentation/puzzle_sheet.dart';
@@ -15,13 +8,12 @@ import 'package:fact_app/features/puzzles/presentation/widgets/fact_puzzle_secti
 import 'package:fact_app/features/puzzles/presentation/widgets/puzzle_answer_input.dart';
 import 'package:fact_app/features/puzzles/presentation/widgets/puzzle_picture.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../../support/accessibility.dart';
 import '../../../support/app_fonts.dart';
 import '../../../support/fake_then_and_now.dart';
+import '../../../support/picture_puzzle_app.dart';
 import '../../../support/picture_puzzle_server.dart';
 import '../../../support/unbroken_words.dart';
 
@@ -77,67 +69,18 @@ void main() {
     double textScale = 1,
     Set<String> failing = const <String>{},
   }) async {
-    tester.view
-      ..physicalSize = size * 3
-      ..devicePixelRatio = 3;
-    addTearDown(tester.view.reset);
-    tester.platformDispatcher.textScaleFactorTestValue = textScale;
-    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
-    PaintingBinding.instance.imageCache
-      ..clear()
-      ..clearLiveImages();
-    pictures = await PictureServer.start(tester);
-    pictures.failing.addAll(failing);
-    final GoRouter router = GoRouter(
-      routes: <RouteBase>[
-        GoRoute(
-          path: '/',
-          builder: (_, _) => Scaffold(
-            body:
-                body ??
-                PuzzleView(
-                  factId: 7,
-                  puzzleId: 'p1',
-                  number: 1,
-                  onClose: () {},
-                  onSignIn: () {},
-                  outcome: (_, {required bool solved}) =>
-                      Text(solved ? 'Ausgang: gelöst' : 'Ausgang: gesperrt'),
-                ),
-          ),
-        ),
-      ],
+    pictures = await pumpPicturePuzzle(
+      tester,
+      server: server,
+      account: account,
+      body: body,
+      switchedOn: switchedOn,
+      language: language,
+      theme: theme,
+      size: size,
+      textScale: textScale,
+      failing: failing,
     );
-    addTearDown(router.dispose);
-    await tester.pumpWidget(
-      ProviderScope(
-        // Ein neuer Aufruf ist ein neuer Start der App.
-        key: UniqueKey(),
-        overrides: [
-          puzzleRepositoryProvider.overrideWithValue(server),
-          if (switchedOn)
-            picturePuzzleRepositoryProvider.overrideWithValue(server),
-          progressRepositoryProvider.overrideWithValue(const _Progress()),
-          progressionAccountProvider.overrideWith((ref) => account),
-          puzzleClockProvider.overrideWithValue(() => server.now),
-          languagePreferenceStoreProvider.overrideWithValue(
-            InMemoryLanguagePreferenceStore(language),
-          ),
-        ],
-        child: Consumer(
-          builder: (BuildContext context, WidgetRef ref, Widget? child) {
-            // Wie `lib/app/app.dart`: der Stand des Servers nach dem Start.
-            ref.listen(puzzleProgressSyncProvider, (_, _) {});
-            return child!;
-          },
-          child: MaterialApp.router(
-            theme: theme ?? FactTheme.light(),
-            routerConfig: router,
-          ),
-        ),
-      ),
-    );
-    await settlePictures(tester);
   }
 
   Future<void> tap(WidgetTester tester, Finder target) async {
@@ -386,6 +329,16 @@ void main() {
       expect(server.pictureLoads, isEmpty);
     });
 
+    testWithPictures('ohne Schalter führt auch ein direkter Aufruf zu nichts', (
+      tester,
+    ) async {
+      serving(puzzle());
+      await pump(tester, switchedOn: false);
+      expect(find.byKey(PuzzlePicture.areaKey), findsNothing);
+      expect(submit, findsNothing);
+      expect(server.pictureLoads, isEmpty);
+    });
+
     testWithPictures('scheitern nur die Bildrätsel, bleiben die anderen', (
       tester,
     ) async {
@@ -445,6 +398,12 @@ void main() {
         tester.getSize(find.byKey(PuzzlePicture.areaKey)).height,
         greaterThanOrEqualTo(568 * 0.4),
       );
+      // Das ganze Bild passt unter die Kopfzeile, sonst sucht man in einem
+      // Ausschnitt.
+      expect(
+        568 - tester.getRect(find.byKey(PuzzleSheet.headerKey)).bottom,
+        greaterThan(tester.getSize(find.byKey(PuzzlePicture.areaKey)).height),
+      );
       expectNoBrokenWords(tester);
       await expectMeetsGuidelines(tester);
       await choose(tester, 'c2');
@@ -482,12 +441,4 @@ void main() {
     );
     semantics.dispose();
   });
-}
-
-class _Progress implements ProgressRepository {
-  const _Progress();
-
-  @override
-  Future<ProgressSnapshot> read(String userId) async =>
-      const ProgressSnapshot(coinBalance: 0, xp: 0, score: 0);
 }

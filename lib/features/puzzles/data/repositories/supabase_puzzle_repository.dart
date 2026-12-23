@@ -1,4 +1,5 @@
 import 'package:fact_app/features/facts/domain/entities/fact_puzzle.dart';
+import 'package:fact_app/features/puzzles/domain/entities/image_point.dart';
 import 'package:fact_app/features/puzzles/domain/entities/puzzle.dart';
 import 'package:fact_app/features/puzzles/domain/entities/puzzle_answer_result.dart';
 import 'package:fact_app/features/puzzles/domain/entities/puzzle_hint.dart';
@@ -122,6 +123,9 @@ class SupabasePuzzleRepository
         attemptsLeft: (data['attempts_left'] as num?)?.toInt(),
         lockedUntilUtc: _time(data['locked_until']),
         explanation: data['explanation'] as String?,
+        region: data['correct'] == true
+            ? _region(data['region'])
+            : const <List<ImagePoint>>[],
       );
     });
   }
@@ -235,10 +239,36 @@ class SupabasePuzzleRepository
   /// Ein Rätsel mit Bild, nur vollständig und nur, wenn die App es kann.
   static Puzzle? _picturePuzzle(Map<String, Object?> row) {
     final PuzzleImage? image = _image(row['image']);
-    return image == null || !_canAnswer(row)
+    final bool asksForSpot = row['evaluation_type'] == 'region';
+    final bool canAnswer = asksForSpot
+        ? (row['choices'] as List<Object?>? ?? const []).length >= _listLength
+        : _canAnswer(row);
+    return image == null || !canAnswer
         ? null
-        : _withQuestion(row, image: image);
+        : _withQuestion(row, image: image, asksForSpot: asksForSpot);
   }
+
+  /// So viele Antworten braucht die Liste einer Bildstelle mindestens. Mit
+  /// weniger träfe man blind zu leicht.
+  static const int _listLength = 5;
+
+  /// Vielecke aus `[[[x, y], …], …]` in Promille. Unlesbares fehlt einfach:
+  /// die Antwort ist gebucht, ein Fehler wäre hier gelogen.
+  static List<List<ImagePoint>> _region(Object? raw) => <List<ImagePoint>>[
+    if (raw is List<Object?>)
+      for (final Object? polygon in raw)
+        if (polygon is List<Object?>)
+          if (<ImagePoint?>[
+                for (final Object? corner in polygon)
+                  if (corner case [final int x, final int y])
+                    ImagePoint.tryParse('$x;$y')
+                  else
+                    null,
+              ]
+              case final List<ImagePoint?> corners
+              when corners.length >= 3 && !corners.contains(null))
+            corners.nonNulls.toList(growable: false),
+  ];
 
   static bool _canAnswer(Map<String, Object?> row) =>
       switch (row['evaluation_type']) {
@@ -291,7 +321,11 @@ class SupabasePuzzleRepository
 
   /// `null` für ein Rätsel ohne brauchbare Frage. Ein defektes darf die
   /// anderen nicht mitreißen.
-  static Puzzle? _withQuestion(Map<String, Object?> row, {PuzzleImage? image}) {
+  static Puzzle? _withQuestion(
+    Map<String, Object?> row, {
+    PuzzleImage? image,
+    bool asksForSpot = false,
+  }) {
     final String? question = puzzleQuestionWithoutAnswer(
       row['question'] as String?,
     );
@@ -314,6 +348,7 @@ class SupabasePuzzleRepository
           PuzzleChoice(id: ids[i]! as String, label: labels[i]! as String),
       ],
       image: image,
+      asksForSpot: asksForSpot,
     );
   }
 
@@ -334,6 +369,12 @@ class SupabasePuzzleRepository
       ),
       ('55000', 'puzzle attempts exhausted') => PuzzleAttemptsExhausted(
         lockedUntilUtc: DateTime.tryParse('${error.details}')?.toUtc(),
+        code: code,
+        stackTrace: s,
+      ),
+      // Der Wortlaut ist unser Vorschlag für D47.
+      ('55000', 'puzzle answer route already chosen') => PuzzleOtherRouteChosen(
+        freeAtUtc: DateTime.tryParse('${error.details}')?.toUtc(),
         code: code,
         stackTrace: s,
       ),

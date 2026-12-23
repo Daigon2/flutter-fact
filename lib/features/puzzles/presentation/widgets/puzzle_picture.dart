@@ -5,7 +5,10 @@ import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/picture_credit.dart';
 import 'package:fact_app/core/widgets/picture_credit_labels.dart';
 import 'package:fact_app/core/widgets/picture_zoom.dart';
+import 'package:fact_app/features/puzzles/domain/entities/image_point.dart';
 import 'package:fact_app/features/puzzles/domain/entities/puzzle_image.dart';
+import 'package:fact_app/features/puzzles/presentation/picture_point.dart';
+import 'package:fact_app/features/puzzles/presentation/widgets/spot_marks.dart';
 import 'package:fact_app/services/links/link_providers.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
@@ -25,6 +28,9 @@ class PuzzlePicture extends ConsumerStatefulWidget {
     required this.onRetry,
     required this.needsSight,
     required this.holdsBackSource,
+    this.picked,
+    this.onPick,
+    this.solution = const <List<ImagePoint>>[],
     super.key,
   });
 
@@ -46,6 +52,15 @@ class PuzzlePicture extends ConsumerStatefulWidget {
   /// Ob der Nachweis Titel und Quelle erst nach einer Warnung zeigt.
   final bool holdsBackSource;
 
+  /// Die gewählte Stelle.
+  final ImagePoint? picked;
+
+  /// Meldet die angetippte Stelle, `null`, wenn es nichts anzutippen gibt.
+  final ValueChanged<ImagePoint>? onPick;
+
+  /// Die gesuchte Fläche, nach der richtigen Antwort.
+  final List<List<ImagePoint>> solution;
+
   /// Das Feld, in dem das Bild liegt.
   @visibleForTesting
   static const Key areaKey = Key('puzzle-picture-area');
@@ -53,6 +68,18 @@ class PuzzlePicture extends ConsumerStatefulWidget {
   /// Das Bild selbst.
   @visibleForTesting
   static const Key imageKey = Key('puzzle-picture-image');
+
+  /// Der Ring um die gewählte Stelle.
+  @visibleForTesting
+  static const Key ringKey = Key('puzzle-picture-ring');
+
+  /// Der Umriss der gesuchten Fläche.
+  @visibleForTesting
+  static const Key solutionKey = Key('puzzle-picture-solution');
+
+  /// Das Häkchen daran.
+  @visibleForTesting
+  static const Key checkKey = Key('puzzle-picture-check');
 
   /// So viel vom Bildschirm gehört dem Feld mindestens und höchstens.
   static const (double, double) _heightShare = (0.4, 0.6);
@@ -159,7 +186,7 @@ class _PuzzlePictureState extends ConsumerState<PuzzlePicture>
               child: switch (widget.shown) {
                 final ImageProvider shown => SizedBox.fromSize(
                   size: area,
-                  child: _stage(context, shown),
+                  child: _stage(context, shown, area),
                 ),
                 null when widget.failed => _failed(context, strings),
                 null => SizedBox(
@@ -178,41 +205,92 @@ class _PuzzlePictureState extends ConsumerState<PuzzlePicture>
     );
   }
 
-  Widget _stage(BuildContext context, ImageProvider shown) =>
-      ValueListenableBuilder<Matrix4>(
+  Widget _stage(BuildContext context, ImageProvider shown, Size area) {
+    final Rect frame = pictureFrame(
+      area,
+      widget.image.width / widget.image.height,
+    );
+    return SpotFinger(
+      onTap: widget.onPick == null
+          ? null
+          : (Offset finger) {
+              final ImagePoint? point = pointUnder(
+                finger,
+                frame: frame,
+                zoom: _zoom.value,
+              );
+              if (point != null) {
+                widget.onPick?.call(point);
+              }
+            },
+      child: ValueListenableBuilder<Matrix4>(
         valueListenable: _zoom,
-        builder: (BuildContext context, _, Widget? child) => MediaQuery(
-          data: MediaQuery.of(context).copyWith(
-            gestureSettings: DeviceGestureSettings(
-              // Vergrößert schiebt ein Finger das Bild, sonst scrollt er die
-              // Seite. Das Schieben beginnt beim Doppelten dieses Werts, also
-              // einen Hauch vor dem Scrollen.
-              touchSlop: _zoom.scale > 1.01
-                  ? kTouchSlop / 2 - 0.01
-                  : kTouchSlop,
-            ),
-          ),
-          child: child!,
-        ),
+        builder: (BuildContext context, Matrix4 zoom, Widget? picture) {
+          Offset place(ImagePoint point) =>
+              placeOf(point, frame: frame, zoom: zoom);
+          return Stack(
+            fit: StackFit.expand,
+            children: <Widget>[
+              MediaQuery(
+                data: MediaQuery.of(context).copyWith(
+                  gestureSettings: DeviceGestureSettings(
+                    // Vergrößert schiebt ein Finger das Bild, sonst scrollt er
+                    // die Seite. Das Schieben beginnt beim Doppelten dieses
+                    // Werts, also einen Hauch vor dem Scrollen.
+                    touchSlop: _zoom.scale > 1.01
+                        ? kTouchSlop / 2 - 0.01
+                        : kTouchSlop,
+                  ),
+                ),
+                child: picture!,
+              ),
+              if (widget.solution.isNotEmpty)
+                IgnorePointer(
+                  child: SolutionOutline(
+                    key: PuzzlePicture.solutionKey,
+                    checkKey: PuzzlePicture.checkKey,
+                    polygons: <List<Offset>>[
+                      for (final List<ImagePoint> polygon in widget.solution)
+                        <Offset>[for (final ImagePoint p in polygon) place(p)],
+                    ],
+                  ),
+                ),
+              if (widget.picked case final ImagePoint picked)
+                Positioned.fromRect(
+                  rect: Rect.fromCircle(
+                    center: place(picked),
+                    radius: SpotRing.diameter / 2,
+                  ),
+                  child: const IgnorePointer(
+                    child: SpotRing(key: PuzzlePicture.ringKey),
+                  ),
+                ),
+            ],
+          );
+        },
         child: InteractiveViewer(
           transformationController: _zoom,
           maxScale: PictureZoom.maxScale,
           minScale: 1,
           onInteractionStart: (_) => _zoom.stop(),
-          child: Center(
-            child: AspectRatio(
-              aspectRatio: widget.image.width / widget.image.height,
-              child: Image(
-                key: PuzzlePicture.imageKey,
-                image: shown,
-                fit: BoxFit.fill,
-                gaplessPlayback: true,
-                excludeFromSemantics: true,
+          child: Stack(
+            children: <Widget>[
+              Positioned.fromRect(
+                rect: frame,
+                child: Image(
+                  key: PuzzlePicture.imageKey,
+                  image: shown,
+                  fit: BoxFit.fill,
+                  gaplessPlayback: true,
+                  excludeFromSemantics: true,
+                ),
               ),
-            ),
+            ],
           ),
         ),
-      );
+      ),
+    );
+  }
 
   Widget _failed(BuildContext context, AppStrings strings) {
     final FactColors colors = context.factColors;
@@ -220,6 +298,7 @@ class _PuzzlePictureState extends ConsumerState<PuzzlePicture>
       padding: const EdgeInsets.all(16),
       child: Column(
         mainAxisSize: MainAxisSize.min,
+        mainAxisAlignment: MainAxisAlignment.center,
         children: <Widget>[
           Semantics(
             liveRegion: true,
