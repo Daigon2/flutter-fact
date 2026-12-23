@@ -52,6 +52,8 @@ class Fact {
     this.isUserCreated = false,
     this.isApproved = false,
     this.isArchived = false,
+    this.isMine = false,
+    this.mineFor,
     this.createdBy,
     this.createdAtUtc,
     this.media,
@@ -157,6 +159,25 @@ class Fact {
   /// Ein archivierter Fakt steht im Reisebuch und in der Akte, nie auf der
   /// Karte, in der Jagd oder im Daily.
   final bool isArchived;
+
+  /// `is_mine`: die Geschichte stammt vom Konto, das gefragt hat (P104, P108).
+  ///
+  /// `false`, solange der Server die Spalte nicht liefert. Wer wissen will, ob
+  /// es die eigene ist, fragt [isOwnStoryOf]: dieser Wert allein gilt nur für
+  /// das Konto der Abfrage.
+  final bool isMine;
+
+  /// Das Konto, für das [isMine] gilt. Keine Spalte: gesetzt beim Laden
+  /// (`fact_providers.dart`), sonst `null`.
+  ///
+  /// Nach einem Kontowechsel stehen die alten Fakten noch da, bis die neuen
+  /// geladen sind, ohne Netz auch länger. An dieser Kennung sieht man, dass
+  /// ihr [isMine] einem anderen Konto gehört.
+  final String? mineFor;
+
+  /// Ob [account] diese Geschichte geschrieben hat. Für Gäste nie.
+  bool isOwnStoryOf(String? account) =>
+      isMine && account != null && mineFor == account;
 
   /// `created_by`, die Kennung des Erstellers bei Nutzer-Fakten.
   final String? createdBy;
@@ -303,6 +324,8 @@ class Fact {
     bool? isUserCreated,
     bool? isApproved,
     bool? isArchived,
+    bool? isMine,
+    String? mineFor,
     String? createdBy,
     DateTime? createdAtUtc,
     FactMedia? media,
@@ -328,6 +351,8 @@ class Fact {
       isUserCreated: isUserCreated ?? this.isUserCreated,
       isApproved: isApproved ?? this.isApproved,
       isArchived: isArchived ?? this.isArchived,
+      isMine: isMine ?? this.isMine,
+      mineFor: mineFor ?? this.mineFor,
       createdBy: createdBy ?? this.createdBy,
       createdAtUtc: createdAtUtc ?? this.createdAtUtc,
       media: media ?? this.media,
@@ -358,6 +383,8 @@ class Fact {
       other.isUserCreated == isUserCreated &&
       other.isApproved == isApproved &&
       other.isArchived == isArchived &&
+      other.isMine == isMine &&
+      other.mineFor == mineFor &&
       other.createdBy == createdBy &&
       other.createdAtUtc == createdAtUtc &&
       other.media == media &&
@@ -384,6 +411,8 @@ class Fact {
     isUserCreated,
     isApproved,
     isArchived,
+    isMine,
+    mineFor,
     createdBy,
     createdAtUtc,
     media,

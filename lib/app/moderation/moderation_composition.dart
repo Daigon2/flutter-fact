@@ -37,18 +37,32 @@ void Function(BlockScope) reloadHiddenByBlock(Ref ref) =>
 /// Melden unter jeder Geschichte, Blockieren nur unter einer aus der
 /// Community: eine redaktionelle hat niemanden, den man blockieren könnte.
 ///
+/// Unter der **eigenen** Geschichte steht nichts von beidem, also `null`
+/// (P104, E-260): sich selbst zu blockieren lehnt der Server ab, und sich
+/// selbst zu melden schickt der Redaktion nur eine Meldung, mit der niemand
+/// etwas anfangen kann. Ändern lässt sich die eigene im Reisebuch.
+///
+/// [account] ist das angemeldete Konto. Der Aufrufer beobachtet es in seinem
+/// eigenen Bau: nach einem Wechsel bleiben die alten Fakten stehen, bis die
+/// neuen geladen sind, und von allein baute die Akte dann nicht neu.
+///
 /// Nach einem Block fehlt die Geschichte in `public.facts`. Die Karte lädt
 /// neu, und die Akte geht zurück, wenn es ein Zurück gibt.
-Widget storyModerationActions(BuildContext context, WidgetRef ref, Fact fact) =>
-    _storyActions(
-      ref,
-      fact,
-      leave: () {
-        if (context.mounted && context.canPop()) {
-          context.pop();
-        }
-      },
-    );
+Widget? storyModerationActions(
+  BuildContext context,
+  WidgetRef ref,
+  Fact fact, {
+  required String? account,
+}) => _storyActions(
+  ref,
+  fact,
+  account: account,
+  leave: () {
+    if (context.mounted && context.canPop()) {
+      context.pop();
+    }
+  },
+);
 
 /// Dieselben Knöpfe unter einer Seite im Leser des Reisebuchs (P97, E-259).
 ///
@@ -58,21 +72,33 @@ Widget storyModerationActions(BuildContext context, WidgetRef ref, Fact fact) =>
 /// Inhaltsverzeichnis, wenn die offene Seite darunter verschwindet. Kein
 /// `pop` wie bei der Akte: der Leser ist ein Zustand des Reiters und keine
 /// eigene Route, es gibt nichts, was sich schließen müsste.
-Widget readerStoryModerationActions(WidgetRef ref, Fact fact) =>
-    _storyActions(ref, fact);
+Widget? readerStoryModerationActions(
+  WidgetRef ref,
+  Fact fact, {
+  required String? account,
+}) => _storyActions(ref, fact, account: account);
 
-Widget _storyActions(WidgetRef ref, Fact fact, {VoidCallback? leave}) =>
-    ModerationActions(
-      key: ValueKey<int>(fact.id.value),
-      target: StoryTarget(fact.id.value),
-      canBlock: fact.isUserCreated,
-      onBlocked: () {
-        ref
-          ..invalidate(allFactsProvider)
-          ..invalidate(fetchedFactProvider(fact.id));
-        leave?.call();
-      },
-    );
+Widget? _storyActions(
+  WidgetRef ref,
+  Fact fact, {
+  required String? account,
+  VoidCallback? leave,
+}) {
+  if (fact.isOwnStoryOf(account)) {
+    return null;
+  }
+  return ModerationActions(
+    key: ValueKey<int>(fact.id.value),
+    target: StoryTarget(fact.id.value),
+    canBlock: fact.isUserCreated,
+    onBlocked: () {
+      ref
+        ..invalidate(allFactsProvider)
+        ..invalidate(fetchedFactProvider(fact.id));
+      leave?.call();
+    },
+  );
+}
 
 /// Melden und Blockieren auf der Karte eines anderen. Nach einem Block lädt
 /// die Rangliste neu, ohne ihn, und die Karte schließt sich.

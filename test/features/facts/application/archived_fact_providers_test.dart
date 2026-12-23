@@ -118,6 +118,87 @@ void main() {
     });
   });
 
+  group('Die Fakten hängen am Konto (P104, E-277)', () {
+    /// Ein Container, dessen Konto sich über `account.value` ändern lässt.
+    ({ProviderContainer container, void Function(String?) signIn}) switchable(
+      _ArchiveRepository repository,
+    ) {
+      String? account = 'anna';
+      final ProviderContainer container = ProviderContainer(
+        overrides: [
+          factRepositoryProvider.overrideWithValue(repository),
+          collectedFactsAccountProvider.overrideWith((Ref ref) => account),
+        ],
+        retry: (_, _) => null,
+      );
+      addTearDown(container.dispose);
+      return (
+        container: container,
+        signIn: (String? next) {
+          account = next;
+          container.invalidate(collectedFactsAccountProvider);
+        },
+      );
+    }
+
+    test(
+      'An- und Abmelden lädt neu, dasselbe Konto noch einmal nicht',
+      () async {
+        final _ArchiveRepository repository = _ArchiveRepository(
+          published: <Fact>[fact(1)],
+        );
+        final (:container, :signIn) = switchable(repository);
+        container.listen(allFactsProvider, (_, _) {});
+        container.listen(fetchedFactProvider(const FactId(1)), (_, _) {});
+        await container.read(allFactsProvider.future);
+        await container.read(fetchedFactProvider(const FactId(1)).future);
+
+        // Die Sitzung meldet sich beim Start und bei jedem erneuerten Token mit
+        // derselben Kennung noch einmal.
+        signIn('anna');
+        await container.read(allFactsProvider.future);
+        await container.read(fetchedFactProvider(const FactId(1)).future);
+        expect(repository.publishedRequests, 1);
+        expect(repository.singleRequests, 1);
+
+        for (final String? next in <String?>['bert', null]) {
+          signIn(next);
+          await container.read(allFactsProvider.future);
+          await container.read(fetchedFactProvider(const FactId(1)).future);
+        }
+        expect(repository.publishedRequests, 3);
+        expect(repository.singleRequests, 3);
+      },
+    );
+
+    test(
+      'jeder Weg merkt sich, für welches Konto der Fakt der eigene ist',
+      () async {
+        final _ArchiveRepository repository = _ArchiveRepository(
+          published: <Fact>[fact(1).copyWith(isMine: true), fact(2)],
+          archived: <Fact>[fact(5, archived: true).copyWith(isMine: true)],
+        );
+        final (:container, signIn: _) = switchable(repository);
+
+        final List<Fact> all = await container.read(allFactsProvider.future);
+        expect(all.first.isOwnStoryOf('anna'), isTrue);
+        expect(all.last.isOwnStoryOf('anna'), isFalse);
+        expect(
+          (await container.read(
+            fetchedFactProvider(const FactId(1)).future,
+          ))!.isOwnStoryOf('anna'),
+          isTrue,
+        );
+        expect(
+          (await container.read(
+            myArchivedFactsProvider.future,
+          )).single.isOwnStoryOf('anna'),
+          isTrue,
+        );
+      },
+    );
+  });
+
   group('travelBookFactsProvider', () {
     test('Veröffentlichte und eigene archivierte, ohne Doppel', () async {
       final ProviderContainer container = containerWith(
@@ -244,9 +325,12 @@ class _ArchiveRepository implements FactRepository {
   final FactFailure? publishedFailure;
 
   int archivedRequests = 0;
+  int publishedRequests = 0;
+  int singleRequests = 0;
 
   @override
   Future<FactBatch> fetchFacts({FactQuery query = FactQuery.all}) async {
+    publishedRequests++;
     if (publishedFailure case final FactFailure failure) {
       throw failure;
     }
@@ -255,13 +339,16 @@ class _ArchiveRepository implements FactRepository {
 
   /// Wie `public.facts`: nur Veröffentlichtes.
   @override
-  Future<FactBatch> fetchFactById(FactId id) async => FactBatch(
-    facts: <Fact>[
-      for (final Fact fact in published)
-        if (fact.id == id) fact,
-    ],
-    report: FactImportReport.clean,
-  );
+  Future<FactBatch> fetchFactById(FactId id) async {
+    singleRequests++;
+    return FactBatch(
+      facts: <Fact>[
+        for (final Fact fact in published)
+          if (fact.id == id) fact,
+      ],
+      report: FactImportReport.clean,
+    );
+  }
 
   @override
   Future<FactBatch> fetchMyArchivedFacts() async {

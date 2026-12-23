@@ -1304,8 +1304,9 @@ class _MapPageState extends ConsumerState<MapPage> {
   /// räumliche Nähe erreichbar sein darf, mit dem Wortlaut des Fixes aus der
   /// Quelle. Dieser Aufruf ist der erste und einzige Einstieg, und er liegt
   /// hinter `decideFactTap`: hierher kommt nur, wer innerhalb des
-  /// Sammelradius getippt hat, mit einer Ortung. Wer einen zweiten Einstieg
-  /// legt, muss dieselbe Bedingung mitbringen.
+  /// Sammelradius getippt hat, mit einer Ortung. Ein schon gesammelter Fakt
+  /// geht unter derselben Bedingung gleich auf, ohne Sammeln (P101). Wer einen
+  /// zweiten Einstieg legt, muss dieselbe Bedingung mitbringen.
   ///
   /// Die Kennung kommt als Zeichenkette aus der Überlagerung, weil GeoJSON
   /// nur Zeichenketten trägt; hier wird sie in die Zahl der Route

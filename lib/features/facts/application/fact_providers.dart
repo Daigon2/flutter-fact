@@ -50,6 +50,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 final Provider<FactRepository> factRepositoryProvider =
     Provider<FactRepository>((ref) => unavailableFactRepository);
 
+/// Vermerkt an einer eigenen Geschichte, für welches Konto sie es ist (P104).
+///
+/// [account] ist das Konto, für das gefragt wurde, also vor dem `await`
+/// gelesen. Siehe [Fact.mineFor].
+Fact _markOwn(Fact fact, String? account) =>
+    fact.isMine && account != null ? fact.copyWith(mineFor: account) : fact;
+
 /// Alle veröffentlichten Fakten, einmal geladen und von allen Features geteilt.
 ///
 /// ## Warum es diesen Provider gibt
@@ -76,13 +83,23 @@ final Provider<FactRepository> factRepositoryProvider =
 /// **Eine leere Liste ist hier nicht dasselbe wie ein Fehlschlag.**
 /// `FactRepository` wirft bei Infrastrukturproblemen, und der `AsyncError`
 /// bleibt sichtbar; eine Stadt ohne Fakten sähe sonst aus wie ein Netzfehler.
+///
+/// ## Neu bei jedem Kontowechsel (E-277, P104)
+///
+/// `public.facts` lässt die Geschichten blockierter Personen weg und sagt mit
+/// `is_mine`, welche die eigenen sind. Beides hängt am Konto, also lädt ein
+/// An- oder Abmelden neu. Bis die Antwort da ist, bleiben die bisherigen
+/// Fakten stehen. Beim Start kostet das keine zweite Abfrage: die gespeicherte
+/// Sitzung ist vor dem ersten Lesen da, und ein erneuertes Token ändert die
+/// Kennung nicht.
 final FutureProvider<List<Fact>> allFactsProvider = FutureProvider<List<Fact>>((
   ref,
 ) async {
   // Vor dem `await` gelesen, aus demselben Grund wie unten.
+  final String? account = ref.watch(collectedFactsAccountProvider);
   final FactRepository repository = ref.watch(factRepositoryProvider);
   final FactBatch batch = await repository.fetchFacts(query: FactQuery.all);
-  return batch.facts;
+  return <Fact>[for (final Fact fact in batch.facts) _markOwn(fact, account)];
 });
 
 /// Die archivierten Fakten, die das angemeldete Konto gesammelt hat (P96, J79).
@@ -116,7 +133,9 @@ final FutureProvider<List<Fact>> myArchivedFactsProvider =
       final FactRepository repository = ref.watch(factRepositoryProvider);
       try {
         final FactBatch batch = await repository.fetchMyArchivedFacts();
-        return batch.facts;
+        return <Fact>[
+          for (final Fact fact in batch.facts) _markOwn(fact, account),
+        ];
       } on FactFailure {
         return const <Fact>[];
       }
@@ -160,10 +179,13 @@ final fetchedFactProvider = FutureProvider.autoDispose.family<Fact?, FactId>((
   Ref ref,
   FactId id,
 ) async {
-  // Vor dem `await` gelesen: danach ist `ref.watch` nicht mehr dasselbe.
+  // Vor dem `await` gelesen: danach ist `ref.watch` nicht mehr dasselbe. Am
+  // Konto hängt er aus demselben Grund wie [allFactsProvider].
+  final String? account = ref.watch(collectedFactsAccountProvider);
   final FactRepository repository = ref.watch(factRepositoryProvider);
   final FactBatch batch = await repository.fetchFactById(id);
-  return batch.singleOrNull;
+  final Fact? fact = batch.singleOrNull;
+  return fact == null ? null : _markOwn(fact, account);
 }, retry: (int retryCount, Object error) => null);
 
 /// Ein einzelner Fakt, für die Akte-Ansicht.

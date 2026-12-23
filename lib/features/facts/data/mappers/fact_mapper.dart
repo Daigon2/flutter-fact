@@ -227,6 +227,8 @@ class FactMapper {
       // Zeile `is_approved: true` sagt (E-226).
       isApproved: !archived && reader.boolOr('is_approved', orElse: false),
       isArchived: archived,
+      // Fehlt, bis P108 auf dem Server liegt. Dann `false`, ohne Mangel.
+      isMine: reader.boolOr('is_mine', orElse: false),
       createdBy: reader.optionalString('created_by'),
       createdAtUtc: reader.optionalUtcTimestamp('created_at'),
       media: _readMedia(reader),

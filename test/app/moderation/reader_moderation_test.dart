@@ -54,8 +54,10 @@ void main() {
 
   late FakeModerationRepository repository;
   late List<Fact> published;
+  String? account;
 
   setUp(() {
+    account = null;
     repository = FakeModerationRepository();
     published = <Fact>[story, editorial];
   });
@@ -74,8 +76,11 @@ void main() {
             body: Consumer(
               builder: (BuildContext context, WidgetRef ref, Widget? child) =>
                   CollectionPage(
-                    moderation: (Fact fact) =>
-                        readerStoryModerationActions(ref, fact),
+                    moderation: (Fact fact) => readerStoryModerationActions(
+                      ref,
+                      fact,
+                      account: account,
+                    ),
                   ),
             ),
           ),
@@ -131,6 +136,18 @@ void main() {
 
     expect(find.text('Geschichte melden'), findsOneWidget);
     expect(find.text('Verfasser blockieren'), findsOneWidget);
+  });
+
+  testWidgets('die eigene Geschichte: keins von beiden (P104)', (tester) async {
+    account = 'user-a';
+    published = <Fact>[
+      story.copyWith(isMine: true, mineFor: 'user-a'),
+      editorial,
+    ];
+    await pumpTravelBook(tester);
+    await openChapter(tester, 'hist');
+
+    expect(find.byType(ModerationActions), findsNothing);
   });
 
   testWidgets('ein redaktioneller Fakt: nur melden', (tester) async {

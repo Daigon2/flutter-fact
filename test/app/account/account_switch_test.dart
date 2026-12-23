@@ -20,9 +20,16 @@ import 'package:fact_app/features/daily/application/daily_session.dart';
 import 'package:fact_app/features/daily/domain/entities/daily_story.dart';
 import 'package:fact_app/features/daily/domain/repositories/daily_repository.dart';
 import 'package:fact_app/features/facts/application/collected_facts_providers.dart';
+import 'package:fact_app/features/facts/application/fact_providers.dart';
 import 'package:fact_app/features/facts/application/saved_facts_providers.dart';
 import 'package:fact_app/features/facts/data/key_value_collected_facts_store.dart';
+import 'package:fact_app/features/facts/domain/entities/fact.dart';
+import 'package:fact_app/features/facts/domain/entities/fact_batch.dart';
+import 'package:fact_app/features/facts/domain/repositories/fact_repository.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_id.dart';
+import 'package:fact_app/features/facts/domain/value_objects/fact_import_report.dart';
+import 'package:fact_app/features/facts/domain/value_objects/fact_query.dart';
+import 'package:fact_app/features/facts/domain/value_objects/fact_text.dart';
 import 'package:fact_app/features/identity/domain/entities/auth_session.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/auth_providers.dart';
 import 'package:fact_app/features/moderation/application/moderation_providers.dart';
@@ -109,6 +116,35 @@ void main() {
           world.container.read(collectedFactsProvider),
           isNot(contains(FactId(_aFact))),
         );
+      });
+
+      test('eigene Geschichte: allFactsProvider und fetchedFactProvider '
+          '(P104, E-277)', () async {
+        final FactId id = FactId(_aStoryFact);
+        final container = world.container;
+        container
+          ..listen(allFactsProvider, (_, _) {})
+          ..listen(fetchedFactProvider(id), (_, _) {});
+        await container.read(allFactsProvider.future);
+        await container.read(fetchedFactProvider(id).future);
+        List<Fact> shown() => <Fact>[
+          ...container.read(allFactsProvider).value!,
+          container.read(fetchedFactProvider(id)).value!,
+        ];
+        expect(shown(), hasLength(2));
+        expect(shown().every((Fact f) => f.isOwnStoryOf(a)), isTrue);
+
+        // Das Neuladen hängt: die alten Fakten stehen noch da, aber nicht mehr
+        // als eigene.
+        world.facts.hold = Completer<void>();
+        await leave();
+        expect(shown(), hasLength(2));
+        expect(shown().any((Fact f) => f.isOwnStoryOf(current())), isFalse);
+
+        world.facts.hold!.complete();
+        await container.read(allFactsProvider.future);
+        await container.read(fetchedFactProvider(id).future);
+        expect(shown().any((Fact f) => f.isMine), isFalse);
       });
 
       test('Merkliste: savedFactsProvider', () async {
@@ -440,6 +476,7 @@ void main() {
 
 const int _aFact = 1;
 const int _aSaved = 5;
+const int _aStoryFact = 77;
 const String _aPuzzle = 'pa';
 const String _aStory = 'a-story';
 const String _aBlock = 'block-von-a';
@@ -496,6 +533,7 @@ final class _World {
       KeyValueActiveHuntStore.storageKeyFor(a): aHunt,
     });
     auth = FakeAuthRepository(initial: AuthSession.signedIn(userId: a));
+    facts = _Facts(auth, a);
     collection = _Collection(auth)
       ..serverOf[a] = <int>[_aFact, 2]
       ..serverOf[b] = <int>[7];
@@ -572,6 +610,7 @@ final class _World {
           (ref, String? account) =>
               KeyValueActiveHuntStore(device, account: account),
         ),
+        factRepositoryProvider.overrideWithValue(facts),
         collectionRepositoryProvider.overrideWithValue(collection),
         savedFactsRepositoryProvider.overrideWithValue(saved),
         progressRepositoryProvider.overrideWithValue(_Progress(a)),
@@ -611,6 +650,7 @@ final class _World {
   late final InMemoryKeyValueStore device;
   late final FakeAuthRepository auth;
   late final _Collection collection;
+  late final _Facts facts;
   late final FakeSavedFactsRepository saved;
   late final FakeLeaderboardRepository leaderboard;
   late final ProviderContainer container;
@@ -619,6 +659,47 @@ final class _World {
     container.dispose();
     await auth.close();
   }
+}
+
+/// `public.facts` mit einer Geschichte von A. `is_mine` hängt am Konto des
+/// Tokens, wie auf dem Server.
+final class _Facts implements FactRepository {
+  _Facts(this._auth, this._a);
+
+  final FakeAuthRepository _auth;
+  final String _a;
+
+  /// Hält jede Antwort an, solange gesetzt.
+  Completer<void>? hold;
+
+  Future<FactBatch> _answer() async {
+    final bool isMine = _auth.currentSession().userId == _a;
+    await hold?.future;
+    return FactBatch(
+      facts: <Fact>[
+        Fact(
+          id: FactId(_aStoryFact),
+          content: const FactText(title: 'Die Nachbarin'),
+          isUserCreated: true,
+          isMine: isMine,
+        ),
+      ],
+      report: FactImportReport.clean,
+    );
+  }
+
+  @override
+  Future<FactBatch> fetchFacts({FactQuery query = FactQuery.all}) => _answer();
+
+  @override
+  Future<FactBatch> fetchFactById(FactId id) => _answer();
+
+  @override
+  Future<FactBatch> fetchMyArchivedFacts() async => FactBatch.empty;
+
+  @override
+  Stream<FactBatch> watchFacts({FactQuery query = FactQuery.all}) =>
+      throw UnimplementedError();
 }
 
 /// Der Sammel-Server. Er merkt sich zu jeder Nachbuchung, wessen Sitzung
