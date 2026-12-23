@@ -5913,6 +5913,8 @@ eine Fundstelle.
 | E-493 | **Textstellen der KI zählen Zeichen womöglich anders als JavaScript.** Gesucht wird darum nach dem Wortlaut. | 2 | behoben (P130) |
 | E-494 | **Eine englische Antwort auf ein deutsches Ortsblatt ist nur an Zahlen, Daten und Namen prüfbar.** | 2 | offen, J167 |
 | E-545 | **„Neue Fragen ab Montag“ hieß auf einem Handy mit Londoner Zeit „ab Sonntag“.** Hier waren die Tests grün, erst das CI (UTC) zeigte es. | 2 | behoben (P130) |
+| E-548 | **Die Fußgängerzone hatte keine Straßenränder, ausgerechnet in der Altstadt.** Unsere Regel für den Kartenstil blendet alle Wege aus, und die Kartendaten führen Fußgängerstraßen als Weg. Die PWA hat denselben Fehler. | 2 | behoben (P132). Rest: kurze goldene Stücke, wo zwei Platzflächen aneinanderstoßen |
+| E-549 | **Das Blatt des Rundgangs steht ohne Bewegung da,** während Fakt, Rätsel und Geschichte des Tages von unten kommen. | 3 | offen (P133) |
 
 ## Wie Tests hier blind werden
 
