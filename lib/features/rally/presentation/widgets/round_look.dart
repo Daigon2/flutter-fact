@@ -293,6 +293,7 @@ class RoundQuietButton extends StatelessWidget {
     required this.onPressed,
     this.color,
     this.borderColor,
+    this.ground,
     super.key,
   });
 
@@ -308,6 +309,9 @@ class RoundQuietButton extends StatelessWidget {
   /// Randfarbe.
   final Color? borderColor;
 
+  /// Die Fläche. Ohne Angabe durchsichtig.
+  final Color? ground;
+
   @override
   Widget build(BuildContext context) {
     final FactColors colors = context.factColors;
@@ -316,6 +320,7 @@ class RoundQuietButton extends StatelessWidget {
       onPressed: onPressed,
       style: OutlinedButton.styleFrom(
         foregroundColor: ink,
+        backgroundColor: ground,
         disabledForegroundColor: ink.withValues(alpha: 0.5),
         minimumSize: const Size(48, 48),
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
@@ -668,6 +673,77 @@ class _RoundNameFieldState extends State<RoundNameField> {
             ),
         ],
       ),
+    );
+  }
+}
+
+/// Fragt nach, bevor etwas nicht mehr zurückzunehmen ist.
+Future<bool> confirmRound(
+  BuildContext context, {
+  required String title,
+  required String body,
+  required String confirm,
+  required String cancel,
+}) async =>
+    await showDialog<bool>(
+      context: context,
+      builder: (BuildContext context) => AlertDialog(
+        scrollable: true,
+        title: Text(title),
+        content: Text(body),
+        actions: <Widget>[
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: Text(cancel),
+          ),
+          TextButton(
+            key: confirmRoundKey,
+            onPressed: () => Navigator.of(context).pop(true),
+            child: Text(confirm),
+          ),
+        ],
+      ),
+    ) ??
+    false;
+
+/// Das Ja in [confirmRound].
+const Key confirmRoundKey = Key('round-confirm');
+
+/// Kurze Angaben als Schildchen, etwa „60 Minuten“ und „6 Stationen“.
+class RoundFacts extends StatelessWidget {
+  /// Erzeugt die Schildchen.
+  const RoundFacts(this.facts, {super.key});
+
+  /// Die Angaben.
+  final List<String> facts;
+
+  @override
+  Widget build(BuildContext context) {
+    final FactColors colors = context.factColors;
+    return Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      children: <Widget>[
+        for (final String fact in facts)
+          DecoratedBox(
+            decoration: BoxDecoration(
+              color: colors.surface2,
+              borderRadius: const BorderRadius.all(Radius.circular(12)),
+              border: Border.all(color: colors.border2),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+              child: WholeWordText(
+                fact,
+                style: FactTypography.heading.copyWith(
+                  fontSize: 13.5,
+                  height: 1.25,
+                  color: colors.ink,
+                ),
+              ),
+            ),
+          ),
+      ],
     );
   }
 }

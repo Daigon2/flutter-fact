@@ -24,7 +24,7 @@ enum ShareOutcome {
   failed,
 }
 
-/// Was geteilt wird: ein Satz und ein Link.
+/// Was geteilt wird: ein Satz und meist ein Link.
 final class ShareMessage {
   /// Erzeugt die Nachricht.
   const ShareMessage({required this.text, required this.link, this.origin});
@@ -32,8 +32,9 @@ final class ShareMessage {
   /// Der Satz vor dem Link, schon übersetzt.
   final String text;
 
-  /// Der Link auf die Website, siehe `share_links.dart`.
-  final Uri link;
+  /// Der Link auf die Website, siehe `share_links.dart`. `null`, wenn der
+  /// Satz allein reicht, etwa der Code einer Runde (P126).
+  final Uri? link;
 
   /// Wo der Knopf liegt, in globalen Koordinaten. Das iPad hängt das Menü
   /// daran auf; ohne Angabe erscheint es in der Bildschirmmitte. Andere
@@ -41,7 +42,7 @@ final class ShareMessage {
   final Rect? origin;
 
   /// Was in der Ziel-App ankommt: der Satz, darunter der Link.
-  String get body => '$text\n$link';
+  String get body => link == null ? text : '$text\n$link';
 }
 
 /// Teilt Nachrichten über das Gerät.

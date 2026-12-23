@@ -899,6 +899,89 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'round.fail.account': 'Dafür brauchst du ein Konto.',
     'round.fail.tooMany': 'Versuch es um {time} noch mal.',
     'round.fail.update': 'Bitte aktualisiere FACT, dann kannst du mitspielen.',
+    'round.fail.notFound': 'Zu diesem Code gibt es keine Runde.',
+    'round.fail.full': 'Diese Runde ist voll ({n} Personen).',
+    'round.fail.halfOver':
+        'Die Runde ist schon über der Hälfte. Jetzt kann niemand mehr einsteigen.',
+    'round.fail.removed': 'Du bist nicht mehr dabei.',
+    'round.join.title': 'Deine Freunde warten',
+    'round.join.body':
+        'Lass dir den Code sagen oder schicken. Er hat fünf Zeichen.',
+    'round.join.code': 'Code der Runde',
+    'round.join.wrongCharacter': 'Das Zeichen {char} kommt in keinem Code vor.',
+    'round.join.offline':
+        'Zum Beitreten brauchst du Netz. Dein Code bleibt stehen.',
+    'round.join.city': 'Runde in {city}',
+    'round.join.start': 'Start: {place}',
+    'round.join.minutes': '{n} Minuten',
+    'round.join.stations': '{n} Stationen',
+    'round.join.late': 'Die Runde läuft schon. Du steigst direkt ein.',
+    'round.join.huntWaits': 'Deine Schnitzeljagd wartet so lange.',
+    'round.join.guest':
+        'Ohne Konto spielst du normal mit. Fakten und Coins sammelst du nur mit Konto.',
+    'round.join.other': 'Du bist gerade in einer anderen Runde.',
+    'round.join.switch': 'Dort gehen und hier mitmachen',
+    'round.join.own': 'In dieser Runde bist du schon.',
+    'round.room.title': 'Eure Runde',
+    'round.room.howJoin':
+        'Deine Freunde tippen in FACT auf „Spielen“ und dann auf „Mit Code beitreten“.',
+    'round.room.howJoinPicture':
+        'Mit der Kamera scannen. Oder in FACT auf „Spielen“ tippen und dann auf „Mit Code beitreten“.',
+    'round.room.shareText':
+        'Spiel mit bei unserer FACT-Rallye! Tippe in FACT auf „Spielen“, dann auf „Mit Code beitreten“. Der Code ist {code}.',
+    'round.room.shareCopied': 'Einladung kopiert. Füg sie in euren Chat ein.',
+    'round.room.copyFailed': 'Kopieren ging nicht. Lies den Code einfach vor.',
+    'round.room.inviteMore': 'Fehlt noch jemand?',
+    'round.room.nobody':
+        'Noch bist du allein. Wer beitritt, taucht hier von selbst auf.',
+    'round.room.joined': '{name} ist dabei.',
+    'round.room.someone': 'Mitspieler',
+    'round.room.missing': 'Für zwei Teams fehlt noch eine Person.',
+    'round.room.oneTeam': 'Als ein Team spielen',
+    'round.room.alone':
+        'Du kannst allein starten. Bis zur Hälfte der Zeit kann noch jemand dazukommen.',
+    'round.room.ready':
+        'Alle da? Bis zur Hälfte der Zeit kann noch jemand dazukommen.',
+    'round.room.waitBody':
+        'Lass die App offen, dann siehst du, wenn es losgeht.',
+    'round.room.leadSilent':
+        '{name} meldet sich gerade nicht. Du kannst auch starten.',
+    'round.room.noLead':
+        'Der Gastgeber ist gegangen. Starten kann jetzt jeder von euch.',
+    'round.room.tip':
+        'Lass den Standort an, dann öffnen sich die Fragen von selbst.',
+    'round.room.showStart': 'Auf der Karte zeigen',
+    'round.room.more': 'Mehr zu {name}',
+    'round.room.removeInfo':
+        'Wen du herausnimmst, der kommt mit diesem Code nicht mehr hinein.',
+    'round.room.remove': 'Aus der Runde nehmen',
+    'round.room.report': 'Melden',
+    'round.room.renew': 'Neuer Code',
+    'round.room.renewTitle': 'Neuen Code holen?',
+    'round.room.renewBody':
+        'Der alte gilt dann nicht mehr. Wer schon dabei ist, bleibt dabei.',
+    'round.room.leave': 'Runde verlassen',
+    'round.room.leaveTitle': 'Runde verlassen?',
+    'round.room.leaveBody':
+        'Bis zur Hälfte der Zeit kommst du mit dem Code zurück.',
+    'round.room.leaveLeadBody':
+        'Die Runde bleibt offen, starten darf dann jemand anderes. Bis zur Hälfte der Zeit kommst du mit dem Code zurück.',
+    'round.room.cancel': 'Runde absagen',
+    'round.room.cancelTitle': 'Runde absagen?',
+    'round.room.cancelBody':
+        'Sie ist dann für alle vorbei und der Code gilt nicht mehr.',
+    'round.room.cancelConfirm': 'Absagen',
+    'round.room.offline.title': 'Keine Verbindung',
+    'round.room.offline.body':
+        'Du siehst den letzten Stand. Sobald du Netz hast, geht es weiter.',
+    'round.room.cancelled.title': 'Die Runde ist abgesagt',
+    'round.room.cancelled.body': 'Du kannst jederzeit selbst eine aufmachen.',
+    'round.room.expired.title': 'Die Runde ist abgelaufen',
+    'round.room.expired.body':
+        'Ein Warteraum bleibt drei Stunden offen. Macht einfach eine neue auf.',
+    'round.room.gone.title': 'Diese Runde gibt es nicht mehr',
+    'round.room.removed.body': 'Der Gastgeber hat dich aus der Runde genommen.',
+    'round.room.ok': 'Alles klar',
   },
   AppLanguage.en: <String, String>{
     'auth.divider.or': 'or',
@@ -1523,6 +1606,86 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'round.fail.account': 'You need an account for this.',
     'round.fail.tooMany': 'Try again at {time}.',
     'round.fail.update': 'Please update FACT, then you can play.',
+    'round.fail.notFound': 'There’s no round for this code.',
+    'round.fail.full': 'This round is full ({n} people).',
+    'round.fail.halfOver':
+        'This round is more than halfway through. Nobody can join any more.',
+    'round.fail.removed': 'You’re no longer in this round.',
+    'round.join.title': 'Your friends are waiting',
+    'round.join.body': 'Ask them for the code. It has five characters.',
+    'round.join.code': 'Round code',
+    'round.join.wrongCharacter': 'The character {char} isn’t in any code.',
+    'round.join.offline':
+        'You need a connection to join. Your code stays right here.',
+    'round.join.city': 'Round in {city}',
+    'round.join.start': 'Start: {place}',
+    'round.join.minutes': '{n} minutes',
+    'round.join.stations': '{n} stops',
+    'round.join.late': 'The round is already on. You jump straight in.',
+    'round.join.huntWaits': 'Your scavenger hunt will wait for you.',
+    'round.join.guest':
+        'You can play along without an account. Collecting facts and coins needs one.',
+    'round.join.other': 'You’re in another round right now.',
+    'round.join.switch': 'Leave it and join this one',
+    'round.join.own': 'You’re already in this round.',
+    'round.room.title': 'Your round',
+    'round.room.howJoin':
+        'In FACT, your friends tap “Play” and then “Join with a code”.',
+    'round.room.howJoinPicture':
+        'Scan it with the camera. Or tap “Play” in FACT and then “Join with a code”.',
+    'round.room.shareText':
+        'Join our FACT rally! In FACT, tap “Play”, then “Join with a code”. The code is {code}.',
+    'round.room.shareCopied': 'Invitation copied. Paste it into your chat.',
+    'round.room.copyFailed':
+        'Copying didn’t work. Just read the code out loud.',
+    'round.room.inviteMore': 'Someone missing?',
+    'round.room.nobody':
+        'It’s just you so far. Anyone who joins shows up here.',
+    'round.room.joined': '{name} is in.',
+    'round.room.someone': 'Player',
+    'round.room.missing': 'Two teams need one more person.',
+    'round.room.oneTeam': 'Play as one team',
+    'round.room.alone':
+        'You can start on your own. People can still join until half the time is up.',
+    'round.room.ready':
+        'Everyone here? People can still join until half the time is up.',
+    'round.room.waitBody': 'Keep the app open and you’ll see when it starts.',
+    'round.room.leadSilent':
+        '{name} hasn’t been around for a while. You can start too.',
+    'round.room.noLead': 'The host has left. Any of you can start now.',
+    'round.room.tip':
+        'Leave your location on and the questions open by themselves.',
+    'round.room.showStart': 'Show on the map',
+    'round.room.more': 'More about {name}',
+    'round.room.removeInfo':
+        'Anyone you take out can’t get back in with this code.',
+    'round.room.remove': 'Take out of the round',
+    'round.room.report': 'Report',
+    'round.room.renew': 'New code',
+    'round.room.renewTitle': 'Get a new code?',
+    'round.room.renewBody':
+        'The old one stops working. Everyone who’s in stays in.',
+    'round.room.leave': 'Leave the round',
+    'round.room.leaveTitle': 'Leave the round?',
+    'round.room.leaveBody':
+        'You can come back with the code until half the time is up.',
+    'round.room.leaveLeadBody':
+        'The round stays open and someone else gets to start it. You can come back with the code until half the time is up.',
+    'round.room.cancel': 'Call off the round',
+    'round.room.cancelTitle': 'Call off the round?',
+    'round.room.cancelBody': 'It ends for everyone and the code stops working.',
+    'round.room.cancelConfirm': 'Call it off',
+    'round.room.offline.title': 'No connection',
+    'round.room.offline.body':
+        'This is the last thing we heard. It picks up again once you’re online.',
+    'round.room.cancelled.title': 'The round was called off',
+    'round.room.cancelled.body': 'You can open one yourself any time.',
+    'round.room.expired.title': 'The round has expired',
+    'round.room.expired.body':
+        'A waiting room stays open for three hours. Just open a new one.',
+    'round.room.gone.title': 'This round no longer exists',
+    'round.room.removed.body': 'The host took you out of the round.',
+    'round.room.ok': 'Got it',
   },
 };
 

@@ -12,9 +12,9 @@ import 'package:fact_app/features/rally/domain/value_objects/round_ids.dart';
 import 'package:fact_app/features/rally/presentation/widgets/round_look.dart';
 import 'package:flutter/material.dart';
 
-const Color _cream = Color(0xFFF5F0E8);
+const Color _cream = RouteTicket.ink;
 const Color _creamSoft = Color(0xFFD9CFC2);
-const Color _gold = Color(0xFFF5C518);
+const Color _gold = RouteTicket.gold;
 
 /// Der dunkle Kasten oben: Worum es geht und darunter die Route, die gleich
 /// gespielt wird. In beiden Themes dunkel, wie der Kopf der Schnitzeljagd.
@@ -26,6 +26,12 @@ class RouteTicket extends StatelessWidget {
     required this.child,
     super.key,
   });
+
+  /// Schrift auf dem Kasten.
+  static const Color ink = Color(0xFFF5F0E8);
+
+  /// Was auf dem Kasten leuchtet.
+  static const Color gold = Color(0xFFF5C518);
 
   /// Die Einladung.
   final String title;
@@ -148,7 +154,12 @@ class TicketStatus extends StatelessWidget {
 /// Ein Knopf auf dem dunklen Kasten.
 class TicketButton extends StatelessWidget {
   /// Erzeugt den Knopf.
-  const TicketButton({required this.label, required this.onPressed, super.key});
+  const TicketButton({
+    required this.label,
+    required this.onPressed,
+    this.isFilled = false,
+    super.key,
+  });
 
   /// Die Beschriftung.
   final String label;
@@ -156,12 +167,16 @@ class TicketButton extends StatelessWidget {
   /// Was er tut.
   final VoidCallback onPressed;
 
+  /// Golden gefüllt, für das Wichtigste auf dem Kasten.
+  final bool isFilled;
+
   @override
   Widget build(BuildContext context) => RoundQuietButton(
     label: label,
     onPressed: onPressed,
-    color: _cream,
-    borderColor: const Color.fromRGBO(245, 240, 232, 0.35),
+    color: isFilled ? const Color(0xFF1A1208) : _cream,
+    ground: isFilled ? _gold : null,
+    borderColor: isFilled ? _gold : const Color.fromRGBO(245, 240, 232, 0.35),
   );
 }
 

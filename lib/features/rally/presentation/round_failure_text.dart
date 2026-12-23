@@ -15,6 +15,13 @@ String roundFailureText(
   RallyUpdateRequired() => strings.text('round.fail.update'),
   AccountRequired() => strings.text('round.fail.account'),
   AlreadyInRound() => strings.text('round.fail.already'),
+  RoundNotFound() => strings.text('round.fail.notFound'),
+  RoundFull() => strings.text(
+    'round.fail.full',
+    params: <String, String>{'n': '${RoundRules.maxPeople}'},
+  ),
+  RoundHalfOver() => strings.text('round.fail.halfOver'),
+  RemovedFromRound() => strings.text('round.fail.removed'),
   StationsNotEligible() => strings.text('round.fail.noStations'),
   TooManyAttempts(:final DateTime until) => strings.text(
     'round.fail.tooMany',
