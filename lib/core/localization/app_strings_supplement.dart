@@ -60,6 +60,10 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
         'Gerade geht keine weitere Mail raus. Warte ein paar Minuten und versuch es dann noch einmal.',
     'login.confirmResendNetwork':
         'Der Server hat nicht geantwortet. Hast du gerade Netz? Versuch es dann noch einmal.',
+    // Sammeln ohne Netz (P117, J115), auf der Karte und in der Akte.
+    'collect.offlineHint':
+        'Ohne Netz kommt der Fund ins Reisebuch, Coins gibt es dafür nicht.',
+    'fact.collectPlain': '✓ Fakt sammeln',
     // Eine Zahl, die ohne Netz weder geladen noch gemerkt ist (P117, E-330).
     // Zu sehen ist ein Strich, vorgelesen wird dieser Satz.
     'standing.unknownAria': '{what}: noch nicht bekannt',
@@ -949,6 +953,9 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
         'We can’t send another email right now. Wait a few minutes, then try again.',
     'login.confirmResendNetwork':
         'The server didn’t answer. Are you online? If so, try again.',
+    'collect.offlineHint':
+        'Without a connection, this goes into your travel book, but earns no coins.',
+    'fact.collectPlain': '✓ Collect fact',
     'standing.unknownAria': '{what}: not known yet',
     'standing.stale':
         'Couldn’t refresh just now. These are your numbers from last time.',

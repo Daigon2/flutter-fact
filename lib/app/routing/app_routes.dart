@@ -140,6 +140,7 @@ import 'package:fact_app/map/presentation/avatar/user_marker_overlay.dart';
 import 'package:fact_app/map/presentation/map_spot_surface.dart';
 import 'package:fact_app/map/presentation/map_surface.dart';
 import 'package:fact_app/services/location/device_position.dart';
+import 'package:fact_app/services/reachability/server_reachability.dart';
 import 'package:flutter/material.dart' show ScaffoldMessenger;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -458,6 +459,13 @@ class FactRoute extends GoRouteData with $FactRoute {
           userPosition: fix,
           collectGate: factCollectGateOf(decision),
           collectReward: factDetailCollectReward,
+          // P117, E-336: gefragt wird nur, wenn der Knopf dasteht und das
+          // Konto überhaupt Coins bekäme.
+          collectWithoutCoins:
+              decision.collects &&
+              account != null &&
+              !ref.watch(collectedFactsProvider).contains(FactId(factId)) &&
+              !ref.watch(serverReachableProvider),
           // Dieselbe Buchung wie auf der Karte, mit der Ortung, auf der die
           // Lage beruht. Nur bei `collectable` erreichbar.
           onCollect: () => bookFactCollect(

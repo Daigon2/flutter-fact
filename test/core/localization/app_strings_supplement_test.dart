@@ -86,6 +86,9 @@ void main() {
         'login.confirmResendRateLimit',
         'login.confirmResendNetwork',
         // Zahl ohne Netz und ohne gemerkten Stand (P117, E-330).
+        // Sammeln ohne Netz (P117, J115).
+        'collect.offlineHint',
+        'fact.collectPlain',
         'standing.unknownAria',
         'standing.stale',
         'standing.unknown',

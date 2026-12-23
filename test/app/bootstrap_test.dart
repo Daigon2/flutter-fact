@@ -85,6 +85,7 @@ import 'package:fact_app/services/location/device_position.dart';
 import 'package:fact_app/services/location/geolocator_location_service.dart';
 import 'package:fact_app/services/location/location_providers.dart';
 import 'package:fact_app/services/location/location_service.dart';
+import 'package:fact_app/services/reachability/server_reachability.dart';
 import 'package:fact_app/services/share/link_sharer.dart';
 import 'package:fact_app/services/share/share_plus_link_sharer.dart';
 import 'package:fact_app/services/share/share_providers.dart';
@@ -748,6 +749,15 @@ void main() {
       addTearDown(container.dispose);
 
       expect(container.read(tourStoreProvider).hasSeenTour(), isTrue);
+    });
+
+    test('fragt für die Erreichbarkeit den Server aus der Konfiguration '
+        '(P117)', () async {
+      final container = ProviderContainer(overrides: _overrides());
+      addTearDown(container.dispose);
+      // Ohne `--dart-define` gibt es keinen Server, also auch keine Antwort.
+      // Die Vorgabe des Providers sagte `true`.
+      expect(await container.read(serverProbeProvider)(), isFalse);
     });
 
     test('bindet den letzten bekannten Stand an den Speicher (P117)', () {

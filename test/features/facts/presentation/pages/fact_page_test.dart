@@ -156,6 +156,7 @@ void main() {
     FactCollectGate gate = FactCollectGate.noLocation,
     VoidCallback? onCollect,
     FactCollectReward reward = testReward,
+    bool collectWithoutCoins = false,
     Widget? puzzles,
     Widget? Function(Fact fact)? moderation,
     // Gesetzt heißt: angemeldet, und dieser Server antwortet.
@@ -182,6 +183,7 @@ void main() {
                   userPosition: userPosition,
                   collectGate: gate,
                   collectReward: reward,
+                  collectWithoutCoins: collectWithoutCoins,
                   onCollect: onCollect ?? () {},
                   puzzles: puzzles,
                   moderation: moderation,
@@ -3057,6 +3059,49 @@ void main() {
             .toSet(),
         hasLength(1),
       );
+    });
+  });
+
+  group('Sammeln ohne Netz (P117, E-336)', () {
+    testWidgets('der Knopf verspricht nichts, der Satz steht darüber', (
+      tester,
+    ) async {
+      var collects = 0;
+      await pumpFact(
+        tester,
+        fact: factFixture(),
+        collected: false,
+        gate: FactCollectGate.collectable,
+        collectWithoutCoins: true,
+        onCollect: () => collects++,
+      );
+      expect(find.textContaining('Coins ·'), findsNothing);
+      expect(
+        find.text(
+          'Ohne Netz kommt der Fund ins Reisebuch, Coins gibt es dafür nicht.',
+        ),
+        findsOneWidget,
+      );
+      await tester.tap(find.text('✓ Fakt sammeln'));
+      expect(collects, 1);
+    });
+
+    testWidgets('auf Englisch, bei doppelter Schrift auf 320 Pixeln', (
+      tester,
+    ) async {
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await pumpFact(
+        tester,
+        fact: factFixture(),
+        collected: false,
+        gate: FactCollectGate.collectable,
+        collectWithoutCoins: true,
+        language: AppLanguage.en,
+        size: const Size(320, 700),
+      );
+      expect(find.text('✓ Collect fact'), findsOneWidget);
+      expect(tester.takeException(), isNull);
     });
   });
 }

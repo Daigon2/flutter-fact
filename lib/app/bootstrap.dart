@@ -111,6 +111,8 @@ import 'package:fact_app/services/location/device_position.dart';
 import 'package:fact_app/services/location/geolocator_location_service.dart';
 import 'package:fact_app/services/location/location_providers.dart';
 import 'package:fact_app/services/preferences/shared_preferences_key_value_store.dart';
+import 'package:fact_app/services/reachability/server_reachability.dart';
+import 'package:fact_app/services/reachability/socket_server_probe.dart';
 import 'package:fact_app/services/share/share_plus_link_sharer.dart';
 import 'package:fact_app/services/share/share_providers.dart';
 import 'package:fact_app/services/speech/flutter_tts_speech_service.dart';
@@ -324,6 +326,12 @@ List<Override> productionOverrides({
     // bleiben müsste.
     diagnosticSinkProvider.overrideWithValue(
       diagnosticSinkForBuild(debugBuild: kDebugMode),
+    ),
+    // P117, E-336: ohne Konfiguration gibt es keinen Server zu erreichen.
+    serverProbeProvider.overrideWithValue(
+      socketServerProbe(
+        Uri.tryParse(SupabaseConfig.fromEnvironment.url) ?? Uri(),
+      ),
     ),
     authRepositoryProvider.overrideWith(
       (ref) => SupabaseAuthRepository(
