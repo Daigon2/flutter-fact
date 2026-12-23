@@ -843,6 +843,10 @@ die Karte länger, ist aber die Wahrheit.
 by anna_9“. Dazu „50 Münzen, wenn jemand aus der Redaktion deine Geschichte freigibt. Für
 selbst freigegebene gibt es keine.“
 
+Seit P112 gibt es zwei seltene Hinweise nach einer abgebrochenen Verbindung: „Deine
+Geschichte kam zurück“ mit der Nachricht der Redaktion und „Dein geänderter Text liegt
+noch hier. Wenn du ihn behalten willst, kopiere ihn jetzt. Danach ist er weg.“
+
 **Empfehlung, so gebaut:** so lassen.
 
 ### J103 Wann wechselt die Adresssuche zu openrouteservice?
