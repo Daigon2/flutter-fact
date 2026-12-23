@@ -350,7 +350,14 @@ class _StampMark extends StatelessWidget {
                         _curve.transform(at / 0.6),
                         2.3 - 1.36 * _curve.transform(at / 0.6),
                       )
-                    : (1, 0.94 + 0.06 * _curve.transform((at - 0.6) / 0.4));
+                    : (
+                        1,
+                        0.94 +
+                            0.06 *
+                                _curve.transform(
+                                  ((at - 0.6) / 0.4).clamp(0.0, 1.0),
+                                ),
+                      );
                 return Opacity(
                   opacity: opacity.clamp(0, 1),
                   child: Transform.scale(scale: scale, child: child),

@@ -58,6 +58,7 @@ import 'package:fact_app/app/onboarding/onboarding_providers.dart';
 import 'package:fact_app/app/puzzles/fact_puzzle_page.dart';
 import 'package:fact_app/app/puzzles/hunt_puzzle_page.dart';
 import 'package:fact_app/app/routing/fact_detail_composition.dart';
+import 'package:fact_app/app/routing/sheet_transition_page.dart';
 import 'package:fact_app/app/shell/app_shell.dart';
 import 'package:fact_app/app/shell/branch_cross_fade.dart';
 import 'package:fact_app/app/shell/shell_tab.dart';
@@ -424,6 +425,16 @@ class FactRoute extends GoRouteData with $FactRoute {
   /// Standardbibliothek aus einem Pfad lesen. Die Umwandlung passiert eine
   /// Zeile tiefer und nirgendwo sonst.
   final int factId;
+
+  /// Kommt herein wie in der PWA, siehe [SheetEntrance] (P123).
+  @override
+  Page<void> buildPage(BuildContext context, GoRouterState state) =>
+      sheetTransitionPage(
+        context: context,
+        state: state,
+        entrance: SheetEntrance.fact,
+        child: build(context, state),
+      );
 
   @override
   Widget build(BuildContext context, GoRouterState state) {
@@ -893,6 +904,16 @@ class FactPuzzleRoute extends GoRouteData with $FactPuzzleRoute {
   /// Die Stelle in der Liste der Akte, ab 1.
   final int number;
 
+  /// Kommt herein wie in der PWA, siehe [SheetEntrance] (P123).
+  @override
+  Page<void> buildPage(BuildContext context, GoRouterState state) =>
+      sheetTransitionPage(
+        context: context,
+        state: state,
+        entrance: SheetEntrance.puzzle,
+        child: build(context, state),
+      );
+
   @override
   Widget build(BuildContext context, GoRouterState state) => FactPuzzlePage(
     factId: factId,
@@ -912,6 +933,16 @@ class HuntPuzzleRoute extends GoRouteData with $HuntPuzzleRoute {
 
   /// Die Station, ab 0.
   final int stopIndex;
+
+  /// Kommt herein wie in der PWA, siehe [SheetEntrance] (P123).
+  @override
+  Page<void> buildPage(BuildContext context, GoRouterState state) =>
+      sheetTransitionPage(
+        context: context,
+        state: state,
+        entrance: SheetEntrance.puzzle,
+        child: build(context, state),
+      );
 
   @override
   Widget build(BuildContext context, GoRouterState state) => HuntPuzzlePage(
@@ -941,6 +972,16 @@ void _closeToMap(BuildContext context) {
 class DailyRoute extends GoRouteData with $DailyRoute {
   /// Erzeugt die Route.
   const DailyRoute();
+
+  /// Kommt herein wie in der PWA, siehe [SheetEntrance] (P123).
+  @override
+  Page<void> buildPage(BuildContext context, GoRouterState state) =>
+      sheetTransitionPage(
+        context: context,
+        state: state,
+        entrance: SheetEntrance.daily,
+        child: build(context, state),
+      );
 
   @override
   Widget build(BuildContext context, GoRouterState state) => Consumer(
