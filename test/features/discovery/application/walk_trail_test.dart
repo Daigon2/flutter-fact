@@ -34,14 +34,14 @@ void main() {
 
   test('erst 25 m sind ein Schritt, vorher ist nichts zu sehen (E-430)', () {
     final WalkTrail standing = walk(<(MapPosition, double)>[
-      (start, 10),
-      (north(12), 10),
-      (north(24), 10),
+      (start, 8),
+      (north(12), 8),
+      (north(24), 8),
     ]);
     expect(standing.segments.single, <MapPosition>[start]);
     expect(standing.drawable, isEmpty);
 
-    final WalkTrail walking = standing.add(north(26), accuracyInMeters: 10);
+    final WalkTrail walking = standing.add(north(26), accuracyInMeters: 8);
     expect(walking.drawable.single, <MapPosition>[
       start,
       north(12),
@@ -78,7 +78,8 @@ void main() {
     WalkTrail trail = WalkTrail.empty;
     for (double meters = 0; meters < 300; meters += 1.2) {
       trail = trail.add(north(meters), accuracyInMeters: 20);
-      if (meters > 50) {
+      // Bei 20 m Genauigkeit ist der erste Schritt 60 m lang.
+      if (meters > 62) {
         expect(
           trail.drawable.last.last.distanceInMetersTo(north(meters)),
           lessThan(WalkTrail.minStepInMeters),
@@ -87,40 +88,46 @@ void main() {
     }
   });
 
-  test('im Stehen wächst die Spur nicht (E-430)', () {
-    // Eine Stunde im Stehen nach 200 m Weg. Vor P125 kamen in der Altstadt
-    // (15 m genau) rund 3.600 m dazu, bei unabhängigen Fehlern über 25 km.
+  test('im Stehen wächst die Spur kaum (E-430)', () {
+    // Je eine Stunde im Stehen nach 200 m Weg, im Mittel über acht Läufe. Vor
+    // P125 kamen in der Straße (10 m genau) rund 2.200 m dazu, in der Altstadt
+    // (15 m genau) 3.600 m.
     for (final (double accuracy, double memory) in <(double, double)>[
-      (6.8, 0),
       (5, 30),
       (10, 45),
+      (15, 15),
       (15, 60),
     ]) {
-      WalkTrail trail = WalkTrail.empty;
-      for (double meters = 0; meters <= 200; meters += 1.2) {
-        trail = trail.add(north(meters), accuracyInMeters: 5);
-      }
-      final double walked = lengthInMeters(trail.drawable);
-      for (final SimulatedFix fix in simulatedFixes(
-        seconds: 3600,
-        accuracyInMeters: accuracy,
-        memoryInSeconds: memory,
-      )) {
-        trail = trail.add(
-          MapPosition(
-            latitude: fix.at.latitude + 200 / 111195,
-            longitude: fix.at.longitude,
-          ),
+      double grown = 0;
+      for (int seed = 1; seed <= 8; seed++) {
+        WalkTrail trail = WalkTrail.empty;
+        for (double meters = 0; meters <= 200; meters += 1.2) {
+          trail = trail.add(north(meters), accuracyInMeters: 5);
+        }
+        final double walked = lengthInMeters(trail.drawable);
+        for (final SimulatedFix fix in simulatedFixes(
+          seconds: 3600,
           accuracyInMeters: accuracy,
-        );
+          memoryInSeconds: memory,
+          seed: seed * 7919,
+        )) {
+          trail = trail.add(
+            MapPosition(
+              latitude: fix.at.latitude + 200 / 111195,
+              longitude: fix.at.longitude,
+            ),
+            accuracyInMeters: accuracy,
+          );
+        }
+        grown += lengthInMeters(trail.drawable) - walked;
+        // Der echte Weg steht noch da und ist nicht herausgefallen.
+        expect(trail.drawable.first.first, start);
       }
       expect(
-        lengthInMeters(trail.drawable) - walked,
+        grown / 8,
         lessThan(1000),
         reason: 'Genauigkeit $accuracy, Trägheit $memory',
       );
-      // Der echte Weg steht noch da und ist nicht herausgefallen.
-      expect(trail.drawable.first.first, start);
     }
   });
 

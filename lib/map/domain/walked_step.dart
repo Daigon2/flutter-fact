@@ -8,10 +8,11 @@
 ///
 /// **Gezählt und gezeichnet sind zweierlei.** Eine Zahl im Abschluss muss im
 /// Stehen null bleiben, dafür darf sie auf engen Wegen etwas fehlen
-/// ([walkedCountingFactor]). Eine Linie auf der Karte darf im Stehen leicht
-/// zittern, aber keine Hausecke verlieren ([walkedDrawingFactor]): mit der
-/// strengen Grenze fehlte beim Gang um 40-m-Blöcke bei 15 m Genauigkeit ein
-/// Fünftel des Wegs, mit der milden 3 Prozent.
+/// ([walkedCountingFactor]). Eine Linie auf der Karte darf im Stehen etwas
+/// zittern, soll aber keine Hausecke verlieren ([walkedDrawingFactor]). Beim
+/// Gang um 40-m-Blöcke bei 15 m Genauigkeit fehlten mit dem Vierfachen 19 bis
+/// 29 Prozent des Wegs, mit dem Dreifachen 10 bis 18. Das Doppelte ließe nur 2
+/// bis 10 Prozent weg, wüchse im Stehen aber wieder um Hunderte Meter.
 ///
 /// Zahlen und Herleitung: `docs/rebuild/nv1-rundgang.md`, Abschnitt 4b.
 library;
@@ -33,7 +34,7 @@ const double walkedJumpInMeters = 200;
 const double walkedCountingFactor = 4;
 
 /// Für die gezeichnete Spur.
-const double walkedDrawingFactor = 2;
+const double walkedDrawingFactor = 3;
 
 /// Was eine Ortung über den gelaufenen Weg sagt.
 enum WalkedStep {

@@ -36,11 +36,11 @@ void main() {
     expect(step(100, accuracy: 31), WalkedStep.ignored);
   });
 
-  test('gezeichnet wird schon ab der doppelten', () {
+  test('gezeichnet wird schon ab der dreifachen', () {
     const double drawing = walkedDrawingFactor;
     expect(step(24.9, factor: drawing), WalkedStep.ignored);
-    expect(step(39, accuracy: 20, factor: drawing), WalkedStep.ignored);
-    expect(step(40.01, accuracy: 20, factor: drawing), WalkedStep.walked);
+    expect(step(59, accuracy: 20, factor: drawing), WalkedStep.ignored);
+    expect(step(60.01, accuracy: 20, factor: drawing), WalkedStep.walked);
   });
 
   test('über 200 m ist ein Sprung, in der Bahn wird gefahren', () {
