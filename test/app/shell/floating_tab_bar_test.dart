@@ -7,6 +7,7 @@ import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/app_theme.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -225,6 +226,62 @@ void main() {
         tester.getRect(lens()).height,
         moreOrLessEquals(tab.height, epsilon: 0.5),
       );
+    });
+
+    for (final AppLanguage language in AppLanguage.values) {
+      for (final double width in <double>[320, 360, 390]) {
+        for (final double scale in <double>[1.3, 2, 2.3]) {
+          testWidgets('E-341: kein Wort bricht in der Mitte, ${language.code}, '
+              '$width breit, Schrift $scale', (tester) async {
+            await pumpBar(
+              tester,
+              language: language,
+              width: width,
+              textScale: scale,
+            );
+            // Der aktive Tab ist fetter und damit breiter, also jeder einmal.
+            for (final ShellTab active in ShellTab.values) {
+              await tester.tap(
+                find.byWidgetPredicate(
+                  (w) => w is AnchorTarget && w.anchorId == active.anchorId,
+                ),
+              );
+              await tester.pumpAndSettle();
+              final List<double> sizes = <double>[];
+              for (final Element e
+                  in find
+                      .descendant(
+                        of: find.byType(FloatingTabBar),
+                        matching: find.byType(RichText),
+                      )
+                      .evaluate()) {
+                final RenderParagraph text = e.renderObject! as RenderParagraph;
+                expect(
+                  text.getMinIntrinsicWidth(double.infinity),
+                  lessThanOrEqualTo(text.size.width),
+                  reason: '${text.text.toPlainText()}, aktiv ${active.name}',
+                );
+                sizes.add(text.textScaler.scale(11));
+              }
+              expect(sizes, hasLength(4));
+              // Alle vier gleich groß, und größer als ohne Vergrößerung.
+              expect(sizes.toSet(), hasLength(1));
+              expect(sizes.first, greaterThan(11 * 1.2));
+            }
+            expect(tester.takeException(), isNull);
+          });
+        }
+      }
+    }
+
+    testWidgets('wo alles passt, gilt die Schriftgröße des Geräts', (
+      tester,
+    ) async {
+      for (final double scale in <double>[1, 1.3]) {
+        await pumpBar(tester, textScale: scale);
+        final RenderParagraph text = tester.renderObject(label('Reisebuch'));
+        expect(text.textScaler.scale(11), moreOrLessEquals(11 * scale));
+      }
     });
 
     testWidgets('auch dunkel lesbar: inaktiv 78 Prozent Weiß', (tester) async {

@@ -61,7 +61,7 @@ App.
 - dein Username, deine Spielerkarte und dein Platz in der Rangliste
 - deine Einstellungen wie Sprache und Heimatort
 - deine Sammlung und deine gemerkten Fakten
-- Münzen, Punkte und Level samt dem Verlauf, wie du sie bekommen und ausgegeben
+- Coins, Punkte und Level samt dem Verlauf, wie du sie bekommen und ausgegeben
   hast
 - Medaillen, gekaufte und angelegte Ausrüstung und das Aussehen deiner Figur
 - deine Antworten auf Rätsel und auf die Geschichte des Tages, auch gekaufte

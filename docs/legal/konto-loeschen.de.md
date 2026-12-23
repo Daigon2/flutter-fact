@@ -39,7 +39,7 @@ Tabellenverzeichnis aus `docs/rebuild/p14-konto-loeschen.md` wieder.]
 - dein Benutzername, deine Spielerkarte und dein Platz in jeder Rangliste
 - deine Einstellungen wie Sprache, Heimatort und Zeitzone
 - deine Sammlung und deine gemerkten Fakten
-- Münzen, Punkte und Level samt dem Verlauf, wie du sie bekommen und ausgegeben
+- Coins, Punkte und Level samt dem Verlauf, wie du sie bekommen und ausgegeben
   hast
 - Medaillen, gekaufte und angelegte Gegenstände und das Aussehen deiner Figur
 - deine Antworten auf Rätsel und auf die Geschichte des Tages, auch aufgedeckte

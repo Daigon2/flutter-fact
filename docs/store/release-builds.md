@@ -167,7 +167,7 @@ für Tracking, Zweck nur App-Funktion:
 | `EmailAddress` | Anmeldung über Supabase Auth |
 | `UserID` | Konto-ID, Benutzername in der Rangliste |
 | `OtherUserContent` | eingereichte Geschichten |
-| `GameplayContent` | Sammlung, Münzen, Level, Kiosk auf dem Server |
+| `GameplayContent` | Sammlung, Coins, Level, Kiosk auf dem Server |
 | `ProductInteraction` | seit P85 (E-257): gelesen, übersprungen oder beantwortet bei der Geschichte des Tages, Handlungsprotokoll |
 | `OtherDataTypes` | seit P85 (E-257): freiwilliger Heimatort, Zeitzone des Geräts |
 | `CrashData` | seit P88: Fehlerberichte an Sentry, nicht mit dem Konto verknüpft |

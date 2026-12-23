@@ -1,10 +1,34 @@
 # Dairen: open items
 
 Maintained by the Claude sessions in this repository; reviewed against the
-sources on 21.12.2026. Last updated 22.12.2026 (P107). Each item says what to do, why,
+sources on 21.12.2026. Last updated 23.12.2026 (P120). Each item says what to do, why,
 and where the detail lives. Only items that need your project access, your
 admin rights or your schema judgement are here. Everything Claude or Janek can
 do is done by them and only comes to you as a PR to review.
+
+## Start here: what is open right now (23.12.2026)
+
+In this order. Everything below this section is detail and background.
+
+| # | What | Why it matters | Detail |
+|---|---|---|---|
+| 1 | Janek's account needs the role `admin` in `private.user_roles`, once Janek has signed up in the app. One role is enough, every editor and moderator check also accepts `admin`. Janek can run the statement in the SQL editor; you only step in if that access is missing | without it no facts can go live | Must before T0, 6 |
+| 2 | Mail: Janek enters the SMTP values (sender name "FACT") if the dashboard access allows it. Yours: site URL, redirect `com.factguide.app://passwort-neu`, and paste the two mail templates | without it no tester gets a confirmation mail | Must before T0, 5 |
+| 3 | Nightly encrypted `pg_dump` plus one restore drill, before the first real content | the only backup without the Pro plan | Must before T0, 3 |
+| 4 | Say yes or no to the deletion contract, four questions in section 10 of `docs/rebuild/p105-vertrag-konto-loeschen.md` | both stores require deletion in the app; Claude builds SQL, function and app side after your yes | Must before store, 1 |
+| 5 | GitHub: protected environment `release` and its secrets, as soon as Janek hands you the values | needed for the first store build | Must before store, 2 |
+| 6 | Choose macOS access and run a first iOS build | the iOS app has never been built, first builds nearly always need fixes | Must before store, 3 |
+| 7 | Set `ORS_API_KEY`, deploy `walking-route` and `place-search` | until then the app shows the straight line instead of the footpath | Should, 2 |
+| 8 | Look over the migrations you have not reviewed, run the advisors, close PR #97 | they are live since 23.12.2026; fixes only as new files | "Update 23.12.2026" |
+
+Can wait until after launch: D36 (P106) and D37.
+
+Found on 23.12.2026: production has no city and no categories, they only exist in the
+local seed. Claude adds them as a migration (P122). Nothing to do for you except a look
+at the PR.
+
+New since the call of 22.12.2026: the migrations are live, and the mail templates and
+both Edge Functions are ready in the repository.
 
 ## The situation in one paragraph
 
@@ -85,8 +109,8 @@ The Anthropic key is not needed: the Flutter app has no chat with a fact today.
    migration history and selected schema objects on 22.12.2026; its earlier
    `28P01` error was not reproducible in those calls. Direct/pooler login for
    `pg_dump` and the deploy path still needs its own verification.
-2. **Deploy path (D2).** Find why the earlier deploy did not happen and decide
-   how `main` reaches production. Note: the integration applies every missing
+2. **Deploy path (D2).** The first deploy ran by hand on 23.12.2026. Still open: how
+   `main` reaches production from the first real content on. Note: the integration applies every missing
    file in order, so the repository must be deployable as a whole (see 4).
 3. **Backups without the Pro plan, for now** (Janek, 21.12.2026: no 25 USD per
    month until public launch). Two free measures instead:
@@ -100,7 +124,7 @@ The Anthropic key is not needed: the Flutter app has no chat with a fact today.
    possibly not even at public launch. Until then the nightly dump is the only
    backup, so it must run reliably and its restore must be tested. Note: free
    projects pause after about a week without activity.
-4. **Review the deploy-ready SQL state, then deploy.** Dairen's read-only audit
+4. **Review the SQL state. The deploy itself is done (23.12.2026).** Dairen's read-only audit
    and product answers are in `docs/rebuild/antworten-dairen-2026-12-22.md`.
    Language, puzzle reward, level bonuses and kiosk prices are confirmed.
    D32 is implemented: hint deduction and minimum are immutable parameters of

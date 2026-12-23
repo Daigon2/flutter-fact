@@ -498,7 +498,7 @@ void main() {
           AppLanguage.de: (
             first: '💡 Tipp anzeigen',
             more: '💡 Noch einen Tipp anzeigen',
-            cost: 'Jeder Tipp senkt deine Belohnung um 3 Münzen.',
+            cost: 'Jeder Tipp senkt deine Belohnung um 3 Coins.',
           ),
           AppLanguage.en: (
             first: '💡 Show a tip',

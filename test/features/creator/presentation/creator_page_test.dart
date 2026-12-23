@@ -71,7 +71,7 @@ void main() {
   group('Name und Münzen (P111)', () {
     const StoryTerms both = StoryTerms(canShowName: true, approvalCoins: 37);
     const String coins =
-        '37 Münzen, wenn jemand aus der Redaktion deine Geschichte freigibt. '
+        '37 Coins, wenn jemand aus der Redaktion deine Geschichte freigibt. '
         'Für selbst freigegebene gibt es keine.';
 
     Future<void> open(
@@ -154,12 +154,18 @@ void main() {
       expect(find.byType(Switch), findsOneWidget);
     });
 
-    testWidgets('eine einzelne Münze steht in der Einzahl', (tester) async {
+    testWidgets('ein einzelner Coin steht in der Einzahl', (tester) async {
       await open(
         tester,
         terms: const StoryTerms(canShowName: false, approvalCoins: 1),
       );
-      expect(find.textContaining('1 Münze, wenn'), findsOneWidget);
+      expect(
+        find.text(
+          '1 Coin, wenn jemand aus der Redaktion deine Geschichte freigibt. '
+          'Für selbst freigegebene gibt es keinen.',
+        ),
+        findsOneWidget,
+      );
       expect(find.byType(Switch), findsNothing);
     });
 

@@ -75,7 +75,7 @@ WAS DU IN FACT MACHEN KANNST
 
 • Rangliste. Punkte gibt es fürs Sammeln und für gelöste Rätsel, die Rangliste beginnt für jede Stadt jede Woche neu. Wer nicht darin stehen will, schaltet das im Profil aus.
 
-• Münzen und Kiosk. Münzen verdienst du beim Spielen. Im Kiosk bekommst du dafür T-Shirts für deine Spielfigur, Einbände fürs Reisebuch und Titel fürs Profil. Mit echtem Geld kann man in FACT nichts kaufen.
+• Coins und Kiosk. Coins verdienst du beim Spielen. Im Kiosk bekommst du dafür T-Shirts für deine Spielfigur, Einbände fürs Reisebuch und Titel fürs Profil. Mit echtem Geld kann man in FACT nichts kaufen.
 
 • Eigene Geschichten. Du kennst eine, die noch fehlt? Schreib sie auf und reich sie ein. Unser Team liest jede Einreichung, bevor sie erscheint.
 
@@ -167,7 +167,7 @@ Prüfstellen zu den Texten:
 | Telefon | leer lassen [PRÜFEN: Pflicht nur für die öffentlichen Händlerangaben, nicht für den Eintrag] | |
 | Datenschutzerklärung | [PRÜFEN: Adresse auf www.fact-guide.com, J81] | Entwurf `docs/legal/datenschutz.de.md`, `privacy.en.md` |
 | Werbung | Nein | kein Werbe-SDK in `pubspec.yaml` |
-| In-App-Käufe | Nein | keine Bezahl-Abhängigkeit in `pubspec.yaml`; der Kiosk kauft mit Münzen (`buy_cosmetic_item`), Münzen gibt es nur fürs Spielen |
+| In-App-Käufe | Nein | keine Bezahl-Abhängigkeit in `pubspec.yaml`; der Kiosk kauft mit Coins (`buy_cosmetic_item`), Coins gibt es nur fürs Spielen |
 | App-Zugriff | Teile brauchen ein Konto; Prüferkonto und Anleitung in `prueferpaket.md` (Abschnitte 2.3 und 3) | Zugangsdaten nur in der Play Console, nie im Repository |
 
 ## 3. Datensicherheit
@@ -213,7 +213,7 @@ immer anfallen; sonst bei E-Mail, Nutzer-IDs und Spielaktionen „erforderlich�
 | Personenbezogene Daten, **sonstige Angaben** | Ja | Nein | App-Funktionen | optional | Heimatort aus der Liste der FACT-Städte (freiwillig); Zeitzone des Geräts für die Geschichte des Tages. [PRÜFEN: ob beides hier hingehört oder gar nicht anzugeben ist; Empfehlung: angeben, schadet nicht] |
 | App-Aktivitäten, **App-Interaktionen** | Ja | Nein | App-Funktionen; Betrugsprävention und Sicherheit | optional | Geschichte des Tages gelesen, übersprungen, beantwortet (`app.daily_answers`); Protokoll bestimmter Handlungen (`private.audit_log`); Quittungen je Befehl (`private.command_receipts`) |
 | App-Aktivitäten, **sonstige von Nutzern erstellte Inhalte** | Ja | Nein | App-Funktionen | optional | Eingereichte Geschichten (Titel, Text, Kategorie, Quelle, Sprache); Meldungen mit Grund und optionalem Satz bis 500 Zeichen (`app.content_reports`, P84) |
-| App-Aktivitäten, **sonstige Aktionen** | Ja | Nein | App-Funktionen | optional | Gesammelte und gemerkte Fakten, Münzen, Punkte, Level, Medaillen, Kiosk-Käufe gegen Münzen, Rätselantworten und Tipps, Blocks (`app.user_blocks`, P84) |
+| App-Aktivitäten, **sonstige Aktionen** | Ja | Nein | App-Funktionen | optional | Gesammelte und gemerkte Fakten, Coins, Punkte, Level, Medaillen, Kiosk-Käufe gegen Coins, Rätselantworten und Tipps, Blocks (`app.user_blocks`, P84) |
 | App-Aktivitäten, Suchverlauf in der App | [PRÜFEN] | [PRÜFEN] | App-Funktionen | optional | Die Städtesuche läuft auf dem Gerät [PRÜFEN: ob die Städtesuche lokal filtert]. Die Adresssuche beim Einreichen einer Geschichte (P107) schickt den getippten Text, die Sprache und die auf etwa zehn Kilometer gerundete Kartenmitte an Photon der komoot GmbH. Das ist keine Verarbeitung in unserem Auftrag, also eher „geteilt“; ob Google die Suche als vom Nutzer veranlasst ausnimmt, ist offen. **Beim Wechsel des Anbieters vor dem Start neu ausfüllen** (P109) |
 | App-Informationen und Leistung, **Absturzprotokolle** | Ja | Nein | App-Funktionen; Analyse | erforderlich | Fehlerberichte an Sentry in der EU, ohne Konto, Gerätekennung, Mail und Koordinaten (P88, `docs/rebuild/p88-absturzberichte.md`). Nicht geteilt, weil Sentry im Auftrag verarbeitet [PRÜFEN: Vertrag zur Auftragsverarbeitung geschlossen]. Gilt für Builds mit `SENTRY_DSN`. |
 | App-Informationen und Leistung, Diagnosedaten | Nein | | | | Keine Leistungsmessung, keine Sitzungen, kein Akku- oder Speicherstand |
@@ -265,7 +265,7 @@ Alles als Text oder Foto eines Ortes, nichts davon als Darstellung.
 | Frage | Antwort |
 |---|---|
 | Altersgruppen der Zielgruppe | **16 bis 17** und **18 und älter** (J69) |
-| Könnte die App unbeabsichtigt Kinder ansprechen? | Nein. Begründung für Google: Die Inhalte sind Stadtgeschichte für Erwachsene, auch Gewaltverbrechen und NS-Zeit; die Registrierung verlangt die Bestätigung „mindestens 16“ (P90). Spielfigur und Münzen sind Beiwerk. [PRÜFEN: Google kann trotzdem nachfragen; die Antwort muss zu Screenshots und Icon passen. Die Bilder aus P87 zeigen auf der Karte die gezeichnete Spielfigur, dazu Münzen und Medaillen, sonst vor allem Text] |
+| Könnte die App unbeabsichtigt Kinder ansprechen? | Nein. Begründung für Google: Die Inhalte sind Stadtgeschichte für Erwachsene, auch Gewaltverbrechen und NS-Zeit; die Registrierung verlangt die Bestätigung „mindestens 16“ (P90). Spielfigur und Coins sind Beiwerk. [PRÜFEN: Google kann trotzdem nachfragen; die Antwort muss zu Screenshots und Icon passen. Die Bilder aus P87 zeigen auf der Karte die gezeichnete Spielfigur, dazu Coins und Medaillen, sonst vor allem Text] |
 | Werbung | Nein |
 | Nachrichten-App, Gesundheits-App, Finanzfunktionen, Behörden-App | Nein |
 | COVID-19-Kontaktverfolgung | Nein |

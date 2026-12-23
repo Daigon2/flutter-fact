@@ -10,6 +10,7 @@ import 'package:fact_app/features/collection/presentation/widgets/library_cover_
 import 'package:fact_app/features/collection/presentation/widgets/library_gap_row.dart';
 import 'package:fact_app/features/facts/presentation/fact_category_look.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -367,6 +368,59 @@ void main() {
     await tester.pump();
 
     expect(backs, 1);
+  });
+
+  for (final (double scale, Size size) in <(double, Size)>[
+    (1, const Size(320, 568)),
+    (2, const Size(320, 568)),
+    (2, const Size(390, 844)),
+  ]) {
+    testWidgets('E-346: beim Blättern liegt der Zurück-Weg auf keinem Text, '
+        'Schrift $scale, ${size.width.toInt()} breit', (tester) async {
+      await pumpCover(
+        tester,
+        volume: volumeWith(),
+        size: size,
+        textScale: scale,
+        onReplayIntro: () {},
+        sealed: true,
+      );
+      final Finder back = find.descendant(
+        of: find.byKey(LibraryCoverView.backKey),
+        matching: find.byType(RichText),
+      );
+      final RenderBox backText = tester.renderObject(back);
+      final ScrollPosition position = tester
+          .state<ScrollableState>(find.byType(Scrollable))
+          .position;
+      expect(position.maxScrollExtent, greaterThan(0));
+
+      for (double y = 0; y <= position.maxScrollExtent; y += 10) {
+        position.jumpTo(y);
+        await tester.pump();
+        final Rect link = tester.getRect(back);
+        for (final Element e in find.byType(RichText).evaluate()) {
+          final RenderBox box = e.renderObject! as RenderBox;
+          if (box == backText) continue;
+          final Rect other = box.localToGlobal(Offset.zero) & box.size;
+          expect(
+            link.overlaps(other),
+            isFalse,
+            reason: '$y: ${(box as RenderParagraph).text.toPlainText()}',
+          );
+        }
+      }
+    });
+  }
+
+  testWidgets('ohne Blättern steht der Zurück-Weg, wo er immer stand', (
+    tester,
+  ) async {
+    await pumpCover(tester, volume: volumeWith());
+    expect(
+      tester.getTopLeft(find.byKey(LibraryCoverView.backKey)),
+      const Offset(22, 14),
+    );
   });
 
   testWidgets('ein Tipp auf den Zurück-Weg öffnet nicht die Kapitel', (

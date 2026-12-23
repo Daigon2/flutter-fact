@@ -182,21 +182,32 @@ class LibraryCoverView extends ConsumerWidget {
           child: Stack(
             children: <Widget>[
               SingleChildScrollView(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                child: Stack(
                   children: <Widget>[
-                    _illustration(context, strings, dark, mid, light, stickers),
-                    Transform.translate(
-                      offset: const Offset(0, -textOverlap),
-                      child: _textBlock(strings, light),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: <Widget>[
+                        _illustration(
+                          context,
+                          strings,
+                          dark,
+                          mid,
+                          light,
+                          stickers,
+                        ),
+                        Transform.translate(
+                          offset: const Offset(0, -textOverlap),
+                          child: _textBlock(strings, light),
+                        ),
+                      ],
                     ),
+                    _back(strings),
                   ],
                 ),
               ),
               _spine(dark, mid),
               _topBand(dark),
               _bottomRule(dark),
-              _back(strings),
             ],
           ),
         ),
@@ -407,6 +418,9 @@ class LibraryCoverView extends ConsumerWidget {
   );
 
   /// Der Weg zurück ins Regal (`:512-518`).
+  ///
+  /// Er blättert mit, wie in der Quelle: dort liegt er im Kasten, der rollt.
+  /// Stünde er fest, läge er bei großer Schrift auf dem Text (E-346).
   ///
   /// In [smallTextColor] statt Weiß mit 60 Prozent der Quelle (E-188): im
   /// Einband Leinen (P44d) liegt der Link auf hellem Grund und erreichte

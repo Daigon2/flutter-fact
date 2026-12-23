@@ -103,7 +103,7 @@ die Frage vor die Kontoanlage.
 Prüfer nichts tun, droht eine Ablehnung wegen eingeschränkter Funktion. Apple
 verlangt bei schwer nachstellbaren Bedingungen ausdrücklich ein Video, Google
 empfiehlt für standortgebundene Apps einen Prüferzugang. Empfehlung: ein
-Prüferkonto, in dem schon Fakten gesammelt, Münzen verdient, im Kiosk gekauft
+Prüferkonto, in dem schon Fakten gesammelt, Coins verdient, im Kiosk gekauft
 und eine Geschichte eingereicht sind, dazu ein kurzes Video vom Sammeln in der
 Stadt und klare Prüfnotizen. Ein Konto, das aus der Ferne sammeln darf, wäre
 eine Lücke in der Serverprüfung und braucht Dairens Entscheidung.
@@ -113,7 +113,7 @@ Rangliste, seit P111 auf Wunsch auch an der Geschichte, zählen als nutzererstel
 Veröffentlichung reicht beiden Stores nicht. Ohne Melden und Blockieren ist
 eine Ablehnung wahrscheinlich.
 
-**Kinder.** Ein Stadtspiel mit Figur und Münzen kann für Google kindlich
+**Kinder.** Ein Stadtspiel mit Figur und Coins kann für Google kindlich
 wirken. Bei einer Zielgruppe unter 13 gilt die Families-Richtlinie. In
 Deutschland braucht die Einwilligung unter 16 die Eltern (DSGVO Art. 8).
 Empfehlung: Zielgruppe ab 16.
@@ -150,7 +150,7 @@ Vorlauf.
 Google Play läuft über Janeks Privatkonto (J70), also gilt die rechte
 Google-Spalte. Der Pflichttest kann erst sinnvoll starten, wenn die Testversion
 gegen das Live-Backend funktioniert: Die heutige App ruft Funktionen auf (Kiosk,
-Level-Münzen, Rätsel-Münzen, Tageskarte, Ranglisten), die es live noch nicht
+Level-Coins, Rätsel-Coins, Tageskarte, Ranglisten), die es live noch nicht
 gibt. Ein früherer Test wäre nur möglich, wenn Dairen die Migrationen früher
 einspielt. T0 ist damit der wichtigste Termin für Google.
 

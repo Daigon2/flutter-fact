@@ -125,7 +125,7 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     // und kennt weder einen zweiten Schritt noch einen unklaren Ausgang.
     // Eigener Wortlaut, J26 in `docs/rebuild/fragen.md`.
     'profil.deleteLosses':
-        'Weg sind dann auch deine Sammlung, gemerkte Fakten, Münzen, Level, Medaillen und Rätselantworten, ebenso Geschichten, die noch nicht veröffentlicht sind.',
+        'Weg sind dann auch deine Sammlung, gemerkte Fakten, Coins, Level, Medaillen und Rätselantworten, ebenso Geschichten, die noch nicht veröffentlicht sind.',
     'profil.deleteKept':
         'Veröffentlichte Geschichten von dir bleiben in der App, aber ohne Hinweis auf dich.',
     'profil.deleteUnderstood':
@@ -241,7 +241,7 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'puzzle.hint.ask': 'Tipp anzeigen',
     'puzzle.hint.next': 'Noch einen Tipp anzeigen',
     'puzzle.hint.lowersReward':
-        'Jeder Tipp senkt deine Belohnung um {n} Münzen.',
+        'Jeder Tipp senkt deine Belohnung um {n} Coins.',
     'puzzle.hint.buy': 'Tipp anzeigen (🪙 {price})',
     'puzzle.hint.none': 'Zu diesem Rätsel gibt es keinen Tipp.',
     'puzzle.hint.priceChanged':
@@ -714,10 +714,10 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'creator.byline.unsure': 'Das ist vielleicht noch nicht angekommen.',
     'creator.byline.refused': 'Das hat nicht geklappt. Es bleibt, wie es war.',
     'creator.coins.one':
-        '{n} Münze, wenn jemand aus der Redaktion deine Geschichte freigibt. '
-        'Für selbst freigegebene gibt es keine.',
+        '{n} Coin, wenn jemand aus der Redaktion deine Geschichte freigibt. '
+        'Für selbst freigegebene gibt es keinen.',
     'creator.coins.other':
-        '{n} Münzen, wenn jemand aus der Redaktion deine Geschichte freigibt. '
+        '{n} Coins, wenn jemand aus der Redaktion deine Geschichte freigibt. '
         'Für selbst freigegebene gibt es keine.',
     'fact.toldBy': 'Erzählt von {name}',
     // P66: die Zustände, die der Server kennt und die PWA nicht zeigt.
@@ -789,21 +789,21 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     // Abgelehntes Sammeln (P69, E-120). Die PWA schreibt die Ablehnung nur ins
     // Protokoll. Vorläufig, Frage J66.
     'collect.notice.clock':
-        'Für diesen Fund gab es keine Münzen, weil die Uhrzeit deines Handys wohl nicht stimmt. Prüf Datum und Uhrzeit in den Einstellungen, am besten auf automatisch.',
+        'Für diesen Fund gab es keine Coins, weil die Uhrzeit deines Handys wohl nicht stimmt. Prüf Datum und Uhrzeit in den Einstellungen, am besten auf automatisch.',
     'collect.notice.distance':
-        'Für diesen Fund gab es keine Münzen, weil du laut Standort mehr als 50 Meter entfernt warst.',
+        'Für diesen Fund gab es keine Coins, weil du laut Standort mehr als 50 Meter entfernt warst.',
     'collect.notice.location':
-        'Für diesen Fund gab es keine Münzen, weil dein Standort zu ungenau war.',
+        'Für diesen Fund gab es keine Coins, weil dein Standort zu ungenau war.',
     'collect.notice.fact':
-        'Für diesen Fund gab es keine Münzen, weil der Fakt gerade nicht freigegeben ist.',
+        'Für diesen Fund gab es keine Coins, weil der Fakt gerade nicht freigegeben ist.',
     'collect.notice.account':
-        'Für diesen Fund gab es keine Münzen, weil du nicht mehr angemeldet bist. Melde dich wieder an, damit deine Funde zählen.',
+        'Für diesen Fund gab es keine Coins, weil du nicht mehr angemeldet bist. Melde dich wieder an, damit deine Funde zählen.',
     'collect.notice.network':
-        'Für diesen Fund gab es keine Münzen, weil keine Verbindung zum Server zustande kam.',
+        'Für diesen Fund gab es keine Coins, weil keine Verbindung zum Server zustande kam.',
     'collect.notice.unconfirmed':
         'Dein Fund ist gespeichert, aber der Server hat ihn nicht bestätigt.',
     'collect.notice.alreadyCollected':
-        'Diesen Fakt hast du schon einmal gesammelt. Münzen gibt es dafür nur beim ersten Mal.',
+        'Diesen Fakt hast du schon einmal gesammelt. Coins gibt es dafür nur beim ersten Mal.',
     // P72: die Datenschutzerklärung geht nicht auf, etwa weil kein Browser
     // da ist. Die PWA kennt den Fall nicht, sie öffnet ein Browser-Tab.
     // Vorläufig, Frage J68.

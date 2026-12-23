@@ -5840,12 +5840,16 @@ eine Fundstelle.
 | E-336 | **Ohne Netz gesammelt: die Karte verspricht 50 Coins, gutgeschrieben wird nichts.** So ist die Regel des Servers, nur sagt es niemand. | 3 | behoben (P117), die Karte sagt es jetzt |
 | E-337 | **Neun Kleinigkeiten vom Durchlauf**, aufgezählt in `docs/rebuild/p115-durchlauf-emulator.md`. | 3 | behoben (P118) |
 | E-338 | **Grüne Meldungen auf Anmeldung und Registrierung waren zu blass**, Kontrast 2,85 zu 1 statt 4,5. | 3 | behoben (P117) |
-| E-339 | **Nach dem Sammeln spricht die App von „Münzen“, sonst von „Coins“.** | 3 | offen, J113 |
+| E-339 | **Nach dem Sammeln spricht die App von „Münzen“, sonst von „Coins“.** | 3 | behoben (P120) |
 | E-340 | **Reisebuch ohne Netz: im Kopf „3 Geschichten“, am Regal „0 Bände“.** | 3 | offen, mit E-142 |
-| E-341 | **Bei der größten Schrift bricht „Reisebuch“ in der Leiste unten mitten im Wort um.** | 3 | offen |
+| E-341 | **Bei der größten Schrift bricht „Reisebuch“ in der Leiste unten mitten im Wort um.** | 3 | behoben (P120) |
 | E-345 | **Ein verworfener Entwurf kann beim Server liegen bleiben.** Geht die Antwort auf das erste Speichern verloren und beginnt die Person danach eine neue Geschichte, kennt die App die Nummer der alten nicht. Löschen lässt er sich unter „Meine Geschichten“. | 1 | behoben (P118), Nebenwirkung J123 |
-| E-346 | **Bei der größten Schrift liegt „‹ Mein Reisebuch“ beim Blättern über anderem Text des Buchdeckels.** | 3 | offen |
-| E-347 | **Bei der größten Schrift bricht „STATIONEN“ in der Pause der Jagd mitten im Wort um.** | 3 | offen |
+| E-346 | **Bei der größten Schrift liegt „‹ Mein Reisebuch“ beim Blättern über anderem Text des Buchdeckels.** | 3 | behoben (P120) |
+| E-347 | **Bei der größten Schrift bricht „STATIONEN“ in der Pause der Jagd mitten im Wort um.** | 3 | behoben (P120) |
+| E-348 | **Auf 320 Pixeln brechen bei der größten Schrift „Schnitzeljagd“ (Pause) und der Stadtname auf dem Buchdeckel mitten im Wort.** | 3 | offen |
+| E-349 | **Weitere Reste bei der größten Schrift** auf Buchdeckel und Ballonkarte, dazu ist „‹ Mein Reisebuch“ bei normaler Schrift nur 28 Pixel hoch zu treffen (Prototyp 44). Liste in `docs/rebuild/p120-coins-und-umbrueche.md`. | 3 | offen |
+| E-350 | **Kiosk bei genau einem Coin: „Du hast 1 Coins.“**, englisch „You have 1 coins.“. | 3 | offen |
+| E-351 | **Die Live-Datenbank hat keine Stadt und keine Kategorien.** Beides gibt es nur in `supabase/seed.sql`, das nie in Produktion läuft. Ohne sie lässt sich kein Fakt anlegen. | 1 | offen, P122 |
 
 ## Wie Tests hier blind werden
 
