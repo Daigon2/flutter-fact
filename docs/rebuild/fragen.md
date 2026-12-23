@@ -823,6 +823,21 @@ entscheidet.“ Ich schreibe die Migration nach deinem Ja, als PR zur Prüfung.
 
 ## An Janek
 
+### J109 Fakten anders nachladen, bevor es viele werden?
+**Lage (P113, E-322):** Die App lädt Fakten seitenweise und zählt dabei jedes Mal von vorn.
+Bei ein paar tausend Fakten wird das zu langsam, Gäste bekämen dann eine Fehlermeldung.
+
+**Empfehlung:** ja, als kleines Paket (P114), vor den ersten 2000 Fakten. Zu sehen ist
+davon nichts.
+
+### J108 Darf die App sagen, dass es zu einer Adresse schon ein Konto gibt?
+**Lage (P113, E-321):** Wer sich mit einer schon benutzten Adresse registriert, bekam
+bisher „Bestätige deine Mail“ zu sehen, und es kam nie eine. Jetzt sagt die App, dass es
+das Konto schon gibt. Damit kann jemand allerdings ausprobieren, ob eine fremde Adresse
+bei FACT ist. Aus der Antwort des Servers ließ sich das schon vorher ablesen.
+
+**Empfehlung, so gebaut:** ja. Sonst kommt niemand weiter, der sein Konto vergessen hat.
+
 ### J107 Eine Geschichte während der Prüfung zurückziehen?
 **Lage (P111, E-314):** Ist eine Geschichte abgeschickt, lässt sie sich in der App erst
 wieder ändern, wenn die Redaktion entschieden hat. Der Server könnte sie vorher

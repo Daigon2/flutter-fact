@@ -5821,6 +5821,9 @@ eine Fundstelle.
 | E-315 | **Nach verlorener Verbindung beim Abschicken kann geänderter Text verloren gehen.** Ist die alte Fassung inzwischen erschienen, leert die App den Entwurf. Sie sagt, dass die Änderungen fehlen, holen kann man sie nicht mehr. | 2 | behoben (P112) |
 | E-316 | **Kam die Geschichte inzwischen von der Redaktion zurück, reicht die App sie neu ein, ohne den Grund zu zeigen.** Dazu bleibt eine zurückgezogene Fassung bis zum nächsten Laden als „in Prüfung“ stehen, wenn danach eine Antwort verloren geht. | 3 | behoben (P112) |
 | E-317 | **Vier Dialoge waren rosa statt creme**: Hinweis der Redaktion, Geschichte kam zurück, Geschichte löschen, Rätsel überspringen. `AlertDialog` nahm Materials Farbe aus dem Seed-Rot, die übrigen Dialoge setzen ihre selbst. | 3 | behoben (P112), `dialogTheme` in `app_theme.dart` |
+| E-320 | **Ein abgelaufenes Token kommt als `PGRST303`, und das kannte die Datenquelle der Fakten nicht.** | 3 | behoben (P113) |
+| E-321 | **Wer sich mit einer schon bestätigten Adresse noch einmal registriert, sollte auf eine Mail warten, die nie kommt.** Bei Bestätigungspflicht meldet GoTrue keinen Fehler, sondern einen erfundenen Nutzer ohne `identities`. Lokal gemessen. | 1 | behoben (P113), Verhalten J108 |
+| E-322 | **Fakten laden mit `OFFSET`, das wird mit jeder Seite langsamer.** Gäste haben je Anfrage drei Sekunden. Bei 10.000 Fakten braucht die Seite ab 8000 lokal 3,5 Sekunden, bei 2000 sind es 0,4 bis 0,6. | 2 | offen, P114 |
 
 ## Wie Tests hier blind werden
 

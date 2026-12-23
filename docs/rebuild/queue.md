@@ -480,6 +480,12 @@ und Dairen und nie im Repository. Reihenfolge nach Vorlaufzeit.
   Erledigt am 23.12.2026 (`docs/rebuild/p111-name-und-muenzen.md`): Schalter „Mit meinem
   Namen“, ab Werk aus, nach der Freigabe jederzeit änderbar, „Erzählt von …“ an der
   Geschichte, Betrag vom Server. Rechtstexte in beiden Sprachen angepasst.
+- [ ] **P114 Fakten ohne Seitensprung laden** (E-322, J109). Statt „überspringe 8000“
+  fragt die App nach allem hinter der letzten Kennung. Nötig vor etwa 2000 Fakten, denn
+  Gäste haben je Anfrage nur drei Sekunden.
+- [x] **P113 Der App-Code gegen einen echten Server.** Erledigt am 23.12.2026
+  (`docs/rebuild/p113-echter-server.md`): 61 Abläufe mit echten Adaptern gegen die lokale
+  Supabase, als Gate 5e auch auf GitHub. Zwei Fehler behoben (E-320, E-321).
 - [x] **P112 Abschicken nach verlorener Verbindung, Feinschliff** (E-315 bis E-317).
   Erledigt am 23.12.2026 (`docs/rebuild/p111-name-und-muenzen.md`, Abschnitt 9): Listen
   nach jedem Fehlschlag neu, Rückmeldung der Redaktion vor dem erneuten Einreichen,
