@@ -173,6 +173,11 @@ const double _focalLengthPerViewportHeight = 1.5;
 /// Einheit, siehe dort). [pitchInDegrees] ist die Neigung gegen die
 /// Senkrechte, `MapCameraView.pitch`.
 ///
+/// [topInsetInDevicePixels] ist der obere Rand, den die Karte für die Kamera
+/// auslässt (`MapViewport.topInsetInScreenPixels`, P123). Das Kameraziel steht
+/// dann nicht in der Bildmitte, sondern um den halben Rand tiefer, und mit ihm
+/// der Horizont. Die Brennweite hängt weiter an der ganzen Höhe.
+///
 /// ## Die Randfälle, und warum jeder von ihnen so ausgeht
 ///
 /// **Neigung 0 oder kleiner:** `double.negativeInfinity`. Eine senkrecht nach
@@ -202,11 +207,13 @@ const double _focalLengthPerViewportHeight = 1.5;
 double cameraHorizonYInDevicePixels({
   required double viewportHeightInDevicePixels,
   required double pitchInDegrees,
+  double topInsetInDevicePixels = 0,
 }) {
   if (viewportHeightInDevicePixels <= 0 || pitchInDegrees <= 0) {
     return double.negativeInfinity;
   }
-  final double centerY = viewportHeightInDevicePixels / 2;
+  final double centerY =
+      (viewportHeightInDevicePixels + topInsetInDevicePixels) / 2;
   if (pitchInDegrees >= 90) {
     return centerY;
   }

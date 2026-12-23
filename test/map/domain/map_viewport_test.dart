@@ -84,4 +84,36 @@ void main() {
     expect(viewport.toString(), contains('844'));
     expect(viewport.toString(), contains('Stilpixel'));
   });
+
+  group('wo der Punkt steht, auf den die Kamera schaut (P123)', () {
+    test('bei 64 % der Höhe, wie im Prototyp gemessen', () {
+      const MapViewport phone = MapViewport(
+        widthInScreenPixels: 390,
+        heightInScreenPixels: 844,
+      );
+
+      expect(mapFocusHeightShare, 0.64);
+      expect(phone.focusYInScreenPixels, closeTo(0.64 * 844, 1e-9));
+      // Der Rand schiebt die Mitte des Rests genau dorthin.
+      expect(
+        (phone.topInsetInScreenPixels + 844) / 2,
+        closeTo(phone.focusYInScreenPixels, 1e-9),
+      );
+    });
+
+    test('auf jedem Handy über der Karte unten', () {
+      // Unten 94 bis zur Karte zum Ballon und rund 130 für sie selbst.
+      for (final double height in <double>[640, 667, 740, 844, 932]) {
+        final MapViewport phone = MapViewport(
+          widthInScreenPixels: 360,
+          heightInScreenPixels: height,
+        );
+        expect(
+          phone.focusYInScreenPixels,
+          lessThan(height - 94 - 130),
+          reason: '$height',
+        );
+      }
+    });
+  });
 }

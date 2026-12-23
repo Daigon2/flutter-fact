@@ -84,6 +84,9 @@ class FakeCameraDriver implements MapCameraDriver {
     calls.add(DriverCall(target, null));
     return Future<bool?>.value(true);
   }
+
+  @override
+  Future<void> setTopInset(double insetInScreenPixels) async {}
 }
 
 void main() {

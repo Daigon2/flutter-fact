@@ -1,11 +1,112 @@
 part of 'package:fact_app/features/discovery/presentation/widgets/map_top_chrome.dart';
 
+/// Was der Kompass-Knopf zeigt und tut, `screen-map.jsx:4989-4991`, `:5116-5137`.
+enum MapCompassSymbol {
+  /// Fadenkreuz: die Karte steht nicht bei dir, der Tipp holt zurück.
+  recenter('map.myLocation', 22),
+
+  /// Kompassnadel: Norden oben, sie dreht mit der Karte. Der Tipp lässt die
+  /// Karte mit der Blickrichtung drehen.
+  needle('map.compass.toHeading', 24),
+
+  /// Navigationspfeil: die Karte dreht mit. Der Tipp stellt Norden nach oben.
+  heading('map.compass.toNorth', 22);
+
+  const MapCompassSymbol(this.labelKey, this.size);
+
+  /// Schlüssel der Beschriftung (`translations.jsx:147-149`).
+  final String labelKey;
+
+  /// Kantenlänge des gezeichneten Symbols.
+  final double size;
+}
+
+/// Zeichnet ein [MapCompassSymbol] im Raster 24 × 24 der Quelle.
+@visibleForTesting
+class MapCompassSymbolPainter extends CustomPainter {
+  /// Erzeugt den Zeichner.
+  const MapCompassSymbolPainter({required this.symbol, required this.ink});
+
+  /// Welches Symbol.
+  final MapCompassSymbol symbol;
+
+  /// Farbe des Fadenkreuzes, `#F5F0E8` dunkel, `#1A1208` hell.
+  final Color ink;
+
+  static const Color _red = Color(0xFFE8380D);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas
+      ..save()
+      ..scale(size.width / 24, size.height / 24);
+    const Offset middle = Offset(12, 12);
+    switch (symbol) {
+      case MapCompassSymbol.recenter:
+        final Paint line = Paint()
+          ..color = ink
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2
+          ..strokeCap = StrokeCap.round;
+        canvas
+          ..drawCircle(middle, 6.5, line)
+          ..drawCircle(middle, 1.8, Paint()..color = _red)
+          ..drawLine(const Offset(12, 2.5), const Offset(12, 5.5), line)
+          ..drawLine(const Offset(12, 18.5), const Offset(12, 21.5), line)
+          ..drawLine(const Offset(2.5, 12), const Offset(5.5, 12), line)
+          ..drawLine(const Offset(18.5, 12), const Offset(21.5, 12), line);
+      case MapCompassSymbol.needle:
+        canvas
+          ..drawPath(
+            Path()
+              ..moveTo(12, 2.5)
+              ..lineTo(16.2, 12)
+              ..lineTo(7.8, 12)
+              ..close(),
+            Paint()..color = _red,
+          )
+          ..drawPath(
+            Path()
+              ..moveTo(12, 21.5)
+              ..lineTo(7.8, 12)
+              ..lineTo(16.2, 12)
+              ..close(),
+            Paint()..color = const Color(0xFFA79F95),
+          )
+          ..drawCircle(middle, 1.7, Paint()..color = const Color(0xFFFFFFFF));
+      case MapCompassSymbol.heading:
+        final Path arrow = Path()
+          ..moveTo(12, 3)
+          ..lineTo(19.5, 20.5)
+          ..lineTo(12, 16.5)
+          ..lineTo(4.5, 20.5)
+          ..close();
+        canvas
+          ..drawPath(arrow, Paint()..color = _red)
+          ..drawPath(
+            arrow,
+            Paint()
+              ..color = const Color(0xFFB82E0A)
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = 1
+              ..strokeJoin = StrokeJoin.round,
+          );
+    }
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(MapCompassSymbolPainter old) =>
+      old.symbol != symbol || old.ink != ink;
+}
+
 /// Der Kompass-Knopf, `screen-map.jsx:3152-3199`. Trägt den Anker `compass`.
 @visibleForTesting
 class MapCompassButton extends StatelessWidget {
   /// Erzeugt den Kompass-Knopf.
   const MapCompassButton({
     required this.palette,
+    required this.symbol,
     required this.bearingDegrees,
     required this.isDead,
     required this.tooltip,
@@ -13,8 +114,14 @@ class MapCompassButton extends StatelessWidget {
     super.key,
   });
 
+  /// Das gezeichnete Symbol, für Maßtests.
+  static const Key symbolKey = Key('map-compass-symbol');
+
   /// Farben der aktiven Fassung.
   final MapChromePalette palette;
+
+  /// Welches Symbol gerade gilt.
+  final MapCompassSymbol symbol;
 
   /// Blickrichtung der Karte in Grad; die Nadel dreht dagegen.
   final double bearingDegrees;
@@ -59,30 +166,29 @@ class MapCompassButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Widget needle = Transform.rotate(
-      // `rotate(${-map.getBearing()}deg)`, `:1792`.
-      angle: -bearingDegrees * math.pi / 180,
-      child: Text(
-        // Ein Piktogramm, kein Text: die Quelle schreibt es hart (`:3192`) und
-        // führt dafür keinen Schlüssel.
-        '🧭',
-        // `fontSize: 20` aus `btnStyle` (`:3031`), `lineHeight: 1` (`:3192`).
-        style: const TextStyle(fontSize: 20, height: 1),
-        // Feste 44er Kachel: eine mitwachsende Nadel würde beschnitten.
-        textScaler: TextScaler.noScaling,
-      ),
+    Widget drawn = CustomPaint(
+      key: symbolKey,
+      size: Size.square(symbol.size),
+      painter: MapCompassSymbolPainter(symbol: symbol, ink: palette.text),
     );
+    if (symbol == MapCompassSymbol.needle) {
+      // `rotate(${-map.getBearing()}deg)`, `:1792`: Rot zeigt nach Norden.
+      drawn = Transform.rotate(
+        angle: -bearingDegrees * math.pi / 180,
+        child: drawn,
+      );
+    }
     if (isDead) {
       // `filter: grayscale(1)`, `:3192`. Die Koeffizienten sind die der
       // CSS-Filter-Spezifikation (Rec. 709).
-      needle = ColorFiltered(
+      drawn = ColorFiltered(
         colorFilter: const ColorFilter.matrix(<double>[
           0.2126, 0.7152, 0.0722, 0, 0, //
           0.2126, 0.7152, 0.0722, 0, 0, //
           0.2126, 0.7152, 0.0722, 0, 0, //
           0, 0, 0, 1, 0, //
         ]),
-        child: needle,
+        child: drawn,
       );
     }
 
@@ -115,7 +221,7 @@ class MapCompassButton extends StatelessWidget {
                   clipBehavior: Clip.none,
                   alignment: Alignment.center,
                   children: <Widget>[
-                    needle,
+                    drawn,
                     if (isDead)
                       Positioned(
                         // `top: 3, right: 5`, 8x8, `:3195`.

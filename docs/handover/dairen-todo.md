@@ -1,7 +1,7 @@
 # Dairen: open items
 
 Maintained by the Claude sessions in this repository; reviewed against the
-sources on 21.12.2026. Last updated 23.12.2026 (P120). Each item says what to do, why,
+sources on 21.12.2026. Last updated 23.12.2026 (P123). Each item says what to do, why,
 and where the detail lives. Only items that need your project access, your
 admin rights or your schema judgement are here. Everything Claude or Janek can
 do is done by them and only comes to you as a PR to review.
@@ -33,9 +33,25 @@ Can wait until after launch: D36 (P106) and D37.
   stays with the archived fact, so a corrected version cannot reuse it. Proposal: a new
   revision of the same fact, as `published_revision` already suggests.
 
-Found on 23.12.2026: production had no city and no categories, they only existed in the
-local seed. `20261223110000_base_data.sql` adds eleven categories and München; no schema
-change. Facts of the pipeline come in through `tool/import_pipeline_facts.dart`, which
+**Coming to you, not urgent and not needed for version 1.** Since 23.12.2026 Claude also
+builds what the prototype has beyond version 1, behind switches that are off. The database
+parts will arrive as separate draft PRs, one per topic. They never go to `main` without your
+yes, because `main` goes live. If you want to steer early, read section 5 of a plan in
+`docs/rebuild/`:
+
+| Topic | Plan | Your questions |
+|---|---|---|
+| Walking tour: start points and themed routes as content | `nv1-rundgang.md` | D40, D41 |
+| Rally and quick game with friends, guest sessions, Realtime | `nv1-rallye.md` | D42 to D45, D51 |
+| Photos, picture puzzles, then and now, two buckets | `nv1-fotos.md` | D46, D47 |
+| Comments, hearts, source addresses in `public.facts` | `nv1-kommentare-und-guide.md` | D48 |
+| Questions about a place to an AI | `nv1-kommentare-und-guide.md` | D49 |
+
+The most important one is D42 (guests without an account), because it touches sign-in.
+
+Done on 23.12.2026: production had no city and no categories, they only existed in the
+local seed. `20261223110000_base_data.sql` added eleven categories and München and is live;
+no schema change. Facts of the pipeline come in through `tool/import_pipeline_facts.dart`, which
 only calls your P93 contracts as a signed-in editor. Details:
 `docs/rebuild/p122-stammdaten-und-faktenweg.md`.
 
