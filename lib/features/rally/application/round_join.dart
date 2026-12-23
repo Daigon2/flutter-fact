@@ -1,10 +1,8 @@
 import 'package:fact_app/core/async/detached_work.dart';
-import 'package:fact_app/core/types/operation_id.dart';
 import 'package:fact_app/features/rally/application/current_round.dart';
 import 'package:fact_app/features/rally/application/rally_providers.dart';
 import 'package:fact_app/features/rally/application/round_sending.dart';
 import 'package:fact_app/features/rally/application/round_setup_providers.dart';
-import 'package:fact_app/features/rally/domain/entities/round_action.dart';
 import 'package:fact_app/features/rally/domain/entities/round_reply.dart';
 import 'package:fact_app/features/rally/domain/entities/round_snapshot.dart';
 import 'package:fact_app/features/rally/domain/failures/rally_failure.dart';
@@ -192,7 +190,8 @@ class RoundJoinNotifier extends Notifier<RoundJoin> {
   /// Der Name hat sich geändert.
   void rename(String name) => state = state._with(name: name);
 
-  /// Tritt bei. Mit [leaveOther] verlässt die Person vorher ihre andere Runde.
+  /// Tritt bei. Mit [leaveOther] verlässt die Person dabei ihre andere Runde,
+  /// aber nur, wenn der Beitritt klappt.
   /// `true`, wenn sie danach dabei ist.
   Future<bool> join({bool leaveOther = false}) async {
     final RoundCodeReading reading = RoundCode.read(state.code);
@@ -206,13 +205,13 @@ class RoundJoinNotifier extends Notifier<RoundJoin> {
     final String name = RoundName.clean(state.name);
     try {
       final RoundSnapshot? joined = await _joining.run(
-        ('join', reading.code, name),
-        (String operationId) async {
-          if (leaveOther) {
-            await _leaveOther();
-          }
-          return rounds.join(reading.code, name, operationId);
-        },
+        ('join', reading.code, name, leaveOther),
+        (String operationId) => rounds.join(
+          reading.code,
+          name,
+          operationId,
+          leaveOther: leaveOther,
+        ),
       );
       if (joined == null ||
           !ref.mounted ||
@@ -233,19 +232,6 @@ class RoundJoinNotifier extends Notifier<RoundJoin> {
         }
       }
       return false;
-    }
-  }
-
-  Future<void> _leaveOther() async {
-    if (!_isActive(ref.read(currentRoundProvider).snapshot)) {
-      return;
-    }
-    try {
-      await ref
-          .read(currentRoundProvider.notifier)
-          .act(const LeaveRound(), newOperationId());
-    } on RoundNotFound {
-      // Schon gegangen, nur die Antwort war verloren.
     }
   }
 

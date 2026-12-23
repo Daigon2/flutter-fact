@@ -535,7 +535,7 @@ Lesebefehl danach ist nie nötig.
 | `rally_preview(p_code)` | Titel, Stadt, Zahl der Leute, Teams, Sprachen | nicht gefunden als **Ergebnis**, nicht als Ausnahme (E-460); `54000 too many attempts` |
 | `rally_open_quick(p_city, p_puzzle_versions[], p_start, p_duration, p_teams, p_name, p_language, p_operation)` | legt an, tritt bei. Der Server prüft Stationen, Sprache und Tauglichkeit | `22023 station not eligible` mit den Fassungen im `detail`, `55000 already in a round`, `54000 open round limit` |
 | `rally_open_planned(p_plan, p_expected_version, p_settings, p_operation)` | Runde aus Plan, friert die gültigen Rätselfassungen ein | `40001 plan version conflict`, `22023 plan not playable` mit Stationen im `detail` |
-| `rally_join(p_code, p_name, p_team, p_language, p_operation)` | beitreten oder wiederkommen; wer schon drin ist, bekommt seinen Stand | nicht gefunden wie bei `rally_preview`; `55000 round half over`, `55000 already in a round`, `54000 round full`, `22023 name not allowed`, `42501 removed from round` |
+| `rally_join(p_code, p_name, p_team, p_language, p_leave_other, p_operation)` | beitreten oder wiederkommen; wer schon drin ist, bekommt seinen Stand. Mit `p_leave_other` verlässt er in derselben Transaktion seine andere aktive Runde (E-472) | nicht gefunden wie bei `rally_preview`; `55000 round half over`, `55000 already in a round`, `54000 round full`, `22023 name not allowed`, `42501 removed from round` |
 | `rally_current(p_language)` | die eigene aktive Runde, sonst das jüngste nicht geschlossene Ergebnis, sonst nichts (E-442) | |
 | `rally_get_round(p_round, p_language, p_known_version)` | Stand oder „unverändert“, immer mit `server_now`; setzt `last_seen_at`, wenn es älter als 45 s ist. Auch „unverändert“ trägt das Lebenszeichen des Gastgebers (E-462) | `P0002` |
 | `rally_start(p_round, p_operation)` | lost Teams aus, setzt Zeiten | `55000 team empty` |
@@ -783,7 +783,7 @@ Ganz ausgeschrieben, mit zwei Handys nebeneinander: `test/features/rally/two_pho
 | Ausweichen bis 5 km (T56) | steht so da, wirkt aber nur bis etwa 3,5 km | die Gehzeit geht von der Dauer ab. Bei 90 min bleiben nach 3,5 km Luftlinie (68 min zu Fuß) noch 22 min, das sind drei Stationen |
 | Abstände 100 bis 600 m zwischen aufeinanderfolgenden Stationen | mindestens 100 m zwischen **allen** | Team 2 läuft sie in anderer Reihenfolge |
 | App siebt Schätzfragen vorab aus | nur über `type`, das Feld `evaluation_type` nennt der Server in den Fakten nicht | den Rest lehnt der Server ab, die App baut ohne sie neu (höchstens dreimal) |
-| Vorschau lehnt ab, wer schon in einer anderen Runde ist | die Vorschau zeigt sie, erst der Beitritt lehnt ab (so ist auch R2) | die App weiß es aus `currentRoundProvider` und zeigt die zwei Knöpfe schon vorher. Verlassen wird die alte erst mit gültigem Namen |
+| Vorschau lehnt ab, wer schon in einer anderen Runde ist | die Vorschau zeigt sie, erst der Beitritt lehnt ab (so ist auch R2) | die App weiß es aus `currentRoundProvider` und zeigt die zwei Knöpfe schon vorher. Gewechselt wird in einem Schritt (E-472) |
 | Warteraum rechnet mit `clock.now`, wer starten darf | mit der Zeit des Stands; nach 3 min Stille wird vorher neu gelesen (E-470) | siehe E-470 |
 | „Codes haben keine 0“ | „Das Zeichen 0 kommt in keinem Code vor.“ | passt für jedes Zeichen, auch für „O“ und „!“ |
 | Gastgeber allein kann gehen und absagen | nur absagen | es wäre dasselbe |
@@ -800,6 +800,14 @@ Adresse im Mittel vieler Runden wieder heraus. Gerechnet wird die Route weiter m
 Punkt bleibt, wie er ist; dort steht, dass ihn alle genau so sehen, und die Karte beginnt selbst nur in der Nähe, damit niemand
 seinen Standort ungewollt bestätigt. Zu einer Station gerückte Starts sind ohnehin öffentliche Orte. **Für R8:** `p_start` kommt
 gerundet an, der Server darf daraus keine genaue Entfernung zur ersten Station ableiten.
+
+**E-472, Schwere 2. Wer wechseln wollte, konnte am Ende in keiner Runde sein.** Erst gehen, dann beitreten waren zwei Aufrufe. War
+die neue Runde inzwischen voll, war der alte Platz schon weg, beim Gastgeber samt Leitung. *Lösung:* `join` nimmt `leaveOther`.
+**Für R8:** `rally_join` prüft zuerst alles, was den Beitritt verhindern kann (Code, Sperre, halbe Zeit, Platz, Name), und verlässt
+erst danach die alte Runde, beides in einer Transaktion. Fürs Verlassen gelten die Regeln von `rally_leave`: Die Leitung wandert,
+die letzte Person beendet die Runde. `p_leave_other` gehört zum Inhalt der Quittung, dieselbe Kennung mit anderem Wert ist
+`22023 operation_id payload conflict`. Zeigt der Code auf die eigene Runde, wird nichts verlassen. Beide Runden in fester Reihenfolge
+sperren (kleinere Kennung zuerst), sonst blockieren sich zwei Leute, die gegenläufig wechseln.
 
 **So schließt R7 R3 und R4 an**
 

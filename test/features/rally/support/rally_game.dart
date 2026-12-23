@@ -146,16 +146,19 @@ final class RallyPlayer {
   /// Der Stand, wie `current()` ihn liefert.
   Future<RoundSnapshot> look() async => (await phone.current())!;
 
-  /// Tritt [target] bei, ohne [as] unter dem eigenen Namen.
+  /// Tritt [target] bei, ohne [as] unter dem eigenen Namen. Mit [leaveOther]
+  /// aus einer anderen Runde heraus.
   Future<RoundSnapshot> join(
     RoundSnapshot target, {
     String? as,
     String? operation,
+    bool leaveOther = false,
   }) async {
     final RoundSnapshot joined = await phone.join(
       target.code!,
       as ?? person.name,
       operation ?? newOperationId(),
+      leaveOther: leaveOther,
     );
     round = joined.id;
     return joined;

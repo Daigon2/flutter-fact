@@ -303,7 +303,8 @@ schließen). „Normal“ heißt: wie im Plan 4.2 bis 4.7 beschrieben, nichts Be
 #### 1.8a Eine Person, zwei Runden, daneben Jagd oder Rundgang
 
 - Je Konto oder Gast gibt es **eine aktive Runde** (offen oder laufend). `open` und `join` in eine zweite liefern
-  `AlreadyInRound`. Die App bietet zwei Knöpfe: „Zurück zu deiner Runde“ und „Dort gehen und hier mitmachen“.
+  `AlreadyInRound`. Die App bietet zwei Knöpfe: „Zurück zu deiner Runde“ und „Dort gehen und hier mitmachen“. Der zweite ist
+  **ein** Schritt auf dem Server (`leaveOther`): Klappt der Beitritt nicht, bleibt man in der alten Runde (E-472).
 - `current()` nennt die Runde: zuerst eine laufende, dann eine offene, dann das jüngste Ergebnis, das noch niemand
   geschlossen hat. Auf dem Gerät liegt **keine** Kennung der Runde. Damit klappt es auch auf dem zweiten Handy.
 - Eine Schnitzeljagd oder ein Rundgang **bleibt gespeichert und ruht**, solange die Runde läuft. Es wird nichts
@@ -448,6 +449,7 @@ mit zwei Containern an einer Attrappe, **S** Seiten, **DB** pgTAP, **A** die gan
 | T36 | genau halbe Zeit, danach | neue Person tritt bei | dabei im kleineren Team, `RoundHalfOver` | V | R2 |
 | T37 | B ist nach 70 % gegangen | tritt wieder bei | gleicher Platz, gleiches Team | V | R2 |
 | T38 | B ist in Runde 1 | legt an oder tritt Runde 2 bei | `AlreadyInRound` mit Runde 1 | V | R2 |
+| T38a | B ist in Runde 1, auch als Gastgeber | Beitritt zu Runde 2 mit `leaveOther`: klappt, voll, falscher Code, über der Hälfte, entfernt, verbotener Name, Antwort verloren, dieselbe Kennung | klappt: Runde 1 wie nach „gehen“, Leitung wandert; sonst Runde 1 unverändert; Wiederholung ändert nichts | V | R2 |
 | T39 | selbe Person, zwei Geräte | Gerät 2 fragt `current()` | dieselbe Runde, ein Platz | V | R2 |
 | T40 | Gastgeber hat B blockiert, und umgekehrt | B sieht nach, tritt bei | `RoundNotFound`, zählt als falscher Code | V | R2 |
 | T41 | B und C blockieren einander, Gastgeber ist A | beide treten bei | geht, Stand ohne Hinweis darauf | V | R2 |

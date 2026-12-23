@@ -176,6 +176,29 @@ void main() {
       expect((await ben.look()).id, old.id);
     });
 
+    test('E-472: ist die neue voll, bleibt die alte', () async {
+      await type(opened.code!.value);
+      form().rename('Ben');
+      for (int i = 2; i <= RoundRules.maxPeople; i++) {
+        await (await game.guest('P $i')).join(opened);
+      }
+      expect(await form().join(leaveOther: true), isFalse);
+      expect(state().failure, isA<RoundFull>());
+      expect((await ben.look()).id, old.id);
+      expect(container.read(currentRoundProvider).snapshot!.id, old.id);
+    });
+
+    test('verlorene Antwort: der zweite Druck landet in der neuen', () async {
+      await type(opened.code!.value);
+      form().rename('Ben');
+      ben.fake.loseNextReply();
+      expect(await form().join(leaveOther: true), isFalse);
+      await form().join(leaveOther: true);
+      await pumpEventQueue();
+      expect(container.read(currentRoundProvider).snapshot!.id, opened.id);
+      expect((await host.look()).present, hasLength(2));
+    });
+
     test('ohne Netz bleibt man in der alten', () async {
       await type(opened.code!.value);
       form().rename('Ben');

@@ -473,9 +473,149 @@ void rallyContract(FutureOr<RallyWorld> Function() world) {
       );
       await expectLater(all.last.join(second), inFirst);
       await expectLater(g.open(all.last), inFirst);
-      // „Dort gehen und hier mitmachen“.
-      await all.last.leave();
-      expect((await all.last.join(second)).id, second.id);
+    });
+
+    group('T38a „Dort gehen und hier mitmachen“ in einem Schritt:', () {
+      Matcher stays(RoundSnapshot old) => isA<RoundSnapshot>()
+          .having((RoundSnapshot r) => r.id, 'Runde', old.id)
+          .having((RoundSnapshot r) => r.version, 'Version', old.version)
+          .having((RoundSnapshot r) => r.me.isLead, 'Gastgeber', isTrue);
+
+      scenario('die alte Runde geht weiter, als wäre er gegangen', (
+        RallyGame g,
+      ) async {
+        final List<RallyPlayer> old = await g.openWith(3);
+        final RoundSnapshot target = await g.open(await g.account('Caro'));
+        final RoundSnapshot now = await old.first.join(
+          target,
+          leaveOther: true,
+        );
+        expect(now.id, target.id);
+        expect(now.me.isLead, isFalse);
+        expect((await old.first.look()).id, target.id);
+        final RoundSnapshot left = await old[1].look();
+        expect(left.present, hasLength(2));
+        expect(left.me.isLead, isTrue, reason: 'die Leitung wandert (T31)');
+      });
+
+      scenario('war er dort allein, ist sie zu Ende', (RallyGame g) async {
+        final RallyPlayer anna = await g.account('Anna');
+        final RoundSnapshot old = await g.open(anna);
+        final RoundSnapshot target = await g.open(await g.account('Caro'));
+        await anna.join(target, leaveOther: true);
+        expect((await anna.look()).id, target.id);
+        await expectLater(
+          (await g.account('Ben')).join(old),
+          throwsA(isA<RoundNotFound>()),
+        );
+      });
+
+      scenario('voll, falscher Code, verbotener Name: er bleibt', (
+        RallyGame g,
+      ) async {
+        final RallyPlayer anna = await g.account('Anna');
+        final RoundSnapshot old = await g.open(anna);
+        final RoundSnapshot full = await (await g.openWith(8)).first.look();
+        await expectLater(
+          anna.join(full, leaveOther: true),
+          throwsA(isA<RoundFull>()),
+        );
+        expect(await anna.look(), stays(old));
+
+        final RoundSnapshot open = await g.open(await g.account('Caro'));
+        await expectLater(
+          anna.join(open, as: 'Fuck', leaveOther: true),
+          throwsA(isA<NameNotAllowed>()),
+        );
+        expect(await anna.look(), stays(old));
+
+        final RoundCode wrong = RoundCode(
+          <String>['AAAAA', 'BBBBB', 'CCCCC', 'DDDDD', 'EEEEE'].firstWhere(
+            (String code) => <RoundSnapshot>[
+              old,
+              full,
+              open,
+            ].every((RoundSnapshot r) => r.code!.value != code),
+          ),
+        );
+        await expectLater(
+          anna.phone.join(wrong, 'Anna', newOperationId(), leaveOther: true),
+          throwsA(isA<RoundNotFound>()),
+        );
+        expect(await anna.look(), stays(old));
+      });
+
+      scenario('schon über der Hälfte oder entfernt: er bleibt', (
+        RallyGame g,
+      ) async {
+        final List<RallyPlayer> running = await g.running(2);
+        final RoundSnapshot target = await running.first.look();
+        await g.pass(target.limit * 0.7);
+        final RallyPlayer anna = await g.account('Anna');
+        final RoundSnapshot old = await g.open(anna);
+        await expectLater(
+          anna.join(target, leaveOther: true),
+          throwsA(isA<RoundHalfOver>()),
+        );
+        expect(await anna.look(), stays(old));
+
+        final RallyPlayer ben = running.last;
+        await running.first.act(RemoveMember((await ben.look()).me.id));
+        final RoundSnapshot own = await g.open(ben);
+        await expectLater(
+          ben.join(target, leaveOther: true),
+          throwsA(isA<RemovedFromRound>()),
+        );
+        expect(await ben.look(), stays(own));
+      }, needs: time);
+
+      scenario('Antwort verloren, noch einmal: ein Wechsel, ein Platz', (
+        RallyGame g,
+      ) async {
+        final List<RallyPlayer> old = await g.openWith(2);
+        final RallyPlayer caro = await g.account('Caro');
+        final RoundSnapshot target = await g.open(caro);
+        final String operation = newOperationId();
+        final RoundSnapshot first = await old.first.join(
+          target,
+          leaveOther: true,
+          operation: operation,
+        );
+        final RoundSnapshot again = await old.first.join(
+          target,
+          leaveOther: true,
+          operation: operation,
+        );
+        expect(again.id, target.id);
+        expect(again.version, first.version);
+        expect(again.me.id, first.me.id);
+        expect((await old.last.look()).present, hasLength(1));
+        await expectLater(
+          old.first.join(target, operation: operation),
+          throwsA(isA<OperationConflict>()),
+          reason: 'ohne Wechsel ist es ein anderer Inhalt',
+        );
+      });
+
+      scenario('in die eigene Runde: nichts wird verlassen', (
+        RallyGame g,
+      ) async {
+        final RallyPlayer anna = await g.account('Anna');
+        final RoundSnapshot old = await g.open(anna);
+        final RoundSnapshot same = await anna.join(old, leaveOther: true);
+        expect(same, stays(old));
+      });
+
+      scenario('ohne andere Runde ein gewöhnlicher Beitritt', (
+        RallyGame g,
+      ) async {
+        final RoundSnapshot target = await g.open(await g.account('Caro'));
+        final RallyPlayer anna = await g.account('Anna');
+        expect(
+          (await anna.join(target, leaveOther: true)).present,
+          hasLength(2),
+        );
+      });
     });
 
     scenario('T39: zwei Handys sind eine Person', (RallyGame g) async {

@@ -420,9 +420,10 @@ final class InMemoryRallyServer {
     RallyPerson person,
     RoundCode code,
     String name,
-    String operationId,
-  ) {
-    final Object payload = ('join', code, name);
+    String operationId, {
+    required bool leaveOther,
+  }) {
+    final Object payload = ('join', code, name, leaveOther);
     if (_receiptOf(person, operationId, payload) case final _Receipt receipt) {
       return _replayed(person, receipt);
     }
@@ -430,8 +431,9 @@ final class InMemoryRallyServer {
     final _Round round = _roundByCode(person, code);
     _Member? member = round.memberOf(person);
     if (member == null || !member.isPresent) {
-      if (_activeRoundOf(person) case final _Round active) {
-        throw AlreadyInRound(active.id);
+      final _Round? other = _activeRoundOf(person);
+      if (other != null && !leaveOther) {
+        throw AlreadyInRound(other.id);
       }
       if (round.present.length >= RoundRules.maxPeople ||
           (member == null &&
@@ -439,6 +441,10 @@ final class InMemoryRallyServer {
         throw const RoundFull();
       }
       final String free = _freeName(round, member, _checkedName(name));
+      // Erst jetzt steht fest, dass er hier hineinkommt (E-472).
+      if (other != null) {
+        _leave(other, other.memberOf(person)!);
+      }
       if (member == null) {
         member = _Member(
           id: MemberId(_newId()),

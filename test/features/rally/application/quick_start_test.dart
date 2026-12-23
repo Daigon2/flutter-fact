@@ -350,8 +350,12 @@ abstract base class _OnlyOpen implements RallyRounds {
   Future<RoundPreview> preview(RoundCode code) => throw UnimplementedError();
 
   @override
-  Future<RoundSnapshot> join(RoundCode code, String name, String operationId) =>
-      throw UnimplementedError();
+  Future<RoundSnapshot> join(
+    RoundCode code,
+    String name,
+    String operationId, {
+    bool leaveOther = false,
+  }) => throw UnimplementedError();
 
   @override
   Future<RoundReply> act(RoundId id, RoundAction action, String operationId) =>
