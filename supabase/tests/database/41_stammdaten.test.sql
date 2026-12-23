@@ -1,4 +1,4 @@
--- Stammdaten aus der Migration 20261223110000 (P122): München und die zehn
+-- Stammdaten aus der Migration 20261223110000 (P122): München und die elf
 -- Kategorien. Ohne sie nimmt der Entwurfsvertrag keinen Fakt an.
 --
 -- Der Seed legt dieselben Zeilen mit `on conflict do nothing` noch einmal an.
@@ -45,18 +45,19 @@ grant execute on all functions in schema pg_temp to anon, authenticated;
 
 -- 1. Kategorien -------------------------------------------------------------------
 select results_eq(
-  $$ select c.id, c.sort_order from app.categories c where c.sort_order between 1 and 10 order by c.sort_order $$,
-  $$ values ('hist', 1), ('arch', 2), ('pers', 3), ('kult', 4), ('myth', 5), ('fun', 6), ('geo', 7), ('kirche', 8), ('dark', 9), ('kul', 10) $$,
-  'zehn Kategorien in fester Reihenfolge');
+  $$ select c.id, c.sort_order from app.categories c where c.sort_order between 1 and 11 order by c.sort_order $$,
+  $$ values ('hist', 1), ('arch', 2), ('pers', 3), ('kult', 4), ('myth', 5), ('fun', 6), ('geo', 7), ('kirche', 8), ('dark', 9), ('kul', 10), ('heute', 11) $$,
+  'elf Kategorien in fester Reihenfolge');
 select results_eq(
   $$ select c.id, de.label, en.label from app.categories c
        join app.category_texts de on de.category_id = c.id and de.language_code = 'de'
        join app.category_texts en on en.category_id = c.id and en.language_code = 'en'
-      where c.sort_order between 1 and 10 order by c.sort_order $$,
+      where c.sort_order between 1 and 11 order by c.sort_order $$,
   $$ values ('hist', 'Geschichte', 'History'), ('arch', 'Architektur', 'Architecture'), ('pers', 'Persönlichkeiten', 'Historical Figures'),
             ('kult', 'Kultur', 'Culture'), ('myth', 'Mythen & Legenden', 'Myths & Legends'), ('fun', 'Fun-Fact', 'Fun Fact'),
             ('geo', 'Geografie & Natur', 'Geography & Nature'), ('kirche', 'Kirche & Glaube', 'Church & Faith'),
-            ('dark', 'Dunkel & Kriminell', 'Dark & Criminal'), ('kul', 'Kulinarisch', 'Food & Drink') $$,
+            ('dark', 'Dunkel & Kriminell', 'Dark & Criminal'), ('kul', 'Kulinarisch', 'Food & Drink'),
+            ('heute', 'Stadt heute', 'City Today') $$,
   'jede mit deutschem und englischem Namen');
 select is_empty(
   $$ select c.id, l from app.categories c, unnest(private.app_languages()) l
@@ -84,7 +85,7 @@ set local role authenticated;
 select pg_temp.login();
 select isnt(pg_temp.city_id('muenchen'), null, 'die Redaktion findet die Stadt über public.cities');
 select set_config('t.facts', (select jsonb_object_agg(c, pg_temp.publish(c))::text
-  from unnest(array['hist', 'arch', 'pers', 'kult', 'myth', 'fun', 'geo', 'kirche', 'dark', 'kul']) c), true);
+  from unnest(array['hist', 'arch', 'pers', 'kult', 'myth', 'fun', 'geo', 'kirche', 'dark', 'kul', 'heute']) c), true);
 select set_config('request.jwt.claims', '', true);
 reset role;
 set local role anon;
@@ -93,7 +94,7 @@ select results_eq(
       where f.id in (select value::bigint from jsonb_each_text(current_setting('t.facts')::jsonb)) and f.category_id = 'kirche' $$,
   $$ values ('kirche', 'muenchen', 'Church & Faith') $$, 'ein Gast sieht den Fakt mit Stadt und englischer Kategorie');
 select is((select count(*)::int from public.facts where id in (select value::bigint from jsonb_each_text(current_setting('t.facts')::jsonb))),
-  10, 'in jeder der zehn Kategorien');
+  11, 'in jeder der elf Kategorien');
 
 -- 4. Live ohne Fakten stört niemanden (Entscheidung zum Status, P122) ----------------
 select is((select count(*)::int from public.cities where slug = 'pgtap-leer'), 1, 'eine leere Stadt steht in der Städteliste');

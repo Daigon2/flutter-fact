@@ -10,11 +10,14 @@ begin;
 -- abweichende Namen. Der Seed läuft in CI und lokal danach und trägt dieselben
 -- Schlüssel mit on conflict do nothing ein.
 
--- Kennungen und Namen wie im Seed (tool/import_legacy_facts.dart). Die Kennung
--- entscheidet in der App über Farbe, Zeichen und Name (FactCategory).
+-- Die ersten zehn wie im Seed (tool/import_legacy_facts.dart), dazu „Stadt heute“
+-- mit dem Namen aus der App (J125). Die Kennung entscheidet in der App über
+-- Farbe, Zeichen und Name (FactCategory). Der Creator bietet genau diese elf an,
+-- das prüft creator_categories_test.dart.
 insert into app.categories (id, sort_order) values
   ('hist', 1), ('arch', 2), ('pers', 3), ('kult', 4), ('myth', 5),
-  ('fun', 6), ('geo', 7), ('kirche', 8), ('dark', 9), ('kul', 10)
+  ('fun', 6), ('geo', 7), ('kirche', 8), ('dark', 9), ('kul', 10),
+  ('heute', 11)
 on conflict do nothing;
 insert into app.category_texts (category_id, language_code, label) values
   ('hist', 'de', 'Geschichte'), ('hist', 'en', 'History'),
@@ -26,7 +29,8 @@ insert into app.category_texts (category_id, language_code, label) values
   ('geo', 'de', 'Geografie & Natur'), ('geo', 'en', 'Geography & Nature'),
   ('kirche', 'de', 'Kirche & Glaube'), ('kirche', 'en', 'Church & Faith'),
   ('dark', 'de', 'Dunkel & Kriminell'), ('dark', 'en', 'Dark & Criminal'),
-  ('kul', 'de', 'Kulinarisch'), ('kul', 'en', 'Food & Drink')
+  ('kul', 'de', 'Kulinarisch'), ('kul', 'en', 'Food & Drink'),
+  ('heute', 'de', 'Stadt heute'), ('heute', 'en', 'City Today')
 on conflict do nothing;
 
 -- Mittelpunkt ist der Marienplatz. Der Seed trägt den Schwerpunkt der alten
