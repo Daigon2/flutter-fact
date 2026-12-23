@@ -484,6 +484,11 @@ und Dairen und nie im Repository. Reihenfolge nach Vorlaufzeit.
   Prototyp, mit Bildern. Ungewollte Abweichungen danach angleichen.
 - [ ] **P120 Überall „Coins“ und die letzten Umbrüche** (J113, von Janek am 23.12.2026
   bejaht; E-339, E-341, E-346, E-347).
+- [ ] **P122 München und die Kategorien in die Live-Datenbank, Weg der Fakten geprobt.**
+  Gefunden am 23.12.2026: live stehen 0 Städte und 0 Kategorien, beides gibt es nur in
+  `supabase/seed.sql`, das nie in Produktion läuft. Ohne sie lässt sich kein Fakt anlegen.
+  Nötig: eine Migration mit den Stammdaten und eine lokale Probe, bei der fertige Fakten der
+  Pipeline v6 über die Redaktionsverträge (P93) bis in die App kommen.
 - [ ] **P121 Großer Abschlusstest** (Janek, 23.12.2026), nach P119 und P120. Mehrere Tester
   mit verschiedenen Rollen gehen am Emulator alles durch, geben Noten und nennen, woran sie
   hängen bleiben und was technisch fehlt. Schwere Funde gleich beheben und nachtesten.

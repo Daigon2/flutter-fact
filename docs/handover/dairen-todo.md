@@ -23,6 +23,10 @@ In this order. Everything below this section is detail and background.
 
 Can wait until after launch: D36 (P106) and D37.
 
+Found on 23.12.2026: production has no city and no categories, they only exist in the
+local seed. Claude adds them as a migration (P122). Nothing to do for you except a look
+at the PR.
+
 New since the call of 22.12.2026: the migrations are live, and the mail templates and
 both Edge Functions are ready in the repository.
 
