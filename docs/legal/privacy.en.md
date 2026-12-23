@@ -47,7 +47,7 @@ With an account, we store the following on our server:
 |---|---|
 | Email address, password (hashed only, never in plain text), sign-in times, active sessions | Sign-in, confirmation and password emails |
 | The sign-in service's log, containing your email address and IP address | Security, detecting abuse [PRÜFEN: content and retention at Supabase Auth] |
-| Username, a random public identifier, whether you want to appear on the leaderboard | Player card and leaderboard |
+| Username, a random public identifier, whether you want to appear on the leaderboard | Player card and leaderboard; if you choose, the username also appears on your stories (section 6) |
 | Home city (if chosen), content language | Settings |
 | Your device's time zone (for example "Europe/Berlin") | So that "today" for the story of the day is your day |
 | Collected facts with time and kind (collected on site, or noted while offline), saved facts with time | Collection, travel book, city progress |
@@ -148,11 +148,31 @@ city, the place you have set (section 4), its review status
 and a note from the editorial team about the decision. Before you submit, your
 draft is kept on your device only.
 
-Our editorial team reads every story before it appears. It is published
-without your username. Please do not put information about other people in
-your story unless it is already publicly known.
+Our editorial team reads every story before it appears. Please do not put
+information about other people in your story unless it is already publicly known.
 
-The legal basis is Art. 6(1)(b) GDPR.
+**Your name on the story.** A story is published without your username unless you
+turn it on before sending. Everyone who opens the story can then read it, even
+without an account. The switch applies to each story separately and does not
+depend on whether you appear on the leaderboard. We store your choice with the
+submission and, once the story is published, since when the name has been on it.
+
+While our editors are reviewing the story, neither the story nor your name is
+public, and you cannot change the choice in the app. If you want to change it
+before then, write to support@fact-guide.com and we will return the story to you
+for revision. Once it is published, you can change it in the app at any time:
+travel book, “My stories”, open the story, flip the switch. If you turn the name
+off, our server no longer hands it out. Devices that have already loaded the
+story may show it until they load it again.
+
+If someone blocks you on a story, they no longer see any of your stories,
+including those without a name. If the blocked story carried your name, they can
+work out which of the others are yours.
+
+The legal basis is Art. 6(1)(b) GDPR, and for your name on the story your consent
+under Art. 6(1)(a) GDPR. You can withdraw it for the future at any time with the
+switch. [PRÜFEN: consent or contract as the basis; whether the text at the switch
+is enough information]
 
 ## 7. Emails
 
@@ -296,7 +316,8 @@ it. You decide where the text goes, and the rules of that app apply.
 - **Account data** is kept until you delete your account. How deletion works and
   what remains is described on the deletion page.
 - **Published stories** stay in FACT after your account is deleted, but without
-  any link to you. [PRÜFEN: depends on the new deletion path (P79, D10)]
+  your name or any link to you. [PRÜFEN: depends on the new deletion path (P79,
+  D10)]
 - **Database backups** contain your account until they are overwritten after
   [BACKUP-FRIST]. [PRÜFEN: J73 plans a nightly encrypted dump in a private
   location; decide location and retention]

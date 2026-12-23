@@ -222,8 +222,9 @@ immer anfallen; sonst bei E-Mail, Nutzer-IDs und Spielaktionen „erforderlich�
 
 **Warum „nicht geteilt“, obwohl andere etwas sehen:** In der Rangliste stehen
 Benutzername, Punkte und Platz, auf der Spielerkarte die angelegten Sachen und
-Medaillen. Eine veröffentlichte Geschichte zeigt ihren Ort, aber nicht, wer sie
-geschrieben hat. Google zählt Daten, die Nutzer bewusst und erkennbar
+Medaillen. Eine veröffentlichte Geschichte zeigt ihren Ort. Wer sie geschrieben
+hat, steht nur dabei, wenn die Person ihren Benutzernamen dafür selbst
+einschaltet (P111); ab Werk ist das aus. Google zählt Daten, die Nutzer bewusst und erkennbar
 veröffentlichen, nicht als Weitergabe. Die Rangliste ist allerdings
 voreingestellt sichtbar (J22). [PRÜFEN: ob Google eine voreingestellte
 Sichtbarkeit noch als „vom Nutzer veranlasst“ ansieht; sonst Benutzername als
@@ -253,8 +254,8 @@ Alles als Text oder Foto eines Ortes, nichts davon als Darstellung.
 | Grobe Sprache | Nein | Redaktionelle Texte; Geschichten von Nutzern werden vor dem Erscheinen geprüft |
 | Drogen, Alkohol, Tabak | Ja, Erwähnung von Alkohol | Brauereien, Hofbräuhaus, Weißbier; keine Aufforderung zum Trinken |
 | Anstößige Symbole | Nein | NS-Geschichte nur als Text, keine Symbole [PRÜFEN: Bilder zu Fakten erscheinen heute nie (D4); kommen sie, neu prüfen] |
-| Können Nutzer miteinander interagieren oder Inhalte austauschen? | Ja | Eingereichte Geschichten erscheinen nach Prüfung; Benutzernamen stehen in der Rangliste. Kein Chat, keine Kommentare (E3). Melden und Blockieren seit P84 (Server noch nicht live, D35). |
-| Teilt die App den aktuellen Standort mit anderen? | Nein | Der Ort einer eingereichten Geschichte wird erst nach Prüfung und ohne Namen öffentlich. Man stellt ihn selbst ein, und der Creator sagt vor dem Einreichen, dass ihn danach alle sehen (P99, J84). |
+| Können Nutzer miteinander interagieren oder Inhalte austauschen? | Ja | Eingereichte Geschichten erscheinen nach Prüfung; Benutzernamen stehen in der Rangliste und, wenn die Person es will, an ihrer Geschichte (P111). Kein Chat, keine Kommentare (E3). Melden und Blockieren seit P84 (Server noch nicht live, D35). |
+| Teilt die App den aktuellen Standort mit anderen? | Nein | Der Ort einer eingereichten Geschichte wird erst nach Prüfung öffentlich, mit dem Benutzernamen nur, wenn die Person ihn dafür einschaltet (P111). Man stellt ihn selbst ein, und der Creator sagt vor dem Einreichen, dass ihn danach alle sehen (P99, J84). |
 | Digitale Käufe | Nein | |
 | Uneingeschränkter Internetzugang | Nein | Links öffnen im Browser des Systems; die WebView zeigt nur die lokale Spielfigur |
 

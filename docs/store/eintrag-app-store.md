@@ -157,7 +157,7 @@ Münchner Fakten erzählen, steht in `eintrag-google-play.md`, Abschnitt 4.
 | Jugendschutzeinstellungen in der App | Nein | |
 | Altersprüfung | Nein | Die Bestätigung „mindestens 16“ (P90) ist eine Selbstauskunft, keine Prüfung |
 | Uneingeschränkter Webzugang | Nein | Links öffnen im System-Browser, die WebView zeigt nur die lokale Spielfigur |
-| Nutzergenerierte Inhalte | **Ja** | Geschichten nach Prüfung durch das Team, Benutzernamen in der Rangliste; Melden und Blockieren (P84) |
+| Nutzergenerierte Inhalte | **Ja** | Geschichten nach Prüfung durch das Team, Benutzernamen in der Rangliste und auf Wunsch an der eigenen Geschichte (P111); Melden und Blockieren (P84) |
 | Nachrichten und Chat | Nein | keine Kommentare, kein Chat (E3) |
 | Werbung | Nein | |
 | Obszöne Sprache oder derber Humor | Keine | |

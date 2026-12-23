@@ -133,10 +133,15 @@ zu übersetzen. Das umfasst auch Bildschirmfotos der App in den Stores und auf
 der Website. [PRÜFEN: Umfang der Rechte, Werbung außerhalb der App,
 Namensnennung] Deine eigenen Rechte an der Geschichte behältst du.
 
-Veröffentlicht wird eine Geschichte ohne deinen Benutzernamen. Löschst du dein
-Konto, bleibt eine veröffentlichte Geschichte in FACT, weil andere sie schon
-gesammelt haben; die Verbindung zu dir entfernen wir. [PRÜFEN: hängt am neuen
-Löschweg (P79, D10)]
+Ob dein Benutzername an deiner Geschichte steht, entscheidest du beim
+Einreichen. Ohne deine Wahl erscheint sie ohne Namen. Ist die Geschichte
+erschienen, kannst du den Namen in der App jederzeit ein- und ausschalten.
+[PRÜFEN: ob der Schalter als Verzicht auf die Urheberbezeichnung genügt
+(§ 13 UrhG), solange er aus ist]
+
+Löschst du dein Konto, bleibt eine veröffentlichte Geschichte in FACT, weil
+andere sie schon gesammelt haben. Dein Name steht dann nicht mehr dabei, und die
+Verbindung zu dir entfernen wir. [PRÜFEN: hängt am neuen Löschweg (P79, D10)]
 
 ## 9. Melden und Blockieren
 
@@ -151,10 +156,11 @@ E-Mail an support@fact-guide.com.
 
 **Blockieren.** Du kannst andere Spielerinnen und Spieler blockieren.
 Blockierst du jemanden auf der Spielerkarte, siehst du Namen und Karte nicht
-mehr in der Rangliste. Blockierst du an einer Geschichte die Person, die sie
-eingereicht hat, siehst du ihre Geschichten nicht mehr. Das eine blendet das
-andere nicht aus, damit niemand über einen Block erfährt, wer eine Geschichte
-geschrieben hat. Aufheben kannst du einen Block im Profil unter „Rechtliches &
+mehr in der Rangliste, und an Geschichten dieser Person steht für dich kein Name
+mehr. Die Geschichten selbst bleiben. Blockierst du an einer Geschichte die
+Person, die sie eingereicht hat, siehst du keine ihrer Geschichten mehr, auch
+nicht die ohne Namen. Stand an der blockierten Geschichte ein Name, lässt sich
+daraus schließen, von wem die übrigen verschwundenen sind. Aufheben kannst du einen Block im Profil unter „Rechtliches &
 Konto“ bei „Blockierte Personen“. [PRÜFEN: so gebaut mit P84 und P98; gilt erst,
 wenn Melden und Blockieren auf dem Server live sind (D35)]
 
