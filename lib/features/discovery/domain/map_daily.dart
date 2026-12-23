@@ -125,10 +125,6 @@ const double mapDailyAnchorMoveMeters = 250;
 /// 25 m schräg daneben (`daily-story.jsx:325`).
 const double mapDailyAnchorOffsetMeters = 18;
 
-/// Ab dieser Entfernung zum nächsten Fakt darf die Karte unten die
-/// Geschichte zeigen (`MAP_DAILY_FAR_M`, `screen-map.jsx:1018`).
-const double mapDailyFarMeters = 600;
-
 /// Ob eine Rückkehr zur App nach [lastActive] ein neuer Moment ist
 /// (`dailyCheckReturn`, `daily-story.jsx:273-277`).
 ///
@@ -233,35 +229,30 @@ DateTime mapDailyBubbleDay(MapDailyInvite invite, {required DateTime now}) {
   return DateTime.utc(device.year, device.month, device.day);
 }
 
-/// Ob unten auf der Karte die Geschichte des Tages statt der Fakten-Karte
-/// steht (`screen-map.jsx:5934-5938`).
+/// Ob unten auf der Karte die Geschichte des Tages steht, dort, wo sonst der
+/// nächste Fakt steht.
 ///
-/// [tapped]: ein Ballon ist angetippt oder ein Weg festgehalten.
-/// [near]: der Fakt unten ist im Sammelradius. [hasPick]: es gibt einen
-/// Fakt für die Karte unten. [collapsed]: die Fakten-Karte ist zur Pille
-/// eingeklappt. [pickDistance]: Meter bis zu diesem Fakt. [walking]:
-/// Schritttempo oder unbekannt.
+/// Nur, wenn es keinen gibt ([hasPick]). Die PWA zeigte sie auch weit draußen
+/// und ohne Schritttempo (`screen-map.jsx:5934-5938`), aber nur bei
+/// aufgeklappter Karte. Die startet eingeklappt, also kam man dorthin allein
+/// mit einem Tipp auf die Pille des nächsten Fakts und bekam eine andere
+/// Geschichte, als die Pille nannte (P121, E-511).
+///
+/// [searching]: Standort oder Fakten sind noch unterwegs. Dann weiß die App
+/// noch nicht, ob es einen nächsten Fakt gibt, und eine Karte stünde nur kurz
+/// da (E-513). [tapped]: ein Ballon ist angetippt oder ein Weg festgehalten.
+/// [near]: der Fakt unten ist im Sammelradius.
 bool showsDailyCard(
   MapDailyInvite? invite, {
   required bool tapped,
   required bool near,
   required bool hasPick,
-  required bool collapsed,
-  required bool located,
-  required double? pickDistance,
-  required bool walking,
-}) {
-  if (invite == null || tapped || near || invite.hiddenToday) {
-    return false;
-  }
-  if (!invite.eligible) {
-    return false;
-  }
-  if (hasPick && (collapsed || invite.answered)) {
-    return false;
-  }
-  return !hasPick ||
-      !located ||
-      (pickDistance != null && pickDistance > mapDailyFarMeters) ||
-      !walking;
-}
+  required bool searching,
+}) =>
+    invite != null &&
+    invite.eligible &&
+    !invite.hiddenToday &&
+    !tapped &&
+    !near &&
+    !hasPick &&
+    !searching;

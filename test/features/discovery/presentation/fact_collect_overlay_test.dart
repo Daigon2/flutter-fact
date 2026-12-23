@@ -15,6 +15,7 @@ import 'package:fact_app/features/creator/presentation/widgets/creator_on_map.da
 import 'package:fact_app/features/discovery/application/map_daily_providers.dart';
 import 'package:fact_app/features/discovery/application/map_kiosk_effects.dart';
 import 'package:fact_app/features/discovery/application/way_route.dart';
+import 'package:fact_app/features/discovery/domain/location_status.dart';
 import 'package:fact_app/features/discovery/domain/map_daily.dart';
 import 'package:fact_app/features/discovery/domain/walking_routes.dart';
 import 'package:fact_app/features/discovery/presentation/fact_auto_collect.dart';
@@ -36,6 +37,7 @@ import 'package:fact_app/features/discovery/presentation/map_sparkle_burst.dart'
 import 'package:fact_app/features/discovery/presentation/notifiers/fact_card_target_providers.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/fact_overlay_providers.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/fact_way_providers.dart';
+import 'package:fact_app/features/discovery/presentation/notifiers/location_access_providers.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/map_flight_requests.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/map_mode_providers.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/user_location_providers.dart';
@@ -135,6 +137,7 @@ void main() {
     ActiveHunt? storedHunt,
     Completer<MapOverlay>? overlayGate,
     MapDailyInvite? dailyInvite,
+    LocationPhase? locationPhase,
     bool sparkle = false,
     FakeWalkingRoutes? walkingRoutes,
     DateTime Function() wayClock = DateTime.now,
@@ -185,6 +188,8 @@ void main() {
         // lebender Ballon gezeichnet wird.
         factProximityProvider.overrideWithValue(proximity),
         mapDailyInviteProvider.overrideWithValue(dailyInvite),
+        if (locationPhase != null)
+          locationAccessProvider.overrideWithBuild((_, _) => locationPhase),
         mapCollectSparkleProvider.overrideWithValue(sparkle),
       ],
     );
@@ -2306,12 +2311,16 @@ void main() {
       bool locate = true,
       ActiveHunt? activeHunt,
       bool withDaily = true,
+      LocationPhase? locationPhase,
+      Completer<MapOverlay>? overlayGate,
     }) async {
       host.viewport = phone;
       final ProviderContainer container = newContainer(
         points: points,
         dailyInvite: daily,
         activeHunt: activeHunt,
+        locationPhase: locationPhase,
+        overlayGate: overlayGate,
       );
       await pumpOverlay(
         tester,
@@ -2339,21 +2348,59 @@ void main() {
       expect(opens, 1);
     });
 
-    testWidgets('ohne Ortung auch', (tester) async {
+    for (final LocationPhase phase in <LocationPhase>[
+      LocationPhase.denied,
+      LocationPhase.serviceOff,
+      LocationPhase.later,
+    ]) {
+      testWidgets('ohne Ortung auch (${phase.name})', (tester) async {
+        await ready(
+          tester,
+          points: <MapOverlayPoint>[pointAt('8', 320)],
+          locate: false,
+          locationPhase: phase,
+        );
+        expect(find.byType(MapDailyCard), findsOneWidget);
+      });
+    }
+
+    testWidgets('solange der Standort gesucht wird, steht unten nichts '
+        '(P121, Fund 19)', (tester) async {
       await ready(
         tester,
-        points: <MapOverlayPoint>[pointAt('8', 320)],
+        points: const <MapOverlayPoint>[],
         locate: false,
+        locationPhase: LocationPhase.active,
       );
+      expect(find.byType(MapDailyCard), findsNothing);
+
+      await locateUser(tester);
+      await tester.pump();
+      await tester.pump(MapDailyCard.enterIn);
       expect(find.byType(MapDailyCard), findsOneWidget);
     });
 
-    testWidgets('Ring (P65): steht die Geschichte unten, trägt kein Ballon '
-        'den Ring', (tester) async {
-      // Die Quelle rechnet `mapCardFact` ohne die Geschichte des Tages
-      // (`sm:4955-4958`) und rahmt `nearbyFact` auch dann, wenn unten die
-      // Geschichte steht (E-171). Hier zeigt der Ring nur, worauf unten
-      // etwas verweist.
+    testWidgets('solange die Fakten laden, steht unten nichts (P121)', (
+      tester,
+    ) async {
+      final Completer<MapOverlay> gate = Completer<MapOverlay>();
+      await ready(tester, points: const <MapOverlayPoint>[], overlayGate: gate);
+      expect(find.byType(MapDailyCard), findsNothing);
+
+      gate.complete(
+        MapOverlay(
+          id: factOverlayId,
+          points: <MapOverlayPoint>[pointAt('8', 900)],
+        ),
+      );
+      await tester.pump();
+      await tester.pump();
+      expect(find.byType(MapDailyCard), findsNothing);
+      expect(find.byType(FactNextPill), findsOneWidget);
+    });
+
+    testWidgets('die Pille öffnet den Fakt, den sie nennt, auch weit draußen '
+        '(P121, Fund 17)', (tester) async {
       await ready(tester, points: <MapOverlayPoint>[pointAt('8', 900)]);
       final ProviderContainer container = ProviderScope.containerOf(
         tester.element(find.byType(FactCollectOverlay)),
@@ -2362,12 +2409,13 @@ void main() {
       expect(find.byType(FactNextPill), findsOneWidget);
       expect(container.read(factCardTargetProvider), '8');
 
-      // Aufgeklappt und der Fakt weiter als 600 m: unten die Geschichte.
+      // Weiter als 600 m: vorher kam hier die Geschichte des Tages.
       await tester.tap(find.byType(FactNextPill));
       await tester.pump();
       await tester.pump(MapDailyCard.enterIn);
-      expect(find.byType(MapDailyCard), findsOneWidget);
-      expect(container.read(factCardTargetProvider), isNull);
+      expect(find.byType(MapDailyCard), findsNothing);
+      expect(find.byType(FactTeaserCard), findsOneWidget);
+      expect(container.read(factCardTargetProvider), '8');
     });
 
     testWidgets('das Kreuz blendet sie für heute aus, mit Vorlesetext', (

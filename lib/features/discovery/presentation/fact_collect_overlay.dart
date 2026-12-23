@@ -78,6 +78,7 @@ import 'package:fact_app/features/discovery/application/map_kiosk_effects.dart';
 import 'package:fact_app/features/discovery/application/next_fact.dart';
 import 'package:fact_app/features/discovery/application/way_route.dart';
 import 'package:fact_app/features/discovery/domain/fact_arrival.dart';
+import 'package:fact_app/features/discovery/domain/location_status.dart';
 import 'package:fact_app/features/discovery/domain/map_daily.dart';
 import 'package:fact_app/features/discovery/presentation/fact_auto_collect.dart';
 import 'package:fact_app/features/discovery/presentation/fact_balloon_images.dart';
@@ -99,6 +100,7 @@ import 'package:fact_app/features/discovery/presentation/notifiers/fact_card_tar
 import 'package:fact_app/features/discovery/presentation/notifiers/fact_overlay_providers.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/fact_touch_providers.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/fact_way_providers.dart';
+import 'package:fact_app/features/discovery/presentation/notifiers/location_access_providers.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/map_flight_requests.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/map_mode_providers.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/tour_stop_requests.dart';
@@ -1110,12 +1112,7 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
     }
     final Widget? daily = hasTour
         ? null
-        : _dailyCard(
-            hasPick: card != null,
-            near: near,
-            pickDistance: live?.distanceInMeters,
-            safeBottom: safeBottom,
-          );
+        : _dailyCard(hasPick: card != null, near: near, safeBottom: safeBottom);
     if (daily != null) {
       return daily;
     }
@@ -1218,7 +1215,6 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
   Widget? _dailyCard({
     required bool hasPick,
     required bool near,
-    required double? pickDistance,
     required double safeBottom,
   }) {
     final VoidCallback? open = widget.onOpenDaily;
@@ -1226,17 +1222,13 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
       return null;
     }
     final MapDailyInvite? invite = ref.watch(mapDailyInviteProvider);
-    final DevicePosition? fix = _fix;
     if (invite == null ||
         !showsDailyCard(
           invite,
           tapped: _teaser != null,
           near: near,
           hasPick: hasPick,
-          collapsed: _nextCollapsed,
-          located: fix != null,
-          pickDistance: pickDistance,
-          walking: isWalkingSpeed(fix?.speedInMetersPerSecond),
+          searching: _isSearchingNext(),
         )) {
       return null;
     }
@@ -1251,6 +1243,20 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
       ),
     );
   }
+
+  /// Ob noch offen ist, welcher Fakt der nächste ist: mit Ortung fehlen nur
+  /// noch die Fakten, ohne sie kommt entweder noch eine oder es gibt keine.
+  bool _isSearchingNext() => _fix != null
+      ? _latestOverlay == null
+      : switch (ref.watch(locationAccessProvider)) {
+          LocationPhase.denied ||
+          LocationPhase.serviceOff ||
+          LocationPhase.later => false,
+          LocationPhase.checking ||
+          LocationPhase.primeCard ||
+          LocationPhase.requesting ||
+          LocationPhase.active => true,
+        };
 
   /// Der nächste offene Fakt als Karte, `nearbyFact` (`sm:2477-2485`), oder
   /// `null` ohne Ortung, ohne Fakten oder ohne offenen Fakt.
