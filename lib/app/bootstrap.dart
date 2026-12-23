@@ -1,6 +1,7 @@
 import 'package:fact_app/app/account/account_data_wipe.dart';
 import 'package:fact_app/app/account/account_deletion_marker.dart';
 import 'package:fact_app/app/app.dart';
+import 'package:fact_app/app/broken_screen.dart';
 import 'package:fact_app/app/creator/creator_account.dart';
 import 'package:fact_app/app/creator/creator_city.dart';
 import 'package:fact_app/app/creator/place_search_choice.dart';
@@ -190,6 +191,9 @@ Future<void> bootstrap({
   // P74: der Link aus der Passwort-Mail kommt beim Kaltstart schon während
   // `initializeSupabase`. Der Briefkasten hebt ihn auf, bis die Anmeldung
   // zuhört, und muss deshalb vor dem SDK stehen.
+  // P131d: statt der grauen Fläche, wenn später ein Bildschirm bricht.
+  installBrokenScreen(debugBuild: kDebugMode);
+
   final PasswordResetLinkInbox passwordResetLinks = PasswordResetLinkInbox();
   try {
     await initializeSupabase(

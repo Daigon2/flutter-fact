@@ -98,6 +98,15 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     // Kategorie, die diese App-Version nicht kennt: Kapitel im Reisebuch, und
     // Name in Karte und Akte, falls der Server keinen mitschickt (P48).
     'cat.unknown': 'Weitere',
+    // Ersatz für einen Bildschirm, der beim Bauen scheitert (P131d).
+    // `app.crash.*` der PWA bittet, eine technische Meldung zu schicken.
+    'app.broken.title': 'Hier ist etwas schiefgegangen',
+    'app.broken.body':
+        'Das liegt an der App, nicht an dir. Was du gesammelt hast, bleibt gespeichert. Kommt die Seite wieder, schließ die App und öffne sie neu.',
+    'app.broken.restart':
+        'Das liegt an der App, nicht an dir. Schließ sie und öffne sie neu.',
+    'app.broken.toMap': 'Zur Karte',
+    'app.broken.part': 'Dieser Teil lässt sich gerade nicht anzeigen.',
     // Audio-Guide (P131a, E-421). Ersetzen `audio.help.greeting`,
     // `audio.beacon.prompt` und `audio.dialog.body` der PWA: die sagen Gesten
     // an, die es hier nicht gibt (J158), und versprechen, dass die Geschichte
@@ -999,6 +1008,13 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
         'free account. Everything you’ve collected comes with you.',
     'profil.nextLevel': 'Next level: {name}',
     'cat.unknown': 'Other',
+    'app.broken.title': 'Something went wrong here',
+    'app.broken.body':
+        "This is the app's fault, not yours. Everything you collected is still saved. If this page keeps coming back, close the app and open it again.",
+    'app.broken.restart':
+        "This is the app's fault, not yours. Close it and open it again.",
+    'app.broken.toMap': 'To the map',
+    'app.broken.part': "This part can't be shown right now.",
     'audio.help.on': 'Audio guide on.',
     'audio.help.off':
         'The audio guide is off right now. This is how it works once you turn it on.',

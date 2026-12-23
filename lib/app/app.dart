@@ -111,6 +111,9 @@ class FactApp extends ConsumerWidget {
         // Bezugsfläche der Bildschirm statt des dargestellten Rahmens.
         builder: (context, child) {
           final Widget anchored = AnchorScope(
+            // P131d: ein neuer Router baut jede Seite neu, während die alten noch
+            // stehen. Mit derselben Verwaltung läge jeder Anker doppelt darin.
+            key: ObjectKey(router),
             knownMissingAnchors: DiscoveryAnchors.knownMissing,
             // `child` ist bei `MaterialApp.router` nur in Ausnahmefällen null;
             // ein `SizedBox.shrink()` ist dann die ehrlichere Antwort als ein

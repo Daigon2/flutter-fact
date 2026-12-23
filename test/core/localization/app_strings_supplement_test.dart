@@ -77,6 +77,12 @@ void main() {
       expect(supplementTextsFor(AppLanguage.de).keys.toSet(), {
         // Trennlinie auf Anmeldung und Registrierung (P46, E-125).
         'auth.divider.or',
+        // Ersatz für einen kaputten Bildschirm (P131d).
+        'app.broken.title',
+        'app.broken.body',
+        'app.broken.restart',
+        'app.broken.toMap',
+        'app.broken.part',
         // Audio-Guide ohne Gesten (P131a, E-421).
         'audio.help.on',
         'audio.help.off',
