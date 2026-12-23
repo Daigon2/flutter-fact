@@ -1,5 +1,5 @@
 import 'package:fact_app/app/onboarding/onboarding_providers.dart';
-import 'package:fact_app/app/onboarding/tour_overlay.dart';
+import 'package:fact_app/app/onboarding/tutorial_overlay.dart';
 import 'package:fact_app/core/async/detached_work.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/features/facts/application/collected_facts_providers.dart';
@@ -9,7 +9,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Entscheidet, ob über [child] ein Tutorial liegt.
 ///
-/// Die Bedingung steht in `tourDueProvider` (`onboarding_providers.dart`):
+/// Die Bedingung steht in `tutorialDueProvider` (`onboarding_providers.dart`):
 /// nicht gesehen, Neuling, keine Sammlung, Karte steht nach dem Sky-Fall.
 /// Hier passiert nur, was daraus folgt: das Overlay zeigen und das Ende
 /// merken. Spezifikation: `docs/rebuild/p33-tutorial.md`.
@@ -95,7 +95,7 @@ class OnboardingHost extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final bool due = ref.watch(tourDueProvider);
+    final bool due = ref.watch(tutorialDueProvider);
 
     // Ein Konto mit Fortschritt ist nie Neuling, auch nach Ab- und Anmelden
     // auf diesem Gerät (`app.jsx:928-933`). Nur ein Konto: der erste Fund
@@ -103,14 +103,14 @@ class OnboardingHost extends ConsumerWidget {
     ref.listen<bool>(accountHasProgressProvider, (bool? previous, bool next) {
       if (next) {
         reportDetached(
-          ref.read(tourNewcomerProvider.notifier).end(),
+          ref.read(tutorialNewcomerProvider.notifier).end(),
           origin: 'app.onboarding.newcomer_end',
         );
       }
     });
 
     // Wer etwas gesammelt hat, braucht die Tour nicht mehr, auch als Gast.
-    // `tourDueProvider` hält sie dann schon zurück; hier wird es gemerkt,
+    // `tutorialDueProvider` hält sie dann schon zurück; hier wird es gemerkt,
     // damit ein späteres Abmelden mit leerer Gast-Sammlung die Tour nicht doch
     // noch öffnet.
     ref.listen<int>(
@@ -120,7 +120,7 @@ class OnboardingHost extends ConsumerWidget {
           return;
         }
         reportDetached(
-          ref.read(tourShownProvider.notifier).markSeen(),
+          ref.read(tutorialShownProvider.notifier).markSeen(),
           origin: 'app.onboarding.tour_shown',
         );
       },
@@ -138,7 +138,7 @@ class OnboardingHost extends ConsumerWidget {
           // Geschwisterkind im `Stack` erbt davon nichts.
           //
           // Auf dem Emulator gesehen, nicht im Test: kaum ein Test prüft
-          // `TextStyle.decoration`. `tour_overlay_test.dart` hält es fest.
+          // `TextStyle.decoration`. `tutorial_overlay_test.dart` hält es fest.
           //
           // `transparency` und nicht `canvas`: die Ebene soll keine Fläche
           // malen, der Verdunkler des Overlays macht das selbst und wäre sonst
@@ -150,7 +150,7 @@ class OnboardingHost extends ConsumerWidget {
           Material(
             type: MaterialType.transparency,
             textStyle: overlayTextStyle,
-            child: TourOverlay(
+            child: TutorialOverlay(
               // Der Zustand liegt im Provider und nicht im Overlay: verschwinden
               // soll es, weil die Merkung gesetzt ist, nicht weil es sich selbst
               // ausblendet. Sonst gäbe es zwei Wahrheiten darüber, ob das Tutorial
@@ -164,10 +164,10 @@ class OnboardingHost extends ConsumerWidget {
                 // Erst die Merkung, dann das Wiederholen: andersherum stünde
                 // die Tour eines Neulings für einen Aufruf noch einmal an.
                 reportDetached(
-                  ref.read(tourShownProvider.notifier).markSeen(),
+                  ref.read(tutorialShownProvider.notifier).markSeen(),
                   origin: 'app.onboarding.tour_shown',
                 );
-                ref.read(tourReplayProvider.notifier).finish();
+                ref.read(tutorialReplayProvider.notifier).finish();
               },
             ),
           ),

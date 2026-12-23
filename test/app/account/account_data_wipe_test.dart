@@ -3,7 +3,7 @@ import 'dart:convert';
 
 import 'package:fact_app/app/account/account_data_wipe.dart';
 import 'package:fact_app/app/account/account_sign_out.dart';
-import 'package:fact_app/app/onboarding/key_value_tour_store.dart';
+import 'package:fact_app/app/onboarding/key_value_tutorial_store.dart';
 import 'package:fact_app/core/preferences/key_value_store.dart';
 import 'package:fact_app/features/challenges/application/active_hunt_providers.dart';
 import 'package:fact_app/features/challenges/application/hunt_plan.dart';
@@ -45,11 +45,15 @@ import 'package:fact_app/features/settings/data/key_value_audio_mode_store.dart'
 import 'package:fact_app/features/settings/data/key_value_audio_settings_store.dart';
 import 'package:fact_app/features/settings/data/key_value_language_preference_store.dart';
 import 'package:fact_app/features/settings/data/key_value_text_size_store.dart';
+import 'package:fact_app/features/tours/application/active_tour_providers.dart';
+import 'package:fact_app/features/tours/data/key_value_active_tour_store.dart';
+import 'package:fact_app/features/tours/domain/entities/saved_tour.dart';
 import 'package:fact_app/kernel/puzzle_difficulty.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../features/identity/fake_auth_repository.dart';
+import '../../features/tours/tour_run_fixtures.dart';
 import '../../support/active_hunt_fixtures.dart';
 
 /// Abmelden löscht kontobezogene Daten am Gerät (P40), gegen denselben
@@ -79,9 +83,9 @@ void main() {
   final Map<String, Object> deviceValues = <String, Object>{
     KeyValueCollectedFactsStore.storageKey: '[9]',
     KeyValueCollectedFactsStore.savedStorageKey: '[8]',
-    KeyValueTourStore.storageKey: true,
-    KeyValueTourStore.deviceSeenKey: true,
-    KeyValueTourStore.firstLaunchAtKey: '1760000000000',
+    KeyValueTutorialStore.storageKey: true,
+    KeyValueTutorialStore.deviceSeenKey: true,
+    KeyValueTutorialStore.firstLaunchAtKey: '1760000000000',
     KeyValueAudioModeStore.storageKey: true,
     KeyValueMapOrientationStore.storageKey: 'heading',
     KeyValueLocationPrimeStore.storageKey: 'granted',
@@ -124,6 +128,8 @@ void main() {
       KeyValueFirstLaunchStore.storageKey: true,
       KeyValueActiveHuntStore.storageKeyFor('user-1'): '{}',
       KeyValueActiveHuntStore.storageKey: guestHunt,
+      KeyValueActiveTourStore.storageKeyFor('user-1'): '{}',
+      KeyValueActiveTourStore.storageKeyFor('user-2'): '{}',
       accountCollection: '[1,2]',
       otherCollection: '[3]',
       savedOf('user-1'): '[1]',
@@ -176,6 +182,13 @@ void main() {
         collectedFactsStoreForAccountProvider.overrideWith(
           (ref, String? account) =>
               KeyValueCollectedFactsStore(device, account: account),
+        ),
+        tourAccountProvider.overrideWith(
+          (ref) => ref.watch(authSessionProvider).userId,
+        ),
+        activeTourStoreForAccountProvider.overrideWith(
+          (ref, String? account) =>
+              KeyValueActiveTourStore(device, account: account),
         ),
         collectionRepositoryProvider.overrideWithValue(server),
         readDaysStoreProvider.overrideWithValue(KeyValueReadDaysStore(device)),
@@ -270,6 +283,11 @@ void main() {
     expect(stored(KeyValueLevelUpSeenStore.storageKeyFor('user-2')), '6');
     expect(stored(KeyValueActiveHuntStore.storageKeyFor('user-1')), isNull);
     expect(stored(KeyValueActiveHuntStore.storageKey), guestHunt);
+    // P125, E-434: im Rundgang steht ein Ort. Er geht auch dann, wenn ihn
+    // niemand geöffnet hat, etwa weil der Schalter aus ist.
+    expect(stored(KeyValueActiveTourStore.storageKeyFor('user-1')), isNull);
+    expect(stored(KeyValueActiveTourStore.storageKeyFor('user-2')), '{}');
+    expect(container.exists(activeTourProvider), isFalse);
     expect(stored(KeyValueFirstLaunchStore.storageKey), isNull);
     // Das Gerät und das andere Konto bleiben unberührt. Die Gast-Liste hat der
     // Abgleich vor dem Abmelden ins Konto übernommen, wie bei jedem Abgleich.
@@ -280,6 +298,21 @@ void main() {
       expect(stored(entry.key), entry.value, reason: entry.key);
     }
     expect(stored(otherCollection), '[3]');
+  });
+
+  test('ein laufender Rundgang ist nach dem Abmelden weg (E-434)', () async {
+    final String key = KeyValueActiveTourStore.storageKeyFor('user-1');
+    await device.writeString(
+      key,
+      jsonEncode(SavedTourRun(runOf(3)).toPayload()),
+    );
+    container.listen<ActiveTour?>(activeTourProvider, (_, _) {});
+    expect(container.read(activeTourProvider), isNotNull);
+
+    auth.emit(const AuthSession.signedOut());
+    await pumpEventQueue();
+    expect(container.read(activeTourProvider), isNull);
+    expect(stored(key), isNull);
   });
 
   test('beendet der Server die Sitzung, wird ebenso gelöscht, aber der '

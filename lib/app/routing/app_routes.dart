@@ -787,7 +787,7 @@ class ProfileRoute extends GoRouteData with $ProfileRoute {
             origin: 'app.account.delete',
           ),
           onReplayTutorial: () {
-            ref.read(tourReplayProvider.notifier).request();
+            ref.read(tutorialReplayProvider.notifier).request();
             const MapRoute().go(context);
           },
           // P44b: der Kiosk gehört `progression` (Regel 8).

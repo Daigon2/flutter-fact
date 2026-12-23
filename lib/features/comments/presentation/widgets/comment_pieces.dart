@@ -43,6 +43,7 @@ class CommentTextButton extends StatelessWidget {
         minimumSize: const Size(48, 48),
         // Bündig mit dem Text darüber.
         padding: EdgeInsets.zero,
+        alignment: AlignmentDirectional.centerStart,
         textStyle: FactTypography.heading.copyWith(fontSize: 14),
       ),
       child: Text(label),
