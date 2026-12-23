@@ -126,7 +126,7 @@ begin
  end if;
  return result;
 end $$;
-reset role;
+set local role postgres;
 revoke create on schema private from fact_runtime;
 
 -- Wie in 20261209185054, dazu der Schlüssel languages. Die Texte einer Fassung

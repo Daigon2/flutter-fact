@@ -50,6 +50,9 @@ final class SubmissionReceipt {
   final int version;
 }
 
+/// Die neue Fassung einer zurückgegebenen Geschichte (P110).
+typedef StorySuccessor = ({String id, SubmissionState state});
+
 /// Eine eigene Einreichung für „Meine Geschichten“.
 final class MySubmission {
   /// Erzeugt den Eintrag.
@@ -62,6 +65,7 @@ final class MySubmission {
     this.categoryId,
     this.place,
     this.isReadable = false,
+    this.revisedBy,
   });
 
   /// Kennung.
@@ -89,6 +93,31 @@ final class MySubmission {
   /// P108; davor bleibt „Meine Geschichten“ eine Liste.
   final bool isReadable;
 
+  /// Die neue Fassung, `null` ohne und bei einem Server vor P110. Zurückgezogene
+  /// nennt der Server nicht.
+  final StorySuccessor? revisedBy;
+
+  /// Ob sie zurückkam und noch niemand an einer neuen Fassung sitzt. Der Server
+  /// lehnt eine zweite ab.
+  bool get canRevise =>
+      isReadable && state == SubmissionState.rejected && revisedBy == null;
+
+  /// Ob sie gespeichert, aber nie abgeschickt wurde und man hier weiterschreiben
+  /// oder sie löschen kann.
+  bool get isUnsent => isReadable && state == SubmissionState.draft;
+
+  /// Dieselbe, ohne die neue Fassung.
+  MySubmission get withoutSuccessor => MySubmission(
+    id: id,
+    state: state,
+    createdAt: createdAt,
+    title: title,
+    reviewNote: reviewNote,
+    categoryId: categoryId,
+    place: place,
+    isReadable: isReadable,
+  );
+
   /// Ob sie als blasser Ballon auf die Karte gehört: bei der Redaktion und mit
   /// Ort. Nach der Freigabe steht dort der Fakt.
   bool get isWaitingOnMap =>
@@ -108,6 +137,9 @@ final class MyStory {
     this.source = '',
     this.place,
     this.reviewNote,
+    this.revisedBy,
+    this.revisesId,
+    this.saved,
   });
 
   /// Kennung der Einreichung.
@@ -136,6 +168,15 @@ final class MyStory {
 
   /// Was die Redaktion dazu schrieb, nur bei `rejected`.
   final String? reviewNote;
+
+  /// Siehe [MySubmission.revisedBy].
+  final StorySuccessor? revisedBy;
+
+  /// Welche zurückgegebene sie überarbeitet, `null` ohne.
+  final String? revisesId;
+
+  /// Nutzlast und Stand auf dem Server, zum Weiterschreiben. Nur bei `draft`.
+  final ({String payload, int version})? saved;
 }
 
 /// Warum ein Aufruf nicht ging.
@@ -148,6 +189,10 @@ enum SubmissionFailureKind {
 
   /// Der Stand hat sich geändert (`40001`).
   conflict,
+
+  /// Zu der zurückgegebenen Geschichte gibt es schon eine neue Fassung (`23505`,
+  /// P110).
+  superseded,
 
   /// Netz weg oder Antwort unlesbar.
   unavailable,
@@ -182,6 +227,20 @@ abstract interface class SubmissionRepository {
 
   /// `transition_submission` mit `submit`.
   Future<SubmissionReceipt> submit(
+    String account, {
+    required String submissionId,
+    required int expectedVersion,
+    required String operation,
+  });
+
+  /// Wo die Einreichung [submissionId] gerade steht.
+  Future<SubmissionReceipt> status(
+    String account, {
+    required String submissionId,
+  });
+
+  /// `transition_submission` mit `withdraw`.
+  Future<SubmissionReceipt> withdraw(
     String account, {
     required String submissionId,
     required int expectedVersion,
@@ -229,6 +288,20 @@ class _UnavailableSubmissionRepository implements SubmissionRepository {
   }) async => throw _failure;
 
   @override
+  Future<SubmissionReceipt> status(
+    String account, {
+    required String submissionId,
+  }) async => throw _failure;
+
+  @override
+  Future<SubmissionReceipt> withdraw(
+    String account, {
+    required String submissionId,
+    required int expectedVersion,
+    required String operation,
+  }) async => throw _failure;
+
+  @override
   Future<List<MySubmission>> mine(String account) async => throw _failure;
 
   @override
@@ -245,12 +318,27 @@ abstract interface class CreatorDraftStore {
 
   /// Ersetzt ihn; `null` entfernt ihn.
   Future<void> write(String account, Map<String, Object?>? draft);
+
+  /// Verworfene Einreichungen, die der Server noch zurückziehen soll (P110).
+  Set<String> readDiscarded(String account);
+
+  /// Ersetzt sie; leer entfernt sie.
+  Future<void> writeDiscarded(String account, Set<String> ids);
 }
 
 /// Im Arbeitsspeicher, für Tests und als Standard.
 final class InMemoryCreatorDraftStore implements CreatorDraftStore {
   final Map<String, Map<String, Object?>> _drafts =
       <String, Map<String, Object?>>{};
+  final Map<String, Set<String>> _discarded = <String, Set<String>>{};
+
+  @override
+  Set<String> readDiscarded(String account) =>
+      _discarded[account] ?? const <String>{};
+
+  @override
+  Future<void> writeDiscarded(String account, Set<String> ids) async =>
+      _discarded[account] = ids;
 
   @override
   Map<String, Object?>? read(String account) => _drafts[account];

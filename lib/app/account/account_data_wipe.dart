@@ -75,6 +75,8 @@ List<String> accountScopedKeys(String userId) => <String>[
   // P66: der Creator-Entwurf des Kontos. Die PWA nimmt
   // `fact_creator_draft` beim Abmelden nicht mit (E-174).
   KeyValueCreatorDraftStore.storageKeyFor(userId),
+  // P110: verworfene Einreichungen, die noch zurückzuziehen sind.
+  KeyValueCreatorDraftStore.discardedKeyFor(userId),
 ];
 
 /// Entfernt alle [accountScopedKeys] von [userId] aus [store].

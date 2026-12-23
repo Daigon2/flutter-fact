@@ -75,6 +75,17 @@ create trigger reward_cause_current_guard before insert or update or delete on p
 
 -- Wie configure_discovery_reward_rule, nur vertrauenswürdiges SQL. Dreimal 0
 -- schaltet die Belohnung aus; ein einzelner Wert darf 0 sein.
+-- D32: These columns are introduced before the first puzzle rule is written.
+-- Existing submission causes keep NULL. This migration has not run in
+-- production; editing it here avoids an UPDATE of append-only rule versions.
+alter table private.reward_cause_versions
+ add column hint_deduction bigint,
+ add column minimum_coins bigint;
+alter table private.reward_cause_versions add constraint puzzle_hint_reward_parameters check (
+ (cause_code='puzzle_solved' and hint_deduction is not null and hint_deduction between 0 and 1000000000
+   and minimum_coins is not null and minimum_coins>=0 and (coins=0 or minimum_coins<=coins))
+ or (cause_code<>'puzzle_solved' and hint_deduction is null and minimum_coins is null)
+);
 create function private.configure_puzzle_reward_rule(p_coins bigint,p_xp bigint,p_score bigint,p_expected_version bigint,p_reason text,p_operation uuid) returns jsonb language plpgsql security invoker set search_path='' as $$
 declare c private.reward_cause_current; new_rule private.reward_cause_versions; next_version bigint; args jsonb; args_hash text; previous private.reward_config_commands; result jsonb;
 begin
@@ -94,7 +105,7 @@ begin
  if (found and c.version is distinct from p_expected_version) or (not found and p_expected_version is distinct from 0::bigint) then
  raise exception using errcode='40001',message='reward configuration version conflict'; end if;
  select coalesce(max(version),0)+1 into next_version from private.reward_cause_versions where cause_code='puzzle_solved';
- insert into private.reward_cause_versions(cause_code,version,coins,xp,score,active) values('puzzle_solved',next_version,p_coins,p_xp,p_score,p_coins>0 or p_xp>0 or p_score>0) returning * into new_rule;
+ insert into private.reward_cause_versions(cause_code,version,coins,xp,score,active,hint_deduction,minimum_coins) values('puzzle_solved',next_version,p_coins,p_xp,p_score,p_coins>0 or p_xp>0 or p_score>0,3,1) returning * into new_rule;
  insert into private.reward_cause_current(cause_code,rule_version_id,version) values('puzzle_solved',new_rule.id,1)
  on conflict(cause_code) do update set rule_version_id=excluded.rule_version_id,version=reward_cause_current.version+1 returning * into c;
  insert into private.audit_log(action,entity_type,entity_id,reason,operation_id,changes)

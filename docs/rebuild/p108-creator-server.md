@@ -80,6 +80,9 @@ Eine abgelehnte Einreichung ist abgeschlossen. `save_submission` antwortet darau
    `revises_submission_id` in der Nutzlast.
 4. `transition_submission` mit `submit`.
 
+Seit P110 gibt es je zurückgegebene Geschichte nur eine neue Fassung, siehe
+`p110-eigene-einreichungen.md`.
+
 Die alte bleibt mit Grund und Text lesbar. Der Server zählt nicht mit, wie oft jemand
 überarbeitet. Eine Rückfrage der Redaktion ist eine Ablehnung mit Grund.
 

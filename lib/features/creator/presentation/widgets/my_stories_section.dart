@@ -8,6 +8,7 @@ import 'package:fact_app/features/creator/application/creator_providers.dart';
 import 'package:fact_app/features/creator/domain/submission_repository.dart';
 import 'package:fact_app/features/creator/presentation/widgets/creator_balloon.dart';
 import 'package:fact_app/features/creator/presentation/widgets/creator_chrome.dart';
+import 'package:fact_app/features/creator/presentation/widgets/story_remove.dart';
 import 'package:fact_app/features/creator/presentation/widgets/story_state.dart';
 import 'package:fact_app/features/facts/application/fact_category.dart';
 import 'package:flutter/material.dart';
@@ -17,7 +18,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 ///
 /// Wie in der Quelle nur zu sehen, wenn es etwas gibt. Ein Tipp öffnet die
 /// Geschichte, eine zurückgegebene lässt sich überarbeiten; beides erst mit dem
-/// Server aus P108 ([MySubmission.isReadable]). Anders als in der Quelle kommt die Liste vom Server (`list_my_submissions`) statt aus dem
+/// Server aus P108 ([MySubmission.isReadable]). Gibt es von ihr schon eine neue
+/// Fassung, führt der Knopf dorthin (P110). Eine nie abgeschickte lässt sich
+/// weiterschreiben oder löschen. Anders als in der Quelle kommt die Liste vom Server (`list_my_submissions`) statt aus dem
 /// Gerätespeicher, und der Zustand ist der echte: die Quelle zeigte „In
 /// Prüfung“, bis ein lokales Feld umsprang, das nie jemand umstellte (E-175).
 /// Kommt jemand vom Abschicken ([creatorStoriesRequestProvider]), rückt der
@@ -29,6 +32,7 @@ class MyStoriesSection extends ConsumerWidget {
   const MyStoriesSection({
     required this.onOpen,
     required this.onRevise,
+    required this.onContinue,
     super.key,
   });
 
@@ -38,11 +42,23 @@ class MyStoriesSection extends ConsumerWidget {
   /// Öffnet eine zurückgegebene zum Überarbeiten.
   final ValueChanged<String> onRevise;
 
+  /// Öffnet eine nie abgeschickte zum Weiterschreiben.
+  final ValueChanged<String> onContinue;
+
   /// Eine Zeile.
   static Key rowKey(String id) => Key('my-story-$id');
 
   /// „Überarbeiten“ in einer Zeile.
   static Key reviseKey(String id) => Key('my-story-revise-$id');
+
+  /// „Neuere Fassung ansehen“ in einer Zeile.
+  static Key newerKey(String id) => Key('my-story-newer-$id');
+
+  /// „Weiterschreiben“ in einer Zeile.
+  static Key continueKey(String id) => Key('my-story-continue-$id');
+
+  /// „Löschen“ in einer Zeile.
+  static Key removeKey(String id) => Key('my-story-remove-$id');
 
   static const BorderRadius _radius = BorderRadius.all(Radius.circular(18));
 
@@ -53,7 +69,7 @@ class MyStoriesSection extends ConsumerWidget {
     );
     final AppStrings strings = ref.watch(appStringsProvider);
     final FactColors colors = context.factColors;
-    final List<MySubmission>? stories = mine.value;
+    final List<MySubmission>? stories = ref.watch(myStoriesProvider);
     if (ref.watch(creatorStoriesRequestProvider) && !mine.isLoading) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!context.mounted || !ref.read(creatorStoriesRequestProvider)) {
@@ -121,17 +137,77 @@ class MyStoriesSection extends ConsumerWidget {
           ),
           for (int i = 0; i < stories.length; i++) ...<Widget>[
             if (i > 0) const SizedBox(height: 8),
-            _row(strings, colors, stories[i]),
+            _row(context, ref, strings, colors, stories[i]),
           ],
         ],
       ),
     );
   }
 
-  Widget _row(AppStrings strings, FactColors colors, MySubmission story) {
+  /// Was sich mit [story] tun lässt.
+  List<Widget> _actions(
+    BuildContext context,
+    WidgetRef ref,
+    AppStrings strings,
+    FactColors colors,
+    MySubmission story,
+  ) {
+    Widget action(
+      Key key,
+      String text,
+      VoidCallback onPressed, {
+      bool isQuiet = false,
+    }) => TextButton(
+      key: key,
+      onPressed: onPressed,
+      style: TextButton.styleFrom(
+        foregroundColor: isQuiet ? colors.ink : colors.redText,
+        minimumSize: const Size(48, 48),
+        padding: EdgeInsets.zero,
+        textStyle: FactTypography.emphasis.copyWith(fontSize: 15),
+      ),
+      child: Text(strings.text(text)),
+    );
+
+    final StorySuccessor? newer = story.revisedBy;
+    return <Widget>[
+      if (story.canRevise)
+        action(
+          reviseKey(story.id),
+          'creator.story.revise',
+          () => onRevise(story.id),
+        )
+      else if (newer != null)
+        action(
+          newerKey(story.id),
+          'creator.story.newer',
+          () => onOpen(newer.id),
+        ),
+      if (story.isUnsent) ...<Widget>[
+        action(
+          continueKey(story.id),
+          'creator.entry.keep',
+          () => onContinue(story.id),
+        ),
+        action(
+          removeKey(story.id),
+          'creator.story.remove',
+          () => unawaited(removeStory(context, ref, story.id)),
+          isQuiet: true,
+        ),
+      ],
+    ];
+  }
+
+  Widget _row(
+    BuildContext context,
+    WidgetRef ref,
+    AppStrings strings,
+    FactColors colors,
+    MySubmission story,
+  ) {
     final String? note = story.reviewNote;
-    final bool isReturned =
-        story.isReadable && story.state == SubmissionState.rejected;
+    final List<Widget> actions = _actions(context, ref, strings, colors, story);
     final Widget head = Padding(
       padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
       child: Row(
@@ -203,29 +279,17 @@ class MyStoriesSection extends ConsumerWidget {
             head,
           if (note != null)
             Padding(
-              padding: EdgeInsets.fromLTRB(16, 0, 16, isReturned ? 0 : 14),
+              padding: EdgeInsets.fromLTRB(16, 0, 16, actions.isEmpty ? 14 : 0),
               child: Text(
                 note,
                 style: creatorText(colors).copyWith(color: colors.ink),
               ),
             ),
-          if (isReturned)
-            Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
-                child: TextButton(
-                  key: reviseKey(story.id),
-                  onPressed: () => onRevise(story.id),
-                  style: TextButton.styleFrom(
-                    foregroundColor: colors.redText,
-                    minimumSize: const Size(48, 48),
-                    padding: EdgeInsets.zero,
-                    textStyle: FactTypography.emphasis.copyWith(fontSize: 15),
-                  ),
-                  child: Text(strings.text('creator.story.revise')),
-                ),
-              ),
+          if (actions.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
+              // Bricht bei großer Schrift um.
+              child: Wrap(spacing: 24, children: actions),
             ),
         ],
       ),

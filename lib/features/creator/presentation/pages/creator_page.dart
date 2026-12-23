@@ -34,7 +34,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// und verliert nichts.
 ///
 /// Womit sie beginnt, sagt [creatorEntryProvider]: mit dem Entwurf, mit einer
-/// Stelle von der Hauptkarte oder mit einer zurückgegebenen Geschichte.
+/// Stelle von der Hauptkarte, mit einer zurückgegebenen oder mit einer nie
+/// abgeschickten Geschichte.
 ///
 /// Ohne Konto zeigt die Seite den Weg zur Anmeldung; einreichen kann nur ein
 /// Konto (`private.command_begin` verlangt es).
@@ -81,6 +82,9 @@ class CreatorPage extends ConsumerWidget {
   /// Noch einmal laden.
   static const Key retryKey = Key('creator-entry-retry');
 
+  /// „Meine Geschichten“, wenn es schon eine neuere Fassung gibt.
+  static const Key storiesKey = Key('creator-entry-stories');
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final String? account = ref.watch(creatorAccountProvider);
@@ -106,7 +110,7 @@ class _Entrance extends ConsumerStatefulWidget {
   ConsumerState<_Entrance> createState() => _EntranceState();
 }
 
-enum _Arrival { arriving, asking, failed, open }
+enum _Arrival { arriving, asking, failed, superseded, open }
 
 class _EntranceState extends ConsumerState<_Entrance> {
   late final CreatorEntry? _entry = ref.read(creatorEntryProvider);
@@ -128,10 +132,13 @@ class _EntranceState extends ConsumerState<_Entrance> {
     // Verbraucht: das nächste Konto auf dieser Seite beginnt ohne sie.
     ref.read(creatorEntryProvider.notifier).clear();
     final StoryDraft draft = ref.read(creatorDraftProvider);
-    final CreatorEntry? entry = _entry;
-    final bool isUnderWay =
-        entry is CreatorRevisionEntry &&
-        draft.revision?.id == entry.submissionId;
+    final bool isUnderWay = switch (_entry) {
+      CreatorRevisionEntry(:final String submissionId) =>
+        draft.revision?.id == submissionId,
+      CreatorContinueEntry(:final String submissionId) =>
+        draft.attempt?.submissionId == submissionId,
+      _ => false,
+    };
     if (isUnderWay ||
         ref.read(creatorSubmitProvider) == CreatorSubmitStatus.sending) {
       setState(() => _now = _Arrival.open);
@@ -161,7 +168,36 @@ class _EntranceState extends ConsumerState<_Entrance> {
           setState(() => _now = _Arrival.failed);
           return;
         }
+        // Die Liste kann älter sein als die neue Fassung.
+        final String? newer = story.revisedBy?.id;
+        if (newer != null &&
+            !ref.read(creatorDiscardsProvider).contains(newer)) {
+          refreshMyStories(ref.invalidate);
+          setState(() => _now = _Arrival.superseded);
+          return;
+        }
         draft = StoryDraft.revising(story);
+      case CreatorContinueEntry(:final String submissionId):
+        setState(() => _now = _Arrival.arriving);
+        final MyStory? story = await _load(submissionId);
+        // Der Hinweis der Redaktion steht an der alten Fassung. Ohne ihn geht
+        // es auch.
+        final String? old = story?.revisesId;
+        final String? note = old == null
+            ? null
+            : (await _load(old))?.reviewNote;
+        if (!mounted) {
+          return;
+        }
+        if (story == null || story.saved == null) {
+          setState(() => _now = _Arrival.failed);
+          return;
+        }
+        draft = StoryDraft.continuing(
+          story,
+          note: note,
+          newId: ref.read(creatorOperationIdProvider),
+        );
     }
     unawaited(ref.read(creatorDraftProvider.notifier).replace(draft));
     setState(() => _now = _Arrival.open);
@@ -192,6 +228,7 @@ class _EntranceState extends ConsumerState<_Entrance> {
       title: switch (_now) {
         _Arrival.asking => strings.text('creator.entry.title'),
         _Arrival.failed => strings.text('creator.story.failedTitle'),
+        _Arrival.superseded => strings.text('creator.story.newerTitle'),
         _ => null,
       },
       body: switch (_now) {
@@ -203,6 +240,7 @@ class _EntranceState extends ConsumerState<_Entrance> {
                   params: <String, String>{'title': title},
                 ),
         _Arrival.failed => strings.text('creator.story.failed'),
+        _Arrival.superseded => strings.text('creator.story.newerBody'),
         _ => null,
       },
       actions: switch (_now) {
@@ -215,11 +253,11 @@ class _EntranceState extends ConsumerState<_Entrance> {
           const SizedBox(height: 10),
           CreatorQuietButton(
             key: CreatorPage.replaceKey,
-            label: strings.text(
-              _entry is CreatorRevisionEntry
-                  ? 'creator.entry.revise'
-                  : 'creator.entry.replace',
-            ),
+            label: strings.text(switch (_entry) {
+              CreatorRevisionEntry() => 'creator.entry.revise',
+              CreatorContinueEntry() => 'creator.entry.continue',
+              _ => 'creator.entry.replace',
+            }),
             onPressed: () => unawaited(_begin()),
           ),
         ],
@@ -228,6 +266,16 @@ class _EntranceState extends ConsumerState<_Entrance> {
             key: CreatorPage.retryKey,
             label: strings.text('creator.locationRetry'),
             onPressed: () => unawaited(_begin()),
+          ),
+        ],
+        _Arrival.superseded => <Widget>[
+          PrimaryButton(
+            key: CreatorPage.storiesKey,
+            label: strings.text('wallet.myStoriesLabel'),
+            onPressed: () {
+              ref.read(creatorStoriesRequestProvider.notifier).request();
+              widget.page.onShowStories();
+            },
           ),
         ],
         _ => const <Widget>[],
