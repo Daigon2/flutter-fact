@@ -190,6 +190,32 @@ void main() {
       expect(thread.nextCursor, isNull);
     });
 
+    test('scheitert das Neuladen, während ältere kommen, geht das Nachladen '
+        'danach weiter', () async {
+      for (int i = 0; i < 25; i++) {
+        server.seed(fact, 'p$i', 'Text $i', age: Duration(minutes: i + 1));
+      }
+      final (ProviderContainer container, _) = app(null);
+      final CommentKey key = await open(container, null);
+      final CommentThreadNotifier notifier = container.read(
+        commentThreadProvider(key).notifier,
+      );
+      server
+        ..gates['page'] = Completer<void>()
+        ..failNext['page'] = List<CommentFailure>.filled(
+          2,
+          const CommentFailure(CommentFailureKind.offline),
+          growable: true,
+        );
+      final Future<void> more = notifier.loadMore();
+      final Future<void> again = notifier.reload();
+      server.gates.remove('page')!.complete();
+      await Future.wait(<Future<void>>[more, again]);
+      expect(container.read(commentThreadProvider(key)).isLoadingMore, isFalse);
+      await notifier.loadMore();
+      expect(container.read(commentThreadProvider(key)).items, hasLength(25));
+    });
+
     test('wechselt das Konto, während die Seite lädt, erscheint nichts vom '
         'alten (A10, E-100)', () async {
       final String anna = collector();

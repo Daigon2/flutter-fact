@@ -176,7 +176,8 @@ class CommentThreadNotifier extends Notifier<CommentThread> {
       final CommentThread failed = CommentThread(failure: failure.kind);
       state = state.page == null || failed.isMissing
           ? failed
-          : state._with(isLoading: false);
+          // Ältere, die gerade kamen, hat dieser Versuch verdrängt.
+          : state._with(isLoading: false, isLoadingMore: false);
     }
   }
 

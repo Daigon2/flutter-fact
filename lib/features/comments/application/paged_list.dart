@@ -38,6 +38,10 @@ final class PagedList<T> {
 abstract class PagedListNotifier<T> extends Notifier<PagedList<T>> {
   int _turn = 0;
 
+  /// Seit dem letzten Laden herausgenommen. Eine Antwort, die davor losging,
+  /// nennt sie noch.
+  final Set<String> _removed = <String>{};
+
   /// Holt eine Seite, `null` ist die erste.
   Future<({List<T> items, String? nextCursor})> fetch(String? cursor);
 
@@ -68,10 +72,14 @@ abstract class PagedListNotifier<T> extends Notifier<PagedList<T>> {
       return;
     }
     final int turn = ++_turn;
+    _removed.clear();
     try {
       final ({List<T> items, String? nextCursor}) page = await fetch(null);
       if (ref.mounted && turn == _turn) {
-        state = PagedList<T>(items: page.items, nextCursor: page.nextCursor);
+        state = PagedList<T>(
+          items: _without(page.items),
+          nextCursor: page.nextCursor,
+        );
       }
     } on CommentFailure catch (failure) {
       if (ref.mounted && turn == _turn) {
@@ -107,7 +115,7 @@ abstract class PagedListNotifier<T> extends Notifier<PagedList<T>> {
       state = PagedList<T>(
         items: <T>[
           ...shown,
-          for (final T item in page.items)
+          for (final T item in _without(page.items))
             if (known.add(idOf(item))) item,
         ],
         nextCursor: page.nextCursor,
@@ -123,16 +131,19 @@ abstract class PagedListNotifier<T> extends Notifier<PagedList<T>> {
     }
   }
 
+  List<T> _without(List<T> items) => <T>[
+    for (final T item in items)
+      if (!_removed.contains(idOf(item))) item,
+  ];
+
   /// Nimmt [id] heraus.
   void remove(String id) {
     if (!ref.mounted || state.items == null) {
       return;
     }
+    _removed.add(id);
     state = PagedList<T>(
-      items: <T>[
-        for (final T item in state.items!)
-          if (idOf(item) != id) item,
-      ],
+      items: _without(state.items!),
       nextCursor: state.nextCursor,
       isLoading: state.isLoading,
       isLoadingMore: state.isLoadingMore,
