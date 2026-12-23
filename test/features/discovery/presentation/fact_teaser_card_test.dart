@@ -1,7 +1,12 @@
+import 'package:fact_app/core/localization/app_language.dart';
+import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/features/discovery/presentation/fact_categories.dart';
 import 'package:fact_app/features/discovery/presentation/fact_teaser_card.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import '../../../support/app_fonts.dart';
 
 /// Die Karte zum angetippten Ballon als reines Widget, ohne Provider.
 ///
@@ -14,6 +19,7 @@ void main() {
   /// Was die Rückrufe der Karte gemeldet haben.
   final List<String> calls = <String>[];
 
+  setUpAll(loadAppFonts);
   setUp(calls.clear);
 
   Future<void> pumpCard(
@@ -177,6 +183,69 @@ void main() {
       );
 
       expect(tester.takeException(), isNull);
+    });
+  });
+
+  group('Die Handlung bei großer Schrift (P120)', () {
+    Future<RenderParagraph> pumpPill(
+      WidgetTester tester, {
+      required String cta,
+      required double width,
+      required double scale,
+    }) async {
+      tester.view
+        ..physicalSize = Size(width, 844)
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      tester.platformDispatcher.textScaleFactorTestValue = scale;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await pumpCard(tester, cta: cta);
+      return tester.renderObject(find.text(factTeaserUpperCase(cta)));
+    }
+
+    for (final AppLanguage language in AppLanguage.values) {
+      final AppStrings strings = AppStrings.of(language);
+      final String show = strings.text('tour.cta.showWay');
+      for (final String cta in <String>[
+        '263 m · $show',
+        '12.4 km · $show',
+        strings.text('map.cta.hideWay'),
+        strings.text('map.cta.backToMe'),
+        strings.text('map.nfb.collect'),
+        strings.text('map.nfb.openFact'),
+      ]) {
+        for (final double width in <double>[320, 390]) {
+          for (final double scale in <double>[2, 2.3]) {
+            testWidgets('„$cta“ steht ganz da, $width breit, Schrift $scale', (
+              tester,
+            ) async {
+              final RenderParagraph text = await pumpPill(
+                tester,
+                cta: cta,
+                width: width,
+                scale: scale,
+              );
+              expect(text.didExceedMaxLines, isFalse);
+              expect(
+                text.getMinIntrinsicWidth(double.infinity),
+                lessThanOrEqualTo(text.size.width),
+              );
+              expect(text.textScaler.scale(11), moreOrLessEquals(11 * scale));
+              expect(tester.takeException(), isNull);
+            });
+          }
+        }
+      }
+    }
+
+    testWidgets('bei normaler Schrift bleibt sie einzeilig', (tester) async {
+      final RenderParagraph text = await pumpPill(
+        tester,
+        cta: '12.4 km · Weg zeigen',
+        width: 320,
+        scale: 1,
+      );
+      expect(text.size.height, lessThan(20));
     });
   });
 

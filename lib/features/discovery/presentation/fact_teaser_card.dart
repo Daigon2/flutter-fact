@@ -21,7 +21,10 @@
 /// * **Keine feste Höchsthöhe.** `maxHeight:150` mit `overflow:hidden`
 ///   (`:2015`) schneidet im Browser still ab. Flutter meldet einen Überlauf,
 ///   und bei Schriftgröße 2,0 wäre er sicher. Die Zeile ist ohnehin auf zwei
-///   Zeilen begrenzt und die Handlung auf eine, die Karte bleibt also kurz.
+///   Zeilen begrenzt, die Karte bleibt also kurz.
+/// * **Die Handlung bricht um statt zu enden** (`whiteSpace: nowrap`,
+///   `textOverflow: ellipsis`, `:2050`): bei großer Schrift stand sonst nur
+///   „WEG ZEI…“ da (P120). Bei normaler Schrift passt sie in eine Zeile.
 /// * **Die Pfeilfläche liegt über der Karte und nicht in der Kopfzeile.** Die
 ///   Quelle zieht den 44-Pixel-Knopf mit negativem Rand über die Zeile
 ///   (`:2030`). In Flutter trifft ein Tipp nur, was innerhalb seines
@@ -500,7 +503,9 @@ class FactTeaserCard extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       decoration: BoxDecoration(
         color: FactTeaserPalette.pillBackground,
-        borderRadius: const BorderRadius.all(Radius.circular(999)),
+        // `borderRadius: 999` in der Quelle. Einzeilig sieht das gleich aus;
+        // bei zwei Zeilen schnitte die volle Rundung in die Buchstaben.
+        borderRadius: const BorderRadius.all(Radius.circular(22)),
         border: Border.all(color: FactTeaserPalette.pillBorder),
       ),
       child: Row(
@@ -509,10 +514,6 @@ class FactTeaserCard extends StatelessWidget {
           Flexible(
             child: Text(
               factTeaserUpperCase(cta),
-              // `whiteSpace: nowrap, textOverflow: ellipsis`.
-              maxLines: 1,
-              softWrap: false,
-              overflow: TextOverflow.ellipsis,
               // `JetBrains Mono, 11, 700, letterSpacing .18em`.
               style: FactTypography.mono.copyWith(
                 fontSize: 11,
