@@ -238,6 +238,18 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     // `docs/rebuild/fragen.md`.
     'username.hintOnce':
         'Sichtbar in der Rangliste, 3 bis 24 Zeichen. Lässt sich später nicht ändern.',
+    // P121, E-507: was am Benutzernamen nicht stimmt. Die PWA färbt nur das
+    // Feld rot und sagt oben „Pflichtfeld“.
+    'username.problem.space':
+        'Ein Leerzeichen geht hier nicht, ein Unterstrich schon.',
+    'username.problem.characters':
+        'Erlaubt sind nur a bis z, Ziffern und der Unterstrich.',
+    'username.problem.short': 'Mindestens 3 Zeichen.',
+    'signup.errUsernameMissing': 'Bitte gib einen Benutzernamen ein.',
+    'signup.errUsernameChecking':
+        'Der Benutzername wird noch geprüft. Versuch es gleich noch einmal.',
+    'signup.errUsername':
+        'Der Benutzername passt noch nicht. Der Grund steht am Feld.',
     // Die Aktennummer im Kopfbereich der Fakt-Akte,
     // `screen-fact.jsx:367`: `Akte #{fact.nr || fact.id}`. Der Text steht
     // dort wörtlich im JSX und nicht in `translations.jsx`, also kein
@@ -1334,6 +1346,17 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     // Siehe den deutschen Eintrag `username.hintOnce`.
     'username.hintOnce':
         'Shown in the leaderboard, 3 to 24 characters. It can’t be changed later.',
+    'username.problem.space':
+        'You can’t use a space here, but an underscore is fine.',
+    'username.problem.characters':
+        'Only a to z, digits and the underscore are allowed.',
+    'username.problem.short': 'At least 3 characters.',
+    'signup.errUsernameMissing': 'Please enter a username.',
+    'signup.errUsernameChecking':
+        'We’re still checking that username. Please try again in a moment.',
+    'signup.errUsername':
+        'That username doesn’t work yet. You’ll find the reason next to the '
+        'field.',
     // Übersetzt, obwohl die Quelle auch hier deutsch zeigt: siehe den
     // deutschen Eintrag `fact.fileNumber` (E-61).
     'fact.fileNumber': 'File #{nr}',

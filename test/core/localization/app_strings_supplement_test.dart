@@ -146,6 +146,12 @@ void main() {
         // P101: Karte zu einem schon gesammelten Fakt.
         'map.teaser.collected',
         'username.hintOnce',
+        'username.problem.space',
+        'username.problem.characters',
+        'username.problem.short',
+        'signup.errUsernameMissing',
+        'signup.errUsernameChecking',
+        'signup.errUsername',
         // P123: die Einzahl von „Coins“ (E-350), das nächste Level im Pass und
         // der Hinweis aufs Konto ohne Funktionen, die es nicht gibt (E-365).
         'kiosk.coinLine.one',

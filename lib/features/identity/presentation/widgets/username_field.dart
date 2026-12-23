@@ -48,6 +48,7 @@ class UsernameField extends StatelessWidget {
     required this.checkingBadge,
     required this.takenBadge,
     this.notAllowedBadge,
+    this.problem,
     super.key,
   });
 
@@ -142,6 +143,10 @@ class UsernameField extends StatelessWidget {
   /// `username.notAllowed` (P84). Ohne Text steht das Kreuz von
   /// [UsernameStatus.invalid].
   final String? notAllowedBadge;
+
+  /// Was an der Eingabe nicht stimmt, aus `usernameProblemKey` (P121). Steht
+  /// rot über dem Hinweis.
+  final String? problem;
 
   /// Die Rahmenfarbe zu [status].
   ///
@@ -256,21 +261,22 @@ class UsernameField extends StatelessWidget {
             ],
           ),
           const SizedBox(height: hintTopSpacing),
-          Text(
-            hint,
-            style: FactTypography.bodyText.copyWith(
-              fontSize: hintFontSize,
-              height: hintLineHeight,
-              // Rot, wenn der Name nicht passt: der Hinweis nennt die Regel.
-              color: status == UsernameStatus.invalid
-                  ? colors.redText
-                  : colors.ink2,
+          if (problem case final String problem)
+            Semantics(
+              liveRegion: true,
+              child: Text(problem, style: _noteStyle(colors.redText)),
             ),
-          ),
+          Text(hint, style: _noteStyle(colors.ink2)),
         ],
       ),
     );
   }
+
+  TextStyle _noteStyle(Color color) => FactTypography.bodyText.copyWith(
+    fontSize: hintFontSize,
+    height: hintLineHeight,
+    color: color,
+  );
 
   /// Das Abzeichen liegt **über** der Eingabe, wie in der Quelle
   /// (`position: absolute`), und beeinflusst deren Maße nicht.
