@@ -1,5 +1,6 @@
 import 'package:fact_app/app/new_features/new_features.dart';
 import 'package:fact_app/app/routing/app_routes.dart';
+import 'package:fact_app/core/lifecycle/app_foreground.dart';
 import 'package:fact_app/core/localization/language_preference_store.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/app_theme.dart';
@@ -15,12 +16,16 @@ import 'package:fact_app/features/facts/presentation/pages/fact_page.dart';
 import 'package:fact_app/features/facts/presentation/pages/then_and_now_page.dart';
 import 'package:fact_app/features/settings/application/audio_mode_providers.dart';
 import 'package:fact_app/features/settings/domain/audio_mode_store.dart';
+import 'package:fact_app/services/location/device_position.dart';
+import 'package:fact_app/services/location/location_permission_service.dart';
+import 'package:fact_app/services/location/location_providers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../support/app_fonts.dart';
+import '../../support/fake_location.dart';
 import '../../support/fake_then_and_now.dart';
 
 /// Der Knopf auf der Fakt-Seite und die Route von Damals/Heute, samt Schalter
@@ -43,6 +48,8 @@ void main() {
     bool on = true,
     bool collected = true,
     String? at,
+    StreamingFakeLocationService? location,
+    FakeLocationPermissionService? permission,
   }) async {
     tester.view
       ..physicalSize = const Size(390, 844) * 3
@@ -55,6 +62,10 @@ void main() {
           if (on) NewFeature.thenAndNow,
         }),
         thenAndNowRepositoryProvider.overrideWithValue(pictures),
+        if (location != null)
+          locationServiceProvider.overrideWithValue(location),
+        if (permission != null)
+          locationPermissionServiceProvider.overrideWithValue(permission),
         languagePreferenceStoreProvider.overrideWithValue(
           InMemoryLanguagePreferenceStore(),
         ),
@@ -238,4 +249,41 @@ void main() {
       expect(button, findsNothing);
     },
   );
+
+  testWithPictures('V13: ohne Freigabe zählt auch die letzte Ortung nicht', (
+    tester,
+  ) async {
+    final StreamingFakeLocationService location =
+        StreamingFakeLocationService();
+    addTearDown(location.close);
+    final FakeLocationPermissionService permission =
+        FakeLocationPermissionService();
+    final ProviderContainer container = await pump(
+      tester,
+      at: direct,
+      location: location,
+      permission: permission,
+      pictures: FakeThenAndNowRepository(
+        ThenAndNow(then: thenPicture(), standpoint: standpointNortheast),
+      ),
+    );
+    location.emit(
+      DevicePosition(
+        latitude: 48.00036,
+        longitude: 11,
+        accuracyInMeters: 5,
+        measuredAtUtc: DateTime.now().toUtc(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Noch 40 m'), findsOneWidget);
+
+    permission.access = DeviceLocationAccess.denied;
+    container.read(appForegroundProvider.notifier)
+      ..apply(AppLifecycleState.paused)
+      ..apply(AppLifecycleState.resumed);
+    await tester.pumpAndSettle();
+    expect(find.text('Aufgenommen mit Blick nach Nordosten'), findsOneWidget);
+    expect(permission.requests, 0);
+  });
 }

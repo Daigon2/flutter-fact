@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:fact_app/core/lifecycle/app_foreground.dart';
 import 'package:fact_app/core/localization/app_language.dart';
 import 'package:fact_app/core/localization/language_preference_store.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
@@ -9,6 +12,12 @@ import 'package:fact_app/features/facts/domain/entities/then_and_now.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_id.dart';
 import 'package:fact_app/features/facts/presentation/pages/then_and_now_page.dart';
 import 'package:fact_app/features/facts/presentation/widgets/then_and_now_stage.dart';
+import 'package:fact_app/features/facts/presentation/widgets/viewing_guide_row.dart';
+import 'package:fact_app/services/location/device_position.dart';
+import 'package:fact_app/services/orientation/device_heading.dart';
+import 'package:fact_app/services/orientation/orientation_providers.dart';
+import 'package:fact_app/services/orientation/orientation_service.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -24,6 +33,17 @@ void main() {
   setUpAll(loadAppFonts);
 
   const FactId id = FactId(1);
+  final DateTime measured = DateTime.utc(2026, 12, 23, 12);
+  final Finder arrow = find.byKey(ViewingGuideRow.arrowKey);
+
+  /// Am Standpunkt (48, 11) oder [north] Grad nördlich davon.
+  DevicePosition at({double north = 0}) => DevicePosition(
+    latitude: 48 + north,
+    longitude: 11,
+    accuracyInMeters: 5,
+    measuredAtUtc: measured,
+  );
+
   final Finder thenImage = find.byKey(ThenAndNowStage.thenKey);
   final Finder nowImage = find.byKey(ThenAndNowStage.nowKey);
   final Finder handle = find.byKey(ThenAndNowStage.handleKey);
@@ -36,6 +56,8 @@ void main() {
     AppLanguage language = AppLanguage.de,
     Size size = const Size(390, 844),
     double textScale = 1,
+    ValueListenable<DevicePosition?>? position,
+    FakeCompass? compass,
   }) async {
     tester.view
       ..physicalSize = size * 3
@@ -58,13 +80,20 @@ void main() {
           languagePreferenceStoreProvider.overrideWithValue(
             InMemoryLanguagePreferenceStore(language),
           ),
+          if (compass != null)
+            orientationServiceProvider.overrideWithValue(compass),
         ],
         child: MaterialApp(
           theme: FactTheme.light(),
-          home: ThenAndNowPage(
-            factId: id,
-            onClose: () {},
-            onUnavailable: () => fail('es gibt ein Bild'),
+          home: ValueListenableBuilder<DevicePosition?>(
+            valueListenable: position ?? ValueNotifier<DevicePosition?>(null),
+            builder: (_, DevicePosition? here, _) => ThenAndNowPage(
+              factId: id,
+              onClose: () {},
+              onUnavailable: () => fail('es gibt ein Bild'),
+              position: here,
+              now: () => measured,
+            ),
           ),
         ),
       ),
@@ -307,4 +336,162 @@ void main() {
       expect(find.byTooltip(label), findsOneWidget);
     }
   });
+
+  group('Der Pfeil zum Standpunkt (F3)', () {
+    final ThenAndNow shown = ThenAndNow(
+      then: thenPicture(),
+      standpoint: standpointNortheast,
+    );
+
+    Future<void> look(
+      WidgetTester tester,
+      FakeCompass compass,
+      double to,
+    ) async {
+      // Der Kompass wird geglättet, es dauert ein paar Werte.
+      for (int i = 0; i < 40; i++) {
+        compass.turnTo(to);
+        await tester.pump(const Duration(milliseconds: 20));
+      }
+    }
+
+    testWithPictures('unterwegs stehen Pfeil und Entfernung da', (
+      tester,
+    ) async {
+      final FakeCompass compass = FakeCompass();
+      await pump(
+        tester,
+        shown: shown,
+        compass: compass,
+        // 0,00036 Grad sind rund 40 m; der Standpunkt liegt im Süden.
+        position: ValueNotifier<DevicePosition?>(at(north: 0.00036)),
+      );
+      expect(
+        find.text('Noch 40 m, dann nach Nordosten schauen'),
+        findsOneWidget,
+      );
+      expect(arrow, findsNothing);
+
+      await look(tester, compass, 180);
+      expect(
+        tester.widget<Transform>(arrow).transform.getRotation().entry(1, 0),
+        closeTo(0, 0.02),
+      );
+    });
+
+    testWithPictures('V14: steht man richtig, sagt sie es einmal', (
+      tester,
+    ) async {
+      final SemanticsHandle semantics = tester.ensureSemantics();
+      final FakeCompass compass = FakeCompass();
+      await pump(
+        tester,
+        shown: shown,
+        compass: compass,
+        position: ValueNotifier<DevicePosition?>(at()),
+      );
+      expect(find.text('Schau nach Nordosten'), findsOneWidget);
+
+      await look(tester, compass, 0);
+      expect(find.text('Dreh dich nach rechts'), findsOneWidget);
+      await look(tester, compass, 90);
+      expect(find.text('Dreh dich nach links'), findsOneWidget);
+
+      await look(tester, compass, 45);
+      final Finder done = find.text('Ungefähr hier stand die Kamera');
+      expect(done, findsOneWidget);
+      expect(find.byIcon(Icons.check_circle), findsOneWidget);
+      expect(
+        tester.widget<ThenAndNowStage>(find.byType(ThenAndNowStage)).frameColor,
+        isNotNull,
+      );
+      // Dieselbe Zeile, derselbe Text: Bildschirmleser melden nur Wechsel.
+      final int node = tester.getSemantics(done).id;
+      expect(tester.getSemantics(done), isSemantics(isLiveRegion: true));
+      await look(tester, compass, 46);
+      expect(tester.getSemantics(done).id, node);
+      semantics.dispose();
+    });
+
+    testWithPictures('V13: ohne Freigabe kein Pfeil, im Hintergrund kein '
+        'Kompass', (tester) async {
+      final FakeCompass compass = FakeCompass();
+      final ValueNotifier<DevicePosition?> position =
+          ValueNotifier<DevicePosition?>(at(north: 0.00036));
+      await pump(tester, shown: shown, compass: compass, position: position);
+      await look(tester, compass, 0);
+      expect(arrow, findsOneWidget);
+
+      position.value = null;
+      await tester.pump();
+      expect(arrow, findsNothing);
+      expect(find.text('Aufgenommen mit Blick nach Nordosten'), findsOneWidget);
+
+      final AppForegroundNotifier foreground = ProviderScope.containerOf(
+        tester.element(find.byType(ThenAndNowPage)),
+      ).read(appForegroundProvider.notifier);
+      foreground.apply(AppLifecycleState.paused);
+      await tester.pump();
+      expect(compass.running, isFalse);
+      foreground.apply(AppLifecycleState.resumed);
+      await tester.pump();
+      expect(compass.running, isTrue);
+    });
+
+    testWithPictures('schweigt der Kompass fünf Sekunden, fehlt der Pfeil', (
+      tester,
+    ) async {
+      final FakeCompass compass = FakeCompass();
+      await pump(
+        tester,
+        shown: shown,
+        compass: compass,
+        position: ValueNotifier<DevicePosition?>(at(north: 0.00036)),
+      );
+      await look(tester, compass, 0);
+      expect(arrow, findsOneWidget);
+      await tester.pump(const Duration(seconds: 6));
+      await tester.pump();
+      expect(arrow, findsNothing);
+      expect(find.textContaining('Noch 40 m'), findsOneWidget);
+    });
+
+    testWithPictures('ohne Standpunkt läuft kein Kompass', (tester) async {
+      final FakeCompass compass = FakeCompass();
+      await pump(tester, compass: compass);
+      expect(compass.running, isFalse);
+      expect(find.textContaining('Blick nach'), findsNothing);
+    });
+
+    testWithPictures('Englisch, 320 breit und Schrift 3.0', (tester) async {
+      await pump(
+        tester,
+        shown: shown,
+        compass: FakeCompass(),
+        language: AppLanguage.en,
+        size: const Size(320, 568),
+        textScale: 3,
+        position: ValueNotifier<DevicePosition?>(at(north: 0.02)),
+      );
+      expect(
+        find.text('Taken facing northeast, 2.2 km from here'),
+        findsOneWidget,
+      );
+      expect(tester.takeException(), isNull);
+      await expectMeetsGuidelines(tester);
+    });
+  });
+}
+
+/// Ein Kompass, den der Test dreht.
+class FakeCompass implements OrientationService {
+  final StreamController<DeviceHeading> _values =
+      StreamController<DeviceHeading>.broadcast();
+
+  bool get running => _values.hasListener;
+
+  void turnTo(double degrees) => _values.add(DeviceHeading.tryFrom(degrees)!);
+
+  @override
+  Stream<DeviceHeading> headingUpdates() => _values.stream;
 }

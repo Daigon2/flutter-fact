@@ -88,10 +88,12 @@ import 'package:fact_app/features/creator/presentation/widgets/my_stories_sectio
 import 'package:fact_app/features/daily/presentation/daily_map_switch.dart';
 import 'package:fact_app/features/daily/presentation/daily_page.dart';
 import 'package:fact_app/features/daily/presentation/daily_today_row.dart';
+import 'package:fact_app/features/discovery/domain/location_status.dart';
 import 'package:fact_app/features/discovery/presentation/discovery_anchors.dart';
 import 'package:fact_app/features/discovery/presentation/fact_collect_booking.dart';
 import 'package:fact_app/features/discovery/presentation/fact_collect_decision.dart';
 import 'package:fact_app/features/discovery/presentation/fact_proximity.dart';
+import 'package:fact_app/features/discovery/presentation/notifiers/location_access_providers.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/map_flight_requests.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/user_location_providers.dart';
 import 'package:fact_app/features/discovery/presentation/pages/map_page.dart';
@@ -960,10 +962,22 @@ class ThenAndNowRoute extends GoRouteData with $ThenAndNowRoute {
   @override
   Widget build(BuildContext context, GoRouterState state) {
     void showFact() => FactRoute(factId: factId).go(context);
-    return ThenAndNowPage(
-      factId: FactId(factId),
-      onClose: () => context.canPop() ? context.pop() : showFact(),
-      onUnavailable: showFact,
+    return Consumer(
+      builder: (BuildContext context, WidgetRef ref, Widget? child) =>
+          ThenAndNowPage(
+            factId: FactId(factId),
+            onClose: () => context.canPop() ? context.pop() : showFact(),
+            onUnavailable: showFact,
+            // F3: gefragt wird hier nie. Entzieht jemand die Freigabe, zählt
+            // auch die letzte Ortung nicht mehr.
+            position: ref.watch(locationAccessProvider) == LocationPhase.active
+                ? ref.watch(
+                    userLocationProvider.select(
+                      (UserLocationState state) => state.fix,
+                    ),
+                  )
+                : null,
+          ),
     );
   }
 }

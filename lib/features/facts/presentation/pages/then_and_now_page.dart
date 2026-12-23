@@ -9,12 +9,15 @@ import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/picture_credit.dart';
 import 'package:fact_app/features/facts/application/collected_facts_providers.dart';
 import 'package:fact_app/features/facts/application/then_and_now_providers.dart';
+import 'package:fact_app/features/facts/application/viewing_guide.dart';
 import 'package:fact_app/features/facts/domain/entities/then_and_now.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_id.dart';
 import 'package:fact_app/features/facts/presentation/fact_picture_credit.dart';
 import 'package:fact_app/features/facts/presentation/widgets/then_and_now_stage.dart';
 import 'package:fact_app/features/facts/presentation/widgets/two_step_picture.dart';
+import 'package:fact_app/features/facts/presentation/widgets/viewing_guide_row.dart';
 import 'package:fact_app/services/links/link_providers.dart';
+import 'package:fact_app/services/location/device_position.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -28,6 +31,8 @@ class ThenAndNowPage extends ConsumerStatefulWidget {
     required this.factId,
     required this.onClose,
     required this.onUnavailable,
+    this.position,
+    this.now = DateTime.now,
     super.key,
   });
 
@@ -40,6 +45,13 @@ class ThenAndNowPage extends ConsumerStatefulWidget {
   /// Der Fakt ist nicht gesammelt, oder es gibt kein Bild: wer die Adresse
   /// direkt öffnet, soll auf die Fakt-Seite.
   final VoidCallback onUnavailable;
+
+  /// Wo man ist, für den Pfeil zum Standpunkt. `null` ohne Freigabe; gefragt
+  /// wird hier nie danach.
+  final DevicePosition? position;
+
+  /// Die Uhr, gegen die das Alter der Ortung zählt.
+  final DateTime Function() now;
 
   /// Das Feld mit dem Bild.
   @visibleForTesting
@@ -123,11 +135,18 @@ class _ThenAndNowPageState extends ConsumerState<ThenAndNowPage> {
                     _header(context, strings),
                     Expanded(
                       child: switch (_shown) {
-                        final ThenAndNow shown => _content(
-                          context,
-                          shown,
-                          strings,
-                          pageHeight: box.maxHeight,
+                        final ThenAndNow shown => ViewingGuideBuilder(
+                          standpoint: shown.standpoint,
+                          position: widget.position,
+                          now: widget.now,
+                          builder: (BuildContext context, ViewingGuide guide) =>
+                              _content(
+                                context,
+                                shown,
+                                guide,
+                                strings,
+                                pageHeight: box.maxHeight,
+                              ),
                         ),
                         null => const Center(
                           child: CircularProgressIndicator(),
@@ -173,6 +192,7 @@ class _ThenAndNowPageState extends ConsumerState<ThenAndNowPage> {
   Widget _content(
     BuildContext context,
     ThenAndNow shown,
+    ViewingGuide guide,
     AppStrings strings, {
     required double pageHeight,
   }) => LayoutBuilder(
@@ -185,7 +205,7 @@ class _ThenAndNowPageState extends ConsumerState<ThenAndNowPage> {
             child: ListenableBuilder(
               listenable: Listenable.merge(<Listenable?>[_then, _now]),
               builder: (BuildContext context, _) =>
-                  _pictureArea(context, shown, strings),
+                  _pictureArea(context, shown, guide, strings),
             ),
           ),
         ),
@@ -199,6 +219,12 @@ class _ThenAndNowPageState extends ConsumerState<ThenAndNowPage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: <Widget>[
+                if (shown.standpoint case final Standpoint standpoint)
+                  ViewingGuideRow(
+                    guide: guide,
+                    standpoint: standpoint,
+                    strings: strings,
+                  ),
                 _about(context, shown.then, 'dh.then', strings),
                 if (shown.now case final PlacePicture now) ...<Widget>[
                   const SizedBox(height: 16),
@@ -215,6 +241,7 @@ class _ThenAndNowPageState extends ConsumerState<ThenAndNowPage> {
   Widget _pictureArea(
     BuildContext context,
     ThenAndNow shown,
+    ViewingGuide guide,
     AppStrings strings,
   ) {
     final TwoStepPicture then = _then!;
@@ -225,6 +252,7 @@ class _ThenAndNowPageState extends ConsumerState<ThenAndNowPage> {
         now: shown.now,
         nowImage: _now?.shown,
         strings: strings,
+        frameColor: guide is GuideAligned ? ViewingGuideRow.alignedColor : null,
       );
     }
     if (!then.failed) {
