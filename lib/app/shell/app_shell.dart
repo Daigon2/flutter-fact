@@ -1,3 +1,4 @@
+import 'package:fact_app/app/account/account_deletion.dart';
 import 'package:fact_app/app/shell/floating_tab_bar.dart';
 import 'package:fact_app/app/shell/mini_player_slot.dart';
 import 'package:fact_app/app/shell/shell_anchors.dart';
@@ -7,6 +8,7 @@ import 'package:fact_app/core/anchors/anchor_target.dart';
 import 'package:fact_app/features/challenges/presentation/widgets/hunt_resumed_toast.dart';
 import 'package:fact_app/features/progression/presentation/widgets/level_up_toast.dart';
 import 'package:fact_app/features/progression/presentation/widgets/medal_rank_up_toast.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -59,7 +61,7 @@ class AppShell extends ConsumerWidget {
       '${ShellTab.values.length} Tabs.',
     );
 
-    return Scaffold(
+    final Widget shell = Scaffold(
       extendBody: true,
       // P21b: „Schnitzeljagd fortgesetzt" liegt über jedem Reiter, wie in
       // der Quelle (`app.jsx:1720-1742`).
@@ -91,6 +93,32 @@ class AppShell extends ConsumerWidget {
         ),
       ),
     );
+    // P117, J116: an der Wurzel eines Tabs geht die Zurück-Taste von Android
+    // erst zur Karte, dort verlässt sie die App. Seiten im Tab, Stufen des
+    // Buchs und alles, was über der Shell liegt, kommen vorher dran:
+    // `popRoute` fragt den innersten Navigator zuerst, dieser [PopScope] hängt
+    // am äußersten.
+    return PopScope<Object?>(
+      canPop:
+          navigationShell.currentIndex == ShellTab.map.index ||
+          defaultTargetPlatform != TargetPlatform.android,
+      onPopInvokedWithResult: (bool didPop, _) => _onBack(ref, didPop: didPop),
+      child: shell,
+    );
+  }
+
+  void _onBack(WidgetRef ref, {required bool didPop}) {
+    // Auf der Karte ruft auch die Einladung zur Stadt diesen Weg auf; dort ist
+    // nichts zu tun.
+    if (didPop || navigationShell.currentIndex == ShellTab.map.index) {
+      return;
+    }
+    // Die Meldung zum Löschen des Kontos liegt über allen Routen und wechselt
+    // sie selbst.
+    if (ref.read(accountDeletionProvider) != AccountDeletionStatus.idle) {
+      return;
+    }
+    navigationShell.goBranch(ShellTab.map.index);
   }
 
   void _select(WidgetRef ref, ShellTab tab) {
