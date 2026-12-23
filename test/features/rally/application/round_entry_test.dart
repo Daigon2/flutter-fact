@@ -2,6 +2,7 @@
 library;
 
 import 'package:fact_app/features/rally/application/current_round.dart';
+import 'package:fact_app/features/rally/application/round_actions.dart';
 import 'package:fact_app/features/rally/application/round_entry.dart';
 import 'package:fact_app/features/rally/domain/entities/round_action.dart';
 import 'package:fact_app/features/rally/domain/entities/round_snapshot.dart';
@@ -103,6 +104,26 @@ void main() {
       all.first.fake.isOnline = true;
       expect(await restart(all.first), RoundEntry.page);
       expect((await all.first.look()).reward, isA<RewardWaiting>());
+    });
+
+    test('auch wenn die Seite schon zu ist und niemand mehr zuhört', () async {
+      final List<RallyPlayer> all = await game.running(2);
+      await all.first.playAll();
+      final AppPhone phone = AppPhone(all.first, isListening: false);
+      final List<ProviderSubscription<Object?>> page =
+          <ProviderSubscription<Object?>>[
+            phone.container.listen(currentRoundProvider, (_, _) {}),
+            phone.container.listen(roundActionsProvider, (_, _) {}),
+          ];
+      await phone.settle();
+
+      final Future<void> closing = phone.actions.closeResult();
+      for (final ProviderSubscription<Object?> each in page) {
+        each.close();
+      }
+      await closing;
+
+      expect(await all.first.phone.current(), isNull);
     });
   });
 }

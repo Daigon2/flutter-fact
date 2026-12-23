@@ -13,6 +13,7 @@ import 'package:fact_app/features/rally/domain/rally_rounds.dart';
 import 'package:fact_app/features/rally/domain/round_rules.dart';
 import 'package:fact_app/features/rally/domain/value_objects/round_code.dart';
 import 'package:fact_app/features/rally/domain/value_objects/round_ids.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/in_memory_rally_world.dart';
@@ -581,6 +582,28 @@ void main() {
       final RoundReply reply = await phone.actions.perform(const EndRound());
       expect(reply.outcome, isA<Applied>());
     });
+  });
+
+  test('ist die Seite zu, geht die Reihe trotzdem hinaus', () async {
+    final RallyPlayer player = (await game.running(1)).first;
+    final AppPhone phone = AppPhone(player, isListening: false);
+    final ProviderSubscription<Object?> page = phone.container.listen(
+      roundActionsProvider,
+      (_, _) {},
+    );
+    await phone.settle();
+    player.fake.isOnline = false;
+    phone.actions.arrive(1, ArrivalKind.reported);
+    phone.answer(1);
+    await phone.settle();
+    expect(phone.queue.waiting, hasLength(2));
+
+    page.close();
+    player.fake.isOnline = true;
+    await phone.container.read(currentRoundProvider.notifier).refresh();
+    await phone.settle();
+
+    expect((await player.look()).stations.first.points, 100);
   });
 }
 

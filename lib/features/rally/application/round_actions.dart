@@ -40,7 +40,8 @@ final roundQueueStoreProvider = Provider.family<RoundQueueStore, String?>(
   (Ref ref, String? account) => InMemoryRoundQueueStore(),
 );
 
-/// Die Reihe. Sie sendet nur, solange ihr jemand zuhört.
+/// Die Reihe. Einmal gelesen, sendet sie auch weiter, wenn die Seite zu ist. Nach
+/// einem Start der App fängt sie erst damit an, dass jemand sie liest.
 final NotifierProvider<RoundActionsNotifier, RoundActions>
 roundActionsProvider = NotifierProvider<RoundActionsNotifier, RoundActions>(
   RoundActionsNotifier.new,

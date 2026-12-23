@@ -785,9 +785,9 @@ bekommt vier Dinge: `onClose`, `onOpenFact`, `onCreateAccount` und den Warteraum
 
 **Was R7 tun muss**
 
-1. **`roundActionsProvider` an der Wurzel der App zuhören**, solange der Schalter an ist (`ref.listen` reicht). Die Reihe sendet
-   nur, wenn ihr jemand zuhört. Hört nur die Runden-Seite zu und jemand wechselt auf die Karte, bleiben seine Antworten
-   liegen, bis er zurückkommt, und das kann nach dem Ende sein.
+1. **`roundActionsProvider` an der Wurzel der App lesen**, solange der Schalter an ist (`ref.listen` reicht). Einmal gelesen, sendet die
+   Reihe auch weiter, wenn die Runden-Seite verdeckt oder zu ist. Nach einem Neustart fängt sie aber erst an, wenn sie jemand liest. Öffnet
+   dann niemand die Seite, bleiben Antworten vom letzten Mal liegen, bis sie zu spät kommen.
 2. `rallyAccountProvider` mit der Sitzung verbinden, bei Gästen mit deren Kennung. Der Speicher der Reihe und das Löschen beim Abmelden
    sind schon angeschlossen (`bootstrap.dart`, `account_data_wipe.dart`).
 3. Nach dem Start `roundEntryProvider` fragen: `none`, `page` oder `card` (T79).

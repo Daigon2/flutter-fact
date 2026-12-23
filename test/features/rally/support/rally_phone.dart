@@ -21,14 +21,17 @@ final class AppPhone {
     this.player, {
     KeyValueStore? storage,
     List<Override> more = const <Override>[],
+    bool isListening = true,
   }) : storage = storage ?? InMemoryKeyValueStore() {
     container = ProviderContainer(
       overrides: <Override>[...overridesFor(player), ...more],
     );
     addTearDown(container.dispose);
-    container
-      ..listen(currentRoundProvider, (_, _) {})
-      ..listen(roundActionsProvider, (_, _) {});
+    if (isListening) {
+      container
+        ..listen(currentRoundProvider, (_, _) {})
+        ..listen(roundActionsProvider, (_, _) {});
+    }
   }
 
   /// Wer spielt.
