@@ -1,5 +1,5 @@
-import 'package:fact_app/features/challenges/presentation/challenge_genre.dart';
 import 'package:fact_app/features/facts/application/fact_category.dart';
+import 'package:fact_app/features/facts/application/fact_topic.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// Die Themen des Assistenten, `screen-challenge.jsx:1518-1536`, gefiltert
@@ -7,24 +7,21 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   test('sieben Themen in der Reihenfolge der Quelle, ohne Wissenschaft', () {
     // „Wissenschaft“ hat keine Kategorie und könnte nie etwas finden (D15).
-    expect(
-      ChallengeGenre.values.map((ChallengeGenre genre) => genre.name),
-      <String>[
-        'history',
-        'people',
-        'architecture',
-        'myth',
-        'curious',
-        'nature',
-        'arts',
-      ],
-    );
+    expect(FactTopic.values.map((FactTopic genre) => genre.name), <String>[
+      'history',
+      'people',
+      'architecture',
+      'myth',
+      'curious',
+      'nature',
+      'arts',
+    ]);
   });
 
   test('jedes Thema steht für genau diese Kategorien', () {
     expect(
       <String, List<String>>{
-        for (final ChallengeGenre genre in ChallengeGenre.values)
+        for (final FactTopic genre in FactTopic.values)
           genre.name: <String>[
             for (final FactCategory category in genre.categories) category.id,
           ],
@@ -58,9 +55,8 @@ void main() {
     ];
     for (final String id in inDatabase) {
       expect(
-        ChallengeGenre.values.where(
-          (ChallengeGenre genre) =>
-              genre.categories.contains(FactCategory.ofId(id)),
+        FactTopic.values.where(
+          (FactTopic genre) => genre.categories.contains(FactCategory.ofId(id)),
         ),
         hasLength(1),
         reason: id,
@@ -69,30 +65,32 @@ void main() {
   });
 
   test('kein Thema nimmt unbekannte Kategorien mit', () {
-    for (final ChallengeGenre genre in ChallengeGenre.values) {
+    for (final FactTopic genre in FactTopic.values) {
       expect(genre.categories, isNot(contains(FactCategory.unknown)));
     }
   });
 
   test('die Sinnbilder sind die der Quelle', () {
-    expect(
-      ChallengeGenre.values.map((ChallengeGenre genre) => genre.emoji),
-      <String>['📜', '👤', '🏛', '🐉', '🎯', '🌳', '🎨'],
-    );
+    expect(FactTopic.values.map((FactTopic genre) => genre.emoji), <String>[
+      '📜',
+      '👤',
+      '🏛',
+      '🐉',
+      '🎯',
+      '🌳',
+      '🎨',
+    ]);
   });
 
   test('die Beschriftungen kommen aus dem Tour-Wörterbuch', () {
-    expect(
-      ChallengeGenre.values.map((ChallengeGenre genre) => genre.labelKey),
-      <String>[
-        'tour.genre.history.label',
-        'tour.genre.people.label',
-        'tour.genre.arch.label',
-        'tour.genre.myth.label',
-        'tour.genre.curious.label',
-        'tour.genre.nature.label',
-        'tour.genre.arts.label',
-      ],
-    );
+    expect(FactTopic.values.map((FactTopic genre) => genre.labelKey), <String>[
+      'tour.genre.history.label',
+      'tour.genre.people.label',
+      'tour.genre.arch.label',
+      'tour.genre.myth.label',
+      'tour.genre.curious.label',
+      'tour.genre.nature.label',
+      'tour.genre.arts.label',
+    ]);
   });
 }

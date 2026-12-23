@@ -1,6 +1,6 @@
 import 'package:fact_app/app/daily/map_daily_composition.dart';
 import 'package:fact_app/app/onboarding/onboarding_providers.dart';
-import 'package:fact_app/app/onboarding/tour_store.dart';
+import 'package:fact_app/app/onboarding/tutorial_store.dart';
 import 'package:fact_app/core/localization/language_preference_store.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/features/city/application/city_providers.dart';
@@ -59,8 +59,8 @@ void main() {
     required DailyRepository repository,
     List<DailyRecord> guest = const <DailyRecord>[],
     DailyMapSettings settings = const DailyMapSettings(appStarts: 2),
-    bool tourShown = true,
-    bool tourPending = false,
+    bool tutorialShown = true,
+    bool tutorialPending = false,
     void Function(ProviderContainer container)? afterLoad,
   }) async {
     final ProviderContainer container = ProviderContainer(
@@ -76,10 +76,10 @@ void main() {
         languagePreferenceStoreProvider.overrideWithValue(
           InMemoryLanguagePreferenceStore(),
         ),
-        tourStoreProvider.overrideWithValue(
-          InMemoryTourStore(hasSeenTour: tourShown),
+        tutorialStoreProvider.overrideWithValue(
+          InMemoryTutorialStore(hasSeenTutorial: tutorialShown),
         ),
-        tourPendingProvider.overrideWithValue(tourPending),
+        tutorialPendingProvider.overrideWithValue(tutorialPending),
         collectedFactsStoreProvider.overrideWithValue(
           InMemoryCollectedFactsStore(),
         ),
@@ -210,7 +210,10 @@ void main() {
       isFalse,
     );
     expect(
-      (await inviteFor(repository: repository, tourPending: true))!.duringTour,
+      (await inviteFor(
+        repository: repository,
+        tutorialPending: true,
+      ))!.duringTutorial,
       isTrue,
     );
   });

@@ -9,7 +9,7 @@ import 'dart:async';
 
 import 'package:fact_app/app/daily/daily_city_links.dart';
 import 'package:fact_app/app/onboarding/onboarding_providers.dart';
-import 'package:fact_app/app/onboarding/tour_store.dart';
+import 'package:fact_app/app/onboarding/tutorial_store.dart';
 import 'package:fact_app/core/localization/app_language.dart';
 import 'package:fact_app/core/localization/language_preference_store.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
@@ -161,7 +161,9 @@ List<Override> storeOverrides({
     firstLaunchStoreProvider.overrideWithValue(
       InMemoryFirstLaunchStore(hasLaunched: true),
     ),
-    tourStoreProvider.overrideWithValue(InMemoryTourStore(hasSeenTour: true)),
+    tutorialStoreProvider.overrideWithValue(
+      InMemoryTutorialStore(hasSeenTutorial: true),
+    ),
     cityIntroSeenStoreProvider.overrideWithValue(
       InMemoryCityIntroSeenStore(<String>{'muenchen'}),
     ),

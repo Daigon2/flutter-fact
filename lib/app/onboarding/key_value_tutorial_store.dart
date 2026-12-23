@@ -1,7 +1,7 @@
-import 'package:fact_app/app/onboarding/tour_store.dart';
+import 'package:fact_app/app/onboarding/tutorial_store.dart';
 import 'package:fact_app/core/preferences/key_value_store.dart';
 
-/// [TourStore] auf dem Gerätespeicher.
+/// [TutorialStore] auf dem Gerätespeicher.
 ///
 /// Liegt hier und nicht in einem Feature, weil der Vertrag hier liegt. Das
 /// Tutorial ist keine Einstellung und gehört keiner Fachdomäne; `app/onboarding`
@@ -13,9 +13,9 @@ import 'package:fact_app/core/preferences/key_value_store.dart';
 /// als Zeichenkette** („true“, `storage.jsx:221`); hier sind es echte
 /// Wahrheitswerte. Die Zeit steht als Millisekunden in einer Zeichenkette,
 /// weil `KeyValueStore` keine Zahlen kennt.
-final class KeyValueTourStore implements TourStore {
+final class KeyValueTutorialStore implements TutorialStore {
   /// [store] ist der geladene Gerätespeicher aus `bootstrap()`.
-  const KeyValueTourStore(this._store);
+  const KeyValueTutorialStore(this._store);
 
   /// Tour gesehen, `fact_tour_shown`.
   static const String storageKey = 'fact_tour_shown';
@@ -32,10 +32,10 @@ final class KeyValueTourStore implements TourStore {
   final KeyValueStore _store;
 
   @override
-  bool hasSeenTour() => _store.readBool(storageKey) ?? false;
+  bool hasSeenTutorial() => _store.readBool(storageKey) ?? false;
 
   @override
-  Future<void> markTourSeen() => _store.writeBool(storageKey, true);
+  Future<void> markTutorialSeen() => _store.writeBool(storageKey, true);
 
   @override
   DateTime? firstLaunchAt() {

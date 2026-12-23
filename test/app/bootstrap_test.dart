@@ -4,9 +4,9 @@ import 'dart:convert';
 import 'package:fact_app/app/account/account_data_wipe.dart';
 import 'package:fact_app/app/account/account_deletion_marker.dart';
 import 'package:fact_app/app/bootstrap.dart';
-import 'package:fact_app/app/onboarding/key_value_tour_store.dart';
+import 'package:fact_app/app/onboarding/key_value_tutorial_store.dart';
 import 'package:fact_app/app/onboarding/onboarding_providers.dart';
-import 'package:fact_app/app/onboarding/tour_store.dart';
+import 'package:fact_app/app/onboarding/tutorial_store.dart';
 import 'package:fact_app/core/diagnostics/diagnostic_sink.dart';
 import 'package:fact_app/core/diagnostics/diagnostics_providers.dart';
 import 'package:fact_app/core/localization/app_language.dart';
@@ -130,7 +130,7 @@ void main() {
 
       await markTourDevice(preferences, now: now);
 
-      expect(KeyValueTourStore(preferences).firstLaunchAt(), now);
+      expect(KeyValueTutorialStore(preferences).firstLaunchAt(), now);
     });
 
     test('Startbildschirm schon gesehen: kein Neuling', () async {
@@ -140,7 +140,7 @@ void main() {
 
       await markTourDevice(preferences, now: now);
 
-      expect(KeyValueTourStore(preferences).firstLaunchAt(), isNull);
+      expect(KeyValueTutorialStore(preferences).firstLaunchAt(), isNull);
     });
 
     test('als Gast schon gesammelt: kein Neuling', () async {
@@ -150,7 +150,7 @@ void main() {
 
       await markTourDevice(preferences, now: now);
 
-      expect(KeyValueTourStore(preferences).firstLaunchAt(), isNull);
+      expect(KeyValueTutorialStore(preferences).firstLaunchAt(), isNull);
     });
   });
   // **Der Sprachdienst baut im Konstruktor einen Methodenkanal-Handler**,
@@ -740,17 +740,17 @@ void main() {
       expect(container.read(firstLaunchStoreProvider).hasLaunched(), isTrue);
     });
 
-    test('bindet tourStoreProvider an den übergebenen Speicher', () {
+    test('bindet tutorialStoreProvider an den übergebenen Speicher', () {
       final container = ProviderContainer(
         overrides: _overrides(
           preferences: InMemoryKeyValueStore(<String, Object>{
-            KeyValueTourStore.storageKey: true,
+            KeyValueTutorialStore.storageKey: true,
           }),
         ),
       );
       addTearDown(container.dispose);
 
-      expect(container.read(tourStoreProvider).hasSeenTour(), isTrue);
+      expect(container.read(tutorialStoreProvider).hasSeenTutorial(), isTrue);
     });
 
     test('fragt für die Erreichbarkeit den Server aus der Konfiguration '
@@ -1134,7 +1134,10 @@ void main() {
         container.read(firstLaunchStoreProvider),
         isA<InMemoryFirstLaunchStore>(),
       );
-      expect(container.read(tourStoreProvider), isA<InMemoryTourStore>());
+      expect(
+        container.read(tutorialStoreProvider),
+        isA<InMemoryTutorialStore>(),
+      );
       expect(
         container.read(audioModeStoreProvider),
         isA<InMemoryAudioModeStore>(),

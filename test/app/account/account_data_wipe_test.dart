@@ -3,7 +3,7 @@ import 'dart:convert';
 
 import 'package:fact_app/app/account/account_data_wipe.dart';
 import 'package:fact_app/app/account/account_sign_out.dart';
-import 'package:fact_app/app/onboarding/key_value_tour_store.dart';
+import 'package:fact_app/app/onboarding/key_value_tutorial_store.dart';
 import 'package:fact_app/core/preferences/key_value_store.dart';
 import 'package:fact_app/features/challenges/application/active_hunt_providers.dart';
 import 'package:fact_app/features/challenges/application/hunt_plan.dart';
@@ -78,9 +78,9 @@ void main() {
   final Map<String, Object> deviceValues = <String, Object>{
     KeyValueCollectedFactsStore.storageKey: '[9]',
     KeyValueCollectedFactsStore.savedStorageKey: '[8]',
-    KeyValueTourStore.storageKey: true,
-    KeyValueTourStore.deviceSeenKey: true,
-    KeyValueTourStore.firstLaunchAtKey: '1760000000000',
+    KeyValueTutorialStore.storageKey: true,
+    KeyValueTutorialStore.deviceSeenKey: true,
+    KeyValueTutorialStore.firstLaunchAtKey: '1760000000000',
     KeyValueAudioModeStore.storageKey: true,
     KeyValueMapOrientationStore.storageKey: 'heading',
     KeyValueLocationPrimeStore.storageKey: 'granted',

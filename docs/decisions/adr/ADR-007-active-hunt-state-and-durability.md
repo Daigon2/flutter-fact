@@ -37,7 +37,7 @@ session state.
 
 **A measurement that changes the shape of the answer:** this project has **no
 device persistence at all**. All four existing stores are in-memory only
-(`InMemoryFirstLaunchStore`, `InMemoryTourStore`, `InMemoryAudioModeStore`,
+(`InMemoryFirstLaunchStore`, `InMemoryTutorialStore`, `InMemoryAudioModeStore`,
 `InMemoryLanguagePreferenceStore`), and `pubspec.yaml` declares no persistence
 package. The durability constraint therefore does not create a hunt-specific
 problem, it forces the first persistence decision, and four existing stores plus

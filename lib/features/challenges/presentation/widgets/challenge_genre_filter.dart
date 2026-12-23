@@ -2,7 +2,7 @@ import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
-import 'package:fact_app/features/challenges/presentation/challenge_genre.dart';
+import 'package:fact_app/features/facts/application/fact_topic.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -55,14 +55,13 @@ class ChallengeGenreFilter extends ConsumerWidget {
   static const Key hintKey = Key('challenge-genre-hint');
 
   /// Die Kachel zu [genre], für Tests.
-  static Key tileKey(ChallengeGenre genre) =>
-      Key('challenge-genre-${genre.name}');
+  static Key tileKey(FactTopic genre) => Key('challenge-genre-${genre.name}');
 
   /// Die gewählten Themen. Leer heißt: kein Filter.
-  final Set<ChallengeGenre> selected;
+  final Set<FactTopic> selected;
 
   /// Schaltet ein Thema um, `:1973`.
-  final ValueChanged<ChallengeGenre> onToggle;
+  final ValueChanged<FactTopic> onToggle;
 
   /// Leert die Auswahl.
   ///
@@ -134,7 +133,7 @@ class ChallengeGenreFilter extends ConsumerWidget {
   /// `IntrinsicHeight` je Zeile, weil ein CSS-Gitter alle Zellen einer Zeile
   /// gleich hoch macht und „Persönlichkeit" mehr Zeilen braucht als „Natur".
   Widget _grid(BuildContext context, AppStrings strings, FactColors colors) {
-    final List<ChallengeGenre> genres = ChallengeGenre.values;
+    final List<FactTopic> genres = FactTopic.values;
     final List<Widget> rows = <Widget>[];
     for (int start = 0; start < genres.length; start += columns) {
       if (rows.isNotEmpty) {
@@ -161,7 +160,7 @@ class ChallengeGenreFilter extends ConsumerWidget {
     return Column(mainAxisSize: MainAxisSize.min, children: rows);
   }
 
-  Widget _tile(ChallengeGenre genre, AppStrings strings, FactColors colors) {
+  Widget _tile(FactTopic genre, AppStrings strings, FactColors colors) {
     final bool on = selected.contains(genre);
     return GestureDetector(
       key: tileKey(genre),

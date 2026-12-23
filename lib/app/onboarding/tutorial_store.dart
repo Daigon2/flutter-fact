@@ -8,17 +8,17 @@
 ///
 /// ## Zwei Fragen, zwei Antworten
 ///
-/// [hasSeenTour] sagt, ob die Tour schon einmal durch ist. [firstLaunchAt]
+/// [hasSeenTutorial] sagt, ob die Tour schon einmal durch ist. [firstLaunchAt]
 /// sagt, seit wann dieses Gerät die App kennt, und nur dann, wenn es sie vor
 /// diesem Zeitpunkt **nicht** kannte. Ein Bestandsgerät hat kein Datum, und
 /// genau das macht es zum Nicht-Neuling, auch nach Ab- und Anmelden.
 ///
 /// Beides ist absichtlich synchron: die Entscheidung „Overlay bauen oder
 /// nicht“ fällt im Frame. `bootstrap()` lädt den Gerätespeicher vor und
-/// überschreibt `tourStoreProvider` mit `KeyValueTourStore`.
-abstract interface class TourStore {
+/// überschreibt `tutorialStoreProvider` mit `KeyValueTutorialStore`.
+abstract interface class TutorialStore {
   /// Ob das Tutorial schon einmal gezeigt und beendet wurde.
-  bool hasSeenTour();
+  bool hasSeenTutorial();
 
   /// Merkt dauerhaft, dass das Tutorial erledigt ist. Idempotent.
   ///
@@ -26,7 +26,7 @@ abstract interface class TourStore {
   /// „Tutorial erneut ansehen“ im Profil (`app.jsx:1297-1302`); diesen Punkt
   /// hat der Neubau noch nicht, und ein Weg ohne Aufrufer ist ein Weg, den
   /// niemand testet.
-  Future<void> markTourSeen();
+  Future<void> markTutorialSeen();
 
   /// Seit wann dieses Gerät als neu gilt, oder `null` für ein Bestandsgerät
   /// und für einen beendeten Neuling.
@@ -43,21 +43,21 @@ abstract interface class TourStore {
 /// `FACT_NEWCOMER_MS = 3 * 24 * 3600 * 1000`, `app.jsx:86`. Wer am ersten Tag
 /// die App schließt, bevor die Karte steht, bekommt die Tour beim nächsten
 /// Start noch.
-const Duration tourNewcomerWindow = Duration(days: 3);
+const Duration tutorialNewcomerWindow = Duration(days: 3);
 
 /// Ob ein Gerät mit [firstLaunchAt] um [now] noch Neuling ist.
 ///
 /// Ohne Datum nie. Wörtlich wie `factIsNewcomer` (`app.jsx:96-101`):
 /// `!!at && Date.now() - at < FACT_NEWCOMER_MS`. Eine zurückgestellte Uhr
 /// ergibt eine negative Spanne und damit „Neuling“, auch das wie dort.
-bool isTourNewcomerAt({
+bool isTutorialNewcomerAt({
   required DateTime? firstLaunchAt,
   required DateTime now,
 }) {
   if (firstLaunchAt == null) {
     return false;
   }
-  return now.difference(firstLaunchAt) < tourNewcomerWindow;
+  return now.difference(firstLaunchAt) < tutorialNewcomerWindow;
 }
 
 /// Flüchtiger Speicher, Vorgabe für Tests.
@@ -66,20 +66,20 @@ bool isTourNewcomerAt({
 /// nie. Das ist der sichere Standard für die vielen Tests, die mit dem
 /// Tutorial nichts zu tun haben: vor P33 musste jeder davon die Tour
 /// ausdrücklich abschalten. Wer sie sehen will, gibt ein Datum mit.
-class InMemoryTourStore implements TourStore {
-  /// [hasSeenTour] setzt eine bereits gezeigte Tour, [firstLaunchAt] macht
+class InMemoryTutorialStore implements TutorialStore {
+  /// [hasSeenTutorial] setzt eine bereits gezeigte Tour, [firstLaunchAt] macht
   /// das Gerät zum Neuling.
-  InMemoryTourStore({this._hasSeenTour = false, this._firstLaunchAt});
+  InMemoryTutorialStore({this._hasSeenTutorial = false, this._firstLaunchAt});
 
-  bool _hasSeenTour;
+  bool _hasSeenTutorial;
   DateTime? _firstLaunchAt;
 
   @override
-  bool hasSeenTour() => _hasSeenTour;
+  bool hasSeenTutorial() => _hasSeenTutorial;
 
   @override
-  Future<void> markTourSeen() async {
-    _hasSeenTour = true;
+  Future<void> markTutorialSeen() async {
+    _hasSeenTutorial = true;
   }
 
   @override

@@ -1,12 +1,12 @@
 import 'package:fact_app/app/app.dart';
 import 'package:fact_app/app/onboarding/onboarding_host.dart';
 import 'package:fact_app/app/onboarding/onboarding_providers.dart';
-import 'package:fact_app/app/onboarding/tour_overlay.dart';
-import 'package:fact_app/app/onboarding/tour_steps.dart';
-import 'package:fact_app/app/onboarding/tour_store.dart';
-import 'package:fact_app/app/onboarding/widgets/tour_bubble.dart';
-import 'package:fact_app/app/onboarding/widgets/tour_geometry.dart';
-import 'package:fact_app/app/onboarding/widgets/tour_spotlight.dart';
+import 'package:fact_app/app/onboarding/tutorial_overlay.dart';
+import 'package:fact_app/app/onboarding/tutorial_steps.dart';
+import 'package:fact_app/app/onboarding/tutorial_store.dart';
+import 'package:fact_app/app/onboarding/widgets/tutorial_bubble.dart';
+import 'package:fact_app/app/onboarding/widgets/tutorial_geometry.dart';
+import 'package:fact_app/app/onboarding/widgets/tutorial_spotlight.dart';
 import 'package:fact_app/app/shell/app_shell.dart';
 import 'package:fact_app/app/shell/shell_tab.dart';
 import 'package:fact_app/core/anchors/anchor_id.dart';
@@ -139,7 +139,7 @@ void main() {
                 Material(
                   type: MaterialType.transparency,
                   textStyle: OnboardingHost.overlayTextStyle,
-                  child: TourOverlay(onFinished: () => finished.add(1)),
+                  child: TutorialOverlay(onFinished: () => finished.add(1)),
                 ),
               ],
             ),
@@ -152,11 +152,11 @@ void main() {
     return finished;
   }
 
-  TourSpot? spotNow(WidgetTester tester) =>
-      tester.widget<TourSpotlight>(find.byType(TourSpotlight)).spot;
+  TutorialSpot? spotNow(WidgetTester tester) =>
+      tester.widget<TutorialSpotlight>(find.byType(TutorialSpotlight)).spot;
 
   Future<void> next(WidgetTester tester) async {
-    await tester.tap(find.byKey(TourBubble.nextKey));
+    await tester.tap(find.byKey(TutorialBubble.nextKey));
     await tester.pump();
     await tester.pump();
   }
@@ -196,7 +196,10 @@ void main() {
       // 1: die Figur, Kreis mit Rand 16.
       expect(find.text('1 VON 4'), findsOneWidget);
       expect(find.text('Das bist du'), findsOneWidget);
-      expect(spotNow(tester), tourSpotFor(userRect, TourSpotShape.circle, 16));
+      expect(
+        spotNow(tester),
+        tutorialSpotFor(userRect, TutorialSpotShape.circle, 16),
+      );
 
       // 2: der Ballon, Kreis mit Rand 10, mit dem Sammelradius im Text.
       await next(tester);
@@ -205,9 +208,9 @@ void main() {
       expect(find.textContaining('bis auf 50 m'), findsOneWidget);
       expect(
         spotNow(tester),
-        tourSpotFor(balloonRect, TourSpotShape.circle, 10),
+        tutorialSpotFor(balloonRect, TutorialSpotShape.circle, 10),
       );
-      expect(find.byKey(TourSpotlight.demoBalloonKey), findsNothing);
+      expect(find.byKey(TutorialSpotlight.demoBalloonKey), findsNothing);
 
       // 3: in v1 der Spielen-Tab (J6), ohne Freunde (J35).
       await next(tester);
@@ -222,7 +225,7 @@ void main() {
       );
       expect(
         spotNow(tester),
-        tourSpotFor(challengesRect, TourSpotShape.pill, 6),
+        tutorialSpotFor(challengesRect, TutorialSpotShape.pill, 6),
       );
 
       // 4: nur das Reisebuch (J10). Vom Spielen ist hier keine Rede mehr.
@@ -239,10 +242,10 @@ void main() {
       expect(find.textContaining('Schnitzeljagd'), findsNothing);
       expect(
         spotNow(tester),
-        tourSpotFor(collectionRect, TourSpotShape.pill, 6),
+        tutorialSpotFor(collectionRect, TutorialSpotShape.pill, 6),
       );
       expect(find.text('Los geht’s'), findsOneWidget);
-      expect(find.byKey(TourBubble.skipKey), findsNothing);
+      expect(find.byKey(TutorialBubble.skipKey), findsNothing);
       expect(tester.takeException(), isNull);
     });
 
@@ -265,11 +268,11 @@ void main() {
       final ValueNotifier<bool> shown = ValueNotifier<bool>(false);
       addTearDown(shown.dispose);
       await pumpHarness(tester, userLater: shown, located: true);
-      expect(find.byType(TourBubble), findsNothing);
+      expect(find.byType(TutorialBubble), findsNothing);
 
       shown.value = true;
       await tester.pump();
-      await tester.pump(tourMeasureInterval);
+      await tester.pump(tutorialMeasureInterval);
       await tester.pump();
 
       expect(find.text('1 VON 4'), findsOneWidget);
@@ -281,8 +284,8 @@ void main() {
     ) async {
       useReducedMotion(tester);
       await pumpHarness(tester, user: false, located: true);
-      await tester.pump(tourUserMarkerWait);
-      await tester.pump(tourMeasureInterval);
+      await tester.pump(tutorialUserMarkerWait);
+      await tester.pump(tutorialMeasureInterval);
       await tester.pump();
 
       expect(find.text('1 VON 3'), findsOneWidget);
@@ -295,8 +298,8 @@ void main() {
       await pumpHarness(tester, realBalloon: false);
       await next(tester);
 
-      expect(find.byKey(TourSpotlight.demoBalloonKey), findsOneWidget);
-      expect(spotNow(tester), tourDemoSpotFor(balloonRect));
+      expect(find.byKey(TutorialSpotlight.demoBalloonKey), findsOneWidget);
+      expect(spotNow(tester), tutorialDemoSpotFor(balloonRect));
     });
 
     testWidgets('die Blase dockt am Loch an: oben darunter, unten darüber', (
@@ -308,16 +311,16 @@ void main() {
 
       final Rect balloonSpot = spotNow(tester)!.rect;
       expect(
-        tester.getTopLeft(find.byKey(TourBubble.bubbleKey)).dy,
-        balloonSpot.bottom + tourBubbleGap,
+        tester.getTopLeft(find.byKey(TutorialBubble.bubbleKey)).dy,
+        balloonSpot.bottom + tutorialBubbleGap,
       );
 
       await next(tester);
       await next(tester); // Tabs unten: Blase darüber.
       final Rect tabsSpot = spotNow(tester)!.rect;
       expect(
-        tester.getBottomLeft(find.byKey(TourBubble.bubbleKey)).dy,
-        tabsSpot.top - tourBubbleGap,
+        tester.getBottomLeft(find.byKey(TutorialBubble.bubbleKey)).dy,
+        tabsSpot.top - tutorialBubbleGap,
       );
     });
   });
@@ -342,7 +345,7 @@ void main() {
       useReducedMotion(tester);
       final List<int> finished = await pumpHarness(tester);
 
-      await tester.tap(find.byKey(TourBubble.skipKey));
+      await tester.tap(find.byKey(TutorialBubble.skipKey));
       await tester.pump();
 
       expect(finished, hasLength(1));
@@ -378,13 +381,15 @@ void main() {
 
       for (int step = 0; step < 4; step++) {
         expect(tester.takeException(), isNull, reason: 'Schritt ${step + 1}');
-        final Rect bubble = tester.getRect(find.byKey(TourBubble.bubbleKey));
+        final Rect bubble = tester.getRect(
+          find.byKey(TutorialBubble.bubbleKey),
+        );
         expect(bubble.left, greaterThanOrEqualTo(0), reason: '$step');
         expect(bubble.right, lessThanOrEqualTo(small.width), reason: '$step');
         expect(bubble.top, greaterThanOrEqualTo(0), reason: '$step');
         expect(bubble.bottom, lessThanOrEqualTo(small.height), reason: '$step');
         // Die Knöpfe bleiben erreichbar, auch wenn die Blase scrollt.
-        await tester.ensureVisible(find.byKey(TourBubble.nextKey));
+        await tester.ensureVisible(find.byKey(TutorialBubble.nextKey));
         await tester.pump();
         if (step < 3) {
           await next(tester);
@@ -399,7 +404,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 500));
 
       expect(tester.binding.hasScheduledFrame, isFalse);
-      expect(find.byKey(TourSpotlight.ringKey), findsOneWidget);
+      expect(find.byKey(TutorialSpotlight.ringKey), findsOneWidget);
     });
 
     testWidgets('ohne die Einstellung pulsiert er', (tester) async {
@@ -415,7 +420,7 @@ void main() {
 
       final paragraphs = tester.renderObjectList<RenderParagraph>(
         find.descendant(
-          of: find.byType(TourOverlay),
+          of: find.byType(TutorialOverlay),
           matching: find.byType(RichText),
         ),
       );
@@ -434,7 +439,7 @@ void main() {
   group('Auslöser in der echten App', () {
     Future<ProviderContainer> pumpApp(
       WidgetTester tester,
-      TourStore store,
+      TutorialStore store,
     ) async {
       useSurface(tester, const Size(390, 844));
       useReducedMotion(tester);
@@ -447,8 +452,8 @@ void main() {
             firstLaunchStoreProvider.overrideWithValue(
               InMemoryFirstLaunchStore(hasLaunched: true),
             ),
-            tourStoreProvider.overrideWithValue(store),
-            tourClockProvider.overrideWithValue(() => launch),
+            tutorialStoreProvider.overrideWithValue(store),
+            tutorialClockProvider.overrideWithValue(() => launch),
           ],
           child: const FactApp(),
         ),
@@ -463,39 +468,42 @@ void main() {
     }
 
     testWidgets('erst wenn die Karte nach dem Sky-Fall steht', (tester) async {
-      final c = await pumpApp(tester, InMemoryTourStore(firstLaunchAt: launch));
+      final c = await pumpApp(
+        tester,
+        InMemoryTutorialStore(firstLaunchAt: launch),
+      );
 
-      expect(find.byType(TourOverlay), findsNothing);
+      expect(find.byType(TutorialOverlay), findsNothing);
 
       await settleMap(tester, c);
 
-      expect(find.byType(TourOverlay), findsOneWidget);
+      expect(find.byType(TutorialOverlay), findsOneWidget);
       // Ohne Ortung keine Figur, ohne Kamera kein echter Ballon: drei
       // Schritte, und der erste zeigt den Muster-Ballon.
       expect(find.text('1 VON 3'), findsOneWidget);
-      expect(find.byKey(TourSpotlight.demoBalloonKey), findsOneWidget);
+      expect(find.byKey(TutorialSpotlight.demoBalloonKey), findsOneWidget);
     });
 
     testWidgets('nur für Neulinge', (tester) async {
-      final c = await pumpApp(tester, InMemoryTourStore());
+      final c = await pumpApp(tester, InMemoryTutorialStore());
       await settleMap(tester, c);
 
-      expect(find.byType(TourOverlay), findsNothing);
+      expect(find.byType(TutorialOverlay), findsNothing);
     });
 
     testWidgets('Überspringen merkt sich, und die Tour kommt nicht wieder', (
       tester,
     ) async {
-      final store = InMemoryTourStore(firstLaunchAt: launch);
+      final store = InMemoryTutorialStore(firstLaunchAt: launch);
       final c = await pumpApp(tester, store);
       await settleMap(tester, c);
       final Element shellBefore = tester.element(find.byType(AppShell));
 
-      await tester.tap(find.byKey(TourBubble.skipKey));
+      await tester.tap(find.byKey(TutorialBubble.skipKey));
       await tester.pumpAndSettle();
 
-      expect(find.byType(TourOverlay), findsNothing);
-      expect(store.hasSeenTour(), isTrue);
+      expect(find.byType(TutorialOverlay), findsNothing);
+      expect(store.hasSeenTutorial(), isTrue);
       // Das Ende baut die Shell nicht neu (siehe `OnboardingHost`).
       expect(tester.element(find.byType(AppShell)), same(shellBefore));
 
@@ -503,13 +511,16 @@ void main() {
       await tester.pumpWidget(const SizedBox.shrink());
       final c2 = await pumpApp(tester, store);
       await settleMap(tester, c2);
-      expect(find.byType(TourOverlay), findsNothing);
+      expect(find.byType(TutorialOverlay), findsNothing);
     });
 
     testWidgets('während der Tour ist die Tab-Leiste nicht bedienbar', (
       tester,
     ) async {
-      final c = await pumpApp(tester, InMemoryTourStore(firstLaunchAt: launch));
+      final c = await pumpApp(
+        tester,
+        InMemoryTutorialStore(firstLaunchAt: launch),
+      );
       await settleMap(tester, c);
       final Offset tab = tester.getCenter(
         find.byWidgetPredicate(

@@ -5,7 +5,7 @@ import 'dart:ui' show Color;
 ///
 /// Feste Werte und keine Theme-Farben: die Quelle zeichnet die Blase in
 /// hell und dunkel gleich, cremeweiß auf dunkler Maske.
-abstract final class TourPalette {
+abstract final class TutorialPalette {
   /// Die Maske um das Loch, `rgba(14, 11, 9, 0.66)` (`:332`).
   static const Color mask = Color.fromRGBO(14, 11, 9, 0.66);
 

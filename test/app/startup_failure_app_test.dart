@@ -47,7 +47,7 @@ void main() {
     // bleibt leer, Flutter meldet davon nichts. Er misst die Eigenschaft, also
     // die Dekoration des wirksamen Stils. Dieselbe Lücke wie beim
     // Tutorial-Overlay, siehe die Gruppe "Textstil" in
-    // `test/app/onboarding/tour_overlay_test.dart`.
+    // `test/app/onboarding/tutorial_overlay_test.dart`.
 
     /// Der wirksame Stil jedes sichtbaren Textes, mit seinem Klartext.
     ///

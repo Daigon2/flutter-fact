@@ -4,9 +4,9 @@ import 'package:fact_app/app/app.dart';
 import 'package:fact_app/app/city/city_intro_conditions.dart';
 import 'package:fact_app/app/city/city_intro_host.dart';
 import 'package:fact_app/app/onboarding/onboarding_providers.dart';
-import 'package:fact_app/app/onboarding/tour_overlay.dart';
-import 'package:fact_app/app/onboarding/tour_store.dart';
-import 'package:fact_app/app/onboarding/widgets/tour_bubble.dart';
+import 'package:fact_app/app/onboarding/tutorial_overlay.dart';
+import 'package:fact_app/app/onboarding/tutorial_store.dart';
+import 'package:fact_app/app/onboarding/widgets/tutorial_bubble.dart';
 import 'package:fact_app/app/routing/app_router.dart';
 import 'package:fact_app/app/routing/app_routes.dart';
 import 'package:fact_app/core/localization/app_language.dart';
@@ -318,7 +318,7 @@ void main() {
 
     Future<ProviderContainer> pumpApp(
       WidgetTester tester, {
-      TourStore? tour,
+      TutorialStore? tour,
       CityIntroSeenStore? seen,
       CityPoint? at = const CityPoint(latitude: 48.1351, longitude: 11.582),
       CityPoint? mapCenter,
@@ -348,11 +348,14 @@ void main() {
             firstLaunchStoreProvider.overrideWithValue(
               InMemoryFirstLaunchStore(hasLaunched: true),
             ),
-            tourStoreProvider.overrideWithValue(
+            tutorialStoreProvider.overrideWithValue(
               tour ??
-                  InMemoryTourStore(hasSeenTour: true, firstLaunchAt: launch),
+                  InMemoryTutorialStore(
+                    hasSeenTutorial: true,
+                    firstLaunchAt: launch,
+                  ),
             ),
-            tourClockProvider.overrideWithValue(() => launch),
+            tutorialClockProvider.overrideWithValue(() => launch),
             cityIntroSeenStoreProvider.overrideWithValue(
               seen ?? InMemoryCityIntroSeenStore(),
             ),
@@ -398,18 +401,18 @@ void main() {
     });
 
     testWidgets('erst das Tutorial, dann die Einladung', (tester) async {
-      await pumpApp(tester, tour: InMemoryTourStore(firstLaunchAt: launch));
-      expect(find.byType(TourOverlay), findsOneWidget);
+      await pumpApp(tester, tour: InMemoryTutorialStore(firstLaunchAt: launch));
+      expect(find.byType(TutorialOverlay), findsOneWidget);
       await wait(tester);
       await wait(tester);
       expect(invite, findsNothing);
 
-      await tester.tap(find.byKey(TourBubble.skipKey));
+      await tester.tap(find.byKey(TutorialBubble.skipKey));
       await tester.pumpAndSettle();
       expect(invite, findsNothing, reason: 'die Wartezeit beginnt erst jetzt');
       await wait(tester);
       expect(invite, findsOneWidget);
-      expect(find.byType(TourOverlay), findsNothing);
+      expect(find.byType(TutorialOverlay), findsNothing);
     });
 
     testWidgets('erst die Standort-Erklärkarte', (tester) async {
@@ -426,7 +429,7 @@ void main() {
     testWidgets('nicht für Bestandsgeräte, gesehene Städte oder draußen', (
       tester,
     ) async {
-      await pumpApp(tester, tour: InMemoryTourStore(hasSeenTour: true));
+      await pumpApp(tester, tour: InMemoryTutorialStore(hasSeenTutorial: true));
       await wait(tester);
       expect(invite, findsNothing, reason: 'Bestandsgerät');
 
@@ -484,8 +487,8 @@ void main() {
     ) async {
       for (final String? account in <String?>[null, 'konto']) {
         await tester.pumpWidget(const SizedBox.shrink());
-        final InMemoryTourStore tour = InMemoryTourStore(
-          hasSeenTour: true,
+        final InMemoryTutorialStore tour = InMemoryTutorialStore(
+          hasSeenTutorial: true,
           firstLaunchAt: launch,
         );
         final ProviderContainer container = await pumpApp(
@@ -571,7 +574,7 @@ void main() {
     ) async {
       final ProviderContainer container = await pumpApp(
         tester,
-        tour: InMemoryTourStore(hasSeenTour: true),
+        tour: InMemoryTutorialStore(hasSeenTutorial: true),
       );
       await tester.tap(find.byType(MapCityPill));
       await tester.pumpAndSettle();

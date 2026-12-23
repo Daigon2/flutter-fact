@@ -5,10 +5,10 @@ import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/css_gradient_geometry.dart';
 import 'package:fact_app/core/widgets/primary_button.dart';
 import 'package:fact_app/features/challenges/domain/value_objects/hunt_duration.dart';
-import 'package:fact_app/features/challenges/presentation/challenge_genre.dart';
 import 'package:fact_app/features/challenges/presentation/widgets/challenge_bubble.dart';
 import 'package:fact_app/features/challenges/presentation/widgets/challenge_genre_filter.dart';
 import 'package:fact_app/features/facts/application/fact_category.dart';
+import 'package:fact_app/features/facts/application/fact_topic.dart';
 import 'package:fact_app/kernel/puzzle_difficulty.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -90,7 +90,7 @@ class _ChallengeSetupViewState extends ConsumerState<ChallengeSetupView> {
   HuntDuration? _duration;
 
   /// `selectedGenres`, `:1594`.
-  final Set<ChallengeGenre> _genres = <ChallengeGenre>{};
+  final Set<FactTopic> _genres = <FactTopic>{};
 
   /// `confirmStep2()`, `:1614-1617`.
   void _confirm() {
@@ -100,7 +100,7 @@ class _ChallengeSetupViewState extends ConsumerState<ChallengeSetupView> {
       return;
     }
     widget.onStart(difficulty, duration, <FactCategory>{
-      for (final ChallengeGenre genre in _genres) ...genre.categories,
+      for (final FactTopic genre in _genres) ...genre.categories,
     });
   }
 
@@ -188,7 +188,7 @@ class _ChallengeSetupViewState extends ConsumerState<ChallengeSetupView> {
       ),
       ChallengeGenreFilter(
         selected: _genres,
-        onToggle: (ChallengeGenre genre) => setState(() {
+        onToggle: (FactTopic genre) => setState(() {
           if (!_genres.remove(genre)) {
             _genres.add(genre);
           }

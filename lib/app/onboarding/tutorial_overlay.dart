@@ -1,9 +1,9 @@
 import 'dart:async';
 
-import 'package:fact_app/app/onboarding/tour_steps.dart';
-import 'package:fact_app/app/onboarding/widgets/tour_bubble.dart';
-import 'package:fact_app/app/onboarding/widgets/tour_geometry.dart';
-import 'package:fact_app/app/onboarding/widgets/tour_spotlight.dart';
+import 'package:fact_app/app/onboarding/tutorial_steps.dart';
+import 'package:fact_app/app/onboarding/widgets/tutorial_bubble.dart';
+import 'package:fact_app/app/onboarding/widgets/tutorial_geometry.dart';
+import 'package:fact_app/app/onboarding/widgets/tutorial_spotlight.dart';
 import 'package:fact_app/core/anchors/anchor_id.dart';
 import 'package:fact_app/core/anchors/anchor_registry.dart';
 import 'package:fact_app/core/anchors/anchor_scope.dart';
@@ -17,7 +17,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Wie oft die Ziele nachgemessen werden, `setInterval(measure, 120)`
 /// (`screen-tour.jsx:262`).
-const Duration tourMeasureInterval = Duration(milliseconds: 120);
+const Duration tutorialMeasureInterval = Duration(milliseconds: 120);
 
 /// Wie lange die Tour bei bekanntem Standort auf die Figur wartet (E-117).
 ///
@@ -25,7 +25,7 @@ const Duration tourMeasureInterval = Duration(milliseconds: 120);
 /// (`useTourMapSettled`). Das leistet hier `mapSettledProvider`, nur bleibt er
 /// nach dem ersten Mal wahr: kommt die Tour aus dem Profil, steht die Figur
 /// im ersten Bild noch nicht.
-const Duration tourUserMarkerWait = Duration(seconds: 2);
+const Duration tutorialUserMarkerWait = Duration(seconds: 2);
 
 /// Das Tutorial-Overlay, `02_Frontend/app/screen-tour.jsx` am Stand
 /// `35d734b`. Spezifikation: `docs/rebuild/p33-tutorial.md`.
@@ -53,30 +53,30 @@ const Duration tourUserMarkerWait = Duration(seconds: 2);
 /// Steht die Figur dann nicht im Bild, fällt Schritt 1 weg
 /// (`:165-173`). Später wird die Liste nicht mehr geändert, sonst
 /// verschöbe sich die Anzeige „2 von 4“ unter dem Finger.
-class TourOverlay extends ConsumerStatefulWidget {
+class TutorialOverlay extends ConsumerStatefulWidget {
   /// [onFinished] wird genau einmal gerufen, wenn der Nutzer durch ist oder
   /// überspringt.
-  const TourOverlay({required this.onFinished, this.steps, super.key});
+  const TutorialOverlay({required this.onFinished, this.steps, super.key});
 
   /// Das Tutorial ist erledigt.
   final VoidCallback onFinished;
 
-  /// Die Schrittliste; ohne Angabe [TourSteps.all]. Für Tests des
+  /// Die Schrittliste; ohne Angabe [TutorialSteps.all]. Für Tests des
   /// sichtbaren Umschalters.
-  final List<TourStep>? steps;
+  final List<TutorialStep>? steps;
 
   @override
-  ConsumerState<TourOverlay> createState() => _TourOverlayState();
+  ConsumerState<TutorialOverlay> createState() => _TutorialOverlayState();
 }
 
-class _TourOverlayState extends ConsumerState<TourOverlay> {
+class _TutorialOverlayState extends ConsumerState<TutorialOverlay> {
   AnchorRegistry? _registry;
 
   /// Die Schritte dieser Tour, `null` bis zum ersten Messen.
-  List<TourStep>? _steps;
+  List<TutorialStep>? _steps;
 
   int _index = 0;
-  TourSpot? _spot;
+  TutorialSpot? _spot;
   bool _demo = false;
   Size? _frame;
   Timer? _ticker;
@@ -88,7 +88,7 @@ class _TourOverlayState extends ConsumerState<TourOverlay> {
   @override
   void initState() {
     super.initState();
-    _ticker = Timer.periodic(tourMeasureInterval, (_) => _measure());
+    _ticker = Timer.periodic(tutorialMeasureInterval, (_) => _measure());
     WidgetsBinding.instance.addPostFrameCallback((_) => _measure());
   }
 
@@ -106,7 +106,7 @@ class _TourOverlayState extends ConsumerState<TourOverlay> {
   }
 
   /// Das Rechteck aller Ziele von [step], oder `null`.
-  Rect? _targetOf(AnchorRegistry registry, TourStep step, Size frame) {
+  Rect? _targetOf(AnchorRegistry registry, TutorialStep step, Size frame) {
     Rect? union;
     for (final AnchorId id in step.anchors) {
       if (step.optionalAnchors && !registry.isRegistered(id)) {
@@ -118,7 +118,7 @@ class _TourOverlayState extends ConsumerState<TourOverlay> {
       }
       union = union == null ? rect : union.expandToInclude(rect);
     }
-    if (union == null || !tourRectUsable(union, frame)) {
+    if (union == null || !tutorialRectUsable(union, frame)) {
       return null;
     }
     return union;
@@ -134,36 +134,37 @@ class _TourOverlayState extends ConsumerState<TourOverlay> {
       return;
     }
 
-    List<TourStep>? steps = _steps;
+    List<TutorialStep>? steps = _steps;
     if (steps == null) {
-      final List<TourStep> all = widget.steps ?? TourSteps.all;
-      final bool hasUser = _targetOf(registry, TourSteps.you, frame) != null;
+      final List<TutorialStep> all = widget.steps ?? TutorialSteps.all;
+      final bool hasUser =
+          _targetOf(registry, TutorialSteps.you, frame) != null;
       if (!hasUser &&
           ref.read(userLocationProvider).fix != null &&
-          tourMeasureInterval * _userWaits < tourUserMarkerWait) {
+          tutorialMeasureInterval * _userWaits < tutorialUserMarkerWait) {
         _userWaits += 1;
         return;
       }
-      steps = List<TourStep>.unmodifiable(<TourStep>[
-        for (final TourStep step in all)
-          if (step.id != TourSteps.you.id || hasUser) step,
+      steps = List<TutorialStep>.unmodifiable(<TutorialStep>[
+        for (final TutorialStep step in all)
+          if (step.id != TutorialSteps.you.id || hasUser) step,
       ]);
     }
 
-    final TourStep step = steps[_index];
-    TourSpot? spot;
+    final TutorialStep step = steps[_index];
+    TutorialSpot? spot;
     bool demo = false;
     final Rect? target = _targetOf(registry, step, frame);
     if (target != null) {
-      spot = tourSpotFor(target, step.shape, step.padding);
-    } else if (step.id == TourSteps.balloon.id &&
+      spot = tutorialSpotFor(target, step.shape, step.padding);
+    } else if (step.id == TutorialSteps.balloon.id &&
         registry.isRegistered(DiscoveryAnchors.balloonPlaceholder)) {
       // Kein echter Ballon im Bild: der Muster-Ballon (`7ec853f`).
       final Rect? placeholder = registry.rectOf(
         DiscoveryAnchors.balloonPlaceholder,
       );
       if (placeholder != null) {
-        spot = tourDemoSpotFor(placeholder);
+        spot = tutorialDemoSpotFor(placeholder);
         demo = true;
       }
     }
@@ -192,7 +193,7 @@ class _TourOverlayState extends ConsumerState<TourOverlay> {
   }
 
   void _next() {
-    final List<TourStep>? steps = _steps;
+    final List<TutorialStep>? steps = _steps;
     if (steps == null) {
       return;
     }
@@ -219,7 +220,7 @@ class _TourOverlayState extends ConsumerState<TourOverlay> {
 
   @override
   Widget build(BuildContext context) {
-    final List<TourStep>? steps = _steps;
+    final List<TutorialStep>? steps = _steps;
     if (steps == null) {
       // Noch nicht gemessen. Bewusst nichts, auch keine Maske: ein
       // Verdunkler ohne Blase für einen Frame wäre ein Flackern.
@@ -229,7 +230,7 @@ class _TourOverlayState extends ConsumerState<TourOverlay> {
     final bool reduceMotion = MediaQuery.disableAnimationsOf(context);
     final EdgeInsets padding = MediaQuery.paddingOf(context);
     final Size frame = _frame ?? MediaQuery.sizeOf(context);
-    final TourStep step = steps[_index];
+    final TutorialStep step = steps[_index];
     final bool isLast = _index == steps.length - 1;
     final Map<String, String> params = _params(strings);
     final String title = strings.text(step.titleKey, params: params);
@@ -245,13 +246,13 @@ class _TourOverlayState extends ConsumerState<TourOverlay> {
         child: Stack(
           fit: StackFit.expand,
           children: <Widget>[
-            TourSpotlight(
+            TutorialSpotlight(
               spot: _spot,
               demoBalloon: _demo,
               reduceMotion: reduceMotion,
             ),
-            TourBubble(
-              layout: TourBubbleLayout.compute(
+            TutorialBubble(
+              layout: TutorialBubbleLayout.compute(
                 frame: frame,
                 spot: _spot,
                 safeTop: padding.top + 8,

@@ -16,7 +16,7 @@ import 'package:fact_app/features/facts/application/fact_category.dart';
 ///
 /// Die Beschriftung kommt aus `tour.genre.*`, weil der Tour-Planer dieselben
 /// Themen mit Schlüssel führt (`screen-map.jsx:770-777`).
-enum ChallengeGenre {
+enum FactTopic {
   /// Geschichte.
   history(
     emoji: '📜',
@@ -66,7 +66,7 @@ enum ChallengeGenre {
     categories: <FactCategory>{FactCategory.kult},
   );
 
-  const ChallengeGenre({
+  const FactTopic({
     required this.emoji,
     required this.labelKey,
     required this.categories,
