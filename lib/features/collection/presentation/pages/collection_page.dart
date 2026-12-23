@@ -361,32 +361,49 @@ class _CollectionPageState extends ConsumerState<CollectionPage> {
         ref.watch(libraryChaptersProvider(volume.cityKey)).value ??
         const <LibraryChapter>[];
 
-    return SafeArea(
-      child: LibraryCoverView(
-        volume: volume,
-        startedChapters: chapters
-            .where((LibraryChapter chapter) => chapter.isStarted)
-            .length,
-        sealed: widget.sealedCities.contains(volume.cityKey),
-        onFindOnMap: _findOnMap(volume),
-        onReplayIntro: switch ((
-          widget.onReplayIntro,
-          widget.introCities.contains(volume.cityKey),
-        )) {
-          (final ValueChanged<String> replay, true) => () => replay(
-            volume.cityKey,
-          ),
-          _ => null,
-        },
-        readSlot: widget.readSlotFor?.call(volume.cityKey),
-        onBack: () => setState(() {
-          _openCityKey = null;
-          _view = _LibraryView.library;
-        }),
-        onOpenChapters: () => setState(() => _view = _LibraryView.chapters),
+    void toShelf() => setState(() {
+      _openCityKey = null;
+      _view = _LibraryView.library;
+    });
+    return _step(
+      onBack: toShelf,
+      child: SafeArea(
+        child: LibraryCoverView(
+          volume: volume,
+          startedChapters: chapters
+              .where((LibraryChapter chapter) => chapter.isStarted)
+              .length,
+          sealed: widget.sealedCities.contains(volume.cityKey),
+          onFindOnMap: _findOnMap(volume),
+          onReplayIntro: switch ((
+            widget.onReplayIntro,
+            widget.introCities.contains(volume.cityKey),
+          )) {
+            (final ValueChanged<String> replay, true) => () => replay(
+              volume.cityKey,
+            ),
+            _ => null,
+          },
+          readSlot: widget.readSlotFor?.call(volume.cityKey),
+          onBack: toShelf,
+          onOpenChapters: () => setState(() => _view = _LibraryView.chapters),
+        ),
       ),
     );
   }
+
+  /// Eine Stufe im Buch. Die Stufen sind Zustand und keine Routen; ohne den
+  /// [PopScope] schloss die Zurück-Taste von Android hier die App (P115).
+  Widget _step({required VoidCallback onBack, required Widget child}) =>
+      PopScope<Object?>(
+        canPop: false,
+        onPopInvokedWithResult: (bool didPop, _) {
+          if (!didPop) {
+            onBack();
+          }
+        },
+        child: child,
+      );
 
   VoidCallback? _findOnMap(LibraryVolume volume) =>
       switch (widget.onFindOnMap) {
@@ -394,25 +411,30 @@ class _CollectionPageState extends ConsumerState<CollectionPage> {
         null => null,
       };
 
-  Widget _chapters(LibraryVolume volume) => SafeArea(
-    child: LibraryChaptersView(
-      volume: volume,
-      // Auch hier ohne Warten, und mit demselben Grund wie beim Cover: die
-      // Fakten liegen schon geladen da, `libraryChaptersProvider` rechnet nur
-      // eine Schleife darüber. Ein Ladekreis für eine Rechnung im
-      // Mikrosekundenbereich wäre ein Flackern und keine Rückmeldung.
-      chapters:
-          ref.watch(libraryChaptersProvider(volume.cityKey)).value ??
-          const <LibraryChapter>[],
-      onBack: () => setState(() => _view = _LibraryView.cover),
-      onFindOnMap: _findOnMap(volume),
-      onOpenChapter: (String categoryKey) => setState(() {
-        _readerCategoryKey = categoryKey;
-        // Ohne Fakt: der Lesemodus nimmt den ersten seiner Folge. Was der
-        // erste ist, steht in `libraryReaderOrder`.
-        _readerFactId = null;
-        _view = _LibraryView.reader;
-      }),
+  void _toCover() => setState(() => _view = _LibraryView.cover);
+
+  Widget _chapters(LibraryVolume volume) => _step(
+    onBack: _toCover,
+    child: SafeArea(
+      child: LibraryChaptersView(
+        volume: volume,
+        // Auch hier ohne Warten, und mit demselben Grund wie beim Cover: die
+        // Fakten liegen schon geladen da, `libraryChaptersProvider` rechnet nur
+        // eine Schleife darüber. Ein Ladekreis für eine Rechnung im
+        // Mikrosekundenbereich wäre ein Flackern und keine Rückmeldung.
+        chapters:
+            ref.watch(libraryChaptersProvider(volume.cityKey)).value ??
+            const <LibraryChapter>[],
+        onBack: _toCover,
+        onFindOnMap: _findOnMap(volume),
+        onOpenChapter: (String categoryKey) => setState(() {
+          _readerCategoryKey = categoryKey;
+          // Ohne Fakt: der Lesemodus nimmt den ersten seiner Folge. Was der
+          // erste ist, steht in `libraryReaderOrder`.
+          _readerFactId = null;
+          _view = _LibraryView.reader;
+        }),
+      ),
     ),
   );
 
@@ -473,22 +495,26 @@ class _CollectionPageState extends ConsumerState<CollectionPage> {
     }
     _noteRead(page.fact.id.value);
 
-    return LibraryReaderView(
-      volume: volume,
-      page: page,
-      onBack: () => setState(() {
-        _readerFactId = null;
-        _readerCategoryKey = null;
-        if (_readerFromSaved) {
-          _readerFromSaved = false;
-          _openCityKey = null;
-          _view = _LibraryView.library;
-        } else {
-          _view = _LibraryView.chapters;
-        }
-      }),
-      onOpenFact: (FactId id) => setState(() => _readerFactId = id.value),
-      moderation: widget.moderation,
+    void close() => setState(() {
+      _readerFactId = null;
+      _readerCategoryKey = null;
+      if (_readerFromSaved) {
+        _readerFromSaved = false;
+        _openCityKey = null;
+        _view = _LibraryView.library;
+      } else {
+        _view = _LibraryView.chapters;
+      }
+    });
+    return _step(
+      onBack: close,
+      child: LibraryReaderView(
+        volume: volume,
+        page: page,
+        onBack: close,
+        onOpenFact: (FactId id) => setState(() => _readerFactId = id.value),
+        moderation: widget.moderation,
+      ),
     );
   }
 }
