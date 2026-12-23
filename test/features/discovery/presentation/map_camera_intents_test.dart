@@ -1,10 +1,13 @@
 import 'dart:math' as math;
 
 import 'package:fact_app/features/discovery/presentation/map_camera_intents.dart';
+import 'package:fact_app/features/discovery/presentation/map_camera_intents.dart'
+    as intents;
 import 'package:fact_app/map/domain/map_camera.dart';
 import 'package:fact_app/map/domain/map_camera_fit.dart';
 import 'package:fact_app/map/domain/map_camera_gate.dart';
 import 'package:fact_app/map/domain/map_camera_intent.dart';
+import 'package:fact_app/map/domain/map_picture.dart';
 import 'package:fact_app/map/domain/map_position.dart';
 import 'package:fact_app/map/domain/map_position_rect.dart';
 import 'package:fact_app/map/domain/map_viewport.dart';
@@ -494,9 +497,20 @@ void main() {
         heightInScreenPixels: 900,
       );
 
-      test('24 seitlich, 150 oben, unten die Karte zum Ballon (P121)', () {
-        // Die Quelle rechnet unten 280. Die Karte reicht bis etwa 300, ein
-        // Ballon dort steckte halb dahinter.
+      bool wayTargetFreeInView({
+        required double x,
+        required double y,
+        required MapViewport viewport,
+        double coveredBelow = 280,
+      }) => intents.wayTargetFreeInView(
+        x: x,
+        y: y,
+        viewport: viewport,
+        coveredBelow: coveredBelow,
+      );
+
+      test('24 seitlich, 150 oben, unten die Karte zum Ballon und 40 Luft '
+          '(E-547)', () {
         expect(wayTargetFreeInView(x: 200, y: 400, viewport: phone), isTrue);
         // Jede Grenze ist ausschließend (`pt.x > 24`).
         expect(wayTargetFreeInView(x: 24, y: 400, viewport: phone), isFalse);
@@ -509,6 +523,18 @@ void main() {
         expect(wayTargetFreeInView(x: 200, y: 579.5, viewport: phone), isTrue);
       });
 
+      test('eine höhere Karte lässt weniger frei, eine niedrige mehr', () {
+        bool at(double y, double covered) => wayTargetFreeInView(
+          x: 200,
+          y: y,
+          viewport: phone,
+          coveredBelow: covered,
+        );
+        expect(at(500, 238), isTrue);
+        expect(at(600, 238), isTrue);
+        expect(at(500, 400), isFalse);
+      });
+
       test('unter der Karte unten zählt nicht als im Bild', () {
         // Der Streifen, den die Karte „Nächster Fakt“ und die Tab-Leiste
         // verdecken.
@@ -517,14 +543,64 @@ void main() {
       });
     });
 
-    test('unten bleibt die ganze Karte zum Ballon frei, auf kleinen '
-        'Bildschirmen so viel wie geht (P121)', () {
-      expect(wayOverviewPaddingBottomFor(900), 320);
-      expect(wayOverviewPaddingBottomFor(680), 290);
-      // Vorher überall 250. Weniger wird es nie.
-      expect(wayOverviewPaddingBottomFor(640), 250);
-      expect(wayOverviewPaddingBottomFor(400), 250);
+    test('der Streifen endet immer über der Karte zum Ballon (E-547)', () {
+      ({double top, double bottom}) strip(double height, double covered) =>
+          wayOverviewStripFor(height: height, coveredBelow: covered);
+
+      expect(strip(900, 240), (top: 290, bottom: 620));
+      // Wird es eng, weichen zuerst die Knöpfe oben, dann die Kopfzeile.
+      expect(strip(844, 480), (top: 224, bottom: 324));
+      expect(strip(568, 298), (top: 150, bottom: 230));
+      expect(strip(400, 240), (top: 20, bottom: 120));
+      // Alles verdeckt: das ganze Bild statt einer Rechnung mit weniger als 0.
+      expect(strip(300, 280), (top: 0, bottom: 300));
     });
+
+    for (final double bearing in <double>[0, 45, 90, 200]) {
+      for (final (double height, double covered) in <(double, double)>[
+        (900, 240),
+        (844, 480),
+        (568, 298),
+      ]) {
+        test('Höhe $height, Karte $covered, Blick $bearing°: beide Enden '
+            'liegen im Streifen (E-547)', () {
+          final MapViewport viewport = MapViewport(
+            widthInScreenPixels: 390,
+            heightInScreenPixels: height,
+          );
+          final MapCameraChange change = wayOverviewIntent(
+            user: target,
+            target: northOf(1000),
+            viewport: viewport,
+            currentPitch: 58,
+            currentBearing: bearing,
+            coveredBelow: covered,
+          ).change;
+          final ({double top, double bottom}) strip = wayOverviewStripFor(
+            height: height,
+            coveredBelow: covered,
+          );
+          for (final MapPosition place in <MapPosition>[
+            target,
+            northOf(1000),
+          ]) {
+            final ({double x, double y}) at = picturePointOf(
+              position: place,
+              view: MapCameraView(
+                center: change.center!,
+                zoom: change.zoom!,
+                bearing: bearing,
+                pitch: change.pitch!,
+              ),
+              viewport: viewport,
+            )!;
+            expect(at.y, greaterThan(strip.top - 0.5));
+            expect(at.y, lessThan(strip.bottom + 0.5));
+            expect(at.x, inInclusiveRange(69.5, 320.5));
+          }
+        });
+      }
+    }
 
     test('der Zoom passt das Rechteck in die Fläche ohne die Ränder', () {
       // Nutzer und Ziel 1 km auseinander, senkrecht: die Höhe entscheidet.
@@ -534,7 +610,8 @@ void main() {
         user: target,
         target: far,
         viewport: phone,
-        currentPitch: 58,
+        currentPitch: 0,
+        coveredBelow: 280,
       );
 
       final MapPositionRect rect = MapPositionRect(
@@ -569,13 +646,14 @@ void main() {
           heightInScreenPixels: 3000,
         ),
         currentPitch: 58,
+        coveredBelow: 280,
       );
 
       expect(intent.change.zoom, 17.5);
     });
 
     test('Nutzer und Ziel stehen in der Mitte der freien Fläche', () {
-      // Oben 290, unten 320 von 900: die Mitte der freien Fläche liegt bei
+      // Ohne Neigung. Oben 290, unten 320 von 900: die Mitte der freien Fläche liegt bei
       // 435. Die Kamera schaut seit P123 auf 64 %, also auf 576. Sie sieht
       // deshalb 141 Pixel weiter südlich hin, dann steht das Rechteck bei
       // 435. Unabhängig gerechnet über Meter je Pixel am Äquatorumfang.
@@ -584,7 +662,8 @@ void main() {
         user: target,
         target: far,
         viewport: phone,
-        currentPitch: 58,
+        currentPitch: 0,
+        coveredBelow: 280,
       );
 
       final double zoom = intent.change.zoom!;
@@ -611,6 +690,7 @@ void main() {
         target: far,
         viewport: phone,
         currentPitch: 58,
+        coveredBelow: 280,
         currentBearing: 90,
       ).change.center!;
 
@@ -628,6 +708,7 @@ void main() {
         target: far,
         viewport: phone,
         currentPitch: pitch,
+        coveredBelow: 280,
       ).change;
 
       expect(at(58).pitch, 25);
@@ -636,10 +717,9 @@ void main() {
       expect(at(58).bearing, isNull);
     });
 
-    test('ein Bildschirm kleiner als die Ränder nimmt die ganze Höhe', () {
-      // Quer gehalten: 400 Pixel Höhe, die Ränder brauchen 540. Ohne den
-      // Rückfall rechnete `rectFitZoom` mit einer Fläche ≤ 0 und gäbe die
-      // Obergrenze zurück, also die engste statt der weitesten Ansicht.
+    test('ein Bildschirm kleiner als die Karte nimmt die ganze Höhe', () {
+      // Ohne den Rückfall rechnete `rectFitZoom` mit einer Fläche ≤ 0 und gäbe
+      // die Obergrenze zurück, also die engste statt der weitesten Ansicht.
       final MapPosition far = northOf(2000);
       final intent = wayOverviewIntent(
         user: target,
@@ -648,7 +728,8 @@ void main() {
           widthInScreenPixels: 900,
           heightInScreenPixels: 400,
         ),
-        currentPitch: 30,
+        currentPitch: 0,
+        coveredBelow: 380,
       );
 
       final double expected = rectFitZoom(
@@ -680,6 +761,7 @@ void main() {
         target: northOf(1000),
         viewport: phone,
         currentPitch: 58,
+        coveredBelow: 280,
       );
 
       expect(intent, isA<MapCameraOneShot>());

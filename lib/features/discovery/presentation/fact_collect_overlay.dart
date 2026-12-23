@@ -65,6 +65,7 @@
 library;
 
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:fact_app/core/async/detached_work.dart';
 import 'package:fact_app/core/localization/app_language.dart';
@@ -380,6 +381,23 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
   /// Der Zeitgeber der zweiten Suche nach dem Schließen des Blatts.
   Timer? _rescanTimer;
 
+  /// Läuft, solange Standort oder Fakten fehlen (E-546).
+  ///
+  /// Eine eigene Uhr, weil es keine andere gibt: `LocationPhase.active` heißt
+  /// „erlaubt“ und bleibt drinnen für immer so, und die Zeitgrenze für ungenaue
+  /// Ortungen zählt erst, wenn eine eintrifft.
+  Timer? _searchTimer;
+
+  /// Ob [mapDailySearchPatience] seit Beginn der Suche vorbei ist.
+  bool _searchedLongEnough = false;
+
+  /// Ob die Geschichte des Tages unten steht und erst nach [keepsDailyCard]
+  /// weicht (E-546).
+  bool _dailyHeld = false;
+
+  /// Die erste Ortung, seit sie steht, oder `null`.
+  MapPosition? _dailyHeldFrom;
+
   @override
   void initState() {
     super.initState();
@@ -471,6 +489,7 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
       AsyncValue<MapOverlay> next,
     ) {
       _latestOverlay = next.value ?? _latestOverlay;
+      _syncSearchTimer();
       // Die Karte „Nächster Fakt“ wählt aus diesen Punkten (P27c). Nicht beim
       // sofortigen Feuern in `initState`, dort folgt das erste Bild ohnehin.
       if (previous != null) {
@@ -496,6 +515,7 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
       UserLocationState next,
     ) {
       _fix = next.fix;
+      _syncSearchTimer();
       // P27d, der GPS-Takt des Wegs (`screen-map.jsx:4008-4017`): Ankunft
       // oder neue Linie. Vor dem Scan, damit ein Fakt, der gleich von selbst
       // gesammelt wird, keinen Weg mehr hat.
@@ -522,6 +542,37 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
       // der Projektion.
       _scanForAutomaticCollect();
     }, fireImmediately: true);
+
+    ref.listenManual<LocationPhase>(
+      locationAccessProvider,
+      (LocationPhase? previous, LocationPhase next) => _syncSearchTimer(),
+      fireImmediately: true,
+    );
+  }
+
+  /// Startet die Wartezeit, wenn eine Suche beginnt, und beendet sie mit ihr
+  /// (E-546).
+  ///
+  /// Solange die Frage nach dem Standort offen ist, zählt sie nicht: deren
+  /// Karte liegt unten auf demselben Platz.
+  void _syncSearchTimer() {
+    final bool asking = switch (ref.read(locationAccessProvider)) {
+      LocationPhase.primeCard || LocationPhase.requesting => _fix == null,
+      _ => false,
+    };
+    if (asking || !_isSearchingNext(ref.read(locationAccessProvider))) {
+      _searchTimer?.cancel();
+      _searchTimer = null;
+      _searchedLongEnough = false;
+      return;
+    }
+    if (_searchedLongEnough || _searchTimer != null) {
+      return;
+    }
+    _searchTimer = Timer(mapDailySearchPatience, () {
+      _searchTimer = null;
+      setState(() => _searchedLongEnough = true);
+    });
   }
 
   /// Fängt den Augenblick, in dem das Fakt-Blatt sich schließt.
@@ -544,6 +595,11 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
     final bool isCurrent = ModalRoute.isCurrentOf(context) ?? true;
     final bool wasCurrent = _routeIsCurrent;
     _routeIsCurrent = isCurrent;
+    if (!isCurrent || !_mapTabVisible) {
+      // Verdeckt liegt kein Finger mehr auf der Karte unten. Wer von der
+      // Geschichte zurückkommt, findet dort den nächsten Fakt (E-546).
+      _dailyHeld = false;
+    }
     if (isCurrent && !wasCurrent) {
       _rescanTimer?.cancel();
       _rescanTimer = Timer(factAutoCollectRescanDelay, () {
@@ -573,6 +629,8 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
     _revealTimer = null;
     _rescanTimer?.cancel();
     _rescanTimer = null;
+    _searchTimer?.cancel();
+    _searchTimer = null;
     _justExpandedTimer?.cancel();
     _justExpandedTimer = null;
     super.dispose();
@@ -1098,6 +1156,7 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
     final List<FactId> collected = ref.watch(collectedFactsProvider);
     _cardTargetId = null;
     if (huntActive || mode != MapMode.factFinder) {
+      _dailyHeld = false;
       return null;
     }
     final double safeBottom = MediaQuery.paddingOf(context).bottom;
@@ -1119,6 +1178,9 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
         bottom: FactTeaserCard.bottomOffsetFor(safeBottom),
         child: nudge,
       );
+    }
+    if (hasTour) {
+      _dailyHeld = false;
     }
     final Widget? daily = hasTour
         ? null
@@ -1180,7 +1242,14 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
           }
         },
         onPointerCancel: (_) => _swipeStartY = null,
-        child: child,
+        // Wer den Text schiebt, wischt die Karte nicht weg.
+        child: NotificationListener<ScrollUpdateNotification>(
+          onNotification: (_) {
+            _swipeStartY = null;
+            return false;
+          },
+          child: child,
+        ),
       );
     }
     return Positioned(
@@ -1219,7 +1288,8 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
   /// Die Geschichte des Tages unten statt der Fakten-Karte, oder `null`
   /// (P54, `screen-map.jsx:5926-5942`).
   ///
-  /// Die Regel steht in `showsDailyCard`. Beobachtet wird die Einladung nur,
+  /// Ob sie erscheint, steht in `showsDailyCard`, wie lange sie bleibt, in
+  /// `keepsDailyCard`. Beobachtet wird die Einladung nur,
   /// wenn es ein Ziel zum Öffnen gibt; ändert sie sich (beantwortet,
   /// ausgeblendet, Schalter), baut diese Überlagerung neu, nicht die Karte.
   Widget? _dailyCard({
@@ -1232,15 +1302,38 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
       return null;
     }
     final MapDailyInvite? invite = ref.watch(mapDailyInviteProvider);
+    final LocationPhase phase = ref.watch(locationAccessProvider);
+    final bool tapped = _teaser != null;
+    final DevicePosition? fix = _fix;
+    if (_dailyHeld) {
+      final MapPosition? at = fix == null ? null : mapPositionOf(fix);
+      final MapPosition? from = _dailyHeldFrom ??= at;
+      _dailyHeld =
+          // Die Frage nach dem Standort steht auf demselben Platz.
+          !(at == null && phase == LocationPhase.primeCard) &&
+          keepsDailyCard(
+            invite,
+            tapped: tapped,
+            near: near,
+            movedInMeters: at == null || from == null
+                ? 0
+                : from.distanceInMetersTo(at),
+          );
+    }
     if (invite == null ||
-        !showsDailyCard(
-          invite,
-          tapped: _teaser != null,
-          near: near,
-          hasPick: hasPick,
-          searching: _isSearchingNext(),
-        )) {
+        !(_dailyHeld ||
+            showsDailyCard(
+              invite,
+              tapped: tapped,
+              near: near,
+              hasPick: hasPick,
+              searching: !_searchedLongEnough && _isSearchingNext(phase),
+            ))) {
       return null;
+    }
+    if (!_dailyHeld && _routeIsCurrent && _mapTabVisible) {
+      _dailyHeld = true;
+      _dailyHeldFrom = fix == null ? null : mapPositionOf(fix);
     }
     return Positioned(
       left: FactTeaserCard.horizontalInset,
@@ -1256,9 +1349,9 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
 
   /// Ob noch offen ist, welcher Fakt der nächste ist: mit Ortung fehlen nur
   /// noch die Fakten, ohne sie kommt entweder noch eine oder es gibt keine.
-  bool _isSearchingNext() => _fix != null
+  bool _isSearchingNext(LocationPhase phase) => _fix != null
       ? _latestOverlay == null
-      : switch (ref.watch(locationAccessProvider)) {
+      : switch (phase) {
           LocationPhase.denied ||
           LocationPhase.serviceOff ||
           LocationPhase.later => false,
@@ -1396,6 +1489,16 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
         ref.watch(progressionAccountProvider) != null &&
         !ref.watch(serverReachableProvider);
     return FactTeaserCard(
+      key: _teaserCardKey,
+      maxHeight: math.max(
+        120,
+        MediaQuery.sizeOf(context).height -
+            wayTargetInViewTop -
+            wayStripMinHeight -
+            FactTeaserCard.bottomOffsetFor(
+              MediaQuery.paddingOf(context).bottom,
+            ),
+      ),
       style: teaser.style,
       categoryName: _categoryNameOf(teaser, strings),
       coins: collected || withoutCoins ? null : widget.coinAmount,
@@ -1578,6 +1681,39 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
       // Vor dem ersten Bild der Karte gibt es nichts einzupassen.
       return;
     }
+    // Erst nach dem nächsten Bild: mit dem Weg kommt die Zeile mit seiner Länge
+    // dazu, und gerechnet wird mit der Karte, wie sie dann dasteht (E-547).
+    WidgetsBinding.instance
+      ..addPostFrameCallback((_) {
+        if (mounted) {
+          _frameWay(teaser, user: user, isFar: isFar);
+        }
+      })
+      ..ensureVisualUpdate();
+  }
+
+  /// Die Karte zum Ballon, um sie zu messen.
+  final GlobalKey _teaserCardKey = GlobalKey();
+
+  /// Wie viel die Karte zum Ballon unten verdeckt, von der Unterkante bis zu
+  /// ihrer Oberkante (E-547).
+  double _coveredBelow() {
+    final RenderObject? card = _teaserCardKey.currentContext
+        ?.findRenderObject();
+    final RenderObject? area = context.findRenderObject();
+    if (card is! RenderBox || area is! RenderBox || !card.hasSize) {
+      return 0;
+    }
+    return area.size.height -
+        card.localToGlobal(Offset.zero, ancestor: area).dy;
+  }
+
+  /// Fährt in die Übersicht, wenn das Ziel nicht frei im Bild steht.
+  void _frameWay(
+    _FactTeaser teaser, {
+    required MapPosition user,
+    required bool isFar,
+  }) {
     reportDetached(
       _host.projectToScreen(<MapPosition>[teaser.position]).then((
         List<MapScreenPoint?> located,
@@ -1598,6 +1734,7 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
         if (camera == null || viewport == null) {
           return;
         }
+        final double coveredBelow = _coveredBelow();
         final MapScreenPoint? at = located.isEmpty ? null : located.first;
         // Keine Antwort oder ein gespiegelter Punkt zählt als „nicht im
         // Bild“, wie der `catch` der Quelle `onScreen` auf `false` lässt.
@@ -1613,6 +1750,7 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
             x: at.xInScreenPixels / pixelRatio,
             y: at.yInScreenPixels / pixelRatio,
             viewport: viewport,
+            coveredBelow: coveredBelow,
           )) {
             return;
           }
@@ -1627,6 +1765,7 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
             viewport: viewport,
             currentPitch: camera.pitch,
             currentBearing: camera.bearing,
+            coveredBelow: coveredBelow,
           ),
         );
         setState(() {

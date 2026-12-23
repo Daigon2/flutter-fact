@@ -152,6 +152,45 @@ void main() {
     });
   });
 
+  group('keepsDailyCard (E-546)', () {
+    bool keeps({
+      MapDailyInvite? invite = open,
+      bool tapped = false,
+      bool near = false,
+      double moved = 0,
+    }) => keepsDailyCard(
+      invite,
+      tapped: tapped,
+      near: near,
+      movedInMeters: moved,
+    );
+
+    test('eine späte Ortung nimmt sie nicht weg, auch neben einem Fakt', () {
+      expect(keeps(), isTrue);
+      expect(keeps(near: true), isTrue);
+    });
+
+    test('wer an einem Fakt ankommt oder losläuft, braucht den Platz', () {
+      expect(keeps(near: true, moved: mapDailyArrivalMeters), isTrue);
+      expect(keeps(near: true, moved: mapDailyArrivalMeters + 1), isFalse);
+      expect(keeps(moved: mapDailyWalkAwayMeters), isTrue);
+      expect(keeps(moved: mapDailyWalkAwayMeters + 1), isFalse);
+    });
+
+    test('angetippt, ausgeblendet, abgeschaltet oder ohne Geschichte', () {
+      expect(keeps(tapped: true), isFalse);
+      expect(keeps(invite: null), isFalse);
+      expect(
+        keeps(invite: const MapDailyInvite(headline: 'T', hiddenToday: true)),
+        isFalse,
+      );
+      expect(
+        keeps(invite: const MapDailyInvite(headline: 'T', eligible: false)),
+        isFalse,
+      );
+    });
+  });
+
   group('mapDailyBubbleFor (P56)', () {
     final DateTime day = DateTime.utc(2026, 12, 18);
     final DateTime now = DateTime(2026, 12, 18, 12);

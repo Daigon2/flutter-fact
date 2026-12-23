@@ -121,6 +121,18 @@ const double mapDailyWalkAwayMeters = 150;
 /// (`DAILY_ANCHOR_MOVE_M`).
 const double mapDailyAnchorMoveMeters = 250;
 
+/// So lange wartet die Karte unten auf Standort und Fakten, bevor statt des
+/// nächsten Fakts die Geschichte des Tages kommt (E-546).
+///
+/// Draußen reicht das für die erste Ortung meistens. Drinnen kommt oft gar
+/// keine, und dort lesen die Leute die Geschichte.
+const Duration mapDailySearchPatience = Duration(seconds: 4);
+
+/// Erst wer so weit gegangen ist, kommt an einem Fakt an und braucht die Karte
+/// unten dafür (E-546). Dieselben 35 m, bis zu denen eine Ortung zählt: was
+/// darunter liegt, kann die Ungenauigkeit sein.
+const double mapDailyArrivalMeters = 35;
+
 /// Der Ballon steht so viele Meter nördlich und östlich der Figur, rund
 /// 25 m schräg daneben (`daily-story.jsx:325`).
 const double mapDailyAnchorOffsetMeters = 18;
@@ -240,7 +252,7 @@ DateTime mapDailyBubbleDay(MapDailyInvite invite, {required DateTime now}) {
 ///
 /// [searching]: Standort oder Fakten sind noch unterwegs. Dann weiß die App
 /// noch nicht, ob es einen nächsten Fakt gibt, und eine Karte stünde nur kurz
-/// da (E-513). [tapped]: ein Ballon ist angetippt oder ein Weg festgehalten.
+/// da (E-513). Nach [mapDailySearchPatience] gilt das nicht mehr. [tapped]: ein Ballon ist angetippt oder ein Weg festgehalten.
 /// [near]: der Fakt unten ist im Sammelradius.
 bool showsDailyCard(
   MapDailyInvite? invite, {
@@ -256,3 +268,23 @@ bool showsDailyCard(
     !near &&
     !hasPick &&
     !searching;
+
+/// Ob die Geschichte des Tages unten stehen bleibt, obwohl inzwischen ein
+/// nächster Fakt da ist (E-546).
+///
+/// Sonst zöge eine späte Ortung sie unter dem Finger weg. Weichen muss sie
+/// erst, wenn der Mensch den Platz braucht: er tippt einen Ballon an
+/// ([tapped]), kommt an einem Fakt an ([near]) oder läuft los.
+/// [movedInMeters] zählt ab der ersten Ortung, seit sie steht.
+bool keepsDailyCard(
+  MapDailyInvite? invite, {
+  required bool tapped,
+  required bool near,
+  required double movedInMeters,
+}) =>
+    invite != null &&
+    invite.eligible &&
+    !invite.hiddenToday &&
+    !tapped &&
+    movedInMeters <= mapDailyWalkAwayMeters &&
+    !(near && movedInMeters > mapDailyArrivalMeters);

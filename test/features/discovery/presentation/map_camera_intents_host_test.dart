@@ -232,6 +232,7 @@ void main() {
         target: there,
         viewport: phone,
         currentPitch: 58,
+        coveredBelow: 280,
       ),
       'Flug zur Stadt': cityFlightIntent(there),
       'Flug zum Fakt': factFlightIntent(there),
@@ -417,6 +418,7 @@ void main() {
           target: northOf(munich, 1200),
           viewport: phone,
           currentPitch: 58,
+          coveredBelow: 280,
         ),
       );
 
@@ -439,6 +441,7 @@ void main() {
           target: northOf(munich, 1200),
           viewport: phone,
           currentPitch: 58,
+          coveredBelow: 280,
         ),
       );
       // Die Fahrt ist vorbei, die Mindestpause auch.
@@ -462,6 +465,7 @@ void main() {
             target: northOf(munich, 1200),
             viewport: phone,
             currentPitch: 58,
+            coveredBelow: 280,
           ),
         );
       clock.advance(const Duration(seconds: 2));
@@ -539,6 +543,7 @@ void main() {
           target: northOf(munich, 1200),
           viewport: phone,
           currentPitch: 58,
+          coveredBelow: 280,
         ),
       );
       clock.advance(const Duration(seconds: 2));
@@ -578,6 +583,7 @@ void main() {
         target: northOf(munich, 1200),
         viewport: phone,
         currentPitch: 58,
+        coveredBelow: 280,
       ),
     );
 

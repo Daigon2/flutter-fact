@@ -136,6 +136,7 @@ class FactTeaserCard extends StatelessWidget {
     this.wholeLine = false,
     this.onCollapse,
     this.entrance = FactTeaserEntrance.fade,
+    this.maxHeight = double.infinity,
     super.key,
   });
 
@@ -225,22 +226,60 @@ class FactTeaserCard extends StatelessWidget {
   /// Wie die Karte erscheint, siehe [FactTeaserEntrance].
   final FactTeaserEntrance entrance;
 
+  /// Höher wird sie bei großer Schrift nicht: die Handlung bleibt stehen, der
+  /// Text darüber lässt sich schieben (E-547). Bei gewohnter Schrift ist sie
+  /// etwa 144 hoch und braucht das nicht.
+  final double maxHeight;
+
+  /// Ob die Schrift so groß ist, dass die Zeile ohne Grenze läuft.
+  static bool _hasLargeText(BuildContext context) =>
+      MediaQuery.textScalerOf(context).scale(10) > 14;
+
   @override
   Widget build(BuildContext context) {
     const BorderRadius radius = BorderRadius.all(Radius.circular(cornerRadius));
-    final Widget content = Padding(
-      // `padding: '11px 13px'`, `:2012`.
-      padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 11),
+    // Der Pfeil gehört zum Text und schiebt sich mit ihm, sonst träfe ein Tipp
+    // in die Ecke einen Pfeil, der nicht mehr da ist.
+    final Widget text = Stack(
+      children: <Widget>[
+        Padding(
+          // `padding: '11px 13px'`, `:2012`.
+          padding: const EdgeInsets.fromLTRB(13, 11, 13, 0),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              _header(),
+              // `marginBottom: 8` der Kopfzeile, `:2016`.
+              const SizedBox(height: 8),
+              _body(context),
+              if (wayLength case final String length) _wayLength(length),
+            ],
+          ),
+        ),
+        if (onCollapse != null)
+          Positioned(top: 0, right: 1, child: _collapseTarget()),
+      ],
+    );
+    final Widget content = ConstrainedBox(
+      constraints: BoxConstraints(maxHeight: maxHeight),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
-          _header(),
-          // `marginBottom: 8` der Kopfzeile, `:2016`.
-          const SizedBox(height: 8),
-          _body(context),
-          if (wayLength case final String length) _wayLength(length),
-          _pill(),
+          if (maxHeight.isFinite && _hasLargeText(context))
+            Flexible(
+              child: SingleChildScrollView(
+                physics: const ClampingScrollPhysics(),
+                child: text,
+              ),
+            )
+          else
+            text,
+          Padding(
+            padding: const EdgeInsets.fromLTRB(13, 0, 13, 11),
+            child: _pill(),
+          ),
         ],
       ),
     );
@@ -277,8 +316,6 @@ class FactTeaserCard extends StatelessWidget {
               ),
             ),
             content,
-            if (onCollapse != null)
-              Positioned(top: 0, right: 1, child: _collapseTarget()),
           ],
         ),
       ),
@@ -422,8 +459,7 @@ class FactTeaserCard extends StatelessWidget {
   /// Bei großer Schrift ohne Grenze: zwei Zeilen reichten dort nur für ein
   /// paar Wörter (E-349).
   Widget _body(BuildContext context) {
-    final bool whole =
-        wholeLine || MediaQuery.textScalerOf(context).scale(10) > 14;
+    final bool whole = wholeLine || _hasLargeText(context);
     return Row(
       children: <Widget>[
         _balloonHead(),

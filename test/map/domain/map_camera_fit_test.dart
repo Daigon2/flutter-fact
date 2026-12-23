@@ -338,6 +338,36 @@ void main() {
     });
   });
 
+  group('Gedrehte Karte (E-547)', () {
+    // Ein Weg genau nach Osten.
+    final MapPositionRect east = MapPositionRect(
+      southWest: const MapPosition(latitude: 48, longitude: 11),
+      northEast: const MapPosition(latitude: 48, longitude: 11.01),
+    );
+    double at(double bearing, {double width = 400, double height = 100}) =>
+        rectFitZoom(
+          rect: east,
+          viewport: MapViewport(
+            widthInScreenPixels: width,
+            heightInScreenPixels: height,
+          ),
+          maxZoom: 22,
+          bearingInDegrees: bearing,
+        );
+
+    test('bei Blick nach Osten liegt er senkrecht, die Höhe entscheidet', () {
+      // Ein Viertel des Platzes sind zwei Zoomstufen.
+      expect(at(0) - at(90), closeTo(2, 1e-9));
+      expect(at(270), closeTo(at(90), 1e-9));
+      expect(at(180), closeTo(at(0), 1e-9));
+    });
+
+    test('schräg liegt der Zoom dazwischen', () {
+      expect(at(45), greaterThan(at(90)));
+      expect(at(45), lessThan(at(0)));
+    });
+  });
+
   group('Vertauschte Ecken: zugesichert, nicht nur behauptet', () {
     test('welche Ecke zuerst genannt wird, ändert das Ergebnis nicht', () {
       // **Die Zusage steht im Vertrag, und erst diese Probe prüft sie.** Der

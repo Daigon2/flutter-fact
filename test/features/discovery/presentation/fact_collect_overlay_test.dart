@@ -51,12 +51,14 @@ import 'package:fact_app/features/facts/domain/value_objects/fact_text.dart';
 import 'package:fact_app/features/progression/application/progress_providers.dart';
 import 'package:fact_app/features/progression/domain/entities/progress_snapshot.dart';
 import 'package:fact_app/features/progression/domain/repositories/progress_repository.dart';
+import 'package:fact_app/features/tours/application/tour_on_map.dart';
 import 'package:fact_app/map/application/map_host_providers.dart';
 import 'package:fact_app/map/domain/map_camera.dart';
 import 'package:fact_app/map/domain/map_camera_intent.dart';
 import 'package:fact_app/map/domain/map_host.dart';
 import 'package:fact_app/map/domain/map_overlay.dart';
 import 'package:fact_app/map/domain/map_overlay_tap.dart';
+import 'package:fact_app/map/domain/map_picture.dart';
 import 'package:fact_app/map/domain/map_position.dart';
 import 'package:fact_app/map/domain/map_route_line.dart';
 import 'package:fact_app/map/domain/map_screen_point.dart';
@@ -69,6 +71,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../support/active_hunt_fixtures.dart';
+import '../../../support/app_fonts.dart';
 import '../../../support/fake_location.dart';
 import '../../../support/fake_walking_routes.dart';
 
@@ -138,6 +141,7 @@ void main() {
     Completer<MapOverlay>? overlayGate,
     MapDailyInvite? dailyInvite,
     LocationPhase? locationPhase,
+    bool tourUnderway = false,
     bool sparkle = false,
     FakeWalkingRoutes? walkingRoutes,
     DateTime Function() wayClock = DateTime.now,
@@ -190,6 +194,7 @@ void main() {
         mapDailyInviteProvider.overrideWithValue(dailyInvite),
         if (locationPhase != null)
           locationAccessProvider.overrideWithBuild((_, _) => locationPhase),
+        if (tourUnderway) tourUnderwayProvider.overrideWithValue(true),
         mapCollectSparkleProvider.overrideWithValue(sparkle),
       ],
     );
@@ -208,12 +213,19 @@ void main() {
     Widget? storyPrompt,
     Widget? nudge,
     Widget? userMarker,
+    double textScale = 1,
   }) async {
     await tester.pumpWidget(
       UncontrolledProviderScope(
         container: container,
         child: MaterialApp(
           theme: FactTheme.light(),
+          builder: (BuildContext context, Widget? child) => MediaQuery(
+            data: MediaQuery.of(
+              context,
+            ).copyWith(textScaler: TextScaler.linear(textScale)),
+            child: child!,
+          ),
           home: Stack(
             fit: StackFit.expand,
             children: <Widget>[
@@ -1132,6 +1144,7 @@ void main() {
 
       await tester.tap(find.text('1,2 km · $showWay'));
       await tester.pump();
+      await tester.pump();
 
       final MapCameraIntent intent = host.submitted.single;
       final MapCameraOneShot expected = wayOverviewIntent(
@@ -1139,6 +1152,8 @@ void main() {
         target: northOf(1200),
         viewport: phone,
         currentPitch: 58,
+        // Die Testfläche ist 600 hoch.
+        coveredBelow: 600 - tester.getRect(find.byType(FactTeaserCard)).top,
       );
       expect(intent, isA<MapCameraOneShot>());
       expect(intent.change, expected.change);
@@ -1154,6 +1169,7 @@ void main() {
         'zurück', (tester) async {
       await cardAt(tester, 1200);
       await tester.tap(find.text('1,2 km · $showWay'));
+      await tester.pump();
       await tester.pump();
 
       await tester.tap(find.text(backToMe));
@@ -1179,6 +1195,7 @@ void main() {
       host.followsUser = false;
       await cardAt(tester, 1200);
       await tester.tap(find.text('1,2 km · $showWay'));
+      await tester.pump();
       await tester.pump();
 
       await tester.tap(find.text(backToMe));
@@ -1217,6 +1234,186 @@ void main() {
       await tester.pump();
 
       expect(host.submitted, isEmpty);
+    });
+  });
+
+  group('Die Karte unten verdeckt das Ziel nie (E-547)', () {
+    final AppStrings de = AppStrings.of(AppLanguage.de);
+    const String hook =
+        'Warum hängt am Rathaus ein Drache, der alle krank machte?';
+
+    setUpAll(loadAppFonts);
+
+    /// Karte zum Fakt in [meters] nach Norden offen, das Ziel laut Kamera bei
+    /// [targetY] Stilpixeln von oben.
+    Future<void> cardOpen(
+      WidgetTester tester, {
+      required Size size,
+      required double scale,
+      required double targetY,
+      double meters = 1200,
+    }) async {
+      tester.view
+        ..physicalSize = size
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      host
+        ..viewport = MapViewport(
+          widthInScreenPixels: size.width,
+          heightInScreenPixels: size.height,
+        )
+        ..projectionAnswer = <MapScreenPoint?>[
+          MapScreenPoint(
+            xInScreenPixels: size.width / 2,
+            yInScreenPixels: targetY,
+            isInFrontOfCamera: true,
+          ),
+        ];
+      final Fact fact = Fact(
+        id: FactId(7),
+        categoryId: 'hist',
+        content: const FactText(title: 'T', category: 'Geschichte', hook: hook),
+        coordinates: FactCoordinates(
+          latitude: user.latitude,
+          longitude: user.longitude,
+        ),
+      );
+      await pumpOverlay(
+        tester,
+        container: newContainer(
+          points: <MapOverlayPoint>[pointAt('7', meters)],
+          facts: <Fact>[fact],
+        ),
+        textScale: scale,
+      );
+      await mapComesAlive(tester, zoom: 16.2);
+      await locateUser(tester);
+      await tap(tester, tapOn('7', meters));
+      await tester.pump(FactTeaserCard.fadeIn);
+    }
+
+    final Finder card = find.byType(FactTeaserCard);
+
+    Future<void> showWay(WidgetTester tester) async {
+      await tester.tap(
+        find.textContaining(de.text('tour.cta.showWay').toUpperCase()),
+      );
+      await tester.pump();
+      await tester.pump();
+      await tester.pump(FactTeaserCard.fadeIn);
+    }
+
+    for (final (Size size, double scale) in <(Size, double)>[
+      (const Size(390, 844), 1),
+      (const Size(390, 844), 2),
+      (const Size(390, 844), 3),
+      (const Size(320, 568), 1),
+      (const Size(320, 568), 2),
+      (const Size(320, 568), 3),
+      // Nur das iPad lässt sich quer halten.
+      (const Size(1133, 744), 1),
+      (const Size(1133, 744), 3),
+    ]) {
+      testWidgets('${size.width.toInt()} × ${size.height.toInt()}, Schrift '
+          '$scale: Nutzer und Ziel stehen zwischen Kopfzeile und Karte', (
+        tester,
+      ) async {
+        await cardOpen(
+          tester,
+          size: size,
+          scale: scale,
+          targetY: size.height - 60,
+        );
+        expect(tester.takeException(), isNull);
+        expect(tester.getRect(card).top, greaterThan(150));
+
+        await showWay(tester);
+
+        final double cardTop = tester.getRect(card).top;
+        final MapCameraChange change = host.submitted.single.change;
+        for (final MapPosition place in <MapPosition>[user, northOf(1200)]) {
+          final ({double x, double y}) at = picturePointOf(
+            position: place,
+            view: MapCameraView(
+              center: change.center!,
+              zoom: change.zoom!,
+              bearing: 0,
+              pitch: change.pitch!,
+            ),
+            viewport: host.viewport!,
+          )!;
+          expect(at.y, inInclusiveRange(149.5, cardTop - 39.5));
+          expect(at.x, closeTo(size.width / 2, 0.1));
+        }
+        expect(
+          find.text(de.text('map.cta.backToMe').toUpperCase()).hitTestable(),
+          findsOneWidget,
+        );
+      });
+    }
+
+    testWidgets('knapp über der hohen Karte: das Ziel gilt nicht als frei, '
+        'mit Luft darüber schon', (tester) async {
+      const Size size = Size(390, 844);
+      // 390 breit, Schrift 2: die Karte ist höher als die früheren 320.
+      await cardOpen(tester, size: size, scale: 2, targetY: 500, meters: 100);
+      final double top = tester.getRect(card).top;
+      expect(size.height - top, greaterThan(360));
+      expect(top - 20, lessThan(size.height - 320));
+
+      host.projectionAnswer = <MapScreenPoint?>[
+        MapScreenPoint(
+          xInScreenPixels: 195,
+          yInScreenPixels: top - 20,
+          isInFrontOfCamera: true,
+        ),
+      ];
+      await showWay(tester);
+      expect(host.submitted, hasLength(1));
+    });
+
+    testWidgets('die kleine Karte lässt mehr Platz als die festen 320', (
+      tester,
+    ) async {
+      // 844 − 144 − 94 = 606: bei 540 ist das Ziel gut zu sehen.
+      await cardOpen(
+        tester,
+        size: const Size(390, 844),
+        scale: 1,
+        targetY: 540,
+      );
+      await showWay(tester);
+      expect(host.submitted, isEmpty);
+    });
+
+    testWidgets('passt der Text nicht, lässt er sich schieben, und das '
+        'klappt die Karte nicht ein', (tester) async {
+      await cardOpen(
+        tester,
+        size: const Size(320, 568),
+        scale: 3,
+        targetY: 508,
+      );
+      final Finder text = find.text(hook);
+      final double before = tester.getTopLeft(text).dy;
+      final Offset grip = tester.getTopLeft(card) + const Offset(60, 20);
+      await tester.dragFrom(grip, const Offset(0, -120));
+      await tester.pump();
+      final double scrolled = tester.getTopLeft(text).dy;
+      expect(scrolled, lessThan(before));
+
+      await tester.dragFrom(grip, const Offset(0, 90));
+      await tester.pump();
+      expect(tester.getTopLeft(text).dy, greaterThan(scrolled));
+      expect(card, findsOneWidget);
+
+      // Oben angekommen, wischt derselbe Zug die Karte weg.
+      await tester.dragFrom(grip, const Offset(0, 300));
+      await tester.pump();
+      await tester.dragFrom(grip, const Offset(0, 90));
+      await tester.pump();
+      expect(card, findsNothing);
+      expect(find.byType(FactNextPill), findsOneWidget);
     });
   });
 
@@ -1532,6 +1729,7 @@ void main() {
       await cardAt(tester, 1200);
       await tester.tap(find.text('1,2 km · $showWay'));
       await tester.pump();
+      await tester.pump();
       // Wie der echte Host: die Übersicht stellt die Kamera frei.
       host.followsUser = false;
       expect(host.submitted, hasLength(1));
@@ -1553,6 +1751,7 @@ void main() {
       final ProviderContainer container = await cardAt(tester, 1200);
       await tester.tap(find.text('1,2 km · $showWay'));
       await tester.pump();
+      await tester.pump();
 
       await tester.tap(find.byKey(FactTeaserCard.collapseTargetKey));
       await tester.pump();
@@ -1573,6 +1772,7 @@ void main() {
       );
       await tester.tap(find.text('1,2 km · $showWay'));
       await tester.pump();
+      await tester.pump();
 
       await tap(tester, tapOn('8', 600));
 
@@ -1587,6 +1787,7 @@ void main() {
         'zu mir“', (tester) async {
       await cardAt(tester, 1200);
       await tester.tap(find.text('1,2 km · $showWay'));
+      await tester.pump();
       await tester.pump();
       host.followsUser = false;
       // Eine Kamerabewegung, während sie frei steht, ändert nichts.
@@ -1764,6 +1965,8 @@ void main() {
       await locateUser(tester);
       await tap(tester, tapOn('7', meters));
       await tester.tap(find.textContaining(showWay));
+      await tester.pump();
+      // Die Übersicht misst die Karte erst, wenn sie steht (E-547).
       await tester.pump();
       expect(
         container.read(factWayProvider),
@@ -2413,6 +2616,7 @@ void main() {
       bool withDaily = true,
       LocationPhase? locationPhase,
       Completer<MapOverlay>? overlayGate,
+      bool tourUnderway = false,
     }) async {
       host.viewport = phone;
       final ProviderContainer container = newContainer(
@@ -2421,6 +2625,7 @@ void main() {
         activeHunt: activeHunt,
         locationPhase: locationPhase,
         overlayGate: overlayGate,
+        tourUnderway: tourUnderway,
       );
       await pumpOverlay(
         tester,
@@ -2497,6 +2702,310 @@ void main() {
       await tester.pump();
       expect(find.byType(MapDailyCard), findsNothing);
       expect(find.byType(FactNextPill), findsOneWidget);
+    });
+
+    group('kommt keine Ortung, steht sie trotzdem da (E-546)', () {
+      final Finder daily = find.byType(MapDailyCard);
+      final Finder pill = find.byType(FactNextPill);
+
+      ProviderContainer containerOf(WidgetTester tester) =>
+          ProviderScope.containerOf(
+            tester.element(find.byType(FactCollectOverlay)),
+          );
+
+      /// Standort erlaubt, aber noch keine Ortung.
+      Future<void> indoors(
+        WidgetTester tester, {
+        List<MapOverlayPoint>? points,
+        MapDailyInvite daily = invite,
+        LocationPhase phase = LocationPhase.active,
+        Completer<MapOverlay>? overlayGate,
+        ActiveHunt? activeHunt,
+        bool tourUnderway = false,
+      }) => ready(
+        tester,
+        points: points ?? <MapOverlayPoint>[pointAt('8', 320)],
+        daily: daily,
+        locate: false,
+        locationPhase: phase,
+        overlayGate: overlayGate,
+        activeHunt: activeHunt,
+        tourUnderway: tourUnderway,
+      );
+
+      Future<void> waitOut(WidgetTester tester) async {
+        await tester.pump(mapDailySearchPatience);
+        await tester.pump(MapDailyCard.enterIn);
+      }
+
+      for (final LocationPhase phase in <LocationPhase>[
+        LocationPhase.active,
+        LocationPhase.checking,
+      ]) {
+        testWidgets('nach wenigen Sekunden, vorher nicht (${phase.name})', (
+          tester,
+        ) async {
+          await indoors(tester, phase: phase);
+          await tester.pump(const Duration(seconds: 2));
+          expect(daily, findsNothing);
+
+          await waitOut(tester);
+          expect(daily, findsOneWidget);
+          await tester.tap(find.byKey(MapDailyCard.cardKey));
+          expect(opens, 1);
+        });
+      }
+
+      testWidgets('Ortung nach 1 s: die Karte blitzt nicht auf', (
+        tester,
+      ) async {
+        await indoors(tester);
+        await tester.pump(const Duration(seconds: 1));
+        expect(daily, findsNothing);
+        await locateUser(tester);
+        await tester.pump();
+        expect(pill, findsOneWidget);
+        for (int i = 0; i < 12; i++) {
+          await tester.pump(const Duration(milliseconds: 500));
+          expect(daily, findsNothing);
+        }
+        expect(pill, findsOneWidget);
+      });
+
+      for (final int seconds in <int>[10, 60]) {
+        testWidgets('Ortung nach $seconds s: die Karte bleibt unter dem '
+            'Finger stehen', (tester) async {
+          await indoors(tester);
+          await waitOut(tester);
+          expect(daily, findsOneWidget);
+          final Rect before = tester.getRect(daily);
+          final Element element = tester.element(daily);
+
+          await tester.pump(Duration(seconds: seconds));
+          await locateUser(tester);
+          await tester.pump();
+          await tester.pump(const Duration(seconds: 1));
+
+          expect(daily, findsOneWidget);
+          expect(pill, findsNothing);
+          expect(tester.getRect(daily), before);
+          expect(tester.element(daily), same(element));
+        });
+      }
+
+      testWidgets('auch neben einem Fakt bleibt sie, bis jemand geht', (
+        tester,
+      ) async {
+        await indoors(
+          tester,
+          points: <MapOverlayPoint>[pointAt('8', 20), pointAt('9', 400)],
+        );
+        await waitOut(tester);
+        await locateUser(tester);
+        await tester.pump();
+        expect(daily, findsOneWidget);
+        expect(collected, isEmpty);
+
+        // 140 m: noch nicht unterwegs. 160 m: jetzt gilt der nächste Fakt.
+        await locateUser(tester, metersNorth: 140);
+        await tester.pump();
+        expect(daily, findsOneWidget);
+        await locateUser(tester, metersNorth: 160);
+        await tester.pump();
+        expect(daily, findsNothing);
+        expect(pill, findsOneWidget);
+      });
+
+      testWidgets('wer an einem Fakt ankommt, bekommt den Fakt', (
+        tester,
+      ) async {
+        await indoors(tester, points: <MapOverlayPoint>[pointAt('8', 120)]);
+        await waitOut(tester);
+        await locateUser(tester);
+        await tester.pump();
+        expect(daily, findsOneWidget);
+
+        // Zu ungenau zum Einsammeln, sonst öffnete sich der Fakt gleich.
+        await locateUser(tester, metersNorth: 100, accuracy: 32);
+        await tester.pump();
+        expect(daily, findsNothing);
+        expect(find.byType(FactTeaserCard), findsOneWidget);
+      });
+
+      testWidgets('ein angetippter Ballon nimmt ihr den Platz, danach '
+          'gilt der nächste Fakt', (tester) async {
+        await indoors(tester);
+        await waitOut(tester);
+        await locateUser(tester);
+        await tester.pump();
+        expect(daily, findsOneWidget);
+
+        await tap(tester, tapOn('8', 320));
+        expect(daily, findsNothing);
+        expect(find.byType(FactTeaserCard), findsOneWidget);
+
+        await tester.tap(find.byKey(FactTeaserCard.collapseTargetKey));
+        await tester.pump();
+        expect(daily, findsNothing);
+        expect(pill, findsOneWidget);
+      });
+
+      testWidgets('nach dem Lesen räumt sie den Platz', (tester) async {
+        await indoors(tester);
+        await waitOut(tester);
+        await locateUser(tester);
+        await tester.pump();
+        expect(daily, findsOneWidget);
+
+        final NavigatorState navigator = tester.state(find.byType(Navigator));
+        unawaited(
+          navigator.push(
+            MaterialPageRoute<void>(builder: (_) => const SizedBox.expand()),
+          ),
+        );
+        await tester.pumpAndSettle();
+        navigator.pop();
+        await tester.pumpAndSettle();
+        expect(daily, findsNothing);
+        expect(pill, findsOneWidget);
+      });
+
+      testWidgets('ein Reiterwechsel gibt den Platz auch frei', (tester) async {
+        await indoors(tester);
+        await waitOut(tester);
+        await locateUser(tester);
+        await tester.pump();
+        mapVisible.value = false;
+        await tester.pump();
+        mapVisible.value = true;
+        await tester.pump();
+        expect(daily, findsNothing);
+        expect(pill, findsOneWidget);
+      });
+
+      testWidgets('offline ohne Fakten: mit Ortung und ohne', (tester) async {
+        final Completer<MapOverlay> never = Completer<MapOverlay>();
+        await indoors(tester, overlayGate: never);
+        await waitOut(tester);
+        expect(daily, findsOneWidget);
+        await locateUser(tester);
+        await tester.pump();
+        await tester.pump(const Duration(seconds: 5));
+        expect(daily, findsOneWidget);
+      });
+
+      testWidgets('offline mit Ortung sofort: ebenso nach der Wartezeit', (
+        tester,
+      ) async {
+        await ready(
+          tester,
+          points: const <MapOverlayPoint>[],
+          overlayGate: Completer<MapOverlay>(),
+        );
+        expect(daily, findsNothing);
+        await waitOut(tester);
+        expect(daily, findsOneWidget);
+      });
+
+      testWidgets('über der Frage nach dem Standort steht sie nie', (
+        tester,
+      ) async {
+        await indoors(tester, phase: LocationPhase.primeCard);
+        await tester.pump(const Duration(seconds: 30));
+        expect(daily, findsNothing);
+
+        // „Erlauben“, das System fragt, danach beginnt die Wartezeit.
+        final LocationAccessNotifier access = containerOf(
+          tester,
+        ).read(locationAccessProvider.notifier);
+        access.state = LocationPhase.requesting;
+        await tester.pump(const Duration(seconds: 30));
+        expect(daily, findsNothing);
+        access.state = LocationPhase.active;
+        await tester.pump(const Duration(seconds: 2));
+        expect(daily, findsNothing);
+        await waitOut(tester);
+        expect(daily, findsOneWidget);
+      });
+
+      testWidgets('aus „später“ wieder zur Frage: sie macht Platz', (
+        tester,
+      ) async {
+        await indoors(tester, phase: LocationPhase.later);
+        expect(daily, findsOneWidget);
+        containerOf(tester).read(locationAccessProvider.notifier).showCard();
+        await tester.pump();
+        expect(daily, findsNothing);
+      });
+
+      testWidgets('Standort in den Einstellungen erlaubt: sie bleibt', (
+        tester,
+      ) async {
+        await indoors(tester, phase: LocationPhase.denied);
+        expect(daily, findsOneWidget);
+        containerOf(tester).read(locationAccessProvider.notifier).state =
+            LocationPhase.active;
+        await tester.pump();
+        expect(daily, findsOneWidget);
+        await locateUser(tester);
+        await tester.pump();
+        expect(daily, findsOneWidget);
+      });
+
+      testWidgets('heute schon gelesen: sie verweist auf morgen', (
+        tester,
+      ) async {
+        await indoors(
+          tester,
+          daily: const MapDailyInvite(headline: 'T', answered: true),
+        );
+        await waitOut(tester);
+        expect(daily, findsOneWidget);
+        expect(find.text(de.text('daily.card.done')), findsOneWidget);
+      });
+
+      for (final (String name, MapDailyInvite off)
+          in <(String, MapDailyInvite)>[
+            (
+              'im Profil aus',
+              const MapDailyInvite(headline: 'T', eligible: false),
+            ),
+            (
+              'für heute ausgeblendet',
+              const MapDailyInvite(headline: 'T', hiddenToday: true),
+            ),
+          ]) {
+        testWidgets('$name: auch nach der Wartezeit nichts', (tester) async {
+          await indoors(tester, daily: off);
+          await waitOut(tester);
+          expect(daily, findsNothing);
+        });
+      }
+
+      testWidgets('während Jagd oder Gruppenrunde nichts', (tester) async {
+        await indoors(
+          tester,
+          activeHunt: ActiveHunt.tryFrom(
+            stationOrdinal: 1,
+            stationCount: 7,
+            stationTitle: 'Station 1',
+            stationLatitude: 48.1467,
+            stationLongitude: 11.5661,
+            stations: pendingHuntStations(7),
+            startedAt: activeHuntStartedAt,
+            difficulty: null,
+            duration: HuntDuration.sixty,
+          ),
+        );
+        await waitOut(tester);
+        expect(daily, findsNothing);
+      });
+
+      testWidgets('während eines Rundgangs nichts', (tester) async {
+        await indoors(tester, tourUnderway: true);
+        await waitOut(tester);
+        expect(daily, findsNothing);
+      });
     });
 
     testWidgets('die Pille öffnet den Fakt, den sie nennt, auch weit draußen '
