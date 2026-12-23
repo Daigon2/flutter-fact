@@ -4,7 +4,7 @@
 // Aufruf:
 //   dart run tool/import_pipeline_facts.dart <Lauf oder Batch>
 //       [--nur <slug,slug>] [--schreiben] [--projekt <ref>]
-//       [--freigeben --grund <Text> [--ohne-begehung]]
+//       [--freigeben --grund <Text> [--ohne-begehung] [--ohne-hook]]
 //
 // Ohne --schreiben ist es ein Trockenlauf: er liest nur Dateien, zeigt die
 // Zuordnung und fragt weder nach einem Ziel noch nach einer Sitzung.
@@ -36,13 +36,9 @@ const Map<String, String> pipelineCategories = <String, String>{
   'Glaube & Kirchen': 'kirche',
   'Dunkle Seiten': 'dark',
   'Essen & Trinken': 'kul',
-};
-
-/// Für diese beiden fehlt die Entscheidung (J125). Solange bleibt der Fakt
-/// draußen, statt in einem geratenen Kapitel zu landen.
-const Set<String> openCategories = <String>{
-  'Stadt heute',
-  'Wissen & Erfindungen',
+  'Stadt heute': 'heute',
+  // Hat kein eigenes Kapitel (J125).
+  'Wissen & Erfindungen': 'hist',
 };
 
 const String _sourceSystem = 'fact_pipeline';
@@ -89,6 +85,7 @@ class PipelineFact {
     required this.title,
     required this.problems,
     required this.skipped,
+    required this.warnings,
     required this.puzzles,
     required this.siteChecked,
     required this.batchApproved,
@@ -102,6 +99,9 @@ class PipelineFact {
   /// Was den ganzen Fakt aufhält.
   final List<String> problems;
 
+  /// Was fehlen darf, aber auffallen soll.
+  final List<String> warnings;
+
   /// Rätselstufen, die nicht mitkommen, mit Grund.
   final List<String> skipped;
   final List<PipelinePuzzle> puzzles;
@@ -114,6 +114,10 @@ class PipelineFact {
 
   /// Der Entwurf ohne Stadt, Freigabestand und Kennung.
   final Map<String, Object?> body;
+
+  bool get hasHook => (body['texts']! as List<Object?>).every(
+    (Object? text) => (text! as Map<String, Object?>).containsKey('hook'),
+  );
 
   String get externalId => '$citySlug/$slug';
 
@@ -203,6 +207,18 @@ PipelineFact readPipelineFact(
       if (head.conflicts.contains(key)) '$key steht zweimal da',
   ];
 
+  // Der Anreißer auf der Karte. Grenze wie im Vertrag: Zeichen nach dem Trimmen.
+  const List<String> hooks = <String>['HOOK', 'HOOK_EN'];
+  problems.addAll(<String>[
+    for (final String key in hooks)
+      if (head.conflicts.contains(key)) '$key steht zweimal da',
+    for (final String key in hooks)
+      if ((head[key] ?? '').runes.length > 60)
+        '$key hat ${head[key]!.runes.length} Zeichen, erlaubt sind 60',
+    if ((head['HOOK'] == null) != (head['HOOK_EN'] == null))
+      'den HOOK gibt es nur in einer Sprache',
+  ]);
+
   final String? category = head['KATEGORIE'];
   if (category != null && !pipelineCategories.containsKey(category)) {
     problems.add('Kategorie "$category" hat in der Datenbank kein Zuhause');
@@ -250,6 +266,7 @@ PipelineFact readPipelineFact(
       <String, Object?>{
         'language_code': language,
         'title': head['TITEL$suffix'],
+        'hook': ?head['HOOK$suffix'],
         'body': head['FAKT$suffix'],
         // Ein Eigenname. Fehlt er im Englischen, lehnt validate_fact ab.
         'place': head['ORT'],
@@ -263,6 +280,10 @@ PipelineFact readPipelineFact(
     title: head['TITEL'] ?? '',
     problems: problems,
     skipped: skipped,
+    warnings: <String>[
+      if (head['HOOK'] == null && head['HOOK_EN'] == null)
+        'HOOK fehlt, nach der Freigabe lässt er sich nicht nachtragen',
+    ],
     puzzles: puzzles,
     // Form der Pipeline: "offen" oder "JJJJ-MM-TT GPS 6 m Name".
     siteChecked:
@@ -766,6 +787,7 @@ class FactImporter {
     String cityId,
     String reason, {
     bool withoutSiteCheck = false,
+    bool withoutHook = false,
   }) async {
     _requireMapped(fact);
     if (!fact.batchApproved) {
@@ -780,6 +802,11 @@ class FactImporter {
     if (draft != null && !_same(_factOf(draft), _factOf(payload))) {
       throw const ImportRefused(
         'der Entwurf gleicht der Datei nicht, erst neu anlegen',
+      );
+    }
+    if (draft != null && !fact.hasHook && !withoutHook) {
+      throw const ImportRefused(
+        'ohne HOOK nur mit --ohne-hook, nachtragen geht später nicht',
       );
     }
     // Erst alles prüfen, dann veröffentlichen: ein Fakt lässt sich danach
@@ -965,9 +992,9 @@ Object _factOf(Map<String, Object?> value) {
         'body',
         'place',
         'source_display',
+        'hook',
         // Kommt nicht aus der Pipeline. Hat die Redaktion hier von Hand etwas
         // ergänzt, soll das auffallen.
-        'hook',
         'caption',
         'body_extra',
         'body_background',
@@ -1110,6 +1137,9 @@ Future<int> runImport(
         '${fact.slug}: "${fact.title}", '
         '${fact.puzzles.length} Rätsel (${fact.puzzles.map((PipelinePuzzle p) => p.level).join(', ')})',
       );
+      for (final String line in fact.warnings) {
+        out.writeln('  WARNUNG: $line');
+      }
       for (final String line in fact.skipped) {
         out.writeln('  ausgelassen, $line');
       }
@@ -1129,6 +1159,7 @@ Future<int> runImport(
                 city,
                 options.reason!,
                 withoutSiteCheck: options.withoutSiteCheck,
+                withoutHook: options.withoutHook,
               )
             : await importer.saveDrafts(fact, city);
         for (final String line in log) {
@@ -1142,7 +1173,10 @@ Future<int> runImport(
         out.writeln('  ABGELEHNT: $e');
       }
     }
-    out.writeln('${facts.length} Fakten gelesen, $refused abgelehnt.');
+    final int bare = facts.where((PipelineFact f) => !f.hasHook).length;
+    out.writeln(
+      '${facts.length} Fakten gelesen, $refused abgelehnt, $bare ohne Hook.',
+    );
     return refused == 0 ? 0 : 1;
   } on ImportRefused catch (e) {
     out.writeln('Abbruch: $e');
@@ -1174,6 +1208,7 @@ class _Options {
         '--schreiben',
         '--freigeben',
         '--ohne-begehung',
+        '--ohne-hook',
       }.contains(a)) {
         flags.add(a);
       } else if (a.startsWith('--')) {
@@ -1194,7 +1229,8 @@ class _Options {
       ..reason = values['--grund']?.trim()
       ..write = flags.contains('--schreiben')
       ..approve = flags.contains('--freigeben')
-      ..withoutSiteCheck = flags.contains('--ohne-begehung');
+      ..withoutSiteCheck = flags.contains('--ohne-begehung')
+      ..withoutHook = flags.contains('--ohne-hook');
     if (options.approve &&
         (options.only.isEmpty || (options.reason ?? '').isEmpty)) {
       throw const ImportRefused('--freigeben braucht --nur und --grund');
@@ -1209,6 +1245,7 @@ class _Options {
   bool write = false;
   bool approve = false;
   bool withoutSiteCheck = false;
+  bool withoutHook = false;
 }
 
 Future<void> main(List<String> arguments) async {

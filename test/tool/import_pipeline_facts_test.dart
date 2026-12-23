@@ -17,6 +17,8 @@ const String _head = '''
 ---
 TITEL: Der Brunnen ohne Wasser
 TITEL_EN: The Well Without Water
+HOOK: Warum blieb er trocken?
+HOOK_EN: Why did it stay dry?
 KATEGORIE: Dunkle Seiten
 KATEGORIE_EN: Dark Sides
 STIMMUNG: staunen
@@ -96,6 +98,11 @@ BELEGE:
 ''';
 
 const String _full = '$_head$_easy$_standard$_expert$_evidence';
+
+final String _noHook = _full.replaceAll(
+  RegExp(r'^HOOK(_EN)?:.*\n', multiLine: true),
+  '',
+);
 
 const Map<String, SourceInfo> _index = <String, SourceInfo>{
   'https://example.org/brunnen_(Stadt)': SourceInfo(
@@ -284,6 +291,7 @@ void main() {
           <String, Object?>{
             'language_code': 'de',
             'title': 'Der Brunnen ohne Wasser',
+            'hook': 'Warum blieb er trocken?',
             'body': 'Der Brunnen blieb trocken. Niemand weiß, warum.',
             'place': 'Probebrunnen',
             'source_display':
@@ -293,6 +301,7 @@ void main() {
           <String, Object?>{
             'language_code': 'en',
             'title': 'The Well Without Water',
+            'hook': 'Why did it stay dry?',
             'body': 'The well stayed dry. Nobody knows why.',
             'place': 'Probebrunnen',
             'source_display':
@@ -320,7 +329,7 @@ void main() {
       });
     });
 
-    test('jede Kategorie der Pipeline ist entweder zugeordnet oder offen', () {
+    test('jede Kategorie der Pipeline hat ein Zuhause', () {
       // Die zwölf aus agent_pipeline/kategorien.json.
       const Set<String> pipeline = <String>{
         'Geschichte',
@@ -336,21 +345,54 @@ void main() {
         'Wissen & Erfindungen',
         'Stadt heute',
       };
-      expect(<String>{...pipelineCategories.keys, ...openCategories}, pipeline);
-      expect(
-        pipelineCategories.keys.toSet().intersection(openCategories),
-        isEmpty,
-      );
+      expect(pipelineCategories.keys.toSet(), pipeline);
+      expect(pipelineCategories['Stadt heute'], 'heute');
+      expect(pipelineCategories['Wissen & Erfindungen'], 'hist');
     });
 
     test('eine Kategorie ohne Zuhause wird nicht geraten', () {
       final PipelineFact fact = _read(
-        _full.replaceFirst(
-          'KATEGORIE: Dunkle Seiten',
-          'KATEGORIE: Stadt heute',
-        ),
+        _full.replaceFirst('KATEGORIE: Dunkle Seiten', 'KATEGORIE: Sport'),
       );
-      expect(fact.problems.single, contains('Stadt heute'));
+      expect(fact.problems.single, contains('Sport'));
+    });
+
+    test('Hook: 1 bis 60 Zeichen und in beiden Sprachen', () {
+      PipelineFact withHook(String german) => _read(
+        _full.replaceFirst('HOOK: Warum blieb er trocken?', 'HOOK: $german'),
+      );
+      // Gezählt wird wie im Vertrag: Zeichen, nicht UTF-16-Einheiten.
+      for (final String fine in <String>['x', 'ü' * 60, '😀' * 60]) {
+        expect(withHook(fine).problems, isEmpty, reason: fine);
+      }
+      expect(withHook('x' * 61).problems.single, contains('HOOK'));
+      expect(withHook('   ').problems.single, contains('HOOK'));
+      expect(
+        _read(
+          _full.replaceFirst('Why did it stay dry?', 'y' * 61),
+        ).problems.single,
+        contains('HOOK_EN'),
+      );
+      expect(
+        _read(
+          _full.replaceFirst('HOOK_EN: Why did it stay dry?\n', ''),
+        ).problems.single,
+        contains('nur in einer Sprache'),
+      );
+      expect(
+        _read(
+          _full.replaceFirst('HOOK_EN:', 'HOOK: Zwei\nHOOK_EN:'),
+        ).problems.single,
+        contains('zweimal'),
+      );
+    });
+
+    test('ohne Hook ist es eine Warnung, kein Hindernis', () {
+      expect(_read(_full).warnings, isEmpty);
+      final PipelineFact fact = _read(_noHook);
+      expect(fact.problems, isEmpty);
+      expect(fact.warnings.single, contains('HOOK'));
+      expect(jsonEncode(fact.payload('stadt')), isNot(contains('hook')));
     });
 
     test('fehlende und doppelte Felder halten den Fakt an', () {
@@ -742,6 +784,41 @@ void main() {
       },
     );
 
+    test('ohne Hook nur mit ausdrücklichem Schalter', () async {
+      final PipelineFact fact = _read(_noHook, approved: true);
+      final _Server server = await imported(fact);
+      final FactImporter importer = FactImporter(server.call, 'konto-a');
+      await expectLater(
+        importer.approve(fact, 'stadt', 'Abnahme'),
+        throwsA(
+          isA<ImportRefused>().having(
+            (ImportRefused e) => e.message,
+            'nennt den Schalter',
+            contains('--ohne-hook'),
+          ),
+        ),
+      );
+      expect(server.facts.values.single['status'], 'draft');
+      await importer.approve(fact, 'stadt', 'Abnahme', withoutHook: true);
+      expect(server.facts.values.single['status'], 'published');
+      // Ist der Fakt erschienen, hält der fehlende Hook seine Rätsel nicht auf.
+      await importer.approve(fact, 'stadt', 'Begehung', withoutSiteCheck: true);
+      expect(server.writes, contains('publish_puzzle'));
+    });
+
+    test('ein nachgereichter Hook zieht den Entwurf nach', () async {
+      final _Server server = await imported(_read(_noHook));
+      final List<String> log = await FactImporter(
+        server.call,
+        'konto-a',
+      ).saveDrafts(_read(_full), 'stadt');
+      expect(log.first, contains('nachgezogen'));
+      expect(
+        jsonEncode(server.facts.values.single['payload']),
+        contains('Why did it stay dry?'),
+      );
+    });
+
     test('ohne Begehung nur mit ausdrücklichem Schalter', () async {
       final PipelineFact fact = _read(_full, approved: true);
       final _Server server = await imported(fact);
@@ -811,6 +888,18 @@ void main() {
       );
       expect(out.toString(), contains('probebrunnen'));
       expect(out.toString(), contains('Trockenlauf'));
+      expect(out.toString(), isNot(contains('WARNUNG')));
+
+      File(
+        '${run.path}/batch1/probebrunnen/14_final.md',
+      ).writeAsStringSync(_noHook);
+      final StringBuffer warned = StringBuffer();
+      expect(
+        await runImport(<String>[run.path], const <String, String>{}, warned),
+        0,
+      );
+      expect(warned.toString(), contains('WARNUNG: HOOK'));
+      expect(warned.toString(), contains('1 ohne Hook'));
     });
 
     test('ein falsches Ziel endet vor der ersten Anfrage, ohne Geheimnis im '
