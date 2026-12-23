@@ -1,6 +1,7 @@
 # Rallye und alles, was man zusammen spielt: Analyse und Vorschlag
 
-Stand 23.12.2026. **Vorschlag, nichts davon ist gebaut.** Grundlage sind der Prototyp (Stand 26.10.2026), seine zwei
+Stand 23.12.2026. **Gebaut sind R1 und R2** (Regeln, Port, Attrappe, Vertragstest, noch kein Bildschirm), alles andere ist
+Vorschlag. Wie man auf R2 aufbaut, steht in 6.6. Grundlage sind der Prototyp (Stand 26.10.2026), seine zwei
 Migrationen vom 17. und 18.10., die Entwürfe vom 03.06., 05.06. und 17.10. und das Schema in `supabase/migrations`.
 Umfasst Schritt 40 aus `steps.md` (Gruppe, Koop, Teams), die Rallye mit Spielleitung, den Schnellstart mit Freunden
 und die Bibliothek der Vorlagen.
@@ -265,6 +266,34 @@ derselben Wortliste, auch für die gewürfelten Codes.
 eine andere Kennung als das Gastkonto. *Lösung:* vorher sagen, verlassen, mit dem Code zurück. Wer als Gast ein neues Konto
 anlegt, behält Kennung und Platz.
 
+**Gefunden beim Bauen von R1 und R2:**
+
+**E-460, Schwere 1, für R8. Zehn falsche Codes würden nie gezählt.** Wirft `rally_preview` oder `rally_join` bei einem falschen
+Code eine Ausnahme, rollt Postgres die Transaktion zurück, und mit ihr die gezählte Zeile. Die Sperre griffe nie, Codes
+ließen sich durchprobieren. *Lösung:* „Nicht gefunden“ ist bei diesen beiden Funktionen ein **Ergebnis** (etwa
+`{"found": false}`), keine Ausnahme. Der Adapter macht daraus `RoundNotFound`. Der Vertrag prüft es mit T40 und T46.
+
+**E-461, Schwere 1, behoben. Die Reihe ohne Netz hatte noch zwei Sackgassen.** Geschlossen wurde eine Station nur durch die
+**Ankunft** an der nächsten, und nur aus dem zweiten Versuch. Wer ohne Empfang falsch antwortet und die nächste Station
+auslässt, oder wessen wartende Antwort der Server als unlesbar ablehnt, hätte danach nur noch „nicht die aktuelle Station“
+bekommen, für den Rest der Runde. *Lösung:* Ankunft **oder Auslassen** an der Station direkt danach schließt die davor:
+nach einem falschen Versuch als falsch, ohne Versuch als ausgelassen. Übersprungen wird weiterhin höchstens eine, und nur
+eine, an der das Team angekommen war.
+
+**E-462, Schwere 2, für R8 und R10. „Unverändert“ hätte den Gastgeber für still erklärt.** Bekommt ein Handy im Warteraum nur
+„unverändert“, altert dort das letzte Lebenszeichen des Gastgebers. Nach drei Minuten böte es allen „Los geht’s“ an, und
+der Server lehnte ab. Dazu kommt: „Höchstens einmal je Minute schreiben“ bei einem Lebenszeichen alle 60 s lässt jedes
+zweite aus. *Lösung:* Die Antwort „unverändert“ trägt `server_now` **und** das Lebenszeichen des Gastgebers, geschrieben
+wird ab 45 s Abstand.
+
+**E-463, Schwere 2, offen, für R8 und R11. Die Runde umgeht die Sperre des Einzelrätsels.** Allein hat man je Rätsel einen
+oder zwei Versuche in 24 Stunden (`submit_puzzle_answer`). Eine Runde allein, ohne Standort, mit „Wir sind da“, sagt
+„richtig“ oder „falsch“ ohne diese Grenze, am Tag bis zu 20 Runden mal 12 Stationen. Eine Auswahl ist so in wenigen Runden
+durchprobiert und bringt danach beim Einzelrätsel 10 Coins. E-440 schließt nur den Weg über die falsche Antwort.
+*Empfehlung:* Hat das eigene Team ein Rätsel in einer Runde richtig gelöst, zahlt es allein keine Coins mehr. Ehrlichen
+Leuten nimmt das nichts, sie kennen die Lösung ja schon. Das ändert `submit_puzzle_answer`, nicht die Runde, und gehört zur
+Entscheidung über J165.
+
 **Lücken in Stufe 2 und 3, gefunden beim Verfeinern** (ohne Nummer, der Bereich war aufgebraucht; Einzelheiten in
 `nv1-rallye-faelle.md`):
 
@@ -503,12 +532,12 @@ Lesebefehl danach ist nie nötig.
 
 | Funktion | Zweck | Fehler |
 |---|---|---|
-| `rally_preview(p_code)` | Titel, Stadt, Zahl der Leute, Teams, Sprachen | `P0002 round not found`, `54000 too many attempts` |
+| `rally_preview(p_code)` | Titel, Stadt, Zahl der Leute, Teams, Sprachen | nicht gefunden als **Ergebnis**, nicht als Ausnahme (E-460); `54000 too many attempts` |
 | `rally_open_quick(p_city, p_puzzle_versions[], p_start, p_duration, p_teams, p_name, p_language, p_operation)` | legt an, tritt bei. Der Server prüft Stationen, Sprache und Tauglichkeit | `22023 station not eligible` mit den Fassungen im `detail`, `55000 already in a round`, `54000 open round limit` |
 | `rally_open_planned(p_plan, p_expected_version, p_settings, p_operation)` | Runde aus Plan, friert die gültigen Rätselfassungen ein | `40001 plan version conflict`, `22023 plan not playable` mit Stationen im `detail` |
-| `rally_join(p_code, p_name, p_team, p_language, p_operation)` | beitreten oder wiederkommen; wer schon drin ist, bekommt seinen Stand | `P0002`, `55000 round half over`, `55000 already in a round`, `54000 round full`, `22023 name not allowed`, `42501 removed from round` |
+| `rally_join(p_code, p_name, p_team, p_language, p_operation)` | beitreten oder wiederkommen; wer schon drin ist, bekommt seinen Stand | nicht gefunden wie bei `rally_preview`; `55000 round half over`, `55000 already in a round`, `54000 round full`, `22023 name not allowed`, `42501 removed from round` |
 | `rally_current(p_language)` | die eigene aktive Runde, sonst das jüngste nicht geschlossene Ergebnis, sonst nichts (E-442) | |
-| `rally_get_round(p_round, p_language, p_known_version)` | Stand oder „unverändert“, immer mit `server_now`; setzt `last_seen_at` höchstens einmal je Minute | `P0002` |
+| `rally_get_round(p_round, p_language, p_known_version)` | Stand oder „unverändert“, immer mit `server_now`; setzt `last_seen_at`, wenn es älter als 45 s ist. Auch „unverändert“ trägt das Lebenszeichen des Gastgebers (E-462) | `P0002` |
 | `rally_start(p_round, p_operation)` | lost Teams aus, setzt Zeiten | `55000 team empty` |
 | `rally_arrive(p_round, p_station, p_kind, p_operation)` | öffnet die Frage | `55000 not the current station` |
 | `rally_answer(p_round, p_station, p_attempt, p_language, p_answer, p_operation)` | prüft, rechnet, gibt Ausgang `applied`, `superseded` oder `too_late` | `22023 answer does not fit`, `55000 round is over` |
@@ -607,7 +636,7 @@ einer Runde passiert, ist **eine** Aktion.
 abstract interface class RallyRounds {
   Future<RoundPreview> preview(RoundCode code);
   Future<RoundSnapshot> open(RoundRequest request, String operationId);
-  Future<RoundSnapshot> join(RoundCode code, JoinRequest request, String operationId);
+  Future<RoundSnapshot> join(RoundCode code, String name, String operationId);
   Future<RoundSnapshot?> current(); // die eigene Runde, sonst das letzte Ergebnis
   Future<RoundReply> act(RoundId id, RoundAction action, String operationId);
   Stream<RoundUpdate> watch(RoundId id); // Stand und Verbindung
@@ -616,15 +645,15 @@ abstract interface class RallyRounds {
 
 - `RoundAction` ist versiegelt. Alle: `StartRound`, `ReportArrival(station, kind)`, `TakeHint(station)`,
   `AnswerStation(station, attempt, language, answer)`, `SkipStation(station)`, `LeaveRound`, `DismissResult`,
-  `ReportMember(member, reason)`. Leitung: `SetTeamCount`, `RemoveMember`, `MoveMember`, `RenewCode`, `CancelRound`,
+  `ClaimReward`, `ReportMember(member, reason)`. Leitung: `SetTeamCount`, `RemoveMember`, `MoveMember`, `RenewCode`, `CancelRound`,
   `EndRound`. Ein Ziel wird nicht gemeldet (4.3).
-- `RoundReply` ist Ausgang (`applied`, `superseded` mit Name, `tooLate`) und frischer Stand. Fehler sind `RallyFailure`
+- `RoundReply` ist Ausgang (`applied`, `superseded` mit Kennung der Person, `tooLate`) und frischer Stand. Fehler sind `RallyFailure`
   (`nv1-rallye-faelle.md` 1.9).
 - `watch` liest zuerst, hört dann zu, liest nach jeder Lücke und zum fälligen Zeitende neu. Wer die Runde anzeigt, weiß
   nichts von Kanal, Nachfragen oder Version.
 - `RoundSnapshot` enthält nur, was diese Person sehen darf: `id`, `version`, `serverNow`, `state`, `mode`, `code`,
   `cityId`, `startPoint`, `startedAt`, `endsAt`, `limit`, Mitspieler (`id`, `name` oder leer, `team`, `isLead`, `isMe`,
-  `lastSeen`), Teams (`no`, `done`, `total`, `points`, `finished`), die Stationen des eigenen Teams in Reihenfolge (`no`,
+  `isPresent`, `lastSeen`), Teams (`no`, `done`, `total`, `points`, `finished`), die Stationen des eigenen Teams in Reihenfolge (`no`,
   `factId`, `place`, `point`, `question`, `type`, `choices`, `hasHint`, `hint` oder leer, `state`, `attemptsUsed`,
   `answer` und wer sie gab, `points`, `explanation` oder leer), nach dem Ende `ranking` und `reward`. Stationen kommen
   erst mit dem Start. `explanation` ist nur nach einer richtigen Antwort gefüllt. Damit kann kein Widget die Lösung
@@ -659,8 +688,8 @@ Der Fake kann echte Rätsel nicht auswerten, weil die App ihre Lösungen nicht k
   Ergebnis je nach Stand), `/rally/lead`, `/rally/plans`, `/rally/plans/:planId`, `/rally/library`,
   `/rally/library/:templateId`. Ein Bildschirm je Stand, kein eigener Weg, damit Zurück nie in einen vergangenen Stand
   führt.
-- Schalter beim Bauen wie `PLACE_SEARCH` (`lib/app/creator/place_search_choice.dart`): `RALLY=off|fake|on`,
-  voreingestellt `off`. Aus heißt: kein Knopf, keine Route, keine Verbindung.
+- Schalter: Seit P124 gibt es `NEW_FEATURES` (`lib/app/new_features/`, hier `--dart-define=NEW_FEATURES=rally`). R7 nimmt
+  diesen; wo unten und im anderen Dokument `RALLY=off|fake|on` steht, ist er gemeint, voreingestellt aus. Aus heißt: kein Knopf, keine Route, keine Verbindung.
 
 ### 6.4 Wiederverwenden
 
@@ -683,6 +712,69 @@ Zeigen und Scannen sind zwei Fragen. Die Kameras von iOS und Android lesen QR-Co
 **zeigen**, der `https://www.fact-guide.com/join/CODE` enthält. Dafür braucht es ein Paket, das nur rechnet, und einen
 eigenen Zeichner. Öffnet der Link noch nicht die App, zeigt die Webseite groß den Code (J144).
 
+### 6.6 So baut man eine Seite darauf (R3 bis R6)
+
+**Die Seite** liest `rallyRoundsProvider` (`lib/features/rally/application/rally_providers.dart`) und sonst nichts. Ab Werk
+sagt er bei jedem Aufruf `RallyUnavailable`, `lib/app/` setzt den echten ein. Sie zeigt, was `RoundView.of(stand, jetzt)` nennt;
+`jetzt` und die Restzeit kommen aus `RoundClock`, Zahlen aus `RoundRules`. Einen neuen Stand übernimmt sie nur, wenn
+`neu.replaces(alt)`. Wer da ist, steht in `present`, nicht in `members`: Dort stehen auch Gegangene, deren Antworten bleiben.
+
+**Der Test** braucht keine eigenen Attrappen:
+
+```dart
+final RallyGame game = RallyGame(InMemoryRallyWorld());
+final List<RallyPlayer> players = await game.running(2, teams: 1); // oder openWith(2) für den Warteraum
+await tester.pumpWidget(ProviderScope(
+  overrides: [rallyRoundsProvider.overrideWithValue(players.first.phone)],
+  child: const MeineSeite(),
+));
+await players.last.arrive(1);   // das andere Handy
+await tester.pumpAndSettle();   // und die Seite zeigt es
+```
+
+Ganz ausgeschrieben, mit zwei Handys nebeneinander: `test/features/rally/two_phones_test.dart`.
+
+| Ich will | So |
+|---|---|
+| eine offene, laufende Runde | `game.openWith(3, teams: 2)`, `game.running(2, stationCount: 6)` |
+| richtig, falsch, zweiter Versuch | `player.answer(1)`, `player.answer(1, right: false)`, `player.answer(1, attempt: 2)` |
+| das Ergebnis | `player.playAll()` je Team, oder `player.act(const EndRound())` |
+| Zeit vergehen lassen | `game.pass(const Duration(minutes: 40))` |
+| kein Netz, wieder Netz | `player.fake.isOnline = false` |
+| Server bucht, Antwort geht verloren | `player.fake.loseNextReply()` |
+| ein bestimmter Fehler | `player.fake.failNext(const RoundFull())` |
+| zweites Handy derselben Person | `await game.secondPhone(player)` |
+| Gast, Englisch | `game.guest('Ben')`, `game.account('Ben', languageCode: 'en')` |
+| Auswahl, Zahl, Kompass | `game.running(1, kind: StationKind.choice)` |
+
+- **Die Uhr der Attrappe steht**, nur `game.pass` stellt sie. So bleibt am Testende kein Timer übrig. Für den Probebetrieb (R7)
+  bekommt `InMemoryRallyServer` eine Uhr, etwa `DateTime.now`; dann meldet sich das Zeitende von selbst.
+- Nach einer Aktion auf dem anderen Handy `pumpAndSettle` statt `pump`: Der Stand kommt über Stream und Provider, das sind
+  zwei Bilder. Ein Abo auf `watch` im Widget-Test nie mit `await` kündigen (`unawaited(abo.cancel())`), sonst hängt der Test
+  ohne Meldung. Beides ist beim Bauen passiert.
+- **Die Sprache gehört zum Handy** (`server.phone(person, languageCode: …)`), nicht zum Beitritt. Nur die Antwort nennt ihre eigene,
+  weil sie in der Reihe eine Umstellung überleben kann. Der echte Adapter liest die Sprache genauso beim Aufruf.
+- **`watch` ist das Lebenszeichen.** Im Hintergrund abbestellen, beim Öffnen neu bestellen. Der Stream endet von selbst, wenn
+  die Runde für diese Person vorbei ist, bei einer Entfernung mit `RemovedFromRound`.
+- Vor jedem Aufruf eine Kennung bilden (`newOperationId()`) und bei einer **Wiederholung dieselbe** nehmen.
+- Fehlt der Attrappe etwas, was der echte Server könnte, zuerst den Vertrag ergänzen (`rally_contract.dart`), nicht nur sie.
+- **Wem gehört was?** R4, R5 und R6 brauchen alle `currentRoundProvider`. Empfehlung: R4 legt ihn an, R5 die Reihe
+  `roundActionsProvider`. Bis dahin bekommt jede Seite Stand und Rückrufe von außen. In R2 fehlen beide mit Absicht.
+
+**Was R1 und R2 anders machen als hier zuerst geplant**
+
+| Geplant | Gebaut | Warum |
+|---|---|---|
+| Punkte in `domain` | bei der Attrappe, `data/in_memory/round_scoring.dart` | Seiten dürfen `data` nicht lesen. So **kann** keine Punkte rechnen |
+| `superseded` mit Name | mit Kennung, `stand.memberOf(id)?.name` | Quittungen speichern den Ausgang und sollen keine Namen tragen (D51) |
+| `JoinRequest` mit Sprache | nur der Name | Sprache siehe oben. Die Bestätigung „ab 16“ (R4, R9) kommt dazu, wenn J141 entschieden ist |
+| `mode`, Titel, Sprachen in Vorschau und Stand | fehlen | in Stufe 1 hätten sie nur einen Wert |
+| kein Abruf der Coins im Port | Aktion `ClaimReward` | derselbe Weg mit Quittung wie alles andere |
+| Fehlerliste 1.9 | dazu `HintNotAvailable`, `MoveNotPossible`, `RoundRequestRejected` | die Fälle standen im Plan, aber ohne Namen |
+
+**Offen gehalten für Stufe 2** (2.10): `team` darf auch in einer laufenden Runde leer sein (`NoTeamView`), eine Station darf keine
+Frage haben, und die Punkte einer Zeile der Rangliste haben die Teile `answers`, `estimates`, `speed`, `adjustment`.
+
 ## 7. Arbeitspakete
 
 Jedes Paket beginnt mit dem Test an der genannten Naht. **[ohne]** geht jetzt mit `InMemoryRallyServer`, **[Dairen]**
@@ -692,8 +784,8 @@ wartet auf die Datenbank.
 
 | Nr. | Liefert | Naht für den Test | Hängt an |
 |---|---|---|---|
-| R1 [ohne] | Begriffe, `RoundRules`, `RoundSnapshot`, Aktionen, `RallyFailure`, Uhr, Ankunftsregel, Code und Name, `RoundView`; Dateien mit Punkte- und Namensbeispielen; Begriffe im Glossar | reine Funktionen in `domain`, T1 bis T6 | |
-| R2 [ohne] | Port `RallyRounds`, `RallyWorld`, Vertragstest und `InMemoryRallyServer` mit allen Regeln der Stufe 1 | der Port, T7 bis T53 ohne die Zeilen von R9 und R11 | R1 |
+| R1 [ohne], **gebaut** | Begriffe, `RoundRules`, `RoundSnapshot`, Aktionen, `RallyFailure`, Uhr, Ankunftsregel, Code und Name, `RoundView`; Dateien mit Punkte- und Namensbeispielen; Begriffe im Glossar | reine Funktionen in `domain`, T1 bis T6 | |
+| R2 [ohne], **gebaut** | Port `RallyRounds`, `RallyWorld`, Vertragstest und `InMemoryRallyServer` mit allen Regeln der Stufe 1 | der Port, T7 bis T53 ohne die Zeilen von R9 und R11 | R1 |
 | R3 [ohne] | Route für die Runde und Schnellstart-Seite: Dauer, Teams, Name, Route vorab, zu wenige Stationen, Startpunkt wählen | reine Funktion für die Route, Seite mit Fake, T54 bis T60 | R2 |
 | R4 [ohne] | Beitreten per Code, Warteraum, Teilen mit Code und Text; leere Stelle `RoundCodePicture` für den QR-Code | zwei Provider-Container auf einem Fake, T61 bis T66 | R2 |
 | R5 [ohne] | Spielen: Weg, Ankunft, „Wir kommen nicht hin“, Frage, Teamantwort, Reihe wartender Aktionen, Sammeln | Seite mit Fake, T67 bis T77 | R2 |
