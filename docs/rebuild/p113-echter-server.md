@@ -154,8 +154,8 @@ eigenen Geschichten nach einem Zeiger.
 
 | Nr. | Schwere | Was passiert | Stand |
 |---|---|---|---|
-| E-323 | mittel, erst bei vielen Fakten | Der Server verknüpft für jede Seite alle übrigen Fakten, bevor er sortiert. Bei 10.000 Fakten sind das rund 0,5 Sekunden je Seite, und es wächst mit dem Bestand. | offen, siehe J110 |
-| E-324 | mittel, erst bei vielen Fakten | Die App lädt immer den ganzen Bestand aller Städte, rund 5 KB je Fakt vor der Übertragung. Bei 10.000 Fakten sind das 50 MB. | offen, siehe J111 |
+| E-323 | mittel, erst bei vielen Fakten | Der Server verknüpft für jede Seite alle übrigen Fakten, bevor er sortiert. Bei 10.000 Fakten sind das rund 0,5 Sekunden je Seite, und es wächst mit dem Bestand. | offen, siehe D37 |
+| E-324 | mittel, erst bei vielen Fakten | Die App lädt immer den ganzen Bestand aller Städte, rund 5 KB je Fakt vor der Übertragung. Bei 10.000 Fakten sind das 50 MB. | offen, siehe J110 |
 
 **Zu E-323.** Ein Index hilft nicht, das ist ausprobiert. Der Planer rechnet mit einer Zeile statt mit
 10.000, weil die kleinen Tabellen `cities`, `city_texts`, `category_texts` und `city_zones` keine
@@ -179,7 +179,7 @@ wartet jemand auf eine Mail, die nie kommt.
 Empfehlung: ja, als eigenes kleines Paket, bevor der Bestand 2.000 Fakten erreicht. Statt „überspringe
 4.000“ fragt die App dann „alles nach Kennung X“. Am Server ändert sich nichts. (Erledigt mit P114.)
 
-**J110 (Dairen): Dürfen die kleinen Tabellen ihre Statistik nach jeder Änderung bekommen?** Das ist
+**D37 (Dairen): Dürfen die kleinen Tabellen ihre Statistik nach jeder Änderung bekommen?** Das ist
 eine Einstellung je Tabelle, kein Eingriff in Daten, Rechte oder Vertrag:
 
 ```sql
@@ -191,7 +191,7 @@ Lokal ausprobiert: die Tabelle mit der Einstellung hatte nach einer Änderung bi
 Statistik, die ohne nicht. Empfehlung: ja, zusammen mit dem Einspielen der neuen Fakten. Die App kommt bei
 10.000 Fakten auch ohne aus.
 
-**J111 (Janek und Dairen): Ab wann lädt die App nur noch die gewählte Stadt?** Empfehlung: entscheiden,
+**J110 (Janek und Dairen): Ab wann lädt die App nur noch die gewählte Stadt?** Empfehlung: entscheiden,
 bevor der Bestand 5.000 Fakten erreicht. Der Server kann heute schon nach `city_slug` filtern, aber
 Reisebuch und Stadtübersicht rechnen in der App mit allen Städten. Das ist ein eigenes
 Paket.
