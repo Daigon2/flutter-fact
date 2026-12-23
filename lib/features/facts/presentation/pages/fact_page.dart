@@ -9,6 +9,7 @@ import 'package:fact_app/core/localization/distance_text.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/css_gradient_geometry.dart';
+import 'package:fact_app/core/widgets/picture_credit.dart';
 import 'package:fact_app/core/widgets/primary_button.dart';
 import 'package:fact_app/features/facts/application/collected_facts_providers.dart';
 import 'package:fact_app/features/facts/application/fact_category.dart';
@@ -26,11 +27,13 @@ import 'package:fact_app/features/facts/presentation/cited_text.dart';
 import 'package:fact_app/features/facts/presentation/fact_category_look.dart';
 import 'package:fact_app/features/facts/presentation/fact_collect_gate.dart';
 import 'package:fact_app/features/facts/presentation/fact_detail_palette.dart';
+import 'package:fact_app/features/facts/presentation/fact_picture_credit.dart';
 import 'package:fact_app/features/facts/presentation/fact_sources.dart';
 import 'package:fact_app/features/facts/presentation/widgets/fact_reveal.dart';
 import 'package:fact_app/features/facts/presentation/widgets/fact_sheet_parts.dart';
 import 'package:fact_app/features/settings/application/audio_mode_providers.dart';
 import 'package:fact_app/map/domain/map_position.dart';
+import 'package:fact_app/services/links/link_providers.dart';
 import 'package:fact_app/services/location/device_position.dart';
 import 'package:fact_app/services/share/link_sharer.dart';
 import 'package:fact_app/services/share/share_links.dart';
@@ -107,6 +110,7 @@ class FactPage extends ConsumerStatefulWidget {
     required this.onCollect,
     this.userPosition,
     this.puzzles,
+    this.thenAndNow,
     this.moderation,
     super.key,
   });
@@ -348,6 +352,9 @@ class FactPage extends ConsumerStatefulWidget {
   ///
   /// Von außen, weil sie `puzzles` gehören.
   final Widget? puzzles;
+
+  /// Der Knopf „Damals & Heute“ (F2), `null`, solange der Schalter aus ist.
+  final Widget? thenAndNow;
 
   /// Melden und Blockieren unter der Geschichte (P84), oder `null`. Von
   /// außen, weil beides `moderation` gehört. Nicht an einem archivierten
@@ -1051,6 +1058,9 @@ class _FactPageState extends ConsumerState<FactPage> {
   ) {
     final FactMedia? media = fact.media;
     final String? imageUrl = media?.previewUrl;
+    final PictureCredit? credit = media == null || imageUrl == null
+        ? null
+        : factPictureCreditOf(media, strings);
 
     return SizedBox(
       key: FactPage.heroKey,
@@ -1096,8 +1106,8 @@ class _FactPageState extends ConsumerState<FactPage> {
                       ),
                     ),
             ),
-            ?_heroCaption(content, media, strings, imageUrl != null),
-            if (media?.sourceUrl != null) _heroAttribution(media!),
+            ?_heroCaption(content, media, imageUrl != null),
+            if (credit != null) _heroCredit(credit),
             _navigationRow(context, strings),
             // P96: ein archivierter Fakt lässt sich nicht mehr merken
             // (`set_saved(true)` lehnt ab) und nicht teilen: der Link führte
@@ -1113,17 +1123,13 @@ class _FactPageState extends ConsumerState<FactPage> {
   }
 
   /// Die Bildzeile, `:414-426`, oder `null`, wenn sie nichts zu sagen hat.
-  Widget? _heroCaption(
-    FactText content,
-    FactMedia? media,
-    AppStrings strings,
-    bool hasImage,
-  ) {
+  Widget? _heroCaption(FactText content, FactMedia? media, bool hasImage) {
     // Liegt eine Bildbeschreibung vor, steht sie in Klammern und bei mehr als
     // 60 Zeichen mit Auslassungszeichen. Sonst seit `70314b3` Ort und
     // Bildunterschrift: die Klammern der Pipeline („[ Ort ]“) fallen weg, ein
-    // Ort steht nicht doppelt, und „Historisches Foto“ springt **nur mit
-    // Bild** ein. Ohne beides gibt es keine Zeile.
+    // Ort steht nicht doppelt, und ohne beides gibt es keine Zeile. Die Quelle
+    // setzt „Historisches Foto“ unter jedes Bild ohne Unterschrift; ob es
+    // eines ist, sagt der Server nicht (N7).
     final String? mediaCaption = media?.caption;
     final String text;
     if (mediaCaption != null && mediaCaption.isNotEmpty) {
@@ -1139,8 +1145,6 @@ class _FactPageState extends ConsumerState<FactPage> {
       final String second =
           caption.isNotEmpty && caption.toLowerCase() != place.toLowerCase()
           ? caption
-          : hasImage && caption.isEmpty
-          ? strings.text('fact.historicalPhoto')
           : '';
       final String label = <String>[
         place,
@@ -1196,48 +1200,29 @@ class _FactPageState extends ConsumerState<FactPage> {
     );
   }
 
-  /// `© {attribution|Wikimedia}`, `:292-299`.
+  /// Urheber und Lizenz als Schild, ein Tipp öffnet den ganzen Nachweis (F1).
   ///
-  /// In der Quelle ein `<a>` auf `hint_media.source_url`. Ohne `url_launcher`
-  /// lässt sich die Seite nicht öffnen, und ein Link, der nichts tut, wäre
-  /// schlechter als die reine Angabe. Die Urheberangabe selbst bleibt, sie ist
-  /// eine Lizenzpflicht und keine Zierde.
-  Widget _heroAttribution(FactMedia media) {
-    final String attribution = media.attribution ?? 'Wikimedia';
-    final String clipped = attribution.length > 20
-        ? attribution.substring(0, 20)
-        : attribution;
-    return Positioned(
-      bottom:
-          FactPage.heroCaptionBottom - FactPage.heroCaptionScrimPadding.bottom,
-      right: FactPage.heroCaptionInset - FactPage.heroCaptionScrimPadding.right,
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(
-          maxWidth: FactPage.heroAttributionMaxWidth,
-        ),
-        // Dieselbe Unterlage wie die Bildunterschrift. Die Quelle setzt acht
-        // Pixel kleine Schrift mit 28 Prozent Deckkraft direkt aufs Bild.
-        child: DecoratedBox(
-          decoration: const BoxDecoration(
-            color: FactPage.heroCaptionScrim,
-            borderRadius: BorderRadius.all(Radius.circular(3)),
-          ),
-          child: Padding(
-            padding: FactPage.heroCaptionScrimPadding,
-            child: Text(
-              '© $clipped',
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: FactTypography.mono.copyWith(
-                fontSize: 11,
-                color: const Color(0xFFFFFFFF),
-              ),
-            ),
-          ),
-        ),
+  /// Die Quelle schreibt „© Wikimedia“ und lässt die Lizenz weg (E-410).
+  /// Das Schild bringt acht Pixel Tippfläche rundum mit, der Abstand gleicht
+  /// sie aus. Es steht auf der Höhe der Bildunterschrift.
+  Widget _heroCredit(PictureCredit credit) => Positioned(
+    bottom:
+        FactPage.heroCaptionBottom -
+        FactPage.heroCaptionScrimPadding.bottom -
+        8,
+    right:
+        FactPage.heroCaptionInset - FactPage.heroCaptionScrimPadding.right - 8,
+    child: ConstrainedBox(
+      constraints: const BoxConstraints(
+        maxWidth: FactPage.heroAttributionMaxWidth + 16,
       ),
-    );
-  }
+      child: PictureCreditBadge(
+        credit: credit,
+        maxLines: 2,
+        onOpenLink: ref.watch(linkOpenerProvider).open,
+      ),
+    ),
+  );
 
   Widget _noticePill(String text) => Semantics(
     liveRegion: true,
@@ -1564,6 +1549,7 @@ class _FactPageState extends ConsumerState<FactPage> {
               )
             else
               const SizedBox.shrink(),
+            if (collected) ?widget.thenAndNow,
             if (!fact.isArchived) ?widget.moderation?.call(fact),
           ],
         ),

@@ -1541,22 +1541,24 @@ void main() {
       );
     });
 
-    testWidgets('mit Bild und ohne Unterschrift springt "Historisches Foto" '
-        'ein', (tester) async {
+    testWidgets('N7: ein Bild ohne Angaben bekommt keine erfundenen', (
+      tester,
+    ) async {
+      // Die PWA schreibt „Historisches Foto“ unter jedes Bild ohne
+      // Unterschrift, auch unter eines von gestern.
       await pumpFact(
         tester,
         fact: factFixture(
-          media: const FactMedia(thumbnailUrl: 'https://example.invalid/k.jpg'),
+          media: const FactMedia(
+            thumbnailUrl: 'https://example.invalid/k.jpg',
+            attribution: 'Wikimedia Commons',
+          ),
         ),
       );
 
-      expect(
-        find.text(
-          '[ GLYPTOTHEK · KOENIGSPLATZ · '
-          '${stringsOf().text('fact.historicalPhoto').toUpperCase()} ]',
-        ),
-        findsOneWidget,
-      );
+      expect(find.text('[ GLYPTOTHEK · KOENIGSPLATZ ]'), findsOneWidget);
+      expect(find.textContaining('Wikimedia'), findsNothing);
+      expect(find.textContaining('©'), findsNothing);
     });
 
     testWidgets('die Klammern der Pipeline fallen weg, der Ort steht einmal', (
@@ -1579,35 +1581,38 @@ void main() {
       expect(find.textContaining('[ '), findsNothing);
     });
 
-    testWidgets('ohne Quellseite fehlt die Urheberangabe', (tester) async {
-      // `:292`: die Bedingung ist `hint_media.source_url`, nicht die
-      // Urheberangabe selbst.
+    testWidgets('Urheber und Lizenz stehen am Bild, ohne ©', (tester) async {
+      // E-410: die PWA schreibt „© Wikimedia Commons“ und keine Lizenz.
       await pumpFact(
         tester,
         fact: factFixture(
           media: const FactMedia(
             thumbnailUrl: 'https://example.invalid/klein.jpg',
-            attribution: 'Wikimedia Commons',
+            attribution: 'Erika Beispiel',
+            license: 'CC BY-SA 4.0',
+            sourceUrl: 'https://commons.wikimedia.org/wiki/File:X.jpg',
           ),
         ),
       );
 
       expect(find.textContaining('©'), findsNothing);
+      await tester.tap(find.text('Erika Beispiel · CC BY-SA 4.0'));
+      await tester.pumpAndSettle();
+      expect(find.text('Lizenz: CC BY-SA 4.0'), findsOneWidget);
+      expect(find.text('Quelle: Wikimedia Commons'), findsOneWidget);
     });
 
-    testWidgets('mit Quellseite steht die Urheberangabe da', (tester) async {
+    testWidgets('ohne Angaben steht kein Schild da', (tester) async {
       await pumpFact(
         tester,
         fact: factFixture(
           media: const FactMedia(
             thumbnailUrl: 'https://example.invalid/klein.jpg',
-            attribution: 'Wikimedia Commons',
-            sourceUrl: 'https://example.invalid/seite',
           ),
         ),
       );
 
-      expect(find.text('© Wikimedia Commons'), findsOneWidget);
+      expect(find.text('Bildnachweis'), findsNothing);
     });
   });
 

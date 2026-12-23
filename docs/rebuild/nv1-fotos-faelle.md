@@ -52,7 +52,7 @@ welcher Lage passiert und welcher Test es beweist.
 | V9 | Genauigkeit 30 m und 31 m; Ortung 60 und 61 Sekunden alt | gilt, `unknown` |
 | V10 | Uhr zurückgestellt, Ortung aus der Zukunft | gilt |
 | V11 | kein Kompass | am Standpunkt „Schau nach Nordosten“ |
-| V12 | Handy flach, um 60° gekippt, senkrecht, 100° gekippt, Rückseite nach Osten | viermal 90° |
+| V12 | alle 45°, Handy um 0, 30, 60, 80, 90 und 100° gekippt, dazu gerade oder 10 und 20° schief; Handy auf der langen Seite | gerade genau, flach wie bisher, schief höchstens 15° daneben; keine Richtung |
 | V13 | Zugriff während der Ansicht entzogen; App im Hintergrund | kein Pfeil; Kompass hört auf und läuft danach weiter |
 | V14 | zweimal hintereinander `aligned` | eine Ansage, Haken und Text neben der Farbe |
 
@@ -203,7 +203,9 @@ Echtes Handy, wenn nichts anderes dasteht.
 1. HEIC und 48-Megapixel-Bild auf einem iPhone und einem Android-Gerät: richtig gedreht, kein Absturz, kein GPS in der hochgeladenen Datei.
 2. Android mit „Aktivitäten nicht behalten“: Kamera auf, Bild machen, die App kommt mit dem Bild zurück.
 3. iOS: Kamera ablehnen, Satz lesen, in den Einstellungen erlauben, zurück.
-4. Kompass im Freien: Handy flach und aufrecht, gegen einen Kompass verglichen. Beide zeigen dieselbe Richtung auf 15° genau.
+4. Kompass im Freien: Handy flach und aufrecht, gegen einen Kompass verglichen. Beide zeigen dieselbe Richtung auf 15° genau. Dazu flach und hochgehalten nach
+   Norden, Osten, Süden und Westen, einmal Android und einmal iPhone: Nur so zeigt sich, ob die Achsen des Sensors so liegen
+   wie angenommen. Dreht sich die Karte mit? Bis zum 23.12. war der Kompass in der App gar nicht angeschlossen (E-425).
 5. Damals/Heute an einem echten Standpunkt: Der Rahmen wird grün und flackert nicht.
 6. Bildstelle auf einem kleinen Handy: zehn Versuche von drei Personen, wie oft trifft der gewollte Punkt?
 7. TalkBack und VoiceOver: Vorhang, Liste, Zuschnitt.
