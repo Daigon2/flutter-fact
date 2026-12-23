@@ -137,6 +137,11 @@ void main() {
         await pumpCover(
           tester,
           volume: libraryVolumeWithCover(volumeWith(), cover),
+          onBack: () {},
+          onOpenChapters: () {},
+          onReplayIntro: () {},
+          continueTitle: 'Der Turm mit acht Uhren',
+          onContinue: () {},
           onFindOnMap: () {},
         );
         await expectMeetsGuidelines(tester);
@@ -411,15 +416,16 @@ void main() {
   }
 
   testWidgets('E-349: der Zurück-Weg steht unter der Statusleiste und ist '
-      '44 Pixel hoch', (tester) async {
+      'hoch genug zum Treffen', (tester) async {
     await pumpCover(tester, volume: volumeWith());
     Rect back = tester.getRect(find.byKey(LibraryCoverView.backKey));
-    expect(back.topLeft, const Offset(20, 10));
-    expect(back.height, greaterThanOrEqualTo(44));
+    // Zu sehen sind 44 Pixel ab 10, zu treffen 48.
+    expect(back.topLeft, const Offset(20, 8));
+    expect(back.height, greaterThanOrEqualTo(48));
 
     await pumpCover(tester, volume: volumeWith(), safeTop: 47);
     back = tester.getRect(find.byKey(LibraryCoverView.backKey));
-    expect(back.topLeft, const Offset(20, 53));
+    expect(back.topLeft, const Offset(20, 51));
     // Die Farbe des Deckels läuft bis unter die Uhr.
     expect(tester.getTopLeft(find.byKey(LibraryCoverView.coverKey)).dy, 0);
   });

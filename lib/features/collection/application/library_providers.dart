@@ -63,24 +63,30 @@ final FutureProvider<List<LibraryVolume>> libraryShelfProvider =
       // dieses Kontos am Gerät schon gelöscht.
       if (ref.mounted && ref.read(collectedFactsAccountProvider) == account) {
         reportDetached(
-          ref.read(lastCityCountStoreProvider).write(account, shelf.length),
+          ref
+              .read(lastCityCountStoreProvider)
+              .write(account, _visitedCities(shelf)),
           origin: 'collection.last_city_count',
         );
       }
       return shelf;
     });
 
+/// Städte, in denen schon etwas gesammelt ist (`visitedCityN` der Quelle).
+int _visitedCities(List<LibraryVolume> shelf) =>
+    shelf.where((LibraryVolume volume) => volume.collected > 0).length;
+
 /// Die zuletzt berechnete Zahl der Städte je Konto. Die Komposition setzt den
 /// Gerätespeicher ein.
 final Provider<LastCityCountStore> lastCityCountStoreProvider =
     Provider<LastCityCountStore>((ref) => InMemoryLastCityCountStore());
 
-/// Wie viele Städte einen Band haben, oder `null` für „unbekannt“: die Fakten
+/// In wie vielen Städten schon etwas gesammelt ist, oder `null` für „unbekannt“: die Fakten
 /// fehlen, und dieses Gerät kannte sie nie (P117, E-330).
 final Provider<int?> knownCityCountProvider = Provider<int?>((ref) {
-  final int? current = ref.watch(libraryShelfProvider).value?.length;
-  if (current != null) {
-    return current;
+  final List<LibraryVolume>? shelf = ref.watch(libraryShelfProvider).value;
+  if (shelf != null) {
+    return _visitedCities(shelf);
   }
   if (ref.watch(collectedFactsProvider).isEmpty) {
     return 0;

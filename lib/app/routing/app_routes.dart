@@ -67,6 +67,7 @@ import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/features/challenges/presentation/pages/challenges_page.dart';
 import 'package:fact_app/features/challenges/presentation/widgets/hunt_pill.dart';
 import 'package:fact_app/features/city/application/city_providers.dart';
+import 'package:fact_app/features/city/application/current_city_providers.dart';
 import 'package:fact_app/features/city/domain/entities/city.dart';
 import 'package:fact_app/features/city/presentation/pages/city_picture_credits_page.dart';
 import 'package:fact_app/features/collection/application/library_city_key.dart';
@@ -534,6 +535,11 @@ class CollectionRoute extends GoRouteData with $CollectionRoute {
       final String? account = ref.watch(collectedFactsAccountProvider);
       return CollectionPage(
         overviewRequests: overviewRequests,
+        // P123: ihr Buch steht im Regal, solange nichts gesammelt ist.
+        currentCityKey: switch (ref.watch(currentCityProvider)) {
+          final City city => libraryCityKeyOfName(city.slug),
+          null => null,
+        },
         ownRank: ref.watch(ownRankProvider),
         onOpenRanking: () => const ProfileRoute().go(context),
         onOpenUncollected: (Fact fact) => _openSaved(context, ref, fact),

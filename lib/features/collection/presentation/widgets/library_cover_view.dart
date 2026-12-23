@@ -33,6 +33,7 @@ import 'package:fact_app/core/widgets/dashed_border_painter.dart';
 import 'package:fact_app/features/collection/application/library_kiosk_look.dart';
 import 'package:fact_app/features/collection/application/library_shelf.dart';
 import 'package:fact_app/features/collection/presentation/library_illustrations.dart';
+import 'package:fact_app/features/collection/presentation/library_look.dart';
 import 'package:fact_app/features/collection/presentation/widgets/library_gap_row.dart';
 import 'package:fact_app/features/collection/presentation/widgets/library_sticker_badge.dart';
 import 'package:fact_app/features/collection/presentation/widgets/library_whole_word_text.dart';
@@ -233,7 +234,7 @@ class LibraryCoverView extends ConsumerWidget {
                         ),
                       ),
                       Positioned(
-                        top: backTop,
+                        top: backTop - libraryTapMargin.top,
                         left: 20,
                         right: 18,
                         child: Align(
@@ -493,6 +494,7 @@ class LibraryCoverView extends ConsumerWidget {
       behavior: HitTestBehavior.opaque,
       onTap: onBack,
       child: Container(
+        margin: libraryTapMargin,
         constraints: const BoxConstraints(minHeight: backMinHeight),
         padding: _backPadding,
         decoration: BoxDecoration(

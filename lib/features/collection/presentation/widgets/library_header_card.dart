@@ -42,7 +42,7 @@ class LibraryHeaderCard extends ConsumerWidget {
   /// hier das Doppelte anzeigt (E-74).
   final int collectedCount;
 
-  /// Wie viele Städte einen Band haben.
+  /// In wie vielen Städten schon etwas gesammelt ist.
   ///
   /// `null` heißt unbekannt (P117, E-330): dann steht ein Strich da.
   final int? cityCount;
@@ -141,8 +141,8 @@ class LibraryHeaderCard extends ConsumerWidget {
           strings.text('wallet.libraryKicker').toUpperCase(),
           style: FactTypography.mono.copyWith(
             fontWeight: FontWeight.w600,
-            fontSize: 9,
-            letterSpacing: 2,
+            fontSize: 11,
+            letterSpacing: 1.5,
             color: libraryHeaderKickerColor,
           ),
         ),
@@ -334,7 +334,7 @@ class _Chip extends StatelessWidget {
           ),
           style: FactTypography.heading.copyWith(
             fontWeight: FontWeight.w900,
-            fontSize: 11,
+            fontSize: 12,
             letterSpacing: 0.3,
             color: const Color(0xFFFFFFFF),
           ),

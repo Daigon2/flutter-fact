@@ -186,6 +186,8 @@ void main() {
             chapters: chaptersOf(<int>[3, 1], <int>[4, 2]),
             volume: libraryVolumeWithCover(munich, cover),
             onFindOnMap: () {},
+            onBack: () {},
+            onOpenChapter: (_) {},
             theme: theme,
           );
           await expectMeetsGuidelines(tester);
@@ -435,7 +437,7 @@ void main() {
 
     expect(find.text('‹ München'), findsOneWidget);
     final Finder back = find.byKey(LibraryChaptersView.backKey);
-    expect(tester.getSize(back).height, greaterThanOrEqualTo(44));
+    expect(tester.getSize(back).height, greaterThanOrEqualTo(48));
     expect(
       tester.getSemantics(back),
       isSemantics(label: 'Zurück', isButton: true, hasTapAction: true),

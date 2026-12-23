@@ -96,10 +96,11 @@ class LibraryChaptersView extends ConsumerWidget {
   /// Die Ecken der Kopfkarte (`:645`).
   static const double headerRadius = 22;
 
-  /// Der Innenabstand der Kopfkarte, `12px 20px 14px`.
+  /// Der Innenabstand der Kopfkarte, `12px 20px 14px`. Zwei Pixel oben gehören
+  /// zur Tippfläche des Zurück-Wegs ([libraryTapMargin]).
   static const EdgeInsets headerInnerPadding = EdgeInsets.fromLTRB(
     20,
-    12,
+    10,
     20,
     14,
   );
@@ -244,7 +245,7 @@ class LibraryChaptersView extends ConsumerWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
                       _backPill(strings),
-                      const SizedBox(height: 8),
+                      const SizedBox(height: 6),
                       LibraryWholeWordText(
                         volume.nameIn(strings.language.code),
                         style: const TextStyle(
@@ -344,6 +345,7 @@ class LibraryChaptersView extends ConsumerWidget {
       behavior: HitTestBehavior.opaque,
       onTap: onBack,
       child: Container(
+        margin: libraryTapMargin,
         constraints: const BoxConstraints(minHeight: 44),
         padding: const EdgeInsets.fromLTRB(10, 8, 14, 8),
         decoration: BoxDecoration(

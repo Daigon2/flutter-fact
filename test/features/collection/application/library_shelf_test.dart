@@ -261,4 +261,42 @@ void main() {
     expect(a.single, b.single);
     expect(a.single.hashCode, b.single.hashCode);
   });
+
+  group('Regal oder „weitere Städte“ (P123)', () {
+    final List<Fact> facts = <Fact>[
+      factWith(id: 1, city: 'München'),
+      factWith(id: 2, city: 'Rom'),
+      factWith(id: 3, city: 'Weimar'),
+    ];
+
+    (List<String>, List<String>) split(Set<int> collected, {String? current}) {
+      final result = libraryShelfSplit(
+        shelfOf(facts, collected),
+        currentCityKey: current,
+      );
+      return (
+        <String>[for (final LibraryVolume v in result.onShelf) v.cityKey],
+        <String>[for (final LibraryVolume v in result.more) v.cityKey],
+      );
+    }
+
+    test('im Regal stehen nur Städte mit Gesammeltem', () {
+      final (List<String> onShelf, List<String> more) = split(<int>{2, 3});
+      expect(onShelf, <String>['rom', 'weimar']);
+      expect(more, <String>['muenchen']);
+    });
+
+    test('ohne Sammlung steht die aktuelle Stadt da, sonst die erste', () {
+      expect(split(<int>{}, current: 'rom').$1, <String>['rom']);
+      expect(split(<int>{}, current: 'rom').$2, <String>['muenchen', 'weimar']);
+      expect(split(<int>{}, current: 'wien').$1, <String>['muenchen']);
+      expect(split(<int>{}).$1, <String>['muenchen']);
+    });
+
+    test('ohne Bände ist beides leer', () {
+      final result = libraryShelfSplit(const <LibraryVolume>[]);
+      expect(result.onShelf, isEmpty);
+      expect(result.more, isEmpty);
+    });
+  });
 }

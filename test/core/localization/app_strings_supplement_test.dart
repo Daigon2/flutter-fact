@@ -58,7 +58,8 @@ void main() {
       // (`screen-wallet.jsx:968`, ein hartcodiertes deutsches `aria-label`,
       // das genau die Nutzer trifft, die es am wenigsten umgehen können),
       // und `statSincePlaceholder` (`:551`). `coverBrand` ist mit P123 weg,
-      // das rote Schild gibt es auf dem Deckel nicht mehr. `chaptersTotal` ist seit P63 durch `wallet.totalInCity` ersetzt.
+      // das rote Schild gibt es auf dem Deckel nicht mehr. `chaptersTotal`
+      // ist seit P63 durch `wallet.totalInCity` ersetzt.
       //
       // Hartcodiertes Deutsch der Quelle ist ein Defekt und keine Parität
       // (E-61): die englische Karte trägt einen eigenen Wortlaut. Welche

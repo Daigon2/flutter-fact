@@ -14,6 +14,7 @@ import 'package:fact_app/features/collection/presentation/widgets/library_chapte
 import 'package:fact_app/features/collection/presentation/widgets/library_cover_view.dart';
 import 'package:fact_app/features/collection/presentation/widgets/library_gap_row.dart';
 import 'package:fact_app/features/collection/presentation/widgets/library_header_card.dart';
+import 'package:fact_app/features/collection/presentation/widgets/library_more_cities.dart';
 import 'package:fact_app/features/collection/presentation/widgets/library_reader_footer.dart';
 import 'package:fact_app/features/collection/presentation/widgets/library_reader_view.dart';
 import 'package:fact_app/features/collection/presentation/widgets/library_saved_section.dart';
@@ -110,6 +111,19 @@ void main() {
         ),
       ),
     );
+    await tester.pumpAndSettle();
+  }
+
+  /// Öffnet einen Band, aus dem Regal oder unter „weitere Städte“.
+  Future<void> openVolume(WidgetTester tester, String key) async {
+    final Finder spine = find.byKey(LibraryBookSpine.spineKey(key));
+    if (spine.evaluate().isEmpty) {
+      await tester.tap(find.byKey(LibraryMoreCities.toggleKey));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(LibraryMoreCities.cityKey(key)));
+    } else {
+      await tester.tap(spine);
+    }
     await tester.pumpAndSettle();
   }
 
@@ -375,7 +389,7 @@ void main() {
     expect(find.text('2 Städte'), findsOneWidget);
   });
 
-  testWidgets('jede Stadt mit Fakten bekommt einen Band, in Regalfolge', (
+  testWidgets('jede Stadt mit Gesammeltem bekommt einen Band, in Regalfolge', (
     tester,
   ) async {
     await pumpPage(
@@ -384,10 +398,14 @@ void main() {
         factWith(id: 1, city: 'Rom'),
         factWith(id: 2, city: 'München'),
         factWith(id: 3, city: 'Bologna'),
+        factWith(id: 4, city: 'Weimar'),
       ],
+      collected: <int>[1, 2, 3],
     );
 
     expect(find.byType(LibraryBookSpine), findsNWidgets(3));
+    expect(find.text('1 weitere Stadt entdecken'), findsOneWidget);
+    expect(find.text('3 Städte'), findsOneWidget);
     // Die Regalfolge der Quelle: München ist Band 1, Rom Band 2, Bologna
     // Band 8.
     final double muenchen = tester
@@ -411,6 +429,7 @@ void main() {
         factWith(id: 1, city: 'München'),
         factWith(id: 3, city: 'Rom'),
       ],
+      collected: <int>[1, 3],
       cover: const LibraryCover(from: '#1F2A44', to: '#0E1424'),
     );
 
@@ -633,8 +652,7 @@ void main() {
 
       expect(find.byKey(LibraryCoverView.coverKey), findsNothing);
 
-      await tester.tap(find.byKey(LibraryBookSpine.spineKey('rom')));
-      await tester.pumpAndSettle();
+      await openVolume(tester, 'rom');
 
       expect(find.byKey(LibraryCoverView.coverKey), findsOneWidget);
       // Der aufgeschlagene Band ist der angetippte und nicht der erste.
@@ -645,8 +663,7 @@ void main() {
     testWidgets('der Zurück-Weg führt in die Bibliothek', (tester) async {
       await pumpPage(tester, facts: <Fact>[factWith(id: 1, city: 'München')]);
 
-      await tester.tap(find.byKey(LibraryBookSpine.spineKey('muenchen')));
-      await tester.pumpAndSettle();
+      await openVolume(tester, 'muenchen');
       await tester.tap(find.byKey(LibraryCoverView.backKey));
       await tester.pumpAndSettle();
 
@@ -670,8 +687,7 @@ void main() {
         collected: <int>[1, 2, 4],
       );
 
-      await tester.tap(find.byKey(LibraryBookSpine.spineKey('muenchen')));
-      await tester.pumpAndSettle();
+      await openVolume(tester, 'muenchen');
 
       expect(
         find.descendant(
@@ -698,8 +714,7 @@ void main() {
       // flackerte der ganze Deckel für eine von drei Zahlen.
       await pumpPage(tester, facts: <Fact>[factWith(id: 1, city: 'München')]);
 
-      await tester.tap(find.byKey(LibraryBookSpine.spineKey('muenchen')));
-      await tester.pump();
+      await openVolume(tester, 'muenchen');
 
       expect(find.byKey(LibraryCoverView.coverKey), findsOneWidget);
       expect(
@@ -727,16 +742,14 @@ void main() {
         onFindOnMap: asked.add,
       );
 
-      await tester.tap(find.byKey(LibraryBookSpine.spineKey('rom')));
-      await tester.pumpAndSettle();
+      await openVolume(tester, 'rom');
       expect(find.byKey(LibraryCoverView.chaptersKey), findsNothing);
       await tester.tap(find.byKey(LibraryGapRow.buttonKey));
       expect(asked, <String>['rom']);
 
       await tester.tap(find.byKey(LibraryCoverView.backKey));
       await tester.pumpAndSettle();
-      await tester.tap(find.byKey(LibraryBookSpine.spineKey('muenchen')));
-      await tester.pumpAndSettle();
+      await openVolume(tester, 'muenchen');
       await tester.tap(find.byKey(LibraryCoverView.chaptersKey));
       await tester.pumpAndSettle();
       expect(
@@ -763,15 +776,13 @@ void main() {
             key == 'muenchen' ? const Text('gelesen in München') : null,
       );
 
-      await tester.tap(find.byKey(LibraryBookSpine.spineKey('rom')));
-      await tester.pumpAndSettle();
+      await openVolume(tester, 'rom');
       expect(find.byKey(LibraryCoverView.introKey), findsNothing);
       expect(find.text('gelesen in München'), findsNothing);
 
       await tester.tap(find.byKey(LibraryCoverView.backKey));
       await tester.pumpAndSettle();
-      await tester.tap(find.byKey(LibraryBookSpine.spineKey('muenchen')));
-      await tester.pumpAndSettle();
+      await openVolume(tester, 'muenchen');
       expect(find.text('gelesen in München'), findsOneWidget);
       await tester.tap(find.byKey(LibraryCoverView.introKey));
       expect(intros, <String>['muenchen']);
@@ -779,7 +790,7 @@ void main() {
   });
 
   group('Der Weg zum Inhaltsverzeichnis, Schritt 47', () {
-    testWidgets('vom Deckel führt „Alle Kapitel" in die Kapitelliste', (
+    testWidgets('vom Deckel führt „Buch aufschlagen“ in die Kapitelliste', (
       tester,
     ) async {
       await pumpPage(
@@ -791,8 +802,7 @@ void main() {
         collected: <int>[1],
       );
 
-      await tester.tap(find.byKey(LibraryBookSpine.spineKey('muenchen')));
-      await tester.pumpAndSettle();
+      await openVolume(tester, 'muenchen');
       await tester.tap(find.byKey(LibraryCoverView.chaptersKey));
       await tester.pumpAndSettle();
 
@@ -800,7 +810,10 @@ void main() {
       expect(find.byKey(LibraryCoverView.coverKey), findsNothing);
       // Das Kapitel mit dem gesammelten Fakt ist offen, das andere nicht.
       expect(find.text('Historisch'), findsOneWidget);
-      expect(find.text('noch nicht entdeckt'), findsOneWidget);
+      expect(
+        find.text('Noch nicht entdeckt · 1 Geschichte wartet'),
+        findsOneWidget,
+      );
     });
 
     testWidgets('vom Inhaltsverzeichnis führt der Weg auf denselben Deckel', (
@@ -811,8 +824,7 @@ void main() {
       // der Stadt, die man eben offen hatte.
       await pumpPage(tester, facts: <Fact>[factWith(id: 1, city: 'Rom')]);
 
-      await tester.tap(find.byKey(LibraryBookSpine.spineKey('rom')));
-      await tester.pumpAndSettle();
+      await openVolume(tester, 'rom');
       await tester.tap(find.byKey(LibraryCoverView.chaptersKey));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(LibraryChaptersView.backKey));
@@ -836,8 +848,7 @@ void main() {
         collected: <int>[1, 2],
       );
 
-      await tester.tap(find.byKey(LibraryBookSpine.spineKey('rom')));
-      await tester.pumpAndSettle();
+      await openVolume(tester, 'rom');
       await tester.tap(find.byKey(LibraryCoverView.chaptersKey));
       await tester.pumpAndSettle();
 
@@ -851,7 +862,10 @@ void main() {
       // Und das Kapitel „Fun" ist verschlossen, weil sein Fakt nicht
       // gesammelt ist.
       expect(find.text('Mythos'), findsOneWidget);
-      expect(find.text('noch nicht entdeckt'), findsOneWidget);
+      expect(
+        find.text('Noch nicht entdeckt · 1 Geschichte wartet'),
+        findsOneWidget,
+      );
     });
 
     testWidgets('eine Kapitelkarte öffnet den Lesemodus', (tester) async {
@@ -861,8 +875,7 @@ void main() {
         collected: <int>[1],
       );
 
-      await tester.tap(find.byKey(LibraryBookSpine.spineKey('muenchen')));
-      await tester.pumpAndSettle();
+      await openVolume(tester, 'muenchen');
       await tester.tap(find.byKey(LibraryCoverView.chaptersKey));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(LibraryChaptersView.chapterKey('hist')));
@@ -884,8 +897,7 @@ void main() {
         tester.element(find.byType(CollectionPage)),
       );
 
-      await tester.tap(find.byKey(LibraryBookSpine.spineKey('muenchen')));
-      await tester.pumpAndSettle();
+      await openVolume(tester, 'muenchen');
       await tester.tap(find.byKey(LibraryCoverView.chaptersKey));
       await tester.pumpAndSettle();
       expect(container.read(readDaysProvider), isEmpty);
@@ -910,8 +922,7 @@ void main() {
         collected: <int>[41, 7],
       );
 
-      await tester.tap(find.byKey(LibraryBookSpine.spineKey('muenchen')));
-      await tester.pumpAndSettle();
+      await openVolume(tester, 'muenchen');
       await tester.tap(find.byKey(LibraryCoverView.chaptersKey));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(LibraryChaptersView.chapterKey('hist')));
@@ -945,8 +956,7 @@ void main() {
         collected: <int>[1, 2, 3, 4],
       );
 
-      await tester.tap(find.byKey(LibraryBookSpine.spineKey('muenchen')));
-      await tester.pumpAndSettle();
+      await openVolume(tester, 'muenchen');
       await tester.tap(find.byKey(LibraryCoverView.chaptersKey));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(LibraryChaptersView.chapterKey('myth')));
@@ -972,8 +982,7 @@ void main() {
         collected: <int>[1],
       );
 
-      await tester.tap(find.byKey(LibraryBookSpine.spineKey('muenchen')));
-      await tester.pumpAndSettle();
+      await openVolume(tester, 'muenchen');
       await tester.tap(find.byKey(LibraryCoverView.chaptersKey));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(LibraryChaptersView.chapterKey('hist')));
@@ -996,8 +1005,7 @@ void main() {
         collected: <int>[1],
       );
 
-      await tester.tap(find.byKey(LibraryBookSpine.spineKey('muenchen')));
-      await tester.pumpAndSettle();
+      await openVolume(tester, 'muenchen');
       await tester.tap(find.byKey(LibraryCoverView.chaptersKey));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(LibraryChaptersView.chapterKey('myth')));
@@ -1043,8 +1051,7 @@ void main() {
         facts: <Fact>[factWith(id: 1, city: 'München')],
         collected: <int>[1],
       );
-      await tester.tap(find.byKey(LibraryBookSpine.spineKey('muenchen')));
-      await tester.pumpAndSettle();
+      await openVolume(tester, 'muenchen');
       await tester.tap(find.byKey(LibraryCoverView.chaptersKey));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(LibraryChaptersView.chapterKey('hist')));
@@ -1120,8 +1127,7 @@ void main() {
 
     testWidgets('vom Deckel', (tester) async {
       await pumpCounted(tester);
-      await tester.tap(find.byKey(LibraryBookSpine.spineKey('muenchen')));
-      await tester.pumpAndSettle();
+      await openVolume(tester, 'muenchen');
       expect(find.byKey(LibraryCoverView.coverKey), findsOneWidget);
 
       requests.bump();
@@ -1135,8 +1141,7 @@ void main() {
       tester,
     ) async {
       await pumpCounted(tester);
-      await tester.tap(find.byKey(LibraryBookSpine.spineKey('muenchen')));
-      await tester.pumpAndSettle();
+      await openVolume(tester, 'muenchen');
       await tester.tap(find.byKey(LibraryCoverView.chaptersKey));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(LibraryChaptersView.chapterKey('hist')));
@@ -1151,8 +1156,7 @@ void main() {
 
       // Der Leser ist ganz zu, nicht nur verdeckt: derselbe Band öffnet
       // wieder auf dem Deckel.
-      await tester.tap(find.byKey(LibraryBookSpine.spineKey('muenchen')));
-      await tester.pumpAndSettle();
+      await openVolume(tester, 'muenchen');
       expect(find.byKey(LibraryCoverView.coverKey), findsOneWidget);
     });
 
@@ -1160,8 +1164,7 @@ void main() {
       tester,
     ) async {
       await pumpCounted(tester);
-      await tester.tap(find.byKey(LibraryBookSpine.spineKey('muenchen')));
-      await tester.pumpAndSettle();
+      await openVolume(tester, 'muenchen');
 
       // Derselbe Wert, also kein erneuter Tipp: zum Beispiel ein Neuaufbau
       // nach einem Sprachwechsel.

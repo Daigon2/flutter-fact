@@ -93,6 +93,7 @@ class CollectionPage extends ConsumerStatefulWidget {
     this.onReplayIntro,
     this.readSlotFor,
     this.moderation,
+    this.currentCityKey,
     super.key,
   });
 
@@ -114,6 +115,10 @@ class CollectionPage extends ConsumerStatefulWidget {
   /// `moderation`; die App-Komposition reicht es hinein (Regel 8), wie in
   /// die Akte.
   final Widget? Function(Fact fact)? moderation;
+
+  /// Der Bandschlüssel der Stadt, die die Karte gerade zeigt. Ihr Buch steht im
+  /// Regal, solange noch nichts gesammelt ist (P123). Gehört `city`.
+  final String? currentCityKey;
 
   /// Wie oft der Reisebuch-Tab erneut angetippt wurde, während er aktiv war.
   ///
@@ -289,44 +294,50 @@ class _CollectionPageState extends ConsumerState<CollectionPage> {
     return _library(colors, volumes);
   }
 
-  Widget _library(FactColors colors, List<LibraryVolume>? volumes) =>
-      ColoredBox(
-        color: colors.bg,
-        child: SafeArea(
-          child: SingleChildScrollView(
-            key: CollectionPage.scrollKey,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: <Widget>[
-                LibraryHeaderCard(
-                  collectedCount: ref.watch(collectedFactCountProvider),
-                  cityCount: ref.watch(knownCityCountProvider),
-                  rank: widget.ownRank,
-                  onRankTap: widget.onOpenRanking,
-                  medalsEarned: widget.medalsEarned,
+  Widget _library(FactColors colors, List<LibraryVolume>? volumes) {
+    final shelf = libraryShelfSplit(
+      volumes ?? const <LibraryVolume>[],
+      currentCityKey: widget.currentCityKey,
+    );
+    return ColoredBox(
+      color: colors.bg,
+      child: SafeArea(
+        child: SingleChildScrollView(
+          key: CollectionPage.scrollKey,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              LibraryHeaderCard(
+                collectedCount: ref.watch(collectedFactCountProvider),
+                cityCount: ref.watch(knownCityCountProvider),
+                rank: widget.ownRank,
+                onRankTap: widget.onOpenRanking,
+                medalsEarned: widget.medalsEarned,
+              ),
+              ?widget.todaySlot,
+              if (volumes == null) _loadFailed(colors),
+              LibraryShelfView(
+                volumes: shelf.onShelf,
+                moreVolumes: shelf.more,
+                onOpenVolume: (LibraryVolume volume) => setState(() {
+                  _openCityKey = volume.cityKey;
+                  _view = _LibraryView.cover;
+                }),
+              ),
+              LibrarySavedSection(onOpen: _openSaved),
+              ?widget.myStoriesSlot,
+              if (widget.medalSlot case final Widget medals)
+                Padding(
+                  key: CollectionPage.medalsKey,
+                  padding: const EdgeInsets.fromLTRB(18, 6, 18, 12),
+                  child: medals,
                 ),
-                ?widget.todaySlot,
-                if (volumes == null) _loadFailed(colors),
-                LibraryShelfView(
-                  volumes: volumes ?? const <LibraryVolume>[],
-                  onOpenVolume: (LibraryVolume volume) => setState(() {
-                    _openCityKey = volume.cityKey;
-                    _view = _LibraryView.cover;
-                  }),
-                ),
-                LibrarySavedSection(onOpen: _openSaved),
-                ?widget.myStoriesSlot,
-                if (widget.medalSlot case final Widget medals)
-                  Padding(
-                    key: CollectionPage.medalsKey,
-                    padding: const EdgeInsets.fromLTRB(18, 6, 18, 12),
-                    child: medals,
-                  ),
-              ],
-            ),
+            ],
           ),
         ),
-      );
+      ),
+    );
+  }
 
   /// Ohne diesen Satz sähe das leere Regal aus, als wäre nichts gesammelt.
   Widget _loadFailed(FactColors colors) {
