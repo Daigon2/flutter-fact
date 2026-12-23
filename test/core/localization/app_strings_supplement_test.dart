@@ -1500,4 +1500,18 @@ void main() {
       });
     },
   );
+
+  test('Tipps kosten keine Coins, die Coin-Blase behauptet das auch nicht '
+      '(P121, E-568)', () {
+    final String de = AppStrings.of(AppLanguage.de).text(
+      'map.coinsWithAccount',
+    );
+    final String en = AppStrings.of(AppLanguage.en).text(
+      'map.coinsWithAccount',
+    );
+    expect(de, isNot(contains('Tipps')));
+    expect(de, contains('gelöste Rätsel'));
+    expect(en, isNot(contains('hint')));
+    expect(en, contains('solving puzzles'));
+  });
 }

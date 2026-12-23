@@ -79,8 +79,8 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     // stimmt das nicht.
     'map.coinsWithAccount':
         'Coins bekommst du für jede Geschichte, die du vor Ort mit deinem '
-        'Konto sammelst. Du gibst sie für Tipps bei Rätseln und im Kiosk im '
-        'Profil aus. Coins sind Spielgeld, kein echtes Geld.',
+        'Konto sammelst, und für gelöste Rätsel. Ausgeben kannst du sie im '
+        'Kiosk im Profil. Coins sind Spielgeld, kein echtes Geld.',
     'map.coinsGuest':
         'Coins bekommst du erst mit einem Konto. Was du bis dahin sammelst, '
         'nimmst du mit, nachträglich gibt es dafür aber keine Coins. Coins '
@@ -1583,7 +1583,7 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'map.levelUnknownAria': 'Level not known yet',
     'map.coinsWithAccount':
         'You earn coins for every story you collect on the spot with your '
-        'account. Spend them on puzzle hints and in the kiosk in your '
+        'account, and for solving puzzles. Spend them in the kiosk in your '
         'profile. Coins are play money, not real money.',
     'map.coinsGuest':
         'You only earn coins with an account. What you collect until then '
