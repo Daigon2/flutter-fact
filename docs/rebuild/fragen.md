@@ -821,14 +821,33 @@ Antwort warten solche Geschichten als „In Prüfung“, und die App sagt das vo
 „Hier gibt es noch keine FACT-Stadt. Einreichen kannst du trotzdem, die Redaktion
 entscheidet.“ Ich schreibe die Migration nach deinem Ja, als PR zur Prüfung.
 
+### D37 Statistik für vier kleine Tabellen nach jeder Änderung?
+**Lage (P114, E-323):** Postgres unterschätzt die Fakten stark, weil `app.cities`,
+`app.city_texts`, `app.category_texts` und `app.city_zones` keine Statistik haben. Von
+selbst entsteht sie erst nach rund 50 Änderungen. Mit Statistik fällt eine Abfrage von
+1,3 auf 0,47 Sekunden, ein Index bringt nichts.
+
+**Empfehlung:** `autovacuum_analyze_threshold = 0` und `autovacuum_analyze_scale_factor = 0`
+für diese vier Tabellen, zusammen mit den neuen Fakten. Das SQL steht in
+`docs/rebuild/p113-echter-server.md`. Eilt nicht, bei 10.000 Fakten geht es auch ohne.
+Nach deinem Ja schreibe ich die Migration.
+
 ## An Janek
+
+### J110 Ab wann lädt die App nur noch die gewählte Stadt?
+**Lage (P114, E-324):** Heute lädt die App beim Start die Fakten aller Städte. Bei 10.000
+Fakten wären das rund 50 MB, bevor sie für die Übertragung verkleinert werden. Unterwegs
+im Mobilnetz ist das zu viel. Reisebuch und Stadtübersicht rechnen aber mit allen
+Städten, sie müssten umgebaut werden.
+
+**Empfehlung:** Für den Start mit München so lassen. Umbauen, bevor es 5000 Fakten sind,
+als eigenes Paket.
 
 ### J109 Fakten anders nachladen, bevor es viele werden?
 **Lage (P113, E-322):** Die App lädt Fakten seitenweise und zählt dabei jedes Mal von vorn.
 Bei ein paar tausend Fakten wird das zu langsam, Gäste bekämen dann eine Fehlermeldung.
 
-**Empfehlung:** ja, als kleines Paket (P114), vor den ersten 2000 Fakten. Zu sehen ist
-davon nichts.
+**Empfehlung, so gebaut (P114, 23.12.2026):** ja. Zu sehen ist davon nichts.
 
 ### J108 Darf die App sagen, dass es zu einer Adresse schon ein Konto gibt?
 **Lage (P113, E-321):** Wer sich mit einer schon benutzten Adresse registriert, bekam

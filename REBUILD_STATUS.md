@@ -5823,7 +5823,9 @@ eine Fundstelle.
 | E-317 | **Vier Dialoge waren rosa statt creme**: Hinweis der Redaktion, Geschichte kam zurück, Geschichte löschen, Rätsel überspringen. `AlertDialog` nahm Materials Farbe aus dem Seed-Rot, die übrigen Dialoge setzen ihre selbst. | 3 | behoben (P112), `dialogTheme` in `app_theme.dart` |
 | E-320 | **Ein abgelaufenes Token kommt als `PGRST303`, und das kannte die Datenquelle der Fakten nicht.** | 3 | behoben (P113) |
 | E-321 | **Wer sich mit einer schon bestätigten Adresse noch einmal registriert, sollte auf eine Mail warten, die nie kommt.** Bei Bestätigungspflicht meldet GoTrue keinen Fehler, sondern einen erfundenen Nutzer ohne `identities`. Lokal gemessen. | 1 | behoben (P113), Verhalten J108 |
-| E-322 | **Fakten laden mit `OFFSET`, das wird mit jeder Seite langsamer.** Gäste haben je Anfrage drei Sekunden. Bei 10.000 Fakten braucht die Seite ab 8000 lokal 3,5 Sekunden, bei 2000 sind es 0,4 bis 0,6. | 2 | offen, P114 |
+| E-322 | **Fakten laden mit `OFFSET`, das wird mit jeder Seite langsamer.** Gäste haben je Anfrage drei Sekunden. Bei 10.000 Fakten braucht die Seite ab 8000 lokal 3,5 Sekunden, bei 2000 sind es 0,4 bis 0,6. | 2 | behoben (P114) |
+| E-323 | **Der Server verknüpft für jede Seite alle übrigen Fakten, bevor er sortiert.** Vier kleine Tabellen haben keine Statistik, ein Index hilft nicht. Bei 10.000 Fakten rund 0,5 Sekunden je Seite. | 3 | offen, D37 |
+| E-324 | **Die App lädt immer die Fakten aller Städte**, rund 5 KB je Fakt. Bei 10.000 Fakten sind das 50 MB vor der Komprimierung. | 2 | offen, J110 |
 
 ## Wie Tests hier blind werden
 

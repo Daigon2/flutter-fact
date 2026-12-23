@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:fact_app/features/facts/application/collected_facts_providers.dart';
 import 'package:fact_app/features/facts/application/fact_providers.dart';
 import 'package:fact_app/features/facts/domain/entities/fact.dart';
 import 'package:fact_app/features/facts/domain/entities/fact_batch.dart';
@@ -63,6 +66,41 @@ void main() {
       throwsA(isA<FactBackendUnreachable>()),
     );
     expect(repository.watchFacts, throwsA(isA<FactBackendUnreachable>()));
+  });
+
+  test('wechselt das Konto mitten im Laden, zählt nur der neue Lauf', () async {
+    final List<Completer<FactBatch>> runs = <Completer<FactBatch>>[];
+    final accountProvider = NotifierProvider<_Account, String?>(_Account.new);
+    final ProviderContainer container = ProviderContainer(
+      overrides: [
+        factRepositoryProvider.overrideWithValue(_PendingRepository(runs)),
+        collectedFactsAccountProvider.overrideWith(
+          (ref) => ref.watch(accountProvider),
+        ),
+      ],
+    );
+    addTearDown(container.dispose);
+    container.listen(allFactsProvider, (_, _) {});
+    FactBatch batchOf(int id) => FactBatch(
+      facts: <Fact>[
+        Fact(
+          id: FactId(id),
+          content: const FactText(title: 'Die Glyptothek'),
+        ),
+      ],
+      report: FactImportReport.clean,
+    );
+
+    container.read(accountProvider.notifier).change('anna');
+    await container.pump();
+    expect(runs, hasLength(2));
+    runs[1].complete(batchOf(2));
+    await container.pump();
+    runs[0].complete(batchOf(1));
+    await container.pump();
+
+    final List<Fact> facts = await container.read(allFactsProvider.future);
+    expect(facts.single.id, const FactId(2));
   });
 
   group('factByIdProvider', () {
@@ -166,6 +204,26 @@ void main() {
       }
     });
   });
+}
+
+class _Account extends Notifier<String?> {
+  @override
+  String? build() => null;
+
+  void change(String? account) => state = account;
+}
+
+/// Ein Repository, dessen Läufe der Test einzeln beendet.
+class _PendingRepository extends _RecordingFactRepository {
+  _PendingRepository(this.runs) : super(const <FactId, Fact>{});
+
+  final List<Completer<FactBatch>> runs;
+
+  @override
+  Future<FactBatch> fetchFacts({FactQuery query = FactQuery.all}) {
+    runs.add(Completer<FactBatch>());
+    return runs.last.future;
+  }
 }
 
 /// Ein Repository, das sich merkt, wonach gefragt wurde.

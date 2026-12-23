@@ -49,6 +49,55 @@ void main() {
     timeout: const Timeout(Duration(seconds: 10)),
   );
 
+  // Gemessen gegen PostgREST 16.1 (P113, E-320): ein abgelaufenes Token kommt
+  // als PGRST303, eines mit falscher Signatur als PGRST301.
+  for (final (String code, String message) in <(String, String)>[
+    ('PGRST301', 'No suitable key or wrong key type'),
+    ('PGRST303', 'JWT expired'),
+  ]) {
+    test('$code heißt: nicht angemeldet', () async {
+      final SupabaseClient client = clientWith(
+        (http.Request request) async => json(request, 401, <String, Object?>{
+          'code': code,
+          'message': message,
+        }),
+      );
+
+      await expectLater(
+        SupabaseFactRemoteDataSource(client).fetchFactById(1),
+        throwsA(
+          isA<FactAccessDenied>().having(
+            (FactAccessDenied failure) => failure.code,
+            'code',
+            code,
+          ),
+        ),
+      );
+    });
+  }
+
+  test('eine Seite fragt nach der letzten Kennung, nie mit OFFSET '
+      '(E-322)', () async {
+    final List<Map<String, String>> queries = <Map<String, String>>[];
+    final SupabaseFactRemoteDataSource source = SupabaseFactRemoteDataSource(
+      clientWith((http.Request request) async {
+        queries.add(request.url.queryParameters);
+        return json(request, 200, <Object?>[]);
+      }),
+    );
+
+    await source.fetchPublishedFactPage(after: null, pageSize: 500);
+    await source.fetchPublishedFactPage(after: 742, pageSize: 500);
+
+    for (final Map<String, String> query in queries) {
+      expect(query['order'], startsWith('id.asc'));
+      expect(query['limit'], '500');
+      expect(query, isNot(contains('offset')));
+    }
+    expect(queries.first, isNot(contains('id')));
+    expect(queries.last['id'], 'gt.742');
+  });
+
   group('get_my_archived_facts (P96)', () {
     test(
       'ruft die Funktion ohne Argumente und reicht die Liste durch',

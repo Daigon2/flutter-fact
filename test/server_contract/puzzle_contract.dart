@@ -11,12 +11,19 @@ import 'support/world.dart';
 /// Rätsel beantworten, Hinweise öffnen, einmal belohnt werden.
 void puzzleContract(World Function() world) {
   late Device dora;
+
+  /// Nur Rätsel mit getippter Antwort. Die Reihenfolge ist nach jedem
+  /// `db reset` eine andere, und bei Auswahl oder Zahl ist „ganz falsch“ für
+  /// den Server unlesbar statt falsch.
   late List<Solution> withHints;
 
   setUpAll(() async {
     dora = await world().person('dora');
     withHints = world().solutions
-        .where((Solution s) => s.language == 'de' && s.hints >= 3)
+        .where(
+          (Solution s) =>
+              s.language == 'de' && s.kind == 'text' && s.hints >= 3,
+        )
         .toList();
   });
 
@@ -75,7 +82,7 @@ void puzzleContract(World Function() world) {
 
   test('jede Art von Antwort wird auf Deutsch und Englisch erkannt', () async {
     final Set<String> used = <String>{
-      for (final Solution s in withHints.take(4)) s.versionId,
+      for (final Solution s in withHints.take(7)) s.versionId,
     };
     for (final String language in <String>['de', 'en']) {
       for (final String kind in <String>['choice', 'text', 'count']) {

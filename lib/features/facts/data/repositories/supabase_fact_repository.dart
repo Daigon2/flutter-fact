@@ -25,27 +25,22 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// 3. den Stadtfilter anwenden und den Bericht melden.
 class SupabaseFactRepository implements FactRepository {
   /// [dataSource] liest, [mapper] übersetzt, [diagnostics] nimmt den Bericht.
+  ///
+  /// Die Seitengröße ist nur für Tests verstellbar; die App nimmt [pageSize].
   SupabaseFactRepository({
     required this._dataSource,
     this._mapper = const FactMapper(),
     this._diagnostics = const SilentDiagnosticSink(),
+    this._pageSize = pageSize,
   });
 
   /// Zeilen pro Anfrage.
   ///
-  /// PostgREST liefert ohne `Range` höchstens 1000 Zeilen, und München hat rund
-  /// 600 Fakten. Ohne Seitenbildung wäre die Grenze also schon in Sicht und
-  /// würde ohne Fehlermeldung zuschlagen: die Liste wäre einfach kürzer. Die
-  /// PWA nimmt aus demselben Grund dieselbe Seitengröße
-  /// (`02_Frontend/app/api.jsx:120`).
-  static const int pageSize = 1000;
-
-  /// Notbremse gegen eine Endlosschleife.
-  ///
-  /// Sollte das Backend je eine volle Seite liefern, ohne dass der Offset
-  /// wirkt, bricht der Lauf nach dieser Zahl von Seiten ab und meldet es,
-  /// statt Speicher zu füllen, bis die App stirbt.
-  static const int maxPages = 50;
+  /// PostgREST liefert höchstens 1000 Zeilen und schneidet den Rest ohne
+  /// Meldung ab. Die Hälfte, weil Gäste je Anfrage nur drei Sekunden haben:
+  /// 1000 Zeilen brauchten bei 10.000 Fakten schon auf dem Entwicklungsrechner
+  /// bis zu 1,5 Sekunden (P114).
+  static const int pageSize = 500;
 
   /// Name des Ereignisses, unter dem Datenmängel gemeldet werden.
   static const String defectEventName = 'facts.mapping_defects';
@@ -60,37 +55,49 @@ class SupabaseFactRepository implements FactRepository {
   final FactRemoteDataSource _dataSource;
   final FactMapper _mapper;
   final DiagnosticSink _diagnostics;
+  final int _pageSize;
 
+  /// Geblättert wird nach der letzten Kennung und nicht mit `OFFSET` (E-322).
+  /// Der Server rechnete sonst jede übersprungene Zeile mit, und ein Fakt, der
+  /// zwischen zwei Seiten archiviert wird, ließe einen anderen durchfallen.
+  ///
+  /// Scheitert eine Seite, scheitert der ganze Lauf: eine unvollständige Karte
+  /// sähe aus wie eine richtige.
   @override
   Future<FactBatch> fetchFacts({FactQuery query = FactQuery.all}) async {
     final facts = <Fact>[];
     final defects = <FactDefect>[];
+    int? after;
 
-    for (var page = 0; page < maxPages; page++) {
+    while (true) {
       final raw = await _dataSource.fetchPublishedFactPage(
-        offset: page * pageSize,
-        pageSize: pageSize,
+        after: after,
+        pageSize: _pageSize,
       );
       final result = _mapper.mapRecords(raw);
-      facts.addAll(result.facts);
       defects.addAll(result.defects);
 
-      // Weniger Zeilen als angefragt heißt: das war die letzte Seite. Der Fall
-      // "gar keine Liste" liefert -1 und beendet die Schleife ebenfalls, denn
-      // eine weitere Seite anzufragen hätte dann keinen Sinn.
-      if (result.recordCount < pageSize) {
-        return _finish(facts: facts, defects: defects, query: query);
+      // Erst eine leere Seite ist das Ende. Eine kurze kann auch der Server
+      // gekürzt haben. "Gar keine Liste" liefert -1 und endet hier ebenfalls.
+      if (result.recordCount <= 0) {
+        break;
       }
+      final int? last = result.lastId;
+      if (last == null || (after != null && last <= after)) {
+        // Ohne Fortschritt liefe das endlos.
+        defects.add(
+          const FactDefect(
+            kind: FactDefectKind.unexpectedMappingError,
+            field: FactDefect.wholeRecord,
+            factReference: FactDefect.unknownReference,
+            encounteredType: 'Seite ohne Fortschritt',
+          ),
+        );
+        break;
+      }
+      facts.addAll(result.facts);
+      after = last;
     }
-
-    defects.add(
-      const FactDefect(
-        kind: FactDefectKind.unexpectedMappingError,
-        field: FactDefect.wholeRecord,
-        factReference: FactDefect.unknownReference,
-        encounteredType: 'Seitengrenze erreicht',
-      ),
-    );
     return _finish(facts: facts, defects: defects, query: query);
   }
 
