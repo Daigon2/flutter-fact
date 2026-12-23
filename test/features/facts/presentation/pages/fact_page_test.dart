@@ -2513,13 +2513,15 @@ void main() {
       expect(calls, 1);
     });
 
-    testWidgets('gesammelt: kein Knopf, das Banner ohne Zahl', (tester) async {
-      // `d7474cf`: das Banner sagte vorher `fact.xpCoins` mit fester Zahl,
-      // jetzt nur „Fakt entdeckt!" und das Reisebuch (`:621-635`).
+    testWidgets('gesammelt: kein Knopf, eine ruhige Zeile ohne Jubel '
+        '(P121, Fund 2)', (tester) async {
+      // Die Quelle jubelt hier mit 🎉 (`:621-635`), auch unter Geschichten
+      // über Verbrechen und Tote.
       await pumpFact(tester, fact: factFixture());
 
       expect(find.byKey(FactPage.collectButtonKey), findsNothing);
-      expect(find.text(stringsOf().text('fact.discovered')), findsOneWidget);
+      expect(find.text(stringsOf().text('fact.discovered')), findsNothing);
+      expect(find.textContaining('🎉'), findsNothing);
       expect(find.text(stringsOf().text('fact.inTravelBook')), findsOneWidget);
       expect(find.textContaining('+37'), findsNothing);
       expect(find.textContaining('+7'), findsNothing);
@@ -2533,7 +2535,7 @@ void main() {
         gate: FactCollectGate.collectable,
       );
 
-      expect(find.text(stringsOf().text('fact.discovered')), findsNothing);
+      expect(find.text(stringsOf().text('fact.inTravelBook')), findsNothing);
     });
 
     testWidgets('der Knopf hält das Blatt frei: 140 statt 80 unten', (

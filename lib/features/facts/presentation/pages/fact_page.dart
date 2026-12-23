@@ -7,7 +7,6 @@ import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/distance_text.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/typography.dart';
-import 'package:fact_app/core/widgets/css_gradient_geometry.dart';
 import 'package:fact_app/core/widgets/picture_credit.dart';
 import 'package:fact_app/core/widgets/primary_button.dart';
 import 'package:fact_app/features/facts/application/collected_facts_providers.dart';
@@ -1534,7 +1533,7 @@ class _FactPageState extends ConsumerState<FactPage> {
                 canReadAll: canReadAll,
               ),
             ),
-            if (collected) _discoveredBanner(look, palette, strings),
+            if (collected) _inTravelBookLine(palette, strings),
             if (canReadAll)
               ?widget.reactions?.call(
                 fact,
@@ -2019,79 +2018,39 @@ class _FactPageState extends ConsumerState<FactPage> {
     );
   }
 
-  /// Das Banner nach dem Sammeln, `:621-635`.
+  /// Unter einer gesammelten Geschichte: sie steht im Reisebuch.
   ///
-  /// **Ohne Zahl**, wie die ehrliche Münzanzeige der Quelle (`d7474cf`): ein
-  /// fester Wert wie `fact.xpCoins` stimmt nicht mit dem überein, was
-  /// gebucht wurde. Was gutgeschrieben ist, zeigt die Münzpille der Karte
-  /// mit dem Stand des Servers.
-  Widget _discoveredBanner(
-    FactCategory look,
-    FactDetailPalette palette,
-    AppStrings strings,
-  ) {
-    final ({Alignment begin, Alignment end}) gradient = cssLinearGradientEnds(
-      angleDegrees: 135,
-      box: const Size(320, 64),
-    );
-    return Padding(
-      // `marginBottom: 16`, `:626`.
-      padding: const EdgeInsets.only(bottom: 16),
-      child: _PopIn(
-        child: Container(
+  /// Die Quelle jubelt hier mit 🎉 und „Fakt entdeckt!“ (`:621-635`), auch
+  /// unter Geschichten über Verbrechen und Tote. Welche ernst sind, weiß die
+  /// App nicht, deshalb ist die Zeile bei allen ruhig (P121, E-503). Gefeiert
+  /// wird vorher auf der Karte, mit dem Münzflug.
+  Widget _inTravelBookLine(FactDetailPalette palette, AppStrings strings) =>
+      Padding(
+        // `marginBottom: 16`, `:626`.
+        padding: const EdgeInsets.only(bottom: 16),
+        child: Row(
           key: FactPage.discoveredKey,
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-          decoration: BoxDecoration(
-            // `linear-gradient(135deg, ${cat.color}18, transparent)` und
-            // `1px solid ${cat.color}30`, `:625-626`.
-            gradient: LinearGradient(
-              begin: gradient.begin,
-              end: gradient.end,
-              colors: <Color>[
-                look.color.withAlpha(0x18),
-                look.color.withAlpha(0),
-              ],
-            ),
-            border: Border.fromBorderSide(
-              BorderSide(color: look.color.withAlpha(0x30)),
-            ),
-            borderRadius: const BorderRadius.all(Radius.circular(16)),
-          ),
-          child: Row(
-            children: <Widget>[
-              const ExcludeSemantics(
-                child: Text('🎉', style: TextStyle(fontSize: 28)),
+          spacing: 8,
+          children: <Widget>[
+            ExcludeSemantics(
+              child: Icon(
+                Icons.check_circle_outline,
+                size: 18,
+                color: palette.ink3,
               ),
-              // `gap: 12`, `:624`.
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    Text(
-                      strings.text('fact.discovered'),
-                      style: FactTypography.emphasis.copyWith(
-                        fontSize: 15,
-                        color: palette.ink,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      strings.text('fact.inTravelBook'),
-                      style: FactTypography.bodyText.copyWith(
-                        fontSize: 13,
-                        color: palette.ink3,
-                      ),
-                    ),
-                  ],
+            ),
+            Expanded(
+              child: Text(
+                strings.text('fact.inTravelBook'),
+                style: FactTypography.bodyText.copyWith(
+                  fontSize: 14,
+                  color: palette.ink3,
                 ),
               ),
-            ],
-          ),
+            ),
+          ],
         ),
-      ),
-    );
-  }
+      );
 
   /// Ein Absatz mit Zitat-Hochziffern, `:407`.
   Widget _paragraph(String? text, FactDetailPalette palette, int sourceCount) {
@@ -2215,25 +2174,3 @@ class _FactPageState extends ConsumerState<FactPage> {
 /// Die Klammern, mit denen die Pipeline Bildunterschriften schreibt,
 /// `/^\[\s*|\s*\]$/g` in `screen-fact.jsx:420`.
 final RegExp _pipelineBrackets = RegExp(r'^\[\s*|\s*\]$');
-
-/// `popIn 0.4s cubic-bezier(.34,1.56,.64,1)`: von 85 Prozent und durchsichtig
-/// auf volle Größe. Bei reduzierter Bewegung steht das Kind sofort da.
-class _PopIn extends StatelessWidget {
-  const _PopIn({required this.child});
-
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) => TweenAnimationBuilder<double>(
-    tween: Tween<double>(begin: 0, end: 1),
-    duration: MediaQuery.disableAnimationsOf(context)
-        ? Duration.zero
-        : const Duration(milliseconds: 400),
-    curve: const Cubic(0.34, 1.56, 0.64, 1),
-    builder: (BuildContext context, double t, Widget? child) => Opacity(
-      opacity: t.clamp(0, 1),
-      child: Transform.scale(scale: 0.85 + 0.15 * t, child: child),
-    ),
-    child: child,
-  );
-}
