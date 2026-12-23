@@ -92,6 +92,112 @@ void main() {
     expect(find.text('Frage a'), findsNothing);
   });
 
+  group('die richtige Antwort sieht nie falsch aus (P121, E-559)', () {
+    final DailyQuestion plain = dailyQuestion('h');
+
+    Future<void> answer(
+      WidgetTester tester,
+      DailyFormat format,
+      String choice,
+    ) async {
+      server.feedResult = DailyFeed(
+        serverDay: FakeDailyRepository.day,
+        today: DailyEntry(
+          question: DailyQuestion(
+            storyId: plain.storyId,
+            versionId: plain.versionId,
+            format: format,
+            teaser: plain.teaser,
+            question: plain.question,
+            choices: plain.choices,
+          ),
+        ),
+      );
+      await pump(tester, page());
+      await tester.tap(find.byKey(DailyPage.choiceKey(choice)));
+      await tester.pumpAndSettle();
+    }
+
+    Color? borderOf(WidgetTester tester, String choice) => tester
+        .widget<OutlinedButton>(find.byKey(DailyPage.choiceKey(choice)))
+        .style!
+        .side!
+        .resolve(<WidgetState>{})!
+        .color;
+
+    Finder inChoice(String choice, String text) => find.descendant(
+      of: find.byKey(DailyPage.choiceKey(choice)),
+      matching: find.text(text),
+    );
+
+    testWidgets('das Erfundene gefunden: grün mit Haken, und „Richtig!“ steht '
+        'über der Geschichte', (WidgetTester tester) async {
+      await answer(tester, DailyFormat.odd, 'c2');
+      expect(borderOf(tester, 'c2'), DailyPage.green);
+      expect(inChoice('c2', '✓ Erfunden'), findsOneWidget);
+      expect(find.text('✓ Richtig!'), findsOneWidget);
+    });
+
+    testWidgets('danebengetippt: das Erfundene ist trotzdem grün, meine Wahl '
+        'nicht', (WidgetTester tester) async {
+      await answer(tester, DailyFormat.odd, 'c1');
+      expect(borderOf(tester, 'c2'), DailyPage.green);
+      expect(borderOf(tester, 'c1'), isNot(DailyPage.green));
+      expect(inChoice('c1', '✗ Dein Tipp'), findsOneWidget);
+      expect(find.text('✓ Richtig!'), findsNothing);
+      expect(find.text('Erfunden war: Ja'), findsOneWidget);
+    });
+
+    testWidgets('auch bei „Stimmt oder nicht?“ steht das Ergebnis unten', (
+      WidgetTester tester,
+    ) async {
+      await answer(tester, DailyFormat.trueFalse, 'c1');
+      expect(find.text('Richtig ist: Ja'), findsOneWidget);
+      await tester.pumpWidget(const SizedBox());
+      await answer(tester, DailyFormat.trueFalse, 'c2');
+      expect(find.text('✓ Richtig!'), findsOneWidget);
+    });
+
+    testWidgets('richtig geschätzt: die wahre Zahl steht trotzdem da', (
+      WidgetTester tester,
+    ) async {
+      server.feedResult = DailyFeed(
+        serverDay: FakeDailyRepository.day,
+        today: DailyEntry(
+          question: DailyQuestion(
+            storyId: plain.storyId,
+            versionId: plain.versionId,
+            format: DailyFormat.estimate,
+            teaser: plain.teaser,
+            question: plain.question,
+            minimum: 0,
+            maximum: 1000,
+            step: 10,
+            unit: 'Stufen',
+          ),
+        ),
+      );
+      await pump(tester, page());
+      await tester.tap(find.text('+'));
+      await tester.pump();
+      await tester.tap(find.text('Tipp abgeben'));
+      await tester.pumpAndSettle();
+      expect(
+        find.text('✓ Richtig! Du: 540 · Wirklich: 306 Stufen'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('wer überspringt, hat nichts falsch gemacht', (
+      WidgetTester tester,
+    ) async {
+      await pump(tester, page());
+      await tester.tap(find.byKey(DailyPage.skipKey));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('✗'), findsNothing);
+    });
+  });
+
   testWidgets('nach der Antwort vibriert das Handy, sonst nie (P131e)', (
     WidgetTester tester,
   ) async {

@@ -864,16 +864,18 @@ class _CardViewState extends ConsumerState<_CardView>
               Color fill = colors.surface;
               String? badge;
               if (isAnswer) {
-                border = odd ? colors.red : DailyPage.green;
-                ink = odd ? colors.redText : dailyGreenText(context);
-                fill = Color.alphaBlend(
-                  odd ? const Color(0x14E8380D) : const Color(0x1A16A34A),
-                  colors.bg,
-                );
-                badge = odd ? strings.text('daily.badge.fake') : '✓';
+                // Grün auch für das Erfundene (P121, E-559): es ist die
+                // gesuchte Antwort. Die Quelle malt es rot, und wer richtig
+                // lag, glaubte sich im Irrtum.
+                border = DailyPage.green;
+                ink = dailyGreenText(context);
+                fill = Color.alphaBlend(const Color(0x1A16A34A), colors.bg);
+                badge = odd ? '✓ ${strings.text('daily.badge.fake')}' : '✓';
               } else if (isMine) {
                 border = colors.ink3;
-                badge = answered ? strings.text('daily.badge.mine') : null;
+                badge = answered
+                    ? '✗ ${strings.text('daily.badge.mine')}'
+                    : null;
               }
               final TextStyle style = FactTypography.bodyText.copyWith(
                 fontSize: 15.5,
@@ -1174,6 +1176,9 @@ class _CardViewState extends ConsumerState<_CardView>
   }
 
   /// Die Zeile über der Geschichte (`resultLine`, `:803-816`).
+  ///
+  /// Anders als dort steht sie auch bei „Richtig!“ da (P121, E-559): der
+  /// Stempel oben rutscht aus dem Bild, sobald die Geschichte aufrückt.
   Widget? _resultLine(
     DailyRecord record,
     DailyQuestion question,
@@ -1194,37 +1199,47 @@ class _CardViewState extends ConsumerState<_CardView>
       return null;
     }
 
-    final String? text = switch (question.format) {
-      DailyFormat.estimate when record.number == null => strings.text(
-        'daily.res.answer',
-        params: <String, String>{'a': reveal.answerLabel ?? ''},
-      ),
-      DailyFormat.estimate => strings.text(
-        'daily.res.estimate',
-        params: <String, String>{
-          'you': dailyNumberText(record.number!, languageCode),
-          'real': reveal.answerLabel ?? '',
-        },
-      ),
-      DailyFormat.odd when record.correct != true => strings.text(
+    final num? guessed = record.number;
+    final String? compared =
+        question.format == DailyFormat.estimate && guessed != null
+        ? strings.text(
+            'daily.res.estimate',
+            params: <String, String>{
+              'you': dailyNumberText(guessed, languageCode),
+              'real': reveal.answerLabel ?? '',
+            },
+          )
+        : null;
+    if (record.correct ?? false) {
+      return Text(
+        <String>['✓ ${strings.text('daily.stamp.right')}', ?compared].join(' '),
+        style: FactTypography.emphasis.copyWith(
+          fontSize: 15,
+          color: dailyGreenText(context),
+        ),
+      );
+    }
+
+    final String text = switch (question.format) {
+      DailyFormat.estimate =>
+        compared ??
+            strings.text(
+              'daily.res.answer',
+              params: <String, String>{'a': reveal.answerLabel ?? ''},
+            ),
+      DailyFormat.odd => strings.text(
         'daily.res.odd',
         params: <String, String>{'a': label(reveal.correctChoiceId) ?? ''},
       ),
-      DailyFormat.city when record.correct != true => strings.text(
+      _ => strings.text(
         'daily.res.answer',
         params: <String, String>{'a': label(reveal.correctChoiceId) ?? ''},
       ),
-      _ => null,
     };
-    return text == null
-        ? null
-        : Text(
-            text,
-            style: FactTypography.bodyText.copyWith(
-              fontSize: 14,
-              color: colors.ink2,
-            ),
-          );
+    return Text(
+      text,
+      style: FactTypography.bodyText.copyWith(fontSize: 14, color: colors.ink2),
+    );
   }
 }
 
