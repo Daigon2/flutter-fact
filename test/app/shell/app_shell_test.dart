@@ -1,3 +1,5 @@
+import 'dart:async' show unawaited;
+
 import 'package:fact_app/app/app.dart';
 import 'package:fact_app/app/onboarding/onboarding_providers.dart';
 import 'package:fact_app/app/onboarding/tour_store.dart';
@@ -11,14 +13,20 @@ import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/features/challenges/presentation/pages/challenges_page.dart';
 import 'package:fact_app/features/collection/presentation/pages/collection_page.dart';
+import 'package:fact_app/features/collection/presentation/widgets/library_book_spine.dart';
+import 'package:fact_app/features/collection/presentation/widgets/library_cover_view.dart';
 import 'package:fact_app/features/discovery/presentation/pages/map_page.dart';
 import 'package:fact_app/features/facts/application/fact_providers.dart';
 import 'package:fact_app/features/facts/domain/entities/fact.dart';
+import 'package:fact_app/features/facts/domain/value_objects/fact_city.dart';
+import 'package:fact_app/features/facts/domain/value_objects/fact_id.dart';
+import 'package:fact_app/features/facts/domain/value_objects/fact_text.dart';
 import 'package:fact_app/features/facts/presentation/pages/fact_page.dart';
 import 'package:fact_app/features/identity/domain/first_launch_store.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/first_launch_providers.dart';
 import 'package:fact_app/features/profile/presentation/pages/profile_page.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -32,6 +40,7 @@ void main() {
   Future<void> pumpApp(
     WidgetTester tester, {
     AppLanguage language = AppLanguage.de,
+    List<Fact> facts = const <Fact>[],
   }) async {
     await tester.pumpWidget(
       ProviderScope(
@@ -57,7 +66,7 @@ void main() {
           // wiederholt Riverpod den gescheiterten Abruf über Sekunden, und der
           // Test endet mit einem offenen Zeitgeber (siehe
           // `challenges_page_test.dart`).
-          allFactsProvider.overrideWith((ref) async => const <Fact>[]),
+          allFactsProvider.overrideWith((ref) async => facts),
         ],
         child: const FactApp(),
       ),
@@ -347,6 +356,62 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(ProfilePage).hitTestable(), findsOneWidget);
     });
+  });
+
+  // P115, am Emulator gesehen: Buch offen, im Profil eine Seite geöffnet und
+  // geschlossen, zurück zum Buch. Flutter hatte Android zuletzt „hier gibt es
+  // kein Zurück“ gemeldet, und die Taste schloss die App.
+  testWidgets('Android fragt nach einem Tab-Wechsel weiter die App nach '
+      'Zurück', (tester) async {
+    final List<Object?> handlesBack = <Object?>[];
+    final TestDefaultBinaryMessenger messenger =
+        tester.binding.defaultBinaryMessenger;
+    messenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+      if (call.method == 'SystemNavigator.setFrameworkHandlesBack') {
+        handlesBack.add(call.arguments);
+      }
+      return null;
+    });
+    addTearDown(
+      () => messenger.setMockMethodCallHandler(SystemChannels.platform, null),
+    );
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await pumpApp(
+      tester,
+      facts: const <Fact>[
+        Fact(
+          id: FactId(1),
+          content: FactText(title: 'Alter Peter'),
+          city: FactCity('München'),
+        ),
+      ],
+    );
+
+    await tester.tap(tabLabel('Reisebuch'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(LibraryBookSpine.spineKey('muenchen')));
+    await tester.pumpAndSettle();
+    await tester.tap(tabLabel('Profil'));
+    await tester.pumpAndSettle();
+    final NavigatorState profile = Navigator.of(
+      tester.element(find.byType(ProfilePage)),
+    );
+    unawaited(
+      profile.push(
+        MaterialPageRoute<void>(builder: (_) => const SizedBox.expand()),
+      ),
+    );
+    await tester.pumpAndSettle();
+    profile.pop();
+    await tester.pumpAndSettle();
+    await tester.tap(tabLabel('Reisebuch'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(LibraryCoverView.coverKey), findsOneWidget);
+
+    expect(handlesBack.last, isTrue);
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.byKey(LibraryCoverView.coverKey), findsNothing);
   });
 
   group('Freiraum unter dem Inhalt', () {

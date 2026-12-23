@@ -27,6 +27,7 @@ import 'package:fact_app/features/facts/domain/value_objects/fact_city.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_id.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_text.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -951,6 +952,74 @@ void main() {
   // P32: der Reisebuch-Tab wird erneut angetippt. Die Shell zählt das und
   // reicht die Zahl als `overviewRequests` herein; die Seite kennt die Shell
   // nicht. `screen-wallet.jsx:1744-1754`: Leser zu, `view = 'library'`.
+  // P115, am Emulator gesehen: die Zurück-Taste schloss aus jeder Stufe des
+  // Buchs die ganze App. Sie geht jetzt denselben Weg wie „Zurück“ im Bild.
+  group('Die Zurück-Taste von Android (P115)', () {
+    late List<String> platformCalls;
+
+    Future<void> back(WidgetTester tester) async {
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+    }
+
+    setUp(() {
+      platformCalls = <String>[];
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(SystemChannels.platform, (call) async {
+            platformCalls.add(call.method);
+            return null;
+          });
+    });
+
+    tearDown(
+      () => TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(SystemChannels.platform, null),
+    );
+
+    testWidgets('geht Stufe für Stufe bis ins Regal und dann aus der App', (
+      tester,
+    ) async {
+      await pumpPage(
+        tester,
+        facts: <Fact>[factWith(id: 1, city: 'München')],
+        collected: <int>[1],
+      );
+      await tester.tap(find.byKey(LibraryBookSpine.spineKey('muenchen')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(LibraryCoverView.chaptersKey));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(LibraryChaptersView.chapterKey('hist')));
+      await tester.pumpAndSettle();
+      expect(find.byType(LibraryReaderView), findsOneWidget);
+
+      await back(tester);
+      expect(find.byKey(LibraryChaptersView.headerKey), findsOneWidget);
+      await back(tester);
+      expect(find.byKey(LibraryCoverView.coverKey), findsOneWidget);
+      await back(tester);
+      expect(find.byKey(LibraryShelfView.boxKey), findsOneWidget);
+      expect(platformCalls, isNot(contains('SystemNavigator.pop')));
+
+      await back(tester);
+      expect(platformCalls, contains('SystemNavigator.pop'));
+    });
+
+    testWidgets('aus „Gemerkt“ geht es zurück ins Regal', (tester) async {
+      await pumpPage(
+        tester,
+        facts: <Fact>[factWith(id: 1, city: 'München')],
+        collected: <int>[1],
+        saved: <int>[1],
+      );
+      await tester.tap(find.byKey(LibrarySavedSection.rowKey(1)));
+      await tester.pumpAndSettle();
+      expect(find.byType(LibraryReaderView), findsOneWidget);
+
+      await back(tester);
+      expect(find.byKey(LibraryShelfView.boxKey), findsOneWidget);
+    });
+  });
+
   group('Erneuter Tipp auf den Tab führt in die Bibliothek', () {
     late _OverviewCounter requests;
 

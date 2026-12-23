@@ -480,9 +480,14 @@ und Dairen und nie im Repository. Reihenfolge nach Vorlaufzeit.
   Erledigt am 23.12.2026 (`docs/rebuild/p111-name-und-muenzen.md`): Schalter „Mit meinem
   Namen“, ab Werk aus, nach der Freigabe jederzeit änderbar, „Erzählt von …“ an der
   Geschichte, Betrag vom Server. Rechtstexte in beiden Sprachen angepasst.
-- [ ] **P115 Die echte App am Emulator durchspielen**, gegen eine lokale Supabase, mit
-  Registrieren, Sammeln, Rätseln, Kiosk, eigener Geschichte und Funkloch. In Arbeit seit
-  23.12.2026.
+- [ ] **P117 Konto, Funkloch, Zurück-Taste** (Funde aus P115). Bestätigungsmail erneut
+  senden (J112), Vorlagen für die Mails (J111), ohne Netz keine falschen Nullen (E-330),
+  Satz zu Coins ohne Netz (J115), Zurück erst zur Karte (J116).
+- [ ] **P118 Creator, Reisebuch, Kleinkram** (Funde aus P115 und P116). E-332 bis E-335,
+  E-337, E-248, E-345 und der Satz zum gesperrten Namen (J118).
+- [x] **P115 Die echte App am Emulator durchgespielt.** Erledigt am 23.12.2026
+  (`docs/rebuild/p115-durchlauf-emulator.md`): mit echten Konten gegen eine lokale
+  Supabase, kein Absturz, fünf Fehler behoben (E-325 bis E-329), acht neue notiert.
 - [x] **P116 Kleine offene Funde** (E-276, E-278, E-279, E-313, E-250). Erledigt am
   23.12.2026 (`docs/rebuild/p116-kleine-funde.md`): Karte springt bei „Bewegung
   reduzieren“, Abschicken wartet auf die Städteliste, gesperrter Name auch auf der

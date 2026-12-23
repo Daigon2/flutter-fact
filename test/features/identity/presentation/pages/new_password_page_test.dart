@@ -14,6 +14,7 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../../../support/app_fonts.dart';
 import '../../../../support/text_contrast.dart';
 import '../../fake_auth_repository.dart';
+import 'message_in_view.dart';
 
 /// „Neues Passwort“ als Bildschirm (P40). Hier nur die Lesbarkeit (P67);
 /// Speichern, Fehler und Weiche prüfen `new_password_notifier_test.dart` und
@@ -33,9 +34,13 @@ void main() {
     await auth.close();
   });
 
-  Future<void> pumpPage(WidgetTester tester, ThemeData theme) async {
+  Future<void> pumpPage(
+    WidgetTester tester,
+    ThemeData theme, {
+    Size size = const Size(390, 900),
+  }) async {
     tester.view
-      ..physicalSize = const Size(390 * 3, 900 * 3)
+      ..physicalSize = size * 3
       ..devicePixelRatio = 3;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
@@ -54,6 +59,17 @@ void main() {
     );
     await tester.pumpAndSettle();
   }
+
+  testWidgets('auf einem kurzen Bildschirm kommt der Fehler ins Bild (P115)', (
+    WidgetTester tester,
+  ) async {
+    await pumpPage(tester, FactTheme.light(), size: const Size(320, 300));
+    await tester.ensureVisible(find.byType(PrimaryButton));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(PrimaryButton));
+    await tester.pumpAndSettle();
+    expectInView(tester, find.byType(AuthErrorBox));
+  });
 
   group('P67: jede Schrift ist auf ihrem Grund lesbar', () {
     Future<void> expectReadable(WidgetTester tester) async {
