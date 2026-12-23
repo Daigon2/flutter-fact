@@ -64,6 +64,11 @@ import 'package:fact_app/features/progression/application/progress_providers.dar
 import 'package:fact_app/features/progression/data/key_value_last_standing_store.dart';
 import 'package:fact_app/features/progression/domain/entities/progress_snapshot.dart';
 import 'package:fact_app/features/puzzles/application/puzzle_providers.dart';
+import 'package:fact_app/features/rally/application/round_actions.dart';
+import 'package:fact_app/features/rally/data/key_value_round_queue_store.dart';
+import 'package:fact_app/features/rally/domain/entities/round_action.dart';
+import 'package:fact_app/features/rally/domain/entities/waiting_action.dart';
+import 'package:fact_app/features/rally/domain/value_objects/round_ids.dart';
 import 'package:fact_app/features/settings/application/appearance_providers.dart';
 import 'package:fact_app/features/settings/application/audio_mode_providers.dart';
 import 'package:fact_app/features/settings/application/audio_settings_providers.dart';
@@ -1006,6 +1011,29 @@ void main() {
       expect(stopsOf(null), 2);
       expect(stopsOf('u-1'), 5);
       expect(container.read(tourAccountProvider), isNull);
+    });
+
+    test('P126: die Reihe der Rallye liegt am Gerät, je Konto', () async {
+      final InMemoryKeyValueStore device = InMemoryKeyValueStore();
+      const WaitingAction entry = WaitingAction(
+        round: RoundId('r'),
+        action: SkipStation(1),
+        operationId: 'op',
+      );
+      await KeyValueRoundQueueStore(
+        device,
+        account: 'u-1',
+      ).write(const <WaitingAction>[entry]);
+      final container = ProviderContainer(
+        overrides: [
+          ..._overrides(preferences: device),
+          authSessionProvider.overrideWith(SignedOutSession.new),
+        ],
+      );
+      addTearDown(container.dispose);
+      expect(container.read(roundQueueStoreProvider('u-1')).read(), [entry]);
+      expect(container.read(roundQueueStoreProvider(null)).read(), isEmpty);
+      expect(container.read(rallyAccountProvider), isNull);
     });
 
     test('bindet toneServiceProvider an die Tonwiedergabe', () {

@@ -191,10 +191,22 @@ final class RallyPlayer {
 
   /// Dieselbe Antwort als Aktion, etwa zum Wiederholen.
   RoundAction answerOf(int station, {bool right = true, int attempt = 1}) {
-    final TestStation secret = _game.stations[station - 1];
+    final (:String languageCode, :String answer) = words(station, right: right);
     return AnswerStation(
       station,
       attempt: attempt,
+      languageCode: languageCode,
+      answer: answer,
+    );
+  }
+
+  /// Was die Person an [station] eintippt, und in welcher Sprache.
+  ({String languageCode, String answer}) words(
+    int station, {
+    bool right = true,
+  }) {
+    final TestStation secret = _game.stations[station - 1];
+    return (
       languageCode: languageCode,
       answer: (right ? secret.right : secret.wrong)[languageCode]!,
     );
