@@ -16,6 +16,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../../../support/accessibility.dart';
 import '../../../../support/app_fonts.dart';
+import '../../../../support/text_layout.dart';
 import '../../kiosk_covers.dart';
 
 /// Das Stadt-Cover, `02_Frontend/app/screen-wallet.jsx:460-616`.
@@ -55,7 +56,6 @@ void main() {
     int startedChapters = 3,
     VoidCallback? onBack,
     VoidCallback? onOpenChapters,
-    int? year = 2026,
     AppLanguage language = AppLanguage.de,
     Size size = const Size(390, 844),
     double textScale = 1,
@@ -63,11 +63,15 @@ void main() {
     VoidCallback? onFindOnMap,
     VoidCallback? onReplayIntro,
     Widget? readSlot,
+    String? continueTitle,
+    VoidCallback? onContinue,
+    double safeTop = 0,
     List<LibrarySticker> stickers = const <LibrarySticker>[],
   }) async {
     tester.view
       ..physicalSize = size * 3
-      ..devicePixelRatio = 3;
+      ..devicePixelRatio = 3
+      ..padding = FakeViewPadding(top: safeTop * 3);
     addTearDown(tester.view.reset);
     tester.platformDispatcher.textScaleFactorTestValue = textScale;
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
@@ -90,7 +94,8 @@ void main() {
               startedChapters: startedChapters,
               onBack: onBack,
               onOpenChapters: onOpenChapters,
-              year: year,
+              continueTitle: continueTitle,
+              onContinue: onContinue,
               sealed: sealed,
               onFindOnMap: onFindOnMap,
               onReplayIntro: onReplayIntro,
@@ -220,15 +225,15 @@ void main() {
     });
   });
 
-  testWidgets('der Deckel zeigt Marke, Band, Titel und Untertitel', (
-    tester,
-  ) async {
+  testWidgets('der Deckel zeigt Band, Titel und Untertitel', (tester) async {
     await pumpCover(tester, volume: volumeWith());
 
-    expect(find.text('FACT REISEFÜHRER'), findsOneWidget);
     expect(find.text('BAND 1 · BAYERN · HAUPTSTADT'), findsOneWidget);
     expect(find.text('München'), findsOneWidget);
-    expect(find.text('MEINE REISE · 2026'), findsOneWidget);
+    // Seit Oktober ohne Jahr, ohne rotes Schild und ohne Tipp-Pille.
+    expect(find.text('MEINE REISE'), findsOneWidget);
+    expect(find.textContaining('FACT'), findsNothing);
+    expect(find.textContaining('Tippen zum Aufschlagen'), findsNothing);
   });
 
   testWidgets('mit Stadtsiegel steht der Stempel am Deckel, lesbar (P62)', (
@@ -255,16 +260,6 @@ void main() {
     expect(find.textContaining('BAVARIA · CAPITAL'), findsOneWidget);
     expect(find.text('München'), findsNothing);
     expect(find.textContaining('BAYERN'), findsNothing);
-  });
-
-  testWidgets('das Jahr kommt von außen und nicht von der Systemuhr', (
-    tester,
-  ) async {
-    // `docs/engineering/testing.md`: Zeit kontrollieren. Ohne den Parameter
-    // wäre dieser Test am 1. Januar rot.
-    await pumpCover(tester, volume: volumeWith(), year: 1999);
-
-    expect(find.text('MEINE REISE · 1999'), findsOneWidget);
   });
 
   testWidgets('zwei Kennzahlen stehen da, „seit" fehlt (J114)', (tester) async {
@@ -374,6 +369,8 @@ void main() {
     (1, const Size(320, 568)),
     (2, const Size(320, 568)),
     (2, const Size(390, 844)),
+    (2.3, const Size(320, 640)),
+    (3, const Size(320, 568)),
   ]) {
     testWidgets('E-346: beim Blättern liegt der Zurück-Weg auf keinem Text, '
         'Schrift $scale, ${size.width.toInt()} breit', (tester) async {
@@ -413,14 +410,69 @@ void main() {
     });
   }
 
-  testWidgets('ohne Blättern steht der Zurück-Weg, wo er immer stand', (
+  testWidgets('E-349: der Zurück-Weg steht unter der Statusleiste und ist '
+      '44 Pixel hoch', (tester) async {
+    await pumpCover(tester, volume: volumeWith());
+    Rect back = tester.getRect(find.byKey(LibraryCoverView.backKey));
+    expect(back.topLeft, const Offset(20, 10));
+    expect(back.height, greaterThanOrEqualTo(44));
+
+    await pumpCover(tester, volume: volumeWith(), safeTop: 47);
+    back = tester.getRect(find.byKey(LibraryCoverView.backKey));
+    expect(back.topLeft, const Offset(20, 53));
+    // Die Farbe des Deckels läuft bis unter die Uhr.
+    expect(tester.getTopLeft(find.byKey(LibraryCoverView.coverKey)).dy, 0);
+  });
+
+  for (final (double scale, Size size) in <(double, Size)>[
+    (1, const Size(320, 568)),
+    (1, const Size(390, 844)),
+    (2, const Size(320, 568)),
+    (2.3, const Size(320, 640)),
+    (3, const Size(320, 568)),
+  ]) {
+    for (final AppLanguage language in AppLanguage.values) {
+      testWidgets('E-348, E-349: kein Wort bricht, nichts liegt übereinander, '
+          'Schrift $scale, ${size.width.toInt()} breit, ${language.code}', (
+        tester,
+      ) async {
+        await pumpCover(
+          tester,
+          volume: volumeWith(),
+          size: size,
+          textScale: scale,
+          language: language,
+          sealed: true,
+          stickers: const <LibrarySticker>[
+            LibrarySticker(glyph: 'A', label: 'a'),
+            LibrarySticker(glyph: 'B', label: 'b'),
+          ],
+          continueTitle: 'Der Turm mit acht Uhren',
+          onContinue: () {},
+          onReplayIntro: () {},
+        );
+        expect(wordsBrokenApart(), isEmpty);
+        expect(textsOverlapping(), isEmpty);
+        expect(textsSmallerThan(11), isEmpty);
+        expect(tester.takeException(), isNull);
+      });
+    }
+  }
+
+  testWidgets('E-348: ein langer Stadtname wird kleiner statt zerrissen', (
     tester,
   ) async {
-    await pumpCover(tester, volume: volumeWith());
-    expect(
-      tester.getTopLeft(find.byKey(LibraryCoverView.backKey)),
-      const Offset(22, 14),
+    await pumpCover(
+      tester,
+      volume: volumeWith(
+        cityKey: 'garmisch',
+        name: 'Garmisch-Partenkirchen',
+        palette: walletCityDefault,
+      ),
+      size: const Size(320, 568),
+      textScale: 2.3,
     );
+    expect(wordsBrokenApart(), isEmpty);
   });
 
   testWidgets('ein Tipp auf den Zurück-Weg öffnet nicht die Kapitel', (
@@ -446,7 +498,9 @@ void main() {
     expect(chapters, 0);
   });
 
-  testWidgets('der ganze Deckel führt in die Kapitel', (tester) async {
+  testWidgets('nur der Knopf schlägt das Buch auf, nicht der ganze Deckel', (
+    tester,
+  ) async {
     var chapters = 0;
     await pumpCover(
       tester,
@@ -454,16 +508,49 @@ void main() {
       onOpenChapters: () => chapters++,
     );
 
-    // Auf den Titel, also mitten in den Textblock und auf kein eigenes
-    // Bedienelement.
     await tester.tap(find.text('München'));
     await tester.pump();
-    expect(chapters, 1);
+    expect(chapters, 0);
 
-    // Und über den Knopf.
-    await tester.tap(find.byKey(LibraryCoverView.chaptersKey));
+    await tester.tap(find.textContaining('Buch aufschlagen'));
     await tester.pump();
-    expect(chapters, 2);
+    expect(chapters, 1);
+    expect(
+      tester.getSize(find.byKey(LibraryCoverView.chaptersKey)).height,
+      greaterThanOrEqualTo(52),
+    );
+  });
+
+  testWidgets('E-80: „Weiterlesen“ steht unter dem Knopf und nur mit einer '
+      'gemerkten Stelle', (tester) async {
+    await pumpCover(tester, volume: volumeWith());
+    expect(find.byKey(LibraryCoverView.continueKey), findsNothing);
+
+    var resumed = 0;
+    var chapters = 0;
+    await pumpCover(
+      tester,
+      volume: volumeWith(),
+      continueTitle: 'Der Turm mit acht Uhren',
+      onContinue: () => resumed++,
+      onOpenChapters: () => chapters++,
+      onReplayIntro: () {},
+    );
+    expect(find.text('WEITERLESEN'), findsOneWidget);
+    expect(find.text('Der Turm mit acht Uhren'), findsOneWidget);
+    double top(Key key) => tester.getTopLeft(find.byKey(key)).dy;
+    expect(
+      top(LibraryCoverView.continueKey),
+      greaterThan(top(LibraryCoverView.chaptersKey)),
+    );
+    expect(
+      top(LibraryCoverView.introKey),
+      greaterThan(top(LibraryCoverView.continueKey)),
+    );
+    await tester.tap(find.byKey(LibraryCoverView.continueKey));
+    expect(resumed, 1);
+    expect(chapters, 0);
+    await expectMeetsGuidelines(tester);
   });
 
   testWidgets('ohne Ziel tut ein Tipp nichts und wirft nicht', (tester) async {
@@ -477,20 +564,21 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('die Illustration steht auf 58 Prozent der Höhe', (tester) async {
-    // **Gegen die Zahl der Quelle und nicht gegen die eigene Konstante.**
-    // Läsen beide Seiten der Zusicherung dieselbe Konstante, überlebte die
-    // Pflichtmutation von 0,58 auf 0,50 (Muster 18 des
-    // Blindheits-Katalogs). Die 489,52 sind `height: '58%'`
-    // (`screen-wallet.jsx:481`) mal den 844 Pixeln der Testfläche.
-    await pumpCover(tester, volume: volumeWith());
+  testWidgets(
+    'die Illustration steht auf 44 Prozent der Höhe, mindestens 260',
+    (tester) async {
+      // Gegen die Zahl der Quelle und nicht gegen die eigene Konstante:
+      // `height: '44%', minHeight: 260` mal den 844 Pixeln der Testfläche.
+      await pumpCover(tester, volume: volumeWith());
+      expect(
+        tester.getSize(find.byType(LibraryCityIllustration)).height,
+        closeTo(371.36, 0.01),
+      );
 
-    expect(LibraryCoverView.illustrationHeightFactor, 0.58);
-    expect(
-      tester.getSize(find.byType(LibraryCityIllustration)).height,
-      closeTo(489.52, 0.01),
-    );
-  });
+      await pumpCover(tester, volume: volumeWith(), size: const Size(320, 568));
+      expect(tester.getSize(find.byType(LibraryCityIllustration)).height, 260);
+    },
+  );
 
   testWidgets('die Illustration folgt dem Bandschlüssel', (tester) async {
     await pumpCover(
@@ -506,25 +594,35 @@ void main() {
     );
   });
 
-  testWidgets('englisch stehen Marke, Band und Untertitel übersetzt da', (
+  testWidgets('englisch stehen Band, Untertitel und Knopf übersetzt da', (
     tester,
   ) async {
     await pumpCover(tester, volume: volumeWith(), language: AppLanguage.en);
 
-    expect(find.text('FACT TRAVEL GUIDE'), findsOneWidget);
     expect(find.text('VOL. 1 · BAVARIA · CAPITAL'), findsOneWidget);
-    expect(find.text('MY JOURNEY · 2026'), findsOneWidget);
-    expect(find.text('All Chapters'), findsOneWidget);
+    expect(find.text('MY JOURNEY'), findsOneWidget);
+    expect(find.textContaining('Open the book'), findsOneWidget);
     expect(find.text('‹ My Travel Book'), findsOneWidget);
   });
 
-  testWidgets('die Vorlesehilfe des Deckels benennt sein Ziel', (tester) async {
-    await pumpCover(tester, volume: volumeWith());
-
-    expect(
-      tester.getSemantics(find.byKey(LibraryCoverView.coverKey)).label,
-      contains('Kapitel öffnen'),
+  testWidgets('die Vorlesehilfe nennt beide Wege beim Namen', (tester) async {
+    await pumpCover(
+      tester,
+      volume: volumeWith(),
+      onBack: () {},
+      onOpenChapters: () {},
     );
+
+    for (final (Key key, String label) in <(Key, String)>[
+      (LibraryCoverView.backKey, 'Zurück zur Bibliothek'),
+      (LibraryCoverView.chaptersKey, 'Buch aufschlagen'),
+    ]) {
+      expect(
+        tester.getSemantics(find.byKey(key)),
+        isSemantics(label: label, isButton: true, hasTapAction: true),
+        reason: label,
+      );
+    }
   });
 
   group('J36: die kleinen Zeilen sind lesbar (E-128)', () {
@@ -567,7 +665,7 @@ void main() {
       // Die oberste Zeile ragt 24 Pixel in die Illustration. Der Verlauf ist
       // dort auf einem niedrigen Bildschirm zu 90 Prozent deckend, der Rest
       // ist im schlimmsten Fall die hellste Farbe der Stadt.
-      const double height = 568 * LibraryCoverView.illustrationHeightFactor;
+      const double height = 260;
       const double cover =
           ((1 - LibraryCoverView.textOverlap / height) - 0.25) / 0.75;
 
@@ -588,12 +686,13 @@ void main() {
       }
     });
 
-    testWidgets('die kleinsten Wörter sind zwei Punkt größer', (tester) async {
-      // Die Quelle hat 6.5 (`screen-wallet.jsx:557`).
+    testWidgets('alle vier Zeilen haben 11 Pixel wie die Quelle', (
+      tester,
+    ) async {
       await pumpCover(tester, volume: volumeWith());
 
       for (final Text line in smallLines(tester)) {
-        expect(line.style!.fontSize, 8.5, reason: line.data);
+        expect(line.style!.fontSize, 11, reason: line.data);
       }
     });
 
