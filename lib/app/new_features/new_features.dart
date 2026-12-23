@@ -76,10 +76,9 @@ Set<NewFeature> newFeaturesOf(String names, {bool rejectUnknown = kDebugMode}) {
     } else if (known[name] case final NewFeature feature) {
       on.add(feature);
     } else if (name.isNotEmpty && rejectUnknown) {
-      throw ArgumentError.value(
-        name,
-        'NEW_FEATURES',
-        'unbekannt, möglich sind all, ${known.keys.join(', ')}',
+      throw ArgumentError(
+        'NEW_FEATURES kennt „$name“ nicht. Möglich sind: '
+        'all, ${known.keys.join(', ')}.',
       );
     }
   }
