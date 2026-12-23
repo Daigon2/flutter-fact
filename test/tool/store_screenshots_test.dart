@@ -94,6 +94,39 @@ void main() {
     });
   });
 
+  group('Reihen mit Handy (P100)', () {
+    test('die Aufnahmen haben das Verhältnis heutiger Handys, 19,5 zu 9', () {
+      expect(StoreTarget.mockup.width * 39, StoreTarget.mockup.height * 18);
+      final List<StoreImage> captures = storeRowCaptures();
+      expect(captures, hasLength(8));
+      expect(storeSceneNames, containsAll(storeRowScenes));
+      for (final StoreImage image in captures) {
+        expect(image.target, StoreTarget.mockup);
+        expect((image.width, image.height), (1080, 2340));
+      }
+      expect(
+        captures.first.pathIn('C:/bilder'),
+        'C:/bilder/quelle/de/01-karte.png',
+      );
+    });
+
+    test('sie gehören nicht zu den Bildern, die ein Store bekommt', () {
+      expect(
+        storeImages().map((StoreImage image) => image.target).toSet(),
+        <StoreTarget>{StoreTarget.googlePlay, StoreTarget.appStore},
+      );
+    });
+
+    test('ein Ziel im Repo wird erkannt, auch über einen Umweg', () {
+      expect(isInsideDirectory('.', '.'), isTrue);
+      expect(isInsideDirectory('docs/store', '.'), isTrue);
+      expect(isInsideDirectory('docs/../tool', '.'), isTrue);
+      expect(isInsideDirectory('..', '.'), isFalse);
+      expect(isInsideDirectory('../nebenan', '.'), isFalse);
+      expect(isInsideDirectory('lib2', 'lib'), isFalse);
+    });
+  });
+
   group('Fertige Bilder', () {
     void expectComplete(StoreTarget target) {
       final List<StoreImage> images = storeImages()

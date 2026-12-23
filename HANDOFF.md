@@ -16,7 +16,7 @@ steht in den Dokumenten der Tabelle.
 
 ## Stand
 
-**Zuletzt aktualisiert:** 22.12.2026, nach P22 bis P24, P54, P56 bis P58, P17 bis P21b, P25, P59, dem Abgleich P55, P60 bis P66, P44a bis P44d, P67 bis P75, P77, P81 bis P99, P103, P107, P108, Go-live-Plan P80.
+**Zuletzt aktualisiert:** 23.12.2026, nach P22 bis P24, P54, P56 bis P58, P17 bis P21b, P25, P59, dem Abgleich P55, P60 bis P66, P44a bis P44d, P67 bis P75, P77, P81 bis P100, P103, P107, P108, Go-live-Plan P80.
 
 - **35 von 50 Schritten** stehen auf `[x]`: 1 bis 22, 25 bis 27, 31, 33 bis 37,
   39 und 45 bis 47. Davon sind **20, 22 und 31 nur lokal fertig.**
@@ -35,9 +35,9 @@ steht in den Dokumenten der Tabelle.
 ## Als Nächstes
 
 Die Reihenfolge steht in `docs/rebuild/queue.md` und wird nur dort gepflegt.
-Das oberste offene Paket ist dran. Stand 22.12.2026: P72 bis P75, P77, P81 bis P99,
-P103, P107 (neuer Creator) und P108 (sein Server-Teil) sind gebaut. **Als Nächstes:
-P100**, die Store-Bilder in der hellen Reihe. P91 macht den Datenbank-Stand
+Das oberste offene Paket ist dran. Stand 23.12.2026: P72 bis P75, P77, P81 bis P100,
+P103, P107 (neuer Creator) und P108 (sein Server-Teil) sind gebaut, P106 liegt als
+Vorschlag bei Dairen. **In Arbeit:** P101, P104, P110. P91 macht den Datenbank-Stand
 einspielbar: Dairen prüft gegen eine frische Datenbank und spielt alles in einem
 Schritt ein. Offen in der Warteschlange: P41
 (ORS-Schlüssel bei Dairen), P14b, P49. Was Dairen tun muss, steht englisch in `docs/handover/dairen-todo.md`; `AGENTS.md` führt sein
@@ -45,7 +45,7 @@ Codex dorthin. Diese Liste in jedem Paket mitpflegen. **Blockiert das Einreichen
 Löschen per Mail reicht den Stores voraussichtlich nicht (E-258), P79 und D10 vorher;
 der Vertragsentwurf liegt bei Dairen (P105).
 Offen an Janek: Postfach support@ anlegen (die Domain hat keinen MX-Eintrag), Brevo
-(J76), J78 bis J94 (Website-Adressen J81, Store-Texte J85, Sentry J87), Wortlaute
+(J76), J78 bis J98 (Website-Adressen J81, Store-Texte J85, Sentry J87), Wortlaute
 J41, J42, J60, J66, J68, J72, rechtliche Prüfung von
 `docs/legal/`. **Der wichtigste Termin ist T0**: Backend live mit Inhalten und
 Mailversand. Erst danach startet der Pflichttest bei Google (12 Tester, 14 Tage).
@@ -101,6 +101,14 @@ Die letzten fünf Einträge, neueste zuerst. Wer einen neuen einträgt, streicht
 den ältesten; die vollständigen Einträge bis zum 04.09.2026 stehen im Archiv
 `docs/protocol/2026-08-bis-12.md`, neuere werden dort angehängt.
 
+### 23.12.2026, Store-Bilder und Orte außerhalb der Städte (P100, P106)
+
+`dart run tool/store_screenshots.dart --rows` baut beide Reihen für beide Stores.
+**Überraschend:** Die Handys wirkten nicht wegen des Rahmens zu breit, sondern weil
+die Aufnahmen darin 16:9 waren; heutige Bildschirme haben 19,5 zu 9. P106 ist nur ein
+Vorschlag. Dabei gemessen: Ein veröffentlichter Fakt lässt sich keiner anderen Stadt
+mehr zuordnen, bewegliche Zuordnung muss also am Ort hängen.
+
 ### 22.12.2026, neuer Creator, Teil 2 (P107)
 
 Ein langer Druck auf die Karte setzt „Hier weiß ich was“, eigene Geschichten stehen
@@ -127,13 +135,3 @@ Freigabe 50 Münzen zahlen und eigene Geschichten erkennen. Ob er das schon kann
 sagt `get_story_terms`; vorher verspricht die App nichts davon. **Überraschend:** ohne
 Quelle, Kategorie oder Stadt konnte bisher niemand eine Geschichte freigeben, obwohl der
 Creator die Quelle freiwillig abfragt (E-282). Das Kontolöschen steht nur als Vertrag da.
-
-### 22.12.2026, Ort auf der Karte wählen, zwei Server-Lücken (P99, P103)
-
-Im Creator ist der eigene Standort voreingestellt, „Anderen Ort wählen“ öffnet eine
-Karte mit fester Nadel, auch ohne Ortung und fern jeder FACT-Stadt. Freigeben lässt
-sich eine Geschichte ohne Stadt erst nach D36 (P106). Auf dem Server fehlen jetzt
-auch archivierte Geschichten blockierter Verfasser, und fremde Sprachen lehnt schon
-das Speichern ab. **Überraschend:** Die Hauptkarte zeigt keine Ortsnamen, ohne sie
-findet niemand seinen Heimatort; und sie meldet beim Start immer München (E-280).
-Einmal schloss sich die Kartenseite am Emulator von selbst, Ursache unbekannt.

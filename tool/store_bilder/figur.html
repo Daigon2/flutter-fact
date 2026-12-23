@@ -1,0 +1,9 @@
+<!DOCTYPE html><meta charset=utf-8><style>html,body{margin:0;background:transparent}#f{width:1100px;height:1500px}</style><div id=f></div>
+<script src=../../assets/avatar/three.min.js></script><script src=../../assets/avatar/tourist-character.js></script>
+<script>
+const [a,y,ms]=(location.hash.slice(1)||'walk,0.35,900').split(',');
+// Zeichenpuffer behalten, damit das Bildschirmfoto die Figur sieht; Zeit fest einstellen
+const og=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(t,o){return og.call(this,t,Object.assign({},o,{preserveDrawingBuffer:true}))};
+let first=null;const pn=performance.now.bind(performance);performance.now=()=>first===null?(first=0,0):+ms;
+const i=FactTourist.mount(document.getElementById('f'),{background:'transparent',animation:a,pixelRatio:1,yaw:+y});i.setYaw(+y);
+</script>
