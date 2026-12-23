@@ -16,7 +16,7 @@ steht in den Dokumenten der Tabelle.
 
 ## Stand
 
-**Zuletzt aktualisiert:** 23.12.2026, nach P22 bis P24, P54, P56 bis P58, P17 bis P21b, P25, P59, dem Abgleich P55, P60 bis P66, P44a bis P44d, P67 bis P75, P77, P81 bis P101, P103, P104, P107 bis P118, P120, P41, Go-live-Plan P80.
+**Zuletzt aktualisiert:** 23.12.2026, nach P22 bis P24, P54, P56 bis P58, P17 bis P21b, P25, P59, dem Abgleich P55, P60 bis P66, P44a bis P44d, P67 bis P75, P77, P81 bis P101, P103, P104, P107 bis P120, P122, P41, Go-live-Plan P80.
 
 - **35 von 50 Schritten** stehen auf `[x]`: 1 bis 22, 25 bis 27, 31, 33 bis 37,
   39 und 45 bis 47. Davon sind **20, 22 und 31 nur lokal fertig.**
@@ -45,14 +45,14 @@ eingespielt, der Schlüssel fehlt. P111 (Name an der eigenen Geschichte) ist
 fertig. P112 ist der Nachtrag dazu, P113 lässt den App-Code gegen eine echte lokale
 Supabase laufen (Gate 5e), P114 lädt Fakten nach der letzten Kennung statt mit `OFFSET`.
 P115 hat die App am Emulator durchgespielt, P116 bis P118 haben Funde
-behoben. **In Arbeit:** P122 (Stadt und Kategorien fehlen live) und P123 (angleichen an den
-Prototyp, Funde aus P119). Danach P121 (großer Abschlusstest). Der Rest der Warteschlange wartet:
+behoben. P122 bringt Stadt und Kategorien
+und den Weg der Fakten aus der Pipeline. **In Arbeit:** P123 (angleichen an den Prototyp, P119). Danach P121 (großer Abschlusstest). Der Rest der Warteschlange wartet:
 P14b und P102 auf die Website, P49 auf D13, P79, P105 und P106 auf Dairen. Was Dairen tun muss, steht englisch in `docs/handover/dairen-todo.md`; `AGENTS.md` führt sein
 Codex dorthin. Diese Liste in jedem Paket mitpflegen. **Blockiert das Einreichen:**
 Löschen per Mail reicht den Stores voraussichtlich nicht (E-258), P79 und D10 vorher;
 der Vertragsentwurf liegt bei Dairen (P105).
 Offen an Janek: Postfach support@ anlegen (die Domain hat keinen MX-Eintrag), Brevo
-(J76), J78 bis J123 (Website-Adressen J81, Store-Texte J85, Sentry J87), Wortlaute
+(J76), J78 bis J129 (Website-Adressen J81, Store-Texte J85, Sentry J87), Wortlaute
 J41, J42, J60, J66, J68, J72, rechtliche Prüfung von
 `docs/legal/`. **Der wichtigste Termin ist T0**: Backend live mit Inhalten und
 Mailversand. Erst danach startet der Pflichttest bei Google (12 Tester, 14 Tage).

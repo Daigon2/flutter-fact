@@ -5849,7 +5849,13 @@ eine Fundstelle.
 | E-348 | **Auf 320 Pixeln brechen bei der größten Schrift „Schnitzeljagd“ (Pause) und der Stadtname auf dem Buchdeckel mitten im Wort.** | 3 | offen |
 | E-349 | **Weitere Reste bei der größten Schrift** auf Buchdeckel und Ballonkarte, dazu ist „‹ Mein Reisebuch“ bei normaler Schrift nur 28 Pixel hoch zu treffen (Prototyp 44). Liste in `docs/rebuild/p120-coins-und-umbrueche.md`. | 3 | offen |
 | E-350 | **Kiosk bei genau einem Coin: „Du hast 1 Coins.“**, englisch „You have 1 coins.“. | 3 | offen |
-| E-351 | **Die Live-Datenbank hat keine Stadt und keine Kategorien.** Beides gibt es nur in `supabase/seed.sql`, das nie in Produktion läuft. Ohne sie lässt sich kein Fakt anlegen. | 1 | offen, P122 |
+| E-351 | **Die Live-Datenbank hat keine Stadt und keine Kategorien.** Beides gibt es nur in `supabase/seed.sql`, das nie in Produktion läuft. Ohne sie lässt sich kein Fakt anlegen. | 1 | behoben (P122), im Dokument E-352 |
+| E-353 | **Der Creator bot „Natur“ und „Stadt heute“ an, die Datenbank kannte beide nicht.** Eine solche Geschichte wäre bei der Freigabe gescheitert. | 2 | behoben (P122), Test vergleicht beide Listen |
+| E-354 | **Bei 52 von 61 Auswahlrätseln der Pipeline steht die richtige Antwort zuerst**, und die App mischt nicht. | 2 | behoben (P122), das Werkzeug mischt |
+| E-355 | **Für Weg-Hinweise gibt es keinen Redaktionsvertrag.** Die Pipeline liefert sie, sie gehen beim Import verloren. | 2 | offen, D38 |
+| E-356 | **Die Datenbank kennt keinen Stand „Standort ungeprüft“.** Rätsel bleiben deshalb bis zur Begehung Entwurf. | 3 | offen, J126, D38 |
+| E-357 | **Das Runbook der Pipeline führt an Haltepunkt 4 noch zu `publish.py`.** | 2 | offen, im Repository der Pipeline |
+| E-358 | **Der Server prüft Wort-Antworten strenger als die Pipeline** (Umlaute, Tippfehler), betrifft 2 Rätsel. | 3 | offen |
 
 ## Wie Tests hier blind werden
 

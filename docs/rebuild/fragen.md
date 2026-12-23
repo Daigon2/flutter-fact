@@ -834,6 +834,38 @@ Nach deinem Ja schreibe ich die Migration.
 
 ## An Janek
 
+### J129 „Geografie“ oder „Geografie & Natur“?
+**Lage (P122):** „Natur“ steht im Creator nicht mehr zur Wahl, weil die Datenbank „Geografie &
+Natur“ kennt. Die App schreibt aber überall nur „Geografie“, wie der Prototyp.
+
+**Empfehlung:** in der App „Geografie & Natur“, sonst findet niemand den Platz für einen
+Baum oder einen Park. Noch nicht gebaut, weil es Karte, Faktseite und Reisebuch ändert.
+
+### J128 Ohne die Foto- und Suchbild-Rätsel starten?
+**Lage (P122):** 17 Rätsel der Pipeline brauchen ein Foto oder eine Stelle im Bild. Dafür gibt es
+in Datenbank und App noch nichts. Ohne sie haben 4 der 50 Fakten kein Rätsel.
+
+**Empfehlung:** ja, ohne sie starten.
+
+### J127 Fakten ohne Aufhänger veröffentlichen?
+**Lage (P122):** Keiner der 50 Fakten hatte den Satz, der vor dem Einsammeln neugierig macht, und
+ein veröffentlichter Fakt lässt sich nicht mehr ändern.
+
+**Antwort (Janek, 23.12.2026):** erst die Aufhänger schreiben, in der Pipeline. Das Werkzeug liest
+`HOOK` und `HOOK_EN` und lehnt die Freigabe ohne sie ab.
+
+### J126 Dürfen Rätsel vor der Begehung erscheinen?
+**Lage (P122):** Nach der Regel der Pipeline auf der Karte ja, in der Jagd nein. Die Datenbank kann
+nur beides oder nichts.
+
+**Empfehlung, so gebaut:** Fakten nach der Abnahme zeigen, Rätsel erst nach der Begehung.
+
+### J125 Wohin mit „Stadt heute“ und „Wissen & Erfindungen“?
+**Lage (P122):** Fünf fertige Fakten hatten eine Kategorie, die der Datenbank fehlte.
+
+**Empfehlung, so gebaut:** „Stadt heute“ ist die elfte Kategorie, „Wissen & Erfindungen“ läuft
+unter Geschichte.
+
 ### J124 Auch in Rechtstexten und Store-Eintrag „Coins“?
 **Antwort (Janek, 23.12.2026, mit J113):** überall „Coins“. In `docs/legal/` und
 `docs/store/` geändert (P120), vor der rechtlichen Prüfung.
