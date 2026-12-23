@@ -46,7 +46,7 @@ fertig. P112 ist der Nachtrag dazu, P113 lässt den App-Code gegen eine echte lo
 Supabase laufen (Gate 5e), P114 lädt Fakten nach der letzten Kennung statt mit `OFFSET`.
 P115 hat die App am Emulator durchgespielt, P116 bis P118 haben Funde
 behoben. P122 bringt Stadt und Kategorien
-und den Weg der Fakten aus der Pipeline. **In Arbeit:** P123 (angleichen an den Prototyp, P119). Danach P121 (großer Abschlusstest). Der Rest der Warteschlange wartet:
+und den Weg der Fakten aus der Pipeline. **In Arbeit:** P123 (angleichen an den Prototyp, P119). Danach P121 (großer Abschlusstest). Seit 23.12. entstehen auch die Teile „nach v1“, hinter Schaltern (P124 bis P131). Der Rest der Warteschlange wartet:
 P14b und P102 auf die Website, P49 auf D13, P79, P105 und P106 auf Dairen. Was Dairen tun muss, steht englisch in `docs/handover/dairen-todo.md`; `AGENTS.md` führt sein
 Codex dorthin. Diese Liste in jedem Paket mitpflegen. **Blockiert das Einreichen:**
 Löschen per Mail reicht den Stores voraussichtlich nicht (E-258), P79 und D10 vorher;

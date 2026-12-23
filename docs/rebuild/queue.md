@@ -46,7 +46,9 @@ Legende: `[ ]` offen, `[~]` in Arbeit, `[x]` fertig (PR offen oder gemergt),
 - E2 Nähe: 150 m bleibt Hinweis „in der Nähe", gesammelt wird ab 50 m und bei
   GPS-Genauigkeit ≤ 30 m, wie der Server prüft. Die App zeigt die Restdistanz.
 - E3 Version 1 ohne Gruppen-Jagd, Teams, Touren, KI-Guide, Kommentare,
-  Bewertungen, Rallye. Bleiben im Plan, nach v1.
+  Bewertungen, Rallye. Bleiben im Plan, nach v1. **Geändert am 23.12.2026:**
+  Janek will alles jetzt gebaut haben (P124 bis P131). Ob ein Teil schon in den
+  ersten Store-Stand kommt, entscheidet er am Ende.
 - E4 **Geändert am 16.12.2026:** Testdaten dürfen in die Produktion, als
   löschbare Teststadt (P45). Kein eigenes Testprojekt.
 - E5 Docker Desktop auf Janeks Rechner, Migrationen werden lokal getestet.
@@ -499,6 +501,23 @@ und Dairen und nie im Repository. Reihenfolge nach Vorlaufzeit.
   hängen bleiben und was technisch fehlt. Schwere Funde gleich beheben und nachtesten.
   Danach eine Anleitung für den Test auf dem echten Handy. Was an Dairen hängt (Mailversand,
   Löschen des Kontos, Fußweg und Adresssuche), folgt in einer kurzen zweiten Runde.
+- [ ] **P124 bis P131 Alles, was der Prototyp noch voraus hat** (Janek, 23.12.2026).
+  Regeln für diese Pakete:
+  - Ablauf je Teil: Prototyp ausprobieren und Logikfehler suchen, Plan kritisch
+    durchfragen, in kleinen Paketen testgetrieben bauen, am Ende gegenlesen. Grundlage
+    sind die Skills von Matt Pocock (domain-modeling, codebase-design, grilling, tdd).
+  - Jeder Teil hat einen Schalter und ist im Store-Stand aus, bis Janek ihn einschaltet.
+  - Migrationen dafür kommen **nicht** nach `main`, solange Dairen sie nicht abgenommen
+    hat, weil `main` live geht. Sie liegen als eigener PR-Entwurf je Teil bei ihm.
+  - Neue Pakete, laufende Kosten und neue personenbezogene Daten gehen vorher an Janek.
+- [ ] **P124 Schalter für neue Teile** (Grundlage für P125 bis P131).
+- [ ] **P125 Rundgang** (Schritte 41 bis 44). In Analyse.
+- [ ] **P126 Rallye und Spielen mit Freunden** (Schritt 40). In Analyse.
+- [ ] **P127 Fotos im Creator, Foto- und Suchbild-Rätsel** (D23, J58, J128). In Analyse.
+- [ ] **P128 Damals/Heute** (Schritt 24, J50, D4). In Analyse mit P127.
+- [ ] **P129 Kommentare und Likes** (Schritt 23). In Analyse.
+- [ ] **P130 Fragen an die KI zu einem Ort** (E-83). In Analyse mit P129.
+- [ ] **P131 Restliste:** alles, was der Prototyp sonst noch hat und die App nicht.
 - [x] **P117 Konto, Funkloch, Zurück-Taste** (E-330, E-331, E-336, E-338, J111, J112,
   J115, J116). Erledigt am 23.12.2026 (`docs/rebuild/p117-konto-und-funkloch.md`). Die
   Mailvorlagen gelten erst, wenn Dairen sie einträgt. Offen: E-339 bis E-341, J119 bis J122.

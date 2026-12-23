@@ -13,7 +13,8 @@ Belege, Messungen und Abweichungen je Schritt stehen weiter in
     davon erreicht die Datenbank. Betrifft 20, 22 und 31.
   - **nach v1:** geparkt nach Entscheidung E3 (15.12.2026): keine Gruppen-Jagd,
     keine Teams, Touren, KI-Guide, Kommentare, Bewertungen und Rallye in
-    Version 1. Das ursprüngliche Kästchen steht in Klammern dahinter.
+    Version 1. Das ursprüngliche Kästchen steht in Klammern dahinter. Seit dem
+    23.12.2026 werden auch diese Schritte gebaut (P124 bis P131), hinter Schaltern.
 - **Server-Schnittstelle** nennt die View oder RPC aus Dairens Schema
   (`supabase/migrations/`, ADR-011), an die der Schritt gehört. „keine" heißt:
   der Schritt braucht keinen Server. „fehlt: …" heißt: das Schema hat dafür
