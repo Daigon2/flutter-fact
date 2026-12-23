@@ -834,7 +834,7 @@ Nach deinem Ja schreibe ich die Migration.
 
 ## An Janek
 
-### J136 bis J174 Alles nach v1, dazu Fragen aus dem Abschlusstest
+### J136 bis J181 Alles nach v1, dazu Fragen aus dem Abschlusstest
 Diese Fragen stehen mit Lage, Möglichkeiten und Empfehlung in den Plänen und werden nur dort
 gepflegt. Gebaut wird nach der Empfehlung, jede sitzt hinter einer Stelle, die sich ändern lässt.
 
@@ -858,16 +858,21 @@ Für Dairen: D40 bis D49 und D51, ebenfalls in den Plänen.
 - **J171 Den Level-Namen als Titel tragen?** Der Prototyp lässt „Kenner“ und die anderen
   Level-Namen als Titel wählen. Unser Server kennt nur gekaufte Titel. **Empfehlung:** nach dem
   Start, es braucht eine kleine Datenbankänderung.
-- **J172 Kopf einer Geschichte ohne Bild?** Heute ist die obere Hälfte dunkel und leer. Zur Wahl
-  stehen A (schmales Farbband der Kategorie), B (kleine Karte mit dem Ballon) und C (Bild der
-  Stadt). **Empfehlung:** A, es geht ohne Netz und der Text beginnt weiter oben. B bräuchte bei
-  jeder Geschichte eine zweite Karte. Noch nichts gebaut.
-- **J173 Kurzer Text vor der Standortabfrage?** Heute zwölf Zeilen. **Vorschlag:** „FACT zeigt dir
-  Geschichten in deiner Nähe und prüft beim Sammeln, ob du vor Ort bist. Dafür braucht die App
-  deinen Standort.“ und ein Link „Was mit deinem Standort passiert“. Im iOS-Systemtext geht kein
-  Link; ob der kurze Text dort genügt, gehört dazu. Datenschutz, darum erst nach Janeks Ja.
-- **J174 Zählt jede begonnene Stadt als Medaille mit?** **Empfehlung, so gebaut:** ja, die App
-  feiert sie auch als Medaille.
+- **J172 Kopf einer Geschichte ohne Bild: entschieden (Janek, 23.12.2026).** Ziel ist ein Bild zu
+  jeder Geschichte. Bis dahin steht oben niedrig das Bild der Stadt mit „Blick über München“;
+  hat eine Stadt keines, das Farbband der Kategorie. Die kleine Karte ist verworfen.
+- **J173 Kurzer Text vor der Standortabfrage: ja (Janek, 23.12.2026)**, mit einem Link auf alle
+  Einzelheiten.
+- **J174 Jede begonnene Stadt zählt als Medaille mit: ja (Janek, 23.12.2026).**
+- **J176 Geschichte einer Station nach falscher Antwort lesen?** **Empfehlung, so gebaut:** nur,
+  wenn sie gesammelt ist, sonst verrät sie die Lösung.
+- **J177 30 Minuten mit höchstens vier statt fünf Stationen, auf den Karten „bis zu“?**
+  **Empfehlung, so gebaut:** ja, mit fünf dauert es rund 50 Minuten (E-521).
+- **J178 Ab wann vor einem weiten Weg zur ersten Station warnen?** **Empfehlung, so gebaut:** ab
+  einem Drittel der gewählten Zeit, bei 30 Minuten also ab 10 Minuten Weg.
+- **J181 Goldener Ballon nach jedem Start?** Solange die Geschichte des Tages ungelesen ist, steht
+  er jetzt nach jedem Start da, nicht erst nach drei Stunden Pause. Beim allerersten Start bleibt
+  er weg (J41). **Empfehlung, so gebaut:** ja, sonst findet man sie zu Hause nicht.
 
 ### J135 Zurückwischen auf dem iPhone bei Fakt, Rätsel und Geschichte des Tages
 **Lage (P123):** Die drei Seiten schieben sich jetzt wie im Prototyp von unten herein. Das Wischen

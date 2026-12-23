@@ -5927,7 +5927,14 @@ eine Fundstelle.
 | E-510, E-511 | **„Rätselstadt“ stand vor Lesekarten**, und die Entfernung zur nächsten Geschichte öffnete die Geschichte des Tages. | 2 | behoben (P121) |
 | E-512 | **Ein Tipp auf „Tipp zeigen“ nahm gleich den nächsten mit**, der die Belohnung senkt. | 2 | behoben (P121) |
 | E-513 bis E-519 | **Kleinkram:** aufblitzende Tageskarte, Text unter der Uhr, Einzahl in der Statistik, Kapitelnummern, Initiale, Gastkasten ohne Knopf, Figur fängt den Tipp auf den Ballon ab. | 3 | behoben (P121) |
+| E-520 | **In der Schnitzeljagd bekam niemand die Geschichten zu lesen.** Jetzt nach jedem gelösten Rätsel, in der Pause und im Ergebnis. | 1 | behoben (P121) |
+| E-521 | **„30 Minuten“ dauerten rechnerisch 49 bis 51.** Die Zahlen des Prototyps gehen nicht auf: Zehn Minuten Weg reichen nicht für fünf Strecken von mindestens 220 m. Jetzt 29, höchstens vier Stationen. | 1 | behoben (P121), J177; Gehtempo ist eine Annahme |
+| E-522 | **Nach „Fertig“ stand man mitten im Einrichten einer neuen Jagd**, und der Start führte auf eine leere Liste statt auf die Karte. | 2 | behoben (P121) |
+| E-523 | **„Du bist da“ stand schon 144 m vor der Station.** Jetzt ab 50 m, das Rätsel öffnet weiter ab 150 m. | 2 | behoben (P121) |
+| E-524 bis E-527 | **Assistent der Jagd:** Thema ohne Geschichten, springende Startliste, kein Hinweis auf einen weiten Weg zur ersten Station, Überlauf bei größter Schrift. | 3 | behoben (P121) |
 | E-545 | **„Neue Fragen ab Montag“ hieß auf einem Handy mit Londoner Zeit „ab Sonntag“.** Hier waren die Tests grün, erst das CI (UTC) zeigte es. | 2 | behoben (P130) |
+| E-546 | **Ohne Standort gab es auf der Karte keinen Weg zur Geschichte des Tages**, dabei liest man sie zu Hause. | 1 | behoben (P121), Regel des Ballons J181 |
+| E-547 | **Bei großer Schrift lag das Ziel von „Weg zeigen“ hinter der Karte unten.** Sie wird jetzt gemessen statt geschätzt. | 2 | behoben (P121) |
 
 ## Wie Tests hier blind werden
 
