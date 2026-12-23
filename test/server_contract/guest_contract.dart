@@ -2,6 +2,8 @@ import 'package:fact_app/core/types/operation_id.dart';
 import 'package:fact_app/features/city/domain/entities/city.dart';
 import 'package:fact_app/features/collection/domain/failures/collect_failure.dart';
 import 'package:fact_app/features/daily/domain/failures/daily_failure.dart';
+import 'package:fact_app/features/facts/data/datasources/remote/supabase_fact_remote_data_source.dart';
+import 'package:fact_app/features/facts/data/repositories/supabase_fact_repository.dart';
 import 'package:fact_app/features/facts/domain/entities/fact.dart';
 import 'package:fact_app/features/facts/domain/entities/fact_batch.dart';
 import 'package:fact_app/features/facts/domain/entities/fact_puzzle.dart';
@@ -50,6 +52,22 @@ void guestContract(World Function() world) {
       expect(fact.authorName, isNull);
       expect(fact.createdAtUtc?.isUtc, isNot(isFalse));
     }
+  });
+
+  test('kleine Seiten liefern dieselben Fakten wie eine große', () async {
+    final SupabaseFactRepository small = SupabaseFactRepository(
+      dataSource: SupabaseFactRemoteDataSource(guest.client),
+      pageSize: 3,
+    );
+    List<int> idsOf(FactBatch batch) => <int>[
+      for (final Fact fact in batch.facts) fact.id.value,
+    ];
+
+    final List<int> ids = idsOf(await small.fetchFacts());
+
+    expect(ids.length, greaterThan(3));
+    expect(ids, List<int>.of(ids.toSet())..sort());
+    expect(ids, idsOf(await guest.facts.fetchFacts()));
   });
 
   test('der Text eines Fakts steht auf Deutsch und Englisch da', () async {
