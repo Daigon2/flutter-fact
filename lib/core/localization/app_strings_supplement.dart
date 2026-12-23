@@ -273,12 +273,39 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
         'Das Rätsel wurde gerade überarbeitet. Hier ist die neue Fassung, '
         'dein Versuch zählt nicht.',
     'puzzle.gone': 'Dieses Rätsel gibt es gerade nicht.',
+    // Rätsel mit Bild (F4). Die PWA zeigt das Bild ohne diese Lagen.
+    'puzzle.picture.loading': 'Das Bild lädt',
+    'puzzle.picture.failed':
+        'Das Bild lädt gerade nicht. Antworten kannst du, sobald es da ist.',
+    'puzzle.picture.needsSight':
+        'Dieses Rätsel lässt sich nur lösen, wenn man das Bild sieht.',
+    // Die Stelle im Bild (F5), nicht in der PWA.
+    'puzzle.type.spot': 'Finde die Stelle',
+    'puzzle.spot.howTo':
+        'Tippe auf die Stelle. Mit zwei Fingern kannst du vergrößern.',
+    'puzzle.spot.confirm': 'Hier ist es',
+    'puzzle.spot.useList': 'Lieber aus einer Liste wählen',
+    'puzzle.spot.usePicture': 'Lieber auf das Bild tippen',
+    'puzzle.spot.listOnce':
+        'Mit der Liste hast du nur einen Versuch, auf dem Bild zwei.',
+    'puzzle.spot.listLater':
+        'Du hast schon auf das Bild getippt. Die Liste gibt es erst nach 24 '
+        'Stunden wieder.',
+    'puzzle.spot.usePictureAgain':
+        'Du hast schon auf das Bild getippt, vielleicht auf einem anderen '
+        'Gerät. Deine Wahl aus der Liste zählt deshalb nicht. Tippe die '
+        'Stelle an.',
+    'puzzle.spot.useListAgain':
+        'Du hast schon aus der Liste gewählt, vielleicht auf einem anderen '
+        'Gerät. Dein Tippen auf das Bild zählt deshalb nicht. Wähle aus der '
+        'Liste.',
+    'puzzle.spot.found': 'Die gesuchte Stelle ist umrandet.',
     'puzzle.unreadable':
         'Damit können wir nichts anfangen. Ist eine Zahl gefragt? Dann tipp '
         'sie als Ziffer ein. Der Versuch zählt nicht.',
     'puzzle.noReply':
         'Keine Antwort vom Server. Deine Eingabe bleibt stehen. Tipp noch '
-        'einmal auf „Antworten“, doppelt gezählt wird nichts.',
+        'einmal auf „{button}“, doppelt gezählt wird nichts.',
     'puzzle.loadFailed':
         'Die Rätsel ließen sich nicht laden. Hast du gerade Netz?',
     'puzzle.notInLanguage': 'Dieses Rätsel gibt es noch nicht auf Deutsch.',
@@ -1136,11 +1163,33 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
         'This riddle has just been revised. Here is the new version, and '
         'your try doesn’t count.',
     'puzzle.gone': 'This riddle isn’t available right now.',
+    'puzzle.picture.loading': 'Loading the picture',
+    'puzzle.picture.failed':
+        'The picture won’t load right now. You can answer once it’s here.',
+    'puzzle.picture.needsSight':
+        'You can solve this riddle only if you can see the picture.',
+    'puzzle.type.spot': 'Find the spot',
+    'puzzle.spot.howTo': 'Tap the spot. Use two fingers to zoom in.',
+    'puzzle.spot.confirm': 'It’s here',
+    'puzzle.spot.useList': 'Choose from a list instead',
+    'puzzle.spot.usePicture': 'Tap the picture instead',
+    'puzzle.spot.listOnce':
+        'With the list you get only one try, on the picture two.',
+    'puzzle.spot.listLater':
+        'You’ve already tapped the picture. The list comes back after 24 '
+        'hours.',
+    'puzzle.spot.usePictureAgain':
+        'You’ve already tapped the picture, maybe on another device, so your '
+        'choice from the list doesn’t count. Tap the spot.',
+    'puzzle.spot.useListAgain':
+        'You’ve already chosen from the list, maybe on another device, so your '
+        'tap doesn’t count. Choose from the list.',
+    'puzzle.spot.found': 'The spot is outlined.',
     'puzzle.unreadable':
         'We can’t make sense of that. If the question asks for a number, '
         'type it in digits. This try doesn’t count.',
     'puzzle.noReply':
-        'No reply from the server. We’ve kept what you entered. Tap “Answer” '
+        'No reply from the server. We’ve kept what you entered. Tap “{button}” '
         'again, nothing gets counted twice.',
     'puzzle.loadFailed': 'The riddles couldn’t be loaded. Are you online?',
     'puzzle.notInLanguage': 'This riddle isn’t available in English yet.',

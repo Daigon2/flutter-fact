@@ -1,6 +1,7 @@
 import 'package:fact_app/core/localization/app_language.dart';
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/widgets/picture_credit.dart';
+import 'package:fact_app/core/widgets/picture_credit_labels.dart';
 import 'package:fact_app/features/facts/domain/entities/fact_media.dart';
 import 'package:fact_app/features/facts/presentation/fact_picture_credit.dart';
 import 'package:flutter_test/flutter_test.dart';
