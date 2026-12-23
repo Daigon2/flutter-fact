@@ -11,6 +11,7 @@ import 'package:fact_app/app/kiosk/kiosk_effects_composition.dart';
 import 'package:fact_app/app/launch/launch_veil.dart';
 import 'package:fact_app/app/licenses/bundled_licenses.dart';
 import 'package:fact_app/app/moderation/moderation_composition.dart';
+import 'package:fact_app/app/new_features/new_features.dart';
 import 'package:fact_app/app/onboarding/key_value_tour_store.dart';
 import 'package:fact_app/app/onboarding/onboarding_providers.dart';
 import 'package:fact_app/app/startup_failure_app.dart';
@@ -174,6 +175,10 @@ Future<void> bootstrap({
   // derselben Marke.
   final Stopwatch launchClock = Stopwatch()..start();
   WidgetsFlutterBinding.ensureInitialized();
+
+  // P124: ein Tippfehler in `NEW_FEATURES` soll hier auffallen und nicht erst
+  // dort, wo jemand den ersten Schalter liest.
+  newFeaturesOf(newFeatureNames);
 
   // P95: Schriften und three.js auf der Lizenzseite.
   registerBundledLicenses();
