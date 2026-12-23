@@ -13,12 +13,16 @@ und eine Kategorie, also ließ sich bisher keiner anlegen.
 
 `20261223110000_base_data.sql` legt Zeilen an und ändert am Schema nichts:
 
-- die zehn Kategorien des Seeds mit deutschem und englischem Namen,
+- die zehn Kategorien des Seeds und „Stadt heute“ / „City Today“ als elfte, alle auf Deutsch und
+  Englisch,
 - München / Munich, `Europe/Berlin`, Status `live`, Mittelpunkt Marienplatz (48.1374, 11.5755).
 
 Der Seed nennt als Mittelpunkt den Schwerpunkt der alten Fakten, 48.1256 / 11.5344. Das liegt gut
 3 km südwestlich vom Marienplatz. Die App fliegt zum Mittelpunkt und zählt 30 km darum herum als
 München, deshalb steht jetzt der Marienplatz da.
+
+Der Seed bleibt bei zehn Kategorien, er braucht keine Änderung: `heute` kommt aus der Migration, und
+kein alter Fakt gehört dorthin.
 
 Zonen, Genres und Aliasse fehlen mit Absicht: die Verträge verlangen sie nicht, und die App
 liest sie nirgends. Wer die Migration zweimal ausführt, ändert nichts. Der Seed läuft danach ohne
@@ -53,7 +57,7 @@ Fertig heißt: der Fakt steht in `00_batch.json` und hat eine `14_final.md`. In 
 |---|---|---|
 | 1 | Merge und Einspielen | Migration wie die anderen über die CLI |
 | 2 | wer SQL-Zugang hat | Janeks Konto die Rolle `editor` geben (`private.user_roles`) |
-| 3 | Janek | Abnahme im Runbook, danach `FREIGABE.md` in den Batch legen |
+| 3 | Janek | `HOOK` und `HOOK_EN` ergänzen, Abnahme im Runbook, danach `FREIGABE.md` in den Batch legen |
 | 4 | jeder | Trockenlauf: `dart run tool/import_pipeline_facts.dart <Lauf>` |
 | 5 | Janek, angemeldet | Entwürfe anlegen: dazu `--schreiben --projekt <ref>` |
 | 6 | Janek, angemeldet | Freigeben: dazu `--freigeben --nur <slug,slug> --grund "Abnahme …"` |
@@ -62,6 +66,9 @@ Fertig heißt: der Fakt steht in `00_batch.json` und hat eine `14_final.md`. In 
 Das Werkzeug ruft nur die Redaktionsverträge aus P93 auf. Es nimmt keine Zugangsdaten als
 Argument, schreibt keine ins Protokoll und lehnt `service_role` ab. Ohne `--projekt` erreicht es
 nur diesen Rechner. Ein zweiter Lauf legt nichts doppelt an und zieht geänderte Entwürfe nach.
+`HOOK` und `HOOK_EN` stehen neben dem Titel, je 1 bis 60 Zeichen. Ist einer zu lang oder fehlt nur
+eine Sprache, wird der Fakt abgelehnt. Fehlen beide, warnt das Werkzeug, und die Freigabe verlangt
+`--ohne-hook`.
 **Es muss immer dasselbe Konto importieren**, weil Rätsel keine eigene Kennung haben (D33).
 
 Die Sitzung gilt etwa eine Stunde und steht nur in der offenen PowerShell. Dieser Aufruf ist
@@ -80,21 +87,21 @@ $env:FACT_EDITOR_TOKEN = (Invoke-RestMethod -Method Post `
 
 ### Die Probe
 
-Alle 50 echten Münchner Fakten, nur lokal, aus einer Kopie außerhalb des Repositorys:
+Alle 50 echten Münchner Fakten, nur lokal, aus einer Kopie außerhalb des Repositorys. In der Kopie
+lagen eine `FREIGABE.md` und bei jedem zweiten Fakt ein erfundener Hook. Der Ordner der Pipeline ist
+unverändert.
 
 | Schritt | Ergebnis |
 |---|---|
 | Konto ohne Rolle | abgelehnt |
-| Anlegen | 45 Fakten und 68 Rätsel als Entwurf, 5 Fakten abgelehnt (J125) |
-| Noch einmal anlegen | 45 und 68 unverändert |
+| Anlegen | 50 Fakten und 77 Rätsel als Entwurf, Warnung bei 25 ohne Hook |
+| Noch einmal anlegen | alle unverändert |
 | Vor der Freigabe ohne Sitzung gelesen | nicht sichtbar (an einem Fakt geprüft) |
 | Freigeben ohne `FREIGABE.md` | abgelehnt |
 | Freigeben ohne Begehung | Fakt sichtbar, Rätsel wartet |
-| Alles freigeben, mit `--ohne-begehung` | 45 Fakten und 68 Rätsel erschienen |
-| `public.facts` ohne Sitzung gelesen | 45, alle auch mit englischem Titel |
-| Rätsel gelöst | 68 auf Deutsch, 68 auf Englisch, je 10 Coins |
-
-Die `FREIGABE.md` lag für die Probe nur in der Kopie. Der Ordner der Pipeline ist unverändert.
+| Freigeben ohne Hook | 25 abgelehnt, erst mit `--ohne-hook` erschienen |
+| `public.facts` ohne Sitzung gelesen | 50, davon 3 unter „City Today“, 25 mit englischem Hook |
+| Rätsel gelöst, mit `--ohne-begehung` freigegeben | 77 auf Deutsch, 77 auf Englisch, je 10 Coins |
 
 ## Was kein Zuhause hat
 
@@ -111,7 +118,7 @@ Die `FREIGABE.md` lag für die Probe nur in der Kopie. Der Ordner der Pipeline i
 | `SENSIBEL`, `PRUEFEN_BIS`, `QID`, `KLASSE` | gehen verloren, bleiben aber in der Pipeline nachlesbar |
 | `WEITERERZAEHL_SATZ`, `MISSION`, Belegzitate | gehen verloren, die Adressen der Quellen kommen mit |
 
-**Der Vertrag oder die App kennt es, die Pipeline liefert es nicht:** Hook (J127), englischer
+**Der Vertrag oder die App kennt es, die Pipeline liefert es nicht:** englischer
 Ortsname (es steht der deutsche da), Bilder, die Zusatztexte `body_extra`, `body_background` und
 `body_today`, Bildunterschrift, GPS-Radius, Auffindbarkeit, Genre und Zone.
 
@@ -121,46 +128,47 @@ und Abrufdatum.
 
 ## Risiken
 
-- **Ein veröffentlichter Fakt lässt sich nicht mehr ändern** (D39). Hook und Weg-Hinweise müssten
-  also vor der Freigabe da sein.
+- **Ein veröffentlichter Fakt lässt sich nicht mehr ändern** (D39). Hook und Weg-Hinweise müssen
+  vor der Freigabe da sein. Beim Hook achtet das Werkzeug darauf.
 - Ein veröffentlichtes Rätsel ist sofort überall spielbar, auch in der Jagd.
 - Das Runbook nennt an Haltepunkt 4 noch `publish.py` für die alte Datenbank (E-357).
 
 ## Funde
 
 - **E-352, behoben, wartet aufs Einspielen:** Stadt und Kategorien gab es nur im Seed.
-- **E-353, offen:** Der Creator bietet zwölf Kategorien an, die Datenbank kennt zehn. `nat` und
-  `heute` fehlen. Eine Geschichte mit einer der beiden scheitert bei der Freigabe am
-  Fremdschlüssel, solange die Redaktion sie nicht umhängt (im Code gelesen, siehe J125).
+- **E-353, behoben:** Der Creator bot zwölf Kategorien an, die Datenbank kannte zehn. Eine Geschichte
+  unter „Natur“ oder „Stadt heute“ wäre bei der Freigabe am Fremdschlüssel gescheitert. Jetzt gibt es
+  auf beiden Seiten dieselben elf. `creator_categories_test.dart` vergleicht die Liste mit den
+  Migrationen und wird rot, sobald sie auseinanderlaufen. Alte Entwürfe und zurückgegebene
+  Geschichten unter „Natur“ gelten als „Geografie & Natur“.
 - **E-354, im Werkzeug behoben:** Bei 52 von 61 Auswahlrätseln der Pipeline steht die richtige
-  Antwort zuerst. Ihr Schema verlangt, dass die App mischt. Die App tut das nicht. Nach dem Import
-  verteilen sich die 46 übertragenen auf 17, 13 und 16.
+  Antwort zuerst. Ihr Schema verlangt, dass die App mischt. Die App tut das nicht. In der
+  ersten Probe verteilten sich 46 Rätsel auf 17, 13 und 16.
 - **E-355, offen:** Weg-Hinweise haben keinen Schreibweg (D38).
 - **E-356, offen:** Einen Stand „ungeprüft“ gibt es nicht. Das Werkzeug hält Rätsel deshalb bis
   zur Begehung als Entwurf zurück (J126, D38).
 - **E-357, offen, im Repository der Pipeline:** Das Runbook führt an Haltepunkt 4 zum alten Weg.
 - **E-358, offen:** Die Pipeline verlangt bei Wort-Antworten, dass „ae“ als „ä“ gilt und ein
-  Tippfehler durchgeht. Der Server prüft strenger. Es betrifft derzeit 2 übertragene Rätsel.
+  Tippfehler durchgeht. Der Server prüft strenger. Es betrifft nur wenige Rätsel, bei denen man ein
+  Wort eintippt.
 
 ## Fragen an Janek
 
-**J125 Wohin mit „Stadt heute“ und „Wissen & Erfindungen“?** Fünf fertige Fakten hängen daran
-(drei und zwei). Die Datenbank hat dafür keine Kategorie, die App kennt „Stadt heute“ schon mit
-Name und Farbe.
-**Empfehlung:** „Stadt heute“ wird die elfte Kategorie, „Wissen & Erfindungen“ läuft unter
-Geschichte, und „Natur“ verschwindet aus der Auswahl des Creators, weil es „Geografie & Natur“
-gibt. Dafür braucht es eine kleine Migration und zwei Zeilen im Werkzeug.
+**J125 Wohin mit „Stadt heute“ und „Wissen & Erfindungen“? Beantwortet am 23.12.2026** wie
+empfohlen: „Stadt heute“ ist die elfte Kategorie, „Wissen & Erfindungen“ läuft unter Geschichte, und
+„Natur“ gibt es im Creator nicht mehr. Offen bleibt nur ein Wort: Die App nennt `geo` überall
+„Geografie“, die Datenbank „Geografie & Natur“. Wer eine Naturgeschichte schreibt, liest im Creator
+also nichts von Natur.
+**Empfehlung:** Die App übernimmt „Geografie & Natur“ / „Geography & Nature“. Das betrifft auch Karte,
+Akte und Reisebuch.
 
 **J126 Dürfen Rätsel vor der Begehung erscheinen?** Die Regel der Pipeline sagt: auf der Karte ja,
 in der Jagd nein. Die Datenbank kann nur beides oder nichts.
 **Empfehlung:** Fakten nach der Abnahme zeigen, Rätsel erst nach der Begehung. So arbeitet das
 Werkzeug jetzt.
 
-**J127 Fakten ohne Hook veröffentlichen?** Keiner der 50 hat einen, und nachtragen geht nach der
-Freigabe nicht.
-**Empfehlung:** Erst Hooks auf Deutsch und Englisch in der Pipeline ergänzen, dann freigeben. Das
-Werkzeug braucht dafür den Feldnamen. Ohne Hook zeigt die Karte beim Einsammeln bei jedem Fakt
-denselben festen Satz.
+**J127 Fakten ohne Hook veröffentlichen? Beantwortet am 23.12.2026** wie empfohlen: Die Pipeline
+ergänzt `HOOK` und `HOOK_EN`, das Werkzeug liest sie. Heute hat noch keiner der 50 einen Hook.
 
 **J128 Ohne die 17 Foto- und Hotspot-Rätsel starten?** Ohne sie haben 4 der 50 Fakten gar kein
 Rätsel, 2 davon sollten nie eines bekommen.
