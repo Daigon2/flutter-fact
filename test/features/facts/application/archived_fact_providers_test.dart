@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:fact_app/features/facts/application/collected_facts_providers.dart';
 import 'package:fact_app/features/facts/application/fact_providers.dart';
 import 'package:fact_app/features/facts/domain/entities/fact.dart';
@@ -115,6 +117,80 @@ void main() {
       // Abgemeldet: die Liste der Vorgängerin bleibt nicht stehen.
       expect(await container.read(myArchivedFactsProvider.future), isEmpty);
       expect(repository.archivedRequests, 1);
+    });
+  });
+
+  group('scheitert das Neuladen der archivierten', () {
+    late _ArchiveRepository repository;
+    late String? account;
+    late ProviderContainer container;
+
+    Future<List<int>> load() async => <int>[
+      for (final Fact f in await container.read(myArchivedFactsProvider.future))
+        f.id.value,
+    ];
+
+    setUp(() async {
+      repository = _ArchiveRepository(
+        archived: <Fact>[fact(9, archived: true)],
+      );
+      account = 'anna';
+      container = ProviderContainer(
+        overrides: [
+          factRepositoryProvider.overrideWithValue(repository),
+          collectedFactsAccountProvider.overrideWith((Ref ref) => account),
+        ],
+      );
+      addTearDown(container.dispose);
+      container.listen(myArchivedFactsProvider, (_, _) {});
+      expect(await load(), <int>[9]);
+      repository.failure = const FactBackendUnreachable(code: 'offline');
+    });
+
+    void signIn(String? who) {
+      account = who;
+      container.invalidate(collectedFactsAccountProvider);
+    }
+
+    test('bleiben die bisherigen stehen', () async {
+      container.invalidate(myArchivedFactsProvider);
+      expect(await load(), <int>[9]);
+      expect(repository.archivedRequests, 2);
+    });
+
+    test('aber nie die eines anderen Kontos, auch nicht nach der '
+        'Rückkehr', () async {
+      signIn('bert');
+      expect(await load(), isEmpty);
+      signIn('anna');
+      expect(await load(), isEmpty);
+    });
+
+    test('auch nach dem Abmelden ist alles weg', () async {
+      signIn(null);
+      expect(await load(), isEmpty);
+      signIn('anna');
+      expect(await load(), isEmpty);
+    });
+
+    test('eine Antwort, die erst nach dem Kontowechsel kommt, bleibt '
+        'liegen', () async {
+      repository.failure = null;
+      final Completer<void> annas = Completer<void>();
+      final Completer<void> berts = Completer<void>();
+      repository.hold = annas.future;
+      container.invalidate(myArchivedFactsProvider);
+      await pumpEventQueue();
+      repository
+        ..hold = berts.future
+        ..failure = const FactBackendUnreachable(code: 'offline');
+      signIn('bert');
+      await pumpEventQueue();
+      expect(repository.archivedRequests, 3);
+      annas.complete();
+      await pumpEventQueue();
+      berts.complete();
+      expect(await load(), isEmpty);
     });
   });
 
@@ -319,7 +395,10 @@ class _ArchiveRepository implements FactRepository {
   final List<Fact> archived;
 
   /// Wirft [fetchMyArchivedFacts], wenn gesetzt.
-  final FactFailure? failure;
+  FactFailure? failure;
+
+  /// Hält [fetchMyArchivedFacts] auf.
+  Future<void>? hold;
 
   /// Wirft [fetchFacts], wenn gesetzt.
   final FactFailure? publishedFailure;
@@ -353,7 +432,9 @@ class _ArchiveRepository implements FactRepository {
   @override
   Future<FactBatch> fetchMyArchivedFacts() async {
     archivedRequests++;
-    if (failure case final FactFailure failure) {
+    final FactFailure? failure = this.failure;
+    await hold;
+    if (failure != null) {
       throw failure;
     }
     return FactBatch(facts: archived, report: FactImportReport.clean);

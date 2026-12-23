@@ -234,6 +234,17 @@ void main() {
       expect(find.textContaining('Erzählt von'), findsNothing);
     });
 
+    testWidgets('fehlt nur die Auskunft, lässt sich ein sichtbarer Name '
+        'trotzdem ausschalten', (tester) async {
+      store(SubmissionState.approved, factId: 7, isNamed: true);
+      await phone.pump(tester, child: page());
+      await tester.pumpAndSettle();
+      expect(isOn(tester), isTrue);
+      await flip(tester);
+      expect(phone.server.namesShown, <int, bool>{7: false});
+      expect(isOn(tester), isFalse);
+    });
+
     testWidgets('ohne Fakt gibt es nichts zu schalten', (tester) async {
       await open(tester, factId: null);
       expect(find.byType(Switch), findsNothing);

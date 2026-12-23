@@ -14,30 +14,34 @@ import 'package:fact_app/features/progression/application/leaderboard_providers.
 import 'package:fact_app/features/progression/domain/entities/ranked_player.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show ProviderOrFamily;
 import 'package:go_router/go_router.dart';
 
 /// Lädt neu, was ein Block mit diesem Bereich ausblendet (P98).
 ///
 /// Karte, Reisebuch, Merkliste, Jagd und Stadtzahlen lesen alle
-/// [allFactsProvider], eine offene Akte dazu [fetchedFactProvider]. Akten und
+/// [allFactsProvider], das Reisebuch dazu [myArchivedFactsProvider] und eine
+/// offene Akte [fetchedFactProvider]. Akten und
 /// Spielerkarten laden als ganze Familie neu: ein Block nennt weder die
 /// Geschichten noch die Kennung der Person.
 ///
 /// Auch ein Block der Person selbst betrifft die Geschichten: der Server nennt
 /// ihren Namen dort nicht mehr (`author_name`, P108).
 void Function(BlockScope) reloadHiddenByBlock(Ref ref) =>
-    (BlockScope scope) => switch (scope) {
-      BlockScope.stories =>
-        ref
-          ..invalidate(allFactsProvider)
-          ..invalidate(fetchedFactProvider),
-      BlockScope.player =>
-        ref
-          ..invalidate(leaderboardProvider)
-          ..invalidate(playerCardProvider)
-          ..invalidate(allFactsProvider)
-          ..invalidate(fetchedFactProvider),
-    };
+    (BlockScope scope) => _reload(ref.invalidate, scope);
+
+void _reload(
+  void Function(ProviderOrFamily provider) invalidate,
+  BlockScope scope,
+) {
+  if (scope == BlockScope.player) {
+    invalidate(leaderboardProvider);
+    invalidate(playerCardProvider);
+  }
+  invalidate(allFactsProvider);
+  invalidate(myArchivedFactsProvider);
+  invalidate(fetchedFactProvider);
+}
 
 /// Melden unter jeder Geschichte, Blockieren nur unter einer aus der
 /// Community: eine redaktionelle hat niemanden, den man blockieren könnte.
@@ -97,9 +101,7 @@ Widget? _storyActions(
     target: StoryTarget(fact.id.value),
     canBlock: fact.isUserCreated,
     onBlocked: () {
-      ref
-        ..invalidate(allFactsProvider)
-        ..invalidate(fetchedFactProvider(fact.id));
+      _reload(ref.invalidate, BlockScope.stories);
       leave?.call();
     },
   );
@@ -116,11 +118,7 @@ Widget playerModerationActions(
   target: PlayerTarget(player.handle),
   playerName: player.username,
   onBlocked: () {
-    ref
-      ..invalidate(leaderboardProvider)
-      ..invalidate(playerCardProvider(player.handle))
-      ..invalidate(allFactsProvider)
-      ..invalidate(fetchedFactProvider);
+    _reload(ref.invalidate, BlockScope.player);
     if (sheetContext.mounted) {
       sheetContext.pop();
     }

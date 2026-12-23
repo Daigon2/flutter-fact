@@ -166,6 +166,8 @@ turn it on before sending. Everyone who opens the story can then read it, even
 without an account. The switch applies to each story separately and does not
 depend on whether you appear on the leaderboard. We store your choice with the
 submission and, once the story is published, since when the name has been on it.
+If you turn it on or off on a published story, the receipt for that action
+(section 3) records it too, including your username when you turn it on.
 
 While our editors are reviewing the story, neither the story nor your name is
 public, and you cannot change the choice in the app. If you want to change it

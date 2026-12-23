@@ -119,80 +119,283 @@ void main() {
             showsAuthorName: isNamed,
           ),
         );
-    Future<SubmissionFailureKind?> send(ProviderContainer c) =>
-        c.read(creatorSubmitProvider.notifier).submit(languageCode: 'de');
-    Object? sentName([int index = 0]) =>
-        (jsonDecode(server.payloads[index])
-            as Map<String, Object?>)['show_author_name'];
+
+    /// Wie die Vorschau: der Name geht mit, wenn der Schalter zu sehen und an
+    /// war.
+    Future<SubmissionFailureKind?> send(
+      ProviderContainer c, {
+      bool isSwitchSeen = true,
+    }) => c
+        .read(creatorSubmitProvider.notifier)
+        .submit(
+          languageCode: 'de',
+          showsName:
+              isSwitchSeen && c.read(creatorDraftProvider).showsAuthorName,
+        );
+    Future<void> change(
+      ProviderContainer c,
+      StoryDraft Function(StoryDraft d) to,
+    ) => c.read(creatorDraftProvider.notifier).edit(to);
+    Future<void> flip(ProviderContainer c, {required bool isOn}) =>
+        change(c, (StoryDraft d) => d.copyWith(showsAuthorName: isOn));
+    Object? nameIn(String payload) =>
+        (jsonDecode(payload) as Map<String, Object?>)['show_author_name'];
+
+    /// Was bei der Redaktion liegt. Mehr als eine wäre doppelt.
+    String waiting() {
+      final List<String> ids = <String>[
+        for (final String id in <String>['s1', 's2', 's3', 's4'])
+          if (server.stateOf(id) == SubmissionState.submitted) id,
+      ];
+      expect(ids, hasLength(1));
+      return server.payloadOf(ids.single)!;
+    }
 
     test('der Name geht nur mit, wenn jemand ihn eingeschaltet hat', () async {
       final ProviderContainer c = container();
       await fill(c, isNamed: false);
       expect(await send(c), isNull);
-      expect(sentName(), isNull);
-      // Ohne Wahl muss auch niemand auf die Antwort warten.
-      expect(server.termsLoads, 0);
-
+      expect(nameIn(server.payloads.last), isNull);
       await fill(c);
       expect(await send(c), isNull);
-      expect(sentName(1), isTrue);
+      expect(nameIn(server.payloads.last), isTrue);
     });
 
-    test('die Wahl wartet auf den Server, statt still zu verfallen', () async {
+    test('war der Schalter nicht zu sehen, geht der Name nicht mit, auch wenn '
+        'der Server ihn kennt', () async {
       final ProviderContainer c = container();
       await fill(c);
-      // Niemand hat bisher gefragt: gerade geöffnet und sofort abgeschickt.
-      final Future<SubmissionFailureKind?> sending = send(c);
-      expect(c.read(creatorSubmitProvider), CreatorSubmitStatus.sending);
-      expect(await sending, isNull);
-      expect(sentName(), isTrue);
+      expect(await send(c, isSwitchSeen: false), isNull);
+      expect(nameIn(server.payloads.last), isNull);
     });
 
-    test('kennt der Server den Namen nicht, geht die Geschichte ohne ihn '
-        'hinaus', () async {
+    test('war er zu sehen und an, geht er mit, auch wenn die Auskunft gerade '
+        'fehlt', () async {
       server.termsAnswer = null;
       final ProviderContainer c = container();
       await fill(c);
       expect(await send(c), isNull);
-      expect(sentName(), isNull);
-
-      server.termsAnswer = const StoryTerms(
-        canShowName: false,
-        approvalCoins: 50,
-      );
-      final ProviderContainer other = container();
-      await fill(other);
-      expect(await send(other), isNull);
-      expect(sentName(1), isNull);
+      expect(nameIn(server.payloads.last), isTrue);
     });
 
-    test('kam schon das erste Einreichen an und sind die Bedingungen danach '
-        'nicht zu laden, fehlt trotzdem nichts', () async {
+    /// Einmal abgeschickt, ohne Antwort. [landed] sagt, ob es ankam.
+    Future<ProviderContainer> lost({
+      required bool landed,
+      bool isNamed = true,
+    }) async {
+      final ProviderContainer c = container();
+      await fill(c, isNamed: isNamed);
       server.failSubmit = SubmissionFailureKind.unavailable;
-      await fill(container());
-      expect(await send(container()), SubmissionFailureKind.unavailable);
+      if (!landed) {
+        server
+          ..failSubmit = null
+          ..afterSave = () => server.losesRequests = true;
+      }
+      expect(await send(c), SubmissionFailureKind.unavailable);
       server
         ..failSubmit = null
-        ..termsAnswer = null;
-      final ProviderContainer later = container();
-      expect(await send(later), isNull);
-      expect(server.submitted, 1);
-      // Nicht „die frühere Fassung“: geändert hat niemand etwas.
-      expect(later.read(creatorSubmitProvider), CreatorSubmitStatus.done);
+        ..losesRequests = false;
+      expect(
+        server.stateOf('s1'),
+        landed ? SubmissionState.submitted : SubmissionState.draft,
+      );
+      return c;
+    }
+
+    for (final bool landed in <bool>[false, true]) {
+      final String where = landed
+          ? 'nur die Antwort ging verloren'
+          : 'der Befehl kam nie an';
+
+      for (final bool wasNamed in <bool>[true, false]) {
+        test('$where, danach ${wasNamed ? 'aus' : 'an'}: bei der Redaktion '
+            'liegt genau eine, mit der letzten Wahl', () async {
+          final ProviderContainer c = await lost(
+            landed: landed,
+            isNamed: wasNamed,
+          );
+          await flip(c, isOn: !wasNamed);
+          expect(await send(c), isNull);
+          server.deliverLate();
+          expect(nameIn(waiting()), wasNamed ? isNull : isTrue);
+          expect(c.read(creatorSubmitProvider), CreatorSubmitStatus.done);
+          expect(c.read(creatorDraftProvider), const StoryDraft());
+        });
+      }
+
+      test('$where, danach ein neuer Text: der neue liegt dort', () async {
+        final ProviderContainer c = await lost(landed: landed);
+        await change(c, (StoryDraft d) => d.copyWith(title: 'Neu'));
+        expect(await send(c), isNull);
+        server.deliverLate();
+        expect(waiting(), contains('Neu'));
+        expect(c.read(creatorSubmitProvider), CreatorSubmitStatus.done);
+      });
+
+      test('$where, dazwischen ein Neustart: dasselbe', () async {
+        await flip(await lost(landed: landed), isOn: false);
+        final ProviderContainer later = container();
+        expect(later.read(creatorDraftProvider).showsAuthorName, isFalse);
+        expect(await send(later), isNull);
+        server.deliverLate();
+        expect(nameIn(waiting()), isNull);
+      });
+
+      test('$where, nichts geändert: dieselbe geht noch einmal', () async {
+        final ProviderContainer c = await lost(landed: landed);
+        expect(await send(c), isNull);
+        server.deliverLate();
+        expect(nameIn(waiting()), isTrue);
+        expect(server.created, 1);
+        expect(c.read(creatorSubmitProvider), CreatorSubmitStatus.done);
+      });
+
+      test('$where, und danach geht bei jedem Schritt noch eine Antwort '
+          'verloren: es bleibt eine, ohne Namen', () async {
+        final ProviderContainer c = await lost(landed: landed);
+        await flip(c, isOn: false);
+        for (final void Function(SubmissionFailureKind? kind) step
+            in <void Function(SubmissionFailureKind? kind)>[
+              if (landed) (kind) => server.failWithdraw = kind,
+              (kind) => server.failSave = kind,
+              (kind) => server.failSubmit = kind,
+            ]) {
+          step(SubmissionFailureKind.unavailable);
+          expect(await send(c), SubmissionFailureKind.unavailable);
+          step(null);
+        }
+        expect(await send(c), isNull);
+        server.deliverLate();
+        expect(nameIn(waiting()), isNull);
+        expect(server.created, landed ? 2 : 1);
+      });
+    }
+
+    test('zurückgezogen, Antwort weg, und dann doch wieder an: die App hält '
+        'die zurückgezogene nicht für eingereicht', () async {
+      final ProviderContainer c = await lost(landed: true);
+      await flip(c, isOn: false);
+      server.failWithdraw = SubmissionFailureKind.unavailable;
+      expect(await send(c), SubmissionFailureKind.unavailable);
+      expect(server.stateOf('s1'), SubmissionState.withdrawn);
+      server.failWithdraw = null;
+      await flip(c, isOn: true);
+      expect(await send(c), isNull);
+      expect(nameIn(waiting()), isTrue);
     });
 
-    test('danach ausgeschaltet: die App sagt, dass die frühere Fassung '
-        'ankam', () async {
-      server.failSubmit = SubmissionFailureKind.unavailable;
-      final ProviderContainer c = container();
-      await fill(c);
-      expect(await send(c), SubmissionFailureKind.unavailable);
-      server.failSubmit = null;
-      await c
-          .read(creatorDraftProvider.notifier)
-          .edit((StoryDraft d) => d.copyWith(showsAuthorName: false));
+    test('der verlorene Befehl kommt genau dazwischen an: trotzdem eine, ohne '
+        'Namen', () async {
+      final ProviderContainer c = await lost(landed: false);
+      await flip(c, isOn: false);
+      server.afterStatus = server.deliverLate;
       expect(await send(c), isNull);
-      expect(c.read(creatorSubmitProvider), CreatorSubmitStatus.doneEarlier);
+      expect(nameIn(waiting()), isNull);
+      expect(server.stateOf('s1'), SubmissionState.withdrawn);
+    });
+
+    test(
+      'ohne Netz bleibt der Entwurf, und nichts gilt als gesendet',
+      () async {
+        final ProviderContainer c = await lost(landed: true);
+        await flip(c, isOn: false);
+        server.isOffline = true;
+        expect(await send(c), SubmissionFailureKind.unavailable);
+        expect(c.read(creatorDraftProvider).title, 'Titel');
+        server.isOffline = false;
+        expect(await send(c), isNull);
+        expect(nameIn(waiting()), isNull);
+      },
+    );
+
+    test('kam sie inzwischen zurück, geht die neue als Überarbeitung '
+        'hinaus', () async {
+      final ProviderContainer c = await lost(landed: true);
+      await flip(c, isOn: false);
+      server.put('s1', SubmissionState.rejected, version: 3);
+      expect(await send(c), isNull);
+      expect(nameIn(waiting()), isNull);
+      expect(waiting(), contains('"revises_submission_id":"s1"'));
+    });
+
+    test('lehnt der Server die geänderte ab, kennt die App ihre alte '
+        'weiter', () async {
+      final ProviderContainer c = await lost(landed: false);
+      await flip(c, isOn: false);
+      await change(c, (StoryDraft d) => d.copyWith(title: 'Zu wild'));
+      server.rejects = (String payload) => payload.contains('Zu wild');
+      expect(await send(c), SubmissionFailureKind.invalid);
+      // Jetzt erst kommt der verlorene Befehl an, mit Namen.
+      server.deliverLate();
+      await change(c, (StoryDraft d) => d.copyWith(title: 'Zahm'));
+      expect(await send(container()), isNull);
+      expect(waiting(), contains('Zahm'));
+      expect(nameIn(waiting()), isNull);
+    });
+
+    test('wechselt mittendrin das Konto, bleibt der Entwurf des neuen '
+        'unberührt', () async {
+      final ProviderContainer c = await lost(landed: true);
+      await flip(c, isOn: false);
+      server
+        ..put('s1', SubmissionState.rejected, version: 3)
+        ..afterStatus = () {
+          who = 'bert';
+          c.invalidate(creatorAccountProvider);
+        };
+      await send(c);
+      expect(c.read(creatorDraftProvider), const StoryDraft());
+      expect(store.read('bert'), isNull);
+    });
+
+    group('ist sie inzwischen erschienen', () {
+      Future<ProviderContainer> approved({required bool isNamed}) async {
+        final ProviderContainer c = await lost(landed: true, isNamed: isNamed);
+        server
+          ..put('s1', SubmissionState.approved, version: 3)
+          ..namesShown[7] = isNamed
+          ..stories['s1'] = MyStory(
+            id: 's1',
+            state: SubmissionState.approved,
+            title: 'Titel',
+            body: 'x' * 80,
+            factId: 7,
+            showsAuthorName: isNamed,
+          );
+        return c;
+      }
+
+      test('und der Name jetzt aus, nimmt die App ihn dort weg', () async {
+        final ProviderContainer c = await approved(isNamed: true);
+        await flip(c, isOn: false);
+        server.failName = SubmissionFailureKind.unavailable;
+        expect(await send(c), SubmissionFailureKind.unavailable);
+        server.failName = null;
+        expect(await send(c), isNull);
+        expect(server.namesShown[7], isFalse);
+        expect(server.created, 1);
+        expect(c.read(creatorSubmitProvider), CreatorSubmitStatus.doneEarlier);
+      });
+
+      test('und der Name an, sagt sie es', () async {
+        final ProviderContainer c = await approved(isNamed: true);
+        await change(c, (StoryDraft d) => d.copyWith(title: 'Neu'));
+        expect(await send(c), isNull);
+        expect(server.namesShown[7], isTrue);
+        expect(
+          c.read(creatorSubmitProvider),
+          CreatorSubmitStatus.doneEarlierNamed,
+        );
+      });
+
+      test('und der Name erst jetzt an, veröffentlicht sie ihn nicht '
+          'nebenbei', () async {
+        final ProviderContainer c = await approved(isNamed: false);
+        await flip(c, isOn: true);
+        expect(await send(c), isNull);
+        expect(server.namesShown[7], isFalse);
+        expect(c.read(creatorSubmitProvider), CreatorSubmitStatus.doneEarlier);
+      });
     });
   });
 
@@ -271,8 +474,8 @@ void main() {
       expect(names(), <String>['name 7 true op-0', 'name 7 true op-0']);
     });
 
-    test('anders entschieden nach einer verlorenen Antwort: neue Kennung, und '
-        'die alte kommt nie wieder', () async {
+    test('anders entschieden nach einer verlorenen Antwort: erst ist die alte '
+        'Kennung verbraucht, dann gilt die neue Wahl', () async {
       final ProviderContainer c = await opened();
       server.failName = SubmissionFailureKind.unavailable;
       await choose(c, isShown: true);
@@ -282,10 +485,48 @@ void main() {
       await choose(c, isShown: true);
       expect(names(), <String>[
         'name 7 true op-0',
+        // Der Server hat op-0 schon und lehnt sie mit anderem Inhalt ab.
+        'name 7 false op-0',
         'name 7 false op-1',
         'name 7 true op-2',
       ]);
       expect(server.namesShown[7], isTrue);
+    });
+
+    test('ein verlorenes „an“ kann nach einem bestätigten „aus“ nicht mehr '
+        'ankommen', () async {
+      final ProviderContainer c = await opened();
+      server.losesRequests = true;
+      await choose(c, isShown: true);
+      expect(now(c).trouble, StoryNameTrouble.unsure);
+      server.losesRequests = false;
+      await choose(c, isShown: false);
+      expect(now(c), const StoryNameChoice(isShown: false));
+      server.deliverLate();
+      expect(server.namesShown[7], isFalse);
+    });
+
+    test('auch nicht, wenn die Seite dazwischen zu war', () async {
+      final ProviderContainer c = container();
+      final ProviderSubscription<StoryNameChoice> page = c.listen(
+        storyNameProvider(key),
+        (_, _) {},
+      );
+      await pumpEventQueue();
+      server.losesRequests = true;
+      await choose(c, isShown: true);
+      server.losesRequests = false;
+      page.close();
+      await pumpEventQueue();
+
+      // Inzwischen kennt der Server den Namen als an, von anderswo.
+      server.nameOutside(7, isShown: true);
+      c.listen(storyNameProvider(key), (_, _) {});
+      await pumpEventQueue();
+      expect(now(c).isShown, isTrue);
+      await choose(c, isShown: false);
+      server.deliverLate();
+      expect(server.namesShown[7], isFalse);
     });
 
     test('eine Ablehnung stellt zurück, was vorher galt', () async {
@@ -300,6 +541,57 @@ void main() {
         ),
       );
       expect(factLoads, 1);
+    });
+
+    test('danach fragt die App den Server, was wirklich gilt', () async {
+      final ProviderContainer c = await opened();
+      // Auf einem anderen Gerät eingeschaltet, seit die Seite offen ist.
+      server.nameOutside(7, isShown: true);
+      server.failName = SubmissionFailureKind.account;
+      await choose(c, isShown: true);
+      await pumpEventQueue();
+      expect(now(c), const StoryNameChoice(isShown: true));
+    });
+
+    test('auch wenn die Wahl hier schon einmal geändert wurde', () async {
+      final ProviderContainer c = await opened();
+      await choose(c, isShown: true);
+      // Anderswo wieder ausgeschaltet: so stand es schon beim Öffnen.
+      server.nameOutside(7, isShown: false);
+      server.failName = SubmissionFailureKind.account;
+      await choose(c, isShown: false);
+      await pumpEventQueue();
+      expect(now(c).isShown, isFalse);
+    });
+
+    test('bestätigt der Server nur aus dem Beleg, gilt, was heute dort '
+        'steht', () async {
+      server.nameOutside(7, isShown: true);
+      final ProviderContainer c = await opened();
+      server.failName = SubmissionFailureKind.unavailable;
+      await choose(c, isShown: false);
+      server.failName = null;
+      // Das kam an. Danach hat ein anderes Gerät ihn wieder eingeschaltet.
+      server.nameOutside(7, isShown: true);
+      await choose(c, isShown: false);
+      await pumpEventQueue();
+      expect(now(c), const StoryNameChoice(isShown: true));
+    });
+
+    test('ist auch das nicht zu laden, bleibt der letzte bekannte '
+        'Stand', () async {
+      final ProviderContainer c = await opened();
+      server.failName = SubmissionFailureKind.account;
+      server.stories.clear();
+      await choose(c, isShown: true);
+      await pumpEventQueue();
+      expect(
+        now(c),
+        const StoryNameChoice(
+          isShown: false,
+          trouble: StoryNameTrouble.refused,
+        ),
+      );
     });
   });
 

@@ -38,6 +38,30 @@ class FakeSubmissionRepository implements SubmissionRepository {
   /// Ohne Netz: kein Befehl kommt an.
   bool isOffline = false;
 
+  /// Verliert den Befehl unterwegs: die App sieht dasselbe wie bei einer
+  /// verlorenen Antwort, der Server hat aber nichts. [deliverLate] bringt ihn
+  /// nach.
+  bool losesRequests = false;
+  final List<void Function()> _late = <void Function()>[];
+
+  /// Alles Verlorene kommt doch noch an.
+  void deliverLate() {
+    for (final void Function() command in _late) {
+      try {
+        command();
+      } on SubmissionFailure {
+        // Die Absage liest niemand mehr.
+      }
+    }
+    _late.clear();
+  }
+
+  /// Was gleich nach einem geglückten Speichern geschieht, einmal.
+  void Function()? afterSave;
+
+  /// Was gleich nach der Antwort auf [status] geschieht, einmal.
+  void Function()? afterStatus;
+
   /// Wie viele Einreichungen bei der Redaktion liegen.
   int get submitted => _rows.values
       .where((row) => row.state == SubmissionState.submitted)
@@ -94,6 +118,19 @@ class FakeSubmissionRepository implements SubmissionRepository {
     if (isOffline) {
       throw const SubmissionFailure(SubmissionFailureKind.unavailable);
     }
+    if (losesRequests) {
+      _late.add(
+        () => _run(
+          operation,
+          null,
+          id: id,
+          expectedVersion: expectedVersion,
+          to: to,
+          payload: payload,
+        ),
+      );
+      throw const SubmissionFailure(SubmissionFailureKind.unavailable);
+    }
     if (payload != null && (rejects?.call(payload) ?? false)) {
       throw const SubmissionFailure(SubmissionFailureKind.invalid);
     }
@@ -103,7 +140,10 @@ class FakeSubmissionRepository implements SubmissionRepository {
     final SubmissionReceipt receipt = _receipts[operation] ??= () {
       final row = _rows[id];
       if ((row?.version ?? 0) != expectedVersion ||
-          (row != null && row.state != SubmissionState.draft)) {
+          (row != null &&
+              row.state != SubmissionState.draft &&
+              !(to == SubmissionState.withdrawn &&
+                  row.state == SubmissionState.submitted))) {
         throw const SubmissionFailure(SubmissionFailureKind.conflict);
       }
       final String? old = payload == null ? null : _revises(payload);
@@ -151,7 +191,7 @@ class FakeSubmissionRepository implements SubmissionRepository {
     idsSent.add(submissionId);
     versionsSent.add(expectedVersion);
     await hold;
-    return _run(
+    final SubmissionReceipt answer = _run(
       operation,
       failSave,
       id: submissionId ?? 's${created + 1}',
@@ -159,6 +199,9 @@ class FakeSubmissionRepository implements SubmissionRepository {
       to: SubmissionState.draft,
       payload: payload,
     );
+    afterSave?.call();
+    afterSave = null;
+    return answer;
   }
 
   @override
@@ -191,11 +234,14 @@ class FakeSubmissionRepository implements SubmissionRepository {
     if (isOffline || row == null) {
       throw const SubmissionFailure(SubmissionFailureKind.unavailable);
     }
-    return SubmissionReceipt(
+    final SubmissionReceipt answer = SubmissionReceipt(
       submissionId: submissionId,
       state: row.state,
       version: row.version,
     );
+    afterStatus?.call();
+    afterStatus = null;
+    return answer;
   }
 
   @override
@@ -256,6 +302,27 @@ class FakeSubmissionRepository implements SubmissionRepository {
   /// Welche Namen an erschienenen Geschichten stehen, je Fakt.
   final Map<int, bool> namesShown = <int, bool>{};
 
+  /// Stellt den Namen um, wie von einem anderen Gerät aus.
+  void nameOutside(int factId, {required bool isShown}) {
+    namesShown[factId] = isShown;
+    for (final MyStory story in stories.values.toList()) {
+      if (story.factId == factId) {
+        stories[story.id] = MyStory(
+          id: story.id,
+          state: story.state,
+          title: story.title,
+          body: story.body,
+          languageCode: story.languageCode,
+          categoryId: story.categoryId,
+          source: story.source,
+          place: story.place,
+          factId: factId,
+          showsAuthorName: isShown,
+        );
+      }
+    }
+  }
+
   /// Lässt [setAuthorName] scheitern: `unavailable` verliert nur die Antwort.
   SubmissionFailureKind? failName;
 
@@ -271,12 +338,25 @@ class FakeSubmissionRepository implements SubmissionRepository {
     if (failName != null && failName != SubmissionFailureKind.unavailable) {
       throw SubmissionFailure(failName!);
     }
-    final bool answer = _names[operation] ??= isShown;
-    if (answer != isShown) {
-      // `operation_id payload conflict`.
-      throw const SubmissionFailure(SubmissionFailureKind.invalid);
+    bool run() {
+      final bool answer = _names[operation] ?? isShown;
+      if (answer != isShown) {
+        // `operation_id payload conflict`.
+        throw const SubmissionFailure(SubmissionFailureKind.invalid);
+      }
+      if (!_names.containsKey(operation)) {
+        // Eine Wiederholung kommt aus dem Beleg und ändert nichts.
+        _names[operation] = isShown;
+        nameOutside(factId, isShown: isShown);
+      }
+      return answer;
     }
-    namesShown[factId] = isShown;
+
+    if (losesRequests) {
+      _late.add(run);
+      throw const SubmissionFailure(SubmissionFailureKind.unavailable);
+    }
+    final bool answer = run();
     if (failName != null) {
       throw SubmissionFailure(failName!);
     }

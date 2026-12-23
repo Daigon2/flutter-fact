@@ -207,8 +207,8 @@ void main() {
       },
     );
 
-    test('dazwischen geändert: die frühere Fassung ist da, und die App sagt '
-        'es', () async {
+    test('dazwischen geändert: die frühere Fassung ist zurückgezogen, und '
+        'die neue liegt bei der Redaktion', () async {
       final ProviderContainer c = container();
       await fill(c);
       server.failSubmit = SubmissionFailureKind.unavailable;
@@ -216,10 +216,10 @@ void main() {
       server.failSubmit = null;
       await rename(c, 'Neu');
       expect(await send(c), isNull);
-      expect(server.created, 1);
+      expect(server.stateOf('s1'), SubmissionState.withdrawn);
       expect(server.submitted, 1);
-      expect(server.payloadOf('s1'), contains('Titel'));
-      expect(c.read(creatorSubmitProvider), CreatorSubmitStatus.doneEarlier);
+      expect(server.payloadOf('s2'), contains('Neu'));
+      expect(c.read(creatorSubmitProvider), CreatorSubmitStatus.done);
       expect(c.read(creatorDraftProvider), const StoryDraft());
     });
 
@@ -235,7 +235,8 @@ void main() {
       await rename(c, 'Neu');
       expect(await send(c), isNull);
       expect(server.submitted, 1);
-      expect(c.read(creatorSubmitProvider), CreatorSubmitStatus.doneEarlier);
+      expect(server.payloadOf('s2'), contains('Neu'));
+      expect(c.read(creatorSubmitProvider), CreatorSubmitStatus.done);
     });
 
     test('immer noch kein Netz: nichts geht verloren, und später bleibt es '
@@ -365,13 +366,35 @@ void main() {
     expect(server.calls, <String>['save op-0', 'submit op-1']);
   });
 
-  test('ein Konflikt verwirft den Versuch, der nächste ist neu', () async {
+  test('am Entwurf wurde anderswo weitergeschrieben: die App überschreibt '
+      'das nicht, der nächste Versuch legt eine neue an', () async {
+    final ProviderContainer c = container();
+    await fill(c);
+    server.failSubmit = SubmissionFailureKind.invalid;
+    await send(c);
+    server
+      ..failSubmit = null
+      ..put('s1', SubmissionState.draft, version: 5, payload: '{"x":1}');
+    expect(await send(c), SubmissionFailureKind.conflict);
+    expect(server.payloadOf('s1'), '{"x":1}');
+    expect(c.read(creatorDraftProvider).attempt, isNull);
+    expect(c.read(creatorDraftProvider).title, 'Titel');
+    expect(await send(c), isNull);
+    expect(server.stateOf('s1'), SubmissionState.draft);
+    expect(server.stateOf('s2'), SubmissionState.submitted);
+  });
+
+  test('ein Konflikt ohne Grund dreht sich nicht im Kreis, und der Versuch '
+      'bleibt für das nächste Mal', () async {
     final ProviderContainer c = container();
     await fill(c);
     server.failSubmit = SubmissionFailureKind.conflict;
     expect(await send(c), SubmissionFailureKind.conflict);
-    expect(c.read(creatorDraftProvider).attempt, isNull);
-    expect(c.read(creatorDraftProvider).title, 'Titel');
+    expect(c.read(creatorDraftProvider).attempt?.submissionId, 's1');
+    server.failSubmit = null;
+    expect(await send(c), isNull);
+    expect(server.created, 1);
+    expect(server.submitted, 1);
   });
 
   test('unvollständig: nichts geht raus', () async {

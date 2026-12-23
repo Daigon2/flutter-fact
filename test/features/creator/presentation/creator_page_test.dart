@@ -175,15 +175,40 @@ void main() {
       );
     });
 
+    Future<void> send(WidgetTester tester) async {
+      await tester.tap(find.byKey(CreatorPreview.sendKey));
+      await tester.pumpAndSettle();
+    }
+
     testWidgets('kann der Server beides nicht, ist alles wie vorher', (
       tester,
     ) async {
+      for (final StoryTerms? terms in <StoryTerms?>[null, StoryTerms.none]) {
+        await open(tester, terms: terms, isNamed: terms != null);
+        expect(find.byType(Switch), findsNothing);
+        expect(find.textContaining('Erzählt von'), findsNothing);
+        expect(find.textContaining(RegExp('Coin|Münz')), findsNothing);
+        await send(tester);
+        expect(phone.server.payloads.last, isNot(contains('show_author_name')));
+        await tester.pumpWidget(const SizedBox());
+      }
+    });
+
+    testWidgets('fehlt die Auskunft und der Name ist an, steht der Schalter '
+        'da, und genau das geht hinaus', (tester) async {
       await open(tester, terms: null, isNamed: true);
-      expect(find.byType(Switch), findsNothing);
-      expect(find.textContaining('Erzählt von'), findsNothing);
-      expect(find.textContaining(RegExp('Coin|Münz')), findsNothing);
-      await tester.tap(find.byKey(CreatorPreview.sendKey));
-      await tester.pumpAndSettle();
+      expect(toggle(tester).value, isTrue);
+      expect(find.text('Erzählt von anna_9'), findsNWidgets(2));
+      await send(tester);
+      expect(sent()['show_author_name'], isTrue);
+    });
+
+    testWidgets('ohne Auskunft ausgeschaltet, bleibt der Schalter stehen und '
+        'der Name weg', (tester) async {
+      await open(tester, terms: null, isNamed: true);
+      await flip(tester);
+      expect(toggle(tester).value, isFalse);
+      await send(tester);
       expect(sent(), isNot(contains('show_author_name')));
     });
 
@@ -359,15 +384,23 @@ void main() {
     expect(find.text('Deine Geschichte ist unterwegs.'), findsOneWidget);
   });
 
-  testWidgets('kam die frühere Fassung an, sagt es die letzte Seite', (
-    tester,
-  ) async {
+  testWidgets('ist die frühere Fassung schon erschienen, sagt es die letzte '
+      'Seite, auch ob der Name dabeisteht', (tester) async {
     phone.server.failSubmit = SubmissionFailureKind.unavailable;
     phone.write(step: StoryStep.preview, title: 'Klavier', body: story);
     await phone.pump(tester);
     await tester.tap(find.byKey(CreatorPreview.sendKey));
     await tester.pumpAndSettle();
-    phone.server.failSubmit = null;
+    phone.server
+      ..failSubmit = null
+      ..put('s1', SubmissionState.approved, version: 3)
+      ..stories['s1'] = const MyStory(
+        id: 's1',
+        state: SubmissionState.approved,
+        title: 'Klavier',
+        body: story,
+        factId: 7,
+      );
     await tester.tap(find.byKey(CreatorTopBar.backKey));
     await tester.pumpAndSettle();
     await tester.enterText(find.byKey(CreatorName.titleKey), 'Der Flügel');
@@ -376,12 +409,13 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(CreatorPreview.sendKey));
     await tester.pumpAndSettle();
-    expect(phone.server.submitted, 1);
     expect(phone.server.payloads.single, contains('Klavier'));
-    expect(
-      find.textContaining('Angekommen ist die frühere Fassung'),
-      findsOneWidget,
-    );
+    expect(find.text('Deine Geschichte ist schon erschienen.'), findsOneWidget);
+    expect(find.textContaining('in der früheren Fassung'), findsOneWidget);
+    expect(find.textContaining('Dein Name steht nicht dabei.'), findsOneWidget);
+    // Nichts liegt mehr bei der Redaktion.
+    expect(find.textContaining('liest sie die Redaktion'), findsNothing);
+    expect(find.text('Wird geprüft'), findsNothing);
   });
 
   testWidgets('die Sprache des Textes steht mit dem ersten Zeichen fest', (

@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math';
 
 import 'package:fact_app/features/creator/data/supabase_submission_repository.dart';
 import 'package:fact_app/features/creator/domain/story_place.dart';
@@ -318,6 +319,60 @@ void main() {
       expect(mine.last.place, isNull);
       expect(mine.last.isReadable, isTrue);
       expect(mine.last.reviewNote, 'Wann war das?');
+    });
+
+    /// 120 Geschichten, neueste zuerst, mit dem Zeiger des Servers. Auf der
+    /// letzten Seite steht eine erschienene und eine in Prüfung.
+    http.Response paged(http.Request r) {
+      final Object? before = body(r)['p_before_id'];
+      final int from = before == null ? 0 : int.parse(before as String) + 1;
+      final int to = min(from + 50, 120);
+      String at(int i) =>
+          '2026-12-18T10:00:00.${(999000 - i).toString().padLeft(6, '0')}+00:00';
+      expect(
+        body(r)['p_before_created_at'],
+        before == null ? isNull : at(from - 1),
+      );
+      return reply(r, <String, Object?>{
+        'items': <Object?>[
+          for (int i = from; i < to; i++)
+            <String, Object?>{
+              ...row('$i', i == 119 ? 'submitted' : 'approved'),
+              'created_at': at(i),
+            },
+        ],
+        'next_cursor': to - from < 50
+            ? null
+            : <String, Object?>{'created_at': at(to - 1), 'id': '${to - 1}'},
+      });
+    }
+
+    test('mehr als eine Seite: auch die ältesten kommen, für Liste und '
+        'Karte', () async {
+      final List<MySubmission> mine = await (await repository(
+        onRpc: paged,
+      )).mine(anna);
+      expect(mine.map((MySubmission s) => s.id), <String>[
+        for (int i = 0; i < 120; i++) '$i',
+      ]);
+      expect(calls, hasLength(3));
+      calls.clear();
+      final List<MySubmission> waiting = await (await repository(
+        onRpc: paged,
+      )).waiting(anna);
+      expect(waiting.single.id, '119');
+    });
+
+    test('ein Zeiger, der nicht weiterführt, endet nicht in einer '
+        'Schleife', () async {
+      final List<MySubmission> mine = await (await repository(
+        onRpc: (r) => reply(r, <String, Object?>{
+          'items': <Object?>[row(sub, 'approved')],
+          'next_cursor': <String, Object?>{'created_at': 'x', 'id': sub},
+        }),
+      )).mine(anna);
+      expect(mine, hasLength(1));
+      expect(calls, hasLength(2));
     });
 
     test('für die Karte: nur eingereicht und nur mit ganzem Ort', () async {

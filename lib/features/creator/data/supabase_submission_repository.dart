@@ -40,7 +40,7 @@ class SupabaseSubmissionRepository implements SubmissionRepository {
   /// Der Name an einer erschienenen Geschichte.
   static const String nameFunction = 'set_story_author_name';
 
-  /// So viele holt die App, die Obergrenze des Servers je Seite.
+  /// So viele holt die App je Seite, die Obergrenze des Servers.
   static const int pageSize = 50;
 
   /// So viele zeigt „Meine Geschichten“ vor P108. Dort kostet jede eine eigene
@@ -263,22 +263,43 @@ class SupabaseSubmissionRepository implements SubmissionRepository {
         if (source is Map<String, Object?>) ?_text(source['citation']),
   ].join(', ');
 
+  /// Alle Seiten, damit auch die älteste Geschichte noch zu öffnen und ihr Name
+  /// noch zu ändern ist (P111). Vor P108 nur die erste.
   Future<List<MySubmission>> _list(String account) async {
-    final Object? answer = await _call(account, listFunction, <String, Object?>{
-      'p_limit': pageSize,
-    });
-    try {
-      return <MySubmission>[
-        for (final Object? item
-            in (answer! as Map<String, Object?>)['items']! as List<Object?>)
-          _row(item! as Map<String, Object?>),
-      ];
-    } on Object {
-      throw const SubmissionFailure(
-        SubmissionFailureKind.unavailable,
-        'unreadable',
+    final Map<String, MySubmission> rows = <String, MySubmission>{};
+    Map<String, Object?>? cursor;
+    do {
+      final Object? answer = await _call(
+        account,
+        listFunction,
+        <String, Object?>{
+          'p_limit': pageSize,
+          if (cursor != null) ...<String, Object?>{
+            'p_before_created_at': cursor['created_at'],
+            'p_before_id': cursor['id'],
+          },
+        },
       );
-    }
+      final int before = rows.length;
+      try {
+        final Map<String, Object?> page = answer! as Map<String, Object?>;
+        for (final Object? item in page['items']! as List<Object?>) {
+          final MySubmission row = _row(item! as Map<String, Object?>);
+          rows[row.id] = row;
+        }
+        cursor = page['next_cursor'] as Map<String, Object?>?;
+      } on Object {
+        throw const SubmissionFailure(
+          SubmissionFailureKind.unavailable,
+          'unreadable',
+        );
+      }
+      if (rows.length == before) {
+        // Nichts Neues: ein Zeiger, der stehen bleibt, liefe ewig.
+        break;
+      }
+    } while (cursor != null && rows.values.last.isReadable);
+    return rows.values.toList();
   }
 
   Future<MySubmission> _detailed(String account, MySubmission row) async {

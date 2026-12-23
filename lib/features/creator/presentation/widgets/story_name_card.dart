@@ -11,8 +11,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// Ob es den Namen an der Geschichte überhaupt zu wählen gibt (P111): der Server
 /// kann es, und das Konto hat einen Benutzernamen. Ist der nur noch nicht
 /// geladen, gilt ja.
-bool canChooseStoryName(WidgetRef ref) =>
-    ref.watch(storyTermsProvider).canShowName &&
+///
+/// Fehlt die Auskunft des Servers, entscheidet [isChosen]: ein eingeschalteter
+/// Name muss immer zu sehen und auszuschalten sein.
+bool canChooseStoryName(WidgetRef ref, {required bool isChosen}) =>
+    (ref.watch(storyNameKnownProvider) ?? isChosen) &&
     switch (ref.watch(creatorUsernameProvider)) {
       AsyncData<String?>(:final String? value) => value != null,
       _ => true,
