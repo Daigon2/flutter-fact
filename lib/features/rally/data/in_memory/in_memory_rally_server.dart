@@ -16,6 +16,7 @@ import 'dart:math';
 import 'package:fact_app/features/rally/data/in_memory/rally_puzzle.dart';
 import 'package:fact_app/features/rally/data/in_memory/round_name_filter.dart';
 import 'package:fact_app/features/rally/data/in_memory/round_scoring.dart';
+import 'package:fact_app/features/rally/data/round_news.dart';
 import 'package:fact_app/features/rally/domain/entities/round_action.dart';
 import 'package:fact_app/features/rally/domain/entities/round_reply.dart';
 import 'package:fact_app/features/rally/domain/entities/round_snapshot.dart';

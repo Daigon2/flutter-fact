@@ -23,6 +23,7 @@ import 'creator_contract.dart';
 import 'daily_contract.dart';
 import 'guest_contract.dart';
 import 'puzzle_contract.dart';
+import 'rally_server_contract.dart';
 import 'support/world.dart';
 
 void main() {
@@ -34,5 +35,6 @@ void main() {
   group('Sammeln:', () => collectionContract(() => world));
   group('Rätsel:', () => puzzleContract(() => world));
   group('Geschichte des Tages:', () => dailyContract(() => world));
+  group('Runde:', () => rallyServerContract(() => world));
   group('Eigene Geschichten:', () => creatorContract(() => world));
 }

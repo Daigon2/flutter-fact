@@ -22,7 +22,7 @@ import 'rally_game.dart';
 import 'rally_world.dart';
 
 /// Meldet alle Tests an. [world] liefert je Aufruf eine frische Welt.
-void rallyContract(FutureOr<RallyWorld> Function() world) {
+void rallyContract(FutureOr<RallyWorld> Function() world, {Timeout? timeout}) {
   void scenario(
     String title,
     Future<void> Function(RallyGame game) body, {
@@ -42,7 +42,7 @@ void rallyContract(FutureOr<RallyWorld> Function() world) {
         return;
       }
       await body(RallyGame(w));
-    });
+    }, timeout: timeout);
   }
 
   const Set<RallyAbility> time = <RallyAbility>{RallyAbility.time};

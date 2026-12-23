@@ -284,31 +284,11 @@ final class _Watcher {
     final RoundUpdate? last = _last;
     if (last != null &&
         last.connection == update.connection &&
-        !_isNews(last.snapshot, update.snapshot)) {
+        !isRoundNews(last.snapshot, update.snapshot)) {
       return;
     }
     _last = update;
     _updates.add(update);
-  }
-
-  /// Neu ist eine neue Fassung, im Warteraum auch ein Lebenszeichen des
-  /// Gastgebers. Sonst böte das Handy nach drei Minuten „Los geht’s“ an,
-  /// obwohl er da ist (E-462).
-  bool _isNews(RoundSnapshot? before, RoundSnapshot? after) {
-    if (before == null || after == null) {
-      return !identical(before, after);
-    }
-    DateTime? leadSeen(RoundSnapshot round) {
-      for (final RoundMember member in round.present) {
-        if (member.isLead && !member.isMe) {
-          return member.lastSeen;
-        }
-      }
-      return null;
-    }
-
-    return before.version != after.version ||
-        (after.state == RoundState.open && leadSeen(before) != leadSeen(after));
   }
 
   void _plan(DateTime? dueAt) {
