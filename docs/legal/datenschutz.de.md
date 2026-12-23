@@ -51,7 +51,7 @@ Mit Konto speichern wir auf unserem Server:
 |---|---|
 | E-Mail-Adresse, Passwort (nur als Hash, nie im Klartext), Zeitpunkte der Anmeldung, aktive Sitzungen | Anmeldung, Bestätigungs- und Passwort-Mails |
 | Anmeldeprotokoll des Anmeldedienstes mit E-Mail-Adresse und IP-Adresse | Sicherheit, Missbrauch erkennen [PRÜFEN: Inhalt und Frist bei Supabase Auth] |
-| Benutzername, eine zufällige öffentliche Kennung, ob du in der Rangliste erscheinen willst | Spielerkarte und Rangliste |
+| Benutzername, eine zufällige öffentliche Kennung, ob du in der Rangliste erscheinen willst | Spielerkarte und Rangliste, der Benutzername auf Wunsch auch an deinen Geschichten (Abschnitt 6) |
 | Heimatort (falls gewählt), Sprache der Inhalte | Einstellungen |
 | Zeitzone deines Geräts (zum Beispiel „Europe/Berlin“) | damit „heute“ bei der Geschichte des Tages dein Tag ist |
 | Gesammelte Fakten mit Zeitpunkt und Art (vor Ort gesammelt oder ohne Netz notiert), gemerkte Fakten mit Zeitpunkt | Sammlung, Reisebuch, Stadtfortschritt |
@@ -167,11 +167,33 @@ Quelle, Sprache, Stadt, den Ort, den du eingestellt hast (Abschnitt 4), den
 Bearbeitungsstand und eine Notiz der Redaktion zur Entscheidung. Bevor du
 einreichst, liegt dein Entwurf nur auf deinem Gerät.
 
-Unsere Redaktion liest jede Geschichte, bevor sie erscheint. Veröffentlicht wird
-sie ohne deinen Benutzernamen. Bitte schreib keine Angaben über andere Personen
-in deine Geschichte, die nicht ohnehin öffentlich bekannt sind.
+Unsere Redaktion liest jede Geschichte, bevor sie erscheint. Bitte schreib keine
+Angaben über andere Personen in deine Geschichte, die nicht ohnehin öffentlich
+bekannt sind.
 
-Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO.
+**Dein Name an der Geschichte.** Veröffentlicht wird eine Geschichte ohne deinen
+Benutzernamen, außer du schaltest ihn vor dem Abschicken ein. Dann können ihn
+alle lesen, die die Geschichte öffnen, auch ohne Konto. Der Schalter gilt für
+jede Geschichte einzeln und hängt nicht davon ab, ob du in der Rangliste
+erscheinst. Wir speichern deine Wahl mit der Einreichung und nach der
+Veröffentlichung, seit wann der Name an der Geschichte steht.
+
+Solange die Redaktion prüft, ist weder die Geschichte noch dein Name öffentlich,
+und die Wahl lässt sich in der App nicht ändern. Willst du sie vorher ändern,
+schreib uns an support@fact-guide.com, dann geben wir dir die Geschichte zum
+Überarbeiten zurück. Ist sie erschienen, geht es jederzeit in der App: Reisebuch,
+„Meine Geschichten“, Geschichte öffnen, Schalter umlegen. Schaltest du den Namen
+aus, liefert unser Server ihn nicht mehr aus. Auf Geräten, die die Geschichte
+schon geladen haben, kann er bis zum nächsten Laden stehen bleiben.
+
+Blockiert dich jemand an einer Geschichte, sieht diese Person keine deiner
+Geschichten mehr, auch nicht die ohne Namen. Stand an der blockierten Geschichte
+dein Name, kann sie daraus schließen, welche der anderen von dir sind.
+
+Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO, für deinen Namen an der
+Geschichte deine Einwilligung nach Art. 6 Abs. 1 lit. a DSGVO. Du kannst sie mit
+dem Schalter jederzeit für die Zukunft widerrufen. [PRÜFEN: Einwilligung oder
+Vertrag als Grundlage; ob der Text am Schalter als Information genügt]
 
 ## 7. E-Mails
 
@@ -348,8 +370,8 @@ Wohin der Text geht, entscheidest du; für diese App gelten deren Regeln.
 - **Kontodaten** speichern wir, bis du dein Konto löschst. Wie gelöscht wird
   und was dann bleibt, steht auf der Seite zum Löschen.
 - **Veröffentlichte Geschichten** bleiben nach dem Löschen deines Kontos in
-  FACT, aber ohne Verbindung zu dir. [PRÜFEN: hängt am neuen Löschweg (P79,
-  D10)]
+  FACT, aber ohne deinen Namen und ohne Verbindung zu dir. [PRÜFEN: hängt am
+  neuen Löschweg (P79, D10)]
 - **Sicherungskopien** der Datenbank enthalten dein Konto, bis sie nach
   [BACKUP-FRIST] überschrieben werden. [PRÜFEN: J73 sieht einen nächtlichen
   verschlüsselten Dump an einem privaten Ort vor; Ort und Frist festlegen]

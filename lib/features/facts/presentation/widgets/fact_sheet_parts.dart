@@ -305,6 +305,32 @@ class FactTitle extends StatelessWidget {
   );
 }
 
+/// „Erzählt von …“ unter dem Titel (P111). Die Quelle hat das nicht. Ohne Namen
+/// steht dort nichts, auch kein „anonym“.
+class FactAuthorLine extends StatelessWidget {
+  /// Erzeugt sie.
+  const FactAuthorLine(this.text, {required this.palette, super.key});
+
+  /// Der ganze Satz.
+  final String text;
+
+  /// Farben der Akte.
+  final FactDetailPalette palette;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(top: 6),
+    child: Text(
+      text,
+      style: FactTypography.bodyText.copyWith(
+        fontSize: 14,
+        height: 1.4,
+        color: palette.ink2,
+      ),
+    ),
+  );
+}
+
 /// Die Schrift eines Absatzes, `:407`.
 TextStyle factParagraphStyle(FactDetailPalette palette) => FactTypography
     .bodyText

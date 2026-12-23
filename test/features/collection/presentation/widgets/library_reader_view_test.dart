@@ -58,8 +58,10 @@ void main() {
     String? bodyBackground,
     String? bodyToday,
     String category = 'hist',
+    String? authorName,
   }) => Fact(
     id: FactId(id),
+    authorName: authorName,
     categoryId: category,
     content: FactText(
       title: title,
@@ -172,6 +174,24 @@ void main() {
   // P67, E-190: der Leser hatte bis P44d keine Kontrastprüfung und verfehlte
   // sie schon in Stadtfarbe. Geprüft wird jede Palette aus den Daten (alle
   // Städte und die Vorgabe) und jeder Einband des Kiosks, hell und dunkel.
+  testWidgets('wer die Geschichte erzählt hat, steht dabei, sonst nichts '
+      '(P111)', (tester) async {
+    for (final (AppLanguage language, String line) in <(AppLanguage, String)>[
+      (AppLanguage.de, 'Erzählt von anna_9'),
+      (AppLanguage.en, 'Told by anna_9'),
+    ]) {
+      await pumpReader(
+        tester,
+        page: single(factWith(id: 1, authorName: 'anna_9')),
+        language: language,
+      );
+      expect(find.text(line), findsOneWidget);
+      await tester.pumpWidget(const SizedBox());
+    }
+    await pumpReader(tester, page: single(factWith(id: 1)));
+    expect(find.byKey(LibraryReaderView.authorKey), findsNothing);
+  });
+
   group('P67: der Leser besteht die Kontrastprüfung', () {
     for (final WalletCityRecord record in <WalletCityRecord>[
       ...walletCityRecords,

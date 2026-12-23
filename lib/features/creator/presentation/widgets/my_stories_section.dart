@@ -25,8 +25,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// Prüfung“, bis ein lokales Feld umsprang, das nie jemand umstellte (E-175).
 /// Kommt jemand vom Abschicken ([creatorStoriesRequestProvider]), rückt der
 /// Abschnitt ins Bild, sobald die Liste da ist.
-/// Ohne Münzversprechen: eine Belohnung für freigegebene Geschichten gibt es
-/// auf dem Server nicht (`20261023124500_discovery_rewards.sql:3`).
+/// Hier steht nichts von Münzen: was eine Freigabe bringt, sagt die Vorschau vor
+/// dem Abschicken (P111).
 class MyStoriesSection extends ConsumerWidget {
   /// Erzeugt den Abschnitt.
   const MyStoriesSection({

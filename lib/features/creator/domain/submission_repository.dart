@@ -2,6 +2,7 @@
 library;
 
 import 'package:fact_app/features/creator/domain/story_place.dart';
+import 'package:fact_app/features/creator/domain/story_terms.dart';
 
 /// Der Zustand einer Einreichung, `app.fact_submissions.state`.
 enum SubmissionState {
@@ -140,6 +141,8 @@ final class MyStory {
     this.revisedBy,
     this.revisesId,
     this.saved,
+    this.factId,
+    this.showsAuthorName = false,
   });
 
   /// Kennung der Einreichung.
@@ -177,6 +180,13 @@ final class MyStory {
 
   /// Nutzlast und Stand auf dem Server, zum Weiterschreiben. Nur bei `draft`.
   final ({String payload, int version})? saved;
+
+  /// Der Fakt, der daraus wurde, `null` bis zur Freigabe und vor P108.
+  final int? factId;
+
+  /// Ob der eigene Name dabeisteht: nach der Freigabe, was heute gilt, davor,
+  /// was beim Einreichen gewählt war (P111).
+  final bool showsAuthorName;
 }
 
 /// Warum ein Aufruf nicht ging.
@@ -256,6 +266,19 @@ abstract interface class SubmissionRepository {
 
   /// Eine eigene Einreichung mit Text.
   Future<MyStory> story(String account, String id);
+
+  /// `get_story_terms`: ob der Server den Namen kennt und wie viele Münzen eine
+  /// Freigabe bringt. Fehlt die Funktion, scheitert der Aufruf.
+  Future<StoryTerms> terms(String account);
+
+  /// `set_story_author_name` für die eigene, schon erschienene Geschichte
+  /// [factId]. Liefert, was der Server bestätigt.
+  Future<bool> setAuthorName(
+    String account, {
+    required int factId,
+    required bool isShown,
+    required String operation,
+  });
 }
 
 /// Platzhalter, bis die Komposition den echten Adapter einsetzt.
@@ -309,6 +332,17 @@ class _UnavailableSubmissionRepository implements SubmissionRepository {
 
   @override
   Future<MyStory> story(String account, String id) async => throw _failure;
+
+  @override
+  Future<StoryTerms> terms(String account) async => throw _failure;
+
+  @override
+  Future<bool> setAuthorName(
+    String account, {
+    required int factId,
+    required bool isShown,
+    required String operation,
+  }) async => throw _failure;
 }
 
 /// Wo der Entwurf am Gerät liegt, je Konto.

@@ -126,10 +126,15 @@ of the app in the stores and on the website. [PRÜFEN: scope of the rights,
 advertising outside the app, attribution] You keep your own rights to the
 story.
 
-A story is published without your username. If you delete your account, a
-published story stays in FACT because other people have already collected it;
-we remove the link to you. [PRÜFEN: depends on the new deletion path (P79,
-D10)]
+You decide when you submit a story whether your username appears on it. Unless
+you choose it, the story is published without a name. Once the story is
+published, you can turn the name on or off in the app at any time. [PRÜFEN:
+whether leaving the switch off is enough as a waiver of the right to be named as
+author (Section 13 UrhG)]
+
+If you delete your account, a published story stays in FACT because other people
+have already collected it. Your name then no longer appears on it, and we remove
+the link to you. [PRÜFEN: depends on the new deletion path (P79, D10)]
 
 ## 9. Reporting and blocking
 
@@ -142,10 +147,11 @@ an account. The person reporting does not learn who was reported and vice
 versa. You can also report by email to support@fact-guide.com.
 
 **Blocking.** You can block other players. If you block someone on their
-player card, you no longer see their name and card on the leaderboard. If you
-block the person who submitted a story, you no longer see their stories. One
-does not hide the other, so that nobody can use a block to find out who wrote
-a story. You can undo a block in your profile under “Legal & account”, “Blocked
+player card, you no longer see their name and card on the leaderboard, and their
+stories no longer show you a name. The stories themselves stay. If you block the
+person who submitted a story, you no longer see any of their stories, including
+those without a name. If the blocked story carried a name, this can reveal who
+wrote the others that disappeared. You can undo a block in your profile under “Legal & account”, “Blocked
 people”. [PRÜFEN: built this way in P84 and P98; applies only once reporting and
 blocking are live on the server (D35)]
 

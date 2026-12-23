@@ -312,6 +312,7 @@ void main() {
         'isArchived': base.copyWith(isArchived: true),
         'isMine': base.copyWith(isMine: true),
         'mineFor': base.copyWith(mineFor: 'user-a'),
+        'authorName': base.copyWith(authorName: 'anna'),
         'createdBy': base.copyWith(createdBy: 'xyz'),
         'createdAtUtc': base.copyWith(createdAtUtc: DateTime.utc(2027)),
         'media': base.copyWith(
@@ -327,7 +328,7 @@ void main() {
         ),
       };
 
-      expect(variants, hasLength(25));
+      expect(variants, hasLength(26));
       variants.forEach((field, variant) {
         expect(
           variant,

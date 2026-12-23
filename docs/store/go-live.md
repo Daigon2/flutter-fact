@@ -109,7 +109,7 @@ Stadt und klare Prüfnotizen. Ein Konto, das aus der Ferne sammeln darf, wäre
 eine Lücke in der Serverprüfung und braucht Dairens Entscheidung.
 
 **Nutzerinhalte.** Geschichten aus dem Creator und Benutzernamen in der
-Rangliste zählen als nutzererstellte Inhalte. Die Moderation vor der
+Rangliste, seit P111 auf Wunsch auch an der Geschichte, zählen als nutzererstellte Inhalte. Die Moderation vor der
 Veröffentlichung reicht beiden Stores nicht. Ohne Melden und Blockieren ist
 eine Ablehnung wahrscheinlich.
 

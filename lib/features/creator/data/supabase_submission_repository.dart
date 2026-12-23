@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:fact_app/features/creator/domain/story_place.dart';
+import 'package:fact_app/features/creator/domain/story_terms.dart';
 import 'package:fact_app/features/creator/domain/submission_repository.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -9,7 +10,8 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 /// Schreiben über `public.save_submission` und
 /// `public.transition_submission` (Migration `20261021225158`), lesen über
 /// `public.list_my_submissions` und `public.get_my_submission` (Migration
-/// `20261212084716`). Alle vier verlangen ein Konto; wie bei der Vitrine prüft
+/// `20261212084716`). Name und Münzen kommen aus `public.get_story_terms` und
+/// `public.set_story_author_name` (P108). Alle verlangen ein Konto; wie bei der Vitrine prüft
 /// der Adapter vor und nach jeder Anfrage, dass die Sitzung noch dem Konto
 /// gehört (E-100).
 class SupabaseSubmissionRepository implements SubmissionRepository {
@@ -31,6 +33,12 @@ class SupabaseSubmissionRepository implements SubmissionRepository {
 
   /// Eine eigene Einreichung mit Entwurf.
   static const String getFunction = 'get_my_submission';
+
+  /// Ob es den Namen an der Geschichte gibt und was eine Freigabe bringt.
+  static const String termsFunction = 'get_story_terms';
+
+  /// Der Name an einer erschienenen Geschichte.
+  static const String nameFunction = 'set_story_author_name';
 
   /// So viele holt die App, die Obergrenze des Servers je Seite.
   static const int pageSize = 50;
@@ -176,6 +184,11 @@ class SupabaseSubmissionRepository implements SubmissionRepository {
           ),
           _ => null,
         },
+        factId: switch (detail['fact_id']) {
+          final num fact => fact.toInt(),
+          _ => null,
+        },
+        showsAuthorName: detail['show_author_name'] == true,
       );
     } on Object {
       throw const SubmissionFailure(
@@ -183,6 +196,50 @@ class SupabaseSubmissionRepository implements SubmissionRepository {
         'unreadable',
       );
     }
+  }
+
+  @override
+  Future<StoryTerms> terms(String account) async {
+    final Object? answer = await _call(
+      account,
+      termsFunction,
+      const <String, Object?>{},
+    );
+    if (answer is! Map<String, Object?>) {
+      throw const SubmissionFailure(
+        SubmissionFailureKind.unavailable,
+        'unreadable',
+      );
+    }
+    // Im Zweifel verspricht die App nichts.
+    return StoryTerms(
+      canShowName: answer['author_name'] == true,
+      approvalCoins: switch (answer['approval_coins']) {
+        final num coins when coins > 0 => coins.toInt(),
+        _ => 0,
+      },
+    );
+  }
+
+  @override
+  Future<bool> setAuthorName(
+    String account, {
+    required int factId,
+    required bool isShown,
+    required String operation,
+  }) async {
+    final Object? answer = await _call(account, nameFunction, <String, Object?>{
+      'p_fact_id': factId,
+      'p_visible': isShown,
+      'p_operation': operation,
+    });
+    if (answer case {'data': {'show_author_name': final bool confirmed}}) {
+      return confirmed;
+    }
+    throw const SubmissionFailure(
+      SubmissionFailureKind.unavailable,
+      'unreadable',
+    );
   }
 
   /// Fehlt vor P110. Unlesbar gilt wie keine: der Server lehnt eine zweite

@@ -54,6 +54,7 @@ class Fact {
     this.isArchived = false,
     this.isMine = false,
     this.mineFor,
+    this.authorName,
     this.createdBy,
     this.createdAtUtc,
     this.media,
@@ -178,6 +179,14 @@ class Fact {
   /// Ob [account] diese Geschichte geschrieben hat. Für Gäste nie.
   bool isOwnStoryOf(String? account) =>
       isMine && account != null && mineFor == account;
+
+  /// `author_name`: der Benutzername der Person, die die Geschichte geschrieben
+  /// hat, wenn sie das wollte (P108, P111). `null` heißt, dass kein Name dabei
+  /// steht, gleich warum.
+  ///
+  /// Hängt wie [isMine] am Konto der Abfrage: wer die Person blockiert hat,
+  /// bekommt ihn nicht.
+  final String? authorName;
 
   /// `created_by`, die Kennung des Erstellers bei Nutzer-Fakten.
   final String? createdBy;
@@ -326,6 +335,7 @@ class Fact {
     bool? isArchived,
     bool? isMine,
     String? mineFor,
+    String? authorName,
     String? createdBy,
     DateTime? createdAtUtc,
     FactMedia? media,
@@ -353,6 +363,7 @@ class Fact {
       isArchived: isArchived ?? this.isArchived,
       isMine: isMine ?? this.isMine,
       mineFor: mineFor ?? this.mineFor,
+      authorName: authorName ?? this.authorName,
       createdBy: createdBy ?? this.createdBy,
       createdAtUtc: createdAtUtc ?? this.createdAtUtc,
       media: media ?? this.media,
@@ -385,6 +396,7 @@ class Fact {
       other.isArchived == isArchived &&
       other.isMine == isMine &&
       other.mineFor == mineFor &&
+      other.authorName == authorName &&
       other.createdBy == createdBy &&
       other.createdAtUtc == createdAtUtc &&
       other.media == media &&
@@ -413,6 +425,7 @@ class Fact {
     isArchived,
     isMine,
     mineFor,
+    authorName,
     createdBy,
     createdAtUtc,
     media,

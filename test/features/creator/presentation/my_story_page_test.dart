@@ -1,8 +1,10 @@
 import 'package:fact_app/core/localization/app_language.dart';
 import 'package:fact_app/core/theme/app_theme.dart';
+import 'package:fact_app/features/creator/domain/story_terms.dart';
 import 'package:fact_app/features/creator/domain/submission_repository.dart';
 import 'package:fact_app/features/creator/presentation/pages/my_story_page.dart';
 import 'package:fact_app/features/creator/presentation/widgets/creator_chrome.dart';
+import 'package:fact_app/features/creator/presentation/widgets/story_name_card.dart';
 import 'package:fact_app/features/creator/presentation/widgets/story_remove.dart';
 import 'package:fact_app/features/facts/presentation/widgets/fact_story_preview.dart';
 import 'package:flutter/material.dart';
@@ -19,21 +21,28 @@ void main() {
   late CreatorHarness phone;
   setUp(() => phone = CreatorHarness());
 
-  void store(SubmissionState state, {StorySuccessor? revisedBy}) =>
-      phone.server.stories['s9'] = MyStory(
-        revisedBy: revisedBy,
-        id: 's9',
-        state: state,
-        title: 'Das Klavier im Hof',
-        body: 'Hier stand ein Klavier. ' * 30,
-        languageCode: 'de',
-        categoryId: 'myth',
-        reviewNote: state == SubmissionState.rejected ? 'Wann war das?' : null,
-      );
+  void store(
+    SubmissionState state, {
+    StorySuccessor? revisedBy,
+    int? factId,
+    bool isNamed = false,
+  }) => phone.server.stories['s9'] = MyStory(
+    factId: factId,
+    showsAuthorName: isNamed,
+    revisedBy: revisedBy,
+    id: 's9',
+    state: state,
+    title: 'Das Klavier im Hof',
+    body: 'Hier stand ein Klavier. ' * 30,
+    languageCode: 'de',
+    categoryId: 'myth',
+    reviewNote: state == SubmissionState.rejected ? 'Wann war das?' : null,
+  );
 
   Widget page() => MyStoryPage(
     submissionId: 's9',
-    preview: (MyStory story) => FactStoryPreview(
+    preview: (MyStory story, String? author) => FactStoryPreview(
+      author: author,
       title: story.title,
       body: story.body,
       source: story.source,
@@ -125,6 +134,112 @@ void main() {
     expect(phone.server.stateOf('s9'), SubmissionState.withdrawn);
   });
 
+  group('Der Name an der erschienenen Geschichte (P111)', () {
+    Future<void> open(
+      WidgetTester tester, {
+      SubmissionState state = SubmissionState.approved,
+      int? factId = 7,
+      bool isNamed = false,
+      bool canShowName = true,
+    }) async {
+      phone.server.termsAnswer = StoryTerms(
+        canShowName: canShowName,
+        approvalCoins: 50,
+      );
+      store(state, factId: factId, isNamed: isNamed);
+      await phone.pump(tester, child: page());
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> flip(WidgetTester tester) async {
+      await tester.ensureVisible(find.byKey(StoryNameCard.switchKey));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(StoryNameCard.switchKey));
+      await tester.pumpAndSettle();
+    }
+
+    bool isOn(WidgetTester tester) =>
+        tester.widget<Switch>(find.byType(Switch)).value;
+
+    testWidgets('lässt sich ein- und wieder ausschalten', (tester) async {
+      await open(tester);
+      expect(isOn(tester), isFalse);
+      expect(find.textContaining('Du kannst das jederzeit'), findsOneWidget);
+      // Hier gilt es sofort, darum steht die Folge schon vorher da.
+      expect(find.textContaining('Blockiert dich jemand'), findsOneWidget);
+      // Die Geschichte ist schon frei: kein Versprechen mehr.
+      expect(find.textContaining('Münz'), findsNothing);
+
+      await flip(tester);
+      expect(phone.server.namesShown, <int, bool>{7: true});
+      expect(isOn(tester), isTrue);
+      expect(find.text('Erzählt von anna_9'), findsNWidgets(2));
+
+      await flip(tester);
+      expect(phone.server.namesShown, <int, bool>{7: false});
+      expect(find.text('Erzählt von anna_9'), findsNothing);
+    });
+
+    testWidgets('ohne Antwort sagt die Seite es und bietet noch einen '
+        'Versuch an', (tester) async {
+      await open(tester);
+      phone.server.failName = SubmissionFailureKind.unavailable;
+      await flip(tester);
+      expect(isOn(tester), isTrue);
+      expect(
+        find.text('Das ist vielleicht noch nicht angekommen.'),
+        findsOneWidget,
+      );
+      phone.server.failName = null;
+      await tester.ensureVisible(find.byKey(StoryNameCard.retryKey));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(StoryNameCard.retryKey));
+      await tester.pumpAndSettle();
+      expect(find.byKey(StoryNameCard.retryKey), findsNothing);
+      expect(isOn(tester), isTrue);
+    });
+
+    testWidgets('lehnt der Server ab, steht der Schalter wieder wie vorher', (
+      tester,
+    ) async {
+      await open(tester);
+      phone.server.failName = SubmissionFailureKind.account;
+      await flip(tester);
+      expect(isOn(tester), isFalse);
+      expect(
+        find.text('Das hat nicht geklappt. Es bleibt, wie es war.'),
+        findsOneWidget,
+      );
+      expect(find.byKey(StoryNameCard.retryKey), findsNothing);
+    });
+
+    testWidgets('in der Prüfung zeigt sie die Wahl, ändern geht noch nicht', (
+      tester,
+    ) async {
+      await open(
+        tester,
+        state: SubmissionState.submitted,
+        factId: null,
+        isNamed: true,
+      );
+      expect(find.byType(Switch), findsNothing);
+      expect(find.text('Erzählt von anna_9'), findsOneWidget);
+    });
+
+    testWidgets('kennt der Server den Namen nicht, fehlt alles davon', (
+      tester,
+    ) async {
+      await open(tester, canShowName: false, isNamed: true);
+      expect(find.byType(Switch), findsNothing);
+      expect(find.textContaining('Erzählt von'), findsNothing);
+    });
+
+    testWidgets('ohne Fakt gibt es nichts zu schalten', (tester) async {
+      await open(tester, factId: null);
+      expect(find.byType(Switch), findsNothing);
+    });
+  });
+
   testWidgets('ohne Netz: Hinweis und noch ein Versuch', (tester) async {
     store(SubmissionState.submitted);
     phone.server.isOffline = true;
@@ -166,6 +281,28 @@ void main() {
           size: size,
           textScale: scale,
         );
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+        await expectMeetsGuidelines(tester, skip: guidelinesAwaitingDecision);
+      });
+
+      testWidgets('$name, ${language.code}, Schrift $scale: der Schalter '
+          'passt auch', (tester) async {
+        phone.server.termsAnswer = const StoryTerms(
+          canShowName: true,
+          approvalCoins: 50,
+        );
+        store(SubmissionState.approved, factId: 7, isNamed: true);
+        await phone.pump(
+          tester,
+          child: page(),
+          theme: theme,
+          language: language,
+          size: size,
+          textScale: scale,
+        );
+        await tester.pumpAndSettle();
+        await tester.ensureVisible(find.byKey(StoryNameCard.switchKey));
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull);
         await expectMeetsGuidelines(tester, skip: guidelinesAwaitingDecision);

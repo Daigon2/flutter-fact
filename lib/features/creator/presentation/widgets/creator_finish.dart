@@ -10,12 +10,14 @@ import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/primary_button.dart';
 import 'package:fact_app/features/creator/application/creator_providers.dart';
+import 'package:fact_app/features/creator/application/story_name_providers.dart';
 import 'package:fact_app/features/creator/domain/story_draft.dart';
 import 'package:fact_app/features/creator/domain/story_place.dart';
 import 'package:fact_app/features/creator/domain/submission_repository.dart';
 import 'package:fact_app/features/creator/presentation/creator_place_text.dart';
 import 'package:fact_app/features/creator/presentation/widgets/creator_balloon.dart';
 import 'package:fact_app/features/creator/presentation/widgets/creator_chrome.dart';
+import 'package:fact_app/features/creator/presentation/widgets/story_name_card.dart';
 import 'package:fact_app/features/facts/application/fact_category.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -30,12 +32,14 @@ class CreatorPreview extends ConsumerStatefulWidget {
     required this.onBack,
     required this.onClose,
     required this.onChangePlace,
+    required this.onShowName,
     required this.onSend,
     super.key,
   });
 
-  /// Die Seite, wie sie nach der Freigabe aussieht.
-  final Widget Function(StoryDraft draft) preview;
+  /// Die Seite, wie sie nach der Freigabe aussieht, mit dem Namen darunter, wenn
+  /// er dabeisteht.
+  final Widget Function(StoryDraft draft, String? author) preview;
 
   /// Warum das Senden zuletzt nicht ging.
   final SubmissionFailureKind? failure;
@@ -48,6 +52,9 @@ class CreatorPreview extends ConsumerStatefulWidget {
 
   /// Zurück zur Karte.
   final VoidCallback onChangePlace;
+
+  /// Der Name soll dabeistehen oder nicht.
+  final ValueChanged<bool> onShowName;
 
   /// Abschicken.
   final VoidCallback onSend;
@@ -92,9 +99,21 @@ class _CreatorPreviewState extends ConsumerState<CreatorPreview> {
         : failure == SubmissionFailureKind.superseded
         ? 'creator.superseded'
         : 'creator.submitFailed';
+    final bool canName = canChooseStoryName(ref);
     return CreatorReading(
-      preview: widget.preview(draft),
-      below: _afterwards(strings, colors, draft),
+      preview: widget.preview(
+        draft,
+        canName && draft.showsAuthorName
+            ? ref.watch(creatorUsernameProvider).value
+            : null,
+      ),
+      below: _afterwards(
+        strings,
+        colors,
+        draft,
+        canName: canName,
+        isSending: isSending,
+      ),
       backLabel: strings.text('common.back'),
       closeLabel: strings.text('common.close'),
       onBack: widget.onBack,
@@ -128,8 +147,15 @@ class _CreatorPreviewState extends ConsumerState<CreatorPreview> {
     );
   }
 
-  /// Was nicht auf der Fakt-Seite steht: der Ort und was die Redaktion tut.
-  Widget _afterwards(AppStrings strings, FactColors colors, StoryDraft draft) {
+  /// Was nicht auf der Fakt-Seite steht: der Ort, der Name, und was die Redaktion
+  /// tut.
+  Widget _afterwards(
+    AppStrings strings,
+    FactColors colors,
+    StoryDraft draft, {
+    required bool canName,
+    required bool isSending,
+  }) {
     final StoryPlace? place = draft.place;
     if (place == null) {
       return const SizedBox.shrink();
@@ -141,6 +167,7 @@ class _CreatorPreviewState extends ConsumerState<CreatorPreview> {
       name: place.name,
       city: ref.watch(creatorCityOfDraftProvider)?.name,
     );
+    final int coins = ref.watch(storyTermsProvider).approvalCoins;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
@@ -184,8 +211,21 @@ class _CreatorPreviewState extends ConsumerState<CreatorPreview> {
             ),
           ),
         ),
+        if (canName) ...<Widget>[
+          const SizedBox(height: 12),
+          StoryNameCard(
+            isShown: draft.showsAuthorName,
+            onChanged: isSending ? null : widget.onShowName,
+            detail: strings.text('creator.byline.before'),
+            warnsOfBlock: draft.showsAuthorName,
+          ),
+        ],
         const SizedBox(height: 16),
         Text(strings.text('creator.look.editors'), style: creatorText(colors)),
+        if (coins > 0) ...<Widget>[
+          const SizedBox(height: 12),
+          StoryCoins(coins),
+        ],
       ],
     );
   }

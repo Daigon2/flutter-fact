@@ -6,6 +6,7 @@ import 'package:fact_app/core/theme/app_theme.dart';
 import 'package:fact_app/features/creator/application/creator_providers.dart';
 import 'package:fact_app/features/creator/domain/story_draft.dart';
 import 'package:fact_app/features/creator/domain/story_place.dart';
+import 'package:fact_app/features/creator/domain/story_terms.dart';
 import 'package:fact_app/features/creator/domain/submission_repository.dart';
 import 'package:fact_app/features/creator/presentation/widgets/creator_balloon.dart';
 import 'package:fact_app/features/creator/presentation/widgets/creator_chrome.dart';
@@ -15,6 +16,7 @@ import 'package:fact_app/features/creator/presentation/widgets/creator_profile_h
 import 'package:fact_app/features/creator/presentation/widgets/creator_where.dart';
 import 'package:fact_app/features/creator/presentation/widgets/creator_write.dart';
 import 'package:fact_app/features/creator/presentation/widgets/my_stories_section.dart';
+import 'package:fact_app/features/creator/presentation/widgets/story_name_card.dart';
 import 'package:fact_app/features/creator/presentation/widgets/story_remove.dart';
 import 'package:fact_app/features/discovery/presentation/widgets/map_attribution.dart';
 import 'package:fact_app/features/facts/presentation/widgets/fact_story_preview.dart';
@@ -64,6 +66,179 @@ void main() {
     await tester.tap(find.text('Anmelden oder Konto erstellen'));
     expect(phone.events, <String>['sign-in']);
     await expectMeetsGuidelines(tester, skip: guidelinesAwaitingDecision);
+  });
+
+  group('Name und Münzen (P111)', () {
+    const StoryTerms both = StoryTerms(canShowName: true, approvalCoins: 37);
+    const String coins =
+        '37 Münzen, wenn jemand aus der Redaktion deine Geschichte freigibt. '
+        'Für selbst freigegebene gibt es keine.';
+
+    Future<void> open(
+      WidgetTester tester, {
+      StoryTerms? terms = both,
+      AppLanguage language = AppLanguage.de,
+      bool isNamed = false,
+    }) async {
+      phone.server.termsAnswer = terms;
+      phone.write(
+        step: StoryStep.preview,
+        title: 'Klavier',
+        body: story,
+        isNamed: isNamed,
+      );
+      await phone.pump(tester, language: language);
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> flip(WidgetTester tester) async {
+      await tester.ensureVisible(find.byKey(StoryNameCard.switchKey));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(StoryNameCard.switchKey));
+      await tester.pumpAndSettle();
+    }
+
+    Switch toggle(WidgetTester tester) =>
+        tester.widget<Switch>(find.byType(Switch));
+
+    testWidgets('der Schalter ist aus, sagt was er tut, und die Vorschau '
+        'zeigt sofort den Namen', (tester) async {
+      await open(tester);
+      expect(toggle(tester).value, isFalse);
+      expect(find.text('Mit meinem Namen'), findsOneWidget);
+      expect(find.text('Ohne Namen'), findsOneWidget);
+      expect(find.textContaining('Erzählt von'), findsNothing);
+      expect(
+        find.text(
+          'Eingeschaltet sehen alle, die deine Geschichte öffnen, deinen '
+          'Benutzernamen. Sobald sie erschienen ist, kannst du das jederzeit '
+          'ändern.',
+        ),
+        findsOneWidget,
+      );
+      expect(find.textContaining('Blockiert dich jemand'), findsNothing);
+
+      await flip(tester);
+      expect(toggle(tester).value, isTrue);
+      expect(find.text('Ohne Namen'), findsNothing);
+      // Unter dem Titel und am Schalter.
+      expect(find.text('Erzählt von anna_9'), findsNWidgets(2));
+      expect(find.textContaining('Blockiert dich jemand'), findsOneWidget);
+
+      await tester.tap(find.byKey(CreatorPreview.sendKey));
+      await tester.pumpAndSettle();
+      expect(sent()['show_author_name'], isTrue);
+    });
+
+    testWidgets('wieder aus heißt: nichts geht mit', (tester) async {
+      await open(tester, isNamed: true);
+      expect(toggle(tester).value, isTrue);
+      await flip(tester);
+      expect(find.textContaining('Erzählt von'), findsNothing);
+      await tester.tap(find.byKey(CreatorPreview.sendKey));
+      await tester.pumpAndSettle();
+      expect(sent(), isNot(contains('show_author_name')));
+    });
+
+    testWidgets('der Betrag kommt vom Server, bei 0 steht nichts da', (
+      tester,
+    ) async {
+      await open(tester);
+      expect(find.text(coins), findsOneWidget);
+      await tester.pumpWidget(const SizedBox());
+      await open(
+        tester,
+        terms: const StoryTerms(canShowName: true, approvalCoins: 0),
+      );
+      expect(find.textContaining(RegExp('Coin|Münz')), findsNothing);
+      expect(find.byType(Switch), findsOneWidget);
+    });
+
+    testWidgets('eine einzelne Münze steht in der Einzahl', (tester) async {
+      await open(
+        tester,
+        terms: const StoryTerms(canShowName: false, approvalCoins: 1),
+      );
+      expect(find.textContaining('1 Münze, wenn'), findsOneWidget);
+      expect(find.byType(Switch), findsNothing);
+    });
+
+    testWidgets('auf Englisch', (tester) async {
+      await open(tester, language: AppLanguage.en, isNamed: true);
+      expect(find.text('Told by anna_9'), findsNWidgets(2));
+      expect(
+        find.text(
+          '37 coins when one of our editors approves your story. You don’t '
+          'get any for approving your own.',
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('kann der Server beides nicht, ist alles wie vorher', (
+      tester,
+    ) async {
+      await open(tester, terms: null, isNamed: true);
+      expect(find.byType(Switch), findsNothing);
+      expect(find.textContaining('Erzählt von'), findsNothing);
+      expect(find.textContaining(RegExp('Coin|Münz')), findsNothing);
+      await tester.tap(find.byKey(CreatorPreview.sendKey));
+      await tester.pumpAndSettle();
+      expect(sent(), isNot(contains('show_author_name')));
+    });
+
+    testWidgets('ging die Frage unterwegs verloren, fragt die Vorschau noch '
+        'einmal', (tester) async {
+      phone.write(step: StoryStep.title, title: 'Klavier', body: story);
+      await phone.pump(tester);
+      await tester.pumpAndSettle();
+      phone.server.termsAnswer = both;
+      await tester.tap(find.byKey(CreatorName.nextKey));
+      await tester.pumpAndSettle();
+      expect(find.byType(Switch), findsOneWidget);
+    });
+
+    testWidgets('ohne Benutzernamen gibt es nichts zu zeigen; ist er nur '
+        'nicht geladen, bleibt der Schalter', (tester) async {
+      phone.username = const AsyncData<String?>(null);
+      await open(tester);
+      expect(find.byType(Switch), findsNothing);
+      await tester.pumpWidget(const SizedBox());
+      phone.username = const AsyncLoading<String?>();
+      await open(tester, isNamed: true);
+      expect(find.byType(Switch), findsOneWidget);
+      expect(find.text('Mit deinem Benutzernamen'), findsOneWidget);
+      expect(find.textContaining('Erzählt von'), findsNothing);
+    });
+
+    testWidgets('während des Sendens steht der Schalter still', (tester) async {
+      await open(tester);
+      final Completer<void> gate = Completer<void>();
+      phone.server.hold = gate.future;
+      await tester.tap(find.byKey(CreatorPreview.sendKey));
+      await tester.pump();
+      expect(toggle(tester).onChanged, isNull);
+      gate.complete();
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('ein Vorleser hört Namen und Stellung in einem', (
+      tester,
+    ) async {
+      final SemanticsHandle semantics = tester.ensureSemantics();
+      await open(tester);
+      final Finder row = find.bySemanticsLabel(RegExp('^Mit meinem Namen'));
+      expect(row, findsOneWidget);
+      expect(
+        tester.getSemantics(row),
+        isSemantics(
+          hasToggledState: true,
+          isToggled: false,
+          hasTapAction: true,
+        ),
+      );
+      semantics.dispose();
+    });
   });
 
   testWidgets('vom Ort bis zum Abschicken, nur mit dem, was Pflicht ist', (
@@ -672,7 +847,16 @@ void main() {
           'Schrift $scale: jeder Schritt passt und ist zugänglich', (
         tester,
       ) async {
-        phone.write(step: StoryStep.write, title: 'Klavier', body: story);
+        phone.server.termsAnswer = const StoryTerms(
+          canShowName: true,
+          approvalCoins: 37,
+        );
+        phone.write(
+          step: StoryStep.write,
+          title: 'Klavier',
+          body: story,
+          isNamed: true,
+        );
         await phone.pump(
           tester,
           theme: theme,
@@ -680,6 +864,7 @@ void main() {
           size: size,
           textScale: scale,
         );
+        int cards = 0;
         for (final Key next in <Key>[
           CreatorWrite.nextKey,
           CreatorName.nextKey,
@@ -688,12 +873,23 @@ void main() {
         ]) {
           await tester.pumpAndSettle();
           expect(tester.takeException(), isNull);
+          // Die Schlüssel der Schritte sind gleich, die Karte gibt es nur einmal.
+          if (find.byType(StoryNameCard).evaluate().isNotEmpty) {
+            cards++;
+            await tester.ensureVisible(find.byKey(StoryNameCard.switchKey));
+            await tester.pumpAndSettle();
+            await expectMeetsGuidelines(
+              tester,
+              skip: guidelinesAwaitingDecision,
+            );
+          }
           await tester.ensureVisible(find.byKey(next));
           await tester.pumpAndSettle();
           expect(find.byKey(next).hitTestable(), findsOneWidget);
           await expectMeetsGuidelines(tester, skip: guidelinesAwaitingDecision);
           await tester.tap(find.byKey(next));
         }
+        expect(cards, 1);
         await tester.ensureVisible(find.byKey(CreatorSent.doneKey));
         await tester.pumpAndSettle();
         expect(find.byKey(CreatorSent.doneKey).hitTestable(), findsOneWidget);
