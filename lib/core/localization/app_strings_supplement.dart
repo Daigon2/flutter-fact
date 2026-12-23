@@ -612,7 +612,18 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'creator.sent.earlierUnnamed':
         'Dein Name steht nicht dabei. Du kannst ihn unter „Meine Geschichten“ '
         'einschalten.',
+    'creator.sent.earlierText':
+        'Dein geänderter Text liegt noch hier. Wenn du ihn behalten willst, '
+        'kopiere ihn jetzt. Danach ist er weg.',
+    'creator.sent.copy': 'Meinen Text kopieren',
+    'creator.sent.copied': 'Text kopiert',
     'creator.sent.done': 'Fertig',
+    'creator.returned.title': 'Deine Geschichte kam zurück',
+    'creator.returned.body':
+        'Schon das erste Senden hatte geklappt, und die Redaktion hat die '
+        'frühere Fassung inzwischen gelesen. Dein Text ist noch da, so wie du '
+        'ihn zuletzt geschrieben hast. Schau ihn dir noch einmal an und schick '
+        'ihn dann ab.',
     'creator.write.note': 'Hinweis der Redaktion',
     'creator.map.center': 'Geschichte zur Kartenmitte schreiben',
     'creator.entry.title': 'Du schreibst schon an einer Geschichte.',
@@ -1197,7 +1208,17 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
         'Your name is on it. You can turn that off under “My stories”.',
     'creator.sent.earlierUnnamed':
         'Your name is not on it. You can turn that on under “My stories”.',
+    'creator.sent.earlierText':
+        'Your edited text is still here. If you want to keep it, copy it now. '
+        'It will be gone after this.',
+    'creator.sent.copy': 'Copy my text',
+    'creator.sent.copied': 'Text copied',
     'creator.sent.done': 'Done',
+    'creator.returned.title': 'Your story came back',
+    'creator.returned.body':
+        'Your first attempt did go through, and our editors have read that '
+        'earlier version. Your text is still here, just as you last wrote it. '
+        'Have another look at it, then send it.',
     'creator.write.note': 'Note from our editors',
     'creator.map.center': 'Write a story about the middle of the map',
     'creator.entry.title': 'You’re already writing a story.',

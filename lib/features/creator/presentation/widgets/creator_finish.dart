@@ -20,7 +20,9 @@ import 'package:fact_app/features/creator/presentation/widgets/creator_chrome.da
 import 'package:fact_app/features/creator/presentation/widgets/story_name_card.dart';
 import 'package:fact_app/features/facts/application/fact_category.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 /// So liest man sie später. Der obere Teil kommt aus `facts` ([preview]) und
 /// zeichnet mit denselben Bausteinen wie die Fakt-Seite.
@@ -268,6 +270,9 @@ class CreatorSent extends ConsumerStatefulWidget {
   /// „Meine Geschichten“.
   static const Key storiesKey = Key('creator-next');
 
+  /// „Meinen Text kopieren“.
+  static const Key copyKey = Key('creator-sent-copy');
+
   /// „Fertig“.
   static const Key doneKey = Key('creator-done');
 
@@ -288,6 +293,39 @@ class _CreatorSentState extends ConsumerState<CreatorSent>
     duration: CreatorSent.duration,
   );
   bool _isStill = false;
+
+  /// Der geänderte Text, festgehalten beim Öffnen: wechselt das Konto, ist der
+  /// Entwurf ein anderer.
+  late final String _text;
+  bool _isCopied = false;
+
+  @override
+  void initState() {
+    super.initState();
+    final StoryDraft draft = ref.read(creatorDraftProvider);
+    _text = <String>[
+      draft.title,
+      draft.body,
+      draft.source,
+    ].map((String part) => part.trim()).where((p) => p.isNotEmpty).join('\n\n');
+  }
+
+  Future<void> _copy() async {
+    try {
+      await Clipboard.setData(ClipboardData(text: _text));
+    } on PlatformException {
+      // Dann bleibt der Knopf, wie er ist.
+      return;
+    }
+    if (mounted) {
+      setState(() => _isCopied = true);
+    }
+  }
+
+  void _leave(VoidCallback go) {
+    unawaited(ref.read(creatorSubmitProvider.notifier).leaveEarlier());
+    go();
+  }
 
   @override
   void didChangeDependencies() {
@@ -374,10 +412,15 @@ class _CreatorSentState extends ConsumerState<CreatorSent>
                 bottom: math.max(bottom, 12) + 4,
                 child: ConstrainedBox(
                   constraints: BoxConstraints(
-                    // Ist es eng, reicht sie bis unter den Ballon.
+                    // Ist es eng oder der Text lang, reicht sie bis unter den
+                    // Ballon.
                     maxHeight: math.max(
                       0,
-                      middle.dy - bottom - (isTight ? -CreatorSent.height : 32),
+                      middle.dy -
+                          bottom -
+                          (isTight || widget.status.isEarlier
+                              ? -CreatorSent.height
+                              : 32),
                     ),
                   ),
                   child: Column(
@@ -406,61 +449,134 @@ class _CreatorSentState extends ConsumerState<CreatorSent>
 
   /// Sie scrollt als Ganzes: bei doppelter Schrift bliebe neben zwei festen
   /// Knöpfen vom Text eine halbe Zeile.
-  Widget _card(AppStrings strings, FactColors colors) => DecoratedBox(
-    decoration: creatorCard(colors),
-    child: ClipRRect(
-      borderRadius: const BorderRadius.all(Radius.circular(24)),
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(20, 18, 20, 10),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: <Widget>[
-            Semantics(
-              liveRegion: true,
-              container: true,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: <Widget>[
-                  CreatorHeadline(
-                    strings.text(
-                      widget.status.isEarlier
-                          ? 'creator.sent.earlierTitle'
-                          : 'creator.sent.title',
+  Widget _card(AppStrings strings, FactColors colors) {
+    final bool hasText = widget.status.isEarlier && _text.isNotEmpty;
+    return DecoratedBox(
+      decoration: creatorCard(colors),
+      child: ClipRRect(
+        borderRadius: const BorderRadius.all(Radius.circular(24)),
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(20, 18, 20, 10),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              Semantics(
+                liveRegion: true,
+                container: true,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: <Widget>[
+                    CreatorHeadline(
+                      strings.text(
+                        widget.status.isEarlier
+                            ? 'creator.sent.earlierTitle'
+                            : 'creator.sent.title',
+                      ),
+                      size: 22,
                     ),
-                    size: 22,
-                  ),
-                  for (final String key in switch (widget.status) {
-                    CreatorSubmitStatus.doneEarlier => <String>[
-                      'creator.sent.earlier',
-                      'creator.sent.earlierUnnamed',
+                    for (final String key
+                        in switch (widget.status) {
+                          CreatorSubmitStatus.doneEarlier => <String>[
+                            'creator.sent.earlier',
+                            'creator.sent.earlierUnnamed',
+                          ],
+                          CreatorSubmitStatus.doneEarlierNamed => <String>[
+                            'creator.sent.earlier',
+                            'creator.sent.earlierNamed',
+                          ],
+                          _ => <String>['creator.sent.body'],
+                        }.followedBy(<String>[
+                          if (hasText) 'creator.sent.earlierText',
+                        ])) ...<Widget>[
+                      const SizedBox(height: 6),
+                      Text(strings.text(key), style: creatorText(colors, 15)),
                     ],
-                    CreatorSubmitStatus.doneEarlierNamed => <String>[
-                      'creator.sent.earlier',
-                      'creator.sent.earlierNamed',
-                    ],
-                    _ => <String>['creator.sent.body'],
-                  }) ...<Widget>[
-                    const SizedBox(height: 6),
-                    Text(strings.text(key), style: creatorText(colors, 15)),
                   ],
-                ],
+                ),
               ),
-            ),
-            const SizedBox(height: 14),
-            PrimaryButton(
-              key: CreatorSent.storiesKey,
-              label: strings.text('wallet.myStoriesLabel'),
-              onPressed: widget.onShowStories,
-            ),
-            const SizedBox(height: 8),
-            CreatorQuietButton(
-              key: CreatorSent.doneKey,
-              label: strings.text('creator.sent.done'),
-              onPressed: widget.onClose,
-            ),
-          ],
+              if (hasText)
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: TextButton.icon(
+                    key: CreatorSent.copyKey,
+                    onPressed: () => unawaited(_copy()),
+                    style: TextButton.styleFrom(
+                      foregroundColor: colors.redText,
+                      minimumSize: const Size(48, 48),
+                      padding: EdgeInsets.zero,
+                      textStyle: FactTypography.emphasis.copyWith(fontSize: 15),
+                    ),
+                    icon: Icon(_isCopied ? Icons.check : Icons.copy, size: 18),
+                    label: Semantics(
+                      liveRegion: _isCopied,
+                      child: Text(
+                        strings.text(
+                          _isCopied
+                              ? 'creator.sent.copied'
+                              : 'creator.sent.copy',
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              SizedBox(height: hasText ? 6 : 14),
+              PrimaryButton(
+                key: CreatorSent.storiesKey,
+                label: strings.text('wallet.myStoriesLabel'),
+                onPressed: () => _leave(widget.onShowStories),
+              ),
+              const SizedBox(height: 8),
+              CreatorQuietButton(
+                key: CreatorSent.doneKey,
+                label: strings.text('creator.sent.done'),
+                onPressed: () => _leave(widget.onClose),
+              ),
+            ],
+          ),
         ),
       ),
-    ),
-  );
+    );
+  }
 }
+
+/// Sagt, dass die frühere Fassung inzwischen zurückkam, und warum ([note]).
+Future<void> showStoryReturned(
+  BuildContext context,
+  AppStrings strings,
+  String? note,
+) => showDialog<void>(
+  context: context,
+  builder: (BuildContext context) => AlertDialog(
+    scrollable: true,
+    // Größer bräche „Geschichte“ bei 320 Punkten mitten im Wort.
+    title: MediaQuery.withClampedTextScaling(
+      maxScaleFactor: creatorHeadingMaxScale,
+      child: Text(
+        strings.text('creator.returned.title'),
+        style: FactTypography.heading.copyWith(fontSize: 21),
+      ),
+    ),
+    content: Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        Text(strings.text('creator.returned.body')),
+        if (note != null) ...<Widget>[
+          const SizedBox(height: 16),
+          Text(
+            strings.text('creator.story.note'),
+            style: FactTypography.emphasis,
+          ),
+          const SizedBox(height: 4),
+          Text(note),
+        ],
+      ],
+    ),
+    actions: <Widget>[
+      TextButton(
+        onPressed: () => context.pop(),
+        child: Text(strings.text('common.close')),
+      ),
+    ],
+  ),
+);

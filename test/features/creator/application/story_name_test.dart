@@ -308,14 +308,49 @@ void main() {
       },
     );
 
-    test('kam sie inzwischen zurück, geht die neue als Überarbeitung '
-        'hinaus', () async {
+    /// Die Redaktion hat `s1` zurückgegeben.
+    void giveBack() => server
+      ..put('s1', SubmissionState.rejected, version: 3)
+      ..stories['s1'] = MyStory(
+        id: 's1',
+        state: SubmissionState.rejected,
+        title: 'Titel',
+        body: 'x' * 80,
+        reviewNote: 'Wann war das?',
+      );
+
+    test('kam sie inzwischen zurück, hält die App an und zeigt den Grund; erst '
+        'der nächste Tipp schickt die Überarbeitung', () async {
       final ProviderContainer c = await lost(landed: true);
       await flip(c, isOn: false);
-      server.put('s1', SubmissionState.rejected, version: 3);
-      expect(await send(c), isNull);
+      await change(c, (StoryDraft d) => d.copyWith(title: 'Neu'));
+      giveBack();
+      expect(await send(c), SubmissionFailureKind.returned);
+      expect(server.submitted, 0);
+      final StoryDraft draft = c.read(creatorDraftProvider);
+      expect(draft.title, 'Neu');
+      expect(draft.showsAuthorName, isFalse);
+      expect(draft.revision, (id: 's1', note: 'Wann war das?'));
+      expect(draft.step, StoryStep.write);
+      expect(draft.attempt, isNull);
+
+      expect(await send(container()), isNull);
       expect(nameIn(waiting()), isNull);
       expect(waiting(), contains('"revises_submission_id":"s1"'));
+      expect(waiting(), contains('Neu'));
+    });
+
+    test('lässt sich der Grund nicht laden, geht nichts hinaus, und der '
+        'nächste Tipp holt ihn', () async {
+      final ProviderContainer c = await lost(landed: true);
+      await flip(c, isOn: false);
+      giveBack();
+      final MyStory story = server.stories.remove('s1')!;
+      expect(await send(c), SubmissionFailureKind.unavailable);
+      expect(server.submitted, 0);
+      server.stories['s1'] = story;
+      expect(await send(c), SubmissionFailureKind.returned);
+      expect(c.read(creatorDraftProvider).revision?.note, 'Wann war das?');
     });
 
     test('lehnt der Server die geänderte ab, kennt die App ihre alte '
@@ -337,15 +372,32 @@ void main() {
         'unberührt', () async {
       final ProviderContainer c = await lost(landed: true);
       await flip(c, isOn: false);
-      server
-        ..put('s1', SubmissionState.rejected, version: 3)
-        ..afterStatus = () {
-          who = 'bert';
-          c.invalidate(creatorAccountProvider);
-        };
+      giveBack();
+      server.afterStatus = () {
+        who = 'bert';
+        c.invalidate(creatorAccountProvider);
+      };
       await send(c);
       expect(c.read(creatorDraftProvider), const StoryDraft());
       expect(store.read('bert'), isNull);
+    });
+
+    test('zurückgezogen, aber das Speichern danach scheitert: die Listen '
+        'laden neu', () async {
+      final ProviderContainer c = await lost(landed: true);
+      c
+        ..listen(mySubmissionsProvider, (_, _) {})
+        ..listen(storiesOnMapProvider, (_, _) {});
+      await pumpEventQueue();
+      final int lists = server.mineLoads;
+      final int balloons = server.waitingLoads;
+      await flip(c, isOn: false);
+      server.failSave = SubmissionFailureKind.unavailable;
+      expect(await send(c), SubmissionFailureKind.unavailable);
+      expect(server.stateOf('s1'), SubmissionState.withdrawn);
+      await pumpEventQueue();
+      expect(server.mineLoads, lists + 1);
+      expect(server.waitingLoads, balloons + 1);
     });
 
     group('ist sie inzwischen erschienen', () {
@@ -375,6 +427,48 @@ void main() {
         expect(server.namesShown[7], isFalse);
         expect(server.created, 1);
         expect(c.read(creatorSubmitProvider), CreatorSubmitStatus.doneEarlier);
+      });
+
+      test('bleibt der geänderte Text, auch nach einem Neustart, und wird nie '
+          'eine zweite Geschichte (E-315)', () async {
+        final ProviderContainer c = await approved(isNamed: false);
+        await change(c, (StoryDraft d) => d.copyWith(title: 'Neu'));
+        expect(await send(c), isNull);
+        expect(c.read(creatorDraftProvider).title, 'Neu');
+
+        final ProviderContainer later = container();
+        await change(later, (StoryDraft d) => d.copyWith(body: 'y' * 90));
+        expect(await send(later), isNull);
+        expect(
+          later.read(creatorSubmitProvider),
+          CreatorSubmitStatus.doneEarlier,
+        );
+        expect(server.created, 1);
+        expect(later.read(creatorDraftProvider).body, 'y' * 90);
+
+        // Unverändert noch einmal: dieselbe Antwort.
+        expect(await send(later), isNull);
+        expect(
+          later.read(creatorSubmitProvider),
+          CreatorSubmitStatus.doneEarlier,
+        );
+        expect(server.created, 1);
+
+        await later.read(creatorSubmitProvider.notifier).leaveEarlier();
+        expect(later.read(creatorDraftProvider), const StoryDraft());
+        expect(store.read(anna), isNull);
+      });
+
+      test('und wechselt auf der letzten Seite das Konto, bleibt der Entwurf '
+          'des neuen', () async {
+        final ProviderContainer c = await approved(isNamed: false);
+        await change(c, (StoryDraft d) => d.copyWith(title: 'Neu'));
+        await send(c);
+        who = 'bert';
+        c.invalidate(creatorAccountProvider);
+        await change(c, (StoryDraft d) => d.copyWith(title: 'Von Bert'));
+        await c.read(creatorSubmitProvider.notifier).leaveEarlier();
+        expect(c.read(creatorDraftProvider).title, 'Von Bert');
       });
 
       test('und der Name an, sagt sie es', () async {
@@ -504,6 +598,36 @@ void main() {
       expect(now(c), const StoryNameChoice(isShown: false));
       server.deliverLate();
       expect(server.namesShown[7], isFalse);
+    });
+
+    test('auch nicht, wenn das erste „aus“ abgelehnt wurde', () async {
+      final ProviderContainer c = await opened();
+      server.losesRequests = true;
+      await choose(c, isShown: true);
+      server
+        ..losesRequests = false
+        ..failName = SubmissionFailureKind.account;
+      await choose(c, isShown: false);
+      await pumpEventQueue();
+      // Das „an“ ist noch offen, also kann die App nichts versprechen.
+      expect(
+        now(c),
+        const StoryNameChoice(isShown: false, trouble: StoryNameTrouble.unsure),
+      );
+      server.failName = null;
+      await choose(c, isShown: false);
+      server.deliverLate();
+      expect(server.namesShown[7], isFalse);
+    });
+
+    test('lehnt der Server auch die frische Kennung ab, ist nichts mehr '
+        'offen', () async {
+      final ProviderContainer c = await opened();
+      server.failName = SubmissionFailureKind.unavailable;
+      await choose(c, isShown: true);
+      server.failName = SubmissionFailureKind.invalid;
+      await choose(c, isShown: false);
+      expect(now(c).trouble, StoryNameTrouble.refused);
     });
 
     test('auch nicht, wenn die Seite dazwischen zu war', () async {

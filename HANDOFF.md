@@ -16,7 +16,7 @@ steht in den Dokumenten der Tabelle.
 
 ## Stand
 
-**Zuletzt aktualisiert:** 23.12.2026, nach P22 bis P24, P54, P56 bis P58, P17 bis P21b, P25, P59, dem Abgleich P55, P60 bis P66, P44a bis P44d, P67 bis P75, P77, P81 bis P101, P103, P104, P107 bis P111, P41, Go-live-Plan P80.
+**Zuletzt aktualisiert:** 23.12.2026, nach P22 bis P24, P54, P56 bis P58, P17 bis P21b, P25, P59, dem Abgleich P55, P60 bis P66, P44a bis P44d, P67 bis P75, P77, P81 bis P101, P103, P104, P107 bis P112, P41, Go-live-Plan P80.
 
 - **35 von 50 Schritten** stehen auf `[x]`: 1 bis 22, 25 bis 27, 31, 33 bis 37,
   39 und 45 bis 47. Davon sind **20, 22 und 31 nur lokal fertig.**
@@ -42,7 +42,7 @@ P103, P104, P107 (neuer Creator) und P108 (sein Server-Teil) sind gebaut, P106 l
 Vorschlag bei Dairen. P110, P41 und P109
 (Fußweg und Adresssuche über den Server) auch; die beiden Functions sind noch nicht
 eingespielt, der Schlüssel fehlt. P111 (Name an der eigenen Geschichte) ist
-fertig. **Als Nächstes:** P112, kleiner Nachtrag dazu. Der Rest der Warteschlange wartet:
+fertig. P112 ist der Nachtrag dazu. **In Arbeit ist nichts**, der Rest der Warteschlange wartet:
 P14b und P102 auf die Website, P49 auf D13, P79, P105 und P106 auf Dairen. Was Dairen tun muss, steht englisch in `docs/handover/dairen-todo.md`; `AGENTS.md` führt sein
 Codex dorthin. Diese Liste in jedem Paket mitpflegen. **Blockiert das Einreichen:**
 Löschen per Mail reicht den Stores voraussichtlich nicht (E-258), P79 und D10 vorher;
@@ -105,13 +105,15 @@ Die letzten fünf Einträge, neueste zuerst. Wer einen neuen einträgt, streicht
 den ältesten; die vollständigen Einträge bis zum 04.09.2026 stehen im Archiv
 `docs/protocol/2026-08-bis-12.md`, neuere werden dort angehängt.
 
-### 23.12.2026, Name an der eigenen Geschichte (P111)
+### 23.12.2026, Name an der eigenen Geschichte (P111, P112)
 
 Wer eine Geschichte erzählt, kann den Benutzernamen dazuschreiben, ab Werk steht er nicht
 da. **Überraschend:** Der Name hängt am Block. Wer jemanden auf der Spielerkarte
 blockiert, bekommt vom Server auch an den Geschichten keinen Namen mehr, die App hatte sie
 aber schon geladen (E-310). Jede neue Angabe zu einer Person muss beim Blockieren mit neu
-geladen werden.
+geladen werden. Auch überraschend: Ein Test schrieb fest, dass nach einer verlorenen
+Verbindung die alte Fassung hinausgeht, samt Namen, den jemand inzwischen ausgeschaltet
+hatte. Gefunden hat das erst eine zweite Durchsicht.
 
 ### 23.12.2026, Fußweg und Adresssuche über den eigenen Server (P41, P109)
 

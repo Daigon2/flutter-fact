@@ -480,11 +480,10 @@ und Dairen und nie im Repository. Reihenfolge nach Vorlaufzeit.
   Erledigt am 23.12.2026 (`docs/rebuild/p111-name-und-muenzen.md`): Schalter „Mit meinem
   Namen“, ab Werk aus, nach der Freigabe jederzeit änderbar, „Erzählt von …“ an der
   Geschichte, Betrag vom Server. Rechtstexte in beiden Sprachen angepasst.
-- [ ] **P112 Abschicken nach verlorener Verbindung, Feinschliff** (E-315, E-316). Vier
-  kleine Punkte aus der zweiten Durchsicht von P111: Listen nach jedem Fehlschlag neu
-  laden, die Rückmeldung der Redaktion erst zeigen und dann neu einreichen, geänderten
-  Text behalten, wenn die alte Fassung schon erschienen ist, Kommentar zu `23505`
-  berichtigen.
+- [x] **P112 Abschicken nach verlorener Verbindung, Feinschliff** (E-315 bis E-317).
+  Erledigt am 23.12.2026 (`docs/rebuild/p111-name-und-muenzen.md`, Abschnitt 9): Listen
+  nach jedem Fehlschlag neu, Rückmeldung der Redaktion vor dem erneuten Einreichen,
+  geänderter Text lässt sich kopieren, Dialoge in den Farben von FACT.
 - [x] **P104 Eigene Geschichten erkennen** (E-260). Erledigt am 23.12.2026, zusammen
   mit P101: An der eigenen Geschichte steht weder Melden noch Blockieren. Wirkt,
   weil P108 seit dem 23.12.2026 live ist.

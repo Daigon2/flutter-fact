@@ -6,7 +6,7 @@ import 'package:flutter/material.dart';
 ///
 /// Material-Komponenten spielen in FACT eine kleine Rolle, die Oberfläche ist
 /// weitgehend selbst gezeichnet. Deshalb bleibt hier bewusst wenig konfiguriert:
-/// Hintergrund, Grundtext, Auswahlfarbe. Alles Weitere holen Widgets über
+/// Hintergrund, Grundtext, Auswahlfarbe, Dialoge. Alles Weitere holen Widgets über
 /// `context.factColors` und `FactTypography`, damit die Werte dort stehen, wo
 /// sie im JSX auch stehen.
 abstract final class FactTheme {
@@ -74,6 +74,15 @@ abstract final class FactTheme {
         cursorColor: tokens.coin,
         selectionColor: tokens.coinSoft,
         selectionHandleColor: tokens.coin,
+      ),
+      // Ohne das nimmt ein `AlertDialog` einen Rosaton, den Material aus dem
+      // Seed-Rot ableitet (E-317). Dieselben Werte setzen die eigenen Dialoge.
+      dialogTheme: DialogThemeData(
+        backgroundColor: tokens.surface2,
+        shape: RoundedRectangleBorder(
+          borderRadius: const BorderRadius.all(Radius.circular(20)),
+          side: BorderSide(color: tokens.border2),
+        ),
       ),
       splashFactory: NoSplash.splashFactory,
       highlightColor: const Color(0x00000000),
