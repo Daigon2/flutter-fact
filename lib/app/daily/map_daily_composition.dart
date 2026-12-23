@@ -74,11 +74,11 @@ MapDailyInvite? mapDailyInviteOf(Ref ref) {
     eligible: dailyBalloonEligible(
       balloonOn: settings.balloonOn,
       appStarts: settings.appStarts,
-      tourShown: ref.watch(tourShownProvider),
+      tutorialShown: ref.watch(tutorialShownProvider),
       collectedCount: ref.watch(collectedFactsProvider).length,
     ),
     hiddenToday: settings.hiddenFor(feed.serverDay),
-    duringTour: ref.watch(tourPendingProvider),
+    duringTutorial: ref.watch(tutorialPendingProvider),
     day: feed.serverDay,
     pictureAsset: city?.pictureAsset,
     gradientStart: city?.gradientStart ?? 0xFF3B2A1E,

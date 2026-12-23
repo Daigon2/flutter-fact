@@ -1,0 +1,50 @@
+/// Die bekannten Startpunkte einer Stadt, `02_Frontend/app/tour-starts.jsx`.
+///
+/// Mitgeliefert, bis es die Tabellen aus D40 gibt. Ein Port wäre bis dahin
+/// eine leere Naht. Wie die Datei erzeugt und geprüft wird, steht in
+/// `tool/generate_curated_data.dart`; die Stadt findet sie wie die Hotspots
+/// der Jagd über [FactCity.slug] (E-11).
+library;
+
+import 'package:fact_app/features/facts/domain/value_objects/fact_city.dart';
+import 'package:fact_app/features/tours/application/generated/tour_starts.g.dart';
+import 'package:fact_app/features/tours/domain/value_objects/tour_start.dart';
+
+/// Ein Ort, an dem sich ein Rundgang lohnt.
+final class TourStartSpot {
+  const TourStartSpot._(this._record);
+
+  final TourStartRecord _record;
+
+  /// Feste Kennung, etwa `muc-marienplatz`.
+  String get id => _record.id;
+
+  /// Das Zeichen in der Liste.
+  String get emoji => _record.emoji;
+
+  /// Der Name in [languageCode]. Nur Deutsch bekommt den deutschen, jede
+  /// andere Sprache den englischen.
+  String nameIn(String languageCode) =>
+      languageCode == 'de' ? _record.nameDe : _record.nameEn;
+
+  /// Der Ort als Startpunkt.
+  TourStart get start => TourStart(
+    latitude: _record.latitude,
+    longitude: _record.longitude,
+    kind: TourStartKind.spot,
+    spotId: id,
+  );
+}
+
+/// Die Startpunkte von [city] in der Reihenfolge der Quelle, leer ohne Liste.
+List<TourStartSpot> tourStartSpotsForCity(FactCity city) =>
+    _spotsBySlug[city.slug] ?? const <TourStartSpot>[];
+
+final Map<String, List<TourStartSpot>> _spotsBySlug =
+    <String, List<TourStartSpot>>{
+      for (final MapEntry<String, List<TourStartRecord>> entry
+          in tourStartRecordsByCityName.entries)
+        FactCity(entry.key).slug: List<TourStartSpot>.unmodifiable(
+          entry.value.map(TourStartSpot._),
+        ),
+    };

@@ -1,7 +1,7 @@
 # Rallye: jeder Fall, jede Regel, jeder Test
 
 Stand 23.12.2026. Gehört zu `nv1-rallye.md` (der Plan). Hier steht, was in **jeder** Lage passiert und welcher Test es
-belegt. Widersprechen sich beide, gilt dieses Dokument. Gebaut ist nichts.
+belegt. Widersprechen sich beide, gilt dieses Dokument. Gebaut sind R1 und R2, der Vertrag läuft gegen die Attrappe.
 
 Die Empfehlungen zu J140 bis J147 gelten als Arbeitsannahme. Was sich bei einer anderen Antwort ändert, steht in 1.10.
 
@@ -61,7 +61,8 @@ die App selbst einen Lesezugriff auf Zeitende plus 61 Sekunden.
 | offen | erledigt, richtig oder falsch | `AnswerStation` |
 | offen | zweiter Versuch | `AnswerStation` falsch, und es ist keine Auswahl und kein Kompass |
 | zweiter Versuch | erledigt, richtig oder falsch | `AnswerStation` mit Versuch 2 |
-| zweiter Versuch | erledigt, falsch | `SkipStation` („Weiter ohne zweiten Versuch“) oder `ReportArrival` an der nächsten Station |
+| zweiter Versuch | erledigt, falsch | `SkipStation` („Weiter ohne zweiten Versuch“), oder `ReportArrival` oder `SkipStation` an der Station direkt danach |
+| offen | erledigt, ausgelassen | `ReportArrival` oder `SkipStation` an der Station direkt danach (E-461) |
 
 **Dran** ist die erste nicht erledigte Station in der Reihenfolge des Teams. Ist die letzte erledigt, ist das Team
 fertig. Eine eigene Meldung „Wir sind am Ziel“ gibt es nicht: Sie wäre eine weitere Sackgasse bei falschem GPS und
@@ -75,14 +76,20 @@ zugleich der Weg zu E-391. Als Zeit zählt die letzte Station. „Zurück zum St
 |---|---|---|---|
 | ansehen (`preview`), beitreten (`join`) | wer den Code hat | wer den Code hat, bis zur Hälfte der Zeit; wer schon dabei war, immer | „nicht gefunden“ |
 | `StartRound` | Gastgeber; alle, wenn er 3 min still ist oder es keinen gibt | gibt den Stand zurück | „vorbei“ |
-| `SetTeamCount` | Gastgeber | „läuft schon“ | „vorbei“ |
+| `SetTeamCount` | wer starten darf. Sonst wäre „Als ein Team spielen“ ohne Gastgeber eine Sackgasse | „läuft schon“ | „vorbei“ |
 | `RemoveMember`, `RenewCode` | Gastgeber, nie sich selbst | Gastgeber | „vorbei“ |
 | `MoveMember` | gibt es nicht, Teams entstehen beim Start | Gastgeber, solange die Person noch nicht geantwortet hat und ihr Team nicht leer wird | „vorbei“ |
 | `CancelRound` | Gastgeber | „läuft schon“ | gibt den Stand zurück |
 | `EndRound` | „noch nicht gestartet“ | Gastgeber, mit Rückfrage | gibt den Stand zurück |
-| `ReportArrival`, `TakeHint`, `AnswerStation`, `SkipStation` | „noch nicht gestartet“ | alle, nur für das eigene Team | „vorbei“ |
+| `ReportArrival`, `TakeHint`, `AnswerStation`, `SkipStation` | „noch nicht gestartet“ | alle, nur für das eigene Team | Ausgang `tooLate` mit dem Ergebnis, kein Fehler (T26) |
 | `LeaveRound` | alle | alle | nicht nötig, siehe nächste Zeile |
-| `DismissResult` | nicht möglich | nicht möglich | alle, blendet die Runde für diese Person aus |
+| `DismissResult` | „noch nicht gestartet“ | „läuft schon“ | alle, blendet die Runde für diese Person aus |
+| `ClaimReward` | „noch nicht gestartet“ | „läuft schon“ | alle mit Konto. Gibt es nichts, nennt der Stand den Grund |
+| `ReportMember` | alle, nicht sich selbst | ebenso | ebenso |
+
+„Gibt den Stand zurück“ heißt überall: Ausgang `superseded`, ohne Fehler. Geprüft wird immer in derselben Reihenfolge:
+Quittung, dabei, fällige Übergänge, Zustand, Rolle, Inhalt. Ein Gegangener ist fremd, ein Entfernter bekommt
+`RemovedFromRound`.
 
 Wer keiner der Rollen entspricht, bekommt `42501 lead required`. Wer nicht dabei ist, bekommt bei jeder Aktion
 `P0002 round not found`, nie einen Hinweis, dass es die Runde gibt.
@@ -94,8 +101,8 @@ ohne Gastgeber: Starten dürfen dann alle, entfernen und beenden niemand, das En
 ### 1.4 Antworten: gleichzeitig, verspätet, doppelt
 
 1. Jede Antwort nennt Station **und Versuch** (1 oder 2). Hat das Team Versuch 1 schon verbraucht, gilt eine zweite
-   „erste“ Antwort als überholt. Sie verbraucht nichts und erzeugt keinen Fehler, sondern `superseded` mit dem Namen der
-   schnelleren Person.
+   „erste“ Antwort als überholt. Sie verbraucht nichts und erzeugt keinen Fehler, sondern `superseded` mit der Kennung der
+   schnelleren Person. Den Namen dazu hat der Stand.
 2. Bei jeder Aktion kommt `RoundReply` zurück: Ausgang (`applied`, `superseded`, `tooLate`) und der frische Stand.
 3. Dieselbe Vorgangskennung mit demselben Inhalt liefert **denselben Ausgang und den heutigen Stand**. Die Quittung
    speichert nur den Ausgang. Ein gespeicherter alter Stand wäre falsch und enthielte Namen, die gelöscht gehören.
@@ -330,6 +337,9 @@ schließen). „Normal“ heißt: wie im Plan 4.2 bis 4.7 beschrieben, nichts Be
 | `TeamEmpty` | `55000 team empty`, `detail` nennt, wie viele fehlen | „Es fehlt noch eine Person“, dazu „Als ein Team spielen“ |
 | `StationsNotEligible` | `22023 station not eligible`, `detail` nennt die Fassungen | App baut ohne sie neu |
 | `NotTheCurrentStation` | `55000 not the current station` | Stand neu zeichnen, ohne Meldung |
+| `HintNotAvailable` | `P0002 no hint` | kommt nicht vor, der Knopf fehlt ohne Hinweis |
+| `MoveNotPossible` | `55000 move not possible` | „Diese Person kann nicht mehr wechseln.“ |
+| `RoundRequestRejected` | übrige `22023` | Programmfehler, die Oberfläche bietet es nicht an |
 | `AnswerDoesNotFit` | `22023 answer does not fit` | „Bitte nur eine Zahl eingeben“, kostet keinen Versuch |
 | `RoundOver` | `55000 round is over` | Ergebnis |
 | `NotStarted`, `AlreadyRunning` | `55000 …` | Stand neu zeichnen |
@@ -358,11 +368,14 @@ Es gibt schon einen Serververtrag mit Wegwerf-Konten und direktem SQL (`test/ser
 
 ```dart
 /// test/features/rally/support/rally_contract.dart
-void rallyContract(RallyWorld Function() world);
+void rallyContract(FutureOr<RallyWorld> Function() world);
 
-abstract interface class RallyWorld {
-  Future<RallyRounds> phone(Person person);        // zweimal dieselbe Person = zweites Gerät
-  Future<List<TestStation>> stations(int count);   // Fassung, Lösung, Hinweis, falsche Antwort
+abstract interface class RallyWorld {              // rally_world.dart
+  CityId get city; RoundPoint get start;
+  Duration get blur;                               // so ungenau geht die Uhr; die Attrappe: null
+  String? whyNot(RallyAbility ability);            // Grund zum Überspringen, sonst null
+  Future<RallyRounds> phone(Person person, {String languageCode}); // zweimal dieselbe Person = zweites Gerät
+  Future<List<TestStation>> stations(int count, {StationKind kind, double legMeters, bool hasHint});
   Future<void> elapse(RoundId round, Duration by); // Zeit vergeht
   Future<void> block(Person by, Person whom);
   Future<void> archiveFactOf(TestStation station);
@@ -377,10 +390,14 @@ abstract interface class RallyWorld {
 - Gleichzeitigkeit prüft der Vertrag über das, was unabhängig von der Reihenfolge gilt: `Future.wait` mit zwei Antworten,
   danach ist genau eine `applied`, eine `superseded`, und die Punkte zählen einmal. Die Attrappe legt dafür vor jeder
   Aktion eine Pause ein, damit beide Aufrufe wirklich nebeneinander laufen.
-- Fehlt der Datenbank ein Baustein (etwa Gäste vor R9), wird der Test dort mit Grund übersprungen, nie gelöscht.
+- Fehlt der Datenbank ein Baustein (etwa Gäste vor R9), nennt `whyNot` den Grund, und der Test wird damit übersprungen,
+  nie gelöscht.
+- `blur` macht Grenzen in echter Zeit prüfbar: Die Attrappe prüft sie auf die Millisekunde, die Datenbank mit etwa 10 s
+  Abstand auf beiden Seiten. Nur S16 braucht eine gestellte Uhr.
+- `RallyGame` und `RallyPlayer` (`rally_game.dart`) sind kurze Wege über den Port. Vertrag und Seiten nutzen dieselben.
 
 **Die Attrappe braucht eigene Lösungen.** Die App kennt keine, also kann `InMemoryRallyServer` echte Rätsel nicht
-auswerten. Er bekommt einen Katalog `Map<Rätselfassung, TestStation>`. Mit `RALLY=fake` baut `lib/app/rally/` ihn aus den
+auswerten. Er bekommt einen Katalog aus `RallyPuzzle` (`data/in_memory/rally_puzzle.dart`). Mit `RALLY=fake` baut `lib/app/rally/` ihn aus den
 geladenen Fakten: Bei einer Auswahl ist die erste Antwort richtig, sonst das Wort „richtig“ oder die Zahl 7. Ein Streifen
 „Probebetrieb“ sagt das. Dazu gibt es einen Knopf „Mitspielerin hinzufügen“, die beitritt und nach Drehbuch antwortet,
 denn ohne sie lassen sich zwei Teams auf einem Handy nicht zeigen.
@@ -499,6 +516,20 @@ mit zwei Containern an einer Attrappe, **S** Seiten, **DB** pgTAP, **A** die gan
 - 60 und 40 m in enger Bebauung. Akku über 60 Minuten.
 - Teilen-Blatt, Zwischenablage, QR-Code mit der Kamera von iOS und Android.
 - Vorlesen des Codes mit TalkBack und VoiceOver.
+
+**Entschieden beim Bauen von R2**, jeweils nach der Regel des Projekts (kein Verlust, keine Sackgasse, kleinster Eingriff):
+
+- Wer als Letzte ging, sieht das Ergebnis wie alle, bekommt aber keine Coins (Grund `left`). Für früher Gegangene ist die
+  Runde fort.
+- Beim Beitritt gilt: zu viele Versuche, gibt es die Runde (auch blockiert), entfernt, schon dabei, andere Runde, halbe Zeit,
+  voll, Name. Der Name kommt zuletzt, damit niemand ihn für eine volle Runde ausdenkt.
+- Wer wiederkommt, darf sich anders nennen. Gegangene behalten ihren Namen, eine neue „Lea“ heißt also „Lea 2“. Ein
+  Entfernter verliert ihn im Stand der anderen sofort, denn oft war er der Grund.
+- Ein später Beitritt geht ins kleinste Team, **das noch spielt**. In ein fertiges zu kommen, hieße zuzusehen.
+- Ob es Coins gibt, steht mit dem Ende fest, auch ob jemand Gast war. Nur „heute schon“ wird beim Abruf geprüft.
+- Selbst gemeldet zählt nur über **beantwortete** Stationen. Sonst drückte Auslassen den Anteil.
+- 8 km/h: Luftlinie vom Start über alle beantworteten Stationen mal 1,3, ohne Rückweg.
+- Ein Team ohne eine punktende Station steht bei Gleichstand hinter einem mit.
 
 ### 1.13 Was die Texte versprechen
 

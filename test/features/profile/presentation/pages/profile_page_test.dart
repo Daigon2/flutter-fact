@@ -4,8 +4,8 @@ import 'package:fact_app/app/account/account_deletion.dart';
 import 'package:fact_app/app/app.dart';
 import 'package:fact_app/app/app_version.dart';
 import 'package:fact_app/app/onboarding/onboarding_providers.dart';
-import 'package:fact_app/app/onboarding/tour_overlay.dart';
-import 'package:fact_app/app/onboarding/tour_store.dart';
+import 'package:fact_app/app/onboarding/tutorial_overlay.dart';
+import 'package:fact_app/app/onboarding/tutorial_store.dart';
 import 'package:fact_app/app/routing/app_routes.dart';
 import 'package:fact_app/app/shell/floating_tab_bar.dart';
 import 'package:fact_app/core/localization/app_language.dart';
@@ -111,8 +111,8 @@ void main() {
             InMemoryLanguagePreferenceStore(language),
           ),
           firstLaunchStoreProvider.overrideWithValue(firstLaunch),
-          tourStoreProvider.overrideWithValue(
-            InMemoryTourStore(hasSeenTour: true),
+          tutorialStoreProvider.overrideWithValue(
+            InMemoryTutorialStore(hasSeenTutorial: true),
           ),
           mapSettledProvider.overrideWith(_Settled.new),
           textSizeStoreProvider.overrideWithValue(textSize),
@@ -1244,7 +1244,7 @@ void main() {
       'Karte, einmal', (WidgetTester tester) async {
     // Bestandsnutzer: Tutorial gesehen, kein Neuling.
     await pumpApp(tester, session: signedIn);
-    expect(find.byType(TourOverlay), findsNothing);
+    expect(find.byType(TutorialOverlay), findsNothing);
     await openProfile(tester);
 
     await tester.ensureVisible(find.text('Einführung noch einmal zeigen'));
@@ -1254,11 +1254,11 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
 
     expect(find.byType(MapPage), findsOneWidget);
-    expect(find.byType(TourOverlay), findsOneWidget);
+    expect(find.byType(TutorialOverlay), findsOneWidget);
 
-    tester.widget<TourOverlay>(find.byType(TourOverlay)).onFinished();
+    tester.widget<TutorialOverlay>(find.byType(TutorialOverlay)).onFinished();
     await tester.pumpAndSettle();
-    expect(find.byType(TourOverlay), findsNothing);
+    expect(find.byType(TutorialOverlay), findsNothing);
   });
 
   group('Schriftgröße', () {
