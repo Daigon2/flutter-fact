@@ -381,7 +381,7 @@ class _HuntPauseViewState extends ConsumerState<HuntPauseView> {
           child: Container(
             padding: const EdgeInsets.all(14),
             constraints: const BoxConstraints(minHeight: 48),
-            child: Text(
+            child: WholeWordText(
               label,
               textAlign: TextAlign.center,
               style: FactTypography.heading.copyWith(
@@ -417,7 +417,7 @@ class _HuntPauseViewState extends ConsumerState<HuntPauseView> {
           child: Container(
             padding: const EdgeInsets.all(11),
             constraints: const BoxConstraints(minHeight: 44),
-            child: Text(
+            child: WholeWordText(
               label,
               textAlign: TextAlign.center,
               style: FactTypography.bodyText.copyWith(

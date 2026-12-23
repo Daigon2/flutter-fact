@@ -8,9 +8,6 @@ import 'package:fact_app/core/localization/app_language.dart';
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/theme/app_theme.dart';
 import 'package:fact_app/features/collection/application/collect_fact_service.dart';
-import 'package:fact_app/features/collection/domain/entities/collect_attempt.dart';
-import 'package:fact_app/features/collection/domain/entities/collect_outcome.dart';
-import 'package:fact_app/features/collection/domain/repositories/collection_repository.dart';
 import 'package:fact_app/features/discovery/domain/location_status.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/location_access_providers.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/user_location_providers.dart';
@@ -24,8 +21,6 @@ import 'package:fact_app/features/facts/domain/value_objects/fact_id.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_query.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_text.dart';
 import 'package:fact_app/features/progression/application/progress_providers.dart';
-import 'package:fact_app/features/progression/domain/entities/progress_snapshot.dart';
-import 'package:fact_app/features/progression/domain/repositories/progress_repository.dart';
 import 'package:fact_app/features/puzzles/presentation/widgets/puzzle_answer_input.dart';
 import 'package:fact_app/features/rally/domain/entities/round_snapshot.dart';
 import 'package:fact_app/features/rally/presentation/widgets/play_parts.dart';
@@ -43,6 +38,7 @@ import '../../features/rally/support/rally_phone.dart';
 import '../../features/rally/support/rally_world.dart';
 import '../../support/accessibility.dart';
 import '../../support/app_fonts.dart';
+import 'rally_app.dart';
 
 final AppStrings _de = AppStrings.of(AppLanguage.de);
 
@@ -51,18 +47,18 @@ void main() {
 
   late RallyGame game;
   late _Facts facts;
-  late _Collection collection;
+  late RallyCollection collection;
   late _Links links;
-  late _Progress progress;
+  late RallyProgress progress;
   late List<int> opened;
   late AppPhone phone;
 
   setUp(() {
     game = RallyGame(InMemoryRallyWorld());
     facts = _Facts();
-    collection = _Collection();
+    collection = RallyCollection();
     links = _Links();
-    progress = _Progress();
+    progress = RallyProgress();
     opened = <int>[];
   });
 
@@ -398,46 +394,6 @@ class _Facts implements FactRepository {
   @override
   Stream<FactBatch> watchFacts({FactQuery query = FactQuery.all}) =>
       const Stream<FactBatch>.empty();
-}
-
-class _Collection implements CollectionRepository {
-  final List<int> factIds = <int>[];
-
-  @override
-  Future<CollectOutcome> collect(CollectAttempt attempt) async {
-    factIds.add(attempt.factId);
-    return CollectOutcome(
-      factId: attempt.factId,
-      confirmedAtUtc: attempt.measuredAtUtc,
-      rewarded: true,
-      alreadyClaimed: false,
-      creditedCoins: 50,
-      creditedXp: 0,
-      creditedScore: 0,
-      coinBalance: 100,
-      xp: 0,
-      score: 0,
-    );
-  }
-
-  @override
-  Future<List<int>> collectedFactIds(String userId) async => <int>[];
-
-  @override
-  Future<void> recordOffline({
-    required int factId,
-    required String operationId,
-  }) async {}
-}
-
-class _Progress implements ProgressRepository {
-  int reads = 0;
-
-  @override
-  Future<ProgressSnapshot> read(String userId) async {
-    reads++;
-    return const ProgressSnapshot(coinBalance: 50, xp: 0, score: 0);
-  }
 }
 
 class _Links implements LinkOpener {

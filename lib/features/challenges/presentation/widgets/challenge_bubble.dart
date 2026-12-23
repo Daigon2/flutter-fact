@@ -289,7 +289,7 @@ class ChallengeBubble extends StatelessWidget {
       letterSpacing: 0.1,
       color: counterColor,
     );
-    final Widget titleText = Text(title, style: titleStyle);
+    final Widget titleText = WholeWordText(title, style: titleStyle);
     final Widget counter = Text(
       key: counterKey,
       '$step/$totalSteps',

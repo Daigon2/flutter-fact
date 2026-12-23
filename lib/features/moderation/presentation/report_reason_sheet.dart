@@ -5,6 +5,7 @@ import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
+import 'package:fact_app/core/widgets/longest_word.dart';
 import 'package:fact_app/core/widgets/primary_button.dart';
 import 'package:fact_app/features/moderation/domain/moderation.dart';
 import 'package:flutter/material.dart';
@@ -45,7 +46,7 @@ class ReportReasonList extends StatelessWidget {
             key: Key('moderation-reason-${reason.wireName}'),
             value: reason,
             contentPadding: EdgeInsets.zero,
-            title: Text(
+            title: WholeWordText(
               strings.text('moderation.reason.${reason.wireName}'),
               style: FactTypography.bodyText.copyWith(
                 fontSize: 15,
@@ -101,7 +102,7 @@ class _ReasonSheetState extends ConsumerState<_ReasonSheet> {
         children: <Widget>[
           Semantics(
             header: true,
-            child: Text(
+            child: WholeWordText(
               strings.text(
                 'moderation.reportPlayerTitle',
                 params: <String, String>{'name': widget.name},
@@ -113,7 +114,7 @@ class _ReasonSheetState extends ConsumerState<_ReasonSheet> {
             ),
           ),
           const SizedBox(height: 6),
-          Text(
+          WholeWordText(
             strings.text('moderation.reportIntro'),
             style: FactTypography.bodyText.copyWith(
               fontSize: 14,

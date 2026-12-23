@@ -1,6 +1,7 @@
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
+import 'package:fact_app/core/widgets/longest_word.dart';
 import 'package:fact_app/core/widgets/primary_button.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
@@ -46,7 +47,7 @@ class _SignOutDialog extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
-              Text(
+              WholeWordText(
                 strings.text('profil.signOutConfirmTitle'),
                 style: FactTypography.emphasis.copyWith(
                   fontSize: 20,
@@ -54,7 +55,7 @@ class _SignOutDialog extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 8),
-              Text(
+              WholeWordText(
                 strings.text('profil.signOutConfirmBody'),
                 style: FactTypography.bodyText.copyWith(
                   fontSize: 15,
@@ -65,7 +66,7 @@ class _SignOutDialog extends StatelessWidget {
               if (note case final String note)
                 Padding(
                   padding: const EdgeInsets.only(top: 10),
-                  child: Text(
+                  child: WholeWordText(
                     note,
                     style: FactTypography.bodyEmphasis.copyWith(
                       fontSize: 15,
@@ -94,9 +95,14 @@ class _SignOutDialog extends StatelessWidget {
                   shape: const RoundedRectangleBorder(
                     borderRadius: BorderRadius.all(Radius.circular(12)),
                   ),
-                  textStyle: FactTypography.heading.copyWith(fontSize: 15),
                 ),
-                child: Text(strings.text('common.cancel')),
+                child: WholeWordText(
+                  strings.text('common.cancel'),
+                  style: FactTypography.heading.copyWith(
+                    fontSize: 15,
+                    color: colors.ink,
+                  ),
+                ),
               ),
             ],
           ),

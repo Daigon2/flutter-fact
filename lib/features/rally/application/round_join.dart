@@ -1,6 +1,7 @@
 import 'package:fact_app/core/async/detached_work.dart';
 import 'package:fact_app/features/rally/application/current_round.dart';
 import 'package:fact_app/features/rally/application/rally_providers.dart';
+import 'package:fact_app/features/rally/application/round_actions.dart';
 import 'package:fact_app/features/rally/application/round_sending.dart';
 import 'package:fact_app/features/rally/application/round_setup_providers.dart';
 import 'package:fact_app/features/rally/domain/entities/round_reply.dart';
@@ -203,15 +204,25 @@ class RoundJoinNotifier extends Notifier<RoundJoin> {
     state = state._with();
     final RallyRounds rounds = ref.read(rallyRoundsProvider);
     final String name = RoundName.clean(state.name);
+    final RoundActionsNotifier actions = ref.read(
+      roundActionsProvider.notifier,
+    );
     try {
       final RoundSnapshot? joined = await _joining.run(
         ('join', reading.code, name, leaveOther),
-        (String operationId) => rounds.join(
-          reading.code,
-          name,
-          operationId,
-          leaveOther: leaveOther,
-        ),
+        (String operationId) async {
+          if (leaveOther) {
+            // Was für das alte Team noch wartet, geht vorher hinaus. Danach
+            // nähme der Server es nicht mehr an.
+            await actions.sendWaiting();
+          }
+          return rounds.join(
+            reading.code,
+            name,
+            operationId,
+            leaveOther: leaveOther,
+          );
+        },
       );
       if (joined == null ||
           !ref.mounted ||

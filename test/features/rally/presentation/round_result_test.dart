@@ -231,9 +231,9 @@ void main() {
     tester,
   ) async {
     final List<RallyPlayer> all = await game.openWith(2);
-    final PagePhone page = await PagePhone.open(tester, all.last);
+    // Wer die App erst danach öffnet. Vorher erklärt es der Warteraum.
     await all.first.act(const CancelRound());
-    await tester.pumpAndSettle();
+    final PagePhone page = await PagePhone.open(tester, all.last);
 
     expect(find.text(de.text('rally.cancelled.title')), findsOneWidget);
     expect(find.text(de.text('rally.cancelled.byLead')), findsOneWidget);

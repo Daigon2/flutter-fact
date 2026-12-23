@@ -368,7 +368,8 @@ class _ChallengeSetupViewState extends ConsumerState<ChallengeSetupView> {
   }
 
   /// Die Pillen, `:1696-1701`. Ohne `challenge.pills.modes` („Allein oder
-  /// gemeinsam“), bis es die Gruppen-Jagd gibt (J35).
+  /// gemeinsam“): Hier geht es allein los, die Auswahl steht mit dem Schalter
+  /// `rally` davor (J35, P126).
   ///
   /// **Ein Sinnbild je Pille.** Das Emoji steckt im übersetzten Text
   /// (`challenge.pills.routes` ist „🕵️ Versteckte Spuren"). Ein zweites

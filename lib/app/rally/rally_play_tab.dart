@@ -40,7 +40,7 @@ class RallyPlayTab extends ConsumerStatefulWidget {
   /// Die Karte „Mit Freunden oder Familie“.
   static const Key friendsKey = Key('rally-play-friends');
 
-  /// „Mit Einladungscode beitreten“.
+  /// „Mit Code beitreten“. So heißt der Knopf auch in der Einladung.
   static const Key joinKey = Key('rally-play-join');
 
   /// „Alles klar“, wenn man aus der Runde genommen wurde.
@@ -151,7 +151,7 @@ class _RallyPlayTabState extends ConsumerState<RallyPlayTab> {
         ),
         RoundQuietButton(
           key: RallyPlayTab.joinKey,
-          label: '🔑 ${strings.text('group.join.cta')}',
+          label: '🔑 ${strings.text('rally.play.join.title')}',
           onPressed: widget.onJoinRound,
         ),
       ],

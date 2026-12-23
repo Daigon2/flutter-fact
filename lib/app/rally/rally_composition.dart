@@ -31,10 +31,12 @@ final Provider<bool> rallyIsOnProvider = Provider<bool>(
   (Ref ref) => ref.watch(newFeaturesProvider).contains(NewFeature.rally),
 );
 
-/// Die Einsetzungen für `bootstrap.dart`.
-List<Override> rallyOverrides() => <Override>[
+/// Die Einsetzungen für `bootstrap.dart`. Tests geben ein eigenes [rounds].
+List<Override> rallyOverrides([
+  RallyRounds Function(Ref ref) rounds = _roundsOf,
+]) => <Override>[
   ...roundSetupConnections,
-  rallyRoundsProvider.overrideWith(_roundsOf),
+  rallyRoundsProvider.overrideWith(rounds),
   groupRoundRunningProvider.overrideWith(
     (Ref ref) => ref.watch(roundIsActiveProvider),
   ),
