@@ -84,11 +84,13 @@ void main() {
                       ref,
                       fact,
                       account: ref.watch(collectedFactsAccountProvider),
+                      onSignIn: () {},
                     ),
                     ?readerStoryModerationActions(
                       ref,
                       fact,
                       account: ref.watch(collectedFactsAccountProvider),
+                      onSignIn: () {},
                     ),
                   ],
                 );

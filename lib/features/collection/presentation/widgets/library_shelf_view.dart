@@ -62,7 +62,7 @@ class LibraryShelfView extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          _label(strings, colors),
+          _label(context, strings, colors),
           Container(
             key: boxKey,
             padding: libraryShelfBoxPadding,
@@ -80,7 +80,7 @@ class LibraryShelfView extends ConsumerWidget {
             child: Column(
               children: <Widget>[
                 for (int row = 0; row < rows.length; row++)
-                  _row(strings, rows[row], row),
+                  _row(context, strings, rows[row], row),
               ],
             ),
           ),
@@ -100,97 +100,112 @@ class LibraryShelfView extends ConsumerWidget {
     );
   }
 
-  Widget _label(AppStrings strings, FactColors colors) => Padding(
-    padding: labelPadding,
-    child: Row(
+  Widget _label(BuildContext context, AppStrings strings, FactColors colors) {
+    final Widget label = Text(
+      strings.text('wallet.shelfLabel').toUpperCase(),
+      style: FactTypography.mono.copyWith(
+        fontWeight: FontWeight.w600,
+        fontSize: 9,
+        letterSpacing: 2,
+        color: colors.ink3Text,
+      ),
+    );
+    final Widget count = Text(
+      // `window.tn('wallet.volsN', activeCities.length, lang)`,
+      // `screen-wallet.jsx:950`. Gezählt werden die **Bände**, nicht die
+      // Leerplätze: eine Stadt ohne Fakten hat keinen Band, und die
+      // Mindestzahl von zwei Reihen füllt nur die Optik.
+      strings.plural('wallet.volsN', volumes.length).toUpperCase(),
+      style: FactTypography.heading.copyWith(
+        fontWeight: FontWeight.w900,
+        fontSize: 10,
+        color: colors.ink3Text,
+      ),
+    );
+    return Padding(
+      padding: labelPadding,
+      // Bei großer Schrift ist neben den Wörtern kein Platz für die Linie.
+      child: MediaQuery.textScalerOf(context).scale(10) > 15
+          ? Wrap(spacing: labelGap * 2, children: <Widget>[label, count])
+          : Row(
+              children: <Widget>[
+                label,
+                const SizedBox(width: labelGap),
+                Expanded(child: Container(height: 1, color: colors.border)),
+                const SizedBox(width: labelGap),
+                count,
+              ],
+            ),
+    );
+  }
+
+  Widget _row(
+    BuildContext context,
+    AppStrings strings,
+    List<LibraryVolume?> row,
+    int rowIndex,
+  ) => Padding(
+    padding: EdgeInsets.only(top: rowIndex > 0 ? libraryRowTopPadding : 0),
+    child: Stack(
+      // Das Brett ragt links und rechts über die Reihe hinaus
+      // (`left: -8, right: -8`), und der Regalkasten hat innen 14 Pixel
+      // Luft. Ohne `Clip.none` schnitte der Stapel genau diesen Überstand
+      // ab, und das Brett endete an der Buchkante.
+      clipBehavior: Clip.none,
       children: <Widget>[
-        Text(
-          strings.text('wallet.shelfLabel').toUpperCase(),
-          style: FactTypography.mono.copyWith(
-            fontWeight: FontWeight.w600,
-            fontSize: 9,
-            letterSpacing: 2,
-            color: colors.ink3Text,
+        Padding(
+          padding: const EdgeInsets.only(bottom: libraryRowBottomPadding),
+          child: Row(
+            // `alignItems: 'flex-end'` (`screen-wallet.jsx:940`): die Bücher
+            // stehen auf dem Brett, und weil sie unterschiedlich hoch sind,
+            // ragen sie oben ungleich weit hinauf.
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: <Widget>[
+              for (int column = 0; column < row.length; column++) ...<Widget>[
+                if (column > 0) const SizedBox(width: libraryBookGap),
+                Expanded(
+                  child: _slot(context, strings, row[column], rowIndex, column),
+                ),
+              ],
+            ],
           ),
         ),
-        const SizedBox(width: labelGap),
-        Expanded(child: Container(height: 1, color: colors.border)),
-        const SizedBox(width: labelGap),
-        Text(
-          // `window.tn('wallet.volsN', activeCities.length, lang)`,
-          // `screen-wallet.jsx:950`. Gezählt werden die **Bände**, nicht die
-          // Leerplätze: eine Stadt ohne Fakten hat keinen Band, und die
-          // Mindestzahl von zwei Reihen füllt nur die Optik.
-          strings.plural('wallet.volsN', volumes.length).toUpperCase(),
-          style: FactTypography.heading.copyWith(
-            fontWeight: FontWeight.w900,
-            fontSize: 10,
-            color: colors.ink3Text,
+        Positioned(
+          left: -libraryShelfBoardOverhang,
+          right: -libraryShelfBoardOverhang,
+          // Die Bücher stehen darauf. Vorher lag das Brett auf ihrem Fuß und
+          // schnitt die Bandnummer an (E-337); in der Quelle schweben sie
+          // fünf Pixel darüber.
+          bottom: libraryRowBottomPadding - libraryShelfBoardHeight,
+          height: libraryShelfBoardHeight,
+          child: const DecoratedBox(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.all(
+                Radius.circular(libraryShelfBoardRadius),
+              ),
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                stops: libraryShelfBoardStops,
+                colors: libraryShelfBoardColors,
+              ),
+            ),
+            child: SizedBox.expand(),
           ),
         ),
       ],
     ),
   );
 
-  Widget _row(AppStrings strings, List<LibraryVolume?> row, int rowIndex) =>
-      Padding(
-        padding: EdgeInsets.only(
-          top: rowIndex > 0 ? libraryRowTopPadding : 0,
-          bottom: libraryRowBottomPadding,
-        ),
-        child: Stack(
-          // Das Brett ragt links und rechts über die Reihe hinaus
-          // (`left: -8, right: -8`), und der Regalkasten hat innen 14 Pixel
-          // Luft. Ohne `Clip.none` schnitte der Stapel genau diesen Überstand
-          // ab, und das Brett endete an der Buchkante.
-          clipBehavior: Clip.none,
-          children: <Widget>[
-            Row(
-              // `alignItems: 'flex-end'` (`screen-wallet.jsx:940`): die Bücher
-              // stehen auf dem Brett, und weil sie unterschiedlich hoch sind,
-              // ragen sie oben ungleich weit hinauf.
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: <Widget>[
-                for (int column = 0; column < row.length; column++) ...<Widget>[
-                  if (column > 0) const SizedBox(width: libraryBookGap),
-                  Expanded(
-                    child: _slot(strings, row[column], rowIndex, column),
-                  ),
-                ],
-              ],
-            ),
-            Positioned(
-              left: -libraryShelfBoardOverhang,
-              right: -libraryShelfBoardOverhang,
-              bottom: 0,
-              height: libraryShelfBoardHeight,
-              child: const DecoratedBox(
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.all(
-                    Radius.circular(libraryShelfBoardRadius),
-                  ),
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    stops: libraryShelfBoardStops,
-                    colors: libraryShelfBoardColors,
-                  ),
-                ),
-                child: SizedBox.expand(),
-              ),
-            ),
-          ],
-        ),
-      );
-
   Widget _slot(
+    BuildContext context,
     AppStrings strings,
     LibraryVolume? volume,
     int rowIndex,
     int columnIndex,
   ) {
     if (volume == null) {
-      return _emptySlot(strings, rowIndex, columnIndex);
+      return _emptySlot(context, strings, rowIndex, columnIndex);
     }
     final void Function(LibraryVolume)? open = onOpenVolume;
     return LibraryBookSpine(
@@ -204,33 +219,38 @@ class LibraryShelfView extends ConsumerWidget {
     );
   }
 
-  Widget _emptySlot(AppStrings strings, int rowIndex, int columnIndex) =>
-      SizedBox(
-        key: emptySlotKey(rowIndex, columnIndex),
-        height: libraryEmptySlotHeight,
-        child: CustomPaint(
-          painter: const DashedBorderPainter(
-            color: libraryEmptySlotBorderColor,
-            borderRadius: libraryBookRadius,
-            // `2px dashed`, `screen-wallet.jsx:948`.
-            strokeWidth: 2,
-          ),
-          child: Center(
-            child: RotatedBox(
-              quarterTurns: 3,
-              child: Text(
-                strings.text('wallet.shelfEmpty').toUpperCase(),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: FactTypography.mono.copyWith(
-                  fontWeight: FontWeight.w600,
-                  fontSize: 8.5,
-                  letterSpacing: 1.5,
-                  color: libraryEmptySlotTextColor,
-                ),
-              ),
+  Widget _emptySlot(
+    BuildContext context,
+    AppStrings strings,
+    int rowIndex,
+    int columnIndex,
+  ) => SizedBox(
+    key: emptySlotKey(rowIndex, columnIndex),
+    height: librarySpineGrowth(context) * libraryEmptySlotHeight,
+    child: CustomPaint(
+      painter: const DashedBorderPainter(
+        color: libraryEmptySlotBorderColor,
+        borderRadius: libraryBookRadius,
+        // `2px dashed`, `screen-wallet.jsx:948`.
+        strokeWidth: 2,
+      ),
+      child: Center(
+        child: RotatedBox(
+          quarterTurns: 3,
+          child: Text(
+            strings.text('wallet.shelfEmpty').toUpperCase(),
+            textScaler: librarySpineScaler(context),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: FactTypography.mono.copyWith(
+              fontWeight: FontWeight.w600,
+              fontSize: 8.5,
+              letterSpacing: 1.5,
+              color: libraryEmptySlotTextColor,
             ),
           ),
         ),
-      );
+      ),
+    ),
+  );
 }

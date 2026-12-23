@@ -14,6 +14,7 @@ import 'package:fact_app/features/creator/presentation/widgets/creator_search.da
 import 'package:fact_app/features/creator/presentation/widgets/creator_where.dart';
 import 'package:fact_app/features/creator/presentation/widgets/creator_write.dart';
 import 'package:fact_app/features/discovery/presentation/widgets/map_attribution.dart';
+import 'package:fact_app/map/domain/map_credit_button.dart';
 import 'package:fact_app/map/domain/map_spot_name.dart';
 import 'package:fact_app/map/domain/map_spot_picker.dart';
 import 'package:fact_app/services/location/location_permission_service.dart';
@@ -471,6 +472,123 @@ void main() {
     await tester.pumpAndSettle();
     expect(phone.picker.view.zoom, greaterThan(13));
   });
+
+  group('E-332: wer bei offener Suche die Karte anfasst, will die Karte', () {
+    const Offset onMap = Offset(195, 640);
+
+    Future<void> search(WidgetTester tester) async {
+      phone.write(step: StoryStep.place);
+      await phone.pump(tester);
+      await type(tester, 'Kloster');
+      expect(find.byKey(CreatorWhere.confirmKey), findsNothing);
+      expect(tester.testTextInput.isVisible, isTrue);
+    }
+
+    void expectClosed(WidgetTester tester) {
+      expect(find.text('Diesen Ort nehmen').hitTestable(), findsOneWidget);
+      expect(find.text('Bergstraße 2, 82346 Andechs'), findsNothing);
+      expect(tester.testTextInput.isVisible, isFalse);
+      expect(
+        tester
+            .widget<TextField>(find.byKey(CreatorSearch.fieldKey))
+            .controller!
+            .text,
+        isEmpty,
+      );
+    }
+
+    testWidgets('ein Tipp schließt Suche und Tastatur, und die Karte bekommt '
+        'ihn trotzdem', (tester) async {
+      await search(tester);
+      await tester.tapAt(onMap);
+      await tester.pumpAndSettle();
+      expectClosed(tester);
+      expect(phone.events, <String>['map-tap']);
+    });
+
+    testWidgets('Schieben auch, und zwar gleich beim Anfassen', (tester) async {
+      await search(tester);
+      final TestGesture finger = await tester.startGesture(onMap);
+      await finger.moveBy(const Offset(0, 60));
+      await tester.pumpAndSettle();
+      expectClosed(tester);
+      await finger.up();
+    });
+
+    testWidgets('auch ein leeres Feld mit offener Tastatur', (tester) async {
+      phone.write(step: StoryStep.place);
+      await phone.pump(tester);
+      await tester.tap(find.byKey(CreatorSearch.fieldKey));
+      await tester.pumpAndSettle();
+      expect(find.byKey(CreatorWhere.confirmKey), findsNothing);
+      await tester.tapAt(onMap);
+      await tester.pumpAndSettle();
+      expectClosed(tester);
+    });
+
+    testWidgets('auch die Schritte des Vorlesers', (tester) async {
+      await search(tester);
+      tester
+          .widget<Semantics>(find.byKey(CreatorWhere.mapKey))
+          .properties
+          .customSemanticsActions!
+          .values
+          .first();
+      await tester.pumpAndSettle();
+      expectClosed(tester);
+    });
+
+    testWidgets('fährt die Karte von selbst, bleibt die Suche offen', (
+      tester,
+    ) async {
+      await phone.pump(tester);
+      await type(tester, 'Kloster');
+      phone.locate(48.1, 11.5);
+      await tester.pumpAndSettle();
+      expect(phone.picker.view.center.latitude, 48.1);
+      expect(find.text('Bergstraße 2, 82346 Andechs'), findsOneWidget);
+    });
+
+    testWidgets('ein Tipp neben die Vorschläge in der Liste schließt nichts', (
+      tester,
+    ) async {
+      await search(tester);
+      await tester.tap(find.textContaining('Photon von komoot'));
+      await tester.pumpAndSettle();
+      expect(find.text('Bergstraße 2, 82346 Andechs'), findsOneWidget);
+    });
+  });
+
+  for (final (Size size, double scale) in <(Size, double)>[
+    (const Size(390, 844), 1),
+    (const Size(320, 568), 1),
+    (const Size(320, 568), 2),
+  ]) {
+    testWidgets('E-248: der Knopf der Karte mit dem Nachweis liegt frei, '
+        '${size.width.toInt()} breit, Schrift $scale', (tester) async {
+      phone.write(step: StoryStep.place);
+      await phone.pump(tester, size: size, textScale: scale);
+      final double top = MediaQuery.paddingOf(
+        tester.element(find.byType(CreatorWhere)),
+      ).top;
+      final Rect button = Rect.fromLTWH(
+        size.width - mapCreditButtonInset - mapCreditButtonSize,
+        top + mapSpotCreditButtonTop(mapSpotFieldTextSize * scale),
+        mapCreditButtonSize,
+        mapCreditButtonSize,
+      );
+      // Ecken und Mitte: jeder Tipp dort landet auf der Karte.
+      for (final Offset at in <Offset>[
+        button.center,
+        button.topLeft + const Offset(1, 1),
+        button.bottomRight - const Offset(1, 1),
+      ]) {
+        phone.events.clear();
+        await tester.tapAt(at);
+        expect(phone.events, <String>['map-tap'], reason: '$at');
+      }
+    });
+  }
 
   testWidgets('ein Vorleser erfährt, dass Vorschläge da sind', (tester) async {
     await phone.pump(tester);

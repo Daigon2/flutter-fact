@@ -121,7 +121,16 @@ void main() {
   group('Unterzeile', () {
     final String difficulty =
         '${strings.text('challenge.difficulty')}: '
-        '${strings.text('challenge.huntPause.difficulty.leicht')}';
+        '${strings.text('challenge.easy')}';
+
+    testWidgets('E-337: die Stufe heißt wie bei der Auswahl', (
+      WidgetTester tester,
+    ) async {
+      await pumpPause(tester, run: _mixedRun(), language: AppLanguage.en);
+      expect(find.text('München · Difficulty: Visitor'), findsOneWidget);
+      await pumpPause(tester, run: _mixedRun(), language: AppLanguage.de);
+      expect(find.text('München · Schwierigkeit: Besucher'), findsOneWidget);
+    });
 
     testWidgets('nennt Stadt und Schwierigkeit', (WidgetTester tester) async {
       await pumpPause(tester, run: _mixedRun(), cityName: 'Rom');
@@ -152,6 +161,21 @@ void main() {
   });
 
   group('Die Stationsliste', () {
+    for (final double scale in <double>[1, 3]) {
+      testWidgets('E-337: zwischen Zeichen und Station ist Luft, '
+          'Schrift $scale', (WidgetTester tester) async {
+        tester.platformDispatcher.textScaleFactorTestValue = scale;
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+        await pumpPause(tester, run: _mixedRun());
+        // Ein Bild und kein Schriftzeichen: „▶“ ist auf manchen Geräten ein
+        // breites Emoji und klebte am Wort.
+        final Rect icon = tester.getRect(find.byIcon(Icons.play_arrow_rounded));
+        final Rect label = tester.getRect(find.text('Station 4 · aktuell'));
+        expect(label.left - icon.right, greaterThanOrEqualTo(8));
+        expect(icon.center.dy, inInclusiveRange(label.top, label.bottom));
+      });
+    }
+
     testWidgets('nur erledigte Stationen zeigen ihren Titel, die anderen einen '
         'Ersatztext', (WidgetTester tester) async {
       final HuntRun run = _mixedRun();

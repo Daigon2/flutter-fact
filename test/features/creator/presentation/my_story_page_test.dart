@@ -263,11 +263,31 @@ void main() {
         expect(find.text('Ohne Namen'), findsOneWidget);
         // Der Schalter allein sagte einem Vorleser das Gegenteil.
         expect(find.bySemanticsLabel(RegExp('Ohne Namen')), findsOneWidget);
+        // Und warum (J118).
+        const String reason =
+            'Dein Benutzername ist nicht mehr erlaubt, deshalb steht er hier '
+            'nicht.';
+        expect(find.text(reason), findsOneWidget);
         await expectMeetsGuidelines(tester, skip: guidelinesAwaitingDecision);
         await flip(tester);
         expect(phone.server.namesShown, <int, bool>{7: false});
         expect(find.text('Ohne Namen'), findsOneWidget);
+        // Jetzt fehlt der Name, weil er aus ist.
+        expect(find.text(reason), findsNothing);
         semantics.dispose();
+      });
+
+      testWidgets('auch auf Englisch steht der Grund da', (tester) async {
+        phone.facts = _Published(() => null);
+        store(SubmissionState.approved, factId: 7, isNamed: true);
+        await phone.pump(tester, child: page(), language: AppLanguage.en);
+        await tester.pumpAndSettle();
+        expect(
+          find.text(
+            'Your username is no longer allowed, so it isn’t shown here.',
+          ),
+          findsOneWidget,
+        );
       });
 
       testWidgets('zeigt auch das Einschalten, was andere sehen', (

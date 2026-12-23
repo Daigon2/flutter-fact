@@ -4,6 +4,7 @@ import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/app_theme.dart';
 import 'package:fact_app/features/discovery/application/way_route.dart';
 import 'package:fact_app/features/discovery/presentation/widgets/map_attribution.dart';
+import 'package:fact_app/map/domain/map_credit_button.dart';
 import 'package:fact_app/services/links/legal_links.dart';
 import 'package:fact_app/services/links/link_providers.dart';
 import 'package:flutter/material.dart';
@@ -84,6 +85,27 @@ void main() {
     await pumpAttribution(tester, route: const WayRoute(WayRouteKind.beeline));
     expect(find.textContaining('openrouteservice'), findsNothing);
   });
+
+  for (final AppLanguage language in AppLanguage.values) {
+    testWidgets('E-248: neben dem Knopf der Karte passt er auf 390 in eine '
+        'Zeile, ${language.code}', (WidgetTester tester) async {
+      tester.view
+        ..physicalSize = const Size(
+          390 -
+              MapAttribution.sideInset -
+              mapCreditButtonInset -
+              mapCreditButtonSize,
+          400,
+        )
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await pumpAttribution(tester, language: language);
+      expect(
+        tester.getSize(find.textContaining('OpenFreeMap')).height,
+        lessThan(20),
+      );
+    });
+  }
 
   testWidgets('auf Englisch: OpenStreetMap contributors', (
     WidgetTester tester,

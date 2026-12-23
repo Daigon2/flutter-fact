@@ -157,13 +157,22 @@ class CreatorDraft extends Notifier<StoryDraft> {
 
   /// Beginnt mit [draft] neu. Wer das ruft, hat vorher gefragt, falls schon
   /// etwas geschrieben war ([StoryDraft.hasStory]). War der alte schon auf dem
-  /// Server gespeichert, zieht die App ihn dort zurück (E-295); [draft] wartet
-  /// darauf nicht.
+  /// Server gespeichert, zieht die App ihn dort zurück (E-295), auch wenn die
+  /// Antwort darauf nie ankam (E-345); [draft] wartet darauf nicht.
   Future<void> replace(StoryDraft draft) async {
-    final String? left = state.attempt?.submissionId;
+    final SubmissionAttempt? left = state.attempt;
     final Future<void> written = edit((_) => draft);
-    if (left != null && left != draft.attempt?.submissionId) {
-      await ref.read(creatorDiscardsProvider.notifier).add(left);
+    final CreatorDiscards discards = ref.read(creatorDiscardsProvider.notifier);
+    if (left?.submissionId case final String id) {
+      if (id != draft.attempt?.submissionId) {
+        await discards.add(id);
+      }
+    } else if (left != null &&
+        left.saveOperation != draft.attempt?.saveOperation) {
+      await discards._addLost((
+        operation: left.saveOperation,
+        payload: left.payload,
+      ));
     }
     await written;
   }
@@ -227,18 +236,24 @@ class CreatorDiscards extends Notifier<Set<String>> {
   /// Was der Server noch nicht weiß. Das liegt am Gerät.
   Set<String> _open = const <String>{};
 
+  /// Verworfene Entwürfe, deren Nummer die App nicht kennt. Auch die liegen am
+  /// Gerät.
+  List<LostSave> _lost = const <LostSave>[];
+
   ({String account, Future<void> run})? _running;
 
   @override
   Set<String> build() {
     final String? account = ref.watch(creatorAccountProvider);
+    final CreatorDraftStore store = ref.watch(creatorDraftStoreProvider);
+    _lost = account == null ? const <LostSave>[] : store.readLostSaves(account);
     return _open = account == null
         ? const <String>{}
-        : ref.watch(creatorDraftStoreProvider).readDiscarded(account);
+        : store.readDiscarded(account);
   }
 
   /// Ob der Server noch etwas zurückziehen soll.
-  bool get hasOpen => _open.isNotEmpty;
+  bool get hasOpen => _open.isNotEmpty || _lost.isNotEmpty;
 
   /// Merkt [submissionId] vor und versucht es gleich.
   Future<void> add(String submissionId) async {
@@ -251,12 +266,22 @@ class CreatorDiscards extends Notifier<Set<String>> {
     unawaited(flush());
   }
 
+  /// Merkt ein Speichern ohne Antwort vor und versucht es gleich.
+  Future<void> _addLost(LostSave save) async {
+    final String? account = ref.read(creatorAccountProvider);
+    if (account == null) {
+      return;
+    }
+    await _keepLost(account, <LostSave>[..._lost, save]);
+    unawaited(flush());
+  }
+
   /// Zieht alle vorgemerkten zurück. Ohne Netz bleiben sie bis zum nächsten Mal.
   Future<void> flush() {
     final String? account = ref.mounted
         ? ref.read(creatorAccountProvider)
         : null;
-    if (account == null || _open.isEmpty) {
+    if (account == null || !hasOpen) {
       return Future<void>.value();
     }
     if (_running case (
@@ -280,6 +305,29 @@ class CreatorDiscards extends Notifier<Set<String>> {
   Future<void> _flush(String account) async {
     final Set<String> tried = <String>{};
     bool hasChanged = false;
+    for (final LostSave save in _lost) {
+      if (!_isFor(account)) {
+        return;
+      }
+      final String? gone;
+      try {
+        gone = await _withdrawLost(account, save);
+      } on SubmissionFailure catch (failure) {
+        if (failure.kind == SubmissionFailureKind.unavailable ||
+            failure.kind == SubmissionFailureKind.account) {
+          break;
+        }
+        // Abgelehnt, also liegt dort nichts, oder jemand schreibt gerade daran.
+        // Dann steht er in „Meine Geschichten“ und lässt sich dort löschen.
+        await _forgetLost(account, save);
+        continue;
+      }
+      if (gone != null && _isFor(account)) {
+        hasChanged = true;
+        state = <String>{...state, gone};
+      }
+      await _forgetLost(account, save);
+    }
     while (_isFor(account)) {
       final String? id = _open.difference(tried).firstOrNull;
       if (id == null) {
@@ -310,10 +358,36 @@ class CreatorDiscards extends Notifier<Set<String>> {
     }
   }
 
+  /// Erfährt die Nummer eines verlorenen Speicherns und zieht den Entwurf zurück.
+  /// Liefert die Nummer, `null` wenn er bleiben soll.
+  ///
+  /// Dieselbe Kennung legt beim Server nichts Zweites an. Kam das Speichern nie
+  /// an, entsteht der Entwurf jetzt und geht gleich wieder weg; anders ist nicht
+  /// zu erfahren, ob dort einer liegt. Wer ihn inzwischen aus „Meine
+  /// Geschichten“ weiterschreibt, hier oder anderswo, behält ihn.
+  Future<String?> _withdrawLost(String account, LostSave save) async {
+    final SubmissionReceipt saved = await ref
+        .read(submissionRepositoryProvider)
+        .save(
+          account,
+          submissionId: null,
+          expectedVersion: 0,
+          payload: save.payload,
+          operation: save.operation,
+        );
+    final String id = saved.submissionId;
+    return _isFor(account) &&
+            ref.read(creatorDraftProvider).attempt?.submissionId != id &&
+            await _withdraw(account, id, onlyVersion: saved.version)
+        ? id
+        : null;
+  }
+
   /// Fragt zuerst nach dem Stand: vielleicht kam das Einreichen doch an, und eine
   /// Geschichte bei der Redaktion bleibt dort (`false`). Deshalb braucht die
-  /// Wiederholung auch nicht dieselbe Operationskennung.
-  Future<bool> _withdraw(String account, String id) async {
+  /// Wiederholung auch nicht dieselbe Operationskennung. Mit [onlyVersion]
+  /// bleibt auch ein Entwurf, der inzwischen einen anderen Stand hat.
+  Future<bool> _withdraw(String account, String id, {int? onlyVersion}) async {
     final SubmissionRepository server = ref.read(submissionRepositoryProvider);
     final String operation = ref.read(creatorOperationIdProvider)();
     final SubmissionReceipt now = await server.status(
@@ -321,6 +395,9 @@ class CreatorDiscards extends Notifier<Set<String>> {
       submissionId: id,
     );
     if (now.state == SubmissionState.draft) {
+      if (onlyVersion != null && now.version != onlyVersion) {
+        return false;
+      }
       await server.withdraw(
         account,
         submissionId: id,
@@ -335,6 +412,22 @@ class CreatorDiscards extends Notifier<Set<String>> {
   Future<void> _keep(String account, Set<String> ids) {
     _open = ids;
     return ref.read(creatorDraftStoreProvider).writeDiscarded(account, ids);
+  }
+
+  Future<void> _keepLost(String account, List<LostSave> saves) {
+    _lost = saves;
+    return ref.read(creatorDraftStoreProvider).writeLostSaves(account, saves);
+  }
+
+  /// Nach einem Kontowechsel bleibt der Eintrag beim alten Konto liegen und
+  /// klärt sich beim nächsten Anmelden, ohne etwas anzulegen.
+  Future<void> _forgetLost(String account, LostSave save) async {
+    if (_isFor(account)) {
+      await _keepLost(account, <LostSave>[
+        for (final LostSave open in _lost)
+          if (open != save) open,
+      ]);
+    }
   }
 }
 
@@ -703,9 +796,13 @@ final FutureProviderFamily<List<MySubmission>, String> _submissionsOfProvider =
       Ref ref,
       String account,
     ) async {
+      ref.read(myStoriesRefreshProvider)._noteLoad();
       final List<MySubmission> stories = await ref
           .watch(submissionRepositoryProvider)
           .mine(account);
+      if (ref.mounted) {
+        ref.read(storiesOnMapRefreshProvider)._noteList(account, stories);
+      }
       _retryDiscards(ref);
       return stories;
     });
@@ -728,21 +825,91 @@ final mySubmissionsProvider = Provider<AsyncValue<List<MySubmission>?>>((ref) {
 /// Was davon in „Meine Geschichten“ steht, `null` ohne Konto und solange nichts
 /// geladen ist. Verworfenes und Zurückgezogenes fehlt, denn das hat jemand
 /// gelöscht; vor P108 bleibt alles, wie es war.
+///
+/// Von jeder Geschichte steht nur die neueste Fassung da (E-334): eine
+/// zurückgegebene fehlt, sobald ihre Überarbeitung in derselben Liste steht,
+/// auch als Entwurf. Ist die weg, kommt die alte wieder. Nennt der Server eine
+/// neue, die noch nicht in der Liste ist, bleibt die alte: lieber kurz die alte
+/// als gar keine.
 final myStoriesProvider = Provider<List<MySubmission>?>((ref) {
   final Set<String> discards = ref.watch(creatorDiscardsProvider);
-  final List<MySubmission>? stories = ref.watch(mySubmissionsProvider).value;
-  return stories == null
-      ? null
-      : <MySubmission>[
-          for (final MySubmission story in stories)
-            if (!story.isReadable ||
-                (story.state != SubmissionState.withdrawn &&
-                    !(story.isUnsent && discards.contains(story.id))))
-              discards.contains(story.revisedBy?.id)
-                  ? story.withoutSuccessor
-                  : story,
-        ];
+  final List<MySubmission>? all = ref.watch(mySubmissionsProvider).value;
+  if (all == null) {
+    return null;
+  }
+  final List<MySubmission> stories = <MySubmission>[
+    for (final MySubmission story in all)
+      if (!story.isReadable ||
+          (story.state != SubmissionState.withdrawn &&
+              !(story.isUnsent && discards.contains(story.id))))
+        story,
+  ];
+  final Set<String> ids = <String>{
+    for (final MySubmission story in stories) story.id,
+  };
+  return <MySubmission>[
+    for (final MySubmission story in stories)
+      if (!ids.contains(story.revisedBy?.id))
+        discards.contains(story.revisedBy?.id) ? story.withoutSuccessor : story,
+  ];
 });
+
+/// Lädt „Meine Geschichten“ neu, wenn das Reisebuch aufgeht (E-333).
+final myStoriesRefreshProvider = Provider<MyStoriesRefresh>(MyStoriesRefresh._);
+
+/// Siehe [myStoriesRefreshProvider].
+class MyStoriesRefresh {
+  MyStoriesRefresh._(this._ref);
+
+  /// So lange gilt eine geladene Liste als frisch. Wer zwischen den Reitern hin
+  /// und her tippt, fragt sonst jedes Mal.
+  static const Duration pause = Duration(seconds: 15);
+
+  final Ref _ref;
+  DateTime? _loadedAt;
+
+  void _noteLoad() => _loadedAt = _ref.read(creatorClockProvider)();
+
+  /// „Meine Geschichten“ ist zu sehen. Die alte Liste bleibt stehen, bis die
+  /// neue da ist, auch wenn die scheitert.
+  void onOpen() {
+    final String? account = _ref.read(creatorAccountProvider);
+    final DateTime? loadedAt = _loadedAt;
+    if (account == null ||
+        // Lädt schon oder zum ersten Mal.
+        _ref.read(_submissionsOfProvider(account)).isLoading ||
+        (loadedAt != null &&
+            _ref.read(creatorClockProvider)().difference(loadedAt).abs() <
+                pause)) {
+      return;
+    }
+    _ref.invalidate(_submissionsOfProvider(account));
+  }
+
+  /// Jemand hat [story] geöffnet und weiß damit mehr als die Liste. Verglichen
+  /// wird nur nach dem Laden der Geschichte, also höchstens eine Abfrage je
+  /// geöffneter Seite, auch wenn die Liste danach noch immer alt ist.
+  void _noteStory(String account, MyStory story) {
+    if (!_ref.exists(_submissionsOfProvider(account))) {
+      return;
+    }
+    final AsyncValue<List<MySubmission>> list = _ref.read(
+      _submissionsOfProvider(account),
+    );
+    final List<MySubmission>? stories = list.value;
+    if (list.isLoading || stories == null) {
+      return;
+    }
+    for (final MySubmission known in stories) {
+      if (known.id == story.id &&
+          known.state == story.state &&
+          known.revisedBy == story.revisedBy) {
+        return;
+      }
+    }
+    _ref.invalidate(_submissionsOfProvider(account));
+  }
+}
 
 final FutureProviderFamily<List<MySubmission>, String> _waitingOfProvider =
     FutureProvider.autoDispose.family<List<MySubmission>, String>((
@@ -819,6 +986,32 @@ class StoriesOnMapRefresh {
     _ref.invalidate(_waitingOfProvider(account));
   }
 
+  /// „Meine Geschichten“ kam neu vom Server. Ist dort entschieden, was die
+  /// Karte noch als wartend zeigt, lädt sie einmal nach, und der Kontostand
+  /// auch.
+  void _noteList(String account, List<MySubmission> stories) {
+    final Set<String>? waiting = _ids[account];
+    if (waiting == null ||
+        !_ref.exists(_waitingOfProvider(account)) ||
+        _ref.read(_waitingOfProvider(account)).isLoading) {
+      return;
+    }
+    final Set<String> decided = <String>{
+      for (final MySubmission story in stories)
+        if (story.state != SubmissionState.submitted &&
+            waiting.contains(story.id))
+          story.id,
+    };
+    if (decided.isEmpty) {
+      return;
+    }
+    // Schon gemeldet, die Karte meldet sie nicht noch einmal.
+    _ids[account] = waiting.difference(decided);
+    _ref
+      ..read(storyDecidedProvider)(account)
+      ..invalidate(_waitingOfProvider(account));
+  }
+
   void _noteStories(String account, List<MySubmission> stories) {
     final Set<String> ids = <String>{
       for (final MySubmission story in stories) story.id,
@@ -844,8 +1037,15 @@ class StoriesOnMapRefresh {
 final FutureProviderFamily<MyStory, ({String account, String id})>
 myStoryProvider = FutureProvider.autoDispose
     .family<MyStory, ({String account, String id})>(
-      (Ref ref, ({String account, String id}) key) =>
-          ref.watch(submissionRepositoryProvider).story(key.account, key.id),
+      (Ref ref, ({String account, String id}) key) async {
+        final MyStory story = await ref
+            .watch(submissionRepositoryProvider)
+            .story(key.account, key.id);
+        if (ref.mounted) {
+          ref.read(myStoriesRefreshProvider)._noteStory(key.account, story);
+        }
+        return story;
+      },
       // Wer wartet, bekommt nach dem ersten Fehlschlag „Nochmal versuchen“.
       retry: (int retryCount, Object error) => null,
     );

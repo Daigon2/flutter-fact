@@ -277,6 +277,8 @@ void main() {
         'creator.byline.before',
         'creator.byline.after',
         'creator.byline.block',
+        // Warum neben „Ohne Namen“ kein Name steht (P118, J118).
+        'creator.byline.blocked',
         'creator.byline.unsure',
         'creator.byline.refused',
         'creator.coins.one',

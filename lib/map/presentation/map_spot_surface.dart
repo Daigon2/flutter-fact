@@ -12,6 +12,7 @@ import 'dart:math';
 import 'package:fact_app/core/async/detached_work.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/map/domain/map_camera.dart';
+import 'package:fact_app/map/domain/map_credit_button.dart';
 import 'package:fact_app/map/domain/map_position.dart';
 import 'package:fact_app/map/domain/map_spot_name.dart';
 import 'package:fact_app/map/domain/map_spot_picker.dart';
@@ -143,6 +144,15 @@ class _MapSpotSurfaceState extends State<MapSpotSurface> {
       rotateGesturesEnabled: false,
       tiltGesturesEnabled: false,
       compassEnabled: false,
+      // E-248: unter der Suchleiste, siehe `map_credit_button.dart`.
+      attributionButtonPosition: AttributionButtonPosition.topRight,
+      attributionButtonMargins: Point<double>(
+        mapCreditButtonInset,
+        MediaQuery.paddingOf(context).top +
+            mapSpotCreditButtonTop(
+              MediaQuery.textScalerOf(context).scale(mapSpotFieldTextSize),
+            ),
+      ),
       minMaxZoomPreference: const MinMaxZoomPreference(null, factMapMaxZoom),
     );
   }

@@ -328,6 +328,17 @@ class _CreatorWhereState extends ConsumerState<CreatorWhere> {
     _clearSearch();
   }
 
+  bool get _isSearching => _focus.hasFocus || _search.text.isNotEmpty;
+
+  /// Wer die Karte anfasst, will sie und nicht mehr die Suche. Bliebe die
+  /// offen, fehlte der Knopf, der die gewählte Stelle nimmt (E-332). Eine
+  /// Fahrt, die niemand angestoßen hat, kommt hier nicht vorbei.
+  void _onMapTouched() {
+    if (_isSearching) {
+      _closeSearch();
+    }
+  }
+
   void _clearSearch() {
     _search.clear();
     ref.read(placeSuggestionsProvider.notifier).clear();
@@ -356,7 +367,7 @@ class _CreatorWhereState extends ConsumerState<CreatorWhere> {
     final AppStrings strings = ref.watch(appStringsProvider);
     // Die Suche lebt mit dem Schritt, nicht nur mit der offenen Liste.
     ref.watch(placeSuggestionsProvider);
-    final bool isSearching = _focus.hasFocus || _search.text.isNotEmpty;
+    final bool isSearching = _isSearching;
     final EdgeInsets safe = MediaQuery.paddingOf(context);
     final double keyboard = MediaQuery.viewInsetsOf(context).bottom;
     final bool isTight = isCreatorTight(context);
@@ -378,7 +389,14 @@ class _CreatorWhereState extends ConsumerState<CreatorWhere> {
           return Stack(
             clipBehavior: Clip.none,
             children: <Widget>[
-              Positioned.fill(child: _mapForReaders(strings)),
+              Positioned.fill(
+                // Hört mit und lässt die Berührung zur Karte durch.
+                child: Listener(
+                  behavior: HitTestBehavior.translucent,
+                  onPointerDown: (_) => _onMapTouched(),
+                  child: _mapForReaders(strings),
+                ),
+              ),
               _balloon(middle),
               Positioned(
                 left: 12,
@@ -456,6 +474,11 @@ class _CreatorWhereState extends ConsumerState<CreatorWhere> {
     CustomSemanticsAction move(String key) => CustomSemanticsAction(
       label: strings.text(key, params: <String, String>{'distance': step}),
     );
+    void show(MapCameraView view) {
+      _onMapTouched();
+      _show(view);
+    }
+
     return Semantics(
       key: CreatorWhere.mapKey,
       container: true,
@@ -468,15 +491,15 @@ class _CreatorWhereState extends ConsumerState<CreatorWhere> {
               (MapSpotDirection.south, 'creator.place.south'),
               (MapSpotDirection.west, 'creator.place.west'),
             ])
-          move(key): () => _show(mapSpotStepped(_picker.view, direction)),
+          move(key): () => show(mapSpotStepped(_picker.view, direction)),
         CustomSemanticsAction(
           label: strings.text('creator.place.zoomIn'),
         ): () =>
-            _show(mapSpotZoomed(_picker.view, 1)),
+            show(mapSpotZoomed(_picker.view, 1)),
         CustomSemanticsAction(
           label: strings.text('creator.place.zoomOut'),
         ): () =>
-            _show(mapSpotZoomed(_picker.view, -1)),
+            show(mapSpotZoomed(_picker.view, -1)),
       },
       child: const SizedBox.expand(),
     );

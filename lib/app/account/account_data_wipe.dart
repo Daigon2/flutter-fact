@@ -77,6 +77,8 @@ List<String> accountScopedKeys(String userId) => <String>[
   KeyValueCreatorDraftStore.storageKeyFor(userId),
   // P110: verworfene Einreichungen, die noch zurückzuziehen sind.
   KeyValueCreatorDraftStore.discardedKeyFor(userId),
+  // P118: verworfene Entwürfe ohne Nummer, mit ihrem Text.
+  KeyValueCreatorDraftStore.lostSavesKeyFor(userId),
 ];
 
 /// Entfernt alle [accountScopedKeys] von [userId] aus [store].

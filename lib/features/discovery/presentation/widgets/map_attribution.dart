@@ -24,10 +24,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// `maplibre_gl 0.26.2` zeigt nur einen kleinen Knopf „i“ unten rechts, der
 /// einen Dialog mit dem Nachweis aus der TileJSON von OpenFreeMap öffnet. Der
 /// Text selbst ist nicht zu sehen. Abschalten lässt sich der Knopf aus Dart
-/// nicht (`MapLibreMapBuilder.java:19` setzt `attributionEnabled(true)`), und
-/// unter der schwebenden Tab-Leiste liegt er verdeckt (E-248). Dieser Nachweis
-/// ersetzt ihn deshalb nicht durch einen zweiten Knopf, sondern zeigt den Text
-/// und verlinkt die Urheberrechtsseite von OpenStreetMap.
+/// nicht (`MapLibreMapBuilder.java:19` setzt `attributionEnabled(true)`); er
+/// liegt daneben, siehe `map_credit_button.dart` (E-248). Dieser Nachweis
+/// zeigt deshalb den Text und verlinkt die Urheberrechtsseite von
+/// OpenStreetMap.
 ///
 /// Ein Tipp öffnet die Seite über `LinkOpener`; geht kein Browser auf, nennt
 /// eine Meldung die Adresse.

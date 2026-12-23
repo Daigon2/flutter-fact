@@ -25,6 +25,7 @@ class ModerationActions extends ConsumerWidget {
   /// Erzeugt die Knöpfe zu [target].
   const ModerationActions({
     required this.target,
+    required this.onSignIn,
     this.playerName,
     this.canBlock = true,
     this.onBlocked,
@@ -43,11 +44,17 @@ class ModerationActions extends ConsumerWidget {
   /// Der Knopf „Blockieren“ im Bestätigungsdialog.
   static const Key confirmBlockKey = Key('moderation-confirm-block');
 
+  /// „Anmelden“ im Hinweis an einen Gast.
+  static const Key signInKey = Key('moderation-sign-in');
+
   /// Das Freitextfeld im Blatt.
   static const Key detailsFieldKey = Key('moderation-details');
 
   /// Was gemeldet oder blockiert wird.
   final ModerationTarget target;
+
+  /// Führt einen Gast zur Anmeldung (E-337).
+  final VoidCallback onSignIn;
 
   /// Der Name der Spielerin, für Titel und Sätze. Nur bei [PlayerTarget].
   final String? playerName;
@@ -135,17 +142,27 @@ class ModerationActions extends ConsumerWidget {
   }
 
   /// Ohne Konto sagt die App das gleich, statt erst nach Grund oder
-  /// Bestätigung zu fragen.
+  /// Bestätigung zu fragen, und bietet die Anmeldung an.
   Future<bool> _needsAccount(BuildContext context, WidgetRef ref) async {
     if (ref.read(moderationSignedInProvider)) {
       return false;
     }
     final AppStrings strings = ref.read(appStringsProvider);
-    await tellModeration(
-      context,
-      strings,
-      strings.text(moderationFailureKey(ModerationFailureKind.accountRequired)),
+    final bool? signIn = await showDialog<bool>(
+      context: context,
+      useRootNavigator: true,
+      builder: (BuildContext context) => ModerationDialog(
+        body: strings.text(
+          moderationFailureKey(ModerationFailureKind.accountRequired),
+        ),
+        primaryKey: signInKey,
+        primaryLabel: strings.text('auth.signIn'),
+        secondaryLabel: strings.text('common.close'),
+      ),
     );
+    if ((signIn ?? false) && context.mounted) {
+      onSignIn();
+    }
     return true;
   }
 

@@ -93,6 +93,10 @@ class FakeSubmissionRepository implements SubmissionRepository {
 
   /// Wie oft „Meine Geschichten“ und die Ballons der Karte geladen wurden.
   int mineLoads = 0;
+
+  /// Hält [mine] an, bis er fertig ist.
+  Future<void>? holdMine;
+
   int waitingLoads = 0;
 
   /// Was [mine] liefert.
@@ -262,8 +266,9 @@ class FakeSubmissionRepository implements SubmissionRepository {
   }
 
   @override
-  Future<List<MySubmission>> mine(String account) {
+  Future<List<MySubmission>> mine(String account) async {
     mineLoads++;
+    await holdMine;
     return _of(account);
   }
 

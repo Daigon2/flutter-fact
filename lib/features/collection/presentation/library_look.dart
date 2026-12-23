@@ -66,11 +66,17 @@ const double libraryShelfBoardOverhang = 8;
 /// Die Ecken des Holzbretts (`screen-wallet.jsx:1017`).
 const double libraryShelfBoardRadius = 3;
 
+/// So weit wächst der Rücken mit der Systemschrift: Buch, Leerplatz und alles
+/// darauf im selben Maß. Noch größer passte bei vier Bänden je Reihe nichts mehr
+/// darauf (E-337); den ganzen Text sagt die Vorlesehilfe, und der Buchdeckel
+/// dahinter wächst voll mit.
+const double librarySpineMaxTextScale = 1.5;
+
 /// Der waagerechte Abstand zwischen zwei Büchern (`screen-wallet.jsx:939`).
 const double libraryBookGap = 6;
 
-/// Der Abstand unter einer Reihe, also zwischen Buchfuß und Brett
-/// (`screen-wallet.jsx:940`).
+/// Der Abstand unter einer Reihe (`screen-wallet.jsx:940`). Darin liegt das
+/// Brett, gleich unter den Büchern.
 const double libraryRowBottomPadding = 14;
 
 /// Der Abstand über jeder Reihe außer der ersten (`screen-wallet.jsx:941`).

@@ -1114,6 +1114,59 @@ void main() {
     expect(find.text('MEINE GESCHICHTEN').hitTestable(), findsNothing);
   });
 
+  testWidgets('Meine Geschichten: wer den Reiter wieder aufmacht, sieht den '
+      'neuen Stand, und dazwischen verschwindet nichts (E-333)', (
+    tester,
+  ) async {
+    MySubmission piano(SubmissionState state) => MySubmission(
+      id: 's1',
+      state: state,
+      createdAt: DateTime.utc(2026, 12, 22),
+      title: 'Klavier',
+    );
+    phone.server.list = <MySubmission>[piano(SubmissionState.submitted)];
+    final ValueNotifier<bool> isOpen = ValueNotifier<bool>(true);
+    addTearDown(isOpen.dispose);
+    await phone.pump(
+      tester,
+      child: ValueListenableBuilder<bool>(
+        valueListenable: isOpen,
+        builder: (_, bool enabled, Widget? child) =>
+            TickerMode(enabled: enabled, child: child!),
+        child: ListView(children: <Widget>[stories()]),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Wird geprüft'), findsOneWidget);
+    // Gerade erst geladen, das Aufgehen fragt nicht noch einmal.
+    expect(phone.server.mineLoads, 1);
+
+    Future<void> reopen() async {
+      isOpen.value = false;
+      await tester.pump();
+      isOpen.value = true;
+      await tester.pump();
+    }
+
+    phone.server.list = <MySubmission>[piano(SubmissionState.approved)];
+    await reopen();
+    await tester.pumpAndSettle();
+    expect(phone.server.mineLoads, 1);
+
+    phone.now = phone.now.add(MyStoriesRefresh.pause);
+    final Completer<void> gate = Completer<void>();
+    phone.server.holdMine = gate.future;
+    await reopen();
+    await tester.pump();
+    expect(phone.server.mineLoads, 2);
+    expect(find.text('Wird geprüft'), findsOneWidget);
+    gate.complete();
+    await tester.pumpAndSettle();
+    expect(find.text('Klavier'), findsOneWidget);
+    expect(find.text('Wird geprüft'), findsNothing);
+    expect(phone.server.mineLoads, 2);
+  });
+
   testWidgets('Meine Geschichten: ein Tipp liest, eine zurückgegebene lässt '
       'sich überarbeiten; der alte Server kann beides nicht', (tester) async {
     MySubmission returned({required bool isReadable}) => MySubmission(
