@@ -24,6 +24,8 @@ import 'package:fact_app/features/facts/domain/value_objects/fact_id.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_query.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_text.dart';
 import 'package:fact_app/features/progression/application/progress_providers.dart';
+import 'package:fact_app/features/progression/domain/entities/progress_snapshot.dart';
+import 'package:fact_app/features/progression/domain/repositories/progress_repository.dart';
 import 'package:fact_app/features/puzzles/presentation/widgets/puzzle_answer_input.dart';
 import 'package:fact_app/features/rally/domain/entities/round_snapshot.dart';
 import 'package:fact_app/features/rally/presentation/widgets/play_parts.dart';
@@ -51,6 +53,7 @@ void main() {
   late _Facts facts;
   late _Collection collection;
   late _Links links;
+  late _Progress progress;
   late List<int> opened;
   late AppPhone phone;
 
@@ -59,6 +62,7 @@ void main() {
     facts = _Facts();
     collection = _Collection();
     links = _Links();
+    progress = _Progress();
     opened = <int>[];
   });
 
@@ -84,6 +88,7 @@ void main() {
         collectionSignedInProvider.overrideWithValue(!isGuest),
         progressionAccountProvider.overrideWithValue(isGuest ? null : 'anna'),
         linkOpenerProvider.overrideWithValue(links),
+        progressRepositoryProvider.overrideWithValue(progress),
         locationAccessProvider.overrideWith(() => _Access(access)),
         userLocationProvider.overrideWith(() => _Location(meters)),
       ],
@@ -96,6 +101,7 @@ void main() {
             onClose: () {},
             onOpenFact: opened.add,
             waitingRoom: (_) => const SizedBox(),
+            onCreateAccount: () {},
           ),
         ),
       ],
@@ -286,6 +292,26 @@ void main() {
     await close(tester);
   });
 
+  testWidgets('kommt der Bonus an, liest die App das Guthaben neu', (
+    tester,
+  ) async {
+    final List<RallyPlayer> all = await game.running(2);
+    await all.last.playAll();
+    all.first.fake.isOnline = false;
+    await show(tester, all.first);
+    phone.container.listen(progressProvider('anna'), (_, _) {});
+    await tester.pumpAndSettle();
+    expect(progress.reads, 1);
+
+    all.first.fake.isOnline = true;
+    await tester.pump(const Duration(seconds: 15));
+    await tester.pumpAndSettle();
+
+    expect(find.text('+20 Coins'), findsOneWidget);
+    expect(progress.reads, 2);
+    await close(tester);
+  });
+
   group('Standort', () {
     testWidgets('noch nie gefragt: erst der Grund, dann das System', (
       tester,
@@ -402,6 +428,16 @@ class _Collection implements CollectionRepository {
     required int factId,
     required String operationId,
   }) async {}
+}
+
+class _Progress implements ProgressRepository {
+  int reads = 0;
+
+  @override
+  Future<ProgressSnapshot> read(String userId) async {
+    reads++;
+    return const ProgressSnapshot(coinBalance: 50, xp: 0, score: 0);
+  }
 }
 
 class _Links implements LinkOpener {

@@ -5,6 +5,7 @@ library;
 import 'package:fact_app/core/localization/app_language.dart';
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/theme/app_theme.dart';
+import 'package:fact_app/core/widgets/page_back_header.dart';
 import 'package:fact_app/features/rally/domain/entities/round_action.dart';
 import 'package:fact_app/features/rally/domain/entities/round_snapshot.dart';
 import 'package:fact_app/features/rally/domain/failures/rally_failure.dart';
@@ -36,6 +37,13 @@ void main() {
       .snapshot!
       .stations
       .firstWhere((RoundStation each) => each.no == no);
+
+  testWidgets('der Kopf geht über die ganze Breite', (tester) async {
+    final RallyPlayer player = (await game.running(1)).first;
+    final PagePhone page = await PagePhone.open(tester, player);
+    expect(tester.getSize(find.byType(PageBackHeader)).width, 390);
+    await page.close();
+  });
 
   group('Weg', () {
     for (final (String name, PlayerLocation here) in <(String, PlayerLocation)>[
@@ -419,10 +427,10 @@ void main() {
 
       expect(page.phone.round.snapshot!.state, RoundState.finished);
       expect(find.text(de.text('rally.play.r.correct')), findsOneWidget);
-      expect(find.text('result'), findsNothing);
+      expect(find.byKey(RoundPageKeys.done), findsNothing);
       expect(find.byKey(RoundPageKeys.leave), findsNothing);
       await page.tapOn(find.text(de.text('rally.answer.toResult')));
-      expect(find.text('result'), findsOneWidget);
+      expect(find.byKey(RoundPageKeys.done), findsOneWidget);
       await page.close();
     });
 
@@ -499,7 +507,7 @@ void main() {
       page = await PagePhone.open(tester, all.first);
       await page.tap(RoundPageKeys.end);
       await page.tap(RoundPageKeys.confirm);
-      expect(find.text('result'), findsOneWidget);
+      expect(find.byKey(RoundPageKeys.done), findsOneWidget);
       await page.close();
     });
 

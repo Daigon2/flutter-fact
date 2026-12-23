@@ -24,6 +24,7 @@ import 'package:fact_app/features/rally/domain/value_objects/round_ids.dart';
 import 'package:fact_app/features/rally/presentation/round_walk.dart';
 import 'package:fact_app/features/rally/presentation/widgets/play_parts.dart';
 import 'package:fact_app/features/rally/presentation/widgets/question_card.dart';
+import 'package:fact_app/features/rally/presentation/widgets/round_result.dart';
 import 'package:fact_app/features/rally/presentation/widgets/round_status_card.dart';
 import 'package:fact_app/features/rally/presentation/widgets/score_sheet.dart';
 import 'package:fact_app/features/rally/presentation/widgets/station_result_card.dart';
@@ -49,7 +50,7 @@ class RoundPage extends ConsumerStatefulWidget {
     required this.answerInput,
     required this.fact,
     required this.waitingRoom,
-    required this.result,
+    required this.onCreateAccount,
     super.key,
   });
 
@@ -77,8 +78,8 @@ class RoundPage extends ConsumerStatefulWidget {
   /// Der Warteraum.
   final WidgetBuilder waitingRoom;
 
-  /// Das Ergebnis der beendeten Runde.
-  final Widget Function(BuildContext context, RoundSnapshot round) result;
+  /// Führt zum Anlegen eines Kontos.
+  final VoidCallback onCreateAccount;
 
   @override
   ConsumerState<RoundPage> createState() => _RoundPageState();
@@ -127,6 +128,7 @@ class _RoundPageState extends ConsumerState<RoundPage> {
       backgroundColor: context.factColors.bg,
       body: SafeArea(
         child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
             PageBackHeader(
               title: strings.text('rally.play.kicker'),
@@ -228,7 +230,21 @@ class _RoundPageState extends ConsumerState<RoundPage> {
     if (step is! ReadingResult &&
         (view is ResultView || view is CancelledView)) {
       _place = 'result';
-      return <Widget>[...notices, widget.result(context, round)];
+      return <Widget>[
+        ...notices,
+        RoundResult(
+          round: round,
+          onShowStation: (int station) => setState(() => _walk.show(station)),
+          onCreateAccount: widget.onCreateAccount,
+          onDone: () {
+            reportDetached(
+              _actions.closeResult(),
+              origin: 'rally.round_page.close_result',
+            );
+            widget.onClose();
+          },
+        ),
+      ];
     }
     _place = switch (step) {
       ReadingResult(:final RoundStation station) => 'read ${station.no}',

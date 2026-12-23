@@ -41,11 +41,16 @@ final class PagePhone {
   /// Wie oft die Seite geschlossen wurde.
   int closed = 0;
 
-  /// Öffnet die Seite für [player].
+  /// Wie oft die Seite zum Konto geführt hat.
+  int createdAccounts = 0;
+
+  /// Öffnet die Seite für [player]. [beforeOpen] läuft, sobald der erste Stand
+  /// da ist und bevor die Seite steht.
   static Future<PagePhone> open(
     WidgetTester tester,
     RallyPlayer player, {
     AppPhone? phone,
+    VoidCallback? beforeOpen,
     PlayerLocation location = const PlayerLocation(),
     AppLanguage language = AppLanguage.de,
     ThemeData? theme,
@@ -69,6 +74,11 @@ final class PagePhone {
           ),
       ValueNotifier<PlayerLocation>(location),
     );
+    if (beforeOpen != null) {
+      await tester.pump();
+      await tester.pump();
+      beforeOpen();
+    }
     final GoRouter router = GoRouter(
       routes: <RouteBase>[
         GoRoute(
@@ -113,7 +123,7 @@ final class PagePhone {
       ),
       fact: (RoundStation station) => Text('fact ${station.factId}'),
       waitingRoom: (_) => const Text('waiting room'),
-      result: (_, RoundSnapshot round) => const Text('result'),
+      onCreateAccount: () => createdAccounts++,
     ),
   );
 

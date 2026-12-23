@@ -260,6 +260,21 @@ class RoundActionsNotifier extends Notifier<RoundActions> {
     }
   }
 
+  /// Schließt das Ergebnis, auf allen Handys dieser Person. Coins, die noch
+  /// warten, gehen vorher hinaus: Ein geschlossenes Ergebnis zeigt niemand
+  /// mehr. Klappt es nicht, kommt das Ergebnis wieder.
+  Future<void> closeResult() async {
+    final RoundReward? reward = ref.read(currentRoundProvider).snapshot?.reward;
+    try {
+      if (reward is RewardWaiting) {
+        await perform(const ClaimReward());
+      }
+      await perform(const DismissResult());
+    } on RallyFailure {
+      // Nichts ist verloren, der Server hat das Ergebnis noch.
+    }
+  }
+
   /// Sendet jetzt, was wartet. Fertig, sobald alles beantwortet ist oder keine
   /// Verbindung besteht.
   Future<void> sendWaiting() => _sending ??= _sendAll(_generation);

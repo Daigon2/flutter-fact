@@ -32,7 +32,8 @@ final class RallyGame {
       _player(Person.account(name), languageCode);
 
   /// Jemand ohne Konto.
-  Future<RallyPlayer> guest(String name) => _player(Person.guest(name), 'de');
+  Future<RallyPlayer> guest(String name, {String languageCode = 'de'}) =>
+      _player(Person.guest(name), languageCode);
 
   /// Ein zweites Handy derselben Person.
   Future<RallyPlayer> secondPhone(RallyPlayer player) async =>

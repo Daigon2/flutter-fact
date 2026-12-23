@@ -49,6 +49,12 @@ abstract final class RoundPageKeys {
   /// „Runde beenden“.
   static const Key end = Key('rally-end');
 
+  /// „Fertig“ unter dem Ergebnis.
+  static const Key done = Key('rally-done');
+
+  /// „Kostenloses Konto anlegen“.
+  static const Key createAccount = Key('rally-create-account');
+
   /// Der Knopf einer Rückfrage, der es wirklich tut.
   static const Key confirm = Key('rally-play-confirm');
 }
@@ -153,7 +159,7 @@ class PlayText extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final FactColors colors = context.factColors;
-    return Text(
+    return WholeWordText(
       text,
       textAlign: textAlign,
       style: (isStrong ? FactTypography.heading : FactTypography.bodyText)
@@ -260,7 +266,7 @@ class PlayNotice extends StatelessWidget {
         children: <Widget>[
           Semantics(
             liveRegion: true,
-            child: Text(
+            child: WholeWordText(
               text,
               style: FactTypography.bodyEmphasis.copyWith(
                 fontSize: 14,

@@ -926,6 +926,35 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'rally.fact.archived': 'Diesen Fakt gibt es nicht mehr.',
     'rally.fact.guest': 'Mit Konto sammelst du diesen Fakt.',
     'rally.fact.offline': 'Der Fakt erscheint, sobald du Netz hast.',
+    // Das Ergebnis der Runde (P126, R6).
+    'rally.end.timeUp': 'Die Zeit war um.',
+    'rally.end.byLead': 'Die Runde wurde vorzeitig beendet.',
+    'rally.end.stats.answered': 'Beantwortet',
+    'rally.cancelled.title': 'Diese Runde findet nicht statt',
+    'rally.cancelled.byLead': 'Sie wurde abgesagt.',
+    'rally.cancelled.expired': 'Sie wurde nicht rechtzeitig gestartet.',
+    'rally.reward.coins.one': '+1 Coin',
+    'rally.reward.coins.other': '+{n} Coins',
+    'rally.reward.paid': 'Der Bonus für eure Runde ist auf deinem Konto.',
+    'rally.reward.claiming':
+        'Der Bonus für eure Runde wird gerade gutgeschrieben.',
+    'rally.reward.waiting':
+        'Der Bonus für eure Runde kommt auf dein Konto, sobald du Netz hast.',
+    'rally.reward.none': 'Diesmal keine Coins',
+    'rally.reward.left': 'Du bist vor dem Ende gegangen.',
+    'rally.reward.alone':
+        'Coins gibt es, wenn am Ende mindestens zwei Leute dabei sind.',
+    'rally.reward.tooFew':
+        'Coins gibt es ab {n} beantworteten Stationen im Team.',
+    'rally.reward.tooManyReported':
+        'Mehr als die Hälfte der Stationen habt ihr mit „Wir sind da“ geöffnet.',
+    'rally.reward.joinedLate':
+        'Als du dazukamst, hatte dein Team schon die Hälfte geschafft.',
+    'rally.reward.alreadyToday':
+        'Den Bonus gibt es einmal am Tag, und du hattest ihn an diesem Tag schon.',
+    'rally.reward.guestTitle': 'Coins gibt es mit einem Konto',
+    'rally.reward.guestBody':
+        'Mit einem Konto sammelst du beim nächsten Mal Fakten und Coins.',
   },
   AppLanguage.en: <String, String>{
     'auth.divider.or': 'or',
@@ -1577,6 +1606,34 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'rally.fact.archived': 'This fact is no longer available.',
     'rally.fact.guest': 'With an account you can collect this fact.',
     'rally.fact.offline': 'The fact will show up as soon as you’re online.',
+    // Das Ergebnis der Runde (P126, R6).
+    'rally.end.timeUp': 'Time ran out.',
+    'rally.end.byLead': 'The round was ended early.',
+    'rally.end.stats.answered': 'Answered',
+    'rally.cancelled.title': 'This round isn’t happening',
+    'rally.cancelled.byLead': 'It was cancelled.',
+    'rally.cancelled.expired': 'Nobody started it in time.',
+    'rally.reward.coins.one': '+1 coin',
+    'rally.reward.coins.other': '+{n} coins',
+    'rally.reward.paid': 'The bonus for your round is in your account.',
+    'rally.reward.claiming': 'The bonus for your round is being added.',
+    'rally.reward.waiting':
+        'The bonus for your round will be added once you’re online.',
+    'rally.reward.none': 'No coins this time',
+    'rally.reward.left': 'You left before the end.',
+    'rally.reward.alone':
+        'You get coins when at least two people are still in at the end.',
+    'rally.reward.tooFew':
+        'You get coins once your team has answered {n} stops.',
+    'rally.reward.tooManyReported':
+        'You opened more than half of the stops with “We’re here”.',
+    'rally.reward.joinedLate':
+        'Your team was already halfway through when you joined.',
+    'rally.reward.alreadyToday':
+        'There’s one bonus a day, and you already had it that day.',
+    'rally.reward.guestTitle': 'Coins come with an account',
+    'rally.reward.guestBody':
+        'With an account you’ll collect facts and coins next time.',
   },
 };
 
