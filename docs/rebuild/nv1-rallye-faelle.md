@@ -1009,3 +1009,249 @@ speichert nur eigene Namen. Eine andere Antwort ändert acht Zeilen Text je Spra
   Meldung enthält den Wortlaut.
 
 Eine weitere Runde brachte keine neue Lücke in Stufe 2.
+
+## Stufe 3: Bibliothek (R20 bis R22)
+
+Eine Vorlage ist eine Kopie. Sie zeigt nie auf den Plan, aus dem sie stammt, und ein übernommener Plan hängt nie an der
+Vorlage. Wer etwas ändert oder löscht, ändert nur das Eigene.
+
+### 3.1 Zahlen
+
+Sie stehen in `LibraryRules`.
+
+| Regel | Wert | Genau an der Grenze | Quelle |
+|---|---|---|---|
+| Vorlagen-Code | 6 Zeichen, dasselbe Alphabet, ohne Wörter der Sperrliste | 5 Zeichen sind eine Runde | Prototyp |
+| Falsche Codes | 10 in 10 min, gemeinsam mit den Runden | der 11. wartet | Stufe 1 |
+| Stationen zum Veröffentlichen | mindestens 3, nach dem Herausnehmen privater | genau 3 geht | Prototyp (`shouldNudgePublish`) |
+| Beschreibung, angezeigter Name | 400, 40 Zeichen | | Prototyp |
+| Vorlagen je Konto | 20 | | neu |
+| Einreichungen zur Prüfung | 5 am Tag | | neu |
+| Seite der Suche | 20 | | Plan 5.3 |
+| Suchwort | 2 bis 60 Zeichen | ein Zeichen sucht nicht | neu |
+| Filter Dauer | bis Wert plus 10 % | 99 min passt zu „bis 90“, 100 nicht | Prototyp |
+| Durchschnitt sichtbar | ab 3 Bewertungen | | Plan 4.8 |
+| Zurück in die Prüfung | 5 offene Meldungen von Konten, die älter als 7 Tage sind | ab der fünften | Plan 4.8 |
+
+### 3.2 Zustände einer Vorlage
+
+| Zustand | In der Suche | Über den Code | Übernehmen |
+|---|---|---|---|
+| nur per Code | nein | ja | ja |
+| in Prüfung, zum ersten Mal | nein | ja | ja |
+| freigegeben | ja | ja | ja |
+| abgelehnt | nein | nur die Verfasserin | nein |
+| zurückgestellt nach Meldungen | nein | nur die Verfasserin | nein |
+| ruht (weniger als 3 spielbare Stationen) | nein | ja, mit Satz | nein |
+| zurückgezogen, Konto gelöscht | gelöscht | „nicht gefunden“ | nein |
+
+| Von | Nach | Auslöser |
+|---|---|---|
+| neu | nur per Code, in Prüfung | veröffentlichen |
+| nur per Code | in Prüfung | Sichtbarkeit auf „alle“ |
+| in Prüfung | freigegeben, abgelehnt | Redaktion, ablehnen nur mit Grund |
+| freigegeben | in Prüfung **mit alter Fassung sichtbar** | aktualisieren |
+| freigegeben, nur per Code | zurückgestellt | fünfte Meldung, Redaktion |
+| zurückgestellt, abgelehnt | freigegeben, in Prüfung | Redaktion, neue Fassung |
+| jeder | zurückgezogen | Verfasserin |
+
+**Eine Fassung in Prüfung nimmt die freigegebene nicht weg.** Der Plan ließ das offen. Ohne diese Regel verschwände eine
+beliebte Vorlage für Tage, sobald jemand einen Tippfehler berichtigt. Es gibt darum höchstens eine sichtbare und eine
+wartende Fassung. Wird die wartende abgelehnt, bleibt die sichtbare.
+
+### 3.3 Was in die Vorlage kommt
+
+| Teil des Plans | Vorlage |
+|---|---|
+| Stationen mit Fakt | Verweis auf Fakt und Rätsel, keine Fassung |
+| eigene Fragen samt Lösung | Kopie, Lösung getrennt, in keiner Vorschau |
+| eigene Orte | **nur, wenn man sie einzeln freigibt** (Prototyp) |
+| Treffpunkt und Ziel | nur, wenn sie höchstens 100 m neben einem veröffentlichten Fakt liegen; sonst fragt die App. Vorgabe ist die erste und die letzte Station |
+| Nachrichten an die Spieler | nie |
+| Gästeliste, Termine, Runden, Ergebnisse | nie |
+| Name | leer, bis die Person ihn einträgt; nie aus dem Konto geholt |
+
+**Lücke, die der Prototyp hatte:** Eigene Stationen waren von sich aus privat, Treffpunkt und Ziel gingen immer mit, nur mit einem Satz dazu. Bei
+einem Kindergeburtstag ist der Treffpunkt aber oft die eigene Haustür.
+
+**Suche nach privaten Daten.** Der Prototyp sucht Telefonnummern, E-Mail-Adressen und Hausnummern. Er liest dafür die Felder
+`options` und `accept`, die es in einem Rätsel nicht gibt; sie heißen `choices` und `accepted` (`rally-library.jsx:166`).
+Antwortmöglichkeiten, weitere Schreibweisen, Hinweis, Auflösung und Beschreibung wurden also nie geprüft. Unsere Prüfung
+geht über **alle** Texte der Vorlage. Die drei Muster kommen als Testfälle in `private_data_cases.json`. Ein Treffer ist ein
+Hinweis und hält nicht auf, die Bestätigung „Keine privaten Daten“ ist Pflicht.
+
+### 3.4 Übernehmen, zählen, bewerten
+
+- **Übernehmen** legt einen eigenen Plan an, mit Verweis auf die Vorlage. Eigene Fragen kommen samt Lösung mit, denn ab
+  jetzt leitet man sie selbst. FACT-Lösungen bleiben geheim wie überall. Archivierte Stationen fallen weg, die App nennt
+  ihre Zahl.
+- „Übernommen“ zählt Personen. Dieselbe Person zählt einmal, die Verfasserin nie. Ein zweites Übernehmen ist erlaubt und
+  legt eine zweite Kopie an.
+- **Bewerten** darf, wer mit Konto eine Runde zu Ende gespielt hat, deren Plan aus der Vorlage stammt, mindestens drei
+  Stationen beantwortet hat und nicht selbst die Verfasserin ist. Grundlage ist die eigene Ergebniszeile. Dafür trägt sie
+  die Kennung der Vorlage. Eine Bewertung je Person, änderbar.
+- Unter drei Bewertungen steht „Noch keine Bewertung“, auch bei der Verfasserin. Sonst wüsste sie bei der ersten, von wem
+  sie ist.
+- **Sortierung „Beliebt“:** FACT zuerst, dann übernommen, dann Durchschnitt, dann neu. „Neu“ nach Tag der Freigabe. Die
+  nächste Seite beginnt hinter dem letzten Eintrag, nicht nach Anzahl. Was doppelt ankommt, wirft die App weg.
+- Die Suche zeigt die gewählte Stadt. Vorlagen in anderen Sprachen stehen darunter, unter eigener Überschrift.
+- FACT-Vorlagen kommen aus der Redaktion, je Stadt und in allen Sprachen. Gibt es keine, fehlt der Abschnitt.
+
+### 3.5 Melden und blockieren
+
+- Melden nutzt P84 mit der neuen Zielart `rally_template` und einem neuen Grund `unsafe_place`: „Gefährlicher oder falscher
+  Ort“ steht im Prototyp, unsere Liste kennt ihn nicht. Die Grenze von 10 Meldungen am Tag gilt mit.
+- Fünf Meldungen stellen zurück, sie löschen nie. Hat die Redaktion geschaut und freigegeben, zählen nur neue Meldungen.
+  FACT-Vorlagen sind davon ausgenommen.
+- **Blockieren darf nichts verraten.** Eine Vorlage kann anonym sein. Verschwände sie, sobald man „Lea“ blockiert, wäre klar,
+  dass sie von Lea ist. Also: Die Art `player` blendet nur Vorlagen mit angezeigtem Namen aus. „Keine Vorlagen mehr von
+  dieser Person“ an der Vorlage selbst braucht eine eigene Art `templates`, so wie P84 es für Geschichten gelöst hat.
+- Die blockierte Person merkt nichts und darf die Vorlagen der anderen weiter sehen.
+
+### 3.6 Jede Handlung in jeder Lage
+
+Spalten: **Stöbern** (Liste, Filter, Code, Vorschau), **Übernehmen**, **Veröffentlichen** (auch ändern, zurückziehen),
+**Bewerten**, **Melden**.
+
+**Person**
+
+| Lage | Stöbern | Übernehmen | Veröffentlichen | Bewerten | Melden |
+|---|---|---|---|---|---|
+| ohne Konto, Gast | ja | „Dafür brauchst du ein Konto“, danach zurück zur Vorlage | wie Übernehmen | wie Übernehmen | wie Übernehmen, dazu die Mailadresse |
+| Konto, auch neues | normal | normal | normal | nach dem Spielen | normal, neues Konto zählt nicht für die fünf |
+| Verfasserin | sieht Zustand, Grund und Meldungen als Zahl | legt eine Kopie an, zählt nicht | normal | Knopf fehlt | Knopf fehlt |
+| blockiert | siehe 3.5 | über den Code möglich, wenn anonym | ohne Wirkung | ohne Wirkung | normal |
+| Konto gelöscht | Vorlagen weg | Kopien anderer bleiben, ohne Verweis | entfällt | Bewertung weg, Durchschnitt stimmt neu | Meldung weg wie in P84, eine Zurückstellung bleibt |
+| Redaktion | sieht zusätzlich die Prüfliste | normal | darf auch die eigene freigeben, es wird vermerkt | wie Konto | wie Konto |
+| unter 16 | wie ohne Konto | nicht möglich | nicht möglich | nicht möglich | nicht möglich |
+
+**Gerät und Netz**
+
+| Lage | Stöbern | Übernehmen | Veröffentlichen | Bewerten | Melden |
+|---|---|---|---|---|---|
+| App beendet | Liste beginnt oben | Kopie ist da oder nicht, nie halb | Beschreibung und Auswahl sind weg, der Plan nicht | normal | normal |
+| Hintergrund, gedreht | Platz in der Liste bleibt | normal | Eingaben bleiben | normal | normal |
+| Uhr falsch | ohne Wirkung | ohne Wirkung | ohne Wirkung | ohne Wirkung | ohne Wirkung |
+| Speicher voll | ohne Wirkung | Kopie liegt auf dem Server | ohne Wirkung | ohne Wirkung | ohne Wirkung |
+| alte Fassung | „Bitte aktualisiere FACT“ | ebenso | ebenso | ebenso | ebenso |
+| zweites Gerät | normal | zwei Kopien nur bei zwei Vorgängen | letzte Fassung gilt, `40001` wie beim Plan | letzte Bewertung gilt | „schon gemeldet“ |
+| 320 dp, Schrift 3.0 | Filter umbrechen, Sterne stehen auch als Zahl | normal | scrollt | Sterne umbrechen | normal |
+| Vorlesen | „4,3 von 5 Sternen, 12 Bewertungen“ | Ergebnis angesagt | Zähler nur an der Grenze | jeder Stern ist ein Knopf mit Namen | normal |
+| weniger Bewegung, dunkel | normal | normal | normal | normal | normal |
+| kein Netz | „Keine Verbindung“, zuletzt geladene Seite bleibt | „braucht Netz“ | „braucht Netz“, Eingaben bleiben | ebenso | ebenso |
+| langsam | erste Seite mit Platzhaltern | Knopf zeigt Fortschritt | ebenso | ebenso | ebenso |
+| Antwort verloren | noch einmal lesen | gleiche Kennung, eine Kopie | gleiche Kennung, ein Code | gleich | „schon gemeldet“ |
+| abgelehnt, Wartung | Satz mit „Noch einmal“ | Satz mit Grund | Meldung am Feld | Stern springt zurück | Satz |
+
+**Ort:** Die Bibliothek braucht keinen Standort. Ohne ihn, verweigert, ungenau, springend oder gefälscht zeigt sie die
+gewählte Stadt. Eine Entfernung zum Start steht nur da, wenn ein guter Standort vorliegt. Für die übrigen Handlungen ist
+der Ort ohne Bedeutung.
+
+**Daten und Zeit**
+
+| Lage | Stöbern | Übernehmen | Veröffentlichen | Bewerten | Melden |
+|---|---|---|---|---|---|
+| keine | „Für Hamburg gibt es noch keine Vorlage“ mit Knopf zum Planen | entfällt | „Du hast noch keinen Plan“ | „Noch keine Bewertung“ | entfällt |
+| eine | „1 Vorlage“ | normal | normal | noch kein Durchschnitt | normal |
+| sehr viele | Seiten zu 20 | normal | 20 je Konto | normal | 10 am Tag |
+| Fakt archiviert | Vorschau zählt nur spielbare Stationen; unter 3 ruht sie | fehlt in der Kopie, mit Satz | Station rot, erst ersetzen | normal | normal |
+| Vorlage geändert | nächste Seite zeigt die neue | es gilt, was die Vorschau zeigte; sonst `40001` und neu laden | siehe 3.2 | Bewertungen bleiben | Meldung nennt die Fassung |
+| Vorlage weg, während sie offen ist | „Diese Vorlage gibt es nicht mehr“ | ebenso | entfällt | ebenso | ebenso |
+| andere Sprache | eigene Überschrift | Hinweis: eigene Fragen bleiben auf Deutsch | Sprache des Plans, sichtbar | normal | normal |
+| sehr langer Text, Bild fehlt | gekürzt, Platzhalter | normal | Zähler | normal | normal |
+| zweimal zugleich | normal | siehe oben | ein Code | eine Bewertung | eine Meldung |
+| falsche Reihenfolge | alte Seite wird verworfen | zurückgezogen gewinnt | freigeben nach dem Zurückziehen geht ins Leere | normal | normal |
+| Mitternacht, Zeitzone | ohne Wirkung | ohne Wirkung | 5 Einreichungen in 24 h, gleitend | ohne Wirkung | gleitend |
+| viel später | FACT und Beliebtes bleiben oben | Verweis bleibt | keine Frist | Ergebniszeile bleibt, also jederzeit | normal |
+
+**Missbrauch und Ablauf**
+
+| Lage | Stöbern | Übernehmen | Veröffentlichen | Bewerten | Melden |
+|---|---|---|---|---|---|
+| Coins | gibt es nicht | gibt es nicht | gibt es nicht | gibt es nicht | gibt es nicht |
+| veränderte App | wartende Fassungen kommen nie an | Lösungen erst danach | Server entfernt Nachrichten und prüft Grenzen | Server prüft Ergebnis und Verfasserin | Server zählt |
+| fremde Kennung | nur was sichtbar ist | ebenso | „nicht gefunden“ | „nicht gefunden“ | „nicht gefunden“ |
+| Bewertungen lenken | FACT steht zuerst | zählt Personen | entfällt | braucht je Konto eine gespielte Runde; das hält Mühe, nicht jeden ab | fünf ältere Konten stellen zurück, die Redaktion entscheidet |
+| Beleidigung, Privates | geprüft, sonst melden | normal | Titel und Name durch den Filter, Rest sieht die Redaktion | kein Freitext | Freitext sieht nur die Redaktion |
+| abgreifen | Seiten zu 20, Lösungen nie | 50 Pläne | normal | normal | normal |
+| erstes Mal | ein Satz, was eine Vorlage ist | landet im Editor | Vorschau zeigt, was geteilt wird | Frage erst nach dem Ergebnis, einmal | normal |
+| abbrechen | normal | nichts angelegt | nichts veröffentlicht | normal | normal |
+| anmelden oder abmelden mittendrin | bleibt | kehrt zur Vorlage zurück | Eingaben weg | kehrt zurück | kehrt zurück |
+| Schalter aus | kein Knopf, Codes sagen „nicht verfügbar“ | Pläne bleiben | Vorlagen bleiben auf dem Server | kein Knopf | kein Knopf |
+
+### 3.7 Schnittstelle und Fehler
+
+`RallyLibrary` hat acht Methoden: `search(filter, after)`, `open(id oder code)`, `adopt(id, revision)`,
+`publish(plan, settings)`, `withdraw(id)`, `mine()`, `rate(id, stars)`, `report(id, reason, details)`. Die Prüfliste der
+Redaktion gehört in einen eigenen Port, damit die App der Spielenden nichts davon weiß.
+
+| Fehler | Server | Was die App sagt |
+|---|---|---|
+| `TemplateGone` | `P0002 template not found` | „Diese Vorlage gibt es nicht mehr.“ |
+| `TemplateChanged` | `40001 template revision conflict` | lädt neu und sagt es |
+| `TemplateNotPlayable` | `55000 too few stations` | „Zu viele Stationen gibt es nicht mehr.“ |
+| `RatingNotAllowed` | `55000 finished round required` | „Bewerten geht, sobald ihr sie gespielt habt.“ |
+| `TemplateLimit`, `ReviewLimit` | `54000` | Zahl und was hilft |
+| `PublishBlocked` | `22023`, `detail` je Feld | am Feld |
+
+**Ein Feld für beide Codes.** 5 Zeichen öffnen eine Runde, 6 eine Vorlage. Wer den falschen Code ins falsche Feld tippt, landet
+trotzdem richtig.
+
+### 3.8 Tests
+
+Es gibt auch hier einen Vertrag, `libraryContract`, mit derselben Welt wie in 1.11 und einer Attrappe im Speicher.
+
+| Nr. | Gegeben | Wenn | Dann | Naht | Paket |
+|---|---|---|---|---|---|
+| T149 | 45 Vorlagen, eine kommt zwischen zwei Seiten dazu | blättern | jede genau einmal, keine fehlt außer der neuen | V | R20 |
+| T150 | Filter Stadt, Anlass, Dauer 90 mit 99 und 100 min, Wort mit „%“ | suchen | nach 3.1, „%“ ist ein Zeichen | V | R20 |
+| T151 | jede Lage aus 3.2 | suchen, Code, übernehmen, als Fremde und Verfasserin | Tabelle 3.2 | V | R20 |
+| T152 | Vorlage mit eigenen Fragen | Vorschau, dann übernehmen | keine Lösung, danach im eigenen Plan | V | R20 |
+| T153 | 4 Stationen, eine und zwei archiviert | übernehmen | 3 mit Satz, `TemplateNotPlayable` | V | R20 |
+| T154 | dieselbe Person übernimmt zweimal, die Verfasserin einmal | | Zähler 1, drei Kopien | V | R20 |
+| T155 | Vorlage geändert, während die Vorschau offen ist | übernehmen | `TemplateChanged` | V | R20 |
+| T156 | übernommener Plan | Vorlage zurückziehen, Konto löschen | Plan unverändert, Verweis leer | V | R20 |
+| T157 | Codes mit 5 und 6 Zeichen im jeweils anderen Feld | eingeben | richtige Seite | D, S | R20 |
+| T158 | Plan mit Nachricht, eigener Station, Treffpunkt an der Haustür | veröffentlichen ohne weitere Auswahl | keine davon in der Vorlage | V | R21 |
+| T159 | `private_data_cases.json` in jedem Textfeld | prüfen | Treffer mit Station und Art, auch in Antworten, Hinweis, Auflösung, Beschreibung | D | R21 |
+| T160 | 3 Stationen, eine davon privat | veröffentlichen | `PublishBlocked` | V | R21 |
+| T161 | freigegebene Vorlage | aktualisieren, ablehnen | alte Fassung bleibt die ganze Zeit sichtbar | V | R21 |
+| T162 | Runde gespielt, abgebrochen, Gast, Verfasserin, nur 2 Stationen | bewerten | nur die erste darf | V | R21 |
+| T163 | 2 und 3 Bewertungen, eine geändert, ein Konto gelöscht | lesen | kein Durchschnitt, Durchschnitt, stimmt | V | R21 |
+| T164 | 4 alte und 3 neue Konten melden, dann ein fünftes altes | | bleibt, wird zurückgestellt; FACT-Vorlage bleibt | V | R21, R22 |
+| T165 | Lea blockiert, Vorlagen mit Name und anonym | suchen | die mit Name fehlt, die anonyme bleibt | V | R21 |
+| T166 | Name im Formular | öffnen | leer, nicht der Name des Kontos | S | R21 |
+| T167 | Ende einer Runde aus eigenem Plan, aus Vorlage, „Später“ gewählt | Ergebnis | Teilen, Bewerten, nie wieder gefragt | S, P | R21 |
+| T168 | Gast und Konto | jede Tabelle und wartende Fassung direkt lesen | nichts | DB | R22 |
+| T169 | keine Rolle, Redaktion | Prüfliste, freigeben, ablehnen ohne Grund | `42501`, geht, abgelehnt | DB | R22 |
+| T170 | FACT-Vorlage in zwei Sprachen | lesen als Deutsch und Englisch | je Sprache vollständig | V | R22 |
+| T171 | 320 dp, Schrift 3.0, dunkel, Englisch, Vorlesen | jede Seite der Stufe 3 | wie T84 und T85 | S | R20, R21 |
+
+**Nur am Gerät:** Teilen eines Vorlagen-Codes in einen Chat und zurück.
+
+### 3.9 Was die Texte versprechen
+
+| Text im Prototyp | Warum er nicht stimmt | Neu |
+|---|---|---|
+| „Nach mehreren Meldungen verschwindet die Tour“ | sie geht in die Prüfung | „Wir schauen uns jede Meldung an.“ |
+| „Sie steht ab sofort in der Bibliothek“ | erst nach dem Blick der Redaktion (J146) | „Wir sehen sie uns kurz an, dann steht sie in der Bibliothek. Der Code geht sofort.“ |
+| „Mit Code oder Link“ | Link hängt an J144 | nur der Code, bis es den Link gibt |
+| „Die Lösungen siehst du erst nach dem Übernehmen“ | FACT-Lösungen auch dann nicht | „Die Lösungen eigener Fragen siehst du nach dem Übernehmen.“ |
+| „Startet in der Münchner Innenstadt“ | jede Stadt hat eigene | Name der Stadt |
+| „jede Organisatorin kann sie übernehmen“ | | „alle mit Konto können sie übernehmen“ |
+
+### 3.10 Selbst gegrillt
+
+- **Produkt: „Wer schaut sich das alles an?“** Eine Liste in der Redaktion, ältere zuerst. Ohne Prüfung bleibt der Code
+  nutzbar, niemand wartet also auf uns. Kommt niemand dazu, wächst nur die Liste.
+- **Schummler: „Ich übernehme eine Vorlage und lese die Antworten der FACT-Rätsel.“** Sie stehen in keinem Plan.
+- **Eltern: „Ich habe aus Versehen unsere Adresse geteilt.“** Zurückziehen wirkt sofort. In schon übernommenen Kopien bleibt
+  sie, und das sagt die App vor dem Veröffentlichen.
+- **Datenschutz: „Anonym heißt anonym?“** Für andere ja: kein Name, keine Kennung im Stand, kein Rückschluss über das
+  Blockieren. Die Redaktion sieht das Konto, der Text sagt es.
+- **Dairen: „Zähler und Durchschnitt?“** Aus `rally_adoptions` und `rally_ratings` gerechnet. Bei der erwarteten Menge
+  reicht das; ein gespeicherter Zähler käme erst, wenn eine Messung ihn verlangt.
+- **Store: „Inhalte von Nutzern?“** Prüfung vor der Liste, Melden, Blockieren, Entfernen durch die Redaktion, dazu eine
+  Adresse für Leute ohne Konto.
+
+Eine weitere Runde brachte keine neue Lücke in Stufe 3.
