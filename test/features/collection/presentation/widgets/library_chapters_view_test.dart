@@ -2,6 +2,7 @@ import 'package:fact_app/core/localization/app_language.dart';
 import 'package:fact_app/core/localization/language_preference_store.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/app_theme.dart';
+import 'package:fact_app/core/widgets/dashed_border_painter.dart';
 import 'package:fact_app/features/collection/application/library_categories.dart';
 import 'package:fact_app/features/collection/application/library_kiosk_look.dart';
 import 'package:fact_app/features/collection/application/library_shelf.dart';
@@ -13,6 +14,8 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../../../support/accessibility.dart';
 import '../../../../support/app_fonts.dart';
+import '../../../../support/text_contrast.dart';
+import '../../../../support/text_layout.dart';
 import '../../kiosk_covers.dart';
 
 /// Das Inhaltsverzeichnis, `02_Frontend/app/screen-wallet.jsx:617-780`.
@@ -73,11 +76,15 @@ void main() {
     LibraryVolume? volume,
     ThemeData? theme,
     AppLanguage language = AppLanguage.de,
+    Size size = const Size(390, 1400),
+    double textScale = 1,
   }) async {
     tester.view
-      ..physicalSize = const Size(390, 1400) * 3
+      ..physicalSize = size * 3
       ..devicePixelRatio = 3;
     addTearDown(tester.view.reset);
+    tester.platformDispatcher.textScaleFactorTestValue = textScale;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
 
     await tester.pumpWidget(
       ProviderScope(
@@ -100,7 +107,9 @@ void main() {
         ),
       ),
     );
-    await tester.pump();
+    // Nicht nur `pump`: das Theme wechselt über 200 ms. Mit einem einzigen
+    // Bild prüften die dunklen Fälle in Wahrheit die hellen Farben.
+    await tester.pumpAndSettle();
   }
 
   testWidgets(
@@ -177,6 +186,8 @@ void main() {
             chapters: chaptersOf(<int>[3, 1], <int>[4, 2]),
             volume: libraryVolumeWithCover(munich, cover),
             onFindOnMap: () {},
+            onBack: () {},
+            onOpenChapter: (_) {},
             theme: theme,
           );
           await expectMeetsGuidelines(tester);
@@ -243,45 +254,112 @@ void main() {
     expect(find.byKey(LibraryChaptersView.chapterKey('heute')), findsNothing);
   });
 
-  testWidgets('ein verschlossenes Kapitel steht da, trägt aber keinen Namen', (
-    tester,
-  ) async {
+  testWidgets('ein verschlossenes Kapitel trägt seinen Namen und sagt, was '
+      'noch wartet', (tester) async {
     await pumpChapters(
       tester,
-      chapters: chaptersOf(<int>[1, 0, 0, 0, 0, 0], <int>[3, 2, 0, 0, 0, 0]),
+      chapters: chaptersOf(<int>[1, 0, 0], <int>[3, 2, 1]),
     );
 
     // Das offene Kapitel trägt seinen Namen und seine Seitenzahl.
     expect(find.text('Historisch'), findsOneWidget);
     expect(find.text('1 Geschichte · S. 1'), findsOneWidget);
-    // Das verschlossene trägt „noch nicht entdeckt" statt „Architektur".
-    expect(find.text('Architektur'), findsNothing);
-    expect(find.text('noch nicht entdeckt'), findsOneWidget);
+    expect(find.text('Architektur'), findsOneWidget);
+    expect(
+      find.text('Noch nicht entdeckt · 2 Geschichten warten'),
+      findsOneWidget,
+    );
+    expect(
+      find.text('Noch nicht entdeckt · 1 Geschichte wartet'),
+      findsOneWidget,
+    );
+    expect(find.text('noch nicht entdeckt'), findsNothing);
   });
 
-  testWidgets('ein verschlossenes Kapitel ist auf 45 Prozent abgeblendet', (
+  testWidgets('ein verschlossenes Kapitel ist gestrichelt statt blass, hell '
+      'und dunkel lesbar', (tester) async {
+    for (final ThemeData theme in <ThemeData>[
+      FactTheme.light(),
+      FactTheme.dark(),
+    ]) {
+      await pumpChapters(
+        tester,
+        chapters: chaptersOf(<int>[1, 0], <int>[3, 2]),
+        theme: theme,
+      );
+      bool dashed(String key) => tester
+          .widgetList<CustomPaint>(
+            find.descendant(
+              of: find.byKey(LibraryChaptersView.chapterKey(key)),
+              matching: find.byType(CustomPaint),
+              matchRoot: true,
+            ),
+          )
+          .any((CustomPaint p) => p.painter is DashedBorderPainter);
+      expect(dashed('arch'), isTrue);
+      expect(dashed('hist'), isFalse);
+      expect(
+        find.ancestor(
+          of: find.text('Architektur'),
+          matching: find.byType(Opacity),
+        ),
+        findsNothing,
+      );
+      await expectMeetsGuidelines(tester);
+    }
+  });
+
+  testWidgets('„Inhaltsverzeichnis“ ist im dunklen Theme zu lesen', (
     tester,
   ) async {
-    await pumpChapters(
-      tester,
-      chapters: chaptersOf(<int>[1, 0, 0, 0, 0, 0], <int>[3, 2, 0, 0, 0, 0]),
-    );
-
-    final Finder locked = find.ancestor(
-      of: find.byKey(LibraryChaptersView.chapterKey('arch')),
-      matching: find.byType(Opacity),
-    );
-
-    expect(tester.widget<Opacity>(locked).opacity, 0.45);
-    // Und das offene ist nicht abgeblendet.
-    expect(
-      find.ancestor(
-        of: find.byKey(LibraryChaptersView.chapterKey('hist')),
-        matching: find.byType(Opacity),
-      ),
-      findsNothing,
-    );
+    for (final LibraryVolume volume in <LibraryVolume>[
+      munich,
+      for (final (_, LibraryCover cover) in kioskCovers)
+        libraryVolumeWithCover(munich, cover),
+    ]) {
+      await pumpChapters(
+        tester,
+        chapters: chaptersOf(<int>[1], <int>[3]),
+        volume: volume,
+        theme: FactTheme.dark(),
+      );
+      final Color ink = tester
+          .widget<Text>(find.textContaining('INHALTSVERZEICHNIS'))
+          .style!
+          .color!;
+      expect(
+        contrastRatioOf(ink, const Color(0xFF13100E)),
+        greaterThan(7),
+        reason: volume.palette.color,
+      );
+    }
   });
+
+  for (final (double scale, double width) in <(double, double)>[
+    (1, 320),
+    (1, 390),
+    (2, 390),
+    (2.3, 320),
+    (3, 320),
+  ]) {
+    for (final AppLanguage language in AppLanguage.values) {
+      testWidgets('kein Wort bricht, nichts unter 11 Pixeln, Schrift $scale, '
+          '${width.toInt()} breit, ${language.code}', (tester) async {
+        await pumpChapters(
+          tester,
+          chapters: chaptersOf(<int>[1, 0, 0, 1], <int>[3, 2, 1, 1]),
+          onFindOnMap: () {},
+          size: Size(width, 640),
+          textScale: scale,
+          language: language,
+        );
+        expect(tester.takeException(), isNull);
+        expect(wordsBrokenApart(), isEmpty);
+        expect(textsOverlapping(), isEmpty);
+        expect(textsSmallerThan(11), isEmpty);
+      });
+    }
+  }
 
   testWidgets('die römische Zahl zählt über alle sechs, nicht über sichtbare', (
     tester,
@@ -347,7 +425,7 @@ void main() {
     expect(opened, isEmpty);
   });
 
-  testWidgets('der Zurück-Weg trägt die Überschrift der Bibliothek', (
+  testWidgets('der Zurück-Weg nennt die Stadt, auf deren Deckel er führt', (
     tester,
   ) async {
     var backs = 0;
@@ -357,11 +435,15 @@ void main() {
       onBack: () => backs++,
     );
 
-    // `wallet.libraryKicker`, „Mein Reisebuch“
-    // (`translations.jsx:217`, gelesen in `screen-wallet.jsx:510`).
-    expect(find.text('‹ Mein Reisebuch'), findsOneWidget);
+    expect(find.text('‹ München'), findsOneWidget);
+    final Finder back = find.byKey(LibraryChaptersView.backKey);
+    expect(tester.getSize(back).height, greaterThanOrEqualTo(48));
+    expect(
+      tester.getSemantics(back),
+      isSemantics(label: 'Zurück', isButton: true, hasTapAction: true),
+    );
 
-    await tester.tap(find.byKey(LibraryChaptersView.backKey));
+    await tester.tap(back);
     await tester.pump();
 
     expect(backs, 1);
@@ -400,6 +482,6 @@ void main() {
     expect(find.text('Historical'), findsOneWidget);
     expect(find.text('2 Stories'), findsOneWidget);
     expect(find.text('20 in this city'), findsOneWidget);
-    expect(find.text('‹ My Travel Book'), findsOneWidget);
+    expect(find.text('‹ Munich'), findsOneWidget);
   });
 }

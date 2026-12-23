@@ -13,13 +13,19 @@ import 'package:fact_app/features/collection/application/library_shelf.dart';
 import 'package:fact_app/features/collection/presentation/library_geometry.dart';
 import 'package:fact_app/features/collection/presentation/library_look.dart';
 import 'package:fact_app/features/collection/presentation/widgets/library_book_spine.dart';
+import 'package:fact_app/features/collection/presentation/widgets/library_more_cities.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Das Regal mit allen Bänden.
 class LibraryShelfView extends ConsumerWidget {
   /// Erzeugt das Regal für [volumes].
-  const LibraryShelfView({required this.volumes, this.onOpenVolume, super.key});
+  const LibraryShelfView({
+    required this.volumes,
+    this.moreVolumes = const <LibraryVolume>[],
+    this.onOpenVolume,
+    super.key,
+  });
 
   /// Die Kennung des Regalkastens, für Tests.
   static const Key boxKey = Key('library-shelf-box');
@@ -30,6 +36,9 @@ class LibraryShelfView extends ConsumerWidget {
 
   /// Die Bände, in Regalfolge.
   final List<LibraryVolume> volumes;
+
+  /// Die Städte ohne Buch im Regal, für „N weitere Städte entdecken“.
+  final List<LibraryVolume> moreVolumes;
 
   /// Was das Antippen eines Bandes auslöst.
   ///
@@ -50,6 +59,9 @@ class LibraryShelfView extends ConsumerWidget {
 
   /// Der Abstand über dem Hinweis zum Antippen (`screen-wallet.jsx:1029`).
   static const double tapHintSpacing = 12;
+
+  /// Der Abstand über „N weitere Städte entdecken“ (`marginTop: 14`).
+  static const double moreCitiesSpacing = 14;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -88,13 +100,16 @@ class LibraryShelfView extends ConsumerWidget {
           Text(
             strings.text('wallet.shelfTap'),
             textAlign: TextAlign.center,
-            style: FactTypography.mono.copyWith(
+            style: FactTypography.bodyText.copyWith(
               fontWeight: FontWeight.w500,
-              fontSize: 10,
-              letterSpacing: 0.06,
-              color: colors.ink3Text,
+              fontSize: 12,
+              color: colors.ink2,
             ),
           ),
+          if (moreVolumes.isNotEmpty) ...<Widget>[
+            const SizedBox(height: moreCitiesSpacing),
+            LibraryMoreCities(volumes: moreVolumes, onOpen: onOpenVolume),
+          ],
         ],
       ),
     );
@@ -105,21 +120,18 @@ class LibraryShelfView extends ConsumerWidget {
       strings.text('wallet.shelfLabel').toUpperCase(),
       style: FactTypography.mono.copyWith(
         fontWeight: FontWeight.w600,
-        fontSize: 9,
-        letterSpacing: 2,
-        color: colors.ink3Text,
+        fontSize: 11,
+        letterSpacing: 1.5,
+        color: colors.ink2,
       ),
     );
     final Widget count = Text(
-      // `window.tn('wallet.volsN', activeCities.length, lang)`,
-      // `screen-wallet.jsx:950`. Gezählt werden die **Bände**, nicht die
-      // Leerplätze: eine Stadt ohne Fakten hat keinen Band, und die
-      // Mindestzahl von zwei Reihen füllt nur die Optik.
-      strings.plural('wallet.volsN', volumes.length).toUpperCase(),
+      // Gezählt werden die Bände, nicht die Leerplätze.
+      strings.plural('wallet.volsN', volumes.length),
       style: FactTypography.heading.copyWith(
         fontWeight: FontWeight.w900,
-        fontSize: 10,
-        color: colors.ink3Text,
+        fontSize: 12,
+        color: colors.ink2,
       ),
     );
     return Padding(
@@ -244,8 +256,8 @@ class LibraryShelfView extends ConsumerWidget {
             overflow: TextOverflow.ellipsis,
             style: FactTypography.mono.copyWith(
               fontWeight: FontWeight.w600,
-              fontSize: 8.5,
-              letterSpacing: 1.5,
+              fontSize: 11,
+              letterSpacing: 1.2,
               color: libraryEmptySlotTextColor,
             ),
           ),

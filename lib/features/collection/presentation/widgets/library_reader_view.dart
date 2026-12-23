@@ -22,11 +22,10 @@
 /// Schlüssel der PWA ist außerdem deaktiviert. Aufgenommen als offene
 /// Entscheidung.
 ///
-/// **Der Link „Mehr erfahren"** (`:1671-1679`). Zum Öffnen bräuchte es
-/// `url_launcher`, und ein neues Paket ist eine Entscheidung, die dieser
-/// Schritt nicht trifft. Genau dieselbe Lage und dieselbe Antwort wie bei der
-/// Quellenliste der Akte, deren Kopf sie begründet: ein Ding, das wie ein Link
-/// aussieht und keiner ist, wäre die schlechtere Hälfte davon.
+/// **Der Link „Hier mehr erfahren“** (`reader.moreLabel`). Die Akte öffnet
+/// ihre Quellen auch nicht. Öffnen könnte die App sie seit P72 (`LinkOpener`),
+/// aber die Datenbank liefert in `facts.quelle` einen Anzeigetext, keine
+/// Adresse.
 ///
 /// **Die Wiedergabeliste beim Vorlesen** (`:1551-1559`). Die Quelle legt die
 /// ganze Blätterfolge in den Abspieler, liest also über die Seite hinaus
@@ -35,24 +34,11 @@
 /// nicht weiter. Das ist weniger, aber nichts Falsches, und der Knopf tut
 /// etwas.
 ///
-/// **Die Leseposition** (`:1420-1435`, `Storage.setLastRead`). Sie hängt an
-/// einem Leseverlauf mit Zeitstempeln, und den gibt es nicht: „gesammelt ist
-/// gelesen" (E-80). Dieselbe Begründung wie bei der Weiterlesen-Pille in
-/// `collection_page.dart`.
+/// ## Der Lesemodus füllt den Bildschirm (P123, E-82)
 ///
-/// ## Eine Abweichung, die man sieht: die Reiterleiste bleibt stehen
-///
-/// Die Quelle blendet ihre Leiste im Lesemodus aus
-/// (`{view !== 'reader' && <TabBar …>}`, `:1919`), weil derselbe Baustein
-/// beides hält. Hier trägt die `StatefulShellRoute` die Leiste, und eine Seite
-/// darin kann sie nicht verstecken; dafür wäre eine achte Route außerhalb der
-/// Shell nötig, und E-25 hat die öffentliche Routenfläche auf sieben Pfade
-/// festgelegt.
-///
-/// Genommen ist der Zustand, den die Akte schon hat: `/map/fact/:factId` ist
-/// ebenfalls ein Kind der Shell und zeigt die Leiste. Zwei Vollbild-Lesearten
-/// mit verschiedenem Rahmen wären der schlechtere Zustand. Aufgenommen als
-/// offene Entscheidung, weil es sichtbar ist.
+/// Die Reiter blendet die App aus, solange eine Seite offen ist, siehe
+/// `CollectionPage.onReadingChanged`. Eine Route außerhalb der Shell braucht es
+/// dafür nicht. Wo zuletzt gelesen wurde, merkt sich `lastReadProvider`.
 ///
 /// ## Die Initiale schwimmt nicht
 ///
@@ -60,9 +46,11 @@
 /// Buchstaben herumlaufen. Flutters Textsatz kennt kein Umfließen; es gäbe es
 /// nur mit einem eigenen `RenderObject`. Die Initiale steht hier deshalb
 /// **in** der ersten Zeile, in ihrer Größe und ihrer Farbe. Die erste Zeile
-/// wird dadurch hoch, der Rest läuft normal weiter.
+/// wird dadurch hoch, der Rest läuft normal weiter. Der Abstand der Quelle
+/// (`marginRight: 8`) fehlt deshalb: in der Zeile läse er sich als „D er“.
 library;
 
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:fact_app/core/async/detached_work.dart';
@@ -71,15 +59,20 @@ import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/readable_ink.dart';
 import 'package:fact_app/core/theme/typography.dart';
+import 'package:fact_app/core/widgets/longest_word.dart';
 import 'package:fact_app/features/collection/application/library_categories.dart';
 import 'package:fact_app/features/collection/application/library_reader.dart';
 import 'package:fact_app/features/collection/application/library_shelf.dart';
 import 'package:fact_app/features/collection/presentation/library_chapter_look.dart';
+import 'package:fact_app/features/collection/presentation/library_look.dart';
 import 'package:fact_app/features/collection/presentation/library_reader_look.dart';
 import 'package:fact_app/features/collection/presentation/widgets/library_reader_footer.dart';
+import 'package:fact_app/features/collection/presentation/widgets/library_story_image.dart';
+import 'package:fact_app/features/collection/presentation/widgets/library_whole_word_text.dart';
 import 'package:fact_app/features/facts/application/fact_category.dart';
 import 'package:fact_app/features/facts/application/fact_speech_providers.dart';
 import 'package:fact_app/features/facts/domain/entities/fact.dart';
+import 'package:fact_app/features/facts/domain/entities/fact_media.dart';
 import 'package:fact_app/features/facts/domain/fact_prose.dart';
 import 'package:fact_app/features/facts/domain/spoken_fact_text.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_id.dart';
@@ -96,6 +89,8 @@ class LibraryReaderView extends ConsumerWidget {
     required this.onOpenFact,
     this.onBack,
     this.moderation,
+    this.initialOffset = 0,
+    this.onScrolled,
     super.key,
   });
 
@@ -144,13 +139,18 @@ class LibraryReaderView extends ConsumerWidget {
   /// direkt nach dem Sammeln noch offen hat.
   final Widget? Function(Fact fact)? moderation;
 
+  /// Wo die Seite aufgeschlagen wird, in Pixeln (P123, E-80).
+  final double initialOffset;
+
+  /// Meldet, wie weit gelesen ist, sobald die Seite stillsteht.
+  final ValueChanged<double>? onScrolled;
+
   /// Die Deckkraft der Fläche der Kategorie-Pille, `${city.color}1F`
   /// (`:1637`).
   static const int categoryFillAlpha = 0x1F;
 
-  /// Die Deckkraft des Rands der Kategorie-Pille, `${city.color}55`
-  /// (`:1638`).
-  static const int categoryBorderAlpha = 0x55;
+  /// Die Deckkraft des Rands der Kategorie-Pille, `${city.color}66`.
+  static const int categoryBorderAlpha = 0x66;
 
   /// Die Deckkraft des ersten Titelschattens, `${city.color}2E` (`:1639`).
   static const int titleShadowAlpha = 0x2E;
@@ -167,6 +167,8 @@ class LibraryReaderView extends ConsumerWidget {
     );
     final Color cityColor = _color(volume.palette.color);
     final Color cityDark = _color(volume.palette.colorDk);
+    final Color cityLight = _color(volume.palette.colorLt);
+    final bool dark = Theme.of(context).brightness == Brightness.dark;
     final FactText content = page.fact.contentFor(
       language.code,
       fallbackLanguageCode: AppLanguage.fallback.code,
@@ -186,9 +188,16 @@ class LibraryReaderView extends ConsumerWidget {
                 Expanded(
                   child: SafeArea(
                     bottom: false,
-                    child: SingleChildScrollView(
-                      key: scrollKey,
-                      padding: libraryReaderPagePadding,
+                    child: _PageScroll(
+                      // Je Seite eine eigene Liste: die nächste beginnt oben
+                      // (E-363).
+                      key: ValueKey<int>(page.fact.id.value),
+                      initialOffset: initialOffset,
+                      onScrolled: onScrolled,
+                      preload: <String>[
+                        ?page.previous?.media?.previewUrl,
+                        ?page.next?.media?.previewUrl,
+                      ],
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: <Widget>[
@@ -199,11 +208,16 @@ class LibraryReaderView extends ConsumerWidget {
                             language: language,
                             cityColor: cityColor,
                             cityDark: cityDark,
+                            dark: dark,
                             palette: palette,
-                            content: content,
                           ),
                           const SizedBox(height: libraryReaderHeaderGap),
-                          _title(content, cityColor, cityDark, palette),
+                          _title(
+                            content,
+                            cityColor,
+                            dark ? cityLight : cityDark,
+                            palette,
+                          ),
                           if (page.fact.authorName case final String name)
                             Padding(
                               padding: const EdgeInsets.only(top: 8),
@@ -221,7 +235,13 @@ class LibraryReaderView extends ConsumerWidget {
                               ),
                             ),
                           const SizedBox(height: libraryReaderTitleGap),
-                          ..._paragraphs(content, cityColor, palette),
+                          _paragraphs(
+                            content,
+                            palette,
+                            strings,
+                            cityColor: cityColor,
+                            initialColor: dark ? cityLight : cityColor,
+                          ),
                           if (!page.fact.isArchived)
                             if (moderation?.call(page.fact)
                                 case final Widget actions)
@@ -263,8 +283,8 @@ class LibraryReaderView extends ConsumerWidget {
     required AppLanguage language,
     required Color cityColor,
     required Color cityDark,
+    required bool dark,
     required LibraryReaderPalette palette,
-    required FactText content,
   }) {
     final LibraryChapterLook look = libraryChapterLookOf(
       libraryCategoryKeyOf(page.fact.categoryId),
@@ -277,86 +297,89 @@ class LibraryReaderView extends ConsumerWidget {
         ) ??
         strings.text(FactCategory.ofId(look.key).nameKey);
 
-    return Row(
+    final Color fill = cityColor.withAlpha(categoryFillAlpha);
+
+    // Wird es eng, rutschen Vorlesen und Kategorie in die zweite Zeile. Bis
+    // P123 blieb von der Kategorie dann nur „§ …“ übrig (E-360).
+    return Wrap(
+      alignment: WrapAlignment.spaceBetween,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      spacing: 10,
+      runSpacing: 6,
       children: <Widget>[
         _BackPill(
           label: strings.text('common.back'),
           semanticsLabel: strings.text('wallet.backToOverview'),
           onTap: onBack,
         ),
-        // Ein gemeinsamer Rest statt `Spacer` neben `Flexible`: die beiden
-        // teilten ihn sich hälftig, und „PERSÖNLICHKEITEN“ brach ab, obwohl
-        // links daneben Platz war (E-121).
-        Expanded(
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.end,
-            children: <Widget>[
-              _ListenButton(
-                label: strings.text('wallet.listen'),
-                onTap: () => _speak(ref, language),
-              ),
-              const SizedBox(width: 8),
-              Flexible(
-                child: DecoratedBox(
-                  key: categoryKey,
-                  decoration: BoxDecoration(
-                    color: cityColor.withAlpha(categoryFillAlpha),
-                    border: Border.all(
-                      color: cityColor.withAlpha(categoryBorderAlpha),
-                    ),
-                    borderRadius: BorderRadius.circular(999),
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          spacing: 8,
+          children: <Widget>[
+            _ListenButton(
+              label: strings.text('wallet.listen'),
+              onTap: () => _speak(ref, language),
+            ),
+            Flexible(
+              child: Container(
+                key: categoryKey,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 8,
+                ),
+                decoration: BoxDecoration(
+                  color: fill,
+                  border: Border.all(
+                    color: cityColor.withAlpha(categoryBorderAlpha),
                   ),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 7,
-                    ),
-                    child: Text(
-                      '${look.glyph} ${categoryName.toUpperCase()}',
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontFamily: FactFont.display,
-                        fontWeight: FontWeight.w900,
-                        fontSize: 10.5,
-                        letterSpacing: 0.6,
-                        height: 1,
-                        color: palette.cityInk(
-                          cityDark,
-                          ground: Color.alphaBlend(
-                            cityColor.withAlpha(categoryFillAlpha),
-                            palette.page,
-                          ),
-                        ),
-                      ),
+                  borderRadius: BorderRadius.circular(999),
+                ),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    '${look.glyph} ${categoryName.toUpperCase()}',
+                    style: TextStyle(
+                      fontFamily: FactFont.display,
+                      fontWeight: FontWeight.w900,
+                      fontSize: 12,
+                      letterSpacing: 0.5,
+                      height: 1,
+                      color: dark
+                          ? palette.ink
+                          : palette.cityInk(
+                              cityDark,
+                              ground: Color.alphaBlend(fill, palette.page),
+                            ),
                     ),
                   ),
                 ),
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ],
     );
   }
 
-  /// Der Titel mit dem Comic-Schatten und der leichten Drehung (`:1635-1642`).
+  /// Der Titel mit dem Comic-Schatten und der leichten Drehung. [ink] ist hell
+  /// das Dunkel der Stadt und dunkel ihr heller Ton.
   Widget _title(
     FactText content,
     Color cityColor,
-    Color cityDark,
+    Color ink,
     LibraryReaderPalette palette,
   ) => Transform.rotate(
     angle: libraryReaderTitleTiltDegrees * math.pi / 180,
-    child: Text(
+    child: LibraryWholeWordText(
       content.title ?? '',
-      key: titleKey,
+      textKey: titleKey,
       style: TextStyle(
         fontFamily: FactFont.display,
         fontWeight: FontWeight.w900,
         fontSize: libraryReaderTitleSize,
         height: 1.15,
         letterSpacing: -0.3,
-        color: palette.cityInk(cityDark, minimum: readableLargeTextContrast),
+        color: palette.cityInk(ink, minimum: readableLargeTextContrast),
         shadows: <Shadow>[
           Shadow(
             color: cityColor.withAlpha(titleShadowAlpha),
@@ -371,156 +394,120 @@ class LibraryReaderView extends ConsumerWidget {
     ),
   );
 
-  /// Die vier Textblöcke in ihrer Nummerierung (`:1644-1668`).
+  /// Die vier Textblöcke in ihrer Nummerierung.
   ///
   /// Der erste trägt die Initiale, der zweite hängt an [isRealProse], der
-  /// dritte ist kursiv und leicht durchsichtig, der vierte bekommt einen
-  /// Balken in der Stadtfarbe.
+  /// dritte ist kursiv, der vierte bekommt einen Balken in der Stadtfarbe.
   ///
-  /// **Die Quelle prüft nur `text2` auf Fließtext** (`:1653`) und die beiden
-  /// dahinter bloß auf Vorhandensein (`:1658`, `:1663`). Das ist hier
-  /// übernommen, obwohl die Akte alle drei prüft: der Anlass des Filters war
-  /// `text2` mit einem Emotion-Tag darin, und für `text3` und `text4` ist
-  /// derselbe Fall nicht gemessen. Eine Prüfung, die nichts filtert, wäre eine
-  /// Behauptung über Daten, die niemand nachgesehen hat.
-  List<Widget> _paragraphs(
+  /// **Die Quelle prüft nur `text2` auf Fließtext** und die beiden dahinter
+  /// bloß auf Vorhandensein. Das ist hier übernommen, obwohl die Akte alle drei
+  /// prüft: der Anlass des Filters war `text2` mit einem Emotion-Tag darin, und
+  /// für `text3` und `text4` ist derselbe Fall nicht gemessen.
+  Widget _paragraphs(
     FactText content,
-    Color cityColor,
     LibraryReaderPalette palette,
-  ) {
+    AppStrings strings, {
+    required Color cityColor,
+    required Color initialColor,
+  }) {
     final String body = factTextWithoutReferences(content.body);
-    final List<Widget> widgets = <Widget>[];
-
-    if (body.isNotEmpty) {
-      widgets.add(_dropCapBody(body, cityColor, palette));
-    }
-
-    if (isRealProse(content.bodyExtra)) {
-      widgets.add(
-        _paragraph(
-          index: 2,
-          text: factTextWithoutReferences(content.bodyExtra),
-          palette: palette,
-          fontSize: libraryReaderBodySize,
-        ),
-      );
-    }
-
+    final String extra = isRealProse(content.bodyExtra)
+        ? factTextWithoutReferences(content.bodyExtra)
+        : '';
     final String background = factTextWithoutReferences(content.bodyBackground);
-    if (background.isNotEmpty) {
-      widgets.add(
-        _paragraph(
-          index: 3,
-          text: background,
-          palette: palette,
-          fontSize: libraryReaderBodySmallSize,
-          italic: true,
-          opacity: libraryReaderBackgroundOpacity,
-        ),
-      );
-    }
-
     final String today = factTextWithoutReferences(content.bodyToday);
-    if (today.isNotEmpty) {
-      widgets.add(
-        _paragraph(
-          index: 4,
-          text: today,
-          palette: palette,
-          fontSize: libraryReaderBodySmallSize,
-          quoteColor: cityColor,
-        ),
-      );
-    }
+    final TextStyle style = FactTypography.bodyText.copyWith(
+      fontWeight: FontWeight.w500,
+      fontSize: libraryReaderBodySize,
+      height: libraryReaderBodyHeight,
+      color: palette.ink2,
+    );
 
-    return widgets;
-  }
-
-  /// Der erste Absatz mit der Initiale (`:1645-1652`).
-  Widget _dropCapBody(
-    String body,
-    Color cityColor,
-    LibraryReaderPalette palette,
-  ) {
-    // `charAt(0)` und `slice(1)` der Quelle (`:1526-1527`). Auf Zeichen und
-    // nicht auf Code-Einheiten: ein Titel, der mit einem Emoji anfängt, würde
-    // sonst in zwei halbe Zeichen zerfallen.
-    final Iterable<String> characters = body.split('');
-    final String initial = characters.first;
-    final String rest = body.substring(initial.length);
-
-    return Text.rich(
-      key: bodyKey,
-      TextSpan(
-        children: <InlineSpan>[
-          TextSpan(
-            text: initial,
-            style: TextStyle(
-              fontFamily: FactFont.display,
-              fontWeight: FontWeight.w900,
-              fontSize: libraryReaderDropCapSize,
-              height: libraryReaderDropCapHeight,
-              color: palette.cityInk(
-                cityColor,
-                minimum: readableLargeTextContrast,
-              ),
-            ),
+    return LayoutBuilder(
+      builder: (BuildContext context, BoxConstraints constraints) {
+        // Eine Größe für alle vier: so groß wie eingestellt, aber kein Wort
+        // zerbricht am Rand.
+        final TextScaler scaler = libraryWholeWordScaler(
+          context,
+          <String>[body, extra, background, today].join(' '),
+          style: style,
+          width:
+              constraints.maxWidth -
+              libraryReaderQuoteBarWidth -
+              libraryReaderQuoteGap,
+        );
+        return MediaQuery(
+          data: MediaQuery.of(context).copyWith(textScaler: scaler),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              if (body.isNotEmpty)
+                _DropCapBody(
+                  text: body,
+                  style: style,
+                  width: constraints.maxWidth,
+                  color: palette.cityInk(
+                    initialColor,
+                    minimum: readableLargeTextContrast,
+                  ),
+                ),
+              if (page.fact.media case final FactMedia media
+                  when media.hasImage)
+                LibraryStoryImage(
+                  media: media,
+                  title: content.title ?? '',
+                  strings: strings,
+                  palette: palette,
+                ),
+              if (extra.isNotEmpty) _paragraph(2, extra, style),
+              if (background.isNotEmpty)
+                _paragraph(
+                  3,
+                  background,
+                  style.copyWith(fontStyle: FontStyle.italic),
+                ),
+              if (today.isNotEmpty)
+                // `bookInk` statt `bookInk2`: der Zitatblock steht kräftiger.
+                _paragraph(
+                  4,
+                  today,
+                  style.copyWith(color: palette.ink),
+                  quoteColor: cityColor,
+                ),
+            ],
           ),
-          TextSpan(text: rest),
-        ],
-      ),
-      style: FactTypography.bodyText.copyWith(
-        fontSize: libraryReaderBodySize,
-        height: libraryReaderBodyHeight,
-        color: palette.ink2,
-      ),
+        );
+      },
     );
   }
 
-  /// Einer der drei hinteren Absätze (`:1654-1668`).
-  Widget _paragraph({
-    required int index,
-    required String text,
-    required LibraryReaderPalette palette,
-    required double fontSize,
-    bool italic = false,
-    double opacity = 1,
+  /// Einer der drei hinteren Absätze.
+  Widget _paragraph(
+    int index,
+    String text,
+    TextStyle style, {
     Color? quoteColor,
   }) {
-    final Widget content = Text(
-      text,
-      style: FactTypography.bodyText.copyWith(
-        fontSize: fontSize,
-        height: libraryReaderBodyHeight,
-        fontStyle: italic ? FontStyle.italic : FontStyle.normal,
-        // Der vierte Absatz nimmt `bookInk` statt `bookInk2` (`:1665`): er ist
-        // der Zitatblock und soll kräftiger stehen als der Fließtext.
-        color: quoteColor == null ? palette.ink2 : palette.ink,
-      ),
-    );
-
+    final Widget content = Text(text, style: style);
     return Padding(
       key: paragraphKey(index),
       padding: const EdgeInsets.only(top: libraryReaderParagraphGap),
-      child: Opacity(
-        opacity: opacity,
-        child: quoteColor == null
-            ? content
-            : DecoratedBox(
-                decoration: BoxDecoration(
-                  border: Border(
-                    left: BorderSide(
-                      color: quoteColor,
-                      width: libraryReaderQuoteBarWidth,
-                    ),
+      child: quoteColor == null
+          ? content
+          : DecoratedBox(
+              decoration: BoxDecoration(
+                border: Border(
+                  left: BorderSide(
+                    color: quoteColor,
+                    width: libraryReaderQuoteBarWidth,
                   ),
                 ),
-                child: Padding(
-                  padding: const EdgeInsets.only(left: libraryReaderQuoteGap),
-                  child: content,
-                ),
               ),
-      ),
+              child: Padding(
+                padding: const EdgeInsets.only(left: libraryReaderQuoteGap),
+                child: content,
+              ),
+            ),
     );
   }
 
@@ -550,6 +537,127 @@ class LibraryReaderView extends ConsumerWidget {
 
   static Color _color(String hex) =>
       Color(0xFF000000 | int.parse(hex.substring(1), radix: 16));
+}
+
+/// Die Bildlaufliste einer Seite, aufgeschlagen bei [initialOffset].
+class _PageScroll extends StatefulWidget {
+  const _PageScroll({
+    required this.initialOffset,
+    required this.onScrolled,
+    required this.preload,
+    required this.child,
+    super.key,
+  });
+
+  final double initialOffset;
+  final ValueChanged<double>? onScrolled;
+
+  /// Die Bilder der Nachbarseiten. Sie laden schon, damit beim Blättern keins
+  /// fehlt.
+  final List<String> preload;
+
+  final Widget child;
+
+  @override
+  State<_PageScroll> createState() => _PageScrollState();
+}
+
+class _PageScrollState extends State<_PageScroll> {
+  late final ScrollController _controller = ScrollController(
+    initialScrollOffset: widget.initialOffset,
+  );
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) {
+        return;
+      }
+      for (final String address in widget.preload) {
+        // Ohne Netz passiert nichts, die Seite versucht es beim Aufschlagen
+        // noch einmal.
+        unawaited(
+          precacheImage(NetworkImage(address), context, onError: (_, _) {}),
+        );
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      NotificationListener<ScrollEndNotification>(
+        onNotification: (ScrollEndNotification end) {
+          widget.onScrolled?.call(end.metrics.pixels);
+          return false;
+        },
+        child: SingleChildScrollView(
+          key: LibraryReaderView.scrollKey,
+          controller: _controller,
+          padding: libraryReaderPagePadding,
+          child: widget.child,
+        ),
+      );
+}
+
+/// Der erste Absatz mit der Initiale.
+class _DropCapBody extends StatelessWidget {
+  const _DropCapBody({
+    required this.text,
+    required this.style,
+    required this.width,
+    required this.color,
+  });
+
+  final String text;
+  final TextStyle style;
+  final double width;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    // Auf Zeichen und nicht auf Code-Einheiten: ein Text, der mit einem Emoji
+    // anfängt, würde sonst in zwei halbe Zeichen zerfallen.
+    final String initial = text.characters.first;
+    final String rest = text.substring(initial.length);
+    final TextStyle initialStyle = TextStyle(
+      fontFamily: FactFont.display,
+      fontWeight: FontWeight.w900,
+      fontSize: libraryReaderDropCapSize,
+      height: libraryReaderDropCapHeight,
+      color: color,
+    );
+    // Passt das erste Wort neben den großen Buchstaben nicht mehr in die
+    // Zeile, wird der Buchstabe kleiner, nicht das Wort zerrissen.
+    final String firstWord = rest.split(RegExp(r'\s')).first;
+    final double free = width - longestWordWidth(context, firstWord, style) - 1;
+    final double wanted = longestWordWidth(context, initial, initialStyle);
+    final double size = wanted <= free
+        ? libraryReaderDropCapSize
+        : math.max(
+            libraryReaderBodySize,
+            libraryReaderDropCapSize * free / wanted * 0.96,
+          );
+    return Text.rich(
+      key: LibraryReaderView.bodyKey,
+      TextSpan(
+        children: <InlineSpan>[
+          TextSpan(
+            text: initial,
+            style: initialStyle.copyWith(fontSize: size),
+          ),
+          TextSpan(text: rest),
+        ],
+      ),
+      style: style,
+    );
+  }
 }
 
 /// Wischen und Tippen auf die Seitendrittel (`:1532-1549`).
@@ -690,53 +798,48 @@ class _BackPill extends StatelessWidget {
   final String semanticsLabel;
   final VoidCallback? onTap;
 
+  static const TextStyle _style = TextStyle(
+    fontFamily: FactFont.display,
+    fontWeight: FontWeight.w900,
+    fontSize: 13,
+    letterSpacing: 0.5,
+    height: 1,
+    color: Colors.white,
+  );
+
   @override
   Widget build(BuildContext context) => Semantics(
     button: true,
+    container: true,
     label: semanticsLabel,
     excludeSemantics: true,
+    onTap: onTap,
     child: GestureDetector(
       key: LibraryReaderView.backKey,
+      behavior: HitTestBehavior.opaque,
       onTap: onTap,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(999),
-          border: Border.all(color: libraryReaderBrandDark),
-          gradient: const LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: libraryReaderButtonColors,
-          ),
+      child: Container(
+        margin: libraryTapMargin,
+        constraints: const BoxConstraints(minHeight: 44),
+        padding: const EdgeInsets.fromLTRB(12, 8, 16, 8),
+        decoration: libraryRedPillDecoration(
+          shadows: const <BoxShadow>[
+            BoxShadow(
+              color: Color(0x4DE8380D),
+              offset: Offset(0, 3),
+              blurRadius: 8,
+            ),
+          ],
         ),
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(11, 8, 14, 8),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: <Widget>[
-              const Text(
-                '‹',
-                style: TextStyle(
-                  fontFamily: FactFont.display,
-                  fontWeight: FontWeight.w900,
-                  fontSize: 14,
-                  height: 1,
-                  color: Colors.white,
-                ),
-              ),
-              const SizedBox(width: 5),
-              Text(
-                label.toUpperCase(),
-                style: const TextStyle(
-                  fontFamily: FactFont.display,
-                  fontWeight: FontWeight.w900,
-                  fontSize: 11.5,
-                  letterSpacing: 0.6,
-                  height: 1,
-                  color: Colors.white,
-                ),
-              ),
-            ],
-          ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          spacing: 5,
+          children: <Widget>[
+            Text('‹', style: _style.copyWith(fontSize: 16)),
+            Flexible(
+              child: LibraryWholeWordText(label.toUpperCase(), style: _style),
+            ),
+          ],
         ),
       ),
     ),
@@ -752,10 +855,8 @@ class _ListenButton extends StatelessWidget {
   /// `0.10 * 255 = 25,5 → 26 = 0x1A`.
   static const Color fill = Color(0x1AE8380D);
 
-  /// Der Rand, `rgba(232,56,13,0.32)` (`:1622`).
-  ///
-  /// `0.32 * 255 = 81,6 → 82 = 0x52`.
-  static const Color border = Color(0x52E8380D);
+  /// Der Rand, `rgba(232,56,13,0.40)`: `0.40 * 255 = 102 = 0x66`.
+  static const Color border = Color(0x66E8380D);
 
   final String label;
   final VoidCallback onTap;
@@ -763,21 +864,34 @@ class _ListenButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Semantics(
     button: true,
+    container: true,
     label: label,
     excludeSemantics: true,
+    onTap: onTap,
     child: GestureDetector(
       key: LibraryReaderView.listenKey,
+      behavior: HitTestBehavior.opaque,
       onTap: onTap,
-      child: Container(
-        width: libraryReaderListenSize,
-        height: libraryReaderListenSize,
-        alignment: Alignment.center,
-        decoration: const BoxDecoration(
-          shape: BoxShape.circle,
-          color: fill,
-          border: Border.fromBorderSide(BorderSide(color: border)),
+      child: SizedBox.square(
+        dimension: libraryReaderListenSize + 4,
+        child: Center(
+          child: Container(
+            width: libraryReaderListenSize,
+            height: libraryReaderListenSize,
+            alignment: Alignment.center,
+            decoration: const BoxDecoration(
+              shape: BoxShape.circle,
+              color: fill,
+              border: Border.fromBorderSide(BorderSide(color: border)),
+            ),
+            // Ein Zeichen in einem festen Kreis: es wächst nicht mit.
+            child: const Text(
+              '🎧',
+              textScaler: TextScaler.noScaling,
+              style: TextStyle(fontSize: 18, height: 1),
+            ),
+          ),
         ),
-        child: const Text('🎧', style: TextStyle(fontSize: 15, height: 1)),
       ),
     ),
   );

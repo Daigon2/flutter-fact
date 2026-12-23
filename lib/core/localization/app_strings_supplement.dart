@@ -78,6 +78,23 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
         'Dein Level ist noch nicht geladen. Dafür braucht die App kurz Netz.',
     'kiosk.balanceUnknown':
         'Wie viele Coins du hast, ist gerade nicht bekannt.',
+    // Die PWA kennt für den Kontostand keine Einzahl („Du hast 1 Coins.“,
+    // E-350, P123). Ersetzen `kiosk.balanceLine` und `kiosk.balanceAria`, bei
+    // genau einem fehlenden Coin auch `kiosk.missing`.
+    'kiosk.coinLine.one': 'Du hast {n} Coin.',
+    'kiosk.coinLine.other': 'Du hast {n} Coins.',
+    'kiosk.coinAria.one': 'Kontostand: {n} Coin',
+    'kiosk.coinAria.other': 'Kontostand: {n} Coins',
+    'kiosk.missingOne':
+        'Dir fehlt noch 1 Coin. Sammle eine weitere Geschichte.',
+    // Der Pass im Profil (P123). `profil.guestSigninBody` der PWA verspricht
+    // gemeinsames Spielen und Kommentare, die es in der ersten Fassung nicht
+    // gibt (E-365). `level.nextReward` nennt Coins, die ein Gast nicht
+    // bekommt.
+    'profil.guestBenefits':
+        'Rangliste, Medaillen, Coins und eigene Geschichten gibt es mit einem '
+        'kostenlosen Konto. Was du schon gesammelt hast, nimmst du mit.',
+    'profil.nextLevel': 'Nächstes Level: {name}',
     // Kategorie, die diese App-Version nicht kennt: Kapitel im Reisebuch, und
     // Name in Karte und Akte, falls der Server keinen mitschickt (P48).
     'cat.unknown': 'Weitere',
@@ -475,14 +492,6 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     // einzige Stelle, an der die Zahlen als Satz vorkommen, und sie steht
     // deshalb in der Ergänzung und nicht bei der Zählerplatte.
     'wallet.shelfVolumeLabel': '{city} öffnen, {collected} von {total}',
-
-    // Das Abzeichen oben auf dem Stadt-Cover,
-    // `screen-wallet.jsx:531`: der Text `FACT Reiseführer` steht
-    // dort **hartcodiert im JSX**, ohne `t()` und ohne
-    // Schlüssel. Nach E-61 ist das ein Defekt und keine
-    // Parität, deshalb steht der englische Wert übersetzt in der
-    // anderen Karte.
-    'wallet.coverBrand': 'FACT Reiseführer',
 
     // Der Platzhalter der Kachel „seit" auf dem Cover,
     // `screen-wallet.jsx:551`:
@@ -977,6 +986,15 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'map.levelPop.unknown':
         'Your level hasn’t loaded yet. The app needs a moment online for that.',
     'kiosk.balanceUnknown': 'We can’t tell how many coins you have right now.',
+    'kiosk.coinLine.one': 'You have {n} coin.',
+    'kiosk.coinLine.other': 'You have {n} coins.',
+    'kiosk.coinAria.one': 'Balance: {n} coin',
+    'kiosk.coinAria.other': 'Balance: {n} coins',
+    'kiosk.missingOne': 'You need 1 more coin. Collect one more story.',
+    'profil.guestBenefits':
+        'The leaderboard, medals, coins and writing your own stories need a '
+        'free account. Everything you’ve collected comes with you.',
+    'profil.nextLevel': 'Next level: {name}',
     'cat.unknown': 'Other',
     'challenge.hero.descSolo':
         'Crack the clues, solve riddles on the spot and collect facts as you go.',
@@ -1147,7 +1165,6 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'challenge.huntPause.difficulty.mittel': 'medium',
     'challenge.huntPause.difficulty.schwer': 'hard',
     'wallet.shelfVolumeLabel': 'Open {city}, {collected} of {total}',
-    'wallet.coverBrand': 'FACT Travel Guide',
     'wallet.statSincePlaceholder': '—',
     'medal.name.collector': 'Story Collector',
     'medal.name.globetrotter': 'Globetrotter',

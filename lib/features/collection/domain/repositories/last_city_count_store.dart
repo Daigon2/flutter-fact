@@ -1,4 +1,4 @@
-/// Wie viele Städte im Reisebuch zuletzt einen Band hatten (P117, E-330).
+/// In wie vielen Städten zuletzt etwas gesammelt war (P117, E-330).
 ///
 /// Die Zahl folgt aus den Fakten, und die gibt es ohne Netz nicht (E-142).
 /// `null` als Konto ist der Gast.

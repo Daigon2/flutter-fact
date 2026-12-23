@@ -478,6 +478,10 @@ void main() {
       await openProfile(tester);
       expect(_rankingSwitch, findsNothing);
       expect(find.text('Lädt …'), findsOneWidget);
+      // Vorher in Sicht: Riverpod versucht es von selbst noch einmal, und
+      // während des Scrollens wäre der Knopf schon wieder weg.
+      await tester.ensureVisible(find.text('Lädt …'));
+      await tester.pumpAndSettle();
 
       leaderboard.offline = true;
       leaderboard.holdRead!.complete();

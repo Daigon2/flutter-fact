@@ -11,7 +11,8 @@ import 'package:fact_app/features/identity/presentation/notifiers/new_password_n
 import 'package:fact_app/features/identity/presentation/widgets/auth_error_box.dart';
 import 'package:fact_app/features/identity/presentation/widgets/auth_field.dart';
 import 'package:fact_app/features/identity/presentation/widgets/auth_header.dart';
-import 'package:fact_app/features/identity/presentation/widgets/auth_top_glow.dart';
+import 'package:fact_app/features/identity/presentation/widgets/auth_hero.dart';
+import 'package:fact_app/features/identity/presentation/widgets/auth_page_frame.dart';
 import 'package:fact_app/features/identity/presentation/widgets/reveal_auth_message.dart';
 import 'package:fact_app/features/identity/presentation/widgets/splash_pressable.dart';
 import 'package:flutter/material.dart';
@@ -99,71 +100,22 @@ class _NewPasswordPageState extends ConsumerState<NewPasswordPage> {
     final AsyncValue<void> saving = ref.watch(newPasswordProvider);
     final FactColors colors = context.factColors;
 
-    return Scaffold(
-      backgroundColor: colors.bg,
-      body: SafeArea(
-        child: Stack(
-          children: <Widget>[
-            const Positioned(top: 0, left: 0, right: 0, child: AuthTopGlow()),
-            SingleChildScrollView(
-              padding: const EdgeInsets.only(
-                top: NewPasswordPage.topInset,
-                bottom: NewPasswordPage.bottomInset,
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: <Widget>[
-                  const AuthHeader(onBack: null),
-                  _hero(strings, colors),
-                  _form(strings, colors, saving),
-                ],
-              ),
-            ),
-          ],
+    return AuthPageFrame(
+      topInset: NewPasswordPage.topInset,
+      bottomInset: NewPasswordPage.bottomInset,
+      children: <Widget>[
+        const AuthHeader(onBack: null),
+        AuthHero(
+          kicker: strings.text('auth.newPw.kicker'),
+          title: strings.text('auth.newPw.title'),
+          body: strings.text('auth.newPw.body'),
+          titleFontSize: NewPasswordPage.titleFontSize,
+          padding: NewPasswordPage.heroPadding,
         ),
-      ),
+        _form(strings, colors, saving),
+      ],
     );
   }
-
-  /// `screen-auth.jsx:942-948`.
-  Widget _hero(AppStrings strings, FactColors colors) => Padding(
-    padding: NewPasswordPage.heroPadding,
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: <Widget>[
-        Text(
-          strings.text('auth.newPw.kicker').toUpperCase(),
-          style: FactTypography.mono.copyWith(
-            fontSize: 11,
-            fontWeight: FontWeight.w600,
-            color: colors.redText,
-            letterSpacing: 0.3,
-          ),
-        ),
-        const SizedBox(height: 6),
-        Text(
-          strings.text('auth.newPw.title'),
-          style: FactTypography.displayTitle.copyWith(
-            fontSize: NewPasswordPage.titleFontSize,
-            color: colors.ink,
-            height: 1.05,
-            letterSpacing: FactTypography.displayTracking(
-              NewPasswordPage.titleFontSize,
-            ),
-          ),
-        ),
-        const SizedBox(height: 10),
-        Text(
-          strings.text('auth.newPw.body'),
-          style: FactTypography.bodyText.copyWith(
-            fontSize: 14,
-            color: colors.ink2,
-            height: 1.5,
-          ),
-        ),
-      ],
-    ),
-  );
 
   /// `screen-auth.jsx:950-972`.
   Widget _form(AppStrings strings, FactColors colors, AsyncValue<void> saving) {

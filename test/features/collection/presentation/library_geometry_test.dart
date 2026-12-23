@@ -64,45 +64,34 @@ void main() {
   });
 
   group('Reihen', () {
-    test('ein einziger Band ergibt zwei Reihen mit sieben Leerplätzen', () {
+    test('ein einziger Band ergibt eine Reihe mit drei Leerplätzen', () {
       final List<List<LibraryVolume?>> rows = libraryShelfRows(<LibraryVolume>[
         volumeWith(),
       ]);
 
-      expect(rows.length, 2);
+      expect(rows.length, 1);
       expect(rows[0].length, 4);
-      expect(rows[1].length, 4);
       expect(rows[0].first, isNotNull);
       expect(rows[0].skip(1).every((LibraryVolume? v) => v == null), isTrue);
-      expect(rows[1].every((LibraryVolume? v) => v == null), isTrue);
     });
 
-    test('ohne Bände stehen trotzdem zwei Reihen da', () {
+    test('ohne Bände steht trotzdem eine Reihe da', () {
       final List<List<LibraryVolume?>> rows = libraryShelfRows(
         <LibraryVolume>[],
       );
 
-      expect(rows.length, 2);
-      expect(
-        rows.every(
-          (List<LibraryVolume?> row) =>
-              row.length == 4 && row.every((LibraryVolume? v) => v == null),
-        ),
-        isTrue,
-      );
+      expect(rows.length, 1);
+      expect(rows[0], <LibraryVolume?>[null, null, null, null]);
     });
 
-    test('vier Bände füllen genau eine Reihe, die zweite bleibt leer', () {
+    test('vier Bände füllen genau eine Reihe, keine zweite', () {
       final List<List<LibraryVolume?>> rows = libraryShelfRows(<LibraryVolume>[
-        volumeWith(cityKey: 'a'),
-        volumeWith(cityKey: 'b'),
-        volumeWith(cityKey: 'c'),
-        volumeWith(cityKey: 'd'),
+        for (final String key in <String>['a', 'b', 'c', 'd'])
+          volumeWith(cityKey: key),
       ]);
 
-      expect(rows.length, 2);
+      expect(rows.length, 1);
       expect(rows[0].every((LibraryVolume? v) => v != null), isTrue);
-      expect(rows[1].every((LibraryVolume? v) => v == null), isTrue);
     });
 
     test('fünf Bände ergeben zwei Reihen, die zweite mit drei Leerplätzen', () {

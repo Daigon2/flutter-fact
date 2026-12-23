@@ -1,5 +1,6 @@
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
+import 'package:fact_app/core/widgets/word_fit.dart';
 import 'package:flutter/material.dart';
 
 /// Ein aufklappbarer Bereich im Profil, `ProfSection`
@@ -37,6 +38,27 @@ class _ProfileSectionState extends State<ProfileSection> {
   bool _open = false;
 
   void _toggle() => setState(() => _open = !_open);
+
+  /// Die Überschrift. Passt ein einzelnes Wort nicht in die Zeile
+  /// („Leaderboard“ bei doppelter Schrift auf 320 Pixeln), wird sie gerade so
+  /// viel kleiner, dass es ganz bleibt.
+  Widget _title(FactColors colors) => LayoutBuilder(
+    builder: (BuildContext context, BoxConstraints constraints) {
+      final TextStyle style = FactTypography.emphasis.copyWith(
+        fontSize: 16,
+        color: colors.ink,
+      );
+      return Text(
+        widget.title,
+        style: keepingWordsWhole(
+          context,
+          widget.title,
+          style,
+          maxWidth: constraints.maxWidth,
+        ),
+      );
+    },
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -81,15 +103,7 @@ class _ProfileSectionState extends State<ProfileSection> {
                         ),
                       ),
                       const SizedBox(width: 12),
-                      Expanded(
-                        child: Text(
-                          widget.title,
-                          style: FactTypography.emphasis.copyWith(
-                            fontSize: 16,
-                            color: colors.ink,
-                          ),
-                        ),
-                      ),
+                      Expanded(child: _title(colors)),
                       const SizedBox(width: 12),
                       // `rotate(180deg)` beim Öffnen. Ohne Animation, wenn das
                       // System Bewegung abschaltet.

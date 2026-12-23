@@ -16,18 +16,18 @@ import 'package:fact_app/features/identity/presentation/notifiers/signup_notifie
 import 'package:fact_app/features/identity/presentation/notifiers/username_check_notifier.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/username_suggestion.dart';
 import 'package:fact_app/features/identity/presentation/widgets/auth_checkbox.dart';
-import 'package:fact_app/features/identity/presentation/widgets/auth_divider.dart';
 import 'package:fact_app/features/identity/presentation/widgets/auth_error_box.dart';
 import 'package:fact_app/features/identity/presentation/widgets/auth_field.dart';
 import 'package:fact_app/features/identity/presentation/widgets/auth_header.dart';
+import 'package:fact_app/features/identity/presentation/widgets/auth_hero.dart';
 import 'package:fact_app/features/identity/presentation/widgets/auth_notice_box.dart';
-import 'package:fact_app/features/identity/presentation/widgets/auth_oauth_row.dart';
-import 'package:fact_app/features/identity/presentation/widgets/auth_top_glow.dart';
+import 'package:fact_app/features/identity/presentation/widgets/auth_oauth_section.dart';
+import 'package:fact_app/features/identity/presentation/widgets/auth_page_frame.dart';
+import 'package:fact_app/features/identity/presentation/widgets/auth_switch_line.dart';
 import 'package:fact_app/features/identity/presentation/widgets/city_picker.dart';
 import 'package:fact_app/features/identity/presentation/widgets/confirmation_mail_resend.dart';
 import 'package:fact_app/features/identity/presentation/widgets/password_strength_meter.dart';
 import 'package:fact_app/features/identity/presentation/widgets/reveal_auth_message.dart';
-import 'package:fact_app/features/identity/presentation/widgets/signup_progress_bar.dart';
 import 'package:fact_app/features/identity/presentation/widgets/splash_pressable.dart';
 import 'package:fact_app/features/identity/presentation/widgets/username_field.dart';
 import 'package:fact_app/kernel/city_id.dart';
@@ -42,10 +42,11 @@ import 'package:go_router/go_router.dart';
 /// (`SignupScreen`).
 ///
 /// Benutzt die geteilten Bausteine der Anmeldung (`AuthHeader`, `AuthField`,
-/// `AuthCheckbox`, `AuthDivider`, `AuthOAuthRow`, `AuthErrorBox`,
-/// `AuthTopGlow`, `PrimaryButton`) und ergänzt vier eigene: `SignupProgressBar`,
-/// `UsernameField`, `PasswordStrengthMeter` und `CityPicker`. Jeder davon ist
-/// dort begründet, wo er steht.
+/// `AuthCheckbox`, `AuthOAuthSection`, `AuthErrorBox`, `AuthPageFrame`,
+/// `AuthSwitchLine`, `PrimaryButton`) und ergänzt drei eigene: `UsernameField`,
+/// `PasswordStrengthMeter` und `CityPicker`. Jeder davon ist dort begründet, wo
+/// er steht. Die Fortschrittsleiste „Schritt 1 von 2“ ist seit P123 weg, einen
+/// zweiten Schritt gab es nie.
 ///
 /// ## Kein `<form>`, also kein Absenden mit der Eingabetaste
 ///
@@ -99,24 +100,24 @@ class SignupPage extends ConsumerStatefulWidget {
   /// `paddingBottom: 28` des Scroll-Containers.
   static const double bottomInset = 28;
 
-  /// `padding: '28px 24px 20px'` des Hero-Blocks.
+  /// `padding: '24px 24px 18px'` des Hero-Blocks.
   static const EdgeInsets heroPadding = EdgeInsets.only(
-    top: 28,
+    top: 24,
     left: 24,
     right: 24,
-    bottom: 20,
+    bottom: 18,
   );
 
   /// `padding: '0 22px'` des Formularblocks.
   static const double formHorizontalPadding = 22;
 
-  /// `marginBottom: 18` unter der Einwilligung.
-  static const double termsBottomSpacing = 18;
+  /// `marginBottom: 16` unter der Einwilligung.
+  static const double termsBottomSpacing = 16;
 
   /// Abstand zwischen der Einwilligung und dem Kästchen für das Alter (P90).
-  /// Die Quelle hat nur ein Kästchen; 12 setzt die beiden als Paar ab, ohne
-  /// dass sie wie ein Absatz wirken.
-  static const double ageCheckboxTopSpacing = 12;
+  /// Die Quelle hat nur ein Kästchen. Jede Zeile ist schon 48 Pixel hoch, mehr
+  /// als 2 dazwischen ließe das Paar auseinanderfallen.
+  static const double ageCheckboxTopSpacing = 2;
 
   /// Das Kästchen der Datenschutz-Zustimmung (P72), für Tests.
   static const Key privacyConsentKey = ValueKey<String>('signupPrivacyConsent');
@@ -126,11 +127,9 @@ class SignupPage extends ConsumerStatefulWidget {
     'signupAgeConfirmation',
   );
 
-  /// `marginBottom: 26` unter den Fremdanmeldungen.
-  static const double oauthBottomSpacing = 26;
-
-  /// `marginBottom: 14` unter der Fußzeile.
-  static const double footerBottomSpacing = 14;
+  /// `margin: '18px 0 14px'` über „Bereits Mitglied?“. Die 14 darunter trägt
+  /// die Tippfläche des Links.
+  static const double switchTopSpacing = 18;
 
   /// `fontSize: 30` des Hero-Titels. **Nicht** die 32 der Anmeldung.
   static const double heroTitleFontSize = 30;
@@ -303,93 +302,25 @@ class _SignupPageState extends ConsumerState<SignupPage> {
     final submission = ref.watch(signupProvider);
     final colors = context.factColors;
 
-    return Scaffold(
-      backgroundColor: colors.bg,
-      body: SafeArea(
-        // Wie bei Startbildschirm und Anmeldung um den **ganzen** Stapel: das
-        // Inset ist in der Quelle ein `padding` des `body`
-        // (`index.html:101-107`) und verschiebt damit auch den Lichtkegel.
-        child: Stack(
-          children: <Widget>[
-            // Der Lichtkegel liegt **außerhalb** des Scrollbereichs und bleibt
-            // beim Scrollen stehen. In der Quelle liegt er als erstes Kind
-            // *innerhalb* des Scrollers und wandert mit nach oben. Übernommen
-            // von der Anmeldung, damit Anmeldung und Registrierung denselben Kopf
-            // haben; sichtbar wird der Unterschied nur, wenn man weit scrollt.
-            const Positioned(top: 0, left: 0, right: 0, child: AuthTopGlow()),
-            // Die Fußzeile ist hier, anders als bei der Anmeldung, **im Fluss**:
-            // die Quelle setzt sie nicht `absolute`. Sie scrollt also mit.
-            SingleChildScrollView(
-              padding: const EdgeInsets.only(
-                top: SignupPage.topInset,
-                bottom: SignupPage.bottomInset,
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: <Widget>[
-                  // Anders als die Anmeldung **mit** Titel
-                  // (`screen-auth.jsx:764`).
-                  AuthHeader(
-                    onBack: _close,
-                    backLabel: strings.text('auth.back'),
-                    title: strings.text('signup.stepTitle'),
-                  ),
-                  const SignupProgressBar(),
-                  _hero(strings, colors),
-                  _form(strings, colors, submission),
-                ],
-              ),
-            ),
-          ],
+    return AuthPageFrame(
+      topInset: SignupPage.topInset,
+      bottomInset: SignupPage.bottomInset,
+      children: <Widget>[
+        // Anders als die Anmeldung **mit** Titel (`screen-auth.jsx:764`).
+        AuthHeader(
+          onBack: _close,
+          backLabel: strings.text('auth.back'),
+          title: strings.text('signup.stepTitle'),
         ),
-      ),
-    );
-  }
-
-  /// `screen-auth.jsx:775-782`.
-  ///
-  /// Der Titel steht in der Quelle in einem `dangerouslySetInnerHTML`. Geprüft:
-  /// `signup.heroTitle` enthält in **beiden** Sprachen kein Markup ("Leg los.",
-  /// "Get started."), ein einfacher Text ist also nicht nur einfacher, sondern
-  /// gleichwertig.
-  Widget _hero(AppStrings strings, FactColors colors) {
-    return Padding(
-      padding: SignupPage.heroPadding,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          Text(
-            strings.text('signup.kicker').toUpperCase(),
-            style: FactTypography.mono.copyWith(
-              fontSize: 10,
-              fontWeight: FontWeight.w600,
-              color: colors.redText,
-              letterSpacing: 0.3,
-            ),
-          ),
-          const SizedBox(height: 6),
-          Text(
-            strings.text('signup.heroTitle'),
-            style: FactTypography.displayTitle.copyWith(
-              fontSize: SignupPage.heroTitleFontSize,
-              color: colors.ink,
-              height: 1.05,
-              letterSpacing: FactTypography.displayTracking(
-                SignupPage.heroTitleFontSize,
-              ),
-            ),
-          ),
-          const SizedBox(height: 10),
-          Text(
-            strings.text('signup.heroBody'),
-            style: FactTypography.bodyText.copyWith(
-              fontSize: 14,
-              color: colors.ink2,
-              height: 1.5,
-            ),
-          ),
-        ],
-      ),
+        AuthHero(
+          kicker: strings.text('signup.kicker'),
+          title: strings.text('signup.heroTitle'),
+          body: strings.text('signup.heroBody'),
+          titleFontSize: SignupPage.heroTitleFontSize,
+          padding: SignupPage.heroPadding,
+        ),
+        _form(strings, colors, submission),
+      ],
     );
   }
 
@@ -524,18 +455,13 @@ class _SignupPageState extends ConsumerState<SignupPage> {
               fontSize: 17,
             ),
           ),
-          AuthDivider(label: strings.text('auth.divider.or')),
-          Padding(
-            padding: const EdgeInsets.only(
-              bottom: SignupPage.oauthBottomSpacing - _linkTapInset,
-            ),
-            child: AuthOAuthRow(
-              appleLabel: strings.text('auth.appleSoon'),
-              googleLabel: strings.text('auth.googleSoon'),
-              comingSoonHint: strings.text('auth.comingSoon'),
-            ),
+          AuthOAuthSection(strings: strings),
+          const SizedBox(height: SignupPage.switchTopSpacing),
+          AuthSwitchLine(
+            question: strings.text('signup.alreadyMember'),
+            action: strings.text('auth.signIn'),
+            onPressed: _openLogin,
           ),
-          _footer(strings, colors),
         ],
       ),
     );
@@ -551,8 +477,8 @@ class _SignupPageState extends ConsumerState<SignupPage> {
               .text(_passwordVisible ? 'login.pwHide' : 'login.pwShow')
               .toUpperCase(),
           style: FactTypography.mono.copyWith(
-            fontSize: 10,
-            color: colors.ink3Text,
+            fontSize: 11,
+            color: colors.ink2,
             letterSpacing: 0.15,
           ),
         ),
@@ -623,54 +549,4 @@ class _SignupPageState extends ConsumerState<SignupPage> {
         ),
       );
   }
-
-  /// `screen-auth.jsx:806-811`.
-  ///
-  /// Im Fluss und mittig, mit denselben zwei bewussten Abweichungen wie bei der
-  /// Anmeldung: eine Lücke von 4 Pixeln statt eines Leerzeichens, und beide Teile
-  /// dürfen umbrechen. Der Grund ist die Antippbarkeit des Links.
-  ///
-  /// Der Link „Anmelden“ war nur so hoch wie seine Zeile, 18 Pixel (P57, wie
-  /// E-155 auf der Anmeldung). Er trägt jetzt oben und unten [_linkTapInset]
-  /// als durchsichtige Tippfläche. Der Abstand darüber wird um genau so viel
-  /// kleiner. Unten reicht der Rand von 14 nicht für 15, dort fällt er weg,
-  /// und die Schrift rückt 1 Pixel nach oben.
-  Widget _footer(AppStrings strings, FactColors colors) {
-    return Padding(
-      padding: EdgeInsets.zero,
-      child: Wrap(
-        alignment: WrapAlignment.center,
-        crossAxisAlignment: WrapCrossAlignment.center,
-        spacing: 4,
-        children: <Widget>[
-          Text(
-            strings.text('signup.alreadyMember'),
-            style: FactTypography.bodyText.copyWith(
-              fontSize: 13,
-              color: colors.ink2,
-            ),
-          ),
-          SplashPressable(
-            onPressed: _openLogin,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: _linkTapInset),
-              child: Text(
-                strings.text('auth.signIn'),
-                style: FactTypography.heading.copyWith(
-                  fontSize: 13,
-                  color: colors.redText,
-                  decoration: TextDecoration.underline,
-                  decorationColor: const Color.fromRGBO(232, 56, 13, 0.4),
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  /// Unsichtbarer Rand über und unter dem Link der Fußzeile: 18 Pixel Zeile
-  /// plus zweimal 15 ergeben 48, die Tippfläche, die Android verlangt (J46).
-  static const double _linkTapInset = 15;
 }

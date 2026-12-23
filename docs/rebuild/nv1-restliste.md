@@ -1,0 +1,154 @@
+# Restliste: was der Prototyp noch hat und die App nicht (P131)
+
+Stand 23.12.2026, nach P123a und P123b. Pfade mit `pwa:` meinen `02_Frontend/app/` im Lese-Repo.
+
+## 1. Dürfen wir „alles gebaut“ sagen?
+
+**Heute nicht.** Neben den großen Teilen, die schon in Arbeit oder geplant sind (P123c, P125 bis P130), fehlen neun Dinge, um
+die sich bisher kein Paket kümmert. Vier davon standen in keiner unserer Listen. Sind P123c, P125 bis P130 und die Pakete aus
+Abschnitt 7 fertig, stimmt der Satz, mit den Ausnahmen aus den Abschnitten 4 und 6.
+
+Eine Sache sollte nicht warten, weil sie die App selbst betrifft und blinde Menschen trifft:
+
+**E-421: Die App erklärt Gesten, die es nicht gibt.** Der Knopf „Audio-Hilfe anhören“ im Profil liest vor: „Doppelt tippen startet
+oder pausiert das Vorlesen. Nach links wischen: nächster Fakt. … Schütteln hält die Wiedergabe an.“
+(`audio_mode_providers.dart:108`, Text `audio.help.greeting`). Auch der Hinweis in der Nähe eines Fakts endet mit „Doppel-Tippen
+zum Anhören“ (`fact_beacon_providers.dart:200`). In `lib/` gibt es weder ein doppeltes Tippen noch ein Schütteln für das
+Vorlesen. Wer sich darauf verlässt, tippt ins Leere. Behebung in P131a.
+
+## 2. Wie geprüft wurde
+
+- Alle Sprungziele und Überlagerungen in `pwa:app.jsx` und alle Aufrufer dazu, mit einem Skript für Funktionen ohne Aufrufer.
+- Ein Abgleich aller Textschlüssel: Der Prototyp benutzt außerhalb der Rallye 816, davon kommen 363 in `lib/` nicht vor. 210
+  gehören zu Rundgang, Gruppe, Team, Herausforderung, Schnitzeljagd und Rätseln, 34 zum alten Creator, 22 zum toten Bildschirm
+  „Entdecken“. Die übrigen 97 sind einzeln angesehen.
+- Die früheren Listen `p55-abgleich.md`, `p119-vergleich-prototyp.md` und `steps.md`, jeder offene Punkt gegen `lib/`.
+- Ausprobiert an einer lokalen Kopie: Absturzseite, Kiosk-Hinweis, Mini-Player, Trophäenfenster. Gesten, Sperrbildschirm und
+  Schütteln sind nur gelesen. An der App wurde nichts gestartet, geprüft ist ihr Quelltext.
+
+**E-423: Der Abgleich P55 war nicht vollständig.** Er nennt 139 Funktionen. Mini-Player, Wiedergabeliste, Gesten, Absturzseite
+und Kiosk-Hinweis fehlen darin. Nur der Mini-Player war an anderer Stelle bekannt (J15). Der Grund ist vermutlich, dass er der
+alten Spezifikation folgte und nicht dem Code. Der Schlüsselabgleich oben findet solche Lücken und sollte nach P131 noch einmal
+laufen.
+
+## 3. Was wirklich fehlt und niemand sonst baut
+
+| Nr. | Was | Prototyp | App heute | Vorschlag |
+|---|---|---|---|---|
+| R1 | **Mini-Player:** Titel, Pause und ✕ über der Reiterleiste, das Vorlesen läuft beim Wechsel der Seite weiter | `pwa:mini-player.jsx`, `app.jsx:1957` | Der Platz ist leer (`mini_player_slot.dart`), Verlassen der Seite beendet die Stimme (P39) | bauen, P131b |
+| R2 | **Wiedergabeliste im Reisebuch:** „nächster“ und „noch einmal“ über alle Geschichten der Stadt, bedient über Geste oder Sperrbildschirm | `pwa:screen-wallet.jsx:1367`, `audio-player.jsx:347-373` | fehlt | mit R1, als Knöpfe im Mini-Player |
+| R3 | **Steuerung auf dem Sperrbildschirm und am Kopfhörer** | `pwa:audio-player.jsx:193-206` | fehlt, beim Sperren endet das Vorlesen (J15) | nach R1, braucht ein Paket und die Berechtigung für Ton im Hintergrund, J15 neu entscheiden |
+| R4 | **Gesten im Audio-Modus:** doppelt tippen, wischen, schütteln, drei Finger | `pwa:app.jsx:1080-1160` | fehlt, wird aber angesagt (E-421) | nicht bauen, J158 |
+| R5 | **Quellen antippen** (E-422) | `pwa:screen-fact.jsx:655-700` | nur Namen. Den Browser öffnen kann die App seit P72, aber der Server liefert die Adresse nicht: `public.facts` enthält nur `source_display` | bauen, P131c |
+| R6 | **Seite bei einem Absturz** mit „Neu laden“ | `pwa:app.jsx:25-53` | Für den Start gibt es eine (`startup_failure_app.dart`). Bricht später ein Bildschirm, bleibt eine graue Fläche, Sentry bekommt nur die Meldung | bauen, P131d |
+| R7 | **Einmaliger Kiosk-Hinweis** ab 100 Coins | `pwa:app.jsx:318-324`, `:1937-1953` | fehlt | bauen, P131e |
+| R8 | **Geschichte des Tages als Bild teilen** | `pwa:daily-story.jsx:226-258`, `:645-665` | Teilen als Link, „als Bild danach“ hat Janek am 22.12. entschieden (J49), ein Paket dafür gibt es nicht | bauen, P131f |
+| R9 | **Fünf Kleinigkeiten** | siehe unten | fehlen | bauen, P131e |
+
+Die Kleinigkeiten aus R9:
+
+- Beim Sammeln eines Fakts, den man aus der Geschichte des Tages kennt: „Die kennst du schon aus der Geschichte des Tages. Jetzt
+  siehst du den Ort dazu.“ (`pwa:app.jsx:1229-1236`). P55 führt den Hinweis als gebaut. In P64 entstand aber nur der umgekehrte,
+  „Hast du schon vor Ort gesammelt“.
+- Zeile „32 Geschichten warten in Göttingen“ am Ende des Stadt-Intros (`pwa:screen-city-intro.jsx:439`). P64 ließ sie liegen,
+  weil die Zahl fehlte. Die Städteliste kennt sie inzwischen.
+- Kurzes Vibrieren nach der Antwort auf die Tagesfrage (`pwa:daily-story.jsx:631`).
+- Auf der eigenen Spielerkarte der Satz, wo man Vitrine und Titel einstellt (`ranking.cardMeHint`).
+- Bei falscher Kennung im Leser „Diese Seite fehlt“ mit Zurück-Knopf (`pwa:screen-wallet.jsx:1268-1290`). Was die App in dem
+  Fall zeigt, ist im Paket zuerst mit einem Test festzustellen.
+
+## 4. Im Prototyp tot, muss nicht gebaut werden
+
+| Was | Warum tot |
+|---|---|
+| Bildschirm „Entdecken“ mit Kompassnadel und Ende der Sitzung (`screen-entdecken.jsx`) | Kein Knopf führt mehr hin, ebenso die alte Leiste `ModeBar` |
+| Bildschirm „Netzwerk“ mit Neuigkeiten, Terminen und Treffen (`screen-netzwerk.jsx`) | Kein Knopf führt hin. Der Inhalt ist ausgedacht, mit erfundenen Personen und nur auf Deutsch |
+| Meldung „Fakt entdeckt“ bei 20 m, Zeile „nächster Fakt“ | Werden berechnet, aber nie gezeigt |
+| Ansage der eigenen Position, Kommentare vom Server laden, Herz auf dem Server | Funktionen ohne Aufrufer |
+| Eigener KI-Schlüssel im Profil | Das Eingabefeld ist weg, nur ein alter gespeicherter Schlüssel würde noch benutzt. Bei uns verboten (E-13) |
+| Lesezeit, verwandte Fakten und abgeleitete Quellen im Leser | Hilfsfunktionen ohne Aufrufer |
+| Umfrage, Varianten- und Vorschauseiten | Eigene HTML-Dateien, nicht Teil der App |
+
+**Benachrichtigungen:** Der Prototyp hat keine, weder als Push noch am Telefon selbst. Auch eine Aufforderung zum Installieren
+gibt es nicht. Da fehlt also nichts.
+
+## 5. Fehlt, hat aber schon einen Besitzer
+
+| Was | Wo |
+|---|---|
+| Rundgang mit Setup, Route, Anzeige, Hinweisen | P125, `nv1-rundgang.md` |
+| Rallye, Gruppe, Team, „Mit dir gespielt“, Mitspieler auf der Spielerkarte | P126 |
+| Foto im Creator, Foto- und Suchbild-Rätsel, Bild im Rätsel, Bilder groß ansehen, Damals/Heute | P127 und P128, `nv1-fotos.md` |
+| Kommentare, Herzen, Ortsfragen, „+5 Fragen“ im Kiosk | P129 und P130, `nv1-kommentare-und-guide.md` |
+| Spielen, Karte und Geschichte des Tages im Oktober-Aussehen, neue Texte der Schnitzeljagd | P123c |
+| Weitere Weg-Hinweise zur nächsten Station | D17 |
+| Fakten für unterwegs ohne Netz | D19 |
+| Links aus geteilten Nachrichten öffnen die App | P102, J80 |
+| Sammeln bei falsch gestellter Uhr | P49, D13 |
+| Bilder zu Geschichten | D4, E-268, `nv1-fotos.md` |
+| Konto löschen auf dem neuen Weg | P79, P105, D10 |
+
+## 6. Bewusst anders, zählt als erledigt
+
+| Prototyp | App | Grund |
+|---|---|---|
+| Trophäen mit Fenster „Erste Trophäe freigeschaltet!“ | Medaillen in Stufen mit Meldung | P23, P62. Das Fenster nennt im Prototyp nicht einmal, welche Trophäe es ist (ausprobiert) |
+| Belohnungsseite nach dem Sammeln in der Akte | Münzflug auf der Karte und ein Banner | P38 |
+| Anmeldeblatt über der Seite, danach geht die angefangene Aktion weiter | Eigene Anmeldeseite, danach zurück zum Ausgangsort | `return_to_origin.dart`. Getipptes geht nur verloren, wo es keinen Entwurf gibt, für Kommentare siehe P129b |
+| Pille „Kompass aus · antippen zum Neustart“ | Derselbe Zustand am Kompass-Knopf | `map_top_chrome.dart`. Der Rest von P26 in `queue.md` kann damit zu |
+| Eigene Geschichte sofort als „In Prüfung“ auf der Karte | Blasse Ballons der eigenen Geschichten | P107 |
+| Vorschläge für Quellen aus Wikipedia im Creator | Quelle selbst eintippen | P66, kein Suchwort an einen fremden Dienst |
+| Weg verschwindet beim Verschieben der Karte | bleibt stehen | J51 |
+| Vorgelesene MP3-Dateien | Stimme des Telefons | E-15, E-70 |
+| Benutzername änderbar | einmalig | P06 |
+| Heimatstadt als freies Feld, Passnummer, drehender Tagesballon | Liste, keine, ruhig | J21, J52, J44 |
+| Umschalten auf Ersatzkarte bei Kachelfehlern | nicht baubar | E-170, das Karten-SDK meldet keinen Kachelfehler |
+| Trostplatz „eigener Rang, ganze Welt“ unter der Rangliste | eigene Zeile mit Rang | P24 |
+| Meldung „Benutzername nicht gespeichert“ nach der Registrierung | Fehler bleibt sichtbar, man geht nicht weiter | `signup_notifier.dart:144-152` |
+
+**Aufräumen in der App:** `trophy_list.dart` samt Test hat seit P23 keinen Aufrufer mehr und kann weg.
+
+## 7. Arbeitspakete
+
+Alle außer P131b und P131g gehen ohne neue Entscheidung. Jedes beginnt mit einem roten Test an der genannten Naht.
+
+| Paket | Liefert | Naht und Test | Hängt an |
+|---|---|---|---|
+| P131a | Hilfe und Näheansage nennen nur, was geht. Vorschlag Hilfe: „Audio-Guide aktiviert. Kommst du einer Sehenswürdigkeit nahe, hörst du einen Hinweiston. Öffnest du die Geschichte, lese ich sie dir vor. Viel Spaß beim Entdecken.“ Die Näheansage endet nach der Richtung. Beides auch auf Englisch | `SpeechService` mit Fake: der gesprochene Text enthält keine Geste | nichts, **zuerst** |
+| P131b | Mini-Player in `MiniPlayerSlot`: weiterlesen beim Seitenwechsel, Pause, ✕, im Reisebuch „nächste“ und „noch einmal“. Ein Zustand für alle Vorleser, damit nie zwei Stimmen reden | Notifier über `SpeechService` mit Fake, dazu Router-Test: Seite wechseln, Stimme läuft; Jagd und Rätsel beenden sie | J15 für das Verlassen der Seite, sonst nichts |
+| P131c | Quellen mit Adresse antippen, mit Namen des Ziels für den Vorleser | Mapper-Test mit und ohne Feld `sources`, Widget-Test mit `LinkOpener`-Fake. Ohne Adresse bleibt der Name Text, wir raten keine Suche bei Google | Feld in `public.facts`, siehe unten |
+| P131d | Ersatzfläche statt grau: „Hier ist etwas schiefgegangen“ mit „Zur Karte“, in beiden Sprachen, ohne technische Meldung | Widget-Test mit einem Kind, das beim Bauen wirft. Sentry-Meldung bleibt | nichts |
+| P131e | Kiosk-Hinweis einmal je Konto, nur wenn auf der Karte sonst nichts liegt (im Prototyp verdeckt er den Mini-Player, ausprobiert), dazu R9 | Notifier und Widget-Tests an den vorhandenen Ports | nichts |
+| P131f | Tagesgeschichte als Bild teilen: Karte im Hochformat aus einem Widget, ohne Lösung | Bildtest, `LinkSharer` um eine Datei erweitert, mit Fake. `share_plus` ist schon da | nichts |
+| P131g | Sperrbildschirm und Kopfhörertasten, Ton im Hintergrund | auf echtem iPhone und Android | P131b, J15, Dairen (iOS) |
+| P131h | Schlüsselabgleich als Werkzeug in `tool/`, damit die Lücke aus E-423 nicht wiederkommt. Läuft nur auf Rechnern mit dem Lese-Repo, also nicht in der CI | Werkzeugtest mit kleinem Beispiel | nichts |
+
+**Dairen, Zusatz zu D48:** `public.facts` um `sources` ergänzen, eine Liste aus `position`, `citation` und `url` aus
+`app.fact_sources`. Die Daten sind da, seit P122 kommen die Adressen aus der Pipeline mit. Nur veröffentlichte Fakten, nur
+Lesen. Die alte Spalte `quelle` bleibt, bis keine App sie mehr braucht. Die Belege der Ortsfragen brauchen dieselben Nummern.
+
+## 8. Selbst gegrillt
+
+- **„Du sagst neun, sind es wirklich nur neun?“** Der Abgleich findet, was einen Text hat. Eine Bewegung, ein Ton oder eine
+  Geste ohne Text rutscht durch. Deshalb kommt der große Abschlusstest P121 danach, nicht davor. Bewegungen im laufenden Bild
+  hat bisher niemand verglichen (`p119-vergleich-prototyp.md`, „Nicht verglichen“).
+- **„Warum die Gesten weglassen, wenn alles gebaut werden soll?“** Weil sie denen nicht helfen, für die sie gedacht sind.
+  VoiceOver und TalkBack belegen doppeltes Tippen, Wischen und Mehrfingergesten selbst, die App bekommt sie dann gar nicht. Ohne
+  Vorleser stoßen sie mit dem Zoomen und Schieben der Karte zusammen. Und Schütteln löst beim Laufen aus. Knöpfe im Mini-Player
+  und die Kopfhörertaste leisten dasselbe, zuverlässig.
+- **„Ist der Mini-Player nicht nur Komfort?“** Nein. Die App ist zum Gehen gemacht, und heute hört sie auf zu erzählen, sobald
+  man zurück auf die Karte tippt.
+- **„Nervt der Kiosk-Hinweis?“** Er kommt ein einziges Mal, lässt sich schließen und erklärt, wozu Coins gut sind.
+
+## 9. Offene Frage
+
+**J158 Gesten im Audio-Modus nachbauen?**
+
+1. Nein. Ansage berichtigen (P131a), dafür Knöpfe im Mini-Player und später die Kopfhörertaste.
+2. Ja, alle wie im Prototyp, nur wenn kein Vorleser läuft und nicht auf der Karte.
+
+**Empfehlung:** 1.
+
+**J15 gehört neu auf den Tisch.** Damals war die Empfehlung, das Vorlesen vorerst zu beenden, bis es den Mini-Player gibt. Der
+kommt jetzt. Neue Empfehlung: Beim Wechsel der Seite weiterlesen (P131b, sofort), beim Sperren des Bildschirms erst mit P131g,
+weil Apple die Berechtigung bei der Prüfung begründet haben will.

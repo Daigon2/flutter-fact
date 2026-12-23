@@ -28,6 +28,8 @@ import 'package:fact_app/features/collection/application/collect_fact_service.da
 import 'package:fact_app/features/collection/application/library_kiosk_look.dart';
 import 'package:fact_app/features/collection/application/library_providers.dart';
 import 'package:fact_app/features/collection/data/repositories/key_value_last_city_count_store.dart';
+import 'package:fact_app/features/collection/data/repositories/key_value_last_read_store.dart';
+import 'package:fact_app/features/collection/domain/entities/last_read.dart';
 import 'package:fact_app/features/creator/application/creator_providers.dart';
 import 'package:fact_app/features/daily/application/daily_providers.dart';
 import 'package:fact_app/features/daily/data/key_value_daily_guest_store.dart';
@@ -781,6 +783,7 @@ void main() {
             KeyValueLastStandingStore.progressKeyFor('u'): '5,6,7',
             KeyValueLastUsernameStore.storageKeyFor('u'): 'janek',
             KeyValueLastCityCountStore.storageKeyFor('u'): '4',
+            KeyValueLastReadStore.storageKeyFor('u'): '41,120',
           }),
         ),
       );
@@ -792,6 +795,10 @@ void main() {
       );
       expect(container.read(lastUsernameStoreProvider).read('u'), 'janek');
       expect(container.read(lastCityCountStoreProvider).read('u'), 4);
+      expect(
+        container.read(lastReadStoreProvider).read('u'),
+        const LastRead(41, offset: 120),
+      );
     });
 
     test('bindet cityIntroSeenStoreProvider an den Speicher (P43)', () {

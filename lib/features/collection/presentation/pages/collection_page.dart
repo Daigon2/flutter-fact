@@ -26,12 +26,11 @@
 /// muss, bringt der Lesemodus mit (`openFact` schaltet auf die Stadt des
 /// geöffneten Fakts, `:1848-1852`), und der setzt sie selbst.
 ///
-/// ## Ein Teil fehlt, und das ist keine Bequemlichkeit
+/// ## „Weiterlesen“ (P123, E-80)
 ///
-/// Die **Weiterlesen-Pille** (`:899-912`) hängt an `Storage.getLastRead()`,
-/// also an einem Leseverlauf mit Zeitstempeln. Den gibt es nicht:
-/// `CollectedFactsStore` speichert Kennungen in Sammelreihenfolge, ohne Zeit.
-/// Auch hier zeigt die Quelle die Pille nur bei `{lastFact && …}`.
+/// Die Zeile über dem Regal und die auf dem Deckel öffnen die Seite, die
+/// zuletzt offen war, an der Stelle, an der sie stand. Beides liegt je Konto am
+/// Gerät (`lastReadProvider`).
 ///
 /// Eine Trophäenzeile gibt es nicht: die Quelle zeigt Medaillen an ihrer
 /// Stelle (`medalSlot`, ab `daf6dc0`), die Zahl in der Kopfkarte auch (P23).
@@ -39,7 +38,7 @@
 /// ## Der Fehlschlag zeigt ein leeres Regal und sagt, warum
 ///
 /// Scheitert das Laden der Fakten, bleibt in der PWA `window.FACTS` leer
-/// (`app.jsx:227` fängt den Fehler ab), und das Regal zeigt zwei Reihen
+/// (`app.jsx:227` fängt den Fehler ab), und das Regal zeigt eine Reihe
 /// Leerplätze. Hier steht ein Satz mit einem Knopf darüber (E-141), sonst
 /// sähe es aus, als wäre nichts gesammelt.
 ///
@@ -52,6 +51,7 @@
 library;
 
 import 'package:fact_app/core/async/detached_work.dart';
+import 'package:fact_app/core/localization/app_language.dart';
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/colors.dart';
@@ -62,7 +62,9 @@ import 'package:fact_app/features/collection/application/library_kiosk_look.dart
 import 'package:fact_app/features/collection/application/library_providers.dart';
 import 'package:fact_app/features/collection/application/library_reader.dart';
 import 'package:fact_app/features/collection/application/library_shelf.dart';
+import 'package:fact_app/features/collection/domain/entities/last_read.dart';
 import 'package:fact_app/features/collection/presentation/widgets/library_chapters_view.dart';
+import 'package:fact_app/features/collection/presentation/widgets/library_continue_row.dart';
 import 'package:fact_app/features/collection/presentation/widgets/library_cover_view.dart';
 import 'package:fact_app/features/collection/presentation/widgets/library_header_card.dart';
 import 'package:fact_app/features/collection/presentation/widgets/library_reader_view.dart';
@@ -93,6 +95,8 @@ class CollectionPage extends ConsumerStatefulWidget {
     this.onReplayIntro,
     this.readSlotFor,
     this.moderation,
+    this.currentCityKey,
+    this.onReadingChanged,
     super.key,
   });
 
@@ -114,6 +118,14 @@ class CollectionPage extends ConsumerStatefulWidget {
   /// `moderation`; die App-Komposition reicht es hinein (Regel 8), wie in
   /// die Akte.
   final Widget? Function(Fact fact)? moderation;
+
+  /// Der Bandschlüssel der Stadt, die die Karte gerade zeigt. Ihr Buch steht im
+  /// Regal, solange noch nichts gesammelt ist (P123). Gehört `city`.
+  final String? currentCityKey;
+
+  /// Meldet nach dem Bildaufbau, ob gerade eine Buchseite offen ist. Die App
+  /// nimmt dann die Reiter weg (P123, E-82).
+  final ValueChanged<bool>? onReadingChanged;
 
   /// Wie oft der Reisebuch-Tab erneut angetippt wurde, während er aktiv war.
   ///
@@ -165,6 +177,9 @@ class CollectionPage extends ConsumerStatefulWidget {
   /// Lädt die Fakten noch einmal (E-141).
   static const Key retryKey = Key('library-retry');
 
+  /// Die Kennung von „Weiterlesen“, für Tests.
+  static const Key continueKey = Key('library-continue');
+
   /// Die Kennung der Bildlaufliste, für Tests.
   static const Key scrollKey = Key('library-scroll');
 
@@ -200,22 +215,14 @@ class _CollectionPageState extends ConsumerState<CollectionPage> {
   _LibraryView _view = _LibraryView.library;
 
   /// Welcher Fakt im Lesemodus offen ist, als Zahlwert seiner Kennung.
-  ///
-  /// `null` heißt „der erste der Folge". Die Kapitelliste kann ihn nicht
-  /// mitgeben: welcher Fakt der erste ist, hängt an der Sortierung der
-  /// gesammelten Fakten, und die kennt erst der Lesemodus.
   int? _readerFactId;
 
-  /// In welchem Kapitel geblättert wird, oder `null` für den ganzen Band.
-  ///
-  /// Das ist `ctx` der Quelle (`:1837`, `{ type: 'chapter', cat }` in `:1727`).
-  /// Getrennt von [_readerFactId], weil Blättern den Fakt ändert und den
-  /// Zusammenhang nicht.
-  String? _readerCategoryKey;
+  /// Woher der Lesemodus geöffnet wurde und wohin Zurück führt, `readerReturn`
+  /// der Quelle.
+  _LibraryView _readerReturn = _LibraryView.chapters;
 
-  /// Kam der Lesemodus aus „Gemerkt“? Dann führt Zurück in die Bibliothek.
-  /// `readerReturn` der Quelle.
-  bool _readerFromSaved = false;
+  /// Was zuletzt an [CollectionPage.onReadingChanged] ging.
+  bool? _reportedReading;
 
   void _openSaved(Fact fact, {required bool isCollected}) {
     final String? cityKey = libraryCityKeyOf(fact);
@@ -223,14 +230,19 @@ class _CollectionPageState extends ConsumerState<CollectionPage> {
       widget.onOpenUncollected?.call(fact);
       return;
     }
-    setState(() {
-      _openCityKey = cityKey;
-      _readerCategoryKey = null;
-      _readerFactId = fact.id.value;
-      _readerFromSaved = true;
-      _view = _LibraryView.reader;
-    });
+    _openVolumeAt(fact, cityKey);
   }
+
+  /// „Weiterlesen“: die zuletzt offene Seite.
+  void _continueReading(Fact fact) =>
+      _openVolumeAt(fact, libraryCityKeyOf(fact)!);
+
+  void _openVolumeAt(Fact fact, String cityKey) => setState(() {
+    _readerReturn = _openCityKey == null ? _LibraryView.library : _view;
+    _openCityKey = cityKey;
+    _readerFactId = fact.id.value;
+    _view = _LibraryView.reader;
+  });
 
   @override
   void didUpdateWidget(CollectionPage oldWidget) {
@@ -240,13 +252,36 @@ class _CollectionPageState extends ConsumerState<CollectionPage> {
       _openCityKey = null;
       _view = _LibraryView.library;
       _readerFactId = null;
-      _readerCategoryKey = null;
-      _readerFromSaved = false;
+      _readFactId = null;
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    _pageOpen = false;
+    final Widget shown = _shown(context);
+    _reportReading(_pageOpen);
+    return shown;
+  }
+
+  /// Ob dieser Bildaufbau eine Buchseite zeigt. [_view] allein sagt es nicht:
+  /// verschwindet die Seite, steht wieder das Inhaltsverzeichnis da.
+  bool _pageOpen = false;
+
+  void _reportReading(bool reading) {
+    if (_reportedReading == reading) {
+      return;
+    }
+    _reportedReading = reading;
+    // Nach dem Bildaufbau, wie [_noteRead].
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        widget.onReadingChanged?.call(reading);
+      }
+    });
+  }
+
+  Widget _shown(BuildContext context) {
     final FactColors colors = context.factColors;
     // P44d: mit Einband. Regal, Deckel, Kapitel und Leser bekommen ihre
     // Farben von hier, die Aufnäher der Figur nicht.
@@ -289,44 +324,57 @@ class _CollectionPageState extends ConsumerState<CollectionPage> {
     return _library(colors, volumes);
   }
 
-  Widget _library(FactColors colors, List<LibraryVolume>? volumes) =>
-      ColoredBox(
-        color: colors.bg,
-        child: SafeArea(
-          child: SingleChildScrollView(
-            key: CollectionPage.scrollKey,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: <Widget>[
-                LibraryHeaderCard(
-                  collectedCount: ref.watch(collectedFactCountProvider),
-                  cityCount: ref.watch(knownCityCountProvider),
-                  rank: widget.ownRank,
-                  onRankTap: widget.onOpenRanking,
-                  medalsEarned: widget.medalsEarned,
+  Widget _library(FactColors colors, List<LibraryVolume>? volumes) {
+    final shelf = libraryShelfSplit(
+      volumes ?? const <LibraryVolume>[],
+      currentCityKey: widget.currentCityKey,
+    );
+    final Fact? lastRead = ref.watch(lastReadFactProvider);
+    return ColoredBox(
+      color: colors.bg,
+      child: SafeArea(
+        child: SingleChildScrollView(
+          key: CollectionPage.scrollKey,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              LibraryHeaderCard(
+                collectedCount: ref.watch(collectedFactCountProvider),
+                cityCount: ref.watch(knownCityCountProvider),
+                rank: widget.ownRank,
+                onRankTap: widget.onOpenRanking,
+                medalsEarned: widget.medalsEarned,
+              ),
+              ?widget.todaySlot,
+              if (lastRead != null)
+                LibraryContinueRow(
+                  key: CollectionPage.continueKey,
+                  title: _titleOf(lastRead),
+                  onTap: () => _continueReading(lastRead),
                 ),
-                ?widget.todaySlot,
-                if (volumes == null) _loadFailed(colors),
-                LibraryShelfView(
-                  volumes: volumes ?? const <LibraryVolume>[],
-                  onOpenVolume: (LibraryVolume volume) => setState(() {
-                    _openCityKey = volume.cityKey;
-                    _view = _LibraryView.cover;
-                  }),
+              if (volumes == null) _loadFailed(colors),
+              LibraryShelfView(
+                volumes: shelf.onShelf,
+                moreVolumes: shelf.more,
+                onOpenVolume: (LibraryVolume volume) => setState(() {
+                  _openCityKey = volume.cityKey;
+                  _view = _LibraryView.cover;
+                }),
+              ),
+              LibrarySavedSection(onOpen: _openSaved),
+              ?widget.myStoriesSlot,
+              if (widget.medalSlot case final Widget medals)
+                Padding(
+                  key: CollectionPage.medalsKey,
+                  padding: const EdgeInsets.fromLTRB(18, 6, 18, 12),
+                  child: medals,
                 ),
-                LibrarySavedSection(onOpen: _openSaved),
-                ?widget.myStoriesSlot,
-                if (widget.medalSlot case final Widget medals)
-                  Padding(
-                    key: CollectionPage.medalsKey,
-                    padding: const EdgeInsets.fromLTRB(18, 6, 18, 12),
-                    child: medals,
-                  ),
-              ],
-            ),
+            ],
           ),
         ),
-      );
+      ),
+    );
+  }
 
   /// Ohne diesen Satz sähe das leere Regal aus, als wäre nichts gesammelt.
   Widget _loadFailed(FactColors colors) {
@@ -354,7 +402,19 @@ class _CollectionPageState extends ConsumerState<CollectionPage> {
     );
   }
 
+  String _titleOf(Fact fact) =>
+      fact
+          .contentFor(
+            ref.watch(appLanguageProvider).code,
+            fallbackLanguageCode: AppLanguage.fallback.code,
+          )
+          .title ??
+      '';
+
   Widget _cover(LibraryVolume volume) {
+    final Fact? last = ref.watch(lastReadFactProvider);
+    final Fact? lastHere =
+        last != null && libraryCityKeyOf(last) == volume.cityKey ? last : null;
     // Die Kapitelzahl ist eine zweite Abfrage über dieselben Fakten. Solange
     // sie lädt, steht auf der Kachel eine Null; das Cover wartet **nicht**,
     // weil sonst der ganze Deckel für eine von drei Zahlen flackerte.
@@ -368,27 +428,28 @@ class _CollectionPageState extends ConsumerState<CollectionPage> {
     });
     return _step(
       onBack: toShelf,
-      child: SafeArea(
-        child: LibraryCoverView(
-          volume: volume,
-          startedChapters: chapters
-              .where((LibraryChapter chapter) => chapter.isStarted)
-              .length,
-          sealed: widget.sealedCities.contains(volume.cityKey),
-          onFindOnMap: _findOnMap(volume),
-          onReplayIntro: switch ((
-            widget.onReplayIntro,
-            widget.introCities.contains(volume.cityKey),
-          )) {
-            (final ValueChanged<String> replay, true) => () => replay(
-              volume.cityKey,
-            ),
-            _ => null,
-          },
-          readSlot: widget.readSlotFor?.call(volume.cityKey),
-          onBack: toShelf,
-          onOpenChapters: () => setState(() => _view = _LibraryView.chapters),
-        ),
+      // Ohne `SafeArea`: der Deckel läuft bis unter die Statusleiste.
+      child: LibraryCoverView(
+        volume: volume,
+        continueTitle: lastHere == null ? null : _titleOf(lastHere),
+        onContinue: lastHere == null ? null : () => _continueReading(lastHere),
+        startedChapters: chapters
+            .where((LibraryChapter chapter) => chapter.isStarted)
+            .length,
+        sealed: widget.sealedCities.contains(volume.cityKey),
+        onFindOnMap: _findOnMap(volume),
+        onReplayIntro: switch ((
+          widget.onReplayIntro,
+          widget.introCities.contains(volume.cityKey),
+        )) {
+          (final ValueChanged<String> replay, true) => () => replay(
+            volume.cityKey,
+          ),
+          _ => null,
+        },
+        readSlot: widget.readSlotFor?.call(volume.cityKey),
+        onBack: toShelf,
+        onOpenChapters: () => setState(() => _view = _LibraryView.chapters),
       ),
     );
   }
@@ -417,6 +478,7 @@ class _CollectionPageState extends ConsumerState<CollectionPage> {
   Widget _chapters(LibraryVolume volume) => _step(
     onBack: _toCover,
     child: SafeArea(
+      bottom: false,
       child: LibraryChaptersView(
         volume: volume,
         // Auch hier ohne Warten, und mit demselben Grund wie beim Cover: die
@@ -429,10 +491,11 @@ class _CollectionPageState extends ConsumerState<CollectionPage> {
         onBack: _toCover,
         onFindOnMap: _findOnMap(volume),
         onOpenChapter: (String categoryKey) => setState(() {
-          _readerCategoryKey = categoryKey;
-          // Ohne Fakt: der Lesemodus nimmt den ersten seiner Folge. Was der
-          // erste ist, steht in `libraryReaderOrder`.
-          _readerFactId = null;
+          _readerFactId = libraryChapterStartOf(
+            ref.read(libraryReaderOrderProvider(volume.cityKey)),
+            categoryKey,
+          )?.id.value;
+          _readerReturn = _LibraryView.chapters;
           _view = _LibraryView.reader;
         }),
       ),
@@ -456,7 +519,7 @@ class _CollectionPageState extends ConsumerState<CollectionPage> {
   int? _readFactId;
 
   /// Meldet die aufgeschlagene Seite für die Lese-Serie (P60), wie `markRead`
-  /// in `screen-wallet.jsx:1198`.
+  /// der Quelle, und merkt sie sich für „Weiterlesen“ (P123).
   ///
   /// Nach dem Bildaufbau und nicht in ihm: ein Provider, der sich mitten im
   /// `build` ändert, ist in Riverpod ein Fehler. Je Seite einmal, damit ein
@@ -474,19 +537,20 @@ class _CollectionPageState extends ConsumerState<CollectionPage> {
         ref.read(readDaysProvider.notifier).markRead(),
         origin: 'collection.reader.read',
       );
+      _remember(factId);
     });
   }
 
+  void _remember(int factId, {double? offset}) => reportDetached(
+    ref.read(lastReadProvider.notifier).remember(factId, offset: offset),
+    origin: 'collection.reader.last_read',
+  );
+
   Widget _reader(LibraryVolume volume) {
     final List<Fact> order = ref.watch(
-      libraryReaderOrderProvider(
-        LibraryReaderKey(
-          cityKey: volume.cityKey,
-          categoryKey: _readerCategoryKey,
-        ),
-      ),
+      libraryReaderOrderProvider(volume.cityKey),
     );
-    final int? factId = _readerFactId ?? order.firstOrNull?.id.value;
+    final int? factId = _readerFactId;
     final LibraryReaderPage? page = factId == null
         ? null
         : libraryReaderPageOf(order: order, factId: factId);
@@ -494,17 +558,19 @@ class _CollectionPageState extends ConsumerState<CollectionPage> {
     if (page == null) {
       return _chapters(volume);
     }
-    _noteRead(page.fact.id.value);
+    final int shownId = page.fact.id.value;
+    _pageOpen = true;
+    _noteRead(shownId);
+    // Gelesen und nicht beobachtet: gebraucht wird die Stelle nur beim
+    // Aufschlagen.
+    final LastRead? lastRead = ref.read(lastReadProvider);
 
     void close() => setState(() {
       _readerFactId = null;
-      _readerCategoryKey = null;
-      if (_readerFromSaved) {
-        _readerFromSaved = false;
+      _readFactId = null;
+      _view = _readerReturn;
+      if (_readerReturn == _LibraryView.library) {
         _openCityKey = null;
-        _view = _LibraryView.library;
-      } else {
-        _view = _LibraryView.chapters;
       }
     });
     return _step(
@@ -515,6 +581,8 @@ class _CollectionPageState extends ConsumerState<CollectionPage> {
         onBack: close,
         onOpenFact: (FactId id) => setState(() => _readerFactId = id.value),
         moderation: widget.moderation,
+        initialOffset: lastRead?.factId == shownId ? lastRead!.offset : 0,
+        onScrolled: (double offset) => _remember(shownId, offset: offset),
       ),
     );
   }

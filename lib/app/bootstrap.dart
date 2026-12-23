@@ -31,6 +31,7 @@ import 'package:fact_app/features/collection/application/collect_fact_service.da
 import 'package:fact_app/features/collection/application/library_kiosk_look.dart';
 import 'package:fact_app/features/collection/application/library_providers.dart';
 import 'package:fact_app/features/collection/data/repositories/key_value_last_city_count_store.dart';
+import 'package:fact_app/features/collection/data/repositories/key_value_last_read_store.dart';
 import 'package:fact_app/features/collection/data/repositories/supabase_collection_repository.dart';
 import 'package:fact_app/features/creator/application/creator_providers.dart';
 import 'package:fact_app/features/creator/application/place_search_providers.dart';
@@ -464,6 +465,7 @@ List<Override> productionOverrides({
     lastCityCountStoreProvider.overrideWithValue(
       KeyValueLastCityCountStore(preferences),
     ),
+    lastReadStoreProvider.overrideWithValue(KeyValueLastReadStore(preferences)),
     levelUpSeenStoreProvider.overrideWithValue(
       KeyValueLevelUpSeenStore(preferences),
     ),

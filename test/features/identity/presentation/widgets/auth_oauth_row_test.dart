@@ -1,6 +1,10 @@
+import 'package:fact_app/core/localization/app_language.dart';
+import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/theme/app_theme.dart';
 import 'package:fact_app/features/identity/presentation/pages/login_page.dart';
+import 'package:fact_app/features/identity/presentation/widgets/auth_divider.dart';
 import 'package:fact_app/features/identity/presentation/widgets/auth_oauth_row.dart';
+import 'package:fact_app/features/identity/presentation/widgets/auth_oauth_section.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -177,5 +181,48 @@ void main() {
       expect(rects.apple.left, LoginPage.formHorizontalPadding);
       expect(rects.google.right, 390 - LoginPage.formHorizontalPadding);
     });
+  });
+
+  // P123: beide Seiten zeigen die Knöpfe erst, wenn es eine Anmeldung mit
+  // Apple oder Google gibt. Der Schalter ist [AuthOAuthSection.isOffered].
+  group('AuthOAuthSection', () {
+    Future<void> pumpSection(
+      WidgetTester tester,
+      AppLanguage language, {
+      bool? isOffered,
+    }) async {
+      final AppStrings strings = AppStrings.of(language);
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: FactTheme.light(),
+          home: Scaffold(
+            body: isOffered == null
+                ? AuthOAuthSection(strings: strings)
+                : AuthOAuthSection(strings: strings, isOffered: isOffered),
+          ),
+        ),
+      );
+    }
+
+    testWidgets('von sich aus steht nichts da', (tester) async {
+      await pumpSection(tester, AppLanguage.de);
+      expect(find.byType(AuthOAuthRow), findsNothing);
+      expect(find.byType(AuthDivider), findsNothing);
+      expect(tester.getSize(find.byType(AuthOAuthSection)).height, 0);
+    });
+
+    for (final (AppLanguage language, List<String> texts)
+        in <(AppLanguage, List<String>)>[
+          (AppLanguage.de, <String>['ODER', 'Mit Apple', 'Mit Google']),
+          (AppLanguage.en, <String>['OR', 'With Apple', 'With Google']),
+        ]) {
+      testWidgets('eingeschaltet: Trenner und Knöpfe (${language.code}, '
+          'E-125)', (tester) async {
+        await pumpSection(tester, language, isOffered: true);
+        for (final String text in texts) {
+          expect(find.text(text), findsOneWidget, reason: text);
+        }
+      });
+    }
   });
 }

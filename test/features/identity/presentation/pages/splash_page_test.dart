@@ -290,15 +290,15 @@ void main() {
     testWidgets('die Sprachkarten bleiben in ihrer eigenen Sprache', (
       tester,
     ) async {
-      // `screen-auth.jsx:334`: "Subs intentionally not translated". Ein
-      // Sprachwechsel darf diese vier Texte nicht anfassen.
+      // `window.t('splash.langContinue', code)`: jede Karte liest den Untertitel
+      // in ihrer eigenen Sprache. Ein Sprachwechsel ändert die vier Texte nicht.
       await pumpSplash(tester, language: AppLanguage.en);
 
       for (final text in <String>[
         'Deutsch',
-        'Weiter auf Deutsch',
+        'App auf Deutsch',
         'English',
-        'Continue in English',
+        'App in English',
       ]) {
         expect(find.text(text), findsOneWidget, reason: text);
       }
@@ -793,12 +793,6 @@ void main() {
     });
   });
   group('Große Systemschrift', () {
-    /// Der Kopfhörer-Knopf als Fläche, nicht als Text.
-    Finder audioButton() => find.ancestor(
-      of: find.text('🎧'),
-      matching: find.byType(SplashPressable),
-    );
-
     testWidgets('die Wortmarke bleibt bei doppelter Schrift gleich groß', (
       tester,
     ) async {
@@ -831,38 +825,22 @@ void main() {
       expect(tester.getSize(finder).height, greaterThan(normal));
     });
 
-    testWidgets('der Kopfhörer-Knopf tritt bei großer Schrift zurück', (
+    testWidgets('die Zeichen in den Ballons wachsen nicht mit (P123)', (
       tester,
     ) async {
-      // Bei 1.0 bemisst sich der Knopf an seinem Inhalt, soweit die Karten ihn
-      // lassen. Bei 2.0 bindet seine Untergrenze: er wird schmaler als sein
-      // Inhalt, damit die Karten überhaupt noch Platz für Flagge und Abstand
-      // haben. Ohne das lief die innere Zeile der Karte über.
+      // Sie sind ein Bild in einem Ballon fester Größe. Bis P123 wuchsen sie
+      // mit der Schrift und wurden vom Rand des Ballons abgeschnitten.
       await pumpSplash(tester);
-      final audio = tester.renderObject<RenderBox>(audioButton());
-      final normal = audio.size.width;
-      // Beides bei 1.0 abgelesen: die intrinsischen Breiten des Knopfes
-      // wachsen mit der Systemschriftgröße, ein Vergleich über die Umstellung
-      // hinweg wäre also keiner.
-      final normalFloor = audio.getMinIntrinsicWidth(double.infinity);
+      Finder glyph() => find.descendant(
+        of: find.byType(BubblePin).first,
+        matching: find.byType(RichText),
+      );
+      final Size normal = tester.getSize(glyph());
 
-      useTextScale(tester, 2.0);
+      useTextScale(tester, 2);
       await tester.pumpAndSettle();
 
-      final scaled = tester.renderObject<RenderBox>(audioButton());
-      expect(
-        scaled.size.width,
-        scaled.getMinIntrinsicWidth(double.infinity),
-        reason: 'bei 2.0 bindet die Untergrenze des Knopfes',
-      );
-      expect(
-        scaled.size.width,
-        lessThan(scaled.getMaxIntrinsicWidth(double.infinity)),
-        reason: 'er ist damit schmaler als seine Beschriftung in einer Zeile',
-      );
-      // Die Gegenprobe: bei 1.0 ist es die Breite der Karten, die den Knopf
-      // begrenzt, nicht seine eigene Untergrenze.
-      expect(normal, greaterThan(normalFloor));
+      expect(tester.getSize(glyph()), normal);
     });
 
     testWidgets('der Bildschirm läuft bei 1.0 und 2.0 nirgends über', (
@@ -942,6 +920,13 @@ void main() {
       );
     }
 
+    Rect rectOf(WidgetTester tester, String text) => tester.getRect(
+      find.ancestor(
+        of: find.text(text),
+        matching: find.byType(SplashPressable),
+      ),
+    );
+
     testWidgets('die Kartentitel stehen einzeilig', (tester) async {
       // Der Defekt aus dem ersten Gerätelauf. 411 ist das Maß des Emulators
       // (Pixel 8: 1080 Pixel bei Dichte 420), 390 das Rahmenmaß der Quelle
@@ -956,11 +941,17 @@ void main() {
 
     testWidgets('der Zeilenzähler erkennt einen Umbruch', (tester) async {
       // Die Gegenprobe zum Test darüber: ohne sie wäre er auch dann grün, wenn
-      // [renderedLines] immer 1 liefert. 320 Pixel sind für diese Zeile zu
-      // schmal, siehe den Test über die Grenze weiter unten.
-      await pumpWidth(tester, 320);
+      // [renderedLines] immer 1 liefert. Der Satz unter der Wortmarke steht auf
+      // 390 Pixeln in zwei Zeilen.
+      await pumpWidth(tester, 390);
 
-      expect(renderedLines(tester, 'Deutsch'), greaterThan(1));
+      expect(
+        renderedLines(
+          tester,
+          'Geschichten über die Orte um dich herum. Geh hin und sammle sie.',
+        ),
+        greaterThan(1),
+      );
     });
 
     testWidgets('die Karten bekommen ihre min-content-Breite, der Knopf den '
@@ -1026,8 +1017,8 @@ void main() {
 
     testWidgets('alle drei Felder sind gleich hoch', (tester) async {
       // `align-items: stretch`, die Vorgabe eines Flex-Containers: die Rahmen
-      // der drei Felder stehen auf einer Linie, obwohl der Knopf mehr Inhalt
-      // hat als die Karten. Ohne diese Zusicherung überlebte eine Fassung des
+      // der drei Felder stehen auf einer Linie, obwohl die Karten mehr Inhalt
+      // haben als der Knopf. Ohne diese Zusicherung überlebte eine Fassung des
       // Layouts, die jedes Feld nur so hoch macht wie sein Inhalt.
       await pumpWidth(tester, 411);
 
@@ -1037,11 +1028,12 @@ void main() {
 
       expect(german.size.height, audio.size.height);
       expect(english.size.height, audio.size.height);
-      // Die Gegenprobe: von sich aus wären die Karten flacher. Ohne sie wäre
-      // der Test auch dann grün, wenn alle drei denselben Inhalt hätten.
+      // Die Gegenprobe: von sich aus wäre der Knopf flacher (seit P123, die
+      // Untertitel der Karten sind größer). Ohne sie wäre der Test auch dann
+      // grün, wenn alle drei denselben Inhalt hätten.
       expect(
-        german.getMaxIntrinsicHeight(german.size.width),
-        lessThan(audio.getMaxIntrinsicHeight(audio.size.width)),
+        audio.getMaxIntrinsicHeight(audio.size.width),
+        lessThan(german.getMaxIntrinsicHeight(german.size.width)),
       );
     });
 
@@ -1119,36 +1111,53 @@ void main() {
       await pumpWidth(tester, 390);
       expect(flagWidth(), 30, reason: 'Rahmenmaß der Quelle, unverändert');
       // Und "unverändert" heißt hier das ganze Bild und nicht nur die Flagge.
-      // Die drei Zahlen sind **vor** E-36 gemessen worden.
-      expect(fieldOf(tester, 'Deutsch').size.width, 126);
-      expect(fieldOf(tester, '🎧').size.width, 78);
+      // Die Zahlen sind mit den Innenabständen vom Oktober gemessen (P123): je
+      // Karte 4 Pixel weniger als davor, der Knopf bekommt sie.
+      expect(fieldOf(tester, 'Deutsch').size.width, 122);
+      expect(fieldOf(tester, '🎧').size.width, 86);
       expect(renderedLines(tester, 'Audio-Guide'), 2);
 
       await pumpWidth(tester, 360);
       expect(flagWidth(), lessThan(30), reason: 'erst hier gibt sie nach');
     });
 
-    testWidgets('bei 320 Pixeln reicht auch die kleinere Flagge nicht', (
-      tester,
-    ) async {
-      // Die Grenze der Entscheidung, damit niemand sie für allgemein hält.
-      // E-36 löst 360, nicht jedes Format: auf 320 bleiben nach Abzug der
-      // Ränder 276 Pixel, gebraucht werden mit der kleineren Flagge immer noch
-      // 2 × 115,348 + 63,961 + 16 = 310,657. Die Quelle schneidet an dieser
-      // Stelle mit `#root { overflow: hidden }` ab.
+    testWidgets('bei 320 Pixeln steht der Kopfhörer-Knopf unter den Karten, '
+        'und kein Name bricht mittendrin (P123)', (tester) async {
+      // E-36 löst 360, nicht 320: dort reicht auch die kleinere Flagge nicht
+      // für drei Felder nebeneinander. Bis P123 stand dann „Deuts / ch“ da.
       await pumpWidth(tester, 320);
 
-      final row = tester.getSize(find.byType(SplashLanguageRow)).width;
-      final card = fieldOf(tester, 'Deutsch');
-      final audio = fieldOf(tester, '🎧');
-      final needed =
-          2 * card.getMinIntrinsicWidth(double.infinity) +
-          audio.getMinIntrinsicWidth(double.infinity) +
-          2 * 8;
+      final Rect german = rectOf(tester, 'Deutsch');
+      final Rect english = rectOf(tester, 'English');
+      final Rect audio = rectOf(tester, '🎧');
+      expect(german.top, english.top);
+      expect(german.width, english.width);
+      expect(audio.top, german.bottom + 8);
+      expect(audio.left, german.left);
+      expect(audio.right, english.right);
+      expect(renderedLines(tester, 'Deutsch'), 1);
+      expect(renderedLines(tester, 'English'), 1);
+    });
 
-      expect(row, 320 - SplashLayout.regular.contentPadding.horizontal);
-      expect(needed, greaterThan(row));
-      expect(renderedLines(tester, 'Deutsch'), greaterThan(1));
+    testWidgets('bei doppelter Schrift stehen alle drei untereinander, jeder '
+        'Name in einer Zeile (P123)', (tester) async {
+      useTextScale(tester, 2);
+      for (final double width in <double>[390, 320]) {
+        await pumpWidth(tester, width);
+        final Rect german = rectOf(tester, 'Deutsch');
+        final Rect english = rectOf(tester, 'English');
+        final Rect audio = rectOf(tester, '🎧');
+        expect(german.width, width - 2 * 22);
+        expect(english.top, german.bottom + 8);
+        expect(audio.top, english.bottom + 8);
+        for (final String text in <String>[
+          'Deutsch',
+          'English',
+          'Audio-Guide',
+        ]) {
+          expect(renderedLines(tester, text), 1, reason: '$text, $width');
+        }
+      }
     });
   });
 }

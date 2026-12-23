@@ -1,6 +1,7 @@
 import 'package:fact_app/app/account/account_deletion.dart';
 import 'package:fact_app/app/shell/floating_tab_bar.dart';
 import 'package:fact_app/app/shell/mini_player_slot.dart';
+import 'package:fact_app/app/shell/reading_mode.dart';
 import 'package:fact_app/app/shell/shell_anchors.dart';
 import 'package:fact_app/app/shell/shell_tab.dart';
 import 'package:fact_app/app/shell/tab_overview_requests.dart';
@@ -61,6 +62,12 @@ class AppShell extends ConsumerWidget {
       '${ShellTab.values.length} Tabs.',
     );
 
+    // P123, E-82: der Lesemodus füllt den Bildschirm. In jedem anderen Reiter
+    // stehen die Reiter wieder da.
+    final bool reading =
+        navigationShell.currentIndex == ShellTab.collection.index &&
+        ref.watch(readingModeProvider);
+
     final Widget shell = Scaffold(
       extendBody: true,
       // P21b: „Schnitzeljagd fortgesetzt" liegt über jedem Reiter, wie in
@@ -81,16 +88,20 @@ class AppShell extends ConsumerWidget {
       // liegen kann, ohne die Höhe der Leiste zu raten. Siehe `ShellAnchors`.
       bottomNavigationBar: AnchorTarget(
         anchorId: ShellAnchors.bottomBar,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: <Widget>[
-            const MiniPlayerSlot(),
-            FloatingTabBar(
-              current: ShellTab.values[navigationShell.currentIndex],
-              onSelected: (ShellTab tab) => _select(ref, tab),
-            ),
-          ],
-        ),
+        child: reading
+            // Der Rand des Geräts bleibt frei, sonst läge der Fuß der
+            // Buchseite im Gestenstreifen.
+            ? const SafeArea(top: false, child: MiniPlayerSlot())
+            : Column(
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  const MiniPlayerSlot(),
+                  FloatingTabBar(
+                    current: ShellTab.values[navigationShell.currentIndex],
+                    onSelected: (ShellTab tab) => _select(ref, tab),
+                  ),
+                ],
+              ),
       ),
     );
     // P117, J116: an der Wurzel eines Tabs geht die Zurück-Taste von Android

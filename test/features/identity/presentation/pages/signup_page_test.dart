@@ -27,7 +27,6 @@ import 'package:fact_app/features/identity/presentation/widgets/auth_header.dart
 import 'package:fact_app/features/identity/presentation/widgets/auth_notice_box.dart';
 import 'package:fact_app/features/identity/presentation/widgets/city_picker.dart';
 import 'package:fact_app/features/identity/presentation/widgets/password_strength_meter.dart';
-import 'package:fact_app/features/identity/presentation/widgets/signup_progress_bar.dart';
 import 'package:fact_app/features/identity/presentation/widgets/splash_pressable.dart';
 import 'package:fact_app/features/identity/presentation/widgets/username_field.dart';
 import 'package:fact_app/kernel/city_id.dart';
@@ -286,7 +285,7 @@ void main() {
         // PWA (`translations.jsx`).
         'Mit Konto hast du deine Fakten auf jedem Gerät. Was du als Gast gesammelt hast, kommt mit.',
         // Username-Block.
-        'Benutzername',
+        'BENUTZERNAME',
         'z.B. stadtfuchs_m',
         'Sichtbar in der Rangliste, 3 bis 24 Zeichen. Lässt sich später nicht ändern.',
         // Formular.
@@ -304,10 +303,7 @@ void main() {
         'Rom IT',
         'Passau DE',
         'Regensburg DE',
-        // Einwilligung, Knopf, Trenner, Fremdanmeldungen, Fußzeile.
-        'ODER',
-        'Mit Apple',
-        'Mit Google',
+        // Fußzeile.
         'Bereits Mitglied?',
         'Anmelden',
       ]) {
@@ -475,16 +471,8 @@ void main() {
       );
     });
 
-    testWidgets('Trenner und Passwortstärke sind auf Englisch englisch', (
-      tester,
-    ) async {
-      // Der Trenner hat in der Quelle keinen i18n-Schlüssel (E-125). Die
-      // Stärke-Beschriftung hat einen und steht deshalb unten auf Englisch
-      // (P40).
+    testWidgets('die Passwortstärke ist auf Englisch englisch', (tester) async {
       await pumpSignup(tester, language: AppLanguage.en);
-
-      expect(find.text('OR'), findsOneWidget);
-      expect(find.text('ODER'), findsNothing);
 
       await tester.enterText(authFieldInput(1), 'abcdefgA1!');
       await tester.pump();
@@ -497,26 +485,6 @@ void main() {
         tester.widget<TextField>(usernameInput()).controller!.text,
         'goldfuchs_r',
       );
-    });
-
-    testWidgets('die Fortschrittsleiste hat zwei Segmente und keinen '
-        'Zustand', (tester) async {
-      // Beide Segmente sind statisch: das erste immer rot, das zweite immer
-      // leer. Es gibt keinen zweiten Schritt.
-      await pumpSignup(tester);
-
-      final colors = FactColors.light;
-      final segments = tester
-          .widgetList<DecoratedBox>(
-            find.descendant(
-              of: find.byType(SignupProgressBar),
-              matching: find.byType(DecoratedBox),
-            ),
-          )
-          .map((box) => (box.decoration as BoxDecoration).color)
-          .toList();
-
-      expect(segments, <Color>[colors.red, colors.surface3]);
     });
   });
 
@@ -533,7 +501,7 @@ void main() {
       expect(usernameBadge('Bereits vergeben'), findsNothing);
     });
 
-    testWidgets('checking zeigt drei Punkte in Ocker, ohne Farbwechsel am '
+    testWidgets('checking zeigt drei graue Punkte, ohne Farbwechsel am '
         'Rahmen', (tester) async {
       await pumpSignup(tester);
 
@@ -543,7 +511,7 @@ void main() {
       expect(usernameBadge('...'), findsOneWidget);
       expect(
         tester.widget<Text>(usernameBadge('...')).style!.color,
-        UsernameField.checkingColor,
+        FactColors.light.ink2,
       );
       expect(usernameBorderColor(tester), FactColors.light.border2);
 
@@ -1329,28 +1297,6 @@ void main() {
   });
 
   group('Maße', () {
-    testWidgets('die Fortschrittsleiste ist 5 hoch und zweigeteilt', (
-      tester,
-    ) async {
-      // Ein Maßtest mit geladenen Schriften: die beiden Segmente teilen die
-      // Breite abzüglich Innenabstand und Lücke.
-      await pumpSignup(tester);
-
-      final segments = find.descendant(
-        of: find.byType(SignupProgressBar),
-        matching: find.byType(DecoratedBox),
-      );
-      final first = tester.getRect(segments.at(0));
-      final second = tester.getRect(segments.at(1));
-
-      expect(first.height, 5);
-      expect(second.height, 5);
-      expect(first.left, 20);
-      expect(second.right, 390 - 20);
-      expect(second.left - first.right, 5);
-      expect(first.width, second.width);
-    });
-
     testWidgets('der Hero-Titel ist 30 groß, nicht die 32 der Anmeldung', (
       tester,
     ) async {
@@ -1388,7 +1334,6 @@ void main() {
       expect(tester.takeException(), isNull);
       await tester.ensureVisible(find.text('Bereits Mitglied?'));
       await tester.pumpAndSettle();
-      expect(find.text('Mit Google'), findsOneWidget);
     });
   });
 
