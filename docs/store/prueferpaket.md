@@ -33,8 +33,8 @@ und die Prüfung der Supabase-Werte (`lib/app/bootstrap.dart:177,291`).
 | Rätsel | **nein.** Sie hängen an der Akte eines gesammelten Fakts, und die öffnet sich nur direkt nach dem Sammeln (E-259) | `fact_page.dart:1526` |
 | Schnitzeljagd | **nein**, Stationen ab 150 m, Sammeln ab 50 m | `hunt_puzzle_page.dart:166-193` |
 | Geschichte des Tages | ja, ohne Standort, auch als Gast | `20261218090000_daily_feed.sql:132` |
-| Reisebuch, Medaillen, Level, Münzen | ja, mit dem Inhalt des Prüferkontos | Abschnitt 3 |
-| Kiosk ansehen und mit Münzen kaufen | ja, mit Konto und genug Münzen | `kiosk_page.dart:24` |
+| Reisebuch, Medaillen, Level, Coins | ja, mit dem Inhalt des Prüferkontos | Abschnitt 3 |
+| Kiosk ansehen und mit Coins kaufen | ja, mit Konto und genug Coins | `kiosk_page.dart:24` |
 | Rangliste und Spielerkarte | ja, wenn andere Spieler Punkte haben | `20261218110000_ranking_city_week.sql:89-99` |
 | Spieler melden und blockieren | ja, auf der Spielerkarte | `moderation_composition.dart:41-54` |
 | Geschichte melden, Verfasser blockieren | ja, in der Akte eines gemerkten Fakts (Teilansicht) und seit P97 unter jeder Seite im Leser des Reisebuchs | `app_routes.dart:450`, `moderation_composition.dart` (`readerStoryModerationActions`) |
@@ -65,7 +65,7 @@ Mit dem Prüferkonto (Zugangsdaten im Feld für die Anmeldung) geht von überall
 2. Karte: Sie springt zu deinem Standort. Tippe oben auf die Stadt-Pille und wähle München. Ein Ballon zeigt aus der Ferne nur eine Vorschau mit Entfernung und Weg. Die ganze Geschichte gibt es erst vor Ort; diese Sperre ist der Kern der App.
 3. Reisebuch: Fakten, die das Konto in München vor Ort gesammelt hat, mit ganzem Text und Vorlesen. Unter „Gemerkt“ liegen Fakten, die noch nicht gesammelt sind; sie öffnen die Akte mit dem ersten Absatz.
 4. Geschichte des Tages: als Hinweis auf der Karte oder als Zeile im Reisebuch. Raten geht überall.
-5. Profil: Level, Münzen, Medaillen, Rangliste. Im Kiosk kauft man mit Münzen Kleidung für die eigene Figur. Echtes Geld gibt es in FACT nicht, also auch keine In-App-Käufe.
+5. Profil: Level, Coins, Medaillen, Rangliste. Im Kiosk kauft man mit Coins Kleidung für die eigene Figur. Echtes Geld gibt es in FACT nicht, also auch keine In-App-Käufe.
 6. Melden und Blockieren: in der Rangliste auf eine Spielerkarte tippen, dort „Melden“ und „Blockieren“. Für Geschichten: im Reisebuch unter „Gemerkt“ eine Geschichte öffnen, unten „Geschichte melden“ und bei Geschichten von Nutzern „Verfasser blockieren“. Aufheben: Profil, „Rechtliches & Konto“, „Blockierte Personen“.
 7. Meine Geschichten: im Reisebuch, eine eingereichte Geschichte wartet auf die Redaktion.
 8. Konto löschen: [PRÜFEN: Weg nach P79 eintragen]. Bitte dafür ein eigenes neues Konto anlegen, nicht das Prüferkonto löschen.
@@ -151,10 +151,10 @@ Abgeleitet aus dem, was jeder Bildschirm zum Füllen braucht:
 | Damit … | im Konto | Herleitung |
 |---|---|---|
 | Reisebuch, Stadtband und Stempel Inhalt haben | mindestens **12 Fakten vor Ort gesammelt**, aus mehreren Kategorien und Vierteln | Sammlung aus `collected_facts`; Medaille „Sammler“ in Bronze ab 10 bestätigten Sammlungen (`20261218100000_medal_tiers.sql:31-38`) |
-| Rätsel-Medaille und Münzen da sind | **mindestens 5 Rätsel ohne Tipp gelöst**, eins mit Tipp | 10 Münzen ohne Tipp, 3 weniger je Tipp (`20261222090000_puzzle_reward_hints.sql`); Medaille zählt saubere Lösungen |
-| das Level über 1 liegt | ergibt sich: 50 Münzen, 10 Erfahrung und 10 Punkte je Sammlung | `20261023124500_discovery_rewards.sql:60`; Stufen in `20261219090000_kiosk_level_rewards.sql:24` |
-| die Figur etwas trägt | **ein oder zwei Teile im Kiosk gekauft und angelegt** | Preise ab 100 Münzen (`20261219090000_kiosk_level_rewards.sql:249-256`) |
-| der Prüfer selbst kaufen kann | **mindestens 300 Münzen übrig** lassen | billigstes Teil 100, drei Käufe möglich |
+| Rätsel-Medaille und Coins da sind | **mindestens 5 Rätsel ohne Tipp gelöst**, eins mit Tipp | 10 Coins ohne Tipp, 3 weniger je Tipp (`20261222090000_puzzle_reward_hints.sql`); Medaille zählt saubere Lösungen |
+| das Level über 1 liegt | ergibt sich: 50 Coins, 10 Erfahrung und 10 Punkte je Sammlung | `20261023124500_discovery_rewards.sql:60`; Stufen in `20261219090000_kiosk_level_rewards.sql:24` |
+| die Figur etwas trägt | **ein oder zwei Teile im Kiosk gekauft und angelegt** | Preise ab 100 Coins (`20261219090000_kiosk_level_rewards.sql:249-256`) |
+| der Prüfer selbst kaufen kann | **mindestens 300 Coins übrig** lassen | billigstes Teil 100, drei Käufe möglich |
 | Melden und Blockieren an Geschichten erreichbar sind | **drei Fakten gemerkt, nicht gesammelt:** ein redaktioneller Fakt und eine veröffentlichte Geschichte **eines anderen Kontos** | Die Akte ist fern nur über „Gemerkt“ erreichbar; „Verfasser blockieren“ gibt es nur bei Nutzer-Geschichten, das eigene Konto kann man nicht blockieren |
 | „Meine Geschichten“ etwas zeigt | **eine Geschichte in München eingereicht**, Stand „Wird geprüft“, nicht freigeben | `my_stories_section.dart`, `story_state.dart` |
 | die Geschichte des Tages eine Geschichte hat | an mehreren Tagen geantwortet; die Redaktion plant den ganzen Prüfzeitraum ein | `daily_answers`; ohne geplante Geschichte bleibt die Karte leer |
@@ -168,7 +168,7 @@ schließt sie mit der Notiz „Store-Prüfung“ als `dismissed`.
 
 ### Vor jedem Einreichen
 
-Einmal anmelden und durchsehen: Inhalt vollständig, Münzen noch über 300,
+Einmal anmelden und durchsehen: Inhalt vollständig, Coins noch über 300,
 Geschichte des Tages für die nächsten zwei Wochen geplant, Passwort im
 Passwort-Manager gleich dem in beiden Konsolen. Hat ein Prüfer etwas
 verändert (Kauf, Block), ist das kein Fehler. Einen Block hebst du im Profil
@@ -195,9 +195,9 @@ Einverständnis; Passanten möglichst nicht erkennbar.
 | 5 bis 12 s | Bildschirm: App öffnen, Standort-Erklärkarte, Systemabfrage „Beim Verwenden der App“ | Warum die App fragt, nur im Vordergrund |
 | 12 bis 22 s | Karte mit eigenem Punkt, Ballons rundum; einen Ballon in 200 m Entfernung antippen | Vorschau mit Entfernung, „Weg zeigen“ |
 | 22 bis 35 s | Gehen, Entfernung sinkt; ab 150 m hebt sich der Ballon hervor | Die Zahl zählt live herunter |
-| 35 bis 45 s | Unter 50 m: Ballon antippen, Sammel-Animation, Münzen fliegen | Sammeln geht erst hier |
+| 35 bis 45 s | Unter 50 m: Ballon antippen, Sammel-Animation, Coins fliegen | Sammeln geht erst hier |
 | 45 bis 60 s | Die Akte öffnet sich: ganzer Text, kurz Vorlesen antippen | Was aus der Ferne gesperrt ist |
-| 60 bis 72 s | Rätsel zu diesem Fakt lösen, Münzen kommen dazu | Rätsel und Belohnung |
+| 60 bis 72 s | Rätsel zu diesem Fakt lösen, Coins kommen dazu | Rätsel und Belohnung |
 | 72 bis 82 s | Reisebuch: der neue Fakt steht im Band München | Die Sammlung wächst |
 | 82 bis 90 s | Spielen-Tab: Schnitzeljagd starten, erste Station auf der Karte | Schnitzeljagd gibt es, vor Ort |
 
@@ -233,7 +233,7 @@ Was du ausprobieren kannst
 - Ein Konto anlegen und die Bestätigungsmail öffnen. Kommt sie nicht an, sag Bescheid.
 - Die Geschichte des Tages raten. Das geht überall.
 - Die Karte erkunden, oben die Stadt antippen und nach München fliegen.
-- Wenn du in München bist: zu einem Ballon gehen und ihn einsammeln. Danach die Geschichte lesen, das Rätsel lösen, die Münzen im Kiosk ausgeben.
+- Wenn du in München bist: zu einem Ballon gehen und ihn einsammeln. Danach die Geschichte lesen, das Rätsel lösen, die Coins im Kiosk ausgeben.
 - Im Spielen-Tab eine Schnitzeljagd starten (vor Ort).
 - Im Profil Sprache, Schriftgröße und dunkle Darstellung umstellen.
 - In der Rangliste eine Spielerkarte öffnen.

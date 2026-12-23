@@ -25,7 +25,7 @@ gespeichert (D34)]
 ## 3. Gast und Konto
 
 Ohne Konto kannst du Geschichten auf der Karte lesen und auf deinem Gerät
-sammeln. Münzen, Rangliste, Kiosk, Rätsel-Belohnungen und das Einreichen eigener
+sammeln. Coins, Rangliste, Kiosk, Rätsel-Belohnungen und das Einreichen eigener
 Geschichten brauchen ein Konto.
 
 Für ein Konto gibst du eine E-Mail-Adresse an, die dir gehört, und wählst ein
@@ -71,7 +71,7 @@ entfernt bist und die Messung genau genug ist. Nicht erlaubt ist,
 - Fehler der App oder des Servers auszunutzen, statt sie uns zu melden;
 - Sicherheitsvorkehrungen zu umgehen oder auf fremde Konten zuzugreifen.
 
-Bei einem Verstoß dürfen wir Münzen, Punkte und Gesammeltes berichtigen, dich
+Bei einem Verstoß dürfen wir Coins, Punkte und Gesammeltes berichtigen, dich
 aus der Rangliste nehmen oder dein Konto sperren. Wir wählen die mildeste
 Maßnahme, die reicht, und sagen dir, was wir getan haben und warum.
 
@@ -83,16 +83,16 @@ Fakt liegt. Kein Fakt ist es wert, sich oder andere zu gefährden. Die
 Entfernungen und Wege in der App sind Luftlinien oder Hinweise, keine
 geprüften Fußwege.
 
-## 7. Münzen und Gegenstände
+## 7. Coins und Gegenstände
 
-Münzen, Punkte, Level, Medaillen und Gegenstände aus dem Kiosk sind Teil des
+Coins, Punkte, Level, Medaillen und Gegenstände aus dem Kiosk sind Teil des
 Spiels. Sie haben keinen Geldwert, lassen sich nicht gegen Geld kaufen,
 verkaufen oder auszahlen und gehören zu deinem Konto. Du kannst sie nicht auf
 ein anderes Konto übertragen.
 
 Wir dürfen Preise im Kiosk, Belohnungen und Spielregeln für die Zukunft ändern.
 Was du schon bekommen hast, nehmen wir dir deswegen nicht weg; Abschnitt 5
-bleibt davon unberührt. Löschst du dein Konto, verfallen Münzen und
+bleibt davon unberührt. Löschst du dein Konto, verfallen Coins und
 Gegenstände.
 
 ## 8. Eigene Geschichten einreichen

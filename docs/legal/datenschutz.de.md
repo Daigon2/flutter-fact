@@ -55,15 +55,15 @@ Mit Konto speichern wir auf unserem Server:
 | Heimatort (falls gewählt), Sprache der Inhalte | Einstellungen |
 | Zeitzone deines Geräts (zum Beispiel „Europe/Berlin“) | damit „heute“ bei der Geschichte des Tages dein Tag ist |
 | Gesammelte Fakten mit Zeitpunkt und Art (vor Ort gesammelt oder ohne Netz notiert), gemerkte Fakten mit Zeitpunkt | Sammlung, Reisebuch, Stadtfortschritt |
-| Münzen, Erfahrungspunkte, Punkte und der Verlauf, wie du sie bekommen und ausgegeben hast | Spielstand, Level, Rangliste |
-| Im Kiosk gegen Münzen gekaufte und angelegte Gegenstände, Aussehen deiner Figur, Medaillen und die Medaillen auf deiner Karte | Spielerkarte, Figur |
+| Coins, Erfahrungspunkte, Punkte und der Verlauf, wie du sie bekommen und ausgegeben hast | Spielstand, Level, Rangliste |
+| Im Kiosk gegen Coins gekaufte und angelegte Gegenstände, Aussehen deiner Figur, Medaillen und die Medaillen auf deiner Karte | Spielerkarte, Figur |
 | Antworten auf Rätsel (richtig oder falsch, Sprache, Zeitpunkt) und aufgedeckte Tipps | Rätsel, Belohnung |
 | Deine Aktion bei der Geschichte des Tages (gelesen, übersprungen, beantwortet), deine Antwort, ob sie stimmte, Zeitpunkt und Zeitzone | Geschichte des Tages |
 | Eingereichte Geschichten (Abschnitt 6) | Einreichen und Prüfen |
 | Quittungen für jede Aktion, die etwas ändert: Art der Aktion, Zeitpunkt, Ergebnis und eine Prüfsumme der gesendeten Daten | damit eine wiederholte Anfrage (etwa nach Verbindungsabbruch) nichts doppelt bucht |
 | Protokoll bestimmter Handlungen (etwa geänderte Einstellungen, eingereichte Geschichten) | Nachvollziehbarkeit, Missbrauch erkennen |
 
-Münzen und Gegenstände sind Spielgeld. FACT verkauft nichts gegen echtes Geld
+Coins und Gegenstände sind Spielgeld. FACT verkauft nichts gegen echtes Geld
 und verarbeitet keine Zahlungsdaten.
 
 Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO: Wir brauchen diese Daten, um

@@ -105,7 +105,7 @@ Munich,guide,sightseeing,scavenger hunt,riddles,trivia,history,landmarks,Bavaria
 | Primäre Kategorie | **Reisen** | wie bei Google |
 | Sekundäre Kategorie | **Bildung** | „Spiele“ als zweite Kategorie zöge die Unterkategorien für Spiele nach sich |
 | Preis | kostenlos | |
-| In-App-Käufe | keine | keine Bezahl-Abhängigkeit, Münzen nur fürs Spielen |
+| In-App-Käufe | keine | keine Bezahl-Abhängigkeit, Coins nur fürs Spielen |
 | Support-URL (Pflicht) | [PRÜFEN: Hilfe-Seite auf www.fact-guide.com, J81; Text `docs/legal/support.de.md`] | |
 | Marketing-URL | https://www.fact-guide.com | J71 |
 | Datenschutz-URL (Pflicht) | [PRÜFEN: Adresse nach J81] | |
@@ -132,7 +132,7 @@ ein, also auch die Prüfung „höchstens 50 m“ beim Sammeln.
 | Standort, ungefährer Standort | Nein | nein | |
 | Identifikatoren, **Benutzer-ID** | Ja | ja (`UserID`) | Benutzername, öffentliche Kennung, Konto-ID |
 | Nutzerinhalte, **andere Nutzerinhalte** | Ja | ja (`OtherUserContent`) | Eingereichte Geschichten; Meldungen mit Grund und optionalem Satz (P84) |
-| Nutzerinhalte, **Gameplay-Inhalte** | Ja | ja (`GameplayContent`) | Sammlung, Merkliste, Münzen, Punkte, Level, Medaillen, Kiosk, Rätselantworten, Tipps, Antworten auf die Geschichte des Tages, Blocks |
+| Nutzerinhalte, **Gameplay-Inhalte** | Ja | ja (`GameplayContent`) | Sammlung, Merkliste, Coins, Punkte, Level, Medaillen, Kiosk, Rätselantworten, Tipps, Antworten auf die Geschichte des Tages, Blocks |
 | Nutzungsdaten, **Produktinteraktion** | **Ja** | ja (`ProductInteraction`, seit P85) | Gelesen, übersprungen oder beantwortet bei der Geschichte des Tages (`app.daily_answers.action`, gesendet über `submit_daily_action`), Handlungsprotokoll (`private.audit_log`) |
 | Sonstige Daten, **andere Datentypen** | **Ja** | ja (`OtherDataTypes`, seit P85) | Heimatort aus der Liste der FACT-Städte, freiwillig bei der Registrierung (`app.account_preferences.hometown_city_id`); Zeitzone des Geräts für die Geschichte des Tages (`set_daily_timezone`, `app.daily_account_settings.timezone`). Nicht als „ungefährer Standort“ geführt, weil keins von beiden eine Ortung ist: die Stadt wählt man aus einer Liste, die Zeitzone ist eine Geräteeinstellung. So steht es auch bei Google („sonstige Angaben“). [PRÜFEN: falls Apple bei der Prüfung „ungefährer Standort“ erwartet, Manifest und Formular gemeinsam umstellen] |
 | Nutzerinhalte, Kundensupport | Nein | nein | Die Hilfe öffnet eine vorbereitete Mail in der Mail-App; was dann ankommt, verschickt der Nutzer selbst außerhalb der App. [PRÜFEN: Apple nimmt Daten, die außerhalb der App erhoben werden, aus; die vorbereitete Mail mit App-Version liegt an der Grenze] |
@@ -184,6 +184,6 @@ der Registrierung]
 | Vorname, Nachname | Janek Postpischil |
 | Telefon | [PRÜFEN: Nummer, unter der jemand während der Prüfung erreichbar ist] |
 | E-Mail | support@fact-guide.com |
-| Anmeldung erforderlich | Ja, für Sammeln mit Konto, Rätsel mit Münzen, Kiosk und Einreichen |
+| Anmeldung erforderlich | Ja, für Sammeln mit Konto, Rätsel mit Coins, Kiosk und Einreichen |
 | Prüferkonto, Benutzer und Passwort | [PRÜFERKONTO: direkt in App Store Connect eintragen, nie in dieses Repository]; Aufbau in `prueferpaket.md` Abschnitt 3 |
 | Notizen für die Prüfung | englischer Text aus `prueferpaket.md` Abschnitt 2.2, mit dem Link zum Video (Abschnitt 4) |

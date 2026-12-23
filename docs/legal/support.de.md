@@ -35,7 +35,7 @@ Uhrzeit in den Einstellungen auf automatisch.
 ### Ich habe als Gast gesammelt. Ist das weg, wenn ich ein Konto anlege?
 
 Nein. Beim ersten Anmelden übernimmt die App deine Gast-Sammlung in dein Konto.
-Münzen gibt es für diese Funde nicht, weil sie ohne Prüfung vor Ort entstanden
+Coins gibt es für diese Funde nicht, weil sie ohne Prüfung vor Ort entstanden
 sind.
 
 ### Ich bekomme keine Bestätigungs-Mail.
@@ -59,9 +59,9 @@ Nutzungsbedingungen, melden wir uns.
 Schalte im Profil „In der Rangliste zeigen“ aus. Dann stehst du in keiner
 Rangliste mehr, und andere sehen deine Spielerkarte nicht.
 
-### Kann ich Münzen kaufen?
+### Kann ich Coins kaufen?
 
-Nein. Münzen verdienst du nur im Spiel, und sie haben keinen Geldwert. FACT
+Nein. Coins verdienst du nur im Spiel, und sie haben keinen Geldwert. FACT
 kostet nichts und verkauft nichts.
 
 ### Ich habe einen Fehler in einer Geschichte gefunden.
