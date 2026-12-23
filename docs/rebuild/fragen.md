@@ -834,13 +834,21 @@ Nach deinem Ja schreibe ich die Migration.
 
 ## An Janek
 
+### J123 Darf ein verworfener Text noch einmal an den Server gehen?
+**Lage (P118, E-345):** Bricht beim ersten Abschicken die Verbindung ab, weiß die App nicht,
+ob der Text beim Server liegt. Beginnst du danach etwas Neues, fragt sie mit demselben
+Text nach und zieht ihn gleich zurück. War er nie angekommen, geht er dafür einmal hin.
+Die Redaktion bekommt ihn nicht zu sehen.
+
+**Empfehlung, so gebaut:** ja. Abschicken wolltest du ihn ohnehin, und sonst bliebe
+womöglich ein vergessener Entwurf liegen.
+
 ### J118 Sagen, warum der eigene Name fehlt?
 **Lage (P116, E-313):** Steht ein Benutzername inzwischen auf der Verbotsliste, zeigt die
 Geschichte „Ohne Namen“, obwohl der Schalter an ist. Einen Grund nennt die App nicht.
 
-**Empfehlung:** ein Satz dazu, „Dein Benutzername ist nicht mehr erlaubt, deshalb steht er
-hier nicht.“ Englisch: „Your username is no longer allowed, so it isn’t shown here.“
-Noch nicht gebaut.
+**Empfehlung, so gebaut (P118):** ein Satz dazu, „Dein Benutzername ist nicht mehr erlaubt,
+deshalb steht er hier nicht.“ Englisch: „Your username is no longer allowed, so it isn’t shown here.“
 
 ### J117 Soll eine Geschichte warten, wenn die Städteliste nicht lädt?
 **Lage (P116, E-279):** Ohne die Liste weiß die App nicht, in welcher Stadt der Ort liegt.
@@ -866,7 +874,7 @@ no coins.“
 ### J114 Kachel „Seit“ auf dem Buchdeckel?
 **Lage (P115, E-335):** Sie zeigt immer einen Strich, weil die App das Datum nicht kennt.
 
-**Empfehlung, wird gebaut (P118):** weglassen, bis es ein Datum gibt.
+**Empfehlung, so gebaut (P118):** weglassen, bis es ein Datum gibt.
 
 ### J113 „Coins“ oder „Münzen“?
 **Lage (P115):** Auf Deutsch steht beides in der App, beim Rätsel sogar auf einer Seite.

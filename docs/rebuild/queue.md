@@ -483,8 +483,9 @@ und Dairen und nie im Repository. Reihenfolge nach Vorlaufzeit.
 - [ ] **P117 Konto, Funkloch, Zurück-Taste** (Funde aus P115). Bestätigungsmail erneut
   senden (J112), Vorlagen für die Mails (J111), ohne Netz keine falschen Nullen (E-330),
   Satz zu Coins ohne Netz (J115), Zurück erst zur Karte (J116).
-- [ ] **P118 Creator, Reisebuch, Kleinkram** (Funde aus P115 und P116). E-332 bis E-335,
-  E-337, E-248, E-345 und der Satz zum gesperrten Namen (J118).
+- [x] **P118 Creator, Reisebuch, Kleinkram** (E-332 bis E-335, E-337, E-248, E-345,
+  J118). Erledigt am 23.12.2026 (`docs/rebuild/p118-creator-und-reisebuch.md`). Am Gerät
+  noch anzusehen: der Knopf ⓘ auf beiden Karten. Offen: E-346, E-347, J123.
 - [x] **P115 Die echte App am Emulator durchgespielt.** Erledigt am 23.12.2026
   (`docs/rebuild/p115-durchlauf-emulator.md`): mit echten Konten gegen eine lokale
   Supabase, kein Absturz, fünf Fehler behoben (E-325 bis E-329), acht neue notiert.
