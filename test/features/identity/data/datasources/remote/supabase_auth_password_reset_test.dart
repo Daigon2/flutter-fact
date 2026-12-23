@@ -149,6 +149,59 @@ void main() {
     });
   });
 
+  group('Bestätigungsmail noch einmal (P117)', () {
+    test('fragt GoTrue nach der Mail der Registrierung', () async {
+      final SupabaseAuthRemoteDataSource target = source(ok);
+
+      await target.resendConfirmationMail(email: 'jan@example.de');
+
+      final http.Request request = requests.single;
+      expect(request.url.path, endsWith('/resend'));
+      final Map<String, dynamic> body =
+          jsonDecode(request.body) as Map<String, dynamic>;
+      expect(body['type'], 'signup');
+      expect(body['email'], 'jan@example.de');
+      // Wie bei der Registrierung: kein eigener Rücksprung. Der Link öffnet
+      // die „Site URL“ des Projekts.
+      expect(request.url.queryParameters, isNot(contains('redirect_to')));
+    });
+
+    test('zu viele Mails und kein Netz sind zwei Fehler', () async {
+      final SupabaseAuthRemoteDataSource limited = source(
+        (http.Request request) async => reply(request, <String, dynamic>{
+          'code': 429,
+          'error_code': 'over_email_send_rate_limit',
+          'msg':
+              'For security purposes, you can only request this after 42 '
+              'seconds.',
+        }, status: 429),
+      );
+      await expectLater(
+        limited.resendConfirmationMail(email: 'jan@example.de'),
+        throwsA(isA<AuthRateLimited>()),
+      );
+
+      final SupabaseAuthRemoteDataSource offline = source(
+        (_) async => throw http.ClientException('Failed host lookup'),
+      );
+      await expectLater(
+        offline.resendConfirmationMail(email: 'jan@example.de'),
+        throwsA(isA<AuthBackendUnavailable>()),
+      );
+    });
+
+    test('hängt nicht ewig', () async {
+      final SupabaseAuthRemoteDataSource target = source(
+        (http.Request _) => Completer<http.Response>().future,
+        timeout: Duration.zero,
+      );
+      await expectLater(
+        target.resendConfirmationMail(email: 'jan@example.de'),
+        throwsA(isA<AuthBackendUnavailable>()),
+      );
+    });
+  });
+
   group('Link einlösen', () {
     test(
       'ein gültiger Link meldet PASSWORD_RECOVERY und keinen Fehler',

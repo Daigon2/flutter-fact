@@ -65,6 +65,10 @@ class SupabaseAuthRepository implements AuthRepository {
       _remote.requestPasswordReset(email: email);
 
   @override
+  Future<void> resendConfirmationMail({required String email}) =>
+      _remote.resendConfirmationMail(email: email);
+
+  @override
   Stream<AuthFailure> passwordResetLinkFailures() =>
       _remote.passwordResetLinkFailures();
 

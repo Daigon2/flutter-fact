@@ -1,5 +1,6 @@
 import 'dart:async' show unawaited;
 
+import 'package:fact_app/app/account/account_deletion.dart';
 import 'package:fact_app/app/app.dart';
 import 'package:fact_app/app/onboarding/onboarding_providers.dart';
 import 'package:fact_app/app/onboarding/tour_store.dart';
@@ -37,6 +38,9 @@ import 'package:go_router/go_router.dart';
 /// Der Pfad hier spiegelt den Produktionspfad, wie
 /// `docs/engineering/naming-and-files.md` es verlangt.
 void main() {
+  late _Deletion deletion;
+  setUp(() => deletion = _Deletion());
+
   Future<void> pumpApp(
     WidgetTester tester, {
     AppLanguage language = AppLanguage.de,
@@ -67,6 +71,7 @@ void main() {
           // Test endet mit einem offenen Zeitgeber (siehe
           // `challenges_page_test.dart`).
           allFactsProvider.overrideWith((ref) async => facts),
+          accountDeletionProvider.overrideWith(() => deletion),
         ],
         child: const FactApp(),
       ),
@@ -414,6 +419,144 @@ void main() {
     expect(find.byKey(LibraryCoverView.coverKey), findsNothing);
   });
 
+  // P117, J116.
+  group('Zurück-Taste an der Wurzel eines Tabs', () {
+    final List<String> platformCalls = <String>[];
+
+    setUp(() {
+      platformCalls.clear();
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(SystemChannels.platform, (call) async {
+            platformCalls.add(call.method);
+            return null;
+          });
+    });
+    tearDown(
+      () => TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(SystemChannels.platform, null),
+    );
+
+    Future<void> back(WidgetTester tester) async {
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+    }
+
+    bool leftTheApp() => platformCalls.contains('SystemNavigator.pop');
+
+    for (final String tab in <String>['Reisebuch', 'Spielen', 'Profil']) {
+      testWidgets('$tab: erst zur Karte, dann aus der App', (tester) async {
+        await pumpApp(tester);
+        await tester.tap(tabLabel(tab));
+        await tester.pumpAndSettle();
+        expect(currentBranchIndex(tester), isNot(ShellTab.map.index));
+
+        await back(tester);
+        expect(currentBranchIndex(tester), ShellTab.map.index);
+        expect(find.byType(MapPage).hitTestable(), findsOneWidget);
+        expect(leftTheApp(), isFalse);
+
+        await back(tester);
+        expect(leftTheApp(), isTrue);
+      });
+    }
+
+    testWidgets('ein offenes Blatt geht zuerst zu, der Tab bleibt', (
+      tester,
+    ) async {
+      await pumpApp(tester);
+      await tester.tap(tabLabel('Profil'));
+      await tester.pumpAndSettle();
+      unawaited(
+        showModalBottomSheet<void>(
+          context: tester.element(find.byType(ProfilePage)),
+          useRootNavigator: true,
+          builder: (_) => const Text('BLATT'),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('BLATT'), findsOneWidget);
+
+      await back(tester);
+      expect(find.text('BLATT'), findsNothing);
+      expect(currentBranchIndex(tester), ShellTab.profile.index);
+
+      await back(tester);
+      expect(currentBranchIndex(tester), ShellTab.map.index);
+      expect(leftTheApp(), isFalse);
+    });
+
+    testWidgets('eine Seite im Tab geht zuerst zu', (tester) async {
+      await pumpApp(tester);
+      await tester.tap(tabLabel('Profil'));
+      await tester.pumpAndSettle();
+      unawaited(
+        Navigator.of(
+          tester.element(find.byType(ProfilePage)),
+        ).push(MaterialPageRoute<void>(builder: (_) => const Text('SEITE'))),
+      );
+      await tester.pumpAndSettle();
+
+      await back(tester);
+      expect(find.text('SEITE'), findsNothing);
+      expect(currentBranchIndex(tester), ShellTab.profile.index);
+      await back(tester);
+      expect(currentBranchIndex(tester), ShellTab.map.index);
+    });
+
+    testWidgets('das Buch geht erst zu, dann kommt die Karte', (tester) async {
+      await pumpApp(
+        tester,
+        facts: const <Fact>[
+          Fact(
+            id: FactId(1),
+            content: FactText(title: 'Alter Peter'),
+            city: FactCity('München'),
+          ),
+        ],
+      );
+      await tester.tap(tabLabel('Reisebuch'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(LibraryBookSpine.spineKey('muenchen')));
+      await tester.pumpAndSettle();
+
+      await back(tester);
+      expect(find.byKey(LibraryCoverView.coverKey), findsNothing);
+      expect(currentBranchIndex(tester), ShellTab.collection.index);
+      await back(tester);
+      expect(currentBranchIndex(tester), ShellTab.map.index);
+      expect(leftTheApp(), isFalse);
+    });
+
+    testWidgets('während das Konto gelöscht wird, tut die Taste nichts', (
+      tester,
+    ) async {
+      await pumpApp(tester);
+      await tester.tap(tabLabel('Profil'));
+      await tester.pumpAndSettle();
+      deletion.show(AccountDeletionStatus.offline);
+      await tester.pumpAndSettle();
+      expect(find.text('Dein Konto besteht noch'), findsOneWidget);
+
+      await back(tester);
+      expect(currentBranchIndex(tester), ShellTab.profile.index);
+      expect(leftTheApp(), isFalse);
+    });
+
+    testWidgets(
+      'auf dem iPhone bleibt alles, wie es war',
+      (tester) async {
+        await pumpApp(tester);
+        await tester.tap(tabLabel('Profil'));
+        await tester.pumpAndSettle();
+
+        await back(tester);
+        expect(currentBranchIndex(tester), ShellTab.profile.index);
+        expect(leftTheApp(), isTrue);
+      },
+      variant: TargetPlatformVariant.only(TargetPlatform.iOS),
+    );
+  });
+
   group('Freiraum unter dem Inhalt', () {
     testWidgets('der Rumpf bekommt unten so viel Platz wie die Leiste hoch '
         'ist', (tester) async {
@@ -427,4 +570,15 @@ void main() {
       expect(MediaQuery.paddingOf(pageContext).bottom, barHeight);
     });
   });
+}
+
+/// Ein Löschen, dessen Stand der Test vorgibt.
+class _Deletion extends AccountDeletionNotifier {
+  @override
+  AccountDeletionStatus build() => AccountDeletionStatus.idle;
+
+  void show(AccountDeletionStatus status) => state = status;
+
+  @override
+  Future<void> settlePending() async {}
 }

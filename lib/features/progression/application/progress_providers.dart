@@ -1,5 +1,7 @@
+import 'package:fact_app/core/async/detached_work.dart';
 import 'package:fact_app/features/progression/domain/entities/progress_snapshot.dart';
 import 'package:fact_app/features/progression/domain/level.dart';
+import 'package:fact_app/features/progression/domain/repositories/last_standing_store.dart';
 import 'package:fact_app/features/progression/domain/repositories/progress_repository.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -26,20 +28,40 @@ final progressionAccountProvider = Provider<String?>((ref) => null);
 final progressProvider = AsyncNotifierProvider.autoDispose
     .family<ProgressNotifier, ProgressSnapshot, String?>(ProgressNotifier.new);
 
-/// Der Stand, den die Karte anzeigt: bis zur ersten Antwort und bei einem
-/// Fehler der zuletzt bekannte, sonst 0. Eine Münzpille, die flackert oder
-/// einen Fehler zeigt, hilft niemandem.
-final shownProgressProvider = Provider<ProgressSnapshot>(
-  (ref) =>
-      ref
-          .watch(progressProvider(ref.watch(progressionAccountProvider)))
-          .value ??
-      ProgressSnapshot.zero,
+/// Der letzte bekannte Stand je Konto. Die Komposition setzt den
+/// Gerätespeicher ein.
+final lastStandingStoreProvider = Provider<LastStandingStore>(
+  (ref) => InMemoryLastStandingStore(),
 );
 
-/// Das Level zum angezeigten Stand.
-final shownLevelProvider = Provider<LevelInfo>(
-  (ref) => levelForXp(ref.watch(shownProgressProvider).xp),
+/// Der Stand, wie die Oberfläche ihn zeigen darf: vom Server, sonst der letzte
+/// bekannte vom Gerät, sonst `null` für „unbekannt“ (P117, E-330).
+///
+/// `null` heißt nicht 0. Wer eine Zahl zeigt, zeigt dann einen Strich. Ein
+/// Gast steht wirklich bei 0.
+final knownProgressProvider = Provider<ProgressSnapshot?>((ref) {
+  final String? account = ref.watch(progressionAccountProvider);
+  final ProgressSnapshot? current = ref.watch(progressProvider(account)).value;
+  return current ??
+      (account == null
+          ? ProgressSnapshot.zero
+          : ref.watch(lastStandingStoreProvider).readProgress(account));
+});
+
+/// Ob der gezeigte Stand gerade nicht vom Server bestätigt ist, weil das Laden
+/// scheiterte. Während des ersten Ladens `false`.
+final progressLoadFailedProvider = Provider<bool>(
+  (ref) => ref
+      .watch(progressProvider(ref.watch(progressionAccountProvider)))
+      .hasError,
+);
+
+/// Das Level zu [knownProgressProvider], `null` wenn unbekannt.
+final knownLevelProvider = Provider<LevelInfo?>(
+  (ref) => switch (ref.watch(knownProgressProvider)?.xp) {
+    null => null,
+    final int xp => levelForXp(xp),
+  },
 );
 
 /// Hält den Stand und übernimmt die Antwort eines Sammelns.
@@ -56,7 +78,29 @@ class ProgressNotifier extends AsyncNotifier<ProgressSnapshot> {
     if (account == null) {
       return ProgressSnapshot.zero;
     }
-    return ref.watch(progressRepositoryProvider).read(account);
+    final ProgressSnapshot progress = await ref
+        .watch(progressRepositoryProvider)
+        .read(account);
+    _remember(progress);
+    return progress;
+  }
+
+  /// Hält [progress] für einen Start ohne Netz fest (P117, E-330).
+  ///
+  /// Nur solange das Konto noch angemeldet ist: eine Antwort, die nach dem
+  /// Abmelden kommt, schriebe sonst zurück, was `wipeAccountData` eben
+  /// gelöscht hat.
+  void _remember(ProgressSnapshot progress) {
+    final String? account = this.account;
+    if (account == null ||
+        !ref.mounted ||
+        ref.read(progressionAccountProvider) != account) {
+      return;
+    }
+    reportDetached(
+      ref.read(lastStandingStoreProvider).writeProgress(account, progress),
+      origin: 'progression.last_progress',
+    );
   }
 
   /// Übernimmt, was der Server nach einer Buchung meldet.
@@ -68,9 +112,7 @@ class ProgressNotifier extends AsyncNotifier<ProgressSnapshot> {
     required int xp,
     required int score,
   }) {
-    state = AsyncData<ProgressSnapshot>(
-      ProgressSnapshot(coinBalance: coinBalance, xp: xp, score: score),
-    );
+    _set(ProgressSnapshot(coinBalance: coinBalance, xp: xp, score: score));
   }
 
   /// Übernimmt das Guthaben nach einem Kauf im Kiosk (P44b), XP und Punkte
@@ -81,12 +123,17 @@ class ProgressNotifier extends AsyncNotifier<ProgressSnapshot> {
       ref.invalidateSelf();
       return;
     }
-    state = AsyncData<ProgressSnapshot>(
+    _set(
       ProgressSnapshot(
         coinBalance: coinBalance,
         xp: current.xp,
         score: current.score,
       ),
     );
+  }
+
+  void _set(ProgressSnapshot progress) {
+    state = AsyncData<ProgressSnapshot>(progress);
+    _remember(progress);
   }
 }

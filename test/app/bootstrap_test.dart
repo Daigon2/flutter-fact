@@ -26,6 +26,8 @@ import 'package:fact_app/features/city/domain/repositories/city_repository.dart'
 import 'package:fact_app/features/city/domain/value_objects/city_point.dart';
 import 'package:fact_app/features/collection/application/collect_fact_service.dart';
 import 'package:fact_app/features/collection/application/library_kiosk_look.dart';
+import 'package:fact_app/features/collection/application/library_providers.dart';
+import 'package:fact_app/features/collection/data/repositories/key_value_last_city_count_store.dart';
 import 'package:fact_app/features/creator/application/creator_providers.dart';
 import 'package:fact_app/features/daily/application/daily_providers.dart';
 import 'package:fact_app/features/daily/data/key_value_daily_guest_store.dart';
@@ -45,6 +47,7 @@ import 'package:fact_app/features/facts/domain/entities/fact.dart';
 import 'package:fact_app/features/facts/domain/repositories/fact_repository.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_id.dart';
 import 'package:fact_app/features/identity/data/key_value_first_launch_store.dart';
+import 'package:fact_app/features/identity/data/key_value_last_username_store.dart';
 import 'package:fact_app/features/identity/data/password_reset_link.dart';
 import 'package:fact_app/features/identity/domain/entities/auth_session.dart';
 import 'package:fact_app/features/identity/domain/first_launch_store.dart';
@@ -56,6 +59,8 @@ import 'package:fact_app/features/moderation/domain/moderation.dart';
 import 'package:fact_app/features/progression/application/kiosk_providers.dart';
 import 'package:fact_app/features/progression/application/leaderboard_providers.dart';
 import 'package:fact_app/features/progression/application/progress_providers.dart';
+import 'package:fact_app/features/progression/data/key_value_last_standing_store.dart';
+import 'package:fact_app/features/progression/domain/entities/progress_snapshot.dart';
 import 'package:fact_app/features/puzzles/application/puzzle_providers.dart';
 import 'package:fact_app/features/settings/application/appearance_providers.dart';
 import 'package:fact_app/features/settings/application/audio_mode_providers.dart';
@@ -80,6 +85,7 @@ import 'package:fact_app/services/location/device_position.dart';
 import 'package:fact_app/services/location/geolocator_location_service.dart';
 import 'package:fact_app/services/location/location_providers.dart';
 import 'package:fact_app/services/location/location_service.dart';
+import 'package:fact_app/services/reachability/server_reachability.dart';
 import 'package:fact_app/services/share/link_sharer.dart';
 import 'package:fact_app/services/share/share_plus_link_sharer.dart';
 import 'package:fact_app/services/share/share_providers.dart';
@@ -743,6 +749,35 @@ void main() {
       addTearDown(container.dispose);
 
       expect(container.read(tourStoreProvider).hasSeenTour(), isTrue);
+    });
+
+    test('fragt für die Erreichbarkeit den Server aus der Konfiguration '
+        '(P117)', () async {
+      final container = ProviderContainer(overrides: _overrides());
+      addTearDown(container.dispose);
+      // Ohne `--dart-define` gibt es keinen Server, also auch keine Antwort.
+      // Die Vorgabe des Providers sagte `true`.
+      expect(await container.read(serverProbeProvider)(), isFalse);
+    });
+
+    test('bindet den letzten bekannten Stand an den Speicher (P117)', () {
+      final container = ProviderContainer(
+        overrides: _overrides(
+          preferences: InMemoryKeyValueStore(<String, Object>{
+            KeyValueLastStandingStore.progressKeyFor('u'): '5,6,7',
+            KeyValueLastUsernameStore.storageKeyFor('u'): 'janek',
+            KeyValueLastCityCountStore.storageKeyFor('u'): '4',
+          }),
+        ),
+      );
+      addTearDown(container.dispose);
+
+      expect(
+        container.read(lastStandingStoreProvider).readProgress('u'),
+        const ProgressSnapshot(coinBalance: 5, xp: 6, score: 7),
+      );
+      expect(container.read(lastUsernameStoreProvider).read('u'), 'janek');
+      expect(container.read(lastCityCountStoreProvider).read('u'), 4);
     });
 
     test('bindet cityIntroSeenStoreProvider an den Speicher (P43)', () {

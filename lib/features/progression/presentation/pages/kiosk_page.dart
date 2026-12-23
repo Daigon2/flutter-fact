@@ -110,7 +110,7 @@ class _KioskPageState extends ConsumerState<KioskPage> {
               colors: colors,
               coins: account == null
                   ? null
-                  : ref.watch(shownProgressProvider).coinBalance,
+                  : ref.watch(knownProgressProvider)?.coinBalance,
               onClose: widget.onClose,
             ),
             Expanded(
@@ -1015,8 +1015,10 @@ class _BuySheet extends ConsumerWidget {
     final String name = _nameOf(strings, item.key, item.label);
     final int level = catalog?.level ?? 1;
     final int? lock = kioskLevelLockOf(item, level: level);
-    final int coins = ref.watch(shownProgressProvider).coinBalance;
-    final int missing = account == null || item.owned
+    // Ist der Münzstand unbekannt, fehlt auch nichts Bestimmtes: der Knopf
+    // bleibt, und der Server entscheidet (P117, E-330).
+    final int? coins = ref.watch(knownProgressProvider)?.coinBalance;
+    final int missing = account == null || item.owned || coins == null
         ? 0
         : (item.price - coins).clamp(0, item.price);
     final KioskFailure? failure = purchase.failure;
@@ -1035,6 +1037,8 @@ class _BuySheet extends ConsumerWidget {
         (missing / coinsPerStory).ceil(),
         params: <String, String>{'coins': '$missing'},
       );
+    } else if (coins == null) {
+      status = strings.text('kiosk.balanceUnknown');
     } else {
       status = strings.text(
         'kiosk.balanceLine',

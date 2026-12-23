@@ -226,7 +226,8 @@ class _MapLevelInfo extends StatelessWidget {
     required this.onShowAll,
   });
 
-  final int xp;
+  /// `null` heißt unbekannt (P117): dann steht nur ein Satz dazu.
+  final int? xp;
   final AppStrings strings;
   final bool isDark;
 
@@ -238,6 +239,15 @@ class _MapLevelInfo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final int? xp = this.xp;
+    if (xp == null) {
+      return _withShowAll(
+        Text(
+          strings.text('map.levelPop.unknown'),
+          style: FactTypography.bodyText.copyWith(fontSize: 14, height: 1.45),
+        ),
+      );
+    }
     final LevelInfo info = levelForXp(xp);
     final LevelTier tier = levelTierFor(info.level);
     final int? left = storiesToNextLevel(xp);
@@ -250,45 +260,59 @@ class _MapLevelInfo extends StatelessWidget {
               'name': _name(levelTierFor(info.level + 1)),
             },
           );
+    return _withShowAll(
+      Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Row(
+            spacing: 8,
+            children: <Widget>[
+              ExcludeSemantics(
+                child: Text(tier.icon, style: const TextStyle(fontSize: 22)),
+              ),
+              Flexible(
+                child: Text(
+                  strings.text(
+                    'map.levelPop.title',
+                    params: <String, String>{
+                      'n': '${info.level}',
+                      'name': _name(tier),
+                    },
+                  ),
+                  style: FactTypography.emphasis.copyWith(fontSize: 16),
+                ),
+              ),
+            ],
+          ),
+          // `margin: '10px 0 8px'`.
+          const SizedBox(height: 10),
+          MapInfoProgressBar(percent: info.percent, isDark: isDark),
+          const SizedBox(height: 8),
+          Text(
+            progress,
+            style: FactTypography.bodyText.copyWith(fontSize: 14, height: 1.45),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _withShowAll(Widget body) {
+    final VoidCallback? showAll = onShowAll;
+    if (showAll == null) {
+      return body;
+    }
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        Row(
-          spacing: 8,
-          children: <Widget>[
-            ExcludeSemantics(
-              child: Text(tier.icon, style: const TextStyle(fontSize: 22)),
-            ),
-            Flexible(
-              child: Text(
-                strings.text(
-                  'map.levelPop.title',
-                  params: <String, String>{
-                    'n': '${info.level}',
-                    'name': _name(tier),
-                  },
-                ),
-                style: FactTypography.emphasis.copyWith(fontSize: 16),
-              ),
-            ),
-          ],
-        ),
-        // `margin: '10px 0 8px'`.
+        body,
         const SizedBox(height: 10),
-        MapInfoProgressBar(percent: info.percent, isDark: isDark),
-        const SizedBox(height: 8),
-        Text(
-          progress,
-          style: FactTypography.bodyText.copyWith(fontSize: 14, height: 1.45),
+        _MapInfoAction(
+          label: '${strings.text('map.levelPop.all')} ›',
+          onPressed: showAll,
         ),
-        if (onShowAll != null) ...<Widget>[
-          const SizedBox(height: 10),
-          _MapInfoAction(
-            label: '${strings.text('map.levelPop.all')} ›',
-            onPressed: onShowAll!,
-          ),
-        ],
       ],
     );
   }

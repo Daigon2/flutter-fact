@@ -13,7 +13,9 @@ class MapCoinPill extends StatelessWidget {
   final MapChromePalette palette;
 
   /// Der angezeigte Münzstand.
-  final int coins;
+  ///
+  /// `null` heißt unbekannt (P117, E-330): dann steht ein Strich da.
+  final int? coins;
 
   @override
   Widget build(BuildContext context) {
@@ -74,7 +76,7 @@ class MapCoinPill extends StatelessWidget {
             // `gap: 5`, `:712`.
             const SizedBox(width: 5),
             Text(
-              '$coins',
+              '${coins ?? '–'}',
               // `fontWeight: 900, fontSize: 13`, `:727`; Farbe siehe
               // [MapChromePalette.coinText].
               style: FactTypography.emphasis.copyWith(

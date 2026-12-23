@@ -10,6 +10,7 @@ import 'package:fact_app/features/city/application/city_providers.dart';
 import 'package:fact_app/features/city/domain/entities/city.dart';
 import 'package:fact_app/features/identity/presentation/formatting/auth_failure_text.dart';
 import 'package:fact_app/features/identity/presentation/navigation/return_to_origin.dart';
+import 'package:fact_app/features/identity/presentation/notifiers/confirmation_mail_notifier.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/first_launch_providers.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/signup_notifier.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/username_check_notifier.dart';
@@ -23,6 +24,7 @@ import 'package:fact_app/features/identity/presentation/widgets/auth_notice_box.
 import 'package:fact_app/features/identity/presentation/widgets/auth_oauth_row.dart';
 import 'package:fact_app/features/identity/presentation/widgets/auth_top_glow.dart';
 import 'package:fact_app/features/identity/presentation/widgets/city_picker.dart';
+import 'package:fact_app/features/identity/presentation/widgets/confirmation_mail_resend.dart';
 import 'package:fact_app/features/identity/presentation/widgets/password_strength_meter.dart';
 import 'package:fact_app/features/identity/presentation/widgets/reveal_auth_message.dart';
 import 'package:fact_app/features/identity/presentation/widgets/signup_progress_bar.dart';
@@ -153,6 +155,9 @@ class _SignupPageState extends ConsumerState<SignupPage> {
   /// Die Meldung über dem Formular, für [revealAuthMessage].
   final GlobalKey _message = GlobalKey();
 
+  /// Die abgeschickte Adresse, siehe [ConfirmationMailResend.address].
+  String _submitted = '';
+
   /// Der Tipp auf „Datenschutzerklärung“ in der Einwilligung (P72). Ein
   /// Erkenner im Span braucht einen Besitzer, der ihn freigibt; das ist dieser
   /// Zustand.
@@ -215,6 +220,12 @@ class _SignupPageState extends ConsumerState<SignupPage> {
   void _submit() => unawaited(_signUp());
 
   Future<void> _signUp() async {
+    if (!ref.read(signupProvider).isLoading) {
+      _submitted = _email.text;
+      if (!ref.read(confirmationMailProvider).isLoading) {
+        ref.invalidate(confirmationMailProvider);
+      }
+    }
     final signedIn = await ref
         .read(signupProvider.notifier)
         .submit(
@@ -408,9 +419,14 @@ class _SignupPageState extends ConsumerState<SignupPage> {
           if (submission case AsyncData<SignupStatus>(
             value: SignupStatus.emailConfirmationPending,
           ))
-            AuthNoticeBox(
+            Column(
               key: _message,
-              message: strings.text('signup.confirmEmailHint'),
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                AuthNoticeBox(message: strings.text('signup.confirmEmailHint')),
+                // P117, J112.
+                ConfirmationMailResend(address: _submitted),
+              ],
             ),
           UsernameField(
             controller: _username,

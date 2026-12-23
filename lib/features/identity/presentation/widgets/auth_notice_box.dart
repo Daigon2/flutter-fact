@@ -1,3 +1,5 @@
+import 'package:fact_app/core/theme/colors.dart';
+import 'package:fact_app/core/theme/readable_ink.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:flutter/widgets.dart';
 
@@ -72,7 +74,12 @@ class AuthNoticeBox extends StatelessWidget {
           '$prefix$message',
           style: FactTypography.bodyText.copyWith(
             fontSize: fontSize,
-            color: textColor,
+            color: readableInkOn(
+              textColor,
+              grounds: <Color>[
+                Color.alphaBlend(background, context.factColors.bg),
+              ],
+            ),
           ),
         ),
       ),

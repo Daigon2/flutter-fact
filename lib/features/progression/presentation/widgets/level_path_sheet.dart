@@ -90,8 +90,10 @@ class _LevelPathSheetState extends ConsumerState<LevelPathSheet> {
   @override
   Widget build(BuildContext context) {
     final AppStrings strings = ref.watch(appStringsProvider);
-    final int xp = ref.watch(shownProgressProvider).xp;
-    final int level = levelForXp(xp).level;
+    // `null`, solange der Stand unbekannt ist: dann steht an keiner Zeile, ob
+    // sie erreicht ist (P117, E-330).
+    final int? xp = ref.watch(knownProgressProvider)?.xp;
+    final int? level = xp == null ? null : levelForXp(xp).level;
     final FactColors colors = context.factColors;
     final String? account = ref.watch(progressionAccountProvider);
     // P44b: Münzen je Level vom Server, nur mit Konto (Gäste bekommen keine
@@ -259,11 +261,11 @@ class LevelPathRow extends StatelessWidget {
   /// Das Level dieser Zeile.
   final LevelTier tier;
 
-  /// Die eigene XP-Zahl.
-  final int xp;
+  /// Die eigene XP-Zahl, `null` wenn unbekannt.
+  final int? xp;
 
-  /// Das eigene Level.
-  final int currentLevel;
+  /// Das eigene Level, `null` wenn unbekannt.
+  final int? currentLevel;
 
   /// Texte der aktiven Sprache.
   final AppStrings strings;
@@ -282,10 +284,15 @@ class LevelPathRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final FactColors colors = context.factColors;
-    final bool done = tier.level <= currentLevel;
+    final int? currentLevel = this.currentLevel;
+    final int? xp = this.xp;
+    final bool known = currentLevel != null && xp != null;
+    final bool done = known && tier.level <= currentLevel;
     final bool current = tier.level == currentLevel;
-    final bool next = tier.level == currentLevel + 1;
-    final int stories = storiesUntilLevel(xp: xp, level: tier.level);
+    final bool next = known && tier.level == currentLevel + 1;
+    final int stories = known
+        ? storiesUntilLevel(xp: xp, level: tier.level)
+        : 0;
     final bool isLast = tier.level == levelTiers.length;
 
     Widget disc = Container(
@@ -317,7 +324,7 @@ class LevelPathRow extends StatelessWidget {
         textScaler: TextScaler.noScaling,
       ),
     );
-    if (!done && !next) {
+    if (known && !done && !next) {
       disc = Opacity(
         opacity: 0.6,
         child: ColorFiltered(
@@ -343,7 +350,7 @@ class LevelPathRow extends StatelessWidget {
                       width: 3,
                       constraints: const BoxConstraints(minHeight: 18),
                       decoration: BoxDecoration(
-                        color: tier.level < currentLevel
+                        color: known && tier.level < currentLevel
                             ? const Color(0xFFD4A017)
                             : colors.border2,
                         borderRadius: const BorderRadius.all(
@@ -408,21 +415,22 @@ class LevelPathRow extends StatelessWidget {
                         ),
                     ],
                   ),
-                  const SizedBox(height: 2),
-                  Text(
-                    done
-                        ? strings.text('level.reached')
-                        : strings.text(
-                            stories == 1
-                                ? 'level.storiesToGo.one'
-                                : 'level.storiesToGo.other',
-                            params: <String, String>{'n': '$stories'},
-                          ),
-                    style: FactTypography.bodyText.copyWith(
-                      fontSize: 13,
-                      color: colors.ink3Text,
+                  if (known) const SizedBox(height: 2),
+                  if (known)
+                    Text(
+                      done
+                          ? strings.text('level.reached')
+                          : strings.text(
+                              stories == 1
+                                  ? 'level.storiesToGo.one'
+                                  : 'level.storiesToGo.other',
+                              params: <String, String>{'n': '$stories'},
+                            ),
+                      style: FactTypography.bodyText.copyWith(
+                        fontSize: 13,
+                        color: colors.ink3Text,
+                      ),
                     ),
-                  ),
                   if (tier.level >= 2) ...<Widget>[
                     const SizedBox(height: 6),
                     Wrap(

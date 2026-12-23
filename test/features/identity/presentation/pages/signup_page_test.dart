@@ -13,6 +13,7 @@ import 'package:fact_app/features/discovery/presentation/pages/map_page.dart';
 import 'package:fact_app/features/identity/domain/failures/auth_failure.dart';
 import 'package:fact_app/features/identity/domain/first_launch_store.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/auth_providers.dart';
+import 'package:fact_app/features/identity/presentation/notifiers/confirmation_mail_notifier.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/first_launch_providers.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/username_check_notifier.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/username_suggestion.dart';
@@ -66,6 +67,7 @@ void main() {
 
   late InMemoryFirstLaunchStore firstLaunch;
   late FakeAuthRepository auth;
+  DateTime now = DateTime.utc(2026, 12, 23, 12);
   late _Cities cities;
   late FakeLinkOpener links;
 
@@ -118,6 +120,7 @@ void main() {
         cityRepositoryProvider.overrideWithValue(cities),
         randomIndexProvider.overrideWithValue((_) => suggestionIndex),
         linkOpenerProvider.overrideWithValue(links),
+        confirmationMailClockProvider.overrideWithValue(() => now),
       ],
       child: const FactApp(),
     );
@@ -1084,6 +1087,27 @@ void main() {
       await submit(tester);
       expectInView(tester, find.byType(AuthNoticeBox));
     });
+  });
+
+  // P117, J112: die erste Mail ging eben raus, und GoTrue schickt an dieselbe
+  // Adresse frühestens nach einer Minute wieder.
+  testWidgets('unter dem Hinweis auf die Mail lässt sie sich nach einer Minute '
+      'noch einmal senden', (tester) async {
+    auth.signUpCreatesSession = false;
+    await pumpSignup(tester);
+    await fillForm(tester, email: ' jan@example.de ');
+    await submit(tester);
+
+    expect(find.text('Noch einmal senden in 60 s'), findsOneWidget);
+    expectInView(tester, find.text('Noch einmal senden in 60 s'));
+
+    now = now.add(const Duration(minutes: 1));
+    await tester.pump(const Duration(seconds: 1));
+    await tapText(tester, 'Mail noch einmal senden');
+
+    expect(auth.confirmationMails, <String>['jan@example.de']);
+    expect(find.textContaining('kommt gleich eine neue Mail'), findsOneWidget);
+    expect(find.text('Noch einmal senden in 60 s'), findsOneWidget);
   });
 
   group('Registrieren', () {

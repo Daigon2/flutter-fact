@@ -45,6 +45,9 @@ import 'package:fact_app/features/facts/domain/entities/fact.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_coordinates.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_id.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_text.dart';
+import 'package:fact_app/features/progression/application/progress_providers.dart';
+import 'package:fact_app/features/progression/domain/entities/progress_snapshot.dart';
+import 'package:fact_app/features/progression/domain/repositories/progress_repository.dart';
 import 'package:fact_app/map/application/map_host_providers.dart';
 import 'package:fact_app/map/domain/map_camera.dart';
 import 'package:fact_app/map/domain/map_camera_intent.dart';
@@ -57,6 +60,7 @@ import 'package:fact_app/map/domain/map_screen_point.dart';
 import 'package:fact_app/map/domain/map_viewport.dart';
 import 'package:fact_app/services/location/device_position.dart';
 import 'package:fact_app/services/location/location_providers.dart';
+import 'package:fact_app/services/reachability/server_reachability.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -133,9 +137,16 @@ void main() {
     bool sparkle = false,
     FakeWalkingRoutes? walkingRoutes,
     DateTime Function() wayClock = DateTime.now,
+    String? account,
+    bool Function()? online,
   }) {
     final ProviderContainer container = ProviderContainer(
       overrides: [
+        progressionAccountProvider.overrideWithValue(account),
+        progressRepositoryProvider.overrideWithValue(const _NoProgress()),
+        serverProbeProvider.overrideWithValue(
+          () async => online?.call() ?? true,
+        ),
         wayRouteClockProvider.overrideWithValue(wayClock),
         walkingRoutesProvider.overrideWithValue(walkingRoutes),
         if (activeHunt != null) ...[
@@ -597,6 +608,95 @@ void main() {
       await tester.pump();
 
       expect(collected, <String>['7']);
+    });
+  });
+
+  group('Sammeln ohne Netz (P117, E-336)', () {
+    const String hint =
+        'Ohne Netz kommt der Fund ins Reisebuch, Coins gibt es dafür nicht.';
+
+    Future<bool Function(bool)> stand(
+      WidgetTester tester, {
+      required bool online,
+      String? account = 'a',
+      AppLanguage language = AppLanguage.de,
+      double meters = 20,
+    }) async {
+      bool now = online;
+      host.projectionAnswer = <MapScreenPoint?>[
+        const MapScreenPoint(
+          xInScreenPixels: 0,
+          yInScreenPixels: 0,
+          isInFrontOfCamera: true,
+        ),
+      ];
+      final ProviderContainer container = newContainer(
+        points: <MapOverlayPoint>[pointAt('7', meters)],
+        proximity: FactProximity(
+          points: <FactProximityPoint>[
+            FactProximityPoint(
+              id: '7',
+              position: northOf(meters),
+              style: factCategoryStylesByKey['hist']!,
+              distanceInMeters: meters,
+            ),
+          ],
+        ),
+        account: account,
+        language: language,
+        online: () => now,
+      );
+      await pumpOverlay(tester, container: container, coinAmount: 50);
+      await locateUser(tester);
+      await tester.pump();
+      await tester.pump();
+      return (bool next) => now = next;
+    }
+
+    testWidgets('die Karte sagt es und verspricht keine Coins', (tester) async {
+      await stand(tester, online: false);
+      expect(find.text(hint), findsOneWidget);
+      expect(find.text('50 🪙'), findsNothing);
+
+      await tap(tester, tapOn('7', 20));
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(collected, <String>['7']);
+      expect(find.byType(FactCollectBurst), findsNothing);
+      await tester.pump(factCollectRevealDelay);
+    });
+
+    testWidgets('kommt das Netz zurück, stehen die Coins wieder da', (
+      tester,
+    ) async {
+      final bool Function(bool) set = await stand(tester, online: false);
+      set(true);
+      await tester.pump(serverProbeInterval);
+      await tester.pump();
+      expect(find.text(hint), findsNothing);
+      expect(find.text('50 🪙'), findsOneWidget);
+    });
+
+    testWidgets('mit Netz bleibt alles beim Alten', (tester) async {
+      await stand(tester, online: true);
+      expect(find.text(hint), findsNothing);
+      expect(find.text('50 🪙'), findsOneWidget);
+    });
+
+    testWidgets('ein Gast bekommt den Satz nicht: Coins gibt es für ihn auch '
+        'mit Netz nicht', (tester) async {
+      await stand(tester, online: false, account: null);
+      expect(find.text(hint), findsNothing);
+    });
+
+    testWidgets('auf Englisch', (tester) async {
+      await stand(tester, online: false, language: AppLanguage.en);
+      expect(
+        find.text(
+          'Without a connection, this goes into your travel book, but earns '
+          'no coins.',
+        ),
+        findsOneWidget,
+      );
     });
   });
 
@@ -3600,4 +3700,11 @@ class _FixedLanguageNotifier extends AppLanguageNotifier {
 
   @override
   AppLanguage build() => _language;
+}
+
+class _NoProgress implements ProgressRepository {
+  const _NoProgress();
+
+  @override
+  Future<ProgressSnapshot> read(String userId) async => ProgressSnapshot.zero;
 }

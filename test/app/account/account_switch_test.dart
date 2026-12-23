@@ -164,10 +164,10 @@ void main() {
         );
       });
 
-      test('Münzen, XP, Punkte: shownProgressProvider', () async {
-        world.container.listen(shownProgressProvider, (_, _) {});
+      test('Münzen, XP, Punkte: knownProgressProvider', () async {
+        world.container.listen(knownProgressProvider, (_, _) {});
         await world.container.read(progressProvider(a).future);
-        expect(world.container.read(shownProgressProvider), _aProgress);
+        expect(world.container.read(knownProgressProvider), _aProgress);
 
         await leave();
         final String? now = current();
@@ -175,7 +175,7 @@ void main() {
           await world.container.read(progressProvider(now).future);
         }
 
-        expect(world.container.read(shownProgressProvider), isNot(_aProgress));
+        expect(world.container.read(knownProgressProvider), isNot(_aProgress));
       });
 
       test('Medaillen: earnedMedalCountProvider', () async {

@@ -11,6 +11,7 @@ import 'package:fact_app/features/discovery/presentation/pages/map_page.dart';
 import 'package:fact_app/features/identity/domain/failures/auth_failure.dart';
 import 'package:fact_app/features/identity/domain/first_launch_store.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/auth_providers.dart';
+import 'package:fact_app/features/identity/presentation/notifiers/confirmation_mail_notifier.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/first_launch_providers.dart';
 import 'package:fact_app/features/identity/presentation/pages/login_page.dart';
 import 'package:fact_app/features/identity/presentation/pages/signup_page.dart';
@@ -46,8 +47,10 @@ void main() {
 
   late InMemoryFirstLaunchStore firstLaunch;
   late FakeAuthRepository auth;
+  late DateTime now;
 
   setUp(() {
+    now = DateTime.utc(2026, 12, 23, 12);
     firstLaunch = InMemoryFirstLaunchStore();
     auth = FakeAuthRepository();
   });
@@ -87,6 +90,7 @@ void main() {
         ),
         firstLaunchStoreProvider.overrideWithValue(firstLaunch),
         authRepositoryProvider.overrideWithValue(auth),
+        confirmationMailClockProvider.overrideWithValue(() => now),
       ],
       child: const FactApp(),
     );
@@ -371,6 +375,200 @@ void main() {
         matching: find.byType(SplashPressable),
       );
       expect(tester.getSize(button.first).height, greaterThanOrEqualTo(48));
+    });
+  });
+
+  group('Bestätigungsmail noch einmal senden (P117, J112)', () {
+    const String button = 'Mail noch einmal senden';
+
+    Future<void> signInUnconfirmed(
+      WidgetTester tester, {
+      AppLanguage language = AppLanguage.de,
+    }) async {
+      auth.failure = const AuthEmailNotConfirmed(code: 'email_not_confirmed');
+      await fillCredentials(tester, email: ' jan@example.de ');
+      await tapText(
+        tester,
+        language == AppLanguage.de ? 'Anmelden →' : 'Sign in →',
+      );
+    }
+
+    /// Lässt die Uhr laufen, im Test und auf der Seite.
+    Future<void> pass(WidgetTester tester, Duration time) async {
+      now = now.add(time);
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('ohne diese Meldung gibt es keinen Knopf', (tester) async {
+      await pumpLogin(tester);
+      expect(find.text(button), findsNothing);
+
+      auth.failure = const AuthInvalidCredentials();
+      await fillCredentials(tester);
+      await tapText(tester, 'Anmelden →');
+
+      expect(find.byType(AuthErrorBox), findsOneWidget);
+      expect(find.text(button), findsNothing);
+    });
+
+    testWidgets('der Knopf steht im Bild und schickt an die Adresse des '
+        'Versuchs', (tester) async {
+      await pumpLogin(tester);
+      await signInUnconfirmed(tester);
+
+      expect(find.text('Bitte zuerst E-Mail bestätigen.'), findsOneWidget);
+      expectInView(tester, find.text(button));
+
+      // Das Feld danach zu ändern lenkt die Mail nicht um.
+      await tester.enterText(inputOf(0), 'fremd@example.de');
+      await tester.pumpAndSettle();
+      await tapText(tester, button);
+
+      expect(auth.confirmationMails, <String>['jan@example.de']);
+      expect(
+        find.text(
+          '✓ Wenn dein Konto noch nicht bestätigt ist, kommt gleich eine neue '
+          'Mail an jan@example.de. Schau auch im Spam nach.',
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('eine Minute lang zählt der Knopf herunter und tut nichts', (
+      tester,
+    ) async {
+      await pumpLogin(tester);
+      await signInUnconfirmed(tester);
+      await tapText(tester, button);
+
+      expect(find.text(button), findsNothing);
+      expect(find.text('Noch einmal senden in 60 s'), findsOneWidget);
+
+      await pass(tester, const Duration(seconds: 13));
+      await tapText(tester, 'Noch einmal senden in 47 s');
+      expect(auth.confirmationMails, hasLength(1));
+
+      await pass(tester, const Duration(seconds: 47));
+      await tapText(tester, button);
+      expect(auth.confirmationMails, hasLength(2));
+    });
+
+    testWidgets('die Sperre gilt noch, wenn man die Seite verlässt und '
+        'wiederkommt', (tester) async {
+      await pumpLogin(tester);
+      await signInUnconfirmed(tester);
+      await tapText(tester, button);
+
+      await tapText(tester, 'Konto erstellen');
+      expect(find.byType(LoginPage), findsNothing);
+      now = now.add(const Duration(seconds: 25));
+      await tapText(tester, 'Anmelden');
+      await signInUnconfirmed(tester);
+
+      expect(find.text('Noch einmal senden in 35 s'), findsOneWidget);
+    });
+
+    testWidgets('während des Sendens sagt der Knopf das', (tester) async {
+      auth.confirmationMailGate = Completer<void>();
+      await pumpLogin(tester);
+      await signInUnconfirmed(tester);
+
+      await tapText(tester, button);
+
+      expect(find.text('Wird gesendet…'), findsOneWidget);
+      auth.confirmationMailGate!.complete();
+      await tester.pumpAndSettle();
+      expect(find.text('Wird gesendet…'), findsNothing);
+    });
+
+    testWidgets('ohne Netz sagt es das, und man kann es gleich wieder '
+        'versuchen', (tester) async {
+      auth.confirmationMailFailure = const AuthBackendUnavailable();
+      await pumpLogin(tester);
+      await signInUnconfirmed(tester);
+
+      await tapText(tester, button);
+
+      expect(
+        find.text(
+          'Der Server hat nicht geantwortet. Hast du gerade Netz? Versuch es '
+          'dann noch einmal.',
+        ),
+        findsOneWidget,
+      );
+      expect(find.text(button), findsOneWidget);
+    });
+
+    testWidgets('bremst der Server, sagt es das', (tester) async {
+      auth.confirmationMailFailure = const AuthRateLimited();
+      await pumpLogin(tester);
+      await signInUnconfirmed(tester);
+
+      await tapText(tester, button);
+
+      expect(
+        find.text(
+          'Gerade geht keine weitere Mail raus. Warte ein paar Minuten und '
+          'versuch es dann noch einmal.',
+        ),
+        findsOneWidget,
+      );
+      expect(find.textContaining('kommt gleich eine neue'), findsNothing);
+    });
+
+    testWidgets('ein neuer Versuch räumt die alte Meldung weg', (tester) async {
+      await pumpLogin(tester);
+      await signInUnconfirmed(tester);
+      await tapText(tester, button);
+      expect(find.byType(AuthNoticeBox), findsOneWidget);
+
+      await tester.enterText(inputOf(0), 'zweite@example.de');
+      await tapText(tester, 'Anmelden →');
+
+      expect(find.byType(AuthNoticeBox), findsNothing);
+      // Andere Adresse, eigene Sperre.
+      expect(find.text(button), findsOneWidget);
+    });
+
+    testWidgets('auf Englisch, groß und ohne Überlauf', (tester) async {
+      useTextScale(tester, 2);
+      await pumpLogin(tester, language: AppLanguage.en);
+      await signInUnconfirmed(tester, language: AppLanguage.en);
+
+      await tapText(tester, 'Send the email again');
+
+      expect(find.text('Send again in 60 s'), findsOneWidget);
+      expect(
+        find.text(
+          '✓ If your account isn’t confirmed yet, a new email is on its way to '
+          'jan@example.de. Check your spam folder too.',
+        ),
+        findsOneWidget,
+      );
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('Barrierefreiheit', (tester) async {
+      await pumpLogin(tester);
+      await signInUnconfirmed(tester);
+      await expectMeetsGuidelines(tester, skip: guidelinesAwaitingDecision);
+      expect(
+        tester
+            .getSize(
+              find
+                  .ancestor(
+                    of: find.text(button),
+                    matching: find.byType(SplashPressable),
+                  )
+                  .first,
+            )
+            .height,
+        greaterThanOrEqualTo(48),
+      );
+
+      await tapText(tester, button);
+      await expectMeetsGuidelines(tester, skip: guidelinesAwaitingDecision);
     });
   });
 

@@ -84,20 +84,20 @@ void main() {
       ],
     );
     addTearDown(container.dispose);
-    container.listen(shownProgressProvider, (_, _) {});
+    container.listen(knownProgressProvider, (_, _) {});
     await container.read(progressProvider('a').future);
 
     account = 'b';
     container.invalidate(progressionAccountProvider);
     await pumpEventQueue();
 
-    expect(container.read(shownProgressProvider), repository.byAccount['b']);
+    expect(container.read(knownProgressProvider), repository.byAccount['b']);
   });
 
   group('folgt B direkt auf A (E-100)', () {
     late String? account;
     late ProviderContainer container;
-    late ProviderSubscription<ProgressSnapshot> shown;
+    late ProviderSubscription<ProgressSnapshot?> shown;
 
     setUp(() async {
       account = 'a';
@@ -109,9 +109,9 @@ void main() {
         retry: (int count, Object error) => null,
       );
       addTearDown(container.dispose);
-      shown = container.listen(shownProgressProvider, (_, _) {});
+      shown = container.listen(knownProgressProvider, (_, _) {});
       await pumpEventQueue();
-      expect(shown.read().coinBalance, 150);
+      expect(shown.read()?.coinBalance, 150);
     });
 
     void switchTo(String? next) {
@@ -123,18 +123,18 @@ void main() {
       repository.hold['b'] = Completer<void>();
       switchTo('b');
       await pumpEventQueue();
-      expect(shown.read(), ProgressSnapshot.zero);
+      expect(shown.read(), isNull);
 
       repository.hold['b']!.complete();
       await pumpEventQueue();
-      expect(shown.read().coinBalance, 7);
+      expect(shown.read()?.coinBalance, 7);
     });
 
     test('stehen sie auch ohne Netz nicht da', () async {
       repository.fail = true;
       switchTo('b');
       await pumpEventQueue();
-      expect(shown.read(), ProgressSnapshot.zero);
+      expect(shown.read(), isNull);
     });
 
     test('landet eine späte Buchung von A nicht bei B', () async {
@@ -146,7 +146,7 @@ void main() {
           .applyServerTotals(coinBalance: 200, xp: 70, score: 40);
       await pumpEventQueue();
 
-      expect(shown.read().coinBalance, 7);
+      expect(shown.read()?.coinBalance, 7);
     });
 
     test('kommt A zurück, wird neu gelesen', () async {
@@ -159,12 +159,12 @@ void main() {
       );
       switchTo('a');
       await pumpEventQueue();
-      expect(shown.read().coinBalance, 500);
+      expect(shown.read()?.coinBalance, 500);
     });
   });
 
   test('die Antwort einer Buchung ersetzt den Stand', () async {
-    final container = scope('a')..listen(shownProgressProvider, (_, _) {});
+    final container = scope('a')..listen(knownProgressProvider, (_, _) {});
     await container.read(progressProvider('a').future);
 
     container
@@ -172,33 +172,33 @@ void main() {
         .applyServerTotals(coinBalance: 200, xp: 70, score: 40);
 
     expect(
-      container.read(shownProgressProvider),
+      container.read(knownProgressProvider),
       const ProgressSnapshot(coinBalance: 200, xp: 70, score: 40),
     );
-    expect(container.read(shownLevelProvider), levelForXp(70));
+    expect(container.read(knownLevelProvider), levelForXp(70));
   });
 
-  test('ohne Netz zeigt die Karte 0 und keinen Fehler', () async {
-    repository.fail = true;
-    // Ohne `retry: null` wiederholt Riverpod 3 den Fehler selbst, mit
-    // wachsender Pause, und der Future endet im Test nie.
-    final container = ProviderContainer(
-      overrides: [
-        progressRepositoryProvider.overrideWithValue(repository),
-        progressionAccountProvider.overrideWithValue('a'),
-      ],
-      retry: (int count, Object error) => null,
-    );
-    addTearDown(container.dispose);
-    await expectLater(
-      container.read(progressProvider('a').future),
-      throwsA(isA<ProgressUnavailable>()),
-    );
+  test(
+    'ohne Netz und ohne früheren Stand ist nichts bekannt (E-330)',
+    () async {
+      repository.fail = true;
+      // Ohne `retry: null` wiederholt Riverpod 3 den Fehler selbst, mit
+      // wachsender Pause, und der Future endet im Test nie.
+      final container = ProviderContainer(
+        overrides: [
+          progressRepositoryProvider.overrideWithValue(repository),
+          progressionAccountProvider.overrideWithValue('a'),
+        ],
+        retry: (int count, Object error) => null,
+      );
+      addTearDown(container.dispose);
+      await expectLater(
+        container.read(progressProvider('a').future),
+        throwsA(isA<ProgressUnavailable>()),
+      );
 
-    expect(container.read(shownProgressProvider), ProgressSnapshot.zero);
-    expect(
-      container.read(shownLevelProvider),
-      const LevelInfo(level: 1, percent: 0),
-    );
-  });
+      expect(container.read(knownProgressProvider), isNull);
+      expect(container.read(knownLevelProvider), isNull);
+    },
+  );
 }

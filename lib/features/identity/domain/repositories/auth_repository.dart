@@ -172,6 +172,14 @@ abstract interface class AuthRepository {
   /// [AuthFailure], etwa [AuthRateLimited].
   Future<void> requestPasswordReset({required String email});
 
+  /// Schickt die Bestätigungsmail der Registrierung an [email] noch einmal
+  /// (P117, J112).
+  ///
+  /// Ob es zur Adresse ein Konto gibt oder ob es schon bestätigt ist, verrät
+  /// die Antwort nicht. Wirft [AuthFailure], etwa [AuthRateLimited], wenn die
+  /// letzte Mail keine Minute her ist.
+  Future<void> resendConfirmationMail({required String email});
+
   /// Ein Fehlschlag je Link aus der Rücksetz-Mail, der sich nicht einlösen
   /// ließ: [AuthResetLinkInvalid], [AuthResetLinkOtherDevice] oder
   /// [AuthBackendUnavailable].
@@ -322,6 +330,11 @@ final class _UnavailableAuthRepository implements AuthRepository {
 
   @override
   Future<void> requestPasswordReset({required String email}) async {
+    throw _notConfigured;
+  }
+
+  @override
+  Future<void> resendConfirmationMail({required String email}) async {
     throw _notConfigured;
   }
 

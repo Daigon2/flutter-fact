@@ -43,13 +43,17 @@ class LibraryHeaderCard extends ConsumerWidget {
   final int collectedCount;
 
   /// Wie viele Städte einen Band haben.
-  final int cityCount;
+  ///
+  /// `null` heißt unbekannt (P117, E-330): dann steht ein Strich da.
+  final int? cityCount;
 
   /// Wie viele Medaillen verdient sind, `medalsEarned` in
   /// `screen-wallet.jsx:908-911`. Die Quelle zeigt hier Medaillen statt
   /// Trophäen (P23). Die Zahl kommt vom Server (`earnedMedalCountProvider`,
   /// über die Komposition); ohne Konto ist sie `0`.
-  final int medalsEarned;
+  ///
+  /// `null` heißt unbekannt, wie bei [cityCount].
+  final int? medalsEarned;
 
   /// Der eigene Platz in der Rangliste, oder `null`: Gäste, ohne Netz, ohne
   /// Punkte. Dann fehlt die Pille, wie in der Quelle (`{myRank && …}`,
@@ -241,20 +245,37 @@ class LibraryHeaderCard extends ConsumerWidget {
     spacing: chipGap,
     runSpacing: chipGap,
     children: <Widget>[
-      _Chip(
-        key: cityChipKey,
-        glyph: '🏙',
-        value: '$cityCount',
-        label: strings.plural('wallet.citiesWord', cityCount),
-      ),
-      _Chip(
-        key: medalChipKey,
-        glyph: '🏅',
-        value: '$medalsEarned',
-        label: strings.plural('wallet.medalsWord', medalsEarned),
-      ),
+      _chip(strings, cityChipKey, '🏙', cityCount, 'wallet.citiesWord'),
+      _chip(strings, medalChipKey, '🏅', medalsEarned, 'wallet.medalsWord'),
     ],
   );
+
+  static Widget _chip(
+    AppStrings strings,
+    Key key,
+    String glyph,
+    int? count,
+    String wordKey,
+  ) {
+    final String word = strings.plural(wordKey, count ?? 0);
+    final Widget chip = _Chip(
+      key: key,
+      glyph: glyph,
+      value: '${count ?? '–'}',
+      label: word,
+    );
+    return count != null
+        ? chip
+        : Semantics(
+            container: true,
+            label: strings.text(
+              'standing.unknownAria',
+              params: <String, String>{'what': word},
+            ),
+            excludeSemantics: true,
+            child: chip,
+          );
+  }
 }
 
 /// Einer der beiden Deko-Kreise, `screen-wallet.jsx:820-828`.

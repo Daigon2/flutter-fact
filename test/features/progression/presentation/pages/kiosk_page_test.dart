@@ -20,17 +20,20 @@ import '../../fake_kiosk_repository.dart';
 /// Der Stand des Servers: das Guthaben, das der Kiosk-Fake nach einem Kauf
 /// führt, sonst [coins]. Nach einem Kauf liest die App neu (P70).
 class _Progress implements ProgressRepository {
-  _Progress(this.coins, this.kiosk);
+  _Progress(this.coins, this.kiosk, {this.offline = false});
 
   int coins;
+  final bool offline;
   final FakeKioskRepository kiosk;
 
   @override
-  Future<ProgressSnapshot> read(String userId) async => ProgressSnapshot(
-    coinBalance: kiosk.catalogs[userId]?.coinBalance ?? coins,
-    xp: 60,
-    score: 0,
-  );
+  Future<ProgressSnapshot> read(String userId) async => offline
+      ? throw const ProgressUnavailable('SocketException')
+      : ProgressSnapshot(
+          coinBalance: kiosk.catalogs[userId]?.coinBalance ?? coins,
+          xp: 60,
+          score: 0,
+        );
 }
 
 /// Der Kiosk (P44b).
@@ -50,6 +53,7 @@ void main() {
     WidgetTester tester, {
     String? account = anna,
     int coins = 1000,
+    bool progressOffline = false,
     ThemeData? theme,
     AppLanguage language = AppLanguage.de,
     FakeKioskRepository? repository,
@@ -62,13 +66,14 @@ void main() {
     kiosk.catalogs[anna] ??= FakeKioskRepository.accountCatalog(coins: coins);
     await tester.pumpWidget(
       ProviderScope(
+        retry: (int count, Object error) => null,
         overrides: [
           languagePreferenceStoreProvider.overrideWithValue(
             InMemoryLanguagePreferenceStore(language),
           ),
           progressionAccountProvider.overrideWithValue(account),
           progressRepositoryProvider.overrideWithValue(
-            _Progress(coins, repository ?? kiosk),
+            _Progress(coins, repository ?? kiosk, offline: progressOffline),
           ),
           kioskRepositoryProvider.overrideWithValue(repository ?? kiosk),
         ],
@@ -340,6 +345,21 @@ void main() {
       findsOneWidget,
     );
     expect(find.byKey(KioskPage.sheetActionKey), findsNothing);
+  });
+
+  testWidgets('E-330: ist der Münzstand unbekannt, rechnet das Blatt keinen '
+      'Fehlbetrag aus', (tester) async {
+    await pump(tester, coins: 120, progressOffline: true);
+    expect(find.text('🪙 0'), findsNothing);
+    await tester.tap(find.text('T-Shirt'));
+    await tester.pumpAndSettle();
+    await tapButton(tester, 'shirt', 'shirt_gold');
+    expect(
+      find.text('Wie viele Coins du hast, ist gerade nicht bekannt.'),
+      findsOneWidget,
+    );
+    expect(find.textContaining('Dir fehlen'), findsNothing);
+    expect(find.byKey(KioskPage.sheetActionKey), findsOneWidget);
   });
 
   testWidgets('unter dem Level gesperrt, mit Grund', (tester) async {

@@ -1,4 +1,5 @@
 import 'package:fact_app/features/identity/presentation/notifiers/auth_providers.dart';
+import 'package:fact_app/features/identity/presentation/notifiers/confirmation_mail_notifier.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/username_check_notifier.dart';
 import 'package:fact_app/kernel/city_id.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -196,6 +197,7 @@ class SignupNotifier extends AsyncNotifier<SignupStatus> {
 
     state = const AsyncLoading<SignupStatus>();
     final repository = ref.read(authRepositoryProvider);
+    final mailLock = ref.read(confirmationMailLockProvider.notifier);
     try {
       final session = await repository.signUpWithPassword(
         email: address,
@@ -208,6 +210,8 @@ class SignupNotifier extends AsyncNotifier<SignupStatus> {
         homeCity: homeCity,
       );
       if (!session.isSignedIn) {
+        // Die erste Mail ging gerade raus, ab jetzt gilt die Sperre (P117).
+        mailLock.start(address);
         if (ref.mounted) {
           state = const AsyncData<SignupStatus>(
             SignupStatus.emailConfirmationPending,

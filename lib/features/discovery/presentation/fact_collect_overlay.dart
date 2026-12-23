@@ -105,6 +105,7 @@ import 'package:fact_app/features/facts/application/fact_category.dart';
 import 'package:fact_app/features/facts/application/fact_providers.dart';
 import 'package:fact_app/features/facts/domain/entities/fact.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_id.dart';
+import 'package:fact_app/features/progression/application/progress_providers.dart';
 import 'package:fact_app/map/application/map_host_providers.dart';
 import 'package:fact_app/map/domain/map_camera.dart';
 import 'package:fact_app/map/domain/map_host.dart';
@@ -115,6 +116,7 @@ import 'package:fact_app/map/domain/map_route_line.dart';
 import 'package:fact_app/map/domain/map_screen_point.dart';
 import 'package:fact_app/map/domain/map_viewport.dart';
 import 'package:fact_app/services/location/device_position.dart';
+import 'package:fact_app/services/reachability/server_reachability.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -825,6 +827,10 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
     required MapPosition factPosition,
   }) {
     _collecting = true;
+    // P117: der Münzflug wäre dasselbe Versprechen wie die Zahl auf der Karte.
+    final bool withoutCoins =
+        ref.read(progressionAccountProvider) != null &&
+        !ref.read(serverReachableProvider);
     ref.read(factTouchesProvider).note();
     widget.onCollected(factId, _fix);
     _revealTimer?.cancel();
@@ -853,7 +859,13 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
                 at.xInScreenPixels / pixelRatio,
                 at.yInScreenPixels / pixelRatio,
               );
-        setState(() => _burst = _FactBurst(factId: factId, origin: origin));
+        setState(
+          () => _burst = _FactBurst(
+            factId: factId,
+            origin: origin,
+            withoutCoins: withoutCoins,
+          ),
+        );
       }),
       origin: 'discovery.collect.projection',
     );
@@ -901,7 +913,7 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
         // und Karte unten.
         ?widget.dailyBalloon,
         ?widget.storyPrompt,
-        if (burst != null)
+        if (burst != null && !burst.withoutCoins)
           FactCollectBurst(
             // Ein Schlüssel je Fakt: ein zweiter Sammelvorgang bekommt eine
             // frische Animation und nicht den weitergelaufenen Zustand der
@@ -1211,12 +1223,22 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
         : distance == null || wayLength != null
         ? verb
         : '${formatFactTeaserDistance(distance)} · $verb';
+    // P117, E-336: `collect_fact` bucht nur mit einer frischen Messung, ohne
+    // Netz gibt es also auch später keine Coins. Gäste bekommen nie welche.
+    final bool withoutCoins =
+        decision.collects &&
+        !collected &&
+        ref.watch(progressionAccountProvider) != null &&
+        !ref.watch(serverReachableProvider);
     return FactTeaserCard(
       style: teaser.style,
       categoryName: _categoryNameOf(teaser, strings),
-      coins: collected ? null : widget.coinAmount,
+      coins: collected || withoutCoins ? null : widget.coinAmount,
+      wholeLine: withoutCoins,
       line: collected
           ? strings.text('map.teaser.collected')
+          : withoutCoins
+          ? strings.text('collect.offlineHint')
           : decision.collects
           ? strings.text('map.teaser.here')
           : decision.gpsTooInaccurate
@@ -1659,10 +1681,17 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
 
 /// Der laufende Münzflug: welcher Fakt, und wo auf dem Bildschirm.
 class _FactBurst {
-  const _FactBurst({required this.factId, required this.origin});
+  const _FactBurst({
+    required this.factId,
+    required this.origin,
+    required this.withoutCoins,
+  });
 
   final String factId;
   final Offset origin;
+
+  /// Ob ohne Netz gesammelt wurde; dann fliegen keine Münzen.
+  final bool withoutCoins;
 }
 
 /// Die stehende Karte zum Ballon.

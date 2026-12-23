@@ -150,6 +150,7 @@ class FactTeaserCard extends StatelessWidget {
     required this.collapseLabel,
     required this.onOpen,
     this.wayLength,
+    this.wholeLine = false,
     this.onCollapse,
     this.entrance = FactTeaserEntrance.fade,
     super.key,
@@ -209,6 +210,11 @@ class FactTeaserCard extends StatelessWidget {
 
   /// Die Zeile neben dem Ballonkopf, `title` (`:2045`).
   final String line;
+
+  /// Ob [line] ganz dasteht, auch über zwei Zeilen hinaus. Für einen Hinweis,
+  /// der auch bei großer Schrift nicht enden darf, bevor er das Wichtige
+  /// gesagt hat (P117).
+  final bool wholeLine;
 
   /// Die Beschriftung der Handlungspille, `cta` (`:2050`).
   final String cta;
@@ -426,8 +432,8 @@ class FactTeaserCard extends StatelessWidget {
         child: Text(
           line,
           // `WebkitLineClamp: 2`.
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
+          maxLines: wholeLine ? null : 2,
+          overflow: wholeLine ? null : TextOverflow.ellipsis,
           // `Nunito, 900, 14, lineHeight 1.25, letterSpacing -0.005em`.
           style: FactTypography.emphasis.copyWith(
             fontSize: 14,
