@@ -396,6 +396,9 @@ class MapRoute extends GoRouteData with $MapRoute {
           ),
           // P44b: „Zum Kiosk“ in der Münz-Blase.
           onOpenKiosk: () => unawaited(const KioskRoute().push<void>(context)),
+          onCreateAccount: () => unawaited(
+            const SignupRoute(returnToOrigin: true).push<void>(context),
+          ),
           // P42: das Städte-Blatt an der Stadt-Pille, derselbe Grund.
           onShowCities: () => unawaited(openCityOverview(context, ref)),
           // P54: Ballon und Karte unten öffnen `/daily`, das Kreuz merkt den

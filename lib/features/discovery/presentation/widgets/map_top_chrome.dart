@@ -123,6 +123,8 @@ class MapTopChrome extends ConsumerStatefulWidget {
     this.xp = 0,
     this.onShowAllLevels,
     this.onOpenKiosk,
+    this.isGuest = false,
+    this.onCreateAccount,
     this.onCityTap,
     this.onCompassTap,
     this.compassSymbol = MapCompassSymbol.recenter,
@@ -204,6 +206,14 @@ class MapTopChrome extends ConsumerStatefulWidget {
   /// (`screen-map.jsx:5050`). `null` heißt: kein Knopf. Von außen gesetzt
   /// aus demselben Grund wie [onShowAllLevels] (P44b).
   final VoidCallback? onOpenKiosk;
+
+  /// Ob ohne Konto gespielt wird. Dann sagen beide Blasen, dass Coins und
+  /// Level erst mit einem Konto kommen (P121, E-502).
+  final bool isGuest;
+
+  /// Ziel von „Konto erstellen“ in den Blasen eines Gastes, `null` heißt: kein
+  /// Knopf. Die Route gehört der App-Komposition.
+  final VoidCallback? onCreateAccount;
 
   /// Der gerade aktive Modus.
   final MapMode mode;
@@ -289,6 +299,11 @@ class _MapTopChromeState extends ConsumerState<MapTopChrome> {
     widget.onOpenKiosk?.call();
   }
 
+  void _createAccount() {
+    setState(() => _topic = null);
+    widget.onCreateAccount?.call();
+  }
+
   @override
   Widget build(BuildContext context) {
     final strings = ref.watch(appStringsProvider);
@@ -309,114 +324,125 @@ class _MapTopChromeState extends ConsumerState<MapTopChrome> {
     final showModeToggle = widget.showModeToggle;
     const sideInset = MapTopChrome.sideInset;
 
-    return SafeArea(
-      left: false,
-      right: false,
-      bottom: false,
-      child: Stack(
-        children: <Widget>[
-          // Reihenfolge = Malreihenfolge = z-index der Quelle, von hinten nach
-          // vorn. Der Umschalter liegt auf 30, die Stadt-Pille auf 50: bei
-          // sehr großer Systemschrift berühren sich beide, und dann deckt die
-          // Stadt-Pille, genau wie im Browser.
-          if (showModeToggle)
-            Positioned(
-              top: MapTopChrome.modeToggleTop,
-              left: MapTopChrome.modeToggleSideBand,
-              right: MapTopChrome.modeToggleSideBand,
-              child: Center(
-                // `BoxFit.scaleDown` und nicht Kürzen: der Umschalter wächst mit
-                // der Systemschrift, bis er an das freie Band stößt, und wird
-                // dann als Ganzes verkleinert. Zwei gekürzte Beschriftungen
-                // ("🔍 Fact Fi…") wären die schlechtere Antwort, und ohne
-                // Begrenzung liefe er bei Skalierung 2.0 unter den Kompass.
-                // Gemessen: bei Skalierung 1.0 ist er 196,8 breit und wird nicht
-                // angefasst, bei 2.0 auf 360 Pixeln misst er 296,2 und wird auf
-                // die 228 des Bandes gebracht.
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: MapModeToggle(
-                    palette: palette,
-                    mode: mode,
-                    tourReady: tourReady,
-                    onSelected: onModeSelected,
-                    labelFor: (mapMode) => strings.text(mapMode.labelKey),
-                  ),
-                ),
-              ),
-            ),
-          Positioned(
-            top: MapTopChrome.cityTop,
-            left: sideInset,
-            right: sideInset,
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              // Die rechte Spalte an den rechten Rand, die Stadt-Pille an den
-              // linken. Ohne das säße die Spalte direkt neben der Pille und
-              // wanderte mit der Länge des Stadtnamens.
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: <Widget>[
-                // `Flexible` und nicht `Expanded`: die Pille ist so breit wie
-                // ihr Text und weicht erst, wenn die rechte Spalte den Platz
-                // braucht. In der Quelle laufen beide Kästen ineinander, weil
-                // dort keine Schrift mitwächst.
-                Flexible(
-                  child: Padding(
-                    // Mindestabstand zur rechten Spalte. Kein Wert der Quelle:
-                    // dort stehen beide Kästen absolut und dürfen sich
-                    // überlagern.
-                    padding: const EdgeInsets.only(right: 8),
-                    child: MapCityPill(
+    // P121, E-509: die Zurück-Taste schließt zuerst die Blase. Ohne das
+    // verließe sie auf der Karte die App.
+    return PopScope<Object?>(
+      canPop: _topic == null,
+      onPopInvokedWithResult: (bool didPop, _) {
+        if (!didPop) {
+          _dismiss();
+        }
+      },
+      child: SafeArea(
+        left: false,
+        right: false,
+        bottom: false,
+        child: Stack(
+          children: <Widget>[
+            // Reihenfolge = Malreihenfolge = z-index der Quelle, von hinten nach
+            // vorn. Der Umschalter liegt auf 30, die Stadt-Pille auf 50: bei
+            // sehr großer Systemschrift berühren sich beide, und dann deckt die
+            // Stadt-Pille, genau wie im Browser.
+            if (showModeToggle)
+              Positioned(
+                top: MapTopChrome.modeToggleTop,
+                left: MapTopChrome.modeToggleSideBand,
+                right: MapTopChrome.modeToggleSideBand,
+                child: Center(
+                  // `BoxFit.scaleDown` und nicht Kürzen: der Umschalter wächst mit
+                  // der Systemschrift, bis er an das freie Band stößt, und wird
+                  // dann als Ganzes verkleinert. Zwei gekürzte Beschriftungen
+                  // ("🔍 Fact Fi…") wären die schlechtere Antwort, und ohne
+                  // Begrenzung liefe er bei Skalierung 2.0 unter den Kompass.
+                  // Gemessen: bei Skalierung 1.0 ist er 196,8 breit und wird nicht
+                  // angefasst, bei 2.0 auf 360 Pixeln misst er 296,2 und wird auf
+                  // die 228 des Bandes gebracht.
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: MapModeToggle(
                       palette: palette,
-                      name: cityName,
-                      onTap: onCityTap,
-                      tooltip: strings.text(
-                        'map.cityListAria',
-                        params: <String, String>{'city': cityName},
-                      ),
+                      mode: mode,
+                      tourReady: tourReady,
+                      onSelected: onModeSelected,
+                      labelFor: (mapMode) => strings.text(mapMode.labelKey),
                     ),
                   ),
                 ),
-                Padding(
-                  // Die Stadt-Pille beginnt bei 54, die rechte Spalte bei 60.
-                  padding: const EdgeInsets.only(
-                    top: MapTopChrome.topRightColumnTop - MapTopChrome.cityTop,
+              ),
+            Positioned(
+              top: MapTopChrome.cityTop,
+              left: sideInset,
+              right: sideInset,
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                // Die rechte Spalte an den rechten Rand, die Stadt-Pille an den
+                // linken. Ohne das säße die Spalte direkt neben der Pille und
+                // wanderte mit der Länge des Stadtnamens.
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: <Widget>[
+                  // `Flexible` und nicht `Expanded`: die Pille ist so breit wie
+                  // ihr Text und weicht erst, wenn die rechte Spalte den Platz
+                  // braucht. In der Quelle laufen beide Kästen ineinander, weil
+                  // dort keine Schrift mitwächst.
+                  Flexible(
+                    child: Padding(
+                      // Mindestabstand zur rechten Spalte. Kein Wert der Quelle:
+                      // dort stehen beide Kästen absolut und dürfen sich
+                      // überlagern.
+                      padding: const EdgeInsets.only(right: 8),
+                      child: MapCityPill(
+                        palette: palette,
+                        name: cityName,
+                        onTap: onCityTap,
+                        tooltip: strings.text(
+                          'map.cityListAria',
+                          params: <String, String>{'city': cityName},
+                        ),
+                      ),
+                    ),
                   ),
-                  child: MapTopRightColumn(
-                    palette: palette,
-                    coins: coins,
-                    level: level,
-                    levelPercent: levelPercent,
-                    compassSymbol: compassSymbol,
-                    bearingDegrees: bearingDegrees,
-                    isCompassDead: isCompassDead,
-                    onCompassTap: onCompassTap,
-                    compassTooltip: strings.text(compassSymbol.labelKey),
-                    coinsLabel: coins == null
-                        ? strings.text('map.coinsUnknownAria')
-                        : strings.text(
-                            'map.coinsAria',
-                            params: <String, String>{'n': '$coins'},
-                          ),
-                    levelLabel: level == null
-                        ? strings.text('map.levelUnknownAria')
-                        : strings.text(
-                            'map.levelAria',
-                            params: <String, String>{'n': '$level'},
-                          ),
-                    onCoinsTap: () => _toggle(_MapInfoTopic.coins),
-                    onLevelTap: () => _toggle(_MapInfoTopic.level),
-                    coinsLink: _coinsLink,
-                    levelLink: _levelLink,
-                    tapGroup: _tapGroup,
+                  Padding(
+                    // Die Stadt-Pille beginnt bei 54, die rechte Spalte bei 60.
+                    padding: const EdgeInsets.only(
+                      top:
+                          MapTopChrome.topRightColumnTop - MapTopChrome.cityTop,
+                    ),
+                    child: MapTopRightColumn(
+                      palette: palette,
+                      coins: coins,
+                      level: level,
+                      levelPercent: levelPercent,
+                      compassSymbol: compassSymbol,
+                      bearingDegrees: bearingDegrees,
+                      isCompassDead: isCompassDead,
+                      onCompassTap: onCompassTap,
+                      compassTooltip: strings.text(compassSymbol.labelKey),
+                      coinsLabel: coins == null
+                          ? strings.text('map.coinsUnknownAria')
+                          : strings.text(
+                              'map.coinsAria',
+                              params: <String, String>{'n': '$coins'},
+                            ),
+                      levelLabel: level == null
+                          ? strings.text('map.levelUnknownAria')
+                          : strings.text(
+                              'map.levelAria',
+                              params: <String, String>{'n': '$level'},
+                            ),
+                      onCoinsTap: () => _toggle(_MapInfoTopic.coins),
+                      onLevelTap: () => _toggle(_MapInfoTopic.level),
+                      coinsLink: _coinsLink,
+                      levelLink: _levelLink,
+                      tapGroup: _tapGroup,
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
-          // Zuletzt, also zuoberst: `zIndex: 60` in der Quelle (`:819`).
-          if (_topic != null) _bubble(context, strings, isDark),
-        ],
+            // Zuletzt, also zuoberst: `zIndex: 60` in der Quelle (`:819`).
+            if (_topic != null) _bubble(context, strings, isDark),
+          ],
+        ),
       ),
     );
   }
@@ -424,6 +450,11 @@ class _MapTopChromeState extends ConsumerState<MapTopChrome> {
   Widget _bubble(BuildContext context, AppStrings strings, bool isDark) {
     final _MapInfoTopic topic = _topic!;
     final bool coinsOpen = topic == _MapInfoTopic.coins;
+    final String createAccountLabel = strings.text('auth.createAccount');
+    final VoidCallback? createAccount =
+        widget.isGuest && widget.onCreateAccount != null
+        ? _createAccount
+        : null;
     final double width = math.min(
       MapInfoBubble.maxWidth,
       MediaQuery.sizeOf(context).width - 2 * 12,
@@ -453,14 +484,27 @@ class _MapTopChromeState extends ConsumerState<MapTopChrome> {
                 : MapInfoBubble.levelArrowRight,
             child: coinsOpen
                 ? _MapCoinInfo(
-                    text: strings.text('map.coinsExplain'),
-                    kioskLabel: strings.text('map.coinsOpenKiosk'),
-                    onOpenKiosk: widget.onOpenKiosk == null ? null : _openKiosk,
+                    text: strings.text(
+                      widget.isGuest
+                          ? 'map.coinsGuest'
+                          : 'map.coinsWithAccount',
+                    ),
+                    // Ein Gast hat nichts zum Ausgeben, sein Weg ist das Konto.
+                    actionLabel: widget.isGuest
+                        ? createAccountLabel
+                        : strings.text('map.coinsOpenKiosk'),
+                    onAction: widget.isGuest
+                        ? createAccount
+                        : widget.onOpenKiosk == null
+                        ? null
+                        : _openKiosk,
                   )
                 : _MapLevelInfo(
                     xp: widget.xp,
                     strings: strings,
                     isDark: isDark,
+                    isGuest: widget.isGuest,
+                    onCreateAccount: createAccount,
                     onShowAll: widget.onShowAllLevels == null
                         ? null
                         : _showAllLevels,

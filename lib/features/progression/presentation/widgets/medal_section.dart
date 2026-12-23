@@ -406,6 +406,18 @@ Future<void> _showMedalSheet(
                 ),
               ),
             ),
+            if (medal.key == 'collector')
+              Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: Text(
+                  strings.text('medal.collectorNote'),
+                  style: FactTypography.bodyText.copyWith(
+                    fontSize: 14,
+                    color: colors.ink3Text,
+                    height: 1.45,
+                  ),
+                ),
+              ),
             for (final MedalTier tier in MedalTier.values)
               _TierRow(
                 tier: tier,

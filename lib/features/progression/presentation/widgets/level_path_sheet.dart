@@ -130,14 +130,20 @@ class _LevelPathSheetState extends ConsumerState<LevelPathSheet> {
                           color: colors.ink,
                         ),
                       ),
-                      if (rewards != null)
+                      if (rewards != null || account == null)
                         Padding(
                           padding: const EdgeInsets.only(top: 2),
                           child: Text(
-                            strings.text(
-                              'level.pathSub',
-                              params: <String, String>{'xp': '$xpPerStory'},
-                            ),
+                            // P121: „Noch 9 Geschichten“ gilt für einen Gast
+                            // nur mit diesem Satz.
+                            account == null
+                                ? strings.text('level.guestNote')
+                                : strings.text(
+                                    'level.pathSub',
+                                    params: <String, String>{
+                                      'xp': '$xpPerStory',
+                                    },
+                                  ),
                             style: FactTypography.bodyText.copyWith(
                               fontSize: 13,
                               color: colors.ink3Text,

@@ -108,6 +108,10 @@ void main() {
         'standing.unknown',
         'map.coinsUnknownAria',
         'map.levelUnknownAria',
+        // Was Coins und Level bringt, mit und ohne Konto (P121).
+        'map.coinsWithAccount',
+        'map.coinsGuest',
+        'level.guestNote',
         'map.levelPop.unknown',
         'kiosk.balanceUnknown',
         // Unbekannte Kategorie (P48), Schnitzeljagd ohne Freunde (P50, J35).
@@ -194,6 +198,7 @@ void main() {
         'medal.tier.gold',
         'medal.tier.platinum',
         'medal.guest',
+        'medal.collectorNote',
         'medal.loadFailed',
         'showcase.saveFailed',
         // P66, P99, neu in P107: der Creator. Die Sätze der PWA versprechen

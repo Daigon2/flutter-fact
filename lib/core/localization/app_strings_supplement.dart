@@ -74,6 +74,19 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'map.coinsUnknownAria':
         'Coins: noch nicht bekannt. Tippen für eine Erklärung',
     'map.levelUnknownAria': 'Level noch nicht bekannt',
+    // P121, E-502: `map.coinsExplain` der PWA verspricht Coins „für jede
+    // gesammelte Geschichte“. Ohne Konto und für Funde von vor der Anmeldung
+    // stimmt das nicht.
+    'map.coinsWithAccount':
+        'Coins bekommst du für jede Geschichte, die du vor Ort mit deinem '
+        'Konto sammelst. Du gibst sie für Tipps bei Rätseln und im Kiosk im '
+        'Profil aus. Coins sind Spielgeld, kein echtes Geld.',
+    'map.coinsGuest':
+        'Coins bekommst du erst mit einem Konto. Was du bis dahin sammelst, '
+        'nimmst du mit, nachträglich gibt es dafür aber keine Coins. Coins '
+        'sind Spielgeld, kein echtes Geld.',
+    'level.guestNote':
+        'Dein Level steigt erst, wenn du mit einem Konto sammelst.',
     'map.levelPop.unknown':
         'Dein Level ist noch nicht geladen. Dafür braucht die App kurz Netz.',
     'kiosk.balanceUnknown':
@@ -447,6 +460,11 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     // Neu im Neubau: Medaillen vergibt nur der Server, also nur mit Konto.
     // Die PWA rechnet sie für Gäste lokal. Wortlaut offen in J42.
     'medal.guest': 'Medaillen verdienst du mit einem Konto.',
+    // P121, E-502: das Buch zählt jeden Fund, die Medaille nur bestätigte.
+    'medal.collectorNote':
+        'Hier zählen nur Geschichten, die du mit deinem Konto und mit Netz '
+        'gesammelt hast. Deshalb kann die Zahl kleiner sein als in deinem '
+        'Buch.',
     'medal.loadFailed':
         'Die Medaillen ließen sich nicht laden. Hast du gerade Netz?',
     // P62: die Vitrine speichert auf dem Server und kann scheitern; die PWA
@@ -1224,6 +1242,16 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'standing.unknown': 'We couldn’t load your numbers. Are you online?',
     'map.coinsUnknownAria': 'Coins: not known yet. Tap for an explanation',
     'map.levelUnknownAria': 'Level not known yet',
+    'map.coinsWithAccount':
+        'You earn coins for every story you collect on the spot with your '
+        'account. Spend them on puzzle hints and in the kiosk in your '
+        'profile. Coins are play money, not real money.',
+    'map.coinsGuest':
+        'You only earn coins with an account. What you collect until then '
+        'comes with you, but it won’t earn coins afterwards. Coins are play '
+        'money, not real money.',
+    'level.guestNote':
+        'Your level only goes up when you collect with an account.',
     'map.levelPop.unknown':
         'Your level hasn’t loaded yet. The app needs a moment online for that.',
     'kiosk.balanceUnknown': 'We can’t tell how many coins you have right now.',
@@ -1420,6 +1448,9 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'medal.tier.gold': 'Gold',
     'medal.tier.platinum': 'Platinum',
     'medal.guest': 'You earn medals with an account.',
+    'medal.collectorNote':
+        'Only stories you collected with your account and while online count '
+        'here. That’s why the number can be lower than in your book.',
     'medal.loadFailed': 'Your medals couldn’t be loaded. Are you online?',
     'showcase.saveFailed': 'Your showcase couldn’t be saved. Are you online?',
     'creator.guest.title': 'Do you know a story?',
