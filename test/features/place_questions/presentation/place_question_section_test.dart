@@ -5,6 +5,7 @@ import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/features/collection/presentation/widgets/library_reader_footer.dart';
 import 'package:fact_app/features/place_questions/domain/place_question.dart';
 import 'package:fact_app/features/place_questions/domain/place_question_failure.dart';
+import 'package:fact_app/features/place_questions/presentation/place_question_texts.dart';
 import 'package:fact_app/features/place_questions/presentation/widgets/answer_report_sheet.dart';
 import 'package:fact_app/features/place_questions/presentation/widgets/place_answer_card.dart';
 import 'package:fact_app/features/place_questions/presentation/widgets/place_consent_card.dart';
@@ -239,6 +240,31 @@ void main() {
       await tester.pumpAndSettle();
       expect(fieldText(tester), '');
     });
+  });
+
+  test('der Montag in Berlin heißt überall Montag, im Winter und im Sommer '
+      '(E-545)', () {
+    // Schlägt mit der alten Rechnung nur auf Rechnern mit UTC fehl, wie im CI.
+    for (final DateTime renewsAt in <DateTime>[
+      DateTime.utc(2026, 12, 27, 23),
+      DateTime.utc(2026, 7, 5, 22),
+    ]) {
+      expect(
+        placeQuestionStockText(
+          de,
+          PlaceQuestionStatus(
+            isAvailable: true,
+            isPaused: false,
+            consentVersion: 1,
+            hasConsent: true,
+            isCollected: true,
+            freeLeft: 5,
+            renewsAt: renewsAt,
+          ),
+        ),
+        contains('Montag'),
+      );
+    }
   });
 
   group('Einwilligung', () {

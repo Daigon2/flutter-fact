@@ -5912,6 +5912,7 @@ eine Fundstelle.
 | E-491, E-492 | **Zwei Regeln der Belegprüfung waren zu weich:** 1,5 wurde zu 15, und halb belegte Sätze kamen durch. | 1 | behoben (P130), P130c misst nach |
 | E-493 | **Textstellen der KI zählen Zeichen womöglich anders als JavaScript.** Gesucht wird darum nach dem Wortlaut. | 2 | behoben (P130) |
 | E-494 | **Eine englische Antwort auf ein deutsches Ortsblatt ist nur an Zahlen, Daten und Namen prüfbar.** | 2 | offen, J167 |
+| E-545 | **„Neue Fragen ab Montag“ hieß auf einem Handy mit Londoner Zeit „ab Sonntag“.** Hier waren die Tests grün, erst das CI (UTC) zeigte es. | 2 | behoben (P130) |
 
 ## Wie Tests hier blind werden
 
