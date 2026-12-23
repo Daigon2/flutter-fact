@@ -154,6 +154,8 @@ void main() {
       KeyValueLastStandingStore.progressKeyFor('user-2'): '7,0,0',
       KeyValueLastStandingStore.medalsKeyFor('user-1'): '3',
       KeyValueLastStandingStore.medalsKeyFor('user-2'): '1',
+      KeyValueLastStandingStore.outfitKeyFor('user-1'): '{"worn":{}}',
+      KeyValueLastStandingStore.outfitKeyFor('user-2'): '{"worn":{"a":"b"}}',
       KeyValueLastUsernameStore.storageKeyFor('user-1'): 'janek',
       KeyValueLastUsernameStore.storageKeyFor('user-2'): 'mia',
       KeyValueLastCityCountStore.storageKeyFor('user-1'): '2',
@@ -277,6 +279,11 @@ void main() {
             KeyValueLastStandingStore.medalsKeyFor('user-1'),
             KeyValueLastStandingStore.medalsKeyFor('user-2'),
             '1',
+          ),
+          (
+            KeyValueLastStandingStore.outfitKeyFor('user-1'),
+            KeyValueLastStandingStore.outfitKeyFor('user-2'),
+            '{"worn":{"a":"b"}}',
           ),
           (
             KeyValueLastUsernameStore.storageKeyFor('user-1'),

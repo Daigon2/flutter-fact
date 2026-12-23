@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:fact_app/core/async/detached_work.dart';
 import 'package:fact_app/core/async/load_recovery.dart';
 import 'package:fact_app/core/types/operation_id.dart';
 import 'package:fact_app/features/progression/application/progress_providers.dart';
@@ -56,11 +57,11 @@ final kioskEquipmentProvider = AsyncNotifierProvider.autoDispose
 /// Was das angemeldete Konto gerade trägt, Schlüssel des Teils je Platz
 /// (P44c). Für Figur, Reisebuch und Profil.
 ///
-/// Leer für Gäste, solange die Auswahl lädt und wenn sie nicht zu lesen ist:
-/// dann zeigt jede Stelle ihren Standard, und das ist dasselbe, was ein Konto
-/// ohne Kauf sieht. Je Konto über [kioskEquipmentProvider], damit B nie die
-/// Auswahl von A trägt (E-100); ein Anziehen im Kiosk kommt hier ohne Neuladen
-/// an.
+/// Leer für Gäste. Solange die Auswahl lädt und ohne Netz gilt, was dieses
+/// Gerät zuletzt vom Server wusste (P121, E-554): ein gekauftes Shirt ist
+/// nicht weg, nur weil gerade kein Netz da ist. Je Konto über
+/// [kioskEquipmentProvider], damit B nie die Auswahl von A trägt (E-100); ein
+/// Anziehen im Kiosk kommt hier ohne Neuladen an.
 final equippedItemKeysProvider = Provider.autoDispose<Map<String, String>>((
   ref,
 ) {
@@ -69,6 +70,7 @@ final equippedItemKeysProvider = Provider.autoDispose<Map<String, String>>((
     return const <String, String>{};
   }
   return ref.watch(kioskEquipmentProvider(account)).value?.itemsBySlot ??
+      ref.watch(lastStandingStoreProvider).readOutfit(account)?.worn ??
       const <String, String>{};
 });
 
@@ -90,7 +92,9 @@ final ownedItemKeysProvider = Provider.autoDispose<Set<String>>((ref) {
       .value;
   final KioskCatalog? catalog = ref.watch(kioskCatalogProvider(account)).value;
   return <String>{
-    ...?equipment?.ownedKeys,
+    ...equipment?.ownedKeys ??
+        ref.watch(lastStandingStoreProvider).readOutfit(account)?.owned ??
+        const <String>{},
     for (final KioskItem item in catalog?.items ?? const <KioskItem>[])
       if (item.owned) item.key,
   };
@@ -105,10 +109,31 @@ class KioskEquipmentNotifier extends AsyncNotifier<KioskEquipment> {
   final String account;
 
   @override
-  Future<KioskEquipment> build() => loadWithRecovery(
-    ref,
-    () => ref.watch(kioskRepositoryProvider).equipment(account),
-  );
+  Future<KioskEquipment> build() {
+    listenSelf((_, AsyncValue<KioskEquipment> next) {
+      if (next case AsyncData<KioskEquipment>(:final value)) {
+        _remember(value);
+      }
+    });
+    return loadWithRecovery(
+      ref,
+      () => ref.watch(kioskRepositoryProvider).equipment(account),
+    );
+  }
+
+  /// Nur solange das Konto noch angemeldet ist, wie beim Münzstand.
+  void _remember(KioskEquipment equipment) {
+    if (ref.read(progressionAccountProvider) != account) {
+      return;
+    }
+    reportDetached(
+      ref.read(lastStandingStoreProvider).writeOutfit(account, (
+        worn: equipment.itemsBySlot,
+        owned: equipment.ownedKeys,
+      )),
+      origin: 'progression.last_outfit',
+    );
+  }
 
   /// Zieht [item] auf [slot] an, `null` für „Standard“. Gibt den Fehler
   /// zurück, `null` bei Erfolg.
