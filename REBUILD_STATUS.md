@@ -5933,8 +5933,10 @@ eine Fundstelle.
 | E-523 | **„Du bist da“ stand schon 144 m vor der Station.** Jetzt ab 50 m, das Rätsel öffnet weiter ab 150 m. | 2 | behoben (P121) |
 | E-524 bis E-527 | **Assistent der Jagd:** Thema ohne Geschichten, springende Startliste, kein Hinweis auf einen weiten Weg zur ersten Station, Überlauf bei größter Schrift. | 3 | behoben (P121) |
 | E-545 | **„Neue Fragen ab Montag“ hieß auf einem Handy mit Londoner Zeit „ab Sonntag“.** Hier waren die Tests grün, erst das CI (UTC) zeigte es. | 2 | behoben (P130) |
-| E-546 | **Ohne Standort gab es auf der Karte keinen Weg zur Geschichte des Tages**, dabei liest man sie zu Hause. | 1 | behoben (P121), Regel des Ballons J181 |
+| E-546 | **Ohne Standort gab es auf der Karte keinen Weg zur Geschichte des Tages**, dabei liest man sie zu Hause. | 1 | behoben (P121), der Ballon wird mit P134 zum festen Kreis |
 | E-547 | **Bei großer Schrift lag das Ziel von „Weg zeigen“ hinter der Karte unten.** Sie wird jetzt gemessen statt geschätzt. | 2 | behoben (P121) |
+| E-548 | **Die Fußgängerzone hatte keine Straßenränder, ausgerechnet in der Altstadt.** Unsere Regel für den Kartenstil blendet alle Wege aus, und die Kartendaten führen Fußgängerstraßen als Weg. Die PWA hat denselben Fehler. | 2 | behoben (P132). Rest: kurze goldene Stücke, wo zwei Platzflächen aneinanderstoßen |
+| E-549 | **Das Blatt des Rundgangs steht ohne Bewegung da,** während Fakt, Rätsel und Geschichte des Tages von unten kommen. | 3 | offen (P133) |
 
 ## Wie Tests hier blind werden
 

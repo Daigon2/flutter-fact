@@ -62,6 +62,21 @@ Legende: `[ ]` offen, `[~]` in Arbeit, `[x]` fertig (PR offen oder gemergt),
   werden an den gebauten Schritten nachgezogen. Was in v1 kommt und
   Datenbank braucht, baue ich als Migration auf Dairens Schema. B- und
   D-Punkte nach Empfehlung, Wortlaut in `fragen.md`.
+  **Abgelöst am 23.12.2026 durch E10.** Was bis dahin nachgezogen wurde, bleibt.
+- E10 (Janek, 23.12.2026): **Diese App ist der Zielstand, nicht mehr die PWA.**
+  Neues entsteht direkt hier. Die PWA bleibt Nachschlagewerk, eine Abweichung von ihr
+  ist kein Fehler und wird nicht zurückgebaut.
+  - Kleinigkeit: direkt bauen, Bilder vorher und nachher zeigen.
+  - Neuer Ablauf oder neues Aussehen: erst eine klickbare Skizze mit zwei bis drei
+    Varianten, dann Janeks Freigabe, dann `refine-feature`, dann bauen.
+  - Grundsatzfrage: erst eine Fragerunde mit Janek.
+- E11 (Janek, 23.12.2026): **Alles, was man einrichtet, fragt eine Sache nach der
+  anderen:** Rundgang, Schnitzeljagd, Rallye. Karte, Profil und Reisebuch bleiben, wie
+  sie sind. Ein Bildschirm mit nur einer Frage darf nicht leer wirken. Keine Emojis als
+  Symbole.
+- E12 (Janek, 23.12.2026): **Die Geschichte des Tages hat einen festen Platz auf der
+  Karte,** als kleiner goldener Kreis, der dauerhaft antippbar ist. Dass der Ballon mal da
+  ist und mal nicht, hat die ersten Tester irritiert.
 - Runde 2, nach Empfehlung: Gäste dürfen entdecken und lokal sammeln, Münzen
   gibt es erst mit Konto (Schema-Semantik). Benutzername einmalig, wie im
   Schema. Foto-Rätsel nicht in v1. Konto löschen ist Pflicht für v1.
@@ -503,6 +518,29 @@ und Dairen und nie im Repository. Reihenfolge nach Vorlaufzeit.
   hängen bleiben und was technisch fehlt. Schwere Funde gleich beheben und nachtesten.
   Danach eine Anleitung für den Test auf dem echten Handy. Was an Dairen hängt (Mailversand,
   Löschen des Kontos, Fußweg und Adresssuche), folgt in einer kurzen zweiten Runde.
+- [x] **P132 Goldene Ränder in der Fußgängerzone** (E-548, Janek, 23.12.2026).
+  Fußgängerstraßen und Plätze haben jetzt denselben Rand wie Straßen, kleine Fußwege sind
+  schmal und ohne Rand, Zufahrten bleiben weg. Am echten Gerät noch anzusehen.
+- [?] **P133 Einrichten, Frage für Frage** (E11). Janek hat am 23.12.2026 die Variante
+  „Karte“ gewählt, die Freigabe der überarbeiteten Skizze steht noch aus
+  (https://claude.ai/artifact/CpvcFqfUN8c24dzHitU9vR, nur für Janek sichtbar). Danach Plan mit
+  `refine-feature`. Bis dahin an `tour_wish_sheet.dart`, `challenge_setup_view.dart` und
+  `quick_start_page.dart` nichts am Aussehen ändern. Der Weg hinein gehört dazu:
+  - Rundgang: Karte und Umschalter bleiben stehen, die Kamera geht in die Übersicht, das
+    Blatt fährt von unten hoch. Heute steht es ohne Bewegung da (E-549).
+  - Schnitzeljagd und Rallye: Die Seite kommt aus dem Tab „Spielen“ von unten, wie heute
+    Fakt und Rätsel (`sheetTransitionPage`), oben dieselbe Karte, unten die Frage.
+  - Zwischen zwei Fragen bleibt das Blatt stehen, nur der Inhalt rückt nach. Schließen,
+    nach unten ziehen und „Entdecken“ führen dorthin zurück, wo man herkam.
+- [?] **P134 Geschichte des Tages als Kreis** (E12). Wartet auf dieselbe Freigabe. Ersetzt
+  die Regeln „nur nach drei Stunden Pause“ und „weg nach 150 m“. Rechts unten steht schon
+  die Entfernung zur nächsten Geschichte, der Kreis sitzt darüber. Achtung: E-546 ändert
+  gerade dieselbe Stelle (`map_daily.dart`).
+- [?] **P135 Rundgang zum Hören** (Janek, 23.12.2026), nach dem Start. Die Fakten sind zum
+  Lesen gebaut, vorgelesen dauern sie 30 bis 40 Sekunden. Zum Hören bräuchte ein Platz
+  einen eigenen, langen Text von etwa fünf Minuten, wie eine Podcast-Folge. Vorher zu
+  klären: wer diese Texte schreibt und prüft, was sie kosten, und dass der Ton heute beim
+  Sperren des Bildschirms endet (J15).
 - [ ] **P124 bis P131 Alles, was der Prototyp noch voraus hat** (Janek, 23.12.2026).
   Regeln für diese Pakete:
   - Ablauf je Teil: Prototyp ausprobieren und Logikfehler suchen, Plan kritisch

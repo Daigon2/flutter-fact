@@ -870,9 +870,9 @@ Für Dairen: D40 bis D49 und D51, ebenfalls in den Plänen.
   **Empfehlung, so gebaut:** ja, mit fünf dauert es rund 50 Minuten (E-521).
 - **J178 Ab wann vor einem weiten Weg zur ersten Station warnen?** **Empfehlung, so gebaut:** ab
   einem Drittel der gewählten Zeit, bei 30 Minuten also ab 10 Minuten Weg.
-- **J181 Goldener Ballon nach jedem Start?** Solange die Geschichte des Tages ungelesen ist, steht
-  er jetzt nach jedem Start da, nicht erst nach drei Stunden Pause. Beim allerersten Start bleibt
-  er weg (J41). **Empfehlung, so gebaut:** ja, sonst findet man sie zu Hause nicht.
+- **J181 Goldener Ballon nach jedem Start: überholt durch E12 (Janek, 23.12.2026).** Die Geschichte
+  des Tages bekommt einen festen goldenen Kreis (P134). Bis der gebaut ist, steht der Ballon nach
+  jedem Start da, solange sie ungelesen ist.
 
 ### J135 Zurückwischen auf dem iPhone bei Fakt, Rätsel und Geschichte des Tages
 **Lage (P123):** Die drei Seiten schieben sich jetzt wie im Prototyp von unten herein. Das Wischen

@@ -612,6 +612,8 @@ Map<String, Object?> bakeFactMapStyle(
     progress.untouched++;
   }
 
+  _addWalkingLayers(layers, vectorSource, palette);
+
   // 4) screen-map.jsx:605-620: zarter Häuser-Umriss als oberster Layer.
   //    fill-extrusion kann keinen eigenen Rand, also ein eigener line-Layer
   //    aus derselben `building` source-layer.
@@ -650,6 +652,139 @@ Map<String, Object?> bakeFactMapStyle(
   //    Kommentar der Quelle sagt selbst "Mapbox-only API, no-op on MapLibre".
 
   return style;
+}
+
+/// Plätze, Fußgängerstraßen und Fußwege (P132).
+///
+/// **Abweichung von der Quelle.** Sie blendet jeden Fußweg aus
+/// (`screen-map.jsx:631`) und lässt Plätze ohne Rand. In einer Altstadt, wo die
+/// meisten Geschichten liegen, brachen die goldenen Ränder deshalb mitten in
+/// der Straße ab (E-548).
+///
+/// Vier eigene Ebenen statt der ausgeblendeten von Liberty, weil Liberty
+/// Fußgängerstraße und Trampelpfad in einer Ebene zeichnet. Unterscheiden
+/// lassen sie sich an `subclass`; `class` heißt bei beiden `path`.
+///
+/// Die Reihenfolge trägt das Bild:
+///
+///  1. der Rand der Fußgängerstraßen, **unter** der Platzfläche, damit er am
+///     Platz endet und nicht über ihn läuft;
+///  2. die Platzfläche (`road_area_pattern`);
+///  3. der Rand des Platzes, **auf** der Fläche. Häuser stehen bis an die
+///     Kante, darunter wäre er unsichtbar;
+///  4. die Wege selbst. Sie öffnen den Rand dort, wo sie auf den Platz führen.
+///
+/// Stoßen zwei Plätze aneinander, ohne dass dort ein Weg eingetragen ist,
+/// bleibt an der Naht ein kurzes Stück Rand stehen. Ein Kartenstil kann
+/// Flächen nicht vereinigen.
+void _addWalkingLayers(
+  List<Object?> layers,
+  String source,
+  MapPalette palette,
+) {
+  int indexOf(String id) {
+    final index = layers.indexWhere((entry) => _layerId(_asMap(entry)) == id);
+    if (index < 0) {
+      throw FormatException('Der Stil hat keinen Layer `$id`.');
+    }
+    return index;
+  }
+
+  Map<String, Object?> line(
+    String id, {
+    required String color,
+    required num at14,
+    required num at20,
+    required List<Object?> filter,
+    String cap = 'round',
+  }) => <String, Object?>{
+    'id': id,
+    'type': 'line',
+    'source': source,
+    'source-layer': 'transportation',
+    'minzoom': 14,
+    'filter': filter,
+    'layout': <String, Object?>{'line-cap': cap, 'line-join': 'round'},
+    'paint': <String, Object?>{
+      'line-color': color,
+      'line-width': <Object?>[
+        'interpolate',
+        <Object?>['exponential', 1.2],
+        <Object?>['zoom'],
+        14,
+        at14,
+        20,
+        at20,
+      ],
+    },
+  };
+
+  List<Object?> only(List<String> shapes, List<String> kinds) => <Object?>[
+    'all',
+    <Object?>[
+      'match',
+      <Object?>['geometry-type'],
+      shapes,
+      true,
+      false,
+    ],
+    <Object?>[
+      '!=',
+      <Object?>['get', 'brunnel'],
+      'tunnel',
+    ],
+    <Object?>[
+      'match',
+      <Object?>['get', 'subclass'],
+      kinds,
+      true,
+      false,
+    ],
+  ];
+
+  const lines = <String>['LineString', 'MultiLineString'];
+  const areas = <String>['Polygon', 'MultiPolygon'];
+
+  layers.insert(
+    indexOf('road_area_pattern'),
+    // Gerade Enden: Runde ragen in die Häuser und scheinen durch sie durch.
+    line(
+      'road_pedestrian_casing',
+      color: palette.roadEdge,
+      at14: 10.6,
+      at20: 51,
+      filter: only(lines, const <String>['pedestrian']),
+      cap: 'butt',
+    ),
+  );
+  layers.insert(
+    indexOf('road_area_pattern') + 1,
+    // Sichtbar ist die innere Hälfte: so breit wie der Rand der `road_minor`.
+    line(
+      'road_area_casing',
+      color: palette.roadEdge,
+      at14: 5.6,
+      at20: 13.4,
+      filter: only(areas, const <String>['pedestrian']),
+    ),
+  );
+  layers.insertAll(indexOf('road_path_pedestrian') + 1, <Object?>[
+    line(
+      'road_footpath',
+      color: palette.road,
+      at14: 1,
+      at20: 10,
+      filter: only(lines, const <String>['footway', 'path', 'steps']),
+    ),
+    line(
+      'road_pedestrian',
+      color: palette.road,
+      at14: 5,
+      at20: 38,
+      filter: only(lines, const <String>['pedestrian']),
+      cap: 'butt',
+    ),
+  ]);
 }
 
 /// Port von `widen` aus `screen-map.jsx:481-491`.
