@@ -1426,7 +1426,7 @@ class _MapPageState extends ConsumerState<MapPage> {
         Positioned(
           left: MapAttribution.sideInset,
           // Rechts daneben liegt der Knopf der Kartenbibliothek (E-248).
-          right: mapCreditButtonInset + mapCreditButtonSize + 4,
+          right: mapCreditButtonInset + mapCreditButtonSize,
           bottom:
               MediaQuery.paddingOf(context).bottom + MapAttribution.bottomGap,
           child: const Align(

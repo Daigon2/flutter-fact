@@ -7,9 +7,9 @@
 /// sie auch die Features sehen dürfen.
 library;
 
-/// Der Platz, den die App ihm lässt, in beide Richtungen. Das Bild selbst ist
-/// etwas kleiner.
-const double mapCreditButtonSize = 32;
+/// Der Platz, den die App ihm lässt, in beide Richtungen. Das Bild selbst misst
+/// 21 auf Android (`maplibre_info_icon_default.xml`) und 22 auf iOS.
+const double mapCreditButtonSize = 24;
 
 /// Sein Abstand zum rechten Rand, bündig mit der Tab-Leiste.
 const double mapCreditButtonInset = 12;
