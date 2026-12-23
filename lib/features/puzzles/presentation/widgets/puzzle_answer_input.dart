@@ -66,7 +66,7 @@ class PuzzleAnswerInput extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final AppStrings strings = ref.watch(appStringsProvider);
     return switch (puzzle.form) {
-      PuzzleForm.choice => Column(
+      PuzzleForm.choice || PuzzleForm.region => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
           for (final PuzzleChoice choice in puzzle.choices)
