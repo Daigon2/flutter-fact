@@ -9,7 +9,6 @@
 rally.* | P126, Rallye
 group.* | P126, Gruppe
 team.* | P126, Team
-common.coPlayer | P126, Mitspieler
 common.player | P126, Name in der Runde
 profil.coPlayer* | P126, „Mit dir gespielt“
 ranking.cardCoPlayed | P126, „Mit dir gespielt“
@@ -17,7 +16,6 @@ collect.reject.notActive | P126, Sammeln in einer Runde
 collect.reject.notInPool | P126, Sammeln in einer Runde
 challenge.mode.* | P126, gemeinsam und gegeneinander
 challenge.pills.modes | P126, gemeinsam und gegeneinander
-challenge.step.friends | P126, gemeinsam und gegeneinander
 challenge.step.gamemode | P126, gemeinsam und gegeneinander
 challenge.copyCode | P126, Runde teilen
 challenge.shareLink | P126, Runde teilen
@@ -26,8 +24,6 @@ challenge.ready | P126, Warteraum
 tour.* | P125, Rundgang
 fact.tourStop | P125, Rundgang
 fact.tourDetour | P125, Rundgang
-map.mode.explore | P125, Umschalter der Karte
-map.tourMin | P125, Rundgang
 map.nextPlaceWaits | P125, Rundgang
 dh.* | P128, Damals und Heute
 fact.historicalPhoto | P128, Damals und Heute
@@ -82,7 +78,6 @@ challenge.gen.building | eigene Lade- und Fehlertexte der Schnitzeljagd, P123c
 challenge.gen.hints | eigene Lade- und Fehlertexte der Schnitzeljagd, P123c
 hunt.gen.failed | eigene Lade- und Fehlertexte der Schnitzeljagd, P123c
 challenge.hero.desc | eigener Satz, solange man nur allein jagt, J35
-challenge.select.solo* | keine Auswahl, solange man nur allein jagt, J35
 challenge.soon | nichts ankündigen, was es nicht gibt, J35
 challenge.step.route | keine Themenrouten, J35
 challenge.themeRoutes | keine Themenrouten, J35
@@ -124,4 +119,4 @@ wallet.spineAria | eigener Name des Bandes für den Vorleser, P63
 wallet.statSince | ohne Datum des ersten Funds stünde ein leeres Feld da, P118
 
 # ── Kleine Lücken, gesehen und offen ─────────────────────────────────────────
-kiosk.levelTitleOwned | Kleine Lücke: ein Titel aus dem Level heißt nur „Gehört dir“
+kiosk.levelTitleOwned | J171, der Server kennt keine Titel aus einem Level

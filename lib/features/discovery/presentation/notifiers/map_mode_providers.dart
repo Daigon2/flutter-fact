@@ -1,4 +1,5 @@
 import 'package:fact_app/features/discovery/presentation/map_mode.dart';
+import 'package:fact_app/features/tours/application/tour_on_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Der gewählte Modus des Kartenbildschirms, `screen-map.jsx:1354`.
@@ -34,3 +35,28 @@ class MapModeNotifier extends Notifier<MapMode> {
     state = mode;
   }
 }
+
+/// Ob die Karte gerade die Route eines Rundgangs zeigt. Die Fakten sind dann
+/// weg, sonst ginge sie zwischen den Ballons unter (RG6).
+final Provider<bool> mapShowsTourRouteProvider = Provider<bool>(
+  (ref) =>
+      ref.watch(mapModeProvider) == MapMode.tour &&
+      ref.watch(tourRouteIsShownProvider),
+);
+
+/// Ob der Rundgang die Karte gerade für sich hat, beim Planen oder unterwegs.
+/// Dann ruhen Geschichte des Tages, Stadt-Begrüßung, Creator und die Karten zum
+/// Standort (N10). Ohne Schalter immer `false`.
+final Provider<bool> mapHasTourProvider = Provider<bool>(
+  (ref) =>
+      ref.watch(tourUnderwayProvider) || ref.watch(mapIsPlanningTourProvider),
+);
+
+/// Ob jemand gerade einen Rundgang plant. Dann springt kein Fakt auf, und kein
+/// Ballon öffnet eine Karte hinter dem Blatt.
+final Provider<bool> mapIsPlanningTourProvider = Provider<bool>(
+  (ref) =>
+      ref.watch(mapModeProvider) == MapMode.tour &&
+      ref.watch(tourIsOnProvider) &&
+      !ref.watch(tourUnderwayProvider),
+);

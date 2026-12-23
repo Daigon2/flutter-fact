@@ -51,6 +51,13 @@ final class CommentCalls {
               switch (error.code) {
                 '22023' => onBadValue,
                 '54000' => onLimit,
+                // Ohne Konto endet der Aufruf am Recht auf die Funktion, noch
+                // vor der ersten Prüfung darin.
+                '42501'
+                    when error.message.startsWith(
+                      'permission denied for function',
+                    ) =>
+                  CommentFailureKind.accountRequired,
                 final String? code => _kindOfCode(code, lost: lost),
               },
           until: timeOf(error.details),

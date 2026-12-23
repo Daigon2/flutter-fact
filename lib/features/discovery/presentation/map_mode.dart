@@ -24,10 +24,14 @@ import 'package:fact_app/features/discovery/presentation/discovery_anchors.dart'
 /// Ein Eintrag des Modus-Umschalters über der Karte.
 enum MapMode {
   /// `fact-finder`, der Startwert (`screen-map.jsx:1354`).
-  factFinder('fact-finder', 'map.factFinder', DiscoveryAnchors.modeFactFinder),
+  factFinder(
+    'fact-finder',
+    'map.mode.explore',
+    DiscoveryAnchors.modeFactFinder,
+  ),
 
   /// `tour`, Ziel von Tutorial-Schritt 3 der Quelle.
-  tour('tour', 'map.tour', DiscoveryAnchors.modeTour);
+  tour('tour', 'map.mode.tour', DiscoveryAnchors.modeTour);
 
   const MapMode(this.id, this.labelKey, this.anchorId);
 
@@ -51,7 +55,9 @@ enum MapMode {
   /// Der Startmodus, `screen-map.jsx:1354`: `useState('fact-finder')`.
   static const MapMode initial = factFinder;
 
-  /// Ob der Umschalter über der Karte zu sehen ist (J6, P32).
+  /// Ob der Umschalter für alle über der Karte zu sehen ist (J6, P32).
+  ///
+  /// Mit dem Schalter `walking-tour` zeigt `MapPage` ihn schon vorher (P125).
   ///
   /// **In v1 aus.** Der Rundgang ist nach E3 nicht in v1, und ein Knopf, der
   /// nur „kommt bald“ sagt, enttäuscht beim ersten Start. Das ist die
@@ -69,11 +75,5 @@ enum MapMode {
   ///
   /// Ohne Umschalter bleibt der Modus bei [initial]; Leuchtfeuer und
   /// Sammel-Overlay fragen ihn weiter ab und sehen immer [factFinder].
-  ///
-  /// **Vor dem Einschalten nachziehen:** die Quelle beschriftet die Knöpfe
-  /// inzwischen mit `map.mode.explore` / `map.mode.tour` („Entdecken“ /
-  /// „Rundgang“) statt `map.factFinder` / `map.tour`, mit `minHeight: 44`,
-  /// Nunito 900 in 14 und einer dunklen Pille für den aktiven Knopf
-  /// (`screen-map.jsx:5153-5191`). Siehe `docs/rebuild/p32-tabs.md`.
   static const bool switcherVisible = false;
 }

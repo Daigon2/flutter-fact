@@ -60,15 +60,17 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// Stationszuständen und Coins (E-65), und dieser Reiter zeigt sie dann wie
 /// vor dem Neustart.
 ///
-/// ## Ohne Gruppen-Jagd
+/// ## Mit Freunden
 ///
-/// „Gruppe“ und „Mit Einladungscode beitreten“ sind ausgeblendet, bis es die
-/// Koop-Sitzungen gibt (E3, J35), siehe `ChallengeSetupView`.
+/// Die Runde mit Freunden steht hinter dem Schalter `rally` (P126) und davor,
+/// siehe `lib/app/rally/rally_play_tab.dart` und [ChallengesPage.onBackToStart].
 class ChallengesPage extends ConsumerStatefulWidget {
   /// Erzeugt die Seite.
   const ChallengesPage({
     required this.onBackToMap,
     this.overviewRequests = 0,
+    this.onBackToStart,
+    this.mayStart,
     super.key,
   });
 
@@ -89,6 +91,13 @@ class ChallengesPage extends ConsumerStatefulWidget {
   /// Regel „zurück an dessen Anfang“ (`app.jsx:868-869`), siehe
   /// `docs/rebuild/p32-tabs.md`. Nur die Änderung zählt, nicht der Wert.
   final int overviewRequests;
+
+  /// Zur Auswahl „Alleine oder mit Freunden“ (P126). `null`: Es gibt keine.
+  final VoidCallback? onBackToStart;
+
+  /// Wird gefragt, bevor eine Jagd beginnt. `null` heißt immer ja. Die App
+  /// fragt hier, ob ein laufender Rundgang enden soll (P125).
+  final Future<bool> Function()? mayStart;
 
   /// Die Meldung, für Tests.
   static const Key toastKey = Key('challenges-toast');
@@ -247,7 +256,18 @@ class _ChallengesPageState extends ConsumerState<ChallengesPage> {
     // für die heutige Umsetzung und nicht für den Vertrag: eine
     // `ActiveHuntStore`-Umsetzung, die wirft, liefe mit `unawaited` in einen
     // unbehandelten Fehler. Wer eine solche einhängt, sieht hier nach.
-    unawaited(ref.read(huntRunProvider.notifier).start(plan));
+    final Future<bool> Function()? mayStart = widget.mayStart;
+    if (mayStart == null) {
+      unawaited(ref.read(huntRunProvider.notifier).start(plan));
+      return;
+    }
+    unawaited(
+      mayStart().then((bool starts) async {
+        if (starts && mounted) {
+          await ref.read(huntRunProvider.notifier).start(plan);
+        }
+      }),
+    );
   }
 
   @override
@@ -272,11 +292,23 @@ class _ChallengesPageState extends ConsumerState<ChallengesPage> {
             ),
             onBackToMap: widget.onBackToMap,
             onAbort: _endHunt,
+            onPlayWithFriends: widget.onBackToStart,
           )
         else ...<Widget>[
           // Bleibt unsichtbar stehen, solange der Picker offen ist. So ist die
           // Auswahl noch da, wenn es zu ihr keine Jagd gibt (E-137).
           Offstage(offstage: choice != null, child: _setup()),
+          if (choice == null)
+            if (widget.onBackToStart case final VoidCallback back)
+              PopScope<Object?>(
+                canPop: false,
+                onPopInvokedWithResult: (bool didPop, _) {
+                  if (!didPop) {
+                    back();
+                  }
+                },
+                child: const SizedBox.shrink(),
+              ),
           if (choice != null)
             // J116: wie der Pfeil oben, sonst ginge die Zurück-Taste hier an
             // der eigenen Seite vorbei.
@@ -326,6 +358,7 @@ class _ChallengesPageState extends ConsumerState<ChallengesPage> {
           .watch(huntCityProvider)
           ?.nameIn(ref.watch(appLanguageProvider).code),
       onStart: _onSetupDone,
+      onBack: widget.onBackToStart,
     );
   }
 

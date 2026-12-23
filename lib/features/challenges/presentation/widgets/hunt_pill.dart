@@ -303,7 +303,7 @@ class _HuntPillState extends ConsumerState<HuntPill> {
                         ),
                       ),
                       const SizedBox(height: 2),
-                      Text(
+                      WholeWordText(
                         strings.text(
                           isAtStop ? 'hunt.pill.atStop' : 'hunt.pill.findNext',
                         ),

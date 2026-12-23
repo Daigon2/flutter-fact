@@ -41,8 +41,9 @@ class MapModeToggle extends StatelessWidget {
       sigma: _blurStrong,
       background: palette.background,
       border: palette.border,
-      // `padding: 4`, `screen-map.jsx:3208`.
-      padding: const EdgeInsets.all(4),
+      // `padding: 4`, `screen-map.jsx:3208`. Oben und unten steckt der Rand im
+      // Knopf, damit er 48 Pixel zum Treffen hat.
+      padding: const EdgeInsets.symmetric(horizontal: 4),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
@@ -113,7 +114,9 @@ class _MapModeButton extends StatelessWidget {
             clipBehavior: Clip.none,
             children: <Widget>[
               Container(
-                // `padding: '7px 16px'`, `borderRadius: 999`, `:3219`.
+                margin: const EdgeInsets.symmetric(vertical: 4),
+                constraints: const BoxConstraints(minHeight: 40),
+                alignment: Alignment.center,
                 padding: const EdgeInsets.symmetric(
                   horizontal: 16,
                   vertical: 7,
@@ -128,9 +131,9 @@ class _MapModeButton extends StatelessWidget {
                 ),
                 child: Text(
                   label,
-                  // `fontWeight: 900, fontSize: 13`, `:3222`.
+                  // Nunito 900 in 14, `:5153-5191`.
                   style: FactTypography.emphasis.copyWith(
-                    fontSize: 13,
+                    fontSize: 14,
                     color: isActive ? palette.modeActiveText : palette.muted,
                   ),
                   maxLines: 1,
@@ -140,8 +143,8 @@ class _MapModeButton extends StatelessWidget {
               ),
               if (showDot)
                 Positioned(
-                  // `top: 3, right: 3`, 7x7, `:3229-3233`.
-                  top: 3,
+                  // `top: 3, right: 3` in der Pille, 7x7, `:3229-3233`.
+                  top: 7,
                   right: 3,
                   child: MapNotificationDot(
                     size: 7,

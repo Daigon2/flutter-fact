@@ -38,9 +38,15 @@ import 'package:fact_app/features/identity/data/key_value_last_username_store.da
 import 'package:fact_app/features/identity/domain/entities/auth_session.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/auth_providers.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/first_launch_providers.dart';
+import 'package:fact_app/features/place_questions/data/key_value_place_question_store.dart';
 import 'package:fact_app/features/progression/data/key_value_kiosk_nudge_store.dart';
 import 'package:fact_app/features/progression/data/key_value_last_standing_store.dart';
 import 'package:fact_app/features/progression/data/key_value_level_up_seen_store.dart';
+import 'package:fact_app/features/rally/application/round_actions.dart';
+import 'package:fact_app/features/rally/data/key_value_round_queue_store.dart';
+import 'package:fact_app/features/rally/domain/entities/round_action.dart';
+import 'package:fact_app/features/rally/domain/entities/waiting_action.dart';
+import 'package:fact_app/features/rally/domain/value_objects/round_ids.dart';
 import 'package:fact_app/features/settings/data/key_value_appearance_stores.dart';
 import 'package:fact_app/features/settings/data/key_value_audio_mode_store.dart';
 import 'package:fact_app/features/settings/data/key_value_audio_settings_store.dart';
@@ -154,11 +160,18 @@ void main() {
       KeyValueLastCityCountStore.storageKeyFor('user-2'): '5',
       KeyValueLastReadStore.storageKeyFor('user-1'): '1,40',
       KeyValueLastReadStore.storageKeyFor('user-2'): '2,80',
+      KeyValueRoundQueueStore.storageKeyFor('user-1'): '[]',
+      KeyValueRoundQueueStore.storageKeyFor('user-2'): '[]',
       KeyValueKioskNudgeStore.storageKeyFor('user-1'): '1',
       KeyValueKioskNudgeStore.storageKeyFor('user-2'): '1',
       // P129: angefangene Kommentare.
       KeyValueCommentDraftStore.storageKeyFor('user-1'): '[]',
       KeyValueCommentDraftStore.storageKeyFor('user-2'): '[{}]',
+      // P130: Fragen und Antworten.
+      KeyValuePlaceQuestionStore.questionsKeyFor('user-1'): '[]',
+      KeyValuePlaceQuestionStore.questionsKeyFor('user-2'): '[{}]',
+      KeyValuePlaceQuestionStore.answersKeyFor('user-1'): '[]',
+      KeyValuePlaceQuestionStore.answersKeyFor('user-2'): '[{}]',
       KeyValueLevelUpSeenStore.storageKeyFor('user-1'): '4',
       KeyValueLevelUpSeenStore.storageKeyFor('user-2'): '6',
     });
@@ -192,6 +205,13 @@ void main() {
         activeTourStoreForAccountProvider.overrideWith(
           (ref, String? account) =>
               KeyValueActiveTourStore(device, account: account),
+        ),
+        rallyAccountProvider.overrideWith(
+          (ref) => ref.watch(authSessionProvider).userId,
+        ),
+        roundQueueStoreProvider.overrideWith(
+          (ref, String? account) =>
+              KeyValueRoundQueueStore(device, account: account),
         ),
         collectionRepositoryProvider.overrideWithValue(server),
         readDaysStoreProvider.overrideWithValue(KeyValueReadDaysStore(device)),
@@ -278,6 +298,16 @@ void main() {
             KeyValueCommentDraftStore.storageKeyFor('user-2'),
             '[{}]',
           ),
+          (
+            KeyValuePlaceQuestionStore.questionsKeyFor('user-1'),
+            KeyValuePlaceQuestionStore.questionsKeyFor('user-2'),
+            '[{}]',
+          ),
+          (
+            KeyValuePlaceQuestionStore.answersKeyFor('user-1'),
+            KeyValuePlaceQuestionStore.answersKeyFor('user-2'),
+            '[{}]',
+          ),
         ]) {
       expect(stored(own), isNull, reason: own);
       expect(stored(other), kept, reason: other);
@@ -293,6 +323,10 @@ void main() {
     expect(stored(KeyValueActiveTourStore.storageKeyFor('user-1')), isNull);
     expect(stored(KeyValueActiveTourStore.storageKeyFor('user-2')), '{}');
     expect(container.exists(activeTourProvider), isFalse);
+    // P126: was in der Rallye noch wartet, geht mit dem Konto.
+    expect(stored(KeyValueRoundQueueStore.storageKeyFor('user-1')), isNull);
+    expect(stored(KeyValueRoundQueueStore.storageKeyFor('user-2')), '[]');
+    expect(container.exists(roundActionsProvider), isFalse);
     expect(stored(KeyValueFirstLaunchStore.storageKey), isNull);
     // Das Gerät und das andere Konto bleiben unberührt. Die Gast-Liste hat der
     // Abgleich vor dem Abmelden ins Konto übernommen, wie bei jedem Abgleich.
@@ -317,6 +351,26 @@ void main() {
     auth.emit(const AuthSession.signedOut());
     await pumpEventQueue();
     expect(container.read(activeTourProvider), isNull);
+    expect(stored(key), isNull);
+  });
+
+  test('eine wartende Antwort der Rallye geht mit dem Abmelden', () async {
+    final String key = KeyValueRoundQueueStore.storageKeyFor('user-1');
+    await KeyValueRoundQueueStore(device, account: 'user-1').write(
+      const <WaitingAction>[
+        WaitingAction(
+          round: RoundId('r'),
+          action: SkipStation(1),
+          operationId: 'op',
+        ),
+      ],
+    );
+    container.listen<RoundActions>(roundActionsProvider, (_, _) {});
+    expect(container.read(roundActionsProvider).waiting, hasLength(1));
+
+    auth.emit(const AuthSession.signedOut());
+    await pumpEventQueue();
+    expect(container.read(roundActionsProvider).waiting, isEmpty);
     expect(stored(key), isNull);
   });
 

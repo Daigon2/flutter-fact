@@ -16,7 +16,10 @@ import 'package:fact_app/app/moderation/moderation_composition.dart';
 import 'package:fact_app/app/new_features/new_features.dart';
 import 'package:fact_app/app/onboarding/key_value_tutorial_store.dart';
 import 'package:fact_app/app/onboarding/onboarding_providers.dart';
+import 'package:fact_app/app/place_questions/place_questions_composition.dart';
+import 'package:fact_app/app/rally/rally_composition.dart';
 import 'package:fact_app/app/startup_failure_app.dart';
+import 'package:fact_app/app/tours/tours_composition.dart';
 import 'package:fact_app/core/diagnostics/diagnostics_providers.dart';
 import 'package:fact_app/core/localization/app_language.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
@@ -99,6 +102,8 @@ import 'package:fact_app/features/progression/data/supabase_showcase_repository.
 import 'package:fact_app/features/puzzles/application/puzzle_providers.dart';
 import 'package:fact_app/features/puzzles/data/repositories/supabase_puzzle_repository.dart';
 import 'package:fact_app/features/puzzles/domain/repositories/picture_puzzle_repository.dart';
+import 'package:fact_app/features/rally/application/round_actions.dart';
+import 'package:fact_app/features/rally/data/key_value_round_queue_store.dart';
 import 'package:fact_app/features/settings/application/appearance_providers.dart';
 import 'package:fact_app/features/settings/application/audio_mode_providers.dart';
 import 'package:fact_app/features/settings/application/audio_settings_providers.dart';
@@ -461,6 +466,8 @@ List<Override> productionOverrides({
     // P129: Kommentare und Herzen. Ohne den Schalter `comments` bleibt der
     // untätige Standard stehen, der keine einzige Anfrage stellt.
     ...commentsOverrides(preferences),
+    // P125: der Rundgang, hinter dem Schalter `walking-tour`.
+    ...toursOverrides(),
     commentRepositoryProvider.overrideWith(
       (ref) => ref.watch(commentsAreOnProvider)
           ? SupabaseCommentRepository(
@@ -477,6 +484,9 @@ List<Override> productionOverrides({
             )
           : unavailableCommentReviewRepository,
     ),
+    // P130: Ortsfragen. Der Weg zum Server fehlt noch (P130e), der untätige
+    // Standard stellt keine einzige Anfrage.
+    ...placeQuestionsOverrides(preferences),
     // P98: ohne ihn blieben Geschichten und Zeilen nach dem Aufheben eines
     // Blocks bis zum nächsten Start verschwunden.
     moderationReloadProvider.overrideWith(reloadHiddenByBlock),
@@ -702,6 +712,21 @@ List<Override> productionOverrides({
     tourAccountProvider.overrideWith(
       (ref) => ref.watch(authSessionProvider).userId,
     ),
+    // P126: was in der Rallye noch nicht gesendet ist, je Konto. Genau eine
+    // Umsetzung je Konto, sie ordnet ihre Schreibaufträge selbst.
+    roundQueueStoreProvider.overrideWith(
+      (ref, String? account) => KeyValueRoundQueueStore(
+        preferences,
+        sink: ref.watch(diagnosticSinkProvider),
+        account: account,
+      ),
+    ),
+    rallyAccountProvider.overrideWith(
+      (ref) => ref.watch(authSessionProvider).userId,
+    ),
+    // P126: Konto, Fakten und Ortung für die Rallye, und der Server der Runde.
+    // Den gibt es noch nicht, siehe `rally_composition.dart`.
+    ...rallyOverrides(),
     // P09b: je Konto eine eigene Liste, der Gast unter dem Schlüssel der
     // Quelle. Der Kontoschlüssel kommt aus der Sitzung; ein Wechsel liest
     // die Liste des neuen Kontos, nichts vom vorigen bleibt sichtbar.

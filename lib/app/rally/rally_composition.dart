@@ -1,0 +1,108 @@
+/// Die Rallye mit Freunden in der App (P126): ihr Schalter, ihre Einsetzungen
+/// und was die übrige App über die eigene Runde wissen darf.
+///
+/// Ist der Schalter `rally` aus, fragt hier niemand nach einer Runde: kein
+/// Knopf, kein Weg, keine Anfrage (T83).
+library;
+
+import 'dart:async';
+
+import 'package:fact_app/app/new_features/new_features.dart';
+import 'package:fact_app/app/rally/rally_trial.dart';
+import 'package:fact_app/app/rally/round_setup_connections.dart';
+import 'package:fact_app/app/routing/app_router.dart';
+import 'package:fact_app/app/routing/app_routes.dart';
+import 'package:fact_app/core/localization/localization_providers.dart';
+import 'package:fact_app/features/challenges/application/active_hunt_providers.dart';
+import 'package:fact_app/features/facts/application/fact_providers.dart';
+import 'package:fact_app/features/facts/domain/entities/fact.dart';
+import 'package:fact_app/features/rally/application/current_round.dart';
+import 'package:fact_app/features/rally/application/rally_providers.dart';
+import 'package:fact_app/features/rally/application/round_actions.dart';
+import 'package:fact_app/features/rally/application/round_entry.dart';
+import 'package:fact_app/features/rally/domain/entities/round_snapshot.dart';
+import 'package:fact_app/features/rally/domain/rally_rounds.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
+import 'package:go_router/go_router.dart';
+
+/// Ob die Rallye in diesem Bau an ist.
+final Provider<bool> rallyIsOnProvider = Provider<bool>(
+  (Ref ref) => ref.watch(newFeaturesProvider).contains(NewFeature.rally),
+);
+
+/// Die Einsetzungen für `bootstrap.dart`. Tests geben ein eigenes [rounds].
+List<Override> rallyOverrides([
+  RallyRounds Function(Ref ref) rounds = _roundsOf,
+]) => <Override>[
+  ...roundSetupConnections,
+  rallyRoundsProvider.overrideWith(rounds),
+  groupRoundRunningProvider.overrideWith(
+    (Ref ref) => ref.watch(roundIsActiveProvider),
+  ),
+];
+
+/// Den Server gibt es noch nicht (R8, R10). Bis dahin sagt jede Seite, dass es
+/// gerade nicht geht, außer im Probebetrieb.
+RallyRounds _roundsOf(Ref ref) {
+  final RallyTrial? trial = ref.watch(rallyIsOnProvider)
+      ? ref.watch(rallyTrialProvider)
+      : null;
+  if (trial == null) {
+    return unavailableRallyRounds;
+  }
+  ref.listen<AsyncValue<List<Fact>>>(allFactsProvider, (
+    _,
+    AsyncValue<List<Fact>> facts,
+  ) {
+    trial.learn(facts.value ?? const <Fact>[]);
+  }, fireImmediately: true);
+  return trial.phoneOf(
+    ref.watch(rallyAccountProvider),
+    languageCode: ref.watch(appLanguageProvider).code,
+  );
+}
+
+/// Der Stand der eigenen Runde, `null` ohne Schalter.
+final Provider<CurrentRound?> ownRoundProvider = Provider<CurrentRound?>(
+  (Ref ref) =>
+      ref.watch(rallyIsOnProvider) ? ref.watch(currentRoundProvider) : null,
+);
+
+/// Ist die Person in einer offenen oder laufenden Runde? Dann ruhen
+/// Schnitzeljagd und Rundgang (`nv1-rallye-faelle.md`, 1.8a).
+final Provider<bool> roundIsActiveProvider = Provider<bool>(
+  (Ref ref) => switch (ref.watch(ownRoundProvider)?.snapshot?.state) {
+    RoundState.open || RoundState.running => true,
+    RoundState.finished || RoundState.cancelled || null => false,
+  },
+);
+
+/// Was die Rallye ohne offene Seite tut. `app.dart` hört zu.
+final Provider<void> rallyBackgroundProvider = Provider<void>((Ref ref) {
+  if (!ref.watch(rallyIsOnProvider)) {
+    return;
+  }
+  // Antworten von vor einem Neustart gehen auch dann hinaus, wenn niemand die
+  // Runde öffnet.
+  ref.listen<RoundActions>(roundActionsProvider, (_, _) {});
+
+  // Nur die erste Antwort nach dem Start öffnet die Seite. Wer danach auf der
+  // Karte ist oder erst später Netz bekommt, wird nicht mehr unterbrochen.
+  bool isDecided = false;
+  ref.listen<CurrentRound>(currentRoundProvider, (_, CurrentRound now) {
+    if (isDecided ||
+        now.sync == RoundSync.asking ||
+        now.sync == RoundSync.refreshing) {
+      return;
+    }
+    isDecided = true;
+    if (ref.read(roundEntryProvider) != RoundEntry.page) {
+      return;
+    }
+    final GoRouter router = ref.read(appRouterProvider);
+    if (router.state.uri.path == const MapRoute().location) {
+      unawaited(router.push<void>(const RallyRoundRoute().location));
+    }
+  });
+});

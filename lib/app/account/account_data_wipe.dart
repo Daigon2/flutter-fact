@@ -30,10 +30,13 @@ import 'package:fact_app/features/facts/domain/value_objects/fact_id.dart';
 import 'package:fact_app/features/identity/data/key_value_last_username_store.dart';
 import 'package:fact_app/features/identity/domain/entities/auth_session.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/auth_providers.dart';
+import 'package:fact_app/features/place_questions/data/key_value_place_question_store.dart';
 import 'package:fact_app/features/progression/data/key_value_kiosk_nudge_store.dart';
 import 'package:fact_app/features/progression/data/key_value_last_standing_store.dart';
 import 'package:fact_app/features/progression/data/key_value_level_up_seen_store.dart';
 import 'package:fact_app/features/progression/data/key_value_medal_seen_store.dart';
+import 'package:fact_app/features/rally/application/round_actions.dart';
+import 'package:fact_app/features/rally/data/key_value_round_queue_store.dart';
 import 'package:fact_app/features/tours/application/active_tour_providers.dart';
 import 'package:fact_app/features/tours/data/key_value_active_tour_store.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -98,8 +101,13 @@ List<String> accountScopedKeys(String userId) => <String>[
   KeyValueCreatorDraftStore.lostSavesKeyFor(userId),
   // P129: angefangene Kommentare des Kontos. Die des Gastes bleiben.
   KeyValueCommentDraftStore.storageKeyFor(userId),
+  // P130: Fragen und Antworten des Kontos. Der Entwurf des Gastes bleibt.
+  KeyValuePlaceQuestionStore.questionsKeyFor(userId),
+  KeyValuePlaceQuestionStore.answersKeyFor(userId),
   // P125, E-434: Vorschlag oder Rundgang, darin steht ein Startpunkt.
   KeyValueActiveTourStore.storageKeyFor(userId),
+  // P126: was in der Rallye noch nicht gesendet ist.
+  KeyValueRoundQueueStore.storageKeyFor(userId),
 ];
 
 /// Entfernt alle [accountScopedKeys] von [userId] aus [store].
@@ -179,6 +187,7 @@ Future<void> _wipe(Ref ref, String userId) async {
   }
   await ref.read(huntRunProvider.notifier).forgetAccount(userId);
   await _forgetTour(ref, userId);
+  await _forgetRoundQueue(ref, userId);
   await ref.read(accountDataWipeProvider)(
     userId,
     confirmed: ref.read(confirmedCollectionProvider)[userId] ?? const <int>{},
@@ -200,12 +209,20 @@ Future<void> _forgetTour(Ref ref, String userId) async {
   }
 }
 
+/// Dasselbe für die wartenden Aktionen der Rallye.
+Future<void> _forgetRoundQueue(Ref ref, String userId) async {
+  if (ref.exists(roundActionsProvider)) {
+    await ref.read(roundActionsProvider.notifier).forgetAccount(userId);
+  }
+}
+
 /// Entfernt alles, was am Gerät zu einem gelöschten Konto gehört, auch
 /// unbestätigte Funde, und danach die Merkung (P14). Zweimal aufrufen schadet
 /// nicht. Die Daten des Gastes und anderer Konten bleiben.
 Future<void> purgeAccountData(Ref ref, String userId) async {
   await ref.read(huntRunProvider.notifier).forgetAccount(userId);
   await _forgetTour(ref, userId);
+  await _forgetRoundQueue(ref, userId);
   await ref.read(accountDataWipeProvider)(
     userId,
     confirmed: const <int>{},

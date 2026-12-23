@@ -107,9 +107,11 @@ class FactPage extends ConsumerStatefulWidget {
     this.userPosition,
     this.puzzles,
     this.thenAndNow,
+    this.placeQuestions,
     this.moderation,
     this.reactions,
     this.conversation,
+    this.tourNote,
     super.key,
   });
 
@@ -354,6 +356,10 @@ class FactPage extends ConsumerStatefulWidget {
   /// Der Knopf „Damals & Heute“ (F2), `null`, solange der Schalter aus ist.
   final Widget? thenAndNow;
 
+  /// Die Ortsfragen an die KI (P130), oder `null`. Auch vor dem Sammeln und
+  /// an einem archivierten Fakt: ob man fragen kann, weiß das Bauteil selbst.
+  final Widget? Function(Fact fact)? placeQuestions;
+
   /// Melden und Blockieren unter der Geschichte (P84), oder `null`. Von
   /// außen, weil beides `moderation` gehört. Nicht an einem archivierten
   /// Fakt: der ist für niemanden mehr öffentlich.
@@ -366,6 +372,9 @@ class FactPage extends ConsumerStatefulWidget {
   /// Die Kommentare ganz unten (P129), oder `null`. Beide nur, wo der ganze
   /// Text offen ist: ein Kommentar kann die Pointe verraten.
   final Widget? Function(Fact fact)? conversation;
+
+  /// „Stopp 2 von 9“ während eines Rundgangs (P125), sonst `null`.
+  final String? tourNote;
 
   @override
   ConsumerState<FactPage> createState() => _FactPageState();
@@ -1481,6 +1490,10 @@ class _FactPageState extends ConsumerState<FactPage> {
           children: <Widget>[
             FactPullHandle(palette: palette),
             _categoryRow(fact, look, palette, strings),
+            if (widget.tourNote case final String note) ...<Widget>[
+              const SizedBox(height: 8),
+              FactTourNote(note),
+            ],
             if (fact.isArchived) ...<Widget>[
               const SizedBox(height: 10),
               _archivedNote(palette, strings),
@@ -1539,6 +1552,7 @@ class _FactPageState extends ConsumerState<FactPage> {
             else
               const SizedBox.shrink(),
             if (collected) ?widget.thenAndNow,
+            ?widget.placeQuestions?.call(fact),
             if (!fact.isArchived) ?widget.moderation?.call(fact),
             if (canReadAll)
               if (widget.conversation?.call(fact) case final Widget talk)
