@@ -334,18 +334,28 @@ class FactTeaserCard extends StatelessWidget {
   Widget _header() => Row(
     children: <Widget>[
       Expanded(
-        child: Text(
-          // `textTransform: 'uppercase'`. Wie überall im Neubau am Widget und
-          // nicht im Wörterbuch.
-          '${style.emoji} $categoryName'.toUpperCase(),
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          // `JetBrains Mono, 11, 600, letterSpacing .2em`.
-          style: FactTypography.mono.copyWith(
-            fontSize: 11,
-            fontWeight: FontWeight.w600,
-            letterSpacing: 11 * 0.2,
-            color: FactTeaserPalette.label,
+        // Bei großer Schrift wird die Zeile kleiner statt gekürzt: „HISTORIS…“
+        // liest niemand gern (E-373).
+        child: Align(
+          alignment: Alignment.centerLeft,
+          heightFactor: 1,
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Text(
+              // `textTransform: 'uppercase'`. Wie überall im Neubau am Widget und
+              // nicht im Wörterbuch.
+              '${style.emoji} $categoryName'.toUpperCase(),
+              maxLines: 1,
+              softWrap: false,
+              // `JetBrains Mono, 11, 600, letterSpacing .2em`.
+              style: FactTypography.mono.copyWith(
+                fontSize: 11,
+                fontWeight: FontWeight.w600,
+                letterSpacing: 11 * 0.2,
+                color: FactTeaserPalette.label,
+              ),
+            ),
           ),
         ),
       ),

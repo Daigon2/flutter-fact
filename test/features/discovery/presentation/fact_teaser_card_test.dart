@@ -27,6 +27,7 @@ void main() {
     String line = 'Was hier passiert ist, erfährst du erst vor Ort.',
     String cta = '320 m · Weg zeigen',
     int coins = 50,
+    String categoryName = 'Historisch',
   }) async {
     await tester.pumpWidget(
       MaterialApp(
@@ -39,7 +40,7 @@ void main() {
               bottom: FactTeaserCard.bottomOffsetFor(0),
               child: FactTeaserCard(
                 style: factCategoryStylesByKey['hist']!,
-                categoryName: 'Historisch',
+                categoryName: categoryName,
                 coins: coins,
                 line: line,
                 cta: cta,
@@ -161,6 +162,35 @@ void main() {
       );
       expect(tester.takeException(), isNull);
     });
+
+    for (final String category in <String>[
+      'Historisch',
+      'Persönlichkeit',
+      'Kunst & Kultur',
+    ]) {
+      testWidgets('die Kategorie „$category“ wird nicht gekürzt (E-373)', (
+        tester,
+      ) async {
+        tester.view
+          ..physicalSize = const Size(320, 800)
+          ..devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        tester.platformDispatcher.textScaleFactorTestValue = 2;
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+        await pumpCard(tester, categoryName: category);
+
+        final Finder label = find.textContaining(category.toUpperCase());
+        expect(
+          tester.renderObject<RenderParagraph>(label).didExceedMaxLines,
+          isFalse,
+        );
+        // Kleiner, aber nicht unter 11 Pixel.
+        final Rect drawn = tester.getRect(label);
+        final double shrink = drawn.height / tester.getSize(label).height;
+        expect(22 * shrink, greaterThanOrEqualTo(11));
+        expect(tester.takeException(), isNull);
+      });
+    }
 
     testWidgets('bei Schrift 2.0 auf 320 Pixeln läuft nichts über', (
       tester,
