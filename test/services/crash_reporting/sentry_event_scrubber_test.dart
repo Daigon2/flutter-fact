@@ -60,6 +60,8 @@ void main() {
   test('Meldung, Ausnahme, Spuren, Tags und Extras werden bereinigt', () {
     final Map<String, dynamic> out = json(
       SentryEvent(
+        // Die Sekunden sehen aus wie der Breitengrad unten.
+        timestamp: DateTime.utc(2026, 12, 23, 4, 42, 48, 130),
         message: SentryMessage(
           'erika@beispiel.de',
           template: '%s',
@@ -99,7 +101,9 @@ void main() {
         fingerprint: <String>['erika@beispiel.de'],
       ),
     );
-    final String text = jsonEncode(out);
+    final String text = jsonEncode(
+      out,
+    ).replaceAll(RegExp(r'\d{4}-\d\d-\d\dT[\d:.]+Z'), '');
 
     expect(text, isNot(contains('erika')));
     expect(text, isNot(contains('48.1')));

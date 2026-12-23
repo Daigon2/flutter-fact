@@ -101,7 +101,11 @@ void main() {
         stackTrace: StackTrace.current,
       );
 
-      final String sent = transport.sent.single;
+      // Ohne die Zeitpunkte, deren Sekunden wie ein Breitengrad aussehen können.
+      final String sent = transport.sent.single.replaceAll(
+        RegExp(r'\d{4}-\d\d-\d\dT[\d:.]+Z'),
+        '',
+      );
       expect(sent, contains('StateError'));
       expect(sent, contains('[mail]'));
       for (final String secret in <String>[
