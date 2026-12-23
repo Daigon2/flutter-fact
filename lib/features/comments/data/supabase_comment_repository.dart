@@ -33,10 +33,6 @@ class SupabaseCommentRepository implements CommentRepository {
           'p_limit': limit,
         },
         writes: false,
-        // Mit Zeiger kann auch der Zeiger gemeint sein.
-        onBadValue: cursor == null
-            ? CommentFailureKind.factUnavailable
-            : CommentFailureKind.invalid,
         read: _pageFrom,
       );
 
