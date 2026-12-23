@@ -112,7 +112,7 @@ npx supabase@2.116.0 test db supabase/tests/database/99_rallye.test.sql
 flutter test test/server_contract/server_contract.dart --name "Runde:"
 ```
 
-That is 98 database tests, then the 97 tests of the app's contract through the real adapter, in about five minutes. With the
-committed `config.toml` the five guest cases are skipped; set `enable_anonymous_sign_ins = true` to see them.
+That is 98 database tests, then the 97 tests of the app's contract through the real adapter. The second part takes about
+five minutes, and CI gets that much slower. With the committed `config.toml` the five guest cases are skipped; set `enable_anonymous_sign_ins = true` to see them.
 
 Undo: the header of the migration says what to drop and which file holds the previous `medal_values`.
