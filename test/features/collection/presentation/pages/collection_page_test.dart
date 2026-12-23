@@ -6,6 +6,8 @@ import 'package:fact_app/core/localization/language_preference_store.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/app_theme.dart';
 import 'package:fact_app/features/collection/application/library_kiosk_look.dart';
+import 'package:fact_app/features/collection/application/library_providers.dart';
+import 'package:fact_app/features/collection/domain/repositories/last_city_count_store.dart';
 import 'package:fact_app/features/collection/presentation/pages/collection_page.dart';
 import 'package:fact_app/features/collection/presentation/widgets/library_book_spine.dart';
 import 'package:fact_app/features/collection/presentation/widgets/library_chapters_view.dart';
@@ -110,6 +112,44 @@ void main() {
     );
     await tester.pumpAndSettle();
   }
+
+  testWidgets('E-330: ohne Netz steht die letzte Städtezahl im Kopf, sonst '
+      'ein Strich', (tester) async {
+    Future<void> pumpOffline(int? remembered) async {
+      await tester.pumpWidget(
+        ProviderScope(
+          key: UniqueKey(),
+          retry: (int count, Object error) => null,
+          overrides: [
+            languagePreferenceStoreProvider.overrideWithValue(
+              InMemoryLanguagePreferenceStore(AppLanguage.de),
+            ),
+            allFactsProvider.overrideWith(
+              (ref) async => throw StateError('offline'),
+            ),
+            collectedFactsStoreProvider.overrideWithValue(
+              InMemoryCollectedFactsStore(<FactId>[FactId(1)]),
+            ),
+            lastCityCountStoreProvider.overrideWithValue(
+              _RememberedCities(remembered),
+            ),
+          ],
+          child: MaterialApp(
+            theme: FactTheme.light(),
+            home: const Scaffold(body: CollectionPage(medalsEarned: null)),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    await pumpOffline(3);
+    expect(find.text('3 Städte'), findsOneWidget);
+    expect(find.text('– Medaillen'), findsOneWidget);
+
+    await pumpOffline(null);
+    expect(find.text('– Städte'), findsOneWidget);
+  });
 
   testWidgets('während des Ladens steht nur der Ladekreis da', (tester) async {
     // **Ein `Completer`, der nie erfüllt wird**, und nicht `settle: false`:
@@ -1125,4 +1165,16 @@ class _OverviewCounter extends ChangeNotifier {
   }
 
   void rebuild() => notifyListeners();
+}
+
+class _RememberedCities implements LastCityCountStore {
+  const _RememberedCities(this.count);
+
+  final int? count;
+
+  @override
+  int? read(String? account) => count;
+
+  @override
+  Future<void> write(String? account, int count) async {}
 }

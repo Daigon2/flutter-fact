@@ -19,8 +19,8 @@ void main() {
   Future<void> pumpCard(
     WidgetTester tester, {
     int collectedCount = 7,
-    int cityCount = 2,
-    int medalsEarned = 0,
+    int? cityCount = 2,
+    int? medalsEarned = 0,
     int? rank,
     VoidCallback? onRankTap,
     AppLanguage language = AppLanguage.de,
@@ -73,6 +73,32 @@ void main() {
     await pumpCard(tester, cityCount: 1);
     expect(find.text('1 Stadt'), findsOneWidget);
     expect(find.text('0 Medaillen'), findsOneWidget);
+  });
+
+  testWidgets('E-330: Unbekanntes zeigt einen Strich, keine Null', (
+    tester,
+  ) async {
+    final SemanticsHandle semantics = tester.ensureSemantics();
+    await pumpCard(tester, cityCount: null, medalsEarned: null);
+    expect(find.text('– Städte'), findsOneWidget);
+    expect(find.text('– Medaillen'), findsOneWidget);
+    expect(find.bySemanticsLabel('Städte: noch nicht bekannt'), findsOneWidget);
+    expect(
+      find.bySemanticsLabel('Medaillen: noch nicht bekannt'),
+      findsOneWidget,
+    );
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await pumpCard(
+      tester,
+      cityCount: null,
+      medalsEarned: null,
+      language: AppLanguage.en,
+    );
+    await tester.pumpAndSettle();
+    expect(find.bySemanticsLabel('Cities: not known yet'), findsOneWidget);
+    expect(find.bySemanticsLabel('medals: not known yet'), findsOneWidget);
+    semantics.dispose();
   });
 
   testWidgets('E-116: auf Englisch ebenso', (tester) async {

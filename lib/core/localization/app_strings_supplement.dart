@@ -60,6 +60,9 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
         'Gerade geht keine weitere Mail raus. Warte ein paar Minuten und versuch es dann noch einmal.',
     'login.confirmResendNetwork':
         'Der Server hat nicht geantwortet. Hast du gerade Netz? Versuch es dann noch einmal.',
+    // Eine Zahl, die ohne Netz weder geladen noch gemerkt ist (P117, E-330).
+    // Zu sehen ist ein Strich, vorgelesen wird dieser Satz.
+    'standing.unknownAria': '{what}: noch nicht bekannt',
     // Kategorie, die diese App-Version nicht kennt: Kapitel im Reisebuch, und
     // Name in Karte und Akte, falls der Server keinen mitschickt (P48).
     'cat.unknown': 'Weitere',
@@ -935,6 +938,7 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
         'We can’t send another email right now. Wait a few minutes, then try again.',
     'login.confirmResendNetwork':
         'The server didn’t answer. Are you online? If so, try again.',
+    'standing.unknownAria': '{what}: not known yet',
     'cat.unknown': 'Other',
     'challenge.hero.descSolo':
         'Crack the clues, solve riddles on the spot and collect facts as you go.',
