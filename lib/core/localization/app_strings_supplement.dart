@@ -845,7 +845,7 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
         'Das waren viele Fragen. Später geht es weiter.',
     'placeQuestions.linkFailed': 'Die Quelle ließ sich nicht öffnen.',
     'placeQuestions.lost':
-        'Die Antwort ist unterwegs verloren gegangen. Noch einmal holen kostet nichts.',
+        'Die Antwort ist unterwegs verloren gegangen. Noch einmal holen zählt nicht doppelt.',
     'placeQuestions.newVersion':
         'Der Text zur Einwilligung ist neu. Hol dir bitte die neueste Version der App, dann kannst du ihn lesen und wieder fragen.',
     'placeQuestions.none': 'Keine Fragen mehr. Neue gibt es ab {day}.',
@@ -1769,7 +1769,7 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
         'That was a lot of questions. You can go on later.',
     'placeQuestions.linkFailed': "The source couldn't be opened.",
     'placeQuestions.lost':
-        'The answer got lost on the way. Fetching it again is free.',
+        'The answer got lost on the way. Fetching it again will not count twice.',
     'placeQuestions.newVersion':
         'The consent text is new. Please get the latest version of the app, then you can read it and ask again.',
     'placeQuestions.none': 'No questions left. You get more on {day}.',

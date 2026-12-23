@@ -459,7 +459,7 @@ auf, Meldung nicht angekommen. Sie stehen in `app_strings_supplement.dart` unter
 | Beleg | Aus: {Quelle} | From: {source} |
 | nichts gefunden | Dazu steht in unseren Texten nichts. Frag gern etwas anderes zu diesem Ort. Diese Frage zählt nicht. | Our texts don't cover that. Try asking something else about this place. This question doesn't count. |
 | gestört | Gerade kommt keine Antwort. Versuch es später noch einmal, deine Frage wurde nicht gezählt. | No answer right now. Try again later, your question wasn't counted. |
-| verloren | Die Antwort ist unterwegs verloren gegangen. Noch einmal holen kostet nichts. | The answer got lost on the way. Fetching it again is free. |
+| verloren | Die Antwort ist unterwegs verloren gegangen. Noch einmal holen zählt nicht doppelt. | The answer got lost on the way. Fetching it again will not count twice. |
 | Knöpfe dazu | Noch einmal holen / Verwerfen | Fetch again / Discard |
 | rechnet noch | Einen Moment noch. | Just a moment. |
 | schon zweimal geholt | Diese Frage ist schon beantwortet. Stell sie bitte neu. | This question has already been answered. Please ask it again. |
