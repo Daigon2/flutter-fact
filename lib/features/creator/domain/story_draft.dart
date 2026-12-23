@@ -529,17 +529,18 @@ final class StoryDraft {
   static bool _isCleared(String title, String body, String source) =>
       '$title$body$source'.trim().isEmpty;
 
-  /// Derselbe Entwurf als neue Fassung der zurückgegebenen Einreichung [id].
-  StoryDraft revisingInstead(String id) => StoryDraft(
-    step: step,
+  /// Derselbe Entwurf als neue Fassung von [story], die inzwischen zurückkam.
+  /// Wie [StoryDraft.revising] beginnt er beim Text, wo der Hinweis der
+  /// Redaktion steht, nur mit dem, was hier geschrieben ist.
+  StoryDraft returned(MyStory story) => StoryDraft(
+    step: place == null ? StoryStep.place : StoryStep.write,
     title: title,
     body: body,
     languageCode: languageCode,
     categoryId: categoryId,
     source: source,
     place: place,
-    attempt: attempt,
-    revision: (id: id, note: null),
+    revision: (id: story.id, note: story.reviewNote),
     showsAuthorName: showsAuthorName,
   );
 

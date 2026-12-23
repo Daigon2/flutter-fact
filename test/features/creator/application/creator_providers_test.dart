@@ -384,6 +384,36 @@ void main() {
     expect(server.stateOf('s2'), SubmissionState.submitted);
   });
 
+  test('dasselbe bei einer Überarbeitung: die andere Fassung zählt schon als '
+      'die neue, und das sagt die App sofort', () async {
+    final ProviderContainer c = container();
+    await c
+        .read(creatorDraftProvider.notifier)
+        .replace(
+          StoryDraft(
+            title: 'Titel',
+            body: 'x' * 80,
+            place: here,
+            revision: (id: 'alt', note: null),
+          ),
+        );
+    server.failSubmit = SubmissionFailureKind.invalid;
+    await send(c);
+    server.failSubmit = null;
+    final String payload = server.payloadOf('s1')!;
+    server.put('s1', SubmissionState.draft, version: 5, payload: payload);
+    expect(await send(c), SubmissionFailureKind.superseded);
+    expect(await send(c), SubmissionFailureKind.superseded);
+    expect(server.created, 1);
+    expect(c.read(creatorDraftProvider).title, 'Titel');
+
+    // Löscht sie die andere unter „Meine Geschichten“, geht es wieder.
+    await c.read(creatorDraftProvider.notifier).discard('s1');
+    await pumpEventQueue();
+    expect(await send(c), isNull);
+    expect(server.submitted, 1);
+  });
+
   test('ein Konflikt ohne Grund dreht sich nicht im Kreis, und der Versuch '
       'bleibt für das nächste Mal', () async {
     final ProviderContainer c = container();

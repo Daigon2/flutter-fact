@@ -406,7 +406,6 @@ class _FlowState extends ConsumerState<_Flow> {
   }
 
   void _go(StoryStep step) {
-    FocusManager.instance.primaryFocus?.unfocus();
     if (step == StoryStep.preview) {
       retryStoryTerms(ref.read, ref.invalidate);
     }
@@ -436,7 +435,6 @@ class _FlowState extends ConsumerState<_Flow> {
 
   void _keepOldPlace(StoryPlace before) {
     _placeBefore = null;
-    FocusManager.instance.primaryFocus?.unfocus();
     _edit(
       (StoryDraft draft) =>
           draft.copyWith(step: StoryStep.preview, place: before),
@@ -472,9 +470,24 @@ class _FlowState extends ConsumerState<_Flow> {
           languageCode: ref.read(appLanguageProvider).code,
           showsName: showsName,
         );
-    if (mounted) {
-      setState(() => _failure = failure);
+    if (!mounted) {
+      return;
     }
+    if (failure == SubmissionFailureKind.returned) {
+      // Der Entwurf steht jetzt beim Text, mit dem Hinweis daneben. Erst soll
+      // er stehen: sonst öffnet sich das Feld über dem Fenster.
+      await WidgetsBinding.instance.endOfFrame;
+      if (!mounted) {
+        return;
+      }
+      await showStoryReturned(
+        context,
+        ref.read(appStringsProvider),
+        ref.read(creatorDraftProvider).revision?.note,
+      );
+      return;
+    }
+    setState(() => _failure = failure);
   }
 
   @override

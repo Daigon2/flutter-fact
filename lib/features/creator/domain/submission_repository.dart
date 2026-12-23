@@ -204,6 +204,9 @@ enum SubmissionFailureKind {
   /// P110).
   superseded,
 
+  /// Die Redaktion hat sie inzwischen zurückgegeben (P112).
+  returned,
+
   /// Netz weg oder Antwort unlesbar.
   unavailable,
 }

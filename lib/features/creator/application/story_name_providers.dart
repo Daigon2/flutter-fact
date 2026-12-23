@@ -171,13 +171,19 @@ class StoryNameNotifier extends Notifier<StoryNameChoice> {
         ref.invalidate(myStoryProvider(_key));
       }
     } on SubmissionFailure catch (failure) {
-      if (failure.kind != SubmissionFailureKind.unavailable) {
+      // Eine Ablehnung verbraucht die Kennung nicht. War mit ihr noch etwas
+      // unterwegs, kann es weiterhin ankommen, und die App weiß so wenig wie
+      // vorher.
+      final bool isUnsure =
+          failure.kind == SubmissionFailureKind.unavailable ||
+          (unanswered != null && open[_key] == unanswered);
+      if (!isUnsure) {
         open.remove(_key);
       }
       if (!ref.mounted) {
         return;
       }
-      if (failure.kind == SubmissionFailureKind.unavailable) {
+      if (isUnsure) {
         state = StoryNameChoice(
           isShown: isShown,
           trouble: StoryNameTrouble.unsure,
