@@ -69,6 +69,7 @@ import 'dart:async';
 import 'package:fact_app/core/async/detached_work.dart';
 import 'package:fact_app/core/localization/app_language.dart';
 import 'package:fact_app/core/localization/app_strings.dart';
+import 'package:fact_app/core/localization/distance_text.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/features/challenges/application/active_hunt_providers.dart';
 import 'package:fact_app/features/discovery/application/fact_collect_limits.dart';
@@ -992,19 +993,19 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
       // Eingeklappt: „Von selbst wieder auf geht die Karte nur im
       // Sammelradius oder wenn ein Ballon angetippt wird“ (`:5953-5954`).
       final double? distance = decision.distanceInMeters;
-      final String distanceText = distance == null
-          ? ''
-          : formatFactTeaserDistance(distance);
       final AppStrings strings = ref.watch(appStringsProvider);
+      final String distanceLabel = distance == null
+          ? ''
+          : distanceText(distance, strings.language);
       return Positioned(
         right: FactNextPill.rightInset,
         bottom: FactNextPill.bottomOffsetFor(safeBottom),
         child: FactNextPill(
           style: card.style,
-          distance: distanceText,
+          distance: distanceLabel,
           semanticLabel: strings.text(
             'map.nfb.expand',
-            params: <String, String>{'d': distanceText},
+            params: <String, String>{'d': distanceLabel},
           ),
           onTap: _expandNext,
         ),
@@ -1222,7 +1223,7 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
         ? strings.text('map.cta.backToMe')
         : distance == null || wayLength != null
         ? verb
-        : '${formatFactTeaserDistance(distance)} · $verb';
+        : '${distanceText(distance, strings.language)} · $verb';
     // P117, E-336: `collect_fact` bucht nur mit einer frischen Messung, ohne
     // Netz gibt es also auch später keine Coins. Gäste bekommen nie welche.
     final bool withoutCoins =
@@ -1268,7 +1269,7 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
                 ? 'map.way.onFoot'
                 : 'map.way.beeline',
             params: <String, String>{
-              'distance': formatFactTeaserDistance(meters),
+              'distance': distanceText(meters, strings.language),
             },
           );
   }

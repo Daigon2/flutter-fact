@@ -5,6 +5,7 @@ import 'package:fact_app/core/async/detached_work.dart';
 import 'package:fact_app/core/lifecycle/app_foreground.dart';
 import 'package:fact_app/core/localization/app_language.dart';
 import 'package:fact_app/core/localization/app_strings.dart';
+import 'package:fact_app/core/localization/distance_text.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/css_gradient_geometry.dart';
@@ -850,9 +851,7 @@ class _FactPageState extends ConsumerState<FactPage> {
           context,
           strings.text(
             'fact.walkThere',
-            params: <String, String>{
-              'dist': formatFactDetailDistance(distance, language),
-            },
+            params: <String, String>{'dist': distanceText(distance, language)},
           ),
           look,
           palette,
@@ -1762,7 +1761,7 @@ class _FactPageState extends ConsumerState<FactPage> {
       if (distance != null)
         _pill(
           '📏',
-          '${formatFactDetailDistance(distance, language)} '
+          '${distanceText(distance, language)} '
               '${strings.text('fact.away')}',
           palette,
         ),
@@ -1903,9 +1902,7 @@ class _FactPageState extends ConsumerState<FactPage> {
         ? strings.text('fact.teaserNoGps')
         : strings.text(
             'fact.teaserDist',
-            params: <String, String>{
-              'dist': formatFactDetailDistance(distance, language),
-            },
+            params: <String, String>{'dist': distanceText(distance, language)},
           );
     return Container(
       key: FactPage.teaserNoteKey,

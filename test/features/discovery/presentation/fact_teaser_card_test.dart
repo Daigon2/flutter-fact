@@ -57,30 +57,6 @@ void main() {
     await tester.pump(FactTeaserCard.fadeIn);
   }
 
-  group('Die Entfernung', () {
-    test('unter einem Kilometer in gerundeten Metern, mit Leerzeichen', () {
-      // `screen-map.jsx:305-307`. **Mit Leerzeichen vor der Einheit**, anders
-      // als `formatHuntPillDistance` in `challenges` (`:1098`). Zwei
-      // Schreibweisen derselben Quelle, und sie zusammenzulegen hieße, eine
-      // von beiden stillschweigend zu ändern.
-      expect(formatFactTeaserDistance(0), '0 m');
-      expect(formatFactTeaserDistance(320.4), '320 m');
-      expect(formatFactTeaserDistance(999.4), '999 m');
-    });
-
-    test('ab einem Kilometer mit einer Nachkommastelle', () {
-      expect(formatFactTeaserDistance(1000), '1.0 km');
-      expect(formatFactTeaserDistance(1234), '1.2 km');
-    });
-
-    test('die Schwelle liegt bei 1000 und ist einschließend nach unten', () {
-      // `m < 1000` in der Quelle: 999,5 rundet auf 1000 Meter und bleibt
-      // trotzdem in Metern. Das ist die Quelle und kein Versehen.
-      expect(formatFactTeaserDistance(999.5), '1000 m');
-      expect(formatFactTeaserDistance(1000), '1.0 km');
-    });
-  });
-
   group('Was auf der Karte steht, `NextFactBadge`', () {
     testWidgets('Kopfzeile: Zeichen und Kategorie in Großbuchstaben, rechts '
         'die Münzen', (tester) async {

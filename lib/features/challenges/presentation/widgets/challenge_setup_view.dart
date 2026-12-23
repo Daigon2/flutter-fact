@@ -3,6 +3,7 @@ import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/css_gradient_geometry.dart';
+import 'package:fact_app/core/widgets/longest_word.dart';
 import 'package:fact_app/core/widgets/primary_button.dart';
 import 'package:fact_app/features/challenges/domain/value_objects/hunt_duration.dart';
 import 'package:fact_app/features/challenges/presentation/challenge_genre.dart';
@@ -53,6 +54,9 @@ class ChallengeSetupView extends ConsumerStatefulWidget {
 
   /// Die Karte „Überrasch mich", für Tests.
   static const Key randomRouteKey = Key('challenge-setup-route-random');
+
+  /// Der Satz über dem Startknopf, solange etwas fehlt, für Tests.
+  static const Key missingKey = Key('challenge-setup-missing');
 
   /// Der Startknopf, für Tests.
   static const Key startKey = Key('challenge-setup-start');
@@ -120,7 +124,7 @@ class _ChallengeSetupViewState extends ConsumerState<ChallengeSetupView> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
               ChallengeBubble(
-                title: strings.text('challenge.bubbleTitle'),
+                title: strings.text('tab.challenge'),
                 subtitle: strings.text('challenge.step.time'),
                 step: 1,
               ),
@@ -167,20 +171,9 @@ class _ChallengeSetupViewState extends ConsumerState<ChallengeSetupView> {
       // `marginTop: 10`, `marginBottom: 6`, `:1894`.
       Padding(
         padding: const EdgeInsets.only(left: 4, top: 10, bottom: 6),
-        child: _sectionLabel(
-          strings.text('challenge.setup.durationLabel'),
-          colors,
-        ),
+        child: _sectionLabel(strings.text('challenge.duration'), colors),
       ),
-      Row(
-        children: <Widget>[
-          for (final HuntDuration duration in HuntDuration.values) ...<Widget>[
-            // `gap: 8` zwischen den drei Karten, `:1898`.
-            if (duration != HuntDuration.values.first) const SizedBox(width: 8),
-            Expanded(child: _durationCard(duration, strings, colors)),
-          ],
-        ],
-      ),
+      _durationCards(strings, colors),
       // `marginTop: 4` am Routen-Block, `:1919`.
       Padding(
         padding: const EdgeInsets.only(top: 4),
@@ -195,6 +188,23 @@ class _ChallengeSetupViewState extends ConsumerState<ChallengeSetupView> {
         }),
         onClear: () => setState(_genres.clear),
       ),
+      if (_missingKey() case final String missing)
+        // `margin: '8px 0 4px'`: direkt über dem Knopf steht, was noch fehlt.
+        Padding(
+          key: ChallengeSetupView.missingKey,
+          padding: const EdgeInsets.only(top: 8, bottom: 4),
+          child: Semantics(
+            liveRegion: true,
+            child: Text(
+              strings.text(missing),
+              textAlign: TextAlign.center,
+              style: FactTypography.bodyText.copyWith(
+                fontSize: 13,
+                color: colors.ink2,
+              ),
+            ),
+          ),
+        ),
       // `marginTop: 8` und `opacity: 0.4` im gesperrten Zustand, `:1981-1982`.
       // Die Deckkraft sitzt in der Quelle am Aufrufer und nicht in `.btn`,
       // deshalb auch hier.
@@ -204,13 +214,21 @@ class _ChallengeSetupViewState extends ConsumerState<ChallengeSetupView> {
           opacity: ready ? 1 : 0.4,
           child: PrimaryButton(
             key: ChallengeSetupView.startKey,
-            label: strings.text('challenge.setup.startCta'),
+            label: strings.text('challenge.solo.start'),
             onPressed: ready ? _confirm : null,
           ),
         ),
       ),
     ]);
   }
+
+  /// Welcher Satz sagt, was zum Starten fehlt, `null` wenn nichts fehlt.
+  String? _missingKey() => switch ((_difficulty, _duration)) {
+    (null, null) => 'challenge.solo.pickBoth',
+    (null, _) => 'challenge.solo.pickDiff',
+    (_, null) => 'challenge.solo.pickDuration',
+    _ => null,
+  };
 
   /// Die Überschriften über Schwierigkeit und Dauer, `:1841-1846`.
   Widget _sectionLabel(String text, FactColors colors) {
@@ -283,10 +301,10 @@ class _ChallengeSetupViewState extends ConsumerState<ChallengeSetupView> {
                                 ))
                           .toUpperCase(),
                       style: FactTypography.mono.copyWith(
-                        fontSize: 10,
+                        fontSize: 11,
                         fontWeight: FontWeight.w600,
                         letterSpacing: 2,
-                        color: const Color.fromRGBO(245, 240, 232, 0.55),
+                        color: const Color.fromRGBO(245, 240, 232, 0.70),
                       ),
                     ),
                     // `marginBottom: 10` an der Kickerzeile, `:1684`.
@@ -401,45 +419,62 @@ class _ChallengeSetupViewState extends ConsumerState<ChallengeSetupView> {
         ),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              _emojiTile(look.emoji, colors),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: <Widget>[
-                    Text(
-                      strings.text(look.labelKey),
-                      style: FactTypography.emphasis.copyWith(
-                        fontSize: 18,
-                        height: 1.1,
-                        color: colors.ink,
-                      ),
+          child: LayoutBuilder(
+            builder: (BuildContext context, BoxConstraints constraints) {
+              final TextStyle labelStyle = FactTypography.emphasis.copyWith(
+                fontSize: 18,
+                height: 1.1,
+                color: colors.ink,
+              );
+              final TextStyle descriptionStyle = FactTypography.bodyText
+                  .copyWith(fontSize: 14, height: 1.4, color: colors.ink2);
+              final String label = strings.text(look.labelKey);
+              final String description = strings.text(look.descriptionKey);
+              const double gap = 14;
+              const double dot = 8;
+              final Widget texts = Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  Text(label, style: labelStyle),
+                  const SizedBox(height: 6),
+                  Text(description, style: descriptionStyle),
+                ],
+              );
+              // Mit Platz für den Punkt gerechnet, damit die Karte beim
+              // Antippen nicht umspringt.
+              final double beside =
+                  constraints.maxWidth - _emojiTileSize - 2 * gap - dot;
+              final bool fits =
+                  longestWordWidth(context, label, labelStyle) <= beside &&
+                  longestWordWidth(context, description, descriptionStyle) <=
+                      beside;
+              return Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: gap,
+                children: <Widget>[
+                  if (fits) _emojiTile(look.emoji, colors),
+                  Expanded(
+                    child: fits
+                        ? texts
+                        : Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            spacing: 10,
+                            children: <Widget>[
+                              _emojiTile(look.emoji, colors),
+                              texts,
+                            ],
+                          ),
+                  ),
+                  if (selected)
+                    // `marginTop: 22` am Punkt, `:1887`.
+                    Padding(
+                      padding: const EdgeInsets.only(top: 22),
+                      child: _selectedDot(colors, size: dot),
                     ),
-                    const SizedBox(height: 6),
-                    Text(
-                      strings.text(look.descriptionKey),
-                      style: FactTypography.bodyText.copyWith(
-                        fontSize: 12,
-                        height: 1.4,
-                        color: colors.ink2,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              if (selected) ...<Widget>[
-                const SizedBox(width: 14),
-                // `marginTop: 22` am Punkt, `:1887`.
-                Padding(
-                  padding: const EdgeInsets.only(top: 22),
-                  child: _selectedDot(colors, size: 8),
-                ),
-              ],
-            ],
+                ],
+              );
+            },
           ),
         ),
       ),
@@ -448,10 +483,8 @@ class _ChallengeSetupViewState extends ConsumerState<ChallengeSetupView> {
 
   /// Sinnbild, Beschriftung und Beschreibung je Stufe, `:1847-1868`.
   ///
-  /// Die Beschreibungen kommen aus `app_strings_supplement.dart`: die Quelle
-  /// schreibt sie als Ternär ins JSX. Die kürzeren `challenge.easyDesc` und
-  /// Geschwister aus den erzeugten Tabellen gehören zu einem anderen
-  /// Bildschirm, siehe die Begründung dort.
+  /// Die kürzeren `challenge.easyDesc` und Geschwister gehören zu einem
+  /// anderen Bildschirm.
   static const Map<
     PuzzleDifficulty,
     ({String emoji, String labelKey, String descriptionKey})
@@ -464,25 +497,27 @@ class _ChallengeSetupViewState extends ConsumerState<ChallengeSetupView> {
         PuzzleDifficulty.leicht: (
           emoji: '🚶',
           labelKey: 'challenge.easy',
-          descriptionKey: 'challenge.setup.easyDesc',
+          descriptionKey: 'challenge.solo.easyLong',
         ),
         PuzzleDifficulty.mittel: (
           emoji: '🏃',
           labelKey: 'challenge.medium',
-          descriptionKey: 'challenge.setup.mediumDesc',
+          descriptionKey: 'challenge.solo.mediumLong',
         ),
         PuzzleDifficulty.schwer: (
           emoji: '🧭',
           labelKey: 'challenge.hard',
-          descriptionKey: 'challenge.setup.hardDesc',
+          descriptionKey: 'challenge.solo.hardLong',
         ),
       };
+
+  static const double _emojiTileSize = 54;
 
   /// Die 54er-Kachel mit dem Sinnbild, `:1877-1882`.
   Widget _emojiTile(String emoji, FactColors colors) {
     return Container(
-      width: 54,
-      height: 54,
+      width: _emojiTileSize,
+      height: _emojiTileSize,
       decoration: BoxDecoration(
         color: colors.surface2,
         borderRadius: const BorderRadius.all(Radius.circular(16)),
@@ -503,6 +538,71 @@ class _ChallengeSetupViewState extends ConsumerState<ChallengeSetupView> {
     );
   }
 
+  /// Die drei Dauer-Karten nebeneinander, `gap: 8`. Passt bei großer Schrift
+  /// ein Wort nicht in ein Drittel der Breite, stehen sie untereinander:
+  /// „STATIONEN“ bräche sonst mitten im Wort (wie E-347).
+  Widget _durationCards(AppStrings strings, FactColors colors) => LayoutBuilder(
+    builder: (BuildContext context, BoxConstraints constraints) {
+      const double gap = 8;
+      const List<HuntDuration> all = HuntDuration.values;
+      final double width =
+          (constraints.maxWidth - gap * (all.length - 1)) / all.length -
+          2 * (_durationSidePadding + _choiceBorder);
+      final bool sideBySide = all.every(
+        (HuntDuration duration) =>
+            longestWordWidth(
+                  context,
+                  _minutesText(duration, strings),
+                  _minutesStyle(colors),
+                ) <=
+                width &&
+            longestWordWidth(
+                  context,
+                  _stopsText(duration, strings),
+                  _stopsStyle(colors),
+                ) <=
+                width,
+      );
+      final List<Widget> cards = <Widget>[
+        for (final HuntDuration duration in all)
+          _durationCard(duration, strings, colors),
+      ];
+      return sideBySide
+          ? Row(
+              spacing: gap,
+              children: <Widget>[
+                for (final Widget card in cards) Expanded(child: card),
+              ],
+            )
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: gap,
+              children: cards,
+            );
+    },
+  );
+
+  static const double _durationSidePadding = 10;
+  static const double _choiceBorder = 1.5;
+
+  String _minutesText(HuntDuration duration, AppStrings strings) =>
+      strings.text(
+        'challenge.durationMin',
+        params: <String, String>{'n': '${duration.minutes}'},
+      );
+
+  TextStyle _minutesStyle(FactColors colors) => FactTypography.emphasis
+      .copyWith(fontSize: 17, height: 1.1, color: colors.ink);
+
+  String _stopsText(HuntDuration duration, AppStrings strings) =>
+      strings.plural('challenge.stopsN', duration.stopCount).toUpperCase();
+
+  TextStyle _stopsStyle(FactColors colors) => FactTypography.mono.copyWith(
+    fontSize: 11,
+    letterSpacing: 0.2,
+    color: colors.ink3Text,
+  );
+
   /// Eine Dauer-Karte, `:1904-1914`.
   Widget _durationCard(
     HuntDuration duration,
@@ -520,36 +620,27 @@ class _ChallengeSetupViewState extends ConsumerState<ChallengeSetupView> {
           borderRadius: const BorderRadius.all(Radius.circular(16)),
           border: Border.all(
             color: selected ? colors.red : colors.border,
-            width: 1.5,
+            width: _choiceBorder,
           ),
         ),
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 14),
+          padding: const EdgeInsets.symmetric(
+            horizontal: _durationSidePadding,
+            vertical: 14,
+          ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
               Text(
-                strings.text(
-                  'challenge.setup.durationCard',
-                  params: <String, String>{'minutes': '${duration.minutes}'},
-                ),
-                style: FactTypography.emphasis.copyWith(
-                  fontSize: 17,
-                  height: 1.1,
-                  color: colors.ink,
-                ),
+                _minutesText(duration, strings),
+                textAlign: TextAlign.center,
+                style: _minutesStyle(colors),
               ),
               const SizedBox(height: 4),
               Text(
-                '${duration.stopCount} '
-                        '${strings.text('challenge.setup.stopsSuffix')}'
-                    .toUpperCase(),
+                _stopsText(duration, strings),
                 textAlign: TextAlign.center,
-                style: FactTypography.mono.copyWith(
-                  fontSize: 10,
-                  letterSpacing: 0.2,
-                  color: colors.ink3Text,
-                ),
+                style: _stopsStyle(colors),
               ),
             ],
           ),
@@ -602,7 +693,7 @@ class _ChallengeSetupViewState extends ConsumerState<ChallengeSetupView> {
                   Text(
                     strings.text('challenge.route.zufall.desc'),
                     style: FactTypography.bodyText.copyWith(
-                      fontSize: 12,
+                      fontSize: 13,
                       color: colors.ink2,
                     ),
                   ),

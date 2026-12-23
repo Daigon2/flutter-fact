@@ -45,26 +45,6 @@ import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/features/discovery/presentation/fact_categories.dart';
 import 'package:flutter/widgets.dart';
 
-/// Wie die Entfernung geschrieben wird, `formatDist` in `screen-map.jsx:305`.
-///
-/// `m < 1000 ? Math.round(m) + ' m' : (m / 1000).toFixed(1) + ' km'`.
-///
-/// **Mit Leerzeichen vor der Einheit**, und das ist der Unterschied zu
-/// `formatHuntPillDistance` in `challenges` (`:1098`, ohne Leerzeichen). Zwei
-/// Formatierer sind hier keine Verdopplung, sondern zwei verschiedene
-/// Schreibweisen derselben Quelle; sie zusammenzulegen hieße, eine von beiden
-/// stillschweigend zu ändern.
-///
-/// Die Einheiten stehen als Literale und nicht als Übersetzungsschlüssel, aus
-/// derselben Erwägung wie dort: ein Einheitenzeichen ist kein Lesetext, und
-/// die Quelle übersetzt es ebenfalls nicht.
-String formatFactTeaserDistance(double meters) {
-  if (meters < 1000) {
-    return '${meters.round()} m';
-  }
-  return '${(meters / 1000).toStringAsFixed(1)} km';
-}
-
 /// [text] in Großbuchstaben, die Einheit bleibt klein: „263 M“ sind keine Meter
 /// (E-337).
 String factTeaserUpperCase(String text) => text.toUpperCase().replaceAllMapped(
