@@ -836,6 +836,9 @@ class ProfileRoute extends GoRouteData with $ProfileRoute {
           onSignIn: () => unawaited(
             const LoginRoute(returnToOrigin: true).push<void>(context),
           ),
+          onCreateAccount: () => unawaited(
+            const SignupRoute(returnToOrigin: true).push<void>(context),
+          ),
           onSignOut: () => reportDetached(
             ref.read(accountSignOutProvider.notifier).signOut(),
             origin: 'app.account.sign_out',

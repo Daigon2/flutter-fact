@@ -181,6 +181,9 @@ class ProfileHeaderBand extends StatelessWidget {
 
   /// `screen-profil.jsx:1631-1635`. Die Quelle sagt nur „Design“; hier sagt
   /// der Knopf auch, welches gerade gilt.
+  ///
+  /// Heller Grund und rotes Zeichen statt 🌙 auf Glas: der gelbe Mond ging im
+  /// goldenen Ende des Verlaufs unter (P121, E-518).
   Widget _themeToggle() => Semantics(
     key: themeToggleKey,
     container: true,
@@ -190,10 +193,9 @@ class ProfileHeaderBand extends StatelessWidget {
     onTap: onToggleTheme,
     excludeSemantics: true,
     child: Material(
-      color: const Color(0x33FFFFFF),
+      color: const Color(0xF2FFFFFF),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.all(Radius.circular(12)),
-        side: BorderSide(color: Color(0x4DFFFFFF)),
       ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -201,10 +203,10 @@ class ProfileHeaderBand extends StatelessWidget {
         child: SizedBox.square(
           dimension: _buttonSize,
           child: Center(
-            child: Text(
-              isDark ? '☀️' : '🌙',
-              textScaler: TextScaler.noScaling,
-              style: const TextStyle(fontSize: 18),
+            child: Icon(
+              isDark ? Icons.light_mode_rounded : Icons.dark_mode_rounded,
+              size: 22,
+              color: textGround,
             ),
           ),
         ),
