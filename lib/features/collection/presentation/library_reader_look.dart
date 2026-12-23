@@ -95,6 +95,7 @@ final class LibraryReaderPalette {
     required this.footer,
     required this.ink,
     required this.ink2,
+    required this.metaInk,
   });
 
   /// Die hellen Werte (`screen-wallet.jsx:232-236`, `isLight`).
@@ -103,6 +104,7 @@ final class LibraryReaderPalette {
     footer: Color(0xFFEDE4CC),
     ink: Color(0xFF1A1208),
     ink2: Color(0xFF2A1E10),
+    metaInk: Color(0xFF5C4A30),
   );
 
   /// Die dunklen Werte (`screen-wallet.jsx:232-236`).
@@ -111,6 +113,7 @@ final class LibraryReaderPalette {
     footer: Color(0xFF141008),
     ink: Color(0xFFF0EAD8),
     ink2: Color(0xFFC8B898),
+    metaInk: Color(0xFFC8B898),
   );
 
   /// Die Fläche der Seite, `bookBg`.
@@ -125,21 +128,15 @@ final class LibraryReaderPalette {
   /// Die Textfarbe des Fließtexts, `bookInk2`.
   final Color ink2;
 
+  /// Die Seitenzahl und ihr Balken in der Fußleiste, `metaInk`.
+  final Color metaInk;
+
   /// Die Palette zu [brightness].
   ///
   /// Dieselbe Bauform wie `FactDetailPalette.of`: die Helligkeit kommt aus dem
   /// Theme und nicht aus einem eigenen Schalter.
   static LibraryReaderPalette of(Brightness brightness) =>
       brightness == Brightness.dark ? dark : light;
-
-  /// Die Seitenzahl als Schrift auf der Fußleiste (P67, E-190).
-  ///
-  /// [libraryReaderPageNumberColor] der Quelle misst auf [footer] 3,9 : 1
-  /// (hell) und 3,8 : 1 (dunkel). Der Balken darunter behält die Farbe der
-  /// Quelle; nur die Ziffern werden gerade so weit nachgedunkelt
-  /// (dunkel: aufgehellt), bis sie 4,5 : 1 erreichen.
-  Color get pageNumberInk =>
-      readableInkOn(libraryReaderPageNumberColor, grounds: <Color>[footer]);
 
   /// Eine Stadtfarbe als Schrift auf [ground] (P67, E-190, J64).
   ///
@@ -182,20 +179,18 @@ const List<Color> libraryReaderCurlColors = <Color>[
 /// Die Stützstellen zu [libraryReaderCurlColors] (`screen-wallet.jsx:1583`).
 const List<double> libraryReaderCurlStops = <double>[0, 0.55, 1];
 
-/// Der Innenabstand der Seite, `22px` rechts und `26px` links
-/// (`screen-wallet.jsx:1589`).
+/// Der Innenabstand der Seite, `22px` rechts und `26px` links.
 ///
-/// **Die 52 Pixel oben fehlen mit Grund**, derselbe wie in
-/// `collection_page.dart`: in der Quelle ist das die Höhe ihrer festen
-/// Kopfleiste, dieser Bildschirm hat keine. Genommen wird das
-/// Sicherheitsgebiet des Geräts.
-const EdgeInsets libraryReaderPagePadding = EdgeInsets.fromLTRB(26, 0, 22, 16);
+/// Oben rechnet die Quelle mit der Statusleiste (`48px`). Hier kommt sie vom
+/// Gerät dazu, wie beim Buchdeckel mit etwas Luft.
+const EdgeInsets libraryReaderPagePadding = EdgeInsets.fromLTRB(26, 4, 22, 16);
 
-/// Der Abstand unter der Kopfreihe (`screen-wallet.jsx:1592`).
-const double libraryReaderHeaderGap = 22;
+/// Der Abstand unter der Kopfreihe, `22px`. Zwei davon gehören zu den
+/// Tippflächen (`libraryTapMargin`).
+const double libraryReaderHeaderGap = 20;
 
 /// Die Seitenlänge des Kopfhörer-Knopfs (`screen-wallet.jsx:1626`).
-const double libraryReaderListenSize = 34;
+const double libraryReaderListenSize = 44;
 
 /// Die Schriftgröße des Titels (`screen-wallet.jsx:1637`).
 const double libraryReaderTitleSize = 27;
@@ -208,21 +203,14 @@ const double libraryReaderTitleTiltDegrees = -0.4;
 /// Der Abstand unter dem Titel (`screen-wallet.jsx:1636`).
 const double libraryReaderTitleGap = 22;
 
-/// Die Schriftgröße des Fließtexts (`screen-wallet.jsx:1645`).
-const double libraryReaderBodySize = 15.5;
-
-/// Die Schriftgröße der beiden hinteren Absätze
-/// (`screen-wallet.jsx:1660`, `:1665`).
-const double libraryReaderBodySmallSize = 15;
+/// Die Schriftgröße aller vier Absätze.
+const double libraryReaderBodySize = 16;
 
 /// Die Zeilenhöhe des Fließtexts (`screen-wallet.jsx:1645`).
 const double libraryReaderBodyHeight = 1.65;
 
 /// Der Abstand zwischen zwei Absätzen (`screen-wallet.jsx:1655`).
 const double libraryReaderParagraphGap = 14;
-
-/// Die Deckkraft des dritten Absatzes (`screen-wallet.jsx:1660`).
-const double libraryReaderBackgroundOpacity = 0.88;
 
 /// Die Breite des Balkens links am vierten Absatz
 /// (`screen-wallet.jsx:1665`).
@@ -244,30 +232,30 @@ const double libraryReaderDropCapGap = 8;
 /// Die Mindesthöhe der Fußleiste (`screen-wallet.jsx:1762`).
 const double libraryReaderFooterHeight = 78;
 
-/// Der Innenabstand der Fußleiste, `10px 16px` (`screen-wallet.jsx:1761`).
-const EdgeInsets libraryReaderFooterPadding = EdgeInsets.symmetric(
-  horizontal: 16,
-  vertical: 10,
+/// Der Innenabstand der Fußleiste, `10px 16px 14px`. Unten gilt der Rand des
+/// Geräts, wenn er größer ist.
+const EdgeInsets libraryReaderFooterPadding = EdgeInsets.fromLTRB(
+  16,
+  10,
+  16,
+  14,
 );
-
-/// Die Farbe der Seitenzahl und ihres Balkens (`screen-wallet.jsx:1779`).
-const Color libraryReaderPageNumberColor = Color(0xFF8A6A3F);
 
 /// Die Breite des Fortschrittsbalkens in der Fußleiste
 /// (`screen-wallet.jsx:1782`).
 const double libraryReaderProgressWidth = 64;
 
 /// Die Höhe des Fortschrittsbalkens (`screen-wallet.jsx:1782`).
-const double libraryReaderProgressHeight = 2;
+const double libraryReaderProgressHeight = 3;
 
 /// Die Rinne des Fortschrittsbalkens (`screen-wallet.jsx:1782`).
 ///
-/// `rgba(140,100,40,0.15)`, also `0.15 * 255 = 38,25 → 38 = 0x26`.
-const Color libraryReaderProgressTrackColor = Color(0x268C6428);
+/// `rgba(140,100,40,0.18)`, also `0.18 * 255 = 45,9 → 46 = 0x2E`.
+const Color libraryReaderProgressTrackColor = Color(0x2E8C6428);
 
 /// Die Deckkraft eines Blätter-Knopfs am Ende der Folge
 /// (`screen-wallet.jsx:1772`).
-const double libraryReaderDisabledOpacity = 0.25;
+const double libraryReaderDisabledOpacity = 0.3;
 
 /// Ab welcher Strecke ein Wischen als Blättern gilt
 /// (`screen-wallet.jsx:1537`).

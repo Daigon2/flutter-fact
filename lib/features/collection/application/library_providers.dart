@@ -7,9 +7,12 @@ library;
 import 'package:fact_app/core/async/detached_work.dart';
 import 'package:fact_app/features/collection/application/avatar_patches.dart';
 import 'package:fact_app/features/collection/application/library_categories.dart';
+import 'package:fact_app/features/collection/application/library_city_key.dart';
 import 'package:fact_app/features/collection/application/library_reader.dart';
 import 'package:fact_app/features/collection/application/library_shelf.dart';
+import 'package:fact_app/features/collection/domain/entities/last_read.dart';
 import 'package:fact_app/features/collection/domain/repositories/last_city_count_store.dart';
+import 'package:fact_app/features/collection/domain/repositories/last_read_store.dart';
 import 'package:fact_app/features/facts/application/collected_facts_providers.dart';
 import 'package:fact_app/features/facts/application/fact_providers.dart';
 import 'package:fact_app/features/facts/application/saved_facts_providers.dart';
@@ -81,8 +84,9 @@ int _visitedCities(List<LibraryVolume> shelf) =>
 final Provider<LastCityCountStore> lastCityCountStoreProvider =
     Provider<LastCityCountStore>((ref) => InMemoryLastCityCountStore());
 
-/// In wie vielen Städten schon etwas gesammelt ist, oder `null` für „unbekannt“: die Fakten
-/// fehlen, und dieses Gerät kannte sie nie (P117, E-330).
+/// In wie vielen Städten schon etwas gesammelt ist, oder `null` für
+/// „unbekannt“: die Fakten fehlen, und dieses Gerät kannte sie nie (P117,
+/// E-330).
 final Provider<int?> knownCityCountProvider = Provider<int?>((ref) {
   final List<LibraryVolume>? shelf = ref.watch(libraryShelfProvider).value;
   if (shelf != null) {
@@ -94,6 +98,59 @@ final Provider<int?> knownCityCountProvider = Provider<int?>((ref) {
   return ref
       .watch(lastCityCountStoreProvider)
       .read(ref.watch(collectedFactsAccountProvider));
+});
+
+/// Die zuletzt gelesene Seite je Konto. Die Komposition setzt den
+/// Gerätespeicher ein.
+final Provider<LastReadStore> lastReadStoreProvider = Provider<LastReadStore>(
+  (ref) => InMemoryLastReadStore(),
+);
+
+/// Wo dieses Konto zuletzt gelesen hat (P123, E-80).
+final NotifierProvider<LastReadNotifier, LastRead?> lastReadProvider =
+    NotifierProvider<LastReadNotifier, LastRead?>(LastReadNotifier.new);
+
+/// Führt [lastReadProvider].
+final class LastReadNotifier extends Notifier<LastRead?> {
+  @override
+  LastRead? build() => ref
+      .watch(lastReadStoreProvider)
+      .read(ref.watch(collectedFactsAccountProvider));
+
+  /// Merkt sich die Seite zu [factId]. Dieselbe Seite behält ihre Stelle,
+  /// wenn kein [offset] dabei ist.
+  Future<void> remember(int factId, {double? offset}) async {
+    final LastRead? before = state;
+    final LastRead now = LastRead(
+      factId,
+      offset: offset ?? (before?.factId == factId ? before!.offset : 0),
+    );
+    if (now == before) {
+      return;
+    }
+    state = now;
+    await ref
+        .read(lastReadStoreProvider)
+        .write(ref.read(collectedFactsAccountProvider), now);
+  }
+}
+
+/// Der Fakt für „Weiterlesen“, oder `null`. Nur, was gesammelt ist und in
+/// einem Band steht, lässt sich aufschlagen.
+final Provider<Fact?> lastReadFactProvider = Provider<Fact?>((ref) {
+  final int? factId = ref.watch(
+    lastReadProvider.select((LastRead? last) => last?.factId),
+  );
+  if (factId == null ||
+      !ref.watch(collectedFactsProvider).contains(FactId(factId))) {
+    return null;
+  }
+  return (ref.watch(travelBookFactsProvider).value ?? const <Fact>[])
+      .where(
+        (Fact fact) =>
+            fact.id.value == factId && libraryCityKeyOf(fact) != null,
+      )
+      .firstOrNull;
 });
 
 /// Die sechs Kapitel eines Bands.

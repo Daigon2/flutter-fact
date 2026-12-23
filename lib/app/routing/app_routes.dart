@@ -60,6 +60,7 @@ import 'package:fact_app/app/puzzles/hunt_puzzle_page.dart';
 import 'package:fact_app/app/routing/fact_detail_composition.dart';
 import 'package:fact_app/app/shell/app_shell.dart';
 import 'package:fact_app/app/shell/branch_cross_fade.dart';
+import 'package:fact_app/app/shell/reading_mode.dart';
 import 'package:fact_app/app/shell/shell_tab.dart';
 import 'package:fact_app/app/shell/tab_overview_requests.dart';
 import 'package:fact_app/core/async/detached_work.dart';
@@ -540,6 +541,7 @@ class CollectionRoute extends GoRouteData with $CollectionRoute {
           final City city => libraryCityKeyOfName(city.slug),
           null => null,
         },
+        onReadingChanged: ref.read(readingModeProvider.notifier).report,
         ownRank: ref.watch(ownRankProvider),
         onOpenRanking: () => const ProfileRoute().go(context),
         onOpenUncollected: (Fact fact) => _openSaved(context, ref, fact),

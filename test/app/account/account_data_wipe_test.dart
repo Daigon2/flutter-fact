@@ -13,6 +13,7 @@ import 'package:fact_app/features/challenges/domain/value_objects/hunt_duration.
 import 'package:fact_app/features/collection/application/collect_fact_service.dart';
 import 'package:fact_app/features/collection/application/collection_sync.dart';
 import 'package:fact_app/features/collection/data/repositories/key_value_last_city_count_store.dart';
+import 'package:fact_app/features/collection/data/repositories/key_value_last_read_store.dart';
 import 'package:fact_app/features/collection/domain/entities/collect_attempt.dart';
 import 'package:fact_app/features/collection/domain/entities/collect_outcome.dart';
 import 'package:fact_app/features/collection/domain/failures/collect_failure.dart';
@@ -143,6 +144,8 @@ void main() {
       KeyValueLastUsernameStore.storageKeyFor('user-2'): 'mia',
       KeyValueLastCityCountStore.storageKeyFor('user-1'): '2',
       KeyValueLastCityCountStore.storageKeyFor('user-2'): '5',
+      KeyValueLastReadStore.storageKeyFor('user-1'): '1,40',
+      KeyValueLastReadStore.storageKeyFor('user-2'): '2,80',
       KeyValueLevelUpSeenStore.storageKeyFor('user-1'): '4',
       KeyValueLevelUpSeenStore.storageKeyFor('user-2'): '6',
     });
@@ -244,6 +247,11 @@ void main() {
             KeyValueLastCityCountStore.storageKeyFor('user-1'),
             KeyValueLastCityCountStore.storageKeyFor('user-2'),
             '5',
+          ),
+          (
+            KeyValueLastReadStore.storageKeyFor('user-1'),
+            KeyValueLastReadStore.storageKeyFor('user-2'),
+            '2,80',
           ),
         ]) {
       expect(stored(own), isNull, reason: own);

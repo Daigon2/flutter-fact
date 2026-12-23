@@ -7,7 +7,9 @@ import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/app_theme.dart';
 import 'package:fact_app/features/collection/application/library_kiosk_look.dart';
 import 'package:fact_app/features/collection/application/library_providers.dart';
+import 'package:fact_app/features/collection/domain/entities/last_read.dart';
 import 'package:fact_app/features/collection/domain/repositories/last_city_count_store.dart';
+import 'package:fact_app/features/collection/domain/repositories/last_read_store.dart';
 import 'package:fact_app/features/collection/presentation/pages/collection_page.dart';
 import 'package:fact_app/features/collection/presentation/widgets/library_book_spine.dart';
 import 'package:fact_app/features/collection/presentation/widgets/library_chapters_view.dart';
@@ -73,6 +75,9 @@ void main() {
     ValueChanged<String>? onReplayIntro,
     Widget? Function(String cityKey)? readSlotFor,
     LibraryCover? cover,
+    LastReadStore? lastRead,
+    String? currentCityKey,
+    ValueChanged<bool>? onReadingChanged,
   }) async {
     tester.view
       ..physicalSize = const Size(390, 1800) * 3
@@ -87,6 +92,9 @@ void main() {
           ),
           allFactsProvider.overrideWith((ref) async => facts),
           libraryCoverProvider.overrideWithValue(cover),
+          lastReadStoreProvider.overrideWithValue(
+            lastRead ?? InMemoryLastReadStore(),
+          ),
           collectedFactsStoreProvider.overrideWithValue(
             InMemoryCollectedFactsStore(collected.map(FactId.new).toList()),
           ),
@@ -106,6 +114,8 @@ void main() {
               introCities: introCities,
               onReplayIntro: onReplayIntro,
               readSlotFor: readSlotFor,
+              currentCityKey: currentCityKey,
+              onReadingChanged: onReadingChanged,
             ),
           ),
         ),
@@ -306,6 +316,159 @@ void main() {
       expect(opened.single.id, const FactId(2));
       expect(find.byType(LibraryReaderView), findsNothing);
     });
+  });
+
+  // P123, E-80.
+  group('Weiterlesen', () {
+    final List<Fact> facts = <Fact>[
+      factWith(id: 1, city: 'München', title: 'Der Löwe'),
+      factWith(id: 2, city: 'München', title: 'Das Tor', category: 'myth'),
+      factWith(id: 3, city: 'Rom', title: 'Die Wölfin'),
+    ];
+
+    Future<void> back(WidgetTester tester) async {
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+    }
+
+    FactId shown(WidgetTester tester) => tester
+        .widget<LibraryReaderView>(find.byType(LibraryReaderView))
+        .page
+        .fact
+        .id;
+
+    testWidgets('fehlt, solange nichts gelesen ist', (tester) async {
+      await pumpPage(tester, facts: facts, collected: <int>[1, 2, 3]);
+      expect(find.byKey(CollectionPage.continueKey), findsNothing);
+      await openVolume(tester, 'muenchen');
+      expect(find.byKey(LibraryCoverView.continueKey), findsNothing);
+    });
+
+    testWidgets('im Regal öffnet es die Seite im ganzen Band und führt '
+        'dorthin zurück', (tester) async {
+      final InMemoryLastReadStore store = InMemoryLastReadStore();
+      await store.write(null, const LastRead(2, offset: 40));
+      await pumpPage(
+        tester,
+        facts: facts,
+        collected: <int>[1, 2, 3],
+        lastRead: store,
+      );
+      final Finder row = find.byKey(CollectionPage.continueKey);
+      expect(
+        find.descendant(of: row, matching: find.text('Das Tor')),
+        findsOneWidget,
+      );
+      expect(find.text('WEITERLESEN'), findsOneWidget);
+      expect(
+        tester.getBottomLeft(row).dy,
+        lessThanOrEqualTo(tester.getTopLeft(find.byType(LibraryShelfView)).dy),
+      );
+      await expectMeetsGuidelines(tester);
+
+      await tester.tap(row);
+      await tester.pumpAndSettle();
+      expect(shown(tester), const FactId(2));
+      expect(
+        tester
+            .widget<LibraryReaderView>(find.byType(LibraryReaderView))
+            .initialOffset,
+        40,
+      );
+      expect(find.text('S. 2 / 2'), findsOneWidget);
+
+      await back(tester);
+      expect(find.byType(LibraryShelfView), findsOneWidget);
+    });
+
+    testWidgets('auf dem Deckel nur für die eigene Stadt, zurück geht es auf '
+        'den Deckel', (tester) async {
+      final InMemoryLastReadStore store = InMemoryLastReadStore();
+      await store.write(null, const LastRead(2));
+      await pumpPage(
+        tester,
+        facts: facts,
+        collected: <int>[1, 2, 3],
+        lastRead: store,
+      );
+      await openVolume(tester, 'rom');
+      expect(find.byKey(LibraryCoverView.continueKey), findsNothing);
+      await back(tester);
+
+      await openVolume(tester, 'muenchen');
+      await tester.tap(find.byKey(LibraryCoverView.continueKey));
+      await tester.pumpAndSettle();
+      expect(shown(tester), const FactId(2));
+      await back(tester);
+      expect(find.byKey(LibraryCoverView.coverKey), findsOneWidget);
+    });
+
+    testWidgets('jede aufgeschlagene Seite ist die neue Stelle', (
+      tester,
+    ) async {
+      final InMemoryLastReadStore store = InMemoryLastReadStore();
+      await store.write(null, const LastRead(1, offset: 30));
+      await pumpPage(
+        tester,
+        facts: facts,
+        collected: <int>[1, 2, 3],
+        lastRead: store,
+      );
+      await tester.tap(find.byKey(CollectionPage.continueKey));
+      await tester.pumpAndSettle();
+      expect(store.read(null)?.factId, 1);
+
+      await tester.tap(find.byKey(LibraryReaderFooter.nextKey));
+      await tester.pumpAndSettle();
+      expect(store.read(null), const LastRead(2));
+
+      await back(tester);
+      expect(
+        find.descendant(
+          of: find.byKey(CollectionPage.continueKey),
+          matching: find.text('Das Tor'),
+        ),
+        findsOneWidget,
+      );
+    });
+  });
+
+  testWidgets('P123: ohne Sammlung steht das Buch der Stadt auf der Karte im '
+      'Regal', (tester) async {
+    await pumpPage(
+      tester,
+      facts: <Fact>[
+        factWith(id: 1, city: 'München'),
+        factWith(id: 2, city: 'Rom'),
+      ],
+      currentCityKey: 'rom',
+    );
+    expect(find.byKey(LibraryBookSpine.spineKey('rom')), findsOneWidget);
+    expect(find.byKey(LibraryBookSpine.spineKey('muenchen')), findsNothing);
+    expect(find.text('0 Städte'), findsOneWidget);
+  });
+
+  testWidgets('E-82: die Seite meldet, wann gelesen wird', (tester) async {
+    final List<bool> reading = <bool>[];
+    await pumpPage(
+      tester,
+      facts: <Fact>[factWith(id: 1, city: 'München')],
+      collected: <int>[1],
+      onReadingChanged: reading.add,
+    );
+    await openVolume(tester, 'muenchen');
+    await tester.tap(find.byKey(LibraryCoverView.chaptersKey));
+    await tester.pumpAndSettle();
+    expect(reading, <bool>[false]);
+
+    await tester.tap(find.byKey(LibraryChaptersView.chapterKey('hist')));
+    await tester.pumpAndSettle();
+    expect(reading, <bool>[false, true]);
+
+    await tester.tap(find.byKey(LibraryReaderView.backKey));
+    await tester.pumpAndSettle();
+    expect(reading, <bool>[false, true, false]);
+    expect(find.byType(LibraryChaptersView), findsOneWidget);
   });
 
   testWidgets('danach stehen Kopfkarte, Regal und die Medaillen', (
@@ -929,7 +1092,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Früher'), findsOneWidget);
-      expect(find.text('1 / 2'), findsOneWidget);
+      expect(find.text('S. 1 / 2'), findsOneWidget);
     });
 
     testWidgets('Blättern bleibt im Kapitel', (tester) async {
@@ -963,13 +1126,13 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Mythos eins'), findsOneWidget);
-      expect(find.text('1 / 2'), findsOneWidget);
+      expect(find.text('S. 1 / 2'), findsOneWidget);
 
       await tester.tap(find.byKey(LibraryReaderFooter.nextKey));
       await tester.pumpAndSettle();
 
       expect(find.text('Mythos zwei'), findsOneWidget);
-      expect(find.text('2 / 2'), findsOneWidget);
+      expect(find.text('S. 2 / 2'), findsOneWidget);
       expect(find.text('Hist eins'), findsNothing);
     });
 

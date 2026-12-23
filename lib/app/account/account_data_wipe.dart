@@ -18,6 +18,7 @@ import 'package:fact_app/features/challenges/application/active_hunt_providers.d
 import 'package:fact_app/features/challenges/data/key_value_active_hunt_store.dart';
 import 'package:fact_app/features/collection/application/collection_sync.dart';
 import 'package:fact_app/features/collection/data/repositories/key_value_last_city_count_store.dart';
+import 'package:fact_app/features/collection/data/repositories/key_value_last_read_store.dart';
 import 'package:fact_app/features/creator/data/key_value_creator_draft_store.dart';
 import 'package:fact_app/features/daily/data/key_value_daily_zone_version_store.dart';
 import 'package:fact_app/features/daily/data/key_value_trip_wishlist_store.dart';
@@ -83,6 +84,8 @@ List<String> accountScopedKeys(String userId) => <String>[
   KeyValueLastStandingStore.medalsKeyFor(userId),
   KeyValueLastUsernameStore.storageKeyFor(userId),
   KeyValueLastCityCountStore.storageKeyFor(userId),
+  // P123: wo zuletzt im Reisebuch gelesen wurde.
+  KeyValueLastReadStore.storageKeyFor(userId),
   // P110: verworfene Einreichungen, die noch zurückzuziehen sind.
   KeyValueCreatorDraftStore.discardedKeyFor(userId),
   // P118: verworfene Entwürfe ohne Nummer, mit ihrem Text.
