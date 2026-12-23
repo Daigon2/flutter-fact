@@ -161,7 +161,7 @@ class RoundActionsNotifier extends Notifier<RoundActions> {
   static const Duration replyTimeout = Duration(seconds: 10);
 
   /// So heißt die Meldung über eine Aktion, die der Server für falsch hält.
-  static const String refusedEventName = 'rally.action_refused';
+  static const String refusedEvent = 'rally.action_refused';
 
   String? _account;
   late RoundQueueStore _store;
@@ -436,7 +436,7 @@ class RoundActionsNotifier extends Notifier<RoundActions> {
       ref
           .read(diagnosticSinkProvider)
           .report(
-            DiagnosticEvent(refusedEventName, <String, String>{
+            DiagnosticEvent(refusedEvent, <String, String>{
               'failure': '${failure.runtimeType}',
             }),
           );

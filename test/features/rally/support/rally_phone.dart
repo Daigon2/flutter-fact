@@ -17,9 +17,14 @@ import 'rally_game.dart';
 final class AppPhone {
   /// Startet die App für [player]. Ein zweites Handy über demselben [storage]
   /// ist dieselbe App nach einem Neustart.
-  AppPhone(this.player, {KeyValueStore? storage})
-    : storage = storage ?? InMemoryKeyValueStore() {
-    container = ProviderContainer(overrides: overridesFor(player));
+  AppPhone(
+    this.player, {
+    KeyValueStore? storage,
+    List<Override> more = const <Override>[],
+  }) : storage = storage ?? InMemoryKeyValueStore() {
+    container = ProviderContainer(
+      overrides: <Override>[...overridesFor(player), ...more],
+    );
     addTearDown(container.dispose);
     container
       ..listen(currentRoundProvider, (_, _) {})

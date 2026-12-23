@@ -27,7 +27,7 @@ final class KeyValueRoundQueueStore implements RoundQueueStore {
       account == null ? storageKey : '$storageKey.$account';
 
   /// So heißt die Meldung über Einträge, die niemand mehr lesen kann.
-  static const String discardedEventName = 'rally.queue_entry_discarded';
+  static const String discardedEvent = 'rally.queue_entry_discarded';
 
   final KeyValueStore _store;
   final DiagnosticSink _sink;
@@ -46,14 +46,14 @@ final class KeyValueRoundQueueStore implements RoundQueueStore {
     }
     final Object? entries = _tryDecode(raw);
     if (entries is! List<Object?>) {
-      _sink.report(DiagnosticEvent(discardedEventName));
+      _sink.report(DiagnosticEvent(discardedEvent));
       return const <WaitingAction>[];
     }
     final List<WaitingAction> queue = <WaitingAction>[
       for (final Object? entry in entries) ?_tryRead(entry),
     ];
     if (queue.length < entries.length) {
-      _sink.report(DiagnosticEvent(discardedEventName));
+      _sink.report(DiagnosticEvent(discardedEvent));
     }
     return queue;
   }
