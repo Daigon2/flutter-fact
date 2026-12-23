@@ -833,6 +833,72 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'cityintro.credit.publicDomainLink': 'Gemeinfrei, Erklärung des Urhebers',
     'cityintro.credit.openFailed':
         'Die Seite ließ sich nicht öffnen. Du findest sie unter {address}',
+    // Die Runde mit Freunden (P126). Texte des Prototyps unter `rally.quick.*`
+    // bleiben, wo sie stimmen; hier steht, was wir anders halten.
+    'round.setup.body':
+        'Jeder spielt auf dem eigenen Handy. Die Route beginnt in eurer Nähe.',
+    'round.setup.minutes': 'Min',
+    'round.setup.start.loading': 'Stationen werden geladen …',
+    'round.setup.start.loadFailed':
+        'Die Stationen laden gerade nicht. Prüft eure Verbindung.',
+    'round.setup.start.missing':
+        'Kein Standort gefunden. Wählt den Startpunkt auf der Karte.',
+    'round.setup.start.vague':
+        'Euer Standort ist gerade zu ungenau. Wählt den Startpunkt auf der Karte.',
+    'round.setup.start.allow': 'Standort freigeben',
+    'round.setup.start.pick': 'Startpunkt wählen',
+    'round.setup.start.other': 'Anderer Startpunkt',
+    'round.setup.start.own': 'Bei uns starten',
+    'round.setup.start.here': 'Start: genau hier',
+    'round.setup.start.chosen': 'Start: euer Punkt auf der Karte',
+    'round.setup.start.moved': 'Start: {name}, {distance} von euch',
+    'round.setup.start.movedChosen':
+        'Start: {name}, {distance} von eurem Punkt',
+    'round.setup.start.somewhere': 'ein guter Fleck',
+    'round.setup.walk.one':
+        'Etwa eine Minute zu Fuß, schon in eurer Zeit eingerechnet.',
+    'round.setup.walk.other':
+        'Etwa {n} Minuten zu Fuß, schon in eurer Zeit eingerechnet.',
+    'round.setup.stations': 'Stationen',
+    'round.setup.length': 'zu Fuß',
+    'round.setup.time': 'Minuten etwa',
+    'round.setup.sketch':
+        '{stations} Stationen, {distance} zu Fuß, etwa {minutes} Minuten.',
+    'round.setup.another': 'Andere Route',
+    'round.setup.noOther': 'Mehr Stationen gibt es hier gerade nicht.',
+    'round.setup.tooThin':
+        'Hier gibt es zu wenige Stationen. Wählt einen anderen Startpunkt.',
+    'round.setup.tooThinLonger':
+        'Hier gibt es zu wenige Stationen für {n} Minuten. Wählt mehr Zeit oder einen anderen Startpunkt.',
+    'round.setup.invite': 'Freunde einladen',
+    'round.setup.needsAccount':
+        'Dafür brauchst du ein Konto. Mitspielen geht auch ohne.',
+    'round.setup.existing.title': 'Du bist schon in einer Runde',
+    'round.setup.existing.body':
+        'Eine neue geht erst, wenn die alte vorbei ist oder du sie verlässt.',
+    'round.existing.back': 'Zurück zu deiner Runde',
+    'round.setup.map.title': 'Wo startet ihr?',
+    'round.setup.map.hint':
+        'Schiebt die Karte, bis der Startpunkt unter der Fahne liegt.',
+    'round.setup.map.confirm': 'Hier starten',
+    'round.setup.map.own': 'Mein Standort',
+    'round.setup.map.label': 'Karte mit dem Startpunkt in der Mitte',
+    'round.sending': 'Einen Moment …',
+    'round.retry': 'Noch mal versuchen',
+    'round.name.tooLong': 'Höchstens {n} Zeichen.',
+    'round.name.noLetter':
+        'Mindestens ein Buchstabe oder eine Zahl muss dabei sein.',
+    'round.name.hidden': 'Da ist ein Zeichen drin, das man nicht sieht.',
+    'round.name.notAllowed': 'Diesen Namen können wir nicht nehmen.',
+    'round.fail.offline': 'Eine Runde braucht Netz. Es bleibt alles stehen.',
+    'round.fail.unavailable':
+        'Das klappt gerade nicht. Versuch es gleich noch mal.',
+    'round.fail.noStations':
+        'Hier passt gerade keine Route zusammen. Wählt einen anderen Startpunkt.',
+    'round.fail.already': 'Du bist schon in einer Runde.',
+    'round.fail.account': 'Dafür brauchst du ein Konto.',
+    'round.fail.tooMany': 'Versuch es um {time} noch mal.',
+    'round.fail.update': 'Bitte aktualisiere FACT, dann kannst du mitspielen.',
   },
   AppLanguage.en: <String, String>{
     'auth.divider.or': 'or',
@@ -1394,6 +1460,69 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'cityintro.credit.publicDomainLink': "Public domain, author's statement",
     'cityintro.credit.openFailed':
         "Couldn't open the page. You can find it at {address}",
+    'round.setup.body':
+        'Everyone plays on their own phone. The route starts close to you.',
+    'round.setup.minutes': 'min',
+    'round.setup.start.loading': 'Loading the stops …',
+    'round.setup.start.loadFailed':
+        'The stops won’t load right now. Check your connection.',
+    'round.setup.start.missing':
+        'No location found. Pick the starting point on the map.',
+    'round.setup.start.vague':
+        'Your location isn’t precise enough right now. Pick the starting point on the map.',
+    'round.setup.start.allow': 'Allow location',
+    'round.setup.start.pick': 'Pick a starting point',
+    'round.setup.start.other': 'Different start',
+    'round.setup.start.own': 'Start where we are',
+    'round.setup.start.here': 'Start: right here',
+    'round.setup.start.chosen': 'Start: your point on the map',
+    'round.setup.start.moved': 'Start: {name}, {distance} from you',
+    'round.setup.start.movedChosen':
+        'Start: {name}, {distance} from your point',
+    'round.setup.start.somewhere': 'a good spot',
+    'round.setup.walk.one':
+        'About a minute on foot, already counted in your time.',
+    'round.setup.walk.other':
+        'About {n} minutes on foot, already counted in your time.',
+    'round.setup.stations': 'stops',
+    'round.setup.length': 'on foot',
+    'round.setup.time': 'minutes or so',
+    'round.setup.sketch':
+        '{stations} stops, {distance} on foot, about {minutes} minutes.',
+    'round.setup.another': 'Another route',
+    'round.setup.noOther': 'There are no other stops here right now.',
+    'round.setup.tooThin':
+        'There aren’t enough stops here. Pick a different starting point.',
+    'round.setup.tooThinLonger':
+        'There aren’t enough stops here for {n} minutes. Pick more time or a different starting point.',
+    'round.setup.invite': 'Invite friends',
+    'round.setup.needsAccount':
+        'You need an account for this. Joining works without one.',
+    'round.setup.existing.title': 'You’re already in a round',
+    'round.setup.existing.body':
+        'You can open a new one once the old one is over or you leave it.',
+    'round.existing.back': 'Back to your round',
+    'round.setup.map.title': 'Where do you start?',
+    'round.setup.map.hint':
+        'Move the map until your starting point is under the flag.',
+    'round.setup.map.confirm': 'Start here',
+    'round.setup.map.own': 'My location',
+    'round.setup.map.label': 'Map with the starting point in the middle',
+    'round.sending': 'One moment …',
+    'round.retry': 'Try again',
+    'round.name.tooLong': '{n} characters at most.',
+    'round.name.noLetter': 'It needs at least one letter or number.',
+    'round.name.hidden': 'There’s a character in there that nobody can see.',
+    'round.name.notAllowed': 'We can’t accept this name.',
+    'round.fail.offline':
+        'A round needs a connection. Nothing you picked is lost.',
+    'round.fail.unavailable': 'That isn’t working right now. Try again soon.',
+    'round.fail.noStations':
+        'We can’t put a route together here right now. Pick a different starting point.',
+    'round.fail.already': 'You’re already in a round.',
+    'round.fail.account': 'You need an account for this.',
+    'round.fail.tooMany': 'Try again at {time}.',
+    'round.fail.update': 'Please update FACT, then you can play.',
   },
 };
 

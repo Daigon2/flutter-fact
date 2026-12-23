@@ -89,6 +89,55 @@ void main() {
         'standing.stale',
         'standing.unknown',
         'map.coinsUnknownAria',
+        // P126: die Runde mit Freunden, Einrichten, Beitreten, Warteraum.
+        'round.setup.body',
+        'round.setup.minutes',
+        'round.setup.start.loading',
+        'round.setup.start.loadFailed',
+        'round.setup.start.missing',
+        'round.setup.start.vague',
+        'round.setup.start.allow',
+        'round.setup.start.pick',
+        'round.setup.start.other',
+        'round.setup.start.own',
+        'round.setup.start.here',
+        'round.setup.start.chosen',
+        'round.setup.start.moved',
+        'round.setup.start.movedChosen',
+        'round.setup.start.somewhere',
+        'round.setup.walk.one',
+        'round.setup.walk.other',
+        'round.setup.stations',
+        'round.setup.length',
+        'round.setup.time',
+        'round.setup.sketch',
+        'round.setup.another',
+        'round.setup.noOther',
+        'round.setup.tooThin',
+        'round.setup.tooThinLonger',
+        'round.setup.invite',
+        'round.setup.needsAccount',
+        'round.setup.existing.title',
+        'round.setup.existing.body',
+        'round.existing.back',
+        'round.setup.map.title',
+        'round.setup.map.hint',
+        'round.setup.map.confirm',
+        'round.setup.map.own',
+        'round.setup.map.label',
+        'round.sending',
+        'round.retry',
+        'round.name.tooLong',
+        'round.name.noLetter',
+        'round.name.hidden',
+        'round.name.notAllowed',
+        'round.fail.offline',
+        'round.fail.unavailable',
+        'round.fail.noStations',
+        'round.fail.already',
+        'round.fail.account',
+        'round.fail.tooMany',
+        'round.fail.update',
         'map.levelUnknownAria',
         'map.levelPop.unknown',
         'kiosk.balanceUnknown',
@@ -600,7 +649,7 @@ void main() {
     test('kein Text auf Spielen-Tab und Tutorial verspricht Freunde (J35)', () {
       // Bis zur Gruppen-Jagd (E3). Gesucht wird in jedem erzeugten Text, den
       // eine Datei unter `lib/` namentlich benutzt, und in der ganzen
-      // Ergänzung. Wer die Gruppen-Jagd baut, löscht diesen Test.
+      // Ergänzung. Wer die Runde in die App hängt (R7), löscht diesen Test.
       final RegExp promise = RegExp(
         r'freund|deinen leuten|gemeinsam|friend|crew|together|invite code'
         r'|einladungscode',
@@ -612,7 +661,10 @@ void main() {
         ).listSync(recursive: true))
           if (file is File &&
               file.path.endsWith('.dart') &&
-              !file.path.endsWith('.g.dart'))
+              !file.path.endsWith('.g.dart') &&
+              // Die Runde (P126) löst das Versprechen ein, steht aber bis R7
+              // hinter ihrem Schalter.
+              !file.uri.pathSegments.contains('rally'))
             file.readAsStringSync(),
       ].join();
       // Nur neben dem Rundgang-Umschalter sichtbar, der in v1 aus ist.
@@ -625,7 +677,9 @@ void main() {
           for (final String key
               in generatedTextsByLanguage[language.code]!.keys)
             if (code.contains("'$key'") && !hidden.contains(key)) key,
-          ...supplementTextsFor(language).keys,
+          ...supplementTextsFor(
+            language,
+          ).keys.where((String key) => !key.startsWith('round.')),
         ];
         expect(used.length, greaterThan(200));
         for (final String key in used) {
