@@ -214,10 +214,20 @@ Meldung, denn ob es ein Bild gäbe, weiß die App dann nicht. Je Fakt gibt es h�
   in unseren Städten sind das schon 3 bis 5° (geschätzt), und das Paket korrigiert es auf Android auch mit `trueNorth` nicht.
 - **1 km/h als Grenze fürs Stehen geht nicht.** So viel rauscht die Ortung im Stehen. Und wer zum Standpunkt läuft, darf
   nicht „Bleib stehen“ lesen. Darum 0,7 m/s und nur am Standpunkt. Unbekanntes Tempo gilt als Stehen.
-- **Der Kompass kippt, wenn man das Handy hochhält.** `deviceHeadingOf` nimmt die Richtung der Oberkante. Über die
-  Senkrechte gekippt springt sie um 180°, genau in der Haltung, in der man vergleicht. Aus der Drehmatrix
-  (Zeilen a b c, d e f, g h i) nimmt man stattdessen `atan2(b − c, e − f)`, also Oberkante plus Rückseite. Flach ergibt das
-  denselben Wert wie heute, aufrecht die Blickrichtung. Die Karte gewinnt damit auch.
+- **Der Kompass kippt, wenn man das Handy hochhält.** `deviceHeadingOf` nahm die Richtung der Oberkante. Über die
+  Senkrechte gekippt springt sie um 180°, genau in der Haltung, in der man vergleicht. Gebaut ist die **Querachse** des
+  Handys: `atan2(−d, a)` aus der Drehmatrix (Zeilen a b c, d e f, g h i). Beim Kippen bleibt sie liegen, flach ergibt sie
+  denselben Wert wie bisher. Zuerst stand hier `atan2(b − c, e − f)`, Oberkante plus Rückseite. Das verdreht die Karte,
+  sobald eine Seite des Handys höher liegt. Nachgerechnet mit Blick nach Osten, soll 90°:
+
+  | Haltung | Oberkante (alt) | Oberkante plus Rückseite | Querachse (gebaut) |
+  |---|---|---|---|
+  | flach, eine Seite 20° höher | 90,0° | 71,1° | 90,0° |
+  | hochgehalten (80°), 10° wie ein Lenkrad gedreht | 44,6° | 81,5° | 88,2° |
+  | hochgehalten (80°), 20° wie ein Lenkrad gedreht | 25,5° | 73,4° | 86,4° |
+
+  Liegt weniger als 0,2 der Querachse waagerecht (Handy auf der langen Seite), gibt es keine Richtung. Die Karte behält
+  dann ihre letzte.
 - Der Kompass läuft nur, solange die Ansicht offen und vorn ist und ein Standpunkt da ist.
 - Himmelsrichtungen gibt es acht, Grenze jeweils bei 22,5°. `view_bearing` zählt gegen geografisch Nord.
 - **Kein Standpunkt auf der Fahrbahn:** Alte Aufnahmeorte liegen heute oft auf der Straße. Die Redaktion hinterlegt nur einen
