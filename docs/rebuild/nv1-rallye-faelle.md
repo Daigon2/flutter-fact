@@ -320,6 +320,25 @@ schließen). „Normal“ heißt: wie im Plan 4.2 bis 4.7 beschrieben, nichts Be
 | Gast meldet sich bei einem vorhandenen Konto an | Das ist eine andere Kennung, der Platz ginge verloren (E-444). Läuft eine Runde, sagt die App es vorher: „Du verlässt dafür die Runde und kannst mit dem Code wieder rein.“ Sie ruft `LeaveRound`, meldet an und füllt den Code aus. Nach der halben Zeit steht da, dass ein Wiedereinstieg nicht mehr geht |
 | nach dem Ergebnis | Anmelden ohne Rückfrage. Für diese Runde gibt es nachträglich nichts |
 
+#### 1.8c Beim Bauen von R5 und R6 entschieden
+
+| Lage | Was passiert | Warum |
+|---|---|---|
+| Der Server antwortet 10 s lang nicht | Die Aktion gilt als offen und geht mit derselben Kennung noch einmal hinaus, das Team darf weitergehen | dieselbe Frist wie „langsam“ in 1.8, sonst hinge die Station an einer toten Verbindung |
+| Hinweis, Gehen, Beenden, Coins, solange noch etwas wartet | Erst geht die Reihe hinaus. Klappt das nicht, gilt der Druck als „kein Netz“ | Wer geht, nähme sonst die Antworten seines Teams mit |
+| Die Runde ist beendet, in der Reihe liegt noch etwas | Es wird trotzdem gesendet. Zählt es nicht mehr, steht da „kam zu spät“ | Bis Zeitende plus 60 s nimmt der Server es, das weiß nur er |
+| Die Reihe gehört zu einer Runde, die es für diese Person nicht mehr gibt | Sie wird geleert, ein Hinweis sagt es einmal | nichts verschwindet still |
+| Eine Ankunft oder ein Auslassen wird abgelehnt | kein Hinweis, der Weg steht wieder da | man sieht es. Nur eine Antwort braucht einen Satz |
+| Sprache umgestellt, Reihe wartet | Die Antwort behält die Sprache, in der sie getippt wurde | geprüft wird in der Sprache der Antwort |
+| Ohne Netz weitergegangen, das Ergebnis kommt später | ein Streifen über der Seite, nachzulesen im Punktestand | mitten in der nächsten Frage wäre ein ganzes Bild im Weg |
+| Die letzte Station ist erledigt, die Runde damit zu Ende | Erst bleibt das Ergebnis der Station stehen, „Weiter“ führt zum Endergebnis | sonst sieht die schnellere Person nie, ob ihre Antwort stimmte |
+| Handy springt an derselben Station rein und raus | Angekommen wird einmal je Station von selbst gemeldet | sonst liefe nach einer Ablehnung dieselbe Meldung im Kreis |
+| Auf der Karte „Später“ zum Standort gesagt | In der Runde darf man trotzdem noch zustimmen | „Später“ galt der Karte. Ein „Nein“ an das System bleibt ein Nein |
+| Kein Zielbonus trotz fertiger Route | Der Endstand zeigt nur die Punkte | Der Stand nennt keinen Grund, und die App rechnet nicht (E-476) |
+| „Fertig“, solange die Coins noch warten | Erst Coins, dann schließen. Ohne Netz geht die Seite zu, und das Ergebnis kommt beim nächsten Start wieder | ein geschlossenes Ergebnis zeigt niemand mehr, die Coins wären vergessen |
+| Allein gespielt und nichts beantwortet | „Danke fürs Mitspielen!“ statt „Geschafft!“ | es wäre geschwindelt |
+| Abgesagt oder nie gestartet, App neu geöffnet | Karte, nie die ganze Seite | es gibt nichts anzusehen |
+
 ### 1.9 Fehler, wie die App sie kennt
 
 `RallyFailure` ist versiegelt. Der Adapter übersetzt, kein Widget sieht einen Code.
@@ -548,6 +567,9 @@ Deutsch und Englisch:
 | `rally.play.removed.rejoin` | Entfernt heißt entfernt | entfällt |
 | `rally.play.r.right`, `showSolution` | E-440 | „Mehr dazu steht im Fakt.“ |
 | `rally.play.end.signup…`: „Sichere dir deine Coins und Fakten“ | nachträglich gibt es nichts | „Mit einem Konto sammelst du beim nächsten Mal Fakten und Coins.“ |
+| `rally.play.end.coins…`, `coinsNote`, `signupCoins…` | „Münzen“ heißen in der App Coins, und die Zahl war aus Punkten gerechnet (E-475) | eigene Texte `rally.reward.…`, je Grund ein Satz |
+| `rally.play.end.noBonusFast`, `noBonusHonest` | der Grund steht nicht im Stand (E-476) | entfällt, bis der Server ihn nennt |
+| `rally.play.way.noGpsBody`: „Bitte nur, wenn es stimmt“ | klingt nach Verdacht, dabei ist der Ausweg für gesperrte Orte da | eigener Text beim „Wir kommen nicht hin“ |
 
 ### 1.14 Selbst gegrillt, zweite und dritte Runde
 

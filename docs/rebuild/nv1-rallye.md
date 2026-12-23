@@ -1,7 +1,7 @@
 # Rallye und alles, was man zusammen spielt: Analyse und Vorschlag
 
-Stand 23.12.2026. **Gebaut sind R1 und R2** (Regeln, Port, Attrappe, Vertragstest, noch kein Bildschirm), alles andere ist
-Vorschlag. Wie man auf R2 aufbaut, steht in 6.6. Grundlage sind der Prototyp (Stand 26.10.2026), seine zwei
+Stand 23.12.2026. **Gebaut sind R1 und R2** (Regeln, Port, Attrappe, Vertragstest) sowie **R5 und R6** (Spielen und Ergebnis, als
+Seite ohne Weg dorthin). Wie man auf R2 aufbaut, steht in 6.6, was R5 und R6 für R7 bereitlegen, in 6.7. Grundlage sind der Prototyp (Stand 26.10.2026), seine zwei
 Migrationen vom 17. und 18.10., die Entwürfe vom 03.06., 05.06. und 17.10. und das Schema in `supabase/migrations`.
 Umfasst Schritt 40 aus `steps.md` (Gruppe, Koop, Teams), die Rallye mit Spielleitung, den Schnellstart mit Freunden
 und die Bibliothek der Vorlagen.
@@ -777,6 +777,45 @@ Ganz ausgeschrieben, mit zwei Handys nebeneinander: `test/features/rally/two_pho
 **Offen gehalten für Stufe 2** (2.10): `team` darf auch in einer laufenden Runde leer sein (`NoTeamView`), eine Station darf keine
 Frage haben, und die Punkte einer Zeile der Rangliste haben die Teile `answers`, `estimates`, `speed`, `adjustment`.
 
+### 6.7 Was R5 und R6 bereitlegen
+
+**Die Seite.** `RallyRoundPage` (`lib/app/rally/rally_round_page.dart`) zeigt die ganze Runde ab dem Start bis zum Ergebnis. Sie
+bekommt vier Dinge: `onClose`, `onOpenFact`, `onCreateAccount` und den Warteraum aus R4 als `waitingRoom`. Darunter liegt
+`RoundPage` im Feature, die Karte, Eingabe und Fakt als Bausteine von außen bekommt. Erreichbar ist nichts davon.
+
+**Was R7 tun muss**
+
+1. **`roundActionsProvider` an der Wurzel der App zuhören**, solange der Schalter an ist (`ref.listen` reicht). Die Reihe sendet
+   nur, wenn ihr jemand zuhört. Hört nur die Runden-Seite zu und jemand wechselt auf die Karte, bleiben seine Antworten
+   liegen, bis er zurückkommt, und das kann nach dem Ende sein.
+2. `rallyAccountProvider` mit der Sitzung verbinden, bei Gästen mit deren Kennung. Der Speicher der Reihe und das Löschen beim Abmelden
+   sind schon angeschlossen (`bootstrap.dart`, `account_data_wipe.dart`).
+3. Nach dem Start `roundEntryProvider` fragen: `none`, `page` oder `card` (T79).
+4. Den Test „kein Text auf Spielen-Tab und Tutorial verspricht Freunde“ löschen (J35). Bis dahin nimmt er `rally.` aus (E-477).
+
+**Die Reihe** (`application/round_actions.dart`) gibt zwei Zusagen: Eine Aktion geht mit derselben Kennung hinaus, bis der Server
+geantwortet hat, und jede Antwort, die nicht zählt, hinterlässt einen `ActionNotice`. Geprüft mit 60 gewürfelten Runden
+(`round_actions_chaos_test.dart`), in denen Netz, App und Antworten zufällig ausfallen. Nimmt man je Versuch eine neue Kennung oder
+lässt die Hinweise weg, schlägt er an.
+
+**Anders als geplant**
+
+| Geplant | Gebaut | Warum |
+|---|---|---|
+| Karte auf dem Weg zum Umsehen | stehende Karte mit Nadel, dazu „Weg in Karten-App zeigen“ | die Karte ist die aus dem Editor für Geschichten, eine zweite bewegliche neben der Hauptkarte wäre teuer |
+| Grund für fehlenden Zielbonus | steht nicht da | E-476 |
+| Abruf der Coins als Knopf | geschieht von selbst | niemand soll 20 Coins liegen lassen, weil er einen Knopf übersah |
+
+**Funde**
+
+- **E-475** Das Ende im Prototyp verspricht Gästen, was es nicht gibt: „Sichere dir deine 35 Münzen“ und „findest du die Orte von
+  heute wieder“ (`rally-play.jsx:1916`). Nachträglich bekommt ein Gast nichts. Dazu heißen Coins dort Münzen.
+- **E-476** Warum ein Team keinen Zielbonus bekam, weiß nur der Server, und der Stand sagt es nicht. Der Prototyp rechnete es auf dem
+  Handy aus. Vorschlag an Dairen mit R8: ein Feld `speed_refused` je Zeile der Rangliste (`too_fast`, `too_many_reported`,
+  `skipped`). Bis dahin zeigt die App keinen Grund.
+- **E-477** Die Wache zu J35 verbietet Wörter wie „Freunde“ in jedem Text der App. Mit der Rallye stimmt sie nicht mehr. Sie nimmt jetzt
+  `rally.` aus, R7 löscht sie.
+
 ## 7. Arbeitspakete
 
 Jedes Paket beginnt mit dem Test an der genannten Naht. **[ohne]** geht jetzt mit `InMemoryRallyServer`, **[Dairen]**
@@ -790,8 +829,8 @@ wartet auf die Datenbank.
 | R2 [ohne], **gebaut** | Port `RallyRounds`, `RallyWorld`, Vertragstest und `InMemoryRallyServer` mit allen Regeln der Stufe 1 | der Port, T7 bis T53 ohne die Zeilen von R9 und R11 | R1 |
 | R3 [ohne] | Route für die Runde und Schnellstart-Seite: Dauer, Teams, Name, Route vorab, zu wenige Stationen, Startpunkt wählen | reine Funktion für die Route, Seite mit Fake, T54 bis T60 | R2 |
 | R4 [ohne] | Beitreten per Code, Warteraum, Teilen mit Code und Text; leere Stelle `RoundCodePicture` für den QR-Code | zwei Provider-Container auf einem Fake, T61 bis T66 | R2 |
-| R5 [ohne] | Spielen: Weg, Ankunft, „Wir kommen nicht hin“, Frage, Teamantwort, Reihe wartender Aktionen, Sammeln | Seite mit Fake, T67 bis T77 | R2 |
-| R6 [ohne] | Ergebnis, Coins, Einladung zum Konto, Wiederkommen nach Neustart | `RoundView` und Seite, T78 bis T80 | R2 |
+| R5 [ohne], **gebaut** | Spielen: Weg, Ankunft, „Wir kommen nicht hin“, Frage, Teamantwort, Reihe wartender Aktionen, Sammeln | Seite mit Fake, T67 bis T77 | R2 |
+| R6 [ohne], **gebaut** | Ergebnis, Coins, Einladung zum Konto, Wiederkommen nach Neustart | `RoundView` und Seite, T78 bis T80 | R2 |
 | R7 [ohne] | Schalter, Routen, Spielen-Tab, Karte der eigenen Runde, Ruhe für Jagd und Rundgang, Abmelden, Streifen „Probebetrieb“ mit gespielter Mitspielerin, Ablauf am Stück auf dem Emulator | App-Test mit `RALLY=fake`, T81 bis T86 | R3 bis R6 |
 | R8 [Dairen] | Tabellen, Funktionen, Rechte, Frist für Stufe 1; Kennzeichen „rallyetauglich“ | Datenbanktests T87 bis T89, dazu T6 und T7 | D42 bis D45, D51 |
 | R9 [Dairen] | Gastkonten samt E-404, Umwandeln, E-444 und der Frage „angemeldet?“ in der App. `lib` kennt heute keine anonymen Konten, ein Gast sähe wie angemeldet aus | Zustand der Anmeldung in `identity`; jede bestehende Funktion weist Gäste ab, T90 bis T93, T50 | J140, D42 |
