@@ -23,7 +23,7 @@ In this order. Everything below this section is detail and background.
 
 Can wait until after launch: D36 (P106) and D37.
 
-**Two new questions, best answered before the first facts go live (P122):**
+**Three questions, the first two best answered before the first facts go live (P122):**
 
 - **D38:** `app.fact_navigation_hints` has no editor contract, so the walking hints of the
   pipeline are lost on import. Proposal: `hints` as an optional field per language in
@@ -32,6 +32,12 @@ Can wait until after launch: D36 (P106) and D37.
 - **D39:** how is a published fact corrected? It can only be archived, and its external id
   stays with the archived fact, so a corrected version cannot reuse it. Proposal: a new
   revision of the same fact, as `published_revision` already suggests.
+
+- **D58:** a flag for grave stories? The final test found confetti under a story about the
+  pogrom of 9 November 1938. The app now shows a calm line under every story, so nothing is
+  urgent. A column such as `tone` (`normal`, `grave`) on `app.facts`, in the editor contract, the
+  import and the views would only be needed if cheerful stories should celebrate again.
+  Recommendation: not now.
 
 **Coming to you, not urgent and not needed for version 1.** Since 23.12.2026 Claude also
 builds what the prototype has beyond version 1, behind switches that are off. The database

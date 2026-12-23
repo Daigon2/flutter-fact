@@ -5915,6 +5915,18 @@ eine Fundstelle.
 | E-495 | **Ein Handy ohne Anmeldung hätte den Rallye-Server alle 15 Sekunden gefragt.** | 2 | behoben im Entwurf PR 121 |
 | E-496 | **Eine Runde mit 8 Handys sendet 40 Signale statt der geplanten 25** und lädt bis zu 4 MB. | 3 | offen, eine Antwort „nichts Neues“ würde rund die Hälfte sparen |
 | E-497 | **Schaltet der Server die Rallye ab, fragen die Handys weiter alle 15 Sekunden.** | 3 | offen, App |
+| E-500, E-501 | **Die Karte verlor die Figur:** Eine eigene Kamerabewegung, die später als 200 ms zurückkam, galt als Hand. Jetzt zählt nur ein echter Finger. | 1 | behoben (P121), am echten Handy prüfen |
+| E-502 | **Blase und Level versprachen Gästen Coins**, die es nur mit Konto gibt. | 1 | behoben (P121) |
+| E-503 | **Konfetti unter einer Geschichte über die Pogromnacht.** Unter allen Geschichten steht jetzt ein ruhiger Satz. | 1 | behoben (P121), Kennzeichen siehe D58 |
+| E-504 | **„Weg zeigen“ versteckte nahe Ziele hinter der Karte unten.** | 3 | behoben (P121) |
+| E-505 | **Gäste am Rätsel landeten bei „Wieder da?“** statt bei „Konto erstellen“. | 2 | behoben (P121) |
+| E-506 | **Die Geschichte des Tages zählte nicht für die Serie.** | 2 | behoben (P121) |
+| E-507 | **Ein falscher Benutzername nannte keinen Grund**, und die alte Meldung blieb stehen. | 2 | behoben (P121) |
+| E-508 | **Die Stadtmedaille wurde gefeiert und nirgends gezählt.** | 2 | behoben (P121), Zählweise J174 |
+| E-509 | **Die Zurück-Taste verließ bei offener Blase die App.** | 2 | behoben (P121) |
+| E-510, E-511 | **„Rätselstadt“ stand vor Lesekarten**, und die Entfernung zur nächsten Geschichte öffnete die Geschichte des Tages. | 2 | behoben (P121) |
+| E-512 | **Ein Tipp auf „Tipp zeigen“ nahm gleich den nächsten mit**, der die Belohnung senkt. | 2 | behoben (P121) |
+| E-513 bis E-519 | **Kleinkram:** aufblitzende Tageskarte, Text unter der Uhr, Einzahl in der Statistik, Kapitelnummern, Initiale, Gastkasten ohne Knopf, Figur fängt den Tipp auf den Ballon ab. | 3 | behoben (P121) |
 | E-545 | **„Neue Fragen ab Montag“ hieß auf einem Handy mit Londoner Zeit „ab Sonntag“.** Hier waren die Tests grün, erst das CI (UTC) zeigte es. | 2 | behoben (P130) |
 
 ## Wie Tests hier blind werden

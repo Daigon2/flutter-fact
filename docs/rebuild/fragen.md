@@ -834,7 +834,7 @@ Nach deinem Ja schreibe ich die Migration.
 
 ## An Janek
 
-### J136 bis J171 Alles nach v1
+### J136 bis J174 Alles nach v1, dazu Fragen aus dem Abschlusstest
 Diese Fragen stehen mit Lage, Möglichkeiten und Empfehlung in den Plänen und werden nur dort
 gepflegt. Gebaut wird nach der Empfehlung, jede sitzt hinter einer Stelle, die sich ändern lässt.
 
@@ -858,6 +858,16 @@ Für Dairen: D40 bis D49 und D51, ebenfalls in den Plänen.
 - **J171 Den Level-Namen als Titel tragen?** Der Prototyp lässt „Kenner“ und die anderen
   Level-Namen als Titel wählen. Unser Server kennt nur gekaufte Titel. **Empfehlung:** nach dem
   Start, es braucht eine kleine Datenbankänderung.
+- **J172 Kopf einer Geschichte ohne Bild?** Heute ist die obere Hälfte dunkel und leer. Zur Wahl
+  stehen A (schmales Farbband der Kategorie), B (kleine Karte mit dem Ballon) und C (Bild der
+  Stadt). **Empfehlung:** A, es geht ohne Netz und der Text beginnt weiter oben. B bräuchte bei
+  jeder Geschichte eine zweite Karte. Noch nichts gebaut.
+- **J173 Kurzer Text vor der Standortabfrage?** Heute zwölf Zeilen. **Vorschlag:** „FACT zeigt dir
+  Geschichten in deiner Nähe und prüft beim Sammeln, ob du vor Ort bist. Dafür braucht die App
+  deinen Standort.“ und ein Link „Was mit deinem Standort passiert“. Im iOS-Systemtext geht kein
+  Link; ob der kurze Text dort genügt, gehört dazu. Datenschutz, darum erst nach Janeks Ja.
+- **J174 Zählt jede begonnene Stadt als Medaille mit?** **Empfehlung, so gebaut:** ja, die App
+  feiert sie auch als Medaille.
 
 ### J135 Zurückwischen auf dem iPhone bei Fakt, Rätsel und Geschichte des Tages
 **Lage (P123):** Die drei Seiten schieben sich jetzt wie im Prototyp von unten herein. Das Wischen
