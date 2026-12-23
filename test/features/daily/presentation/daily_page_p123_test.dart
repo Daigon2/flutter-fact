@@ -297,6 +297,98 @@ void main() {
     expect(tester.getBottomLeft(button).dy, 844 - 16);
   });
 
+  testWidgets(
+    '„Rätselstadt“ steht nur vor einer Karte, die auch fragt (P121)',
+    (WidgetTester tester) async {
+      await pump(
+        tester,
+        still: true,
+        next: <DailyQuestion>[
+          for (int i = 0; i < 6; i++) question('c$i', format: DailyFormat.city),
+        ],
+      );
+      await answer(tester);
+      final List<(bool, bool)> seen = <(bool, bool)>[];
+      for (int i = 0; i < 4; i++) {
+        final bool promised = find
+            .descendant(
+              of: find.byKey(DailyPage.nextKey),
+              matching: find.text('RÄTSELSTADT'),
+            )
+            .evaluate()
+            .isNotEmpty;
+        await tester.tap(find.byKey(DailyPage.nextKey));
+        await tester.pump();
+        await tester.pump();
+        final bool asks = find.byKey(DailyPage.skipKey).evaluate().isNotEmpty;
+        seen.add((promised, asks));
+        if (asks) {
+          await answer(tester);
+        }
+      }
+      for (final (bool promised, bool asks) in seen) {
+        expect(promised, asks, reason: '$seen');
+      }
+      expect(seen.where(((bool, bool) s) => s.$2), hasLength(1));
+    },
+  );
+
+  group('Beim Scrollen (P121, Fund 20)', () {
+    testWidgets('bleibt das × stehen, und nichts läuft durch die Uhr', (
+      WidgetTester tester,
+    ) async {
+      tester.view.padding = const FakeViewPadding(top: 40);
+      addTearDown(tester.view.resetPadding);
+      bool closed = false;
+      await pump(
+        tester,
+        still: true,
+        size: const Size(390, 500),
+        home: DailyPage(
+          onClose: () => closed = true,
+          onBackToMap: () {},
+          onOpenCity: (_) {},
+          creditBuilder: (_, _) => null,
+        ),
+      );
+      final Finder close = find.byTooltip('Schließen');
+      final Offset before = tester.getCenter(close);
+      expect(find.byKey(DailyPage.topBarKey), findsNothing);
+
+      await answer(tester);
+      await tester.drag(
+        find.byType(Scrollable).first,
+        const Offset(0, -600),
+        warnIfMissed: false,
+      );
+      await tester.pumpAndSettle();
+
+      expect(tester.getCenter(close), before);
+      // Die Leiste deckt Uhr und Akku und liegt hinter dem ×.
+      final Rect bar = tester.getRect(find.byKey(DailyPage.topBarKey));
+      expect(bar.topLeft, Offset.zero);
+      expect(bar.width, 390);
+      expect(bar.bottom, greaterThanOrEqualTo(tester.getRect(close).bottom));
+
+      await tester.tap(close);
+      expect(closed, isTrue);
+    });
+
+    testWidgets('die nächste Geschichte beginnt wieder ohne Leiste', (
+      WidgetTester tester,
+    ) async {
+      await pump(tester, still: true, size: const Size(390, 500));
+      await answer(tester);
+      await tester.drag(find.byType(Scrollable).first, const Offset(0, -600));
+      await tester.pumpAndSettle();
+      expect(find.byKey(DailyPage.topBarKey), findsOneWidget);
+
+      await tester.tap(find.byKey(DailyPage.nextKey));
+      await tester.pumpAndSettle();
+      expect(find.byKey(DailyPage.topBarKey), findsNothing);
+    });
+  });
+
   testWidgets('nach links wischen führt weiter, vor der Antwort nicht', (
     WidgetTester tester,
   ) async {

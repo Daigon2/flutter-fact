@@ -71,6 +71,9 @@ class DailyPage extends ConsumerWidget {
   /// „Teilen“ unter der aufgelösten Geschichte (P94).
   static const Key shareKey = DailyShareButton.buttonKey;
 
+  /// Die Leiste hinter Uhr und ×, sobald der Kopf weggescrollt ist (P121).
+  static const Key topBarKey = Key('daily-top-bar');
+
   /// Die Geschichte nach der Auflösung.
   static const Key storyKey = Key('daily-story');
 
@@ -103,7 +106,7 @@ class DailyPage extends ConsumerWidget {
     Widget plain(Widget child, {String kicker = 'daily.kicker'}) => ListView(
       padding: EdgeInsets.zero,
       children: <Widget>[
-        DailyHeader(kicker: strings.text(kicker), onClose: onClose),
+        DailyHeader(kicker: strings.text(kicker)),
         child,
       ],
     );
@@ -114,47 +117,138 @@ class DailyPage extends ConsumerWidget {
       extendBody: true,
       bottomNavigationBar: ahead == null
           ? null
-          : _NextBar(
-              question: ahead.question,
-              onPressed: state.busy ? null : session.next,
-            ),
-      body: switch (state.phase) {
-        DailyPhase.loading => plain(
-          const Padding(
-            padding: EdgeInsets.all(48),
-            child: Center(child: CircularProgressIndicator()),
-          ),
-        ),
-        DailyPhase.failed => plain(
-          _Message(
-            text: strings.text('daily.loadFailed'),
-            action: TextButton(
-              key: retryLoadKey,
-              onPressed: session.reload,
-              child: Text(strings.text('creator.locationRetry')),
+          : _NextBar(card: ahead, onPressed: state.busy ? null : session.next),
+      body: _PinnedClose(
+        onClose: onClose,
+        label: strings.text('daily.close'),
+        child: switch (state.phase) {
+          DailyPhase.loading => plain(
+            const Padding(
+              padding: EdgeInsets.all(48),
+              child: Center(child: CircularProgressIndicator()),
             ),
           ),
+          DailyPhase.failed => plain(
+            _Message(
+              text: strings.text('daily.loadFailed'),
+              action: TextButton(
+                key: retryLoadKey,
+                onPressed: session.reload,
+                child: Text(strings.text('creator.locationRetry')),
+              ),
+            ),
+          ),
+          DailyPhase.ready when card == null => _End(
+            state: state,
+            onBackToMap: onBackToMap,
+            onOpenCity: onOpenCity,
+            creditBuilder: creditBuilder,
+          ),
+          DailyPhase.ready => _CardView(
+            // Eine neue Geschichte beginnt oben und ohne alten Zustand
+            // (`key={story.id}`, `scrollTop = 0`).
+            key: ValueKey<String>('daily-card-${card!.question.storyId}'),
+            state: state,
+            session: session,
+            isLast: shown && ahead == null,
+            onBackToMap: onBackToMap,
+            onOpenCity: onOpenCity,
+            creditBuilder: creditBuilder,
+          ),
+        },
+      ),
+    );
+  }
+}
+
+/// Das × bleibt stehen, der Rest scrollt darunter durch (P121, E-514).
+///
+/// Ist der Kopf mit dem Bild weg, liegt hinter dem × eine Leiste in der Farbe
+/// der Seite. Ohne sie liefe der Text durch Uhr und Akkuanzeige.
+class _PinnedClose extends StatefulWidget {
+  const _PinnedClose({
+    required this.child,
+    required this.onClose,
+    required this.label,
+  });
+
+  final Widget child;
+  final VoidCallback onClose;
+  final String label;
+
+  @override
+  State<_PinnedClose> createState() => _PinnedCloseState();
+}
+
+class _PinnedCloseState extends State<_PinnedClose> {
+  /// Abstand des × nach oben, unter der Statusleiste. Sichtbar 44, für den
+  /// Finger 48.
+  static const double _inset = 6;
+  static const double _button = 48;
+
+  bool _isPastHeader = false;
+
+  double get _barHeight =>
+      MediaQuery.paddingOf(context).top + _inset + _button + _inset;
+
+  bool _onMetrics(ScrollMetrics metrics) {
+    if (metrics.axis != Axis.vertical) {
+      return false;
+    }
+    final bool past = metrics.pixels > DailyHeader.height - _barHeight;
+    if (past != _isPastHeader) {
+      setState(() => _isPastHeader = past);
+    }
+    return false;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final double top = MediaQuery.paddingOf(context).top;
+    final Color bg = context.factColors.bg;
+    return NotificationListener<ScrollMetricsNotification>(
+      onNotification: (ScrollMetricsNotification n) =>
+          n.depth == 0 && _onMetrics(n.metrics),
+      child: NotificationListener<ScrollUpdateNotification>(
+        onNotification: (ScrollUpdateNotification n) =>
+            n.depth == 0 && _onMetrics(n.metrics),
+        child: Stack(
+          fit: StackFit.expand,
+          children: <Widget>[
+            widget.child,
+            if (_isPastHeader)
+              Positioned(
+                key: DailyPage.topBarKey,
+                top: 0,
+                left: 0,
+                right: 0,
+                height: _barHeight,
+                child: AnnotatedRegion<SystemUiOverlayStyle>(
+                  value:
+                      ThemeData.estimateBrightnessForColor(bg) ==
+                          Brightness.dark
+                      ? SystemUiOverlayStyle.light
+                      : SystemUiOverlayStyle.dark,
+                  child: ColoredBox(color: bg),
+                ),
+              ),
+            Positioned(
+              top: top + _inset,
+              right: 10,
+              child: IconButton(
+                tooltip: widget.label,
+                onPressed: widget.onClose,
+                style: IconButton.styleFrom(
+                  fixedSize: const Size.square(44),
+                  backgroundColor: const Color(0x730E0B09),
+                  foregroundColor: Colors.white,
+                ),
+                icon: const Icon(Icons.close, size: 20),
+              ),
+            ),
+          ],
         ),
-        DailyPhase.ready when card == null => _End(
-          state: state,
-          onClose: onClose,
-          onBackToMap: onBackToMap,
-          onOpenCity: onOpenCity,
-          creditBuilder: creditBuilder,
-        ),
-        DailyPhase.ready => _CardView(
-          // Eine neue Geschichte beginnt oben und ohne alten Zustand
-          // (`key={story.id}`, `scrollTop = 0`).
-          key: ValueKey<String>('daily-card-${card!.question.storyId}'),
-          state: state,
-          session: session,
-          isLast: shown && ahead == null,
-          onClose: onClose,
-          onBackToMap: onBackToMap,
-          onOpenCity: onOpenCity,
-          creditBuilder: creditBuilder,
-        ),
-      },
+      ),
     );
   }
 }
@@ -165,17 +259,22 @@ const Cubic _ease = Cubic(0.2, 0.8, 0.2, 1);
 /// „Nächste Geschichte“, immer erreichbar, sobald die Geschichte da ist
 /// (`daily-story.jsx:1022-1042`).
 class _NextBar extends ConsumerWidget {
-  const _NextBar({required this.question, required this.onPressed});
+  const _NextBar({required this.card, required this.onPressed});
 
-  final DailyQuestion question;
+  final DailyCard card;
   final VoidCallback? onPressed;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final AppStrings strings = ref.watch(appStringsProvider);
     final Color bg = context.factColors.bg;
+    final DailyQuestion question = card.question;
+    // „Rätselstadt“ nur, wenn auch gefragt wird. Eine Lese-Karte nennt die
+    // Stadt gleich oben, und vorher weiß sie die App nicht (P121, E-510).
     final String? city = question.format == DailyFormat.city
-        ? strings.text('daily.mystery')
+        ? card.isReadCard
+              ? null
+              : strings.text('daily.mystery')
         : ref
               .watch(dailyCitiesProvider)[question.cityId]
               ?.nameIn(ref.watch(appLanguageProvider).code);
@@ -314,14 +413,12 @@ class _EndCard extends ConsumerWidget {
 class _End extends ConsumerWidget {
   const _End({
     required this.state,
-    required this.onClose,
     required this.onBackToMap,
     required this.onOpenCity,
     required this.creditBuilder,
   });
 
   final DailySessionState state;
-  final VoidCallback onClose;
   final VoidCallback onBackToMap;
   final ValueChanged<String>? onOpenCity;
   final Widget? Function(BuildContext context, String cityId)? creditBuilder;
@@ -341,7 +438,6 @@ class _End extends ConsumerWidget {
           kicker: strings.text(
             nothingEver ? 'daily.kicker' : 'daily.feed.kicker',
           ),
-          onClose: onClose,
           cityId: today?.question.cityId ?? today?.reveal?.cityId,
           creditBuilder: creditBuilder,
         ),
@@ -381,7 +477,6 @@ class _CardView extends ConsumerStatefulWidget {
     required this.state,
     required this.session,
     required this.isLast,
-    required this.onClose,
     required this.onBackToMap,
     required this.onOpenCity,
     required this.creditBuilder,
@@ -393,7 +488,6 @@ class _CardView extends ConsumerStatefulWidget {
 
   /// Ist nach dieser Geschichte nichts mehr offen?
   final bool isLast;
-  final VoidCallback onClose;
   final VoidCallback onBackToMap;
   final ValueChanged<String>? onOpenCity;
   final Widget? Function(BuildContext context, String cityId)? creditBuilder;
@@ -514,7 +608,6 @@ class _CardViewState extends ConsumerState<_CardView>
                 ? 'daily.cities.kicker'
                 : 'daily.feed.kicker',
           ),
-          onClose: widget.onClose,
           cityId: cityId,
           hidesCity: question.format == DailyFormat.city && !answered,
           stamp: record == null ? null : _stampOf(record, question, strings),
