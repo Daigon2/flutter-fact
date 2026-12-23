@@ -156,9 +156,9 @@ class _HuntPillState extends ConsumerState<HuntPill> {
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
-              Text(title, style: titleStyle),
+              WholeWordText(title, style: titleStyle),
               const SizedBox(height: 2),
-              Text(sub, style: subStyle),
+              WholeWordText(sub, style: subStyle),
             ],
           );
           final Widget button = _button(
@@ -293,7 +293,7 @@ class _HuntPillState extends ConsumerState<HuntPill> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisSize: MainAxisSize.min,
                     children: <Widget>[
-                      Text(
+                      WholeWordText(
                         strings
                             .text(
                               'hunt.pill.station',
@@ -321,7 +321,11 @@ class _HuntPillState extends ConsumerState<HuntPill> {
                       if (isLarge && way.isNotEmpty)
                         Padding(
                           padding: const EdgeInsets.only(top: 2),
-                          child: Row(spacing: 4, children: way),
+                          child: Wrap(
+                            spacing: 4,
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            children: way,
+                          ),
                         ),
                     ],
                   ),
@@ -451,7 +455,7 @@ class _HuntPillState extends ConsumerState<HuntPill> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
-            Text(
+            WholeWordText(
               strings.text('hunt.pill.skipConfirm'),
               style: FactTypography.bodyText.copyWith(
                 fontSize: 14,
@@ -540,7 +544,13 @@ class _HuntPillState extends ConsumerState<HuntPill> {
       ),
       textStyle: _buttonStyle,
     ),
-    child: Text(label, textAlign: TextAlign.center),
+    child: Builder(
+      builder: (BuildContext context) => WholeWordText(
+        label,
+        style: DefaultTextStyle.of(context).style,
+        textAlign: TextAlign.center,
+      ),
+    ),
   );
 }
 

@@ -217,6 +217,7 @@ void main() {
       (320, 1),
       (390, 2),
       (320, 2.3),
+      (320, 3),
     ]) {
       testWidgets('bricht kein Wort und läuft nichts über, $width bei $scale', (
         tester,

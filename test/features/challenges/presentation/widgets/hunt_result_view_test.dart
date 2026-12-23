@@ -169,6 +169,26 @@ void main() {
     await tester.ensureVisible(find.byKey(HuntResultView.closeKey));
   });
 
+  testWidgets('E-520: in der Liste der Orte bricht bei Schrift 3 kein Wort', (
+    WidgetTester tester,
+  ) async {
+    tester.view
+      ..physicalSize = const Size(320, 640)
+      ..devicePixelRatio = 1;
+    tester.platformDispatcher.textScaleFactorTestValue = 3;
+    addTearDown(tester.view.reset);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await pumpResult(
+      tester,
+      run: HuntRun.start(_plan(stopCount: 3), startedAt: _start)
+          .solveStop(0, coins: 10, at: _start)
+          .missStop(1, at: _start)
+          .skipStop(2, at: _start),
+    );
+    expect(tester.takeException(), isNull);
+    expectNoBrokenWords(tester, within: find.byType(HuntStopList));
+  });
+
   testWidgets('„Fertig" ruft onClose', (WidgetTester tester) async {
     bool closed = false;
     await pumpResult(

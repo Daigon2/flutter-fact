@@ -5,6 +5,7 @@ import 'package:fact_app/core/localization/distance_text.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
+import 'package:fact_app/core/widgets/longest_word.dart';
 import 'package:fact_app/features/challenges/application/hunt_start_options.dart';
 import 'package:fact_app/map/domain/map_position.dart';
 import 'package:flutter/material.dart';
@@ -226,7 +227,7 @@ class _HuntStartPointViewState extends ConsumerState<HuntStartPointView> {
               children: <Widget>[
                 // `fontSize: 12, fontWeight: 700, letterSpacing: 1.5`,
                 // `textTransform: 'uppercase'`, Farbe `var(--stamp)`, `:3054`.
-                Text(
+                WholeWordText(
                   strings
                       .text(
                         'hunt.spot.step',
@@ -245,7 +246,7 @@ class _HuntStartPointViewState extends ConsumerState<HuntStartPointView> {
                 ),
                 // `marginBottom: 4` an der Kickerzeile, `:3054`.
                 const SizedBox(height: 4),
-                Text(
+                WholeWordText(
                   strings.text('hunt.spot.title'),
                   style: FactTypography.emphasis.copyWith(
                     fontSize: 26,
@@ -260,7 +261,7 @@ class _HuntStartPointViewState extends ConsumerState<HuntStartPointView> {
                 // zurücksetzt: `1em` bei `font-size: 14`, also 14. Ränder fallen
                 // zusammen, es gilt 14.
                 const SizedBox(height: 14),
-                Text(
+                WholeWordText(
                   strings.text('hunt.spot.sub'),
                   style: FactTypography.bodyText.copyWith(
                     fontSize: 14,
@@ -308,7 +309,7 @@ class _HuntStartPointViewState extends ConsumerState<HuntStartPointView> {
                 if (widget.isLocating)
                   ..._locating(strings, colors, isDark)
                 else
-                  Text(
+                  WholeWordText(
                     strings.text(widget.emptyTextKey),
                     style: FactTypography.bodyText.copyWith(color: colors.ink),
                   ),
@@ -342,7 +343,7 @@ class _HuntStartPointViewState extends ConsumerState<HuntStartPointView> {
                         child: Center(
                           widthFactor: 1,
                           heightFactor: 1,
-                          child: Text(
+                          child: WholeWordText(
                             strings.text('common.back'),
                             style: FactTypography.bodyText.copyWith(
                               color: const Color(0xFFFFFFFF),
@@ -369,12 +370,12 @@ class _HuntStartPointViewState extends ConsumerState<HuntStartPointView> {
   ) => <Widget>[
     const ExcludeSemantics(child: Text('📍', style: TextStyle(fontSize: 32))),
     const SizedBox(height: 8),
-    Text(
+    WholeWordText(
       strings.text('hunt.spot.locatingTitle'),
       style: FactTypography.emphasis.copyWith(fontSize: 24, color: colors.ink),
     ),
     const SizedBox(height: 8),
-    Text(
+    WholeWordText(
       strings.text('hunt.spot.locatingText'),
       style: FactTypography.bodyText.copyWith(
         fontSize: 15,
@@ -437,7 +438,7 @@ class _HuntStartPointViewState extends ConsumerState<HuntStartPointView> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
                   children: <Widget>[
-                    Text(
+                    WholeWordText(
                       option.isCurrentLocation
                           ? strings.text('hunt.spot.here')
                           : option.hotspotName!,
@@ -451,7 +452,7 @@ class _HuntStartPointViewState extends ConsumerState<HuntStartPointView> {
                     ),
                     // `marginBottom: 2` am Titel, `:3081`.
                     const SizedBox(height: 2),
-                    Text(
+                    WholeWordText(
                       _hintOf(option, strings),
                       style: FactTypography.bodyText.copyWith(
                         fontSize: 13,
@@ -572,7 +573,7 @@ class _HuntStartPointViewState extends ConsumerState<HuntStartPointView> {
             // `padding: 14`, `minHeight: 48`.
             padding: const EdgeInsets.all(14),
             constraints: const BoxConstraints(minHeight: 48),
-            child: Text(
+            child: WholeWordText(
               strings.text('hunt.spot.start'),
               textAlign: TextAlign.center,
               // `fontFamily: 'Nunito', fontWeight: 700`, `:3091`. `.h` ist
@@ -605,7 +606,7 @@ class _HuntStartPointViewState extends ConsumerState<HuntStartPointView> {
           padding: const EdgeInsets.all(10),
           constraints: const BoxConstraints(minHeight: 44),
           alignment: Alignment.center,
-          child: Text(
+          child: WholeWordText(
             strings.text('common.back'),
             textAlign: TextAlign.center,
             style: FactTypography.bodyText.copyWith(

@@ -16,6 +16,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../../../support/app_fonts.dart';
 import '../../../../support/text_contrast.dart';
+import '../../../../support/unbroken_words.dart';
 
 /// Der Startpunkt-Picker, `HotspotPickView` in
 /// `02_Frontend/app/screen-challenge.jsx:2979-3102`.
@@ -598,6 +599,26 @@ void main() {
       final Rect back = tester.getRect(find.byKey(HuntStartPointView.backKey));
 
       expect(back.top - start.bottom, closeTo(8, 0.01));
+    });
+
+    testWidgets('E-526: auf 320 bei Schrift 3 bricht kein Wort', (
+      WidgetTester tester,
+    ) async {
+      await pump(
+        tester,
+        options: <HuntStartOption>[
+          const HuntStartOption(
+            point: _userPosition,
+            density: HuntDensityLabel.localLow,
+            metersToNearestStory: 6700,
+          ),
+          ..._fourOptions,
+        ],
+        size: const Size(320, 568),
+        textScale: 3,
+      );
+      expect(tester.takeException(), isNull);
+      expectNoBrokenWords(tester);
     });
 
     // Muster 1 und 2 aus `REBUILD_STATUS.md`: ein Umbruch ist kein Überlauf,

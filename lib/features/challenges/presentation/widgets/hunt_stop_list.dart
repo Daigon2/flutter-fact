@@ -210,7 +210,7 @@ class _StopRow extends StatelessWidget {
                     ) <=
                 constraints.maxWidth;
             final Widget? reward = stop.coinsEarned > 0
-                ? Text(coins, style: coinsStyle)
+                ? WholeWordText(coins, style: coinsStyle)
                 : null;
             return Row(
               children: <Widget>[
@@ -223,11 +223,11 @@ class _StopRow extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
-                      Text(label, style: labelStyle),
+                      WholeWordText(label, style: labelStyle),
                       // Aus der Ferne falsch geantwortet heißt: kein Fakt.
                       // Dann steht das auch nicht da.
                       if (status == HuntStopStatus.missed)
-                        Text(
+                        WholeWordText(
                           strings.text(
                             isCollected
                                 ? 'hunt.stop.missed'
