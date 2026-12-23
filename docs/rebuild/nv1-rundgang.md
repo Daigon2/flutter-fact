@@ -60,7 +60,7 @@ Design, echter Weg vom Routendienst.
 | E-376 | **App geschlossen, Rundgang weg.** Nur der Wunsch wird gemerkt, nicht der Gang. Und die 24 Stunden beginnen bei jedem Öffnen neu. | Neu geladen: kein Rundgang, danach zehn andere Stopps. Ein 23 Stunden alter Plan war nach dem Öffnen 8 Sekunden alt. | Laufenden Rundgang wie die Schnitzeljagd sichern. Die Frist zählt ab der letzten eigenen Änderung. |
 | E-377 | **Kein Stopp lässt sich auslassen.** Ein Stopp hinter einem Zaun verhindert den Abschluss. Wer Stopp 3 zuerst erreicht, wird zu Stopp 1 zurückgeschickt. | Durchgespielt; im Code gibt es keine Funktion dafür. | „Auslassen“, und weiter geht es immer hinter dem zuletzt erreichten Stopp. |
 | E-378 | **Der Rundgang verrät die Geschichten.** Vorschau, Liste und Karte zeigen volle Titel, der Tipp auf eine Nummer öffnet die Akte mit dem ersten Absatz. Englische Nutzer lesen deutsche Titel, wenn die Übersetzung fehlt. | Aus 709 m Entfernung gelesen; `sm:1221`, `sm:4551`. | Vor dem Sammeln nur Kategorie, Entfernung und Anreißer, dieselbe Teaserkarte wie beim Entdecken. |
-| E-379 | **Stillstehen zählt als Laufen.** Jede Bewegung über 2 m wird addiert (`sm:3975-3981`). | 60 Ortungen mit 4,5 m Streuung am selben Fleck: „499 m gelaufen“. | Erst ab 25 m oder der doppelten Messungenauigkeit zählen, siehe Abschnitt 4. |
+| E-379 | **Stillstehen zählt als Laufen.** Jede Bewegung über 2 m wird addiert (`sm:3975-3981`). | 60 Ortungen mit 4,5 m Streuung am selben Fleck: „499 m gelaufen“. | Erst ab 25 m oder der vierfachen Messungenauigkeit zählen, siehe Abschnitt 4. |
 | E-380 | **Ohne Ortung und in der falschen Stadt läuft alles weiter.** | Start in Göttingen mit Münchner Plan ging, die Karte sagt „395,4 km“. Ohne Ortung stand nach zwölf Sekunden unverändert „Aktiv“. | Ab 10 km kein Start. Ohne brauchbare Ortung ruht die Anzeige und sagt warum. |
 | E-381 | **Die Luftlinie gibt sich als Weg aus.** Scheitert der Routendienst, zeichnet die Karte still gerade Linien. Der Hinweistext spricht von einer blauen Linie, sie ist orange. | `sm:192`, `translations.jsx:1029`. Echte Wege sind im Mittel 1,43-mal so lang wie die Luftlinie, jedes zehnte Teilstück mindestens 1,86-mal. | „Luftlinie“ dazuschreiben, Faktor 1,35 statt 1,3, Zeiten mit „ca.“. |
 | E-382 | **Themen und fertige Routen halten nicht, was sie sagen.** Unter fünf passenden Fakten verschwindet das Thema ohne ein Wort. Eine fertige Route ist nur ein Kreis auf der Karte und ignoriert die Zeit. | „Natur“ am Marktplatz Göttingen: 0 von 6 Stopps passen. „Bier & Braukunst“ hat dieselben fünf Stopps wie „Altstadt Klassiker“; einer handelt von Bier. | Ehrlich melden, wie viele Stopps passen. Fertige Routen mit fester Stoppliste (J137). |
@@ -137,9 +137,10 @@ heißen künftig `Tutorial…`, damit das Wort dem Feature `tours` gehört.
    Abschluss über der Akte des letzten Stopps. „Hier beenden“ geht jederzeit. Der Abschluss
    zeigt Stopps, Abstecher, Meter, geplante und echte Zeit.
 7. **Gelaufene Meter:** nur Ortungen bis 30 m Genauigkeit, neuer Punkt erst ab 25 m oder der
-   doppelten Ungenauigkeit, Sprünge über 200 m zählen nicht. Nachgerechnet mit 4,5 m Streuung:
-   im Stehen 0 m, bei 720 m Weg 743 m. Mit den 5 m, die `WalkTrail` heute nutzt, wären es
-   in zehn Minuten Stillstand über 4 km. Das ist der ungünstigste Fall mit unabhängigen Fehlern.
+   **vierfachen** Ungenauigkeit, Sprünge über 200 m zählen nicht. Die Anzeige sagt „ca.“. Je 500 Läufe
+   mit unabhängigen Fehlern (ungünstigster Fall): Beim Doppelten kamen in zehn Minuten Stillstand bei 10 m
+   Genauigkeit im Mittel 479 m zusammen, beim Vierfachen in 95 von 100 Läufen 0 m, und aus 720 m Weg wurden
+   741 m. Die gemeldete Genauigkeit umfasst nämlich nur etwa zwei Drittel der Messungen.
 8. **Ortung weg:** nach 20 Sekunden ohne brauchbare Ortung „Standort wird gesucht“, die letzte
    Entfernung wird blass, die Uhr läuft weiter. Die Liste der Stopps bleibt bedienbar.
 9. **App beendet:** Beim Öffnen ist der Rundgang da, wo er war, mit einer Zeile „Weiter bei
@@ -244,7 +245,7 @@ der Liste. Die Nummer bleibt die Stelle in der Route, „Stopp 5 von 9“ heißt
 „2 Stopps hast du schon, die Route ist kürzer.“ Bleibt keiner, wird neu geplant.
 
 **Meter:** Anker ist die letzte gezählte Ortung. Genauigkeit über 30 m: nichts. Näher als
-`max(25, 2 × Genauigkeit)`: nichts. Über 200 m oder schneller als 2 m/s (Bahn, Auto): Anker versetzen,
+`max(25, 4 × Genauigkeit)`: nichts. Über 200 m oder schneller als 2 m/s (Bahn, Auto): Anker versetzen,
 nicht zählen. Sonst addieren. Der Anker wird nicht gespeichert, nach einem Neustart setzt ihn die erste
 Ortung neu. Unbekanntes Tempo zählt als Gehen, wie beim Sammeln.
 

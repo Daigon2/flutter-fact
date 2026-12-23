@@ -44,10 +44,10 @@ Ersatz-Uhr und Ersatz-Konto, `accountScopedKeys`.
 | L10 | letzter Stopp liegt am Start | gesammelt, danach keine Ortung | angekommen |
 | L11 | angekommen | Stopp zurückgeholt | unterwegs, `arrivedAt` leer |
 | L12 | Ortung 31 m ungenau am Start | Rückweg | nicht angekommen, keine Meter |
-| L13 | zehn Minuten im Stehen, 4,5 m Streuung, fester Zufall | Ortungen | 0 m |
-| L14 | 720 m gerade, gleiche Streuung | Ortungen | zwischen 680 und 780 m |
+| L13 | zehn Minuten im Stehen, eine Ortung je Sekunde, 10 m genau, 4,5 m Streuung, fester Zufall mit Startwert | Ortungen | 0 m |
+| L14 | 720 m gerade, gleiche Streuung | Ortungen | zwischen 650 und 790 m |
 | L15 | Sprung 201 m; Fahrt mit 10 m/s | Ortungen | nichts gezählt, danach normal weiter |
-| L16 | Ortung mit 20 m Genauigkeit, 39 m und 40 m weiter | Ortung | nichts, dann 40 m |
+| L16 | Ortung mit 20 m Genauigkeit, 79 m und 80 m weiter | Ortung | nichts, dann 80 m |
 | L17 | `lastSeenAt` genau 24 Stunden her, eine Sekunde mehr, in der Zukunft | geöffnet | weiter, Frage, weiter |
 | L18 | Uhr zurückgestellt | beendet | Zeit null, kein Fehler |
 | L19 | jeder Stand aller Phasen, dazu ein Vorschlag | geschrieben und gelesen | gleich, der Anker fehlt |
