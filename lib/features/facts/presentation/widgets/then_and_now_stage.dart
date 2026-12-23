@@ -178,6 +178,7 @@ class _ThenAndNowStageState extends State<ThenAndNowStage>
       _size,
     ).destination;
     final double left = (_size.width - frame.width) / 2;
+    final bool turned = _quarterTurns.isOdd;
     final double curtain = left + frame.width * _open;
 
     Widget picture(ImageProvider image, Key key, String? altText) => Center(
@@ -231,8 +232,15 @@ class _ThenAndNowStageState extends State<ThenAndNowStage>
               ),
             ),
           ),
-          Positioned(top: 8, left: 8, child: _Corner(_word('dh.then'))),
-          Positioned(top: 8, right: 8, child: _Corner(_word('dh.now'))),
+          // Gedreht liegen die Knöpfe auf der oberen rechten Ecke des Bildes.
+          Align(
+            alignment: turned ? Alignment.bottomLeft : Alignment.topLeft,
+            child: _Corner(_word('dh.then')),
+          ),
+          Align(
+            alignment: turned ? Alignment.bottomRight : Alignment.topRight,
+            child: _Corner(_word('dh.now')),
+          ),
           _handle(curtain, left, frame.width),
         ],
         if (widget.frameColor case final Color color)
@@ -329,7 +337,8 @@ class _Corner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => IgnorePointer(
-    child: DecoratedBox(
+    child: Container(
+      margin: const EdgeInsets.all(8),
       decoration: const BoxDecoration(
         color: Color(0xCC000000),
         borderRadius: BorderRadius.all(Radius.circular(6)),

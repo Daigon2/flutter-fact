@@ -237,6 +237,17 @@ void main() {
     await tester.pump();
     expect(tester.getCenter(handle).dy, closeTo(before.dy + 80, 1));
     expect(tester.getCenter(handle).dx, closeTo(before.dx, 0.1));
+    // Die Knöpfe liegen auf keiner Beschriftung.
+    for (final String word in <String>['Damals', 'Heute']) {
+      for (final String button in <String>['Vergrößern', 'Drehen']) {
+        expect(
+          tester
+              .getRect(find.text(word))
+              .overlaps(tester.getRect(find.byTooltip(button))),
+          isFalse,
+        );
+      }
+    }
   });
 
   testWithPictures('H11: bei Vierfach ist Schluss, Doppeltipp führt zurück', (

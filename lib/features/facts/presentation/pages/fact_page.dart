@@ -1178,7 +1178,7 @@ class _FactPageState extends ConsumerState<FactPage> {
       ),
       child: PictureCreditBadge(
         credit: credit,
-        maxLines: 1,
+        maxLines: 2,
         onOpenLink: ref.watch(linkOpenerProvider).open,
       ),
     ),
