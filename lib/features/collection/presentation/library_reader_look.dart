@@ -96,6 +96,8 @@ final class LibraryReaderPalette {
     required this.ink,
     required this.ink2,
     required this.metaInk,
+    required this.imageFrame,
+    required this.imageGround,
   });
 
   /// Die hellen Werte (`screen-wallet.jsx:232-236`, `isLight`).
@@ -105,6 +107,8 @@ final class LibraryReaderPalette {
     ink: Color(0xFF1A1208),
     ink2: Color(0xFF2A1E10),
     metaInk: Color(0xFF5C4A30),
+    imageFrame: Color(0xFFFFFFFF),
+    imageGround: Color(0xFFEFE6D6),
   );
 
   /// Die dunklen Werte (`screen-wallet.jsx:232-236`).
@@ -114,6 +118,8 @@ final class LibraryReaderPalette {
     ink: Color(0xFFF0EAD8),
     ink2: Color(0xFFC8B898),
     metaInk: Color(0xFFC8B898),
+    imageFrame: Color(0xFF2A231C),
+    imageGround: Color(0xFF2A231C),
   );
 
   /// Die Fläche der Seite, `bookBg`.
@@ -130,6 +136,12 @@ final class LibraryReaderPalette {
 
   /// Die Seitenzahl und ihr Balken in der Fußleiste, `metaInk`.
   final Color metaInk;
+
+  /// Der Rand um das Bild zur Geschichte.
+  final Color imageFrame;
+
+  /// Die Fläche hinter dem Bild, solange es lädt.
+  final Color imageGround;
 
   /// Die Palette zu [brightness].
   ///

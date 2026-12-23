@@ -22,11 +22,10 @@
 /// Schlüssel der PWA ist außerdem deaktiviert. Aufgenommen als offene
 /// Entscheidung.
 ///
-/// **Der Link „Mehr erfahren"** (`:1671-1679`). Zum Öffnen bräuchte es
-/// `url_launcher`, und ein neues Paket ist eine Entscheidung, die dieser
-/// Schritt nicht trifft. Genau dieselbe Lage und dieselbe Antwort wie bei der
-/// Quellenliste der Akte, deren Kopf sie begründet: ein Ding, das wie ein Link
-/// aussieht und keiner ist, wäre die schlechtere Hälfte davon.
+/// **Der Link „Hier mehr erfahren“** (`reader.moreLabel`). Die Akte öffnet
+/// ihre Quellen auch nicht. Öffnen könnte die App sie seit P72 (`LinkOpener`),
+/// aber die Datenbank liefert in `facts.quelle` einen Anzeigetext, keine
+/// Adresse.
 ///
 /// **Die Wiedergabeliste beim Vorlesen** (`:1551-1559`). Die Quelle legt die
 /// ganze Blätterfolge in den Abspieler, liest also über die Seite hinaus
@@ -51,6 +50,7 @@
 /// (`marginRight: 8`) fehlt deshalb: in der Zeile läse er sich als „D er“.
 library;
 
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:fact_app/core/async/detached_work.dart';
@@ -67,10 +67,12 @@ import 'package:fact_app/features/collection/presentation/library_chapter_look.d
 import 'package:fact_app/features/collection/presentation/library_look.dart';
 import 'package:fact_app/features/collection/presentation/library_reader_look.dart';
 import 'package:fact_app/features/collection/presentation/widgets/library_reader_footer.dart';
+import 'package:fact_app/features/collection/presentation/widgets/library_story_image.dart';
 import 'package:fact_app/features/collection/presentation/widgets/library_whole_word_text.dart';
 import 'package:fact_app/features/facts/application/fact_category.dart';
 import 'package:fact_app/features/facts/application/fact_speech_providers.dart';
 import 'package:fact_app/features/facts/domain/entities/fact.dart';
+import 'package:fact_app/features/facts/domain/entities/fact_media.dart';
 import 'package:fact_app/features/facts/domain/fact_prose.dart';
 import 'package:fact_app/features/facts/domain/spoken_fact_text.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_id.dart';
@@ -192,6 +194,10 @@ class LibraryReaderView extends ConsumerWidget {
                       key: ValueKey<int>(page.fact.id.value),
                       initialOffset: initialOffset,
                       onScrolled: onScrolled,
+                      preload: <String>[
+                        ?page.previous?.media?.previewUrl,
+                        ?page.next?.media?.previewUrl,
+                      ],
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: <Widget>[
@@ -232,6 +238,7 @@ class LibraryReaderView extends ConsumerWidget {
                           _paragraphs(
                             content,
                             palette,
+                            strings,
                             cityColor: cityColor,
                             initialColor: dark ? cityLight : cityColor,
                           ),
@@ -398,7 +405,8 @@ class LibraryReaderView extends ConsumerWidget {
   /// für `text3` und `text4` ist derselbe Fall nicht gemessen.
   Widget _paragraphs(
     FactText content,
-    LibraryReaderPalette palette, {
+    LibraryReaderPalette palette,
+    AppStrings strings, {
     required Color cityColor,
     required Color initialColor,
   }) {
@@ -442,6 +450,14 @@ class LibraryReaderView extends ConsumerWidget {
                     initialColor,
                     minimum: readableLargeTextContrast,
                   ),
+                ),
+              if (page.fact.media case final FactMedia media
+                  when media.hasImage)
+                LibraryStoryImage(
+                  media: media,
+                  title: content.title ?? '',
+                  strings: strings,
+                  palette: palette,
                 ),
               if (extra.isNotEmpty) _paragraph(2, extra, style),
               if (background.isNotEmpty)
@@ -528,12 +544,18 @@ class _PageScroll extends StatefulWidget {
   const _PageScroll({
     required this.initialOffset,
     required this.onScrolled,
+    required this.preload,
     required this.child,
     super.key,
   });
 
   final double initialOffset;
   final ValueChanged<double>? onScrolled;
+
+  /// Die Bilder der Nachbarseiten. Sie laden schon, damit beim Blättern keins
+  /// fehlt.
+  final List<String> preload;
+
   final Widget child;
 
   @override
@@ -544,6 +566,23 @@ class _PageScrollState extends State<_PageScroll> {
   late final ScrollController _controller = ScrollController(
     initialScrollOffset: widget.initialOffset,
   );
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) {
+        return;
+      }
+      for (final String address in widget.preload) {
+        // Ohne Netz passiert nichts, die Seite versucht es beim Aufschlagen
+        // noch einmal.
+        unawaited(
+          precacheImage(NetworkImage(address), context, onError: (_, _) {}),
+        );
+      }
+    });
+  }
 
   @override
   void dispose() {
