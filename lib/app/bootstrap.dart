@@ -99,6 +99,8 @@ import 'package:fact_app/features/settings/data/key_value_audio_settings_store.d
 import 'package:fact_app/features/settings/data/key_value_language_preference_store.dart';
 import 'package:fact_app/features/settings/data/key_value_text_size_store.dart';
 import 'package:fact_app/features/settings/domain/appearance.dart';
+import 'package:fact_app/features/tours/application/active_tour_providers.dart';
+import 'package:fact_app/features/tours/data/key_value_active_tour_store.dart';
 import 'package:fact_app/map/presentation/avatar/avatar_motion.dart';
 import 'package:fact_app/map/presentation/avatar/avatar_providers.dart';
 import 'package:fact_app/services/audio/audioplayers_tone_service.dart';
@@ -633,6 +635,18 @@ List<Override> productionOverrides({
       ),
     ),
     huntAccountProvider.overrideWith(
+      (ref) => ref.watch(authSessionProvider).userId,
+    ),
+    // P125: Vorschlag und Rundgang je Konto. Die Umsetzung ordnet ihre
+    // Schreibaufträge selbst, deshalb genau eine je Konto.
+    activeTourStoreForAccountProvider.overrideWith(
+      (ref, String? account) => KeyValueActiveTourStore(
+        preferences,
+        sink: ref.watch(diagnosticSinkProvider),
+        account: account,
+      ),
+    ),
+    tourAccountProvider.overrideWith(
       (ref) => ref.watch(authSessionProvider).userId,
     ),
     // P09b: je Konto eine eigene Liste, der Gast unter dem Schlüssel der

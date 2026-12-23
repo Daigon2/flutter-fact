@@ -21,6 +21,7 @@ import 'package:fact_app/features/facts/application/fact_topic.dart';
 import 'package:fact_app/features/facts/domain/entities/fact.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_id.dart';
 import 'package:fact_app/features/tours/application/tour_plan.dart';
+import 'package:fact_app/features/tours/domain/entities/tour_run.dart';
 import 'package:fact_app/features/tours/domain/value_objects/tour_start.dart';
 import 'package:fact_app/map/domain/map_position.dart';
 

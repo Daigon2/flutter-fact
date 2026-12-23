@@ -76,6 +76,10 @@ import 'package:fact_app/features/settings/domain/appearance.dart';
 import 'package:fact_app/features/settings/domain/audio_mode_store.dart';
 import 'package:fact_app/features/settings/domain/audio_settings.dart';
 import 'package:fact_app/features/settings/domain/text_size.dart';
+import 'package:fact_app/features/tours/application/active_tour_providers.dart';
+import 'package:fact_app/features/tours/data/key_value_active_tour_store.dart';
+import 'package:fact_app/features/tours/domain/entities/saved_tour.dart';
+import 'package:fact_app/features/tours/domain/entities/tour_run.dart';
 import 'package:fact_app/map/presentation/avatar/avatar_motion.dart';
 import 'package:fact_app/map/presentation/avatar/avatar_outfit.dart';
 import 'package:fact_app/map/presentation/avatar/avatar_providers.dart';
@@ -101,6 +105,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 
+import '../features/tours/tour_run_fixtures.dart';
 import '../support/active_hunt_fixtures.dart';
 import '../support/fake_notifiers.dart';
 
@@ -960,6 +965,33 @@ void main() {
       addTearDown(container.dispose);
 
       expect(container.read(activeHuntStoreProvider).readActiveHunt(), hunt);
+    });
+
+    test('bindet den Rundgang an Speicher und Konto (P125)', () {
+      String saved(int stops) =>
+          jsonEncode(SavedTourRun(runOf(stops)).toPayload());
+      final container = ProviderContainer(
+        overrides: [
+          ..._overrides(
+            preferences: InMemoryKeyValueStore(<String, Object>{
+              KeyValueActiveTourStore.storageKey: saved(2),
+              KeyValueActiveTourStore.storageKeyFor('u-1'): saved(5),
+            }),
+          ),
+          authSessionProvider.overrideWith(SignedOutSession.new),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      int stopsOf(String? account) => switch (container
+          .read(activeTourStoreForAccountProvider(account))
+          .read()) {
+        SavedTourRun(:final TourRun run) => run.stops.length,
+        _ => 0,
+      };
+      expect(stopsOf(null), 2);
+      expect(stopsOf('u-1'), 5);
+      expect(container.read(tourAccountProvider), isNull);
     });
 
     test('bindet toneServiceProvider an die Tonwiedergabe', () {

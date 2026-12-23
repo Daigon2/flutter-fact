@@ -20,9 +20,6 @@ const double tourDetourFactor = 1.35;
 /// Minuten je Stopp zum Lesen, Umschauen und Sammeln.
 const double tourMinutesPerStop = 6;
 
-/// Mehr Stopps hat kein Rundgang.
-const int tourMaxStops = 20;
-
 /// Ab so vielen Stopps ist es ein Rundgang.
 const int tourMinStops = 3;
 

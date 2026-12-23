@@ -48,6 +48,11 @@ List<SimulatedFix> simulatedFixes({
   double normal() =>
       math.sqrt(-2 * math.log(uniform())) * math.cos(2 * math.pi * uniform());
 
+  // Der erste Zug aus einem kleinen Startwert liegt immer nahe null und wäre
+  // ein Ausreißer von über vier Streuungen.
+  for (int i = 0; i < 5; i++) {
+    uniform();
+  }
   final double sigma = accuracyInMeters / 1.515;
   final double keep = memoryInSeconds == 0 ? 0 : math.exp(-1 / memoryInSeconds);
   final double fresh = math.sqrt(1 - keep * keep) * sigma;
