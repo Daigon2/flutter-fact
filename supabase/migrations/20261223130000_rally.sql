@@ -8,6 +8,11 @@ begin;
 -- Einschalten:  update private.rally_settings set enabled=true;
 -- Gäste (D42):  zusätzlich guests_allowed=true und anonyme Anmeldung im Projekt.
 -- Zurück:       enabled=false; Tabellen und Funktionen stören niemanden.
+-- Ganz zurück, solange kein Bonus gebucht ist: den Auslöser
+-- fact_auth_profile_upgrade, die Regel rally_listen auf realtime.messages, alle
+-- Funktionen rally_*, round_name_* und guard_rally_journal, die Spalte
+-- wallet_entries.rally_result_id und die Tabellen rally_* löschen. Danach
+-- wallet_claim_source_kind aus 20261209115139 und medal_values aus 20261218100000.
 --
 -- 1. Eine Runde liegt in app.rally_rounds mit Stationen, Leuten, Ständen je Team
 --    und Antworten. Niemand liest die Tabellen direkt, auch nicht über Realtime.
