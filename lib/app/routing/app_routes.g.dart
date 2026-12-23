@@ -81,6 +81,16 @@ RouteBase get $appShellRoute => StatefulShellRouteData.$route(
               hasOverriddenOnExit: false,
               factory: $BlockedPeopleRoute._fromState,
             ),
+            GoRouteData.$route(
+              path: 'comments',
+              hasOverriddenOnExit: false,
+              factory: $MyCommentsRoute._fromState,
+            ),
+            GoRouteData.$route(
+              path: 'review',
+              hasOverriddenOnExit: false,
+              factory: $CommentReviewRoute._fromState,
+            ),
           ],
         ),
       ],
@@ -246,6 +256,48 @@ mixin $BlockedPeopleRoute on GoRouteData {
 
   @override
   String get location => GoRouteData.$location('/profile/blocked');
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) =>
+      context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
+}
+
+mixin $MyCommentsRoute on GoRouteData {
+  static MyCommentsRoute _fromState(GoRouterState state) =>
+      const MyCommentsRoute();
+
+  @override
+  String get location => GoRouteData.$location('/profile/comments');
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) =>
+      context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
+}
+
+mixin $CommentReviewRoute on GoRouteData {
+  static CommentReviewRoute _fromState(GoRouterState state) =>
+      const CommentReviewRoute();
+
+  @override
+  String get location => GoRouteData.$location('/profile/review');
 
   @override
   void go(BuildContext context) => context.go(location);

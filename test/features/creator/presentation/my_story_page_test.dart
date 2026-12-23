@@ -48,7 +48,8 @@ void main() {
 
   Widget page() => MyStoryPage(
     submissionId: 's9',
-    conversation: (int factId) => Text('KOMMENTARE $factId'),
+    conversation: (int factId, String? categoryId) =>
+        Text('KOMMENTARE $factId $categoryId'),
     preview: (MyStory story, String? author) => FactStoryPreview(
       author: author,
       title: story.title,
@@ -80,7 +81,7 @@ void main() {
     store(SubmissionState.approved, factId: 12);
     await phone.pump(tester, child: page());
     await tester.pumpAndSettle();
-    expect(find.text('KOMMENTARE 12'), findsOneWidget);
+    expect(find.text('KOMMENTARE 12 myth'), findsOneWidget);
     for (final (SubmissionState state, int? factId)
         in <(SubmissionState, int?)>[
           (SubmissionState.approved, null),

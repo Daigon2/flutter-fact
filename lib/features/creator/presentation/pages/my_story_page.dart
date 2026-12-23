@@ -53,7 +53,7 @@ class MyStoryPage extends ConsumerWidget {
   final ValueChanged<String> onOpen;
 
   /// Die Kommentare zum Fakt, zu dem sie nach der Freigabe wurde (P129d).
-  final Widget Function(int factId)? conversation;
+  final Widget? Function(int factId, String? categoryId)? conversation;
 
   /// „Überarbeiten“.
   static const Key reviseKey = Key('my-story-revise');
@@ -130,10 +130,9 @@ class MyStoryPage extends ConsumerWidget {
                 const SizedBox(height: 12),
                 _name(ref, strings, key, name, factId, isHidden: isHidden),
               ],
-              if (conversation case final Widget Function(int) conversation)
-                if (story.factId case final int factId
-                    when story.state == SubmissionState.approved)
-                  conversation(factId),
+              if (story.factId case final int factId
+                  when story.state == SubmissionState.approved)
+                ?conversation?.call(factId, story.categoryId),
             ],
           ),
           backLabel: strings.text('common.back'),

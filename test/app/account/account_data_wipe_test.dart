@@ -18,6 +18,7 @@ import 'package:fact_app/features/collection/domain/entities/collect_attempt.dar
 import 'package:fact_app/features/collection/domain/entities/collect_outcome.dart';
 import 'package:fact_app/features/collection/domain/failures/collect_failure.dart';
 import 'package:fact_app/features/collection/domain/repositories/collection_repository.dart';
+import 'package:fact_app/features/comments/data/key_value_comment_stores.dart';
 import 'package:fact_app/features/creator/data/key_value_creator_draft_store.dart';
 import 'package:fact_app/features/daily/data/key_value_daily_zone_version_store.dart';
 import 'package:fact_app/features/daily/data/key_value_trip_wishlist_store.dart';
@@ -146,6 +147,9 @@ void main() {
       KeyValueLastCityCountStore.storageKeyFor('user-2'): '5',
       KeyValueLastReadStore.storageKeyFor('user-1'): '1,40',
       KeyValueLastReadStore.storageKeyFor('user-2'): '2,80',
+      // P129: angefangene Kommentare.
+      KeyValueCommentDraftStore.storageKeyFor('user-1'): '[]',
+      KeyValueCommentDraftStore.storageKeyFor('user-2'): '[{}]',
       KeyValueLevelUpSeenStore.storageKeyFor('user-1'): '4',
       KeyValueLevelUpSeenStore.storageKeyFor('user-2'): '6',
     });
@@ -252,6 +256,11 @@ void main() {
             KeyValueLastReadStore.storageKeyFor('user-1'),
             KeyValueLastReadStore.storageKeyFor('user-2'),
             '2,80',
+          ),
+          (
+            KeyValueCommentDraftStore.storageKeyFor('user-1'),
+            KeyValueCommentDraftStore.storageKeyFor('user-2'),
+            '[{}]',
           ),
         ]) {
       expect(stored(own), isNull, reason: own);
