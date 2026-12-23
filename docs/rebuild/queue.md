@@ -514,7 +514,7 @@ und Dairen und nie im Repository. Reihenfolge nach Vorlaufzeit.
 - [x] **P124 Schalter für neue Teile.** `lib/app/new_features/new_features.dart`, beim Bauen
   mit `--dart-define=NEW_FEATURES=…`, ab Werk alles aus.
 - [ ] **P125 Rundgang** (Schritte 41 bis 44). Plan `nv1-rundgang.md`, Fälle und Tests
-  `nv1-rundgang-faelle.md`. RG1 bis RG4 fertig, RG5 bis RG8 im Bau. RG9 wartet auf J161,
+  `nv1-rundgang-faelle.md`. RG1 bis RG8 fertig, hinter dem Schalter. RG9 wartet auf J161,
   RG10 und RG11 auf D40, D41.
 - [ ] **P126 Rallye und Spielen mit Freunden** (Schritt 40). Plan `nv1-rallye.md`, Fälle und
   Tests `nv1-rallye-faelle.md`. R1 und R2 fertig, R3 bis R6 im Bau, danach R7. Server: D42
@@ -523,8 +523,9 @@ und Dairen und nie im Repository. Reihenfolge nach Vorlaufzeit.
   `nv1-fotos-faelle.md`. F4 und F5 fertig, F6 bis F8 warten auf J149. Server: D46, D47.
 - [x] **P128 Damals/Heute** (Schritt 24, J50, D4). F1 bis F3 fertig, Bilder liefert erst D47.
 - [ ] **P129 Kommentare und Herzen** (Schritt 23). Plan `nv1-kommentare-und-guide.md`, Fälle
-  `nv1-kommentare-faelle.md`. a bis e fertig, f (Datenbankvorschlag) in Arbeit. Server: D48.
-- [ ] **P130 Ortsfragen an eine KI** (E-83). Derselbe Plan. a und b baubar, c kostet Geld und
+  `nv1-kommentare-faelle.md`. a bis f fertig: Der Datenbankvorschlag liegt als Entwurf bei Dairen (PR 119, nie selbst
+  mergen). Offen: g (Rechtstexte), Server: D48, D53, D54.
+- [ ] **P130 Ortsfragen an eine KI** (E-83). Derselbe Plan. a und b fertig, c kostet Geld und
   braucht Janeks Ja (J155). Server: D49.
 - [x] **P131 Restliste** (`nv1-restliste.md`), gehört zu Version 1. Fertig bis auf c (Quellen
   antippen, D48) und g. Wer P125 bis P130 abschließt, lässt einmal

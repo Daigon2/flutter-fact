@@ -44,12 +44,15 @@ yes, because `main` goes live. If you want to steer early, read section 5 of a p
 | Walking tour: start points and themed routes as content | `nv1-rundgang.md` | D40, D41 |
 | Rally and quick game with friends, guest sessions, Realtime | `nv1-rallye.md` | D42 to D45, D51 |
 | Photos, picture puzzles, then and now, two buckets | `nv1-fotos.md` | D46, D47 |
-| Comments, hearts, source addresses in `public.facts` | `nv1-kommentare-und-guide.md` | D48 |
+| Comments, hearts, source addresses in `public.facts` | `p129f-vorschlag-kommentare.md` in draft PR #119 | D48, D53, D54 |
 | Questions about a place to an AI | `nv1-kommentare-und-guide.md` | D49 |
 
 The most important one is D42 (guests without an account), because it touches sign-in.
-The first proposal will be comments and hearts (P129f). The app side is finished and switched
-off, so the draft PR can be tried end to end on a local stack.
+**The first proposal is ready: comments and hearts, draft PR #119.** Start with its two-page cover
+text, it contains the three decisions with a recommendation. The app side is finished and
+switched off, so everything can be tried on a local stack in five minutes. Please do not merge
+before you have decided: `main` goes live. One part is worth taking even without the rest
+(E-485): today two simultaneous reports get past the limit of 10 a day. The rally comes next.
 
 For the first iOS build: `Info.plist` has a new `NSPhotoLibraryAddUsageDescription` (add only),
 because the story of the day can be shared as a picture and iOS needs the text for "Save Image".

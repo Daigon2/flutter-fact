@@ -54,6 +54,8 @@ void main() {
 const List<String> _notInTheAppYet = <String>[
   // Die Rallye mit Freunden (P126), Paket R7.
   'rallyRoundsProvider',
+  // Ortsfragen (P130), der Weg zum Server kommt mit P130e.
+  'placeQuestionRepositoryProvider',
 ];
 
 final RegExp _override = RegExp(

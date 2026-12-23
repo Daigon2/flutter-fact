@@ -5892,6 +5892,17 @@ eine Fundstelle.
 | E-463 | **Wer allein eine Runde spielt, kann Antworten durchprobieren** und danach die 10 Coins des Einzelrätsels holen. | 2 | entschieden: keine Einzel-Coins für Rätsel, die das eigene Team gelöst hat. Für R9 |
 | E-465 | **Dem Vertrag für Bildrätsel fehlte die Antwortart.** | 2 | in Plan und App gelöst, D47 folgt |
 | E-466 bis E-468 | **Rätselseite:** Schließen-Knopf 44 statt 48 px, Kopfzeile bei 320 px mit Kontrast 4,19, falscher Knopfname nach einem Netzfehler, „Antworten“ brach im Wort. | 3 | behoben (P127) |
+| E-480 | **`PrimaryButton` blendet sich gesperrt nicht selbst ab**, das ist Sache des Aufrufers. Nachgezählt: Alle taten es bis auf die Zustimmung der Ortsfragen. | 3 | behoben |
+| E-481, E-482 | **Zwei Regeln im Plan des Rundgangs waren falsch:** Ein vom Server abgelehnter Stopp kann nicht wieder aufgehen, und eine geplante Rückfrage konnte nie erscheinen. | 2 | Plan berichtigt |
+| E-483 | **Stopps, die es nicht mehr gibt, fielen still aus dem Vorschlag.** | 2 | behoben (P125) |
+| E-484 | **Die Fristen eines Rundgangs (24 Stunden, 7 Tage) galten nur beim Start der App**, nicht bei der Rückkehr aus dem Hintergrund. | 2 | behoben (P125) |
+| E-485 | **Zwei Meldungen im selben Moment kommen über die Grenze von zehn am Tag**, gemessen mit zwei Verbindungen am heutigen Schema: 11. | 2 | Korrektur liegt im Vorschlag P129f |
+| E-486, E-487 | **Kommentare deuteten zwei Serverfehler falsch:** Ein falscher Wert hieß „Geschichte gibt es nicht mehr“, ein fehlendes Konto „nicht erlaubt“. | 2 | behoben |
+| E-488 | **`get_my_blocks` zeigt auch einen Namen, der wegen eines Verstoßes gesperrt wurde.** | 2 | offen (P84) |
+| E-490 | **Ein halbes Emoji in einer Frage hätte die KI-Fragen für alle 15 Minuten angehalten.** | 1 | behoben (P130) |
+| E-491, E-492 | **Zwei Regeln der Belegprüfung waren zu weich:** 1,5 wurde zu 15, und halb belegte Sätze kamen durch. | 1 | behoben (P130), P130c misst nach |
+| E-493 | **Textstellen der KI zählen Zeichen womöglich anders als JavaScript.** Gesucht wird darum nach dem Wortlaut. | 2 | behoben (P130) |
+| E-494 | **Eine englische Antwort auf ein deutsches Ortsblatt ist nur an Zahlen, Daten und Namen prüfbar.** | 2 | offen, J167 |
 
 ## Wie Tests hier blind werden
 

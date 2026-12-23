@@ -811,6 +811,78 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'moderation.error.gone': 'Das gibt es nicht mehr.',
     'moderation.error.unavailable':
         'Das hat nicht geklappt. Prüf deine Verbindung und versuch es noch einmal.',
+    // Ortsfragen (P130), hinter dem Schalter `aiGuide`. Vorläufig, bis Janek
+    // darübergelesen hat; die Einwilligung prüft ein Jurist
+    // (nv1-kommentare-faelle.md, Abschnitt 6).
+    'placeQuestions.agree': 'Einverstanden',
+    'placeQuestions.alreadyAnswered':
+        'Diese Frage ist schon beantwortet. Stell sie bitte neu.',
+    'placeQuestions.alreadyReported': 'Schon gemeldet.',
+    'placeQuestions.answer': 'KI-Antwort',
+    'placeQuestions.collectFirst':
+        'Sammle die Geschichte zuerst, dann kannst du fragen.',
+    'placeQuestions.consent':
+        'Hier antwortet eine KI. Deine Frage und unsere Texte zu diesem Ort gehen dafür an Anthropic in den USA. Schreib nichts Persönliches hinein.',
+    'placeQuestions.consentFailed':
+        'Das ist nicht angekommen. Versuch es bitte noch einmal.',
+    'placeQuestions.counterAria': '{n} von {max} Zeichen',
+    'placeQuestions.day.1': 'Montag',
+    'placeQuestions.day.2': 'Dienstag',
+    'placeQuestions.day.3': 'Mittwoch',
+    'placeQuestions.day.4': 'Donnerstag',
+    'placeQuestions.day.5': 'Freitag',
+    'placeQuestions.day.6': 'Samstag',
+    'placeQuestions.day.7': 'Sonntag',
+    'placeQuestions.decline': 'Lieber nicht',
+    'placeQuestions.discard': 'Verwerfen',
+    'placeQuestions.fetchAgain': 'Noch einmal holen',
+    'placeQuestions.fromSheet': 'Aus: Ortsblatt, {heading}',
+    'placeQuestions.fromStory': 'Aus: dieser Geschichte',
+    'placeQuestions.left.one': '{n} Frage übrig, neue ab {day}',
+    'placeQuestions.left.other': '{n} Fragen übrig, neue ab {day}',
+    'placeQuestions.limit': 'Das waren viele Fragen. Weiter geht es {time}.',
+    'placeQuestions.limitLater':
+        'Das waren viele Fragen. Später geht es weiter.',
+    'placeQuestions.linkFailed': 'Die Quelle ließ sich nicht öffnen.',
+    'placeQuestions.lost':
+        'Die Antwort ist unterwegs verloren gegangen. Noch einmal holen zählt nicht doppelt.',
+    'placeQuestions.newVersion':
+        'Der Text zur Einwilligung ist neu. Hol dir bitte die neueste Version der App, dann kannst du ihn lesen und wieder fragen.',
+    'placeQuestions.none': 'Keine Fragen mehr. Neue gibt es ab {day}.',
+    'placeQuestions.nothing':
+        'Dazu steht in unseren Texten nichts. Frag gern etwas anderes zu diesem Ort. Diese Frage zählt nicht.',
+    'placeQuestions.offline':
+        'Fragen brauchen Netz. Dein Text bleibt hier stehen.',
+    'placeQuestions.paused':
+        'Die Ortsfragen machen gerade Pause. Deine Fragen bleiben dir.',
+    'placeQuestions.purchased.one':
+        'Deine {n} gekaufte Frage bleibt, falls du es dir anders überlegst.',
+    'placeQuestions.purchased.other':
+        'Deine {n} gekauften Fragen bleiben, falls du es dir anders überlegst.',
+    'placeQuestions.report': 'Antwort melden',
+    'placeQuestions.reportFailed':
+        'Die Meldung ist nicht angekommen. Versuch es bitte noch einmal.',
+    'placeQuestions.reportIntro':
+        'Deine Frage und die Antwort gehen dabei an uns.',
+    'placeQuestions.reportReason.inappropriate': 'Unangemessen',
+    'placeQuestions.reportReason.other': 'Anderer Grund',
+    'placeQuestions.reportReason.source_mismatch': 'Passt nicht zur Quelle',
+    'placeQuestions.reportReason.untrue': 'Stimmt nicht',
+    'placeQuestions.reported': 'Danke, wir sehen uns das an.',
+    'placeQuestions.retry': 'Noch einmal',
+    'placeQuestions.revised':
+        'Diese Geschichte wurde gerade überarbeitet. Fragen gehen bald wieder.',
+    'placeQuestions.setting': 'Ortsfragen an die KI erlauben',
+    'placeQuestions.settingSub':
+        'Deine Fragen gehen dafür an Anthropic in den USA',
+    'placeQuestions.signedOut':
+        'Du bist nicht mehr angemeldet. Dein Text bleibt hier stehen.',
+    'placeQuestions.syncing':
+        'Deine Sammlung wird noch abgeglichen. Gleich kannst du fragen.',
+    'placeQuestions.today': 'heute um {time}',
+    'placeQuestions.tomorrow': 'morgen um {time}',
+    'placeQuestions.wait': 'Einen Moment noch.',
+    'placeQuestions.yourQuestion': 'Deine Frage: {question}',
     // Kommentare und Herzen (P129), hinter dem Schalter `comments`. Vorläufig,
     // bis Janek darübergelesen hat (nv1-kommentare-faelle.md, Abschnitt 3).
     'comments.empty': 'Warst du dort? Erzähl, was dir aufgefallen ist.',
@@ -1939,6 +2011,76 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'moderation.error.gone': 'This no longer exists.',
     'moderation.error.unavailable':
         "That didn't work. Check your connection and try again.",
+    // Ortsfragen (P130).
+    'placeQuestions.agree': 'I agree',
+    'placeQuestions.alreadyAnswered':
+        'This question has already been answered. Please ask it again.',
+    'placeQuestions.alreadyReported': 'Already reported.',
+    'placeQuestions.answer': 'AI answer',
+    'placeQuestions.collectFirst': 'Collect the story first, then you can ask.',
+    'placeQuestions.consent':
+        "An AI answers here. Your question and our texts about this place are sent to Anthropic in the USA. Don't include anything personal.",
+    'placeQuestions.consentFailed':
+        "That didn't get through. Please try again.",
+    'placeQuestions.counterAria': '{n} of {max} characters',
+    'placeQuestions.day.1': 'Monday',
+    'placeQuestions.day.2': 'Tuesday',
+    'placeQuestions.day.3': 'Wednesday',
+    'placeQuestions.day.4': 'Thursday',
+    'placeQuestions.day.5': 'Friday',
+    'placeQuestions.day.6': 'Saturday',
+    'placeQuestions.day.7': 'Sunday',
+    'placeQuestions.decline': 'No thanks',
+    'placeQuestions.discard': 'Discard',
+    'placeQuestions.fetchAgain': 'Fetch again',
+    'placeQuestions.fromSheet': 'From: place notes, {heading}',
+    'placeQuestions.fromStory': 'From: this story',
+    'placeQuestions.left.one': '{n} question left, more from {day}',
+    'placeQuestions.left.other': '{n} questions left, more from {day}',
+    'placeQuestions.limit':
+        'That was a lot of questions. You can go on {time}.',
+    'placeQuestions.limitLater':
+        'That was a lot of questions. You can go on later.',
+    'placeQuestions.linkFailed': "The source couldn't be opened.",
+    'placeQuestions.lost':
+        'The answer got lost on the way. Fetching it again will not count twice.',
+    'placeQuestions.newVersion':
+        'The consent text is new. Please get the latest version of the app, then you can read it and ask again.',
+    'placeQuestions.none': 'No questions left. You get more on {day}.',
+    'placeQuestions.nothing':
+        "Our texts don't cover that. Try asking something else about this place. This question doesn't count.",
+    'placeQuestions.offline':
+        'Questions need a connection. Your text stays here.',
+    'placeQuestions.paused':
+        'Place questions are taking a break. You keep your questions.',
+    'placeQuestions.purchased.one':
+        'Your {n} purchased question stays in case you change your mind.',
+    'placeQuestions.purchased.other':
+        'Your {n} purchased questions stay in case you change your mind.',
+    'placeQuestions.report': 'Report answer',
+    'placeQuestions.reportFailed':
+        "Your report didn't get through. Please try again.",
+    'placeQuestions.reportIntro':
+        'Your question and the answer are sent to us.',
+    'placeQuestions.reportReason.inappropriate': 'Inappropriate',
+    'placeQuestions.reportReason.other': 'Another reason',
+    'placeQuestions.reportReason.source_mismatch': "Doesn't match the source",
+    'placeQuestions.reportReason.untrue': 'Not true',
+    'placeQuestions.reported': "Thanks, we'll take a look.",
+    'placeQuestions.retry': 'Try again',
+    'placeQuestions.revised':
+        'This story has just been revised. You can ask again soon.',
+    'placeQuestions.setting': 'Allow place questions to the AI',
+    'placeQuestions.settingSub':
+        'Your questions are sent to Anthropic in the USA',
+    'placeQuestions.signedOut':
+        "You're no longer signed in. Your text stays here.",
+    'placeQuestions.syncing':
+        'Your collection is still syncing. You can ask in a moment.',
+    'placeQuestions.today': 'today at {time}',
+    'placeQuestions.tomorrow': 'tomorrow at {time}',
+    'placeQuestions.wait': 'Just a moment.',
+    'placeQuestions.yourQuestion': 'Your question: {question}',
     'comments.empty': 'Have you been there? Tell us what you noticed.',
     'comments.all': 'All {n} comments',
     'comments.coinsHint': '2 coins once your comment is live.',

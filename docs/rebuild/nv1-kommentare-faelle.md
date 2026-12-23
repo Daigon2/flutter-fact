@@ -346,7 +346,7 @@ Der Standort spielt keine Rolle. Gesammelt ist gesammelt, fragen geht vom Sofa, 
 | G1 | Schalter aus; `notAvailableYet`; kein Ortsblatt; nicht gesammelt; alles da | Akte und Buchseite öffnen | nichts; nichts; nichts; auf der Akte Hinweis „Sammle zuerst“; Bauteil auf beiden |
 | G2 | Gast mit getippter Frage | „Anmelden“, Konto angelegt, Abgleich fertig | dieselbe Akte, Frage steht noch da, nichts gesendet |
 | G3 | keine Einwilligung | Frage senden, „Lieber nicht“, wieder senden, „Einverstanden“ | erst nach Zustimmung verlässt die Frage das Gerät, genau einmal |
-| G4 | Server antwortet `consent_required` mit neuer Fassung | senden | Karte mit neuem Text, Entwurf bleibt |
+| G4 | Server antwortet `consent_required` mit neuer Fassung | senden | kennt die App sie: Karte mit ihrem Text; sonst der Satz mit dem Update, ohne „Einverstanden“. Entwurf bleibt |
 | G5 | Einwilligung da, Frage läuft | in den Einstellungen widerrufen | Antwort erscheint, danach steht die Karte da; Gekauftes wird genannt |
 | G6 | 2, 3, 300, 301 Codepunkte; `renews_at` in 2 Tagen bei falscher Handy-Uhr | tippen | Senden zu, auf, auf, zu mit Zähler; Text nennt den Wochentag des Servers |
 | G7 | noch eine freie und zwei gekaufte; keine mehr | Antwort kommt; senden | „2 Fragen übrig“; „Keine Fragen mehr“ mit Weg zum Kiosk |
@@ -437,7 +437,9 @@ Die Schwellen sind mein Vorschlag, es gibt kein Vorbild. Reicht Haiku nicht, kom
 
 ## 6. Texte
 
-Vorläufig, bis Janek darübergelesen hat. Die Einwilligung prüft ein Jurist.
+Vorläufig, bis Janek darübergelesen hat. Die Einwilligung prüft ein Jurist. Beim Bauen kamen Sätze dazu, die hier fehlten: nicht
+mehr angemeldet, Geschichte noch nicht abgeglichen, neue Fassung der Einwilligung, Einwilligung nicht gespeichert, Link geht nicht
+auf, Meldung nicht angekommen. Sie stehen in `app_strings_supplement.dart` unter `placeQuestions.`.
 
 | Stelle | Deutsch | Englisch |
 |---|---|---|
@@ -457,7 +459,7 @@ Vorläufig, bis Janek darübergelesen hat. Die Einwilligung prüft ein Jurist.
 | Beleg | Aus: {Quelle} | From: {source} |
 | nichts gefunden | Dazu steht in unseren Texten nichts. Frag gern etwas anderes zu diesem Ort. Diese Frage zählt nicht. | Our texts don't cover that. Try asking something else about this place. This question doesn't count. |
 | gestört | Gerade kommt keine Antwort. Versuch es später noch einmal, deine Frage wurde nicht gezählt. | No answer right now. Try again later, your question wasn't counted. |
-| verloren | Die Antwort ist unterwegs verloren gegangen. Noch einmal holen kostet nichts. | The answer got lost on the way. Fetching it again is free. |
+| verloren | Die Antwort ist unterwegs verloren gegangen. Noch einmal holen zählt nicht doppelt. | The answer got lost on the way. Fetching it again will not count twice. |
 | Knöpfe dazu | Noch einmal holen / Verwerfen | Fetch again / Discard |
 | rechnet noch | Einen Moment noch. | Just a moment. |
 | schon zweimal geholt | Diese Frage ist schon beantwortet. Stell sie bitte neu. | This question has already been answered. Please ask it again. |

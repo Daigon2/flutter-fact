@@ -16,6 +16,7 @@ import 'package:fact_app/app/moderation/moderation_composition.dart';
 import 'package:fact_app/app/new_features/new_features.dart';
 import 'package:fact_app/app/onboarding/key_value_tutorial_store.dart';
 import 'package:fact_app/app/onboarding/onboarding_providers.dart';
+import 'package:fact_app/app/place_questions/place_questions_composition.dart';
 import 'package:fact_app/app/startup_failure_app.dart';
 import 'package:fact_app/app/tours/tours_composition.dart';
 import 'package:fact_app/core/diagnostics/diagnostics_providers.dart';
@@ -482,6 +483,9 @@ List<Override> productionOverrides({
             )
           : unavailableCommentReviewRepository,
     ),
+    // P130: Ortsfragen. Der Weg zum Server fehlt noch (P130e), der untätige
+    // Standard stellt keine einzige Anfrage.
+    ...placeQuestionsOverrides(preferences),
     // P98: ohne ihn blieben Geschichten und Zeilen nach dem Aufheben eines
     // Blocks bis zum nächsten Start verschwunden.
     moderationReloadProvider.overrideWith(reloadHiddenByBlock),
