@@ -16,7 +16,7 @@ steht in den Dokumenten der Tabelle.
 
 ## Stand
 
-**Zuletzt aktualisiert:** 23.12.2026, nach P22 bis P24, P54, P56 bis P58, P17 bis P21b, P25, P59, dem Abgleich P55, P60 bis P66, P44a bis P44d, P67 bis P75, P77, P81 bis P101, P103, P104, P107, P108, Go-live-Plan P80.
+**Zuletzt aktualisiert:** 23.12.2026, nach P22 bis P24, P54, P56 bis P58, P17 bis P21b, P25, P59, dem Abgleich P55, P60 bis P66, P44a bis P44d, P67 bis P75, P77, P81 bis P101, P103, P104, P107, P108, P110, Go-live-Plan P80.
 
 - **35 von 50 Schritten** stehen auf `[x]`: 1 bis 22, 25 bis 27, 31, 33 bis 37,
   39 und 45 bis 47. Davon sind **20, 22 und 31 nur lokal fertig.**
@@ -27,8 +27,10 @@ steht in den Dokumenten der Tabelle.
   Akte, Audio, Anmeldung und Profil (P26 bis P40) sind nachgezogen. Der Link
   aus der Passwort-Mail wartet auf D5.
 - **Die Datenbank ist Dairens Schema** (ADR-011). Live steht der Stand bis
-  20261212; alle neueren Dateien in `supabase/migrations/` warten auf Dairens
-  Prüfung und einen gemeinsamen Deploy (P91). Die Live-Datenbank ist leer.
+  20261212; die neueren Dateien in `supabase/migrations/` spielt Claude nach
+  Janeks Freigabe vom 23.12.2026 über die CLI ein (P91). Die Live-Datenbank ist leer.
+- **D32:** Hinweisabzug und Mindestlohn für Rätsel sind versionierte Regelparameter
+  (Start: 3 beziehungsweise 1 Münze), übernommen aus Dairens PR #97.
 - **CI:** Job `schema` baut die Migrationen von null (Gate 5), lintet (5b) und
   führt pgTAP aus (5c); das September-Schema und ADR-010 sind verworfen.
 
@@ -37,7 +39,8 @@ steht in den Dokumenten der Tabelle.
 Die Reihenfolge steht in `docs/rebuild/queue.md` und wird nur dort gepflegt.
 Das oberste offene Paket ist dran. Stand 23.12.2026: P72 bis P75, P77, P81 bis P101,
 P103, P104, P107 (neuer Creator) und P108 (sein Server-Teil) sind gebaut, P106 liegt als
-Vorschlag bei Dairen. **In Arbeit:** P110. P91 macht den Datenbank-Stand
+Vorschlag bei Dairen. **In Arbeit:** P41 und P109
+(Fußweg und Adresssuche über den Server). P110 ist gebaut. P91 macht den Datenbank-Stand
 einspielbar: Dairen prüft gegen eine frische Datenbank und spielt alles in einem
 Schritt ein. Offen in der Warteschlange: P41
 (ORS-Schlüssel bei Dairen), P14b, P49. Was Dairen tun muss, steht englisch in `docs/handover/dairen-todo.md`; `AGENTS.md` führt sein
@@ -51,7 +54,7 @@ J41, J42, J60, J66, J68, J72, rechtliche Prüfung von
 Mailversand. Erst danach startet der Pflichttest bei Google (12 Tester, 14 Tage).
 
 D2 ist beantwortet (22.12.2026): Migrationen gehen automatisch von `main` live,
-solange dort keine echten Inhalte stehen. Den Schalter legt Dairen nach PR #97 um.
+solange dort keine echten Inhalte stehen. Das erste Mal spielt Claude ein, Dairens Schalter bleibt bis dahin aus.
 Was Dairen und Janek dazu besprochen haben, steht oben in `dairen-todo.md`. Eine Teststadt gibt es in Produktion nicht
 (Dairen, PR #72); getestet wird mit echten Pipeline-Fakten, die bei Bedarf
 archiviert werden (J33, J74). Jeder Datenbank-PR gilt so, als ginge er beim Merge
@@ -101,6 +104,13 @@ Die letzten fünf Einträge, neueste zuerst. Wer einen neuen einträgt, streicht
 den ältesten; die vollständigen Einträge bis zum 04.09.2026 stehen im Archiv
 `docs/protocol/2026-08-bis-12.md`, neuere werden dort angehängt.
 
+### 23.12.2026, Datenbank einspielbar und Einreichungen aufgeräumt (P110)
+
+Dairens D32 ist übernommen, zu einer zurückgegebenen Geschichte gibt es nur noch eine
+neue Fassung. **Überraschend:** `join … for share of c` liest nach dem Warten nur die
+gesperrte Zeile neu. Änderte sich eine Belohnungsregel genau dann, galt das Rätsel als
+gelöst und wurde nie bezahlt (E-297). Erst sperren, dann in einer zweiten Abfrage lesen.
+
 ### 23.12.2026, Kleinteile und eigene Geschichten (P101, P104)
 
 „Tipp anzeigen“ nennt die drei Münzen, ein gesammelter Ballon öffnet vor Ort gleich die
@@ -125,12 +135,3 @@ außer dem langen Druck zeigt sich erst, wenn P108 live ist. **Überraschend:** 
 Fakten bis 150 Meter sind Flutter-Widgets, alle anderen und die Gruppen zeichnet das
 Karten-SDK darunter. Ein Widget auf der Karte nimmt ihnen deshalb jeden Tipp weg,
 egal an welcher Stelle im Baum es steht. Offen: E-294, E-295 (P110).
-
-### 22.12.2026, neuer Creator, Teil 1 (P107)
-
-Adresse eintippen, die Karte springt hin, schreiben, Titel und Ballon wählen,
-Vorschau, abschicken. Pfeiltasten und die Sperre bis fünf Funde sind weg. Die Suche
-läuft über Photon, nur bis zum Start (P109). **Überraschend:** Ging beim Abschicken
-nur die Antwort verloren, konnte dieselbe Geschichte zweimal ankommen, seit P66. Kein
-Test sah es, weil der Ersatz-Server nachsichtiger war als der echte (E-289). Und ein
-Wisch vom Bildrand schließt unter Android die Kartenseite (E-285).

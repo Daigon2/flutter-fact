@@ -539,6 +539,13 @@ class CollectionRoute extends GoRouteData with $CollectionRoute {
               push: () => const CreatorRoute().push<void>(context),
             ),
           ),
+          onContinue: (String id) => unawaited(
+            openCreatorWith(
+              CreatorContinueEntry(id),
+              entries: ref.read(creatorEntryProvider.notifier),
+              push: () => const CreatorRoute().push<void>(context),
+            ),
+          ),
         ),
         // P62: der Stempel am Buchdeckel, Kennungen wie die Bände.
         sealedCities: <String>{
@@ -980,14 +987,19 @@ class MyStoryRoute extends GoRouteData with $MyStoryRoute {
               : const CollectionRoute().go(context),
           // Statt dieser Seite: nach dem Abschicken führte Zurück sonst wieder
           // zur alten Fassung mit „Überarbeiten“.
-          onRevise: () {
-            ref
-                .read(creatorEntryProvider.notifier)
-                .set(CreatorRevisionEntry(submissionId));
-            const CreatorRoute().pushReplacement(context);
-          },
+          onRevise: () =>
+              _toCreator(context, ref, CreatorRevisionEntry(submissionId)),
+          onContinue: () =>
+              _toCreator(context, ref, CreatorContinueEntry(submissionId)),
+          onOpen: (String id) =>
+              unawaited(MyStoryRoute(submissionId: id).push<void>(context)),
         ),
   );
+}
+
+void _toCreator(BuildContext context, WidgetRef ref, CreatorEntry entry) {
+  ref.read(creatorEntryProvider.notifier).set(entry);
+  const CreatorRoute().pushReplacement(context);
 }
 
 /// Eine eigene Geschichte im Aussehen der Fakt-Seite, mit ihrem Ballon.

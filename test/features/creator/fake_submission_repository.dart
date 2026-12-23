@@ -1,11 +1,15 @@
+import 'dart:convert';
+
 import 'package:fact_app/features/creator/domain/submission_repository.dart';
 
 /// Ein Server für Einreichungen, so streng wie `private.save_submission` und
 /// `transition_submission`: dieselbe Kennung liefert dieselbe Antwort und legt
 /// nichts neu an, und eine neue Kennung auf einem fremden Stand oder einer
-/// schon eingereichten Geschichte ist ein Konflikt.
+/// schon eingereichten Geschichte ist ein Konflikt. Zu einer zurückgegebenen
+/// nimmt er nur eine neue Fassung an (P110).
 class FakeSubmissionRepository implements SubmissionRepository {
-  /// Aufrufe, `save <Kennung>` oder `submit <Kennung>`.
+  /// Aufrufe, `save <Kennung>` oder `submit <Kennung>`, dazu `status`,
+  /// `withdraw` und `story` mit der Einreichung.
   final List<String> calls = <String>[];
 
   /// Gesendete Nutzlasten der angelegten oder geänderten Entwürfe.
@@ -37,6 +41,24 @@ class FakeSubmissionRepository implements SubmissionRepository {
   int get submitted => _rows.values
       .where((row) => row.state == SubmissionState.submitted)
       .length;
+
+  /// Lässt das Zurückziehen scheitern: `unavailable` verliert nur die Antwort.
+  SubmissionFailureKind? failWithdraw;
+
+  /// Wie [id] auf dem Server steht, `null` ohne.
+  SubmissionState? stateOf(String id) => _rows[id]?.state;
+
+  /// Legt eine Einreichung an, die schon vor dem Test da war.
+  void put(
+    String id,
+    SubmissionState state, {
+    int version = 1,
+    String payload = '{}',
+  }) => _rows[id] = (state: state, version: version, payload: payload);
+
+  static String? _revises(String payload) =>
+      (jsonDecode(payload) as Map<String, Object?>)['revises_submission_id']
+          as String?;
 
   /// Was der Server als eingereichte Fassung von [id] hat.
   String? payloadOf(String id) => _rows[id]?.payload;
@@ -82,6 +104,16 @@ class FakeSubmissionRepository implements SubmissionRepository {
       if ((row?.version ?? 0) != expectedVersion ||
           (row != null && row.state != SubmissionState.draft)) {
         throw const SubmissionFailure(SubmissionFailureKind.conflict);
+      }
+      final String? old = payload == null ? null : _revises(payload);
+      if (old != null &&
+          _rows.entries.any(
+            (e) =>
+                e.key != id &&
+                e.value.state != SubmissionState.withdrawn &&
+                _revises(e.value.payload) == old,
+          )) {
+        throw const SubmissionFailure(SubmissionFailureKind.superseded);
       }
       if (row == null) {
         created++;
@@ -145,6 +177,40 @@ class FakeSubmissionRepository implements SubmissionRepository {
       id: submissionId,
       expectedVersion: expectedVersion,
       to: SubmissionState.submitted,
+    );
+  }
+
+  @override
+  Future<SubmissionReceipt> status(
+    String account, {
+    required String submissionId,
+  }) async {
+    calls.add('status $submissionId');
+    final row = _rows[submissionId];
+    if (isOffline || row == null) {
+      throw const SubmissionFailure(SubmissionFailureKind.unavailable);
+    }
+    return SubmissionReceipt(
+      submissionId: submissionId,
+      state: row.state,
+      version: row.version,
+    );
+  }
+
+  @override
+  Future<SubmissionReceipt> withdraw(
+    String account, {
+    required String submissionId,
+    required int expectedVersion,
+    required String operation,
+  }) async {
+    calls.add('withdraw $submissionId');
+    return _run(
+      operation,
+      failWithdraw,
+      id: submissionId,
+      expectedVersion: expectedVersion,
+      to: SubmissionState.withdrawn,
     );
   }
 

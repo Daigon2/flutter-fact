@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/colors.dart';
@@ -6,6 +8,7 @@ import 'package:fact_app/features/creator/application/creator_providers.dart';
 import 'package:fact_app/features/creator/domain/submission_repository.dart';
 import 'package:fact_app/features/creator/presentation/widgets/creator_balloon.dart';
 import 'package:fact_app/features/creator/presentation/widgets/creator_chrome.dart';
+import 'package:fact_app/features/creator/presentation/widgets/story_remove.dart';
 import 'package:fact_app/features/creator/presentation/widgets/story_state.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -21,6 +24,8 @@ class MyStoryPage extends ConsumerWidget {
     required this.preview,
     required this.onClose,
     required this.onRevise,
+    required this.onContinue,
+    required this.onOpen,
     super.key,
   });
 
@@ -36,8 +41,23 @@ class MyStoryPage extends ConsumerWidget {
   /// Eine zurückgegebene überarbeiten.
   final VoidCallback onRevise;
 
+  /// Eine nie abgeschickte weiterschreiben.
+  final VoidCallback onContinue;
+
+  /// Die neuere Fassung öffnen.
+  final ValueChanged<String> onOpen;
+
   /// „Überarbeiten“.
   static const Key reviseKey = Key('my-story-revise');
+
+  /// „Neuere Fassung ansehen“.
+  static const Key newerKey = Key('my-story-newer');
+
+  /// „Weiterschreiben“.
+  static const Key continueKey = Key('my-story-continue');
+
+  /// „Löschen“.
+  static const Key removeKey = Key('my-story-remove');
 
   /// Noch einmal laden.
   static const Key retryKey = Key('my-story-retry');
@@ -72,27 +92,66 @@ class MyStoryPage extends ConsumerWidget {
         ],
       );
     }
+    // Eine verworfene Fassung zählt nicht, auch bevor der Server es weiß.
+    final StorySuccessor? newer =
+        ref.watch(creatorDiscardsProvider).contains(story.revisedBy?.id)
+        ? null
+        : story.revisedBy;
     return CreatorStatusBar(
       child: Scaffold(
         body: CreatorReading(
           preview: preview(story),
-          below: _state(context, strings, story),
+          below: _state(context, strings, story, isRevised: newer != null),
           backLabel: strings.text('common.back'),
           closeLabel: strings.text('common.close'),
           onBack: onClose,
-          footer: story.state == SubmissionState.rejected
-              ? PrimaryButton(
-                  key: reviseKey,
-                  label: strings.text('creator.story.revise'),
-                  onPressed: onRevise,
-                )
-              : null,
+          footer: switch (story.state) {
+            SubmissionState.rejected when newer != null => PrimaryButton(
+              key: newerKey,
+              label: strings.text('creator.story.newer'),
+              onPressed: () => onOpen(newer.id),
+            ),
+            SubmissionState.rejected => PrimaryButton(
+              key: reviseKey,
+              label: strings.text('creator.story.revise'),
+              onPressed: onRevise,
+            ),
+            SubmissionState.draft => Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                PrimaryButton(
+                  key: continueKey,
+                  label: strings.text('creator.entry.keep'),
+                  onPressed: onContinue,
+                ),
+                const SizedBox(height: 4),
+                CreatorQuietButton(
+                  key: removeKey,
+                  label: strings.text('creator.story.remove'),
+                  onPressed: () => unawaited(_remove(context, ref)),
+                ),
+              ],
+            ),
+            _ => null,
+          },
         ),
       ),
     );
   }
 
-  Widget _state(BuildContext context, AppStrings strings, MyStory story) {
+  Future<void> _remove(BuildContext context, WidgetRef ref) async {
+    if (await removeStory(context, ref, submissionId) && context.mounted) {
+      onClose();
+    }
+  }
+
+  Widget _state(
+    BuildContext context,
+    AppStrings strings,
+    MyStory story, {
+    required bool isRevised,
+  }) {
     final FactColors colors = context.factColors;
     final String? note = story.reviewNote;
     return DecoratedBox(
@@ -108,7 +167,11 @@ class MyStoryPage extends ConsumerWidget {
             StoryStateLine(story.state),
             const SizedBox(height: 4),
             Text(
-              strings.text('creator.state.${story.state.name}'),
+              strings.text(
+                isRevised
+                    ? 'creator.state.revised'
+                    : 'creator.state.${story.state.name}',
+              ),
               style: creatorText(colors),
             ),
             if (note != null) ...<Widget>[

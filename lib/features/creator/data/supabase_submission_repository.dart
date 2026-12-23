@@ -23,7 +23,7 @@ class SupabaseSubmissionRepository implements SubmissionRepository {
   /// Anlegen oder Ändern eines Entwurfs.
   static const String saveFunction = 'save_submission';
 
-  /// Zustandswechsel, hier nur `submit`.
+  /// Zustandswechsel, hier `submit` und `withdraw`.
   static const String transitionFunction = 'transition_submission';
 
   /// Die eigene Liste.
@@ -64,13 +64,64 @@ class SupabaseSubmissionRepository implements SubmissionRepository {
     required String submissionId,
     required int expectedVersion,
     required String operation,
+  }) => _transition(
+    account,
+    'submit',
+    submissionId: submissionId,
+    expectedVersion: expectedVersion,
+    operation: operation,
+  );
+
+  @override
+  Future<SubmissionReceipt> withdraw(
+    String account, {
+    required String submissionId,
+    required int expectedVersion,
+    required String operation,
+  }) => _transition(
+    account,
+    'withdraw',
+    submissionId: submissionId,
+    expectedVersion: expectedVersion,
+    operation: operation,
+  );
+
+  Future<SubmissionReceipt> _transition(
+    String account,
+    String action, {
+    required String submissionId,
+    required int expectedVersion,
+    required String operation,
   }) => _command(account, transitionFunction, <String, Object?>{
     'p_id': submissionId,
-    'p_action': 'submit',
+    'p_action': action,
     'p_note': null,
     'p_expected_version': expectedVersion,
     'p_operation': operation,
   });
+
+  @override
+  Future<SubmissionReceipt> status(
+    String account, {
+    required String submissionId,
+  }) async {
+    final Object? answer = await _call(account, getFunction, <String, Object?>{
+      'p_id': submissionId,
+    });
+    try {
+      final Map<String, Object?> detail = answer! as Map<String, Object?>;
+      return SubmissionReceipt(
+        submissionId: submissionId,
+        state: SubmissionState.ofName(detail['state'])!,
+        version: (detail['version']! as num).toInt(),
+      );
+    } on Object {
+      throw const SubmissionFailure(
+        SubmissionFailureKind.unavailable,
+        'unreadable',
+      );
+    }
+  }
 
   @override
   Future<List<MySubmission>> mine(String account) async {
@@ -116,6 +167,15 @@ class SupabaseSubmissionRepository implements SubmissionRepository {
         reviewNote: state == SubmissionState.rejected
             ? _text(detail['review_note'])
             : null,
+        revisedBy: _successorOf(detail),
+        revisesId: _text(payload['revises_submission_id']),
+        saved: switch (detail['version']) {
+          final num version when state == SubmissionState.draft => (
+            payload: jsonEncode(payload),
+            version: version.toInt(),
+          ),
+          _ => null,
+        },
       );
     } on Object {
       throw const SubmissionFailure(
@@ -123,6 +183,18 @@ class SupabaseSubmissionRepository implements SubmissionRepository {
         'unreadable',
       );
     }
+  }
+
+  /// Fehlt vor P110. Unlesbar gilt wie keine: der Server lehnt eine zweite
+  /// Fassung ohnehin ab.
+  static StorySuccessor? _successorOf(Map<String, Object?> row) {
+    final Object? raw = row['revised_by'];
+    if (raw is! Map<String, Object?>) {
+      return null;
+    }
+    final String? id = _text(raw['id']);
+    final SubmissionState? state = SubmissionState.ofName(raw['state']);
+    return id == null || state == null ? null : (id: id, state: state);
   }
 
   static String? _text(Object? raw) =>
@@ -214,6 +286,7 @@ class SupabaseSubmissionRepository implements SubmissionRepository {
     categoryId: _text(item['category_id']),
     place: StoryPlace.fromJson(item),
     isReadable: item.containsKey('latitude'),
+    revisedBy: _successorOf(item),
   );
 
   Future<SubmissionReceipt> _command(
@@ -254,6 +327,7 @@ class SupabaseSubmissionRepository implements SubmissionRepository {
         '42501' => SubmissionFailureKind.account,
         '22023' => SubmissionFailureKind.invalid,
         '40001' => SubmissionFailureKind.conflict,
+        '23505' => SubmissionFailureKind.superseded,
         _ => SubmissionFailureKind.unavailable,
       }, '${error.code}');
     } on Exception catch (error) {

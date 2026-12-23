@@ -218,3 +218,30 @@ Deploy, Migrationsliste gegen das Repository, Advisors, Rauchtest.
   enthält die alten Anhänge, bis ihn jemand mit `tool/import_legacy_facts.dart`
   neu erzeugt.
 - P79, der neue Löschweg, wartet auf Dairens Vertrag.
+
+## 10. Nachtrag 23.12.2026: egal, wer einspielt (E-298)
+
+Ohne Datenbankpasswort meldet sich die CLI als `cli_login_postgres` an und schickt dann
+`set session role postgres`. Ein `reset role` in einer Migration führt zurück zur
+Anmelderolle, und der nächste Befehl scheitert an deren Rechten. Alle Dateien ab
+`20261216090000` enden ihre Blöcke deshalb mit `set local role postgres`.
+`test/tool/migrations_test.dart` lässt `reset role` in neuen Dateien nicht mehr zu.
+
+Gemessen ab `20261212084716`, 23 Dateien, jede in ihrer eigenen Transaktion:
+
+| Anmeldung | Werkzeug | vorher | jetzt |
+|---|---|---|---|
+| `postgres` | CLI 2.116.0 | läuft durch | läuft durch |
+| `cli_login_postgres` | CLI 2.116.0 | läuft durch | läuft durch |
+| `cli_login_postgres` | `psql` | bricht in `20261216140000` ab | läuft durch |
+
+Die CLI in dieser Version schickt nach jedem `reset role` von selbst noch einmal
+`set session role postgres`. Sie war also nie betroffen, andere Werkzeuge schon. Lokal
+wechselt sie die Rolle nur, wenn die Adresse nicht als lokal gilt, zum Beispiel
+`127.0.0.2` statt `127.0.0.1`.
+
+Schema, Besitzer, Rechte, Vorgaben und Policies sind danach gleich wie nach einem
+vollständigen Reset, bei der CLI auch die Zeilen in `supabase_migrations`.
+
+`public.cities` nimmt seine Rechte jetzt ausdrücklich zurück, bevor es Lesen erlaubt
+(E-299).

@@ -22,6 +22,12 @@ final class KeyValueCreatorDraftStore implements CreatorDraftStore {
   /// Der Schlüssel für [account].
   static String storageKeyFor(String account) => '$storageKey.$account';
 
+  /// Der Schlüssel der verworfenen Einreichungen von [account] (P110). Auch ihn
+  /// löscht das Abmelden: was dann noch offen ist, steht wieder als „Nicht
+  /// abgeschickt“ in „Meine Geschichten“ und lässt sich dort löschen.
+  static String discardedKeyFor(String account) =>
+      'fact_creator_discarded.$account';
+
   final KeyValueStore _store;
 
   @override
@@ -37,6 +43,25 @@ final class KeyValueCreatorDraftStore implements CreatorDraftStore {
       return null;
     }
   }
+
+  @override
+  Set<String> readDiscarded(String account) {
+    try {
+      final Object? decoded = jsonDecode(
+        _store.readString(discardedKeyFor(account)) ?? '[]',
+      );
+      return <String>{
+        if (decoded is List<Object?>) ...decoded.whereType<String>(),
+      };
+    } on FormatException {
+      return const <String>{};
+    }
+  }
+
+  @override
+  Future<void> writeDiscarded(String account, Set<String> ids) => ids.isEmpty
+      ? _store.remove(discardedKeyFor(account))
+      : _store.writeString(discardedKeyFor(account), jsonEncode(ids.toList()));
 
   @override
   Future<void> write(String account, Map<String, Object?>? draft) async {

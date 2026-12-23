@@ -133,6 +133,6 @@ begin
   end if;
  end loop;
 end $$;
-reset role;
+set local role postgres;
 revoke create on schema private from fact_runtime;
 commit;

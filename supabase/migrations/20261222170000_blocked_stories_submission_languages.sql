@@ -55,7 +55,7 @@ begin
   left join app.city_zones z on z.id=f.zone_id and z.city_id=f.city_id
   where cf.user_id=actor and not private.story_blocked(f.id)) r),'[]'::jsonb);
 end $$;
-reset role;
+set local role postgres;
 
 -- 2. Sprachen einer Einreichung ------------------------------------------------------
 
@@ -213,6 +213,6 @@ begin
   ||case when cardinality(translated)>0 then jsonb_build_object('translated_languages',to_jsonb(translated)) else '{}'::jsonb end);
  return private.command_finish(p_operation,'approve_new_fact_submission',args,s.version,jsonb_build_object('submission_id',s.id,'state',s.state,'fact_id',f.id,'fact_version',f.version,'revision',1));
 end $$;
-reset role;
+set local role postgres;
 revoke create on schema private from fact_runtime;
 commit;

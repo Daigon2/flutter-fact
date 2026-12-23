@@ -5,6 +5,7 @@
 /// noch `city` kennen muss (Regel 8 und 10).
 library;
 
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:fact_app/core/types/operation_id.dart';
@@ -103,8 +104,28 @@ class CreatorDraft extends Notifier<StoryDraft> {
   }
 
   /// Beginnt mit [draft] neu. Wer das ruft, hat vorher gefragt, falls schon
-  /// etwas geschrieben war ([StoryDraft.hasStory]).
-  Future<void> replace(StoryDraft draft) => edit((_) => draft);
+  /// etwas geschrieben war ([StoryDraft.hasStory]). War der alte schon auf dem
+  /// Server gespeichert, zieht die App ihn dort zurück (E-295); [draft] wartet
+  /// darauf nicht.
+  Future<void> replace(StoryDraft draft) async {
+    final String? left = state.attempt?.submissionId;
+    final Future<void> written = edit((_) => draft);
+    if (left != null && left != draft.attempt?.submissionId) {
+      await ref.read(creatorDiscardsProvider.notifier).add(left);
+    }
+    await written;
+  }
+
+  /// Löscht die nie abgeschickte Geschichte [submissionId], am Gerät und auf dem
+  /// Server. Wer das ruft, hat vorher gefragt. Ist gerade diese unterwegs,
+  /// geschieht nichts.
+  Future<void> discard(String submissionId) async {
+    if (state.attempt?.submissionId != submissionId) {
+      await ref.read(creatorDiscardsProvider.notifier).add(submissionId);
+    } else if (ref.read(creatorSubmitProvider) != CreatorSubmitStatus.sending) {
+      await replace(const StoryDraft());
+    }
+  }
 
   /// Setzt den Versuch von [account], solange es noch dessen Entwurf ist.
   Future<void> _attempt(String account, SubmissionAttempt? attempt) async {
@@ -129,6 +150,134 @@ class CreatorDraft extends Notifier<StoryDraft> {
   Future<void> _persist(String account, StoryDraft draft) => ref
       .read(creatorDraftStoreProvider)
       .write(account, draft.isEmpty ? null : draft.toJson());
+}
+
+/// Verworfene Einreichungen, die „Meine Geschichten“ nicht mehr zeigt (P110).
+final creatorDiscardsProvider = NotifierProvider<CreatorDiscards, Set<String>>(
+  CreatorDiscards.new,
+);
+
+/// Besitzer von [creatorDiscardsProvider].
+///
+/// Verwerfen hält niemanden auf: die Kennung liegt am Gerät, bis der Server den
+/// Entwurf zurückgezogen hat. Versucht wird es sofort und nach jedem Laden der
+/// eigenen Geschichten, also beim Start und wenn die App wieder nach vorn kommt.
+///
+/// Der Zustand behält auch die zurückgezogenen: bis die Liste neu da ist, stünde
+/// eine gelöschte Zeile sonst noch einmal kurz da.
+class CreatorDiscards extends Notifier<Set<String>> {
+  /// Was der Server noch nicht weiß. Das liegt am Gerät.
+  Set<String> _open = const <String>{};
+
+  ({String account, Future<void> run})? _running;
+
+  @override
+  Set<String> build() {
+    final String? account = ref.watch(creatorAccountProvider);
+    return _open = account == null
+        ? const <String>{}
+        : ref.watch(creatorDraftStoreProvider).readDiscarded(account);
+  }
+
+  /// Ob der Server noch etwas zurückziehen soll.
+  bool get hasOpen => _open.isNotEmpty;
+
+  /// Merkt [submissionId] vor und versucht es gleich.
+  Future<void> add(String submissionId) async {
+    final String? account = ref.read(creatorAccountProvider);
+    if (account == null) {
+      return;
+    }
+    state = <String>{...state, submissionId};
+    await _keep(account, <String>{..._open, submissionId});
+    unawaited(flush());
+  }
+
+  /// Zieht alle vorgemerkten zurück. Ohne Netz bleiben sie bis zum nächsten Mal.
+  Future<void> flush() {
+    final String? account = ref.mounted
+        ? ref.read(creatorAccountProvider)
+        : null;
+    if (account == null || _open.isEmpty) {
+      return Future<void>.value();
+    }
+    if (_running case (
+      account: final String of,
+      :final Future<void> run,
+    ) when of == account) {
+      return run;
+    }
+    final Future<void> run = _flush(account);
+    _running = (account: account, run: run);
+    return run.whenComplete(() {
+      if (identical(_running?.run, run)) {
+        _running = null;
+      }
+    });
+  }
+
+  bool _isFor(String account) =>
+      ref.mounted && ref.read(creatorAccountProvider) == account;
+
+  Future<void> _flush(String account) async {
+    final Set<String> tried = <String>{};
+    bool hasChanged = false;
+    while (_isFor(account)) {
+      final String? id = _open.difference(tried).firstOrNull;
+      if (id == null) {
+        break;
+      }
+      tried.add(id);
+      final bool isGone;
+      try {
+        isGone = await _withdraw(account, id);
+      } on SubmissionFailure catch (failure) {
+        if (failure.kind == SubmissionFailureKind.unavailable) {
+          break;
+        }
+        // Bleibt vorgemerkt. Die Zeile ist aus der Liste, und im Weg ist sie
+        // nur, wenn jemand dieselbe Geschichte noch einmal überarbeitet.
+        continue;
+      }
+      if (_isFor(account)) {
+        hasChanged = true;
+        if (!isGone) {
+          state = state.difference(<String>{id});
+        }
+        await _keep(account, _open.difference(<String>{id}));
+      }
+    }
+    if (hasChanged && _isFor(account)) {
+      refreshMyStories(ref.invalidate);
+    }
+  }
+
+  /// Fragt zuerst nach dem Stand: vielleicht kam das Einreichen doch an, und eine
+  /// Geschichte bei der Redaktion bleibt dort (`false`). Deshalb braucht die
+  /// Wiederholung auch nicht dieselbe Operationskennung.
+  Future<bool> _withdraw(String account, String id) async {
+    final SubmissionRepository server = ref.read(submissionRepositoryProvider);
+    final String operation = ref.read(creatorOperationIdProvider)();
+    final SubmissionReceipt now = await server.status(
+      account,
+      submissionId: id,
+    );
+    if (now.state == SubmissionState.draft) {
+      await server.withdraw(
+        account,
+        submissionId: id,
+        expectedVersion: now.version,
+        operation: operation,
+      );
+      return true;
+    }
+    return now.state == SubmissionState.withdrawn;
+  }
+
+  Future<void> _keep(String account, Set<String> ids) {
+    _open = ids;
+    return ref.read(creatorDraftStoreProvider).writeDiscarded(account, ids);
+  }
 }
 
 /// Die Stadt am Ort des Entwurfs, `null` ohne Ort oder außerhalb jeder Stadt.
@@ -226,6 +375,10 @@ class CreatorSubmitter extends Notifier<CreatorSubmitStatus> {
     }
 
     state = CreatorSubmitStatus.sending;
+    if (draft.revision != null) {
+      // Ein verworfener Entwurf zu derselben Geschichte hielte diesen auf.
+      await ref.read(creatorDiscardsProvider.notifier).flush();
+    }
     try {
       if (attempt != null && attempt!.payload != payload && !attempt!.isSaved) {
         // Auch hier kann nur die Antwort fehlen. Ohne diesen Schritt bliebe ein
@@ -269,7 +422,8 @@ class CreatorSubmitter extends Notifier<CreatorSubmitStatus> {
         // Der Stand auf dem Server passt nicht mehr: der nächste Tipp legt
         // eine neue Einreichung an, der Text bleibt.
         await drafts._attempt(account, null);
-      } else if (failure.kind == SubmissionFailureKind.invalid) {
+      } else if (failure.kind == SubmissionFailureKind.invalid ||
+          failure.kind == SubmissionFailureKind.superseded) {
         // Abgelehnt, also sicher nicht eingereicht: Änderungen gehen wieder.
         // Schon beim Speichern abgelehnt heißt, der Server hat nichts; der
         // nächste Tipp darf den abgelehnten Text nicht wiederholen.
@@ -281,8 +435,16 @@ class CreatorSubmitter extends Notifier<CreatorSubmitStatus> {
               : rejected.submitting(isOpen: false),
         );
       }
-      if (ref.mounted) {
-        state = CreatorSubmitStatus.idle;
+      if (!ref.mounted) {
+        return failure.kind;
+      }
+      state = CreatorSubmitStatus.idle;
+      if (failure.kind == SubmissionFailureKind.superseded) {
+        refreshMyStories(ref.invalidate);
+        if (ref.read(creatorDiscardsProvider.notifier).hasOpen) {
+          // Im Weg ist wohl die verworfene; der nächste Tipp versucht es wieder.
+          return SubmissionFailureKind.unavailable;
+        }
       }
       return failure.kind;
     }
@@ -293,10 +455,23 @@ class CreatorSubmitter extends Notifier<CreatorSubmitStatus> {
 /// hielte nach einem Kontowechsel die Liste des vorigen fest, bis die neue da
 /// ist.
 final FutureProviderFamily<List<MySubmission>, String> _submissionsOfProvider =
-    FutureProvider.autoDispose.family<List<MySubmission>, String>(
-      (Ref ref, String account) =>
-          ref.watch(submissionRepositoryProvider).mine(account),
-    );
+    FutureProvider.autoDispose.family<List<MySubmission>, String>((
+      Ref ref,
+      String account,
+    ) async {
+      final List<MySubmission> stories = await ref
+          .watch(submissionRepositoryProvider)
+          .mine(account);
+      _retryDiscards(ref);
+      return stories;
+    });
+
+/// Nach einem geglückten Laden ist Netz da.
+void _retryDiscards(Ref ref) {
+  if (ref.mounted) {
+    unawaited(ref.read(creatorDiscardsProvider.notifier).flush());
+  }
+}
 
 /// „Meine Geschichten“: die eigenen Einreichungen, `null` für den Gast.
 final mySubmissionsProvider = Provider<AsyncValue<List<MySubmission>?>>((ref) {
@@ -304,6 +479,25 @@ final mySubmissionsProvider = Provider<AsyncValue<List<MySubmission>?>>((ref) {
   return account == null
       ? const AsyncData<List<MySubmission>?>(null)
       : ref.watch(_submissionsOfProvider(account));
+});
+
+/// Was davon in „Meine Geschichten“ steht, `null` ohne Konto und solange nichts
+/// geladen ist. Verworfenes und Zurückgezogenes fehlt, denn das hat jemand
+/// gelöscht; vor P108 bleibt alles, wie es war.
+final myStoriesProvider = Provider<List<MySubmission>?>((ref) {
+  final Set<String> discards = ref.watch(creatorDiscardsProvider);
+  final List<MySubmission>? stories = ref.watch(mySubmissionsProvider).value;
+  return stories == null
+      ? null
+      : <MySubmission>[
+          for (final MySubmission story in stories)
+            if (!story.isReadable ||
+                (story.state != SubmissionState.withdrawn &&
+                    !(story.isUnsent && discards.contains(story.id))))
+              discards.contains(story.revisedBy?.id)
+                  ? story.withoutSuccessor
+                  : story,
+        ];
 });
 
 final FutureProviderFamily<List<MySubmission>, String> _waitingOfProvider =
@@ -319,6 +513,7 @@ final FutureProviderFamily<List<MySubmission>, String> _waitingOfProvider =
       if (ref.mounted) {
         refresh._noteStories(account, stories);
       }
+      _retryDiscards(ref);
       return stories;
     });
 
@@ -432,6 +627,15 @@ final class CreatorRevisionEntry extends CreatorEntry {
   const CreatorRevisionEntry(this.submissionId);
 
   /// Die alte Einreichung.
+  final String submissionId;
+}
+
+/// Mit einer gespeicherten, nie abgeschickten Geschichte (P110).
+final class CreatorContinueEntry extends CreatorEntry {
+  /// Zu [submissionId].
+  const CreatorContinueEntry(this.submissionId);
+
+  /// Die Einreichung.
   final String submissionId;
 }
 

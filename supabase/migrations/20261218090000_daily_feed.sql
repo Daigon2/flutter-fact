@@ -172,6 +172,6 @@ begin
  end if;
  return private.command_finish(p_operation,'daily_submit',args,1,jsonb_build_object('history',to_jsonb(answer)-'user_id','reveal',jsonb_build_object('de',private.daily_reveal(answer.version_id,'de'),'en',private.daily_reveal(answer.version_id,'en'))));
 end $$;
-reset role;
+set local role postgres;
 revoke create on schema private from fact_runtime;
 commit;

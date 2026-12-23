@@ -134,7 +134,7 @@ begin
  end if;
  return result;
 end $$;
-reset role;
+set local role postgres;
 revoke create on schema private from fact_runtime;
 comment on function public.submit_puzzle_answer(uuid,text,text,uuid) is 'Vertrag zur App: wertet eine Antwort aus. p_answer ist bei Auswahl die choice_id, sonst der getippte Text. credited_coins ist der Lohn nach Hinweisen (J30), hints_used die Zahl der aufgedeckten Hinweise. Nur mit Konto.';
 commit;

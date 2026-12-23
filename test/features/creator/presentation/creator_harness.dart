@@ -30,6 +30,7 @@ import 'package:fact_app/services/location/location_providers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../support/fake_location.dart';
 import '../fake_submission_repository.dart';
@@ -145,6 +146,7 @@ class CreatorHarness {
     bool citiesKnown = true,
     CreatorEntry? entry,
     MapHost? host,
+    bool isRouted = false,
   }) async {
     who = account;
     tester.view
@@ -152,6 +154,23 @@ class CreatorHarness {
       ..devicePixelRatio = 3
       ..viewInsets = FakeViewPadding(bottom: keyboard * 3);
     addTearDown(tester.view.reset);
+    Widget scaled(BuildContext context, Widget? child) => MediaQuery(
+      data: MediaQuery.of(context).copyWith(
+        textScaler: TextScaler.linear(textScale),
+        disableAnimations: stillness,
+      ),
+      child: child!,
+    );
+    final Widget shown = child == null ? _page() : Scaffold(body: child);
+    // Dialoge schließen mit `context.pop()` (ADR-004) und brauchen den Router.
+    final GoRouter? router = isRouted
+        ? GoRouter(
+            routes: <RouteBase>[GoRoute(path: '/', builder: (_, _) => shown)],
+          )
+        : null;
+    if (router != null) {
+      addTearDown(router.dispose);
+    }
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
@@ -175,25 +194,23 @@ class CreatorHarness {
                 lat > 40 ? (cityId: 'muc', name: 'München') : null,
           ),
         ],
-        child: MaterialApp(
-          theme: theme ?? FactTheme.light(),
-          builder: (BuildContext context, Widget? child) => MediaQuery(
-            data: MediaQuery.of(context).copyWith(
-              textScaler: TextScaler.linear(textScale),
-              disableAnimations: stillness,
-            ),
-            child: child!,
-          ),
-          onGenerateRoute: (_) => null,
-          onGenerateInitialRoutes: (_) => <Route<void>>[
-            MaterialPageRoute<void>(
-              builder: (_) => const Scaffold(body: Text('davor')),
-            ),
-            MaterialPageRoute<void>(
-              builder: (_) => child == null ? _page() : Scaffold(body: child),
-            ),
-          ],
-        ),
+        child: router == null
+            ? MaterialApp(
+                theme: theme ?? FactTheme.light(),
+                builder: scaled,
+                onGenerateRoute: (_) => null,
+                onGenerateInitialRoutes: (_) => <Route<void>>[
+                  MaterialPageRoute<void>(
+                    builder: (_) => const Scaffold(body: Text('davor')),
+                  ),
+                  MaterialPageRoute<void>(builder: (_) => shown),
+                ],
+              )
+            : MaterialApp.router(
+                theme: theme ?? FactTheme.light(),
+                builder: scaled,
+                routerConfig: router,
+              ),
       ),
     );
     await tester.pump();

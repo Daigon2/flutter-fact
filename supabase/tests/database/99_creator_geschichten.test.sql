@@ -403,8 +403,8 @@ select is(pg_temp.brief(n), e, 'Liste: ' || w) from (values
   (7, 'Zweiter | - | - | -', 'Zahlen jenseits von double, erst der zweite Text hat einen Titel'), (8, '- | hist | -90 | 180', 'genau der Rand')) v(n, e, w);
 select is(jsonb_typeof(pg_temp.item('c1080000-0000-4000-8000-000000000101') -> 'latitude'), 'number', 'der Ort kommt als Zahl');
 select is((select array_agg(k order by k) from jsonb_object_keys(pg_temp.item('c1080000-0000-4000-8000-000000000102')) k),
-  array['category_id', 'created_at', 'id', 'latitude', 'longitude', 'review_note', 'reviewed_at', 'state', 'target_fact_id', 'title', 'updated_at', 'version'],
-  'alle Schlüssel sind immer da, die sieben alten und die fünf neuen');
+  array['category_id', 'created_at', 'id', 'latitude', 'longitude', 'review_note', 'reviewed_at', 'revised_by', 'state', 'target_fact_id', 'title', 'updated_at', 'version'],
+  'alle Schlüssel sind immer da, die sieben alten, die fünf aus P108 und revised_by aus P110');
 select is((select count(*) from jsonb_array_elements(public.list_my_submissions(null, null, 50) -> 'items')), 9::bigint, 'keine Zeile fehlt');
 -- Seitenweise wie bisher: jede genau einmal.
 create function pg_temp.pages() returns text[] language plpgsql as $$
