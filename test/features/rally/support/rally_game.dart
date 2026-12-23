@@ -32,7 +32,8 @@ final class RallyGame {
       _player(Person.account(name), languageCode);
 
   /// Jemand ohne Konto.
-  Future<RallyPlayer> guest(String name) => _player(Person.guest(name), 'de');
+  Future<RallyPlayer> guest(String name, {String languageCode = 'de'}) =>
+      _player(Person.guest(name), languageCode);
 
   /// Ein zweites Handy derselben Person.
   Future<RallyPlayer> secondPhone(RallyPlayer player) async =>
@@ -146,16 +147,19 @@ final class RallyPlayer {
   /// Der Stand, wie `current()` ihn liefert.
   Future<RoundSnapshot> look() async => (await phone.current())!;
 
-  /// Tritt [target] bei, ohne [as] unter dem eigenen Namen.
+  /// Tritt [target] bei, ohne [as] unter dem eigenen Namen. Mit [leaveOther]
+  /// aus einer anderen Runde heraus.
   Future<RoundSnapshot> join(
     RoundSnapshot target, {
     String? as,
     String? operation,
+    bool leaveOther = false,
   }) async {
     final RoundSnapshot joined = await phone.join(
       target.code!,
       as ?? person.name,
       operation ?? newOperationId(),
+      leaveOther: leaveOther,
     );
     round = joined.id;
     return joined;
@@ -191,10 +195,22 @@ final class RallyPlayer {
 
   /// Dieselbe Antwort als Aktion, etwa zum Wiederholen.
   RoundAction answerOf(int station, {bool right = true, int attempt = 1}) {
-    final TestStation secret = _game.stations[station - 1];
+    final (:String languageCode, :String answer) = words(station, right: right);
     return AnswerStation(
       station,
       attempt: attempt,
+      languageCode: languageCode,
+      answer: answer,
+    );
+  }
+
+  /// Was die Person an [station] eintippt, und in welcher Sprache.
+  ({String languageCode, String answer}) words(
+    int station, {
+    bool right = true,
+  }) {
+    final TestStation secret = _game.stations[station - 1];
+    return (
       languageCode: languageCode,
       answer: (right ? secret.right : secret.wrong)[languageCode]!,
     );

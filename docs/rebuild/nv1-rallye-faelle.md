@@ -1,7 +1,8 @@
 # Rallye: jeder Fall, jede Regel, jeder Test
 
 Stand 23.12.2026. Gehört zu `nv1-rallye.md` (der Plan). Hier steht, was in **jeder** Lage passiert und welcher Test es
-belegt. Widersprechen sich beide, gilt dieses Dokument. Gebaut sind R1 und R2, der Vertrag läuft gegen die Attrappe.
+belegt. Widersprechen sich beide, gilt dieses Dokument. Gebaut sind R1 bis R4, der Vertrag läuft gegen die Attrappe. Was R3 und
+R4 anders machen, steht im Plan 6.6.
 
 Die Empfehlungen zu J140 bis J147 gelten als Arbeitsannahme. Was sich bei einer anderen Antwort ändert, steht in 1.10.
 
@@ -302,7 +303,8 @@ schließen). „Normal“ heißt: wie im Plan 4.2 bis 4.7 beschrieben, nichts Be
 #### 1.8a Eine Person, zwei Runden, daneben Jagd oder Rundgang
 
 - Je Konto oder Gast gibt es **eine aktive Runde** (offen oder laufend). `open` und `join` in eine zweite liefern
-  `AlreadyInRound`. Die App bietet zwei Knöpfe: „Zurück zu deiner Runde“ und „Dort gehen und hier mitmachen“.
+  `AlreadyInRound`. Die App bietet zwei Knöpfe: „Zurück zu deiner Runde“ und „Dort gehen und hier mitmachen“. Der zweite ist
+  **ein** Schritt auf dem Server (`leaveOther`): Klappt der Beitritt nicht, bleibt man in der alten Runde (E-472).
 - `current()` nennt die Runde: zuerst eine laufende, dann eine offene, dann das jüngste Ergebnis, das noch niemand
   geschlossen hat. Auf dem Gerät liegt **keine** Kennung der Runde. Damit klappt es auch auf dem zweiten Handy.
 - Eine Schnitzeljagd oder ein Rundgang **bleibt gespeichert und ruht**, solange die Runde läuft. Es wird nichts
@@ -319,6 +321,25 @@ schließen). „Normal“ heißt: wie im Plan 4.2 bis 4.7 beschrieben, nichts Be
 | Gast legt ein Konto an | Das Gastkonto wird **umgewandelt**, die Kennung bleibt, der Platz auch. Ist die Runde noch nicht beendet, zählt sie danach wie mit Konto. Das Profil entsteht dabei (E-404) |
 | Gast meldet sich bei einem vorhandenen Konto an | Das ist eine andere Kennung, der Platz ginge verloren (E-444). Läuft eine Runde, sagt die App es vorher: „Du verlässt dafür die Runde und kannst mit dem Code wieder rein.“ Sie ruft `LeaveRound`, meldet an und füllt den Code aus. Nach der halben Zeit steht da, dass ein Wiedereinstieg nicht mehr geht |
 | nach dem Ergebnis | Anmelden ohne Rückfrage. Für diese Runde gibt es nachträglich nichts |
+
+#### 1.8c Beim Bauen von R5 und R6 entschieden
+
+| Lage | Was passiert | Warum |
+|---|---|---|
+| Der Server antwortet 10 s lang nicht | Die Aktion gilt als offen und geht mit derselben Kennung noch einmal hinaus, das Team darf weitergehen | dieselbe Frist wie „langsam“ in 1.8, sonst hinge die Station an einer toten Verbindung |
+| Hinweis, Gehen, Beenden, Coins, solange noch etwas wartet | Erst geht die Reihe hinaus. Klappt das nicht, gilt der Druck als „kein Netz“ | Wer geht, nähme sonst die Antworten seines Teams mit |
+| Die Runde ist beendet, in der Reihe liegt noch etwas | Es wird trotzdem gesendet. Zählt es nicht mehr, steht da „kam zu spät“ | Bis Zeitende plus 60 s nimmt der Server es, das weiß nur er |
+| Die Reihe gehört zu einer Runde, die es für diese Person nicht mehr gibt | Sie wird geleert, ein Hinweis sagt es einmal | nichts verschwindet still |
+| Eine Ankunft oder ein Auslassen wird abgelehnt | kein Hinweis, der Weg steht wieder da | man sieht es. Nur eine Antwort braucht einen Satz |
+| Sprache umgestellt, Reihe wartet | Die Antwort behält die Sprache, in der sie getippt wurde | geprüft wird in der Sprache der Antwort |
+| Ohne Netz weitergegangen, das Ergebnis kommt später | ein Streifen über der Seite, nachzulesen im Punktestand | mitten in der nächsten Frage wäre ein ganzes Bild im Weg |
+| Die letzte Station ist erledigt, die Runde damit zu Ende | Erst bleibt das Ergebnis der Station stehen, „Weiter“ führt zum Endergebnis | sonst sieht die schnellere Person nie, ob ihre Antwort stimmte |
+| Handy springt an derselben Station rein und raus | Angekommen wird einmal je Station von selbst gemeldet | sonst liefe nach einer Ablehnung dieselbe Meldung im Kreis |
+| Auf der Karte „Später“ zum Standort gesagt | In der Runde darf man trotzdem noch zustimmen | „Später“ galt der Karte. Ein „Nein“ an das System bleibt ein Nein |
+| Kein Zielbonus trotz fertiger Route | Der Endstand zeigt nur die Punkte | Der Stand nennt keinen Grund, und die App rechnet nicht (E-476) |
+| „Fertig“, solange die Coins noch warten | Erst Coins, dann schließen. Ohne Netz geht die Seite zu, und das Ergebnis kommt beim nächsten Start wieder | ein geschlossenes Ergebnis zeigt niemand mehr, die Coins wären vergessen |
+| Allein gespielt und nichts beantwortet | „Danke fürs Mitspielen!“ statt „Geschafft!“ | es wäre geschwindelt |
+| Abgesagt oder nie gestartet, App neu geöffnet | Karte, nie die ganze Seite | es gibt nichts anzusehen |
 
 ### 1.9 Fehler, wie die App sie kennt
 
@@ -447,6 +468,7 @@ mit zwei Containern an einer Attrappe, **S** Seiten, **DB** pgTAP, **A** die gan
 | T36 | genau halbe Zeit, danach | neue Person tritt bei | dabei im kleineren Team, `RoundHalfOver` | V | R2 |
 | T37 | B ist nach 70 % gegangen | tritt wieder bei | gleicher Platz, gleiches Team | V | R2 |
 | T38 | B ist in Runde 1 | legt an oder tritt Runde 2 bei | `AlreadyInRound` mit Runde 1 | V | R2 |
+| T38a | B ist in Runde 1, auch als Gastgeber | Beitritt zu Runde 2 mit `leaveOther`: klappt, voll, falscher Code, über der Hälfte, entfernt, verbotener Name, Antwort verloren, dieselbe Kennung | klappt: Runde 1 wie nach „gehen“, Leitung wandert; sonst Runde 1 unverändert; Wiederholung ändert nichts | V | R2 |
 | T39 | selbe Person, zwei Geräte | Gerät 2 fragt `current()` | dieselbe Runde, ein Platz | V | R2 |
 | T40 | Gastgeber hat B blockiert, und umgekehrt | B sieht nach, tritt bei | `RoundNotFound`, zählt als falscher Code | V | R2 |
 | T41 | B und C blockieren einander, Gastgeber ist A | beide treten bei | geht, Stand ohne Hinweis darauf | V | R2 |
@@ -467,6 +489,7 @@ mit zwei Containern an einer Attrappe, **S** Seiten, **DB** pgTAP, **A** die gan
 | T56 | unter 3 Stationen am Standort, Fleck in 2 km, Fleck in 6 km | | Start verlegt mit Gehzeit in der Dauer, Absage | ebenso | R3 |
 | T57 | Rätsel nur auf Deutsch, Schätzfrage, ein passendes | Route bauen | nur das passende | ebenso | R3 |
 | T58 | kein Standort, verweigert, ungenau | Seite öffnen | Startpunkt wählbar, nie der Marienplatz | S | R3 |
+| T58a | guter Standort, Start „hier“ | anlegen; oder Karte öffnen und gleich bestätigen | keine Anfrage enthält den genauen Standort, immer dasselbe Gitterfeld; ein geschobener Punkt bleibt genau (E-471) | rein, P, S | R3 |
 | T59 | `StationsNotEligible` einmal, viermal | „Los“ | baut neu, danach freundliche Absage | S | R3 |
 | T60 | Gast | „Los“ | Anmeldung, danach ist die Auswahl noch da | S | R3 |
 | T61 | B tritt bei | A sieht den Warteraum | B erscheint ohne Zutun | P | R4 |
@@ -548,6 +571,9 @@ Deutsch und Englisch:
 | `rally.play.removed.rejoin` | Entfernt heißt entfernt | entfällt |
 | `rally.play.r.right`, `showSolution` | E-440 | „Mehr dazu steht im Fakt.“ |
 | `rally.play.end.signup…`: „Sichere dir deine Coins und Fakten“ | nachträglich gibt es nichts | „Mit einem Konto sammelst du beim nächsten Mal Fakten und Coins.“ |
+| `rally.play.end.coins…`, `coinsNote`, `signupCoins…` | „Münzen“ heißen in der App Coins, und die Zahl war aus Punkten gerechnet (E-475) | eigene Texte `rally.reward.…`, je Grund ein Satz |
+| `rally.play.end.noBonusFast`, `noBonusHonest` | der Grund steht nicht im Stand (E-476) | entfällt, bis der Server ihn nennt |
+| `rally.play.way.noGpsBody`: „Bitte nur, wenn es stimmt“ | klingt nach Verdacht, dabei ist der Ausweg für gesperrte Orte da | eigener Text beim „Wir kommen nicht hin“ |
 
 ### 1.14 Selbst gegrillt, zweite und dritte Runde
 

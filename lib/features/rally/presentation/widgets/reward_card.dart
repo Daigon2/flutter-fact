@@ -1,0 +1,155 @@
+import 'dart:async';
+
+import 'package:fact_app/core/async/detached_work.dart';
+import 'package:fact_app/core/localization/app_strings.dart';
+import 'package:fact_app/core/localization/localization_providers.dart';
+import 'package:fact_app/core/theme/colors.dart';
+import 'package:fact_app/core/theme/typography.dart';
+import 'package:fact_app/features/rally/application/round_actions.dart';
+import 'package:fact_app/features/rally/domain/entities/round_action.dart';
+import 'package:fact_app/features/rally/domain/entities/round_snapshot.dart';
+import 'package:fact_app/features/rally/domain/failures/rally_failure.dart';
+import 'package:fact_app/features/rally/domain/round_rules.dart';
+import 'package:fact_app/features/rally/presentation/widgets/play_parts.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+/// Warum es keine Coins gibt, in einem Satz.
+String refusalText(AppStrings strings, RewardRefusal reason) => strings.text(
+  switch (reason) {
+    RewardRefusal.guest => 'rally.reward.guestBody',
+    RewardRefusal.left => 'rally.reward.left',
+    RewardRefusal.alone => 'rally.reward.alone',
+    RewardRefusal.tooFewStations => 'rally.reward.tooFew',
+    RewardRefusal.tooManyReported => 'rally.reward.tooManyReported',
+    RewardRefusal.joinedLate => 'rally.reward.joinedLate',
+    RewardRefusal.alreadyToday => 'rally.reward.alreadyToday',
+  },
+  params: const <String, String>{'n': '${RoundRules.rewardMinStations}'},
+);
+
+/// Der Bonus der Runde. Wartet er noch, holt die Karte ihn ab.
+///
+/// „Auf deinem Konto“ steht erst da, wenn der Server es gesagt hat.
+class RewardCard extends ConsumerStatefulWidget {
+  /// Erzeugt die Karte.
+  const RewardCard({
+    required this.reward,
+    required this.onCreateAccount,
+    super.key,
+  });
+
+  /// Was der Server sagt.
+  final RoundReward reward;
+
+  /// Führt zum Anlegen eines Kontos.
+  final VoidCallback onCreateAccount;
+
+  @override
+  ConsumerState<RewardCard> createState() => _RewardCardState();
+}
+
+class _RewardCardState extends ConsumerState<RewardCard> {
+  Timer? _retry;
+  bool _hasFailed = false;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.reward is RewardWaiting) {
+      // Nach dem Bild: ein Notifier darf nicht beim Bauen geändert werden.
+      WidgetsBinding.instance.addPostFrameCallback((_) => _claim());
+    }
+  }
+
+  @override
+  void dispose() {
+    _retry?.cancel();
+    super.dispose();
+  }
+
+  void _claim() {
+    if (mounted && widget.reward is RewardWaiting) {
+      reportDetached(_claimNow(), origin: 'rally.reward.claim');
+    }
+  }
+
+  Future<void> _claimNow() async {
+    try {
+      await ref
+          .read(roundActionsProvider.notifier)
+          .perform(const ClaimReward());
+    } on RallyFailure {
+      if (mounted) {
+        setState(() => _hasFailed = true);
+        _retry = Timer(RoundRules.retryOffline, _claim);
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final AppStrings strings = ref.watch(appStringsProvider);
+    final FactColors colors = context.factColors;
+    final RoundReward reward = widget.reward;
+    if (reward case RewardRefused(:final RewardRefusal reason)) {
+      final bool isGuest = reason == RewardRefusal.guest;
+      return PlayCard(
+        accent: isGuest ? colors.gold : null,
+        children: <Widget>[
+          PlayTitle(
+            strings.text(
+              isGuest ? 'rally.reward.guestTitle' : 'rally.reward.none',
+            ),
+            size: 19,
+          ),
+          const SizedBox(height: 6),
+          PlayText(refusalText(strings, reason)),
+          if (isGuest) ...<Widget>[
+            const SizedBox(height: 14),
+            PlayMainButton(
+              strings.text('rally.play.end.signup'),
+              key: RoundPageKeys.createAccount,
+              onPressed: widget.onCreateAccount,
+            ),
+          ],
+        ],
+      );
+    }
+    final (int coins, String body) = switch (reward) {
+      RewardPaid(:final int coins) => (coins, 'rally.reward.paid'),
+      RewardWaiting(:final int coins) => (
+        coins,
+        _hasFailed ? 'rally.reward.waiting' : 'rally.reward.claiming',
+      ),
+      RewardRefused() => throw StateError('oben behandelt'),
+    };
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      decoration: BoxDecoration(
+        color: Color.alphaBlend(colors.coinSoft, colors.surface),
+        borderRadius: const BorderRadius.all(Radius.circular(16)),
+        border: Border.all(color: colors.coin),
+      ),
+      child: MergeSemantics(
+        child: Semantics(
+          liveRegion: true,
+          child: Column(
+            children: <Widget>[
+              Text(
+                strings.plural('rally.reward.coins', coins),
+                textAlign: TextAlign.center,
+                style: FactTypography.emphasis.copyWith(
+                  fontSize: 22,
+                  color: colors.ink,
+                ),
+              ),
+              const SizedBox(height: 4),
+              PlayText(strings.text(body), textAlign: TextAlign.center),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

@@ -1128,6 +1128,280 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'walk.homeAnnounce': 'Du bist wieder am Start',
     'walk.huntAsk':
         'Eine Schnitzeljagd und ein Rundgang gehen nicht gleichzeitig.',
+    // Die Runde mit Freunden (P126). Texte des Prototyps unter `rally.quick.*`
+    // bleiben, wo sie stimmen; hier steht, was wir anders halten.
+    'round.setup.body':
+        'Jeder spielt auf dem eigenen Handy. Die Route beginnt in eurer Nähe.',
+    'round.setup.minutes': 'Min',
+    'round.setup.start.loading': 'Stationen werden geladen …',
+    'round.setup.start.loadFailed':
+        'Die Stationen laden gerade nicht. Prüft eure Verbindung.',
+    'round.setup.start.missing':
+        'Kein Standort gefunden. Wählt den Startpunkt auf der Karte.',
+    'round.setup.start.vague':
+        'Euer Standort ist gerade zu ungenau. Wählt den Startpunkt auf der Karte.',
+    'round.setup.start.allow': 'Standort freigeben',
+    'round.setup.start.pick': 'Startpunkt wählen',
+    'round.setup.start.other': 'Anderer Startpunkt',
+    'round.setup.start.own': 'Bei uns starten',
+    'round.setup.start.here': 'Start: hier in der Nähe',
+    'round.setup.start.hereBody':
+        'Die anderen sehen ihn nur auf etwa 100 m genau.',
+    'round.setup.start.chosen': 'Start: euer Punkt auf der Karte',
+    'round.setup.start.moved': 'Start: {name}, {distance} von euch',
+    'round.setup.start.movedChosen':
+        'Start: {name}, {distance} von eurem Punkt',
+    'round.setup.start.somewhere': 'ein guter Fleck',
+    'round.setup.walk.one':
+        'Etwa eine Minute zu Fuß, schon in eurer Zeit eingerechnet.',
+    'round.setup.walk.other':
+        'Etwa {n} Minuten zu Fuß, schon in eurer Zeit eingerechnet.',
+    'round.setup.stations': 'Stationen',
+    'round.setup.length': 'zu Fuß',
+    'round.setup.time': 'Minuten etwa',
+    'round.setup.sketch':
+        '{stations} Stationen, {distance} zu Fuß, etwa {minutes} Minuten.',
+    'round.setup.another': 'Andere Route',
+    'round.setup.noOther': 'Mehr Stationen gibt es hier gerade nicht.',
+    'round.setup.tooThin':
+        'Hier gibt es zu wenige Stationen. Wählt einen anderen Startpunkt.',
+    'round.setup.tooThinLonger':
+        'Hier gibt es zu wenige Stationen für {n} Minuten. Wählt mehr Zeit oder einen anderen Startpunkt.',
+    'round.setup.invite': 'Freunde einladen',
+    'round.setup.needsAccount':
+        'Dafür brauchst du ein Konto. Mitspielen geht auch ohne.',
+    'round.setup.existing.title': 'Du bist schon in einer Runde',
+    'round.setup.existing.body':
+        'Eine neue geht erst, wenn die alte vorbei ist oder du sie verlässt.',
+    'round.existing.back': 'Zurück zu deiner Runde',
+    'round.setup.map.title': 'Wo startet ihr?',
+    'round.setup.map.hint':
+        'Schiebt die Karte, bis der Startpunkt unter der Fahne liegt. Genau diesen Punkt sehen die anderen.',
+    'round.setup.map.confirm': 'Hier starten',
+    'round.setup.map.own': 'In unsere Nähe',
+    'round.setup.map.label': 'Karte mit dem Startpunkt in der Mitte',
+    'round.sending': 'Einen Moment …',
+    'round.retry': 'Noch mal versuchen',
+    'round.name.tooLong': 'Höchstens {n} Zeichen.',
+    'round.name.noLetter':
+        'Mindestens ein Buchstabe oder eine Zahl muss dabei sein.',
+    'round.name.hidden': 'Da ist ein Zeichen drin, das man nicht sieht.',
+    'round.name.notAllowed': 'Diesen Namen können wir nicht nehmen.',
+    'round.fail.offline': 'Eine Runde braucht Netz. Es bleibt alles stehen.',
+    'round.fail.unavailable':
+        'Das klappt gerade nicht. Versuch es gleich noch mal.',
+    'round.fail.noStations':
+        'Hier passt gerade keine Route zusammen. Wählt einen anderen Startpunkt.',
+    'round.fail.already': 'Du bist schon in einer Runde.',
+    'round.fail.account': 'Dafür brauchst du ein Konto.',
+    'round.fail.tooMany': 'Versuch es um {time} noch mal.',
+    'round.fail.update': 'Bitte aktualisiere FACT, dann kannst du mitspielen.',
+    'round.fail.notFound': 'Zu diesem Code gibt es keine Runde.',
+    'round.fail.full': 'Diese Runde ist voll ({n} Personen).',
+    'round.fail.halfOver':
+        'Die Runde ist schon über der Hälfte. Jetzt kann niemand mehr einsteigen.',
+    'round.fail.removed': 'Du bist nicht mehr dabei.',
+    'round.join.title': 'Deine Freunde warten',
+    'round.join.body':
+        'Lass dir den Code sagen oder schicken. Er hat fünf Zeichen.',
+    'round.join.code': 'Code der Runde',
+    'round.join.wrongCharacter': 'Das Zeichen {char} kommt in keinem Code vor.',
+    'round.join.offline':
+        'Zum Beitreten brauchst du Netz. Dein Code bleibt stehen.',
+    'round.join.city': 'Runde in {city}',
+    'round.join.start': 'Start in der Nähe von {place}',
+    'round.join.minutes': '{n} Minuten',
+    'round.join.stations': '{n} Stationen',
+    'round.join.late': 'Die Runde läuft schon. Du steigst direkt ein.',
+    'round.join.huntWaits': 'Deine Schnitzeljagd wartet so lange.',
+    'round.join.guest':
+        'Ohne Konto spielst du normal mit. Fakten und Coins sammelst du nur mit Konto.',
+    'round.join.other': 'Du bist gerade in einer anderen Runde.',
+    'round.join.switch': 'Dort gehen und hier mitmachen',
+    'round.join.own': 'In dieser Runde bist du schon.',
+    'round.room.title': 'Eure Runde',
+    'round.room.howJoin':
+        'Deine Freunde tippen in FACT auf „Spielen“ und dann auf „Mit Code beitreten“.',
+    'round.room.howJoinPicture':
+        'Mit der Kamera scannen. Oder in FACT auf „Spielen“ tippen und dann auf „Mit Code beitreten“.',
+    'round.room.shareText':
+        'Spiel mit bei unserer FACT-Rallye! Tippe in FACT auf „Spielen“, dann auf „Mit Code beitreten“. Der Code ist {code}.',
+    'round.room.shareCopied': 'Einladung kopiert. Füg sie in euren Chat ein.',
+    'round.room.copyFailed': 'Kopieren ging nicht. Lies den Code einfach vor.',
+    'round.room.inviteMore': 'Fehlt noch jemand?',
+    'round.room.nobody':
+        'Noch bist du allein. Wer beitritt, taucht hier von selbst auf.',
+    'round.room.joined': '{name} ist dabei.',
+    'round.room.someone': 'Mitspieler',
+    'round.room.missing': 'Für zwei Teams fehlt noch eine Person.',
+    'round.room.oneTeam': 'Als ein Team spielen',
+    'round.room.alone':
+        'Du kannst allein starten. Bis zur Hälfte der Zeit kann noch jemand dazukommen.',
+    'round.room.ready':
+        'Alle da? Bis zur Hälfte der Zeit kann noch jemand dazukommen.',
+    'round.room.waitBody':
+        'Lass die App offen, dann siehst du, wenn es losgeht.',
+    'round.room.leadSilent':
+        '{name} meldet sich gerade nicht. Du kannst auch starten.',
+    'round.room.noLead':
+        'Der Gastgeber ist gegangen. Starten kann jetzt jeder von euch.',
+    'round.room.tip':
+        'Lass den Standort an, dann öffnen sich die Fragen von selbst.',
+    'round.room.startNear': 'Start in der Nähe von',
+    'round.room.showStart': 'Auf der Karte zeigen',
+    'round.room.more': 'Mehr zu {name}',
+    'round.room.removeInfo':
+        'Wen du herausnimmst, der kommt mit diesem Code nicht mehr hinein.',
+    'round.room.remove': 'Aus der Runde nehmen',
+    'round.room.report': 'Melden',
+    'round.room.renew': 'Neuer Code',
+    'round.room.renewTitle': 'Neuen Code holen?',
+    'round.room.renewBody':
+        'Der alte gilt dann nicht mehr. Wer schon dabei ist, bleibt dabei.',
+    'round.room.leave': 'Runde verlassen',
+    'round.room.leaveTitle': 'Runde verlassen?',
+    'round.room.leaveBody':
+        'Bis zur Hälfte der Zeit kommst du mit dem Code zurück.',
+    'round.room.leaveLeadBody':
+        'Die Runde bleibt offen, starten darf dann jemand anderes. Bis zur Hälfte der Zeit kommst du mit dem Code zurück.',
+    'round.room.cancel': 'Runde absagen',
+    'round.room.cancelTitle': 'Runde absagen?',
+    'round.room.cancelBody':
+        'Sie ist dann für alle vorbei und der Code gilt nicht mehr.',
+    'round.room.cancelConfirm': 'Absagen',
+    'round.room.offline.title': 'Keine Verbindung',
+    'round.room.offline.body':
+        'Du siehst den letzten Stand. Sobald du Netz hast, geht es weiter.',
+    'round.room.cancelled.title': 'Die Runde ist abgesagt',
+    'round.room.cancelled.body': 'Du kannst jederzeit selbst eine aufmachen.',
+    'round.room.expired.title': 'Die Runde ist abgelaufen',
+    'round.room.expired.body':
+        'Ein Warteraum bleibt drei Stunden offen. Macht einfach eine neue auf.',
+    'round.room.gone.title': 'Diese Runde gibt es nicht mehr',
+    'round.room.removed.body': 'Der Gastgeber hat dich aus der Runde genommen.',
+    'round.room.ok': 'Alles klar',
+    // Die Rallye mit Freunden (P126, R5). Der Prototyp verspricht an diesen
+    // Stellen etwas anderes oder kennt den Fall nicht.
+    'rally.team.1': 'Löwen',
+    'rally.team.2': 'Füchse',
+    'rally.round.loading': 'Deine Runde wird geladen …',
+    'rally.round.needsNet': 'Deine Runde erscheint, sobald du Netz hast.',
+    'rally.round.retry': 'Noch mal versuchen',
+    'rally.round.none': 'Du bist gerade in keiner Runde.',
+    'rally.sync.offline':
+        'Keine Verbindung. Spielt ruhig weiter, eure Antworten gehen später hinaus.',
+    'rally.sync.refreshing': 'wird aktualisiert',
+    'rally.sync.update':
+        'Bitte aktualisiere FACT, damit du weiterspielen kannst.',
+    'rally.time.left': 'noch {n} Min.',
+    'rally.time.seconds': 'noch {time}',
+    'rally.time.five': 'Noch 5 Minuten',
+    'rally.way.cannotReach': 'Wir kommen nicht hin',
+    'rally.way.cannotBody':
+        'Ihr steht davor, und dein Handy merkt es nicht? Dann öffnet die Frage selbst. Ist der Ort zu, lasst ihn aus.',
+    'rally.way.reportedNote':
+        'Öffnet ihr mehr als die Hälfte der Stationen so, gibt es keinen Bonus.',
+    'rally.way.skip': 'Station auslassen',
+    'rally.way.skipBody':
+        'Für diese Station gibt es dann keine Punkte. Das gilt für dein ganzes Team.',
+    'rally.way.locationOff':
+        'Dein Standort ist aus. Ist er an, öffnen sich die Fragen von selbst.',
+    'rally.way.locationAsk':
+        'Mit deinem Standort öffnen sich die Fragen von selbst. Deine Freunde sehen ihn nicht.',
+    'rally.way.mapsFailed': 'Die Karten-App ließ sich nicht öffnen.',
+    'rally.way.openSettings': 'Einstellungen öffnen',
+    'rally.sent.title': 'Eure Antwort wartet auf Netz',
+    'rally.sent.body':
+        'Sie geht von selbst hinaus. Geht ruhig weiter, das Ergebnis kommt nach.',
+    'rally.sent.secondTry':
+        'War sie falsch, verfällt der zweite Versuch, sobald ihr an der nächsten Station seid.',
+    'rally.late.right': 'Station {n}: richtig!',
+    'rally.late.wrong': 'Station {n}: leider falsch',
+    'rally.late.open':
+        'Station {n} war noch nicht richtig. Ihr könnt es noch einmal versuchen.',
+    'rally.late.show': 'Ansehen',
+    'rally.late.back': 'Zur Frage',
+    'rally.answer.mateWrong':
+        '{name} hat „{answer}“ geantwortet. Das war es nicht.',
+    'rally.answer.wrong': '„{answer}“ war es nicht.',
+    'rally.answer.giveUp': 'Ohne zweiten Versuch weiter',
+    'rally.answer.lapsed': 'Den zweiten Versuch habt ihr nicht genutzt.',
+    'rally.answer.inFact': 'Mehr dazu steht im Fakt.',
+    'rally.answer.toResult': 'Zum Ergebnis',
+    'rally.hint.offline': 'Für den Hinweis braucht ihr Netz.',
+    'rally.notice.faster':
+        '{name} war schneller. Für euer Team zählt die Antwort von {name}.',
+    'rally.notice.ownPhone':
+        'Von deinem anderen Handy kam schon eine Antwort. Die zählt.',
+    'rally.notice.movedOn':
+        'Station {n}: Dein Team war schon weiter. Deine Antwort zählt nicht mehr.',
+    'rally.notice.notReadable':
+        'Station {n}: Hier war eine Zahl gefragt. Die Antwort zählt nicht, hat aber auch keinen Versuch gekostet.',
+    'rally.notice.tooLate':
+        'Eine Antwort kam erst nach dem Ende an. Sie zählt nicht mehr.',
+    'rally.notice.lost':
+        'Eine Antwort konnten wir nicht mehr abgeben. Sie zählt nicht.',
+    'rally.notice.ok': 'Verstanden',
+    'rally.failure.offline': 'Keine Verbindung. Versuch es gleich noch mal.',
+    'rally.last.body':
+        'Die letzten Antworten kommen noch an. Gleich steht hier das Ergebnis.',
+    'rally.last.offline': 'Das Ergebnis kommt, sobald du Netz hast.',
+    'rally.done.title': 'Alle Stationen geschafft!',
+    'rally.done.body':
+        'Das Ergebnis steht fest, sobald das andere Team fertig oder die Zeit um ist.',
+    'rally.done.waiting':
+        'Eure letzten Antworten warten noch auf Netz. Danach kommt das Ergebnis.',
+    'rally.done.finished': 'fertig',
+    'rally.leave.body':
+        'Dein Team spielt ohne dich weiter. Mit dem Code kommst du bis zum Ende zurück.',
+    'rally.leave.lastOfTeam':
+        'In deinem Team ist sonst niemand mehr. Wenn du gehst, beantwortet es keine Fragen mehr.',
+    'rally.leave.last':
+        'Außer dir ist niemand mehr dabei. Wenn du gehst, ist die Runde vorbei.',
+    'rally.end.button': 'Runde beenden',
+    'rally.end.title': 'Runde für alle beenden?',
+    'rally.end.body':
+        'Alle sehen dann das Ergebnis. Offene Stationen zählen nicht mehr.',
+    'rally.end.confirm': 'Beenden',
+    'rally.end.cancel': 'Weiterspielen',
+    'rally.score.stations': 'Eure Stationen',
+    'rally.score.open': 'offen',
+    'rally.score.skipped': 'ausgelassen',
+    'rally.score.wrong': 'falsch',
+    'rally.score.waiting': 'wartet auf Netz',
+    'rally.fact.collected': 'Schon in deinem Reisebuch',
+    'rally.fact.archived': 'Diesen Fakt gibt es nicht mehr.',
+    'rally.fact.guest': 'Mit Konto sammelst du diesen Fakt.',
+    'rally.fact.offline': 'Der Fakt erscheint, sobald du Netz hast.',
+    // Das Ergebnis der Runde (P126, R6).
+    'rally.end.timeUp': 'Die Zeit war um.',
+    'rally.end.byLead': 'Die Runde wurde vorzeitig beendet.',
+    'rally.end.stats.answered': 'Beantwortet',
+    'rally.cancelled.title': 'Diese Runde findet nicht statt',
+    'rally.cancelled.byLead': 'Sie wurde abgesagt.',
+    'rally.cancelled.expired': 'Sie wurde nicht rechtzeitig gestartet.',
+    'rally.reward.coins.one': '+1 Coin',
+    'rally.reward.coins.other': '+{n} Coins',
+    'rally.reward.paid': 'Der Bonus für eure Runde ist auf deinem Konto.',
+    'rally.reward.claiming':
+        'Der Bonus für eure Runde wird gerade gutgeschrieben.',
+    'rally.reward.waiting':
+        'Der Bonus für eure Runde kommt auf dein Konto, sobald du Netz hast.',
+    'rally.reward.none': 'Diesmal keine Coins',
+    'rally.reward.left': 'Du bist vor dem Ende gegangen.',
+    'rally.reward.alone':
+        'Coins gibt es, wenn am Ende mindestens zwei Leute dabei sind.',
+    'rally.reward.tooFew':
+        'Coins gibt es ab {n} beantworteten Stationen im Team.',
+    'rally.reward.tooManyReported':
+        'Mehr als die Hälfte der Stationen habt ihr mit „Wir sind da“ geöffnet.',
+    'rally.reward.joinedLate':
+        'Als du dazukamst, hatte dein Team schon die Hälfte geschafft.',
+    'rally.reward.alreadyToday':
+        'Den Bonus gibt es einmal am Tag, und du hattest ihn an diesem Tag schon.',
+    'rally.reward.guestTitle': 'Coins gibt es mit einem Konto',
+    'rally.reward.guestBody':
+        'Mit einem Konto sammelst du beim nächsten Mal Fakten und Coins.',
   },
   AppLanguage.en: <String, String>{
     'auth.divider.or': 'or',
@@ -1959,6 +2233,270 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'walk.reachedAnnounce': 'Stop {n} of {total} done',
     'walk.homeAnnounce': 'You\'re back at the start',
     'walk.huntAsk': 'You can\'t do a hunt and a tour at the same time.',
+    'round.setup.body':
+        'Everyone plays on their own phone. The route starts close to you.',
+    'round.setup.minutes': 'min',
+    'round.setup.start.loading': 'Loading the stops …',
+    'round.setup.start.loadFailed':
+        'The stops won’t load right now. Check your connection.',
+    'round.setup.start.missing':
+        'No location found. Pick the starting point on the map.',
+    'round.setup.start.vague':
+        'Your location isn’t precise enough right now. Pick the starting point on the map.',
+    'round.setup.start.allow': 'Allow location',
+    'round.setup.start.pick': 'Pick a starting point',
+    'round.setup.start.other': 'Different start',
+    'round.setup.start.own': 'Start where we are',
+    'round.setup.start.here': 'Start: around here',
+    'round.setup.start.hereBody':
+        'The others only see it to within about 100 m.',
+    'round.setup.start.chosen': 'Start: your point on the map',
+    'round.setup.start.moved': 'Start: {name}, {distance} from you',
+    'round.setup.start.movedChosen':
+        'Start: {name}, {distance} from your point',
+    'round.setup.start.somewhere': 'a good spot',
+    'round.setup.walk.one':
+        'About a minute on foot, already counted in your time.',
+    'round.setup.walk.other':
+        'About {n} minutes on foot, already counted in your time.',
+    'round.setup.stations': 'stops',
+    'round.setup.length': 'on foot',
+    'round.setup.time': 'minutes or so',
+    'round.setup.sketch':
+        '{stations} stops, {distance} on foot, about {minutes} minutes.',
+    'round.setup.another': 'Another route',
+    'round.setup.noOther': 'There are no other stops here right now.',
+    'round.setup.tooThin':
+        'There aren’t enough stops here. Pick a different starting point.',
+    'round.setup.tooThinLonger':
+        'There aren’t enough stops here for {n} minutes. Pick more time or a different starting point.',
+    'round.setup.invite': 'Invite friends',
+    'round.setup.needsAccount':
+        'You need an account for this. Joining works without one.',
+    'round.setup.existing.title': 'You’re already in a round',
+    'round.setup.existing.body':
+        'You can open a new one once the old one is over or you leave it.',
+    'round.existing.back': 'Back to your round',
+    'round.setup.map.title': 'Where do you start?',
+    'round.setup.map.hint':
+        'Move the map until your starting point is under the flag. That exact spot is what the others see.',
+    'round.setup.map.confirm': 'Start here',
+    'round.setup.map.own': 'Go near us',
+    'round.setup.map.label': 'Map with the starting point in the middle',
+    'round.sending': 'One moment …',
+    'round.retry': 'Try again',
+    'round.name.tooLong': '{n} characters at most.',
+    'round.name.noLetter': 'It needs at least one letter or number.',
+    'round.name.hidden': 'There’s a character in there that nobody can see.',
+    'round.name.notAllowed': 'We can’t accept this name.',
+    'round.fail.offline':
+        'A round needs a connection. Nothing you picked is lost.',
+    'round.fail.unavailable': 'That isn’t working right now. Try again soon.',
+    'round.fail.noStations':
+        'We can’t put a route together here right now. Pick a different starting point.',
+    'round.fail.already': 'You’re already in a round.',
+    'round.fail.account': 'You need an account for this.',
+    'round.fail.tooMany': 'Try again at {time}.',
+    'round.fail.update': 'Please update FACT, then you can play.',
+    'round.fail.notFound': 'There’s no round for this code.',
+    'round.fail.full': 'This round is full ({n} people).',
+    'round.fail.halfOver':
+        'This round is more than halfway through. Nobody can join any more.',
+    'round.fail.removed': 'You’re no longer in this round.',
+    'round.join.title': 'Your friends are waiting',
+    'round.join.body': 'Ask them for the code. It has five characters.',
+    'round.join.code': 'Round code',
+    'round.join.wrongCharacter': 'The character {char} isn’t in any code.',
+    'round.join.offline':
+        'You need a connection to join. Your code stays right here.',
+    'round.join.city': 'Round in {city}',
+    'round.join.start': 'Starting near {place}',
+    'round.join.minutes': '{n} minutes',
+    'round.join.stations': '{n} stops',
+    'round.join.late': 'The round is already on. You jump straight in.',
+    'round.join.huntWaits': 'Your scavenger hunt will wait for you.',
+    'round.join.guest':
+        'You can play along without an account. Collecting facts and coins needs one.',
+    'round.join.other': 'You’re in another round right now.',
+    'round.join.switch': 'Leave it and join this one',
+    'round.join.own': 'You’re already in this round.',
+    'round.room.title': 'Your round',
+    'round.room.howJoin':
+        'In FACT, your friends tap “Play” and then “Join with a code”.',
+    'round.room.howJoinPicture':
+        'Scan it with the camera. Or tap “Play” in FACT and then “Join with a code”.',
+    'round.room.shareText':
+        'Join our FACT rally! In FACT, tap “Play”, then “Join with a code”. The code is {code}.',
+    'round.room.shareCopied': 'Invitation copied. Paste it into your chat.',
+    'round.room.copyFailed':
+        'Copying didn’t work. Just read the code out loud.',
+    'round.room.inviteMore': 'Someone missing?',
+    'round.room.nobody':
+        'It’s just you so far. Anyone who joins shows up here.',
+    'round.room.joined': '{name} is in.',
+    'round.room.someone': 'Player',
+    'round.room.missing': 'Two teams need one more person.',
+    'round.room.oneTeam': 'Play as one team',
+    'round.room.alone':
+        'You can start on your own. People can still join until half the time is up.',
+    'round.room.ready':
+        'Everyone here? People can still join until half the time is up.',
+    'round.room.waitBody': 'Keep the app open and you’ll see when it starts.',
+    'round.room.leadSilent':
+        '{name} hasn’t been around for a while. You can start too.',
+    'round.room.noLead': 'The host has left. Any of you can start now.',
+    'round.room.tip':
+        'Leave your location on and the questions open by themselves.',
+    'round.room.startNear': 'Starting near',
+    'round.room.showStart': 'Show on the map',
+    'round.room.more': 'More about {name}',
+    'round.room.removeInfo':
+        'Anyone you take out can’t get back in with this code.',
+    'round.room.remove': 'Take out of the round',
+    'round.room.report': 'Report',
+    'round.room.renew': 'New code',
+    'round.room.renewTitle': 'Get a new code?',
+    'round.room.renewBody':
+        'The old one stops working. Everyone who’s in stays in.',
+    'round.room.leave': 'Leave the round',
+    'round.room.leaveTitle': 'Leave the round?',
+    'round.room.leaveBody':
+        'You can come back with the code until half the time is up.',
+    'round.room.leaveLeadBody':
+        'The round stays open and someone else gets to start it. You can come back with the code until half the time is up.',
+    'round.room.cancel': 'Call off the round',
+    'round.room.cancelTitle': 'Call off the round?',
+    'round.room.cancelBody': 'It ends for everyone and the code stops working.',
+    'round.room.cancelConfirm': 'Call it off',
+    'round.room.offline.title': 'No connection',
+    'round.room.offline.body':
+        'This is the last thing we heard. It picks up again once you’re online.',
+    'round.room.cancelled.title': 'The round was called off',
+    'round.room.cancelled.body': 'You can open one yourself any time.',
+    'round.room.expired.title': 'The round has expired',
+    'round.room.expired.body':
+        'A waiting room stays open for three hours. Just open a new one.',
+    'round.room.gone.title': 'This round no longer exists',
+    'round.room.removed.body': 'The host took you out of the round.',
+    'round.room.ok': 'Got it',
+    // Die Rallye mit Freunden (P126, R5). Der Prototyp verspricht an diesen
+    // Stellen etwas anderes oder kennt den Fall nicht.
+    'rally.team.1': 'Lions',
+    'rally.team.2': 'Foxes',
+    'rally.round.loading': 'Loading your round …',
+    'rally.round.needsNet': 'Your round will show up as soon as you’re online.',
+    'rally.round.retry': 'Try again',
+    'rally.round.none': 'You’re not in a round right now.',
+    'rally.sync.offline':
+        'No connection. Keep playing, your answers will be sent later.',
+    'rally.sync.refreshing': 'updating',
+    'rally.sync.update': 'Please update FACT to keep playing.',
+    'rally.time.left': '{n} min left',
+    'rally.time.seconds': '{time} left',
+    'rally.time.five': '5 minutes left',
+    'rally.way.cannotReach': 'We can’t get there',
+    'rally.way.cannotBody':
+        'You’re right there and your phone doesn’t notice? Open the question yourselves. If the place is closed, skip it.',
+    'rally.way.reportedNote':
+        'If you open more than half of the stops this way, there’s no bonus.',
+    'rally.way.skip': 'Skip this stop',
+    'rally.way.skipBody':
+        'You won’t get any points for this stop. That goes for your whole team.',
+    'rally.way.locationOff':
+        'Your location is off. Turn it on and the questions open by themselves.',
+    'rally.way.locationAsk':
+        'With your location, the questions open by themselves. Your friends can’t see it.',
+    'rally.way.mapsFailed': 'Couldn’t open the maps app.',
+    'rally.way.openSettings': 'Open settings',
+    'rally.sent.title': 'Your answer is waiting for a connection',
+    'rally.sent.body':
+        'It will be sent by itself. Feel free to move on, the result will follow.',
+    'rally.sent.secondTry':
+        'If it was wrong, your second try expires once you reach the next stop.',
+    'rally.late.right': 'Stop {n}: correct!',
+    'rally.late.wrong': 'Stop {n}: not quite',
+    'rally.late.open': 'Stop {n} wasn’t right yet. You can try again.',
+    'rally.late.show': 'Show',
+    'rally.late.back': 'Back to the question',
+    'rally.answer.mateWrong': '{name} answered “{answer}”. That wasn’t it.',
+    'rally.answer.wrong': '“{answer}” wasn’t it.',
+    'rally.answer.giveUp': 'Move on without a second try',
+    'rally.answer.lapsed': 'You didn’t use your second try.',
+    'rally.answer.inFact': 'You’ll find out more in the fact.',
+    'rally.answer.toResult': 'See the result',
+    'rally.hint.offline': 'You need a connection for the hint.',
+    'rally.notice.faster':
+        '{name} was faster. {name}’s answer counts for your team.',
+    'rally.notice.ownPhone':
+        'Your other phone had already answered. That one counts.',
+    'rally.notice.movedOn':
+        'Stop {n}: your team had already moved on. Your answer no longer counts.',
+    'rally.notice.notReadable':
+        'Stop {n}: this one needed a number. The answer doesn’t count, but it didn’t cost you a try either.',
+    'rally.notice.tooLate':
+        'One answer arrived after the end. It no longer counts.',
+    'rally.notice.lost':
+        'We couldn’t hand in one of your answers. It doesn’t count.',
+    'rally.notice.ok': 'Got it',
+    'rally.failure.offline': 'No connection. Try again in a moment.',
+    'rally.last.body':
+        'The last answers are still coming in. Your result will be here in a moment.',
+    'rally.last.offline': 'Your result will show up as soon as you’re online.',
+    'rally.done.title': 'All stops done!',
+    'rally.done.body':
+        'The result is final once the other team is done or time runs out.',
+    'rally.done.waiting':
+        'Your last answers are still waiting for a connection. Then you’ll see the result.',
+    'rally.done.finished': 'done',
+    'rally.leave.body':
+        'Your team keeps playing without you. With the code you can come back until the end.',
+    'rally.leave.lastOfTeam':
+        'There’s nobody else left on your team. If you leave, it won’t answer any more questions.',
+    'rally.leave.last':
+        'You’re the only one left. If you leave, the round is over.',
+    'rally.end.button': 'End the round',
+    'rally.end.title': 'End the round for everyone?',
+    'rally.end.body':
+        'Everyone will see the result. Open stops no longer count.',
+    'rally.end.confirm': 'End it',
+    'rally.end.cancel': 'Keep playing',
+    'rally.score.stations': 'Your stops',
+    'rally.score.open': 'open',
+    'rally.score.skipped': 'skipped',
+    'rally.score.wrong': 'wrong',
+    'rally.score.waiting': 'waiting for a connection',
+    'rally.fact.collected': 'Already in your travel book',
+    'rally.fact.archived': 'This fact is no longer available.',
+    'rally.fact.guest': 'With an account you can collect this fact.',
+    'rally.fact.offline': 'The fact will show up as soon as you’re online.',
+    // Das Ergebnis der Runde (P126, R6).
+    'rally.end.timeUp': 'Time ran out.',
+    'rally.end.byLead': 'The round was ended early.',
+    'rally.end.stats.answered': 'Answered',
+    'rally.cancelled.title': 'This round isn’t happening',
+    'rally.cancelled.byLead': 'It was cancelled.',
+    'rally.cancelled.expired': 'Nobody started it in time.',
+    'rally.reward.coins.one': '+1 coin',
+    'rally.reward.coins.other': '+{n} coins',
+    'rally.reward.paid': 'The bonus for your round is in your account.',
+    'rally.reward.claiming': 'The bonus for your round is being added.',
+    'rally.reward.waiting':
+        'The bonus for your round will be added once you’re online.',
+    'rally.reward.none': 'No coins this time',
+    'rally.reward.left': 'You left before the end.',
+    'rally.reward.alone':
+        'You get coins when at least two people are still in at the end.',
+    'rally.reward.tooFew':
+        'You get coins once your team has answered {n} stops.',
+    'rally.reward.tooManyReported':
+        'You opened more than half of the stops with “We’re here”.',
+    'rally.reward.joinedLate':
+        'Your team was already halfway through when you joined.',
+    'rally.reward.alreadyToday':
+        'There’s one bonus a day, and you already had it that day.',
+    'rally.reward.guestTitle': 'Coins come with an account',
+    'rally.reward.guestBody':
+        'With an account you’ll collect facts and coins next time.',
   },
 };
 

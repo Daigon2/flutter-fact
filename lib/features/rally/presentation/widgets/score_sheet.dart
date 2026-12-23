@@ -1,0 +1,144 @@
+/// Die Punkte bis jetzt, `RallyQuickScore` im Prototyp
+/// (`rally-quick.jsx:471-492`), dazu jede Station des Teams.
+library;
+
+import 'package:fact_app/core/localization/app_strings.dart';
+import 'package:fact_app/core/localization/localization_providers.dart';
+import 'package:fact_app/core/theme/colors.dart';
+import 'package:fact_app/core/theme/typography.dart';
+import 'package:fact_app/features/rally/application/current_round.dart';
+import 'package:fact_app/features/rally/application/round_actions.dart';
+import 'package:fact_app/features/rally/domain/entities/round_action.dart';
+import 'package:fact_app/features/rally/domain/entities/round_snapshot.dart';
+import 'package:fact_app/features/rally/presentation/widgets/play_parts.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+/// Zeigt die Punkte. Liefert die Station, deren Ergebnis man sehen will.
+Future<int?> showScoreSheet(BuildContext context) => showModalBottomSheet<int>(
+  context: context,
+  isScrollControlled: true,
+  useSafeArea: true,
+  backgroundColor: context.factColors.surface,
+  builder: (BuildContext context) => const SafeArea(child: _ScoreSheet()),
+);
+
+class _ScoreSheet extends ConsumerWidget {
+  const _ScoreSheet();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final AppStrings strings = ref.watch(appStringsProvider);
+    final RoundSnapshot? round = ref.watch(currentRoundProvider).snapshot;
+    if (round == null) {
+      return const SizedBox.shrink();
+    }
+    return SingleChildScrollView(
+      padding: const EdgeInsets.all(20),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          PlayKicker(strings.text('rally.quick.score.kicker')),
+          const SizedBox(height: 4),
+          PlayTitle(strings.text('rally.quick.score.title'), size: 22),
+          const SizedBox(height: 8),
+          for (final RoundTeam team in round.teams)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 4),
+              child: PlayText(
+                <String>[
+                  if (round.teams.length > 1) teamLabel(strings, team.no).emoji,
+                  if (round.teams.length > 1)
+                    '${teamLabel(strings, team.no).name}:',
+                  strings.plural('rally.quick.score.points', team.points),
+                ].join(' '),
+                isStrong: team.no == round.myTeam,
+              ),
+            ),
+          StationList(
+            round: round,
+            onOpen: (RoundStation station) => context.pop(station.no),
+          ),
+          PlayLink(
+            strings.text('common.close'),
+            onPressed: () => context.pop(),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Die Stationen des Teams mit Stand. Erledigte öffnen ihr Ergebnis.
+class StationList extends ConsumerWidget {
+  /// Erzeugt die Liste.
+  const StationList({required this.round, required this.onOpen, super.key});
+
+  /// Die Runde.
+  final RoundSnapshot round;
+
+  /// Öffnet das Ergebnis einer Station.
+  final ValueChanged<RoundStation> onOpen;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final AppStrings strings = ref.watch(appStringsProvider);
+    final FactColors colors = context.factColors;
+    final Set<int> waiting = <int>{
+      for (final StationAction action
+          in ref.watch(roundActionsProvider).of(round.id))
+        if (action is AnswerStation) action.station,
+    };
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        const SizedBox(height: 12),
+        PlayKicker(strings.text('rally.score.stations')),
+        for (final RoundStation station in round.stations)
+          MergeSemantics(
+            child: InkWell(
+              onTap: station.answers.isEmpty || !station.state.isSettled
+                  ? null
+                  : () => onOpen(station),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 48),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 8),
+                  child: Wrap(
+                    alignment: WrapAlignment.spaceBetween,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    spacing: 12,
+                    children: <Widget>[
+                      Text(
+                        station.place,
+                        style: FactTypography.bodyEmphasis.copyWith(
+                          fontSize: 15,
+                          color: colors.ink,
+                        ),
+                      ),
+                      PlayText(switch (station.state) {
+                        StationState.right => strings.plural(
+                          'rally.quick.score.points',
+                          station.points,
+                        ),
+                        StationState.wrong => strings.text('rally.score.wrong'),
+                        StationState.skipped => strings.text(
+                          'rally.score.skipped',
+                        ),
+                        _ when waiting.contains(station.no) => strings.text(
+                          'rally.score.waiting',
+                        ),
+                        _ => strings.text('rally.score.open'),
+                      }),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+}

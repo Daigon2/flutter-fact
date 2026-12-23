@@ -1,6 +1,8 @@
 /// Kennungen und Orte einer Runde.
 library;
 
+import 'dart:math' as math;
+
 /// Kennung einer Runde.
 final class RoundId {
   /// Erzeugt die Kennung aus dem Wert des Servers.
@@ -47,6 +49,23 @@ final class RoundPoint {
 
   /// Geografische Länge in Grad.
   final double longitude;
+
+  /// Derselbe Ort, auf etwa 100 m genau (E-471).
+  ///
+  /// Für den eigenen Standort, bevor er das Handy verlässt: Wer zu Hause
+  /// startet, soll nicht mit dem Code seine Haustür verraten. Ein festes
+  /// Gitter und kein Zufall, sonst käme die Adresse im Mittel vieler Runden
+  /// wieder heraus.
+  RoundPoint get coarse {
+    const double step = 0.0009;
+    double onGrid(double value, double step) =>
+        double.parse(((value / step).round() * step).toStringAsFixed(6));
+    final double row = onGrid(latitude, step);
+    // Längengrade rücken nach Norden zusammen. Aus der Reihe berechnet, damit
+    // alle Punkte eines Felds dieselbe Weite bekommen.
+    final double width = step / math.max(0.01, math.cos(row * math.pi / 180));
+    return RoundPoint(row, onGrid(longitude, width));
+  }
 
   @override
   bool operator ==(Object other) =>
