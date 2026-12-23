@@ -11,6 +11,7 @@ import 'package:fact_app/features/facts/domain/value_objects/fact_id.dart';
 import 'package:fact_app/features/tours/application/tour_plan.dart';
 import 'package:fact_app/features/tours/application/tour_planning.dart';
 import 'package:fact_app/features/tours/application/tour_position.dart';
+import 'package:fact_app/features/tours/domain/entities/tour_run.dart';
 import 'package:fact_app/features/tours/presentation/tour_camera.dart';
 import 'package:fact_app/features/tours/presentation/tour_marker_images.dart';
 import 'package:fact_app/map/application/map_host_providers.dart';
@@ -65,6 +66,39 @@ List<TourMapPoint> tourPlanPoints(TourPlan plan, {FactId? focus}) {
               : TourMarkerPlace.onSpot,
         ),
       ),
+  ];
+}
+
+/// Die Marken unterwegs: je Stopp eine Nummer neben dem Ballon, dazu die
+/// Fahne. Stopps ohne Fakt in [facts] fehlen.
+List<TourMapPoint> tourRunPoints(TourRun run, Map<int, Fact> facts) {
+  final int? due = run.nextStopIndex;
+  return <TourMapPoint>[
+    (
+      id: 'start',
+      at: run.start.position,
+      marker: (
+        number: null,
+        look: TourMarkerLook.open,
+        place: TourMarkerPlace.onSpot,
+      ),
+    ),
+    for (final (int index, TourRunStop stop) in run.stops.indexed)
+      if (facts[stop.factId] case final Fact fact)
+        (
+          id: '${stop.factId}',
+          at: tourStopPosition(fact),
+          marker: (
+            number: index + 1,
+            look: switch (stop.state) {
+              TourStopState.reached => TourMarkerLook.done,
+              TourStopState.skipped => TourMarkerLook.skipped,
+              TourStopState.open when index == due => TourMarkerLook.chosen,
+              TourStopState.open => TourMarkerLook.open,
+            },
+            place: TourMarkerPlace.besideBalloon,
+          ),
+        ),
   ];
 }
 

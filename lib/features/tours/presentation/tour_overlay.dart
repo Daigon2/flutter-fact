@@ -6,6 +6,7 @@ import 'package:fact_app/features/tours/application/active_tour_providers.dart';
 import 'package:fact_app/features/tours/application/tour_on_map.dart';
 import 'package:fact_app/features/tours/application/tour_planning.dart';
 import 'package:fact_app/features/tours/presentation/tour_map_layer.dart';
+import 'package:fact_app/features/tours/presentation/tour_underway.dart';
 import 'package:fact_app/features/tours/presentation/widgets/tour_route_sheet.dart';
 import 'package:fact_app/features/tours/presentation/widgets/tour_start_options.dart';
 import 'package:fact_app/features/tours/presentation/widgets/tour_start_sheet.dart';
@@ -21,6 +22,8 @@ class TourOverlay extends ConsumerWidget {
     required this.onClose,
     required this.onPickOnMap,
     required this.onAskLocation,
+    required this.onPlanAgain,
+    this.map = const TourMapLink(),
     super.key,
   });
 
@@ -36,8 +39,21 @@ class TourOverlay extends ConsumerWidget {
   /// Fragt nach dem Standort oder öffnet die Einstellungen.
   final VoidCallback onAskLocation;
 
+  /// Wählt „Rundgang“ und öffnet das Planungsblatt.
+  final VoidCallback onPlanAgain;
+
+  /// Was die übrige Karte unterwegs beiträgt.
+  final TourMapLink map;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    if (ref.watch(tourUnderwayProvider)) {
+      return TourUnderway(
+        map: map,
+        onPlanAgain: onPlanAgain,
+        onAskLocation: onAskLocation,
+      );
+    }
     if (!isPlanning) {
       return const SizedBox.shrink();
     }

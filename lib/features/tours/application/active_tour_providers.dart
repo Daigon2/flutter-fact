@@ -4,6 +4,7 @@ library;
 import 'dart:async';
 
 import 'package:fact_app/core/async/detached_work.dart';
+import 'package:fact_app/core/lifecycle/app_foreground.dart';
 import 'package:fact_app/features/facts/application/collected_facts_providers.dart';
 import 'package:fact_app/features/facts/application/fact_providers.dart';
 import 'package:fact_app/features/facts/application/fact_topic.dart';
@@ -75,10 +76,18 @@ final class TourProposed extends ActiveTour {
 /// Ein laufender oder gerade beendeter Rundgang, siehe [TourRun.phase].
 final class TourRunning extends ActiveTour {
   /// Erzeugt den Zustand.
-  const TourRunning(this.run);
+  const TourRunning(this.run, {this.isResumed = false, this.isAsking = false});
 
   /// Der Rundgang.
   final TourRun run;
+
+  /// Ob er aus dem Speicher kommt und seitdem kein Stopp dran war. Dann steht
+  /// „Weiter bei Stopp 4“ da (U5).
+  final bool isResumed;
+
+  /// Ob die Frage offen ist, ob es nach über einem Tag weitergeht. Bis zur
+  /// Antwort zählt keine Ortung, sonst wäre sie nach einer Sekunde weg (U10).
+  final bool isAsking;
 }
 
 /// Was [ActiveTourNotifier.setOff] bewirkt hat. Nicht losgegangen heißt neu
@@ -124,6 +133,11 @@ class ActiveTourNotifier extends Notifier<ActiveTour?> {
       })
       ..listen(collectedFactsProvider, (_, List<FactId> next) {
         _onCollection(next);
+      })
+      ..listen(appForegroundProvider, (_, bool isShown) {
+        if (isShown) {
+          _checkDeadlines();
+        }
       });
 
     if (kept != null) {
@@ -155,6 +169,26 @@ class ActiveTourNotifier extends Notifier<ActiveTour?> {
   }
 
   DateTime get _now => ref.read(tourClockProvider)();
+
+  /// Die App ist wieder da. Ohne diese Prüfung bliebe ein alter Stand mit
+  /// seinem Ort liegen, bis jemand die App ganz beendet.
+  void _checkDeadlines() {
+    final ActiveTour? tour = stateOrNull;
+    if (tour == null) {
+      return;
+    }
+    if (_toSaved(tour).isExpiredAt(_now)) {
+      finish();
+    } else if (tour is TourRunning) {
+      state = _asked(tour);
+    }
+  }
+
+  /// [tour] mit der Frage, ob es weitergeht, wenn sie fällig ist.
+  TourRunning _asked(TourRunning tour) =>
+      !tour.isAsking && tour.run.needsConfirmationAt(_now)
+      ? TourRunning(tour.run, isResumed: tour.isResumed, isAsking: true)
+      : tour;
 
   /// Zeigt [plan] als Vorschlag und merkt ihn. Während eines Rundgangs
   /// passiert nichts, der muss erst beendet sein.
@@ -220,6 +254,11 @@ class ActiveTourNotifier extends Notifier<ActiveTour?> {
     if (current is! TourRunning || !isUsableForWalking(accuracyInMeters)) {
       return;
     }
+    final TourRunning asked = _asked(current);
+    if (asked.isAsking) {
+      state = asked;
+      return;
+    }
     final MapPosition? anchor = _anchor;
     final WalkedStep step = walkedStep(
       anchor: anchor,
@@ -246,13 +285,22 @@ class ActiveTourNotifier extends Notifier<ActiveTour?> {
   /// „Weitergehen“ nach der Frage, ob es weitergeht.
   void continueWalking() => _apply(const TourContinued());
 
-  /// Beendet den Rundgang, das Ergebnis bleibt bis [finish]. Geht auch ohne
-  /// Verbindung, solange der Rundgang noch auf Fakten wartet.
+  /// Beendet den Rundgang, das Ergebnis bleibt bis [finish]. Wer keinen Stopp
+  /// erreicht hat, bekommt keines (U13). Geht auch ohne Verbindung, solange der
+  /// Rundgang noch auf Fakten wartet.
   void end() {
-    if (state case TourWaiting(saved: SavedTourRun(:final TourRun run))) {
-      _set(TourRunning(run.apply(const TourEnded(), _now)));
+    final TourRun? run = switch (state) {
+      TourWaiting(saved: SavedTourRun(:final TourRun run)) => run,
+      TourRunning(:final TourRun run) => run,
+      _ => null,
+    };
+    if (run == null) {
+      return;
+    }
+    if (run.reachedCount == 0) {
+      finish();
     } else {
-      _apply(const TourEnded());
+      _set(TourRunning(run.apply(const TourEnded(), _now)));
     }
   }
 
@@ -321,7 +369,7 @@ class ActiveTourNotifier extends Notifier<ActiveTour?> {
           ),
         );
       case TourWaiting(saved: SavedTourRun(:final TourRun run)):
-        state = TourRunning(run);
+        state = _asked(TourRunning(run, isResumed: true));
         _apply(TourFactsLoaded(stops.keys.toSet()));
         _onCollection(ref.read(collectedFactsProvider));
       case TourRunning():
@@ -356,10 +404,20 @@ class ActiveTourNotifier extends Notifier<ActiveTour?> {
   );
 
   void _apply(TourEvent event) {
-    if (state case TourRunning(:final TourRun run)) {
+    if (state case TourRunning(
+      :final TourRun run,
+      :final bool isResumed,
+      :final bool isAsking,
+    )) {
       final TourRun next = run.apply(event, _now);
       if (!identical(next, run)) {
-        _set(TourRunning(next));
+        _set(
+          TourRunning(
+            next,
+            isResumed: isResumed && next.nextStopIndex == run.nextStopIndex,
+            isAsking: isAsking && event is! TourContinued,
+          ),
+        );
       }
     }
   }

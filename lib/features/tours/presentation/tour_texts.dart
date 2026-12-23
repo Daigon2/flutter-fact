@@ -3,9 +3,12 @@ library;
 
 import 'package:fact_app/core/localization/app_language.dart';
 import 'package:fact_app/core/localization/app_strings.dart';
+import 'package:fact_app/core/localization/distance_text.dart';
 import 'package:fact_app/features/facts/application/fact_category.dart';
 import 'package:fact_app/features/facts/application/fact_topic.dart';
+import 'package:fact_app/features/facts/application/viewing_guide.dart';
 import 'package:fact_app/features/facts/domain/entities/fact.dart';
+import 'package:fact_app/features/tours/application/tour_guide.dart';
 import 'package:fact_app/features/tours/application/tour_plan.dart';
 import 'package:fact_app/features/tours/application/tour_start_spots.dart';
 import 'package:fact_app/features/tours/domain/value_objects/tour_start.dart';
@@ -54,6 +57,21 @@ String? tourStopHook(Fact fact, AppLanguage language) {
               (language == AppLanguage.fallback ? fact.content.hook : null))
           ?.trim();
   return hook == null || hook.isEmpty ? null : hook;
+}
+
+/// „240 m, Richtung Nordosten“, ohne Richtung nur die Entfernung.
+String tourWayText(TourWay way, AppStrings strings) {
+  final String distance = distanceText(way.meters, strings.language);
+  return switch (way.bearing) {
+    null => distance,
+    final double bearing => strings.text(
+      'walk.direction',
+      params: <String, String>{
+        'distance': distance,
+        'direction': strings.text('puzzle.compass.${compassPointOf(bearing)}'),
+      },
+    ),
+  };
 }
 
 /// Die Zusammenfassung eines Vorschlags: Stopps, Kilometer, Minuten.

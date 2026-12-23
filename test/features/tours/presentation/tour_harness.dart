@@ -22,6 +22,7 @@ import 'package:fact_app/features/tours/application/tour_planning.dart';
 import 'package:fact_app/features/tours/application/tour_position.dart';
 import 'package:fact_app/features/tours/data/key_value_active_tour_store.dart';
 import 'package:fact_app/features/tours/presentation/tour_overlay.dart';
+import 'package:fact_app/features/tours/presentation/tour_underway.dart';
 import 'package:fact_app/features/tours/presentation/widgets/tour_start_options.dart';
 import 'package:fact_app/kernel/city_id.dart';
 import 'package:fact_app/map/application/map_host_providers.dart';
@@ -53,6 +54,9 @@ class TourHarness {
   /// Was „Auf der Karte antippen“ ergibt.
   TourPickedStart? picked;
 
+  /// Was die übrige Karte beiträgt.
+  TourMapLink Function() link = () => const TourMapLink();
+
   /// Was der Rundgang nach außen gemeldet hat.
   final List<String> events = <String>[];
 
@@ -76,6 +80,7 @@ class TourHarness {
 
   Future<void> locate(WidgetTester tester, TourFix? fix) async {
     container.read(_fix.notifier).set(fix);
+    await tester.pump();
     await tester.pump();
   }
 
@@ -161,6 +166,8 @@ class TourHarness {
                     return picked;
                   },
                   onAskLocation: () => events.add('ask'),
+                  onPlanAgain: () => events.add('plan'),
+                  map: link(),
                 ),
               ],
             ),

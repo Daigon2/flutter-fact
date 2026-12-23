@@ -20,6 +20,7 @@ class TourStopLine extends ConsumerWidget {
     required this.mark,
     required this.fact,
     required this.distance,
+    this.inks,
     super.key,
   });
 
@@ -31,6 +32,10 @@ class TourStopLine extends ConsumerWidget {
 
   /// Die Entfernung oder ein Wort zum Stand.
   final String distance;
+
+  /// Die Farben von Anreißer und Entfernung auf der grünen Karte. Sonst gelten
+  /// die der Blätter.
+  final ({Color hook, Color distance})? inks;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -48,16 +53,18 @@ class TourStopLine extends ConsumerWidget {
               ? distance
               : '${FactCategory.ofId(fact.categoryId).emoji} '
                     '${tourStopCategory(fact, strings)} · $distance',
-          style: hook == null
-              ? tourHeading(colors, size: 14)
-              : tourText(colors, size: 12),
+          style:
+              (hook == null
+                      ? tourHeading(colors, size: 14)
+                      : tourText(colors, size: 12))
+                  .copyWith(color: inks?.distance),
         ),
         if (hook != null)
           Text(
             hook,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
-            style: tourHeading(colors, size: 14),
+            style: tourHeading(colors, size: 14).copyWith(color: inks?.hook),
           ),
       ],
     );

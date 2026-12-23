@@ -34,6 +34,13 @@ class ToursOnMainMap extends ConsumerWidget {
     if (!ref.watch(tourIsOnProvider)) {
       return const SizedBox.shrink();
     }
+    // Losgegangen: Der Umschalter ist weg, und nach dem Ende soll die normale
+    // Karte dastehen.
+    ref.listen(tourUnderwayProvider, (_, bool isUnderway) {
+      if (isUnderway) {
+        _explore(ref);
+      }
+    });
     ref.listen(mapModeProvider, (_, MapMode mode) {
       if (mode == MapMode.tour) {
         ref.read(tourPlanningProvider.notifier).open();
@@ -43,6 +50,8 @@ class ToursOnMainMap extends ConsumerWidget {
       isPlanning: ref.watch(mapModeProvider) == MapMode.tour,
       onClose: () => _explore(ref),
       onPickOnMap: onPickOnMap,
+      onPlanAgain: () =>
+          ref.read(mapModeProvider.notifier).select(MapMode.tour),
       onAskLocation: () =>
           reportDetached(_askLocation(ref), origin: 'tours.ask_location'),
     );
