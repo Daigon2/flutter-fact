@@ -398,7 +398,8 @@ class _Answering extends ConsumerWidget {
           _Message(text: strings.text('puzzle.signInHint')),
           PrimaryButton(
             key: PuzzleView.signInKey,
-            label: strings.text('auth.signIn'),
+            // P121, E-505: wer hier ohne Konto steht, hat meist keins.
+            label: strings.text('auth.createAccount'),
             onPressed: view.onSignIn,
           ),
           _SkipButton(onSkip: view.onSkip),

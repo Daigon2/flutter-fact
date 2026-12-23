@@ -463,7 +463,7 @@ void main() {
   });
 
   group('Konto', () {
-    testWidgets('ein Gast sieht die Frage und den Weg zur Anmeldung', (
+    testWidgets('ein Gast sieht die Frage und den Weg zum Konto (P121)', (
       tester,
     ) async {
       account = null;
@@ -473,6 +473,8 @@ void main() {
       expect(find.text(_text.question), findsOneWidget);
       expect(find.byKey(PuzzleAnswerInput.fieldKey), findsNothing);
       expect(find.byKey(PuzzleHintPanel.buttonKey), findsNothing);
+      expect(find.text('Konto erstellen'), findsOneWidget);
+      expect(find.text('Anmelden'), findsNothing);
       await tester.tap(find.byKey(PuzzleView.signInKey));
       expect(signIns, 1);
     });

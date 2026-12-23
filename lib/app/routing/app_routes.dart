@@ -1103,8 +1103,9 @@ class FactPuzzleRoute extends GoRouteData with $FactPuzzleRoute {
     puzzleId: puzzleId,
     number: number,
     onClose: () => _closeToMap(context),
+    // P121: zuerst zum neuen Konto, dort geht es auch zur Anmeldung.
     onSignIn: () =>
-        unawaited(const LoginRoute(returnToOrigin: true).push<void>(context)),
+        unawaited(const SignupRoute(returnToOrigin: true).push<void>(context)),
   );
 }
 
@@ -1170,8 +1171,9 @@ class HuntPuzzleRoute extends GoRouteData with $HuntPuzzleRoute {
   Widget build(BuildContext context, GoRouterState state) => HuntPuzzlePage(
     stopIndex: stopIndex,
     onClose: () => _closeToMap(context),
+    // P121: zuerst zum neuen Konto, dort geht es auch zur Anmeldung.
     onSignIn: () =>
-        unawaited(const LoginRoute(returnToOrigin: true).push<void>(context)),
+        unawaited(const SignupRoute(returnToOrigin: true).push<void>(context)),
     onShowResult: () => const ChallengesRoute().go(context),
   );
 }
