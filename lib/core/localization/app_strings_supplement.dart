@@ -250,22 +250,12 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
         'Der Benutzername wird noch geprüft. Versuch es gleich noch einmal.',
     'signup.errUsername':
         'Der Benutzername passt noch nicht. Der Grund steht am Feld.',
-    // Die Aktennummer im Kopfbereich der Fakt-Akte,
-    // `screen-fact.jsx:367`: `Akte #{fact.nr || fact.id}`. Der Text steht
-    // dort wörtlich im JSX und nicht in `translations.jsx`, also kein
-    // `t()`-Aufruf und kein Schlüssel.
-    //
-    // Die Quelle hat nur diese eine Fassung und zeigt sie auch im
-    // englischen Modus deutsch. Der Neubau nicht: ein hartcodierter
-    // deutscher Text der Quelle ist ein Defekt und keine Vorlage (E-61),
-    // die englische Karte trägt „File #{nr}". Bekommt die PWA den
-    // Schlüssel selbst, meldet `tool/generate_i18n.dart` es und beide
-    // Einträge fallen ersatzlos weg.
-    //
-    // Der Platzhalter heißt `{nr}` wie die Spalte `facts.nr`, aus der der
-    // Wert im Regelfall kommt. Ist sie leer, setzt die Aufrufstelle die
-    // Kennung ein, wie `|| fact.id` in der Quelle.
-    'fact.fileNumber': 'Akte #{nr}',
+    // Der Kopf einer Geschichte ohne eigenes Bild (J172). Die Zeile sagt, was
+    // das Foto zeigt, damit es niemand für ein Bild des Ortes hält.
+    'fact.head.viewOver': 'Blick über {city}',
+    'fact.head.photoOf': 'Foto aus {city}',
+    // Nur für Bildschirmleser.
+    'fact.head.pictureLabel': 'Bild: {what}',
 
     // ── Rätsel-Sheet, `puzzle-sheet.jsx` ───────────────────────────────
     //
@@ -1681,9 +1671,9 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'signup.errUsername':
         'That username doesn’t work yet. You’ll find the reason next to the '
         'field.',
-    // Übersetzt, obwohl die Quelle auch hier deutsch zeigt: siehe den
-    // deutschen Eintrag `fact.fileNumber` (E-61).
-    'fact.fileNumber': 'File #{nr}',
+    'fact.head.viewOver': 'View over {city}',
+    'fact.head.photoOf': 'Photo of {city}',
+    'fact.head.pictureLabel': 'Picture: {what}',
     'puzzle.section.title': 'Riddles for this place',
     'puzzle.signInHint':
         'With an account you can solve riddles and earn coins.',
