@@ -26,13 +26,21 @@ double longestWordWidth(BuildContext context, String text, TextStyle style) {
 /// Für Überschriften bei sehr großer Schrift auf schmalen Geräten.
 class WholeWordText extends StatelessWidget {
   /// Erzeugt den Text.
-  const WholeWordText(this.text, {required this.style, super.key});
+  const WholeWordText(
+    this.text, {
+    required this.style,
+    this.textAlign,
+    super.key,
+  });
 
   /// Der Text.
   final String text;
 
   /// Sein Stil, [TextStyle.fontSize] muss gesetzt sein.
   final TextStyle style;
+
+  /// Die Ausrichtung.
+  final TextAlign? textAlign;
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
@@ -43,6 +51,7 @@ class WholeWordText extends StatelessWidget {
       return Text(
         text,
         style: style,
+        textAlign: textAlign,
         textScaler: needed <= constraints.maxWidth
             ? null
             : TextScaler.linear(0.98 * scale * constraints.maxWidth / needed),

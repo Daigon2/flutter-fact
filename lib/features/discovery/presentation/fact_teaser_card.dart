@@ -238,7 +238,7 @@ class FactTeaserCard extends StatelessWidget {
           _header(),
           // `marginBottom: 8` der Kopfzeile, `:2016`.
           const SizedBox(height: 8),
-          _body(),
+          _body(context),
           if (wayLength case final String length) _wayLength(length),
           _pill(),
         ],
@@ -355,10 +355,11 @@ class FactTeaserCard extends StatelessWidget {
           '$coins 🪙',
           maxLines: 1,
           // `JetBrains Mono, 9.5, 700, letterSpacing .18em`, Akzentfarbe.
+          // Hier 11 wie die Kategorie daneben (P123).
           style: FactTypography.mono.copyWith(
-            fontSize: 9.5,
+            fontSize: 11,
             fontWeight: FontWeight.w700,
-            letterSpacing: 9.5 * 0.18,
+            letterSpacing: 11 * 0.18,
             color: FactTeaserPalette.accent,
             shadows: const <Shadow>[FactTeaserPalette.coinShadow],
           ),
@@ -407,28 +408,35 @@ class FactTeaserCard extends StatelessWidget {
   );
 
   /// Ballonkopf und Zeile, `:2036-2047`.
-  Widget _body() => Row(
-    children: <Widget>[
-      _balloonHead(),
-      const SizedBox(width: bodyGap),
-      Expanded(
-        child: Text(
-          line,
-          // `WebkitLineClamp: 2`.
-          maxLines: wholeLine ? null : 2,
-          overflow: wholeLine ? null : TextOverflow.ellipsis,
-          // `Nunito, 900, 14, lineHeight 1.25, letterSpacing -0.005em`.
-          style: FactTypography.emphasis.copyWith(
-            fontSize: 14,
-            height: 1.25,
-            letterSpacing: 14 * -0.005,
-            color: const Color(0xFFFFFFFF),
-            shadows: const <Shadow>[FactTeaserPalette.lineShadow],
+  ///
+  /// Bei großer Schrift ohne Grenze: zwei Zeilen reichten dort nur für ein
+  /// paar Wörter (E-349).
+  Widget _body(BuildContext context) {
+    final bool whole =
+        wholeLine || MediaQuery.textScalerOf(context).scale(10) > 14;
+    return Row(
+      children: <Widget>[
+        _balloonHead(),
+        const SizedBox(width: bodyGap),
+        Expanded(
+          child: Text(
+            line,
+            // `WebkitLineClamp: 2`.
+            maxLines: whole ? null : 2,
+            overflow: whole ? null : TextOverflow.ellipsis,
+            // `Nunito, 900, 14, lineHeight 1.25, letterSpacing -0.005em`.
+            style: FactTypography.emphasis.copyWith(
+              fontSize: 14,
+              height: 1.25,
+              letterSpacing: 14 * -0.005,
+              color: const Color(0xFFFFFFFF),
+              shadows: const <Shadow>[FactTeaserPalette.lineShadow],
+            ),
           ),
         ),
-      ),
-    ],
-  );
+      ],
+    );
+  }
 
   /// `NFBBalloonHead` mit `size={40} ring={false}` (`:1981-1991`, `:6001`):
   /// Kreis in Kategoriefarbe, 2 px Rand in der dunklen Kategoriefarbe,

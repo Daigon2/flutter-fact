@@ -4,6 +4,7 @@ import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
+import 'package:fact_app/core/widgets/longest_word.dart';
 import 'package:fact_app/core/widgets/primary_button.dart';
 import 'package:fact_app/features/challenges/application/hunt_run.dart';
 import 'package:fact_app/features/facts/application/collected_facts_providers.dart';
@@ -69,7 +70,7 @@ class HuntResultView extends ConsumerWidget {
                   ),
                 ),
                 const SizedBox(height: 8),
-                Text(
+                WholeWordText(
                   strings.text('hunt.result.title'),
                   textAlign: TextAlign.center,
                   style: FactTypography.emphasis.copyWith(

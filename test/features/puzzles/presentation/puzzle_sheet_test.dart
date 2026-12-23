@@ -95,8 +95,16 @@ void main() {
     return closed;
   }
 
+  /// Der Text hinter [key], auch wenn der Schlüssel an einer Hülle sitzt
+  /// (`WholeWordText` um die Typbeschriftung).
+  Finder textAt(Key key) => find.descendant(
+    of: find.byKey(key),
+    matching: find.byType(Text),
+    matchRoot: true,
+  );
+
   TextStyle styleOf(WidgetTester tester, Key key) =>
-      tester.widget<Text>(find.byKey(key)).style!;
+      tester.widget<Text>(textAt(key)).style!;
 
   /// Alle gezeichneten Absätze des Sheets mit ihrem Rechteck.
   ///
@@ -166,7 +174,7 @@ void main() {
         '👆',
       );
       expect(
-        tester.widget<Text>(find.byKey(PuzzleSheet.typeLabelKey)).data,
+        tester.widget<Text>(textAt(PuzzleSheet.typeLabelKey)).data,
         stringsOf().text('puzzle.type.tap'),
       );
     });
@@ -879,41 +887,37 @@ void main() {
       }
     }
 
-    testWidgets('die Typbeschriftung darf umbrechen statt abzuschneiden', (
-      tester,
-    ) async {
-      // Gegenprobe zu einem `maxLines: 1` mit `TextOverflow.ellipsis`, das
-      // jemand später „gegen den Überlauf" einbaut. Die Quelle setzt beides
-      // nicht (`puzzle-sheet.jsx:152`), und ein Auslassungszeichen wäre keine
-      // Ausnahme und kein Überlauf, es fiele also sonst niemandem auf
-      // (Muster 6).
-      useTextScale(tester, 2);
-      await pumpSheet(
-        tester,
-        puzzle: puzzleFixture(type: 'kombi'),
-        size: const Size(360, 640),
-      );
+    testWidgets(
+      'die Typbeschriftung bleibt ganz und wird nicht abgeschnitten',
+      (tester) async {
+        // Gegenprobe zu einem `maxLines: 1` mit `TextOverflow.ellipsis`, das
+        // jemand später „gegen den Überlauf" einbaut. Die Quelle setzt beides
+        // nicht (`puzzle-sheet.jsx:152`), und ein Auslassungszeichen wäre keine
+        // Ausnahme und kein Überlauf, es fiele also sonst niemandem auf
+        // (Muster 6).
+        useTextScale(tester, 2);
+        await pumpSheet(
+          tester,
+          puzzle: puzzleFixture(type: 'kombi'),
+          size: const Size(360, 640),
+        );
 
-      final RenderParagraph label = tester.renderObject<RenderParagraph>(
-        find.byKey(PuzzleSheet.typeLabelKey),
-      );
-      expect(label.didExceedMaxLines, isFalse);
-      expect(
-        label
-            .getBoxesForSelection(
-              TextSelection(
-                baseOffset: 0,
-                extentOffset: label.text.toPlainText().length,
-              ),
-            )
-            .map((TextBox box) => box.top)
-            .toSet()
-            .length,
-        greaterThan(1),
-        reason:
-            'bei doppelter Systemschrift muss "Kombinations-Rätsel" '
-            'umbrechen, sonst prüft die Zusicherung darüber nichts',
-      );
-    });
+        final RenderParagraph label = tester.renderObject<RenderParagraph>(
+          find.descendant(
+            of: find.byKey(PuzzleSheet.typeLabelKey),
+            matching: find.byType(RichText),
+          ),
+        );
+        expect(label.didExceedMaxLines, isFalse);
+        // Seit P123 wird sie nur so weit kleiner, dass das längste Wort ganz
+        // bleibt. Vorher brach „Kombinations-Rätsel“ mitten im Wort.
+        expect(
+          label.size.width,
+          greaterThanOrEqualTo(
+            label.getMinIntrinsicWidth(double.infinity) - 0.5,
+          ),
+        );
+      },
+    );
   });
 }

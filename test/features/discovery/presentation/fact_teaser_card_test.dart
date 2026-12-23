@@ -140,6 +140,28 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets('bei großer Schrift steht der ganze Satz da (E-349)', (
+      tester,
+    ) async {
+      tester.view
+        ..physicalSize = const Size(320 * 3, 800 * 3)
+        ..devicePixelRatio = 3;
+      addTearDown(tester.view.reset);
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await pumpCard(
+        tester,
+        line: 'Hier stand einmal ein Tor, durch das niemand gehen durfte.',
+      );
+      expect(
+        tester
+            .renderObject<RenderParagraph>(find.textContaining('Hier stand'))
+            .didExceedMaxLines,
+        isFalse,
+      );
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('bei Schrift 2.0 auf 320 Pixeln läuft nichts über', (
       tester,
     ) async {

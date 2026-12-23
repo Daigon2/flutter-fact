@@ -6,6 +6,7 @@ import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/readable_ink.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/css_gradient_geometry.dart';
+import 'package:fact_app/core/widgets/longest_word.dart';
 import 'package:fact_app/features/puzzles/domain/entities/puzzle.dart';
 import 'package:fact_app/features/puzzles/presentation/puzzle_type_look.dart';
 import 'package:flutter/material.dart';
@@ -441,7 +442,7 @@ class PuzzleSheet extends ConsumerWidget {
         ),
         // `marginTop: 2`, `:152`.
         const SizedBox(height: 2),
-        Text(
+        WholeWordText(
           typeLabel,
           key: typeLabelKey,
           style: FactTypography.emphasis.copyWith(

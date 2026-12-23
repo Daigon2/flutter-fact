@@ -205,6 +205,7 @@ void main() {
       UncontrolledProviderScope(
         container: container,
         child: MaterialApp(
+          theme: FactTheme.light(),
           home: Stack(
             fit: StackFit.expand,
             children: <Widget>[
