@@ -1606,9 +1606,11 @@ void main() {
 
         expect(find.byType(HuntPauseView), findsNothing);
         expect(
-          find.textContaining(
-            RegExp(r'etwa 1\d\d Minuten zu Fuß.* 30 Minuten'),
-          ),
+          find.textContaining(RegExp(r'ersten Station sind es etwa 1\d\d')),
+          findsOneWidget,
+        );
+        expect(
+          find.textContaining('zu deinen 30 Minuten dazu'),
           findsOneWidget,
         );
         await tapAt(

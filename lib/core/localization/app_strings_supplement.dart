@@ -377,9 +377,9 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'hunt.pill.nearStop': 'Fast da. Geh noch etwas näher heran.',
     // Wer weit weg steht, erfährt es vor dem Start (E-526).
     'hunt.spot.nearestStory': 'Nächste Geschichte {d} entfernt',
-    'hunt.farStart.title': 'Bis zur ersten Station ist es weit',
+    'hunt.farStart.title': 'Bis zur ersten Station sind es etwa {n} Minuten',
     'hunt.farStart.text':
-        'Vom Startpunkt aus sind es etwa {n} Minuten zu Fuß. Sie kommen zu deinen {m} Minuten dazu.',
+        'So lange gehst du vom Startpunkt aus zu Fuß. Das kommt zu deinen {m} Minuten dazu.',
     'hunt.farStart.go': 'Trotzdem starten',
     'hunt.farStart.other': 'Anderen Startpunkt wählen',
     // Kopf des Assistenten. Erst die Schwierigkeit, dann die Dauer (E-524).
@@ -1714,9 +1714,9 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'hunt.toStation': 'On to stop {n}',
     'hunt.pill.nearStop': 'Almost there. Walk a little closer.',
     'hunt.spot.nearestStory': 'Nearest story {d} away',
-    'hunt.farStart.title': 'The first stop is a long way off',
+    'hunt.farStart.title': 'The first stop is about {n} minutes away',
     'hunt.farStart.text':
-        'From your starting point it is about {n} minutes on foot. That comes on top of your {m} minutes.',
+        'That is the walk from your starting point. It comes on top of your {m} minutes.',
     'hunt.farStart.go': 'Start anyway',
     'hunt.farStart.other': 'Choose another starting point',
     'challenge.step.both': 'How hard, how long?',

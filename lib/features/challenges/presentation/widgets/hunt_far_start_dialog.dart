@@ -64,7 +64,10 @@ class HuntFarStartDialog extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
               WholeWordText(
-                strings.text('hunt.farStart.title'),
+                strings.text(
+                  'hunt.farStart.title',
+                  params: <String, String>{'n': '$walkMinutes'},
+                ),
                 style: FactTypography.heading.copyWith(
                   fontSize: 20,
                   color: colors.ink,
@@ -74,10 +77,7 @@ class HuntFarStartDialog extends StatelessWidget {
               WholeWordText(
                 strings.text(
                   'hunt.farStart.text',
-                  params: <String, String>{
-                    'n': '$walkMinutes',
-                    'm': '$huntMinutes',
-                  },
+                  params: <String, String>{'m': '$huntMinutes'},
                 ),
                 style: FactTypography.bodyText.copyWith(
                   fontSize: 15,
