@@ -332,6 +332,34 @@ class FactAuthorLine extends StatelessWidget {
   );
 }
 
+/// Ein Schild wie „Stopp 2 von 9“ über dem Titel.
+class FactTourNote extends StatelessWidget {
+  /// Erzeugt es.
+  const FactTourNote(this.text, {super.key});
+
+  /// Die Aufschrift.
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => DecoratedBox(
+    decoration: const ShapeDecoration(
+      color: Color(0xFF006B5E),
+      shape: StadiumBorder(),
+    ),
+    child: Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+      child: Text(
+        text,
+        style: FactTypography.heading.copyWith(
+          fontSize: 13,
+          height: 1.3,
+          color: Colors.white,
+        ),
+      ),
+    ),
+  );
+}
+
 /// Die Schrift eines Absatzes, `:407`.
 TextStyle factParagraphStyle(FactDetailPalette palette) => FactTypography
     .bodyText

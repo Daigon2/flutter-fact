@@ -118,6 +118,21 @@ FactArrivalHold? factArrivalHoldOf({
   return null;
 }
 
+/// Wer von mehreren Fakten im Radius zuerst aufspringt. Früher gewinnt.
+///
+/// Auf einem Rundgang soll der Stopp aufgehen und nicht der Nachbar, der
+/// zufällig einen Meter näher liegt (P125).
+enum FactArrivalPreference {
+  /// Der Stopp, der dran ist.
+  dueStop,
+
+  /// Ein anderer offener Stopp.
+  openStop,
+
+  /// Alles Übrige, auch ausgelassene Stopps.
+  none,
+}
+
 /// Ein Fakt, der aufspringen dürfte, mit seiner Entfernung.
 ///
 /// „Dürfte“ heißt: noch nicht gesammelt und mit lesbarer Kennung. Das
@@ -127,6 +142,7 @@ final class FactArrivalCandidate {
   const FactArrivalCandidate({
     required this.factId,
     required this.distanceInMeters,
+    this.preference = FactArrivalPreference.none,
   });
 
   /// Die Kennung des Fakts.
@@ -134,6 +150,14 @@ final class FactArrivalCandidate {
 
   /// Die Entfernung vom Nutzer.
   final double distanceInMeters;
+
+  /// Ob er vor den anderen drankommt.
+  final FactArrivalPreference preference;
+
+  /// Erst der Vorrang, dann die Entfernung.
+  bool _goesBefore(FactArrivalCandidate other) => preference == other.preference
+      ? distanceInMeters < other.distanceInMeters
+      : preference.index < other.preference.index;
 }
 
 /// Das Ergebnis eines Scans.
@@ -191,6 +215,12 @@ final class FactArrivals {
     );
   }
 
+  /// Nimmt [factIds] die Vormerkung.
+  FactArrivals forget(Set<String> factIds) => FactArrivals._(
+    armed,
+    Set<String>.unmodifiable(_handled.difference(factIds)),
+  );
+
   /// Ein Scan über [candidates], die schon an allen Sperren vorbei sind.
   ///
   /// 1. Gesucht wird unter den nicht vorgemerkten Kandidaten im Radius, der
@@ -201,33 +231,37 @@ final class FactArrivals {
   /// 3. **Keine Kette am selben Fleck:** springt einer auf, wird **alles** im
   ///    Radius vorgemerkt, nicht nur er (`:2389`). Der Rescan 600 ms nach dem
   ///    Schließen findet den Nachbarn deshalb nicht mehr.
+  ///    Ein Stopp des Rundgangs merkt nur sich selbst vor. Er ging nur wegen
+  ///    des Vorrangs auf, der Nachbar soll danach noch drankommen (P125).
   /// 4. Wovon man sich entfernt hat, wird frei ([release]).
   FactArrivalStep scan(Iterable<FactArrivalCandidate> candidates) {
     final FactArrivals current = release(candidates);
     final List<String> inRange = <String>[];
-    String? nearest;
-    double nearestDistance = double.infinity;
+    FactArrivalCandidate? first;
     for (final FactArrivalCandidate candidate in candidates) {
       if (current._handled.contains(candidate.factId) ||
           !factAutoCollectsAt(candidate.distanceInMeters)) {
         continue;
       }
       inRange.add(candidate.factId);
-      if (candidate.distanceInMeters < nearestDistance) {
-        nearest = candidate.factId;
-        nearestDistance = candidate.distanceInMeters;
+      if (first == null || candidate._goesBefore(first)) {
+        first = candidate;
       }
     }
-    final FactArrivals marked = FactArrivals._(
-      true,
-      Set<String>.unmodifiable(<String>{...current._handled, ...inRange}),
-    );
-    if (!armed) {
-      return FactArrivalStep(arrivals: marked, arrivedFactId: null);
-    }
-    if (nearest == null) {
+    if (armed && first == null) {
       return FactArrivalStep(arrivals: current, arrivedFactId: null);
     }
-    return FactArrivalStep(arrivals: marked, arrivedFactId: nearest);
+    final bool isStop =
+        first != null && first.preference != FactArrivalPreference.none;
+    return FactArrivalStep(
+      arrivals: FactArrivals._(
+        true,
+        Set<String>.unmodifiable(<String>{
+          ...current._handled,
+          if (armed && isStop) first.factId else ...inRange,
+        }),
+      ),
+      arrivedFactId: armed ? first?.factId : null,
+    );
   }
 }

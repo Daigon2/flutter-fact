@@ -11,6 +11,7 @@ import 'package:fact_app/features/city/application/current_city_providers.dart';
 import 'package:fact_app/features/city/domain/entities/city.dart';
 import 'package:fact_app/features/discovery/domain/location_status.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/location_access_providers.dart';
+import 'package:fact_app/features/discovery/presentation/notifiers/map_mode_providers.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/map_settle_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -30,6 +31,8 @@ typedef CityIntroConditions = ({
 final Provider<CityIntroConditions> cityIntroConditionsProvider =
     Provider<CityIntroConditions>((ref) {
       final City? city = ref.watch(positionCityProvider);
+      // Wer einen Rundgang plant oder geht, wird danach begrüßt (N10).
+      final bool hasTour = ref.watch(mapHasTourProvider);
       return (
         city: city,
         hasIntro: city != null && cityIntroOf(city.slug) != null,
@@ -38,7 +41,7 @@ final Provider<CityIntroConditions> cityIntroConditionsProvider =
             ref.watch(tutorialNewcomerProvider) &&
             !ref.watch(accountHasProgressProvider),
         tutorialPending: ref.watch(tutorialPendingProvider),
-        mapSettled: ref.watch(mapSettledProvider),
+        mapSettled: !hasTour && ref.watch(mapSettledProvider),
         locationCardShown:
             ref.watch(locationAccessProvider) == LocationPhase.primeCard,
       );

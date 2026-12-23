@@ -101,6 +101,7 @@ import 'package:fact_app/features/discovery/presentation/notifiers/fact_touch_pr
 import 'package:fact_app/features/discovery/presentation/notifiers/fact_way_providers.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/map_flight_requests.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/map_mode_providers.dart';
+import 'package:fact_app/features/discovery/presentation/notifiers/tour_stop_requests.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/user_location_providers.dart';
 import 'package:fact_app/features/facts/application/collected_facts_providers.dart';
 import 'package:fact_app/features/facts/application/fact_category.dart';
@@ -108,6 +109,8 @@ import 'package:fact_app/features/facts/application/fact_providers.dart';
 import 'package:fact_app/features/facts/domain/entities/fact.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_id.dart';
 import 'package:fact_app/features/progression/application/progress_providers.dart';
+import 'package:fact_app/features/tours/application/active_tour_providers.dart';
+import 'package:fact_app/features/tours/application/tour_on_map.dart';
 import 'package:fact_app/map/application/map_host_providers.dart';
 import 'package:fact_app/map/domain/map_camera.dart';
 import 'package:fact_app/map/domain/map_host.dart';
@@ -395,6 +398,18 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
       }
     });
 
+    // P125: der Rundgang.
+    ref
+      ..listenManual<TourTargets>(tourTargetsProvider, _onTourTargets)
+      ..listenManual<TourStopRequest?>(tourStopRequestProvider, (
+        TourStopRequest? previous,
+        TourStopRequest? next,
+      ) {
+        if (next != null) {
+          _onTourStopRequest(next);
+        }
+      });
+
     // P27e: der Wechsel Entdecken/Rundgang, siehe [_onModeChange].
     ref.listenManual<MapMode>(
       mapModeProvider,
@@ -637,7 +652,9 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
     required MapPosition factPosition,
     required FactCategoryStyle? style,
   }) {
-    if (_collecting) {
+    if (_collecting ||
+        ref.read(mapIsPlanningTourProvider) ||
+        ref.read(tourResultIsShownProvider)) {
       return;
     }
     final DevicePosition? fix = _fix;
@@ -664,7 +681,10 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
       _startCollect(factId: factId, factPosition: factPosition, style: style);
       return;
     }
-    if (_teaser?.factId == factId) {
+    if (_teaser case _FactTeaser(
+      factId: final String shown,
+      isForTour: false,
+    ) when shown == factId) {
       // Derselbe Fakt: die Karte bleibt, wie sie ist, samt Übersicht und Weg.
       // Entfernung und „zu ungenau“ rechnet sie ohnehin mit jeder Ortung neu
       // (P27d), eine neue Karte hätte nichts Neues zu sagen.
@@ -730,7 +750,10 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
     // `read` und nicht `watch`: dieser Aufruf ist ein Ereignis am
     // Ortungsstrom und keine Abhängigkeit eines Bildes.
     final FactArrivalHold? hold = factArrivalHoldOf(
-      mapVisible: _mapTabVisible && _appInForeground,
+      mapVisible:
+          _mapTabVisible &&
+          _appInForeground &&
+          !ref.read(mapIsPlanningTourProvider),
       factOpen: !_routeIsCurrent,
       collecting: _collecting,
       huntRunning: ref.read(huntRunningProvider),
@@ -747,6 +770,7 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
       points: overlay.points,
       isEligible: (String factId) =>
           _isEligibleForAutomaticCollect(factId, collected),
+      preferenceOf: _preferenceOf,
     );
     if (hold != null) {
       // Aufspringen darf gerade nichts, weggegangen sein kann man trotzdem
@@ -771,6 +795,77 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
         );
         return;
       }
+    }
+  }
+
+  /// Auf einem Rundgang gehen seine Stopps vor (P125).
+  FactArrivalPreference _preferenceOf(String factId) {
+    final TourTargets targets = ref.read(tourTargetsProvider);
+    final int? id = int.tryParse(factId);
+    return id != null && id == targets.due
+        ? FactArrivalPreference.dueStop
+        : targets.open.contains(id)
+        ? FactArrivalPreference.openStop
+        : FactArrivalPreference.none;
+  }
+
+  /// Das Ziel des Rundgangs hat sich geändert.
+  void _onTourTargets(TourTargets? before, TourTargets next) {
+    final bool begins = (before?.open.isEmpty ?? true) && next.open.isNotEmpty;
+    if (begins && _teaser != null) {
+      // Eine Karte von vorher läge sonst über der des ersten Stopps.
+      _onCardFactChange(null);
+      setState(() => _teaser = null);
+    }
+    if (ref.read(tourOnMapProvider) case TourRunning(
+      isResumed: false,
+    ) when begins) {
+      // Wer beim Losgehen schon am ersten Stopp steht, soll ihn auch bekommen,
+      // selbst wenn er seit dem App-Start vorgemerkt ist.
+      _arrivals = _arrivals.forget(<String>{
+        for (final int id in next.open) '$id',
+      });
+    }
+    // Der Weg galt dem Stopp, der dran war. Ist er erreicht oder ausgelassen,
+    // geht er weg, und der nächste braucht einen neuen Tipp (N7).
+    if (_teaser case _FactTeaser(
+      isForTour: true,
+      :final String factId,
+    ) when factId != '${next.due}') {
+      _onCardFactChange(null);
+      setState(() => _teaser = null);
+    }
+  }
+
+  /// Die Karte des Rundgangs bittet um Weg oder Sammeln.
+  void _onTourStopRequest(TourStopRequest request) {
+    final MapOverlayPoint? point = _latestOverlay?.points
+        .where((MapOverlayPoint point) => point.id == '${request.factId}')
+        .firstOrNull;
+    if (point == null) {
+      return;
+    }
+    final FactCategoryStyle? style = factBalloonCategoryOf(point.styleId);
+    switch (request) {
+      case TourStopCollect():
+        _handleTap(
+          factId: point.id,
+          factPosition: point.position,
+          style: style,
+        );
+      case TourStopWay() when ref.read(factWayProvider)?.factId == point.id:
+        _onCardFactChange(null);
+        setState(() => _teaser = null);
+      case TourStopWay():
+        _onCardFactChange(point.id);
+        _startWay(
+          _FactTeaser(
+            factId: point.id,
+            position: point.position,
+            style: style ?? unknownFactCategoryStyle,
+            isForTour: true,
+          ),
+        );
     }
   }
 
@@ -917,7 +1012,8 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
       fit: StackFit.expand,
       children: <Widget>[
         ?widget.ownStories,
-        FactBalloonOverlay(onBalloonTap: _onBalloonTap),
+        if (!ref.watch(mapShowsTourRouteProvider))
+          FactBalloonOverlay(onBalloonTap: _onBalloonTap),
         // Über den Ballons, wie in der Quelle (`z-index: MAP_AVATAR_Z - 50`,
         // `sm:2664`), und unter Münzflug und Karte.
         const FactWayTargetPin(),
@@ -982,8 +1078,8 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
   ///
   /// Vor der Fakten-Karte kommt die Geschichte des Tages, wenn
   /// `showsDailyCard` es sagt (P54, `:5934-5942`), siehe [_dailyCard]. Den
-  /// Rundgang mit seiner eigenen, blauen Karte (`:5895-5915`) gibt es im
-  /// Neubau noch nicht.
+  /// Rundgang zeigt seine eigene Karte (`:5895-5915`), siehe
+  /// `ToursOnMainMap`.
   Widget? _bottomCard(BuildContext context) {
     final bool huntActive = ref.watch(huntRunningProvider);
     final MapMode mode = ref.watch(mapModeProvider);
@@ -993,6 +1089,14 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
       return null;
     }
     final double safeBottom = MediaQuery.paddingOf(context).bottom;
+    // Während eines Rundgangs gehört der Platz seiner Karte. Nur ein
+    // angetippter Ballon macht ihn ihr streitig, und dann weicht sie (N11).
+    final bool hasTour = ref.watch(tourUnderwayProvider);
+    if (hasTour &&
+        ((_teaser?.isForTour ?? true) ||
+            ref.watch(tourResultIsShownProvider))) {
+      return null;
+    }
     final _FactTeaser? card = _teaser ?? _nextCard(collected);
     final FactTapDecision? live = card == null ? null : _liveDecision(card);
     final bool near = live != null && (live.collects || live.isLocked);
@@ -1004,12 +1108,14 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
         child: nudge,
       );
     }
-    final Widget? daily = _dailyCard(
-      hasPick: card != null,
-      near: near,
-      pickDistance: live?.distanceInMeters,
-      safeBottom: safeBottom,
-    );
+    final Widget? daily = hasTour
+        ? null
+        : _dailyCard(
+            hasPick: card != null,
+            near: near,
+            pickDistance: live?.distanceInMeters,
+            safeBottom: safeBottom,
+          );
     if (daily != null) {
       return daily;
     }
@@ -1022,6 +1128,11 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
     // die Quelle zeichnet ihn dann trotzdem um `nearbyFact`, an einem
     // Ballon, auf den unten nichts verweist (E-171).
     _cardTargetId = card.factId;
+    if (hasTour && ref.watch(factCardTargetProvider) != card.factId) {
+      // Das Ziel meldet sich erst nach diesem Bild. So lange liegt noch die
+      // Karte des Rundgangs da, und beide wechseln im selben Bild.
+      return null;
+    }
     final FactTapDecision decision = live;
     if (_teaser == null && _nextCollapsed && !near) {
       // Eingeklappt: „Von selbst wieder auf geht die Karte nur im
@@ -1184,9 +1295,12 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
   /// Quelle (`mapClearOverview` fasst `camMode` nicht an).
   void _collapseCard() {
     _clearWay();
+    final bool hasTour = ref.read(tourUnderwayProvider);
     setState(() {
       _teaser = null;
-      _nextCollapsed = true;
+      // Auf einem Rundgang schließt jemand nur diese Karte. Danach soll der
+      // nächste Fakt nicht eingeklappt sein.
+      _nextCollapsed = _nextCollapsed || !hasTour;
     });
   }
 
@@ -1245,7 +1359,7 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
     );
     final double? distance = decision.distanceInMeters;
     final String? wayLength = wayActive && !near
-        ? _wayLengthOf(ref.watch(wayRouteProvider), strings)
+        ? wayLengthText(ref.watch(wayRouteProvider), strings)
         : null;
     final String verb = strings.text(
       wayActive ? 'map.cta.hideWay' : 'tour.cta.showWay',
@@ -1286,26 +1400,15 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
       wayLength: wayLength,
       collapseLabel: strings.text('map.nfb.collapse'),
       onOpen: () => _onTeaserAction(teaser),
-      onCollapse: near ? null : _collapseCard,
+      // Auf einem Rundgang liegt die Karte des nächsten Stopps darunter, da
+      // muss diese sich immer schließen lassen.
+      onCollapse: near && !ref.watch(tourUnderwayProvider)
+          ? null
+          : _collapseCard,
       entrance: _justExpanded
           ? FactTeaserEntrance.expand
           : FactTeaserEntrance.fade,
     );
-  }
-
-  /// Was die Zahl zum gezeigten Weg bedeutet (P41), `null` ohne Fußwege.
-  static String? _wayLengthOf(WayRoute route, AppStrings strings) {
-    final double? meters = route.meters;
-    return meters == null
-        ? null
-        : strings.text(
-            route.kind == WayRouteKind.onFoot
-                ? 'map.way.onFoot'
-                : 'map.way.beeline',
-            params: <String, String>{
-              'distance': distanceText(meters, strings.language),
-            },
-          );
   }
 
   /// Der Hook zu [factId] **nur** in der Sprache der App, oder `null` (P28).
@@ -1715,6 +1818,21 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
   }
 }
 
+/// Was die Zahl zum gezeigten Weg bedeutet (P41), `null` ohne Fußwege.
+String? wayLengthText(WayRoute route, AppStrings strings) {
+  final double? meters = route.meters;
+  return meters == null
+      ? null
+      : strings.text(
+          route.kind == WayRouteKind.onFoot
+              ? 'map.way.onFoot'
+              : 'map.way.beeline',
+          params: <String, String>{
+            'distance': distanceText(meters, strings.language),
+          },
+        );
+}
+
 /// Der laufende Münzflug: welcher Fakt, und wo auf dem Bildschirm.
 class _FactBurst {
   const _FactBurst({
@@ -1749,6 +1867,7 @@ class _FactTeaser {
     required this.style,
     this.inOverview = false,
     this.zoomBeforeOverview,
+    this.isForTour = false,
   });
 
   final String factId;
@@ -1766,6 +1885,10 @@ class _FactTeaser {
   /// Der Zoom vor der Übersicht, `zoomBeforeOverviewRef` (`:4778`).
   final double? zoomBeforeOverview;
 
+  /// Ob die Karte des Rundgangs um diesen Weg gebeten hat. Dann bleibt sie
+  /// unten stehen, und die zum Ballon kommt nicht dazu (N12).
+  final bool isForTour;
+
   _FactTeaser withOverview({
     required bool inOverview,
     double? zoomBeforeOverview,
@@ -1775,5 +1898,6 @@ class _FactTeaser {
     style: style,
     inOverview: inOverview,
     zoomBeforeOverview: inOverview ? zoomBeforeOverview : null,
+    isForTour: isForTour,
   );
 }
