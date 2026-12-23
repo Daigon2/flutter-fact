@@ -371,6 +371,11 @@ class SupabaseAuthRemoteDataSource implements AuthRemoteDataSource {
   /// Registrierung der Bestätigungsfall und geht als `signedOut` durch, siehe
   /// `AuthRepository.signUpWithPassword`.
   ///
+  /// Mit einer Ausnahme: hat die Adresse schon ein bestätigtes Konto, antwortet
+  /// GoTrue bei Bestätigungspflicht mit einem erfundenen Nutzer ohne
+  /// `identities` statt mit einem Fehler, und es geht keine Mail raus. Ein neues
+  /// Konto hat immer eine Identität (gemessen, E-321).
+  ///
   /// [name] und [homeCity] gehen in `raw_user_meta_data` und sind vom Client
   /// frei beschreibbar, also **nicht vertrauenswürdig**.
   @override
@@ -394,6 +399,10 @@ class SupabaseAuthRemoteDataSource implements AuthRemoteDataSource {
           .timeout(_timeout);
     } catch (error, stackTrace) {
       throw translateError(error, stackTrace);
+    }
+    if (response.session == null &&
+        (response.user?.identities?.isEmpty ?? false)) {
+      throw const AuthEmailAlreadyRegistered(code: 'user_without_identities');
     }
     return toAuthSession(response.session);
   }

@@ -166,7 +166,17 @@ supabase db lint --level warning        # Gate 5b: linter over the resulting sch
 supabase test db                        # Gate 5c: pgTAP tests in supabase/tests/database/
 bash supabase/teststadt/ziel_test.sh    # Gate 5d: target guard of pruefen.sh, no database
 bash supabase/teststadt/pruefen.sh      # Gate 5d: test city load and remove, rolled back
+supabase stop && supabase start         # Gate 5e: adds PostgREST, GoTrue and the mailbox
+flutter test test/server_contract/server_contract.dart   # Gate 5e: the app against them
 ```
+
+- **Gate 5e** (P113) runs the real Dart adapters, no fakes, against the local
+  stack with accounts it creates itself. It refuses any address other than
+  localhost or 127.0.0.1. A plain `flutter test` skips it because the file name
+  does not end in `_test.dart`. It can be repeated on the same database but
+  leaves data behind, so run `supabase db reset` before `supabase test db`.
+  The `stop` is needed: with only `supabase db start` running, `supabase start`
+  exits 0 and starts nothing. Details: `docs/rebuild/p113-echter-server.md`.
 
 - **Gate 5d** (P75, D12) loads and removes the test city inside one rolled-back
   transaction on the same throwaway database. `ziel.sh` refuses any container
