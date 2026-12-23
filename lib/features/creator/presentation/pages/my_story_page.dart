@@ -18,7 +18,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Eine eigene Geschichte lesen, so wie sie eingereicht wurde (P107).
 ///
-/// Kein Fakt: nichts zu sammeln, kein Audio, keine Reaktionen. Wer nicht (mehr)
+/// Kein Fakt: nichts zu sammeln, kein Audio, keine Herzen. Wer nicht (mehr)
 /// angemeldet ist, sieht nichts davon.
 class MyStoryPage extends ConsumerWidget {
   /// Erzeugt die Seite.
@@ -29,6 +29,7 @@ class MyStoryPage extends ConsumerWidget {
     required this.onRevise,
     required this.onContinue,
     required this.onOpen,
+    this.conversation,
     super.key,
   });
 
@@ -50,6 +51,9 @@ class MyStoryPage extends ConsumerWidget {
 
   /// Die neuere Fassung öffnen.
   final ValueChanged<String> onOpen;
+
+  /// Die Kommentare zum Fakt, zu dem sie nach der Freigabe wurde (P129d).
+  final Widget Function(int factId)? conversation;
 
   /// „Überarbeiten“.
   static const Key reviseKey = Key('my-story-revise');
@@ -126,6 +130,10 @@ class MyStoryPage extends ConsumerWidget {
                 const SizedBox(height: 12),
                 _name(ref, strings, key, name, factId, isHidden: isHidden),
               ],
+              if (conversation case final Widget Function(int) conversation)
+                if (story.factId case final int factId
+                    when story.state == SubmissionState.approved)
+                  conversation(factId),
             ],
           ),
           backLabel: strings.text('common.back'),

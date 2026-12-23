@@ -48,6 +48,7 @@ void main() {
 
   Widget page() => MyStoryPage(
     submissionId: 's9',
+    conversation: (int factId) => Text('KOMMENTARE $factId'),
     preview: (MyStory story, String? author) => FactStoryPreview(
       author: author,
       title: story.title,
@@ -72,6 +73,26 @@ void main() {
     expect(find.byKey(MyStoryPage.reviseKey), findsNothing);
     await tester.tap(find.byKey(CreatorTopBar.backKey));
     expect(phone.events, <String>['close']);
+  });
+
+  testWidgets('erst freigegeben und nur mit Fakt stehen die Kommentare '
+      'darunter (P129d)', (tester) async {
+    store(SubmissionState.approved, factId: 12);
+    await phone.pump(tester, child: page());
+    await tester.pumpAndSettle();
+    expect(find.text('KOMMENTARE 12'), findsOneWidget);
+    for (final (SubmissionState state, int? factId)
+        in <(SubmissionState, int?)>[
+          (SubmissionState.approved, null),
+          (SubmissionState.submitted, 12),
+        ]) {
+      phone = CreatorHarness();
+      store(state, factId: factId);
+      await tester.pumpWidget(const SizedBox());
+      await phone.pump(tester, child: page());
+      await tester.pumpAndSettle();
+      expect(find.textContaining('KOMMENTARE'), findsNothing);
+    }
   });
 
   testWidgets('zurückgegeben: der Hinweis und „Überarbeiten“', (tester) async {
