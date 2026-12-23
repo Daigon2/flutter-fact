@@ -10,6 +10,7 @@ import 'package:fact_app/core/async/detached_work.dart';
 import 'package:fact_app/features/city/application/city_intro_providers.dart';
 import 'package:fact_app/features/city/application/city_providers.dart';
 import 'package:fact_app/features/city/domain/entities/city.dart';
+import 'package:fact_app/features/city/domain/entities/city_intro.dart';
 import 'package:fact_app/features/city/domain/value_objects/city_point.dart';
 import 'package:fact_app/features/daily/application/daily_extras_providers.dart';
 import 'package:fact_app/features/daily/presentation/daily_city_extras.dart';
@@ -27,6 +28,10 @@ Map<String, DailyCityInfo> dailyCitiesOf(Ref ref) => <String, DailyCityInfo>{
       name: city.name,
       names: city.names,
       hasIntro: cityIntroOf(city.slug) != null,
+      gradient: switch (cityIntroOf(city.slug)?.cards.firstOrNull) {
+        final CityIntroCard card => (card.gradientStart, card.gradientEnd),
+        null => null,
+      },
     ),
 };
 

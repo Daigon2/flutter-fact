@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:fact_app/core/theme/app_theme.dart';
 import 'package:fact_app/features/daily/application/daily_providers.dart';
 import 'package:fact_app/features/daily/domain/entities/daily_story.dart';
@@ -5,6 +7,8 @@ import 'package:fact_app/features/daily/domain/failures/daily_failure.dart';
 import 'package:fact_app/features/daily/domain/repositories/daily_repository.dart';
 import 'package:fact_app/features/daily/presentation/daily_number_text.dart';
 import 'package:fact_app/features/daily/presentation/daily_page.dart';
+import 'package:fact_app/features/daily/presentation/daily_share_button.dart';
+import 'package:fact_app/features/daily/presentation/daily_share_picture.dart';
 import 'package:fact_app/features/daily/presentation/daily_today_row.dart';
 import 'package:fact_app/services/share/link_sharer.dart';
 import 'package:fact_app/services/share/share_providers.dart';
@@ -36,12 +40,17 @@ void main() {
     WidgetTester tester,
     Widget child, {
     FakeLinkSharer? sharer,
+    Future<Uint8List> Function(DailyShareCard card)? renderer,
   }) async {
     final ProviderContainer container = ProviderContainer(
       overrides: [
         dailyRepositoryProvider.overrideWithValue(server),
         dailyGuestStoreProvider.overrideWithValue(InMemoryDailyGuestStore()),
         if (sharer != null) linkSharerProvider.overrideWithValue(sharer),
+        // Ein echtes Bild braucht echte Zeit, die es hier nicht gibt.
+        dailyShareRendererProvider.overrideWithValue(
+          renderer ?? (DailyShareCard card) async => Uint8List(3),
+        ),
       ],
     );
     addTearDown(container.dispose);
@@ -219,6 +228,50 @@ void main() {
       expect(message.body, isNot(contains('Titel h')));
       expect(message.origin, isNotNull);
       expect(find.byType(SnackBar), findsNothing);
+    });
+
+    testWidgets('mit Bild: Frage und eigenes Ergebnis (P131f)', (
+      WidgetTester tester,
+    ) async {
+      final FakeLinkSharer sharer = FakeLinkSharer();
+      final List<DailyShareCard> drawn = <DailyShareCard>[];
+      await pump(
+        tester,
+        page(),
+        sharer: sharer,
+        renderer: (DailyShareCard card) async {
+          drawn.add(card);
+          return Uint8List.fromList(<int>[7]);
+        },
+      );
+      await answer(tester);
+      await tester.tap(find.byKey(DailyPage.shareKey));
+      await tester.pump();
+
+      expect(drawn.single.line, 'Ich lag richtig. Du auch?');
+      expect(sharer.shared.single.image!.png, <int>[7]);
+      expect(sharer.shared.single.image!.name, endsWith('.png'));
+    });
+
+    testWidgets('kommt kein Bild zustande, gehen Satz und Link (P131f)', (
+      WidgetTester tester,
+    ) async {
+      final FakeLinkSharer sharer = FakeLinkSharer();
+      await pump(
+        tester,
+        page(),
+        sharer: sharer,
+        renderer: (DailyShareCard card) => Completer<Uint8List>().future,
+      );
+      await answer(tester);
+      await tester.tap(find.byKey(DailyPage.shareKey));
+      // Ein zweiter Tipp beim Warten öffnet kein zweites Menü.
+      await tester.tap(find.byKey(DailyPage.shareKey));
+      await tester.pump(DailyShareButton.pictureTimeout);
+      await tester.pump();
+
+      expect(sharer.shared.single.image, isNull);
+      expect(sharer.shared.single.link.path, '/daily/h');
     });
 
     testWidgets('ohne Teilen-Menü: Text kopiert', (WidgetTester tester) async {

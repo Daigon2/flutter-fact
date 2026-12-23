@@ -118,6 +118,20 @@ void main() {
       expect(plist, isNot(contains('NSUserTrackingUsageDescription')));
     });
 
+    test('ein Bild lässt sich sichern, gelesen werden Fotos nicht (P131f)', () {
+      // „Bild sichern“ im Teilen-Menü beendet die App, wenn der Satz fehlt.
+      const String key = 'NSPhotoLibraryAddUsageDescription';
+      expect(plist, contains('<key>$key</key>'));
+      expect(plist, isNot(contains('NSPhotoLibraryUsageDescription')));
+      for (final String lang in <String>['de', 'en']) {
+        expect(
+          read('ios/Runner/$lang.lproj/InfoPlist.strings'),
+          contains('"$key" = "'),
+          reason: lang,
+        );
+      }
+    });
+
     test('Deutsch und Englisch sind als Sprachen angemeldet', () {
       final String locs = RegExp(
         r'<key>CFBundleLocalizations</key>\s*<array>(.*?)</array>',

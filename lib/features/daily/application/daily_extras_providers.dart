@@ -21,6 +21,7 @@ final class DailyCityInfo {
     required this.name,
     this.names = const <String, String>{},
     this.hasIntro = false,
+    this.gradient,
   });
 
   /// Der Grundname.
@@ -32,6 +33,10 @@ final class DailyCityInfo {
   /// Hat die Stadt ein Willkommens-Intro? Nur dann „Mehr über …“
   /// (`daily-story.jsx:596`).
   final bool hasIntro;
+
+  /// Der Farbverlauf der ersten Intro-Karte, ARGB, für das Bild zum Teilen
+  /// (`dailyCityVisual`, `daily-story.jsx:118`). `null` ohne Intro.
+  final (int, int)? gradient;
 
   /// Der Name in [languageCode], sonst der Grundname.
   String nameIn(String languageCode) => names[languageCode] ?? name;
