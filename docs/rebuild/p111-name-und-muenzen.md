@@ -42,11 +42,11 @@ Geschichten sehen sie, denn die liefert der Server auch ohne Konto.
   | Stand auf dem Server | Was die App tut |
   |---|---|
   | Entwurf | neue Fassung speichern, dann einreichen. Das Speichern hebt den Stand, ein verspätetes Einreichen der alten scheitert daran. |
-  | Entwurf, aber anderswo geändert | nichts überschreiben, Fehler melden, der nächste Tipp legt eine neue an |
+  | Entwurf, aber anderswo geändert | nichts überschreiben, Fehler melden. Der nächste Tipp legt eine neue an, bei einer Überarbeitung nicht: der Server zählt den anderen Entwurf schon als die eine neue Fassung (`23505`). Dann sagt die App, dass es unter „Meine Geschichten“ eine neuere gibt und der Text hier bleibt. |
   | bei der Redaktion | zurückziehen und als neue einreichen. Zurückgezogene zeigt „Meine Geschichten“ nicht. |
   | zurückgezogen | als neue einreichen |
-  | zurückgegeben | als Überarbeitung davon einreichen |
-  | erschienen | Nichts mehr zu ersetzen. Ist der Schalter jetzt aus, nimmt die App den Namen dort weg. Die letzte Seite sagt, dass die frühere Fassung erschienen ist und ob der Name dabeisteht. Ist er erst jetzt an, schaltet sie ihn nicht nebenbei öffentlich. |
+  | zurückgegeben | anhalten, den Grund zeigen, den Text behalten. Erst der nächste Tipp reicht ihn als Überarbeitung ein (P112). |
+  | erschienen | Nichts mehr zu ersetzen. Ist der Schalter jetzt aus, nimmt die App den Namen dort weg. Die letzte Seite sagt, dass die frühere Fassung erschienen ist und ob der Name dabeisteht. Ist er erst jetzt an, schaltet sie ihn nicht nebenbei öffentlich. Der geänderte Text lässt sich dort kopieren (P112). |
 
   Vor jedem dieser Schritte liegt der erneuerte Versuch am Gerät. Fehlt wieder eine Antwort oder
   startet die App neu, klärt der nächste Tipp den Stand noch einmal. Ein Konflikt führt auf
@@ -145,3 +145,27 @@ Die eigene Geschichte lief mit doppelter Schrift nur auf Englisch.
 - Fakt-Seite und Leser mit Namen bei doppelter Schrift: die Zeile bricht um, gemessen ist es nicht.
 - Kontolöschung mit Namen, weil es den Löschweg nicht gibt.
 - Die Rechtstexte hat keine Fachperson gelesen.
+
+## 9. Nachtrag P112
+
+- **Listen nach jedem Fehlschlag.** Auch wenn „Abschicken“ scheitert, lädt die App „Meine Geschichten“
+  und die Ballons neu. Vorher blieb eine schon zurückgezogene Fassung als „in Prüfung“ stehen.
+- **Zurückgegeben (E-316).** Die App holt den Grund, legt ihn an den Entwurf und hält an. Es steht
+  danach alles so wie beim Überarbeiten: der Schritt mit dem Text, „Hinweis der Redaktion“ daneben,
+  dazu einmal ein Fenster, das sagt, was passiert ist. Lässt sich der Grund nicht laden, geht nichts
+  hinaus, und der nächste Tipp versucht es wieder.
+- **Schon erschienen (E-315).** Der geänderte Text bleibt, bis jemand die letzte Seite mit „Fertig“
+  oder „Meine Geschichten“ verlässt, und lässt sich dort kopieren. Die Zurück-Geste und ein Neustart
+  löschen ihn nicht. Wer ihn dann noch einmal abschickt, landet wieder auf dieser Seite, denn der
+  Entwurf kennt die erschienene Einreichung. Dauerhaft behalten wäre schlechter: für eine
+  erschienene Geschichte gibt es keine neue Fassung, der Entwurf könnte also nie hinaus und stünde
+  jeder neuen Geschichte im Weg.
+- **Überarbeitung, anderswo geändert.** Die Meldung kommt jetzt beim ersten Tipp, vorher stand dort
+  erst „hat nicht geklappt“. Wer die andere Fassung unter „Meine Geschichten“ löscht, kann seine
+  abschicken.
+- **Offene Kennung nach einem Kontofehler.** Lehnt der Server das „aus“ ab, während ein „an“ noch
+  unterwegs sein kann, bleibt dessen Kennung offen. Der Schalter sagt dann „vielleicht noch nicht
+  angekommen“ statt „hat nicht geklappt“, und der nächste Versuch belegt sie. Einen Neustart der App
+  überlebt sie weiterhin nicht.
+
+Erst rot, dann Code. Gegen den Server lief davon nichts, nur gegen den nachgebauten im Test.

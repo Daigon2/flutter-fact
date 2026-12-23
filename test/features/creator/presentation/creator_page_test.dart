@@ -416,6 +416,91 @@ void main() {
     // Nichts liegt mehr bei der Redaktion.
     expect(find.textContaining('liest sie die Redaktion'), findsNothing);
     expect(find.text('Wird geprüft'), findsNothing);
+
+    // Der geänderte Text ist noch da, und man kann ihn mitnehmen.
+    final List<String> copied = <String>[];
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.platform,
+      (MethodCall call) async {
+        if (call.method == 'Clipboard.setData') {
+          copied.add(
+            (call.arguments as Map<Object?, Object?>)['text']! as String,
+          );
+        }
+        return null;
+      },
+    );
+    addTearDown(
+      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        null,
+      ),
+    );
+    expect(find.textContaining('Danach ist er weg.'), findsOneWidget);
+    await expectMeetsGuidelines(tester, skip: guidelinesAwaitingDecision);
+    await tester.tap(find.byKey(CreatorSent.copyKey));
+    await tester.pumpAndSettle();
+    expect(copied, <String>['Der Flügel\n\n$story']);
+    expect(find.text('Text kopiert'), findsOneWidget);
+    expect(phone.store.read('anna')?['title'], 'Der Flügel');
+    await tester.tap(find.byKey(CreatorSent.doneKey));
+    await tester.pumpAndSettle();
+    expect(phone.store.read('anna'), isNull);
+    expect(phone.events, <String>['close']);
+  });
+
+  testWidgets('kam sie inzwischen zurück, steht der Grund da, der Text bleibt, '
+      'und abschicken geht noch einmal (E-316)', (tester) async {
+    phone.server.failSubmit = SubmissionFailureKind.unavailable;
+    phone.write(step: StoryStep.preview, title: 'Klavier', body: story);
+    await phone.pump(tester, isRouted: true);
+    await tester.tap(find.byKey(CreatorPreview.sendKey));
+    await tester.pumpAndSettle();
+    phone.server
+      ..failSubmit = null
+      ..put('s1', SubmissionState.rejected, version: 3)
+      ..stories['s1'] = const MyStory(
+        id: 's1',
+        state: SubmissionState.rejected,
+        title: 'Klavier',
+        body: story,
+        reviewNote: 'Wann war das?',
+      );
+    await tester.tap(find.byKey(CreatorTopBar.backKey));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(CreatorName.titleKey), 'Der Flügel');
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(CreatorName.nextKey));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(CreatorPreview.sendKey));
+    await tester.pumpAndSettle();
+    expect(find.text('Deine Geschichte kam zurück'), findsOneWidget);
+    expect(find.text('Wann war das?'), findsOneWidget);
+    // Der Griff des Textfelds läge sonst über dem Fenster.
+    expect(
+      find.byWidgetPredicate(
+        (Widget widget) => '${widget.runtimeType}' == '_SelectionHandleOverlay',
+      ),
+      findsNothing,
+    );
+    await expectMeetsGuidelines(tester, skip: guidelinesAwaitingDecision);
+    await tester.tap(find.text('Schließen'));
+    await tester.pumpAndSettle();
+
+    // Wie beim Überarbeiten: am Text, mit dem Hinweis daneben.
+    expect(find.byKey(CreatorWrite.noteKey), findsOneWidget);
+    await tester.tap(find.byKey(CreatorWrite.nextKey));
+    await tester.pumpAndSettle();
+    expect(find.text('Der Flügel'), findsOneWidget);
+    await tester.tap(find.byKey(CreatorName.nextKey));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(CreatorPreview.sendKey));
+    await tester.pumpAndSettle();
+    expect(phone.server.submitted, 1);
+    expect(
+      jsonDecode(phone.server.payloads.last),
+      containsPair('revises_submission_id', 's1'),
+    );
   });
 
   testWidgets('die Sprache des Textes steht mit dem ersten Zeichen fest', (

@@ -435,7 +435,10 @@ class CreatorSubmitter extends Notifier<CreatorSubmitStatus> {
       if (ref.mounted) {
         state = sent;
       }
-      await sending.drafts._clear(account);
+      if (!sent.isEarlier) {
+        await sending.drafts._clear(account);
+      }
+      // Sonst liegt der geänderte Text nur noch hier, siehe [leaveEarlier].
       if (ref.mounted) {
         refreshMyStories(ref.invalidate);
       }
@@ -460,14 +463,25 @@ class CreatorSubmitter extends Notifier<CreatorSubmitStatus> {
         return failure.kind;
       }
       state = CreatorSubmitStatus.idle;
-      if (failure.kind == SubmissionFailureKind.superseded) {
-        refreshMyStories(ref.invalidate);
-        if (ref.read(creatorDiscardsProvider.notifier).hasOpen) {
-          // Im Weg ist wohl die verworfene; der nächste Tipp versucht es wieder.
-          return SubmissionFailureKind.unavailable;
-        }
+      // Bis hierher kann schon etwas durch sein, zum Beispiel das Zurückziehen.
+      refreshMyStories(ref.invalidate);
+      if (failure.kind == SubmissionFailureKind.superseded &&
+          ref.read(creatorDiscardsProvider.notifier).hasOpen) {
+        // Im Weg ist wohl die verworfene; der nächste Tipp versucht es wieder.
+        return SubmissionFailureKind.unavailable;
       }
       return failure.kind;
+    }
+  }
+
+  /// Verlässt die Seite, die sagt, dass schon die frühere Fassung erschienen ist.
+  /// Erst jetzt ist der geänderte Text weg (E-315). Bis dahin behält er seinen
+  /// Versuch, und der kennt die erschienene: noch einmal abgeschickt führt er
+  /// wieder auf diese Seite, nicht zu einer zweiten Geschichte.
+  Future<void> leaveEarlier() async {
+    final String? account = ref.read(creatorAccountProvider);
+    if (account != null && state.isEarlier) {
+      await ref.read(creatorDraftProvider.notifier)._clear(account);
     }
   }
 }
@@ -496,11 +510,10 @@ class _Sending {
   final SubmissionRepository server;
   final String Function() newId;
 
-  StoryDraft draft;
+  final StoryDraft draft;
   SubmissionAttempt? attempt;
-  late String _payload = _payloadOfDraft();
 
-  String _payloadOfDraft() => jsonEncode(
+  late final String _payload = jsonEncode(
     draft.payload(
       languageCode: languageCode,
       cityId: cityId,
@@ -593,9 +606,15 @@ class _Sending {
     );
     if (now.state == SubmissionState.draft && now.version != open.version) {
       // An ihr hat jemand anderswo weitergeschrieben. Das überschreibt die App
-      // nicht; der nächste Tipp legt eine neue an.
+      // nicht. Eine neue Geschichte legt der nächste Tipp daneben an. Bei einer
+      // Überarbeitung geht das nicht: der Server zählt den anderen Entwurf schon
+      // als die eine neue Fassung (`23505`, `require_single_revision`).
       await _keep(null);
-      throw const SubmissionFailure(SubmissionFailureKind.conflict);
+      throw SubmissionFailure(
+        draft.revision == null
+            ? SubmissionFailureKind.conflict
+            : SubmissionFailureKind.superseded,
+      );
     }
     // Vor jedem weiteren Schritt: geht dessen Antwort verloren, darf niemand die
     // alte Kennung noch einmal schicken. Ihr Beleg sagte „eingereicht“, auch
@@ -619,11 +638,11 @@ class _Sending {
         attempt = null;
         return null;
       case SubmissionState.rejected:
-        await drafts._editOf(account, (StoryDraft d) => d.revisingInstead(id));
-        draft = draft.revisingInstead(id);
-        _payload = _payloadOfDraft();
+        // Erst soll der Mensch lesen, warum (E-316).
+        final MyStory story = await server.story(account, id);
         attempt = null;
-        return null;
+        await drafts._editOf(account, (StoryDraft d) => d.returned(story));
+        throw const SubmissionFailure(SubmissionFailureKind.returned);
       case SubmissionState.approved:
         return await _isPublishedWithName(id)
             ? CreatorSubmitStatus.doneEarlierNamed
