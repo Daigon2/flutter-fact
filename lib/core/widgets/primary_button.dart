@@ -1,5 +1,6 @@
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
+import 'package:fact_app/core/widgets/longest_word.dart';
 import 'package:flutter/widgets.dart';
 
 /// Der Standardknopf der PWA, CSS-Klasse `.btn` aus
@@ -46,6 +47,11 @@ import 'package:flutter/widgets.dart';
 /// Die Maße von `.btn` selbst (`padding: 14px 22px`, `font-size: 16`) sind hier
 /// überschreibbar, weil der Startbildschirm sie überschreibt
 /// (`screen-auth.jsx:377`).
+///
+/// ## Wörter bleiben ganz
+///
+/// Bei dreifacher Schrift auf 320 dp ist „abschicken“ breiter als der Knopf.
+/// Die Schrift geht dann so weit zurück, bis das längste Wort passt (E-478).
 ///
 /// ## Gesperrt heißt hier: [onPressed] ist `null`
 ///
@@ -155,7 +161,7 @@ class _PrimaryButtonState extends State<PrimaryButton> {
               ),
               child: Padding(
                 padding: widget.padding,
-                child: Text(
+                child: WholeWordText(
                   widget.label,
                   textAlign: TextAlign.center,
                   style: FactTypography.emphasis.copyWith(

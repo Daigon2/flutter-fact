@@ -64,6 +64,12 @@ abstract final class RoundRules {
   /// Ohne Verbindung fragt die App so oft nach.
   static const Duration retryOffline = Duration(seconds: 15);
 
+  /// Danach bietet ein gesperrter Knopf „Noch mal versuchen“ an.
+  static const Duration slowAfter = Duration(seconds: 10);
+
+  /// So oft baut die App ohne abgelehnte Stationen neu, dann sagt sie ab.
+  static const int maxRebuilds = 3;
+
   /// So lange öffnet sich ein Ergebnis von selbst, danach ist es eine Karte.
   static const Duration resultOpensFor = Duration(hours: 12);
 

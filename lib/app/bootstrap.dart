@@ -17,6 +17,7 @@ import 'package:fact_app/app/new_features/new_features.dart';
 import 'package:fact_app/app/onboarding/key_value_tutorial_store.dart';
 import 'package:fact_app/app/onboarding/onboarding_providers.dart';
 import 'package:fact_app/app/place_questions/place_questions_composition.dart';
+import 'package:fact_app/app/rally/rally_composition.dart';
 import 'package:fact_app/app/startup_failure_app.dart';
 import 'package:fact_app/app/tours/tours_composition.dart';
 import 'package:fact_app/core/diagnostics/diagnostics_providers.dart';
@@ -101,6 +102,8 @@ import 'package:fact_app/features/progression/data/supabase_showcase_repository.
 import 'package:fact_app/features/puzzles/application/puzzle_providers.dart';
 import 'package:fact_app/features/puzzles/data/repositories/supabase_puzzle_repository.dart';
 import 'package:fact_app/features/puzzles/domain/repositories/picture_puzzle_repository.dart';
+import 'package:fact_app/features/rally/application/round_actions.dart';
+import 'package:fact_app/features/rally/data/key_value_round_queue_store.dart';
 import 'package:fact_app/features/settings/application/appearance_providers.dart';
 import 'package:fact_app/features/settings/application/audio_mode_providers.dart';
 import 'package:fact_app/features/settings/application/audio_settings_providers.dart';
@@ -709,6 +712,21 @@ List<Override> productionOverrides({
     tourAccountProvider.overrideWith(
       (ref) => ref.watch(authSessionProvider).userId,
     ),
+    // P126: was in der Rallye noch nicht gesendet ist, je Konto. Genau eine
+    // Umsetzung je Konto, sie ordnet ihre Schreibaufträge selbst.
+    roundQueueStoreProvider.overrideWith(
+      (ref, String? account) => KeyValueRoundQueueStore(
+        preferences,
+        sink: ref.watch(diagnosticSinkProvider),
+        account: account,
+      ),
+    ),
+    rallyAccountProvider.overrideWith(
+      (ref) => ref.watch(authSessionProvider).userId,
+    ),
+    // P126: Konto, Fakten und Ortung für die Rallye, und der Server der Runde.
+    // Den gibt es noch nicht, siehe `rally_composition.dart`.
+    ...rallyOverrides(),
     // P09b: je Konto eine eigene Liste, der Gast unter dem Schlüssel der
     // Quelle. Der Kontoschlüssel kommt aus der Sitzung; ein Wechsel liest
     // die Liste des neuen Kontos, nichts vom vorigen bleibt sichtbar.

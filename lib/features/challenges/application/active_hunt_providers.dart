@@ -440,7 +440,14 @@ final Provider<ActiveHunt?> activeHuntProvider = Provider<ActiveHunt?>((
   return ref.watch(activeHuntStoreProvider).readActiveHunt();
 });
 
-/// Ob gerade wirklich eine Jagd läuft, also gespielt werden kann.
+/// Ob die Person in einer Runde mit Freunden ist (P126). Ihre Jagd ruht dann:
+/// Sie bleibt gespeichert, zeigt sich aber nirgends. Die Komposition setzt es
+/// ein.
+final Provider<bool> groupRoundRunningProvider = Provider<bool>(
+  (Ref ref) => false,
+);
+
+/// Ob gerade gespielt wird: eine Jagd, oder eine Runde mit Freunden.
 ///
 /// Dafür fragt die Karte, wenn sie ihre eigene Karte unten und das Aufpoppen
 /// zurückhält. [activeHuntProvider] wäre falsch: er liefert auch die Jagd aus
@@ -449,5 +456,7 @@ final Provider<ActiveHunt?> activeHuntProvider = Provider<ActiveHunt?>((
 /// Sobald E-65 gebaut ist und der Start die Jagd wiederherstellt, stimmt diese
 /// Antwort ohne Änderung, weil dann [huntRunProvider] sie trägt.
 final Provider<bool> huntRunningProvider = Provider<bool>(
-  (Ref ref) => ref.watch(huntRunProvider.select((HuntRun? run) => run != null)),
+  (Ref ref) =>
+      ref.watch(groupRoundRunningProvider) ||
+      ref.watch(huntRunProvider.select((HuntRun? run) => run != null)),
 );

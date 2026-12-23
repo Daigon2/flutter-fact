@@ -8,6 +8,7 @@ import 'package:fact_app/core/widgets/primary_button.dart';
 import 'package:fact_app/features/moderation/application/moderation_providers.dart';
 import 'package:fact_app/features/moderation/domain/moderation.dart';
 import 'package:fact_app/features/moderation/presentation/moderation_dialog.dart';
+import 'package:fact_app/features/moderation/presentation/report_reason_sheet.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -343,28 +344,12 @@ class _ReportSheetState extends ConsumerState<_ReportSheet> {
             ),
           ),
           const SizedBox(height: 8),
-          RadioGroup<ReportReason>(
-            groupValue: _reason,
-            onChanged: (ReportReason? value) => setState(() => _reason = value),
-            child: Column(
-              children: <Widget>[
-                for (final ReportReason reason in ReportReason.forTarget(
-                  widget.target,
-                ))
-                  RadioListTile<ReportReason>(
-                    key: Key('moderation-reason-${reason.wireName}'),
-                    value: reason,
-                    contentPadding: EdgeInsets.zero,
-                    title: Text(
-                      strings.text('moderation.reason.${reason.wireName}'),
-                      style: FactTypography.bodyText.copyWith(
-                        fontSize: 15,
-                        color: colors.ink,
-                      ),
-                    ),
-                  ),
-              ],
-            ),
+          ReportReasonList(
+            reasons: ReportReason.forTarget(widget.target),
+            selected: _reason,
+            onSelected: (ReportReason? value) =>
+                setState(() => _reason = value),
+            strings: strings,
           ),
           const SizedBox(height: 8),
           TextField(

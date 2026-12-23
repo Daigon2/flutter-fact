@@ -184,6 +184,16 @@ enum ReportReason {
   /// Der Wert für `p_reason`.
   final String wireName;
 
+  /// Die Gründe, eine Person zu melden, von der man nur den Namen kennt.
+  static const List<ReportReason> forPerson = <ReportReason>[
+    offensive,
+    sexual,
+    violence,
+    spam,
+    impersonation,
+    other,
+  ];
+
   /// Die Gründe, die zu [target] passen. Eine Geschichte gibt sich nicht als
   /// jemand aus, ein Name enthält keine privaten Angaben über andere.
   static List<ReportReason> forTarget(ModerationTarget target) =>
@@ -196,14 +206,7 @@ enum ReportReason {
           personalData,
           other,
         ],
-        PlayerTarget() => const <ReportReason>[
-          offensive,
-          sexual,
-          violence,
-          spam,
-          impersonation,
-          other,
-        ],
+        PlayerTarget() => forPerson,
         // Ein Name steht dabei und freier Text auch.
         CommentTarget() => values,
       };

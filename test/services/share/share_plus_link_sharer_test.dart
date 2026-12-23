@@ -49,6 +49,15 @@ void main() {
     },
   );
 
+  test('ohne Link geht der Satz allein hinaus, ohne leere Zeile', () async {
+    final List<ShareParams> calls = <ShareParams>[];
+    final sharer = SharePlusLinkSharer(
+      share: (ShareParams params) async => calls.add(params),
+    );
+    await sharer.share(const ShareMessage(text: 'Code K7MQ2', link: null));
+    expect(calls.single.text, 'Code K7MQ2');
+  });
+
   final ShareMessage withImage = ShareMessage(
     text: message.text,
     link: message.link,

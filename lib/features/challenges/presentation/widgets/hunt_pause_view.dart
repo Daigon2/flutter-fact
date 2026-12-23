@@ -56,6 +56,7 @@ class HuntPauseView extends ConsumerStatefulWidget {
     required this.cityName,
     required this.onBackToMap,
     required this.onAbort,
+    this.onPlayWithFriends,
     super.key,
   });
 
@@ -73,6 +74,12 @@ class HuntPauseView extends ConsumerStatefulWidget {
   /// „Ja, beenden“ in der Rückfrage, `:2880-2884`. Wird **nicht** direkt vom
   /// Abbrechen-Knopf gerufen, siehe [abortButtonKey].
   final VoidCallback onAbort;
+
+  /// Zur Auswahl „Alleine oder mit Freunden“ (P126). `null`: kein Knopf.
+  final VoidCallback? onPlayWithFriends;
+
+  /// „Mit Freunden oder Familie“.
+  static const Key friendsKey = Key('hunt-pause-friends');
 
   /// Der Knopf „Schnitzeljagd beenden“, öffnet nur die Rückfrage.
   static const Key abortButtonKey = Key('hunt-pause-abort-button');
@@ -238,6 +245,16 @@ class _HuntPauseViewState extends ConsumerState<HuntPauseView> {
                     onTap: widget.onBackToMap,
                   ),
                   const SizedBox(height: 12),
+                  if (widget.onPlayWithFriends case final VoidCallback open)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 12),
+                      child: _outlineButton(
+                        key: HuntPauseView.friendsKey,
+                        label: strings.text('rally.app.quick.title'),
+                        colors: colors,
+                        onTap: open,
+                      ),
+                    ),
                   // „Schnitzeljagd beenden“, `:2857-2863`. Öffnet nur die Rückfrage.
                   _outlineButton(
                     key: HuntPauseView.abortButtonKey,
@@ -364,7 +381,7 @@ class _HuntPauseViewState extends ConsumerState<HuntPauseView> {
           child: Container(
             padding: const EdgeInsets.all(14),
             constraints: const BoxConstraints(minHeight: 48),
-            child: Text(
+            child: WholeWordText(
               label,
               textAlign: TextAlign.center,
               style: FactTypography.heading.copyWith(
@@ -400,7 +417,7 @@ class _HuntPauseViewState extends ConsumerState<HuntPauseView> {
           child: Container(
             padding: const EdgeInsets.all(11),
             constraints: const BoxConstraints(minHeight: 44),
-            child: Text(
+            child: WholeWordText(
               label,
               textAlign: TextAlign.center,
               style: FactTypography.bodyText.copyWith(

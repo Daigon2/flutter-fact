@@ -30,7 +30,16 @@ abstract interface class RallyRounds {
   ///
   /// Der Name im Stand kann anders lauten als [name]: Die zweite Lea heißt
   /// „Lea 2“.
-  Future<RoundSnapshot> join(RoundCode code, String name, String operationId);
+  ///
+  /// Wer in einer anderen Runde ist, bekommt [AlreadyInRound]. Mit
+  /// [leaveOther] verlässt er sie im selben Schritt, mit allem, was
+  /// `LeaveRound` bewirkt. Scheitert der Beitritt, bleibt er dort (E-472).
+  Future<RoundSnapshot> join(
+    RoundCode code,
+    String name,
+    String operationId, {
+    bool leaveOther = false,
+  });
 
   /// Die eigene Runde: die laufende, sonst die offene, sonst das jüngste
   /// Ergebnis, das diese Person noch nicht geschlossen hat, sonst `null`.
@@ -69,8 +78,9 @@ class _UnavailableRallyRounds implements RallyRounds {
   Future<RoundSnapshot> join(
     RoundCode code,
     String name,
-    String operationId,
-  ) async => throw const RallyUnavailable();
+    String operationId, {
+    bool leaveOther = false,
+  }) async => throw const RallyUnavailable();
 
   @override
   Future<RoundSnapshot?> current() async => throw const RallyUnavailable();

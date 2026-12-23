@@ -1,10 +1,15 @@
 import 'dart:async';
 
+import 'package:fact_app/app/rally/rally_composition.dart';
 import 'package:fact_app/features/collection/application/collection_sync.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/sign_out_notifier.dart';
+import 'package:fact_app/features/rally/application/round_actions.dart';
+import 'package:fact_app/features/rally/domain/entities/round_action.dart';
+import 'package:fact_app/features/rally/domain/failures/rally_failure.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// Abmelden aus dem Profil, mit einem letzten Abgleich der Sammlung, P40.
+/// Abmelden aus dem Profil, mit einem letzten Abgleich der Sammlung, P40, und
+/// dem Abschied aus einer Runde mit Freunden, P126.
 ///
 /// Fakten, die in einem Funkloch gesammelt wurden, liegen nur am Gerät, bis
 /// der Abgleich sie nachträgt, und der läuft sonst erst beim nächsten Start.
@@ -33,12 +38,31 @@ class AccountSignOutNotifier extends Notifier<bool> {
     }
     state = true;
     try {
-      await _syncOnce();
+      await Future.wait(<Future<void>>[_leaveRound(), _syncOnce()]);
       await ref.read(signOutProvider.notifier).signOut();
     } finally {
       if (ref.mounted) {
         state = false;
       }
+    }
+  }
+
+  /// Wer sich abmeldet, spielt nicht weiter mit (P126). Ohne Netz bleibt der
+  /// Platz in der Runde stehen; was am Gerät noch wartet, löscht
+  /// `account_data_wipe.dart`.
+  Future<void> _leaveRound() async {
+    if (!ref.read(roundIsActiveProvider)) {
+      return;
+    }
+    try {
+      await ref
+          .read(roundActionsProvider.notifier)
+          .perform(const LeaveRound())
+          .timeout(syncLimit);
+    } on RallyFailure {
+      // Kein Netz, oder die Runde ist inzwischen vorbei.
+    } on TimeoutException {
+      // Wie beim Abgleich.
     }
   }
 
