@@ -1,0 +1,23 @@
+@font-face{font-family:Nunito;font-weight:900;src:url(../../assets/fonts/Nunito-Black.ttf)}
+@font-face{font-family:DM;font-weight:400;src:url(../../assets/fonts/DMSans-Regular.ttf)}
+@font-face{font-family:DM;font-weight:500;src:url(../../assets/fonts/DMSans-Medium.ttf)}
+@font-face{font-family:JBM;font-weight:500;src:url(../../assets/fonts/JetBrainsMono-Medium.ttf)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:9000px;height:var(--h);overflow:hidden}
+#s{position:relative;width:5400px;height:var(--h);overflow:hidden;background:var(--bg)}
+#s>*{position:absolute}
+.dunkel{--bg:#120E0C;--ink:#F4EDE4;--ink2:#DED3C7}
+.hell{--bg:#FDF5E8;--ink:#1E1712;--ink2:#3D3229}
+.h{font:900 126px/1.03 Nunito;letter-spacing:-.018em;color:var(--ink);white-space:pre}
+.h i{font-style:normal;color:#E8380D}
+.unter{font:500 46px/1.35 DM;color:var(--ink2);white-space:pre}
+.logo{display:flex;align-items:center;gap:22px;font:900 74px/1 Nunito;letter-spacing:-.01em;color:var(--ink)}
+.logo b{width:104px;height:104px;border-radius:31px;background:linear-gradient(#FF6B3D,#E8380D);box-shadow:0 10px 0 #A82508,0 26px 40px rgba(0,0,0,.35);display:grid;place-items:center;font:900 70px/1 Nunito;color:#fff}
+/* Handy: schlichter Rahmen wie auf der Website, keine Marke */
+.p{border-radius:122px;background:#0B0908;padding:22px;box-shadow:0 0 0 3px #4A3D35,inset 0 0 0 2px #000,0 50px 90px rgba(0,0,0,.55),0 14px 28px rgba(0,0,0,.45)}
+.hell .p{box-shadow:0 0 0 3px #3a302a,inset 0 0 0 2px #000,0 60px 90px rgba(74,50,24,.34),0 14px 26px rgba(74,50,24,.26)}
+.p .sch{position:relative;border-radius:102px;overflow:hidden;width:100%;height:100%;background:#fdf5e8}
+.p img{display:block;width:100%}
+.p:before{content:"";position:absolute;right:-9px;top:380px;width:9px;height:170px;border-radius:0 6px 6px 0;background:linear-gradient(90deg,#17110e,#3b302a)}
+.p:after{content:"";position:absolute;inset:3px;border-radius:119px;-webkit-mask:linear-gradient(105deg,#000 45%,transparent 86%);border:2px solid transparent;border-top-color:rgba(255,235,215,.34);border-left-color:rgba(255,235,215,.2);pointer-events:none}
+.pop{filter:drop-shadow(0 26px 30px rgba(20,10,4,.42)) drop-shadow(0 6px 8px rgba(20,10,4,.3))}

@@ -772,6 +772,10 @@ einer Geschichte kein eigenes Buch bekommt. Das ist Möglichkeit 2 mit einer
 „Unterwegs“ bleibt für Orte, die weit weg von jeder FACT-Stadt sind. Vorschlag als
 PR in P106. Zum Start kommen die Fakten vor allem von FACT selbst, es eilt nicht.
 
+**Vorschlag (23.12.2026, P106):** `docs/rebuild/p106-orte-ausserhalb.md`, Fragen in
+Abschnitt 11. Neu gegenüber Möglichkeit 2: Der Ort nennt seine Bezugsstadt
+(`near_city_id`), und alte Apps sehen seine Geschichten im Band dieser Stadt.
+
 **Lage, mit P99:** Janek hat am 22.12.2026 entschieden, dass man Geschichten von
 überall einreichen kann, auch weit weg von jeder FACT-Stadt, und dass sie eines
 Tages auf der Karte stehen können. Die App reicht sie ein und lässt `city_id` weg,
@@ -818,6 +822,43 @@ Antwort warten solche Geschichten als „In Prüfung“, und die App sagt das vo
 entscheidet.“ Ich schreibe die Migration nach deinem Ja, als PR zur Prüfung.
 
 ## An Janek
+
+### J98 Store-Bilder: welche Städte im Regal, und passen die englischen Titel?
+**Lage (P100):** Auf dem letzten Bild stehen München, Regensburg, Passau, Weimar und
+Göttingen im Regal. Zum Start ist nur München sicher dabei. Wer das Bild sieht, sucht
+die anderen Städte in der App.
+
+**Empfehlung:** Beim Einreichen zeigt das Regal nur Städte, die dann wirklich live
+sind. Das Bild baut ein Befehl neu, entschieden wird also erst kurz vorher.
+
+**Dazu zum Lesen:** „You only see what you know.“, „There’s a story under every
+balloon.“, „To read it, go there.“, „Some places ask questions.“, „A volume for every
+city on your shelf.“ **Empfehlung:** so nehmen.
+
+### J97 Was passiert, wenn eine neue FACT-Stadt näher liegt?
+**Lage (P106):** Jemand hat eine Geschichte aus Landsberg im Buch „München und
+Umgebung“. Dann startet Augsburg, und Augsburg liegt näher.
+
+**Empfehlung:** Nichts wandert von allein. Die Redaktion bekommt beim Start der neuen
+Stadt eine Liste und verschiebt, was dorthin gehört. Beim Sammler steht die Geschichte
+danach im Buch Augsburg, Münzen und Punkte bleiben.
+
+### J96 Zählen Geschichten aus der Umgebung für die Stadt?
+**Lage (P106):** Wer 80 Prozent der Geschichten einer Stadt hat, bekommt das
+Stadtsiegel. Zählte Garmisch bei München mit, müsste man dafür auch in die Berge
+fahren, und jede neue Geschichte dort senkte den Fortschritt aller.
+
+**Empfehlung:** nein. Münzen, Punkte und Medaillen wie „Geschichtensammler“ gibt es
+trotzdem voll, nur Siegel und Rangliste der Stadt bleiben bei der Stadt.
+
+### J95 Wie weit reicht „München und Umgebung“?
+**Lage (P106):** Bis 30 km um die Mitte zählt eine Geschichte zur Stadt selbst, Dachau
+also zu München, so rechnet die App schon heute. Danach beginnt die Umgebung. Bei 60 km
+gehören Augsburg und Rosenheim dazu, bei 100 km auch Garmisch, Regensburg nicht mehr.
+Alles dahinter steht im Buch „Unterwegs“, ebenso Orte in einem anderen Land als die Stadt.
+
+**Empfehlung:** 100 km im selben Land. Das ist ungefähr ein Tagesausflug, und die
+Redaktion kann im Einzelfall anders entscheiden.
 
 ### J94 Muss man zu einer eigenen Geschichte eine Quelle angeben?
 **Lage, gefunden mit P107 (E-287):** Du hast entschieden, dass „Woher weißt du das?“
@@ -902,6 +943,8 @@ die Akte nach vorn.
 **Entschieden (22.12.2026, Janek):** Doch mit Text, also 2. Die Außenwirkung ist ihm sehr
 wichtig, die Bilder dürfen nicht nach Vorlage aussehen. Mehrere Entwürfe zur
 Wahl in P100; die Zeilen oben sind nur ein erster Vorschlag.
+**Gewählt (22.12.2026, Janek):** die helle Reihe, die dunkle bleibt in Reserve.
+Fertig am 23.12.2026, `docs/rebuild/p100-store-bilder.md`.
 
 ### J90 Welches Bild passt zu „Surfen mitten in der Stadt“?
 **Lage, gebaut mit P95:** Die letzte Karte zu München erzählt von den Surfern am

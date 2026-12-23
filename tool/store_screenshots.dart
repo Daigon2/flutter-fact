@@ -17,6 +17,20 @@
 /// * `--only=<Text>` erzeugt nur Bilder, deren Pfad den Text enthält.
 /// * `--device=<Kennung>` wählt den Emulator, Vorgabe `emulator-5554`.
 ///
+/// Die beschrifteten Bilder mit Handy, helle und dunkle Reihe, für beide Stores
+/// und beide Sprachen (P100, `docs/rebuild/p100-store-bilder.md`):
+///
+/// ```
+/// dart run tool/store_screenshots.dart --rows --out=<Ordner außerhalb des Repos>
+/// ```
+///
+/// Dazu gehören:
+///
+/// * `--photo=<Ordner>` mit `stadt.png` und `turm.png` für die dunkle Reihe. Das
+///   Foto liegt nicht im Repo. Ohne den Schalter entsteht nur die helle Reihe.
+/// * `--skip-capture` nimmt die Aufnahmen, die schon in `--out` liegen, und
+///   braucht dann keinen Emulator.
+///
 /// Läuft **nur** auf einem Emulator: das Werkzeug ändert Auflösung und Dichte.
 library;
 
@@ -75,6 +89,18 @@ enum StoreTarget {
     density: 480,
     top: 62,
     bottom: 34,
+  ),
+
+  /// Kein Store, sondern der Bildschirm im gezeichneten Handy der Reihen (P100).
+  ///
+  /// 19,5 zu 9 wie bei heutigen Handys. In 16:9 sah das Handy zu breit aus.
+  mockup(
+    folder: 'quelle',
+    width: 1080,
+    height: 2340,
+    density: 420,
+    top: 36,
+    bottom: 20,
   );
 
   const StoreTarget({
@@ -132,13 +158,20 @@ final class StoreImage {
   final int height;
 
   /// Der Pfad im Repo.
-  String get path =>
-      '$storeImageDirectory/${target.folder}/$language/$scene.png';
+  String get path => '$storeImageDirectory/$_file';
+
+  String get _file => '${target.folder}/$language/$scene.png';
+
+  /// Der Pfad unter [root].
+  String pathIn(String root) => '$root/$_file';
 }
 
 /// Alle Bilder, die beide Stores brauchen.
 List<StoreImage> storeImages() => <StoreImage>[
-  for (final StoreTarget target in StoreTarget.values)
+  for (final StoreTarget target in <StoreTarget>[
+    StoreTarget.googlePlay,
+    StoreTarget.appStore,
+  ])
     for (final String language in storeLanguages) ...<StoreImage>[
       for (final String scene in storeSceneNames)
         StoreImage(
@@ -158,6 +191,43 @@ List<StoreImage> storeImages() => <StoreImage>[
         ),
     ],
 ];
+
+/// Die Szenen, die in den Reihen im Handy zu sehen sind (P100).
+const List<String> storeRowScenes = <String>[
+  '01-karte',
+  '02-geschichte',
+  '04-raetsel',
+  '03-reisebuch',
+];
+
+/// Die Aufnahmen für die Handys der Reihen.
+List<StoreImage> storeRowCaptures() => <StoreImage>[
+  for (final String language in storeLanguages)
+    for (final String scene in storeRowScenes)
+      StoreImage(
+        target: StoreTarget.mockup,
+        language: language,
+        scene: scene,
+        width: StoreTarget.mockup.width,
+        height: StoreTarget.mockup.height,
+      ),
+];
+
+/// Ob [path] in [root] liegt oder [root] selbst ist.
+///
+/// Die Reihen gehören nicht von selbst ins Repo: es ist öffentlich, und an der
+/// dunklen hängt ein Foto mit ungeklärter Lizenz.
+bool isInsideDirectory(String path, String root) {
+  String normal(String value) {
+    final String clean = Uri.directory(
+      Directory(value).absolute.path,
+      windows: Platform.isWindows,
+    ).normalizePath().path;
+    return Platform.isWindows ? clean.toLowerCase() : clean;
+  }
+
+  return normal(path).startsWith(normal(root));
+}
 
 /// Eine Aufnahme von `adb exec-out screencap`: vier Bytes je Pixel, RGBA.
 final class RawScreen {
@@ -342,6 +412,8 @@ int _crc32(List<int> bytes) {
 
 const String _package = 'com.factguide.app';
 const String _entrypoint = 'test/store_screenshots/store_main.dart';
+const String _rowEntrypoint = 'tool/store_mockup_main.dart';
+const String _rowComposer = 'tool/store_bilder/bauen.py';
 const String _apk = 'build/app/outputs/flutter-apk/app-debug.apk';
 const String _readyLine = 'STORE_SCENE_READY';
 
@@ -359,8 +431,15 @@ Future<void> main(List<String> arguments) async {
     exitCode = 64;
     return;
   }
+  final bool rows = arguments.contains('--rows');
+  final String out = option('out', '');
+  if (rows && (out.isEmpty || isInsideDirectory(out, '.'))) {
+    stderr.writeln('--rows braucht --out=<Ordner außerhalb des Repos>.');
+    exitCode = 64;
+    return;
+  }
   final String only = option('only', '');
-  final List<StoreImage> images = storeImages()
+  final List<StoreImage> images = (rows ? storeRowCaptures() : storeImages())
       .where((StoreImage image) => image.path.contains(only))
       .toList();
   if (images.isEmpty) {
@@ -368,11 +447,31 @@ Future<void> main(List<String> arguments) async {
     exitCode = 64;
     return;
   }
+  if (!rows || !arguments.contains('--skip-capture')) {
+    await _captureAll(
+      images,
+      device: device,
+      entrypoint: rows ? _rowEntrypoint : _entrypoint,
+      build: !arguments.contains('--skip-build'),
+      pathOf: (StoreImage image) => rows ? image.pathIn(out) : image.path,
+    );
+  }
+  if (rows) {
+    await _composeRows(out, option('photo', ''));
+  }
+}
 
+Future<void> _captureAll(
+  List<StoreImage> images, {
+  required String device,
+  required String entrypoint,
+  required bool build,
+  required String Function(StoreImage) pathOf,
+}) async {
   final String sdk = _androidSdk();
   final _Emulator emulator = _Emulator('$sdk/platform-tools/adb', device);
-  if (!arguments.contains('--skip-build')) {
-    await _build(sdk);
+  if (build) {
+    await _build(sdk, entrypoint);
   }
   await emulator.run(<String>['install', '-r', '-t', _apk]);
   try {
@@ -387,7 +486,7 @@ Future<void> main(List<String> arguments) async {
       await emulator.resize(target);
       for (final StoreImage image in batch) {
         final RawScreen screen = await emulator.capture(image);
-        final File file = File(image.path)..createSync(recursive: true);
+        final File file = File(pathOf(image))..createSync(recursive: true);
         file.writeAsBytesSync(
           encodeRgbPng(
             image.width,
@@ -395,11 +494,27 @@ Future<void> main(List<String> arguments) async {
             screen.cropRgb(image.width, image.height),
           ),
         );
-        stdout.writeln('${image.path}  ${file.lengthSync() ~/ 1024} KB');
+        stdout.writeln('${file.path}  ${file.lengthSync() ~/ 1024} KB');
       }
     }
   } finally {
     await emulator.restore();
+  }
+}
+
+/// Setzt die Reihen aus den Aufnahmen in [out] zusammen.
+///
+/// Das Zeichnen übernimmt Microsoft Edge ohne Fenster, das Schneiden Python mit
+/// Pillow. Beides braucht nur, wer die Bilder neu baut.
+Future<void> _composeRows(String out, String photo) async {
+  final Process process = await Process.start('python', <String>[
+    _rowComposer,
+    '--out=$out',
+    if (photo.isNotEmpty) '--photo=$photo',
+  ], mode: ProcessStartMode.inheritStdio);
+  final int code = await process.exitCode;
+  if (code != 0) {
+    throw ProcessException('python', const <String>[_rowComposer], '', code);
   }
 }
 
@@ -429,7 +544,7 @@ String _androidSdk() {
   return short.isEmpty ? path : short;
 }
 
-Future<void> _build(String sdk) async {
+Future<void> _build(String sdk, String entrypoint) async {
   // `dart` liegt im Flutter-SDK unter `bin/cache/dart-sdk/bin`.
   final String flutter = File(
     Platform.resolvedExecutable,
@@ -441,7 +556,7 @@ Future<void> _build(String sdk) async {
       'apk',
       '--debug',
       '--target-platform=android-x64',
-      '--target=$_entrypoint',
+      '--target=$entrypoint',
     ],
     environment: <String, String>{'ANDROID_HOME': sdk},
     mode: ProcessStartMode.inheritStdio,
