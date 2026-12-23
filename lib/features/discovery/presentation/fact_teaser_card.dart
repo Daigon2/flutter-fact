@@ -45,26 +45,6 @@ import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/features/discovery/presentation/fact_categories.dart';
 import 'package:flutter/widgets.dart';
 
-/// Wie die Entfernung geschrieben wird, `formatDist` in `screen-map.jsx:305`.
-///
-/// `m < 1000 ? Math.round(m) + ' m' : (m / 1000).toFixed(1) + ' km'`.
-///
-/// **Mit Leerzeichen vor der Einheit**, und das ist der Unterschied zu
-/// `formatHuntPillDistance` in `challenges` (`:1098`, ohne Leerzeichen). Zwei
-/// Formatierer sind hier keine Verdopplung, sondern zwei verschiedene
-/// Schreibweisen derselben Quelle; sie zusammenzulegen hieße, eine von beiden
-/// stillschweigend zu ändern.
-///
-/// Die Einheiten stehen als Literale und nicht als Übersetzungsschlüssel, aus
-/// derselben Erwägung wie dort: ein Einheitenzeichen ist kein Lesetext, und
-/// die Quelle übersetzt es ebenfalls nicht.
-String formatFactTeaserDistance(double meters) {
-  if (meters < 1000) {
-    return '${meters.round()} m';
-  }
-  return '${(meters / 1000).toStringAsFixed(1)} km';
-}
-
 /// [text] in Großbuchstaben, die Einheit bleibt klein: „263 M“ sind keine Meter
 /// (E-337).
 String factTeaserUpperCase(String text) => text.toUpperCase().replaceAllMapped(
@@ -258,7 +238,7 @@ class FactTeaserCard extends StatelessWidget {
           _header(),
           // `marginBottom: 8` der Kopfzeile, `:2016`.
           const SizedBox(height: 8),
-          _body(),
+          _body(context),
           if (wayLength case final String length) _wayLength(length),
           _pill(),
         ],
@@ -354,18 +334,28 @@ class FactTeaserCard extends StatelessWidget {
   Widget _header() => Row(
     children: <Widget>[
       Expanded(
-        child: Text(
-          // `textTransform: 'uppercase'`. Wie überall im Neubau am Widget und
-          // nicht im Wörterbuch.
-          '${style.emoji} $categoryName'.toUpperCase(),
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          // `JetBrains Mono, 11, 600, letterSpacing .2em`.
-          style: FactTypography.mono.copyWith(
-            fontSize: 11,
-            fontWeight: FontWeight.w600,
-            letterSpacing: 11 * 0.2,
-            color: FactTeaserPalette.label,
+        // Bei großer Schrift wird die Zeile kleiner statt gekürzt: „HISTORIS…“
+        // liest niemand gern (E-373).
+        child: Align(
+          alignment: Alignment.centerLeft,
+          heightFactor: 1,
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Text(
+              // `textTransform: 'uppercase'`. Wie überall im Neubau am Widget und
+              // nicht im Wörterbuch.
+              '${style.emoji} $categoryName'.toUpperCase(),
+              maxLines: 1,
+              softWrap: false,
+              // `JetBrains Mono, 11, 600, letterSpacing .2em`.
+              style: FactTypography.mono.copyWith(
+                fontSize: 11,
+                fontWeight: FontWeight.w600,
+                letterSpacing: 11 * 0.2,
+                color: FactTeaserPalette.label,
+              ),
+            ),
           ),
         ),
       ),
@@ -375,10 +365,11 @@ class FactTeaserCard extends StatelessWidget {
           '$coins 🪙',
           maxLines: 1,
           // `JetBrains Mono, 9.5, 700, letterSpacing .18em`, Akzentfarbe.
+          // Hier 11 wie die Kategorie daneben (P123).
           style: FactTypography.mono.copyWith(
-            fontSize: 9.5,
+            fontSize: 11,
             fontWeight: FontWeight.w700,
-            letterSpacing: 9.5 * 0.18,
+            letterSpacing: 11 * 0.18,
             color: FactTeaserPalette.accent,
             shadows: const <Shadow>[FactTeaserPalette.coinShadow],
           ),
@@ -427,28 +418,35 @@ class FactTeaserCard extends StatelessWidget {
   );
 
   /// Ballonkopf und Zeile, `:2036-2047`.
-  Widget _body() => Row(
-    children: <Widget>[
-      _balloonHead(),
-      const SizedBox(width: bodyGap),
-      Expanded(
-        child: Text(
-          line,
-          // `WebkitLineClamp: 2`.
-          maxLines: wholeLine ? null : 2,
-          overflow: wholeLine ? null : TextOverflow.ellipsis,
-          // `Nunito, 900, 14, lineHeight 1.25, letterSpacing -0.005em`.
-          style: FactTypography.emphasis.copyWith(
-            fontSize: 14,
-            height: 1.25,
-            letterSpacing: 14 * -0.005,
-            color: const Color(0xFFFFFFFF),
-            shadows: const <Shadow>[FactTeaserPalette.lineShadow],
+  ///
+  /// Bei großer Schrift ohne Grenze: zwei Zeilen reichten dort nur für ein
+  /// paar Wörter (E-349).
+  Widget _body(BuildContext context) {
+    final bool whole =
+        wholeLine || MediaQuery.textScalerOf(context).scale(10) > 14;
+    return Row(
+      children: <Widget>[
+        _balloonHead(),
+        const SizedBox(width: bodyGap),
+        Expanded(
+          child: Text(
+            line,
+            // `WebkitLineClamp: 2`.
+            maxLines: whole ? null : 2,
+            overflow: whole ? null : TextOverflow.ellipsis,
+            // `Nunito, 900, 14, lineHeight 1.25, letterSpacing -0.005em`.
+            style: FactTypography.emphasis.copyWith(
+              fontSize: 14,
+              height: 1.25,
+              letterSpacing: 14 * -0.005,
+              color: const Color(0xFFFFFFFF),
+              shadows: const <Shadow>[FactTeaserPalette.lineShadow],
+            ),
           ),
         ),
-      ),
-    ],
-  );
+      ],
+    );
+  }
 
   /// `NFBBalloonHead` mit `size={40} ring={false}` (`:1981-1991`, `:6001`):
   /// Kreis in Kategoriefarbe, 2 px Rand in der dunklen Kategoriefarbe,

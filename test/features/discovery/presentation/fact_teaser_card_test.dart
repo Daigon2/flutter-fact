@@ -27,6 +27,7 @@ void main() {
     String line = 'Was hier passiert ist, erfährst du erst vor Ort.',
     String cta = '320 m · Weg zeigen',
     int coins = 50,
+    String categoryName = 'Historisch',
   }) async {
     await tester.pumpWidget(
       MaterialApp(
@@ -39,7 +40,7 @@ void main() {
               bottom: FactTeaserCard.bottomOffsetFor(0),
               child: FactTeaserCard(
                 style: factCategoryStylesByKey['hist']!,
-                categoryName: 'Historisch',
+                categoryName: categoryName,
                 coins: coins,
                 line: line,
                 cta: cta,
@@ -56,30 +57,6 @@ void main() {
     // ein Tipp ginge daneben.
     await tester.pump(FactTeaserCard.fadeIn);
   }
-
-  group('Die Entfernung', () {
-    test('unter einem Kilometer in gerundeten Metern, mit Leerzeichen', () {
-      // `screen-map.jsx:305-307`. **Mit Leerzeichen vor der Einheit**, anders
-      // als `formatHuntPillDistance` in `challenges` (`:1098`). Zwei
-      // Schreibweisen derselben Quelle, und sie zusammenzulegen hieße, eine
-      // von beiden stillschweigend zu ändern.
-      expect(formatFactTeaserDistance(0), '0 m');
-      expect(formatFactTeaserDistance(320.4), '320 m');
-      expect(formatFactTeaserDistance(999.4), '999 m');
-    });
-
-    test('ab einem Kilometer mit einer Nachkommastelle', () {
-      expect(formatFactTeaserDistance(1000), '1.0 km');
-      expect(formatFactTeaserDistance(1234), '1.2 km');
-    });
-
-    test('die Schwelle liegt bei 1000 und ist einschließend nach unten', () {
-      // `m < 1000` in der Quelle: 999,5 rundet auf 1000 Meter und bleibt
-      // trotzdem in Metern. Das ist die Quelle und kein Versehen.
-      expect(formatFactTeaserDistance(999.5), '1000 m');
-      expect(formatFactTeaserDistance(1000), '1.0 km');
-    });
-  });
 
   group('Was auf der Karte steht, `NextFactBadge`', () {
     testWidgets('Kopfzeile: Zeichen und Kategorie in Großbuchstaben, rechts '
@@ -163,6 +140,57 @@ void main() {
       expect(line.overflow, TextOverflow.ellipsis);
       expect(tester.takeException(), isNull);
     });
+
+    testWidgets('bei großer Schrift steht der ganze Satz da (E-349)', (
+      tester,
+    ) async {
+      tester.view
+        ..physicalSize = const Size(320 * 3, 800 * 3)
+        ..devicePixelRatio = 3;
+      addTearDown(tester.view.reset);
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await pumpCard(
+        tester,
+        line: 'Hier stand einmal ein Tor, durch das niemand gehen durfte.',
+      );
+      expect(
+        tester
+            .renderObject<RenderParagraph>(find.textContaining('Hier stand'))
+            .didExceedMaxLines,
+        isFalse,
+      );
+      expect(tester.takeException(), isNull);
+    });
+
+    for (final String category in <String>[
+      'Historisch',
+      'Persönlichkeit',
+      'Kunst & Kultur',
+    ]) {
+      testWidgets('die Kategorie „$category“ wird nicht gekürzt (E-373)', (
+        tester,
+      ) async {
+        tester.view
+          ..physicalSize = const Size(320, 800)
+          ..devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        tester.platformDispatcher.textScaleFactorTestValue = 2;
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+        await pumpCard(tester, categoryName: category);
+
+        final Finder label = find.textContaining(category.toUpperCase());
+        expect(
+          tester.renderObject<RenderParagraph>(label).didExceedMaxLines,
+          isFalse,
+        );
+        // Kleiner, aber nicht unter 11 Pixel.
+        final Rect drawn = tester.getRect(label);
+        final double shrink = drawn.height / tester.getSize(label).height;
+        expect(22 * shrink, greaterThanOrEqualTo(11));
+        expect(tester.takeException(), isNull);
+      });
+    }
 
     testWidgets('bei Schrift 2.0 auf 320 Pixeln läuft nichts über', (
       tester,

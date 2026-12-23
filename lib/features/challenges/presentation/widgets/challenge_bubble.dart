@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/css_gradient_geometry.dart';
+import 'package:fact_app/core/widgets/longest_word.dart';
 import 'package:flutter/material.dart';
 
 /// Die Marken-Blase über dem Schnitzeljagd-Assistenten, `ChalBubble` in
@@ -90,7 +91,7 @@ class ChallengeBubble extends StatelessWidget {
   );
 
   /// Die Quelle setzt `rgba(255,255,255,0.7)` am Zähler, `:1019`. Hier
-  /// deckendes Weiß (P67): die 10 Pixel kleine Schrift maß mit 70 Prozent auf
+  /// deckendes Weiß (P67): die kleine Schrift maß mit 70 Prozent auf
   /// dem Rot hinter ihr (`#DB340C`) 2,9 : 1, deckend 4,7.
   static const Color counterColor = Color(0xFFFFFFFF);
 
@@ -272,36 +273,50 @@ class ChallengeBubble extends StatelessWidget {
     );
   }
 
-  /// Titel und Zähler, `:1010-1022`.
+  /// Titel und Zähler, `:1010-1022`. Passen sie bei größter Schrift nicht
+  /// nebeneinander, steht der Zähler darunter statt mitten im Wort zu brechen.
   Widget _titleRow() {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.baseline,
-      textBaseline: TextBaseline.alphabetic,
-      children: <Widget>[
-        Flexible(
-          child: Text(
-            title,
-            style: FactTypography.displayTitle.copyWith(
-              fontSize: 28,
-              height: 1.05,
-              letterSpacing: FactTypography.displayTracking(28),
-              color: const Color(0xFFFFFFFF),
-              shadows: const <Shadow>[titleShadow],
-            ),
-          ),
-        ),
-        const SizedBox(width: 10),
-        Text(
-          key: counterKey,
-          '$step/$totalSteps',
-          style: FactTypography.mono.copyWith(
-            fontSize: 10,
-            fontWeight: FontWeight.w600,
-            letterSpacing: 0.1,
-            color: counterColor,
-          ),
-        ),
-      ],
+    final TextStyle titleStyle = FactTypography.displayTitle.copyWith(
+      fontSize: 28,
+      height: 1.05,
+      letterSpacing: FactTypography.displayTracking(28),
+      color: const Color(0xFFFFFFFF),
+      shadows: const <Shadow>[titleShadow],
+    );
+    final TextStyle counterStyle = FactTypography.mono.copyWith(
+      fontSize: 11,
+      fontWeight: FontWeight.w600,
+      letterSpacing: 0.1,
+      color: counterColor,
+    );
+    final Widget titleText = Text(title, style: titleStyle);
+    final Widget counter = Text(
+      key: counterKey,
+      '$step/$totalSteps',
+      style: counterStyle,
+    );
+    return LayoutBuilder(
+      builder: (BuildContext context, BoxConstraints constraints) {
+        const double gap = 10;
+        final double needed =
+            longestWordWidth(context, title, titleStyle) +
+            gap +
+            longestWordWidth(context, '$step/$totalSteps', counterStyle);
+        return needed > constraints.maxWidth
+            ? Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[titleText, counter],
+              )
+            : Row(
+                crossAxisAlignment: CrossAxisAlignment.baseline,
+                textBaseline: TextBaseline.alphabetic,
+                spacing: gap,
+                children: <Widget>[
+                  Flexible(child: titleText),
+                  counter,
+                ],
+              );
+      },
     );
   }
 

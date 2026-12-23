@@ -120,6 +120,7 @@ void main() {
     expect(invite, isNotNull);
     expect(invite!.headline, 'Teaser a');
     expect(invite.cityName, 'München');
+    expect(invite.pictureAsset, 'assets/city/muenchen_1.jpg');
     expect(invite.answered, isFalse);
     expect(invite.eligible, isTrue);
     expect(invite.hiddenToday, isFalse);
@@ -188,6 +189,7 @@ void main() {
       ),
     );
     expect(invite!.hidesCity, isTrue);
+    expect(invite.pictureAsset, isNull, reason: 'das Bild verriete sie');
     expect(invite.cityName, isNull);
   });
 

@@ -36,19 +36,37 @@ class MapCityPill extends StatelessWidget {
       shadow: _softShadow,
       // `padding: '8px 15px'`, `:3109`.
       padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 8),
-      child: Text(
-        name,
-        // `fontFamily: 'Nunito', fontWeight: 900, fontSize: 24`, `:3110`.
-        style: FactTypography.emphasis.copyWith(
-          fontSize: 24,
-          color: palette.text,
-        ),
-        maxLines: 1,
-        // Die Quelle kennt keinen Überlauf, weil ihre Schrift nicht mitwächst.
-        // Hier schon: eine gekürzte Stadt ist besser als eine, die unter der
-        // Coin-Pille verschwindet.
-        overflow: TextOverflow.ellipsis,
-        softWrap: false,
+      child: LayoutBuilder(
+        builder: (BuildContext context, BoxConstraints constraints) {
+          // `fontFamily: 'Nunito', fontWeight: 900, fontSize: 24`, `:3110`.
+          final TextStyle style = FactTypography.emphasis.copyWith(
+            fontSize: 24,
+            color: palette.text,
+          );
+          // Die Quelle kennt keinen Überlauf, weil ihre Schrift nicht
+          // mitwächst. Hier wird die Schrift erst nur so groß, wie der Name in
+          // die Zeile passt, aber nie kleiner als ohne Vergrößerung; erst
+          // danach wird gekürzt. Eine gekürzte Stadt ist besser als eine, die
+          // unter der Coin-Pille verschwindet.
+          final double needed = longestWordWidth(
+            context,
+            name.replaceAll(' ', '\u00A0'),
+            style,
+          );
+          final double scale = MediaQuery.textScalerOf(context).scale(24) / 24;
+          return Text(
+            name,
+            style: style,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            softWrap: false,
+            textScaler: needed <= constraints.maxWidth || scale <= 1
+                ? null
+                : TextScaler.linear(
+                    math.max(1, 0.98 * scale * constraints.maxWidth / needed),
+                  ),
+          );
+        },
       ),
     );
 
