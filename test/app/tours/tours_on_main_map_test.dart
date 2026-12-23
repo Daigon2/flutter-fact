@@ -1,0 +1,117 @@
+import 'package:fact_app/features/discovery/presentation/map_mode.dart';
+import 'package:fact_app/features/discovery/presentation/notifiers/map_mode_providers.dart';
+import 'package:fact_app/features/discovery/presentation/widgets/location_status_views.dart';
+import 'package:fact_app/features/discovery/presentation/widgets/map_top_chrome.dart';
+import 'package:fact_app/features/tours/application/active_tour_providers.dart';
+import 'package:fact_app/features/tours/presentation/widgets/tour_wish_sheet.dart';
+import 'package:fact_app/services/location/location_permission_service.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import '../../support/app_fonts.dart';
+import 'tour_map_harness.dart';
+
+/// Der Rundgang auf der echten Kartenseite (RG5 bis RG8).
+void main() {
+  late TourMapHarness phone;
+
+  setUpAll(loadAppFonts);
+  setUp(() => phone = TourMapHarness());
+
+  testWidgets('A1: Schalter aus, die Karte weiß nichts vom Rundgang', (
+    tester,
+  ) async {
+    phone.isOn = false;
+    await phone.pump(tester);
+    await phone.walkTo(tester, 0);
+    expect(find.byType(MapModeToggle), findsNothing);
+    // Auch wer den Modus auf anderem Weg stellt, sieht kein Blatt.
+    phone.select(MapMode.tour);
+    await tester.pump();
+    expect(find.byType(TourWishSheet), findsNothing);
+    expect(phone.device.read, isEmpty);
+    expect(phone.container.exists(activeTourProvider), isFalse);
+  });
+
+  testWidgets('ein Tipp auf „Rundgang“, ein Tipp auf „Planen“', (tester) async {
+    await phone.pump(tester);
+    await phone.walkTo(tester, 0);
+    expect(find.text('Entdecken'), findsOneWidget);
+    await tester.tap(find.text('Rundgang'));
+    await tester.pump();
+    expect(find.byType(TourWishSheet), findsOneWidget);
+    await tester.tap(find.byKey(TourWishSheet.planKey));
+    await tester.pump();
+    expect(phone.container.read(activeTourProvider), isA<TourProposed>());
+
+    // Zurück bei „Entdecken“ erinnert ein Punkt an die Route.
+    phone.select(MapMode.factFinder);
+    await tester.pump();
+    expect(find.byType(TourWishSheet), findsNothing);
+    expect(
+      tester.widget<MapModeToggle>(find.byType(MapModeToggle)).tourReady,
+      isTrue,
+    );
+  });
+
+  testWidgets('die Knöpfe des Umschalters sind 48 hoch', (tester) async {
+    await phone.pump(tester, size: const Size(320, 640));
+    for (final String label in <String>['Entdecken', 'Rundgang']) {
+      final Finder button = find.ancestor(
+        of: find.text(label),
+        matching: find.byType(GestureDetector),
+      );
+      expect(tester.getSize(button.first).height, greaterThanOrEqualTo(48));
+    }
+  });
+
+  testWidgets('während einer Jagd fehlt der Umschalter', (tester) async {
+    phone.isHunting = true;
+    await phone.pump(tester);
+    expect(find.byType(MapModeToggle), findsNothing);
+    expect(phone.device.read, isEmpty);
+  });
+
+  testWidgets('beginnt eine Jagd, geht das Blatt zu', (tester) async {
+    await phone.pump(tester);
+    phone.select(MapMode.tour);
+    await tester.pump();
+    expect(find.byType(TourWishSheet), findsOneWidget);
+    phone.container.read(huntSwitch.notifier).set(isRunning: true);
+    await tester.pump();
+    await tester.pump();
+    expect(find.byType(TourWishSheet), findsNothing);
+    expect(phone.container.read(mapModeProvider), MapMode.factFinder);
+  });
+
+  group('Standort', () {
+    testWidgets('B2: das Blatt fragt nicht, der Tipp schon', (tester) async {
+      phone.permission.access = DeviceLocationAccess.askable;
+      await phone.pump(tester);
+      await tester.pump();
+      expect(find.byType(LocationPrimeCard), findsOneWidget);
+      phone.select(MapMode.tour);
+      await tester.pump();
+      // Nur eine Karte unten.
+      expect(find.byType(LocationPrimeCard), findsNothing);
+      expect(phone.permission.requests, 0);
+      await tester.tap(find.text('📍 Mein Standort'));
+      await tester.pump();
+      expect(phone.permission.requests, 1);
+    });
+
+    testWidgets('abgelehnt führt der Tipp in die Einstellungen', (
+      tester,
+    ) async {
+      phone.permission.access = DeviceLocationAccess.denied;
+      await phone.pump(tester);
+      await tester.pump();
+      phone.select(MapMode.tour);
+      await tester.pump();
+      await tester.tap(find.text('📍 Mein Standort'));
+      await tester.pump();
+      expect(phone.permission.requests, 0);
+      expect(phone.permission.openedFor, hasLength(1));
+    });
+  });
+}

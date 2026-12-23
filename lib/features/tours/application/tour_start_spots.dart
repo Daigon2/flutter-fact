@@ -40,6 +40,18 @@ final class TourStartSpot {
 List<TourStartSpot> tourStartSpotsForCity(FactCity city) =>
     _spotsBySlug[city.slug] ?? const <TourStartSpot>[];
 
+/// Der Startpunkt mit dieser Kennung, `null` wenn es ihn nicht mehr gibt.
+TourStartSpot? tourStartSpotOf(String id) {
+  for (final List<TourStartSpot> spots in _spotsBySlug.values) {
+    for (final TourStartSpot spot in spots) {
+      if (spot.id == id) {
+        return spot;
+      }
+    }
+  }
+  return null;
+}
+
 final Map<String, List<TourStartSpot>> _spotsBySlug =
     <String, List<TourStartSpot>>{
       for (final MapEntry<String, List<TourStartRecord>> entry

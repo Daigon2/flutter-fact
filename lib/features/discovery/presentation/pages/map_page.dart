@@ -20,6 +20,7 @@ import 'package:fact_app/features/discovery/presentation/map_atmosphere.dart';
 import 'package:fact_app/features/discovery/presentation/map_camera_intents.dart';
 import 'package:fact_app/features/discovery/presentation/map_city_orbs.dart';
 import 'package:fact_app/features/discovery/presentation/map_daily_balloon.dart';
+import 'package:fact_app/features/discovery/presentation/map_mode.dart';
 import 'package:fact_app/features/discovery/presentation/map_walk_trail.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/fact_beacon_providers.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/fact_card_target_providers.dart';
@@ -32,6 +33,7 @@ import 'package:fact_app/features/discovery/presentation/user_marker_cues.dart';
 import 'package:fact_app/features/discovery/presentation/widgets/map_attribution.dart';
 import 'package:fact_app/features/discovery/presentation/widgets/map_top_chrome.dart';
 import 'package:fact_app/features/progression/application/progress_providers.dart';
+import 'package:fact_app/features/tours/application/tour_on_map.dart';
 import 'package:fact_app/map/application/map_host_providers.dart';
 import 'package:fact_app/map/domain/bearing_smoothing.dart';
 import 'package:fact_app/map/domain/map_camera.dart';
@@ -155,6 +157,7 @@ class MapPage extends ConsumerStatefulWidget {
     required this.mapSurface,
     this.userMarker,
     this.huntOverlay,
+    this.tourOverlay,
     this.ownStories,
     this.storyPrompt,
     this.onShowLevelPath,
@@ -202,6 +205,11 @@ class MapPage extends ConsumerStatefulWidget {
   /// laufende Jagd, trotzdem ein Widget zu bauen (und via `challenges`
   /// aufzulösen), nur um es sofort nichts zeichnen zu lassen.
   final Widget? huntOverlay;
+
+  /// Der Rundgang über der Karte (P125), aus demselben Grund hereingereicht wie
+  /// [huntOverlay]. Er liegt zuoberst: Sein Blatt deckt bei großer Schrift auch
+  /// die Knöpfe oben, und schließen lässt es sich dort selbst.
+  final Widget? tourOverlay;
 
   /// Die eigenen, noch ungeprüften Geschichten (P107). Sie gehören `creator`
   /// (Regel 8), siehe [FactCollectOverlay.ownStories].
@@ -1485,6 +1493,10 @@ class _MapPageState extends ConsumerState<MapPage> {
           onShowAllLevels: widget.onShowLevelPath,
           onOpenKiosk: widget.onOpenKiosk,
           mode: mode,
+          showModeToggle:
+              MapMode.switcherVisible ||
+              ref.watch(tourIsOnProvider) && !ref.watch(tourUnderwayProvider),
+          tourReady: ref.watch(tourIsReadyProvider),
           onModeSelected: ref.read(mapModeProvider.notifier).select,
           // `null`, solange es keine Ortung gibt: dann zeigt die Quelle nicht
           // einmal einen Zeiger (`cursor: userPos ? pointer : default`,
@@ -1511,6 +1523,7 @@ class _MapPageState extends ConsumerState<MapPage> {
           // P36: `mapDark = theme === 'dark'` (`screen-map.jsx:2168`).
           isDark: Theme.of(context).brightness == Brightness.dark,
         ),
+        ?widget.tourOverlay,
       ],
     );
   }

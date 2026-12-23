@@ -323,7 +323,7 @@ void main() {
       );
     });
 
-    testWidgets('der Modus-Umschalter sitzt auf 136 und mittig', (
+    testWidgets('der Modus-Umschalter sitzt unter der Pille und mittig', (
       tester,
     ) async {
       await pumpChrome(tester);
@@ -333,7 +333,7 @@ void main() {
       expect(toggle.center.dx, closeTo(390 / 2, 0.01));
     });
 
-    testWidgets('ein Modus-Knopf hat 7 mal 16 Innenabstand und 3 Abstand zum '
+    testWidgets('ein Modus-Knopf hat 16 Innenabstand und 3 Abstand zum '
         'Nachbarn', (tester) async {
       await pumpChrome(tester);
 
@@ -347,7 +347,7 @@ void main() {
       expect(toggle.right - second.right, 5);
 
       // `padding: '7px 16px'` am Knopf, `:3219`.
-      final label = tester.getRect(find.text('🔍 Fact Finder'));
+      final label = tester.getRect(find.text('Entdecken'));
       expect(label.left - first.left, 16);
       expect(first.right - label.right, 16);
     });
@@ -728,8 +728,8 @@ void main() {
     testWidgets('die Beschriftungen kommen aus AppStrings', (tester) async {
       await pumpChrome(tester);
 
-      expect(find.text('🔍 Fact Finder'), findsOneWidget);
-      expect(find.text('🗺 Tour'), findsOneWidget);
+      expect(find.text('Entdecken'), findsOneWidget);
+      expect(find.text('Rundgang'), findsOneWidget);
     });
 
     testWidgets('ein Sprachwechsel schlägt durch', (tester) async {
@@ -904,7 +904,7 @@ void main() {
       useTextScale(tester, 2);
       await pumpChrome(tester, size: const Size(360, 844));
 
-      for (final label in <String>['🔍 Fact Finder', '🗺 Tour']) {
+      for (final label in <String>['Entdecken', 'Rundgang']) {
         final text = tester.renderObject<RenderParagraph>(find.text(label));
         expect(text.didExceedMaxLines, isFalse, reason: label);
       }
@@ -923,7 +923,7 @@ void main() {
       // und nicht der Normalfall.
       await pumpChrome(tester, size: const Size(360, 844));
 
-      for (final label in <String>['München', '🔍 Fact Finder', '🗺 Tour']) {
+      for (final label in <String>['München', 'Entdecken', 'Rundgang']) {
         final text = tester.renderObject<RenderParagraph>(find.text(label));
         expect(text.didExceedMaxLines, isFalse, reason: label);
       }

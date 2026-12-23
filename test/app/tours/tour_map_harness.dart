@@ -1,0 +1,179 @@
+import 'package:fact_app/app/new_features/new_features.dart';
+import 'package:fact_app/app/tours/tours_composition.dart';
+import 'package:fact_app/app/tours/tours_on_main_map.dart';
+import 'package:fact_app/core/localization/app_language.dart';
+import 'package:fact_app/core/localization/language_preference_store.dart';
+import 'package:fact_app/core/localization/localization_providers.dart';
+import 'package:fact_app/core/preferences/key_value_store.dart';
+import 'package:fact_app/core/theme/app_theme.dart';
+import 'package:fact_app/features/challenges/application/active_hunt_providers.dart';
+import 'package:fact_app/features/city/application/city_providers.dart';
+import 'package:fact_app/features/city/domain/entities/city.dart';
+import 'package:fact_app/features/discovery/application/map_orientation_providers.dart';
+import 'package:fact_app/features/discovery/domain/map_orientation.dart';
+import 'package:fact_app/features/discovery/presentation/map_mode.dart';
+import 'package:fact_app/features/discovery/presentation/notifiers/map_mode_providers.dart';
+import 'package:fact_app/features/discovery/presentation/pages/map_page.dart';
+import 'package:fact_app/features/facts/application/collected_facts_providers.dart';
+import 'package:fact_app/features/facts/application/fact_providers.dart';
+import 'package:fact_app/features/facts/domain/collected_facts_store.dart';
+import 'package:fact_app/features/facts/domain/entities/fact.dart';
+import 'package:fact_app/features/tours/application/active_tour_providers.dart';
+import 'package:fact_app/features/tours/application/tour_plan.dart';
+import 'package:fact_app/features/tours/application/tour_planning.dart';
+import 'package:fact_app/features/tours/data/key_value_active_tour_store.dart';
+import 'package:fact_app/map/application/map_host_providers.dart';
+import 'package:fact_app/map/domain/map_position.dart';
+import 'package:fact_app/services/location/device_position.dart';
+import 'package:fact_app/services/location/location_providers.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import '../../features/tours/tour_fixtures.dart';
+import '../../support/fake_location.dart';
+import '../../support/recording_map_host.dart';
+
+/// Die echte Kartenseite mit dem echten Rundgang darüber. Stellvertreter sind
+/// nur Kartenfläche, Ortung, Speicher und Fakten.
+class TourMapHarness {
+  final RecordingMapHost map = RecordingMapHost();
+  final StreamingFakeLocationService gps = StreamingFakeLocationService();
+  final FakeLocationPermissionService permission =
+      FakeLocationPermissionService();
+  final WatchedStore device = WatchedStore();
+  DateTime now = DateTime.utc(2026, 12, 23, 12);
+  List<Fact> facts = referenceFacts(300, 2500, seed: 7);
+  bool isOn = true;
+  bool isHunting = false;
+
+  late ProviderContainer container;
+
+  TourPlanningNotifier get planning =>
+      container.read(tourPlanningProvider.notifier);
+
+  ActiveTourNotifier get tour => container.read(activeTourProvider.notifier);
+
+  void select(MapMode mode) =>
+      container.read(mapModeProvider.notifier).select(mode);
+
+  /// Eine Ortung [north] und [east] Meter neben der Mitte.
+  Future<void> walkTo(
+    WidgetTester tester,
+    double north, {
+    double east = 0,
+    double accuracy = 5,
+  }) async {
+    final MapPosition at = tourStopPosition(
+      factAt(1, north: north, east: east),
+    );
+    gps.emit(
+      DevicePosition(
+        latitude: at.latitude,
+        longitude: at.longitude,
+        accuracyInMeters: accuracy,
+        measuredAtUtc: now,
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+  }
+
+  Future<void> pump(
+    WidgetTester tester, {
+    AppLanguage language = AppLanguage.de,
+    Size size = const Size(390, 844),
+  }) async {
+    tester.view
+      ..physicalSize = size * 3
+      ..devicePixelRatio = 3
+      ..padding = const FakeViewPadding(top: 47 * 3, bottom: 83 * 3);
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      ProviderScope(
+        retry: (_, _) => null,
+        overrides: [
+          ...toursOverrides(),
+          newFeaturesProvider.overrideWithValue(<NewFeature>{
+            if (isOn) NewFeature.walkingTour,
+          }),
+          huntRunningProvider.overrideWith((ref) => ref.watch(huntSwitch)),
+          huntSwitch.overrideWith(() => HuntSwitch(isHunting)),
+          languagePreferenceStoreProvider.overrideWithValue(
+            InMemoryLanguagePreferenceStore(language),
+          ),
+          mapHostProvider.overrideWithValue(map),
+          locationServiceProvider.overrideWithValue(gps),
+          locationPermissionServiceProvider.overrideWithValue(permission),
+          tourClockProvider.overrideWithValue(() => now),
+          activeTourStoreForAccountProvider.overrideWith(
+            (ref, String? account) =>
+                KeyValueActiveTourStore(device, account: account),
+          ),
+          collectedFactsStoreProvider.overrideWithValue(
+            InMemoryCollectedFactsStore(),
+          ),
+          allFactsProvider.overrideWith((ref) async => facts),
+          citiesProvider.overrideWith((ref) async => const <City>[]),
+          mapOrientationStoreProvider.overrideWithValue(
+            InMemoryMapOrientationStore(MapOrientation.north),
+          ),
+        ],
+        child: MaterialApp(
+          theme: FactTheme.light(),
+          home: Scaffold(
+            extendBody: true,
+            body: MapPage(
+              mapSurface: const SizedBox.expand(),
+              tourOverlay: ToursOnMainMap(onPickOnMap: () async => null),
+            ),
+          ),
+        ),
+      ),
+    );
+    container = ProviderScope.containerOf(tester.element(find.byType(MapPage)));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+  }
+}
+
+/// Ob eine Jagd läuft; ein Test startet sie mittendrin.
+final NotifierProvider<HuntSwitch, bool> huntSwitch =
+    NotifierProvider<HuntSwitch, bool>(() => HuntSwitch(false));
+
+class HuntSwitch extends Notifier<bool> {
+  HuntSwitch(this._first);
+  final bool _first;
+  @override
+  bool build() => _first;
+  void set({required bool isRunning}) => state = isRunning;
+}
+
+/// Merkt sich, welche Schlüssel gelesen wurden.
+class WatchedStore implements KeyValueStore {
+  final InMemoryKeyValueStore _inner = InMemoryKeyValueStore();
+  final List<String> read = <String>[];
+
+  @override
+  bool? readBool(String key) {
+    read.add(key);
+    return _inner.readBool(key);
+  }
+
+  @override
+  String? readString(String key) {
+    read.add(key);
+    return _inner.readString(key);
+  }
+
+  @override
+  Future<void> writeBool(String key, bool value) =>
+      _inner.writeBool(key, value);
+
+  @override
+  Future<void> writeString(String key, String value) =>
+      _inner.writeString(key, value);
+
+  @override
+  Future<void> remove(String key) => _inner.remove(key);
+}

@@ -11,7 +11,9 @@ import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/features/challenges/application/active_hunt_providers.dart';
 import 'package:fact_app/features/discovery/application/location_prime_providers.dart';
 import 'package:fact_app/features/discovery/domain/location_status.dart';
+import 'package:fact_app/features/discovery/presentation/map_mode.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/location_access_providers.dart';
+import 'package:fact_app/features/discovery/presentation/notifiers/map_mode_providers.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/user_location_providers.dart';
 import 'package:fact_app/features/discovery/presentation/widgets/location_status_views.dart';
 import 'package:flutter/material.dart';
@@ -29,7 +31,11 @@ class LocationStatusLayer extends ConsumerWidget {
       userLocationProvider.select((UserLocationState s) => s.fix != null),
     );
     final bool huntActive = ref.watch(huntRunningProvider);
-    final bool held = ref.watch(locationPrimeHeldProvider);
+    // Das Blatt des Rundgangs hat eine eigene Zeile für den Standort, zwei
+    // Karten unten wären eine zu viel.
+    final bool held =
+        ref.watch(locationPrimeHeldProvider) ||
+        ref.watch(mapModeProvider) == MapMode.tour;
     final AppStrings strings = ref.watch(appStringsProvider);
     final LocationStatusPalette palette = LocationStatusPalette.of(
       dark: Theme.of(context).brightness == Brightness.dark,

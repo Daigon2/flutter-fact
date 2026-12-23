@@ -1,0 +1,97 @@
+/// Was der Rundgang für die übrige Karte bedeutet.
+///
+/// Andere Features fragen nur hier. Ohne Schalter antwortet alles mit „kein
+/// Rundgang“, und niemand liest den gespeicherten Stand (A1).
+library;
+
+import 'package:fact_app/features/tours/application/active_tour_providers.dart';
+import 'package:fact_app/features/tours/domain/entities/saved_tour.dart';
+import 'package:fact_app/features/tours/domain/entities/tour_run.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+/// Ob der Rundgang auf die Karte darf. `lib/app/tours/` verbindet ihn mit dem
+/// Schalter `walking-tour` und hält ihn während einer Schnitzeljagd zurück:
+/// Liegt beides gespeichert da, wartet der Rundgang (N6).
+final Provider<bool> tourIsOnProvider = Provider<bool>((ref) => false);
+
+/// Vorschlag oder Rundgang, solange er auf die Karte darf.
+final Provider<ActiveTour?> tourOnMapProvider = Provider<ActiveTour?>(
+  (ref) => ref.watch(tourIsOnProvider) ? ref.watch(activeTourProvider) : null,
+);
+
+/// Ob gerade ein Rundgang läuft, auf Fakten wartet oder sein Ergebnis zeigt.
+/// Dann gehört ihm die Karte unten.
+final Provider<bool> tourUnderwayProvider = Provider<bool>(
+  (ref) => switch (ref.watch(tourOnMapProvider)) {
+    TourRunning() || TourWaiting(saved: SavedTourRun()) => true,
+    TourWaiting() || TourProposed() || null => false,
+  },
+);
+
+/// Ob ein Vorschlag bereitliegt. Am Umschalter wird daraus ein Punkt.
+final Provider<bool> tourIsReadyProvider = Provider<bool>(
+  (ref) => ref.watch(tourOnMapProvider) is TourProposed,
+);
+
+/// Welche Fakten ein laufender Rundgang noch ansteuert.
+///
+/// [due] ist der Stopp, der dran ist, [open] sind alle offenen samt [due].
+/// Ausgelassene fehlen, sie zählen wie jeder andere Fakt.
+typedef TourTargets = ({int? due, Set<int> open});
+
+/// Siehe [TourTargets]. Ohne laufenden Rundgang sind beide leer.
+final Provider<TourTargets> tourTargetsProvider = Provider<TourTargets>((ref) {
+  if (ref.watch(tourOnMapProvider) case TourRunning(
+    :final TourRun run,
+  ) when run.phase == TourPhase.underway) {
+    return (
+      due: run.stops[run.nextStopIndex!].factId,
+      open: <int>{
+        for (final TourRunStop stop in run.stops)
+          if (stop.state == TourStopState.open) stop.factId,
+      },
+    );
+  }
+  return (due: null, open: const <int>{});
+});
+
+/// Was die Akte des Fakts zum Rundgang sagt.
+sealed class TourFactRole {
+  const TourFactRole();
+}
+
+/// Der Fakt ist Stopp [number] von [total].
+final class TourFactIsStop extends TourFactRole {
+  /// Erzeugt die Rolle.
+  const TourFactIsStop({required this.number, required this.total});
+
+  /// Seine Nummer auf der Route.
+  final int number;
+
+  /// Wie viele Stopps die Route hat.
+  final int total;
+}
+
+/// Der Fakt liegt nur am Weg.
+final class TourFactIsDetour extends TourFactRole {
+  /// Erzeugt die Rolle.
+  const TourFactIsDetour();
+}
+
+/// Die Rolle des Fakts im laufenden Rundgang, `null` ohne Rundgang.
+final tourFactRoleProvider = Provider.autoDispose.family<TourFactRole?, int>((
+  ref,
+  int factId,
+) {
+  if (ref.watch(tourOnMapProvider) case TourRunning(
+    :final TourRun run,
+  ) when run.phase != TourPhase.ended) {
+    final int index = run.stops.indexWhere(
+      (TourRunStop stop) => stop.factId == factId,
+    );
+    return index < 0
+        ? const TourFactIsDetour()
+        : TourFactIsStop(number: index + 1, total: run.stops.length);
+  }
+  return null;
+});
