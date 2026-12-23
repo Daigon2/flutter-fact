@@ -1589,22 +1589,24 @@ void main() {
       );
     });
 
-    testWidgets('mit Bild und ohne Unterschrift springt "Historisches Foto" '
-        'ein', (tester) async {
+    testWidgets('N7: ein Bild ohne Angaben bekommt keine erfundenen', (
+      tester,
+    ) async {
+      // Die PWA schreibt „Historisches Foto“ unter jedes Bild ohne
+      // Unterschrift, auch unter eines von gestern.
       await pumpFact(
         tester,
         fact: factFixture(
-          media: const FactMedia(thumbnailUrl: 'https://example.invalid/k.jpg'),
+          media: const FactMedia(
+            thumbnailUrl: 'https://example.invalid/k.jpg',
+            attribution: 'Wikimedia Commons',
+          ),
         ),
       );
 
-      expect(
-        find.text(
-          '[ GLYPTOTHEK · KOENIGSPLATZ · '
-          '${stringsOf().text('fact.historicalPhoto').toUpperCase()} ]',
-        ),
-        findsOneWidget,
-      );
+      expect(find.text('[ GLYPTOTHEK · KOENIGSPLATZ ]'), findsOneWidget);
+      expect(find.textContaining('Wikimedia'), findsNothing);
+      expect(find.textContaining('©'), findsNothing);
     });
 
     testWidgets('die Klammern der Pipeline fallen weg, der Ort steht einmal', (

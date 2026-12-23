@@ -32,6 +32,7 @@ void main() {
     WidgetTester tester, {
     PictureCredit? shown,
     bool holdBack = false,
+    bool opens = true,
     AppLanguage language = AppLanguage.de,
     ThemeData? theme,
     Size size = const Size(390, 844),
@@ -54,7 +55,7 @@ void main() {
                 holdsBackSource: holdBack,
                 onOpenLink: (Uri address) async {
                   opened.add(address);
-                  return true;
+                  return opens;
                 },
               ),
             ),
@@ -132,10 +133,38 @@ void main() {
         sourceUrl: credit.sourceUrl,
       ),
     );
-    expect(find.text('Bildnachweis'), findsOneWidget);
+    expect(find.text('Urheber unbekannt'), findsOneWidget);
     await openSheet(tester);
-    expect(find.text('Urheber nicht angegeben'), findsOneWidget);
+    expect(find.text('Urheber unbekannt'), findsNWidgets(2));
     expect(find.text('Lizenz nicht angegeben'), findsOneWidget);
+  });
+
+  testWidgets('N2: gemeinfrei ohne Urheber', (tester) async {
+    await pump(
+      tester,
+      shown: const PictureCredit(title: 'Ansicht', licenseName: 'gemeinfrei'),
+    );
+    expect(find.text('Urheber unbekannt · gemeinfrei'), findsOneWidget);
+    await openSheet(tester);
+    expect(find.text('„Ansicht“, Urheber unbekannt'), findsOneWidget);
+    expect(find.text('Lizenz: gemeinfrei'), findsOneWidget);
+  });
+
+  testWidgets('© steht nur ohne freie Lizenz, und nie ohne Urheber', (
+    tester,
+  ) async {
+    await pump(tester, shown: const PictureCredit(author: 'Erika Beispiel'));
+    expect(find.text('© Erika Beispiel'), findsOneWidget);
+  });
+
+  testWidgets('N4: geht kein Browser auf, steht die Adresse da', (
+    tester,
+  ) async {
+    await pump(tester, opens: false);
+    await openSheet(tester);
+    await tester.tap(find.text('Quelle: Wikimedia Commons'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('${credit.sourceUrl}'), findsOneWidget);
   });
 
   testWidgets('auf Englisch steht nichts Deutsches', (tester) async {

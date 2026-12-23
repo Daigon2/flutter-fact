@@ -97,11 +97,14 @@ class PictureCreditBadge extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final AppStrings strings = ref.watch(appStringsProvider);
-    final String short = <String>[
-      ?credit.author,
-      ?credit.licenseName,
-    ].join(' · ');
-    final String title = strings.text('cityintro.credit.title');
+    final String short = switch ((credit.author, credit.licenseName)) {
+      // „©“ nur, wenn gar keine Lizenz dabeisteht (E-410).
+      (final String author, null) => '© $author',
+      (final String? author, final String? license) => <String>[
+        author ?? strings.text('pictureCredit.noAuthor'),
+        ?license,
+      ].join(' · '),
+    };
     void open() => unawaited(
       showPictureCredit(
         context,
@@ -114,12 +117,10 @@ class PictureCreditBadge extends ConsumerWidget {
       button: true,
       container: true,
       excludeSemantics: true,
-      label: short.isEmpty
-          ? title
-          : strings.text(
-              'cityintro.credit.label',
-              params: <String, String>{'credit': short},
-            ),
+      label: strings.text(
+        'cityintro.credit.label',
+        params: <String, String>{'credit': short},
+      ),
       hint: strings.text('cityintro.credit.hint'),
       onTap: open,
       child: GestureDetector(
@@ -152,7 +153,7 @@ class PictureCreditBadge extends ConsumerWidget {
                     vertical: 4,
                   ),
                   child: Text(
-                    short.isEmpty ? title : short,
+                    short,
                     textAlign: TextAlign.end,
                     maxLines: maxLines,
                     overflow: maxLines == null ? null : TextOverflow.ellipsis,

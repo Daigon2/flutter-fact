@@ -932,8 +932,8 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     // Bildnachweis für alle Bilder, mit der Zurückhaltung vor einem offenen
     // Rätsel (F1, E-410, E-413). Die PWA kennt weder Lizenz noch Warnung.
     'pictureCredit.author': 'Urheber: {author}',
-    'pictureCredit.noAuthor': 'Urheber nicht angegeben',
-    'pictureCredit.titleOnly': '„{title}“',
+    'pictureCredit.noAuthor': 'Urheber unbekannt',
+    'pictureCredit.titleOnly': '„{title}“, Urheber unbekannt',
     'pictureCredit.noLicense': 'Lizenz nicht angegeben',
     'pictureCredit.source': 'Quelle: {name}',
     'pictureCredit.mayReveal': 'Die Quelle kann die Lösung verraten.',
@@ -1527,8 +1527,8 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'map.attribution.openFailed':
         "Couldn't open the page. You can find it at {address}.",
     'pictureCredit.author': 'By {author}',
-    'pictureCredit.noAuthor': 'Author not stated',
-    'pictureCredit.titleOnly': '“{title}”',
+    'pictureCredit.noAuthor': 'Unknown author',
+    'pictureCredit.titleOnly': '“{title}”, unknown author',
     'pictureCredit.noLicense': 'Licence not stated',
     'pictureCredit.source': 'Source: {name}',
     'pictureCredit.mayReveal': 'The source may give the answer away.',

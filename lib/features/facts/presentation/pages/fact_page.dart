@@ -1063,7 +1063,7 @@ class _FactPageState extends ConsumerState<FactPage> {
                       ),
                     ),
             ),
-            ?_heroCaption(content, media, strings, imageUrl != null),
+            ?_heroCaption(content, media, imageUrl != null),
             if (credit != null) _heroCredit(credit),
             _navigationRow(context, strings),
             // P96: ein archivierter Fakt lässt sich nicht mehr merken
@@ -1080,17 +1080,13 @@ class _FactPageState extends ConsumerState<FactPage> {
   }
 
   /// Die Bildzeile, `:414-426`, oder `null`, wenn sie nichts zu sagen hat.
-  Widget? _heroCaption(
-    FactText content,
-    FactMedia? media,
-    AppStrings strings,
-    bool hasImage,
-  ) {
+  Widget? _heroCaption(FactText content, FactMedia? media, bool hasImage) {
     // Liegt eine Bildbeschreibung vor, steht sie in Klammern und bei mehr als
     // 60 Zeichen mit Auslassungszeichen. Sonst seit `70314b3` Ort und
     // Bildunterschrift: die Klammern der Pipeline („[ Ort ]“) fallen weg, ein
-    // Ort steht nicht doppelt, und „Historisches Foto“ springt **nur mit
-    // Bild** ein. Ohne beides gibt es keine Zeile.
+    // Ort steht nicht doppelt, und ohne beides gibt es keine Zeile. Die Quelle
+    // setzt „Historisches Foto“ unter jedes Bild ohne Unterschrift; ob es
+    // eines ist, sagt der Server nicht (N7).
     final String? mediaCaption = media?.caption;
     final String text;
     if (mediaCaption != null && mediaCaption.isNotEmpty) {
@@ -1106,8 +1102,6 @@ class _FactPageState extends ConsumerState<FactPage> {
       final String second =
           caption.isNotEmpty && caption.toLowerCase() != place.toLowerCase()
           ? caption
-          : hasImage && caption.isEmpty
-          ? strings.text('fact.historicalPhoto')
           : '';
       final String label = <String>[
         place,
