@@ -695,6 +695,7 @@ List<Override> productionOverrides({
     ),
     creatorCityAtProvider.overrideWith(creatorCityAtOf),
     creatorCitiesKnownProvider.overrideWith(creatorCitiesKnownOf),
+    creatorCitiesLoadProvider.overrideWith(creatorCitiesLoadOf),
     creatorMapStartProvider.overrideWith(creatorMapStartOf),
     // P111: der eigene Name aus `identity`, und nach einer Entscheidung der
     // Redaktion der neue Münzstand aus `progression`.

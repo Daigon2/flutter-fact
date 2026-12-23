@@ -16,6 +16,8 @@ import 'package:fact_app/features/creator/presentation/pages/creator_page.dart';
 import 'package:fact_app/features/creator/presentation/widgets/creator_balloon.dart';
 import 'package:fact_app/features/discovery/presentation/widgets/map_attribution.dart';
 import 'package:fact_app/features/facts/application/fact_category.dart';
+import 'package:fact_app/features/facts/application/fact_providers.dart';
+import 'package:fact_app/features/facts/domain/repositories/fact_repository.dart';
 import 'package:fact_app/features/facts/presentation/widgets/fact_story_preview.dart';
 import 'package:fact_app/map/application/map_host_providers.dart';
 import 'package:fact_app/map/domain/map_camera.dart';
@@ -73,6 +75,9 @@ class CreatorHarness {
 
   /// Der eigene Benutzername.
   AsyncValue<String?> username = const AsyncData<String?>('anna_9');
+
+  /// Woher die erschienenen Fakten kommen, `null` ohne Netz.
+  FactRepository? facts;
 
   /// Wie die Karte die Stelle nennt.
   MapSpotName? spotName;
@@ -189,6 +194,8 @@ class CreatorHarness {
           if (host != null) mapHostProvider.overrideWithValue(host),
           submissionRepositoryProvider.overrideWithValue(server),
           creatorUsernameProvider.overrideWithValue(username),
+          if (facts case final FactRepository facts)
+            factRepositoryProvider.overrideWithValue(facts),
           creatorDraftStoreProvider.overrideWithValue(store),
           locationServiceProvider.overrideWithValue(gps),
           locationPermissionServiceProvider.overrideWithValue(permission),

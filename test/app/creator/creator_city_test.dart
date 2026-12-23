@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:fact_app/app/creator/creator_city.dart';
 import 'package:fact_app/core/localization/language_preference_store.dart';
@@ -6,8 +7,12 @@ import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/features/city/application/city_providers.dart';
 import 'package:fact_app/features/city/application/current_city_providers.dart';
 import 'package:fact_app/features/city/domain/entities/city.dart';
+import 'package:fact_app/features/city/domain/repositories/city_repository.dart';
 import 'package:fact_app/features/city/domain/value_objects/city_point.dart';
 import 'package:fact_app/features/creator/application/creator_providers.dart';
+import 'package:fact_app/features/creator/domain/story_draft.dart';
+import 'package:fact_app/features/creator/domain/story_place.dart';
+import 'package:fact_app/features/creator/domain/submission_repository.dart';
 import 'package:fact_app/features/discovery/presentation/pages/map_page.dart';
 import 'package:fact_app/kernel/city_id.dart';
 import 'package:fact_app/map/application/map_host_providers.dart';
@@ -16,6 +21,8 @@ import 'package:fact_app/map/domain/map_host.dart';
 import 'package:fact_app/map/domain/map_position.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import '../../features/creator/fake_submission_repository.dart';
 
 /// Was die Komposition dem Creator über Städte und Karte sagt (P66, P99).
 void main() {
@@ -110,12 +117,168 @@ void main() {
     expect(offline.read(creatorCitiesKnownProvider), isFalse);
   });
 
+  group('Abschicken, bevor die Städteliste da ist (E-279)', () {
+    late FakeSubmissionRepository server;
+    late List<Completer<List<City>>> loads;
+
+    /// Wie in `bootstrap()`, mit einer Geschichte mitten in München.
+    Future<ProviderContainer> written() async {
+      server = FakeSubmissionRepository();
+      loads = <Completer<List<City>>>[];
+      final ProviderContainer c = ProviderContainer(
+        overrides: [
+          languagePreferenceStoreProvider.overrideWithValue(
+            InMemoryLanguagePreferenceStore(),
+          ),
+          cityRepositoryProvider.overrideWithValue(_Cities(loads)),
+          creatorAccountProvider.overrideWithValue('anna'),
+          submissionRepositoryProvider.overrideWithValue(server),
+          creatorCityAtProvider.overrideWith(creatorCityAtOf),
+          creatorCitiesKnownProvider.overrideWith(creatorCitiesKnownOf),
+          creatorCitiesLoadProvider.overrideWith(creatorCitiesLoadOf),
+        ],
+      );
+      addTearDown(c.dispose);
+      await c
+          .read(creatorDraftProvider.notifier)
+          .edit(
+            (_) => StoryDraft(
+              title: 'Titel',
+              body: 'x' * 80,
+              place: const StoryPlace(latitude: 48.137, longitude: 11.575),
+            ),
+          );
+      return c;
+    }
+
+    Future<SubmissionFailureKind?> send(ProviderContainer c) =>
+        c.read(creatorSubmitProvider.notifier).submit(languageCode: 'de');
+
+    Object? cityIn(String payload) =>
+        (jsonDecode(payload) as Map<String, Object?>)['city_id'];
+
+    test('lädt sie noch, wartet das Senden und nennt München', () async {
+      final ProviderContainer c = await written();
+      final Future<SubmissionFailureKind?> sending = send(c);
+      await pumpEventQueue();
+      expect(server.calls, isEmpty);
+      expect(c.read(creatorSubmitProvider), CreatorSubmitStatus.sending);
+      loads.single.complete(<City>[munich, vienna]);
+      expect(await sending, isNull);
+      expect(cityIn(server.payloads.single), 'm');
+    });
+
+    test('ist sie gescheitert, fragt das Senden sofort noch einmal', () async {
+      final ProviderContainer c = await written();
+      c.listen(citiesProvider, (_, _) {});
+      loads.single.completeError(const CityListUnavailable('offline'));
+      await pumpEventQueue();
+      expect(c.read(citiesProvider).hasError, isTrue);
+
+      final Future<SubmissionFailureKind?> sending = send(c);
+      await pumpEventQueue();
+      expect(loads, hasLength(2));
+      loads.last.complete(<City>[munich, vienna]);
+      expect(await sending, isNull);
+      expect(cityIn(server.payloads.single), 'm');
+    });
+
+    // `testWidgets` nur wegen seiner gestellten Uhr.
+    testWidgets('kommt sie nicht, geht nichts ohne Stadt hinaus, und der '
+        'nächste Tipp versucht es wieder', (WidgetTester tester) async {
+      final ProviderContainer c = await written();
+      SubmissionFailureKind? failure;
+      bool isDone = false;
+      Future<void> tap() async {
+        isDone = false;
+        unawaited(
+          send(c).then((SubmissionFailureKind? kind) {
+            failure = kind;
+            isDone = true;
+          }),
+        );
+        await tester.pump();
+      }
+
+      await tap();
+      await tester.pump(
+        creatorCitiesPatience - const Duration(milliseconds: 1),
+      );
+      expect(isDone, isFalse);
+      await tester.pump(const Duration(milliseconds: 1));
+      expect(isDone, isTrue);
+      expect(failure, SubmissionFailureKind.unavailable);
+      expect(server.calls, isEmpty);
+      expect(c.read(creatorSubmitProvider), CreatorSubmitStatus.idle);
+      expect(c.read(creatorDraftProvider).title, 'Titel');
+
+      await tap();
+      loads.last.complete(<City>[munich, vienna]);
+      await tester.pump();
+      expect(isDone, isTrue);
+      expect(failure, isNull);
+      expect(cityIn(server.payloads.single), 'm');
+      c.dispose();
+      await tester.pump();
+    });
+
+    test('ohne Netz sagt sie das nach dem einen Versuch, nicht erst nach '
+        'fünfzehn Sekunden', () async {
+      final ProviderContainer c = await written();
+      c.listen(citiesProvider, (_, _) {});
+      loads.single.completeError(const CityListUnavailable('offline'));
+      await pumpEventQueue();
+      SubmissionFailureKind? failure;
+      unawaited(send(c).then((SubmissionFailureKind? kind) => failure = kind));
+      await pumpEventQueue();
+      expect(failure, isNull);
+      expect(loads, hasLength(2));
+      loads.last.completeError(const CityListUnavailable('offline'));
+      await pumpEventQueue();
+      expect(failure, SubmissionFailureKind.unavailable);
+      expect(server.calls, isEmpty);
+      expect(c.read(creatorSubmitProvider), CreatorSubmitStatus.idle);
+    });
+
+    test(
+      'ist sie da und der Ort weit weg, geht sie ohne Stadt hinaus (D36)',
+      () async {
+        final ProviderContainer c = await written();
+        await c
+            .read(creatorDraftProvider.notifier)
+            .edit(
+              (StoryDraft d) => d.copyWith(
+                place: const StoryPlace(latitude: 39.5, longitude: 2.7),
+              ),
+            );
+        final Future<SubmissionFailureKind?> sending = send(c);
+        await pumpEventQueue();
+        loads.single.complete(<City>[munich, vienna]);
+        expect(await sending, isNull);
+        expect(cityIn(server.payloads.single), isNull);
+      },
+    );
+  });
+
   test('die Stadt am Ort, und weit weg keine', () async {
     final ProviderContainer c = await container();
     expect(c.read(creatorCitiesKnownProvider), isTrue);
     expect(c.read(creatorCityAtProvider)(48.2, 11.6)?.cityId, 'm');
     expect(c.read(creatorCityAtProvider)(39.5, 2.7), isNull);
   });
+}
+
+/// Ein Server, dessen Städteliste erst kommt, wenn der Test es sagt.
+class _Cities implements CityRepository {
+  _Cities(this.loads);
+
+  final List<Completer<List<City>>> loads;
+
+  @override
+  Future<List<City>> fetchCities() {
+    loads.add(Completer<List<City>>());
+    return loads.last.future;
+  }
 }
 
 class _Host implements MapHost {

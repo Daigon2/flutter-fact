@@ -834,6 +834,21 @@ Nach deinem Ja schreibe ich die Migration.
 
 ## An Janek
 
+### J118 Sagen, warum der eigene Name fehlt?
+**Lage (P116, E-313):** Steht ein Benutzername inzwischen auf der Verbotsliste, zeigt die
+Geschichte „Ohne Namen“, obwohl der Schalter an ist. Einen Grund nennt die App nicht.
+
+**Empfehlung:** ein Satz dazu, „Dein Benutzername ist nicht mehr erlaubt, deshalb steht er
+hier nicht.“ Englisch: „Your username is no longer allowed, so it isn’t shown here.“
+Noch nicht gebaut.
+
+### J117 Soll eine Geschichte warten, wenn die Städteliste nicht lädt?
+**Lage (P116, E-279):** Ohne die Liste weiß die App nicht, in welcher Stadt der Ort liegt.
+Früher schickte sie die Geschichte dann ohne Stadt ab, und niemand konnte sie freigeben.
+
+**Empfehlung, so gebaut:** ja, sie bleibt als Entwurf liegen, bis der Server die Stadt
+selbst bestimmt (D36).
+
 ### J110 Ab wann lädt die App nur noch die gewählte Stadt?
 **Lage (P114, E-324):** Heute lädt die App beim Start die Fakten aller Städte. Bei 10.000
 Fakten wären das rund 50 MB, bevor sie für die Übertragung verkleinert werden. Unterwegs

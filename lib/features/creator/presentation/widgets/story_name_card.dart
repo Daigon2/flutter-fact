@@ -32,6 +32,7 @@ class StoryNameCard extends ConsumerWidget {
     required this.onChanged,
     required this.detail,
     required this.warnsOfBlock,
+    this.isHidden = false,
     this.trouble,
     this.onRetry,
     super.key,
@@ -39,6 +40,9 @@ class StoryNameCard extends ConsumerWidget {
 
   /// Wo der Schalter steht.
   final bool isShown;
+
+  /// Ob trotz eingeschaltetem Schalter niemand den Namen sieht (E-313).
+  final bool isHidden;
 
   /// Umlegen, `null` solange es nicht geht.
   final ValueChanged<bool>? onChanged;
@@ -69,6 +73,7 @@ class StoryNameCard extends ConsumerWidget {
     final FactColors colors = context.factColors;
     final String? name = ref.watch(creatorUsernameProvider).value;
     final ValueChanged<bool>? onChanged = this.onChanged;
+    final bool isNamed = isShown && !isHidden;
     return Material(
       type: MaterialType.transparency,
       shape: RoundedRectangleBorder(
@@ -113,8 +118,9 @@ class StoryNameCard extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
-                // Die Stellung sagt schon der Schalter an.
+                // Die Stellung sagt schon der Schalter an, außer sie täuscht.
                 ExcludeSemantics(
+                  excluding: !isHidden,
                   child: AnimatedSize(
                     duration: creatorMotion(context, 200),
                     curve: creatorCurve,
@@ -128,9 +134,9 @@ class StoryNameCard extends ConsumerWidget {
                             children: <Widget>[...before, ?now],
                           ),
                       child: _Nameplate(
-                        key: ValueKey<bool>(isShown),
-                        isNamed: isShown,
-                        text: !isShown
+                        key: ValueKey<bool>(isNamed),
+                        isNamed: isNamed,
+                        text: !isNamed
                             ? strings.text('creator.byline.off')
                             : name == null
                             ? strings.text('creator.byline.onUnnamed')

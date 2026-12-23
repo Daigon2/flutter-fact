@@ -17,6 +17,7 @@ void main() {
   late InMemoryCreatorDraftStore store;
   String? who = anna;
   bool citiesLoaded = true;
+  Future<bool> Function() loadCities = () async => true;
 
   DateTime now = DateTime.utc(2026, 12, 22);
 
@@ -35,6 +36,8 @@ void main() {
           return (double lat, double lng) =>
               isKnown && lat > 40 ? (cityId: 'muc', name: 'München') : null;
         }),
+        creatorCitiesKnownProvider.overrideWith((ref) => citiesLoaded),
+        creatorCitiesLoadProvider.overrideWithValue(() => loadCities()),
         creatorAccountProvider.overrideWith((ref) => who),
       ],
     );
@@ -45,6 +48,7 @@ void main() {
   setUp(() {
     who = anna;
     citiesLoaded = true;
+    loadCities = () async => true;
   });
 
   const StoryPlace here = StoryPlace(latitude: 48.1, longitude: 11.5);
@@ -349,6 +353,42 @@ void main() {
         'save op-0',
         'save op-0',
       ]);
+      expect(server.created, 1);
+    });
+  });
+
+  group('Ohne Städteliste (E-279)', () {
+    test('wechselt beim Warten das Konto, geht nichts hinaus', () async {
+      citiesLoaded = false;
+      final Completer<bool> list = Completer<bool>();
+      loadCities = () => list.future;
+      final ProviderContainer c = container();
+      await fill(c);
+      final Future<SubmissionFailureKind?> sending = send(c);
+      await pumpEventQueue();
+      who = 'bert';
+      c.invalidate(creatorAccountProvider);
+      expect(c.read(creatorSubmitProvider), CreatorSubmitStatus.idle);
+      list.complete(true);
+      expect(await sending, SubmissionFailureKind.account);
+      expect(server.calls, isEmpty);
+      expect(c.read(creatorSubmitProvider), CreatorSubmitStatus.idle);
+    });
+
+    test('ging dieselbe Geschichte schon einmal hinaus, wartet das nächste Mal '
+        'nicht', () async {
+      final ProviderContainer c = container();
+      await fill(c);
+      server.failSubmit = SubmissionFailureKind.unavailable;
+      await send(c);
+      server.failSubmit = null;
+      citiesLoaded = false;
+      c
+        ..invalidate(creatorCityAtProvider)
+        ..invalidate(creatorCitiesKnownProvider);
+      loadCities = () async => fail('fragt nach der Liste');
+      expect(await send(c), isNull);
+      expect(sent(0)['city_id'], 'muc');
       expect(server.created, 1);
     });
   });
