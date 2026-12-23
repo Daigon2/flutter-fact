@@ -157,13 +157,22 @@ class CreatorDraft extends Notifier<StoryDraft> {
 
   /// Beginnt mit [draft] neu. Wer das ruft, hat vorher gefragt, falls schon
   /// etwas geschrieben war ([StoryDraft.hasStory]). War der alte schon auf dem
-  /// Server gespeichert, zieht die App ihn dort zurück (E-295); [draft] wartet
-  /// darauf nicht.
+  /// Server gespeichert, zieht die App ihn dort zurück (E-295), auch wenn die
+  /// Antwort darauf nie ankam (E-345); [draft] wartet darauf nicht.
   Future<void> replace(StoryDraft draft) async {
-    final String? left = state.attempt?.submissionId;
+    final SubmissionAttempt? left = state.attempt;
     final Future<void> written = edit((_) => draft);
-    if (left != null && left != draft.attempt?.submissionId) {
-      await ref.read(creatorDiscardsProvider.notifier).add(left);
+    final CreatorDiscards discards = ref.read(creatorDiscardsProvider.notifier);
+    if (left?.submissionId case final String id) {
+      if (id != draft.attempt?.submissionId) {
+        await discards.add(id);
+      }
+    } else if (left != null &&
+        left.saveOperation != draft.attempt?.saveOperation) {
+      await discards._addLost((
+        operation: left.saveOperation,
+        payload: left.payload,
+      ));
     }
     await written;
   }
@@ -227,18 +236,24 @@ class CreatorDiscards extends Notifier<Set<String>> {
   /// Was der Server noch nicht weiß. Das liegt am Gerät.
   Set<String> _open = const <String>{};
 
+  /// Verworfene Entwürfe, deren Nummer die App nicht kennt. Auch die liegen am
+  /// Gerät.
+  List<LostSave> _lost = const <LostSave>[];
+
   ({String account, Future<void> run})? _running;
 
   @override
   Set<String> build() {
     final String? account = ref.watch(creatorAccountProvider);
+    final CreatorDraftStore store = ref.watch(creatorDraftStoreProvider);
+    _lost = account == null ? const <LostSave>[] : store.readLostSaves(account);
     return _open = account == null
         ? const <String>{}
-        : ref.watch(creatorDraftStoreProvider).readDiscarded(account);
+        : store.readDiscarded(account);
   }
 
   /// Ob der Server noch etwas zurückziehen soll.
-  bool get hasOpen => _open.isNotEmpty;
+  bool get hasOpen => _open.isNotEmpty || _lost.isNotEmpty;
 
   /// Merkt [submissionId] vor und versucht es gleich.
   Future<void> add(String submissionId) async {
@@ -251,12 +266,22 @@ class CreatorDiscards extends Notifier<Set<String>> {
     unawaited(flush());
   }
 
+  /// Merkt ein Speichern ohne Antwort vor und versucht es gleich.
+  Future<void> _addLost(LostSave save) async {
+    final String? account = ref.read(creatorAccountProvider);
+    if (account == null) {
+      return;
+    }
+    await _keepLost(account, <LostSave>[..._lost, save]);
+    unawaited(flush());
+  }
+
   /// Zieht alle vorgemerkten zurück. Ohne Netz bleiben sie bis zum nächsten Mal.
   Future<void> flush() {
     final String? account = ref.mounted
         ? ref.read(creatorAccountProvider)
         : null;
-    if (account == null || _open.isEmpty) {
+    if (account == null || !hasOpen) {
       return Future<void>.value();
     }
     if (_running case (
@@ -280,6 +305,29 @@ class CreatorDiscards extends Notifier<Set<String>> {
   Future<void> _flush(String account) async {
     final Set<String> tried = <String>{};
     bool hasChanged = false;
+    for (final LostSave save in _lost) {
+      if (!_isFor(account)) {
+        return;
+      }
+      final String? gone;
+      try {
+        gone = await _withdrawLost(account, save);
+      } on SubmissionFailure catch (failure) {
+        if (failure.kind == SubmissionFailureKind.unavailable ||
+            failure.kind == SubmissionFailureKind.account) {
+          break;
+        }
+        // Abgelehnt, also liegt dort nichts, oder jemand schreibt gerade daran.
+        // Dann steht er in „Meine Geschichten“ und lässt sich dort löschen.
+        await _forgetLost(account, save);
+        continue;
+      }
+      if (gone != null && _isFor(account)) {
+        hasChanged = true;
+        state = <String>{...state, gone};
+      }
+      await _forgetLost(account, save);
+    }
     while (_isFor(account)) {
       final String? id = _open.difference(tried).firstOrNull;
       if (id == null) {
@@ -310,10 +358,36 @@ class CreatorDiscards extends Notifier<Set<String>> {
     }
   }
 
+  /// Erfährt die Nummer eines verlorenen Speicherns und zieht den Entwurf zurück.
+  /// Liefert die Nummer, `null` wenn er bleiben soll.
+  ///
+  /// Dieselbe Kennung legt beim Server nichts Zweites an. Kam das Speichern nie
+  /// an, entsteht der Entwurf jetzt und geht gleich wieder weg; anders ist nicht
+  /// zu erfahren, ob dort einer liegt. Wer ihn inzwischen aus „Meine
+  /// Geschichten“ weiterschreibt, hier oder anderswo, behält ihn.
+  Future<String?> _withdrawLost(String account, LostSave save) async {
+    final SubmissionReceipt saved = await ref
+        .read(submissionRepositoryProvider)
+        .save(
+          account,
+          submissionId: null,
+          expectedVersion: 0,
+          payload: save.payload,
+          operation: save.operation,
+        );
+    final String id = saved.submissionId;
+    return _isFor(account) &&
+            ref.read(creatorDraftProvider).attempt?.submissionId != id &&
+            await _withdraw(account, id, onlyVersion: saved.version)
+        ? id
+        : null;
+  }
+
   /// Fragt zuerst nach dem Stand: vielleicht kam das Einreichen doch an, und eine
   /// Geschichte bei der Redaktion bleibt dort (`false`). Deshalb braucht die
-  /// Wiederholung auch nicht dieselbe Operationskennung.
-  Future<bool> _withdraw(String account, String id) async {
+  /// Wiederholung auch nicht dieselbe Operationskennung. Mit [onlyVersion]
+  /// bleibt auch ein Entwurf, der inzwischen einen anderen Stand hat.
+  Future<bool> _withdraw(String account, String id, {int? onlyVersion}) async {
     final SubmissionRepository server = ref.read(submissionRepositoryProvider);
     final String operation = ref.read(creatorOperationIdProvider)();
     final SubmissionReceipt now = await server.status(
@@ -321,6 +395,9 @@ class CreatorDiscards extends Notifier<Set<String>> {
       submissionId: id,
     );
     if (now.state == SubmissionState.draft) {
+      if (onlyVersion != null && now.version != onlyVersion) {
+        return false;
+      }
       await server.withdraw(
         account,
         submissionId: id,
@@ -335,6 +412,22 @@ class CreatorDiscards extends Notifier<Set<String>> {
   Future<void> _keep(String account, Set<String> ids) {
     _open = ids;
     return ref.read(creatorDraftStoreProvider).writeDiscarded(account, ids);
+  }
+
+  Future<void> _keepLost(String account, List<LostSave> saves) {
+    _lost = saves;
+    return ref.read(creatorDraftStoreProvider).writeLostSaves(account, saves);
+  }
+
+  /// Nach einem Kontowechsel bleibt der Eintrag beim alten Konto liegen und
+  /// klärt sich beim nächsten Anmelden, ohne etwas anzulegen.
+  Future<void> _forgetLost(String account, LostSave save) async {
+    if (_isFor(account)) {
+      await _keepLost(account, <LostSave>[
+        for (final LostSave open in _lost)
+          if (open != save) open,
+      ]);
+    }
   }
 }
 

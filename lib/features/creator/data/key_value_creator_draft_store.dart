@@ -28,6 +28,11 @@ final class KeyValueCreatorDraftStore implements CreatorDraftStore {
   static String discardedKeyFor(String account) =>
       'fact_creator_discarded.$account';
 
+  /// Der Schlüssel der verworfenen Entwürfe ohne Nummer (E-345). Darin steht
+  /// auch ihr Text, also geht er beim Abmelden mit.
+  static String lostSavesKeyFor(String account) =>
+      'fact_creator_lost_saves.$account';
+
   final KeyValueStore _store;
 
   @override
@@ -62,6 +67,41 @@ final class KeyValueCreatorDraftStore implements CreatorDraftStore {
   Future<void> writeDiscarded(String account, Set<String> ids) => ids.isEmpty
       ? _store.remove(discardedKeyFor(account))
       : _store.writeString(discardedKeyFor(account), jsonEncode(ids.toList()));
+
+  @override
+  List<LostSave> readLostSaves(String account) {
+    try {
+      final Object? decoded = jsonDecode(
+        _store.readString(lostSavesKeyFor(account)) ?? '[]',
+      );
+      return <LostSave>[
+        if (decoded is List<Object?>)
+          for (final Object? entry in decoded)
+            if (entry case {
+              'operation': final String operation,
+              'payload': final String payload,
+            })
+              (operation: operation, payload: payload),
+      ];
+    } on FormatException {
+      return const <LostSave>[];
+    }
+  }
+
+  @override
+  Future<void> writeLostSaves(String account, List<LostSave> saves) =>
+      saves.isEmpty
+      ? _store.remove(lostSavesKeyFor(account))
+      : _store.writeString(
+          lostSavesKeyFor(account),
+          jsonEncode(<Map<String, String>>[
+            for (final LostSave save in saves)
+              <String, String>{
+                'operation': save.operation,
+                'payload': save.payload,
+              },
+          ]),
+        );
 
   @override
   Future<void> write(String account, Map<String, Object?>? draft) async {
