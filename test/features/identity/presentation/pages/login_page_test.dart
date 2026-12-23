@@ -15,11 +15,11 @@ import 'package:fact_app/features/identity/presentation/notifiers/first_launch_p
 import 'package:fact_app/features/identity/presentation/pages/login_page.dart';
 import 'package:fact_app/features/identity/presentation/pages/signup_page.dart';
 import 'package:fact_app/features/identity/presentation/pages/splash_page.dart';
-import 'package:fact_app/features/identity/presentation/widgets/auth_error_box.dart';
 import 'package:fact_app/features/identity/presentation/widgets/auth_checkbox.dart';
-import 'package:fact_app/features/identity/presentation/widgets/auth_notice_box.dart';
+import 'package:fact_app/features/identity/presentation/widgets/auth_error_box.dart';
 import 'package:fact_app/features/identity/presentation/widgets/auth_field.dart';
 import 'package:fact_app/features/identity/presentation/widgets/auth_header.dart';
+import 'package:fact_app/features/identity/presentation/widgets/auth_notice_box.dart';
 import 'package:fact_app/features/identity/presentation/widgets/splash_pressable.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
