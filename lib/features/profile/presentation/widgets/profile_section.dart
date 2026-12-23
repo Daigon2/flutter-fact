@@ -1,8 +1,6 @@
-import 'dart:math' as math;
-
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
-import 'package:fact_app/core/widgets/longest_word.dart';
+import 'package:fact_app/core/widgets/word_fit.dart';
 import 'package:flutter/material.dart';
 
 /// Ein aufklappbarer Bereich im Profil, `ProfSection`
@@ -50,13 +48,14 @@ class _ProfileSectionState extends State<ProfileSection> {
         fontSize: 16,
         color: colors.ink,
       );
-      final double word = longestWordWidth(context, widget.title, style);
-      final double share = math.min(1, constraints.maxWidth / word);
       return Text(
         widget.title,
-        style: share == 1
-            ? style
-            : style.copyWith(fontSize: (16 * share * 10).floorToDouble() / 10),
+        style: keepingWordsWhole(
+          context,
+          widget.title,
+          style,
+          maxWidth: constraints.maxWidth,
+        ),
       );
     },
   );

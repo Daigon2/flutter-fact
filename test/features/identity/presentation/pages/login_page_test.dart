@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:ui' show Tristate;
 
 import 'package:fact_app/app/app.dart';
 import 'package:fact_app/app/routing/app_routes.dart';
@@ -204,9 +203,6 @@ void main() {
         '••••••••',
         'ZEIGEN',
         'Anmelden →',
-        'ODER',
-        'Mit Apple',
-        'Mit Google',
         // Fußzeile.
         'Noch kein Konto?',
         'Konto erstellen',
@@ -227,8 +223,6 @@ void main() {
         'PASSWORD',
         'SHOW',
         'Sign in →',
-        'With Apple',
-        'With Google',
         'No account yet?',
         'Create account',
       ]) {
@@ -240,15 +234,6 @@ void main() {
       expect(find.text('Wieder da?'), findsNothing);
       // E-33 gilt in beiden Sprachen, nicht nur in der deutschen.
       expect(find.text('Stay signed in'), findsNothing);
-    });
-
-    testWidgets('E-125: der Trenner ist auf Englisch englisch', (tester) async {
-      // Die PWA schrieb "oder" direkt ins Markup. Das ist ein Defekt der
-      // Quelle und keine Vorlage, am Emulator aufgefallen (P46).
-      await pumpLogin(tester, language: AppLanguage.en);
-
-      expect(find.text('OR'), findsOneWidget);
-      expect(find.text('ODER'), findsNothing);
     });
 
     testWidgets('ein gescheiterter Link aus der Mail führt hierher', (
@@ -642,11 +627,9 @@ void main() {
 
       final passwordBottom = tester.getBottomLeft(boxOf(1)).dy;
       final buttonTop = tester.getTopLeft(find.byType(PrimaryButton).first).dy;
-      expect(buttonTop - passwordBottom, 12);
+      // Seit dem Oktober-Stand kommt `marginTop: 10` am Knopf dazu (P123).
+      expect(buttonTop - passwordBottom, 12 + 10);
 
-      // Die Gegenprobe: derselbe Abstand liegt zwischen den beiden Feldern.
-      // Ohne sie wäre der Test auch dann grün, wenn die 12 zufällig aus einer
-      // ganz anderen Quelle stammten.
       // P74: gemessen an der Beschriftungszeile und nicht am Wort „PASSWORT“.
       // Die Zeile trägt jetzt „Vergessen?“ mit 48 Pixeln Tippfläche (J46),
       // die Beschriftung steht unten in ihr, direkt über dem Feld.
@@ -654,7 +637,9 @@ void main() {
       final passwordLabelTop = tester
           .getTopLeft(find.byType(AuthLabel).at(1))
           .dy;
-      expect(passwordLabelTop - emailBottom, 12);
+      // Seit P123 ist die Zeile selbst der Abstand: ihre 48 Pixel ragen nach
+      // oben in die Lücke, statt sie um 30 Pixel zu vergrößern.
+      expect(passwordLabelTop - emailBottom, 0);
       final passwordLabelBottom = tester
           .getBottomLeft(find.text('PASSWORT'))
           .dy;
@@ -864,22 +849,6 @@ void main() {
       // einen Zufall hält.
       expect(find.byType(MapPage), findsOneWidget);
     });
-
-    testWidgets('die beiden Fremdanmeldungen sind abgeschaltet', (
-      tester,
-    ) async {
-      // Parität mit `disabled` und `title` der Quelle. Der Tooltip wandert in
-      // die Semantik, weil ein `title` auf einem Touchgerät nie erscheint.
-      final handle = tester.ensureSemantics();
-      await pumpLogin(tester);
-
-      for (final label in <String>['Mit Apple', 'Mit Google']) {
-        final data = tester.getSemantics(find.text(label)).getSemanticsData();
-        expect(data.flagsCollection.isEnabled, Tristate.isFalse, reason: label);
-        expect(data.tooltip, 'Demnächst verfügbar', reason: label);
-      }
-      handle.dispose();
-    });
   });
 
   group('Maße', () {
@@ -905,10 +874,9 @@ void main() {
       await tester.pumpAndSettle();
       await tapText(tester, 'Schon ein Konto? Anmelden');
 
-      // Der Formularblock scrollt, die Fußzeile bleibt stehen. Ohne den
-      // Scrollbereich wäre das ein Overflow-Fehler.
+      // Ohne den Scrollbereich wäre das ein Overflow-Fehler.
       expect(tester.takeException(), isNull);
-      await tester.ensureVisible(find.text('Mit Google'));
+      await tester.ensureVisible(find.text('Noch kein Konto?'));
       await tester.pumpAndSettle();
       expect(find.text('Noch kein Konto?'), findsOneWidget);
     });

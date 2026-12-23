@@ -13,13 +13,14 @@ import 'package:fact_app/features/identity/presentation/notifiers/confirmation_m
 import 'package:fact_app/features/identity/presentation/notifiers/first_launch_providers.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/login_notifier.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/password_reset_notifiers.dart';
-import 'package:fact_app/features/identity/presentation/widgets/auth_divider.dart';
 import 'package:fact_app/features/identity/presentation/widgets/auth_error_box.dart';
 import 'package:fact_app/features/identity/presentation/widgets/auth_field.dart';
 import 'package:fact_app/features/identity/presentation/widgets/auth_header.dart';
+import 'package:fact_app/features/identity/presentation/widgets/auth_hero.dart';
 import 'package:fact_app/features/identity/presentation/widgets/auth_notice_box.dart';
-import 'package:fact_app/features/identity/presentation/widgets/auth_oauth_row.dart';
-import 'package:fact_app/features/identity/presentation/widgets/auth_top_glow.dart';
+import 'package:fact_app/features/identity/presentation/widgets/auth_oauth_section.dart';
+import 'package:fact_app/features/identity/presentation/widgets/auth_page_frame.dart';
+import 'package:fact_app/features/identity/presentation/widgets/auth_switch_line.dart';
 import 'package:fact_app/features/identity/presentation/widgets/confirmation_mail_resend.dart';
 import 'package:fact_app/features/identity/presentation/widgets/reveal_auth_message.dart';
 import 'package:fact_app/features/identity/presentation/widgets/splash_pressable.dart';
@@ -84,10 +85,10 @@ import 'package:go_router/go_router.dart';
 /// also kein vergessener Schlüssel, sondern einer, den wir nicht mehr
 /// benutzen.
 ///
-/// **Der Abstand darunter ist keine gewählte Zahl.** Am Kästchen hing
-/// `margin: '6px 0 22px'`. Fällt es weg, steht zwischen Passwortfeld und Knopf
-/// das, was in der Quelle dann ebenfalls dort stünde: der `marginBottom: 12`
-/// des Feldes selbst (`screen-auth.jsx:82`), hier [AuthField.bottomSpacing].
+/// **Der Abstand darunter ist keine gewählte Zahl.** Die PWA hat das Kästchen
+/// seit Oktober auch nicht mehr. Zwischen Passwortfeld und Knopf stehen dort der
+/// `marginBottom: 12` des Feldes ([AuthField.bottomSpacing]) und der
+/// `marginTop: 10` des Knopfs ([buttonTopSpacing]).
 ///
 /// ## `joinDate` wird nicht gesetzt
 ///
@@ -148,11 +149,16 @@ class LoginPage extends ConsumerStatefulWidget {
   /// `padding: '0 22px'` des Formularblocks.
   static const double formHorizontalPadding = 22;
 
-  /// `bottom: 28` der Fußzeile.
-  static const double footerBottomInset = 28;
+  /// `marginTop: 10` am Primärknopf, zusätzlich zum Abstand des Feldes.
+  static const double buttonTopSpacing = 10;
 
-  /// `padding: '0 24px'` der Fußzeile.
-  static const double footerHorizontalPadding = 24;
+  /// `marginTop: 22` über „Noch kein Konto?“ (P123: direkt unter dem Knopf,
+  /// vorher am unteren Rand).
+  static const double switchTopSpacing = 22;
+
+  /// Abstand unter der letzten Zeile, damit sie auf kurzen Bildschirmen nicht
+  /// am Rand klebt.
+  static const double bottomInset = 28;
 
   /// Deckkraft des Primärknopfes während der Anmeldung, `opacity: loading ? 0.6
   /// : 1`.
@@ -287,87 +293,27 @@ class _LoginPageState extends ConsumerState<LoginPage> {
   Widget build(BuildContext context) {
     final strings = ref.watch(appStringsProvider);
     final submission = ref.watch(loginProvider);
-    final colors = context.factColors;
 
-    return Scaffold(
-      backgroundColor: colors.bg,
-      body: SafeArea(
-        // Wie beim Startbildschirm um den **ganzen** Stapel: das Inset ist in
-        // der Quelle ein `padding` des `body` (`index.html:101-107`) und
-        // verschiebt damit auch den Lichtkegel.
-        child: Stack(
-          children: <Widget>[
-            const Positioned(top: 0, left: 0, right: 0, child: AuthTopGlow()),
-            Column(
-              children: <Widget>[
-                Expanded(
-                  child: SingleChildScrollView(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: <Widget>[
-                        const SizedBox(height: LoginPage.topInset),
-                        AuthHeader(
-                          onBack: _close,
-                          backLabel: strings.text('auth.back'),
-                        ),
-                        _hero(strings, colors),
-                        _form(strings, submission),
-                      ],
-                    ),
-                  ),
-                ),
-                _footer(strings, colors),
-              ],
-            ),
-          ],
+    return AuthPageFrame(
+      topInset: LoginPage.topInset,
+      bottomInset: LoginPage.bottomInset,
+      children: <Widget>[
+        AuthHeader(onBack: _close, backLabel: strings.text('auth.back')),
+        AuthHero(
+          kicker: strings.text('login.welcomeBack'),
+          title: strings.text('login.heroTitle'),
+          body: strings.text('login.heroBody'),
+          titleFontSize: 32,
+          padding: LoginPage.heroPadding,
         ),
-      ),
-    );
-  }
-
-  /// `screen-auth.jsx:487-493`.
-  Widget _hero(AppStrings strings, FactColors colors) {
-    return Padding(
-      padding: LoginPage.heroPadding,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          Text(
-            strings.text('login.welcomeBack').toUpperCase(),
-            style: FactTypography.mono.copyWith(
-              fontSize: 10,
-              fontWeight: FontWeight.w600,
-              color: colors.redText,
-              letterSpacing: 0.3,
-            ),
-          ),
-          const SizedBox(height: 6),
-          Text(
-            strings.text('login.heroTitle'),
-            style: FactTypography.displayTitle.copyWith(
-              fontSize: 32,
-              color: colors.ink,
-              height: 1.05,
-              letterSpacing: FactTypography.displayTracking(32),
-            ),
-          ),
-          const SizedBox(height: 10),
-          Text(
-            strings.text('login.heroBody'),
-            style: FactTypography.bodyText.copyWith(
-              fontSize: 14,
-              color: colors.ink2,
-              height: 1.5,
-            ),
-          ),
-        ],
-      ),
+        _form(strings, submission),
+      ],
     );
   }
 
   /// `screen-auth.jsx:495-546`. Reihenfolge wie dort, abzüglich des
-  /// Kästchens: Fehlerbox, E-Mail, Passwort, Primärknopf, Trenner,
-  /// Fremdanmeldungen. Warum das Kästchen fehlt, steht oben.
+  /// Kästchens: Fehlerbox, E-Mail, Passwort, Primärknopf, Wechsel zur
+  /// Registrierung. Warum das Kästchen fehlt, steht oben.
   Widget _form(AppStrings strings, AsyncValue<void> submission) {
     final submitting = submission.isLoading;
     final AsyncValue<String?> reset = ref.watch(passwordResetRequestProvider);
@@ -416,6 +362,8 @@ class _LoginPageState extends ConsumerState<LoginPage> {
             controller: _email,
             icon: '✉',
             keyboardType: TextInputType.emailAddress,
+            // Die Zeile mit „Vergessen?“ bringt ihren Abstand selbst mit.
+            spacingBelow: 0,
             autofillHints: const <String>[AutofillHints.email],
           ),
           AuthField(
@@ -434,6 +382,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                     onPressed: _forgot,
                   ),
           ),
+          const SizedBox(height: LoginPage.buttonTopSpacing),
           Opacity(
             opacity: submitting ? LoginPage.submittingOpacity : 1,
             child: PrimaryButton(
@@ -447,11 +396,12 @@ class _LoginPageState extends ConsumerState<LoginPage> {
               fontSize: 17,
             ),
           ),
-          AuthDivider(label: strings.text('auth.divider.or')),
-          AuthOAuthRow(
-            appleLabel: strings.text('auth.appleSoon'),
-            googleLabel: strings.text('auth.googleSoon'),
-            comingSoonHint: strings.text('auth.comingSoon'),
+          AuthOAuthSection(strings: strings),
+          const SizedBox(height: LoginPage.switchTopSpacing),
+          AuthSwitchLine(
+            question: strings.text('login.noAccount'),
+            action: strings.text('auth.createAccount'),
+            onPressed: _openSignup,
           ),
         ],
       ),
@@ -468,72 +418,11 @@ class _LoginPageState extends ConsumerState<LoginPage> {
               .text(_passwordVisible ? 'login.pwHide' : 'login.pwShow')
               .toUpperCase(),
           style: FactTypography.mono.copyWith(
-            fontSize: 10,
-            color: context.factColors.ink3Text,
+            fontSize: 11,
+            color: context.factColors.ink2,
             letterSpacing: 0.15,
           ),
         ),
-      ),
-    );
-  }
-
-  /// `screen-auth.jsx:548-555`.
-  ///
-  /// ## Zwei bewusste Abweichungen
-  ///
-  /// 1. Die Quelle setzt die Fußzeile `position: absolute; bottom: 28` **über**
-  ///    den Inhalt. Hier sitzt sie unter dem Scrollbereich, mit demselben
-  ///    Abstand von 28 zum unteren Rand. Auf der Bildschirmhöhe der Quelle
-  ///    (844) ist das dasselbe Bild; auf einem kurzen Bildschirm überdeckt die
-  ///    Fußzeile in der Quelle das Formular, hier nicht.
-  /// 2. Zwischen Text und Link steht in der Quelle ein Leerzeichen
-  ///    (`{' '}`), hier eine Lücke von 4 Pixeln, und beide Teile können
-  ///    umbrechen statt als ein Absatz zu fließen. Der Grund ist die
-  ///    Antippbarkeit: ein `TextSpan` mit Erkenner wäre nur so groß wie die
-  ///    Glyphen und bräuchte eine eigene Lebensdauer-Verwaltung.
-  ///
-  /// `textUnderlineOffset: 3` hat in Flutter keine Entsprechung und fehlt
-  /// deshalb. Die Unterstreichungsfarbe `rgba(232,56,13,0.4)` gibt es.
-  ///
-  /// Der Link „Konto erstellen“ war nur so hoch wie seine Zeile, 18 Pixel
-  /// (P20, E-155). Er trägt jetzt oben und unten [_linkTapInset] als
-  /// durchsichtige Tippfläche; der untere Rand wird um genau so viel kleiner,
-  /// damit die Schrift dort steht, wo sie stand.
-  Widget _footer(AppStrings strings, FactColors colors) {
-    return Padding(
-      padding: const EdgeInsets.only(
-        left: LoginPage.footerHorizontalPadding,
-        right: LoginPage.footerHorizontalPadding,
-        bottom: LoginPage.footerBottomInset - _linkTapInset,
-      ),
-      child: Wrap(
-        alignment: WrapAlignment.center,
-        crossAxisAlignment: WrapCrossAlignment.center,
-        spacing: 4,
-        children: <Widget>[
-          Text(
-            strings.text('login.noAccount'),
-            style: FactTypography.bodyText.copyWith(
-              fontSize: 13,
-              color: colors.ink2,
-            ),
-          ),
-          SplashPressable(
-            onPressed: _openSignup,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: _linkTapInset),
-              child: Text(
-                strings.text('auth.createAccount'),
-                style: FactTypography.heading.copyWith(
-                  fontSize: 13,
-                  color: colors.redText,
-                  decoration: TextDecoration.underline,
-                  decorationColor: const Color.fromRGBO(232, 56, 13, 0.4),
-                ),
-              ),
-            ),
-          ),
-        ],
       ),
     );
   }
@@ -549,8 +438,4 @@ class _LoginPageState extends ConsumerState<LoginPage> {
   /// Den Aufruf selbst führt `LoginRoute` in `lib/app/routing/` aus (P18),
   /// über [LoginPage.onOpenSignup].
   void _openSignup() => widget.onOpenSignup();
-
-  /// Unsichtbarer Rand über und unter dem Link der Fußzeile: 18 Pixel Zeile
-  /// plus zweimal 15 ergeben die 48 Pixel aus [AuthField.minTapSize].
-  static const double _linkTapInset = 15;
 }
