@@ -538,8 +538,17 @@ und Dairen und nie im Repository. Reihenfolge nach Vorlaufzeit.
   - Reihenfolge im Rundgang: Lust, Start, Zeit. Die Route zeichnet sich dabei auf der Karte
     und ändert sich mit jeder Antwort. Jagd und schnelle Rallye zeigen nur ein ungefähres
     Gebiet, nie die Stationen.
-  - **Highlights** ist die erste Antwort bei „Worauf hast du Lust?“ und beim ersten Rundgang
-    vorausgewählt, danach gilt die letzte Wahl. Reichen sie nicht für die Zeit, füllt FACT
+  - Bei „Worauf hast du Lust?“ zeigt die Karte die ganze Stadt mit allen Geschichten als
+    Punkten in den Themenfarben. Was gewählt ist, wird größer. Keine Anzahl auf dem Knopf.
+    Bei „Wo geht’s los?“ fährt die Karte zum eigenen Standort (Janek, 24.12.2026).
+  - Geplant wird immer rund um den Start, nicht um die Innenstadt. „Woanders“ hat eine Suche
+    und eine Karte zum Verschieben mit fester Nadel. Der Umkreis der Suche nach Stopps wächst
+    in der Skizze mit der Zeit (1,5 bis 4 km), Vorschlag für den Plan.
+  - **Highlights** steht als normales Feld zwischen den Themen. Vorschlag aus der Skizze, noch
+    nicht bestätigt: vorausgewählt nur, wenn im Umkreis von 1,5 km mindestens drei liegen.
+    Sonst nichts vorauswählen, und wer sie trotzdem wählt, bekommt „Marienplatz, mitten in
+    den Highlights“ als ersten Start angeboten. Beim ersten Rundgang gilt die Vorauswahl,
+    danach die letzte Wahl. Reichen sie nicht für die Zeit, füllt FACT
     mit Geschichten am Weg auf und sagt es („11 Highlights und 5 Geschichten am Weg“).
   - Welche Orte Highlights sind, steht heute nirgends (`quality_score` bewertet die
     Geschichte, nicht die Bekanntheit). Entschieden: Vorschlag automatisch nach der Zahl der
@@ -556,6 +565,11 @@ und Dairen und nie im Repository. Reihenfolge nach Vorlaufzeit.
   - Themenfarben, `PrimaryButton` und Tab-Leiste kommen aus der App, nicht aus der Skizze.
     Unterwegs gelten die Statusfarben der Stopps (`tour_marker_images.dart`), weil eine
     grüne Natur-Nummer sonst wie „geschafft“ aussieht. Dunkles Design ist noch offen.
+  - Schnitzeljagd und schnelle Rallye gehen bis 2 Stunden (Janek, 24.12.2026: 90 Minuten
+    waren zu wenig, das Gebiet zu klein). Die App kennt heute nur 30, 60 und 90. Die Skizze
+    rechnet 11 Stationen für 120 Minuten, die Zahl ist ein Vorschlag.
+  - Kommen in der gewählten Zeit keine drei Stopps zusammen, sagt das Blatt, ab wie vielen
+    Minuten es hier geht, und der Knopf bleibt gesperrt.
   - Bauen in dieser Reihenfolge: Rundgang, Schnitzeljagd, schnelle Rallye, Selbst planen.
 - [?] **P134 Geschichte des Tages als Kreis** (E12). Wartet auf dieselbe Freigabe. Ersetzt
   die Regeln „nur nach drei Stunden Pause“ und „weg nach 150 m“. Rechts unten steht schon
