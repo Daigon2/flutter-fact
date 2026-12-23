@@ -428,6 +428,52 @@ void main() {
     });
   });
 
+  test('„Natur“ von früher kommt als „Geografie & Natur“ an', () async {
+    final Map<String, Object?> payload = <String, Object?>{
+      'category_id': 'nat',
+      'texts': <Object?>[
+        <String, Object?>{'language_code': 'de', 'title': 'A', 'body': 'B'},
+      ],
+    };
+    final SupabaseSubmissionRepository server = await repository(
+      onRpc: (r) => r.url.path.endsWith('/list_my_submissions')
+          ? reply(r, <String, Object?>{
+              'items': <Object?>[
+                // Mit den Feldern aus P108 und einmal ohne: dann liest die App
+                // die Geschichte einzeln nach.
+                <String, Object?>{
+                  'id': sub,
+                  'state': 'submitted',
+                  'version': 2,
+                  'created_at': '2026-12-18T10:00:00+00:00',
+                  'title': 'A',
+                  'category_id': 'nat',
+                  'latitude': 48.1,
+                  'longitude': 11.5,
+                  'review_note': null,
+                },
+                <String, Object?>{
+                  'id': sub2,
+                  'state': 'rejected',
+                  'version': 2,
+                  'created_at': '2026-12-18T10:00:00+00:00',
+                },
+              ],
+              'next_cursor': null,
+            })
+          : reply(r, <String, Object?>{
+              'id': sub2,
+              'state': 'rejected',
+              'draft_payload': payload,
+            }),
+    );
+    expect(
+      (await server.mine(anna)).map((MySubmission s) => s.categoryId),
+      <String>['geo', 'geo'],
+    );
+    expect((await server.story(anna, sub2)).categoryId, 'geo');
+  });
+
   group('eine Geschichte lesen', () {
     test('mit allem, was eingereicht wurde', () async {
       final MyStory story = await (await repository(

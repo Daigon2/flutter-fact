@@ -17,7 +17,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Titel, dazu freiwillig Quelle und Kategorie (P107).
 ///
-/// Die zwölf Kategorien stehen als Strauß untereinander, alle auf einmal. Eine
+/// Die Kategorien stehen als Strauß untereinander, alle auf einmal. Eine
 /// Reihe zum Wischen verriet nur am Rand, dass es mehr als fünf sind.
 class CreatorName extends ConsumerWidget {
   /// Erzeugt den Schritt.
@@ -319,7 +319,7 @@ class _Foot extends StatelessWidget {
   }
 }
 
-/// Der Strauß: zwölf Ballons in versetzten Höhen, bei großer Schrift Kapseln.
+/// Der Strauß: ein Ballon je Kategorie in versetzten Höhen, bei großer Schrift Kapseln.
 class _Bunch extends ConsumerWidget {
   const _Bunch({required this.selected, required this.onTap});
 
@@ -355,12 +355,15 @@ class _Bunch extends ConsumerWidget {
         return Column(
           children: <Widget>[
             for (int row = 0; row < creatorCategoryIds.length; row += columns)
+              // Die letzte Reihe ist nicht voll und steht dann in der Mitte.
               Row(
+                mainAxisAlignment: MainAxisAlignment.center,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
                   for (final (int column, String id)
                       in creatorCategoryIds.skip(row).take(columns).indexed)
-                    Expanded(
+                    SizedBox(
+                      width: box.maxWidth / columns,
                       child: _Picked(
                         key: CreatorName.categoryKey(id),
                         category: FactCategory.ofId(id),
