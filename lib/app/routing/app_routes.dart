@@ -947,6 +947,8 @@ class DailyRoute extends GoRouteData with $DailyRoute {
     builder: (BuildContext context, WidgetRef ref, Widget? child) => DailyPage(
       onClose: () => _closeToMap(context),
       onBackToMap: () => const MapRoute().go(context),
+      creditBuilder: (BuildContext context, String cityId) =>
+          dailyCityCredit(ref, cityId),
       // P64: „Mehr über …“ und die Reiseliste, über `lib/app/daily/`.
       onOpenCity: (String cityId) => openDailyCity(
         context,

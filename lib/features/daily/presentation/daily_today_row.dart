@@ -6,9 +6,11 @@ import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
+import 'package:fact_app/features/daily/application/daily_extras_providers.dart';
 import 'package:fact_app/features/daily/application/daily_providers.dart';
 import 'package:fact_app/features/daily/domain/daily_walk.dart';
 import 'package:fact_app/features/daily/domain/entities/daily_story.dart';
+import 'package:fact_app/features/daily/presentation/daily_header.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -47,6 +49,10 @@ class DailyTodayRow extends ConsumerWidget {
     final bool done = walk.todayDone;
     final bool hideCity = today.question.format == DailyFormat.city && !done;
     final String? title = done ? today.reveal?.title : null;
+    // Ohne bekannte Stadt der braune Verlauf.
+    final DailyCityInfo? city = ref.watch(
+      dailyCitiesProvider,
+    )[today.question.cityId ?? today.reveal?.cityId];
     return Padding(
       padding: const EdgeInsets.fromLTRB(18, 0, 18, 18),
       child: Material(
@@ -66,25 +72,30 @@ class DailyTodayRow extends ConsumerWidget {
             padding: const EdgeInsets.all(10),
             child: Row(
               children: <Widget>[
-                Container(
-                  width: 52,
-                  height: 52,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
+                ExcludeSemantics(
+                  child: ClipRRect(
                     borderRadius: const BorderRadius.all(Radius.circular(13)),
-                    gradient: const LinearGradient(
-                      colors: <Color>[Color(0xFF3B2A1E), Color(0xFF8A6A4A)],
+                    child: SizedBox.square(
+                      dimension: 52,
+                      child: Stack(
+                        fit: StackFit.expand,
+                        children: <Widget>[
+                          DailyCityPicture(hideCity ? null : city),
+                          if (hideCity)
+                            Center(
+                              child: Text(
+                                '?',
+                                textScaler: TextScaler.noScaling,
+                                style: FactTypography.displayTitle.copyWith(
+                                  fontSize: 24,
+                                  color: colors.gold,
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
                     ),
                   ),
-                  child: hideCity
-                      ? Text(
-                          '?',
-                          style: FactTypography.displayTitle.copyWith(
-                            fontSize: 24,
-                            color: colors.gold,
-                          ),
-                        )
-                      : null,
                 ),
                 const SizedBox(width: 12),
                 Expanded(

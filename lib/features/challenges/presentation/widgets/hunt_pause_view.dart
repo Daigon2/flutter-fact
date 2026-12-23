@@ -153,7 +153,14 @@ class _HuntPauseViewState extends ConsumerState<HuntPauseView> {
                   // keine kuratierte Themenroute, die gibt es im Neubau nicht;
                   // hier steht deshalb **immer** der Rückfallzweig der Quelle,
                   // und das ist keine weggelassene Fallunterscheidung.
-                  _PauseTitle(strings.text('challenge.title')),
+                  WholeWordText(
+                    strings.text('challenge.title'),
+                    style: FactTypography.emphasis.copyWith(
+                      fontSize: 26,
+                      letterSpacing: 26 * -0.01,
+                      color: colors.ink,
+                    ),
+                  ),
                   const SizedBox(height: 4),
                   // Unterzeile, `:2827-2829`.
                   Text(
@@ -407,35 +414,6 @@ class _HuntPauseViewState extends ConsumerState<HuntPauseView> {
       ),
     );
   }
-}
-
-/// Die Überschrift. Passt „Schnitzeljagd“ bei größter Schrift nicht in die
-/// Zeile, wird sie nur so weit kleiner, dass das Wort ganz bleibt (E-348).
-class _PauseTitle extends StatelessWidget {
-  const _PauseTitle(this.text);
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) => LayoutBuilder(
-    builder: (BuildContext context, BoxConstraints constraints) {
-      const double size = 26;
-      final TextStyle style = FactTypography.emphasis.copyWith(
-        fontSize: size,
-        letterSpacing: size * -0.01,
-        color: context.factColors.ink,
-      );
-      final double needed = longestWordWidth(context, text, style);
-      final double scale = MediaQuery.textScalerOf(context).scale(size) / size;
-      return Text(
-        text,
-        style: style,
-        textScaler: needed <= constraints.maxWidth
-            ? null
-            : TextScaler.linear(0.98 * scale * constraints.maxWidth / needed),
-      );
-    },
-  );
 }
 
 /// Die zwei Kacheln nebeneinander. Passt bei großer Schrift ein Wort nicht in

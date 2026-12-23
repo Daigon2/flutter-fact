@@ -91,8 +91,13 @@ void main() {
 
   /// Bis ganz ins Bild, sonst trifft ein Tipp am Rand daneben.
   Future<void> show(WidgetTester tester, Finder finder) async {
-    await tester.scrollUntilVisible(finder, 200);
-    await tester.ensureVisible(finder);
+    await tester.scrollUntilVisible(
+      finder,
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    // In die Mitte: unten liegt der Knopf „Nächste Geschichte“ darüber.
+    await Scrollable.ensureVisible(tester.element(finder), alignment: 0.4);
     await tester.pump();
   }
 
@@ -122,11 +127,20 @@ void main() {
     expect(wishes.read(null), <String>['stadt-h']);
     expect(find.text('♥ Stadt gemerkt'), findsOneWidget);
     expect(find.text('Rom ist auf deiner Reiseliste'), findsOneWidget);
-    expect(find.byKey(DailyWishList.entryKey('stadt-h')), findsOneWidget);
+    await show(tester, find.byKey(DailyWishList.entryKey('stadt-h')));
+    await tester.scrollUntilVisible(
+      find.byKey(DailyStoryCityActions.wishKey),
+      -200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await show(tester, find.byKey(DailyStoryCityActions.wishKey));
 
     await tester.tap(find.byKey(DailyStoryCityActions.wishKey));
     await tester.pump();
     expect(wishes.read(null), isEmpty);
+    // Die erste Meldung geht, dann kommt die zweite.
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.pump();
     expect(find.text('Rom von der Reiseliste genommen'), findsOneWidget);
   });
 
@@ -170,7 +184,13 @@ void main() {
     await pump(tester);
     await answer(tester);
     await show(tester, find.byKey(DailyCityStrip.chipKey('paris')));
-    expect(find.text('Paris  2'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byKey(DailyCityStrip.chipKey('paris')),
+        matching: find.text('2'),
+      ),
+      findsOneWidget,
+    );
     await tester.tap(find.byKey(DailyCityStrip.chipKey('paris')));
     await tester.pump();
     await tester.pump();
@@ -207,6 +227,11 @@ void main() {
     testWidgets(
       'Barrierefreiheit mit allem, ${dark ? 'dunkel' : 'hell'} (P57)',
       (WidgetTester tester) async {
+        // So hoch, dass nichts hinter dem Knopf unten steht.
+        tester.view
+          ..physicalSize = const Size(800, 2000)
+          ..devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
         await wishes.write(null, <String>['stadt-h', 'wien']);
         server.revealFactId = 7;
         await pump(tester, collected: <int>{7}, dark: dark);
