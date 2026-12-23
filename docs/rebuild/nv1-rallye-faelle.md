@@ -349,6 +349,7 @@ schließen). „Normal“ heißt: wie im Plan 4.2 bis 4.7 beschrieben, nichts Be
 | J144 QR und Link | `RoundInvite` (Code, Link oder keiner) und die Stelle `RoundCodePicture` | R4 läuft mit Code und Text. Das Paket `qr` füllt nur `RoundCodePicture`, der Link nur `RoundInvite.link` |
 | J145 alter Modus | keine | eigenes Vorhaben |
 | J147 Frist | `erase_after` | ein Wert auf dem Server |
+| J164 Teamnamen | Texte der App, der Server kennt nur eigene Namen | acht Zeilen Text je Sprache |
 | J165 Lösung zeigen | `explanation` und `solution` dürfen leer sein | nur Server und ein Textblock |
 
 ### 1.11 Ein Vertragstest für Attrappe und Datenbank
@@ -539,3 +540,718 @@ Deutsch und Englisch:
   zwischen Konten wirkt beim Beitritt.
 
 Die dritte Runde brachte keine neue Lücke in Stufe 1.
+
+## Stufe 2: geplante Rallye (R13 bis R19)
+
+Alles aus Stufe 1 gilt weiter, wenn hier nichts anderes steht. Neu sind drei Dinge: ein Plan, den man vorher baut, eine
+Leitung, die steuert, und die Auflösung am Ende.
+
+### 2.1 Zahlen
+
+Sie stehen in `PlanRules` und ergänzen `RoundRules`.
+
+| Regel | Wert | Genau an der Grenze | Quelle |
+|---|---|---|---|
+| Teams | 2 bis 8 | | Prototyp |
+| Plätze | 60, Leitungen zählen mit | der 61. bekommt „voll“ | Plan 5.2 |
+| Leitungen | höchstens 3 | die vierte wird abgelehnt | Plan 4.7 |
+| Stationen | 1 bis 30, unter 3 ein Hinweis | | Prototyp |
+| Vorschlag für 60/90/120/150/180 min | Erwachsene 6/8/10/12/14, JGA und Schule 5/7/9/11/13, Kinder 4/6/8/9/11 | | nachgerechnet mit `stationCountFor` |
+| Tempo und Aufenthalt | Erwachsene 4 km/h und 4 min, JGA und Schule 3,5 und 4, Kinder 3 und 5; ohne Frage 2 min | | Prototyp |
+| Zeitlimit | ohne oder 15 bis 360 min in Schritten von 15 | | Prototyp |
+| Lange Tour | Hinweis ab 150 min ohne Limit | bei genau 150 kein Hinweis | Prototyp |
+| Zu nah | unter 30 m ein Hinweis | genau 30 m ist gut | Prototyp |
+| Faire Wege | längster durch kürzester Weg höchstens 1,25 | genau 1,25 ist fair | Prototyp |
+| Titel, Teamname, Name der Station | 60, 30, 60 Zeichen | | Prototyp, Plan |
+| Eigene Frage | Frage 300, Hinweis 200, Auflösung 500, Text 500, Nachricht 300 | | neu, der Prototyp hatte keine Grenze |
+| Auswahl | 2 bis 6 Antworten zu je 80 Zeichen, eine richtig, keine doppelt | | Prototyp; „doppelt“ ist neu |
+| Zahl und Schätzwert | höchstens 3 Nachkommastellen, Betrag bis 1 Milliarde | | neu, siehe 2.5 |
+| Gästeliste | 60 Namen zu je 20 Zeichen, keiner doppelt | | wie Plätze |
+| Pläne je Konto | 50 | der 51. sagt es vor dem Bauen | Plan 5.2 |
+| Offene geplante Runden je Leitung | 10 | | neu |
+| Korrektur | 1 bis 500 Punkte je Eintrag, Grund 1 bis 80 Zeichen, Pflicht | | neu |
+| „Da“ | hat die Runde in den letzten 12 h geöffnet | | neu, 2.4 |
+| Leitung still in der Auflösung | 30 min, danach darf jede Person weiterdrücken | ab genau 30 min | neu, 2.2 |
+| Späteste Ende | 12 h nach dem Start | | Plan 4.7 |
+| Team still | „zuletzt aktiv vor …“, hervorgehoben ab 20 min | | neu, vorher 10, siehe 2.6 |
+| Verfall ohne Start | 30 Tage nach dem Termin, ohne Termin 90 Tage nach dem Anlegen | | Plan 5.5 |
+
+### 2.2 Zustände
+
+| Von | Nach | Auslöser |
+|---|---|---|
+| offen | läuft | `StartRound` durch eine Leitung |
+| offen | abgesagt | `CancelRound`, Verfall, die letzte Person geht |
+| läuft | Auflösung | jedes Team mit Leuten ist fertig, Zeitende plus 60 s, `StartReveal` durch eine Leitung |
+| Auflösung | beendet | `EndRound`, 12 h nach dem Start |
+
+**Die Auflösung gibt es immer, auch ohne Schätzfragen.** Der Plan ließ sie dann aus. Damit hätte die Leitung nach dem
+letzten Team keine Gelegenheit mehr gehabt, Punkte zu korrigieren: Das Ergebnis wäre sofort endgültig gewesen.
+
+Die Schritte bei n Schätzfragen: 0 „Gleich wird aufgelöst“, 1 bis n je eine Frage in der Reihenfolge des Plans, n + 1
+Siegerehrung. Eine geschlossene Station bekommt keinen Schritt.
+
+- `RevealNext(from)` nennt den Schritt, den man gerade sieht. Passt er nicht zum Stand, passiert nichts und der frische
+  Stand kommt zurück. So springen zwei Leitungen nie zwei Schritte weiter. Zurück geht es nicht.
+- `StartReveal` beendet das Spiel für alle. Die Rückfrage nennt die Teams, die noch unterwegs sind. Antworten, die danach
+  eintreffen, sind `tooLate`, auch aus der Reihe eines Handys ohne Netz. Darum steht in der Rückfrage auch: „Team Löwen
+  war zuletzt vor 9 Minuten verbunden.“
+- **Fällt die Leitung aus**, darf nach 30 Minuten ohne Lebenszeichen einer Leitung jede Person weiterdrücken. Der Plan
+  wollte nach 30 Minuten alles von selbst aufdecken. Eine Gruppe, die erst essen geht, hätte damit ihr Finale verloren.
+- Der Platz auf dem Handy sperrt niemanden: Wer während der Auflösung geht, behält Coins und Ergebnis (2.7).
+
+**Station ohne Frage:** Mit der Ankunft ist sie erledigt, `visited`, 0 Punkte. Der Text bleibt stehen, bis die Person
+„Weiter“ tippt. **Geschlossene Station:** erledigt, `closed`, für alle Teams, auch für die, die schon Punkte hatten.
+
+### 2.3 Wer darf was
+
+Zusätzlich zu 1.3. „Leitung“ heißt jede der bis zu drei.
+
+| Aktion | offen | läuft | Auflösung | beendet |
+|---|---|---|---|---|
+| Titel, Termin, Limit, Tempo, Teams, Einteilung, Gästeliste, später Beitritt | Leitung | „läuft schon“ | „läuft schon“ | „vorbei“ |
+| Person einem Team zuordnen, mischen, ausgleichen | Leitung | nur `MoveMember` wie in 1.3 | nein | nein |
+| eigenes Team wählen (`ChooseTeam`) | jede Person, wenn die Einteilung „selbst“ ist | nein | nein | nein |
+| Team umbenennen | Leitung | Leitung | nein | nein |
+| Leitung ernennen, abgeben | Leitung | Leitung | Leitung | nein |
+| Station schließen | nein, dann den Plan ändern | Leitung | nein | nein |
+| Punkte korrigieren, Team ausschließen und zurücknehmen | nein | Leitung | Leitung | nein, Ergebnis steht fest |
+| `StartReveal`, `RevealNext`, `EndRound` | nein | `StartReveal` | Leitung, siehe 2.2 | gibt den Stand zurück |
+| Runde sofort löschen (`EraseRound`) | absagen reicht | nein | nein | Leitung |
+
+**Weitere Leitung ohne eigenen Link.** Der Plan wollte einen zweiten Einladungslink. Einfacher und sicherer: Die Person
+tritt mit dem normalen Code bei, eine Leitung tippt auf ihren Namen und wählt „Zur Leitung machen“. Es gibt damit kein
+zweites Geheimnis, das im Gruppenchat landen kann. Eine Leitung braucht ein Konto. Wer die Runde angelegt hat, kann nicht
+von anderen abgesetzt werden.
+
+**Leitung mit oder ohne Team.** Jede Leitung hat den Schalter „Ich spiele mit“. Er entscheidet, was sie sieht:
+
+| | Leitung ohne Team | Leitung mit Team |
+|---|---|---|
+| Fortschritt aller Teams, zuletzt aktiv | ja | ja |
+| Antworten anderer Teams | sofort | erst in der Auflösung |
+| Lösung eigener Fragen | ja | nur, wer den Plan geschrieben hat, kennt sie ohnehin |
+| Lösung von FACT-Rätseln | nie (E-440) | nie |
+
+Nach dem Start steht der Schalter fest, sonst könnte man erst alles lesen und dann antworten. Der Plan gab jeder Leitung die Antworten aller Teams, auch der mitspielenden.
+
+### 2.4 Termin, Gästeliste, Teams
+
+**Eine Verabredung ist keine aktive Runde.** In Stufe 1 gibt es je Person eine aktive Runde. Eine offene geplante Runde
+zählt nicht dazu, sonst könnte niemand zwischen Einladung und Samstag etwas anderes spielen. Aktiv wird sie für eine
+Person, sobald sie läuft und die Person einen Platz in einem Team hat. `appointments()` liefert alle Verabredungen,
+`current()` weiterhin nur die aktive Runde.
+
+**Wer beim Start fehlt.** Man kann Tage vorher beitreten. Verteilte der Server beim Start alle Namen, gäbe es Teams, die
+nur auf dem Papier Leute haben. Deshalb gilt als **da**, wer die Runde in den letzten 12 Stunden geöffnet hat und in keiner
+anderen aktiven Runde ist. Die Leitung sieht „da“ und „noch nicht da“ und kann beides von Hand umstellen. Beim Start
+bekommen nur die Anwesenden ein Team. Wer später öffnet (`EnterRound`), kommt in sein vorgesehenes Team, sonst ins
+kleinste. Das gilt auch nach der Hälfte, denn der Platz war schon vergeben; Coins gibt es dann nach 1.6 nicht mehr.
+
+**Einteilung.**
+
+| Art | Beim Beitritt | Beim Start |
+|---|---|---|
+| Los | ohne Team | wer noch keines hat, wird gleichmäßig verteilt |
+| selbst wählen | Team wählen, bis zum Start änderbar | wer keines hat, kommt ins kleinste |
+| feste Einteilung | Team aus der Gästeliste | wer nicht draufsteht, kommt ins kleinste |
+
+- Was die Leitung von Hand gesetzt hat, bleibt beim Start stehen. Neu gemischt wird nur mit dem Knopf und Rückfrage.
+- Kleinstes Team heißt: wenigste Anwesende, bei Gleichstand die kleinere Nummer, ausgeschlossene Teams zuletzt.
+- Weniger Teams: Leute aus den weggefallenen Teams sind wieder ohne Team, auch in der Gästeliste.
+- Bliebe ein Team leer, kommt `TeamEmpty` mit den Nummern und dem Knopf „Mit 3 Teams starten“. Ein Team mit einer Person
+  geht, die Leitung bekommt einen Hinweis.
+- Mehr Teams als Stationen ist erlaubt. Dann laufen einige dieselbe Reihenfolge, der Editor sagt es.
+
+**Gästeliste.** Sie ist freiwillig. Wer beitritt, tippt den eigenen Namen, die Liste sieht vor dem Beitritt niemand.
+Der Server vergleicht so (wie `rosterMatch`, mit zwei Änderungen):
+
+1. gleich nach Vereinheitlichung (Groß und klein, Akzente, Leerzeichen);
+2. ab 4 Zeichen ein Tippfehler, wenn nur **ein** Eintrag passt;
+3. nur der Vorname, wenn nur ein Eintrag passt.
+
+- **Neu:** Ein Eintrag gehört höchstens einer Person. Ein genauer Treffer verdrängt einen ungefähren. Beispiel, im
+  Prototyp nachgestellt: Auf der Liste steht nur „Jane“, es tritt „Jana“ bei und bekommt ihren Platz. Kommt Jane danach
+  selbst, bekommt sie ihn, und Jana steht ohne Eintrag da.
+- **Neu:** Die Antwort nennt den Eintrag nie. Wer „Lisa“ tippt, erfährt nicht, dass „Lisa Müller“ auf der Liste steht.
+- „Nur Namen von der Liste“: kein Treffer oder schon vergeben ist `NotOnGuestList`. Das zählt wie ein falscher Code,
+  sonst ließe sich die Liste durchprobieren. Entfernt die Leitung eine Person, wird ihr Eintrag wieder frei.
+- Die Liste gilt für diese Runde und wird nie in die nächste übernommen. Die übrigen Einstellungen merkt sich der Plan.
+
+**Termin.** Gespeichert werden Datum und Uhrzeit so, wie sie auf der Uhr in der Stadt stehen, dazu die Zeitzone der Stadt.
+Es wird nie in UTC umgerechnet, also rutscht nichts über Mitternacht und auch nicht bei der Zeitumstellung (E-399).
+
+- Das Datum darf heute oder später sein. Gestartet werden kann trotzdem jederzeit, auch früher.
+- „Dein nächstes Event“ nimmt den nächsten Tag, darin die früheste Uhrzeit, Verabredungen ohne Uhrzeit danach. Der Tag
+  ist der Kalendertag der Stadt. Steht das Handy in einer anderen Zone, ergänzt die Karte „Ortszeit München“.
+- Wir schicken keine Erinnerung und keine Nachricht, wenn sich der Termin ändert. Der geteilte Text enthält deshalb
+  Datum, Uhrzeit und Treffpunkt, und nach einer Änderung bietet die App das Teilen noch einmal an.
+
+**Teamhandy (J141, Weg 2).** Für Kindergeburtstag und Schulklasse: Je Team ein Handy, gehalten von einer Person ab 16.
+Beim Beitritt wählt man ein freies Team statt einen Namen einzutippen. Der Platz heißt wie das Team, es gibt keine Namen,
+keine Gästeliste, kein Los und je Team genau einen Platz. Die Naht ist `RoundNaming` mit `people` und `teams`; bei
+Antwort 1 fehlen nur diese beiden Zielgruppen in `RallyAudience.offered`.
+
+### 2.5 Punkte
+
+Dieselbe Datei wie in 1.5. S20 bis S24 und S26 sind mit `rally-engine.js` nachgerechnet. In S25, S27, S28 und S29 weichen
+wir ab oder der Prototyp kennt den Fall nicht.
+
+**Schätzfragen.** Gewertet wird nach Abstand zum echten Wert.
+
+| Nr. | Echter Wert, Schätzungen | Punkte |
+|---|---|---|
+| S20 | 99; Teams 1 bis 4 schätzen 95, 101, 120, 99 | 50, 70, 30, 100 |
+| S21 | 99; 97, 101, 110 | 100, 100, 50. Zwei teilen Platz 1, danach kommt Platz 3 |
+| S22 | 100; 101, 102, 103, 104, 105 | 100, 70, 50, 30, 30. Ab Platz 4 gibt es immer 30 |
+| S23 | 100; nur ein Team schätzt, 999999 | 100. Wer schätzt, bekommt mehr als wer auslässt |
+| S25 | 0,3; 0,2 und 0,4 | 100, 100. Der Prototyp gab 100 und 70, weil er mit Fließkommazahlen rechnet |
+| S27 | 100; 101, 105, 120, Team 1 ist ausgeschlossen | Team 2 hat 100, Team 3 hat 70. Im Prototyp behielt das ausgeschlossene Team Platz 1, die anderen bekamen 70 und 50 |
+
+Gerechnet wird in ganzen Tausendsteln, darum höchstens 3 Nachkommastellen. Nur so kommen Attrappe und Datenbank zum
+selben Gleichstand. Schätzfragen haben keinen zweiten Versuch und keinen Hinweis. **Die Regel „ein Team, nach Prozent
+daneben“ aus dem Plan entfällt:** Ein Team allein gibt es nur im Schnellstart, und dort gibt es keine Schätzfragen.
+
+**Ganze Runde.** Drei Teams, sechs Fragen, Tempo niedrig, Ankunft nach 40, 45 und 50 Minuten.
+
+| Nr. | Lage | Team 1 | Team 2 | Team 3 |
+|---|---|---|---|---|
+| S24 | 6, 5 und 4 richtig | 650, Platz 1 | 530, Platz 2 | 420, Platz 3 |
+| S24a | Team 1 bekommt 150 Abzug | 500, Platz 2 | 530, **Platz 1** | 420, Platz 3 |
+| S24b | Team 1 ausgeschlossen | 600, ohne Platz | **550**, Platz 1 | 430, Platz 2 |
+| S24c | Ausschluss zurückgenommen | wie S24 | | |
+| S28 | Station 6 wird geschlossen, Team 1 und 2 hatten sie, Team 2 dort falsch | 550 | 530 | 420 |
+| S29 | Team 3 bekommt 500 Abzug | 650 | 530 | 0 statt minus 80. 100 Punkte Gutschrift ergeben danach 20 |
+
+- S26: Bei acht Teams bekommen Platz 5 bis 8 im Tempo ebenfalls 10 (hoch: 30).
+- Korrekturen werden zuerst zusammengezählt, erst danach endet die Summe bei 0. Eine Rücknahme stimmt dadurch immer.
+- Eine Korrektur ist ein Eintrag, der bleibt. Zurücknehmen heißt gegenbuchen, mit Grund.
+- Geschlossene Stationen zählen für niemanden, auch nicht in „500 von 500“. Für den Bonus gelten sie als erlaubt
+  ausgelassen, sie verbrauchen den einen freien nicht.
+- „Fragen erst vor Ort öffnen“ ist aus: Es gibt keine Ankunft, die Halbe-Regel entfällt, der Tempo-Bonus bleibt. Coins
+  gibt es in so einer Runde nicht, weil niemand vor Ort war.
+
+**Faire Wege.** Formel und Schwelle wie `fairness()`: Schleife plus Zuweg und Rückweg, dieser höchstens eine mittlere
+Etappe länger als beim Team mit dem kürzesten. Zwei Beispiele für `route_cases.json`, nachgerechnet:
+
+| Route ab demselben Start | 2 Teams | 3 | 4 | 8 |
+|---|---|---|---|---|
+| sechs Stationen in einer Linie | 1,35 unfair | 1,37 | 1,37 | 1,44 |
+| acht Stationen im Kreis | 1,00 fair | 1,00 | 1,00 | 1,00 |
+
+### 2.6 Eigene Fragen und der Plan
+
+**Was eine Station ist.** Der Plan kannte nur „Fakt, eigen oder Info“. Zwei Dinge sind aber unabhängig: der **Ort** (ein
+Fakt oder ein eigener Punkt) und die **Frage** (von FACT, eigen oder keine). „Fakt mit eigener Frage“ ist der häufigste
+Fall in der Übersicht des Prototyps und hätte keinen Platz gehabt.
+
+- **FACT-Rätsel sind unveränderlich.** Wer etwas ändern will, schreibt an demselben Ort eine eigene Frage. Der Editor zeigt
+  die Lösung eines FACT-Rätsels nie, sonst wäre er der bequemste Weg zu E-440.
+- **Schätzfragen schreibt die Leitung selbst.** In der Auflösung muss der echte Wert stehen. Bei einem FACT-Rätsel verriete
+  er die Lösung, die allein 10 Coins bringt. Ein Plan mit 30 Schätzstationen, zwei Handys und lauter ausgelassenen
+  Stationen brächte 300 Coins. Darum nimmt der Server keine FACT-Schätzfrage an. Die Entscheidung hängt an J165.
+- Eigene Fragen bringen Punkte, aber zählen nicht für die Coins (Plan 4.6). Sonst schriebe man sich leichte Fragen.
+- Eigene Texte haben **eine** Sprache, die des Plans. Wer anders spielt, sieht „Auf Deutsch geschrieben“. FACT-Rätsel stehen
+  weiter in der eigenen Sprache da.
+- Texte erscheinen als reiner Text, Links sind nicht antippbar. Titel, Teamnamen und Namen laufen durch den Filter aus
+  1.7. Fragen nicht, sie lassen sich melden (`ReportStation`), auch als Gast. Die Meldung speichert den Wortlaut.
+
+**Prüfung im Editor.** `RallyPlanCheck` liefert die Meldungen des Prototyps (`validateTour`, `questionHints`) mit Stufe
+Fehler, Hinweis oder Info. Neu: doppelte Antworten, Fakt nicht mehr da, Rätsel nicht in allen Sprachen, mehr Teams als
+Stationen. Ein Fehler verhindert das Anlegen, nie das Speichern.
+
+**Der Plan altert.** Er zeigt auf das **Rätsel**, nicht auf eine Fassung. Beim Anlegen der Runde nimmt der Server die
+gültige Fassung und friert sie ein. Zeigte schon der Plan auf eine Fassung, wäre er nach jeder Korrektur der Redaktion
+kaputt. Ist ein Fakt archiviert, zeigt der Editor die Station rot, und `rally_open_planned` nennt sie.
+
+**Speichern.** Automatisch, 1,2 Sekunden nach der letzten Änderung. Ungesendetes liegt je Konto auf dem Gerät und übersteht
+einen Neustart. Hat ein anderes Gerät inzwischen gespeichert (`40001`), fragt die App: „Auf einem anderen Gerät geändert.“
+Zur Wahl stehen die andere Fassung und die eigene als Kopie. Es wird nie still überschrieben und nie zusammengemischt.
+
+**„Tour speichern“** nach einem Schnellstart legt aus den Rätseln der Runde einen eigenen Plan an. Das darf jede Person mit
+Konto, die dabei war, solange die Runde nicht gelöscht ist. Bei einer geplanten Runde gibt es den Knopf nicht: Die Fragen
+gehören der Leitung.
+
+**Zuletzt aktiv.** Der Prototyp schlug nach 10 Minuten Alarm, gemessen an Positionen. Wir haben nur Lebenszeichen der offenen
+App. Ein Weg von 800 m dauert zu Fuß 12 Minuten, das Handy steckt dabei in der Tasche. Der Alarm hätte also dauernd
+geläutet. Jetzt: hervorgehoben ab 20 Minuten, mit dem Satz „Vielleicht steckt das Handy nur in der Tasche.“
+
+### 2.7 Coins und Ergebnis in der geplanten Rallye
+
+- Stichtag aller Bedingungen aus 1.6 ist der **Beginn der Auflösung**. Wer danach geht, verliert nichts. Auch der Tag
+  zählt ab dort.
+- In dem Moment schreibt der Server je Konto die Zeile in `rally_round_results` mit dem fertigen Urteil. Der Abruf hängt
+  dadurch nicht am Druck der Leitung und nicht daran, ob die Runde noch existiert. Rang und Endpunkte kommen beim Beenden
+  dazu.
+- Neue Gründe: `not_playing` (Leitung ohne Team), `places_open` (Fragen überall geöffnet).
+- Mindestens drei Stationen mit **FACT-Rätseln**, eigene und Info zählen nicht. War eine FACT-Station beantwortet, als sie
+  geschlossen wurde, zählt sie weiter.
+- Ein Ausschluss ändert nichts an Coins. Eine Leitung entscheidet über Plätze, nicht über Geld.
+
+### 2.8 Jede Handlung in jeder Lage
+
+Spalten: **Plan** (Assistent, Editor, speichern), **Verabredung** (Runde anlegen, Gästeliste, Termin, beitreten),
+**Warteraum** (Teams, starten), **Leiten** (Fortschritt, korrigieren, schließen, weitere Leitung), **Auflösung**.
+Mitspielen selbst steht in 1.8.
+
+**Person**
+
+| Lage | Plan | Verabredung | Warteraum | Leiten | Auflösung |
+|---|---|---|---|---|---|
+| Gast | „Dafür brauchst du ein Konto“ | darf beitreten, nicht anlegen | normal | kann keine Leitung werden | sieht alles; weiterdrücken nur nach 30 min Stille |
+| Konto, auch neues | normal | normal | normal | normal | normal |
+| blockiert mit irgendeiner Leitung | ohne Wirkung | „nicht gefunden“ | wer schon da ist, bleibt | ebenso | normal |
+| Konto gelöscht | Pläne weg | Verabredungen gehen an die nächste Leitung, sonst an die am längsten beigetretene Person mit Konto; gibt es keine, abgesagt | ebenso | Runde läuft weiter, eigene Texte sind Kopien der Runde | ebenso, sonst nach 30 min jede Person |
+| Redaktion | wie Konto | ebenso | ebenso | ebenso | ebenso |
+| unter 16 | nicht möglich, Konto ab 16 | Gast bestätigt 16; Kinder nur über Teamhandy | nicht erkennbar | nicht möglich | nicht erkennbar |
+
+**Gerät**
+
+| Lage | Plan | Verabredung | Warteraum | Leiten | Auflösung |
+|---|---|---|---|---|---|
+| App beendet | ungesendete Änderungen sind noch da | Formular weg, Gästeliste bis dahin auch | öffnet über die Karte „Dein nächstes Event“ | Runde öffnet wieder in der Leitungsansicht | öffnet am aktuellen Schritt |
+| Hintergrund | speichert vorher | normal | zählt 12 h als da | beim Öffnen neu lesen | beim Öffnen neu lesen |
+| gedreht | offene Station und Eingaben bleiben | bleiben | normal | normal | Schritt bleibt |
+| Uhr falsch | ohne Wirkung | „heute“ kommt vom Server | ohne Wirkung | Zeiten vom Server | ohne Wirkung |
+| Speicher voll | „Nur solange die App offen ist“; der Server speichert weiter | ohne Wirkung | ohne Wirkung | ohne Wirkung | ohne Wirkung |
+| alte Fassung | „Bitte aktualisiere FACT“ | ebenso | ebenso | ebenso | Stand bleibt lesbar |
+| zweites Gerät | `40001`, Frage wie in 2.6 | beide zeigen dasselbe | ebenso | beide dürfen, wie zwei Leitungen | ein Schritt |
+| 320 dp, Schrift 3.0 | Karte und Liste untereinander, Ordnen auch mit „Nach oben“ und „Nach unten“ | scrollt | Teams untereinander | Teams als Liste, Knöpfe umbrechen | eine Zeile je Team |
+| Vorlesen | Station: Nummer, Name, Meldung; Ordnen über Knöpfe | normal | neue Leute werden gesammelt angesagt | „Löwen, Station 4 von 8, vor 2 Minuten“ | jeder Schritt in einem Satz |
+| weniger Bewegung | Karte springt | normal | normal | normal | Werte stehen sofort da |
+| dunkel | normal | normal | QR-Bild behält hellen Grund | normal | normal |
+
+**Netz**
+
+| Lage | Plan | Verabredung | Warteraum | Leiten | Auflösung |
+|---|---|---|---|---|---|
+| keines am Anfang | offene Entwürfe vom Gerät, neue Vorschläge aus geladenen Fakten, Ortssuche fehlt mit Satz | „braucht Netz“ | letzter Stand | letzter Stand mit Zeit | letzter Schritt |
+| weg mitten im Schreiben | bleibt auf dem Gerät, wird nachgeholt | gleiche Kennung, eine Runde | gleiche Kennung | nichts wartet in einer Reihe: Die Aktion schlägt fehl und wird gesagt | ebenso |
+| langsam | „Speichert …“ | Knopf zeigt Fortschritt, kein zweites Anlegen | ebenso | ebenso | ebenso |
+| Antwort verloren | Quittung, keine zweite Kopie | Quittung | Quittung | eine Korrektur wird nie doppelt gebucht | `from` schützt |
+| Server lehnt ab | Meldung an der Station | Meldung am Feld | Stand neu | Stand neu, Satz mit Grund | Stand neu |
+| Wartung | Gerät hält den Entwurf | später noch mal | später noch mal | Teams spielen mit ihrer Reihe weiter | später noch mal |
+
+Handlungen der Leitung warten mit Absicht nicht: „Station schließen“ zehn Minuten später wäre eine andere Entscheidung.
+
+**Ort**
+
+| Lage | Plan | Verabredung | Warteraum | Leiten | Auflösung |
+|---|---|---|---|---|---|
+| verweigert, entzogen, ungenau | Treffpunkt suchen oder auf der Karte setzen | nicht nötig | nicht nötig | nicht nötig, es gibt keine Positionen | nicht nötig |
+| springt | gesetzter Punkt bleibt | nicht nötig | nicht nötig | nicht nötig | nicht nötig |
+| gefälscht | ohne Vorteil | ohne Vorteil | ohne Vorteil | Leitung sieht „selbst gemeldet“, nicht gefälschte Ortung | ohne Vorteil |
+| weit weg | Plan für eine andere Stadt ist erlaubt, die Stadt wählt man zuerst | Treffpunkt steht in der Vorschau | normal | normal | normal |
+
+**Daten**
+
+| Lage | Plan | Verabredung | Warteraum | Leiten | Auflösung |
+|---|---|---|---|---|---|
+| nichts da | Erklärung in drei Schritten, Knopf zum Planen | Karte fehlt | „Sobald jemand beitritt, erscheint der Name hier“ | „Noch keine Antworten“ | kein Schätzschritt, sofort Siegerehrung |
+| genau eins | eine Station geht, mit Hinweis | eine Person sieht „Es fehlt noch jemand“ | bei 2 Teams nicht startbar | ein Team übrig: Runde läuft weiter | ein Team: „500 von 600“, kein Vergleich |
+| sehr viele | 30 Stationen, 50 Pläne, Liste scrollt | 60 Plätze | Liste nach Team, Suche ab 20 | 8 Teams, Antworten zugeklappt | normal |
+| Fakt archiviert | Station rot, Ersatz wird angeboten | Anlegen nennt die Station | Runde bleibt | bleibt | bleibt, „Mehr lesen“ fehlt |
+| Rätsel oder Fakt geändert | Plan zeigt die neue Fassung | Runde hat ihre eigene | bleibt | bleibt | bleibt |
+| Plan geändert oder gelöscht | normal | angelegte Runde bleibt, wie sie war; die App sagt es beim Ändern | ebenso | ebenso | ebenso |
+| Übersetzung fehlt | FACT-Rätsel nicht wählbar, mit Grund | kann danach nicht fehlen | ebenso | ebenso | ebenso |
+| sehr langer Text | Grenzen aus 2.1 mit Zähler | Name gekürzt | gekürzt | umbricht | umbricht |
+| Bild fehlt | Platzhalter wie in der Liste der Fakten | normal | normal | normal | normal |
+
+**Zeit**
+
+| Lage | Plan | Verabredung | Warteraum | Leiten | Auflösung |
+|---|---|---|---|---|---|
+| zweimal zugleich | `40001` | eine Runde je Kennung | ein Start | zwei Abzüge sind zwei Einträge, beide sichtbar; Ausschluss und Schließen wirken einmal | ein Schritt |
+| falsche Reihenfolge | alte Fassung überschreibt nie | Beitritt vor Terminänderung ist gültig | Einstellung nach dem Start: „läuft schon“ | Korrektur nach dem Ende: „Ergebnis steht fest“ | alter Schritt wird übergangen |
+| abgelaufen | Pläne verfallen nicht | nach 30 oder 90 Tagen abgesagt | ebenso | Zeitende führt in die Auflösung | 12 h nach dem Start beendet |
+| Mitternacht, Zeitumstellung | ohne Wirkung | Uhrzeit der Stadt, nie umgerechnet | ohne Wirkung | Limit ist eine Dauer | Tag für Coins aus 2.7 |
+| viel später | Plan bleibt, Prüfung läuft beim Öffnen | Code frühestens nach dem Löschen der alten Runde neu vergeben | verfallen | beendet | Ergebniszeile bleibt |
+
+**Missbrauch**
+
+| Lage | Plan | Verabredung | Warteraum | Leiten | Auflösung |
+|---|---|---|---|---|---|
+| Coins ernten | eigene Fragen zählen nicht, keine FACT-Schätzfrage | 20 neue Runden am Tag, zusammen mit Schnellstart | ohne Wirkung | Leitung ohne Team bekommt nichts | einmal am Tag |
+| veränderte App | Server prüft Art, Grenzen und Rätsel | Rolle prüft der Server | ebenso | FACT-Lösungen stehen in keinem Feld | Schätzwerte kommen erst mit ihrem Schritt |
+| fremde Kennung | „nicht gefunden“ | „nicht gefunden“ | „nicht gefunden“ | „nicht gefunden“ | „nicht gefunden“ |
+| Spam | 50 Pläne | 60 Plätze, 120 verschiedene Personen je Runde | Leitung entfernt | 100 Korrekturen je Runde | normal |
+| Beleidigung | Titel geprüft, Fragen nur meldbar | Namen geprüft | umbenennen, entfernen, melden | Gründe geprüft, alle sehen sie | normal |
+| abgreifen | nur eigene Pläne lesbar | Gästeliste nie sichtbar, Raten zählt als falscher Code | Namen nur für Mitspieler | normal | normal |
+
+**Ablauf**
+
+| Lage | Plan | Verabredung | Warteraum | Leiten | Auflösung |
+|---|---|---|---|---|---|
+| erstes Mal | Erklärung, Assistent | Erklärung „Code teilen“ | normal | ein Satz zu jeder Aktion | normal |
+| fortsetzen | Entwurf öffnet an derselben Station | Karte im Spielen-Tab | Karte | Karte | Karte |
+| abbrechen | Entwurf bleibt | nichts angelegt | absagen mit Rückfrage | Auflösung statt Abbruch | beenden |
+| anmelden mittendrin | Auswahl im Assistenten bleibt | wie 1.8b | wie 1.8b | gibt es nicht | wie 1.8b |
+| abmelden mittendrin | ungesendete Änderungen: „speichern oder verwerfen“ | Platz bleibt, es ist nur eine Verabredung | wie 1.8 | Leitung wandert, Rückfrage nennt es | Ergebnis bleibt im Konto |
+| Schalter aus, Daten da | kein Knopf, Pläne bleiben auf dem Server | verfällt | verfällt | endet nach 12 h | endet nach 12 h |
+
+### 2.9 Neue Fehler
+
+| Fehler | Server | Was die App sagt |
+|---|---|---|
+| `PlanNotFound` | `P0002 plan not found` | „Diesen Plan gibt es nicht mehr.“ Auch für fremde Pläne |
+| `PlanConflict` | `40001 plan version conflict` | Frage aus 2.6 |
+| `PlanHasErrors` | `22023 plan not playable`, `detail` je Station | springt zur ersten Meldung |
+| `PlanLimit`, `RoundLimit` | `54000 plan limit`, `54000 open round limit` | was man löschen oder absagen kann |
+| `NotOnGuestList` | `22023 not on guest list` | „Dieser Name steht nicht auf der Liste oder ist schon vergeben. Frag die Spielleitung.“ |
+| `TeamTaken` | `55000 team taken` | nur Teamhandy: „Dieses Team hat schon ein Handy“ |
+| `LeadLimit`, `LeadNeedsAccount` | `54000`, `42501` | Satz, Knopf verschwindet |
+| `ResultIsFinal` | `55000 result is final` | „Das Ergebnis steht fest.“ |
+
+`RoundReply` bekommt den Ausgang `stationClosed` für Antworten, die nach dem Schließen eintreffen.
+
+### 2.10 Was der Schnitt für Stufe 1 bedeutet
+
+R1 und R2 müssen dafür nichts bauen. Drei Stellen dürfen sie nicht zubauen: Ein Team kann leer sein (Leitung ohne Team),
+eine Station kann ohne Frage sein, und die Punkte einer Zeile bestehen aus Teilen (`answers`, `estimates`, `speed`,
+`adjustment`), nicht nur aus einer Summe.
+
+### 2.11 Tests
+
+| Nr. | Gegeben | Wenn | Dann | Naht | Paket |
+|---|---|---|---|---|---|
+| T99 | jede Meldung des Editors einmal, dazu 2, 6 und 7 Antworten, doppelte Antworten | prüfen | genau diese Meldung mit Stufe und Station | D | R13 |
+| T100 | `route_cases.json` | Fairness für 2 bis 8 Teams | Werte aus 2.5, genau 1,25 ist fair | D | R13 |
+| T101 | Plan mit archiviertem Fakt, geändertem Rätsel | öffnen | rot mit Ersatz, neue Fassung ohne Meldung | V | R13 |
+| T102 | zwei Geräte, derselbe Plan | beide speichern | `PlanConflict`, keine Änderung verloren | V | R13 |
+| T103 | 50 Pläne | anlegen, duplizieren, Tour speichern | `PlanLimit` | V | R13 |
+| T104 | fremder Plan | lesen, speichern, löschen, Runde anlegen | `PlanNotFound` | V | R13 |
+| T105 | Start und Ziel gleich, 1 km, 3 km auseinander; vier Zielgruppen, fünf Dauern | vorschlagen | Anzahl nach 2.1, Zeit höchstens Dauer plus 10 %, bei 3 km ohne Zickzack | reine Funktion in `lib/app/rally/` | R14 |
+| T106 | Änderung, App sofort beendet | neu öffnen | Änderung da und wird gesendet | P | R14 |
+| T107 | Karte, Knöpfe und Vorlesen | Station verschieben | Reihenfolge gleich, Nummern stimmen | S | R14 |
+| T108 | Stadt ohne Fakten, Themen ohne Treffer | vorschlagen | Satz mit Ausweg, nie eine leere Karte | S | R14 |
+| T109 | Fakt mit FACT-Rätsel | Station öffnen | Frage ja, Lösung nirgends, „Eigene Frage schreiben“ | S | R15 |
+| T110 | eigene Frage je Art | anlegen und spielen | richtig, falsch, Tippfehler, „1,5“ und „1.5“ wie beim FACT-Rätsel | V | R15 |
+| T111 | eigene Fragen auf Deutsch, Person spielt Englisch | Station | Frage auf Deutsch mit Hinweis, FACT-Frage auf Englisch | V, S | R15 |
+| T112 | Station ohne Frage | Ankunft | erledigt, 0 Punkte, Text bleibt bis „Weiter“ | V, S | R15 |
+| T113 | FACT-Schätzfrage im Plan | Runde anlegen | `PlanHasErrors` | V | R15 |
+| T114 | Nachricht an die Spieler | vor und nach der Antwort lesen | erst danach im Stand | V | R15 |
+| T115 | Person ist in offener geplanter Runde | Schnellstart anlegen, zweite Verabredung | beides geht, `appointments()` nennt beide | V | R16 |
+| T116 | Person spielt Schnellstart | geplante Runde startet | gilt als nicht da; öffnet sie, kommt `AlreadyInRound` | V | R16 |
+| T117 | 6 Namen, 4 da, 2 Teams | starten | 2 und 2; die fünfte öffnet danach und kommt ins kleinste | V | R16 |
+| T118 | je Einteilung: von Hand gesetzt, ohne Team, Zahl der Teams verkleinert | starten | wie 2.4 | V | R16 |
+| T119 | Liste „Jane“ | Jana tritt bei, dann Jane | Jane hat den Eintrag, beide sind dabei | V | R16 |
+| T120 | Liste „Lisa Müller“, „Lisa Maier“ | „Lisa“, „Lisa Müler“, „Tim“ zu „Tom“ | kein Treffer, Treffer, kein Treffer; Antwort nennt nie den Eintrag | V | R16 |
+| T121 | nur von der Liste | falscher Name, vergebener Name, 10 Versuche | `NotOnGuestList`, dann `TooManyAttempts` | V | R16 |
+| T122 | Termin 1.7. 2:00, 28.3. 2:30, Handy in New York | Karte | gleiche Uhrzeit, „Ortszeit“, Tag der Stadt | D, S | R16 |
+| T123 | Termin gestern | anlegen | abgelehnt, heute geht | V | R16 |
+| T124 | 30 Tage nach dem Termin, 90 ohne | lesen | abgesagt | V | R16 |
+| T125 | Runde angelegt | Plan ändern, Plan löschen | Runde unverändert | V | R16 |
+| T126 | Leitung mit und ohne Team | Stand lesen | Antworten anderer erst in der Auflösung, sofort; FACT-Lösung nie | V | R17 |
+| T127 | Leitung ohne Team | nach dem Start mitspielen wollen | abgelehnt | V | R17 |
+| T128 | A leitet | ernennt B, C, D, einen Gast | B und C, `LeadLimit`, `LeadNeedsAccount`; B kann A nicht absetzen | V | R17 |
+| T129 | Station 6 bei Team 1 erledigt, Team 2 davor, Team 3 mit wartender Antwort | schließen | Punkte weg, Team 2 ist weiter, Team 3 bekommt `stationClosed` | V | R17 |
+| T130 | alle übrigen Stationen geschlossen | | Runde geht in die Auflösung | V | R17 |
+| T131 | S24 bis S24c, S28, S29 | korrigieren, ausschließen, zurücknehmen | Punkte und Plätze aus der Datei | V, DB | R17 |
+| T132 | gleiche Korrektur zweimal, eine Kennung und zwei | | einmal, zweimal gebucht | V | R17 |
+| T133 | Team ausgeschlossen | Mitglied ruft Coins ab | zahlt | V | R17, R19 |
+| T134 | Team seit 19 und 20 min still | Leitungsansicht | normal, hervorgehoben mit Satz | S | R17 |
+| T135 | 0, 1 und 3 Schätzfragen, eine davon geschlossen | auflösen | 1, 2 und 3 Schritte samt Siegerehrung | V, D | R18 |
+| T136 | zwei Leitungen auf Schritt 1 | beide drücken | Schritt 2 | V | R18 |
+| T137 | Schritt 1 von 3 | Stand als Mitspieler lesen | Wert der Frage 1, nichts von 2 und 3 | V | R18 |
+| T138 | S20 bis S23, S25, S27 | werten | aus der Datei, S25 auch in Postgres | V, DB | R18 |
+| T139 | Leitung still 29:59 und 30:00 | Gast drückt weiter | `LeadRequired`, geht | V | R18 |
+| T140 | Team unterwegs mit Reihe ohne Netz | Leitung löst auf, Reihe kommt an | `tooLate`, Satz auf dem Handy | V, P | R18 |
+| T141 | Person geht in der Auflösung | Coins | zahlt; auch nachdem die Runde gelöscht ist | V | R18, R19 |
+| T142 | Coins: nur eigene Fragen, Leitung ohne Team, Fragen überall offen | | `too_few_stations`, `not_playing`, `places_open` | V | R18, R19 |
+| T143 | Schnellstart beendet | „Tour speichern“ als Gast, Konto, Fremde | Anmeldung, Plan, `RoundNotFound`; bei geplanter Runde kein Knopf | V, S | R14 |
+| T144 | Teamhandy | zwei Handys wählen dasselbe Team | `TeamTaken`; nirgends ein Personenname | V, S | R16, J141 |
+| T145 | 60 Mitspieler, 8 Teams | Team 3 antwortet | eigene Handys lesen sofort, andere höchstens alle 5 s | P | R19 |
+| T146 | Leitung löscht ihr Konto, mit und ohne Nachfolge | | Verabredung geht weiter, wird abgesagt | V | R19 |
+| T147 | 320 dp, Schrift 3.0, dunkel, Englisch, Vorlesen | jede Seite der Stufe 2 | wie T84 und T85 | S | R14 bis R18 |
+| T148 | `EraseRound` | Mitspieler liest | „nicht gefunden“, eigene Ergebniszeile bleibt | V | R17, R19 |
+
+**Nur am Gerät:** Karte im Editor mit 30 Stationen, Verschieben mit dem Finger; ein Finale mit vier echten Handys an einem
+Tisch; 15 Gäste nacheinander über ein WLAN (Grenze für Gastkonten, D42).
+
+### 2.12 Was die Texte versprechen
+
+| Text im Prototyp | Warum er nicht stimmt | Neu |
+|---|---|---|
+| „Du siehst live, wo die Teams stehen“, „Die Teams erscheinen auf der Karte“ | J143 | „Du siehst, an welcher Station jedes Team ist.“ |
+| „Wer nach dem Start kommt …“ ohne Grenze | nur bis zur Hälfte | „Bis zur Hälfte der Zeit …“; ohne Limit: „bis das erste Team die Hälfte geschafft hat“ |
+| „Ruf kurz an oder schau auf der Karte nach“ | keine Karte | „Ruf kurz an. Vielleicht steckt das Handy nur in der Tasche.“ |
+| „Die Person kann mit dem Code wieder beitreten“ | entfernt heißt entfernt | „Die Person kommt mit diesem Konto nicht mehr rein.“ |
+| „Tritt nach dem Anlegen selbst mit dem Code bei“ | die Leitung ist schon dabei | Schalter „Ich spiele mit“ |
+| „Kostenlos bis 3 Teams“, „Im Testbetrieb …“ | Plan 4.9 | entfällt |
+| „Die Tour selbst lässt sich nicht wiederherstellen“ | stimmt | bleibt |
+| Event löschen: „alle Antworten und Ergebnisse sind weg“ | eigene Ergebniszeilen bleiben | „Namen und Antworten sind weg. Jede Person behält nur ihr eigenes Ergebnis.“ |
+
+**Später Beitritt ohne Zeitlimit** war nicht geregelt. Es gilt: bis das erste Team die Hälfte seiner Stationen erledigt
+hat. Eine Zeit, von der man die Hälfte nehmen könnte, gibt es dann nicht.
+
+### 2.13 Teamnamen (J164)
+
+Der Prototyp nennt die Teams Löwen, Brezn, Dackel, Kindl, Gams, Engel, Radi und Föhn. In Hamburg passt das nicht, und auf
+Englisch versteht kaum jemand „Kindl“ oder „Föhn“ (E-400 meint dasselbe für Orte). Gebaut wird mit acht Tieren, die überall
+gehen: Löwen, Füchse, Eulen, Bären, Igel, Otter, Falken, Dachse. Sie liegen als Schlüssel in den Texten der App, der Server
+speichert nur eigene Namen. Eine andere Antwort ändert acht Zeilen Text je Sprache. Stufe 1 nimmt die ersten beiden.
+
+### 2.14 Selbst gegrillt
+
+- **Produkt: „Ich bin Trauzeugin und will am Samstag nichts falsch machen.“** Der Editor sagt vor dem Anlegen, was fehlt.
+  Einen Probelauf gibt es über „Fragen erst vor Ort öffnen: aus“ und eine zweite Runde aus demselben Plan.
+- **Produkt: „Es regnet, wir müssen abkürzen.“** Stationen schließen, dann „Auflösen“.
+- **Schummler: „Ich leite, lese alles mit und spiele danach mit.“** Geht nicht, 2.3. **„Mein Kumpel leitet ohne Team und
+  sagt mir die Antworten.“** Bleibt möglich, wie bei jeder Schnitzeljagd. Coins ändern sich dadurch nicht.
+- **Eltern: „Stehen die Namen der Kinder irgendwo?“** Beim Teamhandy gibt es keine. Fragen wie „Wie heißt Charlies Hund?“
+  kann die Leitung schreiben, sie verschwinden 30 Tage nach dem Ende aus der Runde und bleiben in ihrem Plan.
+- **Datenschutz: „Die Leitung tippt fremde Namen ein.“** Nur Vornamen empfehlen, nie anzeigen, nie in die nächste Runde
+  übernehmen, mit der Runde löschen, auf Wunsch sofort (`EraseRound`).
+- **Dairen: „60 Handys, jede Antwort weckt alle?“** 8 Teams mal 10 Stationen mal 2 Aktionen sind 160 Signale. Mal 61 sind
+  das knapp 9.800 Nachrichten je Runde. Darum liest nur das eigene Team sofort, alle anderen höchstens alle 5 Sekunden mit
+  etwas Zufall. Der kostenlose Plan trägt drei volle Runden gleichzeitig (200 Verbindungen).
+- **Store: „Nutzer schreiben eigene Fragen.“** Sie sind nur für die eigene Runde sichtbar, lassen sich melden, und die
+  Meldung enthält den Wortlaut.
+
+Eine weitere Runde brachte keine neue Lücke in Stufe 2.
+
+## Stufe 3: Bibliothek (R20 bis R22)
+
+Eine Vorlage ist eine Kopie. Sie zeigt nie auf den Plan, aus dem sie stammt, und ein übernommener Plan hängt nie an der
+Vorlage. Wer etwas ändert oder löscht, ändert nur das Eigene.
+
+### 3.1 Zahlen
+
+Sie stehen in `LibraryRules`.
+
+| Regel | Wert | Genau an der Grenze | Quelle |
+|---|---|---|---|
+| Vorlagen-Code | 6 Zeichen, dasselbe Alphabet, ohne Wörter der Sperrliste | 5 Zeichen sind eine Runde | Prototyp |
+| Falsche Codes | 10 in 10 min, gemeinsam mit den Runden | der 11. wartet | Stufe 1 |
+| Stationen zum Veröffentlichen | mindestens 3, nach dem Herausnehmen privater | genau 3 geht | Prototyp (`shouldNudgePublish`) |
+| Beschreibung, angezeigter Name | 400, 40 Zeichen | | Prototyp |
+| Vorlagen je Konto | 20 | | neu |
+| Einreichungen zur Prüfung | 5 am Tag | | neu |
+| Seite der Suche | 20 | | Plan 5.3 |
+| Suchwort | 2 bis 60 Zeichen | ein Zeichen sucht nicht | neu |
+| Filter Dauer | bis Wert plus 10 % | 99 min passt zu „bis 90“, 100 nicht | Prototyp |
+| Durchschnitt sichtbar | ab 3 Bewertungen | | Plan 4.8 |
+| Zurück in die Prüfung | 5 offene Meldungen von Konten, die älter als 7 Tage sind | ab der fünften | Plan 4.8 |
+
+### 3.2 Zustände einer Vorlage
+
+| Zustand | In der Suche | Über den Code | Übernehmen |
+|---|---|---|---|
+| nur per Code | nein | ja | ja |
+| in Prüfung, zum ersten Mal | nein | ja | ja |
+| freigegeben | ja | ja | ja |
+| abgelehnt | nein | nur die Verfasserin | nein |
+| zurückgestellt nach Meldungen | nein | nur die Verfasserin | nein |
+| ruht (weniger als 3 spielbare Stationen) | nein | ja, mit Satz | nein |
+| zurückgezogen, Konto gelöscht | gelöscht | „nicht gefunden“ | nein |
+
+| Von | Nach | Auslöser |
+|---|---|---|
+| neu | nur per Code, in Prüfung | veröffentlichen |
+| nur per Code | in Prüfung | Sichtbarkeit auf „alle“ |
+| in Prüfung | freigegeben, abgelehnt | Redaktion, ablehnen nur mit Grund |
+| freigegeben | in Prüfung **mit alter Fassung sichtbar** | aktualisieren |
+| freigegeben, nur per Code | zurückgestellt | fünfte Meldung, Redaktion |
+| zurückgestellt, abgelehnt | freigegeben, in Prüfung | Redaktion, neue Fassung |
+| jeder | zurückgezogen | Verfasserin |
+
+**Eine Fassung in Prüfung nimmt die freigegebene nicht weg.** Der Plan ließ das offen. Ohne diese Regel verschwände eine
+beliebte Vorlage für Tage, sobald jemand einen Tippfehler berichtigt. Es gibt darum höchstens eine sichtbare und eine
+wartende Fassung. Wird die wartende abgelehnt, bleibt die sichtbare.
+
+### 3.3 Was in die Vorlage kommt
+
+| Teil des Plans | Vorlage |
+|---|---|
+| Stationen mit Fakt | Verweis auf Fakt und Rätsel, keine Fassung |
+| eigene Fragen samt Lösung | Kopie, Lösung getrennt, in keiner Vorschau |
+| eigene Orte | **nur, wenn man sie einzeln freigibt** (Prototyp) |
+| Treffpunkt und Ziel | nur, wenn sie höchstens 100 m neben einem veröffentlichten Fakt liegen; sonst fragt die App. Vorgabe ist die erste und die letzte Station |
+| Nachrichten an die Spieler | nie |
+| Gästeliste, Termine, Runden, Ergebnisse | nie |
+| Name | leer, bis die Person ihn einträgt; nie aus dem Konto geholt |
+
+**Lücke, die der Prototyp hatte:** Eigene Stationen waren von sich aus privat, Treffpunkt und Ziel gingen immer mit, nur mit einem Satz dazu. Bei
+einem Kindergeburtstag ist der Treffpunkt aber oft die eigene Haustür.
+
+**Suche nach privaten Daten.** Der Prototyp sucht Telefonnummern, E-Mail-Adressen und Hausnummern. Er liest dafür die Felder
+`options` und `accept`, die es in einem Rätsel nicht gibt; sie heißen `choices` und `accepted` (`rally-library.jsx:166`).
+Antwortmöglichkeiten, weitere Schreibweisen, Hinweis, Auflösung und Beschreibung wurden also nie geprüft. Unsere Prüfung
+geht über **alle** Texte der Vorlage. Die drei Muster kommen als Testfälle in `private_data_cases.json`. Ein Treffer ist ein
+Hinweis und hält nicht auf, die Bestätigung „Keine privaten Daten“ ist Pflicht.
+
+### 3.4 Übernehmen, zählen, bewerten
+
+- **Übernehmen** legt einen eigenen Plan an, mit Verweis auf die Vorlage. Eigene Fragen kommen samt Lösung mit, denn ab
+  jetzt leitet man sie selbst. FACT-Lösungen bleiben geheim wie überall. Archivierte Stationen fallen weg, die App nennt
+  ihre Zahl.
+- „Übernommen“ zählt Personen. Dieselbe Person zählt einmal, die Verfasserin nie. Ein zweites Übernehmen ist erlaubt und
+  legt eine zweite Kopie an.
+- **Bewerten** darf, wer mit Konto eine Runde zu Ende gespielt hat, deren Plan aus der Vorlage stammt, mindestens drei
+  Stationen beantwortet hat und nicht selbst die Verfasserin ist. Grundlage ist die eigene Ergebniszeile. Dafür trägt sie
+  die Kennung der Vorlage. Eine Bewertung je Person, änderbar.
+- Unter drei Bewertungen steht „Noch keine Bewertung“, auch bei der Verfasserin. Sonst wüsste sie bei der ersten, von wem
+  sie ist.
+- **Sortierung „Beliebt“:** FACT zuerst, dann übernommen, dann Durchschnitt, dann neu. „Neu“ nach Tag der Freigabe. Die
+  nächste Seite beginnt hinter dem letzten Eintrag, nicht nach Anzahl. Was doppelt ankommt, wirft die App weg.
+- Die Suche zeigt die gewählte Stadt. Vorlagen in anderen Sprachen stehen darunter, unter eigener Überschrift.
+- FACT-Vorlagen kommen aus der Redaktion, je Stadt und in allen Sprachen. Gibt es keine, fehlt der Abschnitt.
+
+### 3.5 Melden und blockieren
+
+- Melden nutzt P84 mit der neuen Zielart `rally_template` und einem neuen Grund `unsafe_place`: „Gefährlicher oder falscher
+  Ort“ steht im Prototyp, unsere Liste kennt ihn nicht. Die Grenze von 10 Meldungen am Tag gilt mit.
+- Fünf Meldungen stellen zurück, sie löschen nie. Hat die Redaktion geschaut und freigegeben, zählen nur neue Meldungen.
+  FACT-Vorlagen sind davon ausgenommen.
+- **Blockieren darf nichts verraten.** Eine Vorlage kann anonym sein. Verschwände sie, sobald man „Lea“ blockiert, wäre klar,
+  dass sie von Lea ist. Also: Die Art `player` blendet nur Vorlagen mit angezeigtem Namen aus. „Keine Vorlagen mehr von
+  dieser Person“ an der Vorlage selbst braucht eine eigene Art `templates`, so wie P84 es für Geschichten gelöst hat.
+- Die blockierte Person merkt nichts und darf die Vorlagen der anderen weiter sehen.
+
+### 3.6 Jede Handlung in jeder Lage
+
+Spalten: **Stöbern** (Liste, Filter, Code, Vorschau), **Übernehmen**, **Veröffentlichen** (auch ändern, zurückziehen),
+**Bewerten**, **Melden**.
+
+**Person**
+
+| Lage | Stöbern | Übernehmen | Veröffentlichen | Bewerten | Melden |
+|---|---|---|---|---|---|
+| ohne Konto, Gast | ja | „Dafür brauchst du ein Konto“, danach zurück zur Vorlage | wie Übernehmen | wie Übernehmen | wie Übernehmen, dazu die Mailadresse |
+| Konto, auch neues | normal | normal | normal | nach dem Spielen | normal, neues Konto zählt nicht für die fünf |
+| Verfasserin | sieht Zustand, Grund und Meldungen als Zahl | legt eine Kopie an, zählt nicht | normal | Knopf fehlt | Knopf fehlt |
+| blockiert | siehe 3.5 | über den Code möglich, wenn anonym | ohne Wirkung | ohne Wirkung | normal |
+| Konto gelöscht | Vorlagen weg | Kopien anderer bleiben, ohne Verweis | entfällt | Bewertung weg, Durchschnitt stimmt neu | Meldung weg wie in P84, eine Zurückstellung bleibt |
+| Redaktion | sieht zusätzlich die Prüfliste | normal | darf auch die eigene freigeben, es wird vermerkt | wie Konto | wie Konto |
+| unter 16 | wie ohne Konto | nicht möglich | nicht möglich | nicht möglich | nicht möglich |
+
+**Gerät und Netz**
+
+| Lage | Stöbern | Übernehmen | Veröffentlichen | Bewerten | Melden |
+|---|---|---|---|---|---|
+| App beendet | Liste beginnt oben | Kopie ist da oder nicht, nie halb | Beschreibung und Auswahl sind weg, der Plan nicht | normal | normal |
+| Hintergrund, gedreht | Platz in der Liste bleibt | normal | Eingaben bleiben | normal | normal |
+| Uhr falsch | ohne Wirkung | ohne Wirkung | ohne Wirkung | ohne Wirkung | ohne Wirkung |
+| Speicher voll | ohne Wirkung | Kopie liegt auf dem Server | ohne Wirkung | ohne Wirkung | ohne Wirkung |
+| alte Fassung | „Bitte aktualisiere FACT“ | ebenso | ebenso | ebenso | ebenso |
+| zweites Gerät | normal | zwei Kopien nur bei zwei Vorgängen | letzte Fassung gilt, `40001` wie beim Plan | letzte Bewertung gilt | „schon gemeldet“ |
+| 320 dp, Schrift 3.0 | Filter umbrechen, Sterne stehen auch als Zahl | normal | scrollt | Sterne umbrechen | normal |
+| Vorlesen | „4,3 von 5 Sternen, 12 Bewertungen“ | Ergebnis angesagt | Zähler nur an der Grenze | jeder Stern ist ein Knopf mit Namen | normal |
+| weniger Bewegung, dunkel | normal | normal | normal | normal | normal |
+| kein Netz | „Keine Verbindung“, zuletzt geladene Seite bleibt | „braucht Netz“ | „braucht Netz“, Eingaben bleiben | ebenso | ebenso |
+| langsam | erste Seite mit Platzhaltern | Knopf zeigt Fortschritt | ebenso | ebenso | ebenso |
+| Antwort verloren | noch einmal lesen | gleiche Kennung, eine Kopie | gleiche Kennung, ein Code | gleich | „schon gemeldet“ |
+| abgelehnt, Wartung | Satz mit „Noch einmal“ | Satz mit Grund | Meldung am Feld | Stern springt zurück | Satz |
+
+**Ort:** Die Bibliothek braucht keinen Standort. Ohne ihn, verweigert, ungenau, springend oder gefälscht zeigt sie die
+gewählte Stadt. Eine Entfernung zum Start steht nur da, wenn ein guter Standort vorliegt. Für die übrigen Handlungen ist
+der Ort ohne Bedeutung.
+
+**Daten und Zeit**
+
+| Lage | Stöbern | Übernehmen | Veröffentlichen | Bewerten | Melden |
+|---|---|---|---|---|---|
+| keine | „Für Hamburg gibt es noch keine Vorlage“ mit Knopf zum Planen | entfällt | „Du hast noch keinen Plan“ | „Noch keine Bewertung“ | entfällt |
+| eine | „1 Vorlage“ | normal | normal | noch kein Durchschnitt | normal |
+| sehr viele | Seiten zu 20 | normal | 20 je Konto | normal | 10 am Tag |
+| Fakt archiviert | Vorschau zählt nur spielbare Stationen; unter 3 ruht sie | fehlt in der Kopie, mit Satz | Station rot, erst ersetzen | normal | normal |
+| Vorlage geändert | nächste Seite zeigt die neue | es gilt, was die Vorschau zeigte; sonst `40001` und neu laden | siehe 3.2 | Bewertungen bleiben | Meldung nennt die Fassung |
+| Vorlage weg, während sie offen ist | „Diese Vorlage gibt es nicht mehr“ | ebenso | entfällt | ebenso | ebenso |
+| andere Sprache | eigene Überschrift | Hinweis: eigene Fragen bleiben auf Deutsch | Sprache des Plans, sichtbar | normal | normal |
+| sehr langer Text, Bild fehlt | gekürzt, Platzhalter | normal | Zähler | normal | normal |
+| zweimal zugleich | normal | siehe oben | ein Code | eine Bewertung | eine Meldung |
+| falsche Reihenfolge | alte Seite wird verworfen | zurückgezogen gewinnt | freigeben nach dem Zurückziehen geht ins Leere | normal | normal |
+| Mitternacht, Zeitzone | ohne Wirkung | ohne Wirkung | 5 Einreichungen in 24 h, gleitend | ohne Wirkung | gleitend |
+| viel später | FACT und Beliebtes bleiben oben | Verweis bleibt | keine Frist | Ergebniszeile bleibt, also jederzeit | normal |
+
+**Missbrauch und Ablauf**
+
+| Lage | Stöbern | Übernehmen | Veröffentlichen | Bewerten | Melden |
+|---|---|---|---|---|---|
+| Coins | gibt es nicht | gibt es nicht | gibt es nicht | gibt es nicht | gibt es nicht |
+| veränderte App | wartende Fassungen kommen nie an | Lösungen erst danach | Server entfernt Nachrichten und prüft Grenzen | Server prüft Ergebnis und Verfasserin | Server zählt |
+| fremde Kennung | nur was sichtbar ist | ebenso | „nicht gefunden“ | „nicht gefunden“ | „nicht gefunden“ |
+| Bewertungen lenken | FACT steht zuerst | zählt Personen | entfällt | braucht je Konto eine gespielte Runde; das hält Mühe, nicht jeden ab | fünf ältere Konten stellen zurück, die Redaktion entscheidet |
+| Beleidigung, Privates | geprüft, sonst melden | normal | Titel und Name durch den Filter, Rest sieht die Redaktion | kein Freitext | Freitext sieht nur die Redaktion |
+| abgreifen | Seiten zu 20, Lösungen nie | 50 Pläne | normal | normal | normal |
+| erstes Mal | ein Satz, was eine Vorlage ist | landet im Editor | Vorschau zeigt, was geteilt wird | Frage erst nach dem Ergebnis, einmal | normal |
+| abbrechen | normal | nichts angelegt | nichts veröffentlicht | normal | normal |
+| anmelden oder abmelden mittendrin | bleibt | kehrt zur Vorlage zurück | Eingaben weg | kehrt zurück | kehrt zurück |
+| Schalter aus | kein Knopf, Codes sagen „nicht verfügbar“ | Pläne bleiben | Vorlagen bleiben auf dem Server | kein Knopf | kein Knopf |
+
+### 3.7 Schnittstelle und Fehler
+
+`RallyLibrary` hat acht Methoden: `search(filter, after)`, `open(id oder code)`, `adopt(id, revision)`,
+`publish(plan, settings)`, `withdraw(id)`, `mine()`, `rate(id, stars)`, `report(id, reason, details)`. Die Prüfliste der
+Redaktion gehört in einen eigenen Port, damit die App der Spielenden nichts davon weiß.
+
+| Fehler | Server | Was die App sagt |
+|---|---|---|
+| `TemplateGone` | `P0002 template not found` | „Diese Vorlage gibt es nicht mehr.“ |
+| `TemplateChanged` | `40001 template revision conflict` | lädt neu und sagt es |
+| `TemplateNotPlayable` | `55000 too few stations` | „Zu viele Stationen gibt es nicht mehr.“ |
+| `RatingNotAllowed` | `55000 finished round required` | „Bewerten geht, sobald ihr sie gespielt habt.“ |
+| `TemplateLimit`, `ReviewLimit` | `54000` | Zahl und was hilft |
+| `PublishBlocked` | `22023`, `detail` je Feld | am Feld |
+
+**Ein Feld für beide Codes.** 5 Zeichen öffnen eine Runde, 6 eine Vorlage. Wer den falschen Code ins falsche Feld tippt, landet
+trotzdem richtig.
+
+### 3.8 Tests
+
+Es gibt auch hier einen Vertrag, `libraryContract`, mit derselben Welt wie in 1.11 und einer Attrappe im Speicher.
+
+| Nr. | Gegeben | Wenn | Dann | Naht | Paket |
+|---|---|---|---|---|---|
+| T149 | 45 Vorlagen, eine kommt zwischen zwei Seiten dazu | blättern | jede genau einmal, keine fehlt außer der neuen | V | R20 |
+| T150 | Filter Stadt, Anlass, Dauer 90 mit 99 und 100 min, Wort mit „%“ | suchen | nach 3.1, „%“ ist ein Zeichen | V | R20 |
+| T151 | jede Lage aus 3.2 | suchen, Code, übernehmen, als Fremde und Verfasserin | Tabelle 3.2 | V | R20 |
+| T152 | Vorlage mit eigenen Fragen | Vorschau, dann übernehmen | keine Lösung, danach im eigenen Plan | V | R20 |
+| T153 | 4 Stationen, eine und zwei archiviert | übernehmen | 3 mit Satz, `TemplateNotPlayable` | V | R20 |
+| T154 | dieselbe Person übernimmt zweimal, die Verfasserin einmal | | Zähler 1, drei Kopien | V | R20 |
+| T155 | Vorlage geändert, während die Vorschau offen ist | übernehmen | `TemplateChanged` | V | R20 |
+| T156 | übernommener Plan | Vorlage zurückziehen, Konto löschen | Plan unverändert, Verweis leer | V | R20 |
+| T157 | Codes mit 5 und 6 Zeichen im jeweils anderen Feld | eingeben | richtige Seite | D, S | R20 |
+| T158 | Plan mit Nachricht, eigener Station, Treffpunkt an der Haustür | veröffentlichen ohne weitere Auswahl | keine davon in der Vorlage | V | R21 |
+| T159 | `private_data_cases.json` in jedem Textfeld | prüfen | Treffer mit Station und Art, auch in Antworten, Hinweis, Auflösung, Beschreibung | D | R21 |
+| T160 | 3 Stationen, eine davon privat | veröffentlichen | `PublishBlocked` | V | R21 |
+| T161 | freigegebene Vorlage | aktualisieren, ablehnen | alte Fassung bleibt die ganze Zeit sichtbar | V | R21 |
+| T162 | Runde gespielt, abgebrochen, Gast, Verfasserin, nur 2 Stationen | bewerten | nur die erste darf | V | R21 |
+| T163 | 2 und 3 Bewertungen, eine geändert, ein Konto gelöscht | lesen | kein Durchschnitt, Durchschnitt, stimmt | V | R21 |
+| T164 | 4 alte und 3 neue Konten melden, dann ein fünftes altes | | bleibt, wird zurückgestellt; FACT-Vorlage bleibt | V | R21, R22 |
+| T165 | Lea blockiert, Vorlagen mit Name und anonym | suchen | die mit Name fehlt, die anonyme bleibt | V | R21 |
+| T166 | Name im Formular | öffnen | leer, nicht der Name des Kontos | S | R21 |
+| T167 | Ende einer Runde aus eigenem Plan, aus Vorlage, „Später“ gewählt | Ergebnis | Teilen, Bewerten, nie wieder gefragt | S, P | R21 |
+| T168 | Gast und Konto | jede Tabelle und wartende Fassung direkt lesen | nichts | DB | R22 |
+| T169 | keine Rolle, Redaktion | Prüfliste, freigeben, ablehnen ohne Grund | `42501`, geht, abgelehnt | DB | R22 |
+| T170 | FACT-Vorlage in zwei Sprachen | lesen als Deutsch und Englisch | je Sprache vollständig | V | R22 |
+| T171 | 320 dp, Schrift 3.0, dunkel, Englisch, Vorlesen | jede Seite der Stufe 3 | wie T84 und T85 | S | R20, R21 |
+
+**Nur am Gerät:** Teilen eines Vorlagen-Codes in einen Chat und zurück.
+
+### 3.9 Was die Texte versprechen
+
+| Text im Prototyp | Warum er nicht stimmt | Neu |
+|---|---|---|
+| „Nach mehreren Meldungen verschwindet die Tour“ | sie geht in die Prüfung | „Wir schauen uns jede Meldung an.“ |
+| „Sie steht ab sofort in der Bibliothek“ | erst nach dem Blick der Redaktion (J146) | „Wir sehen sie uns kurz an, dann steht sie in der Bibliothek. Der Code geht sofort.“ |
+| „Mit Code oder Link“ | Link hängt an J144 | nur der Code, bis es den Link gibt |
+| „Die Lösungen siehst du erst nach dem Übernehmen“ | FACT-Lösungen auch dann nicht | „Die Lösungen eigener Fragen siehst du nach dem Übernehmen.“ |
+| „Startet in der Münchner Innenstadt“ | jede Stadt hat eigene | Name der Stadt |
+| „jede Organisatorin kann sie übernehmen“ | | „alle mit Konto können sie übernehmen“ |
+
+### 3.10 Selbst gegrillt
+
+- **Produkt: „Wer schaut sich das alles an?“** Eine Liste in der Redaktion, ältere zuerst. Ohne Prüfung bleibt der Code
+  nutzbar, niemand wartet also auf uns. Kommt niemand dazu, wächst nur die Liste.
+- **Schummler: „Ich übernehme eine Vorlage und lese die Antworten der FACT-Rätsel.“** Sie stehen in keinem Plan.
+- **Eltern: „Ich habe aus Versehen unsere Adresse geteilt.“** Zurückziehen wirkt sofort. In schon übernommenen Kopien bleibt
+  sie, und das sagt die App vor dem Veröffentlichen.
+- **Datenschutz: „Anonym heißt anonym?“** Für andere ja: kein Name, keine Kennung im Stand, kein Rückschluss über das
+  Blockieren. Die Redaktion sieht das Konto, der Text sagt es.
+- **Dairen: „Zähler und Durchschnitt?“** Aus `rally_adoptions` und `rally_ratings` gerechnet. Bei der erwarteten Menge
+  reicht das; ein gespeicherter Zähler käme erst, wenn eine Messung ihn verlangt.
+- **Store: „Inhalte von Nutzern?“** Prüfung vor der Liste, Melden, Blockieren, Entfernen durch die Redaktion, dazu eine
+  Adresse für Leute ohne Konto.
+
+Eine weitere Runde brachte keine neue Lücke in Stufe 3.
