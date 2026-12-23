@@ -7,6 +7,7 @@
 /// Fassung setzt `lib/app/bootstrap.dart` per Override ein.
 library;
 
+import 'dart:typed_data' show Uint8List;
 import 'dart:ui' show Rect;
 
 /// Was beim Teilen herauskam.
@@ -24,10 +25,27 @@ enum ShareOutcome {
   failed,
 }
 
-/// Was geteilt wird: ein Satz und ein Link.
+/// Ein Bild, das mitgeht (P131f).
+final class ShareImage {
+  /// Erzeugt das Bild.
+  const ShareImage({required this.png, required this.name});
+
+  /// Der Inhalt als PNG.
+  final Uint8List png;
+
+  /// Der Dateiname mit Endung. Manche Ziele zeigen ihn an.
+  final String name;
+}
+
+/// Was geteilt wird: ein Satz und ein Link, auf Wunsch mit Bild.
 final class ShareMessage {
   /// Erzeugt die Nachricht.
-  const ShareMessage({required this.text, required this.link, this.origin});
+  const ShareMessage({
+    required this.text,
+    required this.link,
+    this.origin,
+    this.image,
+  });
 
   /// Der Satz vor dem Link, schon übersetzt.
   final String text;
@@ -39,6 +57,10 @@ final class ShareMessage {
   /// daran auf; ohne Angabe erscheint es in der Bildschirmmitte. Andere
   /// Geräte übergehen den Wert.
   final Rect? origin;
+
+  /// Geht als Datei mit, der Satz mit Link steht darunter. Geht es mit Bild
+  /// nicht, teilt der Adapter ohne.
+  final ShareImage? image;
 
   /// Was in der Ziel-App ankommt: der Satz, darunter der Link.
   String get body => '$text\n$link';

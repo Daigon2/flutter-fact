@@ -31,7 +31,7 @@ void main() {
   });
 
   group('die Zustände', () {
-    test('drei und nicht zwei Wahrheitswerte', () {
+    test('einer, nicht zwei Wahrheitswerte', () {
       // Die Quelle führt `isPlaying` und `isPaused` getrennt und muss sie an
       // jeder Abfrage zusammenrechnen; ihr Knopf tut das in drei Zweigen. Mit
       // einem Wert gibt es die vierte, unmögliche Kombination nicht.
@@ -39,6 +39,8 @@ void main() {
         SpeechState.idle,
         SpeechState.speaking,
         SpeechState.paused,
+        SpeechState.finished,
+        SpeechState.failed,
       ]);
     });
   });
