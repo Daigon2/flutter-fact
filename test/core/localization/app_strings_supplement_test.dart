@@ -269,7 +269,10 @@ void main() {
         'profil.deleteHasRole',
         'profil.deleteUnknownTitle',
         'profil.deleteUnknownBody',
-        'map.locPrime.bodyTrue',
+        // Seit J173 kurz auf der Karte, der lange Text hinter einem Link.
+        'map.locPrime.short',
+        'map.locPrime.detailsLink',
+        'map.locPrime.details',
         'tour.journal.body',
         'challenge.hotspot.noCityHere',
         'map.cities.titleUnknown',
@@ -1429,7 +1432,7 @@ void main() {
         test(language.code, () {
           final String text = AppStrings.of(
             language,
-          ).text('map.locPrime.bodyTrue');
+          ).text('map.locPrime.details').replaceAll('\n\n', ' ');
           final (
             RegExp collect,
             RegExp submit,
@@ -1448,9 +1451,35 @@ void main() {
         });
       }
 
-      test('der vorläufige Wortlaut aus J84, seit P41 mit dem Fußweg', () {
+      test('der kurze Text und der Link, freigegeben am 23.12. (J173)', () {
+        final AppStrings de = AppStrings.of(AppLanguage.de);
+        final AppStrings en = AppStrings.of(AppLanguage.en);
         expect(
-          AppStrings.of(AppLanguage.de).text('map.locPrime.bodyTrue'),
+          de.text('map.locPrime.short'),
+          'FACT zeigt dir Geschichten in deiner Nähe und prüft beim Sammeln, '
+          'ob du vor Ort bist. Dafür braucht die App deinen Standort.',
+        );
+        expect(
+          de.text('map.locPrime.detailsLink'),
+          'Was mit deinem Standort passiert',
+        );
+        expect(
+          en.text('map.locPrime.short'),
+          'FACT shows you stories nearby and checks that you’re there when '
+          'you collect one. For that, the app needs your location.',
+        );
+        expect(
+          en.text('map.locPrime.detailsLink'),
+          'What happens with your location',
+        );
+      });
+
+      test('der lange Text aus J84 steht Wort für Wort dahinter', () {
+        String details(AppLanguage language) => AppStrings.of(
+          language,
+        ).text('map.locPrime.details').replaceAll('\n\n', ' ');
+        expect(
+          details(AppLanguage.de),
           'Damit FACT dir zeigt, was um dich herum passiert ist, braucht die '
           'App deinen Standort. FACT bekommt ihn nur, wenn du etwas tust, das '
           'ihn braucht. Beim Sammeln prüfen wir damit, ob du vor Ort bist. '
@@ -1461,7 +1490,7 @@ void main() {
           'auf der Karte wählst.',
         );
         expect(
-          AppStrings.of(AppLanguage.en).text('map.locPrime.bodyTrue'),
+          details(AppLanguage.en),
           'To show you what happened right where you are standing, FACT needs '
           'your location. FACT only receives it when you do something that '
           'needs it. When you collect a story, we use it to check that you are '

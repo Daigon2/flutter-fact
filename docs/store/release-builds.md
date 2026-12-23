@@ -150,7 +150,7 @@ Unter Windows nicht baubar. Die Dateien sind statisch angelegt und werden von
 |---|---|
 | `ios/Runner/PrivacyInfo.xcprivacy` | kein Tracking, gesammelte Daten, Gründe für Required-Reason-APIs; als Ressource im Runner-Target |
 | `ios/Runner/Info.plist` | `ITSAppUsesNonExemptEncryption = false` (nur HTTPS über das System), Standort-Text englisch als Grundwert, `CFBundleLocalizations` en und de |
-| `ios/Runner/{de,en}.lproj/InfoPlist.strings` | Standort-Text der Systemabfrage, wortgleich mit `map.locPrime.bodyTrue` (P83, J84); der Test hält beide gleich |
+| `ios/Runner/{de,en}.lproj/InfoPlist.strings` | Standort-Text der Systemabfrage, wortgleich mit `map.locPrime.short` (J173); der Test hält beide gleich. Der ausführliche Text `map.locPrime.details` steht in der App hinter dem Link auf der Erklärkarte |
 | `ios/Runner.xcodeproj/project.pbxproj` | `knownRegions` mit `de`, `TARGETED_DEVICE_FAMILY = 1` (nur iPhone), Manifest und `InfoPlist.strings` als Ressourcen |
 
 Xcode schreibt einen einzelnen Wert ohne Anführungszeichen

@@ -29,6 +29,7 @@ import 'package:fact_app/features/discovery/presentation/fact_collect_overlay.da
 import 'package:fact_app/features/discovery/presentation/fact_group_expand.dart';
 import 'package:fact_app/features/discovery/presentation/fact_overlay.dart';
 import 'package:fact_app/features/discovery/presentation/fact_way_target_pin.dart';
+import 'package:fact_app/features/discovery/presentation/location_status_layer.dart';
 import 'package:fact_app/features/discovery/presentation/map_camera_intents.dart';
 import 'package:fact_app/features/discovery/presentation/map_mode.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/fact_card_target_providers.dart';
@@ -502,7 +503,11 @@ void main() {
       // Typ. Ein `MapPage`, das sich seine Fläche selbst baute, käme hier
       // durch, solange sie nur denselben Typ hätte.
       expect(identical(stack.children.first, mapSurfaceStandIn), isTrue);
-      expect(stack.children.last, isA<MapTopChrome>());
+      // Nur die Standort-Erklärkarte darf darüber (J173).
+      expect(stack.children.sublist(stack.children.length - 2), <Matcher>[
+        isA<MapTopChrome>(),
+        isA<LocationPrimeLayer>(),
+      ]);
     });
 
     testWidgets('die Nadel folgt der Kartenblickrichtung', (tester) async {

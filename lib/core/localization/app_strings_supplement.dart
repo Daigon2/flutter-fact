@@ -151,19 +151,20 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
         'Unten bei „{tabHunt}“ startest du eine Schnitzeljagd durch die Stadt.',
     // Standort-Erklärkarte (P47, J13). Ersetzt `map.locPrime.body` der PWA,
     // der mit „Er bleibt auf deinem Gerät.“ endet. Das stimmt nicht (E-85):
-    // `collect_fact` bekommt Breite und Länge. Wer den Standort an einer
-    // weiteren Stelle verschickt, muss diesen Satz vorher ändern.
+    // `collect_fact` bekommt Breite und Länge.
     //
-    // P83 (E-238): Janeks Satz aus J13 sagte „nur beim Sammeln … nicht
-    // gespeichert“. Der Creator schickt den Standort aber mit jeder
-    // Geschichte, und dort wird er gespeichert.
-    //
-    // P41: der Fußweg ist der dritte Fall. Der Satz nennt dieselben Fälle wie
-    // Abschnitt 4 der Datenschutzerklärung, und zwar immer: iOS zeigt ihn
-    // wörtlich in der Systemabfrage, und die kennt nur einen festen Text.
-    // Vorläufig, J84.
-    'map.locPrime.bodyTrue':
-        'Damit FACT dir zeigt, was um dich herum passiert ist, braucht die App deinen Standort. FACT bekommt ihn nur, wenn du etwas tust, das ihn braucht. Beim Sammeln prüfen wir damit, ob du vor Ort bist. Solange du dir mit „Weg zeigen“ einen Weg anzeigen lässt, geht er über unseren Server an den Dienst openrouteservice, der den Fußweg berechnet. Eine Geschichte, die du selbst einreichst, speichern wir mit ihrem Ort. Das ist dein Standort, wenn du keine andere Stelle auf der Karte wählst.',
+    // J173: auf der Karte und in der Systemabfrage von iOS steht der kurze
+    // Text, der lange hinter dem Link. Die drei Dateien in `ios/Runner/` tragen
+    // `map.locPrime.short` wörtlich, `release_config_test.dart` prüft es.
+    'map.locPrime.short':
+        'FACT zeigt dir Geschichten in deiner Nähe und prüft beim Sammeln, ob du vor Ort bist. Dafür braucht die App deinen Standort.',
+    'map.locPrime.detailsLink': 'Was mit deinem Standort passiert',
+    // Alle Fälle, in denen der Standort den Server erreicht, dieselben wie in
+    // Abschnitt 4 der Datenschutzerklärung: Sammeln, Fußweg (P41), eigene
+    // Geschichte (P83, E-238). Wer den Standort an einer weiteren Stelle
+    // verschickt, muss diesen Text vorher ändern. Vorläufig, J84.
+    'map.locPrime.details':
+        'Damit FACT dir zeigt, was um dich herum passiert ist, braucht die App deinen Standort. FACT bekommt ihn nur, wenn du etwas tust, das ihn braucht.\n\nBeim Sammeln prüfen wir damit, ob du vor Ort bist.\n\nSolange du dir mit „Weg zeigen“ einen Weg anzeigen lässt, geht er über unseren Server an den Dienst openrouteservice, der den Fußweg berechnet.\n\nEine Geschichte, die du selbst einreichst, speichern wir mit ihrem Ort. Das ist dein Standort, wenn du keine andere Stelle auf der Karte wählst.',
     // Tutorial, Schritt 4 nur über das Reisebuch (P47, J10).
     'tour.journal.body':
         'Im Reisebuch findest du jede Geschichte wieder, die du gesammelt hast.',
@@ -1616,8 +1617,11 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'tour.hunt.title': 'Scavenger hunt',
     'tour.hunt.body':
         'Tap “{tabHunt}” at the bottom to start a scavenger hunt through the city.',
-    'map.locPrime.bodyTrue':
-        'To show you what happened right where you are standing, FACT needs your location. FACT only receives it when you do something that needs it. When you collect a story, we use it to check that you are really there. While you have FACT show you the way to a story, it goes through our server to openrouteservice, a service that works out the walking route. A story you submit yourself is saved with its place. That is your location unless you pick a different spot on the map.',
+    'map.locPrime.short':
+        'FACT shows you stories nearby and checks that you’re there when you collect one. For that, the app needs your location.',
+    'map.locPrime.detailsLink': 'What happens with your location',
+    'map.locPrime.details':
+        'To show you what happened right where you are standing, FACT needs your location. FACT only receives it when you do something that needs it.\n\nWhen you collect a story, we use it to check that you are really there.\n\nWhile you have FACT show you the way to a story, it goes through our server to openrouteservice, a service that works out the walking route.\n\nA story you submit yourself is saved with its place. That is your location unless you pick a different spot on the map.',
     'tour.journal.body':
         'Your Travel Book keeps every story you\'ve collected.',
     'challenge.hotspot.noCityHere':
