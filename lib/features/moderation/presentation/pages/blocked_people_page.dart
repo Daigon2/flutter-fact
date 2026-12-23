@@ -110,6 +110,7 @@ class BlockedPeoplePage extends ConsumerWidget {
                     key: ValueKey<String>(entry.blockId),
                     entry: entry,
                     strings: strings,
+                    withComments: ref.watch(moderationCoversCommentsProvider),
                     onLift: ref.watch(moderationProvider)
                         ? null
                         : () => unawaited(_lift(context, ref, strings, entry)),
@@ -133,6 +134,8 @@ class BlockedPeoplePage extends ConsumerWidget {
               params: <String, String>{'name': _nameOf(strings, entry)},
             ),
             body: strings.text(switch (entry) {
+              BlockedPlayer() when ref.read(moderationCoversCommentsProvider) =>
+                'moderation.blocks.liftPlayerBodyWithComments',
               BlockedPlayer() => 'moderation.blocks.liftPlayerBody',
               BlockedStoryAuthor() => 'moderation.blocks.liftStoryBody',
             }),
@@ -200,6 +203,7 @@ class _BlockRow extends StatelessWidget {
   const _BlockRow({
     required this.entry,
     required this.strings,
+    required this.withComments,
     required this.onLift,
     super.key,
   });
@@ -209,6 +213,7 @@ class _BlockRow extends StatelessWidget {
 
   final BlockedEntry entry;
   final AppStrings strings;
+  final bool withComments;
   final VoidCallback? onLift;
 
   @override
@@ -229,6 +234,8 @@ class _BlockRow extends StatelessWidget {
         const SizedBox(height: 2),
         Text(
           strings.text(switch (entry) {
+            BlockedPlayer() when withComments =>
+              'moderation.blocks.playerScopeWithComments',
             BlockedPlayer() => 'moderation.blocks.playerScope',
             BlockedStoryAuthor() => 'moderation.blocks.storyScope',
           }),
