@@ -194,3 +194,24 @@ jobs:
         run: |
           bash supabase/teststadt/ziel_test.sh
           bash supabase/teststadt/pruefen.sh
+
+      # P113: die echte Datenschicht der App gegen PostgREST und GoTrue. Steht
+      # zuletzt, weil der Lauf Konten und Inhalte in der Datenbank zurücklässt,
+      # und weil nur er das Flutter-SDK braucht.
+      - name: Flutter-SDK auf 3.44.1 festnageln
+        run: |
+          git clone --depth 1 --branch 3.44.1 \
+            https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+
+      # Das `stop` muss sein: läuft schon eine Datenbank aus `supabase db
+      # start`, endet `supabase start` mit 0 und startet nichts dazu.
+      - name: Schnittstelle und Anmeldung dazu starten
+        run: |
+          supabase stop
+          supabase start -x studio,imgproxy,logflare,vector,postgres-meta,realtime,storage-api,edge-runtime,supavisor > /dev/null
+
+      - name: Gate 5e, die App gegen den echten Server
+        run: |
+          flutter pub get
+          flutter test --no-pub test/server_contract/server_contract.dart
