@@ -528,7 +528,7 @@ und Dairen und nie im Repository. Reihenfolge nach Vorlaufzeit.
   braucht Janeks Ja (J155). Server: D49.
 - [x] **P131 Restliste** (`nv1-restliste.md`), gehört zu Version 1. Fertig bis auf c (Quellen
   antippen, D48) und g. Wer P125 bis P130 abschließt, lässt einmal
-  `dart run tool/compare_prototype_keys.dart` laufen: Es nennt Texte des Prototyps, die der
+  `dart run tool/compare_prototype_keys.dart --source <Pfad>` laufen: Es nennt Texte des Prototyps, die der
   App fehlen, und Ausnahmen, die niemand mehr braucht.
 - [x] **P117 Konto, Funkloch, Zurück-Taste** (E-330, E-331, E-336, E-338, J111, J112,
   J115, J116). Erledigt am 23.12.2026 (`docs/rebuild/p117-konto-und-funkloch.md`). Die
