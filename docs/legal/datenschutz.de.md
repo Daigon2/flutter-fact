@@ -110,9 +110,13 @@ Fakten, die Schnitzeljagd und den Kompass. Dafür geht er nicht an uns.
 3. **Wenn du auf „Weg zeigen“ tippst.** Die App schickt deinen Standort, auf
    ungefähr zehn Meter gerundet, und den Ort des Fakts an unseren Server. Der fragt
    damit beim Dienst openrouteservice nach dem Fußweg (Abschnitt 9.9). Solange du
-   dir den Weg zeigen lässt, fragt die App erneut, wenn du ihn verlässt, höchstens
-   zehnmal je Weg. Wir speichern weder deinen Standort noch den Weg. Bei Zielen, die
-   mehr als zehn Kilometer entfernt sind, fragt die App nicht.
+   dir den Weg zeigen lässt und die Karte zu sehen ist, schickt die App deinen
+   aktuellen Standort erneut: wenn du vom Weg abkommst, oder wenn noch kein Weg
+   gekommen ist und du mindestens 100 Meter weitergegangen bist. Insgesamt sind das
+   höchstens zehn Anfragen, bis du den Weg ausblendest oder ein anderes Ziel wählst.
+   Angaben zu deinem Konto schickt sie dabei nicht mit, auch wenn du angemeldet
+   bist. Wir speichern weder deinen Standort noch den Weg. Bei Zielen, die mehr als
+   zehn Kilometer entfernt sind, fragt die App nicht.
 
 Die Erklärkarte vor der Standortabfrage in der App nennt dieselben drei Fälle.
 
@@ -279,7 +283,7 @@ gefunden haben]
 ### 9.9 openrouteservice (Fußwege)
 
 Den Fußweg zu einem Fakt berechnet openrouteservice, ein Dienst der HeiGIT gGmbH in
-Heidelberg. Tippst du auf „Weg zeigen“, fragt unser Server dort nach. Der Dienst
+Heidelberg. In den Fällen aus Abschnitt 4 fragt unser Server dort nach. Der Dienst
 erhält deinen auf ungefähr zehn Meter gerundeten Standort und den Ort des Fakts.
 Deine IP-Adresse und Angaben zu deinem Konto erhält er nicht, denn die Anfrage kommt
 von unserem Server.
@@ -289,15 +293,19 @@ Weg, den du haben möchtest, nicht berechnen. [PRÜFEN: Anschrift, Vertrag zur
 Auftragsverarbeitung oder eigene Verantwortung, Protokollierung und Fristen bei
 HeiGIT]
 
-[PRÜFEN: Dieser Absatz gilt erst, wenn die App mit `PLACE_SEARCH=ors` gebaut wird.
-Dann entfällt Abschnitt 9.8] Suchst du beim Einreichen einer Geschichte nach einer
+[PRÜFEN: Dieser und der nächste Absatz gelten erst, wenn die App mit
+`PLACE_SEARCH=ors` gebaut wird. Dann entfällt Abschnitt 9.8] Suchst du beim Einreichen einer Geschichte nach einer
 Adresse, geht auch diese Suche über unseren Server an openrouteservice. Das passiert
 ab drei Zeichen und während du tippst. Der Dienst erhält den getippten Text, die
 Sprache der App und die Mitte des Kartenausschnitts, grob gerundet auf ungefähr zehn
-Kilometer. Unser Server merkt sich die Treffer zu einem Text bis zu zehn Minuten im
-Arbeitsspeicher, ohne festzuhalten, wer gesucht hat. Rechtsgrundlage ist Art. 6
-Abs. 1 lit. f DSGVO; unser berechtigtes Interesse ist, dass du einen Ort über seine
-Adresse findest.
+Kilometer. Deine IP-Adresse und Angaben zu deinem Konto erhält er nicht.
+
+Unser Server behält den Text und die Treffer im Arbeitsspeicher und verwendet sie
+zehn Minuten lang, damit gleiche Suchen nicht doppelt hinausgehen. Danach löscht er
+sie bei der nächsten Suche, die er beantwortet, oder wenn das Programm endet. Er hält
+nicht fest, wer gesucht hat. Die App merkt sich Treffer, bis du sie schließt.
+Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO; unser berechtigtes Interesse ist,
+dass du einen Ort über seine Adresse findest.
 
 Wege und Adressen: © openrouteservice by HeiGIT, Daten von OpenStreetMap.
 

@@ -21,8 +21,9 @@ export class Provider {
   readonly #setup: FunctionSetup;
   readonly #perMinute: number;
   readonly #timeout: number;
-  #minuteStart = 0;
-  #asked = 0;
+
+  /** When the questions of the last sixty seconds went out, oldest first. */
+  #asked: number[] = [];
   #pausedUntil = 0;
 
   /**
@@ -91,20 +92,21 @@ export class Provider {
   #count(): void {
     const now = this.#setup.now();
     if (now < this.#pausedUntil) {
-      throw new Refusal('limit_reached');
+      throw limitReached(this.#pausedUntil - now);
     }
-    if (now - this.#minuteStart >= MINUTE) {
-      this.#minuteStart = now;
-      this.#asked = 0;
+    this.#asked = this.#asked.filter((then) => now - then < MINUTE);
+    if (this.#asked.length >= this.#perMinute) {
+      throw limitReached(this.#asked[0] + MINUTE - now);
     }
-    if (this.#asked >= this.#perMinute) {
-      throw new Refusal('limit_reached');
-    }
-    this.#asked++;
+    this.#asked.push(now);
   }
 
   #pause(duration: number): never {
     this.#pausedUntil = this.#setup.now() + duration;
-    throw new Refusal('limit_reached');
+    throw limitReached(duration);
   }
+}
+
+function limitReached(milliseconds: number): Refusal {
+  return new Refusal('limit_reached', Math.ceil(milliseconds / 1000));
 }

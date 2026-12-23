@@ -12,6 +12,7 @@
 import { isPoint, pointOf, rounded } from '../_shared/geo.ts';
 import { type FunctionSetup, handlerFor, onlyFields, Refusal } from '../_shared/http.ts';
 import { Provider } from '../_shared/provider.ts';
+import { Memory } from './memory.ts';
 
 type Kind = 'spot' | 'street' | 'district' | 'city' | 'region';
 
@@ -54,13 +55,14 @@ export function placeSearchHandler(
 
   // In memory only, and without a trace of who asked. „Marienplatz“ is typed by
   // many, and every letter less at the provider counts.
-  const memory = new Map<string, { places: Place[]; until: number }>();
+  const memory = new Memory<Place[]>(setup.now, { lifetime: REMEMBER, size: REMEMBERED });
 
   return handlerFor(setup, async (question) => {
+    memory.sweep();
     const query = queryOf(question);
     const known = memory.get(query);
-    if (known !== undefined && setup.now() < known.until) {
-      return { places: known.places };
+    if (known !== undefined) {
+      return { places: known };
     }
     const { status, body } = await provider.ask(`/pelias/v1/autocomplete?${query}`, {
       method: 'GET',
@@ -71,11 +73,7 @@ export function placeSearchHandler(
       throw new Refusal('upstream_down');
     }
     const places = placesOf(features);
-    memory.delete(query);
-    memory.set(query, { places, until: setup.now() + REMEMBER });
-    if (memory.size > REMEMBERED) {
-      memory.delete(memory.keys().next().value as string);
-    }
+    memory.set(query, places);
     return { places };
   });
 }

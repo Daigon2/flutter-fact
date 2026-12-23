@@ -13,7 +13,7 @@ enum EdgeFunctionTrouble {
   /// Keine Antwort in der Zeit, oder eine unlesbare.
   unanswered,
 
-  /// Die Function hat abgelehnt, der Grund steht in
+  /// Abgelehnt, siehe [EdgeFunctionFailure.status] und
   /// [EdgeFunctionFailure.code].
   refused,
 
@@ -27,30 +27,44 @@ enum EdgeFunctionTrouble {
 /// oder einen Absturzbericht gerät (`docs/engineering/security.md` §6).
 final class EdgeFunctionFailure implements Exception {
   /// Erzeugt den Fehler.
-  const EdgeFunctionFailure(this.trouble, [this.code]);
+  const EdgeFunctionFailure(
+    this.trouble, {
+    this.status,
+    this.code,
+    this.retryAfter,
+  });
 
   /// Was los war.
   final EdgeFunctionTrouble trouble;
 
+  /// Der HTTP-Status einer Ablehnung.
+  final int? status;
+
   /// Das Kürzel der Function aus `supabase/functions/_shared/http.ts`. `null`,
-  /// wenn eine andere Stelle abgelehnt hat, etwa weil es die Function noch
-  /// nicht gibt.
+  /// wenn eine Stelle davor abgelehnt hat: weil es die Function nicht gibt
+  /// (404) oder weil dort gerade etwas klemmt (5xx).
   final String? code;
 
+  /// Wie lange die Function bei `limit_reached` zu warten bittet.
+  final Duration? retryAfter;
+
   @override
-  String toString() => 'EdgeFunctionFailure(${trouble.name}, $code)';
+  String toString() => 'EdgeFunctionFailure(${trouble.name}, $status, $code)';
 }
 
 /// Eine laufende Anfrage mit Zeitgrenze.
 class EdgeFunctionCall {
   /// Ruft [function] mit [question] auf.
   EdgeFunctionCall(
-    SupabaseClient client,
+    FunctionsClient client,
     String function, {
     required Map<String, Object?> question,
     required Duration timeout,
   }) {
-    _timer = Timer(timeout, () => _fail(EdgeFunctionTrouble.unanswered));
+    _timer = Timer(
+      timeout,
+      () => _fail(const EdgeFunctionFailure(EdgeFunctionTrouble.unanswered)),
+    );
     // Wer abbricht, hört meist nicht mehr zu. Ohne das wäre der Abbruch ein
     // unbehandelter Fehler und landete als Absturzbericht bei Sentry.
     _done.future.ignore();
@@ -65,15 +79,16 @@ class EdgeFunctionCall {
   Future<Object?> get answer => _done.future;
 
   /// Bricht ab. Danach scheitert [answer], falls es nicht schon fertig war.
-  void cancel() => _fail(EdgeFunctionTrouble.cancelled);
+  void cancel() =>
+      _fail(const EdgeFunctionFailure(EdgeFunctionTrouble.cancelled));
 
   Future<void> _run(
-    SupabaseClient client,
+    FunctionsClient client,
     String function,
     Map<String, Object?> question,
   ) async {
     try {
-      final FunctionResponse response = await client.functions.invoke(
+      final FunctionResponse response = await client.invoke(
         function,
         body: question,
         abortSignal: _abort.future,
@@ -83,21 +98,31 @@ class EdgeFunctionCall {
         _done.complete(response.data);
       }
     } on FunctionsFetchException {
-      _fail(EdgeFunctionTrouble.offline);
+      _fail(const EdgeFunctionFailure(EdgeFunctionTrouble.offline));
     } on FunctionException catch (refusal) {
       final Object? details = refusal.details;
       final Object? code = details is Map ? details['error'] : null;
-      _fail(EdgeFunctionTrouble.refused, code is String ? code : null);
+      final Object? seconds = details is Map ? details['retryAfter'] : null;
+      _fail(
+        EdgeFunctionFailure(
+          EdgeFunctionTrouble.refused,
+          status: refusal.status,
+          code: code is String ? code : null,
+          retryAfter: seconds is int && seconds > 0
+              ? Duration(seconds: seconds)
+              : null,
+        ),
+      );
     } on Object {
       // Abbruch, Verbindungsende mitten in der Antwort oder kein JSON.
-      _fail(EdgeFunctionTrouble.unanswered);
+      _fail(const EdgeFunctionFailure(EdgeFunctionTrouble.unanswered));
     }
   }
 
-  void _fail(EdgeFunctionTrouble trouble, [String? code]) {
+  void _fail(EdgeFunctionFailure failure) {
     _timer.cancel();
     if (!_done.isCompleted) {
-      _done.completeError(EdgeFunctionFailure(trouble, code));
+      _done.completeError(failure);
     }
     if (!_abort.isCompleted) {
       _abort.complete();

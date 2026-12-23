@@ -689,7 +689,7 @@ List<Override> productionOverrides({
     // P41: der Fußweg zu „Weg zeigen“. Ohne diesen Override bliebe es überall
     // bei der Luftlinie, ohne Fehler.
     walkingRoutesProvider.overrideWith(
-      (ref) => ServerWalkingRoutes(ref.watch(supabaseClientProvider)),
+      (ref) => ServerWalkingRoutes(ref.watch(guestFunctionsProvider)),
     ),
     creatorCityAtProvider.overrideWith(creatorCityAtOf),
     creatorCitiesKnownProvider.overrideWith(creatorCitiesKnownOf),

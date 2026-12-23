@@ -16,7 +16,7 @@ class ServerPlaceSearch implements PlaceSearch {
   /// Sucht über [_client].
   const ServerPlaceSearch(this._client);
 
-  final SupabaseClient _client;
+  final FunctionsClient _client;
 
   @override
   PlaceSearchCall find(PlaceQuery query) {

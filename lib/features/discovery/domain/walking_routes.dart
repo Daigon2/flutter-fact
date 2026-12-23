@@ -43,11 +43,29 @@ final class WalkingQuestion {
   String toString() => 'WalkingQuestion(gesetzt)';
 }
 
-/// Der einzige Fehler einer Anfrage. Ohne Grund: wer keinen Fußweg bekommt,
-/// zeigt die Luftlinie, egal warum.
+/// Was ein Fehlschlag für die nächste Anfrage heißt. Gezeigt wird in jedem
+/// Fall die Luftlinie.
+enum NoRouteReason {
+  /// Kein Weg oder eine Störung. Ein paar Mal darf man es noch versuchen.
+  failed,
+
+  /// Der Server hat gerade zu viel zu tun. Das liegt nicht an diesem Weg.
+  busy,
+
+  /// Der Server nimmt diese Frage nicht an. Noch einmal hilft nicht.
+  refused,
+}
+
+/// Der einzige Fehler einer Anfrage.
 final class NoWalkingRoute implements Exception {
   /// Erzeugt den Fehler.
-  const NoWalkingRoute();
+  const NoWalkingRoute(this.reason);
+
+  /// Was er für die nächste Anfrage heißt.
+  final NoRouteReason reason;
+
+  @override
+  String toString() => 'NoWalkingRoute(${reason.name})';
 }
 
 /// Eine laufende Anfrage.
@@ -61,6 +79,7 @@ abstract interface class WalkingRouteCall {
 
 /// Sucht Fußwege.
 abstract interface class WalkingRoutes {
-  /// Beginnt eine Anfrage.
-  WalkingRouteCall find(WalkingQuestion question);
+  /// Beginnt eine Anfrage. `null`, wenn gerade keine hinausgeht, weil der
+  /// Server um eine Pause gebeten hat oder den Dienst nicht anbietet.
+  WalkingRouteCall? find(WalkingQuestion question);
 }

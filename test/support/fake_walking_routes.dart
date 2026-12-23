@@ -7,8 +7,14 @@ class FakeWalkingRoutes implements WalkingRoutes {
   /// Die Anfragen, in der Reihenfolge des Eingangs.
   final List<FakeWalkingRouteCall> calls = <FakeWalkingRouteCall>[];
 
+  /// Ob gerade nicht gefragt wird, wie nach einer Grenze des Servers.
+  bool isPaused = false;
+
   @override
-  WalkingRouteCall find(WalkingQuestion question) {
+  WalkingRouteCall? find(WalkingQuestion question) {
+    if (isPaused) {
+      return null;
+    }
     final FakeWalkingRouteCall call = FakeWalkingRouteCall(question);
     calls.add(call);
     return call;
@@ -37,7 +43,8 @@ class FakeWalkingRouteCall implements WalkingRouteCall {
   void answer(List<WalkingPoint> path) => _path.complete(path);
 
   /// Der Server hat keinen Weg.
-  void fail() => _path.completeError(const NoWalkingRoute());
+  void fail([NoRouteReason reason = NoRouteReason.failed]) =>
+      _path.completeError(NoWalkingRoute(reason));
 
   @override
   void cancel() => isCancelled = true;

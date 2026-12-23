@@ -6,7 +6,9 @@ dahin sieht die App aus wie vorher, mit einem Unterschied: Beim gezeigten Weg st
 jetzt dabei, dass die Zahl die Luftlinie ist.
 
 **Kein einziger Aufruf ging an openrouteservice.** Was der Dienst antwortet, stammt aus
-seiner Beschreibung und aus Forenbeiträgen, nicht aus einer Messung.
+seiner Beschreibung und aus Forenbeiträgen, nicht aus einer Messung. Die Functions
+selbst liefen in der echten Edge Runtime, gegen einen Ersatzdienst auf diesem Rechner
+(Abschnitt 7).
 
 ## 1. Der Weg der Anfrage
 
@@ -32,7 +34,10 @@ Nachgemessen ist das nicht.
 | Fußweg | Start auf vier Nachkommastellen (rund zehn Meter), Ziel | dasselbe |
 | Adresssuche | Text (3 bis 120 Zeichen), Sprache, Kartenmitte auf eine Nachkommastelle | dasselbe |
 
-Weder IP-Adresse noch Konto noch Sitzung gehen weiter. Die Functions schreiben nichts
+Weder IP-Adresse noch Konto noch Sitzung gehen weiter. Schon die App schickt keine
+Sitzung mit: `SupabaseClient.functions` legt sie jeder Anfrage bei, deshalb nutzen beide
+Adapter `guestFunctionsProvider` mit nichts als dem öffentlichen Schlüssel. Die
+Functions schreiben nichts
 ins Protokoll. Supabase notiert von sich aus Methode, Pfad und Status jeder Anfrage;
 darum stehen die Fragen im Rumpf eines POST und nicht in der Adresse.
 
@@ -44,8 +49,8 @@ darum stehen die Fragen im Rumpf eines POST und nicht in der Adresse.
 | `supabase/functions/_shared/provider.ts` | Der einzige fremde Host, Zeitgrenze, Minutenzähler, Pausen |
 | `supabase/functions/_shared/geo.ts` | Koordinaten prüfen, runden, Entfernung |
 | `supabase/functions/walking-route/` | Fußweg |
-| `supabase/functions/place-search/` | Adresssuche |
-| `supabase/functions/tests/` | 32 Tests für `node --test` |
+| `supabase/functions/place-search/` | Adresssuche, dazu ihr Zwischenspeicher |
+| `supabase/functions/tests/` | 35 Tests für `node --test`, auch in der CI |
 
 `Deno` kommt nur in den beiden `index.ts` vor. Alles andere läuft mit Node:
 
@@ -68,6 +73,9 @@ Immer als `{"error": "…"}`:
 | `upstream_down` | 502 | Keine oder keine brauchbare Antwort |
 | `not_configured` | 503 | Schlüssel fehlt oder wird abgelehnt |
 
+Bei `limit_reached` steht dabei, nach wie vielen Sekunden eine neue Frage Sinn hat
+(`retryAfter`). Daran erkennt die App, ob nur die Minute voll ist oder der Tag.
+
 ### Warum `verify_jwt = false`
 
 Gäste haben keine Sitzung, und die neuen `sb_publishable_…`-Schlüssel sind keine JWT.
@@ -75,15 +83,18 @@ Mit `verify_jwt = true` bekäme kein Gast eine Antwort. Die Function vergleicht
 stattdessen selbst den Kopf `apikey`:
 https://supabase.com/docs/guides/functions/auth-headers
 
-CORS-Köpfe gibt es keine. Die App ist kein Browser, und ohne sie kann keine fremde
-Webseite die Functions über ihre Besucher benutzen.
+CORS-Köpfe setzen die Functions nicht, denn die App ist kein Browser. Als Schutz zählt
+das nicht: Das Tor des lokalen Stacks (Kong) fügt `access-control-allow-origin` von sich
+aus hinzu und beantwortet auch die Voranfrage. Wie es online ist, wurde nicht gemessen.
 
 ### Was Missbrauch bremst, und was nicht
 
 - Der `apikey` hält Zufallsfunde ab. Er steckt in jeder ausgelieferten App, wer ihn
   herausholt, darf fragen.
-- Höchstens 30 Fußwege und 80 Suchen je Minute, für alle zusammen. Der Zähler gilt
-  **je laufender Instanz** der Function. Startet Supabase mehrere, zählt jede für sich.
+- Höchstens 30 Fußwege und 80 Suchen in jeweils 60 Sekunden, für alle zusammen. Das
+  Fenster gleitet, an der Minutengrenze geht also kein doppelter Schwung durch. Der
+  Zähler gilt **je laufender Instanz** der Function. Startet Supabase mehrere, zählt jede
+  für sich.
 - Meldet der Dienst seine Grenze, fragt die Instanz eine Minute lang nicht, bei
   erschöpftem Kontingent 15 Minuten.
 - Die Adresse des Dienstes steht fest im Code, Weiterleitungen werden nicht verfolgt.
@@ -104,9 +115,11 @@ Browser auf und ließ sich hier nicht lesen. Vor dem Einspielen dort nachsehen.
 
 ### Zwischenspeicher
 
-Fußwege nie, der Start ist der Standort eines Menschen. Suchtreffer bleiben zehn Minuten
-im Arbeitsspeicher der Instanz, höchstens 200 Texte, ohne Hinweis darauf, wer gesucht
-hat. Ob HeiGIT ein längeres Speichern erlaubt, ist offen.
+Fußwege nie, der Start ist der Standort eines Menschen. Suchtreffer gelten zehn Minuten,
+höchstens 200 Texte liegen im Arbeitsspeicher der Instanz, ohne Hinweis darauf, wer
+gesucht hat. Jede gültige Anfrage räumt Abgelaufenes zuerst weg. Kommt keine mehr, bleibt
+es liegen, bis Supabase die Instanz beendet; so steht es auch in der
+Datenschutzerklärung. Ob HeiGIT ein längeres Speichern erlaubt, ist offen.
 
 ## 3. „Weg zeigen“ in der App
 
@@ -128,9 +141,17 @@ Linie. Scheitert etwas, bleibt sie stehen, ohne Meldung.
 | Drei Fehlschläge oder zehn Anfragen für denselben Weg | keine mehr |
 | „Weg ausblenden“, neues Ziel, Ankunft | die laufende wird abgebrochen, eine späte Antwort zählt nicht |
 
-Antwortet der Server mit `not_configured` oder kennt er die Function nicht, fragt die App
-bis zum Neustart gar nicht mehr. Sonst ginge der Standort bei jedem Tipp für nichts
-hinaus. Bei `limit_reached` wartet sie zehn Minuten.
+Was eine Ablehnung für die nächste Anfrage heißt:
+
+| Antwort | Folge |
+|---|---|
+| 404, `not_configured`, `not_allowed` | Bis zum Neustart fragt die App gar nicht mehr. Sonst ginge der Standort bei jedem Tipp für nichts hinaus |
+| `invalid_request` | Für diesen Weg nicht mehr. Ein anderes Ziel kann der Server verstehen |
+| `limit_reached` | Pause nach `retryAfter`, ohne Angabe eine Minute, nie länger als 15. Kein Fehlschlag |
+| Alles andere, auch 500, 503 oder 504 ohne unser Kürzel | Ein Fehlschlag, geht vorbei |
+
+Während einer Pause geht nichts hinaus. Das zählt weder als Anfrage noch als Fehlschlag,
+und danach kommt der Weg mit der nächsten Ortung, ohne dass man weitergehen muss.
 
 Bis 120 m neben dem Weg bleibt die alte Linie liegen, damit nichts flackert. Darüber
 gilt wieder die Luftlinie.
@@ -189,9 +210,29 @@ Zwei Unterschiede zu Photon sind bekannt und ungemessen:
 
 Den Schlüssel der PWA nicht weiterverwenden: Er steht dort im Klartext im Quelltext.
 
-## 7. Nicht geprüft
+## 7. In der echten Edge Runtime geprüft
 
-- Die Functions liefen nie unter Deno, nur unter Node.
+Am 23.12.2026 lokal mit `supabase functions serve` (CLI 2.116.0, Edge Runtime 1.74.3,
+Deno 2.1.4). Zuerst die Functions aus dem Repository ohne Schlüssel. Danach eine Kopie
+außerhalb, deren beide `index.ts` statt des festen Hosts einen Ersatzdienst auf diesem
+Rechner fragten, mit einem erfundenen Schlüssel. Im Repository bleibt der Host fest.
+
+| Geprüft | Ergebnis |
+|---|---|
+| Lokaler `sb_publishable_…` und alter `anon`-Schlüssel | beide angenommen, die lokale Runtime kennt `SUPABASE_PUBLISHABLE_KEYS` |
+| Kein oder falscher `apikey` | 401 `not_allowed` |
+| Ohne `ORS_API_KEY` | 503 `not_configured` |
+| Kaputte Frage, Feld zu viel, zu weit, GET | 400, 400, 422, 405 |
+| Weg, Suche, dieselbe Suche noch einmal | 200, die zweite aus dem Speicher |
+| Kein Weg, Weiterleitung, 500, Kontingent leer | 422, 502, 502, 429 mit 900 Sekunden |
+| Dienst antwortet nie | 502 nach 8,0 Sekunden |
+| Mehr als 30 Wege in einer Minute | 429 mit 60 Sekunden |
+| Was der Ersatzdienst sah | Schlüssel, Frage, `user-agent` der Runtime. Keine Adresse, keine Sitzung |
+
+## 8. Nicht geprüft
+
 - Kein Aufruf an openrouteservice, kein echtes Telefon, kein Emulator.
+- Das Tor von Supabase online: ob es etwas anders macht als Kong, zeigt erst das
+  Einspielen.
 - Ob die Nennung im Wortlaut genügt und ob das freie Kontingent gewerbliche Nutzung
   erlaubt. HeiGIT verweist dafür im Forum auf eine Anfrage.

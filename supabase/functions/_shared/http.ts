@@ -40,9 +40,13 @@ const STATUS = {
 export class Refusal extends Error {
   readonly code: RefusalCode;
 
-  constructor(code: RefusalCode) {
+  /** Seconds until asking again makes sense, with `limit_reached`. */
+  readonly retryAfter: number | undefined;
+
+  constructor(code: RefusalCode, retryAfter?: number) {
     super(code);
     this.code = code;
+    this.retryAfter = retryAfter;
   }
 }
 
@@ -52,8 +56,8 @@ const MAX_QUESTION_CHARACTERS = 2048;
 /**
  * Wraps `answer` into a request handler.
  *
- * There are deliberately no CORS headers: the app is no browser, and without
- * them no website can use the function through its visitors.
+ * There are deliberately no CORS headers, because the app is no browser. That
+ * is no protection to rely on: the gateway of the local stack adds its own.
  */
 export function handlerFor(
   setup: FunctionSetup,
@@ -71,8 +75,10 @@ export function handlerFor(
     } catch (error) {
       // Anything unexpected looks like provider trouble. Its message could hold
       // a position or a search text, so it goes nowhere.
-      const code = error instanceof Refusal ? error.code : 'upstream_down';
-      return reply({ error: code }, STATUS[code]);
+      const { code, retryAfter } = error instanceof Refusal
+        ? error
+        : new Refusal('upstream_down');
+      return reply({ error: code, retryAfter }, STATUS[code]);
     }
   };
 }

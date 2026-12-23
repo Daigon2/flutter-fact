@@ -4,28 +4,24 @@ import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/features/creator/data/photon_place_search.dart';
 import 'package:fact_app/features/creator/data/server_place_search.dart';
 import 'package:fact_app/features/creator/domain/place_search.dart';
+import 'package:fact_app/services/supabase/supabase_config.dart';
 import 'package:fact_app/services/supabase/supabase_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
-
-import '../../support/in_memory_pkce_storage.dart';
 
 /// Welcher Dienst Adressen sucht, und dass der Satz unter dem Feld genau ihn
 /// nennt (P109).
 void main() {
   (PlaceSearch?, String) chosen(String choice) {
-    final SupabaseClient client = SupabaseClient(
-      'https://projekt.test',
-      'sb_publishable_test',
-      authOptions: AuthClientOptions(
-        autoRefreshToken: false,
-        pkceAsyncStorage: InMemoryPkceStorage(),
-      ),
-    );
-    addTearDown(client.dispose);
     final ProviderContainer container = ProviderContainer(
-      overrides: [supabaseClientProvider.overrideWithValue(client)],
+      overrides: [
+        supabaseConfigProvider.overrideWithValue(
+          const SupabaseConfig(
+            url: 'https://projekt.test',
+            publishableKey: 'sb_publishable_test',
+          ),
+        ),
+      ],
     );
     addTearDown(container.dispose);
     return (

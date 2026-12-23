@@ -9,7 +9,8 @@
 ///   noch keinen hat, aber erst [wayRouteStepMeters] weiter als bei der letzten
 ///   Anfrage und frühestens nach [wayRoutePause];
 /// * nach [wayRouteMaxFailures] Fehlschlägen oder [wayRouteMaxQuestions]
-///   Anfragen für diesen Weg gar nicht mehr.
+///   Anfragen für diesen Weg gar nicht mehr. Eine Pause des Servers zählt
+///   nicht dazu.
 library;
 
 import 'dart:async';
@@ -178,7 +179,7 @@ class WayRoutes extends Notifier<WayRoute> {
     }
     _user = user;
     if (mayAsk && _shouldAsk(user, target)) {
-      unawaited(_ask(user, target));
+      _ask(user, target);
     }
     _show();
   }
@@ -210,11 +211,8 @@ class WayRoutes extends Notifier<WayRoute> {
                 wayRoutePause);
   }
 
-  Future<void> _ask(MapPosition user, MapPosition target) async {
-    _askedFrom = user;
-    _askedAt = ref.read(wayRouteClockProvider)();
-    _questions++;
-    final WalkingRouteCall call = ref
+  void _ask(MapPosition user, MapPosition target) {
+    final WalkingRouteCall? call = ref
         .read(walkingRoutesProvider)!
         .find(
           WalkingQuestion(
@@ -222,24 +220,40 @@ class WayRoutes extends Notifier<WayRoute> {
             to: (latitude: target.latitude, longitude: target.longitude),
           ),
         );
+    if (call == null) {
+      // Nichts ging hinaus. Die nächste Ortung fragt wieder nach.
+      return;
+    }
     _call = call;
+    _askedFrom = user;
+    _askedAt = ref.read(wayRouteClockProvider)();
+    _questions++;
+    unawaited(_await(call));
+  }
+
+  Future<void> _await(WalkingRouteCall call) async {
     List<MapPosition>? route;
+    NoRouteReason? trouble;
     try {
       route = <MapPosition>[
         for (final WalkingPoint point in await call.path)
           MapPosition(latitude: point.latitude, longitude: point.longitude),
       ];
-    } on NoWalkingRoute {
-      // Die Luftlinie bleibt.
+    } on NoWalkingRoute catch (failure) {
+      trouble = failure.reason;
     }
     if (!ref.mounted || !identical(_call, call)) {
       return;
     }
     _call = null;
-    if (route == null) {
-      _failures++;
-    } else {
-      _route = route;
+    _route = route ?? _route;
+    switch (trouble) {
+      case NoRouteReason.failed:
+        _failures++;
+      case NoRouteReason.refused:
+        _failures = wayRouteMaxFailures;
+      case NoRouteReason.busy || null:
+        break;
     }
     _show();
   }

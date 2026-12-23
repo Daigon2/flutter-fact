@@ -68,6 +68,18 @@ test('too fast: one minute without asking', async () => {
   assert.equal(provider.requests.length, 2);
 });
 
+test('says how long the pause lasts, so the app waits no longer than that', async () => {
+  for (const [body, status, seconds] of [
+    [{}, 429, 60],
+    [{ error: 'Quota exceeded' }, 403, 900],
+  ] as const) {
+    const { ask, clock } = setup(walkingRouteHandler, FakeProvider.json(body, status));
+    assert.equal((await (await ask(QUESTION)).json()).retryAfter, seconds);
+    clock.now += 20_500;
+    assert.equal((await (await ask(QUESTION)).json()).retryAfter, seconds - 20);
+  }
+});
+
 test('every other trouble is one code, without the cause', async () => {
   const troubles: FakeProvider['answer'][] = [
     () => new Response('down', { status: 500 }),

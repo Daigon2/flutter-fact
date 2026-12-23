@@ -132,9 +132,11 @@ void main() {
     MapDailyInvite? dailyInvite,
     bool sparkle = false,
     FakeWalkingRoutes? walkingRoutes,
+    DateTime Function() wayClock = DateTime.now,
   }) {
     final ProviderContainer container = ProviderContainer(
       overrides: [
+        wayRouteClockProvider.overrideWithValue(wayClock),
         walkingRoutesProvider.overrideWithValue(walkingRoutes),
         if (activeHunt != null) ...[
           activeHuntProvider.overrideWithValue(activeHunt),
@@ -1071,8 +1073,12 @@ void main() {
     final String showWay = de.text('tour.cta.showWay').toUpperCase();
     final String hideWay = de.text('map.cta.hideWay').toUpperCase();
     late FakeWalkingRoutes routes;
+    late DateTime now;
 
-    setUp(() => routes = FakeWalkingRoutes());
+    setUp(() {
+      routes = FakeWalkingRoutes();
+      now = DateTime.utc(2026, 12, 23, 12);
+    });
 
     /// Ein Umweg: erst 200 m nach Osten, dann nach Norden zum Ziel.
     final MapPosition corner = MapPosition(
@@ -1094,6 +1100,7 @@ void main() {
         points: <MapOverlayPoint>[pointAt('7', meters)],
         facts: <Fact>[factWith(7, 'Alter Peter')],
         walkingRoutes: routes,
+        wayClock: () => now,
         language: language,
       );
       await pumpOverlay(tester, container: container);
@@ -1194,8 +1201,15 @@ void main() {
       mapVisible.value = false;
       await tester.pump();
 
+      // Weit genug gegangen und lange genug her: nur der Reiter hält sie ab.
+      now = now.add(const Duration(minutes: 5));
       await locateUser(tester, metersNorth: 200);
       expect(routes.calls, hasLength(1));
+
+      mapVisible.value = true;
+      await tester.pump();
+      await locateUser(tester, metersNorth: 201);
+      expect(routes.calls, hasLength(2));
     });
 
     testWidgets('große Schrift auf schmalem Gerät: nichts läuft über', (

@@ -8,8 +8,6 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-import '../../../support/in_memory_pkce_storage.dart';
-
 /// Die Ortssuche über die Edge Function (P109). Keine Anfrage verlässt den
 /// Rechner.
 void main() {
@@ -44,13 +42,9 @@ void main() {
     answer = () => json(<String, Object?>{
       'places': <Object?>[place()],
     });
-    final SupabaseClient client = SupabaseClient(
-      'https://projekt.test',
-      'sb_publishable_test',
-      authOptions: AuthClientOptions(
-        autoRefreshToken: false,
-        pkceAsyncStorage: InMemoryPkceStorage(),
-      ),
+    final FunctionsClient client = FunctionsClient(
+      'https://projekt.test/functions/v1',
+      <String, String>{'apikey': 'sb_publishable_test'},
       httpClient: MockClient((http.Request request) async {
         requests.add(request);
         return answer();

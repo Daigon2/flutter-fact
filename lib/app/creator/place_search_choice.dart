@@ -32,7 +32,7 @@ PlaceSearch? placeSearchOf(Ref ref, {String choice = placeSearchChoice}) {
       ref.onDispose(search.close);
       return search;
     case 'ors':
-      return ServerPlaceSearch(ref.watch(supabaseClientProvider));
+      return ServerPlaceSearch(ref.watch(guestFunctionsProvider));
     default:
       return null;
   }

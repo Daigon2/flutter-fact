@@ -98,8 +98,8 @@ void main() {
       return settle();
     }
 
-    Future<void> fail() {
-      routes.calls.last.fail();
+    Future<void> fail([NoRouteReason reason = NoRouteReason.failed]) {
+      routes.calls.last.fail(reason);
       return settle();
     }
 
@@ -191,6 +191,45 @@ void main() {
       // Ein neues Ziel beginnt neu.
       follow(at(0, 0), to: at(0, 900));
       expect(routes.calls, hasLength(wayRouteMaxFailures + 1));
+    });
+
+    test('solange der Server Pause hat, zählt nichts, und danach kommt der '
+        'Weg ohne einen Schritt', () async {
+      routes.isPaused = true;
+      for (int i = 0; i < 20; i++) {
+        follow(at(0, 0));
+      }
+      expect(routes.calls, isEmpty);
+      expect(shown().kind, WayRouteKind.beeline);
+
+      routes.isPaused = false;
+      follow(at(0, 0));
+      expect(routes.calls, hasLength(1));
+      await arrive();
+      expect(shown().kind, WayRouteKind.onFoot);
+    });
+
+    test('eine Grenze des Servers ist kein Fehlschlag', () async {
+      for (int i = 0; i < wayRouteMaxFailures + 1; i++) {
+        follow(at(0, i * 110));
+        await fail(NoRouteReason.busy);
+        now = now.add(const Duration(minutes: 1));
+      }
+      expect(routes.calls, hasLength(wayRouteMaxFailures + 1));
+      follow(at(0, 600));
+      await arrive();
+      expect(shown().kind, WayRouteKind.onFoot);
+    });
+
+    test('eine abgelehnte Frage kommt für diesen Weg nicht wieder', () async {
+      follow(at(0, 0));
+      await fail(NoRouteReason.refused);
+      now = now.add(const Duration(minutes: 5));
+      follow(at(0, 300));
+      expect(routes.calls, hasLength(1));
+
+      follow(at(0, 300), to: at(0, 900));
+      expect(routes.calls, hasLength(2));
     });
 
     test('mehr als zehn Anfragen gibt es je Weg nicht', () async {

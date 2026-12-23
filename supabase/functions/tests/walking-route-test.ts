@@ -156,11 +156,26 @@ test('stays below the forty per minute of the free plan', async () => {
   }
   const answer = await ask({ from: FROM, to: TO });
   assert.equal(answer.status, 429);
-  assert.deepEqual(await answer.json(), { error: 'limit_reached' });
+  assert.deepEqual(await answer.json(), { error: 'limit_reached', retryAfter: 60 });
   assert.equal(provider.requests.length, 30);
 
   clock.now += 60_000;
   assert.equal((await ask({ from: FROM, to: TO })).status, 200);
+});
+
+test('no double burst across the turn of a minute', async () => {
+  const { ask, clock } = setup(walkingRouteHandler, FakeProvider.json(GOOD));
+  const status = async (): Promise<number> => (await ask({ from: FROM, to: TO })).status;
+  assert.equal(await status(), 200);
+  clock.now += 50_000;
+  for (let i = 0; i < 29; i++) {
+    assert.equal(await status(), 200);
+  }
+  // Only the first question has left the last sixty seconds.
+  clock.now += 10_000;
+  assert.equal(await status(), 200);
+  const answer = await ask({ from: FROM, to: TO });
+  assert.deepEqual(await answer.json(), { error: 'limit_reached', retryAfter: 50 });
 });
 
 test('only the app may ask, and only with POST', async () => {

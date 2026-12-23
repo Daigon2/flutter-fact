@@ -8,8 +8,6 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-import '../../../support/in_memory_pkce_storage.dart';
-
 /// Der Fußweg über die Edge Function (P41). Keine Anfrage verlässt den Rechner.
 void main() {
   late List<http.Request> requests;
@@ -35,13 +33,9 @@ void main() {
         <double>[48.136, 11.583],
       ],
     });
-    final SupabaseClient client = SupabaseClient(
-      'https://projekt.test',
-      'sb_publishable_test',
-      authOptions: AuthClientOptions(
-        autoRefreshToken: false,
-        pkceAsyncStorage: InMemoryPkceStorage(),
-      ),
+    final FunctionsClient client = FunctionsClient(
+      'https://projekt.test/functions/v1',
+      <String, String>{'apikey': 'sb_publishable_test'},
       httpClient: MockClient((http.Request request) async {
         requests.add(request);
         return answer();
@@ -51,15 +45,25 @@ void main() {
     routes = ServerWalkingRoutes(client, now: () => now);
   });
 
-  WalkingRouteCall ask() => routes.find(
+  WalkingRouteCall? tryToAsk() => routes.find(
     WalkingQuestion(
       from: (latitude: 48.13512345, longitude: 11.58198765),
       to: (latitude: 48.136, longitude: 11.583),
     ),
   );
 
+  WalkingRouteCall ask() => tryToAsk()!;
+
+  Matcher failsAs(NoRouteReason reason) => throwsA(
+    isA<NoWalkingRoute>().having(
+      (NoWalkingRoute e) => e.reason,
+      'reason',
+      reason,
+    ),
+  );
+
   final Matcher finds = completion(hasLength(2));
-  final Matcher fails = throwsA(isA<NoWalkingRoute>());
+  final Matcher fails = failsAs(NoRouteReason.failed);
 
   test('schickt Start und Ziel, den Start auf zehn Meter gerundet, und sonst '
       'nichts', () async {
@@ -80,35 +84,67 @@ void main() {
 
   test('ein nicht eingerichteter Dienst wird bis zum Neustart nicht mehr '
       'gefragt', () async {
-    for (final http.Response response in <http.Response>[
-      refusal(503, 'not_configured'),
-    ]) {
-      answer = () => response;
-      await expectLater(ask().path, fails);
-      now = now.add(const Duration(days: 1));
-      await expectLater(ask().path, fails);
-      expect(requests, hasLength(1));
-    }
+    answer = () => refusal(503, 'not_configured');
+    await expectLater(ask().path, fails);
+    now = now.add(const Duration(days: 1));
+    expect(tryToAsk(), isNull);
+    expect(requests, hasLength(1));
+  });
+
+  test('ein Schlüssel, den der Server nicht kennt, ebenso', () async {
+    answer = () => refusal(401, 'not_allowed');
+    await expectLater(ask().path, fails);
+    expect(tryToAsk(), isNull);
   });
 
   test('ebenso, wenn es die Function noch nicht gibt', () async {
     // So antwortet Supabase selbst, ohne unser Kürzel.
     answer = () => json(<String, String>{'code': 'NOT_FOUND'}, status: 404);
     await expectLater(ask().path, fails);
-    await expectLater(ask().path, fails);
+    expect(tryToAsk(), isNull);
     expect(requests, hasLength(1));
   });
 
-  test('ein erschöpftes Kontingent macht eine Pause', () async {
-    answer = () => refusal(429, 'limit_reached');
-    await expectLater(ask().path, fails);
-    now = now.add(walkingRoutePause - const Duration(seconds: 1));
-    await expectLater(ask().path, fails);
-    expect(requests, hasLength(1));
+  test('eine Störung davor geht vorbei: auch ohne unser Kürzel darf sie nichts '
+      'sperren', () async {
+    for (final int status in <int>[500, 502, 503, 504, 546]) {
+      answer = () => http.Response('<html>', status);
+      await expectLater(ask().path, fails, reason: '$status');
+    }
+    expect(requests, hasLength(5));
+  });
 
-    now = now.add(const Duration(seconds: 1));
-    await expectLater(ask().path, fails);
-    expect(requests, hasLength(2));
+  test('eine Frage, die der Server nicht versteht, gilt nur für diesen '
+      'Weg', () async {
+    answer = () => refusal(400, 'invalid_request');
+    await expectLater(ask().path, failsAs(NoRouteReason.refused));
+    expect(tryToAsk(), isNotNull);
+  });
+
+  group('an der Grenze wartet sie so lange, wie der Server sagt', () {
+    for (final (String name, Object? said, Duration pause)
+        in <(String, Object?, Duration)>[
+          ('Minutengrenze', 37, const Duration(seconds: 37)),
+          ('Tageskontingent', 900, const Duration(minutes: 15)),
+          ('ohne Angabe', null, const Duration(minutes: 1)),
+          ('Unsinn', 'bald', const Duration(minutes: 1)),
+          ('null Sekunden', 0, const Duration(minutes: 1)),
+          ('viel zu lang', 1000000, const Duration(minutes: 15)),
+        ]) {
+      test(name, () async {
+        answer = () => json(<String, Object?>{
+          'error': 'limit_reached',
+          'retryAfter': ?said,
+        }, status: 429);
+        await expectLater(ask().path, failsAs(NoRouteReason.busy));
+        now = now.add(pause - const Duration(milliseconds: 1));
+        expect(tryToAsk(), isNull);
+        expect(requests, hasLength(1));
+
+        now = now.add(const Duration(milliseconds: 1));
+        expect(tryToAsk(), isNotNull);
+      });
+    }
   });
 
   test('kein Weg und ein stummer Dienst sperren nichts', () async {
@@ -185,6 +221,9 @@ void main() {
       to: (latitude: 48.136, longitude: 11.583),
     );
     expect('$question', isNot(contains('48')));
-    expect('${const NoWalkingRoute()}', isNot(contains('48')));
+    expect(
+      '${const NoWalkingRoute(NoRouteReason.failed)}',
+      isNot(contains('48')),
+    );
   });
 }

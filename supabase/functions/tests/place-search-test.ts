@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
+import { Memory } from '../place-search/memory.ts';
 import { placeSearchHandler } from '../place-search/place_search.ts';
 import { FakeProvider, PROVIDER_KEY, setup } from './support.ts';
 
@@ -169,6 +170,32 @@ test('the same question within ten minutes is answered from memory', async () =>
   clock.now += 10 * 60_000;
   await ask(question);
   assert.equal(provider.requests.length, 3);
+});
+
+test('what has expired is gone with the next request, whatever that asks for', () => {
+  let now = 0;
+  const memory = new Memory<string>(() => now, { lifetime: 100, size: 3 });
+  memory.set('a', 'A');
+  now = 50;
+  memory.set('b', 'B');
+  assert.equal(memory.get('a'), 'A');
+  now = 100;
+  memory.sweep();
+  assert.equal(memory.size, 1);
+  assert.equal(memory.get('a'), undefined);
+  assert.equal(memory.get('b'), 'B');
+
+  // Written again counts as new, and the oldest leaves first.
+  memory.set('c', 'C');
+  now = 140;
+  memory.set('b', 'B2');
+  memory.set('d', 'D');
+  memory.set('e', 'E');
+  assert.equal(memory.size, 3);
+  assert.equal(memory.get('c'), undefined);
+  now = 200;
+  memory.sweep();
+  assert.equal(memory.get('b'), 'B2');
 });
 
 test('a failure is not remembered', async () => {

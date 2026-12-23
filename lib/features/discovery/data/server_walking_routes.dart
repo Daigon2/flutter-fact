@@ -9,57 +9,59 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 /// So lange wartet die App. Die Function gibt ihrem Dienst acht Sekunden.
 const Duration walkingRouteTimeout = Duration(seconds: 10);
 
-/// So lange fragt die App nicht mehr, wenn das Kontingent erschöpft ist.
-const Duration walkingRoutePause = Duration(minutes: 10);
+/// Die Pause an einer Grenze, wenn der Server keine nennt. So lange zählt
+/// seine Minutengrenze höchstens.
+const Duration walkingRoutePause = Duration(minutes: 1);
+
+/// Länger pausiert die App nie, egal was der Server sagt. So lange fragt er
+/// selbst nicht nach, wenn das Tageskontingent leer ist.
+const Duration walkingRouteLongestPause = Duration(minutes: 15);
 
 /// Erfüllt [WalkingRoutes] über den eigenen Server.
 ///
-/// Kennt der Server die Function oder den Schlüssel noch nicht, fragt die App
-/// bis zum Neustart nicht mehr: eine Antwort käme nicht, der Standort ginge
-/// aber jedes Mal hinaus.
+/// Gibt es die Function nicht, hat sie keinen Schlüssel oder kennt sie den der
+/// App nicht, fragt die App bis zum Neustart nicht mehr: eine Antwort käme
+/// nicht, der Standort ginge aber jedes Mal hinaus. Alles andere geht vorbei.
 class ServerWalkingRoutes implements WalkingRoutes {
   /// Fragt über [_client]; die Uhr stellt der Test.
   ServerWalkingRoutes(this._client, {this._now = DateTime.now});
 
-  final SupabaseClient _client;
+  final FunctionsClient _client;
   final DateTime Function() _now;
 
   bool _hasStopped = false;
   DateTime? _pausedUntil;
 
   @override
-  WalkingRouteCall find(WalkingQuestion question) {
+  WalkingRouteCall? find(WalkingQuestion question) {
     final DateTime? pausedUntil = _pausedUntil;
     if (_hasStopped || (pausedUntil != null && _now().isBefore(pausedUntil))) {
-      return const _UnaskedCall();
+      return null;
     }
     return _ServerCall(this, question);
   }
 
-  void _note(EdgeFunctionFailure failure) {
-    if (failure.trouble != EdgeFunctionTrouble.refused) {
-      return;
+  /// Merkt sich, was [failure] für alle Wege heißt, und sagt, was er für
+  /// diesen einen heißt.
+  NoRouteReason _reasonOf(EdgeFunctionFailure failure) {
+    if (failure.status == 404) {
+      _hasStopped = true;
+      return NoRouteReason.failed;
     }
     switch (failure.code) {
-      case 'limit_reached':
-        _pausedUntil = _now().add(walkingRoutePause);
-      case 'no_route' || 'too_far' || 'upstream_down':
-        break;
-      default:
+      case 'not_configured' || 'not_allowed':
         _hasStopped = true;
+      case 'limit_reached':
+        final Duration pause = failure.retryAfter ?? walkingRoutePause;
+        _pausedUntil = _now().add(
+          pause < walkingRouteLongestPause ? pause : walkingRouteLongestPause,
+        );
+        return NoRouteReason.busy;
+      case 'invalid_request':
+        return NoRouteReason.refused;
     }
+    return NoRouteReason.failed;
   }
-}
-
-class _UnaskedCall implements WalkingRouteCall {
-  const _UnaskedCall();
-
-  @override
-  Future<List<WalkingPoint>> get path =>
-      Future<List<WalkingPoint>>.error(const NoWalkingRoute());
-
-  @override
-  void cancel() {}
 }
 
 class _ServerCall implements WalkingRouteCall {
@@ -89,8 +91,7 @@ class _ServerCall implements WalkingRouteCall {
     try {
       return _pathOf(await _call.answer);
     } on EdgeFunctionFailure catch (failure) {
-      _routes._note(failure);
-      throw const NoWalkingRoute();
+      throw NoWalkingRoute(_routes._reasonOf(failure));
     }
   }
 
@@ -102,7 +103,7 @@ class _ServerCall implements WalkingRouteCall {
   static List<WalkingPoint> _pathOf(Object? answer) {
     final Object? path = answer is Map ? answer['path'] : null;
     if (path is! List || path.length < 2) {
-      throw const NoWalkingRoute();
+      throw const NoWalkingRoute(NoRouteReason.failed);
     }
     return <WalkingPoint>[
       for (final Object? point in path)
@@ -112,7 +113,7 @@ class _ServerCall implements WalkingRouteCall {
         ] when latitude.abs() <= 90 && longitude.abs() <= 180)
           (latitude: latitude.toDouble(), longitude: longitude.toDouble())
         else
-          throw const NoWalkingRoute(),
+          throw const NoWalkingRoute(NoRouteReason.failed),
     ];
   }
 }
