@@ -733,7 +733,9 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
       mapVisible: _mapTabVisible && _appInForeground,
       factOpen: !_routeIsCurrent,
       collecting: _collecting,
-      huntRunning: ref.read(huntRunningProvider),
+      // In einer Runde mit Freunden sammelt man weiter wie immer (P126).
+      huntRunning:
+          ref.read(huntRunningProvider) && !ref.read(groupRoundRunningProvider),
       speedInMetersPerSecond: fix.speedInMetersPerSecond,
       factsLoaded: overlay != null,
       accurateEnough: accurateEnough,

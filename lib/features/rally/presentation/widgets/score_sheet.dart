@@ -11,21 +11,28 @@ import 'package:fact_app/features/rally/application/round_actions.dart';
 import 'package:fact_app/features/rally/domain/entities/round_action.dart';
 import 'package:fact_app/features/rally/domain/entities/round_snapshot.dart';
 import 'package:fact_app/features/rally/presentation/widgets/play_parts.dart';
+import 'package:fact_app/features/rally/presentation/widgets/round_people.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 /// Zeigt die Punkte. Liefert die Station, deren Ergebnis man sehen will.
-Future<int?> showScoreSheet(BuildContext context) => showModalBottomSheet<int>(
+/// [onReport] meldet eine Person, `null`: Es gibt keinen Weg dorthin.
+Future<int?> showScoreSheet(
+  BuildContext context, {
+  ValueChanged<RoundMember>? onReport,
+}) => showModalBottomSheet<int>(
   context: context,
   isScrollControlled: true,
   useSafeArea: true,
   backgroundColor: context.factColors.surface,
-  builder: (BuildContext context) => const SafeArea(child: _ScoreSheet()),
+  builder: (BuildContext context) => SafeArea(child: _ScoreSheet(onReport)),
 );
 
 class _ScoreSheet extends ConsumerWidget {
-  const _ScoreSheet();
+  const _ScoreSheet(this.onReport);
+
+  final ValueChanged<RoundMember>? onReport;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -61,6 +68,15 @@ class _ScoreSheet extends ConsumerWidget {
             round: round,
             onOpen: (RoundStation station) => context.pop(station.no),
           ),
+          if (onReport != null && round.present.length > 1)
+            Padding(
+              padding: const EdgeInsets.only(top: 12),
+              child: RoundPeople(
+                present: round.present,
+                strings: strings,
+                onMore: onReport,
+              ),
+            ),
           PlayLink(
             strings.text('common.close'),
             onPressed: () => context.pop(),

@@ -23,9 +23,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// führt „Gruppe“ und den Einladungscode in Koop-Sitzungen. Die Gruppen-Jagd
 /// kommt nach E3 erst nach v1, beide Knöpfe taten beim Antippen nichts (E-127).
 /// Übrig bliebe eine Auswahl mit einer Möglichkeit. Deshalb steht der Kopf der
-/// ersten Seite jetzt direkt über Schwierigkeit, Dauer und Themen. Kommt die
-/// Gruppen-Jagd, kommt die Auswahl davor zurück; sie steht in der Geschichte
-/// dieser Datei vor P50.
+/// ersten Seite jetzt direkt über Schwierigkeit, Dauer und Themen. Mit dem
+/// Schalter `rally` (P126) steht die Auswahl wieder davor, siehe
+/// `lib/app/rally/rally_play_tab.dart`.
 ///
 /// ## Er endet an [onStart]
 ///
@@ -34,11 +34,23 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// entscheidet, was „Starten“ bedeutet.
 class ChallengeSetupView extends ConsumerStatefulWidget {
   /// Erzeugt den Assistenten.
-  const ChallengeSetupView({required this.onStart, this.cityName, super.key});
+  const ChallengeSetupView({
+    required this.onStart,
+    this.cityName,
+    this.onBack,
+    super.key,
+  });
 
   /// Die Stadt für die Jagd, `null` heißt „vor Ort“
   /// (`screen-challenge.jsx:488-490`).
   final String? cityName;
+
+  /// Zurück zur Auswahl „Alleine oder mit Freunden“ (P126). `null`: Es gibt
+  /// sie nicht, der Assistent ist der erste Schritt.
+  final VoidCallback? onBack;
+
+  /// Der Knopf dazu, für Tests.
+  static const Key backKey = Key('challenge-setup-back');
 
   /// `paddingBottom: 120` am äußeren Kasten, `:1658`.
   ///
@@ -126,7 +138,8 @@ class _ChallengeSetupViewState extends ConsumerState<ChallengeSetupView> {
               ChallengeBubble(
                 title: strings.text('tab.challenge'),
                 subtitle: strings.text('challenge.step.time'),
-                step: 1,
+                step: widget.onBack == null ? 1 : 2,
+                totalSteps: widget.onBack == null ? 2 : 3,
               ),
               Padding(
                 padding: ChallengeSetupView.contentPadding,
@@ -159,6 +172,20 @@ class _ChallengeSetupViewState extends ConsumerState<ChallengeSetupView> {
   List<Widget> _blocks(AppStrings strings, FactColors colors) {
     final bool ready = _difficulty != null && _duration != null;
     return _spaced(<Widget>[
+      if (widget.onBack case final VoidCallback back)
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: TextButton(
+            key: ChallengeSetupView.backKey,
+            onPressed: back,
+            style: TextButton.styleFrom(
+              minimumSize: const Size(48, 48),
+              foregroundColor: colors.ink2,
+              textStyle: FactTypography.emphasis.copyWith(fontSize: 14),
+            ),
+            child: Text('‹ ${strings.text('rally.app.back')}'),
+          ),
+        ),
       _hero(strings),
       // `marginBottom: 6`, `:1843`. Der Abstand oben ist der von „Dauer“, weil
       // hier der Kopf darübersteht.

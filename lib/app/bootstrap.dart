@@ -16,6 +16,7 @@ import 'package:fact_app/app/moderation/moderation_composition.dart';
 import 'package:fact_app/app/new_features/new_features.dart';
 import 'package:fact_app/app/onboarding/key_value_tutorial_store.dart';
 import 'package:fact_app/app/onboarding/onboarding_providers.dart';
+import 'package:fact_app/app/rally/rally_composition.dart';
 import 'package:fact_app/app/startup_failure_app.dart';
 import 'package:fact_app/core/diagnostics/diagnostics_providers.dart';
 import 'package:fact_app/core/localization/app_language.dart';
@@ -716,6 +717,9 @@ List<Override> productionOverrides({
     rallyAccountProvider.overrideWith(
       (ref) => ref.watch(authSessionProvider).userId,
     ),
+    // P126: Konto, Fakten und Ortung für die Rallye, und der Server der Runde.
+    // Den gibt es noch nicht, siehe `rally_composition.dart`.
+    ...rallyOverrides(),
     // P09b: je Konto eine eigene Liste, der Gast unter dem Schlüssel der
     // Quelle. Der Kontoschlüssel kommt aus der Sitzung; ein Wechsel liest
     // die Liste des neuen Kontos, nichts vom vorigen bleibt sichtbar.

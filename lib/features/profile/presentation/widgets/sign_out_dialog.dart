@@ -8,18 +8,25 @@ import 'package:go_router/go_router.dart';
 /// „Wirklich abmelden?“, `screen-profil.jsx:2220-2260`, P40.
 ///
 /// Liefert `true` nur nach einem Tipp auf „Abmelden“. Danebentippen und die
-/// Zurück-Geste heißen nein.
-Future<bool> confirmSignOut(BuildContext context, AppStrings strings) async =>
+/// Zurück-Geste heißen nein. [note] sagt, was das Abmelden noch beendet, etwa
+/// eine laufende Runde (P126).
+Future<bool> confirmSignOut(
+  BuildContext context,
+  AppStrings strings, {
+  String? note,
+}) async =>
     await showDialog<bool>(
       context: context,
-      builder: (BuildContext context) => _SignOutDialog(strings: strings),
+      builder: (BuildContext context) =>
+          _SignOutDialog(strings: strings, note: note),
     ) ??
     false;
 
 class _SignOutDialog extends StatelessWidget {
-  const _SignOutDialog({required this.strings});
+  const _SignOutDialog({required this.strings, required this.note});
 
   final AppStrings strings;
+  final String? note;
 
   @override
   Widget build(BuildContext context) {
@@ -55,6 +62,18 @@ class _SignOutDialog extends StatelessWidget {
                   color: colors.ink2,
                 ),
               ),
+              if (note case final String note)
+                Padding(
+                  padding: const EdgeInsets.only(top: 10),
+                  child: Text(
+                    note,
+                    style: FactTypography.bodyEmphasis.copyWith(
+                      fontSize: 15,
+                      height: 1.5,
+                      color: colors.ink,
+                    ),
+                  ),
+                ),
               const SizedBox(height: 22),
               // Untereinander statt nebeneinander wie in der Quelle: bei
               // „Groß“ und 320 px passen beide Beschriftungen sonst nicht in

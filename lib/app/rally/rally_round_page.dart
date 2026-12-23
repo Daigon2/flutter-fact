@@ -1,8 +1,7 @@
 /// Die eigene Runde mit den Bausteinen der anderen Features: Eingabe
 /// (`puzzles`), Fakt und Sammeln (`facts`, `discovery`), Ortung und Karte.
 ///
-/// Nur `lib/app/` darf sie alle sehen (Regel 10). Noch führt kein Weg hierher,
-/// Route und Schalter kommen mit R7.
+/// Nur `lib/app/` darf sie alle sehen (Regel 10).
 library;
 
 import 'package:fact_app/app/rally/rally_station_fact.dart';
@@ -42,6 +41,7 @@ class RallyRoundPage extends ConsumerWidget {
     required this.onOpenFact,
     required this.waitingRoom,
     required this.onCreateAccount,
+    this.onReport,
     super.key,
   });
 
@@ -56,6 +56,9 @@ class RallyRoundPage extends ConsumerWidget {
 
   /// Führt zum Anlegen eines Kontos.
   final VoidCallback onCreateAccount;
+
+  /// Meldet eine Person.
+  final ValueChanged<RoundMember>? onReport;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -89,7 +92,10 @@ class RallyRoundPage extends ConsumerWidget {
       ),
       onClose: onClose,
       onTurnLocationOn: () => _turnLocationOn(ref),
-      onOpenMaps: (RoundPoint point) => _openMaps(context, ref, point),
+      onOpenMaps: (RoundPoint point) => reportDetached(
+        showWayInMaps(context, ref, point),
+        origin: 'app.rally.open_maps',
+      ),
       map: (RoundPoint point) =>
           RallyStationMap(key: ValueKey<RoundPoint>(point), point: point),
       answerInput: (AnswerField field) => PuzzleAnswerInput(
@@ -106,6 +112,7 @@ class RallyRoundPage extends ConsumerWidget {
       ),
       waitingRoom: waitingRoom,
       onCreateAccount: onCreateAccount,
+      onReport: onReport,
     );
   }
 
@@ -145,23 +152,23 @@ class RallyRoundPage extends ConsumerWidget {
           LocationPhase.active:
     }
   }
+}
 
-  static Future<void> _openMaps(
-    BuildContext context,
-    WidgetRef ref,
-    RoundPoint point,
-  ) async {
-    // Vor der Lücke geholt, danach ist der Kontext vielleicht weg.
-    final ScaffoldMessengerState? messenger = ScaffoldMessenger.maybeOf(
-      context,
-    );
-    final String failed = ref
-        .read(appStringsProvider)
-        .text('rally.way.mapsFailed');
-    if (!await ref.read(linkOpenerProvider).open(walkingRouteUri(point))) {
-      messenger
-        ?..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(content: Text(failed)));
-    }
+/// Zeigt den Weg nach [point] in der Karten-App. Klappt das nicht, sagt es ein
+/// kurzer Satz.
+Future<void> showWayInMaps(
+  BuildContext context,
+  WidgetRef ref,
+  RoundPoint point,
+) async {
+  // Vor der Lücke geholt, danach ist der Kontext vielleicht weg.
+  final ScaffoldMessengerState? messenger = ScaffoldMessenger.maybeOf(context);
+  final String failed = ref
+      .read(appStringsProvider)
+      .text('rally.way.mapsFailed');
+  if (!await ref.read(linkOpenerProvider).open(walkingRouteUri(point))) {
+    messenger
+      ?..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(failed)));
   }
 }

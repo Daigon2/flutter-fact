@@ -1112,6 +1112,32 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'round.fail.halfOver':
         'Die Runde ist schon über der Hälfte. Jetzt kann niemand mehr einsteigen.',
     'round.fail.removed': 'Du bist nicht mehr dabei.',
+    'round.own.open.title': 'Eure Runde steht',
+    'round.own.open.body': 'Schon dabei: {n}',
+    'round.own.open.action': 'Zum Warteraum',
+    'round.own.running.body': 'Station {n} von {total}',
+    'round.own.running.done': 'Dein Team hat alle Stationen geschafft.',
+    'round.own.running.action': 'Weiterspielen',
+    'round.own.finished.title': 'Eure Runde ist vorbei',
+    'round.own.finished.body': 'Seht nach, wie ihr abgeschnitten habt.',
+    'round.own.finished.action': 'Ergebnis ansehen',
+    'round.own.cancelled.title': 'Die Runde fällt aus',
+    'round.own.cancelled.action': 'Ansehen',
+    'round.choice.huntRuns':
+        'Deine Schnitzeljagd läuft noch. Hier geht es weiter.',
+    'round.signOut':
+        'Du bist gerade in einer Runde. Mit dem Abmelden verlässt du sie.',
+    'round.report.done': 'Danke, wir sehen uns das an.',
+    'round.report.failed': 'Das ging gerade nicht. Versuch es gleich noch mal.',
+    'round.trial.title': 'Probebetrieb ohne Server',
+    'round.trial.answers':
+        'Richtig ist hier immer die erste Auswahl, beim Kompass Norden und sonst die 7.',
+    'round.trial.addMate': 'Mitspielerin hinzufügen',
+    'round.trial.nobody': 'Gerade passt niemand mehr dazu.',
+    'round.trial.invite': 'Einladung bekommen',
+    'round.trial.invited': 'Dein Code: {code}',
+    'round.trial.noRoute':
+        'Hier gibt es keine Route. Erlaube den Standort oder wähle eine andere Stadt.',
     'round.join.title': 'Deine Freunde warten',
     'round.join.body':
         'Lass dir den Code sagen oder schicken. Er hat fünf Zeichen.',
@@ -2127,6 +2153,32 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'round.fail.halfOver':
         'This round is more than halfway through. Nobody can join any more.',
     'round.fail.removed': 'You’re no longer in this round.',
+    'round.own.open.title': 'Your round is set up',
+    'round.own.open.body': 'Already in: {n}',
+    'round.own.open.action': 'To the waiting room',
+    'round.own.running.body': 'Stop {n} of {total}',
+    'round.own.running.done': 'Your team has finished every stop.',
+    'round.own.running.action': 'Keep playing',
+    'round.own.finished.title': 'Your round is over',
+    'round.own.finished.body': 'See how you did.',
+    'round.own.finished.action': 'See the result',
+    'round.own.cancelled.title': 'The round is off',
+    'round.own.cancelled.action': 'Take a look',
+    'round.choice.huntRuns':
+        'Your scavenger hunt is still on. Pick it up here.',
+    'round.signOut':
+        'You are in a round right now. Signing out takes you out of it.',
+    'round.report.done': 'Thanks, we’ll look into it.',
+    'round.report.failed': 'That didn’t work. Try again in a moment.',
+    'round.trial.title': 'Trial run without a server',
+    'round.trial.answers':
+        'The first choice is always right here. For the compass it is north, for everything else 7.',
+    'round.trial.addMate': 'Add a player',
+    'round.trial.nobody': 'Nobody else can join right now.',
+    'round.trial.invite': 'Get an invitation',
+    'round.trial.invited': 'Your code: {code}',
+    'round.trial.noRoute':
+        'There is no route here. Allow your location or pick another city.',
     'round.join.title': 'Your friends are waiting',
     'round.join.body': 'Ask them for the code. It has five characters.',
     'round.join.code': 'Round code',
