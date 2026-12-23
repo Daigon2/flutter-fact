@@ -47,6 +47,7 @@ class FloatingTabBar extends ConsumerWidget {
   const FloatingTabBar({
     required this.current,
     required this.onSelected,
+    this.marked = const <ShellTab>{},
     super.key,
   });
 
@@ -99,6 +100,13 @@ class FloatingTabBar extends ConsumerWidget {
 
   /// Kennung der Linse, für Tests.
   static const Key lensKey = Key('tab-bar-lens');
+
+  /// Kennung des Punkts, für Tests.
+  static const Key dotKey = Key('tab-bar-dot');
+
+  /// Tabs mit etwas Neuem: ein Punkt am Symbol und ein Wort im Screenreader
+  /// (P129d).
+  final Set<ShellTab> marked;
 
   /// Der gerade aktive Tab.
   final ShellTab current;
@@ -203,6 +211,16 @@ class FloatingTabBar extends ConsumerWidget {
                                       child: _TabButton(
                                         tab: tab,
                                         label: strings.text(tab.labelKey),
+                                        newsLabel: marked.contains(tab)
+                                            ? strings.text(
+                                                'comments.newsAria',
+                                                params: <String, String>{
+                                                  'tab': strings.text(
+                                                    tab.labelKey,
+                                                  ),
+                                                },
+                                              )
+                                            : null,
                                         labelScaler: labelScaler,
                                         isActive: tab == current,
                                         isDark: isDark,
@@ -276,6 +294,7 @@ class _TabButton extends StatelessWidget {
   const _TabButton({
     required this.tab,
     required this.label,
+    required this.newsLabel,
     required this.labelScaler,
     required this.isActive,
     required this.isDark,
@@ -285,6 +304,9 @@ class _TabButton extends StatelessWidget {
 
   final ShellTab tab;
   final String label;
+
+  /// Ansage samt Neuem, `null` ohne Punkt.
+  final String? newsLabel;
 
   /// Für alle vier gleich, siehe [_labelScaler].
   final TextScaler labelScaler;
@@ -317,7 +339,7 @@ class _TabButton extends StatelessWidget {
         // sichtbare Beschriftung ist dort `aria-hidden`.
         button: true,
         selected: isActive,
-        label: label,
+        label: newsLabel ?? label,
         excludeSemantics: true,
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,
@@ -345,12 +367,33 @@ class _TabButton extends StatelessWidget {
                       // Linse der Glas-Leiste trägt die Hervorhebung.
                       width: 42,
                       height: 30,
-                      child: Center(
-                        child: ShellTabIcon(
-                          tab: tab,
-                          isActive: isActive,
-                          color: foreground,
-                        ),
+                      child: Stack(
+                        alignment: Alignment.center,
+                        children: <Widget>[
+                          ShellTabIcon(
+                            tab: tab,
+                            isActive: isActive,
+                            color: foreground,
+                          ),
+                          if (newsLabel != null)
+                            Positioned(
+                              top: 1,
+                              right: 4,
+                              child: Container(
+                                key: FloatingTabBar.dotKey,
+                                width: 10,
+                                height: 10,
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  color: colors.redFill,
+                                  border: Border.all(
+                                    color: colors.surface2,
+                                    width: 1.5,
+                                  ),
+                                ),
+                              ),
+                            ),
+                        ],
                       ),
                     ),
                   ),

@@ -17,6 +17,10 @@ final moderationSignedInProvider = Provider<bool>(
   (ref) => ref.watch(moderationAccountProvider) != null,
 );
 
+/// Ob ein Block auch Kommentare ausblendet, die App also welche zeigt (P129).
+/// Nur dann nennen die Sätze sie.
+final moderationCoversCommentsProvider = Provider<bool>((ref) => false);
+
 /// Lädt neu, was ein Block ausblendet. Fakten und Rangliste gehören anderen
 /// Features, `bootstrap()` setzt deshalb die Verdrahtung ein.
 final moderationReloadProvider = Provider<void Function(BlockScope)>(

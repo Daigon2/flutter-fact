@@ -31,6 +31,9 @@ import 'package:fact_app/features/collection/application/library_providers.dart'
 import 'package:fact_app/features/collection/data/repositories/key_value_last_city_count_store.dart';
 import 'package:fact_app/features/collection/data/repositories/key_value_last_read_store.dart';
 import 'package:fact_app/features/collection/domain/entities/last_read.dart';
+import 'package:fact_app/features/comments/application/comment_providers.dart';
+import 'package:fact_app/features/comments/domain/repositories/comment_repository.dart';
+import 'package:fact_app/features/comments/domain/repositories/comment_review_repository.dart';
 import 'package:fact_app/features/creator/application/creator_providers.dart';
 import 'package:fact_app/features/daily/application/daily_providers.dart';
 import 'package:fact_app/features/daily/data/key_value_daily_guest_store.dart';
@@ -302,6 +305,48 @@ void main() {
       await container.read(allFactsProvider.future);
 
       expect(loads, 2);
+    });
+
+    test('P129: ohne Schalter fragt niemand nach Kommentaren, mit ihm geht es '
+        'an Supabase', () {
+      final off = ProviderContainer(overrides: _overrides());
+      addTearDown(off.dispose);
+      expect(
+        off.read(commentRepositoryProvider),
+        same(unavailableCommentRepository),
+      );
+      expect(
+        off.read(commentReviewRepositoryProvider),
+        same(unavailableCommentReviewRepository),
+      );
+
+      final on = ProviderContainer(
+        overrides: [
+          ..._overrides(),
+          newFeaturesProvider.overrideWithValue(<NewFeature>{
+            NewFeature.comments,
+          }),
+          supabaseConfigProvider.overrideWithValue(
+            const SupabaseConfig(url: '', publishableKey: ''),
+          ),
+        ],
+      );
+      addTearDown(on.dispose);
+      for (final Object Function() read in <Object Function()>[
+        () => on.read(commentRepositoryProvider),
+        () => on.read(commentReviewRepositoryProvider),
+      ]) {
+        expect(
+          read,
+          throwsA(
+            isA<Object>().having(
+              (error) => error.toString(),
+              'toString',
+              contains('Supabase ist nicht konfiguriert'),
+            ),
+          ),
+        );
+      }
     });
 
     test('P84: bindet moderationRepositoryProvider an Supabase', () {

@@ -19,6 +19,7 @@ import 'package:fact_app/features/challenges/data/key_value_active_hunt_store.da
 import 'package:fact_app/features/collection/application/collection_sync.dart';
 import 'package:fact_app/features/collection/data/repositories/key_value_last_city_count_store.dart';
 import 'package:fact_app/features/collection/data/repositories/key_value_last_read_store.dart';
+import 'package:fact_app/features/comments/data/key_value_comment_stores.dart';
 import 'package:fact_app/features/creator/data/key_value_creator_draft_store.dart';
 import 'package:fact_app/features/daily/data/key_value_daily_zone_version_store.dart';
 import 'package:fact_app/features/daily/data/key_value_trip_wishlist_store.dart';
@@ -92,6 +93,8 @@ List<String> accountScopedKeys(String userId) => <String>[
   KeyValueCreatorDraftStore.discardedKeyFor(userId),
   // P118: verworfene Entwürfe ohne Nummer, mit ihrem Text.
   KeyValueCreatorDraftStore.lostSavesKeyFor(userId),
+  // P129: angefangene Kommentare des Kontos. Die des Gastes bleiben.
+  KeyValueCommentDraftStore.storageKeyFor(userId),
   // P125, E-434: Vorschlag oder Rundgang, darin steht ein Startpunkt.
   KeyValueActiveTourStore.storageKeyFor(userId),
 ];

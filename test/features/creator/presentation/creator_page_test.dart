@@ -1062,6 +1062,36 @@ void main() {
     });
   }
 
+  testWidgets('Meine Geschichten: Neues steht in der Zeile, zu der es '
+      'gehört (P129d)', (tester) async {
+    phone.server.list = <MySubmission>[
+      for (final String id in <String>['s1', 's2'])
+        MySubmission(
+          id: id,
+          state: SubmissionState.approved,
+          createdAt: DateTime.utc(2026, 12, 19),
+          title: 'T $id',
+        ),
+    ];
+    await phone.pump(
+      tester,
+      child: MyStoriesSection(
+        onOpen: (_) {},
+        onRevise: (_) {},
+        onContinue: (_) {},
+        newsOf: (String id) => id == 's1' ? '2 neue Kommentare' : null,
+      ),
+    );
+    expect(
+      find.descendant(
+        of: find.byKey(MyStoriesSection.rowKey('s1')),
+        matching: find.text('2 neue Kommentare'),
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('2 neue Kommentare'), findsOneWidget);
+  });
+
   testWidgets('Meine Geschichten: jeder Zustand mit eigenem Wort', (
     tester,
   ) async {

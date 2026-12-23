@@ -169,6 +169,37 @@ void main() {
     );
   });
 
+  // E6, E-447: der Server zählt Codepunkte, das Feld zählte sichtbare Zeichen.
+  testWidgets('eine Begründung über 500 Codepunkte geht nicht hinaus', (
+    tester,
+  ) async {
+    await pump(tester, target: const StoryTarget(42));
+    await tester.tap(find.byKey(ModerationActions.reportButtonKey));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Werbung oder Spam'));
+
+    Future<void> send(String details) async {
+      await tester.enterText(
+        find.byKey(ModerationActions.detailsFieldKey),
+        details,
+      );
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.byKey(ModerationActions.sendButtonKey));
+      await tester.tap(find.byKey(ModerationActions.sendButtonKey));
+      await tester.pumpAndSettle();
+    }
+
+    // 101 Familien sind 101 sichtbare Zeichen und 505 Codepunkte.
+    const String family = '\u{1F468}\u200D\u{1F469}\u200D\u{1F467}';
+    expect(family.runes, hasLength(5));
+    await send(family * 101);
+    expect(repository.reports, isEmpty);
+    expect(find.text('505/500'), findsOneWidget);
+
+    await send(family * 100);
+    expect(repository.reports.single.$3, family * 100);
+  });
+
   testWidgets('Blockieren fragt erst und meldet den Block danach', (
     tester,
   ) async {

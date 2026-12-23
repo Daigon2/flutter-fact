@@ -781,6 +781,155 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'moderation.error.gone': 'Das gibt es nicht mehr.',
     'moderation.error.unavailable':
         'Das hat nicht geklappt. Prüf deine Verbindung und versuch es noch einmal.',
+    // Kommentare und Herzen (P129), hinter dem Schalter `comments`. Vorläufig,
+    // bis Janek darübergelesen hat (nv1-kommentare-faelle.md, Abschnitt 3).
+    'comments.empty': 'Warst du dort? Erzähl, was dir aufgefallen ist.',
+    'comments.all': 'Alle {n} Kommentare',
+    'comments.coinsHint': '2 Coins, sobald dein Kommentar erscheint.',
+    'comments.pending': 'Wird noch geprüft. Bis dahin siehst nur du ihn.',
+    'comments.live': 'Dein Kommentar ist jetzt für alle zu lesen.',
+    'comments.credited.one': '+{n} Coin',
+    'comments.credited.other': '+{n} Coins',
+    'comments.rejected': 'Nicht veröffentlicht',
+    'comments.rejectedBecause': 'Nicht veröffentlicht: {reason}',
+    'comments.removed': 'Entfernt',
+    'comments.removedBecause': 'Entfernt: {reason}',
+    'comments.visible': 'Für alle zu lesen',
+    'comments.appeal': 'Siehst du das anders? Schreib an {address}.',
+    'comments.reason.offensive': 'Beleidigend',
+    'comments.reason.sexual': 'Sexueller Inhalt',
+    'comments.reason.violence': 'Gewalt',
+    'comments.reason.spam': 'Werbung',
+    'comments.reason.personal_data': 'Private Angaben über andere',
+    'comments.reason.impersonation': 'Gibt sich als jemand anderes aus',
+    'comments.reason.off_topic': 'Hat nichts mit dem Ort zu tun',
+    'comments.reason.outdated':
+        'Ist inzwischen überholt, danke für den Hinweis',
+    'comments.reason.spoiler': 'Verrät ein Rätsel',
+    'comments.reason.other': 'Anderer Grund',
+    'comments.failure.notCollected':
+        'Sammle die Geschichte zuerst, dann kannst du schreiben.',
+    'comments.failure.syncing':
+        'Deine Sammlung wird noch abgeglichen. Gleich kannst du schreiben.',
+    'comments.failure.usernameRequired':
+        'Kommentare stehen unter deinem Benutzernamen. Such dir zuerst einen aus.',
+    'comments.failure.factArchived':
+        'Diese Geschichte ist archiviert. Neue Kommentare gehen nicht mehr.',
+    'comments.failure.link':
+        'Links gehen hier nicht. Schreib es bitte in eigenen Worten.',
+    'comments.failure.repeated': 'Das hast du gerade schon geschrieben.',
+    'comments.failure.factLimit':
+        'Drei Kommentare je Geschichte sind die Grenze. Lösch einen, dann ist wieder Platz.',
+    'comments.failure.dayLimit':
+        'Zehn Kommentare am Tag sind die Grenze. Weiter geht es {time}.',
+    'comments.failure.dayLimitLater':
+        'Zehn Kommentare am Tag sind die Grenze. Morgen geht es weiter.',
+    'comments.failure.paused':
+        'Drei deiner Kommentare mussten wir ablehnen. Ab {date} kannst du wieder schreiben.',
+    'comments.failure.pausedLater':
+        'Drei deiner Kommentare mussten wir ablehnen. Du kannst gerade nichts Neues schreiben.',
+    'comments.failure.offline': 'Kein Netz. Dein Text bleibt hier stehen.',
+    'comments.failure.unclear':
+        'Wir wissen noch nicht, ob dein Kommentar angekommen ist.',
+    'comments.failure.accountRequired':
+        'Du bist nicht mehr angemeldet. Dein Text bleibt hier stehen.',
+    'comments.failure.factUnavailable': 'Diese Geschichte gibt es nicht mehr.',
+    'comments.failure.disabled': 'Kommentare sind gerade abgeschaltet.',
+    'comments.failure.badLength': 'Ein Kommentar hat höchstens 500 Zeichen.',
+    'comments.failure.unexpected':
+        'Das hat nicht geklappt. Versuch es bitte noch einmal.',
+    'comments.loadFailed': 'Kommentare brauchen Netz.',
+    'comments.listFailed': 'Das ließ sich nicht laden. Prüf deine Verbindung.',
+    'comments.today': 'heute um {time}',
+    'comments.tomorrow': 'morgen um {time}',
+    'comments.retry': 'Noch einmal',
+    'comments.sendAgain': 'Noch einmal senden',
+    'comments.counterAria': '{n} von {max} Zeichen',
+    'comments.delete': 'Löschen',
+    'comments.deleteTitle': 'Kommentar löschen?',
+    'comments.deleteBody': 'Das lässt sich nicht rückgängig machen.',
+    'comments.deleteFailed':
+        'Der Kommentar ist noch da. Prüf deine Verbindung und versuch es noch einmal.',
+    'comments.nameHidden': 'Name ausgeblendet',
+    'comments.you': 'Du',
+    'comments.storyAuthor': 'Hat die Geschichte geschrieben',
+    'comments.more': 'Mehr anzeigen',
+    'comments.less': 'Weniger anzeigen',
+    'comments.options': 'Melden oder blockieren: {name}',
+    'comments.language.de': 'auf Deutsch',
+    'comments.language.en': 'auf Englisch',
+    'comments.minutesAgo.one': 'vor {n} Minute',
+    'comments.minutesAgo.other': 'vor {n} Minuten',
+    'comments.hoursAgo.one': 'vor {n} Stunde',
+    'comments.hoursAgo.other': 'vor {n} Stunden',
+    'comments.daysAgo.one': 'vor {n} Tag',
+    'comments.daysAgo.other': 'vor {n} Tagen',
+    'comments.likeFailed':
+        'Das Herz ist nicht angekommen. Versuch es noch einmal.',
+    'comments.likeLimit':
+        'Für heute sind es genug Herzen. Morgen geht es weiter.',
+    'comments.likeGone': 'Dieser Geschichte kannst du kein Herz mehr geben.',
+    'comments.mine.title': 'Meine Kommentare',
+    'comments.mine.empty': 'Du hast noch nichts geschrieben.',
+    'comments.mine.signedOut':
+        'Melde dich an, dann siehst du hier deine Kommentare.',
+    'comments.mine.storyGone': 'Geschichte nicht mehr verfügbar',
+    'comments.news.one': '{n} neuer Kommentar',
+    'comments.news.other': '{n} neue Kommentare',
+    'comments.newsAria': '{tab}, neue Kommentare',
+    'comments.review.title': 'Kommentare prüfen',
+    'comments.review.pending': 'Wartend',
+    'comments.review.reported': 'Gemeldet',
+    'comments.review.unchecked': 'Nicht angesehen',
+    'comments.review.refused': 'Abgelehnt',
+    'comments.review.empty': 'Hier ist gerade nichts zu tun.',
+    'comments.review.notAllowed': 'Diese Seite ist nur für die Moderation.',
+    'comments.review.notReady':
+        'Die Prüfseite ist auf dem Server noch nicht freigeschaltet.',
+    'comments.review.approve': 'Freigeben',
+    'comments.review.reject': 'Ablehnen',
+    'comments.review.remove': 'Entfernen',
+    'comments.review.check': 'Angesehen',
+    'comments.review.restore': 'Doch zeigen',
+    'comments.review.rejectTitle': 'Kommentar ablehnen',
+    'comments.review.removeTitle': 'Kommentar entfernen',
+    'comments.review.reasonIntro':
+        'Die Person sieht den Grund unter „Meine Kommentare“.',
+    'comments.review.note': 'Notiz an die Person, sie liest das',
+    'comments.review.noteNeeded': 'Bei „Anderer Grund“ braucht es eine Notiz.',
+    'comments.review.hits': 'Prüfliste: {words}',
+    'comments.review.refusals.one': '{n} Ablehnung in 90 Tagen',
+    'comments.review.refusals.other': '{n} Ablehnungen in 90 Tagen',
+    'comments.review.reports.one': '{n} offene Meldung',
+    'comments.review.reports.other': '{n} offene Meldungen',
+    'comments.review.deleted':
+        'Inzwischen von der Person gelöscht. So stand es in der Meldung:',
+    'comments.review.unnamed': 'Ohne Benutzernamen',
+    'comments.review.conflict': 'Schon entschieden. Die Liste ist neu geladen.',
+    'comments.review.unclear':
+        'Wir wissen nicht, ob das angekommen ist. Tipp noch einmal, es zählt nur einmal.',
+    'comments.name.title': 'Dein Benutzername',
+    'comments.name.body':
+        'Unter diesem Namen lesen andere deine Kommentare. Du kannst ihn nur einmal wählen.',
+    'comments.name.save': 'Namen nehmen',
+    'comments.name.failed':
+        'Der Name ließ sich nicht speichern. Prüf deine Verbindung und versuch es noch einmal.',
+    'moderation.blockCommentBody':
+        'Du siehst keine Kommentare von {name} mehr, und {name} verschwindet aus deiner Rangliste. {name} erfährt davon nichts.',
+    'moderation.reportCommentTitle': 'Kommentar melden',
+    'moderation.blockUnnamedTitle': 'Person blockieren?',
+    'moderation.blockUnnamedBody':
+        'Du siehst keine Kommentare dieser Person mehr, und sie verschwindet aus deiner Rangliste. Sie erfährt davon nichts.',
+    'moderation.blockedUnnamed': 'Die Person ist blockiert.',
+    'comments.appealSubject': 'Mein Kommentar {id}',
+    'moderation.blockPlayerBodyWithComments':
+        '{name} verschwindet aus deiner Rangliste, und Spielerkarte und Kommentare siehst du nicht mehr. {name} erfährt davon nichts.',
+    'moderation.blocks.playerScopeWithComments':
+        'In Rangliste und Kommentaren ausgeblendet',
+    'moderation.blocks.liftPlayerBodyWithComments':
+        'Du siehst diese Person dann wieder in der Rangliste und auch ihre Kommentare.',
+    'comments.name.hint':
+        '3 bis 24 Zeichen: Buchstaben ohne Umlaute, Ziffern und _',
     // Namensfilter (P84): der Server lehnt den Namen ab (23514).
     'username.notAllowed': 'Nicht erlaubt',
     // P83: Pflichtangaben. Die PWA versteckt das Impressum
@@ -1377,6 +1526,147 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'moderation.error.gone': 'This no longer exists.',
     'moderation.error.unavailable':
         "That didn't work. Check your connection and try again.",
+    'comments.empty': 'Have you been there? Tell us what you noticed.',
+    'comments.all': 'All {n} comments',
+    'comments.coinsHint': '2 coins once your comment is live.',
+    'comments.pending': 'Being checked. Until then only you can see it.',
+    'comments.live': 'Everyone can read your comment now.',
+    'comments.credited.one': '+{n} coin',
+    'comments.credited.other': '+{n} coins',
+    'comments.rejected': 'Not published',
+    'comments.rejectedBecause': 'Not published: {reason}',
+    'comments.removed': 'Removed',
+    'comments.removedBecause': 'Removed: {reason}',
+    'comments.visible': 'Everyone can read it',
+    'comments.appeal': 'Think we got it wrong? Write to {address}.',
+    'comments.reason.offensive': 'Offensive',
+    'comments.reason.sexual': 'Sexual content',
+    'comments.reason.violence': 'Violence',
+    'comments.reason.spam': 'Advertising',
+    'comments.reason.personal_data': 'Private details about others',
+    'comments.reason.impersonation': 'Impersonation',
+    'comments.reason.off_topic': 'Not about this place',
+    'comments.reason.outdated': 'Out of date by now, thanks for the pointer',
+    'comments.reason.spoiler': 'Gives away a puzzle',
+    'comments.reason.other': 'Another reason',
+    'comments.failure.notCollected':
+        'Collect the story first, then you can comment.',
+    'comments.failure.syncing':
+        'Your collection is still syncing. You can comment in a moment.',
+    'comments.failure.usernameRequired':
+        'Comments appear under your username. Pick one first.',
+    'comments.failure.factArchived':
+        'This story is archived. It takes no new comments.',
+    'comments.failure.link':
+        "Links aren't allowed here. Please use your own words.",
+    'comments.failure.repeated': "You've just written that already.",
+    'comments.failure.factLimit':
+        'Three comments per story is the limit. Delete one to make room.',
+    'comments.failure.dayLimit':
+        'Ten comments a day is the limit. You can go on {time}.',
+    'comments.failure.dayLimitLater':
+        'Ten comments a day is the limit. You can go on tomorrow.',
+    'comments.failure.paused':
+        'We had to turn down three of your comments. You can write again from {date}.',
+    'comments.failure.pausedLater':
+        "We had to turn down three of your comments. You can't write new ones right now.",
+    'comments.failure.offline': "You're offline. Your text stays here.",
+    'comments.failure.unclear':
+        "We don't know yet whether your comment arrived.",
+    'comments.failure.accountRequired':
+        "You're no longer signed in. Your text stays here.",
+    'comments.failure.factUnavailable': 'This story no longer exists.',
+    'comments.failure.disabled': 'Comments are switched off right now.',
+    'comments.failure.badLength': 'A comment can have up to 500 characters.',
+    'comments.failure.unexpected': "That didn't work. Please try again.",
+    'comments.loadFailed': 'Comments need a connection.',
+    'comments.listFailed': "This couldn't be loaded. Check your connection.",
+    'comments.today': 'today at {time}',
+    'comments.tomorrow': 'tomorrow at {time}',
+    'comments.retry': 'Try again',
+    'comments.sendAgain': 'Send again',
+    'comments.counterAria': '{n} of {max} characters',
+    'comments.delete': 'Delete',
+    'comments.deleteTitle': 'Delete this comment?',
+    'comments.deleteBody': "You can't undo this.",
+    'comments.deleteFailed':
+        'The comment is still there. Check your connection and try again.',
+    'comments.nameHidden': 'Name hidden',
+    'comments.you': 'You',
+    'comments.storyAuthor': 'Wrote this story',
+    'comments.more': 'Show more',
+    'comments.less': 'Show less',
+    'comments.options': 'Report or block: {name}',
+    'comments.language.de': 'in German',
+    'comments.language.en': 'in English',
+    'comments.minutesAgo.one': '{n} minute ago',
+    'comments.minutesAgo.other': '{n} minutes ago',
+    'comments.hoursAgo.one': '{n} hour ago',
+    'comments.hoursAgo.other': '{n} hours ago',
+    'comments.daysAgo.one': '{n} day ago',
+    'comments.daysAgo.other': '{n} days ago',
+    'comments.likeFailed': "Your like didn't arrive. Please try again.",
+    'comments.likeLimit':
+        "That's enough likes for today. You can go on tomorrow.",
+    'comments.likeGone': 'You can no longer like this story.',
+    'comments.mine.title': 'My comments',
+    'comments.mine.empty': "You haven't written anything yet.",
+    'comments.mine.signedOut': 'Sign in to see your comments here.',
+    'comments.mine.storyGone': 'Story no longer available',
+    'comments.news.one': '{n} new comment',
+    'comments.news.other': '{n} new comments',
+    'comments.newsAria': '{tab}, new comments',
+    'comments.review.title': 'Review comments',
+    'comments.review.pending': 'Waiting',
+    'comments.review.reported': 'Reported',
+    'comments.review.unchecked': 'Not looked at',
+    'comments.review.refused': 'Turned down',
+    'comments.review.empty': 'Nothing to do here right now.',
+    'comments.review.notAllowed': 'This page is for moderators only.',
+    'comments.review.notReady': "The review page isn't switched on yet.",
+    'comments.review.approve': 'Approve',
+    'comments.review.reject': 'Turn down',
+    'comments.review.remove': 'Remove',
+    'comments.review.check': 'Looked at',
+    'comments.review.restore': 'Show after all',
+    'comments.review.rejectTitle': 'Turn down comment',
+    'comments.review.removeTitle': 'Remove comment',
+    'comments.review.reasonIntro':
+        'The person sees the reason under “My comments”.',
+    'comments.review.note': 'Note to the person, they will read it',
+    'comments.review.noteNeeded': '“Another reason” needs a note.',
+    'comments.review.hits': 'Word list: {words}',
+    'comments.review.refusals.one': '{n} turned down in 90 days',
+    'comments.review.refusals.other': '{n} turned down in 90 days',
+    'comments.review.reports.one': '{n} open report',
+    'comments.review.reports.other': '{n} open reports',
+    'comments.review.deleted':
+        'Deleted by the person since. This is what was reported:',
+    'comments.review.unnamed': 'No username',
+    'comments.review.conflict': 'Already decided. The list has been reloaded.',
+    'comments.review.unclear':
+        "We don't know whether this arrived. Tap again, it only counts once.",
+    'comments.name.title': 'Your username',
+    'comments.name.body':
+        'Others will see your comments under this name. You can only pick it once.',
+    'comments.name.save': 'Use this name',
+    'comments.name.failed':
+        "The name couldn't be saved. Check your connection and try again.",
+    'moderation.blockCommentBody':
+        "You won't see comments by {name} any more, and {name} disappears from your leaderboard. {name} won't be told.",
+    'moderation.reportCommentTitle': 'Report comment',
+    'moderation.blockUnnamedTitle': 'Block this person?',
+    'moderation.blockUnnamedBody':
+        "You won't see comments by this person any more, and they disappear from your leaderboard. They won't be told.",
+    'moderation.blockedUnnamed': 'The person is blocked.',
+    'comments.appealSubject': 'My comment {id}',
+    'moderation.blockPlayerBodyWithComments':
+        "{name} disappears from your leaderboard and you won't see their player card or comments any more. {name} won't be told.",
+    'moderation.blocks.playerScopeWithComments':
+        'Hidden from your leaderboard and comments',
+    'moderation.blocks.liftPlayerBodyWithComments':
+        "You'll see this person on the leaderboard again, and their comments too.",
+    'comments.name.hint': '3 to 24 characters: letters, digits and _',
     'username.notAllowed': 'Not allowed',
     'profil.support': 'Help and contact',
     'profil.supportOpenFailed':
