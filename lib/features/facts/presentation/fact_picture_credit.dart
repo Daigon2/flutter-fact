@@ -1,3 +1,4 @@
+import 'package:fact_app/core/localization/app_language.dart';
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/widgets/picture_credit.dart';
 import 'package:fact_app/core/widgets/picture_credit_labels.dart';
@@ -24,8 +25,16 @@ PictureCredit? factPictureCreditOf(FactMedia media, AppStrings strings) {
     author: author,
     licenseName: license == null ? null : licenseNameIn(license, strings),
     licenseUrl: license == null ? null : licenseAddressOf(license),
-    // `BoxFit.cover` und die Vorschau.
-    changes: strings.text('cityintro.credit.changes'),
+    changes: <String>[
+      ?media
+          .textFor(
+            strings.language.code,
+            fallbackLanguageCode: AppLanguage.fallback.code,
+          )
+          .changes,
+      // `BoxFit.cover` und die Vorschau.
+      strings.text('cityintro.credit.changes'),
+    ].join(', '),
     sourceLabel: source == null ? null : sourceLabelOf(source, strings),
     sourceUrl: source,
   );

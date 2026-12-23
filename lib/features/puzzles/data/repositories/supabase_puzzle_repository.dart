@@ -9,12 +9,13 @@ import 'package:fact_app/features/puzzles/domain/failures/puzzle_failure.dart';
 import 'package:fact_app/features/puzzles/domain/repositories/picture_puzzle_repository.dart';
 import 'package:fact_app/features/puzzles/domain/repositories/puzzle_repository.dart';
 import 'package:fact_app/kernel/puzzle_difficulty.dart';
+import 'package:fact_app/services/supabase/stored_picture_address.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 /// Rätsel über die RPCs aus P13 und P15.
 ///
-/// Bildrätsel kommen über eine eigene Funktion. Es gibt sie auf dem Server erst
-/// nach D47, der Vertrag steht in `docs/rebuild/nv1-fotos.md` unter 4e.
+/// Bildrätsel kommen über eine eigene Funktion aus
+/// `20261223140000_editorial_pictures.sql` (P128, D47).
 class SupabasePuzzleRepository
     implements PuzzleRepository, PicturePuzzleRepository {
   /// Erzeugt den Adapter.
@@ -237,7 +238,7 @@ class SupabasePuzzleRepository
   }
 
   /// Ein Rätsel mit Bild, nur vollständig und nur, wenn die App es kann.
-  static Puzzle? _picturePuzzle(Map<String, Object?> row) {
+  Puzzle? _picturePuzzle(Map<String, Object?> row) {
     final PuzzleImage? image = _image(row['image']);
     final bool asksForSpot = row['evaluation_type'] == 'region';
     final bool canAnswer = asksForSpot
@@ -276,12 +277,12 @@ class SupabasePuzzleRepository
         final Object? kind => _typedKinds.contains(kind),
       };
 
-  static PuzzleImage? _image(Object? raw) {
+  PuzzleImage? _image(Object? raw) {
     if (raw is! Map<String, Object?>) {
       return null;
     }
-    final Uri? small = _webAddress(raw['small']);
-    final Uri? large = _webAddress(raw['large']);
+    final Uri? small = storedPictureAddress(_client, raw['small']);
+    final Uri? large = storedPictureAddress(_client, raw['large']);
     final Object? width = raw['width'];
     final Object? height = raw['height'];
     final String? altText = _filled(raw['alt_text']);
@@ -372,7 +373,6 @@ class SupabasePuzzleRepository
         code: code,
         stackTrace: s,
       ),
-      // Der Wortlaut ist unser Vorschlag für D47.
       ('55000', 'puzzle answer route already chosen') => PuzzleOtherRouteChosen(
         freeAtUtc: DateTime.tryParse('${error.details}')?.toUtc(),
         code: code,

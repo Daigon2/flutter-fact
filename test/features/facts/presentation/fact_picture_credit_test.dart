@@ -3,6 +3,7 @@ import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/widgets/picture_credit.dart';
 import 'package:fact_app/core/widgets/picture_credit_labels.dart';
 import 'package:fact_app/features/facts/domain/entities/fact_media.dart';
+import 'package:fact_app/features/facts/domain/entities/then_and_now.dart';
 import 'package:fact_app/features/facts/presentation/fact_picture_credit.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -76,6 +77,29 @@ void main() {
     expect(credit.licenseName, isNull);
     expect(credit.sourceLabel, 'Quelle: Wikipedia');
   });
+
+  test(
+    'die Änderungen der Redaktion stehen in der Sprache der App (E-542)',
+    () {
+      const FactMedia media = FactMedia(
+        license: 'CC BY-SA 4.0',
+        texts: <String, PlacePictureText>{
+          'de': PlacePictureText(changes: 'entzerrt'),
+          'en': PlacePictureText(changes: 'straightened'),
+        },
+      );
+      for (final (AppLanguage language, String note) in <(AppLanguage, String)>[
+        (AppLanguage.de, 'entzerrt'),
+        (AppLanguage.en, 'straightened'),
+      ]) {
+        final AppStrings strings = AppStrings.of(language);
+        expect(
+          factPictureCreditOf(media, strings)!.changes,
+          '$note, ${strings.text('cityintro.credit.changes')}',
+        );
+      }
+    },
+  );
 
   test('ohne jede Angabe gibt es keinen Nachweis', () {
     expect(

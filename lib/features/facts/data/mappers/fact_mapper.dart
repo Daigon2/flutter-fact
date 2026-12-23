@@ -3,6 +3,7 @@ import 'package:fact_app/features/facts/data/mappers/raw_record_reader.dart';
 import 'package:fact_app/features/facts/domain/entities/fact.dart';
 import 'package:fact_app/features/facts/domain/entities/fact_media.dart';
 import 'package:fact_app/features/facts/domain/entities/fact_puzzle.dart';
+import 'package:fact_app/features/facts/domain/entities/then_and_now.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_city.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_coordinates.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_defect.dart';
@@ -357,11 +358,39 @@ class FactMapper {
       attribution: media.optionalString('attribution'),
       year: media.optionalInt('year'),
       provenance: media.optionalString('source'),
+      texts: _readMediaTexts(media),
     );
     for (final defect in media.defects) {
       reader.recordDefect('hint_media.${defect.field}', defect.encounteredType);
     }
     return result.isEmpty ? null : result;
+  }
+
+  /// `hint_media.texts`, dieselbe Form wie in `get_fact_media` (P128, E-542).
+  static Map<String, PlacePictureText> _readMediaTexts(RawRecordReader media) {
+    final Map<Object?, Object?>? languages = media.optionalObject('texts');
+    final Map<String, PlacePictureText> texts = <String, PlacePictureText>{};
+    for (final MapEntry<Object?, Object?>(:key, :value)
+        in (languages ?? const <Object?, Object?>{}).entries) {
+      if (value is! Map<Object?, Object?>) {
+        media.recordDefect('texts.$key', RawRecordReader.typeNameOf(value));
+        continue;
+      }
+      final RawRecordReader text = RawRecordReader(value);
+      texts['$key'] = PlacePictureText(
+        year: text.optionalString('year_label'),
+        altText: text.optionalString('alt_text'),
+        caption: text.optionalString('caption'),
+        changes: text.optionalString('changes_note'),
+      );
+      for (final defect in text.defects) {
+        media.recordDefect(
+          'texts.$key.${defect.field}',
+          defect.encounteredType,
+        );
+      }
+    }
+    return Map<String, PlacePictureText>.unmodifiable(texts);
   }
 
   /// `_i18n`.

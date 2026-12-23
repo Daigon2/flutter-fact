@@ -10,11 +10,13 @@ library;
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:fact_app/core/localization/app_language.dart';
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/features/collection/presentation/library_reader_look.dart';
 import 'package:fact_app/features/collection/presentation/widgets/library_whole_word_text.dart';
 import 'package:fact_app/features/facts/domain/entities/fact_media.dart';
+import 'package:fact_app/features/facts/domain/entities/then_and_now.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -23,7 +25,7 @@ import 'package:go_router/go_router.dart';
 /// Der Nachweis steht ungekürzt da und nennt die Lizenz, sonst fehlte bei
 /// Bildern unter Creative Commons eine Pflichtangabe (E-268). Der Ersatzname
 /// ist der der Akte.
-String libraryStoryImageCredit(FactMedia media) {
+String libraryStoryImageCredit(FactMedia media, PlacePictureText text) {
   String? given(String? value) =>
       value == null || value.trim().isEmpty ? null : value.trim();
 
@@ -36,7 +38,7 @@ String libraryStoryImageCredit(FactMedia media) {
     if (license != null && license.toLowerCase() != 'unknown') license,
   ].join(', ');
   return <String>[
-    ?given(media.caption),
+    ?given(text.caption),
     if (rights.isNotEmpty) rights,
   ].join(' · ');
 }
@@ -92,6 +94,12 @@ class _LibraryStoryImageState extends State<LibraryStoryImage> {
 
   int _attempt = 0;
 
+  /// Unterschrift und Beschreibung in der Sprache der App (E-542).
+  PlacePictureText get _text => widget.media.textFor(
+    widget.strings.language.code,
+    fallbackLanguageCode: AppLanguage.fallback.code,
+  );
+
   void _failed(int attempt) =>
       // Der Fehler kommt mitten im Bildaufbau an.
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -107,7 +115,7 @@ class _LibraryStoryImageState extends State<LibraryStoryImage> {
     }
     final int attempt = _attempt;
     final String address = _addresses[attempt];
-    final String credit = libraryStoryImageCredit(widget.media);
+    final String credit = libraryStoryImageCredit(widget.media, _text);
     void zoom() => unawaited(_showZoom(context, preview: address));
 
     return Padding(
@@ -126,6 +134,7 @@ class _LibraryStoryImageState extends State<LibraryStoryImage> {
               container: true,
               excludeSemantics: true,
               label: widget.strings.text('wallet.imageZoom'),
+              value: _text.altText,
               onTap: zoom,
               child: GestureDetector(
                 onTap: zoom,
@@ -202,7 +211,7 @@ class _LibraryStoryImageState extends State<LibraryStoryImage> {
 
   /// Öffnet das Bild groß, ohne Übergang wie in der Quelle.
   Future<void> _showZoom(BuildContext context, {required String preview}) {
-    final String? caption = widget.media.caption;
+    final PlacePictureText text = _text;
     return showGeneralDialog<void>(
       context: context,
       barrierColor: const Color(0xEB000000),
@@ -210,9 +219,7 @@ class _LibraryStoryImageState extends State<LibraryStoryImage> {
       pageBuilder: (_, _, _) => _StoryImageZoom(
         address: widget.media.fullUrl!,
         preview: preview,
-        description: caption == null || caption.isEmpty
-            ? widget.title
-            : caption,
+        description: text.altText ?? text.caption ?? widget.title,
         strings: widget.strings,
       ),
     );

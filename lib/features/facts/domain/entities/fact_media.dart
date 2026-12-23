@@ -1,3 +1,6 @@
+import 'package:fact_app/features/facts/domain/entities/then_and_now.dart';
+import 'package:fact_app/features/facts/domain/structural_equality.dart';
+
 /// Das Bild zu einem Fakt.
 ///
 /// Quelle ist `facts.hint_media`, ein `jsonb`-Objekt. Die Spalte steht **nicht**
@@ -23,6 +26,9 @@
 /// | `attribution` | [attribution] |
 /// | `year` | [year] |
 /// | `source` | [provenance] |
+///
+/// Für Bilder der Redaktion (P128) ist es eine Spalte von `public.facts`. Sie
+/// nennt statt `caption` und `source` die Texte je Sprache, siehe [textFor].
 class FactMedia {
   /// Alle Felder optional: die Pipeline füllt je nach Fundlage nur einen Teil.
   const FactMedia({
@@ -36,6 +42,7 @@ class FactMedia {
     this.attribution,
     this.year,
     this.provenance,
+    this.texts = const <String, PlacePictureText>{},
   });
 
   /// Volle Auflösung, `url`.
@@ -50,7 +57,8 @@ class FactMedia {
   /// Höhe der vollen Auflösung in Pixeln.
   final int? height;
 
-  /// Bildbeschreibung aus den Commons-Metadaten.
+  /// Bildbeschreibung aus den Commons-Metadaten, in einer Sprache, die niemand
+  /// nennt. Zum Anzeigen gibt es [textFor].
   final String? caption;
 
   /// Seite, auf der das Bild samt Lizenz steht.
@@ -71,6 +79,34 @@ class FactMedia {
   /// (`facts.quelle`) verwechselbar wäre. `domain-map.md` zählt
   /// Provenienz-Metadaten ausdrücklich zum Besitz dieser Domäne.
   final String? provenance;
+
+  /// `texts`: Alternativtext, Unterschrift, Jahr und Änderungen je Sprache.
+  final Map<String, PlacePictureText> texts;
+
+  /// Die Texte in [languageCode], mit dem Rückfall von `Fact.contentFor`: je
+  /// Feld die gewünschte Sprache, sonst [fallbackLanguageCode], sonst Deutsch,
+  /// sonst [caption].
+  PlacePictureText textFor(
+    String languageCode, {
+    String? fallbackLanguageCode,
+  }) {
+    final List<PlacePictureText> best = <PlacePictureText>[
+      ?texts[languageCode],
+      ?texts[fallbackLanguageCode],
+      ?texts['de'],
+      PlacePictureText(caption: caption),
+    ];
+    String? first(String? Function(PlacePictureText text) field) => best
+        .map(field)
+        .where((String? value) => value != null && value.trim().isNotEmpty)
+        .firstOrNull;
+    return PlacePictureText(
+      year: first((PlacePictureText text) => text.year),
+      altText: first((PlacePictureText text) => text.altText),
+      caption: first((PlacePictureText text) => text.caption),
+      changes: first((PlacePictureText text) => text.changes),
+    );
+  }
 
   /// Was in der Fakt-Akte oben stehen soll.
   ///
@@ -96,7 +132,8 @@ class FactMedia {
       license == null &&
       attribution == null &&
       year == null &&
-      provenance == null;
+      provenance == null &&
+      texts.isEmpty;
 
   static String? _firstUsable(String? first, String? second) {
     if (first != null && first.isNotEmpty) {
@@ -120,6 +157,7 @@ class FactMedia {
     String? attribution,
     int? year,
     String? provenance,
+    Map<String, PlacePictureText>? texts,
   }) {
     return FactMedia(
       imageUrl: imageUrl ?? this.imageUrl,
@@ -132,6 +170,7 @@ class FactMedia {
       attribution: attribution ?? this.attribution,
       year: year ?? this.year,
       provenance: provenance ?? this.provenance,
+      texts: texts ?? this.texts,
     );
   }
 
@@ -147,7 +186,8 @@ class FactMedia {
       other.license == license &&
       other.attribution == attribution &&
       other.year == year &&
-      other.provenance == provenance;
+      other.provenance == provenance &&
+      mapsEqual(other.texts, texts);
 
   @override
   int get hashCode => Object.hash(
@@ -161,6 +201,7 @@ class FactMedia {
     attribution,
     year,
     provenance,
+    hashMap(texts),
   );
 
   @override

@@ -12,6 +12,7 @@ import 'package:fact_app/features/collection/presentation/widgets/library_reader
 import 'package:fact_app/features/collection/presentation/widgets/library_story_image.dart';
 import 'package:fact_app/features/facts/domain/entities/fact.dart';
 import 'package:fact_app/features/facts/domain/entities/fact_media.dart';
+import 'package:fact_app/features/facts/domain/entities/then_and_now.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_city.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_id.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_text.dart';
@@ -330,6 +331,32 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('auf Englisch sagt der Bildschirmleser, was zu sehen ist '
+      '(E-542)', (tester) async {
+    await serve(tester, small);
+    await serve(tester, full);
+    await pumpReader(
+      tester,
+      language: AppLanguage.en,
+      media: media.copyWith(
+        texts: const <String, PlacePictureText>{
+          'de': PlacePictureText(altText: 'Ein Turm', caption: 'Das Tor'),
+          'en': PlacePictureText(altText: 'A tower', caption: 'The tower'),
+        },
+      ),
+    );
+
+    expect(
+      tester.getSemantics(find.bySemanticsLabel('View image full size')),
+      isSemantics(value: 'A tower', isButton: true),
+    );
+    expect(find.textContaining('The tower · ©'), findsOneWidget);
+    expect(find.textContaining('Das Tor'), findsNothing);
+    await tester.tap(find.byKey(LibraryStoryImage.frameKey));
+    await tester.pumpAndSettle();
+    expect(find.bySemanticsLabel('A tower'), findsOneWidget);
+  });
+
   for (final (AppLanguage language, String label) in <(AppLanguage, String)>[
     (AppLanguage.de, 'Bild groß ansehen'),
     (AppLanguage.en, 'View image full size'),
@@ -361,10 +388,17 @@ void main() {
   }
 
   test('der Nachweis nennt, was da ist', () {
-    String line(FactMedia media) => libraryStoryImageCredit(media);
+    String line(FactMedia media) =>
+        libraryStoryImageCredit(media, const PlacePictureText());
 
-    expect(line(media), credit);
-    expect(line(const FactMedia(caption: 'Das Tor')), 'Das Tor');
+    expect(libraryStoryImageCredit(media, media.textFor('en')), credit);
+    expect(
+      libraryStoryImageCredit(
+        const FactMedia(),
+        const PlacePictureText(caption: 'Das Tor'),
+      ),
+      'Das Tor',
+    );
     expect(
       line(const FactMedia(attribution: 'Jemand', license: 'unknown')),
       '© Jemand',
@@ -374,7 +408,7 @@ void main() {
       line(const FactMedia(sourceUrl: 'https://example.invalid/seite')),
       '© Wikimedia',
     );
-    expect(line(const FactMedia(caption: ' ', attribution: '')), isEmpty);
+    expect(line(const FactMedia(attribution: '')), isEmpty);
   });
 }
 
