@@ -132,9 +132,23 @@ final class SubmissionAttempt {
   /// Ob der Server [payload] unter [submissionId] bestätigt hat.
   final bool isSaved;
 
-  /// Ob das Einreichen unterwegs war und niemand weiß, ob es ankam. Dann
-  /// klärt der nächste Versuch das zuerst, mit derselben Kennung.
+  /// Ob niemand weiß, was aus der Einreichung geworden ist, meist weil die
+  /// Antwort auf das Einreichen fehlt. Derselbe Inhalt geht dann mit derselben
+  /// Kennung noch einmal hinaus; bei einem anderen fragt der nächste Versuch
+  /// zuerst nach dem Stand.
   final bool isSubmitOpen;
+
+  /// An derselben Einreichung mit [payload] weiter, mit frischen Kennungen und
+  /// noch nicht gespeichert. Was mit den alten unterwegs war, kann die App damit
+  /// nicht mehr für erledigt halten.
+  SubmissionAttempt renewed(String payload, String Function() newId) =>
+      SubmissionAttempt(
+        payload: payload,
+        saveOperation: newId(),
+        submitOperation: newId(),
+        submissionId: submissionId,
+        version: version,
+      );
 
   /// Der Versuch, nachdem der Server gespeichert hat.
   SubmissionAttempt saved({
@@ -149,7 +163,7 @@ final class SubmissionAttempt {
     isSaved: true,
   );
 
-  /// Derselbe gespeicherte Versuch, mit offenem oder geklärtem Einreichen.
+  /// Derselbe Versuch, mit offenem oder geklärtem Einreichen.
   SubmissionAttempt submitting({required bool isOpen}) => SubmissionAttempt(
     payload: payload,
     saveOperation: saveOperation,
@@ -210,7 +224,7 @@ final class SubmissionAttempt {
       submissionId: id is String ? id : null,
       version: version is int ? version : null,
       isSaved: isSaved,
-      isSubmitOpen: isSaved && raw['submit_open'] == true,
+      isSubmitOpen: id is String && raw['submit_open'] == true,
     );
   }
 
@@ -461,10 +475,8 @@ final class StoryDraft {
   /// [cityId] nur, solange kein Versuch an diesem Ort unterwegs war: eine
   /// Städteliste, die zwischen zwei Versuchen lädt, ist keine Änderung.
   ///
-  /// Der Name geht nur als Ja hinaus und nur, wenn der Server ihn kennt
-  /// ([canShowName]). Ein fehlendes Feld heißt dort nein (P108). So ändert sich
-  /// die Nutzlast auch dann nicht, wenn die App erst zwischen zwei Versuchen
-  /// erfährt, was der Server kann.
+  /// Der Name geht nur als Ja hinaus und nur, wenn der Schalter in der Vorschau
+  /// zu sehen war ([canShowName]). Ein fehlendes Feld heißt dort nein (P108).
   Map<String, Object?> payload({
     required String languageCode,
     String? cityId,
@@ -516,6 +528,20 @@ final class StoryDraft {
   /// der alten.
   static bool _isCleared(String title, String body, String source) =>
       '$title$body$source'.trim().isEmpty;
+
+  /// Derselbe Entwurf als neue Fassung der zurückgegebenen Einreichung [id].
+  StoryDraft revisingInstead(String id) => StoryDraft(
+    step: step,
+    title: title,
+    body: body,
+    languageCode: languageCode,
+    categoryId: categoryId,
+    source: source,
+    place: place,
+    attempt: attempt,
+    revision: (id: id, note: null),
+    showsAuthorName: showsAuthorName,
+  );
 
   /// Eine Kopie mit geänderten Feldern. [clearCategory] nimmt die Kategorie
   /// zurück, [clearAttempt] den Versuch.

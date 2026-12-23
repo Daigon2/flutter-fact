@@ -101,8 +101,11 @@ class MyStoryPage extends ConsumerWidget {
         ref.watch(creatorDiscardsProvider).contains(story.revisedBy?.id)
         ? null
         : story.revisedBy;
-    final bool canName = canChooseStoryName(ref);
     final StoryNameChoice name = ref.watch(storyNameProvider(key));
+    final bool canName = canChooseStoryName(
+      ref,
+      isChosen: story.showsAuthorName || name.isShown,
+    );
     return CreatorStatusBar(
       child: Scaffold(
         body: CreatorReading(

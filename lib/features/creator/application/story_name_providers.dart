@@ -56,6 +56,13 @@ final class StoryNameChoice {
   String toString() => 'StoryNameChoice($isShown, $isSaving, $trouble)';
 }
 
+/// Die Kennungen ohne Antwort, je Geschichte. Sie überleben die Seite, denn der
+/// Befehl ist vielleicht noch unterwegs, wenn sie zugeht.
+final _openNameOperationsProvider =
+    Provider<Map<({String account, String id}), String>>(
+      (ref) => <({String account, String id}), String>{},
+    );
+
 /// Der Schalter an der eigenen Geschichte.
 final NotifierProviderFamily<
   StoryNameNotifier,
@@ -71,8 +78,14 @@ storyNameProvider = NotifierProvider.autoDispose
 ///
 /// Bleibt die Antwort aus, steht der Schalter weiter auf dem Wunsch, und noch
 /// einmal schickt dieselbe Kennung: der Server antwortet dann aus seinem Beleg.
-/// Wer sich inzwischen anders entscheidet, bekommt eine neue. Die alte darf nie
-/// wiederkommen, sonst bestätigte der Beleg etwas, das längst überholt ist.
+///
+/// Auch wer sich inzwischen anders entscheidet, schickt zuerst die offene
+/// Kennung. Der Server führt jede nur einmal aus und prüft keine Reihenfolge
+/// (`set_story_author_name`): mit einer neuen Kennung könnte ein verspätetes
+/// „an“ nach dem bestätigten „aus“ ankommen und den Namen wieder zeigen. So hat
+/// entweder die neue Wahl die Kennung belegt, und das alte „an“ prallt ab, oder
+/// der Server lehnt ab (`22023`), weil das alte schon da war. Dann folgt die neue
+/// Wahl mit einer frischen.
 class StoryNameNotifier extends Notifier<StoryNameChoice> {
   /// Für die Einreichung [_key].
   StoryNameNotifier(this._key);
@@ -80,19 +93,32 @@ class StoryNameNotifier extends Notifier<StoryNameChoice> {
   final ({String account, String id}) _key;
 
   late bool _confirmed;
-  ({bool isShown, String operation})? _open;
 
   @override
   StoryNameChoice build() {
-    _open = null;
+    ref.listen(myStoryProvider(_key), (_, AsyncValue<MyStory> story) {
+      // Beim Nachladen steht hier noch einmal der alte Wert.
+      if (story case AsyncData<MyStory>(
+        :final MyStory value,
+        isLoading: false,
+      )) {
+        _adopt(isShown: value.showsAuthorName);
+      }
+    });
     _confirmed =
-        ref.watch(
-          myStoryProvider(
-            _key,
-          ).select((AsyncValue<MyStory> story) => story.value?.showsAuthorName),
-        ) ??
-        false;
+        ref.read(myStoryProvider(_key)).value?.showsAuthorName ?? false;
     return StoryNameChoice(isShown: _confirmed);
+  }
+
+  /// Der Server sagt, was gilt. Was gerade unterwegs ist, geht vor.
+  void _adopt({required bool isShown}) {
+    if (state.isSaving) {
+      return;
+    }
+    _confirmed = isShown;
+    if (state.isShown != isShown) {
+      state = StoryNameChoice(isShown: isShown);
+    }
   }
 
   /// Stellt den Namen am Fakt [factId] auf [isShown].
@@ -105,34 +131,49 @@ class StoryNameNotifier extends Notifier<StoryNameChoice> {
     // Wer die Seite gleich wieder verlässt, soll den Namen trotzdem überall
     // richtig sehen.
     final KeepAliveLink link = ref.keepAlive();
-    final String operation = switch (_open) {
-      (isShown: final bool wish, operation: final String same)
-          when wish == isShown =>
-        same,
-      _ => ref.read(creatorOperationIdProvider)(),
-    };
-    _open = (isShown: isShown, operation: operation);
+    final Map<({String account, String id}), String> open = ref.read(
+      _openNameOperationsProvider,
+    );
+    final String? unanswered = open[_key];
     state = StoryNameChoice(isShown: isShown, isSaving: true);
     try {
-      final bool confirmed = await ref
-          .read(submissionRepositoryProvider)
-          .setAuthorName(
-            _key.account,
-            factId: factId,
-            isShown: isShown,
-            operation: operation,
-          );
+      bool confirmed;
+      try {
+        confirmed = await _send(
+          factId,
+          open[_key] ??= ref.read(creatorOperationIdProvider)(),
+          isShown: isShown,
+        );
+      } on SubmissionFailure catch (failure) {
+        if (unanswered == null ||
+            failure.kind != SubmissionFailureKind.invalid) {
+          rethrow;
+        }
+        // Die offene Kennung gehört schon der früheren Wahl.
+        confirmed = await _send(
+          factId,
+          open[_key] = ref.read(creatorOperationIdProvider)(),
+          isShown: isShown,
+        );
+      }
+      open.remove(_key);
       if (!ref.mounted) {
         return;
       }
-      _open = null;
       _confirmed = confirmed;
       state = StoryNameChoice(isShown: confirmed);
       ref
         ..invalidate(allFactsProvider)
         ..invalidate(fetchedFactProvider)
         ..invalidate(myArchivedFactsProvider);
+      if (unanswered != null) {
+        // Vielleicht war das nur der Beleg von vorhin.
+        ref.invalidate(myStoryProvider(_key));
+      }
     } on SubmissionFailure catch (failure) {
+      if (failure.kind != SubmissionFailureKind.unavailable) {
+        open.remove(_key);
+      }
       if (!ref.mounted) {
         return;
       }
@@ -142,14 +183,25 @@ class StoryNameNotifier extends Notifier<StoryNameChoice> {
           trouble: StoryNameTrouble.unsure,
         );
       } else {
-        _open = null;
         state = StoryNameChoice(
           isShown: _confirmed,
           trouble: StoryNameTrouble.refused,
         );
+        // Was zuletzt galt, muss nicht mehr stimmen, siehe [_adopt].
+        ref.invalidate(myStoryProvider(_key));
       }
     } finally {
       link.close();
     }
   }
+
+  Future<bool> _send(int factId, String operation, {required bool isShown}) =>
+      ref
+          .read(submissionRepositoryProvider)
+          .setAuthorName(
+            _key.account,
+            factId: factId,
+            isShown: isShown,
+            operation: operation,
+          );
 }

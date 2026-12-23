@@ -602,8 +602,16 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
         'Als Nächstes liest sie die Redaktion. Den Stand findest du unter '
         '„Meine Geschichten“ im Reisebuch.',
     'creator.sent.earlier':
-        'Angekommen ist die frühere Fassung, denn schon das erste Senden hatte '
-        'geklappt. Was du danach geändert hast, ist nicht dabei.',
+        'Schon das erste Senden hatte geklappt, und die Redaktion hat sie '
+        'inzwischen freigegeben, in der früheren Fassung. Was du danach geändert '
+        'hast, ist nicht dabei.',
+    'creator.sent.earlierTitle': 'Deine Geschichte ist schon erschienen.',
+    'creator.sent.earlierNamed':
+        'Dein Name steht dabei. Du kannst ihn unter „Meine Geschichten“ '
+        'ausschalten.',
+    'creator.sent.earlierUnnamed':
+        'Dein Name steht nicht dabei. Du kannst ihn unter „Meine Geschichten“ '
+        'einschalten.',
     'creator.sent.done': 'Fertig',
     'creator.write.note': 'Hinweis der Redaktion',
     'creator.map.center': 'Geschichte zur Kartenmitte schreiben',
@@ -1181,8 +1189,14 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
         'Our editors will read it next. You can follow its status under “My '
         'stories” in your travel book.',
     'creator.sent.earlier':
-        'What arrived is the earlier version, because your first attempt did '
-        'go through. The changes you made after that are not included.',
+        'Your first attempt did go through, and our editors have approved it '
+        'since, in the earlier version. The changes you made after that are not '
+        'included.',
+    'creator.sent.earlierTitle': 'Your story is already published.',
+    'creator.sent.earlierNamed':
+        'Your name is on it. You can turn that off under “My stories”.',
+    'creator.sent.earlierUnnamed':
+        'Your name is not on it. You can turn that on under “My stories”.',
     'creator.sent.done': 'Done',
     'creator.write.note': 'Note from our editors',
     'creator.map.center': 'Write a story about the middle of the map',
