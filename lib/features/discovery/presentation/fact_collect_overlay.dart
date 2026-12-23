@@ -1468,6 +1468,7 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
             target: teaser.position,
             viewport: viewport,
             currentPitch: camera.pitch,
+            currentBearing: camera.bearing,
           ),
         );
         setState(() {

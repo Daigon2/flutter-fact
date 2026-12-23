@@ -901,13 +901,13 @@ class _MapPageState extends ConsumerState<MapPage> {
 
   /// Was ein Tipp auf den Kompass gerade tut, `screen-map.jsx:4738-4749`:
   /// folgt die Kamera, schaltet er die Ausrichtung um, sonst holt er zurück.
-  String _compassLabelKey({required bool hasFix}) {
+  MapCompassSymbol _compassSymbol({required bool hasFix}) {
     if (!hasFix || !_cameraFollows) {
-      return 'map.myLocation';
+      return MapCompassSymbol.recenter;
     }
     return ref.watch(mapOrientationProvider) == MapOrientation.north
-        ? 'map.compass.toHeading'
-        : 'map.compass.toNorth';
+        ? MapCompassSymbol.needle
+        : MapCompassSymbol.heading;
   }
 
   /// Ein roher Kopfwert des Kompasses ist da, `screen-map.jsx:2817-2843`.
@@ -1494,7 +1494,7 @@ class _MapPageState extends ConsumerState<MapPage> {
           // Der Kompass ist immer bedienbar, auch ohne Ortung: der Tipp löst
           // unbedingt das Einrasten der Blickrichtung (`:3182`).
           onCompassTap: _onCompassTap,
-          compassLabelKey: _compassLabelKey(hasFix: hasFix),
+          compassSymbol: _compassSymbol(hasFix: hasFix),
           // Die Nadel dreht weiterhin gegen die **Kartenblickrichtung**
           // (`:1792`) und nicht gegen den Rohwert des Kompasses; das ist ein
           // Unterschied und keine Doppelung mit dem Kompass-Folgen seit
