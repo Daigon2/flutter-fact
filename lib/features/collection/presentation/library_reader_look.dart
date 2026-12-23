@@ -71,6 +71,21 @@ const List<Color> libraryReaderButtonColors = <Color>[
   libraryReaderBrandDark,
 ];
 
+/// Die rote Pille mit [libraryReaderButtonColors]: Zurück, Blättern und „Auf der
+/// Karte suchen“.
+BoxDecoration libraryRedPillDecoration({
+  List<BoxShadow> shadows = const <BoxShadow>[],
+}) => BoxDecoration(
+  borderRadius: BorderRadius.circular(999),
+  border: Border.all(color: libraryReaderBrandDark),
+  gradient: const LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: libraryReaderButtonColors,
+  ),
+  boxShadow: shadows,
+);
+
 /// Die Farben der Buchseite, hell und dunkel.
 @immutable
 final class LibraryReaderPalette {

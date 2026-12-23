@@ -7,11 +7,9 @@
 ///
 /// ## Ein Kapitel ohne gesammelten Fakt ist verschlossen, aber sichtbar
 ///
-/// `locked = catFacts.length === 0` (`:722`): das Kapitel steht da, auf 45
-/// Prozent Deckkraft, trägt statt seines Namens „noch nicht entdeckt" und ist
-/// nicht tippbar. Das ist das Sammlergeist-Prinzip, das der Kopf der Quelldatei
-/// ausdrücklich nennt: „Lücken-Counter auf jeder Ebene". Ein Kapitel, das man
-/// nicht sieht, weckt keinen Ehrgeiz.
+/// Das Kapitel steht mit seinem Namen da, gestrichelt umrandet, und sagt,
+/// wie viele Geschichten darin warten. Tippen lässt es sich nicht. Bis P123 war
+/// es auf 45 Prozent abgeblendet und hieß „noch nicht entdeckt“.
 ///
 /// **Ein Kapitel, für das die Stadt gar keine Fakten hat, fehlt dagegen ganz**
 /// (`.filter(ch => ch.allCatFacts.length > 0)`, `:639`). Der Unterschied ist
@@ -30,12 +28,15 @@ library;
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/colors.dart';
+import 'package:fact_app/core/theme/readable_ink.dart';
 import 'package:fact_app/core/theme/typography.dart';
+import 'package:fact_app/core/widgets/dashed_border_painter.dart';
 import 'package:fact_app/features/collection/application/library_categories.dart';
 import 'package:fact_app/features/collection/application/library_shelf.dart';
 import 'package:fact_app/features/collection/presentation/library_chapter_look.dart';
 import 'package:fact_app/features/collection/presentation/library_look.dart';
 import 'package:fact_app/features/collection/presentation/widgets/library_gap_row.dart';
+import 'package:fact_app/features/collection/presentation/widgets/library_whole_word_text.dart';
 import 'package:fact_app/features/facts/application/fact_category.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -75,7 +76,7 @@ class LibraryChaptersView extends ConsumerWidget {
   /// Folge.
   final List<LibraryChapter> chapters;
 
-  /// Zurück ins Regal (`onBack`, `:664`).
+  /// Zurück auf den Deckel.
   final VoidCallback? onBack;
 
   /// Ein Kapitel öffnen (`onOpenFact(firstFact.id, …)`, `:727`).
@@ -95,23 +96,25 @@ class LibraryChaptersView extends ConsumerWidget {
   /// Die Ecken der Kopfkarte (`:645`).
   static const double headerRadius = 22;
 
-  /// Der Innenabstand der Kopfkarte, `14px 20px` (`:645`).
-  static const EdgeInsets headerInnerPadding = EdgeInsets.symmetric(
-    horizontal: 20,
-    vertical: 14,
+  /// Der Innenabstand der Kopfkarte, `12px 20px 14px`.
+  static const EdgeInsets headerInnerPadding = EdgeInsets.fromLTRB(
+    20,
+    12,
+    20,
+    14,
   );
 
-  /// Die Höhe des Fortschrittsbalkens (`:701`).
-  static const double progressHeight = 4;
+  /// Die Höhe des Fortschrittsbalkens.
+  static const double progressHeight = 5;
 
   /// Der Außenabstand der Kapitelliste, `0 18px 24px` (`:720`).
   static const EdgeInsets listPadding = EdgeInsets.fromLTRB(18, 0, 18, 24);
 
+  /// Die Ecken einer Kapitelkarte.
+  static const double cardRadius = 16;
+
   /// Der Abstand zwischen zwei Kapitelkarten (`:720`).
   static const double cardGap = 10;
-
-  /// Die Deckkraft einer verschlossenen Karte (`:735`).
-  static const double lockedOpacity = 0.45;
 
   /// Die Seitenlänge des Zahlen-Abzeichens (`:742`).
   static const double badgeSize = 44;
@@ -127,6 +130,8 @@ class LibraryChaptersView extends ConsumerWidget {
     return ColoredBox(
       color: colors.bg,
       child: SingleChildScrollView(
+        // Die Liste läuft unter den Reitern durch und endet über ihnen.
+        padding: EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
@@ -136,7 +141,7 @@ class LibraryChaptersView extends ConsumerWidget {
                 padding: const EdgeInsets.fromLTRB(18, 0, 18, 14),
                 child: gap,
               ),
-            _tocPill(strings, cityColor, cityDark),
+            _tocPill(context, strings, cityColor, cityDark),
             Padding(
               padding: listPadding,
               child: Column(
@@ -240,16 +245,16 @@ class LibraryChaptersView extends ConsumerWidget {
                     children: <Widget>[
                       _backPill(strings),
                       const SizedBox(height: 8),
-                      Text(
+                      LibraryWholeWordText(
                         volume.nameIn(strings.language.code),
-                        style: TextStyle(
+                        style: const TextStyle(
                           fontFamily: FactFont.display,
                           fontWeight: FontWeight.w900,
                           fontSize: 26,
                           height: 1,
                           letterSpacing: -0.5,
-                          color: const Color(0xFFFFFFFF),
-                          shadows: const <Shadow>[
+                          color: Color(0xFFFFFFFF),
+                          shadows: <Shadow>[
                             Shadow(
                               color: Color(0x2E000000),
                               offset: Offset(0, 2),
@@ -326,59 +331,89 @@ class LibraryChaptersView extends ConsumerWidget {
     ),
   );
 
-  /// Der Zurück-Weg als Pille in der Kopfkarte (`:663-670`).
-  Widget _backPill(AppStrings strings) => Align(
-    alignment: Alignment.centerLeft,
+  /// Der Zurück-Weg als Pille in der Kopfkarte. Er nennt die Stadt, weil er
+  /// auf ihren Deckel führt.
+  Widget _backPill(AppStrings strings) => Semantics(
+    button: true,
+    container: true,
+    label: strings.text('common.back'),
+    excludeSemantics: true,
+    onTap: onBack,
     child: GestureDetector(
       key: backKey,
+      behavior: HitTestBehavior.opaque,
       onTap: onBack,
       child: Container(
-        padding: const EdgeInsets.fromLTRB(8, 4, 10, 4),
+        constraints: const BoxConstraints(minHeight: 44),
+        padding: const EdgeInsets.fromLTRB(10, 8, 14, 8),
         decoration: BoxDecoration(
           color: libraryChipColor,
           border: Border.all(color: libraryChipBorderColor),
           borderRadius: BorderRadius.circular(999),
         ),
-        child: Text(
-          '‹ ${strings.text('wallet.libraryKicker')}',
-          style: FactTypography.heading.copyWith(
-            fontWeight: FontWeight.w900,
-            fontSize: 9.5,
-            letterSpacing: 0.5,
-            color: const Color(0xFFFFFFFF),
-          ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            Flexible(
+              child: LibraryWholeWordText(
+                '‹ ${volume.nameIn(strings.language.code)}',
+                style: FactTypography.heading.copyWith(
+                  fontWeight: FontWeight.w900,
+                  fontSize: 13,
+                  letterSpacing: 0.3,
+                  color: const Color(0xFFFFFFFF),
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     ),
   );
 
-  /// Die mittige Pille „Inhaltsverzeichnis" (`:708-717`).
+  /// Die mittige Pille „Inhaltsverzeichnis“.
   ///
   /// `${city.color}15` und `${city.color}40` sind Hex-Alphawerte, also 0x15
-  /// und 0x40 unverändert.
-  Widget _tocPill(AppStrings strings, Color cityColor, Color cityDark) =>
-      Padding(
-        padding: const EdgeInsets.fromLTRB(18, 4, 18, 12),
-        child: Center(
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-            decoration: BoxDecoration(
-              color: cityColor.withAlpha(0x15),
-              border: Border.all(color: cityColor.withAlpha(0x40)),
-              borderRadius: BorderRadius.circular(999),
-            ),
-            child: Text(
-              '📖 ${strings.text('wallet.chaptersToc').toUpperCase()}',
-              style: FactTypography.heading.copyWith(
-                fontWeight: FontWeight.w900,
-                fontSize: 10.5,
-                letterSpacing: 1.5,
-                color: cityDark,
-              ),
+  /// und 0x40 unverändert. Im dunklen Theme steht die Schrift in der Farbe des
+  /// Textes: das Dunkel der Stadt maß dort 1,0 bis 2,4 zu 1.
+  Widget _tocPill(
+    BuildContext context,
+    AppStrings strings,
+    Color cityColor,
+    Color cityDark,
+  ) {
+    final FactColors colors = context.factColors;
+    final bool dark = Theme.of(context).brightness == Brightness.dark;
+    final Color fill = cityColor.withAlpha(0x15);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(18, 4, 18, 12),
+      child: Center(
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+          decoration: BoxDecoration(
+            color: fill,
+            border: Border.all(color: cityColor.withAlpha(0x40)),
+            borderRadius: BorderRadius.circular(999),
+          ),
+          child: LibraryWholeWordText(
+            '📖 ${strings.text('wallet.chaptersToc').toUpperCase()}',
+            textAlign: TextAlign.center,
+            style: FactTypography.heading.copyWith(
+              fontWeight: FontWeight.w900,
+              fontSize: 12,
+              letterSpacing: 1.2,
+              color: dark
+                  ? colors.ink
+                  : readableInkOn(
+                      cityDark,
+                      grounds: <Color>[Color.alphaBlend(fill, colors.bg)],
+                    ),
             ),
           ),
         ),
-      );
+      ),
+    );
+  }
 
   /// Eine Kapitelkarte (`:721-777`).
   Widget _chapterCard(
@@ -394,14 +429,16 @@ class LibraryChaptersView extends ConsumerWidget {
     final void Function(String)? open = onOpenChapter;
 
     final Widget card = Container(
-      key: chapterKey(chapter.categoryKey),
+      key: locked ? null : chapterKey(chapter.categoryKey),
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       decoration: BoxDecoration(
         // Eine verschlossene Karte hat **keinen** Grund, nur den Rahmen
         // (`background: locked ? 'transparent' : tok.s1`, `:734`).
         color: locked ? null : colors.surface,
-        border: Border.all(color: colors.border),
-        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: locked ? const Color(0x00000000) : colors.border,
+        ),
+        borderRadius: const BorderRadius.all(Radius.circular(cardRadius)),
       ),
       child: Row(
         children: <Widget>[
@@ -432,33 +469,31 @@ class LibraryChaptersView extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
-                Text(
-                  locked
-                      ? strings.text('wallet.chaptersLocked')
-                      : strings.text(
-                          FactCategory.ofId(chapter.categoryKey).nameKey,
-                        ),
+                LibraryWholeWordText(
+                  strings.text(FactCategory.ofId(chapter.categoryKey).nameKey),
                   style: TextStyle(
                     fontFamily: FactFont.display,
                     fontWeight: FontWeight.w900,
                     fontSize: 18,
                     height: 1.15,
                     letterSpacing: -0.2,
-                    color: colors.ink,
+                    color: locked ? colors.ink2 : colors.ink,
                   ),
                 ),
-                if (!locked) ...<Widget>[
-                  const SizedBox(height: 3),
-                  Text(
-                    '${strings.plural('wallet.storiesN', chapter.collected)} · '
-                    '${strings.text('wallet.pageShort', params: <String, String>{'n': '$startPage'})}',
-                    style: FactTypography.bodyText.copyWith(
-                      fontSize: 12.5,
-                      letterSpacing: 0.2,
-                      color: colors.ink2,
-                    ),
+                const SizedBox(height: 3),
+                LibraryWholeWordText(
+                  locked
+                      ? strings.plural('wallet.chapterLockedN', chapter.total)
+                      : '${strings.plural('wallet.storiesN', chapter.collected)}'
+                            ' · '
+                            '${strings.text('wallet.pageShort', params: <String, String>{'n': '$startPage'})}',
+                  style: FactTypography.bodyText.copyWith(
+                    fontWeight: FontWeight.w500,
+                    fontSize: 13,
+                    letterSpacing: 0.2,
+                    color: colors.ink2,
                   ),
-                ],
+                ),
               ],
             ),
           ),
@@ -477,13 +512,22 @@ class LibraryChaptersView extends ConsumerWidget {
     );
 
     if (locked) {
-      // `opacity: 0.45` und `cursor: default`: kein Erkenner, also auch kein
-      // Tipp, der ins Leere geht.
-      return Opacity(opacity: lockedOpacity, child: card);
+      // Kein Erkenner, also auch kein Tipp, der ins Leere geht.
+      return CustomPaint(
+        key: chapterKey(chapter.categoryKey),
+        painter: DashedBorderPainter(
+          color: colors.border2,
+          borderRadius: const BorderRadius.all(Radius.circular(cardRadius)),
+        ),
+        child: card,
+      );
     }
-    return GestureDetector(
-      onTap: open == null ? null : () => open(chapter.categoryKey),
-      child: card,
+    return Semantics(
+      button: true,
+      child: GestureDetector(
+        onTap: open == null ? null : () => open(chapter.categoryKey),
+        child: card,
+      ),
     );
   }
 
@@ -510,7 +554,7 @@ class _DecoCircle extends StatelessWidget {
 
 /// Ein Chip in der Kopfkarte (`:679-781`).
 ///
-/// [value] ist die goldene Zahl davor und fehlt beim dritten Chip, der die
+/// [value] ist die Zahl davor und fehlt beim dritten Chip, der die
 /// Gesamtzahl im Text trägt.
 class _HeaderChip extends StatelessWidget {
   const _HeaderChip({required this.label, this.value});
@@ -522,29 +566,19 @@ class _HeaderChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final String? number = value;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 5),
       decoration: BoxDecoration(
         color: libraryChipColor,
         border: Border.all(color: libraryChipBorderColor),
         borderRadius: BorderRadius.circular(999),
       ),
-      child: Text.rich(
-        TextSpan(
-          children: <InlineSpan>[
-            if (number != null)
-              TextSpan(
-                text: '$number ',
-                // Gold `#FFE066` der Quelle misst auf dem Münchner Verlauf
-                // 3,7 bis 4,2 : 1 (P63, E-166). Weiß wie die Zahlen der
-                // Kopfkarte im Regal, nach J47.
-                style: const TextStyle(color: libraryHeaderNumberColor),
-              ),
-            TextSpan(text: label),
-          ],
-        ),
+      // Zahl und Wort in einem Weiß, wie in der Kopfkarte im Regal (J47): das
+      // Gold der Quelle misst auf dem Münchner Verlauf 3,7 bis 4,2 : 1.
+      child: LibraryWholeWordText(
+        number == null ? label : '$number $label',
         style: FactTypography.heading.copyWith(
           fontWeight: FontWeight.w900,
-          fontSize: 11,
+          fontSize: 12,
           color: const Color(0xFFFFFFFF),
         ),
       ),
