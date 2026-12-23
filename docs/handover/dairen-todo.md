@@ -26,8 +26,8 @@ What the two of you agreed, so nobody has to ask again:
 
 - **Migrations: approved.** They may go live automatically from `main` as long as
   the database holds no real content. From the first real content on, every
-  deploy gets reviewed first (D2). Two steps are yours: finish PR #97, then
-  switch "Deploy to production" on.
+  deploy gets reviewed first (D2). Update 23.12.2026: Janek
+  asked Claude to run this first deploy, see the next section.
 - **Backups can wait** while the database is empty. Before the first real
   content the dump and the restore drill are due (Must 3).
 - **Mail is Janek's job:** SMTP provider and the support mailbox. You only enter
@@ -53,17 +53,23 @@ What the two of you agreed, so nobody has to ask again:
 
 The Anthropic key is not needed: the Flutter app has no chat with a fact today.
 
-**Two findings for PR #97** (read and measured locally, nothing changed there):
+## Update 23.12.2026: PR #97 is taken over, Claude deploys
 
-1. Gate 5d is red because `supabase/teststadt/laden.sql:44` and its generator
-   `tool/build_test_city.dart:178` still look for
-   `private.puzzle_reward_coins(bigint,integer)`, which the PR drops. Change both
-   to `(bigint,integer,bigint,bigint)`.
-2. Already on `main`: in `private.submit_puzzle_answer`, `join ... for share of c`
-   returns no row when a rule change commits while the answer waits for the
-   lock. The puzzle then counts as solved but never pays (reproduced with two
-   sessions). Suggested, not tested: lock `reward_cause_current` first, then read
-   the rule version in a second query.
+- **Your PR #97 is in.** Its commits were taken over with you as author, your branch
+  was not touched. You can close the PR. Its text about gates and the restore drill is
+  superseded by this section: the database was still empty (no accounts, no rows), and
+  in the call you agreed that backups can wait until real content arrives.
+- **Two fixes on top:** the test city looked for the old two-argument
+  `puzzle_reward_coins`, and a rule change during an answer lost the reward
+  (E-297, reproduced with two sessions, 0 coins before, 20 after).
+- **Rehearsed locally** from 20261212084716 with all 23 files, once as `postgres` and
+  once as the CLI's login role. Schema, owners, grants, policies and migration rows
+  match a full reset (`docs/rebuild/p91-einspielbarer-stand.md`, section 10).
+- **Please keep "Deploy to production" off** until you have seen the result here, so
+  the integration and the CLI do not run at the same time.
+- Once deployed, these files must not be edited any more, only followed by
+  new ones. New migrations end a role block with `set local role postgres`, not
+  `reset role` (checked by `test/tool/migrations_test.dart`).
 
 ## Must before T0
 
@@ -89,9 +95,8 @@ The Anthropic key is not needed: the Flutter app has no chat with a fact today.
 4. **Review the deploy-ready SQL state, then deploy.** Dairen's read-only audit
    and product answers are in `docs/rebuild/antworten-dairen-2026-12-22.md`.
    Language, puzzle reward, level bonuses and kiosk prices are confirmed.
-   D32 is implemented in the pending PR: hint deduction and minimum are
-   immutable parameters of each puzzle reward rule version (initially 3/1).
-   Its pgTAP/CI gate and the backup/restore drill must pass before deploy.
+   D32 is implemented: hint deduction and minimum are immutable parameters of
+   each puzzle reward rule version (initially 3/1).
    Deploying "everything except
    `20261216120000_delete_account.sql`" does not work:
    `20261216130000_puzzle_hints.sql` (lines 59, 154–156) depends on the
@@ -268,6 +273,7 @@ Dairens Antworten" and "Go-live in den Stores". Top open packages, in order:
 | P98 | List to undo blocks in the profile, and reduced motion: built 22.12.2026, `docs/rebuild/p98-blocks-aufheben.md`. No migration | no, E-275 is closed with P103 |
 | P107 | New story creator in the app: built 22.12.2026, `docs/rebuild/p107-ort-suche.md`. No migration. New payload key in use: `revises_submission_id` (P108). Until P108 is live the app hides own stories on the map, reading and revising. `city_id` and `category_id` stay optional. Address search runs on the public Photon server (komoot) for testing only; before launch it moves to openrouteservice behind an Edge Function with the `ORS_API_KEY` you store anyway (P109) | nothing now |
 | P108 | Server part of the new story creator: built 22.12.2026, contract in `docs/rebuild/p108-creator-server.md`. `20261222180000_creator_stories.sql`: `is_mine`, editor corrections at approval, optional author name, revising a rejected story, title and place in `list_my_submissions`. `20261222190000_story_reward.sql`: 50 coins per approved story, separate file so it can be left out | review both. In the second file: four new row policies let `fact_runtime` book coins for the author of a story the editor just approved; until now an account only booked for itself. Applies with and without PR #97. In the first file: blocking an author with a visible name hides their unnamed stories too, so a reader could link them; recommendation: keep it and say so next to the switch |
+| P110 | One revision per returned story, `revised_by` in `list_my_submissions` and `get_my_submission`, new error `23505`: built 23.12.2026, `docs/rebuild/p110-eigene-einreichungen.md`. `20261223090000_reward_rule_after_lock.sql`, `20261223100000_story_revisions.sql` | look over both files |
 | P101, P104 | Puzzle tip button names the 3-coin step, a collected balloon reopens the sheet, no report or block on own stories (`is_mine`): built 23.12.2026, `docs/rebuild/p101-kleinteile.md`. No migration | no |
 | P105 | Draft contract for account deletion, `docs/rebuild/p105-vertrag-konto-loeschen.md`. Nothing built | your yes or changes, four questions in section 10 |
 | P103 | Archived stories of blocked authors, unsupported submission languages: built 22.12.2026, `docs/rebuild/p103-blocks-und-sprachen.md` | review with the deploy |
