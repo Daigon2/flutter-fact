@@ -9,6 +9,7 @@ import 'package:fact_app/core/widgets/page_back_header.dart';
 import 'package:fact_app/core/widgets/primary_button.dart';
 import 'package:fact_app/core/widgets/word_fit.dart';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
 /// Fließtext auf diesen Seiten.
 TextStyle roundText(FactColors colors, {double size = 14, Color? color}) =>
@@ -692,13 +693,10 @@ Future<bool> confirmRound(
         title: Text(title),
         content: Text(body),
         actions: <Widget>[
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            child: Text(cancel),
-          ),
+          TextButton(onPressed: () => context.pop(false), child: Text(cancel)),
           TextButton(
             key: confirmRoundKey,
-            onPressed: () => Navigator.of(context).pop(true),
+            onPressed: () => context.pop(true),
             child: Text(confirm),
           ),
         ],

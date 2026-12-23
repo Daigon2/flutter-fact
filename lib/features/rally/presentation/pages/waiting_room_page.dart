@@ -22,6 +22,7 @@ import 'package:fact_app/features/rally/presentation/widgets/round_look.dart';
 import 'package:fact_app/features/rally/presentation/widgets/round_people.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 /// Der Warteraum (R4): Freunde einladen, sehen, wer da ist, starten.
 ///
@@ -151,18 +152,18 @@ class _WaitingRoomPageState extends ConsumerState<WaitingRoomPage> {
       reportDetached(_do(action), origin: 'rally.waiting_room.act');
 
   Future<void> _ask({
-    required String title,
-    required String body,
-    required String confirm,
+    required String titleKey,
+    required String bodyKey,
+    required String confirmKey,
     required RoundAction action,
     bool endsHere = false,
   }) async {
     final AppStrings strings = ref.read(appStringsProvider);
     final bool isSure = await confirmRound(
       context,
-      title: strings.text(title),
-      body: strings.text(body),
-      confirm: strings.text(confirm),
+      title: strings.text(titleKey),
+      body: strings.text(bodyKey),
+      confirm: strings.text(confirmKey),
       cancel: strings.text('rally.ui.cancel'),
     );
     if (isSure && await _do(action) && endsHere) {
@@ -223,8 +224,8 @@ class _WaitingRoomPageState extends ConsumerState<WaitingRoomPage> {
       return _over(
         strings,
         icon: '👋',
-        title: 'rally.play.removed.title',
-        body: 'round.room.removed.body',
+        titleKey: 'rally.play.removed.title',
+        bodyKey: 'round.room.removed.body',
       );
     }
     final RoundSnapshot? round = current.snapshot;
@@ -237,8 +238,8 @@ class _WaitingRoomPageState extends ConsumerState<WaitingRoomPage> {
         RoundSync.live => _over(
           strings,
           icon: '🔎',
-          title: 'round.room.gone.title',
-          body: 'round.room.cancelled.body',
+          titleKey: 'round.room.gone.title',
+          bodyKey: 'round.room.cancelled.body',
         ),
       };
     }
@@ -252,14 +253,14 @@ class _WaitingRoomPageState extends ConsumerState<WaitingRoomPage> {
             ? _over(
                 strings,
                 icon: '⏳',
-                title: 'round.room.expired.title',
-                body: 'round.room.expired.body',
+                titleKey: 'round.room.expired.title',
+                bodyKey: 'round.room.expired.body',
               )
             : _over(
                 strings,
                 icon: '👋',
-                title: 'round.room.cancelled.title',
-                body: 'round.room.cancelled.body',
+                titleKey: 'round.room.cancelled.title',
+                bodyKey: 'round.room.cancelled.body',
               ),
     };
   }
@@ -290,14 +291,14 @@ class _WaitingRoomPageState extends ConsumerState<WaitingRoomPage> {
   List<Widget> _over(
     AppStrings strings, {
     required String icon,
-    required String title,
-    required String body,
+    required String titleKey,
+    required String bodyKey,
   }) => <Widget>[
     RoundNotice(
       icon: icon,
       isLive: true,
-      title: strings.text(title),
-      text: strings.text(body),
+      title: strings.text(titleKey),
+      text: strings.text(bodyKey),
     ),
     RoundMainButton(
       key: WaitingRoomPage.okKey,
@@ -548,11 +549,11 @@ class _WaitingRoomPageState extends ConsumerState<WaitingRoomPage> {
             label: strings.text('round.room.leave'),
             onPressed: unlessBusy(
               () => _ask(
-                title: 'round.room.leaveTitle',
-                body: isLead
+                titleKey: 'round.room.leaveTitle',
+                bodyKey: isLead
                     ? 'round.room.leaveLeadBody'
                     : 'round.room.leaveBody',
-                confirm: 'rally.play.leave.confirm',
+                confirmKey: 'rally.play.leave.confirm',
                 action: const LeaveRound(),
                 endsHere: true,
               ),
@@ -564,9 +565,9 @@ class _WaitingRoomPageState extends ConsumerState<WaitingRoomPage> {
             label: strings.text('round.room.renew'),
             onPressed: unlessBusy(
               () => _ask(
-                title: 'round.room.renewTitle',
-                body: 'round.room.renewBody',
-                confirm: 'round.room.renew',
+                titleKey: 'round.room.renewTitle',
+                bodyKey: 'round.room.renewBody',
+                confirmKey: 'round.room.renew',
                 action: const RenewCode(),
               ),
             ),
@@ -576,9 +577,9 @@ class _WaitingRoomPageState extends ConsumerState<WaitingRoomPage> {
             label: strings.text('round.room.cancel'),
             onPressed: unlessBusy(
               () => _ask(
-                title: 'round.room.cancelTitle',
-                body: 'round.room.cancelBody',
-                confirm: 'round.room.cancelConfirm',
+                titleKey: 'round.room.cancelTitle',
+                bodyKey: 'round.room.cancelBody',
+                confirmKey: 'round.room.cancelConfirm',
                 action: const CancelRound(),
                 endsHere: true,
               ),
@@ -599,22 +600,19 @@ class _WaitingRoomPageState extends ConsumerState<WaitingRoomPage> {
         content: canRemove ? Text(strings.text('round.room.removeInfo')) : null,
         actions: <Widget>[
           TextButton(
-            onPressed: () => Navigator.of(context).pop(),
+            onPressed: () => context.pop(),
             child: Text(strings.text('rally.ui.cancel')),
           ),
           if (widget.onReport case final ValueChanged<RoundMember> onReport)
             TextButton(
               key: WaitingRoomPage.reportKey,
-              onPressed: () =>
-                  Navigator.of(context).pop(() => onReport(member)),
+              onPressed: () => context.pop(() => onReport(member)),
               child: Text(strings.text('round.room.report')),
             ),
           if (canRemove)
             TextButton(
               key: WaitingRoomPage.removeKey,
-              onPressed: () => Navigator.of(
-                context,
-              ).pop(() => _run(RemoveMember(member.id))),
+              onPressed: () => context.pop(() => _run(RemoveMember(member.id))),
               child: Text(strings.text('round.room.remove')),
             ),
         ],

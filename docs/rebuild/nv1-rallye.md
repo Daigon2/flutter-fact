@@ -774,6 +774,40 @@ Ganz ausgeschrieben, mit zwei Handys nebeneinander: `test/features/rally/two_pho
 | kein Abruf der Coins im Port | Aktion `ClaimReward` | derselbe Weg mit Quittung wie alles andere |
 | Fehlerliste 1.9 | dazu `HintNotAvailable`, `MoveNotPossible`, `RoundRequestRejected` | die Fälle standen im Plan, aber ohne Namen |
 
+**Was R3 und R4 anders machen als geplant**
+
+| Geplant | Gebaut | Warum |
+|---|---|---|
+| Generator der Jagd mit eigenen Werten (6.4) | eigener Generator in `lib/app/rally/round_route_planner.dart` | der der Jagd kennt weder Zeit noch zweites Team noch Verschieben des Starts; gemeinsam bliebe nur die Schleife |
+| Start rückt, wenn weniger als 3 Stationen da sind | schon unter 5 (bei 30 min unter 3), aber nur, wenn der andere Fleck mehr hergibt | so macht es der Prototyp. Sonst bekäme eine Gruppe mit 60 min drei Stationen, obwohl acht um die Ecke liegen |
+| Ausweichen bis 5 km (T56) | steht so da, wirkt aber nur bis etwa 3,5 km | die Gehzeit geht von der Dauer ab. Bei 90 min bleiben nach 3,5 km Luftlinie (68 min zu Fuß) noch 22 min, das sind drei Stationen |
+| Abstände 100 bis 600 m zwischen aufeinanderfolgenden Stationen | mindestens 100 m zwischen **allen** | Team 2 läuft sie in anderer Reihenfolge |
+| App siebt Schätzfragen vorab aus | nur über `type`, das Feld `evaluation_type` nennt der Server in den Fakten nicht | den Rest lehnt der Server ab, die App baut ohne sie neu (höchstens dreimal) |
+| Vorschau lehnt ab, wer schon in einer anderen Runde ist | die Vorschau zeigt sie, erst der Beitritt lehnt ab (so ist auch R2) | die App weiß es aus `currentRoundProvider` und zeigt die zwei Knöpfe schon vorher. Verlassen wird die alte erst mit gültigem Namen |
+| Warteraum rechnet mit `clock.now`, wer starten darf | mit der Zeit des Stands; nach 3 min Stille wird vorher neu gelesen (E-470) | siehe E-470 |
+| „Codes haben keine 0“ | „Das Zeichen 0 kommt in keinem Code vor.“ | passt für jedes Zeichen, auch für „O“ und „!“ |
+| Gastgeber allein kann gehen und absagen | nur absagen | es wäre dasselbe |
+
+**E-470, Schwere 2. Ein Wartender hielt den Gastgeber für still.** `mayStart` vergleicht `lastSeen` mit der jetzigen Zeit. Ändert
+sich drei Minuten lang nichts, bekommt niemand einen neuen Stand, und der Knopf erschiene, obwohl der Gastgeber zusieht. Der
+Server hätte den Start abgelehnt. *Lösung:* Die Seite liest nach Ablauf erst neu und rechnet dann mit `serverNow`. Ohne Netz
+erscheint der Knopf nie. **Für R10:** `lastSeen` muss in jedem Abruf frisch sein, auch wenn sich `version` nicht ändert.
+
+**So schließt R7 R3 und R4 an**
+
+- `roundSetupConnections` (`lib/app/rally/round_setup_connections.dart`) in `bootstrap.dart` einhängen: Konto, Fakten, Standort.
+  Ohne sie werfen die drei Provider sofort. `askForRoundLocation(ref)` ist `onAllowLocation`.
+- `QuickStartPage`, `JoinRoundPage`, `WaitingRoomPage` bekommen Wege nur als Rückrufe. `onShowRound` führt immer zu `/rally/round`,
+  das nach `currentRoundProvider` den Warteraum oder das Spiel zeigt. Der Warteraum zeigt auch „abgesagt“, „abgelaufen“ und „nicht mehr
+  dabei“ (`wasRemoved`).
+- `map` und `attribution` wie beim Creator, `placeNear` und `cityName` aus Fakten und Städten, `nameSuggestion` aus dem Profil,
+  `hasHuntWaiting` aus der Jagd, `onReport` über das Meldeblatt und danach `ReportMember`.
+- Noch leer: `linkOf` und `pictureOf` (J144), `RoundAgeNotice` (J141).
+- Den Test „kein Text auf Spielen-Tab und Tutorial verspricht Freunde (J35)“ löschen, sobald die Runde in der App hängt. Bis dahin
+  nimmt er `rally` aus.
+- `currentRoundProvider` behält nach einer Absage den Stand, bis `DismissResult` durch ist, und nach einer Entfernung
+  `wasRemoved`, bis `acknowledgeRemoval()` kommt.
+
 **Offen gehalten für Stufe 2** (2.10): `team` darf auch in einer laufenden Runde leer sein (`NoTeamView`), eine Station darf keine
 Frage haben, und die Punkte einer Zeile der Rangliste haben die Teile `answers`, `estimates`, `speed`, `adjustment`.
 
@@ -788,8 +822,8 @@ wartet auf die Datenbank.
 |---|---|---|---|
 | R1 [ohne], **gebaut** | Begriffe, `RoundRules`, `RoundSnapshot`, Aktionen, `RallyFailure`, Uhr, Ankunftsregel, Code und Name, `RoundView`; Dateien mit Punkte- und Namensbeispielen; Begriffe im Glossar | reine Funktionen in `domain`, T1 bis T6 | |
 | R2 [ohne], **gebaut** | Port `RallyRounds`, `RallyWorld`, Vertragstest und `InMemoryRallyServer` mit allen Regeln der Stufe 1 | der Port, T7 bis T53 ohne die Zeilen von R9 und R11 | R1 |
-| R3 [ohne] | Route für die Runde und Schnellstart-Seite: Dauer, Teams, Name, Route vorab, zu wenige Stationen, Startpunkt wählen | reine Funktion für die Route, Seite mit Fake, T54 bis T60 | R2 |
-| R4 [ohne] | Beitreten per Code, Warteraum, Teilen mit Code und Text; leere Stelle `RoundCodePicture` für den QR-Code | zwei Provider-Container auf einem Fake, T61 bis T66 | R2 |
+| R3 [ohne], **gebaut** | Route für die Runde und Schnellstart-Seite: Dauer, Teams, Name, Route vorab, zu wenige Stationen, Startpunkt wählen | reine Funktion für die Route, Seite mit Fake, T54 bis T60 | R2 |
+| R4 [ohne], **gebaut** | Beitreten per Code, Warteraum, Teilen mit Code und Text; leere Stelle `RoundCodePicture` für den QR-Code | zwei Provider-Container auf einem Fake, T61 bis T66 | R2 |
 | R5 [ohne] | Spielen: Weg, Ankunft, „Wir kommen nicht hin“, Frage, Teamantwort, Reihe wartender Aktionen, Sammeln | Seite mit Fake, T67 bis T77 | R2 |
 | R6 [ohne] | Ergebnis, Coins, Einladung zum Konto, Wiederkommen nach Neustart | `RoundView` und Seite, T78 bis T80 | R2 |
 | R7 [ohne] | Schalter, Routen, Spielen-Tab, Karte der eigenen Runde, Ruhe für Jagd und Rundgang, Abmelden, Streifen „Probebetrieb“ mit gespielter Mitspielerin, Ablauf am Stück auf dem Emulator | App-Test mit `RALLY=fake`, T81 bis T86 | R3 bis R6 |

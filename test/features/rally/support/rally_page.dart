@@ -16,6 +16,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../support/accessibility.dart';
 import '../../../support/text_layout.dart';
@@ -73,6 +74,13 @@ Future<ProviderContainer> showRallyPage(
     ..physicalSize = look.size * 3
     ..devicePixelRatio = 3;
   addTearDown(tester.view.reset);
+  // Dialoge schließen sich über go_router (ADR-004).
+  final GoRouter router = GoRouter(
+    routes: <RouteBase>[
+      GoRoute(path: '/', builder: (BuildContext _, GoRouterState _) => page),
+    ],
+  );
+  addTearDown(router.dispose);
   final ThemeData theme = look.isDark ? FactTheme.dark() : FactTheme.light();
   await tester.pumpWidget(
     ProviderScope(
@@ -87,7 +95,8 @@ Future<ProviderContainer> showRallyPage(
         ),
         ...overrides,
       ],
-      child: MaterialApp(
+      child: MaterialApp.router(
+        routerConfig: router,
         debugShowCheckedModeBanner: false,
         theme: theme.copyWith(
           textTheme: theme.textTheme.apply(
@@ -97,7 +106,6 @@ Future<ProviderContainer> showRallyPage(
         locale: Locale(look.language.code),
         supportedLocales: const <Locale>[Locale('de'), Locale('en')],
         localizationsDelegates: GlobalMaterialLocalizations.delegates,
-        home: page,
         builder: (BuildContext context, Widget? child) => MediaQuery(
           data: MediaQuery.of(
             context,

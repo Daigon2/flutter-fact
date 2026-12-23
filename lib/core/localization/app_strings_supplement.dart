@@ -1957,7 +1957,7 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'round.join.offline':
         'You need a connection to join. Your code stays right here.',
     'round.join.city': 'Round in {city}',
-    'round.join.start': 'Start: {place}',
+    'round.join.start': 'Starting at {place}',
     'round.join.minutes': '{n} minutes',
     'round.join.stations': '{n} stops',
     'round.join.late': 'The round is already on. You jump straight in.',

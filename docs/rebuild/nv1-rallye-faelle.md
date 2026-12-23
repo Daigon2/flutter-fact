@@ -1,7 +1,8 @@
 # Rallye: jeder Fall, jede Regel, jeder Test
 
 Stand 23.12.2026. Gehört zu `nv1-rallye.md` (der Plan). Hier steht, was in **jeder** Lage passiert und welcher Test es
-belegt. Widersprechen sich beide, gilt dieses Dokument. Gebaut sind R1 und R2, der Vertrag läuft gegen die Attrappe.
+belegt. Widersprechen sich beide, gilt dieses Dokument. Gebaut sind R1 bis R4, der Vertrag läuft gegen die Attrappe. Was R3 und
+R4 anders machen, steht im Plan 6.6.
 
 Die Empfehlungen zu J140 bis J147 gelten als Arbeitsannahme. Was sich bei einer anderen Antwort ändert, steht in 1.10.
 
