@@ -1,0 +1,324 @@
+part of 'in_memory_rally_server.dart';
+
+/// Ein Handy an der Attrappe, samt Funkloch und verlorenen Antworten.
+final class InMemoryRallyPhone implements RallyRounds {
+  InMemoryRallyPhone._(this._server, this.person, this.languageCode);
+
+  final InMemoryRallyServer _server;
+
+  /// Wem es gehört.
+  final RallyPerson person;
+
+  /// In welcher Sprache es Stationen zeigt.
+  final String languageCode;
+
+  final Set<_Watcher> _watchers = <_Watcher>{};
+  bool _isOnline = true;
+  bool _losesNextReply = false;
+  RallyFailure? _nextFailure;
+
+  /// Hat es Netz? Ohne wirft jeder Aufruf `RallyOffline`, und wer zuhört,
+  /// behält den letzten Stand mit `RoundConnection.offline`.
+  bool get isOnline => _isOnline;
+
+  set isOnline(bool value) {
+    _isOnline = value;
+    _wake();
+  }
+
+  /// Der nächste Aufruf kommt an, die Antwort nicht: Der Server hat gebucht,
+  /// das Handy sieht `RallyOffline`.
+  void loseNextReply() => _losesNextReply = true;
+
+  /// Der nächste Aufruf scheitert mit [failure], bevor er etwas bewirkt.
+  void failNext(RallyFailure failure) => _nextFailure = failure;
+
+  /// Ein Aufruf. Er wartet einen Takt, damit zwei gleichzeitige wirklich
+  /// nebeneinander laufen; [body] selbst läuft am Stück wie eine Transaktion.
+  Future<T> _call<T>(T Function() body) async {
+    await null;
+    if (!_isOnline) {
+      throw const RallyOffline();
+    }
+    if (_nextFailure case final RallyFailure failure) {
+      _nextFailure = null;
+      throw failure;
+    }
+    try {
+      final T result = body();
+      if (_losesNextReply) {
+        throw const RallyOffline();
+      }
+      return result;
+    } on RallyFailure {
+      if (_losesNextReply) {
+        throw const RallyOffline();
+      }
+      rethrow;
+    } finally {
+      _losesNextReply = false;
+      _server._wakeAll();
+    }
+  }
+
+  @override
+  Future<RoundPreview> preview(RoundCode code) =>
+      _call(() => _server._preview(person, code));
+
+  @override
+  Future<RoundSnapshot> open(RoundRequest request, String operationId) =>
+      _call(() {
+        final (:_Round round, :_Member member) = _server._open(
+          person,
+          request,
+          operationId,
+        );
+        return _snapshotOf(round, member);
+      });
+
+  @override
+  Future<RoundSnapshot> join(RoundCode code, String name, String operationId) =>
+      _call(() {
+        final (:_Round round, :_Member member) = _server._join(
+          person,
+          code,
+          name,
+          operationId,
+        );
+        return _snapshotOf(round, member);
+      });
+
+  @override
+  Future<RoundSnapshot?> current() => _call(() {
+    final _Round? round = _server._currentRoundOf(person);
+    return round == null ? null : _read(round, round.memberOf(person)!);
+  });
+
+  @override
+  Future<RoundReply> act(RoundId id, RoundAction action, String operationId) =>
+      _call(() {
+        final (:RoundOutcome outcome, :_Round round, :_Member member) = _server
+            ._act(person, id, action, operationId);
+        return RoundReply(
+          outcome,
+          round.belongsTo(member) ? _snapshotOf(round, member) : null,
+        );
+      });
+
+  @override
+  Stream<RoundUpdate> watch(RoundId id) {
+    final _Watcher watcher = _Watcher(this, id);
+    return watcher.stream;
+  }
+
+  void _beat() {
+    if (_isOnline) {
+      for (final _Watcher watcher in _watchers) {
+        watcher.beat();
+      }
+    }
+  }
+
+  void _wake() {
+    for (final _Watcher watcher in _watchers.toList()) {
+      watcher.read();
+    }
+  }
+
+  /// Lesen ist ein Lebenszeichen.
+  RoundSnapshot _read(_Round round, _Member member) {
+    member.lastSeen = _server.now;
+    return _snapshotOf(round, member);
+  }
+
+  RoundSnapshot _snapshotOf(_Round round, _Member me) => RoundSnapshot(
+    id: round.id,
+    version: round.version,
+    serverNow: _server.now,
+    state: round.state,
+    code: round.code,
+    cityId: round.cityId,
+    startPoint: round.startPoint,
+    limit: round.limit,
+    teamCount: round.teamCount,
+    stationCount: round.stations.length,
+    createdAt: round.createdAt,
+    startedAt: round.startedAt,
+    endsAt: round.endsAt,
+    closedAt: round.closedAt,
+    closedBecause: round.closedBecause,
+    members: List<RoundMember>.unmodifiable(<RoundMember>[
+      for (final _Member member in round.members)
+        RoundMember(
+          id: member.id,
+          name: member.isRemoved ? null : member.name,
+          team: member.team?.no,
+          isLead: member.isLead,
+          isMe: identical(member, me),
+          isPresent: member.isPresent,
+          lastSeen: member.lastSeen,
+        ),
+    ]),
+    teams: List<RoundTeam>.unmodifiable(<RoundTeam>[
+      for (final _Team team in round.teams)
+        RoundTeam(
+          no: team.no,
+          done: team.done,
+          total: team.runs.length,
+          points: team.runs.fold(0, (int sum, _Run run) => sum + run.points),
+        ),
+    ]),
+    stations: List<RoundStation>.unmodifiable(<RoundStation>[
+      for (final _Run run in me.team?.runs ?? const <_Run>[]) _stationOf(run),
+    ]),
+    ranking: round.state == RoundState.finished
+        ? List<RoundRank>.unmodifiable(
+            rankTeams(
+              startPoint: round.startPoint,
+              startedAt: round.startedAt!,
+              teams: <TeamRun>[
+                for (final _Team team in round.teams) team.asRun,
+              ],
+            ),
+          )
+        : const <RoundRank>[],
+    reward: _server._rewardOf(round, me),
+  );
+
+  RoundStation _stationOf(_Run run) {
+    final RallyPuzzleText text =
+        run.puzzle.texts[languageCode] ?? run.puzzle.texts.values.first;
+    return RoundStation(
+      no: run.no,
+      place: text.place,
+      point: run.puzzle.point,
+      state: run.state,
+      factId: run.puzzle.factId,
+      question: RoundQuestion(
+        text: text.question,
+        type: run.puzzle.type,
+        choices: List<RoundChoice>.unmodifiable(text.choices),
+        hasHint: text.hint != null,
+        hint: run.hintBy == null ? null : text.hint,
+      ),
+      answers: List<TeamAnswer>.unmodifiable(run.answers),
+      points: run.points,
+      explanation: run.state == StationState.right ? text.explanation : null,
+    );
+  }
+}
+
+/// Ein `watch`. Liest zuerst, dann nach jeder Änderung und, wenn die Uhr läuft,
+/// als Lebenszeichen und zur nächsten Frist.
+final class _Watcher {
+  _Watcher(this._phone, this._id) {
+    _updates = StreamController<RoundUpdate>(
+      onListen: () {
+        _phone._watchers.add(this);
+        scheduleMicrotask(read);
+      },
+      onCancel: _stop,
+    );
+  }
+
+  final InMemoryRallyPhone _phone;
+  final RoundId _id;
+  late final StreamController<RoundUpdate> _updates;
+  RoundUpdate? _last;
+  Timer? _next;
+
+  Stream<RoundUpdate> get stream => _updates.stream;
+
+  void _stop() {
+    _next?.cancel();
+    _phone._watchers.remove(this);
+  }
+
+  void _finish([RallyFailure? failure]) {
+    _stop();
+    if (failure != null) {
+      _updates.addError(failure);
+    }
+    unawaited(_updates.close());
+  }
+
+  void beat() {
+    for (final _Round round in _phone._server._rounds) {
+      if (round.id == _id) {
+        round.memberOf(_phone.person)?.lastSeen = _phone._server.now;
+      }
+    }
+  }
+
+  void read() {
+    if (_updates.isClosed || !_phone._watchers.contains(this)) {
+      return;
+    }
+    if (!_phone.isOnline) {
+      _emit(RoundUpdate(RoundConnection.offline, _last?.snapshot));
+      return;
+    }
+    try {
+      final (:_Round round, :_Member member) = _phone._server._membership(
+        _phone.person,
+        _id,
+      );
+      if (!round.belongsTo(member)) {
+        _finish(_last == null ? const RoundNotFound() : null);
+        return;
+      }
+      final RoundSnapshot snapshot = _phone._read(round, member);
+      _emit(RoundUpdate(RoundConnection.connected, snapshot));
+      _plan(snapshot.dueAt);
+    } on RallyFailure catch (failure) {
+      _finish(failure);
+    }
+  }
+
+  void _emit(RoundUpdate update) {
+    final RoundUpdate? last = _last;
+    if (last != null &&
+        last.connection == update.connection &&
+        !_isNews(last.snapshot, update.snapshot)) {
+      return;
+    }
+    _last = update;
+    _updates.add(update);
+  }
+
+  /// Neu ist eine neue Fassung, im Warteraum auch ein Lebenszeichen des
+  /// Gastgebers. Sonst böte das Handy nach drei Minuten „Los geht’s“ an,
+  /// obwohl er da ist (E-462).
+  bool _isNews(RoundSnapshot? before, RoundSnapshot? after) {
+    if (before == null || after == null) {
+      return !identical(before, after);
+    }
+    DateTime? leadSeen(RoundSnapshot round) {
+      for (final RoundMember member in round.present) {
+        if (member.isLead && !member.isMe) {
+          return member.lastSeen;
+        }
+      }
+      return null;
+    }
+
+    return before.version != after.version ||
+        (after.state == RoundState.open && leadSeen(before) != leadSeen(after));
+  }
+
+  void _plan(DateTime? dueAt) {
+    _next?.cancel();
+    if (_phone._server._clock == null) {
+      return;
+    }
+    Duration wait = RoundRules.heartbeat;
+    if (dueAt != null) {
+      final Duration untilDue =
+          dueAt.difference(_phone._server.now) + const Duration(seconds: 1);
+      if (untilDue < wait) {
+        wait = untilDue;
+      }
+    }
+    _next = Timer(wait, read);
+  }
+}

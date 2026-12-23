@@ -28,8 +28,7 @@ void main() {
 
     final Set<String> silent = <String>{};
     final List<String> forgotten = <String>[];
-    for (final MapEntry<String, String>(key: path, value: source)
-        in sources.entries) {
+    for (final String source in sources.values) {
       for (final RegExpMatch match in _declaration.allMatches(source)) {
         final String name = match.group(1)!;
         if (!_silentDefault.hasMatch(match.group(2)!)) {
@@ -37,17 +36,25 @@ void main() {
         }
         silent.add(name);
         if (!connected.contains(name)) {
-          forgotten.add('$path: $name');
+          forgotten.add(name);
         }
       }
     }
 
-    expect(forgotten, isEmpty);
+    // Auch umgekehrt: Wer angeschlossen ist, darf hier nicht mehr stehen.
+    expect(forgotten, unorderedEquals(_notInTheAppYet));
     // Gegenprobe gegen einen Scan, der nichts mehr findet: am 23.12.2026
     // waren es über fünfzig.
     expect(silent.length, greaterThan(40));
   });
 }
+
+/// Gebaut, aber in der App noch von keiner Seite benutzt. Das Paket, das die
+/// Seiten einhängt, schließt den Dienst an und streicht ihn hier.
+const List<String> _notInTheAppYet = <String>[
+  // Die Rallye mit Freunden (P126), Paket R7.
+  'rallyRoundsProvider',
+];
 
 final RegExp _override = RegExp(
   r'(\w+Provider)(?:\([^)]*\))?\s*\.overrideWith',
