@@ -37,7 +37,9 @@ import '../tour_run_fixtures.dart';
 /// Der Rundgang auf einem erfundenen Telefon: Karte, Ortung, Uhr, Suche und
 /// Speicher sind Stellvertreter, alles andere ist echt.
 class TourHarness {
-  final RecordingMapHost map = RecordingMapHost();
+  TourHarness({RecordingMapHost? map}) : map = map ?? RecordingMapHost();
+
+  final RecordingMapHost map;
   final InMemoryKeyValueStore device = InMemoryKeyValueStore();
   final TourSearch search = TourSearch();
   DateTime now = tourStartedAt;
@@ -75,6 +77,13 @@ class TourHarness {
   Future<void> locate(WidgetTester tester, TourFix? fix) async {
     container.read(_fix.notifier).set(fix);
     await tester.pump();
+  }
+
+  /// Jemand sammelt [ids], so wie die App es vermerkt.
+  void collect(Iterable<FactId> ids) {
+    for (final FactId id in ids) {
+      unawaited(container.read(collectedFactsProvider.notifier).collect(id));
+    }
   }
 
   TourPlanningNotifier get planning =>

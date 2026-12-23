@@ -55,13 +55,21 @@ final class TourWaiting extends ActiveTour {
 /// Ein Vorschlag, mit dem noch niemand losgegangen ist.
 final class TourProposed extends ActiveTour {
   /// Erzeugt den Zustand.
-  const TourProposed(this.plan, {required this.changedAt});
+  const TourProposed(
+    this.plan, {
+    required this.changedAt,
+    this.hasLostStops = false,
+  });
 
   /// Der Vorschlag.
   final TourPlan plan;
 
   /// Wann ihn jemand zuletzt geändert hat. Nach 24 Stunden verfällt er.
   final DateTime changedAt;
+
+  /// Ob seit der letzten Änderung Stopps verschwunden sind, weil es ihre
+  /// Geschichten nicht mehr gibt. Die Vorschau sagt es (K6).
+  final bool hasLostStops;
 }
 
 /// Ein laufender oder gerade beendeter Rundgang, siehe [TourRun.phase].
@@ -297,12 +305,17 @@ class ActiveTourNotifier extends Notifier<ActiveTour?> {
           changedAt: saved.changedAt,
           isChanged: saved.stops.any((int id) => !stops.containsKey(id)),
         );
-      case TourProposed(:final TourPlan plan, :final DateTime changedAt):
+      case TourProposed(
+        :final TourPlan plan,
+        :final DateTime changedAt,
+        :final bool hasLostStops,
+      ):
         _refreshProposal(
           _withStops(plan, <Fact>[
             for (final Fact stop in plan.stops) ?stops[stop.id.value],
           ]),
           changedAt: changedAt,
+          hadLostStops: hasLostStops,
           isChanged: plan.stops.any(
             (Fact stop) => !stops.containsKey(stop.id.value),
           ),
@@ -322,8 +335,13 @@ class ActiveTourNotifier extends Notifier<ActiveTour?> {
     TourPlan plan, {
     required DateTime changedAt,
     required bool isChanged,
+    bool hadLostStops = false,
   }) {
-    final TourProposed fresh = TourProposed(plan, changedAt: changedAt);
+    final TourProposed fresh = TourProposed(
+      plan,
+      changedAt: changedAt,
+      hasLostStops: hadLostStops || isChanged,
+    );
     if (plan.stops.isEmpty) {
       finish();
     } else if (isChanged) {

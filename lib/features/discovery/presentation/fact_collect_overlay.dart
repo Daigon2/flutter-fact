@@ -631,7 +631,7 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
     required MapPosition factPosition,
     required FactCategoryStyle? style,
   }) {
-    if (_collecting) {
+    if (_collecting || ref.read(mapIsPlanningTourProvider)) {
       return;
     }
     final DevicePosition? fix = _fix;
@@ -724,7 +724,10 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
     // `read` und nicht `watch`: dieser Aufruf ist ein Ereignis am
     // Ortungsstrom und keine Abhängigkeit eines Bildes.
     final FactArrivalHold? hold = factArrivalHoldOf(
-      mapVisible: _mapTabVisible && _appInForeground,
+      mapVisible:
+          _mapTabVisible &&
+          _appInForeground &&
+          !ref.read(mapIsPlanningTourProvider),
       factOpen: !_routeIsCurrent,
       collecting: _collecting,
       huntRunning: ref.read(huntRunningProvider),
@@ -911,7 +914,8 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
       fit: StackFit.expand,
       children: <Widget>[
         ?widget.ownStories,
-        FactBalloonOverlay(onBalloonTap: _onBalloonTap),
+        if (!ref.watch(mapShowsTourRouteProvider))
+          FactBalloonOverlay(onBalloonTap: _onBalloonTap),
         // Über den Ballons, wie in der Quelle (`z-index: MAP_AVATAR_Z - 50`,
         // `sm:2664`), und unter Münzflug und Karte.
         const FactWayTargetPin(),

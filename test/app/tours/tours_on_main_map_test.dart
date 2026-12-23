@@ -1,13 +1,17 @@
+import 'package:fact_app/features/discovery/presentation/fact_overlay.dart';
 import 'package:fact_app/features/discovery/presentation/map_mode.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/map_mode_providers.dart';
 import 'package:fact_app/features/discovery/presentation/widgets/location_status_views.dart';
 import 'package:fact_app/features/discovery/presentation/widgets/map_top_chrome.dart';
+import 'package:fact_app/features/facts/domain/entities/fact.dart';
 import 'package:fact_app/features/tours/application/active_tour_providers.dart';
+import 'package:fact_app/features/tours/presentation/tour_map_layer.dart';
 import 'package:fact_app/features/tours/presentation/widgets/tour_wish_sheet.dart';
 import 'package:fact_app/services/location/location_permission_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../features/tours/tour_fixtures.dart';
 import '../../support/app_fonts.dart';
 import 'tour_map_harness.dart';
 
@@ -82,6 +86,42 @@ void main() {
     await tester.pump();
     expect(find.byType(TourWishSheet), findsNothing);
     expect(phone.container.read(mapModeProvider), MapMode.factFinder);
+  });
+
+  testWidgets('RG6: die Vorschau hat die Karte für sich', (tester) async {
+    await phone.pump(tester);
+    await phone.walkTo(tester, 0);
+    bool isShown(String id) => phone.map.overlays.containsKey(id);
+    await phone.paintUntil(tester, () => isShown(factOverlayId));
+    expect(isShown(factOverlayId), isTrue);
+    phone.select(MapMode.tour);
+    await tester.pump();
+    expect(isShown(factOverlayId), isTrue);
+    phone.planning.plan();
+    await phone.paintUntil(tester, () => isShown(tourStopsOverlayId));
+    expect(phone.map.overlays.keys, <String>[tourStopsOverlayId]);
+    phone.select(MapMode.factFinder);
+    await tester.pump();
+    expect(isShown(factOverlayId), isTrue);
+    expect(isShown(tourStopsOverlayId), isFalse);
+  });
+
+  testWidgets('RG6: beim Planen springt nichts auf', (tester) async {
+    phone.facts = <Fact>[
+      for (int i = 1; i <= 4; i++) factAt(i, north: i * 200),
+    ];
+    await phone.pump(tester);
+    await phone.walkTo(tester, 100);
+    phone.select(MapMode.tour);
+    await tester.pump();
+    await phone.walkTo(tester, 200);
+    await tester.pump(const Duration(seconds: 3));
+    expect(phone.opened, isEmpty);
+    phone.select(MapMode.factFinder);
+    await tester.pump();
+    await phone.walkTo(tester, 201);
+    await tester.pump(const Duration(seconds: 3));
+    expect(phone.opened, <int>[1]);
   });
 
   group('Standort', () {

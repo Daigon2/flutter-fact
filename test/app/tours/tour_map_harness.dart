@@ -47,7 +47,20 @@ class TourMapHarness {
   bool isOn = true;
   bool isHunting = false;
 
+  /// Welche Akten aufgingen.
+  final List<int> opened = <int>[];
+
   late ProviderContainer container;
+
+  /// Lässt die Bilder der Karte zeichnen, bis [isDone] stimmt.
+  Future<void> paintUntil(WidgetTester tester, bool Function() isDone) async {
+    for (int i = 0; i < 400 && !isDone(); i++) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 10)),
+      );
+      await tester.pump();
+    }
+  }
 
   TourPlanningNotifier get planning =>
       container.read(tourPlanningProvider.notifier);
@@ -125,6 +138,7 @@ class TourMapHarness {
             extendBody: true,
             body: MapPage(
               mapSurface: const SizedBox.expand(),
+              onOpenFact: opened.add,
               tourOverlay: ToursOnMainMap(onPickOnMap: () async => null),
             ),
           ),

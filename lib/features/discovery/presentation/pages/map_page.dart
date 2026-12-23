@@ -671,6 +671,12 @@ class _MapPageState extends ConsumerState<MapPage> {
       _cardTargetId = next;
       _deliverOverlay();
     });
+
+    // RG6: die Vorschau eines Rundgangs hat die Karte für sich.
+    ref.listenManual<bool>(
+      mapShowsTourRouteProvider,
+      (_, _) => _deliverOverlay(),
+    );
   }
 
   /// Der Fakt, zu dem gerade ein Weg führt, oder `null` (P27d).
@@ -841,6 +847,10 @@ class _MapPageState extends ConsumerState<MapPage> {
   void _deliverOverlay() {
     final MapOverlay? overlay = _latestOverlay;
     if (overlay == null || !_balloonImagesRegistered) {
+      return;
+    }
+    if (ref.read(mapShowsTourRouteProvider)) {
+      ref.read(mapHostProvider).removeOverlay(overlay.id);
       return;
     }
     ref

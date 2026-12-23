@@ -72,6 +72,8 @@ final class TourPlanning {
     this.notice,
     this.hasEdits = false,
     this.asked,
+    this.focus,
+    this.leftOut = 0,
   });
 
   /// Der Schritt.
@@ -103,8 +105,15 @@ final class TourPlanning {
   /// Der neue Wunsch, der auf ein Ja wartet, weil er [hasEdits] überschriebe.
   final TourPlanning? asked;
 
-  /// Eine Kopie. [tooFew], [notice] und [asked] gelten nur bis zur nächsten
-  /// Änderung.
+  /// Der Stopp, den die Karte gerade zeigt.
+  final FactId? focus;
+
+  /// So viele Stopps fielen beim Losgehen heraus, weil sie schon gesammelt
+  /// waren.
+  final int leftOut;
+
+  /// Eine Kopie. [tooFew], [notice], [asked] und [focus] gelten nur bis zur
+  /// nächsten Änderung.
   TourPlanning copyWith({
     TourStep? step,
     int? minutes,
@@ -113,6 +122,7 @@ final class TourPlanning {
     TourPlanningNotice? notice,
     bool? hasEdits,
     TourPlanning? asked,
+    FactId? focus,
   }) => TourPlanning(
     step: step ?? this.step,
     minutes: minutes ?? this.minutes,
@@ -123,6 +133,7 @@ final class TourPlanning {
     notice: notice,
     hasEdits: hasEdits ?? this.hasEdits,
     asked: asked,
+    focus: focus,
   );
 
   /// Eine Kopie mit anderem Startpunkt, zurück auf dem Planungsblatt.
@@ -267,6 +278,27 @@ class TourPlanningNotifier extends Notifier<TourPlanning> {
         );
       case final TooFewStories tooFew:
         state = state.copyWith(step: TourStep.wish, tooFew: tooFew);
+    }
+  }
+
+  /// „Hier neu planen“, wenn der Startpunkt zu weit weg ist.
+  void replanHere() {
+    chooseOwn();
+    plan();
+  }
+
+  /// Zeigt den Stopp [id] auf der Karte.
+  void focus(FactId id) =>
+      state = state.copyWith(notice: state.notice, focus: id);
+
+  /// Geht los. Ist inzwischen alles gesammelt, entsteht stattdessen eine neue
+  /// Route, und das Blatt sagt es.
+  void setOff() {
+    final TourSetOff result = ref.read(activeTourProvider.notifier).setOff();
+    if (result.started) {
+      state = TourPlanning(leftOut: result.alreadyCollected);
+    } else if (result.alreadyCollected > 0) {
+      plan(notice: TourPlanningNotice.allCollected);
     }
   }
 

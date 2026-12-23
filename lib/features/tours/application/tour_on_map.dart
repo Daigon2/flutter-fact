@@ -5,6 +5,7 @@
 library;
 
 import 'package:fact_app/features/tours/application/active_tour_providers.dart';
+import 'package:fact_app/features/tours/application/tour_planning.dart';
 import 'package:fact_app/features/tours/domain/entities/saved_tour.dart';
 import 'package:fact_app/features/tours/domain/entities/tour_run.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -31,6 +32,18 @@ final Provider<bool> tourUnderwayProvider = Provider<bool>(
 /// Ob ein Vorschlag bereitliegt. Am Umschalter wird daraus ein Punkt.
 final Provider<bool> tourIsReadyProvider = Provider<bool>(
   (ref) => ref.watch(tourOnMapProvider) is TourProposed,
+);
+
+/// Ob die Vorschau gerade eine Route zeigt. Dann gehört ihr die Karte, und die
+/// übrigen Fakten sind weg. Gilt nur, solange „Rundgang“ gewählt ist.
+final Provider<bool> tourRouteIsShownProvider = Provider<bool>(
+  (ref) =>
+      ref.watch(tourIsReadyProvider) &&
+      ref.watch(
+        tourPlanningProvider.select(
+          (TourPlanning wish) => wish.step == TourStep.route,
+        ),
+      ),
 );
 
 /// Welche Fakten ein laufender Rundgang noch ansteuert.

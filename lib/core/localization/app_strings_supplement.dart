@@ -1027,7 +1027,7 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'walk.away':
         'Zum Startpunkt sind es {distance}. Es geht gleich zum ersten Stopp.',
     'walk.tooFar':
-        'Der Startpunkt ist {distance} weg. Losgehen kannst du ab 10 km.',
+        'Der Startpunkt ist {distance} weg. Losgehen kannst du, wenn es höchstens 10 km sind.',
     'walk.replanHere': 'Hier neu planen',
     'walk.needsLocation': 'Zum Losgehen brauchen wir deinen Standort.',
     'walk.searching': 'Standort wird gesucht',

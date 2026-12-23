@@ -2,7 +2,11 @@
 /// die Karte unterwegs. Immer nur eines davon.
 library;
 
+import 'package:fact_app/features/tours/application/active_tour_providers.dart';
+import 'package:fact_app/features/tours/application/tour_on_map.dart';
 import 'package:fact_app/features/tours/application/tour_planning.dart';
+import 'package:fact_app/features/tours/presentation/tour_map_layer.dart';
+import 'package:fact_app/features/tours/presentation/widgets/tour_route_sheet.dart';
 import 'package:fact_app/features/tours/presentation/widgets/tour_start_options.dart';
 import 'package:fact_app/features/tours/presentation/widgets/tour_start_sheet.dart';
 import 'package:fact_app/features/tours/presentation/widgets/tour_wish_sheet.dart';
@@ -40,6 +44,7 @@ class TourOverlay extends ConsumerWidget {
     final TourStep step = ref.watch(
       tourPlanningProvider.select((TourPlanning wish) => wish.step),
     );
+    final ActiveTour? tour = ref.watch(tourOnMapProvider);
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (bool didPop, _) {
@@ -52,20 +57,74 @@ class TourOverlay extends ConsumerWidget {
           ref.read(tourPlanningProvider.notifier).back();
         }
       },
-      child: Align(
-        alignment: Alignment.bottomCenter,
-        child: switch (step) {
-          TourStep.start => TourStartSheet(
-            onClose: onClose,
-            onPickOnMap: onPickOnMap,
-          ),
-          TourStep.wish || TourStep.route => TourWishSheet(
+      child: switch (step) {
+        TourStep.route when tour is TourProposed => _Preview(
+          proposal: tour,
+          onClose: onClose,
+          onAskLocation: onAskLocation,
+        ),
+        TourStep.start => Align(
+          alignment: Alignment.bottomCenter,
+          child: TourStartSheet(onClose: onClose, onPickOnMap: onPickOnMap),
+        ),
+        // Auch, wenn der Vorschlag inzwischen weg ist.
+        TourStep.wish || TourStep.route => Align(
+          alignment: Alignment.bottomCenter,
+          child: TourWishSheet(
             onClose: onClose,
             onPickOnMap: onPickOnMap,
             onAskLocation: onAskLocation,
           ),
-        },
-      ),
+        ),
+      },
+    );
+  }
+}
+
+/// Die Route auf der Karte und das Blatt dazu.
+class _Preview extends StatefulWidget {
+  const _Preview({
+    required this.proposal,
+    required this.onClose,
+    required this.onAskLocation,
+  });
+
+  final TourProposed proposal;
+  final VoidCallback onClose;
+  final VoidCallback onAskLocation;
+
+  @override
+  State<_Preview> createState() => _PreviewState();
+}
+
+class _PreviewState extends State<_Preview> {
+  /// Ob das Blatt zugeschoben ist.
+  bool _isPeeking = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final MediaQueryData media = MediaQuery.of(context);
+    return Stack(
+      fit: StackFit.expand,
+      children: <Widget>[
+        TourPreviewOnMap(
+          plan: widget.proposal.plan,
+          sheetHeight:
+              media.padding.bottom +
+              media.size.height *
+                  (_isPeeking ? 0.24 : TourRouteSheet.heightShare),
+        ),
+        Align(
+          alignment: Alignment.bottomCenter,
+          child: TourRouteSheet(
+            proposal: widget.proposal,
+            isPeeking: _isPeeking,
+            onPeek: (bool isPeeking) => setState(() => _isPeeking = isPeeking),
+            onClose: widget.onClose,
+            onAskLocation: widget.onAskLocation,
+          ),
+        ),
+      ],
     );
   }
 }

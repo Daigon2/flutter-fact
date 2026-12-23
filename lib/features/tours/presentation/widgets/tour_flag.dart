@@ -9,6 +9,12 @@ import 'package:flutter/material.dart';
 /// Die Farbe von Startpunkt und gewähltem Stopp.
 const Color tourInk = Color(0xFF1A1208);
 
+/// Die Farbe eines erreichten Stopps.
+const Color tourDoneGreen = Color(0xFF007A6B);
+
+/// Die Farbe eines ausgelassenen Stopps.
+const Color tourSkippedGray = Color(0xFF6B6259);
+
 /// Malt einen Punkt mit weißem Rand und einem Dreieck darunter, dessen Spitze
 /// auf dem Ort steht. [size] ist die Breite.
 void paintTourPin(
