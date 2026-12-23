@@ -209,10 +209,12 @@ class _MapSurfaceState extends ConsumerState<MapSurface> {
   }
 
   /// Lädt den Stil, der zum Theme passt, beim ersten Mal und bei jedem
-  /// Wechsel hell/dunkel (P36).
+  /// Wechsel hell/dunkel (P36). Und sagt dem Host, ob die Kamera springen soll:
+  /// aus derselben Quelle wie alle anderen Animationen (`AppReducedMotion`).
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    _host.reducesMotion = MediaQuery.disableAnimationsOf(context);
     final String asset = factMapStyleAssetFor(Theme.of(context).brightness);
     if (asset == _styleAsset) {
       return;

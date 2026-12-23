@@ -216,6 +216,14 @@ class MapCameraHost implements MapHost {
   final StreamController<void> _cameraFreedByUser =
       StreamController<void>.broadcast();
 
+  /// Ob „Bewegung reduzieren“ an ist (P116, E-276).
+  ///
+  /// Dann springt die Kamera, wo sie sonst fährt: beim Folgen, beim
+  /// Zurückholen, bei jedem Flug und bei der Auto-Neigung. Das entscheidet der
+  /// Host und nicht der Aufrufer, weil alle Absichten hier zusammenlaufen und
+  /// keine es vergessen kann. Den Wert setzt `MapSurface` aus `MediaQuery`.
+  bool reducesMotion = false;
+
   MapCameraDriver? _driver;
   MapCameraView? _camera;
 
@@ -842,7 +850,7 @@ class MapCameraHost implements MapHost {
     final MapCameraView target = _resolve(intent.change, view);
     final Duration now = _now();
 
-    switch (intent.motion) {
+    switch (reducesMotion ? const MapCameraImmediate() : intent.motion) {
       case MapCameraAnimated(:final Duration duration):
         _animationStartedAt = now;
         _animationEndsAt = now + duration;
@@ -856,6 +864,11 @@ class MapCameraHost implements MapHost {
         );
       case MapCameraImmediate():
         _steerTo(now + steeringGrace, target.bearing);
+        // Ein Sprung ist sofort da, seine Meldung nicht. Ohne diese Zeile füllte
+        // ein Kompasswert in der Lücke seine Teiländerung mit dem alten
+        // Mittelpunkt auf und zöge die Karte dorthin zurück. Bei einer Fahrt
+        // kann das nicht geschehen, solange läuft kein Folgen (E-276).
+        _camera = target;
         reportDetached(driver.jump(target), origin: 'map.host.jump');
     }
 
