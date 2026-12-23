@@ -15,6 +15,7 @@ import 'package:fact_app/features/creator/presentation/widgets/creator_profile_h
 import 'package:fact_app/features/creator/presentation/widgets/creator_where.dart';
 import 'package:fact_app/features/creator/presentation/widgets/creator_write.dart';
 import 'package:fact_app/features/creator/presentation/widgets/my_stories_section.dart';
+import 'package:fact_app/features/creator/presentation/widgets/story_remove.dart';
 import 'package:fact_app/features/discovery/presentation/widgets/map_attribution.dart';
 import 'package:fact_app/features/facts/presentation/widgets/fact_story_preview.dart';
 import 'package:fact_app/map/domain/map_spot_name.dart';
@@ -39,6 +40,7 @@ void main() {
   MyStoriesSection stories() => MyStoriesSection(
     onOpen: (String id) => phone.events.add('open $id'),
     onRevise: (String id) => phone.events.add('revise $id'),
+    onContinue: (String id) => phone.events.add('continue $id'),
   );
 
   const String story =
@@ -829,6 +831,79 @@ void main() {
     await tester.tap(find.text('Klavier'));
     expect(phone.events, hasLength(2));
   });
+
+  testWidgets('Meine Geschichten: schon überarbeitet führt zur neueren '
+      'Fassung', (tester) async {
+    phone.server.list = <MySubmission>[
+      MySubmission(
+        id: 's9',
+        state: SubmissionState.rejected,
+        createdAt: DateTime.utc(2026, 12, 22),
+        title: 'Klavier',
+        isReadable: true,
+        revisedBy: (id: 's10', state: SubmissionState.submitted),
+      ),
+    ];
+    await phone.pump(tester, child: ListView(children: <Widget>[stories()]));
+    await tester.pumpAndSettle();
+    expect(find.byKey(MyStoriesSection.reviseKey('s9')), findsNothing);
+    await tester.tap(find.byKey(MyStoriesSection.newerKey('s9')));
+    expect(phone.events, <String>['open s10']);
+  });
+
+  for (final (AppLanguage language, Size size, double scale)
+      in <(AppLanguage, Size, double)>[
+        (AppLanguage.de, const Size(390, 844), 1),
+        (AppLanguage.en, const Size(320, 568), 2),
+      ]) {
+    testWidgets('Meine Geschichten, ${language.code}, Schrift $scale: nie '
+        'Abgeschicktes geht weiter oder nach einer Frage weg', (tester) async {
+      phone.server
+        ..put('s4', SubmissionState.draft)
+        ..list = <MySubmission>[
+          MySubmission(
+            id: 's4',
+            state: SubmissionState.draft,
+            createdAt: DateTime.utc(2026, 12, 22),
+            title: 'Klavier',
+            isReadable: true,
+          ),
+        ];
+      await phone.pump(
+        tester,
+        child: ListView(children: <Widget>[stories()]),
+        language: language,
+        size: size,
+        textScale: scale,
+        isRouted: true,
+      );
+      await tester.pumpAndSettle();
+      final Finder remove = find.byKey(MyStoriesSection.removeKey('s4'));
+      await tester.tap(find.byKey(MyStoriesSection.continueKey('s4')));
+      expect(phone.events, <String>['continue s4']);
+      await expectMeetsGuidelines(tester, skip: guidelinesAwaitingDecision);
+
+      // Danebentippen heißt nein.
+      await tester.tap(remove);
+      await tester.pumpAndSettle();
+      expect(find.byKey(removeStoryConfirmKey), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      await expectMeetsGuidelines(tester, skip: guidelinesAwaitingDecision);
+      await tester.tapAt(const Offset(4, 4));
+      await tester.pumpAndSettle();
+      expect(phone.server.stateOf('s4'), SubmissionState.draft);
+      expect(find.text('Klavier'), findsOneWidget);
+
+      // Ohne Netz ist sie trotzdem sofort weg.
+      phone.server.isOffline = true;
+      await tester.tap(remove);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(removeStoryConfirmKey));
+      await tester.pumpAndSettle();
+      expect(find.text('Klavier'), findsNothing);
+      expect(phone.store.readDiscarded('anna'), <String>{'s4'});
+    });
+  }
 
   testWidgets('Meine Geschichten: leer und für den Gast unsichtbar', (
     tester,

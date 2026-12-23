@@ -199,11 +199,157 @@ void main() {
       expect(stored().revision?.id, 's9');
     });
 
+    testWidgets('gibt es schon eine neuere Fassung, führt der Weg zu „Meine '
+        'Geschichten“', (tester) async {
+      phone.server.stories['s9'] = MyStory(
+        id: 's9',
+        state: SubmissionState.rejected,
+        title: 'Klavier',
+        body: story,
+        revisedBy: (id: 's10', state: SubmissionState.submitted),
+      );
+      await phone.pump(tester, entry: revision);
+      await tester.pumpAndSettle();
+      expect(find.byType(CreatorWrite), findsNothing);
+      expect(phone.store.read('anna'), isNull);
+      expect(find.text('Die hast du schon überarbeitet.'), findsOneWidget);
+      await tester.tap(find.byKey(CreatorPage.storiesKey));
+      expect(phone.events, <String>['stories']);
+    });
+
+    testWidgets('kam jemand am anderen Gerät zuvor, sagt es die Vorschau, und '
+        'der Text bleibt', (tester) async {
+      returnStory();
+      await phone.pump(tester, entry: revision);
+      await tester.pumpAndSettle();
+      phone.server.put(
+        's10',
+        SubmissionState.submitted,
+        payload: '{"revises_submission_id":"s9"}',
+      );
+      for (final Key next in <Key>[
+        CreatorWrite.nextKey,
+        CreatorName.nextKey,
+        CreatorPreview.sendKey,
+      ]) {
+        await tester.tap(find.byKey(next));
+        await tester.pumpAndSettle();
+      }
+      expect(find.byType(CreatorSent), findsNothing);
+      expect(find.textContaining('schon eine neuere Fassung'), findsOneWidget);
+      expect(stored().title, 'Klavier');
+      expect(phone.server.created, 0);
+    });
+
     testWidgets('was nicht mehr zurückgegeben ist, wird nicht überarbeitet', (
       tester,
     ) async {
       returnStory(state: SubmissionState.approved);
       await phone.pump(tester, entry: revision);
+      await tester.pumpAndSettle();
+      expect(find.byType(CreatorWrite), findsNothing);
+      expect(phone.store.read('anna'), isNull);
+    });
+  });
+
+  group('eine nie abgeschickte Geschichte', () {
+    const CreatorEntry unsent = CreatorContinueEntry('s4');
+    const String payload =
+        '{"city_id":"rom","latitude":48.1,"longitude":11.5,'
+        '"texts":[{"language_code":"de","title":"Klavier","body":"x"}],'
+        '"revises_submission_id":"s9"}';
+
+    void leaveDraft() {
+      phone.server
+        ..put('s4', SubmissionState.draft, version: 3, payload: payload)
+        ..stories['s4'] = MyStory(
+          id: 's4',
+          state: SubmissionState.draft,
+          title: 'Klavier',
+          body: story,
+          languageCode: 'de',
+          place: const StoryPlace(latitude: 48.1, longitude: 11.5),
+          revisesId: 's9',
+          saved: (payload: payload, version: 3),
+        );
+    }
+
+    testWidgets('geht dort weiter und wird als dieselbe abgeschickt', (
+      tester,
+    ) async {
+      returnStory();
+      leaveDraft();
+      await phone.pump(tester, entry: unsent);
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Hier stand ein Klavier.'), findsOneWidget);
+      // Der Hinweis steht an der alten Fassung und kommt mit.
+      expect(stored().revision, (id: 's9', note: 'Wann war das?'));
+
+      for (final Key next in <Key>[
+        CreatorWrite.nextKey,
+        CreatorName.nextKey,
+        CreatorPreview.sendKey,
+      ]) {
+        await tester.tap(find.byKey(next));
+        await tester.pumpAndSettle();
+      }
+      expect(find.byType(CreatorSent), findsOneWidget);
+      expect(phone.server.created, 0);
+      expect(phone.server.idsSent, <String?>['s4', 's4']);
+      expect(phone.server.versionsSent, <int>[3, 4]);
+      expect(phone.server.stateOf('s4'), SubmissionState.submitted);
+      // Die Stadt von damals gilt weiter, der Ort ist derselbe.
+      expect(phone.server.payloads.single, contains('"city_id":"rom"'));
+    });
+
+    testWidgets('ohne den Hinweis geht es auch', (tester) async {
+      leaveDraft();
+      await phone.pump(tester, entry: unsent);
+      await tester.pumpAndSettle();
+      expect(find.byType(CreatorWrite), findsOneWidget);
+      expect(stored().revision, (id: 's9', note: null));
+    });
+
+    testWidgets('liegt sie noch am Gerät, gilt der Stand dort', (tester) async {
+      leaveDraft();
+      final StoryDraft here = StoryDraft.continuing(
+        phone.server.stories['s4']!,
+        newId: () => 'op',
+      ).written('Neuer Satz.', languageCode: 'de');
+      await phone.store.write('anna', here.toJson());
+      await phone.pump(tester, entry: unsent);
+      await tester.pumpAndSettle();
+      expect(find.text('Neuer Satz.'), findsOneWidget);
+      expect(phone.server.calls, isEmpty);
+    });
+
+    testWidgets('fragt vor einer anderen angefangenen Geschichte', (
+      tester,
+    ) async {
+      leaveDraft();
+      phone.write(step: StoryStep.write, body: 'Angefangen');
+      await phone.pump(tester, entry: unsent);
+      await tester.pumpAndSettle();
+      expect(
+        find.text('Verwerfen und die andere weiterschreiben'),
+        findsOneWidget,
+      );
+      expect(stored().body, 'Angefangen');
+      await tester.tap(find.byKey(CreatorPage.replaceKey));
+      await tester.pumpAndSettle();
+      expect(stored().attempt?.submissionId, 's4');
+    });
+
+    testWidgets('inzwischen abgeschickt: nichts wird überschrieben', (
+      tester,
+    ) async {
+      phone.server.stories['s4'] = MyStory(
+        id: 's4',
+        state: SubmissionState.submitted,
+        title: 'Klavier',
+        body: story,
+      );
+      await phone.pump(tester, entry: unsent);
       await tester.pumpAndSettle();
       expect(find.byType(CreatorWrite), findsNothing);
       expect(phone.store.read('anna'), isNull);

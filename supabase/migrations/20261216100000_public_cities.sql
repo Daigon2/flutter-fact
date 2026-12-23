@@ -29,5 +29,7 @@ left join app.city_texts de on de.city_id=c.id and de.language_code='de'
 left join app.city_texts en on en.city_id=c.id and en.language_code='en'
 where c.status='live';
 comment on view public.cities is 'Vertrag zur App: jede Stadt mit Status live. name ist deutsch (sonst englisch, sonst der Slug), weitere Sprachen in _i18n.<code>.name. lat und lng sind null, solange kein Mittelpunkt gesetzt ist.';
+-- Ausdrücklich, damit die Rechte nicht an den Vorgaben des Schemas hängen (E-299).
+revoke all on public.cities from public,anon,authenticated,service_role;
 grant select on public.cities to anon,authenticated;
 commit;

@@ -275,10 +275,8 @@ offenem Knopf.
 
 ## 9. Offen
 
-- Die Liste sagt nicht, ob eine zurückgegebene Geschichte schon überarbeitet ist.
-  „Überarbeiten“ bleibt deshalb an der alten stehen (E-294).
-- Wer einen Entwurf verwirft, der schon gespeichert, aber nicht eingereicht war, hat
-  ihn weiter als „Nicht abgeschickt“ in der Liste (E-295).
+- Erledigt mit P110 (`p110-eigene-einreichungen.md`): „Überarbeiten“ blieb an der alten
+  Fassung stehen (E-294), und ein verworfener Entwurf blieb auf dem Server (E-295).
 - Auf der Karte stehen höchstens die 50 neuesten eigenen Einreichungen, so viele
   liefert der Server auf einmal.
 - Nutzungsbedingungen 8.1 verlangen eine Quelle, „wo es eine gibt“. In der App ist

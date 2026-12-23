@@ -422,7 +422,7 @@ revoke execute on function private.approve_new_fact_submission(uuid,bigint,small
  private.get_story_terms() from public,anon,authenticated,service_role;
 grant execute on function private.approve_new_fact_submission(uuid,bigint,smallint,jsonb,jsonb,text,uuid),private.set_story_author_name(bigint,boolean,uuid),
  private.get_story_terms() to authenticated;
-reset role;
+set local role postgres;
 revoke create on schema private from fact_runtime;
 
 create function public.approve_new_fact_submission(p_id uuid,p_expected_version bigint,p_quality_score smallint,p_translations jsonb,p_corrections jsonb,p_reason text,p_operation uuid) returns jsonb

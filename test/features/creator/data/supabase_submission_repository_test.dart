@@ -333,6 +333,29 @@ void main() {
       expect(waiting.map((MySubmission s) => s.id), <String>[sub]);
     });
 
+    test('die neue Fassung steht an der alten; was unlesbar ist oder fehlt, '
+        'heißt keine', () async {
+      Map<String, Object?> returned(String id, Object? by) => <String, Object?>{
+        ...row(id, 'rejected'),
+        'revised_by': by,
+      };
+      final List<MySubmission> mine = await (await repository(
+        onRpc: (r) => list(r, <Object?>[
+          returned('a', <String, Object?>{'id': sub, 'state': 'submitted'}),
+          returned('b', null),
+          returned('c', 'x'),
+          returned('d', <String, Object?>{'id': sub, 'state': 'neu'}),
+          row('e', 'rejected'),
+        ]),
+      )).mine(anna);
+      expect(mine.first.revisedBy, (id: sub, state: SubmissionState.submitted));
+      expect(mine.first.canRevise, isFalse);
+      for (final MySubmission story in mine.skip(1)) {
+        expect(story.revisedBy, isNull, reason: story.id);
+        expect(story.canRevise, isTrue, reason: story.id);
+      }
+    });
+
     test('kennt der Server die Felder nicht, bleibt die Karte leer, ohne '
         'einzeln nachzufragen', () async {
       final List<MySubmission> waiting = await (await repository(
@@ -388,6 +411,33 @@ void main() {
       expect(story.reviewNote, 'Wann war das?');
     });
 
+    test('ein Entwurf bringt mit, was zum Weiterschreiben nötig ist', () async {
+      Map<String, Object?> detail(String state) => <String, Object?>{
+        'id': sub,
+        'state': state,
+        'version': 4,
+        'draft_payload': <String, Object?>{
+          'texts': <Object?>[
+            <String, Object?>{'title': 'T', 'body': 'B'},
+          ],
+          'revises_submission_id': sub2,
+        },
+      };
+      final MyStory story = await (await repository(
+        onRpc: (r) => reply(r, detail('draft')),
+      )).story(anna, sub);
+      expect(story.saved?.version, 4);
+      expect(
+        jsonDecode(story.saved!.payload),
+        detail('draft')['draft_payload'],
+      );
+      expect(story.revisesId, sub2);
+      final MyStory sent = await (await repository(
+        onRpc: (r) => reply(r, detail('submitted')),
+      )).story(anna, sub);
+      expect(sent.saved, isNull);
+    });
+
     test('ohne Text ist sie nicht lesbar', () async {
       for (final Object? payload in <Object?>[
         null,
@@ -406,6 +456,82 @@ void main() {
         );
       }
     });
+  });
+
+  group('zurückziehen', () {
+    test('fragt den Stand und schickt `withdraw`', () async {
+      final SupabaseSubmissionRepository server = await repository(
+        onRpc: (r) => r.url.path.endsWith('/rpc/get_my_submission')
+            ? reply(r, <String, Object?>{
+                'id': sub,
+                'state': 'draft',
+                'version': 3,
+                // Auch ein leerer Entwurf muss weg.
+                'draft_payload': <String, Object?>{},
+              })
+            : reply(r, <String, Object?>{
+                'entity_version': 4,
+                'data': <String, Object?>{
+                  'submission_id': sub,
+                  'state': 'withdrawn',
+                },
+              }),
+      );
+      final SubmissionReceipt now = await server.status(
+        anna,
+        submissionId: sub,
+      );
+      expect(now.state, SubmissionState.draft);
+      expect(now.version, 3);
+      final SubmissionReceipt gone = await server.withdraw(
+        anna,
+        submissionId: sub,
+        expectedVersion: 3,
+        operation: 'op',
+      );
+      expect(gone.state, SubmissionState.withdrawn);
+      expect(calls.last.url.path, endsWith('/rpc/transition_submission'));
+      expect(body(calls.last), <String, Object?>{
+        'p_id': sub,
+        'p_action': 'withdraw',
+        'p_note': null,
+        'p_expected_version': 3,
+        'p_operation': 'op',
+      });
+    });
+
+    test('ein unlesbarer Stand ist ein Fehler, kein Entwurf', () async {
+      await expectLater(
+        (await repository(
+          onRpc: (r) => reply(r, <String, Object?>{'state': 'draft'}),
+        )).status(anna, submissionId: sub),
+        throwsA(isA<SubmissionFailure>()),
+      );
+    });
+  });
+
+  test('eine zweite Überarbeitung hat einen eigenen Grund', () async {
+    await expectLater(
+      (await repository(
+        onRpc: (r) => reply(r, <String, Object?>{
+          'code': '23505',
+          'message': 'submission already has a newer version',
+        }, status: 409),
+      )).save(
+        anna,
+        submissionId: null,
+        expectedVersion: 0,
+        payload: '{}',
+        operation: 'op',
+      ),
+      throwsA(
+        isA<SubmissionFailure>().having(
+          (SubmissionFailure f) => f.kind,
+          'kind',
+          SubmissionFailureKind.superseded,
+        ),
+      ),
+    );
   });
 
   test('fehlt ein Titel, bleibt der Eintrag trotzdem', () async {
@@ -435,6 +561,18 @@ void main() {
     final String read = File(
       'supabase/migrations/20261212084716_my_submissions_read.sql',
     ).readAsStringSync();
+
+    test('die neue Fassung und die Absage an eine zweite (P110)', () {
+      final String revisions = File(
+        'supabase/migrations/20261223100000_story_revisions.sql',
+      ).readAsStringSync();
+      expect("'revised_by',case when".allMatches(revisions), hasLength(2));
+      expect(
+        revisions,
+        contains("jsonb_build_object('id',n.id,'state',n.state)"),
+      );
+      expect(revisions, contains("errcode='23505'"));
+    });
 
     test('Namen und Parameter der Schreibbefehle', () {
       expect(

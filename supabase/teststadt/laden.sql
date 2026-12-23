@@ -41,7 +41,8 @@ select string_agg(name, ', ' order by name) into v_fehlt from (values
   ('20261216130000_puzzle_hints', to_regclass('app.puzzle_hint_purchases') is not null),
   ('20261216140000_base_languages', to_regprocedure('private.app_languages()') is not null),
   ('20261216160000_read_access', to_regprocedure('public.get_my_puzzle_progress()') is not null),
-  ('20261222090000_puzzle_reward_hints', to_regprocedure('private.puzzle_reward_coins(bigint,integer)') is not null)
+  ('20261222090000_puzzle_reward_hints', to_regprocedure('private.puzzle_hints_used(uuid,uuid)') is not null),
+  ('20261222160055_versioned_puzzle_hint_reward', to_regprocedure('private.puzzle_reward_coins(bigint,integer,bigint,bigint)') is not null)
 ) m(name, da) where not da;
 if v_fehlt is null and not exists (select 1 from private.reward_config_commands where operation_id = '70000000-0000-4000-8000-000000000047') then
   v_fehlt := '20261216150000_puzzle_reward';
