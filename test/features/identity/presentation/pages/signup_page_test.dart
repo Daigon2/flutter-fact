@@ -41,6 +41,7 @@ import '../../../../services/links/fake_link_opener.dart';
 import '../../../../support/accessibility.dart';
 import '../../../../support/app_fonts.dart';
 import '../../fake_auth_repository.dart';
+import 'message_in_view.dart';
 
 /// Die Registrierung als Bildschirm.
 ///
@@ -1048,6 +1049,40 @@ void main() {
         findsOneWidget,
       );
       expect(auth.signUpCount, 0);
+    });
+  });
+
+  // P115, am Emulator gesehen: wer unten auf „Jetzt registrieren“ tippt, sah
+  // die Meldung oben über dem Formular nicht, der Knopf wirkte tot.
+  group('Die Meldung kommt ins Bild (P115)', () {
+    testWidgets('ein Fehler, auch derselbe zum zweiten Mal', (tester) async {
+      await pumpSignup(tester);
+      await fillForm(tester, confirmAge: false);
+
+      await submit(tester);
+      expectInView(tester, find.byType(AuthErrorBox));
+
+      // `submit` scrollt wieder zum Knopf hinunter.
+      await submit(tester);
+      expectInView(tester, find.byType(AuthErrorBox));
+    });
+
+    testWidgets('ein Fehler vom Server', (tester) async {
+      auth.signUpFailure = const AuthPasswordRejected(code: 'weak_password');
+      await pumpSignup(tester);
+      await fillForm(tester);
+
+      await submit(tester);
+      expectInView(tester, find.byType(AuthErrorBox));
+    });
+
+    testWidgets('der Hinweis auf die Mail', (tester) async {
+      auth.signUpCreatesSession = false;
+      await pumpSignup(tester);
+      await fillForm(tester);
+
+      await submit(tester);
+      expectInView(tester, find.byType(AuthNoticeBox));
     });
   });
 

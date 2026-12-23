@@ -18,6 +18,7 @@ import 'package:fact_app/features/identity/presentation/widgets/auth_header.dart
 import 'package:fact_app/features/identity/presentation/widgets/auth_notice_box.dart';
 import 'package:fact_app/features/identity/presentation/widgets/auth_oauth_row.dart';
 import 'package:fact_app/features/identity/presentation/widgets/auth_top_glow.dart';
+import 'package:fact_app/features/identity/presentation/widgets/reveal_auth_message.dart';
 import 'package:fact_app/features/identity/presentation/widgets/splash_pressable.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -166,6 +167,9 @@ class _LoginPageState extends ConsumerState<LoginPage> {
   final TextEditingController _email = TextEditingController();
   final TextEditingController _password = TextEditingController();
 
+  /// Die Meldung über dem Formular, für [revealAuthMessage].
+  final GlobalKey _message = GlobalKey();
+
   bool _passwordVisible = false;
 
   @override
@@ -212,11 +216,16 @@ class _LoginPageState extends ConsumerState<LoginPage> {
     if (!ref.read(loginProvider).isLoading) {
       ref.invalidate(loginProvider);
     }
-    unawaited(
-      ref
-          .read(passwordResetRequestProvider.notifier)
-          .request(email: _email.text),
-    );
+    unawaited(_requestReset());
+  }
+
+  Future<void> _requestReset() async {
+    await ref
+        .read(passwordResetRequestProvider.notifier)
+        .request(email: _email.text);
+    if (mounted) {
+      revealAuthMessage(_message);
+    }
   }
 
   /// Die Meldung zu einem gescheiterten Link ist mit der ersten Handlung
@@ -228,7 +237,11 @@ class _LoginPageState extends ConsumerState<LoginPage> {
     final succeeded = await ref
         .read(loginProvider.notifier)
         .signIn(email: _email.text, password: _password.text);
-    if (!succeeded || !mounted) {
+    if (!mounted) {
+      return;
+    }
+    if (!succeeded) {
+      revealAuthMessage(_message);
       return;
     }
     // Die Erstlauf-Merkung erst **nach** erfolgreicher Anmeldung, anders als in
@@ -361,6 +374,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
         children: <Widget>[
           if (error != null)
             AuthErrorBox(
+              key: _message,
               message: strings.text(
                 authFailureTextKey(error),
                 params: authFailureTextParams(error),
@@ -370,6 +384,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
           // zur Bestätigungsmail der Registrierung.
           if (reset case AsyncData<String?>(value: final String address))
             AuthNoticeBox(
+              key: error == null ? _message : null,
               message: strings.text(
                 'login.resetSent',
                 params: <String, String>{'email': address},

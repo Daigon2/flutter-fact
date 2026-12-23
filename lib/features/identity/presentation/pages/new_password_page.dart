@@ -12,6 +12,7 @@ import 'package:fact_app/features/identity/presentation/widgets/auth_error_box.d
 import 'package:fact_app/features/identity/presentation/widgets/auth_field.dart';
 import 'package:fact_app/features/identity/presentation/widgets/auth_header.dart';
 import 'package:fact_app/features/identity/presentation/widgets/auth_top_glow.dart';
+import 'package:fact_app/features/identity/presentation/widgets/reveal_auth_message.dart';
 import 'package:fact_app/features/identity/presentation/widgets/splash_pressable.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -59,6 +60,9 @@ class _NewPasswordPageState extends ConsumerState<NewPasswordPage> {
   final TextEditingController _password = TextEditingController();
   final TextEditingController _repeat = TextEditingController();
 
+  /// Die Meldung über dem Formular, für [revealAuthMessage].
+  final GlobalKey _message = GlobalKey();
+
   bool _visible = false;
 
   @override
@@ -72,8 +76,13 @@ class _NewPasswordPageState extends ConsumerState<NewPasswordPage> {
     final bool saved = await ref
         .read(newPasswordProvider.notifier)
         .save(password: _password.text, repeat: _repeat.text);
-    if (saved && mounted) {
+    if (!mounted) {
+      return;
+    }
+    if (saved) {
       _leave();
+    } else {
+      revealAuthMessage(_message);
     }
   }
 
@@ -168,6 +177,7 @@ class _NewPasswordPageState extends ConsumerState<NewPasswordPage> {
         children: <Widget>[
           if (saving.error case final Object error)
             AuthErrorBox(
+              key: _message,
               message: strings.text(
                 authFailureTextKey(error),
                 params: authFailureTextParams(error),

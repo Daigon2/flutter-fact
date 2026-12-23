@@ -64,6 +64,11 @@ class ShowcaseNotifier extends AsyncNotifier<ShowcaseState> {
   /// Ist die Vitrine voll, passiert nichts, wie in der Quelle. Scheitert der
   /// Server, gilt sein neu gelesener Stand und [ShowcaseState.failed] steht.
   /// Die PWA kann nicht scheitern, sie schreibt nur ins Gerät.
+  ///
+  /// Der Server zählt Vitrine und Ausrüstung mit **einer** Fassung. Nach einem
+  /// Kauf im Kiosk ist die hier gemerkte also veraltet, obwohl an der Vitrine
+  /// niemand war; dann geht derselbe Wunsch einmal mit der neuen Fassung
+  /// (P115). Hat jemand die Vitrine geändert, bleibt es beim Hinweis.
   Future<void> toggle(String key) async {
     final ShowcaseState? now = state.value;
     if (now == null || now.saving || state.hasError) {
@@ -78,11 +83,11 @@ class ShowcaseNotifier extends AsyncNotifier<ShowcaseState> {
       ShowcaseState(showcase: now.showcase, saving: true),
     );
     try {
-      final MedalShowcase next = await repository.select(
-        account,
+      final MedalShowcase next = await _select(
+        repository,
+        now.showcase,
         key: key,
         selected: selected,
-        expectedVersion: now.showcase.version,
       );
       if (ref.mounted) {
         state = AsyncData<ShowcaseState>(ShowcaseState(showcase: next));
@@ -99,6 +104,36 @@ class ShowcaseNotifier extends AsyncNotifier<ShowcaseState> {
           ShowcaseState(showcase: fresh, failed: true),
         );
       }
+    }
+  }
+
+  Future<MedalShowcase> _select(
+    ShowcaseRepository repository,
+    MedalShowcase known, {
+    required String key,
+    required bool selected,
+  }) async {
+    try {
+      return await repository.select(
+        account,
+        key: key,
+        selected: selected,
+        expectedVersion: known.version,
+      );
+    } on ShowcaseUnavailable catch (failure) {
+      if (failure.code != 'conflict') {
+        rethrow;
+      }
+      final MedalShowcase fresh = await repository.mine(account);
+      if (!fresh.holdsSameAs(known)) {
+        rethrow;
+      }
+      return repository.select(
+        account,
+        key: key,
+        selected: selected,
+        expectedVersion: fresh.version,
+      );
     }
   }
 }

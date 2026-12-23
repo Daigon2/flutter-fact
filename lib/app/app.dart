@@ -1,3 +1,5 @@
+import 'dart:async' show unawaited;
+
 import 'package:fact_app/app/account/account_data_wipe.dart';
 import 'package:fact_app/app/account/account_deletion.dart';
 import 'package:fact_app/app/account/account_deletion_overlay.dart';
@@ -42,6 +44,22 @@ class FactApp extends ConsumerWidget {
       .map((language) => Locale(language.code))
       .toList(growable: false);
 
+  /// Android soll die Zurück-Taste immer erst der App geben (P115, E-329).
+  ///
+  /// Von Haus aus meldet Flutter dem System den Stand des Navigators, der
+  /// sich zuletzt geändert hat. Jeder Tab hat einen eigenen, und ein
+  /// Tab-Wechsel meldet nichts: nach dem Schließen einer Seite im Profil
+  /// verließ die Taste im offenen Reisebuch die App. Ist wirklich nichts mehr
+  /// offen, schließt `handlePopRoute` die App wie bisher.
+  static bool _keepBackInApp(NavigationNotification notification) {
+    final AppLifecycleState? state = WidgetsBinding.instance.lifecycleState;
+    // Wie in `WidgetsApp`: vorher ist die Engine nicht bereit.
+    if (state != null && state != AppLifecycleState.detached) {
+      unawaited(SystemNavigator.setFrameworkHandlesBack(true));
+    }
+    return true;
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final router = ref.watch(appRouterProvider);
@@ -76,6 +94,7 @@ class FactApp extends ConsumerWidget {
         title: 'FACT',
         routerConfig: router,
         debugShowCheckedModeBanner: false,
+        onNavigationNotification: _keepBackInApp,
         // Der Anker-Scope liegt über allem, was der Router baut, und ist damit
         // die Bezugsfläche für jedes Overlay, das auf ein Bedienelement zeigt.
         //

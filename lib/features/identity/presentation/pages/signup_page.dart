@@ -24,6 +24,7 @@ import 'package:fact_app/features/identity/presentation/widgets/auth_oauth_row.d
 import 'package:fact_app/features/identity/presentation/widgets/auth_top_glow.dart';
 import 'package:fact_app/features/identity/presentation/widgets/city_picker.dart';
 import 'package:fact_app/features/identity/presentation/widgets/password_strength_meter.dart';
+import 'package:fact_app/features/identity/presentation/widgets/reveal_auth_message.dart';
 import 'package:fact_app/features/identity/presentation/widgets/signup_progress_bar.dart';
 import 'package:fact_app/features/identity/presentation/widgets/splash_pressable.dart';
 import 'package:fact_app/features/identity/presentation/widgets/username_field.dart';
@@ -149,6 +150,9 @@ class _SignupPageState extends ConsumerState<SignupPage> {
   final TextEditingController _password = TextEditingController();
   final TextEditingController _citySearch = TextEditingController();
 
+  /// Die Meldung über dem Formular, für [revealAuthMessage].
+  final GlobalKey _message = GlobalKey();
+
   /// Der Tipp auf „Datenschutzerklärung“ in der Einwilligung (P72). Ein
   /// Erkenner im Span braucht einen Besitzer, der ihn freigibt; das ist dieser
   /// Zustand.
@@ -222,9 +226,13 @@ class _SignupPageState extends ConsumerState<SignupPage> {
           ageConfirmed: _ageConfirmed,
           homeCity: _selectedIn(_cities)?.id,
         );
-    if (!signedIn || !mounted) {
+    if (!mounted) {
+      return;
+    }
+    if (!signedIn) {
       // `false` heißt: Eingabefehler, Serverfehler oder der Bestätigungsfall.
       // Alle drei bleiben auf dem Formular, den Text liefert der Zustand.
+      revealAuthMessage(_message);
       return;
     }
     // Die Erstlauf-Merkung erst **nach** erfolgreicher Registrierung, wie bei
@@ -391,6 +399,7 @@ class _SignupPageState extends ConsumerState<SignupPage> {
         children: <Widget>[
           if (submission.error case final Object error)
             AuthErrorBox(
+              key: _message,
               message: strings.text(
                 authFailureTextKey(error),
                 params: authFailureTextParams(error),
@@ -399,7 +408,10 @@ class _SignupPageState extends ConsumerState<SignupPage> {
           if (submission case AsyncData<SignupStatus>(
             value: SignupStatus.emailConfirmationPending,
           ))
-            AuthNoticeBox(message: strings.text('signup.confirmEmailHint')),
+            AuthNoticeBox(
+              key: _message,
+              message: strings.text('signup.confirmEmailHint'),
+            ),
           UsernameField(
             controller: _username,
             status: ref.watch(usernameCheckProvider),

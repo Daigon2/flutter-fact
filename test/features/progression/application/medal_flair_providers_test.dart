@@ -129,6 +129,57 @@ void main() {
       },
     );
 
+    // P115, am Emulator gesehen: Kauf und Anziehen im Kiosk zählen denselben
+    // Stand hoch, danach scheiterte der erste Tipp in der Vitrine immer.
+    test(
+      'zählt der Kiosk den Stand hoch, geht der erste Tipp trotzdem',
+      () async {
+        showcases.byAccount['a'] = const MedalShowcase(
+          keys: <String>['nightowl'],
+          version: 1,
+        );
+        await container.read(myShowcaseProvider('a').future);
+        showcases.byAccount['a'] = const MedalShowcase(
+          keys: <String>['nightowl'],
+          version: 3,
+        );
+
+        await container
+            .read(myShowcaseProvider('a').notifier)
+            .toggle('collector');
+
+        final ShowcaseState? state = container
+            .read(myShowcaseProvider('a'))
+            .value;
+        expect(state?.failed, isFalse);
+        expect(state?.showcase.keys, <String>['nightowl', 'collector']);
+        expect(showcases.writes, <(String, bool, int)>[
+          ('collector', true, 1),
+          ('collector', true, 3),
+        ]);
+      },
+    );
+
+    test('hat ein anderes Gerät die Vitrine geändert, wird nicht '
+        'überschrieben', () async {
+      await container.read(myShowcaseProvider('a').future);
+      showcases.byAccount['a'] = const MedalShowcase(
+        keys: <String>['nightowl'],
+        version: 1,
+      );
+
+      await container
+          .read(myShowcaseProvider('a').notifier)
+          .toggle('collector');
+
+      final ShowcaseState? state = container
+          .read(myShowcaseProvider('a'))
+          .value;
+      expect(state?.failed, isTrue);
+      expect(state?.showcase.keys, <String>['nightowl']);
+      expect(showcases.writes, hasLength(1));
+    });
+
     test('scheitert das Speichern, gilt der Stand des Servers und ein Hinweis '
         'steht da', () async {
       await container.read(myShowcaseProvider('a').future);
