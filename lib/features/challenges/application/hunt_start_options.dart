@@ -103,6 +103,7 @@ class HuntStartOption {
     required this.density,
     this.hotspotName,
     this.walkingMinutes,
+    this.metersToNearestStory,
   });
 
   /// Der Punkt, mit dem die Jagd erzeugt wird, `opt.point`.
@@ -123,6 +124,11 @@ class HuntStartOption {
   /// Die Quelle hängt den Zusatz nur an, wenn sie eine Position hat
   /// (`:3034`), und nie an „Hier wo ich bin".
   final int? walkingMinutes;
+
+  /// Wie weit es zur nächsten Geschichte ist, wenn im Umkreis keine liegt.
+  ///
+  /// „Wenige Fakten hier“ hieß es auch 6,7 km davor (E-526).
+  final double? metersToNearestStory;
 
   /// Ist das die Zeile „Hier wo ich bin"?
   bool get isCurrentLocation => hotspotName == null;
@@ -147,22 +153,23 @@ int countFactsWithPuzzlesNear(
   List<Fact> facts,
   MapPosition center, {
   double radiusInMeters = huntLocalDensityRadiusInMeters,
-}) {
-  var count = 0;
+}) => _metersToStories(
+  facts,
+  center,
+).where((double meters) => meters <= radiusInMeters).length;
+
+Iterable<double> _metersToStories(List<Fact> facts, MapPosition from) sync* {
   for (final Fact fact in facts) {
     final coordinates = fact.coordinates;
-    if (coordinates == null || !fact.hasPuzzles) {
-      continue;
-    }
-    final MapPosition position = MapPosition(
-      latitude: coordinates.latitude,
-      longitude: coordinates.longitude,
-    );
-    if (center.distanceInMetersTo(position) <= radiusInMeters) {
-      count++;
+    if (coordinates != null && fact.hasPuzzles) {
+      yield from.distanceInMetersTo(
+        MapPosition(
+          latitude: coordinates.latitude,
+          longitude: coordinates.longitude,
+        ),
+      );
     }
   }
-  return count;
 }
 
 /// Die Beschriftung zu einer gezählten Dichte, `:3005-3007`.
@@ -217,30 +224,33 @@ double walkingTimeInMinutes(double distanceInMeters) =>
 /// **Ohne [userPosition] wird nicht sortiert**, die Quelle nimmt dann die
 /// ersten drei in Dateireihenfolge (`:3012`). Das ist keine Nachlässigkeit:
 /// eine Sortierung ohne Bezugspunkt hätte keinen Schlüssel.
+///
+/// [openedAt] hält die Liste still, während sie offen ist (E-525): Es ist der
+/// Ort, an dem sie aufging. Nach ihm richtet sich die Reihenfolge, und war er
+/// noch unbekannt, kommt „Hier wo ich bin" später unten dazu.
 List<HuntStartOption> huntStartOptions({
   required List<HuntHotspot> hotspots,
   required List<Fact> facts,
   MapPosition? userPosition,
+  ({MapPosition? position})? openedAt,
 }) {
-  final List<HuntStartOption> options = <HuntStartOption>[];
+  final MapPosition? listedFrom = openedAt == null
+      ? userPosition
+      : openedAt.position;
+  final HuntStartOption? here = userPosition == null
+      ? null
+      : _here(facts, userPosition);
 
-  if (userPosition != null) {
-    options.add(
-      HuntStartOption(
-        point: userPosition,
-        density: localDensityLabelOf(
-          countFactsWithPuzzlesNear(facts, userPosition),
-        ),
-      ),
-    );
-  }
-
-  final List<HuntHotspot> nearest = userPosition == null
+  final List<HuntHotspot> nearest = listedFrom == null
       ? hotspots.take(huntHotspotOptionLimit).toList()
       : _sortedByDistance(
           hotspots,
-          userPosition,
+          listedFrom,
         ).take(huntHotspotOptionLimit).toList();
+
+  final List<HuntStartOption> options = <HuntStartOption>[
+    if (here != null && listedFrom != null) here,
+  ];
 
   for (final HuntHotspot hotspot in nearest) {
     options.add(
@@ -257,7 +267,22 @@ List<HuntStartOption> huntStartOptions({
     );
   }
 
+  if (here != null && listedFrom == null) {
+    options.add(here);
+  }
   return options;
+}
+
+HuntStartOption _here(List<Fact> facts, MapPosition position) {
+  final int count = countFactsWithPuzzlesNear(facts, position);
+  final Iterable<double> meters = _metersToStories(facts, position);
+  return HuntStartOption(
+    point: position,
+    density: localDensityLabelOf(count),
+    metersToNearestStory: count > 0 || meters.isEmpty
+        ? null
+        : meters.reduce(math.min),
+  );
 }
 
 /// Sortiert aufsteigend nach Entfernung und **stabil**.

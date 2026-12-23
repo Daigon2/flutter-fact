@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
@@ -15,6 +16,7 @@ import 'package:fact_app/features/challenges/presentation/pages/challenges_page.
 import 'package:fact_app/features/challenges/presentation/widgets/challenge_bubble.dart';
 import 'package:fact_app/features/challenges/presentation/widgets/challenge_genre_filter.dart';
 import 'package:fact_app/features/challenges/presentation/widgets/challenge_setup_view.dart';
+import 'package:fact_app/features/challenges/presentation/widgets/hunt_far_start_dialog.dart';
 import 'package:fact_app/features/challenges/presentation/widgets/hunt_pause_view.dart';
 import 'package:fact_app/features/challenges/presentation/widgets/hunt_result_view.dart';
 import 'package:fact_app/features/challenges/presentation/widgets/hunt_start_point_view.dart';
@@ -22,6 +24,7 @@ import 'package:fact_app/features/city/application/city_providers.dart';
 import 'package:fact_app/features/city/application/current_city_providers.dart';
 import 'package:fact_app/features/city/domain/entities/city.dart';
 import 'package:fact_app/features/city/domain/repositories/city_repository.dart';
+import 'package:fact_app/features/city/domain/value_objects/city_point.dart';
 import 'package:fact_app/features/facts/application/fact_providers.dart';
 import 'package:fact_app/features/facts/application/fact_topic.dart';
 import 'package:fact_app/features/facts/domain/entities/fact.dart';
@@ -42,10 +45,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../../support/app_fonts.dart';
 import '../../../../support/fake_notifiers.dart';
 import '../../../../support/text_contrast.dart';
+import '../../../../support/unbroken_words.dart';
 
 /// Der Schnitzeljagd-Assistent, `02_Frontend/app/screen-challenge.jsx:1584`.
 ///
@@ -89,6 +94,9 @@ void main() {
     ThemeData? theme,
     Future<bool> Function()? mayStart,
     VoidCallback? onBackToMap,
+    VoidCallback? onBackToStart,
+    Stream<DevicePosition>? positions,
+    CityPoint? knownPosition,
   }) async {
     tester.view
       ..physicalSize = size * 3
@@ -118,27 +126,42 @@ void main() {
           positionCityProvider.overrideWithValue(city),
           if (position != null)
             locationServiceProvider.overrideWithValue(_FixedLocation(position)),
+          if (positions != null)
+            locationServiceProvider.overrideWithValue(
+              _StreamLocation(positions),
+            ),
+          if (knownPosition != null)
+            cityPositionProvider.overrideWithValue(knownPosition),
           huntRunProvider.overrideWith(() => SeededHuntRunNotifier(seededRun)),
           if (account != null)
             progressionAccountProvider.overrideWithValue(account),
         ],
-        child: MaterialApp(
+        child: MaterialApp.router(
           theme: theme ?? FactTheme.light(),
-          home: Scaffold(
-            body: overview == null
-                ? ChallengesPage(
-                    onBackToMap: onBackToMap ?? () {},
-                    onOpenStory: (_) {},
-                    mayStart: mayStart,
-                  )
-                : ListenableBuilder(
-                    listenable: overview,
-                    builder: (context, _) => ChallengesPage(
-                      overviewRequests: overview.value,
-                      onBackToMap: () {},
-                      onOpenStory: (_) {},
-                    ),
-                  ),
+          // Der Dialog vor einem weiten Weg schließt über `go_router`.
+          routerConfig: GoRouter(
+            routes: <RouteBase>[
+              GoRoute(
+                path: '/',
+                builder: (_, _) => Scaffold(
+                  body: overview == null
+                      ? ChallengesPage(
+                          onBackToMap: onBackToMap ?? () {},
+                          onOpenStory: (_) {},
+                          onBackToStart: onBackToStart,
+                          mayStart: mayStart,
+                        )
+                      : ListenableBuilder(
+                          listenable: overview,
+                          builder: (context, _) => ChallengesPage(
+                            overviewRequests: overview.value,
+                            onBackToMap: () {},
+                            onOpenStory: (_) {},
+                          ),
+                        ),
+                ),
+              ),
+            ],
           ),
         ),
       ),
@@ -253,19 +276,7 @@ void main() {
       testWidgets('$name, Meldung über dem Assistenten', (
         WidgetTester tester,
       ) async {
-        await pump(
-          tester,
-          size: tall,
-          theme: theme(),
-          facts: <Fact>[
-            for (final Fact fact in _munichFacts())
-              fact.copyWith(categoryId: fact.id.value <= 3 ? 'hist' : 'geo'),
-          ],
-        );
-        await tapAt(
-          tester,
-          find.byKey(ChallengeGenreFilter.tileKey(FactTopic.myth)),
-        );
+        await pump(tester, size: tall, theme: theme());
         await goToPicker(tester);
         await tapAt(tester, find.byKey(HuntStartPointView.startKey));
         expect(find.byKey(ChallengesPage.toastKey), findsOneWidget);
@@ -407,7 +418,7 @@ void main() {
       await pump(tester);
 
       expect(
-        find.text(stringsOf().text('challenge.step.time')),
+        find.text(stringsOf().text('challenge.step.both')),
         findsOneWidget,
       );
       expect(
@@ -610,7 +621,7 @@ void main() {
     ) async {
       await pump(tester, language: AppLanguage.en);
 
-      expect(find.text('How long do you have?'), findsOneWidget);
+      expect(find.text('How hard, how long?'), findsOneWidget);
       expect(
         find.text(
           'Crack the clues, solve riddles on the spot and collect facts as '
@@ -1154,6 +1165,8 @@ void main() {
           tester.element(find.byType(ChallengesPage)),
         );
         await start(tester);
+        // Übrig sind nur Orte am Rand, 13 Minuten entfernt (E-526).
+        await tapAt(tester, find.byKey(HuntFarStartDialog.goKey));
 
         final HuntRun run = container.read(huntRunProvider)!;
         expect(
@@ -1212,6 +1225,7 @@ void main() {
       ) async {
         await pump(tester, facts: threeHistoric().skip(1).toList());
         await startWith(tester, FactTopic.history);
+        await tapAt(tester, find.byKey(HuntFarStartDialog.goKey));
 
         expect(find.byType(HuntPauseView), findsOneWidget);
         expect(
@@ -1220,22 +1234,21 @@ void main() {
         );
       });
 
-      testWidgets('passt nichts, nennt die App das Thema als Grund', (
+      testWidgets('E-524: ein Thema ohne spielbare Geschichte steht nicht da', (
         WidgetTester tester,
       ) async {
         await pump(tester, facts: threeHistoric());
-        await startWith(tester, FactTopic.myth);
 
-        expect(find.byType(HuntPauseView), findsNothing);
         expect(
-          find.text(stringsOf().text('challenge.genre.noMatch')),
-          findsOneWidget,
-        );
-        expect(find.byType(ChallengeSetupView), findsOneWidget);
-        expect(
-          _startEnabled(tester),
-          isTrue,
-          reason: 'man ändert nur das Thema (E-137)',
+          <FactTopic>[
+            for (final FactTopic topic in FactTopic.values)
+              if (find
+                  .byKey(ChallengeGenreFilter.tileKey(topic))
+                  .evaluate()
+                  .isNotEmpty)
+                topic,
+          ],
+          <FactTopic>[FactTopic.history, FactTopic.nature],
         );
       });
 
@@ -1440,6 +1453,11 @@ void main() {
 
       expect(toMap, 0);
       expect(find.byType(ChallengeSetupView), findsOneWidget);
+      expect(
+        _startEnabled(tester),
+        isTrue,
+        reason: 'man ändert nur die Auswahl (E-137)',
+      );
     });
 
     for (final bool aborts in <bool>[false, true]) {
@@ -1468,6 +1486,167 @@ void main() {
         expect(find.byType(HuntStartPointView), findsNothing);
         expect(find.byKey(ChallengeSetupView.startKey), findsOneWidget);
         expect(_startEnabled(tester), isFalse);
+      });
+    }
+  });
+
+  testWidgets('E-524: unter dem Startknopf bleibt Luft', (
+    WidgetTester tester,
+  ) async {
+    await pump(tester);
+    await tester.drag(
+      find.byType(SingleChildScrollView).first,
+      const Offset(0, -3000),
+    );
+    await tester.pumpAndSettle();
+
+    expect(
+      tester.getRect(find.byKey(ChallengeSetupView.startKey)).bottom,
+      lessThanOrEqualTo(844 - 24),
+    );
+  });
+
+  group('E-525: die Liste der Startpunkte steht still', () {
+    List<String> names(WidgetTester tester) => <String>[
+      for (int i = 0; i < 5; i++)
+        if (find.byKey(HuntStartPointView.optionKey(i)) case final Finder row
+            when row.evaluate().isNotEmpty)
+          tester
+              .widget<Text>(
+                find.descendant(of: row, matching: find.byType(Text)).first,
+              )
+              .data!,
+    ];
+
+    testWidgets('kennt die App den Ort schon, steht „Hier“ sofort oben', (
+      WidgetTester tester,
+    ) async {
+      await pump(
+        tester,
+        positions: const Stream<DevicePosition>.empty(),
+        knownPosition: CityPoint.tryFrom(latitude: 48.1374, longitude: 11.5755),
+      );
+      await goToPicker(tester);
+
+      expect(names(tester).first, 'Hier, wo ich bin');
+    });
+
+    testWidgets('kommt der Ort später, rückt keine Zeile weg', (
+      WidgetTester tester,
+    ) async {
+      final StreamController<DevicePosition> positions =
+          StreamController<DevicePosition>.broadcast();
+      addTearDown(positions.close);
+      await pump(tester, positions: positions.stream);
+      await goToPicker(tester);
+      final List<String> before = names(tester);
+      expect(before, <String>['Marienplatz', 'Viktualienmarkt', 'Odeonsplatz']);
+      await tapAt(tester, find.byKey(HuntStartPointView.optionKey(2)));
+
+      // Am Chinesischen Turm: nach Entfernung stünde alles anders.
+      for (final double latitude in <double>[48.1526, 48.1374]) {
+        positions.add(
+          DevicePosition(
+            latitude: latitude,
+            longitude: 11.592,
+            accuracyInMeters: 8,
+            measuredAtUtc: DateTime.utc(2026, 12, 23),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(names(tester), <String>[...before, 'Hier, wo ich bin']);
+      }
+      expect(find.textContaining('zu Fuß'), findsNWidgets(3));
+    });
+
+    testWidgets('mit der Frage „alleine oder mit Freunden“ ist es Schritt 3', (
+      WidgetTester tester,
+    ) async {
+      await pump(tester, onBackToStart: () {});
+      expect(find.text('2/3'), findsOneWidget);
+      await goToPicker(tester);
+      expect(find.text('SCHRITT 3 VON 3'), findsOneWidget);
+    });
+  });
+
+  group('E-526: der Weg zur ersten Station', () {
+    // Pasing, 7 km vom Marienplatz.
+    final CityPoint pasing = CityPoint.tryFrom(
+      latitude: 48.1499,
+      longitude: 11.4612,
+    )!;
+    // Zur nächsten Ecke des Gitters sind es 7,9 km Luftlinie.
+    const String distance = 'Nächste Geschichte 7,9 km entfernt';
+
+    testWidgets('von weit draußen ist „Hier“ ehrlich und nicht vorausgewählt', (
+      WidgetTester tester,
+    ) async {
+      await pump(tester, facts: _munichFacts(), knownPosition: pasing);
+      await goToPicker(tester);
+
+      expect(find.text(distance), findsOneWidget);
+      expect(find.textContaining('Wenige Fakten hier'), findsNothing);
+      await tapAt(tester, find.byKey(HuntStartPointView.startKey));
+      expect(
+        find.byType(HuntPauseView),
+        findsOneWidget,
+        reason: 'am nächsten Startpunkt gibt es nichts zu fragen',
+      );
+    });
+
+    for (final bool goes in <bool>[true, false]) {
+      testWidgets('ein weiter Weg wird genannt, '
+          '${goes ? 'und man geht ihn' : 'und man wählt anders'}', (
+        WidgetTester tester,
+      ) async {
+        await pump(tester, facts: _munichFacts(), knownPosition: pasing);
+        await goToPicker(tester);
+        await tapAt(tester, find.byKey(HuntStartPointView.optionKey(0)));
+        await tapAt(tester, find.byKey(HuntStartPointView.startKey));
+
+        expect(find.byType(HuntPauseView), findsNothing);
+        expect(
+          find.textContaining(
+            RegExp(r'etwa 1\d\d Minuten zu Fuß.* 30 Minuten'),
+          ),
+          findsOneWidget,
+        );
+        await tapAt(
+          tester,
+          find.byKey(
+            goes ? HuntFarStartDialog.goKey : HuntFarStartDialog.otherKey,
+          ),
+        );
+        expect(
+          find.byType(HuntPauseView),
+          goes ? findsOneWidget : findsNothing,
+        );
+        expect(
+          find.byType(HuntStartPointView),
+          goes ? findsNothing : findsOneWidget,
+        );
+      });
+    }
+
+    for (final AppLanguage language in AppLanguage.values) {
+      testWidgets('die Frage passt auf 320 bei Schrift 3, ${language.code}', (
+        WidgetTester tester,
+      ) async {
+        await pump(
+          tester,
+          facts: _munichFacts(),
+          knownPosition: pasing,
+          size: const Size(320, 568),
+          textScale: 3,
+          language: language,
+        );
+        await goToPicker(tester);
+        await tapAt(tester, find.byKey(HuntStartPointView.optionKey(0)));
+        await tapAt(tester, find.byKey(HuntStartPointView.startKey));
+        expect(tester.takeException(), isNull);
+        expectNoBrokenWords(tester, within: find.byType(HuntFarStartDialog));
+        await tapAt(tester, find.byKey(HuntFarStartDialog.goKey));
+        expect(find.byType(HuntPauseView), findsOneWidget);
       });
     }
   });
@@ -1641,6 +1820,15 @@ class _FixedLocation implements LocationService {
   @override
   Stream<DevicePosition> positionUpdates() =>
       Stream<DevicePosition>.value(position);
+}
+
+class _StreamLocation implements LocationService {
+  const _StreamLocation(this.positions);
+
+  final Stream<DevicePosition> positions;
+
+  @override
+  Stream<DevicePosition> positionUpdates() => positions;
 }
 
 /// Ein Bestand, aus dem der Generator eine Jagd über fünf Stationen bauen kann.

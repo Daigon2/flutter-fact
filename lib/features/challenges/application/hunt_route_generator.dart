@@ -66,7 +66,7 @@ import 'package:fact_app/map/domain/map_position.dart';
 const int huntMinutesPerStop = 4;
 
 /// Bis zu diesem Teil der Dauer zählt der Weg zur ersten Station mit. Ist er
-/// länger, sagt ihn der Assistent vor dem Start eigens an (E-528).
+/// länger, sagt ihn der Assistent vor dem Start eigens an (E-526).
 const double huntMaxFirstWalkShare = 1 / 3;
 
 /// Ab diesem Teil der Dauer gilt eine Jagd als voll. Darunter sagt der
@@ -150,9 +150,14 @@ bool isHuntShorterThanAsked(HuntPlan plan, MapPosition from) =>
         _budget(huntFirstWalkMinutes(plan, from), plan.duration) *
             huntFullShare;
 
+/// Ob der Weg zur ersten Station ([walkToFirst] Minuten) in [duration]
+/// steckt. Sonst kommt er dazu, und die App sagt es vor dem Start (E-526).
+bool isFirstWalkWithin(double walkToFirst, HuntDuration duration) =>
+    walkToFirst <= duration.minutes * huntMaxFirstWalkShare;
+
 /// Was nach dem Weg zur ersten Station übrig bleibt.
 double _budget(double walkToFirst, HuntDuration duration) =>
-    walkToFirst <= duration.minutes * huntMaxFirstWalkShare
+    isFirstWalkWithin(walkToFirst, duration)
     ? duration.minutes - walkToFirst
     : duration.minutes.toDouble();
 

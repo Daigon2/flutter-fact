@@ -14,13 +14,17 @@ import 'package:fact_app/features/challenges/domain/value_objects/hunt_duration.
 import 'package:fact_app/features/challenges/presentation/notifiers/hunt_start_providers.dart';
 import 'package:fact_app/features/challenges/presentation/widgets/challenge_setup_view.dart';
 import 'package:fact_app/features/challenges/presentation/widgets/challenge_toast.dart';
+import 'package:fact_app/features/challenges/presentation/widgets/hunt_far_start_dialog.dart';
 import 'package:fact_app/features/challenges/presentation/widgets/hunt_pause_view.dart';
 import 'package:fact_app/features/challenges/presentation/widgets/hunt_result_view.dart';
 import 'package:fact_app/features/challenges/presentation/widgets/hunt_start_point_view.dart';
 import 'package:fact_app/features/city/application/city_providers.dart';
+import 'package:fact_app/features/city/application/current_city_providers.dart';
 import 'package:fact_app/features/city/domain/entities/city.dart';
+import 'package:fact_app/features/city/domain/value_objects/city_point.dart';
 import 'package:fact_app/features/facts/application/fact_category.dart';
 import 'package:fact_app/features/facts/application/fact_providers.dart';
+import 'package:fact_app/features/facts/application/fact_topic.dart';
 import 'package:fact_app/features/facts/domain/entities/fact.dart';
 import 'package:fact_app/features/facts/domain/entities/fact_puzzle.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_city.dart';
@@ -127,6 +131,10 @@ class _ChallengesPageState extends ConsumerState<ChallengesPage> {
   /// `view`, `:4153`. `null` heißt Assistent, sonst Picker.
   _HuntChoice? _choice;
 
+  /// Wo man stand, als die Liste der Startpunkte aufging. Solange sie offen
+  /// ist, bleibt ihre Reihenfolge (E-525).
+  ({MapPosition? position})? _openedAt;
+
   /// `chalToast`, `:4163`.
   String? _toast;
 
@@ -173,6 +181,7 @@ class _ChallengesPageState extends ConsumerState<ChallengesPage> {
         duration: duration,
         categories: categories,
       );
+      _openedAt = null;
     });
   }
 
@@ -244,13 +253,31 @@ class _ChallengesPageState extends ConsumerState<ChallengesPage> {
         strings.plural('hunt.gen.fewer', plan.stops.length),
       if (!progress.isComplete) strings.text('hunt.gen.progressUnknown'),
     ];
-    unawaited(_launch(plan, notes));
+    unawaited(_launch(plan, notes, walk: huntFirstWalkMinutes(plan, point)));
   }
 
   /// Startet [plan] und führt auf die Karte, wo die Jagd stattfindet, wie
   /// `huntStart` (`app.jsx:1467-1471`). Ohne das stand man vor einer Liste
   /// leerer Stationen (E-522).
-  Future<void> _launch(HuntPlan plan, List<String> notes) async {
+  ///
+  /// Passt der Weg zur ersten Station ([walk] Minuten) nicht in die gewählte
+  /// Zeit, sagt es vorher ein Dialog.
+  Future<void> _launch(
+    HuntPlan plan,
+    List<String> notes, {
+    required double walk,
+  }) async {
+    if (!isFirstWalkWithin(walk, plan.duration)) {
+      final bool goes = await HuntFarStartDialog.ask(
+        context,
+        strings: ref.read(appStringsProvider),
+        walkMinutes: walk.round(),
+        huntMinutes: plan.duration.minutes,
+      );
+      if (!goes || !mounted) {
+        return;
+      }
+    }
     final Future<bool> Function()? mayStart = widget.mayStart;
     if (mayStart != null && !await mayStart()) {
       return;
@@ -365,13 +392,22 @@ class _ChallengesPageState extends ConsumerState<ChallengesPage> {
   void _endHunt() => unawaited(ref.read(huntRunProvider.notifier).end());
 
   Widget _setup() {
+    final City? city = ref.watch(huntCityProvider);
+    final List<Fact> facts =
+        ref.watch(allFactsProvider).value ?? const <Fact>[];
+    final List<FactTopic> topics = city == null
+        ? const <FactTopic>[]
+        : playableTopics(
+            factsInCity(facts, city),
+            languageCode: ref.watch(appLanguageProvider).code,
+          );
     return ChallengeSetupView(
+      // Solange nichts geladen ist, weiß niemand, was fehlt.
+      topics: topics.isEmpty ? FactTopic.values : topics,
       // Der Assistent hält seine Auswahl selbst. Ein neuer Schlüssel je
       // erneutem Tipp auf den Tab baut ihn frisch auf.
       key: ValueKey<int>(widget.overviewRequests),
-      cityName: ref
-          .watch(huntCityProvider)
-          ?.nameIn(ref.watch(appLanguageProvider).code),
+      cityName: city?.nameIn(ref.watch(appLanguageProvider).code),
       onStart: _onSetupDone,
       onBack: widget.onBackToStart,
     );
@@ -397,7 +433,17 @@ class _ChallengesPageState extends ConsumerState<ChallengesPage> {
   Widget _picker(_HuntChoice choice) {
     final List<Fact> facts =
         ref.watch(allFactsProvider).value ?? const <Fact>[];
-    final MapPosition? position = ref.watch(huntUserPositionProvider).value;
+    // Die App kennt den Ort meist schon. Der eigene Strom braucht nach dem
+    // Öffnen ein paar Sekunden, und dann rutschte die Liste (E-525).
+    final MapPosition? position =
+        ref.watch(huntUserPositionProvider).value ??
+        switch (ref.watch(cityPositionProvider)) {
+          null => null,
+          final CityPoint known => MapPosition(
+            latitude: known.latitude,
+            longitude: known.longitude,
+          ),
+        };
     final City? city = ref.watch(huntCityProvider);
     if (city == null) {
       final AsyncValue<List<City>> cities = ref.watch(citiesProvider);
@@ -418,7 +464,9 @@ class _ChallengesPageState extends ConsumerState<ChallengesPage> {
         ),
         facts: facts,
         userPosition: position,
+        openedAt: _openedAt ??= (position: position),
       ),
+      steps: widget.onBackToStart == null ? 2 : 3,
       onPick: (MapPosition point) =>
           _startHunt(choice, point, factsInCity(facts, city)),
       onBack: () => setState(() => _choice = null),

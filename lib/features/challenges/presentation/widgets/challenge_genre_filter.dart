@@ -19,6 +19,7 @@ class ChallengeGenreFilter extends ConsumerWidget {
   /// Erzeugt den Filter.
   const ChallengeGenreFilter({
     required this.selected,
+    this.topics = FactTopic.values,
     required this.onToggle,
     required this.onClear,
     super.key,
@@ -66,6 +67,9 @@ class ChallengeGenreFilter extends ConsumerWidget {
 
   /// Die Kachel zu [genre], für Tests.
   static Key tileKey(FactTopic genre) => Key('challenge-genre-${genre.name}');
+
+  /// Was zur Wahl steht.
+  final List<FactTopic> topics;
 
   /// Die gewählten Themen. Leer heißt: kein Filter.
   final Set<FactTopic> selected;
@@ -161,7 +165,7 @@ class ChallengeGenreFilter extends ConsumerWidget {
   /// gleich hoch macht und „Persönlichkeit" mehr Zeilen braucht als „Natur".
   Widget _grid(AppStrings strings, FactColors colors) => LayoutBuilder(
     builder: (BuildContext context, BoxConstraints constraints) {
-      final double longest = FactTopic.values
+      final double longest = topics
           .map(
             (FactTopic genre) => longestWordWidth(
               context,
@@ -183,7 +187,7 @@ class ChallengeGenreFilter extends ConsumerWidget {
   );
 
   Widget _rows(int columns, AppStrings strings, FactColors colors) {
-    final List<FactTopic> genres = FactTopic.values;
+    final List<FactTopic> genres = topics;
     final List<Widget> rows = <Widget>[];
     for (int start = 0; start < genres.length; start += columns) {
       if (rows.isNotEmpty) {

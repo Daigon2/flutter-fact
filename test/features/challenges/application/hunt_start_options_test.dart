@@ -224,6 +224,7 @@ void main() {
         ],
         userPosition: _origin,
       );
+      expect(options.single.metersToNearestStory, isNull);
 
       expect(options.single.density, HuntDensityLabel.localHigh);
     });

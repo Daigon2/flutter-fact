@@ -205,6 +205,29 @@ void main() {
       expect(picked, <MapPosition>[_userPosition]);
     });
 
+    testWidgets('E-526: liegt bei „Hier“ nichts, ist die nächste Zeile '
+        'vorausgewählt', (WidgetTester tester) async {
+      final List<MapPosition> picked = <MapPosition>[];
+      await pump(
+        tester,
+        options: <HuntStartOption>[
+          const HuntStartOption(
+            point: _userPosition,
+            density: HuntDensityLabel.localLow,
+            metersToNearestStory: 6700,
+          ),
+          _twoOptions.last,
+        ],
+        onPick: picked.add,
+        language: AppLanguage.en,
+      );
+      expect(find.text('Nearest story 6.7 km away'), findsOneWidget);
+      await tester.tap(find.byKey(HuntStartPointView.startKey));
+      await tester.pumpAndSettle();
+
+      expect(picked, <MapPosition>[_marienplatz]);
+    });
+
     testWidgets('ein Tipp auf die zweite Zeile ändert das Ergebnis', (
       WidgetTester tester,
     ) async {
