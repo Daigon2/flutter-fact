@@ -16,7 +16,7 @@ steht in den Dokumenten der Tabelle.
 
 ## Stand
 
-**Zuletzt aktualisiert:** 23.12.2026, nach P22 bis P24, P54, P56 bis P58, P17 bis P21b, P25, P59, dem Abgleich P55, P60 bis P66, P44a bis P44d, P67 bis P75, P77, P81 bis P101, P103, P104, P107 bis P120, P122 bis P124, P41, Go-live-Plan P80.
+**Zuletzt aktualisiert:** 23.12.2026, nach P22 bis P24, P54, P56 bis P58, P17 bis P21b, P25, P59, dem Abgleich P55, P60 bis P66, P44a bis P44d, P67 bis P75, P77, P81 bis P101, P103, P104, P107 bis P120, P122 bis P124, P128, P131, P41, Go-live-Plan P80.
 
 - **35 von 50 Schritten** stehen auf `[x]`: 1 bis 22, 25 bis 27, 31, 33 bis 37,
   39 und 45 bis 47. Davon sind **20, 22 und 31 nur lokal fertig.**
@@ -46,7 +46,7 @@ fertig. P112 ist der Nachtrag dazu, P113 lässt den App-Code gegen eine echte lo
 Supabase laufen (Gate 5e), P114 lädt Fakten nach der letzten Kennung statt mit `OFFSET`.
 P115 hat die App am Emulator durchgespielt, P116 bis P118 haben Funde
 behoben. P122 bringt Stadt und Kategorien
-und den Weg der Fakten aus der Pipeline. P123 hat die App an den Prototyp angeglichen. **In Arbeit:** P131, danach P121 (großer Abschlusstest). Seit 23.12. entstehen auch die Teile „nach v1“, hinter Schaltern (P124 bis P131). Der Rest der Warteschlange wartet:
+und den Weg der Fakten aus der Pipeline. P123 hat die App an den Prototyp angeglichen. P131 ergänzt, was fehlte. **Als Nächstes für Version 1:** P121 (großer Abschlusstest). Seit 23.12. entstehen auch die Teile „nach v1“, hinter Schaltern (P124 bis P131). Der Rest der Warteschlange wartet:
 P14b und P102 auf die Website, P49 auf D13, P79, P105 und P106 auf Dairen. Was Dairen tun muss, steht englisch in `docs/handover/dairen-todo.md`; `AGENTS.md` führt sein
 Codex dorthin. Diese Liste in jedem Paket mitpflegen. **Blockiert das Einreichen:**
 Löschen per Mail reicht den Stores voraussichtlich nicht (E-258), P79 und D10 vorher;
@@ -109,6 +109,15 @@ Die letzten fünf Einträge, neueste zuerst. Wer einen neuen einträgt, streicht
 den ältesten; die vollständigen Einträge bis zum 04.09.2026 stehen im Archiv
 `docs/protocol/2026-08-bis-12.md`, neuere werden dort angehängt.
 
+### 23.12.2026, was der App noch fehlte, und die ersten neuen Teile (P125 bis P131)
+
+Mini-Player, Fehlerseite und Teilbild gehören zu Version 1; Kommentare, Bildrätsel, Damals/Heute
+und die Kerne von Rundgang und Rallye liegen hinter Schaltern. **Überraschend:** Der Kompass war
+seit Schritt 14 nicht angeschlossen (E-425), und jeder Test war grün, weil der stille Standard
+heil aussieht. `production_connections_test.dart` vergleicht jetzt alle stillen Standards mit
+`lib/app/`. Und **ein einzelner Simulationslauf beweist nichts**: „0 m im Stehen“ war Glück,
+über 500 Läufe waren es im Mittel 479 m (E-430).
+
 ### 23.12.2026, wie der Prototyp, und alles Weitere geplant (P119 bis P131)
 
 Die App ist an den Oktober-Prototyp angeglichen, München und elf Kategorien sind live, der Weg
@@ -137,13 +146,3 @@ Und mit 10.000 Fakten brach das seitenweise Laden für Gäste ab, nicht erst am 
 sondern schon ab 4000 (E-322). Ein Index hätte nichts gebracht: Es fehlt Statistik (D37).
 **Zufall in Tests:** Kennungen sind nach jedem `db reset` andere, „das sechste Rätsel“ ist
 also jedes Mal ein anderes. Und „48.1“ steht auch in der Uhrzeit 04:42:48.130.
-
-### 23.12.2026, Name an der eigenen Geschichte (P111, P112)
-
-Wer eine Geschichte erzählt, kann den Benutzernamen dazuschreiben, ab Werk steht er nicht
-da. **Überraschend:** Der Name hängt am Block. Wer jemanden auf der Spielerkarte
-blockiert, bekommt vom Server auch an den Geschichten keinen Namen mehr, die App hatte sie
-aber schon geladen (E-310). Jede neue Angabe zu einer Person muss beim Blockieren mit neu
-geladen werden. Auch überraschend: Ein Test schrieb fest, dass nach einer verlorenen
-Verbindung die alte Fassung hinausgeht, samt Namen, den jemand inzwischen ausgeschaltet
-hatte. Gefunden hat das erst eine zweite Durchsicht.

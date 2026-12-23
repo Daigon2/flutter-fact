@@ -6,7 +6,6 @@
 // Liste standen.
 //
 // Aufruf:
-//   dart run tool/compare_prototype_keys.dart
 //   dart run tool/compare_prototype_keys.dart --source "<Pfad zu 02_Frontend/app>"
 //   dart run tool/compare_prototype_keys.dart --all
 //
@@ -22,10 +21,6 @@
 // ihn gibt.
 import 'dart:io';
 
-const String _defaultSourceDir =
-    r'C:\Users\Janek Postpischil\OneDrive\DokumenteClaudeSortierung\Documents'
-    r'\01_Persönliches\12_Claude\Claude Code\Fact\02_Frontend\app';
-
 const String _acceptedFile = 'tool/prototype_keys_accepted.txt';
 
 void main(List<String> args) {
@@ -34,11 +29,16 @@ void main(List<String> args) {
     stderr.writeln('--source braucht einen Pfad.');
     exit(2);
   }
-  final Directory source = Directory(
-    at != -1
-        ? args[at + 1]
-        : Platform.environment['FACT_PWA_APP_DIR'] ?? _defaultSourceDir,
-  );
+  final String? path = at != -1
+      ? args[at + 1]
+      : Platform.environment['FACT_PWA_APP_DIR'];
+  if (path == null) {
+    stderr.writeln(
+      'Pfad fehlt: --source oder FACT_PWA_APP_DIR, siehe CLAUDE.md.',
+    );
+    exit(2);
+  }
+  final Directory source = Directory(path);
   if (!source.existsSync()) {
     stderr.writeln(
       'Prototyp nicht gefunden: ${source.path}\n'

@@ -1,7 +1,7 @@
 # Dairen: open items
 
 Maintained by the Claude sessions in this repository; reviewed against the
-sources on 21.12.2026. Last updated 23.12.2026 (P123). Each item says what to do, why,
+sources on 21.12.2026. Last updated 23.12.2026 (P131). Each item says what to do, why,
 and where the detail lives. Only items that need your project access, your
 admin rights or your schema judgement are here. Everything Claude or Janek can
 do is done by them and only comes to you as a PR to review.
@@ -48,6 +48,13 @@ yes, because `main` goes live. If you want to steer early, read section 5 of a p
 | Questions about a place to an AI | `nv1-kommentare-und-guide.md` | D49 |
 
 The most important one is D42 (guests without an account), because it touches sign-in.
+The first proposal will be comments and hearts (P129f). The app side is finished and switched
+off, so the draft PR can be tried end to end on a local stack.
+
+For the first iOS build: `Info.plist` has a new `NSPhotoLibraryAddUsageDescription` (add only),
+because the story of the day can be shared as a picture and iOS needs the text for "Save Image".
+It does not change the App Store privacy form: no
+photo leaves the phone and nothing is read.
 
 Done on 23.12.2026: production had no city and no categories, they only existed in the
 local seed. `20261223110000_base_data.sql` added eleven categories and München and is live;
