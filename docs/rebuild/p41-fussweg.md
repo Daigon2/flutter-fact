@@ -208,7 +208,7 @@ Zwei Unterschiede zu Photon sind bekannt und ungemessen:
 4. Für die Suche einen Build mit `PLACE_SEARCH=ors` ansehen, dann Abschnitt 9.8 der
    Datenschutzerklärung streichen.
 
-Den Schlüssel der PWA nicht weiterverwenden: Er steht dort im Klartext im Quelltext.
+Dafür einen neuen Schlüssel anlegen und nicht den der PWA nehmen.
 
 ## 7. In der echten Edge Runtime geprüft
 

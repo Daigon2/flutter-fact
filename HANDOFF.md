@@ -16,7 +16,7 @@ steht in den Dokumenten der Tabelle.
 
 ## Stand
 
-**Zuletzt aktualisiert:** 23.12.2026, nach P22 bis P24, P54, P56 bis P58, P17 bis P21b, P25, P59, dem Abgleich P55, P60 bis P66, P44a bis P44d, P67 bis P75, P77, P81 bis P101, P103, P104, P107, P108, P110, Go-live-Plan P80.
+**Zuletzt aktualisiert:** 23.12.2026, nach P22 bis P24, P54, P56 bis P58, P17 bis P21b, P25, P59, dem Abgleich P55, P60 bis P66, P44a bis P44d, P67 bis P75, P77, P81 bis P101, P103, P104, P107 bis P110, P41, Go-live-Plan P80.
 
 - **35 von 50 Schritten** stehen auf `[x]`: 1 bis 22, 25 bis 27, 31, 33 bis 37,
   39 und 45 bis 47. Davon sind **20, 22 und 31 nur lokal fertig.**
@@ -39,16 +39,15 @@ steht in den Dokumenten der Tabelle.
 Die Reihenfolge steht in `docs/rebuild/queue.md` und wird nur dort gepflegt.
 Das oberste offene Paket ist dran. Stand 23.12.2026: P72 bis P75, P77, P81 bis P101,
 P103, P104, P107 (neuer Creator) und P108 (sein Server-Teil) sind gebaut, P106 liegt als
-Vorschlag bei Dairen. **In Arbeit:** P41 und P109
-(Fußweg und Adresssuche über den Server). P110 ist gebaut. P91 macht den Datenbank-Stand
-einspielbar: Dairen prüft gegen eine frische Datenbank und spielt alles in einem
-Schritt ein. Offen in der Warteschlange: P41
-(ORS-Schlüssel bei Dairen), P14b, P49. Was Dairen tun muss, steht englisch in `docs/handover/dairen-todo.md`; `AGENTS.md` führt sein
+Vorschlag bei Dairen. P110, P41 und P109
+(Fußweg und Adresssuche über den Server) auch; die beiden Functions sind noch nicht
+eingespielt, der Schlüssel fehlt. **In Arbeit:** P111 (Name an der eigenen Geschichte).
+Offen in der Warteschlange: P14b, P49, P102. Was Dairen tun muss, steht englisch in `docs/handover/dairen-todo.md`; `AGENTS.md` führt sein
 Codex dorthin. Diese Liste in jedem Paket mitpflegen. **Blockiert das Einreichen:**
 Löschen per Mail reicht den Stores voraussichtlich nicht (E-258), P79 und D10 vorher;
 der Vertragsentwurf liegt bei Dairen (P105).
 Offen an Janek: Postfach support@ anlegen (die Domain hat keinen MX-Eintrag), Brevo
-(J76), J78 bis J99 (Website-Adressen J81, Store-Texte J85, Sentry J87), Wortlaute
+(J76), J78 bis J103 (Website-Adressen J81, Store-Texte J85, Sentry J87), Wortlaute
 J41, J42, J60, J66, J68, J72, rechtliche Prüfung von
 `docs/legal/`. **Der wichtigste Termin ist T0**: Backend live mit Inhalten und
 Mailversand. Erst danach startet der Pflichttest bei Google (12 Tester, 14 Tage).
@@ -105,6 +104,13 @@ Die letzten fünf Einträge, neueste zuerst. Wer einen neuen einträgt, streicht
 den ältesten; die vollständigen Einträge bis zum 04.09.2026 stehen im Archiv
 `docs/protocol/2026-08-bis-12.md`, neuere werden dort angehängt.
 
+### 23.12.2026, Fußweg und Adresssuche über den eigenen Server (P41, P109)
+
+„Weg zeigen“ zeichnet erst die Luftlinie und dann den Fußweg, und die Karte sagt, welche
+Entfernung sie nennt. **Überraschend:** `SupabaseClient.functions` legt jeder Anfrage die
+Sitzung bei, auch wenn die Function sie nicht braucht. Damit der Standort nicht mit dem
+Konto hinausgeht, gibt es `guestFunctionsProvider` nur mit dem öffentlichen Schlüssel.
+
 ### 23.12.2026, Datenbank einspielbar und Einreichungen aufgeräumt (P110)
 
 Dairens D32 ist übernommen, zu einer zurückgegebenen Geschichte gibt es nur noch eine
@@ -127,12 +133,3 @@ das Konto, für das er geladen wurde (`mineFor`).
 die Aufnahmen darin 16:9 waren; heutige Bildschirme haben 19,5 zu 9. P106 ist nur ein
 Vorschlag. Dabei gemessen: Ein veröffentlichter Fakt lässt sich keiner anderen Stadt
 mehr zuordnen, bewegliche Zuordnung muss also am Ort hängen.
-
-### 22.12.2026, neuer Creator, Teil 2 (P107)
-
-Ein langer Druck auf die Karte setzt „Hier weiß ich was“, eigene Geschichten stehen
-blass auf der Karte, man kann sie lesen und nach einer Rückgabe überarbeiten. Alles
-außer dem langen Druck zeigt sich erst, wenn P108 live ist. **Überraschend:** Nur
-Fakten bis 150 Meter sind Flutter-Widgets, alle anderen und die Gruppen zeichnet das
-Karten-SDK darunter. Ein Widget auf der Karte nimmt ihnen deshalb jeden Tipp weg,
-egal an welcher Stelle im Baum es steht. Offen: E-294, E-295 (P110).

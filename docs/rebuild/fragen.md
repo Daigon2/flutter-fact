@@ -823,6 +823,38 @@ entscheidet.“ Ich schreibe die Migration nach deinem Ja, als PR zur Prüfung.
 
 ## An Janek
 
+### J103 Wann wechselt die Adresssuche zu openrouteservice?
+**Lage (P109):** Beide Dienste sind eingebaut, gewählt wird beim Bauen der App. Wie gut
+der neue in Dörfern und bei Hausnummern trifft, weiß noch niemand.
+
+**Empfehlung:** Umschalten, sobald der Schlüssel hinterlegt ist und dieselben zehn
+Suchen wie in `p107-ort-suche.md` mindestens so gut ausgehen, auf jeden Fall vor dem
+Start in den Stores. Den Vergleich mache ich.
+
+### J102 Tageszähler gegen Missbrauch der Wegsuche?
+**Lage (P41, E-307):** Jemand könnte das freie Tageskontingent absichtlich leeren. Dann
+zeigt „Weg zeigen“ für den Rest des Tages die Luftlinie. Geld kostet es nicht.
+
+**Empfehlung:** Erst bauen, wenn das Kontingent wirklich einmal leer ist.
+
+### J101 Bei HeiGIT nachfragen, ob FACT den Dienst so nutzen darf?
+**Lage (P41, P109):** HeiGIT in Heidelberg betreibt openrouteservice. Die Bedingungen
+verbieten gewerbliche Nutzung nicht, erlauben sie aber auch nicht ausdrücklich. Offen
+sind auch der Vertrag zur Datenverarbeitung, was dort protokolliert wird und wie der
+Dienst genannt werden muss.
+
+**Empfehlung:** ja, vor dem Start, eine kurze Mail von dir. Ich schreibe den Entwurf.
+
+### J100 Wortlaut des Satzes zum Standort
+**Lage (P41):** Der Satz auf der Erklärkarte und in der Abfrage von iOS nennt jetzt auch
+den Fußweg.
+
+**Empfehlung, so gebaut:** „Damit FACT dir zeigt, was um dich herum passiert ist, braucht
+die App deinen Standort. FACT bekommt ihn nur, wenn du etwas tust, das ihn braucht. Beim
+Sammeln prüfen wir damit, ob du vor Ort bist. Solange du dir mit ‚Weg zeigen‘ einen Weg
+anzeigen lässt, geht er über unseren Server an den Dienst openrouteservice, der den
+Fußweg berechnet. …“ Der Rest wie bisher.
+
 ### J99 Was steht auf der Karte zu einer schon gesammelten Geschichte?
 **Lage (P101):** Tippst du von weiter weg auf den Ballon einer Geschichte, die du schon
 hast, versprach die Karte bisher noch einmal Münzen.
