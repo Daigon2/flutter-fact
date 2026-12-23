@@ -56,7 +56,8 @@ class ModerationActions extends ConsumerWidget {
   /// Führt einen Gast zur Anmeldung (E-337).
   final VoidCallback onSignIn;
 
-  /// Der Name der Spielerin, für Titel und Sätze. Nur bei [PlayerTarget].
+  /// Der Name der Person, für Titel und Sätze. Nicht bei [StoryTarget]. An
+  /// einem Kommentar `null`, wenn er ausgeblendet ist.
   final String? playerName;
 
   /// Ob es jemanden zum Blockieren gibt. Eine redaktionelle Geschichte hat
@@ -87,7 +88,7 @@ class ModerationActions extends ConsumerWidget {
           label: Text(
             strings.text(switch (target) {
               StoryTarget() => 'moderation.reportStory',
-              PlayerTarget() => 'moderation.reportPlayer',
+              PlayerTarget() || CommentTarget() => 'moderation.reportPlayer',
             }),
           ),
         ),
@@ -100,7 +101,7 @@ class ModerationActions extends ConsumerWidget {
             label: Text(
               strings.text(switch (target) {
                 StoryTarget() => 'moderation.blockAuthor',
-                PlayerTarget() => 'moderation.blockPlayer',
+                PlayerTarget() || CommentTarget() => 'moderation.blockPlayer',
               }),
             ),
           ),
@@ -132,6 +133,7 @@ class ModerationActions extends ConsumerWidget {
             title: strings.text(switch (target) {
               StoryTarget() => 'moderation.reportStoryTitle',
               PlayerTarget() => 'moderation.reportPlayerTitle',
+              CommentTarget() => 'moderation.reportCommentTitle',
             }, params: _nameParams),
           ),
         );
@@ -171,7 +173,11 @@ class ModerationActions extends ConsumerWidget {
     if (await _needsAccount(context, ref) || !context.mounted) {
       return;
     }
-    final bool confirmed = await _confirmBlock(context, strings);
+    final bool confirmed = await _confirmBlock(
+      context,
+      strings,
+      withComments: ref.read(moderationCoversCommentsProvider),
+    );
     if (!confirmed || !context.mounted) {
       return;
     }
@@ -196,19 +202,28 @@ class ModerationActions extends ConsumerWidget {
     }
   }
 
-  Future<bool> _confirmBlock(BuildContext context, AppStrings strings) async =>
+  Future<bool> _confirmBlock(
+    BuildContext context,
+    AppStrings strings, {
+    required bool withComments,
+  }) async =>
       await showDialog<bool>(
         context: context,
         useRootNavigator: true,
         builder: (BuildContext context) => ModerationDialog(
           title: strings.text(switch (target) {
             StoryTarget() => 'moderation.blockAuthorTitle',
-            PlayerTarget() => 'moderation.blockPlayerTitle',
+            CommentTarget() when playerName == null =>
+              'moderation.blockUnnamedTitle',
+            PlayerTarget() || CommentTarget() => 'moderation.blockPlayerTitle',
           }, params: _nameParams),
           body:
               '${strings.text(switch (target) {
                 StoryTarget() => 'moderation.blockAuthorBody',
+                PlayerTarget() when withComments => 'moderation.blockPlayerBodyWithComments',
                 PlayerTarget() => 'moderation.blockPlayerBody',
+                CommentTarget() when playerName == null => 'moderation.blockUnnamedBody',
+                CommentTarget() => 'moderation.blockCommentBody',
               }, params: _nameParams)} '
               '${strings.text('moderation.undoLater')}',
           primaryKey: confirmBlockKey,
@@ -227,7 +242,8 @@ class ModerationActions extends ConsumerWidget {
         'moderation.alreadyReported',
       BlockDone() => switch (target) {
         StoryTarget() => 'moderation.blockedAuthor',
-        PlayerTarget() => 'moderation.blockedPlayer',
+        CommentTarget() when playerName == null => 'moderation.blockedUnnamed',
+        PlayerTarget() || CommentTarget() => 'moderation.blockedPlayer',
       },
       UnblockDone() => 'moderation.blocks.lifted',
       ModerationFailed(:final ModerationFailureKind kind) =>

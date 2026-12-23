@@ -1039,6 +1039,12 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
         'Du siehst keine Kommentare dieser Person mehr, und sie verschwindet aus deiner Rangliste. Sie erfährt davon nichts.',
     'moderation.blockedUnnamed': 'Die Person ist blockiert.',
     'comments.appealSubject': 'Mein Kommentar {id}',
+    'moderation.blockPlayerBodyWithComments':
+        '{name} verschwindet aus deiner Rangliste, und Spielerkarte und Kommentare siehst du nicht mehr. {name} erfährt davon nichts.',
+    'moderation.blocks.playerScopeWithComments':
+        'In Rangliste und Kommentaren ausgeblendet',
+    'moderation.blocks.liftPlayerBodyWithComments':
+        'Du siehst diese Person dann wieder in der Rangliste und auch ihre Kommentare.',
     // Namensfilter (P84): der Server lehnt den Namen ab (23514).
     'username.notAllowed': 'Nicht erlaubt',
     // P83: Pflichtangaben. Die PWA versteckt das Impressum
@@ -1770,6 +1776,12 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
         "You won't see comments by this person any more, and they disappear from your leaderboard. They won't be told.",
     'moderation.blockedUnnamed': 'The person is blocked.',
     'comments.appealSubject': 'My comment {id}',
+    'moderation.blockPlayerBodyWithComments':
+        "{name} disappears from your leaderboard and you won't see their player card or comments any more. {name} won't be told.",
+    'moderation.blocks.playerScopeWithComments':
+        'Hidden from your leaderboard and comments',
+    'moderation.blocks.liftPlayerBodyWithComments':
+        "You'll see this person on the leaderboard again, and their comments too.",
     'username.notAllowed': 'Not allowed',
     'profil.support': 'Help and contact',
     'profil.supportOpenFailed':
