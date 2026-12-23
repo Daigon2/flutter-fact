@@ -346,7 +346,21 @@ void main() {
 
     void expectFlat() {
       expect(flat, findsOneWidget);
-      expect(find.byKey(FactStoryHead.coinKey), findsOneWidget);
+      // Ein Zeichen der App auf der Münze, kein Emoji (E11).
+      expect(
+        find.descendant(
+          of: find.byKey(FactStoryHead.coinKey),
+          matching: find.byIcon(FactCategory.arch.icon),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: find.byKey(FactStoryHead.coinKey),
+          matching: find.byType(Text),
+        ),
+        findsNothing,
+      );
       expect(find.text(place), findsOneWidget);
       expect(find.text('Blick über München'), findsNothing);
       expect(find.byType(PictureCreditBadge), findsNothing);
@@ -361,7 +375,7 @@ void main() {
       // Der Ort steht einmal, auf dem Bild.
       expect(find.text(place), findsOneWidget);
       expect(find.byKey(FactStoryHead.placeKey), findsOneWidget);
-      expect(find.text('📍'), findsNothing);
+      expect(find.byIcon(Icons.place), findsNothing);
       expect(find.text('Blick über München'), findsOneWidget);
       // Der Nachweis lässt sich öffnen, wie es die Lizenz verlangt.
       await tester.tap(find.text('Erika Beispiel · CC BY 2.0'));
@@ -674,7 +688,7 @@ void main() {
         expect(find.text('[ GLYPTOTHEK UM 1900 ]'), findsOneWidget);
         expect(find.text('Blick über München'), findsNothing);
         expect(find.text(place), findsOneWidget);
-        expect(find.text('📍'), findsOneWidget);
+        expect(find.byIcon(Icons.place), findsOneWidget);
       },
     );
   });
@@ -1067,8 +1081,9 @@ void main() {
       // Blatt, "Architektur" blau mit Turm.
       await pumpFact(tester, fact: factFixture(category: 'nat'));
 
-      // Einmal in der Kapsel, einmal auf der Münze im Kopf.
-      expect(find.text('🌿'), findsNWidgets(2));
+      // Einmal in der Kapsel, dazu das Zeichen auf der Münze im Kopf.
+      expect(find.text('🌿'), findsOneWidget);
+      expect(find.byIcon(FactCategory.nat.icon), findsOneWidget);
       final Text label = tester.widget<Text>(
         find.text(stringsOf().text('cat.nat')),
       );
@@ -1098,8 +1113,10 @@ void main() {
         );
 
         expect(find.text(name), findsOneWidget);
-        expect(find.text('👤'), findsNWidgets(2));
+        expect(find.text('👤'), findsOneWidget);
+        expect(find.byIcon(FactCategory.pers.icon), findsOneWidget);
         expect(find.text('🏛'), findsNothing);
+        expect(find.byIcon(FactCategory.hist.icon), findsNothing);
         expect(
           find.text(AppStrings.of(language).text('cat.hist')),
           findsNothing,
@@ -1713,7 +1730,7 @@ void main() {
       // P38 der gesperrte Knopf, und nur, solange es etwas zu sammeln gibt.
       await pumpFact(tester, fact: factFixture(coordinates: glyptothek));
 
-      expect(find.text('📏'), findsNothing);
+      expect(find.byIcon(Icons.straighten), findsNothing);
       expect(find.textContaining(stringsOf().text('fact.away')), findsNothing);
       expect(find.textContaining('null'), findsNothing);
       expect(find.text(stringsOf().text('fact.gpsRequired')), findsNothing);
@@ -1727,7 +1744,7 @@ void main() {
         userPosition: fixAt(48.001, 11),
       );
 
-      expect(find.text('📏'), findsNothing);
+      expect(find.byIcon(Icons.straighten), findsNothing);
       expect(find.textContaining('NaN'), findsNothing);
     });
 
@@ -1765,7 +1782,7 @@ void main() {
       // Nur mit eigenem Bild, sonst steht der Ort im Kopf (J172).
       await pumpFact(tester, fact: factFixture(media: ownPicture));
 
-      final Finder pin = find.text('📍');
+      final Finder pin = find.byIcon(Icons.place);
       expect(pin, findsOneWidget);
       // In derselben Pille und nicht irgendwo auf der Seite: die Ortsangabe
       // steht rechts neben der Nadel und auf derselben Höhe.
@@ -1788,7 +1805,7 @@ void main() {
       await pumpFact(tester, fact: factFixture(place: null));
 
       expect(find.text('Passau'), findsNothing);
-      expect(find.text('📍'), findsNothing);
+      expect(find.byIcon(Icons.place), findsNothing);
     });
   });
 

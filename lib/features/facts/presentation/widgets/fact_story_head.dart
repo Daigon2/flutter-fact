@@ -438,11 +438,8 @@ class FactHeadCoin extends StatelessWidget {
           ),
         ],
       ),
-      child: Text(
-        look.emoji,
-        textScaler: TextScaler.noScaling,
-        style: const TextStyle(fontSize: 32, height: 1),
-      ),
+      // Gold ist hell und dunkel dasselbe Gold, also auch die Tinte darauf.
+      child: Icon(look.icon, size: 34, color: FactColors.light.ink),
     ),
   );
 }

@@ -1829,16 +1829,16 @@ class _FactPageState extends ConsumerState<FactPage> {
       // `factField(fact, 'ort', lang) || 'Passau'` im alten Stand. Der
       // Ersatzwert ist **nicht** übernommen, und die Quelle hat ihn im
       // Oktober selbst gestrichen. Ohne Ort entfällt die Pille.
-      if (place.isNotEmpty) _pill('📍', place, palette),
+      if (place.isNotEmpty) _pill(Icons.place, place, palette),
       // `distLabel + ' ' + t('fact.away')`, `:569`, nur mit Ortung. Bis P38
       // stand ohne Ortung hier `fact.gpsRequired`; den Satz sagt seit
       // Oktober der gesperrte Knopf unten, und nur, solange es etwas zu
       // sammeln gibt.
       if (distance != null)
         _pill(
-          '📏',
+          Icons.straighten,
           '${distanceText(distance, language)} '
-              '${strings.text('fact.away')}',
+          '${strings.text('fact.away')}',
           palette,
         ),
     ];
@@ -1848,7 +1848,7 @@ class _FactPageState extends ConsumerState<FactPage> {
     return Wrap(spacing: 8, runSpacing: 8, children: pills);
   }
 
-  Widget _pill(String? icon, String text, FactDetailPalette palette) {
+  Widget _pill(IconData icon, String text, FactDetailPalette palette) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       decoration: BoxDecoration(
@@ -1859,10 +1859,8 @@ class _FactPageState extends ConsumerState<FactPage> {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
-          if (icon != null) ...<Widget>[
-            Text(icon, style: const TextStyle(fontSize: 13)),
-            const SizedBox(width: 5),
-          ],
+          Icon(icon, size: 16, color: palette.ink2, applyTextScaling: true),
+          const SizedBox(width: 5),
           Flexible(
             child: Text(
               text,
