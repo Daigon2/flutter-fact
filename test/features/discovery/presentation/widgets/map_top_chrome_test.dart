@@ -74,6 +74,7 @@ void main() {
     bool isCompassDead = false,
     bool isDark = false,
     double bearingDegrees = 0,
+    MapCompassSymbol compassSymbol = MapCompassSymbol.recenter,
     bool withCallbacks = false,
     bool withAnchorScope = true,
     // Eingeschaltet, obwohl der Umschalter in v1 aus ist (J6, P32): diese
@@ -92,6 +93,7 @@ void main() {
       isCompassDead: isCompassDead,
       isDark: isDark,
       bearingDegrees: bearingDegrees,
+      compassSymbol: compassSymbol,
       onModeSelected: selected.add,
       onCityTap: withCallbacks ? () => cityTaps++ : null,
       onCompassTap: withCallbacks ? () => compassTaps++ : null,
@@ -568,8 +570,90 @@ void main() {
       );
     });
 
+    testWidgets('das Symbol zeigt den Zustand, gezeichnet statt Emoji', (
+      tester,
+    ) async {
+      // `screen-map.jsx:5116-5137`: Fadenkreuz, Nadel, Pfeil.
+      for (final (MapCompassSymbol symbol, double size) in const [
+        (MapCompassSymbol.recenter, 22.0),
+        (MapCompassSymbol.needle, 24.0),
+        (MapCompassSymbol.heading, 22.0),
+      ]) {
+        await pumpChrome(tester, compassSymbol: symbol);
+        expect(find.text('🧭'), findsNothing);
+        final Finder drawn = find.byKey(MapCompassButton.symbolKey);
+        expect(tester.getSize(drawn), Size.square(size), reason: symbol.name);
+        final MapCompassSymbolPainter painter =
+            tester.widget<CustomPaint>(drawn).painter!
+                as MapCompassSymbolPainter;
+        expect(painter.symbol, symbol);
+        expect(painter.ink, MapChromePalette.light.text);
+      }
+    });
+
+    testWidgets('nur die Nadel dreht, Fadenkreuz und Pfeil stehen', (
+      tester,
+    ) async {
+      for (final MapCompassSymbol symbol in const <MapCompassSymbol>[
+        MapCompassSymbol.recenter,
+        MapCompassSymbol.heading,
+      ]) {
+        await pumpChrome(tester, bearingDegrees: 90, compassSymbol: symbol);
+        expect(
+          find.descendant(
+            of: anchorOf(DiscoveryAnchors.compass),
+            matching: find.byType(Transform),
+          ),
+          findsNothing,
+          reason: symbol.name,
+        );
+      }
+    });
+
+    testWidgets('die Nadel zeigt rot nach Norden, der Pfeil ist rot', (
+      tester,
+    ) async {
+      void paint(Canvas canvas, MapCompassSymbol symbol) =>
+          MapCompassSymbolPainter(
+            symbol: symbol,
+            ink: const Color(0xFF1A1208),
+          ).paint(canvas, const Size.square(24));
+      expect(
+        (Canvas canvas) => paint(canvas, MapCompassSymbol.needle),
+        paints
+          ..path(
+            color: const Color(0xFFE8380D),
+            includes: <Offset>[const Offset(12, 6)],
+            excludes: <Offset>[const Offset(12, 18)],
+          )
+          ..path(
+            color: const Color(0xFFA79F95),
+            includes: <Offset>[const Offset(12, 18)],
+          )
+          ..circle(x: 12, y: 12, radius: 1.7, color: const Color(0xFFFFFFFF)),
+      );
+      expect(
+        (Canvas canvas) => paint(canvas, MapCompassSymbol.heading),
+        paints..path(
+          color: const Color(0xFFE8380D),
+          includes: <Offset>[const Offset(12, 10)],
+          excludes: <Offset>[const Offset(12, 19)],
+        ),
+      );
+      expect(
+        (Canvas canvas) => paint(canvas, MapCompassSymbol.recenter),
+        paints
+          ..circle(x: 12, y: 12, radius: 6.5, color: const Color(0xFF1A1208))
+          ..circle(x: 12, y: 12, radius: 1.8, color: const Color(0xFFE8380D)),
+      );
+    });
+
     testWidgets('die Nadel dreht gegen die Blickrichtung', (tester) async {
-      await pumpChrome(tester, bearingDegrees: 90);
+      await pumpChrome(
+        tester,
+        bearingDegrees: 90,
+        compassSymbol: MapCompassSymbol.needle,
+      );
 
       final rotation = tester.widget<Transform>(
         find
@@ -656,8 +740,7 @@ void main() {
       final semantics = tester.getSemantics(
         find.byType(MapCompassButton).first,
       );
-      // Die zweite Zeile ist die Kompassnadel selbst (Text-Kind).
-      expect(semantics.label.split('\n').first, 'My location');
+      expect(semantics.label, 'My location');
     });
 
     testWidgets('die Stadt-Pille sagt Stadt und Ziel des Tipps, einmal', (
@@ -694,11 +777,28 @@ void main() {
       final semantics = tester.getSemantics(
         find.byType(MapCompassButton).first,
       );
-      expect(semantics.label.split('\n').first, 'Mein Standort');
+      expect(semantics.label, 'Mein Standort');
     });
   });
 
   group('Systemschrift 2.0 auf schmalen Geräten', () {
+    testWidgets('ein kurzer Stadtname steht ganz da, auch auf 320 Pixeln', (
+      tester,
+    ) async {
+      useTextScale(tester, 2);
+      await pumpChrome(tester, size: const Size(320, 568), coins: 120);
+
+      final RenderParagraph name = tester.renderObject<RenderParagraph>(
+        find.descendant(
+          of: find.byType(MapCityPill),
+          matching: find.byType(RichText),
+        ),
+      );
+      expect(name.didExceedMaxLines, isFalse);
+      // Nie kleiner als ohne vergrößerte Schrift.
+      expect(name.textScaler.scale(24), greaterThanOrEqualTo(24));
+    });
+
     /// Die beiden Breiten aus dem Auftrag. 390 ist das Rahmenmaß der Quelle
     /// und steht zum Vergleich daneben.
     for (final width in <double>[360, 375, 390]) {
@@ -766,30 +866,35 @@ void main() {
       expect(disc.size, const Size(MapCoinPill.discSize, MapCoinPill.discSize));
     });
 
-    testWidgets('der Stadtname bleibt einzeilig und kürzt statt umzubrechen', (
-      tester,
-    ) async {
-      // Ein Umbruch ist kein Überlauf, Flutter meldet ihn nicht. Deshalb an
-      // der Zeilenzahl gemessen und nicht an einer Ausnahme.
-      useTextScale(tester, 2);
-      await pumpChrome(
-        tester,
-        size: const Size(360, 844),
-        cityName: 'Regensburg',
-      );
+    testWidgets(
+      'ein langer Stadtname bleibt einzeilig und kürzt statt umzubrechen',
+      (tester) async {
+        // Ein Umbruch ist kein Überlauf, Flutter meldet ihn nicht. Deshalb an
+        // der Zeilenzahl gemessen und nicht an einer Ausnahme. Kurze Namen
+        // werden seit P123 erst kleiner, dieser passt auch dann nicht.
+        useTextScale(tester, 2);
+        await pumpChrome(
+          tester,
+          size: const Size(320, 844),
+          cityName: 'Rothenburg ob der Tauber',
+        );
 
-      final text = tester.renderObject<RenderParagraph>(
-        find.text('Regensburg'),
-      );
-      // `getBoxesForSelection` liefert je gerenderter Zeile ein Rechteck.
-      expect(
-        text.getBoxesForSelection(
-          const TextSelection(baseOffset: 0, extentOffset: 'Regensburg'.length),
-        ),
-        hasLength(1),
-      );
-      expect(text.didExceedMaxLines, isTrue, reason: 'gekürzt, nicht gedrängt');
-    });
+        final text = tester.renderObject<RenderParagraph>(
+          find.text('Rothenburg ob der Tauber'),
+        );
+        // `getBoxesForSelection` liefert je gerenderter Zeile ein Rechteck.
+        expect(
+          text.getBoxesForSelection(
+            const TextSelection(
+              baseOffset: 0,
+              extentOffset: 'Rothenburg ob der Tauber'.length,
+            ),
+          ),
+          hasLength(1),
+        );
+        expect(text.didExceedMaxLines, isTrue, reason: 'gekürzt');
+      },
+    );
 
     testWidgets('auch bei 2.0 wird nichts gekürzt, der Umschalter '
         'verkleinert sich stattdessen', (tester) async {

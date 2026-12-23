@@ -834,6 +834,48 @@ Nach deinem Ja schreibe ich die Migration.
 
 ## An Janek
 
+### J136 bis J171 Alles nach v1
+Diese Fragen stehen mit Lage, Möglichkeiten und Empfehlung in den Plänen und werden nur dort
+gepflegt. Gebaut wird nach der Empfehlung, jede sitzt hinter einer Stelle, die sich ändern lässt.
+
+| Thema | Fragen | Plan |
+|---|---|---|
+| Rundgang | J136 bis J139, J161 | `nv1-rundgang.md` |
+| Rallye | J140 bis J147, J164, J165 | `nv1-rallye.md` |
+| Fotos, Damals/Heute | J148 bis J152 | `nv1-fotos.md` |
+| Kommentare, Ortsfragen | J153 bis J157 | `nv1-kommentare-und-guide.md` |
+| Rest | J158, J15 neu | `nv1-restliste.md` |
+
+**Ohne Janeks Ja geht nicht weiter:** J149 (Pakete `image_picker`, `image`, `path_provider`),
+J144 (Paket `qr`), J155 (Kosten für die KI), J161 und J150 (Wortlaut für den Datenschutz).
+Für Dairen: D40 bis D49 und D51, ebenfalls in den Plänen.
+
+### J135 Zurückwischen auf dem iPhone bei Fakt, Rätsel und Geschichte des Tages
+**Lage (P123):** Die drei Seiten schieben sich jetzt wie im Prototyp von unten herein. Das Wischen
+vom linken Rand schließt sie auf dem iPhone deshalb nicht mehr, der Knopf bleibt.
+
+**Empfehlung, so gebaut:** so lassen und auf einem echten iPhone ausprobieren.
+
+### J134 „Mehr aus einer Stadt“ schon vor der Antwort?
+**Lage (P123):** Im Prototyp steht die Reihe auch vor der Antwort. Dann lässt sich die Frage des
+Tages überspringen (P64).
+
+**Empfehlung, so gebaut:** erst nach der Antwort.
+
+### J133 Zahlen neben „Medaillen“ und „Rangliste“ im Profil?
+**Lage (P123):** Der Prototyp zeigt „1 / 7“ und den eigenen Rang.
+
+**Empfehlung:** Medaillen ja, Rang später, er braucht bei jedem Öffnen eine Abfrage. Noch nicht gebaut.
+
+### J132 Was zählt „Erstellt“ im Pass?
+**Lage (P123):** alle eigenen Geschichten oder nur veröffentlichte.
+
+**Empfehlung, so gebaut:** alle, dann stimmt die Zahl mit „Meine Geschichten“ überein.
+
+### J130 und J131 Blättern durch die ganze Stadt, Bild auf der Leseseite
+**Empfehlung, so gebaut (P123):** beides wie im Prototyp. Bilder erscheinen, sobald der Server
+welche liefert.
+
 ### J129 „Geografie“ oder „Geografie & Natur“?
 **Lage (P122):** „Natur“ steht im Creator nicht mehr zur Wahl, weil die Datenbank „Geografie &
 Natur“ kennt. Die App schreibt aber überall nur „Geografie“, wie der Prototyp.

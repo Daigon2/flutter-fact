@@ -43,14 +43,14 @@ class AuthLabel extends StatelessWidget {
   /// Der Hinweis rechts, oder `null`.
   final AuthLabelAction? action;
 
-  /// `fontSize: 9`.
-  static const double fontSize = 9;
+  /// `fontSize: 11`.
+  static const double fontSize = 11;
 
   /// `marginBottom: 6`.
   static const double bottomSpacing = 6;
 
   /// Deckkraft von [suffix]. Die Quelle setzt `opacity: 0.5`; auf `ink3Text`
-  /// misst das 2,0 : 1 bei 9 Pixeln, unlesbar (P57). Der Zusatz steht deshalb
+  /// misst das 2,0 : 1, unlesbar (P57). Der Zusatz steht deshalb
   /// voll in der Farbe der Beschriftung, abgesetzt nur noch durch den
   /// Mittelpunkt.
   static const double suffixOpacity = 1;
@@ -112,7 +112,7 @@ class AuthLabel extends StatelessWidget {
   Widget _label(BuildContext context) {
     final style = FactTypography.mono.copyWith(
       fontSize: fontSize,
-      color: context.factColors.ink3Text,
+      color: context.factColors.ink2,
       letterSpacing: 0.2,
     );
     if (suffix case final String extra) {
@@ -126,8 +126,7 @@ class AuthLabel extends StatelessWidget {
               // durchsichtigen `<span>`, das Leerzeichen davor außerhalb.
               text: ' · ${extra.toUpperCase()}',
               // CSS-`opacity` auf einem Text ist eine Deckkraft **auf** die
-              // schon gesetzte Farbe. `ink3` trägt im dunklen Theme selbst
-              // einen Alphawert, deshalb multipliziert und nicht ersetzt.
+              // schon gesetzte Farbe, deshalb multipliziert und nicht ersetzt.
               style: style.copyWith(
                 color: base.withValues(alpha: base.a * suffixOpacity),
               ),
@@ -165,6 +164,7 @@ class AuthField extends StatefulWidget {
     this.autofillHints,
     this.trailing,
     this.labelAction,
+    this.spacingBelow = bottomSpacing,
     super.key,
   });
 
@@ -172,7 +172,7 @@ class AuthField extends StatefulWidget {
   static const double bottomSpacing = 12;
 
   /// `padding: '13px 14px'` der Eingabebox, senkrecht 14 statt 13: so misst
-  /// die Box 48 Pixel und nicht 46, die Tippfläche, die Android verlangt
+  /// das Eingabefeld mindestens 48 Pixel, die Tippfläche, die Android verlangt
   /// (J46, P57). Zwei Pixel höher als in der PWA.
   static const EdgeInsets contentPadding = EdgeInsets.symmetric(
     horizontal: 14,
@@ -215,8 +215,8 @@ class AuthField extends StatefulWidget {
   /// `gap: 10` zwischen Symbol, Eingabe und Anhang.
   static const double gap = 10;
 
-  /// `fontSize: 15` der Eingabe.
-  static const double inputFontSize = 15;
+  /// `fontSize: 16` der Eingabe.
+  static const double inputFontSize = 16;
 
   /// `fontSize: 16` des Symbols.
   static const double iconFontSize = 16;
@@ -236,6 +236,11 @@ class AuthField extends StatefulWidget {
 
   /// Breite des Fokusrings.
   static const double focusRingWidth = 4;
+
+  /// Abstand unter dem Feld. Null, wenn darunter eine Beschriftung mit
+  /// [AuthLabelAction] folgt: deren 48 Pixel hohe Zeile bringt den Abstand
+  /// schon mit (P123).
+  final double spacingBelow;
 
   /// Beschriftung über dem Feld.
   final String label;
@@ -299,7 +304,7 @@ class _AuthFieldState extends State<AuthField> {
   Widget build(BuildContext context) {
     final colors = context.factColors;
     return Padding(
-      padding: const EdgeInsets.only(bottom: AuthField.bottomSpacing),
+      padding: EdgeInsets.only(bottom: widget.spacingBelow),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[

@@ -20,8 +20,8 @@ class AuthDivider extends StatelessWidget {
   /// `gap: 12`.
   static const double gap = 12;
 
-  /// `fontSize: 9`.
-  static const double fontSize = 9;
+  /// 11 statt der 9 der alten Quelle: kleiner steht nirgends Schrift.
+  static const double fontSize = 11;
 
   /// Das Wort in der Mitte, hier in Großbuchstaben gesetzt.
   final String label;

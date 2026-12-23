@@ -21,6 +21,9 @@ final class DailyCityInfo {
     required this.name,
     this.names = const <String, String>{},
     this.hasIntro = false,
+    this.pictureAsset,
+    this.gradientStart = 0xFF5C4A30,
+    this.gradientEnd = 0xFFA08860,
   });
 
   /// Der Grundname.
@@ -32,6 +35,16 @@ final class DailyCityInfo {
   /// Hat die Stadt ein Willkommens-Intro? Nur dann „Mehr über …“
   /// (`daily-story.jsx:596`).
   final bool hasIntro;
+
+  /// Das Stadtbild im Bundle, `null` ohne eigenes Bild (P95).
+  final String? pictureAsset;
+
+  /// Der Verlauf hinter dem Bild, ARGB. Vorgabe ist der der Quelle für
+  /// Städte ohne Intro (`dailyCityVisual`, `daily-story.jsx:121`).
+  final int gradientStart;
+
+  /// Das Ende des Verlaufs, ARGB.
+  final int gradientEnd;
 
   /// Der Name in [languageCode], sonst der Grundname.
   String nameIn(String languageCode) => names[languageCode] ?? name;

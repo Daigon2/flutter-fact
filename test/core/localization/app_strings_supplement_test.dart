@@ -47,18 +47,14 @@ void main() {
       // kommt er aus dem Generator und fliegt hier heraus.
       //
       // Abgeschrieben aus der PWA: `fact.fileNumber` (`screen-fact.jsx:367`),
-      // die `challenge.`-Schlüssel des Schnitzeljagd-Assistenten
-      // (`screen-challenge.jsx:1545`, `:1551`, `:1574-1576`, `:1660`,
-      // `:1851-1867`, `:1896`, `:1900-1902`, `:1912` und `:1986`), die
-      // `challenge.hotspot.`-Schlüssel des Startpunkt-Pickers
-      // (`screen-challenge.jsx:3005-3007`, `:3015-3018`, `:3025`, `:3034`,
-      // `:3046`, `:3055`, `:3057`, `:3059` und `:3093`; die englischen Werte
-      // sind hergeleitet und warten auf Freigabe, E-46) und die
+      // `challenge.hotspot.empty` (Assistent und Startpunkt-Picker nehmen
+      // sonst seit P123 die Schlüssel der PWA) und die
       // `wallet.`-Schlüssel des Reisebuchs: `shelfVolumeLabel`
       // (`screen-wallet.jsx:968`, ein hartcodiertes deutsches `aria-label`,
       // das genau die Nutzer trifft, die es am wenigsten umgehen können),
-      // `coverBrand` (`:531`) und `statSincePlaceholder` (`:551`).
-      // `chaptersTotal` ist seit P63 durch `wallet.totalInCity` ersetzt.
+      // und `statSincePlaceholder` (`:551`). `coverBrand` ist mit P123 weg,
+      // das rote Schild gibt es auf dem Deckel nicht mehr. `chaptersTotal`
+      // ist seit P63 durch `wallet.totalInCity` ersetzt.
       //
       // Hartcodiertes Deutsch der Quelle ist ein Defekt und keine Parität
       // (E-61): die englische Karte trägt einen eigenen Wortlaut. Welche
@@ -128,16 +124,16 @@ void main() {
         // P101: Karte zu einem schon gesammelten Fakt.
         'map.teaser.collected',
         'username.hintOnce',
+        // P123: die Einzahl von „Coins“ (E-350), das nächste Level im Pass und
+        // der Hinweis aufs Konto ohne Funktionen, die es nicht gibt (E-365).
+        'kiosk.coinLine.one',
+        'kiosk.coinLine.other',
+        'kiosk.coinAria.one',
+        'kiosk.coinAria.other',
+        'kiosk.missingOne',
+        'profil.guestBenefits',
+        'profil.nextLevel',
         'fact.fileNumber',
-        'challenge.bubbleTitle',
-        'challenge.setup.easyDesc',
-        'challenge.setup.mediumDesc',
-        'challenge.setup.hardDesc',
-        'challenge.setup.durationLabel',
-        'challenge.setup.durationCard',
-        'challenge.setup.stopsSuffix',
-        'challenge.setup.topicsLabel',
-        'challenge.setup.topicsClear',
         // Kein Fakt zu den gewählten Themen (P51).
         'challenge.genre.noMatch',
         // Nichts Offenes oder nichts in der Sprache, Stand unbekannt (P52).
@@ -317,26 +313,11 @@ void main() {
         'kiosk.equipFailed',
         'kiosk.cityFrom',
         for (final String key in kioskLooks.keys) 'kiosk.item.$key',
-        'challenge.setup.startCta',
-        'challenge.hotspot.here',
-        'challenge.hotspot.densityLocalHigh',
-        'challenge.hotspot.densityLocalMedium',
-        'challenge.hotspot.densityLocalLow',
-        'challenge.hotspot.densityVeryHigh',
-        'challenge.hotspot.densityHigh',
-        'challenge.hotspot.densityMedium',
-        'challenge.hotspot.density',
-        'challenge.hotspot.walkMinutes',
-        'challenge.hotspot.stepCounter',
-        'challenge.hotspot.title',
-        'challenge.hotspot.subtitle',
-        'challenge.hotspot.startCta',
         'challenge.hotspot.empty',
         'challenge.huntPause.difficulty.leicht',
         'challenge.huntPause.difficulty.mittel',
         'challenge.huntPause.difficulty.schwer',
         'wallet.shelfVolumeLabel',
-        'wallet.coverBrand',
         'wallet.statSincePlaceholder',
         // Rätsel und Jagd gegen den Server (P21). Eigener Wortlaut.
         'puzzle.section.title',
@@ -492,9 +473,6 @@ void main() {
       // Ausnahmeliste ohne Begründung wird beim ersten Fehlalarm um einen
       // Eintrag länger, und dann bewacht sie nichts mehr.
       const Map<String, String> gleichMitGrund = <String, String>{
-        'challenge.bubbleTitle': 'das Wort "Challenge" ist englisch',
-        'challenge.setup.durationCard':
-            '"{minutes} min" gilt in beiden Sprachen',
         'wallet.statSincePlaceholder': 'ein Gedankenstrich, sprachfrei',
         'medal.tier.bronze': 'Bronze heißt auf Englisch Bronze (medals.jsx)',
         'medal.tier.gold': 'Gold heißt auf Englisch Gold (medals.jsx)',
@@ -674,23 +652,16 @@ void main() {
   });
 
   group('Ein Ergänzungsschlüssel mit Platzhaltern', () {
-    // Bis P33 hing diese Gruppe an `tour.stepCounter`. Das neue Tutorial
-    // zählt mit `tour.v3.stepOf` aus der Quelle; geprüft wird dieselbe
-    // Mechanik jetzt an der Schrittzeile der Startpunkt-Wahl.
+    const String key = 'fact.fileNumber';
+
     test('liefert den Wortlaut in beiden Sprachen', () {
       expect(
-        AppStrings.of(AppLanguage.de).text(
-          'challenge.hotspot.stepCounter',
-          params: {'step': '3', 'total': '3'},
-        ),
-        'Schritt 3 von 3',
+        AppStrings.of(AppLanguage.de).text(key, params: {'nr': '3'}),
+        'Akte #3',
       );
       expect(
-        AppStrings.of(AppLanguage.en).text(
-          'challenge.hotspot.stepCounter',
-          params: {'step': '3', 'total': '3'},
-        ),
-        'Step 3 of 3',
+        AppStrings.of(AppLanguage.en).text(key, params: {'nr': '3'}),
+        'File #3',
       );
     });
 
@@ -698,36 +669,21 @@ void main() {
       // Dieselbe Zusicherung wie für erzeugte Texte: `_interpolate` prüft am
       // Ende, dass keine Klammer stehen geblieben ist.
       expect(
-        () => AppStrings.of(
-          AppLanguage.de,
-        ).text('challenge.hotspot.stepCounter', params: {'step': '3'}),
-        throwsA(isA<AssertionError>()),
-      );
-      expect(
-        () =>
-            AppStrings.of(AppLanguage.de).text('challenge.hotspot.stepCounter'),
+        () => AppStrings.of(AppLanguage.de).text(key),
         throwsA(isA<AssertionError>()),
       );
     });
 
     test('hasText kennt den Ergänzungs-Schlüssel', () {
       for (final language in AppLanguage.values) {
-        expect(
-          AppStrings.of(language).hasText('challenge.hotspot.stepCounter'),
-          isTrue,
-        );
+        expect(AppStrings.of(language).hasText(key), isTrue);
       }
     });
 
     test('textKeys bleibt die reine PWA-Fläche', () {
       // Die Ergänzung darf die Paritätszahlen nicht verschieben, sonst
       // verliert `app_strings_parity_test.dart` seine Aussage.
-      expect(
-        AppStrings.of(
-          AppLanguage.de,
-        ).textKeys.contains('challenge.hotspot.stepCounter'),
-        isFalse,
-      );
+      expect(AppStrings.of(AppLanguage.de).textKeys.contains(key), isFalse);
     });
 
     test('die alten Tutorial-Ergänzungen sind weg (P33)', () {
@@ -811,160 +767,7 @@ void main() {
   });
 
   group('Der Schnitzeljagd-Assistent', () {
-    // Zwölf Schlüssel, und für elf davon hat die Quelle **zwei**
-    // Wortlaute. Geprüft wird deshalb jeder einzeln und in beiden Sprachen:
-    // die beiden teuersten Verwechslungen dieses Bildschirms sind Schlüssel,
-    // die es schon gibt und die etwas anderes sagen.
-
-    test('der Titel der Blase ist in beiden Sprachen derselbe', () {
-      // `screen-challenge.jsx:964` als Vorgabewert und `:1660` beim Aufruf,
-      // beide Male wörtlich `'Challenge'`. Die Zusicherung gilt der Karte
-      // selbst, weil über den Rückfall sonst zufällig dasselbe
-      // herauskäme.
-      for (final language in AppLanguage.values) {
-        expect(
-          supplementTextsFor(language)['challenge.bubbleTitle'],
-          'Challenge',
-          reason: language.code,
-        );
-      }
-    });
-
-    test('der Titel ist nicht die Beschriftung des Reiters', () {
-      // `tab.challenge` trägt dasselbe Wort für ein anderes Element. Fällt
-      // der Ergänzungs-Schlüssel weg und jemand nimmt den Reiter, ist das
-      // heute unsichtbar und beim ersten Umbenennen ein Fehler.
-      expect(
-        AppStrings.of(
-          AppLanguage.de,
-        ).textKeys.contains('challenge.bubbleTitle'),
-        isFalse,
-      );
-      expect(AppStrings.of(AppLanguage.de).hasText('tab.challenge'), isTrue);
-    });
-
-    test('die drei Schwierigkeitsbeschreibungen im Wortlaut der Quelle, ohne '
-        'den Satz über Hinweise zum Kaufen', () {
-      // `:1851-1853`, `:1858-1860`, `:1865-1867`.
-      const Map<String, String> de = <String, String>{
-        'challenge.setup.easyDesc':
-            'Pfeil und Distanz weisen dir den Weg. Ideal für die erste '
-            'Erkundung.',
-        'challenge.setup.mediumDesc':
-            'Nur Distanz, kein Pfeil. Für neugierige Stadtkenner.',
-        'challenge.setup.hardDesc':
-            'Nur das Rätsel, keine Navi. Nur für echte Locals.',
-      };
-      const Map<String, String> en = <String, String>{
-        'challenge.setup.easyDesc':
-            'Arrow and distance guide you. Perfect for a first exploration.',
-        'challenge.setup.mediumDesc':
-            'Distance only, no arrow. For the curious city-savvy.',
-        'challenge.setup.hardDesc':
-            'Riddles only, no navigation. Only for true locals.',
-      };
-      de.forEach((String key, String value) {
-        expect(AppStrings.of(AppLanguage.de).text(key), value, reason: key);
-      });
-      en.forEach((String key, String value) {
-        expect(AppStrings.of(AppLanguage.en).text(key), value, reason: key);
-      });
-    });
-
-    test('die langen Beschreibungen sind nicht die kurzen aus der Quelle', () {
-      // `challenge.easyDesc` und Geschwister gehören zur Tabelle `SNJD_DIFF`
-      // (`:153-169`), also zum alten Demo-Pfad, und tragen kürzere Sätze.
-      // Beide Fassungen stehen gleichzeitig in der PWA.
-      for (final String stamm in <String>['easy', 'medium', 'hard']) {
-        expect(
-          AppStrings.of(AppLanguage.de).text('challenge.setup.${stamm}Desc'),
-          isNot(AppStrings.of(AppLanguage.de).text('challenge.${stamm}Desc')),
-          reason: stamm,
-        );
-      }
-    });
-
-    test('Dauer-Überschrift und Dauer-Karte', () {
-      // `:1896` und `:1900-1902`. Die Karte trägt in beiden Sprachen `min`.
-      expect(
-        AppStrings.of(AppLanguage.de).text('challenge.setup.durationLabel'),
-        'Dauer',
-      );
-      expect(
-        AppStrings.of(AppLanguage.en).text('challenge.setup.durationLabel'),
-        'Duration',
-      );
-      for (final language in AppLanguage.values) {
-        expect(
-          AppStrings.of(
-            language,
-          ).text('challenge.setup.durationCard', params: {'minutes': '60'}),
-          '60 min',
-          reason: language.code,
-        );
-      }
-    });
-
-    test('die Schnitzeljagd zählt Stationen, nicht Stopps', () {
-      // `:1912` gegen `tour.stopsSuffix`. Die beiden Wörter zu vertauschen
-      // ändert kein Layout und keine Zahl, nur den Text.
-      expect(
-        AppStrings.of(AppLanguage.de).text('challenge.setup.stopsSuffix'),
-        'Stationen',
-      );
-      expect(
-        AppStrings.of(AppLanguage.en).text('challenge.setup.stopsSuffix'),
-        'stops',
-      );
-      expect(AppStrings.of(AppLanguage.de).text('tour.stopsSuffix'), 'Stopps');
-    });
-
-    test('der Kopf des Themen-Filters und der Alle-Knopf', () {
-      // `:1545` und `:1551`.
-      expect(
-        AppStrings.of(AppLanguage.de).text('challenge.setup.topicsLabel'),
-        'Themen (optional)',
-      );
-      expect(
-        AppStrings.of(AppLanguage.en).text('challenge.setup.topicsLabel'),
-        'Topics (optional)',
-      );
-      expect(
-        AppStrings.of(AppLanguage.de).text('challenge.setup.topicsClear'),
-        'Alle',
-      );
-      expect(
-        AppStrings.of(AppLanguage.en).text('challenge.setup.topicsClear'),
-        'All',
-      );
-    });
-
-    test('der Startknopf sagt Starten und nicht Schnitzeljagd starten', () {
-      // `:1986` gegen `challenge.cta.start`, das die lange Fassung mit Pfeil
-      // trägt und zum alten Setup-Bildschirm gehört.
-      expect(
-        AppStrings.of(AppLanguage.de).text('challenge.setup.startCta'),
-        'Starten',
-      );
-      expect(
-        AppStrings.of(AppLanguage.en).text('challenge.setup.startCta'),
-        'Start',
-      );
-      expect(
-        AppStrings.of(AppLanguage.de).text('challenge.cta.start'),
-        'Schnitzeljagd starten →',
-      );
-    });
-
-    test('ein vergessener Platzhalter fällt im Debug-Lauf auf', () {
-      expect(
-        () =>
-            AppStrings.of(AppLanguage.de).text('challenge.setup.durationCard'),
-        throwsA(isA<AssertionError>()),
-      );
-    });
-
-    test('die zwölf Schlüssel bleiben aus der PWA-Fläche heraus', () {
+    test('die eigenen Schlüssel bleiben aus der PWA-Fläche heraus', () {
       for (final language in AppLanguage.values) {
         for (final key in supplementTextsFor(
           language,

@@ -46,6 +46,7 @@ import 'package:fact_app/core/localization/app_language.dart';
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/typography.dart';
+import 'package:fact_app/core/widgets/longest_word.dart';
 import 'package:fact_app/features/discovery/presentation/discovery_anchors.dart';
 import 'package:fact_app/features/discovery/presentation/map_mode.dart';
 import 'package:fact_app/features/progression/domain/level.dart';
@@ -124,7 +125,7 @@ class MapTopChrome extends ConsumerStatefulWidget {
     this.onOpenKiosk,
     this.onCityTap,
     this.onCompassTap,
-    this.compassLabelKey = 'map.myLocation',
+    this.compassSymbol = MapCompassSymbol.recenter,
     this.bearingDegrees = 0,
     this.isCompassDead = false,
     this.tourReady = false,
@@ -215,10 +216,9 @@ class MapTopChrome extends ConsumerStatefulWidget {
   /// Kurzer Tipp auf den Kompass, in der Quelle Neuzentrieren (`:3175-3185`).
   final VoidCallback? onCompassTap;
 
-  /// Schlüssel der Kompass-Beschriftung (P26e): `map.myLocation`, wenn der
-  /// Tipp zurückholt, sonst `map.compass.toNorth` oder `toHeading`
-  /// (`translations.jsx:147-149`).
-  final String compassLabelKey;
+  /// Was der Kompass zeigt und was sein Tipp tut (P26e, P123). Die
+  /// Beschriftung kommt aus demselben Wert.
+  final MapCompassSymbol compassSymbol;
 
   /// Blickrichtung der Karte in Grad. Die Nadel dreht dagegen, `:1792`
   /// (`rotate(${-map.getBearing()}deg)`).
@@ -303,7 +303,7 @@ class _MapTopChromeState extends ConsumerState<MapTopChrome> {
     final onCompassTap = widget.onCompassTap;
     final bearingDegrees = widget.bearingDegrees;
     final isCompassDead = widget.isCompassDead;
-    final compassLabelKey = widget.compassLabelKey;
+    final compassSymbol = widget.compassSymbol;
     final showModeToggle = widget.showModeToggle;
     const sideInset = MapTopChrome.sideInset;
 
@@ -385,10 +385,11 @@ class _MapTopChromeState extends ConsumerState<MapTopChrome> {
                     coins: coins,
                     level: level,
                     levelPercent: levelPercent,
+                    compassSymbol: compassSymbol,
                     bearingDegrees: bearingDegrees,
                     isCompassDead: isCompassDead,
                     onCompassTap: onCompassTap,
-                    compassTooltip: strings.text(compassLabelKey),
+                    compassTooltip: strings.text(compassSymbol.labelKey),
                     coinsLabel: coins == null
                         ? strings.text('map.coinsUnknownAria')
                         : strings.text(

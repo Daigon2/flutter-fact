@@ -1,4 +1,5 @@
 import 'package:fact_app/core/localization/app_language.dart';
+import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/language_preference_store.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/app_theme.dart';
@@ -347,6 +348,62 @@ void main() {
     expect(find.byKey(KioskPage.sheetActionKey), findsNothing);
   });
 
+  group('E-350: genau ein Coin (P123)', () {
+    for (final (AppLanguage language, String heard, String line)
+        in <(AppLanguage, String, String)>[
+          (AppLanguage.de, 'Kontostand: 1 Coin', 'Du hast 1 Coin.'),
+          (AppLanguage.en, 'Balance: 1 coin', 'You have 1 coin.'),
+        ]) {
+      testWidgets('Kopf und Kaufblatt in der Einzahl (${language.code})', (
+        tester,
+      ) async {
+        final SemanticsHandle semantics = tester.ensureSemantics();
+        kiosk.catalogs[anna] = _oneCoinCatalog(price: 1);
+        await pump(tester, coins: 1, language: language);
+        expect(find.bySemanticsLabel(heard), findsOneWidget);
+
+        await tester.tap(
+          find.text(AppStrings.of(language).text('kiosk.slot.shirt')),
+        );
+        await tester.pumpAndSettle();
+        await tapButton(tester, 'shirt', 'shirt_navy');
+        expect(find.text(line), findsOneWidget);
+        semantics.dispose();
+      });
+    }
+
+    testWidgets('fehlt genau einer, steht auch das in der Einzahl', (
+      tester,
+    ) async {
+      kiosk.catalogs[anna] = _oneCoinCatalog(price: 2);
+      await pump(tester, coins: 1);
+      await tester.tap(find.text('T-Shirt'));
+      await tester.pumpAndSettle();
+      await tapButton(tester, 'shirt', 'shirt_navy');
+      expect(
+        find.text('Dir fehlt noch 1 Coin. Sammle eine weitere Geschichte.'),
+        findsOneWidget,
+      );
+    });
+  });
+
+  testWidgets('die Bühne der Figur ist 290 Pixel hoch, die Figur füllt sie '
+      '(P123)', (tester) async {
+    await pump(
+      tester,
+      figureBuilder: (_) => const SizedBox.expand(key: Key('figur')),
+    );
+    final Size stage = tester.getSize(
+      find.byKey(const Key('kiosk-figure-stage')),
+    );
+    expect(stage.height, 290);
+    expect(stage.width, 340);
+    final Size figure = tester.getSize(find.byKey(const Key('figur')));
+    expect(figure.height, greaterThan(260));
+    // Das Seitenverhältnis des Kartenmarkers, sonst steht sie gestaucht.
+    expect(figure.width / figure.height, closeTo(0.72, 0.01));
+  });
+
   testWidgets('E-330: ist der Münzstand unbekannt, rechnet das Blatt keinen '
       'Fehlbetrag aus', (tester) async {
     await pump(tester, coins: 120, progressOffline: true);
@@ -441,3 +498,14 @@ class _FailingCatalog extends FakeKioskRepository {
     return _inner.catalog(account);
   }
 }
+
+/// Ein Katalog mit einem einzigen Teil, das [price] kostet, und einem Coin.
+KioskCatalog _oneCoinCatalog({required int price}) => KioskCatalog(
+  level: 1,
+  coinBalance: 1,
+  items: <KioskItem>[
+    for (final KioskItem item in FakeKioskRepository.accountCatalog().items)
+      if (item.slot == 'shirt' || item.slot == 'head')
+        KioskItem(id: item.id, key: item.key, slot: item.slot, price: price),
+  ],
+);

@@ -34,11 +34,13 @@
 /// Position, eine geänderte Startkamera und ein zweiter Aufrufer für
 /// [skyFallIntent], und keine Zeile hier ändert sich.
 ///
-/// **Das Kamera-Padding von 320 Pixeln** (`:1694`) und **der Abbruch per
-/// `stop()` beim harten Reset** (`:3164`) sind zwei Paketlücken, die in
-/// `map/presentation/map_surface.dart` und `map/domain/map_camera_intent.dart`
-/// bereits festgehalten sind. Hier steht dazu nichts Neues und nichts
-/// Umgehendes.
+/// **Der Abbruch per `stop()` beim harten Reset** (`:3164`) ist eine
+/// Paketlücke, die in `map/domain/map_camera_intent.dart` festgehalten ist.
+///
+/// **Das Kamera-Padding von 320 Pixeln** (`:779`) sitzt seit P123 im
+/// Karten-Host (`mapFocusHeightShare`). Ein Ziel hier heißt also „steht bei
+/// 64 % der Höhe“ und nicht mehr „steht in der Bildmitte“; Gruppe und Übersicht
+/// rechnen das ein.
 library;
 
 import 'dart:math' as math;
@@ -385,7 +387,17 @@ MapCameraOneShot groupExpandIntent({
   change: MapCameraChange(
     center: rect.center,
     zoom: math.max(
-      rectFitZoom(rect: rect, viewport: viewport, maxZoom: groupExpandMaxZoom),
+      rectFitZoom(
+        rect: rect,
+        // Um den Punkt, auf den die Kamera schaut, ist nur so viel Höhe
+        // nach oben wie nach unten frei (P123).
+        viewport: MapViewport(
+          widthInScreenPixels: viewport.widthInScreenPixels,
+          heightInScreenPixels:
+              viewport.heightInScreenPixels - viewport.topInsetInScreenPixels,
+        ),
+        maxZoom: groupExpandMaxZoom,
+      ),
       groupExpandMinZoom,
     ),
   ),
@@ -474,16 +486,15 @@ const double wayOverviewPaddingSide = 70;
 /// * **Zoom** mit [rectFitZoom] auf die Fläche **ohne** die Ränder, also
 ///   Breite minus 140 und Höhe minus 540, höchstens [wayOverviewMaxZoom].
 /// * **Mittelpunkt** so, dass die Mitte des Rechtecks in der Mitte der
-///   beschnittenen Fläche liegt. Oben 290 und unten 250 sind ungleich, die
-///   Mitte der Fläche liegt also 20 Pixel unter der Bildmitte; die Kamera
-///   sieht deshalb um 20 Pixel (beim errechneten Zoom) nördlich der Mitte des
-///   Rechtecks hin. Gerechnet ohne Neigung, wie [rectFitZoom] auch; bei
+///   beschnittenen Fläche liegt. Das ist weiter oben als der Punkt, auf den
+///   die Kamera schaut ([MapViewport.focusYInScreenPixels]); sie sieht deshalb
+///   um diesen Abstand unter die Mitte des Rechtecks. Gerechnet ohne Neigung, wie [rectFitZoom] auch; bei
 ///   höchstens 25° bleibt der Fehler klein.
 /// * **Neigung** `min(jetzt, 25)`, **Blickrichtung** unverändert.
 ///
 /// **Ein Bildschirm, der kleiner ist als die Ränder** (Höhe unter 540, etwa
-/// quer gehalten), bekommt in dieser Richtung die ganze Fläche und keine
-/// Verschiebung. MapLibre GL JS bricht `fitBounds` dann mit einer Warnung ab;
+/// quer gehalten), bekommt in dieser Richtung die ganze Fläche, mittig im
+/// Bild. MapLibre GL JS bricht `fitBounds` dann mit einer Warnung ab;
 /// eine Übersicht mit zu knappem Rand ist hier die nützlichere Antwort als
 /// ein Knopf, der nichts tut.
 ///
@@ -495,6 +506,7 @@ MapCameraOneShot wayOverviewIntent({
   required MapPosition target,
   required MapViewport viewport,
   required double currentPitch,
+  double currentBearing = 0,
 }) {
   final MapPositionRect rect = MapPositionRect.enclosingOrNull(<MapPosition>[
     user,
@@ -523,9 +535,13 @@ MapCameraOneShot wayOverviewIntent({
   // Stilpixel nach Breitengrad: eine Welt von 512 · 2^zoom Pixeln umfasst
   // 360 Längengrad; in Nord-Süd-Richtung schrumpft ein Grad mit dem Kosinus
   // der Breite. Dieselbe Kachelgröße wie in [rectFitZoom].
-  final double shiftInPixels = heightFits
-      ? (wayOverviewPaddingTop - wayOverviewPaddingBottom) / 2
-      : 0;
+  final double wantedY = heightFits
+      ? wayOverviewPaddingTop + paddedHeight / 2
+      : viewport.heightInScreenPixels / 2;
+  // Wie weit die Kamera im Bild nach oben sieht, negativ heißt nach unten. Oben
+  // im Bild liegt die Blickrichtung, nicht immer Norden.
+  final double shiftInPixels = wantedY - viewport.focusYInScreenPixels;
+  final double bearing = currentBearing * math.pi / 180;
   final double degreesPerPixel =
       360 *
       math.cos(middle.latitude * math.pi / 180) /
@@ -533,8 +549,15 @@ MapCameraOneShot wayOverviewIntent({
   return MapCameraOneShot(
     change: MapCameraChange(
       center: MapPosition(
-        latitude: middle.latitude + shiftInPixels * degreesPerPixel,
-        longitude: middle.longitude,
+        latitude:
+            middle.latitude +
+            shiftInPixels * math.cos(bearing) * degreesPerPixel,
+        longitude:
+            middle.longitude +
+            shiftInPixels *
+                math.sin(bearing) *
+                degreesPerPixel /
+                math.cos(middle.latitude * math.pi / 180),
       ),
       zoom: zoom,
       pitch: math.min(currentPitch, wayOverviewMaxPitch),

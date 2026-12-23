@@ -9,6 +9,7 @@ import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/features/collection/presentation/library_look.dart';
+import 'package:fact_app/features/collection/presentation/widgets/library_whole_word_text.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -42,7 +43,7 @@ class LibraryHeaderCard extends ConsumerWidget {
   /// hier das Doppelte anzeigt (E-74).
   final int collectedCount;
 
-  /// Wie viele Städte einen Band haben.
+  /// In wie vielen Städten schon etwas gesammelt ist.
   ///
   /// `null` heißt unbekannt (P117, E-330): dann steht ein Strich da.
   final int? cityCount;
@@ -141,8 +142,8 @@ class LibraryHeaderCard extends ConsumerWidget {
           strings.text('wallet.libraryKicker').toUpperCase(),
           style: FactTypography.mono.copyWith(
             fontWeight: FontWeight.w600,
-            fontSize: 9,
-            letterSpacing: 2,
+            fontSize: 11,
+            letterSpacing: 1.5,
             color: libraryHeaderKickerColor,
           ),
         ),
@@ -179,8 +180,19 @@ class LibraryHeaderCard extends ConsumerWidget {
   /// Zwei Zeilen mit einem festen Umbruch (`<br/>`), die Zahl vorn in der
   /// Quelle golden, hier weiß (J47). Der Umbruch steht in der Quelle und ist
   /// deshalb kein Ergebnis der Textbreite.
-  Widget _title(AppStrings strings) => Text.rich(
-    TextSpan(
+  ///
+  /// Bei großer Schrift wird sie kleiner statt „Geschicht/en“ zu trennen
+  /// (P123, E-361).
+  Widget _title(AppStrings strings) {
+    final TextStyle style = TextStyle(
+      fontFamily: FactFont.display,
+      fontWeight: FontWeight.w900,
+      fontSize: 28,
+      height: 1.05,
+      letterSpacing: FactTypography.displayTracking(28),
+      color: const Color(0xFFFFFFFF),
+    );
+    final TextSpan title = TextSpan(
       children: <InlineSpan>[
         TextSpan(
           text: '$collectedCount',
@@ -191,16 +203,20 @@ class LibraryHeaderCard extends ConsumerWidget {
         ),
         TextSpan(text: strings.text('wallet.fromYourCities')),
       ],
-    ),
-    style: TextStyle(
-      fontFamily: FactFont.display,
-      fontWeight: FontWeight.w900,
-      fontSize: 28,
-      height: 1.05,
-      letterSpacing: FactTypography.displayTracking(28),
-      color: const Color(0xFFFFFFFF),
-    ),
-  );
+    );
+    return LayoutBuilder(
+      builder: (BuildContext context, BoxConstraints constraints) => Text.rich(
+        title,
+        style: style,
+        textScaler: libraryWholeWordScaler(
+          context,
+          title.toPlainText(),
+          style: style,
+          width: constraints.maxWidth,
+        ),
+      ),
+    );
+  }
 
   /// Der eigene Platz, `screen-wallet.jsx:888-899`. Ein Tipp führt zur
   /// Rangliste im Profil.
@@ -322,21 +338,26 @@ class _Chip extends StatelessWidget {
       children: <Widget>[
         Text(glyph, style: const TextStyle(fontSize: 14, height: 1)),
         const SizedBox(width: 6),
-        Text.rich(
-          TextSpan(
-            children: <InlineSpan>[
+        Flexible(
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text.rich(
               TextSpan(
-                text: value,
-                style: const TextStyle(color: libraryHeaderNumberColor),
+                children: <InlineSpan>[
+                  TextSpan(
+                    text: value,
+                    style: const TextStyle(color: libraryHeaderNumberColor),
+                  ),
+                  TextSpan(text: ' $label'),
+                ],
               ),
-              TextSpan(text: ' $label'),
-            ],
-          ),
-          style: FactTypography.heading.copyWith(
-            fontWeight: FontWeight.w900,
-            fontSize: 11,
-            letterSpacing: 0.3,
-            color: const Color(0xFFFFFFFF),
+              style: FactTypography.heading.copyWith(
+                fontWeight: FontWeight.w900,
+                fontSize: 12,
+                letterSpacing: 0.3,
+                color: const Color(0xFFFFFFFF),
+              ),
+            ),
           ),
         ),
       ],

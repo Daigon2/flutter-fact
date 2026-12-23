@@ -55,11 +55,14 @@ import 'package:fact_app/app/kiosk/avatar_outfit_composition.dart';
 import 'package:fact_app/app/moderation/moderation_composition.dart';
 import 'package:fact_app/app/onboarding/onboarding_host.dart';
 import 'package:fact_app/app/onboarding/onboarding_providers.dart';
+import 'package:fact_app/app/profile/passport_values.dart';
 import 'package:fact_app/app/puzzles/fact_puzzle_page.dart';
 import 'package:fact_app/app/puzzles/hunt_puzzle_page.dart';
 import 'package:fact_app/app/routing/fact_detail_composition.dart';
+import 'package:fact_app/app/routing/sheet_transition_page.dart';
 import 'package:fact_app/app/shell/app_shell.dart';
 import 'package:fact_app/app/shell/branch_cross_fade.dart';
+import 'package:fact_app/app/shell/reading_mode.dart';
 import 'package:fact_app/app/shell/shell_tab.dart';
 import 'package:fact_app/app/shell/tab_overview_requests.dart';
 import 'package:fact_app/core/async/detached_work.dart';
@@ -67,6 +70,7 @@ import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/features/challenges/presentation/pages/challenges_page.dart';
 import 'package:fact_app/features/challenges/presentation/widgets/hunt_pill.dart';
 import 'package:fact_app/features/city/application/city_providers.dart';
+import 'package:fact_app/features/city/application/current_city_providers.dart';
 import 'package:fact_app/features/city/domain/entities/city.dart';
 import 'package:fact_app/features/city/presentation/pages/city_picture_credits_page.dart';
 import 'package:fact_app/features/collection/application/library_city_key.dart';
@@ -425,6 +429,16 @@ class FactRoute extends GoRouteData with $FactRoute {
   /// Zeile tiefer und nirgendwo sonst.
   final int factId;
 
+  /// Kommt herein wie in der PWA, siehe [SheetEntrance] (P123).
+  @override
+  Page<void> buildPage(BuildContext context, GoRouterState state) =>
+      sheetTransitionPage(
+        context: context,
+        state: state,
+        entrance: SheetEntrance.fact,
+        child: build(context, state),
+      );
+
   @override
   Widget build(BuildContext context, GoRouterState state) {
     return Consumer(
@@ -534,6 +548,12 @@ class CollectionRoute extends GoRouteData with $CollectionRoute {
       final String? account = ref.watch(collectedFactsAccountProvider);
       return CollectionPage(
         overviewRequests: overviewRequests,
+        // P123: ihr Buch steht im Regal, solange nichts gesammelt ist.
+        currentCityKey: switch (ref.watch(currentCityProvider)) {
+          final City city => libraryCityKeyOfName(city.slug),
+          null => null,
+        },
+        onReadingChanged: ref.read(readingModeProvider.notifier).report,
         ownRank: ref.watch(ownRankProvider),
         onOpenRanking: () => const ProfileRoute().go(context),
         onOpenUncollected: (Fact fact) => _openSaved(context, ref, fact),
@@ -688,8 +708,17 @@ class ProfileRoute extends GoRouteData with $ProfileRoute {
           creatorHint: CreatorProfileHint(
             onOpen: () => unawaited(const CreatorRoute().push<void>(context)),
           ),
-          // P60: Name, Fakten, Münzen und Serie für den Pass.
+          // P60, P123: Name, Zahlen, Level und Serie für den Kopf.
           passport: _passportFacts(ref),
+          shirt: wornShirt(ref),
+          // P123: „Alle Level“ im Pass, dasselbe Blatt wie an der Karte.
+          onOpenLevels: () => unawaited(
+            showLevelPathSheet(
+              context,
+              onOpenKiosk: () =>
+                  unawaited(const KioskRoute().push<void>(context)),
+            ),
+          ),
           onSignIn: () => unawaited(
             const LoginRoute(returnToOrigin: true).push<void>(context),
           ),
@@ -769,7 +798,7 @@ class BlockedPeopleRoute extends GoRouteData with $BlockedPeopleRoute {
   );
 }
 
-/// Was der Pass im Profil zeigt (P60), aus vier Features zusammengesetzt.
+/// Was der Pass im Profil zeigt (P60), aus fünf Features zusammengesetzt.
 ///
 /// Ohne Netz stehen Name und Münzen so da, wie der Server sie zuletzt genannt
 /// hat, mit einem Satz dazu; kennt das Gerät sie nicht, ein Strich (P117,
@@ -805,6 +834,11 @@ ProfilePassportFacts _passportFacts(WidgetRef ref) {
               ),
     facts: ref.watch(collectedFactsProvider).length,
     coins: coins,
+    // P123: eigene Geschichten, wie „Meine Geschichten“ sie zählt. Ein Gast
+    // hat keine; ohne Netz ist die Zahl unbekannt.
+    created: account == null ? 0 : ref.watch(myStoriesProvider)?.length,
+    medals: ref.watch(earnedMedalCountProvider),
+    level: passportLevel(ref),
     streakDays: ref.watch(readingStreakProvider),
     // P62: Rahmen, Siegel und Vitrine gehören `progression` (Regel 8).
     medalFrame: flair.bestTier == null ? null : MedalLook.color(flair.bestTier),
@@ -893,6 +927,16 @@ class FactPuzzleRoute extends GoRouteData with $FactPuzzleRoute {
   /// Die Stelle in der Liste der Akte, ab 1.
   final int number;
 
+  /// Kommt herein wie in der PWA, siehe [SheetEntrance] (P123).
+  @override
+  Page<void> buildPage(BuildContext context, GoRouterState state) =>
+      sheetTransitionPage(
+        context: context,
+        state: state,
+        entrance: SheetEntrance.puzzle,
+        child: build(context, state),
+      );
+
   @override
   Widget build(BuildContext context, GoRouterState state) => FactPuzzlePage(
     factId: factId,
@@ -912,6 +956,16 @@ class HuntPuzzleRoute extends GoRouteData with $HuntPuzzleRoute {
 
   /// Die Station, ab 0.
   final int stopIndex;
+
+  /// Kommt herein wie in der PWA, siehe [SheetEntrance] (P123).
+  @override
+  Page<void> buildPage(BuildContext context, GoRouterState state) =>
+      sheetTransitionPage(
+        context: context,
+        state: state,
+        entrance: SheetEntrance.puzzle,
+        child: build(context, state),
+      );
 
   @override
   Widget build(BuildContext context, GoRouterState state) => HuntPuzzlePage(
@@ -942,11 +996,23 @@ class DailyRoute extends GoRouteData with $DailyRoute {
   /// Erzeugt die Route.
   const DailyRoute();
 
+  /// Kommt herein wie in der PWA, siehe [SheetEntrance] (P123).
+  @override
+  Page<void> buildPage(BuildContext context, GoRouterState state) =>
+      sheetTransitionPage(
+        context: context,
+        state: state,
+        entrance: SheetEntrance.daily,
+        child: build(context, state),
+      );
+
   @override
   Widget build(BuildContext context, GoRouterState state) => Consumer(
     builder: (BuildContext context, WidgetRef ref, Widget? child) => DailyPage(
       onClose: () => _closeToMap(context),
       onBackToMap: () => const MapRoute().go(context),
+      creditBuilder: (BuildContext context, String cityId) =>
+          dailyCityCredit(ref, cityId),
       // P64: „Mehr über …“ und die Reiseliste, über `lib/app/daily/`.
       onOpenCity: (String cityId) => openDailyCity(
         context,

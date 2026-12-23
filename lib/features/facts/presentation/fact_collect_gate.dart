@@ -12,8 +12,6 @@
 /// mit der Regel der Karte und reicht hier nur das Ergebnis herein.
 library;
 
-import 'package:fact_app/core/localization/app_language.dart';
-
 /// Die Lage des Nutzers zum Fakt, so wie die Karte sie beim Tipp sähe.
 enum FactCollectGate {
   /// Im Radius, GPS genau genug, Schritttempo: sammeln geht.
@@ -57,19 +55,4 @@ final class FactCollectReward {
 
   /// XP beim ersten Sammeln.
   final int xp;
-}
-
-/// Wie die Akte eine Entfernung schreibt, `sfFmtDist` in
-/// `screen-fact.jsx:122-127`.
-///
-/// Unter 1000 m ganze Meter, darüber Kilometer mit einer Nachkommastelle,
-/// **deutsch mit Komma**. Das unterscheidet sie von `formatDist` der Karte
-/// (`formatFactTeaserDistance`, immer mit Punkt): zwei Schreibweisen der
-/// Quelle, nicht eine verdoppelte.
-String formatFactDetailDistance(double meters, AppLanguage language) {
-  if (meters < 1000) {
-    return '${meters.round()} m';
-  }
-  final String km = (meters / 1000).toStringAsFixed(1);
-  return '${language == AppLanguage.de ? km.replaceAll('.', ',') : km} km';
 }

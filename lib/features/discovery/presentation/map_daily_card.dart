@@ -8,7 +8,9 @@ library;
 
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
+import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
+import 'package:fact_app/core/widgets/picture_over_gradient.dart';
 import 'package:fact_app/features/discovery/domain/map_daily.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -41,9 +43,6 @@ class MapDailyCard extends ConsumerWidget {
 
   /// `nfbCardIn 0.32s`.
   static const Duration enterIn = Duration(milliseconds: 320);
-
-  /// `color: '#E8380D'` der Dachzeile, in hellem und dunklem Modus gleich.
-  static const Color _kickerRed = Color(0xFFE8380D);
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -94,32 +93,35 @@ class MapDailyCard extends ConsumerWidget {
                   child: Row(
                     children: <Widget>[
                       ExcludeSemantics(
-                        child: Container(
-                          width: 58,
-                          height: 58,
-                          alignment: Alignment.center,
-                          decoration: const BoxDecoration(
-                            borderRadius: BorderRadius.all(Radius.circular(14)),
-                            gradient: LinearGradient(
-                              begin: Alignment.topLeft,
-                              end: Alignment.bottomRight,
-                              colors: <Color>[
-                                Color(0xFF3B2A1E),
-                                Color(0xFF8A6A4A),
+                        child: ClipRRect(
+                          borderRadius: const BorderRadius.all(
+                            Radius.circular(14),
+                          ),
+                          child: SizedBox.square(
+                            dimension: 58,
+                            child: Stack(
+                              fit: StackFit.expand,
+                              children: <Widget>[
+                                PictureOverGradient(
+                                  start: Color(invite.gradientStart),
+                                  end: Color(invite.gradientEnd),
+                                  asset: invite.pictureAsset,
+                                ),
+                                if (invite.hidesCity)
+                                  Center(
+                                    child: Text(
+                                      '?',
+                                      textScaler: TextScaler.noScaling,
+                                      style: FactTypography.displayTitle
+                                          .copyWith(
+                                            fontSize: 28,
+                                            color: const Color(0xFFF5C518),
+                                          ),
+                                    ),
+                                  ),
                               ],
                             ),
                           ),
-                          child: invite.hidesCity
-                              ? Text(
-                                  '?',
-                                  textScaler: TextScaler.noScaling,
-                                  style: FactTypography.displayTitle.copyWith(
-                                    fontSize: 28,
-                                    fontWeight: FontWeight.w900,
-                                    color: const Color(0xFFF5C518),
-                                  ),
-                                )
-                              : null,
                         ),
                       ),
                       const SizedBox(width: 12),
@@ -134,7 +136,8 @@ class MapDailyCard extends ConsumerWidget {
                                 fontSize: 11,
                                 fontWeight: FontWeight.w600,
                                 letterSpacing: 0.9,
-                                color: _kickerRed,
+                                // `#E8380D` misst hier nur 4,0 : 1.
+                                color: context.factColors.redText,
                               ),
                             ),
                             const SizedBox(height: 3),

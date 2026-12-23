@@ -1,6 +1,8 @@
 import 'package:fact_app/core/theme/colors.dart';
+import 'package:fact_app/core/theme/readable_ink.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/username_check_notifier.dart';
+import 'package:fact_app/features/identity/presentation/widgets/auth_field.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -9,12 +11,11 @@ import 'package:flutter/services.dart';
 ///
 /// ## Warum es **nicht** `AuthField` benutzt
 ///
-/// Weil die Quelle es auch nicht tut. Das Feld sieht anders aus und verhält sich
-/// anders: eigenes Label (Nunito 12/700 statt Mono 9), Eckenradius 10 statt 14,
-/// kein Symbol links, kein Fokusring, dafür ein Statusabzeichen rechts und ein
-/// Hinweis darunter. `AuthField` um sechs Schalter zu erweitern, damit es beides
-/// kann, hätte den geteilten Baustein für die zwei Felder verschlechtert, die ihn
-/// wirklich teilen.
+/// Weil die Quelle es auch nicht tut. Beschriftung, Ecken und Schriftgrößen sind
+/// seit Oktober dieselben (P123), das Verhalten ist es nicht: kein Symbol links,
+/// kein Fokusring, dafür ein Statusabzeichen rechts und ein Hinweis darunter.
+/// `AuthField` um vier Schalter zu erweitern, damit es beides kann, hätte den
+/// geteilten Baustein verschlechtert.
 ///
 /// ## Die Abzeichen sind teils Glyphen, teils Übersetzungen
 ///
@@ -53,7 +54,7 @@ class UsernameField extends StatelessWidget {
   /// `marginBottom: 14` am Wrapper.
   static const double bottomSpacing = 14;
 
-  /// `padding: '12px 44px 12px 14px'` der Eingabe.
+  /// `padding: '13px 44px 13px 14px'` der Eingabe.
   ///
   /// Rechts bleibt Platz für das Abzeichen, auch wenn keines da ist. Die Quelle
   /// setzt den Wert fest und nicht abhängig vom Zustand, sonst hüpfte der Text
@@ -61,31 +62,26 @@ class UsernameField extends StatelessWidget {
   ///
   /// Den senkrechten Teil trägt das Eingabefeld selbst und nicht die Box,
   /// sonst nähme nur die Textzeile (20 Pixel) einen Tipp an, nicht die Box
-  /// drumherum (wie E-155 an `AuthField`). Er ist 14 statt 12: so misst das
-  /// Feld 48 Pixel, die Tippfläche, die Android verlangt (J46, P57). Die Box
-  /// wird dadurch 4 Pixel höher als in der PWA.
+  /// drumherum (wie E-155 an `AuthField`). Er ist 14 statt 13, wie dort.
   static const EdgeInsets contentPadding = EdgeInsets.fromLTRB(14, 14, 44, 14);
 
-  /// `borderRadius: 10`. **Nicht** die 14 der übrigen Felder.
-  static const double cornerRadius = 10;
+  /// `borderRadius: 14`.
+  static const double cornerRadius = 14;
 
   /// `border: 1.5px solid`.
   static const double borderWidth = 1.5;
 
-  /// `fontSize: 15` der Eingabe.
-  static const double inputFontSize = 15;
+  /// `fontSize: 16` der Eingabe.
+  static const double inputFontSize = 16;
 
-  /// `fontSize: 12` des Labels.
-  static const double labelFontSize = 12;
+  /// `fontSize: 13` des Hinweises.
+  static const double hintFontSize = 13;
 
-  /// `marginBottom: 4` unter dem Label.
-  static const double labelBottomSpacing = 4;
+  /// `lineHeight: 1.4` des Hinweises.
+  static const double hintLineHeight = 1.4;
 
-  /// `fontSize: 11` des Hinweises.
-  static const double hintFontSize = 11;
-
-  /// `marginTop: 4` über dem Hinweis.
-  static const double hintTopSpacing = 4;
+  /// `marginTop: 5` über dem Hinweis.
+  static const double hintTopSpacing = 5;
 
   /// `fontSize: 13` des Abzeichens.
   static const double badgeFontSize = 13;
@@ -100,21 +96,18 @@ class UsernameField extends StatelessWidget {
   /// Dauer von `transition: border-color 0.2s`.
   static const Duration borderDuration = Duration(milliseconds: 200);
 
-  /// Rahmen und Abzeichen bei [UsernameStatus.ok], `#00C2A8`.
+  /// Der Rahmen bei [UsernameStatus.ok], `#00C2A8`.
   ///
   /// Ein Literal wie in der Quelle. Dieses Grün kommt in `FactColors` nicht vor,
   /// es ist die einzige Verwendung im ganzen Bildschirm.
   static const Color okColor = Color(0xFF00C2A8);
 
-  /// Rahmen und Abzeichen bei [UsernameStatus.taken] und
-  /// [UsernameStatus.invalid], `#E8380D`.
+  /// Der Rahmen bei [UsernameStatus.taken] und [UsernameStatus.invalid],
+  /// `#E8380D`.
   ///
   /// Wertgleich mit `FactColors.red`, hier aber als Literal: die Quelle schreibt
   /// den Hexwert hin, statt `tok.red` zu benutzen.
   static const Color errorColor = Color(0xFFE8380D);
-
-  /// Abzeichen bei [UsernameStatus.checking], `#A09070`.
-  static const Color checkingColor = Color(0xFFA09070);
 
   /// Die Glyphe für [UsernameStatus.ok], in der Quelle hartcodiert.
   static const String okGlyph = '✓';
@@ -164,15 +157,22 @@ class UsernameField extends StatelessWidget {
   }
 
   /// Die Abzeichenfarbe zu [status].
-  static Color badgeColorFor(UsernameStatus status) {
+  ///
+  /// Türkis und Rot der Quelle messen auf dem hellen Feld nur 1,9 und 3,6 : 1.
+  /// Der Rahmen darf so bleiben, das Abzeichen ist Schrift und wird so weit
+  /// abgedunkelt, bis es lesbar ist (P123).
+  static Color badgeColorFor(UsernameStatus status, FactColors colors) {
     return switch (status) {
-      UsernameStatus.ok => okColor,
+      UsernameStatus.ok => readableInkOn(
+        okColor,
+        grounds: <Color>[colors.surface2],
+      ),
       UsernameStatus.taken ||
       UsernameStatus.invalid ||
-      UsernameStatus.notAllowed => errorColor,
+      UsernameStatus.notAllowed => colors.redText,
       // Auch für `idle`, wo es kein Abzeichen gibt: die Quelle rechnet die Farbe
       // vor der Sichtbarkeitsprüfung aus.
-      UsernameStatus.idle || UsernameStatus.checking => checkingColor,
+      UsernameStatus.idle || UsernameStatus.checking => colors.ink2,
     };
   }
 
@@ -200,19 +200,8 @@ class UsernameField extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          Text(
-            // Kein `toUpperCase`: dieses Label hat, anders als `AuthLabel`,
-            // kein `text-transform`. Es zeigt "Username", nicht "USERNAME".
-            label,
-            style: FactTypography.heading.copyWith(
-              fontSize: labelFontSize,
-              // Gewicht 700 statt der 800 von `.h`: die Quelle setzt es
-              // ausdrücklich am Element. Nunito Bold ist geladen.
-              fontWeight: FontWeight.w700,
-              color: colors.ink3Text,
-            ),
-          ),
-          const SizedBox(height: labelBottomSpacing),
+          AuthLabel(text: label),
+          const SizedBox(height: AuthLabel.bottomSpacing),
           Stack(
             children: <Widget>[
               AnimatedContainer(
@@ -271,7 +260,11 @@ class UsernameField extends StatelessWidget {
             hint,
             style: FactTypography.bodyText.copyWith(
               fontSize: hintFontSize,
-              color: colors.ink3Text,
+              height: hintLineHeight,
+              // Rot, wenn der Name nicht passt: der Hinweis nennt die Regel.
+              color: status == UsernameStatus.invalid
+                  ? colors.redText
+                  : colors.ink2,
             ),
           ),
         ],
@@ -304,7 +297,7 @@ class UsernameField extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
             style: FactTypography.bodyText.copyWith(
               fontSize: badgeFontSize,
-              color: badgeColorFor(status),
+              color: badgeColorFor(status, colors),
             ),
           ),
         ),

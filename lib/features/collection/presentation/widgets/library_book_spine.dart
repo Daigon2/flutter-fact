@@ -213,7 +213,7 @@ class LibraryBookSpine extends ConsumerWidget {
             style: TextStyle(
               fontFamily: FactFont.display,
               fontWeight: FontWeight.w900,
-              fontSize: 12,
+              fontSize: 13,
               letterSpacing: 1,
               color: ink.text,
               shadows: ink.shadows,
@@ -242,8 +242,8 @@ class LibraryBookSpine extends ConsumerWidget {
           style: TextStyle(
             fontFamily: FactFont.mono,
             fontWeight: FontWeight.w600,
-            fontSize: 9,
-            letterSpacing: 0.5,
+            fontSize: 11,
+            letterSpacing: 0.3,
             height: 1,
             color: ink.text,
           ),
@@ -258,7 +258,8 @@ class LibraryBookSpine extends ConsumerWidget {
     style: TextStyle(
       fontFamily: FactFont.mono,
       fontWeight: FontWeight.w600,
-      fontSize: 7.5,
+      // Die Quelle hat 9.
+      fontSize: 11,
       letterSpacing: 0.2,
       color: ink.text,
     ),

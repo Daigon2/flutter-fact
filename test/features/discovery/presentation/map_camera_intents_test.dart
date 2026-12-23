@@ -345,6 +345,38 @@ void main() {
       },
     );
 
+    test('die Gruppe passt in die Fläche unter dem oberen Rand (P123)', () {
+      // Die Kamera schaut auf 64 % der Höhe. Bis zum unteren Rand sind es
+      // 36 %, also passen nur 72 % der Höhe um die Mitte herum ins Bild.
+      final MapPositionRect rect = MapPositionRect(
+        southWest: const MapPosition(latitude: 48.14, longitude: 11.6),
+        northEast: const MapPosition(latitude: 48.144, longitude: 11.6),
+      );
+      final MapCameraOneShot intent = groupExpandIntent(
+        rect: rect,
+        viewport: const MapViewport(
+          widthInScreenPixels: 400,
+          heightInScreenPixels: 1000,
+        ),
+      );
+
+      expect(
+        intent.change.zoom,
+        closeTo(
+          rectFitZoom(
+            rect: rect,
+            viewport: const MapViewport(
+              widthInScreenPixels: 400,
+              heightInScreenPixels: 720,
+            ),
+            maxZoom: 18,
+          ),
+          1e-9,
+        ),
+      );
+      expect(intent.change.zoom, inExclusiveRange(16, 18));
+    });
+
     test('animiert 700 Millisekunden und lässt Neigung und Blickrichtung '
         'unverändert', () {
       final MapPosition point = MapPosition(latitude: 48.14, longitude: 11.6);
@@ -532,10 +564,11 @@ void main() {
       expect(intent.change.zoom, 17.5);
     });
 
-    test('die Mitte liegt 20 Pixel nördlich der Rechteckmitte', () {
-      // Oben 290, unten 250: die Mitte der freien Fläche liegt 20 Pixel
-      // unter der Bildmitte, also sieht die Kamera 20 Pixel weiter nördlich
-      // hin. Unabhängig gerechnet über Meter je Pixel am Äquatorumfang.
+    test('Nutzer und Ziel stehen in der Mitte der freien Fläche', () {
+      // Oben 290, unten 250 von 900: die Mitte der freien Fläche liegt bei
+      // 470. Die Kamera schaut seit P123 auf 64 %, also auf 576. Sie sieht
+      // deshalb 106 Pixel weiter südlich hin, dann steht das Rechteck bei
+      // 470. Unabhängig gerechnet über Meter je Pixel am Äquatorumfang.
       final MapPosition far = northOf(1000);
       final intent = wayOverviewIntent(
         user: target,
@@ -554,10 +587,28 @@ void main() {
       // die Rechnung zwei Erdradien (6378137 gegen 6371000 m).
       const double metersPerDegreeOnMercatorSphere = 40075016.686 / 360;
       final double expectedLatitude =
-          middleLatitude +
-          20 * metersPerPixel / metersPerDegreeOnMercatorSphere;
+          middleLatitude -
+          106 * metersPerPixel / metersPerDegreeOnMercatorSphere;
       expect(intent.change.center!.latitude, closeTo(expectedLatitude, 1e-6));
       expect(intent.change.center!.longitude, target.longitude);
+    });
+
+    test('gedrehte Karte: verschoben wird entlang des Bildschirms', () {
+      // Blick nach Osten: „weiter unten im Bild“ heißt dann westlich.
+      final MapPosition far = northOf(1000);
+      final MapPosition centre = wayOverviewIntent(
+        user: target,
+        target: far,
+        viewport: phone,
+        currentPitch: 58,
+        currentBearing: 90,
+      ).change.center!;
+
+      expect(
+        centre.latitude,
+        closeTo((target.latitude + far.latitude) / 2, 1e-9),
+      );
+      expect(centre.longitude, lessThan(target.longitude));
     });
 
     test('Neigung höchstens 25, die Blickrichtung bleibt', () {
@@ -600,10 +651,16 @@ void main() {
       );
       expect(intent.change.zoom, closeTo(expected, 1e-9));
       expect(intent.change.zoom, lessThan(17.5));
-      // Keine Verschiebung, wenn die Ränder nicht passen.
+      // Passen die Ränder nicht, steht das Rechteck in der Bildmitte. Die
+      // Kamera schaut auf 64 % von 400, also 56 Pixel darunter.
+      final double middle = (target.latitude + far.latitude) / 2;
+      final double degreesPerPixel =
+          360 *
+          math.cos(middle * math.pi / 180) /
+          (512 * math.pow(2, intent.change.zoom!));
       expect(
         intent.change.center!.latitude,
-        closeTo((target.latitude + far.latitude) / 2, 1e-12),
+        closeTo(middle - 56 * degreesPerPixel, 1e-9),
       );
     });
 

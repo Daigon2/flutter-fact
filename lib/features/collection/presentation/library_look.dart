@@ -154,7 +154,7 @@ const Color libraryCounterPlateLineColor = Color(0x52FFFFFF);
 const Color libraryCounterPlateColor = Color(0x38000000);
 
 /// Der gestrichelte Rand eines Leerplatzes (`screen-wallet.jsx:948`).
-const Color libraryEmptySlotBorderColor = Color(0x2EFFC878);
+const Color libraryEmptySlotBorderColor = Color(0x38FFC878);
 
 /// Die Beschriftung eines Leerplatzes (`screen-wallet.jsx:955`). Die Quelle
 /// setzt `rgba(255,200,120,0.3)`, auf dem dunklen Regal 2,2 : 1. Hier 0.65
@@ -270,3 +270,7 @@ const BoxShadow librarySpineStickerShadow = BoxShadow(
   offset: Offset(0, 1),
   blurRadius: 3,
 );
+
+/// Um so viel ragt die Tippfläche oben und unten über eine 44 Pixel hohe Pille
+/// der Quelle hinaus. Android verlangt 48 (J46), zu sehen bleibt die Quelle.
+const EdgeInsets libraryTapMargin = EdgeInsets.symmetric(vertical: 2);

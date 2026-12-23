@@ -4,9 +4,16 @@ import 'package:fact_app/app/onboarding/tour_store.dart';
 import 'package:fact_app/app/routing/app_routes.dart';
 import 'package:fact_app/app/shell/floating_tab_bar.dart';
 import 'package:fact_app/core/localization/app_language.dart';
+import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/language_preference_store.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/preferences/key_value_store.dart';
+import 'package:fact_app/core/theme/app_theme.dart';
+import 'package:fact_app/core/theme/colors.dart';
+import 'package:fact_app/core/theme/readable_ink.dart';
+import 'package:fact_app/features/creator/application/creator_providers.dart';
+import 'package:fact_app/features/creator/domain/submission_repository.dart';
+import 'package:fact_app/features/daily/presentation/daily_map_switch.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/map_settle_providers.dart';
 import 'package:fact_app/features/facts/application/collected_facts_providers.dart';
 import 'package:fact_app/features/facts/application/fact_providers.dart';
@@ -21,7 +28,10 @@ import 'package:fact_app/features/identity/domain/first_launch_store.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/auth_providers.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/first_launch_providers.dart';
 import 'package:fact_app/features/profile/presentation/pages/profile_page.dart';
+import 'package:fact_app/features/profile/presentation/widgets/profile_header_band.dart';
 import 'package:fact_app/features/profile/presentation/widgets/profile_passport.dart';
+import 'package:fact_app/features/profile/presentation/widgets/profile_setting_row.dart';
+import 'package:fact_app/features/profile/presentation/widgets/profile_streak_card.dart';
 import 'package:fact_app/features/progression/application/kiosk_providers.dart';
 import 'package:fact_app/features/progression/application/leaderboard_providers.dart';
 import 'package:fact_app/features/progression/application/medal_flair_providers.dart';
@@ -31,17 +41,22 @@ import 'package:fact_app/features/progression/data/key_value_last_standing_store
 import 'package:fact_app/features/progression/domain/entities/medal_board.dart';
 import 'package:fact_app/features/progression/domain/entities/progress_snapshot.dart';
 import 'package:fact_app/features/progression/domain/kiosk.dart';
+import 'package:fact_app/features/progression/domain/level.dart';
+import 'package:fact_app/features/progression/domain/level_rewards.dart';
 import 'package:fact_app/features/progression/domain/medal_showcase.dart';
 import 'package:fact_app/features/progression/domain/repositories/progress_repository.dart';
+import 'package:fact_app/features/progression/presentation/widgets/level_path_sheet.dart';
 import 'package:fact_app/features/settings/application/appearance_providers.dart';
 import 'package:fact_app/features/settings/data/key_value_appearance_stores.dart';
 import 'package:fact_app/features/settings/domain/appearance.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../../support/accessibility.dart';
 import '../../../../support/app_fonts.dart';
+import '../../../creator/fake_submission_repository.dart';
 import '../../../identity/fake_auth_repository.dart';
 import '../../../progression/fake_kiosk_repository.dart';
 import '../../../progression/fake_leaderboard_repository.dart';
@@ -73,6 +88,9 @@ void main() {
     MedalShowcase? showcase,
     Map<String, String> worn = const <String, String>{},
     bool offline = false,
+    int xp = 0,
+    int stories = 0,
+    bool reducedMotion = true,
   }) async {
     auth = FakeAuthRepository(initial: session)
       ..ownUsernames['user-1'] = username
@@ -83,7 +101,7 @@ void main() {
       ..devicePixelRatio = 3;
     addTearDown(tester.view.reset);
     tester.platformDispatcher.accessibilityFeaturesTestValue =
-        const FakeAccessibilityFeatures(disableAnimations: true);
+        FakeAccessibilityFeatures(disableAnimations: reducedMotion);
     addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
     await tester.pumpWidget(
       ProviderScope(
@@ -112,6 +130,7 @@ void main() {
           ),
           medalRepositoryProvider.overrideWithValue(
             FakeMedalRepository()
+              ..error = offline ? StateError('offline') : null
               ..boards.addAll(<String, MedalBoard>{'user-1': ?board}),
           ),
           showcaseRepositoryProvider.overrideWithValue(
@@ -119,14 +138,33 @@ void main() {
               ..byAccount.addAll(<String, MedalShowcase>{'user-1': ?showcase}),
           ),
           progressRepositoryProvider.overrideWithValue(
-            _Coins(coins, offline: offline),
+            _Coins(coins, xp: xp, offline: offline),
           ),
           kioskRepositoryProvider.overrideWithValue(
             FakeKioskRepository()
               ..equipments['user-1'] = KioskEquipment(
                 version: 1,
                 itemsBySlot: worn,
-              ),
+              )
+              ..rewards['user-1'] = _rewards
+              ..rewardsError = offline ? StateError('offline') : null,
+          ),
+          creatorAccountProvider.overrideWith(
+            (ref) => ref.watch(authSessionProvider).userId,
+          ),
+          submissionRepositoryProvider.overrideWithValue(
+            FakeSubmissionRepository()
+              ..isOffline = offline
+              ..list = <MySubmission>[
+                for (int i = 0; i < stories; i++)
+                  MySubmission(
+                    id: 'story-$i',
+                    state: SubmissionState.submitted,
+                    createdAt: DateTime.utc(2026, 12, 18),
+                    title: 'Geschichte $i',
+                    isReadable: true,
+                  ),
+              ],
           ),
           progressionAccountProvider.overrideWith(
             (ref) => ref.watch(authSessionProvider).userId,
@@ -166,6 +204,14 @@ void main() {
 
   Finder inPassport(Finder finder) =>
       find.descendant(of: find.byType(ProfilePassport), matching: finder);
+
+  const Key bandKey = Key('profile-header-band');
+  const Key streakKey = Key('profile-streak');
+  const Key guestKey = Key('profile-guest-box');
+  const Key levelKey = Key('profile-level-row');
+
+  Finder inside(Key key, Finder finder) =>
+      find.descendant(of: find.byKey(key), matching: finder);
 
   ThemeMode themeMode(WidgetTester tester) =>
       tester.widget<MaterialApp>(find.byType(MaterialApp)).themeMode!;
@@ -308,13 +354,26 @@ void main() {
       final SemanticsHandle semantics = tester.ensureSemantics();
       await pumpApp(tester, session: signedIn, offline: true, collected: 2);
 
-      expect(inPassport(find.text('–')), findsNWidgets(2));
+      // Name, eigene Geschichten, Medaillen, Coins und Level. Die Fakten
+      // liegen auf dem Gerät und sind immer bekannt.
+      expect(inPassport(find.text('–')), findsNWidgets(5));
       expect(inPassport(find.text('0')), findsNothing);
+      expect(inPassport(find.text('2')), findsOneWidget);
+      expect(
+        find.bySemanticsLabel('Medaillen: noch nicht bekannt'),
+        findsOneWidget,
+      );
+      expect(
+        find.bySemanticsLabel('Erstellt: noch nicht bekannt'),
+        findsOneWidget,
+      );
+      expect(find.textContaining('Tagestourist'), findsNothing);
       expect(inPassport(find.text('Entdecker')), findsNothing);
       expect(inPassport(find.text(unknown)), findsOneWidget);
       expect(
         find.bySemanticsLabel('Benutzername: noch nicht bekannt'),
-        findsOneWidget,
+        // Im Pass und in den Einstellungen.
+        findsNWidgets(2),
       );
       expect(
         find.bySemanticsLabel('Coins: noch nicht bekannt'),
@@ -360,14 +419,19 @@ void main() {
         collected: 12,
       );
 
-      expect(inPassport(find.text('REISEPASS')), findsOneWidget);
+      expect(inside(bandKey, find.text('REISEPASS')), findsOneWidget);
+      expect(inside(bandKey, find.text('Mein Profil')), findsOneWidget);
       expect(inPassport(find.text('janek')), findsOneWidget);
       expect(inPassport(find.text('12')), findsOneWidget);
       expect(inPassport(find.text('340')), findsOneWidget);
       // Heute noch nicht gelesen: die Serie von gestern zählt noch.
-      expect(inPassport(find.text('3 Tage in Folge gelesen')), findsOneWidget);
       expect(
-        inPassport(
+        inside(streakKey, find.text('3 Tage in Folge gelesen')),
+        findsOneWidget,
+      );
+      expect(
+        inside(
+          streakKey,
           find.text(
             'Lies jeden Tag mindestens eine Geschichte. Ein Tag Pause setzt '
             'den Zähler auf 0.',
@@ -385,8 +449,8 @@ void main() {
       final SemanticsHandle semantics = tester.ensureSemantics();
       await pumpApp(tester, session: signedIn, coins: 340, collected: 1);
 
-      expect(find.bySemanticsLabel('1 Fakten'), findsOneWidget);
-      expect(find.bySemanticsLabel('340 Coins'), findsOneWidget);
+      expect(find.bySemanticsLabel('Fakten: 1'), findsOneWidget);
+      expect(find.bySemanticsLabel('Coins: 340'), findsOneWidget);
       semantics.dispose();
     });
 
@@ -411,7 +475,10 @@ void main() {
         findsOneWidget,
       );
       expect(inPassport(find.text('2')), findsOneWidget);
-      expect(inPassport(find.text('0 Tage in Folge gelesen')), findsOneWidget);
+      expect(
+        inside(streakKey, find.text('0 Tage in Folge gelesen')),
+        findsOneWidget,
+      );
       expect(auth.ownUsernameRequests, isEmpty);
     });
 
@@ -419,6 +486,7 @@ void main() {
       tester,
     ) async {
       await pumpApp(tester, session: signedIn, username: 'janek');
+      expect(inside(bandKey, find.textContaining('#')), findsNothing);
       expect(inPassport(find.textContaining('#')), findsNothing);
     });
 
@@ -431,10 +499,388 @@ void main() {
         collected: 1,
         language: AppLanguage.en,
       );
-      expect(inPassport(find.text('PASSPORT')), findsOneWidget);
-      expect(inPassport(find.text('FACTS')), findsOneWidget);
-      expect(inPassport(find.text('COINS')), findsOneWidget);
-      expect(inPassport(find.text('0-day reading streak')), findsOneWidget);
+      expect(inside(bandKey, find.text('PASSPORT')), findsOneWidget);
+      for (final String label in <String>[
+        'FACTS',
+        'CREATED',
+        'MEDALS',
+        'COINS',
+        'All levels ›',
+        'Next level: Curious · +100 coins',
+      ]) {
+        expect(inPassport(find.text(label)), findsOneWidget, reason: label);
+      }
+      expect(
+        inside(streakKey, find.text('0-day reading streak')),
+        findsOneWidget,
+      );
+    });
+  });
+
+  group('Aufbau wie im Prototyp (P123)', () {
+    testWidgets('mit Konto: Kopfband, Pass, Lese-Serie, ohne Gast-Kasten', (
+      tester,
+    ) async {
+      await pumpApp(tester, session: signedIn, username: 'janek');
+
+      final Rect band = tester.getRect(find.byKey(bandKey));
+      final Rect pass = tester.getRect(find.byType(ProfilePassport));
+      final Rect streak = tester.getRect(find.byKey(streakKey));
+      expect(pass.top - band.bottom, 12);
+      expect(streak.top - pass.bottom, 12);
+      expect(band.left, 16);
+      expect(band.right, 374);
+      expect(find.byKey(guestKey), findsNothing);
+    });
+
+    testWidgets('als Gast: der Kasten zum Konto zwischen Pass und Serie', (
+      tester,
+    ) async {
+      await pumpApp(tester);
+
+      final Rect pass = tester.getRect(find.byType(ProfilePassport));
+      final Rect guest = tester.getRect(find.byKey(guestKey));
+      final Rect streak = tester.getRect(find.byKey(streakKey));
+      expect(guest.top - pass.bottom, 12);
+      expect(streak.top - guest.bottom, 12);
+      expect(
+        inside(guestKey, find.text('Mit Konto geht noch mehr')),
+        findsOneWidget,
+      );
+      // E-365: der Satz der PWA verspricht gemeinsames Spielen und
+      // Kommentare, die es in der ersten Fassung nicht gibt.
+      expect(find.textContaining('gemeinsam spielen'), findsNothing);
+      expect(find.textContaining('Kommentare'), findsNothing);
+      expect(
+        inside(guestKey, find.textContaining('kostenlosen Konto')),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('vier Zahlen: Fakten, eigene Geschichten, Medaillen, Coins', (
+      tester,
+    ) async {
+      final SemanticsHandle semantics = tester.ensureSemantics();
+      await pumpApp(
+        tester,
+        session: signedIn,
+        username: 'janek',
+        coins: 340,
+        collected: 12,
+        stories: 2,
+        board: medalBoardWith(),
+      );
+
+      for (final String heard in <String>[
+        'Fakten: 12',
+        'Erstellt: 2',
+        'Medaillen: 1',
+        'Coins: 340',
+      ]) {
+        expect(find.bySemanticsLabel(heard), findsOneWidget, reason: heard);
+      }
+      // Nebeneinander in dieser Reihenfolge.
+      final List<double> x = <double>[
+        for (final String label in <String>[
+          'FAKTEN',
+          'ERSTELLT',
+          'MEDAILLEN',
+          'COINS',
+        ])
+          tester.getCenter(inPassport(find.text(label))).dx,
+      ];
+      expect(x, orderedEquals(<double>[...x]..sort()));
+      semantics.dispose();
+    });
+
+    testWidgets('Level, XP, nächste Belohnung und „Alle Level“', (
+      tester,
+    ) async {
+      await pumpApp(tester, session: signedIn, username: 'janek', xp: 620);
+
+      for (final String text in <String>[
+        'Insider',
+        'LEVEL 6',
+        '620 / 750 XP',
+        'Nächstes Level: Stadtkenner · +350 Coins',
+        'Alle Level ›',
+      ]) {
+        expect(inside(levelKey, find.text(text)), findsOneWidget, reason: text);
+      }
+      await tester.tap(find.byKey(levelKey));
+      await tester.pumpAndSettle();
+      expect(find.byType(LevelPathSheet), findsOneWidget);
+    });
+
+    testWidgets('im letzten Level steht kein nächstes', (tester) async {
+      await pumpApp(tester, session: signedIn, username: 'janek', xp: 2400);
+      expect(inside(levelKey, find.text('Legende')), findsOneWidget);
+      expect(
+        inside(levelKey, find.text('Höchstes Level erreicht')),
+        findsOneWidget,
+      );
+      expect(inside(levelKey, find.text('2400 XP')), findsOneWidget);
+    });
+
+    testWidgets('ein Gast bekommt keine Coins versprochen', (tester) async {
+      await pumpApp(tester);
+      expect(
+        inside(levelKey, find.text('Nächstes Level: Neugieriger')),
+        findsOneWidget,
+      );
+      expect(inside(levelKey, find.textContaining('Coins')), findsNothing);
+    });
+
+    for (final (AppLanguage language, double width, double scale)
+        in <(AppLanguage, double, double)>[
+          (AppLanguage.de, 390, 1),
+          (AppLanguage.en, 390, 1),
+          (AppLanguage.de, 320, 1),
+          (AppLanguage.de, 390, 2),
+          (AppLanguage.de, 320, 2),
+        ]) {
+      testWidgets('weiße Schrift im Kopfband erreicht überall 4,5 : 1 '
+          '(${language.code}, $width px, Schrift $scale)', (tester) async {
+        tester.platformDispatcher.textScaleFactorTestValue = scale;
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+        await pumpApp(
+          tester,
+          session: signedIn,
+          language: language,
+          screen: Size(width, 844),
+        );
+        final Rect band = tester.getRect(find.byKey(bandKey));
+        final LinearGradient gradient =
+            (tester.widget<DecoratedBox>(find.byKey(bandKey)).decoration
+                        as BoxDecoration)
+                    .gradient!
+                as LinearGradient;
+        // Gold gibt es noch, sonst wäre der Verlauf weg.
+        expect(gradient.colors.last, const Color(0xFFF5C518));
+        for (final Element text in inside(
+          bandKey,
+          find.textContaining(RegExp('[A-Za-z]')),
+        ).evaluate()) {
+          final Rect box = tester.getRect(find.byWidget(text.widget));
+          for (final Offset corner in <Offset>[
+            box.topLeft,
+            box.topRight,
+            box.bottomLeft,
+            box.bottomRight,
+          ]) {
+            final Color ground = _colorAt(
+              gradient,
+              corner - band.topLeft,
+              band.size,
+            );
+            expect(
+              contrastBetween(const Color(0xFFFFFFFF), ground),
+              greaterThanOrEqualTo(4.5),
+              reason: '${(text.widget as Text).data} an $corner auf $ground',
+            );
+          }
+        }
+      });
+    }
+
+    testWidgets('der Balken wächst in 0,5 s, bei weniger Bewegung sofort', (
+      tester,
+    ) async {
+      Future<double> pumpBar(double percent, {required bool reduced}) async {
+        await tester.pumpWidget(
+          MaterialApp(
+            home: MediaQuery(
+              data: MediaQueryData(disableAnimations: reduced),
+              child: Center(
+                child: SizedBox(
+                  width: 200,
+                  child: ProfileLevelBar(percent: percent, isMaxed: false),
+                ),
+              ),
+            ),
+          ),
+        );
+        return tester.getSize(find.byKey(ProfileLevelBar.fillKey)).width;
+      }
+
+      expect(await pumpBar(20, reduced: false), 40);
+      expect(await pumpBar(80, reduced: false), 40);
+      await tester.pump(const Duration(milliseconds: 250));
+      final double half = tester
+          .getSize(find.byKey(ProfileLevelBar.fillKey))
+          .width;
+      expect(half, inExclusiveRange(60, 160));
+      await tester.pump(const Duration(milliseconds: 250));
+      expect(tester.getSize(find.byKey(ProfileLevelBar.fillKey)).width, 160);
+
+      expect(await pumpBar(10, reduced: true), 20);
+    });
+
+    testWidgets('die Flamme schwebt zweimal und steht dann, bei weniger '
+        'Bewegung gar nicht', (tester) async {
+      Future<void> pumpCard({required bool reduced}) => tester.pumpWidget(
+        MaterialApp(
+          key: UniqueKey(),
+          theme: FactTheme.light(),
+          home: MediaQuery(
+            data: MediaQueryData(disableAnimations: reduced),
+            child: Material(
+              child: ProfileStreakCard(
+                strings: AppStrings.of(AppLanguage.de),
+                days: 3,
+              ),
+            ),
+          ),
+        ),
+      );
+      double y() => tester.getTopLeft(find.text('🔥')).dy;
+
+      await pumpCard(reduced: false);
+      final double rest = y();
+      // Halbe Strecke eines Durchgangs von 2 s: oben, 5 px höher.
+      await tester.pump(const Duration(seconds: 1));
+      expect(y(), closeTo(rest - 5, 0.01));
+      await tester.pump(const Duration(seconds: 1));
+      expect(y(), closeTo(rest, 0.01));
+      await tester.pump(const Duration(seconds: 1));
+      expect(y(), closeTo(rest - 5, 0.01));
+      // Nach 4 s Ruhe: was länger als 5 s läuft, braucht einen Ausschalter
+      // (WCAG 2.2.2).
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pump(const Duration(seconds: 1));
+      expect(y(), closeTo(rest, 0.01));
+      expect(tester.hasRunningAnimations, isFalse);
+
+      await pumpCard(reduced: true);
+      await tester.pump(const Duration(seconds: 1));
+      expect(y(), closeTo(rest, 0.01));
+      expect(tester.hasRunningAnimations, isFalse);
+    });
+  });
+
+  group('Einstellungen wie im Prototyp (P123)', () {
+    Finder settingLabels() => find.descendant(
+      of: find.byType(ProfileSettingRow),
+      matching: find.byWidgetPredicate(
+        (Widget w) => w is Text && w.key == ProfileSettingRow.labelKey,
+      ),
+    );
+
+    List<String> order(WidgetTester tester) => <String>[
+      for (final Text label in tester.widgetList<Text>(settingLabels()))
+        label.data!,
+    ];
+
+    testWidgets('mit Konto, in dieser Reihenfolge', (tester) async {
+      await pumpApp(tester, session: signedIn, username: 'janek');
+      expect(order(tester), <String>[
+        'Benutzername',
+        'Sprache',
+        'Design',
+        'Schriftgröße',
+        'Avatar',
+        'Geschichte des Tages auf der Karte',
+        'In der Rangliste zeigen',
+        'Einführung noch einmal zeigen',
+      ]);
+      expect(find.text('@janek'), findsOneWidget);
+      // Einmalig (Runde 2): kein Knopf zum Ändern.
+      expect(find.text('Username ändern'), findsNothing);
+    });
+
+    testWidgets('als Gast und ohne Namen', (tester) async {
+      await pumpApp(tester);
+      expect(order(tester).first, 'Benutzername');
+      expect(find.text('Anmelden erforderlich'), findsOneWidget);
+
+      await pumpApp(tester, session: signedIn);
+      expect(find.text('Noch nicht gesetzt'), findsOneWidget);
+    });
+
+    testWidgets('ohne Netz und nie gesehen: ein Strich, keine Behauptung', (
+      tester,
+    ) async {
+      await pumpApp(tester, session: signedIn, offline: true);
+      expect(find.text('Noch nicht gesetzt'), findsNothing);
+      expect(
+        find.descendant(
+          of: find.byType(ProfileSettingRow),
+          matching: find.text('–'),
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('Zeichen in den Knöpfen von Design und Avatar, und der '
+        'Schalter steht rechts neben seinem Text', (tester) async {
+      await pumpApp(tester);
+      Finder chip(String icon, String label) => find.ancestor(
+        of: find.text(label),
+        matching: find.ancestor(
+          of: find.text(icon),
+          matching: find.byWidgetPredicate(
+            (Widget w) => w is Row && w.mainAxisSize == MainAxisSize.min,
+          ),
+        ),
+      );
+      expect(chip('☀️', 'Hell'), findsOneWidget);
+      expect(chip('🌙', 'Dunkel'), findsOneWidget);
+      expect(chip('👦', 'Männlich'), findsOneWidget);
+      expect(chip('👧', 'Weiblich'), findsOneWidget);
+
+      final Rect text = tester.getRect(
+        find.text('Goldener Ballon neben deiner Figur'),
+      );
+      final Rect toggle = tester.getRect(find.byType(DailyMapSwitch));
+      expect(toggle.left, greaterThanOrEqualTo(text.right));
+      expect(toggle.right, closeTo(390 - 16 - 1 - 16, 6));
+    });
+
+    testWidgets('das gewählte Design ist hell schwarz, dunkel gold, die '
+        'übrigen Knöpfe rot', (tester) async {
+      BoxDecoration of(String label) =>
+          tester
+                  .widget<Container>(
+                    find
+                        .ancestor(
+                          of: find.text(label),
+                          matching: find.byType(Container),
+                        )
+                        .first,
+                  )
+                  .decoration!
+              as BoxDecoration;
+
+      await pumpApp(tester);
+      expect(of('Hell').color, const Color(0xFF1A1208));
+      expect(of('Hell').boxShadow, isNull);
+      expect(of('Männlich').color, FactColors.light.redFill);
+      expect(of('Männlich').boxShadow, isNull);
+      expect(of('Normal').color, FactColors.light.redFill);
+      expect(of('Normal').boxShadow, isNotNull);
+
+      await tapText(tester, 'Dunkel');
+      expect(of('Dunkel').color, const Color(0xFFF5C518));
+    });
+
+    testWidgets('die Farbe des Shirts steht neben „Avatar“', (tester) async {
+      final SemanticsHandle semantics = tester.ensureSemantics();
+      await pumpApp(tester);
+      expect(
+        find.bySemanticsLabel(RegExp('T-Shirt-Farbe: Standard')),
+        findsOneWidget,
+      );
+      await pumpApp(
+        tester,
+        session: signedIn,
+        username: 'janek',
+        worn: const <String, String>{'shirt': 'shirt_forest'},
+      );
+      expect(
+        find.bySemanticsLabel(RegExp('T-Shirt-Farbe: T-Shirt Waldgrün')),
+        findsOneWidget,
+      );
+      semantics.dispose();
     });
   });
 
@@ -456,12 +902,12 @@ void main() {
       expect(themeMode(tester), ThemeMode.light);
     });
 
-    testWidgets('der Knopf im Pass schaltet um und sagt, was gilt', (
+    testWidgets('der Knopf im Kopfband schaltet um und sagt, was gilt', (
       tester,
     ) async {
       final SemanticsHandle semantics = tester.ensureSemantics();
       await pumpApp(tester);
-      final Finder toggle = find.byKey(ProfilePassport.themeToggleKey);
+      final Finder toggle = find.byKey(ProfileHeaderBand.themeToggleKey);
 
       expect(
         tester.getSemantics(toggle),
@@ -492,7 +938,7 @@ void main() {
       await pumpApp(tester);
       expect(
         find.text(
-          'Wähl deinen Avatar. Er läuft als deine Figur über die Karte.',
+          '👇 Wähl deinen Avatar. Er läuft als deine Figur über die Karte.',
         ),
         findsOneWidget,
       );
@@ -569,6 +1015,42 @@ void main() {
         );
         expect(tester.takeException(), isNull);
       });
+
+      testWidgets('kein Wort bricht mittendrin bei 320 px und doppelter '
+          'Schrift (${language.code})', (tester) async {
+        tester.platformDispatcher.textScaleFactorTestValue = 2;
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+        for (final (AuthSession session, int xp) in <(AuthSession, int)>[
+          (const AuthSession.signedOut(), 0),
+          for (final LevelTier tier in levelTiers) (signedIn, tier.xp),
+        ]) {
+          await pumpApp(
+            tester,
+            session: session,
+            username: 'janek',
+            coins: 123456,
+            collected: 9999,
+            xp: xp,
+            language: language,
+            screen: const Size(320, 4200),
+          );
+          for (final RenderParagraph text
+              in tester.renderObjectList<RenderParagraph>(
+                find.descendant(
+                  of: find.byType(ProfilePage),
+                  matching: find.byType(RichText),
+                ),
+              )) {
+            // Ein Text mit `maxLines: 1` kürzt, statt zu brechen.
+            if (text.maxLines == 1) continue;
+            expect(
+              text.size.width + 0.01,
+              greaterThanOrEqualTo(text.getMinIntrinsicWidth(double.infinity)),
+              reason: text.text.toPlainText(),
+            );
+          }
+        }
+      });
     }
   });
 }
@@ -581,13 +1063,46 @@ class _Settled extends MapSettledNotifier {
 
 /// Ein Konto mit [coins] Münzen.
 final class _Coins implements ProgressRepository {
-  const _Coins(this.coins, {this.offline = false});
+  const _Coins(this.coins, {this.xp = 0, this.offline = false});
 
   final int coins;
+  final int xp;
   final bool offline;
 
   @override
   Future<ProgressSnapshot> read(String userId) async => offline
       ? throw const ProgressUnavailable('SocketException')
-      : ProgressSnapshot(coinBalance: coins, xp: 0, score: 0);
+      : ProgressSnapshot(coinBalance: coins, xp: xp, score: 0);
+}
+
+/// Münzen je Level, wie `get_my_level_rewards` sie nennt.
+final LevelRewards _rewards = LevelRewards(
+  xp: 0,
+  level: 1,
+  steps: <LevelReward>[
+    for (final LevelTier tier in levelTiers)
+      LevelReward(level: tier.level, minXp: tier.xp, coins: tier.level * 50),
+  ],
+);
+
+/// Die Farbe eines Verlaufs an einem Punkt der Fläche, wie Flutter sie malt.
+Color _colorAt(LinearGradient gradient, Offset at, Size size) {
+  final Offset from = (gradient.begin as Alignment).alongSize(size);
+  final Offset to = (gradient.end as Alignment).alongSize(size);
+  final Offset way = to - from;
+  final Offset gone = at - from;
+  final double t = ((gone.dx * way.dx + gone.dy * way.dy) / way.distanceSquared)
+      .clamp(0, 1);
+  final List<double> stops = gradient.stops ?? const <double>[0, 1];
+  for (int i = 1; i < stops.length; i++) {
+    if (t <= stops[i]) {
+      final double span = stops[i] - stops[i - 1];
+      return Color.lerp(
+        gradient.colors[i - 1],
+        gradient.colors[i],
+        span == 0 ? 1 : (t - stops[i - 1]) / span,
+      )!;
+    }
+  }
+  return gradient.colors.last;
 }

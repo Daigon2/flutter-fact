@@ -433,7 +433,7 @@ void main() {
       // `:1851-1853`. Die kürzere `challenge.easyDesc` gehört zum alten
       // Demo-Pfad und darf hier gerade nicht stehen.
       expect(
-        find.text(stringsOf().text('challenge.setup.easyDesc')),
+        find.text(stringsOf().text('challenge.solo.easyLong')),
         findsOneWidget,
       );
       expect(find.text(stringsOf().text('challenge.easyDesc')), findsNothing);
@@ -446,15 +446,12 @@ void main() {
 
       // `:1910-1913`. Die erwarteten Zahlen stehen hier ausgeschrieben, damit
       // die Zusicherung nicht über dieselbe Aufzählung läuft wie der Code.
-      final String suffix = stringsOf()
-          .text('challenge.setup.stopsSuffix')
-          .toUpperCase();
-      expect(find.text('30 min'), findsOneWidget);
-      expect(find.text('5 $suffix'), findsOneWidget);
-      expect(find.text('60 min'), findsOneWidget);
-      expect(find.text('7 $suffix'), findsOneWidget);
-      expect(find.text('90 min'), findsOneWidget);
-      expect(find.text('9 $suffix'), findsOneWidget);
+      expect(find.text('30 Min.'), findsOneWidget);
+      expect(find.text('5 STATIONEN'), findsOneWidget);
+      expect(find.text('60 Min.'), findsOneWidget);
+      expect(find.text('7 STATIONEN'), findsOneWidget);
+      expect(find.text('90 Min.'), findsOneWidget);
+      expect(find.text('9 STATIONEN'), findsOneWidget);
     });
   });
 
@@ -616,7 +613,7 @@ void main() {
       );
     });
 
-    testWidgets('auch die Beschriftungen aus der Ergänzung', (
+    testWidgets('auch Dauer, Stationen und Startknopf', (
       WidgetTester tester,
     ) async {
       await pump(tester, language: AppLanguage.en);

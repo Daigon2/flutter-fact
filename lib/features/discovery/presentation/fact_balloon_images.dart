@@ -340,32 +340,24 @@ void paintFactBalloon(
 
   canvas.save();
   applyBalloonSpin(canvas, headCenter, spinDegrees);
-  if (targeted) {
+  if (collected && !targeted) {
+    paintCollectedBalloonHead(canvas, style, metrics, headCenter);
+  } else {
     // P65: `!important` in der Quelle, der Ring ersetzt jeden anderen
     // Schatten des Kopfes, auch den Schein in der Nähe.
     _paintTargetRing(canvas, headCenter, headRadius);
-  } else {
-    _paintGoldHeadShadows(canvas, metrics, headCenter);
-  }
-  canvas.drawCircle(
-    headCenter,
-    headRadius,
-    collected
-        ? _goldHeadPaint(headCenter, metrics.headDiameter)
-        : (Paint()..color = style.color),
-  );
-  // `rgba(240,220,150,0.55)` beim goldenen, sonst wie jeder Ballon.
-  paintBalloonBorder(
-    canvas,
-    headCenter,
-    headRadius,
-    collected ? factGoldBorderColor : const Color(0x4DFFFFFF),
-  );
-  if (collected) {
-    _paintGoldEmoji(canvas, style.emoji, headCenter, metrics.emojiSize);
-    _paintCollectedCheck(canvas, headCenter, headRadius);
-  } else {
-    paintBalloonGlyph(canvas, style.emoji, headCenter, metrics.emojiSize);
+    if (collected) {
+      _paintGoldHead(canvas, style, metrics, headCenter);
+    } else {
+      canvas.drawCircle(headCenter, headRadius, Paint()..color = style.color);
+      paintBalloonBorder(
+        canvas,
+        headCenter,
+        headRadius,
+        const Color(0x4DFFFFFF),
+      );
+      paintBalloonGlyph(canvas, style.emoji, headCenter, metrics.emojiSize);
+    }
   }
   canvas.restore();
 
@@ -379,6 +371,39 @@ void paintFactBalloon(
     nearAlpha: collected ? factGoldGroundShadowNearAlpha : 0x44,
     farAlpha: collected ? factGoldGroundShadowFarAlpha : 0x11,
   );
+}
+
+/// Zeichnet allein den goldenen Kopf eines gesammelten Ballons, mit seinen
+/// Schatten, um [headCenter].
+///
+/// Eigene Funktion, weil er sich beim Einsammeln über der Karte dreht, ohne
+/// Stiel und Bodenschatten (`fact_collect_spin.dart`, P123).
+void paintCollectedBalloonHead(
+  Canvas canvas,
+  FactCategoryStyle style,
+  FactBalloonMetrics metrics,
+  Offset headCenter,
+) {
+  _paintGoldHeadShadows(canvas, metrics, headCenter);
+  _paintGoldHead(canvas, style, metrics, headCenter);
+}
+
+void _paintGoldHead(
+  Canvas canvas,
+  FactCategoryStyle style,
+  FactBalloonMetrics metrics,
+  Offset headCenter,
+) {
+  final double headRadius = metrics.headDiameter / 2;
+  canvas.drawCircle(
+    headCenter,
+    headRadius,
+    _goldHeadPaint(headCenter, metrics.headDiameter),
+  );
+  // `rgba(240,220,150,0.55)` beim goldenen, sonst wie jeder Ballon.
+  paintBalloonBorder(canvas, headCenter, headRadius, factGoldBorderColor);
+  _paintGoldEmoji(canvas, style.emoji, headCenter, metrics.emojiSize);
+  _paintCollectedCheck(canvas, headCenter, headRadius);
 }
 
 /// Der Pinsel des goldenen Kopfes.

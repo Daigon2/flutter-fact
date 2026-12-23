@@ -245,13 +245,7 @@ const Map<String, String> _allowedLiterals = <String, String>{
   'lib/features/identity/presentation/widgets/splash_language_row.dart|Deutsch':
       'Sprachwahl: jede Sprache heißt in ihrer eigenen Sprache, wie in der '
       'PWA (`screen-splash.jsx`).',
-  'lib/features/identity/presentation/widgets/splash_language_row.dart|'
-          'Weiter auf Deutsch':
-      'Sprachwahl, wie oben.',
   'lib/features/identity/presentation/widgets/splash_language_row.dart|English':
-      'Sprachwahl, wie oben.',
-  'lib/features/identity/presentation/widgets/splash_language_row.dart|'
-          'Continue in English':
       'Sprachwahl, wie oben.',
   'lib/app/startup_failure_app.dart|FACT konnte nicht starten':
       'Erscheint nur in einem Build ohne `--dart-define`, also nie beim '

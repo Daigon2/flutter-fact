@@ -18,51 +18,22 @@
 /// PWA seit Oktober (`huntPillHintsFor`).
 library;
 
+import 'dart:math' as math;
+
 import 'package:fact_app/core/async/detached_work.dart';
 import 'package:fact_app/core/localization/app_strings.dart';
+import 'package:fact_app/core/localization/distance_text.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
+import 'package:fact_app/core/widgets/longest_word.dart';
 import 'package:fact_app/features/challenges/application/active_hunt_providers.dart';
 import 'package:fact_app/features/challenges/application/hunt_run.dart';
-import 'package:fact_app/features/challenges/domain/hunt_arrow.dart';
 import 'package:fact_app/features/challenges/domain/hunt_navigation_aids.dart';
+import 'package:fact_app/features/challenges/presentation/widgets/hunt_direction_arrow.dart';
 import 'package:fact_app/map/domain/map_position.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
-/// Die acht Pfeilzeichen der Quelle, indiziert mit [huntArrowIndexFor]. Index 0
-/// ist Norden, im Uhrzeigersinn weiter.
-@visibleForTesting
-const List<String> huntArrowGlyphs = <String>[
-  '↑',
-  '↗',
-  '→',
-  '↘',
-  '↓',
-  '↙',
-  '←',
-  '↖',
-];
-
-/// Die Glyphe für [bearingDegrees], siehe [huntArrowGlyphs].
-@visibleForTesting
-String huntArrowGlyphFor(double bearingDegrees) =>
-    huntArrowGlyphs[huntArrowIndexFor(bearingDegrees)];
-
-/// Unter welcher Distanz noch in Metern gezeigt wird.
-@visibleForTesting
-const double huntPillKmThresholdMeters = 1000;
-
-/// Formatiert [meters]: unter einem Kilometer gerundete Meter, darüber eine
-/// Nachkommastelle.
-@visibleForTesting
-String formatHuntPillDistance(double meters, AppStrings strings) {
-  if (meters < huntPillKmThresholdMeters) {
-    return '${meters.round()}m';
-  }
-  return '${(meters / 1000).toStringAsFixed(1)}${strings.text('entdecken.km')}';
-}
 
 /// Die Pille. Zeigt nichts, solange keine Jagd läuft.
 class HuntPill extends ConsumerStatefulWidget {
@@ -157,36 +128,80 @@ class _HuntPillState extends ConsumerState<HuntPill> {
     );
   }
 
-  Widget _finished(AppStrings strings) => Padding(
-    padding: const EdgeInsets.all(HuntPill.horizontalPadding),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      mainAxisSize: MainAxisSize.min,
-      children: <Widget>[
-        Text(
-          '🏁 ${strings.text('hunt.pill.finishedTitle')}',
-          style: FactTypography.heading.copyWith(
-            fontSize: 16,
-            color: Colors.white,
-          ),
-        ),
-        const SizedBox(height: 2),
-        Text(
-          strings.text('hunt.pill.finishedSub'),
-          style: FactTypography.bodyText.copyWith(
-            fontSize: 13,
-            color: const Color(0xD9FFFFFF),
-          ),
-        ),
-        const SizedBox(height: 10),
-        _button(
-          key: HuntPill.resultKey,
-          label: strings.text('hunt.pill.showResult'),
-          onTap: widget.onShowResult,
-        ),
-      ],
-    ),
-  );
+  /// Fahne, Text und Knopf nebeneinander. Bricht dabei ein Wort, rutscht der
+  /// Knopf unter den Text.
+  Widget _finished(AppStrings strings) {
+    final String title = strings.text('hunt.pill.finishedTitle');
+    final String sub = strings.text('hunt.pill.finishedSub');
+    final String action = strings.text('hunt.pill.showResult');
+    final TextStyle titleStyle = FactTypography.emphasis.copyWith(
+      fontSize: 16,
+      height: 1.2,
+      color: Colors.white,
+    );
+    final TextStyle subStyle = FactTypography.bodyText.copyWith(
+      fontSize: 13,
+      color: const Color(0xD9FFFFFF),
+    );
+    const double gap = 12;
+    return Padding(
+      padding: const EdgeInsets.all(HuntPill.horizontalPadding),
+      child: LayoutBuilder(
+        builder: (BuildContext context, BoxConstraints constraints) {
+          final Widget texts = Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              Text(title, style: titleStyle),
+              const SizedBox(height: 2),
+              Text(sub, style: subStyle),
+            ],
+          );
+          final Widget button = _button(
+            key: HuntPill.resultKey,
+            label: action,
+            onTap: widget.onShowResult,
+          );
+          final double words = math.max(
+            longestWordWidth(context, title, titleStyle),
+            longestWordWidth(context, sub, subStyle),
+          );
+          final double flag = MediaQuery.textScalerOf(context).scale(26) * 1.3;
+          // Der Knopf bricht seine zwei Wörter lieber um, als dem Text den
+          // Platz zu nehmen.
+          final double buttonWidth =
+              longestWordWidth(context, action, _buttonStyle) +
+              2 * _buttonSidePadding;
+          final bool oneRow =
+              flag + words + buttonWidth + 2 * gap <= constraints.maxWidth;
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              Row(
+                spacing: gap,
+                children: <Widget>[
+                  if (flag + words + gap <= constraints.maxWidth)
+                    const ExcludeSemantics(
+                      child: Text('🏁', style: TextStyle(fontSize: 26)),
+                    ),
+                  Expanded(child: texts),
+                  if (oneRow)
+                    ConstrainedBox(
+                      constraints: BoxConstraints(
+                        maxWidth: constraints.maxWidth - flag - words - 2 * gap,
+                      ),
+                      child: button,
+                    ),
+                ],
+              ),
+              if (!oneRow) ...<Widget>[const SizedBox(height: 10), button],
+            ],
+          );
+        },
+      ),
+    );
+  }
 
   Widget _running(AppStrings strings, HuntRun run) {
     final HuntNavigationAids aids = HuntNavigationAids.forDifficulty(
@@ -230,118 +245,120 @@ class _HuntPillState extends ConsumerState<HuntPill> {
     required bool isAtStop,
     required double? distance,
     required double? bearing,
-  }) => Semantics(
-    button: true,
-    expanded: _expanded,
-    child: GestureDetector(
-      key: HuntPill.rowKey,
-      behavior: HitTestBehavior.opaque,
-      onTap: () => setState(() => _expanded = !_expanded),
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(
-          minHeight: HuntPill.collapsedRowHeight,
-        ),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: HuntPill.horizontalPadding,
-            vertical: 8,
+  }) {
+    final bool isLarge = MediaQuery.textScalerOf(context).scale(10) > 14;
+    // Pfeil und Entfernung, bei großer Schrift unter dem Satz.
+    final List<Widget> way = <Widget>[
+      if (bearing != null) HuntDirectionArrow(bearingDegrees: bearing),
+      if (distance != null)
+        Text(
+          distanceText(distance, strings.language),
+          style: FactTypography.mono.copyWith(
+            fontSize: 12,
+            color: Colors.white,
+            fontWeight: FontWeight.w700,
           ),
-          child: Row(
-            children: <Widget>[
-              const Text('🎯', style: TextStyle(fontSize: 20)),
-              const SizedBox(width: HuntPill.rowGap),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: <Widget>[
-                    Text(
-                      strings
-                          .text(
-                            'hunt.pill.station',
-                            params: <String, String>{
-                              'n': '${run.currentStopIndex + 1}',
-                              'total': '${run.stops.length}',
-                            },
-                          )
-                          .toUpperCase(),
-                      style: FactTypography.mono.copyWith(
-                        fontSize: 11,
-                        color: const Color(0xD9FFFFFF),
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: 0.88,
+        ),
+    ];
+    return Semantics(
+      button: true,
+      expanded: _expanded,
+      child: GestureDetector(
+        key: HuntPill.rowKey,
+        behavior: HitTestBehavior.opaque,
+        onTap: () => setState(() => _expanded = !_expanded),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(
+            minHeight: HuntPill.collapsedRowHeight,
+          ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: HuntPill.horizontalPadding,
+              vertical: 8,
+            ),
+            child: Row(
+              children: <Widget>[
+                const Text('🎯', style: TextStyle(fontSize: 20)),
+                const SizedBox(width: HuntPill.rowGap),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: <Widget>[
+                      Text(
+                        strings
+                            .text(
+                              'hunt.pill.station',
+                              params: <String, String>{
+                                'n': '${run.currentStopIndex + 1}',
+                                'total': '${run.stops.length}',
+                              },
+                            )
+                            .toUpperCase(),
+                        style: FactTypography.mono.copyWith(
+                          fontSize: 11,
+                          color: const Color(0xD9FFFFFF),
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 0.88,
+                        ),
                       ),
+                      const SizedBox(height: 2),
+                      Text(
+                        strings.text(
+                          isAtStop ? 'hunt.pill.atStop' : 'hunt.pill.findNext',
+                        ),
+                        style: FactTypography.heading.copyWith(
+                          fontSize: 14,
+                          color: Colors.white,
+                        ),
+                      ),
+                      if (isLarge && way.isNotEmpty)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 2),
+                          child: Row(spacing: 4, children: way),
+                        ),
+                    ],
+                  ),
+                ),
+                if (!isLarge)
+                  for (final Widget part in way) ...<Widget>[
+                    const SizedBox(width: 4),
+                    part,
+                  ],
+                const SizedBox(width: HuntPill.rowGap),
+                DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: const Color(0x38FFFFFF),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 6,
                     ),
-                    const SizedBox(height: 2),
-                    Text(
-                      strings.text(
-                        isAtStop ? 'hunt.pill.atStop' : 'hunt.pill.findNext',
-                      ),
-                      style: FactTypography.heading.copyWith(
-                        fontSize: 14,
+                    child: Text(
+                      // Bei großer Schrift bliebe sonst kein Platz für den Satz.
+                      isLarge ? '💡' : '💡 ${strings.text('hunt.pill.hints')}',
+                      style: FactTypography.emphasis.copyWith(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
                         color: Colors.white,
                       ),
                     ),
-                  ],
-                ),
-              ),
-              if (bearing != null) ...<Widget>[
-                const SizedBox(width: 4),
-                Text(
-                  huntArrowGlyphFor(bearing),
-                  style: const TextStyle(
-                    fontSize: 20,
-                    color: Colors.white,
-                    height: 1,
                   ),
                 ),
               ],
-              if (distance != null) ...<Widget>[
-                const SizedBox(width: 4),
-                Text(
-                  formatHuntPillDistance(distance, strings),
-                  style: FactTypography.mono.copyWith(
-                    fontSize: 12,
-                    color: Colors.white,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ],
-              const SizedBox(width: HuntPill.rowGap),
-              DecoratedBox(
-                decoration: BoxDecoration(
-                  color: const Color(0x38FFFFFF),
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 6,
-                  ),
-                  child: Text(
-                    // Bei großer Schrift bliebe sonst kein Platz für den Satz.
-                    MediaQuery.textScalerOf(context).scale(10) > 14
-                        ? '💡'
-                        : '💡 ${strings.text('hunt.pill.hints')}',
-                    style: FactTypography.emphasis.copyWith(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w700,
-                      color: Colors.white,
-                    ),
-                  ),
-                ),
-              ),
-            ],
+            ),
           ),
         ),
       ),
-    ),
-  );
+    );
+  }
 
   Widget _details(AppStrings strings, HuntRun run) {
     final int index = run.currentStopIndex;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(14, 0, 14, 10),
+      padding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
@@ -352,13 +369,34 @@ class _HuntPillState extends ConsumerState<HuntPill> {
             ),
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-              child: Text(
-                _stationHint(run, strings),
-                style: FactTypography.bodyText.copyWith(
-                  fontSize: 14,
-                  color: Colors.white,
-                  height: 1.45,
-                ),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: 8,
+                children: <Widget>[
+                  ExcludeSemantics(
+                    child: Padding(
+                      padding: const EdgeInsets.only(top: 1),
+                      child: Text(
+                        '1',
+                        style: FactTypography.mono.copyWith(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                          color: Colors.white,
+                        ),
+                      ),
+                    ),
+                  ),
+                  Expanded(
+                    child: Text(
+                      _stationHint(run, strings),
+                      style: FactTypography.bodyText.copyWith(
+                        fontSize: 14,
+                        color: Colors.white,
+                        height: 1.45,
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
           ),
@@ -370,7 +408,43 @@ class _HuntPillState extends ConsumerState<HuntPill> {
               isQuiet: true,
               onTap: () => setState(() => _skipAskedFor = index),
             )
-          else ...<Widget>[
+          else
+            _skipConfirm(strings, index),
+          TextButton(
+            onPressed: () => setState(() => _expanded = false),
+            style: TextButton.styleFrom(
+              foregroundColor: const Color(0xD9FFFFFF),
+              minimumSize: const Size.fromHeight(44),
+              textStyle: FactTypography.heading.copyWith(
+                fontSize: 13,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            child: Text(
+              '▲ ${strings.text('common.close')}',
+              textAlign: TextAlign.center,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// Die Rückfrage vor dem Überspringen, im dunklen Kasten des Prototyps.
+  /// Passen die zwei Knöpfe nicht nebeneinander, stehen sie untereinander.
+  Widget _skipConfirm(AppStrings strings, int index) {
+    final String cancel = strings.text('common.cancel');
+    final String yes = strings.text('hunt.pill.skipYes');
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: const Color(0x2E000000),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
             Text(
               strings.text('hunt.pill.skipConfirm'),
               style: FactTypography.bodyText.copyWith(
@@ -380,20 +454,25 @@ class _HuntPillState extends ConsumerState<HuntPill> {
               ),
             ),
             const SizedBox(height: 8),
-            Row(
-              children: <Widget>[
-                Expanded(
-                  child: _button(
-                    label: strings.text('common.cancel'),
+            LayoutBuilder(
+              builder: (BuildContext context, BoxConstraints constraints) {
+                const double gap = 8;
+                final double half = (constraints.maxWidth - gap) / 2;
+                final bool sideBySide = <String>[cancel, yes].every(
+                  (String label) =>
+                      longestWordWidth(context, label, _buttonStyle) +
+                          2 * _buttonSidePadding <=
+                      half,
+                );
+                final List<Widget> buttons = <Widget>[
+                  _button(
+                    label: cancel,
                     isQuiet: true,
                     onTap: () => setState(() => _skipAskedFor = null),
                   ),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: _button(
+                  _button(
                     key: HuntPill.confirmSkipKey,
-                    label: strings.text('hunt.pill.skipYes'),
+                    label: yes,
                     onTap: () {
                       setState(() {
                         _skipAskedFor = null;
@@ -405,22 +484,34 @@ class _HuntPillState extends ConsumerState<HuntPill> {
                       );
                     },
                   ),
-                ),
-              ],
+                ];
+                return sideBySide
+                    ? Row(
+                        spacing: gap,
+                        children: <Widget>[
+                          for (final Widget button in buttons)
+                            Expanded(child: button),
+                        ],
+                      )
+                    : Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        spacing: gap,
+                        children: buttons,
+                      );
+              },
             ),
           ],
-          TextButton(
-            onPressed: () => setState(() => _expanded = false),
-            style: TextButton.styleFrom(
-              foregroundColor: const Color(0xD9FFFFFF),
-              minimumSize: const Size.fromHeight(44),
-            ),
-            child: Text('▲ ${strings.text('common.close')}'),
-          ),
-        ],
+        ),
       ),
     );
   }
+
+  static const double _buttonSidePadding = 16;
+
+  /// `whiteBtn`, Nunito 900 in 14.
+  static final TextStyle _buttonStyle = FactTypography.emphasis.copyWith(
+    fontSize: 14,
+  );
 
   Widget _button({
     required String label,
@@ -434,11 +525,14 @@ class _HuntPillState extends ConsumerState<HuntPill> {
       backgroundColor: isQuiet ? const Color(0x29FFFFFF) : Colors.white,
       foregroundColor: isQuiet ? Colors.white : _dark,
       minimumSize: const Size(0, 44),
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+      padding: const EdgeInsets.symmetric(
+        horizontal: _buttonSidePadding,
+        vertical: 10,
+      ),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.all(Radius.circular(12)),
       ),
-      textStyle: FactTypography.heading.copyWith(fontSize: 14),
+      textStyle: _buttonStyle,
     ),
     child: Text(label, textAlign: TextAlign.center),
   );

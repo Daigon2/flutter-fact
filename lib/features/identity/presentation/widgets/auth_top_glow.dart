@@ -5,8 +5,8 @@ import 'package:flutter/widgets.dart';
 /// `02_Frontend/app/screen-auth.jsx:483`.
 ///
 /// `radial-gradient(ellipse at 50% 0%, rgba(232,56,13,0.22) 0%, transparent 65%)`
-/// in einem Streifen von [height] Pixeln über die ganze Breite, ohne
-/// Zeigerereignisse.
+/// in einem Streifen über die ganze Breite, ohne Zeigerereignisse. Wie hoch er
+/// ist, bestimmt `AuthPageFrame`: [height] plus die Statusleiste.
 ///
 /// Die Farbe steht als Literal und nicht als Token: die Quelle schreibt sie
 /// inline und themenunabhängig hin, sie kommt nicht aus `useAuthTokens`. Der
@@ -28,8 +28,7 @@ class AuthTopGlow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return IgnorePointer(
-      child: SizedBox(
-        height: height,
+      child: SizedBox.expand(
         child: LayoutBuilder(
           builder: (context, constraints) {
             // Die Ellipse hängt am Seitenverhältnis, deshalb gemessen statt

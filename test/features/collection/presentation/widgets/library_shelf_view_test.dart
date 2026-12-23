@@ -5,16 +5,18 @@ import 'package:fact_app/core/theme/app_theme.dart';
 import 'package:fact_app/core/widgets/dashed_border_painter.dart';
 import 'package:fact_app/features/collection/application/generated/wallet_cities.g.dart';
 import 'package:fact_app/features/collection/application/library_shelf.dart';
-import 'package:fact_app/features/collection/presentation/library_geometry.dart';
 import 'package:fact_app/features/collection/presentation/library_look.dart';
 import 'package:fact_app/features/collection/presentation/widgets/library_book_spine.dart';
+import 'package:fact_app/features/collection/presentation/widgets/library_more_cities.dart';
 import 'package:fact_app/features/collection/presentation/widgets/library_shelf_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../../../support/accessibility.dart';
 import '../../../../support/app_fonts.dart';
+import '../../../../support/text_layout.dart';
 
 /// Das Bücherregal, `02_Frontend/app/screen-wallet.jsx:914-1031`.
 void main() {
@@ -54,6 +56,9 @@ void main() {
     AppLanguage language = AppLanguage.de,
     double width = 390,
     double textScale = 1,
+    List<LibraryVolume> more = const <LibraryVolume>[],
+    ThemeData? theme,
+    bool reducedMotion = false,
   }) async {
     tester.view
       ..physicalSize = Size(width, 1600) * 3
@@ -70,19 +75,31 @@ void main() {
           ),
         ],
         child: MaterialApp(
-          theme: FactTheme.light(),
-          home: Scaffold(
-            body: SingleChildScrollView(
-              child: LibraryShelfView(
-                volumes: volumes,
-                onOpenVolume: onOpenVolume,
+          theme: theme ?? FactTheme.light(),
+          home: MediaQuery.fromView(
+            view: tester.view,
+            child: Builder(
+              builder: (BuildContext context) => MediaQuery(
+                data: MediaQuery.of(context).copyWith(
+                  disableAnimations: reducedMotion,
+                  textScaler: TextScaler.linear(textScale),
+                ),
+                child: Scaffold(
+                  body: SingleChildScrollView(
+                    child: LibraryShelfView(
+                      volumes: volumes,
+                      moreVolumes: more,
+                      onOpenVolume: onOpenVolume,
+                    ),
+                  ),
+                ),
               ),
             ),
           ),
         ),
       ),
     );
-    await tester.pump();
+    await tester.pumpAndSettle();
   }
 
   testWidgets('die Überschrift zählt die Bände und nicht die Leerplätze', (
@@ -97,8 +114,9 @@ void main() {
     );
 
     expect(find.text('BÜCHERREGAL'), findsOneWidget);
-    // Zwei Bände, obwohl acht Plätze auf dem Regal stehen.
-    expect(find.text('2 BÄNDE'), findsOneWidget);
+    // Zwei Bände, obwohl vier Plätze auf dem Regal stehen. Die Zahl steht
+    // wie in der Quelle nicht in Großbuchstaben.
+    expect(find.text('2 Bände'), findsOneWidget);
   });
 
   testWidgets('E-116: ein Band heißt Band und nicht Bände', (tester) async {
@@ -107,7 +125,7 @@ void main() {
       volumes: <LibraryVolume>[volumeWith(cityKey: 'muenchen')],
     );
 
-    expect(find.text('1 BAND'), findsOneWidget);
+    expect(find.text('1 Band'), findsOneWidget);
   });
 
   testWidgets('jeder Band bekommt einen Rücken', (tester) async {
@@ -124,35 +142,32 @@ void main() {
     expect(find.byKey(LibraryBookSpine.spineKey('rom')), findsOneWidget);
   });
 
-  testWidgets('ein leeres Regal zeigt zwei Reihen mit acht Leerplätzen', (
+  testWidgets('ein leeres Regal zeigt eine Reihe mit vier Leerplätzen', (
     tester,
   ) async {
     await pumpShelf(tester, volumes: <LibraryVolume>[]);
 
     expect(find.byType(LibraryBookSpine), findsNothing);
-    for (var row = 0; row < libraryMinimumRows; row++) {
-      for (var column = 0; column < libraryBooksPerRow; column++) {
-        expect(
-          find.byKey(LibraryShelfView.emptySlotKey(row, column)),
-          findsOneWidget,
-          reason: 'Leerplatz $row/$column fehlt',
-        );
-      }
+    for (var column = 0; column < 4; column++) {
+      expect(
+        find.byKey(LibraryShelfView.emptySlotKey(0, column)),
+        findsOneWidget,
+        reason: 'Leerplatz $column fehlt',
+      );
     }
+    expect(find.byKey(LibraryShelfView.emptySlotKey(1, 0)), findsNothing);
   });
 
-  testWidgets('ein Band lässt sieben Leerplätze stehen', (tester) async {
+  testWidgets('ein Band lässt drei Leerplätze stehen', (tester) async {
     await pumpShelf(
       tester,
       volumes: <LibraryVolume>[volumeWith(cityKey: 'muenchen')],
     );
 
     expect(find.byType(LibraryBookSpine), findsOneWidget);
-    // Der erste Platz der ersten Reihe trägt das Buch, die anderen sieben
-    // sind leer.
     expect(find.byKey(LibraryShelfView.emptySlotKey(0, 0)), findsNothing);
     expect(find.byKey(LibraryShelfView.emptySlotKey(0, 3)), findsOneWidget);
-    expect(find.byKey(LibraryShelfView.emptySlotKey(1, 0)), findsOneWidget);
+    expect(find.byKey(LibraryShelfView.emptySlotKey(1, 0)), findsNothing);
   });
 
   testWidgets('ein Leerplatz trägt den gestrichelten Rahmen der Quelle', (
@@ -168,9 +183,9 @@ void main() {
     );
     final DashedBorderPainter painter = paint.painter! as DashedBorderPainter;
 
-    // `2px dashed rgba(255,200,120,0.18)`, `screen-wallet.jsx:948`.
+    // `2px dashed rgba(255,200,120,0.22)`.
     expect(painter.strokeWidth, 2);
-    expect(painter.color, const Color(0x2EFFC878));
+    expect(painter.color, const Color(0x38FFC878));
     // Dieselben ungleichen Ecken wie ein Buchrücken.
     expect(painter.borderRadius, libraryBookRadius);
   });
@@ -339,7 +354,122 @@ void main() {
     // `wallet.shelfTap`, ein ganzer Satz
     // (`translations.jsx:1652`, gelesen in `screen-wallet.jsx:1067`).
     expect(find.text('Tap a spine to open that volume.'), findsOneWidget);
-    expect(find.text('0 VOLS.'), findsOneWidget);
+    expect(find.text('0 vols.'), findsOneWidget);
     expect(find.text('NEXT CITY …'), findsWidgets);
+  });
+
+  group('„Weitere Städte entdecken“ (P123)', () {
+    final List<LibraryVolume> more = <LibraryVolume>[
+      volumeWith(cityKey: 'rom', name: 'Rom', collected: 0, total: 212),
+      volumeWith(cityKey: 'weimar', name: 'Weimar', collected: 0, total: 1),
+    ];
+
+    testWidgets('ohne weitere Stadt fehlt die Zeile', (tester) async {
+      await pumpShelf(tester, volumes: <LibraryVolume>[]);
+      expect(find.byKey(LibraryMoreCities.toggleKey), findsNothing);
+    });
+
+    testWidgets('sie klappt auf und zu, und ein Tipp öffnet den Band', (
+      tester,
+    ) async {
+      final List<String> opened = <String>[];
+      await pumpShelf(
+        tester,
+        volumes: <LibraryVolume>[volumeWith(cityKey: 'muenchen')],
+        more: more,
+        onOpenVolume: (LibraryVolume volume) => opened.add(volume.cityKey),
+      );
+      final Finder toggle = find.byKey(LibraryMoreCities.toggleKey);
+      final Finder rome = find.byKey(LibraryMoreCities.cityKey('rom'));
+      expect(find.text('2 weitere Städte entdecken'), findsOneWidget);
+      expect(rome, findsNothing);
+      expect(
+        tester.getSemantics(toggle),
+        isSemantics(
+          label: '2 weitere Städte entdecken',
+          isButton: true,
+          hasExpandedState: true,
+          isExpanded: false,
+        ),
+      );
+
+      await tester.tap(toggle);
+      await tester.pumpAndSettle();
+      expect(rome, findsOneWidget);
+      expect(find.text('· 212'), findsOneWidget);
+      expect(tester.getSize(rome).height, greaterThanOrEqualTo(44));
+      await expectMeetsGuidelines(tester);
+
+      await tester.tap(rome);
+      expect(opened, <String>['rom']);
+
+      await tester.tap(toggle);
+      await tester.pumpAndSettle();
+      expect(rome, findsNothing);
+    });
+
+    testWidgets('eine Stadt steht in der Einzahl, auch auf Englisch', (
+      tester,
+    ) async {
+      await pumpShelf(
+        tester,
+        volumes: <LibraryVolume>[],
+        more: more.sublist(1),
+        language: AppLanguage.en,
+      );
+      expect(find.text('Discover 1 more city'), findsOneWidget);
+    });
+
+    double turns(WidgetTester tester) => tester
+        .widget<RotationTransition>(
+          find.descendant(
+            of: find.byKey(LibraryMoreCities.toggleKey),
+            matching: find.byType(RotationTransition),
+          ),
+        )
+        .turns
+        .value;
+
+    testWidgets('der Pfeil dreht sich in 200 ms', (tester) async {
+      await pumpShelf(tester, volumes: <LibraryVolume>[], more: more);
+      await tester.tap(find.byKey(LibraryMoreCities.toggleKey));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(turns(tester), inExclusiveRange(0, 0.5));
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(turns(tester), 0.5);
+    });
+
+    testWidgets('mit reduzierter Bewegung springt er', (tester) async {
+      await pumpShelf(
+        tester,
+        volumes: <LibraryVolume>[],
+        more: more,
+        reducedMotion: true,
+      );
+      await tester.tap(find.byKey(LibraryMoreCities.toggleKey));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 1));
+      expect(turns(tester), 0.5);
+    });
+
+    for (final double scale in <double>[1, 2, 2.3]) {
+      testWidgets('kein Wort bricht, nichts unter 11 Pixeln, Schrift $scale, '
+          '320 breit, dunkel', (tester) async {
+        await pumpShelf(
+          tester,
+          volumes: <LibraryVolume>[volumeWith(cityKey: 'muenchen')],
+          more: more,
+          width: 320,
+          textScale: scale,
+          theme: FactTheme.dark(),
+        );
+        await tester.tap(find.byKey(LibraryMoreCities.toggleKey));
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+        expect(wordsBrokenApart(), isEmpty);
+        expect(textsSmallerThan(11), isEmpty);
+      });
+    }
   });
 }

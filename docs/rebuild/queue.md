@@ -46,7 +46,9 @@ Legende: `[ ]` offen, `[~]` in Arbeit, `[x]` fertig (PR offen oder gemergt),
 - E2 Nähe: 150 m bleibt Hinweis „in der Nähe", gesammelt wird ab 50 m und bei
   GPS-Genauigkeit ≤ 30 m, wie der Server prüft. Die App zeigt die Restdistanz.
 - E3 Version 1 ohne Gruppen-Jagd, Teams, Touren, KI-Guide, Kommentare,
-  Bewertungen, Rallye. Bleiben im Plan, nach v1.
+  Bewertungen, Rallye. Bleiben im Plan, nach v1. **Geändert am 23.12.2026:**
+  Janek will alles jetzt gebaut haben (P124 bis P131). Ob ein Teil schon in den
+  ersten Store-Stand kommt, entscheidet er am Ende.
 - E4 **Geändert am 16.12.2026:** Testdaten dürfen in die Produktion, als
   löschbare Teststadt (P45). Kein eigenes Testprojekt.
 - E5 Docker Desktop auf Janeks Rechner, Migrationen werden lokal getestet.
@@ -483,9 +485,10 @@ und Dairen und nie im Repository. Reihenfolge nach Vorlaufzeit.
 - [x] **P119 Vergleich mit dem Prototyp** (Janek, 23.12.2026). Erledigt am 23.12.2026
   (`docs/rebuild/p119-vergleich-prototyp.md`, 56 Bildpaare). Der Grundstil stimmt, fünf
   Stellen sind deutlich anders, weil Teile der App auf dem Stand vom Juli blieben.
-- [ ] **P123 App an den Prototyp angleichen** (Funde aus P119, E-348 bis E-350). In Arbeit,
-  drei Teile: a Reisebuch, b Profil, Kiosk und Anmeldung, c Spielen, Karte und Geschichte
-  des Tages.
+- [x] **P123 App an den Prototyp angeglichen** (Funde aus P119, E-348 bis E-350). Erledigt am
+  23.12.2026, drei Teile: `p123a-reisebuch.md`, `p123b-profil-und-anmeldung.md`,
+  `p123c-spielen-und-karte.md`. Am Gerät noch anzusehen: Höhe der Figur auf der Karte,
+  die neuen Bewegungen, „№“ auf den Buchrücken. Offen: J132 bis J135.
 - [x] **P120 Überall „Coins“ und die letzten Umbrüche** (J113, J124, E-339, E-341, E-346,
   E-347). Erledigt am 23.12.2026 (`docs/rebuild/p120-coins-und-umbrueche.md`). Offen:
   E-348 bis E-350.
@@ -499,6 +502,30 @@ und Dairen und nie im Repository. Reihenfolge nach Vorlaufzeit.
   hängen bleiben und was technisch fehlt. Schwere Funde gleich beheben und nachtesten.
   Danach eine Anleitung für den Test auf dem echten Handy. Was an Dairen hängt (Mailversand,
   Löschen des Kontos, Fußweg und Adresssuche), folgt in einer kurzen zweiten Runde.
+- [ ] **P124 bis P131 Alles, was der Prototyp noch voraus hat** (Janek, 23.12.2026).
+  Regeln für diese Pakete:
+  - Ablauf je Teil: Prototyp ausprobieren und Logikfehler suchen, Plan kritisch
+    durchfragen, in kleinen Paketen testgetrieben bauen, am Ende gegenlesen. Grundlage
+    sind die Skills von Matt Pocock (domain-modeling, codebase-design, grilling, tdd).
+  - Jeder Teil hat einen Schalter und ist im Store-Stand aus, bis Janek ihn einschaltet.
+  - Migrationen dafür kommen **nicht** nach `main`, solange Dairen sie nicht abgenommen
+    hat, weil `main` live geht. Sie liegen als eigener PR-Entwurf je Teil bei ihm.
+  - Neue Pakete, laufende Kosten und neue personenbezogene Daten gehen vorher an Janek.
+- [x] **P124 Schalter für neue Teile.** `lib/app/new_features/new_features.dart`, beim Bauen
+  mit `--dart-define=NEW_FEATURES=…`, ab Werk alles aus.
+- [ ] **P125 Rundgang** (Schritte 41 bis 44). Plan `nv1-rundgang.md`, Fälle und Tests
+  `nv1-rundgang-faelle.md`. RG1 bis RG4 im Bau. RG10 und RG11 warten auf D40, D41.
+- [ ] **P126 Rallye und Spielen mit Freunden** (Schritt 40). Plan `nv1-rallye.md`, Fälle und
+  Tests `nv1-rallye-faelle.md`. R1 und R2 im Bau, danach R3 bis R7. Server: D42 bis D45, D51.
+- [ ] **P127 Fotos im Creator, Bildrätsel** (D23, J58, J128). Plan `nv1-fotos.md`, Fälle
+  `nv1-fotos-faelle.md`. F4 und F5 baubar, F6 bis F8 warten auf J149. Server: D46, D47.
+- [ ] **P128 Damals/Heute** (Schritt 24, J50, D4). F1 bis F3 im Bau.
+- [ ] **P129 Kommentare und Herzen** (Schritt 23). Plan `nv1-kommentare-und-guide.md`, Fälle
+  `nv1-kommentare-faelle.md`. a bis e im Bau. Server: D48.
+- [ ] **P130 Ortsfragen an eine KI** (E-83). Derselbe Plan. a und b baubar, c kostet Geld und
+  braucht Janeks Ja (J155). Server: D49.
+- [ ] **P131 Restliste** (`nv1-restliste.md`): Audio-Hilfe, Mini-Player, Fehlerseite,
+  Kiosk-Hinweis, Tagesgeschichte als Bild. Gehört zu Version 1. Im Bau, außer c und g.
 - [x] **P117 Konto, Funkloch, Zurück-Taste** (E-330, E-331, E-336, E-338, J111, J112,
   J115, J116). Erledigt am 23.12.2026 (`docs/rebuild/p117-konto-und-funkloch.md`). Die
   Mailvorlagen gelten erst, wenn Dairen sie einträgt. Offen: E-339 bis E-341, J119 bis J122.

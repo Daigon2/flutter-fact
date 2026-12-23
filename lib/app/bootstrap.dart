@@ -11,6 +11,7 @@ import 'package:fact_app/app/kiosk/kiosk_effects_composition.dart';
 import 'package:fact_app/app/launch/launch_veil.dart';
 import 'package:fact_app/app/licenses/bundled_licenses.dart';
 import 'package:fact_app/app/moderation/moderation_composition.dart';
+import 'package:fact_app/app/new_features/new_features.dart';
 import 'package:fact_app/app/onboarding/key_value_tour_store.dart';
 import 'package:fact_app/app/onboarding/onboarding_providers.dart';
 import 'package:fact_app/app/startup_failure_app.dart';
@@ -30,6 +31,7 @@ import 'package:fact_app/features/collection/application/collect_fact_service.da
 import 'package:fact_app/features/collection/application/library_kiosk_look.dart';
 import 'package:fact_app/features/collection/application/library_providers.dart';
 import 'package:fact_app/features/collection/data/repositories/key_value_last_city_count_store.dart';
+import 'package:fact_app/features/collection/data/repositories/key_value_last_read_store.dart';
 import 'package:fact_app/features/collection/data/repositories/supabase_collection_repository.dart';
 import 'package:fact_app/features/creator/application/creator_providers.dart';
 import 'package:fact_app/features/creator/application/place_search_providers.dart';
@@ -174,6 +176,10 @@ Future<void> bootstrap({
   // derselben Marke.
   final Stopwatch launchClock = Stopwatch()..start();
   WidgetsFlutterBinding.ensureInitialized();
+
+  // P124: ein Tippfehler in `NEW_FEATURES` soll hier auffallen und nicht erst
+  // dort, wo jemand den ersten Schalter liest.
+  newFeaturesOf(newFeatureNames);
 
   // P95: Schriften und three.js auf der Lizenzseite.
   registerBundledLicenses();
@@ -450,6 +456,7 @@ List<Override> productionOverrides({
     lastCityCountStoreProvider.overrideWithValue(
       KeyValueLastCityCountStore(preferences),
     ),
+    lastReadStoreProvider.overrideWithValue(KeyValueLastReadStore(preferences)),
     levelUpSeenStoreProvider.overrideWithValue(
       KeyValueLevelUpSeenStore(preferences),
     ),

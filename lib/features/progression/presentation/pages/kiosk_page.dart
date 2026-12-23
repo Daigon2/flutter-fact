@@ -1,10 +1,12 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:fact_app/core/localization/app_language.dart';
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
+import 'package:fact_app/core/widgets/css_gradient_geometry.dart';
 import 'package:fact_app/features/progression/application/kiosk_providers.dart';
 import 'package:fact_app/features/progression/application/progress_providers.dart';
 import 'package:fact_app/features/progression/domain/kiosk.dart';
@@ -71,6 +73,9 @@ class KioskPage extends ConsumerStatefulWidget {
 
   /// Schlüssel des Hauptknopfs im Kaufblatt.
   static const Key sheetActionKey = ValueKey<String>('kiosk-sheet-action');
+
+  /// Schlüssel der Bühne mit der Figur, für Tests (P123).
+  static const Key figureStageKey = Key('kiosk-figure-stage');
 
   /// Schlüssel der Zeile unter den Reitern, für Tests (P44c).
   static const Key categorySubKey = ValueKey<String>('kiosk-category-sub');
@@ -205,8 +210,11 @@ class _KioskPageState extends ConsumerState<KioskPage> {
     final int level = catalog.level ?? 1;
     return <Widget>[
       // Reiter, `role="tablist"`, `:726-741`.
+      // Ohne Abschneiden am Seitenrand laufen die Reiter bis an die Kante des
+      // Bildschirms, wie mit `margin: 0 -16px` in der Quelle.
       SingleChildScrollView(
         scrollDirection: Axis.horizontal,
+        clipBehavior: Clip.none,
         child: Row(
           spacing: 6,
           children: <Widget>[
@@ -231,12 +239,12 @@ class _KioskPageState extends ConsumerState<KioskPage> {
         strings.text(category.subKey),
         key: KioskPage.categorySubKey,
         style: FactTypography.bodyText.copyWith(
-          fontSize: 13,
-          height: 1.4,
+          fontSize: 14,
+          height: 1.45,
           color: colors.ink3Text,
         ),
       ),
-      const SizedBox(height: 12),
+      const SizedBox(height: 10),
       if (category.showsFigure) ...<Widget>[
         _FigureStage(
           figure: widget.figure,
@@ -526,10 +534,7 @@ class _Header extends StatelessWidget {
             ),
             if (coins case final int n)
               Semantics(
-                label: strings.text(
-                  'kiosk.balanceAria',
-                  params: <String, String>{'n': '$n'},
-                ),
+                label: strings.plural('kiosk.coinAria', n),
                 excludeSemantics: true,
                 liveRegion: true,
                 child: Container(
@@ -912,52 +917,137 @@ class _FigureStage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final Widget? figure3d = this.figure3d;
-    return ExcludeSemantics(
-      child: Container(
-        height: 150,
-        decoration: BoxDecoration(
-          borderRadius: const BorderRadius.all(Radius.circular(22)),
-          border: Border.all(color: colors.border2),
-          gradient: const RadialGradient(
-            center: Alignment(0, -0.24),
-            radius: 0.9,
-            colors: <Color>[Color(0xF2FFECBE), Color(0x2EF5C518)],
-          ),
-        ),
-        // P44c: die 3D-Figur im Seitenverhältnis des Kartenmarkers (72 zu
-        // 100), sonst steht sie gestaucht.
-        child: figure3d != null
-            ? Center(child: SizedBox(width: 104, height: 144, child: figure3d))
-            : Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                spacing: 8,
-                children: <Widget>[
-                  Text(
-                    figure,
-                    textScaler: TextScaler.noScaling,
-                    style: const TextStyle(fontSize: 64),
-                  ),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    spacing: 6,
-                    children: <Widget>[
-                      for (final Color c in worn)
-                        Container(
-                          width: 16,
-                          height: 16,
-                          decoration: BoxDecoration(
-                            color: c,
-                            shape: BoxShape.circle,
-                            border: Border.all(color: const Color(0xFFFFFFFF)),
+    return Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 340),
+        child: _Stage(
+          key: KioskPage.figureStageKey,
+          height: 290,
+          colors: colors,
+          // P44c: die 3D-Figur im Seitenverhältnis des Kartenmarkers (72 zu
+          // 100), sonst steht sie gestaucht.
+          child: figure3d != null
+              ? SizedBox(width: 197, height: 274, child: figure3d)
+              : Column(
+                  mainAxisSize: MainAxisSize.min,
+                  spacing: 8,
+                  children: <Widget>[
+                    Text(
+                      figure,
+                      textScaler: TextScaler.noScaling,
+                      style: const TextStyle(fontSize: 64),
+                    ),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      spacing: 6,
+                      children: <Widget>[
+                        for (final Color c in worn)
+                          Container(
+                            width: 16,
+                            height: 16,
+                            decoration: BoxDecoration(
+                              color: c,
+                              shape: BoxShape.circle,
+                              border: Border.all(
+                                color: const Color(0xFFFFFFFF),
+                              ),
+                            ),
                           ),
-                        ),
-                    ],
-                  ),
-                ],
-              ),
+                      ],
+                    ),
+                  ],
+                ),
+        ),
       ),
     );
   }
+}
+
+/// Die Bühne der Figur, `screen-profil.jsx:357-370`: ein warmer Schein und ein
+/// roter Schatten unter den Füßen, damit sie nicht im Leeren steht. Im Kiosk
+/// 290 Pixel hoch, im Kaufblatt 220 (P123, vorher 150).
+class _Stage extends StatelessWidget {
+  const _Stage({
+    required this.height,
+    required this.colors,
+    required this.child,
+    super.key,
+  });
+
+  final double height;
+  final FactColors colors;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
+    child: LayoutBuilder(
+      builder: (BuildContext context, BoxConstraints constraints) {
+        final double width = constraints.maxWidth;
+        final bool isSmall = height < 290;
+        // `radial-gradient(ellipse 70% 60% at 50% 38%, …)`. Flutter misst den
+        // Radius an der kürzeren Seite und kennt nur Kreise.
+        final double rx = 0.7 * width;
+        final double ry = 0.6 * height;
+        const Alignment light = Alignment(0, -0.24);
+        final Size shadow = Size(width * 0.58, isSmall ? 26 : 38);
+        const Alignment shadowLight = Alignment(0, -0.2);
+        final ({double x, double y}) shadowRadii =
+            cssFarthestCornerEllipseRadii(center: shadowLight, box: shadow);
+        return Container(
+          height: height,
+          width: width,
+          decoration: BoxDecoration(
+            borderRadius: const BorderRadius.all(Radius.circular(22)),
+            border: Border.all(color: colors.border2),
+            gradient: RadialGradient(
+              center: light,
+              radius: rx / math.min(width, height),
+              colors: const <Color>[
+                Color(0xF2FFECBE),
+                Color(0x2EF5C518),
+                Color(0x14E8380D),
+              ],
+              stops: const <double>[0, 0.6, 1],
+              transform: EllipticalGradientScale(
+                center: light,
+                scaleY: ry / rx,
+              ),
+            ),
+          ),
+          child: Stack(
+            alignment: Alignment.center,
+            children: <Widget>[
+              Positioned(
+                bottom: isSmall ? 10 : 18,
+                width: shadow.width,
+                height: shadow.height,
+                child: DecoratedBox(
+                  decoration: ShapeDecoration(
+                    shape: const OvalBorder(),
+                    gradient: RadialGradient(
+                      center: shadowLight,
+                      radius: shadowRadii.x / shadow.shortestSide,
+                      transform: EllipticalGradientScale(
+                        center: shadowLight,
+                        scaleY: shadowRadii.y / shadowRadii.x,
+                      ),
+                      colors: const <Color>[
+                        Color(0x4DE8380D),
+                        Color(0x1AE8380D),
+                        Color(0x00E8380D),
+                      ],
+                      stops: const <double>[0, 0.6, 0.72],
+                    ),
+                  ),
+                ),
+              ),
+              child,
+            ],
+          ),
+        );
+      },
+    ),
+  );
 }
 
 /// Das Kaufblatt mit Anprobe, `screen-profil.jsx:791-841` und
@@ -1032,18 +1122,11 @@ class _BuySheet extends ConsumerWidget {
     } else if (failure != null) {
       status = _failureText(strings, failure, item);
     } else if (missing > 0) {
-      status = strings.plural(
-        'kiosk.missing',
-        (missing / coinsPerStory).ceil(),
-        params: <String, String>{'coins': '$missing'},
-      );
+      status = _missingText(strings, missing);
     } else if (coins == null) {
       status = strings.text('kiosk.balanceUnknown');
     } else {
-      status = strings.text(
-        'kiosk.balanceLine',
-        params: <String, String>{'n': '$coins'},
-      );
+      status = strings.plural('kiosk.coinLine', coins);
     }
 
     final String? action;
@@ -1177,6 +1260,16 @@ class _BuySheet extends ConsumerWidget {
     );
   }
 
+  /// Was fehlt, und wie viele Geschichten das sind. Genau ein Coin steht in
+  /// der Einzahl (E-350); dann fehlt auch genau eine Geschichte.
+  String _missingText(AppStrings strings, int missing) => missing == 1
+      ? strings.text('kiosk.missingOne')
+      : strings.plural(
+          'kiosk.missing',
+          (missing / coinsPerStory).ceil(),
+          params: <String, String>{'coins': '$missing'},
+        );
+
   String _failureText(
     AppStrings strings,
     KioskFailure failure,
@@ -1186,13 +1279,9 @@ class _BuySheet extends ConsumerWidget {
       'kiosk.priceChanged',
       params: <String, String>{'n': '${price ?? item.price}'},
     ),
-    KioskNotEnoughCoins(:final int? balance) => strings.plural(
-      'kiosk.missing',
-      ((item.price - (balance ?? 0)).clamp(1, item.price) / coinsPerStory)
-          .ceil(),
-      params: <String, String>{
-        'coins': '${(item.price - (balance ?? 0)).clamp(1, item.price)}',
-      },
+    KioskNotEnoughCoins(:final int? balance) => _missingText(
+      strings,
+      (item.price - (balance ?? 0)).clamp(1, item.price),
     ),
     KioskLevelRequired(:final int? level) => strings.text(
       'kiosk.levelLockLong',
@@ -1237,6 +1326,20 @@ class _TryOn extends StatelessWidget {
   Widget build(BuildContext context) {
     final FactColors colors = context.factColors;
     final Widget? figure3d = this.figure3d;
+    // P44c: die 3D-Figur mit dem Teil, wenn eine da ist, auf derselben Bühne
+    // wie im Kiosk, nur kleiner (`size={[180, 220]}`, P123).
+    if (figure3d != null && kioskFigureSlots.contains(item.slot)) {
+      return Center(
+        child: SizedBox(
+          width: 180,
+          child: _Stage(
+            height: 220,
+            colors: colors,
+            child: SizedBox(width: 151, height: 210, child: figure3d),
+          ),
+        ),
+      );
+    }
     final KioskLook? look = this.look;
     final Color? from = look?.from;
     final Color? to = look?.to;
@@ -1301,12 +1404,6 @@ class _TryOn extends StatelessWidget {
         look?.glyph ?? kioskSlotGlyph(item.slot),
         textScaler: TextScaler.noScaling,
         style: TextStyle(fontSize: 56, color: look?.color),
-      ),
-      // P44c: die 3D-Figur mit dem Teil, wenn eine da ist.
-      _ when figure3d != null => SizedBox(
-        width: 116,
-        height: 160,
-        child: figure3d,
       ),
       _ => Stack(
         clipBehavior: Clip.none,

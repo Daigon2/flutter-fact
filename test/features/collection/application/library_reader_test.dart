@@ -1,3 +1,4 @@
+import 'package:fact_app/features/collection/application/library_categories.dart';
 import 'package:fact_app/features/collection/application/library_reader.dart';
 import 'package:fact_app/features/facts/domain/entities/fact.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_city.dart';
@@ -28,7 +29,7 @@ void main() {
       final List<Fact> order = libraryReaderOrder(
         facts: <Fact>[factWith(id: 1), factWith(id: 2), factWith(id: 3)],
         cityKey: 'muenchen',
-        collected: <int>{1, 3},
+        collected: <int>[1, 3],
       );
 
       expect(
@@ -46,78 +47,100 @@ void main() {
           factWith(id: 3),
         ],
         cityKey: 'muenchen',
-        collected: <int>{1, 2, 3},
+        collected: <int>[1, 2, 3],
       );
 
       expect(order.map((Fact f) => f.id.value), <int>[1, 3]);
     });
 
-    test('sortiert aufsteigend nach Kennung, unabhängig von der Eingabe', () {
+    test('im Kapitel gilt die Folge des Sammelns, nicht die Nummer', () {
       final List<Fact> order = libraryReaderOrder(
         facts: <Fact>[factWith(id: 412), factWith(id: 7), factWith(id: 99)],
         cityKey: 'muenchen',
-        collected: <int>{7, 99, 412},
+        collected: <int>[99, 412, 7],
+      );
+
+      expect(order.map((Fact f) => f.id.value), <int>[99, 412, 7]);
+    });
+
+    test('J130: die ganze Stadt, Kapitel nach Kapitel', () {
+      final List<Fact> order = libraryReaderOrder(
+        facts: <Fact>[
+          factWith(id: 1, category: 'kirche'),
+          factWith(id: 2, category: 'myth'),
+          factWith(id: 3),
+          factWith(id: 4, category: 'myth'),
+          factWith(id: 5),
+          factWith(id: 6, category: 'gibt-es-nicht'),
+        ],
+        cityKey: 'muenchen',
+        // Zuerst gesammelt ist nicht vorn: das Kapitel geht vor.
+        collected: <int>[6, 4, 1, 5, 2, 3],
       );
 
       expect(
         order.map((Fact f) => f.id.value),
-        <int>[7, 99, 412],
-        reason:
-            'Die Folge im Buch ist die der Datenbank und nicht die des '
-            'Sammelns.',
+        <int>[5, 3, 4, 2, 1, 6],
+        reason: 'Geschichte, Mythos, Kirche, dann Weitere.',
       );
-    });
-
-    test('ohne Kapitel bleibt der ganze Band in der Folge', () {
-      final List<Fact> order = libraryReaderOrder(
-        facts: <Fact>[
-          factWith(id: 1),
-          factWith(id: 2, category: 'myth'),
-        ],
-        cityKey: 'muenchen',
-        collected: <int>{1, 2},
-      );
-
-      expect(order.map((Fact f) => f.id.value), <int>[1, 2]);
-    });
-
-    test('mit Kapitel bleibt nur dessen Kategorie', () {
-      final List<Fact> order = libraryReaderOrder(
-        facts: <Fact>[
-          factWith(id: 1),
-          factWith(id: 2, category: 'myth'),
-          factWith(id: 3),
-        ],
-        cityKey: 'muenchen',
-        collected: <int>{1, 2, 3},
-        categoryKey: 'hist',
-      );
-
-      expect(order.map((Fact f) => f.id.value), <int>[1, 3]);
     });
 
     test('Natur steht im Kapitel Geografie', () {
-      // Verglichen wird nach `libraryCategoryKeyOf` und nicht nach der rohen
-      // Kennung, sonst zählt das Kapitel einen Fakt, den man beim Blättern
-      // nicht findet.
       final List<Fact> order = libraryReaderOrder(
         facts: <Fact>[
-          factWith(id: 1, category: 'geo'),
-          factWith(id: 2, category: 'nat'),
+          factWith(id: 1, category: 'nat'),
+          factWith(id: 2, category: 'geo'),
+          factWith(id: 3, category: 'heute'),
         ],
         cityKey: 'muenchen',
-        collected: <int>{1, 2},
-        categoryKey: 'geo',
+        collected: <int>[3, 1, 2],
       );
 
-      expect(order.map((Fact f) => f.id.value), <int>[1, 2]);
+      expect(order.map((Fact f) => f.id.value), <int>[1, 2, 3]);
+    });
+
+    test('E-364: jedes Kapitel beginnt auf der Seite, die das '
+        'Inhaltsverzeichnis nennt', () {
+      final List<Fact> facts = <Fact>[
+        for (final (int index, String category) in <String>[
+          'kirche', 'hist', 'nat', 'fun', 'gibt-es-nicht', 'geo', //
+          'hist', 'arch', 'dark', 'fun', 'hist', 'heute',
+        ].indexed)
+          factWith(id: index + 1, category: category),
+      ];
+      final List<int> collected = <int>[12, 3, 9, 1, 11, 6, 5, 2, 10];
+      final List<Fact> order = libraryReaderOrder(
+        facts: facts,
+        cityKey: 'muenchen',
+        collected: collected,
+      );
+      final List<LibraryChapter> chapters = libraryChaptersOf(
+        facts: facts,
+        cityKey: 'muenchen',
+        collected: collected.toSet(),
+      );
+      final List<int> pages = libraryChapterStartPages(chapters);
+
+      expect(order, hasLength(9));
+      for (final (int i, LibraryChapter chapter) in chapters.indexed) {
+        final Fact? first = libraryChapterStartOf(order, chapter.categoryKey);
+        if (!chapter.isStarted) {
+          expect(first, isNull, reason: chapter.categoryKey);
+          continue;
+        }
+        expect(
+          libraryReaderPageOf(order: order, factId: first!.id.value)!.number,
+          pages[i],
+          reason: chapter.categoryKey,
+        );
+      }
     });
 
     test('eine Stadt ohne Gesammeltes hat eine leere Folge', () {
       final List<Fact> order = libraryReaderOrder(
         facts: <Fact>[factWith(id: 1)],
         cityKey: 'muenchen',
-        collected: <int>{},
+        collected: <int>[],
       );
 
       expect(order, isEmpty);
@@ -206,16 +229,20 @@ void main() {
     });
   });
 
-  group('LibraryReaderScope', () {
-    test('hat genau zwei Fälle', () {
-      // Ein dritter Zusammenhang wäre eine Produktentscheidung. Die Quelle
-      // kennt daneben `theme` für die thematischen Touren, und der verhält
-      // sich in der Sortierung wie `chapter`; ein eigener Fall wäre hier ohne
-      // Unterschied.
-      expect(LibraryReaderScope.values, <LibraryReaderScope>[
-        LibraryReaderScope.volume,
-        LibraryReaderScope.chapter,
-      ]);
+  group('libraryChapterStartOf', () {
+    test('nennt die erste Seite des Kapitels', () {
+      final List<Fact> order = <Fact>[
+        factWith(id: 9),
+        factWith(id: 4, category: 'nat'),
+        factWith(id: 2, category: 'geo'),
+      ];
+
+      expect(libraryChapterStartOf(order, 'geo')?.id.value, 4);
+      expect(libraryChapterStartOf(order, 'hist')?.id.value, 9);
+    });
+
+    test('ein Kapitel ohne Gesammeltes hat keine Seite', () {
+      expect(libraryChapterStartOf(<Fact>[factWith(id: 9)], 'myth'), isNull);
     });
   });
 }

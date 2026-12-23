@@ -2,6 +2,7 @@ import 'package:fact_app/core/async/detached_work.dart';
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/colors.dart';
+import 'package:fact_app/core/theme/readable_ink.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/primary_button.dart';
 import 'package:fact_app/features/progression/application/progress_providers.dart';
@@ -227,6 +228,13 @@ class _Answering extends ConsumerWidget {
       }
     }
 
+    final String submitLabel = strings.text(
+      session.isSubmitting
+          ? 'puzzle.checking'
+          : puzzle.form == PuzzleForm.counter
+          ? 'puzzle.tapDone'
+          : 'puzzle.answer',
+    );
     final String? message = session.failure != null
         ? puzzleFailureText(session.failure!, strings)
         : (session.result?.attemptsLeft ?? 0) > 0
@@ -242,20 +250,14 @@ class _Answering extends ConsumerWidget {
           onChanged: notifier.setDraft,
           onSubmitted: submit,
         ),
-        Opacity(
-          opacity: canSubmit ? 1 : 0.45,
-          child: PrimaryButton(
+        if (canSubmit)
+          PrimaryButton(
             key: PuzzleView.submitKey,
-            label: strings.text(
-              session.isSubmitting
-                  ? 'puzzle.checking'
-                  : puzzle.form == PuzzleForm.counter
-                  ? 'puzzle.tapDone'
-                  : 'puzzle.answer',
-            ),
-            onPressed: canSubmit ? submit : null,
-          ),
-        ),
+            label: submitLabel,
+            onPressed: submit,
+          )
+        else
+          _LockedSubmit(key: PuzzleView.submitKey, label: submitLabel),
         if (message != null) ...<Widget>[
           const SizedBox(height: 16),
           _Message(text: message, isError: true),
@@ -270,6 +272,49 @@ class _Answering extends ConsumerWidget {
         ),
         _SkipButton(onSkip: view.onSkip),
       ],
+    );
+  }
+}
+
+/// Der Knopf, solange es nichts abzugeben gibt, `submitDisabled`: grau und
+/// ohne Schatten. Die Schrift ist dunkler als in der Quelle, dort hat sie 30
+/// Prozent Deckkraft.
+class _LockedSubmit extends StatelessWidget {
+  const _LockedSubmit({required this.label, super.key});
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final FactColors colors = context.factColors;
+    final Color fill = Theme.of(context).brightness == Brightness.dark
+        ? const Color.fromRGBO(255, 255, 255, 0.08)
+        : const Color.fromRGBO(0, 0, 0, 0.08);
+    return Semantics(
+      button: true,
+      enabled: false,
+      container: true,
+      child: Container(
+        padding: const EdgeInsets.all(14),
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: fill,
+          borderRadius: const BorderRadius.all(
+            Radius.circular(PrimaryButton.cornerRadius),
+          ),
+        ),
+        child: Text(
+          label,
+          textAlign: TextAlign.center,
+          style: FactTypography.emphasis.copyWith(
+            fontSize: 16,
+            color: readableInkOn(
+              colors.ink3Text,
+              grounds: <Color>[Color.alphaBlend(fill, colors.surface)],
+            ),
+          ),
+        ),
+      ),
     );
   }
 }
