@@ -506,11 +506,9 @@ class LibraryCoverView extends ConsumerWidget {
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
             Flexible(
-              child: Text(
-                _backLabel(strings),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: _backStyle,
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(_backLabel(strings), style: _backStyle),
               ),
             ),
           ],

@@ -15,6 +15,7 @@ class LibraryWholeWordText extends StatelessWidget {
     this.text, {
     required this.style,
     this.textAlign,
+    this.textKey,
     super.key,
   });
 
@@ -27,35 +28,51 @@ class LibraryWholeWordText extends StatelessWidget {
   /// Die Ausrichtung, wie bei [Text].
   final TextAlign? textAlign;
 
+  /// Der Schlüssel des [Text] selbst.
+  final Key? textKey;
+
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (BuildContext context, BoxConstraints constraints) => Text(
       text,
+      key: textKey,
       textAlign: textAlign,
       style: style,
-      textScaler: _scalerFor(context, constraints.maxWidth),
-    ),
-  );
-
-  TextScaler _scalerFor(BuildContext context, double width) {
-    TextScaler scaler = MediaQuery.textScalerOf(context);
-    // Mehrere Schritte, weil die Laufweite nicht mit der Schrift schrumpft.
-    for (int step = 0; step < 6; step++) {
-      final double longest = longestWordWidth(
+      textScaler: libraryWholeWordScaler(
         context,
         text,
-        style,
-        textScaler: scaler,
-      );
-      if (longest <= width || width <= 0) {
-        break;
-      }
-      final double size = style.fontSize!;
-      // Ein Hauch weniger, sonst bricht die Rundung das Wort doch.
-      scaler = TextScaler.linear(
-        0.98 * scaler.scale(size) / size * width / longest,
-      );
+        style: style,
+        width: constraints.maxWidth,
+      ),
+    ),
+  );
+}
+
+/// Die Schriftgröße des Geräts, so weit zurückgenommen, dass das längste Wort
+/// von [text] in [style] auf [width] passt.
+TextScaler libraryWholeWordScaler(
+  BuildContext context,
+  String text, {
+  required TextStyle style,
+  required double width,
+}) {
+  TextScaler scaler = MediaQuery.textScalerOf(context);
+  // Mehrere Schritte, weil die Laufweite nicht mit der Schrift schrumpft.
+  for (int step = 0; step < 6; step++) {
+    final double longest = longestWordWidth(
+      context,
+      text,
+      style,
+      textScaler: scaler,
+    );
+    if (longest <= width || width <= 0) {
+      break;
     }
-    return scaler;
+    final double size = style.fontSize!;
+    // Ein Hauch weniger, sonst bricht die Rundung das Wort doch.
+    scaler = TextScaler.linear(
+      0.98 * scaler.scale(size) / size * width / longest,
+    );
   }
+  return scaler;
 }

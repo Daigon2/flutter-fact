@@ -24,12 +24,11 @@ List<String> wordsBrokenApart() {
       final List<TextBox> boxes = paragraph.getBoxesForSelection(
         TextSelection(baseOffset: word.start, extentOffset: word.end),
       );
-      // Zwei Zeilen heißt: ein Kasten beginnt unter dem Ende eines anderen.
-      final double top = boxes.fold(
-        double.infinity,
-        (double t, TextBox b) => b.bottom < t ? b.bottom : t,
-      );
-      if (boxes.any((TextBox b) => b.top >= top - 1)) {
+      // Zurück nach links heißt: nächste Zeile. Die Höhe taugt nicht als
+      // Zeichen, bei engem Zeilenabstand überlappen sich zwei Zeilen.
+      if (<int>[
+        for (int i = 1; i < boxes.length; i++) i,
+      ].any((int i) => boxes[i].left < boxes[i - 1].left)) {
         broken.add(word[0]!);
       }
     }

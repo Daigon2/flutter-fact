@@ -11,6 +11,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../../../support/app_fonts.dart';
 import '../../../../support/text_contrast.dart';
+import '../../../../support/text_layout.dart';
 
 /// Die Kopfkarte, `02_Frontend/app/screen-wallet.jsx:806-902`.
 void main() {
@@ -286,4 +287,24 @@ void main() {
       findsOneWidget,
     );
   });
+
+  // P123, E-361: große Schrift zerriss „Geschicht/en“ und „Städte/n“.
+  for (final double scale in <double>[1, 2, 2.3, 3]) {
+    for (final double width in <double>[390, 320]) {
+      for (final int? rank in <int?>[null, 12]) {
+        testWidgets('kein Wort bricht, Schrift $scale, $width breit, Platz '
+            '$rank', (tester) async {
+          await pumpCard(
+            tester,
+            size: Size(width, 1600),
+            textScale: scale,
+            rank: rank,
+          );
+          expect(tester.takeException(), isNull);
+          expect(wordsBrokenApart(), isEmpty);
+          expect(textsSmallerThan(11), isEmpty);
+        });
+      }
+    }
+  }
 }
