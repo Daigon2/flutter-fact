@@ -139,6 +139,8 @@ const List<PuzzleTypeLook> puzzleTypeLooks = <PuzzleTypeLook>[
     icon: '🔎',
     labelKey: 'puzzle.type.detail',
   ),
+  // Die Bildstelle (F5), so heißt sie in der Pipeline.
+  PuzzleTypeLook(type: 'hotspot', icon: '🎯', labelKey: 'puzzle.type.spot'),
 ];
 
 /// Die Einträge nach ihrem Typ-Wert.

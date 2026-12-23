@@ -64,6 +64,7 @@ void main() {
     test(
       'rät über den Gast-Weg, behält den Eintrag am Gerät und sieht die Auflösung',
       () async {
+        server.revealFactId = 41;
         final ProviderContainer c = container();
         final DailySessionState start = await open(c, guestKey);
         expect(start.phase, DailyPhase.ready);
@@ -81,6 +82,9 @@ void main() {
         expect(stored.operationId, 'op-1');
         expect(stored.recordedAt, DateTime.utc(2026, 12, 17, 9, 30));
         expect(stored.cityId, 'stadt-h');
+        // P131e: daran erkennt die Karte beim Sammeln, dass man die
+        // Geschichte schon aus dem Tagesrätsel kennt.
+        expect(stored.factId, 41);
       },
     );
 

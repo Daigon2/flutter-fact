@@ -22,12 +22,16 @@
 /// empty title for every beacon" (`02_Frontend/app/audio-player.jsx:347-348`).
 library;
 
-import 'dart:async';
-
+import 'package:fact_app/core/localization/app_language.dart';
+import 'package:fact_app/core/localization/app_strings.dart';
+import 'package:fact_app/core/localization/localization_providers.dart';
+import 'package:fact_app/features/facts/domain/entities/fact.dart';
+import 'package:fact_app/features/facts/domain/fact_prose.dart';
+import 'package:fact_app/features/facts/domain/spoken_fact_text.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_id.dart';
 import 'package:fact_app/features/settings/application/audio_settings_providers.dart';
-import 'package:fact_app/services/speech/speech_providers.dart';
 import 'package:fact_app/services/speech/speech_service.dart';
+import 'package:fact_app/services/speech/voice.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Das BCP-47-Kennzeichen für [languageCode].
@@ -49,10 +53,16 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 String speechLanguageTagFor(String languageCode) =>
     languageCode == 'en' ? 'en-GB' : 'de-DE';
 
-/// Welcher Fakt vorgelesen wird, und wie weit.
+/// Welche Geschichte vorgelesen wird, und wie weit.
 final class FactSpeechStatus {
   /// Erzeugt einen Zustand.
-  const FactSpeechStatus({this.factId, this.state = SpeechState.idle});
+  const FactSpeechStatus({
+    this.factId,
+    this.state = SpeechState.idle,
+    this.title = '',
+    this.inBook = false,
+    this.hasNext = false,
+  });
 
   /// Der Fakt, um den es geht, oder `null`, wenn noch keiner gelaufen ist.
   ///
@@ -62,8 +72,22 @@ final class FactSpeechStatus {
   /// einem anderen. Geleert wird es nur durch [FactSpeechNotifier.stop].
   final FactId? factId;
 
-  /// Was die Sprachausgabe tut.
+  /// Was die Sprachausgabe mit dieser Geschichte tut.
   final SpeechState state;
+
+  /// Der Titel in der Sprache, in der vorgelesen wird (P131b).
+  final String title;
+
+  /// Aus dem Reisebuch gestartet, mit den Geschichten der Stadt dahinter
+  /// (P131b). Dann gibt es „noch einmal“ und „nächste“, und am Ende bleibt
+  /// der Mini-Player dafür stehen.
+  final bool inBook;
+
+  /// Ob nach dieser noch eine Geschichte kommt.
+  final bool hasNext;
+
+  /// Ob es etwas zu bedienen gibt, also ob der Mini-Player zu sehen ist.
+  bool get isOpen => factId != null && state != SpeechState.idle;
 
   /// Ob [candidate] gerade gesprochen wird.
   bool isSpeaking(FactId candidate) =>
@@ -74,8 +98,13 @@ final class FactSpeechStatus {
       factId == candidate && state == SpeechState.paused;
 
   /// Eine Kopie mit geändertem Zustand.
-  FactSpeechStatus withState(SpeechState next) =>
-      FactSpeechStatus(factId: factId, state: next);
+  FactSpeechStatus withState(SpeechState next) => FactSpeechStatus(
+    factId: factId,
+    state: next,
+    title: title,
+    inBook: inBook,
+    hasNext: hasNext,
+  );
 
   /// **Wertgleichheit, und die ist hier nötig.** Ohne sie vergleicht Riverpods
   /// `defaultUpdateShouldNotify` zwei Instanzen mit `!=` und weckt jeden
@@ -86,10 +115,13 @@ final class FactSpeechStatus {
   bool operator ==(Object other) =>
       other is FactSpeechStatus &&
       other.factId == factId &&
-      other.state == state;
+      other.state == state &&
+      other.title == title &&
+      other.inBook == inBook &&
+      other.hasNext == hasNext;
 
   @override
-  int get hashCode => Object.hash(factId, state);
+  int get hashCode => Object.hash(factId, state, title, inBook, hasNext);
 
   @override
   String toString() => 'FactSpeechStatus($factId, ${state.name})';
@@ -101,37 +133,91 @@ final factSpeechProvider =
       FactSpeechNotifier.new,
     );
 
-/// Besitzer der Zuordnung „welcher Fakt läuft".
+/// Besitzer der Zuordnung „welche Geschichte läuft".
+///
+/// Überlebt den Wechsel der Seite (P131b, J15). Wer die Geschichte beendet,
+/// steht in `docs/rebuild/nv1-restliste.md`, Abschnitt 10: eine andere
+/// Geschichte ([stopUnless]), das ✕ im Mini-Player, und alles, was die App
+/// selbst beendet (`lib/app/shell/story_voice_guard.dart`).
 class FactSpeechNotifier extends Notifier<FactSpeechStatus> {
+  /// Was gerade vorgelesen wird, für „noch einmal“.
+  ({Fact fact, bool whole})? _current;
+
+  /// Die Geschichten der Stadt in der Reihenfolge des Buchs, oder leer.
+  List<Fact> _book = const <Fact>[];
+
+  /// Eine Ansage kam dazwischen, während die Geschichte angehalten war. Das
+  /// Gerät kennt die Stelle dann nicht mehr, „Weiter“ beginnt von vorn.
+  bool _lostPlace = false;
+
   @override
   FactSpeechStatus build() {
-    final StreamSubscription<SpeechState> subscription = ref
-        .watch(speechServiceProvider)
-        .stateUpdates()
-        .listen(_apply);
-    ref.onDispose(subscription.cancel);
+    ref.listen<VoiceStatus>(voiceProvider, _onVoice);
     return const FactSpeechStatus();
   }
 
-  /// Liest [text] für [factId] vor.
+  /// Liest [fact] vor, in der Sprache der App.
   ///
+  /// [whole] heißt mit allen Absätzen. Sonst kommen Titel und erster Absatz
+  /// ([spokenFactTeaser], G15), derselbe Schnitt wie auf dem Bildschirm.
+  ///
+  /// [book] sind die Geschichten der Stadt, wenn das Reisebuch vorliest.
+  ///
+  /// **Die Stimme folgt dem Text, nicht der App** (P39, [spokenFactVersion]):
+  /// ein Fakt ohne Übersetzung wird in einer englischen App deutsch und mit
+  /// deutscher Stimme gelesen, samt deutschem „Den Rest hörst du vor Ort.“.
+  Future<void> read(
+    Fact fact, {
+    required bool whole,
+    List<Fact> book = const <Fact>[],
+  }) {
+    final SpokenFactVersion version = spokenFactVersion(
+      fact,
+      languageCode: ref.read(appLanguageProvider).code,
+      fallbackLanguageCode: AppLanguage.fallback.code,
+    );
+    _current = (fact: fact, whole: whole);
+    _book = book;
+    return _say(
+      FactSpeechStatus(
+        factId: fact.id,
+        state: SpeechState.speaking,
+        title: factTextWithoutReferences(version.content.title),
+        inBook: book.isNotEmpty,
+        hasNext: _nextInBook() != null,
+      ),
+      text: whole
+          ? spokenFactText(version.content)
+          : spokenFactTeaser(
+              version.content,
+              restNote: AppStrings.of(
+                AppLanguage.fromCode(version.languageCode) ??
+                    AppLanguage.fallback,
+              ).text('audio.teaserRest'),
+            ),
+      languageTag: speechLanguageTagFor(version.languageCode),
+    );
+  }
+
   /// **Der Fakt wird vor dem Sprechen gesetzt**, nicht danach. Die
   /// Zustandsmeldung `speaking` kommt aus dem Plattformkanal und damit später;
   /// wäre der Fakt erst danach gesetzt, zeigte der Knopf für einen Wimpernschlag
   /// den falschen. Dieselbe Reihenfolge wie in der Quelle, die `currentFact`
   /// als erstes setzt (`audio-player.jsx:222`).
-  Future<void> speak({
-    required FactId factId,
+  Future<void> _say(
+    FactSpeechStatus next, {
     required String text,
     required String languageTag,
-  }) async {
-    state = FactSpeechStatus(factId: factId, state: SpeechState.speaking);
+  }) {
+    _lostPlace = false;
+    state = next;
     // Tempo und Stimme aus dem Profil (P61), das Tempo in der menschlichen
     // Einheit; umgerechnet wird erst im Adapter.
     final SpeechPreferences preferences = ref.read(speechPreferencesProvider);
-    await ref
-        .read(speechServiceProvider)
+    return ref
+        .read(voiceProvider.notifier)
         .speak(
+          owner: VoiceOwner.story,
           text: text,
           languageTag: languageTag,
           rate: preferences.rate,
@@ -139,56 +225,90 @@ class FactSpeechNotifier extends Notifier<FactSpeechStatus> {
         );
   }
 
-  /// Hält den laufenden Vortrag an.
-  Future<void> pause() => ref.read(speechServiceProvider).pause();
+  /// Hält die laufende Geschichte an.
+  Future<void> pause() async {
+    if (state.state == SpeechState.speaking) {
+      await ref.read(voiceProvider.notifier).pause();
+    }
+  }
 
-  /// Setzt den angehaltenen Vortrag fort.
-  Future<void> resume() => ref.read(speechServiceProvider).resume();
+  /// Setzt die angehaltene Geschichte fort.
+  Future<void> resume() async {
+    if (state.state != SpeechState.paused) {
+      return;
+    }
+    if (_lostPlace) {
+      await again();
+    } else {
+      await ref.read(voiceProvider.notifier).resume();
+    }
+  }
 
-  /// Beendet den Vortrag und vergisst den Fakt.
+  /// Liest dieselbe Geschichte von vorn, in der jetzigen Sprache der App.
+  Future<void> again() async {
+    if (_current case final current?) {
+      await read(current.fact, whole: current.whole, book: _book);
+    }
+  }
+
+  /// Liest die nächste Geschichte des Buchs. Nach der letzten passiert nichts.
+  Future<void> next() async {
+    if (_nextInBook() case final Fact fact) {
+      await read(fact, whole: true, book: _book);
+    }
+  }
+
+  Fact? _nextInBook() {
+    final FactId? current = _current?.fact.id;
+    final int at = _book.indexWhere((Fact fact) => fact.id == current);
+    return at < 0 || at + 1 >= _book.length ? null : _book[at + 1];
+  }
+
+  /// Beendet die Geschichte und vergisst den Fakt.
   ///
   /// Der einzige Weg, auf dem [FactSpeechStatus.factId] wieder `null` wird,
   /// siehe die Begründung dort.
   Future<void> stop() async {
+    _forget();
+    if (ref.read(voiceProvider).owner == VoiceOwner.story) {
+      await ref.read(voiceProvider.notifier).stop();
+    }
+  }
+
+  void _forget() {
+    _current = null;
+    _book = const <Fact>[];
+    _lostPlace = false;
     state = const FactSpeechStatus();
-    await ref.read(speechServiceProvider).stop();
   }
 
-  /// Beendet den Vortrag, **wenn er zu [factId] gehört** (P39).
+  /// Beendet die Geschichte, **wenn eine andere aufgeschlagen wird**.
   ///
-  /// Für das Verlassen der Akte. Die Quelle beendet dort nichts, weil ihr
-  /// Mini-Player ein ✕ hat (`mini-player.jsx:67`); der Platz dafür ist hier
-  /// leer (`MiniPlayerSlot`), und ohne Beenden liefe der Vortrag ohne jeden
-  /// Knopf weiter.
-  ///
-  /// **Nur der eigene Fakt**, das Gegenstück zu `stopIfOther` der Quelle
-  /// (`audio-player.jsx:290-293`): öffnet die App gleich den nächsten Fakt,
-  /// ist dessen Vortrag schon gestartet, wenn die alte Seite entsorgt wird.
-  /// Ohne die Prüfung würgte ihr Abschied den neuen ab.
-  ///
-  /// Ohne laufenden oder angehaltenen Vortrag passiert nichts, und nach dem
-  /// Entsorgen auch nicht: die Akte ruft das aus ihrem `dispose`, und beim
-  /// Abbau der App ist der Container dann schon fort.
-  Future<void> stopFor(FactId factId) async {
-    if (!ref.mounted) {
-      return;
+  /// `stopIfOther` der Quelle (`audio-player.jsx:290-293`), für Akte und
+  /// Buchseite. Dieselbe Geschichte läuft weiter.
+  Future<void> stopUnless(FactId shown) async {
+    if (ref.mounted && state.isOpen && state.factId != shown) {
+      await stop();
     }
-    if (state.factId != factId || state.state == SpeechState.idle) {
-      return;
-    }
-    await stop();
   }
 
-  /// Nimmt eine Zustandsmeldung des Dienstes an.
-  ///
-  /// Die Prüfung auf `ref.mounted` ist dieselbe wie in
-  /// `UserLocationNotifier._apply` und aus demselben Grund: der Strom kommt
-  /// von außen, und eine schon eingereihte Ausgabe nach dem Entsorgen ließe
-  /// `state =` mit „Cannot use the Ref ... after it has been disposed" werfen.
-  void _apply(SpeechState next) {
-    if (!ref.mounted) {
+  void _onVoice(VoiceStatus? previous, VoiceStatus next) {
+    if (next.owner == VoiceOwner.story) {
+      state = state.withState(switch (next.state) {
+        // Ohne Buch gibt es nach dem Ende nichts mehr zu bedienen.
+        SpeechState.finished when !state.inBook => SpeechState.idle,
+        final SpeechState same => same,
+      });
       return;
     }
-    state = state.withState(next);
+    if (previous?.owner != VoiceOwner.story) {
+      return;
+    }
+    if (next.owner == VoiceOwner.announcement &&
+        state.state == SpeechState.paused) {
+      _lostPlace = true;
+    } else if (next.owner == null || state.state == SpeechState.speaking) {
+      _forget();
+    }
   }
 }

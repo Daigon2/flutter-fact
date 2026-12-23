@@ -68,6 +68,7 @@ import 'package:fact_app/features/progression/application/progress_providers.dar
 import 'package:fact_app/features/progression/data/key_value_last_standing_store.dart';
 import 'package:fact_app/features/progression/domain/entities/progress_snapshot.dart';
 import 'package:fact_app/features/puzzles/application/puzzle_providers.dart';
+import 'package:fact_app/features/puzzles/domain/repositories/picture_puzzle_repository.dart';
 import 'package:fact_app/features/settings/application/appearance_providers.dart';
 import 'package:fact_app/features/settings/application/audio_mode_providers.dart';
 import 'package:fact_app/features/settings/application/audio_settings_providers.dart';
@@ -409,6 +410,40 @@ void main() {
 
       expect(
         () => container.read(puzzleRepositoryProvider),
+        throwsA(
+          isA<Object>().having(
+            (error) => error.toString(),
+            'toString',
+            contains('Supabase ist nicht konfiguriert'),
+          ),
+        ),
+      );
+    });
+
+    test('Bildrätsel kommen nur mit eingeschaltetem Schalter (F4)', () {
+      PicturePuzzleRepository read(Set<NewFeature> on) {
+        final container = ProviderContainer(
+          overrides: [
+            ..._overrides(),
+            newFeaturesProvider.overrideWithValue(on),
+            supabaseConfigProvider.overrideWithValue(
+              const SupabaseConfig(url: '', publishableKey: ''),
+            ),
+          ],
+        );
+        addTearDown(container.dispose);
+        return container.read(picturePuzzleRepositoryProvider);
+      }
+
+      expect(
+        read(<NewFeature>{
+          for (final NewFeature feature in NewFeature.values)
+            if (feature != NewFeature.picturePuzzles) feature,
+        }),
+        same(noPicturePuzzles),
+      );
+      expect(
+        () => read(<NewFeature>{NewFeature.picturePuzzles}),
         throwsA(
           isA<Object>().having(
             (error) => error.toString(),

@@ -71,6 +71,7 @@ import 'package:fact_app/features/collection/presentation/widgets/library_reader
 import 'package:fact_app/features/collection/presentation/widgets/library_saved_section.dart';
 import 'package:fact_app/features/collection/presentation/widgets/library_shelf_view.dart';
 import 'package:fact_app/features/facts/application/fact_providers.dart';
+import 'package:fact_app/features/facts/application/fact_speech_providers.dart';
 import 'package:fact_app/features/facts/application/read_days_providers.dart';
 import 'package:fact_app/features/facts/domain/entities/fact.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_id.dart';
@@ -258,10 +259,25 @@ class _CollectionPageState extends ConsumerState<CollectionPage> {
 
   @override
   Widget build(BuildContext context) {
+    ref.listen<FactSpeechStatus>(factSpeechProvider, _followVoice);
     _pageOpen = false;
     final Widget shown = _shown(context);
     _reportReading(_pageOpen);
     return shown;
+  }
+
+  /// „Nächste“ im Mini-Player blättert um, solange die Seite offen liegt, die
+  /// gerade vorgelesen wurde (P131b). In der Quelle bleibt die alte Seite
+  /// stehen, und die Stimme liest etwas anderes, als dort steht.
+  void _followVoice(FactSpeechStatus? previous, FactSpeechStatus next) {
+    final FactId? spoken = next.factId;
+    if (_view == _LibraryView.reader &&
+        next.inBook &&
+        spoken != null &&
+        spoken != previous?.factId &&
+        previous?.factId?.value == _readerFactId) {
+      setState(() => _readerFactId = spoken.value);
+    }
   }
 
   /// Ob dieser Bildaufbau eine Buchseite zeigt. [_view] allein sagt es nicht:
@@ -533,6 +549,12 @@ class _CollectionPageState extends ConsumerState<CollectionPage> {
       if (!mounted) {
         return;
       }
+      // P131b: Blättern beendet die vorige Geschichte, `stopIfOther` in
+      // `screen-wallet.jsx:1238`.
+      reportDetached(
+        ref.read(factSpeechProvider.notifier).stopUnless(FactId(factId)),
+        origin: 'collection.reader.other_story',
+      );
       reportDetached(
         ref.read(readDaysProvider.notifier).markRead(),
         origin: 'collection.reader.read',

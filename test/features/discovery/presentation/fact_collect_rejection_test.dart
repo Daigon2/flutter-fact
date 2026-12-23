@@ -1,4 +1,5 @@
 import 'package:fact_app/core/localization/app_language.dart';
+import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/app_strings_supplement.dart';
 import 'package:fact_app/core/localization/language_preference_store.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
@@ -8,6 +9,9 @@ import 'package:fact_app/features/collection/domain/entities/collect_attempt.dar
 import 'package:fact_app/features/collection/domain/entities/collect_outcome.dart';
 import 'package:fact_app/features/collection/domain/failures/collect_failure.dart';
 import 'package:fact_app/features/collection/domain/repositories/collection_repository.dart';
+import 'package:fact_app/features/daily/application/daily_providers.dart';
+import 'package:fact_app/features/daily/domain/entities/daily_story.dart';
+import 'package:fact_app/features/daily/domain/repositories/daily_repository.dart';
 import 'package:fact_app/features/discovery/presentation/fact_collect_booking.dart';
 import 'package:fact_app/features/progression/application/progress_providers.dart';
 import 'package:fact_app/features/progression/domain/entities/progress_snapshot.dart';
@@ -145,6 +149,39 @@ void main() {
       },
     );
 
+    testWidgets('den Fakt kennt man aus der Geschichte des Tages (P131e)', (
+      tester,
+    ) async {
+      final String known = AppStrings.of(AppLanguage.de).text('daily.known');
+      await _pumpAndBook(tester, _Answering(), dailyFactId: 7);
+      // Erst die Freude über den Fund, `setTimeout(…, 1800)`.
+      expect(find.byType(SnackBar), findsNothing);
+      await tester.pump(factKnownFromDailyDelay);
+      await tester.pump();
+      expect(find.text(known), findsOneWidget);
+    });
+
+    testWidgets('ein anderer Fakt: kein Hinweis', (tester) async {
+      await _pumpAndBook(tester, _Answering(), dailyFactId: 8);
+      await tester.pump(factKnownFromDailyDelay * 2);
+      expect(find.byType(SnackBar), findsNothing);
+    });
+
+    testWidgets('eine Ablehnung verdrängt der Hinweis nicht', (tester) async {
+      await _pumpAndBook(
+        tester,
+        _Answering(failure: const CollectOutOfRange(code: '22023')),
+        dailyFactId: 7,
+      );
+      await tester.pump(factKnownFromDailyDelay * 2);
+      expect(
+        find.text(
+          supplementTextsFor(AppLanguage.de)['collect.notice.distance']!,
+        ),
+        findsOneWidget,
+      );
+    });
+
     testWidgets('belohnt: kein Hinweis', (tester) async {
       await _pumpAndBook(tester, _Answering());
 
@@ -187,6 +224,7 @@ Future<void> _pumpAndBook(
   AppLanguage language = AppLanguage.de,
   bool signedIn = true,
   bool mounted = true,
+  int? dailyFactId,
 }) async {
   late WidgetRef widgetRef;
   late BuildContext pageContext;
@@ -204,6 +242,19 @@ Future<void> _pumpAndBook(
           () => DateTime.utc(2026, 12, 19, 12),
         ),
         collectWaitProvider.overrideWithValue((_) async {}),
+        dailyGuestStoreProvider.overrideWithValue(
+          InMemoryDailyGuestStore(<DailyRecord>[
+            if (dailyFactId != null)
+              DailyRecord(
+                storyId: 's',
+                versionId: 'v',
+                action: DailyAction.answer,
+                day: DateTime.utc(2026, 12, 18),
+                correct: false,
+                factId: dailyFactId,
+              ),
+          ]),
+        ),
       ],
       child: MaterialApp(
         theme: brightness == Brightness.light

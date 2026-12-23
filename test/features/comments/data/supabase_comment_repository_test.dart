@@ -207,8 +207,20 @@ void main() {
         failsWith(CommentFailureKind.notAvailableYet),
       );
       await expectLater(
-        repository(refuse('22023', 'whatever')).page(7),
+        repository(refuse('22023', 'published fact required')).page(7),
         failsWith(CommentFailureKind.factUnavailable),
+      );
+      // Ein falsches Limit ist kein verschwundener Fakt.
+      await expectLater(
+        repository(refuse('22023', 'comment page limit')).page(7),
+        failsWith(CommentFailureKind.invalid),
+      );
+      // Ohne Konto endet der Aufruf schon am Recht auf die Funktion.
+      await expectLater(
+        repository(
+          refuse('42501', 'permission denied for function get_my_comments'),
+        ).mine(),
+        failsWith(CommentFailureKind.accountRequired),
       );
       await expectLater(
         repository(refuse('22023', 'broken cursor')).page(7, cursor: 'x'),

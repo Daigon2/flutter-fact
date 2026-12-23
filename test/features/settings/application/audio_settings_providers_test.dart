@@ -3,7 +3,9 @@ import 'package:fact_app/core/localization/language_preference_store.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/preferences/key_value_store.dart';
 import 'package:fact_app/features/facts/application/fact_speech_providers.dart';
+import 'package:fact_app/features/facts/domain/entities/fact.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_id.dart';
+import 'package:fact_app/features/facts/domain/value_objects/fact_text.dart';
 import 'package:fact_app/features/settings/application/audio_mode_providers.dart';
 import 'package:fact_app/features/settings/application/audio_settings_providers.dart';
 import 'package:fact_app/features/settings/data/key_value_audio_settings_store.dart';
@@ -173,10 +175,12 @@ void main() {
 
       await container
           .read(factSpeechProvider.notifier)
-          .speak(
-            factId: const FactId(7),
-            text: 'Ein Fakt',
-            languageTag: 'de-DE',
+          .read(
+            const Fact(
+              id: FactId(7),
+              content: FactText(title: 'Ein Fakt'),
+            ),
+            whole: true,
           );
 
       expect(speech.calls.single.rate, 1.25);
@@ -221,7 +225,7 @@ void main() {
         await notifier.enable();
 
         expect(speech.calls, hasLength(1));
-        expect(speech.calls.single.text, startsWith('Audio-Guide aktiviert.'));
+        expect(speech.calls.single.text, startsWith('Audio-Guide aktiviert. '));
         expect(settings.helpAnnounced, isTrue);
       });
 
@@ -244,12 +248,44 @@ void main() {
           await container.read(audioModeProvider.notifier).announceHelp();
 
           final _Call call = speech.calls.single;
-          expect(call.text, startsWith('Audio guide on.'));
+          // Der Audio-Modus ist hier aus, und so sagt es auch die Hilfe.
+          expect(call.text, startsWith('The audio guide is off'));
           expect(call.languageTag, 'en-GB');
           expect(call.rate, 0.85);
           expect(call.voiceId, 'Daniel');
         },
       );
+
+      test('sagt nur „aktiviert“, wenn er es ist', () async {
+        final container = newContainer();
+        await container.read(audioModeProvider.notifier).announceHelp();
+        expect(
+          speech.calls.single.text,
+          startsWith('Der Audio-Guide ist gerade aus.'),
+        );
+      });
+
+      for (final (AppLanguage language, String promise)
+          in <(AppLanguage, String)>[
+            (
+              AppLanguage.de,
+              'Öffnest du die Geschichte, lese ich sie dir vor.',
+            ),
+            (AppLanguage.en, 'Open the story and I will read it to you'),
+          ]) {
+        test(
+          'nennt keine Geste, die es nicht gibt (E-421, ${language.code})',
+          () async {
+            final container = newContainer(language: language);
+
+            await container.read(audioModeProvider.notifier).announceHelp();
+
+            final String spoken = speech.calls.single.text;
+            expect(spoken, contains(promise));
+            expect(spoken, isNot(matches(missingGesture)));
+          },
+        );
+      }
 
       test('dieselbe Sprachzuordnung wie die Fakten', () {
         for (final String code in <String>['de', 'en', 'fr', '']) {
@@ -259,6 +295,12 @@ void main() {
     });
   });
 }
+
+/// Doppelt tippen, wischen und schütteln steuern in der App kein Vorlesen.
+final RegExp missingGesture = RegExp(
+  'tipp|wisch|schüttel|tap|swipe|shake',
+  caseSensitive: false,
+);
 
 typedef _Call = ({
   String text,

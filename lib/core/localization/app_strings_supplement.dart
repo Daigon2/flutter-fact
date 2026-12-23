@@ -98,6 +98,36 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     // Kategorie, die diese App-Version nicht kennt: Kapitel im Reisebuch, und
     // Name in Karte und Akte, falls der Server keinen mitschickt (P48).
     'cat.unknown': 'Weitere',
+    // Ersatz für einen Bildschirm, der beim Bauen scheitert (P131d).
+    // `app.crash.*` der PWA bittet, eine technische Meldung zu schicken.
+    'app.broken.title': 'Hier ist etwas schiefgegangen',
+    'app.broken.body':
+        'Das liegt an der App, nicht an dir. Was du gesammelt hast, bleibt gespeichert. Kommt die Seite wieder, schließ die App und öffne sie neu.',
+    'app.broken.restart':
+        'Das liegt an der App, nicht an dir. Schließ sie und öffne sie neu.',
+    'app.broken.toMap': 'Zur Karte',
+    'app.broken.part': 'Dieser Teil lässt sich gerade nicht anzeigen.',
+    // Audio-Guide (P131a, E-421). Ersetzen `audio.help.greeting`,
+    // `audio.beacon.prompt` und `audio.dialog.body` der PWA: die sagen Gesten
+    // an, die es hier nicht gibt (J158), und versprechen, dass die Geschichte
+    // von selbst losgeht. Von selbst kommen nur der Ton und der Name.
+    'audio.help.on': 'Audio-Guide aktiviert.',
+    'audio.help.off':
+        'Der Audio-Guide ist gerade aus. Schaltest du ihn ein, geht es so.',
+    'audio.help.how':
+        'Kommst du einer Sehenswürdigkeit nahe, hörst du einen Hinweiston und ihren Namen. Öffnest du die Geschichte, lese ich sie dir vor. Anhalten und beenden kannst du mich unten auf dem Bildschirm. Viel Spaß beim Entdecken.',
+    // Mini-Player (P131b). Die Knöpfe heißen wie in der PWA, dazu die beiden,
+    // die es dort nur als Geste gibt, und der Fall ohne Stimme.
+    'audio.player.again': 'Noch einmal von vorn',
+    // Stadt-Intro aus der Geschichte des Tages (P131e). Die PWA schreibt auch
+    // bei einer einzigen „1 Geschichten warten“.
+    'daily.intro.countOne': 'Eine Geschichte wartet in {city}',
+    'audio.player.next': 'Nächste Geschichte',
+    'audio.player.noVoice':
+        'Das Vorlesen klappt gerade nicht. Vielleicht fehlt deinem Handy die Stimme für diese Sprache.',
+    'audio.beacon.near': '{titel}, {distance} Meter, auf {clock} Uhr.',
+    'audio.dialog.bodyTrue':
+        'Lass dir die Geschichten vorlesen, statt auf den Bildschirm zu schauen. Auch für blinde und sehbehinderte Menschen gemacht. Kommst du einer Sehenswürdigkeit nahe, hörst du einen Hinweiston und ihren Namen. Öffnest du die Geschichte, liest die App sie dir vor.\n\nTipp für blinde Nutzer: Schalte zusätzlich den Screen-Reader deines Geräts ein (VoiceOver beim iPhone, TalkBack bei Android).\n\nIm Profil kannst du den Modus jederzeit wieder ausschalten.',
     // Schnitzeljagd und Tutorial-Schritt 3 ohne Freunde, bis es die
     // Gruppen-Jagd gibt (P50, J35). Ersetzen `challenge.hero.desc`,
     // `tour.step7.title` und `tour.step7.body` der PWA.
@@ -243,12 +273,39 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
         'Das Rätsel wurde gerade überarbeitet. Hier ist die neue Fassung, '
         'dein Versuch zählt nicht.',
     'puzzle.gone': 'Dieses Rätsel gibt es gerade nicht.',
+    // Rätsel mit Bild (F4). Die PWA zeigt das Bild ohne diese Lagen.
+    'puzzle.picture.loading': 'Das Bild lädt',
+    'puzzle.picture.failed':
+        'Das Bild lädt gerade nicht. Antworten kannst du, sobald es da ist.',
+    'puzzle.picture.needsSight':
+        'Dieses Rätsel lässt sich nur lösen, wenn man das Bild sieht.',
+    // Die Stelle im Bild (F5), nicht in der PWA.
+    'puzzle.type.spot': 'Finde die Stelle',
+    'puzzle.spot.howTo':
+        'Tippe auf die Stelle. Mit zwei Fingern kannst du vergrößern.',
+    'puzzle.spot.confirm': 'Hier ist es',
+    'puzzle.spot.useList': 'Lieber aus einer Liste wählen',
+    'puzzle.spot.usePicture': 'Lieber auf das Bild tippen',
+    'puzzle.spot.listOnce':
+        'Mit der Liste hast du nur einen Versuch, auf dem Bild zwei.',
+    'puzzle.spot.listLater':
+        'Du hast schon auf das Bild getippt. Die Liste gibt es erst nach 24 '
+        'Stunden wieder.',
+    'puzzle.spot.usePictureAgain':
+        'Du hast schon auf das Bild getippt, vielleicht auf einem anderen '
+        'Gerät. Deine Wahl aus der Liste zählt deshalb nicht. Tippe die '
+        'Stelle an.',
+    'puzzle.spot.useListAgain':
+        'Du hast schon aus der Liste gewählt, vielleicht auf einem anderen '
+        'Gerät. Dein Tippen auf das Bild zählt deshalb nicht. Wähle aus der '
+        'Liste.',
+    'puzzle.spot.found': 'Die gesuchte Stelle ist umrandet.',
     'puzzle.unreadable':
         'Damit können wir nichts anfangen. Ist eine Zahl gefragt? Dann tipp '
         'sie als Ziffer ein. Der Versuch zählt nicht.',
     'puzzle.noReply':
         'Keine Antwort vom Server. Deine Eingabe bleibt stehen. Tipp noch '
-        'einmal auf „Antworten“, doppelt gezählt wird nichts.',
+        'einmal auf „{button}“, doppelt gezählt wird nichts.',
     'puzzle.loadFailed':
         'Die Rätsel ließen sich nicht laden. Hast du gerade Netz?',
     'puzzle.notInLanguage': 'Dieses Rätsel gibt es noch nicht auf Deutsch.',
@@ -1108,6 +1165,26 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
         'free account. Everything you’ve collected comes with you.',
     'profil.nextLevel': 'Next level: {name}',
     'cat.unknown': 'Other',
+    'app.broken.title': 'Something went wrong here',
+    'app.broken.body':
+        "This is the app's fault, not yours. Everything you collected is still saved. If this page keeps coming back, close the app and open it again.",
+    'app.broken.restart':
+        "This is the app's fault, not yours. Close it and open it again.",
+    'app.broken.toMap': 'To the map',
+    'app.broken.part': "This part can't be shown right now.",
+    'audio.help.on': 'Audio guide on.',
+    'audio.help.off':
+        'The audio guide is off right now. This is how it works once you turn it on.',
+    'audio.help.how':
+        'When you get close to a landmark, you will hear a tone and its name. Open the story and I will read it to you. You can pause or stop me at the bottom of the screen. Enjoy exploring.',
+    'audio.player.again': 'Start again',
+    'daily.intro.countOne': 'One story waiting in {city}',
+    'audio.player.next': 'Next story',
+    'audio.player.noVoice':
+        "Reading aloud isn't working right now. Your phone may not have a voice for this language.",
+    'audio.beacon.near': "{titel}, {distance} meters, at {clock} o'clock.",
+    'audio.dialog.bodyTrue':
+        "Have the stories read to you instead of looking at the screen. Also made for blind and visually impaired people. When you get close to a landmark, you will hear a tone and its name. Open the story and the app reads it to you.\n\nTip for blind users: also turn on your device's screen reader (VoiceOver on iPhone, TalkBack on Android).\n\nYou can switch this mode off in your profile at any time.",
     'challenge.hero.descSolo':
         'Crack the clues, solve riddles on the spot and collect facts as you go.',
     'tour.hunt.title': 'Scavenger hunt',
@@ -1175,11 +1252,33 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
         'This riddle has just been revised. Here is the new version, and '
         'your try doesn’t count.',
     'puzzle.gone': 'This riddle isn’t available right now.',
+    'puzzle.picture.loading': 'Loading the picture',
+    'puzzle.picture.failed':
+        'The picture won’t load right now. You can answer once it’s here.',
+    'puzzle.picture.needsSight':
+        'You can solve this riddle only if you can see the picture.',
+    'puzzle.type.spot': 'Find the spot',
+    'puzzle.spot.howTo': 'Tap the spot. Use two fingers to zoom in.',
+    'puzzle.spot.confirm': 'It’s here',
+    'puzzle.spot.useList': 'Choose from a list instead',
+    'puzzle.spot.usePicture': 'Tap the picture instead',
+    'puzzle.spot.listOnce':
+        'With the list you get only one try, on the picture two.',
+    'puzzle.spot.listLater':
+        'You’ve already tapped the picture. The list comes back after 24 '
+        'hours.',
+    'puzzle.spot.usePictureAgain':
+        'You’ve already tapped the picture, maybe on another device, so your '
+        'choice from the list doesn’t count. Tap the spot.',
+    'puzzle.spot.useListAgain':
+        'You’ve already chosen from the list, maybe on another device, so your '
+        'tap doesn’t count. Choose from the list.',
+    'puzzle.spot.found': 'The spot is outlined.',
     'puzzle.unreadable':
         'We can’t make sense of that. If the question asks for a number, '
         'type it in digits. This try doesn’t count.',
     'puzzle.noReply':
-        'No reply from the server. We’ve kept what you entered. Tap “Answer” '
+        'No reply from the server. We’ve kept what you entered. Tap “{button}” '
         'again, nothing gets counted twice.',
     'puzzle.loadFailed': 'The riddles couldn’t be loaded. Are you online?',
     'puzzle.notInLanguage': 'This riddle isn’t available in English yet.',

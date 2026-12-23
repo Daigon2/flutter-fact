@@ -30,6 +30,8 @@ void main() {
         'perspektive',
         'sinne',
         'symbologie-check',
+        // F5, nicht aus der Quelle.
+        'hotspot',
       ]);
     });
 
@@ -61,6 +63,7 @@ void main() {
           'perspektive': ('👁', 'puzzle.type.perspektive'),
           'sinne': ('👂', 'puzzle.type.sinnes'),
           'symbologie-check': ('🔎', 'puzzle.type.detail'),
+          'hotspot': ('🎯', 'puzzle.type.spot'),
         },
       );
     });

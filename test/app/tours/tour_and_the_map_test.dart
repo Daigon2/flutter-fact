@@ -239,6 +239,22 @@ void main() {
     }
   });
 
+  testWidgets('N12: der Hinweis auf den Kiosk wartet', (tester) async {
+    phone.nudge = const Text('Zum Kiosk');
+    await walk(tester);
+    expect(find.text('Zum Kiosk'), findsNothing);
+    await phone.tapBalloon(tester, second);
+    expect(find.text('Zum Kiosk'), findsNothing);
+    expect(balloonCard(), findsOneWidget);
+    expect(tourCard(), findsNothing);
+    await tester.tap(find.byKey(FactTeaserCard.collapseTargetKey));
+    await tester.pump(const Duration(seconds: 1));
+    phone.tour.finish();
+    await tester.pump();
+    await tester.pump();
+    expect(find.text('Zum Kiosk'), findsOneWidget);
+  });
+
   testWidgets('N12: neben Liste und Ergebnis bleibt es auch bei einem', (
     tester,
   ) async {

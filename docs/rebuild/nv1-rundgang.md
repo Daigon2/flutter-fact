@@ -479,6 +479,8 @@ echter Ortung ist noch nichts davon gelaufen. Es fehlen RG9 und die Handliste.
 | Nachbar eines Stopps | der Stopp merkt nur sich selbst vor. Der Nachbar kommt dran, sobald die Akte zu ist. Ohne Rundgang bleibt es bei einem Fakt je Fleck |
 | Ballon angetippt | dessen Karte ersetzt die des Rundgangs und lässt sich immer schließen, auch im Sammelradius. Eine offene Stopp-Liste geht dabei zu |
 | „Weg zeigen“ auf der Stopp-Karte | bringt keine zweite Karte mit. Die Übersicht der Karte endet mit dem Weg |
+| Hinweis auf den Kiosk (P131e) | wartet bis nach dem Rundgang und gilt bis dahin nicht als gezeigt |
+| Kartenwechsel | in keinem Bild liegen zwei Karten übereinander. Die zum Ballon erscheint erst, wenn die des Rundgangs weicht |
 | Schild „Abstecher am Weg“ | nur an Fakten, die auf diesem Rundgang gesammelt wurden. Sonst trüge es jede alte Geschichte aus der Sammlung |
 | Standort-Pille und Erklärkarte | ruhen beim Planen und unterwegs. Blatt und Karte haben eine eigene Zeile dafür |
 | Jagd beginnt, während ein Vorschlag bereitliegt | keine Frage, der Vorschlag wartet seine 24 Stunden |

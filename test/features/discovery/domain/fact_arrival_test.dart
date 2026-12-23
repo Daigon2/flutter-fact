@@ -159,10 +159,7 @@ void main() {
         at('1', 5),
         at('2', 9),
       ];
-      expect(
-        armed().scan(here).arrivals.scan(here).arrivedFactId,
-        isNull,
-      );
+      expect(armed().scan(here).arrivals.scan(here).arrivedFactId, isNull);
     });
 
     test('auch ein Stopp springt nicht beim App-Start auf', () {

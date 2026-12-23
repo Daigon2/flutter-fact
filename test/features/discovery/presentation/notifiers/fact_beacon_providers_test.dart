@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:fact_app/core/localization/app_language.dart';
-import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/language_preference_store.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/features/discovery/presentation/fact_audio_beacon.dart';
@@ -14,6 +13,7 @@ import 'package:fact_app/features/discovery/presentation/notifiers/map_mode_prov
 import 'package:fact_app/features/discovery/presentation/notifiers/user_location_providers.dart';
 import 'package:fact_app/features/facts/application/collected_facts_providers.dart';
 import 'package:fact_app/features/facts/application/fact_providers.dart';
+import 'package:fact_app/features/facts/application/fact_speech_providers.dart';
 import 'package:fact_app/features/facts/domain/collected_facts_store.dart';
 import 'package:fact_app/features/facts/domain/entities/fact.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_coordinates.dart';
@@ -167,6 +167,54 @@ void main() {
       expect(container.read(factBeaconProvider), 1);
     });
 
+    test('eine laufende Geschichte unterbricht sie nicht (P131b)', () async {
+      // Die Quelle bricht sie ab (`synth.cancel()`), mitten im Satz.
+      final ProviderContainer container = newContainer(
+        points: <MapOverlayPoint>[pointAt('7', 40)],
+        facts: <Fact>[factWith(7, 'Alter Peter')],
+      );
+      await start(container);
+      await container
+          .read(factSpeechProvider.notifier)
+          .read(factWith(3, 'Glyptothek'), whole: true);
+
+      await emitFix(container);
+      await Future<void>.delayed(factBeaconSpeechDelay);
+      await pumpEventQueue();
+
+      expect(tone.played, isEmpty);
+      expect(speech.spoken, <String>['Glyptothek']);
+
+      // Danach kommt sie nach: der Fakt galt nicht als angesagt.
+      await container.read(factSpeechProvider.notifier).stop();
+      clock.now += const Duration(minutes: 1);
+      await emitFix(container);
+      await Future<void>.delayed(factBeaconSpeechDelay * 2);
+      await pumpEventQueue();
+
+      expect(tone.played, hasLength(1));
+      expect(speech.spoken.last, contains('Alter Peter'));
+    });
+
+    test('eine Geschichte im letzten Augenblick geht vor (P131b)', () async {
+      final ProviderContainer container = newContainer(
+        points: <MapOverlayPoint>[pointAt('7', 40)],
+        facts: <Fact>[factWith(7, 'Alter Peter')],
+      );
+      await start(container);
+      await emitFix(container);
+      await pumpEventQueue();
+      expect(tone.played, hasLength(1));
+
+      await container
+          .read(factSpeechProvider.notifier)
+          .read(factWith(3, 'Glyptothek'), whole: true);
+      await Future<void>.delayed(factBeaconSpeechDelay * 2);
+      await pumpEventQueue();
+
+      expect(speech.spoken, <String>['Glyptothek']);
+    });
+
     test('der Ton kommt vor der Ansage, mit Pause dazwischen', () async {
       // Die Quelle wartet 300 Millisekunden, damit der Ton nicht in den
       // ersten Wörtern untergeht.
@@ -202,18 +250,24 @@ void main() {
       await Future<void>.delayed(factBeaconSpeechDelay);
       await pumpEventQueue();
 
-      // `audio.beacon.prompt`, genau nördlich also zwölf Uhr.
-      expect(
-        speech.spoken.single,
-        AppStrings.of(AppLanguage.de).text(
-          'audio.beacon.prompt',
-          params: const <String, String>{
-            'titel': 'Alter Peter',
-            'distance': '40',
-            'clock': '12',
-          },
-        ),
+      // Genau nördlich, also zwölf Uhr. Mehr steht nicht da: das doppelte
+      // Tippen aus `audio.beacon.prompt` gibt es in der App nicht (E-421).
+      expect(speech.spoken.single, 'Alter Peter, 40 Meter, auf 12 Uhr.');
+    });
+
+    test('auf Englisch endet die Ansage ebenso nach der Richtung', () async {
+      final ProviderContainer container = newContainer(
+        points: <MapOverlayPoint>[pointAt('7', 40)],
+        facts: <Fact>[factWith(7, 'Alter Peter')],
+        language: AppLanguage.en,
       );
+      await start(container);
+
+      await emitFix(container);
+      await Future<void>.delayed(factBeaconSpeechDelay);
+      await pumpEventQueue();
+
+      expect(speech.spoken.single, "Alter Peter, 40 meters, at 12 o'clock.");
     });
 
     test('auf Englisch geht das englische Kennzeichen mit', () async {

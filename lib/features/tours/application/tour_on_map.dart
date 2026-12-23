@@ -43,8 +43,7 @@ final Provider<bool> tourIsWalkingProvider = Provider<bool>(
 
 /// Ob das Ergebnis eines beendeten Rundgangs zu sehen ist.
 final Provider<bool> tourResultIsShownProvider = Provider<bool>(
-  (ref) =>
-      ref.watch(tourUnderwayProvider) && !ref.watch(tourIsWalkingProvider),
+  (ref) => ref.watch(tourUnderwayProvider) && !ref.watch(tourIsWalkingProvider),
 );
 
 /// Ob ein Vorschlag bereitliegt. Am Umschalter wird daraus ein Punkt.

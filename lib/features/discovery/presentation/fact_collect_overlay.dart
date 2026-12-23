@@ -145,6 +145,7 @@ class FactCollectOverlay extends ConsumerStatefulWidget {
     this.dailyBalloon,
     this.ownStories,
     this.storyPrompt,
+    this.nudge,
     this.onOpenDaily,
     this.onHideDailyToday,
     super.key,
@@ -216,6 +217,11 @@ class FactCollectOverlay extends ConsumerStatefulWidget {
 
   /// „Hier weiß ich was“ (P107), über Ballons und Figur, unter der Karte unten.
   final Widget? storyPrompt;
+
+  /// Ein einmaliger Hinweis (P131e). Er steht dort, wo sonst der nächste Fakt
+  /// oder die Geschichte des Tages steht, und weicht allem, was gerade
+  /// gebraucht wird.
+  final Widget? nudge;
 
   /// Öffnet die Geschichte des Tages (P54). Ohne Ziel steht unten nie die
   /// Geschichte, nur die Fakten-Karte.
@@ -1067,6 +1073,9 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
   /// | eingeklappt | die Pille |
   /// | aufgeklappt | die Karte zum nächsten Fakt |
   ///
+  /// Ein Hinweis ([FactCollectOverlay.nudge]) geht allem vor, was nicht
+  /// angetippt ist und nicht zum Sammeln einlädt.
+  ///
   /// Vor der Fakten-Karte kommt die Geschichte des Tages, wenn
   /// `showsDailyCard` es sagt (P54, `:5934-5942`), siehe [_dailyCard]. Den
   /// Rundgang zeigt seine eigene Karte (`:5895-5915`), siehe
@@ -1091,6 +1100,14 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
     final _FactTeaser? card = _teaser ?? _nextCard(collected);
     final FactTapDecision? live = card == null ? null : _liveDecision(card);
     final bool near = live != null && (live.collects || live.isLocked);
+    if (widget.nudge case final Widget nudge when _teaser == null && !near) {
+      return Positioned(
+        left: FactTeaserCard.horizontalInset,
+        right: FactTeaserCard.horizontalInset,
+        bottom: FactTeaserCard.bottomOffsetFor(safeBottom),
+        child: nudge,
+      );
+    }
     final Widget? daily = hasTour
         ? null
         : _dailyCard(
@@ -1111,6 +1128,11 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
     // die Quelle zeichnet ihn dann trotzdem um `nearbyFact`, an einem
     // Ballon, auf den unten nichts verweist (E-171).
     _cardTargetId = card.factId;
+    if (hasTour && ref.watch(factCardTargetProvider) != card.factId) {
+      // Das Ziel meldet sich erst nach diesem Bild. So lange liegt noch die
+      // Karte des Rundgangs da, und beide wechseln im selben Bild.
+      return null;
+    }
     final FactTapDecision decision = live;
     if (_teaser == null && _nextCollapsed && !near) {
       // Eingeklappt: „Von selbst wieder auf geht die Karte nur im

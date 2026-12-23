@@ -3,6 +3,7 @@ import 'package:fact_app/core/localization/language_preference_store.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/app_theme.dart';
 import 'package:fact_app/features/city/application/city_intro_providers.dart';
+import 'package:fact_app/features/city/application/city_overview_providers.dart';
 import 'package:fact_app/features/city/application/generated/city_intros.g.dart';
 import 'package:fact_app/features/city/domain/entities/city.dart';
 import 'package:fact_app/features/city/domain/entities/city_intro.dart';
@@ -232,6 +233,7 @@ void main() {
       double textScale = 1,
       CityIntroActionBuilder? action,
       ThemeData? theme,
+      int storyCount = 0,
     }) async {
       result = null;
       closed = false;
@@ -244,6 +246,11 @@ void main() {
               InMemoryLanguagePreferenceStore(language),
             ),
             cityIntroTargetProvider(city).overrideWithValue(target),
+            cityStoryCountsProvider.overrideWithValue(
+              AsyncValue<Map<String, int>>.data(<String, int>{
+                if (storyCount > 0) city.slug: storyCount,
+              }),
+            ),
           ],
           child: MaterialApp.router(
             theme: theme ?? FactTheme.light(),
@@ -449,6 +456,37 @@ void main() {
         await tapSide(tester, 0.8);
       }
       expect(find.byKey(const Key('von-aussen')), findsNothing);
+      expect(find.textContaining('WARTEN IN'), findsNothing);
+    });
+
+    testWidgets('darüber steht, wie viele Geschichten dort warten (P131e)', (
+      tester,
+    ) async {
+      Widget action(Color accent, Color ink) => const Text('Reiseliste');
+      for (final (AppLanguage language, int count, String? line)
+          in <(AppLanguage, int, String?)>[
+            (AppLanguage.de, 32, '32 GESCHICHTEN WARTEN IN MÜNCHEN'),
+            (AppLanguage.en, 32, '32 STORIES WAITING IN MUNICH'),
+            (AppLanguage.de, 1, 'EINE GESCHICHTE WARTET IN MÜNCHEN'),
+            // Wie in der Quelle keine Zeile „0 Geschichten warten“.
+            (AppLanguage.de, 0, null),
+          ]) {
+        await pumpIntro(
+          tester,
+          action: action,
+          language: language,
+          storyCount: count,
+        );
+        for (var i = 0; i < 4; i++) {
+          await tapSide(tester, 0.8);
+        }
+        expect(find.text('Reiseliste'), findsOneWidget);
+        if (line == null) {
+          expect(find.textContaining('MÜNCHEN'), findsNothing);
+        } else {
+          expect(find.text(line), findsOneWidget);
+        }
+      }
     });
 
     testWidgets('✕, Zurück-Taste und Escape schließen', (tester) async {

@@ -16,6 +16,7 @@ import 'package:fact_app/features/discovery/application/way_route.dart';
 import 'package:fact_app/features/discovery/domain/map_daily.dart';
 import 'package:fact_app/features/discovery/domain/map_orientation.dart';
 import 'package:fact_app/features/discovery/presentation/fact_overlay.dart';
+import 'package:fact_app/features/discovery/presentation/fact_teaser_card.dart';
 import 'package:fact_app/features/discovery/presentation/map_mode.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/map_mode_providers.dart';
 import 'package:fact_app/features/discovery/presentation/pages/map_page.dart';
@@ -27,6 +28,7 @@ import 'package:fact_app/features/tours/application/active_tour_providers.dart';
 import 'package:fact_app/features/tours/application/tour_plan.dart';
 import 'package:fact_app/features/tours/application/tour_planning.dart';
 import 'package:fact_app/features/tours/data/key_value_active_tour_store.dart';
+import 'package:fact_app/features/tours/presentation/widgets/tour_walk_card.dart';
 import 'package:fact_app/map/application/map_host_providers.dart';
 import 'package:fact_app/map/domain/map_overlay_tap.dart';
 import 'package:fact_app/map/domain/map_position.dart';
@@ -67,6 +69,9 @@ class TourMapHarness {
 
   /// Was der Server zum Sammeln sagt. Ohne ihn sammelt ein Gast.
   CollectFactService? server;
+
+  /// Der Hinweis auf den Kiosk.
+  Widget? nudge;
 
   /// Welche Akten aufgingen.
   final List<int> opened = <int>[];
@@ -109,8 +114,15 @@ class TourMapHarness {
         position: tourStopPosition(fact),
       ),
     );
-    await tester.pump();
-    await tester.pump();
+    for (int frame = 0; frame < 4; frame++) {
+      await tester.pump();
+      // In keinem einzigen Bild zwei Karten übereinander.
+      expect(
+        find.byType(TourWalkCard).evaluate().length +
+            find.byType(FactTeaserCard).evaluate().length,
+        lessThanOrEqualTo(1),
+      );
+    }
   }
 
   /// Wartet, bis eine Akte aufgegangen sein kann.
@@ -193,6 +205,7 @@ class TourMapHarness {
                   mapSurface: const SizedBox.expand(),
                   onOpenFact: opened.add,
                   onOpenDaily: onOpenDaily,
+                  nudge: nudge,
                   tourOverlay: ToursOnMainMap(onPickOnMap: () async => null),
                 ),
                 ...extras,
