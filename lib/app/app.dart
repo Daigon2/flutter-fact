@@ -21,6 +21,7 @@ import 'package:fact_app/features/daily/application/daily_providers.dart';
 import 'package:fact_app/features/discovery/presentation/discovery_anchors.dart';
 import 'package:fact_app/features/facts/application/saved_facts_providers.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/home_city_claim_provider.dart';
+import 'package:fact_app/features/identity/presentation/notifiers/username_claim_provider.dart';
 import 'package:fact_app/features/puzzles/application/puzzle_progress_providers.dart';
 import 'package:fact_app/features/settings/application/appearance_providers.dart';
 import 'package:fact_app/features/settings/application/text_size_providers.dart';
@@ -96,6 +97,8 @@ class FactApp extends ConsumerWidget {
     // P12b: der Heimatort aus der Registrierung geht nach der Anmeldung hoch,
     // oder beim nächsten Start, wenn das nicht klappte.
     ref.listen<void>(homeCityClaimProvider, (_, _) {});
+    // P121, E-555: ebenso der Benutzername, auf jedem Weg hinein.
+    ref.listen<void>(usernameClaimProvider, (_, _) {});
     // P131b: wann das Vorlesen aufhört oder wartet.
     ref.listen<void>(storyVoiceGuardProvider, (_, _) {});
     final TextSize textSize = ref.watch(textSizeProvider);
