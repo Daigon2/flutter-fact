@@ -4,9 +4,11 @@ library;
 import 'package:fact_app/features/creator/application/creator_providers.dart';
 import 'package:fact_app/features/creator/domain/submission_repository.dart';
 import 'package:fact_app/features/facts/application/fact_providers.dart';
+import 'package:fact_app/features/facts/domain/entities/fact.dart';
+import 'package:fact_app/features/facts/domain/value_objects/fact_id.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart'
-    show KeepAliveLink, NotifierProviderFamily;
+    show KeepAliveLink, NotifierProviderFamily, ProviderFamily;
 
 /// Der eigene Benutzername. Geladen und `null` heißt, das Konto hat keinen, und
 /// dann gibt es auch nichts zu zeigen. `lib/app/creator/` setzt ihn aus
@@ -73,6 +75,30 @@ storyNameProvider = NotifierProvider.autoDispose
     .family<StoryNameNotifier, StoryNameChoice, ({String account, String id})>(
       StoryNameNotifier.new,
     );
+
+/// Ob an der erschienenen Geschichte kein Name steht, obwohl der Schalter an ist
+/// (E-313): der Benutzername ist inzwischen gesperrt.
+///
+/// Gefragt wird der Fakt selbst, denn `get_my_submission` nennt nur die Wahl.
+/// `public.facts.author_name` ist genau das, was andere lesen. Solange die
+/// Antwort fehlt oder ein Befehl offen ist, gilt nein.
+final ProviderFamily<bool, ({String account, String id})>
+storyNameHiddenProvider = Provider.autoDispose
+    .family<bool, ({String account, String id})>((ref, key) {
+      final StoryNameChoice choice = ref.watch(storyNameProvider(key));
+      final int? factId = ref.watch(myStoryProvider(key)).value?.factId;
+      if (!choice.isShown ||
+          choice.isSaving ||
+          choice.trouble != null ||
+          factId == null) {
+        return false;
+      }
+      return switch (ref.watch(fetchedFactProvider(FactId(factId)))) {
+        AsyncData<Fact?>(value: final Fact fact, isLoading: false) =>
+          fact.authorName == null,
+        _ => false,
+      };
+    });
 
 /// Besitzer von [storyNameProvider].
 ///

@@ -106,12 +106,13 @@ class MyStoryPage extends ConsumerWidget {
       ref,
       isChosen: story.showsAuthorName || name.isShown,
     );
+    final bool isHidden = ref.watch(storyNameHiddenProvider(key));
     return CreatorStatusBar(
       child: Scaffold(
         body: CreatorReading(
           preview: preview(
             story,
-            canName && name.isShown
+            canName && name.isShown && !isHidden
                 ? ref.watch(creatorUsernameProvider).value
                 : null,
           ),
@@ -123,7 +124,7 @@ class MyStoryPage extends ConsumerWidget {
                   when canName &&
                       story.state == SubmissionState.approved) ...<Widget>[
                 const SizedBox(height: 12),
-                _name(ref, strings, key, name, factId),
+                _name(ref, strings, key, name, factId, isHidden: isHidden),
               ],
             ],
           ),
@@ -176,8 +177,9 @@ class MyStoryPage extends ConsumerWidget {
     AppStrings strings,
     ({String account, String id}) key,
     StoryNameChoice name,
-    int factId,
-  ) {
+    int factId, {
+    required bool isHidden,
+  }) {
     void choose(bool isShown) => reportDetached(
       ref
           .read(storyNameProvider(key).notifier)
@@ -186,6 +188,7 @@ class MyStoryPage extends ConsumerWidget {
     );
     return StoryNameCard(
       isShown: name.isShown,
+      isHidden: isHidden,
       onChanged: name.isSaving ? null : choose,
       detail: strings.text('creator.byline.after'),
       warnsOfBlock: true,
