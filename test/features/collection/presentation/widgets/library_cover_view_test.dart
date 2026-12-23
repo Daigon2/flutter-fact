@@ -266,11 +266,11 @@ void main() {
     expect(find.text('MEINE REISE · 1999'), findsOneWidget);
   });
 
-  testWidgets('die drei Kennzahlen stehen da, „seit" als Gedankenstrich', (
+  testWidgets('zwei Kennzahlen stehen da, „seit" fehlt (J114)', (
     tester,
   ) async {
-    // Es gibt keinen Leseverlauf mit Zeitstempeln, und die Quelle zeigt bei
-    // leerem Verlauf dasselbe Zeichen.
+    // Es gibt keinen Leseverlauf mit Zeitstempeln. Eine Kachel mit einem
+    // Strich las sich wie ein Fehler (E-335).
     await pumpCover(
       tester,
       volume: volumeWith(collected: 7),
@@ -291,13 +291,9 @@ void main() {
       ),
       findsOneWidget,
     );
-    expect(
-      find.descendant(
-        of: find.byKey(LibraryCoverView.statKey('since')),
-        matching: find.text('—'),
-      ),
-      findsOneWidget,
-    );
+    expect(find.byKey(LibraryCoverView.statKey('since')), findsNothing);
+    expect(find.text('—'), findsNothing);
+    expect(find.text('SEIT'), findsNothing);
   });
 
   testWidgets('ohne Bandnummer bleibt die Zeile beim Gebiet', (tester) async {
@@ -484,7 +480,7 @@ void main() {
     List<Text> smallLines(WidgetTester tester) => <Text>[
       tester.widget<Text>(find.textContaining('BAND ')),
       tester.widget<Text>(find.textContaining('MEINE REISE')),
-      for (final String name in <String>['stories', 'chapters', 'since'])
+      for (final String name in <String>['stories', 'chapters'])
         tester
             .widgetList<Text>(
               find.descendant(
@@ -501,7 +497,7 @@ void main() {
     testWidgets('mindestens 4,5 zu 1 auf jedem echten Deckel', (tester) async {
       await pumpCover(tester, volume: volumeWith());
       final List<Text> lines = smallLines(tester);
-      expect(lines, hasLength(5));
+      expect(lines, hasLength(4));
 
       final List<(String, String, String)> covers = <(String, String, String)>[
         for (final WalletCityRecord city in walletCityRecords)
@@ -567,11 +563,7 @@ void main() {
             );
 
             expect(tester.takeException(), isNull);
-            for (final String name in <String>[
-              'stories',
-              'chapters',
-              'since',
-            ]) {
+            for (final String name in <String>['stories', 'chapters']) {
               final Rect stat = tester.getRect(
                 find.byKey(LibraryCoverView.statKey(name)),
               );
