@@ -8,6 +8,9 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../tool/import_pipeline_facts.dart';
 
+/// Eine erfundene Projektkennung.
+const String _ref = 'abcdefghijklmnopqrst';
+
 const String _head = '''
 # FACT-App Fakt: probebrunnen
 
@@ -507,8 +510,6 @@ void main() {
   });
 
   group('Ziel und Sitzung', () {
-    const String ref = 'abcdefghijklmnopqrst';
-
     test('ohne Angabe eines Projekts nur dieser Rechner', () {
       for (final String local in <String>[
         'http://127.0.0.1:54321',
@@ -520,7 +521,7 @@ void main() {
       for (final String? other in <String?>[
         null,
         '',
-        'https://$ref.supabase.co',
+        'https://$_ref.supabase.co',
         'http://127.0.0.1.example.org',
         'http://localhost.example.org',
         'http://127.0.0.1@example.org',
@@ -537,16 +538,16 @@ void main() {
 
     test('ein genanntes Projekt muss genau das Ziel sein', () {
       expect(
-        requireTarget('https://$ref.supabase.co', ref).host,
-        contains(ref),
+        requireTarget('https://$_ref.supabase.co', _ref).host,
+        contains(_ref),
       );
       for (final (String url, String project) in <(String, String)>[
-        ('https://$ref.supabase.co', 'zzzzzzzzzzzzzzzzzzzz'),
-        ('http://$ref.supabase.co', ref),
-        ('https://$ref.supabase.co.example.org', ref),
-        ('https://example.org', ref),
-        ('https://$ref.supabase.co:8443', ref),
-        ('http://127.0.0.1:54321', ref),
+        ('https://$_ref.supabase.co', 'zzzzzzzzzzzzzzzzzzzz'),
+        ('http://$_ref.supabase.co', _ref),
+        ('https://$_ref.supabase.co.example.org', _ref),
+        ('https://example.org', _ref),
+        ('https://$_ref.supabase.co:8443', _ref),
+        ('http://127.0.0.1:54321', _ref),
         ('https://.supabase.co', ''),
       ]) {
         expect(
@@ -823,7 +824,7 @@ void main() {
         await runImport(
           <String>[run.path, '--schreiben'],
           <String, String>{
-            'FACT_SUPABASE_URL': 'https://abcdefghijklmnopqrst.supabase.co',
+            'FACT_SUPABASE_URL': 'https://$_ref.supabase.co',
             'FACT_SUPABASE_PUBLISHABLE_KEY': 'sb_publishable_probe',
             'FACT_EDITOR_TOKEN': token,
           },
