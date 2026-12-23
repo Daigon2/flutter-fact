@@ -1,9 +1,9 @@
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
-import 'package:fact_app/app/onboarding/tour_steps.dart';
-import 'package:fact_app/app/onboarding/widgets/tour_geometry.dart';
-import 'package:fact_app/app/onboarding/widgets/tour_spotlight.dart';
+import 'package:fact_app/app/onboarding/tutorial_steps.dart';
+import 'package:fact_app/app/onboarding/widgets/tutorial_geometry.dart';
+import 'package:fact_app/app/onboarding/widgets/tutorial_spotlight.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -17,9 +17,9 @@ void main() {
     tester,
   ) async {
     const Key boundary = Key('flaeche');
-    final TourSpot spot = tourSpotFor(
+    final TutorialSpot spot = tutorialSpotFor(
       const Rect.fromLTWH(160, 260, 80, 80),
-      TourSpotShape.circle,
+      TutorialSpotShape.circle,
       10,
     );
     await tester.pumpWidget(
@@ -28,7 +28,7 @@ void main() {
           key: boundary,
           child: ColoredBox(
             color: const Color(0xFFFFFFFF),
-            child: TourSpotlight(
+            child: TutorialSpotlight(
               spot: spot,
               demoBalloon: false,
               reduceMotion: true,

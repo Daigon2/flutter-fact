@@ -100,13 +100,13 @@ final class InMemoryDailyMapSettingsStore implements DailyMapSettingsStore {
 bool dailyBalloonEligible({
   required bool balloonOn,
   required int appStarts,
-  required bool tourShown,
+  required bool tutorialShown,
   required int collectedCount,
 }) {
   if (!balloonOn) {
     return false;
   }
-  if (!tourShown && appStarts < 3) {
+  if (!tutorialShown && appStarts < 3) {
     return false;
   }
   return appStarts >= 2 || collectedCount > 0;

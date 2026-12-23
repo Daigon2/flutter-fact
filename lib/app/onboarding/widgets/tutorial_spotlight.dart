@@ -1,17 +1,17 @@
 import 'dart:async';
 
-import 'package:fact_app/app/onboarding/widgets/tour_geometry.dart';
-import 'package:fact_app/app/onboarding/widgets/tour_palette.dart';
+import 'package:fact_app/app/onboarding/widgets/tutorial_geometry.dart';
+import 'package:fact_app/app/onboarding/widgets/tutorial_palette.dart';
 import 'package:flutter/material.dart';
 
 /// Die Kurve der Quelle für Spot und Blase, `cubic-bezier(.2,.8,.2,1)`.
-const Cubic tourEase = Cubic(0.2, 0.8, 0.2, 1);
+const Cubic tutorialEase = Cubic(0.2, 0.8, 0.2, 1);
 
 /// Wie lange der Spot zum nächsten Ziel gleitet, `.45s` (`screen-tour.jsx:317`).
-const Duration tourSpotGlide = Duration(milliseconds: 450);
+const Duration tutorialSpotGlide = Duration(milliseconds: 450);
 
 /// Eine Pulsperiode des Rings, `tour-ring-pulse 1.8s` (`:340`).
-const Duration tourRingPulse = Duration(milliseconds: 1800);
+const Duration tutorialRingPulse = Duration(milliseconds: 1800);
 
 /// Verdunkler mit Loch, Ring und gegebenenfalls Muster-Ballon.
 ///
@@ -22,9 +22,9 @@ const Duration tourRingPulse = Duration(milliseconds: 1800);
 ///
 /// Ohne [spot] liegt die Maske vollflächig, und es gibt keinen Ring
 /// (`s.none`, `:338`).
-class TourSpotlight extends StatelessWidget {
+class TutorialSpotlight extends StatelessWidget {
   /// Erzeugt den Verdunkler.
-  const TourSpotlight({
+  const TutorialSpotlight({
     required this.spot,
     required this.demoBalloon,
     required this.reduceMotion,
@@ -38,7 +38,7 @@ class TourSpotlight extends StatelessWidget {
   static const Key demoBalloonKey = Key('tour-demo-balloon');
 
   /// Das Loch, oder `null`.
-  final TourSpot? spot;
+  final TutorialSpot? spot;
 
   /// Ob im Loch ein Muster-Ballon liegt.
   final bool demoBalloon;
@@ -48,15 +48,17 @@ class TourSpotlight extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final TourSpot? target = spot;
+    final TutorialSpot? target = spot;
     if (target == null) {
-      return const IgnorePointer(child: ColoredBox(color: TourPalette.mask));
+      return const IgnorePointer(
+        child: ColoredBox(color: TutorialPalette.mask),
+      );
     }
     return IgnorePointer(
       child: TweenAnimationBuilder<Rect?>(
         tween: RectTween(end: target.rect),
-        duration: reduceMotion ? Duration.zero : tourSpotGlide,
-        curve: tourEase,
+        duration: reduceMotion ? Duration.zero : tutorialSpotGlide,
+        curve: tutorialEase,
         builder: (BuildContext context, Rect? rect, Widget? _) {
           final Rect hole = rect ?? target.rect;
           final double radius = hole.shortestSide / 2;
@@ -67,7 +69,9 @@ class TourSpotlight extends StatelessWidget {
               if (demoBalloon)
                 Positioned.fromRect(
                   rect: hole,
-                  child: const _DemoBalloon(key: TourSpotlight.demoBalloonKey),
+                  child: const _DemoBalloon(
+                    key: TutorialSpotlight.demoBalloonKey,
+                  ),
                 ),
               Positioned.fromRect(
                 // `inset: -3` (`:339`), also 3 Punkte außerhalb des Lochs.
@@ -78,7 +82,7 @@ class TourSpotlight extends StatelessWidget {
                 child: ClipPath(
                   clipper: _OutsideHoleClipper(radius),
                   child: _Ring(
-                    key: TourSpotlight.ringKey,
+                    key: TutorialSpotlight.ringKey,
                     radius: radius + 3,
                     reduceMotion: reduceMotion,
                   ),
@@ -104,7 +108,7 @@ class _MaskPainter extends CustomPainter {
       ..fillType = PathFillType.evenOdd
       ..addRect(Offset.zero & size)
       ..addRRect(RRect.fromRectAndRadius(hole, Radius.circular(radius)));
-    canvas.drawPath(path, Paint()..color = TourPalette.mask);
+    canvas.drawPath(path, Paint()..color = TutorialPalette.mask);
   }
 
   @override
@@ -151,7 +155,7 @@ class _Ring extends StatefulWidget {
 
 class _RingState extends State<_Ring> with SingleTickerProviderStateMixin {
   late final AnimationController _pulse = AnimationController(
-    duration: tourRingPulse ~/ 2,
+    duration: tutorialRingPulse ~/ 2,
     vsync: this,
   );
 
@@ -194,20 +198,20 @@ class _RingState extends State<_Ring> with SingleTickerProviderStateMixin {
         return DecoratedBox(
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(widget.radius),
-            border: Border.all(color: TourPalette.accent, width: 2.5),
+            border: Border.all(color: TutorialPalette.accent, width: 2.5),
             boxShadow: <BoxShadow>[
               BoxShadow(
                 color: Color.lerp(
-                  TourPalette.ringGlowNear,
-                  TourPalette.ringGlowNearPeak,
+                  TutorialPalette.ringGlowNear,
+                  TutorialPalette.ringGlowNearPeak,
                   t,
                 )!,
                 spreadRadius: 3 + 4 * t,
               ),
               BoxShadow(
                 color: Color.lerp(
-                  TourPalette.ringGlowFar,
-                  TourPalette.ringGlowFarPeak,
+                  TutorialPalette.ringGlowFar,
+                  TutorialPalette.ringGlowFarPeak,
                   t,
                 )!,
                 blurRadius: 18 + 8 * t,
@@ -220,7 +224,7 @@ class _RingState extends State<_Ring> with SingleTickerProviderStateMixin {
   }
 }
 
-/// Der Muster-Ballon im Loch, `TourDemoBalloon` (`screen-tour.jsx:60-82`).
+/// Der Muster-Ballon im Loch, `TutorialDemoBalloon` (`screen-tour.jsx:60-82`).
 ///
 /// Ein heller Grund, darauf Kopf, Schnur und Bodenschatten in der Farbe der
 /// Kategorie Geschichte. Ohne das Schweben der Quelle (`authFloat`): der
@@ -249,12 +253,12 @@ class _DemoBalloon extends StatelessWidget {
               height: 34,
               alignment: Alignment.center,
               decoration: BoxDecoration(
-                color: TourPalette.demoBalloon,
+                color: TutorialPalette.demoBalloon,
                 shape: BoxShape.circle,
                 border: Border.all(color: const Color(0x59FFFFFF), width: 2),
                 boxShadow: const <BoxShadow>[
                   BoxShadow(
-                    color: TourPalette.demoBalloonDark,
+                    color: TutorialPalette.demoBalloonDark,
                     offset: Offset(0, 2),
                   ),
                   BoxShadow(

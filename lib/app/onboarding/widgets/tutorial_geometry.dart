@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:fact_app/app/onboarding/tour_steps.dart';
+import 'package:fact_app/app/onboarding/tutorial_steps.dart';
 import 'package:flutter/foundation.dart' show immutable;
 import 'package:flutter/painting.dart';
 
@@ -10,32 +10,32 @@ import 'package:flutter/painting.dart';
 /// `02_Frontend/app/screen-tour.jsx` am Stand `35d734b`.
 
 /// Durchmesser des Lochs um den Muster-Ballon, `w: 104` (`:235`).
-const double tourDemoSpotSize = 104;
+const double tutorialDemoSpotSize = 104;
 
 /// Abstand zwischen Loch und Blase, `gap = 16` (`:306`).
-const double tourBubbleGap = 16;
+const double tutorialBubbleGap = 16;
 
 /// Größte Breite der Blase, `Math.min(frame.w - 32, 320)` (`:307`).
-const double tourBubbleMaxWidth = 320;
+const double tutorialBubbleMaxWidth = 320;
 
 /// Seitenrand der Blase, 16 (`:307-308`).
-const double tourBubbleSideMargin = 16;
+const double tutorialBubbleSideMargin = 16;
 
 /// Spielraum der Spitze zum Blasenrand, 22 (`:310`).
-const double tourNotchInset = 22;
+const double tutorialNotchInset = 22;
 
 /// Unter dieser Höhe neben dem Loch steht die Blase lieber in der Mitte.
 ///
 /// Die Quelle kennt den Fall nicht: sie dockt immer an und läuft bei großer
 /// Schrift aus dem Bild. 160 reicht für Anzeige, eine Titelzeile und die
 /// Knöpfe; darunter wäre die Blase nur noch ein Scrollfenster.
-const double tourBubbleMinDockedHeight = 160;
+const double tutorialBubbleMinDockedHeight = 160;
 
 /// Das Loch im Verdunkler.
 @immutable
-final class TourSpot {
+final class TutorialSpot {
   /// Erzeugt ein Loch aus [rect] mit dem Eckradius [radius].
-  const TourSpot(this.rect, this.radius);
+  const TutorialSpot(this.rect, this.radius);
 
   /// Lage und Größe in Koordinaten der Bezugsfläche.
   final Rect rect;
@@ -45,43 +45,47 @@ final class TourSpot {
 
   @override
   bool operator ==(Object other) =>
-      other is TourSpot && other.rect == rect && other.radius == radius;
+      other is TutorialSpot && other.rect == rect && other.radius == radius;
 
   @override
   int get hashCode => Object.hash(rect, radius);
 
   @override
-  String toString() => 'TourSpot($rect, r: $radius)';
+  String toString() => 'TutorialSpot($rect, r: $radius)';
 }
 
 /// Das Loch um [target], `tourSpotFromRect` (`:44-52`).
-TourSpot tourSpotFor(Rect target, TourSpotShape shape, double padding) {
+TutorialSpot tutorialSpotFor(
+  Rect target,
+  TutorialSpotShape shape,
+  double padding,
+) {
   switch (shape) {
-    case TourSpotShape.circle:
+    case TutorialSpotShape.circle:
       final double d = math.max(target.width, target.height) + padding * 2;
-      return TourSpot(
+      return TutorialSpot(
         Rect.fromCenter(center: target.center, width: d, height: d),
         d / 2,
       );
-    case TourSpotShape.pill:
+    case TutorialSpotShape.pill:
       final Rect r = target.inflate(padding);
-      return TourSpot(r, r.shortestSide / 2);
+      return TutorialSpot(r, r.shortestSide / 2);
   }
 }
 
 /// Das Loch um den Muster-Ballon, mittig auf [placeholder].
-TourSpot tourDemoSpotFor(Rect placeholder) => TourSpot(
+TutorialSpot tutorialDemoSpotFor(Rect placeholder) => TutorialSpot(
   Rect.fromCenter(
     center: placeholder.center,
-    width: tourDemoSpotSize,
-    height: tourDemoSpotSize,
+    width: tutorialDemoSpotSize,
+    height: tutorialDemoSpotSize,
   ),
-  tourDemoSpotSize / 2,
+  tutorialDemoSpotSize / 2,
 );
 
 /// Ob ein gemessenes Ziel taugt, `tourRectOk` (`:40-42`): nicht winzig und
 /// wenigstens teilweise im Bild.
-bool tourRectUsable(Rect r, Size frame) =>
+bool tutorialRectUsable(Rect r, Size frame) =>
     r.width > 4 &&
     r.height > 4 &&
     r.left > -r.width &&
@@ -91,8 +95,8 @@ bool tourRectUsable(Rect r, Size frame) =>
 
 /// Wo die Blase steht, `screen-tour.jsx:303-316`.
 @immutable
-final class TourBubbleLayout {
-  const TourBubbleLayout._({
+final class TutorialBubbleLayout {
+  const TutorialBubbleLayout._({
     required this.left,
     required this.width,
     required this.maxHeight,
@@ -108,22 +112,22 @@ final class TourBubbleLayout {
   /// überschreiten darf (Statusleiste, Systemleiste). Ohne Loch, oder wenn
   /// neben dem Loch zu wenig Platz ist, steht die Blase in der Mitte und
   /// trägt keine Spitze.
-  factory TourBubbleLayout.compute({
+  factory TutorialBubbleLayout.compute({
     required Size frame,
-    required TourSpot? spot,
+    required TutorialSpot? spot,
     required double safeTop,
     required double safeBottom,
   }) {
     final double width = math.min(
-      frame.width - tourBubbleSideMargin * 2,
-      tourBubbleMaxWidth,
+      frame.width - tutorialBubbleSideMargin * 2,
+      tutorialBubbleMaxWidth,
     );
     final double centerX = spot?.rect.center.dx ?? frame.width / 2;
     final double left = (centerX - width / 2).clamp(
-      tourBubbleSideMargin,
+      tutorialBubbleSideMargin,
       math.max(
-        tourBubbleSideMargin,
-        frame.width - tourBubbleSideMargin - width,
+        tutorialBubbleSideMargin,
+        frame.width - tutorialBubbleSideMargin - width,
       ),
     );
     final double centered = frame.height - safeTop - safeBottom;
@@ -131,14 +135,14 @@ final class TourBubbleLayout {
     if (spot != null) {
       final bool below = spot.rect.center.dy < frame.height * 0.5;
       final double notchX = (spot.rect.center.dx - left).clamp(
-        tourNotchInset,
-        math.max(tourNotchInset, width - tourNotchInset),
+        tutorialNotchInset,
+        math.max(tutorialNotchInset, width - tutorialNotchInset),
       );
       if (below) {
-        final double top = spot.rect.bottom + tourBubbleGap;
+        final double top = spot.rect.bottom + tutorialBubbleGap;
         final double room = frame.height - safeBottom - top;
-        if (room >= tourBubbleMinDockedHeight) {
-          return TourBubbleLayout._(
+        if (room >= tutorialBubbleMinDockedHeight) {
+          return TutorialBubbleLayout._(
             left: left,
             width: width,
             maxHeight: room,
@@ -148,10 +152,10 @@ final class TourBubbleLayout {
           );
         }
       } else {
-        final double bottom = frame.height - spot.rect.top + tourBubbleGap;
-        final double room = spot.rect.top - tourBubbleGap - safeTop;
-        if (room >= tourBubbleMinDockedHeight) {
-          return TourBubbleLayout._(
+        final double bottom = frame.height - spot.rect.top + tutorialBubbleGap;
+        final double room = spot.rect.top - tutorialBubbleGap - safeTop;
+        if (room >= tutorialBubbleMinDockedHeight) {
+          return TutorialBubbleLayout._(
             left: left,
             width: width,
             maxHeight: room,
@@ -162,7 +166,7 @@ final class TourBubbleLayout {
         }
       }
     }
-    return TourBubbleLayout._(
+    return TutorialBubbleLayout._(
       left: left,
       width: width,
       maxHeight: math.max(0, centered),

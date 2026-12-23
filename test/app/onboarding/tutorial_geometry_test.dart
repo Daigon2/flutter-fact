@@ -1,5 +1,5 @@
-import 'package:fact_app/app/onboarding/tour_steps.dart';
-import 'package:fact_app/app/onboarding/widgets/tour_geometry.dart';
+import 'package:fact_app/app/onboarding/tutorial_steps.dart';
+import 'package:fact_app/app/onboarding/widgets/tutorial_geometry.dart';
 import 'package:flutter/painting.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -9,9 +9,9 @@ void main() {
 
   group('Das Loch', () {
     test('Kreis: Durchmesser aus der längeren Seite plus doppeltem Rand', () {
-      final spot = tourSpotFor(
+      final spot = tutorialSpotFor(
         const Rect.fromLTWH(100, 200, 40, 60),
-        TourSpotShape.circle,
+        TutorialSpotShape.circle,
         16,
       );
 
@@ -23,9 +23,9 @@ void main() {
     });
 
     test('Pille: Rechteck plus Rand, Radius halbe kürzere Seite', () {
-      final spot = tourSpotFor(
+      final spot = tutorialSpotFor(
         const Rect.fromLTWH(10, 700, 120, 50),
-        TourSpotShape.pill,
+        TutorialSpotShape.pill,
         6,
       );
 
@@ -34,7 +34,7 @@ void main() {
     });
 
     test('Muster-Ballon: 104 Punkte mittig auf dem Ersatzrechteck', () {
-      final spot = tourDemoSpotFor(const Rect.fromLTWH(175, 464, 38, 38));
+      final spot = tutorialDemoSpotFor(const Rect.fromLTWH(175, 464, 38, 38));
 
       expect(spot.rect.size, const Size(104, 104));
       expect(spot.rect.center, const Offset(194, 483));
@@ -43,15 +43,15 @@ void main() {
 
     test('ein winziges oder weit außerhalb liegendes Ziel taugt nicht', () {
       expect(
-        tourRectUsable(const Rect.fromLTWH(10, 10, 4, 30), frame),
+        tutorialRectUsable(const Rect.fromLTWH(10, 10, 4, 30), frame),
         isFalse,
       );
       expect(
-        tourRectUsable(const Rect.fromLTWH(400, 10, 30, 30), frame),
+        tutorialRectUsable(const Rect.fromLTWH(400, 10, 30, 30), frame),
         isFalse,
       );
       expect(
-        tourRectUsable(const Rect.fromLTWH(-20, 10, 30, 30), frame),
+        tutorialRectUsable(const Rect.fromLTWH(-20, 10, 30, 30), frame),
         isTrue,
       );
     });
@@ -59,9 +59,9 @@ void main() {
 
   group('Die Blase', () {
     test('Spot in der oberen Hälfte: darunter, mit 16 Abstand', () {
-      final layout = TourBubbleLayout.compute(
+      final layout = TutorialBubbleLayout.compute(
         frame: frame,
-        spot: TourSpot(const Rect.fromLTWH(150, 200, 90, 90), 45),
+        spot: TutorialSpot(const Rect.fromLTWH(150, 200, 90, 90), 45),
         safeTop: 0,
         safeBottom: 0,
       );
@@ -74,9 +74,9 @@ void main() {
     });
 
     test('Spot in der unteren Hälfte: darüber', () {
-      final layout = TourBubbleLayout.compute(
+      final layout = TutorialBubbleLayout.compute(
         frame: frame,
-        spot: TourSpot(const Rect.fromLTWH(10, 760, 200, 60), 30),
+        spot: TutorialSpot(const Rect.fromLTWH(10, 760, 200, 60), 30),
         safeTop: 0,
         safeBottom: 0,
       );
@@ -88,7 +88,7 @@ void main() {
     });
 
     test('ohne Spot mittig und ohne Spitze', () {
-      final layout = TourBubbleLayout.compute(
+      final layout = TutorialBubbleLayout.compute(
         frame: frame,
         spot: null,
         safeTop: 0,
@@ -102,9 +102,9 @@ void main() {
     });
 
     test('auf 320 Punkten Breite bleibt 16 Rand auf jeder Seite', () {
-      final layout = TourBubbleLayout.compute(
+      final layout = TutorialBubbleLayout.compute(
         frame: const Size(320, 568),
-        spot: TourSpot(const Rect.fromLTWH(250, 100, 60, 60), 30),
+        spot: TutorialSpot(const Rect.fromLTWH(250, 100, 60, 60), 30),
         safeTop: 0,
         safeBottom: 0,
       );
@@ -114,9 +114,9 @@ void main() {
     });
 
     test('zu wenig Platz neben dem Spot: lieber mittig', () {
-      final layout = TourBubbleLayout.compute(
+      final layout = TutorialBubbleLayout.compute(
         frame: const Size(320, 568),
-        spot: TourSpot(const Rect.fromLTWH(100, 120, 120, 280), 60),
+        spot: TutorialSpot(const Rect.fromLTWH(100, 120, 120, 280), 60),
         safeTop: 0,
         safeBottom: 0,
       );

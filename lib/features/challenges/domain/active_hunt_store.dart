@@ -11,7 +11,7 @@
 /// ## Warum gerade dieser Speicher persistieren muss
 ///
 /// Vier Speicher dieser Bauart gibt es außerdem: `FirstLaunchStore`,
-/// `TourStore`, `AudioModeStore` und `LanguagePreferenceStore`. Verlieren
+/// `TutorialStore`, `AudioModeStore` und `LanguagePreferenceStore`. Verlieren
 /// sie ihren Wert, kostet das beim Neustart eine Unbequemlichkeit; verliert
 /// dieser seinen, kostet es einen Spielstand.
 ///

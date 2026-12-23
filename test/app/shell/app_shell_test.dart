@@ -3,7 +3,7 @@ import 'dart:async' show unawaited;
 import 'package:fact_app/app/account/account_deletion.dart';
 import 'package:fact_app/app/app.dart';
 import 'package:fact_app/app/onboarding/onboarding_providers.dart';
-import 'package:fact_app/app/onboarding/tour_store.dart';
+import 'package:fact_app/app/onboarding/tutorial_store.dart';
 import 'package:fact_app/app/shell/branch_cross_fade.dart';
 import 'package:fact_app/app/shell/floating_tab_bar.dart';
 import 'package:fact_app/app/shell/shell_tab.dart';
@@ -68,8 +68,8 @@ void main() {
           // liegt das Tutorial-Overlay über der Shell und verschluckt jeden
           // Tipp auf die Tab-Leiste. Das Flag ist von `fact_has_launched`
           // unabhängig, ein zweites Override reicht also nicht.
-          tourStoreProvider.overrideWithValue(
-            InMemoryTourStore(hasSeenTour: true),
+          tutorialStoreProvider.overrideWithValue(
+            InMemoryTutorialStore(hasSeenTutorial: true),
           ),
           // Reisebuch, Spielen und Akte lesen die Fakten. Ohne Override
           // wiederholt Riverpod den gescheiterten Abruf über Sekunden, und der

@@ -1,11 +1,11 @@
-import 'package:fact_app/app/onboarding/widgets/tour_geometry.dart';
-import 'package:fact_app/app/onboarding/widgets/tour_palette.dart';
-import 'package:fact_app/app/onboarding/widgets/tour_spotlight.dart';
+import 'package:fact_app/app/onboarding/widgets/tutorial_geometry.dart';
+import 'package:fact_app/app/onboarding/widgets/tutorial_palette.dart';
+import 'package:fact_app/app/onboarding/widgets/tutorial_spotlight.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:flutter/material.dart';
 
 /// Wie lange die Blase einblendet, `.38s` (`screen-tour.jsx:360`).
-const Duration tourBubbleIn = Duration(milliseconds: 380);
+const Duration tutorialBubbleIn = Duration(milliseconds: 380);
 
 /// Die Sprechblase am Loch, `screen-tour.jsx:354-416`.
 ///
@@ -20,10 +20,10 @@ const Duration tourBubbleIn = Duration(milliseconds: 380);
 /// Höhengrenze. Bei Schriftgröße 2,0 und 320 Punkten Breite passt weder das
 /// eine noch das andere: die Knöpfe brechen hier in eine zweite Zeile um
 /// (`Wrap`), und die Blase scrollt in sich, wenn sie höher wird als
-/// [TourBubbleLayout.maxHeight].
-class TourBubble extends StatelessWidget {
+/// [TutorialBubbleLayout.maxHeight].
+class TutorialBubble extends StatelessWidget {
   /// Erzeugt die Blase.
-  const TourBubble({
+  const TutorialBubble({
     required this.layout,
     required this.stepId,
     required this.stepLabel,
@@ -50,7 +50,7 @@ class TourBubble extends StatelessWidget {
   static const Key nextKey = Key('tour-next');
 
   /// Die Lage.
-  final TourBubbleLayout layout;
+  final TutorialBubbleLayout layout;
 
   /// Die Kennung des Schritts; neue Kennung, neues Einblenden.
   final String stepId;
@@ -99,16 +99,16 @@ class TourBubble extends StatelessWidget {
           child: DecoratedBox(
             key: bubbleKey,
             decoration: const BoxDecoration(
-              color: TourPalette.bubble,
+              color: TutorialPalette.bubble,
               borderRadius: BorderRadius.all(Radius.circular(20)),
               boxShadow: <BoxShadow>[
                 BoxShadow(
-                  color: TourPalette.bubbleShadowFar,
+                  color: TutorialPalette.bubbleShadowFar,
                   offset: Offset(0, 18),
                   blurRadius: 48,
                 ),
                 BoxShadow(
-                  color: TourPalette.bubbleShadowNear,
+                  color: TutorialPalette.bubbleShadowNear,
                   offset: Offset(0, 2),
                   blurRadius: 6,
                 ),
@@ -135,7 +135,7 @@ class TourBubble extends StatelessWidget {
                 height: 16,
                 child: DecoratedBox(
                   decoration: BoxDecoration(
-                    color: TourPalette.bubble,
+                    color: TutorialPalette.bubble,
                     borderRadius: BorderRadius.all(Radius.circular(3)),
                   ),
                 ),
@@ -153,8 +153,8 @@ class TourBubble extends StatelessWidget {
       bubble = TweenAnimationBuilder<double>(
         key: ValueKey<String>('bubble-in-$stepId'),
         tween: Tween<double>(begin: 0, end: 1),
-        duration: tourBubbleIn,
-        curve: tourEase,
+        duration: tutorialBubbleIn,
+        curve: tutorialEase,
         builder: (BuildContext context, double t, Widget? child) => Opacity(
           opacity: t,
           child: Transform.translate(
@@ -203,7 +203,7 @@ class TourBubble extends StatelessWidget {
           style: FactTypography.mono.copyWith(
             fontSize: 11,
             fontWeight: FontWeight.w600,
-            color: TourPalette.stepLabel,
+            color: TutorialPalette.stepLabel,
             letterSpacing: 11 * 0.08,
           ),
         ),
@@ -218,7 +218,7 @@ class TourBubble extends StatelessWidget {
               fontSize: 20,
               height: 1.18,
               letterSpacing: -0.2,
-              color: TourPalette.title,
+              color: TutorialPalette.title,
             ),
           ),
         ),
@@ -230,7 +230,7 @@ class TourBubble extends StatelessWidget {
             fontWeight: FontWeight.w500,
             fontSize: 15,
             height: 1.45,
-            color: TourPalette.body,
+            color: TutorialPalette.body,
           ),
         ),
         const SizedBox(height: 14),
@@ -259,7 +259,7 @@ class TourBubble extends StatelessWidget {
                         horizontal: 12,
                         vertical: 10,
                       ),
-                      foregroundColor: TourPalette.skip,
+                      foregroundColor: TutorialPalette.skip,
                       textStyle: const TextStyle(
                         fontFamily: FactFont.body,
                         fontWeight: FontWeight.w600,
@@ -293,15 +293,15 @@ class _NextButton extends StatelessWidget {
       decoration: const BoxDecoration(
         borderRadius: BorderRadius.all(Radius.circular(999)),
         boxShadow: <BoxShadow>[
-          BoxShadow(color: TourPalette.accentDark, offset: Offset(0, 3)),
+          BoxShadow(color: TutorialPalette.accentDark, offset: Offset(0, 3)),
         ],
       ),
       child: FilledButton(
-        key: TourBubble.nextKey,
+        key: TutorialBubble.nextKey,
         autofocus: true,
         onPressed: onPressed,
         style: FilledButton.styleFrom(
-          backgroundColor: TourPalette.accent,
+          backgroundColor: TutorialPalette.accent,
           foregroundColor: Colors.white,
           minimumSize: const Size(44, 44),
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
@@ -346,8 +346,8 @@ class _Dots extends StatelessWidget {
               height: 6,
               decoration: BoxDecoration(
                 color: i == current
-                    ? TourPalette.accent
-                    : TourPalette.inactiveDot,
+                    ? TutorialPalette.accent
+                    : TutorialPalette.inactiveDot,
                 borderRadius: const BorderRadius.all(Radius.circular(3)),
               ),
             ),
