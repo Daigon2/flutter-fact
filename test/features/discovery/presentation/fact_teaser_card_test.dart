@@ -135,6 +135,8 @@ void main() {
       // Der Text groß wie in der Quelle, die Einheit nicht: „M“ sind keine
       // Meter (E-337).
       expect(find.text('320 m · WEG ZEIGEN'), findsOneWidget);
+      expect(factTeaserUpperCase('1.2 km · Show way'), '1.2 km · SHOW WAY');
+      expect(factTeaserUpperCase('für 2 Münzen'), 'FÜR 2 MÜNZEN');
     });
 
     testWidgets('die Zeile hat höchstens zwei Zeilen und endet mit …', (

@@ -78,18 +78,27 @@ void main() {
       in <(String, Widget Function(BuildContext, WidgetRef))>[
         (
           'an der Akte',
-          (BuildContext context, WidgetRef ref) =>
-              storyModerationActions(context, ref, story, account: 'a')!,
+          (BuildContext context, WidgetRef ref) => storyModerationActions(
+            context,
+            ref,
+            story,
+            account: 'a',
+            onSignIn: () {},
+          )!,
         ),
         (
           'im Leser',
-          (_, WidgetRef ref) =>
-              readerStoryModerationActions(ref, story, account: 'a')!,
+          (_, WidgetRef ref) => readerStoryModerationActions(
+            ref,
+            story,
+            account: 'a',
+            onSignIn: () {},
+          )!,
         ),
         (
           'auf der Spielerkarte',
           (BuildContext context, WidgetRef ref) =>
-              playerModerationActions(context, ref, bert),
+              playerModerationActions(context, ref, bert, onSignIn: () {}),
         ),
       ]) {
     testWidgets('nach einem Block $name', (WidgetTester tester) async {

@@ -65,7 +65,7 @@ String formatFactTeaserDistance(double meters) {
 /// [text] in Großbuchstaben, die Einheit bleibt klein: „263 M“ sind keine Meter
 /// (E-337).
 String factTeaserUpperCase(String text) => text.toUpperCase().replaceAllMapped(
-  RegExp(r'(?<=\d )K?M\b'),
+  RegExp(r'(?<=\d )K?M(?!\p{L})', unicode: true),
   (Match unit) => unit[0]!.toLowerCase(),
 );
 
