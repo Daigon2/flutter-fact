@@ -61,6 +61,9 @@ abstract final class RoundRules {
   /// Lebenszeichen.
   static const Duration heartbeat = Duration(seconds: 60);
 
+  /// Ohne Verbindung fragt die App so oft nach.
+  static const Duration retryOffline = Duration(seconds: 15);
+
   /// So lange öffnet sich ein Ergebnis von selbst, danach ist es eine Karte.
   static const Duration resultOpensFor = Duration(hours: 12);
 
