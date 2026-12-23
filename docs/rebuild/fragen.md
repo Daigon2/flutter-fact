@@ -871,6 +871,9 @@ Für Dairen: D40 bis D49 und D51, ebenfalls in den Plänen.
   **Empfehlung, so gebaut:** ja, mit fünf dauert es rund 50 Minuten (E-521).
 - **J178 Ab wann vor einem weiten Weg zur ersten Station warnen?** **Empfehlung, so gebaut:** ab
   einem Drittel der gewählten Zeit, bei 30 Minuten also ab 10 Minuten Weg.
+- **Zu J172, was die Fakten-Pipeline je Bild liefern muss** (P128): Bilddatei, Urheber, Quelle,
+  Lizenz mit Link und eine Bildbeschreibung auf Deutsch und Englisch. Das Einspielen macht
+  `tool/import_pictures.dart`, sobald Dairen den Vorschlag (PR 124) angenommen hat.
 - **J179 „Foto aus Weimar“ statt „Blick über Weimar“?** Drei Stadtbilder (Weimar, Regensburg,
   Göttingen) sind von unten aufgenommen. **Empfehlung, so gebaut:** ja. Die Vorschau im Creator
   behält ihren alten Kopf, bis dort Fotos dazukommen (P127).

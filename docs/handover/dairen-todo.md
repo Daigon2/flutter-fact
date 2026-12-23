@@ -1,12 +1,12 @@
 # Dairen: open items
 
 Maintained by the Claude sessions in this repository; reviewed against the
-sources on 21.12.2026. Last updated 23.12.2026 (P131). Each item says what to do, why,
+sources on 21.12.2026. Last updated 24.12.2026 (P127, P128). Each item says what to do, why,
 and where the detail lives. Only items that need your project access, your
 admin rights or your schema judgement are here. Everything Claude or Janek can
 do is done by them and only comes to you as a PR to review.
 
-## Start here: what is open right now (23.12.2026)
+## Start here: what is open right now (24.12.2026)
 
 In this order. Everything below this section is detail and background.
 
@@ -49,7 +49,8 @@ yes, because `main` goes live. If you want to steer early, read section 5 of a p
 |---|---|---|
 | Walking tour: start points and themed routes as content | `nv1-rundgang.md` | D40, D41 |
 | Rally and quick game with friends, guest sessions, Realtime | `p126-vorschlag-rallye.md` in draft PR #121 | D42, D43, D51, D55 to D57 |
-| Photos, picture puzzles, then and now, two buckets | `nv1-fotos.md` | D46, D47 |
+| Pictures of the editors, picture puzzles, then and now | `p128-vorschlag-bildraetsel.md` in draft PR #124 | D47, D59 |
+| Photos of users with their own story | `p127-vorschlag-fotos.md` in draft PR #125, on top of #124 | D46, D60 to D62 |
 | Comments, hearts, source addresses in `public.facts` | `p129f-vorschlag-kommentare.md` in draft PR #119 | D48, D53, D54 |
 | Questions about a place to an AI | `nv1-kommentare-und-guide.md` | D49 |
 
@@ -62,7 +63,25 @@ before you have decided: `main` goes live. One part is worth taking even without
 
 **The second proposal is ready too: rally with friends, draft PR #121.** Again start with the cover
 text. Both drafts can be accepted alone and in either order. The question that needs the most
-thought is D42 there. Photos and picture puzzles come next.
+thought is D42 there.
+
+**Two more are ready: pictures of the editors (draft PR #124) and photos of users (draft PR
+#125).** Please look at #124 first: Janek wants a picture for every story, and this is the
+way to get them into the app. #125 can wait until user photos are built. All four drafts can
+be accepted one by one. Whoever merges a second one adjusts two counts in
+`supabase/tests/database/00_katalog.test.sql`.
+
+- **D59:** a public bucket for editorial pictures, and `usage` on schema `private` for `service_role`? The bucket is
+  served from the cache, so a withdrawn picture can stay readable for up to 24 hours. The usage lets the
+  Edge Function call the server-only functions granted to it, nothing else. Recommendation: yes to both.
+- **D60:** user photos in their own table `app.submission_photos` and in a private bucket that asks the database on
+  every request? No signed addresses, because they would outlive a block. The price is one database call
+  per photo and no shared cache. Recommendation: yes.
+- **D61:** who runs the cleanup of photo files? Recommendation: Supabase Cron, once an hour, calling the Edge Function
+  `submission-photo` with `{"action":"sweep"}` and the publishable key. No secret is needed.
+- **D62:** two things before user photos go on. May account deletion (P105) call
+  `private.erase_photo_person(user)` before the delete in `auth.users`? And may the project move to the Pro plan first,
+  because an exceeded quota on the free plan stops the whole app? Recommendation: yes to both.
 
 For the first iOS build: `Info.plist` has a new `NSPhotoLibraryAddUsageDescription` (add only),
 because the story of the day can be shared as a picture and iOS needs the text for "Save Image".

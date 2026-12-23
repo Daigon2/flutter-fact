@@ -5932,6 +5932,14 @@ eine Fundstelle.
 | E-522 | **Nach „Fertig“ stand man mitten im Einrichten einer neuen Jagd**, und der Start führte auf eine leere Liste statt auf die Karte. | 2 | behoben (P121) |
 | E-523 | **„Du bist da“ stand schon 144 m vor der Station.** Jetzt ab 50 m, das Rätsel öffnet weiter ab 150 m. | 2 | behoben (P121) |
 | E-524 bis E-527 | **Assistent der Jagd:** Thema ohne Geschichten, springende Startliste, kein Hinweis auf einen weiten Weg zur ersten Station, Überlauf bei größter Schrift. | 3 | behoben (P121) |
+| E-535 | **Funktionen nur für den Server scheiterten mit „permission denied for schema private“, obwohl alle Datenbanktests grün waren.** Die Tests liefen als `postgres`, jetzt laufen sie als `service_role`. | 1 | behoben im Vorschlag P128 |
+| E-536 | **Nach einem abgelehnten Upload von etwa 250 KB antwortet der Speicher auf derselben Verbindung nicht mehr.** Die nächste Anfrage wartet lokal 60 Sekunden, auch die einer anderen Person. Ohne unseren Code nachgemessen (storage 1.70.3), im gehosteten Projekt ungeprüft. | 2 | offen, der Vertrag für F6 bis F8 verlangt vor jedem Upload eine gültige Reservierung |
+| E-537 | **`deleteUser` scheiterte bei jedem probierten Konto**, mit und ohne Fotos: `app.profiles` und weitere Tabellen halten es fest. | 2 | offen, P105 |
+| E-538 | **Im kostenlosen Tarif hält eine überschrittene Menge die ganze App an, nicht nur die Bilder.** Supabase antwortet dann auf alle Anfragen aller Projekte mit 402. | 1 | offen, D62 |
+| E-539 | **Die Redaktion bekam Bild und Fläche ihres Rätselentwurfs nicht zurück** und hätte ihn nicht prüfen können. | 2 | behoben im Vorschlag P128 |
+| E-540 | **Für die Kennung der Pipeline an einem Fakt gibt es keinen Leseweg.** Das Werkzeug findet sie über einen Schreibversuch, der scheitern muss. | 3 | offen |
+| E-541 | **Das Titelbild bremste die Faktenliste um 4 ms je Bild**, bei 300 Bildern um 1,2 Sekunden. Jetzt sind es etwa 0,3 ms. | 2 | behoben im Vorschlag P128 |
+| E-542 | **Englische Nutzer hätten unter dem Titelbild deutschen Text gelesen, und der Alternativtext fehlte ganz.** Jetzt kommen alle Texte je Sprache an, der Lesemodus nutzt sie. | 1 | behoben im Vorschlag P128, im Kopf der Akte fehlt eine Zeile |
 | E-545 | **„Neue Fragen ab Montag“ hieß auf einem Handy mit Londoner Zeit „ab Sonntag“.** Hier waren die Tests grün, erst das CI (UTC) zeigte es. | 2 | behoben (P130) |
 | E-546 | **Ohne Standort gab es auf der Karte keinen Weg zur Geschichte des Tages**, dabei liest man sie zu Hause. | 1 | behoben (P121), der Ballon wird mit P134 zum festen Kreis |
 | E-547 | **Bei großer Schrift lag das Ziel von „Weg zeigen“ hinter der Karte unten.** Sie wird jetzt gemessen statt geschätzt. | 2 | behoben (P121) |
