@@ -15,7 +15,9 @@ import 'package:fact_app/features/identity/presentation/notifiers/first_launch_p
 import 'package:fact_app/features/identity/presentation/pages/login_page.dart';
 import 'package:fact_app/features/identity/presentation/pages/signup_page.dart';
 import 'package:fact_app/features/identity/presentation/pages/splash_page.dart';
+import 'package:fact_app/features/identity/presentation/widgets/auth_error_box.dart';
 import 'package:fact_app/features/identity/presentation/widgets/auth_checkbox.dart';
+import 'package:fact_app/features/identity/presentation/widgets/auth_notice_box.dart';
 import 'package:fact_app/features/identity/presentation/widgets/auth_field.dart';
 import 'package:fact_app/features/identity/presentation/widgets/auth_header.dart';
 import 'package:fact_app/features/identity/presentation/widgets/splash_pressable.dart';
@@ -26,6 +28,7 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../../../support/accessibility.dart';
 import '../../../../support/app_fonts.dart';
 import '../../fake_auth_repository.dart';
+import 'message_in_view.dart';
 
 /// Die Anmeldung als Bildschirm.
 ///
@@ -462,6 +465,30 @@ void main() {
         tester.getTopLeft(boxOf(1)).dy - passwordLabelBottom,
         tester.getTopLeft(boxOf(0)).dy - emailLabelBottom,
       );
+    });
+  });
+
+  // P115: mit offener Tastatur bleibt etwa so viel übrig.
+  group('Auf kurzer Fläche kommt die Meldung ins Bild (P115)', () {
+    Future<void> pumpShort(WidgetTester tester) async {
+      await pumpLogin(tester);
+      tester.view.physicalSize = const Size(320 * 3, 300 * 3);
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('nach „Anmelden“', (tester) async {
+      await pumpShort(tester);
+
+      await tapText(tester, 'Anmelden →');
+      expectInView(tester, find.byType(AuthErrorBox));
+    });
+
+    testWidgets('nach „Vergessen?“', (tester) async {
+      await pumpShort(tester);
+      await fillCredentials(tester);
+
+      await tapText(tester, 'Vergessen?');
+      expectInView(tester, find.byType(AuthNoticeBox));
     });
   });
 
