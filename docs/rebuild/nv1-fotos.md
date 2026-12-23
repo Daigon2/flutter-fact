@@ -1,6 +1,7 @@
 # Nach v1: Fotos im Creator, Bildrätsel, Damals/Heute
 
-Stand 23.12.2026, vor dem Bauen. Befunde E-405 bis E-414, Fragen J148 bis J152 (Janek), D46 und D47 (Dairen).
+Stand 23.12.2026, vor dem Bauen, am selben Tag nachgeschärft (4d, Fälle und Tests in `nv1-fotos-faelle.md`).
+Befunde E-405 bis E-414, Fragen J148 bis J152 (Janek), D46 und D47 (Dairen).
 Zeilenangaben meinen `02_Frontend/app/` im Monorepo.
 
 **Begriffe.** Das Wort „Hotspot“ heißt in der Quelle schon Startpunkt der Schnitzeljagd, in der Pipeline aber „Stelle in
@@ -163,17 +164,64 @@ heiklen Orten erscheint sie nicht, die Pipeline kennzeichnet diese schon.
 ### 4c. Damals/Heute
 
 Stufe 1 kommt ohne Kamera aus: Knopf „Damals & Heute“ auf der Fakt-Seite, nur wenn ein Damals-Bild da ist. Das Bild
-füllt die Breite, man zoomt frei und dreht das Handy ins Querformat. Jahr, Bildtext in der Sprache der App und voller
+füllt die Breite, man zoomt frei und dreht es mit einem Knopf ins Querformat. Jahr, Bildtext in der Sprache der App und voller
 Nachweis stehen darunter. Gibt es ein passendes Bild von heute, liegt es dahinter und ein senkrechter **Vorhang** deckt
 es auf. In den Persona-Tests der Pipeline gewann der Vorhang 4:2 gegen das Überblenden. Für Screenreader ist er ein
 Regler mit Prozentwert.
 
-Hat das Bild Standpunkt und Blickrichtung, zeigt ein Pfeil dorthin: „Noch 40 m, dann nach Nordosten schauen.“ Bei
-weniger als 15 m und 10° Abweichung wird der Rahmen grün. Beim Gehen (über 1 km/h) erscheint „Bleib kurz stehen“. Stufe
-2 mit Kamera folgt nur, wenn J148 dafür ausfällt.
+Hat das Bild Standpunkt und Blickrichtung, zeigt ein Pfeil dorthin: „Noch 40 m, dann nach Nordosten schauen.“ Steht man
+dort und schaut richtig, wird der Rahmen grün. Die Zahlen stehen in 4d. Eine Kamera kommt nicht (J148).
 
 **Bleibt wie im Prototyp:** Foto freiwillig, Damals/Heute nur bei echten historischen Bildern, Name des Knopfes. **Fällt
 weg:** Foto als Beweis mit Coins, Foto als Text im Entwurf, Regler für Deckkraft, Emoji in der Kopfzeile.
+
+### 4d. Damals/Heute, genau (F1, F2, F3)
+
+**Nachweis (F1).** Gezeigt wird, was da ist, nie etwas Erfundenes: Fehlt der Urheber, steht „Urheber unbekannt“ und nicht
+„Wikimedia“ wie heute auf der Fakt-Seite. Eine Lizenz, die wir nicht kennen, erscheint als Text ohne Link. „©“ steht nur,
+wenn gar keine freie Lizenz angegeben ist. Der Ersatztext „Historisches Foto“ (`fact.historicalPhoto`) steht heute unter
+jedem Bild ohne Unterschrift, auch unter einem Foto von gestern. Er bleibt nur bei der Rolle `historical`.
+
+**Woher das Bild kommt (F2).** Port `ThenAndNowRepository.of(FactId)` in `facts/domain`, Antwort `ThenAndNow?`. Ohne Server
+liefert er nichts, im Test ein Ersatz. Gefragt wird beim Öffnen der Fakt-Seite. Scheitert die Frage, fehlt der Knopf ohne
+Meldung, denn ob es ein Bild gäbe, weiß die App dann nicht. Je Fakt gibt es höchstens ein Damals-Bild.
+
+| Regel | Wert |
+|---|---|
+| Knopf sichtbar | Schalter an, Fakt gesammelt, Damals-Bild da. Der Text darunter heißt „So sah es hier früher aus“, denn `dh.hint` („Halt dein Handy hoch“) stimmt ohne Kamera nicht |
+| Adresse direkt geöffnet | nicht gesammelt oder ohne Bild: Fakt-Seite. Schalter aus: Karte |
+| Querformat | Knopf „Drehen“ dreht nur das Bild um 90°. Die App ist auf Hochformat festgelegt (`AndroidManifest.xml:20`, `Info.plist:80`), das bleibt so |
+| Zoom | 1- bis 4-fach, zwei Finger, Doppeltipp auf 2, dazu Knöpfe Plus und Minus |
+| Vorhang | nur mit einem Heute-Bild, das die Redaktion diesem Damals-Bild zugeordnet hat. Das Titelbild zählt nicht, es ist oft nur thematisch. Beide liegen im selben Rahmen und zoomen gemeinsam; das Heute-Bild wird auf den Rahmen beschnitten |
+| Griff | beginnt bei 50 %, 48 dp breit. Nur der Griff schiebt den Vorhang, daneben verschiebt man das Bild. Im Screenreader Schritte von 10 %, „Damals 60 Prozent“ |
+| Laden | erst die 480er, dann die 1600er Fassung. Scheitert beides: „Das Bild lädt gerade nicht“ mit „Nochmal“, Bildtext und Nachweis bleiben lesbar. Scheitert nur das Heute-Bild, gibt es keinen Vorhang |
+| Kleiner Schirm, große Schrift | das Bild behält 40 % der Höhe, der Text darunter scrollt |
+
+**Pfeil zum Standpunkt (F3).** `viewingGuide(previous, fix, heading, standpoint, now)` ist rein und kennt diese Antworten:
+
+| Antwort | gilt, wenn | Anzeige |
+|---|---|---|
+| `none` | kein Standpunkt oder keine Blickrichtung hinterlegt | nichts |
+| `unknown` | keine Ortung, älter als 60 Sekunden, ungenauer als 30 m, Zugriff verweigert | „Aufgenommen mit Blick nach Nordosten“, ohne Pfeil. Hier wird nie nach einer Erlaubnis gefragt |
+| `far` | über 1000 m | dasselbe, dazu die Entfernung |
+| `walk` | bis 1000 m, noch nicht am Standpunkt | Pfeil und „Noch 40 m, dann nach Nordosten schauen“ |
+| `hold` | am Standpunkt, schneller als 0,7 m/s | „Bleib kurz stehen“ |
+| `turn` | am Standpunkt, Richtung passt nicht | „Dreh dich nach rechts“ und Pfeil. Ohne Kompass: „Schau nach Nordosten“ |
+| `aligned` | am Standpunkt, Richtung passt | grüner Rahmen, Haken und „Ungefähr hier stand die Kamera“, einmal angesagt |
+
+- **Am Standpunkt** heißt bis 15 m, verlassen erst ab 25 m. **Richtung passt** bis 15°, verlassen erst ab 20°. Ohne
+  diesen Abstand flackert der Rahmen. Die 10° aus der Pipeline-Runde sind zu eng: Der Kompass misst gegen magnetisch Nord,
+  in unseren Städten sind das schon 3 bis 5° (geschätzt), und das Paket korrigiert es auf Android auch mit `trueNorth` nicht.
+- **1 km/h als Grenze fürs Stehen geht nicht.** So viel rauscht die Ortung im Stehen. Und wer zum Standpunkt läuft, darf
+  nicht „Bleib stehen“ lesen. Darum 0,7 m/s und nur am Standpunkt. Unbekanntes Tempo gilt als Stehen.
+- **Der Kompass kippt, wenn man das Handy hochhält.** `deviceHeadingOf` nimmt die Richtung der Oberkante. Über die
+  Senkrechte gekippt springt sie um 180°, genau in der Haltung, in der man vergleicht. Aus der Drehmatrix
+  (Zeilen a b c, d e f, g h i) nimmt man stattdessen `atan2(b − c, e − f)`, also Oberkante plus Rückseite. Flach ergibt das
+  denselben Wert wie heute, aufrecht die Blickrichtung. Die Karte gewinnt damit auch.
+- Der Kompass läuft nur, solange die Ansicht offen und vorn ist und ein Standpunkt da ist.
+- Himmelsrichtungen gibt es acht, Grenze jeweils bei 22,5°. `view_bearing` zählt gegen geografisch Nord.
+- **Kein Standpunkt auf der Fahrbahn:** Alte Aufnahmeorte liegen heute oft auf der Straße. Die Redaktion hinterlegt nur einen
+  Standpunkt, der als sicher erreichbar geprüft ist (Pipeline-Felder `VERKEHR` und `STANDPUNKT_TYP`), sonst lehnt F12 ab.
 
 ## 5. Vorschlag für die Datenbank
 
@@ -195,12 +243,13 @@ verlangt. Er liest den Eingang, prüft Dateityp und Maße, schreibt das Bild ohn
 `published-media` und setzt `ready`. Er läuft erst nach der Freigabe. Pipelinebilder gehen denselben Weg, nur ohne
 Eingang.
 
-**Neue Spalten an `media_assets`:** `title`, `license_url`, `changes_note`, `year_label` (Text, `year` bleibt zum
-Sortieren), `credit_reveals_answer boolean`, `view_lat`, `view_lng`, `view_bearing` (0 bis 359).
+**Neue Spalten an `media_assets`:** `title`, `license_url`, `changes_note`, `credit_reveals_answer boolean`, `view_lat`,
+`view_lng`, `view_bearing` (0 bis 359, gegen geografisch Nord; alle drei oder keine). **An `fact_media`:**
+`counterpart_media_id`, das Heute-Bild zu einem Damals-Bild. Rolle `historical` höchstens einmal je Fakt.
 
 **Neue Tabellen:**
 
-- `app.media_texts` (media_id, language_code, alt_text Pflicht, caption). Bilder ohne Alternativtext in allen Sprachen
+- `app.media_texts` (media_id, language_code, alt_text Pflicht, caption, `year_label` wie „um 1890“ oder „around 1890“). Bilder ohne Alternativtext in allen Sprachen
   des Fakts werden nicht veröffentlicht.
 - `app.submission_photos` (submission_id einmalig, media_id, Zustand `reserved`, `uploaded`, `approved`, `rejected`,
   `removed`, Ablehnungsgrund, Fassung und Zeitpunkt der Rechteerklärung). RLS: Konto liest eigene Zeilen, Redaktion
@@ -259,10 +308,9 @@ Der Entwurf speichert den Pfad, die Datei liegt je Konto im App-Ordner und häng
 `PuzzleAnswer` als Punkt oder Listenwahl. Die Umrechnung vom Fingertipp zur Bildstelle ist eine reine Funktion (Zoom,
 Verschiebung, Ränder). Der Port `PuzzleRepository` bleibt wie er ist.
 
-**`features/facts`**: `FactMedia` bekommt Rolle, Jahrestext, Alternativtext und Standpunkt. Dazu `ThenAndNow`
-(Damals-Bild, optional Heute-Bild) und eine reine Funktion `viewingGuide(position, heading, standpoint)` mit den
-Antworten `walk`, `turn`, `aligned`, `unknown`. Route `/fact/:id/damals`. Der Kompass kommt aus
-`lib/services/orientation/`.
+**`features/facts`**: `ThenAndNow` (Damals-Bild mit Jahrestext, Alternativtext und Standpunkt, optional Heute-Bild), der Port
+aus 4d und die reine Funktion `viewingGuide`. Route `fact/:factId/damals` unter der Karte. Der Kompass kommt aus
+`lib/services/orientation/`. `FactMedia` bleibt das Titelbild.
 
 **Wiederverwendet:** Nachweis-Blatt und Abzeichen der Stadtbilder (`CityPictureAttribution`, `CityPictureCreditBadge`),
 `features/moderation`, der Teilen-Dienst, `puzzle_session.dart`.
@@ -278,9 +326,9 @@ der genannten Nahtstelle. „Ohne Server“ heißt: Fake hinter dem Port, Schalt
 
 | Nr. | Liefert | Nahtstelle und wichtigste Tests | Braucht |
 |---|---|---|---|
-| F1 | Bildnachweis für alle Bilder, zwei Stufen | Widget: Lizenz und Quelle da, „©“ nie vor CC, Warnsatz vor dem Lösen | ohne Server |
-| F2 | Damals/Heute Stufe 1, Vorhang, Zoom | Route mit Fake-Fakt: kein Bild kein Knopf, Ladefehler, Regler per Screenreader, Englisch | F1, ohne Server |
-| F3 | Pfeil zum Standpunkt | `viewingGuide`: Werte an 15 m, 10°, über Nord hinweg, kein Kompass | F2, ohne Server |
+| F1 | Bildnachweis für alle Bilder, zwei Stufen | Widget, Tests N1 bis N7 | ohne Server |
+| F2 | Damals/Heute, Vorhang, Zoom, Drehen | Fakt-Seite und Route mit Ersatz hinter `ThenAndNowRepository`, Tests H1 bis H15 | F1, ohne Server |
+| F3 | Pfeil zum Standpunkt, Kompass aufrecht | `viewingGuide` und `deviceHeadingOf`, Tests V1 bis V14 | F2, ohne Server |
 | F4 | Bildrätsel mit Bild, Auswahl und Wort | `PuzzleRepository` und Rätselansicht: Bild fehlt, Funkloch, kein Versuch verbraucht | F1, ohne Server |
 | F5 | Bildstelle: Tippen, Zoom, Bestätigen, Liste | reine Umrechnung mit festen Beispielen, Ansicht mit Fake: erste Antwort legt den Weg fest | F4, ohne Server |
 | F6 | Fotoquelle und Aufbereitung | `PhotoSource` (Fake), `PhotoPreparer` mit echten Testdateien: kein GPS, Drehung, 600 px, Größe | J149 |
