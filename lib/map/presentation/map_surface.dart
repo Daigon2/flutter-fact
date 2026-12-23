@@ -5,35 +5,17 @@
 /// [MapCameraHost]; hier steht nur, was ohne Baum nicht geht: den Stil laden,
 /// die Karte mounten, die Rückrufe verdrahten und den Host an- und abmelden.
 ///
-/// ## Zwei Lücken im Paket, gegen die die Quelle etwas setzt
+/// ## Die Figur steht tiefer als die Bildmitte (P123)
 ///
-/// Sie stehen hier und nicht in `map_host.dart`, weil das die Domänenfassade
-/// ist und von keinem SDK wissen darf; die Optionen der Karte werden dagegen
-/// genau hier gesetzt, und hier stünde auch ihr Nachbau, wenn es einen gäbe.
-/// Nachgesehen im Paket, nicht vermutet.
+/// `screen-map.jsx:2955` ruft `map.setPadding({ top: 320 })`, damit die Figur im
+/// unteren Drittel steht und man mehr vor sich sieht. Im Paket heißt dasselbe
+/// `updateContentInsets`. Der Host setzt es, sobald Karte und Größe da sind;
+/// die eine Zahl dafür ist `mapFocusHeightShare` in
+/// `map/domain/map_viewport.dart`.
 ///
-/// **1. Kein dauerhaftes Kamera-Padding, und das ist der teure Fund.**
-/// `screen-map.jsx:1694` ruft `map.setPadding({ top: 320, bottom: 0, left: 0,
-/// right: 0 })` und verschiebt damit den **wirksamen Kartenmittelpunkt** um
-/// 320 Pixel nach unten, damit die Spielfigur im unteren Drittel steht; der
-/// Kommentar der Quelle sagt es ausdrücklich. Im Paket gibt es `setPadding`
-/// nicht und keine Option am Widget. `padding` kommt an genau zwei Stellen
-/// vor, und keine davon leistet das: als vier Seitenabstände einer einmaligen
-/// Kamerafahrt (`CameraUpdate.newLatLngBounds`,
-/// `maplibre_gl_platform_interface-0.26.2/lib/src/camera.dart:106-119`) und
-/// als eine Zahl, die den **erlaubten Kartenausschnitt** eingrenzt
-/// (`setCameraBounds`, `maplibre_gl-0.26.2/lib/src/controller.dart:1811-1826`).
-/// Wer das zweite für das erste hält, sperrt das Schieben ein, statt die
-/// Kamera zu versetzen.
+/// ## Eine Lücke im Paket
 ///
-/// **Das entscheidet die Schritte 15 bis 18 mit**, denn ohne Kamera-Padding
-/// muss der Versatz woanders herkommen: entweder liegen Nutzermarker und
-/// Avatar nicht in der Bildmitte, sondern werden als Flutter-Widgets über der
-/// Karte gesetzt, oder jedes Neuzentrieren rechnet den Mittelpunkt selbst um
-/// 320 Pixel versetzt. Hier wird nichts umgangen und nichts umgebaut, der Fund
-/// ist festgehalten.
-///
-/// **2. Keine Klammer für die Neigung.** `screen-map.jsx:1677-1678` setzt
+/// **Keine Klammer für die Neigung.** `screen-map.jsx:1677-1678` setzt
 /// `minPitch: 0` und `maxPitch: 75`; beides gibt es im Paket nicht (null
 /// Treffer in beiden Paketen). Das SDK klemmt die Neigung stattdessen
 /// zoomabhängig und still (`camera.dart:33-35`: „Values beyond the supported

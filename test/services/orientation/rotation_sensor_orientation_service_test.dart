@@ -75,6 +75,56 @@ void main() {
     expect(deviceHeadingOf(event)!.degrees, closeTo(270, 0.001));
   });
 
+  // V12. Gekippt wird um die Querachse, wie in der Hand: 0 liegt flach, 90
+  // steht senkrecht, 100 ist ein Stück über die Senkrechte hinaus.
+  group('alle 45 Grad', () {
+    for (final double tilt in <double>[0, 30, 60, 80, 90, 100]) {
+      test('um $tilt Grad gekippt stimmt die Richtung', () {
+        for (double wanted = 0; wanted < 360; wanted += 45) {
+          final OrientationEvent event = _held(heading: wanted, tilt: tilt);
+
+          expect(_offBy(event, wanted), lessThan(0.1));
+          if (tilt < 90) {
+            // Für die Karte ändert sich nichts.
+            expect(
+              _offBy(event, event.eulerAngles.azimuth * 180 / math.pi),
+              lessThan(0.1),
+            );
+          }
+        }
+      });
+
+      test(
+        'um $tilt Grad gekippt und schief gehalten höchstens 15 daneben',
+        () {
+          // Flach heißt schief, dass eine Seite höher liegt. Aufrecht heißt es
+          // gedreht wie ein Lenkrad. Beides ändert nicht, wohin man schaut.
+          for (double wanted = 0; wanted < 360; wanted += 45) {
+            for (final double lean in <double>[-20, -10, 10, 20]) {
+              final OrientationEvent event = tilt <= 30
+                  ? _held(heading: wanted, tilt: tilt, roll: lean)
+                  : _held(heading: wanted, tilt: tilt, wheel: lean);
+
+              expect(_offBy(event, wanted), lessThan(15), reason: '$lean');
+            }
+          }
+        },
+      );
+    }
+
+    test('flach mit einer Seite höher zeigt sie genau dasselbe wie sonst', () {
+      expect(_offBy(_held(heading: 90, tilt: 0, roll: 20), 90), lessThan(0.1));
+    });
+  });
+
+  test('steht das Handy auf der langen Seite, gibt es keine Richtung', () {
+    // Die Querachse zeigt dann nach oben. Der Dienst lässt den Wert aus, und
+    // die Karte behält ihre letzte Richtung.
+    expect(deviceHeadingOf(_held(heading: 90, tilt: 90, wheel: 90)), isNull);
+    expect(deviceHeadingOf(_held(heading: 90, tilt: 90, wheel: 80)), isNull);
+    expect(deviceHeadingOf(_held(heading: 90, tilt: 90, wheel: 75)), isNotNull);
+  });
+
   test('ein entartetes Quaternion wird verworfen statt einer Ausnahme', () {
     // Ein Quaternion mit einer nicht-endlichen Komponente ist kein
     // konstruierter Fall: er entsteht, wenn der Sensor selbst einen
@@ -99,3 +149,27 @@ void main() {
     );
   });
 }
+
+/// Ein Handy mit Blick nach [heading], um [tilt] aufgerichtet, eine Seite um
+/// [roll] höher und wie ein Lenkrad um [wheel] gedreht.
+OrientationEvent _held({
+  required double heading,
+  required double tilt,
+  double roll = 0,
+  double wheel = 0,
+}) {
+  double rad(double degrees) => degrees * math.pi / 180;
+  return OrientationEvent(
+    quaternion: Matrix3.rotateZ(rad(-heading))
+        .multiply(Matrix3.rotateX(rad(tilt)))
+        .multiply(Matrix3.rotateY(rad(roll)))
+        .multiply(Matrix3.rotateZ(rad(wheel)))
+        .toQuaternion(),
+    accuracy: -1,
+    timestamp: 0,
+  );
+}
+
+/// Wie weit die Richtung aus [event] von [wanted] abweicht.
+double _offBy(OrientationEvent event, double wanted) =>
+    ((deviceHeadingOf(event)!.degrees - wanted + 540) % 360 - 180).abs();

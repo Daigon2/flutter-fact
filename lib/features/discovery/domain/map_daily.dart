@@ -28,7 +28,21 @@ final class MapDailyInvite {
     this.hiddenToday = false,
     this.duringTour = false,
     this.day,
+    this.pictureAsset,
+    this.gradientStart = 0xFF3B2A1E,
+    this.gradientEnd = 0xFF8A6A4A,
   });
+
+  /// Das Stadtbild im Bundle für die Karte unten, `null` ohne Bild oder
+  /// solange die Stadt nicht verraten ist (P123).
+  final String? pictureAsset;
+
+  /// Der Verlauf hinter dem Bild, ARGB. Vorgabe ist der braune für eine
+  /// Stadt, die noch nicht verraten ist (`DAILY_MYSTERY_GRAD`).
+  final int gradientStart;
+
+  /// Das Ende des Verlaufs, ARGB.
+  final int gradientEnd;
 
   /// Der Teaser, nach dem Beantworten der Titel (`daily-story.jsx:400`).
   final String headline;
@@ -71,7 +85,10 @@ final class MapDailyInvite {
       other.eligible == eligible &&
       other.hiddenToday == hiddenToday &&
       other.duringTour == duringTour &&
-      other.day == day;
+      other.day == day &&
+      other.pictureAsset == pictureAsset &&
+      other.gradientStart == gradientStart &&
+      other.gradientEnd == gradientEnd;
 
   @override
   int get hashCode => Object.hash(
@@ -84,6 +101,9 @@ final class MapDailyInvite {
     hiddenToday,
     duringTour,
     day,
+    pictureAsset,
+    gradientStart,
+    gradientEnd,
   );
 }
 

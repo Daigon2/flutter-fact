@@ -87,6 +87,8 @@ import 'package:fact_app/services/location/device_position.dart';
 import 'package:fact_app/services/location/geolocator_location_service.dart';
 import 'package:fact_app/services/location/location_providers.dart';
 import 'package:fact_app/services/location/location_service.dart';
+import 'package:fact_app/services/orientation/orientation_providers.dart';
+import 'package:fact_app/services/orientation/rotation_sensor_orientation_service.dart';
 import 'package:fact_app/services/reachability/server_reachability.dart';
 import 'package:fact_app/services/share/link_sharer.dart';
 import 'package:fact_app/services/share/share_plus_link_sharer.dart';
@@ -589,6 +591,18 @@ void main() {
       expect(
         container.read(locationServiceProvider),
         isA<GeolocatorLocationService>(),
+      );
+    });
+
+    test('bindet orientationServiceProvider an den Kompass des Geräts', () {
+      // E-425: der Eintrag fehlte seit Schritt 14. Der Standard liefert nie
+      // eine Richtung, die Karte drehte sich also auf keinem Gerät mit.
+      final container = ProviderContainer(overrides: _overrides());
+      addTearDown(container.dispose);
+
+      expect(
+        container.read(orientationServiceProvider),
+        isA<RotationSensorOrientationService>(),
       );
     });
 

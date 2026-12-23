@@ -211,10 +211,20 @@ Meldung, denn ob es ein Bild gäbe, weiß die App dann nicht. Je Fakt gibt es h�
   in unseren Städten sind das schon 3 bis 5° (geschätzt), und das Paket korrigiert es auf Android auch mit `trueNorth` nicht.
 - **1 km/h als Grenze fürs Stehen geht nicht.** So viel rauscht die Ortung im Stehen. Und wer zum Standpunkt läuft, darf
   nicht „Bleib stehen“ lesen. Darum 0,7 m/s und nur am Standpunkt. Unbekanntes Tempo gilt als Stehen.
-- **Der Kompass kippt, wenn man das Handy hochhält.** `deviceHeadingOf` nimmt die Richtung der Oberkante. Über die
-  Senkrechte gekippt springt sie um 180°, genau in der Haltung, in der man vergleicht. Aus der Drehmatrix
-  (Zeilen a b c, d e f, g h i) nimmt man stattdessen `atan2(b − c, e − f)`, also Oberkante plus Rückseite. Flach ergibt das
-  denselben Wert wie heute, aufrecht die Blickrichtung. Die Karte gewinnt damit auch.
+- **Der Kompass kippt, wenn man das Handy hochhält.** `deviceHeadingOf` nahm die Richtung der Oberkante. Über die
+  Senkrechte gekippt springt sie um 180°, genau in der Haltung, in der man vergleicht. Gebaut ist die **Querachse** des
+  Handys: `atan2(−d, a)` aus der Drehmatrix (Zeilen a b c, d e f, g h i). Beim Kippen bleibt sie liegen, flach ergibt sie
+  denselben Wert wie bisher. Zuerst stand hier `atan2(b − c, e − f)`, Oberkante plus Rückseite. Das verdreht die Karte,
+  sobald eine Seite des Handys höher liegt. Nachgerechnet mit Blick nach Osten, soll 90°:
+
+  | Haltung | Oberkante (alt) | Oberkante plus Rückseite | Querachse (gebaut) |
+  |---|---|---|---|
+  | flach, eine Seite 20° höher | 90,0° | 71,1° | 90,0° |
+  | hochgehalten (80°), 10° wie ein Lenkrad gedreht | 44,6° | 81,5° | 88,2° |
+  | hochgehalten (80°), 20° wie ein Lenkrad gedreht | 25,5° | 73,4° | 86,4° |
+
+  Liegt weniger als 0,2 der Querachse waagerecht (Handy auf der langen Seite), gibt es keine Richtung. Die Karte behält
+  dann ihre letzte.
 - Der Kompass läuft nur, solange die Ansicht offen und vorn ist und ein Standpunkt da ist.
 - Himmelsrichtungen gibt es acht, Grenze jeweils bei 22,5°. `view_bearing` zählt gegen geografisch Nord.
 - **Kein Standpunkt auf der Fahrbahn:** Alte Aufnahmeorte liegen heute oft auf der Straße. Die Redaktion hinterlegt nur einen
@@ -388,7 +398,7 @@ Der Entwurf speichert den Pfad, die Datei liegt je Konto im App-Ordner und häng
 Verschiebung, Ränder). Der Port `PuzzleRepository` bleibt wie er ist.
 
 **`features/facts`**: `ThenAndNow` (Damals-Bild mit Jahrestext, Alternativtext und Standpunkt, optional Heute-Bild), der Port
-aus 4d und die reine Funktion `viewingGuide`. Route `fact/:factId/damals` unter der Karte. Der Kompass kommt aus
+aus 4d und die reine Funktion `viewingGuide`. Route `/then-and-now/:factId` neben den Reitern. Der Kompass kommt aus
 `lib/services/orientation/`. `FactMedia` bleibt das Titelbild.
 
 **Wiederverwendet:** Nachweis-Blatt und Abzeichen der Stadtbilder (`CityPictureAttribution`, `CityPictureCreditBadge`),
@@ -421,6 +431,28 @@ der genannten Nahtstelle. „Ohne Server“ heißt: Fake hinter dem Port, Schalt
 
 Reihenfolge: F1 bis F5 sofort, F6 bis F8 nach dem Ja zu J149, F9 und F10 als Vorschlag an Dairen parallel. Keines der
 Fotopakete geht an, bevor F9, F11 und F13 fertig sind.
+
+### Stand von F1, F2 und F3 (23.12.2026)
+
+Gebaut und getestet, F2 und F3 hinter `then-and-now` in `NEW_FEATURES`. F1 gilt ohne Schalter, weil es Fehler der
+Fakt-Seite behebt.
+
+**Anders als geplant:**
+
+- **Route neben den Reitern** statt unter der Karte. Dort läge die Tab-Leiste auf dem Bild, wie beim Rätsel und bei der
+  Geschichte des Tages. Schließen führt auf die Fakt-Seite, auch wenn die Adresse direkt geöffnet wurde.
+- **Texte je Sprache am Bild** (`PlacePicture.texts`). `ThenAndNowRepository.of(FactId)` bekommt keine Sprache, also
+  liefert der Server alle Sprachen, oder der Adapter fragt je Sprache. `get_fact_media(p_fact_id, p_language)` aus 5
+  passt dazu noch nicht.
+- **`changes_note` gehört in `media_texts`** (E-427). An `media_assets` hätte die Notiz keine Sprache, und in der
+  englischen App stünde „beschnitten“. Die App liest sie schon je Sprache.
+- **Kompass:** Querachse statt Oberkante plus Rückseite, siehe 4d.
+- Gedreht stehen „Damals“ und „Heute“ an der unteren Kante des Bildes, oben lägen sie unter den Knöpfen.
+
+**Offen, bis man es einschalten kann:** Bilder vom Server (D47) mit einer Umsetzung des Ports, das Einspielwerkzeug
+(F12) und die Prüfung am echten Handy (Liste in `nv1-fotos-faelle.md`). Verrät der Nachweis eines Damals-Bildes die
+Lösung eines offenen Rätsels (`credit_reveals_answer`), zeigt die Ansicht ihn heute trotzdem sofort. Das Nachweis-Blatt
+kann beide Stufen, es fehlt das Feld vom Server.
 
 ## 8. Selbst gegrillt
 

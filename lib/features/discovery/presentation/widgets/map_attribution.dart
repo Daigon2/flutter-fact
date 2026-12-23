@@ -118,14 +118,17 @@ class MapAttribution extends ConsumerWidget {
                 borderRadius: const BorderRadius.all(Radius.circular(6)),
               ),
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
                 // Ohne Kürzen: bei großer Schrift bricht die Zeile um, statt
                 // den Nachweis abzuschneiden.
                 child: Text(
                   label,
                   style: FactTypography.bodyText.copyWith(
-                    fontSize: 10.5,
+                    fontSize: 11,
                     height: 1.3,
+                    // Etwas enger, damit die Zeile mit 11 Pixeln auf 390
+                    // neben den Knopf passt (E-248).
+                    letterSpacing: -0.1,
                     color: colors.ink2,
                   ),
                 ),

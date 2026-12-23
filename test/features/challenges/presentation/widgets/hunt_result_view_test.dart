@@ -17,6 +17,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../../../support/app_fonts.dart';
 import '../../../../support/text_contrast.dart';
+import '../../../../support/unbroken_words.dart';
 
 /// Der Ergebnisbildschirm, `HuntResultScreen` in
 /// `02_Frontend/app/screen-challenge.jsx:2952-2977`. Schritt 39.
@@ -93,7 +94,7 @@ void main() {
     WidgetTester tester,
   ) async {
     tester.view
-      ..physicalSize = const Size(360, 640)
+      ..physicalSize = const Size(320, 640)
       ..devicePixelRatio = 1;
     tester.platformDispatcher.textScaleFactorTestValue = 2;
     addTearDown(tester.view.reset);
@@ -106,6 +107,7 @@ void main() {
       ).missStop(0, at: _start),
     );
     expect(tester.takeException(), isNull);
+    expectNoBrokenWords(tester);
     await tester.ensureVisible(find.byKey(HuntResultView.closeKey));
   });
 

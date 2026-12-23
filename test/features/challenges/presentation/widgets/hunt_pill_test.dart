@@ -1,5 +1,6 @@
 import 'package:fact_app/core/localization/app_language.dart';
 import 'package:fact_app/core/localization/app_strings.dart';
+import 'package:fact_app/core/localization/distance_text.dart';
 import 'package:fact_app/core/localization/language_preference_store.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/app_theme.dart';
@@ -9,6 +10,7 @@ import 'package:fact_app/features/challenges/application/hunt_run.dart';
 import 'package:fact_app/features/challenges/domain/active_hunt_store.dart';
 import 'package:fact_app/features/challenges/domain/entities/active_hunt.dart';
 import 'package:fact_app/features/challenges/domain/value_objects/hunt_duration.dart';
+import 'package:fact_app/features/challenges/presentation/widgets/hunt_direction_arrow.dart';
 import 'package:fact_app/features/challenges/presentation/widgets/hunt_pill.dart';
 import 'package:fact_app/features/facts/domain/entities/fact.dart';
 import 'package:fact_app/features/facts/domain/entities/fact_puzzle.dart';
@@ -22,7 +24,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../../../support/app_fonts.dart';
 import '../../../../support/fake_notifiers.dart';
+import '../../../../support/unbroken_words.dart';
 
 /// Die Jagd-Pille, `HuntPill` in `02_Frontend/app/screen-map.jsx:1668-1858`.
 ///
@@ -41,6 +45,8 @@ import '../../../../support/fake_notifiers.dart';
 /// (`skipStop`, `_apply`) bleibt dabei der echte: nur der Startwert ist
 /// gestellt.
 void main() {
+  setUpAll(loadAppFonts);
+
   Future<ProviderContainer> pumpPill(
     WidgetTester tester, {
     HuntRun? initialRun,
@@ -123,8 +129,8 @@ void main() {
       // Die Peilung ist **nicht** vorgegeben, sondern gerechnet: die
       // Testvorgabe setzt den Nutzer genau südlich der Station, und
       // `MapPosition.bearingInDegreesTo` liefert dafür 0, also Norden.
-      expect(find.text('↑'), findsOneWidget, reason: 'Peilung 0 = Norden');
-      expect(find.text('400m'), findsOneWidget);
+      expect(find.byType(HuntDirectionArrow), findsOneWidget);
+      expect(find.text('400 m'), findsOneWidget);
     });
 
     testWidgets('mittel mit Nutzerposition und Peilung: Distanz, kein Pfeil', (
@@ -143,8 +149,8 @@ void main() {
         userPosition: _stationPositionOf(run, offsetMeters: 400),
       );
 
-      expect(find.text('↑'), findsNothing);
-      expect(find.text('400m'), findsOneWidget);
+      expect(find.byType(HuntDirectionArrow), findsNothing);
+      expect(find.text('400 m'), findsOneWidget);
     });
 
     testWidgets('schwer mit Nutzerposition und Peilung: weder noch', (
@@ -161,8 +167,8 @@ void main() {
         userPosition: _stationPositionOf(run, offsetMeters: 400),
       );
 
-      expect(find.text('↑'), findsNothing);
-      expect(find.text('400m'), findsNothing);
+      expect(find.byType(HuntDirectionArrow), findsNothing);
+      expect(find.text('400 m'), findsNothing);
     });
 
     testWidgets('ohne Nutzerposition keine Distanz, auch bei leicht', (
@@ -175,22 +181,93 @@ void main() {
 
       await pumpPill(tester, initialRun: run);
 
-      expect(find.text('↑'), findsNothing);
+      expect(find.byType(HuntDirectionArrow), findsNothing);
       expect(find.textContaining('m'), findsNothing);
     });
 
     test('die Distanzformatierung: knapp unter, genau und weit über 1000', () {
-      expect(formatHuntPillDistance(999, _strings), '999m');
-      expect(formatHuntPillDistance(1000, _strings), '1.0km');
-      expect(formatHuntPillDistance(5000, _strings), '5.0km');
+      expect(distanceText(57.4, AppLanguage.de), '57 m');
+      expect(distanceText(999, AppLanguage.de), '999 m');
+      expect(distanceText(1000, AppLanguage.de), '1,0 km');
+      expect(distanceText(5230, AppLanguage.de), '5,2 km');
+      expect(distanceText(5230, AppLanguage.en), '5.2 km');
     });
 
-    test(
-      'der Pfeil zeigt die richtige Glyphe für mindestens zwei Peilungen',
-      () {
-        expect(huntArrowGlyphFor(0), '↑');
-        expect(huntArrowGlyphFor(90), '→');
-        expect(huntArrowGlyphFor(180), '↓');
+    testWidgets('der Pfeil ist weiß gezeichnet und zeigt zur Station', (
+      tester,
+    ) async {
+      // Als Schriftzeichen malt manches Gerät „↗“ als blaues Bildchen.
+      await pumpPill(
+        tester,
+        initialRun: HuntRun.start(_plan(stopCount: 2), startedAt: _start),
+        userPosition: const MapPosition(latitude: 48, longitude: 12),
+      );
+      final HuntDirectionArrow arrow = tester.widget(
+        find.byType(HuntDirectionArrow),
+      );
+      // Die Station liegt genau nördlich.
+      expect(arrow.bearingDegrees, closeTo(0, 0.01));
+      expect(find.textContaining(RegExp('[↑↗→↘↓↙←↖]')), findsNothing);
+    });
+  });
+
+  group('Bei großer Schrift', () {
+    for (final (double width, double scale) in <(double, double)>[
+      (390, 1),
+      (320, 1),
+      (390, 2),
+      (320, 2.3),
+    ]) {
+      testWidgets('bricht kein Wort und läuft nichts über, $width bei $scale', (
+        tester,
+      ) async {
+        tester.view
+          ..physicalSize = Size(width, 1600)
+          ..devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        tester.platformDispatcher.textScaleFactorTestValue = scale;
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+        final HuntRun run = HuntRun.start(
+          _plan(stopCount: 2),
+          startedAt: _start,
+        );
+        await pumpPill(
+          tester,
+          initialRun: run,
+          userPosition: _stationPositionOf(run, offsetMeters: 1234),
+        );
+        await tester.tap(find.byKey(HuntPill.rowKey));
+        await tester.pump();
+        await tester.tap(find.byKey(HuntPill.skipKey));
+        await tester.pump();
+        expect(tester.takeException(), isNull);
+        expectNoBrokenWords(tester);
+
+        await pumpPill(
+          tester,
+          initialRun: run.skipStop(0, at: _start).skipStop(1, at: _start),
+        );
+        await tester.pump();
+        expect(find.byKey(HuntPill.resultKey), findsOneWidget);
+        expect(tester.takeException(), isNull);
+        expectNoBrokenWords(tester);
+      });
+    }
+
+    testWidgets(
+      'fertig: Fahne, Text und Knopf in einer Zeile wie im Prototyp',
+      (tester) async {
+        final HuntRun run = HuntRun.start(
+          _plan(stopCount: 1),
+          startedAt: _start,
+        );
+        await pumpPill(tester, initialRun: run.skipStop(0, at: _start));
+        final Rect title = tester.getRect(
+          find.text('Schnitzeljagd geschafft!'),
+        );
+        final Rect button = tester.getRect(find.byKey(HuntPill.resultKey));
+        expect(button.left, greaterThan(title.right));
+        expect(tester.getRect(find.text('🏁')).right, lessThan(title.left));
       },
     );
   });
@@ -363,7 +440,6 @@ final DateTime _start = DateTime(2026, 12, 16, 12);
 
 /// Ein feststehendes [AppStrings] für den reinen Funktionstest der
 /// Distanzformatierung, ohne Widget-Baum.
-final _strings = AppStrings.of(AppLanguage.de);
 
 /// Die Position der aktuellen Station des Laufs, um [offsetMeters] nach Norden
 /// versetzt (entlang eines Meridians, wo die Großkreisdistanz exakt
