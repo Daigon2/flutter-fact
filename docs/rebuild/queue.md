@@ -497,7 +497,8 @@ und Dairen und nie im Repository. Reihenfolge nach Vorlaufzeit.
   `20261223110000_base_data.sql`, Werkzeug `tool/import_pipeline_facts.dart`. Lokal liefen
   alle 50 fertigen Münchner Fakten und 77 Rätsel bis in die Lesesicht. Offen: J126, J128,
   J129, D38, D39.
-- [ ] **P121 Großer Abschlusstest** (Janek, 23.12.2026), nach P122 und P123. Mehrere Tester
+- [ ] **P121 Großer Abschlusstest** (Janek, 23.12.2026), läuft: Tester 1 von 6 ist durch
+  (Gesamtnote 3), seine Funde werden behoben. Mehrere Tester
   mit verschiedenen Rollen gehen am Emulator alles durch, geben Noten und nennen, woran sie
   hängen bleiben und was technisch fehlt. Schwere Funde gleich beheben und nachtesten.
   Danach eine Anleitung für den Test auf dem echten Handy. Was an Dairen hängt (Mailversand,
@@ -517,8 +518,9 @@ und Dairen und nie im Repository. Reihenfolge nach Vorlaufzeit.
   `nv1-rundgang-faelle.md`. RG1 bis RG8 fertig, hinter dem Schalter. RG9 wartet auf J161,
   RG10 und RG11 auf D40, D41.
 - [ ] **P126 Rallye und Spielen mit Freunden** (Schritt 40). Plan `nv1-rallye.md`, Fälle und
-  Tests `nv1-rallye-faelle.md`. R1 und R2 fertig, R3 bis R6 im Bau, danach R7. Server: D42
-  bis D45, D51.
+  Tests `nv1-rallye-faelle.md`. R1 bis R7 fertig, hinter dem Schalter, im Probebetrieb
+  ohne Server spielbar (Plan, 6.8). R8 bis R10 entstehen als Vorschlag für Dairen (D42 bis
+  D45, D51). Danach Stufe 2: R13, dann R14 und R16, dann R15 und R17, dann R18.
 - [ ] **P127 Fotos im Creator, Bildrätsel** (D23, J58, J128). Plan `nv1-fotos.md`, Fälle
   `nv1-fotos-faelle.md`. F4 und F5 fertig, F6 bis F8 warten auf J149. Server: D46, D47.
 - [x] **P128 Damals/Heute** (Schritt 24, J50, D4). F1 bis F3 fertig, Bilder liefert erst D47.
