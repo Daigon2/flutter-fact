@@ -1,6 +1,3 @@
-import 'dart:async';
-
-import 'package:fact_app/core/lifecycle/app_foreground.dart';
 import 'package:fact_app/features/comments/application/comment_providers.dart';
 import 'package:fact_app/features/comments/application/comment_thread.dart';
 import 'package:fact_app/features/comments/application/paged_list.dart';
@@ -83,79 +80,6 @@ class CommentDeletionNotifier extends Notifier<Set<String>> {
         for (final String id in state)
           if (id != commentId) id,
       };
-    }
-  }
-}
-
-/// Neue Kommentare unter den Geschichten eines Kontos, Anzahl je Geschichte.
-///
-/// Leer, solange nichts da ist oder nichts zu holen war: ein Hinweis, der
-/// fehlt, ist kein Fehler, den jemand sehen müsste.
-final commentNewsProvider = NotifierProvider.autoDispose
-    .family<CommentNewsNotifier, Map<int, int>, String>(
-      CommentNewsNotifier.new,
-    );
-
-/// Siehe [commentNewsProvider].
-class CommentNewsNotifier extends Notifier<Map<int, int>> {
-  /// Erzeugt den Notifier für [account].
-  CommentNewsNotifier(this.account);
-
-  /// Wessen Geschichten.
-  final String account;
-
-  int _turn = 0;
-  DateTime? _hiddenSince;
-
-  @override
-  Map<int, int> build() {
-    ref.listen(appForegroundProvider, (_, bool isShown) {
-      final DateTime now = ref.read(commentClockProvider)();
-      final DateTime? since = _hiddenSince;
-      _hiddenSince = isShown ? null : now;
-      if (isShown &&
-          since != null &&
-          now.difference(since) > commentsStaleAfter) {
-        unawaited(reload());
-      }
-    });
-    unawaited(Future<void>.microtask(reload));
-    return const <int, int>{};
-  }
-
-  /// Fragt noch einmal nach.
-  Future<void> reload() async {
-    if (!ref.mounted) {
-      return;
-    }
-    final int turn = ++_turn;
-    try {
-      final CommentNews news = await ref.read(commentRepositoryProvider).news();
-      if (ref.mounted && turn == _turn) {
-        state = news.counts;
-      }
-    } on CommentFailure {
-      // Bleibt, wie es ist.
-    }
-  }
-
-  /// Alles bis [until] an [factId] ist gesehen.
-  Future<void> markSeen(int factId, DateTime until) async {
-    if (!state.containsKey(factId)) {
-      return;
-    }
-    // Eine Antwort, die noch unterwegs ist, weiß davon nichts.
-    _turn++;
-    state = <int, int>{
-      for (final MapEntry<int, int> e in state.entries)
-        if (e.key != factId) e.key: e.value,
-    };
-    try {
-      await ref
-          .read(commentRepositoryProvider)
-          .markNewsSeen(factId, until: until);
-    } on CommentFailure {
-      // Der Hinweis kommt beim nächsten Laden wieder.
     }
   }
 }

@@ -289,13 +289,18 @@ final class MyComment {
 /// Eine Seite eigener Kommentare.
 typedef MyCommentsPage = ({List<MyComment> items, String? nextCursor});
 
+/// Wie viele neue eine Geschichte hat. „Meine Geschichten“ kennt nur die
+/// Einreichung, nicht den Fakt, der daraus wurde; deshalb nennt der Server
+/// beide.
+typedef StoryNews = ({int count, String? submissionId});
+
 /// Neue Kommentare unter den eigenen Geschichten.
 final class CommentNews {
   /// Erzeugt den Stand.
-  const CommentNews({required this.counts, required this.serverTime});
+  const CommentNews({required this.stories, required this.serverTime});
 
-  /// Wie viele neue je Geschichte. Ohne neue fehlt der Eintrag.
-  final Map<int, int> counts;
+  /// Die Geschichten mit neuen, nach ihrer Kennung.
+  final Map<int, StoryNews> stories;
 
   /// Die Uhr des Servers.
   final DateTime serverTime;

@@ -10,6 +10,9 @@ import 'package:fact_app/features/comments/domain/repositories/comment_repositor
 import 'package:fact_app/features/comments/domain/repositories/comment_review_repository.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+/// Wer länger weg war, bekommt die erste Seite neu.
+const Duration commentsStaleAfter = Duration(minutes: 5);
+
 /// Der Weg zum Server. Ohne Schalter bleibt der untätige Standard stehen, der
 /// keine einzige Anfrage stellt.
 final commentRepositoryProvider = Provider<CommentRepository>(

@@ -25,6 +25,7 @@ import 'package:fact_app/features/settings/domain/audio_mode_store.dart';
 import 'package:fact_app/services/links/link_opener.dart';
 import 'package:fact_app/services/links/link_providers.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
@@ -151,6 +152,10 @@ class CommentApp {
         child: MaterialApp.router(
           theme: isDark ? FactTheme.dark() : FactTheme.light(),
           routerConfig: router,
+          // Wie `app.dart`: Datum und Uhrzeit in der App-Sprache.
+          locale: Locale(language.code),
+          supportedLocales: const <Locale>[Locale('de'), Locale('en')],
+          localizationsDelegates: GlobalMaterialLocalizations.delegates,
         ),
       ),
     );

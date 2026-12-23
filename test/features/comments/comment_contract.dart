@@ -612,15 +612,15 @@ void commentContract(
     await decide(mod, own.id, CommentDecision.approve);
 
     CommentNews news = await world.user(author).news();
-    expect(news.counts, <int, int>{second: 1});
+    expect(countsOf(news), <int, int>{second: 1});
     await world.user(author).markNewsSeen(first, until: news.serverTime);
     await world.passTime?.call(const Duration(days: 1));
     await decide(mod, waiting.id, CommentDecision.approve);
     news = await world.user(author).news();
-    expect(news.counts, <int, int>{first: 1, second: 1});
+    expect(countsOf(news), <int, int>{first: 1, second: 1});
     await world.user(author).markNewsSeen(first, until: news.serverTime);
-    expect((await world.user(author).news()).counts, <int, int>{second: 1});
-    expect((await world.user(account).news()).counts, isEmpty);
+    expect(countsOf(await world.user(author).news()), <int, int>{second: 1});
+    expect(countsOf(await world.user(account).news()), isEmpty);
   });
 
   test('schreiben braucht Konto, Namen und die Geschichte in der '
@@ -647,3 +647,8 @@ void commentContract(
     );
   });
 });
+
+/// Wie viele neue je Geschichte.
+Map<int, int> countsOf(CommentNews news) => news.stories.map(
+  (int factId, StoryNews story) => MapEntry<int, int>(factId, story.count),
+);

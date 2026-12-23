@@ -29,11 +29,13 @@ class FakeStory {
     this.titles = const <String, String>{'de': 'Der Turm', 'en': 'The tower'},
     this.author,
     this.showsAuthor = false,
+    this.submissionId,
   });
 
   Map<String, String> titles;
   String? author;
   bool showsAuthor;
+  String? submissionId;
   bool isArchived = false;
 }
 
@@ -613,7 +615,7 @@ class FakeCommentServer {
 
   CommentNews _news(String? reader) {
     final String account = _registered(reader);
-    final Map<int, int> counts = <int, int>{};
+    final Map<int, StoryNews> news = <int, StoryNews>{};
     stories.forEach((int id, FakeStory story) {
       if (story.author != account) {
         return;
@@ -627,10 +629,10 @@ class FakeCommentServer {
           )
           .length;
       if (fresh > 0) {
-        counts[id] = fresh;
+        news[id] = (count: fresh, submissionId: story.submissionId);
       }
     });
-    return CommentNews(counts: counts, serverTime: now);
+    return CommentNews(stories: news, serverTime: now);
   }
 
   void _markSeen(String? reader, int factId, DateTime until) {
@@ -778,6 +780,9 @@ class FakeCommentServer {
           CommentState.rejected || CommentState.removed,
         ):
           show();
+        case (CommentDecision.check, CommentState.deleted)
+            when found.openReports.isNotEmpty:
+          found.openReports.clear();
         case (CommentDecision.check, CommentState.visible):
           found
             ..approvedAt = now

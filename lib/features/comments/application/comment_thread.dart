@@ -1,14 +1,12 @@
 import 'dart:async';
 
 import 'package:fact_app/core/lifecycle/app_foreground.dart';
+import 'package:fact_app/features/comments/application/comment_news.dart';
 import 'package:fact_app/features/comments/application/comment_providers.dart';
 import 'package:fact_app/features/comments/domain/comment.dart';
 import 'package:fact_app/features/comments/domain/comment_failure.dart';
 import 'package:fact_app/features/comments/domain/repositories/comment_repository.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
-/// Wer länger weg war, bekommt die erste Seite neu.
-const Duration commentsStaleAfter = Duration(minutes: 5);
 
 /// Was unter einer Geschichte steht.
 final class CommentThread {
@@ -170,6 +168,7 @@ class CommentThreadNotifier extends Notifier<CommentThread> {
             : state.like,
         nextCursor: page.nextCursor,
       );
+      _tellSeen(page);
     } on CommentFailure catch (failure) {
       if (!ref.mounted || turn != _turn) {
         return;
@@ -178,6 +177,21 @@ class CommentThreadNotifier extends Notifier<CommentThread> {
       state = state.page == null || failed.isMissing
           ? failed
           : state._with(isLoading: false);
+    }
+  }
+
+  /// Wer die Geschichte öffnet, hat ihre neuen Kommentare gesehen, gleich auf
+  /// welcher Seite.
+  void _tellSeen(CommentPage page) {
+    final String? account = key.account;
+    if (account != null &&
+        page.commentsEnabled &&
+        ref.exists(commentNewsProvider(account))) {
+      unawaited(
+        ref
+            .read(commentNewsProvider(account).notifier)
+            .markSeen(key.factId, page.serverTime),
+      );
     }
   }
 

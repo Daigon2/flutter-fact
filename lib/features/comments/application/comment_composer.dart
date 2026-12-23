@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/features/comments/application/comment_providers.dart';
 import 'package:fact_app/features/comments/application/comment_thread.dart';
+import 'package:fact_app/features/comments/application/my_comments.dart';
 import 'package:fact_app/features/comments/domain/comment.dart';
 import 'package:fact_app/features/comments/domain/comment_device_stores.dart';
 import 'package:fact_app/features/comments/domain/comment_failure.dart';
@@ -214,6 +215,9 @@ class CommentComposerNotifier extends Notifier<CommentComposer> {
     }
     if (posted.state == CommentState.deleted) {
       return;
+    }
+    if (ref.exists(myCommentsProvider(key.account!))) {
+      unawaited(ref.read(myCommentsProvider(key.account!).notifier).reload());
     }
     final CommentThread thread = ref.read(commentThreadProvider(key));
     ref

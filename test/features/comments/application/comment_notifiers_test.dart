@@ -6,6 +6,7 @@ import 'package:fact_app/core/localization/language_preference_store.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/preferences/key_value_store.dart';
 import 'package:fact_app/features/comments/application/comment_composer.dart';
+import 'package:fact_app/features/comments/application/comment_news.dart';
 import 'package:fact_app/features/comments/application/comment_providers.dart';
 import 'package:fact_app/features/comments/application/comment_thread.dart';
 import 'package:fact_app/features/comments/application/fact_likes.dart';
@@ -708,23 +709,44 @@ void main() {
           ..seed(2, 'bert', 'drei');
         final (ProviderContainer container, _) = app('anna');
         container.listen(commentNewsProvider('anna'), (_, _) {});
+        Map<int, int> counts() => container
+            .read(commentNewsProvider('anna'))
+            .map((int id, StoryNews n) => MapEntry<int, int>(id, n.count));
         await settle();
-        expect(container.read(commentNewsProvider('anna')), <int, int>{
-          1: 2,
-          2: 1,
-        });
+        expect(counts(), <int, int>{1: 2, 2: 1});
         final CommentNewsNotifier news = container.read(
           commentNewsProvider('anna').notifier,
         );
         await news.markSeen(1, server.now);
-        expect(container.read(commentNewsProvider('anna')), <int, int>{2: 1});
+        expect(counts(), <int, int>{2: 1});
         await news.reload();
-        expect(container.read(commentNewsProvider('anna')), <int, int>{2: 1});
+        expect(counts(), <int, int>{2: 1});
         server.calls.clear();
         await news.markSeen(1, server.now);
         expect(server.calls, isEmpty);
       },
     );
+
+    test('wer die Geschichte öffnet, hat sie gesehen, auch wenn der Hinweis '
+        'noch lädt (D5)', () async {
+      server
+        ..account('anna')
+        ..story(fact).author = 'anna'
+        ..story(2, FakeStory(author: 'anna'))
+        ..seed(fact, 'bert', 'eins')
+        ..seed(2, 'bert', 'zwei');
+      final Completer<void> gate = Completer<void>();
+      server.gates['news'] = gate;
+      final (ProviderContainer container, _) = app('anna');
+      container.listen(commentNewsProvider('anna'), (_, _) {});
+      await open(container, 'anna');
+      server.gates.remove('news');
+      gate.complete();
+      await settle();
+      await settle();
+      expect(container.read(commentNewsProvider('anna')).keys, <int>[2]);
+      expect(server.newsSeen.keys, contains(('anna', fact)));
+    });
   });
 }
 
