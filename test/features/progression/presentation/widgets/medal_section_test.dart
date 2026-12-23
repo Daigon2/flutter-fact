@@ -162,7 +162,9 @@ void main() {
     expect(find.byKey(MedalSection.countKey), findsOneWidget);
     expect(
       tester.widget<Text>(find.byKey(MedalSection.countKey)).data,
-      '1 / 2',
+      // P121, Fund 7: der Sammler und zweimal Stadtkenner, von zwei Medaillen
+      // und zwei angefangenen Städten. Köln ohne Fund zählt nicht mit.
+      '3 / 4',
     );
   });
 

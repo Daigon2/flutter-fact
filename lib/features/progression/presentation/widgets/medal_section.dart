@@ -95,7 +95,7 @@ class MedalSection extends ConsumerWidget {
                 ),
                 if (board != null)
                   Text(
-                    '${board.earnedCount} / ${board.medals.length}',
+                    '${board.earnedCount} / ${board.shownCount}',
                     key: countKey,
                     style: FactTypography.mono.copyWith(
                       fontSize: 13,
