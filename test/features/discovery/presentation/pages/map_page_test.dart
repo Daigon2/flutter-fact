@@ -512,7 +512,10 @@ void main() {
       // gegen die Kartenblickrichtung (`:1792`), und dafür braucht es keinen
       // Gerätekompass, nur den Kamerastrom, den dieser Bildschirm ohnehin
       // abonniert.
-      await pumpPage(tester, container: newContainer());
+      await pumpPage(
+        tester,
+        container: newContainer(mapOrientation: MapOrientation.north),
+      );
       await tester.pumpAndSettle();
 
       MapTopChrome chromeNow() =>
@@ -533,6 +536,8 @@ void main() {
       expect(chromeNow().bearingDegrees, 90);
 
       // Und sie kommt bis zur Anzeige durch, nicht nur bis zum Parameter.
+      // Die Nadel steht nur da, solange die Kamera dem Nutzer folgt (P123).
+      await emitFix(tester, fixAt());
       final rotation = tester.widget<Transform>(
         find
             .descendant(
@@ -1258,41 +1263,42 @@ void main() {
       expect(intent.change.bearing, isNotNull);
     });
 
-    testWidgets('die Beschriftung sagt, was der Tipp gerade tut (P26e)', (
-      tester,
-    ) async {
-      final container = newContainer(mapOrientation: MapOrientation.north);
-      await pumpPage(tester, container: container);
-      await mapComesAlive(tester, zoom: 17);
-      expect(
-        tester.widget<MapTopChrome>(find.byType(MapTopChrome)).compassLabelKey,
-        'map.myLocation',
-        reason: 'ohne Ortung holt der Tipp zurück',
-      );
+    testWidgets(
+      'Symbol und Beschriftung sagen, was der Tipp gerade tut (P26e)',
+      (tester) async {
+        final container = newContainer(mapOrientation: MapOrientation.north);
+        await pumpPage(tester, container: container);
+        await mapComesAlive(tester, zoom: 17);
+        expect(
+          tester.widget<MapTopChrome>(find.byType(MapTopChrome)).compassSymbol,
+          MapCompassSymbol.recenter,
+          reason: 'ohne Ortung holt der Tipp zurück',
+        );
 
-      await emitFix(tester, fixAt());
-      expect(
-        tester.widget<MapTopChrome>(find.byType(MapTopChrome)).compassLabelKey,
-        'map.compass.toHeading',
-      );
+        await emitFix(tester, fixAt());
+        expect(
+          tester.widget<MapTopChrome>(find.byType(MapTopChrome)).compassSymbol,
+          MapCompassSymbol.needle,
+        );
 
-      await tester.tap(anchorOf(DiscoveryAnchors.compass));
-      await tester.pump();
-      expect(
-        tester.widget<MapTopChrome>(find.byType(MapTopChrome)).compassLabelKey,
-        'map.compass.toNorth',
-      );
+        await tester.tap(anchorOf(DiscoveryAnchors.compass));
+        await tester.pump();
+        expect(
+          tester.widget<MapTopChrome>(find.byType(MapTopChrome)).compassSymbol,
+          MapCompassSymbol.heading,
+        );
 
-      // Verschoben: der Tipp holt zurück, die Beschriftung sagt das.
-      host.following = false;
-      // Ein neuer Kamerastand, sonst kommt kein Ereignis an.
-      await mapComesAlive(tester, zoom: 17.5);
-      await tester.pump();
-      expect(
-        tester.widget<MapTopChrome>(find.byType(MapTopChrome)).compassLabelKey,
-        'map.myLocation',
-      );
-    });
+        // Verschoben: der Tipp holt zurück, die Beschriftung sagt das.
+        host.following = false;
+        // Ein neuer Kamerastand, sonst kommt kein Ereignis an.
+        await mapComesAlive(tester, zoom: 17.5);
+        await tester.pump();
+        expect(
+          tester.widget<MapTopChrome>(find.byType(MapTopChrome)).compassSymbol,
+          MapCompassSymbol.recenter,
+        );
+      },
+    );
 
     testWidgets('zurück auf Norden dreht in 500 ms auf 0', (tester) async {
       final container = newContainer();

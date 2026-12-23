@@ -16,7 +16,7 @@ steht in den Dokumenten der Tabelle.
 
 ## Stand
 
-**Zuletzt aktualisiert:** 23.12.2026, nach P22 bis P24, P54, P56 bis P58, P17 bis P21b, P25, P59, dem Abgleich P55, P60 bis P66, P44a bis P44d, P67 bis P75, P77, P81 bis P101, P103, P104, P107 bis P120, P122, P41, Go-live-Plan P80.
+**Zuletzt aktualisiert:** 23.12.2026, nach P22 bis P24, P54, P56 bis P58, P17 bis P21b, P25, P59, dem Abgleich P55, P60 bis P66, P44a bis P44d, P67 bis P75, P77, P81 bis P101, P103, P104, P107 bis P120, P122 bis P124, P41, Go-live-Plan P80.
 
 - **35 von 50 Schritten** stehen auf `[x]`: 1 bis 22, 25 bis 27, 31, 33 bis 37,
   39 und 45 bis 47. Davon sind **20, 22 und 31 nur lokal fertig.**
@@ -27,7 +27,7 @@ steht in den Dokumenten der Tabelle.
   Akte, Audio, Anmeldung und Profil (P26 bis P40) sind nachgezogen. Der Link
   aus der Passwort-Mail wartet auf D5.
 - **Die Datenbank ist Dairens Schema** (ADR-011). Live stehen seit dem
-  23.12.2026 alle Dateien bis `20261223100000`; sie werden nicht mehr geändert, nur
+  23.12.2026 alle Dateien bis `20261223110000`; sie werden nicht mehr geändert, nur
   ergänzt. Konten und Inhalte gibt es dort noch nicht.
 - **D32:** Hinweisabzug und Mindestlohn für Rätsel sind versionierte Regelparameter
   (Start: 3 beziehungsweise 1 Münze), übernommen aus Dairens PR #97.
@@ -46,13 +46,13 @@ fertig. P112 ist der Nachtrag dazu, P113 lässt den App-Code gegen eine echte lo
 Supabase laufen (Gate 5e), P114 lädt Fakten nach der letzten Kennung statt mit `OFFSET`.
 P115 hat die App am Emulator durchgespielt, P116 bis P118 haben Funde
 behoben. P122 bringt Stadt und Kategorien
-und den Weg der Fakten aus der Pipeline. **In Arbeit:** P123 (angleichen an den Prototyp, P119). Danach P121 (großer Abschlusstest). Seit 23.12. entstehen auch die Teile „nach v1“, hinter Schaltern (P124 bis P131). Der Rest der Warteschlange wartet:
+und den Weg der Fakten aus der Pipeline. P123 hat die App an den Prototyp angeglichen. **In Arbeit:** P131, danach P121 (großer Abschlusstest). Seit 23.12. entstehen auch die Teile „nach v1“, hinter Schaltern (P124 bis P131). Der Rest der Warteschlange wartet:
 P14b und P102 auf die Website, P49 auf D13, P79, P105 und P106 auf Dairen. Was Dairen tun muss, steht englisch in `docs/handover/dairen-todo.md`; `AGENTS.md` führt sein
 Codex dorthin. Diese Liste in jedem Paket mitpflegen. **Blockiert das Einreichen:**
 Löschen per Mail reicht den Stores voraussichtlich nicht (E-258), P79 und D10 vorher;
 der Vertragsentwurf liegt bei Dairen (P105).
 Offen an Janek: Postfach support@ anlegen (die Domain hat keinen MX-Eintrag), Brevo
-(J76), J78 bis J129 (Website-Adressen J81, Store-Texte J85, Sentry J87), Wortlaute
+(J76), J78 bis J171 (Website-Adressen J81, Store-Texte J85, Sentry J87), Wortlaute
 J41, J42, J60, J66, J68, J72, rechtliche Prüfung von
 `docs/legal/`. **Der wichtigste Termin ist T0**: Backend live mit Inhalten und
 Mailversand. Erst danach startet der Pflichttest bei Google (12 Tester, 14 Tage).
@@ -109,6 +109,15 @@ Die letzten fünf Einträge, neueste zuerst. Wer einen neuen einträgt, streicht
 den ältesten; die vollständigen Einträge bis zum 04.09.2026 stehen im Archiv
 `docs/protocol/2026-08-bis-12.md`, neuere werden dort angehängt.
 
+### 23.12.2026, wie der Prototyp, und alles Weitere geplant (P119 bis P131)
+
+Die App ist an den Oktober-Prototyp angeglichen, München und elf Kategorien sind live, der Weg
+der Pipeline-Fakten ist geprobt. **Überraschend:** Unser Abgleich P55 folgte der alten
+Spezifikation statt dem Code und übersah neun Dinge (E-423). „Alles gebaut“ stimmt erst nach
+P131. Seit heute gilt vor jedem Bau der Skill `refine-feature`: Er fand in jedem Plan Fehler,
+die das Schreiben und einfache Gegenlesen übersehen hatten.
+**Drei `supabase`-Aufrufe zugleich sperren sich aus**, weil jeder das Login neu setzt.
+
 ### 23.12.2026, die App am Emulator durchgespielt (P115)
 
 Vom Registrieren bis zur freigegebenen Geschichte, mit echten Konten und Funkloch, kein
@@ -138,10 +147,3 @@ aber schon geladen (E-310). Jede neue Angabe zu einer Person muss beim Blockiere
 geladen werden. Auch überraschend: Ein Test schrieb fest, dass nach einer verlorenen
 Verbindung die alte Fassung hinausgeht, samt Namen, den jemand inzwischen ausgeschaltet
 hatte. Gefunden hat das erst eine zweite Durchsicht.
-
-### 23.12.2026, Fußweg und Adresssuche über den eigenen Server (P41, P109)
-
-„Weg zeigen“ zeichnet erst die Luftlinie und dann den Fußweg, und die Karte sagt, welche
-Entfernung sie nennt. **Überraschend:** `SupabaseClient.functions` legt jeder Anfrage die
-Sitzung bei, auch wenn die Function sie nicht braucht. Damit der Standort nicht mit dem
-Konto hinausgeht, gibt es `guestFunctionsProvider` nur mit dem öffentlichen Schlüssel.

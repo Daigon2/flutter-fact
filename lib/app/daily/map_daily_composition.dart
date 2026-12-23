@@ -8,11 +8,13 @@
 /// wird derselbe `dailyFeedProvider` wie in der Zeile im Reisebuch.
 library;
 
+import 'package:fact_app/app/daily/daily_city_links.dart';
 import 'package:fact_app/app/onboarding/onboarding_providers.dart';
 import 'package:fact_app/core/async/detached_work.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/features/city/application/city_providers.dart';
 import 'package:fact_app/features/city/domain/entities/city.dart';
+import 'package:fact_app/features/daily/application/daily_extras_providers.dart';
 import 'package:fact_app/features/daily/application/daily_map_providers.dart';
 import 'package:fact_app/features/daily/application/daily_providers.dart';
 import 'package:fact_app/features/daily/domain/daily_map_settings.dart';
@@ -57,18 +59,15 @@ MapDailyInvite? mapDailyInviteOf(Ref ref) {
         (DailyQuestion question) => walk.recordFor(question.storyId) != null,
       );
   final bool hidesCity = today.question.format == DailyFormat.city && !done;
+  final DailyCityInfo? city = hidesCity
+      ? null
+      : _city(ref, today.question.cityId ?? today.reveal?.cityId);
   final DailyMapSettings settings = ref.watch(dailyMapSettingsProvider);
   return MapDailyInvite(
     headline: done
         ? (today.reveal?.title ?? today.question.teaser)
         : today.question.teaser,
-    cityName: hidesCity
-        ? null
-        : _cityName(
-            ref,
-            today.question.cityId ?? today.reveal?.cityId,
-            key.languageCode,
-          ),
+    cityName: city?.nameIn(key.languageCode),
     hidesCity: hidesCity,
     answered: done,
     allRead: allRead,
@@ -81,17 +80,16 @@ MapDailyInvite? mapDailyInviteOf(Ref ref) {
     hiddenToday: settings.hiddenFor(feed.serverDay),
     duringTour: ref.watch(tourPendingProvider),
     day: feed.serverDay,
+    pictureAsset: city?.pictureAsset,
+    gradientStart: city?.gradientStart ?? 0xFF3B2A1E,
+    gradientEnd: city?.gradientEnd ?? 0xFF8A6A4A,
   );
 }
 
-String? _cityName(Ref ref, String? cityId, String languageCode) {
-  if (cityId == null) {
-    return null;
-  }
-  final List<City> cities = ref.watch(citiesProvider).value ?? const <City>[];
-  for (final City city in cities) {
+DailyCityInfo? _city(Ref ref, String? cityId) {
+  for (final City city in ref.watch(citiesProvider).value ?? const <City>[]) {
     if (city.id.value == cityId) {
-      return city.nameIn(languageCode);
+      return dailyCityInfoOf(city);
     }
   }
   return null;

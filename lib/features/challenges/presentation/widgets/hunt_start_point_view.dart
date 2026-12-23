@@ -120,13 +120,13 @@ class HuntStartPointView extends ConsumerStatefulWidget {
   /// beim Zeichnen auf, und dann mit einem `null`-Zugriff.
   static const Map<HuntDensityLabel, String> densityTextKeys =
       <HuntDensityLabel, String>{
-        HuntDensityLabel.localHigh: 'challenge.hotspot.densityLocalHigh',
-        HuntDensityLabel.localMedium: 'challenge.hotspot.densityLocalMedium',
-        HuntDensityLabel.localLow: 'challenge.hotspot.densityLocalLow',
-        HuntDensityLabel.hotspotVeryHigh: 'challenge.hotspot.densityVeryHigh',
-        HuntDensityLabel.hotspotHigh: 'challenge.hotspot.densityHigh',
-        HuntDensityLabel.hotspotMedium: 'challenge.hotspot.densityMedium',
-        HuntDensityLabel.hotspotUnknown: 'challenge.hotspot.density',
+        HuntDensityLabel.localHigh: 'hunt.density.localHigh',
+        HuntDensityLabel.localMedium: 'hunt.density.localMid',
+        HuntDensityLabel.localLow: 'hunt.density.localLow',
+        HuntDensityLabel.hotspotVeryHigh: 'hunt.density.veryHigh',
+        HuntDensityLabel.hotspotHigh: 'hunt.density.high',
+        HuntDensityLabel.hotspotMedium: 'hunt.density.mid',
+        HuntDensityLabel.hotspotUnknown: 'hunt.density.generic',
       };
 
   /// Die Zeile mit dem Index [index], für Tests.
@@ -215,20 +215,20 @@ class _HuntStartPointViewState extends ConsumerState<HuntStartPointView> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: <Widget>[
-                // `fontSize: 11, fontWeight: 700, letterSpacing: 1.5`,
+                // `fontSize: 12, fontWeight: 700, letterSpacing: 1.5`,
                 // `textTransform: 'uppercase'`, Farbe `var(--stamp)`, `:3054`.
                 Text(
                   strings
                       .text(
-                        'challenge.hotspot.stepCounter',
+                        'hunt.spot.step',
                         params: <String, String>{
-                          'step': '${HuntStartPointView.stepNumber}',
+                          'n': '${HuntStartPointView.stepNumber}',
                           'total': '${HuntStartPointView.totalSteps}',
                         },
                       )
                       .toUpperCase(),
                   style: FactTypography.bodyText.copyWith(
-                    fontSize: 11,
+                    fontSize: 12,
                     fontWeight: FontWeight.w700,
                     letterSpacing: 1.5,
                     color: colors.redText,
@@ -237,7 +237,7 @@ class _HuntStartPointViewState extends ConsumerState<HuntStartPointView> {
                 // `marginBottom: 4` an der Kickerzeile, `:3054`.
                 const SizedBox(height: 4),
                 Text(
-                  strings.text('challenge.hotspot.title'),
+                  strings.text('hunt.spot.title'),
                   style: FactTypography.emphasis.copyWith(
                     fontSize: 26,
                     // `letter-spacing: -0.01em`, `:3057`. **Nicht**
@@ -248,13 +248,13 @@ class _HuntStartPointViewState extends ConsumerState<HuntStartPointView> {
                 ),
                 // `margin: '0 0 6px'` an der Überschrift (`:3057`) trifft auf
                 // den oberen Standardrand des `<p>`, den `styles.css` nirgends
-                // zurücksetzt: `1em` bei `font-size: 13`, also 13. Ränder fallen
-                // zusammen, es gilt 13.
-                const SizedBox(height: 13),
+                // zurücksetzt: `1em` bei `font-size: 14`, also 14. Ränder fallen
+                // zusammen, es gilt 14.
+                const SizedBox(height: 14),
                 Text(
-                  strings.text('challenge.hotspot.subtitle'),
+                  strings.text('hunt.spot.sub'),
                   style: FactTypography.bodyText.copyWith(
-                    fontSize: 13,
+                    fontSize: 14,
                     color: _inkSoft(isDark),
                   ),
                 ),
@@ -323,16 +323,21 @@ class _HuntStartPointViewState extends ConsumerState<HuntStartPointView> {
                           Radius.circular(12),
                         ),
                       ),
-                      child: Padding(
-                        // `padding: '10px 18px'`, `:3047`.
+                      child: Container(
+                        // `padding: '10px 18px'`, `minHeight: 44`.
                         padding: const EdgeInsets.symmetric(
                           horizontal: 18,
                           vertical: 10,
                         ),
-                        child: Text(
-                          strings.text('common.back'),
-                          style: FactTypography.bodyText.copyWith(
-                            color: const Color(0xFFFFFFFF),
+                        constraints: const BoxConstraints(minHeight: 44),
+                        child: Center(
+                          widthFactor: 1,
+                          heightFactor: 1,
+                          child: Text(
+                            strings.text('common.back'),
+                            style: FactTypography.bodyText.copyWith(
+                              color: const Color(0xFFFFFFFF),
+                            ),
                           ),
                         ),
                       ),
@@ -425,11 +430,12 @@ class _HuntStartPointViewState extends ConsumerState<HuntStartPointView> {
                   children: <Widget>[
                     Text(
                       option.isCurrentLocation
-                          ? strings.text('challenge.hotspot.here')
+                          ? strings.text('hunt.spot.here')
                           : option.hotspotName!,
                       // `fontWeight: 700` ohne eigene Schriftfamilie, erbt
                       // also DM Sans aus `body` (`styles.css:116`), `:3081`.
                       style: FactTypography.bodyText.copyWith(
+                        fontSize: 15,
                         fontWeight: FontWeight.w700,
                         color: colors.ink,
                       ),
@@ -438,9 +444,8 @@ class _HuntStartPointViewState extends ConsumerState<HuntStartPointView> {
                     const SizedBox(height: 2),
                     Text(
                       _hintOf(option, strings),
-                      // `fontSize: 12`, `:3082`.
                       style: FactTypography.bodyText.copyWith(
-                        fontSize: 12,
+                        fontSize: 13,
                         color: _inkSoft(isDark),
                       ),
                     ),
@@ -467,8 +472,8 @@ class _HuntStartPointViewState extends ConsumerState<HuntStartPointView> {
       return density;
     }
     final String walk = strings.text(
-      'challenge.hotspot.walkMinutes',
-      params: <String, String>{'minutes': '$minutes'},
+      'hunt.spot.walk',
+      params: <String, String>{'min': '$minutes'},
     );
     return '$density · $walk';
   }
@@ -524,7 +529,7 @@ class _HuntStartPointViewState extends ConsumerState<HuntStartPointView> {
     );
   }
 
-  /// „Hunt starten →", `:3088-3093`.
+  /// „Schnitzeljagd starten“, `:3088-3093`.
   ///
   /// **Nicht [PrimaryButton]**, obwohl der rot und breit ist: die Quelle
   /// benutzt hier nicht `className="btn"`, sondern einen eigenen Stil mit
@@ -548,11 +553,12 @@ class _HuntStartPointViewState extends ConsumerState<HuntStartPointView> {
               BoxShadow(color: colors.redDark, offset: const Offset(0, 3)),
             ],
           ),
-          child: Padding(
-            // `padding: 14`, also auf allen Seiten, `:3089`.
+          child: Container(
+            // `padding: 14`, `minHeight: 48`.
             padding: const EdgeInsets.all(14),
+            constraints: const BoxConstraints(minHeight: 48),
             child: Text(
-              strings.text('challenge.hotspot.startCta'),
+              strings.text('hunt.spot.start'),
               textAlign: TextAlign.center,
               // `fontFamily: 'Nunito', fontWeight: 700`, `:3091`. `.h` ist
               // 800 und `.d` ist 900, deshalb hier ausdrücklich 700.
@@ -579,14 +585,16 @@ class _HuntStartPointViewState extends ConsumerState<HuntStartPointView> {
       onTap: widget.onBack,
       child: Semantics(
         button: true,
-        child: Padding(
-          // `padding: 10`, `:3096`.
+        child: Container(
+          // `padding: 10`, `minHeight: 44`.
           padding: const EdgeInsets.all(10),
+          constraints: const BoxConstraints(minHeight: 44),
+          alignment: Alignment.center,
           child: Text(
             strings.text('common.back'),
             textAlign: TextAlign.center,
             style: FactTypography.bodyText.copyWith(
-              fontSize: 13,
+              fontSize: 14,
               color: _inkSoft(isDark),
             ),
           ),
@@ -597,8 +605,8 @@ class _HuntStartPointViewState extends ConsumerState<HuntStartPointView> {
 
   /// `inkSoft`, `:2982`. Literal in der Quelle und kein Token.
   Color _inkSoft(bool isDark) => isDark
-      ? const Color.fromRGBO(255, 255, 255, 0.55)
-      : const Color.fromRGBO(0, 0, 0, 0.55);
+      ? const Color.fromRGBO(255, 255, 255, 0.62)
+      : const Color.fromRGBO(0, 0, 0, 0.62);
 
   /// `cardBg`, `:2983`. Ebenfalls Literal.
   Color _cardBackground(bool isDark) => isDark

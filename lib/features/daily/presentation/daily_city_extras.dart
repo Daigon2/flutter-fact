@@ -9,13 +9,14 @@ import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/features/daily/application/daily_extras_providers.dart';
 import 'package:fact_app/features/daily/domain/daily_walk.dart';
+import 'package:fact_app/features/daily/presentation/daily_header.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Grün für Schrift. Das Grün der Quelle (`#16A34A`) misst auf Creme nur
 /// 3,0 : 1, `#166534` misst 6,6 : 1. Im Dunkeln bleibt es, auf `#13100E`
 /// misst es 5,7 : 1 (E-169).
-Color _greenText(BuildContext context) =>
+Color dailyGreenText(BuildContext context) =>
     Theme.of(context).brightness == Brightness.dark
     ? const Color(0xFF16A34A)
     : const Color(0xFF166534);
@@ -70,6 +71,7 @@ class DailyStoryCityActions extends ConsumerWidget {
         id != null && ref.watch(tripWishlistProvider).contains(id);
     final ValueChanged<String>? open = onOpenCity;
     final Widget? share = this.share;
+    final bool isLarge = MediaQuery.textScalerOf(context).scale(10) > 14;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -82,7 +84,7 @@ class DailyStoryCityActions extends ConsumerWidget {
               key: collectedKey,
               style: FactTypography.bodyEmphasis.copyWith(
                 fontSize: 14,
-                color: _greenText(context),
+                color: dailyGreenText(context),
               ),
             ),
           ),
@@ -92,16 +94,26 @@ class DailyStoryCityActions extends ConsumerWidget {
         ],
         if (id != null && city != null) ...<Widget>[
           const SizedBox(height: 20),
-          Row(
-            children: <Widget>[
-              Expanded(child: _wishButton(context, ref, id, city, saved)),
-              if (share != null) ...<Widget>[
-                // `gap: 10`, `:899`.
-                const SizedBox(width: 10),
-                share,
+          // Nebeneinander, bei großer Schrift untereinander: sonst bliebe für
+          // „merken“ keine ganze Zeile.
+          if (isLarge)
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: 10,
+              children: <Widget>[
+                _wishButton(context, ref, id, city, saved),
+                ?share,
               ],
-            ],
-          ),
+            )
+          else
+            Row(
+              // `gap: 10`, `:899`.
+              spacing: 10,
+              children: <Widget>[
+                Expanded(child: _wishButton(context, ref, id, city, saved)),
+                ?share,
+              ],
+            ),
           if (city.hasIntro && open != null)
             Padding(
               padding: const EdgeInsets.only(top: 12),
@@ -115,11 +127,29 @@ class DailyStoryCityActions extends ConsumerWidget {
                   shape: const RoundedRectangleBorder(
                     borderRadius: BorderRadius.all(Radius.circular(16)),
                   ),
-                  textStyle: FactTypography.emphasis.copyWith(fontSize: 17),
+                  textStyle: FactTypography.emphasis.copyWith(fontSize: 17.5),
                 ),
                 onPressed: () => open(id),
-                child: Text(
-                  '${strings.text('daily.more', params: <String, String>{'city': city.nameIn(language)})} →',
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  spacing: 12,
+                  children: <Widget>[
+                    if (!isLarge)
+                      ClipRRect(
+                        borderRadius: const BorderRadius.all(
+                          Radius.circular(9),
+                        ),
+                        child: SizedBox.square(
+                          dimension: 30,
+                          child: DailyCityPicture(city),
+                        ),
+                      ),
+                    Flexible(
+                      child: Text(
+                        '${strings.text('daily.more', params: <String, String>{'city': city.nameIn(language)})} →',
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ),
@@ -195,10 +225,12 @@ class DailyStoryCityActions extends ConsumerWidget {
   }
 }
 
-/// Überschrift eines Abschnitts, wie `sectionLabel` der Quelle.
-class _SectionLabel extends StatelessWidget {
-  const _SectionLabel(this.text);
+/// Überschrift eines Abschnitts, `sectionLabel` der Quelle.
+class DailySectionLabel extends StatelessWidget {
+  /// Erzeugt die Überschrift.
+  const DailySectionLabel(this.text, {super.key});
 
+  /// Der Text, gezeigt in Großbuchstaben.
   final String text;
 
   @override
@@ -206,14 +238,93 @@ class _SectionLabel extends StatelessWidget {
     header: true,
     child: Text(
       text.toUpperCase(),
-      style: FactTypography.mono.copyWith(
-        fontWeight: FontWeight.w600,
+      style: FactTypography.emphasis.copyWith(
         fontSize: 11,
-        letterSpacing: 1.2,
+        letterSpacing: 1.5,
         color: context.factColors.ink3Text,
       ),
     ),
   );
+}
+
+/// Eine Pille der Stadtleiste und der Reiseliste, 44 hoch und für den Finger
+/// 48.
+class _Pill extends StatelessWidget {
+  const _Pill({
+    required this.onTap,
+    required this.child,
+    this.isSelected = false,
+    this.isPlain = false,
+    this.padding = const EdgeInsets.symmetric(horizontal: 14),
+    super.key,
+  });
+
+  final VoidCallback? onTap;
+  final Widget child;
+  final bool isSelected;
+
+  /// Ohne Fläche, für „Alle Städte“.
+  final bool isPlain;
+  final EdgeInsets padding;
+
+  @override
+  Widget build(BuildContext context) {
+    final FactColors colors = context.factColors;
+    final Color ink = isSelected
+        ? colors.redText
+        : isPlain
+        ? colors.ink2
+        : colors.ink;
+    return Semantics(
+      button: true,
+      selected: isSelected,
+      container: true,
+      onTap: onTap,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        excludeFromSemantics: true,
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 2),
+          child: Material(
+            color: isSelected
+                ? colors.redSoft
+                : isPlain
+                ? Colors.transparent
+                : colors.surface,
+            shape: StadiumBorder(
+              side: BorderSide(
+                color: isSelected ? colors.redText : colors.border,
+                width: 1.5,
+              ),
+            ),
+            child: InkWell(
+              onTap: onTap,
+              excludeFromSemantics: true,
+              customBorder: const StadiumBorder(),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 44, minWidth: 48),
+                child: Padding(
+                  padding: padding,
+                  child: Center(
+                    widthFactor: 1,
+                    heightFactor: 1,
+                    child: DefaultTextStyle.merge(
+                      style: FactTypography.heading.copyWith(
+                        fontSize: 14,
+                        color: ink,
+                      ),
+                      child: child,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 /// „Mehr aus einer Stadt“: die Städte mit offenen Geschichten, die gewählte
@@ -230,6 +341,9 @@ class DailyCityStrip extends ConsumerWidget {
 
   /// Kennung eines Stadt-Chips.
   static Key chipKey(String cityId) => Key('daily-city-$cityId');
+
+  /// Die waagerechte Leiste.
+  static const Key stripKey = Key('daily-city-strip');
 
   /// „Alle Städte“.
   static const Key allKey = Key('daily-city-all');
@@ -264,47 +378,55 @@ class DailyCityStrip extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          _SectionLabel(strings.text('daily.cities.title')),
-          const SizedBox(height: 6),
-          Wrap(
-            spacing: 8,
-            children: <Widget>[
-              if (selected != null)
-                ActionChip(
-                  key: allKey,
-                  label: Text(strings.text('daily.cities.all')),
-                  labelStyle: FactTypography.emphasis.copyWith(
-                    fontSize: 14,
-                    color: colors.ink2,
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            child: DailySectionLabel(strings.text('daily.cities.title')),
+          ),
+          SingleChildScrollView(
+            key: stripKey,
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.fromLTRB(20, 8, 20, 2),
+            child: Row(
+              spacing: 8,
+              children: <Widget>[
+                if (selected != null)
+                  _Pill(
+                    key: allKey,
+                    isPlain: true,
+                    onTap: onClear,
+                    child: Text(strings.text('daily.cities.all')),
                   ),
-                  backgroundColor: colors.bg,
-                  onPressed: onClear,
-                ),
-              for (final DailyCityChoice choice in named)
-                ChoiceChip(
-                  key: chipKey(choice.cityId),
-                  selected: choice.cityId == selected,
-                  showCheckmark: false,
-                  backgroundColor: colors.surface,
-                  selectedColor: colors.redSoft,
-                  side: BorderSide(
-                    color: choice.cityId == selected
-                        ? colors.redText
-                        : colors.border,
-                    width: 1.5,
+                for (final DailyCityChoice choice in named)
+                  _Pill(
+                    key: chipKey(choice.cityId),
+                    isSelected: choice.cityId == selected,
+                    padding: const EdgeInsets.fromLTRB(5, 4, 14, 4),
+                    onTap: () => onPick(choice.cityId),
+                    child: Row(
+                      spacing: 8,
+                      children: <Widget>[
+                        ClipOval(
+                          child: SizedBox.square(
+                            dimension: 34,
+                            child: DailyCityPicture(cities[choice.cityId]),
+                          ),
+                        ),
+                        Text(cities[choice.cityId]!.nameIn(language)),
+                        Text(
+                          '${choice.count}',
+                          style: FactTypography.mono.copyWith(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w600,
+                            color: choice.cityId == selected
+                                ? colors.redText
+                                : colors.ink3Text,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
-                  label: Text(
-                    '${cities[choice.cityId]!.nameIn(language)}  ${choice.count}',
-                  ),
-                  labelStyle: FactTypography.emphasis.copyWith(
-                    fontSize: 14,
-                    color: choice.cityId == selected
-                        ? colors.redText
-                        : colors.ink,
-                  ),
-                  onSelected: (_) => onPick(choice.cityId),
-                ),
-            ],
+              ],
+            ),
           ),
         ],
       ),
@@ -338,29 +460,23 @@ class DailyWishList extends ConsumerWidget {
     if (saved.isEmpty) {
       return const SizedBox.shrink();
     }
-    final FactColors colors = context.factColors;
     final ValueChanged<String>? open = onOpenCity;
     return Padding(
       padding: const EdgeInsets.only(top: 22),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          _SectionLabel(strings.text('daily.wish.title')),
-          const SizedBox(height: 6),
+          DailySectionLabel(strings.text('daily.wish.title')),
+          const SizedBox(height: 8),
           Wrap(
             spacing: 8,
+            runSpacing: 4,
             children: <Widget>[
               for (final String id in saved)
-                ActionChip(
+                _Pill(
                   key: entryKey(id),
-                  label: Text('♥ ${cities[id]!.nameIn(language)}'),
-                  labelStyle: FactTypography.emphasis.copyWith(
-                    fontSize: 14,
-                    color: colors.ink,
-                  ),
-                  backgroundColor: colors.surface,
-                  side: BorderSide(color: colors.border, width: 1.5),
-                  onPressed: open == null ? null : () => open(id),
+                  onTap: open == null ? null : () => open(id),
+                  child: Text('♥ ${cities[id]!.nameIn(language)}'),
                 ),
             ],
           ),

@@ -9,6 +9,7 @@ library;
 
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/css_gradient_geometry.dart';
+import 'package:fact_app/core/widgets/longest_word.dart';
 import 'package:fact_app/features/facts/application/fact_category.dart';
 import 'package:fact_app/features/facts/domain/entities/fact.dart';
 import 'package:fact_app/features/facts/presentation/fact_category_look.dart';
@@ -226,7 +227,7 @@ class FactCategoryChip extends StatelessWidget {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: FactTypography.heading.copyWith(
-                fontSize: 12,
+                fontSize: 13,
                 color: readableCategoryColor(
                   look,
                   surface: Color.alphaBlend(fill, palette.background),
@@ -295,7 +296,7 @@ class FactTitle extends StatelessWidget {
   final FactDetailPalette palette;
 
   @override
-  Widget build(BuildContext context) => Text(
+  Widget build(BuildContext context) => WholeWordText(
     text,
     style: FactTypography.emphasis.copyWith(
       fontSize: 24,
@@ -334,7 +335,7 @@ class FactAuthorLine extends StatelessWidget {
 /// Die Schrift eines Absatzes, `:407`.
 TextStyle factParagraphStyle(FactDetailPalette palette) => FactTypography
     .bodyText
-    .copyWith(fontSize: 15, height: 1.65, color: palette.ink2);
+    .copyWith(fontSize: 16, height: 1.65, color: palette.ink2);
 
 /// Die Karte mit den Quellen, `:476-499`.
 class FactSourcesCard extends StatelessWidget {
@@ -376,7 +377,7 @@ class FactSourcesCard extends StatelessWidget {
           // `textTransform: 'uppercase'`, `:479`.
           heading.toUpperCase(),
           style: FactTypography.mono.copyWith(
-            fontSize: 9,
+            fontSize: 11,
             color: palette.ink3,
             letterSpacing: 0.2,
           ),
@@ -405,14 +406,17 @@ class _SourceRow extends StatelessWidget {
     textBaseline: TextBaseline.alphabetic,
     children: <Widget>[
       ConstrainedBox(
-        // `width: 18, flexShrink: 0`, `:483`. Als Mindestbreite und nicht
+        // `width: 22, flexShrink: 0`. Als Mindestbreite und nicht
         // als feste: bei doppelter Systemschrift passt "[10]" sonst nicht
         // mehr hinein, und CSS hätte an dieser Stelle dasselbe Problem, nur
         // ohne mitwachsende Schrift.
-        constraints: const BoxConstraints(minWidth: 18),
+        constraints: const BoxConstraints(minWidth: 22),
         child: Text(
           '[${index + 1}]',
-          style: FactTypography.mono.copyWith(fontSize: 9, color: palette.ink3),
+          style: FactTypography.mono.copyWith(
+            fontSize: 11,
+            color: palette.ink3,
+          ),
         ),
       ),
       const SizedBox(width: 6),
@@ -420,7 +424,7 @@ class _SourceRow extends StatelessWidget {
         child: Text(
           source.name,
           style: FactTypography.bodyText.copyWith(
-            fontSize: 13,
+            fontSize: 14,
             height: 1.4,
             // `q.url ? cat.color : (q.missing ? ink3 : ink2)`, `:486` und
             // `:490`. Ohne Verlinkung bleiben die beiden hinteren Fälle.

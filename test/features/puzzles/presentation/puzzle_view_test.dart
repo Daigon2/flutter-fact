@@ -5,6 +5,8 @@ import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/language_preference_store.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/app_theme.dart';
+import 'package:fact_app/core/widgets/dashed_border_painter.dart';
+import 'package:fact_app/core/widgets/primary_button.dart';
 import 'package:fact_app/features/progression/application/progress_providers.dart';
 import 'package:fact_app/features/progression/domain/entities/progress_snapshot.dart';
 import 'package:fact_app/features/progression/domain/repositories/progress_repository.dart';
@@ -28,6 +30,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../../support/app_fonts.dart';
 import '../../../support/text_contrast.dart';
+import '../../../support/unbroken_words.dart';
 import '../fake_puzzle_repository.dart';
 
 const Puzzle _text = Puzzle(
@@ -678,6 +681,53 @@ void main() {
       await tester.pump();
       await tester.pump();
       expect(find.text(_text.question), findsOneWidget);
+    });
+  });
+
+  group('Wie im Prototyp (P123)', () {
+    testWidgets('ohne Antwort ist der Knopf grau, mit Antwort rot', (
+      tester,
+    ) async {
+      await pumpView(tester);
+      expect(find.byType(PrimaryButton), findsNothing);
+      expect(find.text(strings.text('puzzle.answer')), findsOneWidget);
+      expect(
+        tester.getSemantics(find.byKey(PuzzleView.submitKey)),
+        isSemantics(isButton: true, hasEnabledState: true, isEnabled: false),
+      );
+      final double top = tester.getTopLeft(find.byKey(PuzzleView.submitKey)).dy;
+
+      await tester.enterText(find.byKey(PuzzleAnswerInput.fieldKey), 'vier');
+      await tester.pump();
+      expect(find.byType(PrimaryButton), findsOneWidget);
+      expect(tester.getTopLeft(find.byKey(PuzzleView.submitKey)).dy, top);
+    });
+
+    testWidgets('der Tipp-Knopf hat einen gestrichelten Rand', (tester) async {
+      await pumpView(tester);
+      final CustomPaint paint = tester.widget<CustomPaint>(
+        find
+            .ancestor(
+              of: find.byKey(PuzzleHintPanel.buttonKey),
+              matching: find.byType(CustomPaint),
+            )
+            .first,
+      );
+      expect(paint.foregroundPainter, isA<DashedBorderPainter>());
+    });
+
+    testWidgets('größte Schrift auf 320 Pixeln bricht kein Wort', (
+      tester,
+    ) async {
+      tester.view
+        ..physicalSize = const Size(320, 1600)
+        ..devicePixelRatio = 1;
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.view.reset);
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await pumpView(tester, onSkip: () {});
+      expect(tester.takeException(), isNull);
+      expectNoBrokenWords(tester);
     });
   });
 

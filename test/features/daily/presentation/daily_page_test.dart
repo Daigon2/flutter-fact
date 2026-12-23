@@ -152,7 +152,17 @@ void main() {
       await tester.tap(find.byKey(DailyPage.choiceKey('c2')));
       await tester.pump();
       await tester.pump();
-      await tester.scrollUntilVisible(find.byKey(DailyPage.shareKey), 200);
+      await tester.scrollUntilVisible(
+        find.byKey(DailyPage.shareKey),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      // Unten liegt der Knopf „Nächste Geschichte“ darüber.
+      await Scrollable.ensureVisible(
+        tester.element(find.byKey(DailyPage.shareKey)),
+        alignment: 0.4,
+      );
+      await tester.pump();
     }
 
     testWidgets('erst nach der Auflösung, dann Anreißer und Link, als Gast', (

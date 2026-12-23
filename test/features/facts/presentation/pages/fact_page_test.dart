@@ -22,6 +22,7 @@ import 'package:fact_app/features/facts/presentation/fact_category_look.dart';
 import 'package:fact_app/features/facts/presentation/fact_collect_gate.dart';
 import 'package:fact_app/features/facts/presentation/fact_detail_palette.dart';
 import 'package:fact_app/features/facts/presentation/pages/fact_page.dart';
+import 'package:fact_app/features/facts/presentation/widgets/fact_reveal.dart';
 import 'package:fact_app/features/facts/presentation/widgets/fact_sheet_parts.dart';
 import 'package:fact_app/features/settings/application/audio_mode_providers.dart';
 import 'package:fact_app/features/settings/domain/audio_mode_store.dart';
@@ -41,6 +42,7 @@ import '../../../../services/share/fake_link_sharer.dart';
 import '../../../../support/accessibility.dart';
 import '../../../../support/app_fonts.dart';
 import '../../../../support/text_contrast.dart';
+import '../../../../support/unbroken_words.dart';
 import '../../fake_saved_facts_repository.dart';
 
 /// Die Fakt-Akte, `02_Frontend/app/screen-fact.jsx`.
@@ -819,68 +821,35 @@ void main() {
       expect(find.text('Akte #1'), findsOneWidget);
     });
 
-    testWidgets('sie steht zwischen Kategorie-Chip und Ort', (tester) async {
-      // `:365`, `:367`, `:368` in dieser Reihenfolge. Eine Umsetzung, die
-      // die Zeile ans Ende hängt, sähe im Text-Finder gleich aus.
+    testWidgets('sie steht neben dem Kategorie-Chip, ohne den Ort', (
+      tester,
+    ) async {
+      // Der Ort steht nur noch in der Pille darunter (P123).
       await pumpFact(tester, fact: factFixture(number: 'MUC_004'));
 
       final Rect chip = tester.getRect(find.text(stringsOf().text('cat.arch')));
       final Rect number = tester.getRect(find.text('Akte #MUC_004'));
-      final Rect place = tester.getRect(
-        find
-            .descendant(
-              of: find.byKey(FactPage.sheetKey),
-              matching: find.text('Glyptothek · Koenigsplatz'),
-            )
-            .first,
-      );
-
       expect(number.left, greaterThanOrEqualTo(chip.right));
-      expect(place.left, greaterThanOrEqualTo(number.right));
-      // Auf derselben Zeile und nicht darunter.
       expect(number.center.dy, closeTo(chip.center.dy, 4));
-      expect(place.center.dy, closeTo(chip.center.dy, 4));
+      expect(
+        find.descendant(
+          of: find.byKey(FactPage.sheetKey),
+          matching: find.text('Glyptothek · Koenigsplatz'),
+        ),
+        findsOneWidget,
+      );
     });
 
     testWidgets('sie trägt die Maße der Quelle', (tester) async {
-      // `fontFamily: JetBrains Mono, fontSize: 9, color: ink3,
-      // letterSpacing: 0.1`, `:367`. Der Ort daneben hat dieselbe Größe,
-      // aber **keine** Laufweite; wer beide gleich baut, hat eine davon
-      // geraten.
+      // `fontFamily: JetBrains Mono, fontSize: 11, color: ink3,
+      // letterSpacing: 0.1`.
       await pumpFact(tester, fact: factFixture(number: 'MUC_004'));
 
       final Text number = tester.widget<Text>(find.text('Akte #MUC_004'));
       expect(number.style!.fontFamily, 'JetBrainsMono');
-      expect(number.style!.fontSize, 9);
+      expect(number.style!.fontSize, 11);
       expect(number.style!.color, FactDetailPalette.light.ink3);
       expect(number.style!.letterSpacing, 0.1);
-    });
-
-    testWidgets('sie verdraengt den Ort nicht aus dem Rahmenmass', (
-      tester,
-    ) async {
-      // Das Flex-Verhaeltnis 1 zu 2 aus `_fileNumber` ist damit belegt und
-      // nicht behauptet: bei 390 Pixeln und Skalierung 1 stehen Nummer und
-      // Ort **beide vollstaendig** da. Bei gleichen Anteilen bekaeme der Ort
-      // 113,6 Pixel bei 135,0 Pixeln Bedarf und traege ein
-      // Auslassungszeichen, ohne dass eine Ausnahme faellt.
-      await pumpFact(tester, fact: factFixture(number: 'MUC_004'));
-
-      for (final Finder finder in <Finder>[
-        find.text('Akte #MUC_004'),
-        find
-            .descendant(
-              of: find.byKey(FactPage.sheetKey),
-              matching: find.text('Glyptothek · Koenigsplatz'),
-            )
-            .first,
-      ]) {
-        expect(
-          tester.renderObject<RenderParagraph>(finder).didExceedMaxLines,
-          isFalse,
-          reason: tester.widget<Text>(finder).data,
-        );
-      }
     });
 
     testWidgets('im englischen Modus steht der englische Wortlaut da', (
@@ -905,7 +874,7 @@ void main() {
       await pumpFact(tester, fact: factFixture());
 
       final Text citation = tester.widget<Text>(inBody(find.text('[1]')));
-      expect(citation.style!.fontSize, 10);
+      expect(citation.style!.fontSize, 11);
       expect(citation.style!.color, FactDetailPalette.light.citation);
       expect(citation.style!.fontFamily, 'JetBrainsMono');
     });
@@ -1483,23 +1452,6 @@ void main() {
       );
       expect(placeRect.left, greaterThan(pinRect.right));
       expect(placeRect.center.dy, closeTo(pinRect.center.dy, 4));
-    });
-
-    testWidgets('der Ort der Kategoriezeile steht rechts am Satzspiegel', (
-      tester,
-    ) async {
-      // `marginLeft: 'auto'`, `:368`. Ohne die Verteilung klebte er am Chip.
-      await pumpFact(tester, fact: factFixture());
-
-      final Rect place = tester.getRect(
-        find
-            .descendant(
-              of: find.byKey(FactPage.sheetKey),
-              matching: find.text('Glyptothek · Koenigsplatz'),
-            )
-            .first,
-      );
-      expect(place.right, closeTo(390 - 20, 0.01));
     });
 
     testWidgets('ohne Ort entfällt die Ortspille statt "Passau" zu zeigen', (
@@ -3107,6 +3059,217 @@ void main() {
       );
       expect(find.text('✓ Collect fact'), findsOneWidget);
       expect(tester.takeException(), isNull);
+    });
+  });
+
+  group('Wie im Prototyp (P123)', () {
+    double sizeOf(WidgetTester tester, Finder finder) =>
+        tester.widget<Text>(finder).style!.fontSize!;
+
+    testWidgets('die Schriftgrößen der Akte', (tester) async {
+      await pumpFact(tester, fact: factFixture());
+      final Finder sources = find.byKey(FactPage.sourcesKey);
+      Finder inSources(String text) =>
+          find.descendant(of: sources, matching: find.text(text));
+
+      expect(sizeOf(tester, find.text('QUELLEN')), 11);
+      expect(sizeOf(tester, inSources('[1]')), 11);
+      expect(sizeOf(tester, inSources('Wikipedia')), 14);
+      expect(sizeOf(tester, find.text(stringsOf().text('cat.arch'))), 13);
+      expect(sizeOf(tester, find.text('Glyptothek · Koenigsplatz')), 13);
+      expect(
+        sizeOf(tester, find.text('[ GLYPTOTHEK · KOENIGSPLATZ ]')),
+        greaterThanOrEqualTo(11),
+      );
+      expect(
+        tester
+            .widget<RichText>(
+              inBody(find.textContaining('Aegineten', findRichText: true)),
+            )
+            .text
+            .style!
+            .fontSize,
+        16,
+      );
+    });
+
+    testWidgets('ein Fakt ohne englische Fassung sagt es, auf Deutsch nicht', (
+      tester,
+    ) async {
+      await pumpFact(tester, fact: factFixture(), language: AppLanguage.en);
+      expect(
+        find.descendant(
+          of: find.byKey(FactPage.onlyGermanKey),
+          matching: find.textContaining(
+            'Only available in German',
+            findRichText: true,
+          ),
+        ),
+        findsOneWidget,
+      );
+      await pumpFact(tester, fact: factFixture());
+      expect(find.byKey(FactPage.onlyGermanKey), findsNothing);
+    });
+  });
+
+  group('Das Blatt nach dem Sammeln (P123)', () {
+    Future<void> collectHere(
+      WidgetTester tester, {
+      Fact? fact,
+      bool withoutCoins = false,
+      bool refused = false,
+      Size size = const Size(390, 844),
+      ThemeData? theme,
+    }) async {
+      await pumpFact(
+        tester,
+        fact: fact ?? factFixture(),
+        collected: false,
+        gate: FactCollectGate.collectable,
+        collectWithoutCoins: withoutCoins,
+        size: size,
+        theme: theme,
+        onCollect: () {
+          if (refused) {
+            return;
+          }
+          final ProviderContainer container = ProviderScope.containerOf(
+            tester.element(find.byType(FactPage)),
+          );
+          unawaited(
+            container.read(collectedFactsProvider.notifier).collect(factId),
+          );
+        },
+      );
+      await tester.tap(find.byKey(FactPage.collectButtonKey));
+      await tester.pump();
+    }
+
+    testWidgets(
+      'fährt in 0,55 s von unten herein, der Lohn springt danach auf',
+      (tester) async {
+        await collectHere(tester);
+        final Finder button = find.byKey(FactReveal.continueKey);
+        expect(tester.getTopLeft(find.byKey(FactPage.revealKey)).dy, 0);
+        final double before = tester.getRect(button).top;
+        expect(before, greaterThan(844));
+
+        await tester.pump(const Duration(milliseconds: 550));
+        final double after = tester.getRect(button).top;
+        expect(after, lessThan(844));
+        await tester.pump(const Duration(milliseconds: 400));
+        expect(find.text('+37'), findsOneWidget);
+        expect(find.text('+7'), findsOneWidget);
+        expect(find.text('Coins'), findsOneWidget);
+
+        // Es geht nicht von selbst zu.
+        await tester.pump(const Duration(seconds: 10));
+        expect(find.byKey(FactPage.revealKey), findsOneWidget);
+        await tester.tap(button);
+        await tester.pumpAndSettle();
+        expect(find.byKey(FactPage.revealKey), findsNothing);
+        expect(find.byKey(FactPage.discoveredKey), findsOneWidget);
+      },
+    );
+
+    testWidgets('ein Tipp daneben schließt es auch', (tester) async {
+      await collectHere(tester);
+      await tester.pumpAndSettle();
+      await tester.tapAt(const Offset(20, 60));
+      await tester.pumpAndSettle();
+      expect(find.byKey(FactPage.revealKey), findsNothing);
+    });
+
+    testWidgets('ohne Coins steht kein Lohn da', (tester) async {
+      await collectHere(tester, withoutCoins: true);
+      await tester.pumpAndSettle();
+      expect(find.byKey(FactPage.revealKey), findsOneWidget);
+      expect(find.byKey(FactReveal.rewardKey), findsNothing);
+    });
+
+    testWidgets('wurde nichts gesammelt, kommt es nicht', (tester) async {
+      await collectHere(tester, refused: true);
+      expect(find.byKey(FactPage.revealKey), findsNothing);
+    });
+
+    testWidgets('bei reduzierter Bewegung steht es sofort da', (tester) async {
+      tester.platformDispatcher.accessibilityFeaturesTestValue =
+          const FakeAccessibilityFeatures(disableAnimations: true);
+      addTearDown(
+        tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
+      );
+      await collectHere(tester);
+      expect(
+        tester.getRect(find.byKey(FactReveal.continueKey)).bottom,
+        lessThan(844),
+      );
+      expect(
+        tester
+            .widget<Opacity>(
+              find
+                  .ancestor(
+                    of: find.byKey(FactReveal.rewardKey),
+                    matching: find.byType(Opacity),
+                  )
+                  .first,
+            )
+            .opacity,
+        1,
+      );
+    });
+
+    testWidgets('große Schrift: die Hochziffer wächst einmal, nicht zweimal '
+        '(E-370)', (tester) async {
+      useTextScale(tester, 2);
+      await pumpFact(tester, fact: factFixture(body: 'Kurz.[1]'));
+
+      final Rect citation = tester.getRect(find.text('[1]').first);
+      expect(citation.height, closeTo(22, 0.5));
+    });
+
+    testWidgets('größte Schrift auf 320 Pixeln: ganze Wörter, erreichbar', (
+      tester,
+    ) async {
+      useTextScale(tester, 2);
+      await collectHere(
+        tester,
+        size: const Size(320, 640),
+        // Ein kurzer Ort: die Bildzeile der Seite dahinter ist einzeilig
+        // und endet sonst mit Auslassungszeichen.
+        fact: factFixture(
+          title: 'Die Bürgermeisterversammlung am Markt',
+          place: 'Markt',
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      expectNoBrokenWords(tester);
+      await tester.ensureVisible(find.byKey(FactReveal.continueKey));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(FactReveal.continueKey));
+      await tester.pumpAndSettle();
+      expect(find.byKey(FactPage.revealKey), findsNothing);
+    });
+
+    test('der Lohn beginnt klein und schießt einmal über', () {
+      expect(factRewardPopAt(Duration.zero), (scale: 0.6, opacity: 0.0));
+      final ({double opacity, double scale}) top = factRewardPopAt(
+        const Duration(milliseconds: 750),
+      );
+      expect(top.scale, closeTo(1.08, 0.001));
+      expect(top.opacity, 1);
+      expect(
+        factRewardPopAt(const Duration(milliseconds: 900)).scale,
+        closeTo(1, 0.001),
+      );
+    });
+
+    test('der Anfang endet an einem Wort und trägt keine Quellenziffer', () {
+      expect(factRevealSnippet('Kurz und gut.[1]'), 'Kurz und gut.');
+      final String long = factRevealSnippet('Wort ' * 60);
+      expect(long, endsWith('Wort…'));
+      expect(long.length, lessThanOrEqualTo(FactReveal.snippetLength + 1));
+      expect(factRevealSnippet(null), '');
     });
   });
 }

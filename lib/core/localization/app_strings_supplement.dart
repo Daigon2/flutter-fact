@@ -273,75 +273,6 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'hunt.result.missedOnly.one': '1 verpasst',
     'hunt.result.missedOnly.other': '{n} verpasst',
 
-    // ── Schnitzeljagd-Assistent, `screen-challenge.jsx` ────────────────
-    //
-    // Zwölf sichtbare Texte des Assistenten, keiner mit Schlüssel in der
-    // PWA. Sie stehen dort als Ternär `lang === 'de' ? … : …` oder als
-    // literaler Vorgabewert im JSX. **Beide Sprachen stehen jeweils in
-    // der Quelle**, außer bei `challenge.bubbleTitle`, das nur einmal
-    // existiert.
-    //
-    // Zum Präfix: `challenge.` trägt in den erzeugten Tabellen bereits
-    // die Schlüssel dieses Bildschirms. Die elf Namen mit
-    // `challenge.setup.` sitzen damit bei ihren Nachbarn und sind
-    // zugleich als „gehört zum Assistenten" erkennbar.
-
-    // Der Titel der Marken-Blase, `:964` als Vorgabewert
-    // (`title = 'Challenge'`) und `:1660` beim Aufruf noch einmal
-    // wörtlich gesetzt. Kein `t()`-Aufruf.
-    //
-    // **Nicht `tab.challenge` benutzen**, obwohl dort dasselbe Wort
-    // steht: das ist die Beschriftung des Reiters in `chrome.jsx`. Wer
-    // den Reiter umbenennt, würde sonst die Überschrift des Bildschirms
-    // mit umbenennen, ohne es zu merken.
-    'challenge.bubbleTitle': 'Challenge',
-
-    // Die drei Beschreibungen der Schwierigkeitskarten, `:1851-1853`,
-    // `:1858-1860` und `:1865-1867`.
-    //
-    // **Nicht zu verwechseln mit `challenge.easyDesc`,
-    // `challenge.mediumDesc` und `challenge.hardDesc`**, die es in den
-    // erzeugten Tabellen gibt. Die tragen kürzere Sätze („Ideal für
-    // erste Erkundung.") und gehören zur Tabelle `SNJD_DIFF`
-    // (`:153-169`), also zum alten Demo-Pfad. Der Assistent zeigt die
-    // langen Fassungen, und beide Varianten stehen gleichzeitig in der
-    // Quelle. Wer hier die kurzen Schlüssel einsetzt, zeigt einen
-    // anderen Text, als die PWA zeigt.
-    'challenge.setup.easyDesc':
-        'Pfeil und Distanz weisen dir den Weg. Ideal für die erste '
-        'Erkundung.',
-    'challenge.setup.mediumDesc':
-        'Nur Distanz, kein Pfeil. Für neugierige Stadtkenner.',
-    // Ohne „Pro Station kannst du Hinweise kaufen“ aus der Quelle: der Server
-    // verkauft keine Weg-Hinweise (P21, D16).
-    'challenge.setup.hardDesc':
-        'Nur das Rätsel, keine Navi. Nur für echte Locals.',
-
-    // Die Überschrift über den drei Dauer-Karten, `:1896`.
-    'challenge.setup.durationLabel': 'Dauer',
-
-    // Die Beschriftung einer Dauer-Karte, `:1900-1902`: dort steht
-    // `label: '30 min'` je Karte wörtlich, in beiden Sprachen gleich.
-    // Hier eine Vorlage statt dreier Zeichenketten, damit die Zahl aus
-    // `HuntDuration.minutes` kommt und nicht zweimal im Code steht.
-    'challenge.setup.durationCard': '{minutes} min',
-
-    // Die Zeile unter der Zahl, `:1912`:
-    // `{d.stops} {lang === 'de' ? 'Stationen' : 'stops'}`.
-    //
-    // Nicht `tour.stopsSuffix`: das trägt „Stopps" und „stops", also im
-    // Deutschen ein anderes Wort. Der Tour-Planer zählt Stopps, die
-    // Schnitzeljagd Stationen.
-    'challenge.setup.stopsSuffix': 'Stationen',
-
-    // Der Kopf des Themen-Filters, `:1545`.
-    'challenge.setup.topicsLabel': 'Themen (optional)',
-
-    // Der Knopf, der die Auswahl leert, `:1551`. Er heißt „Alle", weil
-    // danach wieder alle Themen gelten, nicht weil er alle auswählt.
-    'challenge.setup.topicsClear': 'Alle',
-
-    // Kein Fakt passt zu den gewählten Themen (P51). Eigener Wortlaut.
     // Merken (P09c), wenn der Server nicht mitmacht.
     'fact.saveFailed':
         'Das Merken hat nicht geklappt. Prüf deine Verbindung und versuch es '
@@ -382,84 +313,10 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'hunt.gen.progressUnknown':
         'Wir konnten nicht nachsehen, was du schon gelöst hast. Vielleicht '
         'kommt dir etwas bekannt vor.',
+    // Kein Fakt passt zu den gewählten Themen (P51). Eigener Wortlaut.
     'challenge.genre.noMatch':
         'Zu deinen Themen gibt es hier noch keine Rätsel. Wähl andere Themen '
         'oder lass die Auswahl leer.',
-
-    // Der Startknopf des Solo-Pfads, `:1986`.
-    //
-    // Nicht `challenge.cta.start`: das trägt „Schnitzeljagd starten →",
-    // also einen anderen Text mit Pfeil, und gehört zum alten
-    // Setup-Bildschirm.
-    'challenge.setup.startCta': 'Starten',
-
-    // ── Startpunkt-Picker, `screen-challenge.jsx:2979-3102` ────────────
-    //
-    // E-46: **der deutsche Teil ist Abschrift, der englische ist
-    // hergeleitet.** Die Quelle schreibt jeden dieser Texte hartcodiert
-    // ins JSX, ohne `t()` und ohne englische Fassung; der Picker ist dort
-    // im englischen Modus vollständig deutsch. Die deutschen Werte stehen
-    // deshalb wortgleich hier, einschließlich Zeichen und Gedankenstrich.
-    // Englischsprachige Nutzer sehen trotzdem Englisch (E-61):
-    // hartcodiertes Deutsch der Quelle ist ein Defekt und keine Parität.
-    // Was in beiden Karten gleich ist, steht auf der Ausnahmeliste im Test
-    // und ist dort je einzeln begründet.
-    //
-    // Zum Präfix `challenge.hotspot.`: der Picker heißt in der Quelle
-    // `HotspotPickView` und wird über `view === 'hotspot'` eingeblendet
-    // (`:4441`). Die Schlüssel sitzen damit sichtbar bei
-    // `challenge.setup.*` und sind trotzdem vom Assistenten getrennt.
-
-    // Die erste Zeile der Auswahl, `:3025`. Sie erscheint nur, wenn eine
-    // Nutzerposition vorliegt.
-    'challenge.hotspot.here': 'Hier wo ich bin',
-
-    // Die drei **gezählten** Dichten, `:3005-3007`.
-    //
-    // Nicht mit den drei gelesenen darunter verwechseln: „Hohe
-    // Faktendichte" steht zweimal in der Quelle, einmal mit `✓` und
-    // einmal mit `💎`. Gleiche Worte, anderes Zeichen, und beide werden
-    // gezeigt. Wer hier zusammenlegt, ändert sichtbares Verhalten.
-    'challenge.hotspot.densityLocalHigh': 'Hohe Faktendichte ✓',
-    'challenge.hotspot.densityLocalMedium': 'Mittlere Dichte 🟡',
-    // Der Gedankenstrich steht so in der Quelle; die Schreibregel gegen
-    // Gedankenstriche gilt für selbst formulierten Text, nicht für eine
-    // Abschrift. Dieselbe Begründung wie bei `puzzle.photoCaption`.
-    'challenge.hotspot.densityLocalLow':
-        'Wenig Fakten ⚠ — empfohlen sind dichte Gebiete',
-
-    // Die vier **gelesenen** Dichten, `:3015-3018`. Der letzte ist der
-    // Rückfall der Quelle für jeden Wert, den sie nicht kennt.
-    'challenge.hotspot.densityVeryHigh': 'Sehr hohe Faktendichte 💎',
-    'challenge.hotspot.densityHigh': 'Hohe Faktendichte 💎',
-    'challenge.hotspot.densityMedium': 'Mittlere Faktendichte ✨',
-    'challenge.hotspot.density': 'Faktendichte',
-
-    // Der Zusatz hinter der Dichte, `:3034`:
-    // `` · ~${walkMin(h.dist)} Min Fußweg``. Das Trennzeichen ` · ` steht
-    // in der Quelle **außerhalb** dieses Textes und deshalb auch hier im
-    // Widget: ein Trennzeichen am Anfang eines Sprachwerts überlebt die
-    // erste Übersetzung nicht.
-    'challenge.hotspot.walkMinutes': '~{minutes} Min Fußweg',
-
-    // Die Kickerzeile, `:3055`. Die Quelle schreibt „Schritt 3 von 3"
-    // wörtlich hin; die Großschreibung kommt aus
-    // `textTransform: 'uppercase'` am Element (`:3054`) und steht deshalb
-    // nicht im Wert, sondern im Widget.
-    //
-    // Das Tutorial zählt mit `tour.v3.stepOf` aus der Quelle;
-    // ein gemeinsamer Schlüssel würde beim nächsten Umbau des Tutorials
-    // still diesen Bildschirm ändern.
-    'challenge.hotspot.stepCounter': 'Schritt {step} von {total}',
-
-    // Überschrift und Unterzeile, `:3057` und `:3059`.
-    'challenge.hotspot.title': 'Wo startest du?',
-    'challenge.hotspot.subtitle':
-        'Wir setzen die ersten Rätsel in der Nähe deines Startpunkts.',
-
-    // Der Startknopf, `:3093`. Der Pfeil steht im Text, wie in der
-    // Quelle.
-    'challenge.hotspot.startCta': 'Hunt starten →',
 
     // Der Zustand ohne jede Auswahl, `:3046`. Er tritt nur ein, wenn es
     // **weder** eine Nutzerposition **noch** einen Hotspot der Stadt
@@ -1102,22 +959,6 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'hunt.result.missedOnly.one': '1 missed',
     'hunt.result.missedOnly.other': '{n} missed',
 
-    // ── Schnitzeljagd-Assistent ────────────────────────────────────────
-    // Begründungen stehen in der DE-Karte. Bis auf den Titel der Blase
-    // hat die Quelle für jeden dieser Texte eine eigene englische
-    // Fassung, sie sind also übersetzt und nicht kopiert.
-    'challenge.bubbleTitle': 'Challenge',
-    'challenge.setup.easyDesc':
-        'Arrow and distance guide you. Perfect for a first exploration.',
-    'challenge.setup.mediumDesc':
-        'Distance only, no arrow. For the curious city-savvy.',
-    'challenge.setup.hardDesc':
-        'Riddles only, no navigation. Only for true locals.',
-    'challenge.setup.durationLabel': 'Duration',
-    'challenge.setup.durationCard': '{minutes} min',
-    'challenge.setup.stopsSuffix': 'stops',
-    'challenge.setup.topicsLabel': 'Topics (optional)',
-    'challenge.setup.topicsClear': 'All',
     'fact.saveFailed':
         'Saving didn’t work. Check your connection and try again.',
     'fact.unsaveFailed':
@@ -1144,39 +985,7 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'challenge.genre.noMatch':
         'There are no riddles for your topics here yet. Pick other topics or '
         'leave the selection empty.',
-    'challenge.setup.startCta': 'Start',
 
-    // ── Startpunkt-Picker ──────────────────────────────────────────────
-    //
-    // **Diese Werte sind entschieden (E-46 geschlossen):** kurze
-    // Oberflächentexte sind an Claude delegiert.
-    // Die Quelle hat für diesen Bildschirm keine englische Fassung, sie
-    // zeigt ihn auch im englischen Modus deutsch. Diese Werte sind
-    // hergeleitet, nicht abgeschrieben, und dürfen ersetzt werden, ohne
-    // dass sich ein Schlüsselname oder eine Aufrufstelle ändert.
-    // Begründungen zu Schlüsselnamen und Zeichen stehen in der DE-Karte.
-    // Die drei Werte dieses Blocks, die am weitesten vom Original
-    // abweichen, sind einzeln markiert: hier ist nichts
-    // übersetzt, sondern frei formuliert, weil die Quelle für diesen
-    // Bildschirm gar keine englische Fassung hat.
-    'challenge.hotspot.here': 'Right where I am', // am freiesten formuliert
-    'challenge.hotspot.densityLocalHigh': 'High fact density ✓',
-    'challenge.hotspot.densityLocalMedium': 'Medium density 🟡',
-    // Am freiesten formuliert. Ohne Gedankenstrich, anders als die
-    // deutsche Zeile: die deutsche ist Abschrift aus der Quelle
-    // (`screen-challenge.jsx:3007`) und behält ihren, diese hier ist eigene
-    // Formulierung und folgt deshalb der Schreibregel des Projekts.
-    'challenge.hotspot.densityLocalLow': 'Few facts ⚠: dense areas work better',
-    'challenge.hotspot.densityVeryHigh': 'Very high fact density 💎',
-    'challenge.hotspot.densityHigh': 'High fact density 💎',
-    'challenge.hotspot.densityMedium': 'Medium fact density ✨',
-    'challenge.hotspot.density': 'Fact density',
-    'challenge.hotspot.walkMinutes': '~{minutes} min walk',
-    'challenge.hotspot.stepCounter': 'Step {step} of {total}',
-    'challenge.hotspot.title': 'Where do you start?',
-    'challenge.hotspot.subtitle':
-        'We place the first riddles near your starting point.',
-    'challenge.hotspot.startCta': 'Start hunt →', // am freiesten formuliert
     'challenge.hotspot.empty': 'No hotspots available for this city yet.',
     'challenge.huntPause.difficulty.leicht': 'easy',
     'challenge.huntPause.difficulty.mittel': 'medium',

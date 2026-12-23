@@ -275,6 +275,18 @@ void main() {
     expect(zoom(tester), closeTo(1, 0.01));
   });
 
+  testWithPictures('mit weniger Bewegung springt der Zoom sofort', (
+    tester,
+  ) async {
+    tester.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(disableAnimations: true);
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    await pump(tester);
+    await tester.tap(find.byTooltip('Vergrößern'));
+    await tester.pump();
+    expect(zoom(tester), closeTo(2, 0.01));
+  });
+
   testWithPictures('H12: der Screenreader stellt den Vorhang in Zehnteln', (
     tester,
   ) async {

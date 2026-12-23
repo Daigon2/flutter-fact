@@ -485,9 +485,10 @@ und Dairen und nie im Repository. Reihenfolge nach Vorlaufzeit.
 - [x] **P119 Vergleich mit dem Prototyp** (Janek, 23.12.2026). Erledigt am 23.12.2026
   (`docs/rebuild/p119-vergleich-prototyp.md`, 56 Bildpaare). Der Grundstil stimmt, fünf
   Stellen sind deutlich anders, weil Teile der App auf dem Stand vom Juli blieben.
-- [ ] **P123 App an den Prototyp angleichen** (Funde aus P119, E-348 bis E-350). In Arbeit,
-  drei Teile: a Reisebuch, b Profil, Kiosk und Anmeldung, c Spielen, Karte und Geschichte
-  des Tages.
+- [x] **P123 App an den Prototyp angeglichen** (Funde aus P119, E-348 bis E-350). Erledigt am
+  23.12.2026, drei Teile: `p123a-reisebuch.md`, `p123b-profil-und-anmeldung.md`,
+  `p123c-spielen-und-karte.md`. Am Gerät noch anzusehen: Höhe der Figur auf der Karte,
+  die neuen Bewegungen, „№“ auf den Buchrücken. Offen: J132 bis J135.
 - [x] **P120 Überall „Coins“ und die letzten Umbrüche** (J113, J124, E-339, E-341, E-346,
   E-347). Erledigt am 23.12.2026 (`docs/rebuild/p120-coins-und-umbrueche.md`). Offen:
   E-348 bis E-350.
@@ -510,14 +511,21 @@ und Dairen und nie im Repository. Reihenfolge nach Vorlaufzeit.
   - Migrationen dafür kommen **nicht** nach `main`, solange Dairen sie nicht abgenommen
     hat, weil `main` live geht. Sie liegen als eigener PR-Entwurf je Teil bei ihm.
   - Neue Pakete, laufende Kosten und neue personenbezogene Daten gehen vorher an Janek.
-- [ ] **P124 Schalter für neue Teile** (Grundlage für P125 bis P131).
-- [ ] **P125 Rundgang** (Schritte 41 bis 44). In Analyse.
-- [ ] **P126 Rallye und Spielen mit Freunden** (Schritt 40). In Analyse.
-- [ ] **P127 Fotos im Creator, Foto- und Suchbild-Rätsel** (D23, J58, J128). In Analyse.
-- [ ] **P128 Damals/Heute** (Schritt 24, J50, D4). In Analyse mit P127.
-- [ ] **P129 Kommentare und Likes** (Schritt 23). In Analyse.
-- [ ] **P130 Fragen an die KI zu einem Ort** (E-83). In Analyse mit P129.
-- [ ] **P131 Restliste:** alles, was der Prototyp sonst noch hat und die App nicht.
+- [x] **P124 Schalter für neue Teile.** `lib/app/new_features/new_features.dart`, beim Bauen
+  mit `--dart-define=NEW_FEATURES=…`, ab Werk alles aus.
+- [ ] **P125 Rundgang** (Schritte 41 bis 44). Plan `nv1-rundgang.md`, Fälle und Tests
+  `nv1-rundgang-faelle.md`. RG1 bis RG4 im Bau. RG10 und RG11 warten auf D40, D41.
+- [ ] **P126 Rallye und Spielen mit Freunden** (Schritt 40). Plan `nv1-rallye.md`, Fälle und
+  Tests `nv1-rallye-faelle.md`. R1 und R2 im Bau, danach R3 bis R7. Server: D42 bis D45, D51.
+- [ ] **P127 Fotos im Creator, Bildrätsel** (D23, J58, J128). Plan `nv1-fotos.md`, Fälle
+  `nv1-fotos-faelle.md`. F4 und F5 baubar, F6 bis F8 warten auf J149. Server: D46, D47.
+- [ ] **P128 Damals/Heute** (Schritt 24, J50, D4). F1 bis F3 im Bau.
+- [ ] **P129 Kommentare und Herzen** (Schritt 23). Plan `nv1-kommentare-und-guide.md`, Fälle
+  `nv1-kommentare-faelle.md`. a bis e im Bau. Server: D48.
+- [ ] **P130 Ortsfragen an eine KI** (E-83). Derselbe Plan. a und b baubar, c kostet Geld und
+  braucht Janeks Ja (J155). Server: D49.
+- [ ] **P131 Restliste** (`nv1-restliste.md`): Audio-Hilfe, Mini-Player, Fehlerseite,
+  Kiosk-Hinweis, Tagesgeschichte als Bild. Gehört zu Version 1. Im Bau, außer c und g.
 - [x] **P117 Konto, Funkloch, Zurück-Taste** (E-330, E-331, E-336, E-338, J111, J112,
   J115, J116). Erledigt am 23.12.2026 (`docs/rebuild/p117-konto-und-funkloch.md`). Die
   Mailvorlagen gelten erst, wenn Dairen sie einträgt. Offen: E-339 bis E-341, J119 bis J122.
