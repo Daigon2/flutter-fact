@@ -727,6 +727,11 @@ class _ItemRow extends StatelessWidget {
       'kiosk.price',
       params: <String, String>{'n': '${item?.price ?? 0}'},
     );
+    // Ein Sticker gehört auf den Band seiner Stadt (`:653-658`).
+    final String? stickerCity = slot == 'sticker' ? look?.city : null;
+    final Map<String, String> onVolume = <String, String>{
+      'city': cityNames[stickerCity] ?? stickerCity ?? '',
+    };
     final String sub;
     if (item == null) {
       sub = strings.text('kiosk.standardSub');
@@ -734,10 +739,15 @@ class _ItemRow extends StatelessWidget {
       sub =
           '🔒 ${strings.text('kiosk.levelLock', params: <String, String>{'n': '$n', 'name': _levelName(strings, n)})} · 🪙 ${item.price}';
     } else if (owned) {
-      sub = strings.text('kiosk.owned');
+      sub = stickerCity == null
+          ? strings.text('kiosk.owned')
+          : strings.text('kiosk.stickerOn', params: onVolume);
     } else if (item.requiredCity case final String city) {
       sub =
           '🪙 $price · ${strings.text('kiosk.cityFrom', params: <String, String>{'n': '${item.requiredStories ?? 0}', 'city': cityNames[city] ?? city})}';
+    } else if (stickerCity != null) {
+      sub =
+          '🪙 $price · ${strings.text('kiosk.stickerCity', params: onVolume)}';
     } else {
       sub = '🪙 $price';
     }

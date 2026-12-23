@@ -1,0 +1,131 @@
+# Texte des Prototyps, die der App fehlen dürfen, mit Grund.
+# Gelesen von tool/compare_prototype_keys.dart (P131h).
+#
+# Eine Zeile je Eintrag: schlüssel | Grund. `*` steht für beliebig viele Zeichen.
+# Wird etwas gebaut, meldet das Werkzeug den Eintrag als veraltet, dann hier löschen.
+# „Kleine Lücke“ heißt: fehlt wirklich, ist gesehen und noch nicht entschieden.
+
+# ── Gebaut wird es noch ──────────────────────────────────────────────────────
+rally.* | P126, Rallye
+group.* | P126, Gruppe
+team.* | P126, Team
+common.coPlayer | P126, Mitspieler
+common.player | P126, Name in der Runde
+profil.coPlayer* | P126, „Mit dir gespielt“
+ranking.cardCoPlayed | P126, „Mit dir gespielt“
+collect.reject.notActive | P126, Sammeln in einer Runde
+collect.reject.notInPool | P126, Sammeln in einer Runde
+challenge.mode.* | P126, gemeinsam und gegeneinander
+challenge.pills.modes | P126, gemeinsam und gegeneinander
+challenge.step.friends | P126, gemeinsam und gegeneinander
+challenge.step.gamemode | P126, gemeinsam und gegeneinander
+challenge.copyCode | P126, Runde teilen
+challenge.shareLink | P126, Runde teilen
+challenge.players | P126, Warteraum
+challenge.ready | P126, Warteraum
+tour.* | P125, Rundgang
+fact.tourStop | P125, Rundgang
+fact.tourDetour | P125, Rundgang
+map.mode.explore | P125, Umschalter der Karte
+map.tourMin | P125, Rundgang
+map.nextPlaceWaits | P125, Rundgang
+dh.* | P128, Damals und Heute
+fact.historicalPhoto | P128, Damals und Heute
+puzzle.historicPhotoAlt | P127, Rätsel mit Bild
+puzzle.thenWhatChanged | P127, Rätsel mit Bild
+puzzle.enlargeImage | P127, Rätsel mit Bild
+puzzle.source | P131c, Quellen mit Adresse
+puzzle.sourceLabel | P131c, Quellen mit Adresse
+puzzle.openSource | P131c, Quellen mit Adresse
+source.wikiHost | P131c, Quellen mit Adresse
+reader.moreLabel | P131c, Quellen mit Adresse
+creator.takePhoto | P127, Foto im Creator
+creator.changePhoto | P127, Foto im Creator
+creator.removePhoto | P127, Foto im Creator
+creator.photoHintHidden | P127, Foto im Creator
+fact.addComment | P129, Kommentare
+fact.sendComment | P129, Kommentare
+fact.likeAria | P129, Herzen
+fact.unlikeAria | P129, Herzen
+fact.now | P129, Kommentare
+challenge.meShort | P129, Kommentare
+wallet.ask* | P130, Ortsfragen
+kiosk.catUtil* | P130, „+5 Fragen“
+kiosk.claudeGuest | P130, „+5 Fragen“
+kiosk.weekCap | P130, „+5 Fragen“
+puzzle.nextHint | D17, weitere Weg-Hinweise
+puzzle.hintClear | D17, weitere Weg-Hinweise
+puzzle.hintExact | D17, weitere Weg-Hinweise
+puzzle.showClearerHint | D17, weitere Weg-Hinweise
+puzzle.revealExactPlace | D17, weitere Weg-Hinweise
+puzzle.unlockClearerFirst | D17, weitere Weg-Hinweise
+hunt.pill.unlockHint | D17, weitere Weg-Hinweise
+
+# ── Im Prototyp ohne Weg dorthin (nv1-restliste.md, Abschnitt 4) ─────────────
+entdecken.* | toter Bildschirm „Entdecken“
+tab.entdecken | toter Bildschirm „Entdecken“
+city.* | Namen im toten Bildschirm und fest im Code, die App nimmt sie aus der Datenbank
+map.factDiscovered | wird berechnet, aber nie gezeigt
+map.nearYou | wird berechnet, aber nie gezeigt
+map.nearestFact | wird berechnet, aber nie gezeigt
+map.noFactNearby | wird berechnet, aber nie gezeigt
+audio.position.prompt | Funktion ohne Aufrufer
+audio.direction.* | nur für die Ansage der eigenen Position, die niemand aufruft
+
+# ── Die App löst es anders oder sagt es mit eigenen Worten ───────────────────
+app.crash.* | eigene Seite ohne technische Meldung, P131d
+app.quotaFull | den vollen Browserspeicher gibt es in der App nicht
+audio.help.greeting | nannte Gesten, die es nicht gibt, P131a
+audio.dialog.body | versprach zu viel, P131a
+audio.beacon.prompt | nannte eine Geste, P131a
+audio.metadata.prompt | Ansage der Gesten im Leser, J158
+auth.defaultName | kein erfundener Name, ein Gast ist ein Gast
+auth.register | eigene Anmeldeseite statt Blatt, P40
+auth.tagline | eigene Anmeldeseite statt Blatt, P40
+challenge.gen.building | eigene Lade- und Fehlertexte der Schnitzeljagd, P123c
+challenge.gen.hints | eigene Lade- und Fehlertexte der Schnitzeljagd, P123c
+hunt.gen.failed | eigene Lade- und Fehlertexte der Schnitzeljagd, P123c
+challenge.hero.desc | eigener Satz, solange man nur allein jagt, J35
+challenge.select.solo* | keine Auswahl, solange man nur allein jagt, J35
+challenge.soon | nichts ankündigen, was es nicht gibt, J35
+challenge.step.route | keine Themenrouten, J35
+challenge.themeRoutes | keine Themenrouten, J35
+hunt.spot.anywhere* | ohne Stadt sagt die App, dass es hier keine Jagd gibt, statt irgendwo zu starten
+collect.pendingOwn | eigene Geschichten sind blasse Ballons und öffnen die Einreichung, P107
+collect.reject.generic | eigene Sätze je Grund, P69
+collect.reject.tooFar | eigene Sätze je Grund, P69
+creator.* | der neue Creator hat eigene Texte, P66
+daily.img.saved | das Teilen-Menü des Telefons sichert das Bild, P131f
+fact.startPuzzle | in der Jagd öffnet die Pille das Rätsel, P21
+kiosk.balance* | eigener Text im Kopf, P123b
+kiosk.previewAria | die Figur in der App lässt sich nicht drehen, P44c
+level.n | eigene Meldung beim Aufstieg, P44b
+level.up | eigene Meldung beim Aufstieg, P44b
+level.storiesToGo | nur die Grundform, die App nimmt Einzahl und Mehrzahl
+map.compassOff.restart | derselbe Zustand am Kompass-Knopf, P26
+map.locPrime.body | versprach zu viel, eigener Satz, P83
+profil.backToProfile | eigene Seite mit Zurück-Knopf
+profil.creator* | eigener Hinweis im Profil, P66
+profil.guestSigninBody | versprach zu viel, eigener Satz, P123b
+profil.username* | der Benutzername ist einmalig, P06
+username.* | der Benutzername ist einmalig und hat eigene Hinweise, P06
+signup.usernameNotSaved | der Fehler bleibt sichtbar, man geht nicht weiter
+signup.homeCityPlaceholder | Liste statt freiem Feld, J21
+puzzle.allStationsDone | eigene Auflösung im Rätsel und eigenes Ergebnis der Jagd, P21
+puzzle.checked | eigene Auflösung im Rätsel, P21
+puzzle.coins | eigene Auflösung im Rätsel, P21
+puzzle.justDiscovered | eigene Auflösung im Rätsel, P21
+puzzle.missedExplain* | eigene Auflösung im Rätsel, P21
+puzzle.resultWrong | eigene Auflösung im Rätsel, P21
+puzzle.showTip | ein Tipp kostet, der Text sagte „kostenlos“, J30
+puzzle.gpsTooFar* | die Entfernung prüft der Server beim Sammeln
+ranking.myRankGlobalWeek | eigene Zeile mit Rang, P24
+trophy.* | Medaillen statt Trophäen, P23
+wallet.myStoryPending* | eigene Texte unter „Meine Geschichten“, P110
+wallet.readerNotFound* | kann in der App nicht vorkommen, P131e
+wallet.sealStamp | „Stadtsiegel“, derselbe Name wie im Kiosk, P63
+wallet.spineAria | eigener Name des Bandes für den Vorleser, P63
+wallet.statSince | ohne Datum des ersten Funds stünde ein leeres Feld da, P118
+
+# ── Kleine Lücken, gesehen und offen ─────────────────────────────────────────
+kiosk.levelTitleOwned | Kleine Lücke: ein Titel aus dem Level heißt nur „Gehört dir“

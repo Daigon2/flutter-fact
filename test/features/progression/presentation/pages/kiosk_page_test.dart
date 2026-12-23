@@ -175,6 +175,36 @@ void main() {
     expect(container.read(kioskNudgeStoreProvider).wasShown(anna), isTrue);
   });
 
+  testWidgets('P131h: ein Sticker sagt, auf welchen Band er kommt und auf '
+      'welchem er klebt', (tester) async {
+    kiosk.catalogs[anna] = const KioskCatalog(
+      level: 1,
+      coinBalance: 1000,
+      items: <KioskItem>[
+        KioskItem(
+          id: 'id-sticker_muc',
+          key: 'sticker_muc',
+          slot: 'sticker',
+          price: 80,
+          minLevel: 1,
+        ),
+      ],
+    );
+    await pump(tester);
+    await tester.tap(find.byKey(KioskPage.tabKey('book')));
+    await tester.pumpAndSettle();
+    final Finder row = find.byKey(KioskPage.rowKey('sticker_muc'));
+    await tester.ensureVisible(row);
+    Finder inRow(String text) =>
+        find.descendant(of: row, matching: find.textContaining(text));
+    expect(inRow('Für deinen Band München'), findsOneWidget);
+
+    await tapButton(tester, 'sticker', 'sticker_muc');
+    await tester.tap(find.byKey(KioskPage.sheetActionKey));
+    await tester.pumpAndSettle();
+    expect(inRow('Klebt auf deinem Band München'), findsOneWidget);
+  });
+
   testWidgets('P44d: unter jeder Abteilung die Erklärung der PWA', (
     tester,
   ) async {
