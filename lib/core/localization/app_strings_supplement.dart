@@ -1045,6 +1045,8 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
         'In Rangliste und Kommentaren ausgeblendet',
     'moderation.blocks.liftPlayerBodyWithComments':
         'Du siehst diese Person dann wieder in der Rangliste und auch ihre Kommentare.',
+    'comments.name.hint':
+        '3 bis 24 Zeichen: Buchstaben ohne Umlaute, Ziffern und _',
     // Namensfilter (P84): der Server lehnt den Namen ab (23514).
     'username.notAllowed': 'Nicht erlaubt',
     // P83: Pflichtangaben. Die PWA versteckt das Impressum
@@ -1782,6 +1784,7 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
         'Hidden from your leaderboard and comments',
     'moderation.blocks.liftPlayerBodyWithComments':
         "You'll see this person on the leaderboard again, and their comments too.",
+    'comments.name.hint': '3 to 24 characters: letters, digits and _',
     'username.notAllowed': 'Not allowed',
     'profil.support': 'Help and contact',
     'profil.supportOpenFailed':

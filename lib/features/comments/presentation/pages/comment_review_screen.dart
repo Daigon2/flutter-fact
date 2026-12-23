@@ -131,6 +131,7 @@ class _CommentReviewScreenState extends ConsumerState<CommentReviewScreen> {
             key: ValueKey<String>(comment.id),
             comment: comment,
             queueKey: key,
+            page: this.context,
           );
         }
         return CommentListEnd(
@@ -174,10 +175,19 @@ class _CommentReviewScreenState extends ConsumerState<CommentReviewScreen> {
 }
 
 class _ReviewRow extends ConsumerWidget {
-  const _ReviewRow({required this.comment, required this.queueKey, super.key});
+  const _ReviewRow({
+    required this.comment,
+    required this.queueKey,
+    required this.page,
+    super.key,
+  });
 
   final CommentToReview comment;
   final CommentReviewKey queueKey;
+
+  /// Die Seite. Nach einer Entscheidung ist die Zeile weg, ein Satz darüber
+  /// braucht trotzdem einen Platz.
+  final BuildContext page;
 
   /// Was aus diesem Zustand heraus geht. Ein gelöschter steht nur wegen seiner
   /// Meldung da: „Entfernen“ zählt gegen das Konto, „Angesehen“ schließt sie.
@@ -217,17 +227,15 @@ class _ReviewRow extends ConsumerWidget {
               decision: decision,
             ),
           );
-      if (failure != null && context.mounted) {
+      if (failure != null && page.mounted) {
         await tellAboutComment(
-          context,
+          page,
           strings,
           _decisionFailureText(strings, failure),
         );
       }
       return;
     }
-    // Nach einem Konflikt ist diese Zeile weg, der Satz braucht einen Platz.
-    final BuildContext page = Navigator.of(context).context;
     final CommentFailureKind? failure = await ref
         .read(commentDecisionProvider.notifier)
         .decide(queueKey, comment.id, decision);
