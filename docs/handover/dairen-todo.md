@@ -12,8 +12,8 @@ In this order. Everything below this section is detail and background.
 
 | # | What | Why it matters | Detail |
 |---|---|---|---|
-| 1 | Give Janek's account the editor and admin role, once Janek has signed up in the app | without it no facts can go live | Must before T0, 6 |
-| 2 | Mail: enter Janek's SMTP values (sender name "FACT"), site URL, redirect `com.factguide.app://passwort-neu`, and paste the two mail templates | without it no tester gets a confirmation mail | Must before T0, 5 |
+| 1 | Janek's account needs the role `admin` in `private.user_roles`, once Janek has signed up in the app. One role is enough, every editor and moderator check also accepts `admin`. Janek can run the statement in the SQL editor; you only step in if that access is missing | without it no facts can go live | Must before T0, 6 |
+| 2 | Mail: Janek enters the SMTP values (sender name "FACT") if the dashboard access allows it. Yours: site URL, redirect `com.factguide.app://passwort-neu`, and paste the two mail templates | without it no tester gets a confirmation mail | Must before T0, 5 |
 | 3 | Nightly encrypted `pg_dump` plus one restore drill, before the first real content | the only backup without the Pro plan | Must before T0, 3 |
 | 4 | Say yes or no to the deletion contract, four questions in section 10 of `docs/rebuild/p105-vertrag-konto-loeschen.md` | both stores require deletion in the app; Claude builds SQL, function and app side after your yes | Must before store, 1 |
 | 5 | GitHub: protected environment `release` and its secrets, as soon as Janek hands you the values | needed for the first store build | Must before store, 2 |

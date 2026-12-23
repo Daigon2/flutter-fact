@@ -45,8 +45,8 @@ eingespielt, der Schlüssel fehlt. P111 (Name an der eigenen Geschichte) ist
 fertig. P112 ist der Nachtrag dazu, P113 lässt den App-Code gegen eine echte lokale
 Supabase laufen (Gate 5e), P114 lädt Fakten nach der letzten Kennung statt mit `OFFSET`.
 P115 hat die App am Emulator durchgespielt, P116 bis P118 haben Funde
-behoben. **Als Nächstes:** P119 (Vergleich mit dem Prototyp), P122 (Stadt und Kategorien
-fehlen live) und P121 (großer Abschlusstest). Der Rest der Warteschlange wartet:
+behoben. **In Arbeit:** P122 (Stadt und Kategorien fehlen live) und P123 (angleichen an den
+Prototyp, Funde aus P119). Danach P121 (großer Abschlusstest). Der Rest der Warteschlange wartet:
 P14b und P102 auf die Website, P49 auf D13, P79, P105 und P106 auf Dairen. Was Dairen tun muss, steht englisch in `docs/handover/dairen-todo.md`; `AGENTS.md` führt sein
 Codex dorthin. Diese Liste in jedem Paket mitpflegen. **Blockiert das Einreichen:**
 Löschen per Mail reicht den Stores voraussichtlich nicht (E-258), P79 und D10 vorher;
