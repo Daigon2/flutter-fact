@@ -847,7 +847,7 @@ gepflegt. Gebaut wird nach der Empfehlung, jede sitzt hinter einer Stelle, die s
 | Rest | J158, J15 neu | `nv1-restliste.md` |
 
 **Ohne Janeks Ja geht nicht weiter:** J149 (Pakete `image_picker`, `image`, `path_provider`),
-J144 (Paket `qr`), J155 (Kosten für die KI), J161 und J150 (Wortlaut für den Datenschutz).
+J144 (Paket `qr`, am 23.12.2026 mit Ja beantwortet), J155 (Kosten für die KI), J161 und J150 (Wortlaut für den Datenschutz).
 Für Dairen: D40 bis D49 und D51, ebenfalls in den Plänen.
 
 **Neu am 23.12.2026, abends:**

@@ -532,6 +532,31 @@ und Dairen und nie im Repository. Reihenfolge nach Vorlaufzeit.
     Fakt und Rätsel (`sheetTransitionPage`), oben dieselbe Karte, unten die Frage.
   - Zwischen zwei Fragen bleibt das Blatt stehen, nur der Inhalt rückt nach. Schließen,
     nach unten ziehen und „Entdecken“ führen dorthin zurück, wo man herkam.
+  - Schnitzeljagd und Rallye haben oben links von der ersten Frage an einen Zurück-Knopf.
+    Er geht einen Schritt zurück, von der ersten Frage zu „Wer spielt mit?“. Die
+    Zurück-Geste von Android tut dasselbe.
+  - Reihenfolge im Rundgang: Lust, Start, Zeit. Die Route zeichnet sich dabei auf der Karte
+    und ändert sich mit jeder Antwort. Jagd und schnelle Rallye zeigen nur ein ungefähres
+    Gebiet, nie die Stationen.
+  - **Highlights** ist die erste Antwort bei „Worauf hast du Lust?“ und beim ersten Rundgang
+    vorausgewählt, danach gilt die letzte Wahl. Reichen sie nicht für die Zeit, füllt FACT
+    mit Geschichten am Weg auf und sagt es („11 Highlights und 5 Geschichten am Weg“).
+  - Welche Orte Highlights sind, steht heute nirgends (`quality_score` bewertet die
+    Geschichte, nicht die Bekanntheit). Entschieden: Vorschlag automatisch nach der Zahl der
+    Wikipedia-Sprachen je Ort, Janek prüft die Liste je Stadt. Das Feld dafür ist eine
+    Schema-Änderung und braucht den üblichen Weg.
+  - Nicht im Rundgang: Orte in der Karte antippen, um sie dazuzunehmen, und eine Suche nach
+    einem Wunschort. Stopps lassen sich nur herausnehmen. Damit entfällt „+ 1 Stopp“.
+  - Stopps zeigen weiter den Anreißer und nie den Titel (E-378). Die Skizze zeigt an der
+    Stelle Ortsnamen, weil sie keine echten Fakten hat.
+  - „Mit Freunden“ bekommt neben „Zusammen“ und „Gegeneinander“ den Weg „Selbst planen“
+    (R13 bis R18). Nur dort lassen sich Stationen über eine Namensliste dazunehmen.
+  - Einladen mit QR-Code, Code und Link: J144 ist beantwortet, Möglichkeit 2, Paket `qr`.
+  - Das Thema „Persönlichkeit“ heißt überall „Menschen“. „Kunst & Kultur“ bleibt wählbar.
+  - Themenfarben, `PrimaryButton` und Tab-Leiste kommen aus der App, nicht aus der Skizze.
+    Unterwegs gelten die Statusfarben der Stopps (`tour_marker_images.dart`), weil eine
+    grüne Natur-Nummer sonst wie „geschafft“ aussieht. Dunkles Design ist noch offen.
+  - Bauen in dieser Reihenfolge: Rundgang, Schnitzeljagd, schnelle Rallye, Selbst planen.
 - [?] **P134 Geschichte des Tages als Kreis** (E12). Wartet auf dieselbe Freigabe. Ersetzt
   die Regeln „nur nach drei Stunden Pause“ und „weg nach 150 m“. Rechts unten steht schon
   die Entfernung zur nächsten Geschichte, der Kreis sitzt darüber. Achtung: E-546 ändert

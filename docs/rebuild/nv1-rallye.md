@@ -1016,6 +1016,7 @@ Fassung 4.0.1, frisch gepflegt), scannen mit der Kamera-App. 3. Dazu ein Scanner
 (7.5.1, BSD-3): etwa 3 bis 10 MB mehr auf Android und die Kamera-Berechtigung. **Empfehlung: 2.** `qr_flutter` ist
 seit drei Jahren ohne neue Fassung und scheidet aus. Damit der Link die App öffnet, braucht es App-Links und die Seite
 `/join` auf der Website.
+**Antwort (Janek, 23.12.2026): 2.**
 
 **J145 Der alte Gruppenmodus?** 1. Weglassen, der Schnellstart ersetzt ihn. 2. Zusätzlich bauen. **Empfehlung: 1.**
 Gemeinsam und gegeneinander sind abgedeckt, drei bekannte Fehler entfallen, und Schritt 40 ist damit erledigt.
