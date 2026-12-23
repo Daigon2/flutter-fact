@@ -271,9 +271,16 @@ class _ReportSheetState extends ConsumerState<_ReportSheet> {
     super.dispose();
   }
 
+  /// Gezählt in Codepunkten und ohne Ränder, wie der Server es tut. Das Feld
+  /// selbst zählte sichtbare Zeichen, und ein Familien-Emoji sind fünf
+  /// Codepunkte: der Server lehnte dann ab, was hier noch passte (E-447).
+  int get _length => _details.text.trim().runes.length;
+
+  bool get _isTooLong => _length > reportDetailsMaxLength;
+
   Future<void> _send() async {
     final ReportReason? reason = _reason;
-    if (reason == null) {
+    if (reason == null || _isTooLong) {
       return;
     }
     final ModerationResult? result = await ref
@@ -288,7 +295,7 @@ class _ReportSheetState extends ConsumerState<_ReportSheet> {
   Widget build(BuildContext context) {
     final AppStrings strings = ref.watch(appStringsProvider);
     final bool busy = ref.watch(moderationProvider);
-    final bool canSend = _reason != null && !busy;
+    final bool canSend = _reason != null && !busy && !_isTooLong;
     final FactColors colors = context.factColors;
     return SingleChildScrollView(
       padding: EdgeInsets.fromLTRB(
@@ -347,13 +354,18 @@ class _ReportSheetState extends ConsumerState<_ReportSheet> {
           TextField(
             key: ModerationActions.detailsFieldKey,
             controller: _details,
-            maxLength: reportDetailsMaxLength,
+            onChanged: (_) => setState(() {}),
             minLines: 2,
             maxLines: 4,
             style: FactTypography.bodyText.copyWith(color: colors.ink),
             decoration: InputDecoration(
               labelText: strings.text('moderation.detailsLabel'),
               border: const OutlineInputBorder(),
+              counterText: '$_length/$reportDetailsMaxLength',
+              counterStyle: FactTypography.bodyText.copyWith(
+                fontSize: 12.5,
+                color: _isTooLong ? colors.redText : colors.ink2,
+              ),
             ),
           ),
           const SizedBox(height: 12),
