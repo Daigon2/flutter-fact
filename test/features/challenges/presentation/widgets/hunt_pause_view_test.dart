@@ -14,6 +14,7 @@ import 'package:fact_app/features/facts/domain/value_objects/fact_id.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_text.dart';
 import 'package:fact_app/kernel/puzzle_difficulty.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -158,6 +159,71 @@ void main() {
     // Keine Punkte (E-44) und keine laufende Uhr.
     expect(find.textContaining('PUNKTE'), findsNothing);
     expect(find.text('ZEIT'), findsNothing);
+  });
+
+  group('E-347: die Kacheln bei großer Schrift', () {
+    Future<void> pumpAt(
+      WidgetTester tester, {
+      required double width,
+      required double scale,
+      required AppLanguage language,
+    }) async {
+      tester.view
+        ..physicalSize = Size(width, 844)
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      tester.platformDispatcher.textScaleFactorTestValue = scale;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await pumpPause(tester, run: _mixedRun(), language: language);
+    }
+
+    for (final AppLanguage language in AppLanguage.values) {
+      for (final double width in <double>[320, 390]) {
+        for (final double scale in <double>[1, 2, 2.3]) {
+          testWidgets('kein Wort bricht in der Mitte, ${language.code}, '
+              '$width breit, Schrift $scale', (WidgetTester tester) async {
+            await pumpAt(
+              tester,
+              width: width,
+              scale: scale,
+              language: language,
+            );
+            final String stations = AppStrings.of(
+              language,
+            ).text('hunt.stat.stations').toUpperCase();
+            for (final Finder f in <Finder>[
+              find.text('2/5'),
+              // Die Kachel und die Überschrift der Liste.
+              find.text(stations).first,
+              find.text(stations).last,
+              find.text('COINS'),
+            ]) {
+              final RenderParagraph text = tester.renderObject(f);
+              expect(
+                text.getMinIntrinsicWidth(double.infinity),
+                lessThanOrEqualTo(text.size.width),
+                reason: text.text.toPlainText(),
+              );
+              // Nicht kleiner als eingestellt.
+              expect(text.textScaler.scale(10), moreOrLessEquals(10 * scale));
+            }
+            expect(tester.takeException(), isNull);
+          });
+        }
+      }
+    }
+
+    testWidgets('bei normaler Schrift nebeneinander und gleich breit', (
+      WidgetTester tester,
+    ) async {
+      await pumpAt(tester, width: 320, scale: 1, language: AppLanguage.de);
+      final Rect left = tester.getRect(find.text('2/5'));
+      final Rect right = tester.getRect(find.text('20'));
+      expect(left.top, right.top);
+      // Zwei Kacheln je 135 Pixel, 10 dazwischen, ab Rand 20.
+      expect(left.center.dx, moreOrLessEquals(87.5, epsilon: 0.5));
+      expect(right.center.dx, moreOrLessEquals(232.5, epsilon: 0.5));
+    });
   });
 
   group('Die Stationsliste', () {

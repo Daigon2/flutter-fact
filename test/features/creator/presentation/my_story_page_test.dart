@@ -175,7 +175,7 @@ void main() {
       // Hier gilt es sofort, darum steht die Folge schon vorher da.
       expect(find.textContaining('Blockiert dich jemand'), findsOneWidget);
       // Die Geschichte ist schon frei: kein Versprechen mehr.
-      expect(find.textContaining('Münz'), findsNothing);
+      expect(find.textContaining(RegExp('Coin|Münz')), findsNothing);
 
       await flip(tester);
       expect(phone.server.namesShown, <int, bool>{7: true});
