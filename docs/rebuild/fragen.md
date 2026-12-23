@@ -850,6 +850,15 @@ gepflegt. Gebaut wird nach der Empfehlung, jede sitzt hinter einer Stelle, die s
 J144 (Paket `qr`), J155 (Kosten für die KI), J161 und J150 (Wortlaut für den Datenschutz).
 Für Dairen: D40 bis D49 und D51, ebenfalls in den Plänen.
 
+**Neu am 23.12.2026, abends:**
+
+- **J167 Ortsblätter für die KI-Fragen in Deutsch und Englisch von Anfang an?** Mit nur
+  deutschen Blättern bliebe eine englische Frage öfter ohne Antwort, weil wir den Satz der KI
+  nicht am Wortlaut prüfen können (E-494). **Empfehlung:** ja, beide Sprachen.
+- **J171 Den Level-Namen als Titel tragen?** Der Prototyp lässt „Kenner“ und die anderen
+  Level-Namen als Titel wählen. Unser Server kennt nur gekaufte Titel. **Empfehlung:** nach dem
+  Start, es braucht eine kleine Datenbankänderung.
+
 ### J135 Zurückwischen auf dem iPhone bei Fakt, Rätsel und Geschichte des Tages
 **Lage (P123):** Die drei Seiten schieben sich jetzt wie im Prototyp von unten herein. Das Wischen
 vom linken Rand schließt sie auf dem iPhone deshalb nicht mehr, der Knopf bleibt.

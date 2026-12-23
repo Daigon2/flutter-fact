@@ -48,6 +48,7 @@ class PlaceConsentCard extends ConsumerWidget {
     // Nur wer den geltenden Text gelesen hat, kann ihm zustimmen.
     final bool isKnown =
         status == null || status.consentVersion == knownConsentVersion;
+    final bool canAgree = status != null && !desk.isAgreeing;
     final int purchased = status?.extraLeft ?? 0;
     final bool hasFailed =
         desk.failure != null &&
@@ -85,13 +86,11 @@ class PlaceConsentCard extends ConsumerWidget {
         if (isKnown) ...<Widget>[
           const SizedBox(height: 14),
           Opacity(
-            opacity: desk.isAgreeing ? 0.45 : 1,
+            opacity: canAgree ? 1 : 0.45,
             child: PlacePrimaryButton(
               key: agreeKey,
               label: strings.text('placeQuestions.agree'),
-              onPressed: desk.isAgreeing || status == null
-                  ? null
-                  : () => unawaited(notifier.agree()),
+              onPressed: canAgree ? () => unawaited(notifier.agree()) : null,
             ),
           ),
         ],

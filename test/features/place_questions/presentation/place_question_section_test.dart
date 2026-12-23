@@ -260,6 +260,32 @@ void main() {
       expect(find.byType(PlaceConsentCard), findsNothing);
     });
 
+    testWidgets(
+      'ohne bekannten Stand ist das Ja gesperrt und sieht auch so aus '
+      '(E-480)',
+      (WidgetTester tester) async {
+        await app().pump(
+          tester,
+          home: Material(
+            child: PlaceConsentCard(
+              questionKey: (account: anna, factId: fact),
+              status: null,
+            ),
+          ),
+        );
+        final Finder agree = find.byKey(PlaceConsentCard.agreeKey);
+        expect(tester.widget<PlacePrimaryButton>(agree).onPressed, isNull);
+        expect(
+          tester
+              .widget<Opacity>(
+                find.ancestor(of: agree, matching: find.byType(Opacity)).first,
+              )
+              .opacity,
+          0.45,
+        );
+      },
+    );
+
     testWidgets('eine Fassung, die diese App nicht kennt, kann niemand '
         'annehmen (G4)', (WidgetTester tester) async {
       await app().pump(tester);
