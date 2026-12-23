@@ -14,7 +14,9 @@ import 'package:fact_app/features/challenges/domain/value_objects/hunt_duration.
 import 'package:fact_app/features/creator/presentation/widgets/creator_on_map.dart';
 import 'package:fact_app/features/discovery/application/map_daily_providers.dart';
 import 'package:fact_app/features/discovery/application/map_kiosk_effects.dart';
+import 'package:fact_app/features/discovery/application/way_route.dart';
 import 'package:fact_app/features/discovery/domain/map_daily.dart';
+import 'package:fact_app/features/discovery/domain/walking_routes.dart';
 import 'package:fact_app/features/discovery/presentation/fact_auto_collect.dart';
 import 'package:fact_app/features/discovery/presentation/fact_balloon_images.dart';
 import 'package:fact_app/features/discovery/presentation/fact_balloon_overlay.dart';
@@ -61,6 +63,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../../support/active_hunt_fixtures.dart';
 import '../../../support/fake_location.dart';
+import '../../../support/fake_walking_routes.dart';
 
 /// Das Sammel-Erlebnis: der Ablauf von einem Tipp bis zum Fakt-Blatt.
 ///
@@ -128,9 +131,11 @@ void main() {
     Completer<MapOverlay>? overlayGate,
     MapDailyInvite? dailyInvite,
     bool sparkle = false,
+    FakeWalkingRoutes? walkingRoutes,
   }) {
     final ProviderContainer container = ProviderContainer(
       overrides: [
+        walkingRoutesProvider.overrideWithValue(walkingRoutes),
         if (activeHunt != null) ...[
           activeHuntProvider.overrideWithValue(activeHunt),
           huntRunningProvider.overrideWithValue(true),
@@ -1058,6 +1063,155 @@ void main() {
       await tester.pump();
 
       expect(host.submitted, isEmpty);
+    });
+  });
+
+  group('Der Fußweg (P41)', () {
+    final AppStrings de = AppStrings.of(AppLanguage.de);
+    final String showWay = de.text('tour.cta.showWay').toUpperCase();
+    final String hideWay = de.text('map.cta.hideWay').toUpperCase();
+    late FakeWalkingRoutes routes;
+
+    setUp(() => routes = FakeWalkingRoutes());
+
+    /// Ein Umweg: erst 200 m nach Osten, dann nach Norden zum Ziel.
+    final MapPosition corner = MapPosition(
+      latitude: user.latitude,
+      longitude:
+          user.longitude +
+          200 *
+              180 /
+              (math.pi * 6371000 * math.cos(user.latitude * math.pi / 180)),
+    );
+
+    /// Nutzer geortet, „Weg zeigen“ zum Ballon in [meters] angetippt.
+    Future<ProviderContainer> showTheWay(
+      WidgetTester tester, {
+      double meters = 200,
+      AppLanguage language = AppLanguage.de,
+    }) async {
+      final ProviderContainer container = newContainer(
+        points: <MapOverlayPoint>[pointAt('7', meters)],
+        facts: <Fact>[factWith(7, 'Alter Peter')],
+        walkingRoutes: routes,
+        language: language,
+      );
+      await pumpOverlay(tester, container: container);
+      await mapComesAlive(tester);
+      await locateUser(tester);
+      await tap(tester, tapOn('7', meters));
+      final String verb = AppStrings.of(
+        language,
+      ).text('tour.cta.showWay').toUpperCase();
+      await tester.tap(find.textContaining(verb));
+      await tester.pump();
+      return container;
+    }
+
+    Future<void> arrive(WidgetTester tester, {double meters = 200}) async {
+      routes.calls.last.answer(<WalkingPoint>[
+        (latitude: user.latitude, longitude: user.longitude),
+        (latitude: corner.latitude, longitude: corner.longitude),
+        (latitude: northOf(meters).latitude, longitude: user.longitude),
+      ]);
+      await tester.pump();
+      await tester.pump();
+    }
+
+    testWidgets('vor dem Tipp geht nichts hinaus', (tester) async {
+      final ProviderContainer container = newContainer(
+        points: <MapOverlayPoint>[pointAt('7', 200)],
+        facts: <Fact>[factWith(7, 'Alter Peter')],
+        walkingRoutes: routes,
+      );
+      await pumpOverlay(tester, container: container);
+      await mapComesAlive(tester);
+      await locateUser(tester);
+      await tap(tester, tapOn('7', 200));
+
+      expect(find.text('200 M · $showWay'), findsOneWidget);
+      expect(routes.calls, isEmpty);
+    });
+
+    testWidgets('erst die Luftlinie, dann der Fußweg, und die Zahl sagt, was '
+        'sie bedeutet', (tester) async {
+      await showTheWay(tester);
+
+      expect(host.routeLines.single.path, <MapPosition>[user, northOf(200)]);
+      expect(find.text('200 m Luftlinie'), findsOneWidget);
+      expect(find.text(hideWay), findsOneWidget);
+      final double top = tester.getTopLeft(find.text(hideWay)).dy;
+
+      await arrive(tester);
+
+      expect(host.routeLines, hasLength(2));
+      expect(host.routeLines.last.id, factWayLineId);
+      expect(host.routeLines.last.path, contains(corner));
+      expect(host.routeLines.last.path.first, user);
+      expect(host.routeLines.last.path.last, northOf(200));
+      expect(host.removedRouteLines, isEmpty, reason: 'nichts flackert');
+      expect(find.textContaining('zu Fuß'), findsOneWidget);
+      expect(find.textContaining('Luftlinie'), findsNothing);
+      expect(tester.getTopLeft(find.text(hideWay)).dy, top);
+    });
+
+    testWidgets('auf Englisch', (tester) async {
+      await showTheWay(tester, language: AppLanguage.en);
+      expect(find.text('200 m as the crow flies'), findsOneWidget);
+      await arrive(tester);
+      expect(find.textContaining('on foot'), findsOneWidget);
+    });
+
+    testWidgets('ohne Antwort bleibt die Luftlinie stehen', (tester) async {
+      await showTheWay(tester);
+      routes.calls.single.fail();
+      await tester.pump();
+      await tester.pump();
+
+      expect(host.routeLines.single.path, <MapPosition>[user, northOf(200)]);
+      expect(find.text('200 m Luftlinie'), findsOneWidget);
+    });
+
+    testWidgets('Ausblenden bricht ab, eine späte Antwort zeichnet nichts', (
+      tester,
+    ) async {
+      await showTheWay(tester);
+      await tester.tap(find.text(hideWay));
+      await tester.pump();
+
+      expect(routes.calls.single.isCancelled, isTrue);
+      final int lines = host.routeLines.length;
+      await arrive(tester);
+      expect(host.routeLines, hasLength(lines));
+      expect(host.removedRouteLines, <String>[factWayLineId]);
+      expect(find.byType(FactTeaserCard), findsNothing);
+    });
+
+    testWidgets('hinter einem anderen Reiter fragt sie nicht', (tester) async {
+      await showTheWay(tester, meters: 900);
+      routes.calls.single.fail();
+      await tester.pump();
+      mapVisible.value = false;
+      await tester.pump();
+
+      await locateUser(tester, metersNorth: 200);
+      expect(routes.calls, hasLength(1));
+    });
+
+    testWidgets('große Schrift auf schmalem Gerät: nichts läuft über', (
+      tester,
+    ) async {
+      tester.view
+        ..physicalSize = const Size(320, 568) * 3
+        ..devicePixelRatio = 3;
+      addTearDown(tester.view.reset);
+      tester.platformDispatcher.textScaleFactorTestValue = 1.5;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+
+      await showTheWay(tester, language: AppLanguage.en);
+
+      expect(tester.takeException(), isNull);
+      expect(find.text('200 m as the crow flies'), findsOneWidget);
     });
   });
 

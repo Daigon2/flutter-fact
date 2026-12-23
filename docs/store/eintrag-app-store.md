@@ -128,7 +128,7 @@ ein, also auch die Prüfung „höchstens 50 m“ beim Sammeln.
 | Apple-Kategorie, Typ | Angeben | Im Manifest | Was genau |
 |---|---|---|---|
 | Kontaktinformationen, **E-Mail-Adresse** | Ja | ja (`EmailAddress`) | Anmeldung, Bestätigungs- und Passwort-Mails |
-| Standort, **genauer Standort** | Ja | ja (`PreciseLocation`) | Beim Sammeln geprüft (nur Prüfsumme gespeichert), beim Einreichen einer Geschichte wird der eingestellte Ort gespeichert, voreingestellt der eigene Standort, und ist nach Freigabe ihr öffentlicher Ort (P99) |
+| Standort, **genauer Standort** | Ja | ja (`PreciseLocation`) | Beim Sammeln geprüft (nur Prüfsumme gespeichert), beim Einreichen einer Geschichte wird der eingestellte Ort gespeichert, voreingestellt der eigene Standort, und ist nach Freigabe ihr öffentlicher Ort (P99). Bei „Weg zeigen“ geht er auf etwa zehn Meter gerundet über unseren Server an openrouteservice (HeiGIT), ohne Konto und IP-Adresse, und wird bei uns nicht gespeichert (P41) |
 | Standort, ungefährer Standort | Nein | nein | |
 | Identifikatoren, **Benutzer-ID** | Ja | ja (`UserID`) | Benutzername, öffentliche Kennung, Konto-ID |
 | Nutzerinhalte, **andere Nutzerinhalte** | Ja | ja (`OtherUserContent`) | Eingereichte Geschichten; Meldungen mit Grund und optionalem Satz (P84) |

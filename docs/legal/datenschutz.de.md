@@ -31,7 +31,8 @@ unserem Server (Abschnitt 9.1) und Kartenkacheln von OpenFreeMap (9.4). Die
 Bilder der Stadt-Einführungen sind Teil der App (9.5). Dabei erhält der jeweilige
 Server, wie bei jedem Abruf im Internet, deine IP-Adresse und technische
 Angaben zur Anfrage. Als Gast sammelst du nur auf dem Gerät; dein Standort geht
-dabei nicht an uns. Legst du später ein Konto an oder meldest dich an, übernimmt
+dabei nicht an uns. Lässt du dir einen Weg zeigen, geht er auch ohne Konto hinaus
+(Abschnitt 4). Legst du später ein Konto an oder meldest dich an, übernimmt
 die App deine Gast-Sammlung einmal in dein Konto. Dabei gehen nur die Nummern
 der Fakten an uns, kein Standort.
 
@@ -88,7 +89,7 @@ Hintergrund.
 Auf deinem Gerät nutzt die App den Standort für die Karte, die Entfernung zu
 Fakten, die Schnitzeljagd und den Kompass. Dafür geht er nicht an uns.
 
-**An uns geht ein Standort in genau zwei Fällen:**
+**An uns geht ein Standort in genau drei Fällen:**
 
 1. **Beim Sammeln mit Konto.** Die App schickt Breite, Länge, die Genauigkeit
    der Messung, den Zeitpunkt der Messung und die Nummer des Fakts. Der Server
@@ -106,8 +107,14 @@ Fakten, die Schnitzeljagd und den Kompass. Dafür geht er nicht an uns.
    wird, wenn wir sie veröffentlichen, zu ihrem öffentlichen Ort auf der Karte
    (Abschnitt 6). Wählst du eine andere Stelle, erfahren wir nicht, wo du selbst
    bist. Was bei der Suche nach einer Adresse passiert, steht in Abschnitt 9.8.
+3. **Wenn du auf „Weg zeigen“ tippst.** Die App schickt deinen Standort, auf
+   ungefähr zehn Meter gerundet, und den Ort des Fakts an unseren Server. Der fragt
+   damit beim Dienst openrouteservice nach dem Fußweg (Abschnitt 9.9). Solange du
+   dir den Weg zeigen lässt, fragt die App erneut, wenn du ihn verlässt, höchstens
+   zehnmal je Weg. Wir speichern weder deinen Standort noch den Weg. Bei Zielen, die
+   mehr als zehn Kilometer entfernt sind, fragt die App nicht.
 
-Die Erklärkarte vor der Standortabfrage in der App nennt dieselben zwei Fälle.
+Die Erklärkarte vor der Standortabfrage in der App nennt dieselben drei Fälle.
 
 Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO. Den Zugriff auf den Standort am
 Gerät erlaubst du über die Abfrage deines Betriebssystems.
@@ -268,6 +275,31 @@ Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO; unser berechtigtes Interesse ist
 dass du einen Ort über seine Adresse findest. [PRÜFEN: Anschrift, Serverstandort
 und Protokollierung; komoot veröffentlicht dazu für diesen Dienst nichts, das wir
 gefunden haben]
+
+### 9.9 openrouteservice (Fußwege)
+
+Den Fußweg zu einem Fakt berechnet openrouteservice, ein Dienst der HeiGIT gGmbH in
+Heidelberg. Tippst du auf „Weg zeigen“, fragt unser Server dort nach. Der Dienst
+erhält deinen auf ungefähr zehn Meter gerundeten Standort und den Ort des Fakts.
+Deine IP-Adresse und Angaben zu deinem Konto erhält er nicht, denn die Anfrage kommt
+von unserem Server.
+
+Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO: Ohne deinen Standort lässt sich der
+Weg, den du haben möchtest, nicht berechnen. [PRÜFEN: Anschrift, Vertrag zur
+Auftragsverarbeitung oder eigene Verantwortung, Protokollierung und Fristen bei
+HeiGIT]
+
+[PRÜFEN: Dieser Absatz gilt erst, wenn die App mit `PLACE_SEARCH=ors` gebaut wird.
+Dann entfällt Abschnitt 9.8] Suchst du beim Einreichen einer Geschichte nach einer
+Adresse, geht auch diese Suche über unseren Server an openrouteservice. Das passiert
+ab drei Zeichen und während du tippst. Der Dienst erhält den getippten Text, die
+Sprache der App und die Mitte des Kartenausschnitts, grob gerundet auf ungefähr zehn
+Kilometer. Unser Server merkt sich die Treffer zu einem Text bis zu zehn Minuten im
+Arbeitsspeicher, ohne festzuhalten, wer gesucht hat. Rechtsgrundlage ist Art. 6
+Abs. 1 lit. f DSGVO; unser berechtigtes Interesse ist, dass du einen Ort über seine
+Adresse findest.
+
+Wege und Adressen: © openrouteservice by HeiGIT, Daten von OpenStreetMap.
 
 ## 10. Was auf deinem Gerät gespeichert wird
 

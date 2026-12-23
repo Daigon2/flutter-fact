@@ -14,6 +14,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// wird er in `bootstrap.dart`.
 final placeSearchProvider = Provider<PlaceSearch?>((ref) => null);
 
+/// Der Satz unter dem Suchfeld, solange Photon sucht.
+const String photonCreditKey = 'creator.where.credit';
+
+/// Der Textschlüssel des Satzes, der sagt, an wen der getippte Text geht. Er
+/// gehört zum Anbieter und wechselt mit ihm.
+final placeSearchCreditProvider = Provider<String>((ref) => photonCreditKey);
+
 /// So viele Antworten merkt sich die App, bis sie endet.
 const int placeSearchMemory = 40;
 

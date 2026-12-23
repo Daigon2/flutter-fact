@@ -63,15 +63,18 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     // Standort-Erklärkarte (P47, J13). Ersetzt `map.locPrime.body` der PWA,
     // der mit „Er bleibt auf deinem Gerät.“ endet. Das stimmt nicht (E-85):
     // `collect_fact` bekommt Breite und Länge. Wer den Standort an einer
-    // weiteren Stelle verschickt, etwa für den Fußweg (P41), muss diesen Satz
-    // vorher ändern.
+    // weiteren Stelle verschickt, muss diesen Satz vorher ändern.
     //
     // P83 (E-238): Janeks Satz aus J13 sagte „nur beim Sammeln … nicht
     // gespeichert“. Der Creator schickt den Standort aber mit jeder
-    // Geschichte, und dort wird er gespeichert. Der neue Satz nennt beide
-    // Fälle wie Abschnitt 4 der Datenschutzerklärung. Vorläufig, J84.
+    // Geschichte, und dort wird er gespeichert.
+    //
+    // P41: der Fußweg ist der dritte Fall. Der Satz nennt dieselben Fälle wie
+    // Abschnitt 4 der Datenschutzerklärung, und zwar immer: iOS zeigt ihn
+    // wörtlich in der Systemabfrage, und die kennt nur einen festen Text.
+    // Vorläufig, J84.
     'map.locPrime.bodyTrue':
-        'Damit FACT dir zeigt, was um dich herum passiert ist, braucht die App deinen Standort. FACT bekommt ihn nur in zwei Fällen: beim Sammeln, um zu prüfen, ob du vor Ort bist, und als Ort einer Geschichte, die du selbst einreichst. Diesen Ort speichern wir. Du kannst dafür auch eine andere Stelle auf der Karte wählen.',
+        'Damit FACT dir zeigt, was um dich herum passiert ist, braucht die App deinen Standort. FACT bekommt ihn nur, wenn du etwas tust, das ihn braucht. Beim Sammeln prüfen wir damit, ob du vor Ort bist. Solange du dir mit „Weg zeigen“ einen Weg anzeigen lässt, geht er über unseren Server an den Dienst openrouteservice, der den Fußweg berechnet. Eine Geschichte, die du selbst einreichst, speichern wir mit ihrem Ort. Das ist dein Standort, wenn du keine andere Stelle auf der Karte wählst.',
     // Tutorial, Schritt 4 nur über das Reisebuch (P47, J10).
     'tour.journal.body':
         'Im Reisebuch findest du jede Geschichte wieder, die du gesammelt hast.',
@@ -133,6 +136,10 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     // vorläufig.
     'map.teaser.collected':
         'Schon gesammelt. Vor Ort kannst du die Geschichte wieder öffnen.',
+    // Wie weit der gezeigte Weg noch ist (P41). Die PWA sagt nicht, dass ihre
+    // Zahl die Luftlinie ist, auch neben einem Fußweg nicht.
+    'map.way.onFoot': '{distance} zu Fuß',
+    'map.way.beeline': '{distance} Luftlinie',
     // Hinweis unter dem Benutzernamen. Ersetzt `username.hint` der PWA
     // ("Sichtbar in der Rangliste — später änderbar"), der nicht stimmt:
     // der Name wird genau einmal gesetzt
@@ -531,11 +538,15 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'creator.where.unavailable':
         'Die Suche ist gerade nicht erreichbar. Schieb die Karte oder tipp '
         'auf die Stelle.',
-    // Nennt den Anbieter. Muss mit ihm wechseln, siehe
-    // `docs/rebuild/p107-ort-suche.md`.
+    // Nennt den Anbieter und wechselt mit ihm, siehe `placeSearchCreditOf`.
     'creator.where.credit':
         'Was du hier tippst, geht an den Suchdienst Photon von komoot. '
         'Kartendaten: OpenStreetMap.',
+    // P109. Die Nennung verlangt openrouteservice.
+    'creator.where.creditOrs':
+        'Was du hier tippst, geht über unseren Server an den Suchdienst '
+        'openrouteservice. © openrouteservice by HeiGIT, Daten von '
+        'OpenStreetMap.',
     'creator.where.near': 'Bei {place}',
     'creator.where.here': 'Genau hier',
     'creator.where.adjust':
@@ -855,7 +866,7 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'tour.hunt.body':
         'Tap “{tabHunt}” at the bottom to start a scavenger hunt through the city.',
     'map.locPrime.bodyTrue':
-        'To show you what happened right where you are standing, FACT needs your location. FACT only receives it in two cases: when you collect a story, to check that you are really there, and as the place of a story you submit yourself. We save that place. You can also pick a different spot on the map for it.',
+        'To show you what happened right where you are standing, FACT needs your location. FACT only receives it when you do something that needs it. When you collect a story, we use it to check that you are really there. While you have FACT show you the way to a story, it goes through our server to openrouteservice, a service that works out the walking route. A story you submit yourself is saved with its place. That is your location unless you pick a different spot on the map.',
     'tour.journal.body':
         'Your Travel Book keeps every story you\'ve collected.',
     'challenge.hotspot.noCityHere':
@@ -893,6 +904,8 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
         'GPS not precise enough yet. Wait a moment or step into the open.',
     'map.teaser.collected':
         'Already collected. Once you’re there, you can open the story again.',
+    'map.way.onFoot': '{distance} on foot',
+    'map.way.beeline': '{distance} as the crow flies',
     // Siehe den deutschen Eintrag `username.hintOnce`.
     'username.hintOnce':
         'Shown in the leaderboard, 3 to 24 characters. It can’t be changed later.',
@@ -1071,6 +1084,10 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'creator.where.credit':
         'What you type here goes to the search service Photon by komoot. Map '
         'data: OpenStreetMap.',
+    'creator.where.creditOrs':
+        'What you type here goes through our server to the search service '
+        'openrouteservice. © openrouteservice by HeiGIT, data from '
+        'OpenStreetMap.',
     'creator.where.near': 'Near {place}',
     'creator.where.here': 'Right here',
     'creator.where.adjust':

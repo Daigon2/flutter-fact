@@ -390,6 +390,15 @@ deno_version = 2
 # [edge_runtime.secrets]
 # secret_key = "env(SECRET_VALUE)"
 
+# Both functions work without an account, so there is no user token to check. The
+# publishable key is no JWT either; the functions compare it themselves
+# (supabase/functions/_shared/http.ts). They need the secret ORS_API_KEY.
+[functions.walking-route]
+verify_jwt = false
+
+[functions.place-search]
+verify_jwt = false
+
 [analytics]
 enabled = true
 port = 54327

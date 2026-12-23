@@ -188,6 +188,11 @@ void main() {
         'creator.where.offline',
         'creator.where.unavailable',
         'creator.where.credit',
+        // P109: derselbe Satz zum festen Dienst.
+        'creator.where.creditOrs',
+        // P41: was die Entfernung zum gezeigten Weg bedeutet.
+        'map.way.onFoot',
+        'map.way.beeline',
         'creator.where.near',
         'creator.where.here',
         'creator.where.adjust',
@@ -1051,14 +1056,16 @@ void main() {
     'P83, die Standort-Erklärkarte sagt, was wirklich geschieht (E-238)',
     () {
       // Der Wortlaut ist vorläufig (J84) und darf sich ändern. Was nicht
-      // wieder verloren gehen darf: beide Fälle, in denen der Standort den
-      // Server erreicht, und kein Versprechen, er werde nicht gespeichert.
-      // Abschnitt 4 von `docs/legal/datenschutz.de.md` sagt dasselbe.
-      final Map<AppLanguage, (RegExp, RegExp, RegExp)> promises =
-          <AppLanguage, (RegExp, RegExp, RegExp)>{
+      // wieder verloren gehen darf: alle Fälle, in denen der Standort den
+      // Server erreicht, seit P41 auch der Fußweg mit seinem Dienst, und kein
+      // Versprechen, er werde nicht gespeichert. Abschnitt 4 von
+      // `docs/legal/datenschutz.de.md` sagt dasselbe.
+      final Map<AppLanguage, (RegExp, RegExp, RegExp, RegExp)> promises =
+          <AppLanguage, (RegExp, RegExp, RegExp, RegExp)>{
             AppLanguage.de: (
               RegExp('sammel', caseSensitive: false),
               RegExp('einreich', caseSensitive: false),
+              RegExp('Weg zeigen.*Server.*openrouteservice.*Fußweg'),
               RegExp(
                 r'nicht\s+gespeichert|bleibt auf deinem',
                 caseSensitive: false,
@@ -1067,6 +1074,7 @@ void main() {
             AppLanguage.en: (
               RegExp('collect', caseSensitive: false),
               RegExp('submit', caseSensitive: false),
+              RegExp('the way.*server.*openrouteservice.*walking route'),
               RegExp(r'not\s+stored|stays on your', caseSensitive: false),
             ),
           };
@@ -1076,11 +1084,16 @@ void main() {
           final String text = AppStrings.of(
             language,
           ).text('map.locPrime.bodyTrue');
-          final (RegExp collect, RegExp submit, RegExp falsePromise) =
-              promises[language]!;
+          final (
+            RegExp collect,
+            RegExp submit,
+            RegExp walk,
+            RegExp falsePromise,
+          ) = promises[language]!;
 
           expect(text, matches(collect), reason: 'nennt das Sammeln');
           expect(text, matches(submit), reason: 'nennt das Einreichen');
+          expect(text, matches(walk), reason: 'nennt den Fußweg (P41)');
           expect(
             text,
             isNot(matches(falsePromise)),
@@ -1089,22 +1102,28 @@ void main() {
         });
       }
 
-      test('der vorläufige Wortlaut aus J84, seit P99 mit der Karte', () {
+      test('der vorläufige Wortlaut aus J84, seit P41 mit dem Fußweg', () {
         expect(
           AppStrings.of(AppLanguage.de).text('map.locPrime.bodyTrue'),
           'Damit FACT dir zeigt, was um dich herum passiert ist, braucht die '
-          'App deinen Standort. FACT bekommt ihn nur in zwei Fällen: beim '
-          'Sammeln, um zu prüfen, ob du vor Ort bist, und als Ort einer '
-          'Geschichte, die du selbst einreichst. Diesen Ort speichern wir. Du '
-          'kannst dafür auch eine andere Stelle auf der Karte wählen.',
+          'App deinen Standort. FACT bekommt ihn nur, wenn du etwas tust, das '
+          'ihn braucht. Beim Sammeln prüfen wir damit, ob du vor Ort bist. '
+          'Solange du dir mit „Weg zeigen“ einen Weg anzeigen lässt, geht er '
+          'über unseren Server an den Dienst openrouteservice, der den Fußweg '
+          'berechnet. Eine Geschichte, die du selbst einreichst, speichern wir '
+          'mit ihrem Ort. Das ist dein Standort, wenn du keine andere Stelle '
+          'auf der Karte wählst.',
         );
         expect(
           AppStrings.of(AppLanguage.en).text('map.locPrime.bodyTrue'),
           'To show you what happened right where you are standing, FACT needs '
-          'your location. FACT only receives it in two cases: when you collect '
-          'a story, to check that you are really there, and as the place of a '
-          'story you submit yourself. We save that place. You can also pick a '
-          'different spot on the map for it.',
+          'your location. FACT only receives it when you do something that '
+          'needs it. When you collect a story, we use it to check that you are '
+          'really there. While you have FACT show you the way to a story, it '
+          'goes through our server to openrouteservice, a service that works '
+          'out the walking route. A story you submit yourself is saved with '
+          'its place. That is your location unless you pick a different spot '
+          'on the map.',
         );
       });
     },

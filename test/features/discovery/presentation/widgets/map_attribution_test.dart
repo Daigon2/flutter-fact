@@ -2,6 +2,7 @@ import 'package:fact_app/core/localization/app_language.dart';
 import 'package:fact_app/core/localization/language_preference_store.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/app_theme.dart';
+import 'package:fact_app/features/discovery/application/way_route.dart';
 import 'package:fact_app/features/discovery/presentation/widgets/map_attribution.dart';
 import 'package:fact_app/services/links/legal_links.dart';
 import 'package:fact_app/services/links/link_providers.dart';
@@ -26,6 +27,7 @@ void main() {
     AppLanguage language = AppLanguage.de,
     bool linkOpens = true,
     Brightness brightness = Brightness.light,
+    WayRoute route = WayRoute.none,
   }) async {
     links = FakeLinkOpener(succeeds: linkOpens);
     await tester.pumpWidget(
@@ -35,6 +37,7 @@ void main() {
             InMemoryLanguagePreferenceStore(language),
           ),
           linkOpenerProvider.overrideWithValue(links),
+          wayRouteProvider.overrideWithBuild((_, _) => route),
         ],
         child: MaterialApp(
           theme: brightness == Brightness.dark
@@ -61,6 +64,25 @@ void main() {
       find.text('© OpenStreetMap-Mitwirkende · OpenFreeMap · © OpenMapTiles'),
       findsOneWidget,
     );
+  });
+
+  testWidgets('P41: solange ein Fußweg zu sehen ist, steht sein Dienst '
+      'dabei', (WidgetTester tester) async {
+    await pumpAttribution(tester, route: const WayRoute(WayRouteKind.onFoot));
+    expect(
+      find.text(
+        '© openrouteservice by HeiGIT · © OpenStreetMap-Mitwirkende · '
+        'OpenFreeMap · © OpenMapTiles',
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('P41: die Luftlinie kommt nicht von dort', (
+    WidgetTester tester,
+  ) async {
+    await pumpAttribution(tester, route: const WayRoute(WayRouteKind.beeline));
+    expect(find.textContaining('openrouteservice'), findsNothing);
   });
 
   testWidgets('auf Englisch: OpenStreetMap contributors', (
