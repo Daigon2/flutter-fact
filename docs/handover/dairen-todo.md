@@ -171,6 +171,10 @@ The Anthropic key is not needed: the Flutter app has no chat with a fact today.
    Supabase advisors, smoke-test with Janek's and your real accounts, and decide
    who watches logs and failures.
 
+**When this list is done, please tell Janek.** Claude then runs a second, short round
+of the final test (P121) against the live project: real mails, sign-up, the two Edge
+Functions. The first, large round runs before that on an emulator with a local Supabase.
+
 ## Must before store submission
 
 1. **New account deletion path (D10).** Admin API step plus JWT revocation,

@@ -480,6 +480,15 @@ und Dairen und nie im Repository. Reihenfolge nach Vorlaufzeit.
   Erledigt am 23.12.2026 (`docs/rebuild/p111-name-und-muenzen.md`): Schalter „Mit meinem
   Namen“, ab Werk aus, nach der Freigabe jederzeit änderbar, „Erzählt von …“ an der
   Geschichte, Betrag vom Server. Rechtstexte in beiden Sprachen angepasst.
+- [ ] **P119 Vergleich mit dem Prototyp** (Janek, 23.12.2026). Jeder Bildschirm neben dem
+  Prototyp, mit Bildern. Ungewollte Abweichungen danach angleichen.
+- [ ] **P120 Überall „Coins“ und die letzten Umbrüche** (J113, von Janek am 23.12.2026
+  bejaht; E-339, E-341, E-346, E-347).
+- [ ] **P121 Großer Abschlusstest** (Janek, 23.12.2026), nach P119 und P120. Mehrere Tester
+  mit verschiedenen Rollen gehen am Emulator alles durch, geben Noten und nennen, woran sie
+  hängen bleiben und was technisch fehlt. Schwere Funde gleich beheben und nachtesten.
+  Danach eine Anleitung für den Test auf dem echten Handy. Was an Dairen hängt (Mailversand,
+  Löschen des Kontos, Fußweg und Adresssuche), folgt in einer kurzen zweiten Runde.
 - [x] **P117 Konto, Funkloch, Zurück-Taste** (E-330, E-331, E-336, E-338, J111, J112,
   J115, J116). Erledigt am 23.12.2026 (`docs/rebuild/p117-konto-und-funkloch.md`). Die
   Mailvorlagen gelten erst, wenn Dairen sie einträgt. Offen: E-339 bis E-341, J119 bis J122.

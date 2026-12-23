@@ -900,8 +900,9 @@ no coins.“
 Den Satz „Tipp anzeigen (−3 Münzen Belohnung)“ hast du so freigegeben. Auch die Meldungen
 nach dem Sammeln sagen „Münzen“ (E-339). In P117 heißt dieselbe Frage J120.
 
-**Empfehlung:** überall „Coins“, so heißen sie im Kiosk und auf der Karte. Noch nicht
-gebaut, weil es freigegebene Texte ändert.
+**Empfehlung:** überall „Coins“, so heißen sie im Kiosk und auf der Karte.
+
+**Antwort (Janek, 23.12.2026):** ja, überall „Coins“. Wird gebaut (P120).
 
 ### J112 Knopf „Mail noch einmal senden“?
 **Lage (P115, E-331):** Geht die Bestätigungsmail verloren, kommt niemand ins Konto.
