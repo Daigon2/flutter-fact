@@ -1,5 +1,5 @@
 /**
- * What both functions share: who may ask, how a question is read and how an
+ * What all functions share: who may ask, how a question is read and how an
  * answer or a refusal looks. Plain web APIs, so `node --test` can run it.
  *
  * Nothing in here or in the functions writes to the log. The platform itself
@@ -23,7 +23,20 @@ const STATUS = {
   invalid_request: 400,
   /** The caller does not show a publishable key of this project. */
   not_allowed: 401,
+  /** No account, or its session is over. */
+  sign_in_required: 401,
+  /** The person has not agreed to the current wording. */
+  consent_required: 403,
   method_not_allowed: 405,
+  /** The person has not collected this fact. */
+  not_collected: 409,
+  /** There is no valid sheet for this fact. */
+  no_sheet: 409,
+  no_questions_left: 409,
+  /** The same question is being answered right now. */
+  still_running: 409,
+  /** Answered and fetched again once already. */
+  already_answered: 409,
   /** Farther than a walk. */
   too_far: 422,
   /** The provider knows no way between the two points. */
@@ -34,6 +47,8 @@ const STATUS = {
   upstream_down: 502,
   /** `ORS_API_KEY` is missing or refused. */
   not_configured: 503,
+  /** Switched off, out of budget or refused by the provider. Affects everybody. */
+  paused: 503,
 } as const;
 
 /** The only error the functions throw. It carries no cause on purpose. */
@@ -50,18 +65,20 @@ export class Refusal extends Error {
   }
 }
 
-/** No question comes near this. */
-const MAX_QUESTION_CHARACTERS = 2048;
+/** Points and search texts come nowhere near this. */
+const MAX_QUESTION_BYTES = 2048;
 
 /**
- * Wraps `answer` into a request handler.
+ * Wraps `answer` into a request handler. It gets the request as well, for its
+ * headers; the body has been read by then.
  *
  * There are deliberately no CORS headers, because the app is no browser. That
  * is no protection to rely on: the gateway of the local stack adds its own.
  */
 export function handlerFor(
   setup: FunctionSetup,
-  answer: (question: Record<string, unknown>) => Promise<unknown>,
+  answer: (question: Record<string, unknown>, request: Request) => Promise<unknown>,
+  { maxBytes = MAX_QUESTION_BYTES }: { maxBytes?: number } = {},
 ): (request: Request) => Promise<Response> {
   return async (request) => {
     try {
@@ -71,7 +88,7 @@ export function handlerFor(
       if (!publishableKeys(setup.env).has(request.headers.get('apikey') ?? '')) {
         throw new Refusal('not_allowed');
       }
-      return reply(await answer(await readQuestion(request)), 200);
+      return reply(await answer(await readQuestion(request, maxBytes), request), 200);
     } catch (error) {
       // Anything unexpected looks like provider trouble. Its message could hold
       // a position or a search text, so it goes nowhere.
@@ -87,8 +104,8 @@ function reply(body: unknown, status: number): Response {
   return Response.json(body, { status, headers: { 'cache-control': 'no-store' } });
 }
 
-async function readQuestion(request: Request): Promise<Record<string, unknown>> {
-  const text = await readText(request.body, MAX_QUESTION_CHARACTERS);
+async function readQuestion(request: Request, maxBytes: number): Promise<Record<string, unknown>> {
+  const text = await readText(request.body, maxBytes);
   try {
     if (text !== null) {
       return record(JSON.parse(text));
