@@ -215,18 +215,7 @@ class _CollectionPageState extends ConsumerState<CollectionPage> {
   _LibraryView _view = _LibraryView.library;
 
   /// Welcher Fakt im Lesemodus offen ist, als Zahlwert seiner Kennung.
-  ///
-  /// `null` heißt „der erste der Folge". Die Kapitelliste kann ihn nicht
-  /// mitgeben: welcher Fakt der erste ist, hängt an der Sortierung der
-  /// gesammelten Fakten, und die kennt erst der Lesemodus.
   int? _readerFactId;
-
-  /// In welchem Kapitel geblättert wird, oder `null` für den ganzen Band.
-  ///
-  /// Das ist `ctx` der Quelle (`:1837`, `{ type: 'chapter', cat }` in `:1727`).
-  /// Getrennt von [_readerFactId], weil Blättern den Fakt ändert und den
-  /// Zusammenhang nicht.
-  String? _readerCategoryKey;
 
   /// Woher der Lesemodus geöffnet wurde und wohin Zurück führt, `readerReturn`
   /// der Quelle.
@@ -244,14 +233,13 @@ class _CollectionPageState extends ConsumerState<CollectionPage> {
     _openVolumeAt(fact, cityKey);
   }
 
-  /// „Weiterlesen“: die zuletzt offene Seite, im ganzen Band.
+  /// „Weiterlesen“: die zuletzt offene Seite.
   void _continueReading(Fact fact) =>
       _openVolumeAt(fact, libraryCityKeyOf(fact)!);
 
   void _openVolumeAt(Fact fact, String cityKey) => setState(() {
     _readerReturn = _openCityKey == null ? _LibraryView.library : _view;
     _openCityKey = cityKey;
-    _readerCategoryKey = null;
     _readerFactId = fact.id.value;
     _view = _LibraryView.reader;
   });
@@ -264,7 +252,6 @@ class _CollectionPageState extends ConsumerState<CollectionPage> {
       _openCityKey = null;
       _view = _LibraryView.library;
       _readerFactId = null;
-      _readerCategoryKey = null;
       _readFactId = null;
     }
   }
@@ -504,10 +491,10 @@ class _CollectionPageState extends ConsumerState<CollectionPage> {
         onBack: _toCover,
         onFindOnMap: _findOnMap(volume),
         onOpenChapter: (String categoryKey) => setState(() {
-          _readerCategoryKey = categoryKey;
-          // Ohne Fakt: der Lesemodus nimmt den ersten seiner Folge. Was der
-          // erste ist, steht in `libraryReaderOrder`.
-          _readerFactId = null;
+          _readerFactId = libraryChapterStartOf(
+            ref.read(libraryReaderOrderProvider(volume.cityKey)),
+            categoryKey,
+          )?.id.value;
           _readerReturn = _LibraryView.chapters;
           _view = _LibraryView.reader;
         }),
@@ -561,14 +548,9 @@ class _CollectionPageState extends ConsumerState<CollectionPage> {
 
   Widget _reader(LibraryVolume volume) {
     final List<Fact> order = ref.watch(
-      libraryReaderOrderProvider(
-        LibraryReaderKey(
-          cityKey: volume.cityKey,
-          categoryKey: _readerCategoryKey,
-        ),
-      ),
+      libraryReaderOrderProvider(volume.cityKey),
     );
-    final int? factId = _readerFactId ?? order.firstOrNull?.id.value;
+    final int? factId = _readerFactId;
     final LibraryReaderPage? page = factId == null
         ? null
         : libraryReaderPageOf(order: order, factId: factId);
@@ -585,7 +567,6 @@ class _CollectionPageState extends ConsumerState<CollectionPage> {
 
     void close() => setState(() {
       _readerFactId = null;
-      _readerCategoryKey = null;
       _readFactId = null;
       _view = _readerReturn;
       if (_readerReturn == _LibraryView.library) {

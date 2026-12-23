@@ -260,46 +260,11 @@ final Provider<int> collectedFactCountProvider = Provider<int>((ref) {
   return collected.where(known.contains).length;
 });
 
-/// Wonach der Lesemodus blättert, als Schlüssel einer Provider-Familie.
-///
-/// Eine eigene Klasse und kein Record: die Familie braucht Wertgleichheit,
-/// damit Riverpod denselben Zustand wiederfindet, und der Rest dieses Projekts
-/// schreibt Wertobjekte aus (`FactId`, `LibraryChapter`). Ein Record könnte das
-/// auch, wäre hier aber die einzige Stelle mit dieser Bauform.
-final class LibraryReaderKey {
-  /// [categoryKey] `null` blättert durch den ganzen Band.
-  const LibraryReaderKey({required this.cityKey, this.categoryKey});
-
-  /// Der Band.
-  final String cityKey;
-
-  /// Das Kapitel, oder `null` für den ganzen Band.
-  final String? categoryKey;
-
-  /// Der Zusammenhang, in dem geblättert wird.
-  LibraryReaderScope get scope => categoryKey == null
-      ? LibraryReaderScope.volume
-      : LibraryReaderScope.chapter;
-
-  @override
-  bool operator ==(Object other) =>
-      other is LibraryReaderKey &&
-      other.cityKey == cityKey &&
-      other.categoryKey == categoryKey;
-
-  @override
-  int get hashCode => Object.hash(cityKey, categoryKey);
-
-  @override
-  String toString() => 'LibraryReaderKey($cityKey, ${categoryKey ?? '*'})';
-}
-
-/// Die Blätterfolge des Lesemodus.
+/// Die Seiten des Buchs einer Stadt, in der Folge von [libraryReaderOrder].
 ///
 /// Getrennt von [libraryChaptersProvider], obwohl beide über dieselben Fakten
-/// laufen: die Kapitelliste braucht **Zähler** über alle Kategorien, der
-/// Lesemodus braucht die **Fakten** einer einzigen, sortiert. Aus Zählern
-/// bekommt man keine Nachbarseite.
+/// laufen: die Kapitelliste braucht **Zähler**, der Lesemodus die **Fakten**
+/// selbst. Aus Zählern bekommt man keine Nachbarseite.
 ///
 /// ## Der einzige synchrone Provider dieser Datei, und das ist Absicht
 ///
@@ -317,18 +282,12 @@ final class LibraryReaderKey {
 /// geladen sind. Ein `await` auf ein erfülltes Future ist hier also kein
 /// Warten, sondern nur ein verlorener Bildaufbau. `.value ?? const []` liest
 /// denselben Zustand ohne ihn.
-final libraryReaderOrderProvider =
-    Provider.family<List<Fact>, LibraryReaderKey>((ref, key) {
-      final List<Fact> facts =
-          ref.watch(travelBookFactsProvider).value ?? const <Fact>[];
-      final Set<int> collected = ref
-          .watch(collectedFactsProvider)
-          .map((FactId id) => id.value)
-          .toSet();
-      return libraryReaderOrder(
-        facts: facts,
-        cityKey: key.cityKey,
-        collected: collected,
-        categoryKey: key.categoryKey,
-      );
-    });
+final libraryReaderOrderProvider = Provider.family<List<Fact>, String>(
+  (ref, String cityKey) => libraryReaderOrder(
+    facts: ref.watch(travelBookFactsProvider).value ?? const <Fact>[],
+    cityKey: cityKey,
+    collected: <int>[
+      for (final FactId id in ref.watch(collectedFactsProvider)) id.value,
+    ],
+  ),
+);

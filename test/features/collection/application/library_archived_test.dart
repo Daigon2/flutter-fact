@@ -99,7 +99,7 @@ void main() {
 
     await container.read(travelBookFactsProvider.future);
     final List<Fact> order = container.read(
-      libraryReaderOrderProvider(LibraryReaderKey(cityKey: cityKey)),
+      libraryReaderOrderProvider(cityKey),
     );
     expect(order.map((Fact f) => f.id.value), containsAll(<int>[1, 9]));
   });

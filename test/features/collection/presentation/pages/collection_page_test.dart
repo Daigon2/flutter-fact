@@ -344,7 +344,7 @@ void main() {
       expect(find.byKey(LibraryCoverView.continueKey), findsNothing);
     });
 
-    testWidgets('im Regal öffnet es die Seite im ganzen Band und führt '
+    testWidgets('im Regal öffnet es die Seite und führt '
         'dorthin zurück', (tester) async {
       final InMemoryLastReadStore store = InMemoryLastReadStore();
       await store.write(null, const LastRead(2, offset: 40));
@@ -1070,17 +1070,13 @@ void main() {
       expect(container.read(readDaysProvider), hasLength(1));
     });
 
-    testWidgets('der Lesemodus fängt beim ersten Fakt des Kapitels an', (
-      tester,
-    ) async {
-      // Die Kapitelkarte gibt keinen Fakt mit, nur das Kapitel. Welcher der
-      // erste ist, entscheidet die Sortierung: aufsteigend nach Kennung, und
-      // deshalb ist es die 7 und nicht die 41, obwohl die 41 vorne steht.
+    testWidgets('J130: ein Kapitel öffnet seine erste Seite, und zwar die '
+        'zuerst gesammelte', (tester) async {
       await pumpPage(
         tester,
         facts: <Fact>[
-          factWith(id: 41, city: 'München', title: 'Später'),
-          factWith(id: 7, city: 'München', title: 'Früher'),
+          factWith(id: 7, city: 'München', title: 'Später gesammelt'),
+          factWith(id: 41, city: 'München', title: 'Zuerst gesammelt'),
         ],
         collected: <int>[41, 7],
       );
@@ -1091,30 +1087,29 @@ void main() {
       await tester.tap(find.byKey(LibraryChaptersView.chapterKey('hist')));
       await tester.pumpAndSettle();
 
-      expect(find.text('Früher'), findsOneWidget);
+      expect(find.text('Zuerst gesammelt'), findsOneWidget);
       expect(find.text('S. 1 / 2'), findsOneWidget);
     });
 
-    testWidgets('Blättern bleibt im Kapitel', (tester) async {
-      // Zwei Kapitel, je zwei Fakten. Der Umfang muss 2 sein und nicht 4:
-      // wer über die Kapitelliste kommt, blättert im Kapitel.
+    testWidgets('J130: Blättern geht über das Kapitel hinaus, die Seitenzahl '
+        'ist die aus dem Inhaltsverzeichnis', (tester) async {
       await pumpPage(
         tester,
         facts: <Fact>[
-          factWith(id: 1, city: 'München', title: 'Hist eins'),
-          factWith(id: 2, city: 'München', title: 'Hist zwei'),
           factWith(
-            id: 3,
+            id: 1,
             city: 'München',
             title: 'Mythos eins',
             category: 'myth',
           ),
+          factWith(id: 2, city: 'München', title: 'Hist eins'),
           factWith(
-            id: 4,
+            id: 3,
             city: 'München',
             title: 'Mythos zwei',
             category: 'myth',
           ),
+          factWith(id: 4, city: 'München', title: 'Hist zwei'),
         ],
         collected: <int>[1, 2, 3, 4],
       );
@@ -1122,18 +1117,20 @@ void main() {
       await openVolume(tester, 'muenchen');
       await tester.tap(find.byKey(LibraryCoverView.chaptersKey));
       await tester.pumpAndSettle();
-      await tester.tap(find.byKey(LibraryChaptersView.chapterKey('myth')));
+      final Finder myth = find.byKey(LibraryChaptersView.chapterKey('myth'));
+      expect(
+        find.descendant(of: myth, matching: find.textContaining('S. 3')),
+        findsOneWidget,
+      );
+      await tester.tap(myth);
       await tester.pumpAndSettle();
-
       expect(find.text('Mythos eins'), findsOneWidget);
-      expect(find.text('S. 1 / 2'), findsOneWidget);
+      expect(find.text('S. 3 / 4'), findsOneWidget);
 
-      await tester.tap(find.byKey(LibraryReaderFooter.nextKey));
+      await tester.tap(find.byKey(LibraryReaderFooter.previousKey));
       await tester.pumpAndSettle();
-
-      expect(find.text('Mythos zwei'), findsOneWidget);
-      expect(find.text('S. 2 / 2'), findsOneWidget);
-      expect(find.text('Hist eins'), findsNothing);
+      expect(find.text('Hist zwei'), findsOneWidget);
+      expect(find.text('S. 2 / 4'), findsOneWidget);
     });
 
     testWidgets('der Weg aus dem Lesemodus führt auf die Kapitelliste', (
