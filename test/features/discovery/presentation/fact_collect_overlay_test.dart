@@ -2318,6 +2318,49 @@ void main() {
       expect(find.text('1,2 km · $hideWay'), findsOneWidget);
     });
 
+    testWidgets('„Weg zeigen“ ganz nah: hinter der Karte versteckt, kommt '
+        'die Übersicht auch dann (P121, Fund 25)', (tester) async {
+      host.projectionAnswer = <MapScreenPoint?>[
+        const MapScreenPoint(
+          xInScreenPixels: 1000,
+          yInScreenPixels: 2100,
+          isInFrontOfCamera: true,
+        ),
+      ];
+      await ready(tester, points: <MapOverlayPoint>[pointAt('7', 56)]);
+      await expandPill(tester);
+
+      await tester.tap(find.text('56 m · $showWay'));
+      await tester.pump();
+      await tester.pump();
+
+      expect(host.submitted.single, isA<MapCameraOneShot>());
+      expect(
+        find.text(de.text('map.cta.backToMe').toUpperCase()),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('„Weg zeigen“ ganz nah und gut zu sehen: der Blick bleibt', (
+      tester,
+    ) async {
+      host.projectionAnswer = <MapScreenPoint?>[
+        const MapScreenPoint(
+          xInScreenPixels: 600,
+          yInScreenPixels: 1200,
+          isInFrontOfCamera: true,
+        ),
+      ];
+      await ready(tester, points: <MapOverlayPoint>[pointAt('7', 56)]);
+      await expandPill(tester);
+
+      await tester.tap(find.text('56 m · $showWay'));
+      await tester.pump();
+      await tester.pump();
+
+      expect(host.submitted, isEmpty);
+    });
+
     testWidgets('„Weg zeigen“ über 250 m: unter der Karte zählt nicht als '
         'im Bild, die Kamera fährt', (tester) async {
       // Stilpixel y = 2400 / 3 = 800, also im Streifen der unteren 280.

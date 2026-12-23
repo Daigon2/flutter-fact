@@ -475,7 +475,6 @@ void main() {
       expect(wayOverviewMaxZoom, 17.5);
       expect(wayOverviewMaxPitch, 25);
       expect(wayOverviewPaddingTop, 290);
-      expect(wayOverviewPaddingBottom, 250);
       expect(wayOverviewPaddingSide, 70);
       expect(wayOverviewMinDistanceMeters, 250);
     });
@@ -495,17 +494,19 @@ void main() {
         heightInScreenPixels: 900,
       );
 
-      test('die Ränder der Quelle: 24 seitlich, 150 oben, 280 unten', () {
+      test('24 seitlich, 150 oben, unten die Karte zum Ballon (P121)', () {
+        // Die Quelle rechnet unten 280. Die Karte reicht bis etwa 300, ein
+        // Ballon dort steckte halb dahinter.
         expect(wayTargetFreeInView(x: 200, y: 400, viewport: phone), isTrue);
-        // Jede Grenze ist ausschließend (`pt.x > 24`, `pt.y < h - 280`).
+        // Jede Grenze ist ausschließend (`pt.x > 24`).
         expect(wayTargetFreeInView(x: 24, y: 400, viewport: phone), isFalse);
         expect(wayTargetFreeInView(x: 24.5, y: 400, viewport: phone), isTrue);
         expect(wayTargetFreeInView(x: 376, y: 400, viewport: phone), isFalse);
         expect(wayTargetFreeInView(x: 375.5, y: 400, viewport: phone), isTrue);
         expect(wayTargetFreeInView(x: 200, y: 150, viewport: phone), isFalse);
         expect(wayTargetFreeInView(x: 200, y: 150.5, viewport: phone), isTrue);
-        expect(wayTargetFreeInView(x: 200, y: 620, viewport: phone), isFalse);
-        expect(wayTargetFreeInView(x: 200, y: 619.5, viewport: phone), isTrue);
+        expect(wayTargetFreeInView(x: 200, y: 580, viewport: phone), isFalse);
+        expect(wayTargetFreeInView(x: 200, y: 579.5, viewport: phone), isTrue);
       });
 
       test('unter der Karte unten zählt nicht als im Bild', () {
@@ -516,9 +517,18 @@ void main() {
       });
     });
 
+    test('unten bleibt die ganze Karte zum Ballon frei, auf kleinen '
+        'Bildschirmen so viel wie geht (P121)', () {
+      expect(wayOverviewPaddingBottomFor(900), 320);
+      expect(wayOverviewPaddingBottomFor(680), 290);
+      // Vorher überall 250. Weniger wird es nie.
+      expect(wayOverviewPaddingBottomFor(640), 250);
+      expect(wayOverviewPaddingBottomFor(400), 250);
+    });
+
     test('der Zoom passt das Rechteck in die Fläche ohne die Ränder', () {
       // Nutzer und Ziel 1 km auseinander, senkrecht: die Höhe entscheidet.
-      // Ohne Ränder wären es 900 Pixel, mit Rändern 360.
+      // Ohne Ränder wären es 900 Pixel, mit Rändern 290.
       final MapPosition far = northOf(1000);
       final intent = wayOverviewIntent(
         user: target,
@@ -535,7 +545,7 @@ void main() {
         rect: rect,
         viewport: const MapViewport(
           widthInScreenPixels: 260,
-          heightInScreenPixels: 360,
+          heightInScreenPixels: 290,
         ),
         maxZoom: 17.5,
       );
@@ -545,9 +555,9 @@ void main() {
         maxZoom: 17.5,
       );
       expect(intent.change.zoom, closeTo(padded, 1e-9));
-      // Gegenprobe: ohne Ränder läge der Zoom eine Stufe höher, 900 zu 360
-      // Pixel sind log2(2,5) = 1,32 Stufen.
-      expect(unpadded - intent.change.zoom!, closeTo(1.3219, 1e-3));
+      // Gegenprobe: ohne Ränder läge der Zoom höher, 900 zu 290 Pixel sind
+      // log2(3,1034) = 1,63 Stufen.
+      expect(unpadded - intent.change.zoom!, closeTo(1.6339, 1e-3));
     });
 
     test('nah beieinander deckelt 17,5 den Zoom', () {
@@ -565,10 +575,10 @@ void main() {
     });
 
     test('Nutzer und Ziel stehen in der Mitte der freien Fläche', () {
-      // Oben 290, unten 250 von 900: die Mitte der freien Fläche liegt bei
-      // 470. Die Kamera schaut seit P123 auf 64 %, also auf 576. Sie sieht
-      // deshalb 106 Pixel weiter südlich hin, dann steht das Rechteck bei
-      // 470. Unabhängig gerechnet über Meter je Pixel am Äquatorumfang.
+      // Oben 290, unten 320 von 900: die Mitte der freien Fläche liegt bei
+      // 435. Die Kamera schaut seit P123 auf 64 %, also auf 576. Sie sieht
+      // deshalb 141 Pixel weiter südlich hin, dann steht das Rechteck bei
+      // 435. Unabhängig gerechnet über Meter je Pixel am Äquatorumfang.
       final MapPosition far = northOf(1000);
       final intent = wayOverviewIntent(
         user: target,
@@ -588,7 +598,7 @@ void main() {
       const double metersPerDegreeOnMercatorSphere = 40075016.686 / 360;
       final double expectedLatitude =
           middleLatitude -
-          106 * metersPerPixel / metersPerDegreeOnMercatorSphere;
+          141 * metersPerPixel / metersPerDegreeOnMercatorSphere;
       expect(intent.change.center!.latitude, closeTo(expectedLatitude, 1e-6));
       expect(intent.change.center!.longitude, target.longitude);
     });

@@ -1567,10 +1567,11 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
       return;
     }
     final MapPosition user = mapPositionOf(fix);
-    if (!wayOverviewMovesCameraAt(user.distanceInMetersTo(teaser.position))) {
-      // Bis 250 m bleibt die Kamera (`:4774-4776`).
-      return;
-    }
+    // Bis 250 m bleibt die Kamera (`:4774-4776`), außer das Ziel steckt hinter
+    // der Karte oder neben dem Bild. Die Quelle lässt es dort (P121, E-504).
+    final bool isFar = wayOverviewMovesCameraAt(
+      user.distanceInMetersTo(teaser.position),
+    );
     if (_host.camera == null || _host.viewport == null) {
       // Vor dem ersten Bild der Karte gibt es nichts einzupassen.
       return;
@@ -1598,6 +1599,10 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
         final MapScreenPoint? at = located.isEmpty ? null : located.first;
         // Keine Antwort oder ein gespiegelter Punkt zählt als „nicht im
         // Bild“, wie der `catch` der Quelle `onScreen` auf `false` lässt.
+        // Nah am Ziel bleibt der Blick ohne Antwort stehen.
+        if (at == null && !isFar) {
+          return;
+        }
         if (at != null && at.isInFrontOfCamera) {
           // Gerätepixel in Stilpixel, Begründung an
           // `FactBalloonOverlay._balloonAt`.
