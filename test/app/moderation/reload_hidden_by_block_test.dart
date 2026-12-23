@@ -61,6 +61,24 @@ void main() {
     expect(await container.read(allFactsProvider.future), <Fact>[story]);
   });
 
+  test('auch der Name an einer Geschichte kommt zurück, wenn die Person '
+      'selbst blockiert war (P111)', () async {
+    // `author_name` hängt am Block der Person, nicht nur an dem der Geschichten.
+    published = <Fact>[story];
+    container.listen(allFactsProvider, (_, _) {});
+    await container.read(allFactsProvider.future);
+
+    published = <Fact>[story.copyWith(authorName: 'bert')];
+    await container
+        .read(moderationProvider.notifier)
+        .unblock(const BlockedPlayer(blockId: 'b', username: 'bert'));
+
+    expect(
+      (await container.read(allFactsProvider.future)).single.authorName,
+      'bert',
+    );
+  });
+
   test('die Person steht wieder in der Rangliste', () async {
     container.listen(leaderboardProvider(board), (_, _) {});
     expect(await container.read(leaderboardProvider(board).future), isEmpty);

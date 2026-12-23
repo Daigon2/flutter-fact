@@ -635,6 +635,29 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'creator.state.rejected':
         'Noch passt etwas nicht. Überarbeite sie und schick sie wieder ab.',
     'creator.state.withdrawn': 'Sie wird nicht mehr geprüft.',
+    // P111: der Name an der Geschichte und was eine Freigabe bringt.
+    'creator.byline.label': 'Mit meinem Namen',
+    'creator.byline.off': 'Ohne Namen',
+    'creator.byline.onUnnamed': 'Mit deinem Benutzernamen',
+    'creator.byline.before':
+        'Eingeschaltet sehen alle, die deine Geschichte öffnen, deinen '
+        'Benutzernamen. Sobald sie erschienen ist, kannst du das jederzeit ändern.',
+    'creator.byline.after':
+        'Eingeschaltet sehen alle, die deine Geschichte öffnen, deinen '
+        'Benutzernamen. Du kannst das jederzeit ändern.',
+    'creator.byline.block':
+        'Blockiert dich jemand an dieser Geschichte, verschwinden für diese '
+        'Person auch deine Geschichten ohne Namen. Daran kann sie merken, von '
+        'wem die sind.',
+    'creator.byline.unsure': 'Das ist vielleicht noch nicht angekommen.',
+    'creator.byline.refused': 'Das hat nicht geklappt. Es bleibt, wie es war.',
+    'creator.coins.one':
+        '{n} Münze, wenn jemand aus der Redaktion deine Geschichte freigibt. '
+        'Für selbst freigegebene gibt es keine.',
+    'creator.coins.other':
+        '{n} Münzen, wenn jemand aus der Redaktion deine Geschichte freigibt. '
+        'Für selbst freigegebene gibt es keine.',
+    'fact.toldBy': 'Erzählt von {name}',
     // P66: die Zustände, die der Server kennt und die PWA nicht zeigt.
     'wallet.myStoryDraft': 'Nicht abgeschickt',
     'wallet.myStoryRejected': 'Zurück an dich',
@@ -764,7 +787,7 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
         'Das hast du schon gemeldet. Wir sehen es uns an.',
     'moderation.blockAuthorTitle': 'Verfasser blockieren?',
     'moderation.blockAuthorBody':
-        'Du siehst keine Geschichten mehr von der Person, die diese geschrieben hat. Wer das ist, erfährst du dabei nicht, und sie erfährt nichts von dir.',
+        'Du siehst keine Geschichten mehr von der Person, die diese geschrieben hat. Steht kein Name dabei, erfährst du ihn auch jetzt nicht. Die Person erfährt nichts von dir.',
     'moderation.blockPlayerTitle': '{name} blockieren?',
     'moderation.blockPlayerBody':
         '{name} verschwindet aus deiner Rangliste, und die Spielerkarte siehst du nicht mehr. {name} erfährt davon nichts.',
@@ -1180,6 +1203,27 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'creator.state.rejected':
         'Something isn’t quite right yet. Revise it and send it again.',
     'creator.state.withdrawn': 'It’s no longer being reviewed.',
+    'creator.byline.label': 'Show my name',
+    'creator.byline.off': 'No name',
+    'creator.byline.onUnnamed': 'With your username',
+    'creator.byline.before':
+        'When this is on, everyone who opens your story sees your username. '
+        'Once it’s published, you can change this at any time.',
+    'creator.byline.after':
+        'When this is on, everyone who opens your story sees your username. '
+        'You can change this at any time.',
+    'creator.byline.block':
+        'If someone blocks you on this story, your stories without a name '
+        'disappear for them too. That can tell them who wrote those.',
+    'creator.byline.unsure': 'This may not have gone through yet.',
+    'creator.byline.refused': 'That didn’t work. Nothing has changed.',
+    'creator.coins.one':
+        '{n} coin when one of our editors approves your story. You don’t get '
+        'any for approving your own.',
+    'creator.coins.other':
+        '{n} coins when one of our editors approves your story. You don’t get '
+        'any for approving your own.',
+    'fact.toldBy': 'Told by {name}',
     'wallet.myStoryDraft': 'Not sent',
     'wallet.myStoryRejected': 'Back to you',
     'wallet.myStoryWithdrawn': 'Withdrawn',
@@ -1288,7 +1332,7 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
         "You've already reported this. We'll take a look.",
     'moderation.blockAuthorTitle': 'Block author?',
     'moderation.blockAuthorBody':
-        "You won't see any more stories by the person who wrote this one. You won't find out who it is, and they won't find out about you.",
+        "You won't see any more stories by the person who wrote this one. If there's no name on it, you won't find out who it is. They won't be told about you.",
     'moderation.blockPlayerTitle': 'Block {name}?',
     'moderation.blockPlayerBody':
         "{name} disappears from your leaderboard and you won't see their player card any more. {name} won't be told.",

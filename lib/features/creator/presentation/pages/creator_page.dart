@@ -61,8 +61,9 @@ class CreatorPage extends ConsumerWidget {
   /// Der Kartennachweis, solange die Karte zu sehen ist.
   final Widget attribution;
 
-  /// Die Geschichte, wie die Fakt-Seite sie zeigt.
-  final Widget Function(StoryDraft draft) preview;
+  /// Die Geschichte, wie die Fakt-Seite sie zeigt, mit dem Namen darunter, wenn
+  /// er dabeisteht.
+  final Widget Function(StoryDraft draft, String? author) preview;
 
   /// Schließen.
   final VoidCallback onClose;
@@ -336,6 +337,8 @@ class _FlowState extends ConsumerState<_Flow> {
         );
       }
     });
+    // Ab hier geladen, damit Schalter und Münzen in der Vorschau schon dastehen.
+    ref.listenManual(storyTermsProvider, (_, _) {});
     _category = _categoryOf(draft);
     _settled = _picker.settled.listen((_) => unawaited(_nameSpot()));
   }
@@ -409,6 +412,9 @@ class _FlowState extends ConsumerState<_Flow> {
 
   void _go(StoryStep step) {
     FocusManager.instance.primaryFocus?.unfocus();
+    if (step == StoryStep.preview) {
+      retryStoryTerms(ref.read, ref.invalidate);
+    }
     _edit((StoryDraft draft) => draft.copyWith(step: step));
   }
 
@@ -586,6 +592,8 @@ class _FlowState extends ConsumerState<_Flow> {
       onBack: () => _back(step),
       onClose: widget.page.onClose,
       onChangePlace: _changePlace,
+      onShowName: (bool isShown) =>
+          _edit((StoryDraft draft) => draft.copyWith(showsAuthorName: isShown)),
       onSend: () => unawaited(_send()),
     ),
   };

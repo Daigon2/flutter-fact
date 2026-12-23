@@ -22,6 +22,9 @@ import 'package:go_router/go_router.dart';
 /// [allFactsProvider], eine offene Akte dazu [fetchedFactProvider]. Akten und
 /// Spielerkarten laden als ganze Familie neu: ein Block nennt weder die
 /// Geschichten noch die Kennung der Person.
+///
+/// Auch ein Block der Person selbst betrifft die Geschichten: der Server nennt
+/// ihren Namen dort nicht mehr (`author_name`, P108).
 void Function(BlockScope) reloadHiddenByBlock(Ref ref) =>
     (BlockScope scope) => switch (scope) {
       BlockScope.stories =>
@@ -31,7 +34,9 @@ void Function(BlockScope) reloadHiddenByBlock(Ref ref) =>
       BlockScope.player =>
         ref
           ..invalidate(leaderboardProvider)
-          ..invalidate(playerCardProvider),
+          ..invalidate(playerCardProvider)
+          ..invalidate(allFactsProvider)
+          ..invalidate(fetchedFactProvider),
     };
 
 /// Melden unter jeder Geschichte, Blockieren nur unter einer aus der
@@ -101,7 +106,8 @@ Widget? _storyActions(
 }
 
 /// Melden und Blockieren auf der Karte eines anderen. Nach einem Block lädt
-/// die Rangliste neu, ohne ihn, und die Karte schließt sich.
+/// die Rangliste neu, ohne ihn, dazu die Fakten ohne seinen Namen, und die Karte
+/// schließt sich.
 Widget playerModerationActions(
   BuildContext sheetContext,
   WidgetRef ref,
@@ -112,7 +118,9 @@ Widget playerModerationActions(
   onBlocked: () {
     ref
       ..invalidate(leaderboardProvider)
-      ..invalidate(playerCardProvider(player.handle));
+      ..invalidate(playerCardProvider(player.handle))
+      ..invalidate(allFactsProvider)
+      ..invalidate(fetchedFactProvider);
     if (sheetContext.mounted) {
       sheetContext.pop();
     }

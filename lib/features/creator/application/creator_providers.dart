@@ -11,12 +11,13 @@ import 'dart:convert';
 import 'package:fact_app/core/types/operation_id.dart';
 import 'package:fact_app/features/creator/domain/story_draft.dart';
 import 'package:fact_app/features/creator/domain/story_place.dart';
+import 'package:fact_app/features/creator/domain/story_terms.dart';
 import 'package:fact_app/features/creator/domain/submission_repository.dart';
 import 'package:fact_app/map/domain/map_camera.dart';
 import 'package:fact_app/map/domain/map_position.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart'
-    show FutureProviderFamily, ProviderOrFamily;
+    show FutureProviderFamily, ProviderListenable, ProviderOrFamily;
 
 /// Das angemeldete Konto, `null` für den Gast. `bootstrap.dart` setzt die
 /// Sitzung ein.
@@ -67,6 +68,41 @@ final creatorMapStartProvider = Provider<MapCameraView>(
 /// Neue Operationskennungen; Tests setzen eine feste Folge ein.
 final creatorOperationIdProvider = Provider<String Function()>(
   (ref) => newOperationId,
+);
+
+final FutureProvider<StoryTerms> _termsLoadProvider =
+    FutureProvider.autoDispose<StoryTerms>((Ref ref) async {
+      final String? account = ref.watch(creatorAccountProvider);
+      return account == null
+          ? StoryTerms.none
+          : ref.watch(submissionRepositoryProvider).terms(account);
+    }, retry: (int retryCount, Object error) => null);
+
+/// Was der Server zu Name und Münzen sagt (P111). Bis zur Antwort, nach einem
+/// Fehler und bei einem Server vor P108 [StoryTerms.none]: dann gibt es keinen
+/// Schalter und keinen Betrag.
+final storyTermsProvider = Provider.autoDispose<StoryTerms>(
+  (ref) => switch (ref.watch(_termsLoadProvider)) {
+    AsyncData<StoryTerms>(:final StoryTerms value) => value,
+    _ => StoryTerms.none,
+  },
+);
+
+/// Fragt noch einmal, wenn es beim letzten Mal nicht ging.
+void retryStoryTerms(
+  T Function<T>(ProviderListenable<T> provider) read,
+  void Function(ProviderOrFamily provider) invalidate,
+) {
+  if (read(_termsLoadProvider).hasError) {
+    invalidate(_termsLoadProvider);
+  }
+}
+
+/// Eine Geschichte dieses Kontos wartet nicht mehr auf die Redaktion. Mit einer
+/// Freigabe kommen Münzen; gebucht hat der Server, die App liest nur den neuen
+/// Stand. `lib/app/creator/` setzt das aus `progression` ein.
+final storyDecidedProvider = Provider<void Function(String account)>(
+  (ref) => (String account) {},
 );
 
 /// Der Entwurf des angemeldeten Kontos.
@@ -352,8 +388,12 @@ class CreatorSubmitter extends Notifier<CreatorSubmitStatus> {
     }
     final CreatorDraft drafts = ref.read(creatorDraftProvider.notifier);
     final SubmissionRepository server = ref.read(submissionRepositoryProvider);
-    final String payload = jsonEncode(
-      draft.payload(languageCode: languageCode, cityId: cityId),
+    String payloadWith({required bool canShowName}) => jsonEncode(
+      draft.payload(
+        languageCode: languageCode,
+        cityId: cityId,
+        canShowName: canShowName,
+      ),
     );
     SubmissionAttempt? attempt = draft.attempt;
 
@@ -375,6 +415,9 @@ class CreatorSubmitter extends Notifier<CreatorSubmitStatus> {
     }
 
     state = CreatorSubmitStatus.sending;
+    final String payload = payloadWith(
+      canShowName: draft.showsAuthorName && (await _terms()).canShowName,
+    );
     if (draft.revision != null) {
       // Ein verworfener Entwurf zu derselben Geschichte hielte diesen auf.
       await ref.read(creatorDiscardsProvider.notifier).flush();
@@ -408,7 +451,11 @@ class CreatorSubmitter extends Notifier<CreatorSubmitStatus> {
       // Erst melden, dann leeren: mit leerem Entwurf stünde die Seite sonst
       // kurz wieder beim Ort und fragte nach dem Standort.
       if (ref.mounted) {
-        state = sent.payload == payload
+        // Mit Namen verschickt und jetzt nur die Auskunft nicht bekommen ist
+        // keine Änderung.
+        state =
+            sent.payload == payload ||
+                sent.payload == payloadWith(canShowName: true)
             ? CreatorSubmitStatus.done
             : CreatorSubmitStatus.doneEarlier;
       }
@@ -447,6 +494,24 @@ class CreatorSubmitter extends Notifier<CreatorSubmitStatus> {
         }
       }
       return failure.kind;
+    }
+  }
+
+  /// Die Auskunft von [storyTermsProvider], hier abgewartet: wer den Namen
+  /// eingeschaltet hat, soll ihn nicht an ein langsames Netz verlieren. Ohne
+  /// Antwort geht die Geschichte ohne Namen hinaus.
+  Future<StoryTerms> _terms() async {
+    retryStoryTerms(ref.read, ref.invalidate);
+    final ProviderSubscription<Future<StoryTerms>> terms = ref.listen(
+      _termsLoadProvider.future,
+      (_, _) {},
+    );
+    try {
+      return await terms.read();
+    } on Object {
+      return StoryTerms.none;
+    } finally {
+      terms.close();
     }
   }
 }
@@ -589,6 +654,9 @@ class StoriesOnMapRefresh {
       _ref.invalidate(_submissionsOfProvider(account));
     }
     _isCatchingUp = false;
+    if (before != null && !ids.containsAll(before)) {
+      _ref.read(storyDecidedProvider)(account);
+    }
   }
 }
 

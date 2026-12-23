@@ -936,7 +936,8 @@ class CreatorRoute extends GoRouteData with $CreatorRoute {
   static Widget _page(BuildContext context, WidgetRef ref) => CreatorPage(
     map: (MapSpotPicker picker) => MapSpotSurface(picker: picker),
     attribution: const MapAttribution(),
-    preview: (StoryDraft draft) => _storyPreview(
+    preview: (StoryDraft draft, String? author) => _storyPreview(
+      author: author,
       title: draft.title,
       body: draft.body,
       source: draft.source,
@@ -974,7 +975,8 @@ class MyStoryRoute extends GoRouteData with $MyStoryRoute {
     builder: (BuildContext context, WidgetRef ref, Widget? child) =>
         MyStoryPage(
           submissionId: submissionId,
-          preview: (MyStory story) => _storyPreview(
+          preview: (MyStory story, String? author) => _storyPreview(
+            author: author,
             title: story.title,
             body: story.body,
             source: story.source,
@@ -1008,8 +1010,10 @@ Widget _storyPreview({
   required String body,
   required String source,
   required String? categoryId,
+  required String? author,
   bool isPale = false,
 }) => FactStoryPreview(
+  author: author,
   title: title.trim(),
   body: body.trim(),
   source: source.trim(),

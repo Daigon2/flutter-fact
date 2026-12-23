@@ -7,6 +7,7 @@ import 'package:fact_app/core/theme/app_theme.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/features/creator/application/creator_providers.dart';
 import 'package:fact_app/features/creator/application/place_search_providers.dart';
+import 'package:fact_app/features/creator/application/story_name_providers.dart';
 import 'package:fact_app/features/creator/domain/place_search.dart';
 import 'package:fact_app/features/creator/domain/story_draft.dart';
 import 'package:fact_app/features/creator/domain/story_place.dart';
@@ -67,6 +68,9 @@ class CreatorHarness {
     await tester.pump(const Duration(milliseconds: 400));
   }
 
+  /// Der eigene Benutzername.
+  AsyncValue<String?> username = const AsyncData<String?>('anna_9');
+
   /// Wie die Karte die Stelle nennt.
   MapSpotName? spotName;
 
@@ -95,6 +99,7 @@ class CreatorHarness {
       longitude: 11.5,
       name: 'Klenzestraße',
     ),
+    bool isNamed = false,
   }) => unawaited(
     store.write(
       'anna',
@@ -105,6 +110,7 @@ class CreatorHarness {
         categoryId: category,
         source: source,
         place: place,
+        showsAuthorName: isNamed,
       ).toJson(),
     ),
   );
@@ -179,6 +185,7 @@ class CreatorHarness {
           creatorClockProvider.overrideWithValue(() => now),
           if (host != null) mapHostProvider.overrideWithValue(host),
           submissionRepositoryProvider.overrideWithValue(server),
+          creatorUsernameProvider.overrideWithValue(username),
           creatorDraftStoreProvider.overrideWithValue(store),
           locationServiceProvider.overrideWithValue(gps),
           locationPermissionServiceProvider.overrideWithValue(permission),
@@ -219,7 +226,8 @@ class CreatorHarness {
       return FakeSpotMap(harness: this, picker: p);
     },
     attribution: const MapAttribution(),
-    preview: (StoryDraft draft) => FactStoryPreview(
+    preview: (StoryDraft draft, String? author) => FactStoryPreview(
+      author: author,
       title: draft.title.trim(),
       body: draft.body.trim(),
       source: draft.source.trim(),

@@ -114,6 +114,9 @@ class LibraryReaderView extends ConsumerWidget {
   /// Die Kennung des Titels, für Tests.
   static const Key titleKey = Key('library-reader-title');
 
+  /// „Erzählt von …“, wenn der Server einen Namen nennt (P111).
+  static const Key authorKey = Key('library-reader-author');
+
   /// Die Kennung des ersten Absatzes samt Initiale, für Tests.
   static const Key bodyKey = Key('library-reader-body');
 
@@ -201,6 +204,22 @@ class LibraryReaderView extends ConsumerWidget {
                           ),
                           const SizedBox(height: libraryReaderHeaderGap),
                           _title(content, cityColor, cityDark, palette),
+                          if (page.fact.authorName case final String name)
+                            Padding(
+                              padding: const EdgeInsets.only(top: 8),
+                              child: Text(
+                                strings.text(
+                                  'fact.toldBy',
+                                  params: <String, String>{'name': name},
+                                ),
+                                key: authorKey,
+                                style: FactTypography.bodyText.copyWith(
+                                  fontSize: 14,
+                                  height: 1.4,
+                                  color: palette.ink2,
+                                ),
+                              ),
+                            ),
                           const SizedBox(height: libraryReaderTitleGap),
                           ..._paragraphs(content, cityColor, palette),
                           if (!page.fact.isArchived)
