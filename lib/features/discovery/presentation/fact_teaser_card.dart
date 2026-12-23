@@ -62,6 +62,13 @@ String formatFactTeaserDistance(double meters) {
   return '${(meters / 1000).toStringAsFixed(1)} km';
 }
 
+/// [text] in Großbuchstaben, die Einheit bleibt klein: „263 M“ sind keine Meter
+/// (E-337).
+String factTeaserUpperCase(String text) => text.toUpperCase().replaceAllMapped(
+  RegExp(r'(?<=\d )K?M\b'),
+  (Match unit) => unit[0]!.toLowerCase(),
+);
+
 /// Die Farben des Tons `orange`, `NFB_TONES.orange` in `screen-map.jsx:1927`.
 ///
 /// Nur dieser Ton: die Karte zum Ballon benutzt keinen anderen, und die
@@ -495,7 +502,7 @@ class FactTeaserCard extends StatelessWidget {
         children: <Widget>[
           Flexible(
             child: Text(
-              cta.toUpperCase(),
+              factTeaserUpperCase(cta),
               // `whiteSpace: nowrap, textOverflow: ellipsis`.
               maxLines: 1,
               softWrap: false,
