@@ -7,6 +7,7 @@ import 'package:fact_app/core/theme/app_theme.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/picture_credit.dart';
+import 'package:fact_app/core/widgets/two_step_picture.dart';
 import 'package:fact_app/features/facts/application/collected_facts_providers.dart';
 import 'package:fact_app/features/facts/application/then_and_now_providers.dart';
 import 'package:fact_app/features/facts/application/viewing_guide.dart';
@@ -14,7 +15,6 @@ import 'package:fact_app/features/facts/domain/entities/then_and_now.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_id.dart';
 import 'package:fact_app/features/facts/presentation/fact_picture_credit.dart';
 import 'package:fact_app/features/facts/presentation/widgets/then_and_now_stage.dart';
-import 'package:fact_app/features/facts/presentation/widgets/two_step_picture.dart';
 import 'package:fact_app/features/facts/presentation/widgets/viewing_guide_row.dart';
 import 'package:fact_app/services/links/link_providers.dart';
 import 'package:fact_app/services/location/device_position.dart';
@@ -87,11 +87,14 @@ class _ThenAndNowPageState extends ConsumerState<ThenAndNowPage> {
     }
   }
 
+  static TwoStepPicture _loaderOf(PlacePicture picture) =>
+      TwoStepPicture(small: picture.small, large: picture.large);
+
   void _start(ThenAndNow answer) {
     _shown = answer;
-    _then = TwoStepPicture(answer.then);
+    _then = _loaderOf(answer.then);
     _now = switch (answer.now) {
-      final PlacePicture now => TwoStepPicture(now),
+      final PlacePicture now => _loaderOf(now),
       null => null,
     };
     WidgetsBinding.instance.addPostFrameCallback((_) {

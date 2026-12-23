@@ -37,6 +37,17 @@ class FactPuzzleMapper {
   /// Zustandslos.
   const FactPuzzleMapper();
 
+  /// Was die Rätsel-Seite ohne Bild auswerten lassen kann. `null`, weil der
+  /// Server das Feld heute nicht nennt.
+  static const Set<Object?> _playableKinds = <Object?>{
+    null,
+    'text',
+    'number',
+    'count',
+    'estimate',
+    'choice',
+  };
+
   /// Baut ein Rätsel aus [raw].
   ///
   /// Gibt `null` zurück, wenn das Element unbrauchbar ist: kein Objekt, oder
@@ -50,6 +61,14 @@ class FactPuzzleMapper {
     final element = RawRecordReader(raw);
     if (!element.isRecord) {
       reader.recordDefect(path, RawRecordReader.typeNameOf(raw));
+      return null;
+    }
+
+    // Der Server lässt Bildrätsel hier weg (F10). Kommt doch eins, kann die
+    // Schnitzeljagd es nicht stellen.
+    if (element.rawValue('image') != null ||
+        !_playableKinds.contains(element.rawValue('evaluation_type'))) {
+      reader.recordDefect('$path.evaluation_type', 'nicht spielbar');
       return null;
     }
 

@@ -1,6 +1,7 @@
 import 'package:fact_app/app/account/account_data_wipe.dart';
 import 'package:fact_app/app/account/account_deletion_marker.dart';
 import 'package:fact_app/app/app.dart';
+import 'package:fact_app/app/comments/comments_composition.dart';
 import 'package:fact_app/app/creator/creator_account.dart';
 import 'package:fact_app/app/creator/creator_city.dart';
 import 'package:fact_app/app/creator/place_search_choice.dart';
@@ -33,6 +34,11 @@ import 'package:fact_app/features/collection/application/library_providers.dart'
 import 'package:fact_app/features/collection/data/repositories/key_value_last_city_count_store.dart';
 import 'package:fact_app/features/collection/data/repositories/key_value_last_read_store.dart';
 import 'package:fact_app/features/collection/data/repositories/supabase_collection_repository.dart';
+import 'package:fact_app/features/comments/application/comment_providers.dart';
+import 'package:fact_app/features/comments/data/supabase_comment_repository.dart';
+import 'package:fact_app/features/comments/data/supabase_comment_review_repository.dart';
+import 'package:fact_app/features/comments/domain/repositories/comment_repository.dart';
+import 'package:fact_app/features/comments/domain/repositories/comment_review_repository.dart';
 import 'package:fact_app/features/creator/application/creator_providers.dart';
 import 'package:fact_app/features/creator/application/place_search_providers.dart';
 import 'package:fact_app/features/creator/application/story_name_providers.dart';
@@ -89,6 +95,7 @@ import 'package:fact_app/features/progression/data/supabase_progress_repository.
 import 'package:fact_app/features/progression/data/supabase_showcase_repository.dart';
 import 'package:fact_app/features/puzzles/application/puzzle_providers.dart';
 import 'package:fact_app/features/puzzles/data/repositories/supabase_puzzle_repository.dart';
+import 'package:fact_app/features/puzzles/domain/repositories/picture_puzzle_repository.dart';
 import 'package:fact_app/features/settings/application/appearance_providers.dart';
 import 'package:fact_app/features/settings/application/audio_mode_providers.dart';
 import 'package:fact_app/features/settings/application/audio_settings_providers.dart';
@@ -417,6 +424,15 @@ List<Override> productionOverrides({
     puzzleRepositoryProvider.overrideWith(
       (ref) => SupabasePuzzleRepository(ref.watch(supabaseClientProvider)),
     ),
+    // F4: Bildrätsel hinter ihrem Schalter. Ist er aus, geht keine Anfrage
+    // hinaus. Die Funktion auf dem Server fehlt noch (D47), bis dahin bleiben
+    // die Rätsel auch mit Schalter weg.
+    picturePuzzleRepositoryProvider.overrideWith(
+      (ref) =>
+          ref.watch(newFeaturesProvider).contains(NewFeature.picturePuzzles)
+          ? SupabasePuzzleRepository(ref.watch(supabaseClientProvider))
+          : noPicturePuzzles,
+    ),
     // P10: Rangliste und Spielerkarte.
     leaderboardRepositoryProvider.overrideWith(
       (ref) => SupabaseLeaderboardRepository(
@@ -435,6 +451,25 @@ List<Override> productionOverrides({
     ),
     moderationAccountProvider.overrideWith(
       (ref) => ref.watch(authSessionProvider).userId,
+    ),
+    // P129: Kommentare und Herzen. Ohne den Schalter `comments` bleibt der
+    // untätige Standard stehen, der keine einzige Anfrage stellt.
+    ...commentsOverrides(preferences),
+    commentRepositoryProvider.overrideWith(
+      (ref) => ref.watch(commentsAreOnProvider)
+          ? SupabaseCommentRepository(
+              ref.watch(supabaseClientProvider),
+              diagnostics: ref.watch(diagnosticSinkProvider),
+            )
+          : unavailableCommentRepository,
+    ),
+    commentReviewRepositoryProvider.overrideWith(
+      (ref) => ref.watch(commentsAreOnProvider)
+          ? SupabaseCommentReviewRepository(
+              ref.watch(supabaseClientProvider),
+              diagnostics: ref.watch(diagnosticSinkProvider),
+            )
+          : unavailableCommentReviewRepository,
     ),
     // P98: ohne ihn blieben Geschichten und Zeilen nach dem Aufheben eines
     // Blocks bis zum nächsten Start verschwunden.

@@ -1,16 +1,18 @@
 import 'dart:async';
 
-import 'package:fact_app/features/facts/domain/entities/then_and_now.dart';
 import 'package:flutter/widgets.dart';
 
 /// Lädt ein Bild erst klein, dann groß (F2). Scheitert nur die große Fassung,
 /// bleibt die kleine stehen.
 final class TwoStepPicture extends ChangeNotifier {
-  /// Bereitet [picture] vor, geladen wird erst mit [load].
-  TwoStepPicture(this.picture);
+  /// Bereitet das Bild vor, geladen wird erst mit [load].
+  TwoStepPicture({required this.small, required this.large});
 
-  /// Das Bild.
-  final PlacePicture picture;
+  /// Die Fassung mit 480 Pixeln.
+  final Uri small;
+
+  /// Die Fassung mit 1600 Pixeln.
+  final Uri large;
 
   /// Die beste Fassung, die schon da ist.
   ImageProvider? get shown => _shown;
@@ -26,7 +28,7 @@ final class TwoStepPicture extends ChangeNotifier {
   Future<void> load(BuildContext context) async {
     _failed = false;
     _tell();
-    for (final Uri address in <Uri>[picture.small, picture.large]) {
+    for (final Uri address in <Uri>[small, large]) {
       final ImageProvider candidate = NetworkImage('$address');
       final bool there = await _fetch(candidate, context);
       if (_disposed || !context.mounted) {

@@ -6,6 +6,8 @@
 /// nach einem Block neu geladen wird.
 library;
 
+import 'package:fact_app/features/comments/application/comment_news.dart';
+import 'package:fact_app/features/comments/application/comment_thread.dart';
 import 'package:fact_app/features/facts/application/fact_providers.dart';
 import 'package:fact_app/features/facts/domain/entities/fact.dart';
 import 'package:fact_app/features/moderation/domain/moderation.dart';
@@ -30,6 +32,10 @@ import 'package:go_router/go_router.dart';
 void Function(BlockScope) reloadHiddenByBlock(Ref ref) =>
     (BlockScope scope) => _reload(ref.invalidate, scope);
 
+/// Dasselbe aus einem Widget heraus.
+void reloadAfterBlock(WidgetRef ref, BlockScope scope) =>
+    _reload(ref.invalidate, scope);
+
 void _reload(
   void Function(ProviderOrFamily provider) invalidate,
   BlockScope scope,
@@ -37,6 +43,9 @@ void _reload(
   if (scope == BlockScope.player) {
     invalidate(leaderboardProvider);
     invalidate(playerCardProvider);
+    // P129d: ihre Kommentare, samt Zahl. Ohne offene Liste tut das nichts.
+    invalidate(commentThreadProvider);
+    invalidate(commentNewsProvider);
   }
   invalidate(allFactsProvider);
   invalidate(myArchivedFactsProvider);
@@ -106,7 +115,7 @@ Widget? _storyActions(
     onSignIn: onSignIn,
     canBlock: fact.isUserCreated,
     onBlocked: () {
-      _reload(ref.invalidate, BlockScope.stories);
+      reloadAfterBlock(ref, BlockScope.stories);
       leave?.call();
     },
   );
@@ -125,7 +134,7 @@ Widget playerModerationActions(
   onSignIn: onSignIn,
   playerName: player.username,
   onBlocked: () {
-    _reload(ref.invalidate, BlockScope.player);
+    reloadAfterBlock(ref, BlockScope.player);
     if (sheetContext.mounted) {
       sheetContext.pop();
     }

@@ -2,6 +2,8 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:fact_app/app/account/account_data_wipe.dart';
+import 'package:fact_app/app/comments/comments_composition.dart';
+import 'package:fact_app/app/new_features/new_features.dart';
 import 'package:fact_app/core/preferences/key_value_store.dart';
 import 'package:fact_app/features/challenges/application/active_hunt_providers.dart';
 import 'package:fact_app/features/challenges/data/key_value_active_hunt_store.dart';
@@ -12,6 +14,12 @@ import 'package:fact_app/features/collection/application/collection_sync.dart';
 import 'package:fact_app/features/collection/domain/entities/collect_attempt.dart';
 import 'package:fact_app/features/collection/domain/entities/collect_outcome.dart';
 import 'package:fact_app/features/collection/domain/repositories/collection_repository.dart';
+import 'package:fact_app/features/comments/application/comment_composer.dart';
+import 'package:fact_app/features/comments/application/comment_providers.dart';
+import 'package:fact_app/features/comments/application/comment_thread.dart';
+import 'package:fact_app/features/comments/application/my_comments.dart';
+import 'package:fact_app/features/comments/data/key_value_comment_stores.dart';
+import 'package:fact_app/features/comments/domain/comment.dart';
 import 'package:fact_app/features/creator/application/creator_providers.dart';
 import 'package:fact_app/features/creator/data/key_value_creator_draft_store.dart';
 import 'package:fact_app/features/creator/domain/submission_repository.dart';
@@ -54,6 +62,7 @@ import 'package:fact_app/kernel/puzzle_difficulty.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../features/comments/fake_comment_server.dart';
 import '../../features/creator/fake_submission_repository.dart';
 import '../../features/facts/fake_saved_facts_repository.dart';
 import '../../features/identity/fake_auth_repository.dart';
@@ -352,6 +361,62 @@ void main() {
         expect(await shown(), isEmpty);
       });
 
+      test('Kommentare: Verlauf, eigene, neue und Entwurf', () async {
+        // Wie die Seiten: der Schlüssel ist das Konto, ohne Konto keine Liste.
+        ProviderContainer app() => world.container;
+        String? account() => app().read(commentAccountProvider);
+        CommentKey key() => (account: account(), factId: _aFact);
+        Future<List<String>> mine() async {
+          final String? who = account();
+          if (who == null) {
+            return const <String>[];
+          }
+          app().listen(myCommentsProvider(who), (_, _) {});
+          await pumpEventQueue();
+          return <String>[
+            for (final MyComment c
+                in app().read(myCommentsProvider(who)).items!)
+              c.text,
+          ];
+        }
+
+        Future<Iterable<String>> shownAsOwn() async {
+          app().listen(commentThreadProvider(key()), (_, _) {});
+          await pumpEventQueue();
+          return app()
+              .read(commentThreadProvider(key()))
+              .items
+              .where((Comment c) => c.isMine)
+              .map((Comment c) => c.text);
+        }
+
+        Future<Map<String, int>> news() async {
+          app().listen(storyNewsProvider, (_, _) {});
+          await pumpEventQueue();
+          return app().read(storyNewsProvider);
+        }
+
+        app().listen(commentComposerProvider(key()), (_, _) {});
+        await app()
+            .read(commentComposerProvider(key()).notifier)
+            .write('Von A angefangen');
+        expect(await news(), <String, int>{_aSubmission: 1});
+        expect(await mine(), <String>['Von A']);
+        expect(await shownAsOwn(), <String>['Von A']);
+
+        await leave();
+        app().listen(commentComposerProvider(key()), (_, _) {});
+
+        expect(await news(), isEmpty);
+        expect(await mine(), isEmpty);
+        expect(await shownAsOwn(), isEmpty);
+        expect(app().read(commentComposerProvider(key())).text, isEmpty);
+        expect(
+          world.device.readString(KeyValueCommentDraftStore.storageKeyFor(a)),
+          isNull,
+        );
+      });
+
       test('Daily: dailyFeedProvider', () async {
         DailyKey key() => (
           account: world.container.read(dailyAccountProvider),
@@ -567,8 +632,22 @@ final class _World {
           const PuzzleProgress(puzzleId: _aPuzzle, isSolved: true),
       ];
     String? session(Ref ref) => ref.watch(authSessionProvider).userId;
+    final FakeCommentServer comments = FakeCommentServer()
+      ..story(_aFact, FakeStory(author: a, submissionId: _aSubmission))
+      ..account(a)
+      ..account(b)
+      ..account('carl')
+      ..seed(_aFact, a, 'Von A')
+      ..seed(_aFact, 'carl', 'Von Carl');
     container = ProviderContainer(
       overrides: [
+        newFeaturesProvider.overrideWithValue(<NewFeature>{
+          NewFeature.comments,
+        }),
+        ...commentsOverrides(device),
+        commentRepositoryProvider.overrideWith(
+          (ref) => comments.asUser(session(ref)),
+        ),
         authRepositoryProvider.overrideWithValue(auth),
         collectedFactsAccountProvider.overrideWith(session),
         progressionAccountProvider.overrideWith(session),
