@@ -626,6 +626,96 @@ void main() {
         'cityintro.credit.publicDomain',
         'cityintro.credit.publicDomainLink',
         'cityintro.credit.openFailed',
+        // Die Runde mit Freunden (P126). Der Prototyp verspricht an diesen
+        // Stellen etwas anderes oder kennt den Fall nicht.
+        'rally.team.1',
+        'rally.team.2',
+        'rally.round.loading',
+        'rally.round.needsNet',
+        'rally.round.retry',
+        'rally.round.none',
+        'rally.sync.offline',
+        'rally.sync.refreshing',
+        'rally.sync.update',
+        'rally.time.left',
+        'rally.time.seconds',
+        'rally.time.five',
+        'rally.way.cannotReach',
+        'rally.way.cannotBody',
+        'rally.way.reportedNote',
+        'rally.way.skip',
+        'rally.way.skipBody',
+        'rally.way.locationOff',
+        'rally.way.locationAsk',
+        'rally.way.mapsFailed',
+        'rally.way.openSettings',
+        'rally.sent.title',
+        'rally.sent.body',
+        'rally.sent.secondTry',
+        'rally.late.right',
+        'rally.late.wrong',
+        'rally.late.open',
+        'rally.late.show',
+        'rally.late.back',
+        'rally.answer.mateWrong',
+        'rally.answer.wrong',
+        'rally.answer.giveUp',
+        'rally.answer.lapsed',
+        'rally.answer.inFact',
+        'rally.answer.toResult',
+        'rally.hint.offline',
+        'rally.notice.faster',
+        'rally.notice.ownPhone',
+        'rally.notice.movedOn',
+        'rally.notice.notReadable',
+        'rally.notice.tooLate',
+        'rally.notice.lost',
+        'rally.notice.ok',
+        'rally.failure.offline',
+        'rally.last.body',
+        'rally.last.offline',
+        'rally.done.title',
+        'rally.done.body',
+        'rally.done.waiting',
+        'rally.done.finished',
+        'rally.leave.body',
+        'rally.leave.lastOfTeam',
+        'rally.leave.last',
+        'rally.end.button',
+        'rally.end.title',
+        'rally.end.body',
+        'rally.end.confirm',
+        'rally.end.cancel',
+        'rally.score.stations',
+        'rally.score.open',
+        'rally.score.skipped',
+        'rally.score.wrong',
+        'rally.score.waiting',
+        'rally.fact.collected',
+        'rally.fact.archived',
+        'rally.fact.guest',
+        'rally.fact.offline',
+        'rally.end.timeUp',
+        'rally.end.byLead',
+        'rally.end.stats.answered',
+        'rally.cancelled.title',
+        'rally.cancelled.byLead',
+        'rally.cancelled.expired',
+        'rally.reward.coins.one',
+        'rally.reward.coins.other',
+        'rally.reward.paid',
+        'rally.reward.claiming',
+        'rally.reward.waiting',
+        'rally.reward.none',
+        'rally.reward.left',
+        'rally.reward.alone',
+        'rally.reward.tooFew',
+        'rally.reward.tooManyReported',
+        'rally.reward.joinedLate',
+        'rally.reward.alreadyToday',
+        'rally.reward.guestTitle',
+        'rally.reward.guestBody',
+        // Ende der Runde.
         // P129: Kommentare und Herzen. Prüfung, Grenzen,
         // Entwurf und Prüfseite kennt die PWA nicht. Wortlaut aus
         // `nv1-kommentare-faelle.md` Abschnitt 3, vorläufig.
@@ -890,14 +980,16 @@ void main() {
 
       for (final AppLanguage language in AppLanguage.values) {
         final AppStrings strings = AppStrings.of(language);
-        final Iterable<String> used = <String>[
-          for (final String key
-              in generatedTextsByLanguage[language.code]!.keys)
-            if (code.contains("'$key'") && !hidden.contains(key)) key,
-          ...supplementTextsFor(
-            language,
-          ).keys.where((String key) => !key.startsWith('round.')),
-        ];
+        final Iterable<String> used =
+            <String>[
+              for (final String key
+                  in generatedTextsByLanguage[language.code]!.keys)
+                if (code.contains("'$key'") && !hidden.contains(key)) key,
+              ...supplementTextsFor(language).keys,
+            ].where(
+              (String key) =>
+                  !key.startsWith('round.') && !key.startsWith('rally.'),
+            );
         expect(used.length, greaterThan(200));
         for (final String key in used) {
           final String text =

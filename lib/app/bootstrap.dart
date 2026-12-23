@@ -99,6 +99,8 @@ import 'package:fact_app/features/progression/data/supabase_showcase_repository.
 import 'package:fact_app/features/puzzles/application/puzzle_providers.dart';
 import 'package:fact_app/features/puzzles/data/repositories/supabase_puzzle_repository.dart';
 import 'package:fact_app/features/puzzles/domain/repositories/picture_puzzle_repository.dart';
+import 'package:fact_app/features/rally/application/round_actions.dart';
+import 'package:fact_app/features/rally/data/key_value_round_queue_store.dart';
 import 'package:fact_app/features/settings/application/appearance_providers.dart';
 import 'package:fact_app/features/settings/application/audio_mode_providers.dart';
 import 'package:fact_app/features/settings/application/audio_settings_providers.dart';
@@ -700,6 +702,18 @@ List<Override> productionOverrides({
       ),
     ),
     tourAccountProvider.overrideWith(
+      (ref) => ref.watch(authSessionProvider).userId,
+    ),
+    // P126: was in der Rallye noch nicht gesendet ist, je Konto. Genau eine
+    // Umsetzung je Konto, sie ordnet ihre Schreibaufträge selbst.
+    roundQueueStoreProvider.overrideWith(
+      (ref, String? account) => KeyValueRoundQueueStore(
+        preferences,
+        sink: ref.watch(diagnosticSinkProvider),
+        account: account,
+      ),
+    ),
+    rallyAccountProvider.overrideWith(
       (ref) => ref.watch(authSessionProvider).userId,
     ),
     // P09b: je Konto eine eigene Liste, der Gast unter dem Schlüssel der
